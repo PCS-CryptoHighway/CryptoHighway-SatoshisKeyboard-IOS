@@ -533,7 +533,8 @@ fi
 # 2026-10-30 · iOS sk-536i-void (orkestra 938ef051, Server KARAR 140 aynası): 504 + sk_train_bolge_536i_guard (P04 bölge `void` swiftc davranış sınavı: Server biçimli fikstür 1 void+eval+wait · 2 void+expired · 3 void, hiçbir bölge düşmez · olay cümlesi `train:` katalogdan EN+TR elle beklenenle birebir · durum sözü/rolü VOID = tur VOID rolü · Server katalog/ⓘ/şema alanı çapası) = 505.
 # 2026-10-30 · iOS sk-538-defter-kirpma (orkestra 938ef051, Brif 538 · TF 2013 öncesi): 505 + sk_defter_kirpma_538_guard (Train defter kartı: kart içinde LazyVStack yok · SK satır listesinde kaydırma kökü olmayan LazyVStack yalnız gerekçeli istisnada · kart/çağrı yüksekliği sabitlenmez; mutasyon 10/10) = 506.
 # 2026-10-31 · iOS sk-539-tf-durur (orkestra 938ef051, Brif 539 · TF 2013 kabulü DURUR): 506 + sk_tf_durur_539_guard (D1 TP amber defter/rozet/sütun + rol renk = hex · G3 P02/P01 önizleme TP/SL rol rengi · D2 tur sayacı biten + açık, hedefi aşmaz · D5 P02 kesme etiketi ayrı satır, 375 pt sığar) = 507.
-NOBET_TABANI=507
+# 2026-10-31 · iOS sk-543-ortak-roller (orkestra 938ef051, Brif 543 · R3 I1 · KARAR 141): 507 + sk_ortak_roller_543_guard (öğretmen cümlesi `.karakter` geliş kuralı + ölçek çubuğu oran/boyut saf katmanı swiftc davranış sınavı · pilot `_zemin.css`/P02/P03/P04 baytına ve Server ders kalıbına çivili · tek rol bileşeni, Train canlı rozeti, `SKYuzeyKarti` varsayılan gövde sha'sı; mutasyon 21/21) = 508.
+NOBET_TABANI=508
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

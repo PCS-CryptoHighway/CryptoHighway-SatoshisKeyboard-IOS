@@ -27,7 +27,8 @@
 //  istemci yalnız `{{ad}}` yerine değeri türünün rol kuralıyla biçimler
 //  (`SKCumleSatiri.metin`); değer `null` ya da şablon yoksa «—» / satır yok.
 //  Sefer sürerken `araKarne`den (P05 ölçüm yetince), bitince `karne`den.
-//  P02 cümlesi pilotta sefer bitince 2,4 sn sonra gelir (P02:23 `.sonra`).
+//  Görsel rol `.karakter` (`SKKarakterSatiri`, R3 I1 · KARAR 141); geliş
+//  anı `SKKarakterGelisi` — P02 sefer bitince 2,4 sn sonra (P02:23 `.sonra`).
 //
 //  ═══ ÖDÜL (KARAR 35) ══════════════════════════════════════════════════════
 //  Bugün KARAR 4 tablosunun 9 Train satırı `null` → `odul` alanı hiç gelmez →
@@ -116,8 +117,8 @@ struct SKKarne: View {
                 if let ders, !cumleler.isEmpty {
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                     SKOgretmenCumlesi(satirlar: cumleler, sablonlar: ders.sonucCumleleri,
-                                      gecikme: SKOgretmenCumlesi.gecikme(ders.kart.kalip, sefer: sefer),
-                                      kimlik: sefer.id + "·" + sefer.durum.rawValue)
+                                      gelis: SKKarakterGelisi.gelis(kalip: ders.kart.kalip, seferId: sefer.id,
+                                                                    seferAcik: sefer.durum == .acik))
                 }
             }
         }
@@ -257,41 +258,44 @@ extension SKCumleSatiri {
     }
 }
 
-/// Karnenin altında öğretmenin cümlesi — görsel/karakter rolü R3'ün; burada metin görünür.
+/// Karnenin altında öğretmenin cümlesi — `.karakter` rolü (`SKKarakterSatiri`, KARAR 141); beş ders bu tek yoldan.
+/// Geliş kuralı saf katmanda (`SKKarakterGelisi`): ilk dolu okumada `RDLMotion.reveal` tek geçiş (P02 bitince
+/// 2,4 sn sonra); aynı gelişte metin yenilenirse ikinci animasyon yok.
 struct SKOgretmenCumlesi: View {
     let satirlar: [SKCumleSatiri]
     let sablonlar: [String: String]
-    /// Pilot gecikmesi (sn); 0 = hemen.
-    let gecikme: Double
-    /// Gecikme bir kez koşar (sefer + durum değişince yeniden).
-    let kimlik: String
+    let gelis: SKKarakterGelisi.Gelis
+    /// Bu görünümün en son gösterdiği geliş kimliği.
+    @State private var gorulen: String?
     @State private var gorunur = false
 
-    /// P02 pilotu (P02-T022:23 `.sonra{animation:gel .6s ease 2.4s}`): sefer BİTİNCE cümle 2,4 sn sonra.
-    static let p02Gecikmesi: Double = 2.4
-
-    static func gecikme(_ kalip: SKTrainKalip, sefer: SKTrainSeferDTO) -> Double {
-        kalip == .sinyalSeferi && sefer.durum != .acik ? p02Gecikmesi : 0
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, satir in
-                if let m = satir.metin(sablonlar) {
-                    Text(verbatim: m)
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(Color.rdlMetin)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        let metinler = satirlar.compactMap { $0.metin(sablonlar) }
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            ForEach(Array(metinler.enumerated()), id: \.offset) { _, m in
+                SKKarakterSatiri(metin: m)
             }
         }
         .opacity(gorunur ? 1 : 0)
-        .task(id: kimlik) {
-            guard gecikme > 0 else { gorunur = true; return }
-            gorunur = false
-            try? await Task.sleep(for: .seconds(gecikme))
-            guard !Task.isCancelled else { return }
-            RDLMotion.akici(RDLMotion.reveal) { gorunur = true }
+        .task(id: GelisAnahtari(kimlik: gelis.kimlik, dolu: !metinler.isEmpty)) {
+            switch SKKarakterGelisi.karar(gorulen: gorulen, gelis: gelis, dolu: !metinler.isEmpty) {
+            case .gizle:
+                gorunur = false
+            case .koru:
+                gorunur = true
+            case .goster(let gecikme):
+                gorunur = false
+                if gecikme > 0 { try? await Task.sleep(for: .seconds(gecikme)) } else { await Task.yield() }
+                guard !Task.isCancelled else { return }
+                RDLMotion.akici(RDLMotion.reveal) { gorunur = true }
+                gorulen = gelis.kimlik
+            }
         }
+    }
+
+    /// Görev kimliği: yeni geliş ya da cümlenin doluluğu değişince yeniden koşar (metin değişimi koşturmaz).
+    private struct GelisAnahtari: Equatable {
+        let kimlik: String
+        let dolu: Bool
     }
 }

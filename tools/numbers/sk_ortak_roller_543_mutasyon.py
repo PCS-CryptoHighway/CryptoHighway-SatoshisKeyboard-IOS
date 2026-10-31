@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""
+MUTASYON SINAVI — sk_ortak_roller_543_guard.py (Brif 543 · R3 I1, 2026-10-31)
+
+Nöbetin yasalarını birer mutasyonla sınar. M10 denetimin 0.8 bulgusunun (cümle düz `.satirMetni`), M13 0.1
+bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
+
+  M1  D2 · P02 bitişi ayrı geliş değil (kimlik sefer başına tek; ara karnede görülen cümle bitişte gelmez)
+  M2  D2 · P02 gecikmesi her kalıpta (öteki derslerde gecikme 0 olmalı)
+  M3  D2 · aynı gelişte yeniden animasyon (`koru` → `goster`; P04 «her yeni sonuçla» ikinci animasyon)
+  M4  D2 · boş cümlede gösteriliyor (`dolu` bekçisi söküldü)
+  M5  D2 · oran sınırı söküldü (taşma çubuğu aşar)
+  M6  D2 · NaN bekçisi söküldü
+  M7  D2 · büyük çubuk 8 pt (pilot 10)
+  M8  D1 · saf blok SwiftUI'ye dokunuyor (`Color` döndürüyor)
+  M9  P1 · karakter zemini %10 (pilot .06)
+  M10 K  · öğretmen cümlesi eski düz metne döndü (denetim 0.8)
+  M11 K  · cümle çağrısı kalıp dalına girdi (yalnız P04)
+  M12 K  · başka dosyada amber %6 zemin elle dizildi
+  M13 K  · oynatıcıda canlı başlık yok (denetim 0.1)
+  M14 K  · rozet nabzı kapalı
+  M15 K  · kartın vurgu varsayılanı amber (öteki modüller değişir)
+  M16 K  · kart gövdesi vurgu dışında değişti (köşe)
+  M17 K  · ölçek çubuğu oranı ham okuyor (sınır atlanır)
+  M18 K  · öğretmen cümlesinde kapısız animasyon (`withAnimation`)
+  M19 F1 · fikstür P04 kalıbı Server'dan ayrıştı
+  M20 F1 · fikstürden P03 bitti örneği düştü (kapsam daralır)
+  M21 F1 · fikstürden NaN kenarı düştü
+
+Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
+
+Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
+BAYT geri yaz. Sonunda nöbet yeşil, `git status --porcelain` başlangıçtakiyle aynı.
+
+⚠ Bu dosya nöbet DEĞİLDİR: kaynağı YAZAR, süite paralel giremez; koşucunun keşif deseni bilerek tek parça yazılmaz.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = Path(__file__).with_name("sk_ortak_roller_543_guard.py")
+SK = KOK / "CryptoHighway" / "SK"
+KAR = SK / "Bilesen" / "SKKarakterSatiri.swift"
+OLC = SK / "Bilesen" / "SKOlcekCubugu.swift"
+KART = SK / "Bilesen" / "SKYuzeyKarti.swift"
+KARNE = SK / "Train" / "SKKarne.swift"
+OYN = SK / "Train" / "SKDersOynatici.swift"
+DEFTER = SK / "Train" / "SKDefter.swift"
+FIKSTUR = Path(__file__).with_name("sk_ortak_roller_543_fikstur.json")
+
+YENI_SATIR = "                SKKarakterSatiri(metin: m)\n"
+ESKI_SATIR = ("                Text(verbatim: m)\n"
+              "                    .rdlYazi(.satirMetni)\n"
+              "                    .foregroundStyle(Color.rdlMetin)\n")
+CAGRI = ("                if let ders, !cumleler.isEmpty {\n"
+         "                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)\n")
+CAGRI_DAL = ("                if let ders, !cumleler.isEmpty {\n"
+             "                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)\n"
+             "                    if ders.kart.kalip == .bolge {}\n")
+
+
+def fikstur_degistir(f):
+    def m(metin: str) -> str:
+        v = json.loads(metin)
+        f(v)
+        return json.dumps(v, ensure_ascii=False, indent=1)
+    return m
+
+
+def p04_kalip(v):
+    for o in v["gelis"]:
+        if o["dersId"] == "P04":
+            o["kalip"] = "cagri"
+
+
+def p03_bitti_dus(v):
+    v["gelis"] = [o for o in v["gelis"] if not (o["dersId"] == "P03" and not o["seferAcik"])]
+
+
+def nan_dus(v):
+    v["oran"] = [o for o in v["oran"] if o["girdi"] != "nan"]
+
+
+# (ad, beklenen yasa öneki, dosya, eski, yeni) — eski/yeni dize ya da metin→metin işlevi.
+MUTASYONLAR = [
+    ("M1 P02 bitişi ayrı geliş değil", "D2", KAR, 'seferId + (seferAcik ? "·acik" : "·bitti")', "seferId"),
+    ("M2 P02 gecikmesi her kalıpta", "D2", KAR, "return Gelis(kimlik: seferId, gecikme: 0)",
+     "return Gelis(kimlik: seferId, gecikme: seferAcik ? 0 : p02Gecikmesi)"),
+    ("M3 aynı gelişte yeniden animasyon", "D2", KAR, "gorulen == gelis.kimlik ? .koru :", "gorulen == gelis.kimlik ? .goster(gecikme: 0) :"),
+    ("M4 dolu bekçisi söküldü", "D2", KAR, "        guard dolu else { return .gizle }\n", ""),
+    ("M5 oran sınırı söküldü", "D2", OLC, "        return min(1, max(0, deger))\n    }\n\n    /// Eşik",
+     "        return deger\n    }\n\n    /// Eşik"),
+    ("M6 NaN bekçisi söküldü", "D2", OLC, "        guard let deger, deger.isFinite else { return 0 }",
+     "        guard let deger else { return 0 }"),
+    ("M7 büyük çubuk 8 pt", "D2", OLC, "case .buyuk: return 10", "case .buyuk: return 8"),
+    ("M8 saf blok SwiftUI", "D1", OLC, "        var cizgiZemini: Bool { self == .ince }",
+     "        var cizgiZemini: Bool { self == .ince }\n        var renk: Color { .clear }"),
+    ("M9 karakter zemini %10", "P1", KAR, "static let zeminOpakligi: Double = 0.06", "static let zeminOpakligi: Double = 0.10"),
+    ("M10 eski düz metin (0.8)", "K", KARNE, YENI_SATIR, ESKI_SATIR),
+    ("M11 kalıp dalı", "K", KARNE, CAGRI, CAGRI_DAL),
+    ("M12 amber %6 elle", "K", DEFTER, "import SwiftUI\n",
+     "import SwiftUI\n\nprivate let _amber543 = Color.rdlAmber.opacity(0.06)\n"),
+    ("M13 canlı başlık yok (0.1)", "K", OYN, "                canliBaslik\n", ""),
+    ("M14 nabız kapalı", "K", OYN, "SKCanliRozeti(durum: d, nabiz: true,", "SKCanliRozeti(durum: d, nabiz: false,"),
+    ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
+    ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
+    ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),
+    ("M18 kapısız animasyon", "K", KARNE, "RDLMotion.akici(RDLMotion.reveal) { gorunur = true }\n                gorulen",
+     "withAnimation(.easeOut) { gorunur = true }\n                gorulen"),
+    ("M19 fikstür P04 kalıbı ayrıştı", "F1", FIKSTUR, fikstur_degistir(p04_kalip), None),
+    ("M20 fikstür P03 bitti düştü", "F1", FIKSTUR, fikstur_degistir(p03_bitti_dus), None),
+    ("M21 fikstür NaN düştü", "F1", FIKSTUR, fikstur_degistir(nan_dus), None),
+]
+
+
+def git_durumu() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=KOK, capture_output=True, text=True).stdout
+
+
+def kos() -> tuple[int, str]:
+    p = subprocess.run([sys.executable, str(NOBET)], cwd=KOK, capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def main() -> int:
+    git_once = git_durumu()
+    asil = {m[2]: m[2].read_bytes() for m in MUTASYONLAR}
+    satirlar, gecen = [], 0
+    try:
+        for ad, yasa, dosya, eski, yeni in MUTASYONLAR:
+            metin = asil[dosya].decode("utf-8")
+            if callable(eski):
+                degisik = eski(metin)
+            else:
+                if metin.count(eski) < 1:
+                    satirlar.append(f"⚪ {ad}: çapa yok — mutasyon uygulanamadı")
+                    continue
+                degisik = metin.replace(eski, yeni, 1)
+            if degisik == metin:
+                satirlar.append(f"⚪ {ad}: değişiklik yok")
+                continue
+            dosya.write_text(degisik, encoding="utf-8")
+            try:
+                kod, cikti = kos()
+            finally:
+                dosya.write_bytes(asil[dosya])
+            tuttu = kod == 1 and any(l.startswith(f"🔴 {yasa}") for l in cikti.splitlines())
+            gecen += tuttu
+            ilk = next((l for l in cikti.splitlines() if l.startswith("🔴 ")), cikti.splitlines()[-1] if cikti else "")
+            satirlar.append(f"{'✅' if tuttu else '❌'} {ad} → çıkış {kod} · {ilk[:150]}")
+    finally:
+        for d, b in asil.items():
+            d.write_bytes(b)
+    for s in satirlar:
+        print(s)
+    son_kod, son = kos()
+    temiz = git_durumu() == git_once
+    print(f"\nmutasyon {gecen}/{len(MUTASYONLAR)} · nöbet sonra çıkış {son_kod} · ağaç {'aynı' if temiz else 'DEĞİŞTİ'}")
+    return 0 if gecen == len(MUTASYONLAR) and son_kod == 0 and temiz else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -10,6 +10,7 @@
 //   2. Durum şeridi `SKTurDurumu` — tur sayacı · durum · geri sayım · tek satır.
 //   3. Karar yuvası `SKKalipKaydi.gorunum(baglam)` — kalıp görünümü (TI-3x).
 //   4. Karne `SKKarne` (brüt → ücret → net) + defter `SKDefter`.
+//  Hepsinin üstünde canlı başlık (Brif 543): `SKCanliRozeti` + VIRTUAL $.
 //
 //  ═══ AKIŞ (sunucu kararlıdır; istemci hesap yapmaz) ══════════════════════
 //  · Sefer açılışı oyuncunun dokunuşudur (START → `POST /dersler/:id/sefer`).
@@ -308,6 +309,7 @@ struct SKDersOynatici: View {
     private var kaydirma: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                canliBaslik
                 if let ders = durum.ders {
                     dersKarti(ders)
                     if let sefer = durum.sefer {
@@ -322,6 +324,10 @@ struct SKDersOynatici: View {
                                       : durum.yukleme.metin)
                     }
                 }
+                #if DEBUG
+                // Brif 543: ölçek çubuğu + vurgu kenarı fikstür önizlemesi (yalnız `-sk_543_olcek_onizleme`).
+                if SKOlcekOnizleme.acik { SKOlcekOnizleme() }
+                #endif
                 // Tek satır durum rolü — kökle (`SKTrainKoku`) aynı rol, aynı görünüm (TI-K rol süpürmesi).
                 SKYuzeyDurumu(metin: "Education · VIRTUAL $ · not investment advice", dilAnahtari: "sk.train.kok.apple")
             }
@@ -357,6 +363,32 @@ struct SKDersOynatici: View {
         guard yeni != uid else { return }
         durum = SKDersOynaticiDurumu(dersId: dersId)
         uid = yeni
+    }
+
+    // ── 0. Canlı başlık (R3 I1 · Brif 543, denetim 0.1) ─────────────────
+
+    /// Oynatıcının başlığında beslemenin gerçek hâli: `SKCanliRozeti` (LIVE nabızlı · CONNECTING · OFFLINE) +
+    /// `SKSanalDolarRozeti` — plan §0.3 canlı dil «● LIVE DATA · VIRTUAL $» (pilot `_canli.js` `[data-canli]`).
+    /// Coins/Arena ile aynı bileşen, aynı kaynak (`SKTerminalBeslemeOkuyucu`: soket + son tik yaşı).
+    /// Ekranın tek nabzı bu rozettir (`AmbientGate` anahtarı ekran başına tek).
+    private var canliBaslik: some View {
+        SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in
+            HStack(spacing: normalizeWidth(6)) {
+                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "sk.train.oynatici.canli")
+                SKSanalDolarRozeti()
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// Rozetin izlediği sembol: süren turun sembolü → dersin `SEMBOL` / `SYM` sabiti → BTC (beslemenin
+    /// canlılık çapası, `SKBeslemeDurumu.hesapla` ile aynı). Hesap değil, seçim.
+    static func canliSembol(tur: String?, ders: SKTrainDersDetayDTO?) -> String {
+        if let tur { return SKTerminalBeslemeSaati.temizle(tur) }
+        for anahtar in ["SEMBOL", "SYM"] {
+            if case .metin(let s) = ders?.sabitler[anahtar]?.deger ?? .yok { return SKTerminalBeslemeSaati.temizle(s) }
+        }
+        return "BTC"
     }
 
     // ── 1. Ders kartı ────────────────────────────────────────────────────

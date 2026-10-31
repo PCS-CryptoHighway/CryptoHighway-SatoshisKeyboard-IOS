@@ -20,6 +20,8 @@
 //   · Gövde yuvası: `@ViewBuilder govde`.
 //   · İç boşluk: `RDLOlcu.kartIcBosluk` (12) ya da `yogun: true` → 10
 //     (terminalin yoğun kartları).
+//   · Vurgu kenarı (Brif 543): `vurgu: .rdlAmber` → pilotun çağrı kartı
+//     (P03 `.cagri`); varsayılan `nil` bugünkü görünümü değiştirmez.
 //
 //  ⚠ NESİR YUVASI YOK. Açıklama yazmanın yolu `bilgi:` kimliğidir; kart
 //    başlığının altına bir paragraf koymak istiyorsan o paragraf ⓘ
@@ -44,6 +46,9 @@ struct SKYuzeyKarti<Govde: View>: View {
     var yogun: Bool = false
     /// Kart aksanı — `cardStyle(accent:)`; varsayılan vurgu.
     var aksan: Color = .rdlVurgu
+    /// Vurgu kenarı (Brif 543): pilot `.cagri{border-color:var(--amber)}` (P03-T014:26) — 1 pt dolu
+    /// kenar. `nil` (varsayılan) → bugünkü kart birebir; öteki modüller değişmez.
+    var vurgu: Color? = nil
     @ViewBuilder let govde: () -> Govde
 
     var body: some View {
@@ -70,5 +75,10 @@ struct SKYuzeyKarti<Govde: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(yogun ? RDLOlcu.yogunKartIcBosluk : RDLOlcu.kartIcBosluk)
         .cardStyle(accent: aksan)
+        .overlay {
+            if let vurgu {
+                RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(vurgu, lineWidth: 1)
+            }
+        }
     }
 }

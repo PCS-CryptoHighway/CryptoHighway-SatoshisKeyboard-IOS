@@ -1,0 +1,237 @@
+{
+ "kaynak": "Brif 543 · elle beklenen (pilot _zemin.css:70-71 · P02-T022:23 · P03-T014:24-25 · P04-T013:32-36; Server dersler/p0N.json kalip + kalip.kayit.ts:183 P02 cumle yalniz bitti)",
+ "gelis": [
+  {
+   "ad": "P01 acik",
+   "dersId": "P01",
+   "kalip": "tp-sl-tur",
+   "seferId": "sefer-p01",
+   "seferAcik": true,
+   "kimlik": "sefer-p01",
+   "gecikme": 0
+  },
+  {
+   "ad": "P01 bitti",
+   "dersId": "P01",
+   "kalip": "tp-sl-tur",
+   "seferId": "sefer-p01",
+   "seferAcik": false,
+   "kimlik": "sefer-p01",
+   "gecikme": 0
+  },
+  {
+   "ad": "P02 acik",
+   "dersId": "P02",
+   "kalip": "sinyal-seferi",
+   "seferId": "sefer-p02",
+   "seferAcik": true,
+   "kimlik": "sefer-p02·acik",
+   "gecikme": 0
+  },
+  {
+   "ad": "P02 bitti",
+   "dersId": "P02",
+   "kalip": "sinyal-seferi",
+   "seferId": "sefer-p02",
+   "seferAcik": false,
+   "kimlik": "sefer-p02·bitti",
+   "gecikme": 2.4
+  },
+  {
+   "ad": "P03 acik",
+   "dersId": "P03",
+   "kalip": "cagri",
+   "seferId": "sefer-p03",
+   "seferAcik": true,
+   "kimlik": "sefer-p03",
+   "gecikme": 0
+  },
+  {
+   "ad": "P03 bitti",
+   "dersId": "P03",
+   "kalip": "cagri",
+   "seferId": "sefer-p03",
+   "seferAcik": false,
+   "kimlik": "sefer-p03",
+   "gecikme": 0
+  },
+  {
+   "ad": "P04 acik",
+   "dersId": "P04",
+   "kalip": "bolge",
+   "seferId": "sefer-p04",
+   "seferAcik": true,
+   "kimlik": "sefer-p04",
+   "gecikme": 0
+  },
+  {
+   "ad": "P04 bitti",
+   "dersId": "P04",
+   "kalip": "bolge",
+   "seferId": "sefer-p04",
+   "seferAcik": false,
+   "kimlik": "sefer-p04",
+   "gecikme": 0
+  },
+  {
+   "ad": "P05 acik",
+   "dersId": "P05",
+   "kalip": "tp-sl-tur",
+   "seferId": "sefer-p05",
+   "seferAcik": true,
+   "kimlik": "sefer-p05",
+   "gecikme": 0
+  },
+  {
+   "ad": "P05 bitti",
+   "dersId": "P05",
+   "kalip": "tp-sl-tur",
+   "seferId": "sefer-p05",
+   "seferAcik": false,
+   "kimlik": "sefer-p05",
+   "gecikme": 0
+  }
+ ],
+ "karar": [
+  {
+   "ad": "ilk dolu okuma P01 (gecikme 0)",
+   "gorulen": null,
+   "kimlik": "sefer-p01",
+   "gecikme": 0,
+   "dolu": true,
+   "beklenen": "goster:0"
+  },
+  {
+   "ad": "P04 yeni sonuç aynı geliş (ikinci animasyon yok)",
+   "gorulen": "sefer-p04",
+   "kimlik": "sefer-p04",
+   "gecikme": 0,
+   "dolu": true,
+   "beklenen": "koru"
+  },
+  {
+   "ad": "P02 sürerken bitis[] görüldü, sefer bitti (yeni geliş 2,4)",
+   "gorulen": "sefer-p02·acik",
+   "kimlik": "sefer-p02·bitti",
+   "gecikme": 2.4,
+   "dolu": true,
+   "beklenen": "goster:2.4"
+  },
+  {
+   "ad": "P02 bitti ikinci okuma (tekrar yok)",
+   "gorulen": "sefer-p02·bitti",
+   "kimlik": "sefer-p02·bitti",
+   "gecikme": 2.4,
+   "dolu": true,
+   "beklenen": "koru"
+  },
+  {
+   "ad": "P02 ilk okuma bitmiş sefer (açılışta biten karne)",
+   "gorulen": null,
+   "kimlik": "sefer-p02·bitti",
+   "gecikme": 2.4,
+   "dolu": true,
+   "beklenen": "goster:2.4"
+  },
+  {
+   "ad": "cümle yok (P05 ölçüm yetmedi)",
+   "gorulen": null,
+   "kimlik": "sefer-p05",
+   "gecikme": 0,
+   "dolu": false,
+   "beklenen": "gizle"
+  },
+  {
+   "ad": "cümle düştü (görülmüştü)",
+   "gorulen": "sefer-p03",
+   "kimlik": "sefer-p03",
+   "gecikme": 0,
+   "dolu": false,
+   "beklenen": "gizle"
+  },
+  {
+   "ad": "yeni sefer (kimlik değişti)",
+   "gorulen": "sefer-eski",
+   "kimlik": "sefer-p01",
+   "gecikme": 0,
+   "dolu": true,
+   "beklenen": "goster:0"
+  }
+ ],
+ "oran": [
+  {
+   "ad": "yok",
+   "girdi": null,
+   "oran": 0,
+   "esik": null
+  },
+  {
+   "ad": "sıfır",
+   "girdi": 0,
+   "oran": 0,
+   "esik": 0
+  },
+  {
+   "ad": "yarım",
+   "girdi": 0.5,
+   "oran": 0.5,
+   "esik": 0.5
+  },
+  {
+   "ad": "tam",
+   "girdi": 1,
+   "oran": 1,
+   "esik": 1
+  },
+  {
+   "ad": "taşma",
+   "girdi": 1.75,
+   "oran": 1,
+   "esik": 1
+  },
+  {
+   "ad": "eksi",
+   "girdi": -0.3,
+   "oran": 0,
+   "esik": 0
+  },
+  {
+   "ad": "NaN",
+   "girdi": "nan",
+   "oran": 0,
+   "esik": null
+  },
+  {
+   "ad": "sonsuz",
+   "girdi": "inf",
+   "oran": 0,
+   "esik": null
+  },
+  {
+   "ad": "P04 uzaklık 1,3/4 ATR",
+   "girdi": 0.325,
+   "oran": 0.325,
+   "esik": 0.325
+  }
+ ],
+ "boyut": [
+  {
+   "boyut": "ince",
+   "yukseklik": 4,
+   "cizgiZemini": true,
+   "pilot": "P03 .sayac"
+  },
+  {
+   "boyut": "orta",
+   "yukseklik": 6,
+   "cizgiZemini": false,
+   "pilot": "P04 .olcek"
+  },
+  {
+   "boyut": "buyuk",
+   "yukseklik": 10,
+   "cizgiZemini": false,
+   "pilot": "P04 .olcek.buyuk"
+  }
+ ]
+}
