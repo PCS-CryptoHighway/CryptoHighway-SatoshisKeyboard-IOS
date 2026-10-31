@@ -179,7 +179,10 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("K1: bant ölçümü toplu `yler` değil (bant başına köprü çağrısı)")
     if ".padding(.bottom, Self.zamanEkseniPayi)" not in gr:
         yasa["C"].append("ekran dışı «↓» etiketi zaman ekseninin üstünde değil (545 d1 K2)")
-    if "SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height)" not in gr:
+    if "let alan = max(0, geo.size.height - Self.zamanEkseniPayi)" not in gr or "SKTrainGrafikSunum.kirp(k, yukseklik: alan)" not in gr \
+            or "p.y <= alan {" not in gr:
+        yasa["C"].append("bant/nokta zaman ekseni satırına biniyor (çizim alanı eksenin üstü değil — 545 d1 K2)")
+    if "SKTrainGrafikSunum.ekranDisi(k, yukseklik: alan)" not in gr:
         yasa["C"].append("ekran dışı ↑/↓ etiketi saf kuraldan değil")
     ch = duz(D534.yorumsuz(oku(CHART, yasa)))
     yl = duz(D534.blok(D534.yorumsuz(oku(CHART, yasa)), "    func yler("))

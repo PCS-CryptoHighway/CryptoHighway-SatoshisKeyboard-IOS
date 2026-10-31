@@ -89,6 +89,8 @@ final class P04Kare545Olcum: XCTestCase {
                 kaydet("\(on)-seri-\(String(format: "%02d", i))")
                 usleep(400_000)
             }
+            // `SK_KISA=1` (kısa pencere, 545 d1): yalnız grafik + tost serisi.
+            if env["SK_KISA"] == "1" { return }
             kaydir(app)
             sleep(1)
             for i in 0..<20 {

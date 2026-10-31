@@ -84,6 +84,8 @@ MUTANTLAR = [
     ("C14 arka plan dönüşü eski olayı çalar (d1 K3)", BOL,
      "        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in\n            oncekiIz = nil\n        }\n", ""),
     ("C15 tost saydam (d1 K1)", TST, "RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlZemin)", "RoundedRectangle(cornerRadius: normalize(8)).fill(Color.clear)"),
+    ("C17 bant eksen satırına biner (d1 K2)", GRF, "            let alan = max(0, geo.size.height - Self.zamanEkseniPayi)",
+     "            let alan = geo.size.height"),
     ("C16 ↓ etiketi eksene biner (d1 K2)", GRF, "                            .padding(.bottom, Self.zamanEkseniPayi)\n", ""),
     # ── K ──
     ("K1 TR kilit satırı yok", TR, '"sk.train.p04.kilit" = "ÇEVRİMDIŞI. Canlı veri dönene kadar çizim kilitli.";\n', ""),

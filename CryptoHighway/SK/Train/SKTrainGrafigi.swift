@@ -179,14 +179,16 @@ struct SKTrainGrafigi: View {
     /// saydam dolgu; fiyat ekseni şeridine taşmaz. OFFLINE örtüsü bunun üstünde.
     private var bantKatmani: some View {
         GeometryReader { geo in
+            // 545 d1 K2: çizim alanı zaman ekseni satırının ÜSTÜ — bant, değme noktası ve ekran dışı kararı eksene binmez.
+            let alan = max(0, geo.size.height - Self.zamanEkseniPayi)
             ForEach(bantlar) { b in
                 if let k = bantKonumlari[b.id] {
-                    if let kes = SKTrainGrafikSunum.kirp(k, yukseklik: geo.size.height) {
+                    if let kes = SKTrainGrafikSunum.kirp(k, yukseklik: alan) {
                         Rectangle()
                             .fill(Color(hex: b.renkHex).opacity(b.dolguOpakligi))
                             .frame(width: max(0, geo.size.width - eksenGenisligi), height: kes.yukseklik)
                             .offset(y: kes.y)
-                    } else if let e = b.etiket, let yon = SKTrainGrafikSunum.ekranDisi(k, yukseklik: geo.size.height) {
+                    } else if let e = b.etiket, let yon = SKTrainGrafikSunum.ekranDisi(k, yukseklik: alan) {
                         // Pilot `up?pad+9:dn?H-pad-3` — üstteyse üst kenarda «↑», alttaysa alt kenarda «↓».
                         Text(verbatim: e + (yon == .ust ? " ↑" : " ↓"))
                             .rdlYazi(.rozet)
@@ -201,7 +203,7 @@ struct SKTrainGrafigi: View {
                 }
             }
             ForEach(noktalar) { n in
-                if let p = noktaKonumlari[n.id], p.y >= 0, p.y <= geo.size.height {
+                if let p = noktaKonumlari[n.id], p.y >= 0, p.y <= alan {
                     Circle()
                         .fill(Color(hex: n.renkHex))
                         .frame(width: 7, height: 7)
