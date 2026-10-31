@@ -32,18 +32,27 @@ IV = "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler)"
 
 MUTANTLAR = [
     # ── C · çağrı ──
-    ("M1 P01/P05 terminal grafiği (eski)", TPS, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: cizgiler)",
-     "SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler, fiyatEkseniOlceklenir: false)"),
+    # 544-c: 546 çağrıyı iki satıra böldü (`dikeyler:`) — çapa tazelendi, mutant aynı eski hâli geri getirir.
+    ("M1 P01/P05 terminal grafiği (eski)", TPS, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: cizgiler,\n",
+     "SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler, fiyatEkseniOlceklenir: false,\n"),
     ("M3 P03 aralık sabit 15m", CAG, IV, 'aralik: "15m"'),
-    ("M4 P04 hacim açık", BOL, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler, hacim: true, cevirici: cevirici)"),
+    # 544-c: 545 P04 çağrısına `bantlar:` ve `noktalar:` ekledi — çapalar yeni satırdan.
+    ("M4 P04 hacim açık", BOL, "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)",
+     "bantlar: bantlar, hacim: true, cevirici: cevirici, noktalar: degmeNoktalari)"),
     ("M5 P03 hacim kapalı", CAG, "hacim: true, ", ""),
-    ("M6 P03 ortalama hacim yok", CAG, 'ortalamaHacim: t.karar["ortHacim"]?.sayi', "ortalamaHacim: nil"),
-    ("M7 P04 çizim çeviricisi düştü", BOL, "cizgiler: cizgiler, cevirici: cevirici)", "cizgiler: cizgiler)"),
-    ("M8 P02 grafik yok", SIN, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: kanalCizgileri)", "EmptyView("),
+    # 544-c: 549 turu sembolle okur (`turu(s)`).
+    ("M6 P03 ortalama hacim yok", CAG, 'ortalamaHacim: turu(s)?.karar["ortHacim"]?.sayi', "ortalamaHacim: nil"),
+    ("M7 P04 çizim çeviricisi düştü", BOL, "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)",
+     "bantlar: bantlar, noktalar: degmeNoktalari)"),
+    # 544-c: 548 çağrıyı iki satıra böldü (`kanalCizgileri + islemCizgileri`).
+    ("M8 P02 grafik yok", SIN, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV},\n                               cizgiler: kanalCizgileri + islemCizgileri)",
+     "EmptyView()"),
     # ── G · sarmalayıcı ──
     ("M9 sarmalayıcı eksen açık", GRA, "fiyatEkseniOlceklenir: false,", "fiyatEkseniOlceklenir: true,"),
     ("M10 sarmalayıcı alan serisi", GRA, "seriTuru: .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),", "seriTuru: .alan,"),
-    ("M11 sarmalayıcı 1m", GRA, "TradingChart(candles: mumlar, symbol: sembol, interval: aralik,", 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",'),
+    # 544-c: 549 sembol geçişinde `gorunenMumlar` verir.
+    ("M11 sarmalayıcı 1m", GRA, "TradingChart(candles: gorunenMumlar, symbol: sembol, interval: aralik,",
+     'TradingChart(candles: gorunenMumlar, symbol: sembol, interval: "1m",'),
     ("M12 kapanan mum yeniden okunmaz", GRA, "            // Kapanan mum sunucunun kesin değerine otursun (hacim dahil).\n            uyandirma += 1\n", ""),
     ("M13 KARAR 97 katmanı kopuk", GRA, "cevrimdisi: $cevrimdisi)", "cevrimdisi: .constant(false))"),
     # ── D · saf davranış ──

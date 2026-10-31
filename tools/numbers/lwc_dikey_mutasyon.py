@@ -75,8 +75,9 @@ MUTASYONLAR = [
      "                         cevirici: cevirici)"),
     # Blok 544: Train kalıpları `SKTrainGrafigi(`e geçti — eski M7–M9 çapaları (SKFiyatGrafigi çağrısı) yok.
     ("M7 L6 tp-sl-tur sarmalayıcıya bayrak", "L6 TRAIN", TPSL,
-     "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler)",
-     "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler, fiyatEkseniOlceklenir: false)"),
+     # 544-c: 546 çağrıyı `dikeyler: p05Dikeyleri)` satırıyla ikiye böldü — çapa kapanış satırı.
+     "                               dikeyler: p05Dikeyleri)",
+     "                               dikeyler: p05Dikeyleri, fiyatEkseniOlceklenir: false)"),
     ("M8 L6 SKTrainGrafigi false → true", "L6 TRAIN", TRAIN_GRAFIK,
      "fiyatEkseniOlceklenir: false,", "fiyatEkseniOlceklenir: true,"),
     ("M9 L6 Train sarmalayıcısı Train dışında", "L6 TRAIN", TERMINAL,

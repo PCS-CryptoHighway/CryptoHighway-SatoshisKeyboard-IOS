@@ -52,7 +52,9 @@ MUTANTLAR = [
     # ── S ──
     ("S1 saf katmana SwiftUI", SAF, "import Foundation\n", "import Foundation\nimport SwiftUI\n"),
     # ── G (geri sayım çağıranı) ──
-    ("G1 P03 ≤15 (eski)", CAG, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis?.timeIntervalSince(simdi)))",
+    # 544-c: 549 kalan süreyi `let kalan = bitis?.timeIntervalSince(simdi)` olarak ayırdı — çapa yeni satır,
+    # mutant aynı eski ≤15 eşiğini geri getirir.
+    ("G1 P03 ≤15 (eski)", CAG, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))",
      ".foregroundStyle((bitis.map { $0.timeIntervalSince(simdi) > 15 } ?? true) ? Color.rdlMetin : Color.rdlAmber)"),
     ("G2 şerit hep amber (eski)", TUR, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))",
      ".foregroundStyle(kalan > 0 ? Color.rdlAmber : Color.rdlSoluk)"),
@@ -126,8 +128,9 @@ MUTANTLAR = [
     ("H9 okuma dönünce şerit bayat", OYN, "            if okumaHatasi != nil, hata == okumaHatasi { hata = nil }\n", ""),
     ("A7 P03 GİR bileşen haptiği açık", CAG, "acik: !mesgul, basisHaptigi: false) {\n                            Task { await karar(t, Self.gir) }",
      "acik: !mesgul) {\n                            Task { await karar(t, Self.gir) }"),
-    ("A8 bileşen haptiği koşulsuz", TUS, "        if haptik { SFXManager.shared.haptic(.medium) }\n        eylem()\n    }\n\n    /// Bırakış",
-     "        SFXManager.shared.haptic(.medium)\n        eylem()\n    }\n\n    /// Bırakış"),
+    # 544-c: 543-T8 haptiği `SKBasisMandali`nin iki yoluna (basış · eylem) taşıdı — çapa basış yolu.
+    ("A8 bileşen haptiği koşulsuz", TUS, "        if haptik { SFXManager.shared.haptic(.medium) }\n        eylem()\n    }\n\n    func birakildi",
+     "        SFXManager.shared.haptic(.medium)\n        eylem()\n    }\n\n    func birakildi"),
     # ── T (tuş) ──
     ("T1 P03 yan yana (eski)", CAG, "                    VStack(spacing: normalizeHeight(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\"",
      "                    HStack(spacing: normalizeWidth(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\""),
