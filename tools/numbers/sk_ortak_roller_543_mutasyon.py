@@ -27,6 +27,9 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M20 F1 · fikstürden P03 bitti örneği düştü (kapsam daralır)
   M21 F1 · fikstürden NaN kenarı düştü
   M22 K  · ölçek çubuğu hareketi sözlük dışı (`.linear` çağrı yerinde, kapısız)
+  M23 K  · görev kimliği metin (her metin değişiminde yeniden geliş — P04 regresyonu; Fable D1 A)
+  M24 K  · `gorulen` yazımı silindi (`.koru` hiç oluşmaz; Fable D1 B)
+  M25 K  · `.koru` dalında yeniden animasyon (Fable D1 C)
 
 Pilot ve Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (P1/F1'in karşı tarafı).
 
@@ -109,6 +112,13 @@ MUTASYONLAR = [
     ("M14 nabız kapalı", "K", OYN, "SKCanliRozeti(durum: d, nabiz: true,", "SKCanliRozeti(durum: d, nabiz: false,"),
     ("M22 hareket sözlük dışı", "K", OLC, ".animation(RDLMotion.honest(RDLMotion.state), value: o)",
      ".animation(.linear(duration: 0.2), value: o)"),
+    # Fable D1 (DENETIM-INIS-543): nöbetten yeşil geçen üç görünüm mutantı.
+    ("M23 görev kimliği metin (A)", "K", KARNE,
+     ".task(id: GelisAnahtari(kimlik: gelis.kimlik, dolu: !metinler.isEmpty)) {", ".task(id: metinler.joined()) {"),
+    ("M24 gorulen yazımı silindi (B)", "K", KARNE, "                gorulen = gelis.kimlik\n", ""),
+    ("M25 .koru dalında yeniden animasyon (C)", "K", KARNE,
+     "            case .koru:\n                gorunur = true\n",
+     "            case .koru:\n                gorunur = false\n                RDLMotion.akici(RDLMotion.state) { gorunur = true }\n"),
     ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
     ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),

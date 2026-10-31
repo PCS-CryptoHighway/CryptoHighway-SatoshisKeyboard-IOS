@@ -23,7 +23,8 @@
   K  KAPI — rol kuralı (c: SK ağacında; Classic'in kendi amber %6 yüzeyleri ayrı roldür): (a) `SKKarakterSatiri(` uygulamada
      tek yerde, `SKOgretmenCumlesi` içinde; (b) `SKOgretmenCumlesi(`
      tek çağrı, `SKKarne` gövdesinde, kalıp dalı olmadan; görünümde `Text(`/`.rdlYazi(`/ses yok, geliş `SKKarakterGelisi.karar`
-     + tek `RDLMotion.akici(RDLMotion.reveal)`; (c) amber %6 zemin başka dosyada elle dizilmez; (d) oynatıcının ilk satırı
+     + tek `RDLMotion.akici(RDLMotion.reveal)`; görünüm kablosu ardışık çapalı (görev kimliği geliş + doluluk, `.koru` tek satır,
+     reveal'in ardından `gorulen` yazımı — Fable D1); (c) amber %6 zemin başka dosyada elle dizilmez; (d) oynatıcının ilk satırı
      `canliBaslik` = `SKCanliRozeti` (nabızlı, tek) + `SKSanalDolarRozeti`, kaynak `SKTerminalBeslemeOkuyucu` (Coins ile
      aynı); (e) `SKYuzeyKarti` varsayılanı değişmedi: `vurgu: Color? = nil` ve vurgu katmanı çıkarılınca gövde a6812ae1
      gövdesiyle bayt bayt aynı; (f) `SKOlcekCubugu` oranı yalnız saf kuraldan, hareket `RDLMotion.honest` kapısından.
@@ -81,6 +82,13 @@ CANLI_SATIRLARI = [
     "SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: \"train.oynatici.nabiz\")",
     "SKSanalDolarRozeti()",
 ]
+# K(b) görünüm kablosu (Fable D1): saf kural ölçülü; görünümün onu GERÇEKTEN kullandığı ardışık tam satırlarla.
+#   görev kimliği yalnız geliş + doluluk (metin değil) · `.koru` dalı tek satır, yeniden animasyon yok ·
+#   reveal'in hemen ardından görülen kimlik yazılır (yoksa `.koru` hiç oluşmaz).
+OGRETMEN_GOREV = ["}", ".opacity(gorunur ? 1 : 0)",
+                  ".task(id: GelisAnahtari(kimlik: gelis.kimlik, dolu: !metinler.isEmpty)) {"]
+OGRETMEN_KORU = ["case .koru:", "gorunur = true", "case .goster(let gecikme):"]
+OGRETMEN_GOSTER = ["RDLMotion.akici(RDLMotion.reveal) { gorunur = true }", "gorulen = gelis.kimlik"]
 # K(b): karnedeki tek çağrı ve hemen önceki kod satırı (kalıp dalı yok).
 KARNE_SATIRLARI = [
     "if let ders, !cumleler.isEmpty {",
@@ -311,9 +319,16 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     for yasak in ("Text(", ".rdlYazi(", "withAnimation", "SKSes", "Haptic", "playSound"):
         if yasak in om:
             yasa["K"].append(f"(b) `SKOgretmenCumlesi` içinde `{yasak}` (rol bileşeni dışı çizim / yeni ses / kapısız animasyon)")
-    for cap, n in (("SKKarakterGelisi.karar(", 1), ("RDLMotion.akici(RDLMotion.reveal)", 1)):
+    for cap, n in (("SKKarakterGelisi.karar(", 1), ("RDLMotion.akici(RDLMotion.reveal)", 1), ("RDLMotion.akici(", 1),
+                   (".task(", 1), ("gorulen =", 1)):
         if om.count(cap) != n:
             yasa["K"].append(f"(b) `SKOgretmenCumlesi`: `{cap}` {om.count(cap)} kez ({n} olmalı)")
+    for ad, satirlar in (("görev kimliği yalnız geliş + doluluk", OGRETMEN_GOREV),
+                         ("`.koru` dalı yeniden animasyonsuz", OGRETMEN_KORU),
+                         ("reveal ardından görülen kimlik", OGRETMEN_GOSTER)):
+        e = ardisik_satirlar(ogretmen, satirlar)
+        if e:
+            yasa["K"].append(f"(b) `SKOgretmenCumlesi` kablosu bozuk ({ad}): `{e}` çapası ardışık değil")
     disarida = [p.name for p in sorted(UYG.rglob("*.swift")) if p != KARNE and "SKOgretmenCumlesi(" in maske(oku(p))]
     if disarida or maske(karne).count("SKOgretmenCumlesi(") != 1 or maske(govde).count("SKOgretmenCumlesi(") != 1:
         yasa["K"].append(f"(b) `SKOgretmenCumlesi(` tek çağrı ve `SKKarne` gövdesinde olmalı (dışarıda: {disarida})")
