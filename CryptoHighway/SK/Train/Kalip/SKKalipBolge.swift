@@ -74,6 +74,10 @@ struct SKKalipBolge: SKKalipGorunumu {
     @State private var canliY: CGFloat?
     @State private var soket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
     @Environment(\.accessibilityReduceMotion) private var hareketiAzalt
+    #if DEBUG
+    /// Fikstür önizlemesi (yalnız DEBUG · `-sk_545_onizleme`): taban fiyat + adım.
+    @State private var onizleme: (taban: Double, adim: Int)?
+    #endif
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
@@ -117,6 +121,9 @@ struct SKKalipBolge: SKKalipGorunumu {
             vurus = nil
         }
         .onAppear { oncekiIz = izler }
+        #if DEBUG
+        .task { await onizlemeyiKos() }
+        #endif
         .onChange(of: izler) { _, yeni in olaylariSoyle(yeni) }
         .onReceive(RealTimeCenter.shared.service.statePublisher.removeDuplicates().receive(on: DispatchQueue.main)) { soket = $0 }
     }
@@ -141,12 +148,18 @@ struct SKKalipBolge: SKKalipGorunumu {
 
     /// Süren turun bölgeleri — sunucunun `n` sırasıyla.
     private var acikBolgeler: [SKTrainBolgeGorunurDurumu.Bolge] {
-        gorunur?.bolgeler ?? []
+        #if DEBUG
+        if let o = onizleme { return SKBolgeOnizleme.bolgeler(taban: o.taban, adim: o.adim) }
+        #endif
+        return gorunur?.bolgeler ?? []
     }
 
     /// Bantların bölge listesi: süren turun bölgeleri + önceki P04 turlarının (sonucu grafik penceresinde kalanlar).
     private var tumBolgeler: [SKTrainBolgeGorunurDurumu.Bolge] {
-        baglam.sefer.turlar.filter { $0.kalip == .bolge }
+        #if DEBUG
+        if onizleme != nil { return acikBolgeler }
+        #endif
+        return baglam.sefer.turlar.filter { $0.kalip == .bolge }
             .flatMap { SKTrainBolgeGorunurDurumu($0.gorunurDurum)?.bolgeler ?? [] }
     }
 
@@ -192,7 +205,12 @@ struct SKKalipBolge: SKKalipGorunumu {
 
     /// Seferin bütün P04 bölgelerinin izi — tur kapanışı da farka girer (çift ses kuralı).
     private var izler: [SKBolgeSunum.Iz] {
-        baglam.sefer.turlar.filter { $0.kalip == .bolge }.flatMap { t in
+        #if DEBUG
+        if onizleme != nil {
+            return acikBolgeler.map { SKBolgeSunum.Iz(id: $0.id, turId: "onizleme", st: $0.st, touchT: $0.touchT, resT: $0.resT, turBitti: false) }
+        }
+        #endif
+        return baglam.sefer.turlar.filter { $0.kalip == .bolge }.flatMap { t in
             (SKTrainBolgeGorunurDurumu(t.gorunurDurum)?.bolgeler ?? []).map {
                 SKBolgeSunum.Iz(id: $0.id, turId: t.id, st: $0.st, touchT: $0.touchT, resT: $0.resT, turBitti: t.durum.bittiMi)
             }
@@ -683,3 +701,67 @@ struct SKBolgeKarnesi: View {
         }
     }
 }
+
+#if DEBUG
+// MARK: - Fikstür önizlemesi (yalnız DEBUG · `-sk_545_onizleme`)
+
+/// Brif 545 «veri yoksa fikstür önizlemesi»: canlı olay (değme/tuttu) ölçüm penceresinde gelmeyebilir; tost, vuruş,
+/// puanlanan/bekleyen çubuk ve bant karesi bu önizlemeden alınır. Fiyatlar grafiğin SON GÖRÜLEN fiyatına göre
+/// (`SKGrafikSonNokta`) yerleşir ki bantlar ekranda olsun; sayılar ÖRNEKTİR, Release'te yok, oyuncu görmez.
+/// Adım 0: S1 bekliyor · R2 bekliyor · S3 tuttu → 3 sn sonra adım 1: R2 değdi (tost + vuruş + tradeOpen sesi).
+enum SKBolgeOnizleme {
+    static var acik: Bool { ProcessInfo.processInfo.arguments.contains("-sk_545_onizleme") }
+
+    static func bolgeler(taban p: Double, adim: Int) -> [SKTrainBolgeGorunurDurumu.Bolge] {
+        let a = (p * 0.0015).rounded()
+        let simdi = Date().timeIntervalSince1970 * 1000
+        func z(_ id: String, _ n: Int, _ side: String, _ st: String, _ y0: Double, _ y1: Double,
+               touchT: Double? = nil, touchP: Double? = nil, resT: Double? = nil, bestAtr: Double? = nil,
+               uzaklik: Double? = nil, olay: SKHamJSON = .yok) -> SKTrainBolgeGorunurDurumu.Bolge? {
+            func s(_ d: Double?) -> SKHamJSON { d.map { .sayi($0) } ?? .yok }
+            let away = side == "S" ? y1 + a : y0 - a
+            return SKTrainBolgeGorunurDurumu.Bolge(.nesne([
+                "id": .metin(id), "n": .sayi(Double(n)), "round": .sayi(1), "y0": .sayi(y0), "y1": .sayi(y1),
+                "side": .metin(side), "st": .metin(st), "turns": .sayi(1), "lockT": .sayi(simdi - 3_600_000),
+                "bitisMs": st == "wait" ? .sayi(simdi + 20 * 3_600_000) : .yok, "touchT": s(touchT), "resT": s(resT),
+                "closes": st == "eval" ? .sayi(1) : .yok, "lockP": .sayi(p), "touchP": s(touchP), "atr": .sayi(a),
+                "wAtr": .sayi((y1 - y0) / a), "dAtr": .sayi(2), "best": s(bestAtr.map { $0 * a }), "bestAtr": s(bestAtr),
+                "tutmaEsigi": .sayi(away), "kirilmaKapanisi": .sayi(side == "S" ? y0 : y1), "puanMumu": .sayi(6),
+                "uzaklik": uzaklik.map { .nesne(["fiyat": .sayi($0 * a), "atr": .sayi($0)]) } ?? .yok, "olay": olay,
+            ]))
+        }
+        func metin(_ m: String) -> SKHamJSON { .nesne(["tur": .metin("metin"), "deger": .metin(m), "ondalik": .sayi(0)]) }
+        let degdi: SKHamJSON = .nesne(["anahtar": .metin("train:p04.olay.degdi"), "degerler": .nesne([
+            "p1": metin("R2"), "p2": .nesne(["tur": .metin("fiyat"), "deger": .sayi(p + 0.8 * a), "ondalik": .sayi(0)]),
+            "p3": .nesne(["tur": .metin("sayi"), "deger": .sayi(6), "ondalik": .sayi(0)])])])
+        let tuttu: SKHamJSON = .nesne(["anahtar": .metin("tuttu"), "degerler": .nesne(["zone": metin("S3")])])
+        let r2 = adim == 0
+            ? z("o-r2", 2, "R", "wait", p + 0.8 * a, p + 1.1 * a, uzaklik: 0.8)
+            : z("o-r2", 2, "R", "eval", p + 0.8 * a, p + 1.1 * a, touchT: simdi, touchP: p + 0.8 * a, bestAtr: 0.35, olay: degdi)
+        return [
+            z("o-s1", 1, "S", "wait", p - 2.2 * a, p - 1.8 * a, uzaklik: 1.8),
+            r2,
+            z("o-s3", 3, "S", "held", p - 4.2 * a, p - 3.8 * a, touchT: simdi - 2_400_000, touchP: p - 3.8 * a,
+              resT: simdi - 1_200_000, bestAtr: 1, olay: tuttu),
+        ].compactMap { $0 }
+    }
+}
+
+extension SKKalipBolge {
+    /// Önizleme bayrağı açıksa grafiğin son görülen fiyatını bekler, adım 0'ı kurar, 3 sn sonra değme olayını üretir.
+    fileprivate func onizlemeyiKos() async {
+        guard SKBolgeOnizleme.acik, let s = sembol else { return }
+        while !Task.isCancelled {
+            if let n = SKGrafikSonNokta.ortak.oku(s) {
+                onizleme = (n.fiyat, 0)
+                break
+            }
+            try? await Task.sleep(for: .seconds(1))
+        }
+        oncekiIz = izler
+        try? await Task.sleep(for: .seconds(3))
+        guard let o = onizleme else { return }
+        onizleme = (o.taban, 1)
+    }
+}
+#endif
