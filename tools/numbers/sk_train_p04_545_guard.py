@@ -196,7 +196,7 @@ def caginan(yasa: dict[str, list[str]]) -> None:
         yasa["C"].append("döndürme/boyut değişiminde bant yeniden ölçülmüyor")
     t = D534.yorumsuz(oku(TOAST, yasa))
     td = duz(t)
-    if ".fill(Color.rdlZemin) .overlay(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart))" not in td:
+    if ".background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.rdlKart)) .background(Color.rdlZemin, in: RoundedRectangle(cornerRadius: normalize(8)))" not in td:
         yasa["C"].append("tost yüzeyi opak değil (sayfa zemini + kart; 545 d1 K1)")
     if "try? await Task.sleep(for: .seconds(SKBolgeSunum.toastSuresi))" not in td:
         yasa["C"].append("tost süresi `toastSuresi` değil")
