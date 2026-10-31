@@ -136,8 +136,75 @@ final class Grafik544Olcum: XCTestCase {
         }
         sleep(5)
         kaydet(app, "\(ad)-1")
+        // 544-b perf: `SK_BEKLE` verilirse çizgiler ekrandayken bekler — Time Profiler bu pencerede bağlanır.
+        guard let b = ortam["SK_BEKLE"].flatMap({ UInt32($0) }) else { return }
+        print("=== GRAFIK544 \(ad) bekleme başladı \(b) sn ===")
+        sleep(b)
+        print("=== GRAFIK544 \(ad) bekleme bitti ===")
     }
 
     func testTerminalEN() { terminal("en") }
     func testTerminalTR() { terminal("tr") }
+
+    /// 544-b (orkestra onayı, 10-31): P04 bölge karesi. Sayfa grafiğin DIŞINDAN kaydırılır (sol 4 pt kenar —
+    /// grafik P04'te çizim yüzeyidir, üstündeki her sürükleme bir bölge yazar). `SK_YENI_SEFER=1` biten seferde
+    /// oyuncunun tuşu; `SK_CIZ=1` grafiğin içinde TEK sürükleme = tek bölge. Ötekiler yalnız bakar.
+    private func p04(_ dil: String) {
+        let ortam = ProcessInfo.processInfo.environment
+        let ad = "\(ortam["SK_ETIKET"] ?? "yeni")-\(dil)-P04b"
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop",
+                               "-sk_kabuk", "sk", "-app_language", dil]
+        app.launch()
+        sleep(4)
+        func kaydir(yukari: Bool = true) {
+            let w = app.windows.firstMatch
+            let x = 4 / max(1, w.frame.width)
+            w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.75 : 0.35))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.45 : 0.65)))
+            sleep(1)
+        }
+        let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+        guard train.waitForExistence(timeout: 15) else { kaydet(app, "\(ad)-kok"); print("=== GRAFIK544 \(ad) ölçülemedi: Train yok ==="); return }
+        train.tap()
+        sleep(3)
+        let raylar = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+        if let ray = raylar.max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
+        let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", dil == "tr" ? "Bölge çiz" : "Draw zones")).firstMatch
+        var n = 0
+        while (!kart.exists || kart.frame.minY > app.windows.firstMatch.frame.height * 0.6) && n < 10 { kaydir(); n += 1 }
+        guard kart.exists else { kaydet(app, "\(ad)-liste"); print("=== GRAFIK544 \(ad) ölçülemedi: P04 kartı yok ==="); return }
+        let tus = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT"])).allElementsBoundByIndex
+            .filter { $0.frame.minY > kart.frame.minY }.min(by: { $0.frame.minY < $1.frame.minY })
+        if let tus { tus.tap() } else { kart.tap() }
+        sleep(8)
+        if ortam["SK_YENI_SEFER"] == "1" {
+            let yeni = app.buttons.matching(NSPredicate(format: "label IN %@", ["START A NEW CAMPAIGN", "YENİ SEFER BAŞLAT"])).firstMatch
+            var k = 0
+            while !yeni.isHittable && k < 12 { kaydir(); k += 1 }
+            if yeni.isHittable { yeni.tap(); print("=== GRAFIK544 \(ad) yeni sefer tuşuna basıldı ==="); sleep(8) }
+            else { print("=== GRAFIK544 \(ad) yeni sefer tuşu yok ===") }
+        }
+        // Grafik ekranın içine gelsin (yalnız kenardan kaydırma).
+        let alt = app.windows.firstMatch.frame.height - 140
+        for _ in 0..<16 {
+            guard let w = app.webViews.allElementsBoundByIndex.first(where: { $0.frame.height > 150 }) else { kaydir(); continue }
+            if w.frame.minY < 60 { kaydir(yukari: false) } else if w.frame.maxY > alt { kaydir() } else { break }
+        }
+        sleep(3)
+        guard let grafik = app.webViews.allElementsBoundByIndex.first(where: { $0.frame.height > 150 }) else {
+            kaydet(app, "\(ad)-0"); print("=== GRAFIK544 \(ad) ölçülemedi: grafik yok ==="); return
+        }
+        kaydet(app, "\(ad)-0")
+        if ortam["SK_CIZ"] == "1" {
+            grafik.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.40))
+                .press(forDuration: 0.3, thenDragTo: grafik.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.52)))
+            print("=== GRAFIK544 \(ad) tek sürükleme yapıldı ===")
+            sleep(6)
+        }
+        kaydet(app, "\(ad)-1")
+    }
+
+    func testP04EN() { p04("en") }
+    func testP04TR() { p04("tr") }
 }
