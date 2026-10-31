@@ -59,6 +59,7 @@ struct TradingChart: UIViewRepresentable {
     /// ölçek, grafiğin alt bandında; ortalama hacim çizgisi SUNUCUNUN sayısıdır
     /// (`ortalama`, ör. P03 `karar.ortHacim`) — istemci ortalama hesaplamaz.
     /// `nil` = hacim yok (bugünkü davranış).
+    /// Kurulum seçeneğidir: şerit yalnız yüklemede (`didLoad`) kurulur; sonradan `nil` → dolu olursa çizilmez.
     var hacim: Hacim? = nil
     /// Bant katmanı (`SKTrainGrafigi`): ölçek değişebilecek her veri yazımından
     /// (setData · son mum) sonra bir kez çağrılır — çağıran fiyat→y'yi yeniden
