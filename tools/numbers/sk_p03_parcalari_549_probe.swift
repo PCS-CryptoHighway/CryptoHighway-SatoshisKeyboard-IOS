@@ -172,6 +172,17 @@ struct Probe {
         let rr = S.ucluRolleri
         if rr.kirilim != .metin || rr.tuttu != .veri || rr.geriDondu != .zarar { yaz("üçlü rolleri \(rr) ≠ metin · veri · zarar") }
         for k in f.kisa where S.kisa(k[0]) != k[1] { yaz("kısa \(k[0]): \(S.kisa(k[0])) ≠ \(k[1])") }
+        // KARAR 145 rol tablosu (şerit + defter): BEKLIYOR + yazılmış seçim soluk; seçim yok amber; öteki durumlar aynı.
+        for (dd, y, bek) in [(SKTrainTurDurumu.bekliyor, false, SKDefterRol.amber), (.bekliyor, true, .soluk), (.acik, true, .vurgu),
+                             (.kapandi, true, .soluk), (.acik, false, .vurgu)] where SKDefterSunum.durumRolu(dd, secimYazili: y) != bek {
+            yaz("durum rolü \(dd)/\(y) ≠ \(bek)")
+        }
+        if SKDefterSunum.durumRolu(.bekliyor) != .amber { yaz("durum rolü varsayılanı amber değil (öteki dersler değişir)") }
+        for (g, bek) in [(["secim": SKHamJSON.metin("YOK")], true), (["secim": .metin("BEKLE")], true), (["secim": .yok], false),
+                         ([:], false)] as [([String: SKHamJSON], Bool)] where SKDefterSunum.secimYazili(g) != bek {
+            yaz("seçim yazılı \(g) ≠ \(bek)")
+        }
+        if SKDefterSunum.secimYazili(nil) { yaz("seçim yazılı nil → true") }
         // Olay mumu işaretinin fiyatı: grafiğin mumu, ▲ fitil üstü (high) · ▼ fitil altı (low); mum yoksa yok (pilot :607-611).
         let mm = [SKTrainIsaretSunum.Mum(acilis: 900, high: 105, low: 95), SKTrainIsaretSunum.Mum(acilis: 1800, high: 110, low: 99)]
         for (z, y, bek) in [(1800.0, true, 110.0), (1800.0, false, 99.0), (900.0, true, 105.0), (2700.0, true, nil)] as [(Double, Bool, Double?)]

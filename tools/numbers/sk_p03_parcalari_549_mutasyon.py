@@ -37,6 +37,9 @@ Nöbetin yasalarını birer mutasyonla sınar (brif: izleme hâl tablosu · saya
   M31 K  · işaret ayrı `yler` çağrısıyla ölçülüyor (yeni köprü)
   M32 D2 · ▲ fitilin altına (low) konuyor
   M33 K  · işaret ham hex rengiyle
+  M34 D2 · tek rol tablosu seçimi yok sayıyor (şerit + defter amber kalır)
+  M35 K  · şerit tur rengini eski yoldan alıyor
+  M36 K  · defter girdisi seçimi okumuyor
 
 Server dosyaları bu oturumun değildir: salt okunur, mutasyona uğratılmaz (F1'in karşı tarafı).
 Her mutasyon: kaynağı geçici değiştir → nöbeti koş → çıkış 1 + beklenen yasanın satırı → `finally` içinde BAYT
@@ -60,6 +63,9 @@ CAGRI = TRAIN / "Kalip" / "SKKalipCagri.swift"
 KARNE = TRAIN / "SKKalipKarnesi.swift"
 FIKSTUR = Path(__file__).with_name("sk_p03_parcalari_549_fikstur.json")
 GRAFIK = TRAIN / "SKTrainGrafigi.swift"
+DEFTER_SUNUM = TRAIN / "SKDefterSunum.swift"
+DEFTER = TRAIN / "SKDefter.swift"
+TUR_DURUMU = TRAIN / "SKTurDurumu.swift"
 ISARET = TRAIN / "SKTrainGrafigi+Isaret.swift"
 
 
@@ -120,6 +126,10 @@ MUTASYONLAR = [
      "+ noktalar.map(\\.fiyat)\n        let yler = await aktifCevirici.yler(fiyatlar) + (await aktifCevirici.yler(olculen.map(\\.1)))"),
     ("M32 ▲ low", "D2", ISARET, "return yukari ? m.high : m.low", "return yukari ? m.low : m.low"),
     ("M33 ham hex", "K", ISARET, "    let renk: Color\n", "    let renk: Color\n    var renkHex: String = \"#FFC24B\"\n"),
+    ("M34 tablo seçimi yok sayıyor", "D2", DEFTER_SUNUM, "case .bekliyor: return secimYazili ? .soluk : .amber", "case .bekliyor: return .amber"),
+    ("M35 şerit eski yol", "K", TUR_DURUMU, "return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk } ?? sefer.durum.renk",
+     "return tur?.durum.renk ?? sefer.durum.renk"),
+    ("M36 defter seçimi okumuyor", "K", DEFTER, "                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))", "                  secimYazili: false)"),
     ("M26 fikstürde yabancı alan", "F1", FIKSTUR, fikstur_degistir(yabanci_alan), None),
     ("M27 K5 vakası düştü", "V1", FIKSTUR, fikstur_degistir(k5_dus), None),
 ]

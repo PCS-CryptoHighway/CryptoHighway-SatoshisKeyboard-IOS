@@ -201,7 +201,8 @@ struct SKTurDurumu: View {
 
     private var rozetRengi: Color {
         if sefer.durum != .acik { return sefer.durum.renk }
-        return tur?.durum.renk ?? sefer.durum.renk
+        // Brif 549 · KARAR 145: seçimi yazılmış BEKLIYOR şeritte de soluk (defterle aynı tek tablo).
+        return tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk } ?? sefer.durum.renk
     }
 
     /// Tek satır: eylem hatası önce (oyuncunun son dokunuşunun cevabı);

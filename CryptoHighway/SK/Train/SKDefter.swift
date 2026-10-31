@@ -75,7 +75,8 @@ extension SKDefterTurGirdisi {
     /// `SKTrainTurDTO`nun sunuma giren alanları — tek okuma yeri (kapı K: `sonuc`/model okuyan View yok).
     init(_ tur: SKTrainTurDTO) {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
-                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)
+                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,
+                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
     }
 }
 

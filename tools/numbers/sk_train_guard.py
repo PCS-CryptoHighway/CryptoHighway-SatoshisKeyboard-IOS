@@ -1433,7 +1433,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         # Blok 534-d5 · N1-s → 534-d6: sınıf düzeyinde tablolar saf katmana; anlam fikstürle (her hücre `sk_defter_sunum_534_guard` F1).
         ("N1-s (1) rol tablosu TAM · her ders + kart başı + kaçırılan tur (P01·P02·P05) · yerine (T)",
             all(rol_tam(islev_of(sunum_k, ad), t) for ad, t in ROL.items())
-            and re.search(r"case \.acik: return \.vurgu\s*case \.bekliyor: return \.amber\s*case \.kapandi, \.kacirildiGecerli, \.kacirildiHata, \.void: return \.soluk", islev_of(sunum_k, "durumRolu"))
+            # Brif 549 (KARAR 145): BEKLIYOR + sunucunun yazdığı seçim → soluk; varsayılan (öteki dersler) amber.
+            and re.search(r"case \.acik: return \.vurgu\s*case \.bekliyor: return secimYazili \? \.soluk : \.amber\s*case \.kapandi, \.kacirildiGecerli, \.kacirildiHata, \.void: return \.soluk", islev_of(sunum_k, "durumRolu"))
             and re.search(r"switch SKSanalDolar\.yon\(usd\) \{\s*case 1: return \.veri\s*case -1: return \.zarar\s*default: return \.soluk", islev_of(sunum_k, "yonRolu"))),
         ("N1-s (1) hane tablosu TAM · her ders (P01·P02·P05) · yerine (T)",
             all(hane_tam(islev_of(sunum_k, ad), t) for ad, t in HANE.items())
@@ -1443,7 +1444,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and "kacirma: rozet.kacirma" in tur_fn
             and set(re.findall(r'"(P\d\d)"', rozet_fn)) == {"P01", "P05"}
             and 'if ders == "P05", let mode = g.sonuc?["mode"]?.metinDegeri {' in rozet_fn
-            and "let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum))" in rozet_fn
+            and "let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum, secimYazili: g.secimYazili))" in rozet_fn
             and rozet_fn.count("return (") == 6 and rozet_fn.count(", nil)") == 5 and rozet_fn.count("durumRozeti)") == 1
             and all(a in rozet_fn and k in rozet_fn and rozet_fn.index(k) < rozet_fn.index(a) for a, k in ROZET)
             and 'SKDefterParca(metin: metin, rol: rol, bicim: .rozet)' in rozet_fn

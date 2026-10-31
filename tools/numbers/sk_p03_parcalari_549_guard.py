@@ -26,7 +26,10 @@
      `bekliyorRolu`ndan; (j) yeni anahtarlar EN+TR katalogda, `%@` sayısı eşit; (k) olay mumu ▲/▼ (orkestra ONAY 549):
      `isaretler` parametresi varsayılanı boş, fiyat bantların TEK `yler` çağrısında, `x(zamanSn:)` yalnız ölçülen
      işaret döngüsünde (boşken köprü çağrısı sayısı bugünküyle birebir), erken çıkış işaretleri sayar, çizim ayrı
-     dosyada, ham hex yok, çağıran amber rol rengi verir; saf kural (`TRAIN-ISARET-SAF`) probe'da.
+     dosyada, ham hex yok, çağıran amber rol rengi verir; saf kural (`TRAIN-ISARET-SAF`) probe'da; (l) rol kuralı
+     (orkestra izni, KARAR 145): «seçim yazıldı ama BEKLIYOR» şerit (`SKTurDurumu`) ve defterde de soluk — tek tablo
+     `SKDefterSunum.durumRolu(_:secimYazili:)` (varsayılan false → öteki dersler birebir), ayrım sunucunun
+     `gorunurDurum.secim`inden; probe tabloyu ve ayrıştırıcıyı sınar.
   V1 VAKUM — kaynaklar okunur, fikstür kapsamı (dört hal + K5 + offline null + üçlü boş), Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_p03_parcalari_549_guard.py · Mutasyon: `sk_p03_parcalari_549_mutasyon.py` (nöbet değildir).
 """
@@ -277,6 +280,21 @@ def isaret_kapisi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("(k) çağıran işareti amber rol rengiyle ve grafiğin sembolüyle vermiyor")
 
 
+def rol_kapisi(yasa: dict[str, list[str]]) -> None:
+    s = d534.yorumsuz(oku(TRAIN / "SKDefterSunum.swift", yasa))
+    d = d534.yorumsuz(oku(TRAIN / "SKDefter.swift", yasa))
+    t = d534.yorumsuz(oku(TRAIN / "SKTurDurumu.swift", yasa))
+    if "static func durumRolu(_ d: SKTrainTurDurumu, secimYazili: Bool = false) -> SKDefterRol {" not in s \
+            or "case .bekliyor: return secimYazili ? .soluk : .amber" not in s:
+        yasa["K"].append("(l) tek rol tablosu seçimi yazılmış BEKLIYOR'u soluk yapmıyor / varsayılan false değil")
+    if "durumRolu(g.durum, secimYazili: g.secimYazili)" not in s or "    var secimYazili: Bool = false" not in s:
+        yasa["K"].append("(l) defter başlık rozeti seçim bilgisini tabloya vermiyor")
+    if "secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))" not in d:
+        yasa["K"].append("(l) defter girdisi sunucunun `gorunurDurum.secim`ini okumuyor")
+    if "tur.map { SKDefterSunum.durumRolu($0.durum, secimYazili: SKDefterSunum.secimYazili($0.gorunurDurum)).renk }" not in t:
+        yasa["K"].append("(l) oynatıcı tur şeridi seçimi yazılmış BEKLIYOR'u tablodan boyamıyor")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -293,6 +311,7 @@ def main() -> int:
     fikstur(yasa, sunucu)
     kapi(yasa, ham, saf)
     isaret_kapisi(yasa)
+    rol_kapisi(yasa)
     probe(yasa, saf)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:

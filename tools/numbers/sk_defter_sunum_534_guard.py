@@ -139,7 +139,8 @@ extension SKDefterSozlugu {
 extension SKDefterTurGirdisi {
     init(_ tur: SKTrainTurDTO) {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
-                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)
+                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,
+                  secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
     }
 }""",
     "private struct SKDefterTuru": r"""
@@ -285,9 +286,12 @@ CAGRI_SATIRLARI = ('SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["R
 # K (b) DTO alanı okuma: izinli satırlar (tablo). Alan listesi `SKTrainTurDTO`dan türer; burada olmayan alan HİÇ okunamaz.
 IZINLI_SATIR = {
     "id": {"if tur.id != sirali.last?.id {"},
-    "sonuc": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
-    "karar": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
-    "netP1x": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc)'},
+    # Brif 549 (orkestra rol izni, KARAR 145): girdi satırı `secimYazili:` ile devam eder → satır sonu `)` değil `,`.
+    "sonuc": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
+    "karar": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,'},
+    "netP1x": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,'},
+    # Brif 549: seçim yazıldı mı — sunucunun `gorunurDurum.secim`i, tek okuma yeri girdi kurucusu.
+    "gorunurDurum": {'secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))'},
     "durum": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
     "kalip": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
     "sembol": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},

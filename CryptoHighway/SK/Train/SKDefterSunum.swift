@@ -88,6 +88,9 @@ struct SKDefterTurGirdisi {
     /// Oyuncunun kararı (açık P01 turunda `ders` buradadır; `sonuc` henüz yok).
     let karar: [String: SKHamJSON]
     let sonuc: [String: SKHamJSON]?
+    /// Brif 549 (KARAR 145 · orkestra rol izni): sunucu turun seçimini yazmış mı (`gorunurDurum.secim` metin — bugün
+    /// yalnız P03 `cagri`). BEKLIYOR + yazılmış seçim = piyasa bekleniyor → soluk. Varsayılan `false` → öteki dersler birebir.
+    var secimYazili: Bool = false
 }
 
 // MARK: - Para (gösterim) · P1X → sanal $
@@ -178,7 +181,7 @@ enum SKDefterSunum {
     ///  · Bekleyen/VOID tur her derste durum rozeti (pilot :635 yalnız biten turu çizer).
     static func baslikRozeti(_ g: SKDefterTurGirdisi, sozluk soz: SKDefterSozlugu) -> (parca: SKDefterParca, kacirma: SKDefterParca?) {
         func rozet(_ metin: String, _ rol: SKDefterRol) -> SKDefterParca { SKDefterParca(metin: metin, rol: rol, bicim: .rozet) }
-        let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum))
+        let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum, secimYazili: g.secimYazili))
         let ders = g.sonuc?["ders"]?.metinDegeri
         if ders == "P05", let mode = g.sonuc?["mode"]?.metinDegeri {
             if mode == "enter", g.durum == .kapandi, let net = g.netP1x {
@@ -204,12 +207,20 @@ enum SKDefterSunum {
 
     /// Durum rozeti rolü — TEK tablo (Blok 534-d7 N3: `SKTrainTurDurumu.renk` artık bundan türer, kopya yok):
     /// açık vurgu · bekleyen amber · biten soluk (kaçırma ve VOID oyuncu hatası DEĞİLDİR, KARAR 9b).
-    static func durumRolu(_ d: SKTrainTurDurumu) -> SKDefterRol {
+    /// Brif 549 · KARAR 145 «bekliyor iki renk»: BEKLIYOR ama sunucu seçimi YAZMIŞ (P03 BEKLE kapanışı / süresi dolmuş
+    /// YOK puanlanıyor) → karar değil piyasa bekleniyor → soluk. Şerit (`SKTurDurumu`) ve defter bu tek tablodan okur.
+    static func durumRolu(_ d: SKTrainTurDurumu, secimYazili: Bool = false) -> SKDefterRol {
         switch d {
         case .acik: return .vurgu
-        case .bekliyor: return .amber
+        case .bekliyor: return secimYazili ? .soluk : .amber
         case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .soluk
         }
+    }
+
+    /// Sunucu turun seçimini yazmış mı — `gorunurDurum.secim` metin (null / alan yok → `false`).
+    static func secimYazili(_ gorunur: [String: SKHamJSON]?) -> Bool {
+        if case .metin = gorunur?["secim"] ?? .yok { return true }
+        return false
     }
 
     /// Çıkış seviyesinin adı («TP» / «SL») → Train'in fiyat seviyesi rolü (`SKTrainRolSunum.seviyeRolu`: TP amber ·

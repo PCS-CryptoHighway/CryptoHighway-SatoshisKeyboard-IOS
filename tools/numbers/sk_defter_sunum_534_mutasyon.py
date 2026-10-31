@@ -159,7 +159,8 @@ MUTANTLAR = [
      "        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .rdlSoluk\n        }\n    }", "olur"),
     ("N3-ikinci-kopya-ayrisan", TD, "    var renk: Color { SKDefterSunum.durumRolu(self).renk }",
      "    var renk: Color { self == .bekliyor ? .rdlZarar : SKDefterSunum.durumRolu(self).renk }", "olur"),
-    ("N3-saf-tablo-bekliyor", DS, "        case .bekliyor: return .amber", "        case .bekliyor: return .zarar", "olur"),
+    # Brif 549: satır `secimYazili ? .soluk : .amber` (KARAR 145); mutant aynı: bekleyen amber yerine zarar.
+    ("N3-saf-tablo-bekliyor", DS, "        case .bekliyor: return secimYazili ? .soluk : .amber", "        case .bekliyor: return secimYazili ? .soluk : .zarar", "olur"),
     # ─── Blok 534-d8: denetçinin d7 kaçanları (`DENETIM-INIS-534-d7` §2; K1-s · Y3/Y4 · Y5/Y9) — hepsi davranış nöbetiyle ───
     # Y1 yem: KANON metni bir `"""` literalinde dosyanın başında, gerçek gövde son turu düşürür (önce gerçek gövde bozulur).
     ("Y1-yem-dize-ilk-bulus", (D, D), ("ForEach(sirali) { tur in", "struct SKDefter: View {\n"),
