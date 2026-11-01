@@ -4,12 +4,14 @@ ORTAK YAZIM KAPISI — mandal nöbetleri süitte depoya YAZMAZ (2026-11-01, DÜZ
 
 `nobetler.sh` koşudan önce/sonra ağaç parmak izi alır; değişirse «SÜİT-AĞACI-DEĞİŞTİ» kırmızıdır. Mandal nöbetleri
 (sayı düşünce tabanı «kendiliğinden kilitleyen») ilk iyileştirmede ✅ «MANDAL İNDİ» basarken aynı koşu 🔴 veriyordu.
-Kural (dört yazıcı + `strings_doctor` emsali): depoya yazım YALNIZ `--yaz` (ya da kurulum bayrağı `--ilk-olcum`) ile.
+Kural (dört yazıcı + `strings_doctor` emsali): depoya yazım YALNIZ `--yaz` ile. `--ilk-olcum` yalnız HENÜZ OLMAYAN
+dosyayı kurar (taban yokken ilk ölçüm); taban varken onu tazeleyemez — d2 (iniş denetimi ikinci tur): bayrak eskiden
+kapıyı bütünüyle açıyordu, elle çağrıda `--ilk-olcum` ≡ `--yaz` idi.
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
     import yazim_kapisi; yazim_kapisi.kur()
 
-`kur()` bayrak yoksa `Path.write_text/write_bytes` ve `open(…, w/a/x/+)` çağrılarını DEPO İÇİ yollarda yutar (geçici
+`kur()` `--yaz` yoksa `Path.write_text/write_bytes`, `Path.open(w…)` ve `open(…, w/a/x/+)` çağrılarını DEPO İÇİ yollarda yutar (geçici
 dizindeki öz-sınavlar ve `.kaynak-onbellek`/`__pycache__` serbest), yutulanları listeler; süreç biterken 🔴
 «MANDAL İNEBİLİR · --yaz ile koş» basar ve çıkışı 1 yapar (nöbet ne döndürürse döndürsün).
 """
@@ -27,6 +29,9 @@ BEKLEYEN: list[str] = []
 _kuruldu = False
 
 
+ILK_OLCUM = "--ilk-olcum" in sys.argv
+
+
 def _depo_ici(yol) -> bool:
     try:
         p = pathlib.Path(os.fspath(yol)).resolve()
@@ -34,6 +39,8 @@ def _depo_ici(yol) -> bool:
         return False
     if any(s in p.parts or p.name == s for s in SERBEST):
         return False
+    if ILK_OLCUM and not p.exists():
+        return False  # ilk ölçüm: yalnız olmayan tabanı kurar
     return p == KOK or KOK in p.parents
 
 
@@ -50,12 +57,13 @@ def _bitir() -> None:
 
 def kur() -> None:
     global _kuruldu
-    if _kuruldu or "--yaz" in sys.argv or "--ilk-olcum" in sys.argv:
+    if _kuruldu or "--yaz" in sys.argv:
         return
     _kuruldu = True
     ozgun_open = builtins.open
     ozgun_wt = pathlib.Path.write_text
     ozgun_wb = pathlib.Path.write_bytes
+    ozgun_po = pathlib.Path.open
 
     def open_(file, mode="r", *a, **k):
         if isinstance(mode, str) and any(c in mode for c in "wax+") and _depo_ici(file):
@@ -75,7 +83,14 @@ def kur() -> None:
             return len(data)
         return ozgun_wb(self, data)
 
+    def path_open(self, mode="r", *a, **k):
+        if isinstance(mode, str) and any(c in mode for c in "wax+") and _depo_ici(self):
+            BEKLEYEN.append(str(self.resolve()))
+            return ozgun_open(os.devnull, "wb" if "b" in mode else "w")
+        return ozgun_po(self, mode, *a, **k)
+
     builtins.open = open_
+    pathlib.Path.open = path_open
     pathlib.Path.write_text = write_text
     pathlib.Path.write_bytes = write_bytes
     atexit.register(_bitir)

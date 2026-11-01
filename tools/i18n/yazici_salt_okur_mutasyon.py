@@ -63,10 +63,17 @@ VAKALAR = [
     ("metin_kademesi_guard", "tools/numbers/metin_kademesi_guard.py", [],
      lambda td: (taban_artir(td / "tools/numbers/metin_kademesi_taban.txt", 5), td / "tools/numbers/metin_kademesi_taban.txt")[1],
      "yazim_kapisi.kur()\n", "\n"),
+    # d2: `--ilk-olcum` taban VARKEN yazamaz (eskiden kapıyı bütünüyle açıyordu); mutant eski muafiyeti geri koyar
+    ("metin_kademesi_ilk_olcum", "tools/numbers/metin_kademesi_guard.py", ["--ilk-olcum"],
+     lambda td: (taban_artir(td / "tools/numbers/metin_kademesi_taban.txt", 5), td / "tools/numbers/metin_kademesi_taban.txt")[1],
+     'if _kuruldu or "--yaz" in sys.argv:', 'if _kuruldu or "--yaz" in sys.argv or "--ilk-olcum" in sys.argv:',
+     "tools/ortak/yazim_kapisi.py"),
 ]
 
 MANDAL_NOBETLERI = ("alt_serit_borcu", "dinamik_tip", "metin_kademesi", "haptik_ayari", "kanon_hex", "kanon_disi_hex",
-                    "rdl_alert", "rdl_token", "bicim_dili", "hareket_dili", "kap_zemini")
+                    "rdl_alert", "rdl_token", "bicim_dili", "hareket_dili", "kap_zemini",
+                    # d2 (iniş denetimi ikinci tur): ilk turun 11 sayımı 3 eksikti
+                    "tus_grameri", "renk_rolu", "../yesil_kapsami")
 
 
 def taban_artir(p: Path, n: int) -> None:
@@ -92,7 +99,20 @@ def main() -> int:
         if not any(l.strip() == "yazim_kapisi.kur()" for l in g.splitlines()):
             print(f"🔴 {m}_guard: `yazim_kapisi.kur()` çağrısı yok — süitte mandal yazar")
             kotu += 1
-    for ad, betik, args, kur, capa, mutant in VAKALAR:
+    # d2 I: taban YOKKEN `--ilk-olcum` kurar (çıkış 0), bayraksız kuramaz (çıkış 1, dosya yok)
+    with tempfile.TemporaryDirectory(prefix="yazici-ilk-") as t:
+        td = Path(t)
+        kopya(td)
+        tb = td / "tools/numbers/metin_kademesi_taban.txt"
+        tb.unlink()
+        rc0, _ = kos(td, "tools/numbers/metin_kademesi_guard.py", [])
+        ok_i0 = rc0 != 0 and not tb.exists()
+        print(f"{'✅' if ok_i0 else '🔴'} ilk ölçüm I0 bayraksız, taban yok: çıkış {rc0}, taban {'yok' if not tb.exists() else 'KURULDU'}")
+        rc1, _ = kos(td, "tools/numbers/metin_kademesi_guard.py", ["--ilk-olcum"])
+        ok_i1 = rc1 == 0 and tb.exists()
+        print(f"{'✅' if ok_i1 else '🔴'} ilk ölçüm I1 --ilk-olcum, taban yok: çıkış {rc1}, taban {'kuruldu' if tb.exists() else 'YOK'}")
+        kotu += (not ok_i0) + (not ok_i1)
+    for ad, betik, args, kur, capa, mutant, *mdosya in VAKALAR:
         with tempfile.TemporaryDirectory(prefix=f"yazici-{ad}-") as t:
             td = Path(t)
             kopya(td)
@@ -111,7 +131,7 @@ def main() -> int:
             kopya(td)
             hedef = kur(td)
             once = sha(hedef)
-            b = td / betik
+            b = td / (mdosya[0] if mdosya else betik)
             metin = b.read_text(encoding="utf-8")
             if metin.count(capa) != 1:
                 print(f"⚪ {ad} M  kapı çapası {metin.count(capa)} kez (1 olmalı) — mutant kurulamadı")
@@ -122,7 +142,7 @@ def main() -> int:
             ok_m = sha(hedef) != once
             print(f"{'✅' if ok_m else '🔴'} {ad} M  kapı bozuk, --yaz yok: hedef {'YAZILDI (kapı gerçek)' if ok_m else 'yazılmadı — sınav kör'}")
         kotu += (not ok_k) + (not ok_k2) + (not ok_m)
-    n = 3 * len(VAKALAR) + 4 + len(MANDAL_NOBETLERI)
+    n = 3 * len(VAKALAR) + 4 + len(MANDAL_NOBETLERI) + 2
     print(f"{'✅' if kotu == 0 else '🔴'} YAZICI SALT-OKUR MUTASYON {n - kotu}/{n}")
     return 1 if kotu else 0
 

@@ -304,6 +304,13 @@ def sinifla(t, poz):
     return ("ciplak" if metin else "kor"), g
 
 
+# Mandal/taban yazımı yalnız `--yaz` ile; `--ilk-olcum` yalnız olmayan tabanı kurar — süit salt-okur (tools/ortak/yazim_kapisi.py, 2026-11-01).
+import os as _os, sys as _sys  # noqa: E401,E402
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak"))
+import yazim_kapisi  # noqa: E402
+yazim_kapisi.kur()
+
+
 def main() -> int:
     toplam = usluplu = ciplak = kor = 0
     yer = {}

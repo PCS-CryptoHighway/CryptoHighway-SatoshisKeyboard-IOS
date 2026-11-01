@@ -875,7 +875,7 @@
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
-	<!-- DoctrineInvestiture yolculuk satırı «\(streak) days of watch» yerelleşti (2026-11-01, DÜZELT-dar d1): EN tekil/çoğul + TR tek biçim — TR Onay 202 BEKLİYOR -->
+	<!-- DoctrineInvestiture yolculuk satırı «\(streak) days of watch» yerelleşti (2026-11-01, DÜZELT-dar d1): EN tekil/çoğul + TR tek biçim «günlük nöbet» (kardeş founder.stat.watch) — TR Onay 202 ✅ (orkestra 2026-11-01) -->
 	<key>identity.investiture.journey.watch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -887,9 +887,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$@ gün nöbet</string>
+			<string>%1$@ günlük nöbet</string>
 			<key>other</key>
-			<string>%1$@ gün nöbet</string>
+			<string>%1$@ günlük nöbet</string>
 		</dict>
 	</dict>
 	<!-- FounderPeak kurucu satırı «\(c) CHAINS» yerelleşti (2026-11-01, KUYRUK): EN tekil/çoğul + TR «ZİNCİR» — TR Onay 201 ✅ (orkestra 2026-11-01) -->

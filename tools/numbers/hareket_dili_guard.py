@@ -168,7 +168,7 @@ def toren_sayisi():
     return hata
 
 
-# Mandal/taban yazımı yalnız `--yaz` (ya da `--ilk-olcum`) ile — süit salt-okur (tools/ortak/yazim_kapisi.py, 2026-11-01).
+# Mandal/taban yazımı yalnız `--yaz` ile; `--ilk-olcum` yalnız olmayan tabanı kurar — süit salt-okur (tools/ortak/yazim_kapisi.py, 2026-11-01).
 import os as _os, sys as _sys  # noqa: E401,E402
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak"))
 import yazim_kapisi  # noqa: E402
