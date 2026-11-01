@@ -1,3 +1,8 @@
+## 2026-11-02 · iOS sk-p07-w4 — P07 pencere 2 bulgusu W4: kare 4 iz ekseni kare 2 ekseniyle tek biçim · dal `sk-p07-w4` (origin/sk 0522b6dc) · orkestra 938ef051
+
+- **Kusur:** kare 4 «Guess vs book» izi `0.01% · 0.1% · 1%` basıyordu; kare 2 merdiven ekseni (`SKP07Sunum.eksenEtiketi`, pilot `mini()` :333) `.01 · .1 · 1%` / TR `%0,01 · %0,1 · %1` — aynı rol, iki görünüş.
+- **Düzeltme:** `SKP07KarneSunum.tur` iz etiketleri `SKP07Sunum.eksenEtiketi(d, son:, dil:)` ile (tek biçimleyici; `%` EN'de yalnız son etikette). 545'in dosyasına dokunulmadı; `sk_p07_karne_guard` derleme kümesine `enum SKP07Sunum` kesildi (Foundation denetimli), EN + TR eksen beklentisi + kablo çapası; mutant M38 (kendi biçimi) · M39 (EN her etikette %).
+
 ## 2026-11-02 · iOS sk-events-acik-cogul — Events «N OPEN MARKETS» tekil/çoğul aynası (Server `sk-events-acik-cogul` 22a674b9 · Onay 200) · dal `sk-events-acik-cogul` (origin/sk afd4925b) · orkestra 938ef051
 
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-p06z1 ayna.py --i18n` → stringsdict `sk.events.acikSayisi` EN one «%1$@ OPEN MARKET» / other «%1$@ OPEN MARKETS» · TR «%1$@ AÇIK PİYASA» + `AYNA.json` damgası (events.json · index.json#i18n). Anlamca tek fark bu anahtar (plist karşılaştırması: eklenen 1, silinen 0, değişen 0); satır farkı çoğul bloğunun kanonik yerine yeniden yazılmasından.

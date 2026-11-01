@@ -48,6 +48,8 @@ KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
 TRAIN = UYG / "SK/Train"
 KARNE7 = TRAIN / "SKP07Karnesi.swift"
+# W4: iz ekseni kare 2'nin biçimleyicisini (`SKP07Sunum.eksenEtiketi`, I-P07a saf bloğu) çağırır → o blok da derlenir.
+PARCA7 = TRAIN / "SKP07Parcalari.swift"
 KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 KARNE = TRAIN / "SKKarne.swift"
 MODEL = TRAIN / "SKTrainModelleri.swift"
@@ -116,9 +118,11 @@ def blok(k: str, ad: str) -> str | None:
 
 
 def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
-    saf, bic = blok(k7, "P07-SAF"), blok(ka, "CUMLE-BICIM")
-    if saf is None or bic is None:
-        yasa["V1"].append("P07-SAF (SKP07Karnesi) ya da CUMLE-BICIM (SKKarne) bloğu yok")
+    saf, bic, tanima = blok(k7, "P07-SAF"), blok(ka, "CUMLE-BICIM"), DEFTER.blok(oku(PARCA7, yasa), "enum SKP07Sunum")
+    if tanima and re.search(r"\b(Color|View|SwiftUI|CGFloat|AppLocale)\b", yorumsuz(tanima)):
+        yasa["K"].append("SKP07Sunum (kare 2 eksen biçimi) Foundation dışı tür taşıyor")
+    if saf is None or bic is None or tanima is None:
+        yasa["V1"].append("P07-SAF (SKP07Karnesi) · `enum SKP07Sunum` (SKP07Parcalari) ya da CUMLE-BICIM (SKKarne) yok")
         return 0
     for ad, b in (("P07-SAF", saf), ("CUMLE-BICIM", bic)):
         if re.search(r"\b(Color|View|SwiftUI|CGFloat|AppLocale)\b", yorumsuz(b)):
@@ -130,7 +134,7 @@ def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
         return 0
     with tempfile.TemporaryDirectory(prefix="sk-p07b-") as d:
         (Path(d) / "kesim.swift").write_text(kesim, encoding="utf-8")
-        (Path(d) / "saf.swift").write_text("import Foundation\n" + saf + "\n" + bic, encoding="utf-8")
+        (Path(d) / "saf.swift").write_text("import Foundation\n" + saf + "\n" + bic + "\n" + tanima, encoding="utf-8")
         (Path(d) / "bicim.json").write_text(json.dumps([v for v, _ in BICIM]), encoding="utf-8")
         cikti = Path(d) / "p"
         kaynaklar = [Path(d) / "kesim.swift", DEFTER.SUNUM, *DEFTER.CEKIRDEK, Path(d) / "saf.swift", PROBE]
@@ -201,8 +205,10 @@ def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
     en1 = g["turlar"]["en"][0]
     esit("EN tur1 başlık/dolum/kilit/tamam", ["Round 1 · fill", "FILLED 23:01:09", "Guesses 23:01:04 · fill from the book 3 s later", "ROUND 1/3 DONE"],
          [en1["baslik"], en1["dolum"], en1["kilit"], en1["tamam"]])
-    esit("EN iz ölçeği (pilot 0.01% · 0.1% · 1%, log 0.001–10)", [["0.01%", 0.25], ["0.1%", 0.5], ["1%", 0.75]],
+    # W4: kare 2 merdiven ekseniyle tek biçim (pilot `mini()` :333) — EN `.01 · .1 · 1%`, TR `%0,01 · %0,1 · %1`.
+    esit("EN iz ölçeği (kare 2 ekseni · log 0.001–10)", [[".01", 0.25], [".1", 0.5], ["1%", 0.75]],
          [[o[0], round(o[1], 6)] for o in en1["olcek"]])
+    esit("TR iz ölçeği (kare 2 ekseni)", ["%0,01", "%0,1", "%1"], [o[0] for o in tr1["olcek"]])
     btc = next(p for p in en1["pariteler"] if p["sembol"] == "BTCUSDT")
     esit("EN tur1 BTC izi (tahmin 0.001 → 0 · gerçek taban altı → 0)", [0.0, 0.0], [round(x, 6) for x in btc["iz"]])
     esit("EN tur1 parite rolleri (tahmin vurgu · gerçek zarar · net veri)",
@@ -270,6 +276,8 @@ def kablo(yasa: dict[str, list[str]], k7: str, kk: str, ka: str, md: str, ds: st
     for alan in ('sabitler["KAYMA_TABAN"]', 'sabitler["KILIT_SN"]', 'sabitler["MERDIVEN"]', "sefer.hedefTur"):
         if alan not in gor:
             yasa["K"].append(f"SKP07TurDefteri `{alan}` okumuyor (ders sabiti yerine sabit literal)")
+    if "SKP07Sunum.eksenEtiketi(d, son: d == izBasamaklari.last, dil: dil)" not in k7k:
+        yasa["K"].append("kare 4 iz ekseni kare 2'nin biçimleyicisinden (SKP07Sunum.eksenEtiketi) değil (W4)")
     if re.search(r"rozetId|MOVE THE EXIT|kaydirici", dizesiz(k7k)) or "rozetId" in k7k:
         yasa["K"].append("SKP07Karnesi ödül rozeti / kaydırıcı taşıyor (§4 S4/S6)")
     if "static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String" not in ds \

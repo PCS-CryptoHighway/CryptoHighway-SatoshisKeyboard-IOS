@@ -75,6 +75,9 @@ MUTANTLAR = [
     ("M34 EN «Locked» (T5)", EN, '"sk.train.p07.karne.kilit" = "Guesses %1$@', '"sk.train.p07.karne.kilit" = "Locked %1$@'),
     ("M35 EN bayt bozuk (pilot ekranından sapar)", EN, '"sk.train.p07.karne.sapma" = "OFF BY";', '"sk.train.p07.karne.sapma" = "OFF";'),
     ("M36 TR bayt bozuk (elle tablo)", TR, '"sk.train.p07.karne.fazla" = "fazla";', '"sk.train.p07.karne.fazla" = "çok";'),
+    ("M38 iz ekseni kendi biçimi (W4 öncesi «0.01%»)", K7, "Olcek(metin: SKP07Sunum.eksenEtiketi(d, son: d == izBasamaklari.last, dil: dil), konum: $0)",
+     "Olcek(metin: yuzde(d, d < 0.1 ? 2 : d < 1 ? 1 : 0, dil), konum: $0)"),
+    ("M39 iz ekseni EN'de her etikette %", "CryptoHighway/SK/Train/SKP07Parcalari.swift", "return son ? kisa : String(kisa.dropLast())", "return kisa"),
     ("M37 puan rozeti tekil/çoğul ayırmaz (1 PTS)", "CryptoHighway/Localization/en.lproj/Localizable.stringsdict",
      "<string>%1$@ PT</string>", "<string>%1$@ PTS</string>"),
 ]

@@ -73,7 +73,7 @@ enum SKP07KarneSunum {
         let kilit: String
         /// `ROUND 1/3 DONE`.
         let tamam: String
-        /// İz ölçeği etiketleri (`0.01%` · `0.1%` · `1%`) ve konumları.
+        /// İz ölçeği etiketleri (kare 2 ekseniyle aynı: `.01` · `.1` · `1%`) ve konumları.
         let olcek: [Olcek]
     }
 
@@ -175,7 +175,12 @@ enum SKP07KarneSunum {
         }
         let turNo = SKSayi.sayi(Double(sira), hane: 0...0, dil: dil, gruplama: false)
         let hedef = hedefTur.map { SKSayi.sayi(Double($0), hane: 0...0, dil: dil, gruplama: false) } ?? "—"
-        let ticks = merdiven.filter { [0.01, 0.1, 1].contains($0) }.compactMap { d in konum(d).map { Olcek(metin: yuzde(d, d < 0.1 ? 2 : d < 1 ? 1 : 0, dil), konum: $0) } }
+        // W4 (P07 pencere 2): iz ekseni kare 2 merdiveninin ekseniyle TEK biçim (`SKP07Sunum.eksenEtiketi`, pilot `mini()`
+        // :333): EN `.01 · .1 · 1%` · TR `%0,01 · %0,1 · %1` — `%` EN'de yalnız son etikette.
+        let izBasamaklari = merdiven.filter { [0.01, 0.1, 1].contains($0) }
+        let ticks = izBasamaklari.compactMap { d in
+            konum(d).map { Olcek(metin: SKP07Sunum.eksenEtiketi(d, son: d == izBasamaklari.last, dil: dil), konum: $0) }
+        }
         return Tur(
             baslik: String(format: soz.t("sk.train.p07.karne.baslik", "Round %@ · fill"), turNo),
             dolum: String(format: soz.t("sk.train.p07.karne.dolum", "FILLED %@"), saat(sayi(s["dolumMs"]), saatDilimi)),
