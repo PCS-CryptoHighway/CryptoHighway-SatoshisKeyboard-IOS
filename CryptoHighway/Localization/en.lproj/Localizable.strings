@@ -5379,9 +5379,9 @@
 "sk.train.ikiplan.biter" = "Ends %@";
 "sk.train.ikiplan.gun" = "%1$@d %2$@";
 "sk.train.ikiplan.bekleyenCumle" = "The sentence comes when your campaign ends, from both plans' real fills.";
-/* P06 kare 3 d2 — plan süresi dolup tur kapanana dek sayaç satırı (S-P06 d2 `turBitisMs`; d3 söz kararı «ENDING…/BİTİYOR…», sefer rolü «biter/bitiş» ile tek söz): TR Onay 194 (orkestra 938ef051) */
+/* P06 kare 3 d2 — plan süresi dolup tur kapanana dek sayaç satırı (S-P06 d2 `turBitisMs`; d3 söz kararı «ENDING…/BİTİYOR…», sefer rolü «biter/bitiş» ile tek söz): TR Onay 194 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-194-2026-11-01.md` 2. tur) */
 "sk.train.ikiplan.kapaniyor" = "ENDING…";
-/* P06 kare 3 d3 — parça zamanı geçti, worker henüz almadı (pilot P06:495 baytı): TR Onay 195 (orkestra 938ef051) */
+/* P06 kare 3 d3 — parça zamanı geçti, worker henüz almadı (pilot P06:495 baytı): TR Onay 195 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-195-2026-11-01.md`) */
 "sk.train.ikiplan.fiyatBekleniyor" = "WAITING FOR PRICE";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Slice %1$@ / %2$@ bought at %3$@.";
