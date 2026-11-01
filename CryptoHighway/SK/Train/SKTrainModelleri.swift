@@ -716,6 +716,8 @@ struct SKTrainZamanaYaymaGorunurDurumu: Equatable {
     let toplamParca: Int
     let baslangicMs: Double
     let planBitisMs: Double
+    /// S-P06 d2: turun gerçek kapanış anı — açıkken `nil`, sunucu kapatınca dolar.
+    let turBitisMs: Double?
     let siradakiParcaMs: Double?
     let dip: Double
     let tepe: Double
@@ -756,6 +758,7 @@ struct SKTrainZamanaYaymaGorunurDurumu: Equatable {
         self.toplamParca = Int(toplam)
         baslangicMs = bas
         planBitisMs = bitis
+        turBitisMs = g["turBitisMs"]?.sayi
         siradakiParcaMs = g["siradakiParcaMs"]?.sayi
         self.dip = dip
         self.tepe = tepe

@@ -215,6 +215,10 @@ def main() -> int:
             y["Y9"].append(neden)
     if '"sk.train.ikiplan.ucret"' in par + en + tr:
         y["Y9"].append("`sk.train.ikiplan.ucret` silinmedi (TR D1: tek ücret etiketi)")
+    if "kalanMs <= 0 && g.turBitisMs == nil" not in kal:
+        y["Y9"].append("sayaç plan bitince 00:00'da donuyor (KAPANIYOR / turBitisMs yok)")
+    if ".accessibilityLabel(Text(verbatim: o.ad))" not in par:
+        y["Y9"].append("segment çipi a11y etiketi fiyatla birleşiyor (d2 bulgu 5)")
     seridim = (UYG / "SK/Train/SKTurDurumu.swift").read_text(encoding="utf-8")
     if "if sefer.durum == .acik, kalip != .zamanaYayma, let bitis = SKM3Istemci.an(sefer.siradakiTur) {" not in seridim:
         y["Y9"].append("tur şeridi zamana-yaymada mum takvimine sayıyor (d2: «0:43» bayat sayaç)")

@@ -93,6 +93,9 @@ struct SKSegmentSecici<Deger: Hashable>: View {
                 .allowsHitTesting(acik)
                 .opacity(acik ? 1 : Self.kilitliOpaklik)
                 .accessibilityAddTraits(s ? .isSelected : [])
+                // d2 bulgu 5: çip etiketi yalnız ad (BTC), canlı fiyat ayrı değer — fiyat etikete karışmaz.
+                .accessibilityLabel(Text(verbatim: o.ad))
+                .accessibilityValue(Text(verbatim: o.alt ?? ""))
             }
         }
     }

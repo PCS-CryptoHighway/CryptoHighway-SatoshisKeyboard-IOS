@@ -83,7 +83,9 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                     let kalanMs = sayac.hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         Text(verbatim: sayac.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        Text(verbatim: SKIkiPlanSunum.sure(kalanMs))
+                        // d2: plan süresi dolup sunucu turu henüz kapatmadıysa (`turBitisMs == nil`) «KAPANIYOR…» — 00:00'da donmaz.
+                        Text(verbatim: kalanMs <= 0 && g.turBitisMs == nil
+                             ? AppLocale.t("sk.train.ikiplan.kapaniyor", value: "CLOSING…") : SKIkiPlanSunum.sure(kalanMs))
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()
                     }

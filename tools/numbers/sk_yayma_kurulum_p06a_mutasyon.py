@@ -99,6 +99,8 @@ MUTANTLAR = [
     ("K17 BIRAK geniş dolu tuş", KAL, "                    .fixedSize()\n", ""),
     ("K18 BIRAK istek sürerken kilitsiz", KAL, "renk: .rdlZarar, yukleniyor: mesgul) {", "renk: .rdlZarar) {"),
     ("K19 şerit P06'da mum takvimine sayar", "CryptoHighway/SK/Train/SKTurDurumu.swift", "if sefer.durum == .acik, kalip != .zamanaYayma, let bitis", "if sefer.durum == .acik, let bitis"),
+    ("K20 sayaç KAPANIYOR yok", KAL, "kalanMs <= 0 && g.turBitisMs == nil", "false"),
+    ("K21 çip a11y etiketi birleşik", PAR, "                .accessibilityLabel(Text(verbatim: o.ad))\n", ""),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 
