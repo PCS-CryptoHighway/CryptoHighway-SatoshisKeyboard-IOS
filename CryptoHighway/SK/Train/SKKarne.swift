@@ -105,6 +105,10 @@ struct SKKarne: View {
                     if tur.kalip == .bolge {
                         SKBolgeKarnesi(tur: tur)
                     }
+                    // I-P07b: kapanan likidite turunun defteri (pilot P07 kare 3/4) brüt/ücret/net'in üstünde.
+                    if tur.kalip == .likidite {
+                        SKP07TurDefteri(tur: tur, sefer: sefer, sabitler: ders?.sabitler ?? [:])
+                    }
                     SKTurSonucu(tur: tur, net: net)
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
@@ -241,33 +245,59 @@ extension SKCumleSatiri {
         return TurkceSayiEki.bicimle(sablon, args, dil: AppLocale.code)
     }
 
-    /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—».
+    /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—». Kural saf blokta
+    /// (`SKCumleBicimi`, CUMLE-BICIM:BAS…SON — `sk_p07_karne_guard` swiftc'de sınar); burada yalnız uygulamanın
+    /// plan etiketi (`AppLocale`) ve süre biçimi (`SKM3Bicim`) bağlanır.
     static func bicim(_ d: Deger, dil: SKParaDili) -> String {
-        if d.tur == "metin" { return d.deger.metinDegeri ?? "—" }
-        // S-P06: iki planlı kalıbın plan anahtarı (`now` · `spread`) → plan etiketi (ALL NOW · SPREAD); tanınmayan «—».
-        // Etiket `SKIkiPlan.ad` ile aynı anahtar; bu uzantı swiftc sınavlarında SwiftUI'siz derlenir (SKIkiPlan yok).
-        if d.tur == "plan" {
-            switch d.deger.metinDegeri {
-            case "now": return AppLocale.t("sk.train.ikiplan.simdi")
-            case "spread": return AppLocale.t("sk.train.ikiplan.parcali")
-            default: return "—"
-            }
+        SKCumleBicimi.metin(tur: d.tur, deger: d.deger, ondalik: d.ondalik, sinir: d.sinir, dil: dil,
+                            planAdi: { p in
+                                // S-P06: iki planlı kalıbın plan anahtarı (`now` · `spread`) → plan etiketi (ALL NOW · SPREAD);
+                                // tanınmayan «—». Etiket `SKIkiPlan.ad` ile aynı anahtar (SKIkiPlan swiftc sınavlarında yok).
+                                switch p {
+                                case "now": return AppLocale.t("sk.train.ikiplan.simdi")
+                                case "spread": return AppLocale.t("sk.train.ikiplan.parcali")
+                                default: return nil
+                                }
+                            },
+                            sure: { SKM3Bicim.gecen($0 / 1000) }) // Server `p05Cumleleri` gecikme: pilot `mmss` (aşağı)
+    }
+}
+
+// CUMLE-BICIM:BAS
+/// Cümle değerinin metni — Server `sonuc.cumlesi.ts` › `CUMLE_DEGER_TURLERI` + `CUMLE_SINIRLARI` (yalnız Foundation).
+/// Bilinmeyen tür ya da sayı olmayan değer «—» (uydurma biçim yok); `sinir` değerin önüne AYNEN yazılır.
+enum SKCumleBicimi {
+    static func metin(tur: String, deger: SKHamJSON, ondalik: Int, sinir: String?, dil: SKParaDili,
+                      planAdi: (String) -> String?, sure: (Double) -> String) -> String {
+        guard let govde = govde(tur: tur, deger: deger, ondalik: ondalik, dil: dil, planAdi: planAdi, sure: sure) else { return "—" }
+        return (sinir ?? "") + govde
+    }
+
+    private static func govde(tur: String, deger: SKHamJSON, ondalik: Int, dil: SKParaDili,
+                              planAdi: (String) -> String?, sure: (Double) -> String) -> String? {
+        if tur == "metin" || tur == "plan" {
+            guard case .metin(let m) = deger else { return nil }
+            return tur == "metin" ? m : planAdi(m)
         }
-        guard let n = d.deger.sayi, n.isFinite else { return "—" }
-        let h = max(0, d.ondalik)
-        switch d.tur {
-        case "para":  return Int(exactly: n.rounded()).map(SKTrainPara.pnl) ?? "—"
-        case "tutar": return Int(exactly: n.rounded()).map(SKTrainPara.metin) ?? "—"
+        guard case .sayi(let n) = deger, n.isFinite else { return nil }
+        let h = max(0, ondalik)
+        switch tur {
+        case "para":  return Int(exactly: n.rounded()).map { SKSanalDolar.pnl(SKTrainPara.dolar($0), dil: dil) }
+        case "tutar": return Int(exactly: n.rounded()).map { SKSanalDolar.metin(SKTrainPara.dolar($0), dil: dil) }
         case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h) // sunucunun `ondalik`ı (P06 ort. 2 · P04 değme 0)
         case "yuzde":
             let g = SKSayi.sayi(n, hane: h, dil: dil)
             return dil == .tr ? "%" + g : g + "%"
         case "yuzdeIsaretli": return SKSayi.yuzde(n, dil: dil, hane: h)
-        case "sure":  return SKM3Bicim.gecen(n / 1000) // Server `p05Cumleleri` gecikme: pilot `mmss` (aşağı)
-        default:      return SKSayi.sayi(n, hane: h, dil: dil) // sayi · kat · r
+        // S-P07: oran / sapma katı (pilot `CK.kx`) — EN `2.3x` · TR `2,3x` · `127x` (KARAR 62 c, sonda ASCII x).
+        case "carpan": return SKSayi.carpan(n, dil: dil, hane: h...h)
+        case "sure":  return sure(n)
+        case "sayi", "kat", "r": return SKSayi.sayi(n, hane: h, dil: dil)
+        default:      return nil
         }
     }
 }
+// CUMLE-BICIM:SON
 
 /// Karnenin altında öğretmenin cümlesi — `.karakter` rolü (`SKKarakterSatiri`, KARAR 141); beş ders bu tek yoldan.
 /// Geliş kuralı saf katmanda (`SKKarakterGelisi`): ilk dolu okumada `RDLMotion.reveal` tek geçiş (P02 bitince

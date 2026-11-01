@@ -68,7 +68,7 @@ YASALAR = ("D", "S", "K", "C", "V1")
 # Kesilen yapılar (dosyası SwiftUI taşır ya da probe'a gereksiz bağımlılık çeker): (dosya, imza).
 KESIM = [(MODELLER, "enum SKTrainBolgeTarafi"), (MODELLER, "enum SKTrainBolgeDurumu"), (MODELLER, "struct SKTrainBolgeGorunurDurumu"),
          (MODELLER, "struct SKTrainTurYeri"), (MODELLER, "struct SKCumleSatiri"), (MODELLER, "struct SKTrainCanliFiyat"),
-         (MODELLER, "extension SKHamJSON: Encodable, Equatable"), (KARNE, "extension SKCumleSatiri")]
+         (MODELLER, "extension SKHamJSON: Encodable, Equatable"), (KARNE, "extension SKCumleSatiri"), (KARNE, "enum SKCumleBicimi")]
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:

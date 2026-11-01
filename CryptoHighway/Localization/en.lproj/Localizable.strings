@@ -5416,6 +5416,27 @@
 "sk.train.p07.oyna" = "PLAY ROUND";
 "sk.train.p07.sonraki" = "NEXT ROUND";
 "sk.train.p07.void" = "OFFLINE at the fill · round not scored";
+
+// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 BEKLİYOR.
+"sk.train.p07.karne.tahminGercek" = "GUESS → FILL";
+"sk.train.p07.karne.sapma" = "OFF BY";
+"sk.train.p07.karne.kademe" = "LEVELS EATEN";
+"sk.train.p07.karne.defterBitti" = "BOOK OUT";
+"sk.train.p07.karne.kaymaUcretToplam" = "SLIP · FEE · TOTAL";
+"sk.train.p07.karne.turPuani" = "ROUND SCORE";
+"sk.train.p07.karne.sira" = "ORDER";
+"sk.train.p07.karne.dogru" = "right";
+"sk.train.p07.karne.yanlis" = "wrong";
+"sk.train.p07.karne.fazla" = "more";
+"sk.train.p07.karne.az" = "less";
+"sk.train.p07.karne.baslik" = "Round %@ · fill";
+"sk.train.p07.karne.dolum" = "FILLED %@";
+"sk.train.p07.karne.kilit" = "Guesses %1$@ · fill from the book %2$@ s later";
+"sk.train.p07.karne.tamam" = "ROUND %1$@/%2$@ DONE";
+"sk.train.p07.karne.izBaslik" = "Guess vs book";
+"sk.train.p07.karne.izTahmin" = "guess";
+"sk.train.p07.karne.izGercek" = "fill";
+"sk.train.p07.karne.toplamPuan" = "TOTAL SCORE";
 "sk.train.kart.yayma.1d" = "%@ DAYS · 1 SLICE A DAY";
 "sk.train.kart.yayma.1h" = "%@ HOURS · 1 SLICE AN HOUR";
 "sk.train.kart.yayma.1m" = "%@ MINUTES · 1 SLICE A MINUTE";

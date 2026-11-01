@@ -553,6 +553,8 @@ struct SKCumleSatiri: Equatable {
         let tur: String
         let deger: SKHamJSON
         let ondalik: Int
+        /// S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`; Server `CUMLE_SINIRLARI`); yoksa `nil`.
+        var sinir: String? = nil
     }
 
     let anahtar: String
@@ -564,7 +566,9 @@ struct SKCumleSatiri: Equatable {
         if case .nesne(let dd)? = o["degerler"] {
             for (ad, v) in dd {
                 guard case .nesne(let n) = v, case .metin(let tur)? = n["tur"] else { return nil }
-                d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0))
+                var sinir: String?
+                if case .metin(let s)? = n["sinir"] { sinir = s }
+                d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0), sinir: sinir)
             }
         }
         anahtar = a

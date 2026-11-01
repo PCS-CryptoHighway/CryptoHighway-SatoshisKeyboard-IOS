@@ -160,8 +160,17 @@ enum SKDefterSunum {
         sag.append(rozet)
         return .sutunlar(sol: [
             SKDefterParca(metin: soz.t("sk.train.etiket.tur", "ROUND") + " " + turNumarasi(g.sira), rol: .govde, sayisal: true),
-            SKDefterParca(metin: g.sembol + " · " + SKTrainZaman.aralik(g.aralik, dil: soz.dil), rol: .etiket),
+            SKDefterParca(metin: sembolMetni(g, dil: soz.dil), rol: .etiket),
         ], sag: sag)
+    }
+
+    /// Etiket parçası `sembol · aralık`. I-P07b: likidite turunun sembolü üç paritenin birleşimidir (gösterim sırası,
+    /// `BTCUSDT,QUICKUSDT,ATOMUSDT`) ve aralığı yoktur (`-`, mumla ilerlemez) → kısa adlar `BTC · QUICK · ATOM`, aralıksız.
+    static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String {
+        guard g.kalip == .likidite else { return g.sembol + " · " + SKTrainZaman.aralik(g.aralik, dil: dil) }
+        return g.sembol.split(separator: ",")
+            .map { $0.hasSuffix("USDT") && $0.count > 4 ? String($0.dropLast(4)) : String($0) }
+            .joined(separator: " · ")
     }
 
     /// Tur sırası — tamsayı, gruplamasız (`TUR 12`).

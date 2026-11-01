@@ -28,6 +28,8 @@
 //     tek rol bileşeni). Bitince öğretmen cümlesi `SKKarne` › `SKOgretmenCumlesi`
 //     yolundan 2,4 sn sonra gelir — burada ikinci kez çizilmez.
 //   · P06 «İki plan» (`SKIkiPlanKarnesi`, P06-Y012 kare 4 :550-603, I-P06b): `SKP06Karnesi.swift`.
+//   · P07 TOTAL SCORE (`likiditeEki.karne` `puanToplam` · `puanTavani`, I-P07b): `SKP07Karnesi.swift`; kapanan turun
+//     defteri (pilot P07-A017 kare 3/4) `SKKarne` tur bölümünde (`SKP07TurDefteri`, P04 `SKBolgeKarnesi` emsali).
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -57,12 +59,14 @@ struct SKKalipKarnesi: View {
         case "P02": SKP02Karnesi(k: karne, toplam: toplam)
         // I-P06b (P06-PLAN §3): iki planın karnesi `SKP06Karnesi.swift` (bileşen kalıbın adıyla, P14 ortak payı).
         case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)
+        // I-P07b (P07-PLAN §3): toplam puan `SKP07Karnesi.swift`; tur defteri (kare 3/4) `SKKarne`nin tur bölümünde.
+        case "P07": SKP07Karnesi(karne: karne)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

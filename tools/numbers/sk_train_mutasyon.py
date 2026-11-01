@@ -396,7 +396,7 @@ MUTANTLAR = [
      '.sutunlar(sol: [], sag: [SKDefterParca(metin: metin, rol: .soluk)])'),
     ('N1s-A11-back-kucuk', DS, 'case .back: return soz.buyukHarf(soz.t("sk.train.p05.sebep.back", "back at start"))',
      'case .back: return soz.t("sk.train.p05.sebep.back", "back at start")'),
-    ("N1s-A12-karne-sure-birim", KR, 'case "sure":  return SKM3Bicim.gecen(n / 1000)', 'case "sure":  return SKM3Bicim.gecen(n)'),
+    ("N1s-A12-karne-sure-birim", KR, 'sure: { SKM3Bicim.gecen($0 / 1000) }', 'sure: { SKM3Bicim.gecen($0) }'),
     ('N1s-A13-defter-ust-takas', D, 'SKDefterTuru(tur: tur, turSuresiMs: turSuresiMs, kararSuresiMs: kararSuresiMs)',
      'SKDefterTuru(tur: tur, turSuresiMs: kararSuresiMs, kararSuresiMs: turSuresiMs)'),
     ('N1s-A14-kacirma-mod-genis', DS, 's["mode"]?.metinDegeri == "missed" else { return [] }',
@@ -410,8 +410,8 @@ MUTANTLAR = [
      'rol: .govde'),
     ('N1s-renk-tablosuz-parca', DS, '            ], sag: [\n                SKDefterParca(metin: neden,',
      '                SKDefterParca(metin: yon, rol: .govde),\n            ], sag: [\n                SKDefterParca(metin: neden,'),
-    ('N1s-renk-baslik-sembol', DS, 'SKTrainZaman.aralik(g.aralik, dil: soz.dil), rol: .etiket)',
-     'SKTrainZaman.aralik(g.aralik, dil: soz.dil), rol: .govde)'),
+    ('N1s-renk-baslik-sembol', DS, 'SKDefterParca(metin: sembolMetni(g, dil: soz.dil), rol: .etiket)',
+     'SKDefterParca(metin: sembolMetni(g, dil: soz.dil), rol: .govde)'),
     ('N1s-renk-kacan-ok', DS, 'sol.append(SKDefterParca(metin: ok(dir), rol: .govde))',
      'sol.append(SKDefterParca(metin: ok(dir), rol: .veri))'),
     # (1) hane tablosu
@@ -460,7 +460,7 @@ MUTANTLAR = [
     ('N1s-sure-p01-yukari', DS, '(sureS.map(SKM3Bicim.gecen) ?? "—")',
      '(sureS.map(SKM3Bicim.sure) ?? "—")'),
     # (5) ms→sn tablosu
-    ("N1s-ms-karne-60", KR, 'case "sure":  return SKM3Bicim.gecen(n / 1000)', 'case "sure":  return SKM3Bicim.gecen(n / 60)'),
+    ("N1s-ms-karne-60", KR, 'sure: { SKM3Bicim.gecen($0 / 1000) }', 'sure: { SKM3Bicim.gecen($0 / 60) }'),
     ("N1s-ms-canli-fazla-bolme", CS, "SKM3Bicim.gecen(s.delayS)", "SKM3Bicim.gecen(s.delayS / 1000)"),
     ("N1s-ms-karne-kaynak", KK, 'k.n("delay").map(SKM3Bicim.gecen)', 'k.n("delayMs").map(SKM3Bicim.gecen)'),
 ]

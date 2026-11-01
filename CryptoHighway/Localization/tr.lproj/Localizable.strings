@@ -5248,6 +5248,27 @@
 "sk.train.p07.oyna" = "TURU OYNA";
 "sk.train.p07.sonraki" = "SONRAKİ TUR";
 "sk.train.p07.void" = "Dolumda ÇEVRİMDIŞI · tur puanlanmadı";
+
+// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 BEKLİYOR.
+"sk.train.p07.karne.tahminGercek" = "TAHMİN → GERÇEK";
+"sk.train.p07.karne.sapma" = "SAPMA";
+"sk.train.p07.karne.kademe" = "YENEN KADEME";
+"sk.train.p07.karne.defterBitti" = "DEFTER BİTTİ";
+"sk.train.p07.karne.kaymaUcretToplam" = "KAYMA·ÜCRET·TOPLAM";
+"sk.train.p07.karne.turPuani" = "TUR PUANI";
+"sk.train.p07.karne.sira" = "SIRA";
+"sk.train.p07.karne.dogru" = "doğru";
+"sk.train.p07.karne.yanlis" = "yanlış";
+"sk.train.p07.karne.fazla" = "fazla";
+"sk.train.p07.karne.az" = "az";
+"sk.train.p07.karne.baslik" = "Tur %@ · dolum";
+"sk.train.p07.karne.dolum" = "DOLUM %@";
+"sk.train.p07.karne.kilit" = "Tahmin %1$@ · dolum %2$@ sn sonraki defterden";
+"sk.train.p07.karne.tamam" = "TUR %1$@/%2$@ TAMAM";
+"sk.train.p07.karne.izBaslik" = "Tahmin ve defter";
+"sk.train.p07.karne.izTahmin" = "tahmin";
+"sk.train.p07.karne.izGercek" = "gerçek";
+"sk.train.p07.karne.toplamPuan" = "TOPLAM PUAN";
 "sk.train.kart.yayma.1d" = "%@ GÜN · GÜNDE 1 PARÇA";
 "sk.train.kart.yayma.1h" = "%@ SAAT · SAATTE 1 PARÇA";
 "sk.train.kart.yayma.1m" = "%@ DAKİKA · DAKİKADA 1 PARÇA";

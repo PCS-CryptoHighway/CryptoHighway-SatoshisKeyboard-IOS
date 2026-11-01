@@ -324,7 +324,8 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
         ("SKKalipKarnesi `case \"P06\"` → SKIkiPlanKarnesi", 'case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)' in kky),
         ("varMi P06", re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P06"[^\]]*\]\.contains\(dersId\) \}', kky) is not None),
         ("SKKarne ders FEE + sonucCumleleri geçirir", 'ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:])' in kay),
-        ("bicim `plan` → plan etiketi (SKIkiPlan.ad anahtarları)", re.search(r'if d\.tur == "plan" \{\s*switch d\.deger\.metinDegeri \{\s*case "now": return AppLocale\.t\("sk\.train\.ikiplan\.simdi"\)\s*case "spread": return AppLocale\.t\("sk\.train\.ikiplan\.parcali"\)\s*default: return "—"', kay) is not None
+        ("bicim `plan` → plan etiketi (SKIkiPlan.ad anahtarları)", re.search(r'planAdi: \{ p in\s*switch p \{\s*case "now": return AppLocale\.t\("sk\.train\.ikiplan\.simdi"\)\s*case "spread": return AppLocale\.t\("sk\.train\.ikiplan\.parcali"\)\s*default: return nil', kay) is not None
+            and 'return tur == "metin" ? m : planAdi(m)' in kay  # I-P07b: tanınmayan plan → `SKCumleBicimi` «—»
             and 'case .now: return AppLocale.t("sk.train.ikiplan.simdi"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))
             and 'case .spread: return AppLocale.t("sk.train.ikiplan.parcali"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))),
         ("bicim `fiyat` sunucunun ondalik'ı", 'case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h)' in kay),

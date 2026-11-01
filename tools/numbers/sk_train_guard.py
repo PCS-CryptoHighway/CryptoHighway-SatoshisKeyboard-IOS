@@ -1251,7 +1251,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                          "metin: neden,": "seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))", '"sk.terminal.karne.basaBas"': ".veri"},
         "p05KacirmaSatirlari": {"ok(dir)": ".govde", "metin: neden,": ".etiket"},
         "nedenSatiri": {"metin: metin,": ".etiket"},
-        "baslik": {'"sk.train.etiket.tur"': ".govde", "g.sembol": ".etiket", "SKSanalDolar.pnl(usd": "yonRolu(usd)"},
+        "baslik": {'"sk.train.etiket.tur"': ".govde", "sembolMetni(g": ".etiket", "SKSanalDolar.pnl(usd": "yonRolu(usd)"},
     }
     # Tur başlığı rozeti (Blok 534-d5 Z · 534-d6 Ek): dal → (metin, rol); pilot :635 `up`/`dn`/`soluk` · P01-T024:666 `veri` · :667 `up`/`dn`.
     ROZET = (('net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)', 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {'),
@@ -1314,7 +1314,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     # (5) ms→sn tablosu — HER süre biçimi çağrısı: (dosya, çağrı, birim). ms kaynağı `/ 1000`, sn kaynağı bölmesiz.
     #     Blok 534-d6: oynatıcı ms'yi ham geçer; ROUND_MS/FLAG_MS çevrimi `SKDefterSunum.nedenMetni`de (`ms / 1000`).
     SURE = (("SKDefterSunum.swift", "SKM3Bicim.gecen(ms / 1000)", "ms"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(ms / 1000)", "ms"),
-            ("SKKarne.swift", "SKM3Bicim.gecen(n / 1000)", "ms"),
+            ("SKKarne.swift", "SKM3Bicim.gecen($0 / 1000)", "ms"),  # I-P07b: `SKCumleBicimi`nin `sure` kapanışı (değer ms)
             ("SKDefterSunum.swift", "sureS.map(SKM3Bicim.gecen)", "s"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(delayS)", "s"),
             ("SKKalipKarnesi.swift", 'k.n("delay").map(SKM3Bicim.gecen)', "s"),
             ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),
