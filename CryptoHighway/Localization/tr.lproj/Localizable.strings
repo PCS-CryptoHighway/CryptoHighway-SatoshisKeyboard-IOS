@@ -1669,6 +1669,8 @@
 "notif.preprompt.later" = "Şimdi değil";
 "identity.investiture.title" = "◇  YOL KUŞANILDI  ◇";
 "identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
+// DoctrineInvestiture yolculuk satırı «a chain of \(peak)» (2026-11-01, DÜZELT-dar d1) — TR Onay 202 BEKLİYOR
+"identity.investiture.journey.chain" = "%@ halkalık zincir";
 "merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";
 "merchant.buy.unavailable" = "Eşya şu an alınamıyor. Tekrar dene.";
 "merchant.buy.cosmeticOnly" = "KOZMETİK — HİÇBİR STAT VERMEZ";

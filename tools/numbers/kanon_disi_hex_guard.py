@@ -113,6 +113,13 @@ def taban_yaz(n: int, not_: str) -> None:
         encoding="utf-8")
 
 
+# Mandal/taban yazımı yalnız `--yaz` (ya da `--ilk-olcum`) ile — süit salt-okur (tools/ortak/yazim_kapisi.py, 2026-11-01).
+import os as _os, sys as _sys  # noqa: E401,E402
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "ortak"))
+import yazim_kapisi  # noqa: E402
+yazim_kapisi.kur()
+
+
 def main() -> int:
     rapor = "--rapor" in sys.argv
     kanon = kanon_oku()

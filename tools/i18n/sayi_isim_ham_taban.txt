@@ -1,0 +1,60 @@
+# sayi_isim_ham_guard tabanı — dosya|isabet|sınıf|gerekçe (2026-11-01, DÜZELT-dar d1). Yeni satır yalnız sınıf + gerekçeyle; eriyen satır silinir (S2).
+BalanceDeltaWatcher.swift|\(pretty) GOLD|birim|GOLD kanonik para birimi adı, TR'de de GOLD (strings_doctor §(b) kanonik ad)
+CaravanTopupsViewModel.swift|\(item.amount) Gold|birim|Gold kanonik para birimi adı
+ClashMatchView.swift|\(s) RP|birim|RP kanonik puan birimi (Text(verbatim:))
+ClashMatchView.swift|\(v.stake) RP|birim|RP kanonik puan birimi (Text(verbatim:))
+CryptoView.swift|\(positionsVM.openPositions.count) open|classic-borc|Classic kabuğu Text literali «\(n) open» — strings_doctor C8 mandalında sayılı borç
+DailyReturnSceneHost.swift|\(slot.gold) GOLD|birim|GOLD/Gold kanonik para birimi adı
+DailyReturnSceneHost.swift|\(t.deltaGold) Gold|birim|GOLD/Gold kanonik para birimi adı
+FightBoutView.swift|\(result.rewardGold) GOLD|birim|GOLD kanonik para birimi adı
+ForgeAnimationOverlay.swift|\(TrueScale.exact(cost.goldAmount, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
+FounderCountdownLabel.swift|\(FounderOfferViewModel.countdownText(remaining)) LEFT|classic-borc|Classic Founder Text literali «… LEFT» — strings_doctor C8 borcu; sayı süre metni (çoğul değil)
+FounderOfferViewModel.swift|\(goldText) Gold|birim|Gold kanonik para birimi adı
+GraphicsSettingsView.swift|\(Int(UIScreen.main.nativeBounds.height)) px|birim|px · Hz · FPS ölçü birimi, çoğul almaz
+GraphicsSettingsView.swift|\(displayMaxHz) Hz|birim|px · Hz · FPS ölçü birimi, çoğul almaz
+GraphicsSettingsView.swift|\(q.maxFPS) FPS|birim|px · Hz · FPS ölçü birimi, çoğul almaz
+HeaderView.swift|\(s) DETAIL|kod|«\(s) DETAIL» .kod dönüşü, ekrana basılmaz
+HighwayPassView.swift|\(hxpNumber(progress.xpForNextTier)) HXP|birim|HXP kanonik puan birimi (Text(verbatim:))
+LFAPlayView.swift|\(streakDay) days|sensei|sensei cümlesi «\(streakDay) days on watch» — doktrin sesi hattı (ayrı hat, iniş denetimi c64566a9)
+LiveEventCalendarView.swift|\(formatToShortNumber(event.score, dil: AppLocale.paraDili)) pts|classic-borc|Classic Text literali «· N pts» — strings_doctor C8 borcu; ZERO LAW ile N > 0
+LiveEventDetailView.swift|\(TrueScale.exact(gold, dil: AppLocale.paraDili)) Gold|birim|Gold kanonik para birimi adı
+Notifications.swift|\(selectedTab.title) Notifications|classic-borc|Classic profil başlığı «\(tab) Notifications» — sayı değil sekme adı; C8 ailesi borç
+PackRevealHost.swift|\(formatGold($0)) GOLD|birim|GOLD kanonik para birimi adı
+PnlAnalysisView.swift|\(TrueScale.exactAmount(analysis.data.balance.goldValue, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
+ProbeDefaultsSeed.swift|\(CoachmarkScreen.allCases.count) tur|debug|çok satırlı print devamı (probe günlüğü)
+PurchaseScreen.swift|\(formattedFounderGold(pack.gold)) Gold|birim|Gold/GOLD kanonik para birimi adı
+PurchaseScreen.swift|\(formattedGoldAmount(pack.amount)) GOLD|birim|Gold/GOLD kanonik para birimi adı
+RecordHallView.swift|\(sonuc.atlanan) satır|debug|Text(verbatim: "DEBUG · …") yalnız DEBUG tanısı
+RecordsLedger.swift|\($0) APS|sunucu|Server sözleşme literali başlık; ekrana ParallelLanesMetin.cogul("highwater.measure.*") çizilir (RecordsLedger.swift:148)
+RecordsLedger.swift|\($0) CHAINS|sunucu|Server sözleşme literali başlık; ekrana ParallelLanesMetin.cogul("highwater.measure.*") çizilir (RecordsLedger.swift:148)
+RecordsLedger.swift|\($0) COMBO|sunucu|Server sözleşme literali başlık; ekrana ParallelLanesMetin.cogul("highwater.measure.*") çizilir (RecordsLedger.swift:148)
+RecordsLedger.swift|\($0) PLAYS|sunucu|Server sözleşme literali başlık; ekrana ParallelLanesMetin.cogul("highwater.measure.*") çizilir (RecordsLedger.swift:148)
+RefinementModels.swift|\(goldCost) GOLD|birim|GOLD kanonik para birimi adı
+SKBilgiKatalog.swift|\(tani.beklenenSayfa) sayfa|debug|ⓘ katalog tanı günlüğü (gunluk.notice'e giden metin)
+SKBilgiKatalog.swift|\(tani.sayfa.count) sayfa|debug|ⓘ katalog tanı günlüğü (gunluk.notice'e giden metin)
+SKEmirPaneli.swift|\(b.gold) gold|birim|gold · H2O kanonik birim adı (SK emir paneli, TR'de de gold)
+SKGecenSure.swift|\(dk / 60) sa|tr-dalli|TR dalı «sn/dk/sa» — dil == tr üçlüsünün TR kolu, EN kolu «s/m/h»
+SKGecenSure.swift|\(dk) dk|tr-dalli|TR dalı «sn/dk/sa» — dil == tr üçlüsünün TR kolu, EN kolu «s/m/h»
+SKGecenSure.swift|\(kalan) dk|tr-dalli|TR dalı «sn/dk/sa» — dil == tr üçlüsünün TR kolu, EN kolu «s/m/h»
+SKGecenSure.swift|\(s) sn|tr-dalli|TR dalı «sn/dk/sa» — dil == tr üçlüsünün TR kolu, EN kolu «s/m/h»
+SKIsitmaPrototipi.swift|\(onda(ms)) ms|debug|ısıtma ölçüm günlük satırı (prototip, ekrana çizilmez)
+SKIzKodu.swift|\(o.saat_utc) UTC|birim|UTC saat dilimi kısaltması, çoğul almaz
+SKIzKodu.swift|\(y.saat_utc) UTC|birim|UTC saat dilimi kısaltması, çoğul almaz
+SKK4Ablation.swift|\(g) dogum|debug|K4 ablation ölçüm günlüğü
+SKKareProbu.swift|\(r.lfaPath.count) activity|debug|çok satırlı print devamı (kök probu)
+SKKareProbu.swift|\(son(r.mainPath)) streak|debug|çok satırlı print devamı (kök probu)
+SKMergeFallOyunu.swift|\(d.hamleler.count) gold|debug|çok satırlı print devamı (MergeFall replay günlüğü)
+SKMergeFallOyunu.swift|\(s.pals.map(String.init) ?? "-") hamle|debug|çok satırlı print devamı (MergeFall replay günlüğü)
+SKPaketlerKoku.swift|\(o.boost ?? 0) Boost|birim|Copy · Boost kanonik ödül adı; TR'de de «Copy Scroll» (tr Localizable.strings sk.paket.copyScroll)
+SKPaketlerKoku.swift|\(o.copy ?? 0) Copy|birim|Copy · Boost kanonik ödül adı; TR'de de «Copy Scroll» (tr Localizable.strings sk.paket.copyScroll)
+SKSunumDurumu.swift|\($0) ms|debug|sunum durum tanısı (ms · gold günlük metni)
+SKSunumDurumu.swift|\(s.gold ?? 0) gold|debug|sunum durum tanısı (ms · gold günlük metni)
+SignalStreakBar.swift|\(ZeroLaw.notYet) XP|birim|XP kanonik puan birimi
+SignalStreakBar.swift|\(progress.signalXp) XP|birim|XP kanonik puan birimi
+StreakBadge.swift|\(days) days|onizleme|#Preview içi
+SureBirimi.swift|\(n) dk|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
+SureBirimi.swift|\(n) gün|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
+SureBirimi.swift|\(n) sa|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
+SureBirimi.swift|\(n) sn|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
+TpSlPosition.swift|\(canonicalLevelText(band.stopLossMin)) and|classic-borc|Classic TP/SL doğrulama cümlesi «between X and Y» — sayı + bağlaç, çoğul değil; yerelleşmemiş Classic borç
+Wallet.swift|\(positionsVM.openPositions.count) open|classic-borc|Classic kabuğu Text literali «\(n) open» — strings_doctor C8 mandalında sayılı borç

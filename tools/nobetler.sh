@@ -569,7 +569,8 @@ fi
 # 2026-11-01 · iOS sk-547b-nabiz (orkestra 938ef051, 547-b); 543-b üstünde: 517, yeni nöbet yok — P01 açık tur dairesi LIVE rozetinin eşi (`AmbientNabizEsi`, ortak periyot 1,4) · nefes_yerlesimi Y5 tek sürücü + en çok bir eş · rozet_nabiz_543b period didSet (Z2); d1 eş sürücüyü izler (OFFLINE'da atmaz); mutasyon 547 38/38 · nefes 17/17 · 543-b 19/19 = 517.
 # 2026-11-01 · iOS sk-p06a (orkestra 938ef051, P06-PLAN §3 I-P06a Dalga 1); fc517e85 üstünde: 517 + sk_yayma_kurulum_p06a_guard (zamana-yayma kare 2 kurulumu: segmentler ders sabitinden · seçim zorunlu · OFFLINE kilit · özet «—» hesap 0 · gövde = Server ZamanaYaymaKarariSemasi · kurulum KUR_MUM_N · koşu grafiği LineSeries · ortak ad/rol · sözlük Onay 188; mutasyon 17/17) = 518.
 # 2026-11-01 · iOS sk-p06b (orkestra 938ef051, P06-PLAN §3 I-P06b Dalga 2); sk-p06a üstünde: 518 + sk_ikiplan_karne_p06b_guard (iki planlı karne kare 4: saf sunum swiftc 14 vaka EN+TR (d1 Z2: gerçek vektör p06 S3 · d2 başlık defterFarki · adet hanesi ortak SKIkiPlanSaf · d3 tek ızgara/LOW–HIGH etiket/PICK yok) — önde/berabere + sunucunun `gap`ı · tablo pilot haneleri/rolleri · FEE oranı · LOW–HIGH · eksik «—» · SKSayi.fiyat(hane:) · kablo P06 karnesi + bicim plan/fiyat ondalik + SKIkiPlanTablosu yeniden kullanım · sözlük Onay 190 RANGE ≠ ARALIK (KARAR 57) · Server ZamanaYaymaSonucu/karne/defterFarki/gap; mutasyon 41/41) = 519.
-NOBET_TABANI=519
+# 2026-11-01 · iOS sk-kuyruk-yazici-chains d1 (orkestra 938ef051, iniş denetimi c64566a9 DÜZELT-dar); 519 + sayi_isim_ham_guard (Swift'te katalogsuz «\(n) sözcük» / «sözcük of \(n)» — ekrana giden isabet ya sınıflı tabanda ya katalog + stringsdict; bayat taban satırı kırmızı · günlük satırları dışarıda; mutasyon 9/9) · 11 mandal nöbeti ortak `yazim_kapisi` ile süitte salt-okur = 520.
+NOBET_TABANI=520
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

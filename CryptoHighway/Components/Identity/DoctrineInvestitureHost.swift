@@ -258,8 +258,9 @@ struct DoctrineInvestitureHost: View {
         let streak = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
         let peak = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
         var parts: [String] = []
-        if streak > 0 { parts.append("\(streak) days of watch") }
-        if peak > 0 { parts.append("a chain of \(peak)") }
+        // Ham İngilizce «\(streak) days of watch» (1 → «1 days», TR'de de İngilizce) yerelleşti: EN tekil/çoğul, TR tek biçim.
+        if streak > 0 { parts.append(AppLocale.plural("identity.investiture.journey.watch", "\(streak)", streak)) }
+        if peak > 0 { parts.append(String(format: AppLocale.t("identity.investiture.journey.chain"), "\(peak)")) }
         guard !parts.isEmpty else { return nil }
         return parts.joined(separator: "  ·  ")
     }

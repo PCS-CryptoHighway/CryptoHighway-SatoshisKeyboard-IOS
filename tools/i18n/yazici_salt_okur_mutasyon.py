@@ -3,7 +3,7 @@
 MUTASYON SINAVI — süitte koşan YAZICILAR salt-okur mu (2026-11-01, KUYRUK · orkestra 938ef051)
 
 `nobetler.sh` `sys.exit(main())` taşıyan her betiği nöbet sayıp ÇIPLAK koşar. Dört yazıcı (indirici / mandal)
-bu yüzden süit içinde ağaca yazıyordu; kural artık: yazım YALNIZ `--yaz` ile. Bu sınav her yazıcı için,
++ 11 mandal nöbeti (d1, ortak `tools/ortak/yazim_kapisi.py`) bu yüzden süit içinde ağaca yazıyordu; kural artık: yazım YALNIZ `--yaz` ile. Bu sınav her yazıcı için,
 deponun GEÇİCİ kopyasında, yazmayı gerektiren bir durum kurar ve üç koşu yapar:
   K   `--yaz` yok          → çıkış ≠ 0 ve hedef dosya BAYT BAYT aynı (salt-okur 🔴, komutu söyler)
   K2  `--yaz` var          → hedef dosya yazılır (indirici/mandal hâlâ çalışıyor)
@@ -59,7 +59,19 @@ VAKALAR = [
     ("strings_doctor", "tools/i18n/strings_doctor.py", ["--strict"],
      lambda td: ((td / "tools/i18n/c5_baseline.txt").unlink(), td / "tools/i18n/c5_baseline.txt")[1],
      'YAZ = "--yaz" in sys.argv\n', "YAZ = True\n"),
+    # d1 (iniş denetimi c64566a9): 11 mandal nöbeti ortak `yazim_kapisi` ile — temsilci: taban 5 yukarıda → mandal iner
+    ("metin_kademesi_guard", "tools/numbers/metin_kademesi_guard.py", [],
+     lambda td: (taban_artir(td / "tools/numbers/metin_kademesi_taban.txt", 5), td / "tools/numbers/metin_kademesi_taban.txt")[1],
+     "yazim_kapisi.kur()\n", "\n"),
 ]
+
+MANDAL_NOBETLERI = ("alt_serit_borcu", "dinamik_tip", "metin_kademesi", "haptik_ayari", "kanon_hex", "kanon_disi_hex",
+                    "rdl_alert", "rdl_token", "bicim_dili", "hareket_dili", "kap_zemini")
+
+
+def taban_artir(p: Path, n: int) -> None:
+    ilk, *kalan = p.read_text(encoding="utf-8").split("\n", 1)
+    p.write_text("\n".join([str(int(ilk.split()[0]) + n), *kalan]), encoding="utf-8")
 
 
 def kos(td: Path, betik: str, args: list[str]) -> tuple[int, str]:
@@ -74,6 +86,11 @@ def main() -> int:
                  "git ls-files -o --exclude-standard -z"):
         if capa not in nob:
             print(f"🔴 nobetler.sh ağaç parmak izi çapası yok: {capa}")
+            kotu += 1
+    for m in MANDAL_NOBETLERI:
+        g = (KOK / f"tools/numbers/{m}_guard.py").read_text(encoding="utf-8")
+        if not any(l.strip() == "yazim_kapisi.kur()" for l in g.splitlines()):
+            print(f"🔴 {m}_guard: `yazim_kapisi.kur()` çağrısı yok — süitte mandal yazar")
             kotu += 1
     for ad, betik, args, kur, capa, mutant in VAKALAR:
         with tempfile.TemporaryDirectory(prefix=f"yazici-{ad}-") as t:
@@ -105,7 +122,7 @@ def main() -> int:
             ok_m = sha(hedef) != once
             print(f"{'✅' if ok_m else '🔴'} {ad} M  kapı bozuk, --yaz yok: hedef {'YAZILDI (kapı gerçek)' if ok_m else 'yazılmadı — sınav kör'}")
         kotu += (not ok_k) + (not ok_k2) + (not ok_m)
-    n = 3 * len(VAKALAR) + 4
+    n = 3 * len(VAKALAR) + 4 + len(MANDAL_NOBETLERI)
     print(f"{'✅' if kotu == 0 else '🔴'} YAZICI SALT-OKUR MUTASYON {n - kotu}/{n}")
     return 1 if kotu else 0
 

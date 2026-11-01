@@ -1712,6 +1712,8 @@
 "notif.preprompt.later" = "Not now";
 "identity.investiture.title" = "◇  THE PATH IS WORN  ◇";
 "identity.investiture.subtitle" = "THE ROAD THAT NAMED YOU";
+// DoctrineInvestiture yolculuk satırı «a chain of \(peak)» (2026-11-01, DÜZELT-dar d1) — TR Onay 202 BEKLİYOR
+"identity.investiture.journey.chain" = "a chain of %@";
 "merchant.ledger.listing" = "CARAVAN LEDGER · LISTING";
 "merchant.buy.unavailable" = "Item unavailable. Please try again.";
 "merchant.buy.cosmeticOnly" = "COSMETIC — GRANTS NO STATS";
