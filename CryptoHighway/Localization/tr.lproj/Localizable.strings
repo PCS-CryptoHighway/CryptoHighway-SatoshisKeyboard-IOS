@@ -5186,6 +5186,8 @@
 "sk.train.yayma.suruyorSatir" = "İki plan da yürüyor.";
 "sk.train.yayma.cevrimdisi" = "ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT bekliyor.";
 "sk.train.yayma.secimYok" = "Gerçekte seçeceğin planı işaretle.";
+/* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
+"sk.train.zamanaYayma.olay.parca" = "Parça %1$@ / %2$@ %3$@ fiyatından alındı.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
