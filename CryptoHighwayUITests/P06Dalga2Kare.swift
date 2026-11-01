@@ -123,7 +123,12 @@ final class P06Dalga2Kare: XCTestCase {
         // Sefer yoksa tanıtımın START'ı BİR KEZ (orkestra onayı: 1 sefer).
         let kur = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["SET UP YOUR CAMPAIGN", "SEFERİNİ KUR"])).firstMatch
         if !kur.waitForExistence(timeout: 3) {
-            let sefer = tus(app, ["START", "BAŞLAT"])
+            // İlk sefer «START»; biten seferden sonra «START A NEW CAMPAIGN» (sk.train.eylem.yeniSefer) — ikisi de BİR KEZ.
+            var sefer = tus(app, ["START", "BAŞLAT"])
+            if !sefer.exists {
+                sefer = tus(app, ["START A NEW CAMPAIGN", "YENİ SEFER BAŞLAT"])
+                goster(app, sefer)
+            }
             if sefer.exists, sefer.isEnabled {
                 print("=== P06 sefer açılıyor ===")
                 sefer.tap()
