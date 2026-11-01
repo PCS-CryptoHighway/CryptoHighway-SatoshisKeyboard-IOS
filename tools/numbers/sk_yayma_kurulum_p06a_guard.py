@@ -48,7 +48,7 @@ def dizesiz(k: str) -> str:
 
 
 def main() -> int:
-    y: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8")}
+    y: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8", "Y10")}
     try:
         kal, par, gra, tch = (p.read_text(encoding="utf-8") for p in (KAL, PAR, GRA, TCH))
         en, tr = EN.read_text(encoding="utf-8"), TR.read_text(encoding="utf-8")
@@ -77,10 +77,13 @@ def main() -> int:
         y["Y2"].append("başlat seçimsiz gidebiliyor")
 
     # Y3 · OFFLINE
-    if ('if durum != .canli || onizlemeCevrimdisi { return AppLocale.t("sk.train.yayma.cevrimdisi"' not in kal
-            or "return (o.canli[o.plan.sembol] ?? nil) == nil" not in kal):
+    # d1 Z1: OFFLINE şimdiki seçimin sembolüne bakar (önizlemenin kendi planına değil).
+    if ('if durum != .canli || onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.train.yayma.cevrimdisi"' not in kal
+            or "guard let o = onizleme, o.canli.keys.contains(sembol) else { return false }" not in kal
+            or "return (o.canli[sembol] ?? nil) == nil" not in kal
+            or "sebep: kilitSebebi(durum, sembol: s)," not in kal):
         y["Y3"].append("besleme canlı değilken kilit yok")
-    if "acik: kilitSebebi(durum) == nil && !mesgul," not in kal or "sebep: kilitSebebi(durum)," not in kal:
+    if "acik: kilitSebebi(durum, sembol: s) == nil && !mesgul," not in kal or "sebep: kilitSebebi(durum, sembol: s)," not in kal:
         y["Y3"].append("START kilidi kilit sebebine bağlı değil")
 
     # Y4 · hesap yok
@@ -93,6 +96,12 @@ def main() -> int:
             y["Y4"].append("özet bayat önizlemeyi gösterebilir (seçimle eşleşme yok)")
         if m.group(1).count("SKKotasyonSatiri(") != 5 or m.group(1).count('} ?? "—")') != 5:
             y["Y4"].append("özet 5 satır `o.map { … } ?? «—»` değil")
+        # d1 D1: ücret eşitliği gösterilen metinde (ham Double eşitliği kayan nokta yüzünden yalan söyler).
+        if "return simdi == parcali ? simdi : [simdi, parcali].joined(" not in m.group(1) or "ucret.now ==" in m.group(1):
+            y["Y4"].append("ücret eşitliği biçimlenmiş metinde değil (ham Double)")
+        # d1 Z4: TAKVİM pilot :442 uzun biçimi.
+        if "Self.aralikUzun($0.plan.aralik, dil: dil)" not in m.group(1):
+            y["Y4"].append("TAKVİM aralığı uzun biçimde değil (pilot ivAd)")
     # Dize süzgeci interpolasyonu da siler; `\\( … )` içleri ayrıca taranır (hesap dizeye saklanamaz).
     d = dizesiz(kal) + dizesiz(par) + "\n" + "\n".join(re.findall(r"\\\((.*?)\)\s*(?:[^\\\n]*?)\"", kal + par))
     # d1 Z1: operand kökü genişledi (`Double(tutar ?? 0) * x` · `(parca ?? 1) * x` · `k.varsayilanTutar / x`) +
@@ -159,6 +168,21 @@ def main() -> int:
     # d1 D2: kilitli segment görünür biçimde kilitli (pilot opacity .55), bileşen düzeyinde.
     if ".opacity(acik ? 1 : Self.kilitliOpaklik)" not in par or "static var kilitliOpaklik: Double { 0.55 }" not in par:
         y["Y7"].append("kilitli segment görsel kilit taşımıyor (pilot .55)")
+
+    # Y10 · önizleme yoklaması (d1 Z2 · Z3 · Z5): ekranda + önde · erteleme · 15 sn · geri çekilme · kalıcı hatada biter.
+    for parca, neden in (
+        ("baglam.sefer.durum == .acik && !suruyor && gorunur && onde", "yoklama ekran/önde kapısız"),
+        ("etkin: onizlemeEtkin)", "görev kimliği kapıya bağlı değil"),
+        ("while !Task.isCancelled, onizlemeEtkin {", "döngü kapı kapanınca sürmekte"),
+        ("try? await Task.sleep(for: Self.onizlemeErtelemesi)\n", "segment dokunuşu ertelemesiz (her dokunuş istek)"),
+        ("static let onizlemeAraligi: TimeInterval = 15\n", "yoklama aralığı 15 sn değil"),
+        ("max(Self.onizlemeAraligi, IstekGeriCekilme.gecikme(", "geri çekilme aralığın altına inebilir"),
+        ("case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return", "kalıcı hatada döngü bitmiyor"),
+        ("if Task.isCancelled { return }\n                onizleme = o", "iptal edilen görev eski önizlemeyi yazıyor"),
+        ("onde = false", "arka plana geçiş dinlenmiyor"),
+    ):
+        if parca not in kal:
+            y["Y10"].append(neden)
 
     # Y8 · sözlük
     anahtarlar = set(re.findall(r'"(sk\.train\.(?:yayma|ikiplan)\.\w+)"', kal + par))

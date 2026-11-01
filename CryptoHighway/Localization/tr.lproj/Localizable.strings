@@ -5165,7 +5165,7 @@
 "sk.train.p04.olay.degdi" = "%1$@ %2$@ seviyesinde değdi. Sonraki %3$@ mumda puanlanıyor.";
 "sk.train.p04.olay.void" = "%@: bir dakikanın fiyat kaydı yok. VOID, puan yok.";
 
-/* P06-PLAN §3 I-P06a — zamana-yayma kurulumu (kare 2) + iki plan tablosu/koşu grafiği etiketleri (pilot P06-Y012 :89-104 · :129 · :331 · :436-447 baytları; «FEE · EACH PLAN» ve «Both plans are running.» pilot dışı): TR Onay 188 ONAY (orkestra 938ef051; bağımsız TR denetimi ONAY) · «%@ at START» · «now, then every %@» pilot :439 · :442 baytları, aynı onay */
+/* P06-PLAN §3 I-P06a — zamana-yayma kurulumu (kare 2) + iki plan tablosu/koşu grafiği etiketleri (pilot P06-Y012 :89-104 · :129 · :331 · :436-447 baytları; «FEE · EACH PLAN» ve «Both plans are running.» pilot dışı): TR Onay 188 ONAY (orkestra 938ef051; bağımsız TR denetimi ONAY) */
 "sk.train.ikiplan.simdi" = "HEPSİ ŞİMDİ";
 "sk.train.ikiplan.parcali" = "PARÇALI";
 "sk.train.ikiplan.secimin" = "SEÇİMİN";
@@ -5186,8 +5186,14 @@
 "sk.train.yayma.suruyorSatir" = "İki plan da yürüyor.";
 "sk.train.yayma.cevrimdisi" = "ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT bekliyor.";
 "sk.train.yayma.secimYok" = "Gerçekte seçeceğin planı işaretle.";
+/* P06 I-P06a özet bağı (S-P06 önizleme) — «%@ at START», «now, then every %@» (pilot :439 · :442) + takvim aralığı uzun biçimi (pilot :328 `IVS` en/tr): TR Onay 191 (orkestra 938ef051) */
 "sk.train.yayma.ozet.simdi" = "BAŞLAT'ta %@";
 "sk.train.yayma.ozet.takvim" = "şimdi, sonra her %@";
+"sk.train.yayma.birim.dk" = "%@ DK";
+"sk.train.yayma.birim.saat" = "%@ SAAT";
+"sk.train.yayma.birim.saatler" = "%@ SAAT";
+"sk.train.yayma.birim.gun" = "%@ GÜN";
+"sk.train.yayma.birim.gunler" = "%@ GÜN";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Parça %1$@ / %2$@ %3$@ fiyatından alındı.";
 
