@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — ZAMANA-YAYMA KURULUMU (P06-PLAN §3 I-P06a Dalga 1, orkestra 938ef051, 2026-11-01)
+═══ NEDEN VAR ══════════════════════════════════════════════════════════════
+P06 oynatıcısı boş iskeletti. Kare 2 (plan kurulumu) şimdi çizilir; kurallar kod okumasıyla tutulur:
+  Y1 SABİT     — segmentler YALNIZ ders sabitlerinden (`SEMBOLLER` · `TUTARLAR` · `PARCALAR` · `ARALIKLAR`,
+                 varsayılan `CFG_*`, kurulum grafiği `KUR_MUM_IV`/`_N`); iki dosyada liste/değer gömülmez.
+  Y2 SEÇİM     — `secim` varsayılansız; seçilmeden START kilitli + sebep satırı; gövde `secim`siz gitmez.
+  Y3 OFFLINE   — besleme `.canli` değilse START kilitli + sebep satırı (KARAR 97).
+  Y4 HESAP YOK — özet satırlarının değeri «—» (sunucunun önizleme ucu S-P06'da); tutar/parça/aralık/FEE'ye
+                 aritmetik işleç değmez (KARAR 61 · `sk_train_guard` T1'in P06 eki).
+  Y5 GÖVDE     — `turAc` anahtarları = Server `ZamanaYaymaKarariSemasi` alanları (birebir).
+  Y6 GRAFİK    — kurulum grafiği `mumSayisi: k.kurulumMumSayisi`; koşu grafiği `seri: .cizgi`; TradingChart
+                 `.cizgi` → `addLineSeries`; `SKTrainGrafigi` varsayılanları `.mum` + `SKTrainGrafigi.mumSayisi`
+                 (beş ders birebir).
+  Y7 ORTAK AD  — `SKP06Parcalari.swift` tip adları P06'ya gömülmez (P14 ortak payı); plan anahtarları
+                 `now`/`spread`, rol rengi now = `rdlMenekse`, spread = `rdlVeri` (§4 S3).
+  Y8 SÖZLÜK    — kullanılan `sk.train.yayma.*` / `sk.train.ikiplan.*` anahtarları EN ve TR'de (Onay 188).
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+KAL = UYG / "SK/Train/Kalip/SKKalipZamanaYayma.swift"
+PAR = UYG / "SK/Train/SKP06Parcalari.swift"
+GRA = UYG / "SK/Train/SKTrainGrafigi.swift"
+TCH = UYG / "NewComponents/Crypto/TradingChart.swift"
+EN = UYG / "Localization/en.lproj/Localizable.strings"
+TR = UYG / "Localization/tr.lproj/Localizable.strings"
+
+SABITLER = ("SEMBOLLER", "TUTARLAR", "PARCALAR", "ARALIKLAR", "CFG_SYM", "CFG_AMOUNT", "CFG_N", "CFG_IV",
+            "KUR_MUM_IV", "KUR_MUM_N")
+GOMULU = (r'"BTCUSDT"', r'"ETHUSDT"', r'"SOLUSDT"', r'"1m"', r'"1h"', r'"4h"', r'"1d"', r"\b1000\b", r"\b5000\b",
+          r"\b10000\b", r"\[\s*4\s*,\s*7", r"\b0\.001\b")
+
+
+def dizesiz(k: str) -> str:
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', re.sub(r"//[^\n]*", "", k))
+
+
+def main() -> int:
+    y: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8")}
+    try:
+        kal, par, gra, tch = (p.read_text(encoding="utf-8") for p in (KAL, PAR, GRA, TCH))
+        en, tr = EN.read_text(encoding="utf-8"), TR.read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"🔴 ZAMANA-YAYMA KURULUMU ölçülemedi: {e}")
+        return 1
+    kod = re.sub(r"//[^\n]*", "", kal) + re.sub(r"//[^\n]*", "", par)
+
+    # Y1 · sabit
+    for a in SABITLER:
+        if f'"{a}"' not in kal:
+            y["Y1"].append(f"sabit `{a}` okunmuyor")
+    for d in GOMULU:
+        if re.search(d, kod):
+            y["Y1"].append(f"gömülü değer `{d}`")
+    for s in ("k.semboller.map", "k.tutarlar.map", "k.parcalar.map", "k.araliklar.map"):
+        if s not in kal:
+            y["Y1"].append(f"segment `{s}` yok")
+
+    # Y2 · seçim zorunlu
+    if not re.search(r"@State private var secim: SKIkiPlan\?\n", kal):
+        y["Y2"].append("`secim` varsayılansız değil")
+    if 'if secim == nil { return AppLocale.t("sk.train.yayma.secimYok"' not in kal:
+        y["Y2"].append("seçim yokken kilit sebebi yok")
+    if "guard !mesgul, let secim else { return }" not in kal:
+        y["Y2"].append("başlat seçimsiz gidebiliyor")
+
+    # Y3 · OFFLINE
+    if 'if durum != .canli { return AppLocale.t("sk.train.yayma.cevrimdisi"' not in kal:
+        y["Y3"].append("besleme canlı değilken kilit yok")
+    if "acik: kilitSebebi(durum) == nil && !mesgul," not in kal or "sebep: kilitSebebi(durum)," not in kal:
+        y["Y3"].append("START kilidi kilit sebebine bağlı değil")
+
+    # Y4 · hesap yok
+    m = re.search(r"private var ozet: some View \{(.*?)\n    \}\n", kal, re.S)
+    if not m:
+        y["Y4"].append("özet bloğu yok")
+    else:
+        satir = re.findall(r"SKKotasyonSatiri\(etiket: .*?, deger: (.*?)\)\n", m.group(1))
+        if len(satir) != 5 or any(d != '"—"' for d in satir):
+            y["Y4"].append(f"özet değerleri «—» değil: {satir}")
+    d = dizesiz(kal) + dizesiz(par)
+    for m2 in re.finditer(r"\b(tutar|parca|aralik|FEE|ucret)\b\s*[-+*/%]=?(?!>)\s*[\w(]|[\w)]\s*[-+*/%]\s*\b(tutar|parca|FEE|ucret)\b", d):
+        y["Y4"].append(f"aritmetik `{m2.group(0)}`")
+
+    # Y5 · gövde = Server şeması
+    govde = set(re.findall(r'^\s*"(\w+)": \.(?:metin|sayi)\(', kal, re.M))
+    try:
+        srv = (ortak_kok() / "src/features/sk-train/kalip/zamana-yayma.ts").read_text(encoding="utf-8")
+        ms = re.search(r"export const ZamanaYaymaKarariSemasi = z\s*\.object\(\{(.*?)\}\)", srv, re.S)
+        alanlar = set(re.findall(r"^\s*(\w+):", re.sub(r"/\*\*.*?\*/", "", ms.group(1), flags=re.S), re.M)) if ms else set()
+    except OSError:
+        alanlar = set()
+    if not alanlar:
+        y["Y5"].append("Server `ZamanaYaymaKarariSemasi` okunamadı (ölçülemedi)")
+    elif govde != alanlar:
+        y["Y5"].append(f"gövde {sorted(govde)} ≠ Server {sorted(alanlar)}")
+
+    # Y6 · grafik
+    if "mumSayisi: k.kurulumMumSayisi)" not in kal or "SKTrainGrafikSunum.aralik(k.kurulumAraligi)" not in kal:
+        y["Y6"].append("kurulum grafiği sunucu sabitine bağlı değil")
+    if "noktalar: parcalar, seri: .cizgi)" not in par:
+        y["Y6"].append("koşu grafiği `.cizgi` değil")
+    if "case cizgi(hex: String)" not in tch or not re.search(r"case \.cizgi\(let hex\):\n\s*cizgiSerisi = lightweightCharts\.addLineSeries\(", tch):
+        y["Y6"].append("TradingChart `.cizgi` LineSeries kurmuyor")
+    if "var seri: Seri = .mum\n" not in gra or "var mumSayisi: Int = SKTrainGrafigi.mumSayisi\n" not in gra:
+        y["Y6"].append("SKTrainGrafigi varsayılanları beş dersle birebir değil")
+    if "seriTuru: seri == .cizgi ? .cizgi(hex: renk.yukselen) : .mum(" not in gra:
+        y["Y6"].append("SKTrainGrafigi `seri`yi TradingChart'a geçirmiyor")
+
+    # Y7 · ortak ad + rol
+    for t in re.findall(r"^(?:struct|enum|final class|class)\s+(\w+)", par, re.M):
+        if "P06" in t:
+            y["Y7"].append(f"tip adı P06'ya gömülü: {t}")
+    if 'case now\n    case spread\n' not in par:
+        y["Y7"].append("plan anahtarları now/spread değil")
+    if "case .now: return .rdlMenekse" not in par or "case .spread: return .rdlVeri" not in par:
+        y["Y7"].append("rol rengi now=menekşe / spread=veri değil")
+
+    # Y8 · sözlük
+    anahtarlar = set(re.findall(r'"(sk\.train\.(?:yayma|ikiplan)\.\w+)"', kal + par))
+    for a in sorted(anahtarlar):
+        for ad, k in (("EN", en), ("TR", tr)):
+            if not re.search(rf'^"{re.escape(a)}" = "', k, re.M):
+                y["Y8"].append(f"{a} {ad}'de yok")
+    if len(anahtarlar) < 20:
+        y["Y8"].append(f"anahtar sayısı {len(anahtarlar)} < 20")
+
+    kirmizi = [f"   · {k} · {m}" for k, v in y.items() for m in v]
+    if kirmizi:
+        print("🔴 ZAMANA-YAYMA KURULUMU (P06 I-P06a)")
+        print("\n".join(kirmizi))
+        return 1
+    print(f"✅ sk_yayma_kurulum_p06a: Y1 {len(SABITLER)} sabit · 4 segment · gömülü 0 · Y2 seçim zorunlu · Y3 OFFLINE kilit · "
+          f"Y4 özet «—» 5 · hesap 0 · Y5 gövde {len(govde)} = Server · Y6 kurulum KUR_MUM · koşu .cizgi · varsayılan birebir · "
+          f"Y7 ortak ad · rol · Y8 sözlük {len(anahtarlar)} × EN/TR")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
