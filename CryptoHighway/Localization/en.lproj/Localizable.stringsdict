@@ -855,6 +855,22 @@
 			<string>%1$d levels</string>
 		</dict>
 	</dict>
+	<key>sk.train.p07.tahminGir</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>SET %1$@ GUESS</string>
+			<key>other</key>
+			<string>SET %1$@ GUESSES</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.sure</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

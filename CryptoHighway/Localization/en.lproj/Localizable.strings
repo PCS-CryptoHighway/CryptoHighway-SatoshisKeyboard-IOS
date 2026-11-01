@@ -5396,6 +5396,26 @@
 "sk.train.ikiplan.bitis" = "AT THE FINISH";
 "sk.train.ikiplan.berabere" = "NEAR TIE %@";
 "sk.train.ikiplan.tutarBitis" = "on %1$@ · end price %2$@";
+/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «OFFLINE: no live book, LOCK & SELL waits.», «READING THE BOOK…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 BEKLİYOR (orkestra 938ef051) */
+"sk.train.p07.baslik" = "Sell %@ in each";
+"sk.train.p07.alt" = "Read the books. Guess the slippage.";
+"sk.train.p07.merdivenNotu" = "Stair: bids below mid · dashed: %@";
+"sk.train.p07.ipucu" = "Tap a chart or use ▲▼ to set a guess.";
+"sk.train.p07.hacim" = "24H VOL";
+"sk.train.p07.tahmin" = "GUESS";
+"sk.train.p07.gercek" = "FILL";
+"sk.train.p07.daha" = "more";
+"sk.train.p07.dahaAz" = "less";
+"sk.train.p07.kilitle" = "LOCK & SELL";
+"sk.train.p07.satiliyor" = "SELLING…";
+"sk.train.p07.cevrimdisi" = "OFFLINE: no live book, LOCK & SELL waits.";
+"sk.train.p07.cevrimdisiKisa" = "OFFLINE";
+"sk.train.p07.sayac" = "SELLING INTO THE BOOK IN";
+"sk.train.p07.sayacNotu" = "The fill uses the book after your lock.";
+"sk.train.p07.okunuyor" = "READING THE BOOK…";
+"sk.train.p07.oyna" = "PLAY ROUND";
+"sk.train.p07.sonraki" = "NEXT ROUND";
+"sk.train.p07.void" = "OFFLINE at the fill · round not scored";
 "sk.train.kart.yayma.1d" = "%@ DAYS · 1 SLICE A DAY";
 "sk.train.kart.yayma.1h" = "%@ HOURS · 1 SLICE AN HOUR";
 "sk.train.kart.yayma.1m" = "%@ MINUTES · 1 SLICE A MINUTE";

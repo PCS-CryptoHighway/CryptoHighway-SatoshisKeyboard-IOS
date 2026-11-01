@@ -530,6 +530,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     en, tr = oku(EN) or "", oku(TR) or ""
     en_k = set(re.findall(r'^"([^"]+)"\s*=', en, re.M))
     tr_k = set(re.findall(r'^"([^"]+)"\s*=', tr, re.M))
+    # I-P07a: çoğul anahtarın evi stringsdict'tir — `en_cogul` E3 aynı anahtarın `.strings` satırını kaldırtır
+    # (ayna çoğulu hariç); stringsdict `<key>` girişi de katalogdur.
+    for k_, yol_ in ((en_k, EN), (tr_k, TR)):
+        k_ |= set(re.findall(r"^\t<key>([^<]+)</key>\n\t<dict>", oku(yol_.with_suffix(".stringsdict")) or "", re.M))
     sayfalar: set[str] = set()
     for j in BILGI.glob("*.icerik.json"):
         try:

@@ -5228,6 +5228,26 @@
 "sk.train.ikiplan.bitis" = "BİTİŞTE";
 "sk.train.ikiplan.berabere" = "BERABERE %@";
 "sk.train.ikiplan.tutarBitis" = "tutar %1$@ · bitiş fiyatı %2$@";
+/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.», «DEFTER OKUNUYOR…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 BEKLİYOR (orkestra 938ef051) */
+"sk.train.p07.baslik" = "Her birinde %@ sat";
+"sk.train.p07.alt" = "Defterleri oku. Kaymayı tahmin et.";
+"sk.train.p07.merdivenNotu" = "Merdiven: ortanın altındaki alışlar · kesik: %@";
+"sk.train.p07.ipucu" = "Tahmin için grafiğe dokun ya da ▲▼ kullan.";
+"sk.train.p07.hacim" = "24SA HACİM";
+"sk.train.p07.tahmin" = "TAHMİN";
+"sk.train.p07.gercek" = "GERÇEK";
+"sk.train.p07.daha" = "daha çok";
+"sk.train.p07.dahaAz" = "daha az";
+"sk.train.p07.kilitle" = "KİLİTLE VE SAT";
+"sk.train.p07.satiliyor" = "SATILIYOR…";
+"sk.train.p07.cevrimdisi" = "ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.";
+"sk.train.p07.cevrimdisiKisa" = "ÇEVRİMDIŞI";
+"sk.train.p07.sayac" = "DEFTERE SATIŞ";
+"sk.train.p07.sayacNotu" = "Dolum, kilitten sonraki defterle hesaplanır.";
+"sk.train.p07.okunuyor" = "DEFTER OKUNUYOR…";
+"sk.train.p07.oyna" = "TURU OYNA";
+"sk.train.p07.sonraki" = "SONRAKİ TUR";
+"sk.train.p07.void" = "Dolumda ÇEVRİMDIŞI · tur puanlanmadı";
 "sk.train.kart.yayma.1d" = "%@ GÜN · GÜNDE 1 PARÇA";
 "sk.train.kart.yayma.1h" = "%@ SAAT · SAATTE 1 PARÇA";
 "sk.train.kart.yayma.1m" = "%@ DAKİKA · DAKİKADA 1 PARÇA";

@@ -875,6 +875,128 @@ struct SKTrainP01OnizlemeDTO: Decodable, Equatable {
     let secenekler: Secenekler?
 }
 
+// MARK: - likidite (P07) · I-P07a ← Server S-P07
+
+/// Turun aşaması (Server `LikiditeDurumu.asama`): tahmin → kilit sonrası dolum bekliyor → bitti.
+enum SKTrainLikiditeAsamasi: String, Equatable {
+    case tahmin
+    case dolumBekliyor = "dolum-bekliyor"
+    case bitti
+}
+
+/// `LikiditeGorunurDurumSemasi` (S-P07 (a)) — `TurDto.gorunurDurum`, kalıp likidite (pilot kare 2). Sütun sırası
+/// YALNIZ `sira` (karışık gösterim sırası); grup sırası (`TurDto.sembol` birleşik dizesi) istemciye cevap sızdırır,
+/// hiçbir yerde okunmaz. `tahminler` + `kilitMs` + `dolumEnErkenMs` kilitten sonra dolar. `merdiven` = tahmin
+/// basamakları (%). Çözülemezse `nil` (uydurma yok). I-P07a: alan adları S-P07 şeması inince birebir bağlanır (T9).
+struct SKTrainLikiditeGorunurDurumu: Equatable {
+    let asama: SKTrainLikiditeAsamasi
+    let sira: [String]
+    let tahminler: [String: Double]?
+    let kilitMs: Double?
+    let dolumEnErkenMs: Double?
+    let merdiven: [Double]
+
+    init?(_ g: [String: SKHamJSON]?) {
+        guard let g, case .metin(let a) = g["asama"] ?? .yok, let asama = SKTrainLikiditeAsamasi(rawValue: a),
+              case .dizi(let s) = g["sira"] ?? .yok, case .dizi(let m) = g["merdiven"] ?? .yok else { return nil }
+        var sira: [String] = []
+        for x in s {
+            guard case .metin(let y) = x else { return nil }
+            sira.append(y)
+        }
+        let basamaklar = m.compactMap(\.sayi)
+        guard !sira.isEmpty, Set(sira).count == sira.count, !basamaklar.isEmpty, basamaklar.count == m.count else { return nil }
+        if case .nesne(let t) = g["tahminler"] ?? .yok {
+            var tahminler: [String: Double] = [:]
+            for (k, v) in t {
+                guard let n = v.sayi else { return nil }
+                tahminler[k] = n
+            }
+            self.tahminler = tahminler
+        } else {
+            tahminler = nil
+        }
+        self.asama = asama
+        self.sira = sira
+        kilitMs = g["kilitMs"]?.sayi
+        dolumEnErkenMs = g["dolumEnErkenMs"]?.sayi
+        merdiven = basamaklar
+    }
+}
+
+/// `LikiditeOnizlemeSemasi` (S-P07 (b)) — açık BEKLIYOR turda tahmin önizlemesi: parite başına gösterim sırasıyla
+/// depth-100 özeti + merdiven noktaları (x = orta fiyattan % mesafe, y = kümülatif alış VIRTUAL $; sunucu toplar)
+/// + 24 saat hacmi. Eksen (x ucu dahil, pilotun ölçek kuralı) sunucudan; istemci toplamaz, ölçeklemez (T1).
+/// Defter alınamazsa o paritenin `defter`i `nil` + `neden` (eski defter dönmez) → OFFLINE, LOCK bekler. Ham JSON'dan
+/// çözülür (görünür durum gibi): bozuk parite `defter`siz kalır, bozuk eksen/liste → `nil` (uydurma yok).
+struct SKTrainLikiditeOnizlemeDTO: Equatable {
+    struct Nokta: Equatable {
+        let x: Double
+        let y: Double
+    }
+    struct Eksen: Equatable {
+        let xMin: Double
+        let xMax: Double
+        let yMax: Double
+    }
+    struct Defter: Equatable {
+        let orta: Double
+        let enIyiAlis: Double
+        let enIyiSatis: Double
+        let makas: Double
+        let kademe: Int
+        let merdiven: [Nokta]
+        let alindiMs: Double
+
+        init?(_ h: SKHamJSON) {
+            guard let orta = h["orta"].sayi, let alis = h["enIyiAlis"].sayi, let satis = h["enIyiSatis"].sayi,
+                  let makas = h["makas"].sayi, let kademe = h["kademe"].sayi, let alindi = h["alindiMs"].sayi,
+                  case .dizi(let m) = h["merdiven"] else { return nil }
+            var noktalar: [Nokta] = []
+            for n in m {
+                guard let x = n["x"].sayi, let y = n["y"].sayi else { return nil }
+                noktalar.append(Nokta(x: x, y: y))
+            }
+            self.orta = orta
+            enIyiAlis = alis
+            enIyiSatis = satis
+            self.makas = makas
+            self.kademe = Int(kademe)
+            merdiven = noktalar
+            alindiMs = alindi
+        }
+    }
+    struct Hacim: Equatable {
+        let usd: Double
+        let degisim: Double
+    }
+    struct Parite: Equatable {
+        let sembol: String
+        let defter: Defter?
+        let neden: String?
+        let hacim24: Hacim?
+    }
+    let kalip: String
+    let eksen: Eksen
+    let pariteler: [Parite]
+
+    init?(_ h: SKHamJSON) {
+        guard case .metin(let kalip) = h["kalip"], let xMin = h["eksen"]["xMin"].sayi, let xMax = h["eksen"]["xMax"].sayi,
+              let yMax = h["eksen"]["yMax"].sayi, case .dizi(let p) = h["pariteler"] else { return nil }
+        var pariteler: [Parite] = []
+        for x in p {
+            guard case .metin(let sembol) = x["sembol"] else { return nil }
+            var neden: String?
+            if case .metin(let n) = x["neden"] { neden = n }
+            let hacim = x["hacim24"]["usd"].sayi.flatMap { u in x["hacim24"]["degisim"].sayi.map { Hacim(usd: u, degisim: $0) } }
+            pariteler.append(Parite(sembol: sembol, defter: Defter(x["defter"]), neden: neden, hacim24: hacim))
+        }
+        self.kalip = kalip
+        eksen = Eksen(xMin: xMin, xMax: xMax, yMax: yMax)
+        self.pariteler = pariteler
+    }
+}
+
 // MARK: - Sinyal (P02)
 
 /// `SinyalDtoSemasi`.

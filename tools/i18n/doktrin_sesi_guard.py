@@ -156,6 +156,10 @@ D5_MUAF = {
     # pilot P04-T013 `lockDraft`) — mekanik; OFFLINE çizim kilidi veri yokluğudur, hiçbir şeyle «açılmaz».
     "sk.train.p04.*": "MEKANİK (AİLE) — bölge kilidi = çizimin sunucuda sabitlendiği an; OFFLINE çizim "
                       "kilidi canlı veri yokluğu; kapı değil, satın almayla açılmaz",
+    # P07-PLAN I-P07a: oyuncu tahminlerini KİLİTLER (pilot P07-A017 «LOCK & SELL / KİLİTLE VE SAT», Server
+    # `likidite.ts` kararı 'kilit'); kilitten 3 sn sonraki defter dolumu verir — mekanik, kapı değil.
+    "sk.train.p07.*": "MEKANİK (AİLE) — tahmin kilidi = oyuncunun tahminlerini sunucuda sabitlediği an "
+                      "(dolum kilitten sonraki defterle); kapı değil, satın almayla açılmaz",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

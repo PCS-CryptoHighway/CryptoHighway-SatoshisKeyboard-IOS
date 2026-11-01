@@ -76,7 +76,10 @@ KANIT_ORNEGI = '"x" = "Minimum Received";'
 # "Slippage (est.)" yapılan şeyin adıdır, ima değil — ve "(est.)" tahmin
 # olduğunu söyler, garanti vermez. İstisna YALNIZ bu önekte; CH Item
 # Terminal'in (PriceInfoSheet vb.) yasağı aynen sürer.
-ISTISNA_ANAHTAR_ONEKI = '"sk.terminal.'
+# P07-PLAN I-P07a (2026-11-01): Train P07 «likidite» dersi kaymayı GERÇEKTEN ölçer — Server `kalip/likidite.ts`
+# `defterYuru` kilitten 3 sn sonraki depth-500 defterini yürür, `slip` puanlanır (pilot P07-A017). «Guess the
+# slippage» ölçülen şeyin adıdır, garanti değil; istisna yalnız `sk.train.p07.` öneki.
+ISTISNA_ANAHTAR_ONEKI = ('"sk.terminal.', '"sk.train.p07.')
 
 # Bu görünümlerde ham (yerelleştirilmemiş) UI metni olmamalı.
 # ⚠ SAYI/BİRİM interpolasyonları (`Text("\\(x)")`) metin DEĞİLDİR — dışarıda kalır.
