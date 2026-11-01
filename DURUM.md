@@ -1,3 +1,29 @@
+## 2026-11-01 · iOS sk-543p-perf-mutlak — 543 mutlak perf ölçümü (sessiz pencere, orkestra 938ef051) · dal `sk-543p-perf-mutlak` (ff6c480f'ten)
+
+- **Yöntem:** iOS sk ff6c480f (543-b dahil) Debug, sim SK-543 (ortak misafir hesap), yerel API 3000 canlı besleme. `xctrace record --template 'Time Profiler' --attach <uygulama PID> --time-limit 30s`; ana iş parçacığı örnekleri, erişilebilirlik/XCTest çerçeveli örnek düşülür (= **app-own**); hang = `potential-hangs` tablosu. Her koşudan önce 5 dk yük < 40 kapısı (`sysctl vm.loadavg`). Akışlar `CryptoHighwayUITests/Rozet543bPerfOlcum.swift`: (a) **`testP02Kaydirma`** (yeni; 548'in kaydırma testi commit'e girmemişti, eşdeğeri): P02 oynatıcısı, pencerede 0,6 sn'de bir dikey kaydırma, yön dönüşümlü, koordinatla sentez (ağaç sorgusu yok) · (b) `testP02` + `testTerminal` sorgusuz pencere.
+- **Sonuç (app-own ms/s · hang · kapsama · yük 1/5 dk kayıt anında):**
+
+  | Akış | Koşu 1 | Koşu 2 | Koşu 3 |
+  |---|---|---|---|
+  | P02 kaydırmalı | 120,0 · 0 · 30,1 s · **kayıtta yük 1 dk 277 → sayılmadı** | **101,3** · 0 · 30,2 s · 34,7/36,1 | **111,5** · 0 · 30,2 s · 28,9/31,9 |
+  | P02 sorgusuz | **13,8** · 0 · 29,6 s · 34,1/40,8 | **15,5** · 0 · 29,6 s · 24,8/32,5 | — |
+  | Terminal sorgusuz | **13,7** · 0 · 29,6 s · 23,0/35,4 | **13,5** · 0 · 29,1 s · 30,8/33,7 | — |
+
+  Kaydırmalı koşu 1 kapı açıkken başladı (5 dk 38,0); kayıt sırasında başka bir işin yükü 1 dk 277'ye çıktı → sayılmadı, temiz koşu 3 eklendi. Sorgusuz P02 koşu 1'de kayıt anı 5 dk yükü 40,8 (sınırda; başlangıçta 39,2).
+- **Hedef (Train bütçesi app-own ≤ 84, hang 0):** sorgusuz P02 ve Terminal **geçti** (13,5–15,5; hang 0). **Kaydırmalı P02 bütçeyi aşıyor: 101–112 ms/s** (hang 0). 548'in göreli ölçümündeki ~105 ile aynı mertebe → 543-b'den bağımsız; kaydırmanın kendi kare maliyeti.
+- **Aşımın ilk 5 kaynağı** (kaydırmalı koşu 2, app-own 101,3; hepsi UIKit güncelleme döngüsünün — `UC::DriverCore` › `_UIUpdateSequenceRunNext` — altında, toplam 88,6 ms/s):
+  1. **`_UIHostingView.beginTransaction` › `GraphHost.flushTransactions`** — kaydırma ofseti grafa işlem olarak giriyor (`AG::Subgraph::update` 17,3 + `ScrollViewCommitMutation.apply` 6,1): **29,0**.
+  2. **CA commit › `_UIHostingView.layoutSubviews` › `ViewGraphRootValueUpdater.render`** — SwiftUI grafiğinin her kaydırma karesinde yeniden çıkışı: **28,0** (commit toplamı 48,6).
+  3. **Display link:** `UIScrollView` yumuşak kaydırma 4,4 + `ViewGraphDisplayLink.displayLinkTimer` 4,1 = **8,6**.
+  4. **Ana kuyruk** (`_dispatch_main_queue_callback`): **7,5**.
+  5. **`UINavigationController` içerik kenar boşluğu hesabı** (`_updateContentOverlayInsetsFromParentIfNecessary`, her yerleşimde): **6,1**.
+
+  Uygulama sembolleri kapsayıcı küçük (`SKKaydirmaOkuyucu` closure 1,1 · `SKUstKayma.yaz` / `SKUstKaymaEfekti` 0,3): maliyet görünüm gövdelerinde değil, kaydırma ofsetinin her karede SwiftUI grafını kirletmesinde (yaprakta AG `UpdateStack::update` + `propagate_dirty` + `Subgraph::update` ≈ 39). Aday iz: ofseti okuyan `SKKaydirmaOkuyucu` / `SKUstKayma` zinciri (KUYRUK; bu dalda ürün kodu değişmedi).
+- **Çekinceler:** Debug build (Release ölçülmedi) · XCUITest erişilebilirliği açık tutar; kaydırmalı koşularda a11y payı 273–289 ms/s düşüldü, a11y'nin SwiftUI yerleşimine dolaylı ek yükü ayrılamadı → kaydırmalı sayılar üst sınır. Simde Animation Hitches: ölçülemedi.
+- **Kareler** scratchpad `iz/` (repo dışı): koşu 3 kare 0/1 = P02 oynatıcısı, LIVE nabzı açık, içerik kaymış.
+- **Canlı pencere:** 05:02–05:44, ws `replaced` **1 → 1** (02:57'deki eski satır; pencerede yeni yok), uygulama kapatıldı, «pencere bitti». Yeni sefer açılmadı, para tuşu yok.
+- **Değişen dosyalar:** `CryptoHighwayUITests/Rozet543bPerfOlcum.swift` (`testP02Kaydirma` + ayrı `kaydirmaPenceresi` + ortak `p02Ac`; sorgusuz `pencere` aynen kaldı — ölçümden sonra kaydırma döngüsü 543-b nöbeti R6 için ayrı fonksiyona alındı, döngü aynı) · `DURUM.md`. Nöbet: rozet_nabiz_543b yeşil, mutasyon 17/17.
+
 ## 2026-11-01 · iOS sk-544c-capa — mutasyon çapa tazeleme (salt araç; ürün kodu değişmedi) · dal `sk-544c-capa` (2aea7a3c'den; ff6c480f'e rebase) · orkestra 938ef051 (544-c)
 
 **Kural:** ürün kodu değişmez; yalnız mutasyon dosyaları + bir nöbet mandalı. Taban `ff6c480f` (543-b dahil, 517 nöbet).
@@ -41,6 +67,7 @@ Hiçbir nöbet gevşetilmedi; her mutasyon gerçek davranışı bozar (çoğunda
 **Açık kalan (bu dilimin dışı):** sk_manip M9 hâlâ `Server-tur14-kok` klasörüne bakıyor (klasör duruyor, geçiyor; silinirse aynı geçici kök yöntemi uygulanır).
 
 **Kanıt:** değişen 26 mutasyon dosyası sırayla koşuldu, hepsi %100 (tablo). Tam süit `tools/nobetler.sh` → ✅ 517 NÖBET, KIRMIZI YOK (keşfedilen 517 = koşan 517). **D1 recalc → 544-d** (orkestra kabulü; 544-b notundaki «D1 → 544-c» satırının yerini alır), 544-c inince açılır.
+
 
 ## 2026-11-01 · iOS sk-550-perf — 550 şerit perf ölçümü (sessiz pencere, orkestra 938ef051) · dal `sk-550-perf` (fe45d31d'den; 51f682d5'e rebase)
 
