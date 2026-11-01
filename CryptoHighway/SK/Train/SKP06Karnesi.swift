@@ -4,7 +4,8 @@
 //
 //  ═══ NE (P06-PLAN §2 kare 4 · §3 I-P06b) ════════════════════════════════════
 //  Biten seferin karnesi, pilot P06-Y012 kare 4 (:138-156, `karneCiz` :550-603) sırasıyla:
-//    · başlık rozeti `BTC · 7 × 1D` (sembol · parça × aralık; aralık KARAR 58 d kısa adı, pilot `IVS_KISA`)
+//    · başlık rozeti `BTC · 7 × 1D` (sembol · parça × aralık). Pilot kare 4 :569 `ivAd` UZUN adı basar («7 × 1 DAY»); iOS rol kuralı KISA ad
+//      (`SKTrainZaman.aralik`, KARAR 58 d) — I-P06a kare 2 rozeti ve defterle aynı rol (denetim P06b Z1)
 //    · BİTİŞTE ÖNDE / BİTİŞTE + plan adı (rolü) + fark (büyük) — berabere: «NEAR TIE $x»
 //    · `tutar $5,000 · bitiş fiyatı $64,264.20`
 //    · iki plan tablosu (`SKIkiPlanTablosu`, I-P06a'nın bileşeni — kare 3 ile tek ızgara): AVG + FEE ·

@@ -9,7 +9,7 @@
  kuralından (`karneCiz` :550-603) ELLE yazılmış beklenen tabloyla EN + TR birebir karşılaştırılır.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  D  DAVRANIŞ (swiftc) — rozet `BTC · 7 × 1D` (KARAR 58 d kısa aralık) · önde/berabere etiketi + plan rolü ·
+  D  DAVRANIŞ (swiftc) — rozet `BTC · 7 × 1D` (iOS rol kuralı KISA aralık, KARAR 58 d; pilot :569 `ivAd` uzun) · önde/berabere etiketi + plan rolü ·
      fark sunucunun cümle `gap`ı (isaretli; berabere «NEAR TIE $x») · tutar 0 hane + bitiş 2 hane · tablo:
      AVG + FEE 2 hane · adet pilot `SYMS.q` · FINAL VALUE · GROSS/NET P1X (yön rolü, sıfır soluk) · FEE ·
      oran (ders `FEE` → baz puan) eksi · BREAK-EVEN % / $ işaretli · WORST/BEST yön · RANGE · ABOVE LOW ·
@@ -84,6 +84,17 @@ ETH = dict(plan=dict(plan=dict(sembol="ETHUSDT", tutar=10000, parca=14, aralik="
                      planlar=dict(now=plan(3303.3, 3.02728, 10329.08, 32908, 1000, 31908, -108.7, -3.18581, -9.97, 330.0, 339.97, 0.1),
                                   spread=plan(3360.1, 2.976, 10154.45, 15445, 1001, 14444, -51.9, -1.52111, -40.5, 155.0, 195.5, 1.82))),
            cumle=[dict(anahtar="hepsiOnde", degerler=dict(gap=dict(tur="tutar", deger=17464, ondalik=2))), dict(anahtar="secimin", degerler={})])
+# Denetim P06b Z2: GERÇEK vektör (Server `tests/sk/train/vektorler/p06.json` `vektorler[2]`, S3 SOL · $10.000 · 14 × 1m):
+# `pilot.ozet` → PlanSonucu alanları (planSonucu eşlemesi), `p1x` → brüt/ücret/net. `gap` bugün sunucunun kayan-nokta
+# farkından: usdP1x(|karne.d| 14.328…) = 1433 → «+$14.33», NET satırları ise −$42.78 / −$28.39 (fark $14.39) — denetim D1
+# (Server 542 S-P06 d1: gap P1X tabanından). D1 inince `gap` buraya vektörün yeni değeriyle (1439) yazılır; beklenen «+$14.39».
+SOL3 = dict(plan=dict(plan=dict(sembol="SOLUSDT", tutar=10000, parca=14, aralik="1m", secim="spread"), bitisFiyati=118.58,
+                      dip=118.58, tepe=118.97, dipTepeYuzde=0.328891887333449, onde="spread", fark=14.328055449061143,
+                      planlar=dict(now=plan(119.08896999999999, 84.05480373203329, 9967.218626544507, -3278, 1000, -4278,
+                                            0.5089699999999908, 0.4292207792207625, -42.78137345549294, 0, 42.78137345549294, 0.4292207792207625),
+                                   spread=plan(118.91802320989885, 84.17563401917329, 9981.546681993568, -1845, 994, -2839,
+                                               0.33802320989885004, 0.2850592088875503, -28.453318006431797, 0, 28.453318006431797, 0.2850592088875503))),
+            cumle=gap("parcaliOnde", 1433), netP1x=-2839, puan=None)
 EKSIK = dict(plan=dict(plan={}, planlar=dict(now={}, spread={}), onde="now"))
 
 GIRDI = {
@@ -94,6 +105,7 @@ GIRDI = {
         dict(dil="en", ucretOrani=None, karne=EKSIK),
         dict(dil="en", ucretOrani=0.001, karne=dict(netP1x=0, puan=None)),
         dict(dil="tr", ucretOrani=0.001, karne=BTC),
+        dict(dil="en", ucretOrani=0.001, karne=SOL3),
     ],
     "fiyat": [[181.4, "en", 2], [181.4, "tr", 2], [-5000, "tr", 0], [84400.12, "en", 0], [0.5, "en", 2], [64000.5, "tr", 2]],
 }
@@ -175,6 +187,22 @@ BEKLENEN = {
                   ["GENİŞLİK", "$283,95", "metin", "$254,92", "metin"],
                   ["DİPTEN UZAK", "+%3,48", "metin", "+%1,29", "metin"]],
          "dipTepe": ["SEFER DİP–TEPE", "$62.100 – $66.841 · %7,63"], "secim": "PARÇALI", "secimAnahtari": "spread"},
+        # 7 · gerçek vektör S3 (Z2): fark sunucunun `gap`ı olduğu gibi (bugün 1433 → «+$14.33»; D1 sonrası 1439 → «+$14.39»)
+        {"rozet": "SOL · 14 × 1M", "ondeEtiketi": "AHEAD AT THE FINISH", "onde": ["SPREAD", "parcali"], "fark": "+$14.33",
+         "alt": "on $10,000 · end price $118.58",
+         "ust": [["AVG + FEE", "$119.09", "metin", "$118.92", "metin"],
+                 ["SOL", "84.055", "metin", "84.176", "metin"],
+                 ["FINAL VALUE", "$9,967.22", "metin", "$9,981.55", "metin"],
+                 ["GROSS P/L", "-$32.78", "zarar", "-$18.45", "zarar"],
+                 ["FEE · 0.1%", "-$10.00", "metin", "-$9.94", "metin"],
+                 ["NET P/L", "-$42.78", "zarar", "-$28.39", "zarar"],
+                 ["BREAK-EVEN MOVE", "+0.43%", "metin", "+0.29%", "metin"],
+                 ["BREAK-EVEN · $", "+$0.51", "metin", "+$0.34", "metin"]],
+         "alt2": [["WORST MOMENT", "-$42.78", "zarar", "-$28.45", "zarar"],
+                  ["BEST MOMENT", "$0.00", "soluk", "$0.00", "soluk"],
+                  ["RANGE", "$42.78", "metin", "$28.45", "metin"],
+                  ["ABOVE CAMPAIGN LOW", "+0.43%", "metin", "+0.29%", "metin"]],
+         "dipTepe": ["CAMPAIGN LOW–HIGH", "$118.58 – $118.97 · 0.33%"], "secim": "SPREAD", "secimAnahtari": "spread"},
     ],
     # `fiyat(_:dil:hane:)`: çağıranın hanesi (ETH/SOL $181,40 · P04 değme 0 hane) — eski 3 hane `$181.400` DEĞİL.
     "fiyat": ["$181.40", "$181,40", "-$5.000", "$84,400", "$0.50", "$64.000,50"],
