@@ -1,3 +1,8 @@
+## 2026-11-02 · iOS sk-p07-k1 — P07 kapanış K1: ders kartı süresi tur başına («ONE ROUND ~1 MIN») · dal `sk-p07-k1` (origin/sk b3d8a5d7) · Server sk ef2c65ac (K1 indi) · orkestra 938ef051
+
+- **Kusur:** likidite kartı «— CANDLES · 3 ROUNDS» basıyordu (mum yok). Server artık `DersKartiDtoSemasi.turSuresi {yaklasikDk}` (kalıbın `kartTurSuresi` kancası, pilot P07 kare 1) gönderiyor, `sure` null.
+- **iOS:** `SKTrainTurSuresiDTO` + `SKTrainDersKartiDTO.turSuresi` (T9 birebir) · `SKDersKarti.sureMetni` (tek yol, Z1) ilk dal `turSuresi` → `sk.train.kart.birTur` (EN «ONE ROUND ~%@ MIN» · TR «BİR TUR ~%@ DK», **Onay 205 ✅**, ayna `SK_SUNUCU_WORKTREE=Server-p07` damgası). YENİ `sk_train_guard` T20 KART SÜRESİ (5 çapa: anahtar · sayı kaynağı · dal sırası · DTO · Server kancası + şema) + 4 mutant.
+- **Server indi (sk ef2c65ac, API yeniden başladı PID 14367):** ayna damgası ana Server'a göre yenilendi. **Kare SK-548 hesap B (sefer yok):** EN Train kökü + LESSONS P07 kartı «ONE ROUND ~1 MIN · DONE» · TR «BİR TUR ~1 DK · BİTTİ» (P06 «7 DAYS · 1 SLICE A DAY» yanında) — `side-session-notes/…/p07-k1/`. Yan bulgu (kapsam dışı): TR Train kökünde «DAİLY STREAK» İngilizce. Mutasyon `sk_train` 270/270.
 ## 2026-11-02 · iOS sk-p07a-d3 — pencere 2 bulguları W1 · W2 (orkestra kararı; W3 KUYRUK his testi, W4 546'ya) · dal `sk-p07a-d3` (origin/sk 0522b6dc + pencere 2 DURUM'u) · orkestra 938ef051
 
 - **W1:** dar mini merdivende (sütun < `uclarEsigi` 160 pt) yalnız iki uç eksen etiketi, geniş alanda üçü — iki dilde aynı kural (saf `eksenEtiketSecimi`); ızgara çizgileri üçü de kalır. **W2:** sayaç kartı opak — `rdlKart` altında `rdlZemin` (pilot `.sayac .kart`), arkadaki «TAHMİN» satıra karışmaz.

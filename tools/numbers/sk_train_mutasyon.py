@@ -463,6 +463,13 @@ MUTANTLAR = [
     ("N1s-ms-karne-60", KR, 'sure: { SKM3Bicim.gecen($0 / 1000) }', 'sure: { SKM3Bicim.gecen($0 / 60) }'),
     ("N1s-ms-canli-fazla-bolme", CS, "SKM3Bicim.gecen(s.delayS)", "SKM3Bicim.gecen(s.delayS / 1000)"),
     ("N1s-ms-karne-kaynak", KK, 'k.n("delay").map(SKM3Bicim.gecen)', 'k.n("delayMs").map(SKM3Bicim.gecen)'),
+    # T20 · P07 kapanış K1: likidite kart süresi `turSuresi` → `sk.train.kart.birTur`
+    ("T20-kart-birTur-anahtar", T + "SKDersKarti.swift", 'AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN")',
+     'AppLocale.t("sk.train.kart.sure", value: "ONE ROUND ~%@ MIN")'),
+    ("T20-kart-birTur-literal", T + "SKDersKarti.swift", "SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili)",
+     "SKSayi.sayi(1, hane: 0, dil: AppLocale.paraDili)"),
+    ("T20-kart-dal-sirasi", T + "SKDersKarti.swift", "        if let t = kart.turSuresi {", "        if kart.sure == nil, let t = kart.turSuresi {"),
+    ("T20-kart-dto-alan-yok", T + "SKTrainModelleri.swift", "    let turSuresi: SKTrainTurSuresiDTO?\n", ""),
 ]
 
 

@@ -78,13 +78,19 @@ struct SKDersKarti: View {
         }
     }
 
-    /// Kartın süre satırı — ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1 · P06 kapanış Z1).
+    /// Kartın süre satırı — ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1 · P06 kapanış Z1 · P07 K1).
     ///  · Parçalı alım (`yayma`, P06/P14): `7 DAYS · 1 SLICE A DAY` / `7 GÜN · GÜNDE 1 PARÇA` — Server
     ///    `train:kart.yayma.<aralik>_one/_other` (ayna stringsdict `%2$#@n@`, p1 = parça sayısı; ikinci argüman Int).
     ///  · Mum × tur (`sure`): `15DK MUM · 12 TUR` · EN `5M CANDLES · 1 ROUND` — Server `train:kart.sure_one/_other`
     ///    (`%3$#@n@`, üçüncü argüman tur sayısı).
-    ///  İkisi de yoksa `nil` (sefer kalıpla biter, KARAR 39).
+    ///  · Tur başına (`turSuresi`, P07 likidite · K1): `ONE ROUND ~1 MIN` / `BİR TUR ~1 DK` — Server `train:kart.birTur`
+    ///    (çoğul değil; p1 = `yaklasikDk`). Mum yok → «— CANDLES» basılmaz.
+    ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
+        if let t = kart.turSuresi {
+            return String(format: AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN"),
+                          SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili))
+        }
         if let y = kart.yayma {
             // Anahtar dize olarak yazılı (en_cogul E4 · sk_train T4 görür); tanınmayan aralıkta satır yok (uydurma söz yok).
             let p = SKSayi.sayi(Double(y.parca), hane: 0, dil: AppLocale.paraDili)

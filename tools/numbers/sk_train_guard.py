@@ -137,6 +137,8 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       res atr`) Server P01 `sonuc`unda VAR. Tur kartlarının BÜYÜKLÜK satırı
       (`sk.terminal.k.size`) adedi defterle aynı dil biçimiyle basar
       (`SKTrainDolumDTO.adetMetni`; Blok 534-f: ham dize TR'de «0.224915»).
+  T20 KART SÜRESİ (P07 kapanış K1 ← Server `kartTurSuresi`) — likidite kartı `turSuresi` → `sk.train.kart.birTur`
+      (p1 = `yaklasikDk`), mum/parça dalından önce; DTO Int; Server kancası + şema.
   T19 ALAN EŞLEME (Blok 534-d1 ← iniş denetimi D1/D2 + §5 karşı örnekler) —
       T17/T18 aritmetiği tekli eksi (`{ -$0 }`) ve operatörsüz dönüşümü
       (`abs` · `rounded` · `magnitude` · `floor/ceil/round/min/max(`) da
@@ -1497,6 +1499,30 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t19 += 1
     say["t19"] = t19
 
+    # T20 · kart süresi (P07 kapanış K1 ← Server 3e366599 `kartTurSuresi`): tur başına süren kalıpta (likidite) kart
+    # satırı `turSuresi` → `sk.train.kart.birTur` (çoğul değil, p1 = sunucunun `yaklasikDk`'sı); mum/parça dalından ÖNCE
+    # (Server: doluysa `sure` null) — «— CANDLES» basılmaz. Tek yol `SKDersKarti.sureMetni` (Z1).
+    t20 = 0
+    kart_sw = kodlar.get(TRAIN / "SKDersKarti.swift", "")
+    sm = re.search(r"static func sureMetni\(_ kart: SKTrainDersKartiDTO\) -> String\? \{(.*?)\n    \}", kart_sw, re.S)
+    smk = sm.group(1) if sm else ""
+    kayit_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/kalip.kayit.ts") or "")
+    sema_ts = ts_yorumsuz(oku(sunucu / "src/features/sk-train/train.schema.ts") or "")
+    for ad, kosul in (
+        ("turSuresi dalı birTur anahtarıyla", re.search(r'if let t = kart\.turSuresi \{\s*return String\(format: AppLocale\.t\("sk\.train\.kart\.birTur"', smk)),
+        ("sayı sunucunun yaklasikDk'sı (tek biçimleyici)", "SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili)" in smk),
+        ("dal sırası turSuresi → yayma → sure", 0 <= smk.find("kart.turSuresi") < smk.find("kart.yayma") < smk.find("kart.sure")),
+        ("DTO alanı Int", re.search(r"struct SKTrainTurSuresiDTO: Decodable, Equatable \{\s*let yaklasikDk: Int\s*\}", modeller)
+            and "let turSuresi: SKTrainTurSuresiDTO?" in modeller),
+        ("Server likidite kancası + şema", "kartTurSuresi: () => ({ yaklasikDk: LIKIDITE_KART_TUR_DK })" in kayit_ts
+            and re.search(r"turSuresi: z\.object\(\{ yaklasikDk: z\.number\(\)\.int\(\)\.min\(1\) \}\)\.strict\(\)\.nullable\(\)", sema_ts)),
+    ):
+        if not kosul:
+            h.append(f"T20 KART SÜRESİ: {ad} yok")
+        else:
+            t20 += 1
+    say["t20"] = t20
+
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
     gecti, notu = cozum_sinavi()
     if gecti is None:
@@ -1529,7 +1555,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9{' · ileri ayna ' + str(say['t9_ileri']) + ' şema Server`da yok' if say.get('t9_ileri') else ''}) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9{' · ileri ayna ' + str(say['t9_ileri']) + ' şema Server`da yok' if say.get('t9_ileri') else ''}) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · kart süresi {say['t20']}/5 (T20) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

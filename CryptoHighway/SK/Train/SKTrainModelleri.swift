@@ -103,6 +103,13 @@ struct SKTrainSureDTO: Decodable, Equatable {
     let tur: Int
 }
 
+/// P07 kapanış K1: tur başına süren kalıbın (likidite) kart süresi — bir turun yaklaşık dakikası (pilot P07 kare 1
+/// «ONE ROUND ~1 MIN», Server `DersKartiDtoSemasi.turSuresi` · `kartTurSuresi`). Doluysa `sure` nil; anahtar
+/// `sk.train.kart.birTur` (`%@` = `yaklasikDk`).
+struct SKTrainTurSuresiDTO: Decodable, Equatable {
+    let yaklasikDk: Int
+}
+
 /// P06 kapanış Z1: parçalı alım kalıbının kart süresi — varsayılan plan `parca` × `aralik` (ders sabitleri `CFG_N` ·
 /// `CFG_IV`, Server `DersKartiDtoSemasi.yayma`). Doluysa `sure` nil (ikisi birlikte gelmez). `aralik` ∈ 1m · 1h · 4h · 1d
 /// = `sk.train.kart.yayma.<aralik>` anahtarı.
@@ -121,6 +128,7 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let yol: String?
     let sure: SKTrainSureDTO?
     let yayma: SKTrainYaymaDTO?
+    let turSuresi: SKTrainTurSuresiDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
