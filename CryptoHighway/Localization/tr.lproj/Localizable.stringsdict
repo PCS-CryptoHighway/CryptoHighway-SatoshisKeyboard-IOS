@@ -875,7 +875,7 @@
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
-	<!-- FounderPeak kurucu satırı «\(c) CHAINS» yerelleşti (2026-11-01, KUYRUK): EN tekil/çoğul + TR «ZİNCİR» — TR Onay 201 BEKLİYOR -->
+	<!-- FounderPeak kurucu satırı «\(c) CHAINS» yerelleşti (2026-11-01, KUYRUK): EN tekil/çoğul + TR «ZİNCİR» — TR Onay 201 ✅ (orkestra 2026-11-01) -->
 	<key>founder.stat.chains</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
