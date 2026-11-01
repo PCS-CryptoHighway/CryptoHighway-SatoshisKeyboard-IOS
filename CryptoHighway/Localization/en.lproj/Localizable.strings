@@ -5381,6 +5381,22 @@
 "sk.train.ikiplan.bekleyenCumle" = "The sentence comes when your campaign ends, from both plans' real fills.";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Slice %1$@ / %2$@ bought at %3$@.";
+/* P06-PLAN §3 I-P06b — iki planlı karne (kare 4) etiketleri (pilot P06-Y012 :550-603 baytları; RANGE TR «GENİŞLİK» KARAR 57: pilotun «ARALIK»ı P06'da EVERY/aralık rolünde, `sk.train.yayma.aralik`): TR Onay 190 (orkestra 938ef051; bağımsız TR denetimi orkestrada) */
+"sk.train.ikiplan.ortUcret" = "AVG + FEE";
+"sk.train.ikiplan.sonDeger" = "FINAL VALUE";
+"sk.train.ikiplan.brut" = "GROSS P/L";
+"sk.train.ikiplan.net" = "NET P/L";
+"sk.train.ikiplan.basaBasHareketi" = "BREAK-EVEN MOVE";
+"sk.train.ikiplan.basaBasDolar" = "BREAK-EVEN · $";
+"sk.train.ikiplan.enKotu" = "WORST MOMENT";
+"sk.train.ikiplan.enIyi" = "BEST MOMENT";
+"sk.train.ikiplan.genislik" = "RANGE";
+"sk.train.ikiplan.diptenUzak" = "ABOVE CAMPAIGN LOW";
+"sk.train.ikiplan.dipTepe" = "CAMPAIGN LOW–HIGH";
+"sk.train.ikiplan.ondeBitis" = "AHEAD AT THE FINISH";
+"sk.train.ikiplan.bitis" = "AT THE FINISH";
+"sk.train.ikiplan.berabere" = "NEAR TIE %@";
+"sk.train.ikiplan.tutarBitis" = "on %1$@ · end price %2$@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

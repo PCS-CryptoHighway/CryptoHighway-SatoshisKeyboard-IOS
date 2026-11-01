@@ -5213,6 +5213,22 @@
 "sk.train.ikiplan.bekleyenCumle" = "Cümle seferin bitince, iki planın gerçek dolumlarıyla gelir.";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Parça %1$@ / %2$@ %3$@ fiyatından alındı.";
+/* P06-PLAN §3 I-P06b — iki planlı karne (kare 4) etiketleri (pilot P06-Y012 :550-603 baytları; RANGE TR «GENİŞLİK» KARAR 57: pilotun «ARALIK»ı P06'da EVERY/aralık rolünde, `sk.train.yayma.aralik`): TR Onay 190 (orkestra 938ef051; bağımsız TR denetimi orkestrada) */
+"sk.train.ikiplan.ortUcret" = "ORT. + ÜCRET";
+"sk.train.ikiplan.sonDeger" = "SON DEĞER";
+"sk.train.ikiplan.brut" = "BRÜT K/Z";
+"sk.train.ikiplan.net" = "NET K/Z";
+"sk.train.ikiplan.basaBasHareketi" = "BAŞA BAŞ HAREKETİ";
+"sk.train.ikiplan.basaBasDolar" = "BAŞA BAŞ · $";
+"sk.train.ikiplan.enKotu" = "EN KÖTÜ AN";
+"sk.train.ikiplan.enIyi" = "EN İYİ AN";
+"sk.train.ikiplan.genislik" = "GENİŞLİK";
+"sk.train.ikiplan.diptenUzak" = "DİPTEN UZAK";
+"sk.train.ikiplan.dipTepe" = "SEFER DİP–TEPE";
+"sk.train.ikiplan.ondeBitis" = "BİTİŞTE ÖNDE";
+"sk.train.ikiplan.bitis" = "BİTİŞTE";
+"sk.train.ikiplan.berabere" = "BERABERE %@";
+"sk.train.ikiplan.tutarBitis" = "tutar %1$@ · bitiş fiyatı %2$@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

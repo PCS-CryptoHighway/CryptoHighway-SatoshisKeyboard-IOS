@@ -204,7 +204,8 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
     if "SKP02Sunum.sonSinyal(turlar)" not in by or '"sk.train.p02.sonSinyal"' not in by:
         yasa["K"].append("(f) «Last signal» satırı bekleyen şeritte değil")
     # (g)
-    if 'static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05"].contains(dersId) }' not in k:
+    # I-P06b: liste P06 ile genişledi; kural P02'nin listede olması.
+    if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P02"[^\]]*\]\.contains\(dersId\) \}', k):
         yasa["K"].append("(g) P02 karnesi `varMi`de değil")
     p2 = d534.blok(k, "private struct SKP02Karnesi: View") or ""
     if not re.search(r'if durum == SKTrainSeferDurumu\.iflas\.rawValue \{\s*SKRozet\(metin: AppLocale\.t\("sk\.train\.p02\.seferBitti"[^)]*\), renk: \.rdlZarar\)', p2):
@@ -212,7 +213,8 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
     if not re.search(r'if durum == SKTrainSeferDurumu\.acik\.rawValue \{\s*SKKarakterSatiri\(metin: AppLocale\.t\("sk\.train\.p02\.cumleBekliyor"', p2):
         yasa["K"].append("(g) bekleyen `.karakter` satırı `SKKarakterSatiri` ile ve yalnız ACIK'ta değil")
     kr = d534.yorumsuz(oku(TRAIN / "SKKarne.swift", yasa))
-    if "SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]))" not in kr:
+    # I-P06b: çağrı P06 parametreleriyle (`ucretOrani:` · `sablonlar:`) uzadı; kural eksene TOTAL verilmesi.
+    if "SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:])" not in kr:
         yasa["K"].append("(g) SKKarne P02 eğrisine dersin TOTAL'ını vermiyor (eksen pilot `span` değil)")
     if p2.count("SKKarakterSatiri(") != 1:
         yasa["K"].append("(g) P02 karnesinde `SKKarakterSatiri` tek değil (bitiş cümlesi SKKarne'nin)")

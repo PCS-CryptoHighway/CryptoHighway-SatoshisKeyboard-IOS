@@ -545,7 +545,8 @@ fi
 # 2026-11-01 · iOS sk-543b-rozet-perf (orkestra 938ef051, 543-b); 544-b üstünde: 516 + rozet_nabiz_543b_guard (LIVE nabzı Core Animation katmanında — `AmbientNabiz`, kare başına SwiftUI gövdesi 0 · kapı beşlisi + AmbientGate · faz duvar saatinden · ≤ 20 fps · OFFLINE/CONNECTING'de kurulmaz · `Normalize` anahtar pencere zayıf önbellek, ölçü her turda taze · sorgusuz ölçüm penceresi; mutasyon 17/17) = 517.
 # 2026-11-01 · iOS sk-547b-nabiz (orkestra 938ef051, 547-b); 543-b üstünde: 517, yeni nöbet yok — P01 açık tur dairesi LIVE rozetinin eşi (`AmbientNabizEsi`, ortak periyot 1,4) · nefes_yerlesimi Y5 tek sürücü + en çok bir eş · rozet_nabiz_543b period didSet (Z2); d1 eş sürücüyü izler (OFFLINE'da atmaz); mutasyon 547 38/38 · nefes 17/17 · 543-b 19/19 = 517.
 # 2026-11-01 · iOS sk-p06a (orkestra 938ef051, P06-PLAN §3 I-P06a Dalga 1); fc517e85 üstünde: 517 + sk_yayma_kurulum_p06a_guard (zamana-yayma kare 2 kurulumu: segmentler ders sabitinden · seçim zorunlu · OFFLINE kilit · özet «—» hesap 0 · gövde = Server ZamanaYaymaKarariSemasi · kurulum KUR_MUM_N · koşu grafiği LineSeries · ortak ad/rol · sözlük Onay 188; mutasyon 17/17) = 518.
-NOBET_TABANI=518
+# 2026-11-01 · iOS sk-p06b (orkestra 938ef051, P06-PLAN §3 I-P06b Dalga 2); sk-p06a üstünde: 518 + sk_ikiplan_karne_p06b_guard (iki planlı karne kare 4: saf sunum swiftc 12 vaka EN+TR — önde/berabere + sunucunun `gap`ı · tablo pilot haneleri/rolleri · FEE oranı · LOW–HIGH · eksik «—» · SKSayi.fiyat(hane:) · kablo P06 karnesi + bicim plan/fiyat ondalik + SKIkiPlanTablosu yeniden kullanım · sözlük Onay 190 RANGE ≠ ARALIK (KARAR 57) · Server ZamanaYaymaSonucu/karne/gap; mutasyon 35/35) = 519.
+NOBET_TABANI=519
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

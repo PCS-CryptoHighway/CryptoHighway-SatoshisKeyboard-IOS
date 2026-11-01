@@ -79,8 +79,14 @@ public enum SKSayi {
     /// `-$5.000` · TR `$81.108,11` · `-$5,000`. Eksi ASCII ve `$`dan ÖNCE
     /// (KARAR 52 d); sıfıra yuvarlanan negatif işaretsiz. Sonlu değilse `—`.
     public static func fiyat(_ f: Double, dil: SKParaDili) -> String {
+        fiyat(f, dil: dil, hane: SKSanalDolar.fiyatBasamagi(f))
+    }
+
+    /// Hanesi ÇAĞIRANDAN gelen fiyat (aynı `$`/eksi kuralı): sunucu cümle değerinin
+    /// `ondalik`ı (Server `sonuc.cumlesi.ts`, pilotun basamağı) · pilot `'$'+fmt(v,2)`.
+    public static func fiyat(_ f: Double, dil: SKParaDili, hane: Int) -> String {
         guard f.isFinite else { return "—" }
-        let s = fiyatSayisi(f, dil: dil)
+        let s = sayi(f, hane: hane, dil: dil)
         return s.hasPrefix("-") ? "-$" + s.dropFirst() : "$" + s
     }
 

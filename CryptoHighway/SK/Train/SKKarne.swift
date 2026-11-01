@@ -111,7 +111,8 @@ struct SKKarne: View {
                 // Blok 534-e: dersin kendi karne sayıları (P01 · P03 · P05; `SKKalipKarnesi`).
                 if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
                     // Brif 548: P02 eğrisinin yatay ekseni dersin `TOTAL` sabiti (pilot `span`); öteki dersler okumaz.
-                    SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]))
+                    SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]),
+                                   ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:])
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
                 seferBolumu
@@ -243,12 +244,21 @@ extension SKCumleSatiri {
     /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—».
     static func bicim(_ d: Deger, dil: SKParaDili) -> String {
         if d.tur == "metin" { return d.deger.metinDegeri ?? "—" }
+        // S-P06: iki planlı kalıbın plan anahtarı (`now` · `spread`) → plan etiketi (ALL NOW · SPREAD); tanınmayan «—».
+        // Etiket `SKIkiPlan.ad` ile aynı anahtar; bu uzantı swiftc sınavlarında SwiftUI'siz derlenir (SKIkiPlan yok).
+        if d.tur == "plan" {
+            switch d.deger.metinDegeri {
+            case "now": return AppLocale.t("sk.train.ikiplan.simdi")
+            case "spread": return AppLocale.t("sk.train.ikiplan.parcali")
+            default: return "—"
+            }
+        }
         guard let n = d.deger.sayi, n.isFinite else { return "—" }
         let h = max(0, d.ondalik)
         switch d.tur {
         case "para":  return Int(exactly: n.rounded()).map(SKTrainPara.pnl) ?? "—"
         case "tutar": return Int(exactly: n.rounded()).map(SKTrainPara.metin) ?? "—"
-        case "fiyat": return SKSayi.fiyat(n, dil: dil)
+        case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h) // sunucunun `ondalik`ı (P06 ort. 2 · P04 değme 0)
         case "yuzde":
             let g = SKSayi.sayi(n, hane: h, dil: dil)
             return dil == .tr ? "%" + g : g + "%"
