@@ -99,7 +99,10 @@ MUTANTLAR = [
     ("K17 BIRAK geniş dolu tuş", KAL, "                    .fixedSize()\n", ""),
     ("K18 BIRAK istek sürerken kilitsiz", KAL, "renk: .rdlZarar, yukleniyor: mesgul) {", "renk: .rdlZarar) {"),
     ("K19 şerit P06'da mum takvimine sayar", "CryptoHighway/SK/Train/SKTurDurumu.swift", "if sefer.durum == .acik, kalip != .zamanaYayma, let bitis", "if sefer.durum == .acik, let bitis"),
-    ("K20 sayaç KAPANIYOR yok", KAL, "kalanMs <= 0 && g.turBitisMs == nil", "false"),
+    ("K20 sayaç BİTİYOR yok", KAL, ": g.turBitisMs == nil ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\"", ": false ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\""),
+    ("K22 parça beklemesinde BİTİYOR", KAL, ": g.siradakiParcaMs != nil ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\"", ": false ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\""),
+    ("K23 kurulum ücreti işaretsiz", KAL, "let simdi = SKIkiPlanKarneSunum.eksi($0.ucret.now, dil)", "let simdi = SKSanalDolar.metin($0.ucret.now, dil: dil)"),
+    ("K24 tur açılınca ritim kurulmaz", "CryptoHighway/SK/Train/SKDersOynatici.swift", "                                  if h == nil { ritim += 1 }\n", ""),
     ("K21 çip a11y etiketi birleşik", PAR, "                .accessibilityLabel(Text(verbatim: o.ad))\n", ""),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]

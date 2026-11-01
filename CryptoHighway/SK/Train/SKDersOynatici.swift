@@ -477,7 +477,13 @@ struct SKDersOynatici: View {
     private func baglam(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> SKKalipBaglami {
         let d = durum
         return SKKalipBaglami(ders: ders, sefer: sefer, tur: d.guncelTur,
-                              turAc: { karar in await d.turAc(karar) },
+                              // d3 (P06 canlı bulgu): tur açılınca tazeleme ritmi yeniden kurulur — açılıştan önce «süren bir şey
+                              // yok» diye biten görev, oyuncunun açtığı turu (P01 · P04 · P06) hiç tazelemiyordu.
+                              turAc: { karar in
+                                  let h = await d.turAc(karar)
+                                  if h == nil { ritim += 1 }
+                                  return h
+                              },
                               kararVer: { turId, karar in await d.kararVer(turId, karar) },
                               okumaHatasi: d.okumaHatasi,
                               // Ritim hata ile durduysa yeniden kurulur (görev `ritim > 0` iken önce tazeler).

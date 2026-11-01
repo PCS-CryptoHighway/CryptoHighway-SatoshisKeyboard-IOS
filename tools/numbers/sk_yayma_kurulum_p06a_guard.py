@@ -215,8 +215,16 @@ def main() -> int:
             y["Y9"].append(neden)
     if '"sk.train.ikiplan.ucret"' in par + en + tr:
         y["Y9"].append("`sk.train.ikiplan.ucret` silinmedi (TR D1: tek ücret etiketi)")
-    if "kalanMs <= 0 && g.turBitisMs == nil" not in kal:
-        y["Y9"].append("sayaç plan bitince 00:00'da donuyor (KAPANIYOR / turBitisMs yok)")
+    # d3: 0'da parça bekleniyorsa FİYAT BEKLENİYOR, sefer bitişinde (parça kalmadı) tur kapanana dek BİTİYOR.
+    if (": g.siradakiParcaMs != nil ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\"" not in kal
+            or ": g.turBitisMs == nil ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\"" not in kal
+            or "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)" not in kal):
+        y["Y9"].append("sayaç 0'da: parça beklemesi / sefer bitişi ayrımı yok (d3 D1)")
+    if "let simdi = SKIkiPlanKarneSunum.eksi($0.ucret.now, dil), parcali = SKIkiPlanKarneSunum.eksi($0.ucret.spread, dil)" not in kal:
+        y["Y4"].append("kurulum ücreti işaretli değil (d3 Z2)")
+    oynatici = (UYG / "SK/Train/SKDersOynatici.swift").read_text(encoding="utf-8")
+    if "let h = await d.turAc(karar)\n                                  if h == nil { ritim += 1 }" not in oynatici:
+        y["Y9"].append("tur açılınca tazeleme ritmi yeniden kurulmuyor (d3: oyuncunun açtığı tur tazelenmiyordu)")
     if ".accessibilityLabel(Text(verbatim: o.ad))" not in par:
         y["Y9"].append("segment çipi a11y etiketi fiyatla birleşiyor (d2 bulgu 5)")
     seridim = (UYG / "SK/Train/SKTurDurumu.swift").read_text(encoding="utf-8")

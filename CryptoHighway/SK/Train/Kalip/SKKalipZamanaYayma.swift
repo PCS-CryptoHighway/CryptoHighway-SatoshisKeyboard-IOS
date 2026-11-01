@@ -83,9 +83,13 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                     let kalanMs = sayac.hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         Text(verbatim: sayac.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        // d2: plan süresi dolup sunucu turu henüz kapatmadıysa (`turBitisMs == nil`) «KAPANIYOR…» — 00:00'da donmaz.
-                        Text(verbatim: kalanMs <= 0 && g.turBitisMs == nil
-                             ? AppLocale.t("sk.train.ikiplan.kapaniyor", value: "CLOSING…") : SKIkiPlanSunum.sure(kalanMs))
+                        // d3: sayaç 0'a varınca — sıradaki parça bekleniyorsa (`siradakiParcaMs` dolu, worker henüz almadı)
+                        // pilot :495 «WAITING FOR PRICE»; sefer bitişine sayarken (parça kalmadı) sunucu turu kapatana dek
+                        // (`turBitisMs == nil`) «ENDING…» (sayaç başlığı CAMPAIGN ENDS IN ile tek söz). 00:00'da donmaz.
+                        Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)
+                             : g.siradakiParcaMs != nil ? AppLocale.t("sk.train.ikiplan.fiyatBekleniyor", value: "WAITING FOR PRICE")
+                             : g.turBitisMs == nil ? AppLocale.t("sk.train.ikiplan.kapaniyor", value: "ENDING…")
+                             : SKIkiPlanSunum.sure(kalanMs))
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()
                     }
@@ -247,7 +251,8 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
             } ?? "—")
             // d1 D1: eşitlik GÖSTERİLEN metinde (5000 × 7 parça → 4.999999999999999 ≠ 5 ama ikisi de «$5.00»).
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.ucret", value: "FEE · EACH PLAN"), deger: o.map {
-                let simdi = SKSanalDolar.metin($0.ucret.now, dil: dil), parcali = SKSanalDolar.metin($0.ucret.spread, dil: dil)
+                // d3 Z2: ücret işaretli (kare 3/4 ve pilot `eksi`) — tek biçimleyici `SKIkiPlanKarneSunum.eksi`.
+                let simdi = SKIkiPlanKarneSunum.eksi($0.ucret.now, dil), parcali = SKIkiPlanKarneSunum.eksi($0.ucret.spread, dil)
                 return simdi == parcali ? simdi : [simdi, parcali].joined(separator: " · ")
             } ?? "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.takvim", value: "SCHEDULE"), deger: o.map {
