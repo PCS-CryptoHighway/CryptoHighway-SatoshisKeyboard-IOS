@@ -141,7 +141,9 @@ struct SKTurDurumu: View {
                         .skTekSatir()
                 }
                 Spacer(minLength: 0)
-                if sefer.durum == .acik, let bitis = SKM3Istemci.an(sefer.siradakiTur) {
+                // P06 d2: zamana-yayma turunu oyuncu açar; `siradakiTur` orada yalnız mum takviminin bir sonraki sınırıdır
+                // (planla ilgisiz «0:43»). Kalıbın gerçek sayacı kare 3'te (`siradakiParcaMs` / `planBitisMs`).
+                if sefer.durum == .acik, kalip != .zamanaYayma, let bitis = SKM3Istemci.an(sefer.siradakiTur) {
                     SKTurGeriSayimi(bitis: bitis, doldu: sureDoldu)
                 }
                 SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)

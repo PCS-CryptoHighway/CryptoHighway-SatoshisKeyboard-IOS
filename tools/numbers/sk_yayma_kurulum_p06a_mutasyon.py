@@ -96,6 +96,9 @@ MUTANTLAR = [
     ("K14 ücret etiketi ayrı anahtar", KAL, 'AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@")', 'AppLocale.t("sk.train.ikiplan.ucret", value: "FEE · %@")'),
     ("K15 saniye 1 sa üstünde", PAR, "guard s >= 3_600 else {", "guard s >= 0 else {"),
     ("K16 CANLI çevrimdışında yanar", KAL, 'Text(verbatim: canliVar ? g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—" : "—")', 'Text(verbatim: g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—")'),
+    ("K17 BIRAK geniş dolu tuş", KAL, "                    .fixedSize()\n", ""),
+    ("K18 BIRAK istek sürerken kilitsiz", KAL, "renk: .rdlZarar, yukleniyor: mesgul) {", "renk: .rdlZarar) {"),
+    ("K19 şerit P06'da mum takvimine sayar", "CryptoHighway/SK/Train/SKTurDurumu.swift", "if sefer.durum == .acik, kalip != .zamanaYayma, let bitis", "if sefer.durum == .acik, let bitis"),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 

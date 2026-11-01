@@ -123,9 +123,12 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                 Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.biter", value: "Ends %@"), Self.an(Int(g.planBitisMs), dil: dil)))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                SKAksiyonTusu(etiket: birakOnay ? AppLocale.t("sk.train.ikiplan.tekrarBas", value: "TAP AGAIN")
-                                                : AppLocale.t("sk.train.ikiplan.birak", value: "LEAVE CAMPAIGN"),
-                              renk: .rdlZarar, bicim: .tus(golge: 4), basildi: { Task { await birak(tur) } })
+                // d2 bulgu 4 · pilot `.btn.ghost` (`_zemin.css:58`): saydam zemin + ince kenar, içeriğe göre dar; istek
+                // sürerken görsel kilit (denetim N3).
+                SKPiyasaIkincilTus(metin: birakOnay ? AppLocale.t("sk.train.ikiplan.tekrarBas", value: "TAP AGAIN")
+                                                    : AppLocale.t("sk.train.ikiplan.birak", value: "LEAVE CAMPAIGN"),
+                                   renk: .rdlZarar, yukleniyor: mesgul) { Task { await birak(tur) } }
+                    .fixedSize()
             }
             if let h = kararHatasi {
                 SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)

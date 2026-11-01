@@ -198,6 +198,7 @@ def main() -> int:
         ("baslangicMs: Int(g.grafik.baslangicMs))", "koşu grafiği başlangıcı sunucudan değil (S1)"),
         ('kararHatasi = await baglam.kararVer(tur.id, ["eylem": .metin("birak")])', "BIRAK `eylem: birak` göndermiyor"),
         ("        guard birakOnay else {\n            birakOnay = true\n", "BIRAK tek dokunuşla gidiyor"),
+        ("renk: .rdlZarar, yukleniyor: mesgul) { Task { await birak(tur) } }\n                    .fixedSize()", "BIRAK pilot hayalet tuşu değil (d2 bulgu 4)"),
     ):
         if parca not in kal:
             y["Y9"].append(neden)
@@ -214,6 +215,9 @@ def main() -> int:
             y["Y9"].append(neden)
     if '"sk.train.ikiplan.ucret"' in par + en + tr:
         y["Y9"].append("`sk.train.ikiplan.ucret` silinmedi (TR D1: tek ücret etiketi)")
+    seridim = (UYG / "SK/Train/SKTurDurumu.swift").read_text(encoding="utf-8")
+    if "if sefer.durum == .acik, kalip != .zamanaYayma, let bitis = SKM3Istemci.an(sefer.siradakiTur) {" not in seridim:
+        y["Y9"].append("tur şeridi zamana-yaymada mum takvimine sayıyor (d2: «0:43» bayat sayaç)")
     if "let s = g.siradakiParcaMs {" not in par or "return (AppLocale.t(\"sk.train.ikiplan.bitiseKalan\", value: \"CAMPAIGN ENDS IN\"), g.planBitisMs)" not in par:
         y["Y9"].append("sayaç sunucunun `siradakiParcaMs`/`planBitisMs` anından değil")
     if "var baslangicMs: Int? = nil\n" not in gra or "limit: mumSayisi, baslangicMs: baslangicMs)" not in gra:
