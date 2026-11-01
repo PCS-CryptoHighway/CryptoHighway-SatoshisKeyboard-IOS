@@ -132,6 +132,10 @@ struct P07TanimaProbe {
         bak("D11 merdivensiz nil", SKTrainLikiditeGorunurDurumu(nesne("bozuk_merdiven")) == nil)
         bak("D11 metin tahmin nil", SKTrainLikiditeGorunurDurumu(nesne("bozuk_tahmin")) == nil)
         bak("D11 nil girdi nil", SKTrainLikiditeGorunurDurumu(nil) == nil)
+        // d1 Z3: Server gerçek cevabı anahtarı atlamaz, `null` yazar (`tahminler`/`kilitMs`/`dolumEnErkenMs`).
+        let tn = SKTrainLikiditeGorunurDurumu(nesne("tahmin_null"))
+        bak("D11 null tahmin çözüldü", tn?.asama == .tahmin && tn?.sira == ["BTCUSDT", "QUICKUSDT", "ATOMUSDT"])
+        bak("D11 null → nil alanlar", tn?.tahminler == nil && tn?.kilitMs == nil && tn?.dolumEnErkenMs == nil)
 
         // D12 · önizleme çözümü: defteri olmayan parite `nil` + neden (eski defter yok)
         let o = SKTrainLikiditeOnizlemeDTO(ham["onizleme"] ?? .yok)

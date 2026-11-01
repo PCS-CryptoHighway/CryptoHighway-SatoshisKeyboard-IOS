@@ -166,6 +166,7 @@ def main() -> int:
         ("if !tahminAsamasi, let hedef = g.dolumEnErkenMs {\n                SKP07SayacOrtusu(hedefMs: hedef)", "sayaç sunucunun `dolumEnErkenMs`inden değil"),
         ('case .okunuyor:\n                    Text(verbatim: AppLocale.t("sk.train.p07.okunuyor"', "0'da ara hâl metni yok (§4 S5)"),
         ("guard kalanMs.isFinite, kalanMs > 0 else { return .okunuyor }", "sayaç 0'da donuyor"),
+        ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor (d1 D1)"),
     ):
         if parca not in kal + par:
             y["P5"].append(neden)
@@ -177,6 +178,8 @@ def main() -> int:
         ("let bekle = deneme == 0 ? k.yenilemeSn : max(k.yenilemeSn, IstekGeriCekilme.gecikme(", "önizleme hata seyrelmesi yok"),
         ("while !Task.isCancelled, n < SKP07Saf.dolumYoklamaSiniri {", "dolum yoklaması sınırsız"),
         ("hata: baglam.okumaHatasi != nil", "dolum yoklaması okuma hatasında durmuyor"),
+        ("case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali, .pencereKapali: return", "önizleme kapanan pencerede sürüyor (d1 Z2)"),
+        ("            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)\n            onizleme = nil\n", "yeni turda eski önizleme kalıyor (d1 Z1)"),
         ("try? await Task.sleep(for: .seconds(1))\n            if Task.isCancelled { return }\n            n += 1\n            baglam.yenidenSor()",
          "dolum yoklaması 1 sn'de bir oynatıcıya sormuyor"),
         (".onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in\n            onde = false",

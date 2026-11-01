@@ -270,7 +270,9 @@ struct SKP07SayacOrtusu: View {
     let hedefMs: Double
 
     var body: some View {
-        TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedefMs / 1_000))) { an in
+        // d1 D1 (P06 D1 dersi): `CountdownSchedule` bitişi CİHAZ saatinde ister, `hedefMs` sunucu anı → bitiş verilmez,
+        // saniyelik kadans (P01 emsali; örtü birkaç sn yaşar). Gösterilen değer sunucu saatiyle.
+        TimelineView(CountdownSchedule(deadline: nil)) { an in
             let evre = SKP07Saf.sayacEvresi(kalanMs: hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000)
             VStack(spacing: normalizeHeight(6)) {
                 Text(verbatim: AppLocale.t("sk.train.p07.sayac", value: "SELLING INTO THE BOOK IN"))

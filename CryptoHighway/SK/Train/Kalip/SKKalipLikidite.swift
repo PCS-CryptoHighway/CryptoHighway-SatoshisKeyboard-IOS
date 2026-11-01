@@ -154,7 +154,12 @@ struct SKKalipLikidite: SKKalipGorunumu {
         .task(id: DolumAnahtari(tur: tur.id, etkin: !tahminAsamasi && gorunur && onde, hata: baglam.okumaHatasi != nil)) {
             await dolumYoklamasi(etkin: !tahminAsamasi && gorunur && onde && baglam.okumaHatasi == nil)
         }
-        .onAppear { tahminler = SKP07TahminHafizasi.oku(tur: tur.id) }
+        .onAppear {
+            // d1 Z1: KAPANDI → NEXT ROUND'da görünüm yeniden doğar (`onChange` ateşlenmez) — önceki turun defteri
+            // yeni turun OFFLINE kapısını açık saymasın.
+            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)
+            onizleme = nil
+        }
         .onChange(of: tur.id) { _, yeni in
             tahminler = SKP07TahminHafizasi.oku(tur: yeni)
             onizleme = nil
@@ -199,7 +204,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
                 if Task.isCancelled { return }
                 onizleme = nil
                 switch SKTrainHatasi.sinifla(error) {
-                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return
+                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali, .pencereKapali: return
                 case .sinirli: deneme = 0
                 default: deneme += 1
                 }

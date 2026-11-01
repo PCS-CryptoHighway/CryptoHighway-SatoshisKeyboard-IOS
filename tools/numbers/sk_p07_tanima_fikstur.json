@@ -1,26 +1,199 @@
 {
-  "not": "I-P07a fikstürü (S-P07 şeması inmeden; alan adları P07-PLAN §3 S-P07 (a)/(b)). Değerler elle; beklenenler probe'da elle yazılı. Sıra grup sırası DEĞİL (QUICK · BTC · ATOM).",
-  "tahmin": {"asama": "tahmin", "sira": ["QUICKUSDT", "BTCUSDT", "ATOMUSDT"],
-             "merdiven": [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]},
-  "dolum": {"asama": "dolum-bekliyor", "sira": ["ATOMUSDT", "QUICKUSDT", "BTCUSDT"],
-            "merdiven": [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10],
-            "tahminler": {"ATOMUSDT": 0.05, "QUICKUSDT": 0.5, "BTCUSDT": 0.001},
-            "kilitMs": 1761800000000, "dolumEnErkenMs": 1761800003000},
-  "bozuk_cift": {"asama": "tahmin", "sira": ["BTCUSDT", "BTCUSDT"], "merdiven": [0.1]},
-  "bozuk_asama": {"asama": "ACIK", "sira": ["BTCUSDT"], "merdiven": [0.1]},
-  "bozuk_merdiven": {"asama": "tahmin", "sira": ["BTCUSDT"]},
-  "bozuk_tahmin": {"asama": "dolum-bekliyor", "sira": ["BTCUSDT"], "merdiven": [0.1], "tahminler": {"BTCUSDT": "0.1"}},
-  "onizleme": {
-    "kalip": "likidite",
-    "eksen": {"xMin": 0.001, "xMax": 10, "yMax": 20000},
-    "pariteler": [
-      {"sembol": "QUICKUSDT", "defter": {"orta": 0.0153, "enIyiAlis": 0.01529, "enIyiSatis": 0.01531, "makas": 0.13, "kademe": 62,
-        "merdiven": [{"x": 0.065, "y": 410}, {"x": 0.2, "y": 2600}, {"x": 0.85, "y": 7900}, {"x": 2.4, "y": 13100}, {"x": 10, "y": 13100}],
-        "alindiMs": 1761799998000}, "neden": null, "hacim24": {"usd": 1850000, "degisim": -2.1}},
-      {"sembol": "BTCUSDT", "defter": null, "neden": "OFFLINE", "hacim24": null},
-      {"sembol": "ATOMUSDT", "defter": {"orta": 4.215, "enIyiAlis": 4.214, "enIyiSatis": 4.216, "makas": 0.047, "kademe": 100,
-        "merdiven": [{"x": 0.024, "y": 9800}, {"x": 0.047, "y": 21500}],
-        "alindiMs": 1761799998500}, "neden": null, "hacim24": {"usd": 61200000, "degisim": 1.4}}
-    ]
+ "not": "I-P07a fikstürü (S-P07 şeması inmeden; alan adları P07-PLAN §3 S-P07 (a)/(b)). Değerler elle; beklenenler probe'da elle yazılı. Sıra grup sırası DEĞİL (QUICK · BTC · ATOM).",
+ "tahmin": {
+  "asama": "tahmin",
+  "sira": [
+   "QUICKUSDT",
+   "BTCUSDT",
+   "ATOMUSDT"
+  ],
+  "merdiven": [
+   0.001,
+   0.002,
+   0.005,
+   0.01,
+   0.02,
+   0.05,
+   0.1,
+   0.2,
+   0.5,
+   1,
+   2,
+   5,
+   10
+  ]
+ },
+ "dolum": {
+  "asama": "dolum-bekliyor",
+  "sira": [
+   "ATOMUSDT",
+   "QUICKUSDT",
+   "BTCUSDT"
+  ],
+  "merdiven": [
+   0.001,
+   0.002,
+   0.005,
+   0.01,
+   0.02,
+   0.05,
+   0.1,
+   0.2,
+   0.5,
+   1,
+   2,
+   5,
+   10
+  ],
+  "tahminler": {
+   "ATOMUSDT": 0.05,
+   "QUICKUSDT": 0.5,
+   "BTCUSDT": 0.001
+  },
+  "kilitMs": 1761800000000,
+  "dolumEnErkenMs": 1761800003000
+ },
+ "bozuk_cift": {
+  "asama": "tahmin",
+  "sira": [
+   "BTCUSDT",
+   "BTCUSDT"
+  ],
+  "merdiven": [
+   0.1
+  ]
+ },
+ "bozuk_asama": {
+  "asama": "ACIK",
+  "sira": [
+   "BTCUSDT"
+  ],
+  "merdiven": [
+   0.1
+  ]
+ },
+ "bozuk_merdiven": {
+  "asama": "tahmin",
+  "sira": [
+   "BTCUSDT"
+  ]
+ },
+ "bozuk_tahmin": {
+  "asama": "dolum-bekliyor",
+  "sira": [
+   "BTCUSDT"
+  ],
+  "merdiven": [
+   0.1
+  ],
+  "tahminler": {
+   "BTCUSDT": "0.1"
   }
+ },
+ "onizleme": {
+  "kalip": "likidite",
+  "eksen": {
+   "xMin": 0.001,
+   "xMax": 10,
+   "yMax": 20000
+  },
+  "pariteler": [
+   {
+    "sembol": "QUICKUSDT",
+    "defter": {
+     "orta": 0.0153,
+     "enIyiAlis": 0.01529,
+     "enIyiSatis": 0.01531,
+     "makas": 0.13,
+     "kademe": 62,
+     "merdiven": [
+      {
+       "x": 0.065,
+       "y": 410
+      },
+      {
+       "x": 0.2,
+       "y": 2600
+      },
+      {
+       "x": 0.85,
+       "y": 7900
+      },
+      {
+       "x": 2.4,
+       "y": 13100
+      },
+      {
+       "x": 10,
+       "y": 13100
+      }
+     ],
+     "alindiMs": 1761799998000
+    },
+    "neden": null,
+    "hacim24": {
+     "usd": 1850000,
+     "degisim": -2.1
+    }
+   },
+   {
+    "sembol": "BTCUSDT",
+    "defter": null,
+    "neden": "OFFLINE",
+    "hacim24": null
+   },
+   {
+    "sembol": "ATOMUSDT",
+    "defter": {
+     "orta": 4.215,
+     "enIyiAlis": 4.214,
+     "enIyiSatis": 4.216,
+     "makas": 0.047,
+     "kademe": 100,
+     "merdiven": [
+      {
+       "x": 0.024,
+       "y": 9800
+      },
+      {
+       "x": 0.047,
+       "y": 21500
+      }
+     ],
+     "alindiMs": 1761799998500
+    },
+    "neden": null,
+    "hacim24": {
+     "usd": 61200000,
+     "degisim": 1.4
+    }
+   }
+  ]
+ },
+ "tahmin_null": {
+  "asama": "tahmin",
+  "sira": [
+   "BTCUSDT",
+   "QUICKUSDT",
+   "ATOMUSDT"
+  ],
+  "merdiven": [
+   0.001,
+   0.002,
+   0.005,
+   0.01,
+   0.02,
+   0.05,
+   0.1,
+   0.2,
+   0.5,
+   1,
+   2,
+   5,
+   10
+  ],
+  "tahminler": null,
+  "kilitMs": null,
+  "dolumEnErkenMs": null
+ }
 }

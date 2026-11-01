@@ -62,6 +62,8 @@ MUTANTLAR = [
      "        guard kalanMs.isFinite else { return .okunuyor }\n        return .sayiyor(max(0, Int((kalanMs / 1_000).rounded(.up))))"),
     ("P5c ara hâl metni yok", PAR, 'Text(verbatim: AppLocale.t("sk.train.p07.okunuyor", value: "READING THE BOOK…"))',
      'Text(verbatim: "0")'),
+    ("P5d takvim sunucu anı (d1 D1)", PAR, "TimelineView(CountdownSchedule(deadline: nil)) { an in",
+     "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedefMs / 1_000))) { an in"),
     # ── P6 ritim ──
     ("P6a önizleme kilitte sürer", KAL, "OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde)",
      "OnizlemeAnahtari(tur: tur.id, etkin: gorunur && onde)"),
@@ -70,6 +72,9 @@ MUTANTLAR = [
     ("P6d okuma hatasında sürer", KAL, ", hata: baglam.okumaHatasi != nil)", ", hata: false)"),
     ("P6e seyrelme yok", KAL, "let bekle = deneme == 0 ? k.yenilemeSn : max(k.yenilemeSn, IstekGeriCekilme.gecikme(",
      "let bekle = deneme == 0 ? k.yenilemeSn : max(k.yenilemeSn, 0 * IstekGeriCekilme.gecikme("),
+    ("P6f pencere kapalıda sürer (d1 Z2)", KAL, ".seferKapali, .pencereKapali: return", ".seferKapali: return"),
+    ("P6g eski önizleme kalır (d1 Z1)", KAL, "            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)\n            onizleme = nil\n",
+     "            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)\n"),
     # ── P7 derinlik ──
     ("P7a LWC", KAL, "    private func turBasi(", "    private func lwc() -> some View { SKTrainGrafigi(sembol: \"BTC\", aralik: .m5) }\n\n    private func turBasi("),
     # ── P8 sözlük ──
