@@ -48,6 +48,8 @@ KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
 TRAIN = UYG / "SK/Train"
 KARNE6 = TRAIN / "SKP06Karnesi.swift"
+# Kare 3 ile ortak saf blok (`SKIkiPlanSaf`: adet hanesi · taban sembol; 547 kare 3 d1).
+PARCA6 = TRAIN / "SKP06Parcalari.swift"
 KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 KARNE = TRAIN / "SKKarne.swift"
 PROBE = BURASI / "sk_ikiplan_karne_p06b_probe.swift"
@@ -241,6 +243,12 @@ def davranis(yasa: dict[str, list[str]], kaynak: str) -> int:
     blok = m.group(1)
     if re.search(r"\b(Color|View|SwiftUI|CGFloat|AppLocale)\b", yorumsuz(blok)):
         yasa["K"].append("saf blok Foundation dışı tür taşıyor (Color/View/CGFloat/AppLocale)")
+    ortak = re.search(r"// IKIPLAN-SAF:BAS\n(.*?)// IKIPLAN-SAF:SON", oku(PARCA6, yasa), re.S)
+    if not ortak:
+        yasa["V1"].append("SKP06Parcalari: IKIPLAN-SAF:BAS…SON (SKIkiPlanSaf) bloğu yok")
+        return 0
+    if re.search(r"\b(Color|View|SwiftUI|CGFloat|AppLocale)\b", yorumsuz(ortak.group(1))):
+        yasa["K"].append("SKIkiPlanSaf bloğu Foundation dışı tür taşıyor")
     kd: dict[str, list[str]] = {"V1": []}
     kesim = DEFTER.kesim_dosyasi(kd)
     if kesim is None:
@@ -248,7 +256,7 @@ def davranis(yasa: dict[str, list[str]], kaynak: str) -> int:
         return 0
     with tempfile.TemporaryDirectory(prefix="sk-p06b-") as d:
         (Path(d) / "kesim.swift").write_text(kesim, encoding="utf-8")
-        (Path(d) / "saf.swift").write_text("import Foundation\n" + blok, encoding="utf-8")
+        (Path(d) / "saf.swift").write_text("import Foundation\n" + blok + "\n" + ortak.group(1), encoding="utf-8")
         (Path(d) / "girdi.json").write_text(json.dumps(GIRDI), encoding="utf-8")
         cikti = Path(d) / "p"
         kaynaklar = [Path(d) / "kesim.swift", DEFTER.SUNUM, *DEFTER.CEKIRDEK, Path(d) / "saf.swift", PROBE]
@@ -298,6 +306,8 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
         ("karne SKIkiPlanTablosu'nu yeniden kullanır (iki bölüm)", k6y.count("SKIkiPlanTablosu(satirlar:") == 2 and "Grid(" not in k6y),
         ("başlık ÖNDE defterden (defterFarki · eski karnede plan.onde)",
          'if case .nesne(let df)? = k["defterFarki"] { onde = metin(df["onde"]) } else { onde = metin(s["onde"]) }' in k6y),
+        ("adet hanesi kare 3 ile tek kaynak (SKIkiPlanSaf)", "SKIkiPlanSaf.adetHanesi(sembol)" in k6y
+            and not re.search(r"static func (?:adetHanesi|tabanSembol)\(", k6y)),
         ("PICK sütunu oyuncunun planı", "secim: k.secimAnahtari.flatMap(SKIkiPlan.init(rawValue:))" in k6y),
         ("not satırı `not[]` + ders şablonu", '(karne["not"]?.dizi ?? []).compactMap(SKCumleSatiri.init).compactMap { $0.metin(sablonlar) }' in k6y),
         ("LOW–HIGH veri rolü", "SKKotasyonSatiri(etiket: k.dipTepeEtiketi, deger: k.dipTepe, degerRengi: .rdlVeri)" in k6y),

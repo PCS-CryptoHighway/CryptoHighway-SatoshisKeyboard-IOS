@@ -22,6 +22,7 @@ from sk_train_mutasyon import kopya  # noqa: E402
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sk_ikiplan_karne_p06b_guard.py"
 K6 = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
+P6 = "CryptoHighway/SK/Train/SKP06Parcalari.swift"
 KK = "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
 KA = "CryptoHighway/SK/Train/SKKarne.swift"
 SAYI = "CryptoHighway/SK/Cekirdek/SKSayi.swift"
@@ -38,7 +39,8 @@ MUTANTLAR = [
     # ── hane ──
     ("M6 ortalama fiyatBasamagi (SOL 3 hane)", K6, '{ duz(sayi($0["ort"]).map { SKSayi.fiyat($0, dil: dil, hane: 2) }) }',
      '{ duz(sayi($0["ort"]).map { SKSayi.fiyat($0, dil: dil) }) }'),
-    ("M7 adet hanesi tablosu ETH 6", K6, 'case "ETH": return 5', 'case "ETH": return 6'),
+    ("M7 adet hanesi tablosu ETH 6 (ortak SKIkiPlanSaf)", P6, 'case "ETH": return 5', 'case "ETH": return 6'),
+    ("M36 karnede yerel adet hanesi kopyası", K6, "    static func yonRolu(", "    static func adetHanesi(_ s: String) -> Int { 6 }\n\n    static func yonRolu("),
     ("M8 kaba eşik yok (hep 2 hane)", K6, "hane: f > 1000 ? 0 : 2", "hane: 2"),
     ("M9 tutar 2 hane", K6, 'sayi(karar["tutar"]).map { SKSayi.fiyat($0, dil: dil, hane: 0) }', 'sayi(karar["tutar"]).map { SKSayi.fiyat($0, dil: dil, hane: 2) }'),
     ("M10 dip–tepe yüzdesi işaretli kalır", K6, '.replacingOccurrences(of: "+", with: "")', ""),

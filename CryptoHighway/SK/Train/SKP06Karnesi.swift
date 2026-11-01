@@ -21,7 +21,8 @@
 //  birim), öteki $ alanları olduğu gibi. Başlıkta ÖNDE olan karnenin `defterFarki.onde`si (S-P06 d1: NET
 //  satırlarıyla aynı cent; alanı olmayan eski karnede `plan.onde`); fark büyüklüğü sunucunun cümle değeri
 //  `gap` = |`defterFarki.farkP1x`| (işaretsiz P1X, aynı kaynak; istemci `abs` almaz). Burada yalnız birim çevirisi (P1X → $, oran → baz puan) ve biçim; alan yoksa «—».
-//  Adet hanesi pilotun sembol tablosu (`SYMS.q`, :327) — sunucuda alanı yok, biçim kuralıdır.
+//  Adet hanesi pilotun sembol tablosu (`SYMS.q`, :327; sunucuda alanı yok) — kare 3 ile TEK kaynak:
+//  `SKP06Parcalari.swift` › `SKIkiPlanSaf` (IKIPLAN-SAF bloğu, Foundation).
 //
 //  ═══ SAF KATMAN ═════════════════════════════════════════════════════════════
 //  `IKIPLAN-SAF:BAS … IKIPLAN-SAF:SON` yalnız Foundation: `sk_ikiplan_karne_p06b_guard` bloğu keser, swiftc'de
@@ -78,21 +79,6 @@ enum SKIkiPlanKarneSunum {
         let t: (_ anahtar: String, _ varsayilan: String) -> String
     }
 
-    /// Pilot `SYMS.q` (P06-Y012:327): adet hanesi. Tabloda olmayan sembol 6 hane.
-    static func adetHanesi(_ sembol: String) -> Int {
-        switch tabanSembol(sembol) {
-        case "BTC": return 6
-        case "ETH": return 5
-        case "SOL": return 3
-        default: return 6
-        }
-    }
-
-    /// `BTCUSDT` → `BTC` (pilot `SYMS.k`); USDT eki yoksa olduğu gibi.
-    static func tabanSembol(_ s: String) -> String {
-        s.hasSuffix("USDT") && s.count > 4 ? String(s.dropLast(4)) : s
-    }
-
     static func planAdi(_ p: String?, _ soz: Sozluk) -> String? {
         switch p {
         case "now": return soz.t("sk.train.ikiplan.simdi", "ALL NOW")
@@ -125,7 +111,7 @@ enum SKIkiPlanKarneSunum {
         let aralik = metin(karar["aralik"]).map { SKTrainZaman.aralik($0, dil: dil) } ?? "—"
         let tutar = sayi(karar["tutar"]).map { SKSayi.fiyat($0, dil: dil, hane: 0) } ?? "—"
         let bitis = sayi(s["bitisFiyati"]).map { SKSayi.fiyat($0, dil: dil, hane: 2) } ?? "—"
-        let q = adetHanesi(sembol)
+        let q = SKIkiPlanSaf.adetHanesi(sembol)
         let ucretEtiketi = String(format: soz.t("sk.train.etiket.ucret", "FEE · %@"),
                                   ucretOrani.map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—")
 
@@ -141,7 +127,7 @@ enum SKIkiPlanKarneSunum {
 
         let ust = [
             satir("sk.train.ikiplan.ortUcret", "AVG + FEE") { duz(sayi($0["ort"]).map { SKSayi.fiyat($0, dil: dil, hane: 2) }) },
-            Satir(etiket: tabanSembol(sembol), simdi: duz(sayi(a["adet"]).map { SKSayi.sayi($0, hane: q, dil: dil) }),
+            Satir(etiket: SKIkiPlanSaf.tabanSembol(sembol), simdi: duz(sayi(a["adet"]).map { SKSayi.sayi($0, hane: q, dil: dil) }),
                   parcali: duz(sayi(b["adet"]).map { SKSayi.sayi($0, hane: q, dil: dil) })),
             satir("sk.train.ikiplan.sonDeger", "FINAL VALUE") { duz(sayi($0["sonDeger"]).map { SKSanalDolar.metin($0, dil: dil) }) },
             satir("sk.train.ikiplan.brut", "GROSS P/L") { pnl(p1x($0["brutP1x"])) },
@@ -172,7 +158,7 @@ enum SKIkiPlanKarneSunum {
         }
         let secim = metin(karar["secim"])
         return Karne(
-            rozet: tabanSembol(sembol) + " · " + parca + " × " + aralik,
+            rozet: SKIkiPlanSaf.tabanSembol(sembol) + " · " + parca + " × " + aralik,
             ondeEtiketi: ondeAdi != nil ? soz.t("sk.train.ikiplan.ondeBitis", "AHEAD AT THE FINISH") : soz.t("sk.train.ikiplan.bitis", "AT THE FINISH"),
             onde: ondeAdi.map { Hucre(metin: $0, rol: planRolu(onde)) },
             fark: fark,
