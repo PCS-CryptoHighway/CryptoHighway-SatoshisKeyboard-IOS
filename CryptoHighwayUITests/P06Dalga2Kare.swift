@@ -316,8 +316,10 @@ final class P06Dalga2Kare: XCTestCase {
         kaydir(en); sleep(1)
         kaydet("kap-en-1-kare3-alt")
         en.terminate()
-        // 2 · TR: aynı tur, kare 3
-        if let tr = p06Ac("tr") {
+        // 2 · TR: aynı tur, kare 3 (`SK_TR_ATLA=1` → atlanır; yalnız kapanış karesi istenince)
+        if ProcessInfo.processInfo.environment["SK_TR_ATLA"] == "1" {
+            print("=== P06 kapanış: TR atlandı ===")
+        } else if let tr = p06Ac("tr") {
             etiketeIn(tr, ["SIRADAKİ PARÇA", "SEFER BİTİŞİ"])
             kaydet("kap-tr-2-kare3-ust")
             kaydir(tr); sleep(1)
