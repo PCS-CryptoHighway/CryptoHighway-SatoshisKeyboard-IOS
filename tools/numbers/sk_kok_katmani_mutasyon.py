@@ -26,8 +26,11 @@ MUTASYONLAR = [
     ("M3 kart disclaimer'ı beklemiyor", KAPI,
      "if !disclaimerVM.showFirstLaunchModal {", "if true {", 1),
     ("M4 kabuk değişimi router'ı mod'dan SONRA sıfırlıyor", SECIM,
-     "        router?.kabukDegisimindeSifirla()\n        mod = yeni\n",
-     "        mod = yeni\n        router?.kabukDegisimindeSifirla()\n", 1),
+     "        router?.kabukDegisimindeSifirla()\n"
+     "        // Tema kapsamı da `mod`dan ÖNCE: yeni kök kendi temasıyla kurulur (1b).\n"
+     "        TemaYonetici.ortak.kapsamSec(yeni)\n        mod = yeni\n",
+     "        // Tema kapsamı da `mod`dan ÖNCE: yeni kök kendi temasıyla kurulur (1b).\n"
+     "        TemaYonetici.ortak.kapsamSec(yeni)\n        mod = yeni\n        router?.kabukDegisimindeSifirla()\n", 1),
     ("M5 SK kökü selectedBottomTab'i dinlemiyor", KOKF,
      "        .onChange(of: router.selectedBottomTab) { _, yeni in disaridanSekme(yeni) }\n", "", 1),
     ("M6 bildirim tostu dinlenmiyor", KATMAN,

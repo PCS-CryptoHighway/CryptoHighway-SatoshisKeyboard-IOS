@@ -51,7 +51,7 @@ MUTASYON = [
     ("C4 defterde yorum satırı serbest", DEFTER, "dönerse 🔴.\n", "dönerse 🔴.\n# not: Localizable.strings EQUIPMENT\n", False),
     ("M18 +9 sınırı «+8»e döner (H1)", TR, "teçhizatta +9'a kadar)", "teçhizatta +8'e kadar)", True),  # Blok 395: KARAR 120 a baytı
     ("C1 aynalı sk.* satırında «ekipman» (Server aynası, kapsam dışı)", TR,
-     "Kaldıraç kaydırıcı değil ekipmandır", "Kaldıraç kaydırıcı değil ekipmandır ", False),
+     "Kaldıraç kaydırıcı değil teçhizattır", "Kaldıraç kaydırıcı değil ekipmandır", False),
     ("C2 reforge başarı «şans»ı (EN chance, odds değil) serbest", TR,
      '"sk.ors.tarif.sans" = "Başarı şansı";', '"sk.ors.tarif.sans" = "Başarı şansı";\n"mut.sans" = "Başarı şansı";', False),
     ("C3 abonelik dışında «temel» serbest (Temel şans)", TR, "Temel şans %100.", "Temel şans hep %100.", False),

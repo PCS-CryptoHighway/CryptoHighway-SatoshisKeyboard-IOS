@@ -31,8 +31,8 @@ MUTASYONLAR = [
      "                     tintHex: SKTemaHex.veri, fiyatCizgileri: cizgiler)\n"
      "            .frame(height: normalize(240))"),
     ("M2 koşul düşer (grafik hep kurulur)", "Y1", GR,
-     "        if grafikHazir {\n            TradingChart(",
-     "        if true {\n            TradingChart("),
+     "    @ViewBuilder private var grafik: some View {\n        if grafikHazir {",
+     "    @ViewBuilder private var grafik: some View {\n        if true {"),
     ("M3 bayrak true doğar", "Y2", GR,
      "@State private var grafikHazir = false", "@State private var grafikHazir = true"),
     ("M4 aynı turda true (async düşer)", "Y2", GR,

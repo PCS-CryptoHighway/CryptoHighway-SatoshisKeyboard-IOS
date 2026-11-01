@@ -86,7 +86,7 @@ MUTASYON = [
     ("M20 onay 34'le çıkan #9 deftere döner", DEFTER306,
      DEFTER_CAPA, DEFTER_CAPA + "forge.tut.gate.desc    # geri\n", True),
     ("M21 künye alt satırı ham koda döner", KUNYE,
-     "Text(verbatim: EsyaAdi.goster(item.name, kod: item.itemCode))", "Text(item.itemCode)", True),
+     "RDLBuyukMetin(EsyaAdi.goster(item.name, kod: item.itemCode))", "RDLBuyukMetin(item.itemCode)", True),
     ("M22 ölü cümle-anahtarına çağıran doğar", FORGE,
      'Text(LocalizedStringKey("forge.rfm.required"))', 'Text(LocalizedStringKey("RefineMaster required"))', True),
     ("M23 hat katkı listesi ham koda döner", HAT_SERIT,

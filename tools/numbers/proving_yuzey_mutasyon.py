@@ -15,16 +15,21 @@ KOK = Path(__file__).resolve().parents[2]
 GORUNUM = KOK / "CryptoHighway/Components/Proving/ProvingLedgerView.swift"
 ROUTER = KOK / "CryptoHighway/Routing/MainFlowRouter.swift"
 PROFIL = KOK / "CryptoHighway/View/Main/Profile/Profile.swift"
+SKYOL = KOK / "CryptoHighway/SK/Kabuk/SKYol.swift"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Proving.strings"
 NOBET = KOK / "tools/numbers/proving_yuzey_guard.py"
 KARNE = KOK / "reports/karne/proving-yuzey-mutasyon-karnesi.txt"
 
-HEDEFLER = {"GORUNUM": GORUNUM, "ROUTER": ROUTER, "PROFIL": PROFIL, "TR": TR}
+HEDEFLER = {"GORUNUM": GORUNUM, "ROUTER": ROUTER, "PROFIL": PROFIL, "TR": TR, "SKYOL": SKYOL}
 
 MUTASYONLAR = [
-    ("M1", "PROFIL",
-     "                    router.pushProvingLedger()",
-     "                    router.pushHuntLedger()",
+    # 544-c: SK kabuğu da girer (`SKYol` · `.honestPart`) — oyuncu girişi İKİ
+    #   yerde; ekran ancak ikisi birden sökülünce ulaşılamaz olur.
+    ("M1", "PROFIL+SKYOL",
+     ("                    router.pushProvingLedger()",
+      "        case .honestPart:     router.pushProvingLedger()"),
+     ("                    router.pushHuntLedger()",
+      "        case .honestPart:     router.pushHuntLedger()"),
      "Y1 — girişi sökersen ekran ULAŞILAMAZ olur (dosya var, yol yok)"),
     ("M2", "ROUTER",
      "            case .provingLedger: ProvingLedgerView()",
@@ -93,16 +98,23 @@ def main() -> int:
     tutan = 0
     for ad, hedef, eski, yeni, kural in MUTASYONLAR:
         geri_al()
-        yol = HEDEFLER[hedef]
-        metin = yol.read_text(encoding="utf-8")
-        n = metin.count(eski)
-        if n != 1:
-            s += [f"{ad}       !!! ÇIPA GEÇERSİZ ({n} eşleşme) — UYGULANMADI !!!",
-                  f"        kural: {kural}", ""]
-            continue
-        yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
-        if yol.read_text(encoding="utf-8") == metin:
-            s += [f"{ad}       !!! NO-OP — dosya DEĞİŞMEDİ !!!", f"        kural: {kural}", ""]
+        parcalar = list(zip(hedef.split("+"),
+                            eski if isinstance(eski, tuple) else (eski,),
+                            yeni if isinstance(yeni, tuple) else (yeni,)))
+        bozuk = None
+        for h, e, y in parcalar:
+            yol = HEDEFLER[h]
+            metin = yol.read_text(encoding="utf-8")
+            n = metin.count(e)
+            if n != 1:
+                bozuk = f"{ad}       !!! ÇIPA GEÇERSİZ ({h}: {n} eşleşme) — UYGULANMADI !!!"
+                break
+            yol.write_text(metin.replace(e, y, 1), encoding="utf-8")
+            if yol.read_text(encoding="utf-8") == metin:
+                bozuk = f"{ad}       !!! NO-OP — {h} DEĞİŞMEDİ !!!"
+                break
+        if bozuk:
+            s += [bozuk, f"        kural: {kural}", ""]
             geri_al()
             continue
 

@@ -39,8 +39,8 @@ MUTASYONLAR = [
      "                .tracking(1.5)\n                .animation(.easeInOut(duration: 0.37), value: vardi)"),
 
     ("M3 elle ikinci vuruş", "H3", EQUIP,
-     "        .onAppear {\n            lfaVM.fetchEquippedItems()",
-     "        .onAppear {\n            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {\n                withAnimation(RDLMotion.state) { }\n            }\n            lfaVM.fetchEquippedItems()"),
+     "        .onAppear {\n            vardi = true",
+     "        .onAppear {\n            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {\n                withAnimation(RDLMotion.state) { }\n            }\n            vardi = true"),
 
     # ⚠ İLK DENEMESİ YEŞİL KALDI ve suç NÖBETTE DEĞİLDİ: mutasyon sahte
     #   süreyi YORUM satırına yazıyordu, nöbet ise yorumları ayıklıyor

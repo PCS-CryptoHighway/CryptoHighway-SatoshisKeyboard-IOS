@@ -43,11 +43,11 @@ def u0_vakum():
 
 SINAVLAR = [
     ("M1 rozet sönükleştirildi", "U1", ROZET,
-     ".foregroundStyle(.colorTextDark.opacity(0.58))",
+     ".foregroundStyle(Color.rdlSoluk)",
      ".foregroundStyle(.colorTextDark.opacity(0.45))", True),
     ("M2 dip uyarı sönükleştirildi", "U2", DIP,
-     ".foregroundStyle(.colorTextDark.opacity(0.46))",
-     ".foregroundStyle(.colorTextDark.opacity(0.28))", True),
+     ".foregroundStyle(Color.rdlSoluk)",
+     ".foregroundStyle(Color.rdlMetin.opacity(0.28))", True),
     ("M3 filigranın KARAR yazısı silindi", "U3", FILIGRAN,
      "bir TAŞIYICI değil bir DOKU",
      "bir sey", True),
@@ -55,11 +55,11 @@ SINAVLAR = [
      ".foregroundStyle(.colorTextDark.opacity(0.08))",
      ".foregroundStyle(.colorTextDark.opacity(0.33))", True),
     ("KONTROL-1 rozet DAHA GÜÇLÜ", "—", ROZET,
-     ".foregroundStyle(.colorTextDark.opacity(0.58))",
+     ".foregroundStyle(Color.rdlSoluk)",
      ".foregroundStyle(.colorTextDark.opacity(0.72))", False),
     ("KONTROL-2 zararsız yorum", "—", DIP,
-     ".foregroundStyle(.colorTextDark.opacity(0.46))",
-     "// zararsız\n                .foregroundStyle(.colorTextDark.opacity(0.46))", False),
+     ".foregroundStyle(Color.rdlSoluk)",
+     "// zararsız\n                .foregroundStyle(Color.rdlSoluk)", False),
 ]
 
 

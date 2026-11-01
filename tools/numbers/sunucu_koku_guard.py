@@ -61,7 +61,8 @@ TARAMA = Path(os.environ.get("SUNUCU_KOKU_TARAMA") or KOK / "tools")
 YASAK_ADLAR = ("Crypto" + "H1", "CryptoHighway" + "Server")
 MUAF = {"ortak/sunucu_kok.py", "ortak/sunucu_koprusu.sh"}
 NOBET_DIBI = 200
-KAPI_TABANI = 68          # 2026-10-01 · iOS-KOPRU-18: ilk ölçüm (bu nöbet hariç)
+KAPI_TABANI = 120         # 2026-11-01 · 544-c: ölçüm 120 (ilk ölçüm 68, 2026-10-01 iOS-KOPRU-18;
+                          # sayı yükseldikçe taban yükseltilmemişti → M8 kaçıyordu)
 KESIF = "sys.exit(" + "main())"
 
 

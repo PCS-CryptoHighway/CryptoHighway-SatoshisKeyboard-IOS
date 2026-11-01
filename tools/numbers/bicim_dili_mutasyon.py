@@ -40,7 +40,7 @@ MUTASYONLAR = [
     ("M2 kademe rengi oyun yazısına", "B2", OYUN,
      '                    Text("PARAGON \\(slot.paragon)")\n'
      '                        .font(.inter(normalize(11), weight: .bold))\n'
-     '                        .foregroundStyle(.colorTextDark.opacity(0.55))',
+     '                        .foregroundStyle(Color.rdlSoluk)',
      '                    Text("PARAGON \\(slot.paragon)")\n'
      '                        .font(.inter(normalize(11), weight: .bold))\n'
      '                        .foregroundStyle(Color(hex: slot.frameColor))'),
@@ -48,7 +48,7 @@ MUTASYONLAR = [
     ("M3 yuva tavanı aşıldı", "B2", EQUIP,
      "                        Text(item.name)\n"
      "                            .font(.inter(normalize(11), weight: .semibold))\n"
-     "                            .foregroundStyle(.colorTextDark)",
+     "                            .foregroundStyle(Color.rdlMetin)",
      "                        Text(item.name)\n"
      "                            .font(.inter(normalize(11), weight: .semibold))\n"
      "                            .foregroundStyle(item.tierInfo.tier.nameColor)"),

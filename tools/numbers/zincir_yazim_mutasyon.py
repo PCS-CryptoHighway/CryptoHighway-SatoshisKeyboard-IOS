@@ -79,8 +79,8 @@ def main():
     adim("MZ4 · EN tanım küçük c", "Y2", lambda: degis(
         EN, '"lfa.tut.mech.attempt.t" = "Each Chain = Attempt";', '"lfa.tut.mech.attempt.t" = "Each chain = Attempt";'))
     adim("MZ5 · TR ajan tırnak dışı 'on-chain'", "Y1", lambda: degis(
-        TR, '"sk.ajan.gercekTakasSoyle" = "Miktarı ve token\'ları söyle,',
-        '"sk.ajan.gercekTakasSoyle" = "On-chain miktarı ve token\'ları söyle,'))
+        TR, '"sk.ajan.gercekTakasSoyle" = "Miktarı ve token adlarını söyle,',
+        '"sk.ajan.gercekTakasSoyle" = "On-chain miktarı ve token adlarını söyle,'))
     adim("MZ6 · TR ajan dışı anahtarda tırnaklı 'chain'", "Y1", lambda: degis(
         TR, '"streak.stat.longest" = "EN UZUN";', '"streak.stat.longest" = "EN UZUN \\"chain\\"";'))
     adim("KONTROL · ilgisiz EN değer değişir", None, lambda: degis(

@@ -86,9 +86,9 @@ def main():
         sonuc.append(ok)
 
     adim("MG1 · paused'dan ambientOn sökülür",
-         lambda: degis(CAM, "!EffectsSettings.ambientOn || reduceMotion", "reduceMotion"))
+         lambda: degis(CAM, "let paused = !ambientOn || reduceMotion", "let paused = reduceMotion"))
     adim("MG2 · paused'dan Reduce Motion sökülür",
-         lambda: degis(CAM, "!EffectsSettings.ambientOn || reduceMotion", "!EffectsSettings.ambientOn"))
+         lambda: degis(CAM, "let paused = !ambientOn || reduceMotion", "let paused = !ambientOn"))
     adim("MG3 · Pulse'a repeatForever eklenir",
          lambda: ekle(KIT, "\nextension SparkField { static let sonsuz = Animation.linear.repeatForever() }\n"))
     adim("MG4 · kıvılcım saati sabitlenir",

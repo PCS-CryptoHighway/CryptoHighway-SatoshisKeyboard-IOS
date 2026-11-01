@@ -156,8 +156,8 @@ def mutasyonlar(td: Path, ios: Path):
                              if not s.startswith('"sk.iz.offlineIpucu"')), encoding="utf-8")
     # ── Y9 · değerden ⓘ'ye yol ──
     def m_balon_acmaz(): degistir(ios / KODV, "bilgiAc(SKBilgiIstegi(kimlik: kimlik, canli: []))", "_ = kimlik")
-    def m_kok_acici(): degistir(ios / KOKK, "                .environment(\\.skBilgiAc, { bilgiIstegi = $0 })\n        }",
-                                "        }")
+    def m_kok_acici(): degistir(ios / KOKK, "                    .environment(\\.skBilgiAc, { bilgiIstegi = $0 })\n            }",
+                                "            }")
     def m_sayfa_kimligi(): degistir(ios / BILGI, ".environment(\\.skIzSayfasi, kimlik)", "")
     def m_alt_sahnede_de(): degistir(ios / KODV, "guard acik.sahne == SKIzBalonu.kokSahnesi else", "guard true else")
     def m_ulas_bayat():

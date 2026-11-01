@@ -22,6 +22,7 @@ YEDEK = KOK / "reports/gomulu-kaydirma"
 SIGNAL = KOK / "CryptoHighway/View/Main/Signal/Signal.swift"
 ACTIVITY = KOK / "CryptoHighway/View/Main/Activity/ActivityView.swift"
 PROFIL = KOK / "CryptoHighway/Components/Profile/ProfileItem.swift"
+KARAVAN = KOK / "CryptoHighway/View/Main/Terminal/NewTerminalView.swift"
 
 
 def kos(nobet=None):
@@ -44,9 +45,11 @@ SINAVLAR = [
     ("M1 KUSURUN KENDİSİ geri kondu (koşulsuz ScrollView)", "G1", SIGNAL,
      "        kaydirmaKabi {",
      "        ScrollView(showsIndicators: false) {", True),
-    ("M2 gömülü çağrı SÖKÜLDÜ (yasa konusuz kalır)", "G0", ACTIVITY,
-     'Signal(pageName: "Activity", gomulu: true)',
-     'Signal(pageName: "Activity")', True),
+    # 544-c: `gomulu: true` artık İKİ çağrıda (Signal + Karavan) — konusuz
+    #   ağaç ancak ikisi birden sökülünce doğar.
+    ("M2 gömülü çağrı SÖKÜLDÜ (yasa konusuz kalır)", "G0", (ACTIVITY, KARAVAN),
+     ('Signal(pageName: "Activity", gomulu: true,', "TerminalCaravanView(gomulu: true)"),
+     ('Signal(pageName: "Activity",', "TerminalCaravanView()"), True),
     # 🔴 G2'nin KENDİ KANITI: kapsam taramasında bulunan DÖRT nüshadan
     #    birini geri koyar. Bu kap `.sheet` içinde DEĞİL, `gomulu` ile
     #    koşullu DEĞİL ve DİKEY — yani tam G2'nin konusu.
@@ -72,7 +75,7 @@ SINAVLAR = [
 
 def main() -> int:
     YEDEK.mkdir(parents=True, exist_ok=True)
-    asil = {p: p.read_text(encoding="utf-8") for p in (SIGNAL, ACTIVITY, PROFIL)}
+    asil = {p: p.read_text(encoding="utf-8") for p in (SIGNAL, ACTIVITY, PROFIL, KARAVAN)}
     for p, t in asil.items():
         (YEDEK / (p.name + ".orijinal")).write_text(t, encoding="utf-8")
 
@@ -91,12 +94,15 @@ def main() -> int:
     gecen = 0
     try:
         for ad, yasa, dosya, eski, yeni, kirmizi_bekle in SINAVLAR:
-            metin = asil[dosya]
-            if metin.count(eski) != 1:
-                satir.append(f"🔴 {ad}: çapa {metin.count(eski)} kez "
+            parcalar = (list(zip(dosya, eski, yeni)) if isinstance(dosya, tuple)
+                        else [(dosya, eski, yeni)])
+            gecersiz = [f"{d.name} {asil[d].count(e)} kez" for d, e, _ in parcalar if asil[d].count(e) != 1]
+            if gecersiz:
+                satir.append(f"🔴 {ad}: çapa {', '.join(gecersiz)} "
                              f"(1 olmalı) — SINAV GEÇERSİZ")
                 continue
-            dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+            for d, e, y in parcalar:
+                d.write_text(asil[d].replace(e, y, 1), encoding="utf-8")
             kod, c = kos()
             oldu = (kod != 0) == kirmizi_bekle
             gecen += oldu
@@ -105,7 +111,8 @@ def main() -> int:
                 f"   beklenen={'KIRMIZI' if kirmizi_bekle else 'YEŞİL'}  "
                 f"gerçek={'KIRMIZI' if kod else 'YEŞİL'}\n"
                 f"   {c.splitlines()[0] if c else '(çıktı yok)'}")
-            dosya.write_text(metin, encoding="utf-8")
+            for d, _, _ in parcalar:
+                d.write_text(asil[d], encoding="utf-8")
     finally:
         for p, t in asil.items():
             p.write_text(t, encoding="utf-8")

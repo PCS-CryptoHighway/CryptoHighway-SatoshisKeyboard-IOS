@@ -23,10 +23,15 @@ MUTASYON SINAVI — `sk_manip_klavye_guard.py` (sk-k6-birlesim-6 tur 14c, 2026-1
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
 M7 dosya değiştirmez, kökü değiştirir (`SK_SUNUCU_WORKTREE=Server-birlesim-6`).
+544-c: `Server-birlesim-6/-7` klasörleri silindi (M7/M15 rc=2 → KAÇTI). İkisi artık
+güncel kökün nöbetin okuduğu beş dosyasını geçici köke kopyalar ve YALNIZ o Blok'un
+izini söker (`CHW_SERVER=<geçici>`); dokunulmamış geçici kök önce YEŞİL olmalı (vakum).
 """
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -37,6 +42,11 @@ BILET = APP / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
 TERMINAL = APP / "SK/Terminal/SKPozisyonPaneli.swift"
 YUVA = APP / "SK/Terminal/SKKlavyeYuvasi.swift"
 KORUNAN = [NOBET, DTO, BILET, TERMINAL, YUVA]
+sys.path.insert(0, str(KOK / "tools/ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
+SUNUCU_DOSYALARI = ["src/features/sk-piyasa/manip.service.ts", "src/features/sk-piyasa/manip-market.rules.ts",
+                    "src/features/sk-terminal/terminal.service.ts",
+                    "src/content/sk/i18n/en/m3.json", "src/content/sk/i18n/tr/m3.json"]
 
 
 def kos(ortam=None):
@@ -45,6 +55,22 @@ def kos(ortam=None):
         env.update(ortam)
     r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK), env=env)
     return r.returncode, (r.stdout + r.stderr)
+
+
+def gecici_kok_kos(bozucu=None):
+    """Güncel kökün beş dosyası geçici köke; `bozucu` (rel, eski, yeni) listesi uygulanır."""
+    kaynak = ortak_kok()
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        for rel in SUNUCU_DOSYALARI:
+            (td / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(kaynak / rel, td / rel)
+        for rel, eski, yeni in bozucu or []:
+            degis(td / rel, eski, yeni)
+        env = {k: v for k, v in os.environ.items() if k not in ("SK_SUNUCU_WORKTREE", "CHW_SERVER")}
+        env["CHW_SERVER"] = str(td)
+        r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK), env=env)
+        return r.returncode, (r.stdout + r.stderr)
 
 
 def degis(p, eski, yeni):
@@ -102,15 +128,21 @@ def main():
             yakaladi = rc != 0 and iz in cikti
             print(f"{'✓' if yakaladi else '✕'} {ad}: rc={rc} iz={iz} {'yakalandı' if yakaladi else 'KAÇTI'}")
             sonuc.append(yakaladi)
-        rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-birlesim-6"})
-        yakaladi = rc != 0 and "M5" in cikti
+        rc, cikti = gecici_kok_kos()
+        vakumsuz = rc == 0
+        print(f"{'✓' if vakumsuz else '✕'} geçici kök (dokunulmamış) yeşil: rc={rc}")
+        sonuc.append(vakumsuz)
+        rc, cikti = gecici_kok_kos([("src/features/sk-piyasa/manip.service.ts",
+                                     "  keyboard: KlavyeOzeti | null;\n", "")])
+        yakaladi = rc != 0 and "M5" in cikti and "Blok 73" in cikti
         print(f"{'✓' if yakaladi else '✕'} M7 Blok 73'süz kök: rc={rc} iz=M5 {'yakalandı' if yakaladi else 'KAÇTI'}")
         sonuc.append(yakaladi)
         rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-tur14-kok"})
         yakaladi = rc != 0 and "legend-lost" in cikti and "M5" in cikti
         print(f"{'✓' if yakaladi else '✕'} M9 Blok 83'süz kök: rc={rc} iz=M5 legend-lost {'yakalandı' if yakaladi else 'KAÇTI'}")
         sonuc.append(yakaladi)
-        rc, cikti = kos({"SK_SUNUCU_WORKTREE": "Server-birlesim-7"})
+        rc, cikti = gecici_kok_kos([(f"src/content/sk/i18n/{d}/m3.json", f'"piyasa.pozisyon.{a}"', f'"piyasa.pozisyon.{a}_yok"')
+                                    for d in ("en", "tr") for a in ("denemeBitti", "klavyeKaybedildi")])
         yakaladi = rc != 0 and "M8" in cikti and "Blok 87" in cikti
         print(f"{'✓' if yakaladi else '✕'} M15 Blok 87'siz kök (m3 kapanış anahtarı yok): rc={rc} iz=M8 {'yakalandı' if yakaladi else 'KAÇTI'}")
         sonuc.append(yakaladi)

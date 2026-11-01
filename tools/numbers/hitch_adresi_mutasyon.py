@@ -90,8 +90,8 @@ def main():
         '                    "hitchYuzeyMASKE": String(hitchNeredeMs.count),'))
     adim("MH2 · adres takılma dalından çıkar", lambda: degis(
         HUD,
-        "                hitchNeredeMs[suAnkiEkran, default: 0] += ms\n"
-        "                hitchNeredeSay[suAnkiEkran, default: 0] += 1\n", ""))
+        "                hitchNeredeMs[adres, default: 0] += ms\n"
+        "                hitchNeredeSay[adres, default: 0] += 1\n", ""))
     adim("MH3 · takılma dalında UserDefaults okunur", lambda: degis(
         HUD, "                let ms = lateBy * 1000\n",
         '                let ms = lateBy * 1000\n'

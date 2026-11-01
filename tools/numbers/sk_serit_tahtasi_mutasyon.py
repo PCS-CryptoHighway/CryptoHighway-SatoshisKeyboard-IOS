@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -23,7 +25,13 @@ KOK_EKRAN = UYG / "SK/Ekranlar/SKBoardsKoku.swift"
 EN_LOC = UYG / "Localization/en.lproj/Localizable.strings"
 TR_LOC = UYG / "Localization/tr.lproj/Localizable.strings"
 NOBET = Path(__file__).with_name("sk_serit_tahtasi_guard.py")
-ESKI_SUNUCU = "Server-birlesim-7"
+# 544-c: `Server-birlesim-7` silindi (M18 ⚪ ölçülemedi). M18 artık güncel kökün
+# iki kesim dosyasını geçici köke kopyalar, YALNIZ `reward` alanını söker
+# (`CHW_SERVER=<geçici>`); dokunulmamış geçici kök önce YEŞİL olmalı (vakum).
+sys.path.insert(0, str(KOK / "tools/ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
+KESIM = ["src/features/sk-kesim/kesim.service.ts", "src/features/sk-kesim/kesim.route.ts"]
+REWARD = "; reward: { key: number; h2o: number; gold: number } }"
 
 MUTASYONLAR = [
     ("M1 uç /me'ye kayar", "T1", SERVIS,
@@ -56,7 +64,10 @@ MUTASYONLAR = [
     ("M13 TR anahtar eksik", "T5", TR_LOC,
      '"sk.boards.puan" = "%@ puan";\n', ""),
     ("M14 iOS doğumlu damgası silinir", "T5", TR_LOC,
-     "   iOS doğumlu · Server i18n", "   Server i18n"),
+     "   iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·\n"
+     "   söz kaynağı web `src/i18n/tr/boards.json`",
+     "   Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·\n"
+     "   söz kaynağı web `src/i18n/tr/boards.json`"),
     ("M15 ölü EN anahtar", "T5", EN_LOC,
      '"sk.boards.puan" = "%@ pts";\n', '"sk.boards.puan" = "%@ pts";\n"sk.boards.olu" = "x";\n'),
     ("M16 tablo kapalı modülde de çizilir", "T7", KOK_EKRAN,
@@ -70,11 +81,11 @@ def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def kos(sunucu: str | None = None) -> tuple[int, str]:
+def kos(kok: Path | None = None) -> tuple[int, str]:
     env = dict(os.environ)
-    if sunucu:
-        env["SK_SUNUCU_WORKTREE"] = sunucu
-        env.pop("CHW_SERVER", None)
+    if kok:
+        env["CHW_SERVER"] = str(kok)
+        env.pop("SK_SUNUCU_WORKTREE", None)
     r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env)
     return r.returncode, r.stdout
 
@@ -101,17 +112,26 @@ def calis() -> int:
         tamam = rc != 0 and f"🔴 {yasa} " in cikti
         print(f"{'🔴 yakalandı' if tamam else '🟢 KAÇTI'} · {ad} ({yasa})")
         kotu += 0 if tamam else 1
-    # M18 — Server ağacına yazmadan: reward alanından önceki kök.
-    if (KOK.parent / ESKI_SUNUCU).is_dir():
-        rc, cikti = kos(ESKI_SUNUCU)
-        tamam = rc != 0 and "🔴 T6 " in cikti
-        print(f"{'🔴 yakalandı' if tamam else '🟢 KAÇTI'} · M18 reward'sız Server kökü {ESKI_SUNUCU} (T6)")
-        kotu += 0 if tamam else 1
-        toplam = len(MUTASYONLAR) + 1
-    else:
-        print(f"⚪ M18: {ESKI_SUNUCU} yok — T6 mutasyonu ÖLÇÜLEMEDİ")
-        kotu += 1
-        toplam = len(MUTASYONLAR) + 1
+    # M18 — Server ağacına yazmadan: reward alanı sökülmüş geçici kök.
+    kaynak = ortak_kok("ev")
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        for rel in KESIM:
+            (td / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(kaynak / rel, td / rel)
+        rc0, _ = kos(td)
+        sv = td / KESIM[0]
+        metin = sv.read_text(encoding="utf-8")
+        if rc0 != 0 or metin.count(REWARD) != 1:
+            print(f"⚪ M18: geçici kök vakum rc={rc0} · reward çapası {metin.count(REWARD)} kez — T6 ÖLÇÜLEMEDİ")
+            kotu += 1
+        else:
+            sv.write_text(metin.replace(REWARD, " }", 1), encoding="utf-8")
+            rc, cikti = kos(td)
+            tamam = rc != 0 and "🔴 T6 " in cikti
+            print(f"{'🔴 yakalandı' if tamam else '🟢 KAÇTI'} · M18 reward'sız Server kökü (geçici, T6)")
+            kotu += 0 if tamam else 1
+    toplam = len(MUTASYONLAR) + 1
     print(f"{toplam - kotu}/{toplam} mutasyon tuttu")
     return 1 if kotu else 0
 

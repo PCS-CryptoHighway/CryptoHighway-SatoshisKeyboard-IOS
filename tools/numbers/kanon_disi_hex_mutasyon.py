@@ -47,9 +47,9 @@ MUTASYONLAR = [
     (
         "kaynak-uydurma-hex-eklendi",
         KURBAN,
-        lambda: yazK('.background(Color.colorSurfaceDark)\n'
+        lambda: yazK('.background(Color.rdlGirdi)\n'
                      '                    .overlay(Color(hex: "AB12EF"))',
-                     '.background(Color.colorSurfaceDark)'),
+                     '.background(Color.rdlGirdi)'),
         # 🔴 KUSURUN KENDİSİ: kanonda OLMAYAN bir renk uydurmak. Bu tam
         #   `35464E`in yaptığıydı ve HİÇBİR KAPI görmüyordu.
         "K1 — kanona üye OLMAYAN yeni bir hex doğarsa GÖRÜLMELİ",

@@ -33,7 +33,9 @@ def main() -> int:
         print("🔴 SINAV VAKUMU: nöbet MUTASYONDAN ÖNCE zaten kırmızı.")
         return 2
 
-    HEDEF.write_text(asil.replace(KURBAN, "EmptyView(", 1), encoding="utf-8")
+    # Kart iki dalda çağrılır (Blok 520 sade/tam); nöbet bileşen KÜMESİ
+    # sayar → kart envanterden ancak HER çağrısı silinince düşer.
+    HEDEF.write_text(asil.replace(KURBAN, "EmptyView("), encoding="utf-8")
     try:
         kod = kos()
     finally:

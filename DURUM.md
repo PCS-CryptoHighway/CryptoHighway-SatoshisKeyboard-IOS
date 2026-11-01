@@ -1,3 +1,47 @@
+## 2026-11-01 · iOS sk-544c-capa — mutasyon çapa tazeleme (salt araç; ürün kodu değişmedi) · dal `sk-544c-capa` (2aea7a3c'den; ff6c480f'e rebase) · orkestra 938ef051 (544-c)
+
+**Kural:** ürün kodu değişmez; yalnız mutasyon dosyaları + bir nöbet mandalı. Taban `ff6c480f` (543-b dahil, 517 nöbet).
+
+**Tarama:** `tools/**/*_mutasyon.py` 286 dosya sırayla (yerinde bozan 197 dosya var → paralel yok) `2aea7a3c`te koşuldu; kırıklar `ff6c480f`e rebase sonrası yeniden koşuldu (543-b'nin dokunduğu 9 mutasyon: hepsi %100, dokunulmadı). Sıralı koşunun artığı olan iki kırmızı (ayna_437/462 «artık», önceki betiğin karne dosyası) temiz ağaçta yeşil — değişmedi.
+
+| Mutasyon | Önce (`ff6c480f`) | Sonra | Neden kırıktı → ne yapıldı |
+|---|---|---|---|
+| sk_train_grafik_544 | 34/38 | 38/38 | çok satırlı çağrılar (c42e5104) |
+| lwc_dikey | 15/16 | 16/16 | M7 çapası (c42e5104) |
+| sk_train_rol_535a | 62/64 | 64/64 | G1, A8 (c42e5104) |
+| sk_train | 264/266 | 266/266 | T16 grafik çağrısı çok satırlı; `gorunurDurum` iki yerde okunur → ikisi birden sökülür |
+| ayna_178 | 11/12 | 12/12 | TR «açıklanan atış» |
+| doktrin_sesi_ayna | 3/4 | 4/4 | istisna sözlüğü artık dolu → tutmayan kayıt başa eklenir |
+| soz_382 | 22/23 | 23/23 | C1 kontrolü: aynalı satır «teçhizattır» oldu |
+| kaynak_izi | çöktü (çapa yok) | 35/35 | balon açıcısı overlay ZStack içinde (Blok 463) |
+| activity_kart_envanteri | kör (0) | 1/1 | kart iki dalda çağrılır; küme nöbeti → her çağrı silinir |
+| bicim_dili | 6/8 | 8/8 | yazı renkleri rol oldu (`rdlSoluk`/`rdlMetin`) |
+| devre_disi_cta | çöktü (MD1) | 4/4 | zemin `rdlGirdi` rolü |
+| esya_adi_kaynagi | 34/35 | 35/35 | künye `RDLBuyukMetin` (Blok 328) |
+| gomulu_kaydirma | 5/6 | 6/6 | `gomulu: true` iki çağrıda (Signal + Karavan) → ikisi birden sökülür |
+| gorsel_kademe1 | çöktü (MG1) | 10/10 | `paused` yerel `@AppStorage`a taşındı |
+| grafik_yukleme | çöktü (M4) | 6/6 | çağrı çok satırlı |
+| hareket_dili | 10/11 | 11/11 | ağ çağrısı `.task`a geçti (Blok 263) → vuruş `onAppear`a |
+| hitch_adresi | çöktü (MH2) | 10/10 | adres `suAnkiEkran + ek` |
+| kanon_disi_hex | çöktü (K1) | 4/4 | rozet zemini `rdlGirdi` |
+| kazanim_sicili | 12/13 (M7 uygulanmadı) | 13/13 | sahne adı artık rafın anahtarı (`adKey`, Blok 139) |
+| proving_yuzey | 7/8 | 8/8 | ekran SK kabuğundan da açılıyor (`SKYol .honestPart`) → iki giriş birden sökülür |
+| sk_kabuk_sozlesme | 85/86 | 86/86 | nokta 4·nokta·4 boşluğunda |
+| sk_kok_katmani | 1 kırmızı | 10/10 | sıfırlama ile `mod` arasına tema kapsamı girdi |
+| sk_manip_klavye | 14/16 | 17/17 | M7/M15 silinen `Server-birlesim-6/-7`ye bakıyordu → güncel kökün 5 dosyası geçici köke, yalnız Blok 73/87 izi sökülür; dokunulmamış geçici kök önce yeşil (+1 vakum) |
+| sk_pnl_renk | 12/13 | 13/13 | yüzde biçimi `dil:` alıyor |
+| sk_serit_tahtasi | 16/18 | 18/18 | M14 damga iki blokta → boards bloğu; M18 silinen `Server-birlesim-7` → geçici kök, yalnız `reward` sökülür |
+| sunucu_koku | 12/13 | 13/13 | **nöbet mandalı** `KAPI_TABANI` 68 → 120 (ölçüm; nöbetin kendi kuralı «sayı yükselirse taban aynı commit'te»). Sıkılaştırma, gevşetme değil. 120 = 118 + bu dilimin iki mutasyonu (`ortak_kok` içe aktarır) |
+| uyum_okunurlugu | 3/7 | 7/7 | rozet ve dip `rdlSoluk` rolü |
+| zincir_yazim | çöktü (MZ5) | 7/7 | TR «token adlarını» |
+| acilis_perf | 8/9 | 9/9 | dal ile çağrı arasına KARAR 97 yorumu girdi |
+
+Hiçbir nöbet gevşetilmedi; her mutasyon gerçek davranışı bozar (çoğunda tek giriş yerine bütün girişler sökülür, çünkü ürün ikinci bir yol kazanmış).
+
+**Açık kalan (bu dilimin dışı):** sk_manip M9 hâlâ `Server-tur14-kok` klasörüne bakıyor (klasör duruyor, geçiyor; silinirse aynı geçici kök yöntemi uygulanır).
+
+**Kanıt:** değişen 26 mutasyon dosyası sırayla koşuldu, hepsi %100 (tablo). Tam süit `tools/nobetler.sh` → ✅ 517 NÖBET, KIRMIZI YOK (keşfedilen 517 = koşan 517). **D1 recalc → 544-d** (orkestra kabulü; 544-b notundaki «D1 → 544-c» satırının yerini alır), 544-c inince açılır.
+
 ## 2026-11-01 · iOS sk-550-perf — 550 şerit perf ölçümü (sessiz pencere, orkestra 938ef051) · dal `sk-550-perf` (fe45d31d'den; 51f682d5'e rebase)
 
 - **Yöntem:** iOS sk f59ba7c3 Debug build + GEÇİCİ önizleme argümanı `-sk550_onizleme LONG` ve geçici XCUITest `testPerfKaydirma` (ikisi de commit'e GİRMEDİ), sim SK-550. `xctrace record --launch` Time Profiler 45 s; 15. sn'de XCUITest kaydırması; ana iş parçacığı CPU'su `ThreadCPUUsage` tablosundan, 15–45 s penceresi. Sıra: şeritli · şeritsiz · şeritli · şeritsiz; her koşudan önce 5 dk yük < 40 beklendi (23:42–00:07).

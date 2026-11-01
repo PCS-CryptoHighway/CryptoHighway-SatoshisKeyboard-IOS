@@ -62,7 +62,7 @@ def main():
 
     def md1():
         s = CB.read_text(encoding='utf-8')
-        eski = ".foregroundStyle(isEnabled ? bgColor : Color.colorSurfaceDark)"
+        eski = ".foregroundStyle(isEnabled ? bgColor : Color.rdlGirdi)"
         assert eski in s, "MD1 çıpa"; CB.write_text(s.replace(eski, ".foregroundStyle(bgColor)", 1), encoding='utf-8')
     adim("MD1 · CustomButton zemini isEnabled şeklini kaybeder", "Y1", md1)
 
