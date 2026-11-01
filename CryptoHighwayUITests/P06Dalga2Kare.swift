@@ -96,6 +96,30 @@ final class P06Dalga2Kare: XCTestCase {
         sleep(6)
         kaydet("\(on)-0-oynatici")
         // `bak`: süren seferin kare 3'ü — fark etiketine kaydırıp `SK_KOSU_SN` boyunca 45 sn'de bir çeker (dokunuş yok).
+        // `kapanis`: süren seferin sayaç bölgesi (başlık + sayaç + tablo başı) `SK_ARALIK_SN` (vars. 2) aralıkla `SK_KOSU_SN`
+        // boyunca — 00:00 → CLOSING → biten görünüm geçişi. Dokunuş yok; kare 3 kaybolunca son kareler biten görünümü gösterir.
+        if mod == "kapanis" {
+            let sayac = app.staticTexts.matching(NSPredicate(format: "label IN %@",
+                ["NEXT SLICE IN", "CAMPAIGN ENDS IN", "SIRADAKİ PARÇA", "SEFER BİTİŞİ"])).firstMatch
+            var n = 0
+            while !sayac.exists && n < 10 { kaydir(app); usleep(500_000); n += 1 }
+            if sayac.exists {
+                let h = app.windows.firstMatch.frame.height
+                var m = 0
+                while sayac.frame.minY > h * 0.35 && m < 6 { kaydir(app); usleep(500_000); m += 1 }
+            }
+            let sure = Int(env["SK_KOSU_SN"] ?? "") ?? 120
+            let aralik = UInt32(env["SK_ARALIK_SN"] ?? "") ?? 2
+            var t = 0
+            var i = 0
+            while t <= sure {
+                kaydet(String(format: "\(on)-6-%03d", i))
+                i += 1
+                sleep(aralik)
+                t += Int(aralik) + 1
+            }
+            return
+        }
         if mod == "bak" {
             let fark = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["SPREAD VS ALL NOW", "PARÇALI - HEPSİ ŞİMDİ"])).firstMatch
             let sure = Int(env["SK_KOSU_SN"] ?? "") ?? 300
@@ -208,4 +232,114 @@ final class P06Dalga2Kare: XCTestCase {
             i += 1
         }
     }
+
+    // MARK: - Kapanış kareleri (P06 kapanış denetimi; orkestra onayı: C'de TEK sefer)
+
+    /// Train › LESSONS › P06 kartı › oynatıcı; `dil` ile yeniden açar (hesaptan çıkış yok, yalnız dil argümanı).
+    private func p06Ac(_ dil: String) -> XCUIApplication? {
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil]
+        app.launch()
+        sleep(4)
+        let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+        guard train.waitForExistence(timeout: 20) else { return nil }
+        train.tap()
+        sleep(3)
+        let baslik = dil == "tr" ? "Planını seç" : "Pick your plan"
+        let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", baslik)).firstMatch
+        for deneme in 0..<3 {
+            let raylar = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+            if let ray = raylar.max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
+            var n = 0
+            while !kart.exists && n < 10 { kaydir(app); sleep(1); n += 1 }
+            if kart.exists { break }
+            for _ in 0..<4 { kaydir(app, yukari: false); usleep(300_000) }
+            print("=== P06 kapanış: kart yok, deneme \(deneme + 1) ===")
+        }
+        guard kart.exists else { return nil }
+        var k = 0
+        while kart.frame.minY > app.windows.firstMatch.frame.height * 0.55 && k < 8 { kaydir(app); sleep(1); k += 1 }
+        guard let t = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT", "CONTINUE", "DEVAM", "DEVAM ET"]))
+            .allElementsBoundByIndex.filter({ $0.frame.minY > kart.frame.minY }).min(by: { $0.frame.minY < $1.frame.minY }) else { return nil }
+        t.tap()
+        sleep(6)
+        return app
+    }
+
+    private func etiketeIn(_ app: XCUIApplication, _ adlar: [String], oran: CGFloat = 0.30) {
+        let e = app.staticTexts.matching(NSPredicate(format: "label IN %@", adlar)).firstMatch
+        for _ in 0..<4 { kaydir(app, yukari: false); usleep(300_000) }
+        var n = 0
+        while !e.exists && n < 12 { kaydir(app); usleep(500_000); n += 1 }
+        let h = app.windows.firstMatch.frame.height
+        // Son yerleşim küçük adımla (%10): büyük adım etiketi ekranın üstünden taşırıyordu (CLOSING karesi kaçtı).
+        let w = app.windows.firstMatch
+        let x = 4 / max(1, w.frame.width)
+        var m = 0
+        while e.exists && e.frame.minY > h * oran && m < 20 {
+            w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.60))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.50)))
+            usleep(400_000); m += 1
+        }
+        while e.exists && e.frame.minY < h * 0.10 && m < 26 {
+            w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.50))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.60)))
+            usleep(400_000); m += 1
+        }
+    }
+
+    func testKapanisTam() {
+        // 1 · EN: TEK sefer + kurulum + başlat + kare 3
+        guard let en = p06Ac("en") else { print("=== P06 kapanış ölçülemedi: EN oynatıcı yok ==="); return }
+        let kur = en.staticTexts.matching(NSPredicate(format: "label IN %@", ["SET UP YOUR CAMPAIGN"])).firstMatch
+        if !kur.waitForExistence(timeout: 3) {
+            var sefer = tus(en, ["START"])
+            if !sefer.exists { sefer = tus(en, ["START A NEW CAMPAIGN"]); goster(en, sefer) }
+            guard sefer.exists, sefer.isEnabled else { kaydet("kap-en-sefer-yok"); print("=== P06 kapanış ölçülemedi: sefer tuşu yok ==="); return }
+            print("=== P06 kapanış: TEK sefer açılıyor ===")
+            sefer.tap()
+            sleep(8)
+        }
+        guard kur.waitForExistence(timeout: 15) else { kaydet("kap-en-kurulum-yok"); print("=== P06 kapanış ölçülemedi: kurulum yok ==="); return }
+        _ = bas(en, ["$1,000.00"], "tutar")
+        _ = bas(en, ["4"], "parça")
+        _ = bas(en, ["1M"], "aralık")
+        _ = bas(en, ["SPREAD"], "seçim")
+        sleep(4)
+        let baslat = tus(en, ["START BOTH PLANS"])
+        guard goster(en, baslat), baslat.isEnabled else { kaydet("kap-en-baslat-kapali"); print("=== P06 kapanış ölçülemedi: START kapalı ==="); return }
+        print("=== P06 kapanış: iki plan başlıyor \(Date()) ===")
+        baslat.tap()
+        sleep(10)
+        etiketeIn(en, ["NEXT SLICE IN", "CAMPAIGN ENDS IN"])
+        kaydet("kap-en-1-kare3-ust")
+        kaydir(en); sleep(1)
+        kaydet("kap-en-1-kare3-alt")
+        en.terminate()
+        // 2 · TR: aynı tur, kare 3
+        if let tr = p06Ac("tr") {
+            etiketeIn(tr, ["SIRADAKİ PARÇA", "SEFER BİTİŞİ"])
+            kaydet("kap-tr-2-kare3-ust")
+            kaydir(tr); sleep(1)
+            kaydet("kap-tr-2-kare3-alt")
+            tr.terminate()
+        } else {
+            print("=== P06 kapanış: TR oynatıcı yok (ölçülemedi) ===")
+        }
+        // 3 · EN: sayaç bölgesi 2 sn aralıkla — 00:00 → CLOSING… → biten görünüm
+        guard let son = p06Ac("en") else { print("=== P06 kapanış ölçülemedi: EN ikinci açılış yok ==="); return }
+        etiketeIn(son, ["NEXT SLICE IN", "CAMPAIGN ENDS IN"], oran: 0.35)
+        let sayac = son.staticTexts.matching(NSPredicate(format: "label IN %@", ["NEXT SLICE IN", "CAMPAIGN ENDS IN"])).firstMatch
+        var bitti = 0
+        for i in 0..<150 {
+            kaydet(String(format: "kap-en-3-%03d", i))
+            if !sayac.exists { bitti += 1 }
+            if bitti >= 4 { break }
+            sleep(2)
+        }
+        for _ in 0..<4 { kaydir(son, yukari: false); usleep(300_000) }
+        etiketeIn(son, ["SCORECARD"], oran: 0.20)
+        kaydet("kap-en-4-biten")
+    }
+
 }
