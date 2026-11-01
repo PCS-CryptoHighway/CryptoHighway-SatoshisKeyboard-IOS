@@ -1,3 +1,7 @@
+## 2026-11-01 · iOS K2 — P02 kaydırma kökü: DisplayLink ve gradyan adayları elendi; mimari dilim ERTELENDİ (orkestra 938ef051) · dal `sk-543k-kaydirma`
+
+**Ürün kodu değişmedi; geçici ölçüm yaması geri alındı.** Sim SK-543 Debug, `-sk_otokaydir`, xctrace 30 s, pencere 09:19–09:30, replaced 1 → 1. app-own: sabit P02 21,6 · 29,5 · kaydırma 95,2 · 99,8 ms/s, hang 0. DisplayLink sürekli animasyon değil (sabitte 1,8–4,5; SwiftUI'nin güncelleme tiki, altında uygulama animasyonu yok); kart gradyanı CPU çizimi ürün izinde 0. Kök: kaydırma karesinde büyük attribute graph kirlenmesi (~33 ms/s) + tüm P02 stack'inin her karede render'ı. Orkestra kararı: hosting hücreli UIKit liste ertelendi; önce sonraki TF'de cihazda Hitches + elle his testi, bütçe cihazda da aşılırsa mimari dilim. Bulgu notu: `side-session-notes/local_938ef051…/k2-kaydirma-bulgu.md` (+ `k1-kaydirma-devir.md`).
+
 ## 2026-11-01 · iOS 544 dilim zinciri KAPANDI (544 · 544-b · 544-c · 544-d) · orkestra 938ef051
 
 - **İnişler:** 544 Train grafiği ders aralığında mum · 544-b ölçek fiyat çizgilerini kapsar (+d1 pazar kapısı ve pazar mumu) · 544-c 29 mutasyon çapası tazelendi, `sunucu_koku` mandalı 68 → 120 (ac152a41) · 544-d çizgi değişince ölçek aynı turda yeniden hesaplanır (46983750; Fable iniş denetimi `DENETIM-INIS-544d-2026-11-01.md` İNİŞ, D yok).
