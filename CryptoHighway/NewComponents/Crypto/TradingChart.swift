@@ -198,6 +198,11 @@ struct TradingChart: UIViewRepresentable {
             coordinator.seriTuru = seriTuru
             coordinator.applyMumRenkleri()
         }
+        // P06 d1 (KARAR 97): çizgi serisinin rengi de (OFFLINE solukluğu) değişince köprüye yazılır.
+        if case .cizgi = seriTuru, seriTuru != coordinator.seriTuru {
+            coordinator.seriTuru = seriTuru
+            coordinator.applyCizgiRengi()
+        }
         if hacim != coordinator.hacim {
             coordinator.hacim = hacim
             coordinator.hacmiUygula(candles)
@@ -492,6 +497,14 @@ struct TradingChart: UIViewRepresentable {
             opts.wickUpColor = ChartColor(rawValue: yukselen)
             opts.wickDownColor = ChartColor(rawValue: dusen)
             mumSerisi.applyOptions(options: opts)
+        }
+
+        /// P06 d1 · `.cizgi` rengi (OFFLINE'da soluk) — LineSeries rengi kurulumda bir kez yazılır, değişim burada.
+        func applyCizgiRengi() {
+            guard let cizgiSerisi, case .cizgi(let hex) = seriTuru else { return }
+            var opts = LineSeriesOptions()
+            opts.color = ChartColor(rawValue: hex)
+            cizgiSerisi.applyOptions(options: opts)
         }
 
         /// Hacim şeridi: bindirme ölçeği `hacim` grafiğin alt %20'si; ana fiyat

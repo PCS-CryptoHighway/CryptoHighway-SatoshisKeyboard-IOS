@@ -30,9 +30,13 @@ enum SKIkiPlan: String, CaseIterable, Identifiable {
         }
     }
 
+    /// «Karşılaştırma planı» rolü (§4 S3): tema jetonu `rdlMenekse` (= brandPurple, Keyboard kimliğiyle ortak);
+    /// rol defteri temiz kalsın diye adlandırılmış takma ad — tema değişmez.
+    static var karsilastirmaRengi: Color { .rdlMenekse }
+
     var renk: Color {
         switch self {
-        case .now: return .rdlMenekse
+        case .now: return Self.karsilastirmaRengi
         case .spread: return .rdlVeri
         }
     }
@@ -42,6 +46,9 @@ enum SKIkiPlan: String, CaseIterable, Identifiable {
 
 /// Pilot `.seg`: eşit genişlikte seçim çipleri; seçili = vurgu kenarı. `alt` = küçük ikinci satır (canlı fiyat).
 struct SKSegmentSecici<Deger: Hashable>: View {
+    /// Pilot `.seg button:disabled{opacity:.55}` (P06-Y012:17): kilitli grup görünür biçimde kilitli.
+    static var kilitliOpaklik: Double { 0.55 }
+
     struct Oge: Identifiable {
         let deger: Deger
         let ad: String
@@ -84,6 +91,7 @@ struct SKSegmentSecici<Deger: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .allowsHitTesting(acik)
+                .opacity(acik ? 1 : Self.kilitliOpaklik)
                 .accessibilityAddTraits(s ? .isSelected : [])
             }
         }

@@ -91,8 +91,14 @@ def main() -> int:
         if len(satir) != 5 or any(d != '"—"' for d in satir):
             y["Y4"].append(f"özet değerleri «—» değil: {satir}")
     d = dizesiz(kal) + dizesiz(par)
-    for m2 in re.finditer(r"\b(tutar|parca|aralik|FEE|ucret)\b\s*[-+*/%]=?(?!>)\s*[\w(]|[\w)]\s*[-+*/%]\s*\b(tutar|parca|FEE|ucret)\b", d):
-        y["Y4"].append(f"aritmetik `{m2.group(0)}`")
+    # d1 Z1: operand kökü genişledi (`Double(tutar ?? 0) * x` · `(parca ?? 1) * x` · `k.varsayilanTutar / x`) +
+    # ücret çarpanı ayrı yasa (`* fee` · `* FEE` · `0.001 *` — `tutarlar.map { Double($0) * fee }`).
+    KOK_AD = r"(?:tutar|parca|aralik|ucret|tutarlar|parcalar|varsayilanTutar|varsayilanParca)"
+    for desen in (rf"\b{KOK_AD}\b(?:\s*\?\?\s*[\w.]+)?\s*\)?\s*[-+*/%]=?(?!>)\s*[\w(.]",
+                  rf"[\w)]\s*[-+*/%]\s*(?:\w+\.)?\b{KOK_AD}\b",
+                  r"[*/]\s*(?:0\.001\b|fee\b|FEE\b)|\b(?:0\.001|fee|FEE)\s*[*/]"):
+        for m2 in re.finditer(desen, d):
+            y["Y4"].append(f"aritmetik `{m2.group(0)}`")
 
     # Y5 · gövde = Server şeması
     govde = set(re.findall(r'^\s*"(\w+)": \.(?:metin|sayi)\(', kal, re.M))
@@ -116,6 +122,10 @@ def main() -> int:
         y["Y6"].append("TradingChart `.cizgi` LineSeries kurmuyor")
     if "var seri: Seri = .mum\n" not in gra or "var mumSayisi: Int = SKTrainGrafigi.mumSayisi\n" not in gra:
         y["Y6"].append("SKTrainGrafigi varsayılanları beş dersle birebir değil")
+    # d1 D1 (KARAR 97): `.cizgi` rengi değişince (OFFLINE soluk) köprüye yazılır.
+    if ("if case .cizgi = seriTuru, seriTuru != coordinator.seriTuru {" not in tch or "coordinator.applyCizgiRengi()" not in tch
+            or not re.search(r"func applyCizgiRengi\(\) \{\n\s*guard let cizgiSerisi, case \.cizgi\(let hex\) = seriTuru else \{ return \}\n\s*var opts = LineSeriesOptions\(\)\n\s*opts\.color = ChartColor\(rawValue: hex\)\n\s*cizgiSerisi\.applyOptions", tch)):
+        y["Y6"].append("`.cizgi` OFFLINE rengi köprüye yazılmıyor (KARAR 97)")
     if "seriTuru: seri == .cizgi ? .cizgi(hex: renk.yukselen) : .mum(" not in gra:
         y["Y6"].append("SKTrainGrafigi `seri`yi TradingChart'a geçirmiyor")
 
@@ -125,8 +135,12 @@ def main() -> int:
             y["Y7"].append(f"tip adı P06'ya gömülü: {t}")
     if 'case now\n    case spread\n' not in par:
         y["Y7"].append("plan anahtarları now/spread değil")
-    if "case .now: return .rdlMenekse" not in par or "case .spread: return .rdlVeri" not in par:
-        y["Y7"].append("rol rengi now=menekşe / spread=veri değil")
+    if ("static var karsilastirmaRengi: Color { .rdlMenekse }" not in par or "case .now: return Self.karsilastirmaRengi" not in par
+            or "case .spread: return .rdlVeri" not in par):
+        y["Y7"].append("rol rengi now=karşılaştırma (menekşe) / spread=veri değil")
+    # d1 D2: kilitli segment görünür biçimde kilitli (pilot opacity .55), bileşen düzeyinde.
+    if ".opacity(acik ? 1 : Self.kilitliOpaklik)" not in par or "static var kilitliOpaklik: Double { 0.55 }" not in par:
+        y["Y7"].append("kilitli segment görsel kilit taşımıyor (pilot .55)")
 
     # Y8 · sözlük
     anahtarlar = set(re.findall(r'"(sk\.train\.(?:yayma|ikiplan)\.\w+)"', kal + par))

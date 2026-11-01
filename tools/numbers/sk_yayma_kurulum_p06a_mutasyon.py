@@ -25,6 +25,8 @@ PAR = "CryptoHighway/SK/Train/SKP06Parcalari.swift"
 GRA = "CryptoHighway/SK/Train/SKTrainGrafigi.swift"
 TCH = "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+BAS = "        mesgul = true\n"
 
 MUTANTLAR = [
     ("M1 TUTARLAR okunmuyor", KAL, 'liste("TUTARLAR")', 'liste("TUTARLARX")'),
@@ -41,8 +43,26 @@ MUTANTLAR = [
     ("M12 Train grafiği varsayılanı çizgi", GRA, "var seri: Seri = .mum\n", "var seri: Seri = .cizgi\n"),
     ("M13 Train grafiği varsayılan sayı", GRA, "var mumSayisi: Int = SKTrainGrafigi.mumSayisi\n", "var mumSayisi: Int = 24\n"),
     ("M14 tip adı P06'ya gömülü", PAR, "struct SKIkiPlanTablosu: View {", "struct SKP06Tablosu: View {"),
-    ("M15 rol rengi takas", PAR, "case .now: return .rdlMenekse", "case .now: return .rdlVeri"),
+    ("M15 rol rengi takas", PAR, "case .now: return Self.karsilastirmaRengi", "case .now: return .rdlVeri"),
     ("M16 TR anahtarı eksik", TR, '"sk.train.yayma.baslat" = ', '"sk.train.yayma.baslatX" = '),
+    # ── d1 Z1 · Y4 regex biçimleri ──
+    ("M17 Double(tutar ?? 0) * oran", KAL, BAS, BAS + "        let _ = Double(tutar ?? 0) * oran\n"),
+    ("M18 (parca ?? 1) * 2", KAL, BAS, BAS + "        let _ = (parca ?? 1) * 2\n"),
+    ("M19 k.varsayilanTutar / n", KAL, BAS, BAS + "        let _ = k.varsayilanTutar / n\n"),
+    ("M20 tutarlar.map { Double($0) * fee }", KAL, BAS, BAS + "        let _ = k.tutarlar.map { Double($0) * fee }\n"),
+    # ── d1 Z2 · kapsam ──
+    ("M21 START sebebi düştü", KAL, "sebep: kilitSebebi(durum),", "sebep: nil,"),
+    ("M22 kurulum aralığı sabit dışı", KAL, "SKTrainGrafikSunum.aralik(k.kurulumAraligi)", "SKTrainGrafikSunum.aralik(k.varsayilanAralik)"),
+    ("M23 seri TradingChart'a geçmiyor", GRA, "seriTuru: seri == .cizgi ? .cizgi(hex: renk.yukselen) : .mum(", "seriTuru: false ? .cizgi(hex: renk.yukselen) : .mum("),
+    ("M24 plan anahtarı adı", PAR, "    case now\n    case spread\n", "    case simdi\n    case spread\n"),
+    ("M25 EN anahtarı eksik", EN, '"sk.train.yayma.baslat" = ', '"sk.train.yayma.baslatX" = '),
+    ("M26 CFG_SYM okunmuyor", KAL, 'metin("CFG_SYM")', 'metin("CFG_SYMX")'),
+    ("M27 KUR_MUM_N okunmuyor", KAL, 'tam("KUR_MUM_N")', 'tam("KUR_MUM_NX")'),
+    # ── d1 D1 · D2 · N1 ──
+    ("M28 çizgi rengi köprüye yazılmıyor", TCH, "            coordinator.applyCizgiRengi()\n", ""),
+    ("M29 çizgi rengi uygulanmıyor", TCH, "            opts.color = ChartColor(rawValue: hex)\n", ""),
+    ("M30 kilitli segment görünmüyor", PAR, "                .opacity(acik ? 1 : Self.kilitliOpaklik)\n", ""),
+    ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 
 

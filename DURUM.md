@@ -5,6 +5,7 @@
 - **TR:** 20 yeni çift `sk.train.yayma.*` · `sk.train.ikiplan.*` — Onay 188. Pilot dışı: «FEE · EACH PLAN / ÜCRET · HER PLANDA», «Both plans are running. / İki plan da yürüyor.»; doktrin D5 (kilit dili) yüzünden pilot «START is locked / BAŞLAT kilitli» → «START waits / BAŞLAT bekliyor».
 - **Nöbet:** YENİ `sk_yayma_kurulum_p06a_guard` (Y1–Y8) + mutasyon 17/17; taban 517 → 518. Tam süit «✅ 518 NÖBET, KIRMIZI YOK» (Server kökü varsayılan; `SK_SUNUCU_WORKTREE=Server-542` ile `sk_i18n_ayna` 542'nin yeni `sk.train.zamanaYayma.olay.parca` anahtarını ister — S-P06'nın işi). Debug + Release build SUCCEEDED.
 - **Ölçülemedi:** sim karesi (pencere istenmedi), kare 2 ↔ pilot yan yana, perf.
+- **d1 (iniş denetimi `DENETIM-INIS-P06a-2026-11-01.md`: İNİŞ; D1 D2 Z1 Z2 N1):** **D1** `.cizgi` rengi değişince köprüye yazılır (`applyCizgiRengi`, OFFLINE soluk, KARAR 97) · **D2** `SKSegmentSecici` kilitliyken opaklık .55 (pilot `.seg button:disabled`), bileşen düzeyinde · **Z1** Y4 regex üç biçimi + ücret çarpanını yakalar · **Z2** kapsam mutantları (Y3 sebep · Y6 aralık + seri geçişi · Y7 anahtar · Y8 EN · Y1 CFG/KUR_MUM) · **N1** `SKIkiPlan.karsilastirmaRengi` (= `rdlMenekse`, tema değişmez). Mutasyon 17 → 32/32 · 544 38/38 · tam süit 518 yeşil · Debug + Release SUCCEEDED. Z3 («LAST 24H · 1H CANDLES» literal) Dalga 2'ye.
 
 ## 2026-11-01 · iOS R3 kapanış eksiği #1 — beş Train dersi (P01–P05) EN+TR ürün ↔ pilot yan yana · dal `sk-547b-nabiz` · orkestra 938ef051
 
