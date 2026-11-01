@@ -76,6 +76,22 @@ struct AmbientNabiz: View {
             .onAppear { AmbientGate.register(screenKey) }
             .onDisappear { AmbientGate.unregister(screenKey) }
             #endif
+            // 547-b d1: sürücünün o an atıp atmadığı deftere — eş (`AmbientNabizEsi`) bunu izler.
+            .onChange(of: nabizAcik, initial: true) { _, a in AmbientNabizDurumu.ortak.bildir(screenKey, atiyor: a) }
+            .onDisappear { AmbientNabizDurumu.ortak.bildir(screenKey, atiyor: false) }
+    }
+}
+
+/// Hangi sürücü (`screenKey`) şu an atıyor — 547-b d1 (iniş denetimi Z1, KARAR 97). Sürücü yalnız LIVE
+/// rozetinde kurulur; OFFLINE/CONNECTING'de rozet nabzı yok, eşi de atmaz (ekranın tek canlılık işareti
+/// bağlantı yokken durur — pilot `_zemin.css:75`). Yazan yalnız `AmbientNabiz`, okuyan yalnız eşler.
+final class AmbientNabizDurumu: ObservableObject {
+    static let ortak = AmbientNabizDurumu()
+    @Published private(set) var atan: Set<String> = []
+
+    func bildir(_ anahtar: String, atiyor: Bool) {
+        guard atan.contains(anahtar) != atiyor else { return }
+        if atiyor { atan.insert(anahtar) } else { atan.remove(anahtar) }
     }
 }
 

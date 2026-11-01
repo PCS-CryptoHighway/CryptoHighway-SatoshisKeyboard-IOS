@@ -11,10 +11,13 @@ import UIKit
 /// SÜRÜCÜNÜN EŞİ (547-b, 2026-11-01) — ekranın kayıtlı nabız sürücüsüyle (LIVE rozeti) AYNI `period`
 /// ve AYNI duvar saati fazında atan ikinci TÜKETİCİ. `AmbientGate` kaydı AÇMAZ (sürücü değil, eş):
 /// fazı `AmbientNabizGorunumu.nabizAnimasyonu` fabrikasından alır, zamanlayıcı ya da @State yok.
-/// Kapılar sürücünün beşlisi; kapalıyken animasyon kurulmaz, daire tam opak (pilotun statiği).
+/// Kapılar sürücünün beşlisi + SÜRÜCÜ ATIYOR (`AmbientNabizDurumu`, 547-b d1): rozet OFFLINE/CONNECTING'de
+/// nabız kurmaz, eş de atmaz. Kapalıyken animasyon kurulmaz, daire tam opak (pilotun statiği).
 /// Çizim: dolgu `renk × dolgu` + `cizgi` pt çerçeve; nabız bütün dairenin opaklığı `dip ↔ 1`.
 /// Tüketici: P01 açık tur dairesi (pilot `.dots i.o` · `@keyframes nabiz 1.4s{50%{opacity:.25}}`).
 struct AmbientNabizEsi: View {
+    /// İzlenen sürücünün `screenKey`i (ekranın kayıtlı nabzı).
+    let surucu: String
     let period: Double
     let renk: Color
     var dolgu: Double = 1
@@ -24,10 +27,12 @@ struct AmbientNabizEsi: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var onde = UIApplication.shared.applicationState == .active
     @State private var gorunur = false
+    @ObservedObject private var durum = AmbientNabizDurumu.ortak
 
-    /// Sürücünün beşlisi (`AmbientNabiz.nabizAcik`) — eş, sürücü atmıyorken atmaz.
+    /// Sürücünün beşlisi (`AmbientNabiz.nabizAcik`) + sürücü atıyor — eş, sürücü atmıyorken atmaz.
     private var nabizAcik: Bool {
         EffectsSettings.ambientOn && !reduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled && onde && gorunur
+            && durum.atan.contains(surucu)
     }
 
     var body: some View {

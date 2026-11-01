@@ -22,7 +22,7 @@ TPS = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 OYN = "CryptoHighway/SK/Train/SKDersOynatici.swift"
 ROZ = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
 TER = "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
-ES = "                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
+ES = "                    AmbientNabizEsi(surucu: \"train.oynatici.nabiz\", period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
 IZ = ES
 IKINCI = '                    AmbientBreath(screenKey: "train.p01.iz.nabiz", period: 1.4) { f in daire(iz).opacity(f) }\n' + ES
 IZINLI = '    "sk.klavye.karne",       # DEBUG karne kancası `-skKlavyeKademe`\n'
@@ -50,6 +50,12 @@ MUTANTLAR = [
      '                    AmbientNabiz(screenKey: "train.p01.iz.nabiz", period: 1.4, renk: .rdlVeri)\n' + ES)]),
     ("N13 eş Train dışında", [(TER, "SKCanliRozeti(durum: durum, nabiz: true)",
      "SKCanliRozeti(durum: durum, nabiz: true); AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri)")]),
+    # ── 547-b d1: eş sürücüsünü izler (OFFLINE'da atmaz) ──
+    ("N14 OFFLINE'da eş atar (eş kapısı sürücüyü okumuyor)", [("CryptoHighway/Utils/AmbientNabizEsi.swift",
+     "\n            && durum.atan.contains(surucu)\n", "\n")]),
+    ("N15 OFFLINE'da eş atar (sürücü deftere yazmıyor)", [("CryptoHighway/Utils/AmbientNabiz.swift",
+     "            .onChange(of: nabizAcik, initial: true) { _, a in AmbientNabizDurumu.ortak.bildir(screenKey, atiyor: a) }\n", "")]),
+    ("N16 eş başka sürücüyü izler", [(P01, 'surucu: "train.oynatici.nabiz"', 'surucu: "sk.terminal.canli"')]),
     ("N8 Terminal rozeti izinsiz varsayılan dışı anahtar", [(TER, "SKCanliRozeti(durum: durum, nabiz: true)",
      'SKCanliRozeti(durum: durum, nabiz: true, nabizAnahtari: "sk.terminal.ikinci")')]),
 ]

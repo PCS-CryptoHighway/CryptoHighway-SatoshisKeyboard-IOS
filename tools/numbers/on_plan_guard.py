@@ -75,7 +75,7 @@ ONDE = {
     "Utils/AmbientNabiz.swift": (r"private var nabizAcik: Bool \{[^}]*&& onde\s*&& gorunur\s*\}",
                                  r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}"),
     # 547-b (2026-11-01): sürücünün eşi (P01 açık tur dairesi) — aynı kapı beşlisi.
-    "Utils/AmbientNabizEsi.swift": (r"private var nabizAcik: Bool \{[^}]*&& onde\s*&& gorunur\s*\}",
+    "Utils/AmbientNabizEsi.swift": (r"private var nabizAcik: Bool \{[^}]*&& onde\s*&& gorunur\s*&& durum\.atan\.contains\(surucu\)\s*\}",
                                     r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}"),
     "View/Main/Terminal/TerminalCaravanView.swift": (r"private var tazelemeIzni: Bool \{\s*gorunur\s*&& onde\s*&& !showSearch",
                                                      r"\.onAppear \{ gorunur = true \}", r"\.onDisappear \{ gorunur = false \}",

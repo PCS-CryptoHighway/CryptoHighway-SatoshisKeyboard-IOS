@@ -14,13 +14,16 @@
 //
 //  ═══ NABIZ (`nabiz: true`) ═══════════════════════════════════════════════
 //  LIVE noktası M0'da `animate-pulse`. Ekranda EN FAZLA BİR rozet nabız
-//  taşır ve o nabız ekranın tek `AmbientBreath`idir (not §6 · `AmbientGate`
-//  DEBUG tekilliği). Bu, `AmbientBreath` başlığındaki *"Terminal'de bilerek
+//  taşır ve o nabız ekranın tek SÜRÜCÜSÜDÜR (not §6 · `AmbientGate` DEBUG
+//  tekilliği; 543-b'den beri Core Animation katmanı `AmbientNabiz`). Bu, `AmbientBreath` başlığındaki *"Terminal'de bilerek
 //  yok"* cümlesinin dürüst istisnasıdır: nefes dekor değil, VERİNİN canlı
 //  olduğunu söyler ve veri canlı değilken (CONNECTING/OFFLINE) hiç kurulmaz.
 //  543-b (2026-11-01, ölçüldü): nabız `AmbientNabiz` katman kipiyle çizilir —
 //  opaklık Core Animation'da, kare başına SwiftUI gövdesi ve `normalize` 0.
-//  Görünüm aynı: 6 pt `rdlVeri` nokta, opaklık 0.5 ↔ 1.0, 2 sn sinüs.
+//  Görünüm: 6 pt `rdlVeri` nokta, opaklık 0.5 ↔ 1.0, sinüs. Periyot `periyot`:
+//  Terminal 2,0 sn (M0) · Train 1,4 sn (`trainNabizPeriyodu`, pilot `@keyframes
+//  nabiz 1.4s`; P01 açık tur dairesi aynı periyotta eşi — `AmbientNabizEsi`,
+//  rozet atmıyorken o da atmaz; 547-b).
 //
 
 import SwiftUI

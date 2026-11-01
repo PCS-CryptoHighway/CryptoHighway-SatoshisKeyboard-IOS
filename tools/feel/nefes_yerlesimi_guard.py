@@ -42,7 +42,10 @@ bu, sahte kıtlık ile aynı sınıftan bir dürüstlük ihlalidir.
       P01 açık tur dairesi (`AmbientNabizEsi`, AmbientGate kaydı açmaz, fazı
       sürücünün fabrikasından). İkisi AYNI periyotta: rozet `periyot:` ve eşin
       `period:` ikisi de `SKCanliRozeti.trainNabizPeriyodu` (pilot iki nabzı da
-      `@keyframes nabiz 1.4s` ile sürer). Eş Train dışında kurulmaz.
+      `@keyframes nabiz 1.4s` ile sürer). Eş Train dışında kurulmaz. Eş SÜRÜCÜSÜNÜ
+      izler (547-b d1, KARAR 97): `surucu:` o ekranın sürücü anahtarıdır, eşin
+      kapısı `durum.atan.contains(surucu)` okur, sürücü (`AmbientNabiz`) atıp
+      atmadığını deftere yazar — rozet OFFLINE/CONNECTING'de nabız kurmaz, eş de atmaz.
 """
 import re
 import sys
@@ -86,6 +89,13 @@ EKRAN_TEK = {"CryptoHighway/SK/Train/": "train.oynatici.nabiz"}
 ES = re.compile(r"\bAmbientNabizEsi\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
 ORTAK_PERIYOT = "SKCanliRozeti.trainNabizPeriyodu"
 ES_EN_COK = 1
+ES_DOSYA = KAYNAK / "Utils/AmbientNabizEsi.swift"
+# 547-b d1: eş sürücüyü izler — eşin kapısı ve sürücünün defter yazımı (yorumsuz, boşluk sıkıştırılmış).
+ES_IZLER = {
+    ES_DOSYA: ("&& durum.atan.contains(surucu)", "@ObservedObject private var durum = AmbientNabizDurumu.ortak"),
+    KATMAN: (".onChange(of: nabizAcik, initial: true) { _, a in AmbientNabizDurumu.ortak.bildir(screenKey, atiyor: a) }",
+             ".onDisappear { AmbientNabizDurumu.ortak.bildir(screenKey, atiyor: false) }"),
+}
 
 # Yasak yüzeyler — dosya adıyla. Doktrin "top nav · tab bar · sheet'ler ·
 # scroll satırı · LFA tap zone" diyor; ölçülebilir çapası bu dosyalardır.
@@ -180,10 +190,13 @@ def main() -> int:
                                      % (goreli, s_, ORTAK_PERIYOT))
                 for m in ES.finditer(kod):
                     esler[kok].append("%s:%d" % (goreli, satir_no(m.start())))
+                    if f'surucu: "{EKRAN_TEK[kok]}"' not in m.group(1):
+                        ihlal.append("%s:%d — nabız eşi ekranın sürücüsünü izlemiyor (`surucu: \"%s\"` yok)"
+                                     % (goreli, satir_no(m.start()), EKRAN_TEK[kok]))
                     if not re.search(r"\bperiod:\s*" + re.escape(ORTAK_PERIYOT) + r"\b", m.group(1)):
                         ihlal.append("%s:%d — nabız eşi rozetle aynı periyotta değil (`period: %s` yok)"
                                      % (goreli, satir_no(m.start()), ORTAK_PERIYOT))
-        if not any(goreli.startswith(k) for k in EKRAN_TEK) and p.name != KATMAN.name:
+        if not any(goreli.startswith(k) for k in EKRAN_TEK) and p.name not in (KATMAN.name, ES_DOSYA.name):
             for m in ES.finditer(kod):
                 ihlal.append("%s:%d — nabız eşi kayıtlı tek-sürücü ekranı dışında" % (goreli, satir_no(m.start())))
         for m in CAGRI.finditer(kod):
@@ -212,6 +225,15 @@ def main() -> int:
                     "geri gelir — sürücünün var oluş sebebi buydu."
                     % (goreli, satir, anahtar, " · ".join(sorted(IZINLI))))
 
+    for dosya, parcalar in ES_IZLER.items():
+        if not dosya.is_file():
+            ihlal.append("%s yok — eşin sürücüyü izlemesi ölçülemiyor" % dosya.relative_to(KOK))
+            continue
+        duz_kod = re.sub(r"\s+", " ", kodu_ayikla(dosya.read_text(encoding="utf-8")))
+        for parca in parcalar:
+            if parca not in duz_kod:
+                ihlal.append("%s — eş sürücüyü izlemiyor (OFFLINE'da eş atar): `%s` yok"
+                             % (dosya.relative_to(KOK), parca))
     for ciftt, n in DEGISKEN_CAGRI.items():
         if degisken.get(ciftt, 0) != n:
             ihlal.append("değişkenli sürücü %s · `%s`: %d çağrı, kayıtlı %d"

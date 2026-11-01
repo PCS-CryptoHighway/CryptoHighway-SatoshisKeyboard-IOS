@@ -196,7 +196,7 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
         yasa["K"].append("P05 kartı SKP01 parçası çağırıyor (546 sınırı)")
     p = yorumsuz(parca)
     for ad, c in {
-        "açık daire rozetin eşi (ortak periyot, pilot dibi)": "if iz == .acik {\n                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n                                    dolgu: SKP01Sunum.acikDolgu, cizgi: 1, dip: SKP01Sunum.nabizEnAz)\n                        .frame(width: normalize(Self.cap), height: normalize(Self.cap))\n                } else {\n                    daire(iz)\n                }",
+        "açık daire rozetin eşi (ortak periyot, pilot dibi)": "if iz == .acik {\n                    AmbientNabizEsi(surucu: \"train.oynatici.nabiz\", period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n                                    dolgu: SKP01Sunum.acikDolgu, cizgi: 1, dip: SKP01Sunum.nabizEnAz)\n                        .frame(width: normalize(Self.cap), height: normalize(Self.cap))\n                } else {\n                    daire(iz)\n                }",
         "iz 14 pt": "static let cap: CGFloat = 14",
         "SL payı zarar %35": ".fill(SKTrainRolSunum.renk(.sl).opacity(0.35))",
         "TP payı amber %35": ".fill(SKTrainRolSunum.renk(.tp).opacity(0.35))",

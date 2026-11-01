@@ -29,7 +29,8 @@
 //  onun EŞİDİR (`AmbientNabizEsi`, 547-b): aynı periyot (`SKCanliRozeti
 //  .trainNabizPeriyodu` 1,4 s), aynı duvar saati fazı (`AmbientNabizGorunumu
 //  .nabizAnimasyonu`), Core Animation katmanı — kare başına SwiftUI işi yok, ikinci
-//  sürücü/kayıt yok. Kapılar sürücünün beşlisi; kapalıyken daire tam opak.
+//  sürücü/kayıt yok. Kapılar sürücünün beşlisi + rozet atıyor (OFFLINE/CONNECTING'de
+//  rozet nabzı yok → daire de statik, 547-b d1); kapalıyken daire tam opak.
 //
 //  ═══ SES ══════════════════════════════════════════════════════════════════
 //  Bu parçalar ses çalmaz: tur aç `action`/`tradeOpen` oynatıcının `turAc`ında,
@@ -185,7 +186,7 @@ struct SKP01TurIzi: View {
             // Açık daire LIVE rozetinin eşi: aynı periyot, aynı faz (HAREKET).
             ForEach(Array(izler.enumerated()), id: \.offset) { _, iz in
                 if iz == .acik {
-                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,
+                    AmbientNabizEsi(surucu: "train.oynatici.nabiz", period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,
                                     dolgu: SKP01Sunum.acikDolgu, cizgi: 1, dip: SKP01Sunum.nabizEnAz)
                         .frame(width: normalize(Self.cap), height: normalize(Self.cap))
                 } else {

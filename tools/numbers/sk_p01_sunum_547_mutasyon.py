@@ -25,7 +25,7 @@ PAR = "CryptoHighway/SK/Train/SKP01Parcalari.swift"
 TPS = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 ROZ = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
-ES = "                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
+ES = "                    AmbientNabizEsi(surucu: \"train.oynatici.nabiz\", period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
 
 MUTANTLAR = [
     # ── iz renk tablosu ──
@@ -45,6 +45,10 @@ MUTANTLAR = [
     ("M10 Train periyodu pilot dışı", ROZ, "static let trainNabizPeriyodu: Double = 1.4", "static let trainNabizPeriyodu: Double = 2.0"),
     ("M11 eş her dairede", PAR, "                if iz == .acik {\n", "                if true {\n"),
     ("M34 eş sürekli kare saatiyle", PAR, ES, "                    TimelineView(.animation) { _ in EmptyView() }\n" + ES),
+    ("M36 açık daire repeatForever (iniş Z2 — eski M9)", PAR, "                    daire(iz)\n",
+     "                    daire(iz).animation(.easeInOut(duration: 1.4).repeatForever(), value: iz)\n"),
+    ("M37 açık daire hareket kapılı opaklık (iniş Z2 — eski M11)", PAR, "                    daire(iz)\n",
+     "                    daire(iz).opacity(EffectsSettings.motionOn ? 0.6 : 1)\n"),
     ("M35 eş pilot dibini yok sayar", PAR, "cizgi: 1, dip: SKP01Sunum.nabizEnAz)", "cizgi: 1, dip: 0.5)"),
     # ── bilet ──
     ("M12 fiyat işareti kırpılmaz", PAR, "min(1, max(0, ($0 - sl) / w))", "($0 - sl) / w"),
