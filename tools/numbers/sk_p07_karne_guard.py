@@ -196,7 +196,7 @@ def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
             esit(f"TR tur1 {p['sembol']}", TR_TUR1[p["sembol"]], [p["makas"], p["puan"][0]] + [s["metin"] for s in p["satirlar"]])
     esit("TR tur1 özet", TR_OZET1, [[s["etiket"], s["metin"]] for s in tr1["ozet"]])
     esit("TR tur1 cümle", TR_CUMLE1, tr1["cumle"])
-    esit("TR tur1 başlık/dolum/kilit/tamam", ["Tur 1 · dolum", "DOLUM 23:01:09", "Tahmin 23:01:04 · dolum 3 sn sonraki defterden", "TUR 1/3 TAMAM"],
+    esit("TR tur1 başlık/dolum/kilit/tamam", ["Tur 1 · dolum", "DOLUM 23:01:09", "Tahmin 23:01:04 · dolum 3 sn sonraki emir defterinden", "TUR 1/3 TAMAM"],
          [tr1["baslik"], tr1["dolum"], tr1["kilit"], tr1["tamam"]])
     en1 = g["turlar"]["en"][0]
     esit("EN tur1 başlık/dolum/kilit/tamam", ["Round 1 · fill", "FILLED 23:01:09", "Guesses 23:01:04 · fill from the book 3 s later", "ROUND 1/3 DONE"],
@@ -216,7 +216,7 @@ def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
             if p["sembol"] in out:
                 gf, lv, be = p["satirlar"][0]["metin"], p["satirlar"][2]["metin"], p["satirlar"][5]["metin"]
                 esit(f"{dil} defter bitti {p['sembol']} gerçek «≥-…»", True, bool(re.search(r"→ ≥-", gf)))
-                esit(f"{dil} defter bitti {p['sembol']} BOOK OUT", True, lv.endswith(" · BOOK OUT" if dil == "en" else " · DEFTER BİTTİ"))
+                esit(f"{dil} defter bitti {p['sembol']} BOOK OUT", True, lv.endswith(" · BOOK OUT" if dil == "en" else " · EMİR DEFTERİ BİTTİ"))
                 esit(f"{dil} defter bitti {p['sembol']} başa baş «—»", "—", be)
                 esit(f"{dil} defter bitti {p['sembol']} LEVELS rolü zarar", ["zarar"], p["satirlar"][2]["roller"])
     # Pilot `u3` (:302): $100 ve üstü kuruşsuz (pilot vektörlerinde ≥ $100 yok; defter-bitti vakasının ATOM'u).

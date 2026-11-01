@@ -71,7 +71,7 @@ MUTANTLAR = [
     # ── P7 derinlik ──
     ("P7a LWC", KAL, "    private func turBasi(", "    private func lwc() -> some View { SKTrainGrafigi(sembol: \"BTC\", aralik: .m5) }\n\n    private func turBasi("),
     # ── P8 sözlük ──
-    ("P8a TR ara hâl yok", TR, '"sk.train.p07.okunuyor" = "DEFTER OKUNUYOR…";\n', ""),
+    ("P8a TR ara hâl yok", TR, '"sk.train.p07.okunuyor" = "EMİR DEFTERİ OKUNUYOR…";\n', ""),
     ("P8b EN ≠ kod", EN, '"sk.train.p07.kilitle" = "LOCK & SELL";', '"sk.train.p07.kilitle" = "LOCK";'),
     ("P8c sayı çoğulsuz", KAL, 'AppLocale.plural("sk.train.p07.tahminGir", String(g.sira.count), g.sira.count)',
      'String(format: AppLocale.t("sk.train.p07.kilitle", value: "LOCK & SELL"), String(g.sira.count))'),

@@ -5230,7 +5230,7 @@
 "sk.train.ikiplan.tutarBitis" = "tutar %1$@ · bitiş fiyatı %2$@";
 /* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.», «DEFTER OKUNUYOR…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-198-2026-11-01.md`, 20/20, DÜZELT 0) */
 "sk.train.p07.baslik" = "Her birinde %@ sat";
-"sk.train.p07.alt" = "Defterleri oku. Kaymayı tahmin et.";
+"sk.train.p07.alt" = "Emir defterlerini oku. Kaymayı tahmin et.";
 "sk.train.p07.merdivenNotu" = "Merdiven: ortanın altındaki alışlar · kesik: %@";
 "sk.train.p07.ipucu" = "Tahmin için grafiğe dokun ya da ▲▼ kullan.";
 "sk.train.p07.hacim" = "24SA HACİM";
@@ -5240,20 +5240,20 @@
 "sk.train.p07.dahaAz" = "daha az";
 "sk.train.p07.kilitle" = "KİLİTLE VE SAT";
 "sk.train.p07.satiliyor" = "SATILIYOR…";
-"sk.train.p07.cevrimdisi" = "ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.";
+"sk.train.p07.cevrimdisi" = "ÇEVRİMDIŞI: canlı emir defteri yok, KİLİTLE VE SAT bekliyor.";
 "sk.train.p07.cevrimdisiKisa" = "ÇEVRİMDIŞI";
-"sk.train.p07.sayac" = "DEFTERE SATIŞ";
-"sk.train.p07.sayacNotu" = "Dolum, kilitten sonraki defterle hesaplanır.";
-"sk.train.p07.okunuyor" = "DEFTER OKUNUYOR…";
+"sk.train.p07.sayac" = "EMİR DEFTERİNE SATIŞ";
+"sk.train.p07.sayacNotu" = "Dolum, kilitten sonraki emir defteriyle hesaplanır.";
+"sk.train.p07.okunuyor" = "EMİR DEFTERİ OKUNUYOR…";
 "sk.train.p07.oyna" = "TURU OYNA";
 "sk.train.p07.sonraki" = "SONRAKİ TUR";
 "sk.train.p07.void" = "Dolumda ÇEVRİMDIŞI · tur puanlanmadı";
 
-// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 BEKLİYOR.
+// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 ✅ (17 + 3 d1 «emir defteri», KARAR 57); d1 bayt Onay 203-ek BEKLİYOR.
 "sk.train.p07.karne.tahminGercek" = "TAHMİN → GERÇEK";
 "sk.train.p07.karne.sapma" = "SAPMA";
 "sk.train.p07.karne.kademe" = "YENEN KADEME";
-"sk.train.p07.karne.defterBitti" = "DEFTER BİTTİ";
+"sk.train.p07.karne.defterBitti" = "EMİR DEFTERİ BİTTİ";
 "sk.train.p07.karne.kaymaUcretToplam" = "KAYMA·ÜCRET·TOPLAM";
 "sk.train.p07.karne.turPuani" = "TUR PUANI";
 "sk.train.p07.karne.sira" = "SIRA";
@@ -5263,9 +5263,9 @@
 "sk.train.p07.karne.az" = "az";
 "sk.train.p07.karne.baslik" = "Tur %@ · dolum";
 "sk.train.p07.karne.dolum" = "DOLUM %@";
-"sk.train.p07.karne.kilit" = "Tahmin %1$@ · dolum %2$@ sn sonraki defterden";
+"sk.train.p07.karne.kilit" = "Tahmin %1$@ · dolum %2$@ sn sonraki emir defterinden";
 "sk.train.p07.karne.tamam" = "TUR %1$@/%2$@ TAMAM";
-"sk.train.p07.karne.izBaslik" = "Tahmin ve defter";
+"sk.train.p07.karne.izBaslik" = "Tahmin ve emir defteri";
 "sk.train.p07.karne.izTahmin" = "tahmin";
 "sk.train.p07.karne.izGercek" = "gerçek";
 "sk.train.p07.karne.toplamPuan" = "TOPLAM PUAN";

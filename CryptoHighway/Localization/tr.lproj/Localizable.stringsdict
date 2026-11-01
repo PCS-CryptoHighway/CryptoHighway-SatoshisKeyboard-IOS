@@ -1005,7 +1005,7 @@
 			<string>DENEME AKTİF · %1$@x%2$@ · %3$@/%4$@ TADIM KALDI</string>
 		</dict>
 	</dict>
-	<!-- I-P07b parite puan rozeti «%@ PTS» (pilot P07 kare 3): EN tekil/çoğul + TR tek biçim — TR Onay 203 BEKLİYOR -->
+	<!-- I-P07b parite puan rozeti «%@ PTS» (pilot P07 kare 3): EN tekil/çoğul + TR tek biçim — TR Onay 203 ✅ -->
 	<key>sk.train.p07.karne.puan</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
