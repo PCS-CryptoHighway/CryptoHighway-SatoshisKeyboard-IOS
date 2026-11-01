@@ -21,8 +21,8 @@
       },
       "beklenen": {
         "st": ["void", "eval", "wait"],
-        "en": ["S1: no price record for one minute. VOID, no points.", "R2 touched at $64,987.50. Scoring over the next 6 candles.", null],
-        "tr": ["S1: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "R2 $64.987,50 seviyesinde değdi. Sonraki 6 mumda puanlanıyor.", null]
+        "en": ["S1: no price record for one minute. VOID, no points.", "R2 touched at $64,988. Scoring over the next 6 candles.", null],
+        "tr": ["S1: bir dakikanın fiyat kaydı yok. VOID, puan yok.", "R2 $64.988 seviyesinde değdi. Sonraki 6 mumda puanlanıyor.", null]
       }
     },
     {
