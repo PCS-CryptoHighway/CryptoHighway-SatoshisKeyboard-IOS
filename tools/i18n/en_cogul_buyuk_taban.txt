@@ -29,7 +29,6 @@ Localizable | showcase.limit.count
 Localizable | sk.arcade.seri
 Localizable | sk.events.acikSayisi
 Localizable | sk.train.etiket.olcum
-Localizable | sk.train.kart.sure
 Localizable | sk.train.p02.kural.atr
 Localizable | sk.train.p03.ortHacim
 Localizable | sk.train.p03.puan

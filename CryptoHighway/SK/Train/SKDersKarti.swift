@@ -78,11 +78,13 @@ struct SKDersKarti: View {
         }
     }
 
-    /// `15DK MUM · 12 TUR` — süre yoksa `nil` (sefer kalıpla biter, KARAR 39).
+    /// `15DK MUM · 12 TUR` · EN `5M CANDLES · 1 ROUND` — süre yoksa `nil` (sefer kalıpla biter, KARAR 39).
+    /// Server çoğulu (`train:kart.sure_one/_other`, `i18n.cogul` p2 → ayna stringsdict `%3$#@n@`): üçüncü argüman
+    /// tur SAYISI (`Int`), çoğul biçimini o seçer. Ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1).
     static func sureMetni(_ sure: SKTrainSureDTO?) -> String? {
         guard let sure else { return nil }
-        return String(format: AppLocale.t("sk.train.kart.sure", value: "%1$@ CANDLES · %2$@ ROUNDS"),
-                      SKTrainZaman.aralik(sure.aralik), "\(sure.tur)")
+        return AppLocale.plural("sk.train.kart.sure", SKTrainZaman.aralik(sure.aralik),
+                                SKSayi.sayi(Double(sure.tur), hane: 0, dil: AppLocale.paraDili), sure.tur)
     }
 }
 

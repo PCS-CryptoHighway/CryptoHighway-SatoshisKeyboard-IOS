@@ -761,6 +761,22 @@
 			<string>%1$d seviye</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.sure</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ MUM · %2$@ TUR</string>
+			<key>other</key>
+			<string>%1$@ MUM · %2$@ TUR</string>
+		</dict>
+	</dict>
 	<key>sk.train.p02.olcum</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

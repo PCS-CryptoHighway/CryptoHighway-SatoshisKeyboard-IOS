@@ -147,8 +147,8 @@ struct SKTrainKoku: View {
             SKYuzeyDurumu(metin: d.vaat)
             HStack(spacing: normalizeWidth(8)) {
                 SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)
-                if let s = d.sure {
-                    Text(AppLocale.t("sk.train.kart.sure", s.aralik, TrueScale.exact(s.tur, dil: AppLocale.paraDili)))
+                if let s = SKDersKarti.sureMetni(d.sure) {
+                    Text(verbatim: s)
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
