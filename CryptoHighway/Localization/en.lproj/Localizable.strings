@@ -5381,11 +5381,9 @@
 "sk.train.ikiplan.bekleyenCumle" = "The sentence comes when your campaign ends, from both plans' real fills.";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Slice %1$@ / %2$@ bought at %3$@.";
-/* P06-PLAN §3 I-P06b — iki planlı karne (kare 4) etiketleri (pilot P06-Y012 :550-603 baytları; RANGE TR «GENİŞLİK» KARAR 57: pilotun «ARALIK»ı P06'da EVERY/aralık rolünde, `sk.train.yayma.aralik`): TR Onay 190 ONAY (orkestra 938ef051; DENETIM-TR-ONAY-190-2026-11-01.md, DÜZELT 0) */
-"sk.train.ikiplan.ortUcret" = "AVG + FEE";
+/* P06-PLAN §3 I-P06b — iki planlı karne (kare 4) etiketleri (pilot P06-Y012 :550-603 baytları; RANGE TR «GENİŞLİK» KARAR 57: pilotun «ARALIK»ı P06'da EVERY/aralık rolünde, `sk.train.yayma.aralik`): TR Onay 190 ONAY (orkestra 938ef051; DENETIM-TR-ONAY-190-2026-11-01.md, DÜZELT 0) · `ortUcret`/`net` 547'nin kare 3 bloğunda (aynı bayt, tek tanım) */
 "sk.train.ikiplan.sonDeger" = "FINAL VALUE";
 "sk.train.ikiplan.brut" = "GROSS P/L";
-"sk.train.ikiplan.net" = "NET P/L";
 "sk.train.ikiplan.basaBasHareketi" = "BREAK-EVEN MOVE";
 "sk.train.ikiplan.basaBasDolar" = "BREAK-EVEN · $";
 "sk.train.ikiplan.enKotu" = "WORST MOMENT";
