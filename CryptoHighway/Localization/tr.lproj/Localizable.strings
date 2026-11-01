@@ -5194,6 +5194,24 @@
 "sk.train.yayma.birim.saatler" = "%@ SAAT";
 "sk.train.yayma.birim.gun" = "%@ GÜN";
 "sk.train.yayma.birim.gunler" = "%@ GÜN";
+/* P06-PLAN §3 I-P06a Dalga 2 — kare 3 canlı sefer (pilot P06-Y012 :115-133 · :484-528 baytları; «ÜCRET» tek etiket pilot `feeAd()` yerine): TR Onay 190 (orkestra 938ef051; tablo satır adları I-P06b 546 ile ortak) */
+"sk.train.ikiplan.ortUcret" = "ORT. + ÜCRET";
+"sk.train.ikiplan.nakit" = "NAKİT";
+"sk.train.ikiplan.deger" = "DEĞER";
+"sk.train.ikiplan.ucret" = "ÜCRET";
+"sk.train.ikiplan.net" = "NET K/Z";
+"sk.train.ikiplan.enKotuKisa" = "EN KÖTÜ";
+"sk.train.ikiplan.fark" = "PARÇALI - HEPSİ ŞİMDİ";
+"sk.train.ikiplan.bastanBeri" = "BAŞTAN BERİ";
+"sk.train.ikiplan.siradaki" = "SIRADAKİ PARÇA";
+"sk.train.ikiplan.bitiseKalan" = "SEFER BİTİŞİ";
+"sk.train.ikiplan.parcaNN" = "PARÇA %1$@ / %2$@";
+"sk.train.ikiplan.canli" = "CANLI %@";
+"sk.train.ikiplan.birak" = "SEFERİ BIRAK";
+"sk.train.ikiplan.tekrarBas" = "TEKRAR BAS";
+"sk.train.ikiplan.biter" = "Biter %@";
+"sk.train.ikiplan.gun" = "%1$@g %2$@";
+"sk.train.ikiplan.bekleyenCumle" = "Cümle seferin bitince, iki planın gerçek dolumlarıyla gelir.";
 /* S-P06 (Server 542 `train:zamanaYayma.olay.parca`) aynası — parça dolum olayı: TR Onay 189 (orkestra 938ef051) */
 "sk.train.zamanaYayma.olay.parca" = "Parça %1$@ / %2$@ %3$@ fiyatından alındı.";
 

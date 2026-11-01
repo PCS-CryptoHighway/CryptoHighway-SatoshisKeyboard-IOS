@@ -147,6 +147,48 @@ struct SKIkiPlanTablosu: View {
     }
 }
 
+// MARK: - Saf sunum (biçim; hesap yok)
+
+enum SKIkiPlanSunum {
+    /// Pilot `sure(ms)`: `6d 23:59:59` · TR `6g 23:59:59`; gün yoksa `23:59:59`; negatif 0. Kalan ms sunucunun
+    /// anından cihaz saatine (gösterim; para değil).
+    static func sure(_ ms: Double) -> String {
+        let s = ms.isFinite ? max(0, Int((ms / 1_000).rounded(.down))) : 0
+        let g = s / 86_400, sa = s % 86_400 / 3_600, dk = s % 3_600 / 60, sn = s % 60
+        let saat = String(format: "%02d:%02d:%02d", sa, dk, sn)
+        return g > 0 ? String(format: AppLocale.t("sk.train.ikiplan.gun", value: "%1$@d %2$@"), "\(g)", saat) : saat
+    }
+
+    /// Sayaç etiketi + bitiş/sıradaki an: parça kaldıysa SIRADAKİ PARÇA (`siradakiParcaMs`), yoksa SEFER BİTİŞİ.
+    static func sayac(_ g: SKTrainZamanaYaymaGorunurDurumu) -> (etiket: String, hedefMs: Double) {
+        if let s = g.siradakiParcaMs {
+            return (AppLocale.t("sk.train.ikiplan.siradaki", value: "NEXT SLICE IN"), s)
+        }
+        return (AppLocale.t("sk.train.ikiplan.bitiseKalan", value: "CAMPAIGN ENDS IN"), g.planBitisMs)
+    }
+
+    /// Kare 3 tablo satırları — her hücre sunucunun değeri, biçim burada; değer yoksa «—».
+    static func satirlar(_ g: SKTrainZamanaYaymaGorunurDurumu, dil: SKParaDili) -> [SKIkiPlanTablosu.Satir] {
+        guard let a = g.planlar["now"], let b = g.planlar["spread"] else { return [] }
+        let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)
+        func usd(_ x: Double?) -> String { x.map { SKSanalDolar.metin($0, dil: dil) } ?? "—" }
+        func pnl(_ x: Double?) -> String { x.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—" }
+        func renk(_ x: Double?) -> Color { x.map { skParaYonRengi($0) } ?? .rdlSoluk }
+        return [
+            .init(etiket: AppLocale.t("sk.train.ikiplan.ortUcret", value: "AVG + FEE"),
+                  simdi: SKSanalDolar.fiyat(a.ort, dil: dil), parcali: SKSanalDolar.fiyat(b.ort, dil: dil)),
+            .init(etiket: sembol, simdi: SKSayi.sayi(a.adet, hane: 6, dil: dil), parcali: SKSayi.sayi(b.adet, hane: 6, dil: dil)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.nakit", value: "CASH"), simdi: usd(a.nakit), parcali: usd(b.nakit)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.deger", value: "VALUE"), simdi: usd(a.deger), parcali: usd(b.deger)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.ucret", value: "FEE"), simdi: usd(a.ucret), parcali: usd(b.ucret)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.net", value: "NET P/L"), simdi: pnl(a.net), parcali: pnl(b.net),
+                  simdiRengi: renk(a.net), parcaliRengi: renk(b.net)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.enKotuKisa", value: "WORST"), simdi: pnl(a.enKotu), parcali: pnl(b.enKotu),
+                  simdiRengi: renk(a.enKotu), parcaliRengi: renk(b.enKotu)),
+        ]
+    }
+}
+
 // MARK: - Koşu grafiği
 
 /// Pilot «BAŞTAN BERİ»: fiyat yolu (çizgi) + iki planın ortalama çizgisi + parça noktaları. Ortalamalar ve
@@ -158,9 +200,15 @@ struct SKIkiPlanKosuGrafigi: View {
     var simdiOrtalama: Double? = nil
     var parcaliOrtalama: Double? = nil
     var parcalar: [SKTrainNoktasi] = []
+    /// Sunucunun yol başlangıcı (S1 `grafik.baslangicMs`); `nil` = son mumlar.
+    var baslangicMs: Int? = nil
+
+    /// Yol penceresi: başlangıçtan en çok bu kadar mum (sunucu aralığı planın süresine göre seçer, S1).
+    static let yolMumSayisi = 500
 
     var body: some View {
-        SKTrainGrafigi(sembol: sembol, aralik: aralik, cizgiler: cizgiler, noktalar: parcalar, seri: .cizgi)
+        SKTrainGrafigi(sembol: sembol, aralik: aralik, cizgiler: cizgiler, noktalar: parcalar, seri: .cizgi,
+                       mumSayisi: Self.yolMumSayisi, baslangicMs: baslangicMs)
     }
 
     private var cizgiler: [SKFiyatCizgisi] {

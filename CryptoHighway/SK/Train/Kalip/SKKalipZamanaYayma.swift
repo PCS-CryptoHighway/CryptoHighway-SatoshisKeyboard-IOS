@@ -31,6 +31,9 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
     @State private var onde = UIApplication.shared.applicationState == .active
     /// d1 Z2: segment dokunuşları peş peşe gelirse tek istek (son seçim).
     static let onizlemeErtelemesi: Duration = .milliseconds(400)
+    /// LEAVE CAMPAIGN çift dokunuş: ilk dokunuş «TAP AGAIN», `birakOnaySuresi` içinde ikincisi bırakır.
+    @State private var birakOnay = false
+    static let birakOnaySuresi: TimeInterval = 3
 
     /// Önizleme ritmi: seçim değişince hemen, sonra 15 sn'de bir (Server önizleme sınırının altında).
     static let onizlemeAraligi: TimeInterval = 15
@@ -43,10 +46,102 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
 
     var body: some View {
         if let k = SKYaymaKurulumu(baglam.ders.sabitler) {
-            kurulum(k)
+            if let t = baglam.tur, t.durum == .acik || t.durum == .bekliyor,
+               let g = SKTrainZamanaYaymaGorunurDurumu(t.gorunurDurum) {
+                canliSefer(g, tur: t)
+            } else {
+                kurulum(k)
+            }
         } else {
             SKKalipIskeleti()
         }
+    }
+
+    // MARK: - Kare 3 · canlı sefer (S-P06 `gorunurDurum`; tablo · fark · sayaç · PARÇA n/N yalnız sunucudan)
+
+    private func canliSefer(_ g: SKTrainZamanaYaymaGorunurDurumu, tur: SKTrainTurDTO) -> some View {
+        let dil = AppLocale.paraDili
+        let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)
+        let sayac = SKIkiPlanSunum.sayac(g)
+        return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            HStack {
+                Text(verbatim: [sembol, SKSanalDolar.metin(Double(g.plan.tutar), dil: dil),
+                                [String(g.plan.parca), SKTrainZaman.aralik(g.plan.aralik)].joined(separator: " × ")].joined(separator: " · "))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+                SKRozet(metin: String(format: AppLocale.t("sk.train.ikiplan.parcaNN", value: "SLICE %1$@ / %2$@"),
+                                      String(g.parca), String(g.toplamParca)), renk: .rdlVeri)
+            }
+            HStack(alignment: .top) {
+                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: sayac.hedefMs / 1_000))) { an in
+                    let kalanMs = sayac.hedefMs - an.date.timeIntervalSince1970 * 1_000
+                    VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                        Text(verbatim: sayac.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        Text(verbatim: SKIkiPlanSunum.sure(kalanMs))
+                            .rdlYazi(.buyukDeger).monospacedDigit()
+                            .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()
+                    }
+                }
+                Spacer(minLength: normalizeWidth(8))
+                VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
+                    Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.canli", value: "LIVE %@"), sembol))
+                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    Text(verbatim: g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—")
+                        .rdlYazi(.buyukDeger).monospacedDigit()
+                        .foregroundStyle(g.canli == nil ? Color.rdlSoluk : Color.rdlVeri).skTekSatir()
+                }
+            }
+            SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, dil: dil), secim: SKIkiPlan(rawValue: g.plan.secim))
+            HStack {
+                Text(verbatim: AppLocale.t("sk.train.ikiplan.fark", value: "SPREAD VS ALL NOW"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+                Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—")
+                    .rdlYazi(.buyukDeger).monospacedDigit()
+                    .foregroundStyle(g.fark.map { skParaYonRengi($0) } ?? Color.rdlSoluk)
+                    .skTekSatir()
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                Text(verbatim: AppLocale.t("sk.train.ikiplan.bastanBeri", value: "SINCE START"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                SKIkiPlanKosuGrafigi(sembol: sembol, aralik: g.grafik.aralik,
+                                     simdiOrtalama: g.planlar["now"]?.ort, parcaliOrtalama: g.planlar["spread"]?.ort,
+                                     parcalar: (g.dolumlar["spread"] ?? []).enumerated().map { i, d in
+                                         SKTrainNoktasi(id: "ikiplan.parca.\(i)", zamanSn: d.zamanMs / 1_000, fiyat: d.fiyat,
+                                                        renkHex: SKTemaHex.veri)
+                                     },
+                                     baslangicMs: Int(g.grafik.baslangicMs))
+            }
+            HStack {
+                Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.biter", value: "Ends %@"), Self.an(Int(g.planBitisMs), dil: dil)))
+                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+                SKAksiyonTusu(etiket: birakOnay ? AppLocale.t("sk.train.ikiplan.tekrarBas", value: "TAP AGAIN")
+                                                : AppLocale.t("sk.train.ikiplan.birak", value: "LEAVE CAMPAIGN"),
+                              renk: .rdlZarar, bicim: .tus(golge: 4), basildi: { Task { await birak(tur) } })
+            }
+            if let h = kararHatasi {
+                SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
+            }
+            SKKarakterSatiri(metin: AppLocale.t("sk.train.ikiplan.bekleyenCumle",
+                                                value: "The sentence comes when your campaign ends, from both plans' real fills."))
+        }
+    }
+
+    /// Pilot `run-birak`: ilk dokunuş onay ister; süre içinde ikincisi `POST /tur/:id/karar {eylem:'birak'}` →
+    /// sunucu VOID (`BIRAKILDI`); sefer açık kalır, kurulum yeniden çizilir.
+    private func birak(_ tur: SKTrainTurDTO) async {
+        guard !mesgul else { return }
+        guard birakOnay else {
+            birakOnay = true
+            try? await Task.sleep(for: .seconds(Self.birakOnaySuresi))
+            birakOnay = false
+            return
+        }
+        mesgul = true
+        birakOnay = false
+        kararHatasi = await baglam.kararVer(tur.id, ["eylem": .metin("birak")])
+        mesgul = false
     }
 
     // MARK: - Kare 2 · plan kurulumu

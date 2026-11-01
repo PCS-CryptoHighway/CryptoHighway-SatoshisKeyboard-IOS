@@ -26,7 +26,7 @@ GRA = "CryptoHighway/SK/Train/SKTrainGrafigi.swift"
 TCH = "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
-BAS = "        mesgul = true\n"
+BAS = "        guard !mesgul, let secim else { return }\n        mesgul = true\n"
 
 MUTANTLAR = [
     ("M1 TUTARLAR okunmuyor", KAL, 'liste("TUTARLAR")', 'liste("TUTARLARX")'),
@@ -38,7 +38,7 @@ MUTANTLAR = [
     ("M7 özet istemcide hesaplar", KAL, "SKSanalDolar.metin($0.parcaUsd, dil: dil)", "SKSanalDolar.metin(Double($0.plan.tutar) / Double($0.plan.parca), dil: dil)"),
     ("M8 gövde alanı eksik", KAL, '            "aralik": .metin(aralik ?? k.varsayilanAralik),\n', ""),
     ("M9 kurulum grafiği 40 mum", KAL, "mumSayisi: k.kurulumMumSayisi)", "mumSayisi: 40)"),
-    ("M10 koşu grafiği mum", PAR, "noktalar: parcalar, seri: .cizgi)", "noktalar: parcalar, seri: .mum)"),
+    ("M10 koşu grafiği mum", PAR, "noktalar: parcalar, seri: .cizgi,", "noktalar: parcalar, seri: .mum,"),
     ("M11 TradingChart çizgi alan kurar", TCH, "cizgiSerisi = lightweightCharts.addLineSeries(", "cizgiSerisi = nil; _ = lightweightCharts.addLineSeries("),
     ("M12 Train grafiği varsayılanı çizgi", GRA, "var seri: Seri = .mum\n", "var seri: Seri = .cizgi\n"),
     ("M13 Train grafiği varsayılan sayı", GRA, "var mumSayisi: Int = SKTrainGrafigi.mumSayisi\n", "var mumSayisi: Int = 24\n"),
@@ -78,6 +78,15 @@ MUTANTLAR = [
     ("M45 Z4 takvim kısa biçim", KAL, "Self.aralikUzun($0.plan.aralik, dil: dil)", "SKTrainZaman.aralik($0.plan.aralik)"),
     ("M35 hesap interpolasyonda", KAL, "Self.aralikUzun($0.plan.aralik, dil: dil))", "\"\\\\($0.plan.parca * 2)\")"),
     ("M34 sorgu adı n", "CryptoHighway/SK/Train/SKTrainServisi.swift", 'URLQueryItem(name: "parca", value: String(parca))', 'URLQueryItem(name: "n", value: String(parca))'),
+    # ── Dalga 2 · kare 3 ──
+    ("K1 BIRAK eylem adı", KAL, '["eylem": .metin("birak")]', '["eylem": .metin("cik")]'),
+    ("K2 BIRAK tek dokunuş", KAL, "        guard birakOnay else {\n            birakOnay = true\n", "        guard true else {\n            birakOnay = true\n"),
+    ("K3 grafik aralığı istemcide", KAL, "aralik: g.grafik.aralik,", "aralik: g.plan.aralik,"),
+    ("K4 grafik başlangıcı yok", KAL, "baslangicMs: Int(g.grafik.baslangicMs))", "baslangicMs: nil)"),
+    ("K5 klines başlangıç düştü", GRA, "limit: mumSayisi, baslangicMs: baslangicMs)", "limit: mumSayisi)"),
+    ("K6 fark istemcide", KAL, "Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")", "Text(verbatim: g.planlar[\"spread\"]?.net.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")"),
+    ("K7 PARÇA n dolumdan", KAL, "String(g.parca), String(g.toplamParca)", "String(g.dolumlar[\"spread\"]?.count ?? 0), String(g.toplamParca)"),
+    ("K8 sayaç istemci saati", PAR, "if let s = g.siradakiParcaMs {", "if let s = Optional(g.baslangicMs) {"),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 

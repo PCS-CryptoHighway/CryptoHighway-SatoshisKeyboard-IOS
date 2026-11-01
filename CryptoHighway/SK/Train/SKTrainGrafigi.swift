@@ -84,6 +84,8 @@ struct SKTrainGrafigi: View {
     /// Okunan / tutulan mum sayısı; varsayılan `Self.mumSayisi` (beş ders birebir). Kurulum grafiği
     /// sunucunun `KUR_MUM_N` sabitini verir.
     var mumSayisi: Int = SKTrainGrafigi.mumSayisi
+    /// S1 (P06-PLAN §4): koşu grafiği sunucunun başlangıç anından (`klines(startTime)`); `nil` = son `mumSayisi` mum (beş ders).
+    var baslangicMs: Int? = nil
 
     enum Seri: Equatable { case mum, cizgi }
 
@@ -119,7 +121,7 @@ struct SKTrainGrafigi: View {
     static let zamanEkseniPayi: CGFloat = normalizeHeight(32)
 
     private var etkin: Bool { gorunur && onde }
-    private var anahtar: String { "\(sembol)|\(aralik ?? "")" }
+    private var anahtar: String { "\(sembol)|\(aralik ?? "")|\(baslangicMs.map(String.init) ?? "")" }
     private var aktifCevirici: SKGrafikCevirici { cevirici ?? kendiCevirici }
     /// Brif 549 (canlı pencere 22:47 · P03 sekme geçişi): sembol değiştiği renderda `mumlar` hâlâ ESKİ sembolündür;
     /// `TradingChart` keyChanged'i eski mumlarla `setData` yapıp yeni sembolü «yüklendi» sayıyordu → yeni mumlar aynı
@@ -310,7 +312,7 @@ struct SKTrainGrafigi: View {
         }
         let istenen = anahtar
         do {
-            let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: mumSayisi)
+            let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: mumSayisi, baslangicMs: baslangicMs)
             let yeni: [Candle] = ham.compactMap { m in
                 guard let s = SKTrainGrafikSunum.mum(acilisMs: m.openTime, open: m.open, high: m.high, low: m.low,
                                                      close: m.close, hacim: m.volume, kapanisMs: m.closeTime) else { return nil }

@@ -48,7 +48,7 @@ def dizesiz(k: str) -> str:
 
 
 def main() -> int:
-    y: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8", "Y10")}
+    y: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2", "Y3", "Y4", "Y5", "Y6", "Y7", "Y8", "Y9", "Y10")}
     try:
         kal, par, gra, tch = (p.read_text(encoding="utf-8") for p in (KAL, PAR, GRA, TCH))
         en, tr = EN.read_text(encoding="utf-8"), TR.read_text(encoding="utf-8")
@@ -143,7 +143,7 @@ def main() -> int:
     # Y6 · grafik
     if "mumSayisi: k.kurulumMumSayisi)" not in kal or "SKTrainGrafikSunum.aralik(k.kurulumAraligi)" not in kal:
         y["Y6"].append("kurulum grafiği sunucu sabitine bağlı değil")
-    if "noktalar: parcalar, seri: .cizgi)" not in par:
+    if "noktalar: parcalar, seri: .cizgi," not in par:
         y["Y6"].append("koşu grafiği `.cizgi` değil")
     if "case cizgi(hex: String)" not in tch or not re.search(r"case \.cizgi\(let hex\):\n\s*cizgiSerisi = lightweightCharts\.addLineSeries\(", tch):
         y["Y6"].append("TradingChart `.cizgi` LineSeries kurmuyor")
@@ -183,6 +183,23 @@ def main() -> int:
     ):
         if parca not in kal:
             y["Y10"].append(neden)
+    # Y9 · kare 3 (Dalga 2): yalnız `gorunurDurum`; grafik aralığı/başlangıcı sunucudan (S1); BIRAK çift dokunuş.
+    for parca, neden in (
+        ("let g = SKTrainZamanaYaymaGorunurDurumu(t.gorunurDurum)", "kare 3 görünür durumdan doğmuyor"),
+        ("SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, dil: dil), secim: SKIkiPlan(rawValue: g.plan.secim))", "tablo sunucunun satırlarından değil"),
+        ("Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")", "fark sunucunun `fark`ından değil"),
+        ("String(g.parca), String(g.toplamParca)", "PARÇA n/N sunucudan değil"),
+        ("SKIkiPlanKosuGrafigi(sembol: sembol, aralik: g.grafik.aralik,", "koşu grafiği aralığı sunucudan değil (S1)"),
+        ("baslangicMs: Int(g.grafik.baslangicMs))", "koşu grafiği başlangıcı sunucudan değil (S1)"),
+        ('kararHatasi = await baglam.kararVer(tur.id, ["eylem": .metin("birak")])', "BIRAK `eylem: birak` göndermiyor"),
+        ("        guard birakOnay else {\n            birakOnay = true\n", "BIRAK tek dokunuşla gidiyor"),
+    ):
+        if parca not in kal:
+            y["Y9"].append(neden)
+    if "let s = g.siradakiParcaMs {" not in par or "return (AppLocale.t(\"sk.train.ikiplan.bitiseKalan\", value: \"CAMPAIGN ENDS IN\"), g.planBitisMs)" not in par:
+        y["Y9"].append("sayaç sunucunun `siradakiParcaMs`/`planBitisMs` anından değil")
+    if "var baslangicMs: Int? = nil\n" not in gra or "limit: mumSayisi, baslangicMs: baslangicMs)" not in gra:
+        y["Y9"].append("SKTrainGrafigi başlangıcı klines'a geçmiyor (varsayılan nil = beş ders birebir)")
 
     # Y8 · sözlük
     anahtarlar = set(re.findall(r'"(sk\.train\.(?:yayma|ikiplan)\.\w+)"', kal + par))
@@ -190,8 +207,8 @@ def main() -> int:
         for ad, k in (("EN", en), ("TR", tr)):
             if not re.search(rf'^"{re.escape(a)}" = "', k, re.M):
                 y["Y8"].append(f"{a} {ad}'de yok")
-    if len(anahtarlar) < 20:
-        y["Y8"].append(f"anahtar sayısı {len(anahtarlar)} < 20")
+    if len(anahtarlar) < 37:
+        y["Y8"].append(f"anahtar sayısı {len(anahtarlar)} < 37")
 
     kirmizi = [f"   · {k} · {m}" for k, v in y.items() for m in v]
     if kirmizi:
@@ -200,7 +217,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_yayma_kurulum_p06a: Y1 {len(SABITLER)} sabit · 4 segment · gömülü 0 · Y2 seçim zorunlu · Y3 OFFLINE kilit · "
           f"Y4 özet 5 satır önizlemeden · bayat 0 · hesap 0 · Y5 gövde {len(govde)} = Server · Y6 kurulum KUR_MUM · koşu .cizgi · varsayılan birebir · "
-          f"Y7 ortak ad · rol · Y8 sözlük {len(anahtarlar)} × EN/TR")
+          f"Y7 ortak ad · rol · Y8 sözlük {len(anahtarlar)} × EN/TR · Y9 kare 3 sunucudan · S1 · BIRAK çift dokunuş")
     return 0
 
 

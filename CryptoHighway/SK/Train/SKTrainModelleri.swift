@@ -676,6 +676,101 @@ struct SKTrainP02GorunurDurumu: Equatable {
 /// sunucu sayıları. `canli` ya da `atr` null → `plan` ve `secenekler` null (dürüst
 /// OFFLINE satırı; istemci fiyat uydurmaz). `secenekler` kaydırıcının her adımının
 /// çizgi fiyatı: −/+ basışında istek atılmaz, çizgi buradan seçilir.
+/// `ZamanaYaymaGorunurDurumSemasi` (S-P06) — `TurDto.gorunurDurum`, kalıp zamana-yayma (pilot kare 3). Sayılar sunucunun
+/// (`zamanaYaymaAnlik`, canlı fiyatıyla); istemci hesaplamaz (KARAR 61). Canlı fiyat yoksa ya da tur bittiyse `canli`,
+/// `deger`/`net` ve `fark` `nil` (iskelet aynı). `siradakiParcaMs` hepsi alınınca `nil`. Çözülemezse `nil` (uydurma yok).
+struct SKTrainZamanaYaymaGorunurDurumu: Equatable {
+    struct Plan: Equatable {
+        let sembol: String
+        let tutar: Int
+        let parca: Int
+        let aralik: String
+        let secim: String
+    }
+    struct Satir: Equatable {
+        let ort: Double
+        let adet: Double
+        let nakit: Double
+        let ucret: Double
+        let deger: Double?
+        let net: Double?
+        let enKotu: Double
+    }
+    struct ParcaAni: Equatable {
+        let zamanMs: Double
+        let fiyat: Double
+        let usd: Double
+        let adet: Double
+    }
+    struct Grafik: Equatable {
+        let aralik: String
+        let baslangicMs: Double
+    }
+    struct Canli: Equatable {
+        let fiyat: Double
+        let zamanMs: Double
+    }
+
+    let plan: Plan
+    let parca: Int
+    let toplamParca: Int
+    let baslangicMs: Double
+    let planBitisMs: Double
+    let siradakiParcaMs: Double?
+    let dip: Double
+    let tepe: Double
+    let planlar: [String: Satir]
+    let dolumlar: [String: [ParcaAni]]
+    let fark: Double?
+    let grafik: Grafik
+    let canli: Canli?
+
+    init?(_ g: [String: SKHamJSON]?) {
+        guard let g, case .nesne(let p) = g["plan"] ?? .yok,
+              case .metin(let sembol) = p["sembol"] ?? .yok, let tutar = p["tutar"]?.sayi, let pn = p["parca"]?.sayi,
+              case .metin(let aralik) = p["aralik"] ?? .yok, case .metin(let secim) = p["secim"] ?? .yok,
+              let parca = g["parca"]?.sayi, let toplam = g["toplamParca"]?.sayi,
+              let bas = g["baslangicMs"]?.sayi, let bitis = g["planBitisMs"]?.sayi,
+              let dip = g["dip"]?.sayi, let tepe = g["tepe"]?.sayi,
+              case .nesne(let pl) = g["planlar"] ?? .yok, case .nesne(let dl) = g["dolumlar"] ?? .yok,
+              case .nesne(let gr) = g["grafik"] ?? .yok, case .metin(let gAralik) = gr["aralik"] ?? .yok,
+              let gBas = gr["baslangicMs"]?.sayi else { return nil }
+        var satirlar: [String: Satir] = [:]
+        var anlar: [String: [ParcaAni]] = [:]
+        for ad in ["now", "spread"] {
+            guard case .nesne(let o) = pl[ad] ?? .yok, let ort = o["ort"]?.sayi, let adet = o["adet"]?.sayi,
+                  let nakit = o["nakit"]?.sayi, let ucret = o["ucret"]?.sayi, let enKotu = o["enKotu"]?.sayi,
+                  case .dizi(let d) = dl[ad] ?? .yok else { return nil }
+            satirlar[ad] = Satir(ort: ort, adet: adet, nakit: nakit, ucret: ucret, deger: o["deger"]?.sayi,
+                                 net: o["net"]?.sayi, enKotu: enKotu)
+            var a: [ParcaAni] = []
+            for x in d {
+                guard case .nesne(let n) = x, let z = n["zamanMs"]?.sayi, let f = n["fiyat"]?.sayi,
+                      let u = n["usd"]?.sayi, let q = n["adet"]?.sayi else { return nil }
+                a.append(ParcaAni(zamanMs: z, fiyat: f, usd: u, adet: q))
+            }
+            anlar[ad] = a
+        }
+        self.plan = Plan(sembol: sembol, tutar: Int(tutar), parca: Int(pn), aralik: aralik, secim: secim)
+        self.parca = Int(parca)
+        self.toplamParca = Int(toplam)
+        baslangicMs = bas
+        planBitisMs = bitis
+        siradakiParcaMs = g["siradakiParcaMs"]?.sayi
+        self.dip = dip
+        self.tepe = tepe
+        planlar = satirlar
+        dolumlar = anlar
+        fark = g["fark"]?.sayi
+        grafik = Grafik(aralik: gAralik, baslangicMs: gBas)
+        if case .nesne(let c) = g["canli"] ?? .yok, let f = c["fiyat"]?.sayi, let z = c["zamanMs"]?.sayi {
+            canli = Canli(fiyat: f, zamanMs: z)
+        } else {
+            canli = nil
+        }
+    }
+}
+
 /// `ZamanaYaymaOnizlemeDtoSemasi` (S-P06) — zamana-yayma kurulum özeti; tutar/ücret kalıbın dolum kuralıyla
 /// sunucuda. `canli[sembol] == nil` = bayat/yok → OFFLINE, START kilitli.
 struct SKTrainZamanaYaymaOnizlemeDTO: Decodable, Equatable {
