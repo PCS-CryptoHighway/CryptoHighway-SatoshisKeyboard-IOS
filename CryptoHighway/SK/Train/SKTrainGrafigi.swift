@@ -79,6 +79,13 @@ struct SKTrainGrafigi: View {
     var noktalar: [SKTrainNoktasi] = []
     /// Brif 549 · P03 olay mumu ▲/▼ (`SKTrainGrafigi+Isaret.swift`); boşken ölçüm bugünküyle birebir.
     var isaretler: [SKTrainIsareti] = []
+    /// Ana seri: `.mum` (beş ders, bugünkü) · `.cizgi` (zamana-yayma koşusu, KARAR 142 yazılı istisnası).
+    var seri: Seri = .mum
+    /// Okunan / tutulan mum sayısı; varsayılan `Self.mumSayisi` (beş ders birebir). Kurulum grafiği
+    /// sunucunun `KUR_MUM_N` sabitini verir.
+    var mumSayisi: Int = SKTrainGrafigi.mumSayisi
+
+    enum Seri: Equatable { case mum, cizgi }
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -185,7 +192,7 @@ struct SKTrainGrafigi: View {
                          cizimHatasi: { cizimYok = true },
                          cevirici: aktifCevirici,
                          fiyatEkseniOlceklenir: false,
-                         seriTuru: .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),
+                         seriTuru: seri == .cizgi ? .cizgi(hex: renk.yukselen) : .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),
                          hacim: hacim ? TradingChart.Hacim(
                             yuksekHex: renk.yukselen, dusukHex: SKTemaHex.soluk, ortalama: ortalamaHacim,
                             ortalamaHex: cevrimdisi ? renk.yukselen : SKTemaHex.amber,
@@ -303,7 +310,7 @@ struct SKTrainGrafigi: View {
         }
         let istenen = anahtar
         do {
-            let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: Self.mumSayisi)
+            let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: mumSayisi)
             let yeni: [Candle] = ham.compactMap { m in
                 guard let s = SKTrainGrafikSunum.mum(acilisMs: m.openTime, open: m.open, high: m.high, low: m.low,
                                                      close: m.close, hacim: m.volume, kapanisMs: m.closeTime) else { return nil }
@@ -344,7 +351,7 @@ struct SKTrainGrafigi: View {
         case .yeniMum(let m):
             mumlar.append(Candle(openTime: m.acilis, open: m.open, high: m.high, low: m.low, close: m.close,
                                  volume: m.hacim, quoteVolume: 0, closeTime: m.kapanis, takerBuyQuoteVolume: 0))
-            if mumlar.count > Self.mumSayisi { mumlar.removeFirst(mumlar.count - Self.mumSayisi) }
+            if mumlar.count > mumSayisi { mumlar.removeFirst(mumlar.count - mumSayisi) }
             // Kapanan mum sunucunun kesin değerine otursun (hacim dahil).
             uyandirma += 1
         case .yok:

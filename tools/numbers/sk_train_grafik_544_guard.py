@@ -18,7 +18,7 @@ ve elle yazılmış tabloya karşı koşar; çağrı/rol/varsayılan yasaları k
      veri `/market/klines` (SKPiyasaServisi.klines), 1m grafik ucu (`getChart`) yok; yeni aralıkta geçmiş yeniden istenir.
   R  ROL (karar (f) · KARAR 145) — P03 aralık tepe/dip ve P02 kanal tepe/dip çizgisi `SKTemaHex.veri` kesik.
   V  VARSAYILAN — `TradingChart` yeni seçenekleri varsayılanda bugünkü davranış (`.alan` · hacim yok · bildirim yok);
-     alan serisinin kurulum seçenekleri 10-31 metniyle birebir; pencere kaydı dalı yalnız `.mum`da; Train dışı hiçbir
+     alan serisinin kurulum seçenekleri 10-31 metniyle birebir; pencere kaydı dalı `.alan` dışında (`.mum` · P06 `.cizgi`); Train dışı hiçbir
      `TradingChart(` çağrısı yeni seçenek vermez (CH 1.3 · Terminal · Pro eşliği). 544-d1: her
      `priceScale(priceScaleId:` kimliği `jsDizesi(` ile tırnaklı (paket tırnaksız basar → ReferenceError).
   T  TERMINAL — `SKFiyatGrafigi.swift` 1m alan grafiği olarak kalır (iki `interval: "1m"`, `seriTuru` yok).
@@ -233,7 +233,7 @@ def cagri(yasa: dict[str, list[str]], grafik: str) -> None:
         yasa["G"].append(f"SKTrainGrafigi: `TradingChart(` {len(tc)} kez (1 olmalı)")
     else:
         a = duz(tc[0])
-        for parca in ("seriTuru: .mum(", "interval: aralik,", "fiyatEkseniOlceklenir: false"):
+        for parca in (": .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),", "interval: aralik,", "fiyatEkseniOlceklenir: false"):
             if parca not in a:
                 yasa["G"].append(f"SKTrainGrafigi `TradingChart(`: `{parca}` yok")
         if "yukselenHex: renk.yukselen, dusenHex: renk.dusen" not in a:
@@ -269,8 +269,8 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
     if bosluksuz(ALAN_GUNCELLE) not in bosluksuz(ch):
         yasa["V"].append("TradingChart: alan serisinin son mum yazımı değişti")
     m = re.search(r"let pencereKaydi: Bool = \{(.*?)\}\(\)", ch, re.S)
-    if not m or "guard case .mum = seriTuru else { return false }" not in m.group(1):
-        yasa["V"].append("TradingChart: pencere kaydı dalı `.mum`a kapılı değil (terminal 400 tavanı setData'ya döner)")
+    if not m or "if case .alan = seriTuru { return false }" not in m.group(1):
+        yasa["V"].append("TradingChart: pencere kaydı dalı `.alan`ı dışlamıyor (terminal 400 tavanı setData'ya döner)")
     # 544-d1: paket ölçek kimliğini JS'e tırnaksız basar → her çağrı `jsDizesi(` ile (yoksa kenar payı/genişlik yok).
     for a in re.findall(r"priceScale\(priceScaleId:\s*([^)]*\)?)", ch):
         if "jsDizesi(" not in a:

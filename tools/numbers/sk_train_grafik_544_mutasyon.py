@@ -49,7 +49,7 @@ MUTANTLAR = [
      "EmptyView()"),
     # ── G · sarmalayıcı ──
     ("M9 sarmalayıcı eksen açık", GRA, "fiyatEkseniOlceklenir: false,", "fiyatEkseniOlceklenir: true,"),
-    ("M10 sarmalayıcı alan serisi", GRA, "seriTuru: .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),", "seriTuru: .alan,"),
+    ("M10 sarmalayıcı alan serisi", GRA, ": .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),", ": .alan,"),
     # 544-c: 549 sembol geçişinde `gorunenMumlar` verir.
     ("M11 sarmalayıcı 1m", GRA, "TradingChart(candles: gorunenMumlar, symbol: sembol, interval: aralik,",
      'TradingChart(candles: gorunenMumlar, symbol: sembol, interval: "1m",'),
@@ -76,7 +76,7 @@ MUTANTLAR = [
     # ── V · varsayılan ──
     ("M27 varsayılan mum", CH, "\n    var seriTuru: SeriTuru = .alan\n", '\n    var seriTuru: SeriTuru = .mum(yukselenHex: "#00FFFF", dusenHex: "#FF0000")\n'),
     ("M28 alan çizgisi inceldi", CH, "                    lineWidth: .two\n", "                    lineWidth: .one\n"),
-    ("M29 pencere kaydı alanda da", CH, "            guard case .mum = seriTuru else { return false }\n", ""),
+    ("M29 pencere kaydı alanda da", CH, "            if case .alan = seriTuru { return false }\n", ""),
     ("M30 hacim koşulsuz", CH, "if hacim != nil { hacimSeridiniKur(lightweightCharts) }", "hacimSeridiniKur(lightweightCharts)"),
     ("M34 hacim ölçeği tırnaksız (d1 öncesi)", CH, "chart.priceScale(priceScaleId: Self.jsDizesi(Self.hacimOlcegi))", "chart.priceScale(priceScaleId: Self.hacimOlcegi)"),
     ("M35 eksen genişliği tırnaksız", CH, "chart.priceScale(priceScaleId: TradingChart.Coordinator.jsDizesi(TradingChart.Coordinator.sagOlcek))",

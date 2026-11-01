@@ -53,7 +53,8 @@ struct TradingChart: UIViewRepresentable {
     /// `.mum` = CandlestickSeries — Train kalıpları (`SKTrainGrafigi`): yükselen
     /// `yukselenHex`, düşen `dusenHex`; gövde + fitil aynı renk, kenar yok.
     /// Kurulum seçeneğidir (seri yüklemede bir kez kurulur); renk değişimi
-    /// (OFFLINE solukluğu) `applyOptions` ile.
+    /// (OFFLINE solukluğu) `applyOptions` ile. `.cizgi` = LineSeries (kapanış
+    /// yolu, tek renk) — zamana-yayma koşusu (P06/P14 · KARAR 142 yazılı istisnası).
     var seriTuru: SeriTuru = .alan
     /// R3-PLAN (b): isteğe bağlı hacim şeridi — HistogramSeries, ayrı (bindirme)
     /// ölçek, grafiğin alt bandında; ortalama hacim çizgisi SUNUCUNUN sayısıdır
@@ -69,6 +70,7 @@ struct TradingChart: UIViewRepresentable {
     enum SeriTuru: Equatable {
         case alan
         case mum(yukselenHex: String, dusenHex: String)
+        case cizgi(hex: String)
     }
 
     struct Hacim: Equatable {
@@ -244,7 +246,7 @@ struct TradingChart: UIViewRepresentable {
         // ilk mum farklı) → kapanan mumlar da yeniden yazılır. `.alan` yolu
         // bu dala hiç girmez (terminalin 400 tavanı `update` ile ilerler).
         let pencereKaydi: Bool = {
-            guard case .mum = seriTuru else { return false }
+            if case .alan = seriTuru { return false }
             return candles.first?.openTime != coordinator.lastFirstOpen
         }()
         coordinator.lastFirstOpen = candles.first?.openTime
@@ -262,6 +264,7 @@ struct TradingChart: UIViewRepresentable {
         var series: AreaSeries?
         /// Blok 544 `.mum`: alan serisi yerine (ikisi birlikte kurulmaz).
         var mumSerisi: CandlestickSeries?
+        var cizgiSerisi: LineSeries?
         var hacimSerisi: HistogramSeries?
         var hacimCizgisi: PriceLine?
         var seriTuru: SeriTuru = .alan
@@ -269,7 +272,7 @@ struct TradingChart: UIViewRepresentable {
         var olcekDegisti: (() -> Void)?
         var lastFirstOpen: Double?
         /// Fiyat çizgilerinin, çeviricinin ve eksen biçiminin oturduğu seri.
-        var anaSeri: (any SeriesApi)? { series ?? mumSerisi }
+        var anaSeri: (any SeriesApi)? { series ?? mumSerisi ?? cizgiSerisi }
         var isLoaded = false
         var pendingCandles: [Candle] = []
         var pendingTint: String = "#33FFEB"
@@ -318,6 +321,11 @@ struct TradingChart: UIViewRepresentable {
                     borderVisible: false,
                     wickUpColor: ChartColor(rawValue: yukselen),
                     wickDownColor: ChartColor(rawValue: dusen)
+                ))
+            case .cizgi(let hex):
+                cizgiSerisi = lightweightCharts.addLineSeries(options: LineSeriesOptions(
+                    priceFormat: SKEksenJS.fiyatBicimi(hane: bekleyenHane),
+                    color: ChartColor(rawValue: hex), lineWidth: .two
                 ))
             }
             if hacim != nil { hacimSeridiniKur(lightweightCharts) }
@@ -373,6 +381,10 @@ struct TradingChart: UIViewRepresentable {
                 var opts = CandlestickSeriesOptions()
                 opts.autoscaleInfoProvider = saglayici
                 mumSerisi.applyOptions(options: opts)
+            } else if let cizgiSerisi {
+                var opts = LineSeriesOptions()
+                opts.autoscaleInfoProvider = saglayici
+                cizgiSerisi.applyOptions(options: opts)
             }
             // 544-d (denetim D1, ölçüldü `olcek_yeniden_hesap_544d_olcum.py`): `applyOptions`
             // sonrası ÇİZİM bir sonraki karede yeniden ölçeklenir, ama fiyat aralığı o kareye dek
@@ -388,6 +400,7 @@ struct TradingChart: UIViewRepresentable {
         private func sonMumuYenidenYaz(_ son: Candle) {
             series?.update(bar: AreaData(time: .utc(timestamp: son.openTime + tzOffset), value: son.close))
             mumSerisi?.update(bar: Self.mumVerisi(son))
+            cizgiSerisi?.update(bar: LineData(time: .utc(timestamp: son.openTime + tzOffset), value: son.close))
         }
 
         func applyTint(_ hex: String) {
@@ -416,6 +429,10 @@ struct TradingChart: UIViewRepresentable {
                     var opts = CandlestickSeriesOptions()
                     opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
                     mumSerisi.applyOptions(options: opts)
+                } else if let cizgiSerisi {
+                    var opts = LineSeriesOptions()
+                    opts.priceFormat = SKEksenJS.fiyatBicimi(hane: hane)
+                    cizgiSerisi.applyOptions(options: opts)
                 }
             }
             chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil)))
@@ -430,6 +447,9 @@ struct TradingChart: UIViewRepresentable {
                 AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
             mumSerisi?.setData(data: candles.map(Self.mumVerisi))
+            cizgiSerisi?.setData(data: candles.map {
+                LineData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
+            })
             yaziliSonMum = candles.last
             if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
@@ -446,6 +466,7 @@ struct TradingChart: UIViewRepresentable {
                 value: candle.close
             ))
             mumSerisi?.update(bar: Self.mumVerisi(candle))
+            cizgiSerisi?.update(bar: LineData(time: .utc(timestamp: candle.openTime + tzOffset), value: candle.close))
             yaziliSonMum = candle
             if let hacim, let hacimSerisi {
                 hacimSerisi.update(bar: HistogramData(time: .utc(timestamp: candle.openTime + tzOffset),
