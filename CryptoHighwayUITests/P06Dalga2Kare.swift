@@ -1,0 +1,206 @@
+//
+//  P06Dalga2Kare.swift
+//  CryptoHighwayUITests
+//
+//  P06-PLAN §3 I-P06a Dalga 2 canlı pencere (orkestra BAŞLA, yalnız yerel dev DB). Oyuncunun yolundan:
+//  Train › LESSONS › P06 kartı › oynatıcı. `SK_DIL` en|tr · `SK_KARE_DIZIN` · `SK_MOD`:
+//    · `acik`  — sefer yoksa oynatıcının START'ına BİR KEZ basar; kurulumda BTC · $1.000 · 4 × 1m · PARÇALI seçer,
+//                kare 2'yi (özet dolu) çeker, İKİ PLANI BAŞLAT'a basar; kare 3'ü `SK_KOSU_SN` (vars. 330) boyunca
+//                dakikada bir (üst + kaydırılmış) çeker — 4 parçanın worker'la dolduğu görülür.
+//    · `birak` — aynı kurulum + başlat, kare 3 bir kez, SEFERİ BIRAK'a İKİ KEZ (çift dokunuş) → VOID → kurulum karesi.
+//  Bulunamayan öğe «ölçülemedi» satırıyla biter.
+//
+
+import XCTest
+
+final class P06Dalga2Kare: XCTestCase {
+
+    private var dizin: String? { ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] }
+
+    private func kaydet(_ ad: String) {
+        let ss = XCUIScreen.main.screenshot()
+        guard let dizin else { return }
+        try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(ad).png"))
+        print("=== P06 kare \(ad) \(Date()) ===")
+    }
+
+    /// Sol 4 pt kenar boşluğundan kaydırır (grafiğe değmez).
+    private func kaydir(_ app: XCUIApplication, yukari: Bool = true) {
+        let w = app.windows.firstMatch
+        let x = 4 / max(1, w.frame.width)
+        let a = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.80 : 0.20))
+        let b = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: yukari ? 0.40 : 0.60))
+        a.press(forDuration: 0.05, thenDragTo: b)
+    }
+
+    /// Öğe ekranın içine (sekme çubuğunun üstüne) gelene dek kaydırır; gelmezse `false`.
+    @discardableResult
+    private func goster(_ app: XCUIApplication, _ e: XCUIElement) -> Bool {
+        let h = app.windows.firstMatch.frame.height
+        var n = 0
+        while (!e.exists || e.frame.maxY > h * 0.80 || e.frame.minY < h * 0.12) && n < 12 {
+            kaydir(app, yukari: !e.exists || e.frame.maxY > h * 0.80)
+            sleep(1)
+            n += 1
+        }
+        return e.exists && e.isHittable
+    }
+
+    private func tus(_ app: XCUIApplication, _ adlar: [String]) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label IN %@", adlar)).firstMatch
+    }
+
+    private func bas(_ app: XCUIApplication, _ adlar: [String], _ ne: String) -> Bool {
+        let t = tus(app, adlar)
+        guard goster(app, t) else { print("=== P06 ölçülemedi: \(ne) yok (\(adlar)) ==="); return false }
+        t.tap()
+        sleep(1)
+        return true
+    }
+
+    func testDalga2() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let tr = dil == "tr"
+        let mod = env["SK_MOD"] ?? "acik"
+        let on = "p06-\(dil)-\(mod)"
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil]
+        app.launch()
+        sleep(4)
+        let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+        guard train.waitForExistence(timeout: 15) else { kaydet("\(on)-kok"); print("=== P06 ölçülemedi: Train yok ==="); return }
+        train.tap()
+        sleep(3)
+        let raylar = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+        if let ray = raylar.max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
+        let baslik = tr ? "Planını seç" : "Pick your plan"
+        let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", baslik)).firstMatch
+        var n = 0
+        while !kart.exists && n < 10 { kaydir(app); sleep(1); n += 1 }
+        if !kart.exists {
+            // Ray geçişi tutmadıysa (ilk açılış) LESSONS'a bir kez daha.
+            for _ in 0..<4 { kaydir(app, yukari: false); usleep(300_000) }
+            let ray2 = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+            if let r = ray2.max(by: { $0.frame.minX < $1.frame.minX }) { r.tap(); sleep(3) }
+            n = 0
+            while !kart.exists && n < 10 { kaydir(app); sleep(1); n += 1 }
+        }
+        guard kart.exists else { kaydet("\(on)-liste"); print("=== P06 ölçülemedi: kart yok ==="); return }
+        var k = 0
+        while kart.frame.minY > app.windows.firstMatch.frame.height * 0.55 && k < 8 { kaydir(app); sleep(1); k += 1 }
+        let kartTusu = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT", "CONTINUE", "DEVAM", "DEVAM ET"]))
+            .allElementsBoundByIndex.filter { $0.frame.minY > kart.frame.minY }.min(by: { $0.frame.minY < $1.frame.minY })
+        guard let kartTusu else { kaydet("\(on)-liste"); print("=== P06 ölçülemedi: kart tuşu yok ==="); return }
+        kartTusu.tap()
+        sleep(6)
+        kaydet("\(on)-0-oynatici")
+        // `bak`: süren seferin kare 3'ü — fark etiketine kaydırıp `SK_KOSU_SN` boyunca 45 sn'de bir çeker (dokunuş yok).
+        if mod == "bak" {
+            let fark = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["SPREAD VS ALL NOW", "PARÇALI - HEPSİ ŞİMDİ"])).firstMatch
+            let sure = Int(env["SK_KOSU_SN"] ?? "") ?? 300
+            var t = 0
+            var i = 0
+            while t <= sure {
+                for _ in 0..<4 { kaydir(app, yukari: false); usleep(300_000) }
+                var n = 0
+                while !fark.exists && n < 10 { kaydir(app); usleep(500_000); n += 1 }
+                if fark.exists {
+                    let h = app.windows.firstMatch.frame.height
+                    var m = 0
+                    while fark.frame.minY > h * 0.30 && m < 6 { kaydir(app); usleep(500_000); m += 1 }
+                    kaydir(app, yukari: false); usleep(500_000)
+                }
+                kaydet(String(format: "\(on)-3-%02d-tablo", i))
+                kaydir(app); usleep(600_000)
+                kaydet(String(format: "\(on)-3-%02d-grafik", i))
+                i += 1
+                sleep(45)
+                t += 50
+            }
+            return
+        }
+        // Sefer yoksa tanıtımın START'ı BİR KEZ (orkestra onayı: 1 sefer).
+        let kur = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["SET UP YOUR CAMPAIGN", "SEFERİNİ KUR"])).firstMatch
+        if !kur.waitForExistence(timeout: 3) {
+            let sefer = tus(app, ["START", "BAŞLAT"])
+            if sefer.exists, sefer.isEnabled {
+                print("=== P06 sefer açılıyor ===")
+                sefer.tap()
+                sleep(8)
+            }
+        }
+        guard kur.waitForExistence(timeout: 10) else { kaydet("\(on)-kurulum-yok"); print("=== P06 ölçülemedi: kurulum yok ==="); return }
+        kaydet("\(on)-2a-kurulum-ilk")
+        // BTC · $1.000 · 4 × 1m · PARÇALI
+        _ = bas(app, ["BTC"], "BTC")
+        _ = bas(app, tr ? ["$1.000,00"] : ["$1,000.00"], "tutar")
+        _ = bas(app, ["4"], "parça")
+        _ = bas(app, tr ? ["1DK"] : ["1M"], "aralık")
+        _ = bas(app, tr ? ["PARÇALI"] : ["SPREAD"], "seçim")
+        sleep(5)
+        let baslat = tus(app, tr ? ["İKİ PLANI BAŞLAT"] : ["START BOTH PLANS"])
+        goster(app, baslat)
+        kaydet("\(on)-2b-kurulum-dolu")
+        kaydir(app, yukari: false); sleep(1); kaydir(app, yukari: false); sleep(1)
+        kaydet("\(on)-2c-kurulum-ust")
+        guard goster(app, baslat), baslat.isEnabled else { kaydet("\(on)-2d-baslat-kapali"); print("=== P06 ölçülemedi: START kapalı ==="); return }
+        print("=== P06 iki plan başlıyor ===")
+        baslat.tap()
+        sleep(12)
+        for _ in 0..<4 { kaydir(app, yukari: false); usleep(500_000) }
+        kaydet("\(on)-3-00-ust")
+        kaydir(app); sleep(1)
+        kaydet("\(on)-3-00-alt")
+        kaydir(app); sleep(1)
+        kaydet("\(on)-3-00-alt2")
+        if mod == "perf" {
+            // Kare 3'e in (fark etiketi), sonra öğe sorgusuz koordinat kaydırması (a11y şişmesi yok; xctrace dışarıdan bağlanır).
+            let fark = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["SPREAD VS ALL NOW", "PARÇALI - HEPSİ ŞİMDİ"])).firstMatch
+            var n2 = 0
+            while !fark.exists && n2 < 10 { kaydir(app); usleep(500_000); n2 += 1 }
+            kaydet("\(on)-5-perf-oncesi")
+            let w = app.windows.firstMatch
+            let x = 4 / max(1, w.frame.width)
+            let ust = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.70))
+            let alt = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.35))
+            print("=== P06 PERF BASLA \(Date()) ===")
+            let tur = Int(env["SK_PERF_TUR"] ?? "") ?? 45
+            for j in 0..<tur {
+                if j % 2 == 0 { ust.press(forDuration: 0.02, thenDragTo: alt) } else { alt.press(forDuration: 0.02, thenDragTo: ust) }
+                usleep(400_000)
+            }
+            print("=== P06 PERF BITTI \(Date()) ===")
+            kaydet("\(on)-5-perf-sonrasi")
+            return
+        }
+        if mod == "birak" {
+            let birak = tus(app, tr ? ["SEFERİ BIRAK"] : ["LEAVE CAMPAIGN"])
+            guard goster(app, birak) else { print("=== P06 ölçülemedi: BIRAK yok ==="); return }
+            birak.tap()
+            usleep(600_000)
+            kaydet("\(on)-4a-tekrar-bas")
+            let tekrar = tus(app, tr ? ["TEKRAR BAS"] : ["TAP AGAIN"])
+            guard tekrar.exists else { print("=== P06 ölçülemedi: TEKRAR BAS yok ==="); return }
+            tekrar.tap()
+            sleep(10)
+            for _ in 0..<4 { kaydir(app, yukari: false); usleep(500_000) }
+            kaydet("\(on)-4b-void-kurulum")
+            kaydir(app); sleep(1)
+            kaydet("\(on)-4c-void-kurulum-alt")
+            return
+        }
+        let sure = Int(env["SK_KOSU_SN"] ?? "") ?? 330
+        var t = 0
+        var i = 1
+        while t < sure {
+            sleep(60)
+            t += 60
+            for _ in 0..<4 { kaydir(app, yukari: false); usleep(400_000) }
+            kaydet(String(format: "\(on)-3-%02d-ust", i))
+            kaydir(app); sleep(1)
+            kaydet(String(format: "\(on)-3-%02d-alt", i))
+            i += 1
+        }
+    }
+}
