@@ -1,0 +1,52 @@
+# EN BÜYÜK harf çoğul TABANI — tools/i18n/en_cogul_guard.py E8 (2026-11-01, R3 kapanış ZAYIF #1).
+# Dondurulmuş borç: her satırın triyajı KUYRUK'ta (stringsdict one/other · kardeş anahtar · Server çoğulu · yanlış pozitif → istisna).
+# Satır EKLENMEZ; düzeltilen satır SİLİNİR (nöbet eriyeni kırmızı yapar). Biçim: tablo | anahtar
+
+Harita | harita.more
+Kanit | kanit.cond.gilt
+Kunye | kunye.effect.APS_MASTER
+Kunye | kunye.ladder.state.rank.band
+Kunye | kunye.ladder.state.rank.one
+Localizable | dojo.return.daysAway
+Localizable | dojo.worn.locked
+Localizable | dojo.worn.master.progress
+Localizable | fight.dojo.kataLine
+Localizable | founder.stat.peakAps
+Localizable | founder.stat.plays
+Localizable | games.bouts.allOpen
+Localizable | games.bouts.used
+Localizable | hero.trials.passed
+Localizable | identity.depth.chains
+Localizable | identity.depth.empty.first
+Localizable | identity.ladder.remain.many
+Localizable | identity.relicsTitle
+Localizable | lfa.rank.above.line
+Localizable | lfa.rank.above.you
+Localizable | market.prov.risks
+Localizable | market.prov.takes
+Localizable | purchase.grant.fillsMany
+Localizable | showcase.limit.count
+Localizable | sk.arcade.seri
+Localizable | sk.events.acikSayisi
+Localizable | sk.train.etiket.olcum
+Localizable | sk.train.kart.sure
+Localizable | sk.train.p02.kural.atr
+Localizable | sk.train.p03.ortHacim
+Localizable | sk.train.p03.puan
+Localizable | sk.train.yayma.birim.gunler
+Localizable | sk.train.yayma.birim.saatler
+Localizable | terminal.trial.active
+ParallelLanes | boards.reward.places
+ParallelLanes | boards.reward.taps
+ParallelLanes | highwater.measure.aps.title
+ParallelLanes | highwater.measure.chains.title
+ParallelLanes | highwater.measure.plays.title
+RecordHall | recordhall.day.chains
+RecordHall | recordhall.day.peak
+RecordHall | recordhall.lesson.open.since
+RecordHall | recordhall.secondPass.extra
+RecordHall | recordhall.secondPass.notFinished
+SKArena | arena.royale.title
+SKLfk | lsa.banner.reflexOnly
+Tally | tally.pending.many
+Tally | tally.source.gild

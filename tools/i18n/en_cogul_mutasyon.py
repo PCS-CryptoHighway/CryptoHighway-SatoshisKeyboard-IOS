@@ -21,6 +21,7 @@ UYG = KOK / "CryptoHighway"
 YER = UYG / "Localization"
 NOBET = Path(__file__).with_name("en_cogul_guard.py")
 ISTISNA = Path(__file__).with_name("en_cogul_istisna.txt")
+BUYUK_TABAN = Path(__file__).with_name("en_cogul_buyuk_taban.txt")
 L_EN = YER / "en.lproj" / "Localizable.strings"
 L_TR = YER / "tr.lproj" / "Localizable.strings"
 LSD_EN = YER / "en.lproj" / "Localizable.stringsdict"
@@ -68,6 +69,14 @@ MUTASYONLAR = [
      "uyanis.sonuc.yuzdelik | SKUyanis | yuzde |", "uyanis.sonuc.yuzdelik | SKUyanis | yüzde |"),
     ("M13 Localizable stringsdict'in yarısı kaybolur (vakum)", "E7", LSD_EN,
      "<key>a11y.chains.of</key>", "<key>a11y.chains.of</key>"),
+    # E8 (2026-11-01): büyük harfli etiket çoğulları dondurulmuş tabanda.
+    ("M14 yeni BÜYÜK harf şablon tekilsiz doğar ('%2$@ ROUNDS')", "E8", L_EN,
+     '"highway.archive.waiting.one" = "1 reward still waiting";',
+     '"highway.archive.waiting.one" = "1 reward still waiting";\n"m.test.rounds" = "%1$@ CANDLES · %2$@ LAPS";'),
+    ("M15 taban satırı erir ama defterde kalır", "E8", L_EN,
+     '"founder.stat.plays" = "%@ PLAYS";', '"founder.stat.plays" = "PLAYED · %@";'),
+    ("M16 taban satırı biçimsiz", "E8", BUYUK_TABAN,
+     "Localizable | founder.stat.plays", "Localizable founder.stat.plays"),
     ("K1 fiil yanlış pozitif değildir ('%@ holds')", None, KANIT_EN,
      '"kanit.title"', '"m.test.fiil" = "%@ holds the line";\n"kanit.title"'),
     ("K2 sıra-sayı yanlış pozitif değildir ('Tier %d rewards')", None, SICIL_EN,

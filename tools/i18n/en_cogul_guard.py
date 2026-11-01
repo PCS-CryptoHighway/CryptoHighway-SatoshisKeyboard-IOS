@@ -57,6 +57,13 @@ Yedi yasa:
                 tekil kardeş anahtar EN tablosunda VAR; server: anahtar Server
                 aynasıdır (`sk.` öneki ya da Sefer). Taramada artık görünmeyen
                 istisna BAYAT = kırmızı.
+  E8 BÜYÜK    — (2026-11-01, R3 kapanış ZAYIF #1 «5M CANDLES · 1 ROUNDS») E1
+                deseni çoğul ekini yalnız küçük `s` arıyordu; BÜYÜK harfli
+                etiketler («%2$@ ROUNDS») hiç taranmıyordu. Aynı şekil büyük
+                harfte taranır; bugünkü küme `en_cogul_buyuk_taban.txt`te
+                DONDURULMUŞ borçtur (triyaj KUYRUK'ta): tabanda olmayan yeni
+                isabet KIRMIZI (tabana eklenmez — stringsdict, kardeş anahtar
+                ya da istisna), tabandan eriyen satır da KIRMIZI (sil).
   E7 VAKUM    — tablo okunamaz ya da kapsam (tarama isabeti + çoğul
                 `.stringsdict` girişi) tabanın altına düşerse KIRMIZI.
 
@@ -71,6 +78,8 @@ KOK = Path(__file__).resolve().parents[2]
 YEREL = KOK / "CryptoHighway/Localization"
 KAYNAK = KOK / "CryptoHighway"
 ISTISNA = KOK / "tools/i18n/en_cogul_istisna.txt"
+# E8 (2026-11-01, R3 kapanış ZAYIF #1 «1 ROUNDS»): büyük harfli etiket çoğullarının dondurulmuş anahtar listesi.
+BUYUK_TABAN = KOK / "tools/i18n/en_cogul_buyuk_taban.txt"
 # E2 adlı istisna (KARAR 114 b): TR `one` ≠ `other` yalnız bu girişlerde, gerekçeyle.
 TR_ONE_114 = {
     ("Localizable", "positions.closeAll.body", "p"): "count=1 «tüm» taşımaz (KARAR 114 b)",
@@ -88,6 +97,8 @@ SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.
 YT = r'%(?:\d+\$)?(?:ll|l)?[d@iu]'
 SOZ = r"[A-Za-z][A-Za-z\-]*"
 ADAY = re.compile(r'(\b\w+\s+)?' + YT + r'\s+(?:(' + SOZ + r')\s+)?(' + SOZ + r's)\b')
+# E8: aynı şekil, BÜYÜK harfli etiket («%2$@ ROUNDS») — ADAY yalnız küçük `s` görür (kör nokta, 2026-11-01).
+ADAY_BUYUK = re.compile(r'(\b\w+\s+)?' + YT + r'\s+(?:(' + SOZ + r')\s+)?(' + SOZ + r'S)\b')
 FIIL = {"is", "as", "has", "was", "holds", "remains", "opens", "leads",
         "remembers", "returns", "watches", "answers", "caps", "costs", "this", "ms"}
 SIRA = {"tier", "day", "rung", "level"}
@@ -105,6 +116,39 @@ def tara(deger):
             continue
         bulunan.append(ad)
     return bulunan
+
+
+def tara_buyuk(deger):
+    """E8: BÜYÜK harfli çoğul ad isabetleri (ad tümüyle büyük harf; fiil ve sıra-sayı E1 ile aynı ayıklanır)."""
+    bulunan = []
+    for m in ADAY_BUYUK.finditer(deger):
+        once, nitel, ad = m.group(1), m.group(2), m.group(3)
+        if not ad.isupper():
+            continue
+        if once and once.strip().lower() in SIRA:
+            continue
+        if ad.lower() in FIIL or (nitel and nitel.lower() in FIIL):
+            continue
+        bulunan.append(ad)
+    return bulunan
+
+
+def buyuk_taban_oku(kirmizi):
+    """`tablo | anahtar` satırları (# yorum); dosya yoksa E8 kırmızı."""
+    if not BUYUK_TABAN.is_file():
+        kirmizi.append(f"E8 taban defteri yok: {BUYUK_TABAN.relative_to(KOK)}")
+        return set()
+    taban = set()
+    for no, ham in enumerate(BUYUK_TABAN.read_text(encoding="utf-8").splitlines(), 1):
+        s = ham.strip()
+        if not s or s.startswith("#"):
+            continue
+        p = [x.strip() for x in s.split("|")]
+        if len(p) != 2 or not all(p):
+            kirmizi.append(f"E8 taban satırı {no} biçimsiz: {s[:80]}")
+            continue
+        taban.add((p[0], p[1]))
+    return taban
 
 
 def strings_oku(yol):
@@ -178,6 +222,22 @@ def main():
             adlar = tara(v)
             if adlar and not ((t, k) in AYNA_COGUL and k in en_sd_t):
                 isabet[k] = (t, adlar)
+
+    # E8 — büyük harfli etiket çoğulları: bugünkü küme dondurulmuş TABAN; yeni giren ve eriyen kırmızı
+    buyuk = {}
+    for t in tablolar:
+        en_sd_t = stringsdict_oku(en_dir / f"{t}.stringsdict")
+        for k, v in en_str[t].items():
+            adlar = tara_buyuk(v)
+            if adlar and k not in istisna and not ((t, k) in AYNA_COGUL and k in en_sd_t):
+                buyuk[(t, k)] = adlar
+    buyuk_taban = buyuk_taban_oku(kirmizi)
+    for (t, k), adlar in sorted(buyuk.items()):
+        if (t, k) not in buyuk_taban:
+            kirmizi.append(f"E8 YENİ büyük harf çoğul: {t}.strings {k} [{', '.join(adlar)}] → stringsdict (one/other), "
+                           f"kardeş anahtar ya da istisna (tabana EKLENMEZ)")
+    for t, k in sorted(buyuk_taban - set(buyuk)):
+        kirmizi.append(f"E8 ERİDİ: {t}.strings {k} artık isabet değil — {BUYUK_TABAN.name} satırını sil")
 
     # E1
     for k, (t, adlar) in sorted(isabet.items()):
@@ -267,7 +327,8 @@ def main():
     if kapsam < KAPSAM_TABANI or tablo_sayisi < TABLO_TABANI:
         kirmizi.append(f"E7 VAKUM: kapsam {kapsam} (taban {KAPSAM_TABANI}) · tablo {tablo_sayisi} (taban {TABLO_TABANI})")
 
-    ozet = f"tarama isabeti {len(isabet)} (istisna {len(istisna)}) · çoğul stringsdict girişi {sd_kapsam} · tablo {tablo_sayisi}"
+    ozet = (f"tarama isabeti {len(isabet)} (istisna {len(istisna)}) · çoğul stringsdict girişi {sd_kapsam} · tablo {tablo_sayisi}"
+            f" · büyük harf taban {len(buyuk)}/{len(buyuk_taban)}")
     if kirmizi:
         for x in kirmizi:
             print("🔴 " + x)

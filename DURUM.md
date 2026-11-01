@@ -1,3 +1,9 @@
+## 2026-11-01 · iOS sk-en-cogul-buyuk — EN çoğul nöbetinin BÜYÜK harf kör noktası (R3 kapanış ZAYIF #1 «5M CANDLES · 1 ROUNDS») · dal `sk-en-cogul-buyuk` (origin/sk 5ef1acf8) · orkestra 938ef051
+
+- **Kök:** P04 kartı «1 ROUNDS» = Server `content/sk/i18n/en/train.json` › `kart.sure` («{{p1}} CANDLES · {{p2}} ROUNDS»); iOS `sk.train.kart.sure` aynadır → düzeltme Server'da (`kart.sure_one/_other`, 542), iOS ayna + `AppLocale.plural` çağıranları (`SKDersKarti.sureMetni` · `SKTrainKoku:151`) sonra bağlanır.
+- **Neden kaçtı:** `en_cogul_guard` E1 deseni çoğul ekini yalnız küçük `s` arıyordu (`(SOZ)s\b`); büyük harfli etiketler hiç taranmıyordu.
+- **Nöbet:** YENİ yasa **E8 BÜYÜK** — aynı şekil büyük harfte (`ADAY_BUYUK`, ad tümüyle büyük harf, fiil/sıra ayıklaması E1 ile aynı, istisna + ayna çoğulu hariç); bugünkü küme **48 anahtar** `tools/i18n/en_cogul_buyuk_taban.txt`te DONDURULMUŞ borç (orkestra: triyaj KUYRUK'ta). Tabanda olmayan yeni isabet KIRMIZI (tabana eklenmez), tabandan eriyen satır KIRMIZI (sil). Mutasyon **20/20** (+M14 yeni büyük harf şablon · M15 taban satırı erir · M16 biçimsiz taban). Liste: orkestra not klasörü `en-cogul-buyuk-harf-tarama.md`.
+
 ## 2026-11-01 · iOS sk-p06b — P06 kare 4/5 + defter canlı karesi (Dalga 2 penceresi) · sk a94c6823 · orkestra 938ef051
 
 - **Pencere:** 17:11–17:19, orkestra BAŞLA. SK-547-A (hesap A, EN) + SK-548 (hesap B, TR); ikisinde de 547'nin açtığı P06 seferi (BTC · $1.000 · 4 × 1m · SPREAD seçili) BİTTİ. Build = sk a94c6823 (imzalı Debug, SKAPIBase localhost:3000). Kart START/BAŞLAT yalnız oynatıcıyı iter; **sefer/tur açılmadı, çıkış yok**. «replaced» başta 0 · sonda 0 (`api-orkestra-1101-1620-ws.log`).
