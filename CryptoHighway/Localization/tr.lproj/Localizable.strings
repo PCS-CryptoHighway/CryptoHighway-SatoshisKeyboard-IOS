@@ -5249,7 +5249,7 @@
 "sk.train.p07.sonraki" = "SONRAKİ TUR";
 "sk.train.p07.void" = "Dolumda ÇEVRİMDIŞI · tur puanlanmadı";
 
-// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 ✅ (17 + 3 d1 «emir defteri», KARAR 57); d1 bayt Onay 203-ek BEKLİYOR.
+// I-P07b (P07-PLAN §3 · pilot P07-A017 kare 3/4, 2026-11-01): likidite tur defteri + tahmin/defter izi + karne toplamı. TR Onay 203 ✅ (17 + 3 d1 «emir defteri», KARAR 57); d1 bayt Onay 203-ek ✅ (orkestra 2026-11-02).
 "sk.train.p07.karne.tahminGercek" = "TAHMİN → GERÇEK";
 "sk.train.p07.karne.sapma" = "SAPMA";
 "sk.train.p07.karne.kademe" = "YENEN KADEME";
