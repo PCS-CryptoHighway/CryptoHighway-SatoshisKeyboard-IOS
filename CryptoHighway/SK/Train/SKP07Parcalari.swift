@@ -93,6 +93,17 @@ enum SKP07Saf {
         return g.isEmpty ? nil : g
     }
 
+    /// d2 B1: kilit isteği sürerken (sunucu kilidi + `KILIT_SN` + dolumu TEK istekte yapar, cevap KAPANDI gelir)
+    /// sayacın hedefi = kilit dokunuşunun anı (sunucu saati) + ders sabiti `KILIT_SN`. Gösterim; dolumu sunucu bekler.
+    static func yerelHedefMs(kilitAniMs: Double, kilitSn: Double) -> Double {
+        kilitAniMs + kilitSn * 1_000
+    }
+
+    /// d2 B4: önizlemenin defter durumu → üst canlı rozeti (KARAR 97). Hepsi canlı → `canli`; biri yok → `cevrimdisi`.
+    static func defterCanli(defterVar: Set<String>, sira: [String]) -> Bool {
+        !sira.isEmpty && sira.allSatisfy { defterVar.contains($0) }
+    }
+
     /// Kalan ms (SUNUCU saatiyle) → sayaç evresi. Kalan > 0 → yukarı yuvarlanmış saniye (3 · 2 · 1); ≤ 0 → okunuyor.
     static func sayacEvresi(kalanMs: Double) -> SayacEvresi {
         guard kalanMs.isFinite, kalanMs > 0 else { return .okunuyor }
@@ -100,6 +111,20 @@ enum SKP07Saf {
     }
 }
 // P07-SAF:SON
+
+// MARK: - Sunum (biçim; hesap yok)
+
+enum SKP07Sunum {
+    /// d2 B2 · pilot `mini()` ekseni (P07-A017 :333): EN `.01 · .1 · 1%` (baştaki 0 düşer, `%` yalnız sonda) ·
+    /// TR `%0,01 · %0,1 · %1` (KARAR 52 i). İşaret yok; dar sütunda üst üste binmez.
+    /// Tek yüzde biçimleyicisi `SKSayi.bps` (işaretsiz, dil alır; K6 Y3: `%` elle eklenmez): EN `0.01%` → `.01`.
+    static func eksenEtiketi(_ yuzde: Double, son: Bool, dil: SKParaDili) -> String {
+        let tam = SKSayi.bps(yuzde * 100, dil: dil)
+        guard dil == .en else { return tam }
+        let kisa = tam.hasPrefix("0.") ? String(tam.dropFirst()) : tam
+        return son ? kisa : String(kisa.dropLast())
+    }
+}
 
 // MARK: - Mini merdiven
 
@@ -155,8 +180,8 @@ struct SKDefterMerdiveni: View {
                 }
                 if let o = olcek {
                     ForEach(o.etiketler, id: \.yuzde) { e in
-                        Text(verbatim: SKSayi.yuzde(e.yuzde, dil: AppLocale.paraDili, hane: SKP07Saf.tahminHanesi(e.yuzde)))
-                            .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        Text(verbatim: SKP07Sunum.eksenEtiketi(e.yuzde, son: e.yuzde == o.etiketler.last?.yuzde, dil: AppLocale.paraDili))
+                            .rdlYazi(.satir).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             .fixedSize()
                             .position(x: SKP07Saf.yer(x: e.x, y: 0, genislik: w, yukseklik: h).x, y: h + Self.altPay / 2)
                     }

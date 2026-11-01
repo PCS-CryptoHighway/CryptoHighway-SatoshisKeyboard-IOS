@@ -24,6 +24,11 @@ struct SKKalipLikidite: SKKalipGorunumu {
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
     @State private var onizleme: SKTrainLikiditeOnizlemeDTO?
+    /// d2 B1: kilit isteğinin başladığı an (sunucu saati, ms); istek bitince `nil`. Sunucu kilidi + `KILIT_SN` + dolumu
+    /// tek istekte yapar — ekran bu bekleyişi sayaçla gösterir, önizleme durur, defter silinmez.
+    @State private var kilitAniMs: Double?
+    /// d2 B4: önizlemenin defter durumu → oynatıcının üst canlı rozeti (`SKKalipCanliDurumu`); ilk cevaptan önce `nil`.
+    @State private var defterDurumu: SKBeslemeDurumu?
     /// d1 Z3 (P01/P06 emsali): önizleme ve dolum yoklaması yalnız ekranda + öndeyken.
     @State private var gorunur = false
     @State private var onde = UIApplication.shared.applicationState == .active
@@ -55,6 +60,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             onde = true
         }
+        .preference(key: SKKalipCanliDurumu.self, value: defterDurumu)
     }
 
     @ViewBuilder
@@ -125,7 +131,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             Text(verbatim: AppLocale.t("sk.train.p07.ipucu", value: "Tap a chart or use ▲▼ to set a guess."))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
-            if tahminAsamasi {
+            if tahminAsamasi && kilitAniMs == nil {
                 SKPiyasaBirincilTus(metin: bekleme == .eksikTahmin
                                         ? AppLocale.plural("sk.train.p07.tahminGir", String(g.sira.count), g.sira.count)
                                         : AppLocale.t("sk.train.p07.kilitle", value: "LOCK & SELL"),
@@ -144,12 +150,14 @@ struct SKKalipLikidite: SKKalipGorunumu {
             }
         }
         .overlay {
-            if !tahminAsamasi, let hedef = g.dolumEnErkenMs {
+            if let a = kilitAniMs {
+                SKP07SayacOrtusu(hedefMs: SKP07Saf.yerelHedefMs(kilitAniMs: a, kilitSn: k.kilitSn))
+            } else if !tahminAsamasi, let hedef = g.dolumEnErkenMs {
                 SKP07SayacOrtusu(hedefMs: hedef)
             }
         }
-        .task(id: OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde)) {
-            await onizlemeDongusu(k, tur: tur, etkin: tahminAsamasi && gorunur && onde)
+        .task(id: OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)) {
+            await onizlemeDongusu(k, tur: tur, etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)
         }
         .task(id: DolumAnahtari(tur: tur.id, etkin: !tahminAsamasi && gorunur && onde, hata: baglam.okumaHatasi != nil)) {
             await dolumYoklamasi(etkin: !tahminAsamasi && gorunur && onde && baglam.okumaHatasi == nil)
@@ -179,7 +187,9 @@ struct SKKalipLikidite: SKKalipGorunumu {
     private func kilitle(_ tur: SKTrainTurDTO, g: SKTrainLikiditeGorunurDurumu) async {
         guard !mesgul, let govde = SKP07Saf.kilitGovdesi(sira: g.sira, tahminler: tahminler, merdiven: g.merdiven) else { return }
         mesgul = true
+        kilitAniMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000
         kararHatasi = await baglam.kararVer(tur.id, ["tahminler": .nesne(govde.mapValues { .sayi($0) })])
+        kilitAniMs = nil
         mesgul = false
         if kararHatasi == nil { SKP07TahminHafizasi.sil(tur: tur.id) }
     }
@@ -196,12 +206,18 @@ struct SKKalipLikidite: SKKalipGorunumu {
                 let o = try await Self.onizlemeAl(seferId: baglam.sefer.id)
                 if Task.isCancelled { return }
                 onizleme = o
+                defterDurumu = SKP07Saf.defterCanli(defterVar: Set(o.pariteler.filter { $0.defter != nil }.map(\.sembol)),
+                                                    sira: o.pariteler.map(\.sembol)) ? .canli : .cevrimdisi
                 deneme = 0
             } catch {
                 if Task.isCancelled { return }
+                let hata = SKTrainHatasi.sinifla(error)
+                // d2 B1: 409 WINDOW_CLOSED = tur kilitlendi (satış sürüyor) — defter silinmez, OFFLINE denmez.
+                if hata == .pencereKapali { return }
                 onizleme = nil
-                switch SKTrainHatasi.sinifla(error) {
-                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali, .pencereKapali: return
+                defterDurumu = .cevrimdisi
+                switch hata {
+                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return
                 case .sinirli: deneme = 0
                 default: deneme += 1
                 }
@@ -249,11 +265,15 @@ struct SKLikiditeKurulumu: Equatable {
     let tutar: Double
     /// `YENILEME_TUR_MS` — tahmin önizlemesi aralığı (sn).
     let yenilemeSn: TimeInterval
+    /// `KILIT_SN` — kilitten dolum defterine bekleme (d2 B1 sayacı; sunucu da bu sabitle bekler).
+    let kilitSn: Double
 
     init?(_ sabitler: [String: SKTrainDersSabitiDTO]) {
         guard let t = sabitler["TUTAR"]?.deger.sayi, t > 0,
-              let ms = sabitler["YENILEME_TUR_MS"]?.deger.sayi, ms > 0 else { return nil }
+              let ms = sabitler["YENILEME_TUR_MS"]?.deger.sayi, ms > 0,
+              let sn = sabitler["KILIT_SN"]?.deger.sayi, sn >= 0 else { return nil }
         tutar = t
         yenilemeSn = ms / 1_000
+        kilitSn = sn
     }
 }

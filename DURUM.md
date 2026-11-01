@@ -1,3 +1,12 @@
+## 2026-11-02 · iOS sk-p07a d2 — pencere 1 bulguları B1 · B2 · B4 (orkestra kararı) · dal `sk-p07a` (origin/sk d088ed36 + pencere commit'leri) · orkestra 938ef051
+
+- **B1 kilit sayacı:** sunucu kilidi + `KILIT_SN` + dolumu TEK istekte yapıyor (3,3–5,6 sn, cevap KAPANDI). İstek sürerken `kilitAniMs` (sunucu saati) + ders sabiti `KILIT_SN` → `SKP07SayacOrtusu` 3 → 0, 0'da «READING THE BOOK…»; LOCK yerine SELLING…; önizleme döngüsü durur (`kilitAniMs == nil` anahtarı); 409 WINDOW_CLOSED defteri silmez / OFFLINE demez (erken dönüş). `SKLikiditeKurulumu.kilitSn`. Saf `yerelHedefMs`.
+- **B2 eksen:** pilot kısa biçimi `SKP07Sunum.eksenEtiketi` — EN «.01 · .1 · 1%», TR «%0,01 · %0,1 · %1»; tek biçimleyici `SKSayi.bps` (K6 Y3: `%` elle eklenmez), işaretsiz, küçük rol `.satir`. Yeni TR baytı yok (yalnız sayı biçimi) → Onay gerekmedi.
+- **B4 canlı rozet:** YENİ `SKKalipCanliDurumu` (PreferenceKey, `SKKalipGorunumu.swift`); P07 kalıbı önizlemenin defter durumunu bildirir (hepsi canlı → LIVE, biri yok / hata → OFFLINE; saf `defterCanli`), oynatıcı rozeti `kalipCanli ?? besleme` okur. Öteki kalıplar `nil` → rozet eskisi gibi beslemeden. `sk_ortak_roller_543` K(d) çapası + M14 yeni satıra (38/38).
+- **Nöbet:** `sk_p07_tanima` P5/P6/P7 çapaları (B1 · B2 · B4) + probe D13/D14 (77 iddia) + mutant B1a–e · B2a–c · B4a–c → **55/55**.
+- **Kare (00:17–00:20, C SK-544-C, orkestra onaylı 1 tur, aynı sefer):** tur 2 kilit 00:19:17 → «SELLING INTO THE BOOK IN 3» (merdivenler ve tahminler yerinde, OFFLINE yok) → 00:19:20 «READING THE BOOK…» → KAPANDI (karar 200 · 3319 ms); eksen «.01 · .1 · 1%»; üst rozet «● LIVE». «replaced» 0 → 0. Kareler `p07-pencere/kare/C-d2/`, `yanyana.html` d2 bölümü.
+- **Kanıt:** Debug + Release BUILD SUCCEEDED · tam süit «✅ 521 NÖBET, KIRMIZI YOK» · `sk_ortak_roller_543` mutasyon 38/38 · ad taraması boş.
+
 ## 2026-11-02 · iOS P07 canlı pencere 1. kısım (I-P07a; I-P07b inmeden) · build sk d088ed36 + `P07Pencere` · Server sk a235edbb · orkestra 938ef051
 
 - **Pencere:** 23:47–00:05, orkestra BAŞLA. API PID 43060, log `api-orkestra-1101-2320-ws.log`; «replaced» başta 0 · sonda 0. Hesap başına 1 P07 seferi: A (SK-547-A EN) 1 tur · B (SK-548 TR) 1 tur · C (SK-544-C EN) 1 tur. `POST /dersler/P07/sefer` 201 üç kez (A · B · C); sonraki 200'ler mevcut seferi döndüren kart girişi (yeni sefer yok). Kareler + pilot + `yanyana.html`: orkestra not klasörü `p07-pencere/`.

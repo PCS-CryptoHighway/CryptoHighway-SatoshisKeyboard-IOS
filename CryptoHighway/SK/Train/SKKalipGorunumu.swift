@@ -39,6 +39,15 @@ struct SKKalipBaglami {
     var yenidenSor: @MainActor () -> Void = {}
 }
 
+/// d2 B4 (P07): kalıbın kendi canlı kaynağı varsa (P07 defter önizlemesi; WS fiyatı kullanmaz) üst canlı rozeti onu
+/// okur — KARAR 97 dürüst durum. `nil` = kalıp söz söylemiyor, rozet beslemeyi (`SKTerminalBeslemeOkuyucu`) okur.
+struct SKKalipCanliDurumu: PreferenceKey {
+    static let defaultValue: SKBeslemeDurumu? = nil
+    static func reduce(value: inout SKBeslemeDurumu?, nextValue: () -> SKBeslemeDurumu?) {
+        value = nextValue() ?? value
+    }
+}
+
 /// Bir kalıbın karar yuvası görünümü.
 protocol SKKalipGorunumu: View {
     static var kalip: SKTrainKalip { get }

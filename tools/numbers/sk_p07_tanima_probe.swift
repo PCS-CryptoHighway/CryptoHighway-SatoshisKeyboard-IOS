@@ -93,6 +93,12 @@ struct P07TanimaProbe {
         bak("D10 eksi → okunuyor", SKP07Saf.sayacEvresi(kalanMs: -4_000) == .okunuyor)
         bak("D10 NaN → okunuyor", SKP07Saf.sayacEvresi(kalanMs: .nan) == .okunuyor)
         bak("D10 yoklama sınırı 15", SKP07Saf.dolumYoklamaSiniri == 15)
+        // d2 B1 · yerel kilit hedefi = kilit anı + KILIT_SN; B4 · defter durumu
+        bak("D13 yerel hedef", SKP07Saf.yerelHedefMs(kilitAniMs: 1_000_000, kilitSn: 3) == 1_003_000)
+        bak("D13 KILIT_SN 0 → hemen okunuyor", SKP07Saf.sayacEvresi(kalanMs: SKP07Saf.yerelHedefMs(kilitAniMs: 5, kilitSn: 0) - 5) == .okunuyor)
+        bak("D14 hepsi canlı", SKP07Saf.defterCanli(defterVar: ["A", "B", "C"], sira: ["A", "B", "C"]))
+        bak("D14 biri yok", !SKP07Saf.defterCanli(defterVar: ["A", "C"], sira: ["A", "B", "C"]))
+        bak("D14 boş sıra", !SKP07Saf.defterCanli(defterVar: [], sira: []))
 
         // D11 · görünür durum çözümü (fikstür)
         guard CommandLine.arguments.count > 1,

@@ -176,19 +176,31 @@ def main() -> int:
         ('case .okunuyor:\n                    Text(verbatim: AppLocale.t("sk.train.p07.okunuyor"', "0'da ara hâl metni yok (§4 S5)"),
         ("guard kalanMs.isFinite, kalanMs > 0 else { return .okunuyor }", "sayaç 0'da donuyor"),
         ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor (d1 D1)"),
+        # d2 B1: sunucu kilidi + KILIT_SN + dolumu tek istekte yapar → istek sürerken sayaç ders sabitiyle.
+        ("if let a = kilitAniMs {\n                SKP07SayacOrtusu(hedefMs: SKP07Saf.yerelHedefMs(kilitAniMs: a, kilitSn: k.kilitSn))",
+         "kilit isteği sürerken sayaç yok (d2 B1)"),
+        ("kilitAniMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000\n        kararHatasi = await baglam.kararVer(",
+         "kilit anı sunucu saatiyle değil / istekten önce kurulmuyor (d2 B1)"),
+        ('let sn = sabitler["KILIT_SN"]?.deger.sayi, sn >= 0', "kilit sayacı ders sabitinden değil (d2 B1)"),
+        ("if tahminAsamasi && kilitAniMs == nil {", "kilit isteği sürerken LOCK yeniden açık (d2 B1)"),
     ):
         if parca not in kal + par:
             y["P5"].append(neden)
 
     # P6 · ritim
     for parca, neden in (
-        ("OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde)", "önizleme kilitte/arka planda sürüyor"),
+        ("OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)", "önizleme kilitte/arka planda sürüyor"),
         ('let ms = sabitler["YENILEME_TUR_MS"]?.deger.sayi, ms > 0', "önizleme aralığı ders sabitinden değil"),
         ("try await SKTrainServisi.ortak.likiditeOnizleme(seferId: seferId)", "önizleme sunucunun ucundan değil"),
         ("let bekle = deneme == 0 ? k.yenilemeSn : max(k.yenilemeSn, IstekGeriCekilme.gecikme(", "önizleme hata seyrelmesi yok"),
         ("while !Task.isCancelled, n < SKP07Saf.dolumYoklamaSiniri {", "dolum yoklaması sınırsız"),
         ("hata: baglam.okumaHatasi != nil", "dolum yoklaması okuma hatasında durmuyor"),
-        ("case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali, .pencereKapali: return", "önizleme kapanan pencerede sürüyor (d1 Z2)"),
+        ("if hata == .pencereKapali { return }\n                onizleme = nil", "409 defteri siliyor / OFFLINE diyor (d2 B1 · d1 Z2)"),
+        ("etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)) {", "önizleme kilit isteği sürerken sürüyor (d2 B1)"),
+        # d2 B4: üst canlı rozeti P07'de önizlemenin defter durumunu okur (KARAR 97).
+        (".preference(key: SKKalipCanliDurumu.self, value: defterDurumu)", "kalıp canlı durumu oynatıcıya bildirilmiyor (d2 B4)"),
+        ("sira: o.pariteler.map(\\.sembol)) ? .canli : .cevrimdisi", "defter durumu önizlemeden değil (d2 B4)"),
+        ("                onizleme = nil\n                defterDurumu = .cevrimdisi\n", "önizleme hatasında rozet OFFLINE değil (d2 B4)"),
         ("            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)\n            onizleme = nil\n", "yeni turda eski önizleme kalıyor (d1 Z1)"),
         ("try? await Task.sleep(for: .seconds(1))\n            if Task.isCancelled { return }\n            n += 1\n            baglam.yenidenSor()",
          "dolum yoklaması 1 sn'de bir oynatıcıya sormuyor"),
@@ -197,6 +209,24 @@ def main() -> int:
     ):
         if parca not in kal:
             y["P6"].append(neden)
+
+    oyn = (UYG / "SK/Train/SKDersOynatici.swift").read_text(encoding="utf-8")
+    for parca, neden in (
+        ("SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true,", "oynatıcı rozeti kalıbın canlı durumunu okumuyor (d2 B4)"),
+        (".onPreferenceChange(SKKalipCanliDurumu.self) { kalipCanli = $0 }", "oynatıcı kalıp canlı tercihini dinlemiyor (d2 B4)"),
+    ):
+        if parca not in oyn:
+            y["P6"].append(neden)
+    # d2 B2: eksen etiketi pilot kısa biçimi, küçük rol (`.satir`), işaretsiz.
+    for parca, neden in (
+        ("Text(verbatim: SKP07Sunum.eksenEtiketi(e.yuzde, son: e.yuzde == o.etiketler.last?.yuzde, dil: AppLocale.paraDili))\n"
+         "                            .rdlYazi(.satir)", "eksen etiketi pilot kısa biçimi / küçük rol değil (d2 B2)"),
+        ("let tam = SKSayi.bps(yuzde * 100, dil: dil)\n        guard dil == .en else { return tam }", "TR eksen etiketi «%0,01» değil (d2 B2)"),
+        ('let kisa = tam.hasPrefix("0.") ? String(tam.dropFirst()) : tam\n        return son ? kisa : String(kisa.dropLast())',
+         "EN eksen etiketi «.01 · .1 · 1%» değil (d2 B2)"),
+    ):
+        if parca not in par:
+            y["P7"].append(neden)
 
     # P7 · derinlik çizimi
     m = re.search(r"struct SKDefterMerdiveni: View \{.*?\n\}\n", par, re.S)

@@ -101,7 +101,7 @@ KART_VURGU_KATMANI = ("        .overlay {\n"
 OYNATICI_ILK = ["VStack(alignment: .leading, spacing: normalizeHeight(12)) {", "canliBaslik", "if let ders = durum.ders {"]
 CANLI_SATIRLARI = [
     "SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in",
-    "SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: \"train.oynatici.nabiz\", periyot: SKCanliRozeti.trainNabizPeriyodu)",
+    "SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: \"train.oynatici.nabiz\", periyot: SKCanliRozeti.trainNabizPeriyodu)",
     "SKSanalDolarRozeti()",
 ]
 # K(b) görünüm kablosu (Fable D1): saf kural ölçülü; görünümün onu GERÇEKTEN kullandığı ardışık tam satırlarla.

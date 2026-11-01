@@ -283,6 +283,8 @@ struct SKDersOynatici: View {
     @State private var durum: SKDersOynaticiDurumu
     /// Öne gelişte artar → tazeleme görevi baştan kurulur.
     @State private var ritim = 0
+    /// d2 B4: kalıbın bildirdiği canlı durum (`SKKalipCanliDurumu`); `nil` = besleme.
+    @State private var kalipCanli: SKBeslemeDurumu?
     /// Ritim YALNIZ ekran görünür + uygulama öndeyken döner (Blok 527): P05
     /// penceresinde `GET /sefer/:id` "görüldü" damgalar (KARAR 42 d) — arkada
     /// ya da örtülüyken atılan okuma kaçırmayı oyuncu hatasına çevirirdi.
@@ -333,6 +335,8 @@ struct SKDersOynatici: View {
             }
             .padding(normalize(12))
             .padding(.bottom, AltSeritAcikligi.pay)
+            // d2 B4: kalıbın canlı kaynağı (P07 defter önizlemesi) varsa üst rozet onu okur.
+            .onPreferenceChange(SKKalipCanliDurumu.self) { kalipCanli = $0 }
         }
         .skM3KokZemini()
         .task(id: uid) { await durum.yukle() }
@@ -375,7 +379,7 @@ struct SKDersOynatici: View {
     private var canliBaslik: some View {
         SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in
             HStack(spacing: normalizeWidth(6)) {
-                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
+                SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
                 SKSanalDolarRozeti()
                 Spacer(minLength: 0)
             }
