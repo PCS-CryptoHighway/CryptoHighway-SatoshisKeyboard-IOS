@@ -1,3 +1,9 @@
+## 2026-11-01 · iOS 544 dilim zinciri KAPANDI (544 · 544-b · 544-c · 544-d) · orkestra 938ef051
+
+- **İnişler:** 544 Train grafiği ders aralığında mum · 544-b ölçek fiyat çizgilerini kapsar (+d1 pazar kapısı ve pazar mumu) · 544-c 29 mutasyon çapası tazelendi, `sunucu_koku` mandalı 68 → 120 (ac152a41) · 544-d çizgi değişince ölçek aynı turda yeniden hesaplanır (46983750; Fable iniş denetimi `DENETIM-INIS-544d-2026-11-01.md` İNİŞ, D yok).
+- **Denetim D1 hükmü:** yarısı ölçüldü, yok — çizim `applyOptions` sonrası kareyi yeniden ölçekler; tutan yarısı (aralık bir kare eski → bant katmanı eski y) 544-d ile kapandı. Denetçi WebKit aracını bağımsız koştu: A0 HAYIR → B0 EVET.
+- **Açık kalan (zincir dışı):** `sk_manip_klavye_mutasyon` M9 hâlâ `Server-tur14-kok` klasörüne bakıyor (klasör duruyor, geçiyor); silinirse 544-c'nin geçici kök yöntemi uygulanır.
+- **Temizlik:** IOS-544 worktree'sinde tarama izleri (32 karne klasörü, gitignore) ve scratch build'ler (~11 GB) silindi; kanıt kareleri `karne/544`, `544b`, `544d` duruyor. Sıradaki: hesap C girişi için SK-544 hazırlığı (orkestra isteyecek).
 ## 2026-11-01 · iOS sk-543k-kaydirma — P02 kaydırma perf: aday kök elendi + XCUITest'siz/Release ölçüm (543-k, 543-k2) · dal `sk-543k-kaydirma` (7ea86ffb'den) · orkestra 938ef051
 
 **Ürün kodu değişmedi.** İki deneyin geçici yamaları geri alındı (`SKKabuk.swift` `-sk543k_deney`, `SKKokKabuk.swift` `-sk_otokaydir`). Commit yalnız bu DURUM.
