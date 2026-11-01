@@ -78,7 +78,10 @@ final class P07Pencere: XCTestCase {
         let baslik = tr ? "Emir defterini oku" : "Read the book"
         let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", baslik)).firstMatch
         for deneme in 0..<3 {
+            // Geri dönüşte liste kaymış olabilir: ray ekran dışındayken dokunuş testi düşürür (pencere C3, 23:55).
+            for _ in 0..<5 { kaydir(app, yukari: false); usleep(300_000) }
             let raylar = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+                .filter { $0.isHittable }
             if let ray = raylar.max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
             var n = 0
             while !kart.exists && n < 12 { kaydir(app); sleep(1); n += 1 }
