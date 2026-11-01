@@ -616,6 +616,8 @@ def kesin_hukum_bas(cumle: str, belirsiz: int) -> None:
 def main() -> int:
     argv = sys.argv[1:]
     dokum = "--dok" in argv
+    # Süitte salt-okur (2026-11-01, KUYRUK): taban kurma ve mandal indirme yalnız `--yaz` ile — süit ağaca yazmaz.
+    yaz = "--yaz" in argv
     swift_kok = ROOT / "CryptoHighway"
     ayna = False
     if "--kok" in argv:
@@ -676,6 +678,10 @@ def main() -> int:
         if ayna:
             print("🔴 taban yok ve --kok verilmiş: ayna koşusu taban KURAMAZ.")
             return 1
+        if not yaz:
+            print(f"🔴 TABAN YOK (BUYUK={kovalar['BUYUK']}) — salt-okur koşu kurmaz; "
+                  f"`python3 tools/perf/offscreen_census.py --yaz` ile kur, commit et.")
+            return 1
         taban_yaz(TABAN_DOSYA, kovalar, "")
         print(f"🔴 TABAN KURULDU (BUYUK={kovalar['BUYUK']}). Bu koşu bir ölçüm "
               f"değil kurulumdur; kapı bir SONRAKİ koşuda anlam kazanır.")
@@ -691,6 +697,10 @@ def main() -> int:
         print("   içindeki yaprağa taşı, ya da kartın arka planını opak çiz.")
         return 1
 
+    if kovalar["BUYUK"] < taban and not ayna and not yaz:
+        print(f"🔴 MANDAL İNEBİLİR: BUYUK {taban} → {kovalar['BUYUK']} — salt-okur koşu kilitlemez; "
+              f"`python3 tools/perf/offscreen_census.py --yaz` ile indir, commit et (kazanç kayıt dışı kalmasın).")
+        return 1
     if kovalar["BUYUK"] < taban and not ayna:
         taban_yaz(TABAN_DOSYA, kovalar, mevcut_kararlar())
         print(f"✅ MANDAL İNDİ: BUYUK tabanı {taban} → {kovalar['BUYUK']} "

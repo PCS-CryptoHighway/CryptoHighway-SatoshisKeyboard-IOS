@@ -1,3 +1,10 @@
+## 2026-11-01 · iOS sk-kuyruk-yazici-chains — iki KUYRUK işi: FounderPeak «\(c) CHAINS» yerelleşti + süitte koşan yazıcılar salt-okur · dal `sk-kuyruk-yazici-chains` (44439c9a tabanı) · orkestra 938ef051
+
+- **(1) `FounderPeakCardHost.swift:324`:** ham `"\(c) CHAINS"` → `AppLocale.plural("founder.stat.chains", "\(c)", c)`; `Localizable.stringsdict` EN one «%1$@ CHAIN» / other «%1$@ CHAINS» · TR one = other «%1$@ ZİNCİR» (**yeni TR baytı — Onay 201**). Rol taraması (yerelleşmemiş sayı + İngilizce sözcük): tek gerçek isabet bu; `RecordsLedger.swift:48-57` başlıkları Server sözleşme literali, ekrana çizilmez, basamakları 1 olmaz; GOLD · FPS · UTC · DETAIL çoğul değil.
+- **(2) Yazıcı betikler (nöbet sayılan, ağaca yazan):** `hat_ocagi_dizeleri.py` · `set_merdiveni_dizeleri.py` (ContentPack bloğu ekler) · `perf/offscreen_census.py` (mandal tabanı) · `strings_doctor.py` (mandal + 12 taban tohumu) — yazım artık YALNIZ `--yaz` ile; `--yaz` yoksa yazılması gereken durumda 🔴 + komut (çıkış 1), ağaç dokunulmaz. `strings_doctor` modül düzeyinde `open` sarmalayıcısı (yazma kipi → devnull + bekleyen listesi). Zaten güvenli: `sahipsiz_yuzey_dili` / `dizi_nesri_sayimi` (`--mandalla`), `nobet_vakum_kapisi` (geçici dizin).
+- **Süit kapısı:** `nobetler.sh` koşudan önce/sonra ağaç parmak izi (status + `diff HEAD` + izlenmeyen dosya sha); değişirse 🔴 «SÜİT AĞACI DEĞİŞTİRDİ» + `SÜİT-AĞACI-DEĞİŞTİ` kırmızı sayılır.
+- **Kanıt:** YENİ `tools/i18n/yazici_salt_okur_mutasyon.py` (nöbet değil) 16/16 — her yazıcı için geçici kopyada K salt-okur (çıkış 1, hedef bayt bayt aynı) · K2 `--yaz` yazar · M kapı bozulunca `--yaz`sız yazar (kapı gerçek) + `nobetler.sh` çapaları. Debug BUILD SUCCEEDED · tam süit «✅ 519 NÖBET, KIRMIZI YOK».
+
 ## 2026-11-01 · iOS sk-en-cogul-triyaj — E8 büyük harf çoğul tabanı triyajı (47 → 6) · dal `sk-en-cogul-triyaj` (origin/sk 503c9771) · orkestra 938ef051 (KUYRUK, Reader «ilerle»)
 
 - **Yöntem:** 47 anahtarın her çağrı yeri okundu (sayı 1 olabilir mi · yer tutucu ad mı · tekil kardeş dal var mı); kanıt dosya:satır `en_cogul_istisna.txt` gerekçelerinde.

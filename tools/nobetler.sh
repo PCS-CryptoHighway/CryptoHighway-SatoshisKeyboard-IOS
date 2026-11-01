@@ -264,8 +264,31 @@ printf '%s\t%s\n' "$(basename "$g")" "$(( $(date +%s) - t0 ))" >> "$SURE_YENI"
 KOSEOF
 chmod +x "$GECICI/kos.sh"
 
+# ── 🔴 SÜİT SALT-OKURDUR (2026-11-01, KUYRUK · orkestra 938ef051) ──────────
+# `sys.exit(main())` taşıyan bir YAZICI (indirici / mandal) nöbet sayılıp koşunca ağacı değiştirebiliyordu
+# (`hat_ocagi_dizeleri` bilerek taşınan bir anahtar için bütün bloğu ikinci kez ekledi). Kural: yazım yalnız
+# `--yaz` ile, elle. Koşudan önce/sonra ağacın parmak izi (izlenen fark + izlenmeyen dosya içerikleri;
+# `.gitignore`daki önbellekler hariç) karşılaştırılır — adı bilinmeyen bir yazıcı da yakalanır.
+agac_izi() {
+  { git status --porcelain -uall 2>/dev/null
+    git diff HEAD --binary 2>/dev/null
+    git ls-files -o --exclude-standard -z 2>/dev/null | xargs -0 shasum 2>/dev/null
+  } | shasum | cut -d' ' -f1
+}
+AGAC_ONCE="$(agac_izi)"
+AGAC_DOSYA_ONCE="$(git status --porcelain -uall 2>/dev/null)"
+
 printf '%s\n' "${SIRA[@]}" \
   | xargs -P "$CEKIRDEK" -n 1 -I{} "$GECICI/kos.sh" {} "$GECICI" "$SURE_YENI"
+
+AGAC_SONRA="$(agac_izi)"
+AGAC_DEGISTI=0
+if [ "$AGAC_ONCE" != "$AGAC_SONRA" ]; then
+  AGAC_DEGISTI=1
+  echo "🔴 SÜİT AĞACI DEĞİŞTİRDİ — bir nöbet dosya yazdı (süit salt-okurdur; yazıcılar yalnız --yaz ile):"
+  diff <(printf '%s\n' "$AGAC_DOSYA_ONCE") <(git status --porcelain -uall 2>/dev/null) | grep '^[<>]' | head -20 | sed 's/^/     /'
+  echo "     (aynı dosya içerik değiştirdiyse listede görünmeyebilir: \`git diff\` ile bak)"
+fi
 
 # SÜRE ÖNBELLEĞİ — bir sonraki koşum bu sayılara göre sıralar.
 [ -s "$SURE_YENI" ] && sort -u "$SURE_YENI" > "$SURE_DOSYASI"
@@ -581,6 +604,9 @@ else
   echo "  ⏱ filo ${FILO_SURE}s"
 fi
 
+if [ "$AGAC_DEGISTI" -eq 1 ]; then
+  KIRMIZI=$((KIRMIZI + 1)); BASARISIZ+=("SÜİT-AĞACI-DEĞİŞTİ")
+fi
 if [ "$KIRMIZI" -eq 0 ]; then
   # (2026-09-22 · #31) Parantez artık KENDİ KENDİNE EŞİT bir sayıyı iki kez
   # basmıyor: keşif, bağımsız sayım, `.kod` dosyası ve koşan AYRI ölçülür.

@@ -321,7 +321,8 @@ private struct FounderPeakCardView: View {
         guard let sp else { return [] }
         var deeds: [String] = []
         if sp.longestStreak > 0 { deeds.append(AppLocale.t("founder.stat.watch", "\(sp.longestStreak)")) }
-        if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
+        // Ham İngilizce «\(c) CHAINS» (c > 0 → «1 CHAINS», TR'de de İngilizce) yerelleşti: EN tekil/çoğul, TR «ZİNCİR».
+        if let c = sp.longestChainCount, c > 0 { deeds.append(AppLocale.plural("founder.stat.chains", "\(c)", c)) }
         if let a = sp.bestPeakAps, a > 0 { deeds.append(AppLocale.t("founder.stat.peakAps", Int(a.rounded(.down)))) }
         if sp.totalExecutions > 0 { deeds.append(AppLocale.plural("founder.stat.plays", formatToShortNumber(sp.totalExecutions, dil: AppLocale.paraDili), sp.totalExecutions)) }
         return deeds

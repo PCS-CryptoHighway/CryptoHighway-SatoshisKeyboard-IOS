@@ -24,8 +24,10 @@ Yarış KAZANILMAZ — TEKRARLANABİLİR kılınır. Bu betik:
   anahtar bozuk bir satırın içinde de geçebilir ve alt-dize araması onu "var"
   sanar. Kayıt AYRIŞTIRILARAK okunur (`tools/ortak/kaynak.py:strings_kayitlari`).
 
-Kullanım: python3 tools/i18n/hat_ocagi_dizeleri.py
-Çıkış   : 0 (indi ya da zaten vardı) · 1 (ekleme sonrası hâlâ eksik) · 2 (kaynak/hedef yok)
+Kullanım: python3 tools/i18n/hat_ocagi_dizeleri.py          # salt-okur doğrulama (süit böyle koşar)
+          python3 tools/i18n/hat_ocagi_dizeleri.py --yaz    # eksik bloğu indirir
+Çıkış   : 0 (zaten vardı ya da --yaz ile indi) · 1 (eksik — salt-okur; ya da ekleme sonrası hâlâ eksik)
+          · 2 (kaynak/hedef yok)
 """
 
 from __future__ import annotations
@@ -39,6 +41,9 @@ from kaynak import strings_kayitlari  # noqa: E402
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 CAPA = "identity.depth.title"
+# Süitte salt-okur (2026-11-01, KUYRUK): `nobetler.sh` bu betiği `sys.exit(main())` kuyruğu yüzünden nöbet
+# sayıp koşar; bayraksız yazım bir anahtar bilerek taşındığında bütün bloğu ikinci kez ekledi. Yazım yalnız `--yaz`.
+YAZ = "--yaz" in sys.argv
 
 HATLAR = (
     ("EN", KOK / "ContentPacks/hat-ocagi-strings.en.strings",
@@ -102,6 +107,10 @@ def _stringsdict_indir(ad: str, yol: pathlib.Path) -> int:
     if not eksik:
         print(f"✅ {ad} stringsdict: {len(COGUL[ad])} çoğul anahtarı zaten var — dokunulmadı.")
         return 0
+    if not YAZ:
+        print(f"🔴 {ad} stringsdict: {len(eksik)} çoğul anahtarı EKSİK → {sorted(eksik)} — salt-okur koşu; "
+              f"`python3 tools/i18n/hat_ocagi_dizeleri.py --yaz` ile indir, commit et.")
+        return 1
     metin = yol.read_text(encoding="utf-8")
     kuyruk = "</dict>\n</plist>"
     if kuyruk not in metin:
@@ -140,6 +149,10 @@ def main() -> int:
         eksik = [k for k in beklenen if k not in mevcut]
         if not eksik:
             print(f"✅ {ad}: {len(beklenen)} anahtar zaten tabloda — dokunulmadı.")
+        elif not YAZ:
+            print(f"🔴 {ad}: {len(eksik)} anahtar EKSİK → {eksik[:5]} — salt-okur koşu (yazmaz); "
+                  f"`python3 tools/i18n/hat_ocagi_dizeleri.py --yaz` ile indir, commit et.")
+            kod = 1
         else:
             with hedef_p.open("a", encoding="utf-8") as f:
                 f.write("\n" + blok)

@@ -44,6 +44,24 @@ import sys
 from collections import defaultdict
 from datetime import date
 
+# ── SÜİTTE SALT-OKUR (2026-11-01, KUYRUK) ──────────────────────────────────
+# `nobetler.sh` bu dosyayı nöbet olarak ÇIPLAK koşar; mandal ve tohumlama taban dosyalarını
+# süit içinde yazıyordu (ağaç kirlenir, yazım kimin commit'ine düşeceği belli olmaz). Kural:
+# yazım YALNIZ `--yaz` ile. Bayraksız koşuda bu modülün yazma kipindeki her `open`ı `/dev/null`a
+# gider ve BEKLEYEN_YAZIM'a düşer; koşu sonunda 🔴 (kazanç kayıt dışı kalmasın: `--yaz` + commit).
+# Tek kapı bilerek modül düzeyinde: 12 tohumlama + mandal yazımı tek tek kapılanırsa yenisi unutulur.
+import builtins
+
+YAZ = "--yaz" in sys.argv
+BEKLEYEN_YAZIM: list[str] = []
+
+
+def open(file, mode="r", *args, **kwargs):  # noqa: A001 — bilerek gölgeler (salt-okur kapısı)
+    if not YAZ and any(c in mode for c in "wax+"):
+        BEKLEYEN_YAZIM.append(os.path.basename(str(file)).split(".tmp")[0])
+        return builtins.open(os.devnull, "w", *args, **kwargs)
+    return builtins.open(file, mode, *args, **kwargs)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "CryptoHighway")
 TABLES = {
@@ -1972,7 +1990,8 @@ def main():
                 # kurulduğu şeyi yapardı: kazanç kilitlenmemişken kilitlenmiş
                 # görünmek. O yüzden kırmızı, ve `--strict` altında build durur.
                 mandal_satirlari.append(
-                    f"🔴 {cls} TABANI KİLİTLENEMEDİ — {os.path.basename(path)} yazılamadı;"
+                    f"🔴 {cls} TABANI KİLİTLENEMEDİ — {os.path.basename(path)} "
+                    f"{'yazılamadı' if YAZ else 'salt-okur koşu (--yaz yok)'};"
                     f" {base} → {now} kazancı KAYIT DIŞI kaldı")
                 mandal_kirdi = True
 
@@ -2302,6 +2321,11 @@ def main():
     # ⇒ AYRIM: `failed` bir RAPOR eşiğidir (bloklayıcı sınıfta bulgu var).
     #   `mandal_kirdi` ise bir SÖZÜN BOZULMASIDIR — kilitlenmiş bir sayı
     #   yükseldi. Söz, bayrak beklemez.
+    if BEKLEYEN_YAZIM:
+        print(f"\n🔴 SALT-OKUR KOŞU — {len(BEKLEYEN_YAZIM)} taban yazımı bekliyor: "
+              f"{', '.join(sorted(set(BEKLEYEN_YAZIM)))}. `python3 tools/i18n/strings_doctor.py --strict --yaz` "
+              f"ile kilitle, commit et.")
+        return 1
     if mandal_kirdi:
         print("\n🔴 CIRCIR KIRILDI — kilitlenmiş bir sayı YÜKSELDİ. "
               "Bu dal `--strict` beklemez: mandal bir rapor değil bir SÖZDÜR.")

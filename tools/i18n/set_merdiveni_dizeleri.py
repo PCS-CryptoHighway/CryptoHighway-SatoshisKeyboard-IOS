@@ -20,8 +20,10 @@ Yarış KAZANILMAZ — TEKRARLANABİLİR kılınır. Bu betik:
   geçebilir ve alt-dize araması onu "var" sanar
   ([[feedback_dolu_alan_dogru_deger_degil]]). Kayıt AYRIŞTIRILARAK okunur.
 
-Kullanım: python3 tools/i18n/set_merdiveni_dizeleri.py
-Çıkış   : 0 (indi ya da zaten vardı) · 2 (kaynak/hedef yok)
+Kullanım: python3 tools/i18n/set_merdiveni_dizeleri.py          # salt-okur doğrulama (süit böyle koşar)
+          python3 tools/i18n/set_merdiveni_dizeleri.py --yaz    # eksik bloğu indirir
+Çıkış   : 0 (zaten vardı ya da --yaz ile indi) · 1 (eksik — salt-okur; ya da ekleme sonrası hâlâ eksik)
+          · 2 (kaynak/hedef yok)
 """
 
 from __future__ import annotations
@@ -34,6 +36,8 @@ from kaynak import strings_kayitlari  # noqa: E402
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 CAPA = "identity.ladder.header"
+# Süitte salt-okur (2026-11-01, KUYRUK · hat_ocagi_dizeleri emsali): yazım yalnız `--yaz`.
+YAZ = "--yaz" in sys.argv
 
 HATLAR = (
     ("EN", KOK / "ContentPacks/set-merdiveni-strings.en.strings",
@@ -61,6 +65,10 @@ def main() -> int:
         if not eksik:
             print(f"✅ {ad}: {len(beklenen)} anahtar zaten tabloda — dokunulmadı.")
             continue
+        if not YAZ:
+            print(f"🔴 {ad}: {len(eksik)} anahtar EKSİK → {eksik[:5]} — salt-okur koşu (yazmaz); "
+                  f"`python3 tools/i18n/set_merdiveni_dizeleri.py --yaz` ile indir, commit et.")
+            return 1
 
         with hedef_p.open("a", encoding="utf-8") as f:
             f.write("\n" + blok)
