@@ -52,9 +52,22 @@ final class P01Faz547bOlcum: XCTestCase {
         let tus = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT", "CONTINUE", "DEVAM", "DEVAM ET"]))
             .allElementsBoundByIndex
             .filter { $0.frame.minY > kart.frame.minY }.min(by: { $0.frame.minY < $1.frame.minY })
+        print("=== FAZ kart \(kart.elementType.rawValue) \(kart.frame) · tus \(tus.map { "\($0.label) \($0.frame)" } ?? "yok") ===")
         if let tus { tus.tap() } else { kart.tap() }
         sleep(8)
         kaydet("\(on)-1-oynatici")
+        // `SK_SEFER_AC=1` → sefer yoksa oynatıcının START'ına BİR KEZ basar (orkestra onayıyla, yalnız yerel dev DB).
+        if env["SK_SEFER_AC"] == "1" {
+            let sefer = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT"])).firstMatch
+            if sefer.exists, sefer.isEnabled {
+                print("=== FAZ sefer açılıyor: \(sefer.label) ===")
+                sefer.tap()
+                sleep(8)
+                kaydet("\(on)-1b-sefer")
+            } else {
+                print("=== FAZ sefer START yok/kapalı ===")
+            }
+        }
         if env["SK_TUR_AC"] == "1" {
             let bas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label ENDSWITH %@", "START ROUND", "BAŞLAT"))
                 .firstMatch
@@ -76,15 +89,30 @@ final class P01Faz547bOlcum: XCTestCase {
         let r = rozet.frame, i = iz.frame
         print("=== CERCEVE rozet \(r.minX) \(r.minY) \(r.width) \(r.height) · iz \(i.minX) \(i.minY) \(i.width) \(i.height) · \(iz.label) ===")
         let adet = Int(env["SK_FAZ_KARE"] ?? "") ?? 12
-        let t0 = Date()
-        for j in 0..<adet {
-            let ss = XCUIScreen.main.screenshot()
-            let t = Date().timeIntervalSince(t0)
-            if let dizin = env["SK_KARE_DIZIN"] {
-                try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent(String(format: "\(on)-faz-%02d.png", j)))
+        // Rozet ile iz 725 pt arayla durur; aynı karede ikisi birden görünmez. Faz kanıtı iki settir:
+        // A (iz görünür) ve B (sayfa başı, rozet görünür); damga MUTLAK duvar saati
+        // (`timeIntervalSinceReferenceDate`, fabrikanın faz kaynağı), beklenen faz `(t − 0,75P) mod P`.
+        func set(_ ad: String) {
+            for j in 0..<adet {
+                let t1 = Date().timeIntervalSinceReferenceDate
+                let ss = XCUIScreen.main.screenshot()
+                let t2 = Date().timeIntervalSinceReferenceDate
+                if let dizin = env["SK_KARE_DIZIN"] {
+                    try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent(String(format: "\(on)-\(ad)-%02d.png", j)))
+                }
+                print(String(format: "=== FAZ \(ad) %02d T1=%.3f T2=%.3f ===", j, t1, t2))
+                usleep(120_000)
             }
-            print(String(format: "=== FAZ %02d t=%.3f ===", j, t))
-            usleep(120_000)
         }
+        var u = 0
+        while iz.frame.minY > 650 && u < 6 { kaydir(app); sleep(1); u += 1 }
+        let i2 = iz.frame
+        print("=== CERCEVE-A iz \(i2.minX) \(i2.minY) \(i2.width) \(i2.height) ===")
+        set("A")
+        var m = 0
+        while rozet.frame.minY < 120 && m < 6 { kaydir(app, yukari: false); sleep(1); m += 1 }
+        let r2 = rozet.frame
+        print("=== CERCEVE-B rozet \(r2.minX) \(r2.minY) \(r2.width) \(r2.height) ===")
+        set("B")
     }
 }
