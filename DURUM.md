@@ -1,3 +1,9 @@
+## 2026-11-01 · iOS sk-p07-pencere — P07 canlı pencere hazırlığı (UI testi + koşucu) · dal `sk-p07-pencere` (origin/sk d088ed36) · orkestra 938ef051
+
+- **Test:** YENİ `CryptoHighwayUITests/P07Pencere.swift` (P06Dalga2Kare emsali): modlar `tur` (A EN / B TR 3 tur) · `arkaplan` (C1) · `cikis` (C3) · `cift` (C2); kenar (x = 4 pt) kaydırması (merdivene değmez), tek sefer (biten seferde yeni sefer açılmaz), bulunamayan öğe «ölçülemedi». Ürün kodu değişmedi.
+- **Koşucu + not:** orkestra not klasörü `p07-pencere/` (`p07-pencere.zsh`: zsh dizisi + `print -l` + onay; kuru deneme doğru) · `BENIOKU.md` (önerilen sıra, K1 perf geçici yamayla).
+- **Kanıt:** build-for-testing TEST BUILD SUCCEEDED · tam süit «✅ 521 NÖBET, KIRMIZI YOK». **Sim/sefer yok** — BAŞLA orkestranın.
+
 ## 2026-11-01 · iOS sk-p07a — P07 I-P07a Dalga 1: likidite kare 2 tanıma turu (iskelet + fikstür) · dal `sk-p07a` (origin/sk 503c9771) · orkestra 938ef051
 
 - **Kod:** `SKKalipLikidite` iskeletten çıktı — tur yoksa/bittiyse başlık («Sell 10,000 in each», `TUTAR` sabiti) + PLAY ROUND / NEXT ROUND (`turAc({})` = Server `OyuncuTurGovdesiSemasi`), VOID tek satır; BEKLIYOR + `asama: tahmin` → üç `SKTahminSutunu` YALNIZ `gorunurDurum.sira` sırasıyla (grup sırası `TurDto.sembol` okunmaz), ▲▼ ve merdivene dokunuş yalnız sunucunun `merdiven` basamağı, LOCK & SELL → `POST /tur/:id/karar {tahminler}` (= `OyuncuKilitGovdesiSemasi`); üç tahmin yoksa «SET 3 GUESSES» (stringsdict çoğul), bir paritenin defteri yoksa OFFLINE sebep satırı (KARAR 97). ACIK → `SKP07SayacOrtusu` `dolumEnErkenMs`'e SUNUCU saatiyle 3 → 1, 0'da «READING THE BOOK… / DEFTER OKUNUYOR…» (§4 S5). YENİ `SKP07Parcalari.swift`: saf `SKP07Saf` (P07-SAF, Foundation) · `SKDefterMerdiveni` (SwiftUI `Canvas`, log-x, kesik `TUTAR`, tahmin çizgisi; LWC yok — §4 S2) · `SKTahminSutunu` · sayaç örtüsü. DTO (`SKTrainModelleri` P07 bölümü): `SKTrainLikiditeGorunurDurumu` + `SKTrainLikiditeOnizlemeDTO` (ham JSON'dan, uydurmasız `nil`).
