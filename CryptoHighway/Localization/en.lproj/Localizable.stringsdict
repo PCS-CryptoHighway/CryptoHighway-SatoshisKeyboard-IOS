@@ -742,119 +742,7 @@
 			<string>%d hours</string>
 		</dict>
 	</dict>
-	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
-	<key>sk.arcade.tahta.oyuncu</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ player today</string>
-			<key>other</key>
-			<string>%1$@ players today</string>
-		</dict>
-	</dict>
-	<key>sk.arcade.tahta.tur</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ round</string>
-			<key>other</key>
-			<string>%1$@ rounds</string>
-		</dict>
-	</dict>
-	<key>sk.boards.puan</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ pt</string>
-			<key>other</key>
-			<string>%1$@ pts</string>
-		</dict>
-	</dict>
-	<key>sk.ors.adalet.atis</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$d roll</string>
-			<key>other</key>
-			<string>%1$d rolls</string>
-		</dict>
-	</dict>
-	<key>sk.ors.adalet.tutmuyor</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%3$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$d of %2$d revealed roll matches ✗</string>
-			<key>other</key>
-			<string>%1$d of %2$d revealed rolls match ✗</string>
-		</dict>
-	</dict>
-	<key>sk.ors.adalet.tutuyor</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%3$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$d of %2$d revealed roll matches ✓</string>
-			<key>other</key>
-			<string>%1$d of %2$d revealed rolls match ✓</string>
-		</dict>
-	</dict>
-	<key>sk.ors.merdiven.seviye</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$d level</string>
-			<key>other</key>
-			<string>%1$d levels</string>
-		</dict>
-	</dict>
+	<!-- I-P07a iOS'a özgü çoğul (Server'da yok) — ayna bloğunun DIŞINDA: ayna (i18n kipi) bloğu yeniden yazınca silinmesin -->
 	<key>sk.train.p07.tahminGir</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -871,119 +759,6 @@
 			<string>SET %1$@ GUESSES</string>
 		</dict>
 	</dict>
-	<key>sk.train.kart.sure</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%3$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ CANDLES · %2$@ ROUND</string>
-			<key>other</key>
-			<string>%1$@ CANDLES · %2$@ ROUNDS</string>
-		</dict>
-	</dict>
-	<key>sk.train.kart.yayma.1d</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ DAY · 1 SLICE A DAY</string>
-			<key>other</key>
-			<string>%1$@ DAYS · 1 SLICE A DAY</string>
-		</dict>
-	</dict>
-	<key>sk.train.kart.yayma.1h</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ HOUR · 1 SLICE AN HOUR</string>
-			<key>other</key>
-			<string>%1$@ HOURS · 1 SLICE AN HOUR</string>
-		</dict>
-	</dict>
-	<key>sk.train.kart.yayma.1m</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ MINUTE · 1 SLICE A MINUTE</string>
-			<key>other</key>
-			<string>%1$@ MINUTES · 1 SLICE A MINUTE</string>
-		</dict>
-	</dict>
-	<key>sk.train.kart.yayma.4h</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ SLICE · 1 EVERY 4 HOURS</string>
-			<key>other</key>
-			<string>%1$@ SLICES · 1 EVERY 4 HOURS</string>
-		</dict>
-	</dict>
-	<key>sk.train.p02.olcum</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%4$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>Opens after %1$@ trade · now %2$@/%3$@</string>
-			<key>other</key>
-			<string>Opens after %1$@ trades · now %2$@/%3$@</string>
-		</dict>
-	</dict>
-	<key>sk.train.p05.mum</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%1$@ candle</string>
-			<key>other</key>
-			<string>%1$@ candles</string>
-		</dict>
-	</dict>
-	<!-- ── /sk.* çoğul aynası ── -->
 	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
 	<!-- DoctrineInvestiture yolculuk satırı «\(streak) days of watch» yerelleşti (2026-11-01, DÜZELT-dar d1): EN tekil/çoğul + TR tek biçim «günlük nöbet» (kardeş founder.stat.watch) — TR Onay 202 ✅ (orkestra 2026-11-01) -->
 	<key>identity.investiture.journey.watch</key>
@@ -1116,5 +891,247 @@
 			<string>%1$@ PTS</string>
 		</dict>
 	</dict>
+	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
+	<key>sk.arcade.tahta.oyuncu</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ player today</string>
+			<key>other</key>
+			<string>%1$@ players today</string>
+		</dict>
+	</dict>
+	<key>sk.arcade.tahta.tur</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ round</string>
+			<key>other</key>
+			<string>%1$@ rounds</string>
+		</dict>
+	</dict>
+	<key>sk.boards.puan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ pt</string>
+			<key>other</key>
+			<string>%1$@ pts</string>
+		</dict>
+	</dict>
+	<key>sk.events.acikSayisi</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ OPEN MARKET</string>
+			<key>other</key>
+			<string>%1$@ OPEN MARKETS</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.atis</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d roll</string>
+			<key>other</key>
+			<string>%1$d rolls</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.tutmuyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d of %2$d revealed roll matches ✗</string>
+			<key>other</key>
+			<string>%1$d of %2$d revealed rolls match ✗</string>
+		</dict>
+	</dict>
+	<key>sk.ors.adalet.tutuyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d of %2$d revealed roll matches ✓</string>
+			<key>other</key>
+			<string>%1$d of %2$d revealed rolls match ✓</string>
+		</dict>
+	</dict>
+	<key>sk.ors.merdiven.seviye</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d level</string>
+			<key>other</key>
+			<string>%1$d levels</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.sure</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ CANDLES · %2$@ ROUND</string>
+			<key>other</key>
+			<string>%1$@ CANDLES · %2$@ ROUNDS</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1d</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ DAY · 1 SLICE A DAY</string>
+			<key>other</key>
+			<string>%1$@ DAYS · 1 SLICE A DAY</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ HOUR · 1 SLICE AN HOUR</string>
+			<key>other</key>
+			<string>%1$@ HOURS · 1 SLICE AN HOUR</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1m</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ MINUTE · 1 SLICE A MINUTE</string>
+			<key>other</key>
+			<string>%1$@ MINUTES · 1 SLICE A MINUTE</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.4h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ SLICE · 1 EVERY 4 HOURS</string>
+			<key>other</key>
+			<string>%1$@ SLICES · 1 EVERY 4 HOURS</string>
+		</dict>
+	</dict>
+	<key>sk.train.p02.olcum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%4$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Opens after %1$@ trade · now %2$@/%3$@</string>
+			<key>other</key>
+			<string>Opens after %1$@ trades · now %2$@/%3$@</string>
+		</dict>
+	</dict>
+	<key>sk.train.p05.mum</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ candle</string>
+			<key>other</key>
+			<string>%1$@ candles</string>
+		</dict>
+	</dict>
+	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

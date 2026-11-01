@@ -2,7 +2,6 @@
 # Dondurulmuş borç: her satırın triyajı KUYRUK'ta (stringsdict one/other · kardeş anahtar · Server çoğulu · yanlış pozitif → istisna).
 # Satır EKLENMEZ; düzeltilen satır SİLİNİR (nöbet eriyeni kırmızı yapar). Biçim: tablo | anahtar
 
-Localizable | sk.events.acikSayisi
 ParallelLanes | boards.reward.places
 ParallelLanes | boards.reward.taps
 RecordHall | recordhall.day.chains

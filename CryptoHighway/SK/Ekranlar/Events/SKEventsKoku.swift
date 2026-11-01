@@ -51,8 +51,8 @@ struct SKEventsKoku: View {
             switch servis.baglanti {
             case .hazir:
                 HStack(spacing: normalizeWidth(6)) {
-                    SKYuzeyDurumu(metin: String(format: AppLocale.t("sk.events.acikSayisi", value: "%@ OPEN MARKETS"),
-                                                "\(servis.acikPiyasalar.count)"))
+                    // Server `events:acikSayisi_one/_other` (Onay 200, ayna stringsdict): «1 OPEN MARKET» · TR tek biçim.
+                    SKYuzeyDurumu(metin: AppLocale.plural("sk.events.acikSayisi", "\(servis.acikPiyasalar.count)", servis.acikPiyasalar.count))
                     Spacer(minLength: 0)
                     SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)
                 }
