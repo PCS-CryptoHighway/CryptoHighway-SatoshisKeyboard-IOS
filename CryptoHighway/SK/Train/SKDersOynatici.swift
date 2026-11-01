@@ -402,7 +402,7 @@ struct SKDersOynatici: View {
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
-                if let sure = SKDersKarti.sureMetni(ders.kart.sure) {
+                if let sure = SKDersKarti.sureMetni(ders.kart) {
                     Text(verbatim: sure)
                         .rdlYazi(.etiket)
                         .monospacedDigit()

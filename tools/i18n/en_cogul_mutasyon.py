@@ -34,6 +34,7 @@ STREAK = UYG / "View" / "Main" / "Streak" / "StreakHubView.swift"
 BTC_EKRAN = UYG / "SK" / "BtcFall" / "SKBtcFallEkrani.swift"
 FOOTING_METIN = UYG / "Components" / "Footing" / "FootingMetin.swift"
 AV = UYG / "Components" / "LFAGame" / "AvDefteri" / "AvDefteriCekirdegi.swift"
+DERS_KARTI = UYG / "SK" / "Train" / "SKDersKarti.swift"
 
 MUTASYONLAR = [
     ("M1 yeni EN şablon tekilsiz doğar ('%d ghosts')", "E1", L_EN,
@@ -77,6 +78,10 @@ MUTASYONLAR = [
      '"founder.stat.plays" = "%@ PLAYS";', '"founder.stat.plays" = "PLAYED · %@";'),
     ("M16 taban satırı biçimsiz", "E8", BUYUK_TABAN,
      "Localizable | founder.stat.plays", "Localizable founder.stat.plays"),
+    # P06 kapanış Z1 (2026-11-01): parçalı alım kart süresi Server çoğulu (`kart.yayma.<aralik>`), çoğul yolundan.
+    ("M17 kart yayma süresi çoğul yolunu atlar (AppLocale.t)", "E4", DERS_KARTI,
+     'case "1d": return AppLocale.plural("sk.train.kart.yayma.1d", p, y.parca)',
+     'case "1d": return AppLocale.t("sk.train.kart.yayma.1d", p, y.parca)'),
     ("K1 fiil yanlış pozitif değildir ('%@ holds')", None, KANIT_EN,
      '"kanit.title"', '"m.test.fiil" = "%@ holds the line";\n"kanit.title"'),
     ("K2 sıra-sayı yanlış pozitif değildir ('Tier %d rewards')", None, SICIL_EN,

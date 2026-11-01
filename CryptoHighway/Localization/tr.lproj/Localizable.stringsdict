@@ -777,6 +777,70 @@
 			<string>%1$@ MUM · %2$@ TUR</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.yayma.1d</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ GÜN · GÜNDE 1 PARÇA</string>
+			<key>other</key>
+			<string>%1$@ GÜN · GÜNDE 1 PARÇA</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ SAAT · SAATTE 1 PARÇA</string>
+			<key>other</key>
+			<string>%1$@ SAAT · SAATTE 1 PARÇA</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1m</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ DAKİKA · DAKİKADA 1 PARÇA</string>
+			<key>other</key>
+			<string>%1$@ DAKİKA · DAKİKADA 1 PARÇA</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.4h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ PARÇA · 4 SAATTE 1</string>
+			<key>other</key>
+			<string>%1$@ PARÇA · 4 SAATTE 1</string>
+		</dict>
+	</dict>
 	<key>sk.train.p02.olcum</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

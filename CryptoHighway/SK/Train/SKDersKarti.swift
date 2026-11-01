@@ -46,7 +46,7 @@ struct SKDersKarti: View {
 
     private var altSatir: some View {
         HStack(spacing: normalizeWidth(8)) {
-            if let sure = Self.sureMetni(kart.sure) {
+            if let sure = Self.sureMetni(kart) {
                 Text(verbatim: sure)
                     .rdlYazi(.etiket)
                     .monospacedDigit()
@@ -78,11 +78,25 @@ struct SKDersKarti: View {
         }
     }
 
-    /// `15DK MUM · 12 TUR` · EN `5M CANDLES · 1 ROUND` — süre yoksa `nil` (sefer kalıpla biter, KARAR 39).
-    /// Server çoğulu (`train:kart.sure_one/_other`, `i18n.cogul` p2 → ayna stringsdict `%3$#@n@`): üçüncü argüman
-    /// tur SAYISI (`Int`), çoğul biçimini o seçer. Ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1).
-    static func sureMetni(_ sure: SKTrainSureDTO?) -> String? {
-        guard let sure else { return nil }
+    /// Kartın süre satırı — ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1 · P06 kapanış Z1).
+    ///  · Parçalı alım (`yayma`, P06/P14): `7 DAYS · 1 SLICE A DAY` / `7 GÜN · GÜNDE 1 PARÇA` — Server
+    ///    `train:kart.yayma.<aralik>_one/_other` (ayna stringsdict `%2$#@n@`, p1 = parça sayısı; ikinci argüman Int).
+    ///  · Mum × tur (`sure`): `15DK MUM · 12 TUR` · EN `5M CANDLES · 1 ROUND` — Server `train:kart.sure_one/_other`
+    ///    (`%3$#@n@`, üçüncü argüman tur sayısı).
+    ///  İkisi de yoksa `nil` (sefer kalıpla biter, KARAR 39).
+    static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
+        if let y = kart.yayma {
+            // Anahtar dize olarak yazılı (en_cogul E4 · sk_train T4 görür); tanınmayan aralıkta satır yok (uydurma söz yok).
+            let p = SKSayi.sayi(Double(y.parca), hane: 0, dil: AppLocale.paraDili)
+            switch y.aralik {
+            case "1m": return AppLocale.plural("sk.train.kart.yayma.1m", p, y.parca)
+            case "1h": return AppLocale.plural("sk.train.kart.yayma.1h", p, y.parca)
+            case "4h": return AppLocale.plural("sk.train.kart.yayma.4h", p, y.parca)
+            case "1d": return AppLocale.plural("sk.train.kart.yayma.1d", p, y.parca)
+            default: return nil
+            }
+        }
+        guard let sure = kart.sure else { return nil }
         return AppLocale.plural("sk.train.kart.sure", SKTrainZaman.aralik(sure.aralik),
                                 SKSayi.sayi(Double(sure.tur), hane: 0, dil: AppLocale.paraDili), sure.tur)
     }

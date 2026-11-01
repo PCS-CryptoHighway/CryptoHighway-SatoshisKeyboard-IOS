@@ -1,3 +1,10 @@
+## 2026-11-01 · iOS sk-p06-z1-yayma — P06 kapanış Z1: ders kartı süresi parçayla («7 DAYS · 1 SLICE A DAY») · dal `sk-p06-z1-yayma` (origin/sk 6cb88738) · orkestra 938ef051
+
+- **Kök:** kart süresi Server `dersKarti`'ndan; zamana-yayma `seferTanimi` `{aralik:'-', hedefTur:1}` → «— CANDLES · 1 ROUND». Server 542 `sk`-dışı dal `Server-p06z1` 8a7b41d7: `DersKartiDtoSemasi.yayma {parca, aralik ∈ 1m·1h·4h·1d}` (doluysa `sure` null) + `train:kart.yayma.<aralik>_one/_other` (Onay 196).
+- **iOS:** `ayna.py --i18n` → 4 anahtar `Localizable.strings` (= `_other`) + stringsdict (`%2$#@n@`, p1 parça). `SKTrainYaymaDTO` + `SKTrainDersKartiDTO.yayma` (T9 26 DTO yeşil). `SKDersKarti.sureMetni(_ kart:)` TEK yol (kart · oynatıcı · Train kökü): `yayma` → dört aralığın anahtarı dize olarak yazılı `AppLocale.plural` (E4 · T4 görür; tanınmayan aralık → satır yok), yoksa `sure` (kart.sure çoğulu), ikisi de yoksa nil.
+- **Kanıt:** stringsdict gerçek `Bundle` biçimi EN «7 DAYS · 1 SLICE A DAY» · «1 DAY · …» · «4 MINUTES · 1 SLICE A MINUTE» · «14 SLICES · 1 EVERY 4 HOURS»; TR «7 GÜN · GÜNDE 1 PARÇA» · «14 PARÇA · 4 SAATTE 1». `en_cogul` mutasyon **21/21** (+M17 yayma çoğul yolunu atlar → E4). Debug BUILD SUCCEEDED · tam süit `SK_SUNUCU_WORKTREE=Server-p06z1` «✅ 519 NÖBET, KIRMIZI YOK».
+- **Ölçülemedi:** sim karesi — yerel API ana `Server`dan (sk) koşuyor, `yayma` orada yok; Server inince orkestra API'yi yeniden başlatır, kare SK-548 (hesap B) EN+TR ondan sonra.
+
 ## 2026-11-01 · iOS sk-en-cogul-buyuk — EN çoğul nöbetinin BÜYÜK harf kör noktası (R3 kapanış ZAYIF #1 «5M CANDLES · 1 ROUNDS») · dal `sk-en-cogul-buyuk` (origin/sk 5ef1acf8) · orkestra 938ef051
 
 - **Kök:** P04 kartı «1 ROUNDS» = Server `content/sk/i18n/en/train.json` › `kart.sure` («{{p1}} CANDLES · {{p2}} ROUNDS»); iOS `sk.train.kart.sure` aynadır → düzeltme Server'da (`kart.sure_one/_other`, 542), iOS ayna + `AppLocale.plural` çağıranları (`SKDersKarti.sureMetni` · `SKTrainKoku:151`) sonra bağlanır.

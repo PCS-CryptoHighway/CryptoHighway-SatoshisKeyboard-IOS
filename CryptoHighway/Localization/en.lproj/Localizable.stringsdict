@@ -871,6 +871,70 @@
 			<string>%1$@ CANDLES · %2$@ ROUNDS</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.yayma.1d</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ DAY · 1 SLICE A DAY</string>
+			<key>other</key>
+			<string>%1$@ DAYS · 1 SLICE A DAY</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ HOUR · 1 SLICE AN HOUR</string>
+			<key>other</key>
+			<string>%1$@ HOURS · 1 SLICE AN HOUR</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.1m</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ MINUTE · 1 SLICE A MINUTE</string>
+			<key>other</key>
+			<string>%1$@ MINUTES · 1 SLICE A MINUTE</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.yayma.4h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ SLICE · 1 EVERY 4 HOURS</string>
+			<key>other</key>
+			<string>%1$@ SLICES · 1 EVERY 4 HOURS</string>
+		</dict>
+	</dict>
 	<key>sk.train.p02.olcum</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
