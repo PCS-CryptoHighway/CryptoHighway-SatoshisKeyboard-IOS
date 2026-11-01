@@ -292,6 +292,9 @@ struct TradingChart: UIViewRepresentable {
         var bekleyenCizgiler: [SKFiyatCizgisi] = []
         /// 544-b: ana seriye son yazılan ölçek sağlayıcısı; `nil` = hiç kurulmadı.
         var olcekBetigi: String?
+        /// 544-d: seriye EN SON yazılan mum (`setData`in sonu · `updateLast`). Yalnız
+        /// bu iki yazım yolu günceller — grafikte duranın aynısı, eskisi değil.
+        var yaziliSonMum: Candle?
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -371,7 +374,20 @@ struct TradingChart: UIViewRepresentable {
                 opts.autoscaleInfoProvider = saglayici
                 mumSerisi.applyOptions(options: opts)
             }
+            // 544-d (denetim D1, ölçüldü `olcek_yeniden_hesap_544d_olcum.py`): `applyOptions`
+            // sonrası ÇİZİM bir sonraki karede yeniden ölçeklenir, ama fiyat aralığı o kareye dek
+            // ESKİ kalır — araya giren sorgu (bant katmanı `cevirici.y`, `olcegiBildir()`) eski
+            // y'yi okur; OFFLINE'da düzelten ikinci olay gelmez. Son mum AYNEN yeniden yazılır:
+            // `update` yolu (`bl`) aralığı EŞZAMANLI hesaplar, veri değişmez, elle ölçek
+            // (autoScale kapalı) sıfırlanmaz. Bildirim bu hesaptan SONRA.
+            if let son = yaziliSonMum { sonMumuYenidenYaz(son) }
             olcegiBildir()
+        }
+
+        /// Ölçeği yeniden hesaplatan TEK yazım: seride zaten duran son mum, aynı değerle.
+        private func sonMumuYenidenYaz(_ son: Candle) {
+            series?.update(bar: AreaData(time: .utc(timestamp: son.openTime + tzOffset), value: son.close))
+            mumSerisi?.update(bar: Self.mumVerisi(son))
         }
 
         func applyTint(_ hex: String) {
@@ -414,6 +430,7 @@ struct TradingChart: UIViewRepresentable {
                 AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
             mumSerisi?.setData(data: candles.map(Self.mumVerisi))
+            yaziliSonMum = candles.last
             if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
             // sadece "ALL"da fitContent yapılıyordu. Her setData çağrısında
@@ -429,6 +446,7 @@ struct TradingChart: UIViewRepresentable {
                 value: candle.close
             ))
             mumSerisi?.update(bar: Self.mumVerisi(candle))
+            yaziliSonMum = candle
             if let hacim, let hacimSerisi {
                 hacimSerisi.update(bar: HistogramData(time: .utc(timestamp: candle.openTime + tzOffset),
                                                       value: candle.volume,

@@ -27,6 +27,14 @@ Gömülü LWC 4.0'ın otomatik ölçeği yalnız seri verisinden hesaplanır; fi
      `mumlar` = `yukluSembol == sembol ? yuklenenMumlar : []`, TradingChart çağrısı `candles: mumlar`. Yoksa pazar
      değiştiği an eski piyasanın mumları yeni sembol adıyla yazılır, yeni mumlar aynı sayıyla gelince yalnız son mum
      değişir (ETH grafiği BTC fiyatında düz). 549'un SKTrainGrafigi'de kapattığı hatanın Terminal ikizi.
+  S7 YENİDEN HESAP (544-d, denetim D1) — `applyOptions` sonrası çizim bir sonraki karede ölçeklenir ama fiyat
+     aralığı o kareye dek eski kalır; araya giren sorgu (bant katmanı `cevirici.y`) eski y'yi okur (ölçüldü:
+     `olcek_yeniden_hesap_544d_olcum.py`, paketin kendi JS'i, WebKit). `olcegiKapsa` sağlayıcıyı iki seriye yazdıktan SONRA,
+     `olcegiBildir()`den ÖNCE `if let son = yaziliSonMum { sonMumuYenidenYaz(son) }` der. `sonMumuYenidenYaz`
+     seride duran son mumu AYNI değerle `update` eder (alan: `son.close`, mum: `mumVerisi(son)`); `setData` yok
+     (zoom'u sıfırlar), `autoScale` yok (Terminal'de elle ölçek yasak değil, sıfırlanmaz). `yaziliSonMum` YALNIZ
+     iki yazım yolunda güncellenir: `setData` → `candles.last`, `updateLast` → `candle` (eski mum yeniden
+     yazılırsa fiyat geri gider).
 
 Kök: `SK_OLCEK_KOK` (mutasyon sınavı geçici kopyayı verir), yoksa repo.
 """
@@ -266,14 +274,50 @@ def pazar_mumu(yasa: dict[str, list[str]]) -> None:
         yasa["S6"].append("TradingChart çağrısı süzülmüş `mumlar`ı almıyor")
 
 
+def yeniden_hesap(yasa: dict[str, list[str]], t: str) -> None:
+    k = yorumsuz(t)
+    g = bosluksuz(k)
+    if "varyaziliSonMum:Candle?" not in g:
+        yasa["S7"].append("yaziliSonMum yok")
+    kapsa = bosluksuz(govde(k, "func olcegiKapsa(") or "")
+    tetik = "ifletson=yaziliSonMum{sonMumuYenidenYaz(son)}"
+    i, a, b = kapsa.find(tetik), kapsa.rfind("applyOptions(options:opts)"), kapsa.rfind("olcegiBildir()")
+    if i < 0:
+        yasa["S7"].append("olcegiKapsa ölçeği eşzamanlı yeniden hesaplatmıyor (bant katmanı eski y'yi okur, OFFLINE'da düzelmez)")
+    elif not (a < i < b):
+        yasa["S7"].append("yeniden hesap sağlayıcı yazımından SONRA, olcegiBildir()'den ÖNCE değil")
+    yaz = bosluksuz(govde(k, "func sonMumuYenidenYaz(") or "")
+    if not yaz:
+        yasa["S7"].append("sonMumuYenidenYaz yok")
+    else:
+        if "series?.update(bar:AreaData(time:.utc(timestamp:son.openTime+tzOffset),value:son.close))" not in yaz:
+            yasa["S7"].append("alan serisi son mumu aynı değerle yeniden yazmıyor")
+        if "mumSerisi?.update(bar:Self.mumVerisi(son))" not in yaz:
+            yasa["S7"].append("mum serisi son mumu yeniden yazmıyor")
+        if "setData" in yaz:
+            yasa["S7"].append("yeniden hesap setData ile (zoom sıfırlanır)")
+    for ad, govdesi in (("olcegiKapsa", kapsa), ("sonMumuYenidenYaz", yaz)):
+        if "autoScale" in govdesi:
+            yasa["S7"].append(f"{ad} autoScale yazıyor (elle ölçek sıfırlanır)")
+    sd = bosluksuz(govde(k, "func setData(candles:") or "")
+    ul = bosluksuz(govde(k, "func updateLast(candle:") or "")
+    if "yaziliSonMum=candles.last" not in sd:
+        yasa["S7"].append("setData yazdığı son mumu kaydetmiyor")
+    if "yaziliSonMum=candle" not in ul:
+        yasa["S7"].append("updateLast yazdığı mumu kaydetmiyor (eski mum yeniden yazılır)")
+    if g.count("yaziliSonMum=") != 2:
+        yasa["S7"].append(f"yaziliSonMum {g.count('yaziliSonMum=')} yerde yazılıyor (yalnız setData + updateLast)")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "S5", "S6")}
+    yasa: dict[str, list[str]] = {a: [] for a in ("K1", "K2", "K3", "K4", "S1", "S2", "S3", "S4", "S5", "S6", "S7")}
     if not CH.is_file():
         print(f"🔴 olcek_kapsam_544b: ölçülemedi — {CH} yok")
         return 1
     t = CH.read_text(encoding="utf-8")
     davranis(yasa, t)
     kaynak(yasa, t)
+    yeniden_hesap(yasa, t)
     pazar(yasa)
     pazar_mumu(yasa)
     hata = [(a, s) for a, l in yasa.items() for s in l]
@@ -282,7 +326,8 @@ def main() -> int:
             print(f"🔴 {a} · {s}")
         return 1
     print(f"✅ olcek_kapsam_544b: K jsc {len(VAKALAR)} vaka × {len(TABANLAR)} taban (kapsama · özdeş · boş taban · "
-          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart · form çizgisi ve mumlar yalnız kendi pazarında")
+          f"geçersiz fiyat) · S çağrı · çizgisiz grafikte sağlayıcı yok · köprüsüz · yalnız TradingChart · form çizgisi ve mumlar yalnız kendi pazarında · çizgi değişince ölçek "
+          f"aynı turda yeniden hesaplanır")
     return 0
 
 
