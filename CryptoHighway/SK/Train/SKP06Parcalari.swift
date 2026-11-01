@@ -114,6 +114,17 @@ struct SKIkiPlanTablosu: View {
 
     let satirlar: [Satir]
     var secim: SKIkiPlan? = nil
+    /// I-P06b d3 (pilot kare 4 `.kg` tek ızgara): bölüm çizgisinden SONRAKİ satırlar — aynı ızgarada, sütunlar hizalı.
+    /// Boşsa çizgi de yok (kare 3 birebir).
+    var ek: [Satir] = []
+    /// I-P06b d3 (pilot :594 `grid-column:2/-1`): son satır — etiket soluk `.etiket`, değer iki sütunu kaplar.
+    var tamSatir: TamSatir? = nil
+
+    struct TamSatir: Equatable {
+        let etiket: String
+        let deger: String
+        var renk: Color = .rdlVeri
+    }
 
     var body: some View {
         Grid(alignment: .trailing, horizontalSpacing: normalizeWidth(10), verticalSpacing: normalizeHeight(6)) {
@@ -135,14 +146,28 @@ struct SKIkiPlanTablosu: View {
                     }
                 }
             }
-            ForEach(satirlar) { s in
+            ForEach(satirlar) { s in satir(s) }
+            if !ek.isEmpty {
+                Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                ForEach(ek) { s in satir(s) }
+            }
+            if let t = tamSatir {
                 GridRow {
-                    Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+                    Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
                         .gridColumnAlignment(.leading).skTekSatir()
-                    Text(verbatim: s.simdi).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.simdiRengi).skTekSatir()
-                    Text(verbatim: s.parcali).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.parcaliRengi).skTekSatir()
+                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
+                        .gridCellColumns(2)
                 }
             }
+        }
+    }
+
+    private func satir(_ s: Satir) -> some View {
+        GridRow {
+            Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+                .gridColumnAlignment(.leading).skTekSatir()
+            Text(verbatim: s.simdi).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.simdiRengi).skTekSatir()
+            Text(verbatim: s.parcali).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(s.parcaliRengi).skTekSatir()
         }
     }
 }

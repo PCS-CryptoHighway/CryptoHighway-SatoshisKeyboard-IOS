@@ -241,11 +241,11 @@ struct SKIkiPlanKarnesi: View {
                     Text(verbatim: k.fark).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 }
                 Text(verbatim: k.alt).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                SKIkiPlanTablosu(satirlar: k.ust.map(Self.tabloSatiri), secim: k.secimAnahtari.flatMap(SKIkiPlan.init(rawValue:)))
+                // d3 (pilot kare 4 `.kg`): TEK ızgara — üst bölüm · çizgi · alt bölüm · LOW–HIGH tam satır (soluk `.etiket`,
+                // değer veri). Kare 4'te tabloda PICK rozeti yok (pilot :595 yalnız alttaki YOUR PICK satırı).
+                SKIkiPlanTablosu(satirlar: k.ust.map(Self.tabloSatiri), ek: k.alt2.map(Self.tabloSatiri),
+                                 tamSatir: .init(etiket: k.dipTepeEtiketi, deger: k.dipTepe, renk: .rdlVeri))
                     .padding(.top, normalizeHeight(4))
-                Rectangle().fill(Color.rdlCizgi).frame(height: 1)
-                SKIkiPlanTablosu(satirlar: k.alt2.map(Self.tabloSatiri))
-                SKKotasyonSatiri(etiket: k.dipTepeEtiketi, deger: k.dipTepe, degerRengi: .rdlVeri)
                 HStack(spacing: normalizeWidth(6)) {
                     Text(verbatim: AppLocale.t("sk.train.ikiplan.secimin", value: "YOUR PICK"))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()

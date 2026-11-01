@@ -293,8 +293,33 @@ def davranis(yasa: dict[str, list[str]], kaynak: str) -> int:
     return vaka
 
 
+def cagri(k: str, bas: str) -> str:
+    """`bas` ile başlayan ilk çağrının parantez dengeli metni (iç `.map(...)` çağrılarını da kapsar)."""
+    i = k.find(bas)
+    if i < 0:
+        return ""
+    d = 0
+    for j in range(i + len(bas) - 1, len(k)):
+        d += {"(": 1, ")": -1}.get(k[j], 0)
+        if d == 0:
+            return k[i:j + 1]
+    return k[i:]
+
+
+def tablo_d3(par: str) -> bool:
+    """I-P06b d3 · `SKIkiPlanTablosu`: varsayılan (ek boş · tam satır nil) kare 3 ile birebir; çizgi yalnız `ek` doluyken;
+    tam satırın etiketi soluk `.etiket`, değeri iki sütunu kaplar."""
+    i = par.find("struct SKIkiPlanTablosu: View {")
+    g = par[i:par.find("\n}\n", i)] if i >= 0 else ""
+    return ("var ek: [Satir] = []" in g and "var tamSatir: TamSatir? = nil" in g
+            and re.search(r"if !ek\.isEmpty \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*ForEach\(ek\)", g) is not None
+            and re.search(r"if let t = tamSatir \{\s*GridRow \{\s*Text\(verbatim: t\.etiket\)\.rdlYazi\(\.etiket\)\.foregroundStyle\(Color\.rdlSoluk\)", g) is not None
+            and ".gridCellColumns(2)" in g)
+
+
 def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
     k6y, kky, kay = yorumsuz(k6), yorumsuz(kk), yorumsuz(ka)
+    k6p = yorumsuz(oku(PARCA6, yasa))
     kosullar = (
         ("SKKalipKarnesi `case \"P06\"` → SKIkiPlanKarnesi", 'case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)' in kky),
         ("varMi P06", re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P06"[^\]]*\]\.contains\(dersId\) \}', kky) is not None),
@@ -303,14 +328,18 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
             and 'case .now: return AppLocale.t("sk.train.ikiplan.simdi"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))
             and 'case .spread: return AppLocale.t("sk.train.ikiplan.parcali"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))),
         ("bicim `fiyat` sunucunun ondalik'ı", 'case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h)' in kay),
-        ("karne SKIkiPlanTablosu'nu yeniden kullanır (iki bölüm)", k6y.count("SKIkiPlanTablosu(satirlar:") == 2 and "Grid(" not in k6y),
+        # d3 (pilot kare 4 `.kg`): TEK ızgara — üst · çizgi · alt · LOW–HIGH tam satır; tabloda PICK rozeti yok.
+        ("karne TEK SKIkiPlanTablosu (üst · ek · tam satır)", k6y.count("SKIkiPlanTablosu(") == 1 and "Grid(" not in k6y
+            and "SKIkiPlanTablosu(satirlar: k.ust.map(Self.tabloSatiri), ek: k.alt2.map(Self.tabloSatiri)," in k6y
+            and "tamSatir: .init(etiket: k.dipTepeEtiketi, deger: k.dipTepe, renk: .rdlVeri))" in k6y),
         ("başlık ÖNDE defterden (defterFarki · eski karnede plan.onde)",
          'if case .nesne(let df)? = k["defterFarki"] { onde = metin(df["onde"]) } else { onde = metin(s["onde"]) }' in k6y),
         ("adet hanesi kare 3 ile tek kaynak (SKIkiPlanSaf)", "SKIkiPlanSaf.adetHanesi(sembol)" in k6y
             and not re.search(r"static func (?:adetHanesi|tabanSembol)\(", k6y)),
-        ("PICK sütunu oyuncunun planı", "secim: k.secimAnahtari.flatMap(SKIkiPlan.init(rawValue:))" in k6y),
+        ("kare 4 tablosunda PICK rozeti yok (pilot :595)", "secim:" not in cagri(k6y, "SKIkiPlanTablosu(")),
         ("not satırı `not[]` + ders şablonu", '(karne["not"]?.dizi ?? []).compactMap(SKCumleSatiri.init).compactMap { $0.metin(sablonlar) }' in k6y),
-        ("LOW–HIGH veri rolü", "SKKotasyonSatiri(etiket: k.dipTepeEtiketi, deger: k.dipTepe, degerRengi: .rdlVeri)" in k6y),
+        ("LOW–HIGH kotasyon satırı değil (etiket rolü tabloda)", "SKKotasyonSatiri" not in k6y),
+        ("tablo: çizgi yalnız ek varken · tam satır soluk .etiket + iki sütun", tablo_d3(k6p)),
         ("plan rolleri SKIkiPlan'dan (S3)", "case .simdi: return SKIkiPlan.now.renk" in k6y and "case .parcali: return SKIkiPlan.spread.renk" in k6y),
     )
     for ad, ok in kosullar:
