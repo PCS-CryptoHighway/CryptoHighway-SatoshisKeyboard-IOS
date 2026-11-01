@@ -5,9 +5,10 @@
 //  P06-PLAN §3 I-P06a (Dalga 1) · pilot `P06-Y012-zamana-yayma.html` kare 2 (plan kurulumu).
 //  Segmentler yalnız sunucunun ders sabitlerinden (`SEMBOLLER` · `TUTARLAR` · `PARCALAR` · `ARALIKLAR`;
 //  varsayılan `CFG_*`); liste koda gömülmez. Seçim (`secim`) zorunlu: seçilmeden START kilitli. Besleme
-//  canlı değilse START kilitli + sebep satırı (KARAR 97). Özet satırlarının değerleri sunucunun önizleme
-//  ucundan gelir (S-P06; KARAR 61 · `sk_train_guard` T1 — istemci tutar/ücret/takvim hesaplamaz); uç
-//  inene dek «—». START → `POST /sefer/:id/tur` gövdesi `ZamanaYaymaKarariSemasi` (sembol · tutar ·
+//  canlı değilse START kilitli + sebep satırı (KARAR 97). Özet satırlarının değerleri ve coin altındaki canlı
+//  fiyat sunucunun önizleme ucundan (`GET /sefer/:id/onizleme`, S-P06; KARAR 61 · `sk_train_guard` T1 — istemci
+//  tutar/ücret/takvim hesaplamaz, yalnız biçimler); önizleme yoksa ya da seçimle eşleşmiyorsa «—». Önizleme
+//  `canli[sembol] == nil` derse OFFLINE (START kilitli). START → `POST /sefer/:id/tur` gövdesi `ZamanaYaymaKarariSemasi` (sembol · tutar ·
 //  parca · aralik · secim). Kare 3 (canlı sefer) `gorunurDurum`a bağlanınca Dalga 2'de.
 //
 
@@ -24,7 +25,16 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
     @State private var secim: SKIkiPlan?
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
-    @ObservedObject private var fiyatlar = PriceStore.shared
+    @State private var onizleme: SKTrainZamanaYaymaOnizlemeDTO?
+
+    /// Önizleme ritmi: seçim değişince hemen, sonra 15 sn'de bir (Server önizleme sınırının altında).
+    static let onizlemeAraligi: TimeInterval = 15
+
+    private struct OnizlemeAnahtari: Equatable {
+        let sefer: String
+        let plan: SKTrainZamanaYaymaOnizlemeDTO.Plan
+        let etkin: Bool
+    }
 
     var body: some View {
         if let k = SKYaymaKurulumu(baglam.ders.sabitler) {
@@ -58,7 +68,7 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                 alan(AppLocale.t("sk.train.yayma.coin", value: "COIN")) {
                     SKSegmentSecici(ogeler: k.semboller.map { y in
                         .init(deger: y, ad: SKTerminalBeslemeSaati.temizle(y),
-                              alt: durum == .canli ? fiyat(y, dil: dil) : "—")
+                              alt: durum == .canli ? canliFiyat(y, dil: dil) : "—")
                     }, secili: s, acik: !suruyor) { sembol = $0 }
                 }
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -81,7 +91,7 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                                         secili: aralik ?? k.varsayilanAralik, acik: !suruyor) { aralik = $0 }
                     }
                 }
-                ozet
+                ozet(k, dil: dil)
                 alan(AppLocale.t("sk.train.yayma.secim", value: "YOUR PICK · BOTH STILL GO ON")) {
                     SKSegmentSecici(ogeler: SKIkiPlan.allCases.map { .init(deger: $0, ad: $0.ad) },
                                     secili: secim, acik: !suruyor) { secim = $0 }
@@ -98,17 +108,33 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                                   renk: kararHatasi == nil ? .rdlSoluk : .rdlZarar)
                 }
             }
+            .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, plan: secilenPlan(k), etkin: baglam.sefer.durum == .acik && !suruyor)) {
+                await onizlemeDongusu(k)
+            }
         }
     }
 
-    /// Pilot `kur-ozet`: etiketler burada, değerler sunucunun önizlemesinden (S-P06). Uç inene dek «—».
-    private var ozet: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            SKKotasyonSatiri(etiket: SKIkiPlan.now.ad, deger: "—")
-            SKKotasyonSatiri(etiket: SKIkiPlan.spread.ad, deger: "—")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.ucret", value: "FEE · EACH PLAN"), deger: "—")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.takvim", value: "SCHEDULE"), deger: "—")
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.biter", value: "CAMPAIGN ENDS"), deger: "—")
+    /// Pilot `kur-ozet`: etiketler burada, değerler sunucunun önizlemesinden (S-P06) — istemci yalnız biçimler.
+    /// Önizleme yoksa ya da şimdiki seçimle eşleşmiyorsa «—» (bayat satır yok).
+    private func ozet(_ k: SKYaymaKurulumu, dil: SKParaDili) -> some View {
+        let o = onizleme.flatMap { $0.plan == secilenPlan(k) ? $0 : nil }
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            SKKotasyonSatiri(etiket: SKIkiPlan.now.ad, deger: o.map {
+                String(format: AppLocale.t("sk.train.yayma.ozet.simdi", value: "%@ at START"), SKSanalDolar.metin($0.hepsiSimdiUsd, dil: dil))
+            } ?? "—")
+            SKKotasyonSatiri(etiket: SKIkiPlan.spread.ad, deger: o.map {
+                [String($0.plan.parca), SKSanalDolar.metin($0.parcaUsd, dil: dil)].joined(separator: " × ")
+            } ?? "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.ucret", value: "FEE · EACH PLAN"), deger: o.map {
+                $0.ucret.now == $0.ucret.spread ? SKSanalDolar.metin($0.ucret.now, dil: dil)
+                    : [SKSanalDolar.metin($0.ucret.now, dil: dil), SKSanalDolar.metin($0.ucret.spread, dil: dil)].joined(separator: " · ")
+            } ?? "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.takvim", value: "SCHEDULE"), deger: o.map {
+                String(format: AppLocale.t("sk.train.yayma.ozet.takvim", value: "now, then every %@"), SKTrainZaman.aralik($0.plan.aralik))
+            } ?? "—")
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.biter", value: "CAMPAIGN ENDS"), deger: o.map {
+                "≈ " + Self.an($0.bitisMs, dil: dil)
+            } ?? "—")
         }
         .padding(normalize(12))
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
@@ -117,7 +143,7 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
     /// Kilit sırası pilotla aynı: süren sefer → besleme → seçim. `nil` = açık.
     private func kilitSebebi(_ durum: SKBeslemeDurumu) -> String? {
         if suruyor { return AppLocale.t("sk.train.yayma.suruyorSatir", value: "Both plans are running.") }
-        if durum != .canli { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }
+        if durum != .canli || onizlemeCevrimdisi { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }
         if secim == nil { return AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to.") }
         return nil
     }
@@ -129,10 +155,57 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
         }
     }
 
-    private func fiyat(_ sembol: String, dil: SKParaDili) -> String {
-        let t = SKTerminalBeslemeSaati.temizle(sembol)
-        guard let f = (fiyatlar.tickers[t] ?? fiyatlar.tickers[t + "USDT"])?.price else { return "—" }
-        return SKSanalDolar.fiyat(f, dil: dil)
+    private func secilenPlan(_ k: SKYaymaKurulumu) -> SKTrainZamanaYaymaOnizlemeDTO.Plan {
+        .init(sembol: sembol ?? k.varsayilanSembol, tutar: tutar ?? k.varsayilanTutar,
+              parca: parca ?? k.varsayilanParca, aralik: aralik ?? k.varsayilanAralik)
+    }
+
+    /// Önizleme seçili sembolün canlı fiyatını `nil` diyorsa (bayat / yok) OFFLINE.
+    private var onizlemeCevrimdisi: Bool {
+        guard let o = onizleme else { return false }
+        return (o.canli[o.plan.sembol] ?? nil) == nil
+    }
+
+    /// Coin alt satırı: sunucunun önizlemedeki canlı fiyatı; yoksa «—».
+    private func canliFiyat(_ sembol: String, dil: SKParaDili) -> String {
+        guard let c = onizleme?.canli[sembol] ?? nil else { return "—" }
+        return SKSanalDolar.fiyat(c.fiyat, dil: dil)
+    }
+
+    /// Sunucunun bitiş anı (ms) → cihaz saatiyle gün + saat; yalnız gösterim.
+    private static func an(_ ms: Int, dil: SKParaDili) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
+        f.setLocalizedDateFormatFromTemplate("dMMMHHmm")
+        return f.string(from: Date(timeIntervalSince1970: TimeInterval(ms) / 1_000))
+    }
+
+    /// Seçim değişince hemen, sonra `onizlemeAraligi`nda bir; hata sürdükçe `IstekGeriCekilme` ile seyrelir
+    /// (429 tek tik bekler); kalıcı hata (sefer kapalı · modül kapalı · hesap yok · önizleme yok) → biter.
+    private func onizlemeDongusu(_ k: SKYaymaKurulumu) async {
+        guard baglam.sefer.durum == .acik, !suruyor, SKTrainServisi.istenebilir else { return }
+        var deneme = 0
+        while !Task.isCancelled {
+            let p = secilenPlan(k)
+            do {
+                let o = try await SKTrainServisi.ortak.zamanaYaymaOnizleme(seferId: baglam.sefer.id, sembol: p.sembol,
+                                                                          tutar: p.tutar, parca: p.parca, aralik: p.aralik)
+                if Task.isCancelled { return }
+                onizleme = o
+                deneme = 0
+            } catch {
+                if Task.isCancelled { return }
+                onizleme = nil
+                switch SKTrainHatasi.sinifla(error) {
+                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return
+                case .sinirli: deneme = 0
+                default: deneme += 1
+                }
+            }
+            let bekle = deneme == 0 ? Self.onizlemeAraligi : max(Self.onizlemeAraligi, IstekGeriCekilme.gecikme(
+                deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
+            try? await Task.sleep(for: .seconds(bekle))
+        }
     }
 
     private func baslat(_ k: SKYaymaKurulumu) async {

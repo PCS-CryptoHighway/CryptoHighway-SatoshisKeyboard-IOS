@@ -286,6 +286,8 @@ DTO_ESLEMESI = {
     # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
     (S_SEMA, "TpSlGorunurDurumSemasi"): "SKTrainTpSlGorunurDurumu",
     (S_SEMA, "P01OnizlemeDtoSemasi"): "SKTrainP01OnizlemeDTO",
+    # S-P06 · zamana-yayma kurulum önizlemesi (P06-PLAN §3 I-P06a)
+    (S_SEMA, "ZamanaYaymaOnizlemeDtoSemasi"): "SKTrainZamanaYaymaOnizlemeDTO",
     # Blok 532 · tur yeri (P03 `gorunurDurum.turYeri`; ders kartı `sunucuAcar` yukarıdaki satırda)
     (S_SEMA, "TurYeriSemasi"): "SKTrainTurYeri",
     # Blok 531 · P04 bölge görünür durum (iç bölge nesnesi adsız → T16)

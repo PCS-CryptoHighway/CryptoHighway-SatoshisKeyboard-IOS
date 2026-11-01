@@ -676,6 +676,42 @@ struct SKTrainP02GorunurDurumu: Equatable {
 /// sunucu sayıları. `canli` ya da `atr` null → `plan` ve `secenekler` null (dürüst
 /// OFFLINE satırı; istemci fiyat uydurmaz). `secenekler` kaydırıcının her adımının
 /// çizgi fiyatı: −/+ basışında istek atılmaz, çizgi buradan seçilir.
+/// `ZamanaYaymaOnizlemeDtoSemasi` (S-P06) — zamana-yayma kurulum özeti; tutar/ücret kalıbın dolum kuralıyla
+/// sunucuda. `canli[sembol] == nil` = bayat/yok → OFFLINE, START kilitli.
+struct SKTrainZamanaYaymaOnizlemeDTO: Decodable, Equatable {
+    struct Plan: Decodable, Equatable {
+        let sembol: String
+        let tutar: Int
+        let parca: Int
+        let aralik: String
+    }
+    struct Secenekler: Decodable, Equatable {
+        let semboller: [String]
+        let tutarlar: [Int]
+        let parcalar: [Int]
+        let araliklar: [String]
+    }
+    struct Ucret: Decodable, Equatable {
+        let now: Double
+        let spread: Double
+    }
+    struct Canli: Decodable, Equatable {
+        let fiyat: Double
+        let zamanMs: Int
+    }
+    let kalip: String
+    let plan: Plan
+    let varsayilan: Plan
+    let secenekler: Secenekler
+    let hepsiSimdiUsd: Double
+    let parcaUsd: Double
+    let ucret: Ucret
+    let ucretOrani: Double
+    let aralikMs: Int
+    let bitisMs: Int
+    let canli: [String: Canli?]
+}
+
 struct SKTrainP01OnizlemeDTO: Decodable, Equatable {
     struct Kaydirici: Decodable, Equatable {
         let min: Double

@@ -77,20 +77,24 @@ def main() -> int:
         y["Y2"].append("başlat seçimsiz gidebiliyor")
 
     # Y3 · OFFLINE
-    if 'if durum != .canli { return AppLocale.t("sk.train.yayma.cevrimdisi"' not in kal:
+    if ('if durum != .canli || onizlemeCevrimdisi { return AppLocale.t("sk.train.yayma.cevrimdisi"' not in kal
+            or "return (o.canli[o.plan.sembol] ?? nil) == nil" not in kal):
         y["Y3"].append("besleme canlı değilken kilit yok")
     if "acik: kilitSebebi(durum) == nil && !mesgul," not in kal or "sebep: kilitSebebi(durum)," not in kal:
         y["Y3"].append("START kilidi kilit sebebine bağlı değil")
 
     # Y4 · hesap yok
-    m = re.search(r"private var ozet: some View \{(.*?)\n    \}\n", kal, re.S)
+    # Dalga 2 başı: özet değerleri sunucunun önizlemesinden (S-P06), şimdiki seçimle eşleşmeyen önizleme «—».
+    m = re.search(r"private func ozet\(_ k: SKYaymaKurulumu, dil: SKParaDili\) -> some View \{(.*?)\n    \}\n", kal, re.S)
     if not m:
         y["Y4"].append("özet bloğu yok")
     else:
-        satir = re.findall(r"SKKotasyonSatiri\(etiket: .*?, deger: (.*?)\)\n", m.group(1))
-        if len(satir) != 5 or any(d != '"—"' for d in satir):
-            y["Y4"].append(f"özet değerleri «—» değil: {satir}")
-    d = dizesiz(kal) + dizesiz(par)
+        if "let o = onizleme.flatMap { $0.plan == secilenPlan(k) ? $0 : nil }" not in m.group(1):
+            y["Y4"].append("özet bayat önizlemeyi gösterebilir (seçimle eşleşme yok)")
+        if m.group(1).count("SKKotasyonSatiri(") != 5 or m.group(1).count('} ?? "—")') != 5:
+            y["Y4"].append("özet 5 satır `o.map { … } ?? «—»` değil")
+    # Dize süzgeci interpolasyonu da siler; `\\( … )` içleri ayrıca taranır (hesap dizeye saklanamaz).
+    d = dizesiz(kal) + dizesiz(par) + "\n" + "\n".join(re.findall(r"\\\((.*?)\)\s*(?:[^\\\n]*?)\"", kal + par))
     # d1 Z1: operand kökü genişledi (`Double(tutar ?? 0) * x` · `(parca ?? 1) * x` · `k.varsayilanTutar / x`) +
     # ücret çarpanı ayrı yasa (`* fee` · `* FEE` · `0.001 *` — `tutarlar.map { Double($0) * fee }`).
     KOK_AD = r"(?:tutar|parca|aralik|ucret|tutarlar|parcalar|varsayilanTutar|varsayilanParca)"
@@ -112,6 +116,20 @@ def main() -> int:
         y["Y5"].append("Server `ZamanaYaymaKarariSemasi` okunamadı (ölçülemedi)")
     elif govde != alanlar:
         y["Y5"].append(f"gövde {sorted(govde)} ≠ Server {sorted(alanlar)}")
+    # S-P06 önizleme sorgusu: iOS sorgu adları = Server `ZamanaYaymaOnizlemeSorgusuSemasi`.
+    try:
+        srv2 = (ortak_kok() / "src/features/sk-train/train.schema.ts").read_text(encoding="utf-8")
+        ms2 = re.search(r"export const ZamanaYaymaOnizlemeSorgusuSemasi = z\s*\.object\(\{(.*?)\}\)", srv2, re.S)
+        sorgu_srv = set(re.findall(r"^\s*(\w+):", ms2.group(1), re.M)) if ms2 else set()
+    except OSError:
+        sorgu_srv = set()
+    svc = (UYG / "SK/Train/SKTrainServisi.swift").read_text(encoding="utf-8")
+    mf = re.search(r"func zamanaYaymaOnizleme\(.*?\n    \}\n", svc, re.S)
+    sorgu_ios = set(re.findall(r'URLQueryItem\(name: "(\w+)"', mf.group(0))) if mf else set()
+    if not sorgu_srv:
+        y["Y5"].append("Server `ZamanaYaymaOnizlemeSorgusuSemasi` okunamadı (ölçülemedi)")
+    elif sorgu_ios != sorgu_srv:
+        y["Y5"].append(f"önizleme sorgusu {sorted(sorgu_ios)} ≠ Server {sorted(sorgu_srv)}")
 
     # Y6 · grafik
     if "mumSayisi: k.kurulumMumSayisi)" not in kal or "SKTrainGrafikSunum.aralik(k.kurulumAraligi)" not in kal:
@@ -157,7 +175,7 @@ def main() -> int:
         print("\n".join(kirmizi))
         return 1
     print(f"✅ sk_yayma_kurulum_p06a: Y1 {len(SABITLER)} sabit · 4 segment · gömülü 0 · Y2 seçim zorunlu · Y3 OFFLINE kilit · "
-          f"Y4 özet «—» 5 · hesap 0 · Y5 gövde {len(govde)} = Server · Y6 kurulum KUR_MUM · koşu .cizgi · varsayılan birebir · "
+          f"Y4 özet 5 satır önizlemeden · bayat 0 · hesap 0 · Y5 gövde {len(govde)} = Server · Y6 kurulum KUR_MUM · koşu .cizgi · varsayılan birebir · "
           f"Y7 ortak ad · rol · Y8 sözlük {len(anahtarlar)} × EN/TR")
     return 0
 

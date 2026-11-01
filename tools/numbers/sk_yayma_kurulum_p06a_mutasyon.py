@@ -33,9 +33,9 @@ MUTANTLAR = [
     ("M2 sembol listesi gömülü", KAL, "k.semboller.map { y in", '["BTCUSDT"].map { y in'),
     ("M3 seçim varsayılanlı", KAL, "@State private var secim: SKIkiPlan?\n", "@State private var secim: SKIkiPlan? = .spread\n"),
     ("M4 seçimsiz kilit yok", KAL, '        if secim == nil { return AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to.") }\n', ""),
-    ("M5 OFFLINE kilidi yok", KAL, '        if durum != .canli { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }\n', ""),
+    ("M5 OFFLINE kilidi yok", KAL, '        if durum != .canli || onizlemeCevrimdisi { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }\n', ""),
     ("M6 START kilide bağlı değil", KAL, "acik: kilitSebebi(durum) == nil && !mesgul,", "acik: !mesgul,"),
-    ("M7 özet istemcide hesaplar", KAL, 'SKKotasyonSatiri(etiket: SKIkiPlan.spread.ad, deger: "—")', 'SKKotasyonSatiri(etiket: SKIkiPlan.spread.ad, deger: "\\(Double(tutar ?? 0) / Double(parca ?? 1))")'),
+    ("M7 özet istemcide hesaplar", KAL, "SKSanalDolar.metin($0.parcaUsd, dil: dil)", "SKSanalDolar.metin(Double($0.plan.tutar) / Double($0.plan.parca), dil: dil)"),
     ("M8 gövde alanı eksik", KAL, '            "aralik": .metin(aralik ?? k.varsayilanAralik),\n', ""),
     ("M9 kurulum grafiği 40 mum", KAL, "mumSayisi: k.kurulumMumSayisi)", "mumSayisi: 40)"),
     ("M10 koşu grafiği mum", PAR, "noktalar: parcalar, seri: .cizgi)", "noktalar: parcalar, seri: .mum)"),
@@ -62,6 +62,11 @@ MUTANTLAR = [
     ("M28 çizgi rengi köprüye yazılmıyor", TCH, "            coordinator.applyCizgiRengi()\n", ""),
     ("M29 çizgi rengi uygulanmıyor", TCH, "            opts.color = ChartColor(rawValue: hex)\n", ""),
     ("M30 kilitli segment görünmüyor", PAR, "                .opacity(acik ? 1 : Self.kilitliOpaklik)\n", ""),
+    # ── S-P06 önizleme bağı ──
+    ("M32 bayat önizleme gösterilir", KAL, "let o = onizleme.flatMap { $0.plan == secilenPlan(k) ? $0 : nil }", "let o = onizleme"),
+    ("M33 önizleme OFFLINE'ı yok sayılır", KAL, "if durum != .canli || onizlemeCevrimdisi {", "if durum != .canli {"),
+    ("M35 hesap interpolasyonda", KAL, "SKTrainZaman.aralik($0.plan.aralik))", "\"\\\\($0.plan.parca * 2)\")"),
+    ("M34 sorgu adı n", "CryptoHighway/SK/Train/SKTrainServisi.swift", 'URLQueryItem(name: "parca", value: String(parca))', 'URLQueryItem(name: "n", value: String(parca))'),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 

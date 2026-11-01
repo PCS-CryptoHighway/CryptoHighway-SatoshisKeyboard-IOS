@@ -189,6 +189,15 @@ final class SKTrainServisi {
                                                            URLQueryItem(name: "slAtr", value: String(slAtr))])
     }
 
+    /// `GET /sefer/:id/onizleme?sembol=&tutar=&parca=&aralik=` (S-P06 · zamana-yayma kurulum özeti) — tur açılmadan
+    /// iki planın tutarı · ücreti · bitiş anı ve ders sembollerinin canlı fiyatı; istemci hesaplamaz (KARAR 61).
+    func zamanaYaymaOnizleme(seferId: String, sembol: String, tutar: Int, parca: Int, aralik: String) async throws -> SKTrainZamanaYaymaOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: [URLQueryItem(name: "sembol", value: sembol),
+                                                           URLQueryItem(name: "tutar", value: String(tutar)),
+                                                           URLQueryItem(name: "parca", value: String(parca)),
+                                                           URLQueryItem(name: "aralik", value: aralik)])
+    }
+
     /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.
     func sinyaller() async throws -> [SKTrainAcikSinyalDTO] {
         try await al("/sinyaller")
