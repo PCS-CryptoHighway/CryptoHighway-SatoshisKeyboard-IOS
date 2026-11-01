@@ -23,7 +23,7 @@ SUNUM = KOK / "CryptoHighway" / "SK" / "Sunum" / "SKSunumPaneli.swift"
 
 MUTASYONLAR = [
     ("M1 rozet eski TimelineView nefesine döndü", ROZET, "R1",
-     "                    AmbientNabiz(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu,\n"
+     "                    AmbientNabiz(screenKey: nabizAnahtari, period: periyot,\n"
      "                                 renk: .rdlVeri, bicim: .nokta(dip: 0.5, tepe: 1.0), cap: normalize(6))\n",
      "                    AmbientBreath(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu) { faz in\n"
      "                        nokta.opacity(0.5 + 0.5 * faz)\n                    }\n"),
@@ -62,6 +62,10 @@ MUTASYONLAR = [
      "                     renk: .rdlVurgu, bicim: .halka(cizgi: 1, olcek: 0.35))\n",
      "        AmbientBreath(screenKey: anahtar, period: SKCanliRozeti.nabizPeriyodu) { faz in\n"
      "            Circle().stroke(Color.rdlVurgu, lineWidth: 1).scaleEffect(1 + 0.35 * faz).opacity(1 - faz)\n        }\n"),
+    ("M18 periyot değişince animasyon yenilenmiyor (Z2)", NABIZ, "R4",
+     "        didSet { if period != oldValue { layer.removeAnimation(forKey: Self.anahtar); tazele() } }\n", ""),
+    ("M19 Terminal rozeti varsayılan periyodu kaydı", ROZET, "R1",
+     "    var periyot = SKCanliRozeti.nabizPeriyodu\n", "    var periyot = 1.4\n"),
     ("M17 halka ölçek animasyonu düştü", NABIZ, "R3",
      "            g.animations = [o, b]\n", "            g.animations = [o]\n            _ = b\n"),
 ]

@@ -10,15 +10,16 @@
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   D  DAVRANIŞ (swiftc) — tur izi (net > 0 kazanç, ≤ 0 kayıp — pilot `r.pnl>0?'w':'l'` · açık tur ilk boş yere ·
      `n`i aşan kapanış yok) · iz görünümü (kazanç veri dolu · kayıp zarar dolu · açık veri çerçeve + %30 ·
-     boş çizgi; açık daire STATİK — 547 iniş D1, açık istisna DURUM) · bilet (SL payı,
+     boş çizgi; açık daire nabız dibi 0,25 — pilot `@keyframes nabiz{50%{opacity:.25}}`) · bilet (SL payı,
      giriş, fiyat kırpılır, SL < giriş < TP değilse yok) · tuş (açık tur önce · sefer bitti · hedef dolu ·
      CONNECTING · OFFLINE · 429 başlatır · kalıcı hata kapalı · sıra bitenTur + 1 · yalnız başlat basılır) ·
      geçen süre aşağı yuvarlanır, negatif 0.
   K  KABLO — `SKKalipTpSlTur` P01 kipi saf tabloyu çağırır (iz yalnız KAPANDI netlerinden · bilet üç kaynaktan ·
      tuş · büyük canlı fiyat OFFLINE soluk «—» · bekleyen karakter satırı); P05 kartı `SKP01` adını taşımaz;
-     ekranın tek nabzı oynatıcının LIVE rozetidir: P01 parçaları nabız sürücüsü kurmaz (`AmbientBreath` ·
-     `AmbientNabiz` · `TimelineView(.animation)` · `repeatForever` · `train.p01.iz.nabiz` yok; açık daire
-     statik çerçeve + %30 — 543-b ortak sürücü inince 547-b bağlar); tuş basılabilirliği saf tablodan; geçen süre `SKM3Bicim.gecen` (defter SÜRE ile tek).
+     ekranın tek nabız SÜRÜCÜSÜ oynatıcının LIVE rozetidir: P01 parçaları sürücü kurmaz (`AmbientBreath(` ·
+     `AmbientNabiz(` · `TimelineView(.animation)` · `repeatForever` · `.periodic(` · `EffectsSettings` ·
+     `train.p01.iz.nabiz` yok); açık daire rozetin EŞİDİR (547-b): tek `AmbientNabizEsi(period:
+     SKCanliRozeti.trainNabizPeriyodu, … dip: SKP01Sunum.nabizEnAz)`, yalnız `.acik` dalında; Train periyodu 1,4; tuş basılabilirliği saf tablodan; geçen süre `SKM3Bicim.gecen` (defter SÜRE ile tek).
   S  SÖZLÜK — dosyaların kullandığı her `sk.train.p01.*` anahtarı EN ve TR'de var, TR ≠ EN.
   R  SUNUCU — `tp-sl-tur.ts` P01 sonucu `entry` · `tp` · `sl` + ortak `cikis` · pozisyon `girisMs`; `train.schema.ts`
      `girisMs` · `hedefTur` · `bitenTur`; `kalip.arayuz.ts` `bitenTur` yalnız KAPANDI'da artar.
@@ -43,6 +44,7 @@ KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
 PARCA = UYG / "SK/Train/SKP01Parcalari.swift"
 TPSL = UYG / "SK/Train/Kalip/SKKalipTpSlTur.swift"
+ROZET = UYG / "SK/Bilesen/SKCanliRozeti.swift"
 PROBE = Path(__file__).resolve().parent / "sk_p01_sunum_547_probe.swift"
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
@@ -75,7 +77,7 @@ K, L, A, O = "kazanc", "kayip", "acik", "bos"
 BEKLENEN = {
     "turIzi": [[K, L, L, A] + [O] * 6, [O] * 10, [K] * 10, [K, K, K], [], [L, A, O, O, O]],
     "izGorunumu": [[None, 0, "cizgi"], ["veri", 1, "veri"], ["zarar", 1, "zarar"], ["veri", 0.3, "veri"]],
-    "sabit": [0.3],
+    "sabit": [0.3, 0.25],
     "bilet": [[0.3333, 0.3333, 0.7333], [0.6667, 0.6667, 1], [0.3333, 0.3333, 0], [0.3333, 0.3333, None],
               None, None, [0.3333, 0.3333, 1], None],
     "tus": [["baslat", 1, True], ["acik", 4, 1730000000000, False], ["seferBitti", False], ["seferBitti", False],
@@ -194,7 +196,7 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
         yasa["K"].append("P05 kartı SKP01 parçası çağırıyor (546 sınırı)")
     p = yorumsuz(parca)
     for ad, c in {
-        "açık daire statik (iz yalnız daire)": "ForEach(Array(izler.enumerated()), id: \\.offset) { _, iz in\n                daire(iz)\n            }",
+        "açık daire rozetin eşi (ortak periyot, pilot dibi)": "if iz == .acik {\n                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n                                    dolgu: SKP01Sunum.acikDolgu, cizgi: 1, dip: SKP01Sunum.nabizEnAz)\n                        .frame(width: normalize(Self.cap), height: normalize(Self.cap))\n                } else {\n                    daire(iz)\n                }",
         "iz 14 pt": "static let cap: CGFloat = 14",
         "SL payı zarar %35": ".fill(SKTrainRolSunum.renk(.sl).opacity(0.35))",
         "TP payı amber %35": ".fill(SKTrainRolSunum.renk(.tp).opacity(0.35))",
@@ -216,11 +218,14 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
     diger = [f.name for f in UYG.rglob("*.swift") if '"train.p01.iz.nabiz"' in yorumsuz(f.read_text(encoding="utf-8", errors="ignore"))]
     if diger:
         yasa["K"].append(f"P01 iz nabız anahtarı geri geldi (ekranın tek nabzı LIVE rozeti): {diger}")
-    for yasak in ("AmbientBreath(", "AmbientNabiz", "repeatForever", "TimelineView(.animation", ".periodic("):
+    for yasak in ("AmbientBreath(", "AmbientNabiz(", "repeatForever", "TimelineView(.animation", ".periodic(", "EffectsSettings"):
         if yasak in p:
-            yasa["K"].append(f"SKP01Parcalari {yasak} taşıyor (ekranın tek nabzı LIVE rozeti; açık daire statik)")
-    if "EffectsSettings" in p:
-        yasa["K"].append("SKP01Parcalari hareket kapısı taşıyor (açık daire statik — kapı yok)")
+            yasa["K"].append(f"SKP01Parcalari {yasak} taşıyor (ekranın tek nabız sürücüsü LIVE rozeti; açık daire yalnız eş)")
+    if p.count("AmbientNabizEsi(") != 1:
+        yasa["K"].append(f"SKP01Parcalari nabız eşi {p.count('AmbientNabizEsi(')} kez (tam 1: açık daire)")
+    roz = yorumsuz(ROZET.read_text(encoding="utf-8")) if ROZET.is_file() else ""
+    if "static let trainNabizPeriyodu: Double = 1.4" not in roz:
+        yasa["K"].append("Train nabız periyodu pilotun 1,4 s'si değil (`SKCanliRozeti.trainNabizPeriyodu`)")
 
 
 def sozluk(yasa: dict[str, list[str]], *kaynaklar: str) -> int:

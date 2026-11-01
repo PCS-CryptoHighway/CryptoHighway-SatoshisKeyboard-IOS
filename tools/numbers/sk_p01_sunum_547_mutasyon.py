@@ -24,6 +24,8 @@ NOBET = KOK / "tools/numbers/sk_p01_sunum_547_guard.py"
 PAR = "CryptoHighway/SK/Train/SKP01Parcalari.swift"
 TPS = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+ROZ = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
+ES = "                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
 
 MUTANTLAR = [
     # ── iz renk tablosu ──
@@ -33,19 +35,17 @@ MUTANTLAR = [
     ("M4 kayıp veri rengi", PAR, "case .kayip: return IzGorunumu(dolgu: .zarar, dolguOpakligi: 1, cerceve: .zarar)",
      "case .kayip: return IzGorunumu(dolgu: .veri, dolguOpakligi: 1, cerceve: .veri)"),
     ("M5 boş daire çerçevesiz", PAR, "dolguOpakligi: 0, cerceve: .cizgi)", "dolguOpakligi: 0, cerceve: .soluk)"),
-    # ── ekranın tek nabzı: açık daire statik (547 iniş D1) ──
-    ("M6 açık daire ikinci AmbientBreath kurar", PAR, "                daire(iz)\n            }",
-     '                if iz == .acik { AmbientBreath(screenKey: "train.p01.iz.nabiz", period: 1.4) { f in daire(iz).opacity(f) } } else { daire(iz) }\n            }'),
-    ("M7 açık daire değişkenli anahtarla nabız", PAR, "                daire(iz)\n            }",
-     '                if iz == .acik { AmbientBreath(screenKey: Self.anahtar, period: 1.4) { f in daire(iz).opacity(f) } } else { daire(iz) }\n            }'),
-    ("M8 açık daire Core Animation nabzı", PAR, "                daire(iz)\n            }",
-     "                daire(iz).modifier(AmbientNabiz(acik: iz == .acik))\n            }"),
-    ("M9 açık daire repeatForever", PAR, "                daire(iz)\n            }",
-     "                daire(iz).animation(.easeInOut(duration: 1.4).repeatForever(), value: iz)\n            }"),
-    ("M10 açık daire sürekli kare saati", PAR, "                daire(iz)\n            }",
-     "                TimelineView(.animation) { _ in daire(iz) }\n            }"),
-    ("M11 açık daire hareket kapılı opaklık", PAR, "                daire(iz)\n            }",
-     "                daire(iz).opacity(EffectsSettings.motionOn ? 0.6 : 1)\n            }"),
+    # ── açık daire LIVE rozetinin eşi: tek sürücü, ortak periyot (547-b) ──
+    ("M6 eş yerine ikinci AmbientBreath", PAR, ES,
+     '                    AmbientBreath(screenKey: "train.p01.iz.nabiz", period: 1.4) { f in daire(iz).opacity(f) }\n' + ES),
+    ("M7 eş kendi sürücüsünü kurar (ikinci AmbientGate)", PAR, ES,
+     '                    AmbientNabiz(screenKey: "train.p01.iz.nabiz", period: 1.4, renk: .rdlVeri)\n' + ES),
+    ("M8 eş rozetten farklı periyotta", PAR, ES, ES.replace("SKCanliRozeti.trainNabizPeriyodu", "SKCanliRozeti.nabizPeriyodu")),
+    ("M9 nabız dibi pilot dışı", PAR, "static let nabizEnAz = 0.25", "static let nabizEnAz = 0.5"),
+    ("M10 Train periyodu pilot dışı", ROZ, "static let trainNabizPeriyodu: Double = 1.4", "static let trainNabizPeriyodu: Double = 2.0"),
+    ("M11 eş her dairede", PAR, "                if iz == .acik {\n", "                if true {\n"),
+    ("M34 eş sürekli kare saatiyle", PAR, ES, "                    TimelineView(.animation) { _ in EmptyView() }\n" + ES),
+    ("M35 eş pilot dibini yok sayar", PAR, "cizgi: 1, dip: SKP01Sunum.nabizEnAz)", "cizgi: 1, dip: 0.5)"),
     # ── bilet ──
     ("M12 fiyat işareti kırpılmaz", PAR, "min(1, max(0, ($0 - sl) / w))", "($0 - sl) / w"),
     ("M13 SL<giriş<TP denetimi yok", PAR, "sl < giris, giris < tp", "tp != sl"),

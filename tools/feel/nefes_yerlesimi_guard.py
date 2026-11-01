@@ -35,11 +35,14 @@ bu, sahte kıtlık ile aynı sınıftan bir dürüstlük ihlalidir.
       çağrı yalnız kayıtlı (dosya, ad) çiftlerinde ve kayıtlı sayıda olur; LIVE
       rozetinin nabzı (`SKCanliRozeti(… nabiz: true …)`) yalnız izinli rozet
       anahtarlarıyla kurulur.
-  Y5  EKRAN BAŞINA BİR (Train oynatıcısı): `SK/Train/` altındaki bütün dosyalar
-      tek ekrandır (oynatıcı + kalıp kartları); orada nabız sürücüsü (dize ya da
-      değişkenli `AmbientBreath` · nabızlı rozet) TAM BİR tanedir — başlığın LIVE
-      rozeti `train.oynatici.nabiz`. P01 açık daire statiktir (açık istisna DURUM:
-      543-b ortak `AmbientNabiz` inince 547-b tek sürücüye bağlar).
+  Y5  EKRAN BAŞINA BİR SÜRÜCÜ (Train oynatıcısı; 547-b, 2026-11-01): `SK/Train/`
+      altındaki bütün dosyalar tek ekrandır. Orada nabız SÜRÜCÜSÜ (dize ya da
+      değişkenli `AmbientBreath`/`AmbientNabiz` · nabızlı rozet) TAM BİR tanedir —
+      başlığın LIVE rozeti `train.oynatici.nabiz`. TÜKETİCİ en çok iki: o rozet +
+      P01 açık tur dairesi (`AmbientNabizEsi`, AmbientGate kaydı açmaz, fazı
+      sürücünün fabrikasından). İkisi AYNI periyotta: rozet `periyot:` ve eşin
+      `period:` ikisi de `SKCanliRozeti.trainNabizPeriyodu` (pilot iki nabzı da
+      `@keyframes nabiz 1.4s` ile sürer). Eş Train dışında kurulmaz.
 """
 import re
 import sys
@@ -79,6 +82,10 @@ IZINLI_ROZET = {
 }
 # Y5 · tek ekran sayılan ağaç ve orada beklenen tek sürücü.
 EKRAN_TEK = {"CryptoHighway/SK/Train/": "train.oynatici.nabiz"}
+# Y5 · eş (ikinci tüketici): yalnız bu ağaçta, en çok bir çağrı, ortak periyotla.
+ES = re.compile(r"\bAmbientNabizEsi\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+ORTAK_PERIYOT = "SKCanliRozeti.trainNabizPeriyodu"
+ES_EN_COK = 1
 
 # Yasak yüzeyler — dosya adıyla. Doktrin "top nav · tab bar · sheet'ler ·
 # scroll satırı · LFA tap zone" diyor; ölçülebilir çapası bu dosyalardır.
@@ -129,6 +136,7 @@ def main() -> int:
     ihlal, bulunan = [], []
     degisken = {}
     ekran = {k: [] for k in EKRAN_TEK}
+    esler = {k: [] for k in EKRAN_TEK}
     for p in dosyalar:
         if p.name in (SURUCU.name, KATMAN.name):
             continue
@@ -148,6 +156,7 @@ def main() -> int:
                 ihlal.append("%s:%d — `AmbientBreath(` anahtarı okunamıyor (screenKey: dize ya da ad değil)"
                              % (goreli, satir_no(m.start())))
         rozetler = []
+        rozet_arglari = []
         for m in ROZET.finditer(kod):
             arg = m.group(1)
             if not re.search(r"\bnabiz:\s*true\b", arg):
@@ -155,6 +164,7 @@ def main() -> int:
             a = re.search(r'nabizAnahtari:\s*"([^"]+)"', arg)
             anahtar = a.group(1) if a else ROZET_VARSAYILAN
             rozetler.append((satir_no(m.start()), anahtar))
+            rozet_arglari.append((satir_no(m.start()), anahtar, arg))
             if anahtar not in IZINLI_ROZET or re.search(r"nabizAnahtari:\s*[^\s\"]", arg):
                 ihlal.append("%s:%d — LIVE rozeti nabzı izinli rozet anahtarıyla değil (`%s`; izinli: %s)"
                              % (goreli, satir_no(m.start()), anahtar, " · ".join(sorted(IZINLI_ROZET))))
@@ -164,6 +174,18 @@ def main() -> int:
             if goreli.startswith(kok):
                 ekran[kok] += ["%s:%d %s" % (goreli, satir_no(m.start()), "AmbientBreath") for m in HER_CAGRI.finditer(kod)]
                 ekran[kok] += ["%s:%d rozet %s" % (goreli, s_, k_) for s_, k_ in rozetler]
+                for s_, k_, arg in rozet_arglari:
+                    if not re.search(r"\bperiyot:\s*" + re.escape(ORTAK_PERIYOT) + r"\b", arg):
+                        ihlal.append("%s:%d — Train rozeti ortak periyotta değil (`periyot: %s` yok)"
+                                     % (goreli, s_, ORTAK_PERIYOT))
+                for m in ES.finditer(kod):
+                    esler[kok].append("%s:%d" % (goreli, satir_no(m.start())))
+                    if not re.search(r"\bperiod:\s*" + re.escape(ORTAK_PERIYOT) + r"\b", m.group(1)):
+                        ihlal.append("%s:%d — nabız eşi rozetle aynı periyotta değil (`period: %s` yok)"
+                                     % (goreli, satir_no(m.start()), ORTAK_PERIYOT))
+        if not any(goreli.startswith(k) for k in EKRAN_TEK) and p.name != KATMAN.name:
+            for m in ES.finditer(kod):
+                ihlal.append("%s:%d — nabız eşi kayıtlı tek-sürücü ekranı dışında" % (goreli, satir_no(m.start())))
         for m in CAGRI.finditer(kod):
             anahtar = m.group(1)
             satir = kod[:m.start()].count("\n") + 1
@@ -198,6 +220,9 @@ def main() -> int:
         if len(ekran[kok]) != 1 or ("rozet " + bek) not in ekran[kok][0]:
             ihlal.append("%s tek ekran: %d nabız sürücüsü (tam 1 olmalı — LIVE rozeti `%s`): %s"
                          % (kok, len(ekran[kok]), bek, " · ".join(ekran[kok]) or "yok"))
+        if len(esler[kok]) > ES_EN_COK:
+            ihlal.append("%s tek ekran: %d nabız eşi (en çok %d tüketici + rozet): %s"
+                         % (kok, len(esler[kok]), ES_EN_COK, " · ".join(esler[kok])))
 
     if ihlal:
         print("🔴 NEFES YERLEŞİMİ KAYMIŞ — %d kusur" % len(ihlal))
@@ -215,10 +240,10 @@ def main() -> int:
         return 1
 
     print("✅ NEFES YERLEŞİMİ DOĞRU — %d sürücü izinli yüzeyde "
-          "(%s) · değişkenli %d kayıtlı · Train ekranında tek nabız (%s) · yasak yüzeylerde 0 · "
+          "(%s) · değişkenli %d kayıtlı · Train ekranında tek sürücü (%s) + %d eş, ortak periyot · yasak yüzeylerde 0 · "
           "%d dosya tarandı (yorumlar SOYULDU)"
           % (len(bulunan), " · ".join(sorted(IZINLI)), sum(degisken.values()),
-             " · ".join(EKRAN_TEK.values()), len(dosyalar)))
+             " · ".join(EKRAN_TEK.values()), sum(len(v) for v in esler.values()), len(dosyalar)))
     return 0
 
 

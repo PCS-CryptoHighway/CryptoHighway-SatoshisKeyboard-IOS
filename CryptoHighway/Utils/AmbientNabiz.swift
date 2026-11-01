@@ -103,7 +103,10 @@ final class AmbientNabizGorunumu: UIView {
     override class var layerClass: AnyClass { CAShapeLayer.self }
     private var sekil: CAShapeLayer { layer as! CAShapeLayer }
 
-    var period: Double = RDLMotion.breathPeriod
+    /// 547-b (543-b denetimi Z2): periyot değişince süren animasyon yeni periyotla yeniden kurulur.
+    var period: Double = RDLMotion.breathPeriod {
+        didSet { if period != oldValue { layer.removeAnimation(forKey: Self.anahtar); tazele() } }
+    }
     var renk: UIColor = .clear { didSet { boya() } }
     var bicim: AmbientNabiz.Bicim = .nokta(dip: 0.5, tepe: 1.0) {
         didSet { if bicim != oldValue { boya(); layer.removeAnimation(forKey: Self.anahtar); tazele() } }

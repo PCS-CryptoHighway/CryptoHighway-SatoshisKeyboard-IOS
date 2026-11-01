@@ -32,7 +32,7 @@ struct Probe {
             let x = SKP01Sunum.izGorunumu(SKP01Sunum.Iz(rawValue: a)!)
             return [x.dolgu?.rawValue ?? NSNull(), yuvarla(x.dolguOpakligi), x.cerceve.rawValue]
         }
-        c["sabit"] = [yuvarla(SKP01Sunum.acikDolgu)]
+        c["sabit"] = [yuvarla(SKP01Sunum.acikDolgu), yuvarla(SKP01Sunum.nabizEnAz)]
         c["bilet"] = (g["bilet"] as! [[Any]]).map { v -> Any in
             guard let b = SKP01Sunum.bilet(giris: n(v[0]), tp: n(v[1]), sl: n(v[2]), fiyat: n(v[3])) else { return NSNull() }
             return [yuvarla(b.slPayi), yuvarla(b.giris), j(b.fiyat)]

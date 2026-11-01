@@ -7,7 +7,7 @@
 //   · 10 tur izi (1.1, pilot P01-T024:23-27 · :612-615): 14 pt daireler, sefer
 //     uzunluğu sunucunun `hedefTur`u. Kazanç (net > 0) veri dolu · kayıp (net ≤ 0,
 //     pilot `r.pnl>0?'w':'l'`) zarar dolu · açık tur veri çerçeve + %30 dolgu
-//     (STATİK — HAREKET) · boş çizgi çerçeve. Yalnız KAPANDI turlar iz doldurur (Server
+//     + nabız (HAREKET) · boş çizgi çerçeve. Yalnız KAPANDI turlar iz doldurur (Server
 //     `bitenTur` yalnız KAPANDI'yı sayar; VOID tur izde yer almaz — pilot aynı).
 //   · Bilet çubuğu (1.6, :28-34 · :675-681): SL─giriş─TP, sol pay zarar %35, sağ
 //     pay amber %35, giriş işareti veri 2 pt, canlı fiyat işareti metin 3 pt,
@@ -23,12 +23,13 @@
 //  konuma yerleştirmek) ve zaman farkı (saat birimi; para değil) var.
 //
 //  ═══ HAREKET ══════════════════════════════════════════════════════════════
-//  YOK. Pilot açık daireyi `@keyframes nabiz 1.4s` ile nabızlatır; iOS'ta ekranın
-//  tek nabzı oynatıcı başlığındaki LIVE rozetidir (`SKDersOynatici` ›
-//  `train.oynatici.nabiz`) — ikinci `AmbientBreath` aynı ekrana ikinci 20 fps
-//  sürücü kurar (547 iniş denetimi D1). Açık daire bu yüzden STATİK iner (çerçeve +
-//  %30). Açık istisna (DURUM): 543-b ortak `AmbientNabiz` inince 547-b iz nabzını
-//  o tek sürücüye bağlar (pilot 1,4 s).
+//  Pilot açık daireyi `@keyframes nabiz 1.4s{50%{opacity:.25}}` ile nabızlatır.
+//  Train ekranının tek nabız SÜRÜCÜSÜ oynatıcı başlığındaki LIVE rozetidir
+//  (`SKDersOynatici` › `train.oynatici.nabiz`, `AmbientGate` kaydı). Açık daire
+//  onun EŞİDİR (`AmbientNabizEsi`, 547-b): aynı periyot (`SKCanliRozeti
+//  .trainNabizPeriyodu` 1,4 s), aynı duvar saati fazı (`AmbientNabizGorunumu
+//  .nabizAnimasyonu`), Core Animation katmanı — kare başına SwiftUI işi yok, ikinci
+//  sürücü/kayıt yok. Kapılar sürücünün beşlisi; kapalıyken daire tam opak.
 //
 //  ═══ SES ══════════════════════════════════════════════════════════════════
 //  Bu parçalar ses çalmaz: tur aç `action`/`tradeOpen` oynatıcının `turAc`ında,
@@ -79,6 +80,8 @@ enum SKP01Sunum {
 
     /// Pilot `color-mix(var(--data) 30%, transparent)`.
     static let acikDolgu = 0.3
+    /// Pilot `@keyframes nabiz{50%{opacity:.25}}` — açık dairenin nabız dibi (1 → 0,25 → 1).
+    static let nabizEnAz = 0.25
 
     // MARK: Bilet çubuğu (1.6)
 
@@ -179,9 +182,15 @@ struct SKP01TurIzi: View {
 
     var body: some View {
         HStack(spacing: normalizeWidth(6)) {
-            // Açık daire statik (ekranın tek nabzı LIVE rozeti — HAREKET).
+            // Açık daire LIVE rozetinin eşi: aynı periyot, aynı faz (HAREKET).
             ForEach(Array(izler.enumerated()), id: \.offset) { _, iz in
-                daire(iz)
+                if iz == .acik {
+                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,
+                                    dolgu: SKP01Sunum.acikDolgu, cizgi: 1, dip: SKP01Sunum.nabizEnAz)
+                        .frame(width: normalize(Self.cap), height: normalize(Self.cap))
+                } else {
+                    daire(iz)
+                }
             }
         }
         .accessibilityElement(children: .ignore)

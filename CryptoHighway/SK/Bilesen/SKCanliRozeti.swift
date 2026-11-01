@@ -31,6 +31,8 @@ struct SKCanliRozeti: View {
     var nabiz = false
     /// `AmbientGate` anahtarı (ekran başına tek).
     var nabizAnahtari = "sk.terminal.canli"
+    /// Nabız periyodu — varsayılan M0 2 sn; Train ekranı pilotun 1,4 sn'si (`trainNabizPeriyodu`, 547-b).
+    var periyot = SKCanliRozeti.nabizPeriyodu
 
     /// LIVE noktası (6 pt). `body`nin ÜSTÜNDE durur: `kap_zemini_guard` bir
     /// `RoundedRectangle`dan sonraki ilk `.fill(`i kart malzemesi sayar.
@@ -43,7 +45,7 @@ struct SKCanliRozeti: View {
         case .canli:
             HStack(spacing: normalize(6)) {
                 if nabiz {
-                    AmbientNabiz(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu,
+                    AmbientNabiz(screenKey: nabizAnahtari, period: periyot,
                                  renk: .rdlVeri, bicim: .nokta(dip: 0.5, tepe: 1.0), cap: normalize(6))
                 } else {
                     nokta
@@ -78,6 +80,9 @@ struct SKCanliRozeti: View {
     /// M0 `animate-pulse` = 2 sn (Tailwind); `RDLMotion.breathPeriod` (4 sn)
     /// dekoratif nefesin kanonu, bu bir sinyal — prototipin kadansı.
     static let nabizPeriyodu: Double = 2.0
+    /// Train ekranının TEK periyodu (547-b): pilot iki nabzı da `@keyframes nabiz 1.4s` ile sürer —
+    /// oynatıcı LIVE rozeti ve P01 açık tur dairesi (eş) aynı periyot, aynı duvar saati fazı.
+    static let trainNabizPeriyodu: Double = 1.4
 }
 
 /// "VIRTUAL $" rozeti — canlı dil (plan §0.3): para çipleri VIRTUAL $,

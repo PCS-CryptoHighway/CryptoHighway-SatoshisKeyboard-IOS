@@ -14,7 +14,8 @@ render sunucusu sürer; kare başına SwiftUI gövdesi ve `normalize` 0.
 
 ═══ YASALAR ════════════════════════════════════════════════════════════
 R1 `SKCanliRozeti`: nabız `AmbientNabiz(screenKey: nabizAnahtari, period:
-   SKCanliRozeti.nabizPeriyodu, renk: .rdlVeri, cap: normalize(6))`; dosyada
+   periyot, renk: .rdlVeri, cap: normalize(6))`, `periyot` varsayılanı
+   `SKCanliRozeti.nabizPeriyodu` = 2,0 (Terminal; Train 1,4 verir — 547-b); dosyada
    `AmbientBreath(` ve `TimelineView` YOK; nabız yalnız `case .canli:` dalında
    (CONNECTING / OFFLINE dallarında `AmbientNabiz` yok → animasyon kurulmaz).
 R2 Kapılar `AmbientBreath` ile aynı beşli (`ambientOn` · `!reduceMotion` ·
@@ -70,6 +71,8 @@ KATMAN_PARCALARI = ('CABasicAnimation(keyPath: "opacity")', "case let .nokta(dip
                   "let d = bicim.dinlenme layer.opacity = d.opaklik layer.transform = CATransform3DMakeScale(d.olcek, d.olcek, 1)",
                   "guard acik, window != nil else { layer.removeAnimation(forKey: Self.anahtar) return }",
                   "var acik = false { didSet { if acik != oldValue { tazele() } } }",
+                  # 547-b (543-b denetimi Z2): periyot değişince süren animasyon yeniden kurulur.
+                  "var period: Double = RDLMotion.breathPeriod { didSet { if period != oldValue { layer.removeAnimation(forKey: Self.anahtar); tazele() } } }",
                   "override func didMoveToWindow() { super.didMoveToWindow() tazele() }")
 
 
@@ -118,10 +121,13 @@ def main() -> int:
     if rg is None or canli is None:
         print("🔴 VAKUM: `SKCanliRozeti` gövdesi ya da `.canli` dalı bulunamadı.")
         return 1
-    cagri = ("AmbientNabiz(screenKey: nabizAnahtari, period: SKCanliRozeti.nabizPeriyodu, renk: .rdlVeri, "
+    cagri = ("AmbientNabiz(screenKey: nabizAnahtari, period: periyot, renk: .rdlVeri, "
              "bicim: .nokta(dip: 0.5, tepe: 1.0), cap: normalize(6))")
     if cagri not in duz(canli):
         ih.append(f"R1 `.canli` dalında nabız çağrısı `{cagri}` değil.")
+    for parca in ("var periyot = SKCanliRozeti.nabizPeriyodu", "static let nabizPeriyodu: Double = 2.0"):
+        if parca not in duz(rozet):
+            ih.append(f"R1 rozet periyodu varsayılanı değişti: `{parca}` yok (Terminal M0 2 sn).")
     if duz(rg).count("AmbientNabiz(") != 1:
         ih.append(f"R1 `AmbientNabiz(` rozet gövdesinde {duz(rg).count('AmbientNabiz(')} kez (tam 1, yalnız `.canli`).")
     for yasak in ("AmbientBreath(", "TimelineView"):

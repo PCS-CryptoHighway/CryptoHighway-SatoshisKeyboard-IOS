@@ -370,11 +370,12 @@ struct SKDersOynatici: View {
     /// Oynatıcının başlığında beslemenin gerçek hâli: `SKCanliRozeti` (LIVE nabızlı · CONNECTING · OFFLINE) +
     /// `SKSanalDolarRozeti` — plan §0.3 canlı dil «● LIVE DATA · VIRTUAL $» (pilot `_canli.js` `[data-canli]`).
     /// Coins/Arena ile aynı bileşen, aynı kaynak (`SKTerminalBeslemeOkuyucu`: soket + son tik yaşı).
-    /// Ekranın tek nabzı bu rozettir (`AmbientGate` anahtarı ekran başına tek).
+    /// Ekranın tek nabız SÜRÜCÜSÜ bu rozettir (`AmbientGate` anahtarı ekran başına tek); P01 açık tur dairesi
+    /// aynı periyot (1,4 sn) ve fazda atan eşidir (`AmbientNabizEsi`, 547-b).
     private var canliBaslik: some View {
         SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in
             HStack(spacing: normalizeWidth(6)) {
-                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")
+                SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
                 SKSanalDolarRozeti()
                 Spacer(minLength: 0)
             }

@@ -22,8 +22,9 @@ TPS = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 OYN = "CryptoHighway/SK/Train/SKDersOynatici.swift"
 ROZ = "CryptoHighway/SK/Bilesen/SKCanliRozeti.swift"
 TER = "CryptoHighway/SK/Terminal/SKTerminalKoku.swift"
-IZ = "                daire(iz)\n            }"
-IKINCI = '                AmbientBreath(screenKey: "train.p01.iz.nabiz", period: 1.4) { f in daire(iz).opacity(f) }\n            }'
+ES = "                    AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri,\n"
+IZ = ES
+IKINCI = '                    AmbientBreath(screenKey: "train.p01.iz.nabiz", period: 1.4) { f in daire(iz).opacity(f) }\n' + ES
 IZINLI = '    "sk.klavye.karne",       # DEBUG karne kancası `-skKlavyeKademe`\n'
 
 # (ad, [(dosya, eski, yeni), …])
@@ -31,16 +32,24 @@ MUTANTLAR = [
     ("N1 aynı ekranda ikinci AmbientBreath (78610961 hâli: dize anahtarı izinli kümede)",
      [(P01, IZ, IKINCI), (NOBET, IZINLI, IZINLI + '    "train.p01.iz.nabiz",\n')]),
     ("N2 aynı ekranda ikinci AmbientBreath, değişkenli anahtar", [(P01, IZ,
-     "                AmbientBreath(screenKey: Self.anahtar, period: 1.4) { f in daire(iz).opacity(f) }\n            }")]),
+     "                    AmbientBreath(screenKey: Self.anahtar, period: 1.4) { f in daire(iz).opacity(f) }\n" + ES)]),
     ("N3 aynı ekranda ikinci nabızlı LIVE rozeti", [(TPS, "                p01CanliFiyat\n",
      '                p01CanliFiyat\n                SKCanliRozeti(durum: .canli, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")\n')]),
-    ("N4 rozet izinsiz anahtarla", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz")', 'nabizAnahtari: "train.p01.iz.nabiz")')]),
-    ("N5 Train ekranı nabzını kaybeder", [(OYN, 'SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")',
-     'SKCanliRozeti(durum: d, nabiz: false, nabizAnahtari: "train.oynatici.nabiz")')]),
+    ("N4 rozet izinsiz anahtarla", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz",', 'nabizAnahtari: "train.p01.iz.nabiz",')]),
+    ("N5 Train ekranı nabzını kaybeder", [(OYN, 'SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz",',
+     'SKCanliRozeti(durum: d, nabiz: false, nabizAnahtari: "train.oynatici.nabiz",')]),
     # 543-b: rozet nabzı `AmbientNabiz` katman kipinde; ikinci sürücü aynı adla sayılır.
     ("N6 rozet sürücüsü iki kez", [(ROZ, "                    AmbientNabiz(screenKey: nabizAnahtari,",
      "                    AmbientNabiz(screenKey: nabizAnahtari, renk: .rdlVeri)\n                    AmbientNabiz(screenKey: nabizAnahtari,")]),
-    ("N7 rozet anahtarı değişkenden", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz")', "nabizAnahtari: anahtar)")]),
+    ("N7 rozet anahtarı değişkenden", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz",', "nabizAnahtari: anahtar,")]),
+    # ── 547-b: tek sürücü + en çok bir eş, ortak periyot ──
+    ("N9 eş farklı periyotta", [(P01, ES, ES.replace("SKCanliRozeti.trainNabizPeriyodu", "SKCanliRozeti.nabizPeriyodu"))]),
+    ("N10 Train rozeti ortak periyottan çıktı", [(OYN, ", periyot: SKCanliRozeti.trainNabizPeriyodu)", ")")]),
+    ("N11 ikinci eş (iki tüketiciden fazla)", [(P01, ES, ES.replace("renk: .rdlVeri,\n", "renk: .rdlVeri)\n") + ES)]),
+    ("N12 eş kendi sürücüsüne döndü (ikinci AmbientGate kaydı)", [(P01, ES,
+     '                    AmbientNabiz(screenKey: "train.p01.iz.nabiz", period: 1.4, renk: .rdlVeri)\n' + ES)]),
+    ("N13 eş Train dışında", [(TER, "SKCanliRozeti(durum: durum, nabiz: true)",
+     "SKCanliRozeti(durum: durum, nabiz: true); AmbientNabizEsi(period: SKCanliRozeti.trainNabizPeriyodu, renk: .rdlVeri)")]),
     ("N8 Terminal rozeti izinsiz varsayılan dışı anahtar", [(TER, "SKCanliRozeti(durum: durum, nabiz: true)",
      'SKCanliRozeti(durum: durum, nabiz: true, nabizAnahtari: "sk.terminal.ikinci")')]),
 ]
