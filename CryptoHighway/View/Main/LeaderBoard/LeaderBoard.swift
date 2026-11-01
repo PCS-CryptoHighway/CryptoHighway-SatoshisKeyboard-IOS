@@ -280,7 +280,7 @@ extension LeaderBoard {
     func ustundekiSeridi(_ me: LeaderBoardMe, module: LBModule) -> some View {
         VStack(spacing: normalizeHeight(2)) {
             if module == .lfa, let ust = me.above {
-                Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
+                Text(AppLocale.plural("lfa.rank.above.line", ust.gorunenAd, ust.gap))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
                     .rdlYazi(.mantra)
             } else if me.above == nil, me.rank == 1 {
@@ -291,7 +291,7 @@ extension LeaderBoard {
                     .rdlYazi(.mantra)
             }
             if module == .lfa {
-                Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
+                Text(AppLocale.plural("lfa.rank.above.you", me.rank, me.score))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.rdlSoluk)
             } else {

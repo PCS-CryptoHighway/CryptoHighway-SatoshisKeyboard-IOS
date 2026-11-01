@@ -229,7 +229,7 @@ struct LineDepthRail: View {
     /// Zincir · tavan · kademe · sonraki — yalnız zincir varken.
     private var derinlikSatirlari: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(AppLocale.t("identity.depth.chains",
+            Text(AppLocale.plural("identity.depth.chains",
                              sonuc.zincir,
                              HatDerinligi.sonrakiDugumZinciri(zincir: sonuc.zincir, maliyet: maliyet)))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
@@ -375,7 +375,7 @@ struct LineDepthRail: View {
         } else if sonuc.zincir == 0 {
             p.append(AppLocale.t("identity.depth.empty.noChains"))
         } else {
-            p.append(AppLocale.t("identity.depth.chains",
+            p.append(AppLocale.plural("identity.depth.chains",
                                  sonuc.zincir,
                                  HatDerinligi.sonrakiDugumZinciri(zincir: sonuc.zincir, maliyet: maliyet)))
             p.append(AppLocale.t("identity.depth.ceiling.readout", tavanMetni))

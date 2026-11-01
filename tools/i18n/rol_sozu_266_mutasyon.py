@@ -24,7 +24,9 @@ MUTASYON = [
      '"Hit the glowing left button." = "Parlayan sol düğmeye bas.";', '"Hit the glowing left button." = "Parlayan sol tuşa bas.";', True),
     ("M4 «yerleşmedi» döner", TR, '"market.err.list" = "İlan tamamlanmadı";', '"market.err.list" = "İlan yerleşmedi";', True),
     ("M5 «tamamlanamadı» döner", TR, '"trade.fault.acceptBid" = "Satış tamamlanmadı";', '"trade.fault.acceptBid" = "Satış tamamlanamadı";', True),
-    ("M6 birim yine «TIK»", TR, "%2$d VURUŞ ÖNDE", "%2$d TIK ÖNDE", True),
+    # E8 triyajı (2026-11-01): `lfa.rank.above.line` TR stringsdict'te (çoğul); R1 `other` biçimini okur.
+    ("M6 birim yine «TIK»", TR_DICT, "<key>other</key>\n\t\t\t<string>ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE",
+     "<key>other</key>\n\t\t\t<string>ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE", True),
     ("M7 adlı denetime yine «bas» (R1)", TR, "Reforge\'a dokun\"", "Reforge\'a bas\"", True),
     ("M8 başka tabloda «Buton» (SKUyanis)", TR_UY,
      '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı.";', '"uyanis.strike.hata.ag" = "Oyun sunucusuna ulaşılamadı. Butona dokun.";', True),

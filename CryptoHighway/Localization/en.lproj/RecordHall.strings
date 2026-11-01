@@ -90,7 +90,6 @@
 "recordhall.lesson.header" = "LESSON TAKEN";
 "recordhall.lesson.body" = "LESSON TAKEN. The session is closed and the file keeps the mark. It pays nothing. It is not a reward; it is a record, and it does not come off.";
 "recordhall.lesson.open" = "SESSION OPEN";
-"recordhall.lesson.open.since" = "SESSION OPEN · %d POSITIONS SINCE";
 "recordhall.lesson.takenOn" = "TAKEN ON POSITION %d";
 "recordhall.lesson.written" = "WRITTEN %@";
 

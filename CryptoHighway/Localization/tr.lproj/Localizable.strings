@@ -1311,9 +1311,7 @@
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
 "lfa.rank.passed.line" = "GEÇİLDİN · %1$@ · #%2$d → #%3$d";
 "lfa.rank.rival.line" = "RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE";
-"lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE";
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
-"lfa.rank.above.you" = "SEN · #%1$d · %2$d VURUŞ";
 "lfa.rank.axis.headline" = "Bu tablo satın alınamaz.";
 "lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
@@ -2561,7 +2559,6 @@
 "founder.claimCta" = "GENESIS'İ AL — %@";
 "founder.stat.watch" = "%@ GÜNLÜK NÖBET";
 "founder.stat.peakAps" = "ZİRVE %d APS";
-"founder.stat.plays" = "%@ OYUN";
 "event.err.title" = "Arena kapısı açılmadı";
 "event.err.body" = "Kayıt arenaya ulaşmadı. Kapı yerinde — tekrar dene.";
 "event.enter" = "Etkinliğe Katıl";
@@ -3416,7 +3413,6 @@
 "activity.live.online" = "%d ÇEVRİMİÇİ";
 "activity.live.linking" = "EŞLENİYOR";
 "activity.live.reconnecting" = "BAĞLANIYOR";
-"terminal.trial.active" = "DENEME AKTİF · %1$@x%2$@ · %3$@/%4$@ TADIM KALDI";
 
 /* Reklam rayı — FİYAT SÖYLENİR (indeks:3.8, 2026-09-09).
    Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir
@@ -3679,7 +3675,6 @@
 "identity.depth.empty.nothingWorn" = "BU HATTA KUŞANILI PARÇA YOK";
 "identity.depth.empty.why" = "Derinlik kuşandığından gelir. Bu hattın kuşanılan her parçası ustalığını raya ekler.";
 "identity.depth.empty.cta" = "BİR PARÇA KUŞAN";
-"identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
 "identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
 "identity.depth.ceiling.readout" = "TAVAN · %1$@";
 

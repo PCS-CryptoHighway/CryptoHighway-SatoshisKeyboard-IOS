@@ -121,6 +121,20 @@ def yorumsuz(kaynak: str) -> str:
     return "\n".join(re.sub(r"(^|[^:])//.*$", r"\1", s) for s in kaynak.split("\n"))
 
 
+def sd_other(yol) -> dict[str, str]:
+    """`.stringsdict`in tek değişkenli girişlerinin `other` biçimi (E8 triyajı 2026-11-01: çoğula taşınan anahtar
+    `.strings`ten çıkar — en_cogul E3; metni `other`dır, nöbet onu okur)."""
+    import plistlib
+    out: dict[str, str] = {}
+    if not yol.exists():
+        return out
+    for k, g in plistlib.loads(yol.read_bytes()).items():
+        dg = [v for a, v in g.items() if a != "NSStringLocalizedFormatKey" and isinstance(v, dict)] if isinstance(g, dict) else []
+        if len(dg) == 1 and "other" in dg[0]:
+            out[k] = dg[0]["other"]
+    return out
+
+
 def strings_oku(yol: Path) -> dict[str, str]:
     if not yol.exists():
         return {}
@@ -372,8 +386,8 @@ def kosu(strict: bool) -> tuple[list[str], dict]:
         ihlal.append("Y6 · ayrımı SÖYLEYEN cümle (highwater.twin) sözlükte yok")
 
     # ── Y7 · DEVRALINAN CÜMLE ──────────────────────────────────────────────
-    canli_en = strings_oku(CANLI_EN)
-    canli_tr = strings_oku(CANLI_TR)
+    canli_en = {**sd_other(CANLI_EN.with_suffix(".stringsdict")), **strings_oku(CANLI_EN)}
+    canli_tr = {**sd_other(CANLI_TR.with_suffix(".stringsdict")), **strings_oku(CANLI_TR)}
     if len(canli_en) < 500 or len(canli_tr) < 500:
         ihlal.append(f"Y7 · canlı sözlük AYRIŞTIRILAMADI (EN {len(canli_en)} · TR {len(canli_tr)}) — vakum")
     devralinan = [g for g in veri.get("mesafe_grameri", []) if g.get("devralinan")]

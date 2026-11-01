@@ -333,7 +333,7 @@ struct RecordHallView: View {
         switch ders.state {
         case let .open(positionsSince):
             Text(positionsSince > 0
-                 ? RecordHallMetin.tf("recordhall.lesson.open.since", positionsSince)
+                 ? RecordHallMetin.cogul("recordhall.lesson.open.since", positionsSince)
                  : RecordHallMetin.t("recordhall.lesson.open"))
                 .rdlYazi(.eylem)
                 .foregroundStyle(Color.rdlSolukIkincil)

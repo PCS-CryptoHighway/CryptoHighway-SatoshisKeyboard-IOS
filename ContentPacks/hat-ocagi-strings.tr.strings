@@ -17,7 +17,6 @@
 "identity.depth.empty.first" = "İLK DÜĞÜM %1$d ZİNCİRDE";
 "identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA KUŞAN VE BİR KOŞU KAPAT.";
 "identity.depth.empty.nothingWorn" = "BU HATTA KUŞANILI PARÇA YOK";
-"identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
 "identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
 "identity.depth.ceiling.readout" = "TAVAN · %1$@";
 

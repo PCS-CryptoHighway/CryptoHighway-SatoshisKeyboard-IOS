@@ -82,7 +82,6 @@
 "recordhall.lesson.header" = "DERS ALINDI";
 "recordhall.lesson.body" = "DERS ALINDI. Seans kapandı, mühür dosyada kaldı. Hiçbir şey ödemez. Ödül değildir; kayıttır ve çıkmaz.";
 "recordhall.lesson.open" = "SEANS AÇIK";
-"recordhall.lesson.open.since" = "SEANS AÇIK · SONRASINDA %d POZİSYON";
 "recordhall.lesson.takenOn" = "%d. POZİSYONDA ALINDI";
 "recordhall.lesson.written" = "YAZILDI %@";
 

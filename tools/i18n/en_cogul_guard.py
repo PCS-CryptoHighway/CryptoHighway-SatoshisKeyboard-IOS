@@ -53,9 +53,11 @@ Yedi yasa:
   E5 YEDEK    — Swift EN yedek sözlüğünde (`"anahtar": "…"`) `.stringsdict`
                 anahtarı kalmaz (yedek tekilsiz eski metindir).
   E6 İSTİSNA  — `en_cogul_istisna.txt`: her satır `anahtar | tablo | tür |
-                gerekçe`; tür ∈ {kardes, server, ad, yuzde}. kardes: adı geçen
+                gerekçe`; tür ∈ {kardes, server, ad, yuzde, sabit}. kardes: adı geçen
                 tekil kardeş anahtar EN tablosunda VAR; server: anahtar Server
-                aynasıdır (`sk.` öneki ya da Sefer). Taramada artık görünmeyen
+                aynasıdır (`sk.` öneki ya da Sefer); sabit (2026-11-01, E8
+                triyajı): sayı hiç 1 olmaz — gerekçe `Dosya.swift:satır` kanıtı
+                anar, dosya ağaçta VAR. Taramada (E1 + E8) artık görünmeyen
                 istisna BAYAT = kırmızı.
   E8 BÜYÜK    — (2026-11-01, R3 kapanış ZAYIF #1 «5M CANDLES · 1 ROUNDS») E1
                 deseni çoğul ekini yalnız küçük `s` arıyordu; BÜYÜK harfli
@@ -100,9 +102,12 @@ ADAY = re.compile(r'(\b\w+\s+)?' + YT + r'\s+(?:(' + SOZ + r')\s+)?(' + SOZ + r'
 # E8: aynı şekil, BÜYÜK harfli etiket («%2$@ ROUNDS») — ADAY yalnız küçük `s` görür (kör nokta, 2026-11-01).
 ADAY_BUYUK = re.compile(r'(\b\w+\s+)?' + YT + r'\s+(?:(' + SOZ + r')\s+)?(' + SOZ + r'S)\b')
 FIIL = {"is", "as", "has", "was", "holds", "remains", "opens", "leads",
-        "remembers", "returns", "watches", "answers", "caps", "costs", "this", "ms"}
+        "remembers", "returns", "watches", "answers", "caps", "costs", "this", "ms",
+        # E8 triyajı (2026-11-01): büyük harf etiketlerde fiil («%@ TAKES/RISKS … GOLD», «RANK %@ LANDS», «%@ WORKS») ve
+        # birim kısaltması («%d APS» = actions per second; «1 APS» doğru, `ms` gibi).
+        "takes", "risks", "lands", "works", "aps"}
 SIRA = {"tier", "day", "rung", "level"}
-TURLER = {"kardes", "server", "ad", "yuzde"}
+TURLER = {"kardes", "server", "ad", "yuzde", "sabit"}
 
 
 def tara(deger):
@@ -225,12 +230,15 @@ def main():
 
     # E8 — büyük harfli etiket çoğulları: bugünkü küme dondurulmuş TABAN; yeni giren ve eriyen kırmızı
     buyuk = {}
+    buyuk_ham = {}       # istisna dahil — E6 bayat denetimi büyük harf istisnasını da tanır
     for t in tablolar:
         en_sd_t = stringsdict_oku(en_dir / f"{t}.stringsdict")
         for k, v in en_str[t].items():
             adlar = tara_buyuk(v)
-            if adlar and k not in istisna and not ((t, k) in AYNA_COGUL and k in en_sd_t):
-                buyuk[(t, k)] = adlar
+            if adlar and not ((t, k) in AYNA_COGUL and k in en_sd_t):
+                buyuk_ham[k] = (t, adlar)
+                if k not in istisna:
+                    buyuk[(t, k)] = adlar
     buyuk_taban = buyuk_taban_oku(kirmizi)
     for (t, k), adlar in sorted(buyuk.items()):
         if (t, k) not in buyuk_taban:
@@ -244,19 +252,25 @@ def main():
         if k not in istisna:
             kirmizi.append(f"E1 tekil biçimi yok: {t}.strings {k} [{', '.join(adlar)}] → {t}.stringsdict (one/other) ya da istisna")
 
-    # E6 istisna doğrulama
+    # E6 istisna doğrulama (E1 küçük + E8 büyük harf isabetleri)
+    isabet_tum = {**buyuk_ham, **isabet}
     for k, (t, tur, gerekce) in sorted(istisna.items()):
-        if k not in isabet:
+        if k not in isabet_tum:
             kirmizi.append(f"E6 BAYAT istisna: {k} taramada yok (artık stringsdict'te ya da metin değişti) — satırı sil")
             continue
-        if isabet[k][0] != t:
-            kirmizi.append(f"E6 istisna tablosu yanlış: {k} {t} ≠ {isabet[k][0]}")
+        if isabet_tum[k][0] != t:
+            kirmizi.append(f"E6 istisna tablosu yanlış: {k} {t} ≠ {isabet_tum[k][0]}")
         if tur == "kardes":
             kardes = re.findall(r"[a-zA-Z][\w]*(?:\.[\w]+)+", gerekce)
-            if not kardes or not any(x in en_str[t] and not tara(en_str[t][x]) for x in kardes):
+            if not kardes or not any(x in en_str[t] and not tara(en_str[t][x]) and not tara_buyuk(en_str[t][x]) for x in kardes):
                 kirmizi.append(f"E6 kardes istisnası {k}: gerekçede adı geçen tekil kardeş anahtar {t} EN'de yok")
         if tur == "server" and not (k.startswith("sk.") or t == "Sefer"):
             kirmizi.append(f"E6 server istisnası {k}: Server aynası değil (sk. öneki ya da Sefer tablosu değil)")
+        if tur == "sabit":
+            # Sayı hiç 1 olmaz: gerekçe kanıtı dosya:satır ile anar ve dosya ağaçta VAR (kanıtsız «olmaz» yok).
+            yerler = re.findall(r"([\w+]+\.swift):(\d+)", gerekce)
+            if not yerler or not all(any(KAYNAK.rglob(ad)) for ad, _ in yerler):
+                kirmizi.append(f"E6 sabit istisnası {k}: gerekçede ağaçta var olan `Dosya.swift:satır` kanıtı yok")
 
     # E2 / E3 — stringsdict
     sd_anahtarlar = {}

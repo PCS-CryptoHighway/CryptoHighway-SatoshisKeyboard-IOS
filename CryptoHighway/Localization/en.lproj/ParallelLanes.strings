@@ -21,11 +21,9 @@
 "highwater.rung.top" = "Top rung. There is no next number on this measure.";
 "highwater.measure.combo.title" = "%d COMBO";
 "highwater.measure.combo.desc" = "The longest chain you held inside a single run before the window closed.";
-"highwater.measure.chains.title" = "%d CHAINS";
 "highwater.measure.chains.desc" = "The most runs you finished back to back without breaking the series.";
 "highwater.measure.aps.title" = "%d APS PEAK";
 "highwater.measure.aps.desc" = "Your fastest single second, measured only while Omegatsu is open. Rounded down: a peak you did not reach is not yours.";
-"highwater.measure.plays.title" = "%d PLAYS";
 "highwater.measure.plays.desc" = "Every run you finished. This one only counts, and counting is enough.";
 "highwater.measure.watch.title" = "%d-DAY WATCH";
 "highwater.measure.watch.desc" = "The longest watch you ever kept: days returned in a row, at your best. It does not fall when a streak does.";

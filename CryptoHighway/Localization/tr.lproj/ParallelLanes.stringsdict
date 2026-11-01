@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
+	<key>highwater.measure.chains.title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d ZİNCİR</string>
+			<key>other</key>
+			<string>%1$d ZİNCİR</string>
+		</dict>
+	</dict>
+	<key>highwater.measure.plays.title</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d KOŞU</string>
+			<key>other</key>
+			<string>%1$d KOŞU</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

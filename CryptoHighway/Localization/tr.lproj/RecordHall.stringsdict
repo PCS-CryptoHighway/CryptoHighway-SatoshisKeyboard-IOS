@@ -21,5 +21,22 @@
 			<string>%1$@. %2$d zincir. En iyi skor %3$@. Tepe saniyede %4$@ eylem. Satırları açar.</string>
 		</dict>
 	</dict>
+	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
+	<key>recordhall.lesson.open.since</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>SEANS AÇIK · SONRASINDA %1$d POZİSYON</string>
+			<key>other</key>
+			<string>SEANS AÇIK · SONRASINDA %1$d POZİSYON</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

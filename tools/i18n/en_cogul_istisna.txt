@@ -21,3 +21,27 @@ highway.archive.waiting.n | Localizable | kardes | highway.archive.waiting.one "
 sk.train.p04.olay.degdi | Localizable | server | Server train.json p04.olay.degdi (Blok 536 · Onay 168–171) düz metin; {{p3}} = ders sabiti K (p04.json 6, şema `puanMumu` int ≥ 1) — çoğul biçim önce Server kataloğuna (i18next _one/_other), iOS yalnız ayna
 sk.train.p05.karakter.bekliyor | Localizable | kardes | sk.train.p05.karakter.bekliyorBir "after 1 entry" (SKKalipTpSlTur p05KarakterSatiri NEED == 1 dalı; Brif 546)
 sk.train.p01.karakter.sayac | Localizable | kardes | sk.train.p01.karakter.sayacBir "round so far" (SKKalipTpSlTur p01KarakterSatiri hedefTur == 1 dalı; Brif 547 · çoğul isim %2$@ = sunucunun hedefTur'u)
+# E8 triyajı (2026-11-01, KUYRUK · orkestra 938ef051): büyük harf etiket çoğulları — sayı hiç 1 olmaz (sabit, kanıtlı) ya da tekil kardeş dal var.
+kanit.cond.gilt | Kanit | sabit | %2$d = IdentityAppearanceSlot.ustaEsik sabiti 25 (IdentityAppearanceSlot.swift:116); 1 olmaz
+dojo.return.daysAway | Localizable | sabit | yalnız daysAway >= 2 dalında çizilir (DojoReturnCardHost.swift:171)
+dojo.worn.locked | Localizable | sabit | %2$d = set.codes.count, her set 5 kod (SetCompletionHost.swift:25)
+dojo.worn.master.progress | Localizable | sabit | %2$d = ustaEsik 25 (IdentityAppearanceSlot.swift:116)
+fight.dojo.kataLine | Localizable | sabit | eventCount = Server kata.events.length, her kata çok vuruşlu (Server kata.catalog.ts:66-133); çağrı DojoGateView.swift:276
+games.bouts.allOpen | Localizable | sabit | fullSlots = Server FULL_REWARD_SLOTS 3 (fightarena.service.ts:45); çağrı GamesHubView.swift:217
+games.bouts.used | Localizable | sabit | %2 = fullSlots, Server FULL_REWARD_SLOTS 3 (fightarena.service.ts:45); çağrı GamesHubView.swift:216
+hero.trials.passed | Localizable | sabit | %2$d = achievements.count, 22 sabit başarım (AchievementsViewModel.swift:122)
+identity.depth.empty.first | Localizable | sabit | maliyet = ustaEsik 25 (IdentityAppearanceSlot.swift:116); çağrı LineDepthRail.swift:197
+identity.ladder.remain.many | Localizable | kardes | identity.ladder.remain.one (IdentityLadderRail.swift:201 kalan == 1 dalı)
+identity.relicsTitle | Localizable | sabit | line.codes.count, her set 5 kod (SetCompletionHost.swift:25)
+purchase.grant.fillsMany | Localizable | kardes | purchase.grant.fillsOne (PurchaseScreen.swift:1531 newCount == 1 dalı)
+showcase.limit.count | Localizable | sabit | tavan = showcaseSlots, taban 3 + bonus (CosmeticViewModel.swift:66; Server cosmetic-purchase.service.ts:43)
+sk.arcade.seri | Localizable | sabit | yalnız seri >= 2 dalında çizilir (SKArcadeListeleri.swift:21); Server aynası
+sk.train.etiket.olcum | Localizable | sabit | Server ölçüm N < eşik (5) iken null gönderir (sinyal-seferi.ts:364, MIN_N 5); çağrı SKTrainIlerleme.swift:227
+sk.train.p02.kural.atr | Localizable | sabit | ATR mum sayısı ders sabiti ATRN 14 (Server tp-sl-tur.ts:108); çağrı SKKalipTpSlTur.swift:431
+sk.train.p03.ortHacim | Localizable | sabit | ortalama hacim mum sayısı ders sabiti N 20 (Server cagri.ts:77); çağrı SKKalipCagri.swift:392
+sk.train.p03.puan | Localizable | sabit | %2 = puan mumu ders sabiti M 5 / K 6 (Server cagri.ts:79 · bolge.ts:65); çağrı SKKalipCagri.swift:440
+sk.train.yayma.birim.gunler | Localizable | kardes | sk.train.yayma.birim.gun (SKKalipZamanaYayma.swift:304 n == 1 dalı)
+sk.train.yayma.birim.saatler | Localizable | kardes | sk.train.yayma.birim.saat (SKKalipZamanaYayma.swift:302 n == 1 dalı)
+arena.royale.title | SKArena | sabit | azami = seatsMax ?? royaleOyuncu 20 (SKLig.swift:38; Server arena.rules.ts:30)
+tally.pending.many | Tally | kardes | tally.pending.one (TallySeridi.swift:252 count == 1 dalı)
+tally.source.gild | Tally | sabit | ustaEsik 25 (IdentityAppearanceSlot.swift:116); çağrı TallySeridi.swift:325

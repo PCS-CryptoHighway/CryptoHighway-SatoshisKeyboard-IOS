@@ -555,10 +555,11 @@ struct LongShortSheet: View {
                     // Bu satır terminalin DENEME rozetidir — oyuncu kaldıraç
                     // denemesini burada görür, yani PARA YOLUNDA. Ham hâlde
                     // Türkçe oynayan oyuncuya İngilizce çıkıyordu.
-                    Text(AppLocale.t("terminal.trial.active",
-                                     "\(lev)",
-                                     s.tierLabel.map { " · \($0.buyukHarf(.kod))" } ?? "",
-                                     "\(left)", "\(total)"))
+                    // E8 triyajı: «1/1 TASTE LEFT» — çoğulu toplam seçer (stringsdict `%5$#@n@`, beşinci argüman Int).
+                    Text(AppLocale.plural("terminal.trial.active",
+                                          "\(lev)",
+                                          s.tierLabel.map { " · \($0.buyukHarf(.kod))" } ?? "",
+                                          "\(left)", "\(total)", total))
                         .rdlYazi(.mantra)
                         .foregroundStyle(Color.brandAmber)
                         .lineLimit(1)

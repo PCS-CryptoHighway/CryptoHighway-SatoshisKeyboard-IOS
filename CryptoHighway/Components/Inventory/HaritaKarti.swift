@@ -495,7 +495,7 @@ struct HaritaKartiGorunumu: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(acik
                      ? HaritaMetin.t("harita.less")
-                     : HaritaMetin.tf("harita.more", HaritaBicim.sayi(gizli)))
+                     : HaritaMetin.cogul("harita.more", HaritaBicim.sayi(gizli), gizli))
                     .font(HaritaTip.mono(.caption2, weight: .black))
                     .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)

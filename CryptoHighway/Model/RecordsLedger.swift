@@ -145,7 +145,7 @@ enum RecordsLedger {
 
         let payload = AchievementUnlockPayload(
             id: "record-\(metric.key)-\(rung)",
-            title: ParallelLanesMetin.tf("highwater.measure.\(metric.key).title", rung),
+            title: ParallelLanesMetin.cogul("highwater.measure.\(metric.key).title", rung),
             description: AppLocale.t("records.newPersonalRecord"),
             categoryColor: accentHex,
             icon: metric.icon,

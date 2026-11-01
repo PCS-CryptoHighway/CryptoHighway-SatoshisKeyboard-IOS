@@ -58,11 +58,14 @@ COGUL = {
         "identity.depth.days": ("n", {"one": "%d DAY", "other": "%d DAYS"}),
         "identity.depth.held": ("n", {"one": "%d NODE HELD BY THE CEILING",
                                       "other": "%d NODES HELD BY THE CEILING"}),
+        # E8 triyajı (2026-11-01, EN Onay 199): zincir 1 olabilir (HatDerinligiCekirdegi toplamı) → «1 CHAIN».
+        "identity.depth.chains": ("n", {"one": "%1$d CHAIN · NEXT NODE AT %2$d", "other": "%1$d CHAINS · NEXT NODE AT %2$d"}),
     },
     "TR": {
         "identity.depth.nodes": ("n", {"other": "%d DÜĞÜM"}),
         "identity.depth.days": ("n", {"other": "%d GÜN"}),
         "identity.depth.held": ("n", {"other": "%d DÜĞÜM TAVANDA TUTULUYOR"}),
+        "identity.depth.chains": ("n", {"other": "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d"}),
     },
 }
 

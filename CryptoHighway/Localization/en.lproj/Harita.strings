@@ -12,7 +12,6 @@
 "harita.count.unheld" = "%@ ON THE MAP · %@";
 "harita.count.none" = "%@ ON THE MAP · NONE HELD YET";
 "harita.card.unheld" = "NOT HELD";
-"harita.more" = "+%@ MORE ROADS";
 "harita.less" = "FEWER ROADS";
 "harita.a11y.more" = "Shows every road for this piece";
 "harita.a11y.less" = "Hides the extra roads";

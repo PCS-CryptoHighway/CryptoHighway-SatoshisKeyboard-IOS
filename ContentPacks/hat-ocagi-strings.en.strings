@@ -29,7 +29,6 @@
 "identity.depth.empty.first" = "FIRST NODE AT %1$d CHAINS";
 "identity.depth.empty.noChains" = "NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE.";
 "identity.depth.empty.nothingWorn" = "NOTHING WORN ON THIS LINE";
-"identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
 "identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
 "identity.depth.ceiling.readout" = "CEILING · %1$@";
 

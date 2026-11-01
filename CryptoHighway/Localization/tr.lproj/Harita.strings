@@ -9,7 +9,6 @@
 "harita.count.unheld" = "HARİTADA %@ · %@";
 "harita.count.none" = "HARİTADA %@ · HENÜZ HİÇBİRİ ELDE DEĞİL";
 "harita.card.unheld" = "ELDE DEĞİL";
-"harita.more" = "+%@ YOL DAHA";
 "harita.less" = "DAHA AZ YOL";
 "harita.a11y.more" = "Bu parçanın tüm yollarını gösterir";
 "harita.a11y.less" = "Fazla yolları gizler";

@@ -27,6 +27,8 @@ import Foundation
 
 enum HaritaMetin {
     static let tablo = "Harita"
+    /// Çoğul metin (`Harita.stringsdict`, E8 triyajı 2026-11-01): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
 
     /// EN KANONİK GÖVDE — `en.lproj/Harita.strings` ile BİREBİR aynıdır (Y8).
     static let enYedek: [String: String] = [
@@ -36,7 +38,6 @@ enum HaritaMetin {
         "harita.count.unheld": "%@ ON THE MAP · %@",
         "harita.count.none": "%@ ON THE MAP · NONE HELD YET",
         "harita.card.unheld": "NOT HELD",
-        "harita.more": "+%@ MORE ROADS",
         "harita.less": "FEWER ROADS",
         "harita.a11y.more": "Shows every road for this piece",
         "harita.a11y.less": "Hides the extra roads",

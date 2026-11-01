@@ -121,13 +121,27 @@ def tablo(yol: pathlib.Path) -> dict[str, str]:
     return d
 
 
+def sd_other(yol) -> dict[str, str]:
+    """`.stringsdict`in tek değişkenli girişlerinin `other` biçimi (E8 triyajı 2026-11-01: çoğula taşınan anahtar
+    `.strings`ten çıkar — en_cogul E3; metni `other`dır, nöbet onu okur)."""
+    import plistlib
+    out: dict[str, str] = {}
+    if not yol.exists():
+        return out
+    for k, g in plistlib.loads(yol.read_bytes()).items():
+        dg = [v for a, v in g.items() if a != "NSStringLocalizedFormatKey" and isinstance(v, dict)] if isinstance(g, dict) else []
+        if len(dg) == 1 and "other" in dg[0]:
+            out[k] = dg[0]["other"]
+    return out
+
+
 def main() -> int:
     bulgu: list[str] = []
     tr_dir = LOC / "tr.lproj"
     tablolar = {p: tablo(p) for p in sorted(tr_dir.glob("*.strings"))}
     sozluk = {p: DICT_DEGER.findall(p.read_text(encoding="utf-8")) for p in sorted(tr_dir.glob("*.stringsdict"))}
-    tr_loc = tablolar.get(tr_dir / "Localizable.strings", {})
-    en_loc = tablo(LOC / "en.lproj" / "Localizable.strings")
+    tr_loc = {**sd_other(tr_dir / "Localizable.stringsdict"), **tablolar.get(tr_dir / "Localizable.strings", {})}
+    en_loc = {**sd_other(LOC / "en.lproj" / "Localizable.stringsdict"), **tablo(LOC / "en.lproj" / "Localizable.strings")}
 
     # R1
     for a, t in BEKLENEN.items():

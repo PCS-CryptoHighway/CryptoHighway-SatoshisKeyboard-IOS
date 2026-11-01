@@ -98,7 +98,8 @@ BOS_DURUM_HARITASI = {
     "ux.katki-listesi": "identity.depth.empty.nothingWorn",
 }
 # iOS'a özgü BİÇİM anahtarları (sayı + sözcük) — sunucu karşılığı bilerek yok.
-IOS_YALNIZ = {"identity.depth.chains", "identity.depth.next", "identity.depth.ceiling.readout"}
+# E8 triyajı (2026-11-01): `identity.depth.chains` çoğula taşındı (zincir 1 olabilir → «1 CHAIN») — COGUL_ANAHTARLARI.
+IOS_YALNIZ = {"identity.depth.next", "identity.depth.ceiling.readout"}
 
 # DÖRT-PARÇA BOŞ DURUMUNUN iOS'A ÖZGÜ PARÇALARI (2026-09-11).
 #
@@ -111,7 +112,7 @@ IOS_YALNIZ = {"identity.depth.chains", "identity.depth.next", "identity.depth.ce
 # ve bunlar nesirdir. Muafiyeti tipinden koparmak, kimsenin vermediği bir af
 # üretir — o yüzden sınıf kendi adıyla bildirilir.
 IOS_BOS_DURUM_EKI = {"identity.depth.empty.why", "identity.depth.empty.cta"}
-COGUL_ANAHTARLARI = {"identity.depth.nodes", "identity.depth.days", "identity.depth.held"}
+COGUL_ANAHTARLARI = {"identity.depth.nodes", "identity.depth.days", "identity.depth.held", "identity.depth.chains"}
 CAPA = "identity.depth.title"
 
 BORC_CAPASI = "ÖLÇÜM BORCU"

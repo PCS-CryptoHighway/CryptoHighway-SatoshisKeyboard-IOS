@@ -1310,9 +1310,7 @@
 /* LFA Rank — the one surface proving something cannot be bought (ADIM 6) */
 "lfa.rank.passed.line" = "PASSED · %1$@ · #%2$d → #%3$d";
 "lfa.rank.rival.line" = "RIVAL · %1$@ · AHEAD OF YOU %2$d TIMES THIS WEEK";
-"lfa.rank.above.line" = "ABOVE YOU · %1$@ · %2$d TAPS AHEAD";
 "lfa.rank.above.top" = "YOU HOLD THE TOP · NO ONE ABOVE";
-"lfa.rank.above.you" = "YOU · #%1$d · %2$d TAPS";
 "lfa.rank.axis.headline" = "This board cannot be bought.";
 "lfa.rank.axis.body" = "Rank is raw taps inside the 3.7 s phase. Crowns, crests, titles and colours are worn, not scored — items, VIP and subscriptions move nothing here.";
 "lfa.rank.empty.title" = "No rankings yet";
@@ -2620,7 +2618,6 @@
 "founder.claimCta" = "GET GENESIS — %@";
 "founder.stat.watch" = "%@-DAY WATCH";
 "founder.stat.peakAps" = "PEAK %d APS";
-"founder.stat.plays" = "%@ PLAYS";
 "event.err.title" = "The arena gate didn't open";
 "event.err.body" = "Enrollment didn't reach the arena. The gate stands — try again.";
 "event.enter" = "Enter Event";
@@ -3522,7 +3519,6 @@
 "activity.live.online" = "%d ONLINE";
 "activity.live.linking" = "LINKING";
 "activity.live.reconnecting" = "RECONNECTING";
-"terminal.trial.active" = "TRIAL ACTIVE · %1$@x%2$@ · %3$@/%4$@ TASTES LEFT";
 
 /* Reklam rayı — FİYAT SÖYLENİR (indeks:3.8, 2026-09-09).
    Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir
@@ -3847,7 +3843,6 @@
 "identity.depth.empty.nothingWorn" = "NOTHING WORN ON THIS LINE";
 "identity.depth.empty.why" = "Depth comes from what you wear. Each worn piece of this line adds its mastery to the rail.";
 "identity.depth.empty.cta" = "WEAR A PIECE";
-"identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
 "identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
 "identity.depth.ceiling.readout" = "CEILING · %1$@";
 

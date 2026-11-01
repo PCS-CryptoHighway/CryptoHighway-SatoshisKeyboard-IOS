@@ -968,5 +968,86 @@
 		</dict>
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
+	<!-- E8 triyajı (2026-11-01): BÜYÜK harf etiket çoğulları — EN tekil bayt EN Onay 199 (orkestra 938ef051); TR one = other (TR değişmedi) -->
+	<key>founder.stat.plays</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ PLAY</string>
+			<key>other</key>
+			<string>%1$@ PLAYS</string>
+		</dict>
+	</dict>
+	<key>identity.depth.chains</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d CHAIN · NEXT NODE AT %2$d</string>
+			<key>other</key>
+			<string>%1$d CHAINS · NEXT NODE AT %2$d</string>
+		</dict>
+	</dict>
+	<key>lfa.rank.above.line</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>ABOVE YOU · %1$@ · %2$d TAP AHEAD</string>
+			<key>other</key>
+			<string>ABOVE YOU · %1$@ · %2$d TAPS AHEAD</string>
+		</dict>
+	</dict>
+	<key>lfa.rank.above.you</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>YOU · #%1$d · %2$d TAP</string>
+			<key>other</key>
+			<string>YOU · #%1$d · %2$d TAPS</string>
+		</dict>
+	</dict>
+	<key>terminal.trial.active</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%5$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>TRIAL ACTIVE · %1$@x%2$@ · %3$@/%4$@ TASTE LEFT</string>
+			<key>other</key>
+			<string>TRIAL ACTIVE · %1$@x%2$@ · %3$@/%4$@ TASTES LEFT</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

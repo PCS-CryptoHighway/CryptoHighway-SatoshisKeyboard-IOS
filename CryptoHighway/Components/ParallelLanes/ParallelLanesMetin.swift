@@ -27,6 +27,8 @@ import Foundation
 
 enum ParallelLanesMetin {
     static let tablo = "ParallelLanes"
+    /// Çoğul metin (`ParallelLanes.stringsdict`, E8 triyajı 2026-11-01): EN one/other, TR tek biçim.
+    static func cogul(_ key: String, _ args: CVarArg...) -> String { AppLocale.cogul(tablo: tablo, key, args) }
 
     /// EN KANONİK GÖVDE — `en.lproj/ParallelLanes.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
@@ -54,11 +56,9 @@ enum ParallelLanesMetin {
         "highwater.measure.aps.desc": "Your fastest single second, measured only while Omegatsu is open. Rounded down: a peak you did not reach is not yours.",
         "highwater.measure.aps.title": "%d APS PEAK",
         "highwater.measure.chains.desc": "The most runs you finished back to back without breaking the series.",
-        "highwater.measure.chains.title": "%d CHAINS",
         "highwater.measure.combo.desc": "The longest chain you held inside a single run before the window closed.",
         "highwater.measure.combo.title": "%d COMBO",
         "highwater.measure.plays.desc": "Every run you finished. This one only counts, and counting is enough.",
-        "highwater.measure.plays.title": "%d PLAYS",
         "highwater.measure.watch.desc": "The longest watch you ever kept: days returned in a row, at your best. It does not fall when a streak does.",
         "highwater.measure.watch.title": "%d-DAY WATCH",
         "highwater.rung.next": "NOW %@ · NEXT %@ · %@ TO GO",

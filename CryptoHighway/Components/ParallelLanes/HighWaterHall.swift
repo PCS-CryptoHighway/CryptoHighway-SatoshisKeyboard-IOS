@@ -160,7 +160,7 @@ struct HighWaterHall: View {
         }
         // Okunmadı — sayı da "ölçülmedi" sözü de yok (okunamaz rolü).
         if case .bilinmiyor = okuma { return ZeroLaw.unknownTight }
-        return ParallelLanesMetin.tf("highwater.measure.\(olcu.key).title", olcu.value)
+        return ParallelLanesMetin.cogul("highwater.measure.\(olcu.key).title", olcu.value)
     }
 
     private func okumaCumlesi(_ okuma: RungReading) -> String {

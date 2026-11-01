@@ -35,6 +35,7 @@ BTC_EKRAN = UYG / "SK" / "BtcFall" / "SKBtcFallEkrani.swift"
 FOOTING_METIN = UYG / "Components" / "Footing" / "FootingMetin.swift"
 AV = UYG / "Components" / "LFAGame" / "AvDefteri" / "AvDefteriCekirdegi.swift"
 DERS_KARTI = UYG / "SK" / "Train" / "SKDersKarti.swift"
+LEADER = UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift"
 
 MUTASYONLAR = [
     ("M1 yeni EN şablon tekilsiz doğar ('%d ghosts')", "E1", L_EN,
@@ -74,14 +75,22 @@ MUTASYONLAR = [
     ("M14 yeni BÜYÜK harf şablon tekilsiz doğar ('%2$@ ROUNDS')", "E8", L_EN,
      '"highway.archive.waiting.one" = "1 reward still waiting";',
      '"highway.archive.waiting.one" = "1 reward still waiting";\n"m.test.rounds" = "%1$@ CANDLES · %2$@ LAPS";'),
-    ("M15 taban satırı erir ama defterde kalır", "E8", L_EN,
-     '"founder.stat.plays" = "%@ PLAYS";', '"founder.stat.plays" = "PLAYED · %@";'),
+    # E8 triyajı (2026-11-01): çapa tabanda kalan ölü anahtar `boards.reward.places` (founder.stat.plays stringsdict'e taşındı).
+    ("M15 taban satırı erir ama defterde kalır", "E8", YER / "en.lproj" / "ParallelLanes.strings",
+     '"boards.reward.places" = "%d PLACES TO THE REWARD RANGE";', '"boards.reward.places" = "REWARD RANGE · %d AWAY";'),
     ("M16 taban satırı biçimsiz", "E8", BUYUK_TABAN,
-     "Localizable | founder.stat.plays", "Localizable founder.stat.plays"),
+     "ParallelLanes | boards.reward.places", "ParallelLanes boards.reward.places"),
     # P06 kapanış Z1 (2026-11-01): parçalı alım kart süresi Server çoğulu (`kart.yayma.<aralik>`), çoğul yolundan.
     ("M17 kart yayma süresi çoğul yolunu atlar (AppLocale.t)", "E4", DERS_KARTI,
      'case "1d": return AppLocale.plural("sk.train.kart.yayma.1d", p, y.parca)',
      'case "1d": return AppLocale.t("sk.train.kart.yayma.1d", p, y.parca)'),
+    # E8 triyajı (2026-11-01): `sabit` istisnası kanıtsız olamaz; büyük harf çoğulu çoğul yolundan geçer.
+    ("M18 sabit istisnası kanıtsız (dosya:satır yok)", "E6", ISTISNA,
+     "tally.source.gild | Tally | sabit | ustaEsik 25 (IdentityAppearanceSlot.swift:116); çağrı TallySeridi.swift:325",
+     "tally.source.gild | Tally | sabit | ustaEsik 25, hep böyle"),
+    ("M19 büyük harf çoğulu çoğul yolunu atlar (lfa.rank.above.you)", "E4", LEADER,
+     'Text(AppLocale.plural("lfa.rank.above.you", me.rank, me.score))',
+     'Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))'),
     ("K1 fiil yanlış pozitif değildir ('%@ holds')", None, KANIT_EN,
      '"kanit.title"', '"m.test.fiil" = "%@ holds the line";\n"kanit.title"'),
     ("K2 sıra-sayı yanlış pozitif değildir ('Tier %d rewards')", None, SICIL_EN,
