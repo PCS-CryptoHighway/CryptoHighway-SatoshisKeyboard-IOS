@@ -1,3 +1,49 @@
+## 2026-11-01 · iOS sk-543k-kaydirma — P02 kaydırma perf: aday kök elendi + XCUITest'siz/Release ölçüm (543-k, 543-k2) · dal `sk-543k-kaydirma` (7ea86ffb'den) · orkestra 938ef051
+
+**Ürün kodu değişmedi.** İki deneyin geçici yamaları geri alındı (`SKKabuk.swift` `-sk543k_deney`, `SKKokKabuk.swift` `-sk_otokaydir`). Commit yalnız bu DURUM.
+
+- **543-k · aday kök (A/B):** brifin adayı, `SKKaydirmaOkuyucu`/`SKUstKayma` ofsetinin her karede SwiftUI durumuna yazılması. Ölçüm sim SK-543, Debug, `testP02Kaydirma` (XCUITest, 0,6 sn'de bir kaydırma), xctrace Time Profiler `--attach` 30 s, dönüşümlü A B C × 2, kayıt anı 5 dk yük 34–37, pencere 06:03–06:28, replaced 1 → 1. app-own ms/s:
+
+  | Hâl | Koşu 1 | Koşu 2 |
+  |---|---|---|
+  | ürün (okuyucu açık) | 103,9 | 94,1 |
+  | okuyucu YOK (`onScrollGeometryChange` hiç yok) | 103,4 | 87,4 |
+  | okuyucu var, `SKUstKayma.yaz` yok | 95,7 | 95,2 |
+
+  Deney devredeydi: B'nin izinde iki sembol de 0, karede üst bar sabit. Fark gürültü içinde (≤ ~7 ms/s). → **Aday kök DEĞİL**; ofseti eşikle yayınlamak bütçeyi kurtarmaz. Hang hepsinde 0, yalnız C koşu 2'de 268 ms microhang. Bu yüzden düzeltme ve nöbet yazılmadı.
+- **543-k2 · XCUITest'siz + Release:** kaydırmayı uygulama içi bir zamanlayıcı sürdü (geçici `-sk_otokaydir`):
+  - Train › P02 oynatıcısı açılır.
+  - 0,6 sn'de bir, hosting ScrollView'a UIKit animasyonlu `setContentOffset` ile 300 pt kaydırma; yön her adımda değişir.
+  - XCUITest yok → erişilebilirlik açılmadı.
+
+  Koşu düzeni:
+  - `simctl launch` + xctrace `--attach` 30 s.
+  - Dönüşümlü Debug ↔ Release × 2.
+  - Pencere 06:38–06:51, replaced 1 → 1.
+
+  | Build | app-own koşu 1 | app-own koşu 2 | a11y | hang | kayıt anı yük 1/5 dk |
+  |---|---|---|---|---|---|
+  | Debug | **77,7** | **86,0** | 0,0 · 0,1 | 0 · 0 | 28,4/40,5 · 35,8/39,8 |
+  | Release | **96,8** | **83,8** | 0,1 · 0,0 | 0 · 0 | 44,9/42,1 · 46,2/41,2 |
+
+  - Kapsama 30,1–30,2 s.
+  - Her koşu 5 dk yük < 40'ta başladı; üçünün kayıt anında 5 dk yük 40,5–42,1 oldu (sınırda, göreli say).
+  - Kaydırmanın gerçekliği yığında: `HostingScrollView.setContentOffset` › `UIScrollViewScrollAnimation`. Kare 0/1 P02 oynatıcısı, içerik kaymış.
+- **İlk 5 kaynak (Release koşu 2, app-own 83,8; UIKit güncelleme döngüsü `_UIUpdateSequenceRunNext` 74,5):**
+  1. CA commit (`_UIApplicationFlushCATransaction` › `_UIHostingView.layoutSubviews` / render): 42,4
+  2. `_UIHostingView.beginTransaction` › `updateGraph` (kaydırma ofseti grafa): 22,5
+  3. UIKit kaydırma animasyonu (`UIScrollViewScrollAnimation` › `setContentOffset`): 8,3
+  4. `__CFRunLoopDoSources0`: 4,9
+  5. Ana kuyruk: 3,7
+- **Karar (b):** Release + a11y'siz sonuç 96,8 / 83,8 (ort. ~90), bütçe 84'ün üstü ya da sınırda. Release, Debug'dan iyi değil. XCUITest'in a11y yükü ~10–20 ms/s (aynı akış XCUITest'le 94–112).
+  - Aşım ölçüm artefaktı DEĞİL; maliyet SwiftUI hosting'in her kaydırma karesindeki yerleştirme + çizimi.
+  - Kök arayışı Fable'a (orkestra).
+- **Ölçülemedi:**
+  - Sürücüler birebir aynı değil: XCUITest sürüklemesi momentumlu, otokaydırma animasyonlu 300 pt. Bu yüzden iki akışın sayıları yalnız kabaca kıyaslanır.
+  - Cihazda ölçülmedi; sim Mac işlemcisinde koşuyor.
+  - Animation Hitches: simde yok.
+- **İzler:** scratchpad `iz/k-*` (543-k) ve `iz/k2-*` (543-k2); devir notu `side-session-notes/local_938ef051…/543k-kaydirma-devir.md`.
+
 ## 2026-11-01 · iOS sk-544d-recalc — fiyat çizgisi değişince ölçek aynı turda yeniden hesaplanır (denetim D1) · dal `sk-544d-recalc` (ac152a41'den) · orkestra 938ef051 (544-d)
 
 - **Ölçüm önce (YENİ `tools/numbers/olcek_yeniden_hesap_544d_olcum.py`, nöbet değil):** paketin kendi `lightweight-charts.js`i macOS WebKit'te, gerçek Binance BTCUSDT 1m mumu, sağlayıcı metni saf bloktan; veri DEĞİŞMEDEN TP %1 üstte · SL %1 altta. Sonuç: **A** yalnız `applyOptions`, bir kare sonra → kapsar · **A'** SORGUSUZ çizim karesi (WKWebView snapshot) update sonrası kareyle bire bir → **çizim zaten yeniden ölçekleniyor** · **A0** `applyOptions` ile aynı JS turunda sorgu → **ESKİ ölçek** · **B0** `applyOptions` + son mum `update`, aynı tur → kapsar · **C** elle ölçek (autoScale kapalı) korunur · **D** çizgi kalkınca tabana döner. İki koşu aynı.
@@ -6,6 +52,7 @@
 - **Nöbet:** `olcek_kapsam_544b_guard` **S7 YENİDEN HESAP** (tetik yeri ve sırası · yeniden yazım aynı değer · setData/autoScale yok · `yaziliSonMum` tam iki yerde). Mutasyon **33/33** (yeni M24–M32; M13 çapası tetik satırına). TradingChart'a bakan 12 mutasyon %100 (eksen_js 13 · grafik_cevrimdisi 14 · lwc_dikey 16 · olcek 33 · rozet_eksen 6 · p03 44 · p05 34 · p04 40 · grafik_544 38 · sk_train 266 · acilis_perf 9 · ilk_dokunus 36).
 - **Kanıt:** build `** TEST BUILD SUCCEEDED **` hata 0 · tam süit ✅ 517 NÖBET, KIRMIZI YOK (yük başta 33).
 - **Kareler** `karne/544d/` (gitignore; canlı pencere 06:29–06:33, replaced 1→1 +0, form GÖNDERİLMEDİ, bölge çizilmedi): Terminal EN+TR TP 78.556 · SL 77.000 (canlı ±%1) ikisi de ölçekte; P04 EN+TR grafik normal. **Önce karesi ölçülemedi:** canlıda gecikme ≤ 1 tik (saniyede bir) ve TP alanı grafiğin altında — kare yazımdan saniyeler sonra alınıyor; önce/sonra farkı yukarıdaki WebKit ölçümündedir (A0 HAYIR → B0 EVET).
+
 ## 2026-11-01 · iOS sk-543p-perf-mutlak — 543 mutlak perf ölçümü (sessiz pencere, orkestra 938ef051) · dal `sk-543p-perf-mutlak` (ff6c480f'ten)
 
 - **Yöntem:** iOS sk ff6c480f (543-b dahil) Debug, sim SK-543 (ortak misafir hesap), yerel API 3000 canlı besleme. `xctrace record --template 'Time Profiler' --attach <uygulama PID> --time-limit 30s`; ana iş parçacığı örnekleri, erişilebilirlik/XCTest çerçeveli örnek düşülür (= **app-own**); hang = `potential-hangs` tablosu. Her koşudan önce 5 dk yük < 40 kapısı (`sysctl vm.loadavg`). Akışlar `CryptoHighwayUITests/Rozet543bPerfOlcum.swift`: (a) **`testP02Kaydirma`** (yeni; 548'in kaydırma testi commit'e girmemişti, eşdeğeri): P02 oynatıcısı, pencerede 0,6 sn'de bir dikey kaydırma, yön dönüşümlü, koordinatla sentez (ağaç sorgusu yok) · (b) `testP02` + `testTerminal` sorgusuz pencere.
