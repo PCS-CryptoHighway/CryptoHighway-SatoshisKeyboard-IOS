@@ -1,3 +1,11 @@
+## 2026-11-02 · iOS P07 canlı pencere 2. kısım (I-P07a + I-P07b) · build sk afd4925b + `P07Pencere` · Server sk 320c1f33 · orkestra 938ef051 · dal `sk-p07-pencere2`
+
+- **Pencere:** 01:12–01:20, orkestra BAŞLA. API PID 98911, log `api-orkestra-1102-0035-ws.log`; «replaced» başta 0 · sonda 0. A (SK-547-A EN) ve B (SK-548 TR) VAR OLAN P07 seferlerinde tur 2 + tur 3; yeni sefer açılmadı (`POST /dersler/P07/sefer` yalnız 200 = mevcut). İlk koşu tur 2'yi açtı ama ▲ ekran dışındaydı (I-P07b karnesi sayfayı uzattı) → test düzeltildi (ilk ▲ önce görünür alana), aynı açık turdan devam. Turlar: kilit 01:17:21 (A+B) · tur 3 açılış 01:17:57 · kilit 01:18:35; karar 3,3–3,5 sn.
+- **Kanıtlanan (EN+TR):** kare 2 → «SELLING INTO THE BOOK IN 3…1» / «EMİR DEFTERİNE SATIŞ» → «READING THE BOOK…» / «EMİR DEFTERİ OKUNUYOR…» (OCR, her iki turda) · kare 3 tur defteri (parite kartları: MAKAS · TAHMİN → GERÇEK · SAPMA · YENEN KADEME · KAYMA·ÜCRET·TOPLAM · BRÜT → NET · BAŞA BAŞ, PUAN rozeti) · kare 4 iz «Guess vs book / Tahmin ve emir defteri» + «ROUND 3/3 DONE / TUR 3/3 TAMAM» · cümle 5 satır · karne TOTAL SCORE 530/900 (A) · TOPLAM PUAN 490/900 (B) · defter TUR 1–3 × 3 SAT + ÜCRET (TR taşma yok) · bitince «YENİ SEFER BAŞLAT» (basılmadı). Pilot kare 3/4 yan yana: not klasörü `p07-pencere/ikinci/yanyana.html`.
+- **Bulgular (kod yazılmadı):** **W1** TR mini merdiven eksen etiketleri dar sütunda hâlâ üst üste («%0,01%0,1 %1»; EN «.01 · .1 · 1%» sığıyor) — d2 B2 TR'de yetmedi. **W2** sayaç örtüsü kartı saydam: arkadaki «TAHMİN» etiketi «EMİR DEFTERİNE SATIŞ» satırına karışıyor (pilot `backdrop-filter: blur`). **W3** KAPANDI anında tek karede (≈ 0,5 sn) eski ve yeni düzen üst üste (geçiş). **W4** kare 4 iz ekseni «0.01% · 0.1% · 1%» ↔ kare 2 «.01 · .1 · 1%» (aynı rol iki biçim).
+- **Ölçülemedi:** «118 · EMİR DEFTERİ BİTTİ» (defter bitmesi) bu pencerede oluşmadı · perf (2. kısımda istenmedi).
+
+
 ## 2026-11-02 · iOS sk-p07-w4 — P07 pencere 2 bulgusu W4: kare 4 iz ekseni kare 2 ekseniyle tek biçim · dal `sk-p07-w4` (origin/sk 0522b6dc) · orkestra 938ef051
 
 - **Kusur:** kare 4 «Guess vs book» izi `0.01% · 0.1% · 1%` basıyordu; kare 2 merdiven ekseni (`SKP07Sunum.eksenEtiketi`, pilot `mini()` :333) `.01 · .1 · 1%` / TR `%0,01 · %0,1 · %1` — aynı rol, iki görünüş.

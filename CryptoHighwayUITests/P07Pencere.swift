@@ -141,6 +141,8 @@ final class P07Pencere: XCTestCase {
     private func tahminGir(_ app: XCUIApplication, sinir: Int = 3) -> Int {
         let ust = app.buttons.matching(NSPredicate(format: "label IN %@", ["more", "daha çok"])).allElementsBoundByIndex
             .sorted { $0.frame.minX < $1.frame.minX }
+        // Pencere 2 (01:13): I-P07b karnesi sayfayı uzatınca ▲ ekranın üstünde kaldı, dokunuş atlandı — önce görünür alana.
+        if let ilk = ust.first { goster(app, ilk) }
         for (i, t) in ust.prefix(sinir).enumerated() {
             for _ in 0...i where t.isHittable { t.tap(); usleep(300_000) }
         }
