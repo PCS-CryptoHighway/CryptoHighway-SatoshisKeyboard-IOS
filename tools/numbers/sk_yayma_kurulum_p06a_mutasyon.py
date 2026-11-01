@@ -84,9 +84,18 @@ MUTANTLAR = [
     ("K3 grafik aralığı istemcide", KAL, "aralik: g.grafik.aralik,", "aralik: g.plan.aralik,"),
     ("K4 grafik başlangıcı yok", KAL, "baslangicMs: Int(g.grafik.baslangicMs))", "baslangicMs: nil)"),
     ("K5 klines başlangıç düştü", GRA, "limit: mumSayisi, baslangicMs: baslangicMs)", "limit: mumSayisi)"),
-    ("K6 fark istemcide", KAL, "Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")", "Text(verbatim: g.planlar[\"spread\"]?.net.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")"),
+    ("K6 fark istemcide", KAL, "canliVar ? g.fark.map { SKSanalDolar.pnl($0, dil: dil) }", "canliVar ? g.planlar[\"spread\"]?.net.map { SKSanalDolar.pnl($0, dil: dil) }"),
     ("K7 PARÇA n dolumdan", KAL, "String(g.parca), String(g.toplamParca)", "String(g.dolumlar[\"spread\"]?.count ?? 0), String(g.toplamParca)"),
-    ("K8 sayaç istemci saati", PAR, "if let s = g.siradakiParcaMs {", "if let s = Optional(g.baslangicMs) {"),
+    ("K8 sayaç hedef alanı başlangıç", PAR, "if let s = g.siradakiParcaMs {", "if let s = Optional(g.baslangicMs) {"),
+    # ── kare 3 d1 ──
+    ("K9 sayaç cihaz saati", KAL, "SKTrainZaman.simdi(an.date).timeIntervalSince1970", "an.date.timeIntervalSince1970"),
+    ("K10 okuma hatası yok sayılır", KAL, "let canliVar = g.canli != nil && baglam.okumaHatasi == nil", "let canliVar = g.canli != nil"),
+    ("K11 NET istemcide", PAR, "simdi: pnl(canli(a.net)),", "simdi: pnl(canli(a.deger.map { $0 - 1 })),"),
+    ("K12 DEĞER nakitten", PAR, "simdi: usd(canli(a.deger)),", "simdi: usd(canli(a.nakit)),"),
+    ("K13 adet hanesi sabit 6", PAR, "let q = SKIkiPlanSaf.adetHanesi(g.plan.sembol)", "let q = 6"),
+    ("K14 ücret etiketi ayrı anahtar", KAL, 'AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@")', 'AppLocale.t("sk.train.ikiplan.ucret", value: "FEE · %@")'),
+    ("K15 saniye 1 sa üstünde", PAR, "guard s >= 3_600 else {", "guard s >= 0 else {"),
+    ("K16 CANLI çevrimdışında yanar", KAL, 'Text(verbatim: canliVar ? g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—" : "—")', 'Text(verbatim: g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—")'),
     ("M31 karşılaştırma rolü veri", PAR, "static var karsilastirmaRengi: Color { .rdlMenekse }", "static var karsilastirmaRengi: Color { .rdlVeri }"),
 ]
 

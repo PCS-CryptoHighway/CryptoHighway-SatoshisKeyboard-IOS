@@ -186,8 +186,13 @@ def main() -> int:
     # Y9 · kare 3 (Dalga 2): yalnız `gorunurDurum`; grafik aralığı/başlangıcı sunucudan (S1); BIRAK çift dokunuş.
     for parca, neden in (
         ("let g = SKTrainZamanaYaymaGorunurDurumu(t.gorunurDurum)", "kare 3 görünür durumdan doğmuyor"),
-        ("SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, dil: dil), secim: SKIkiPlan(rawValue: g.plan.secim))", "tablo sunucunun satırlarından değil"),
-        ("Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\")", "fark sunucunun `fark`ından değil"),
+        ("SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, canliVar: canliVar, ucretEtiketi: ucretEtiketi, dil: dil),", "tablo sunucunun satırlarından değil"),
+        ("Text(verbatim: canliVar ? g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? \"—\" : \"—\")", "fark sunucunun `fark`ından değil / çevrimdışında «—» değil"),
+        # kare 3 d1 D1 · D2 · TR D1
+        ("SKTrainZaman.simdi(an.date).timeIntervalSince1970", "sayaç cihaz saatiyle (sunucu farkı yok)"),
+        ("let canliVar = g.canli != nil && baglam.okumaHatasi == nil", "istemci çevrimdışıyken canlı hücreler yanıyor (KARAR 97)"),
+        ("Text(verbatim: canliVar ? g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? \"—\" : \"—\")", "CANLI fiyat çevrimdışında «—» değil"),
+        ('AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@")', "ücret etiketi tek anahtar (`sk.train.etiket.ucret`) değil"),
         ("String(g.parca), String(g.toplamParca)", "PARÇA n/N sunucudan değil"),
         ("SKIkiPlanKosuGrafigi(sembol: sembol, aralik: g.grafik.aralik,", "koşu grafiği aralığı sunucudan değil (S1)"),
         ("baslangicMs: Int(g.grafik.baslangicMs))", "koşu grafiği başlangıcı sunucudan değil (S1)"),
@@ -196,6 +201,19 @@ def main() -> int:
     ):
         if parca not in kal:
             y["Y9"].append(neden)
+    for parca, neden in (
+        ("simdi: usd(canli(a.deger)), parcali: usd(canli(b.deger))", "DEĞER satırı sunucunun `deger`i değil / çevrimdışı kapısız"),
+        ("simdi: pnl(canli(a.net)), parcali: pnl(canli(b.net))", "NET satırı sunucunun `net`i değil / çevrimdışı kapısız"),
+        ("func canli(_ x: Double?) -> Double? { canliVar ? x : nil }", "canlı kapısı yok"),
+        ("let q = SKIkiPlanSaf.adetHanesi(g.plan.sembol)", "adet hanesi sembole göre değil (pilot SYMS.q)"),
+        ("// IKIPLAN-SAF:BAS\nenum SKIkiPlanSaf {", "saf çekirdek işaretli blokta değil (I-P06b keser)"),
+        ('case "ETH": return 5\n        case "SOL": return 3', "adet hanesi tablosu pilottan farklı"),
+        ("guard s >= 3_600 else { return String(format: \"%02d:%02d\", dk, sn) }", "1 sa üstünde saniye basılıyor (ritimle uyumsuz)"),
+    ):
+        if parca not in par:
+            y["Y9"].append(neden)
+    if '"sk.train.ikiplan.ucret"' in par + en + tr:
+        y["Y9"].append("`sk.train.ikiplan.ucret` silinmedi (TR D1: tek ücret etiketi)")
     if "let s = g.siradakiParcaMs {" not in par or "return (AppLocale.t(\"sk.train.ikiplan.bitiseKalan\", value: \"CAMPAIGN ENDS IN\"), g.planBitisMs)" not in par:
         y["Y9"].append("sayaç sunucunun `siradakiParcaMs`/`planBitisMs` anından değil")
     if "var baslangicMs: Int? = nil\n" not in gra or "limit: mumSayisi, baslangicMs: baslangicMs)" not in gra:
@@ -207,8 +225,8 @@ def main() -> int:
         for ad, k in (("EN", en), ("TR", tr)):
             if not re.search(rf'^"{re.escape(a)}" = "', k, re.M):
                 y["Y8"].append(f"{a} {ad}'de yok")
-    if len(anahtarlar) < 37:
-        y["Y8"].append(f"anahtar sayısı {len(anahtarlar)} < 37")
+    if len(anahtarlar) < 36:
+        y["Y8"].append(f"anahtar sayısı {len(anahtarlar)} < 36")
 
     kirmizi = [f"   · {k} · {m}" for k, v in y.items() for m in v]
     if kirmizi:

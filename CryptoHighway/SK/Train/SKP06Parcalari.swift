@@ -147,17 +147,42 @@ struct SKIkiPlanTablosu: View {
     }
 }
 
+// MARK: - Saf çekirdek (yalnız Foundation; nöbetler swiftc ile tek başına keser)
+
+// IKIPLAN-SAF:BAS
+enum SKIkiPlanSaf {
+    /// Pilot `SYMS.q` (P06-Y012:327): adet hanesi — sunucuda alanı yok, biçim kuralı (kare 3 tablosu + I-P06b karnesi
+    /// tek kaynak). Tabloda olmayan sembol 6.
+    static func adetHanesi(_ sembol: String) -> Int {
+        switch tabanSembol(sembol) {
+        case "BTC": return 6
+        case "ETH": return 5
+        case "SOL": return 3
+        default: return 6
+        }
+    }
+
+    /// `BTCUSDT` → `BTC` (pilot `SYMS.k`); USDT eki yoksa olduğu gibi.
+    static func tabanSembol(_ s: String) -> String {
+        s.hasSuffix("USDT") ? String(s.dropLast(4)) : s
+    }
+}
+// IKIPLAN-SAF:SON
+
 // MARK: - Saf sunum (biçim; hesap yok)
 
 enum SKIkiPlanSunum {
-    /// Pilot `sure(ms)`: `6d 23:59:59` · TR `6g 23:59:59`; gün yoksa `23:59:59`; negatif 0. Kalan ms sunucunun
-    /// anından cihaz saatine (gösterim; para değil).
+    /// Pilot `sure(ms)` (`6d 23:59:59` · TR `6g 23:59:59`), saniye ritmiyle uyumlu (d1 D1): `CountdownSchedule` 1 sa
+    /// üstünde dakikada bir tik verir → saniye basılmaz (`6d 23:59` · `23:59`); 1 sa altında `59:59`. Negatif 0.
+    /// Kalan ms sunucunun anından SUNUCU saatine (`SKTrainZaman.simdi`; gösterim, para değil).
     static func sure(_ ms: Double) -> String {
         let s = ms.isFinite ? max(0, Int((ms / 1_000).rounded(.down))) : 0
         let g = s / 86_400, sa = s % 86_400 / 3_600, dk = s % 3_600 / 60, sn = s % 60
-        let saat = String(format: "%02d:%02d:%02d", sa, dk, sn)
+        guard s >= 3_600 else { return String(format: "%02d:%02d", dk, sn) }
+        let saat = String(format: "%02d:%02d", sa, dk)
         return g > 0 ? String(format: AppLocale.t("sk.train.ikiplan.gun", value: "%1$@d %2$@"), "\(g)", saat) : saat
     }
+
 
     /// Sayaç etiketi + bitiş/sıradaki an: parça kaldıysa SIRADAKİ PARÇA (`siradakiParcaMs`), yoksa SEFER BİTİŞİ.
     static func sayac(_ g: SKTrainZamanaYaymaGorunurDurumu) -> (etiket: String, hedefMs: Double) {
@@ -167,22 +192,28 @@ enum SKIkiPlanSunum {
         return (AppLocale.t("sk.train.ikiplan.bitiseKalan", value: "CAMPAIGN ENDS IN"), g.planBitisMs)
     }
 
-    /// Kare 3 tablo satırları — her hücre sunucunun değeri, biçim burada; değer yoksa «—».
-    static func satirlar(_ g: SKTrainZamanaYaymaGorunurDurumu, dil: SKParaDili) -> [SKIkiPlanTablosu.Satir] {
+    /// Kare 3 tablo satırları — her hücre sunucunun değeri, biçim burada; değer yoksa «—». `canliVar == false`
+    /// (sunucu canlı fiyat vermedi ya da istemci okuyamıyor, KARAR 97) → DEĞER ve NET «—» soluk; dolumlardan gelen
+    /// ort · adet · nakit · ücret · en kötü kalır. `ucretEtiketi` = `sk.train.etiket.ucret` + FEE oranı (tek etiket).
+    static func satirlar(_ g: SKTrainZamanaYaymaGorunurDurumu, canliVar: Bool, ucretEtiketi: String,
+                         dil: SKParaDili) -> [SKIkiPlanTablosu.Satir] {
         guard let a = g.planlar["now"], let b = g.planlar["spread"] else { return [] }
         let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)
+        let q = SKIkiPlanSaf.adetHanesi(g.plan.sembol)
         func usd(_ x: Double?) -> String { x.map { SKSanalDolar.metin($0, dil: dil) } ?? "—" }
         func pnl(_ x: Double?) -> String { x.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—" }
+        func canli(_ x: Double?) -> Double? { canliVar ? x : nil }
         func renk(_ x: Double?) -> Color { x.map { skParaYonRengi($0) } ?? .rdlSoluk }
         return [
             .init(etiket: AppLocale.t("sk.train.ikiplan.ortUcret", value: "AVG + FEE"),
                   simdi: SKSanalDolar.fiyat(a.ort, dil: dil), parcali: SKSanalDolar.fiyat(b.ort, dil: dil)),
-            .init(etiket: sembol, simdi: SKSayi.sayi(a.adet, hane: 6, dil: dil), parcali: SKSayi.sayi(b.adet, hane: 6, dil: dil)),
+            .init(etiket: sembol, simdi: SKSayi.sayi(a.adet, hane: q, dil: dil), parcali: SKSayi.sayi(b.adet, hane: q, dil: dil)),
             .init(etiket: AppLocale.t("sk.train.ikiplan.nakit", value: "CASH"), simdi: usd(a.nakit), parcali: usd(b.nakit)),
-            .init(etiket: AppLocale.t("sk.train.ikiplan.deger", value: "VALUE"), simdi: usd(a.deger), parcali: usd(b.deger)),
-            .init(etiket: AppLocale.t("sk.train.ikiplan.ucret", value: "FEE"), simdi: usd(a.ucret), parcali: usd(b.ucret)),
-            .init(etiket: AppLocale.t("sk.train.ikiplan.net", value: "NET P/L"), simdi: pnl(a.net), parcali: pnl(b.net),
-                  simdiRengi: renk(a.net), parcaliRengi: renk(b.net)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.deger", value: "VALUE"), simdi: usd(canli(a.deger)), parcali: usd(canli(b.deger)),
+                  simdiRengi: canliVar ? .rdlMetin : .rdlSoluk, parcaliRengi: canliVar ? .rdlMetin : .rdlSoluk),
+            .init(etiket: ucretEtiketi, simdi: usd(a.ucret), parcali: usd(b.ucret)),
+            .init(etiket: AppLocale.t("sk.train.ikiplan.net", value: "NET P/L"), simdi: pnl(canli(a.net)), parcali: pnl(canli(b.net)),
+                  simdiRengi: renk(canli(a.net)), parcaliRengi: renk(canli(b.net))),
             .init(etiket: AppLocale.t("sk.train.ikiplan.enKotuKisa", value: "WORST"), simdi: pnl(a.enKotu), parcali: pnl(b.enKotu),
                   simdiRengi: renk(a.enKotu), parcaliRengi: renk(b.enKotu)),
         ]

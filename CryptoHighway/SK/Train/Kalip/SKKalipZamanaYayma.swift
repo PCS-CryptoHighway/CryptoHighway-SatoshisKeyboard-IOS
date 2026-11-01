@@ -63,6 +63,11 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)
         let sayac = SKIkiPlanSunum.sayac(g)
+        // d1 D2 (KARAR 97 · P05 `cevrimdisi(canliVar:)` + P04 `okumaHatasi` emsali): sunucu canlı fiyat vermediyse ya da
+        // istemci son okumayı alamadıysa canlı hücreler «—» soluk; dolumdan gelen sayılar kalır.
+        let canliVar = g.canli != nil && baglam.okumaHatasi == nil
+        let ucretEtiketi = String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"),
+                                  baglam.ders.sabitler["FEE"]?.deger.sayi.map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—")
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack {
                 Text(verbatim: [sembol, SKSanalDolar.metin(Double(g.plan.tutar), dil: dil),
@@ -74,7 +79,8 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
             }
             HStack(alignment: .top) {
                 TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: sayac.hedefMs / 1_000))) { an in
-                    let kalanMs = sayac.hedefMs - an.date.timeIntervalSince1970 * 1_000
+                    // d1 D1: «şimdi» SUNUCU saatinde (P01/P03–P05 emsali; `CountdownSchedule` farkı çağıran uygular).
+                    let kalanMs = sayac.hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         Text(verbatim: sayac.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                         Text(verbatim: SKIkiPlanSunum.sure(kalanMs))
@@ -86,19 +92,20 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                 VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                     Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.canli", value: "LIVE %@"), sembol))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    Text(verbatim: g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—")
+                    Text(verbatim: canliVar ? g.canli.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—" : "—")
                         .rdlYazi(.buyukDeger).monospacedDigit()
-                        .foregroundStyle(g.canli == nil ? Color.rdlSoluk : Color.rdlVeri).skTekSatir()
+                        .foregroundStyle(canliVar ? Color.rdlVeri : Color.rdlSoluk).skTekSatir()
                 }
             }
-            SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, dil: dil), secim: SKIkiPlan(rawValue: g.plan.secim))
+            SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(g, canliVar: canliVar, ucretEtiketi: ucretEtiketi, dil: dil),
+                             secim: SKIkiPlan(rawValue: g.plan.secim))
             HStack {
                 Text(verbatim: AppLocale.t("sk.train.ikiplan.fark", value: "SPREAD VS ALL NOW"))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—")
+                Text(verbatim: canliVar ? g.fark.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—" : "—")
                     .rdlYazi(.buyukDeger).monospacedDigit()
-                    .foregroundStyle(g.fark.map { skParaYonRengi($0) } ?? Color.rdlSoluk)
+                    .foregroundStyle(canliVar ? g.fark.map { skParaYonRengi($0) } ?? Color.rdlSoluk : Color.rdlSoluk)
                     .skTekSatir()
             }
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -300,7 +307,8 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
     private static func an(_ ms: Int, dil: SKParaDili) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
-        f.setLocalizedDateFormatFromTemplate("dMMMHHmm")
+        // d1 Z3 · pilot `tarih()` (:349): kısa hafta günü + gün + ay + saat.
+        f.setLocalizedDateFormatFromTemplate("EEEdMMMHHmm")
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(ms) / 1_000))
     }
 
