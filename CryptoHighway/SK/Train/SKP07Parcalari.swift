@@ -34,38 +34,24 @@ enum SKP07Saf {
     /// Kilitten sonra `GET /sefer` yoklaması: 1 sn aralık, en çok bu kadar (dolum ≈ 3–5 sn); sonra oynatıcının ritmi.
     static let dolumYoklamaSiniri = 15
 
-    /// Sunucunun log-x ekseninde `d` (%) → 0…1. Eksenin altı tabana yapışır (pilot `lx`: `max(d, 1e-3)`).
-    static func xOrani(_ d: Double, xMin: Double, xMax: Double) -> Double {
-        guard xMin > 0, xMax > xMin, d.isFinite else { return 0 }
-        return min(1, max(0, (log10(max(d, xMin)) - log10(xMin)) / (log10(xMax) - log10(xMin))))
+    /// Sunucunun [0, 1]'e yerleştirdiği nokta → çizim alanı (sol alt köken, üstte 4 pt pay — pilot `h − v/YMAX·(h−4)`).
+    /// Aralık dışı değer kenara yapışır (bozuk veri çizimi taşırmaz). Ölçek sunucunun; burada yalnız yerleştirme.
+    static func yer(x: Double, y: Double, genislik w: Double, yukseklik h: Double) -> (x: Double, y: Double) {
+        func k(_ v: Double) -> Double { v.isFinite ? min(1, max(0, v)) : 0 }
+        return (k(x) * w, h - k(y) * max(0, h - 4))
     }
 
-    /// `xOrani`nın tersi: dokunuşun 0…1 konumu → % (pilot `pointerdown`).
-    static func yuzdeAt(_ oran: Double, xMin: Double, xMax: Double) -> Double? {
-        guard xMin > 0, xMax > xMin, oran.isFinite else { return nil }
-        let o = min(1, max(0, oran))
-        return pow(10, log10(xMin) + o * (log10(xMax) - log10(xMin)))
+    /// Dokunuşun 0…1 konumu → x'i en yakın basamak (`olcek.basamaklar`, sunucu yerleştirdi: doğrusal fark = log fark).
+    /// Eşitlikte ilk basamak kalır (pilot). Dönen değer basamağın `yuzde`si.
+    static func enYakinBasamak(oran: Double, _ basamaklar: [(yuzde: Double, x: Double)]) -> Double? {
+        guard oran.isFinite, var enIyi = basamaklar.first else { return nil }
+        for b in basamaklar where abs(b.x - oran) < abs(enIyi.x - oran) { enIyi = b }
+        return enIyi.yuzde
     }
 
-    /// Kümülatif $ → 0…1 (yMax üstü tavana yapışır, pilot `Math.min(v, YMAX)`).
-    static func yOrani(_ v: Double, yMax: Double) -> Double {
-        guard yMax > 0, v.isFinite else { return 0 }
-        return min(1, max(0, v / yMax))
-    }
-
-    /// Eksen içindeki onluk ızgara çizgileri (uçlar hariç): 0,001–10 → 0,01 · 0,1 · 1 (pilot `.01 · .1 · 1%`).
-    static func izgara(xMin: Double, xMax: Double) -> [Double] {
-        guard xMin > 0, xMax > xMin else { return [] }
-        let a = Int(log10(xMin).rounded(.up)), b = Int(log10(xMax).rounded(.down))
-        guard a <= b else { return [] }
-        return (a...b).map { pow(10, Double($0)) }.filter { $0 > xMin * (1 + 1e-9) && $0 < xMax * (1 - 1e-9) }
-    }
-
-    /// Dokunulan % → log uzaklığı en küçük basamak (pilot: eşitlikte ilk basamak kalır).
-    static func enYakinBasamak(_ d: Double, _ merdiven: [Double]) -> Double? {
-        guard d > 0, d.isFinite, var enIyi = merdiven.first else { return nil }
-        for m in merdiven where abs(log10(m / d)) < abs(log10(enIyi / d)) { enIyi = m }
-        return enIyi
+    /// Tahmin basamağının sunucu x'i (tahmin çizgisi); basamak listede yoksa `nil` (çizgi uydurulmaz).
+    static func basamakX(_ yuzde: Double, _ basamaklar: [(yuzde: Double, x: Double)]) -> Double? {
+        basamaklar.first { $0.yuzde == yuzde }?.x
     }
 
     /// ▲ (`yon` +1) / ▼ (−1): basamaklar arasında bir adım, uçlarda durur. Tahmin yokken ilk basma ORTA basamağa
@@ -118,11 +104,11 @@ enum SKP07Saf {
 // MARK: - Mini merdiven
 
 /// Pilot `mini(cv, sym)`: log-x, kümülatif alış merdiveni (`rdlVeri`), kesik `TUTAR` çizgisi ve tahmin çizgisi
-/// (`rdlAmber`). `noktalar == nil` → sunucu defter vermedi: «OFFLINE» (eski defter çizilmez). Dokunuş → `dokun(%)`.
+/// (`rdlAmber`). Her konum SUNUCUNUN (`olcek` + `cizgi`, [0, 1]); bileşen yalnız çizim alanına yerleştirir (D2 · T1).
+/// `noktalar == nil` → sunucu defter vermedi: «OFFLINE» (eski defter çizilmez). Dokunuş → en yakın basamağın yüzdesi.
 struct SKDefterMerdiveni: View {
     let noktalar: [SKTrainLikiditeOnizlemeDTO.Nokta]?
-    let eksen: SKTrainLikiditeOnizlemeDTO.Eksen?
-    let tutar: Double
+    let olcek: SKTrainLikiditeOnizlemeDTO.Olcek?
     var tahmin: Double? = nil
     var dokun: ((Double) -> Void)? = nil
 
@@ -130,35 +116,34 @@ struct SKDefterMerdiveni: View {
     /// Alt pay: ızgara etiketleri bu şeritte (pilot `pad = 12`).
     static var altPay: CGFloat { normalizeHeight(12) }
 
+    private var basamaklar: [(yuzde: Double, x: Double)] { (olcek?.basamaklar ?? []).map { ($0.yuzde, $0.x) } }
+
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = max(0, geo.size.height - Self.altPay)
             ZStack(alignment: .topLeading) {
                 Canvas { ctx, _ in
-                    guard let e = eksen else { return }
-                    for d in SKP07Saf.izgara(xMin: e.xMin, xMax: e.xMax) {
-                        let x = SKP07Saf.xOrani(d, xMin: e.xMin, xMax: e.xMax) * w
+                    guard let o = olcek else { return }
+                    for e in o.etiketler {
+                        let x = SKP07Saf.yer(x: e.x, y: 0, genislik: w, yukseklik: h).x
                         ctx.stroke(Path { $0.move(to: CGPoint(x: x, y: 0)); $0.addLine(to: CGPoint(x: x, y: h)) },
                                    with: .color(.rdlCizgi), lineWidth: 1)
                     }
-                    let yT = h - SKP07Saf.yOrani(tutar, yMax: e.yMax) * (h - 4)
+                    let yT = SKP07Saf.yer(x: 0, y: o.tutarY, genislik: w, yukseklik: h).y
                     ctx.stroke(Path { $0.move(to: CGPoint(x: 0, y: yT)); $0.addLine(to: CGPoint(x: w, y: yT)) },
                                with: .color(.rdlAmber), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    if let noktalar {
+                    if let noktalar, let ilk = noktalar.first {
                         var p = Path()
-                        p.move(to: CGPoint(x: 0, y: h))
-                        var onceki = h
-                        for n in noktalar {
-                            let x = SKP07Saf.xOrani(n.x, xMin: e.xMin, xMax: e.xMax) * w
-                            let y = h - SKP07Saf.yOrani(n.y, yMax: e.yMax) * (h - 4)
-                            p.addLine(to: CGPoint(x: x, y: onceki))
-                            p.addLine(to: CGPoint(x: x, y: y))
-                            onceki = y
+                        let a = SKP07Saf.yer(x: ilk.x, y: ilk.y, genislik: w, yukseklik: h)
+                        p.move(to: CGPoint(x: a.x, y: a.y))
+                        for n in noktalar.dropFirst() {
+                            let b = SKP07Saf.yer(x: n.x, y: n.y, genislik: w, yukseklik: h)
+                            p.addLine(to: CGPoint(x: b.x, y: b.y))
                         }
                         ctx.stroke(p, with: .color(.rdlVeri), lineWidth: 1.5)
                     }
-                    if let t = tahmin {
-                        let x = SKP07Saf.xOrani(t, xMin: e.xMin, xMax: e.xMax) * w
+                    if let t = tahmin, let tx = SKP07Saf.basamakX(t, basamaklar) {
+                        let x = SKP07Saf.yer(x: tx, y: 0, genislik: w, yukseklik: h).x
                         ctx.stroke(Path { $0.move(to: CGPoint(x: x, y: 0)); $0.addLine(to: CGPoint(x: x, y: h)) },
                                    with: .color(.rdlAmber), lineWidth: 2)
                     }
@@ -168,22 +153,23 @@ struct SKDefterMerdiveni: View {
                         .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skTekSatir()
                         .padding(normalize(4))
                 }
-                if let e = eksen {
-                    ForEach(SKP07Saf.izgara(xMin: e.xMin, xMax: e.xMax), id: \.self) { d in
-                        Text(verbatim: SKSayi.yuzde(d, dil: AppLocale.paraDili, hane: SKP07Saf.tahminHanesi(d)))
+                if let o = olcek {
+                    ForEach(o.etiketler, id: \.yuzde) { e in
+                        Text(verbatim: SKSayi.yuzde(e.yuzde, dil: AppLocale.paraDili, hane: SKP07Saf.tahminHanesi(e.yuzde)))
                             .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             .fixedSize()
-                            .position(x: SKP07Saf.xOrani(d, xMin: e.xMin, xMax: e.xMax) * w, y: h + Self.altPay / 2)
+                            .position(x: SKP07Saf.yer(x: e.x, y: 0, genislik: w, yukseklik: h).x, y: h + Self.altPay / 2)
                     }
                 }
             }
             .contentShape(Rectangle())
-            // Konum dokunuşu (düğme değil): x → % → en yakın basamak. VoiceOver yolu sütunun ▲▼ düğmeleri; çizim gizli.
+            // Konum dokunuşu (düğme değil): x → sunucunun basamak x'lerinden en yakını. VoiceOver yolu sütunun ▲▼
+            // düğmeleri; çizim gizli.
             .gesture(SpatialTapGesture(coordinateSpace: .local).onEnded { v in
-                guard let dokun, let e = eksen, noktalar != nil, w > 0,
-                      let d = SKP07Saf.yuzdeAt(v.location.x / w, xMin: e.xMin, xMax: e.xMax) else { return }
+                guard let dokun, noktalar != nil, w > 0,
+                      let b = SKP07Saf.enYakinBasamak(oran: v.location.x / w, basamaklar) else { return }
                 SFXManager.shared.haptic(.light)
-                dokun(d)
+                dokun(b)
             })
         }
         .frame(height: Self.yukseklik)
@@ -198,8 +184,7 @@ struct SKDefterMerdiveni: View {
 struct SKTahminSutunu: View {
     let sembol: String
     let parite: SKTrainLikiditeOnizlemeDTO.Parite?
-    let eksen: SKTrainLikiditeOnizlemeDTO.Eksen?
-    let tutar: Double
+    let olcek: SKTrainLikiditeOnizlemeDTO.Olcek?
     let merdiven: [Double]
     let tahmin: Double?
     let acik: Bool
@@ -218,11 +203,11 @@ struct SKTahminSutunu: View {
             .skTekSatir()
             Text(verbatim: AppLocale.t("sk.train.p07.hacim", value: "24H VOL"))
                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-            Text(verbatim: parite?.hacim24.map { SKSanalDolar.kisa($0.usd, dil: dil) } ?? "—")
+            Text(verbatim: parite?.hacim.map { SKSanalDolar.kisa($0.hacimUsd, dil: dil) } ?? "—")
                 .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
-            SKDefterMerdiveni(noktalar: parite?.defter?.merdiven, eksen: eksen, tutar: tutar, tahmin: tahmin,
-                              dokun: degisebilir ? { d in
-                                  if let b = SKP07Saf.enYakinBasamak(d, merdiven) { sec(b) }
+            SKDefterMerdiveni(noktalar: parite?.defter?.cizgi, olcek: olcek, tahmin: tahmin,
+                              dokun: degisebilir ? { b in
+                                  if merdiven.contains(b) { sec(b) }
                               } : nil)
             Text(verbatim: AppLocale.t("sk.train.p07.tahmin", value: "GUESS"))
                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()

@@ -198,6 +198,12 @@ final class SKTrainServisi {
                                                            URLQueryItem(name: "aralik", value: aralik)])
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P07 · likidite, sorgusuz) — tahmin bekleyen açık turda üç parite defteri gösterim
+    /// sırasıyla + ölçek + 24 saat özeti; tahmin aşaması değilse 409 WINDOW_CLOSED. Çağıran `YENILEME_TUR_MS`'de bir.
+    func likiditeOnizleme(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme")
+    }
+
     /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.
     func sinyaller() async throws -> [SKTrainAcikSinyalDTO] {
         try await al("/sinyaller")

@@ -5396,7 +5396,7 @@
 "sk.train.ikiplan.bitis" = "AT THE FINISH";
 "sk.train.ikiplan.berabere" = "NEAR TIE %@";
 "sk.train.ikiplan.tutarBitis" = "on %1$@ · end price %2$@";
-/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «OFFLINE: no live book, LOCK & SELL waits.», «READING THE BOOK…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 BEKLİYOR (orkestra 938ef051) */
+/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «OFFLINE: no live book, LOCK & SELL waits.», «READING THE BOOK…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-198-2026-11-01.md`, 20/20, DÜZELT 0) */
 "sk.train.p07.baslik" = "Sell %@ in each";
 "sk.train.p07.alt" = "Read the books. Guess the slippage.";
 "sk.train.p07.merdivenNotu" = "Stair: bids below mid · dashed: %@";
@@ -5420,6 +5420,7 @@
 "sk.train.kart.yayma.1h" = "%@ HOURS · 1 SLICE AN HOUR";
 "sk.train.kart.yayma.1m" = "%@ MINUTES · 1 SLICE A MINUTE";
 "sk.train.kart.yayma.4h" = "%@ SLICES · 1 EVERY 4 HOURS";
+"sk.train.likidite.olay.dolum" = "Your exits filled from the live book. Round score %1$@/%2$@.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

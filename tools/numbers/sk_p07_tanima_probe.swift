@@ -20,43 +20,33 @@ struct P07TanimaProbe {
     static func main() {
         let M: [Double] = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]
 
-        // D1 · log-x ekseni (pilot `lx`: 0,001 % → 0, 10 % → 1, 0,1 % → 0,5; altı tabana yapışır)
-        bak("D1 taban", yakin(SKP07Saf.xOrani(0.001, xMin: 0.001, xMax: 10), 0))
-        bak("D1 tavan", yakin(SKP07Saf.xOrani(10, xMin: 0.001, xMax: 10), 1))
-        bak("D1 orta", yakin(SKP07Saf.xOrani(0.1, xMin: 0.001, xMax: 10), 0.5))
-        bak("D1 %0,01 = 0,25", yakin(SKP07Saf.xOrani(0.01, xMin: 0.001, xMax: 10), 0.25))
-        bak("D1 alt yapışır", yakin(SKP07Saf.xOrani(0.00001, xMin: 0.001, xMax: 10), 0))
-        bak("D1 üst yapışır", yakin(SKP07Saf.xOrani(50, xMin: 0.001, xMax: 10), 1))
-        bak("D1 bozuk eksen 0", yakin(SKP07Saf.xOrani(1, xMin: 0, xMax: 10), 0))
-        bak("D1 NaN 0", yakin(SKP07Saf.xOrani(.nan, xMin: 0.001, xMax: 10), 0))
-
-        // D2 · ters dönüşüm
-        bak("D2 0,5 → 0,1", yakin(SKP07Saf.yuzdeAt(0.5, xMin: 0.001, xMax: 10), 0.1, 1e-12))
-        bak("D2 0 → 0,001", yakin(SKP07Saf.yuzdeAt(0, xMin: 0.001, xMax: 10), 0.001, 1e-15))
-        bak("D2 1 → 10", yakin(SKP07Saf.yuzdeAt(1, xMin: 0.001, xMax: 10), 10, 1e-9))
-        bak("D2 taşan yapışır", yakin(SKP07Saf.yuzdeAt(1.4, xMin: 0.001, xMax: 10), 10, 1e-9))
-        bak("D2 gidiş-dönüş", yakin(SKP07Saf.yuzdeAt(SKP07Saf.xOrani(0.37, xMin: 0.001, xMax: 10), xMin: 0.001, xMax: 10), 0.37, 1e-12))
-        bak("D2 bozuk eksen nil", SKP07Saf.yuzdeAt(0.5, xMin: 10, xMax: 1) == nil)
-
-        // D3 · y ölçeği (yMax üstü tavana)
-        bak("D3 yarı", yakin(SKP07Saf.yOrani(10_000, yMax: 20_000), 0.5))
-        bak("D3 tavan", yakin(SKP07Saf.yOrani(35_000, yMax: 20_000), 1))
-        bak("D3 sıfır", yakin(SKP07Saf.yOrani(0, yMax: 20_000), 0))
-
-        // D4 · ızgara (uçlar hariç onluklar)
-        bak("D4 0,001–10", SKP07Saf.izgara(xMin: 0.001, xMax: 10).count == 3
-            && zip(SKP07Saf.izgara(xMin: 0.001, xMax: 10), [0.01, 0.1, 1]).allSatisfy { yakin($0, $1, 1e-12) })
-        bak("D4 0,003–40", SKP07Saf.izgara(xMin: 0.003, xMax: 40).count == 4)
-        bak("D4 bozuk boş", SKP07Saf.izgara(xMin: 1, xMax: 1).isEmpty)
-
-        // D5 · en yakın basamak (log uzaklığı)
-        bak("D5 0,13 → 0,1", SKP07Saf.enYakinBasamak(0.13, M) == 0.1)
-        bak("D5 0,16 → 0,2", SKP07Saf.enYakinBasamak(0.16, M) == 0.2)
-        bak("D5 0,0035 → 0,005", SKP07Saf.enYakinBasamak(0.0035, M) == 0.005)
-        bak("D5 0,0025 → 0,002", SKP07Saf.enYakinBasamak(0.0025, M) == 0.002)
-        bak("D5 50 → 10", SKP07Saf.enYakinBasamak(50, M) == 10)
-        bak("D5 0 nil", SKP07Saf.enYakinBasamak(0, M) == nil)
-        bak("D5 boş nil", SKP07Saf.enYakinBasamak(0.1, []) == nil)
+        // D1–D5 · yerleştirme (D2 kararı: ölçek sunucunun, istemci log hesabı yapmaz — yalnız [0,1] → çizim alanı)
+        let B: [(yuzde: Double, x: Double)] = [(0.001, 0), (0.002, 0.07525749891599531), (0.005, 0.1747425010840047),
+            (0.01, 0.25), (0.02, 0.3252574989159953), (0.05, 0.4247425010840047), (0.1, 0.5), (0.2, 0.5752574989159953),
+            (0.5, 0.6747425010840047), (1, 0.75), (2, 0.8252574989159953), (5, 0.9247425010840047), (10, 1)]
+        let a = SKP07Saf.yer(x: 0, y: 0, genislik: 100, yukseklik: 74)
+        bak("D1 sol alt köken", yakin(a.x, 0) && yakin(a.y, 74))
+        let b = SKP07Saf.yer(x: 1, y: 1, genislik: 100, yukseklik: 74)
+        bak("D1 sağ üst 4 pt pay", yakin(b.x, 100) && yakin(b.y, 4))
+        let c = SKP07Saf.yer(x: 0.5, y: 0.5, genislik: 100, yukseklik: 74)
+        bak("D1 orta", yakin(c.x, 50) && yakin(c.y, 39))
+        let d0 = SKP07Saf.yer(x: 1.7, y: -0.3, genislik: 100, yukseklik: 74)
+        bak("D2 taşan kenara yapışır", yakin(d0.x, 100) && yakin(d0.y, 74))
+        let e0 = SKP07Saf.yer(x: .nan, y: .infinity, genislik: 100, yukseklik: 74)
+        bak("D2 sonsuz/NaN köke", yakin(e0.x, 0) && yakin(e0.y, 74))
+        bak("D2 küçük alan negatif pay yok", yakin(SKP07Saf.yer(x: 0, y: 1, genislik: 10, yukseklik: 2).y, 2))
+        bak("D3 basamak x", SKP07Saf.basamakX(0.1, B) == 0.5 && SKP07Saf.basamakX(10, B) == 1)
+        bak("D3 basamak dışı nil", SKP07Saf.basamakX(0.3, B) == nil)
+        // D5 · en yakın basamak (sunucunun x'lerinde doğrusal fark = log fark)
+        bak("D5 0,5 → 0,1", SKP07Saf.enYakinBasamak(oran: 0.5, B) == 0.1)
+        bak("D5 0,53 → 0,1", SKP07Saf.enYakinBasamak(oran: 0.53, B) == 0.1)
+        bak("D5 0,55 → 0,2", SKP07Saf.enYakinBasamak(oran: 0.55, B) == 0.2)
+        bak("D5 0,13 → 0,005", SKP07Saf.enYakinBasamak(oran: 0.13, B) == 0.005)
+        bak("D5 taşan → 10", SKP07Saf.enYakinBasamak(oran: 1.4, B) == 10)
+        bak("D5 eksi → 0,001", SKP07Saf.enYakinBasamak(oran: -0.2, B) == 0.001)
+        bak("D5 eşitlikte ilk", SKP07Saf.enYakinBasamak(oran: 0.5, [(1, 0.4), (2, 0.6)]) == 1)
+        bak("D5 boş nil", SKP07Saf.enYakinBasamak(oran: 0.5, []) == nil)
+        bak("D5 NaN nil", SKP07Saf.enYakinBasamak(oran: .nan, B) == nil)
 
         // D6 · ▲▼ adımı (orta basamak, uçta durur)
         bak("D6 ilk ▲ orta", SKP07Saf.adim(nil, yon: 1, M) == 0.1)
@@ -137,23 +127,22 @@ struct P07TanimaProbe {
         bak("D11 null tahmin çözüldü", tn?.asama == .tahmin && tn?.sira == ["BTCUSDT", "QUICKUSDT", "ATOMUSDT"])
         bak("D11 null → nil alanlar", tn?.tahminler == nil && tn?.kilitMs == nil && tn?.dolumEnErkenMs == nil)
 
-        // D12 · önizleme çözümü: defteri olmayan parite `nil` + neden (eski defter yok)
-        let o = SKTrainLikiditeOnizlemeDTO(ham["onizleme"] ?? .yok)
-        bak("D12 bozuk eksen nil", SKTrainLikiditeOnizlemeDTO(.nesne(["kalip": .metin("likidite"), "pariteler": .dizi([])])) == nil)
-        bak("D12 boş girdi nil", SKTrainLikiditeOnizlemeDTO(.yok) == nil)
-        bak("D12 yMax yoksa nil", SKTrainLikiditeOnizlemeDTO(.nesne(["kalip": .metin("likidite"), "pariteler": .dizi([]),
-            "eksen": .nesne(["xMin": .sayi(0.001), "xMax": .sayi(10)])])) == nil)
-        let bozukNokta = SKHamJSON.nesne(["orta": .sayi(1), "enIyiAlis": .sayi(0.99), "enIyiSatis": .sayi(1.01), "makas": .sayi(2),
-            "kademe": .sayi(9), "alindiMs": .sayi(1), "merdiven": .dizi([.nesne(["x": .sayi(0.1), "y": .sayi(50)]), .nesne(["x": .sayi(0.2)])])])
-        bak("D12 bozuk nokta → defter yok (yarım merdiven yok)", SKTrainLikiditeOnizlemeDTO.Defter(bozukNokta) == nil)
+        // D12 · önizleme çözümü (Server `LikiditeOnizlemeDtoSemasi` biçimi): defteri olmayan parite `nil` + `defterYok`
+        struct Kap: Decodable { let onizleme: SKTrainLikiditeOnizlemeDTO }
+        struct Bozuk: Decodable { let onizleme_bozuk: SKTrainLikiditeOnizlemeDTO }
+        let o = try? JSONDecoder().decode(Kap.self, from: veri).onizleme
         bak("D12 önizleme çözüldü", o != nil)
-        bak("D12 eksen", o?.eksen == .init(xMin: 0.001, xMax: 10, yMax: 20_000))
-        bak("D12 üç parite", o?.pariteler.map(\.sembol) == ["QUICKUSDT", "BTCUSDT", "ATOMUSDT"])
-        bak("D12 BTC defter yok + neden", o?.pariteler[1].defter == nil && o?.pariteler[1].neden == "OFFLINE" && o?.pariteler[1].hacim24 == nil)
-        bak("D12 QUICK merdiven 5 nokta", o?.pariteler[0].defter?.merdiven.count == 5)
-        bak("D12 hacim", o?.pariteler[2].hacim24?.usd == 61_200_000)
+        bak("D12 ölçek", o?.olcek.tutarY == 0.5 && o?.olcek.basamaklar.count == 13 && o?.olcek.etiketler.map(\.yuzde) == [0.01, 0.1, 1])
+        bak("D12 basamaklar = merdiven", o?.olcek.basamaklar.map(\.yuzde) == M)
+        bak("D12 sıra = gösterim", o?.pariteler.map(\.sembol) == ["BTCUSDT", "QUICKUSDT", "ATOMUSDT"])
+        bak("D12 QUICK defter yok + neden", o?.pariteler[1].defter == nil && o?.pariteler[1].defterYok == "OFFLINE")
+        bak("D12 ATOM hacim yok", o?.pariteler[2].hacim == nil && o?.pariteler[2].defter != nil)
+        bak("D12 BTC çizgi [0,1]", (o?.pariteler[0].defter?.cizgi ?? []).allSatisfy { (0...1).contains($0.x) && (0...1).contains($0.y) }
+            && o?.pariteler[0].defter?.cizgi.count == 6)
+        bak("D12 hacim", o?.pariteler[0].hacim?.hacimUsd == 1_843_000_000)
+        bak("D12 tutarY yoksa çözülmez", (try? JSONDecoder().decode(Bozuk.self, from: veri)) == nil)
         let dv = Set((o?.pariteler ?? []).filter { $0.defter != nil }.map(\.sembol))
-        bak("D12 fikstürde LOCK OFFLINE bekler", SKP07Saf.bekleme(sira: t?.sira ?? [], tahminler: tam, defterVar: dv, merdiven: M) == .cevrimdisi)
+        bak("D12 fikstürde LOCK OFFLINE bekler", SKP07Saf.bekleme(sira: o?.pariteler.map(\.sembol) ?? [], tahminler: tam, defterVar: dv, merdiven: M) == .cevrimdisi)
 
         print("IDDIA \(iddia) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)

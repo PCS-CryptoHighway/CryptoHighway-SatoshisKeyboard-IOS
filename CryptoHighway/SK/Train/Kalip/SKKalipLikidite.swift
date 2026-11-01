@@ -11,7 +11,7 @@
 //  `POST /tur/:id/karar {tahminler}`; tur ACIK olur, sayaç `dolumEnErkenMs`'e SUNUCU saatiyle sayar, 0'da sonuç
 //  gelmediyse «READING THE BOOK…» (§4 S5). ACIK'ta `GET /sefer` 1 sn'de bir en çok `dolumYoklamaSiniri` kez
 //  (oynatıcının `yenidenSor`u). KAPANDI → kare 3 (I-P07b, `SKKalipKarnesi`); VOID → tek satır + NEXT ROUND.
-//  I-P07a: önizleme ucu S-P07'de; bağlanana dek önizleme yok → dürüst OFFLINE (fikstür yalnız nöbette).
+//  Önizleme S-P07'nin (ölçek + merdiven çizgisi sunucuda yerleşik); defteri gelmeyen parite OFFLINE (eski defter yok).
 //
 
 import SwiftUI
@@ -112,7 +112,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
             HStack(alignment: .top, spacing: normalizeWidth(6)) {
                 ForEach(g.sira, id: \.self) { s in
                     SKTahminSutunu(sembol: s, parite: onizleme?.pariteler.first { $0.sembol == s },
-                                   eksen: onizleme?.eksen, tutar: k.tutar, merdiven: g.merdiven,
+                                   olcek: onizleme?.olcek, merdiven: g.merdiven,
                                    tahmin: gosterilen[s], acik: tahminAsamasi && !mesgul) { b in
                         tahminler[s] = b
                         SKP07TahminHafizasi.yaz(tur: tur.id, tahminler)
@@ -193,10 +193,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
         var deneme = 0
         while !Task.isCancelled {
             do {
-                guard let o = try await Self.onizlemeAl(seferId: baglam.sefer.id) else {
-                    onizleme = nil
-                    return
-                }
+                let o = try await Self.onizlemeAl(seferId: baglam.sefer.id)
                 if Task.isCancelled { return }
                 onizleme = o
                 deneme = 0
@@ -215,10 +212,10 @@ struct SKKalipLikidite: SKKalipGorunumu {
         }
     }
 
-    /// S-P07 (b) önizlemesi. I-P07a: uç Server'a inmedi → `nil` (OFFLINE, LOCK bekler); bağlamada
-    /// `SKTrainServisi.ortak.likiditeOnizleme(seferId:)` buraya girer.
-    private static func onizlemeAl(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO? {
-        nil
+    /// S-P07 (b) önizlemesi: `GET /sefer/:id/onizleme` (sorgusuz). Tahmin aşaması değilse sunucu 409 WINDOW_CLOSED
+    /// → döngü biter.
+    private static func onizlemeAl(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO {
+        try await SKTrainServisi.ortak.likiditeOnizleme(seferId: seferId)
     }
 
     /// Kilitten sonra dolum ≈ 3–5 sn: oynatıcıdan `GET /sefer` 1 sn'de bir, en çok `dolumYoklamaSiniri` kez; sonra

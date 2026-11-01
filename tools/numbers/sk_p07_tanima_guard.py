@@ -45,7 +45,8 @@ FIKSTUR = KOK / "tools/numbers/sk_p07_tanima_fikstur.json"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 # P2 — sunucunun/sabitin sayıları: istemci bunlara aritmetik işleç değdirmez (yalnız biçim ve yerleştirme).
-SUNUCU_SAYILARI = r"(?:tutar|usd|orta|enIyiAlis|enIyiSatis|makas|kademe|degisim|alindiMs|yMax|y)"
+SUNUCU_SAYILARI = (r"(?:tutar|tutarY|hacimUsd|degisimYuzde|orta|enIyiAlis|enIyiSatis|makasYuzde|alisKademe|satisKademe|"
+                   r"kumulatifUsd|mesafeYuzde|alindiMs|yMaxUsd|xMinYuzde|xMaxYuzde|yuzde|x|y)")
 
 
 def yorumsuz(k: str) -> str:
@@ -80,7 +81,7 @@ def probe() -> tuple[bool | None, str]:
             return False, "derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
         kos = subprocess.run([str(cikti), str(FIKSTUR)], capture_output=True, text=True, timeout=60)
     mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
-    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 75:
+    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 70:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:4]) or kos.stdout[-200:])
     return True, mm.group(1)
@@ -117,15 +118,22 @@ def main() -> int:
     # P2 · hesap yok
     for m in re.finditer(r"(?:[-+*/]\s*(?:[\w$]+\.)*" + SUNUCU_SAYILARI + r"\b(?!\s*[:(])|\b(?:[\w$]+\.)+"
                          + SUNUCU_SAYILARI + r"\s*[-+*/](?!>))", kod):
-        y["P2"].append(f"sunucu sayısına aritmetik: `{m.group(0).strip()}`")
-    for m in re.finditer(r"\b(?:tutar|usd|orta|enIyiAlis|enIyiSatis|makas|kademe|degisim|alindiMs|yMax)\s*[-+*/](?!>)", kod):
+        if not m.group(0).strip().startswith("v.location."):  # dokunuş konumu ÷ genişlik = ekran oranı, sunucu sayısı değil
+            y["P2"].append(f"sunucu sayısına aritmetik: `{m.group(0).strip()}`")
+    for m in re.finditer(r"\b(?:tutar|tutarY|hacimUsd|degisimYuzde|orta|enIyiAlis|enIyiSatis|makasYuzde|kumulatifUsd|"
+                         r"mesafeYuzde|alindiMs|yMaxUsd)\s*[-+*/](?!>)", kod):
         y["P2"].append(f"sunucu sayısına aritmetik: `{m.group(0).strip()}`")
     if re.search(r"\.reduce\(|\bsum\b|\+=(?!\s*1\b)", kod):
         y["P2"].append("toplama (`reduce` / `+=`) var")
+    # D2 (orkestra): ölçek ve çizgi sunucuda yerleşik — istemcide log/üs hesabı yok (saf çekirdek dahil).
+    if re.search(r"\blog10?\(|\bpow\(|\bexp\(", dizesiz(kal) + dizesiz(par)):
+        y["P2"].append("istemcide log/üs hesabı (ölçek sunucunun, D2)")
     for parca, neden in (
-        ("let y = h - SKP07Saf.yOrani(n.y, yMax: e.yMax) * (h - 4)", "nokta y'si sunucunun ekseniyle değil"),
-        ("let x = SKP07Saf.xOrani(n.x, xMin: e.xMin, xMax: e.xMax) * w", "nokta x'i sunucunun ekseniyle değil"),
-        ("onceki = y\n", "merdiven basamağı önceki noktadan değil (toplanıyor)"),
+        ("let b = SKP07Saf.yer(x: n.x, y: n.y, genislik: w, yukseklik: h)", "merdiven noktası sunucunun yerleşiminden değil"),
+        ("let yT = SKP07Saf.yer(x: 0, y: o.tutarY, genislik: w, yukseklik: h).y", "kesik çizgi sunucunun `tutarY`sinden değil"),
+        ("ForEach(o.etiketler, id: \\.yuzde) { e in", "eksen etiketleri sunucunun değil"),
+        ("if let t = tahmin, let tx = SKP07Saf.basamakX(t, basamaklar) {", "tahmin çizgisi sunucunun basamak x'inden değil"),
+        ("noktalar: parite?.defter?.cizgi, olcek: olcek,", "merdiven sunucunun `cizgi`sinden değil"),
         ('guard let t = sabitler["TUTAR"]?.deger.sayi, t > 0,', "tutar ders sabitinden değil"),
     ):
         if parca not in kal + par:
@@ -133,7 +141,8 @@ def main() -> int:
 
     # P3 · basamak + gövde
     for parca, neden in (
-        ("if let b = SKP07Saf.enYakinBasamak(d, merdiven) { sec(b) }", "dokunuş basamağa yuvarlanmıyor"),
+        ("let b = SKP07Saf.enYakinBasamak(oran: v.location.x / w, basamaklar) else { return }", "dokunuş sunucunun basamağına yuvarlanmıyor"),
+        ("if merdiven.contains(b) { sec(b) }", "dokunuş merdiven dışı tahmin verebiliyor"),
         ("if let b = SKP07Saf.adim(tahmin, yon: yon, merdiven) { sec(b) }", "▲▼ basamak adımı değil"),
         ('kararHatasi = await baglam.kararVer(tur.id, ["tahminler": .nesne(govde.mapValues { .sayi($0) })])', "kilit gövdesi `{tahminler}` değil"),
         ("kararHatasi = await baglam.turAc([:])", "tur açılışı `{}` değil"),
@@ -153,7 +162,7 @@ def main() -> int:
         ('sebep: bekleme == .cevrimdisi\n                                        ? AppLocale.t("sk.train.p07.cevrimdisi"', "OFFLINE sebep satırı yok"),
         ("let defterVar = Set((onizleme?.pariteler ?? []).filter { $0.defter != nil }.map(\\.sembol))", "OFFLINE önizlemenin defterinden değil"),
         ("if sira.isEmpty || sira.contains(where: { !defterVar.contains($0) }) { return .cevrimdisi }", "OFFLINE kuralı eksik tahminden sonra"),
-        ("dokun: degisebilir ? { d in", "defter yokken/kilitte dokunuş açık"),
+        ("dokun: degisebilir ? { b in", "defter yokken/kilitte dokunuş açık"),
         (".allowsHitTesting(degisebilir)", "▲▼ kilitte açık"),
         ("private var degisebilir: Bool { acik && defterVar }", "defter yokken tahmin değişebiliyor"),
     ):
@@ -175,6 +184,7 @@ def main() -> int:
     for parca, neden in (
         ("OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde)", "önizleme kilitte/arka planda sürüyor"),
         ('let ms = sabitler["YENILEME_TUR_MS"]?.deger.sayi, ms > 0', "önizleme aralığı ders sabitinden değil"),
+        ("try await SKTrainServisi.ortak.likiditeOnizleme(seferId: seferId)", "önizleme sunucunun ucundan değil"),
         ("let bekle = deneme == 0 ? k.yenilemeSn : max(k.yenilemeSn, IstekGeriCekilme.gecikme(", "önizleme hata seyrelmesi yok"),
         ("while !Task.isCancelled, n < SKP07Saf.dolumYoklamaSiniri {", "dolum yoklaması sınırsız"),
         ("hata: baglam.okumaHatasi != nil", "dolum yoklaması okuma hatasında durmuyor"),

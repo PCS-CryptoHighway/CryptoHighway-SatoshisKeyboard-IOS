@@ -298,6 +298,10 @@ DTO_ESLEMESI = {
     # 543-T9 · R3 (g) · KARAR 146 ← Server 542: sefer bekleme satırları (çizim 546/549)
     (S_SEMA, "P05OlcerSatiriSemasi"): "SKTrainP05OlcerSatiri",
     (S_SEMA, "P03IzlemeSatiriSemasi"): "SKTrainP03IzlemeSatiri",
+    # S-P07 · I-P07a bağlama: likidite görünür durum + tahmin önizlemesi (iç defter nesnesi adlı `const`)
+    (S_SEMA, "LikiditeGorunurDurumSemasi"): "SKTrainLikiditeGorunurDurumu",
+    (S_SEMA, "LikiditeOnizlemeDtoSemasi"): "SKTrainLikiditeOnizlemeDTO",
+    (S_SEMA, "LikiditeOnizlemeDefteriSemasi"): "SKTrainLikiditeOnizlemeDTO.Defter",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
@@ -382,9 +386,10 @@ def sokucu_sinavi() -> str | None:
 # ── Server okuyucuları ───────────────────────────────────────────────────
 
 def zod_alanlari(ts: str, ad: str) -> list[str] | None:
-    m = re.search(r"export const " + ad + r"\s*=\s*([\w.]+?)\s*\.(?:object|extend)\(\s*\{", ts)
+    # S-P07: iç nesne adlı ama dışa açık olmayabilir (`const LikiditeOnizlemeDefteriSemasi`).
+    m = re.search(r"(?:export )?const " + ad + r"\s*=\s*([\w.]+?)\s*\.(?:object|extend)\(\s*\{", ts)
     if not m:
-        m = re.search(r"export const " + ad + r"\s*=\s*z\s*\.object\(\s*\{", ts)
+        m = re.search(r"(?:export )?const " + ad + r"\s*=\s*z\s*\.object\(\s*\{", ts)
         if not m:
             return None
     i = ts.index("{", m.end() - 1)

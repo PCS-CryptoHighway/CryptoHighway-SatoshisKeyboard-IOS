@@ -5228,7 +5228,7 @@
 "sk.train.ikiplan.bitis" = "BİTİŞTE";
 "sk.train.ikiplan.berabere" = "BERABERE %@";
 "sk.train.ikiplan.tutarBitis" = "tutar %1$@ · bitiş fiyatı %2$@";
-/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.», «DEFTER OKUNUYOR…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 BEKLİYOR (orkestra 938ef051) */
+/* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.», «DEFTER OKUNUYOR…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-198-2026-11-01.md`, 20/20, DÜZELT 0) */
 "sk.train.p07.baslik" = "Her birinde %@ sat";
 "sk.train.p07.alt" = "Defterleri oku. Kaymayı tahmin et.";
 "sk.train.p07.merdivenNotu" = "Merdiven: ortanın altındaki alışlar · kesik: %@";
@@ -5252,6 +5252,7 @@
 "sk.train.kart.yayma.1h" = "%@ SAAT · SAATTE 1 PARÇA";
 "sk.train.kart.yayma.1m" = "%@ DAKİKA · DAKİKADA 1 PARÇA";
 "sk.train.kart.yayma.4h" = "%@ PARÇA · 4 SAATTE 1";
+"sk.train.likidite.olay.dolum" = "Çıkışların canlı emir defterinden doldu. Tur puanı %1$@/%2$@.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
