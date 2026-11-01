@@ -404,8 +404,11 @@ private struct SKP07Iz: View {
                 Rectangle().fill(Color.rdlCizgi).frame(width: w, height: 1)
                 isaret(SKP07TurDefteri.renk(.vurgu)).offset(x: w * iz.tahmin - 1, y: -6)
                 isaret(SKP07TurDefteri.renk(.zarar)).offset(x: w * iz.gercek - 1, y: -6)
-                ForEach(Array(olcek.enumerated()), id: \.offset) { _, o in
-                    Text(verbatim: o.metin).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().fixedSize()
+                // d3 W1: kare 2 merdiveniyle aynı kural ve rol — dar alanda yalnız iki uç etiket (`eksenEtiketSecimi`), `.satir`.
+                let secili = SKP07Saf.eksenEtiketSecimi(adet: olcek.count, genislik: w, esik: SKDefterMerdiveni.uclarEsigi)
+                ForEach(secili, id: \.self) { i in
+                    let o = olcek[i]
+                    Text(verbatim: o.metin).rdlYazi(.satir).foregroundStyle(Color.rdlSoluk).skTekSatir().fixedSize()
                         .position(x: w * o.konum, y: normalizeHeight(10))
                 }
             }

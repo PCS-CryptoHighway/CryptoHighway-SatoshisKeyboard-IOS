@@ -99,6 +99,12 @@ struct P07TanimaProbe {
         bak("D14 hepsi canlı", SKP07Saf.defterCanli(defterVar: ["A", "B", "C"], sira: ["A", "B", "C"]))
         bak("D14 biri yok", !SKP07Saf.defterCanli(defterVar: ["A", "C"], sira: ["A", "B", "C"]))
         bak("D14 boş sıra", !SKP07Saf.defterCanli(defterVar: [], sira: []))
+        // d3 W1 · dar merdivende iki uç etiket
+        bak("D15 dar → uçlar", SKP07Saf.eksenEtiketSecimi(adet: 3, genislik: 110, esik: 160) == [0, 2])
+        bak("D15 geniş → hepsi", SKP07Saf.eksenEtiketSecimi(adet: 3, genislik: 300, esik: 160) == [0, 1, 2])
+        bak("D15 eşik dahil geniş", SKP07Saf.eksenEtiketSecimi(adet: 3, genislik: 160, esik: 160) == [0, 1, 2])
+        bak("D15 iki etiket hep iki", SKP07Saf.eksenEtiketSecimi(adet: 2, genislik: 50, esik: 160) == [0, 1])
+        bak("D15 boş", SKP07Saf.eksenEtiketSecimi(adet: 0, genislik: 50, esik: 160).isEmpty)
 
         // D11 · görünür durum çözümü (fikstür)
         guard CommandLine.arguments.count > 1,

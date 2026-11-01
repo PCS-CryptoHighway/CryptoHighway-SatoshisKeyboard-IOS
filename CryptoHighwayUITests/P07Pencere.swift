@@ -103,9 +103,17 @@ final class P07Pencere: XCTestCase {
     /// Sefer yoksa oynatıcının START'ına BİR KEZ. Biten seferden sonra yeni sefer AÇILMAZ (orkestra: tek sefer).
     private func seferHazir(_ app: XCUIApplication, _ on: String) -> Bool {
         if turTusu(app).waitForExistence(timeout: 3) || kilitTusu(app).exists { return true }
-        if tus(app, ["START A NEW CAMPAIGN", "YENİ SEFER BAŞLAT"]).exists {
-            olculemedi(app, "sefer bitmiş — yeni sefer açılmaz (orkestraya sor)", "\(on)-sefer-bitti")
-            return false
+        let yeni = tus(app, ["START A NEW CAMPAIGN", "YENİ SEFER BAŞLAT"])
+        if yeni.exists || goster(app, yeni) {
+            // Yalnız orkestra onayıyla (`SK_YENI_SEFER=1`) ve BİR KEZ: biten seferden sonra yeni sefer.
+            guard env["SK_YENI_SEFER"] == "1", yeni.isEnabled else {
+                olculemedi(app, "sefer bitmiş — yeni sefer açılmaz (orkestraya sor)", "\(on)-sefer-bitti")
+                return false
+            }
+            print("=== P07 YENİ sefer açılıyor (onaylı) \(Date()) ===")
+            yeni.tap()
+            sleep(8)
+            return turTusu(app).waitForExistence(timeout: 10) || kilitTusu(app).exists
         }
         let sefer = tus(app, ["START", "BAŞLAT"])
         guard goster(app, sefer), sefer.isEnabled else { olculemedi(app, "sefer tuşu yok", "\(on)-sefer-yok"); return false }

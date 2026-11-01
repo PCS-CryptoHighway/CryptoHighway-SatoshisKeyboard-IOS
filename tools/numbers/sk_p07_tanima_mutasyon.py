@@ -82,6 +82,18 @@ MUTANTLAR = [
      "        for (s, _) in tahminler {\n            guard let t = tahminler[s], merdiven.contains(t) else { return nil }"),
     ("D6 çift sembol kabul", MOD, "guard !sira.isEmpty, Set(sira).count == sira.count, !basamaklar.isEmpty", "guard !sira.isEmpty, !basamaklar.isEmpty"),
     ("D7 sıra sözlük sırası", MOD, "            sira.append(y)\n", "            sira.append(y)\n            sira.sort()\n"),
+    # ── d3 (pencere 2 bulguları) ──
+    ("W1a dar merdivende hepsi", PAR, "ForEach(secili.map { o.etiketler[$0] }, id: \\.yuzde) { e in", "ForEach(o.etiketler, id: \\.yuzde) { e in"),
+    ("W1b eşik ters", PAR, "        guard genislik < esik, adet > 2 else { return Array(0..<adet) }", "        guard genislik > esik, adet > 2 else { return Array(0..<adet) }"),
+    ("W1c uçlar yerine ilk iki", PAR, "        return [0, adet - 1]\n", "        return [0, 1]\n"),
+    ("W1d iz hep üç etiket", "CryptoHighway/SK/Train/SKP07Karnesi.swift",
+     "let secili = SKP07Saf.eksenEtiketSecimi(adet: olcek.count, genislik: w, esik: SKDefterMerdiveni.uclarEsigi)",
+     "let secili = Array(olcek.indices)"),
+    ("W1e iz rolü etiket", "CryptoHighway/SK/Train/SKP07Karnesi.swift", "Text(verbatim: o.metin).rdlYazi(.satir)", "Text(verbatim: o.metin).rdlYazi(.etiket)"),
+    ("N1a başlık ara hâlde de", PAR, "            VStack(spacing: normalizeHeight(6)) {\n                switch evre {\n",
+     "            VStack(spacing: normalizeHeight(6)) {\n                Text(verbatim: AppLocale.t(\"sk.train.p07.sayac\", value: \"SELLING INTO THE BOOK IN\"))\n                switch evre {\n"),
+    ("W2a kart saydam", PAR, "            .background(Color.rdlZemin, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))\n        }\n",
+     "        }\n"),
     # ── d2 (pencere 1 bulguları) ──
     ("B1a kilit sayacı yok", KAL, "            if let a = kilitAniMs {\n                SKP07SayacOrtusu(hedefMs: SKP07Saf.yerelHedefMs(kilitAniMs: a, kilitSn: k.kilitSn))\n            } else if",
      "            if false {\n                EmptyView()\n            } else if"),

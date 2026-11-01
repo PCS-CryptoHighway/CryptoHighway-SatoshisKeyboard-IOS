@@ -99,6 +99,13 @@ enum SKP07Saf {
         kilitAniMs + kilitSn * 1_000
     }
 
+    /// d3 W1: gösterilecek eksen etiketlerinin sırası — `genislik < esik` (dar) → yalnız ilk ve son; değilse hepsi.
+    static func eksenEtiketSecimi(adet: Int, genislik: Double, esik: Double) -> [Int] {
+        guard adet > 0 else { return [] }
+        guard genislik < esik, adet > 2 else { return Array(0..<adet) }
+        return [0, adet - 1]
+    }
+
     /// d2 B4: önizlemenin defter durumu → üst canlı rozeti (KARAR 97). Hepsi canlı → `canli`; biri yok → `cevrimdisi`.
     static func defterCanli(defterVar: Set<String>, sira: [String]) -> Bool {
         !sira.isEmpty && sira.allSatisfy { defterVar.contains($0) }
@@ -140,6 +147,8 @@ struct SKDefterMerdiveni: View {
     static var yukseklik: CGFloat { normalizeHeight(86) }
     /// Alt pay: ızgara etiketleri bu şeritte (pilot `pad = 12`).
     static var altPay: CGFloat { normalizeHeight(12) }
+    /// d3 W1: bu genişliğin altında yalnız uç etiketler (TR «%0,01 · %0,1 · %1» 110 pt sütunda üst üste biniyordu).
+    static var uclarEsigi: CGFloat { normalizeWidth(160) }
 
     private var basamaklar: [(yuzde: Double, x: Double)] { (olcek?.basamaklar ?? []).map { ($0.yuzde, $0.x) } }
 
@@ -179,7 +188,9 @@ struct SKDefterMerdiveni: View {
                         .padding(normalize(4))
                 }
                 if let o = olcek {
-                    ForEach(o.etiketler, id: \.yuzde) { e in
+                    // d3 W1: dar sütunda (üç parite yan yana) yalnız iki uç etiket — iki dilde aynı kural; geniş alanda hepsi.
+                    let secili = SKP07Saf.eksenEtiketSecimi(adet: o.etiketler.count, genislik: w, esik: Self.uclarEsigi)
+                    ForEach(secili.map { o.etiketler[$0] }, id: \.yuzde) { e in
                         Text(verbatim: SKP07Sunum.eksenEtiketi(e.yuzde, son: e.yuzde == o.etiketler.last?.yuzde, dil: AppLocale.paraDili))
                             .rdlYazi(.satir).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             .fixedSize()
@@ -285,10 +296,11 @@ struct SKP07SayacOrtusu: View {
         TimelineView(CountdownSchedule(deadline: nil)) { an in
             let evre = SKP07Saf.sayacEvresi(kalanMs: hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000)
             VStack(spacing: normalizeHeight(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p07.sayac", value: "SELLING INTO THE BOOK IN"))
-                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 switch evre {
                 case .sayiyor(let n):
+                    // d3 N1: «… IN» başlığı yalnız sayarken; ara hâlde «READING THE BOOK…» tek başına (asılı başlık yok).
+                    Text(verbatim: AppLocale.t("sk.train.p07.sayac", value: "SELLING INTO THE BOOK IN"))
+                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Text(verbatim: String(n)).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 case .okunuyor:
                     Text(verbatim: AppLocale.t("sk.train.p07.okunuyor", value: "READING THE BOOK…"))
@@ -300,6 +312,8 @@ struct SKP07SayacOrtusu: View {
             .padding(normalize(12))
             .frame(maxWidth: normalizeWidth(300))
             .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
+            // d3 W2: kart opak — arkadaki sütun yazıları (TAHMİN) sayaç satırına karışmasın (pilot `.sayac .kart`).
+            .background(Color.rdlZemin, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.rdlZemin.opacity(0.85))

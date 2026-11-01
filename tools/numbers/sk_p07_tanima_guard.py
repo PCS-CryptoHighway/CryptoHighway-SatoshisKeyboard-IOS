@@ -131,7 +131,7 @@ def main() -> int:
     for parca, neden in (
         ("let b = SKP07Saf.yer(x: n.x, y: n.y, genislik: w, yukseklik: h)", "merdiven noktası sunucunun yerleşiminden değil"),
         ("let yT = SKP07Saf.yer(x: 0, y: o.tutarY, genislik: w, yukseklik: h).y", "kesik çizgi sunucunun `tutarY`sinden değil"),
-        ("ForEach(o.etiketler, id: \\.yuzde) { e in", "eksen etiketleri sunucunun değil"),
+        ("ForEach(secili.map { o.etiketler[$0] }, id: \\.yuzde) { e in", "eksen etiketleri sunucunun değil"),
         ("if let t = tahmin, let tx = SKP07Saf.basamakX(t, basamaklar) {", "tahmin çizgisi sunucunun basamak x'inden değil"),
         ("noktalar: parite?.defter?.cizgi, olcek: olcek,", "merdiven sunucunun `cizgi`sinden değil"),
         ('guard let t = sabitler["TUTAR"]?.deger.sayi, t > 0,', "tutar ders sabitinden değil"),
@@ -175,6 +175,8 @@ def main() -> int:
         ("if !tahminAsamasi, let hedef = g.dolumEnErkenMs {\n                SKP07SayacOrtusu(hedefMs: hedef)", "sayaç sunucunun `dolumEnErkenMs`inden değil"),
         ('case .okunuyor:\n                    Text(verbatim: AppLocale.t("sk.train.p07.okunuyor"', "0'da ara hâl metni yok (§4 S5)"),
         ("guard kalanMs.isFinite, kalanMs > 0 else { return .okunuyor }", "sayaç 0'da donuyor"),
+        ('case .sayiyor(let n):\n                    // d3 N1: «… IN» başlığı yalnız sayarken; ara hâlde «READING THE BOOK…» tek başına (asılı başlık yok).\n'
+         '                    Text(verbatim: AppLocale.t("sk.train.p07.sayac"', "ara hâlde «SELLING INTO THE BOOK IN» başlığı asılı (d3 N1)"),
         ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor (d1 D1)"),
         # d2 B1: sunucu kilidi + KILIT_SN + dolumu tek istekte yapar → istek sürerken sayaç ders sabitiyle.
         ("if let a = kilitAniMs {\n                SKP07SayacOrtusu(hedefMs: SKP07Saf.yerelHedefMs(kilitAniMs: a, kilitSn: k.kilitSn))",
@@ -186,6 +188,9 @@ def main() -> int:
     ):
         if parca not in kal + par:
             y["P5"].append(neden)
+
+    if par.count('AppLocale.t("sk.train.p07.sayac"') != 1:
+        y["P5"].append("sayaç başlığı birden çok yerde — ara hâlde asılı kalabilir (d3 N1)")
 
     # P6 · ritim
     for parca, neden in (
@@ -224,9 +229,21 @@ def main() -> int:
         ("let tam = SKSayi.bps(yuzde * 100, dil: dil)\n        guard dil == .en else { return tam }", "TR eksen etiketi «%0,01» değil (d2 B2)"),
         ('let kisa = tam.hasPrefix("0.") ? String(tam.dropFirst()) : tam\n        return son ? kisa : String(kisa.dropLast())',
          "EN eksen etiketi «.01 · .1 · 1%» değil (d2 B2)"),
+        ("let secili = SKP07Saf.eksenEtiketSecimi(adet: o.etiketler.count, genislik: w, esik: Self.uclarEsigi)\n"
+         "                    ForEach(secili.map { o.etiketler[$0] }, id: \\.yuzde) { e in", "dar merdivende etiketlerin hepsi (d3 W1)"),
+        ("            .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))\n"
+         "            // d3 W2: kart opak", "sayaç kartı opak değil (d3 W2)"),
+        ("            .background(Color.rdlZemin, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))\n        }\n"
+         "        .frame(maxWidth: .infinity, maxHeight: .infinity)", "sayaç kartı opak değil (d3 W2)"),
     ):
         if parca not in par:
             y["P7"].append(neden)
+
+    # d3 W1 (orkestra): kare 4 izi de aynı uç-etiket kuralı ve rolle (kare 2 ile tek görünüş).
+    karnesi = (UYG / "SK/Train/SKP07Karnesi.swift").read_text(encoding="utf-8")
+    if ("let secili = SKP07Saf.eksenEtiketSecimi(adet: olcek.count, genislik: w, esik: SKDefterMerdiveni.uclarEsigi)" not in karnesi
+            or "Text(verbatim: o.metin).rdlYazi(.satir)" not in karnesi):
+        y["P7"].append("kare 4 izi uç-etiket kuralı / küçük rol dışında (d3 W1)")
 
     # P7 · derinlik çizimi
     m = re.search(r"struct SKDefterMerdiveni: View \{.*?\n\}\n", par, re.S)
