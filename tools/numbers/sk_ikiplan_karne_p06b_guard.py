@@ -23,7 +23,7 @@
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de; yeni karne anahtarlarında TR ≠ EN; RANGE TR
      «ARALIK» DEĞİL (KARAR 57: P06'da «ARALIK» = EVERY, `sk.train.yayma.aralik`).
   R  SUNUCU — `zamana-yayma.ts` `PlanSonucu` / `ZamanaYaymaSonucu` okunan alanları · `kalip.kayit.ts`
-     `zamanaYaymaEki.karne` (`plan` · `cumle` · `not`) · `sonuc.cumlesi.ts` `gap` = işaretsiz tutar ·
+     `zamanaYaymaEki.karne` (`plan` · `defterFarki` · `cumle` · `not`) · `defterFarki` = NET P1X farkı ve `gap` = onun mutlağı ·
      `plan` değer türü · P06 ortalama `fiyat` ondalik 2.
   V1 VAKUM — kaynaklar okunur, blok bulunur, swiftc koşar, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_ikiplan_karne_p06b_guard.py · Mutasyon: `sk_ikiplan_karne_p06b_mutasyon.py`.
@@ -73,28 +73,33 @@ BTC = dict(plan=dict(kalip="zamana-yayma", plan=dict(sembol="BTCUSDT", tutar=500
                      bitisFiyati=64000.5, dip=62100.4, tepe=66840.9, dipTepeYuzde=7.6336, onde="spread", fark=107.83,
                      planlar=dict(now=plan(64264.2, 0.077803, 4979.43, -2057, 500, -2557, 263.7, 0.41203, -163.95, 120.004, 283.954, 3.4845),
                                   spread=plan(62903.77, 0.0794866, 5087.3, 8730, 504, 8226, -1096.73, -1.71362, -54.92, 200, 254.92, 1.29))),
-           cumle=gap("parcaliOnde", 10783), netP1x=8226, puan=None)
+           defterFarki=dict(farkP1x=10783, onde="spread"), cumle=gap("parcaliOnde", 10783), netP1x=8226, puan=None)
 SOL = dict(plan=dict(kalip="zamana-yayma", plan=dict(sembol="SOLUSDT", tutar=1000, parca=4, aralik="1m", secim="now"),
                      bitisFiyati=181.4, dip=180.95, tepe=182.1, dipTepeYuzde=0.63553, onde=None, fark=-0.27,
                      planlar=dict(now=plan(181.2, 5.5188, 1001.1, 110, 100, 10, -0.2, -0.11025, -1.25, 0.004, 1.254, 0.13816),
                                   spread=plan(181.25, 5.51724, 1000.83, 83, 100, -17, -0.15, -0.08269, -0.8, 0.5, 1.3, 0.16578))),
-           cumle=gap("berabere", 27), netP1x=10, puan=None)
+           defterFarki=dict(farkP1x=-27, onde=None), cumle=gap("berabere", 27), netP1x=10, puan=None)
 ETH = dict(plan=dict(plan=dict(sembol="ETHUSDT", tutar=10000, parca=14, aralik="4h", secim="spread"), bitisFiyati=3412.0,
                      dip=3300.0, tepe=3420.5, dipTepeYuzde=3.6515, onde="now",
                      planlar=dict(now=plan(3303.3, 3.02728, 10329.08, 32908, 1000, 31908, -108.7, -3.18581, -9.97, 330.0, 339.97, 0.1),
                                   spread=plan(3360.1, 2.976, 10154.45, 15445, 1001, 14444, -51.9, -1.52111, -40.5, 155.0, 195.5, 1.82))),
-           cumle=[dict(anahtar="hepsiOnde", degerler=dict(gap=dict(tur="tutar", deger=17464, ondalik=2))), dict(anahtar="secimin", degerler={})])
+           defterFarki=dict(farkP1x=-17464, onde="now"), cumle=[dict(anahtar="hepsiOnde", degerler=dict(gap=dict(tur="tutar", deger=17464, ondalik=2))), dict(anahtar="secimin", degerler={})])
 # Denetim P06b Z2: GERÇEK vektör (Server `tests/sk/train/vektorler/p06.json` `vektorler[2]`, S3 SOL · $10.000 · 14 × 1m):
-# `pilot.ozet` → PlanSonucu alanları (planSonucu eşlemesi), `p1x` → brüt/ücret/net. `gap` bugün sunucunun kayan-nokta
-# farkından: usdP1x(|karne.d| 14.328…) = 1433 → «+$14.33», NET satırları ise −$42.78 / −$28.39 (fark $14.39) — denetim D1
-# (Server 542 S-P06 d1: gap P1X tabanından). D1 inince `gap` buraya vektörün yeni değeriyle (1439) yazılır; beklenen «+$14.39».
+# `pilot.ozet` → PlanSonucu alanları (planSonucu eşlemesi), `p1x` → brüt/ücret/net. S-P06 d1 (Server 53f947bd): başlık
+# defterden — `defterFarki.farkP1x` = spread.netP1x − now.netP1x = −2839 − (−4278) = 1439, `gap` = |1439| → «+$14.39»,
+# NET satırlarıyla aynı cent (d1 öncesi kayan-nokta 1433 «+$14.33»). Pilot kaydı `plan.fark` 14.328… olduğu gibi kalır.
 SOL3 = dict(plan=dict(plan=dict(sembol="SOLUSDT", tutar=10000, parca=14, aralik="1m", secim="spread"), bitisFiyati=118.58,
                       dip=118.58, tepe=118.97, dipTepeYuzde=0.328891887333449, onde="spread", fark=14.328055449061143,
                       planlar=dict(now=plan(119.08896999999999, 84.05480373203329, 9967.218626544507, -3278, 1000, -4278,
                                             0.5089699999999908, 0.4292207792207625, -42.78137345549294, 0, 42.78137345549294, 0.4292207792207625),
                                    spread=plan(118.91802320989885, 84.17563401917329, 9981.546681993568, -1845, 994, -2839,
                                                0.33802320989885004, 0.2850592088875503, -28.453318006431797, 0, 28.453318006431797, 0.2850592088875503))),
-            cumle=gap("parcaliOnde", 1433), netP1x=-2839, puan=None)
+            defterFarki=dict(farkP1x=1439, onde="spread"), cumle=gap("parcaliOnde", 1439), netP1x=-2839, puan=None)
+# d1 kenarı: pilot kaydı önde der (plan.onde spread), defter berabere der (|farkP1x| ≤ eşik) → başlık DEFTERİN.
+KENAR = dict(plan=dict(plan=dict(sembol="BTCUSDT", tutar=5000, parca=7, aralik="1d", secim="now"), bitisFiyati=64000.5,
+                       dip=62100.4, tepe=66840.9, dipTepeYuzde=7.6336, onde="spread",
+                       planlar=dict(now={}, spread={})),
+             defterFarki=dict(farkP1x=499, onde=None), cumle=gap("berabere", 499))
 EKSIK = dict(plan=dict(plan={}, planlar=dict(now={}, spread={}), onde="now"))
 
 GIRDI = {
@@ -106,6 +111,7 @@ GIRDI = {
         dict(dil="en", ucretOrani=0.001, karne=dict(netP1x=0, puan=None)),
         dict(dil="tr", ucretOrani=0.001, karne=BTC),
         dict(dil="en", ucretOrani=0.001, karne=SOL3),
+        dict(dil="en", ucretOrani=0.001, karne=KENAR),
     ],
     "fiyat": [[181.4, "en", 2], [181.4, "tr", 2], [-5000, "tr", 0], [84400.12, "en", 0], [0.5, "en", 2], [64000.5, "tr", 2]],
 }
@@ -187,8 +193,8 @@ BEKLENEN = {
                   ["GENİŞLİK", "$283,95", "metin", "$254,92", "metin"],
                   ["DİPTEN UZAK", "+%3,48", "metin", "+%1,29", "metin"]],
          "dipTepe": ["SEFER DİP–TEPE", "$62.100 – $66.841 · %7,63"], "secim": "PARÇALI", "secimAnahtari": "spread"},
-        # 7 · gerçek vektör S3 (Z2): fark sunucunun `gap`ı olduğu gibi (bugün 1433 → «+$14.33»; D1 sonrası 1439 → «+$14.39»)
-        {"rozet": "SOL · 14 × 1M", "ondeEtiketi": "AHEAD AT THE FINISH", "onde": ["SPREAD", "parcali"], "fark": "+$14.33",
+        # 7 · gerçek vektör S3 (Z2 · d1): başlık defterden — 1439 → «+$14.39» (NET −$42.78 / −$28.39 ile aynı cent)
+        {"rozet": "SOL · 14 × 1M", "ondeEtiketi": "AHEAD AT THE FINISH", "onde": ["SPREAD", "parcali"], "fark": "+$14.39",
          "alt": "on $10,000 · end price $118.58",
          "ust": [["AVG + FEE", "$119.09", "metin", "$118.92", "metin"],
                  ["SOL", "84.055", "metin", "84.176", "metin"],
@@ -203,6 +209,8 @@ BEKLENEN = {
                   ["RANGE", "$42.78", "metin", "$28.45", "metin"],
                   ["ABOVE CAMPAIGN LOW", "+0.43%", "metin", "+0.29%", "metin"]],
          "dipTepe": ["CAMPAIGN LOW–HIGH", "$118.58 – $118.97 · 0.33%"], "secim": "SPREAD", "secimAnahtari": "spread"},
+        # 8 · d1 kenarı: pilot kaydı `plan.onde` spread, defter berabere → BİTİŞ + «NEAR TIE $4.99» (defter kazanır)
+        {"ondeEtiketi": "AT THE FINISH", "onde": None, "fark": "NEAR TIE $4.99", "secim": "ALL NOW", "secimAnahtari": "now"},
     ],
     # `fiyat(_:dil:hane:)`: çağıranın hanesi (ETH/SOL $181,40 · P04 değme 0 hane) — eski 3 hane `$181.400` DEĞİL.
     "fiyat": ["$181.40", "$181,40", "-$5.000", "$84,400", "$0.50", "$64.000,50"],
@@ -288,6 +296,8 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
             and 'case .spread: return AppLocale.t("sk.train.ikiplan.parcali"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))),
         ("bicim `fiyat` sunucunun ondalik'ı", 'case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h)' in kay),
         ("karne SKIkiPlanTablosu'nu yeniden kullanır (iki bölüm)", k6y.count("SKIkiPlanTablosu(satirlar:") == 2 and "Grid(" not in k6y),
+        ("başlık ÖNDE defterden (defterFarki · eski karnede plan.onde)",
+         'if case .nesne(let df)? = k["defterFarki"] { onde = metin(df["onde"]) } else { onde = metin(s["onde"]) }' in k6y),
         ("PICK sütunu oyuncunun planı", "secim: k.secimAnahtari.flatMap(SKIkiPlan.init(rawValue:))" in k6y),
         ("not satırı `not[]` + ders şablonu", '(karne["not"]?.dizi ?? []).compactMap(SKCumleSatiri.init).compactMap { $0.metin(sablonlar) }' in k6y),
         ("LOW–HIGH veri rolü", "SKKotasyonSatiri(etiket: k.dipTepeEtiketi, deger: k.dipTepe, degerRengi: .rdlVeri)" in k6y),
@@ -353,10 +363,17 @@ def sunucu(yasa: dict[str, list[str]]) -> None:
     if "plan: { sembol: r.sym, tutar: r.amount, parca: r.n, aralik: r.iv, secim: r.pick }" not in zy:
         yasa["R"].append("ZamanaYaymaSonucu.plan (sembol · tutar · parca · aralik · secim) yok")
     ek = re.search(r"const zamanaYaymaEki: KalipEki = \{(.*?)\n\};", kay, re.S)
-    if not ek or not re.search(r"return \{ plan: plan\.sonuc, netP1x: plan\.netP1x, cumle: zamanaYaymaCumleleri\([^)]*\), not: zamanaYaymaKarneNotu\(\)", ek.group(1)):
-        yasa["R"].append("zamanaYaymaEki.karne {plan · cumle · not} yok")
-    if "const gap = d('tutar', usdP1x(Math.abs(r.fark)), 2);" not in cum:
-        yasa["R"].append("cümle `gap` işaretsiz tutar P1X değil")
+    if not ek or not re.search(r"return \{ plan: plan\.sonuc, netP1x: plan\.netP1x, defterFarki: zamanaYaymaDefterFarki\(sonuc\), "
+                               r"cumle: zamanaYaymaCumleleri\(sonuc\), not: zamanaYaymaKarneNotu\(\)", ek.group(1)):
+        yasa["R"].append("zamanaYaymaEki.karne {plan · defterFarki · cumle · not} yok")
+    # S-P06 d1: başlık farkı ve cümle `gap`ı AYNI defter farkından (NET satırlarıyla aynı cent).
+    df = re.search(r"export function zamanaYaymaDefterFarki\([^{]*\{ farkP1x: number; onde: 'now' \| 'spread' \| null \} \{(.*?)\n\}", cum, re.S)
+    if not df or "const farkP1x = r.planlar.spread.netP1x - r.planlar.now.netP1x;" not in df.group(1):
+        yasa["R"].append("defterFarki {farkP1x · onde} NET P1X farkından değil")
+    zc = re.search(r"export function zamanaYaymaCumleleri\(.*?\n\}", cum, re.S)
+    if not zc or "const { farkP1x, onde } = zamanaYaymaDefterFarki(r);" not in zc.group(0) \
+            or "const gap = d('tutar', Math.abs(farkP1x), 2);" not in zc.group(0):
+        yasa["R"].append("cümle `gap` = |defterFarki.farkP1x| (işaretsiz tutar P1X) değil")
     if "const planDegeri = (p: 'now' | 'spread'): CumleDegeri => ({ tur: 'plan', deger: p, ondalik: 0 });" not in cum:
         yasa["R"].append("cümle `plan` değer türü yok")
     if "aS: d('fiyat', B.ort, 2)" not in cum or "aA: d('fiyat', A.ort, 2)" not in cum:

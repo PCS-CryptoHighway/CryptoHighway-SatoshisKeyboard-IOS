@@ -58,6 +58,9 @@ MUTANTLAR = [
     ("M19 seçim yok sayılır", K6, 'let secim = metin(karar["secim"])', "let secim: String? = nil"),
     ("M20 plan yokken boş karne", K6, 'guard case .nesne(let s)? = k["plan"], case .nesne(let planlar)? = s["planlar"] else { return nil }',
      'let s: [String: SKHamJSON] = { if case .nesne(let o)? = k["plan"] { return o }; return [:] }()\n        let planlar: [String: SKHamJSON] = { if case .nesne(let o)? = s["planlar"] { return o }; return [:] }()'),
+    ("M35 başlık pilot kaydından (defter değil, S-P06 d1)", K6,
+     'if case .nesne(let df)? = k["defterFarki"] { onde = metin(df["onde"]) } else { onde = metin(s["onde"]) }',
+     'onde = metin(s["onde"])'),
     # ── kablo ──
     ("M21 P06 karnesi bağlı değil", KK, '        case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)\n', ""),
     ("M22 varMi P06 yok", KK, '["P01", "P02", "P03", "P05", "P06"].contains(dersId)', '["P01", "P02", "P03", "P05"].contains(dersId)'),

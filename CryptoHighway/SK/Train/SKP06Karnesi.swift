@@ -18,8 +18,9 @@
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1) ════════════════════
 //  Her sayı sunucunun karnesinden (`karne.plan` = `ZamanaYaymaSonucu`): brüt/ücret/net P1X (defterle aynı
-//  birim), öteki $ alanları olduğu gibi. Fark büyüklüğü sunucunun cümle değeri `gap` (işaretsiz P1X;
-//  istemci `abs` almaz). Burada yalnız birim çevirisi (P1X → $, oran → baz puan) ve biçim; alan yoksa «—».
+//  birim), öteki $ alanları olduğu gibi. Başlıkta ÖNDE olan karnenin `defterFarki.onde`si (S-P06 d1: NET
+//  satırlarıyla aynı cent; alanı olmayan eski karnede `plan.onde`); fark büyüklüğü sunucunun cümle değeri
+//  `gap` = |`defterFarki.farkP1x`| (işaretsiz P1X, aynı kaynak; istemci `abs` almaz). Burada yalnız birim çevirisi (P1X → $, oran → baz puan) ve biçim; alan yoksa «—».
 //  Adet hanesi pilotun sembol tablosu (`SYMS.q`, :327) — sunucuda alanı yok, biçim kuralıdır.
 //
 //  ═══ SAF KATMAN ═════════════════════════════════════════════════════════════
@@ -110,7 +111,9 @@ enum SKIkiPlanKarneSunum {
         let sembol = metin(karar["sembol"]) ?? ""
         let a = nesne(planlar["now"])
         let b = nesne(planlar["spread"])
-        let onde = metin(s["onde"])
+        // S-P06 d1: önde olan defterden (`defterFarki`); alanı olmayan eski karnede pilot kaydı `plan.onde`.
+        let onde: String?
+        if case .nesne(let df)? = k["defterFarki"] { onde = metin(df["onde"]) } else { onde = metin(s["onde"]) }
         let ondeAdi = planAdi(onde, soz)
         let gap = farkP1x(k["cumle"])
         // Önde plan varken `gap` > berabere eşiği → `pnl` `+$` basar (pilot `+CK.usd`); berabere «NEAR TIE $x».
