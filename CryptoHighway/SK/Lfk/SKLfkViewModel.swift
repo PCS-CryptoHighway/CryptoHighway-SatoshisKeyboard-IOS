@@ -499,8 +499,8 @@ final class SKLfkViewModel {
                 await defteriOku(e.id)
             } catch {
                 let h = SKLfkHatasi.sinifla(error)
-                // Ağ düştüyse deneme sunucuda olmuş olabilir → kimlik KALIR (aynı cevap, ikinci bedel yok).
-                if h != .ulasilamadi { bekleyenDeneme = nil }
+                // Ağ düştüyse deneme sunucuda olmuş olabilir, 429'da işlenmedi → kimlik KALIR (aynı cevap, ikinci bedel yok).
+                if h != .ulasilamadi, h != .sinirli { bekleyenDeneme = nil }
                 SFXManager.shared.haptic(.warning)
                 // «… · eşya tazelendi» ancak tazeleme bittikten sonra ekrana düşer (onay 118 K-1).
                 if h.esyaTazelenir { await yenile() }

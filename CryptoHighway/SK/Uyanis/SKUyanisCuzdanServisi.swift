@@ -199,6 +199,8 @@ enum SKCuzdanHatasi: Error, Equatable {
     case modulKapali           // 404 (bayrak) · Firebase oturumu yok
     case hesapGerekli          // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi           // ağ, çözümleme, bilinmeyen
+    case sinirli               // 429 — sunucu sınırladı (`SKIstekReddiSatiri`)
+    case istekReddi            // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97)
 
     var metinAnahtari: String {
         switch self {
@@ -209,13 +211,20 @@ enum SKCuzdanHatasi: Error, Equatable {
         case .modulKapali: return "uyanis.cuzdan.kapali"
         case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "uyanis.strike.hata.ag"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
     }
 
     /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
     /// (`sk.paket.hata.hesap`, Localizable — SKUyanis tablosunda değil; Blok 210).
     var metin: String {
-        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(metinAnahtari)
+        switch self {
+        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin      // Localizable (SKUyanis tablosunda değil)
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        default: return SKUyanisMetin.t(metinAnahtari)
+        }
     }
 
     static func sinifla(_ e: Error) -> SKCuzdanHatasi {
@@ -225,6 +234,8 @@ enum SKCuzdanHatasi: Error, Equatable {
             case (409, "EMAIL_TAKEN"): return .epostaAlinmis
             case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
             case (404, _): return .modulKapali
+            case (429, _): return .sinirli
+            case (400...499, _): return .istekReddi
             default: return .ulasilamadi
             }
         }

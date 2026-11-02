@@ -304,9 +304,9 @@ private struct SKLaserKaplama: View {
                 SKYuzeyDurumu(metin: SKLfkMetin.t("laser.void"), renk: .rdlAmber)
                 tuslar
             case .gonderilemedi(let h):
-                SKYuzeyDurumu(metin: SKLfkMetin.t(h == .ulasilamadi || h == .hesapGerekli || h == .modulKapali
-                                                  ? "laser.unsent" : h.metinAnahtari), renk: .rdlAmber)
-                if h == .ulasilamadi || h == .hesapGerekli || h == .modulKapali {
+                SKYuzeyDurumu(metin: h == .ulasilamadi || h == .hesapGerekli || h == .modulKapali
+                                                  ? SKLfkMetin.t("laser.unsent") : h.metin, renk: .rdlAmber)
+                if h == .ulasilamadi || h == .hesapGerekli || h == .modulKapali || h == .sinirli {
                     SKAksiyonTusu(etiket: SKLfkMetin.t("laser.resend"), bicim: .birincil,
                                   boy: .esnek(asgariYukseklik: 40)) { vm.gonder() }
                 } else {

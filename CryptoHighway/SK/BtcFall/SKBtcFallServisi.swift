@@ -75,6 +75,10 @@ enum SKBtcFallHata: Equatable {
     case bicim
     /// Ağ · 5xx · adres yok.
     case ulasilamadi
+    /// 429 — sunucu sınırladı; bitiş aynı koşu kimliğiyle yeniden gönderilir (SEND AGAIN).
+    case sinirli
+    /// Öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97: «OFFLINE» yalan olur); satır `SKIstekReddiSatiri`.
+    case istekReddi
 
     static func sinifla(_ e: Error) -> SKBtcFallHata {
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
@@ -83,6 +87,8 @@ enum SKBtcFallHata: Equatable {
         case (400, _): return .bicim
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (404, _), (403, _), (409, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

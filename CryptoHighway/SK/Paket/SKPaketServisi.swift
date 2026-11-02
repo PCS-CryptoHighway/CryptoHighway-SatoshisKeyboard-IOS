@@ -333,6 +333,8 @@ enum SKPaketHatasi: Error, Equatable {
     case hesapGerekli              // 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED · 401 (Blok 210)
     case modulKapali               // 404 (bayrak kapalı)
     case ulasilamadi               // ağ, çözümleme, bilinmeyen
+    case sinirli                   // 429 — sunucu sınırladı; açılış kimliği KALIR (kesin değil, istek işlenmedi)
+    case istekReddi                // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); kesin cevap
 
     /// Oyuncuya tek satır — anahtar EN+TR tablosunda.
     var metin: String {
@@ -349,11 +351,13 @@ enum SKPaketHatasi: Error, Equatable {
         case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are not open on this server yet.")
         case .ulasilamadi: return AppLocale.t("sk.paket.hata.ag", value: "Server unreachable. Nothing was charged.")
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi: return SKIstekReddiSatiri.metin
         }
     }
 
-    /// Kesin cevap mı — kesinse bekleyen `openingId` düşer.
-    var kesin: Bool { self != .ulasilamadi }
+    /// Kesin cevap mı — kesinse bekleyen `openingId` düşer. 429'da istek İŞLENMEDİ: kimlik kalır, aynı kimlikle yeniden.
+    var kesin: Bool { self != .ulasilamadi && self != .sinirli }
 
     /// Katalog bayatladı mı — sunucu "bu para/hediye artık yok" dediyse liste
     /// yeniden okunur (sütun ya da hediye düğmesi kendiliğinden kalkar).
@@ -386,6 +390,8 @@ enum SKPaketHatasi: Error, Equatable {
             case (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"), (401, _): return .hesapGerekli
             case (404, "OPENING_NOT_FOUND"): return .geriAlimKapali
             case (404, _): return .modulKapali
+            case (429, _): return .sinirli
+            case (400...499, _): return .istekReddi
             default: return .ulasilamadi
             }
         }

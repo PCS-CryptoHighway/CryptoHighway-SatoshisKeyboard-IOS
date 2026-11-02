@@ -70,6 +70,8 @@ struct SKBtcFallKatmanlari: View {
         case .modulKapali?: return SKM3KokDurumu.kapali.metin
         case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
         case .ulasilamadi?, .bicim?, .zatenBitti?: return SKM3KokDurumu.offline.metin
+        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi?: return SKIstekReddiSatiri.metin
         case nil: break
         }
         if !SKM3Istemci.istenebilir { return SKM3Istemci.oturumsuz ? SKM3KokDurumu.hesap.metin : SKM3KokDurumu.offline.metin }
@@ -117,7 +119,8 @@ struct SKBtcFallKatmanlari: View {
         }
         dogrulamaSatiri
         if oyun.asama == .bitti {
-            if oyun.bitisHatasi == .ulasilamadi || oyun.bitisHatasi == .modulKapali || oyun.bitisHatasi == .hesapGerekli {
+            if oyun.bitisHatasi == .ulasilamadi || oyun.bitisHatasi == .modulKapali || oyun.bitisHatasi == .hesapGerekli
+                || oyun.bitisHatasi == .sinirli {   // 429: istek işlenmedi, aynı koşu kimliğiyle yeniden
                 SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.verify.retry"), bicim: .birincil,
                               boy: .sabit(genislik: 180, yukseklik: 44)) {
                     oyun.bitisiYenidenGonder()
@@ -137,6 +140,17 @@ struct SKBtcFallKatmanlari: View {
         if !oyun.defterVar { return "" }
         if oyun.disariDustu { return SKBtcFallMetin.t("btcfall.over.out") }
         return SKBtcFallMetin.t(oyun.oyuncuBitirdi ? "btcfall.over.quit" : "btcfall.over.sensor")
+    }
+
+    /// Gönderilemeyen bitişin satırı: kök hâlleri (hesap · kapalı · OFFLINE) ve dürüst 4xx (KARAR 97; `SKIstekReddiSatiri`).
+    private func bitisHatasiMetni(_ h: SKBtcFallHata?) -> String {
+        switch h {
+        case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
+        case .modulKapali?: return SKM3KokDurumu.kapali.metin
+        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi?: return SKIstekReddiSatiri.metin
+        case .ulasilamadi?, .bicim?, .zatenBitti?, nil: return SKM3KokDurumu.offline.metin
+        }
     }
 
     /// Skoru kim saydı — sunucunun denetimi (notu §4.4 · D2).
@@ -159,8 +173,7 @@ struct SKBtcFallKatmanlari: View {
                 SKYuzeyDurumu(metin: SKBtcFallMetin.t("btcfall.verify.format"), renk: .rdlZarar)
             case (_, nil, _?):
                 SKRozet(metin: SKBtcFallMetin.t("btcfall.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),
-                              renk: .rdlZarar)
+                SKYuzeyDurumu(metin: bitisHatasiMetni(oyun.bitisHatasi), renk: .rdlZarar)
             default:
                 EmptyView()
             }

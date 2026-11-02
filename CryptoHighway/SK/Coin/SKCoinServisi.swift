@@ -58,6 +58,8 @@ enum SKKasaHatasi: Error, Equatable {
     case kapali                // 404 bayrak
     case hesapGerekli          // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi           // ağ / bilinmeyen
+    case sinirli               // 429 — sunucu sınırladı; takas alınmadı (`SKIstekReddiSatiri`)
+    case istekReddi            // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); takas alınmadı
 
     var metinAnahtari: String {
         switch self {
@@ -74,13 +76,20 @@ enum SKKasaHatasi: Error, Equatable {
         case .kapali: return "coin.kasa.kapali"
         case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "coin.kasa.hata.ag"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
     }
 
     /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
     /// (`sk.paket.hata.hesap`, Localizable — SKCoin tablosunda değil; Blok 210).
     var metin: String {
-        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKCoinMetin.t(metinAnahtari)
+        switch self {
+        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin      // Localizable (SKCoin tablosunda değil)
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        default: return SKCoinMetin.t(metinAnahtari)
+        }
     }
 
     static func sinifla(_ e: Error) -> SKKasaHatasi {
@@ -98,6 +107,8 @@ enum SKKasaHatasi: Error, Equatable {
         case (400, _): return .adetBicimsiz
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (404, _): return .kapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

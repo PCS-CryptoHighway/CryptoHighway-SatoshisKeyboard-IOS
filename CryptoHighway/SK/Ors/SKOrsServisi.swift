@@ -227,6 +227,10 @@ enum SKOrsDurumu: Equatable {
     case modulKapali
     /// 409 `ACCOUNT_REQUIRED` — h.34: bağlanmamış hesapta reforge yok.
     case hesapGerekli
+    /// 429 — sunucu sınırladı (Server iki kalkanı da 429 döner); satır `SKIstekReddiSatiri`.
+    case sinirli
+    /// Öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97: «OFFLINE» yalan olur).
+    case istekReddi
     case hazir
 
     var metinAnahtari: String? {
@@ -236,6 +240,8 @@ enum SKOrsDurumu: Equatable {
         case .oturumYok: return "sk.ors.durum.hesap"   // KARAR 93: yerel oturum yok = hesap hâli, tek söz
         case .modulKapali: return "sk.ors.durum.kapali"
         case .hesapGerekli: return "sk.ors.durum.hesap"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar     // Localizable (`AppLocale.t`)
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
     }
 
@@ -244,6 +250,8 @@ enum SKOrsDurumu: Equatable {
             switch (status, api.backendCode) {
             case (404, _): return .modulKapali
             case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
+            case (429, _): return .sinirli
+            case (400...499, _): return .istekReddi
             default: return .offline
             }
         }
@@ -260,11 +268,15 @@ enum SKOrsVurusHatasi: Error, Equatable {
     case ulasilamadi        // ağ — aynı strikeId ile yeniden denenebilir
     case kapali             // 404 bayrak
     case hesapGerekli       // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
+    case sinirli            // 429 — sunucu sınırladı; aynı strikeId ile yeniden denenir (bedel kesilmedi)
+    case istekReddi         // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); bedel kesilmedi
 
     var metinAnahtari: String {
         switch self {
         case .engel(let kod, _): return SKOrsEngelMetni.anahtar(kod)
         case .ulasilamadi: return "sk.ors.hata.ag"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         case .kapali: return "sk.ors.durum.kapali"
         case .hesapGerekli: return "sk.ors.durum.hesap"
         }
@@ -275,7 +287,7 @@ enum SKOrsVurusHatasi: Error, Equatable {
     var metin: String {
         switch self {
         case .engel(let kod, let sunucu): return SKOrsEngelMetni.metin(kod: kod, sunucu: sunucu)
-        case .ulasilamadi, .kapali, .hesapGerekli: return AppLocale.t(metinAnahtari)
+        case .ulasilamadi, .kapali, .hesapGerekli, .sinirli, .istekReddi: return AppLocale.t(metinAnahtari)
         }
     }
 
@@ -297,6 +309,8 @@ enum SKOrsVurusHatasi: Error, Equatable {
             case 400: return .engel(kod)                       // INVALID_STRIKE_ID (istemci kusuru; genel satır)
             case 401: return .hesapGerekli
             case 404: return .kapali
+            case 429: return .sinirli
+            case 400...499: return .istekReddi
             default: return .ulasilamadi
             }
         }
@@ -405,7 +419,7 @@ final class SKOrsServisi {
         } catch {
             let h = SKOrsVurusHatasi.sinifla(error)
             // Ağ düştüyse vuruş sunucuda olmuş olabilir → kimlik KALIR (aynı cevap).
-            if h != .ulasilamadi { bekleyenVurus = nil }
+            if h != .ulasilamadi, h != .sinirli { bekleyenVurus = nil }   // 429: işlenmedi, aynı strikeId kalır
             return .failure(h)
         }
     }

@@ -453,6 +453,8 @@ enum SKPiyasaHatasi: Error, Equatable {
     case modulKapali        // 404 (kodsuz)
     case hesapGerekli       // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi
+    case sinirli            // 429 — sunucu sınırladı (`SKIstekReddiSatiri`; cümle ailesi, BÜYÜK HARF değil — KUYRUK)
+    case istekReddi         // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97)
 
     /// Tek satır dürüst metin (EN + TR); anahtar `sk.m3.piyasa.hata.*`.
     var metin: String {
@@ -474,6 +476,8 @@ enum SKPiyasaHatasi: Error, Equatable {
         case .modulKapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .ulasilamadi: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi: return SKIstekReddiSatiri.metin
         }
     }
 
@@ -498,6 +502,8 @@ enum SKPiyasaHatasi: Error, Equatable {
              (404, "ORDER_NOT_FOUND"), (404, "POSITION_NOT_FOUND"): return .bulunamadi
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

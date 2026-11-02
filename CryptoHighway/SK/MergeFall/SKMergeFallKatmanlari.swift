@@ -82,6 +82,8 @@ struct SKMergeFallKatmanlari: View {
         case .modulKapali?: return SKM3KokDurumu.kapali.metin
         case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
         case .ulasilamadi?: return SKM3KokDurumu.offline.metin
+        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi?: return SKIstekReddiSatiri.metin
         case nil: break
         }
         if !SKM3Istemci.istenebilir || oyun.baglanti == .offline {
@@ -138,6 +140,17 @@ struct SKMergeFallKatmanlari: View {
         }
     }
 
+    /// Gönderilemeyen bitişin satırı: kök hâlleri (hesap · kapalı · OFFLINE) ve dürüst 4xx (KARAR 97; `SKIstekReddiSatiri`).
+    private func bitisHatasiMetni(_ h: SKMfHata?) -> String {
+        switch h {
+        case .hesapGerekli?: return SKM3KokDurumu.hesap.metin
+        case .modulKapali?: return SKM3KokDurumu.kapali.metin
+        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi?: return SKIstekReddiSatiri.metin
+        case .ulasilamadi?, .piyasaYok?, nil: return SKM3KokDurumu.offline.metin
+        }
+    }
+
     /// Skoru kim saydı — sunucunun replay'i (notu §4.6 · D2).
     @ViewBuilder
     private var dogrulamaSatiri: some View {
@@ -156,8 +169,7 @@ struct SKMergeFallKatmanlari: View {
                 }
             case (_, nil, _?):
                 SKRozet(metin: SKMergeFallMetin.t("mf.verify.unsent"), renk: .rdlZarar)
-                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),
-                              renk: .rdlZarar)
+                SKYuzeyDurumu(metin: bitisHatasiMetni(oyun.bitisHatasi), renk: .rdlZarar)
             default:
                 EmptyView()
             }

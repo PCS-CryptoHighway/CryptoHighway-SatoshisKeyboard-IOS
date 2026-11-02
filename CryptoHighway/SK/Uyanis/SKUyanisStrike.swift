@@ -58,7 +58,7 @@ struct SKUyanisStrikeTeklifi: View {
             return VStack(spacing: normalize(12)) {
                 // Önceki deneme neden geri döndü (fiyat yok, ağ yok) — sonuç uydurulmaz.
                 if let not = akis.strikeNotu {
-                    Text(not == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(not.metinAnahtari))
+                    Text(verbatim: not.metin)
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlZarar)
                         .multilineTextAlignment(.center)

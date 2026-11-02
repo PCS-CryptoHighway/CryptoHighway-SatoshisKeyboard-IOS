@@ -55,6 +55,21 @@ enum SKM3KokDurumu {
     }
 }
 
+/// Dürüst 4xx satırı (KARAR 97 · dürüst 4xx satırı nöbeti `sk_4xx_satiri`, 2026-11-02): sunucuya ULAŞILDI, isteği
+/// kabul etmedi — «OFFLINE» ya da «ulaşılamadı» demek yalan olur. Yeni anahtar yok: katalogdaki `errors.http.badRequest`
+/// (öteki 4xx) ve `errors.backend.rateLimited` (429 — Server `app.ts` iki kalkanı da 429 döner: `networkShieldLimiter` ·
+/// `authenticatedUserLimiter`; her uç alabilir), EN+TR. Train/Terminal (`SKTrainHatasi` · `SKTerminalHatasi`) aynı
+/// anahtarları taşır; modül hataları (`SKLfkHatasi` … `SKEventHatasi`) satırı BURADAN okur (rol kuralı: aynı rol, tek
+/// kaynak). Kök hâli ailesi (`sk.m3.durum.*`, BÜYÜK HARF) bu satırı taşımaz: `sk.m3.durum.istekReddi` gelene dek kapılı.
+enum SKIstekReddiSatiri {
+    static let anahtar = "errors.http.badRequest"
+    static let sinirliAnahtar = "errors.backend.rateLimited"
+    /// Öteki 4xx (405 · 418 · 422 · tanınmayan kodlu 400/403/409 …): sunucu reddetti, bir şey değişmedi.
+    static var metin: String { AppLocale.t(anahtar, value: "Invalid request") }
+    /// 429: sunucu sınırladı; istek İŞLENMEDİ — bekleyen kimlik (deneme · açılış · vuruş) KALIR, aynı kimlikle yeniden.
+    static var sinirliMetin: String { AppLocale.t(sinirliAnahtar, value: "Too many attempts. Give it a minute and try again.") }
+}
+
 struct SKM3KokIskeleti: View {
     /// Başlığın dil anahtarı — çipin kendi anahtarı (`sk.cip.*`/`sk.cekmece.*`),
     /// ikinci bir ad doğmaz.

@@ -137,6 +137,8 @@ enum SKEventHatasi: Error, Equatable {
     case modulKapali    // 404 (bayrak)
     case hesapGerekli   // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 210)
     case ulasilamadi
+    case sinirli        // 429 — sunucu sınırladı (`SKIstekReddiSatiri`)
+    case istekReddi     // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97)
 
     var metinAnahtari: (String, String) {
         switch self {
@@ -147,6 +149,8 @@ enum SKEventHatasi: Error, Equatable {
         case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         case .hesapGerekli: return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
+        case .sinirli:     return (SKIstekReddiSatiri.sinirliAnahtar, "Too many attempts. Give it a minute and try again.")
+        case .istekReddi:  return (SKIstekReddiSatiri.anahtar, "Invalid request")
         }
     }
 
@@ -159,6 +163,8 @@ enum SKEventHatasi: Error, Equatable {
         case (409, "PRICE_OFFLINE"): return .fiyatYok
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

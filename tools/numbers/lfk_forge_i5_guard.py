@@ -31,8 +31,9 @@
   A1 DENEME KİMLİĞİ — `SKLfkViewModel.demirci(` kimliği bekleyen denemeden
      yeniden kullanır (`bekleyenDeneme?.anahtar == anahtar ? … : UUID()`), servise
      bu kimliği yollar; `bekleyenDeneme = nil` tam iki yerde: başarıda ve
-     `if h != .ulasilamadi { … }` içinde (ağ düşünce kimlik KALIR, başka her
-     hatada sıfırlanır → sonsuz yeniden deneme yok).
+     `if h != .ulasilamadi, h != .sinirli { … }` içinde (ağ düşünce ya da 429'da —
+     istek işlenmedi, 4xx-satiri-2 — kimlik KALIR, başka her hatada sıfırlanır →
+     sonsuz yeniden deneme yok).
   K1 «TAZELENDİ» DOĞRU (onay 118 K-1) — `metinAnahtari`nda `lfk.error.attempt`a
      («… · eşya tazelendi») bağlı HER case `esyaTazelenir`de `true` döner; ve
      `demirci(` catch'inde `if h.esyaTazelenir { await yenile() }` satırı
@@ -325,11 +326,11 @@ def main() -> int:
         if not re.search(r"deneme:\s*deneme\b", d):
             bulgu.append("A1 servise yeniden kullanılan kimlik (deneme: deneme) yollanmıyor")
         sifir = len(re.findall(r"bekleyenDeneme = nil", d))
-        kosullu = re.search(r"if (\w+) != \.ulasilamadi \{ bekleyenDeneme = nil \}", d)
+        kosullu = re.search(r"if (\w+) != \.ulasilamadi, \1 != \.sinirli \{ bekleyenDeneme = nil \}", d)
         i_catch = d.find("} catch")
         i_basari = d.find("bekleyenDeneme = nil")
         if sifir != 2 or not kosullu:
-            bulgu.append(f"A1 bekleyenDeneme = nil {sifir} yerde (2: başarı + `if h != .ulasilamadi`)")
+            bulgu.append(f"A1 bekleyenDeneme = nil {sifir} yerde (2: başarı + `if h != .ulasilamadi, h != .sinirli`)")
         elif not (0 <= i_basari < i_catch < kosullu.start()):
             bulgu.append("A1 başarıdaki sıfırlama catch'ten önce değil")
     # K1 — «tazelendi» diyen her yol gerçekten tazeler, cümle tazelemeden sonra

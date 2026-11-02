@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02)
+MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 · 4xx-satiri-2 ile SK geneli)
 
   M1  D · terminal 4xx yine «ulaşılamadı» (dal söküldü — P09 penceresinin hâli)
   M2  D · terminal 429 yine «ulaşılamadı»
@@ -12,6 +12,18 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02)
   M8  K · P01 önizleme reddi «çevrimdışı»
   M9  D · 403 ACCOUNT_LINK_REQUIRED 4xx dalına kayar (tanınan kod kaybolur)
   M10 K · Terminal grafiği (`SKFiyatGrafigi`) reddedilen isteği yeniden sorar (iniş d1 K1)
+  ── 4xx-satiri-2 ──
+  M11–M25 K2 · modül sınıflandırıcısında 4xx dalı söküldü (BtcFall · LFK · Arcade · Strike · Cüzdan · Örs durum · Örs vuruş ·
+          Caravan · Paket · MergeFall · Coin · Piyasa · Seri · Arena · Events) — her biri yine «ulaşılamadı»/OFFLINE
+  M26 K2 · Coin yalnız 429 dalı söküldü (429 «geçersiz istek» olur)
+  M27 K2 · tek kaynak satırı `sk.m3.durum.offline`a kaydı (bütün modüller OFFLINE der)
+  M28 K2 · Uyanış tüketicisi anahtarı modül tablosundan çözer (Localizable anahtarı ham döner)
+  M29 K2 · Paket 429'da açılış kimliğini düşürür (ikinci kimlik = ikinci bedel riski)
+  M30 K2 · tanınan kod kayar: Coin `(400, _) → .adetBicimsiz` söküldü (400 `istekReddi`ye yutulur)
+  M31 K2 · listeye yazılmadan yeni sınıflandırıcı doğdu (`SKYeniHata.sinifla`)
+  M32 K2 · BtcFall gönderilemeyen bitiş satırı eski üçlüye döndü (4xx OFFLINE)
+  M33 K2 · LFK 429'da deneme kimliğini düşürür
+  M34 K2 · kapılı sınıflandırıcı (`SKTahtaHali`) kapıyı aşıp `istekReddi` yazdı ama listeye taşınmadı
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -32,8 +44,29 @@ GRF = "CryptoHighway/SK/Train/SKTrainGrafigi.swift"
 FGR = "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
 P05 = "CryptoHighway/SK/Train/SKP05Parcalari.swift"
 P01 = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
-DOSYALAR = ("CryptoHighway/SK/Train", "CryptoHighway/SK/Terminal", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
+KOKISK = "CryptoHighway/SK/Ekranlar/SKM3KokIskeleti.swift"
+DOSYALAR = ("CryptoHighway/SK", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
             "tools/numbers/sk_4xx_satiri_guard.py", "tools/numbers/sk_4xx_satiri_probe.swift", "tools/numbers/sk_defter_sunum_534_guard.py")
+
+DAL8 = "        case (429, _): return .sinirli\n        case (400...499, _): return .istekReddi\n"
+DAL12 = "            case (429, _): return .sinirli\n            case (400...499, _): return .istekReddi\n"
+MODUL = (
+    ("M11 BtcFall", "CryptoHighway/SK/BtcFall/SKBtcFallServisi.swift", DAL8),
+    ("M12 LFK", "CryptoHighway/SK/Lfk/SKLfkService.swift", DAL8),
+    ("M13 Arcade", "CryptoHighway/SK/Uyanis/SKUyanisArcadeServisi.swift", DAL8),
+    ("M14 Strike", "CryptoHighway/SK/Uyanis/SKUyanisStrikeServisi.swift", DAL8),
+    ("M15 Cüzdan", "CryptoHighway/SK/Uyanis/SKUyanisCuzdanServisi.swift", DAL12),
+    ("M16 Örs durum", "CryptoHighway/SK/Ors/SKOrsServisi.swift", DAL12),
+    ("M17 Örs vuruş", "CryptoHighway/SK/Ors/SKOrsServisi.swift", "            case 429: return .sinirli\n            case 400...499: return .istekReddi\n"),
+    ("M18 Caravan resmi", "CryptoHighway/SK/Ekranlar/SKCaravanOfficial.swift", DAL8),
+    ("M19 Paket", "CryptoHighway/SK/Paket/SKPaketServisi.swift", DAL12),
+    ("M20 MergeFall", "CryptoHighway/SK/MergeFall/SKMergeFallServisi.swift", DAL8),
+    ("M21 Coin kasa", "CryptoHighway/SK/Coin/SKCoinServisi.swift", DAL8),
+    ("M22 Piyasa", "CryptoHighway/SK/Servis/SKPiyasaServisi.swift", DAL8),
+    ("M23 Seri", "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift", DAL8),
+    ("M24 Arena", "CryptoHighway/SK/Arena/SKArenaService.swift", DAL8),
+    ("M25 Events", "CryptoHighway/SK/Servis/SKEventServisi.swift", DAL8),
+)
 
 MUTANTLAR = (
     ("M1 terminal 4xx ulaşılamadı", TERM, "        case (400...499, _): return .istekReddi\n        default: return .ulasilamadi\n        }\n    }\n\n    /// 422", "        default: return .ulasilamadi\n        }\n    }\n\n    /// 422"),
@@ -46,6 +79,21 @@ MUTANTLAR = (
     ("M8 P01 önizleme reddi çevrimdışı", P01, "case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?, .istekReddi?: return .kalici", "case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?: return .kalici"),
     ("M9 403 tanınan kod kayar", TERM, '        case (403, "ACCOUNT_LINK_REQUIRED"): return .hesapBagla\n', ""),
     ("M10 Terminal grafiği yeniden sorar (d1 K1)", FGR, "return not == .hesapGerekli || not == .istekReddi ? .kalici : .hata", "return not == .hesapGerekli ? .kalici : .hata"),
+    *((f"{ad} 4xx dalı söküldü", dosya, dal, "") for ad, dosya, dal in MODUL),
+    ("M26 Coin yalnız 429 söküldü", "CryptoHighway/SK/Coin/SKCoinServisi.swift", DAL8, "        case (400...499, _): return .istekReddi\n"),
+    ("M27 tek kaynak satırı offline", KOKISK, 'static let anahtar = "errors.http.badRequest"', 'static let anahtar = "sk.m3.durum.offline"'),
+    ("M28 Uyanış tüketicisi tablodan çözer", "CryptoHighway/SK/Uyanis/SKUyanisStrike.swift", "Text(verbatim: not.metin)", "Text(not == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKUyanisMetin.t(not.metinAnahtari))"),
+    ("M29 Paket 429'da kimlik düşer", "CryptoHighway/SK/Paket/SKPaketServisi.swift", "var kesin: Bool { self != .ulasilamadi && self != .sinirli }", "var kesin: Bool { self != .ulasilamadi }"),
+    ("M30 Coin tanınan 400 kayar", "CryptoHighway/SK/Coin/SKCoinServisi.swift", "        case (400, _): return .adetBicimsiz\n", ""),
+    ("M31 listesiz sınıflandırıcı doğdu", "CryptoHighway/SK/Servis/SKEventServisi.swift", "enum SKEventHatasi: Error, Equatable {",
+     "enum SKYeniHata { case a\n    static func sinifla(_ e: Error) -> SKYeniHata { return .a }\n}\n\nenum SKEventHatasi: Error, Equatable {"),
+    ("M32 BtcFall bitiş satırı eski üçlü", "CryptoHighway/SK/BtcFall/SKBtcFallKatmanlari.swift",
+     "                SKYuzeyDurumu(metin: bitisHatasiMetni(oyun.bitisHatasi), renk: .rdlZarar)\n",
+     "                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),\n                              renk: .rdlZarar)\n"),
+    ("M33 LFK 429'da kimlik düşer", "CryptoHighway/SK/Lfk/SKLfkViewModel.swift", "if h != .ulasilamadi, h != .sinirli { bekleyenDeneme = nil }", "if h != .ulasilamadi { bekleyenDeneme = nil }"),
+    ("M34 kapılı sınıflandırıcı listeye taşınmadan açıldı", "CryptoHighway/SK/Servis/SKKulvarTahtasiServisi.swift",
+     "        if case APIError.decoding = e { return .okunamadi }\n        return .offline\n",
+     "        if case APIError.decoding = e { return .okunamadi }\n        if case APIError.server(let s, _) = e, (400...499).contains(s) { return .istekReddi }\n        return .offline\n"),
 )
 
 

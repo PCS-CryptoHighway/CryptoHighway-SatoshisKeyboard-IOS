@@ -143,6 +143,10 @@ enum SKMfHata: Equatable {
     case hesapGerekli
     /// Ağ · 5xx · adres yok.
     case ulasilamadi
+    /// 429 — sunucu sınırladı; bitiş aynı oyun kimliğiyle yeniden gönderilir (SEND AGAIN).
+    case sinirli
+    /// Öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97: «OFFLINE» yalan olur); satır `SKIstekReddiSatiri`.
+    case istekReddi
 
     static func sinifla(_ e: Error) -> SKMfHata {
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
@@ -150,6 +154,8 @@ enum SKMfHata: Equatable {
         case (409, "MARKET_OFFLINE"): return .piyasaYok
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

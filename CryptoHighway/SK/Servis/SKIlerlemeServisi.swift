@@ -146,6 +146,8 @@ enum SKSeriTalepHatasi: Equatable {
     case zatenAlindi      // 409 ALREADY_CLAIMED
     case kapali           // 404
     case ulasilamadi
+    case sinirli          // 429 — sunucu sınırladı; ödül alınmadı (`SKIstekReddiSatiri`)
+    case istekReddi       // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); ödül alınmadı
 
     static func sinifla(_ e: Error) -> SKSeriTalepHatasi {
         guard let api = e as? APIError, case .server(let status, _) = api else { return .ulasilamadi }
@@ -155,6 +157,8 @@ enum SKSeriTalepHatasi: Equatable {
         case (409, "NOT_PLAYED_TODAY"): return .oynanmadi
         case (409, "ALREADY_CLAIMED"): return .zatenAlindi
         case (404, _): return .kapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

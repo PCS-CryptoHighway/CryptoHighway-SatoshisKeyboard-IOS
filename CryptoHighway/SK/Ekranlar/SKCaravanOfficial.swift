@@ -77,6 +77,8 @@ enum SKResmiAlimHatasi: Error, Equatable {
     case anahtarBaska     // 409 CLIENT_KEY_REUSED
     case hesapGerekli     // 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED (Blok 211)
     case ulasilamadi
+    case sinirli          // 429 — sunucu sınırladı; ödeme alınmadı (`SKIstekReddiSatiri`)
+    case istekReddi       // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); ödeme alınmadı
 
     var metinAnahtari: String {
         switch self {
@@ -86,13 +88,20 @@ enum SKResmiAlimHatasi: Error, Equatable {
         case .anahtarBaska: return "caravan.resmi.hata.anahtar"
         case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "caravan.resmi.hata.ag"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
     }
 
     /// Oyuncunun okuduğu satır. Hesap duvarı onaylı hesap cümlesidir
     /// (`sk.paket.hata.hesap`, Localizable — SKCoin tablosunda değil; Blok 211).
     var metin: String {
-        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKCoinMetin.t(metinAnahtari)
+        switch self {
+        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin      // Localizable (SKCoin tablosunda değil)
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        default: return SKCoinMetin.t(metinAnahtari)
+        }
     }
 
     static func sinifla(_ e: Error) -> SKResmiAlimHatasi {
@@ -103,6 +112,8 @@ enum SKResmiAlimHatasi: Error, Equatable {
         case (_, "NOT_IN_OFFICIAL_CATALOG"), (_, "ITEM_NOT_AVAILABLE"): return .satilmiyor
         case (_, "CLIENT_KEY_REUSED"): return .anahtarBaska
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

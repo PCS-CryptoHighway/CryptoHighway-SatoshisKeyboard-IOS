@@ -50,6 +50,8 @@ enum SKLfkHatasi: Error, Equatable {
     case hesapGerekli      // 409 ACCOUNT_REQUIRED · 401
     case modulKapali       // 404 (bayrak kapalı)
     case ulasilamadi       // ağ · bilinmeyen
+    case sinirli           // 429 — sunucu sınırladı; deneme kimliği KALIR (istek işlenmedi)
+    case istekReddi        // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); satır `SKIstekReddiSatiri`
     // ── LASER · eşya (I5-a) ──
     case dogrulanamadi     // 422 LASER_REPLAY_MISMATCH — koşu VOID, ödül yok
     case kosuSuresiDoldu   // 409 RUN_EXPIRED (10 dk)
@@ -77,6 +79,8 @@ enum SKLfkHatasi: Error, Equatable {
         case .hesapGerekli: return "lsa.error.account"
         case .modulKapali: return "lsa.error.closed"
         case .ulasilamadi: return "lsa.error.network"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         case .dogrulanamadi: return "laser.void"
         case .kosuSuresiDoldu: return "laser.error.expired"
         case .kosuYok: return "laser.error.missing"
@@ -99,7 +103,12 @@ enum SKLfkHatasi: Error, Equatable {
         if case .altinYok(let b, _) = self {
             return SKLfkBicim.f(metinAnahtari, b.map { SKLfkBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
         }
-        return self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKLfkMetin.t(metinAnahtari)
+        switch self {
+        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin      // Localizable (SKLfk tablosunda değil)
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        default: return SKLfkMetin.t(metinAnahtari)
+        }
     }
 
     /// NO_GOLD'un bedeli gelmediyse (eşya o arada silindi) ön izleme bedeliyle doldurur — web ikizi gibi.
@@ -148,6 +157,8 @@ enum SKLfkHatasi: Error, Equatable {
         case (409, "ATTEMPT_ID_REUSED"), (409, "ECONOMY_CLAIM_LOST"): return .denemeCakisti
         case (400, "INVALID_ATTEMPT_ID"): return .denemeGecersiz
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

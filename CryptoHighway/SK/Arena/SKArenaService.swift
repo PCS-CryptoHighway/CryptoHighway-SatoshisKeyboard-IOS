@@ -321,6 +321,8 @@ enum SKArenaHatasi: Error, Equatable {
     case bulunamadi        // 404 DUEL_NOT_FOUND · ROYALE_NOT_FOUND · MATCH_NOT_FOUND
     case modulKapali       // 404 (bayrak kapalı)
     case ulasilamadi       // ağ · bilinmeyen
+    case sinirli           // 429 — sunucu sınırladı; bir dakika sonra yeniden (`SKIstekReddiSatiri`)
+    case istekReddi        // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97); hiçbir şey açılmadı
 
     /// `SKArena.strings` anahtarı (EN + TR).
     var metinAnahtari: String {
@@ -347,6 +349,8 @@ enum SKArenaHatasi: Error, Equatable {
         case .bulunamadi: return "arena.error.notFound"
         case .modulKapali: return "arena.error.closed"
         case .ulasilamadi: return "arena.error.network"
+        case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
+        case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
     }
 
@@ -354,14 +358,19 @@ enum SKArenaHatasi: Error, Equatable {
     /// (`sk.paket.hata.hesap`; `arena.error.account` Server'ın iç hata metni,
     /// onaylı söz değil — Blok 211, aynı rol her yüzeyde tek cümle).
     var metin: String {
-        self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKArenaMetin.t(metinAnahtari)
+        switch self {
+        case .hesapGerekli: return SKM3KokDurumu.hesap.metin
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin      // Localizable (SKArena tablosunda değil)
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        default: return SKArenaMetin.t(metinAnahtari)
+        }
     }
 
     /// Bu hata ekranı OFFLINE'a mı düşürür (tek satır değil, kök hâli).
     var baglantiHatasi: Bool { self == .modulKapali || self == .ulasilamadi || self == .hesapGerekli }
 
     /// Aynı isteği tekrar göndermek anlamlı mı (`MATCH_BUSY`: sunucu "yeniden dene" der).
-    var yenidenDenenir: Bool { self == .macMesgul || self == .ulasilamadi || self == .fiyatYok }
+    var yenidenDenenir: Bool { self == .macMesgul || self == .ulasilamadi || self == .fiyatYok || self == .sinirli }
 
     static func sinifla(_ e: Error) -> SKArenaHatasi {
         if let h = e as? SKArenaHatasi { return h }
@@ -388,6 +397,8 @@ enum SKArenaHatasi: Error, Equatable {
         case (409, "NOTHING_TO_COPY"): return .kopyaYok
         case (404, "DUEL_NOT_FOUND"), (404, "ROYALE_NOT_FOUND"), (404, "MATCH_NOT_FOUND"): return .bulunamadi
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

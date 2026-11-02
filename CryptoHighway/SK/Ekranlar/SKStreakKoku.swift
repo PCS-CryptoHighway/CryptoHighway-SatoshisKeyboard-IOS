@@ -455,6 +455,8 @@ struct SKStreakKoku: View {
         case .kapali: return SKM3KokDurumu.kapali.metin
         case .hesapGerekli: return AppLocale.t("sk.terminal.hata.hesapBagla")
         case .ulasilamadi: return SKIlerlemeMetin.t("ilerleme.hata.ulasilamadi")
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi: return SKIstekReddiSatiri.metin
         }
     }
 

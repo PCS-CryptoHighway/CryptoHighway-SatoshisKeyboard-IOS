@@ -91,7 +91,8 @@ OLU_KOPRU = re.compile(r'\bfunc\s+offlineMi\b')
 # O8 — hesap dalının anahtarı onaylı hesap cümlesi (ya da dosyada geçersiz kılma).
 HESAP_ANAHTAR = re.compile(r'^\s*case\s+\.hesapGerekli\s*:\s*return\s+"([\w.]+)"')
 ONAYLI_HESAP = {"sk.paket.hata.hesap", "sk.ors.durum.hesap"}
-HESAP_GECERSIZ = re.compile(r'self\s*==\s*\.hesapGerekli\s*\?\s*SKM3KokDurumu\.hesap\.metin')
+HESAP_GECERSIZ = re.compile(r'self\s*==\s*\.hesapGerekli\s*\?\s*SKM3KokDurumu\.hesap\.metin'
+                            r'|case\s+\.hesapGerekli\s*:\s*return\s+SKM3KokDurumu\.hesap\.metin')  # `metin` switch biçimi (4xx-satiri-2)
 # O9 — LFK/LSA/Arena eylem satırı `.metin` okur.
 O9_DIZIN = ("SK/Lfk/", "SK/Lsa/", "SK/Arena/")
 O9_CIPLAK = re.compile(r'SK(?:Lfk|Lsa|Arena)Metin\.t\(\s*\w+\.metinAnahtari\s*\)')
@@ -164,10 +165,14 @@ CAPALAR = [
      "Arena royale kökü hesap cümlesini seçmiyor"),
     ("SK/MergeFall/SKMergeFallOyunu.swift", r"hesap\s*=\s*SKMfHata\.sinifla\(hata\)\s*==\s*\.hesapGerekli",
      "MergeFall okuması hesap isteyen cevabı `hesap` işaretine çevirmiyor"),
-    ("SK/MergeFall/SKMergeFallKatmanlari.swift", r"bitisHatasi == \.hesapGerekli \? SKM3KokDurumu\.hesap\.metin",
-     "MergeFall bitiş satırı hesap cümlesini seçmiyor"),
-    ("SK/BtcFall/SKBtcFallKatmanlari.swift", r"bitisHatasi == \.hesapGerekli \? SKM3KokDurumu\.hesap\.metin",
-     "BtcFall bitiş satırı hesap cümlesini seçmiyor"),
+    ("SK/MergeFall/SKMergeFallKatmanlari.swift", r"func bitisHatasiMetni\(_ h: SKMfHata\?\) -> String \{\s*switch h \{\s*case \.hesapGerekli\?: return SKM3KokDurumu\.hesap\.metin",
+     "MergeFall bitiş satırı (`bitisHatasiMetni`, 4xx-satiri-2) hesap cümlesini seçmiyor"),
+    ("SK/MergeFall/SKMergeFallKatmanlari.swift", r"SKYuzeyDurumu\(metin: bitisHatasiMetni\(oyun\.bitisHatasi\)",
+     "MergeFall gönderilemeyen bitiş satırı `bitisHatasiMetni`den okumuyor"),
+    ("SK/BtcFall/SKBtcFallKatmanlari.swift", r"func bitisHatasiMetni\(_ h: SKBtcFallHata\?\) -> String \{\s*switch h \{\s*case \.hesapGerekli\?: return SKM3KokDurumu\.hesap\.metin",
+     "BtcFall bitiş satırı (`bitisHatasiMetni`, 4xx-satiri-2) hesap cümlesini seçmiyor"),
+    ("SK/BtcFall/SKBtcFallKatmanlari.swift", r"SKYuzeyDurumu\(metin: bitisHatasiMetni\(oyun\.bitisHatasi\)",
+     "BtcFall gönderilemeyen bitiş satırı `bitisHatasiMetni`den okumuyor"),
     ("SK/Bilesen/SKPiyasaParcalari.swift", r"case \.hesapGerekli: return \.hesap\b",
      "SKPiyasaDurumu.hatadan hesap isteyen cevabı `.hesap`a çevirmiyor"),
     ("SK/Coin/SKCoinServisi.swift", r"h == \.hesapGerekli \? \.hesap\b",
