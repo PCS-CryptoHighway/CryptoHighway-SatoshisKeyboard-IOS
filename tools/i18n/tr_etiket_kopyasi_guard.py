@@ -134,6 +134,12 @@ ISTISNA = {
     # Onay 159 ONAY, Server `sk-train-etiket` TERIM_AYNI aynı istisna.
     "sk.train.p01.rrNet": "R:R · NET terim satırı; pilot TR baytı aynı, Onay 159 (Server TERIM_AYNI)",
     "sk.train.etiket.netKisa": "kısa NET sütunu; pilot P05-T030:689 `T('NET','NET')`, Türkçede de NET (Server TERIM_AYNI)",
+    # I-P09a-1 (P09-PLAN §3 Onay listesi · KARAR 57 terim ailesi «OKUMA · KUTU · PENCERE · TREND · YATAY …»): TREND
+    # Türkçede de TREND (karşıtı YATAY çevrilir); pilot P09-T012 `T('TREND','TREND')`, Onay 210 ✅. Yalnız bu üç P09 satırı;
+    # genel TERIM'e girmez (başka yüzeyde EN «trend» sızıntısı yine yakalanır).
+    "sk.train.p09.karar.TREND": "P09 okuma tuşu TREND; KARAR 57 terim ailesi, pilot TR baytı aynı, Onay 210",
+    "sk.train.p09.durum.trend": "P09 sonuç rozeti TREND; KARAR 57 terim ailesi, Onay 210",
+    "sk.train.p09.isabet.trend": "P09 karne satırı «TREND → TREND»; KARAR 57 terim ailesi, Onay 210",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

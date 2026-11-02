@@ -226,6 +226,9 @@ COZUM_PROBE = Path(__file__).resolve().parent / "sk_train_cozum_probe.swift"
 # 543-T9 · gerçek `GET /sefer/:id` yanıtlarından fikstür (Server 542 kodu) → `SKTrainSeferDTO` çözümü
 SEFER_PROBE = Path(__file__).resolve().parent / "sk_543_t9_sefer_probe.swift"
 SEFER_FIKSTUR = Path(__file__).resolve().parent / "sk_543_t9_sefer_fikstur.json"
+# I-P09a-1 · P09 çözüm: Server S-P09-1 Zod'undan geçen fikstür → rejim önizleme · görünür durum · kart `okuma` · `sinifla`
+P09_PROBE = Path(__file__).resolve().parent / "sk_p09_t9_probe.swift"
+P09_FIKSTUR = Path(__file__).resolve().parent / "sk_p09_t9_fikstur.json"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -307,6 +310,10 @@ DTO_ESLEMESI = {
     (S_SEMA, "LikiditeOnizlemeDefteriSemasi"): "SKTrainLikiditeOnizlemeDTO.Defter",
     # S-P08 · I-P08a bağlama: tasfiye görünür durum (önizlemenin `discriminatedUnion` dalları `sk_p08_pozisyon` T10'da)
     (S_SEMA, "TasfiyeGorunurDurumSemasi"): "SKTrainTasfiyeGorunurDurumu",
+    # S-P09-1 · I-P09a-1: rejim görünür durum + önizleme + konum (iç `okumalar[]` adsız → T9 iç satırı `REJIM_IC`)
+    (S_SEMA, "RejimGorunurDurumSemasi"): "SKTrainRejimGorunurDurumu",
+    (S_SEMA, "RejimOnizlemeDtoSemasi"): "SKTrainRejimOnizlemeDTO",
+    (S_SEMA, "RejimKonumSemasi"): "SKTrainRejimGorunurDurumu.Konum",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
@@ -496,11 +503,29 @@ def cozum_sinavi() -> tuple[bool | None, str]:
             hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
             return False, "sefer probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
         ks = subprocess.run([str(sefer), str(SEFER_FIKSTUR)], capture_output=True, text=True, timeout=60)
+        # I-P09a-1 · P09 aynası: modeller + `SKTrainHatasi` kesiti (sinifla) aynı derlemede.
+        servis = oku(SERVIS) or ""
+        mh = re.search(r"\nenum SKTrainHatasi: Error, Equatable \{.*?\n\}\n", servis, flags=re.S)
+        if not P09_PROBE.is_file() or not P09_FIKSTUR.is_file() or not mh:
+            return None, "P09 probe / fikstür / `enum SKTrainHatasi` bulunamadı"
+        hk = Path(d) / "SKTrainHatasiKesit.swift"
+        hk.write_text("import Foundation\n" + mh.group(0), encoding="utf-8")
+        p09 = Path(d) / "p09"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P09_PROBE),
+                                "-o", str(p09)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P09 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        kp = subprocess.run([str(p09), str(P09_FIKSTUR)], capture_output=True, text=True, timeout=60)
+    mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
+    if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
+        dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P09 fikstürü düştü (çıkış {kp.returncode}): " + ("; ".join(dusen[:3]) or kp.stdout[-200:])
     ms = re.search(r"IDDIA (\d+) DUSEN (\d+)", ks.stdout)
     if ks.returncode != 0 or not ms or ms.group(2) != "0" or int(ms.group(1)) < 9:
         dusen = [l.strip() for l in ks.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"sefer fikstürü düştü (çıkış {ks.returncode}): " + ("; ".join(dusen[:3]) or ks.stdout[-200:])
-    return True, f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia"
+    return True, f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia"
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -741,6 +766,20 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             t9 += 1
     elif "P03IzlemeSatiriSemasi" not in ileri_atlanan:
         h.append("T9 VAKUM: Server `p03Uzaklik` okunamadı")
+    # S-P09-1 · adsız iç nesneler: `RejimGorunurDurumSemasi.okumalar[]` ↔ `…Okuma` · `RejimOnizlemeDtoSemasi.kutu` ↔ `…Kutu`
+    for ust, yol, ic, swift in (("RejimGorunurDurumSemasi", r"okumalar\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "okumalar[]",
+                                 "SKTrainRejimGorunurDurumu.Okuma"),
+                                ("RejimOnizlemeDtoSemasi", r"kutu\s*:\s*z\s*\.object\(\s*\{", "kutu", "SKTrainRejimOnizlemeDTO.Kutu")):
+        m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
+        m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
+        if not m_ic:
+            h.append(f"T9 VAKUM: Server `{ust}.{ic}` iç nesnesi okunamadı")
+            continue
+        ic_alan = zod_alanlari("const IC = z.object(" + dengeli(sema_ts, m_ic.end() - 1) + ")", "IC") or []
+        if len(ic_alan) < 5 or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift) or []):
+            h.append(f"T9 DTO: `{swift}` ↔ `{ust}.{ic}` alanları farklı · Server {sorted(ic_alan)}")
+        else:
+            t9 += 1
     say["dto"] = t9
     say["t9_ileri"] = len(ileri_atlanan)
     if t9 < 10:
@@ -912,6 +951,15 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     def sw_enum(ad: str) -> list[str]:
         m = re.search(r"enum " + ad + r"\b[^{]*\{(.*?)\n\}", modeller, re.S)
         return re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) and [c.strip() for x in re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) for c in x.split(",")] if m else []
+    # I-P09a-1 · P09 sayımları Server listeleriyle birebir (sıra dahil; ret = kilit nedenleri − OFFLINE)
+    p09_kilit = ts_dizi(sema_ts, "REJIM_KILIT_NEDENLERI")
+    for sw, srv in (("SKTrainRejimKarari", ts_dizi(sema_ts, "REJIM_KARARLARI")), ("SKTrainRejimDurumu", ts_dizi(sema_ts, "REJIM_DURUMLARI")),
+                    ("SKTrainRejimKilitNedeni", p09_kilit), ("SKTrainRejimReddi", [x for x in p09_kilit if x != "OFFLINE"]),
+                    ("SKTrainKutuDegistiNedeni", ts_dizi(sema_ts, "KUTU_DEGISTI_NEDENLERI"))):
+        if len(srv) < 2 or sw_enum(sw) != srv:
+            h.append(f"T9 DTO: `{sw}` {sw_enum(sw)} ≠ Server {srv}")
+        else:
+            say["dto"] = say.get("dto", 0) + 1
     gm = re.search(r"export const BolgeGorunurDurumSemasi[\s\S]*?bolgeler:\s*z\.array\(\s*z\s*\.object\(", sema_ts)
     ic_alan = zod_alanlari("export const X = z.object(" + dengeli(sema_ts, sema_ts.index("{", gm.end() - 1)) + ")", "X") if gm else None
     cm = re.search(r"export const BolgeCizimSemasi\s*=\s*z\.object\(\{([^}]*)\}", bolge_ts)

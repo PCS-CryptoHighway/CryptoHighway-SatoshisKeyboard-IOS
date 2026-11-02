@@ -926,6 +926,22 @@
 			<string>%1$d seviye</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.okuma</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ OKUMA · KİLİTTEN ~%2$@ SA SONRA PUANLANIR</string>
+			<key>other</key>
+			<string>%1$@ OKUMA · KİLİTTEN ~%2$@ SA SONRA PUANLANIR</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.sure</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1036,6 +1052,38 @@
 			<string>%1$@ mum</string>
 			<key>other</key>
 			<string>%1$@ mum</string>
+		</dict>
+	</dict>
+	<key>sk.train.p09.cumleSonra</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ PUANLANMIŞ OKUMADAN SONRA</string>
+			<key>other</key>
+			<string>%1$@ PUANLANMIŞ OKUMADAN SONRA</string>
+		</dict>
+	</dict>
+	<key>sk.train.p09.kilit.SPACE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Sıradaki okuma %1$@ kapanmış mum sonra açılır; her okuma kendi kutusunu alır.</string>
+			<key>other</key>
+			<string>Sıradaki okuma %1$@ kapanmış mum sonra açılır; her okuma kendi kutusunu alır.</string>
 		</dict>
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->

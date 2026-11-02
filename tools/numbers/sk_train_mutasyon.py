@@ -176,7 +176,7 @@ MUTANTLAR = [
     ("T16-expire", B, "    private static let dokunusPayi: CGFloat = 6\n", "    private static let dokunusPayi: CGFloat = 6\n    private static let EXPIRE = 86_400_000.0\n"),
     ("T16-bitis-okunmaz", T + "SKTrainModelleri.swift", '            bitisMs = h["bitisMs"].sayi\n', '            bitisMs = nil\n'),
     ("T16-puan-uydurma", B, 'let k = baglam.ders.sabitler["K"]?.deger.sayi', "let k = Optional(6.0)"),
-    ("T16-neden-okunmaz", T + "SKTrainServisi.swift", 'return ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map { .bolgeReddi(neden: $0, esik: nil) } ?? .gecersizKarar', "return .gecersizKarar"),
+    ("T16-neden-okunmaz", T + "SKTrainServisi.swift", 'if let b = ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map({ SKTrainHatasi.bolgeReddi(neden: $0, esik: nil) }) {', "if let b = Optional<SKTrainHatasi>.none {"),
     ("T16-ret-anahtar", T + "SKTrainServisi.swift", 'case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.p04.ret.TUR_DOLU"', 'case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.hata.INVALID_DECISION"'),
     ("T16-esik-uydurma", T + "SKTrainServisi.swift", 'esik: ders.sabitler["MINGAP"]?.deger.sayi)', "esik: 0.25)"),
     ("T16-dersle-yok", T + "SKDersOynatici.swift", "SKTrainHatasi.sinifla(error).dersle(ders)", "SKTrainHatasi.sinifla(error)"),
@@ -470,6 +470,20 @@ MUTANTLAR = [
      "SKSayi.sayi(1, hane: 0, dil: AppLocale.paraDili)"),
     ("T20-kart-dal-sirasi", T + "SKDersKarti.swift", "        if let t = kart.turSuresi {", "        if kart.sure == nil, let t = kart.turSuresi {"),
     ("T20-kart-dto-alan-yok", T + "SKTrainModelleri.swift", "    let turSuresi: SKTrainTurSuresiDTO?\n", ""),
+    # I-P09a-1 · P09 sözleşmesi (T7 ad · T9 DTO + iç nesne · T10 P09 probe: çözüm + sinifla)
+    ("P09-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case tasfiye\n    case rejim\n}", "    case tasfiye\n}"),
+    ("P09-T9-kart-okuma-yok", T + "SKTrainModelleri.swift", "    let okuma: SKTrainOkumaDTO?\n", ""),
+    ("P09-T9-okuma-ic-alan", T + "SKTrainModelleri.swift", "        let yonPayi: Double\n", "        let yonPayiX: Double\n"),
+    ("P09-T9-onizleme-sizma", T + "SKTrainModelleri.swift", "    let kalanMum: Int?\n", "    let kalanMum: Int?\n    let yukseklikAtr: Double?\n"),
+    ("P09-T10-box-changed-ag-hatasi", T + "SKTrainServisi.swift", '        case (409, "BOX_CHANGED"):', '        case (409, "BOX_CHANGED_X"):'),
+    ("P09-T10-neden-yutuldu", T + "SKTrainServisi.swift", '.kutuDegisti(neden: ayrinti(mesaj, "neden").flatMap(SKTrainKutuDegistiNedeni.init(rawValue:)))',
+     '.kutuDegisti(neden: nil)'),
+    ("P09-T10-space-sayi-yok", T + "SKTrainServisi.swift", 'kalanMum: sayiAyrinti(mesaj, "kalanMum")', "kalanMum: nil"),
+    ("P09-T10-konum-yutuldu", T + "SKTrainModelleri.swift", 'konum = Konum(h["konum"]); sonKonum', 'konum = nil; sonKonum'),
+    ("P09-T10-bar-15m-1h-takas", T + "SKTrainModelleri.swift", '        case dk15 = "15m"\n        case sa1 = "1h"', '        case dk15 = "1h"\n        case sa1 = "15m"'),
+    ("P09-T9-ret-tur-dolu-yok", T + "SKTrainModelleri.swift", "    case MAXO, SPACE, HAZIR_DEGIL, TUR_DOLU\n}", "    case MAXO, SPACE, HAZIR_DEGIL\n}"),
+    ("P09-T10-tur-dolu-p04-satiri", T + "SKTrainServisi.swift", "if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _)", "if ders.kart.kalip == .bolge, case .bolgeReddi(.TUR_DOLU, _)"),
+    ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
 ]
 
 

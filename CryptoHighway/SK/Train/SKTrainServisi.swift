@@ -52,6 +52,13 @@ enum SKTrainHatasi: Error, Equatable {
     /// Blok 532). Yalnız makinece okunan kod; `esik` = ders sabiti `MINGAP` (sunucunun sayısı,
     /// oynatıcı `dersle` ile koyar) — yalnız FIYATA_YAKIN cümlesinin yeri.
     case bolgeReddi(neden: SKTrainBolgeReddi, esik: Double?)
+    /// 400 `INVALID_DECISION` + `details.neden` ∈ Server P09 kilit nedenleri (MAXO · SPACE · HAZIR_DEGIL; P04
+    /// `bolgeReddi` emsali). `kalanMum` = SPACE için sunucunun kalan kapanmış mumu (`details.kalanMum`; yoksa `nil`).
+    case rejimReddi(neden: SKTrainRejimReddi, kalanMum: Int?)
+    /// 409 `BOX_CHANGED` (S-P09 · O2): görülen kutu ≠ kilitlenecek kutu; kilit kabul edilmedi, önizleme tazelenir.
+    /// `neden` KAPANIS (yeni kapanış kutuyu değiştirdi) · OTURUYOR (15m kapanışı yayımlanmadı); bilinmeyen neden `nil`
+    /// → genel `hata.BOX_CHANGED` satırı. Ağ hatası DEĞİL (bilinmeyen 409 `.ulasilamadi` dalına düşmez).
+    case kutuDegisti(neden: SKTrainKutuDegistiNedeni?)
     /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
     case hazirDegil
     /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de); `PREVIEW_NOT_FOUND` (ders önizleme vermiyor).
@@ -80,7 +87,13 @@ enum SKTrainHatasi: Error, Equatable {
         case (409, "ROUND_CLOSED"): return .turKapali
         case (409, "CAMPAIGN_CLOSED"): return .seferKapali
         case (400, "INVALID_DECISION"):
-            return ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map { .bolgeReddi(neden: $0, esik: nil) } ?? .gecersizKarar
+            // P04 adları önce (TUR_DOLU iki kalıpta ortak: P09 anlamına `dersle` çevirir — kalıbı ders bilir, kod değil).
+            if let b = ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map({ SKTrainHatasi.bolgeReddi(neden: $0, esik: nil) }) {
+                return b
+            }
+            return ayrinti(mesaj, "neden").flatMap(SKTrainRejimReddi.init(rawValue:))
+                .map { .rejimReddi(neden: $0, kalanMum: sayiAyrinti(mesaj, "kalanMum")) } ?? .gecersizKarar
+        case (409, "BOX_CHANGED"): return .kutuDegisti(neden: ayrinti(mesaj, "neden").flatMap(SKTrainKutuDegistiNedeni.init(rawValue:)))
         case (409, "LESSON_NOT_READY"): return .hazirDegil
         case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"),
              (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
@@ -106,6 +119,14 @@ enum SKTrainHatasi: Error, Equatable {
         case .bolgeReddi(.FIYATI_KAPSIYOR, _): return ("sk.train.p04.ret.FIYATI_KAPSIYOR", "The zone covers the live price. Draw it above or below.")
         case .bolgeReddi(.FIYATA_YAKIN, _): return ("sk.train.p04.ret.FIYATA_YAKIN", "Too close to the live price. Leave at least %@ ATR.")
         case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.p04.ret.TUR_DOLU", "This round is already full. Draw again.")
+        case .rejimReddi(.MAXO, _): return ("sk.train.p09.kilit.MAXO", "3 reads are open. A slot frees when one is scored.")
+        // SPACE çoğul: cümle `metin`de `AppLocale.plural` ile (sunucunun kalan mumu); sayı yoksa genel 400 satırı.
+        case .rejimReddi(.SPACE, _): return SKTrainHatasi.gecersizKarar.metinAnahtari
+        case .rejimReddi(.HAZIR_DEGIL, _): return ("sk.train.p09.kilit.HAZIR_DEGIL", "Waiting for 16 closed candles and ATR.")
+        case .rejimReddi(.TUR_DOLU, _): return ("sk.train.p09.kilit.TUR_DOLU", "All 3 reads of this round are locked. Results come as each window closes.")
+        case .kutuDegisti(.KAPANIS?): return ("sk.train.p09.kutuDegisti.KAPANIS", "A new candle closed and the box moved. Check it and lock again.")
+        case .kutuDegisti(.OTURUYOR?): return ("sk.train.p09.kutuDegisti.OTURUYOR", "The 15M candle is settling. Lock again in a few seconds.")
+        case .kutuDegisti(nil): return ("sk.train.hata.BOX_CHANGED", "The box changed. Check it and lock again.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
@@ -121,6 +142,11 @@ enum SKTrainHatasi: Error, Equatable {
             guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
             return AppLocale.t(metinAnahtari.0, SKSayi.sayi(esik, hane: 0...2, dil: AppLocale.paraDili))
         }
+        // SPACE cümlesi çoğul (`p1` = sunucunun kalan mumu); sayı yoksa genel 400 satırı (boş yer yok).
+        if case .rejimReddi(.SPACE, let kalan) = self {
+            guard let kalan else { return SKTrainHatasi.gecersizKarar.metin }
+            return AppLocale.plural("sk.train.p09.kilit.SPACE", SKSayi.sayi(Double(kalan), hane: 0, dil: AppLocale.paraDili), kalan)
+        }
         if case .ertesiGun(let acilis) = self, let satir = SKTrainZaman.yeniSeferSatiri(acilis) {
             return satir
         }
@@ -131,13 +157,15 @@ enum SKTrainHatasi: Error, Equatable {
     /// Oyuncunun kararı reddedildi (400) — kırmızı satır + hata sesi; 409 ailesi soluk ve sessiz.
     var kararReddi: Bool {
         switch self {
-        case .gecersizKarar, .bolgeReddi: return true
+        case .gecersizKarar, .bolgeReddi, .rejimReddi: return true
         default: return false
         }
     }
 
-    /// P04 FIYATA_YAKIN eşiği ders sabitinden (`MINGAP`, sunucunun sayısı; istemci hesaplamaz).
+    /// P04 FIYATA_YAKIN eşiği ders sabitinden (`MINGAP`, sunucunun sayısı; istemci hesaplamaz). P09 (`rejim`): iki
+    /// kalıbın ortak ret adı TUR_DOLU P09'un satırına çevrilir (S-P09-1 d1; sayı hesabı yok, yalnız adın evi).
     func dersle(_ ders: SKTrainDersDetayDTO) -> SKTrainHatasi {
+        if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _) = self { return .rejimReddi(neden: .TUR_DOLU, kalanMum: nil) }
         guard case .bolgeReddi(.FIYATA_YAKIN, nil) = self else { return self }
         return .bolgeReddi(neden: .FIYATA_YAKIN, esik: ders.sabitler["MINGAP"]?.deger.sayi)
     }
@@ -149,6 +177,15 @@ enum SKTrainHatasi: Error, Equatable {
               let details = json["details"] as? [String: Any]
         else { return nil }
         return details[alan] as? String
+    }
+
+    /// Hata gövdesinin `details.<alan>` tamsayısı (yoksa ya da tam değilse `nil`).
+    private static func sayiAyrinti(_ govde: String?, _ alan: String) -> Int? {
+        guard let govde, let data = govde.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let details = json["details"] as? [String: Any], let n = details[alan] as? NSNumber
+        else { return nil }
+        return Int(exactly: n.doubleValue)
     }
 }
 

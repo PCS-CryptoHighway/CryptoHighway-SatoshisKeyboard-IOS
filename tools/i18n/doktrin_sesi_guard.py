@@ -160,6 +160,13 @@ D5_MUAF = {
     # `likidite.ts` kararı 'kilit'); kilitten 3 sn sonraki defter dolumu verir — mekanik, kapı değil.
     "sk.train.p07.*": "MEKANİK (AİLE) — tahmin kilidi = oyuncunun tahminlerini sunucuda sabitlediği an "
                       "(dolum kilitten sonraki defterle); kapı değil, satın almayla açılmaz",
+    # P09-PLAN I-P09a-1: oyuncu okumasını (TREND/YATAY) KİLİTLER; kutu ve ATR o an sunucuda dondurulur, pencere
+    # kilitten sonra başlar (pilot P09-T012 «LOCK», Server `rejim` kilit kapısı MAXO/SPACE/HAZIR_DEGIL/TUR_DOLU) —
+    # mekanik, kapı değil. Kart satırı ve BOX_CHANGED satırı aynı kilidin sözü (P09'a özgü iki anahtar, tam ad).
+    "sk.train.p09.*": "MEKANİK (AİLE) — okuma kilidi = oyuncunun okumasını sunucuda sabitlediği an (kutu/ATR "
+                      "kilitte donar); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
+    "sk.train.kart.okuma": "MEKANİK — P09 kart satırı «~4H AFTER YOU LOCK»: okuma kilidinden sonraki puan süresi",
+    "sk.train.hata.BOX_CHANGED": "MEKANİK — P09 «lock again»: görülen kutu değişti, okuma yeniden kilitlenir",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

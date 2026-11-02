@@ -119,6 +119,13 @@ struct SKTrainYaymaDTO: Decodable, Equatable {
     let aralik: String
 }
 
+/// S-P09-1 · §4 S4: P09 kart satırı — `sayi` okuma (ders `MAXO`) · `pencereSaat` (`WIN`×`IVMS`, sunucunun kart kancası).
+/// Canlı sayaçlar kartta değil, `SKTrainRejimGorunurDurumu.sayac`ta (kart her ders için statik).
+struct SKTrainOkumaDTO: Decodable, Equatable {
+    let sayi: Int
+    let pencereSaat: Int
+}
+
 /// `DersKartiDtoSemasi`.
 struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let id: String
@@ -133,6 +140,9 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// S-P08 · §4 S2: sefer bir koşulla biter (P08 `pozisyon`: canlı açılmış ve açıkken kaldıracı değişmiş pozisyon
     /// kapanınca, KARAR 39) → `sk.train.kart.bitis.<bitis>`. Bu kalıplar dışında `nil`.
     let bitis: String?
+    /// S-P09-1 · §4 S4: okuma kalıbının kart satırı (P09 `rejim`: sefer = `sayi` okuma, her biri kilitten ~`pencereSaat`
+    /// sa sonra puanlanır) → `sk.train.kart.okuma` (çoğul `sayi`da). Doluysa `sure` nil; öteki kalıplarda `nil`.
+    let okuma: SKTrainOkumaDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
@@ -1227,6 +1237,206 @@ enum SKTrainTasfiyeOnizlemesi: Equatable {
             return nil
         }
     }
+}
+
+// MARK: - rejim (P09) · I-P09a-1 ← Server S-P09-1 (3158a396)
+
+/// P09 okuma kararı (Server `REJIM_KARARLARI`, pilot `call`): TREND · YATAY.
+enum SKTrainRejimKarari: String, Equatable, CaseIterable {
+    case TREND, YATAY
+}
+
+/// P09 okuma durumu (Server `REJIM_DURUMLARI`, pilot kodları): run PENCEREDE · range YATAY · trend TREND · mixed
+/// KARARSIZ · void VOID · VERİ YOK. Bilinmeyen kod okumayı çözülemez kılar — yeni kod Server'la birlikte girer.
+enum SKTrainRejimDurumu: String, Equatable, CaseIterable {
+    case run, range, trend, mixed, void
+
+    /// Sözü `train:p09.durum.<kod>` (KARARSIZ tek anahtar `p09.durum.mixed`, KARAR 57).
+    var metinAnahtari: String { "sk.train.p09.durum.\(rawValue)" }
+}
+
+/// Kilit kapalı sebebi (Server `REJIM_KILIT_NEDENLERI`, ara hâl 2) — önizlemenin `neden`i. OFFLINE yalnız önizlemede.
+enum SKTrainRejimKilitNedeni: String, Decodable, Equatable, CaseIterable {
+    case MAXO, SPACE, HAZIR_DEGIL, TUR_DOLU, OFFLINE
+}
+
+/// P09 kilit reddi (400 `INVALID_DECISION` · `details.neden`; P04 `SKTrainBolgeReddi` emsali). Kilit nedeninin
+/// OFFLINE dışındaki dördü (S-P09-1 d1 TUR_DOLU: turun 3 okuması kilitli, hepsi açık değil); kod adı iki listede aynı.
+/// P04'ün `TUR_DOLU`suyla aynı ad: `sinifla` P09 listesini önce dener — iki kalıbın cevabı ayrı ekranda, satır P09'unki.
+enum SKTrainRejimReddi: String, Equatable, CaseIterable {
+    case MAXO, SPACE, HAZIR_DEGIL, TUR_DOLU
+}
+
+/// 409 `BOX_CHANGED` `details.neden` (Server `KUTU_DEGISTI_NEDENLERI`): KAPANIS (yeni kapanış kutuyu değiştirdi) ·
+/// OTURUYOR (15m kapanışı henüz yayımlanmadı). Kilit kabul edilmedi; önizleme tazelenir.
+enum SKTrainKutuDegistiNedeni: String, Equatable, CaseIterable {
+    case KAPANIS, OTURUYOR
+}
+
+/// Kutunun ilk mumunu taşıyan barın açılışı, her grafik aralığı için (Server `RejimBaslangicSemasi` `{'15m','1h'}`,
+/// O6): bant bu bar zamanına konumlanır; istemci 16→4 bölmez (KARAR 61).
+struct SKTrainRejimBaslangici: Decodable, Equatable {
+    let dk15: Double
+    let sa1: Double
+
+    private enum CodingKeys: String, CodingKey {
+        case dk15 = "15m"
+        case sa1 = "1h"
+    }
+
+    init(dk15: Double, sa1: Double) {
+        self.dk15 = dk15
+        self.sa1 = sa1
+    }
+
+    init?(_ h: SKHamJSON) {
+        guard let a = h["15m"].sayi, let b = h["1h"].sayi else { return nil }
+        self.init(dk15: a, sa1: b)
+    }
+
+    /// Grafik aralığının bar zamanı (`15m` · `1h`); başka aralık `nil`.
+    func bar(_ aralik: String) -> Double? {
+        switch aralik {
+        case "15m": return dk15
+        case "1h": return sa1
+        default: return nil
+        }
+    }
+}
+
+/// `RejimGorunurDurumSemasi` (S-P09-1) — `TurDto.gorunurDurum`, kalıp rejim (pilot kare 1–3). Her okuma kilitlidir:
+/// kutu, ATR, eşikler ve ölçüler kilit anında SUNUCUDA dondurulur; `k`/`pencereMum` ilerleme, `konum` yalnız `run`da
+/// canlı fiyat varken, `sonKonum` yalnız sonuçlanmışta. Her sayı sunucunun (KARAR 61 · T1). Alanlar Zod ile birebir
+/// (T9; iç `okumalar[]` nesnesi `sk_train_guard` T9 iç satırı). Ham JSON'dan `init?`; bir okuma çözülemezse bütün
+/// durum `nil` (yarım liste yok, uydurma yok — P08 emsali).
+struct SKTrainRejimGorunurDurumu: Equatable {
+    /// `RejimKonumSemasi` — fiyatın kutuya göre yeri; `atr` kenardan uzaklık (ATR birimi, İÇERİDE'de 0).
+    struct Konum: Equatable {
+        enum Yer: String, Equatable, CaseIterable {
+            case ICERIDE, UST, ALT
+        }
+        let yer: Yer
+        let atr: Double
+
+        init?(_ h: SKHamJSON) {
+            guard case .metin(let y) = h["yer"], let yer = Yer(rawValue: y), let a = h["atr"].sayi, a >= 0 else { return nil }
+            self.yer = yer
+            atr = a
+        }
+    }
+    /// `sayac` — seferin okumalarından (pilot kare 1 OPEN READS · SCORED · READ RIGHT).
+    struct Sayac: Equatable {
+        let acik: Int
+        let puanlanan: Int
+        let dogru: Int
+    }
+    /// Pencere bitti ama sunucu henüz puanlamadı (ara hâl 5) · kaçan aralık kayıttan dolduruluyor (ara hâl 6).
+    enum Bekliyor: String, Equatable {
+        case PUANLANIYOR, KAYIT_BEKLENIYOR
+    }
+    struct Okuma: Equatable, Identifiable {
+        let id: String
+        let n: Int
+        let rejim: SKTrainRejimKarari
+        let st: SKTrainRejimDurumu
+        let lockT: Double
+        let lockP: Double
+        let ust: Double
+        let alt: Double
+        let baslangic: SKTrainRejimBaslangici
+        let atr: Double
+        let trendUst: Double
+        let trendAlt: Double
+        let winStart: Double
+        let winEnd: Double
+        let k: Int
+        let pencereMum: Int
+        let konum: Konum?
+        let sonKonum: Konum?
+        let sonKapanis: Double?
+        let yukseklikAtr: Double
+        let yonPayi: Double
+        let sahte: Int
+        let resT: Double?
+        let endClose: Double?
+        /// Sonuçlanan okumanın olay cümlesi (`train:p09.olay.*`); sürende `nil`.
+        let olay: SKCumleSatiri?
+
+        init?(_ h: SKHamJSON) {
+            func tam(_ x: SKHamJSON) -> Int? { x.sayi.flatMap { Int(exactly: $0) } }
+            guard case .metin(let id) = h["id"], let n = tam(h["n"]), n >= 1,
+                  case .metin(let r) = h["rejim"], let rejim = SKTrainRejimKarari(rawValue: r),
+                  case .metin(let s) = h["st"], let st = SKTrainRejimDurumu(rawValue: s),
+                  let lockT = h["lockT"].sayi, let lockP = h["lockP"].sayi, let ust = h["ust"].sayi, let alt = h["alt"].sayi,
+                  let baslangic = SKTrainRejimBaslangici(h["baslangic"]), let atr = h["atr"].sayi,
+                  let trendUst = h["trendUst"].sayi, let trendAlt = h["trendAlt"].sayi,
+                  let winStart = h["winStart"].sayi, let winEnd = h["winEnd"].sayi,
+                  let k = tam(h["k"]), let pencereMum = tam(h["pencereMum"]), pencereMum >= 1,
+                  let yukseklikAtr = h["yukseklikAtr"].sayi, let yonPayi = h["yonPayi"].sayi,
+                  let sahte = tam(h["sahte"]) else { return nil }
+            self.id = id; self.n = n; self.rejim = rejim; self.st = st
+            self.lockT = lockT; self.lockP = lockP; self.ust = ust; self.alt = alt
+            self.baslangic = baslangic; self.atr = atr; self.trendUst = trendUst; self.trendAlt = trendAlt
+            self.winStart = winStart; self.winEnd = winEnd; self.k = k; self.pencereMum = pencereMum
+            konum = Konum(h["konum"]); sonKonum = Konum(h["sonKonum"]); sonKapanis = h["sonKapanis"].sayi
+            self.yukseklikAtr = yukseklikAtr; self.yonPayi = yonPayi; self.sahte = sahte
+            resT = h["resT"].sayi; endClose = h["endClose"].sayi; olay = SKCumleSatiri(h["olay"])
+        }
+    }
+
+    let okumalar: [Okuma]
+    let sayac: Sayac
+    let turYeri: SKTrainTurYeri?
+    let bekliyor: Bekliyor?
+    /// Son TAZE fiyat (Server `canli`); taze değilse `nil` = OFFLINE.
+    let canli: SKTrainCanliFiyat?
+
+    init?(_ g: [String: SKHamJSON]?) {
+        guard let g else { return nil }
+        let h = SKHamJSON.nesne(g)
+        func tam(_ x: SKHamJSON) -> Int? { x.sayi.flatMap { Int(exactly: $0) } }
+        guard case .dizi(let dizi) = h["okumalar"], let acik = tam(h["sayac"]["acik"]),
+              let puanlanan = tam(h["sayac"]["puanlanan"]), let dogru = tam(h["sayac"]["dogru"]) else { return nil }
+        var okumalar: [Okuma] = []
+        for x in dizi {
+            guard let o = Okuma(x) else { return nil }
+            okumalar.append(o)
+        }
+        self.okumalar = okumalar
+        sayac = Sayac(acik: acik, puanlanan: puanlanan, dogru: dogru)
+        turYeri = SKTrainTurYeri(h["turYeri"])
+        if case .metin(let b) = h["bekliyor"] { bekliyor = Bekliyor(rawValue: b) } else { bekliyor = nil }
+        canli = SKTrainCanliFiyat(h["canli"])
+    }
+}
+
+/// `RejimOnizlemeDtoSemasi` (S-P09-1, `GET /sefer/:id/onizleme`, sorgusuz) — kilitten önce YALNIZ kutunun kenarları,
+/// ATR ve zaman (pilot KARAR a · §4 S9): yükseklik, yön payı, ilk açılış ve sahte kırılım bu cevapta yok. `kutu.sonMumMs`
+/// kilit gövdesinin `kutuSonMumMs`i (ekranda görülen kutu = kilitlenen kutu, S7). 16 mum ya da ATR yoksa `kutu`/`atr`
+/// `nil` + `neden` HAZIR_DEGIL. `sonrakiKapanisMs` = sıradaki 15m kapanışı: istemci önizlemeyi o an bir kez tazeler.
+struct SKTrainRejimOnizlemeDTO: Decodable, Equatable {
+    struct Kutu: Decodable, Equatable {
+        let ust: Double
+        let alt: Double
+        let ilkMumMs: Double
+        let sonMumMs: Double
+        let baslangic: SKTrainRejimBaslangici
+    }
+    let kalip: String
+    let kutu: Kutu?
+    let atr: Double?
+    let kilitAcik: Bool
+    let neden: SKTrainRejimKilitNedeni?
+    let kalanMum: Int?
+    let sonrakiKilitMs: Double?
+    let sonrakiKapanisMs: Double
+    let canli: SKTrainRejimCanli?
+}
+
+/// Önizlemenin `canli {fiyat, zamanMs}` dalı (Decodable; görünür durumdaki `SKTrainCanliFiyat` ham JSON'dan çözer).
+struct SKTrainRejimCanli: Decodable, Equatable {
+    let fiyat: Double
+    let zamanMs: Double
 }
 
 // MARK: - Sinyal (P02)

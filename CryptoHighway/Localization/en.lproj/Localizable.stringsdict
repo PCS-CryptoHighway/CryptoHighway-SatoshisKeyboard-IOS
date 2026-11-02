@@ -1020,6 +1020,22 @@
 			<string>%1$d levels</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.okuma</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ READ · SCORED ~%2$@H AFTER YOU LOCK</string>
+			<key>other</key>
+			<string>%1$@ READS · EACH SCORED ~%2$@H AFTER YOU LOCK</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.sure</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1130,6 +1146,38 @@
 			<string>%1$@ candle</string>
 			<key>other</key>
 			<string>%1$@ candles</string>
+		</dict>
+	</dict>
+	<key>sk.train.p09.cumleSonra</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>AFTER %1$@ SCORED READ</string>
+			<key>other</key>
+			<string>AFTER %1$@ SCORED READS</string>
+		</dict>
+	</dict>
+	<key>sk.train.p09.kilit.SPACE</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Next read opens after %1$@ more closed candle, so each read gets its own box.</string>
+			<key>other</key>
+			<string>Next read opens after %1$@ more closed candles, so each read gets its own box.</string>
 		</dict>
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
