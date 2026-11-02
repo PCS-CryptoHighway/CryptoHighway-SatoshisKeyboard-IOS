@@ -1,3 +1,14 @@
+## 2026-11-02 · iOS sk-p09-pencere — P09 canlı pencere (I-P09a + I-P09b) · build sk 1a2f525e → beb6d060 · Server sk 8f11fb33 (P09 yayinda) · orkestra 938ef051 (555)
+
+- **Araç:** YENİ `CryptoHighwayUITests/P09Pencere.swift` › `testP09` (`SK_MOD` a · b · c · cs · ek · bak; ürün kodu değil). Koşucu `p09-pencere.zsh` + defter `NOTLAR.md` + kareler orkestra not klasöründe (`p09-pencere/`). Üç sim kendi hesabıyla (A SK-547-A · B SK-548 · C SK-544-C); hesap başına tek sefer.
+- **Pencere 1 (T = 12:20:05):** A TREND 12:20 · B YATAY 12:20 (SPACE sebebi + geri sayım) · C: KAPANIS 409 (12:30, `-sk_p09_onizleme_gecikme 35`) · OTURUYOR 409 (13:00, 2. deneme) · TREND 13:10 + 120 sn arka plan → dönüşte 1/16 + saat doğru, tek GET /onizleme + GET /sefer. Sapma (orkestra onaylı): C sırası KAPANIS → OTURUYOR → kilit (Server sırası OTURUYOR → SPACE → KAPANIS).
+- **Bulgular (554 dar dilimde kapattı, beb6d060):** grafik `symbol=BTCUSDT` → 400 · TR kart süre satırı kesik. Yeni build karesinde ikisi kapalı.
+- **1b:** A #2 13:34 (1SA segment bandı karesi) · A #3 14:47 → 3/3, TUR_DOLU satırı.
+- **Pencere 2 (19:06):** A BITTI (trend · mixed · trend; puanlanan 2 → cümle **ölçülemedi**, boş hâl karede) · B #1 trend (yanlış) · C #1 mixed. **Elle hesap** (p09-vektor-uret.cjs kopyası, sunucunun lockT'leri) 5 okuma × 10 alan **fark 0**. Zil: her sonuç tek `NotificationDelivery` satırı, `IN_APP_ONLY` (push yok).
+- **Perf (göreli, sim):** kare 2/3 P09 ≈ P07 × 1,05 (3 çift, hang 0); BITTI sefer başı ≈ × 1,08 (karne alanı sürücüde görünmez → karne çizimi ölçülemedi). Mutlak ≤ 84 ölçülemedi (sim rig).
+- **Açık bulgu:** POST /tur 2,4–3,3 sn (200/201/409, yükten bağımsız; GET 25 ms) — hipotez `NK+1` önbellek ıskası (Server `kalip.kayit.ts:1031` ↔ `:977`), doğrulanmadı. Z: B karnesi «DOĞRU OKUMA 0 / 1» kazanç renginde.
+- **Ölçülemedi:** VOID · OFFLINE · sonuç anı toast/ses · VoiceOver · öteki ders karne regresyonu · TR gelen kutusu zil karesi.
+
 ## 2026-11-02 · iOS sk-p09-kapanis — P09 kapanış denetimi AÇIK-1 · AÇIK-2 (DENETIM-P09-KAPANIS) · dal `sk-p09-kapanis` (taban 133aa701) · orkestra 938ef051
 
 - **AÇIK-1 · parasız derste defter yok:** `SKTrainKalip.paraliMi` (kapsamlı `switch`: P01…P08 kalıpları true, `rejim` + `bilinmeyen` false — yeni kalıp kararsız derlenmez). `SKDersOynatici` `SKDefter`'i yalnız paralı kalıpta çizer → P09'da «LEDGER · $0.00» kartı yok (plan §0 «dolum yok, ücret yok», §2 «SKDefter çizilmez»). Rol taraması: Train'de para basan öteki yerler `SKKarne` (rejimde zaten yok, I-P09b) ve kalıp karneleri (P01–P08, hepsi paralı); başka parasız kalıp yok.
