@@ -24,17 +24,18 @@ import Observation
 final class SKTerminalDurumu {
     static let ortak = SKTerminalDurumu()
 
-    /// Seçili piyasa (`SKPazarDTO.id` = sembol: BTC · ETH · SOL · JUP).
-    var sembol = "BTC"
+    /// Seçili piyasa (`SKPazarDTO.id` = sembol: BTC · ETH · SOL · JUP). Üç yazan (pazar
+    /// listesi · tahta kopyası · SK·AI ön dolumu) bu tek kapıdan geçer.
+    var sembol = "BTC" { didSet { if sembol != oldValue { pazarDegisti() } } }
     /// Emir formu — metin olarak (girdi alanları), sayı `marj`/`tp`/`sl`/`trailPct`.
     var marjMetni = ""
     var tpMetni = "" { didSet { formSembolu = sembol } }
     var slMetni = "" { didSet { formSembolu = sembol } }
     var trailMetni = ""
-    /// 544-b d1 (denetim K1): form TP/SL'nin YAZILDIĞI pazar. Pazar değişince form
-    /// silinmez (oyuncunun yazdığı kalır), ama önizleme çizgisi yalnız bu pazarda
-    /// çizilir — yoksa eski pazarın fiyatı yeni grafiğin otomatik ölçeğini ezer
+    /// 544-b d1 (denetim K1): form TP/SL'nin YAZILDIĞI pazar. Önizleme çizgisi yalnız bu
+    /// pazarda çizilir — yoksa eski pazarın fiyatı yeni grafiğin otomatik ölçeğini ezer
     /// (BTC TP'si ETH grafiğinde mumları düz çizgiye indirir). Ajanın sırası fark etmez.
+    /// Pazar değişince form zaten boşalır (`pazarDegisti`); bu kapı ikinci kat.
     private(set) var formSembolu = "BTC"
     /// Son sunucu kotasyonu (bağlayıcı sayılar) ve hangi girdiyle alındığı.
     private(set) var sonKotasyon: SKKotasyonDTO?
@@ -72,6 +73,16 @@ final class SKTerminalDurumu {
     }
 
     func kotasyonDustu() { sonKotasyon = nil }
+
+    /// Terminal-pazar (KUYRUK, 544-b karesi: ETH formunda BTC'nin 77932 TP/SL'si). Pilot
+    /// `terminalStore.setMarket` gibi: pazara bağlı alanlar boşalır — TP · SL mutlak fiyattır,
+    /// TRAIL pilotla birlikte gider; eski pazarın kotasyonu (giriş · likidasyon fiyatı) yeni
+    /// kotasyon gelene dek ETH formunda BTC fiyatı basmasın diye düşer. Marj (USD) · kaldıraç
+    /// (klavyenin) · önerilen yön pazardan bağımsızdır, kalır (pilot da korur).
+    private func pazarDegisti() {
+        tpMetni = ""; slMetni = ""; trailMetni = ""
+        sonKotasyon = nil
+    }
 
     func mesgulYap(_ v: Bool) { mesgul = v }
     func kapatKur() { kapatKuruluAni = Date() }

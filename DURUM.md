@@ -1,3 +1,11 @@
+## 2026-11-02 · iOS sk-terminal-pazar — KUYRUK: Terminal formu pazar değişince eski TP/SL'yi tutuyordu · dal `sk-terminal-pazar` (sk beb6d060) · orkestra 938ef051
+
+- **Kök:** `SKTerminalDurumu.sembol` düz `var`dı; pazar listesi · tahta kopyası · SK·AI ön dolumu sembolü yazınca `tpMetni`/`slMetni`/`trailMetni` aynen kalıyordu (544-b d1 bilerek «form silinmez» demiş, yalnız çizgiyi `formSembolu` ile saklamıştı). İkinci kalıntı aynı rolde: `SKKotasyonListesi` `sonKotasyon`u anahtara bakmadan basıyor — yeni kotasyon gelene dek (≥ 400 ms + ağ) ETH formunda BTC'nin giriş · likidasyon fiyatı.
+- **Karar (pilot):** `sk-prototype/src/screens/terminal/terminalStore.ts:32` `setMarket` → `{ ...s.form, tp: '', sl: '', trailPct: '' }`; ajan `fill` pazar değişiyorsa aynı üçlüyü boşaltır (:37). Sunucu TP/SL varsayılanı yok (form boş doğar). ⇒ **boşalır**.
+- **Düzeltme:** `sembol` `didSet` — değer değişince `pazarDegisti()`: TP · SL · TRAIL `""` + `sonKotasyon = nil`. Marj (USD) · kaldıraç (klavyenin) · önerilen yön kalır (pilot korur). `formSembolu` kapısı ikinci kat olarak duruyor (olcek_kapsam S5).
+- **Rol taraması:** Size/kotasyon tablosu = kalıntı (düzeltildi) · kaldıraç kotasyondan, klavyeye bağlı (kalıntı değil) · marj pazardan bağımsız · `durumSatiri` sonraki kotasyonda düşer (dokunulmadı).
+- **Nöbet:** `terminal_pazar_guard` P1–P5 + mutasyon 15/15 · Debug BUILD SUCCEEDED · tam süit «✅ 529 NÖBET, KIRMIZI YOK» (NOBET_TABANI 528 → 529) · ad taraması 0. Kare: SK-548 555 penceresinde, ≥ 18:35 sonra. Push yok.
+
 ## 2026-11-02 · iOS sk-p09-sembol — P09 grafiği 400 (ham `SYM`) + ders kartı süre satırı kesilmesi (I-P09b K2-1) · dal `sk-p09-sembol` (sk d2820d2f) · orkestra 938ef051 (554)
 
 - **Bulgu 1 (555 ölçtü, pencere 1 engeli):** P09 grafiği her istekte 400 — `SKKalipRejim` ders sabiti `SYM`i («BTCUSDT») ham geçiriyordu; Server `/market/klines` `symbol` yalnız `ILAN_EDILEN_COINLER` (`coin-kapsami.ts`: BTC · ETH · SOL · JUP · PAXG, `klines.schema.ts` `z.enum`). Bugünün API günlüğü: BTCUSDT 75 istek, 75 × 400. **Onarım:** `sembol` kaynağında `SKTerminalBeslemeSaati.temizle(s)` (P04 emsali, tek satır).
