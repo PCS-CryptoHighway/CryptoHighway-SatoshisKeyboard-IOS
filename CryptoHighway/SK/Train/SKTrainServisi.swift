@@ -70,6 +70,9 @@ enum SKTrainHatasi: Error, Equatable {
     /// 429 (`RATE_LIMITED_USER` — P01 önizlemesi oyuncu başına 20/dk, Server 528-d1).
     /// Tek dürüst satır; çağıran ardışık istek atmaz, sıradaki tikte yeniden sorar.
     case sinirli
+    /// 4xx ve kodu yukarıda tanınmayan her cevap (400 bilinmeyen kod · 403 bilinmeyen kod · 405–428 · 431–499): sunucuya
+    /// ULAŞILDI, isteği kabul etmedi — «OFFLINE» demek yalan olur (KARAR 97). Satır katalogdaki `errors.http.badRequest`.
+    case istekReddi
     /// Ağ · adres yok · 5xx · çözülemeyen cevap.
     case ulasilamadi
 
@@ -100,6 +103,7 @@ enum SKTrainHatasi: Error, Equatable {
         case (404, nil): return .modulKapali
         case (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .hesapGerekli
         case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }
@@ -132,6 +136,7 @@ enum SKTrainHatasi: Error, Equatable {
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
         case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .sinirli:       return ("errors.backend.rateLimited", "Too many attempts. Give it a minute and try again.")
+        case .istekReddi:    return ("errors.http.badRequest", "Invalid request")
         case .ulasilamadi:   return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }

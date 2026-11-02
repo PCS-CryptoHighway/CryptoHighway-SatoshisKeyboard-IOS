@@ -162,7 +162,8 @@ BEKLENEN = {
     ],
     "cikis": ["zarar", "veri", "veri", "veri", "veri", "veri"],
     "konum": [0.5, 2.0, 2.5, 0, 3, None],
-    "not": ["mumYok", None, "mumYok", "ulasilamadi", "ulasilamadi"],
+    # 4xx dilimi (sk_4xx_satiri): 429 → sinirli (dürüst satır; «ulaşılamadı» değil).
+    "not": ["mumYok", None, "mumYok", "ulasilamadi", "sinirli"],
 }
 
 

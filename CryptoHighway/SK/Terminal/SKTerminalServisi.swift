@@ -334,7 +334,12 @@ enum SKTerminalHatasi: Error, Equatable {
     case modulKapali              // 404 (bayrak kapalı)
     case kaynakYok                // 503 SOURCE_OFFLINE (token karnesi) · 503 Redis
     case bulunamadi               // 404 pozisyon
-    case ulasilamadi              // ağ, çözümleme, bilinmeyen
+    case sinirli                  // 429 (sunucu cevap verdi: çok istek; «ulaşılamadı» değil)
+    /// 4xx ve kodu yukarıda tanınmayan her cevap (400 bilinmeyen kod · 403 bilinmeyen kod · 405–428 · 431–499): sunucuya
+    /// ULAŞILDI, isteği kabul etmedi (KARAR 97 dürüst satır; P09 penceresi: ham sembol 400'ü «Could not reach the server.»
+    /// diyordu). 5xx · ağ · çözümleme `ulasilamadi`da kalır.
+    case istekReddi
+    case ulasilamadi              // ağ, çözümleme, 5xx, bilinmeyen
 
     /// Oyuncuya tek satır (Localizable anahtarı; EN+TR).
     var metinAnahtari: String {
@@ -357,6 +362,9 @@ enum SKTerminalHatasi: Error, Equatable {
         case .modulKapali: return "sk.terminal.kapali"
         case .kaynakYok: return "sk.terminal.hata.kaynak"
         case .bulunamadi: return "sk.terminal.hata.yok"
+        // Aynı rol katalogda var (yeni anahtar yok): 429 → P09'un da kullandığı `errors.backend.rateLimited`; 4xx → `errors.http.badRequest`.
+        case .sinirli: return "errors.backend.rateLimited"
+        case .istekReddi: return "errors.http.badRequest"
         case .ulasilamadi: return "sk.terminal.hata.ag"
         }
     }
@@ -380,6 +388,8 @@ enum SKTerminalHatasi: Error, Equatable {
         case (409, "ACCOUNT_REQUIRED"), (401, _): return .hesapGerekli
         case (503, _): return .kaynakYok
         case (404, _): return .modulKapali
+        case (429, _): return .sinirli
+        case (400...499, _): return .istekReddi
         default: return .ulasilamadi
         }
     }

@@ -329,7 +329,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         switch onizlemeHatasi {
         case nil: return .bekleniyor
         case .sinirli?: return .sinirli
-        case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?: return .kalici
+        case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?, .istekReddi?: return .kalici
         default: return .ulasilamadi
         }
     }

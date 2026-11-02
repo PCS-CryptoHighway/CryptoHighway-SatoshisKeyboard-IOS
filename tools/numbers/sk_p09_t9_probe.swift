@@ -6,7 +6,8 @@
 //  (`RejimOnizlemeDtoSemasi` · `RejimGorunurDurumSemasi` · `DersKartiDtoSemasi.okuma`, `.strict()`).
 //  Sınanan: önizleme dolu/null dalları · görünür durum (run/mixed/void, konum/sonKonum, olay, bekliyor) · kart
 //  `okuma` · `sinifla` 409 BOX_CHANGED iki neden + nedensiz · 400 P09 ret üçü (SPACE `kalanMum`) · P04 reddi
-//  değişmedi · bilinmeyen 409 → `.ulasilamadi` (P09'da tetiklenmez: BOX_CHANGED bilinir).
+//  değişmedi · bilinmeyen 409 → `.istekReddi` (4xx dilimi: sunucu cevap verdi, isteği kabul etmedi — «ulaşılamadı»
+//  yalan olurdu; P09'da tetiklenmez: BOX_CHANGED bilinir).
 //
 
 import Foundation

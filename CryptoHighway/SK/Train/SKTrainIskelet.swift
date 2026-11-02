@@ -62,6 +62,9 @@ extension SKM3KokDurumu {
         case .modulKapali: self = .kapali
         case .hesapGerekli: self = .hesap
         case .bulunamadi, .hazirDegil: self = .bos
+        // KUYRUK (4xx dilimi): sunucu cevap verdi, isteği kabul etmedi — OFFLINE yalan; kök durum satırı `sk.m3.durum.*`
+        // BÜYÜK HARF rolünde yeni anahtar ister (aday `sk.m3.durum.istekReddi`, Onay). Anahtar gelene dek kapılı: OFFLINE kalır.
+        case .istekReddi: self = .offline
         default: self = .offline
         }
     }

@@ -238,13 +238,19 @@ enum SKP05Sunum {
     /// Çıkıştan sonra açılan mum tekrarda yok (pilot «kapanışa kadar»).
     static func replayMumu(acilisMs: Double, exitT: Double) -> Bool { acilisMs <= exitT }
 
-    enum ReplayNotu: Equatable { case mumYok, ulasilamadi }
+    enum ReplayNotu: Equatable { case mumYok, sinirli, istekReddi, ulasilamadi }
 
-    /// 503 (KLINES_OFFLINE) ya da boş dizi: «henüz mum yok». Öteki hata: ulaşılamadı.
+    /// 503 (KLINES_OFFLINE) ya da boş dizi: «henüz mum yok». 429: çok istek (`sinirli`). Öteki 4xx: sunucu isteği kabul etmedi
+    /// (`istekReddi`, dürüst satır — `SKTerminalHatasi` ile aynı sınıflar). 5xx · ağ: ulaşılamadı.
     static func replayNotu(bos: Bool, durum: Int?) -> ReplayNotu? {
-        if let durum { return durum == 503 ? .mumYok : .ulasilamadi }
+        if let durum {
+            if durum == 503 { return .mumYok }
+            if durum == 429 { return .sinirli }
+            return (400...499).contains(durum) ? .istekReddi : .ulasilamadi
+        }
         return bos ? .mumYok : nil
     }
+
 
     enum ReplayBasligi: String, Equatable { case bas, giris, tp, birak }
 
@@ -283,6 +289,19 @@ enum SKP05Sunum {
     }
 }
 // P05-SAF:SON
+
+extension SKP05Sunum.ReplayNotu {
+    /// Tekrar notunun satırı: terminal hata sınıfının anahtarı (tek kaynak; 4xx dilimi `sk_4xx_satiri`). Saf blok dışında
+    /// (`SKTerminalHatasi` SwiftUI katmanının).
+    var metinAnahtari: String {
+        switch self {
+        case .mumYok: return "sk.m3.piyasa.grafik.bos"
+        case .sinirli: return SKTerminalHatasi.sinirli.metinAnahtari
+        case .istekReddi: return SKTerminalHatasi.istekReddi.metinAnahtari
+        case .ulasilamadi: return SKTerminalHatasi.ulasilamadi.metinAnahtari
+        }
+    }
+}
 
 // MARK: - Renk
 
@@ -541,7 +560,7 @@ struct SKP05Tekrar: View {
                                cikisRolu: SKP05Sunum.cikisRolu(mode: mode, netP1x: tur.netP1x))
         } else if let tekrarNotu {
             SKYuzeyDurumu(metin: tekrarNotu == .mumYok ? AppLocale.t("sk.m3.piyasa.grafik.bos", value: "NO CANDLES YET")
-                                                : AppLocale.t(SKTerminalHatasi.ulasilamadi.metinAnahtari), renk: .rdlSoluk)
+                                                : AppLocale.t(tekrarNotu.metinAnahtari), renk: .rdlSoluk)
         } else {
             Color.clear
         }
