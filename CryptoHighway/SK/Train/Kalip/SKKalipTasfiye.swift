@@ -118,8 +118,8 @@ struct SKKalipTasfiye: SKKalipGorunumu {
 
     private func serit(_ k: SKTasfiyeKurulumu, g: SKTrainTasfiyeGorunurDurumu?) -> some View {
         let dil = AppLocale.paraDili
-        let son = g.map { $0.canliVar ? $0.sonIslem : nil } ?? onizleme?.fiyat
-        let atr = g?.atr ?? onizleme?.atr
+        let son = g.map { $0.canliVar ? $0.sonIslem : nil } ?? onizleme?.canli?.sonIslem
+        let atr = g?.atr.deger ?? onizleme?.atr
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack {
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.son", value: "%@ · LAST"), k.sembol))
@@ -133,10 +133,10 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                                       String(k.atrN), SKTrainZaman.aralik(k.atrAraligi, dil: dil)))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: atr.map { SKSanalDolar.metin($0.deger, dil: dil) } ?? "—")
+                Text(verbatim: atr.map { SKSanalDolar.metin($0, dil: dil) } ?? "—")
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
-            if atr?.kesik == true {
+            if g?.atr.kesik == true {
                 SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.atrKesik", value: "ATR paused: an hourly candle is missing."),
                               renk: .rdlAmber)
             }
@@ -193,9 +193,10 @@ struct SKKalipTasfiye: SKKalipGorunumu {
     private func pozisyonSatiri(_ k: SKTasfiyeKurulumu, tur: SKTrainTurDTO, g: SKTrainTasfiyeGorunurDurumu) -> some View {
         let canliVar = g.canliVar && baglam.okumaHatasi == nil
         let not = surukleniyor ? SKP08Saf.kaldiracNotu(kaldiracOnizleme, taslak: kaldiracTaslak) : sonNot
+        let cizgi = surukleniyor ? kaldiracOnizleme.flatMap { $0.istenen == kaldiracTaslak ? $0.tasfiyeFiyati : nil } : nil
         return SKP08PozisyonSatiri(sembol: k.sembol, g: g, ucretEtiketi: k.ucretEtiketi,
                                    kaldiracAraligi: (k.kaldiracMin, k.kaldiracMax, k.kaldiracAdim),
-                                   centikler: [k.uyariAtr, k.mintAtr], canliVar: canliVar, kaldiracTaslak: kaldiracTaslak,
+                                   onizlemeCizgi: cizgi, canliVar: canliVar, kaldiracTaslak: kaldiracTaslak,
                                    not: not, mesgul: mesgul,
                                    kaldiracDegisiyor: { l in
                                        if !surukleniyor { sonNot = nil }
@@ -336,9 +337,6 @@ struct SKTasfiyeKurulumu: Equatable {
     let kaldiracVarsayilan: Int
     let teminatlar: [Int]
     let teminatVarsayilan: Int
-    /// `UYARI_ATR` · `MINT_ATR` — gösterge çentikleri (bant rengi sunucunun `bant`ı).
-    let uyariAtr: Double
-    let mintAtr: Double
     let atrN: Int
     let atrAraligi: String
     /// Pilot `FEE · 0.1%` etiketi (`FEE` sabitinden).
@@ -353,13 +351,12 @@ struct SKTasfiyeKurulumu: Equatable {
         guard let sym = metin("SYM"), let lmin = tam("KALDIRAC_MIN"), let lmax = tam("KALDIRAC_MAX"),
               let adim = tam("KALDIRAC_ADIM"), adim > 0, let lv = tam("KALDIRAC_VARSAYILAN"), lmin <= lv, lv <= lmax,
               let tl = metin("TEMINATLAR").flatMap(SKP08Saf.teminatlar), let tv = tam("TEMINAT_VARSAYILAN"), tl.contains(tv),
-              let uy = sabitler["UYARI_ATR"]?.deger.sayi, let mi = sabitler["MINT_ATR"]?.deger.sayi,
               let n = tam("ATR_N"), let ai = metin("ATR_ARALIK"), let fee = sabitler["FEE"]?.deger.sayi else { return nil }
         sembol = sym
         taban = SKTerminalBeslemeSaati.temizle(sym)
         kaldiracMin = lmin; kaldiracMax = lmax; kaldiracAdim = adim; kaldiracVarsayilan = lv
         teminatlar = tl; teminatVarsayilan = tv
-        uyariAtr = uy; mintAtr = mi; atrN = n; atrAraligi = ai
+        atrN = n; atrAraligi = ai
         ucretEtiketi = String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"),
                               SKSayi.bps(fee * 10_000, dil: AppLocale.paraDili))
     }

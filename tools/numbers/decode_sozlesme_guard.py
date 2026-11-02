@@ -145,6 +145,14 @@ def main() -> int:
         if ad in sema_int:
             del bolunen[ad]
 
+    # 🔴 YANLIŞ POZİTİF (iOS sk-p08a, 2026-11-02 · Server S-P08 84ca2897): `kalip.kayit.ts` P08 önizlemesi
+    # `adet = E === null ? null : N / E` — BTC miktarı (kesirli). iOS'taki karşılığı `SKTrainTasfiyeGorunurDurumu.adet` ve
+    # `SKTrainTasfiyeOnizlemesi.Acilis.adet` zaten `Double`. Ada göre eşleme onu kervan/envanter eşya ADEDİYLE (tamsayı
+    # stok, başka yanıt) karıştırdı. Aynı ad, başka yanıt, başka birim: kapsam daralır ve bu satır bunu açıkça söyler.
+    AD_CAKISMASI = {"adet": "kalip.kayit.ts P08 `adet` (BTC miktarı, iOS'ta Double) ≠ eşya/kervan adedi (tamsayı stok)"}
+    for ad in AD_CAKISMASI:
+        bolunen.pop(ad, None)
+
     # 🔴 VAKUM (ok fonksiyonu süzgeci): tanım elenir, doğrudan alan bölmesi elenmez.
     if not OK_FONKSIYON.match(" (u: bigint | number) => Number(u) / K") or OK_FONKSIYON.match(" balanceValue / goldPrice"):
         print("🔴 DEDEKTÖR BOZUK: ok fonksiyonu süzgeci tanımı ayırt edemiyor.")

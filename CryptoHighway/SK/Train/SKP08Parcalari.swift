@@ -69,22 +69,25 @@ enum SKP08Saf {
 
     /// Önizleme ŞİMDİKİ seçimin mi (bayat satır gösterilmez).
     static func eslesir(_ o: SKTrainTasfiyeOnizlemesi.Acilis, yon: SKTrainTasfiyeYonu, kaldirac: Int, teminat: Int) -> Bool {
-        o.yon == yon && o.kaldirac == kaldirac && o.teminat == Double(teminat)
+        o.secim.yon == yon && o.secim.kaldirac == kaldirac && o.secim.teminat == Double(teminat)
     }
 
-    /// OPEN neden bekliyor (KARAR 97 sırası: önizleme → canlı → saat başı → bakiye). `nil` = açık.
+    /// OPEN neden bekliyor (KARAR 97 sırası: önizleme → canlı → RED → saat başı → bakiye). `nil` = açık.
     enum AcilisBeklemesi: Equatable {
         case onizlemeYok
         case cevrimdisi
+        /// Mark şimdiden seçimin çizgisinin ötesinde (sunucunun `red`i) → açılmaz.
+        case reddedildi
         case saatOturuyor
         case yetersiz
     }
 
     static func acilisBeklemesi(_ o: SKTrainTasfiyeOnizlemesi.Acilis?, saatOturuyor: Bool) -> AcilisBeklemesi? {
         guard let o else { return .onizlemeYok }
-        if o.fiyat == nil || o.tasfiyeFiyati == nil || o.mesafe == nil { return .cevrimdisi }
+        if o.canli == nil || o.tasfiyeFiyati == nil || o.mesafe == nil { return .cevrimdisi }
+        if o.red == true { return .reddedildi }
         if saatOturuyor { return .saatOturuyor }
-        if !o.bakiyeYeter { return .yetersiz }
+        if o.bakiyeYeter != true { return .yetersiz }
         return nil
     }
 
@@ -95,8 +98,8 @@ enum SKP08Saf {
     }
 
     static func araHal(_ g: SKTrainTasfiyeGorunurDurumu, simdiMs: Double) -> AraHal? {
-        if g.tasfiyeBekliyor { return .tasfiyeEdiliyor }
-        if let s = g.funding.sonrakiMs, simdiMs.isFinite, simdiMs >= s { return .fundingBekliyor }
+        if g.tasfiyeBekliyor == true { return .tasfiyeEdiliyor }
+        if simdiMs.isFinite, simdiMs >= g.funding.sonrakiMs { return .fundingBekliyor }
         return nil
     }
 
@@ -108,7 +111,7 @@ enum SKP08Saf {
 
     static func kaldiracNotu(_ o: SKTrainTasfiyeOnizlemesi.Kaldirac?, taslak: Int?) -> KaldiracNotu? {
         guard let o, let taslak, o.istenen == taslak else { return nil }
-        if o.red { return .reddedildi }
+        if o.red == true { return .reddedildi }
         if o.kisildi { return .kisildi(o.kaldirac) }
         return nil
     }
@@ -116,7 +119,7 @@ enum SKP08Saf {
     /// Bırakınca karar gider mi: değer değişti ve o değerin önizlemesi RED demiyor (RED'de pozisyon değişmez).
     static func kaldiracGonderilir(_ o: SKTrainTasfiyeOnizlemesi.Kaldirac?, hedef: Int, simdiki: Int) -> Bool {
         guard hedef != simdiki else { return false }
-        if let o, o.istenen == hedef, o.red { return false }
+        if let o, o.istenen == hedef, o.red == true { return false }
         return true
     }
 
@@ -136,7 +139,7 @@ enum SKP08Saf {
     /// Pozisyon varsa `gorunurDurum`, yoksa önizleme; ikisi de yoksa söz yok (`nil`).
     static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?, onizleme o: SKTrainTasfiyeOnizlemesi.Acilis?) -> Bool? {
         if let g { return g.canliVar }
-        if let o { return o.fiyat != nil && o.tasfiyeFiyati != nil }
+        if let o { return o.canli != nil && o.tasfiyeFiyati != nil }
         return nil
     }
 }
@@ -163,10 +166,10 @@ enum SKP08Sunum {
         return f > 0 ? SKSayi.fiyat(f, dil: dil, hane: 2) : AppLocale.t("sk.train.p08.yok", value: "NONE")
     }
 
-    /// Pilot `feeOfM`: `-$5.00 · 5.00% of margin` (oran sunucunun `ucretTeminatYuzde`si).
-    static func ucret(p1x: Int, teminatYuzde: Double, dil: SKParaDili) -> String {
-        String(format: AppLocale.t("sk.train.p08.ucretOrani", value: "%@ · %@ of margin"),
-               SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil), yuzde(teminatYuzde, dil: dil))
+    /// Ücret tutarı (sunucunun P1X'i, eksi işaretli). Pilot `feeOfM`un «· % of margin» oranı S-P08'de yok →
+    /// istemci bölmez (T1), yalnız tutar.
+    static func ucret(p1x: Int, dil: SKParaDili) -> String {
+        SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil)
     }
 
     /// Bant → rol rengi (P08-PLAN §2: üç mevcut rol); bant yoksa soluk.
@@ -383,10 +386,9 @@ struct SKP08PozisyonKutusu: View {
                                [SKP08Sunum.cizgi(b.tasfiyeFiyati, dil: dil), SKP08Sunum.yuzde(m.yuzde, dil: dil),
                                 SKP08Sunum.atr(m.atr, dil: dil)].joined(separator: " · ")
                            }
-                       } ?? "—",
-                       renk: SKP08Sunum.renk(o?.bant))
+                       } ?? "—")
             SKP08Hucre(etiket: ucretEtiketi,
-                       deger: o.map { SKP08Sunum.ucret(p1x: $0.acilisUcretiP1x, teminatYuzde: $0.ucretTeminatYuzde, dil: dil) } ?? "—",
+                       deger: o?.acilisUcretiP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? "—",
                        renk: .rdlZarar)
             SKPiyasaBirincilTus(metin: String(format: AppLocale.t("sk.train.p08.ac", value: "OPEN %1$@ %2$@"),
                                               SKP08Sunum.yon(yon), SKP08Sunum.kaldirac(kaldirac, dil: dil)),
@@ -402,7 +404,8 @@ struct SKP08PozisyonKutusu: View {
     static func sebep(_ b: SKP08Saf.AcilisBeklemesi?) -> String? {
         switch b {
         case .cevrimdisi: return AppLocale.t("sk.train.p08.cevrimdisi", value: "OFFLINE: no live price, OPEN waits.")
-        case .saatOturuyor: return AppLocale.t("sk.train.p08.saatOturuyor", value: "The hourly candle is settling. OPEN in a few seconds.")
+        case .reddedildi: return AppLocale.t("sk.train.tasfiye.red", value: "That leverage would liquidate you now.")
+        case .saatOturuyor: return AppLocale.t("sk.train.tasfiye.saatOturuyor", value: "The hourly candle is settling. Opening in a few seconds.")
         case .yetersiz: return AppLocale.t("sk.train.p08.yetersiz", value: "NOT ENOUGH VIRTUAL $")
         case .onizlemeYok, nil: return nil
         }
@@ -421,7 +424,8 @@ struct SKP08PozisyonSatiri: View {
     let g: SKTrainTasfiyeGorunurDurumu
     let ucretEtiketi: String
     let kaldiracAraligi: (min: Int, max: Int, adim: Int)
-    let centikler: [Double]
+    /// Sürüklerken kaldıraç önizlemesinin yeni çizgisi (şimdiki taslağınsa); `nil` = sunucunun çizgisi.
+    let onizlemeCizgi: Double?
     /// Sunucu canlı alanları verdi ve son okuma başarılı.
     let canliVar: Bool
     let kaldiracTaslak: Int?
@@ -462,15 +466,14 @@ struct SKP08PozisyonSatiri: View {
                     }
                     VStack(spacing: normalizeHeight(4)) {
                         SKP08Hucre(etiket: AppLocale.t("sk.train.p08.liq", value: "LIQ"),
-                                   deger: SKP08Sunum.cizgi(g.tasfiyeFiyati, dil: dil), renk: .rdlZarar)
+                                   deger: SKP08Sunum.cizgi(onizlemeCizgi ?? g.tasfiyeFiyati, dil: dil),
+                                   renk: onizlemeCizgi == nil ? .rdlZarar : .rdlAmber)
                         SKP08Hucre(etiket: AppLocale.t("sk.train.p08.teminat", value: "MARGIN"),
                                    deger: SKSanalDolar.metin(SKTrainPara.dolar(g.teminatP1x), dil: dil))
                     }
                 }
                 SKP08Hucre(etiket: ucretEtiketi,
-                           deger: canliVar ? zip2(g.ucretP1x, g.ucretTeminatYuzde).map {
-                               SKP08Sunum.ucret(p1x: $0.0, teminatYuzde: $0.1, dil: dil)
-                           } ?? "—" : "—",
+                           deger: canliVar ? g.ucretP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? "—" : "—",
                            renk: .rdlZarar)
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: AppLocale.t("sk.train.p08.tasfiyeye", value: "TO LIQUIDATION"))
@@ -481,7 +484,8 @@ struct SKP08PozisyonSatiri: View {
                     Text(verbatim: m.map { SKP08Sunum.atr($0.atr, dil: dil) } ?? "")
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk).skTekSatir()
                 }
-                SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr, centikler: centikler)
+                SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,
+                                    centikler: [g.esikAtr.uyari, g.esikAtr.veri])
                 durumSatiri(ara: ara)
                 fundingSatiri(simdiMs: simdiMs, ara: ara, dil: dil)
                 HStack {
@@ -496,7 +500,7 @@ struct SKP08PozisyonSatiri: View {
                                     degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
                 notSatiri
                 SKPiyasaIkincilTus(metin: ara == .tasfiyeEdiliyor
-                                       ? AppLocale.t("sk.train.p08.tasfiyeEdiliyor", value: "LIQUIDATING…")
+                                       ? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")
                                        : AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION"),
                                    renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)
             }
@@ -505,11 +509,6 @@ struct SKP08PozisyonSatiri: View {
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
         .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
             .stroke(canliVar && g.uyari == true ? Color.rdlZarar : Color.clear, lineWidth: 1))
-    }
-
-    private func zip2<A, B>(_ a: A?, _ b: B?) -> (A, B)? {
-        guard let a, let b else { return nil }
-        return (a, b)
     }
 
     /// Tek satır öncelik: tasfiye ediliyor → fiyat akışı yok → < 1 ATR uyarısı (sunucunun `uyari`sı).
@@ -521,7 +520,7 @@ struct SKP08PozisyonSatiri: View {
         } else if !canliVar {
             SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused."), renk: .rdlAmber)
         } else if g.uyari == true {
-            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.uyari", value: "Liquidation is under one hourly range away."),
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.tasfiye.uyari", value: "Liquidation is under one hourly range away."),
                           renk: .rdlZarar)
         }
     }
@@ -535,14 +534,11 @@ struct SKP08PozisyonSatiri: View {
                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             Spacer(minLength: normalizeWidth(8))
             if ara == .fundingBekliyor {
-                Text(verbatim: AppLocale.t("sk.train.p08.fundingKaydi", value: "Funding time passed. Waiting for the record…"))
+                Text(verbatim: AppLocale.t("sk.train.tasfiye.fundingBekliyor", value: "Funding record is pending."))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber).skTekSatir()
-            } else if let s = g.funding.sonrakiMs {
-                Text(verbatim: String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
-                                      SKSanalDolar.pnl(net, dil: dil), SKIkiPlanSunum.sure(s - simdiMs)))
-                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skParaYonRengi(net)).skTekSatir()
             } else {
-                Text(verbatim: SKSanalDolar.pnl(net, dil: dil))
+                Text(verbatim: String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
+                                      SKSanalDolar.pnl(net, dil: dil), SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skParaYonRengi(net)).skTekSatir()
             }
         }
@@ -552,10 +548,11 @@ struct SKP08PozisyonSatiri: View {
     private var notSatiri: some View {
         switch not {
         case .reddedildi:
-            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.red", value: "That leverage would liquidate you now."), renk: .rdlAmber)
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.tasfiye.red", value: "That leverage would liquidate you now."), renk: .rdlAmber)
         case .kisildi(let l):
-            SKYuzeyDurumu(metin: String(format: AppLocale.t("sk.train.p08.kisildi", value: "Not enough VIRTUAL $ to go lower: %@."),
-                                        SKP08Sunum.kaldirac(l, dil: AppLocale.paraDili)), renk: .rdlAmber)
+            // Sunucu metni + gerçek L' (plan «kısıldı + gerçek L' satırı»; sayı sunucunun `kaldirac`ı).
+            SKYuzeyDurumu(metin: [AppLocale.t("sk.train.tasfiye.kisildi", value: "Not enough VIRTUAL $ to go lower."),
+                                  SKP08Sunum.kaldirac(l, dil: AppLocale.paraDili)].joined(separator: " · "), renk: .rdlAmber)
         case nil:
             SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.boyutSabit", value: "Size stays. Margin moves in or out."))
         }

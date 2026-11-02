@@ -23,6 +23,9 @@ K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
                  `.spot` (altı ders birebir); perp kaynakta spot WS tiki uygulanmaz, spot «son nokta»ya yazılmaz.
   T8 SÖZLÜK    — kullanılan `sk.train.p08.*` anahtarları EN+TR'de, EN değeri koddaki varsayılanla aynı; blok Onay 208.
   T9 ROZET     — üst canlı rozeti P08'de sunucunun perp alanlarından (`SKKalipCanliDurumu`).
+  T10 BAĞ      — DTO alanları Server S-P08 Zod'uyla birebir: `TasfiyeGorunurDurumSemasi` (+ iç atr · esikAtr · funding ·
+                 FundingSatiri) ve `TasfiyeOnizlemeDtoSemasi` iki dalı (kalip/dal ayıracı hariç); ders kartı `bitis`
+                 (`KART_BITISLERI`) → `sk.train.kart.bitis.pozisyon` ilk dal; 409 `neden` adları Server'da.
   D  SAF+DTO   — `SKP08Saf` + `SKTrainTasfiye*` + `SKHamJSON` kesitleri swiftc ile derlenir, fikstürle koşar.
 """
 from __future__ import annotations
@@ -92,19 +95,23 @@ def probe() -> tuple[bool | None, str]:
             return False, "derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
         kos = subprocess.run([str(cikti), str(FIKSTUR)], capture_output=True, text=True, timeout=60)
     mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
-    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 85:
+    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 100:
         dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:4]) or kos.stdout[-200:])
     return True, mm.group(1)
 
 
 def main() -> int:
-    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "D")}
+    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "D")}
     try:
         kal, par = KAL.read_text(encoding="utf-8"), PAR.read_text(encoding="utf-8")
         srv, grf, pys = SRV.read_text(encoding="utf-8"), GRF.read_text(encoding="utf-8"), PYS.read_text(encoding="utf-8")
         en, tr, env = EN.read_text(encoding="utf-8"), TR.read_text(encoding="utf-8"), ENV.read_text(encoding="utf-8")
         sunucu = (ortak_kok() / "src/features/sk-train/kalip/tasfiye.ts").read_text(encoding="utf-8")
+        sema = (ortak_kok() / "src/features/sk-train/train.schema.ts").read_text(encoding="utf-8")
+        kayit = (ortak_kok() / "src/features/sk-train/kalip.kayit.ts").read_text(encoding="utf-8")
+        kart = (UYG / "SK/Train/SKDersKarti.swift").read_text(encoding="utf-8")
+        mod = MOD.read_text(encoding="utf-8")
     except OSError as e:
         print(f"🔴 P08 POZİSYON ölçülemedi: {e}")
         return 1
@@ -143,11 +150,11 @@ def main() -> int:
         y["T2"].append("istemcide tasfiye/ücret formülü (1/L · MMR · FEE çarpımı)")
     for parca, neden in (
         ("SKSayi.bps(p * 100, dil: dil, hane: 2...2)", "yüzde biçimi tek biçimleyiciden değil (K6 Y3)"),
-        ("SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil), yuzde(teminatYuzde, dil: dil))",
-         "ücret satırı sunucunun ücreti + oranından değil"),
+        ("        SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil)\n", "ücret satırı sunucunun ücretinden değil"),
+        ("deger: canliVar ? g.ucretP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? \"—\" : \"—\",", "pozisyon ücreti `ucretP1x`ten değil"),
         ("let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil", "K/Z sunucunun `kzNetP1x`inden değil"),
-        ("SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr, centikler: centikler)",
-         "gösterge sunucunun mesafe/bant/ölçeğinden değil"),
+        ("SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,\n"
+         "                                    centikler: [g.esikAtr.uyari, g.esikAtr.veri])", "gösterge sunucunun mesafe/bant/ölçek/eşiğinden değil"),
         ("Capsule().fill(SKP08Sunum.renk(bant))", "bant rengi sunucunun `bant`ından değil"),
     ):
         if parca not in kal + par:
@@ -190,9 +197,9 @@ def main() -> int:
         ("let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle"),
         ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor"),
         ("let kilitli = mesgul || ara == .tasfiyeEdiliyor", "tasfiye beklerken / meşgulken kilit yok"),
-        ('? AppLocale.t("sk.train.p08.tasfiyeEdiliyor", value: "LIQUIDATING…")', "CLOSE «LIQUIDATING…» değil"),
+        ('? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")', "CLOSE «LIQUIDATING…» (Server aynası) değil"),
         ('if ara == .tasfiyeEdiliyor {\n            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.tasfiyeEdiliyorSatir",', "tasfiye satırı yok"),
-        ('if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t("sk.train.p08.fundingKaydi"', "funding bekleme satırı yok"),
+        ('if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t("sk.train.tasfiye.fundingBekliyor"', "funding bekleme satırı (Server aynası) yok"),
         ("adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "kaydırıcı ara hâlde/OFFLINE açık"),
         ("renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
         ("yukleniyor: mesgul, bas: ac)", "OPEN meşgul değil"),
@@ -261,7 +268,14 @@ def main() -> int:
 
     # T8 · sözlük
     kullanilan = dict(re.findall(r'AppLocale\.t\("(sk\.train\.p08\.\w+)",\s*value: "((?:[^"\\]|\\.)*)"\)', kal + par))
-    kullanilan.update(re.findall(r'\("(sk\.train\.p08\.\w+)", "((?:[^"\\]|\\.)*)"\)', srv))
+    # Server aynası (`train:tasfiye.*` · `kart.bitis.*`, Onay 207): ikinci anahtar yok; EN değeri kodla aynı, iki evde.
+    ayna = dict(re.findall(r'AppLocale\.t\("(sk\.train\.(?:tasfiye|kart\.bitis)\.\w+)",\s*value: "((?:[^"\\]|\\.)*)"\)', kal + par + kart))
+    ayna.update(re.findall(r'\("(sk\.train\.tasfiye\.\w+)", "((?:[^"\\]|\\.)*)"\)', srv))
+    if len(ayna) < 7:
+        y["T8"].append(f"Server aynası anahtarı {len(ayna)} < 7 (tasfiye ×6 + kart.bitis)")
+    if re.search(r'"sk\.train\.p08\.(?:tasfiyeEdiliyor|fundingKaydi|saatOturuyor|uyari|red|kisildi)"', en + tr + kal + par + srv):
+        y["T8"].append("ara hâl metni hem aynada hem `sk.train.p08.*`ta (aynı rol iki anahtar)")
+    kullanilan.update(ayna)
     for a, deger in sorted(kullanilan.items()):
         me = re.search(rf'^"{re.escape(a)}" = "((?:[^"\\]|\\.)*)";', en, re.M)
         if not me:
@@ -271,7 +285,7 @@ def main() -> int:
         if not re.search(rf'^"{re.escape(a)}" = "', tr, re.M):
             y["T8"].append(f"{a} TR'de yok")
     if len(kullanilan) < 29:
-        y["T8"].append(f"anahtar sayısı {len(kullanilan)} < 29")
+        y["T8"].append(f"anahtar sayısı {len(kullanilan)} < 29 (22 P08 + 7 ayna)")
     for ad, k in (("EN", en), ("TR", tr)):
         if not re.search(r"/\* P08-PLAN §3 I-P08a[^\n]*TR Onay 208[^\n]*\*/\n\"sk\.train\.p08\.", k):
             y["T8"].append(f"{ad} bloğu Onay 208 notuyla başlamıyor")
@@ -279,6 +293,87 @@ def main() -> int:
     # T9 · canlı rozet
     if ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon, onizleme: onizleme)" not in kal:
         y["T9"].append("kalıp canlı durumu (perp) oynatıcıya bildirilmiyor")
+
+    # T10 · bağ: Swift alanları = Server Zod alanları
+    def zod(govde: str) -> list[str]:
+        alan, d, k = [], 0, 0
+        while k < len(govde):
+            c = govde[k]
+            if c in "({[":
+                d += 1
+            elif c in ")}]":
+                d -= 1
+            elif d == 0:
+                m = re.match(r"(\w+)\s*:", govde[k:])
+                if m and (k == 0 or govde[k - 1] in " \n\t,{"):
+                    alan.append(m.group(1))
+                    k += m.end()
+                    continue
+            k += 1
+        return alan
+
+    def nesne_govdesi(metin: str, bas: int) -> str:
+        i = metin.index("{", bas)
+        d = 0
+        for j in range(i, len(metin)):
+            d += {"{": 1, "}": -1}.get(metin[j], 0)
+            if d == 0:
+                return metin[i + 1:j]
+        return ""
+
+    def swift(yol: str) -> list[str] | None:
+        govde = mod
+        for ad in yol.split("."):
+            m = re.search(r"\b(?:struct|enum)\s+" + re.escape(ad) + r"\b[^{]*\{", govde)
+            if not m:
+                return None
+            govde = nesne_govdesi(govde, m.end() - 1)
+        govde = re.sub(r"\b(?:struct|enum)\s+\w+[^{]*\{", "\x00", govde)
+        duz, d = [], 0
+        for c in govde:  # iç gövdeleri at
+            if c == "\x00":
+                d += 1
+                continue
+            if d:
+                d += {"{": 1, "}": -1}.get(c, 0) if c in "{}" else 0
+                continue
+            duz.append(c)
+        return re.findall(r"^\s*let (\w+):", "".join(duz), re.M)
+
+    ts = re.sub(r"/\*.*?\*/|//[^\n]*", "", sema, flags=re.S)
+    m_g = re.search(r"export const TasfiyeGorunurDurumSemasi = z\s*\.object\(", ts)
+    m_o = re.search(r"export const TasfiyeOnizlemeDtoSemasi = z\.discriminatedUnion\('dal', \[", ts)
+    m_f = re.search(r"const FundingSatiriSemasi = z\s*\.object\(", ts)
+    if not (m_g and m_o and m_f):
+        y["T10"].append("Server S-P08 şemaları bulunamadı (TasfiyeGorunurDurum · TasfiyeOnizlemeDto · FundingSatiri)")
+    else:
+        g_govde = nesne_govdesi(ts, m_g.end())
+        ic = {a: nesne_govdesi(g_govde, g_govde.index(a + ": z.object(")) for a in ("funding", "atr", "esikAtr")}
+        dallar = [nesne_govdesi(ts[m_o.end():], m.start()) for m in re.finditer(r"z\s*\.object\(\s*\{\s*kalip:", ts[m_o.end():])][:2]
+        for z_alan, s_yol in (
+            (zod(g_govde), "SKTrainTasfiyeGorunurDurumu"),
+            (zod(ic["funding"]), "SKTrainTasfiyeGorunurDurumu.Funding"),
+            (zod(ic["atr"]), "SKTrainTasfiyeGorunurDurumu.Atr"),
+            (zod(ic["esikAtr"]), "SKTrainTasfiyeGorunurDurumu.EsikAtr"),
+            (zod(nesne_govdesi(ts, m_f.end())), "SKTrainTasfiyeFundingSatiri"),
+            ([a for a in zod(dallar[0]) if a not in ("kalip", "dal")] if dallar else [], "SKTrainTasfiyeOnizlemesi.Acilis"),
+            ([a for a in zod(dallar[1]) if a not in ("kalip", "dal")] if len(dallar) > 1 else [], "SKTrainTasfiyeOnizlemesi.Kaldirac"),
+        ):
+            s_alan = swift(s_yol)
+            if not z_alan or s_alan is None or sorted(z_alan) != sorted(s_alan):
+                y["T10"].append(f"{s_yol} ↔ Zod: eksik {sorted(set(z_alan) - set(s_alan or []))} · fazla {sorted(set(s_alan or []) - set(z_alan))}")
+    if "export const KART_BITISLERI = ['pozisyon'] as const;" not in sema or "bitis: z.enum(KART_BITISLERI).nullable()," not in sema:
+        y["T10"].append("Server ders kartı `bitis` (KART_BITISLERI) değişti")
+    if "    let bitis: String?\n" not in mod:
+        y["T10"].append("`SKTrainDersKartiDTO.bitis` yok")
+    sm = re.search(r"static func sureMetni\(_ kart: SKTrainDersKartiDTO\) -> String\? \{(.*?)\n    \}", kart, re.S)
+    smk = sm.group(1) if sm else ""
+    if not (0 <= smk.find("kart.bitis") < smk.find("kart.turSuresi")) or \
+            'return b == "pozisyon"\n                ? AppLocale.t("sk.train.kart.bitis.pozisyon"' not in smk:
+        y["T10"].append("kart süresi `bitis` dalı ilk değil / `kart.bitis.pozisyon` anahtarıyla değil («— CANDLES» basılır)")
+    for neden in ("SAAT_OTURUYOR", "FUNDING_BEKLIYOR"):
+        if f"neden: '{neden}'" not in kayit + sunucu:
+            y["T10"].append(f"Server 409 `neden: '{neden}'` yok — istemci sınıfı boşa düşer")
 
     # D · saf çekirdek + DTO (swiftc)
     gecti, notu = probe()
@@ -293,7 +388,7 @@ def main() -> int:
         print("\n".join(kirmizi))
         return 1
     print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
-          f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · "
+          f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · T10 bağ = S-P08 · "
           f"D {notu} iddia")
     return 0
 

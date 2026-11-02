@@ -5438,7 +5438,7 @@
 "sk.train.p07.karne.izGercek" = "fill";
 "sk.train.p07.karne.toplamPuan" = "TOTAL SCORE";
 
-/* P08-PLAN §3 I-P08a — tasfiye pozisyon kutusu + pozisyon satırı + gösterge + kaldıraç kaydırıcısı + dört ara hâl (pilot P08-T004 :262-343 baytları; «ÇEVRİMDIŞI: … AÇ bekliyor.», «Saatlik mum oturuyor…», «TASFİYE EDİLİYOR…» (§3 ders 4), «Fonlama anı geçti…», «MARK FİYATI», «ATR durdu…», «sıradakine», kısıldı L' ve %@ ATR biçimi pilot dışı): TR Onay 208 BEKLİYOR (orkestra 938ef051) */
+/* P08-PLAN §3 I-P08a — likidasyon (kalıp `tasfiye`) pozisyon kutusu + pozisyon satırı + gösterge + kaldıraç kaydırıcısı (pilot P08-T004 :262-343 baytları; «ÇEVRİMDIŞI: … AÇ bekliyor.», «MARK FİYATI», «ATR durdu…», «sıradakine», ara hâl satırı ve %@ ATR biçimi pilot dışı); terim ailesi likidasyon/likide (KARAR 57). Ara hâl metinleri (LİKİDE EDİLİYOR… · fonlama kaydı · saat başı · uyarı · kısıldı · red) Server `train:tasfiye.*` aynasında (Onay 207), burada ikinci anahtar yok: TR Onay 208 ✅ (orkestra 938ef051; `DENETIM-TR-ONAY-208-2026-11-02.md`, 28 ONAY · 1 DÜZELT `liq` «LİK»; bağlamada 7 çift aynaya/kaldırıldı → 22) */
 "sk.train.p08.ac" = "OPEN %1$@ %2$@";
 "sk.train.p08.akisYok" = "Price feed offline. Distance paused.";
 "sk.train.p08.atr" = "ATR %1$@ · %2$@";
@@ -5447,24 +5447,17 @@
 "sk.train.p08.boyutSabit" = "Size stays. Margin moves in or out.";
 "sk.train.p08.buyukluk" = "SIZE";
 "sk.train.p08.cevrimdisi" = "OFFLINE: no live price, OPEN waits.";
-"sk.train.p08.fundingKaydi" = "Funding time passed. Waiting for the record…";
 "sk.train.p08.fundingSonraki" = "%1$@ · next in %2$@";
 "sk.train.p08.izole" = "ISOLATED";
 "sk.train.p08.kaldirac" = "LEVERAGE";
 "sk.train.p08.kapat" = "CLOSE POSITION";
-"sk.train.p08.kisildi" = "Not enough VIRTUAL $ to go lower: %@.";
 "sk.train.p08.liq" = "LIQ";
 "sk.train.p08.mark" = "MARK PRICE";
 "sk.train.p08.olcekUcu" = "%@+ ATR";
-"sk.train.p08.red" = "That leverage would liquidate you now.";
-"sk.train.p08.saatOturuyor" = "The hourly candle is settling. OPEN in a few seconds.";
 "sk.train.p08.son" = "%@ · LAST";
-"sk.train.p08.tasfiyeEdiliyor" = "LIQUIDATING…";
 "sk.train.p08.tasfiyeEdiliyorSatir" = "Mark price crossed your line. The exchange is closing it.";
 "sk.train.p08.tasfiyeye" = "TO LIQUIDATION";
 "sk.train.p08.teminat" = "MARGIN";
-"sk.train.p08.ucretOrani" = "%@ · %@ of margin";
-"sk.train.p08.uyari" = "Liquidation is under one hourly range away.";
 "sk.train.p08.yeniPozisyon" = "NEW POSITION";
 "sk.train.p08.yetersiz" = "NOT ENOUGH VIRTUAL $";
 "sk.train.p08.yok" = "NONE";
@@ -5474,6 +5467,14 @@
 "sk.train.kart.yayma.4h" = "%@ SLICES · 1 EVERY 4 HOURS";
 "sk.train.likidite.olay.dolum" = "Your exits filled from the live book. Round score %1$@/%2$@.";
 "sk.train.kart.birTur" = "ONE ROUND ~%@ MIN";
+"sk.train.kart.bitis.pozisyon" = "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE";
+"sk.train.tasfiye.tasfiyeEdiliyor" = "LIQUIDATING…";
+"sk.train.tasfiye.fundingBekliyor" = "Funding record is pending.";
+"sk.train.tasfiye.saatOturuyor" = "The hourly candle is settling. Opening in a few seconds.";
+"sk.train.tasfiye.uyari" = "Liquidation is under one hourly range away.";
+"sk.train.tasfiye.kisildi" = "Not enough VIRTUAL $ to go lower.";
+"sk.train.tasfiye.red" = "That leverage would liquidate you now.";
+"sk.train.tasfiye.olay.funding" = "Funding settled: %@.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

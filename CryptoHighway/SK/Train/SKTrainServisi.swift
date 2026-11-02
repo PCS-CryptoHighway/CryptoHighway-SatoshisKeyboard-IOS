@@ -95,8 +95,8 @@ enum SKTrainHatasi: Error, Equatable {
     var metinAnahtari: (String, String) {
         switch self {
         case .fiyatYok:      return ("sk.train.hata.MARKET_OFFLINE", "OFFLINE · no live price, no round opens.")
-        case .saatOturuyor:  return ("sk.train.p08.saatOturuyor", "The hourly candle is settling. OPEN in a few seconds.")
-        case .fundingBekliyor: return ("sk.train.p08.fundingKaydi", "Funding time passed. Waiting for the record…")
+        case .saatOturuyor:  return ("sk.train.tasfiye.saatOturuyor", "The hourly candle is settling. Opening in a few seconds.")
+        case .fundingBekliyor: return ("sk.train.tasfiye.fundingBekliyor", "Funding record is pending.")
         case .kilitli, .ertesiGun: return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")
         case .pencereKapali: return ("sk.train.hata.WINDOW_CLOSED", "The decision window has closed.")
         case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")

@@ -85,8 +85,15 @@ struct SKDersKarti: View {
     ///    (`%3$#@n@`, üçüncü argüman tur sayısı).
     ///  · Tur başına (`turSuresi`, P07 likidite · K1): `ONE ROUND ~1 MIN` / `BİR TUR ~1 DK` — Server `train:kart.birTur`
     ///    (çoğul değil; p1 = `yaklasikDk`). Mum yok → «— CANDLES» basılmaz.
+    ///  · Koşulla biten (`bitis`, P08 tasfiye · S-P08 S2): `ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE` — Server
+    ///    `train:kart.bitis.pozisyon` (ayna); ilk dal.
     ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
+        // S-P08 · §4 S2 (P08): sefer koşulla biter — mum/tur yok, «— CANDLES» basılmaz; tanınmayan `bitis` satırsız.
+        if let b = kart.bitis {
+            return b == "pozisyon"
+                ? AppLocale.t("sk.train.kart.bitis.pozisyon", value: "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE") : nil
+        }
         if let t = kart.turSuresi {
             return String(format: AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN"),
                           SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili))

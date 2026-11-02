@@ -304,6 +304,8 @@ DTO_ESLEMESI = {
     (S_SEMA, "LikiditeGorunurDurumSemasi"): "SKTrainLikiditeGorunurDurumu",
     (S_SEMA, "LikiditeOnizlemeDtoSemasi"): "SKTrainLikiditeOnizlemeDTO",
     (S_SEMA, "LikiditeOnizlemeDefteriSemasi"): "SKTrainLikiditeOnizlemeDTO.Defter",
+    # S-P08 · I-P08a bağlama: tasfiye görünür durum (önizlemenin `discriminatedUnion` dalları `sk_p08_pozisyon` T10'da)
+    (S_SEMA, "TasfiyeGorunurDurumSemasi"): "SKTrainTasfiyeGorunurDurumu",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.

@@ -30,35 +30,40 @@ struct P08PozisyonProbe {
         }
         let gr = f["gorunur"], bz = f["bozuk"], on = f["onizleme"]
 
-        // D1 · görünür durum — canlı
+        // D1 · görünür durum — canlı (S-P08 şeması)
         let c = SKTrainTasfiyeGorunurDurumu(nesne(gr["canli"]))
         bak("D1 canlı çözülür", c != nil)
         bak("D1 iskelet", c?.yon == .long && c?.kaldirac == 50 && c?.teminatP1x == 10_000 && c?.buyuklukP1x == 500_000)
         bak("D1 çizgi sunucunun", yakin(c?.tasfiyeFiyati, 64000 * (1 - 1 / 50.0) / (1 - 0.004), 1e-6))
         bak("D1 canlı alanlar", c?.canliVar == true && c?.markFiyat == 64640 && c?.sonIslem == 64641.5)
-        bak("D1 pilot +%1 net +$39,95", c?.kzNetP1x == 3995 && c?.ucretP1x == 1005 && c?.ucretTeminatYuzde == 10.05)
-        bak("D1 bant veri", c?.bant == .veri && c?.uyari == false)
-        bak("D1 atr", c?.atr?.deger == 320.5 && c?.atr?.kesik == false)
+        bak("D1 pilot +%1 net +$39,95", c?.kzNetP1x == 3995 && c?.ucretP1x == 1005)
+        bak("D1 bant veri", c?.bant == .veri && c?.uyari == false && c?.tasfiyeBekliyor == false)
+        bak("D1 atr + eşik + ölçek", c?.atr.deger == 320.5 && c?.atr.kesik == false && c?.esikAtr.uyari == 1 && c?.esikAtr.veri == 3
+            && c?.olcekAtr == 6)
         bak("D1 funding boş", c?.funding.netP1x == 0 && c?.funding.satirlar.isEmpty == true && c?.funding.sonrakiMs == 1_762_070_400_000)
 
         // D2 · canlı yok → iskelet aynı, canlı alanlar nil
         let o = SKTrainTasfiyeGorunurDurumu(nesne(gr["cevrimdisi"]))
         bak("D2 OFFLINE çözülür", o != nil && o?.kaldirac == 50 && o?.giris == 64000)
-        bak("D2 canlı alan yok", o?.canliVar == false && o?.markFiyat == nil && o?.mesafe == nil && o?.bant == nil && o?.kzNetP1x == nil)
+        bak("D2 canlı alan yok", o?.canliVar == false && o?.markFiyat == nil && o?.mesafe == nil && o?.bant == nil && o?.kzNetP1x == nil
+            && o?.tasfiyeBekliyor == nil)
 
-        // D3 · tasfiye bekliyor (short) + funding satırları + kesik ATR + bilinmez bant
+        // D3 · tasfiye bekliyor (short) + funding satırları + kesik ATR + ATR'siz bant
         let t = SKTrainTasfiyeGorunurDurumu(nesne(gr["tasfiye"]))
         bak("D3 short tasfiye bekliyor", t?.yon == .short && t?.tasfiyeBekliyor == true && t?.bant == .zarar && t?.uyari == true)
         bak("D3 eksi K/Z", t?.kzNetP1x == -10_500)
         let fu = SKTrainTasfiyeGorunurDurumu(nesne(gr["funding"]))
-        bak("D3 funding satırları", fu?.funding.satirlar.count == 2 && fu?.funding.netP1x == -125 && fu?.funding.satirlar.first?.tutarP1x == -50)
-        bak("D3 kesik ATR", fu?.atr?.kesik == true)
-        let bb = SKTrainTasfiyeGorunurDurumu(nesne(gr["bantBilinmez"]))
-        bak("D3 bilinmez bant → canlı değil", bb != nil && bb?.bant == nil && bb?.canliVar == false)
+        bak("D3 funding satırları", fu?.funding.satirlar.count == 2 && fu?.funding.netP1x == -125
+            && fu?.funding.satirlar.first?.tutarP1x == -50 && fu?.funding.satirlar.last?.kaynak == "funding:1762070400000")
+        bak("D3 kesik ATR", fu?.atr.kesik == true)
+        let az = SKTrainTasfiyeGorunurDurumu(nesne(gr["atrsiz"]))
+        bak("D3 bant yok ama canlı", az?.bant == nil && az?.canliVar == true && az?.mesafe?.atr == nil)
+        let yc = SKTrainTasfiyeGorunurDurumu(nesne(gr["yarimCanli"]))
+        bak("D3 yarım canlı OFFLINE", yc != nil && yc?.markFiyat != nil && yc?.canliVar == false)
         bak("D3 nil girdi", SKTrainTasfiyeGorunurDurumu(nil) == nil)
 
         // D4 · bozuk → nil (uydurma yok)
-        for ad in ["yonYok", "kaldiracKesirli", "olcekSifir", "fundingSatirBozuk"] {
+        for ad in ["yonYok", "kaldiracKesirli", "olcekSifir", "esikYok", "fundingSatirBozuk", "fundingAniYok", "atrYok"] {
             bak("D4 bozuk \(ad) → nil", SKTrainTasfiyeGorunurDurumu(nesne(bz[ad])) == nil)
         }
 
@@ -66,25 +71,35 @@ struct P08PozisyonProbe {
         guard case .acilis(let a)? = SKTrainTasfiyeOnizlemesi(on["acilis"]) else {
             bak("D5 açılış çözülür", false); son(); return
         }
-        bak("D5 açılış", a.yon == .long && a.kaldirac == 25 && a.teminat == 100 && a.buyuklukP1x == 250_000 && a.acilisUcretiP1x == 250)
-        bak("D5 açılış canlı", a.fiyat == 64000 && a.mesafe?.atr == 7.19 && a.bant == .veri && a.bakiyeYeter)
+        bak("D5 açılış", a.secim.yon == .long && a.secim.kaldirac == 25 && a.secim.teminat == 100 && a.buyuklukP1x == 250_000
+            && a.acilisUcretiP1x == 250 && a.bakiyeP1x == 100_000)
+        bak("D5 seçenekler sunucunun", a.secenekler.kaldiracMin == 1 && a.secenekler.kaldiracMax == 50 && a.secenekler.teminatlar == [50, 100, 250]
+            && a.varsayilan == a.secim)
+        bak("D5 açılış canlı", a.canli?.sonIslem == 64210.5 && a.canli?.mark == 64205.2 && a.mesafe?.atr == 2.31 && a.bakiyeYeter == true
+            && a.red == false && a.atr == 1000)
         guard case .acilis(let ao)? = SKTrainTasfiyeOnizlemesi(on["acilisOff"]) else { bak("D5 off çözülür", false); son(); return }
-        bak("D5 açılış OFFLINE", ao.fiyat == nil && ao.tasfiyeFiyati == nil && ao.mesafe == nil && ao.adet == nil)
-        guard case .acilis(let ay)? = SKTrainTasfiyeOnizlemesi(on["acilisYetmez"]) else { bak("D5 yetmez çözülür", false); son(); return }
-        guard case .acilis(let a1)? = SKTrainTasfiyeOnizlemesi(on["acilisBir"]) else { bak("D5 1x çözülür", false); son(); return }
+        bak("D5 açılış OFFLINE", ao.canli == nil && ao.tasfiyeFiyati == nil && ao.mesafe == nil && ao.adet == nil && ao.bakiyeYeter == nil)
+        guard case .acilis(let ay)? = SKTrainTasfiyeOnizlemesi(on["acilisYetmez"]),
+              case .acilis(let a1)? = SKTrainTasfiyeOnizlemesi(on["acilisBir"]),
+              case .acilis(let ar)? = SKTrainTasfiyeOnizlemesi(on["acilisRed"]) else { bak("D5 dallar çözülür", false); son(); return }
         bak("D5 1x LONG çizgi 0", a1.tasfiyeFiyati == 0)
         guard case .kaldirac(let ks)? = SKTrainTasfiyeOnizlemesi(on["kisildi"]),
-              case .kaldirac(let kr)? = SKTrainTasfiyeOnizlemesi(on["red"]) else { bak("D5 kaldıraç çözülür", false); son(); return }
-        bak("D5 kısıldı", ks.istenen == 1 && ks.kaldirac == 4 && ks.kisildi && !ks.red && ks.bakiyedenP1x == 115_000)
-        bak("D5 RED", kr.red && kr.istenen == 50 && kr.mesafe == nil && kr.bakiyedenP1x == -5_000)
-        bak("D5 yanlış kalıp nil", SKTrainTasfiyeOnizlemesi(on["yanlisKalip"]) == nil)
-        bak("D5 bilinmez dal nil", SKTrainTasfiyeOnizlemesi(on["bilinmezDal"]) == nil)
-        bak("D5 eksik alan nil", SKTrainTasfiyeOnizlemesi(on["acilisEksik"]) == nil)
+              case .kaldirac(let kr)? = SKTrainTasfiyeOnizlemesi(on["red"]),
+              case .kaldirac(let km)? = SKTrainTasfiyeOnizlemesi(on["markYok"]) else { bak("D5 kaldıraç çözülür", false); son(); return }
+        bak("D5 kısıldı", ks.istenen == 1 && ks.kaldirac == 4 && ks.kisildi && ks.red == false && ks.ekTeminatP1x == 52_500
+            && ks.mevcut.kaldirac == 25 && ks.teminatP1x == 62_500)
+        bak("D5 RED", kr.red == true && kr.istenen == 50 && kr.mesafe == nil && kr.ekTeminatP1x == -5_000)
+        bak("D5 mark yok red nil", km.red == nil && km.canli == nil)
+        for ad in ["yanlisKalip", "bilinmezDal", "acilisEksik", "teminatBozuk", "kaldiracEksik"] {
+            bak("D5 \(ad) nil", SKTrainTasfiyeOnizlemesi(on[ad]) == nil)
+        }
 
         // D6 · OPEN kapısı (KARAR 97 sırası)
         bak("D6 önizleme yok", SKP08Saf.acilisBeklemesi(nil, saatOturuyor: false) == .onizlemeYok)
         bak("D6 OFFLINE", SKP08Saf.acilisBeklemesi(ao, saatOturuyor: false) == .cevrimdisi)
         bak("D6 OFFLINE saatten önce", SKP08Saf.acilisBeklemesi(ao, saatOturuyor: true) == .cevrimdisi)
+        bak("D6 RED", SKP08Saf.acilisBeklemesi(ar, saatOturuyor: false) == .reddedildi)
+        bak("D6 RED saat ve bakiyeden önce", SKP08Saf.acilisBeklemesi(ar, saatOturuyor: true) == .reddedildi)
         bak("D6 saat oturuyor", SKP08Saf.acilisBeklemesi(a, saatOturuyor: true) == .saatOturuyor)
         bak("D6 saat bakiyeden önce", SKP08Saf.acilisBeklemesi(ay, saatOturuyor: true) == .saatOturuyor)
         bak("D6 bakiye yetmez", SKP08Saf.acilisBeklemesi(ay, saatOturuyor: false) == .yetersiz)
@@ -96,13 +111,13 @@ struct P08PozisyonProbe {
         bak("D6 teminat değişti", !SKP08Saf.eslesir(a, yon: .long, kaldirac: 25, teminat: 250))
 
         // D7 · ara hâller (§3 ders 4)
-        guard let c, let t, let fu else { son(); return }
+        guard let c, let t, let fu, let o else { son(); return }
         bak("D7 tasfiye ediliyor", SKP08Saf.araHal(t, simdiMs: 0) == .tasfiyeEdiliyor)
         bak("D7 tasfiye funding'den önce", SKP08Saf.araHal(t, simdiMs: 9e12) == .tasfiyeEdiliyor)
         bak("D7 funding anı geçti", SKP08Saf.araHal(c, simdiMs: 1_762_070_400_000) == .fundingBekliyor)
         bak("D7 funding anı gelmedi", SKP08Saf.araHal(c, simdiMs: 1_762_070_399_999) == nil)
-        bak("D7 sonraki yok", SKP08Saf.araHal(SKTrainTasfiyeGorunurDurumu(nesne(gr["funding"]))!, simdiMs: 1) == nil
-            && fu.funding.sonrakiMs == 1_762_099_200_000)
+        bak("D7 OFFLINE'da funding sayar", SKP08Saf.araHal(o, simdiMs: 1_762_070_400_001) == .fundingBekliyor)
+        bak("D7 sonraki an ileride", SKP08Saf.araHal(fu, simdiMs: 1_762_070_400_001) == nil)
         bak("D7 NaN saat", SKP08Saf.araHal(c, simdiMs: .nan) == nil)
 
         // D8 · gösterge (pilot gauge)
@@ -135,18 +150,20 @@ struct P08PozisyonProbe {
         bak("D9 teminat bozuk", SKP08Saf.teminatlar("50,x,100") == nil && SKP08Saf.teminatlar("") == nil && SKP08Saf.teminatlar("50,-1") == nil)
 
         // D10 · kaldıraç notu + karar kapısı
-        bak("D10 kısıldı notu", SKP08Saf.kaldiracNotu(ks, taslak: 1) == .kisildi(4))
         if case .kaldirac(let rk)? = SKTrainTasfiyeOnizlemesi(on["redKisildi"]) {
             bak("D10 RED kısıldıyı ezer", SKP08Saf.kaldiracNotu(rk, taslak: 1) == .reddedildi)
         } else {
             bak("D10 RED+kısıldı çözülür", false)
         }
+        bak("D10 kısıldı notu", SKP08Saf.kaldiracNotu(ks, taslak: 1) == .kisildi(4))
         bak("D10 RED notu", SKP08Saf.kaldiracNotu(kr, taslak: 50) == .reddedildi)
+        bak("D10 mark yok sus", SKP08Saf.kaldiracNotu(km, taslak: 1) == .kisildi(4))
         bak("D10 bayat önizleme sus", SKP08Saf.kaldiracNotu(ks, taslak: 2) == nil && SKP08Saf.kaldiracNotu(nil, taslak: 1) == nil)
         bak("D10 taslak yok sus", SKP08Saf.kaldiracNotu(ks, taslak: nil) == nil)
         bak("D10 RED gönderilmez", !SKP08Saf.kaldiracGonderilir(kr, hedef: 50, simdiki: 25))
         bak("D10 aynı değer gönderilmez", !SKP08Saf.kaldiracGonderilir(nil, hedef: 25, simdiki: 25))
         bak("D10 kısıldı gönderilir", SKP08Saf.kaldiracGonderilir(ks, hedef: 1, simdiki: 25))
+        bak("D10 red nil gönderilir", SKP08Saf.kaldiracGonderilir(km, hedef: 1, simdiki: 25))
         bak("D10 önizlemesiz gönderilir", SKP08Saf.kaldiracGonderilir(nil, hedef: 40, simdiki: 25))
         bak("D10 başka değerin RED'i engellemez", SKP08Saf.kaldiracGonderilir(kr, hedef: 40, simdiki: 25))
 
@@ -158,7 +175,7 @@ struct P08PozisyonProbe {
 
         // D12 · canlı rozet
         bak("D12 pozisyon canlı", SKP08Saf.canli(pozisyon: c, onizleme: nil) == true)
-        bak("D12 pozisyon OFFLINE önizlemeyi ezer", SKP08Saf.canli(pozisyon: o!, onizleme: a) == false)
+        bak("D12 pozisyon OFFLINE önizlemeyi ezer", SKP08Saf.canli(pozisyon: o, onizleme: a) == false)
         bak("D12 önizleme canlı", SKP08Saf.canli(pozisyon: nil, onizleme: a) == true)
         bak("D12 önizleme OFFLINE", SKP08Saf.canli(pozisyon: nil, onizleme: ao) == false)
         bak("D12 söz yok", SKP08Saf.canli(pozisyon: nil, onizleme: nil) == nil)
