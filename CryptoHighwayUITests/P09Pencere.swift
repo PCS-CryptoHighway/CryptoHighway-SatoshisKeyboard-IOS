@@ -96,7 +96,8 @@ final class P09Pencere: XCTestCase {
     }
 
     private func karttanAc(_ app: XCUIApplication) -> Bool {
-        let baslik = tr ? "Trend mi yatay mı: kutuyu oku" : "Trend or range: read the box"
+        // `SK_BASLIK`: öteki dersin kartı (K2-7 karne regresyonu, yalnız `bak`).
+        let baslik = env["SK_BASLIK"] ?? (tr ? "Trend mi yatay mı: kutuyu oku" : "Trend or range: read the box")
         let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", baslik)).firstMatch
         for deneme in 0..<3 {
             basa(app)

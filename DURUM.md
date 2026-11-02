@@ -7,7 +7,9 @@
 - **Pencere 2 (19:06):** A BITTI (trend · mixed · trend; puanlanan 2 → cümle **ölçülemedi**, boş hâl karede) · B #1 trend (yanlış) · C #1 mixed. **Elle hesap** (p09-vektor-uret.cjs kopyası, sunucunun lockT'leri) 5 okuma × 10 alan **fark 0**. Zil: her sonuç tek `NotificationDelivery` satırı, `IN_APP_ONLY` (push yok).
 - **Perf (göreli, sim):** kare 2/3 P09 ≈ P07 × 1,05 (3 çift, hang 0); BITTI sefer başı ≈ × 1,08 (karne alanı sürücüde görünmez → karne çizimi ölçülemedi). Mutlak ≤ 84 ölçülemedi (sim rig).
 - **Açık bulgu:** POST /tur 2,4–3,3 sn (200/201/409, yükten bağımsız; GET 25 ms) — hipotez `NK+1` önbellek ıskası (Server `kalip.kayit.ts:1031` ↔ `:977`), doğrulanmadı. Z: B karnesi «DOĞRU OKUMA 0 / 1» kazanç renginde.
-- **Ölçülemedi:** VOID · OFFLINE · sonuç anı toast/ses · VoiceOver · öteki ders karne regresyonu · TR gelen kutusu zil karesi.
+- **K2-7 (19:27, API Server f335f397, kilit yok):** A'nın AÇIK P01 seferinde `SKKarne` GROSS RESULT · FEE · NET RESULT + CAMPAIGN · NET RESULT birebir (karede). «START A NEW CAMPAIGN» yalnız BITTI seferde → **ölçülemedi**: kart START `POST /dersler/:id/sefer` çağırır; biten derste (P07, ertesi gün kilidi yok) yeni sefer açabilirdi → tek sefer kuralı için denenmedi. Araç: `SK_BASLIK` ile öteki dersin kartı (yalnız `bak`).
+- **Orkestra kararları:** POST /tur yavaşlığı → Server 542 (NK/NK+1 önbellek anahtarı) · «0/1 yeşil» → KUYRUK rol denetimi · geçici perf worktree IOS-555k silindi.
+- **Ölçülemedi:** VOID · OFFLINE · sonuç anı toast/ses · VoiceOver · BITTI seferde öteki ders tuşu · TR gelen kutusu zil karesi.
 
 ## 2026-11-02 · iOS sk-p09-kapanis — P09 kapanış denetimi AÇIK-1 · AÇIK-2 (DENETIM-P09-KAPANIS) · dal `sk-p09-kapanis` (taban 133aa701) · orkestra 938ef051
 
