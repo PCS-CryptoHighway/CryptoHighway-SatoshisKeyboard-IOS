@@ -62,8 +62,8 @@ MUTANTLAR = [
     ("M16 kutu yüksekliği 2 hane", K9, 'sayi(z["yukseklikAtr"]).map { SKSayi.sayi($0, hane: 1, dil: dil) }',
      'sayi(z["yukseklikAtr"]).map { SKSayi.sayi($0, hane: 2, dil: dil) }'),
     ("M17 süren okuma # soluk", K9, 'rol: st == "run" ? .veri : .soluk)', "rol: .soluk)"),
-    ("M18 trend sonucu veri (pilot up)", K9, 'case "trend": return Hucre(metin: soz.t("sk.train.p09.durum.trend", "TREND"), rol: .kazanc)',
-     'case "trend": return Hucre(metin: soz.t("sk.train.p09.durum.trend", "TREND"), rol: .veri)'),
+    # P09 kapanış AÇIK-2: renk doğruluktan; sonucun ADI st'den — ad takası yakalanmalı.
+    ("M18 TREND sonucu RANGE adıyla", K9, 'case "trend": metin = soz.t("sk.train.p09.durum.trend", "TREND")', 'case "trend": metin = soz.t("sk.train.p09.durum.range", "RANGE")'),
     ("M19 puansız okuma yanlış sayılır", K9, 'case .mantik(false)?: return Hucre(metin: soz.t("sk.train.p09.yanlis", "WRONG"), rol: .zarar)\n        default: return Hucre(metin: "—", rol: .soluk)',
      'case .mantik(false)?: return Hucre(metin: soz.t("sk.train.p09.yanlis", "WRONG"), rol: .zarar)\n        default: return Hucre(metin: soz.t("sk.train.p09.yanlis", "WRONG"), rol: .zarar)'),
     ("M20 ATR ort. dolarsız", K9, 'deger: var_ ? sayi(t["atrOrt"]).map { SKSayi.fiyat($0, dil: dil, hane: 2) }',
@@ -118,6 +118,13 @@ MUTANTLAR = [
     ("M58 katalogda yoksa anahtar adı basılır", K9, "return m.isEmpty || m == anahtar ? nil : m", "return m.isEmpty ? nil : m"),
     ("M59 süre satırında p1 ↔ p2", K9, "return String(format: sablon, p1, p2)", "return String(format: sablon, p2, p1)"),
     ("M60 süre satırı sunucu verisi yerine çıplak şablon", K9, 'aciklama = sureSatiri(nesne(t["sureSatiri"]), soz: soz)', "aciklama = katalogdan(soz, sureKapandiAnahtari)"),
+    # ── P09 kapanış AÇIK-1 · AÇIK-2 ──
+    ("M61 rejimde defter çizilir", OY, "if ders.kart.kalip.paraliMi {\n            SKDefter(", "if true {\n            SKDefter("),
+    ("M62 rejim paralı sayılır", "CryptoHighway/SK/Train/SKTrainModelleri.swift", "case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye: return true\n        case .rejim, .bilinmeyen: return false",
+     "case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim: return true\n        case .bilinmeyen: return false"),
+    ("M63 TREND adı hep yeşil (eski kural)", K9, "return Hucre(metin: metin, rol: sonucRolu(st, dogru))", 'return Hucre(metin: metin, rol: st == "trend" ? .kazanc : sonucRolu(st, dogru))'),
+    ("M64 yanlış okuma soluk", K9, "case .mantik(false)?: return .zarar\n        default: return st", "case .mantik(false)?: return .soluk\n        default: return st"),
+    ("M65 «0 / n» yeşil", K9, "guard let dogru, dogru > 0 else { return .metin }", "guard let dogru else { return .metin }"),
     # ── sözlük ──
     ("M32 TR anahtar yok", TR, '"sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";\n', ""),
     ("M33 EN «call» geri döner (KARAR 57)", EN, '"sk.train.p09.okunan" = "READ";', '"sk.train.p09.okunan" = "CALLED";'),

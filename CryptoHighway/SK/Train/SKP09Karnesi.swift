@@ -114,7 +114,7 @@ enum SKP09KarneSunum {
                 okuma: Hucre(metin: karar == "TREND" ? soz.t("sk.train.p09.karar.TREND", "TREND")
                              : karar == "YATAY" ? soz.t("sk.train.p09.karar.YATAY", "RANGE") : "—", rol: .soluk),
                 kutu: Hucre(metin: sayi(z["yukseklikAtr"]).map { SKSayi.sayi($0, hane: 1, dil: dil) } ?? "—", rol: .metin),
-                sonuc: durum(st, soz),
+                sonuc: durum(st, dogru: z["dogru"], soz),
                 isaret: isaret(z["dogru"], soz))
         }
         let isabet = nesne(t["isabet"])
@@ -123,7 +123,8 @@ enum SKP09KarneSunum {
         let sayilar = [
             Satir(etiket: soz.t("sk.train.p09.okunan", "READ"), deger: n(sayi(t["okunan"])), rol: .metin),
             Satir(etiket: soz.t("sk.train.p09.puanlanan", "SCORED"), deger: n(sayi(t["puanlanan"])), rol: .metin),
-            Satir(etiket: soz.t("sk.train.p09.dogruOkuma", "READ RIGHT"), deger: oran(sayi(t["dogru"]), sayi(t["puanlanan"])), rol: .kazanc),
+            Satir(etiket: soz.t("sk.train.p09.dogruOkuma", "READ RIGHT"), deger: oran(sayi(t["dogru"]), sayi(t["puanlanan"])),
+                  rol: dogruRolu(sayi(t["dogru"]))),
             Satir(etiket: soz.t("sk.train.p09.isabet.trend", "TREND → TREND"), deger: oran(sayi(tr["dogru"]), sayi(tr["toplam"])), rol: .metin),
             Satir(etiket: soz.t("sk.train.p09.isabet.yatay", "RANGE → RANGE"), deger: oran(sayi(ya["dogru"]), sayi(ya["toplam"])), rol: .metin),
             Satir(etiket: soz.t("sk.train.p09.atrOrt", "ATR AT LOCK · AVG"),
@@ -212,7 +213,7 @@ enum SKP09KarneSunum {
         let pMetin = puanlanan.map { SKSayi.sayi($0, hane: 0, dil: dil) } ?? "—"
         let dogru: Hucre
         if hazir, let a = sayi(d["dogru"]), let b = puanlanan {
-            dogru = Hucre(metin: SKSayi.sayi(a, hane: 0, dil: dil) + " / " + SKSayi.sayi(b, hane: 0, dil: dil), rol: .kazanc)
+            dogru = Hucre(metin: SKSayi.sayi(a, hane: 0, dil: dil) + " / " + SKSayi.sayi(b, hane: 0, dil: dil), rol: dogruRolu(a))
         } else {
             dogru = Hucre(metin: "—", rol: .soluk)
         }
@@ -232,16 +233,35 @@ enum SKP09KarneSunum {
                                                     "The sentence comes after 3 scored reads, from your own reads. Scored so far: %@."), pMetin))
     }
 
-    /// Pilot `stTxt` · `stCls` (:277-278): run veri · trend up · range veri · mixed soluk · void vurgu.
-    static func durum(_ st: String, _ soz: Sozluk) -> Hucre {
+    /// Sonuç rozeti: söz pilot `stTxt`'ten (sonucun ADI), renk YALNIZ doğruluktan — kare 3 ile tek kural (I-P09a d1 D2,
+    /// `SKP09OkumaDurumu.renk`; plan §2 «doğru = kazanç · yanlış = zarar · KARARSIZ = soluk · VOID = soluk»; P09 kapanış
+    /// AÇIK-2: TREND adı yanlış okumada yeşil basılıyordu).
+    static func durum(_ st: String, dogru: SKHamJSON?, _ soz: Sozluk) -> Hucre {
+        let metin: String
         switch st {
-        case "run": return Hucre(metin: soz.t("sk.train.p09.durum.run", "IN WINDOW"), rol: .veri)
-        case "trend": return Hucre(metin: soz.t("sk.train.p09.durum.trend", "TREND"), rol: .kazanc)
-        case "range": return Hucre(metin: soz.t("sk.train.p09.durum.range", "RANGE"), rol: .veri)
-        case "mixed": return Hucre(metin: soz.t("sk.train.p09.durum.mixed", "UNDECIDED"), rol: .soluk)
-        case "void": return Hucre(metin: soz.t("sk.train.p09.durum.void", "VOID · NO DATA"), rol: .vurgu)
+        case "run": metin = soz.t("sk.train.p09.durum.run", "IN WINDOW")
+        case "trend": metin = soz.t("sk.train.p09.durum.trend", "TREND")
+        case "range": metin = soz.t("sk.train.p09.durum.range", "RANGE")
+        case "mixed": metin = soz.t("sk.train.p09.durum.mixed", "UNDECIDED")
+        case "void": metin = soz.t("sk.train.p09.durum.void", "VOID · NO DATA")
         default: return Hucre(metin: "—", rol: .soluk)
         }
+        return Hucre(metin: metin, rol: sonucRolu(st, dogru))
+    }
+
+    /// Kare 3 eşlemesi (`SKP09OkumaDurumu.renk`): doğru → kazanç · yanlış → zarar · sonuçsuz: süren veri, öteki soluk.
+    static func sonucRolu(_ st: String, _ dogru: SKHamJSON?) -> Rol {
+        switch dogru {
+        case .mantik(true)?: return .kazanc
+        case .mantik(false)?: return .zarar
+        default: return st == "run" ? .veri : .soluk
+        }
+    }
+
+    /// DOĞRU OKUMA: kazanç rengi yalnız en az bir doğru okuma varken (renk = doğruluk; «0 / 1» yeşil değil, AÇIK-2).
+    static func dogruRolu(_ dogru: Double?) -> Rol {
+        guard let dogru, dogru > 0 else { return .metin }
+        return .kazanc
     }
 
     /// Pilot `mark` (:589): doğru (up) · yanlış (dn) · puansız «—» (soluk). Sözcükle (RDL: ham ✓/✗ glifi yok).

@@ -1,3 +1,9 @@
+## 2026-11-02 · iOS sk-p09-kapanis — P09 kapanış denetimi AÇIK-1 · AÇIK-2 (DENETIM-P09-KAPANIS) · dal `sk-p09-kapanis` (taban 133aa701) · orkestra 938ef051
+
+- **AÇIK-1 · parasız derste defter yok:** `SKTrainKalip.paraliMi` (kapsamlı `switch`: P01…P08 kalıpları true, `rejim` + `bilinmeyen` false — yeni kalıp kararsız derlenmez). `SKDersOynatici` `SKDefter`'i yalnız paralı kalıpta çizer → P09'da «LEDGER · $0.00» kartı yok (plan §0 «dolum yok, ücret yok», §2 «SKDefter çizilmez»). Rol taraması: Train'de para basan öteki yerler `SKKarne` (rejimde zaten yok, I-P09b) ve kalıp karneleri (P01–P08, hepsi paralı); başka parasız kalıp yok.
+- **AÇIK-2 · renk = doğruluk (kare 3 ile tek kural):** karne okuma tablosunda SONUÇ rozetinin sözü sonucun adı (TREND · YATAY · KARARSIZ · VOID), rengi yalnız sunucunun `dogru`sundan: doğru kazanç · yanlış zarar · süren veri · KARARSIZ/VOID soluk (`SKP09OkumaDurumu.renk` eşlemesi). VOID artık vurgu değil soluk. DOĞRU OKUMA (tur + ders) kazanç rengini yalnız ≥ 1 doğruda alır; «0 / 1» metin rengi. Tur kapanış rozetindeki VOID (pilot `vurgu`, tur rozeti rolü) değişmedi.
+- **Nöbet:** `sk_p09_karne` K iki iddia (rejimde defter yok · karne ↔ kare 3 aynı eşleme) + kâhin/TR elle yeni kurala; mutasyon **66/66** (M61–M65 + M18 ad takası).
+
 ## 2026-11-02 · iOS sk-ayna-e59 — Server e59fa696 aynası (akşam zinciri) · dal `sk-ayna-e59` (taban cad50c9c) · orkestra 938ef051
 
 - **`ayna.py --i18n`** (ana Server e59fa696): EN +5 · TR +5 ekleme, TR 2 güncelleme — `sk.train.kart.guncelle` (Onay 217) · `sk.train.p04.sure.hatirlat` / `.kapandi` (Onay 216) · `sk.train.p08.simdiAcarsan` / `.seninki` (Onay 213) · TR `sk.m3.piyasa.grafik.1sa` «1S» → «1SA» · TR `sk.train.ikiplan.gun` «%1$@g %2$@» → «%1$@ gün %2$@» (KARAR 58 d). Fark 0 iki yön, fazla 0. **`ayna.py --yaz`** (ⓘ): `train.icerik.tr.json` TR süre birimleri sözcükle (Server e59fa696) + AYNA.json.

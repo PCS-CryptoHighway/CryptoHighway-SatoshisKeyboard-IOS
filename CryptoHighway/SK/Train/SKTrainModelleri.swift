@@ -61,6 +61,15 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
     /// I-P09c d1 (D1): bu build bu kalıbı oynayabilir mi. Tanınmayan kalıpta START rolündeki her tuş KAPALI —
     /// sunucuda bu build'in oynayamadığı sefer açılmaz (P09 EXPIRE ile 14 gün asılı kalırdı).
     var oynanirMi: Bool { self != .bilinmeyen }
+
+    /// P09 kapanış AÇIK-1: kalıp oyuncuya para (dolum · ücret · net) gösterir mi. P09 `rejim` dolumsuz, ücretsiz (plan §0,
+    /// §2 «`SKDefter` çizilmez») — defter kartı ve «$0.00» yok. `switch` kapsamlı: yeni kalıp bu kararı vermeden derlenmez.
+    var paraliMi: Bool {
+        switch self {
+        case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye: return true
+        case .rejim, .bilinmeyen: return false
+        }
+    }
 }
 
 /// `DERS_TURLERI` — DERSLER tür kuralı (KARAR → mekanik · ALGI → tanıma · BİLGİ → ⓘ).

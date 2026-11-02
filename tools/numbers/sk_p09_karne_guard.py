@@ -83,13 +83,16 @@ def kahin(k: dict) -> dict:
     def fr(a, b):
         return f"{n0(a)} / {n0(b)}" if real and b else "—"
 
-    st = {"run": ["IN WINDOW", "veri"], "trend": ["TREND", "kazanc"], "range": ["RANGE", "veri"],
-          "mixed": ["UNDECIDED", "soluk"], "void": ["VOID · NO DATA", "vurgu"]}
+    # P09 kapanış AÇIK-2: sonucun ADI st'den, rengi yalnız doğruluktan (kare 3 kuralı).
+    st = {"run": "IN WINDOW", "trend": "TREND", "range": "RANGE", "mixed": "UNDECIDED", "void": "VOID · NO DATA"}
+
+    def rol(z):
+        return "kazanc" if z["dogru"] is True else "zarar" if z["dogru"] is False else ("veri" if z["st"] == "run" else "soluk")
     oku = []
     for z in t["okumalar"]:
         isaret = ["RIGHT", "kazanc"] if z["dogru"] is True else ["WRONG", "zarar"] if z["dogru"] is False else ["—", "soluk"]
         oku.append([[f"#{z['n']}", "veri" if z["st"] == "run" else "soluk"], ["TREND" if z["rejim"] == "TREND" else "RANGE", "soluk"],
-                    [f"{z['yukseklikAtr']:.1f}", "metin"], st[z["st"]], isaret])
+                    [f"{z['yukseklikAtr']:.1f}", "metin"], [st[z["st"]], rol(z)], isaret])
     rozet, ac = {"SERI": (["Daily Streak", "kazanc"], None),
                  "VOID": (["VOID · NO DATA", "vurgu"], "A read had a missing candle record. This round gives no streak."),
                  "ACIK": (["OPEN", "soluk"], "Closes when all 3 reads have a result.")}[t["rozet"]] if real else \
@@ -99,7 +102,7 @@ def kahin(k: dict) -> dict:
         "baslik": f"ROUND {t['yer']} · {t['kapanan']}/{t['boyu']} CLOSED" if real else "NO ROUND YET",
         "okumalar": oku,
         "sayilar": [["READ", nd(t["okunan"]), "metin"], ["SCORED", nd(t["puanlanan"]), "metin"],
-                    ["READ RIGHT", fr(t["dogru"], t["puanlanan"]), "kazanc"],
+                    ["READ RIGHT", fr(t["dogru"], t["puanlanan"]), "kazanc" if t["dogru"] else "metin"],
                     ["TREND → TREND", fr(t["isabet"]["trend"]["dogru"], t["isabet"]["trend"]["toplam"]), "metin"],
                     ["RANGE → RANGE", fr(t["isabet"]["yatay"]["dogru"], t["isabet"]["yatay"]["toplam"]), "metin"],
                     ["ATR AT LOCK · AVG", f"${t['atrOrt']:,.2f}" if real and t["atrOrt"] is not None else "—", "veri"]],
@@ -110,7 +113,7 @@ def kahin(k: dict) -> dict:
     p = d["puanlanan"]
     ders = {
         "baslik": (f"AFTER {n0(p)} SCORED READ" + ("" if p == 1 else "S")) if h else "READ RESULTS",
-        "dogru": [f"{n0(d['dogru'])} / {n0(p)}", "kazanc"] if h else ["—", "soluk"],
+        "dogru": [f"{n0(d['dogru'])} / {n0(p)}", "kazanc" if d["dogru"] else "metin"] if h else ["—", "soluk"],
         "sayilar": [["ENDED IN THE BOX", n0(d["bitis"]["yatay"]) if h else "—", "metin"],
                     ["LEFT THE BOX", n0(d["bitis"]["trend"]) if h else "—", "metin"],
                     ["UNDECIDED", n0(d["bitis"]["kararsiz"]) if h else "—", "metin"],
@@ -124,9 +127,9 @@ def kahin(k: dict) -> dict:
 TR_ELLE = {
     "seri": {
         "tur": {"baslik": "TUR 1 · 3/3 KAPANDI",
-                "okumalar": [[["#1", "soluk"], ["YATAY", "soluk"], ["3,9", "metin"], ["YATAY", "veri"], ["DOĞRU", "kazanc"]],
+                "okumalar": [[["#1", "soluk"], ["YATAY", "soluk"], ["3,9", "metin"], ["YATAY", "kazanc"], ["DOĞRU", "kazanc"]],
                              [["#2", "soluk"], ["TREND", "soluk"], ["3,6", "metin"], ["TREND", "kazanc"], ["DOĞRU", "kazanc"]],
-                             [["#3", "soluk"], ["TREND", "soluk"], ["3,9", "metin"], ["YATAY", "veri"], ["YANLIŞ", "zarar"]]],
+                             [["#3", "soluk"], ["TREND", "soluk"], ["3,9", "metin"], ["YATAY", "zarar"], ["YANLIŞ", "zarar"]]],
                 "sayilar": [["OKUNAN", "3", "metin"], ["PUANLANAN", "3", "metin"], ["DOĞRU OKUMA", "2 / 3", "kazanc"],
                             ["TREND → TREND", "1 / 2", "metin"], ["YATAY → YATAY", "1 / 1", "metin"], ["KİLİTTE ATR · ORT.", "$207,40", "veri"]],
                 "rozet": ["DAILY STREAK", "kazanc"], "aciklama": None, "tumTurlar": "3 okundu · 3 puanlandı · 2 doğru"},
@@ -136,10 +139,10 @@ TR_ELLE = {
     },
     "ikinci-acik": {
         "tur": {"baslik": "TUR 2 · 2/3 KAPANDI",
-                "okumalar": [[["#1", "soluk"], ["YATAY", "soluk"], ["4,0", "metin"], ["TREND", "kazanc"], ["YANLIŞ", "zarar"]],
+                "okumalar": [[["#1", "soluk"], ["YATAY", "soluk"], ["4,0", "metin"], ["TREND", "zarar"], ["YANLIŞ", "zarar"]],
                              [["#2", "soluk"], ["TREND", "soluk"], ["3,5", "metin"], ["KARARSIZ", "soluk"], ["—", "soluk"]],
                              [["#3", "veri"], ["TREND", "soluk"], ["3,7", "metin"], ["PENCEREDE", "veri"], ["—", "soluk"]]],
-                "sayilar": [["OKUNAN", "3", "metin"], ["PUANLANAN", "1", "metin"], ["DOĞRU OKUMA", "0 / 1", "kazanc"],
+                "sayilar": [["OKUNAN", "3", "metin"], ["PUANLANAN", "1", "metin"], ["DOĞRU OKUMA", "0 / 1", "metin"],
                             ["TREND → TREND", "—", "metin"], ["YATAY → YATAY", "0 / 1", "metin"], ["KİLİTTE ATR · ORT.", "$112,08", "veri"]],
                 "rozet": ["AÇIK", "soluk"], "aciklama": "3 okumanın da sonucu gelince kapanır.", "tumTurlar": "6 okundu · 4 puanlandı · 2 doğru"},
         "ders": {"baslik": "4 PUANLANMIŞ OKUMADAN SONRA", "dogru": ["2 / 4", "kazanc"],
@@ -154,7 +157,7 @@ TR_ELLE = {
     },
 }
 BOZUK = {"baslik": "NO ROUND YET", "okuma": [[["#1", "soluk"], ["—", "soluk"], ["—", "metin"], ["—", "soluk"], ["—", "soluk"]]],
-         "sayilar": [["READ", "1", "metin"], ["SCORED", "—", "metin"], ["READ RIGHT", "—", "kazanc"], ["TREND → TREND", "—", "metin"],
+         "sayilar": [["READ", "1", "metin"], ["SCORED", "—", "metin"], ["READ RIGHT", "—", "metin"], ["TREND → TREND", "—", "metin"],
                      ["RANGE → RANGE", "—", "metin"], ["ATR AT LOCK · AVG", "—", "veri"]],
          "rozet": ["—", "soluk"], "tumTurlar": "—", "dersBaslik": "READ RESULTS", "dogru": ["—", "soluk"],
          "dersSayilar": [["ENDED IN THE BOX", "—", "metin"], ["LEFT THE BOX", "—", "metin"], ["UNDECIDED", "—", "metin"],
@@ -267,6 +270,18 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
 
 def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
     ka, oy = yorumsuz(karne), yorumsuz(oyn)
+    # P09 kapanış AÇIK-1: parasız kalıpta (rejim) defter kartı yok — `paraliMi` kapsamlı, rejim false.
+    mk = yorumsuz(oku(TRAIN / "SKTrainModelleri.swift", yasa))
+    if not re.search(r"if ders\.kart\.kalip\.paraliMi \{\s*SKDefter\(turlar: sefer\.turlar,", oy) \
+            or "case .rejim, .bilinmeyen: return false" not in mk:
+        yasa["K"].append("AÇIK-1: P09 rejimde defter kartı çiziliyor (plan §2 «SKDefter çizilmez», uydurma $0.00)")
+    # AÇIK-2: karne sonuç rengi = kare 3 eşlemesi (doğru → kazanç · yanlış → zarar · süren veri · öteki soluk).
+    k9 = yorumsuz(oku(KARNE9, yasa))
+    p9 = yorumsuz(oku(TRAIN / "SKP09Parcalari.swift", yasa))
+    kare3 = re.search(r"case true\?: return \.rdlKazanc\s*case false\?: return \.rdlZarar\s*case nil: return SKP09Saf\.suruyor\(okuma\) \? \.rdlVeri : \.rdlSoluk", p9)
+    karne_kural = re.search(r'case \.mantik\(true\)\?: return \.kazanc\s*case \.mantik\(false\)\?: return \.zarar\s*default: return st == "run" \? \.veri : \.soluk', k9)
+    if not kare3 or not karne_kural or "return Hucre(metin: metin, rol: sonucRolu(st, dogru))" not in k9:
+        yasa["K"].append("AÇIK-2: karne sonuç rengi kare 3 ile aynı eşleme değil (renk = doğruluk)")
     # SKKarne: tek bayrak, dört kullanım yeri; öteki derslerin satırları bayrağın `!rejim` dalında birebir.
     if ka.count(".rejim") != 1 or "private var rejim: Bool { ders?.kart.kalip == .rejim }" not in ka:
         yasa["K"].append(f"SKKarne: `rejim` bayrağı tek yerde değil (`.rejim` {ka.count('.rejim')} kez)")

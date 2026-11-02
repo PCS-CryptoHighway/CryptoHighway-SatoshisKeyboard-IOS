@@ -507,8 +507,11 @@ struct SKDersOynatici: View {
         // Blok 534-d3 K2: P05 «time» nedeninin süresi ders sabitinden (pilot `mmss(ROUND_MS)`).
         // Blok 534-d4 K2-1: kaçırılan tur «expired» süresi FLAG_MS (pilot `mmss(FLAG_MS)`, P05-T030:625).
         // Blok 534-d6 S: sabit ms olarak geçer; ms → sn ve `mmss` biçimi saf katmanda (`SKDefterSunum.nedenMetni`).
-        SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,
-                 kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)
+        // P09 kapanış AÇIK-1: parasız kalıpta (P09 rejim) defter kartı yok — okuma tablosu karnenin parçası.
+        if ders.kart.kalip.paraliMi {
+            SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,
+                     kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)
+        }
     }
 
     private func baglam(_ ders: SKTrainDersDetayDTO, _ sefer: SKTrainSeferDTO) -> SKKalipBaglami {
