@@ -78,6 +78,7 @@ KESIM = [(UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift", "enum SKHamJSON: Decodable
 STRINGS = {d: (UYG / f"Localization/{d}.lproj/Localizable.strings", UYG / f"Localization/{d}.lproj/Localizable.stringsdict") for d in ("en", "tr")}
 SRV_TPSL = "src/features/sk-train/kalip/tp-sl-tur.ts"
 SRV_SINYAL = "src/features/sk-train/kalip/sinyal-seferi.ts"
+SRV_TASFIYE = "src/features/sk-train/kalip/tasfiye.ts"  # I-P08b d1: P08 kapanış `sonuc`u (`kapanisAdimi`)
 YASALAR = ("D1", "D2", "F1", "K", "V1")
 
 # F1 kapsam tablosu: (ders, mod/durum) → gereken diller. Fikstür adı `<ders>-<...>-<dil>`.
@@ -86,6 +87,8 @@ KAPSAM = {
     ("P05", "missed", "back"): {"en", "tr"}, ("P05", "missed", "expired"): {"en", "tr"}, ("P05", "acik", ""): {"tr"},
     ("P01", "TP", ""): {"en", "tr"}, ("P01", "SL", ""): {"en"}, ("P01", "SURE", ""): {"tr"}, ("P01", "acik", ""): {"en", "tr"},
     ("P02", "KAPANDI", ""): {"en", "tr"}, ("P02", "KACIRILDI", ""): {"en"},
+    # I-P08b d1 (iniş denetimi D1): likide edilen pozisyon LIQUIDATED rozeti · oyuncu kapanışı durum rozeti.
+    ("P08", "tasfiye", ""): {"en", "tr"}, ("P08", "oyuncu", ""): {"en"},
 }
 # K: SKDefter.swift'in yapı tablosu (ad → gerekçe).
 DEFTER_YAPILAR = {
@@ -535,10 +538,19 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         yasa["V1"].append(f"fikstür {len(turlar)} tur (< 20)")
     tpsl = yorumsuz_ts((sunucu / SRV_TPSL).read_text(encoding="utf-8"))
     sinyal = yorumsuz_ts((sunucu / SRV_SINYAL).read_text(encoding="utf-8"))
+    tasfiye = yorumsuz_ts((sunucu / SRV_TASFIYE).read_text(encoding="utf-8"))
+    # `kapanisAdimi` parametrelerinde tip nesnesi `{…}` var → gövde dönüş tipinden (`): KalipAdimi<P08Durum> {`) sonra kesilir.
+    ka_i = tasfiye.find("function kapanisAdimi(")
+    ka_j = tasfiye.find("): KalipAdimi<P08Durum> {", ka_i) if ka_i >= 0 else -1
+    ka = dengeli(tasfiye, tasfiye.index("{", ka_j)) if ka_j >= 0 else ""
+    p08k = "\n".join(b or "" for b in (ka, blok_ts(tasfiye, "export interface Mesafe "),
+                                        blok_ts(tasfiye, "export interface FundingSatiri "), blok_ts(tasfiye, "export function basaBas("),
+                                        blok_ts(tasfiye, "P08_KURAL_IZLERI")))  # `kaynakIzleri: P08_KURAL_IZLERI` (kural → kaynak izi)
     p05k = (blok_ts(tpsl, "function p05Kaydi(") or "") + "\n" + (blok_ts(tpsl, "function basaBas(") or "")
     srv = {"P05": p05k + "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P05'" in dengeli(tpsl, m.end() - 1)),
            "P01": "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P01'" in dengeli(tpsl, m.end() - 1)),
-           "P02": "\n".join(dengeli(sinyal, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", sinyal) if "riskYuzde: g.riskYuzde" in dengeli(sinyal, m.end() - 1))}
+           "P02": "\n".join(dengeli(sinyal, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", sinyal) if "riskYuzde: g.riskYuzde" in dengeli(sinyal, m.end() - 1)),
+           "P08": p08k}
     for d, k in srv.items():
         if len(k) < 200:
             yasa["V1"].append(f"Server {d} sonuc bloğu bulunamadı")
@@ -553,7 +565,8 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         if tur.get("durum") not in durumlar or tur.get("kalip") not in kaliplar:
             yasa["F1"].append(f"{ad}: durum/kalıp Swift ham değeri değil")
         s = tur.get("sonuc")
-        ders = (s or {}).get("ders") or ("P02" if tur.get("kalip") == "sinyal-seferi" else tur.get("karar", {}).get("ders"))
+        ders = (s or {}).get("ders") or ("P02" if tur.get("kalip") == "sinyal-seferi" else "P08" if tur.get("kalip") == "tasfiye"
+                                          else tur.get("karar", {}).get("ders"))
         if s:
             k: set[str] = set()
             anahtarlar(s, k)
@@ -581,6 +594,8 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
             hucre = ("P01", "acik", "")
         elif ders == "P02":
             hucre = ("P02", "KAPANDI" if tur.get("durum") == "KAPANDI" else "KACIRILDI", "")
+        elif ders == "P08" and s:
+            hucre = ("P08", s.get("kapanis"), "")
         else:
             hucre = None
         if hucre in kapsam:

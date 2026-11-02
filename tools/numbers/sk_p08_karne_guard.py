@@ -73,12 +73,14 @@ def kahin(s: dict) -> dict:
     tasfiye = s["kapanis"] == "tasfiye"
     sat = []
     if tasfiye:
-        sat += [["PRICE LOSS", usd(s["brutP1x"]), "zarar"], ["EXIT FEE", eksi(s["cikisUcretiP1x"]) + " · 0.1%", "zarar"],
-                ["MAINTENANCE LEFT", eksi(s["kalanBakimP1x"]), "zarar"], ["= MARGIN", eksi(s["teminatP1x"]), "zarar"],
-                ["OPEN FEE", eksi(s["acilisUcretiP1x"]) + " · 0.1%", "zarar"]]
+        sat += [["PRICE LOSS", usd(s["brutP1x"]), "zarar", ""], ["EXIT FEE", eksi(s["cikisUcretiP1x"]) + " · 0.1%", "zarar", ""],
+                ["MAINTENANCE LEFT", eksi(s["kalanBakimP1x"]), "zarar", ""], ["= MARGIN", eksi(s["teminatP1x"]), "zarar", ""],
+                ["OPEN FEE", eksi(s["acilisUcretiP1x"]) + " · 0.1%", "zarar", ""]]
     b = s["basaBas"]
-    be = ("+" if s["yon"] == "long" else "-") + f"${b['hareket']:,.2f} · {b['yuzde']:.2f}%" + (f" · {b['atr']:,.2f} ATR" if b["atr"] is not None else "")
-    sat += [["BREAK-EVEN MOVE", be, "metin"], ["ATR AT OPEN · 1H", f"${s['atr']['acilis']:,.2f}", "veri"]]
+    # Z1: pilot :285 ATR parçası `.veri` (ayrı alan); ekranda değere ` · ` ile eklenir.
+    ek = f"{b['atr']:,.2f} ATR" if b["atr"] is not None else ""
+    be = ("+" if s["yon"] == "long" else "-") + f"${b['hareket']:,.2f} · {b['yuzde']:.2f}%" + (f" · {ek}" if ek else "")
+    sat += [["BREAK-EVEN MOVE", be, "metin", ek], ["ATR AT OPEN · 1H", f"${s['atr']['acilis']:,.2f}", "veri", ""]]
     return {"baslik": "LAST CLOSE", "sure": sure(s["sureMs"]),
             "rozet": ["LIQUIDATED", "zarar"] if tasfiye else ["CLOSED", "soluk"],
             "ozet": f"{s['yon'].upper()} {s['kaldirac']}x · {usd(s['teminatP1x'])}", "satirlar": sat}
@@ -87,15 +89,15 @@ def kahin(s: dict) -> dict:
 # ── TR elle (vektör 0 `long-50x-100-tasfiye` · 3 `long-25x-250-kapat-kar`).
 TR_ELLE = {
     0: {"sure": "15:35:59", "rozet": ["LİKİDE EDİLDİ", "zarar"], "ozet": "LONG 50x · $100,00", "satirlar": [
-        ["FİYAT KAYBI", "-$80,32", "zarar"], ["ÇIKIŞ ÜCRETİ", "-$4,92 · %0,1", "zarar"], ["KALAN BAKIM", "-$14,76", "zarar"],
-        ["= TEMİNAT", "-$100,00", "zarar"], ["AÇILIŞ ÜCRETİ", "-$5,00 · %0,1", "zarar"],
-        ["BAŞA BAŞ HAREKETİ", "+$170,65 · %0,20 · 0,41 ATR", "metin"], ["AÇILIŞTA ATR · 1SA", "$421,28", "veri"]],
+        ["FİYAT KAYBI", "-$80,32", "zarar", ""], ["ÇIKIŞ ÜCRETİ", "-$4,92 · %0,1", "zarar", ""], ["KALAN BAKIM", "-$14,76", "zarar", ""],
+        ["= TEMİNAT", "-$100,00", "zarar", ""], ["AÇILIŞ ÜCRETİ", "-$5,00 · %0,1", "zarar", ""],
+        ["BAŞA BAŞ HAREKETİ", "+$170,65 · %0,20 · 0,41 ATR", "metin", "0,41 ATR"], ["AÇILIŞTA ATR · 1SA", "$421,28", "veri", ""]],
         "cumle": ["Borsa $83.870,58 fiyatından kapattı.", "Açılışta çizgin %1,61 uzaktaydı.", "Bu, 3,3 saatlik aralıktı.",
-                  "Fiyat onu 15:35:59 içinde geçti."], "karne": [["POZİSYON", "1", "metin"]]},
+                  "Fiyat onu 15:35:59 içinde geçti."], "karne": [["POZİSYON", "1", "metin", ""]]},
     3: {"sure": "1:30:00", "rozet": ["KAPANDI", "soluk"], "ozet": "LONG 25x · $250,00", "satirlar": [
-        ["BAŞA BAŞ HAREKETİ", "+$167,10 · %0,20 · 0,37 ATR", "metin"], ["AÇILIŞTA ATR · 1SA", "$451,82", "veri"]],
+        ["BAŞA BAŞ HAREKETİ", "+$167,10 · %0,20 · 0,37 ATR", "metin", "0,37 ATR"], ["AÇILIŞTA ATR · 1SA", "$451,82", "veri", ""]],
         "cumle": ["$83.800,80 fiyatından kapattın.", "+$12,59 ile kapattın.", "Çizgin en yakın anında 6,0 saatlik aralıktı."],
-        "karne": [["POZİSYON", "1", "metin"]]},
+        "karne": [["POZİSYON", "1", "metin", ""]]},
 }
 EN_CUMLE = {0: ["Closed by the exchange at $83,870.58.", "At open your line was 1.61% away.", "That was 3.3 hourly ranges.",
                 "Price crossed it in 15:35:59."],
@@ -177,7 +179,7 @@ def davranis(yasa: dict[str, list[str]], k8: str, ka: str) -> int:
         if s["kapanis"] == "tasfiye":
             # Pilot kanıtı (LKQGRXRH): fiyat kaybı + çıkış ücreti + kalan bakım = teminat (defter cent'i).
             esit(f"{v['ad']} döküm toplamı = teminat", s["teminatP1x"], -s["brutP1x"] + s["cikisUcretiP1x"] + s["kalanBakimP1x"])
-        esit(f"{v['ad']} EN karne", [["POSITIONS", "1", "metin"]] + ([["Campaign over", "", "zarar"]] if s.get("seferSonu") == "IFLAS" else []), x["karne"])
+        esit(f"{v['ad']} EN karne", [["POSITIONS", "1", "metin", ""]] + ([["Campaign over", "", "zarar", ""]] if s.get("seferSonu") == "IFLAS" else []), x["karne"])
     esit("vektörler iki kapanış türünü kapsar", {"tasfiye", "oyuncu"}, turler)
     for i, bek in EN_CUMLE.items():
         esit(f"{tekil[i]['ad']} EN cümle", bek, g["tekil_en"][i]["cumle"])
@@ -185,11 +187,11 @@ def davranis(yasa: dict[str, list[str]], k8: str, ka: str) -> int:
         x = g["tekil_tr"][i]
         for alan in ("sure", "rozet", "ozet", "satirlar", "cumle", "karne"):
             esit(f"{tekil[i]['ad']} TR {alan}", bek[alan], x[alan])
-    esit("iflas karnesi EN (gerçek zincir, IFLAS)", [["POSITIONS", "5", "metin"], ["Campaign over", "", "zarar"]], g["iflas_en"])
-    esit("iflas karnesi TR", [["POZİSYON", "5", "metin"], ["Sefer bitti", "", "zarar"]], g["iflas_tr"])
+    esit("iflas karnesi EN (gerçek zincir, IFLAS)", [["POSITIONS", "5", "metin", ""], ["Campaign over", "", "zarar", ""]], g["iflas_en"])
+    esit("iflas karnesi TR", [["POZİSYON", "5", "metin", ""], ["Sefer bitti", "", "zarar", ""]], g["iflas_tr"])
     esit("iflas zinciri sefer durumu", "IFLAS", f["iflasSeferDurum"])
     esit("eksik alanlar «—» (oran yok, sayı yok)", {"sure": "—", "ozet": "— — · —",
-         "satirlar": [["BREAK-EVEN MOVE", "—", "metin"], ["ATR AT OPEN · —", "—", "veri"]]}, g["eksik_en"])
+         "satirlar": [["BREAK-EVEN MOVE", "—", "metin", ""], ["ATR AT OPEN · —", "—", "veri", ""]]}, g["eksik_en"])
     esit("bilinmeyen kapanış → nil", True, g["bilinmeyen_en"])
     return vaka
 
@@ -202,6 +204,11 @@ def kablo(yasa: dict[str, list[str]], k8: str, kk: str, ka: str) -> None:
         yasa["K"].append("SKKalipKarnesi.varMi P08 taşımıyor (karne bölümü çizilmez)")
     if not re.search(r'if tur\.kalip == \.tasfiye \{\s*SKP08SonKapanis\(tur: tur, ucretOrani: ders\?\.sabitler\["FEE"\]\?\.deger\.sayi\)', kak):
         yasa["K"].append("SKKarne tur bölümünde `tur.kalip == .tasfiye` → SKP08SonKapanis (ders FEE) yok")
+    if not re.search(r'if tur\.sonuc\?\["kapanis"\]\?\.metinDegeri != "tasfiye" \{\s*SKKarneSatiri\(etiket: String\(format: AppLocale\.t\("sk\.train\.etiket\.ucret"', kak):
+        yasa["K"].append("tasfiyede genel FEE toplamı gizlenmiyor (kartın EXIT/OPEN FEE'sinin altında üçüncü ücret satırı, d1 Z2)")
+    k8g = k8k[k8k.find("struct SKP08SonKapanis"):]
+    if "+ Text(verbatim: ek).foregroundColor(Self.renk(.veri)))" not in k8g:
+        yasa["K"].append("BAŞA BAŞ ATR parçası veri rolünde çizilmiyor (d1 Z1, pilot :285)")
     if 'if let brut = tur.sonuc?.p1x("brutP1x"), tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {' not in kak:
         yasa["K"].append("tasfiyede genel GROSS RESULT gizlenmiyor (PRICE LOSS ile aynı sayı iki kez)")
     saf = yorumsuz(blok(k8, "P08-SAF") or "")

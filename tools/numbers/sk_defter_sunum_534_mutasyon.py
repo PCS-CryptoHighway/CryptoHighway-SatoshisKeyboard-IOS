@@ -187,6 +187,12 @@ MUTANTLAR = [
      ('    static let _kanon = "var renk: Color { SKDefterSunum.durumRolu(self).renk }"\n',
       "extension SKTrainTurDurumu {\n    var renk: Color { self == .bekliyor ? Color.red : SKDefterSunum.durumRolu(self).renk }\n}\n\n"
       "extension SKTrainSeferDurumu {"), "olur"),
+    # I-P08b d1 (iniş denetimi D1): likide edilen P08 pozisyonu defterde oyuncu kapanışıyla aynı görünmesin.
+    ("P08-likide-rozeti-yok", DS, 'if g.kalip == .tasfiye, g.durum == .kapandi, g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {',
+     'if g.kalip == .tasfiye, g.durum == .kapandi, g.sonuc?["kapanis"]?.metinDegeri == "likidasyon" {', "olur"),
+    ("P08-likide-rozeti-soluk", DS, 'return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .zarar), nil)',
+     'return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .soluk), nil)', "olur"),
+    ("P08-oyuncu-kapanisi-da-likide", DS, 'g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {', 'g.sonuc?["kapanis"] != nil {', "olur"),
 ]
 
 

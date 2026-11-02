@@ -68,6 +68,11 @@ MUTANTLAR = [
     ("M25 TR = EN", TR, '"sk.train.p08.karne.fiyatKaybi" = "FİYAT KAYBI";', '"sk.train.p08.karne.fiyatKaybi" = "PRICE LOSS";'),
     ("M26 EN bayt bozuk (pilot)", EN, '"sk.train.p08.karne.cikisUcreti" = "EXIT FEE";', '"sk.train.p08.karne.cikisUcreti" = "CLOSE FEE";'),
     ("M27 TR bayt bozuk (elle tablo)", TR, '"sk.train.p08.karne.kalanBakim" = "KALAN BAKIM";', '"sk.train.p08.karne.kalanBakim" = "KALAN TEMİNAT";'),
+    ("M29 BAŞA BAŞ ATR metne gömülür (Z1)", K8, 'basaBasAtr = sayi(bb["atr"]).map { SKSayi.sayi($0, hane: 2, dil: dil) + " ATR" }',
+     'basaBasAtr = nil'),
+    ("M30 ATR parçası metin renginde (Z1)", K8, "+ Text(verbatim: ek).foregroundColor(Self.renk(.veri)))", "+ Text(verbatim: ek).foregroundColor(Self.renk(s.rol)))"),
+    ("M31 tasfiyede FEE toplamı üçüncü kez (Z2)", KA, '            if tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {\n                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret"',
+     '            if true {\n                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret"'),
     ("M28 rozet «tasfiye» anahtarına döner (KARAR 57)", K8, 'soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED")', 'soz.t("sk.train.p08.karne.tasfiye", "LIQUIDATED")'),
 ]
 

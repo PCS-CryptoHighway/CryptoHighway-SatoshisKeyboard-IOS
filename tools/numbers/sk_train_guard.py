@@ -1259,6 +1259,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     }
     # Tur başlığı rozeti (Blok 534-d5 Z · 534-d6 Ek): dal → (metin, rol); pilot :635 `up`/`dn`/`soluk` · P01-T024:666 `veri` · :667 `up`/`dn`.
     ROZET = (('net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)', 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {'),
+             # I-P08b d1 (iniş denetimi D1): P08 likidasyonu LIQUIDATED (zarar), kart rozetiyle tek söz.
+             ('return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .zarar), nil)',
+              'if g.kalip == .tasfiye, g.durum == .kapandi, g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {'),
              (': rozet(soz.t("sk.train.p05.kirmizi", "RED"), .zarar), nil)', 'net >= 0 ? rozet('),
              ('rozet(soz.buyukHarf(soz.t("sk.train.p05.biraktin", "let go")), .soluk), nil)', 'if mode == "pass", g.durum == .kapandi {'),
              ('rozet(soz.t("sk.train.p05.kararYok", "NO DECISION"), .soluk), durumRozeti)',
@@ -1464,7 +1467,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             and set(re.findall(r'"(P\d\d)"', rozet_fn)) == {"P01", "P05"}
             and 'if ders == "P05", let mode = g.sonuc?["mode"]?.metinDegeri {' in rozet_fn
             and "let durumRozeti = rozet(soz.t(g.durum.metinAnahtari.0, g.durum.metinAnahtari.1), durumRolu(g.durum, secimYazili: g.secimYazili))" in rozet_fn
-            and rozet_fn.count("return (") == 6 and rozet_fn.count(", nil)") == 5 and rozet_fn.count("durumRozeti)") == 1
+            and rozet_fn.count("return (") == 7 and rozet_fn.count(", nil)") == 6 and rozet_fn.count("durumRozeti)") == 1
             and all(a in rozet_fn and k in rozet_fn and rozet_fn.index(k) < rozet_fn.index(a) for a, k in ROZET)
             and 'SKDefterParca(metin: metin, rol: rol, bicim: .rozet)' in rozet_fn
             and t_kapsar('"ad": "p05-enter-sifir-time-en"') and t_kapsar('"ad": "p01-sure-tr"') and t_kapsar('"ad": "p01-acik-kilitli-tr"')

@@ -38,6 +38,8 @@ enum SKP08KarneSunum {
         let etiket: String
         let deger: String
         let rol: Rol
+        /// Değerin sonuna ` · ` ile eklenen VERİ rolündeki parça (Z1: pilot :285 BAŞA BAŞ `<span class="veri">0.41 ATR</span>`).
+        var ek: String? = nil
     }
 
     struct Kapanis: Equatable {
@@ -86,14 +88,15 @@ enum SKP08KarneSunum {
         let yon = metin(s["yon"])
         let bb = nesne(s["basaBas"])
         let basaBas: String
+        var basaBasAtr: String?
         if let h = sayi(bb["hareket"]), let y = sayi(bb["yuzde"]), let yon {
-            // Pilot :285 `(long ? '+' : '-') + '$' + fmt(d, 2) · pctS(p) · CK.fmt(atr, 2) ATR`.
+            // Pilot :285 `(long ? '+' : '-') + '$' + fmt(d, 2) · pctS(p)` metin + ` · <span veri>CK.fmt(atr, 2) ATR</span>` veri (Z1).
             basaBas = (yon == "long" ? "+" : "-") + SKSayi.fiyat(h, dil: dil, hane: 2) + " · " + yuzde(y, 2, dil)
-                + (sayi(bb["atr"]).map { " · " + SKSayi.sayi($0, hane: 2, dil: dil) + " ATR" } ?? "")
+            basaBasAtr = sayi(bb["atr"]).map { SKSayi.sayi($0, hane: 2, dil: dil) + " ATR" }
         } else {
             basaBas = "—"
         }
-        satirlar.append(Satir(etiket: soz.t("sk.train.ikiplan.basaBasHareketi", "BREAK-EVEN MOVE"), deger: basaBas, rol: .metin))
+        satirlar.append(Satir(etiket: soz.t("sk.train.ikiplan.basaBasHareketi", "BREAK-EVEN MOVE"), deger: basaBas, rol: .metin, ek: basaBasAtr))
         let atr = nesne(s["atr"])
         let aralik = metin(atr["aralik"]).map { SKTrainZaman.aralik($0, dil: dil) } ?? "—"
         satirlar.append(Satir(etiket: String(format: soz.t("sk.train.p08.karne.acilistaAtr", "ATR AT OPEN · %@"), aralik),
@@ -180,7 +183,18 @@ struct SKP08SonKapanis: View {
                     Spacer(minLength: 0)
                 }
                 ForEach(Array(k.satirlar.enumerated()), id: \.offset) { _, s in
-                    SKKarneSatiri(etiket: s.etiket, deger: s.deger, renk: Self.renk(s.rol))
+                    if let ek = s.ek {
+                        // Z1: değer rolünde metin + ` · ` + veri rolünde parça (pilot BAŞA BAŞ «0.41 ATR»), tek satır.
+                        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                            Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            Spacer(minLength: 0)
+                            (Text(verbatim: s.deger + " · ").foregroundColor(Self.renk(s.rol))
+                             + Text(verbatim: ek).foregroundColor(Self.renk(.veri)))
+                                .rdlYazi(.satirMetni).monospacedDigit().skTekSatir()
+                        }
+                    } else {
+                        SKKarneSatiri(etiket: s.etiket, deger: s.deger, renk: Self.renk(s.rol))
+                    }
                 }
             }
         }

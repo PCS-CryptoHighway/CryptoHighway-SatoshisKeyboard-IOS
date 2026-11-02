@@ -19,7 +19,10 @@ struct Probe {
 
     static func dil(_ s: String) -> SKParaDili { s == "tr" ? .tr : .en }
 
-    static func satir(_ s: SKP08KarneSunum.Satir) -> [String] { [s.etiket, s.deger, s.rol.rawValue] }
+    /// [etiket, ekranda okunan bütün değer, rol, veri parçası] — `ek` görünümde ` · ` ile değere eklenir (Z1).
+    static func satir(_ s: SKP08KarneSunum.Satir) -> [String] {
+        [s.etiket, s.deger + (s.ek.map { " · " + $0 } ?? ""), s.rol.rawValue, s.ek ?? ""]
+    }
 
     /// Cümle satırı uygulamanın `SKCumleSatiri.metin` döngüsüyle (`{{ad}}` → değer; `sure` → `SKM3Bicim.gecen`, uygulamayla aynı).
     static func cumle(_ satir: [String: Any], _ sablonlar: [String: String], _ d: SKParaDili) -> String? {

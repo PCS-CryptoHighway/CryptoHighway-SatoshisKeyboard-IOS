@@ -186,8 +186,11 @@ struct SKTurSonucu: View {
                 SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
                               deger: SKTrainPara.pnl(brut), renk: SKTrainPara.renk(brut))
             }
-            SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"), SKTrainPara.metin(tur.ucretP1x)),
-                          deger: nil, renk: .rdlSoluk)
+            // I-P08b d1 (Z2): P08 tasfiyesinde ücretler kartın EXIT FEE · OPEN FEE satırlarında — toplam üçüncü kez yazılmaz.
+            if tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {
+                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"), SKTrainPara.metin(tur.ucretP1x)),
+                              deger: nil, renk: .rdlSoluk)
+            }
             if let funding = tur.sonuc?["funding"]?.nesneDegeri, let fNet = funding.p1x("netP1x") {
                 SKKarneSatiri(etiket: SKFundingSatiri.etiket, deger: SKTrainPara.pnl(fNet), renk: SKTrainPara.renk(fNet))
             }

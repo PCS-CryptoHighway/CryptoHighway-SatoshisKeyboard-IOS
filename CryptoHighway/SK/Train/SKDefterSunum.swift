@@ -186,6 +186,7 @@ enum SKDefterSunum {
     ///    türü (KARAR 42 d) ikinci rozet olarak okun satırına. Net = sunucunun `netP1x`i (pilot `r.pnl` = `h.net`, :348).
     ///  · P01 tur bileti (P01-T024:666-667): açık tur LOCKED/KİLİTLİ (`rozet veri`; `ders` kararda); kapanan tur
     ///    `{res} HIT`/`{res} GELDİ`, TP `up` · SL `dn` (`res` sunucunun; SURE kapanışında bilet rozeti yok → durum rozeti).
+    ///  · P08 likidasyon (I-P08b d1): `sonuc.kapanis == "tasfiye"` → LIQUIDATED/LİKİDE EDİLDİ (zarar); oyuncu kapanışı durum rozeti.
     ///  · P02 ve öbür dersler: pilotta tur başına sonuç rozeti yok (P02-T022:711-718) → durum rozeti.
     ///  · Bekleyen/VOID tur her derste durum rozeti (pilot :635 yalnız biten turu çizer).
     static func baslikRozeti(_ g: SKDefterTurGirdisi, sozluk soz: SKDefterSozlugu) -> (parca: SKDefterParca, kacirma: SKDefterParca?) {
@@ -210,6 +211,11 @@ enum SKDefterSunum {
         }
         if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {
             return (rozet(soz.t("sk.train.p01.kilitli", "LOCKED"), .veri), nil)
+        }
+        // I-P08b d1 (iniş denetimi D1 · plan §3 «CLOSE/LIQ»): borsanın likide ettiği P08 pozisyonu oyuncu kapanışından
+        // ayrılır — kart rozetiyle tek söz (`pozisyon.likide`, KARAR 57 «likide»), zarar. Oyuncu kapanışı durum rozeti kalır.
+        if g.kalip == .tasfiye, g.durum == .kapandi, g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {
+            return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .zarar), nil)
         }
         return (durumRozeti, nil)
     }
