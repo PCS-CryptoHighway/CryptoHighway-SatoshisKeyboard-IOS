@@ -153,6 +153,10 @@ struct SKKalipRejim: SKKalipGorunumu {
                 sebepSatiri(sebep)
             }
             SKP09KuralAnahtari()
+            // 554 · rol 5: karar cevabı tuşların ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+            if let h = kararHatasi {
+                SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
+            }
             HStack(spacing: normalizeWidth(8)) {
                 ForEach(SKTrainRejimKarari.allCases, id: \.self) { r in
                     SKPiyasaBirincilTus(metin: mesgul ? AppLocale.t("sk.train.p09.kilitleniyor", value: "LOCKING…") : SKP09Sunum.karar(r),
@@ -160,9 +164,6 @@ struct SKKalipRejim: SKKalipGorunumu {
                         Task { await kilitle(r) }
                     }
                 }
-            }
-            if let h = kararHatasi {
-                SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
             }
         }
         .padding(normalize(12))

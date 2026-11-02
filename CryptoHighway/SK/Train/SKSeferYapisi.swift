@@ -26,10 +26,6 @@ enum SKSeferYapisi {
         [durum, araKarne ? "araKarne" : "-"] + turlar.map { $0.id + ":" + $0.durum + ":" + String($0.anlar) }
     }
 
-    /// Eski imza (an-içi anlar olmadan) — oynatıcı eşlemesi rebase'de yeni imzaya geçer, sonra kalkar.
-    static func iz(durum: String, turlar: [(id: String, durum: String)]) -> [String] {
-        iz(durum: durum, araKarne: false, turlar: turlar.map { ($0.id, $0.durum, 0) })
-    }
 
     /// Reveal gerekir mi: eski iz yok (ilk okuma) ya da iz değişti.
     static func degisti(eski: [String]?, yeni: [String]) -> Bool {

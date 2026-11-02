@@ -12,7 +12,8 @@
   D  DAVRANIŞ — `SKSeferYapisi.swift` + probe swiftc'de derlenir; reveal anları (ilk okuma · tur kapanışı · yeni tur ·
      sunucu turu · kaçırma · VOID · BITTI · IFLAS · iniş d1 Z1: P09 ara karnesi · P09 okuma sayısı · P06 dolum sayısı) `true`,
      saf veri tazelemesi `false`; iz biçimi durum + araKarne + id:durum:anlar.
-  K  KAPI — saf dosya yalnız `import Foundation`; oynatıcıda `tazele` izi `durum.rawValue` + turların `(id, durum.rawValue)`
+  K  KAPI — saf dosya yalnız `import Foundation`; oynatıcıda `tazele` izi `durum.rawValue` + `araKarne != nil` + turların
+     `(id, durum.rawValue, anSayisi(gorunurDurum))` (okumalar + dolumlar dizileri)
      ile kurar; reveal dalı `if SKSeferYapisi.degisti(...)` → `RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }`, else dalı
      `sefer = yeni` (animasyonsuz, pompasız); animasyonlu `sefer = yeni` tam bir yerde; ilk okuma reveal'leri
      (`sefer = s`, 2 yer) aynen; `SKSeferYapisi.` yalnız oynatıcıda.
@@ -38,7 +39,10 @@ PROBE = next(p for p in (KOK / "tools/numbers/sk_sefer_yapisi_554_probe.swift", 
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "K", "V1")
 
-IZ = "SKSeferYapisi.iz(durum: s.durum.rawValue, turlar: s.turlar.map { ($0.id, $0.durum.rawValue) })"
+IZ = ("SKSeferYapisi.iz(durum: s.durum.rawValue, araKarne: s.araKarne != nil,\n"
+      "                         turlar: s.turlar.map { ($0.id, $0.durum.rawValue, anSayisi($0.gorunurDurum)) })")
+AN = ("        if case .nesne(let d)? = g[\"dolumlar\"] { dolumlar = d.values.flatMap { $0.dizi } }\n"
+      "        return [g[\"okumalar\"]?.dizi ?? [], dolumlar].flatMap { $0 }.count\n")
 DAL = ("            if SKSeferYapisi.degisti(eski: sefer.map(Self.yapiIzi), yeni: Self.yapiIzi(yeni)) {\n"
        "                RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }\n"
        "            } else {\n"
@@ -98,7 +102,9 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("saf dosyada SwiftUI/görünüm izi")
     kod = yorumsuz(oyn)
     if IZ not in kod:
-        yasa["K"].append("`yapiIzi` seferin durumu + turların (id, durum) ile kurulmuyor")
+        yasa["K"].append("`yapiIzi` seferin durumu + ara karne + turların (id, durum, an sayısı) ile kurulmuyor")
+    if AN not in kod:
+        yasa["K"].append("`anSayisi` P09 `okumalar` + P06 `dolumlar` dizilerini saymıyor (iniş d1 Z1)")
     if DAL not in oyn:
         yasa["K"].append("`tazele` reveal dalı çapaya uymuyor (yalnız yapı değişince reveal, else animasyonsuz)")
     if kod.count("RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }") != 1:

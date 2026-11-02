@@ -104,9 +104,20 @@ final class SKDersOynaticiDurumu {
         return await tazele(s.id)
     }
 
-    /// 554 K1: seferin yapı izi (durum + turların kimlik·durumu); sayılar iz dışında (`SKSeferYapisi`).
+    /// 554 K1: seferin yapı izi (durum · ara karne · turların kimlik·durum·an sayısı); sayılar iz dışında (`SKSeferYapisi`).
+    /// İniş d1 Z1: tur İÇİNDEKİ anlar da yapıdır — P09 ara karnesinin gelişi (`araKarne`) ve turun an sayısı: P09 okumaları
+    /// (`gorunurDurum["okumalar"]`, S-P09 `RejimGorunurDurumSemasi`) · P06 parça dolumları (`["dolumlar"]` dizileri, S-P06).
     private static func yapiIzi(_ s: SKTrainSeferDTO) -> [String] {
-        SKSeferYapisi.iz(durum: s.durum.rawValue, turlar: s.turlar.map { ($0.id, $0.durum.rawValue) })
+        SKSeferYapisi.iz(durum: s.durum.rawValue, araKarne: s.araKarne != nil,
+                         turlar: s.turlar.map { ($0.id, $0.durum.rawValue, anSayisi($0.gorunurDurum)) })
+    }
+
+    /// Tur içi an sayısı: okumalar + parça dolumları (öteki kalıplarda 0). Sayım, hesap değil.
+    private static func anSayisi(_ g: [String: SKHamJSON]?) -> Int {
+        guard let g else { return 0 }
+        var dolumlar: [SKHamJSON] = []
+        if case .nesne(let d)? = g["dolumlar"] { dolumlar = d.values.flatMap { $0.dizi } }
+        return [g["okumalar"]?.dizi ?? [], dolumlar].flatMap { $0 }.count
     }
 
     @discardableResult

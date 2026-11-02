@@ -11,6 +11,8 @@ MUTASYON SINAVI — sk_sefer_yapisi_554_guard.py (554 K1, 2026-11-02)
   M7  K · saf katman SwiftUI içe aktarıyor
   M8  D · iz P09 ara karnesini atlar (iniş d1 Z1)
   M9  D · iz tur içi an sayısını atlar (P09 okuma · P06 dolum; iniş d1 Z1)
+  M10 K · oynatıcı ara karneyi ize koymaz (Z1)
+  M11 K · oynatıcı okumaları saymaz (Z1)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -38,7 +40,9 @@ MUTANTLAR = (
     ("M8 iz ara karneyi atlar (Z1)", SAF, '[durum, araKarne ? "araKarne" : "-"] + turlar.map', '[durum, "-"] + turlar.map'),
     ("M9 iz an sayısını atlar (Z1)", SAF, 'turlar.map { $0.id + ":" + $0.durum + ":" + String($0.anlar) }', 'turlar.map { $0.id + ":" + $0.durum + ":0" }'),
     ("M5 ilk okuma reveal'siz", SAF, "guard let eski else { return true }", "guard let eski else { return false }"),
-    ("M6 yapiIzi sefer durumu sabit", OYN, "SKSeferYapisi.iz(durum: s.durum.rawValue, turlar:", 'SKSeferYapisi.iz(durum: "ACIK", turlar:'),
+    ("M6 yapiIzi sefer durumu sabit", OYN, "SKSeferYapisi.iz(durum: s.durum.rawValue, araKarne:", 'SKSeferYapisi.iz(durum: "ACIK", araKarne:'),
+    ("M10 yapiIzi ara karneyi atlar (Z1)", OYN, "araKarne: s.araKarne != nil,", "araKarne: false,"),
+    ("M11 anSayisi okumaları saymaz (Z1)", OYN, 'return [g["okumalar"]?.dizi ?? [], dolumlar].flatMap { $0 }.count', "return dolumlar.count"),
     ("M7 saf katman SwiftUI", SAF, "import Foundation\n", "import Foundation\nimport SwiftUI\n"),
 )
 
