@@ -5614,3 +5614,16 @@
 
 // Blok 224 (SOR-S N1 · S34) — emir onay sayfası nokta anahtarı; "Orders" = Emirler (KARAR 57).
 "terminal.order.placed" = "Emir Verildi!\nAçık Emirler'de görebilirsin.";
+
+// Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051 · nöbet sayi_isim_ham_guard) — TR Onay bekliyor.
+"positions.openCount" = "%d açık";
+"founder.endsIn" = "BİTİŞ %@";
+"events.calendar.entered" = "KATILDIN";
+"tpsl.band.noRoom" = "Bu kaldıraçta stop için yer yok.";
+"tpsl.band.between" = "%@ ile %@ arasında olmalı.";
+"tpsl.band.above" = "%@ üstünde olmalı.";
+"tpsl.band.below" = "%@ altında olmalı.";
+"tpsl.hint.normal" = "%@ ile %@ arası · Likidasyon: %@";
+"tpsl.hint.below" = "%@ altı";
+"tpsl.hint.above" = "%@ üstü";
+"tpsl.fillNote" = "Piyasa seviyeni geçtiğinde pozisyon, seviyeyi geçen tick fiyatından kapanır — bu fiyat seviyeni aşmış olabilir, lehine ya da aleyhine.";

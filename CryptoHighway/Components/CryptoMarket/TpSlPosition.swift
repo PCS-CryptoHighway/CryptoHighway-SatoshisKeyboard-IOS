@@ -60,19 +60,19 @@ struct TpSlPosition: View {
 
         if isStopLoss {
             guard band.slAvailable, let min = band.slMin, let max = band.slMax else {
-                return .outOfBand("At this leverage there is no room for a stop.")
+                return .outOfBand(AppLocale.t("tpsl.band.noRoom"))
             }
             if value < min || value > max {
                 return .outOfBand(
-                    "Must be between \(canonicalLevelText(band.stopLossMin)) and \(canonicalLevelText(band.stopLossMax))."
+                    AppLocale.t("tpsl.band.between", canonicalLevelText(band.stopLossMin), canonicalLevelText(band.stopLossMax))
                 )
             }
         } else {
             if let min = band.tpMin, value < min {
-                return .outOfBand("Must be above \(canonicalLevelText(band.takeProfitMin)).")
+                return .outOfBand(AppLocale.t("tpsl.band.above", canonicalLevelText(band.takeProfitMin)))
             }
             if let max = band.tpMax, value > max {
-                return .outOfBand("Must be below \(canonicalLevelText(band.takeProfitMax)).")
+                return .outOfBand(AppLocale.t("tpsl.band.below", canonicalLevelText(band.takeProfitMax)))
             }
         }
         return .valid(payload)
@@ -127,7 +127,7 @@ struct TpSlPosition: View {
             } else {
                 // 1) Normal.
                 hint(
-                    "Between \(canonicalLevelText(band.stopLossMin)) and \(canonicalLevelText(band.stopLossMax)) · Liquidation: \(canonicalLevelText(band.liquidationPrice))"
+                    AppLocale.t("tpsl.hint.normal", canonicalLevelText(band.stopLossMin), canonicalLevelText(band.stopLossMax), canonicalLevelText(band.liquidationPrice))
                 )
             }
         }
@@ -137,9 +137,9 @@ struct TpSlPosition: View {
     private func takeProfitHint() -> some View {
         if let band {
             if let max = band.takeProfitMax, !max.isEmpty {
-                hint("Below \(canonicalLevelText(max))")
+                hint(AppLocale.t("tpsl.hint.below", canonicalLevelText(max)))
             } else {
-                hint("Above \(canonicalLevelText(band.takeProfitMin))")
+                hint(AppLocale.t("tpsl.hint.above", canonicalLevelText(band.takeProfitMin)))
             }
         }
     }
@@ -321,9 +321,7 @@ struct TpSlPosition: View {
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, normalizeHeight(12))
 
-                Text(
-                    "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse."
-                )
+                Text(AppLocale.t("tpsl.fillNote"))
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)

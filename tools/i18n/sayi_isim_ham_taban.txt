@@ -3,22 +3,17 @@ BalanceDeltaWatcher.swift|\(pretty) GOLD|birim|GOLD kanonik para birimi adı, TR
 CaravanTopupsViewModel.swift|\(item.amount) Gold|birim|Gold kanonik para birimi adı
 ClashMatchView.swift|\(s) RP|birim|RP kanonik puan birimi (Text(verbatim:))
 ClashMatchView.swift|\(v.stake) RP|birim|RP kanonik puan birimi (Text(verbatim:))
-CryptoView.swift|\(positionsVM.openPositions.count) open|classic-borc|Classic kabuğu Text literali «\(n) open» — strings_doctor C8 mandalında sayılı borç
 DailyReturnSceneHost.swift|\(slot.gold) GOLD|birim|GOLD/Gold kanonik para birimi adı
 DailyReturnSceneHost.swift|\(t.deltaGold) Gold|birim|GOLD/Gold kanonik para birimi adı
 FightBoutView.swift|\(result.rewardGold) GOLD|birim|GOLD kanonik para birimi adı
 ForgeAnimationOverlay.swift|\(TrueScale.exact(cost.goldAmount, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
-FounderCountdownLabel.swift|\(FounderOfferViewModel.countdownText(remaining)) LEFT|classic-borc|Classic Founder Text literali «… LEFT» — strings_doctor C8 borcu; sayı süre metni (çoğul değil)
 FounderOfferViewModel.swift|\(goldText) Gold|birim|Gold kanonik para birimi adı
 GraphicsSettingsView.swift|\(Int(UIScreen.main.nativeBounds.height)) px|birim|px · Hz · FPS ölçü birimi, çoğul almaz
 GraphicsSettingsView.swift|\(displayMaxHz) Hz|birim|px · Hz · FPS ölçü birimi, çoğul almaz
 GraphicsSettingsView.swift|\(q.maxFPS) FPS|birim|px · Hz · FPS ölçü birimi, çoğul almaz
 HeaderView.swift|\(s) DETAIL|kod|«\(s) DETAIL» .kod dönüşü, ekrana basılmaz
 HighwayPassView.swift|\(hxpNumber(progress.xpForNextTier)) HXP|birim|HXP kanonik puan birimi (Text(verbatim:))
-LFAPlayView.swift|\(streakDay) days|sensei|sensei cümlesi «\(streakDay) days on watch» — doktrin sesi hattı (ayrı hat, iniş denetimi c64566a9)
-LiveEventCalendarView.swift|\(formatToShortNumber(event.score, dil: AppLocale.paraDili)) pts|classic-borc|Classic Text literali «· N pts» — strings_doctor C8 borcu; ZERO LAW ile N > 0
 LiveEventDetailView.swift|\(TrueScale.exact(gold, dil: AppLocale.paraDili)) Gold|birim|Gold kanonik para birimi adı
-Notifications.swift|\(selectedTab.title) Notifications|classic-borc|Classic profil başlığı «\(tab) Notifications» — sayı değil sekme adı; C8 ailesi borç
 PackRevealHost.swift|\(formatGold($0)) GOLD|birim|GOLD kanonik para birimi adı
 PnlAnalysisView.swift|\(TrueScale.exactAmount(analysis.data.balance.goldValue, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
 ProbeDefaultsSeed.swift|\(CoachmarkScreen.allCases.count) tur|debug|çok satırlı print devamı (probe günlüğü)
@@ -56,5 +51,3 @@ SureBirimi.swift|\(n) dk|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üç
 SureBirimi.swift|\(n) gün|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
 SureBirimi.swift|\(n) sa|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
 SureBirimi.swift|\(n) sn|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
-TpSlPosition.swift|\(canonicalLevelText(band.stopLossMin)) and|classic-borc|Classic TP/SL doğrulama cümlesi «between X and Y» — sayı + bağlaç, çoğul değil; yerelleşmemiş Classic borç
-Wallet.swift|\(positionsVM.openPositions.count) open|classic-borc|Classic kabuğu Text literali «\(n) open» — strings_doctor C8 mandalında sayılı borç

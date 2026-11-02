@@ -1,3 +1,24 @@
+## 2026-11-02 · iOS sk-classic-sayi — Classic ham sayı + isim borçları kapandı (`sayi_isim_ham_guard` tabanı 59 → 52) · dal `sk-classic-sayi` (1db707b2'den) · orkestra 938ef051
+
+**Yedi taban satırı eridi; yeni EN/TR anahtarlar TR Onay bekliyor (orkestra).**
+
+| Yer | Önce | Sonra |
+|---|---|---|
+| CryptoView · Wallet | `"\(n) open"` | `positions.openCount` «%d open» / «%d açık» (sıfat, çoğul almaz) |
+| FounderCountdownLabel | `"… LEFT"` · `"ENDS IN …"` | var olan `founder.left` («%@ KALDI») + yeni `founder.endsIn` («BİTİŞ %@», kardeş `sk.train.p05.tus.bitis`) |
+| LiveEventCalendarView | `"ENTERED · N pts"` | `events.calendar.entered` + stringsdict `events.calendar.enteredScore` (EN 1 pt / N pts · TR tek biçim «puan») |
+| Notifications | `"\(tab) Notifications"` | ölü kod: `headerTitle` hiçbir yerde okunmuyordu (private, tek tanım) → kaldırıldı; ekran değişmez |
+| TpSlPosition | `"between X and Y"` | aynı türden 8 ham satır yerelleşti: `tpsl.band.{noRoom,between,above,below}` · `tpsl.hint.{normal,below,above}` · `tpsl.fillNote` |
+| LFAPlayView usta satırı | `"\(n) days on watch, …"` (1 days) | stringsdict `lfa.sensei.daysOnWatch` (EN 1 day / N days · TR «günlük nöbet», emsal `identity.investiture.journey.watch` Onay 202) |
+
+- **Kanıt:**
+  - `sayi_isim_ham_guard` ✅: 56 isabet, 52 taban satırı.
+  - Mutasyon **16/16**. M4 artık tabanda kalan px satırını sınıyor; M9–M15 kapanan yedi borcun geri gelişini yakalıyor.
+  - Tam nöbet seti **530 / kırmızı yok**. İlk koşuda `ek_391`, TR `tick'in` yüzünden kırmızıydı; cümle kesmesiz kuruldu.
+  - Debug build (generic sim, imzasız) BUILD SUCCEEDED.
+  - Swift betiğiyle katalog çıktısı EN/TR × 1/5 doğrulandı: «1 pt / 5 pts», «1 day / 5 days on watch», TR tek biçim.
+- **Ölçülemedi:** sim karesi ve birim testleri; ~19:30'a dek sim yasak. EN+TR kare sonraki pencerede alınmalı.
+- **Açık:** LFA koç havuzunun geri kalanı K4 hükmüyle EN-kanonik. TR'de bu tek satır Türkçe çıkar; karar Onay'da.
 ## 2026-11-02 · iOS sk-4xx-2 — dürüst 4xx satırı, SK geneli: Train dışındaki 15 sınıflandırıcı da 4xx'e «ulaşılamadı»/OFFLINE demez (KUYRUK «4xx-satiri-2», iniş d1) · dal `sk-4xx-2` (sk d7197762) · orkestra 938ef051 (554)
 
 - **Kök:** iniş d1'in saydığı 14 sınıflandırıcı (`default: return .ulasilamadi`) + roster taramasının bulduğu 15. (`SKOrsVurusHatasi`, `switch status` biçimi) 4xx'i «ulaşılamadı»/OFFLINE'a düşürüyordu — BtcFall · LFK/Laser/LSA · Uyanış Arcade/Strike/Cüzdan · Örs durum/vuruş · Caravan resmi · Paket · MergeFall · Coin kasa · Piyasa · Seri · Arena · Events.

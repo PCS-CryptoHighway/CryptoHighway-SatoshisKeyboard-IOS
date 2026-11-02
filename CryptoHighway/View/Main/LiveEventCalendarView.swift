@@ -197,7 +197,10 @@ struct LiveEventCalendarView: View {
                                 .font(.system(size: normalize(8), weight: .bold))
                             // ZERO LAW (Doktrin 2. Kural) — "ENTERED · 0 pts"
                             // basılmaz; puan henüz yoksa çip sade kalır.
-                            Text("ENTERED\(event.hasScore && event.score > 0 ? " · \(formatToShortNumber(event.score, dil: AppLocale.paraDili)) pts" : "")")
+                            Text(event.hasScore && event.score > 0
+                                 ? AppLocale.plural("events.calendar.enteredScore",
+                                                    formatToShortNumber(event.score, dil: AppLocale.paraDili), event.score)
+                                 : AppLocale.t("events.calendar.entered"))
                                 .rdlYazi(.satir)
                         }
                         .foregroundStyle(accent)

@@ -36,8 +36,8 @@ struct FounderCountdownLabel: View {
                             .font(.system(size: normalize(compact ? 9 : 10), weight: .bold))
                         Text(
                             compact
-                                ? "\(FounderOfferViewModel.countdownText(remaining)) LEFT"
-                                : "ENDS IN \(FounderOfferViewModel.countdownText(remaining))"
+                                ? AppLocale.t("founder.left", FounderOfferViewModel.countdownText(remaining))
+                                : AppLocale.t("founder.endsIn", FounderOfferViewModel.countdownText(remaining))
                         )
                         .font(.system(size: normalize(compact ? 10 : 11), weight: .black, design: .monospaced))
                         .tracking(1)

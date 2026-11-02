@@ -2025,7 +2025,7 @@ struct LFAPlayView: View {
             }
             let streakDay = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
             if streakDay > 0 {
-                senseiLines.append("\(streakDay) days on watch, \(worn.title). Again.")
+                senseiLines.append(AppLocale.plural("lfa.sensei.daysOnWatch", "\(streakDay)", streakDay, worn.title))
                 senseiLines.append("Day \(streakDay), \(worn.title). The master remembers.")
             }
             // Usta önceki zirveyi hatırlar — SOMUT rakama atıf (session-başı

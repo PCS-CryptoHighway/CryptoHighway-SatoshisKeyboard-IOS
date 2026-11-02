@@ -5775,3 +5775,16 @@
 
 // Blok 224 (SOR-S N1) — emir onay sayfası nokta anahtarı; eski cümle-anahtar satırı kalır.
 "terminal.order.placed" = "Order Placed!\nYou can view it in Open Orders.";
+
+// Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051 · nöbet sayi_isim_ham_guard) — TR Onay bekliyor.
+"positions.openCount" = "%d open";
+"founder.endsIn" = "ENDS IN %@";
+"events.calendar.entered" = "ENTERED";
+"tpsl.band.noRoom" = "At this leverage there is no room for a stop.";
+"tpsl.band.between" = "Must be between %@ and %@.";
+"tpsl.band.above" = "Must be above %@.";
+"tpsl.band.below" = "Must be below %@.";
+"tpsl.hint.normal" = "Between %@ and %@ · Liquidation: %@";
+"tpsl.hint.below" = "Below %@";
+"tpsl.hint.above" = "Above %@";
+"tpsl.fillNote" = "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse.";

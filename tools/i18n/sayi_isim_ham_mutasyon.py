@@ -20,6 +20,13 @@ NOBET = "tools/i18n/sayi_isim_ham_guard.py"
 TABAN = "tools/i18n/sayi_isim_ham_taban.txt"
 DIH = "CryptoHighway/Components/Identity/DoctrineInvestitureHost.swift"
 FPC = "CryptoHighway/Components/FounderPeak/FounderPeakCardHost.swift"
+CV = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+WAL = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
+FCL = "CryptoHighway/NewComponents/Terminal/FounderCountdownLabel.swift"
+LEC = "CryptoHighway/View/Main/LiveEventCalendarView.swift"
+NTF = "CryptoHighway/View/Main/Profile/ProfileSubViews/Notifications.swift"
+TPS = "CryptoHighway/Components/CryptoMarket/TpSlPosition.swift"
+LFA = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 
 # (ad, dosya, çapa, mutant) — çapa dosyada TEK kez geçmeli
 MUTANTLAR = [
@@ -31,12 +38,28 @@ MUTANTLAR = [
      'parts.append("a chain of \\(peak)")'),
     ("M3 S1 · c64566a9 FounderPeak «\\(c) CHAINS» geri gelir", FPC,
      'AppLocale.plural("founder.stat.chains", "\\(c)", c)', '"\\(c) CHAINS"'),
-    ("M4 S1 · taban satırı silinir (Classic «open» borcu tabansız)", TABAN,
-     "CryptoView.swift|\\(positionsVM.openPositions.count) open|", "#CryptoView.swift|\\(positionsVM.openPositions.count) open|"),
+    ("M4 S1 · taban satırı silinir (px birimi tabansız)", TABAN,
+     "GraphicsSettingsView.swift|\\(Int(UIScreen.main.nativeBounds.height)) px|", "#GraphicsSettingsView.swift|\\(Int(UIScreen.main.nativeBounds.height)) px|"),
     ("M5 S2 · ağaçta olmayan bayat taban satırı", TABAN,
      "StreakBadge.swift|", "Yok.swift|\\(n) ghosts|birim|bayat sınav satırı\nStreakBadge.swift|"),
     ("M6 S3 · izinsiz sınıf", TABAN, "StreakBadge.swift|\\(days) days|onizleme|", "StreakBadge.swift|\\(days) days|uydurma|"),
     ("M7 S3 · boş gerekçe", TABAN, "StreakBadge.swift|\\(days) days|onizleme|#Preview içi", "StreakBadge.swift|\\(days) days|onizleme| "),
+    # Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): kapanan her borç geri gelirse kırmızı.
+    ("M9 S1 · CryptoView «\\(n) open» geri gelir", CV,
+     'Text(AppLocale.t("positions.openCount", positionsVM.openPositions.count))', 'Text("\\(positionsVM.openPositions.count) open")'),
+    ("M10 S1 · Wallet «\\(n) open» geri gelir", WAL,
+     'Text(AppLocale.t("positions.openCount", positionsVM.openPositions.count))', 'Text("\\(positionsVM.openPositions.count) open")'),
+    ("M11 S1 · Founder «… LEFT» geri gelir", FCL,
+     'AppLocale.t("founder.left", FounderOfferViewModel.countdownText(remaining))', '"\\(FounderOfferViewModel.countdownText(remaining)) LEFT"'),
+    ("M12 S1 · takvim «N pts» geri gelir", LEC,
+     'AppLocale.t("events.calendar.entered"))', '"ENTERED · \\(event.score) pts")'),
+    ("M13 S1 · Notifications «\\(tab) Notifications» geri gelir", NTF,
+     '@State private var headerRevealed: Bool = false', '@State private var headerRevealed: Bool = false\n    private var baslik: String { "\\(selectedTab.title) Notifications" }'),
+    ("M14 S1 · TP/SL «between X and Y» geri gelir", TPS,
+     'AppLocale.t("tpsl.band.between", canonicalLevelText(band.stopLossMin), canonicalLevelText(band.stopLossMax))',
+     '"Must be between \\(canonicalLevelText(band.stopLossMin)) and \\(canonicalLevelText(band.stopLossMax))."'),
+    ("M15 S1 · LFA usta «N days on watch» geri gelir", LFA,
+     'AppLocale.plural("lfa.sensei.daysOnWatch", "\\(streakDay)", streakDay, worn.title)', '"\\(streakDay) days on watch, \\(worn.title). Again."'),
     ("M8 S1 · günlük değil, ekrana giden Text içinde yeni ham çoğul", DIH,
      "Text(AppLocale.t(\"identity.investiture.title\"))", "Text(\"\\(3) chains\")"),
 ]

@@ -891,6 +891,39 @@
 			<string>%1$@ PTS</string>
 		</dict>
 	</dict>
+	<!-- Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): takvim «ENTERED · N pts» + LFA usta satırı «N days on watch» (kardeş identity.investiture.journey.watch, Onay 202) — TR Onay bekliyor -->
+	<key>events.calendar.enteredScore</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>ENTERED · %1$@ pt</string>
+			<key>other</key>
+			<string>ENTERED · %1$@ pts</string>
+		</dict>
+	</dict>
+	<key>lfa.sensei.daysOnWatch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@, %3$@. Again.</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ day on watch</string>
+			<key>other</key>
+			<string>%1$@ days on watch</string>
+		</dict>
+	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->
 	<key>sk.arcade.tahta.oyuncu</key>
 	<dict>

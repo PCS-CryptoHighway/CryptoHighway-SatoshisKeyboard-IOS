@@ -846,7 +846,7 @@ struct CryptoView: View {
 
             Spacer()
 
-            Text("\(positionsVM.openPositions.count) open")
+            Text(AppLocale.t("positions.openCount", positionsVM.openPositions.count))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
 

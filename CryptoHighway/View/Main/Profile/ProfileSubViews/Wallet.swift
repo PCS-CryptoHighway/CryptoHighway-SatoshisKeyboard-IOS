@@ -795,7 +795,7 @@ struct Wallet: View {
 
                 if hasPositions {
                     HStack(spacing: normalizeWidth(4)) {
-                        Text("\(positionsVM.openPositions.count) open")
+                        Text(AppLocale.t("positions.openCount", positionsVM.openPositions.count))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlSolukIkincil)
 

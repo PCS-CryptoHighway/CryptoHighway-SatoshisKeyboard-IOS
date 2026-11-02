@@ -20,12 +20,6 @@ struct Notifications: View {
     private var headerAccent: Color { Color.brandCyan }
     @State private var headerRevealed: Bool = false
 
-    private var headerTitle: String {
-        return selectedTab == .all
-            ? "All Notifications"
-            : "\(selectedTab.title) Notifications"
-    }
-
     private var filteredNotifications: [NotificationsData] {
         if selectedTab == .all {
             return Array(userVM.notificationsItems)
