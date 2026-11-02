@@ -35,6 +35,7 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 ·
   M42 K2 · `SKKesimKayitHali` if zinciri 4xx dalı söküldü
   M43 K2 · kök satırı `SKM3KokDurumu.istekReddi.metin` OFFLINE metnine kaydı
   M44 K2 · Events EN yedeği ikinci kopyaya döndü (Z7)
+  M45 D2 · `birlestir` ret kuralı söküldü — dokuz M3 kökü 4xx'te yine OFFLINE (iniş d1 D1; probe davranışı yakalar)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -59,7 +60,8 @@ ISK = "CryptoHighway/SK/Train/SKTrainIskelet.swift"
 KOKISK = "CryptoHighway/SK/Ekranlar/SKM3KokIskeleti.swift"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 DOSYALAR = ("CryptoHighway/SK", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
-            "tools/numbers/sk_4xx_satiri_guard.py", "tools/numbers/sk_4xx_satiri_probe.swift", "tools/numbers/sk_defter_sunum_534_guard.py")
+            "tools/numbers/sk_4xx_satiri_guard.py", "tools/numbers/sk_4xx_satiri_probe.swift", "tools/numbers/sk_4xx_satiri_kok_probe.swift",
+            "tools/numbers/sk_defter_sunum_534_guard.py")
 
 DAL8 = "        case (429, _): return .sinirli\n        case (400...499, _): return .istekReddi\n"
 DAL12 = "            case (429, _): return .sinirli\n            case (400...499, _): return .istekReddi\n"
@@ -127,6 +129,8 @@ MUTANTLAR = (
     ("M44 Events EN yedeği ikinci kopya", "CryptoHighway/SK/Servis/SKEventServisi.swift",
      "case .istekReddi:  return (SKIstekReddiSatiri.anahtar, SKIstekReddiSatiri.enYedek)",
      'case .istekReddi:  return (SKIstekReddiSatiri.anahtar, "Invalid request")'),
+    ("M45 birlestir ret kuralı söküldü (d1 D1)", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        if parcalar.contains(.istekReddi) { return .istekReddi }\n", ""),
 )
 
 

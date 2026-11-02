@@ -31,6 +31,9 @@
      `sinirli`), 401 → hesap dalı yerinde, tanınan kodlar yerinde. Listede olmayan sınıflandırıcı doğamaz. Roster DIŞI kök yolları
      (kök yoklaması · Piyasa kökü `hatadan` · İlerleme `oku` · Train kökü) imza bağımsız çapalı. Satır tek kaynaktan
      (`SKIstekReddiSatiri` anahtar + EN yedek; kök `SKM3KokDurumu.istekReddi.metin`), tüketici süpürmesi çapalı.
+  D2 DAVRANIŞ (kök, iniş d1 D1) — `enum SKM3KokDurumu` + `SKM3KokSiniflama.birlestir` kesilir, `sk_4xx_satiri_kok_probe.swift`
+     ile derlenir: dokuz M3 kökü `yokla()` → `birlestir`den geçer; `[.istekReddi] → istekReddi`, `[.istekReddi, .kapali] →
+     istekReddi` (Invite & Gift), hesap/boş/açık reddin önünde, hepsi 404 → kapalı, `[]` → offline; kök satırı yedeği.
   V1 VAKUM — kaynaklar okunur, kesim bulunur, swiftc koşar; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_4xx_satiri_guard.py · Mutasyon: `sk_4xx_satiri_mutasyon.py` (nöbet değildir).
 """
@@ -60,8 +63,11 @@ ISK = UYG / "SK/Train/SKTrainIskelet.swift"
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
 PROBE = next(p for p in (KOK / "tools/numbers/sk_4xx_satiri_probe.swift", BURASI / "sk_4xx_satiri_probe.swift") if p.is_file())
+PROBE_KOK = next(p for p in (KOK / "tools/numbers/sk_4xx_satiri_kok_probe.swift", BURASI / "sk_4xx_satiri_kok_probe.swift") if p.is_file())
+KOKISK = UYG / "SK/Ekranlar/SKM3KokIskeleti.swift"
+YOKLAMA = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-YASALAR = ("D", "K", "K2", "V1")
+YASALAR = ("D", "D2", "K", "K2", "V1")
 ANAHTARLAR = ("errors.http.badRequest", "errors.backend.rateLimited", "sk.m3.durum.istekReddi", "sk.m3.piyasa.hata.istekReddi")
 
 # ── K2 · kapalı roster: dönüş tipi → (dosya, dal biçimi) ──────────────────────────────────────────────────────────────
@@ -160,6 +166,7 @@ KOK_SATIRLAR: tuple[tuple[str, str, int, str], ...] = (
     ("SK/Ekranlar/SKM3KokIskeleti.swift", 'case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")', 1, "kök hâli `SKM3KokDurumu.istekReddi` satırı `sk.m3.durum.istekReddi` değil"),
     ("SK/Train/SKTrainIskelet.swift", "        case .istekReddi, .sinirli: self = .istekReddi\n", 1, "Train kökü `init(trainHatasi:)` reddedilen isteği OFFLINE sayıyor (kapı açıldı: `.istekReddi`)"),
     ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi\n        case .failure: return .offline\n", 1, "kök yoklaması `SKM3KokSiniflama.durum` 4xx'i OFFLINE'a düşürüyor (ya da dal `.failure`dan hemen önce değil)"),
+    ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        if parcalar.contains(.hesap) { return .hesap }\n        if parcalar.contains(.istekReddi) { return .istekReddi }\n        if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }\n", 1, "`birlestir` reddi tanımıyor ya da sırası bozuk (hesap → ret → kapalı; iniş d1 D1 — dokuz M3 kökü OFFLINE kalır)"),
     ("SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi, .sinirli: return .istekReddi\n        default: return .offline\n", 1, "Piyasa kökü `SKPiyasaDurumu.hatadan` 4xx'i OFFLINE'a düşürüyor (Z1)"),
     ("SK/Bilesen/SKPiyasaParcalari.swift", "case .istekReddi: return SKM3KokDurumu.istekReddi.metin", 1, "Piyasa kökü `satir` `istekReddi`yi kök satırından okumuyor"),
     ("SK/Servis/SKIlerlemeServisi.swift", "        } catch APIError.server(let status, _) where (400...499).contains(status) {\n", 1, "İlerleme `oku` 4xx'i OFFLINE'a düşürüyor (Z1)"),
@@ -215,6 +222,44 @@ def probe(yasa: dict[str, list[str]]) -> int:
                 yasa["D"].append(s[2:].strip())
         if not yasa["D"]:
             yasa["D"].append("probe kırmızı, satır yok")
+    return sum(1 for s in satirlar[1:] if s.startswith("✅"))
+
+
+def probe_kok(yasa: dict[str, list[str]]) -> int:
+    """D2 — kök hâli birleştirme davranışı (iniş d1 D1): `birlestir` dalın varlığı değil, ne döndürdüğüyle ölçülür."""
+    durum = blok(oku(KOKISK), "enum SKM3KokDurumu {")
+    birlestir = blok(oku(YOKLAMA), "static func birlestir(_ parcalar: [SKM3KokDurumu]) -> SKM3KokDurumu {")
+    if not durum or not birlestir:
+        yasa["V1"].append("kesim yok: `enum SKM3KokDurumu` (SKM3KokIskeleti.swift) ya da `birlestir` (SKM3KokYoklamasi.swift)")
+        return 0
+    kaynak = "import Foundation\n\n" + durum + "\n\nenum SKM3KokSiniflama {\n" + birlestir + "\n}\n"
+    ozet = hashlib.sha256(kaynak.encode() + PROBE_KOK.read_bytes()).hexdigest()[:16]
+    onbellek = Path(tempfile.gettempdir()) / f"sk-4xx-satiri-kok-{ozet}"
+    if not onbellek.is_file():
+        with tempfile.TemporaryDirectory(prefix="sk-4xx-satiri-kok-") as d:
+            kes = Path(d) / "kesim.swift"
+            kes.write_text(kaynak, encoding="utf-8")
+            cikti = Path(d) / "probe"
+            try:
+                derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kes), str(PROBE_KOK), "-o", str(cikti)],
+                                       capture_output=True, text=True, env=dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR), timeout=600)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                yasa["V1"].append(f"swiftc koşmadı (kök): {e}")
+                return 0
+            if derle.returncode != 0:
+                h = [l for l in derle.stderr.splitlines() if "error:" in l] or ["?"]
+                yasa["D2"].append(f"kök probe derlenmedi: {h[0][-220:]}")
+                return 0
+            kos = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=120)
+            onbellek.write_text(f"{kos.returncode}\n{kos.stdout}", encoding="utf-8")
+    satirlar = onbellek.read_text(encoding="utf-8").splitlines()
+    kod = int(satirlar[0]) if satirlar and satirlar[0].strip().lstrip("-").isdigit() else 1
+    if kod != 0:
+        for s in satirlar[1:]:
+            if s.startswith("🔴"):
+                yasa["D2"].append(s[2:].strip())
+        if not yasa["D2"]:
+            yasa["D2"].append("kök probe kırmızı, satır yok")
     return sum(1 for s in satirlar[1:] if s.startswith("✅"))
 
 
@@ -327,6 +372,7 @@ def roster(yasa: dict[str, list[str]]) -> int:
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     vaka = probe(yasa)
+    kok_vaka = probe_kok(yasa)
     kapi(yasa)
     siniflayici = roster(yasa)
     if yasa["V1"]:
@@ -340,9 +386,9 @@ def main() -> int:
             print(f"🔴 {y} {s}")
         print(f"🔴 sk_4xx_satiri_guard — {len(kirmizi)} ihlal")
         return 1
-    print(f"✅ sk_4xx_satiri_guard — {vaka} vaka (4xx → istekReddi · 429 → sinirli · 5xx/ağ → ulaşılamadı) · Train/grafik/P05/P01/kök çapalı · "
+    print(f"✅ sk_4xx_satiri_guard — {vaka} vaka (4xx → istekReddi · 429 → sinirli · 5xx/ağ → ulaşılamadı) · kök birleştirme {kok_vaka} vaka (D2) · Train/grafik/P05/P01/kök çapalı · "
           f"roster {siniflayici} sınıflandırıcı + {len(KAPILI)} kapılı · kök yolları {len(KOK_SATIRLAR)} çapa · satır tek kaynak + {len(SATIRLAR)} tüketici çapası · "
-          f"katalog {len(ANAHTARLAR)} anahtar EN+TR (D K K2 V1)")
+          f"katalog {len(ANAHTARLAR)} anahtar EN+TR (D D2 K K2 V1)")
     return 0
 
 

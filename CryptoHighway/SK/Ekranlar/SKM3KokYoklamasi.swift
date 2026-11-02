@@ -107,11 +107,14 @@ enum SKM3KokSiniflama {
 
     /// Çok uçlu kök (Invite & Gift): biri kayıt verdiyse açık; biri cevap
     /// verdi ama boşsa boş; biri hesap istediyse hesap (sunucu cevap verdi,
-    /// oyuncunun yapacağı iş belli); hepsi 404 ise kapalı; aksi hâlde offline.
+    /// oyuncunun yapacağı iş belli); biri isteği reddettiyse ret (bağlantı VAR —
+    /// 4xx-satiri-3 iniş d1: dokuz M3 kökü buradan geçer, OFFLINE yalan olur);
+    /// hepsi 404 ise kapalı; aksi hâlde offline.
     static func birlestir(_ parcalar: [SKM3KokDurumu]) -> SKM3KokDurumu {
         if parcalar.contains(.acik) { return .acik }
         if parcalar.contains(.bos) { return .bos }
         if parcalar.contains(.hesap) { return .hesap }
+        if parcalar.contains(.istekReddi) { return .istekReddi }
         if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }
         return .offline
     }
