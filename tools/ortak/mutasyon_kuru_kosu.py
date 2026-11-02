@@ -37,7 +37,8 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 BU = Path(__file__).resolve()
 KENDI = {BU.name, "mutasyon_kuru_kosu_sinavi.py"}
-CAPA = re.compile(r"ÇAPA [02-9]|çapa [02-9]|uygulanamad|ÇAPA YOK", re.I)
+# «ÇAPA YOK» yalnız BÜYÜK harfle (betik hükmü); küçük «çapa yok edildi» mutant ADIdır (durust_seri M6), isabet değil.
+CAPA = re.compile(r"(?i:çapa [02-9]\b|uygulanamad)|ÇAPA YOK")
 SURE_SN = 180
 
 

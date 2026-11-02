@@ -3,11 +3,12 @@
 ⚠ Bu bir NÖBET DEĞİLDİR, bir SINAVDIR: keşif deseni (main çağrısının doğrudan çıkış olarak sarılması) kasten
   taşınmaz, yoksa `nobetler.sh` bunu nöbet sanar.
 
-Geçici bir klasörde üç sahte mutasyon betiği + sahte nöbet + hedef dosya kurar ve aracın İÇ kipini (`--ic`) her
+Geçici bir klasörde dört sahte mutasyon betiği + sahte nöbet + hedef dosya kurar ve aracın İÇ kipini (`--ic`) her
 birinde koşar (dış kip deponun temiz ağacını ister; sınav depoya yazmaz):
   S1 SAĞLAM  — çapa tekil, mutant hedefi değiştirir      → Ç1 yok · Ç2 boş çağrı yok
   S2 KIRIK   — çapa artık kaynakta yok («ÇAPA 0 (1 olmalı)») → Ç1 isabeti
   S3 ETKİSİZ — çapa sayımı yapmadan replace; çapa yok, dosya aynen yazılır → Ç2 boş çağrı #1
+  S4 ADI     — sağlam mutantın ADINDA «çapa yok edildi» geçer (durust_seri M6 biçimi) → Ç1 YOK
 Koşum: python3 tools/ortak/mutasyon_kuru_kosu_sinavi.py
 """
 import re
@@ -40,6 +41,7 @@ else:
         HEDEF.write_text(asil.replace(ESKI, YENI, 1)); kos()
     finally:
         HEDEF.write_text(asil)'''
+SAGLAM_ADLI = SAYAN.replace('else:', 'else:\n    print("✅ M6 çapa yok edildi (vakum) → çıkış 1")', 1)
 SAYMAYAN = '''try:
     HEDEF.write_text(asil.replace(ESKI, YENI, 1)); kos()
 finally:
@@ -60,6 +62,7 @@ def main() -> int:
         s1 = koş(k, "s1_mutasyon.py", "let x = 1\n", SAYAN)
         s2 = koş(k, "s2_mutasyon.py", "let y = 1\n", SAYAN)
         s3 = koş(k, "s3_mutasyon.py", "let y = 1\n", SAYMAYAN)
+        s4 = koş(k, "s4_mutasyon.py", "let x = 1\n", SAGLAM_ADLI)
         if (k / "hedef.swift").read_text() != "let x = 1\n":
             hata.append("hedef dosya geri alınmadı")
     bos = lambda c: re.search(r"«KURU-ÖZET çağrı=(\d+) boş=(\[.*?\])»", c)
@@ -70,10 +73,12 @@ def main() -> int:
         hata.append(f"S2 kırık çapa Ç1'de görülmedi: {s2[-300:]!r}")
     if not bos(s3) or bos(s3).group(2) != "[1]":
         hata.append(f"S3 etkisiz mutant Ç2'de görülmedi: {s3[-300:]!r}")
+    if "çapa yok edildi" not in s4 or capa(s4):
+        hata.append(f"S4 adında «çapa» geçen sağlam mutant Ç1 sayıldı: {s4[-300:]!r}")
     if hata:
         print("🔴 KURU KOŞU SINAVI:\n  " + "\n  ".join(hata))
         return 1
-    print("✅ KURU KOŞU SINAVI: S1 sağlam temiz · S2 kırık çapa Ç1 · S3 etkisiz mutant Ç2 · hedef geri alındı")
+    print("✅ KURU KOŞU SINAVI: S1 sağlam temiz · S2 kırık çapa Ç1 · S3 etkisiz mutant Ç2 · S4 adında «çapa» geçen sağlam mutant temiz · hedef geri alındı")
     return 0
 
 
