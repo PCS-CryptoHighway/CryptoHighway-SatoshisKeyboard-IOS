@@ -487,8 +487,8 @@ MUTANTLAR = [
     # I-P09b d1 · Server 274d8ebe `sayac.serbest` (T9 iç nesne `sayac` + T10 probe)
     ("P09-T9-sayac-serbest-yok", T + "SKTrainModelleri.swift", "        var serbest: Int? = nil\n    }", "    }"),
     ("P09-T10-serbest-yutuldu", T + "SKTrainModelleri.swift", 'serbest: tam(h["sayac"]["serbest"]))', "serbest: nil)"),
-    ("P09-T4-bekleyen-iosta-dogar", "CryptoHighway/Localization/en.lproj/Localizable.strings", '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";',
-     '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";\n"sk.train.p09.seriSatiri" = "Gold";'),
+    # Onay 212 aynasıyla anahtar Server'da doğdu (29f958f2): «bekleyen» senaryosu yerine TR ayna satırının düşmesi.
+    ("P09-T4-ayna-satiri-duser", "CryptoHighway/Localization/tr.lproj/Localizable.strings", '"sk.train.durum.suresiDoldu" = "SÜRESİ DOLDU";\n', ""),
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
 ]
 

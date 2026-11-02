@@ -146,7 +146,7 @@ enum SKP09KarneSunum {
             // I-P09c · EXPIRE §2.5: 14 gün yeni okuma yok → tur sunucuca kapandı, seri yok. Söz ve satır Server'da doğar
             // (`train:durum.suresiDoldu` · `train:p09.sure.kapandi`); aynada yokken rozet «—», satır yok.
             rozet = Hucre(metin: katalogdan(soz, suresiDolduAnahtari) ?? "—", rol: .soluk)
-            aciklama = katalogdan(soz, sureKapandiAnahtari).map { String(format: $0, n(sayi(t["okunan"]))) }
+            aciklama = sureSatiri(nesne(t["sureSatiri"]), soz: soz)
         default:
             // Okuma yokken pilotun boş hâli; okuma varken tanınmayan rozet (I-P09c `.bilinmeyen` ilkesi): «—», satır yok.
             rozet = Hucre(metin: "—", rol: .soluk)
@@ -172,6 +172,20 @@ enum SKP09KarneSunum {
     /// I-P09c: süresi dolan turun rozeti ve karne satırı (Server'da doğacak anahtarlar, A4).
     static let suresiDolduAnahtari = "sk.train.durum.suresiDoldu"
     static let sureKapandiAnahtari = "sk.train.p09.sure.kapandi"
+
+    /// S-P09-4 karnesinin sebep satırı (`tur.sureSatiri` = `{anahtar: train:p09.sure.kapandi, degerler: {p1 okunan, p2 gün}}`):
+    /// iki sayı da sunucunun (KARAR 61), söz katalogdan. Anahtar, şablon ya da bir sayı yoksa `nil` — satır yok.
+    static func sureSatiri(_ c: [String: SKHamJSON], soz: Sozluk) -> String? {
+        guard metin(c["anahtar"]) == "train:p09.sure.kapandi", let sablon = katalogdan(soz, sureKapandiAnahtari) else { return nil }
+        let d = nesne(c["degerler"])
+        func deger(_ ad: String) -> String? {
+            let v = nesne(d[ad])
+            guard let x = sayi(v["deger"]) else { return nil }
+            return SKSayi.sayi(x, hane: Int(sayi(v["ondalik"]) ?? 0), dil: soz.dil)
+        }
+        guard let p1 = deger("p1"), let p2 = deger("p2") else { return nil }
+        return String(format: sablon, p1, p2)
+    }
 
     /// Katalogda (aynada) olan söz; yoksa `nil` (anahtar adı ya da boş metin basılmaz).
     static func katalogdan(_ soz: Sozluk, _ anahtar: String) -> String? {

@@ -250,8 +250,12 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
           "voidGoldla": "A read had a missing candle record. This round gives no streak."}, g["seri"])
     # I-P09c: süresi dolan tur (EXPIRE §2.5) — anahtar yokken «—» + satır yok; varken söz + «n okuma» satırı;
     # tanınmayan rozet (okuma varken) «—» + satır yok («3 okumanın sonucu gelince kapanır» yalanı basılmaz).
-    esit("SURESI_DOLDU rozeti ve satırı (anahtar yok / var / tanınmayan rozet)",
-         {"anahtarYok": [["—", "soluk"], "nil"], "anahtarVar": [["EXPIRED", "soluk"], "Round closed with 2 reads."],
+    # Katalog (ayna, Onay 212): EN «EXPIRED» · TR «SÜRESİ DOLDU»; satır sunucunun `sureSatiri`ndan (p1 okunan, p2 gün),
+    # `sureSatiri` yoksa satır yok. Beklenen metinler elle (EN + TR).
+    esit("SURESI_DOLDU rozeti ve satırı (anahtar yok / katalog EN·TR / tanınmayan rozet)",
+         {"anahtarYok": [["—", "soluk"], "nil"],
+          "katalog": {"en": [["EXPIRED", "soluk"], "Round closed with 2/3 reads: no new read for 14 days. No streak.", "nil"],
+                      "tr": [["SÜRESİ DOLDU", "soluk"], "Tur 2/3 okumayla kapandı: 14 gündür yeni okuma yok. Daily Streak vermez.", "nil"]},
           "tanınmayan": [["—", "soluk"], "nil"]}, g["suresi"])
     # Z1: sefer sürerken karne yalnız okuma varken (pilot kilit ekranının altında boş karne yok).
     esit("okumaVar (boş → yok, okunan > 0 → var, karne yok → yok)",
@@ -409,8 +413,12 @@ def sunucu(yasa: dict[str, list[str]]) -> None:
     sema = oku(kok / "src/features/sk-train/train.schema.ts", yasa)
     if "export const REJIM_DURUMLARI = ['run', 'range', 'trend', 'mixed', 'void'] as const;" not in sema:
         yasa["R"].append("REJIM_DURUMLARI (train.schema.ts) run · range · trend · mixed · void değil")
-    if "tur: { yer: ders.tum.tur, ...tur }," not in kay or "ders: { ...ders, cumle: ders.cumle ? rejimCumleleri(ders.cumle) : null }," not in kay:
-        yasa["R"].append("rejim karnesi `tur {yer, …}` · `ders {…, cumle}` biçiminde değil")
+    # İki Server biçimi kabul (iOS S-P09-4'ten önce iner): eski `tur: { yer, ...tur }` ya da S-P09-4'ün süre dallı biçimi.
+    eski = "tur: { yer: ders.tum.tur, ...tur },"
+    yeni = ("? { yer: ders.tum.tur, ...tur, rozet: 'SURESI_DOLDU', sureSatiri: { anahtar: 'train:p09.sure.kapandi', degerler: { p1: sayi(tur.okunan), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } } }"
+            "\n        : { yer: ders.tum.tur, ...tur },")
+    if (eski not in kay and yeni not in kay) or "ders: { ...ders, cumle: ders.cumle ? rejimCumleleri(ders.cumle) : null }," not in kay:
+        yasa["R"].append("rejim karnesi `tur {yer, …}` (ya da S-P09-4 `rozet SURESI_DOLDU + sureSatiri {p1 okunan, p2 gün}`) · `ders {…, cumle}` biçiminde değil")
     if "kartOkuma: (s) => ({ sayi: tamsayi(s, 'MAXO'), pencereSaat:" not in kay:
         yasa["R"].append("kart kancası `kartOkuma {sayi: MAXO, pencereSaat}` değil")
 

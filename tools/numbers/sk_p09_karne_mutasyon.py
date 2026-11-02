@@ -109,13 +109,15 @@ MUTANTLAR = [
     ("M52 Z5 satır VoiceOver'da parça parça", K9, "        .accessibilityElement(children: .combine)\n", ""),
     ("M53 Z5 boş başlık hücresi okunur", K9, "                    .accessibilityHidden(h.metin.isEmpty)\n", ""),
     ("M54 Z9 rejimde VIRTUAL $ rozeti", KA, "rozet: rejim ? nil : SKRozet(", "rozet: false ? nil : SKRozet("),
-    ("M55 bekleyen anahtar iOS'ta doğar (A4)", EN, '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";',
-     '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";\n"sk.train.p09.seriSatiri" = "Gold";'),
+    # Onay 212 aynasıyla anahtarlar Server'da doğdu (29f958f2): «bekleyen» senaryosu yerine ayna satırının düşmesi.
+    ("M55 ayna satırı TR'de düşer (A4)", TR, '"sk.train.p09.seriSatiri" = "Gold · Günlük Görevler ve sezona yazıldı.";\n', ""),
     ("M44 uygulama çoğulu AppLocale.plural'a bağlı değil", K9, "cogul: { AppLocale.plural($0, $1, $2) })", "cogul: { _, m, _ in m })"),
     # ── I-P09c süresi dolan tur ──
     ("M56 SURESI_DOLDU rozeti tanınmaz", K9, '        case "SURESI_DOLDU":', '        case "SURESI_DOLDU_X":'),
     ("M57 tanınmayan rozette «kapanır» yalanı", K9, "aciklama = var_ ? nil : soz.t(", "aciklama = true ? soz.t("),
     ("M58 katalogda yoksa anahtar adı basılır", K9, "return m.isEmpty || m == anahtar ? nil : m", "return m.isEmpty ? nil : m"),
+    ("M59 süre satırında p1 ↔ p2", K9, "return String(format: sablon, p1, p2)", "return String(format: sablon, p2, p1)"),
+    ("M60 süre satırı sunucu verisi yerine çıplak şablon", K9, 'aciklama = sureSatiri(nesne(t["sureSatiri"]), soz: soz)', "aciklama = katalogdan(soz, sureKapandiAnahtari)"),
     # ── sözlük ──
     ("M32 TR anahtar yok", TR, '"sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";\n', ""),
     ("M33 EN «call» geri döner (KARAR 57)", EN, '"sk.train.p09.okunan" = "READ";', '"sk.train.p09.okunan" = "CALLED";'),

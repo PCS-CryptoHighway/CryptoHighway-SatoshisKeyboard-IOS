@@ -75,16 +75,25 @@ struct Probe {
         ]
         c["okumaVarNil"] = SKP09KarneSunum.okumaVar(nil)
         // I-P09c · EXPIRE §2.5: süresi dolan tur — söz ve satır anahtara bağlı; tanınmayan rozette satır yok.
-        let doldu: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("SURESI_DOLDU")])]
-        let sureKatalog = SKP09KarneSunum.Sozluk(dil: .en, t: { a, v in
-            a == SKP09KarneSunum.suresiDolduAnahtari ? "EXPIRED" : a == SKP09KarneSunum.sureKapandiAnahtari ? "Round closed with %@ reads." : (v.isEmpty ? a : v)
-        }, cogul: { _, m, _ in m })
+        // S-P09-4 karnesinin biçimi (Server kalip.kayit.ts `karne`): rozet SURESI_DOLDU + `sureSatiri` {p1 okunan, p2 gün}.
+        let sat: SKHamJSON = .nesne(["anahtar": .metin("train:p09.sure.kapandi"), "degerler": .nesne([
+            "p1": .nesne(["tur": .metin("sayi"), "deger": .sayi(2), "ondalik": .sayi(0)]),
+            "p2": .nesne(["tur": .metin("sayi"), "deger": .sayi(14), "ondalik": .sayi(0)])])])
+        let doldu: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("SURESI_DOLDU"), "sureSatiri": sat])]
+        let satirsiz: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("SURESI_DOLDU")])]
+        var gercek: [String: Any] = [:]
+        for (d, i) in [("en", 2), ("tr", 3)] {
+            let t = NSDictionary(contentsOfFile: CommandLine.arguments[i]) as? [String: String] ?? [:]
+            let soz = SKP09KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? ($1.isEmpty ? $0 : "?" + $1) }, cogul: { _, m, _ in m })
+            let v = SKP09KarneSunum.tur(doldu, gold: nil, soz: soz)
+            let s = SKP09KarneSunum.tur(satirsiz, gold: nil, soz: soz)
+            gercek[d] = [hucre(v.rozet), v.aciklama ?? "nil", s.aciklama ?? "nil"]
+        }
         let tYok = SKP09KarneSunum.tur(doldu, gold: nil, soz: katalogYok)
-        let tVar = SKP09KarneSunum.tur(doldu, gold: nil, soz: sureKatalog)
-        let tYabanci = SKP09KarneSunum.tur(["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("YENI")])], gold: nil, soz: sureKatalog)
+        let tYabanci = SKP09KarneSunum.tur(["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("YENI")])], gold: nil, soz: katalogYok)
         c["suresi"] = [
             "anahtarYok": [hucre(tYok.rozet), tYok.aciklama ?? "nil"],
-            "anahtarVar": [hucre(tVar.rozet), tVar.aciklama ?? "nil"],
+            "katalog": gercek,
             "tanınmayan": [hucre(tYabanci.rozet), tYabanci.aciklama ?? "nil"],
         ] as [String: Any]
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys]))
