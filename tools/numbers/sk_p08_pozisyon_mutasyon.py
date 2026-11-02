@@ -160,6 +160,29 @@ MUTANTLAR = [
     ("T10g kart bitis sonra", "CryptoHighway/SK/Train/SKDersKarti.swift",
      "        if let b = kart.bitis {\n            return b == \"pozisyon\"\n                ? AppLocale.t(\"sk.train.kart.bitis.pozisyon\", value: \"ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE\") : nil\n        }\n",
      ""),
+    # ── T11 · ⓘ ikinci katman (I-P08c) ──
+    ("T11a YENİ POZİSYON ⓘ yok", PAR, "                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"
+     "                               canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)\n", ""),
+    ("T11b pozisyon başlığı ⓘ yok", PAR, "                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)\n", ""),
+    ("T11c «IF YOU OPEN NOW» boşken de", PAR, "canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)",
+     "canliBasligi: SKP08Sunum.simdiAcarsan)"),
+    ("T11d canlısız uydurma satır", PAR, "        guard o.canli != nil, let f = o.tasfiyeFiyati else { return [] }\n",
+     "        let f = o.tasfiyeFiyati ?? 0\n"),
+    ("T11e istemci açılış ücreti/teminat oranı", PAR,
+     "                                  deger: ucret(p1x: fo, dil: dil)))\n",
+     "                                  deger: ucret(p1x: fo, dil: dil) + \" · \" + yuzde(Double(fo) / o.secim.teminat, dil: dil)))\n"),
+    ("T11f istemci «1/L - m» sonucu", PAR, "        return SKCanliDeger(etiket: AppLocale.t(\"sk.train.p08.seninki\", value: \"YOURS\"), deger: d)\n",
+     "        return SKCanliDeger(etiket: AppLocale.t(\"sk.train.p08.seninki\", value: \"YOURS\"), deger: d + oran(1 / Double(l) - mmr, dil: dil))\n"),
+    ("T11g gömülü MMR", KAL, 'mmr = sabitler["MMR"]?.deger.sayi.flatMap { $0 > 0 && $0 < 1 ? $0 : nil }', "mmr = 0.004"),
+    ("T11h 1x LONG'da formül (çizgi yok)", PAR, "        guard let mmr, liq > 0 else { return nil }\n", "        guard let mmr else { return nil }\n"),
+    ("T11i kutu satırları bayat önizlemeden", KAL, "bilgiCanli: o.map { SKP08Sunum.ikinciKatman(acilis: $0,",
+     "bilgiCanli: onizleme.map { SKP08Sunum.ikinciKatman(acilis: $0,"),
+    ("T11j ⓘ ders sayfası değil", PAR, 'static let bilgiKimligi = "train.ders.p08"', 'static let bilgiKimligi = "terminal.margin"'),
+    ("T11k sayfa başlığı istekten değil", "CryptoHighway/SK/Bilgi/SKBilgiSayfasi.swift",
+     'bolumBasligi(canliBasligi?.ingilizce ?? "LIVE VALUES", canliBasligi?.anahtar ?? "sk.bilgi.canli")',
+     'bolumBasligi("LIVE VALUES", "sk.bilgi.canli")'),
+    ("T11l TR anahtar pilot baytı değil", TR, '"sk.train.p08.simdiAcarsan" = "ŞİMDİ AÇARSAN";', '"sk.train.p08.simdiAcarsan" = "ŞİMDİ AÇILIRSA";'),
+    ("T11m formül işareti yerinde hesap", PAR, '        let i = yon == .long ? "-" : "+"\n', '        let i = yon == .long ? "-" : "+"\n        let _ = giris * (1 - 1 / Double(l))\n'),
 ]
 
 

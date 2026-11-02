@@ -42,6 +42,15 @@ struct SKCanliDeger: Identifiable, Equatable {
 struct SKBilgiIstegi: Equatable {
     let kimlik: String
     let canli: [SKCanliDeger]
+    /// Canlı bölümün başlığı; `nil` = «LIVE VALUES». I-P08c: P08 YENİ POZİSYON kutusu «IF YOU OPEN NOW»
+    /// (pilot `sheetHTML` `o.preview`) — değerler hâlâ açan yerden, başlık yalnız ne olduklarını söyler.
+    var canliBasligi: SKCanliBaslik? = nil
+}
+
+/// Katalog anahtarı + EN varsayılanı (`AppLocale.t(anahtar, value:)`).
+struct SKCanliBaslik: Equatable {
+    let anahtar: String
+    let ingilizce: String
 }
 
 private struct SKBilgiAcKey: EnvironmentKey {
@@ -75,6 +84,7 @@ enum SKBilgiGorunurlugu {
 struct SKBilgiDugmesi: View {
     let kimlik: String
     var canli: [SKCanliDeger] = []
+    var canliBasligi: SKCanliBaslik? = nil
     /// 44'lük dokunma alanının DİKEY kayması (pt); glif yerinden oynamaz.
     /// Yalnız iki ⓘ'nin alanı çakışınca (uyanış gold çipi ↔ fiyat satırı,
     /// orkestra denetimi 9). Sıfır = alan glifin ortasında (varsayılan).
@@ -105,7 +115,7 @@ struct SKBilgiDugmesi: View {
             if katalog.hazir, SKBilgiGorunurlugu.cizilir(kimlik) {
                 Button {
                     hapticFeedback(style: .light)
-                    ac(SKBilgiIstegi(kimlik: kimlik, canli: canli))
+                    ac(SKBilgiIstegi(kimlik: kimlik, canli: canli, canliBasligi: canliBasligi))
                 } label: {
                     // Rol tablosu §0.3 birebir (denetim #8): glif `.bilgi` rolü
                     // (gövde ailesi, 400, 10, aralık 0, kasasız) + vurgu %40;

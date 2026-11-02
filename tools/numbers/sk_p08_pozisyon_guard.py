@@ -27,6 +27,12 @@ K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
   T10 BAĞ      — DTO alanları Server S-P08 Zod'uyla birebir: `TasfiyeGorunurDurumSemasi` (+ iç atr · esikAtr · funding ·
                  FundingSatiri) ve `TasfiyeOnizlemeDtoSemasi` iki dalı (kalip/dal ayıracı hariç); ders kartı `bitis`
                  (`KART_BITISLERI`) → `sk.train.kart.bitis.pozisyon` ilk dal; 409 `neden` adları Server'da.
+  T11 ⓘ İKİNCİ KATMAN (I-P08c, pilot `sheetHTML` :296-318 · `posHead` :258) — YENİ POZİSYON başlığında ve pozisyon
+                 başlığında ⓘ (`train.ders.p08`); satırlar `SKP08Sunum.ikinciKatman` (P08-IKINCI-KATMAN bloğu) yalnız
+                 sunucu alanlarını YERLEŞTİRİR: blokta `-` `/` yok, `*` yalnız oran biçimi (`o * 10_000`), `+` yalnız metin
+                 birleştirme. «IF YOU OPEN NOW» başlığı yalnız eşleşen önizleme varken; canlı yoksa satır yok. `m` = `MMR`
+                 ders sabiti (gömülü 0.004/0.005 yok). Pilotun `fo/M` · kapanış ücreti · «1/L - m» sonucu · tasfiye dökümü
+                 S-P08 önizlemesinde yok → satırı yok. Anahtarlar EN+TR, Onay 213. Sayfa başlığı `canliBasligi`ndan.
   D  SAF+DTO   — `SKP08Saf` + `SKTrainTasfiye*` + `SKHamJSON` kesitleri swiftc ile derlenir, fikstürle koşar.
 """
 from __future__ import annotations
@@ -66,6 +72,13 @@ SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|k
 T2_MUAF = ("SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",
            # 554 K1: sayaç TAKVİMİ funding anından (ms → Date; P06 `sayac.hedefMs / 1_000` emsali) — yerleşim, para değil.
            "CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))")
+
+
+# T11 — `MMR` sabiti ⓘ formülüne yalnız bu satırlarla taşınır (okuma + iki çağrı); başka `mmr` T2'de kırmızı.
+T11_MMR_TASIMA = ("    let mmr: Double?\n",
+                  'mmr = sabitler["MMR"]?.deger.sayi.flatMap { $0 > 0 && $0 < 1 ? $0 : nil }',
+                  "SKP08Sunum.ikinciKatman(acilis: $0, mmr: k.mmr, fee: k.fee,",
+                  "SKP08Sunum.ikinciKatman(pozisyon: g, canliVar: canliVar, mmr: k.mmr,")
 
 
 def yorumsuz(k: str) -> str:
@@ -108,7 +121,7 @@ def probe() -> tuple[bool | None, str]:
 
 
 def main() -> int:
-    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "D")}
+    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "D")}
     try:
         kal, par = KAL.read_text(encoding="utf-8"), PAR.read_text(encoding="utf-8")
         srv, grf, pys = SRV.read_text(encoding="utf-8"), GRF.read_text(encoding="utf-8"), PYS.read_text(encoding="utf-8")
@@ -122,7 +135,11 @@ def main() -> int:
         print(f"🔴 P08 POZİSYON ölçülemedi: {e}")
         return 1
     # Saf çekirdeğin yerleşimi (oran/çentik/adım) D'de davranışla sınanır; T1/T2 çağıran kodu tarar.
-    kod = dizesiz(kal) + dizesiz(re.sub(r"// P08-SAF:BAS\n.*?// P08-SAF:SON", "", par, flags=re.S))
+    # I-P08c: ⓘ bloğu T2'nin genel taramasından çıkar, T11'in sıkı kuralına girer (aşağıda).
+    m_ik = re.search(r"// P08-IKINCI-KATMAN:BAS[^\n]*\n(.*?)// P08-IKINCI-KATMAN:SON", par, re.S)
+    ik = m_ik.group(1) if m_ik else ""
+    kod = dizesiz(kal) + dizesiz(re.sub(r"// P08-SAF:BAS\n.*?// P08-SAF:SON|// P08-IKINCI-KATMAN:BAS.*?// P08-IKINCI-KATMAN:SON",
+                                        "", par, flags=re.S))
     for muaf in T2_MUAF:
         if muaf not in kod:
             y["T2"].append(f"muafiyet ifadesi yok (bayat muafiyet): `{muaf}`")
@@ -157,7 +174,11 @@ def main() -> int:
         y["T2"].append(f"sunucu sayısına aritmetik: `{m.group(0).strip()}`")
     if re.search(r"\.reduce\(|\bsum\b|\+=(?!\s*1\b)", kod):
         y["T2"].append("toplama (`reduce` / `+=`) var")
-    if re.search(r"1\s*/\s*Double\(|\bMMR\b|\bmmr\b|1\s*-\s*1\s*/|\*\s*(?:k\.)?fee\b(?!\s*\*\s*10_000)", kod):
+    # T11 açık muafiyet: `mmr` yalnız sabitten okunup ⓘ bloğuna YERLEŞTİRMEK için taşınır (aşağıdaki tam satırlar).
+    kod_f = kod
+    for muaf in T11_MMR_TASIMA:
+        kod_f = kod_f.replace(dizesiz(muaf), "")
+    if re.search(r"1\s*/\s*Double\(|\bMMR\b|\bmmr\b|1\s*-\s*1\s*/|\*\s*(?:k\.)?fee\b(?!\s*\*\s*10_000)", kod_f):
         y["T2"].append("istemcide tasfiye/ücret formülü (1/L · MMR · FEE çarpımı)")
     for parca, neden in (
         ("SKSayi.bps(p * 100, dil: dil, hane: 2...2)", "yüzde biçimi tek biçimleyiciden değil (K6 Y3)"),
@@ -419,6 +440,55 @@ def main() -> int:
         if f"neden: '{neden}'" not in kayit + sunucu:
             y["T10"].append(f"Server 409 `neden: '{neden}'` yok — istemci sınıfı boşa düşer")
 
+    # T11 · ⓘ ikinci katman
+    try:
+        bilgi = (UYG / "SK/Bilgi/SKBilgiSayfasi.swift").read_text(encoding="utf-8")
+    except OSError as e:
+        bilgi = ""
+        y["T11"].append(f"ölçülemedi: {e}")
+    if not ik:
+        y["T11"].append("P08-IKINCI-KATMAN bloğu yok")
+    else:
+        ikd = dizesiz(ik)
+        # `-` ve `/` hiç; `*` yalnız oran biçimi; `+` yalnız bir metin ("") ya da biçimleyici çağrısının yanında.
+        if re.search(r"(?<![-=])-(?![>\d])|/", ikd.replace("->", "")):
+            y["T11"].append("blokta `-` ya da `/` (istemci hesabı)")
+        if len(re.findall(r"\*", ikd)) != 1 or "o * 10_000" not in ikd:
+            y["T11"].append("blokta `*` oran biçiminden başka yerde")
+        for m in re.finditer(r"\+(?!=)", ikd):
+            sol, sag = ikd[:m.start()].rstrip(), ikd[m.end():m.end() + 40].strip()
+            if not (sol.endswith('""') or sag.startswith('""')):
+                y["T11"].append(f"blokta metin olmayan `+`: `{ikd[max(0, m.start() - 20):m.end() + 20].strip()}`")
+        if re.search(r"0\.00[45]\b|0\.001\b", ikd):
+            y["T11"].append("blokta gömülü oran (MMR/FEE sabitten değil)")
+        if "guard o.canli != nil, let f = o.tasfiyeFiyati else { return [] }" not in ik:
+            y["T11"].append("açılış satırları canlı/çizgi yokken boş değil (uydurma satır)")
+        if "guard let mmr, liq > 0 else { return nil }" not in ik:
+            y["T11"].append("formül satırı MMR yokken / 1x LONG'da düşmüyor")
+    for parca, neden in (
+        ('static let bilgiKimligi = "train.ders.p08"', "ⓘ kimliği ders sayfası değil"),
+        ("                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"
+         "                               canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)",
+         "YENİ POZİSYON ⓘ yok ya da «IF YOU OPEN NOW» boşken de basılıyor"),
+        ("                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)", "pozisyon başlığında ⓘ yok (pilot posHead)"),
+    ):
+        if parca not in par:
+            y["T11"].append(neden)
+    for parca, neden in (
+        ("bilgiCanli: o.map { SKP08Sunum.ikinciKatman(acilis: $0,", "kutunun ⓘ satırları eşleşen önizlemeden değil"),
+        ("bilgiCanli: SKP08Sunum.ikinciKatman(pozisyon: g, canliVar: canliVar,", "pozisyon ⓘ satırları gorunurDurum'dan değil"),
+        (T11_MMR_TASIMA[1], "m `MMR` ders sabitinden değil"),
+    ):
+        if parca not in kal:
+            y["T11"].append(neden)
+    if 'bolumBasligi(canliBasligi?.ingilizce ?? "LIVE VALUES", canliBasligi?.anahtar ?? "sk.bilgi.canli")' not in bilgi:
+        y["T11"].append("ⓘ sayfası canlı bölüm başlığını istekten almıyor")
+    for a, e, t in (("sk.train.p08.simdiAcarsan", "IF YOU OPEN NOW", "ŞİMDİ AÇARSAN"), ("sk.train.p08.seninki", "YOURS", "SENİNKİ")):
+        if f'"{a}" = "{e}";' not in en or f'"{a}" = "{t}";' not in tr:
+            y["T11"].append(f"`{a}` EN/TR katalogda pilot baytıyla değil")
+    if "TR Onay 213" not in tr:
+        y["T11"].append("ⓘ anahtar bloğu Onay 213 notu taşımıyor")
+
     # D · saf çekirdek + DTO (swiftc)
     gecti, notu = probe()
     if gecti is None:
@@ -433,7 +503,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
           f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · T10 bağ = S-P08 · "
-          f"D {notu} iddia")
+          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar) · D {notu} iddia")
     return 0
 
 

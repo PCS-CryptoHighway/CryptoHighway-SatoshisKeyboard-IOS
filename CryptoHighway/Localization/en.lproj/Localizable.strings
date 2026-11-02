@@ -5461,6 +5461,9 @@
 "sk.train.p08.yeniPozisyon" = "NEW POSITION";
 "sk.train.p08.yetersiz" = "NOT ENOUGH VIRTUAL $";
 "sk.train.p08.yok" = "NONE";
+/* P08-PLAN I-P08c — ⓘ ikinci katman (pilot P08-T004 `sheetHTML` :296 «IF YOU OPEN NOW / ŞİMDİ AÇARSAN» · :309 «YOURS / SENİNKİ»): TR Onay 213 ⏳ Server `train:p08.*` doğumu bekleniyor (orkestra 938ef051; A4 aynası) */
+"sk.train.p08.simdiAcarsan" = "IF YOU OPEN NOW";
+"sk.train.p08.seninki" = "YOURS";
 // I-P08b (P08-PLAN §3 · pilot P08-T004 kare 5 `resultHTML`, 2026-11-02): son kapanış dökümü + karne POSITIONS. TR Onay 209 ✅ (orkestra 2026-11-02).
 "sk.train.p08.karne.fiyatKaybi" = "PRICE LOSS";
 "sk.train.p08.karne.cikisUcreti" = "EXIT FEE";

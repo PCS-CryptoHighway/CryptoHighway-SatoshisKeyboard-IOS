@@ -69,7 +69,7 @@ struct SKBilgiSayfasi: View {
                     .accessibilityHidden(true)
                     .zIndex(1)
 
-                panel(sayfa, istek.kimlik, istek.canli)
+                panel(sayfa, istek.kimlik, istek.canli, istek.canliBasligi)
                     .background(Color.rdlZemin.ignoresSafeArea(edges: .bottom))
                     .overlay(alignment: .top) {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -95,7 +95,8 @@ struct SKBilgiSayfasi: View {
 
     // ── Panel ────────────────────────────────────────────────────────────
 
-    private func panel(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger]) -> some View {
+    private func panel(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger],
+                       _ canliBasligi: SKCanliBaslik?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             tutamak
             // ⚠ KISA SAYFA UZUN PANEL AÇMAZ — VE BU İKİ KEZ ÖLÇÜLDÜ.
@@ -109,7 +110,7 @@ struct SKBilgiSayfasi: View {
             //   Kalan yol ÖLÇMEK: gövde kendi boyunu bildirir, panel
             //   `min(boy, tavan)` olur. Bir tahmin değil bir sayı.
             ScrollView(.vertical, showsIndicators: false) {
-                govdeYigini(s, kimlik, canli)
+                govdeYigini(s, kimlik, canli, canliBasligi)
                     .background(
                         GeometryReader { g in
                             Color.clear.preference(key: SKGovdeBoyu.self,
@@ -140,7 +141,8 @@ struct SKBilgiSayfasi: View {
         return govdeBoyu > 0 ? min(govdeBoyu, tavan) : tavan
     }
 
-    private func govdeYigini(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger]) -> some View {
+    private func govdeYigini(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger],
+                             _ canliBasligi: SKCanliBaslik?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             bolumBasligi("WHAT IT IS", "sk.bilgi.ne", ustBosluk: 0)
             // ⚠ `verbatim:` — bu dize `.strings` KANALINDAN GEÇMEZ ve beyanı
@@ -175,7 +177,7 @@ struct SKBilgiSayfasi: View {
             }
 
             if !canli.isEmpty {
-                bolumBasligi("LIVE VALUES", "sk.bilgi.canli")
+                bolumBasligi(canliBasligi?.ingilizce ?? "LIVE VALUES", canliBasligi?.anahtar ?? "sk.bilgi.canli")
                 ForEach(canli) { d in canliSatir(d) }
             }
 

@@ -218,6 +218,8 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                                 ucretEtiketi: k.ucretEtiketi, yon: y, kaldirac: l, teminat: m, onizleme: o,
                                 bekleme: SKP08Saf.acilisBeklemesi(o, saatOturuyor: saatOturuyor), mesgul: mesgul,
                                 onizlemeNotu: onizlemeHatasi?.metin, karar: karar,
+                                bilgiCanli: o.map { SKP08Sunum.ikinciKatman(acilis: $0, mmr: k.mmr, fee: k.fee,
+                                                                            ucretEtiketi: k.ucretEtiketi, dil: AppLocale.paraDili) } ?? [],
                                 yonSec: { yon = $0 }, teminatSec: { teminat = $0 },
                                 kaldiracDegisiyor: { kaldirac = $0 }, kaldiracBirakildi: { kaldirac = $0 }) {
                 Task { await ac(y, l, m) }
@@ -245,6 +247,8 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                                    kaldiracAraligi: (k.kaldiracMin, k.kaldiracMax, k.kaldiracAdim),
                                    onizlemeCizgi: cizgi, canliVar: canliVar, kaldiracTaslak: kaldiracTaslak,
                                    not: not, mesgul: mesgul, karar: karar,
+                                   bilgiCanli: SKP08Sunum.ikinciKatman(pozisyon: g, canliVar: canliVar, mmr: k.mmr,
+                                                                      ucretEtiketi: k.ucretEtiketi, dil: AppLocale.paraDili),
                                    kaldiracDegisiyor: { l in
                                        if !surukleniyor { sonNot = nil }
                                        surukleniyor = true
@@ -391,6 +395,9 @@ struct SKTasfiyeKurulumu: Equatable {
     let atrAraligi: String
     /// Pilot `FEE · 0.1%` etiketi (`FEE` sabitinden).
     let ucretEtiketi: String
+    /// I-P08c ⓘ «HESABI GÖSTER»: `FEE` oranı (ücret formülü) ve `MMR` (m; okunamazsa formül satırı yok, kurulum düşmez).
+    let fee: Double
+    let mmr: Double?
 
     init?(_ sabitler: [String: SKTrainDersSabitiDTO]) {
         func metin(_ a: String) -> String? {
@@ -407,6 +414,8 @@ struct SKTasfiyeKurulumu: Equatable {
         kaldiracMin = lmin; kaldiracMax = lmax; kaldiracAdim = adim; kaldiracVarsayilan = lv
         teminatlar = tl; teminatVarsayilan = tv
         atrN = n; atrAraligi = ai
+        self.fee = fee
+        mmr = sabitler["MMR"]?.deger.sayi.flatMap { $0 > 0 && $0 < 1 ? $0 : nil }
         ucretEtiketi = String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"),
                               SKSayi.bps(fee * 10_000, dil: AppLocale.paraDili))
     }

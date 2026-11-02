@@ -1,3 +1,12 @@
+## 2026-11-02 · iOS sk-p08c — P08 KUYRUK #2 I-P08c: ⓘ ikinci katman «IF YOU OPEN NOW / YOURS» + pozisyon başlığı ⓘ · dal `sk-p08c` (sk d7197762) · orkestra 938ef051
+
+- **Pilot:** P08-T004 `sheetHTML` :296-318 (ŞİMDİ AÇARSAN satırları · HESABI GÖSTER formülleri · SENİNKİ) · `posHead` :258 ⓘ · `liveOrder` ⓘ. Kaynak: DENETIM-INIS-IP08a Z2.
+- **Yerleşim:** ⓘ sayfasının canlı bölümü (`SKBilgiIstegi.canli`, açan yer doldurur) ikinci katmandır; yeni `canliBasligi` (`SKCanliBaslik`, `nil` = LIVE VALUES). YENİ POZİSYON başlığında ⓘ → eşleşen önizleme varken «IF YOU OPEN NOW»: MARGIN · SIZE (· L) · LIQ · TO LIQUIDATION · OPEN FEE · `FEE · 0.1%` = `N × 0.1% = fo` · YOURS `E × (1 - 1/L) ÷ (1 - m) = LIQ`. Pozisyon başlığında ⓘ (İZOLE'nin ardında) → aynı satırlar `gorunurDurum`dan (mesafe/ücret yalnız canlıyken).
+- **KARAR 61:** her sayı sunucunun alanı; formüller DEĞER YERLEŞTİRİR (m = `MMR` ders sabiti, FEE sabiti). **Satırı olmayan (S-P08'de alan yok):** pilotun `fo/M` oranı · kapanış ücreti · «1/L - m ≈» sonucu · AT LIQ dökümü (açık pozisyon) · HESABI GÖSTER/GİZLE düğmesi (ikinci katman zaten ⓘ'de, satırlar doğrudan).
+- **Sözlük:** `sk.train.p08.simdiAcarsan` (IF YOU OPEN NOW / ŞİMDİ AÇARSAN) · `sk.train.p08.seninki` (YOURS / SENİNKİ) — TR Onay 213; Server `train:p08.*` doğumu 542'de (A4 aynası), SHA gelince bağlanır.
+- **Nöbet:** `sk_p08_pozisyon_guard` + T11 (iki başlık ⓘ · blokta `-` `/` yok, `*` yalnız oran biçimi, `+` yalnız metin · canlısız satır yok · 1x LONG/MMR'siz formül yok · m sabitten · sayfa başlığı istekten · anahtarlar pilot baytı + Onay 213); T2'nin `mmr` yasağına dört tam satırlık taşıma muafiyeti. Mutasyon 91/91 (T11 13). Debug BUILD SUCCEEDED · tam süit «✅ 530 NÖBET, KIRMIZI YOK» · ad taraması 0. Kare: sim yasak (P09 penceresi ~19:30) → sonra. Push yok.
+
+
 ## 2026-11-02 · iOS sk-yuzde-tek — işaretsiz yüzde tek biçimleyici (P08 KUYRUK #5 · DENETIM-INIS-IP08b Z4) · dal `sk-yuzde-tek` (1db707b2 → rebase e06d0750) · orkestra 938ef051
 
 - **Ne:** `%` yerini elle yazan **10** kopya (denetim 4 saymıştı) → `SKSayi.yuzdeIsaretsiz` (Int / ClosedRange hane) + `SKSayi.yuzdeYeri` (TR önde · EN sonda). Bağlanan: P08 karne · KB · P07 karne · cümle `yuzde` türü · P03 · P05 lejant · Defter · sinyal risk çipi · TP/SL oda · Proving. Kapsam dışı (orkestra kabul): `SKP08Sunum.yuzde` (zaten `SKSayi.bps`), `KanonikYuzde` (EN-kanonik dize çevirisi), dilsiz `deprecated` sarmalayıcılar.

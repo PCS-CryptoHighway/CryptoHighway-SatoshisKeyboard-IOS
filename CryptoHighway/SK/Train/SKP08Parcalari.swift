@@ -193,6 +193,91 @@ enum SKP08Sunum {
         case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")
         }
     }
+
+    // MARK: ⓘ ikinci katman (I-P08c · pilot `sheetHTML` :296-318)
+    // P08-IKINCI-KATMAN:BAS — `sk_p08_pozisyon_guard` T11: yalnız yerleştirme + biçim (T2 bu bloğu T11'e bırakır)
+
+    /// Dersin ⓘ sayfası (`SKDersOynatici.bilgiKimligi("P08")` ile aynı kimlik; katalog `train.ders.p08`).
+    static let bilgiKimligi = "train.ders.p08"
+
+    /// Pilot «IF YOU OPEN NOW» başlığı (`o.preview`): YENİ POZİSYON kutusunun ⓘ'si.
+    static let simdiAcarsan = SKCanliBaslik(anahtar: "sk.train.p08.simdiAcarsan", ingilizce: "IF YOU OPEN NOW")
+
+    /// Kutunun ⓘ satırları — yalnız ŞİMDİKİ seçimle eşleşen önizlemeden (çağıran `eslesir` süzer); canlı yoksa boş
+    /// (bölüm çizilmez, uydurma yok). KARAR 61: her sayı sunucunun alanı; pilotun `fo/M` oranı · kapanış ücreti ·
+    /// «1/L - m» sonucu · tasfiye dökümü S-P08 önizlemesinde yok → satır YOK (istemci bölmez).
+    static func ikinciKatman(acilis o: SKTrainTasfiyeOnizlemesi.Acilis, mmr: Double?, fee: Double,
+                             ucretEtiketi: String, dil: SKParaDili) -> [SKCanliDeger] {
+        guard o.canli != nil, let f = o.tasfiyeFiyati else { return [] }
+        var s = [teminatSatiri(SKSanalDolar.metin(o.secim.teminat, dil: dil)),
+                 buyuklukSatiri(o.buyuklukP1x, kaldirac: o.secim.kaldirac, dil: dil),
+                 liqSatiri(f, dil: dil)]
+        if let m = o.mesafe { s.append(mesafeSatiri(m, dil: dil)) }
+        if let fo = o.acilisUcretiP1x {
+            s.append(SKCanliDeger(etiket: AppLocale.t("sk.train.p08.karne.acilisUcreti", value: "OPEN FEE"),
+                                  deger: ucret(p1x: fo, dil: dil)))
+            s.append(SKCanliDeger(etiket: ucretEtiketi, deger: ucretFormulu(buyuklukP1x: o.buyuklukP1x, fee: fee,
+                                                                             ucretP1x: fo, dil: dil)))
+        }
+        if let g = o.giris, let y = liqFormulu(yon: o.secim.yon, giris: g, kaldirac: o.secim.kaldirac, mmr: mmr,
+                                                 liq: f, dil: dil) { s.append(y) }
+        return s
+    }
+
+    /// Pozisyon başlığının ⓘ satırları (pilot `posHead` :258 → `sheetHTML`, `o.preview` yok → «LIVE VALUES»).
+    /// Mesafe yalnız canlıyken; ücret satırı sunucunun `ucretP1x`i (açılış + şu fiyatla kapanış) — pozisyon satırıyla aynı.
+    static func ikinciKatman(pozisyon g: SKTrainTasfiyeGorunurDurumu, canliVar: Bool, mmr: Double?,
+                             ucretEtiketi: String, dil: SKParaDili) -> [SKCanliDeger] {
+        var s = [teminatSatiri(SKSanalDolar.metin(SKTrainPara.dolar(g.teminatP1x), dil: dil)),
+                 buyuklukSatiri(g.buyuklukP1x, kaldirac: g.kaldirac, dil: dil),
+                 liqSatiri(g.tasfiyeFiyati, dil: dil)]
+        if canliVar, let m = g.mesafe { s.append(mesafeSatiri(m, dil: dil)) }
+        if canliVar, let u = g.ucretP1x { s.append(SKCanliDeger(etiket: ucretEtiketi, deger: ucret(p1x: u, dil: dil))) }
+        if let y = liqFormulu(yon: g.yon, giris: g.giris, kaldirac: g.kaldirac, mmr: mmr, liq: g.tasfiyeFiyati,
+                              dil: dil) { s.append(y) }
+        return s
+    }
+
+    private static func teminatSatiri(_ d: String) -> SKCanliDeger {
+        SKCanliDeger(etiket: AppLocale.t("sk.train.p08.teminat", value: "MARGIN"), deger: d)
+    }
+
+    private static func buyuklukSatiri(_ p1x: Int, kaldirac l: Int, dil: SKParaDili) -> SKCanliDeger {
+        SKCanliDeger(etiket: AppLocale.t("sk.train.p08.buyukluk", value: "SIZE"),
+                     deger: SKSanalDolar.metin(SKTrainPara.dolar(p1x), dil: dil) + " · " + kaldirac(l, dil: dil))
+    }
+
+    private static func liqSatiri(_ f: Double, dil: SKParaDili) -> SKCanliDeger {
+        SKCanliDeger(etiket: AppLocale.t("sk.train.p08.liq", value: "LIQ"), deger: cizgi(f, dil: dil))
+    }
+
+    private static func mesafeSatiri(_ m: SKTrainTasfiyeMesafesi, dil: SKParaDili) -> SKCanliDeger {
+        SKCanliDeger(etiket: AppLocale.t("sk.train.p08.tasfiyeye", value: "TO LIQUIDATION"),
+                     deger: [yuzde(m.yuzde, dil: dil), m.atr.map { atr($0, dil: dil) }].compactMap { $0 }.joined(separator: " · "))
+    }
+
+    /// Pilot «HESABI GÖSTER» ücret satırı `N × 0.001 = fo`: üç sayı da sunucudan (N · FEE sabiti · açılış ücreti).
+    static func ucretFormulu(buyuklukP1x: Int, fee: Double, ucretP1x: Int, dil: SKParaDili) -> String {
+        "\(SKSanalDolar.metin(SKTrainPara.dolar(buyuklukP1x), dil: dil)) × \(oran(fee, dil: dil)) = "
+            + SKSanalDolar.metin(SKTrainPara.dolar(ucretP1x), dil: dil)
+    }
+
+    /// Pilot «SENİNKİ» satırı: `E × (1 - 1/L) ÷ (1 - m) = LIQ` (SHORT: `+`). Değerler yerine konur, istemci çarpmaz:
+    /// E · L · LIQ sunucunun, m `MMR` ders sabiti. 1x LONG (çizgi yok) ya da `MMR` okunamadıysa satır yok.
+    static func liqFormulu(yon: SKTrainTasfiyeYonu, giris: Double, kaldirac l: Int, mmr: Double?, liq: Double,
+                           dil: SKParaDili) -> SKCanliDeger? {
+        guard let mmr, liq > 0 else { return nil }
+        let i = yon == .long ? "-" : "+"
+        let d = "\(SKSayi.fiyat(giris, dil: dil, hane: 2)) × (1 \(i) 1/\(l)) ÷ (1 \(i) \(oran(mmr, dil: dil))) = "
+            + SKSayi.fiyat(liq, dil: dil, hane: 2)
+        return SKCanliDeger(etiket: AppLocale.t("sk.train.p08.seninki", value: "YOURS"), deger: d)
+    }
+
+    /// Ders sabiti oranı (0.004 → «0.4%»): biçim, hesap değil — `ucretEtiketi`yle aynı yol (bps).
+    private static func oran(_ o: Double, dil: SKParaDili) -> String {
+        SKSayi.bps(o * 10_000, dil: dil)
+    }
+    // P08-IKINCI-KATMAN:SON
 }
 
 // MARK: - Gösterge
@@ -344,6 +429,8 @@ struct SKP08PozisyonKutusu: View {
     /// 554 · rol 5: kutunun tek satırları TUŞUN ÜSTÜNDE — önizleme okunamadı (soluk) · OPEN'ın cevabı (renk hata sınıfından).
     var onizlemeNotu: String? = nil
     var karar: (metin: String, renk: Color)? = nil
+    /// I-P08c: ⓘ ikinci katmanı «IF YOU OPEN NOW» (`SKP08Sunum.ikinciKatman(acilis:)`; eşleşen önizleme yoksa boş).
+    var bilgiCanli: [SKCanliDeger] = []
     let yonSec: (SKTrainTasfiyeYonu) -> Void
     let teminatSec: (Int) -> Void
     let kaldiracDegisiyor: (Int) -> Void
@@ -357,6 +444,9 @@ struct SKP08PozisyonKutusu: View {
             HStack {
                 Text(verbatim: AppLocale.t("sk.train.p08.yeniPozisyon", value: "NEW POSITION"))
                     .rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
+                // Pilot `liveOrder` ⓘ başlığın hemen ardında.
+                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,
+                               canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)
                 Spacer(minLength: 0)
                 Text(verbatim: AppLocale.t("sk.train.p08.izole", value: "ISOLATED"))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -443,6 +533,8 @@ struct SKP08PozisyonSatiri: View {
     /// 554 · rol 5: CLOSE / kaldıraç kararının cevabı TUŞUN ÜSTÜNDE (kartın altına düşen satır sekme çubuğunun
     /// arkasında kalıyordu — pencere 09:09 409 OFFLINE).
     var karar: (metin: String, renk: Color)? = nil
+    /// I-P08c: pozisyon başlığının ⓘ satırları (`SKP08Sunum.ikinciKatman(pozisyon:)`).
+    var bilgiCanli: [SKCanliDeger] = []
     let kaldiracDegisiyor: (Int) -> Void
     let kaldiracBirakildi: (Int) -> Void
     let kapat: () -> Void
@@ -464,6 +556,8 @@ struct SKP08PozisyonSatiri: View {
                         .rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
                     Text(verbatim: AppLocale.t("sk.train.p08.izole", value: "ISOLATED"))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    // Pilot `posHead` :258 — ⓘ İZOLE'nin ardında, K/Z'den önce.
+                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)
                     Spacer(minLength: 0)
                     let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil
                     Text(verbatim: kz.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—")

@@ -5296,6 +5296,9 @@
 "sk.train.p08.yeniPozisyon" = "YENİ POZİSYON";
 "sk.train.p08.yetersiz" = "SANAL $ YETMİYOR";
 "sk.train.p08.yok" = "YOK";
+/* P08-PLAN I-P08c — ⓘ ikinci katman (pilot P08-T004 `sheetHTML` :296 «IF YOU OPEN NOW / ŞİMDİ AÇARSAN» · :309 «YOURS / SENİNKİ»): TR Onay 213 ⏳ Server `train:p08.*` doğumu bekleniyor (orkestra 938ef051; A4 aynası) */
+"sk.train.p08.simdiAcarsan" = "ŞİMDİ AÇARSAN";
+"sk.train.p08.seninki" = "SENİNKİ";
 // I-P08b (P08-PLAN §3 · pilot P08-T004 kare 5 `resultHTML`, 2026-11-02): son kapanış dökümü + karne POSITIONS. TR Onay 209 ✅ (orkestra 2026-11-02).
 "sk.train.p08.karne.fiyatKaybi" = "FİYAT KAYBI";
 "sk.train.p08.karne.cikisUcreti" = "ÇIKIŞ ÜCRETİ";
