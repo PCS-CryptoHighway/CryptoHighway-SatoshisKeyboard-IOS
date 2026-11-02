@@ -5380,7 +5380,7 @@
 "sk.train.p09.sonuclar" = "OKUMA SONUÇLARI";
 "sk.train.p09.turKapanisi" = "Tur kapanışı";
 "sk.train.p09.turKapanir" = "3 okumanın da sonucu gelince kapanır.";
-"sk.train.p09.seriYok" = "Bir okumanın mum kaydı eksikti. Bu tur seri vermez.";
+"sk.train.p09.seriYok" = "Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.";
 "sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";
 "sk.train.p09.kutudanCikan" = "KUTUDAN ÇIKAN";
 "sk.train.p09.cumleBos" = "Cümle 3 puanlanmış okumadan sonra, senin okumalarınla gelir. Şimdiye dek puanlanan: %@.";

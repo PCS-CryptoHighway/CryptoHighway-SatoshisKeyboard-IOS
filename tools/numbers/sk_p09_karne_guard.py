@@ -147,7 +147,7 @@ TR_ELLE = {
     },
     "void": {
         "tur": {"baslik": "TUR 1 · 3/3 KAPANDI", "rozet": ["VOID · VERİ YOK", "vurgu"],
-                "aciklama": "Bir okumanın mum kaydı eksikti. Bu tur seri vermez.", "tumTurlar": "3 okundu · 2 puanlandı · 2 doğru"},
+                "aciklama": "Bir okumanın mum kaydı eksikti. Bu tur Daily Streak vermez.", "tumTurlar": "3 okundu · 2 puanlandı · 2 doğru"},   # Onay 212 baytı (Server f11aacf5 `p09.seriYok`; ayna 4xx-satiri-3)
         "ders": {"baslik": "OKUMA SONUÇLARI", "dogru": ["—", "soluk"],
                  "bos": "Cümle 3 puanlanmış okumadan sonra, senin okumalarınla gelir. Şimdiye dek puanlanan: 2."},
     },

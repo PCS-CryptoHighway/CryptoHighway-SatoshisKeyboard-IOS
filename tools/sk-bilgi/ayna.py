@@ -65,6 +65,10 @@ Kullanım:
   python3 tools/sk-bilgi/ayna.py --denetle         # ⓘ: yazmaz; fark varsa çıkış 1 (--dogrula aynı)
   python3 tools/sk-bilgi/ayna.py --i18n            # sk.*: Server JSON → iOS .strings + AYNA.json › i18n
   python3 tools/sk-bilgi/ayna.py --i18n --dogrula  # sk.*: yazmaz; fark 0 değilse çıkış 1, ölçülemedi 2
+  python3 tools/sk-bilgi/ayna.py --i18n --eksik-birak  # sk.*: yalnız DEĞİŞEN satırı yazar; Server'da olup iOS'ta
+                                                   # olmayan anahtar EKLENMEZ, raporlanır (paralel dilimin anahtarı —
+                                                   # 4xx-satiri-3 ayna: I-P09c'nin p09.sure.* / seriSatiri / suresiDoldu);
+                                                   # manifest diskteki hâlden yazılır, `--dogrula` eksiği kırmızı saymayı sürdürür
   Sunucu kökü: `SK_SUNUCU_WORKTREE=<kardeş klasör>` (köprünün `--yol` kipi).
 """
 from __future__ import annotations
@@ -783,8 +787,9 @@ def i18n_dogrula() -> int:
     return 0
 
 
-def i18n_yaz() -> int:
-    """Server → iOS. Yalnız Server'daki anahtarların satırı yazılır; fazla kalır."""
+def i18n_yaz(eksik_birak: bool = False) -> int:
+    """Server → iOS. Yalnız Server'daki anahtarların satırı yazılır; fazla kalır.
+    `eksik_birak`: Server'da olup iOS'ta olmayan anahtar eklenmez (paralel dilimin anahtarı), raporlanır."""
     oz = oz_sinav()
     if oz:
         return olculemedi("çevirici öz-sınavı düştü — " + " · ".join(oz))
@@ -810,7 +815,7 @@ def i18n_yaz() -> int:
         # Eksikler: grubun iOS'taki son satırının altına, Server sırasıyla;
         # grup iOS'ta hiç yoksa dosya sonuna başlıklı blok.
         eksik_grup: dict[str, list[str]] = {}
-        for tam in o["eksik"]:
+        for tam in ([] if eksik_birak else o["eksik"]):
             eksik_grup.setdefault(tam.split(".")[1], []).append(tam)
         son_satir = {}
         for tam, (i, _) in kayit.items():
@@ -830,7 +835,9 @@ def i18n_yaz() -> int:
             satirlar[len(satirlar) - kuyruk:len(satirlar) - kuyruk] = blok
         if satirlar != o["satirlar"]:
             STRINGS[d].write_text("\n".join(satirlar), encoding="utf-8")
-        rapor.append(f"{d}: güncellenen {len(o['degisen'])} · eklenen {len(o['eksik'])} · "
+        eklenen = 0 if eksik_birak else len(o['eksik'])
+        birakilan = f" · BIRAKILAN {len(o['eksik'])} ({', '.join(o['eksik'][:6])})" if eksik_birak and o['eksik'] else ""
+        rapor.append(f"{d}: güncellenen {len(o['degisen'])} · eklenen {eklenen}{birakilan} · "
                      f"fazla (silinmedi) {len(o['fazla'])}")
         lint = subprocess.run(["plutil", "-lint", str(STRINGS[d])], capture_output=True, text=True)
         if lint.returncode != 0:
@@ -873,7 +880,7 @@ def i18n_yaz() -> int:
 
 if __name__ == "__main__":
     if "--i18n" in sys.argv:
-        sys.exit(i18n_dogrula() if ("--dogrula" in sys.argv or "--denetle" in sys.argv) else i18n_yaz())
+        sys.exit(i18n_dogrula() if ("--dogrula" in sys.argv or "--denetle" in sys.argv) else i18n_yaz("--eksik-birak" in sys.argv))
     if "--yaz" in sys.argv:
         sys.exit(yaz())
     sys.exit(denetle())
