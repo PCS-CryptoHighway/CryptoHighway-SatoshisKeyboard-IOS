@@ -104,13 +104,25 @@ final class SKDersOynaticiDurumu {
         return await tazele(s.id)
     }
 
+    /// 554 K1: seferin yapı izi (durum + turların kimlik·durumu); sayılar iz dışında (`SKSeferYapisi`).
+    private static func yapiIzi(_ s: SKTrainSeferDTO) -> [String] {
+        SKSeferYapisi.iz(durum: s.durum.rawValue, turlar: s.turlar.map { ($0.id, $0.durum.rawValue) })
+    }
+
     @discardableResult
     private func tazele(_ id: String) async -> Bool {
         do {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
             let bitti = sefer?.durum == .acik && yeni.durum != .acik
             gecisiSoyle(eski: sefer, yeni: yeni)
-            RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            // 554 K1 (ölçüldü): reveal yalnız YAPI değişince (tur kapanışı → karne · yeni tur · sefer bitti); saniyelik veri
+            // tazelemesi (P08 `gorunurDurum`) animasyonsuz ve pompasız — her cevabı reveal ile yazmak bütün oynatıcı ağacını
+            // her saniye animasyonlu güncelliyordu (DisplayLink 15–20 ms/s). Karar saf katmanda: `SKSeferYapisi`.
+            if SKSeferYapisi.degisti(eski: sefer.map(Self.yapiIzi), yeni: Self.yapiIzi(yeni)) {
+                RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }
+            } else {
+                sefer = yeni
+            }
             // KARAR 139: sefer az önce bittiyse kartın `yeniSeferAcilis`i değişti — yalnız bu geçişte
             // dersi bir kez yeniden oku (ritim değil); okunamazsa eski kart kalır, 409 satırı yine söyler.
             if bitti, let d = try? await SKTrainServisi.ortak.ders(dersId) { ders = d }
