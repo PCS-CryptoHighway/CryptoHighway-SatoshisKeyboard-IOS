@@ -6,6 +6,7 @@
 - **Nöbet `sk_p08_pozisyon_guard`** (NOBET_TABANI 523): T1–T9 + D (saf + DTO swiftc 89 iddia) · mutasyon **55/55**. Yan: `tr_etiket_kopyasi` TERIM'e `atr` (gerekçeli: p08.json TR «ATR», P02/P04 emsali); ücret satırı `%@ · %@` (konumsal `%1$@` para_isareti'ni «$ margin» sanıyordu, sıra iki dilde aynı); not `.red` → `.reddedildi` (renk_rolu Y1).
 - **Yeni TR: Onay 208 BEKLİYOR — 29 çift** (`side-session-notes/…/P08a-ONAY-208-yeni-tr.md`; rol notu: pilot arayüz «TASFİYE» ↔ içerik `nasilCalisir` «likidasyon»).
 - **Açık (bağlamada):** S-P08 alan adları (T9 `DTO_ESLEMESI` + Decodable) · S-P08g ucu · ⓘ «HESABI GÖSTER» (sunucu satırı gerekir) · grafik canlılık katmanı spot'a bakar. Sim karesi / perf **ölçülmedi** (dilim «sim/sefer yok»).
+- **Kanıt:** rebase c86bf2cf (TR DAILY STREAK) · Debug + Release BUILD SUCCEEDED · tam süit «✅ 523 NÖBET, KIRMIZI YOK» (başlarken yük 65 · bitince 127 — başka oturumlar) · mutasyon sk_p08_pozisyon 55/55 · tr_etiket_kopyasi 12/12 · ad taraması 0.
 ## 2026-11-02 · iOS sk-gunluk-seri — TR Train kökü «DAİLY STREAK» (locale büyük harf) · dal `sk-gunluk-seri` (origin/sk 5320c566) · orkestra 938ef051
 
 - **Kök:** ham literal değil, çeviri de değil — «Daily Streak» KARAR 60 gereği TR'de İngilizce kalan ad (`purchase.path.dayStreak` TR «DAILY STREAK», `sk.ajan.oneri.streak` «Daily Streak'i aç»). `SKYuzeyEtiketi` etiketi `.rdlYazi(.etiket)` = `.textCase(.uppercase)` ile TR yereliyle büyütür → «Daily» → «DAİLY». `.textCase` metne erişemez; kural (BuyukHarf.swift başlığı, `tr_buyuk_ad_guard`): bu yolda İngilizce ad tabloda BÜYÜK saklanır.
