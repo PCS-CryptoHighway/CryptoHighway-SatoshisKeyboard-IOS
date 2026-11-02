@@ -178,6 +178,8 @@ enum SKP09Sunum {
         case .kapi(.TUR_DOLU, _, _):
             return AppLocale.t("sk.train.p09.kilit.TUR_DOLU", value: "All 3 reads of this round are locked. Results come as each window closes.")
         case .kapi(.OFFLINE, _, _): return AppLocale.t("sk.train.p09.kilit.OFFLINE", value: "OFFLINE. Reads are locked until live data returns.")
+        // I-P09c: bu build'in tanımadığı kilit nedeni — sebep satırı yazılmaz (uydurma söz yok), kilit yine kapalı.
+        case .kapi(.bilinmeyen, _, _): return nil
         }
     }
 

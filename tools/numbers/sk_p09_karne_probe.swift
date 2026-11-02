@@ -74,6 +74,19 @@ struct Probe {
             "voidGoldla": SKP09KarneSunum.tur(["tur": .nesne(["okunan": .sayi(3), "rozet": .metin("VOID")])], gold: 25, soz: katalogVar).aciklama ?? "nil",
         ]
         c["okumaVarNil"] = SKP09KarneSunum.okumaVar(nil)
+        // I-P09c · EXPIRE §2.5: süresi dolan tur — söz ve satır anahtara bağlı; tanınmayan rozette satır yok.
+        let doldu: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("SURESI_DOLDU")])]
+        let sureKatalog = SKP09KarneSunum.Sozluk(dil: .en, t: { a, v in
+            a == SKP09KarneSunum.suresiDolduAnahtari ? "EXPIRED" : a == SKP09KarneSunum.sureKapandiAnahtari ? "Round closed with %@ reads." : (v.isEmpty ? a : v)
+        }, cogul: { _, m, _ in m })
+        let tYok = SKP09KarneSunum.tur(doldu, gold: nil, soz: katalogYok)
+        let tVar = SKP09KarneSunum.tur(doldu, gold: nil, soz: sureKatalog)
+        let tYabanci = SKP09KarneSunum.tur(["tur": .nesne(["okunan": .sayi(2), "rozet": .metin("YENI")])], gold: nil, soz: sureKatalog)
+        c["suresi"] = [
+            "anahtarYok": [hucre(tYok.rozet), tYok.aciklama ?? "nil"],
+            "anahtarVar": [hucre(tVar.rozet), tVar.aciklama ?? "nil"],
+            "tanınmayan": [hucre(tYabanci.rozet), tYabanci.aciklama ?? "nil"],
+        ] as [String: Any]
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys]))
     }
 }

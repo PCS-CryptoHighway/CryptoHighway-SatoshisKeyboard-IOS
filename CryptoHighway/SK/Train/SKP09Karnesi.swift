@@ -142,9 +142,15 @@ enum SKP09KarneSunum {
         case "ACIK":
             rozet = Hucre(metin: soz.t("sk.train.p09.acik", "OPEN"), rol: .soluk)
             aciklama = soz.t("sk.train.p09.turKapanir", "Closes when all 3 reads have a result.")
+        case "SURESI_DOLDU":
+            // I-P09c · EXPIRE §2.5: 14 gün yeni okuma yok → tur sunucuca kapandı, seri yok. Söz ve satır Server'da doğar
+            // (`train:durum.suresiDoldu` · `train:p09.sure.kapandi`); aynada yokken rozet «—», satır yok.
+            rozet = Hucre(metin: katalogdan(soz, suresiDolduAnahtari) ?? "—", rol: .soluk)
+            aciklama = katalogdan(soz, sureKapandiAnahtari).map { String(format: $0, n(sayi(t["okunan"]))) }
         default:
+            // Okuma yokken pilotun boş hâli; okuma varken tanınmayan rozet (I-P09c `.bilinmeyen` ilkesi): «—», satır yok.
             rozet = Hucre(metin: "—", rol: .soluk)
-            aciklama = soz.t("sk.train.p09.turKapanir", "Closes when all 3 reads have a result.")
+            aciklama = var_ ? nil : soz.t("sk.train.p09.turKapanir", "Closes when all 3 reads have a result.")
         }
         let tumTurlar: String
         if let o = sayi(tum["okunan"]), o > 0, let p = sayi(tum["puanlanan"]), let d = sayi(tum["dogru"]) {
@@ -160,8 +166,17 @@ enum SKP09KarneSunum {
     /// `null` → ödeme yok, satır «gold» diyemez) ve anahtar Server kataloğunda (aynada) var. Biri yoksa `nil`.
     static func seriSatiri(gold: Int?, soz: Sozluk) -> String? {
         guard gold != nil else { return nil }
-        let m = soz.t(seriSatiriAnahtari, "")
-        return m.isEmpty || m == seriSatiriAnahtari ? nil : m
+        return katalogdan(soz, seriSatiriAnahtari)
+    }
+
+    /// I-P09c: süresi dolan turun rozeti ve karne satırı (Server'da doğacak anahtarlar, A4).
+    static let suresiDolduAnahtari = "sk.train.durum.suresiDoldu"
+    static let sureKapandiAnahtari = "sk.train.p09.sure.kapandi"
+
+    /// Katalogda (aynada) olan söz; yoksa `nil` (anahtar adı ya da boş metin basılmaz).
+    static func katalogdan(_ soz: Sozluk, _ anahtar: String) -> String? {
+        let m = soz.t(anahtar, "")
+        return m.isEmpty || m == anahtar ? nil : m
     }
 
     /// Z1: P09 sefer sürerken karne yalnız seferde en az bir okuma varken (pilot kare 2–3'ün altında karne yok; boş

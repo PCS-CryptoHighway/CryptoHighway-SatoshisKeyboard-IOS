@@ -589,7 +589,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     # I-P09b d1 Z2: Server'da doğması beklenen anahtar (satır yalnız katalogda varken çizilir). Server `train` kataloğunda
     # yokken iOS'ta da yoksa geçer; Server'da doğunca normal kural (EN+TR ayna) işler. Liste dar ve elle; silinir.
     # I-P08c d1 K-A: ⓘ ikinci katmanın iki anahtarı (Onay 213, Server `train:p08.*`), `SKP08Sunum.katalogda` kapısıyla.
-    t4_bekleyen = {"sk.train.p09.seriSatiri", "sk.train.p08.simdiAcarsan", "sk.train.p08.seninki"}
+    # I-P09c: süresi dolan tur sözü + satırı (Onay 212 aynası gelene dek bekler).
+    t4_bekleyen = {"sk.train.p09.seriSatiri", "sk.train.p08.simdiAcarsan", "sk.train.p08.seninki",
+                   "sk.train.durum.suresiDoldu", "sk.train.p09.sure.kapandi"}
     katalog_ham = " ".join(oku(sunucu / f"src/content/sk/i18n/{d}/train.json") or "" for d in ("en", "tr"))
     for a in sorted(anahtar):
         if a in t4_bekleyen and a not in en_k and a not in tr_k and f'"{a.rsplit(".", 1)[1]}"' not in katalog_ham:
@@ -682,7 +684,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     ios_kalip: list[tuple[str, str]] = []
     if em:
         for v, ham in re.findall(r"case\s+(\w+)(?:\s*=\s*\"([^\"]+)\")?", em.group(1)):
-            ios_kalip.append((v, ham or v))
+            if v != "bilinmeyen":  # I-P09c: tanınmayan kalıbın düşüşü, Server'ın adı değil (sk_train_hosgoru H1/H3)
+                ios_kalip.append((v, ham or v))
     if len(sunucu_kalip) < 7:
         h.append(f"T7 VAKUM: Server `TRAIN_KALIPLARI` {len(sunucu_kalip)} ad okundu")
     elif [r for _, r in ios_kalip] != sunucu_kalip:
@@ -960,7 +963,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         return re.findall(r"'(\w+)'", m.group(1)) if m else []
     def sw_enum(ad: str) -> list[str]:
         m = re.search(r"enum " + ad + r"\b[^{]*\{(.*?)\n\}", modeller, re.S)
-        return re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) and [c.strip() for x in re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) for c in x.split(",")] if m else []
+        # I-P09c: `.bilinmeyen` tanınmayan değerin düşüşüdür, Server'ın adı değil (sk_train_hosgoru H1).
+        return re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) and [c.strip() for x in re.findall(r"\bcase\s+([\w, ]+)", m.group(1)) for c in x.split(",") if c.strip() != "bilinmeyen"] if m else []
     # I-P09a-1 · P09 sayımları Server listeleriyle birebir (sıra dahil; ret = kilit nedenleri − OFFLINE)
     p09_kilit = ts_dizi(sema_ts, "REJIM_KILIT_NEDENLERI")
     for sw, srv in (("SKTrainRejimKarari", ts_dizi(sema_ts, "REJIM_KARARLARI")), ("SKTrainRejimDurumu", ts_dizi(sema_ts, "REJIM_DURUMLARI")),
@@ -1515,7 +1519,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("N1-s (1) rol tablosu TAM · her ders + kart başı + kaçırılan tur (P01·P02·P05) · yerine (T)",
             all(rol_tam(islev_of(sunum_k, ad), t) for ad, t in ROL.items())
             # Brif 549 (KARAR 145): BEKLIYOR + sunucunun yazdığı seçim → soluk; varsayılan (öteki dersler) amber.
-            and re.search(r"case \.acik: return \.vurgu\s*case \.bekliyor: return secimYazili \? \.soluk : \.amber\s*case \.kapandi, \.kacirildiGecerli, \.kacirildiHata, \.void: return \.soluk", islev_of(sunum_k, "durumRolu"))
+            and re.search(r"case \.acik: return \.vurgu\s*case \.bekliyor: return secimYazili \? \.soluk : \.amber\s*case \.kapandi, \.kacirildiGecerli, \.kacirildiHata, \.void, \.suresiDoldu, \.bilinmeyen: return \.soluk", islev_of(sunum_k, "durumRolu"))
             and re.search(r"switch SKSanalDolar\.yon\(usd\) \{\s*case 1: return \.veri\s*case -1: return \.zarar\s*default: return \.soluk", islev_of(sunum_k, "yonRolu"))),
         ("N1-s (1) hane tablosu TAM · her ders (P01·P02·P05) · yerine (T)",
             all(hane_tam(islev_of(sunum_k, ad), t) for ad, t in HANE.items())

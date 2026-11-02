@@ -33,7 +33,7 @@ enum SKSonSefer {
         switch durum {
         case .devam: return .acikSefer
         case .bitti: return .sonBitenSefer
-        case .acik, .kilitli: return .baslat
+        case .acik, .kilitli, .bilinmeyen: return .baslat
         }
     }
 

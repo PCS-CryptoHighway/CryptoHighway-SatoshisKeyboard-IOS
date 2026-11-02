@@ -471,7 +471,8 @@ MUTANTLAR = [
     ("T20-kart-dal-sirasi", T + "SKDersKarti.swift", "        if let t = kart.turSuresi {", "        if kart.sure == nil, let t = kart.turSuresi {"),
     ("T20-kart-dto-alan-yok", T + "SKTrainModelleri.swift", "    let turSuresi: SKTrainTurSuresiDTO?\n", ""),
     # I-P09a-1 · P09 sözleşmesi (T7 ad · T9 DTO + iç nesne · T10 P09 probe: çözüm + sinifla)
-    ("P09-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case tasfiye\n    case rejim\n}", "    case tasfiye\n}"),
+    # I-P09c: `case rejim`den sonra `.bilinmeyen` geldi — çapa `}`e değil, iki vakaya bağlı.
+    ("P09-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case tasfiye\n    case rejim\n", "    case tasfiye\n"),
     ("P09-T9-kart-okuma-yok", T + "SKTrainModelleri.swift", "    let okuma: SKTrainOkumaDTO?\n", ""),
     ("P09-T9-okuma-ic-alan", T + "SKTrainModelleri.swift", "        let yonPayi: Double\n", "        let yonPayiX: Double\n"),
     ("P09-T9-onizleme-sizma", T + "SKTrainModelleri.swift", "    let kalanMum: Int?\n", "    let kalanMum: Int?\n    let yukseklikAtr: Double?\n"),

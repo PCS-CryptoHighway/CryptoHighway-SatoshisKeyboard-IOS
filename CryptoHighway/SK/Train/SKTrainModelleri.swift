@@ -27,8 +27,23 @@ import Foundation
 
 // MARK: - Sayımlar (Server enum'ları)
 
+/// I-P09c (EXPIRE taslağı Z2): ağdan çözülen her Train sayımı HOŞGÖRÜLÜDÜR — Server'ın bu build'in tanımadığı yeni ham
+/// değeri (`SURESI_DOLDU` gibi, Server önce değil iOS önce iner) bütün DTO'yu (sefer, ilerleme, ders listesi) DÜŞÜRMEZ;
+/// o alan `.bilinmeyen` olur ve soluk «—» çizilir. `.bilinmeyen` Server'ın değeri değildir: T7/T9 eşlemelerine girmez,
+/// `allCases`ta yoktur, istemci onu asla göndermez. Nöbet: `sk_train_hosgoru_guard` (her Decodable Train sayımı).
+protocol SKHosgoruluSayim: RawRepresentable, Decodable, Hashable where RawValue == String {
+    static var bilinmeyen: Self { get }
+}
+
+extension SKHosgoruluSayim {
+    init(from decoder: Decoder) throws {
+        let ham = try decoder.singleValueContainer().decode(String.self)
+        self = Self(rawValue: ham) ?? Self.bilinmeyen
+    }
+}
+
 /// `TRAIN_KALIPLARI` (`kalip.arayuz.ts`) — sıra Server'ınki.
-enum SKTrainKalip: String, Codable, CaseIterable, Hashable {
+enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
     case tpSlTur = "tp-sl-tur"
     case sinyalSeferi = "sinyal-seferi"
     case cagri
@@ -37,49 +52,66 @@ enum SKTrainKalip: String, Codable, CaseIterable, Hashable {
     case likidite
     case tasfiye
     case rejim
+    /// Bu build'in tanımadığı kalıp (I-P09c): ders kartı çizilir, kalıp yüzeyi iskelet.
+    case bilinmeyen = "·bilinmeyen·"
+
+    /// Server'ın kalıpları (T7 sırası); `.bilinmeyen` dışarıda.
+    static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }
 }
 
 /// `DERS_TURLERI` — DERSLER tür kuralı (KARAR → mekanik · ALGI → tanıma · BİLGİ → ⓘ).
-enum SKTrainDersTuru: String, Codable, Hashable {
+enum SKTrainDersTuru: String, Codable, SKHosgoruluSayim {
     case karar = "KARAR"
     case algi = "ALGI"
     case bilgi = "BILGI"
+    case bilinmeyen = "·bilinmeyen·"
 }
 
 /// `OYUNCU_DERS_DURUMLARI`.
-enum SKTrainOyuncuDurumu: String, Codable, Hashable {
+enum SKTrainOyuncuDurumu: String, Codable, SKHosgoruluSayim {
     case bitti, devam, acik, kilitli
+    case bilinmeyen = "·bilinmeyen·"
 }
 
-enum SKTrainTurDurumu: String, Codable, Hashable {
+enum SKTrainTurDurumu: String, Codable, SKHosgoruluSayim {
     case bekliyor = "BEKLIYOR"
     case acik = "ACIK"
     case kapandi = "KAPANDI"
     case kacirildiGecerli = "KACIRILDI_GECERLI"
     case kacirildiHata = "KACIRILDI_HATA"
     case void = "VOID"
+    /// I-P09c · EXPIRE §2.2: uykudaki tur 14. günde sunucuca kapanır (S-P09-4 üretir; o güne dek gelmez).
+    case suresiDoldu = "SURESI_DOLDU"
+    case bilinmeyen = "·bilinmeyen·"
 }
 
-enum SKTrainSeferDurumu: String, Codable, Hashable {
+enum SKTrainSeferDurumu: String, Codable, SKHosgoruluSayim {
     case acik = "ACIK"
     case bitti = "BITTI"
     case iflas = "IFLAS"
     case void = "VOID"
+    /// I-P09c · EXPIRE §2.3: süresi dolan turun seferi `BITTI` değil `SURESI_DOLDU` (ödül yok, karne yazılır).
+    case suresiDoldu = "SURESI_DOLDU"
+    /// `BIRAKILDI` (S-P09-5, söz kararsız) buraya düşer — DTO düşmez.
+    case bilinmeyen = "·bilinmeyen·"
 }
 
-enum SKTrainKapatan: String, Codable, Hashable {
+enum SKTrainKapatan: String, Codable, SKHosgoruluSayim {
     case oyuncu = "OYUNCU"
     case sunucu = "SUNUCU"
+    case bilinmeyen = "·bilinmeyen·"
 }
 
-enum SKTrainDolumYonu: String, Codable, Hashable {
+enum SKTrainDolumYonu: String, Codable, SKHosgoruluSayim {
     case alis = "BUY"
     case satis = "SELL"
+    case bilinmeyen = "·bilinmeyen·"
 }
 
-enum SKTrainSinyalYonu: String, Codable, Hashable {
+enum SKTrainSinyalYonu: String, Codable, SKHosgoruluSayim {
     case long = "LONG"
     case short = "SHORT"
+    case bilinmeyen = "·bilinmeyen·"
 }
 
 // MARK: - Zarf
@@ -262,8 +294,9 @@ struct SKTrainP05OlcerSatiri: Decodable, Equatable {
 }
 
 /// `P03_IZLEME_HALLERI` (pilot sekmesi: — · BREAK · SCORING · OUTSIDE).
-enum SKTrainP03IzlemeHali: String, Decodable, Equatable {
+enum SKTrainP03IzlemeHali: String, Decodable, SKHosgoruluSayim {
     case izliyor, kirilim, puanlaniyor, disarida
+    case bilinmeyen = "·bilinmeyen·"
 }
 
 /// `P03IzlemeSatiriSemasi` (Server 542 `kalip/cagri.ts`) — tip ve çözüm; çizim 549'da.
@@ -1256,8 +1289,12 @@ enum SKTrainRejimDurumu: String, Equatable, CaseIterable {
 }
 
 /// Kilit kapalı sebebi (Server `REJIM_KILIT_NEDENLERI`, ara hâl 2) — önizlemenin `neden`i. OFFLINE yalnız önizlemede.
-enum SKTrainRejimKilitNedeni: String, Decodable, Equatable, CaseIterable {
+enum SKTrainRejimKilitNedeni: String, Decodable, CaseIterable, SKHosgoruluSayim {
     case MAXO, SPACE, HAZIR_DEGIL, TUR_DOLU, OFFLINE
+    case bilinmeyen = "·bilinmeyen·"
+
+    /// Server'ın nedenleri; `.bilinmeyen` dışarıda.
+    static var allCases: [SKTrainRejimKilitNedeni] { [.MAXO, .SPACE, .HAZIR_DEGIL, .TUR_DOLU, .OFFLINE] }
 }
 
 /// P09 kilit reddi (400 `INVALID_DECISION` · `details.neden`; P04 `SKTrainBolgeReddi` emsali). Kilit nedeninin

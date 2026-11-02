@@ -60,7 +60,8 @@ PROBE = BURASI / "sk_sinyal_seridi_550_probe.swift"
 FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_sinyal_seridi_550_fikstur.json", BURASI / "sk_sinyal_seridi_550_fikstur.json") if p.is_file())
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 KESIM = [(SERIT, "enum SKSinyalSeridiSunum"),
-         (MODEL, "enum SKTrainSinyalYonu")]
+         # I-P09c: ağ sayımları `SKHosgoruluSayim`ı benimser — protokol ve çözücüsü kesimle gelir.
+         (MODEL, "protocol SKHosgoruluSayim"), (MODEL, "extension SKHosgoruluSayim"), (MODEL, "enum SKTrainSinyalYonu")]
 SRV_SEMA = "src/features/sk-train/train.schema.ts"
 SRV_SINYAL = "src/features/sk-train/sinyal.service.ts"
 YASALAR = ("D1", "D2", "F1", "K", "V1")

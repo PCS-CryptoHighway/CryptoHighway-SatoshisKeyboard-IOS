@@ -130,6 +130,8 @@ struct SKTrainIlerleme: View {
         case .bitti: return AppLocale.t("sk.train.durum.bitti", value: "DONE")
         case .iflas: return AppLocale.t("sk.train.durum.iflas", value: "BUST")
         case .void: return AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA")
+        case .suresiDoldu: return AppLocale.t(SKTrainDurumSozu.suresiDoldu, value: "—")
+        case .bilinmeyen: return "—"
         }
     }
 
@@ -138,7 +140,7 @@ struct SKTrainIlerleme: View {
         case .acik: return .rdlVurgu
         case .bitti: return .rdlAmber
         case .iflas: return .rdlZarar
-        case .void: return .rdlSoluk
+        case .void, .suresiDoldu, .bilinmeyen: return .rdlSoluk
         }
     }
 

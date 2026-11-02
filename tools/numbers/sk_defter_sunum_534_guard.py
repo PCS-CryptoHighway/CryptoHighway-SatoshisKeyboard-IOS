@@ -73,6 +73,8 @@ CEKIRDEK = [TRAIN / "SKTrainRolSunum.swift", UYG / "SK/Cekirdek/SKSayi.swift", U
 KESIM = [(UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift", "enum SKHamJSON: Decodable"),
          (TRAIN / "SKKarne.swift", "extension SKHamJSON"),
          (UYG / "SK/Servis/SKM3Istemci.swift", "enum SKM3Bicim"),
+         (TRAIN / "SKTrainModelleri.swift", "protocol SKHosgoruluSayim"),
+         (TRAIN / "SKTrainModelleri.swift", "extension SKHosgoruluSayim"),
          (TRAIN / "SKTrainModelleri.swift", "enum SKTrainTurDurumu"),
          (TRAIN / "SKTrainModelleri.swift", "enum SKTrainKalip")]
 STRINGS = {d: (UYG / f"Localization/{d}.lproj/Localizable.strings", UYG / f"Localization/{d}.lproj/Localizable.stringsdict") for d in ("en", "tr")}
@@ -555,7 +557,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         if len(k) < 200:
             yasa["V1"].append(f"Server {d} sonuc bloğu bulunamadı")
     reasons = set(re.findall(r"kacirildi\('(\w+)'", tpsl)) | set(re.findall(r"'(target|stop|time)'", tpsl))
-    durumlar = {"BEKLIYOR", "ACIK", "KAPANDI", "KACIRILDI_GECERLI", "KACIRILDI_HATA", "VOID"}
+    durumlar = {"BEKLIYOR", "ACIK", "KAPANDI", "KACIRILDI_GECERLI", "KACIRILDI_HATA", "VOID", "SURESI_DOLDU"}
     kaliplar = {"tp-sl-tur", "sinyal-seferi", "cagri", "bolge", "zamana-yayma", "likidite", "tasfiye"}
     kapsam: dict[tuple, set[str]] = {k: set() for k in KAPSAM}
     for t in turlar:

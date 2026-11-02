@@ -286,9 +286,9 @@ final class SKDersOynaticiDurumu {
                 SFXManager.shared.playEnhanced(net >= 0 ? ActionSound.win : ActionSound.loss,
                                                haptic: net >= 0 ? .successPop : .warning)
             }
-        case .void, .kacirildiGecerli, .kacirildiHata:
+        case .void, .kacirildiGecerli, .kacirildiHata, .suresiDoldu:
             SFXManager.shared.play(.dismiss, haptic: .light)
-        case .acik, .bekliyor:
+        case .acik, .bekliyor, .bilinmeyen:
             break
         }
     }

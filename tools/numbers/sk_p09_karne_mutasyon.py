@@ -102,7 +102,7 @@ MUTANTLAR = [
     ("M45 Z1 okuma yokken boş karne (araKarne yeter)", K9, "        return n > 0\n", "        return n >= 0\n"),
     ("M46 Z1 okuma kapısı yok sayılır", OY, "SKP09KarneSunum.okumaVar(sefer.araKarne))", "sefer.araKarne != nil)"),
     ("M47 Z2 gold yokken «Gold» satırı", K9, "        guard gold != nil else { return nil }\n", ""),
-    ("M48 Z2 katalogda yokken anahtar adı basılır", K9, "return m.isEmpty || m == seriSatiriAnahtari ? nil : m", "return m.isEmpty ? nil : m"),
+    ("M48 Z2 katalogda yokken anahtar adı basılır", K9, "        return katalogdan(soz, seriSatiriAnahtari)\n", "        return soz.t(seriSatiriAnahtari, \"\")\n"),
     ("M49 Z2 SERI satırı hiç yok", K9, "aciklama = seriSatiri(gold: gold, soz: soz)", "aciklama = nil"),
     ("M50 Z4 gold çipi Round close'da yok", K9, '                    if t.rozet.rol == .kazanc, let gold {\n                        SKParaCipi(deger: "+\\(gold)", birim: .gold)\n                    }\n', ""),
     ("M51 Z4 kalıp karnesine gold geçmez", KA, "odulGold: sefer.odul?.gold,", "odulGold: nil,"),
@@ -112,6 +112,10 @@ MUTANTLAR = [
     ("M55 bekleyen anahtar iOS'ta doğar (A4)", EN, '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";',
      '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";\n"sk.train.p09.seriSatiri" = "Gold";'),
     ("M44 uygulama çoğulu AppLocale.plural'a bağlı değil", K9, "cogul: { AppLocale.plural($0, $1, $2) })", "cogul: { _, m, _ in m })"),
+    # ── I-P09c süresi dolan tur ──
+    ("M56 SURESI_DOLDU rozeti tanınmaz", K9, '        case "SURESI_DOLDU":', '        case "SURESI_DOLDU_X":'),
+    ("M57 tanınmayan rozette «kapanır» yalanı", K9, "aciklama = var_ ? nil : soz.t(", "aciklama = true ? soz.t("),
+    ("M58 katalogda yoksa anahtar adı basılır", K9, "return m.isEmpty || m == anahtar ? nil : m", "return m.isEmpty ? nil : m"),
     # ── sözlük ──
     ("M32 TR anahtar yok", TR, '"sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";\n', ""),
     ("M33 EN «call» geri döner (KARAR 57)", EN, '"sk.train.p09.okunan" = "READ";', '"sk.train.p09.okunan" = "CALLED";'),

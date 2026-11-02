@@ -180,6 +180,8 @@ struct SKKalipSinyal: SKKalipGorunumu {
         case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"))
         case .iflas: return SKRozet(metin: AppLocale.t("sk.train.durum.iflas", value: "BUST"), renk: .rdlZarar)
         case .void:  return SKRozet(metin: AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA"))
+        case .suresiDoldu: return SKRozet(metin: AppLocale.t(SKTrainDurumSozu.suresiDoldu, value: "—"))
+        case .bilinmeyen: return nil
         case .acik:
             if acikIslem != nil { return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true) }
             if teklif != nil { return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), renk: .rdlAmber, nokta: true) }

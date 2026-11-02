@@ -51,7 +51,8 @@ FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_son_sefer_537_fikstur.json", 
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 KESIM = [(UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift", "enum SKHamJSON: Decodable"),
          (MODEL, "extension SKHamJSON: Encodable, Equatable"),
-         (MODEL, "enum SKTrainOyuncuDurumu"),
+         # I-P09c: ağ sayımları `SKHosgoruluSayim`ı benimser — protokol ve çözücüsü kesimle gelir.
+         (MODEL, "protocol SKHosgoruluSayim"), (MODEL, "extension SKHosgoruluSayim"), (MODEL, "enum SKTrainOyuncuDurumu"),
          (MODEL, "enum SKTrainSeferDurumu"),
          (MODEL, "struct SKTrainIlerlemeDTO"),
          (MODEL, "struct SKTrainKisiselSureDTO")]

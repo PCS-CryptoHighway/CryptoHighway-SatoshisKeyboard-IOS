@@ -182,6 +182,7 @@ struct SKTrainKoku: View {
         case .karar: return AppLocale.t("sk.train.kart.tur.KARAR", value: "DECISION")
         case .algi:  return AppLocale.t("sk.train.kart.tur.ALGI", value: "PERCEPTION")
         case .bilgi: return AppLocale.t("sk.train.kart.tur.BILGI", value: "KNOWLEDGE")
+        case .bilinmeyen: return "—"
         }
     }
 
@@ -192,7 +193,7 @@ struct SKTrainKoku: View {
         case .acik:    return AppLocale.t("sk.train.durum.acik", value: "OPEN")
         case .bitti:   return AppLocale.t("sk.train.durum.bitti", value: "DONE")
         case .devam:   return AppLocale.t("sk.train.etiket.sefer", value: "CAMPAIGN") + " · " + AppLocale.t("sk.train.durum.acik", value: "OPEN")
-        case .kilitli: return nil
+        case .kilitli, .bilinmeyen: return nil
         }
     }
 

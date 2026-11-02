@@ -228,7 +228,7 @@ enum SKDefterSunum {
         switch d {
         case .acik: return .vurgu
         case .bekliyor: return secimYazili ? .soluk : .amber
-        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void: return .soluk
+        case .kapandi, .kacirildiGecerli, .kacirildiHata, .void, .suresiDoldu, .bilinmeyen: return .soluk
         }
     }
 

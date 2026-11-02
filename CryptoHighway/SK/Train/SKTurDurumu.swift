@@ -37,6 +37,10 @@ extension SKTrainTurDurumu {
         case .kacirildiGecerli: return ("sk.train.durum.kacirildiGecerli", "MISSED · AWAY")
         case .kacirildiHata:    return ("sk.train.durum.kacirildiHata", "MISSED · ONLINE")
         case .void:             return ("sk.train.durum.void", "VOID · NO DATA")
+        // I-P09c: anahtar Server'da doğar (`train:durum.suresiDoldu`, A4); aynada yoksa varsayılan «—» — söz uydurulmaz.
+        case .suresiDoldu:      return ("sk.train.durum.suresiDoldu", "—")
+        // Bu build'in tanımadığı Server durumu: anahtar yok, soluk «—».
+        case .bilinmeyen:       return ("", "—")
         }
     }
 
@@ -59,6 +63,8 @@ extension SKTrainSeferDurumu {
         case .bitti: return AppLocale.t("sk.train.durum.bitti", value: "DONE")
         case .iflas: return AppLocale.t("sk.train.durum.iflas", value: "BUST")
         case .void:  return AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA")
+        case .suresiDoldu: return AppLocale.t(SKTrainDurumSozu.suresiDoldu, value: "—")
+        case .bilinmeyen: return "—"
         }
     }
 
@@ -66,9 +72,15 @@ extension SKTrainSeferDurumu {
         switch self {
         case .acik: return .rdlVurgu
         case .iflas: return .rdlZarar
-        case .bitti, .void: return .rdlSoluk
+        case .bitti, .void, .suresiDoldu, .bilinmeyen: return .rdlSoluk
         }
     }
+}
+
+/// I-P09c · EXPIRE taslağı Z3: süresi dolan tur/seferin sözü EN «EXPIRED» · TR «SÜRESİ DOLDU» (m3 `piyasa.durum.expired`
+/// ile aynı eşleme, KARAR 57). Anahtar Server `train:durum.suresiDoldu`da doğar ve aynayla gelir; o güne dek satır «—».
+enum SKTrainDurumSozu {
+    static let suresiDoldu = "sk.train.durum.suresiDoldu"
 }
 
 /// Train'in zaman sözlüğü — tek yer.

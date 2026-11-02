@@ -69,6 +69,8 @@ enum SKKalipKaydi {
         case .likidite:     SKKalipLikidite(baglam: baglam)
         case .tasfiye:      SKKalipTasfiye(baglam: baglam)
         case .rejim:        SKKalipRejim(baglam: baglam)
+        // I-P09c: bu build'in tanımadığı kalıp (Server yeni kalıbı önce açtı) — oynanamaz, dürüst kapalı satırı.
+        case .bilinmeyen:   SKKalipIskeleti()
         }
     }
 

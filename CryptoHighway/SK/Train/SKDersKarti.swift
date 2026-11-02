@@ -78,7 +78,7 @@ struct SKDersKarti: View {
         switch kart.oyuncuDurumu {
         case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"), renk: .rdlSoluk, bicim: .ciplak)
         case .devam: return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVurgu, bicim: .cerceve, nokta: true)
-        case .acik, .kilitli: return nil
+        case .acik, .kilitli, .bilinmeyen: return nil
         }
     }
 
@@ -134,6 +134,7 @@ extension SKTrainDersTuru {
         case .karar: return AppLocale.t("sk.train.kart.tur.KARAR", value: "DECISION")
         case .algi:  return AppLocale.t("sk.train.kart.tur.ALGI", value: "PERCEPTION")
         case .bilgi: return AppLocale.t("sk.train.kart.tur.BILGI", value: "KNOWLEDGE")
+        case .bilinmeyen: return "—"
         }
     }
 }

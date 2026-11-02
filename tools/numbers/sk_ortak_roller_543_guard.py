@@ -85,7 +85,9 @@ PROBE = BURASI / "sk_ortak_roller_543_probe.swift"
 FIKSTUR = BURASI / "sk_ortak_roller_543_fikstur.json"
 PILOT = Path(os.environ.get("SK_PILOT_KOK") or KOK.parent / "icerik" / "pilotlar")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-KESIM = [(KARAKTER, "enum SKKarakterGelisi"), (OLCEK, "enum SKOlcekOlcusu"), (MODEL, "enum SKTrainKalip"),
+KESIM = [(KARAKTER, "enum SKKarakterGelisi"), (OLCEK, "enum SKOlcekOlcusu"),
+         # I-P09c: ağ sayımları `SKHosgoruluSayim`ı benimser — protokol ve çözücüsü kesimle gelir.
+         (MODEL, "protocol SKHosgoruluSayim"), (MODEL, "extension SKHosgoruluSayim"), (MODEL, "enum SKTrainKalip"),
          (TUS, "struct SKBasisKarari")]
 SRV_KAYIT = "src/features/sk-train/kalip.kayit.ts"
 SRV_DERS = "src/content/sk/train/dersler/{}.json"

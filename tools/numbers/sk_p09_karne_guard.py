@@ -63,7 +63,7 @@ DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "K", "S", "R", "V1")
 # Z2 (d1): Server kataloğunda doğması beklenen anahtar — satır gerçek gold + anahtar birlikteyken çizilir. Server'da
 # yokken iOS'ta da yok (uydurma söz yok); Server'da doğunca EN+TR aynası zorunlu (normal S kuralı).
-BEKLEYEN = {"sk.train.p09.seriSatiri"}
+BEKLEYEN = {"sk.train.p09.seriSatiri", "sk.train.durum.suresiDoldu", "sk.train.p09.sure.kapandi"}
 DURUMLAR = {"bos", "tek-sure", "seri", "void", "ikinci-acik", "ucuncu-void"}
 
 
@@ -248,6 +248,11 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
     esit("SERI satırı (gold + katalog / gold yok / anahtar yok / VOID)",
          {"goldVeKatalog": "Gold · counts", "goldYok": "nil", "katalogYok": "nil",
           "voidGoldla": "A read had a missing candle record. This round gives no streak."}, g["seri"])
+    # I-P09c: süresi dolan tur (EXPIRE §2.5) — anahtar yokken «—» + satır yok; varken söz + «n okuma» satırı;
+    # tanınmayan rozet (okuma varken) «—» + satır yok («3 okumanın sonucu gelince kapanır» yalanı basılmaz).
+    esit("SURESI_DOLDU rozeti ve satırı (anahtar yok / var / tanınmayan rozet)",
+         {"anahtarYok": [["—", "soluk"], "nil"], "anahtarVar": [["EXPIRED", "soluk"], "Round closed with 2 reads."],
+          "tanınmayan": [["—", "soluk"], "nil"]}, g["suresi"])
     # Z1: sefer sürerken karne yalnız okuma varken (pilot kilit ekranının altında boş karne yok).
     esit("okumaVar (boş → yok, okunan > 0 → var, karne yok → yok)",
          {"bos": False, "tek-sure": True, "seri": True, "void": True, "ikinci-acik": True, "ucuncu-void": True, "nil": False},
