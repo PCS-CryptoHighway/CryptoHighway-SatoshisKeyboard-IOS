@@ -1,3 +1,7 @@
+## 2026-11-02 · iOS sk-kuru-kosu — mutant çapası kuru koşusu repoda · dal `sk-kuru-kosu` (taban c37eab57) · orkestra 938ef051
+
+- **Koşum (tek satır):** temiz ağaçta `python3 tools/ortak/mutasyon_kuru_kosu.py [betik …]` — bütün `*mutasyon*.py`leri nöbet koşmadan tarar; Ç1 çapa kırığı → çıkış 1, Ç2 boş nöbet çağrısı bilgi; koşunun yazdığı rapor artıklarını geri alır. Sınav: `python3 tools/ortak/mutasyon_kuru_kosu_sinavi.py`.
+
 ## 2026-11-02 · iOS sk-p08-k1 — I-P08 K1 perf onarımı (kök: oynatıcının saniyelik tazelemesi animasyonlu) + karar cevabı satırı tuşun ÜSTÜNDE (rol 5) · dal `sk-p08-k1` (origin/sk af967828) · worktree IOS-554 · orkestra 938ef051 (554, Fable 5.1)
 
 - **Ölçüm düzeni:** sim SK-544-C (hesap C, sefer cmvyu7erv, 3./4. pozisyon açık), Debug, `xctrace` Time Profiler `--attach` 30 s, 540/548'in uygulama içi otokaydırma sürücüsü (±300 pt / 0,6 sn; geçici, commit'e girmedi), app-own = a11y düşülmüş ana thread ms/s (`iz_mutlak.py`). Yük 5 dk çoğunlukla ≥ 40 (20–178) → **göreli** (dönüşümlü P08/P07, aynı build); yük < 40 penceresi yalnız 10:08–10:15 (4 koşu). Hang hepsinde 0.
