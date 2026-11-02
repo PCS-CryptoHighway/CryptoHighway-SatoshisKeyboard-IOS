@@ -384,11 +384,11 @@ struct SKCaravanOfficialListesi: View {
         }
     }
 
-    /// Ağ hatasından sonra AYNI satır + adet yeniden onaylanırsa aynı anahtar
-    /// gider (sunucu ikinci kez Gold düşmez); başka seçim yeni anahtar.
+    /// Ağ hatasından ya da 429'dan (istek işlenmedi) sonra AYNI satır + adet yeniden onaylanırsa aynı anahtar
+    /// gider (sunucu ikinci kez Gold düşmez; Paket/LFK/Örs kuralı); başka seçim yeni anahtar.
     private func anahtar(_ satir: SKResmiVitrinSatiri, _ adet: Int) -> String {
         if let n = niyet, n.satir.itemCode == satir.itemCode, n.adet == adet,
-           servis.alimHatasi == .ulasilamadi {
+           servis.alimHatasi == .ulasilamadi || servis.alimHatasi == .sinirli {
             return n.anahtar
         }
         return UUID().uuidString

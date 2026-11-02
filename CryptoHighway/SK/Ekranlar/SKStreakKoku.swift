@@ -103,6 +103,7 @@ struct SKStreakKoku: View {
         case .offline: return .offline
         case .kapali: return .kapali
         case .hesap: return .hesap
+        case .istekReddi: return .istekReddi
         case .hazir: return nil
         }
     }

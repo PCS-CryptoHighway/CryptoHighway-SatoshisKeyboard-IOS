@@ -29,6 +29,8 @@ enum SKPiyasaDurumu: Equatable {
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED`: sunucu cevap
     /// verdi, önce hesap bağlanmalı (Blok 210) — OFFLINE de kapalı da değil.
     case hesap
+    /// Tanınmayan 4xx · 429: sunucu cevap verdi, isteği kabul etmedi (KARAR 97) — satır `SKM3KokDurumu.istekReddi`.
+    case istekReddi
     /// 200, kayıt yok.
     case bos
     case hazir
@@ -39,6 +41,7 @@ enum SKPiyasaDurumu: Equatable {
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesap: return SKM3KokDurumu.hesap.metin
+        case .istekReddi: return SKM3KokDurumu.istekReddi.metin
         case .bos: return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
         case .hazir: return nil
         }
@@ -48,6 +51,7 @@ enum SKPiyasaDurumu: Equatable {
         switch SKPiyasaHatasi.sinifla(e) {
         case .modulKapali: return .kapali
         case .hesapGerekli: return .hesap
+        case .istekReddi, .sinirli: return .istekReddi
         default: return .offline
         }
     }

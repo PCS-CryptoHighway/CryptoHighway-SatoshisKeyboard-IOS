@@ -119,6 +119,8 @@ enum SKKesimKayitHali: Equatable {
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
     /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
     case hesap
+    /// Tanınmayan 4xx · 429 — sunucu cevap verdi, isteği kabul etmedi (KARAR 97; satır `SKM3KokDurumu.istekReddi`).
+    case istekReddi
     /// Sunucu cevap verdi ama şekil çözülemedi.
     case okunamadi
     case kayitlar([SKKesimKaydiDTO])
@@ -129,6 +131,7 @@ enum SKKesimKayitHali: Equatable {
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesap: return SKM3KokDurumu.hesap.metin
+        case .istekReddi: return SKM3KokDurumu.istekReddi.metin
         case .okunamadi: return AppLocale.t("sk.boards.okunamadi", value: "THE SERVER'S ANSWER COULDN'T BE READ")
         case .kayitlar: return nil
         }
@@ -166,6 +169,8 @@ final class SKKesimKayitlariServisi {
         if case APIError.server(let status, _) = e, status == 404 { return .kapali }
         if SKM3KokSiniflama.hesapIster(e) { return .hesap }
         if case APIError.decoding = e { return .okunamadi }
+        // Tanınmayan 4xx · 429 (404 ve hesap kodları yukarıda): OFFLINE yalan (KARAR 97; 4xx-satiri-3).
+        if case APIError.server(let status, _) = e, (400...499).contains(status) { return .istekReddi }
         return .offline
     }
 }

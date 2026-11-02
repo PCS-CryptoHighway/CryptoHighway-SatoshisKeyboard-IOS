@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 · 4xx-satiri-2 ile SK geneli)
+MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 · 4xx-satiri-2 SK geneli · 4xx-satiri-3 kök)
 
   M1  D · terminal 4xx yine «ulaşılamadı» (dal söküldü — P09 penceresinin hâli)
   M2  D · terminal 429 yine «ulaşılamadı»
@@ -23,7 +23,18 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 ·
   M31 K2 · listeye yazılmadan yeni sınıflandırıcı doğdu (`SKYeniHata.sinifla`)
   M32 K2 · BtcFall gönderilemeyen bitiş satırı eski üçlüye döndü (4xx OFFLINE)
   M33 K2 · LFK 429'da deneme kimliğini düşürür
-  M34 K2 · kapılı sınıflandırıcı (`SKTahtaHali`) kapıyı aşıp `istekReddi` yazdı ama listeye taşınmadı
+  ── 4xx-satiri-3 (kök hâli ailesi + roster dışı yollar) ──
+  M34 K2 · `SKTahtaHali` if zinciri 4xx dalı söküldü (kulvar tahtası 4xx'te OFFLINE)
+  M35 K2 · kök yoklaması `SKM3KokSiniflama.durum` 4xx dalı söküldü
+  M36 K2 · Piyasa kökü `SKPiyasaDurumu.hatadan` 4xx dalı söküldü (Z1)
+  M37 K2 · İlerleme `oku` 4xx dalı söküldü (Z1)
+  M38 K  · Train kökü `init(trainHatasi:)` reddedilen isteği yine OFFLINE sayar (kapı geri kapandı)
+  M39 K2 · Piyasa `istekReddi` satırı cümleye döndü (BÜYÜK HARF anahtarı yok)
+  M40 K2 · Caravan 429'da yeni anahtar üretir (Z2)
+  M41 K  · katalog EN `sk.m3.durum.istekReddi` silindi
+  M42 K2 · `SKKesimKayitHali` if zinciri 4xx dalı söküldü
+  M43 K2 · kök satırı `SKM3KokDurumu.istekReddi.metin` OFFLINE metnine kaydı
+  M44 K2 · Events EN yedeği ikinci kopyaya döndü (Z7)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -44,12 +55,15 @@ GRF = "CryptoHighway/SK/Train/SKTrainGrafigi.swift"
 FGR = "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
 P05 = "CryptoHighway/SK/Train/SKP05Parcalari.swift"
 P01 = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
+ISK = "CryptoHighway/SK/Train/SKTrainIskelet.swift"
 KOKISK = "CryptoHighway/SK/Ekranlar/SKM3KokIskeleti.swift"
+EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 DOSYALAR = ("CryptoHighway/SK", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
             "tools/numbers/sk_4xx_satiri_guard.py", "tools/numbers/sk_4xx_satiri_probe.swift", "tools/numbers/sk_defter_sunum_534_guard.py")
 
 DAL8 = "        case (429, _): return .sinirli\n        case (400...499, _): return .istekReddi\n"
 DAL12 = "            case (429, _): return .sinirli\n            case (400...499, _): return .istekReddi\n"
+IFCHAIN = "        if case APIError.server(let status, _) = e, (400...499).contains(status) { return .istekReddi }\n"
 MODUL = (
     ("M11 BtcFall", "CryptoHighway/SK/BtcFall/SKBtcFallServisi.swift", DAL8),
     ("M12 LFK", "CryptoHighway/SK/Lfk/SKLfkService.swift", DAL8),
@@ -91,9 +105,28 @@ MUTANTLAR = (
      "                SKYuzeyDurumu(metin: bitisHatasiMetni(oyun.bitisHatasi), renk: .rdlZarar)\n",
      "                SKYuzeyDurumu(metin: oyun.bitisHatasi == .hesapGerekli ? SKM3KokDurumu.hesap.metin : (oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin),\n                              renk: .rdlZarar)\n"),
     ("M33 LFK 429'da kimlik düşer", "CryptoHighway/SK/Lfk/SKLfkViewModel.swift", "if h != .ulasilamadi, h != .sinirli { bekleyenDeneme = nil }", "if h != .ulasilamadi { bekleyenDeneme = nil }"),
-    ("M34 kapılı sınıflandırıcı listeye taşınmadan açıldı", "CryptoHighway/SK/Servis/SKKulvarTahtasiServisi.swift",
-     "        if case APIError.decoding = e { return .okunamadi }\n        return .offline\n",
-     "        if case APIError.decoding = e { return .okunamadi }\n        if case APIError.server(let s, _) = e, (400...499).contains(s) { return .istekReddi }\n        return .offline\n"),
+    ("M34 SKTahtaHali 4xx dalı söküldü", "CryptoHighway/SK/Servis/SKKulvarTahtasiServisi.swift", IFCHAIN, ""),
+    ("M35 kök yoklaması 4xx dalı söküldü", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi\n", ""),
+    ("M36 Piyasa kökü hatadan 4xx söküldü", "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi, .sinirli: return .istekReddi\n", ""),
+    ("M37 İlerleme oku 4xx söküldü", "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift",
+     "        } catch APIError.server(let status, _) where (400...499).contains(status) {\n"
+     "            // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429) — OFFLINE yalan (KARAR 97; 4xx-satiri-3).\n"
+     "            return .istekReddi\n", ""),
+    ("M38 Train kökü OFFLINE'a geri", ISK, "        case .istekReddi, .sinirli: self = .istekReddi\n", "        case .istekReddi, .sinirli: self = .offline\n"),
+    ("M39 Piyasa istekReddi cümleye döndü", "CryptoHighway/SK/Servis/SKPiyasaServisi.swift",
+     '        case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "REQUEST · NOT ACCEPTED")   // BÜYÜK HARF ailesi (Onay 212)\n',
+     "        case .istekReddi: return SKIstekReddiSatiri.metin\n"),
+    ("M40 Caravan 429'da yeni anahtar", "CryptoHighway/SK/Ekranlar/SKCaravanOfficial.swift",
+     "servis.alimHatasi == .ulasilamadi || servis.alimHatasi == .sinirli {", "servis.alimHatasi == .ulasilamadi {"),
+    ("M41 katalog EN anahtarı silindi", EN, '"sk.m3.durum.istekReddi" = "REQUEST NOT ACCEPTED";\n', ""),
+    ("M42 SKKesimKayitHali 4xx dalı söküldü", "CryptoHighway/SK/Servis/SKKesimKayitlariServisi.swift", IFCHAIN, ""),
+    ("M43 kök satırı OFFLINE metnine kaydı", KOKISK,
+     'case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")',
+     'case .istekReddi: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")'),
+    ("M44 Events EN yedeği ikinci kopya", "CryptoHighway/SK/Servis/SKEventServisi.swift",
+     "case .istekReddi:  return (SKIstekReddiSatiri.anahtar, SKIstekReddiSatiri.enYedek)",
+     'case .istekReddi:  return (SKIstekReddiSatiri.anahtar, "Invalid request")'),
 )
 
 

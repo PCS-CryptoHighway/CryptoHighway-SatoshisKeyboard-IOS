@@ -4507,6 +4507,7 @@
 "sk.m3.durum.kapali" = "NOT OPEN ON THIS SERVER";
 "sk.m3.durum.soruluyor" = "CONNECTING…";
 "sk.m3.durum.acik" = "CONNECTED · OPEN ON THIS SERVER";
+"sk.m3.durum.istekReddi" = "REQUEST NOT ACCEPTED";
 /* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
    iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
    söz kaynağı web `src/i18n/en/boards.json` (Blok 98) bayt bayt; web'de olmayan üç
@@ -4658,6 +4659,7 @@
 "sk.m3.piyasa.hata.talepBugun" = "CLAIMED TODAY · ONCE A DAY";
 "sk.m3.piyasa.hata.talepYok" = "NOTHING TO CLAIM";
 "sk.m3.piyasa.hata.ticker" = "TICKER · 2–8 LETTERS OR DIGITS, NOT A LIVE COIN";
+"sk.m3.piyasa.hata.istekReddi" = "REQUEST · NOT ACCEPTED";
 "sk.m3.piyasa.hata.tickerAlinmis" = "TICKER · TAKEN";
 "sk.m3.piyasa.hata.token" = "NOTHING TO SELL";
 "sk.m3.piyasa.holders" = "HOLDERS";

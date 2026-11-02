@@ -39,6 +39,10 @@ enum SKM3KokDurumu {
     /// · 403 `ACCOUNT_LINK_REQUIRED`, Blok 210). Bağlantı VAR, modül AÇIK:
     /// OFFLINE ya da "açık değil" demek yalan olur — onaylı hesap cümlesi.
     case hesap
+    /// Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429; KARAR 97): bağlantı VAR, modül AÇIK —
+    /// OFFLINE yalan olur. Satır `sk.m3.durum.istekReddi` (BÜYÜK HARF kök ailesi, Onay 212; 4xx-satiri-3). 429'un
+    /// «bir dakika bekle» nüansı kök ailesinde yok (aday anahtar `sk.m3.durum.sinirli`); cümle aileleri taşır.
+    case istekReddi
     /// Sunucu cevap verdi, kayıt var (ekranı bu kökte henüz çizilmiyor).
     case acik
 
@@ -50,6 +54,7 @@ enum SKM3KokDurumu {
         case .bos:     return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
         case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesap:   return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
+        case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")
         case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN ON THIS SERVER")
         }
     }
@@ -60,14 +65,17 @@ enum SKM3KokDurumu {
 /// (öteki 4xx) ve `errors.backend.rateLimited` (429 — Server `app.ts` iki kalkanı da 429 döner: `networkShieldLimiter` ·
 /// `authenticatedUserLimiter`; her uç alabilir), EN+TR. Train/Terminal (`SKTrainHatasi` · `SKTerminalHatasi`) aynı
 /// anahtarları taşır; modül hataları (`SKLfkHatasi` … `SKEventHatasi`) satırı BURADAN okur (rol kuralı: aynı rol, tek
-/// kaynak). Kök hâli ailesi (`sk.m3.durum.*`, BÜYÜK HARF) bu satırı taşımaz: `sk.m3.durum.istekReddi` gelene dek kapılı.
+/// kaynak). Kök hâli ailesi (`sk.m3.durum.*`, BÜYÜK HARF) bu satırı taşımaz: `SKM3KokDurumu.istekReddi` (4xx-satiri-3).
+/// EN yedekleri de burada (Z7): anahtar tek kaynak, yedek ikinci kopya değil — Events tuple'ı buradan okur.
 enum SKIstekReddiSatiri {
     static let anahtar = "errors.http.badRequest"
     static let sinirliAnahtar = "errors.backend.rateLimited"
     /// Öteki 4xx (405 · 418 · 422 · tanınmayan kodlu 400/403/409 …): sunucu reddetti, bir şey değişmedi.
-    static var metin: String { AppLocale.t(anahtar, value: "Invalid request") }
+    static let enYedek = "Invalid request"
+    static let sinirliEnYedek = "Too many attempts. Give it a minute and try again."
+    static var metin: String { AppLocale.t(anahtar, value: enYedek) }
     /// 429: sunucu sınırladı; istek İŞLENMEDİ — bekleyen kimlik (deneme · açılış · vuruş) KALIR, aynı kimlikle yeniden.
-    static var sinirliMetin: String { AppLocale.t(sinirliAnahtar, value: "Too many attempts. Give it a minute and try again.") }
+    static var sinirliMetin: String { AppLocale.t(sinirliAnahtar, value: sinirliEnYedek) }
 }
 
 struct SKM3KokIskeleti: View {

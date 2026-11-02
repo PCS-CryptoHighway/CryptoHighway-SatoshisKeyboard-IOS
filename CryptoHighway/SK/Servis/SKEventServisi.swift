@@ -149,8 +149,8 @@ enum SKEventHatasi: Error, Equatable {
         case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         case .hesapGerekli: return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
-        case .sinirli:     return (SKIstekReddiSatiri.sinirliAnahtar, "Too many attempts. Give it a minute and try again.")
-        case .istekReddi:  return (SKIstekReddiSatiri.anahtar, "Invalid request")
+        case .sinirli:     return (SKIstekReddiSatiri.sinirliAnahtar, SKIstekReddiSatiri.sinirliEnYedek)
+        case .istekReddi:  return (SKIstekReddiSatiri.anahtar, SKIstekReddiSatiri.enYedek)
         }
     }
 

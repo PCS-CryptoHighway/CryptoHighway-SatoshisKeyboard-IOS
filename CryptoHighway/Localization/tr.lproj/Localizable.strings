@@ -4341,6 +4341,7 @@
 "sk.m3.durum.kapali" = "BU SUNUCUDA AÇIK DEĞİL";
 "sk.m3.durum.soruluyor" = "BAĞLANIYOR…";
 "sk.m3.durum.acik" = "BAĞLI · BU SUNUCUDA AÇIK";
+"sk.m3.durum.istekReddi" = "İSTEK KABUL EDİLMEDİ";
 /* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
    iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
    söz kaynağı web `src/i18n/tr/boards.json` (Blok 98) bayt bayt; web'de olmayan üç
@@ -4492,6 +4493,7 @@
 "sk.m3.piyasa.hata.talepBugun" = "BUGÜN ALINDI · GÜNDE BİR";
 "sk.m3.piyasa.hata.talepYok" = "ALINACAK ÜCRET YOK";
 "sk.m3.piyasa.hata.ticker" = "TICKER · 2–8 HARF YA DA RAKAM, CANLI COIN DEĞİL";
+"sk.m3.piyasa.hata.istekReddi" = "İSTEK · KABUL EDİLMEDİ";
 "sk.m3.piyasa.hata.tickerAlinmis" = "TICKER · ALINMIŞ";
 "sk.m3.piyasa.hata.token" = "SATACAK BİR ŞEY YOK";
 "sk.m3.piyasa.holders" = "SAHİP";

@@ -87,6 +87,8 @@ enum SKM3KokSiniflama {
         case .failure(APIError.server(let status, _)) where status == 404: return .kapali
         case .failure(let e) where hesapIster(e): return .hesap
         case .failure(APIError.decoding): return .acik
+        // Tanınmayan 4xx · 429: sunucu cevap verdi, isteği kabul etmedi — OFFLINE yalan (KARAR 97; 4xx-satiri-3).
+        case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi
         case .failure: return .offline
         }
     }
