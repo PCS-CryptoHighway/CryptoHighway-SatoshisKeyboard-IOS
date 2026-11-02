@@ -44,8 +44,10 @@ struct SKDersKarti: View {
         }
     }
 
+    /// Süre satırı KENDİ satırında, tam genişlik (oynatıcı kartı emsali; I-P09b K2-1: rozet ve START ile aynı satırda
+    /// «3 OKUMA · KİLİTTEN ~4 SA SONRA PUANLAN…» kesiliyordu — metin kısalmaz, yerleşim açılır). Tek satır sözleşmesi aynen.
     private var altSatir: some View {
-        HStack(spacing: normalizeWidth(8)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             if let sure = Self.sureMetni(kart) {
                 Text(verbatim: sure)
                     .rdlYazi(.etiket)
@@ -53,12 +55,14 @@ struct SKDersKarti: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
-            if let durum = durumRozeti {
-                durum
+            HStack(spacing: normalizeWidth(8)) {
+                if let durum = durumRozeti {
+                    durum
+                }
+                Spacer(minLength: 0)
+                SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil, basildi: ac)
+                    .fixedSize()
             }
-            Spacer(minLength: 0)
-            SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil, basildi: ac)
-                .fixedSize()
         }
     }
 

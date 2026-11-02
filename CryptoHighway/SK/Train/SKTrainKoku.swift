@@ -147,12 +147,6 @@ struct SKTrainKoku: View {
             SKYuzeyDurumu(metin: d.vaat)
             HStack(spacing: normalizeWidth(8)) {
                 SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)
-                if let s = SKDersKarti.sureMetni(d) {
-                    Text(verbatim: s)
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                }
                 Spacer(minLength: 0)
                 if let durum = Self.oyuncuDurumu(d.oyuncuDurumu) {
                     Text(durum)
@@ -160,6 +154,14 @@ struct SKTrainKoku: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
                 }
+            }
+            // I-P09b K2-1 (rol: ders kartı süre satırı): rozet/durumla aynı satırda kesiliyordu → kendi satırı, tam genişlik
+            // (oynatıcı kartı + `SKDersKarti` emsali); metin kısalmaz, tek satır sözleşmesi aynen.
+            if let s = SKDersKarti.sureMetni(d) {
+                Text(verbatim: s)
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
             }
             // Kilit koşulu sunucunun dilli tek cümlesi (KARAR 61 "Not yet:"); "LOCKED" yok.
             if let k = d.kosul {

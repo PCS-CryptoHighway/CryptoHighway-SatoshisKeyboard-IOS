@@ -45,8 +45,10 @@ struct SKKalipRejim: SKKalipGorunumu {
     }
 
     private var dil: SKParaDili { AppLocale.paraDili }
+    /// Ders sabiti `SYM` («BTCUSDT») → piyasa sembolü («BTC», `temizle`; P04 emsali). Ham gönderim Server `/market/klines`
+    /// `z.enum(ILAN_EDILEN_COINLER)`de 400'dü (P09 penceresi, 555 ölçtü: 75/75). `sk_train_sembol_guard`.
     private var sembol: String? {
-        if case .metin(let s) = baglam.ders.sabitler["SYM"]?.deger ?? .yok { return s }
+        if case .metin(let s) = baglam.ders.sabitler["SYM"]?.deger ?? .yok { return SKTerminalBeslemeSaati.temizle(s) }
         return nil
     }
     private var maxo: Int? { baglam.ders.sabitler["MAXO"]?.deger.sayi.flatMap { Int(exactly: $0) } }
