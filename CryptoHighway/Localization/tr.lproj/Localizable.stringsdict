@@ -797,7 +797,7 @@
 			<string>%1$@ PUAN</string>
 		</dict>
 	</dict>
-	<!-- Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): takvim «ENTERED · N pts» + LFA usta satırı «N days on watch» (kardeş identity.investiture.journey.watch, Onay 202) — TR Onay bekliyor -->
+	<!-- Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): takvim «ENTERED · N pts» + LFA usta satırı «N days on watch» — Onay 214: takvim TR tek biçim; usta satırı koç havuzu K4 EN-kanonik → TR baytı EN ile birebir (en_cogul TR_ONE_114 adlı istisna) -->
 	<key>events.calendar.enteredScore</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -817,7 +817,7 @@
 	<key>lfa.sensei.daysOnWatch</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>%2$#@n@, %3$@. Yine.</string>
+		<string>%2$#@n@, %3$@. Again.</string>
 		<key>n</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
@@ -825,9 +825,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$@ günlük nöbet</string>
+			<string>%1$@ day on watch</string>
 			<key>other</key>
-			<string>%1$@ günlük nöbet</string>
+			<string>%1$@ days on watch</string>
 		</dict>
 	</dict>
 	<!-- ── sk.* çoğul · ayna: Server src/content/sk/i18n (index.json › i18n.cogul) — elle düzenlenmez ── -->

@@ -891,7 +891,7 @@
 			<string>%1$@ PTS</string>
 		</dict>
 	</dict>
-	<!-- Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): takvim «ENTERED · N pts» + LFA usta satırı «N days on watch» (kardeş identity.investiture.journey.watch, Onay 202) — TR Onay bekliyor -->
+	<!-- Classic ham sayı + isim borçları (2026-11-02, orkestra 938ef051): takvim «ENTERED · N pts» + LFA usta satırı «N days on watch» — Onay 214 (TR baytı EN ile birebir, K4 koç havuzu) -->
 	<key>events.calendar.enteredScore</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

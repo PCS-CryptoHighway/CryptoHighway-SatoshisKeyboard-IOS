@@ -1,6 +1,6 @@
 ## 2026-11-02 · iOS sk-classic-sayi — Classic ham sayı + isim borçları kapandı (`sayi_isim_ham_guard` tabanı 59 → 52) · dal `sk-classic-sayi` (1db707b2'den) · orkestra 938ef051
 
-**Yedi taban satırı eridi; yeni EN/TR anahtarlar TR Onay bekliyor (orkestra).**
+**Yedi taban satırı eridi. TR Onay 214 (`DENETIM-TR-ONAY-214-2026-11-02.md`): 10 ONAY · 2 DÜZELT uygulandı (d1).**
 
 | Yer | Önce | Sonra |
 |---|---|---|
@@ -9,7 +9,7 @@
 | LiveEventCalendarView | `"ENTERED · N pts"` | `events.calendar.entered` + stringsdict `events.calendar.enteredScore` (EN 1 pt / N pts · TR tek biçim «puan») |
 | Notifications | `"\(tab) Notifications"` | ölü kod: `headerTitle` hiçbir yerde okunmuyordu (private, tek tanım) → kaldırıldı; ekran değişmez |
 | TpSlPosition | `"between X and Y"` | aynı türden 8 ham satır yerelleşti: `tpsl.band.{noRoom,between,above,below}` · `tpsl.hint.{normal,below,above}` · `tpsl.fillNote` |
-| LFAPlayView usta satırı | `"\(n) days on watch, …"` (1 days) | stringsdict `lfa.sensei.daysOnWatch` (EN 1 day / N days · TR «günlük nöbet», emsal `identity.investiture.journey.watch` Onay 202) |
+| LFAPlayView usta satırı | `"\(n) days on watch, …"` (1 days) | stringsdict `lfa.sensei.daysOnWatch` (EN 1 day / N days). Onay 214 #12: koç havuzu K4 EN-kanonik, TR baytı EN ile birebir; `en_cogul_guard` `TR_ONE_114` adlı istisna (KARAR 114 b emsali) |
 
 - **Kanıt:**
   - `sayi_isim_ham_guard` ✅: 56 isabet, 52 taban satırı.
@@ -18,7 +18,7 @@
   - Debug build (generic sim, imzasız) BUILD SUCCEEDED.
   - Swift betiğiyle katalog çıktısı EN/TR × 1/5 doğrulandı: «1 pt / 5 pts», «1 day / 5 days on watch», TR tek biçim.
 - **Ölçülemedi:** sim karesi ve birim testleri; ~19:30'a dek sim yasak. EN+TR kare sonraki pencerede alınmalı.
-- **Açık:** LFA koç havuzunun geri kalanı K4 hükmüyle EN-kanonik. TR'de bu tek satır Türkçe çıkar; karar Onay'da.
+- **d1 (Onay 214):** #9 `tpsl.hint.normal` TR «%@ ile %@ arasında · Likidasyon: %@» (kardeş `tpsl.hint.narrow`); #12 yukarıda. Nöbet: en_cogul ✅ · sayi_isim_ham ✅ · ek_391 ✅; mutasyon en_cogul 23/23 · sayi_isim_ham 16/16; tam nöbet seti 530, kırmızı yok.
 ## 2026-11-02 · iOS sk-4xx-2 — dürüst 4xx satırı, SK geneli: Train dışındaki 15 sınıflandırıcı da 4xx'e «ulaşılamadı»/OFFLINE demez (KUYRUK «4xx-satiri-2», iniş d1) · dal `sk-4xx-2` (sk d7197762) · orkestra 938ef051 (554)
 
 - **Kök:** iniş d1'in saydığı 14 sınıflandırıcı (`default: return .ulasilamadi`) + roster taramasının bulduğu 15. (`SKOrsVurusHatasi`, `switch status` biçimi) 4xx'i «ulaşılamadı»/OFFLINE'a düşürüyordu — BtcFall · LFK/Laser/LSA · Uyanış Arcade/Strike/Cüzdan · Örs durum/vuruş · Caravan resmi · Paket · MergeFall · Coin kasa · Piyasa · Seri · Arena · Events.
