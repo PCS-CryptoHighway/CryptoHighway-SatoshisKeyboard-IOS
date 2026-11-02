@@ -458,8 +458,9 @@ struct SKDersOynatici: View {
             SKKalipKaydi.gorunum(baglam(ders, sefer))
         }
         // I-P09b (orkestra onayı): P09 rejimde sefer = 1 tur — sefer sürerken kapanan tur yoktur; tur karnesi (kare 4,
-        // rozet AÇIK) sunucunun `araKarne`sinden çizilir. Öteki dersler birebir.
-        if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && sefer.araKarne != nil) {
+        // rozet AÇIK) sunucunun `araKarne`sinden çizilir, d1 Z1: yalnız seferde okuma varken (pilot kilit ekranının
+        // altında boş karne yok). Öteki dersler birebir.
+        if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {
             SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
                 .transition(.opacity)
         }

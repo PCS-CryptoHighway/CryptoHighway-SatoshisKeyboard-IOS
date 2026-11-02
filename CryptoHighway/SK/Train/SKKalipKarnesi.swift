@@ -53,6 +53,8 @@ struct SKKalipKarnesi: View {
     var ucretOrani: Double? = nil
     /// P06 karne notu (`not[]`) dersin `sonucCumleleri` şablonuyla yazılır; öteki dersler okumaz.
     var sablonlar: [String: String] = [:]
+    /// P09 «Round close» gold çipi (seferin `odul.gold`u, pilot sırası); öteki dersler okumaz.
+    var odulGold: Int? = nil
 
     var body: some View {
         switch dersId {
@@ -67,7 +69,7 @@ struct SKKalipKarnesi: View {
         // I-P08b (P08-PLAN §3): POSITIONS · IFLAS `SKP08Karnesi.swift`; son kapanış kartı (kare 5) `SKKarne` tur bölümünde.
         case "P08": SKP08Karnesi(karne: karne)
         // I-P09b (P09-PLAN §3): tur karnesi (kare 4) + okuma sonuçları (kare 5) `SKP09Karnesi.swift`; cümle `SKKarne`de.
-        case "P09": SKP09Karnesi(karne: karne)
+        case "P09": SKP09Karnesi(karne: karne, gold: odulGold)
         default: EmptyView()
         }
     }

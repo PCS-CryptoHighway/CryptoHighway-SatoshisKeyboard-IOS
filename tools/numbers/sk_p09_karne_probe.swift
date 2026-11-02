@@ -27,17 +27,19 @@ struct Probe {
         for (d, i) in [("en", 2), ("tr", 3)] {
             let t = NSDictionary(contentsOfFile: CommandLine.arguments[i]) as? [String: String] ?? [:]
             let sd = NSDictionary(contentsOfFile: CommandLine.arguments[i + 2]) as? [String: Any] ?? [:]
-            let soz = SKP09KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? "?" + $1 }, cogul: { a, m, n in
+            // Anahtar yoksa: varsayılan boşsa anahtarın kendisi (`localizedString` davranışı), değilse «?» + varsayılan.
+            let soz = SKP09KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? ($1.isEmpty ? $0 : "?" + $1) }, cogul: { a, m, n in
                 guard let e = sd[a] as? [String: Any], let v = e["n"] as? [String: Any],
                       let s = (n == 1 ? v["one"] : v["other"]) as? String ?? v["other"] as? String else { return "?" + a }
                 return s.replacingOccurrences(of: "%1$@", with: m)
             })
             c[d] = (f["durumlar"] as! [[String: Any]]).map { v -> Any in
                 guard case .nesne(let k) = ham(v["karne"]!) else { return NSNull() }
-                let tu = SKP09KarneSunum.tur(k, soz: soz)
+                let tu = SKP09KarneSunum.tur(k, gold: nil, soz: soz)
                 let de = SKP09KarneSunum.ders(k, soz: soz)
                 return [
                     "ad": v["ad"] as! String,
+                    "okumaVar": SKP09KarneSunum.okumaVar(k),
                     "tur": [
                         "baslik": tu.baslik,
                         "okumalar": tu.okumalar.map { [hucre($0.no), hucre($0.okuma), hucre($0.kutu), hucre($0.sonuc), hucre($0.isaret)] },
@@ -56,11 +58,22 @@ struct Probe {
         let bozuk: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(1), "yer": .metin("x"), "rozet": .metin("??"),
                                                           "okumalar": .dizi([.nesne(["n": .sayi(1), "st": .metin("zz")])])]),
                                           "ders": .nesne(["hazir": .mantik(true)])]
-        let bt = SKP09KarneSunum.tur(bozuk, soz: soz)
+        let bt = SKP09KarneSunum.tur(bozuk, gold: nil, soz: soz)
         let bd = SKP09KarneSunum.ders(bozuk, soz: soz)
         c["bozuk"] = ["baslik": bt.baslik, "okuma": bt.okumalar.map { [hucre($0.no), hucre($0.okuma), hucre($0.kutu), hucre($0.sonuc), hucre($0.isaret)] },
                       "sayilar": bt.sayilar.map(satir), "rozet": hucre(bt.rozet), "tumTurlar": bt.tumTurlar,
                       "dersBaslik": bd.baslik, "dogru": hucre(bd.dogru), "dersSayilar": bd.sayilar.map(satir)] as [String: Any]
+        // SERI satırı: gerçek gold + katalog anahtarı birlikte (Z2). Katalogda anahtar varmış gibi bir sözlük ile de sınanır.
+        let seri: [String: SKHamJSON] = ["tur": .nesne(["okunan": .sayi(3), "rozet": .metin("SERI")])]
+        let katalogVar = SKP09KarneSunum.Sozluk(dil: .en, t: { $0 == SKP09KarneSunum.seriSatiriAnahtari ? "Gold · counts" : $1 }, cogul: { _, m, _ in m })
+        let katalogYok = SKP09KarneSunum.Sozluk(dil: .en, t: { $1.isEmpty ? $0 : $1 }, cogul: { _, m, _ in m })
+        c["seri"] = [
+            "goldVeKatalog": SKP09KarneSunum.tur(seri, gold: 25, soz: katalogVar).aciklama ?? "nil",
+            "goldYok": SKP09KarneSunum.tur(seri, gold: nil, soz: katalogVar).aciklama ?? "nil",
+            "katalogYok": SKP09KarneSunum.tur(seri, gold: 25, soz: katalogYok).aciklama ?? "nil",
+            "voidGoldla": SKP09KarneSunum.tur(["tur": .nesne(["okunan": .sayi(3), "rozet": .metin("VOID")])], gold: 25, soz: katalogVar).aciklama ?? "nil",
+        ]
+        c["okumaVarNil"] = SKP09KarneSunum.okumaVar(nil)
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys]))
     }
 }

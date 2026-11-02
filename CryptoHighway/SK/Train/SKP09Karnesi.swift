@@ -83,8 +83,11 @@ enum SKP09KarneSunum {
         let cogul: (_ anahtar: String, _ metin: String, _ n: Int) -> String
     }
 
-    /// Kare 4. `k` = karnenin tamamı (`tur` · `ders`).
-    static func tur(_ k: [String: SKHamJSON], soz: Sozluk) -> Tur {
+    /// Pilot SERI satırının (`renderF4` :602 «Gold · counts for the daily task and the season.») Server katalog anahtarı.
+    static let seriSatiriAnahtari = "sk.train.p09.seriSatiri"
+
+    /// Kare 4. `k` = karnenin tamamı (`tur` · `ders`); `gold` seferin ödülü (`SKTrainOdulDTO.gold`, karnede yok).
+    static func tur(_ k: [String: SKHamJSON], gold: Int?, soz: Sozluk) -> Tur {
         let dil = soz.dil
         let t = nesne(k["tur"])
         let tum = nesne(nesne(k["ders"])["tum"])
@@ -132,7 +135,7 @@ enum SKP09KarneSunum {
         switch var_ ? metin(t["rozet"]) : nil {
         case "SERI":
             rozet = Hucre(metin: soz.t("sk.train.etiket.seri", "Daily Streak"), rol: .kazanc)
-            aciklama = nil
+            aciklama = seriSatiri(gold: gold, soz: soz)
         case "VOID":
             rozet = Hucre(metin: soz.t("sk.train.p09.durum.void", "VOID · NO DATA"), rol: .vurgu)
             aciklama = soz.t("sk.train.p09.seriYok", "A read had a missing candle record. This round gives no streak.")
@@ -151,6 +154,21 @@ enum SKP09KarneSunum {
             tumTurlar = "—"
         }
         return Tur(baslik: baslik, okumalar: okumalar, sayilar: sayilar, rozet: rozet, aciklama: aciklama, tumTurlar: tumTurlar)
+    }
+
+    /// Pilot SERI satırı yalnız iki şart birlikteyken: seferin gerçek gold ödülü var (bugün KARAR 4 Train satırları
+    /// `null` → ödeme yok, satır «gold» diyemez) ve anahtar Server kataloğunda (aynada) var. Biri yoksa `nil`.
+    static func seriSatiri(gold: Int?, soz: Sozluk) -> String? {
+        guard gold != nil else { return nil }
+        let m = soz.t(seriSatiriAnahtari, "")
+        return m.isEmpty || m == seriSatiriAnahtari ? nil : m
+    }
+
+    /// Z1: P09 sefer sürerken karne yalnız seferde en az bir okuma varken (pilot kare 2–3'ün altında karne yok; boş
+    /// «NO ROUND YET» kare 4'ün kendi hâli). Sayı sunucunun `tur.okunan`ı; yalnız sıfırla karşılaştırılır.
+    static func okumaVar(_ k: [String: SKHamJSON]?) -> Bool {
+        guard let k, let n = sayi(nesne(k["tur"])["okunan"]) else { return false }
+        return n > 0
     }
 
     /// Kare 5. `hazir` sunucunun (≥ 3 puanlanan okuma); hazır değilse dört satır da «—» (pilot boş hâli).
@@ -233,9 +251,11 @@ enum SKP09KarneSunum {
 /// P09 karne bölümü (`SKKalipKarnesi` › `case "P09"`): kare 4 tur karnesi + kare 5 okuma sonuçları.
 struct SKP09Karnesi: View {
     let karne: [String: SKHamJSON]
+    /// Seferin gold ödülü (`SKTrainOdulDTO.gold`); Z4: çip pilot sırasıyla «Round close» bölümünde.
+    var gold: Int? = nil
 
     var body: some View {
-        let t = SKP09KarneSunum.tur(karne, soz: .uygulama)
+        let t = SKP09KarneSunum.tur(karne, gold: gold, soz: .uygulama)
         let d = SKP09KarneSunum.ders(karne, soz: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             turBolumu(t)
@@ -271,8 +291,19 @@ struct SKP09Karnesi: View {
                 SKRozet(metin: t.rozet.metin.buyukHarf(.dil), renk: Self.renk(t.rozet.rol))
             }
             .padding(.top, normalizeHeight(4))
-            if let a = t.aciklama {
-                Text(verbatim: a).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).fixedSize(horizontal: false, vertical: true)
+            // Pilot :602: rozetin altındaki satır; SERI'de gerçek gold geldiyse çip satırın sonunda (Z4: SKKarne'nin
+            // sefer bölümünde değil, pilotun yerinde).
+            if t.aciklama != nil || (t.rozet.rol == .kazanc && gold != nil) {
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                    if let a = t.aciklama {
+                        Text(verbatim: a).rdlYazi(.satirMetni).foregroundStyle(t.rozet.rol == .kazanc ? Color.rdlMetin : Color.rdlSoluk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if t.rozet.rol == .kazanc, let gold {
+                        SKParaCipi(deger: "+\(gold)", birim: .gold)
+                    }
+                }
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p09.tumTurlar", value: "ALL ROUNDS"), deger: t.tumTurlar,
                              degerRengi: t.tumTurlar == "—" ? .rdlSoluk : .rdlMetin)
@@ -326,8 +357,12 @@ private struct SKP09TabloSatiri: View {
                 hucre(i, h)
                     .frame(maxWidth: i == 3 ? .infinity : normalizeWidth(Self.genislik[min(i, Self.genislik.count - 1)]),
                            alignment: i < 2 ? .leading : .trailing)
+                    // Z5: başlığın boş işaret sütunu VoiceOver'da okunmaz.
+                    .accessibilityHidden(h.metin.isEmpty)
             }
         }
+        // Z5: satır tek öğe — VoiceOver «#1, TREND, 3.6, TREND, RIGHT» diye bir kez okur.
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder

@@ -20,7 +20,9 @@
      `.count`) · ham ✓/✗ glifi yok · rozet uygulama diliyle büyür (`buyukHarf(.dil)`) · orkestra onaylı iki dar dal:
      `SKKarne` rejimde brüt/ücret/net ve CAMPAIGN · NET satırı yok (ödül kalır) · `SKDersOynatici` rejimde `araKarne`
      varken karne sefer sürerken de çizilir, yeni sefer tuşu `p09.yenidenOku`; iki dosyada `.rejim` tam 2 kez ve
-     öteki derslerin yolu birebir (SKTurSonucu · sefer satırı · koşul · START A NEW CAMPAIGN dondurulmuş).
+     öteki derslerin yolu birebir (SKTurSonucu · sefer satırı · koşul · START A NEW CAMPAIGN dondurulmuş) · d1: SKKarne
+     tek `rejim` bayrağı (VIRTUAL $ rozeti yok Z9, gold çipi «Round close»da Z4) · karne sefer sürerken yalnız okuma
+     varken (Z1) · SERI satırı gerçek gold + katalog anahtarıyla (Z2) · ızgara satırı tek VoiceOver öğesi (Z5).
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de · iOS'ta doğan anahtar yok (her biri Server `train`
      kataloğunda, A4) · TR `_one` = `_other` (Blok 166: `kart.okuma`, `p09.cumleSonra`) · KARAR 57: P09 EN'de
      «call/calls» 0, TR'de «çağrı» ve rol olarak «PUANSIZ» 0.
@@ -59,6 +61,9 @@ STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en"
 STRINGSDICT = {d: UYG / f"Localization/{d}.lproj/Localizable.stringsdict" for d in ("en", "tr")}
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "K", "S", "R", "V1")
+# Z2 (d1): Server kataloğunda doğması beklenen anahtar — satır gerçek gold + anahtar birlikteyken çizilir. Server'da
+# yokken iOS'ta da yok (uydurma söz yok); Server'da doğunca EN+TR aynası zorunlu (normal S kuralı).
+BEKLEYEN = {"sk.train.p09.seriSatiri"}
 DURUMLAR = {"bos", "tek-sure", "seri", "void", "ikinci-acik", "ucuncu-void"}
 
 
@@ -239,32 +244,53 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
                 esit(f"{v} TR {bolum}.{alan}", deger, trad[v][bolum][alan])
     for alan, bek in BOZUK.items():
         esit(f"bozuk alan {alan}", bek, g["bozuk"][alan])
+    # Z2: SERI satırı yalnız gerçek gold + katalog anahtarı birlikteyken; bugün Train ödül satırları null.
+    esit("SERI satırı (gold + katalog / gold yok / anahtar yok / VOID)",
+         {"goldVeKatalog": "Gold · counts", "goldYok": "nil", "katalogYok": "nil",
+          "voidGoldla": "A read had a missing candle record. This round gives no streak."}, g["seri"])
+    # Z1: sefer sürerken karne yalnız okuma varken (pilot kilit ekranının altında boş karne yok).
+    esit("okumaVar (boş → yok, okunan > 0 → var, karne yok → yok)",
+         {"bos": False, "tek-sure": True, "seri": True, "void": True, "ikinci-acik": True, "ucuncu-void": True, "nil": False},
+         {**{x["ad"]: x["okumaVar"] for x in g["en"]}, "nil": g["okumaVarNil"]})
     return vaka
 
 
 def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
     ka, oy = yorumsuz(karne), yorumsuz(oyn)
-    if not re.search(r"if tur\.kalip != \.rejim \{\s*SKTurSonucu\(tur: tur, net: net\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
+    # SKKarne: tek bayrak, dört kullanım yeri; öteki derslerin satırları bayrağın `!rejim` dalında birebir.
+    if ka.count(".rejim") != 1 or "private var rejim: Bool { ders?.kart.kalip == .rejim }" not in ka:
+        yasa["K"].append(f"SKKarne: `rejim` bayrağı tek yerde değil (`.rejim` {ka.count('.rejim')} kez)")
+    if ka.count("!rejim") != 3 or ka.count("rejim ? nil :") != 1:
+        yasa["K"].append(f"SKKarne: bayrak kullanımı `!rejim` {ka.count('!rejim')} (3) · `rejim ? nil :` {ka.count('rejim ? nil :')} (1) değil")
+    if 'rozet: rejim ? nil : SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)) {' not in ka:
+        yasa["K"].append("SKKarne: rejimde VIRTUAL $ rozeti çiziliyor (d1 Z9) ya da öteki derslerin rozeti değişti")
+    if not re.search(r"if !rejim \{\s*SKTurSonucu\(tur: tur, net: net\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: rejimde brüt/ücret/net gizlenmiyor ya da öteki derslerin SKTurSonucu yolu değişti")
-    if not re.search(r"if ders\?\.kart\.kalip != \.rejim \{\s*SKKarneSatiri\(etiket: seferEtiketi, deger: seferDegeri\.0, renk: seferDegeri\.1, buyuk: true\)\s*\}", ka):
-        yasa["K"].append("SKKarne: rejimde CAMPAIGN · NET RESULT satırı gizlenmiyor ya da öteki derslerin sefer satırı değişti")
-    sb = ka[ka.find("private var seferBolumu"):]
-    if "if let gold = sefer.odul?.gold {" not in sb[:sb.find("private var seferEtiketi")]:
-        yasa["K"].append("SKKarne: ödül (seri gold'u) satırı sefer bölümünden düştü")
-    if "if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && sefer.araKarne != nil) {\n            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)" not in oy:
-        yasa["K"].append("SKDersOynatici: rejimde araKarne ile sefer sürerken karne çizilmiyor ya da öteki derslerin koşulu değişti")
+    if not re.search(r"odulGold: sefer\.odul\?\.gold\)\s*if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
+        yasa["K"].append("SKKarne: kalıp karnesine gold geçmiyor ya da öteki derslerin karne çizgisi değişti")
+    sb = ka[ka.find("private var seferBolumu"):ka.find("private var seferEtiketi")]
+    if not re.search(r"if !rejim \{\s*SKKarneSatiri\(etiket: seferEtiketi, deger: seferDegeri\.0, renk: seferDegeri\.1, buyuk: true\)\s*"
+                     r"if let puan = gecerliKarne\?\[\"puan\"\]\?\.sayi, puan\.isFinite \{.*?if let gold = sefer\.odul\?\.gold \{\s*HStack \{\s*"
+                     r"Spacer\(minLength: 0\)\s*SKParaCipi\(deger: \"\+\\\(gold\)\", birim: \.gold\)\s*\}\s*\}\s*\}", sb, re.S):
+        yasa["K"].append("SKKarne: sefer bölümü (CAMPAIGN · NET · puan · gold) öteki derslerde birebir değil ya da rejimde çiziliyor")
+    if "if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {\n            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)" not in oy:
+        yasa["K"].append("SKDersOynatici: rejimde sefer sürerken karne okuma varken çizilmiyor (d1 Z1) ya da öteki derslerin koşulu değişti")
     if not re.search(r'SKPiyasaBirincilTus\(metin: ders\.kart\.kalip == \.rejim\s*\? AppLocale\.t\("sk\.train\.p09\.yenidenOku", value: "READ THE MARKET AGAIN"\)\s*'
                      r': AppLocale\.t\("sk\.train\.eylem\.yeniSefer", value: "START A NEW CAMPAIGN"\),', oy):
         yasa["K"].append("SKDersOynatici: yeni sefer tuşu rejimde `p09.yenidenOku` değil ya da öteki derslerde START A NEW CAMPAIGN değil")
-    for ad, t in (("SKKarne", ka), ("SKDersOynatici", oy)):
-        if t.count(".rejim") != 2:
-            yasa["K"].append(f"{ad}: `.rejim` {t.count('.rejim')} kez (onaylı iki dal = 2; fazlası öteki derslerin yolunu değiştirir)")
+    if oy.count(".rejim") != 2:
+        yasa["K"].append(f"SKDersOynatici: `.rejim` {oy.count('.rejim')} kez (onaylı iki dal = 2)")
 
 
 def kablo(yasa: dict[str, list[str]], k9: str, kk: str, kart: str) -> None:
     kkk, k9k, kak = yorumsuz(kk), yorumsuz(k9), yorumsuz(kart)
-    if not re.search(r'case "P09":\s*SKP09Karnesi\(karne: karne\)', kkk):
-        yasa["K"].append('SKKalipKarnesi `case "P09"` → SKP09Karnesi(karne:) yok')
+    if not re.search(r'case "P09":\s*SKP09Karnesi\(karne: karne, gold: odulGold\)', kkk):
+        yasa["K"].append('SKKalipKarnesi `case "P09"` → SKP09Karnesi(karne:gold:) yok')
+    gor = k9k[k9k.find("struct SKP09Karnesi"):]
+    if 'if t.rozet.rol == .kazanc, let gold {\n                        SKParaCipi(deger: "+\\(gold)", birim: .gold)' not in gor:
+        yasa["K"].append("gold çipi «Round close» bölümünde değil (d1 Z4, pilot :601-602 sırası)")
+    if ".accessibilityElement(children: .combine)" not in gor or ".accessibilityHidden(h.metin.isEmpty)" not in gor:
+        yasa["K"].append("okuma ızgarası satırı tek VoiceOver öğesi değil ya da boş başlık hücresi okunuyor (d1 Z5)")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P09"[^\]]*\]\.contains\(dersId\) \}', kkk):
         yasa["K"].append("SKKalipKarnesi.varMi P09 taşımıyor (karne bölümü çizilmez)")
     sm = re.search(r"static func sureMetni\(_ kart: SKTrainDersKartiDTO\) -> String\? \{(.*?)\n    \}\n", kak, re.S)
@@ -319,7 +345,13 @@ def sozluk(yasa: dict[str, list[str]], k9: str, kart: str) -> int:
     en, tr = strings(STRINGS["en"]), strings(STRINGS["tr"])
     enc, trc = cogul(STRINGSDICT["en"]), cogul(STRINGSDICT["tr"])
     anahtarlar = set(re.findall(r'"(sk\.train\.[A-Za-z0-9.]+)"', k9)) | {"sk.train.kart.okuma"}
-    for a in sorted(anahtarlar):
+    kok = ortak_kok()
+    ke, kt = (katalog(kok, "en"), katalog(kok, "tr")) if kok else ({}, {})
+    bekleyen = {a for a in BEKLEYEN if a[len("sk.train."):] not in ke and a[len("sk.train."):] not in kt}
+    for a in sorted(bekleyen):
+        if a in en or a in tr:
+            yasa["S"].append(f"{a} Server kataloğunda yokken iOS'ta var (iOS'ta doğan söz, A4)")
+    for a in sorted(anahtarlar - bekleyen):
         if (a not in en or a not in tr) and (a not in enc or a not in trc):
             yasa["S"].append(f"{a} EN/TR'de yok")
     for a in ("sk.train.kart.okuma", "sk.train.p09.cumleSonra"):
@@ -334,12 +366,10 @@ def sozluk(yasa: dict[str, list[str]], k9: str, kart: str) -> int:
     for a, v in tr.items():
         if a.startswith("sk.train.p09.") and re.search(r"çağrı|PUANSIZ", v, re.I):
             yasa["S"].append(f"{a} TR «çağrı/PUANSIZ» (KARAR 57: OKUMA · KARARSIZ)")
-    kok = ortak_kok()
     if kok is None:
         yasa["V1"].append("Server kökü çözülmedi")
         return len(anahtarlar)
-    ke, kt = katalog(kok, "en"), katalog(kok, "tr")
-    for a in sorted(anahtarlar):
+    for a in sorted(anahtarlar - bekleyen):
         s = a[len("sk.train."):]
         if not any(x in ke and x in kt for x in (s, s + "_one")):
             yasa["S"].append(f"{a} Server `train` kataloğunda yok (iOS'ta doğan anahtar, A4)")

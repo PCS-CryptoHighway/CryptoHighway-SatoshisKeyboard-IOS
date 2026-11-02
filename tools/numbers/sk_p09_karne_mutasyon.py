@@ -28,7 +28,7 @@ OY = "CryptoHighway/SK/Train/SKDersOynatici.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 
-SERI = '            rozet = Hucre(metin: soz.t("sk.train.etiket.seri", "Daily Streak"), rol: .kazanc)\n            aciklama = nil'
+SERI = '            rozet = Hucre(metin: soz.t("sk.train.etiket.seri", "Daily Streak"), rol: .kazanc)\n            aciklama = seriSatiri(gold: gold, soz: soz)'
 OKUMA_DALI = (
     "        if let o = kart.okuma {\n"
     '            return AppLocale.plural("sk.train.kart.okuma", SKSayi.sayi(Double(o.sayi), hane: 0, dil: AppLocale.paraDili),\n'
@@ -52,7 +52,7 @@ MUTANTLAR = [
     ("M9 oran paydası 0'da 0 / 0", K9, 'guard var_, let a, let b, b > 0 else { return "—" }', 'guard var_, let a, let b else { return "—" }'),
     ("M10 hazır değilken kare 5 sayıları", K9, "func n(_ x: Double?) -> String { hazir ? x.map", "func n(_ x: Double?) -> String { true ? x.map"),
     ("M11 hazırda boş cümle de", K9, "bos: hazir ? nil : String(format:", "bos: false ? nil : String(format:"),
-    ("M12 SERI'de açıklama satırı", K9, SERI, SERI.replace("aciklama = nil", 'aciklama = soz.t("sk.train.p09.turKapanir", "x")')),
+    ("M12 SERI'de «kapanır» satırı", K9, SERI, SERI.replace("aciklama = seriSatiri(gold: gold, soz: soz)", 'aciklama = soz.t("sk.train.p09.turKapanir", "x")')),
     ("M13 VOID rozeti OPEN", K9, 'rozet = Hucre(metin: soz.t("sk.train.p09.durum.void", "VOID · NO DATA"), rol: .vurgu)',
      'rozet = Hucre(metin: soz.t("sk.train.p09.acik", "OPEN"), rol: .vurgu)'),
     ("M14 okuma yokken rozet ACIK", K9, 'switch var_ ? metin(t["rozet"]) : nil {', 'switch metin(t["rozet"]) {'),
@@ -79,24 +79,38 @@ MUTANTLAR = [
      'case .mantik(true)?: return Hucre(metin: "✓", rol: .kazanc)'),
     ("M26 rozet büyümez", K9, "SKRozet(metin: t.rozet.metin.buyukHarf(.dil)", "SKRozet(metin: t.rozet.metin"),
     # ── kablo ──
-    ("M27 SKKalipKarnesi P09 vakası yok", KK, 'case "P09": SKP09Karnesi(karne: karne)\n', ""),
+    ("M27 SKKalipKarnesi P09 vakası yok", KK, 'case "P09": SKP09Karnesi(karne: karne, gold: odulGold)\n', ""),
     ("M28 varMi P09 yok", KK, '"P07", "P08", "P09"].contains(dersId)', '"P07", "P08"].contains(dersId)'),
     ("M29 kart okuma dalı yok (mum satırı)", KART, OKUMA_DALI, ""),
     ("M30 kart çoğulu pencere saatinde", KART, "SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.sayi)",
      "SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.pencereSaat)"),
     ("M31 kart okuma yerine mum anahtarı", KART, 'return AppLocale.plural("sk.train.kart.okuma",', 'return AppLocale.plural("sk.train.kart.sure",'),
     # ── onaylı iki dal (SKKarne · SKDersOynatici) + öteki derslerin yolu donuk ──
-    ("M36 rejimde ücret/net çizilir", KA, "if tur.kalip != .rejim {\n                        SKTurSonucu", "if true {\n                        SKTurSonucu"),
-    ("M37 rejimde CAMPAIGN · NET çizilir", KA, "if ders?.kart.kalip != .rejim {\n            SKKarneSatiri(etiket: seferEtiketi",
-     "if true {\n            SKKarneSatiri(etiket: seferEtiketi"),
-    ("M38 öteki derste ücret/net gizlenir", KA, "if tur.kalip != .rejim {\n                        SKTurSonucu", "if tur.kalip == .rejim {\n                        SKTurSonucu"),
-    ("M39 ödül satırı rejimde düşer", KA, "        if let gold = sefer.odul?.gold {", "        if let gold = sefer.odul?.gold, ders?.kart.kalip != .rejim {"),
-    ("M40 rejimde sefer sürerken karne yok", OY, " || (ders.kart.kalip == .rejim && sefer.araKarne != nil) {", " {"),
-    ("M41 araKarne her derste sefer sürerken", OY, "(ders.kart.kalip == .rejim && sefer.araKarne != nil)", "(sefer.araKarne != nil)"),
+    ("M36 rejimde ücret/net çizilir", KA, "if !rejim {\n                        SKTurSonucu", "if true {\n                        SKTurSonucu"),
+    ("M37 rejimde CAMPAIGN · NET çizilir", KA, "        if !rejim {\n            SKKarneSatiri(etiket: seferEtiketi",
+     "        if true {\n            SKKarneSatiri(etiket: seferEtiketi"),
+    ("M38 öteki derste ücret/net gizlenir", KA, "if !rejim {\n                        SKTurSonucu", "if rejim {\n                        SKTurSonucu"),
+    ("M39 öteki derste gold çipi düşer", KA, "            if let gold = sefer.odul?.gold {\n                HStack {",
+     "            if let gold = sefer.odul?.gold, false {\n                HStack {"),
+    ("M40 rejimde sefer sürerken karne yok", OY, " || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {", " {"),
+    ("M41 öteki derste de araKarne ile", OY, "(ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne))", "(SKP09KarneSunum.okumaVar(sefer.araKarne))"),
     ("M42 rejimde tuş START A NEW CAMPAIGN", OY, 'AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")',
      'AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN")'),
     ("M43 öteki derste tuş PİYASAYI YENİDEN OKU", OY, ': AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),',
      ': AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN"),'),
+    # ── d1 (DENETIM-INIS-IP09b) ──
+    ("M45 Z1 okuma yokken boş karne (araKarne yeter)", K9, "        return n > 0\n", "        return n >= 0\n"),
+    ("M46 Z1 okuma kapısı yok sayılır", OY, "SKP09KarneSunum.okumaVar(sefer.araKarne))", "sefer.araKarne != nil)"),
+    ("M47 Z2 gold yokken «Gold» satırı", K9, "        guard gold != nil else { return nil }\n", ""),
+    ("M48 Z2 katalogda yokken anahtar adı basılır", K9, "return m.isEmpty || m == seriSatiriAnahtari ? nil : m", "return m.isEmpty ? nil : m"),
+    ("M49 Z2 SERI satırı hiç yok", K9, "aciklama = seriSatiri(gold: gold, soz: soz)", "aciklama = nil"),
+    ("M50 Z4 gold çipi Round close'da yok", K9, '                    if t.rozet.rol == .kazanc, let gold {\n                        SKParaCipi(deger: "+\\(gold)", birim: .gold)\n                    }\n', ""),
+    ("M51 Z4 kalıp karnesine gold geçmez", KA, "                                   odulGold: sefer.odul?.gold)", "                                   odulGold: nil)"),
+    ("M52 Z5 satır VoiceOver'da parça parça", K9, "        .accessibilityElement(children: .combine)\n", ""),
+    ("M53 Z5 boş başlık hücresi okunur", K9, "                    .accessibilityHidden(h.metin.isEmpty)\n", ""),
+    ("M54 Z9 rejimde VIRTUAL $ rozeti", KA, "rozet: rejim ? nil : SKRozet(", "rozet: false ? nil : SKRozet("),
+    ("M55 bekleyen anahtar iOS'ta doğar (A4)", EN, '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";',
+     '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";\n"sk.train.p09.seriSatiri" = "Gold";'),
     ("M44 uygulama çoğulu AppLocale.plural'a bağlı değil", K9, "cogul: { AppLocale.plural($0, $1, $2) })", "cogul: { _, m, _ in m })"),
     # ── sözlük ──
     ("M32 TR anahtar yok", TR, '"sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";\n', ""),

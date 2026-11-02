@@ -97,8 +97,9 @@ struct SKKarne: View {
     var ders: SKTrainDersDetayDTO? = nil
 
     var body: some View {
+        // I-P09b d1 (Z9): VIRTUAL $ rozetinin rolü para işaretidir — P09 rejimde para yok, rozet yok.
         SKYuzeyKarti(baslik: "SCORECARD", dilAnahtari: "sk.train.etiket.karne", bilgi: "train.lesson",
-                     rozet: SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)) {
+                     rozet: rejim ? nil : SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 if let tur, let net = tur.netP1x {
                     // P04: kapanan turun bölgeleri (sunucunun `sonuc.bolgeler`i) brüt/ücret/net'in üstünde.
@@ -114,7 +115,7 @@ struct SKKarne: View {
                         SKP08SonKapanis(tur: tur, ucretOrani: ders?.sabitler["FEE"]?.deger.sayi)
                     }
                     // I-P09b (orkestra onayı): P09 rejimde dolum, ücret ve para yok (plan §0) — brüt/ücret/net satırı çizilmez.
-                    if tur.kalip != .rejim {
+                    if !rejim {
                         SKTurSonucu(tur: tur, net: net)
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                     }
@@ -123,8 +124,12 @@ struct SKKarne: View {
                 if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
                     // Brif 548: P02 eğrisinin yatay ekseni dersin `TOTAL` sabiti (pilot `span`); öteki dersler okumaz.
                     SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]),
-                                   ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:])
-                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                                   ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:],
+                                   odulGold: sefer.odul?.gold)
+                    // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
+                    if !rejim {
+                        Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                    }
                 }
                 seferBolumu
                 if let ders, !cumleler.isEmpty {
@@ -136,6 +141,10 @@ struct SKKarne: View {
             }
         }
     }
+
+    /// I-P09b: P09 «Trend or Range» (kalıp `rejim`) — dolum, ücret ve para yok (plan §0). Tek bayrak; kullanıldığı yerler
+    /// `sk_p09_karne_guard` K ile sayılı (öteki derslerin yolu birebir).
+    private var rejim: Bool { ders?.kart.kalip == .rejim }
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
@@ -149,18 +158,19 @@ struct SKKarne: View {
 
     @ViewBuilder
     private var seferBolumu: some View {
-        // I-P09b: P09 rejimde CAMPAIGN · NET RESULT para satırı yok; ödül (seri gold'u) aşağıda kalır.
-        if ders?.kart.kalip != .rejim {
+        // I-P09b: P09 rejimde CAMPAIGN · NET RESULT para satırı yok (puan sunucuda null); gold çipi pilot sırasıyla
+        // `SKP09Karnesi` «Round close» bölümünde (d1 Z4).
+        if !rejim {
             SKKarneSatiri(etiket: seferEtiketi, deger: seferDegeri.0, renk: seferDegeri.1, buyuk: true)
-        }
-        if let puan = gecerliKarne?["puan"]?.sayi, puan.isFinite {
-            SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.karne", value: "SCORECARD"),
-                          deger: SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili), renk: .rdlMetin)
-        }
-        if let gold = sefer.odul?.gold {
-            HStack {
-                Spacer(minLength: 0)
-                SKParaCipi(deger: "+\(gold)", birim: .gold)
+            if let puan = gecerliKarne?["puan"]?.sayi, puan.isFinite {
+                SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.karne", value: "SCORECARD"),
+                              deger: SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili), renk: .rdlMetin)
+            }
+            if let gold = sefer.odul?.gold {
+                HStack {
+                    Spacer(minLength: 0)
+                    SKParaCipi(deger: "+\(gold)", birim: .gold)
+                }
             }
         }
     }
