@@ -28,6 +28,12 @@ import Foundation
 enum SKTrainHatasi: Error, Equatable {
     /// 409 `MARKET_OFFLINE` — canlı fiyat bayat; yeni tur açılmaz.
     case fiyatYok
+    /// I-P08a (§3 ders 4): saat başının ilk saniyelerinde biten saat henüz kapanmış okunmaz → OPEN birkaç saniye
+    /// bekler (409 MARKET_OFFLINE, `details.neden` SAAT_OTURUYOR). OFFLINE DEĞİL: fiyat var, mum oturuyor.
+    case saatOturuyor
+    /// I-P08a (§3 ders 4): funding anı geçti, kayıt henüz gelmedi (409 MARKET_OFFLINE, `details.neden`
+    /// FUNDING_BEKLIYOR) — kapanış/kaldıraç kısa süre sonra yeniden denenir.
+    case fundingBekliyor
     /// 409 `LESSON_LOCKED` — `details.kosul` tek satır (KARAR 61 "Not yet:").
     case kilitli(kosul: String?)
     /// 409 `LESSON_LOCKED` + `details.neden = 'ERTESI_GUN'` (Blok 533 · KARAR 139): biten seferin
@@ -64,6 +70,8 @@ enum SKTrainHatasi: Error, Equatable {
         if let h = e as? SKTrainHatasi { return h }
         guard let api = e as? APIError, case .server(let status, let mesaj) = api else { return .ulasilamadi }
         switch (status, api.backendCode) {
+        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor
+        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor
         case (409, "MARKET_OFFLINE"): return .fiyatYok
         case (409, "LESSON_LOCKED") where ayrinti(mesaj, "neden") == "ERTESI_GUN":
             return .ertesiGun(acilis: ayrinti(mesaj, "acilis"))
@@ -87,6 +95,8 @@ enum SKTrainHatasi: Error, Equatable {
     var metinAnahtari: (String, String) {
         switch self {
         case .fiyatYok:      return ("sk.train.hata.MARKET_OFFLINE", "OFFLINE · no live price, no round opens.")
+        case .saatOturuyor:  return ("sk.train.p08.saatOturuyor", "The hourly candle is settling. OPEN in a few seconds.")
+        case .fundingBekliyor: return ("sk.train.p08.fundingKaydi", "Funding time passed. Waiting for the record…")
         case .kilitli, .ertesiGun: return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")
         case .pencereKapali: return ("sk.train.hata.WINDOW_CLOSED", "The decision window has closed.")
         case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")
@@ -202,6 +212,23 @@ final class SKTrainServisi {
     /// sırasıyla + ölçek + 24 saat özeti; tahmin aşaması değilse 409 WINDOW_CLOSED. Çağıran `YENILEME_TUR_MS`'de bir.
     func likiditeOnizleme(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO {
         try await al("/sefer/\(seferId)/onizleme")
+    }
+
+    /// `GET /sefer/:id/onizleme?yon=&kaldirac=&teminat=` (S-P08 (b) açılış dalı · tasfiye) — pozisyon yokken LIQ
+    /// önizleme satırı: tasfiye fiyatı · büyüklük · açılış ücreti · mesafe · bakiye yeter mi. I-P08a fikstür aşaması:
+    /// ham JSON, S-P08 inince `SKTrainTasfiyeOnizlemesi` alanları Zod ile birebir (T9).
+    func tasfiyeAcilisOnizleme(seferId: String, yon: SKTrainTasfiyeYonu, kaldirac: Int, teminat: Int) async throws -> SKTrainTasfiyeOnizlemesi? {
+        let h: SKHamJSON = try await al("/sefer/\(seferId)/onizleme", sorgu: [URLQueryItem(name: "yon", value: yon.rawValue),
+                                                                            URLQueryItem(name: "kaldirac", value: String(kaldirac)),
+                                                                            URLQueryItem(name: "teminat", value: String(teminat))])
+        return SKTrainTasfiyeOnizlemesi(h)
+    }
+
+    /// `GET /sefer/:id/onizleme?kaldirac=` (S-P08 (b) kaldıraç dalı) — açık pozisyonda kaydırıcı: yeni çizgi · teminat ·
+    /// bakiyeden çekilen/dönen · kısıldı (gerçek L') · RED. Çağıran sürüklerken en çok 4/sn sorar (§4 S4).
+    func tasfiyeKaldiracOnizleme(seferId: String, kaldirac: Int) async throws -> SKTrainTasfiyeOnizlemesi? {
+        let h: SKHamJSON = try await al("/sefer/\(seferId)/onizleme", sorgu: [URLQueryItem(name: "kaldirac", value: String(kaldirac))])
+        return SKTrainTasfiyeOnizlemesi(h)
     }
 
     /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.

@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — P08 POZİSYON (P08-PLAN §3 I-P08a Dalga 1, orkestra 938ef051, 2026-11-02)
+═══ NEDEN VAR ══════════════════════════════════════════════════════════════
+P08 oynatıcısı boş iskeletti. Kare 1–3 (YENİ POZİSYON kutusu, açık pozisyon satırı, mesafe göstergesi, kaldıraç
+kaydırıcısı) şimdi çizilir. Dersin anı «kaldıraç değişince çizgi aynı satırda yer değiştirir»: çizgi, mesafe, ücret ve
+K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
+  T1 SEÇENEK   — yön · kaldıraç · teminat yalnız ders sabitlerinden (`TEMINATLAR` · `KALDIRAC_*` · `*_VARSAYILAN`);
+                 P08 dosyalarında gömülü liste ya da aralık yok.
+  T2 HESAP YOK — sunucunun sayılarına aritmetik işleç değmez (yalnız biçim + yerleştirme); `reduce`/`+=` yok; formül
+                 (1/L, MMR, FEE çarpımı) yok.
+  T3 GÖVDE     — açılış `{yon, kaldirac, teminat}` = Server `P08IstemciAcisSemasi`; karar `{islem:'kapat'}` ·
+                 `{islem:'kaldirac', kaldirac}` = `P08IstemciKararSemasi` (katı).
+  T4 KAPI      — OPEN `bekleme == nil && !mesgul` + tek sebep satırı (KARAR 97); önizleme ŞİMDİKİ seçimle eşleşmiyorsa
+                 «—»; RED'de karar gitmez.
+  T5 ARA HÂL   — §3 ders 4 baştan: «LIQUIDATING…» (`tasfiyeBekliyor`, CLOSE + kaydırıcı kilitli) · funding kaydı
+                 bekleniyor (sunucu saati, sessiz donma yok) · saat başı 409 (`SAAT_OTURUYOR` → OPEN `MUM_GECIKME_MS`
+                 bekler + satır) · tuş meşgul (yükleniyor + kilit).
+  T6 RİTİM     — pozisyon açıkken `GET /sefer` 1 sn (ekranda + öndeyken, okuma hatasında durur); açılış önizlemesi
+                 yalnız seçim değişince (erteleme); kaydırıcı önizlemesi ≤ 4/sn yalnız sürüklerken; öne dönünce okunur.
+  T7 GRAFİK    — 1h mum PERP MARK (§4 S3): P08 `kaynak: .perpMark(canli: markFiyat)`; `SKTrainGrafigi` varsayılanı
+                 `.spot` (altı ders birebir); perp kaynakta spot WS tiki uygulanmaz, spot «son nokta»ya yazılmaz.
+  T8 SÖZLÜK    — kullanılan `sk.train.p08.*` anahtarları EN+TR'de, EN değeri koddaki varsayılanla aynı; blok Onay 208.
+  T9 ROZET     — üst canlı rozeti P08'de sunucunun perp alanlarından (`SKKalipCanliDurumu`).
+  D  SAF+DTO   — `SKP08Saf` + `SKTrainTasfiye*` + `SKHamJSON` kesitleri swiftc ile derlenir, fikstürle koşar.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+KAL = UYG / "SK/Train/Kalip/SKKalipTasfiye.swift"
+PAR = UYG / "SK/Train/SKP08Parcalari.swift"
+MOD = UYG / "SK/Train/SKTrainModelleri.swift"
+SRV = UYG / "SK/Train/SKTrainServisi.swift"
+GRF = UYG / "SK/Train/SKTrainGrafigi.swift"
+PYS = UYG / "SK/Servis/SKPiyasaServisi.swift"
+HAM = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
+EN = UYG / "Localization/en.lproj/Localizable.strings"
+TR = UYG / "Localization/tr.lproj/Localizable.strings"
+ENV = KOK / "tools/numbers/istek_seli_envanter.tsv"
+PROBE = KOK / "tools/numbers/sk_p08_pozisyon_probe.swift"
+FIKSTUR = KOK / "tools/numbers/sk_p08_pozisyon_fikstur.json"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+# T2 — sunucunun sayıları (gorunurDurum · önizleme): istemci bunlara aritmetik işleç değdirmez.
+SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|kzNetP1x|ucretP1x|ucretTeminatYuzde|"
+                   r"teminatP1x|buyuklukP1x|acilisUcretiP1x|bakiyedenP1x|netP1x|teminattanP1x|tutarP1x|enYakinAtr|"
+                   r"olcekAtr|markPrice|oran|fiyat|deger|teminat)")
+
+
+def yorumsuz(k: str) -> str:
+    return re.sub(r"//[^\n]*", "", k)
+
+
+def dizesiz(k: str) -> str:
+    return re.sub(r'"(?:[^"\\]|\\.)*"', '""', yorumsuz(k))
+
+
+def probe() -> tuple[bool | None, str]:
+    mod = MOD.read_text(encoding="utf-8")
+    par = PAR.read_text(encoding="utf-8")
+    m_mod = re.search(r"// MARK: - tasfiye \(P08\).*?(?=// MARK: - )", mod, re.S)
+    m_ek = re.search(r"// MARK: - SKHamJSON · Train ekleri.*", mod, re.S)
+    m_saf = re.search(r"// P08-SAF:BAS\n(.*?)// P08-SAF:SON", par, re.S)
+    m_ham = re.search(r"\nenum SKHamJSON: Decodable \{.*?\n\}\n", HAM.read_text(encoding="utf-8"), re.S)
+    if not (m_mod and m_ek and m_saf and m_ham and PROBE.is_file() and FIKSTUR.is_file()):
+        return False, "kesit bulunamadı (P08 modelleri · SKHamJSON ekleri · P08-SAF · SKHamJSON · probe · fikstür)"
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="sk-p08-") as d:
+        kesit = Path(d) / "Kesit.swift"
+        kesit.write_text("import Foundation\n" + m_ham.group(0) + "\n" + m_ek.group(0) + "\n" + m_mod.group(0) + "\n"
+                         + m_saf.group(1), encoding="utf-8")
+        cikti = Path(d) / "probe"
+        try:
+            derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kesit), str(PROBE), "-o", str(cikti)],
+                                   capture_output=True, text=True, env=env, timeout=240)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            return None, f"derleyici çalışmadı: {e}"
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        kos = subprocess.run([str(cikti), str(FIKSTUR)], capture_output=True, text=True, timeout=60)
+    mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", kos.stdout)
+    if kos.returncode != 0 or not mm or mm.group(2) != "0" or int(mm.group(1)) < 85:
+        dusen = [l.strip() for l in kos.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"fikstür düştü (çıkış {kos.returncode}): " + ("; ".join(dusen[:4]) or kos.stdout[-200:])
+    return True, mm.group(1)
+
+
+def main() -> int:
+    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "D")}
+    try:
+        kal, par = KAL.read_text(encoding="utf-8"), PAR.read_text(encoding="utf-8")
+        srv, grf, pys = SRV.read_text(encoding="utf-8"), GRF.read_text(encoding="utf-8"), PYS.read_text(encoding="utf-8")
+        en, tr, env = EN.read_text(encoding="utf-8"), TR.read_text(encoding="utf-8"), ENV.read_text(encoding="utf-8")
+        sunucu = (ortak_kok() / "src/features/sk-train/kalip/tasfiye.ts").read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"🔴 P08 POZİSYON ölçülemedi: {e}")
+        return 1
+    # Saf çekirdeğin yerleşimi (oran/çentik/adım) D'de davranışla sınanır; T1/T2 çağıran kodu tarar.
+    kod = dizesiz(kal) + dizesiz(re.sub(r"// P08-SAF:BAS\n.*?// P08-SAF:SON", "", par, flags=re.S))
+
+    # T1 · seçenekler sabitten
+    for parca, neden in (
+        ('let tl = metin("TEMINATLAR").flatMap(SKP08Saf.teminatlar), let tv = tam("TEMINAT_VARSAYILAN"), tl.contains(tv),',
+         "teminatlar/varsayılan ders sabitinden değil"),
+        ('guard let sym = metin("SYM"), let lmin = tam("KALDIRAC_MIN"), let lmax = tam("KALDIRAC_MAX"),', "kaldıraç aralığı sabitten değil"),
+        ('let adim = tam("KALDIRAC_ADIM"), adim > 0, let lv = tam("KALDIRAC_VARSAYILAN"), lmin <= lv, lv <= lmax,',
+         "kaldıraç adımı/varsayılanı sabitten değil"),
+        ("let y = yon ?? .long, l = kaldirac ?? k.kaldiracVarsayilan, m = teminat ?? k.teminatVarsayilan",
+         "seçimsiz değerler varsayılan sabitten değil"),
+        ("SKSegmentSecici(ogeler: SKTrainTasfiyeYonu.allCases.map", "yön seçenekleri Server enum'undan değil"),
+        ("SKSegmentSecici(ogeler: teminatlar.map", "teminat çipleri sabitten değil"),
+    ):
+        if parca not in kal + par:
+            y["T1"].append(neden)
+    for desen, neden in (
+        (r"\[\s*50\s*,\s*100\s*,\s*250\s*\]", "gömülü teminat listesi"),
+        (r"\b1\s*\.\.\.\s*50\b|\b(?:in|min:)\s*1\s*,\s*(?:max:)?\s*50\b", "gömülü kaldıraç aralığı"),
+        (r"\bdeger:\s*25\b|\bkaldirac:\s*25\b|\bteminat:\s*100\b", "gömülü varsayılan"),
+    ):
+        if re.search(desen, kod):
+            y["T1"].append(neden)
+
+    # T2 · hesap yok
+    for m in re.finditer(r"(?:[-+*/]\s*(?:[\w$]+\.)*" + SUNUCU_SAYILARI + r"\b(?!\s*[:(])|\b(?:[\w$]+\.)+"
+                         + SUNUCU_SAYILARI + r"\s*[-+*/](?!>))", kod):
+        y["T2"].append(f"sunucu sayısına aritmetik: `{m.group(0).strip()}`")
+    if re.search(r"\.reduce\(|\bsum\b|\+=(?!\s*1\b)", kod):
+        y["T2"].append("toplama (`reduce` / `+=`) var")
+    if re.search(r"1\s*/\s*Double\(|\bMMR\b|\bmmr\b|1\s*-\s*1\s*/|\*\s*(?:k\.)?fee\b(?!\s*\*\s*10_000)", kod):
+        y["T2"].append("istemcide tasfiye/ücret formülü (1/L · MMR · FEE çarpımı)")
+    for parca, neden in (
+        ("SKSayi.bps(p * 100, dil: dil, hane: 2...2)", "yüzde biçimi tek biçimleyiciden değil (K6 Y3)"),
+        ("SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil), yuzde(teminatYuzde, dil: dil))",
+         "ücret satırı sunucunun ücreti + oranından değil"),
+        ("let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil", "K/Z sunucunun `kzNetP1x`inden değil"),
+        ("SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr, centikler: centikler)",
+         "gösterge sunucunun mesafe/bant/ölçeğinden değil"),
+        ("Capsule().fill(SKP08Sunum.renk(bant))", "bant rengi sunucunun `bant`ından değil"),
+    ):
+        if parca not in kal + par:
+            y["T2"].append(neden)
+
+    # T3 · gövdeler = Server
+    for parca, neden in (
+        ('["yon": .metin(yon.rawValue), "kaldirac": .sayi(Double(kaldirac)), "teminat": .sayi(Double(teminat))]', "açılış gövdesi"),
+        ('["islem": .metin("kaldirac"), "kaldirac": .sayi(Double(l))]', "kaldıraç gövdesi"),
+        ('static var kapatGovdesi: [String: SKHamJSON] { ["islem": .metin("kapat")] }', "kapat gövdesi"),
+        ("let h = await baglam.turAc(SKP08Saf.acilisGovdesi(yon: y, kaldirac: l, teminat: m))", "OPEN açılış gövdesiyle değil"),
+        ("kararHatasi = await baglam.kararVer(tur.id, SKP08Saf.kapatGovdesi)", "CLOSE kapat gövdesiyle değil"),
+        ("kararHatasi = await baglam.kararVer(tur.id, SKP08Saf.kaldiracGovdesi(l))", "kaydırıcı kaldıraç gövdesiyle değil"),
+    ):
+        if parca not in kal + par:
+            y["T3"].append(neden)
+    for parca, neden in (
+        (".object({ yon: z.enum(['long', 'short']), kaldirac: z.number().int(), teminat: z.number() })",
+         "Server `P08IstemciAcisSemasi` değişti — açılış gövdesi yeniden eşlenmeli"),
+        ("z.object({ islem: z.literal('kapat') }).strict(),", "Server kapat kararı değişti"),
+        ("z.object({ islem: z.literal('kaldirac'), kaldirac: z.number().int() }).strict(),", "Server kaldıraç kararı değişti"),
+    ):
+        if parca not in sunucu:
+            y["T3"].append(neden)
+
+    # T4 · OPEN kapısı + eşleşme + RED
+    for parca, neden in (
+        ("acik: bekleme == nil && !mesgul,", "OPEN kapısı `bekleme`ye bağlı değil"),
+        ("sebep: Self.sebep(bekleme),", "OPEN sebep satırı yok"),
+        ("let o = onizleme.flatMap { SKP08Saf.eslesir($0, yon: y, kaldirac: l, teminat: m) ? $0 : nil }", "bayat önizleme gösteriliyor"),
+        ("bekleme: SKP08Saf.acilisBeklemesi(o, saatOturuyor: saatOturuyor)", "kapı eşleşen önizlemeden değil"),
+        ("guard !mesgul, SKP08Saf.kaldiracGonderilir(kaldiracOnizleme, hedef: l, simdiki: g.kaldirac) else {", "RED'de karar gidiyor"),
+    ):
+        if parca not in kal + par:
+            y["T4"].append(neden)
+
+    # T5 · ara hâller
+    for parca, neden in (
+        ("let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)", "ara hâl sunucu saatiyle değil"),
+        ("let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle"),
+        ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor"),
+        ("let kilitli = mesgul || ara == .tasfiyeEdiliyor", "tasfiye beklerken / meşgulken kilit yok"),
+        ('? AppLocale.t("sk.train.p08.tasfiyeEdiliyor", value: "LIQUIDATING…")', "CLOSE «LIQUIDATING…» değil"),
+        ('if ara == .tasfiyeEdiliyor {\n            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.tasfiyeEdiliyorSatir",', "tasfiye satırı yok"),
+        ('if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t("sk.train.p08.fundingKaydi"', "funding bekleme satırı yok"),
+        ("adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "kaydırıcı ara hâlde/OFFLINE açık"),
+        ("renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
+        ("yukleniyor: mesgul, bas: ac)", "OPEN meşgul değil"),
+        ("if h == .saatOturuyor {\n            saatOturuyor = true", "saat başı 409 OPEN'ı bekletmiyor"),
+        ("try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false", "saat başı beklemesi süresiz"),
+        ('case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor', "409 SAAT_OTURUYOR ayrılmıyor"),
+        ('case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor', "409 FUNDING_BEKLIYOR ayrılmıyor"),
+    ):
+        if parca not in kal + par + srv:
+            y["T5"].append(neden)
+    i_ozel = srv.find('"SAAT_OTURUYOR": return .saatOturuyor')
+    i_genel = srv.find('case (409, "MARKET_OFFLINE"): return .fiyatYok')
+    if i_ozel < 0 or i_genel < 0 or i_ozel > i_genel:
+        y["T5"].append("genel MARKET_OFFLINE ara hâllerden önce eşleşiyor (OFFLINE der)")
+    if "MUM_GECIKME_MS" not in (ortak_kok() / "src/features/sk-train/mum.service.ts").read_text(encoding="utf-8"):
+        y["T5"].append("Server `MUM_GECIKME_MS` bulunamadı — `saatOturmaSn` aynası doğrulanamadı")
+
+    # T6 · ritim
+    for parca, neden in (
+        ("TazelemeAnahtari(tur: tur.id, etkin: gorunur && onde && baglam.okumaHatasi == nil)", "1 sn tazeleme ekran/ön/okuma hatasına bağlı değil"),
+        ("try? await Task.sleep(for: .seconds(SKP08Saf.pozisyonTazelemeSn))\n            if Task.isCancelled { return }\n            baglam.yenidenSor()",
+         "pozisyon açıkken 1 sn GET /sefer yok"),
+        ("KaydiriciAnahtari(tur: tur.id, surukleniyor: surukleniyor)", "kaydırıcı önizlemesi sürüklemeye bağlı değil"),
+        ("if let l = kaldiracTaslak, l != sorulan {", "kaydırıcı aynı değeri yeniden soruyor"),
+        ("let bekle = deneme == 0 ? SKP08Saf.kaydiriciOnizlemeSn : max(SKP08Saf.kaydiriciOnizlemeSn, IstekGeriCekilme.gecikme(",
+         "kaydırıcı önizlemesi ≤ 4/sn / geri çekilmeli değil"),
+        ("try? await Task.sleep(for: Self.onizlemeErtelemesi)", "açılış önizlemesi ertelemesiz"),
+        ("etkin: baglam.sefer.durum == .acik && gorunur && onde)) {", "açılış önizlemesi arka planda / ekran dışında"),
+        ("onde = true\n            // §3 ders 5: arka plandan dönünce yeniden okunur (K/Z · mesafe · funding).\n            baglam.yenidenSor()",
+         "öne dönünce yeniden okunmuyor"),
+        ("try await SKTrainServisi.ortak.tasfiyeAcilisOnizleme(", "açılış önizlemesi sunucunun ucundan değil"),
+        ("try await SKTrainServisi.ortak.tasfiyeKaldiracOnizleme(", "kaldıraç önizlemesi sunucunun ucundan değil"),
+    ):
+        if parca not in kal:
+            y["T6"].append(neden)
+    if kal.count("while !Task.isCancelled") != 2:
+        y["T6"].append("yoklama döngüsü sayısı 2 değil (envanter satırıyla eşleşmeli)")
+    if not re.search(r"^SK/Train/Kalip/SKKalipTasfiye\.swift\t2\tgeri-cekilmeli\t", env, re.M):
+        y["T6"].append("istek_seli envanterinde P08 satırı yok / sayı 2 değil")
+
+    # T7 · grafik perp mark
+    for parca, neden in (
+        ("kaynak: .perpMark(canli: g?.markFiyat))", "P08 grafiği perp mark kaynağıyla değil"),
+        ("SKTrainGrafigi(sembol: k.taban, aralik: SKTrainGrafikSunum.aralik(k.atrAraligi),", "grafik aralığı `ATR_ARALIK`tan değil (1h)"),
+        ('stil: .kesik, baslik: liq))', "LIQ çizgisi zarar kesik değil (KARAR 145)"),
+        ("SKTrainRolSunum.fiyatCizgisi(SKTrainRolSunum.seviyeCizgisi(.giris, g.giris))", "ENTRY ortak seviye rolünden değil"),
+    ):
+        if parca not in kal:
+            y["T7"].append(neden)
+    for parca, neden in (
+        ("    var kaynak: Kaynak = .spot\n", "`SKTrainGrafigi` varsayılanı spot değil (altı ders birebir)"),
+        ("guard !kaynak.perp, gorunur, yukluAnahtar == anahtar,", "perp kaynakta spot WS tiki uygulanıyor"),
+        ("? try await SKPiyasaServisi.ortak.markKlines(sembol: sembol, aralik: aralik, limit: mumSayisi)", "perp mumlar mark ucundan değil"),
+        ('+ (kaynak.perp ? "|perp" : "")', "perp/spot yükleme anahtarı ayrı değil"),
+        ("if !kaynak.perp { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi) }", "perp tik spot son noktaya yazılıyor"),
+        ("if !kaynak.perp, let son = yeni.last {", "perp mum spot son noktaya yazılıyor"),
+        (".onChange(of: kaynak.canliMark) { _, f in\n                guard kaynak.perp,", "perp canlı tik sunucunun mark'ından değil"),
+    ):
+        if parca not in grf:
+            y["T7"].append(neden)
+    if 'Endpoint(path: "/market/mark-klines", method: .GET' not in pys:
+        y["T7"].append("mark mum ucu `/market/mark-klines` değil (S-P08g)")
+    for diger in sorted((UYG / "SK/Train/Kalip").glob("SKKalip*.swift")):
+        if diger.name != KAL.name and "kaynak: .perpMark" in diger.read_text(encoding="utf-8"):
+            y["T7"].append(f"{diger.name} perp kaynak kullanıyor (yalnız P08)")
+
+    # T8 · sözlük
+    kullanilan = dict(re.findall(r'AppLocale\.t\("(sk\.train\.p08\.\w+)",\s*value: "((?:[^"\\]|\\.)*)"\)', kal + par))
+    kullanilan.update(re.findall(r'\("(sk\.train\.p08\.\w+)", "((?:[^"\\]|\\.)*)"\)', srv))
+    for a, deger in sorted(kullanilan.items()):
+        me = re.search(rf'^"{re.escape(a)}" = "((?:[^"\\]|\\.)*)";', en, re.M)
+        if not me:
+            y["T8"].append(f"{a} EN'de yok")
+        elif me.group(1) != deger:
+            y["T8"].append(f"{a} EN «{me.group(1)}» ≠ kod «{deger}»")
+        if not re.search(rf'^"{re.escape(a)}" = "', tr, re.M):
+            y["T8"].append(f"{a} TR'de yok")
+    if len(kullanilan) < 29:
+        y["T8"].append(f"anahtar sayısı {len(kullanilan)} < 29")
+    for ad, k in (("EN", en), ("TR", tr)):
+        if not re.search(r"/\* P08-PLAN §3 I-P08a[^\n]*TR Onay 208[^\n]*\*/\n\"sk\.train\.p08\.", k):
+            y["T8"].append(f"{ad} bloğu Onay 208 notuyla başlamıyor")
+
+    # T9 · canlı rozet
+    if ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon, onizleme: onizleme)" not in kal:
+        y["T9"].append("kalıp canlı durumu (perp) oynatıcıya bildirilmiyor")
+
+    # D · saf çekirdek + DTO (swiftc)
+    gecti, notu = probe()
+    if gecti is None:
+        y["D"].append(f"ÖLÇÜLEMEDİ: {notu}")
+    elif not gecti:
+        y["D"].append(notu)
+
+    kirmizi = [f"   · {k} · {m}" for k, v in y.items() for m in v]
+    if kirmizi:
+        print("🔴 P08 POZİSYON (I-P08a)")
+        print("\n".join(kirmizi))
+        return 1
+    print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
+          f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · "
+          f"D {notu} iddia")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

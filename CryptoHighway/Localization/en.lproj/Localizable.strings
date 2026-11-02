@@ -5437,6 +5437,37 @@
 "sk.train.p07.karne.izTahmin" = "guess";
 "sk.train.p07.karne.izGercek" = "fill";
 "sk.train.p07.karne.toplamPuan" = "TOTAL SCORE";
+
+/* P08-PLAN §3 I-P08a — tasfiye pozisyon kutusu + pozisyon satırı + gösterge + kaldıraç kaydırıcısı + dört ara hâl (pilot P08-T004 :262-343 baytları; «ÇEVRİMDIŞI: … AÇ bekliyor.», «Saatlik mum oturuyor…», «TASFİYE EDİLİYOR…» (§3 ders 4), «Fonlama anı geçti…», «MARK FİYATI», «ATR durdu…», «sıradakine», kısıldı L' ve %@ ATR biçimi pilot dışı): TR Onay 208 BEKLİYOR (orkestra 938ef051) */
+"sk.train.p08.ac" = "OPEN %1$@ %2$@";
+"sk.train.p08.akisYok" = "Price feed offline. Distance paused.";
+"sk.train.p08.atr" = "ATR %1$@ · %2$@";
+"sk.train.p08.atrBirim" = "%@ ATR";
+"sk.train.p08.atrKesik" = "ATR paused: an hourly candle is missing.";
+"sk.train.p08.boyutSabit" = "Size stays. Margin moves in or out.";
+"sk.train.p08.buyukluk" = "SIZE";
+"sk.train.p08.cevrimdisi" = "OFFLINE: no live price, OPEN waits.";
+"sk.train.p08.fundingKaydi" = "Funding time passed. Waiting for the record…";
+"sk.train.p08.fundingSonraki" = "%1$@ · next in %2$@";
+"sk.train.p08.izole" = "ISOLATED";
+"sk.train.p08.kaldirac" = "LEVERAGE";
+"sk.train.p08.kapat" = "CLOSE POSITION";
+"sk.train.p08.kisildi" = "Not enough VIRTUAL $ to go lower: %@.";
+"sk.train.p08.liq" = "LIQ";
+"sk.train.p08.mark" = "MARK PRICE";
+"sk.train.p08.olcekUcu" = "%@+ ATR";
+"sk.train.p08.red" = "That leverage would liquidate you now.";
+"sk.train.p08.saatOturuyor" = "The hourly candle is settling. OPEN in a few seconds.";
+"sk.train.p08.son" = "%@ · LAST";
+"sk.train.p08.tasfiyeEdiliyor" = "LIQUIDATING…";
+"sk.train.p08.tasfiyeEdiliyorSatir" = "Mark price crossed your line. The exchange is closing it.";
+"sk.train.p08.tasfiyeye" = "TO LIQUIDATION";
+"sk.train.p08.teminat" = "MARGIN";
+"sk.train.p08.ucretOrani" = "%@ · %@ of margin";
+"sk.train.p08.uyari" = "Liquidation is under one hourly range away.";
+"sk.train.p08.yeniPozisyon" = "NEW POSITION";
+"sk.train.p08.yetersiz" = "NOT ENOUGH VIRTUAL $";
+"sk.train.p08.yok" = "NONE";
 "sk.train.kart.yayma.1d" = "%@ DAYS · 1 SLICE A DAY";
 "sk.train.kart.yayma.1h" = "%@ HOURS · 1 SLICE AN HOUR";
 "sk.train.kart.yayma.1m" = "%@ MINUTES · 1 SLICE A MINUTE";

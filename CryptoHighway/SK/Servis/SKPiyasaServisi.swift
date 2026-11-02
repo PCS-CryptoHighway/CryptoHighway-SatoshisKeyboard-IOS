@@ -668,6 +668,18 @@ final class SKPiyasaServisi {
         return y.data.candles
     }
 
+    /// S-P08g · `GET /market/mark-klines?symbol&interval&limit` — USDⓈ-M perp MARK mumları (P08: tasfiye tetiği
+    /// mark, KARAR 40; LIQ çizgisi spot mumun üstüne çizilmez — P08-PLAN §4 S3). Zarf spot uçla aynı biçim
+    /// (`candles`, hacim 0); kaynak yoksa 503 `MARK_KLINES_OFFLINE` (veri uydurulmaz).
+    func markKlines(sembol: String, aralik: String, limit: Int) async throws -> [SKKlineMumDTO] {
+        let y: SKKlinesYanitiDTO = try await istek(
+            Endpoint(path: "/market/mark-klines", method: .GET, queryItems: [URLQueryItem(name: "symbol", value: sembol),
+                                                                              URLQueryItem(name: "interval", value: aralik),
+                                                                              URLQueryItem(name: "limit", value: String(limit))]),
+            govde: Optional<EmptyRequestBody>.none)
+        return y.data.candles
+    }
+
     // ── Ortak ───────────────────────────────────────────────────────────
 
     private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?) async throws -> C {

@@ -96,8 +96,10 @@ TERIM = set("""
 long short pnl upnl sim usdt usd paxg coin crypto blockchain trading stop loss take
 profit mark trail trailing ticker bonding curve pumping dumping anti sniper
 unrealized drop tier slot set combo ltpi mtpi platform solo premium ultra market
-tp sl vested
+tp sl vested atr
 """.split())
+# `atr` (iOS sk-p08a, 2026-11-02): gösterge adı Average True Range — ders içeriğinin onaylı TR metni de «ATR» der
+# (`p08.json` TR `nasilCalisir` «ATR: bir saatlik mark mumunun ortalama aralığı.»; P02/P04 TR «%@ ATR» emsali).
 # `tp sl` (iOS 4. dalga, 2026-10-08): KARAR 58 (c) — dar etiket ve grafik çizgisi
 # TP · SL · TRAIL iki dilde aynı; uzun ad KÂR AL · ZARAR DURDUR ayrı anahtarda.
 # `vested` (iOS 6. dalga, 2026-10-08): KARAR 57 (c) — rozet TR'de de VESTED

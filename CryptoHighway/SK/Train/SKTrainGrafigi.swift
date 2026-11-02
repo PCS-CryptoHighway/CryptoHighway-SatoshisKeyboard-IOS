@@ -86,8 +86,25 @@ struct SKTrainGrafigi: View {
     var mumSayisi: Int = SKTrainGrafigi.mumSayisi
     /// S1 (P06-PLAN §4): koşu grafiği sunucunun başlangıç anından (`klines(startTime)`); `nil` = son `mumSayisi` mum (beş ders).
     var baslangicMs: Int? = nil
+    /// I-P08a (P08-PLAN §4 S3): mum kaynağı. `.spot` (bugünkü, altı ders birebir: `/market/klines` + spot WS tiki) ·
+    /// `.perpMark` (P08: `/market/mark-klines`; canlı tik spot WS'ten DEĞİL, çağıranın verdiği sunucu mark'ından —
+    /// `gorunurDurum.markFiyat`). Spot ile perp karışmaz: perp kaynakta spot tik hiç uygulanmaz.
+    var kaynak: Kaynak = .spot
 
     enum Seri: Equatable { case mum, cizgi }
+    enum Kaynak: Equatable {
+        case spot
+        case perpMark(canli: Double?)
+
+        var perp: Bool {
+            if case .perpMark = self { return true }
+            return false
+        }
+        var canliMark: Double? {
+            if case .perpMark(let c) = self { return c }
+            return nil
+        }
+    }
 
     @State private var mumlar: [Candle] = []
     @State private var gorunur = false
@@ -121,7 +138,9 @@ struct SKTrainGrafigi: View {
     static let zamanEkseniPayi: CGFloat = normalizeHeight(32)
 
     private var etkin: Bool { gorunur && onde }
-    private var anahtar: String { "\(sembol)|\(aralik ?? "")|\(baslangicMs.map(String.init) ?? "")" }
+    private var anahtar: String {
+        "\(sembol)|\(aralik ?? "")|\(baslangicMs.map(String.init) ?? "")" + (kaynak.perp ? "|perp" : "")
+    }
     private var aktifCevirici: SKGrafikCevirici { cevirici ?? kendiCevirici }
     /// Brif 549 (canlı pencere 22:47 · P03 sekme geçişi): sembol değiştiği renderda `mumlar` hâlâ ESKİ sembolündür;
     /// `TradingChart` keyChanged'i eski mumlarla `setData` yapıp yeni sembolü «yüklendi» sayıyordu → yeni mumlar aynı
@@ -179,8 +198,14 @@ struct SKTrainGrafigi: View {
             }
             .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
                 .throttle(for: .seconds(SKFiyatGrafigi.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
-                guard gorunur, yukluAnahtar == anahtar, let sn = aralik.flatMap(SKTrainGrafikSunum.aralikSaniye) else { return }
+                guard !kaynak.perp, gorunur, yukluAnahtar == anahtar, let sn = aralik.flatMap(SKTrainGrafikSunum.aralikSaniye) else { return }
                 guard let f = fiyatlar.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == sembol })?.value, f > 0 else { return }
+                tikUygula(f, aralikSn: sn)
+            }
+            // I-P08a: perp kaynakta canlı tik sunucunun mark'ı (çağıran `gorunurDurum` tazelendikçe verir).
+            .onChange(of: kaynak.canliMark) { _, f in
+                guard kaynak.perp, gorunur, yukluAnahtar == anahtar, let f, f > 0,
+                      let sn = aralik.flatMap(SKTrainGrafikSunum.aralikSaniye) else { return }
                 tikUygula(f, aralikSn: sn)
             }
     }
@@ -312,7 +337,9 @@ struct SKTrainGrafigi: View {
         }
         let istenen = anahtar
         do {
-            let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: mumSayisi, baslangicMs: baslangicMs)
+            let ham = kaynak.perp
+                ? try await SKPiyasaServisi.ortak.markKlines(sembol: sembol, aralik: aralik, limit: mumSayisi)
+                : try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: aralik, limit: mumSayisi, baslangicMs: baslangicMs)
             let yeni: [Candle] = ham.compactMap { m in
                 guard let s = SKTrainGrafikSunum.mum(acilisMs: m.openTime, open: m.open, high: m.high, low: m.low,
                                                      close: m.close, hacim: m.volume, kapanisMs: m.closeTime) else { return nil }
@@ -323,7 +350,8 @@ struct SKTrainGrafigi: View {
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
             if !yeni.isEmpty || yukluAnahtar != anahtar { mumlar = yeni }
             yukluAnahtar = anahtar
-            if let son = yeni.last {
+            // I-P08a: perp mark fiyatı spot «son görülen» kaydına yazılmaz (terminal/katman spot okur; birimler karışmaz).
+            if !kaynak.perp, let son = yeni.last {
                 // Oluşan mumun kapanış anı gelecekte olabilir → son GÖRÜLEN an şimdi değil, kaynağınki.
                 SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close,
                                            an: min(son.closeTime, Date().timeIntervalSince1970))
@@ -341,7 +369,7 @@ struct SKTrainGrafigi: View {
 
     private func tikUygula(_ fiyat: Double, aralikSn: Double) {
         let simdi = Date().timeIntervalSince1970
-        SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)
+        if !kaynak.perp { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi) }
         let son = mumlar.last.map {
             SKTrainGrafikSunum.Mum(acilis: $0.openTime, open: $0.open, high: $0.high, low: $0.low, close: $0.close,
                                    hacim: $0.volume, kapanis: $0.closeTime)

@@ -992,6 +992,216 @@ struct SKTrainLikiditeOnizlemeDTO: Decodable, Equatable {
     let pariteler: [Parite]
 }
 
+// MARK: - tasfiye (P08) · I-P08a ← Server S-P08
+
+/// Pozisyon yönü (Server `P08Yon`).
+enum SKTrainTasfiyeYonu: String, Equatable, CaseIterable {
+    case long
+    case short
+}
+
+/// Gösterge bandı (S-P08 (a) `bant`): sunucu `MINT_ATR` / `UYARI_ATR` eşikleriyle seçer — ≥ 3 ATR veri, 1–3 amber,
+/// < 1 zarar. İstemci eşik karşılaştırmaz, yalnız rol rengini çizer (yeni renk rolü yok, P08-PLAN §2).
+enum SKTrainTasfiyeBandi: String, Equatable {
+    case veri
+    case amber
+    case zarar
+}
+
+/// Çizgiye uzaklık (Server `mesafe` → `{yuzde, atr}`; mark'tan). ATR yoksa `atr` nil.
+struct SKTrainTasfiyeMesafesi: Equatable {
+    let yuzde: Double
+    let atr: Double?
+
+    init?(_ h: SKHamJSON) {
+        guard let y = h["yuzde"].sayi, y.isFinite else { return nil }
+        yuzde = y
+        atr = h["atr"].sayi
+    }
+}
+
+/// `atr {deger, kesik}` — 1h mark ATR; toplanamayan saat varsa sunucu dondurur ve `kesik` söyler (uydurma mum yok).
+struct SKTrainTasfiyeAtr: Equatable {
+    let deger: Double
+    let kesik: Bool
+
+    init?(_ h: SKHamJSON) {
+        guard let d = h["deger"].sayi, d > 0, case .mantik(let k) = h["kesik"] else { return nil }
+        deger = d
+        kesik = k
+    }
+}
+
+/// Funding defter satırı (Server `FundingSatiri`; dolum değil, ücret yok — KARAR 41).
+struct SKTrainTasfiyeFundingSatiri: Equatable {
+    let anMs: Double
+    let oran: Double
+    let markPrice: Double
+    let tutarP1x: Int
+    let teminattanP1x: Int
+
+    init?(_ h: SKHamJSON) {
+        guard let a = h["anMs"].sayi, let o = h["oran"].sayi, let m = h["markPrice"].sayi,
+              let t = h["tutarP1x"].sayi.flatMap({ Int(exactly: $0) }),
+              let tm = h["teminattanP1x"].sayi.flatMap({ Int(exactly: $0) }) else { return nil }
+        anMs = a; oran = o; markPrice = m; tutarP1x = t; teminattanP1x = tm
+    }
+}
+
+/// `funding {netP1x, teminattanP1x, satirlar, sonrakiMs}` — sıradaki an borsanın ilanı (sunucu saati).
+struct SKTrainTasfiyeFunding: Equatable {
+    let netP1x: Int
+    let teminattanP1x: Int
+    let satirlar: [SKTrainTasfiyeFundingSatiri]
+    let sonrakiMs: Double?
+
+    init?(_ h: SKHamJSON) {
+        guard let n = h["netP1x"].sayi.flatMap({ Int(exactly: $0) }),
+              let t = h["teminattanP1x"].sayi.flatMap({ Int(exactly: $0) }) else { return nil }
+        var satirlar: [SKTrainTasfiyeFundingSatiri] = []
+        for x in h["satirlar"].dizi {
+            guard let s = SKTrainTasfiyeFundingSatiri(x) else { return nil }
+            satirlar.append(s)
+        }
+        netP1x = n; teminattanP1x = t; self.satirlar = satirlar
+        sonrakiMs = h["sonrakiMs"].sayi
+    }
+}
+
+/// `TasfiyeGorunurDurumSemasi` (S-P08 (a)) — `TurDto.gorunurDurum`, kalıp tasfiye (pilot kare 1–3, açık pozisyon).
+/// İSKELET (çizgi, kaldıraç, teminat, giriş, funding) her zaman dolu; CANLI alanlar (`markFiyat` · `sonIslem` ·
+/// `mesafe` · `bant` · `uyari` · `kzNetP1x` · `ucretP1x` · `ucretTeminatYuzde`) perp son işlem + mark yoksa `nil` →
+/// OFFLINE «Fiyat akışı yok» (KARAR 97). Her sayı sunucunun (KARAR 61 · T1): istemci mesafe, ücret, K/Z hesaplamaz.
+/// I-P08a fikstür aşaması: ham JSON'dan çözülür; S-P08 inince alan adları Zod ile birebir bağlanır (T9).
+struct SKTrainTasfiyeGorunurDurumu: Equatable {
+    let yon: SKTrainTasfiyeYonu
+    let giris: Double
+    let adet: Double
+    let kaldirac: Int
+    let teminatP1x: Int
+    let buyuklukP1x: Int
+    let tasfiyeFiyati: Double
+    let markAcilis: Double
+    let olcekAtr: Double
+    let atr: SKTrainTasfiyeAtr?
+    let uyarildi: Bool
+    let enYakinAtr: Double?
+    let ogrenildi: Bool
+    /// Mark çizgiyi geçti, kapanış sunucunun işleyicisinde (§3 ders 4 · «LIQUIDATING…»).
+    let tasfiyeBekliyor: Bool
+    let funding: SKTrainTasfiyeFunding
+    let markFiyat: Double?
+    let sonIslem: Double?
+    let mesafe: SKTrainTasfiyeMesafesi?
+    let bant: SKTrainTasfiyeBandi?
+    let uyari: Bool?
+    let kzNetP1x: Int?
+    let ucretP1x: Int?
+    let ucretTeminatYuzde: Double?
+
+    /// Canlı alanların hepsi geldi mi (biri eksikse satır OFFLINE; yarım canlı yok).
+    var canliVar: Bool {
+        markFiyat != nil && sonIslem != nil && mesafe != nil && bant != nil && uyari != nil && kzNetP1x != nil
+            && ucretP1x != nil && ucretTeminatYuzde != nil
+    }
+
+    init?(_ g: [String: SKHamJSON]?) {
+        guard let g else { return nil }
+        let h = SKHamJSON.nesne(g)
+        func tam(_ a: String) -> Int? { h[a].sayi.flatMap { Int(exactly: $0) } }
+        func mantik(_ a: String) -> Bool? {
+            if case .mantik(let b) = h[a] { return b }
+            return nil
+        }
+        guard case .metin(let y) = h["yon"], let yon = SKTrainTasfiyeYonu(rawValue: y),
+              let giris = h["giris"].sayi, giris > 0, let adet = h["adet"].sayi, adet > 0,
+              let kaldirac = tam("kaldirac"), let teminat = tam("teminatP1x"), let buyukluk = tam("buyuklukP1x"),
+              let tasfiye = h["tasfiyeFiyati"].sayi, tasfiye >= 0, let markAcilis = h["markAcilis"].sayi,
+              let olcek = h["olcekAtr"].sayi, olcek > 0,
+              let uyarildi = mantik("uyarildi"), let ogrenildi = mantik("ogrenildi"),
+              let bekliyor = mantik("tasfiyeBekliyor"), let funding = SKTrainTasfiyeFunding(h["funding"]) else { return nil }
+        self.yon = yon; self.giris = giris; self.adet = adet; self.kaldirac = kaldirac
+        teminatP1x = teminat; buyuklukP1x = buyukluk; tasfiyeFiyati = tasfiye; self.markAcilis = markAcilis
+        olcekAtr = olcek; atr = SKTrainTasfiyeAtr(h["atr"]); self.uyarildi = uyarildi
+        enYakinAtr = h["enYakinAtr"].sayi; self.ogrenildi = ogrenildi; tasfiyeBekliyor = bekliyor; self.funding = funding
+        markFiyat = h["markFiyat"].sayi; sonIslem = h["sonIslem"].sayi; mesafe = SKTrainTasfiyeMesafesi(h["mesafe"])
+        if case .metin(let b) = h["bant"] { bant = SKTrainTasfiyeBandi(rawValue: b) } else { bant = nil }
+        uyari = mantik("uyari"); kzNetP1x = tam("kzNetP1x"); ucretP1x = tam("ucretP1x")
+        ucretTeminatYuzde = h["ucretTeminatYuzde"].sayi
+    }
+}
+
+/// `TasfiyeOnizlemeSemasi` (S-P08 (b), `GET /sefer/:id/onizleme`) — iki dal. Sayılar kalıbın kendi fonksiyonlarından
+/// (`tasfiyeFiyati` · `mesafe` · kaldıraç değişimi yolu); istemci formül taşımaz (T1). Çözülemezse `nil`.
+enum SKTrainTasfiyeOnizlemesi: Equatable {
+    /// Açılış dalı `?yon&kaldirac&teminat` (pozisyon yokken; pilot LIQ önizleme satırı + SIZE + FEE).
+    struct Acilis: Equatable {
+        let yon: SKTrainTasfiyeYonu
+        let kaldirac: Int
+        let teminat: Double
+        /// Perp son işlem (açılış dolumunun fiyatı); `nil` = canlı yok → OPEN bekler (KARAR 97).
+        let fiyat: Double?
+        /// 1x LONG'da 0 (tasfiye olmaz → «NONE»); canlı yoksa `nil`.
+        let tasfiyeFiyati: Double?
+        let buyuklukP1x: Int
+        let adet: Double?
+        let acilisUcretiP1x: Int
+        let ucretTeminatYuzde: Double
+        let mesafe: SKTrainTasfiyeMesafesi?
+        let bant: SKTrainTasfiyeBandi?
+        let atr: SKTrainTasfiyeAtr?
+        /// Bakiye teminat + açılış ücretine yetiyor mu (pilot `bal ≥ M + fo`).
+        let bakiyeYeter: Bool
+    }
+    /// Kaldıraç dalı `?kaldirac` (açık pozisyonda; pilot `changeLev`): N sabit, teminat taşınır.
+    struct Kaldirac: Equatable {
+        let istenen: Int
+        /// Gerçek L' — bakiye yetmezse sunucu kısar (`kisildi`).
+        let kaldirac: Int
+        let kisildi: Bool
+        /// Yeni çizgi şimdiki fiyatı geçiyor: «seni hemen tasfiye eder», pozisyon değişmez.
+        let red: Bool
+        let tasfiyeFiyati: Double
+        let teminatP1x: Int
+        /// Bakiyeden çekilen (+) / bakiyeye dönen (−) teminat.
+        let bakiyedenP1x: Int
+        let mesafe: SKTrainTasfiyeMesafesi?
+        let bant: SKTrainTasfiyeBandi?
+    }
+    case acilis(Acilis)
+    case kaldirac(Kaldirac)
+
+    init?(_ h: SKHamJSON) {
+        func tam(_ a: String) -> Int? { h[a].sayi.flatMap { Int(exactly: $0) } }
+        func mantik(_ a: String) -> Bool? {
+            if case .mantik(let b) = h[a] { return b }
+            return nil
+        }
+        func bant() -> SKTrainTasfiyeBandi? {
+            if case .metin(let b) = h["bant"] { return SKTrainTasfiyeBandi(rawValue: b) }
+            return nil
+        }
+        guard case .metin("tasfiye") = h["kalip"], case .metin(let dal) = h["dal"] else { return nil }
+        switch dal {
+        case "acilis":
+            guard case .metin(let y) = h["yon"], let yon = SKTrainTasfiyeYonu(rawValue: y), let l = tam("kaldirac"),
+                  let m = h["teminat"].sayi, let n = tam("buyuklukP1x"), let u = tam("acilisUcretiP1x"),
+                  let uy = h["ucretTeminatYuzde"].sayi, let yeter = mantik("bakiyeYeter") else { return nil }
+            self = .acilis(Acilis(yon: yon, kaldirac: l, teminat: m, fiyat: h["fiyat"].sayi, tasfiyeFiyati: h["tasfiyeFiyati"].sayi,
+                                  buyuklukP1x: n, adet: h["adet"].sayi, acilisUcretiP1x: u, ucretTeminatYuzde: uy,
+                                  mesafe: SKTrainTasfiyeMesafesi(h["mesafe"]), bant: bant(), atr: SKTrainTasfiyeAtr(h["atr"]),
+                                  bakiyeYeter: yeter))
+        case "kaldirac":
+            guard let i = tam("istenen"), let l = tam("kaldirac"), let k = mantik("kisildi"), let r = mantik("red"),
+                  let t = h["tasfiyeFiyati"].sayi, let m = tam("teminatP1x"), let b = tam("bakiyedenP1x") else { return nil }
+            self = .kaldirac(Kaldirac(istenen: i, kaldirac: l, kisildi: k, red: r, tasfiyeFiyati: t, teminatP1x: m,
+                                      bakiyedenP1x: b, mesafe: SKTrainTasfiyeMesafesi(h["mesafe"]), bant: bant()))
+        default:
+            return nil
+        }
+    }
+}
+
 // MARK: - Sinyal (P02)
 
 /// `SinyalDtoSemasi`.
