@@ -58,10 +58,8 @@ CIP = {"sk.m3.piyasa.grafik.1sa": "1SA", "sk.m3.piyasa.grafik.5dk": "5DK"}
 # `train:ikiplan.gun`); iOS kendi baytını yazamaz. Server dilimi KARAR 58 d düzeltmesini yazıp ayna
 # taşıyana dek BUGÜNKÜ bayt birebir burada bekler; değer değişirse satır BAYAT (🔴) → sil.
 # Beklenen Server baytı: «1SA» · «%1$@ gün %2$@» (Onay adayı, KUYRUK-549).
-SERVER_BEKLIYOR = {
-    "sk.m3.piyasa.grafik.1sa": "1S",
-    "sk.train.ikiplan.gun": "%1$@g %2$@",
-}
+# 2026-11-02 · Server e59fa696 KARAR 58 d düzeltmesini yazdı, ayna taşıdı («1SA» · «%1$@ gün %2$@») → bekleyiş boşaldı.
+SERVER_BEKLIYOR: dict[str, str] = {}
 
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 TEK_HARF = re.compile(r'(?:(?<![^\W_])(?<!%)\d+(?:[.,]\d+)?|%(?:\d+\$)?(?:ll|l)?[d@i]|\{\{\w+\}\})'

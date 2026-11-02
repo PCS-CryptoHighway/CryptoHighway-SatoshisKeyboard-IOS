@@ -63,7 +63,8 @@ DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "K", "S", "R", "V1")
 # Z2 (d1): Server kataloğunda doğması beklenen anahtar — satır gerçek gold + anahtar birlikteyken çizilir. Server'da
 # yokken iOS'ta da yok (uydurma söz yok); Server'da doğunca EN+TR aynası zorunlu (normal S kuralı).
-BEKLEYEN = {"sk.train.p09.seriSatiri", "sk.train.durum.suresiDoldu", "sk.train.p09.sure.kapandi"}
+# 2026-11-02 · Server e59fa696 aynası üçünü taşıdı → küme boş (kural yerinde).
+BEKLEYEN: set[str] = set()
 DURUMLAR = {"bos", "tek-sure", "seri", "void", "ikinci-acik", "ucuncu-void"}
 
 
