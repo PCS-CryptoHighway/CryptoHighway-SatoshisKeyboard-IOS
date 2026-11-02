@@ -109,6 +109,10 @@ struct SKKarne: View {
                     if tur.kalip == .likidite {
                         SKP07TurDefteri(tur: tur, sefer: sefer, sabitler: ders?.sabitler ?? [:])
                     }
+                    // I-P08b: kapanan pozisyonun kartı (pilot P08 kare 5) brüt/ücret/funding/net'in üstünde.
+                    if tur.kalip == .tasfiye {
+                        SKP08SonKapanis(tur: tur, ucretOrani: ders?.sabitler["FEE"]?.deger.sayi)
+                    }
                     SKTurSonucu(tur: tur, net: net)
                     Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 }
@@ -177,7 +181,8 @@ struct SKTurSonucu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            if let brut = tur.sonuc?.p1x("brutP1x") {
+            // I-P08b: P08 tasfiyesinde brüt = kartın PRICE LOSS satırı (aynı sayı) — ikinci kez yazılmaz.
+            if let brut = tur.sonuc?.p1x("brutP1x"), tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {
                 SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
                               deger: SKTrainPara.pnl(brut), renk: SKTrainPara.renk(brut))
             }

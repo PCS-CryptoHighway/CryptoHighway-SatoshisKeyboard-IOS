@@ -1319,6 +1319,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     #     Blok 534-d6: oynatıcı ms'yi ham geçer; ROUND_MS/FLAG_MS çevrimi `SKDefterSunum.nedenMetni`de (`ms / 1000`).
     SURE = (("SKDefterSunum.swift", "SKM3Bicim.gecen(ms / 1000)", "ms"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(ms / 1000)", "ms"),
             ("SKKarne.swift", "SKM3Bicim.gecen($0 / 1000)", "ms"),  # I-P07b: `SKCumleBicimi`nin `sure` kapanışı (değer ms)
+            ("SKP08Karnesi.swift", "SKM3Bicim.gecen($0 / 1000)", "ms"),  # I-P08b: kapanışın `sureMs`i (Server `kapanisAdimi`)
             ("SKDefterSunum.swift", "sureS.map(SKM3Bicim.gecen)", "s"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(delayS)", "s"),
             ("SKKalipKarnesi.swift", 'k.n("delay").map(SKM3Bicim.gecen)', "s"),
             ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),

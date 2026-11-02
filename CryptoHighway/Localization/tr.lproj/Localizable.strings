@@ -5293,6 +5293,14 @@
 "sk.train.p08.yeniPozisyon" = "YENİ POZİSYON";
 "sk.train.p08.yetersiz" = "SANAL $ YETMİYOR";
 "sk.train.p08.yok" = "YOK";
+// I-P08b (P08-PLAN §3 · pilot P08-T004 kare 5 `resultHTML`, 2026-11-02): son kapanış dökümü + karne POSITIONS. TR Onay 209 BEKLİYOR.
+"sk.train.p08.karne.fiyatKaybi" = "FİYAT KAYBI";
+"sk.train.p08.karne.cikisUcreti" = "ÇIKIŞ ÜCRETİ";
+"sk.train.p08.karne.kalanBakim" = "KALAN BAKIM";
+"sk.train.p08.karne.teminat" = "= TEMİNAT";
+"sk.train.p08.karne.acilisUcreti" = "AÇILIŞ ÜCRETİ";
+"sk.train.p08.karne.acilistaAtr" = "AÇILIŞTA ATR · %@";
+"sk.train.p08.karne.pozisyon" = "POZİSYON";
 "sk.train.kart.yayma.1d" = "%@ GÜN · GÜNDE 1 PARÇA";
 "sk.train.kart.yayma.1h" = "%@ SAAT · SAATTE 1 PARÇA";
 "sk.train.kart.yayma.1m" = "%@ DAKİKA · DAKİKADA 1 PARÇA";

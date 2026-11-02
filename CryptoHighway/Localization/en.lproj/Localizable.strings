@@ -5461,6 +5461,14 @@
 "sk.train.p08.yeniPozisyon" = "NEW POSITION";
 "sk.train.p08.yetersiz" = "NOT ENOUGH VIRTUAL $";
 "sk.train.p08.yok" = "NONE";
+// I-P08b (P08-PLAN §3 · pilot P08-T004 kare 5 `resultHTML`, 2026-11-02): son kapanış dökümü + karne POSITIONS. TR Onay 209 BEKLİYOR.
+"sk.train.p08.karne.fiyatKaybi" = "PRICE LOSS";
+"sk.train.p08.karne.cikisUcreti" = "EXIT FEE";
+"sk.train.p08.karne.kalanBakim" = "MAINTENANCE LEFT";
+"sk.train.p08.karne.teminat" = "= MARGIN";
+"sk.train.p08.karne.acilisUcreti" = "OPEN FEE";
+"sk.train.p08.karne.acilistaAtr" = "ATR AT OPEN · %@";
+"sk.train.p08.karne.pozisyon" = "POSITIONS";
 "sk.train.kart.yayma.1d" = "%@ DAYS · 1 SLICE A DAY";
 "sk.train.kart.yayma.1h" = "%@ HOURS · 1 SLICE AN HOUR";
 "sk.train.kart.yayma.1m" = "%@ MINUTES · 1 SLICE A MINUTE";

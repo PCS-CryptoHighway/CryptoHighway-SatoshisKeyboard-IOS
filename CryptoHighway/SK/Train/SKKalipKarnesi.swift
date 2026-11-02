@@ -30,6 +30,8 @@
 //   · P06 «İki plan» (`SKIkiPlanKarnesi`, P06-Y012 kare 4 :550-603, I-P06b): `SKP06Karnesi.swift`.
 //   · P07 TOTAL SCORE (`likiditeEki.karne` `puanToplam` · `puanTavani`, I-P07b): `SKP07Karnesi.swift`; kapanan turun
 //     defteri (pilot P07-A017 kare 3/4) `SKKarne` tur bölümünde (`SKP07TurDefteri`, P04 `SKBolgeKarnesi` emsali).
+//   · P08 POSITIONS + iflas rozeti (`tasfiyeKarnesi`, I-P08b): `SKP08Karnesi.swift`; son kapanış kartı (pilot P08-T004
+//     kare 5) `SKKarne` tur bölümünde (`SKP08SonKapanis`).
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -61,12 +63,14 @@ struct SKKalipKarnesi: View {
         case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)
         // I-P07b (P07-PLAN §3): toplam puan `SKP07Karnesi.swift`; tur defteri (kare 3/4) `SKKarne`nin tur bölümünde.
         case "P07": SKP07Karnesi(karne: karne)
+        // I-P08b (P08-PLAN §3): POSITIONS · IFLAS `SKP08Karnesi.swift`; son kapanış kartı (kare 5) `SKKarne` tur bölümünde.
+        case "P08": SKP08Karnesi(karne: karne)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

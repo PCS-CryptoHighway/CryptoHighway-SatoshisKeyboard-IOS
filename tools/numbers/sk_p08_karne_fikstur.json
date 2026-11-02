@@ -1,0 +1,2121 @@
+{
+ "ad": "sk_p08_karne_guard fikstürü — Server S-P08 (sk-p08 c559580e) kalıbının KENDİ uçtan uca çıktısı (BellekTurMotoru · tasfiye kalıbı · tasfiyeKarnesi), girdi tests/sk/train/vektorler/p08.json gerçek USDⓈ-M perp mark mumları + funding; 10 tekil pozisyon + gerçek iflas zinciri karnesi.",
+ "sabitler": {
+  "FEE": 0.001
+ },
+ "sonucCumleleri": {
+  "en": {
+   "borsaKapatti": "Closed by the exchange at {{exit}}.",
+   "senKapattin": "You closed at {{exit}}.",
+   "acilisMesafesi": "At open your line was {{pct}} away.",
+   "acilisAtr": "That was {{atr}} hourly ranges.",
+   "fiyatGecti": "Price crossed it.",
+   "fiyatGectiSure": "Price crossed it in {{dur}}.",
+   "kapanisNet": "Closed at {{pnl}}.",
+   "enYakin": "Your line at its closest: {{atr}} hourly ranges.",
+   "kaldiracDegisti": "Same size. The margin moved, so the line moved.",
+   "uyaridanSonra": "You acted after the warning."
+  },
+  "tr": {
+   "borsaKapatti": "Borsa {{exit}} fiyatından kapattı.",
+   "senKapattin": "{{exit}} fiyatından kapattın.",
+   "acilisMesafesi": "Açılışta çizgin {{pct}} uzaktaydı.",
+   "acilisAtr": "Bu, {{atr}} saatlik aralıktı.",
+   "fiyatGecti": "Fiyat onu geçti.",
+   "fiyatGectiSure": "Fiyat onu {{dur}} içinde geçti.",
+   "kapanisNet": "{{pnl}} ile kapattın.",
+   "enYakin": "Çizgin en yakın anında {{atr}} saatlik aralıktı.",
+   "kaldiracDegisti": "Büyüklük aynı. Teminat oynadı, çizgi de oynadı.",
+   "uyaridanSonra": "Uyarıdan sonra davrandın."
+  }
+ },
+ "tekil": [
+  {
+   "ad": "long-50x-100-tasfiye",
+   "netP1x": -10556,
+   "ucretP1x": 992,
+   "sonuc": {
+    "kapanis": "tasfiye",
+    "yon": "long",
+    "kaldirac": 50,
+    "teminatP1x": 10000,
+    "buyuklukP1x": 500000,
+    "giris": 85239.9,
+    "cikis": 83870.5843373494,
+    "tasfiyeFiyati": 83870.5843373494,
+    "brutP1x": -8032,
+    "acilisUcretiP1x": 500,
+    "cikisUcretiP1x": 492,
+    "ucretP1x": 992,
+    "netP1x": -10556,
+    "funding": {
+     "netP1x": -56,
+     "teminattanP1x": 0,
+     "satirlar": [
+      {
+       "anMs": 1790928000000,
+       "kayitMs": 1790928000000,
+       "oran": 0.0001,
+       "markPrice": 86064.2,
+       "tutarP1x": -50,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790928000000"
+      },
+      {
+       "anMs": 1790956800000,
+       "kayitMs": 1790956800000,
+       "oran": 1.214e-05,
+       "markPrice": 85297.5,
+       "tutarP1x": -6,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790956800000"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3472459240",
+    "cikisKaynagi": "mark-1m:1790966820000",
+    "markAcilis": 85241.8495,
+    "kalanBakimP1x": 1476,
+    "geriOdemeP1x": 0,
+    "kalanBakiyeP1x": 89444,
+    "basaBas": {
+     "fiyat": 85410.55045045044,
+     "hareket": 170.65045045044099,
+     "yuzde": 0.20020020020018908,
+     "atr": 0.405071673670034
+    },
+    "acilisMesafesi": {
+     "abs": 1371.2651626505976,
+     "pct": 1.6086759856736774,
+     "atr": 3.2549616658738425
+    },
+    "enYakinAtr": 0,
+    "uyarildi": true,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 421.2845813293046,
+     "son": 587.3779732177958,
+     "mumMs": 1790960400000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 56159988,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -10556,
+    "bakiyeP1x": 89444,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "tasfiye",
+     "yon": "long",
+     "kaldirac": 50,
+     "teminatP1x": 10000,
+     "buyuklukP1x": 500000,
+     "giris": 85239.9,
+     "cikis": 83870.5843373494,
+     "tasfiyeFiyati": 83870.5843373494,
+     "brutP1x": -8032,
+     "acilisUcretiP1x": 500,
+     "cikisUcretiP1x": 492,
+     "ucretP1x": 992,
+     "netP1x": -10556,
+     "funding": {
+      "netP1x": -56,
+      "teminattanP1x": 0,
+      "satirlar": [
+       {
+        "anMs": 1790928000000,
+        "kayitMs": 1790928000000,
+        "oran": 0.0001,
+        "markPrice": 86064.2,
+        "tutarP1x": -50,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790928000000"
+       },
+       {
+        "anMs": 1790956800000,
+        "kayitMs": 1790956800000,
+        "oran": 1.214e-05,
+        "markPrice": 85297.5,
+        "tutarP1x": -6,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790956800000"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3472459240",
+     "cikisKaynagi": "mark-1m:1790966820000",
+     "markAcilis": 85241.8495,
+     "kalanBakimP1x": 1476,
+     "geriOdemeP1x": 0,
+     "kalanBakiyeP1x": 89444,
+     "basaBas": {
+      "fiyat": 85410.55045045044,
+      "hareket": 170.65045045044099,
+      "yuzde": 0.20020020020018908,
+      "atr": 0.405071673670034
+     },
+     "acilisMesafesi": {
+      "abs": 1371.2651626505976,
+      "pct": 1.6086759856736774,
+      "atr": 3.2549616658738425
+     },
+     "enYakinAtr": 0,
+     "uyarildi": true,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 421.2845813293046,
+      "son": 587.3779732177958,
+      "mumMs": 1790960400000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 56159988,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "borsaKapatti",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 83870.5843373494,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisMesafesi",
+      "degerler": {
+       "pct": {
+        "tur": "yuzde",
+        "deger": 1.6086759856736774,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisAtr",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 3.2549616658738425,
+        "ondalik": 1
+       }
+      }
+     },
+     {
+      "anahtar": "fiyatGectiSure",
+      "degerler": {
+       "dur": {
+        "tur": "sure",
+        "deger": 56159988,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "short-50x-250-tasfiye",
+   "netP1x": -26072,
+   "ucretP1x": 2520,
+   "sonuc": {
+    "kapanis": "tasfiye",
+    "yon": "short",
+    "kaldirac": 50,
+    "teminatP1x": 25000,
+    "buyuklukP1x": 1250000,
+    "giris": 84253.9,
+    "cikis": 85596.59163346615,
+    "tasfiyeFiyati": 85596.59163346615,
+    "brutP1x": -19920,
+    "acilisUcretiP1x": 1250,
+    "cikisUcretiP1x": 1270,
+    "ucretP1x": 2520,
+    "netP1x": -26072,
+    "funding": {
+     "netP1x": 178,
+     "teminattanP1x": 0,
+     "satirlar": [
+      {
+       "anMs": 1790841600000,
+       "kayitMs": 1790841600005,
+       "oran": 4.568e-05,
+       "markPrice": 83381.6,
+       "tutarP1x": 57,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790841600005"
+      },
+      {
+       "anMs": 1790870400000,
+       "kayitMs": 1790870400003,
+       "oran": 6.98e-05,
+       "markPrice": 84126.41078986,
+       "tutarP1x": 87,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790870400003"
+      },
+      {
+       "anMs": 1790899200000,
+       "kayitMs": 1790899200002,
+       "oran": 2.693e-05,
+       "markPrice": 84829.6,
+       "tutarP1x": 34,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790899200002"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471274994",
+    "cikisKaynagi": "mark-1m:1790914740000",
+    "markAcilis": 84253.8,
+    "kalanBakimP1x": 3810,
+    "geriOdemeP1x": 0,
+    "kalanBakiyeP1x": 73928,
+    "basaBas": {
+     "fiyat": 84085.56053946055,
+     "hareket": 168.33946053944237,
+     "yuzde": 0.19980019980017824,
+     "atr": 0.38895423237362287
+    },
+    "acilisMesafesi": {
+     "abs": 1342.7916334661422,
+     "pct": 1.5937460784749675,
+     "atr": 3.102567201765351
+    },
+    "enYakinAtr": 0,
+    "uyarildi": true,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 432.8001768026484,
+     "son": 418.2403010515454,
+     "mumMs": 1790910000000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 81779304,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -26072,
+    "bakiyeP1x": 73928,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "tasfiye",
+     "yon": "short",
+     "kaldirac": 50,
+     "teminatP1x": 25000,
+     "buyuklukP1x": 1250000,
+     "giris": 84253.9,
+     "cikis": 85596.59163346615,
+     "tasfiyeFiyati": 85596.59163346615,
+     "brutP1x": -19920,
+     "acilisUcretiP1x": 1250,
+     "cikisUcretiP1x": 1270,
+     "ucretP1x": 2520,
+     "netP1x": -26072,
+     "funding": {
+      "netP1x": 178,
+      "teminattanP1x": 0,
+      "satirlar": [
+       {
+        "anMs": 1790841600000,
+        "kayitMs": 1790841600005,
+        "oran": 4.568e-05,
+        "markPrice": 83381.6,
+        "tutarP1x": 57,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790841600005"
+       },
+       {
+        "anMs": 1790870400000,
+        "kayitMs": 1790870400003,
+        "oran": 6.98e-05,
+        "markPrice": 84126.41078986,
+        "tutarP1x": 87,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790870400003"
+       },
+       {
+        "anMs": 1790899200000,
+        "kayitMs": 1790899200002,
+        "oran": 2.693e-05,
+        "markPrice": 84829.6,
+        "tutarP1x": 34,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790899200002"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471274994",
+     "cikisKaynagi": "mark-1m:1790914740000",
+     "markAcilis": 84253.8,
+     "kalanBakimP1x": 3810,
+     "geriOdemeP1x": 0,
+     "kalanBakiyeP1x": 73928,
+     "basaBas": {
+      "fiyat": 84085.56053946055,
+      "hareket": 168.33946053944237,
+      "yuzde": 0.19980019980017824,
+      "atr": 0.38895423237362287
+     },
+     "acilisMesafesi": {
+      "abs": 1342.7916334661422,
+      "pct": 1.5937460784749675,
+      "atr": 3.102567201765351
+     },
+     "enYakinAtr": 0,
+     "uyarildi": true,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 432.8001768026484,
+      "son": 418.2403010515454,
+      "mumMs": 1790910000000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 81779304,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "borsaKapatti",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 85596.59163346615,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisMesafesi",
+      "degerler": {
+       "pct": {
+        "tur": "yuzde",
+        "deger": 1.5937460784749675,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisAtr",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 3.102567201765351,
+        "ondalik": 1
+       }
+      }
+     },
+     {
+      "anahtar": "fiyatGectiSure",
+      "degerler": {
+       "dur": {
+        "tur": "sure",
+        "deger": 81779304,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "long-10x-kaldirac-40x-tasfiye",
+   "netP1x": -2611,
+   "ucretP1x": 198,
+   "sonuc": {
+    "kapanis": "tasfiye",
+    "yon": "long",
+    "kaldirac": 40,
+    "teminatP1x": 2500,
+    "buyuklukP1x": 100000,
+    "giris": 86366,
+    "cikis": 84545.03012048193,
+    "tasfiyeFiyati": 84545.03012048193,
+    "brutP1x": -2108,
+    "acilisUcretiP1x": 100,
+    "cikisUcretiP1x": 98,
+    "ucretP1x": 198,
+    "netP1x": -2611,
+    "funding": {
+     "netP1x": -11,
+     "teminattanP1x": 0,
+     "satirlar": [
+      {
+       "anMs": 1790928000000,
+       "kayitMs": 1790928000000,
+       "oran": 0.0001,
+       "markPrice": 86064.2,
+       "tutarP1x": -10,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790928000000"
+      },
+      {
+       "anMs": 1790956800000,
+       "kayitMs": 1790956800000,
+       "oran": 1.214e-05,
+       "markPrice": 85297.5,
+       "tutarP1x": -1,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790956800000"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3472570744",
+    "cikisKaynagi": "mark-1m:1790962740000",
+    "markAcilis": 86375.29621739,
+    "kalanBakimP1x": 294,
+    "geriOdemeP1x": 0,
+    "kalanBakiyeP1x": 97389,
+    "basaBas": {
+     "fiyat": 86538.9049049049,
+     "hareket": 172.9049049049063,
+     "yuzde": 0.2002002002002018,
+     "atr": 0.413410435269357
+    },
+    "acilisMesafesi": {
+     "abs": 8333.729952329755,
+     "pct": 9.648279447118028,
+     "atr": 19.925698052954196
+    },
+    "enYakinAtr": 0,
+    "uyarildi": true,
+    "erken": false,
+    "kaldiracDegisti": true,
+    "atr": {
+     "acilis": 418.2403010515454,
+     "son": 574.2319604492424,
+     "mumMs": 1790956800000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 47639949,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": "BITTI"
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -2611,
+    "bakiyeP1x": 97389,
+    "seferSonu": "BITTI",
+    "ogrenildi": true,
+    "erken": false,
+    "son": {
+     "kapanis": "tasfiye",
+     "yon": "long",
+     "kaldirac": 40,
+     "teminatP1x": 2500,
+     "buyuklukP1x": 100000,
+     "giris": 86366,
+     "cikis": 84545.03012048193,
+     "tasfiyeFiyati": 84545.03012048193,
+     "brutP1x": -2108,
+     "acilisUcretiP1x": 100,
+     "cikisUcretiP1x": 98,
+     "ucretP1x": 198,
+     "netP1x": -2611,
+     "funding": {
+      "netP1x": -11,
+      "teminattanP1x": 0,
+      "satirlar": [
+       {
+        "anMs": 1790928000000,
+        "kayitMs": 1790928000000,
+        "oran": 0.0001,
+        "markPrice": 86064.2,
+        "tutarP1x": -10,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790928000000"
+       },
+       {
+        "anMs": 1790956800000,
+        "kayitMs": 1790956800000,
+        "oran": 1.214e-05,
+        "markPrice": 85297.5,
+        "tutarP1x": -1,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790956800000"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3472570744",
+     "cikisKaynagi": "mark-1m:1790962740000",
+     "markAcilis": 86375.29621739,
+     "kalanBakimP1x": 294,
+     "geriOdemeP1x": 0,
+     "kalanBakiyeP1x": 97389,
+     "basaBas": {
+      "fiyat": 86538.9049049049,
+      "hareket": 172.9049049049063,
+      "yuzde": 0.2002002002002018,
+      "atr": 0.413410435269357
+     },
+     "acilisMesafesi": {
+      "abs": 8333.729952329755,
+      "pct": 9.648279447118028,
+      "atr": 19.925698052954196
+     },
+     "enYakinAtr": 0,
+     "uyarildi": true,
+     "erken": false,
+     "kaldiracDegisti": true,
+     "atr": {
+      "acilis": 418.2403010515454,
+      "son": 574.2319604492424,
+      "mumMs": 1790956800000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 47639949,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": "BITTI"
+    },
+    "cumle": [
+     {
+      "anahtar": "borsaKapatti",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 84545.03012048193,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisMesafesi",
+      "degerler": {
+       "pct": {
+        "tur": "yuzde",
+        "deger": 9.648279447118028,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "acilisAtr",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 19.925698052954196,
+        "ondalik": 1
+       }
+      }
+     },
+     {
+      "anahtar": "fiyatGectiSure",
+      "degerler": {
+       "dur": {
+        "tur": "sure",
+        "deger": 47639949,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "kaldiracDegisti",
+      "degerler": {}
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "long-25x-250-kapat-kar",
+   "netP1x": 1259,
+   "ucretP1x": 1253,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "long",
+    "kaldirac": 25,
+    "teminatP1x": 25000,
+    "buyuklukP1x": 625000,
+    "giris": 83465.3,
+    "cikis": 83800.8,
+    "tasfiyeFiyati": 80448.48192771083,
+    "brutP1x": 2512,
+    "acilisUcretiP1x": 625,
+    "cikisUcretiP1x": 628,
+    "ucretP1x": 1253,
+    "netP1x": 1259,
+    "funding": {
+     "netP1x": 0,
+     "teminattanP1x": 0,
+     "satirlar": []
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471402814",
+    "cikisKaynagi": "perp-son-islem:3471482513",
+    "markAcilis": 83478.39557971,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 26884,
+    "kalanBakiyeP1x": 101259,
+    "basaBas": {
+     "fiyat": 83632.3976976977,
+     "hareket": 167.09769769769628,
+     "yuzde": 0.20020020020019852,
+     "atr": 0.36983239762556736
+    },
+    "acilisMesafesi": {
+     "abs": 3029.9136519991735,
+     "pct": 3.629578205184881,
+     "atr": 6.706018371028351
+    },
+    "enYakinAtr": 5.968787765341035,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 451.8200643602686,
+     "son": 447.6694654272386,
+     "mumMs": 1790841600000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 5400092,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": 1259,
+    "bakiyeP1x": 101259,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "long",
+     "kaldirac": 25,
+     "teminatP1x": 25000,
+     "buyuklukP1x": 625000,
+     "giris": 83465.3,
+     "cikis": 83800.8,
+     "tasfiyeFiyati": 80448.48192771083,
+     "brutP1x": 2512,
+     "acilisUcretiP1x": 625,
+     "cikisUcretiP1x": 628,
+     "ucretP1x": 1253,
+     "netP1x": 1259,
+     "funding": {
+      "netP1x": 0,
+      "teminattanP1x": 0,
+      "satirlar": []
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471402814",
+     "cikisKaynagi": "perp-son-islem:3471482513",
+     "markAcilis": 83478.39557971,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 26884,
+     "kalanBakiyeP1x": 101259,
+     "basaBas": {
+      "fiyat": 83632.3976976977,
+      "hareket": 167.09769769769628,
+      "yuzde": 0.20020020020019852,
+      "atr": 0.36983239762556736
+     },
+     "acilisMesafesi": {
+      "abs": 3029.9136519991735,
+      "pct": 3.629578205184881,
+      "atr": 6.706018371028351
+     },
+     "enYakinAtr": 5.968787765341035,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 451.8200643602686,
+      "son": 447.6694654272386,
+      "mumMs": 1790841600000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 5400092,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 83800.8,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": 1259,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 5.968787765341035,
+        "ondalik": 1
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "short-10x-50-kapat-zarar",
+   "netP1x": -139,
+   "ucretP1x": 100,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "short",
+    "kaldirac": 10,
+    "teminatP1x": 5000,
+    "buyuklukP1x": 50000,
+    "giris": 83465.3,
+    "cikis": 83530.4,
+    "tasfiyeFiyati": 91446.04581673308,
+    "brutP1x": -39,
+    "acilisUcretiP1x": 50,
+    "cikisUcretiP1x": 50,
+    "ucretP1x": 100,
+    "netP1x": -139,
+    "funding": {
+     "netP1x": 0,
+     "teminattanP1x": 0,
+     "satirlar": []
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471402814",
+    "cikisKaynagi": "perp-son-islem:3471501887",
+    "markAcilis": 83478.39557971,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 4911,
+    "kalanBakiyeP1x": 99861,
+    "basaBas": {
+     "fiyat": 83298.53616383618,
+     "hareket": 166.76383616382373,
+     "yuzde": 0.19980019980018487,
+     "atr": 0.3690934717561612
+    },
+    "acilisMesafesi": {
+     "abs": 7967.650237023074,
+     "pct": 9.544565610889228,
+     "atr": 17.634564875520653
+    },
+    "enYakinAtr": 16.93648194097213,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 451.8200643602686,
+     "son": 441.26466745713816,
+     "mumMs": 1790845200000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 7199964,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -139,
+    "bakiyeP1x": 99861,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "short",
+     "kaldirac": 10,
+     "teminatP1x": 5000,
+     "buyuklukP1x": 50000,
+     "giris": 83465.3,
+     "cikis": 83530.4,
+     "tasfiyeFiyati": 91446.04581673308,
+     "brutP1x": -39,
+     "acilisUcretiP1x": 50,
+     "cikisUcretiP1x": 50,
+     "ucretP1x": 100,
+     "netP1x": -139,
+     "funding": {
+      "netP1x": 0,
+      "teminattanP1x": 0,
+      "satirlar": []
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471402814",
+     "cikisKaynagi": "perp-son-islem:3471501887",
+     "markAcilis": 83478.39557971,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 4911,
+     "kalanBakiyeP1x": 99861,
+     "basaBas": {
+      "fiyat": 83298.53616383618,
+      "hareket": 166.76383616382373,
+      "yuzde": 0.19980019980018487,
+      "atr": 0.3690934717561612
+     },
+     "acilisMesafesi": {
+      "abs": 7967.650237023074,
+      "pct": 9.544565610889228,
+      "atr": 17.634564875520653
+     },
+     "enYakinAtr": 16.93648194097213,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 451.8200643602686,
+      "son": 441.26466745713816,
+      "mumMs": 1790845200000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 7199964,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 83530.4,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": -139,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 16.93648194097213,
+        "ondalik": 1
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "long-1x-50-cizgisiz-funding",
+   "netP1x": 6,
+   "ucretP1x": 10,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "long",
+    "kaldirac": 1,
+    "teminatP1x": 5000,
+    "buyuklukP1x": 5000,
+    "giris": 83901.3,
+    "cikis": 84165.6,
+    "tasfiyeFiyati": 0,
+    "brutP1x": 16,
+    "acilisUcretiP1x": 5,
+    "cikisUcretiP1x": 5,
+    "ucretP1x": 10,
+    "netP1x": 6,
+    "funding": {
+     "netP1x": 0,
+     "teminattanP1x": 0,
+     "satirlar": [
+      {
+       "anMs": 1790870400000,
+       "kayitMs": 1790870400003,
+       "oran": 6.98e-05,
+       "markPrice": 84126.41078986,
+       "tutarP1x": 0,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790870400003"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471730070",
+    "cikisKaynagi": "perp-son-islem:3472031956",
+    "markAcilis": 83918.4,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 5011,
+    "kalanBakiyeP1x": 100006,
+    "basaBas": {
+     "fiyat": 84069.27057057057,
+     "hareket": 167.970570570571,
+     "yuzde": 0.2002002002002007,
+     "atr": 0.37304633374842944
+    },
+    "acilisMesafesi": {
+     "abs": 83918.4,
+     "pct": 100,
+     "atr": 186.37462114758702
+    },
+    "enYakinAtr": 176.77295240153646,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 450.26731366791824,
+     "son": 475.32441393601846,
+     "mumMs": 1790866800000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 10800025,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": 6,
+    "bakiyeP1x": 100006,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "long",
+     "kaldirac": 1,
+     "teminatP1x": 5000,
+     "buyuklukP1x": 5000,
+     "giris": 83901.3,
+     "cikis": 84165.6,
+     "tasfiyeFiyati": 0,
+     "brutP1x": 16,
+     "acilisUcretiP1x": 5,
+     "cikisUcretiP1x": 5,
+     "ucretP1x": 10,
+     "netP1x": 6,
+     "funding": {
+      "netP1x": 0,
+      "teminattanP1x": 0,
+      "satirlar": [
+       {
+        "anMs": 1790870400000,
+        "kayitMs": 1790870400003,
+        "oran": 6.98e-05,
+        "markPrice": 84126.41078986,
+        "tutarP1x": 0,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790870400003"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471730070",
+     "cikisKaynagi": "perp-son-islem:3472031956",
+     "markAcilis": 83918.4,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 5011,
+     "kalanBakiyeP1x": 100006,
+     "basaBas": {
+      "fiyat": 84069.27057057057,
+      "hareket": 167.970570570571,
+      "yuzde": 0.2002002002002007,
+      "atr": 0.37304633374842944
+     },
+     "acilisMesafesi": {
+      "abs": 83918.4,
+      "pct": 100,
+      "atr": 186.37462114758702
+     },
+     "enYakinAtr": 176.77295240153646,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 450.26731366791824,
+      "son": 475.32441393601846,
+      "mumMs": 1790866800000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 10800025,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 84165.6,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": 6,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 176.77295240153646,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "short-5x-250-iki-funding",
+   "netP1x": -1336,
+   "ucretP1x": 251,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "short",
+    "kaldirac": 5,
+    "teminatP1x": 25000,
+    "buyuklukP1x": 125000,
+    "giris": 84013.8,
+    "cikis": 84751,
+    "tasfiyeFiyati": 100414.90039840637,
+    "brutP1x": -1097,
+    "acilisUcretiP1x": 125,
+    "cikisUcretiP1x": 126,
+    "ucretP1x": 251,
+    "netP1x": -1336,
+    "funding": {
+     "netP1x": 12,
+     "teminattanP1x": 0,
+     "satirlar": [
+      {
+       "anMs": 1790870400000,
+       "kayitMs": 1790870400003,
+       "oran": 6.98e-05,
+       "markPrice": 84126.41078986,
+       "tutarP1x": 9,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790870400003"
+      },
+      {
+       "anMs": 1790899200000,
+       "kayitMs": 1790899200002,
+       "oran": 2.693e-05,
+       "markPrice": 84829.6,
+       "tutarP1x": 3,
+       "teminattanP1x": 0,
+       "kaynak": "funding:1790899200002"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471855854",
+    "cikisKaynagi": "perp-son-islem:3472361169",
+    "markAcilis": 84013.9,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 23777,
+    "kalanBakiyeP1x": 98664,
+    "basaBas": {
+     "fiyat": 83845.94025974027,
+     "hareket": 167.859740259737,
+     "yuzde": 0.19980019980019595,
+     "atr": 0.35452954870428943
+    },
+    "acilisMesafesi": {
+     "abs": 16401.00039840638,
+     "pct": 19.521770086148106,
+     "atr": 34.639868145563845
+    },
+    "enYakinAtr": 29.691274952278732,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 473.47179063979127,
+     "son": 438.8975647477746,
+     "mumMs": 1790895600000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 36000117,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -1336,
+    "bakiyeP1x": 98664,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "short",
+     "kaldirac": 5,
+     "teminatP1x": 25000,
+     "buyuklukP1x": 125000,
+     "giris": 84013.8,
+     "cikis": 84751,
+     "tasfiyeFiyati": 100414.90039840637,
+     "brutP1x": -1097,
+     "acilisUcretiP1x": 125,
+     "cikisUcretiP1x": 126,
+     "ucretP1x": 251,
+     "netP1x": -1336,
+     "funding": {
+      "netP1x": 12,
+      "teminattanP1x": 0,
+      "satirlar": [
+       {
+        "anMs": 1790870400000,
+        "kayitMs": 1790870400003,
+        "oran": 6.98e-05,
+        "markPrice": 84126.41078986,
+        "tutarP1x": 9,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790870400003"
+       },
+       {
+        "anMs": 1790899200000,
+        "kayitMs": 1790899200002,
+        "oran": 2.693e-05,
+        "markPrice": 84829.6,
+        "tutarP1x": 3,
+        "teminattanP1x": 0,
+        "kaynak": "funding:1790899200002"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471855854",
+     "cikisKaynagi": "perp-son-islem:3472361169",
+     "markAcilis": 84013.9,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 23777,
+     "kalanBakiyeP1x": 98664,
+     "basaBas": {
+      "fiyat": 83845.94025974027,
+      "hareket": 167.859740259737,
+      "yuzde": 0.19980019980019595,
+      "atr": 0.35452954870428943
+     },
+     "acilisMesafesi": {
+      "abs": 16401.00039840638,
+      "pct": 19.521770086148106,
+      "atr": 34.639868145563845
+     },
+     "enYakinAtr": 29.691274952278732,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 473.47179063979127,
+      "son": 438.8975647477746,
+      "mumMs": 1790895600000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 36000117,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 84751,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": -1336,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 29.691274952278732,
+        "ondalik": 1
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "funding-teminattan-cizgi-kayar",
+   "netP1x": 270,
+   "ucretP1x": 1001,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "long",
+    "kaldirac": 20,
+    "teminatP1x": 24975,
+    "buyuklukP1x": 500000,
+    "giris": 84050.1,
+    "cikis": 84269.7,
+    "tasfiyeFiyati": 80172.48745481929,
+    "brutP1x": 1306,
+    "acilisUcretiP1x": 500,
+    "cikisUcretiP1x": 501,
+    "ucretP1x": 1001,
+    "netP1x": 270,
+    "funding": {
+     "netP1x": -35,
+     "teminattanP1x": 25,
+     "satirlar": [
+      {
+       "anMs": 1790870400000,
+       "kayitMs": 1790870400003,
+       "oran": 6.98e-05,
+       "markPrice": 84126.41078986,
+       "tutarP1x": -35,
+       "teminattanP1x": 25,
+       "kaynak": "funding:1790870400003"
+      }
+     ]
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471898850",
+    "cikisKaynagi": "perp-son-islem:3471988274",
+    "markAcilis": 84061.31623913,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 25780,
+    "kalanBakiyeP1x": 25780,
+    "basaBas": {
+     "fiyat": 84218.36846846847,
+     "hareket": 168.26846846846456,
+     "yuzde": 0.20020020020019555,
+     "atr": 0.3553928064881909
+    },
+    "acilisMesafesi": {
+     "abs": 3893.0481668408465,
+     "pct": 4.631200581925528,
+     "atr": 8.222344485571702
+    },
+    "enYakinAtr": 7.643817433812464,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 473.47179063979127,
+     "son": 475.32441393601846,
+     "mumMs": 1790866800000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 3600282,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": 270,
+    "bakiyeP1x": 25780,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "long",
+     "kaldirac": 20,
+     "teminatP1x": 24975,
+     "buyuklukP1x": 500000,
+     "giris": 84050.1,
+     "cikis": 84269.7,
+     "tasfiyeFiyati": 80172.48745481929,
+     "brutP1x": 1306,
+     "acilisUcretiP1x": 500,
+     "cikisUcretiP1x": 501,
+     "ucretP1x": 1001,
+     "netP1x": 270,
+     "funding": {
+      "netP1x": -35,
+      "teminattanP1x": 25,
+      "satirlar": [
+       {
+        "anMs": 1790870400000,
+        "kayitMs": 1790870400003,
+        "oran": 6.98e-05,
+        "markPrice": 84126.41078986,
+        "tutarP1x": -35,
+        "teminattanP1x": 25,
+        "kaynak": "funding:1790870400003"
+       }
+      ]
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471898850",
+     "cikisKaynagi": "perp-son-islem:3471988274",
+     "markAcilis": 84061.31623913,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 25780,
+     "kalanBakiyeP1x": 25780,
+     "basaBas": {
+      "fiyat": 84218.36846846847,
+      "hareket": 168.26846846846456,
+      "yuzde": 0.20020020020019555,
+      "atr": 0.3553928064881909
+     },
+     "acilisMesafesi": {
+      "abs": 3893.0481668408465,
+      "pct": 4.631200581925528,
+      "atr": 8.222344485571702
+     },
+     "enYakinAtr": 7.643817433812464,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 473.47179063979127,
+      "son": 475.32441393601846,
+      "mumMs": 1790866800000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 3600282,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 84269.7,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": 270,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 7.643817433812464,
+        "ondalik": 1
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "long-50x-100-kil-payi-erken",
+   "netP1x": -6004,
+   "ucretP1x": 995,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "long",
+    "kaldirac": 50,
+    "teminatP1x": 10000,
+    "buyuklukP1x": 500000,
+    "giris": 86278.8,
+    "cikis": 85414.5,
+    "tasfiyeFiyati": 84892.7951807229,
+    "brutP1x": -5009,
+    "acilisUcretiP1x": 500,
+    "cikisUcretiP1x": 495,
+    "ucretP1x": 995,
+    "netP1x": -6004,
+    "funding": {
+     "netP1x": 0,
+     "teminattanP1x": 0,
+     "satirlar": []
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3473367459",
+    "cikisKaynagi": "perp-son-islem:3473550304",
+    "markAcilis": 86277.5,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 4496,
+    "kalanBakiyeP1x": 93996,
+    "basaBas": {
+     "fiyat": 86451.53033033032,
+     "hareket": 172.7303303303197,
+     "yuzde": 0.2002002002001879,
+     "atr": 0.3395235617273962
+    },
+    "acilisMesafesi": {
+     "abs": 1384.7048192771035,
+     "pct": 1.6049431419282008,
+     "atr": 2.7218144681538194
+    },
+    "enYakinAtr": 0.755365294364029,
+    "uyarildi": true,
+    "erken": true,
+    "kaldiracDegisti": false,
+    "atr": {
+     "acilis": 508.7432797050034,
+     "son": 577.5542392961177,
+     "mumMs": 1790949600000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 3599918,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": null
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -6004,
+    "bakiyeP1x": 93996,
+    "seferSonu": null,
+    "ogrenildi": false,
+    "erken": true,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "long",
+     "kaldirac": 50,
+     "teminatP1x": 10000,
+     "buyuklukP1x": 500000,
+     "giris": 86278.8,
+     "cikis": 85414.5,
+     "tasfiyeFiyati": 84892.7951807229,
+     "brutP1x": -5009,
+     "acilisUcretiP1x": 500,
+     "cikisUcretiP1x": 495,
+     "ucretP1x": 995,
+     "netP1x": -6004,
+     "funding": {
+      "netP1x": 0,
+      "teminattanP1x": 0,
+      "satirlar": []
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3473367459",
+     "cikisKaynagi": "perp-son-islem:3473550304",
+     "markAcilis": 86277.5,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 4496,
+     "kalanBakiyeP1x": 93996,
+     "basaBas": {
+      "fiyat": 86451.53033033032,
+      "hareket": 172.7303303303197,
+      "yuzde": 0.2002002002001879,
+      "atr": 0.3395235617273962
+     },
+     "acilisMesafesi": {
+      "abs": 1384.7048192771035,
+      "pct": 1.6049431419282008,
+      "atr": 2.7218144681538194
+     },
+     "enYakinAtr": 0.755365294364029,
+     "uyarildi": true,
+     "erken": true,
+     "kaldiracDegisti": false,
+     "atr": {
+      "acilis": 508.7432797050034,
+      "son": 577.5542392961177,
+      "mumMs": 1790949600000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 3599918,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": null
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 85414.5,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": -6004,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 0.755365294364029,
+        "ondalik": 1
+       }
+      }
+     },
+     {
+      "anahtar": "uyaridanSonra",
+      "degerler": {}
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "long-50x-250-kisilan-kaldirac",
+   "netP1x": -4636,
+   "ucretP1x": 2498,
+   "sonuc": {
+    "kapanis": "oyuncu",
+    "yon": "long",
+    "kaldirac": 13,
+    "teminatP1x": 96154,
+    "buyuklukP1x": 1250000,
+    "giris": 84253.9,
+    "cikis": 84109.8,
+    "tasfiyeFiyati": 78085.17145505098,
+    "brutP1x": -2138,
+    "acilisUcretiP1x": 1250,
+    "cikisUcretiP1x": 1248,
+    "ucretP1x": 2498,
+    "netP1x": -4636,
+    "funding": {
+     "netP1x": 0,
+     "teminattanP1x": 0,
+     "satirlar": []
+    },
+    "piyasa": "usdm-perp",
+    "acilisKaynagi": "perp-son-islem:3471274994",
+    "cikisKaynagi": "perp-son-islem:3471306474",
+    "markAcilis": 84253.8,
+    "kalanBakimP1x": 0,
+    "geriOdemeP1x": 92768,
+    "kalanBakiyeP1x": 95364,
+    "basaBas": {
+     "fiyat": 84422.57647647646,
+     "hareket": 168.67647647646663,
+     "yuzde": 0.20020020020018853,
+     "atr": 0.38973291952554134
+    },
+    "acilisMesafesi": {
+     "abs": 1353.376305220896,
+     "pct": 1.606308920453316,
+     "atr": 3.1270234573818554
+    },
+    "enYakinAtr": 2.950273532358419,
+    "uyarildi": false,
+    "erken": false,
+    "kaldiracDegisti": true,
+    "atr": {
+     "acilis": 432.8001768026484,
+     "son": 425.99134995080993,
+     "mumMs": 1790830800000,
+     "aralik": "1h",
+     "n": 14,
+     "tanim": "wilder",
+     "kesik": false
+    },
+    "sureMs": 4199728,
+    "kaynakIzleri": {
+     "ucret": "UCT88WB1",
+     "funding": "FNV27F6M",
+     "piyasa": "FK0Z4763",
+     "tasfiyeCikisUcreti": "LKQGRXRH",
+     "tasfiyeFormulu": "LKP727M5",
+     "bakimOrani": "MJDHV22M",
+     "tasfiyeDolumu": "EK1N4HZ1",
+     "atr": "AT5HM347"
+    },
+    "seferSonu": "BITTI"
+   },
+   "karne": {
+    "pozisyon": 1,
+    "netP1x": -4636,
+    "bakiyeP1x": 95364,
+    "seferSonu": "BITTI",
+    "ogrenildi": true,
+    "erken": false,
+    "son": {
+     "kapanis": "oyuncu",
+     "yon": "long",
+     "kaldirac": 13,
+     "teminatP1x": 96154,
+     "buyuklukP1x": 1250000,
+     "giris": 84253.9,
+     "cikis": 84109.8,
+     "tasfiyeFiyati": 78085.17145505098,
+     "brutP1x": -2138,
+     "acilisUcretiP1x": 1250,
+     "cikisUcretiP1x": 1248,
+     "ucretP1x": 2498,
+     "netP1x": -4636,
+     "funding": {
+      "netP1x": 0,
+      "teminattanP1x": 0,
+      "satirlar": []
+     },
+     "piyasa": "usdm-perp",
+     "acilisKaynagi": "perp-son-islem:3471274994",
+     "cikisKaynagi": "perp-son-islem:3471306474",
+     "markAcilis": 84253.8,
+     "kalanBakimP1x": 0,
+     "geriOdemeP1x": 92768,
+     "kalanBakiyeP1x": 95364,
+     "basaBas": {
+      "fiyat": 84422.57647647646,
+      "hareket": 168.67647647646663,
+      "yuzde": 0.20020020020018853,
+      "atr": 0.38973291952554134
+     },
+     "acilisMesafesi": {
+      "abs": 1353.376305220896,
+      "pct": 1.606308920453316,
+      "atr": 3.1270234573818554
+     },
+     "enYakinAtr": 2.950273532358419,
+     "uyarildi": false,
+     "erken": false,
+     "kaldiracDegisti": true,
+     "atr": {
+      "acilis": 432.8001768026484,
+      "son": 425.99134995080993,
+      "mumMs": 1790830800000,
+      "aralik": "1h",
+      "n": 14,
+      "tanim": "wilder",
+      "kesik": false
+     },
+     "sureMs": 4199728,
+     "kaynakIzleri": {
+      "ucret": "UCT88WB1",
+      "funding": "FNV27F6M",
+      "piyasa": "FK0Z4763",
+      "tasfiyeCikisUcreti": "LKQGRXRH",
+      "tasfiyeFormulu": "LKP727M5",
+      "bakimOrani": "MJDHV22M",
+      "tasfiyeDolumu": "EK1N4HZ1",
+      "atr": "AT5HM347"
+     },
+     "seferSonu": "BITTI"
+    },
+    "cumle": [
+     {
+      "anahtar": "senKapattin",
+      "degerler": {
+       "exit": {
+        "tur": "fiyat",
+        "deger": 84109.8,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "kapanisNet",
+      "degerler": {
+       "pnl": {
+        "tur": "para",
+        "deger": -4636,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "enYakin",
+      "degerler": {
+       "atr": {
+        "tur": "kat",
+        "deger": 2.950273532358419,
+        "ondalik": 1
+       }
+      }
+     },
+     {
+      "anahtar": "kaldiracDegisti",
+      "degerler": {}
+     }
+    ],
+    "puan": null
+   }
+  }
+ ],
+ "iflasKarne": {
+  "pozisyon": 5,
+  "netP1x": -99578,
+  "bakiyeP1x": 422,
+  "seferSonu": "IFLAS",
+  "ogrenildi": false,
+  "erken": false,
+  "son": {
+   "kapanis": "tasfiye",
+   "yon": "long",
+   "kaldirac": 50,
+   "teminatP1x": 10000,
+   "buyuklukP1x": 500000,
+   "giris": 86929.8,
+   "cikis": 85533.33734939758,
+   "tasfiyeFiyati": 85533.33734939758,
+   "brutP1x": -8032,
+   "acilisUcretiP1x": 500,
+   "cikisUcretiP1x": 492,
+   "ucretP1x": 992,
+   "netP1x": -10500,
+   "funding": {
+    "netP1x": 0,
+    "teminattanP1x": 0,
+    "satirlar": []
+   },
+   "piyasa": "usdm-perp",
+   "acilisKaynagi": "perp-son-islem:3473240174",
+   "cikisKaynagi": "mark-1m:1790952840000",
+   "markAcilis": 86931.71087706,
+   "kalanBakimP1x": 1476,
+   "geriOdemeP1x": 0,
+   "kalanBakiyeP1x": 422,
+   "basaBas": {
+    "fiyat": 87103.83363363362,
+    "hareket": 174.0336336336186,
+    "yuzde": 0.2002002002001829,
+    "atr": 0.3533589188165311
+   },
+   "acilisMesafesi": {
+    "abs": 1398.373527662421,
+    "pct": 1.6085885271946618,
+    "atr": 2.839265879357009
+   },
+   "enYakinAtr": 0,
+   "uyarildi": true,
+   "erken": false,
+   "kaldiracDegisti": false,
+   "atr": {
+    "acilis": 492.5123560387032,
+    "son": 508.7432797050034,
+    "mumMs": 1790946000000,
+    "aralik": "1h",
+    "n": 14,
+    "tanim": "wilder",
+    "kesik": false
+   },
+   "sureMs": 4680000,
+   "kaynakIzleri": {
+    "ucret": "UCT88WB1",
+    "funding": "FNV27F6M",
+    "piyasa": "FK0Z4763",
+    "tasfiyeCikisUcreti": "LKQGRXRH",
+    "tasfiyeFormulu": "LKP727M5",
+    "bakimOrani": "MJDHV22M",
+    "tasfiyeDolumu": "EK1N4HZ1",
+    "atr": "AT5HM347"
+   },
+   "seferSonu": "IFLAS"
+  },
+  "cumle": [
+   {
+    "anahtar": "borsaKapatti",
+    "degerler": {
+     "exit": {
+      "tur": "fiyat",
+      "deger": 85533.33734939758,
+      "ondalik": 2
+     }
+    }
+   },
+   {
+    "anahtar": "acilisMesafesi",
+    "degerler": {
+     "pct": {
+      "tur": "yuzde",
+      "deger": 1.6085885271946618,
+      "ondalik": 2
+     }
+    }
+   },
+   {
+    "anahtar": "acilisAtr",
+    "degerler": {
+     "atr": {
+      "tur": "kat",
+      "deger": 2.839265879357009,
+      "ondalik": 1
+     }
+    }
+   },
+   {
+    "anahtar": "fiyatGectiSure",
+    "degerler": {
+     "dur": {
+      "tur": "sure",
+      "deger": 4680000,
+      "ondalik": 0
+     }
+    }
+   }
+  ],
+  "puan": null
+ },
+ "iflasSeferDurum": "IFLAS"
+}
