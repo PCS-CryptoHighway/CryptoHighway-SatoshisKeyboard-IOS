@@ -5270,7 +5270,7 @@
 "sk.train.p07.karne.izGercek" = "gerçek";
 "sk.train.p07.karne.toplamPuan" = "TOPLAM PUAN";
 
-/* P08-PLAN §3 I-P08a — tasfiye pozisyon kutusu + pozisyon satırı + gösterge + kaldıraç kaydırıcısı + dört ara hâl (pilot P08-T004 :262-343 baytları; «ÇEVRİMDIŞI: … AÇ bekliyor.», «Saatlik mum oturuyor…», «TASFİYE EDİLİYOR…» (§3 ders 4), «Fonlama anı geçti…», «MARK FİYATI», «ATR durdu…», «sıradakine», kısıldı L' ve %@ ATR biçimi pilot dışı): TR Onay 208 BEKLİYOR (orkestra 938ef051) */
+/* P08-PLAN §3 I-P08a — likidasyon (kalıp `tasfiye`) pozisyon kutusu + pozisyon satırı + gösterge + kaldıraç kaydırıcısı + dört ara hâl (pilot P08-T004 :262-343 baytları; «ÇEVRİMDIŞI: … AÇ bekliyor.», «Saatlik mum oturuyor…», «LİKİDE EDİLİYOR…» (§3 ders 4); terim ailesi likidasyon/likide (KARAR 57, orkestra Onay 207 denetimi: p08.json ×11 + terminal ile tek söz — pilot «TASFİYE» baytı TR'de kullanılmaz), «Fonlama anı geçti…», «MARK FİYATI», «ATR durdu…», «sıradakine», kısıldı L' ve %@ ATR biçimi pilot dışı): TR Onay 208 BEKLİYOR (orkestra 938ef051) */
 "sk.train.p08.ac" = "%1$@ %2$@ AÇ";
 "sk.train.p08.akisYok" = "Fiyat akışı yok. Mesafe durakladı.";
 "sk.train.p08.atr" = "ATR %1$@ · %2$@";
@@ -5285,18 +5285,18 @@
 "sk.train.p08.kaldirac" = "KALDIRAÇ";
 "sk.train.p08.kapat" = "POZİSYONU KAPAT";
 "sk.train.p08.kisildi" = "Daha aşağısı için sanal $ yetmiyor: %@.";
-"sk.train.p08.liq" = "TASFİYE";
+"sk.train.p08.liq" = "LİKİDASYON";
 "sk.train.p08.mark" = "MARK FİYATI";
 "sk.train.p08.olcekUcu" = "%@+ ATR";
-"sk.train.p08.red" = "Bu kaldıraç seni hemen tasfiye eder.";
+"sk.train.p08.red" = "Bu kaldıraç seni hemen likide eder.";
 "sk.train.p08.saatOturuyor" = "Saatlik mum oturuyor. AÇ birkaç saniye sonra.";
 "sk.train.p08.son" = "%@ · SON";
-"sk.train.p08.tasfiyeEdiliyor" = "TASFİYE EDİLİYOR…";
+"sk.train.p08.tasfiyeEdiliyor" = "LİKİDE EDİLİYOR…";
 "sk.train.p08.tasfiyeEdiliyorSatir" = "Mark fiyatı çizgini geçti. Borsa pozisyonu kapatıyor.";
-"sk.train.p08.tasfiyeye" = "TASFİYEYE";
+"sk.train.p08.tasfiyeye" = "LİKİDASYONA";
 "sk.train.p08.teminat" = "TEMİNAT";
 "sk.train.p08.ucretOrani" = "%@ · teminata oran %@";
-"sk.train.p08.uyari" = "Tasfiyeye bir saatlik aralıktan az kaldı.";
+"sk.train.p08.uyari" = "Likidasyona bir saatlik aralıktan az kaldı.";
 "sk.train.p08.yeniPozisyon" = "YENİ POZİSYON";
 "sk.train.p08.yetersiz" = "SANAL $ YETMİYOR";
 "sk.train.p08.yok" = "YOK";
