@@ -14,7 +14,8 @@
      `istekReddi` · 429 → `sinirli` · tanınan kodlar (403 ACCOUNT_LINK_REQUIRED · 422 · 404 · 409 · 401 · 503) aynen ·
      5xx · ağ · bilinmeyen → `ulasilamadi`; anahtarlar `errors.http.badRequest` · `errors.backend.rateLimited` · `sk.terminal.hata.ag`.
   K  KAPI — `SKTrainHatasi`: `case istekReddi` + `(400...499, _) → .istekReddi` default'tan hemen önce + satır
-     `errors.http.badRequest` · `SKTrainGrafigi.yukle` `istekReddi` → `.kalici` (yeniden sorulmaz) · P05 `replayNotu` 4xx →
+     `errors.http.badRequest` · `SKTrainGrafigi.yukle` + `SKFiyatGrafigi` (Terminal, iniş d1 K1) `istekReddi` → `.kalici` (yeniden
+     sorulmaz) · P05 `replayNotu` 4xx →
      `istekReddi` + satırı `SKTerminalHatasi.istekReddi` anahtarından · P01 `p01Onizleme` `.istekReddi?` → `.kalici` ·
      kök durum `init(trainHatasi:)` `.istekReddi` dalı yazılı (kapılı) · katalog: iki anahtar EN+TR'de var ·
      Train/Terminal'de `(400...499` dışında kalan `default: return .ulasilamadi` sınıflandırıcıları yalnız bu ikisi.
@@ -40,6 +41,7 @@ UYG = KOK / "CryptoHighway"
 TERM = UYG / "SK/Terminal/SKTerminalServisi.swift"
 TRS = UYG / "SK/Train/SKTrainServisi.swift"
 GRF = UYG / "SK/Train/SKTrainGrafigi.swift"
+FGR = UYG / "SK/Terminal/SKFiyatGrafigi.swift"
 P05 = UYG / "SK/Train/SKP05Parcalari.swift"
 P01 = UYG / "SK/Train/Kalip/SKKalipTpSlTur.swift"
 ISK = UYG / "SK/Train/SKTrainIskelet.swift"
@@ -96,8 +98,8 @@ def probe(yasa: dict[str, list[str]]) -> int:
 
 
 def kapi(yasa: dict[str, list[str]]) -> None:
-    trs, grf, p05, p01, isk, term = (yorumsuz(oku(p)) for p in (TRS, GRF, P05, P01, ISK, TERM))
-    if not all((trs, grf, p05, p01, isk, term)):
+    trs, grf, fgr, p05, p01, isk, term = (yorumsuz(oku(p)) for p in (TRS, GRF, FGR, P05, P01, ISK, TERM))
+    if not all((trs, grf, fgr, p05, p01, isk, term)):
         yasa["V1"].append("kaynak okunamadı")
         return
     for parca, neden in (
@@ -110,6 +112,8 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             yasa["K"].append(neden)
     if "return not == .hesapGerekli || not == .istekReddi ? .kalici : .hata" not in grf:
         yasa["K"].append("SKTrainGrafigi reddedilen isteği (4xx) yeniden soruyor (`.kalici` değil)")
+    if "return not == .hesapGerekli || not == .istekReddi ? .kalici : .hata" not in fgr:
+        yasa["K"].append("SKFiyatGrafigi (Terminal) reddedilen isteği (4xx) yeniden soruyor (iniş d1 K1)")
     for parca, neden in (
         ("enum ReplayNotu: Equatable { case mumYok, sinirli, istekReddi, ulasilamadi }", "P05 ReplayNotu `sinirli`/`istekReddi` taşımıyor"),
         ("            if durum == 429 { return .sinirli }\n            return (400...499).contains(durum) ? .istekReddi : .ulasilamadi\n", "P05 replayNotu 429 → sinirli / 4xx → istekReddi değil"),

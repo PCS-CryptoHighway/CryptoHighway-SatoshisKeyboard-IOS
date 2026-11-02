@@ -11,6 +11,7 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02)
   M7  K · P05 4xx yine «ulaşılamadı»
   M8  K · P01 önizleme reddi «çevrimdışı»
   M9  D · 403 ACCOUNT_LINK_REQUIRED 4xx dalına kayar (tanınan kod kaybolur)
+  M10 K · Terminal grafiği (`SKFiyatGrafigi`) reddedilen isteği yeniden sorar (iniş d1 K1)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -28,6 +29,7 @@ NOBET = Path(__file__).with_name("sk_4xx_satiri_guard.py")
 TERM = "CryptoHighway/SK/Terminal/SKTerminalServisi.swift"
 TRS = "CryptoHighway/SK/Train/SKTrainServisi.swift"
 GRF = "CryptoHighway/SK/Train/SKTrainGrafigi.swift"
+FGR = "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift"
 P05 = "CryptoHighway/SK/Train/SKP05Parcalari.swift"
 P01 = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 DOSYALAR = ("CryptoHighway/SK/Train", "CryptoHighway/SK/Terminal", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
@@ -43,6 +45,7 @@ MUTANTLAR = (
     ("M7 P05 4xx ulaşılamadı", P05, "            if durum == 429 { return .sinirli }\n            return (400...499).contains(durum) ? .istekReddi : .ulasilamadi\n", "            return .ulasilamadi\n"),
     ("M8 P01 önizleme reddi çevrimdışı", P01, "case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?, .istekReddi?: return .kalici", "case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?: return .kalici"),
     ("M9 403 tanınan kod kayar", TERM, '        case (403, "ACCOUNT_LINK_REQUIRED"): return .hesapBagla\n', ""),
+    ("M10 Terminal grafiği yeniden sorar (d1 K1)", FGR, "return not == .hesapGerekli || not == .istekReddi ? .kalici : .hata", "return not == .hesapGerekli ? .kalici : .hata"),
 )
 
 

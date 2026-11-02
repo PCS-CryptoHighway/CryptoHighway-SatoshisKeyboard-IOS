@@ -198,7 +198,8 @@ struct SKFiyatGrafigi: View {
             let not = SKTerminalHatasi.sinifla(error)
             yuklemeNotu = not
             if let api = error as? APIError, case .server(let status, _) = api, status == 429 { return .sinirli }
-            return not == .hesapGerekli ? .kalici : .hata
+            // 4xx (`istekReddi`) kalıcıdır: sunucu isteği kabul etmedi, yeniden sormak seli büyütür (Train grafiğiyle aynı kural; iniş d1 K1).
+            return not == .hesapGerekli || not == .istekReddi ? .kalici : .hata
         }
     }
 
