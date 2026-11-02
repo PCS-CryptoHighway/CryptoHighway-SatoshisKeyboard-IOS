@@ -454,12 +454,12 @@ struct SKDersOynatici: View {
     private func baslat(_ ders: SKTrainDersDetayDTO) -> some View {
         let kilitli = ders.kart.oyuncuDurumu == .kilitli
         let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
-        // I-P09c d1 (D1): tanınmayan kalıp oynanmaz — tuş kapalı, sebep soluk «—» (söz Server'da doğana dek uydurulmaz).
+        // I-P09c d1 (D1) · d2: tanınmayan kalıp oynanmaz — tuş kapalı, sözü «uygulamayı güncelle» (Onay 217, aynada yokken «—»).
         let oynanir = ders.kart.kalip.oynanirMi
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.basla", value: "START"),
+            SKPiyasaBirincilTus(metin: oynanir ? AppLocale.t("sk.train.eylem.basla", value: "START") : SKTrainDurumSozu.guncelle,
                                 acik: oynanir && !kilitli && ertesiGun == nil,
-                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : (oynanir ? ertesiGun : "—"),
+                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : (oynanir ? ertesiGun : nil),
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }
@@ -493,11 +493,13 @@ struct SKDersOynatici: View {
             // KARAR 139: yeni sefer ertesi UTC gününde — tuş kapalı, sebep sunucunun açılış saati.
             let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
             // I-P09b: P09 rejimde tuş pilot kare 5 sözüyle (PİYASAYI YENİDEN OKU); öteki dersler birebir.
-            SKPiyasaBirincilTus(metin: ders.kart.kalip == .rejim
+            // I-P09c d2: tanınmayan kalıpta söz «uygulamayı güncelle», tuş kapalı.
+            SKPiyasaBirincilTus(metin: !ders.kart.kalip.oynanirMi ? SKTrainDurumSozu.guncelle
+                                    : ders.kart.kalip == .rejim
                                     ? AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")
                                     : AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
                                 acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,
-                                sebep: ders.kart.kalip.oynanirMi ? ertesiGun : "—",
+                                sebep: ders.kart.kalip.oynanirMi ? ertesiGun : nil,
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }

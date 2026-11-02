@@ -284,7 +284,8 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("SKKarne: sefer bölümü (CAMPAIGN · NET · puan · gold) öteki derslerde birebir değil ya da rejimde çiziliyor")
     if "if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {\n            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)" not in oy:
         yasa["K"].append("SKDersOynatici: rejimde sefer sürerken karne okuma varken çizilmiyor (d1 Z1) ya da öteki derslerin koşulu değişti")
-    if not re.search(r'SKPiyasaBirincilTus\(metin: ders\.kart\.kalip == \.rejim\s*\? AppLocale\.t\("sk\.train\.p09\.yenidenOku", value: "READ THE MARKET AGAIN"\)\s*'
+    # I-P09c d2: tanınmayan kalıp önce «güncelle» sözünü alır; rejim/öteki dersler dalı birebir.
+    if not re.search(r'SKPiyasaBirincilTus\(metin: !ders\.kart\.kalip\.oynanirMi \? SKTrainDurumSozu\.guncelle\s*: ders\.kart\.kalip == \.rejim\s*\? AppLocale\.t\("sk\.train\.p09\.yenidenOku", value: "READ THE MARKET AGAIN"\)\s*'
                      r': AppLocale\.t\("sk\.train\.eylem\.yeniSefer", value: "START A NEW CAMPAIGN"\),', oy):
         yasa["K"].append("SKDersOynatici: yeni sefer tuşu rejimde `p09.yenidenOku` değil ya da öteki derslerde START A NEW CAMPAIGN değil")
     if oy.count(".rejim") != 2:

@@ -55,15 +55,23 @@ struct SKDersKarti: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
-            HStack(spacing: normalizeWidth(8)) {
-                if let durum = durumRozeti {
+            // I-P09c d2: rozet (AÇIK · BİTTİ) varken tuş KENDİ satırında — `.fixedSize` mini/393'te 13–20 pt taşıyordu; metin
+            // kısalmaz, yerleşim açılır. Tanınmayan kalıpta tuş tam genişlik, sözü «uygulamayı güncelle», kapalı.
+            if let durum = durumRozeti {
+                HStack(spacing: normalizeWidth(8)) {
                     durum
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-                // I-P09c d1 (D1): tanınmayan kalıpta START kapalı.
-                SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil,
-                              acik: kart.kalip.oynanirMi, basildi: ac)
-                    .fixedSize()
+            }
+            if kart.kalip.oynanirMi {
+                HStack(spacing: normalizeWidth(8)) {
+                    Spacer(minLength: 0)
+                    SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil, basildi: ac)
+                        .fixedSize()
+                }
+            } else {
+                SKAksiyonTusu(etiket: SKTrainDurumSozu.guncelle, bicim: .birincil,
+                              boy: .esnek(asgariYukseklik: normalizeHeight(44)), acik: false, basildi: ac)
             }
         }
     }

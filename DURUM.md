@@ -1,3 +1,10 @@
+## 2026-11-02 · iOS sk-p09c-d2 — I-P09c d2: «uygulamayı güncelle» sözü + rozetli kartta tuş ayrı satırda · dal `sk-p09c-d2` (taban 8a46b4fa) · orkestra 938ef051
+
+- **Söz (Onay 217):** tanınmayan kalıpta START rolündeki dört yerin sözü `sk.train.kart.guncelle` (EN «UPDATE THE APP TO PLAY THIS LESSON» · TR «BU DERS İÇİN UYGULAMAYI GÜNCELLE»), tuş kapalı: oynatıcı START · yeni sefer tuşu · ders kartı (tam genişlik) · Train kökü ders tuşu (artık gizli değil, görünür ve kapalı). Anahtar Server'da doğar (542 akşam zinciri), aynayla gelir; o güne dek tek yardımcı `SKTrainDurumSozu.guncelle` soluk «—» verir (söz uydurulmaz; T4 bekleyen). d1'deki ayrı «—» sebep satırı kalktı (söz tuşun kendisinde).
+- **Yerleşim:** ders kartında rozet (AÇIK · BİTTİ) kendi satırında, START altında kendi satırında (sağa dayalı) — `.fixedSize` mini/393'te 13–20 pt taşıyordu; metin kısalmadı, yerleşim açıldı.
+- **KARAR 97 kuralı (orkestra d2 (3)):** **Server yeni bir kalıbı ancak onu tanıyan bir iOS build'i App Store'dayken açar.** Tanınmayan kalıp yolu (`.bilinmeyen` → «uygulamayı güncelle», tuş kapalı) yalnız güvenlik ağıdır, açılış yolu değildir.
+- **Nöbet:** `sk_train_hosgoru` H3 dört yer + söz kapısı + rozetli kart ayrı satır; mutasyon **29/29** (d2a–d · D1c/D1d çapaları yeni koda). `sk_train` T4 bekleyen + `sk.train.kart.guncelle`. `sk_p09_karne` yeni sefer kalıbı «güncelle» dalını taşır.
+
 ## 2026-11-02 · iOS sk-p09c d1 — DENETIM-INIS-IP09c (İNİŞ-koşullu) D1 · D2 · Z · dal `sk-p09c` (29f958f2 üstünde) · orkestra 938ef051
 
 - **D1 tanınmayan kalıp oynanmaz:** `SKTrainKalip.oynanirMi` (`!= .bilinmeyen`). START rolündeki her tuş kapalı: oynatıcı START (sebep soluk «—»), yeni sefer tuşu (sebep «—»), ders kartı START, Train kökü ders tuşu. Sunucuda bu build'in oynayamadığı sefer açılmaz. Açık seferi olan tanınmayan kalıp iskeletin «No lesson is open to play.» cümlesini değil soluk «—» çizer. Mevcut katalogda dersin güncelleme istediğini söyleyen Train sözü yok (`forceUpdate.title` «Update Required» uygulamanın tamamının rolü, Train kataloğu değil) → aday anahtar orkestraya; o güne dek «—».

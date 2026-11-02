@@ -81,6 +81,14 @@ extension SKTrainSeferDurumu {
 /// ile aynı eşleme, KARAR 57). Anahtar Server `train:durum.suresiDoldu`da doğar ve aynayla gelir; o güne dek satır «—».
 enum SKTrainDurumSozu {
     static let suresiDoldu = "sk.train.durum.suresiDoldu"
+
+    /// I-P09c d2 (Onay 217): tanınmayan kalıpta START rolünün sözü — `train:kart.guncelle` EN «UPDATE THE APP TO PLAY THIS
+    /// LESSON» · TR «BU DERS İÇİN UYGULAMAYI GÜNCELLE». Server'da doğar, aynayla gelir; aynada yokken soluk «—» (söz uydurulmaz).
+    static let guncelleAnahtari = "sk.train.kart.guncelle"
+    static var guncelle: String {
+        let m = AppLocale.t(guncelleAnahtari, value: "")
+        return m.isEmpty || m == guncelleAnahtari ? "—" : m
+    }
 }
 
 /// Train'in zaman sözlüğü — tek yer.

@@ -591,7 +591,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     # I-P08c d1 K-A: ⓘ ikinci katmanın iki anahtarı (Onay 213, Server `train:p08.*`), `SKP08Sunum.katalogda` kapısıyla.
     # I-P09c: süresi dolan tur sözü + satırı (Onay 212 aynası gelene dek bekler).
     t4_bekleyen = {"sk.train.p09.seriSatiri", "sk.train.p08.simdiAcarsan", "sk.train.p08.seninki",
-                   "sk.train.durum.suresiDoldu", "sk.train.p09.sure.kapandi"}
+                   "sk.train.durum.suresiDoldu", "sk.train.p09.sure.kapandi", "sk.train.kart.guncelle"}
     katalog_ham = " ".join(oku(sunucu / f"src/content/sk/i18n/{d}/train.json") or "" for d in ("en", "tr"))
     for a in sorted(anahtar):
         if a in t4_bekleyen and a not in en_k and a not in tr_k and f'"{a.rsplit(".", 1)[1]}"' not in katalog_ham:

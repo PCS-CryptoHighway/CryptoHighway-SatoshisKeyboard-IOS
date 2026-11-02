@@ -50,8 +50,8 @@ MUTANTLAR = [
     # ── d1 D1: tanınmayan kalıpta START kapalı ──
     ("D1a oynatıcı START tanınmayanda açık", OY, "acik: oynanir && !kilitli && ertesiGun == nil,", "acik: !kilitli && ertesiGun == nil,"),
     ("D1b yeni sefer tuşu tanınmayanda açık", OY, "acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,", "acik: ertesiGun == nil,"),
-    ("D1c ders kartı START tanınmayanda açık", DK, "acik: kart.kalip.oynanirMi, basildi: ac)", "basildi: ac)"),
-    ("D1d Train kökü tuşu tanınmayanda", KK, "if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {", "if d.oyuncuDurumu != .kilitli {"),
+    ("D1c ders kartı güncelle tuşu açık", DK, "acik: false, basildi: ac)", "basildi: ac)"),
+    ("D1d Train kökü tuşu tanınmayanda açık", KK, "boy: .esnek(asgariYukseklik: normalizeHeight(44)), acik: d.kalip.oynanirMi) {", "boy: .esnek(asgariYukseklik: normalizeHeight(44))) {"),
     ("D1e oynanirMi her kalıbı oynar sayar", M, "var oynanirMi: Bool { self != .bilinmeyen }", "var oynanirMi: Bool { true }"),
     # ── d1 D2: yön üç hâl ──
     ("D2a defter dolumu ikili", DF, "                .foregroundStyle(Self.yonRengi(dolum.yon))", "                .foregroundStyle(dolum.yon == .alis ? Color.rdlVeri : Color.rdlZarar)"),
@@ -61,6 +61,11 @@ MUTANTLAR = [
     # ── d1 Z3 · Z4 ──
     ("Z3 tip hatası yutulur", M, "let ham = try decoder.singleValueContainer().decode(String.self)", 'let ham = (try? decoder.singleValueContainer().decode(String.self)) ?? ""'),
     ("Z4 allCases vakayı unutur", M, '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }\n\n    /// I-P09c d1', '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye] }\n\n    /// I-P09c d1'),
+    # ── d2 (Onay 217) ──
+    ("d2a «güncelle» sözü anahtarsız uydurulur", TD, 'return m.isEmpty || m == guncelleAnahtari ? "—" : m', 'return m.isEmpty || m == guncelleAnahtari ? "UPDATE" : m'),
+    ("d2b oynatıcı START tanınmayanda START der", OY, 'metin: oynanir ? AppLocale.t("sk.train.eylem.basla", value: "START") : SKTrainDurumSozu.guncelle,', 'metin: AppLocale.t("sk.train.eylem.basla", value: "START"),'),
+    ("d2c yeni sefer tuşu güncelle dalı yok", OY, "metin: !ders.kart.kalip.oynanirMi ? SKTrainDurumSozu.guncelle\n                                    : ders.kart.kalip", "metin: ders.kart.kalip"),
+    ("d2d rozet tuşla aynı satırda", DK, '            if let durum = durumRozeti {\n                HStack(spacing: normalizeWidth(8)) {\n                    durum\n                    Spacer(minLength: 0)\n                }\n            }\n            if kart.kalip.oynanirMi {\n                HStack(spacing: normalizeWidth(8)) {\n                    Spacer(minLength: 0)\n', '            if kart.kalip.oynanirMi {\n                HStack(spacing: normalizeWidth(8)) {\n                    if let durum = durumRozeti { durum }\n                    Spacer(minLength: 0)\n'),
     ("H13 anahtar adı sapar", TD, 'static let suresiDoldu = "sk.train.durum.suresiDoldu"', 'static let suresiDoldu = "sk.train.durum.expired"'),
 ]
 

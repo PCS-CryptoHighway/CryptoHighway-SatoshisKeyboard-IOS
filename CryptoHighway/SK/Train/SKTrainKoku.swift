@@ -168,9 +168,11 @@ struct SKTrainKoku: View {
                 SKYuzeyDurumu(metin: k)
             }
             // I-P09c d1 (D1): tanınmayan kalıpta derse götüren tuş yok.
-            if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {
-                SKAksiyonTusu(etiket: Self.tusMetni(d.oyuncuDurumu), renk: .rdlAmber, bicim: .birincil,
-                              boy: .esnek(asgariYukseklik: normalizeHeight(44))) {
+            // I-P09c d2: tanınmayan kalıpta tuş görünür ama KAPALI, sözü «uygulamayı güncelle» (Onay 217).
+            if d.oyuncuDurumu != .kilitli {
+                SKAksiyonTusu(etiket: d.kalip.oynanirMi ? Self.tusMetni(d.oyuncuDurumu) : SKTrainDurumSozu.guncelle,
+                              renk: .rdlAmber, bicim: .birincil,
+                              boy: .esnek(asgariYukseklik: normalizeHeight(44)), acik: d.kalip.oynanirMi) {
                     cipeGit(.trainDersler)
                 }
             }

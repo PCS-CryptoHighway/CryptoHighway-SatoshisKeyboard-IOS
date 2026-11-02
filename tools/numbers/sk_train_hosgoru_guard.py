@@ -214,15 +214,24 @@ def cizim(yasa: dict[str, list[str]]) -> None:
     oy = yorumsuz(oku(TRAIN / "SKDersOynatici.swift", yasa))
     kart = yorumsuz(oku(TRAIN / "SKDersKarti.swift", yasa))
     kok = yorumsuz(oku(TRAIN / "SKTrainKoku.swift", yasa))
+    # d2 (Onay 217): dört yerde söz «uygulamayı güncelle» (`SKTrainDurumSozu.guncelle`), tuş KAPALI.
     for ad, kosul in (
         ("oynatıcı START", "let oynanir = ders.kart.kalip.oynanirMi" in oy and "acik: oynanir && !kilitli && ertesiGun == nil," in oy
-            and '(oynanir ? ertesiGun : "—")' in oy),
-        ("oynatıcı yeni sefer", "acik: ertesiGun == nil && ders.kart.kalip.oynanirMi," in oy and 'sebep: ders.kart.kalip.oynanirMi ? ertesiGun : "—",' in oy),
-        ("ders kartı START", "acik: kart.kalip.oynanirMi, basildi: ac)" in kart),
-        ("Train kökü ders tuşu", "if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {" in kok),
+            and 'metin: oynanir ? AppLocale.t("sk.train.eylem.basla", value: "START") : SKTrainDurumSozu.guncelle,' in oy),
+        ("oynatıcı yeni sefer", "acik: ertesiGun == nil && ders.kart.kalip.oynanirMi," in oy
+            and "metin: !ders.kart.kalip.oynanirMi ? SKTrainDurumSozu.guncelle" in oy),
+        ("ders kartı START", "if kart.kalip.oynanirMi {" in kart and "SKAksiyonTusu(etiket: SKTrainDurumSozu.guncelle, bicim: .birincil," in kart
+            and "acik: false, basildi: ac)" in kart),
+        ("Train kökü ders tuşu", "d.kalip.oynanirMi ? Self.tusMetni(d.oyuncuDurumu) : SKTrainDurumSozu.guncelle" in kok
+            and "acik: d.kalip.oynanirMi) {" in kok),
     ):
         if not kosul:
-            yasa["H3"].append(f"D1 {ad}: tanınmayan kalıpta tuş kapalı değil")
+            yasa["H3"].append(f"D1/d2 {ad}: tanınmayan kalıpta tuş kapalı + «güncelle» sözü değil")
+    if 'static let guncelleAnahtari = "sk.train.kart.guncelle"' not in td or 'return m.isEmpty || m == guncelleAnahtari ? "—" : m' not in td:
+        yasa["H3"].append("d2 «güncelle» sözü `sk.train.kart.guncelle` anahtarına bağlı değil ya da aynada yokken «—» değil")
+    # d2: rozetli kartta tuş kendi satırında (rozet ile START aynı HStack'te değil).
+    if not re.search(r"if let durum = durumRozeti \{\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*durum\s*Spacer\(minLength: 0\)\s*\}\s*\}", kart):
+        yasa["H3"].append("d2 ders kartı rozeti tuşla aynı satırda (mini/393'te taşar)")
     # d1 D2: Train yön sayımları (SKTrainSinyalYonu · SKTrainDolumYonu) ikili okunmaz — üç hâl (tanınmayan «—», eylem kapalı).
     yon_dosyalar = [TRAIN / "SKDefter.swift", TRAIN / "Kalip/SKKalipSinyal.swift", TRAIN / "Kalip/SKKalipTpSlTur.swift",
                     UYG / "SK/Kabuk/SKSinyalSeridi.swift"]
