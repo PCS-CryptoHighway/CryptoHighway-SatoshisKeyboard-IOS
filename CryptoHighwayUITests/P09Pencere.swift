@@ -21,7 +21,9 @@ import XCTest
 
 final class P09Pencere: XCTestCase {
 
-    private var env: [String: String] { ProcessInfo.processInfo.environment }
+    // Koşucu verilmeyen değişkeni boş geçer (`${SK_BASLIK:-}`); boş = yok, yoksa `?? varsayılan` çalışmaz
+    // («kart yok»: `BEGINSWITH ""` hiçbir şeyi tutmaz).
+    private var env: [String: String] { ProcessInfo.processInfo.environment.filter { !$0.value.isEmpty } }
     private var tr: Bool { env["SK_DIL"] == "tr" }
 
     private func iz(_ s: String) { print("=== P09 \(s) \(Date()) ===") }
