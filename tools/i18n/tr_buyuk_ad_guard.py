@@ -99,6 +99,10 @@ BUYUK = re.compile(r"\.rdlYazi\(\.(?:bolum|satir|eylem|etiket|rozet|dugme|tus|is
 TEXT_PARAM = re.compile(r"\b(?:Text|RDLCarpanliMetin|RDLBuyukMetin)\(\s*(?:verbatim:\s*)?(?:LocalizedStringKey\(\s*|AppLocale\.t\(\s*)?"
                         r"([a-z][A-Za-z0-9_]*)\s*\)")
 TERNER_DAL = re.compile(r"^\s*:\s*([a-z][A-Za-z0-9_]*)\s*\)\s*$")
+# K6 ANAHTAR PARAMETRESİ (2026-11-02, TR Train kökü «DAİLY STREAK»): bileşen anahtarı isteğe bağlı parametreyle alır
+# ve içeride çözer — `Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)` (SKYuzeyEtiketi · SKYuzeyKarti).
+# Çağrı yerindeki ANAHTAR (`dilAnahtari: "sk.train.etiket.seri"`) yargılanır; yedek metin anahtar varken çizilmez.
+ANAHTAR_PARAM = re.compile(r"\bText\(\s*([a-z][A-Za-z0-9_]*)\.map \{ AppLocale\.t\(\$0, value: ([a-z][A-Za-z0-9_]*)\) \} \?\? \2\s*\)")
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 NOKTA = re.compile(r"[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+")
 KELIME = re.compile(r"[A-Za-z]+")
@@ -411,6 +415,7 @@ def main() -> int:
             kirmizi[(yer, lit)] = f"K2 · {yer} [{yol}] \"{lit[:60]}\"  ← {' '.join(w)}"
 
     bilesen_bicimi = set()   # Text(LSK(p)) · Text(AppLocale.t(p)) · Text(verbatim: p)
+    anahtar_parametresi = set()   # K6 — Text(p.map { AppLocale.t($0, value: q) } ?? q)
 
     def parametre_kaydet(satirlar, j, kod):
         # K5 — üçlünün else dalı `Text(kosul ? AppLocale.t(…)\n : ad)`: parametre
@@ -421,6 +426,14 @@ def main() -> int:
                 fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
                 if fm:
                     parametreler.append((fm.group(1) or fm.group(2), tm.group(1)))
+                    break
+        for m in ANAHTAR_PARAM.finditer(kod):
+            for k in range(j, -1, -1):
+                fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(|\bstruct\s+([A-Za-z0-9_]+)", satirlar[k])
+                if fm:
+                    parametreler.append((fm.group(1) or fm.group(2), m.group(1)))
+                    bilesen_bicimi.add((fm.group(1) or fm.group(2), m.group(1)))
+                    anahtar_parametresi.add((fm.group(1) or fm.group(2), m.group(1)))
                     break
         for m in TEXT_PARAM.finditer(kod):
             for k in range(j, -1, -1):
@@ -490,6 +503,60 @@ def main() -> int:
                             ifadeler.append((p, f"{rel}:{i + 1}", im.group(1) if im.re is SOZLUK_DEGER
                                              else im.group(0), f"{ad}({par}:)"))
 
+    # ── K6 ANAHTAR PARAMETRESİ İZİ (2026-11-02) — `SKYuzeyEtiketi(metin: etiket, dilAnahtari: anahtar)` gibi
+    #    çağrıda anahtar bir DEĞİŞKENSE bir düzey izlenir: (a) sarmalayan `func f(_ e: String, _ a: String …)`
+    #    parametresiyse aynı dosyadaki `f(…)` çağrılarının o konumdaki/etiketteki literali; (b) sarmalayan yapının
+    #    saklı özelliğiyse (`let dilAnahtari: String?`) her dosyadaki `Yapi(… dilAnahtari: "…")` literali.
+    k6_iz = 0
+    for p in dosyalar:
+        rel = p.relative_to(KOK)
+        metin_p = p.read_text(encoding="utf-8")
+        satirlar_p = metin_p.split("\n")
+        for i, s_ in enumerate(satirlar_p):
+            kod = s_.split("//")[0]
+            for ad, par in anahtar_parametresi:
+                m = re.search(r"\b" + ad + r"\([^\n]*\b" + par + r":\s*([a-z][A-Za-z0-9_]*)\s*[,)]", kod)
+                if not m:
+                    continue
+                degisken = m.group(1)
+                for k in range(i, -1, -1):
+                    fm = re.search(r"\bfunc\s+([A-Za-z0-9_]+)\s*\(", satirlar_p[k])
+                    sm = re.search(r"\bstruct\s+([A-Za-z0-9_]+)", satirlar_p[k])
+                    if fm:
+                        imza = dengeli_govde(satirlar_p[k], satirlar_p[k].index("(", fm.start()), "(", ")")
+                        parametreler_f = ust_duzey_bol(imza)
+                        for n, pr in enumerate(parametreler_f):
+                            pm = re.match(r"(?:([_A-Za-z][A-Za-z0-9_]*)\s+)?([a-z][A-Za-z0-9_]*)\s*:", pr)
+                            if not pm or pm.group(2) != degisken:
+                                continue
+                            dis = pm.group(1) or pm.group(2)
+                            for cm in re.finditer(r"\b" + fm.group(1) + r"\(", metin_p):
+                                if re.match(r"\s*func\b", metin_p[max(0, cm.start() - 5):cm.start()]) or metin_p[max(0, cm.start() - 5):cm.start()].endswith("func "):
+                                    continue
+                                argler = ust_duzey_bol(dengeli_govde(metin_p, cm.end() - 1, "(", ")"))
+                                arg = None
+                                if dis == "_":
+                                    arg = argler[n] if n < len(argler) else None
+                                else:
+                                    arg = next((x.split(":", 1)[1] for x in argler if x.startswith(dis + ":")), None)
+                                for lit in literaller(arg or ""):
+                                    k6_iz += 1
+                                    yargila(lit, f"{rel}:{metin_p[:cm.start()].count(chr(10)) + 1}", f"{fm.group(1)}→{ad}({par}:)")
+                        break
+                    if sm:
+                        if re.search(r"\b(?:let|var)\s+" + degisken + r"\s*:", metin_p):
+                            for q in dosyalar:
+                                qm = q.read_text(encoding="utf-8")
+                                for cm in re.finditer(r"\b" + sm.group(1) + r"\(", qm):
+                                    argler = ust_duzey_bol(dengeli_govde(qm, cm.end() - 1, "(", ")"))
+                                    for x in argler:
+                                        if x.startswith(degisken + ":"):
+                                            for lit in literaller(x.split(":", 1)[1]):
+                                                k6_iz += 1
+                                                yargila(lit, f"{q.relative_to(KOK)}:{qm[:cm.start()].count(chr(10)) + 1}",
+                                                        f"{sm.group(1)}→{ad}({par}:)")
+                        break
+
     # ── K5 İFADE KAYNAĞI (sk-tr-terim-buyuk) — değer bir literal değil bir
     #    ifadedir (`cip.etiket`, `set.rawValue`); kaynağı aynı dosyadaki
     #    sabit tablo ya da `enum …: String`in ham değeridir.
@@ -499,6 +566,14 @@ def main() -> int:
         if kaynaklar:
             ifade_cozulen += 1
         for kaynak, lit in kaynaklar:
+            if NOKTA.fullmatch(lit):
+                # K6 (2026-11-02): ifade bir KATALOG ANAHTARINA çözüldü (`Self.dilAnahtari` = "sk.cip.train") —
+                # anahtarın kendisi değil, TR değeri yargılanır (anahtar adı ekranda çizilmez).
+                if lit in tr:
+                    w = i_kelimeleri(tr[lit], en.get(lit, ""))
+                    if w:
+                        kirmizi[(yer, lit)] = f"K6 · {yer} [{yol}] {ifade} ← {kaynak} {lit} = \"{tr[lit]}\"  ← {' '.join(w)}"
+                continue
             w = i_kelimeleri(lit)
             if w:
                 kirmizi[(yer, lit)] = (f"K5 · {yer} [{yol}] {ifade} ← {kaynak} \"{lit[:50]}\"  "
@@ -516,6 +591,8 @@ def main() -> int:
     if len(bilesen_bicimi) < BILESEN_BICIMI_ESIK:
         vakum.append(f"bileşen biçimi {len(bilesen_bicimi)} (≥ {BILESEN_BICIMI_ESIK}) — "
                      "`Text(LocalizedStringKey(p))` yolu körleşti")
+    if k6_iz < 5:   # ölçüm 2026-11-02: 6 (SKTrainKoku sayac ×3 · SKLaunchDetayi · sarmalayıcı yapılar)
+        vakum.append(f"K6 anahtar parametresi izi {k6_iz} (≥ 5) — sarmalayıcı yolu körleşti")
     if kapsayici < KAPSAYICI_ESIK:
         vakum.append(f"kapsayıcı bağlam {kapsayici} (≥ {KAPSAYICI_ESIK})")
     if len(ifadeler) < IFADE_ESIK or ifade_cozulen < IFADE_COZULEN_ESIK or len(enumlar) < ENUM_ESIK:

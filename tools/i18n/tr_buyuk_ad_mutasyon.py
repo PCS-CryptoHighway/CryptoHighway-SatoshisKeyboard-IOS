@@ -36,6 +36,7 @@ UST_BAR = CH / "NewComponents/Common/TopNavigatorBar.swift"
 FORGE = CH / "View/Main/Forge/QuantumForgeView.swift"
 LFA_KART = CH / "NewComponents/Activity/LFAActivityCard.swift"
 COIN = CH / "View/Main/Pro/CoinDetailView.swift"
+TRAIN_KOK = CH / "SK/Train/SKTrainKoku.swift"
 BOUT = CH / "View/Main/Games/FightArena/FightBoutView.swift"
 AJAN = CH / "SK/Terminal/SKAjanPaneli.swift"
 ENVANTER = CH / "View/Main/Profile/ProfileSubViews/Inventory.swift"
@@ -46,7 +47,7 @@ TALLY_TR = CH / "Localization/tr.lproj/Tally.strings"
 DOJO = KOK / "tools/numbers/dojo_merdiven_kapisi_guard.py"
 TABANLAR = sorted(BURASI.glob("c*_baseline.txt"))
 
-KORUNAN = [NOBET, DOKTOR, TALLY_TR, BOUT, AJAN, ENVANTER, STREAK, PAZAR, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, *TABANLAR]
+KORUNAN = [NOBET, DOKTOR, TALLY_TR, BOUT, AJAN, ENVANTER, STREAK, PAZAR, PARA, TR_TABLO, TR_UYANIS, AKTIVITE, UST_BAR, FORGE, LFA_KART, COIN, TRAIN_KOK, *TABANLAR]
 
 
 def kos(hedef: Path) -> tuple[int, str]:
@@ -124,6 +125,16 @@ MUTASYONLAR = [
      lambda: BOUT.write_text(BOUT.read_text(encoding="utf-8")
                              .replace('"fight.cta.oneMore"', '"fight.cta.oneMoreX"'), encoding="utf-8"),
      DOJO, "dojo — tekrar hakkı anahtara taşındı; anahtar kaybolursa hak kayıp", "ONE MORE BOUT"),
+    # K6 (2026-11-02): bileşenin İÇİNDE çözülen anahtar parametresi (`SKYuzeyEtiketi(dilAnahtari:)`) — TR Train kökü «DAİLY STREAK».
+    ("k6-daily-streak-geri", TR_TABLO,
+     lambda: degistir(TR_TABLO, '"sk.train.etiket.seri" = "DAILY STREAK";', '"sk.train.etiket.seri" = "Daily Streak";'),
+     NOBET, "K6 — sarmalayıcı `sayac(_, anahtar, _)` → SKYuzeyEtiketi(dilAnahtari:) anahtarı TR'de küçük i", "sk.train.etiket.seri"),
+    ("k6-statik-anahtar", TRAIN_KOK,
+     lambda: degistir(TRAIN_KOK, 'static let dilAnahtari = "sk.cip.train"', 'static let dilAnahtari = "sk.ajan.oneri.streak"'),
+     NOBET, "K6 — `Self.dilAnahtari` ifadesi anahtara çözülür; anahtarın TR değeri yargılanır", "K6 ·"),
+    ("k6-iz-kor", NOBET,
+     lambda: degistir(NOBET, r'ANAHTAR_PARAM = re.compile(r"\bText\(', r'ANAHTAR_PARAM = re.compile(r"\bTextX\('),
+     NOBET, "K6 — anahtar parametresi biçimi tanınmazsa iz VAKUMDUR", "körleşti"),
     ("para-vakum-baslik-kor", PARA,
      lambda: degistir(PARA, 'BASLIK = re.compile(r"^[·🔴✅⚠]\\s+(C\\d+)\\s")',
                       'BASLIK = re.compile(r"^[·🔴✅⚠]\\s+(C\\d+)_ASLA\\s")'),
