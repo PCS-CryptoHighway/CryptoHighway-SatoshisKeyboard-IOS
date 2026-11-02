@@ -538,12 +538,19 @@ struct SKKalipSinyal: SKKalipGorunumu {
     }
 
     private func girisTusu(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
-        let long = t.sinyal.yon == .long
-        return SKAksiyonTusu(etiket: long ? AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
-                                          : AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"),
-                             ikon: .yanda(long ? "arrow.up" : "arrow.down"), renk: long ? .rdlVeri : .rdlZarar,
+        // I-P09c d1 (D2): tanınmayan yönde etiket «—», ikon yok, renk soluk, tuş KAPALI (karşı yön sanılıp açılmaz).
+        let yon = t.sinyal.yon
+        let etiket: String
+        let ikon: SKAksiyonTusuIkonu?
+        switch yon {
+        case .long: (etiket, ikon) = (AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"), .yanda("arrow.up"))
+        case .short: (etiket, ikon) = (AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"), .yanda("arrow.down"))
+        case .bilinmeyen: (etiket, ikon) = ("—", nil)
+        }
+        return SKAksiyonTusu(etiket: etiket, ikon: ikon, renk: Self.yonRengi(yon),
                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
-                             acik: secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik, basisHaptigi: false) {
+                             acik: yon != .bilinmeyen && secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik,
+                             basisHaptigi: false) {
             Task { await gir(t, secili: secili) }
         }
     }
@@ -618,11 +625,24 @@ struct SKKalipSinyal: SKKalipGorunumu {
     // MARK: - Parçalar
 
     private func yonRozeti(_ y: SKTrainSinyalYonu) -> some View {
-        SKRozet(metin: yonMetni(y), renk: y == .long ? .rdlVeri : .rdlZarar, bicim: .dolgu)
+        SKRozet(metin: yonMetni(y), renk: Self.yonRengi(y), bicim: .dolgu)
     }
 
     private func yonMetni(_ y: SKTrainSinyalYonu) -> String {
-        y == .long ? AppLocale.t("sk.terminal.long", value: "LONG") : AppLocale.t("sk.terminal.short", value: "SHORT")
+        switch y {
+        case .long: return AppLocale.t("sk.terminal.long", value: "LONG")
+        case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")
+        case .bilinmeyen: return "—"
+        }
+    }
+
+    /// I-P09c d1 (D2): yön rengi üç hâl.
+    static func yonRengi(_ y: SKTrainSinyalYonu) -> Color {
+        switch y {
+        case .long: return .rdlVeri
+        case .short: return .rdlZarar
+        case .bilinmeyen: return .rdlSoluk
+        }
     }
 
     /// Turun yönü — teklif (`karar`, sunucunun kurduğu) `yon` alanından.

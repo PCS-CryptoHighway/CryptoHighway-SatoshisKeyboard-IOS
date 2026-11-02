@@ -110,6 +110,9 @@ def yapi(yasa: dict[str, list[str]], ss: list[dict], modeller: str) -> None:
             al = re.search(r"static var allCases: \[" + s["ad"] + r"\] \{ \[(.*?)\] \}", s["govde"])
             if not al or ".bilinmeyen" in al.group(1):
                 yasa["H1"].append(f"`{s['ad']}.allCases` `.bilinmeyen`sız yazılmamış (T7/döngüler Server değeri sanır)")
+            # d1 Z4: elle yazılan liste vaka listesinin ta kendisi (sıra dahil) — vaka eklenip liste unutulamaz.
+            elif [x.strip().lstrip(".") for x in al.group(1).split(",")] != [v for v, _ in s["vakalar"] if v != "bilinmeyen"]:
+                yasa["H1"].append(f"`{s['ad']}.allCases` vaka listesiyle (− bilinmeyen, sıra dahil) aynı değil")
 
 
 PROBE_BAS = '''import Foundation
@@ -139,6 +142,14 @@ def davranis(yasa: dict[str, list[str]], ss: list[dict], modeller: str) -> int:
                 sat.append(f'        dogrula(coz({a}.self, "{h}") == .{v}, "{a}: «{h}» → .{v}")')
         if "CaseIterable" in s["baslik"]:
             sat.append(f'        dogrula(!{a}.allCases.contains(.bilinmeyen), "{a}.allCases .bilinmeyen içermez")')
+    # d1 Z3: tip hatası düşürür (doğru), opsiyonel null → nil, zorunlu null → düşer.
+    sat.append('        struct Ops: Decodable { let k: SKTrainKapatan? }')
+    sat.append('        struct Zor: Decodable { let k: SKTrainKapatan }')
+    sat.append('        dogrula((try? JSONDecoder().decode(Ops.self, from: Data("{\\"k\\":7}".utf8))) == nil, "sayı ham değer → tip hatası, DTO düşer")')
+    sat.append('        dogrula((try? JSONDecoder().decode(Ops.self, from: Data("{\\"k\\":true}".utf8))) == nil, "mantık ham değer → tip hatası, DTO düşer")')
+    sat.append('        dogrula((try? JSONDecoder().decode(Ops.self, from: Data("{\\"k\\":null}".utf8)))?.k == nil && (try? JSONDecoder().decode(Ops.self, from: Data("{\\"k\\":null}".utf8))) != nil, "opsiyonel null → nil, DTO kalır")')
+    sat.append('        dogrula((try? JSONDecoder().decode(Zor.self, from: Data("{\\"k\\":null}".utf8))) == nil, "zorunlu null → DTO düşer")')
+    sat.append('        dogrula((try? JSONDecoder().decode(Zor.self, from: Data("{\\"k\\":\\"' + YABANCI + '\\"}".utf8)))?.k == .bilinmeyen, "zorunlu alanda tanınmayan → .bilinmeyen, DTO kalır")')
     # Gerçek Server sefer yanıtı: durum ve P03 hal yeni değerle — DTO düşmez.
     f = json.loads(SEFER_FIKSTUR.read_text(encoding="utf-8"))
     ornek = next((o for o in f.get("ornekler", []) if any(x.get("hal") for x in (o["yanit"].get("p03Izleme") or []))), None)
@@ -194,8 +205,37 @@ def cizim(yasa: dict[str, list[str]]) -> None:
     if "case .bitti, .void, .suresiDoldu, .bilinmeyen: return .rdlSoluk" not in td:
         yasa["H3"].append("sefer `.suresiDoldu` / `.bilinmeyen` rengi soluk değil")
     ks = yorumsuz(oku(KALIP_SW, yasa))
-    if "case .bilinmeyen:   SKKalipIskeleti()" not in ks:
-        yasa["H3"].append("kalıp kaydı `.bilinmeyen` → `SKKalipIskeleti` değil (tanınmayan kalıp oynanabilir sanılır)")
+    if 'case .bilinmeyen:   SKYuzeyDurumu(metin: "—", renk: .rdlSoluk)' not in ks:
+        yasa["H3"].append("kalıp kaydı `.bilinmeyen` açık seferde soluk «—» değil (iskeletin «oynanabilir ders yok» cümlesi yanlış)")
+    # d1 D1: tanınmayan kalıpta START rolündeki her tuş kapalı (sunucuda oynanamaz sefer açılmaz).
+    mk = yorumsuz(oku(MODELLER, yasa))
+    if "var oynanirMi: Bool { self != .bilinmeyen }" not in mk:
+        yasa["H3"].append("`SKTrainKalip.oynanirMi` yok")
+    oy = yorumsuz(oku(TRAIN / "SKDersOynatici.swift", yasa))
+    kart = yorumsuz(oku(TRAIN / "SKDersKarti.swift", yasa))
+    kok = yorumsuz(oku(TRAIN / "SKTrainKoku.swift", yasa))
+    for ad, kosul in (
+        ("oynatıcı START", "let oynanir = ders.kart.kalip.oynanirMi" in oy and "acik: oynanir && !kilitli && ertesiGun == nil," in oy
+            and '(oynanir ? ertesiGun : "—")' in oy),
+        ("oynatıcı yeni sefer", "acik: ertesiGun == nil && ders.kart.kalip.oynanirMi," in oy and 'sebep: ders.kart.kalip.oynanirMi ? ertesiGun : "—",' in oy),
+        ("ders kartı START", "acik: kart.kalip.oynanirMi, basildi: ac)" in kart),
+        ("Train kökü ders tuşu", "if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {" in kok),
+    ):
+        if not kosul:
+            yasa["H3"].append(f"D1 {ad}: tanınmayan kalıpta tuş kapalı değil")
+    # d1 D2: Train yön sayımları (SKTrainSinyalYonu · SKTrainDolumYonu) ikili okunmaz — üç hâl (tanınmayan «—», eylem kapalı).
+    yon_dosyalar = [TRAIN / "SKDefter.swift", TRAIN / "Kalip/SKKalipSinyal.swift", TRAIN / "Kalip/SKKalipTpSlTur.swift",
+                    UYG / "SK/Kabuk/SKSinyalSeridi.swift"]
+    for d in yon_dosyalar:
+        k = yorumsuz(oku(d, yasa))
+        for m in re.finditer(r"\b(?:yon|y)\s*==\s*\.(?:long|alis)\s*\?", k):
+            yasa["H3"].append(f"D2 {d.name}: ikili yön üçlüsü `{k[m.start():m.end() + 30].strip()}` — tanınmayan yön karşı tarafa düşer")
+    sin = yorumsuz(oku(TRAIN / "Kalip/SKKalipSinyal.swift", yasa))
+    if "acik: yon != .bilinmeyen && secili != nil" not in sin or 'case .bilinmeyen: (etiket, ikon) = ("—", nil)' not in sin:
+        yasa["H3"].append("D2 P02 giriş tuşu tanınmayan yönde «—» + KAPALI değil")
+    tp = yorumsuz(oku(TRAIN / "Kalip/SKKalipTpSlTur.swift", yasa))
+    if "g.flatMap { $0.yon == .bilinmeyen ? nil : $0.yon == .long }" not in tp or "guard let g, let iz = g.iz, g.yon != .bilinmeyen else { return nil }" not in tp:
+        yasa["H3"].append("D2 P05 tanınmayan yönü «long» sayıyor")
 
 
 def main() -> int:

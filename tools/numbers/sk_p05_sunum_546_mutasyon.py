@@ -40,7 +40,8 @@ MUTANTLAR = [
     ("M8 tekrar başlangıcı 4 mum önce değil", PAR, " - replayOnMum * aralikMs", ""),
     ("M9 son kapanmış mum sınırı yok", PAR, "let s = max(0, min(bas, sonKapanmis))", "let s = max(0, bas)"),
     ("M10 limit tavanı yok", PAR, "min(klineTavani, max(1, n))", "max(1, n)"),
-    ("M11 503 OFFLINE sayılır", PAR, "return durum == 503 ? .mumYok : .ulasilamadi", "return .ulasilamadi"),
+    # Çapa 4xx satırından (554, 3326dbe4) sonra: 503 dalı ayrı satır.
+    ("M11 503 OFFLINE sayılır", PAR, "            if durum == 503 { return .mumYok }\n", ""),
     ("M12 çıkış zararı pass'te de", PAR, 'mode == "enter" && (netP1x ?? 0) < 0', "(netP1x ?? 0) < 0"),
     ("M13 tekrar startTime göndermez", PAR, "limit: istek.limit, baslangicMs: istek.baslangicMs)", "limit: istek.limit)"),
     ("M14 tekrar çıkış sonrası mumu tutar", PAR, "acilisMs <= exitT }", "acilisMs <= exitT + 1e12 }"),

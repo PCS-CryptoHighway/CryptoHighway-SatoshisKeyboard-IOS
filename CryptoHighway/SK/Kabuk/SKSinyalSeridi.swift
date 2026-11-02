@@ -137,7 +137,13 @@ enum SKSinyalSeridiSunum {
     /// Rozet + kalan metni. `t`: (anahtar, varsayılan) → katalog metni (uygulamada `AppLocale.t`).
     static func metin(_ teklif: Teklif, kalan saniye: TimeInterval, t: (String, String) -> String) -> Metin? {
         guard let k = kalan(saniye) else { return nil }
-        let yon = teklif.yon == .long ? t("sk.terminal.long", "LONG") : t("sk.terminal.short", "SHORT")
+        // I-P09c d1 (D2): tanınmayan yön «—».
+        let yon: String
+        switch teklif.yon {
+        case .long: yon = t("sk.terminal.long", "LONG")
+        case .short: yon = t("sk.terminal.short", "SHORT")
+        case .bilinmeyen: yon = "—"
+        }
         return Metin(rozet: String(format: t("sk.train.p02.serit.rozet", "SIGNAL · %@"), yon),
                      kalan: String(format: t("sk.train.p02.serit.kalan", "%@ left"), k))
     }

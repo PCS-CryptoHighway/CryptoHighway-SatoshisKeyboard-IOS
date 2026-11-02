@@ -57,6 +57,10 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
 
     /// Server'ın kalıpları (T7 sırası); `.bilinmeyen` dışarıda.
     static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }
+
+    /// I-P09c d1 (D1): bu build bu kalıbı oynayabilir mi. Tanınmayan kalıpta START rolündeki her tuş KAPALI —
+    /// sunucuda bu build'in oynayamadığı sefer açılmaz (P09 EXPIRE ile 14 gün asılı kalırdı).
+    var oynanirMi: Bool { self != .bilinmeyen }
 }
 
 /// `DERS_TURLERI` — DERSLER tür kuralı (KARAR → mekanik · ALGI → tanıma · BİLGİ → ⓘ).

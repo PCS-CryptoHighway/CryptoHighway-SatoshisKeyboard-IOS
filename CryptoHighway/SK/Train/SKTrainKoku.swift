@@ -167,7 +167,8 @@ struct SKTrainKoku: View {
             if let k = d.kosul {
                 SKYuzeyDurumu(metin: k)
             }
-            if d.oyuncuDurumu != .kilitli {
+            // I-P09c d1 (D1): tanınmayan kalıpta derse götüren tuş yok.
+            if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {
                 SKAksiyonTusu(etiket: Self.tusMetni(d.oyuncuDurumu), renk: .rdlAmber, bicim: .birincil,
                               boy: .esnek(asgariYukseklik: normalizeHeight(44))) {
                     cipeGit(.trainDersler)

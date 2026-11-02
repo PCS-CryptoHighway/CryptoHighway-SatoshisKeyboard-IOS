@@ -60,7 +60,9 @@ struct SKDersKarti: View {
                     durum
                 }
                 Spacer(minLength: 0)
-                SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil, basildi: ac)
+                // I-P09c d1 (D1): tanınmayan kalıpta START kapalı.
+                SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil,
+                              acik: kart.kalip.oynanirMi, basildi: ac)
                     .fixedSize()
             }
         }

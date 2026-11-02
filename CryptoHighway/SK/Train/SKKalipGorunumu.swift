@@ -69,8 +69,9 @@ enum SKKalipKaydi {
         case .likidite:     SKKalipLikidite(baglam: baglam)
         case .tasfiye:      SKKalipTasfiye(baglam: baglam)
         case .rejim:        SKKalipRejim(baglam: baglam)
-        // I-P09c: bu build'in tanımadığı kalıp (Server yeni kalıbı önce açtı) — oynanamaz, dürüst kapalı satırı.
-        case .bilinmeyen:   SKKalipIskeleti()
+        // I-P09c d1 (D1): bu build'in tanımadığı kalıbın AÇIK seferi — iskeletin «oynanabilir ders yok» cümlesi yanlış
+        // olur (sefer açık); söz Server'da doğana dek soluk «—».
+        case .bilinmeyen:   SKYuzeyDurumu(metin: "—", renk: .rdlSoluk)
         }
     }
 

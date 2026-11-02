@@ -454,10 +454,12 @@ struct SKDersOynatici: View {
     private func baslat(_ ders: SKTrainDersDetayDTO) -> some View {
         let kilitli = ders.kart.oyuncuDurumu == .kilitli
         let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
+        // I-P09c d1 (D1): tanınmayan kalıp oynanmaz — tuş kapalı, sebep soluk «—» (söz Server'da doğana dek uydurulmaz).
+        let oynanir = ders.kart.kalip.oynanirMi
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.basla", value: "START"),
-                                acik: !kilitli && ertesiGun == nil,
-                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : ertesiGun,
+                                acik: oynanir && !kilitli && ertesiGun == nil,
+                                sebep: kilitli ? (ders.kart.kosul ?? SKTrainHatasi.kilitli(kosul: nil).metin) : (oynanir ? ertesiGun : "—"),
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }
@@ -494,8 +496,8 @@ struct SKDersOynatici: View {
             SKPiyasaBirincilTus(metin: ders.kart.kalip == .rejim
                                     ? AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")
                                     : AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
-                                acik: ertesiGun == nil,
-                                sebep: ertesiGun,
+                                acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,
+                                sebep: ders.kart.kalip.oynanirMi ? ertesiGun : "—",
                                 yukleniyor: durum.calisiyor) {
                 Task { await durum.seferAc() }
             }

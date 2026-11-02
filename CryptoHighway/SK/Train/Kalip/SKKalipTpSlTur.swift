@@ -466,7 +466,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         let faz: SKP05Sunum.Faz? = t.map { SKP05Sunum.faz(g?.faz) ?? ($0.durum == .bekliyor ? .isaret : .pozisyon) }
         let cd = SKP05Sunum.cevrimdisi(faz: faz, olcerVar: baglam.sefer.p05Olcer != nil, canliVar: g?.canli != nil)
         let acik = baglam.sefer.durum == .acik
-        let long = g.map { $0.yon == .long } ?? t.flatMap(isaret).map { ($0["dir"].sayi ?? 0) > 0 } ?? true
+        // I-P09c d1 (D2): tanınmayan yön «long» sayılmaz — işaretin yönüne düşer.
+        let long = g.flatMap { $0.yon == .bilinmeyen ? nil : $0.yon == .long } ?? t.flatMap(isaret).map { ($0["dir"].sayi ?? 0) > 0 } ?? true
         return P05Hali(faz: faz, gorunur: g, cevrimdisi: cd,
                        rozet: SKP05Sunum.rozet(seferAcik: acik, faz: faz, cevrimdisi: cd, long: long, sembol: t?.sembol ?? ""),
                        tus: SKP05Sunum.tus(seferAcik: acik, faz: faz, cevrimdisi: cd, bitisMs: g?.bitisMs))
@@ -519,7 +520,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     /// 5.4 · süren turun izi: sunucunun `iz` noktaları + canlı fiyat; ATR etiketleri `simdiGirersen`den.
     private func canliIz(_ g: SKTrainTpSlGorunurDurumu?) -> SKP05Sunum.Iz? {
-        guard let g, let iz = g.iz else { return nil }
+        // I-P09c d1 (D2): tanınmayan yönde iz çizilmez (yön tahmin edilmez).
+        guard let g, let iz = g.iz, g.yon != .bilinmeyen else { return nil }
         return SKP05Sunum.canliIz(long: g.yon == .long, origin: iz.origin, flagP: iz.flagP, simdi: g.canli?.fiyat,
                                   decP: iz.decP, enIyiP: iz.enIyiP, isaretteAtr: g.canli?.simdiGirersen?.stopIsaretteAtr,
                                   simdiAtr: g.canli?.simdiGirersen?.stopATR)

@@ -23,6 +23,13 @@ NOBET = KOK / "tools/numbers/sk_train_hosgoru_guard.py"
 M = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 TD = "CryptoHighway/SK/Train/SKTurDurumu.swift"
 KG = "CryptoHighway/SK/Train/SKKalipGorunumu.swift"
+OY = "CryptoHighway/SK/Train/SKDersOynatici.swift"
+DK = "CryptoHighway/SK/Train/SKDersKarti.swift"
+KK = "CryptoHighway/SK/Train/SKTrainKoku.swift"
+DF = "CryptoHighway/SK/Train/SKDefter.swift"
+SN = "CryptoHighway/SK/Train/Kalip/SKKalipSinyal.swift"
+TP = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
+SR = "CryptoHighway/SK/Kabuk/SKSinyalSeridi.swift"
 
 MUTANTLAR = [
     ("H1 düşüş throw olur (DTO düşer)", M, "self = Self(rawValue: ham) ?? Self.bilinmeyen",
@@ -38,8 +45,22 @@ MUTANTLAR = [
     ("H8 tur süresi doldu sözü uydurulur", TD, 'case .suresiDoldu:      return ("sk.train.durum.suresiDoldu", "—")', 'case .suresiDoldu:      return ("sk.train.durum.suresiDoldu", "EXPIRED")'),
     ("H9 sefer süresi doldu sözü anahtarsız", TD, 'case .suresiDoldu: return AppLocale.t(SKTrainDurumSozu.suresiDoldu, value: "—")', 'case .suresiDoldu: return "EXPIRED"'),
     ("H10 sefer bilinmeyen rengi zarar", TD, "case .bitti, .void, .suresiDoldu, .bilinmeyen: return .rdlSoluk", "case .bitti, .void, .suresiDoldu: return .rdlSoluk\n        case .bilinmeyen: return .rdlZarar"),
-    ("H11 tanınmayan kalıp oynanır", KG, "case .bilinmeyen:   SKKalipIskeleti()", "case .bilinmeyen:   SKKalipRejim(baglam: baglam)"),
+    ("H11 tanınmayan kalıbın açık seferinde iskelet cümlesi", KG, 'case .bilinmeyen:   SKYuzeyDurumu(metin: "—", renk: .rdlSoluk)', "case .bilinmeyen:   SKKalipIskeleti()"),
     ("H12 yerel istisna Server DTO'suna girer", M, "// MARK: - Zarf", "typealias SKTrainYerelRol = SKDefterRol\n\n// MARK: - Zarf"),
+    # ── d1 D1: tanınmayan kalıpta START kapalı ──
+    ("D1a oynatıcı START tanınmayanda açık", OY, "acik: oynanir && !kilitli && ertesiGun == nil,", "acik: !kilitli && ertesiGun == nil,"),
+    ("D1b yeni sefer tuşu tanınmayanda açık", OY, "acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,", "acik: ertesiGun == nil,"),
+    ("D1c ders kartı START tanınmayanda açık", DK, "acik: kart.kalip.oynanirMi, basildi: ac)", "basildi: ac)"),
+    ("D1d Train kökü tuşu tanınmayanda", KK, "if d.oyuncuDurumu != .kilitli && d.kalip.oynanirMi {", "if d.oyuncuDurumu != .kilitli {"),
+    ("D1e oynanirMi her kalıbı oynar sayar", M, "var oynanirMi: Bool { self != .bilinmeyen }", "var oynanirMi: Bool { true }"),
+    # ── d1 D2: yön üç hâl ──
+    ("D2a defter dolumu ikili", DF, "                .foregroundStyle(Self.yonRengi(dolum.yon))", "                .foregroundStyle(dolum.yon == .alis ? Color.rdlVeri : Color.rdlZarar)"),
+    ("D2b P02 giriş tuşu tanınmayan yönde açık", SN, "acik: yon != .bilinmeyen && secili != nil", "acik: secili != nil"),
+    ("D2c P05 tanınmayan yön long", TP, "g.flatMap { $0.yon == .bilinmeyen ? nil : $0.yon == .long }", "g.map { $0.yon == .long }"),
+    ("D2d sinyal şeridi ikili", SR, '        let yon: String\n        switch teklif.yon {\n        case .long: yon = t("sk.terminal.long", "LONG")\n        case .short: yon = t("sk.terminal.short", "SHORT")\n        case .bilinmeyen: yon = "—"\n        }', '        let yon = teklif.yon == .long ? t("sk.terminal.long", "LONG") : t("sk.terminal.short", "SHORT")'),
+    # ── d1 Z3 · Z4 ──
+    ("Z3 tip hatası yutulur", M, "let ham = try decoder.singleValueContainer().decode(String.self)", 'let ham = (try? decoder.singleValueContainer().decode(String.self)) ?? ""'),
+    ("Z4 allCases vakayı unutur", M, '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }\n\n    /// I-P09c d1', '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye] }\n\n    /// I-P09c d1'),
     ("H13 anahtar adı sapar", TD, 'static let suresiDoldu = "sk.train.durum.suresiDoldu"', 'static let suresiDoldu = "sk.train.durum.expired"'),
 ]
 
