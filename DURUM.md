@@ -1,3 +1,9 @@
+## 2026-11-02 · iOS sk-p08c d1 — I-P08c iniş denetimi (DENETIM-INIS-IP08c, İNİŞ-koşullu) · sk 1db707b2'e rebase · orkestra 938ef051
+
+- **K-A:** iki anahtar `.strings`ten ÇIKTI — `train` Server'da doğar (Onay 213, 542 `sk-p08-zod` bb4501a4 → 551 tarzı ayna). Kod KAPILI: `SKP08Sunum.katalogda` (`AppLocale.t` anahtarın kendisini dönerse `nil`) → «IF YOU OPEN NOW» başlığı ve kutu satırları, YOURS satırı anahtar aynada yokken çizilmez (EN varsayılanı TR'ye basılmaz). `sk_train_guard` T4 `t4_bekleyen` (I-P09b emsali) + iki anahtar.
+- **Z1** sıra pilot: … OPEN FEE → YOURS → `FEE · 0.1%` formülü (`sheetHTML` :309-312; «Kısa yol» sonucu S-P08'de yok). **Z2** ⓘ VoiceOver ipucu = sayfa başlığı + canlı bölüm başlığı (iki ⓘ ayrışır). **Z3** pozisyon ⓘ'si OFFLINE'da canlı bölüm YOK (KARAR 97; ders sayfası açılır). **Z4** YOURS rol emsali `canliSatir` tek satır (`skTekSatir` 0,76) — sığma karede ölçülecek. **Z6** T11 Onay'ı yorumdan değil Server aynasından ölçer: `train.json` › `p08.simdiAcarsan`/`p08.seninki` yoksa iOS'ta da yok + kapı; varsa iki dilde bayt bayt.
+- **Kanıt:** `sk_p08_pozisyon` mutasyon **97/97** (gerçek koşu; önceki 91 + 6) · `sk_train` mutasyon **285/285** · Debug BUILD SUCCEEDED · tam süit «✅ 530 NÖBET, KIRMIZI YOK» · ad taraması 0. Kare (K-B): sim yasak → pencereden sonra; anahtar aynaya gelene dek kareler yalnız kapılı hâli gösterir. Push yok.
+
 ## 2026-11-02 · iOS sk-p08c — P08 KUYRUK #2 I-P08c: ⓘ ikinci katman «IF YOU OPEN NOW / YOURS» + pozisyon başlığı ⓘ · dal `sk-p08c` (sk d7197762) · orkestra 938ef051
 
 - **Pilot:** P08-T004 `sheetHTML` :296-318 (ŞİMDİ AÇARSAN satırları · HESABI GÖSTER formülleri · SENİNKİ) · `posHead` :258 ⓘ · `liveOrder` ⓘ. Kaynak: DENETIM-INIS-IP08a Z2.

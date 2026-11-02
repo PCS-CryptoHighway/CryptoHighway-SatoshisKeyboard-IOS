@@ -136,7 +136,9 @@ struct SKBilgiDugmesi: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(AppLocale.t("sk.bilgi.ac", value: "What is this?"))
-                .accessibilityHint(SKBilgiKatalog.sayfa(kimlik)?.baslik ?? "")
+                // I-P08c d1 Z2: aynı sayfayı açan iki ⓘ (P08 kutusu · pozisyon) canlı bölüm başlığıyla ayrışır.
+                .accessibilityHint([SKBilgiKatalog.sayfa(kimlik)?.baslik, canliBasligi.map { AppLocale.t($0.anahtar, value: $0.ingilizce) }]
+                    .compactMap { $0 }.joined(separator: " · "))
             }
         }
         .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)

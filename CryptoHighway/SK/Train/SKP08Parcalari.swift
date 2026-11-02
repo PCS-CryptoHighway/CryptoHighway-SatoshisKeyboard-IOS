@@ -200,15 +200,25 @@ enum SKP08Sunum {
     /// Dersin ⓘ sayfası (`SKDersOynatici.bilgiKimligi("P08")` ile aynı kimlik; katalog `train.ders.p08`).
     static let bilgiKimligi = "train.ders.p08"
 
-    /// Pilot «IF YOU OPEN NOW» başlığı (`o.preview`): YENİ POZİSYON kutusunun ⓘ'si.
-    static let simdiAcarsan = SKCanliBaslik(anahtar: "sk.train.p08.simdiAcarsan", ingilizce: "IF YOU OPEN NOW")
+    /// İniş d1 K-A: iki anahtar `train` grubunda, Server'da doğar (`train:p08.simdiAcarsan` · `train:p08.seninki`,
+    /// Onay 213) ve aynadan gelir. Katalogda yoksa (`AppLocale.t` anahtarın kendisini döner) KAPI kapalı: başlık ve
+    /// satır çizilmez — EN varsayılanı TR ekranına basılmaz.
+    static func katalogda(_ anahtar: String) -> String? {
+        let v = AppLocale.t(anahtar)
+        return v == anahtar || v.isEmpty ? nil : v
+    }
+
+    /// Pilot «IF YOU OPEN NOW» başlığı (`o.preview`): YENİ POZİSYON kutusunun ⓘ'si; anahtar aynada yoksa `nil`.
+    static var simdiAcarsan: SKCanliBaslik? {
+        katalogda("sk.train.p08.simdiAcarsan").map { SKCanliBaslik(anahtar: "sk.train.p08.simdiAcarsan", ingilizce: $0) }
+    }
 
     /// Kutunun ⓘ satırları — yalnız ŞİMDİKİ seçimle eşleşen önizlemeden (çağıran `eslesir` süzer); canlı yoksa boş
     /// (bölüm çizilmez, uydurma yok). KARAR 61: her sayı sunucunun alanı; pilotun `fo/M` oranı · kapanış ücreti ·
     /// «1/L - m» sonucu · tasfiye dökümü S-P08 önizlemesinde yok → satır YOK (istemci bölmez).
     static func ikinciKatman(acilis o: SKTrainTasfiyeOnizlemesi.Acilis, mmr: Double?, fee: Double,
                              ucretEtiketi: String, dil: SKParaDili) -> [SKCanliDeger] {
-        guard o.canli != nil, let f = o.tasfiyeFiyati else { return [] }
+        guard o.canli != nil, let f = o.tasfiyeFiyati, simdiAcarsan != nil else { return [] }
         var s = [teminatSatiri(SKSanalDolar.metin(o.secim.teminat, dil: dil)),
                  buyuklukSatiri(o.buyuklukP1x, kaldirac: o.secim.kaldirac, dil: dil),
                  liqSatiri(f, dil: dil)]
@@ -216,23 +226,28 @@ enum SKP08Sunum {
         if let fo = o.acilisUcretiP1x {
             s.append(SKCanliDeger(etiket: AppLocale.t("sk.train.p08.karne.acilisUcreti", value: "OPEN FEE"),
                                   deger: ucret(p1x: fo, dil: dil)))
+        }
+        // İniş d1 Z1: pilot `sheetHTML` :309-312 sırası — önce SENİNKİ, sonra ücret formülü.
+        if let g = o.giris, let y = liqFormulu(yon: o.secim.yon, giris: g, kaldirac: o.secim.kaldirac, mmr: mmr,
+                                                 liq: f, dil: dil) { s.append(y) }
+        if let fo = o.acilisUcretiP1x {
             s.append(SKCanliDeger(etiket: ucretEtiketi, deger: ucretFormulu(buyuklukP1x: o.buyuklukP1x, fee: fee,
                                                                              ucretP1x: fo, dil: dil)))
         }
-        if let g = o.giris, let y = liqFormulu(yon: o.secim.yon, giris: g, kaldirac: o.secim.kaldirac, mmr: mmr,
-                                                 liq: f, dil: dil) { s.append(y) }
         return s
     }
 
     /// Pozisyon başlığının ⓘ satırları (pilot `posHead` :258 → `sheetHTML`, `o.preview` yok → «LIVE VALUES»).
-    /// Mesafe yalnız canlıyken; ücret satırı sunucunun `ucretP1x`i (açılış + şu fiyatla kapanış) — pozisyon satırıyla aynı.
+    /// Ücret satırı sunucunun `ucretP1x`i (açılış + şu fiyatla kapanış) — pozisyon satırıyla aynı. İniş d1 Z3 (KARAR 97):
+    /// canlı yokken bölüm hiç yok — «LIVE VALUES» başlığı OFFLINE'da yalan olurdu; ders sayfası yine açılır.
     static func ikinciKatman(pozisyon g: SKTrainTasfiyeGorunurDurumu, canliVar: Bool, mmr: Double?,
                              ucretEtiketi: String, dil: SKParaDili) -> [SKCanliDeger] {
+        guard canliVar else { return [] }
         var s = [teminatSatiri(SKSanalDolar.metin(SKTrainPara.dolar(g.teminatP1x), dil: dil)),
                  buyuklukSatiri(g.buyuklukP1x, kaldirac: g.kaldirac, dil: dil),
                  liqSatiri(g.tasfiyeFiyati, dil: dil)]
-        if canliVar, let m = g.mesafe { s.append(mesafeSatiri(m, dil: dil)) }
-        if canliVar, let u = g.ucretP1x { s.append(SKCanliDeger(etiket: ucretEtiketi, deger: ucret(p1x: u, dil: dil))) }
+        if let m = g.mesafe { s.append(mesafeSatiri(m, dil: dil)) }
+        if let u = g.ucretP1x { s.append(SKCanliDeger(etiket: ucretEtiketi, deger: ucret(p1x: u, dil: dil))) }
         if let y = liqFormulu(yon: g.yon, giris: g.giris, kaldirac: g.kaldirac, mmr: mmr, liq: g.tasfiyeFiyati,
                               dil: dil) { s.append(y) }
         return s
@@ -266,11 +281,12 @@ enum SKP08Sunum {
     /// E · L · LIQ sunucunun, m `MMR` ders sabiti. 1x LONG (çizgi yok) ya da `MMR` okunamadıysa satır yok.
     static func liqFormulu(yon: SKTrainTasfiyeYonu, giris: Double, kaldirac l: Int, mmr: Double?, liq: Double,
                            dil: SKParaDili) -> SKCanliDeger? {
-        guard let mmr, liq > 0 else { return nil }
+        guard let mmr, liq > 0, let etiket = katalogda("sk.train.p08.seninki") else { return nil }
         let i = yon == .long ? "-" : "+"
         let d = "\(SKSayi.fiyat(giris, dil: dil, hane: 2)) × (1 \(i) 1/\(l)) ÷ (1 \(i) \(oran(mmr, dil: dil))) = "
             + SKSayi.fiyat(liq, dil: dil, hane: 2)
-        return SKCanliDeger(etiket: AppLocale.t("sk.train.p08.seninki", value: "YOURS"), deger: d)
+        // İniş d1 Z4: ~45 karakter; rol emsali `canliSatir` tek satır sözleşmesi (`skTekSatir`, 0,76'ya dek) — sığma karede.
+        return SKCanliDeger(etiket: etiket, deger: d)
     }
 
     /// Ders sabiti oranı (0.004 → «0.4%»): biçim, hesap değil — `ucretEtiketi`yle aynı yol (bps).

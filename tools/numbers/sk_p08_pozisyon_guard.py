@@ -32,7 +32,11 @@ K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
                  sunucu alanlarını YERLEŞTİRİR: blokta `-` `/` yok, `*` yalnız oran biçimi (`o * 10_000`), `+` yalnız metin
                  birleştirme. «IF YOU OPEN NOW» başlığı yalnız eşleşen önizleme varken; canlı yoksa satır yok. `m` = `MMR`
                  ders sabiti (gömülü 0.004/0.005 yok). Pilotun `fo/M` · kapanış ücreti · «1/L - m» sonucu · tasfiye dökümü
-                 S-P08 önizlemesinde yok → satırı yok. Anahtarlar EN+TR, Onay 213. Sayfa başlığı `canliBasligi`ndan.
+                 S-P08 önizlemesinde yok → satırı yok. Sayfa başlığı `canliBasligi`ndan. İniş d1: sıra pilot (SENİNKİ →
+                 ücret formülü, Z1) · iki ⓘ VoiceOver ipucunda ayrışır (Z2) · pozisyon OFFLINE'da bölüm yok (Z3, KARAR 97) ·
+                 K-A/Z6: iki anahtar `train` grubunda Server'da doğar (Onay 213) — DEFTER Server aynasıdır
+                 (`src/content/sk/i18n/{en,tr}/train.json` › `p08.simdiAcarsan` · `p08.seninki`): aynada yoksa iOS `.strings`te
+                 de YOK ve satır/başlık `katalogda` kapısıyla çizilmez; aynada varsa iOS iki dilde bayt bayt aynı.
   D  SAF+DTO   — `SKP08Saf` + `SKTrainTasfiye*` + `SKHamJSON` kesitleri swiftc ile derlenir, fikstürle koşar.
 """
 from __future__ import annotations
@@ -461,10 +465,20 @@ def main() -> int:
                 y["T11"].append(f"blokta metin olmayan `+`: `{ikd[max(0, m.start() - 20):m.end() + 20].strip()}`")
         if re.search(r"0\.00[45]\b|0\.001\b", ikd):
             y["T11"].append("blokta gömülü oran (MMR/FEE sabitten değil)")
-        if "guard o.canli != nil, let f = o.tasfiyeFiyati else { return [] }" not in ik:
-            y["T11"].append("açılış satırları canlı/çizgi yokken boş değil (uydurma satır)")
-        if "guard let mmr, liq > 0 else { return nil }" not in ik:
-            y["T11"].append("formül satırı MMR yokken / 1x LONG'da düşmüyor")
+        if "guard o.canli != nil, let f = o.tasfiyeFiyati, simdiAcarsan != nil else { return [] }" not in ik:
+            y["T11"].append("açılış satırları canlı/çizgi/başlık anahtarı yokken boş değil (uydurma satır · K-A kapısı)")
+        if 'guard let mmr, liq > 0, let etiket = katalogda("sk.train.p08.seninki") else { return nil }' not in ik:
+            y["T11"].append("formül satırı MMR yokken / 1x LONG'da / anahtar aynada yokken düşmüyor")
+        if "        guard canliVar else { return [] }\n" not in ik:
+            y["T11"].append("pozisyon ⓘ'si OFFLINE'da «LIVE VALUES» basıyor (Z3, KARAR 97)")
+        if "        return v == anahtar || v.isEmpty ? nil : v\n" not in ik:
+            y["T11"].append("`katalogda` kapısı anahtar yokken EN varsayılanını geçiriyor")
+        if re.search(r'AppLocale\.t\("sk\.train\.p08\.(?:simdiAcarsan|seninki)"', ik):
+            y["T11"].append("kapılı anahtar `AppLocale.t(_:value:)` ile basılıyor (EN varsayılanı TR'ye düşer)")
+        ac = re.search(r"static func ikinciKatman\(acilis.*?\n    \}\n", ik, re.S)
+        ac = ac.group(0) if ac else ""
+        if not (0 <= ac.find("liqFormulu(") < ac.find("ucretFormulu(")):
+            y["T11"].append("hesap satırı sırası pilot değil (SENİNKİ → ücret formülü, sheetHTML :309-312 · Z1)")
     for parca, neden in (
         ('static let bilgiKimligi = "train.ders.p08"', "ⓘ kimliği ders sayfası değil"),
         ("                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"
@@ -483,11 +497,29 @@ def main() -> int:
             y["T11"].append(neden)
     if 'bolumBasligi(canliBasligi?.ingilizce ?? "LIVE VALUES", canliBasligi?.anahtar ?? "sk.bilgi.canli")' not in bilgi:
         y["T11"].append("ⓘ sayfası canlı bölüm başlığını istekten almıyor")
-    for a, e, t in (("sk.train.p08.simdiAcarsan", "IF YOU OPEN NOW", "ŞİMDİ AÇARSAN"), ("sk.train.p08.seninki", "YOURS", "SENİNKİ")):
-        if f'"{a}" = "{e}";' not in en or f'"{a}" = "{t}";' not in tr:
-            y["T11"].append(f"`{a}` EN/TR katalogda pilot baytıyla değil")
-    if "TR Onay 213" not in tr:
-        y["T11"].append("ⓘ anahtar bloğu Onay 213 notu taşımıyor")
+    try:
+        dugme = (UYG / "SK/Bilgi/SKBilgiDugmesi.swift").read_text(encoding="utf-8")
+    except OSError:
+        dugme = ""
+    if "canliBasligi.map { AppLocale.t($0.anahtar, value: $0.ingilizce) }" not in dugme:
+        y["T11"].append("iki ⓘ VoiceOver'da ayrışmıyor (ipucu canlı bölüm başlığını söylemiyor · Z2)")
+    # K-A · Z6: defter = Server aynası (yorum değil).
+    import json
+    try:
+        ayna_dil = {d: json.loads((ortak_kok() / f"src/content/sk/i18n/{d}/train.json").read_text(encoding="utf-8")) for d in ("en", "tr")}
+    except (OSError, ValueError) as e:
+        ayna_dil = None
+        y["T11"].append(f"Server `train.json` aynası ölçülemedi: {e}")
+    if ayna_dil is not None:
+        for kisa in ("p08.simdiAcarsan", "p08.seninki"):
+            a = "sk.train." + kisa
+            ios = {d: re.search(rf'^"{re.escape(a)}" = "((?:[^"\\]|\\.)*)";', t, re.M) for d, t in (("en", en), ("tr", tr))}
+            sv = {d: ayna_dil[d].get(kisa) for d in ("en", "tr")}
+            if sv["en"] is None and sv["tr"] is None:
+                if ios["en"] or ios["tr"]:
+                    y["T11"].append(f"`{a}` iOS'ta doğdu, Server aynasında yok (train Server'da doğar · K-A)")
+            elif not all(ios[d] and ios[d].group(1) == sv[d] for d in ("en", "tr")):
+                y["T11"].append(f"`{a}` Server aynasıyla iOS iki dilde bayt bayt değil")
 
     # D · saf çekirdek + DTO (swiftc)
     gecti, notu = probe()
@@ -503,7 +535,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
           f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · T10 bağ = S-P08 · "
-          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar) · D {notu} iddia")
+          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar ayna kapılı) · D {notu} iddia")
     return 0
 
 
