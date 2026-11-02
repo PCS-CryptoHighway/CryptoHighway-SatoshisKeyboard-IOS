@@ -23,15 +23,16 @@ ARENA_TR = KOK / "CryptoHighway/Localization/tr.lproj/SKArena.strings"
 TUS = KOK / "CryptoHighway/Components/CryptoMarket/TimeButtons.swift"
 
 MUTASYONLAR = [
-    ("M1 çip Server bekleyişinden kaçar (1S → 1H)", "Z1", L_TR,
-     '"sk.m3.piyasa.grafik.1sa" = "1S";', '"sk.m3.piyasa.grafik.1sa" = "1H";'),
-    ("M1b Server bekleyişi silinir, çip 1S kalır", "Z1", NOBET,
-     '    "sk.m3.piyasa.grafik.1sa": "1S",\n', ''),
+    # 2026-11-02 · Server e59fa696 yazdı, SERVER_BEKLIYOR boşaldı: eski tek harf geri gelirse kırmızı.
+    ("M1 çip eski «1S»e döner", "Z1", L_TR,
+     '"sk.m3.piyasa.grafik.1sa" = "1SA";', '"sk.m3.piyasa.grafik.1sa" = "1S";'),
+    ("M1b çip «1H»", "Z1", L_TR,
+     '"sk.m3.piyasa.grafik.1sa" = "1SA";', '"sk.m3.piyasa.grafik.1sa" = "1H";'),
     ("M2 7gün → 7g", "Z1", L_TR, '"7d" = "7gün";', '"7d" = "7g";'),
     ("M3 kata satırı %d SN → %ds", "Z1", L_TR,
      '"fight.dojo.kataLine" = "%d VURUŞ · %d SN";', '"fight.dojo.kataLine" = "%d VURUŞ · %ds";'),
-    ("M4 iki plan Server bekleyişi silinir, %1$@g kalır", "Z1", NOBET,
-     '    "sk.train.ikiplan.gun": "%1$@g %2$@",\n', ''),
+    ("M4 iki plan eski «%1$@g»ye döner", "Z1", L_TR,
+     '"sk.train.ikiplan.gun" = "%1$@ gün %2$@";', '"sk.train.ikiplan.gun" = "%1$@g %2$@";'),
     ("M5 arena 60 sn → 60 s", "Z1", ARENA_TR, '"arena.result.void" = "60 sn canlı', '"arena.result.void" = "60 s canlı'),
     ("M6 gold izni bayatlar (+%dg → +%d gold)", "Z1", L_TR,
      '"quest.claimGold" = "+%dg TOPLA";', '"quest.claimGold" = "+%d gold TOPLA";'),

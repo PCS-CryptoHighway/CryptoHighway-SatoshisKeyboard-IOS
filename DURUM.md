@@ -1,7 +1,7 @@
 ## 2026-11-02 · iOS sk-ayna-e59 — Server e59fa696 aynası (akşam zinciri) · dal `sk-ayna-e59` (taban cad50c9c) · orkestra 938ef051
 
 - **`ayna.py --i18n`** (ana Server e59fa696): EN +5 · TR +5 ekleme, TR 2 güncelleme — `sk.train.kart.guncelle` (Onay 217) · `sk.train.p04.sure.hatirlat` / `.kapandi` (Onay 216) · `sk.train.p08.simdiAcarsan` / `.seninki` (Onay 213) · TR `sk.m3.piyasa.grafik.1sa` «1S» → «1SA» · TR `sk.train.ikiplan.gun` «%1$@g %2$@» → «%1$@ gün %2$@» (KARAR 58 d). Fark 0 iki yön, fazla 0. **`ayna.py --yaz`** (ⓘ): `train.icerik.tr.json` TR süre birimleri sözcükle (Server e59fa696) + AYNA.json.
-- **Bekleyişler boşaldı:** `tr_zaman_birimi` SERVER_BEKLIYOR (549) · `sk_train` T4 bekleyen · `sk_p09_karne` BEKLEYEN — üçü boş küme, kural yerinde. P08 `katalogda` kapılı iki satır (548) anahtar geldiği için kendiliğinden açılır (kod değişmedi); `kart.guncelle` artık «—» değil gerçek söz.
+- **Bekleyişler boşaldı:** `tr_zaman_birimi` SERVER_BEKLIYOR (549) · `sk_train` T4 bekleyen · `sk_p09_karne` BEKLEYEN — üçü boş küme, kural yerinde. `en_cogul` istisnası + iki `server` satırı (`p04.sure.hatirlat` 7 gün · `.kapandi` 14 gün, p04.json IDLE_* sabit — hiç 1 olmaz; P09 emsali) · `tr_zaman_birimi` mutasyonunun SERVER_BEKLIYOR'a çapalı üç mutantı eski baytın geri dönüşüne çevrildi (13/13). P08 `katalogda` kapılı iki satır (548) anahtar geldiği için kendiliğinden açılır (kod değişmedi); `kart.guncelle` artık «—» değil gerçek söz.
 
 ## 2026-11-02 · iOS sk-p09c-d2 — I-P09c d2: «uygulamayı güncelle» sözü + rozetli kartta tuş ayrı satırda · dal `sk-p09c-d2` (taban 8a46b4fa) · orkestra 938ef051
 
