@@ -66,7 +66,8 @@ MUTANTLAR = [
     ("M27 setData son mumu kaydetmez", CH, "            yaziliSonMum = candles.last\n", ""),
     ("M28 alan serisine uydurma değer", CH, "value: son.close))\n            mumSerisi?.update(bar: Self.mumVerisi(son))",
      "value: son.open))\n            mumSerisi?.update(bar: Self.mumVerisi(son))"),
-    ("M29 mum serisi yeniden yazılmaz", CH, "            mumSerisi?.update(bar: Self.mumVerisi(son))\n        }\n", "        }\n"),
+    # Çapa yalnız mum satırı: ardına çizgi serisi satırı eklendi (sonMumuYenidenYaz), `}`e bağlı çapa koptu.
+    ("M29 mum serisi yeniden yazılmaz", CH, "            mumSerisi?.update(bar: Self.mumVerisi(son))\n", ""),
     ("M30 yeniden hesap setData ile (zoom sıfırlanır)", CH,
      "            series?.update(bar: AreaData(time: .utc(timestamp: son.openTime + tzOffset), value: son.close))\n",
      "            setData(candles: [son])\n"),

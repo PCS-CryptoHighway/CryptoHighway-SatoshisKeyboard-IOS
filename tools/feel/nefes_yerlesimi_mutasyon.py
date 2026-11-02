@@ -36,8 +36,9 @@ MUTANTLAR = [
     ("N3 aynı ekranda ikinci nabızlı LIVE rozeti", [(TPS, "                p01CanliFiyat\n",
      '                p01CanliFiyat\n                SKCanliRozeti(durum: .canli, nabiz: true, nabizAnahtari: "train.oynatici.nabiz")\n')]),
     ("N4 rozet izinsiz anahtarla", [(OYN, 'nabizAnahtari: "train.oynatici.nabiz",', 'nabizAnahtari: "train.p01.iz.nabiz",')]),
-    ("N5 Train ekranı nabzını kaybeder", [(OYN, 'SKCanliRozeti(durum: d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz",',
-     'SKCanliRozeti(durum: d, nabiz: false, nabizAnahtari: "train.oynatici.nabiz",')]),
+    # Çapa durum ifadesinden bağımsız (I-P09a `kalipCanli ?? d` yaptı); nabız bayrağı + anahtar birlikte.
+    ("N5 Train ekranı nabzını kaybeder", [(OYN, 'nabiz: true, nabizAnahtari: "train.oynatici.nabiz",',
+     'nabiz: false, nabizAnahtari: "train.oynatici.nabiz",')]),
     # 543-b: rozet nabzı `AmbientNabiz` katman kipinde; ikinci sürücü aynı adla sayılır.
     ("N6 rozet sürücüsü iki kez", [(ROZ, "                    AmbientNabiz(screenKey: nabizAnahtari,",
      "                    AmbientNabiz(screenKey: nabizAnahtari, renk: .rdlVeri)\n                    AmbientNabiz(screenKey: nabizAnahtari,")]),

@@ -31,7 +31,9 @@ MUTASYONLAR = [
     ("M1 p05 alan adı bozuk", "Server-542", "T9", "    let hareketAtr: Double\n", "    let hareketATR: Double\n"),
     ("M2 p03 alan adı bozuk", "Server-542", "T9", "    let puanlanan: Int?\n    let puanMumu: Int\n",
      "    let puanlanan: Int?\n    let puanMum: Int\n"),
-    ("M3 p03 uzaklık alan adı bozuk", "Server-542", "T9", "        let yuzde: Double\n", "        let yuzdesi: Double\n"),
+    # Çapa P03 `Uzaklik`ın iki alanı birlikte: `let yuzde: Double` modelde artık birden çok (P07 · P08 · P09 DTO'ları).
+    ("M3 p03 uzaklık alan adı bozuk", "Server-542", "T9", "        let yuzde: Double\n        let fiyat: Double\n",
+     "        let yuzdesi: Double\n        let fiyat: Double\n"),
     ("M4 p03Izleme düştü", "Server-542", "T9", "    let p03Izleme: [SKTrainP03IzlemeSatiri]?\n", ""),
     ("M5 p05Olcer adı bozuk", "Server-542", "T9", "    let p05Olcer: [SKTrainP05OlcerSatiri]?\n",
      "    let p05Olcum: [SKTrainP05OlcerSatiri]?\n"),
