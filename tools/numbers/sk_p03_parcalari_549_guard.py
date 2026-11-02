@@ -276,7 +276,10 @@ def isaret_kapisi(yasa: dict[str, list[str]]) -> None:
     if ol.count("aktifCevirici.yler(") != 1 or "+ olculen.map(\\.1)" not in ol:
         yasa["K"].append("(k) işaret fiyatı bantların tek `yler` çağrısında değil (yeni köprü)")
     # d4: 2 nokta/işaret + 2 bant başlangıcı (yalnız `sonMumSayisi` verilen bantta; P04 nil → çağrı yok).
-    if ol.count("aktifCevirici.x(zamanSn:") != 4 or "guard let n = b.sonMumSayisi," not in ol or "let kacin = olculen.isEmpty ? [] : cizgiler.map(\\.fiyat)" not in ol or not re.search(r"for \(i, o\) in olculen\.enumerated\(\) \{\s*guard let y = [^\n]*aktifCevirici\.x\(zamanSn: o\.0\.zamanSn\)", ol):
+    # I-P09a (O6): ya da `baslangicSn` (sunucunun bar zamanı) verilen bantta — ikisi de yoksa `m` nil, çağrı yok.
+    if ol.count("aktifCevirici.x(zamanSn:") != 4 or not ("b.sonMumSayisi.flatMap { SKTrainIsaretSunum.baslangicMumlari(son: $0" in ol
+                                                          and "let m = b.baslangicSn.flatMap { SKTrainIsaretSunum.barMumlari(" in ol
+                                                          and "guard let m, let onceki = m.onceki," in ol) or "let kacin = olculen.isEmpty ? [] : cizgiler.map(\\.fiyat)" not in ol or not re.search(r"for \(i, o\) in olculen\.enumerated\(\) \{\s*guard let y = [^\n]*aktifCevirici\.x\(zamanSn: o\.0\.zamanSn\)", ol):
         yasa["K"].append("(k) `x(zamanSn:)` yalnız ölçülen işaret döngüsünde değil (boşken köprü çağrısı sayısı değişir)")
     if "guard !bantlar.isEmpty || !noktalar.isEmpty || !isaretler.isEmpty else {" not in ol:
         yasa["K"].append("(k) erken çıkış işaretleri saymıyor")

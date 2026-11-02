@@ -51,6 +51,13 @@ enum SKTrainIsaretSunum {
         return (acilislar[i], i > 0 ? acilislar[i - 1] : nil)
     }
 
+    /// I-P09a (O6): sunucunun bar zamanını taşıyan mum ve öncekisi — eşitlikle bulunur (hesap yok). Bar görünen ilk
+    /// mumdan eskiyse ya da görünmüyorsa `nil` → dolgu sol kenardan (tam genişlik).
+    static func barMumlari(bar: Double, acilislar: [Double]) -> (ilk: Double, onceki: Double?)? {
+        guard let i = acilislar.firstIndex(of: bar) else { return nil }
+        return (acilislar[i], i > 0 ? acilislar[i - 1] : nil)
+    }
+
     /// Denetim K3: işaretin y'si — fitil ucunun `pay` ötesi; bir fiyat çizgisinin etiketine (yükseklik `etiket`, çizgiye
     /// ortalı) binerse etiketin dışına itilir (▲ yukarı, ▼ aşağı). Çizgiler sırayla taranır, kaçış tekrar sınanır.
     static func isaretY(uc: Double, yukari: Bool, pay: Double, cizgiler: [Double], etiket: Double) -> Double {

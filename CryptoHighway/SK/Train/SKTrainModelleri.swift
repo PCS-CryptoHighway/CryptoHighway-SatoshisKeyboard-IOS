@@ -1329,6 +1329,9 @@ struct SKTrainRejimGorunurDurumu: Equatable {
         let acik: Int
         let puanlanan: Int
         let dogru: Int
+        /// İniş d1 D1 · pilot «x OF 3 FREE»: turdaki boş yuva SUNUCUDAN (`sayac.serbest`, TUR_DOLU modeli: MAXO − turdaki
+        /// okuma, TUR_DOLU'da 0). İleri ayna: alan yoksa `nil` → satır çizilmez (istemci MAXO − açık hesaplamaz, KARAR 61).
+        var serbest: Int? = nil
     }
     /// Pencere bitti ama sunucu henüz puanlamadı (ara hâl 5) · kaçan aralık kayıttan dolduruluyor (ara hâl 6).
     enum Bekliyor: String, Equatable {
@@ -1403,7 +1406,7 @@ struct SKTrainRejimGorunurDurumu: Equatable {
             okumalar.append(o)
         }
         self.okumalar = okumalar
-        sayac = Sayac(acik: acik, puanlanan: puanlanan, dogru: dogru)
+        sayac = Sayac(acik: acik, puanlanan: puanlanan, dogru: dogru, serbest: tam(h["sayac"]["serbest"]))
         turYeri = SKTrainTurYeri(h["turYeri"])
         if case .metin(let b) = h["bekliyor"] { bekliyor = Bekliyor(rawValue: b) } else { bekliyor = nil }
         canli = SKTrainCanliFiyat(h["canli"])

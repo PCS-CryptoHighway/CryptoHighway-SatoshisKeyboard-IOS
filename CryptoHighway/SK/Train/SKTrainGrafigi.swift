@@ -49,6 +49,10 @@ struct SKTrainBandi: Equatable, Identifiable {
     /// Brif 549 (denetim K9 c · pilot P03-T014:596 `i0`): dolgu yalnız SON n mumun üstünde (oluşan mum dahil); `nil` = tam
     /// genişlik (P04 birebir). Başlangıç x'i grafiğin kendi mumundan, aynı toplu ölçümde.
     var sonMumSayisi: Int? = nil
+    /// I-P09a (P09-PLAN §4 S6 · O6): dolgu bu BAR zamanından (UTC sn, mumun açılışı) başlar — sunucu her aralık için
+    /// barı verir (`baslangic {15m, 1h}`), istemci bölmez (KARAR 61). Bar görünen mumların solundaysa sol kenar;
+    /// `nil` = bu seçenek yok (P03/P04 birebir). `sonMumSayisi` ile birlikte verilmez.
+    var baslangicSn: TimeInterval? = nil
 }
 
 /// Brif 545 · grafikte dolu daire (P04 değme noktası: pilot amber, r 3,5). Zaman bir mumun açılışı (UTC sn).
@@ -315,8 +319,11 @@ struct SKTrainGrafigi: View {
         var bas: [String: CGFloat] = [:]
         for b in bantlar {
             // Dolgu, son n mumun ilkinin sol kenarından başlar: ilk mum ile bir önceki mumun ortası (pilot `i0*cw`).
-            guard let n = b.sonMumSayisi, let m = SKTrainIsaretSunum.baslangicMumlari(son: n, acilislar: gorunenMumlar.map(\.openTime)),
-                  let onceki = m.onceki, let x1 = await aktifCevirici.x(zamanSn: m.ilk),
+            // I-P09a: ya da sunucunun verdiği bar zamanının mumundan (aynı orta-nokta kuralı; bölme yok).
+            let acilislar = gorunenMumlar.map(\.openTime)
+            let m = b.baslangicSn.flatMap { SKTrainIsaretSunum.barMumlari(bar: $0, acilislar: acilislar) }
+                ?? b.sonMumSayisi.flatMap { SKTrainIsaretSunum.baslangicMumlari(son: $0, acilislar: acilislar) }
+            guard let m, let onceki = m.onceki, let x1 = await aktifCevirici.x(zamanSn: m.ilk),
                   let x0 = await aktifCevirici.x(zamanSn: onceki) else { continue }
             bas[b.id] = max(0, (x0 + x1) / 2)
         }

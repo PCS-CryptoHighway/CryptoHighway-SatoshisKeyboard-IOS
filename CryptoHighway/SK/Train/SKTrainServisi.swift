@@ -251,6 +251,13 @@ final class SKTrainServisi {
         try await al("/sefer/\(seferId)/onizleme")
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P09 · rejim, sorgusuz) — kilitten önceki kutu (kenarlar · ATR · bar zamanları) +
+    /// kilit kapısı + sıradaki 15m kapanışı. Yükseklik/yön payı/sahte kırılım bu cevapta yok (§4 S9). Çağıran açılışta
+    /// ve her `sonrakiKapanisMs`'de bir kez, yalnız görünür + öndeyken sorar.
+    func rejimOnizleme(seferId: String) async throws -> SKTrainRejimOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme")
+    }
+
     /// `GET /sefer/:id/onizleme?yon=&kaldirac=&teminat=` (S-P08 (b) açılış dalı · tasfiye) — pozisyon yokken LIQ
     /// önizleme satırı: tasfiye fiyatı · büyüklük · açılış ücreti · mesafe · bakiye yeter mi. I-P08a fikstür aşaması:
     /// ham JSON, S-P08 inince `SKTrainTasfiyeOnizlemesi` alanları Zod ile birebir (T9).
