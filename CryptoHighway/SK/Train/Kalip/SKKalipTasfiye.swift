@@ -93,40 +93,62 @@ struct SKKalipTasfiye: SKKalipGorunumu {
             baglam.yenidenSor()
         }
         .preference(key: SKKalipCanliDurumu.self,
-                    value: SKP08Saf.canli(pozisyon: pozisyon, onizleme: onizleme).map { $0 ? .canli : .cevrimdisi })
+                    value: SKP08Saf.canli(pozisyon: pozisyon).map { $0 ? .canli : .cevrimdisi })
     }
 
     @ViewBuilder
     private func icerik(_ k: SKTasfiyeKurulumu) -> some View {
         let g = pozisyon
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            serit(k, g: g)
+            serit(k, g: g, eslesen: eslesenOnizleme(k))
             SKTrainGrafigi(sembol: k.taban, aralik: SKTrainGrafikSunum.aralik(k.atrAraligi), cizgiler: cizgiler(g),
                            kaynak: .perpMark(canli: g?.markFiyat))
-            if let t = acikTur, let g {
-                pozisyonSatiri(k, tur: t, g: g)
+            if let t = acikTur {
+                if let g {
+                    pozisyonSatiri(k, tur: t, g: g)
+                } else {
+                    // İniş d1 Z1: açık tur var ama görünür durum çözülemedi (sözleşme kayması) → YENİ POZİSYON kutusu
+                    // çizilmez (OPEN 400 «already open» verirdi); iskelet. Okuma sebebini oynatıcı zaten yazar (535a H).
+                    SKKalipIskeleti()
+                }
             } else if baglam.sefer.durum == .acik {
                 kutu(k)
             }
             if let h = kararHatasi {
-                SKYuzeyDurumu(metin: h.metin, renk: Self.hataRengi(h))
+                SKYuzeyDurumu(metin: Self.hataMetni(h), renk: Self.hataRengi(h))
             }
         }
     }
 
+    /// Şimdiki seçimle eşleşen açılış önizlemesi (yoksa `nil`); kutu ve şerit aynı kaynaktan okur.
+    private func eslesenOnizleme(_ k: SKTasfiyeKurulumu) -> SKTrainTasfiyeOnizlemesi.Acilis? {
+        let y = yon ?? .long, l = kaldirac ?? k.kaldiracVarsayilan, m = teminat ?? k.teminatVarsayilan
+        return onizleme.flatMap { SKP08Saf.eslesir($0, yon: y, kaldirac: l, teminat: m) ? $0 : nil }
+    }
+
+    /// İniş d1 Z3: P08'de 409 MARKET_OFFLINE (`CANLI_BAYAT` · `PERP_EKSIK`) genel «no round opens» değil, dersin kendi
+    /// OFFLINE satırı (kapatırken / kaldıraçta «tur açılmaz» yanlış rol).
+    static func hataMetni(_ h: SKTrainHatasi) -> String {
+        h == .fiyatYok ? AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused.") : h.metin
+    }
+
     // MARK: - Üst şerit (pilot `strip`): SON İŞLEM + ATR 14 · 1H
 
-    private func serit(_ k: SKTasfiyeKurulumu, g: SKTrainTasfiyeGorunurDurumu?) -> some View {
+    /// İniş d1 D1 (KARAR 97): açık pozisyonda değer 1 sn tazelenen `gorunurDurum`dan, canlıysa veri renginde. Pozisyon
+    /// yokken yalnız ŞİMDİKİ seçimle eşleşen önizlemeden (seçim anındaki anlık görüntü) ve SOLUK — canlı gibi basılmaz.
+    private func serit(_ k: SKTasfiyeKurulumu, g: SKTrainTasfiyeGorunurDurumu?,
+                       eslesen: SKTrainTasfiyeOnizlemesi.Acilis?) -> some View {
         let dil = AppLocale.paraDili
-        let son = g.map { $0.canliVar ? $0.sonIslem : nil } ?? onizleme?.canli?.sonIslem
-        let atr = g?.atr.deger ?? onizleme?.atr
+        let canliSon = g.flatMap { $0.canliVar ? $0.sonIslem : nil }
+        let son = g == nil ? eslesen?.canli?.sonIslem : canliSon
+        let atr = g?.atr.deger ?? eslesen?.atr
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack {
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.son", value: "%@ · LAST"), k.sembol))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
                 Text(verbatim: son.map { SKSayi.fiyat($0, dil: dil, hane: 2) } ?? "—")
-                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(son == nil ? Color.rdlSoluk : Color.rdlVeri).skTekSatir()
+                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri).skTekSatir()
             }
             HStack {
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.atr", value: "ATR %1$@ · %2$@"),

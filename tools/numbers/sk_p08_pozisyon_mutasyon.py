@@ -34,7 +34,8 @@ ENV = "tools/numbers/istek_seli_envanter.tsv"
 MUTANTLAR = [
     # ── T1 seçenek ──
     ("T1a gömülü teminat listesi", PAR, "SKSegmentSecici(ogeler: teminatlar.map", "SKSegmentSecici(ogeler: [50, 100, 250].map"),
-    ("T1b varsayılan gömülü", KAL, "l = kaldirac ?? k.kaldiracVarsayilan", "l = kaldirac ?? 25"),
+    ("T1b varsayılan gömülü", KAL, "l = kaldirac ?? k.kaldiracVarsayilan, m = teminat ?? k.teminatVarsayilan\n        let o = onizleme",
+     "l = kaldirac ?? 25, m = teminat ?? k.teminatVarsayilan\n        let o = onizleme"),
     ("T1c yön listesi gömülü", PAR, "SKSegmentSecici(ogeler: SKTrainTasfiyeYonu.allCases.map",
      "SKSegmentSecici(ogeler: [SKTrainTasfiyeYonu.long].map"),
     ("T1d teminat sabiti okunmaz", KAL, 'let tl = metin("TEMINATLAR").flatMap(SKP08Saf.teminatlar)', 'let tl = Optional([50, 100, 250])'),
@@ -79,7 +80,7 @@ MUTANTLAR = [
      '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor\n'),
     ("T5g saat beklemesi süresiz", KAL, "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false",
      "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))"),
-    ("T5h CLOSE meşgul değil", PAR, "renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)", "renk: .rdlMetin, acik: !kilitli, bas: kapat)"),
+    ("T5h CLOSE meşgul değil", PAR, "                                   yukleniyor: mesgul, bas: kapat)", "                                   bas: kapat)"),
     ("T5i kaydırıcı OFFLINE açık", PAR, "adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "adim: kaldiracAraligi.adim, acik: true,"),
     # ── T6 ritim ──
     ("T6a tazeleme arka planda", KAL, "TazelemeAnahtari(tur: tur.id, etkin: gorunur && onde && baglam.okumaHatasi == nil)",
@@ -108,8 +109,20 @@ MUTANTLAR = [
     ("T8e ayna anahtarı yok", EN, '"sk.train.tasfiye.uyari" = "Liquidation is under one hourly range away.";\n', ""),
     ("T8c Onay notu yok", TR, "TR Onay 208 ✅", "TR onay ✅"),
     # ── T9 rozet ──
-    ("T9a rozet bildirilmez", KAL, ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon, onizleme: onizleme)",
-     ".preference(key: SKKalipCanliDurumu.self,\n                    value: Optional<Bool>.none"),
+    ("T9a rozet bildirilmez", KAL, ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon).map",
+     ".preference(key: SKKalipCanliDurumu.self,\n                    value: Optional<Bool>.none.map"),
+    # ── iniş d1 ──
+    ("D1a rozet önizlemeden canlı", PAR, "    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar\n    }",
+     "    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar ?? true\n    }"),
+    ("D1b şerit eşleşmeyen önizleme", KAL, "let son = g == nil ? eslesen?.canli?.sonIslem : canliSon", "let son = g == nil ? onizleme?.canli?.sonIslem : canliSon"),
+    ("D1c anlık görüntü canlı renkte", KAL, "foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri)", "foregroundStyle(son == nil ? Color.rdlSoluk : Color.rdlVeri)"),
+    ("Z1a çözülemeyen durumda kutu", KAL, "(535a H).\n                    SKKalipIskeleti()\n                }", "(535a H).\n                    kutu(k)\n                }"),
+    ("Z3a OFFLINE genel metin", KAL, "SKYuzeyDurumu(metin: Self.hataMetni(h), renk: Self.hataRengi(h))", "SKYuzeyDurumu(metin: h.metin, renk: Self.hataRengi(h))"),
+    ("Z3b OFFLINE'da CLOSE açık", PAR, "renk: .rdlMetin, acik: !kilitli && canliVar,", "renk: .rdlMetin, acik: !kilitli,"),
+    ("Z4a LONG literal", PAR, 'case .long: return AppLocale.t("sk.terminal.long", value: "LONG")', 'case .long: return "LONG"'),
+    ("Z5a mesafe aritmetiği", PAR, "Text(verbatim: m.map { SKP08Sunum.yuzde($0.yuzde, dil: dil) } ?? \"—\")",
+     "Text(verbatim: m.map { SKP08Sunum.yuzde($0.yuzde * 2, dil: dil) } ?? \"—\")"),
+    ("Z5b ATR aritmetiği", PAR, "SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant:", "SKTasfiyeGostergesi(mesafeAtr: m.map { $0.atr ?? 0 + 1 }, bant:"),
     # ── D saf + DTO ──
     ("D1 gösterge kırpmaz", PAR, "return Swift.max(0.02, Swift.min(1, mesafe / olcek))", "return mesafe / olcek"),
     ("D2 kapı sırası", PAR, "        if saatOturuyor { return .saatOturuyor }\n        if o.bakiyeYeter != true { return .yetersiz }\n",

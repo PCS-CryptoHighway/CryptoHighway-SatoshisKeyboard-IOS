@@ -57,9 +57,12 @@ FIKSTUR = KOK / "tools/numbers/sk_p08_pozisyon_fikstur.json"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 # T2 — sunucunun sayıları (gorunurDurum · önizleme): istemci bunlara aritmetik işleç değdirmez.
-SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|kzNetP1x|ucretP1x|ucretTeminatYuzde|"
-                   r"teminatP1x|buyuklukP1x|acilisUcretiP1x|bakiyedenP1x|netP1x|teminattanP1x|tutarP1x|enYakinAtr|"
-                   r"olcekAtr|markPrice|oran|fiyat|deger|teminat)")
+SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|kzNetP1x|ucretP1x|"
+                   r"teminatP1x|buyuklukP1x|acilisUcretiP1x|ekTeminatP1x|bakiyeP1x|netP1x|teminattanP1x|tutarP1x|enYakinAtr|"
+                   r"olcekAtr|olcek|markPrice|mark|oran|fiyat|deger|teminat|yuzde|atr|mesafe|sonrakiMs|uyari|veri)")
+# İniş d1 Z5 · AÇIK MUAFİYET (yerleşim/biçim, para hesabı değil): funding geri sayımı = sunucunun anı − sunucu saati
+# (plan «sunucu saati»). Tarama bu tam ifadeyi atlar; başka her aritmetik kırmızı.
+T2_MUAF = ("SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",)
 
 
 def yorumsuz(k: str) -> str:
@@ -117,6 +120,10 @@ def main() -> int:
         return 1
     # Saf çekirdeğin yerleşimi (oran/çentik/adım) D'de davranışla sınanır; T1/T2 çağıran kodu tarar.
     kod = dizesiz(kal) + dizesiz(re.sub(r"// P08-SAF:BAS\n.*?// P08-SAF:SON", "", par, flags=re.S))
+    for muaf in T2_MUAF:
+        if muaf not in kod:
+            y["T2"].append(f"muafiyet ifadesi yok (bayat muafiyet): `{muaf}`")
+        kod = kod.replace(muaf, "MUAF")
 
     # T1 · seçenekler sabitten
     for parca, neden in (
@@ -136,6 +143,7 @@ def main() -> int:
         (r"\[\s*50\s*,\s*100\s*,\s*250\s*\]", "gömülü teminat listesi"),
         (r"\b1\s*\.\.\.\s*50\b|\b(?:in|min:)\s*1\s*,\s*(?:max:)?\s*50\b", "gömülü kaldıraç aralığı"),
         (r"\bdeger:\s*25\b|\bkaldirac:\s*25\b|\bteminat:\s*100\b", "gömülü varsayılan"),
+        (r"\?\?\s*\d+\b", "gömülü varsayılan (`?? sayı`)"),
     ):
         if re.search(desen, kod):
             y["T1"].append(neden)
@@ -201,7 +209,7 @@ def main() -> int:
         ('if ara == .tasfiyeEdiliyor {\n            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.tasfiyeEdiliyorSatir",', "tasfiye satırı yok"),
         ('if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t("sk.train.tasfiye.fundingBekliyor"', "funding bekleme satırı (Server aynası) yok"),
         ("adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "kaydırıcı ara hâlde/OFFLINE açık"),
-        ("renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
+        ("                                   yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
         ("yukleniyor: mesgul, bas: ac)", "OPEN meşgul değil"),
         ("if h == .saatOturuyor {\n            saatOturuyor = true", "saat başı 409 OPEN'ı bekletmiyor"),
         ("try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false", "saat başı beklemesi süresiz"),
@@ -290,9 +298,33 @@ def main() -> int:
         if not re.search(r"/\* P08-PLAN §3 I-P08a[^\n]*TR Onay 208[^\n]*\*/\n\"sk\.train\.p08\.", k):
             y["T8"].append(f"{ad} bloğu Onay 208 notuyla başlamıyor")
 
-    # T9 · canlı rozet
-    if ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon, onizleme: onizleme)" not in kal:
-        y["T9"].append("kalıp canlı durumu (perp) oynatıcıya bildirilmiyor")
+    # T9 · canlı rozet + şerit (iniş d1 D1 · KARAR 97): pozisyon yokken önizleme anlık görüntüsü canlı sayılmaz
+    for parca, neden in (
+        (".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon).map", "kalıp canlı durumu (perp) bildirilmiyor"),
+        ("static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar\n    }", "rozet pozisyon yokken önizlemeden canlı diyor (D1)"),
+        ("let son = g == nil ? eslesen?.canli?.sonIslem : canliSon", "şerit eşleşmeyen önizlemeden okuyor (D1)"),
+        ("let atr = g?.atr.deger ?? eslesen?.atr", "şerit ATR'si eşleşmeyen önizlemeden (D1)"),
+        ("foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri)", "önizleme anlık görüntüsü canlı renkte (D1)"),
+        ("serit(k, g: g, eslesen: eslesenOnizleme(k))", "şerit eşleşen önizlemeyle beslenmiyor (D1)"),
+    ):
+        if parca not in kal + par:
+            y["T9"].append(neden)
+    # İniş d1 Z1 · Z3 · Z4
+    for parca, neden in (
+        ("                if let g {\n                    pozisyonSatiri(k, tur: t, g: g)\n                } else {\n", "açık turda durum çözülemezse kutu çiziliyor (Z1)"),
+        ("                } else {\n                    // İniş d1 Z1", "çözülemeyen durumda iskelet yok (Z1)"),
+        ("(535a H).\n                    SKKalipIskeleti()\n                }", "çözülemeyen durumda iskelet yok (Z1)"),
+        ('h == .fiyatYok ? AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused.") : h.metin',
+         "P08 OFFLINE 409 genel «no round opens» diyor (Z3)"),
+        ("SKYuzeyDurumu(metin: Self.hataMetni(h), renk: Self.hataRengi(h))", "karar hatası P08 metninden geçmiyor (Z3)"),
+        ("renk: .rdlMetin, acik: !kilitli && canliVar,", "OFFLINE'da CLOSE açık (Z3)"),
+        ('case .long: return AppLocale.t("sk.terminal.long", value: "LONG")', "LONG literal (Z4)"),
+        ('case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")', "SHORT literal (Z4)"),
+    ):
+        if parca not in kal + par:
+            y["T9"].append(neden)
+    if re.search(r'return "(?:LONG|SHORT)"', kal + par):
+        y["T9"].append("yön metni literal (Z4)")
 
     # T10 · bağ: Swift alanları = Server Zod alanları
     def zod(govde: str) -> list[str]:

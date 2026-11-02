@@ -135,12 +135,11 @@ enum SKP08Saf {
 
     static var kapatGovdesi: [String: SKHamJSON] { ["islem": .metin("kapat")] }
 
-    /// Üst canlı rozeti (`SKKalipCanliDurumu`): P08 WS spot fiyatı kullanmaz — canlılık sunucunun perp alanlarından.
-    /// Pozisyon varsa `gorunurDurum`, yoksa önizleme; ikisi de yoksa söz yok (`nil`).
-    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?, onizleme o: SKTrainTasfiyeOnizlemesi.Acilis?) -> Bool? {
-        if let g { return g.canliVar }
-        if let o { return o.canli != nil && o.tasfiyeFiyati != nil }
-        return nil
+    /// Üst canlı rozeti (`SKKalipCanliDurumu`): P08 WS spot fiyatı kullanmaz — açık pozisyonda canlılık sunucunun
+    /// 1 sn tazelenen perp alanlarından. İniş d1 D1 (KARAR 97): pozisyon yokken söz YOK (`nil`) — açılış önizlemesi
+    /// yalnız seçim değişince alınan anlık görüntüdür, «CANLI» diyemez; rozet varsayılan beslemeyi okur (P07 d2 B4 kuralı).
+    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {
+        g?.canliVar
     }
 }
 // P08-SAF:SON
@@ -186,11 +185,12 @@ enum SKP08Sunum {
         SKSayi.kaldirac(Double(l), dil: dil, hane: 0)
     }
 
+    /// Pilot `sideRoz` · KARAR 58 (c): LONG · SHORT iki dilde aynı terim — terminalin katalog anahtarı (iniş d1 Z4: bir rol
+    /// bir anahtar, literal yok).
     static func yon(_ y: SKTrainTasfiyeYonu) -> String {
-        // Pilot `sideRoz` · KARAR 58 (c): LONG · SHORT iki dilde aynı terim.
         switch y {
-        case .long: return "LONG"
-        case .short: return "SHORT"
+        case .long: return AppLocale.t("sk.terminal.long", value: "LONG")
+        case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")
         }
     }
 }
@@ -502,7 +502,11 @@ struct SKP08PozisyonSatiri: View {
                 SKPiyasaIkincilTus(metin: ara == .tasfiyeEdiliyor
                                        ? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")
                                        : AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION"),
-                                   renk: .rdlMetin, acik: !kilitli, yukleniyor: mesgul, bas: kapat)
+                                   renk: .rdlMetin, acik: !kilitli && canliVar,
+                                   // İniş d1 Z3: canlı yoksa CLOSE kaydırıcıyla aynı kuralla kilitli + sebep (sunucu da 409 der).
+                                   sebep: canliVar || ara == .tasfiyeEdiliyor ? nil
+                                       : AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused."),
+                                   yukleniyor: mesgul, bas: kapat)
             }
         }
         .padding(normalize(12))

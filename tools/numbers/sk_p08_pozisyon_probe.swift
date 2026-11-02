@@ -174,11 +174,10 @@ struct P08PozisyonProbe {
         bak("D11 kapat gövdesi", SKP08Saf.kapatGovdesi == ["islem": .metin("kapat")])
 
         // D12 · canlı rozet
-        bak("D12 pozisyon canlı", SKP08Saf.canli(pozisyon: c, onizleme: nil) == true)
-        bak("D12 pozisyon OFFLINE önizlemeyi ezer", SKP08Saf.canli(pozisyon: o, onizleme: a) == false)
-        bak("D12 önizleme canlı", SKP08Saf.canli(pozisyon: nil, onizleme: a) == true)
-        bak("D12 önizleme OFFLINE", SKP08Saf.canli(pozisyon: nil, onizleme: ao) == false)
-        bak("D12 söz yok", SKP08Saf.canli(pozisyon: nil, onizleme: nil) == nil)
+        bak("D12 pozisyon canlı", SKP08Saf.canli(pozisyon: c) == true)
+        bak("D12 pozisyon OFFLINE", SKP08Saf.canli(pozisyon: o) == false)
+        // İniş d1 D1: pozisyon yokken önizleme anlık görüntüsü rozete söz söyletmez (KARAR 97).
+        bak("D12 pozisyon yokken söz yok", SKP08Saf.canli(pozisyon: nil) == nil)
 
         // D13 · ritim sabitleri
         bak("D13 ≤ 4/sn", SKP08Saf.kaydiriciOnizlemeSn >= 0.25)
