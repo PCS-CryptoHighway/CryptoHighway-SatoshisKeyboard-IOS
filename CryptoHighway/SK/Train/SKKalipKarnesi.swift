@@ -49,12 +49,12 @@ struct SKKalipKarnesi: View {
     let karne: [String: SKHamJSON]
     /// P02 eğrisinin yatay ekseni (dersin `TOTAL` sabiti); öteki dersler okumaz.
     var toplam: Int? = nil
+    /// P09 «Round close» gold çipi (seferin `odul.gold`u, pilot sırası); öteki dersler okumaz.
+    var odulGold: Int? = nil
     /// P06 ücret satırının oranı (dersin `FEE` sabiti, pilot `FEE · 0.1%`); öteki dersler okumaz.
     var ucretOrani: Double? = nil
     /// P06 karne notu (`not[]`) dersin `sonucCumleleri` şablonuyla yazılır; öteki dersler okumaz.
     var sablonlar: [String: String] = [:]
-    /// P09 «Round close» gold çipi (seferin `odul.gold`u, pilot sırası); öteki dersler okumaz.
-    var odulGold: Int? = nil
 
     var body: some View {
         switch dersId {

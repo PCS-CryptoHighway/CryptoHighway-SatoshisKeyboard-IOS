@@ -61,7 +61,7 @@ MUTANTLAR = [
     ("M24 bicim SKCumleBicimi'ye sinirsiz gider", KA, "ondalik: d.ondalik, sinir: d.sinir, dil: dil,", "ondalik: d.ondalik, sinir: nil, dil: dil,"),
     # ── kablo ──
     ("M25 SKKalipKarnesi P07 vakası yok", KK, 'case "P07": SKP07Karnesi(karne: karne)\n', ""),
-    ("M26 varMi P07 yok", KK, '"P05", "P06", "P07"].contains(dersId)', '"P05", "P06"].contains(dersId)'),
+    ("M26 varMi P07 yok", KK, '"P06", "P07", "P08"', '"P06", "P08"'),
     ("M27 SKKarne tur defteri bağı yok", KA, "if tur.kalip == .likidite {", "if tur.kalip == .tasfiye {"),
     ("M28 defter başlığı likidite dalı kalkar", DS, "guard g.kalip == .likidite else {", "guard g.kalip == .tasfiye else {"),
     ("M29 kilit süresi literal (ders sabiti değil)", K7, 'kilitSn: sabitler["KILIT_SN"]?.deger.sayi', "kilitSn: 3"),

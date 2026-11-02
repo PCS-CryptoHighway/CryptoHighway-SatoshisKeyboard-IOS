@@ -59,7 +59,7 @@ MUTANTLAR = [
      'deger: p1x(s["teminatP1x"]).map { SKSanalDolar.metin(SKTrainPara.dolar(-$0), dil: dil) } ?? "—"'),
     # ── kablo ──
     ("M19 SKKalipKarnesi P08 vakası yok", KK, 'case "P08": SKP08Karnesi(karne: karne)\n', ""),
-    ("M20 varMi P08 yok", KK, '"P06", "P07", "P08"].contains(dersId)', '"P06", "P07"].contains(dersId)'),
+    ("M20 varMi P08 yok", KK, '"P07", "P08", "P09"', '"P07", "P09"'),
     ("M21 SKKarne kart bağı yok", KA, "if tur.kalip == .tasfiye {", "if tur.kalip == .likidite, false {"),
     ("M22 tasfiyede GROSS iki kez", KA, ', tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {', " {"),
     ("M23 saf blok AppLocale okur", K8, "        let dil = soz.dil\n        let tasfiye", "        let dil = AppLocale.paraDili\n        let tasfiye"),

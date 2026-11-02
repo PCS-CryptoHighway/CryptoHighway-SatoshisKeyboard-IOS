@@ -483,6 +483,11 @@ MUTANTLAR = [
     ("P09-T10-bar-15m-1h-takas", T + "SKTrainModelleri.swift", '        case dk15 = "15m"\n        case sa1 = "1h"', '        case dk15 = "1h"\n        case sa1 = "15m"'),
     ("P09-T9-ret-tur-dolu-yok", T + "SKTrainModelleri.swift", "    case MAXO, SPACE, HAZIR_DEGIL, TUR_DOLU\n}", "    case MAXO, SPACE, HAZIR_DEGIL\n}"),
     ("P09-T10-tur-dolu-p04-satiri", T + "SKTrainServisi.swift", "if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _)", "if ders.kart.kalip == .bolge, case .bolgeReddi(.TUR_DOLU, _)"),
+    # I-P09b d1 · Server 274d8ebe `sayac.serbest` (T9 iç nesne `sayac` + T10 probe)
+    ("P09-T9-sayac-serbest-yok", T + "SKTrainModelleri.swift", "        var serbest: Int? = nil\n    }", "    }"),
+    ("P09-T10-serbest-yutuldu", T + "SKTrainModelleri.swift", 'serbest: tam(h["sayac"]["serbest"]))', "serbest: nil)"),
+    ("P09-T4-bekleyen-iosta-dogar", "CryptoHighway/Localization/en.lproj/Localizable.strings", '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";',
+     '"sk.train.p09.yenidenOku" = "READ THE MARKET AGAIN";\n"sk.train.p09.seriSatiri" = "Gold";'),
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
 ]
 

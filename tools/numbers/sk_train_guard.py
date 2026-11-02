@@ -433,7 +433,7 @@ def zod_alanlari(ts: str, ad: str) -> list[str] | None:
     return alanlar
 
 
-def swift_alanlari(sw: str, yol: str) -> list[str] | None:
+def swift_alanlari(sw: str, yol: str, var_da: bool = False) -> list[str] | None:
     govde = sw
     for ad in yol.split("."):
         m = re.search(r"\bstruct\s+" + re.escape(ad) + r"\b[^{]*\{", govde)
@@ -450,7 +450,7 @@ def swift_alanlari(sw: str, yol: str) -> list[str] | None:
             break
         duz.append(govde[k:m.start()])
         k = m.end() - 1 + len(dengeli(govde, m.end() - 1))
-    return re.findall(r"^\s*let\s+(\w+)\s*:", "".join(duz), re.M)
+    return re.findall(r"^\s*(?:let|var)\s+(\w+)\s*:" if var_da else r"^\s*let\s+(\w+)\s*:", "".join(duz), re.M)
 
 
 # ── Denetim ──────────────────────────────────────────────────────────────
@@ -586,7 +586,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                 anahtar.add(s)
         for m in re.finditer(r'\b(?:bilgi|kimlik)\s*:\s*"([^"]+)"', k):
             bilgi.add(m.group(1))
+    # I-P09b d1 Z2: Server'da doğması beklenen anahtar (satır yalnız katalogda varken çizilir). Server `train` kataloğunda
+    # yokken iOS'ta da yoksa geçer; Server'da doğunca normal kural (EN+TR ayna) işler. Liste dar ve elle; silinir.
+    t4_bekleyen = {"sk.train.p09.seriSatiri"}
+    katalog_ham = " ".join(oku(sunucu / f"src/content/sk/i18n/{d}/train.json") or "" for d in ("en", "tr"))
     for a in sorted(anahtar):
+        if a in t4_bekleyen and a not in en_k and a not in tr_k and f'"{a.rsplit(".", 1)[1]}"' not in katalog_ham:
+            continue
         if a not in en_k or a not in tr_k:
             h.append(f"T4 İKİ EV: `{a}` {'EN' if a not in en_k else ''}{' TR' if a not in tr_k else ''} katalogda yok (ayna Server'dan; elle yazılmaz)")
     for b in sorted(bilgi):
@@ -767,16 +773,19 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     elif "P03IzlemeSatiriSemasi" not in ileri_atlanan:
         h.append("T9 VAKUM: Server `p03Uzaklik` okunamadı")
     # S-P09-1 · adsız iç nesneler: `RejimGorunurDurumSemasi.okumalar[]` ↔ `…Okuma` · `RejimOnizlemeDtoSemasi.kutu` ↔ `…Kutu`
+    # · I-P09b d1 (Server 274d8ebe `sayac.serbest`): `RejimGorunurDurumSemasi.sayac` ↔ `…Sayac` (ileri ayna alanı `var`, en az 4).
     for ust, yol, ic, swift in (("RejimGorunurDurumSemasi", r"okumalar\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "okumalar[]",
                                  "SKTrainRejimGorunurDurumu.Okuma"),
-                                ("RejimOnizlemeDtoSemasi", r"kutu\s*:\s*z\s*\.object\(\s*\{", "kutu", "SKTrainRejimOnizlemeDTO.Kutu")):
+                                ("RejimOnizlemeDtoSemasi", r"kutu\s*:\s*z\s*\.object\(\s*\{", "kutu", "SKTrainRejimOnizlemeDTO.Kutu"),
+                                ("RejimGorunurDurumSemasi", r"sayac\s*:\s*z\s*\.object\(\s*\{", "sayac", "SKTrainRejimGorunurDurumu.Sayac")):
         m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
         m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
         if not m_ic:
             h.append(f"T9 VAKUM: Server `{ust}.{ic}` iç nesnesi okunamadı")
             continue
         ic_alan = zod_alanlari("const IC = z.object(" + dengeli(sema_ts, m_ic.end() - 1) + ")", "IC") or []
-        if len(ic_alan) < 5 or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift) or []):
+        en_az, var_da = (4, True) if ic == "sayac" else (5, False)
+        if len(ic_alan) < en_az or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift, var_da) or []):
             h.append(f"T9 DTO: `{swift}` ↔ `{ust}.{ic}` alanları farklı · Server {sorted(ic_alan)}")
         else:
             t9 += 1

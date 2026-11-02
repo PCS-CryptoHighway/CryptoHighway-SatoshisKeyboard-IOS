@@ -80,7 +80,7 @@ MUTANTLAR = [
     ("M26 rozet büyümez", K9, "SKRozet(metin: t.rozet.metin.buyukHarf(.dil)", "SKRozet(metin: t.rozet.metin"),
     # ── kablo ──
     ("M27 SKKalipKarnesi P09 vakası yok", KK, 'case "P09": SKP09Karnesi(karne: karne, gold: odulGold)\n', ""),
-    ("M28 varMi P09 yok", KK, '"P07", "P08", "P09"].contains(dersId)', '"P07", "P08"].contains(dersId)'),
+    ("M28 varMi P09 yok", KK, '"P08", "P09"', '"P08"'),
     ("M29 kart okuma dalı yok (mum satırı)", KART, OKUMA_DALI, ""),
     ("M30 kart çoğulu pencere saatinde", KART, "SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.sayi)",
      "SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.pencereSaat)"),
@@ -105,7 +105,7 @@ MUTANTLAR = [
     ("M48 Z2 katalogda yokken anahtar adı basılır", K9, "return m.isEmpty || m == seriSatiriAnahtari ? nil : m", "return m.isEmpty ? nil : m"),
     ("M49 Z2 SERI satırı hiç yok", K9, "aciklama = seriSatiri(gold: gold, soz: soz)", "aciklama = nil"),
     ("M50 Z4 gold çipi Round close'da yok", K9, '                    if t.rozet.rol == .kazanc, let gold {\n                        SKParaCipi(deger: "+\\(gold)", birim: .gold)\n                    }\n', ""),
-    ("M51 Z4 kalıp karnesine gold geçmez", KA, "                                   odulGold: sefer.odul?.gold)", "                                   odulGold: nil)"),
+    ("M51 Z4 kalıp karnesine gold geçmez", KA, "odulGold: sefer.odul?.gold,", "odulGold: nil,"),
     ("M52 Z5 satır VoiceOver'da parça parça", K9, "        .accessibilityElement(children: .combine)\n", ""),
     ("M53 Z5 boş başlık hücresi okunur", K9, "                    .accessibilityHidden(h.metin.isEmpty)\n", ""),
     ("M54 Z9 rejimde VIRTUAL $ rozeti", KA, "rozet: rejim ? nil : SKRozet(", "rozet: false ? nil : SKRozet("),

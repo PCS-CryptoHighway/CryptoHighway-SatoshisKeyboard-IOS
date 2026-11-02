@@ -65,7 +65,8 @@ MUTANTLAR = [
      'onde = metin(s["onde"])'),
     # ── kablo ──
     ("M21 P06 karnesi bağlı değil", KK, '        case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)\n', ""),
-    ("M22 varMi P06 yok", KK, '["P01", "P02", "P03", "P05", "P06", "P07"].contains(dersId)', '["P01", "P02", "P03", "P05", "P07"].contains(dersId)'),
+    # Çapa listenin yalnız P06 çevresi (I-P08b/I-P09b listeyi uzattı; tam liste çapası sessizce kopuyordu).
+    ("M22 varMi P06 yok", KK, '"P05", "P06", "P07"', '"P05", "P07"'),
     ("M23 SKKarne FEE geçirmez", KA, 'ucretOrani: ders?.sabitler["FEE"]?.deger.sayi,', "ucretOrani: nil,"),
     ("M24 bicim plan anahtarı ham basar", KA, '            case "now": return AppLocale.t("sk.train.ikiplan.simdi")\n',
      '            case "now": return "now"\n'),

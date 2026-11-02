@@ -125,7 +125,8 @@
     "sayac": {
      "acik": 0,
      "puanlanan": 0,
-     "dogru": 0
+     "dogru": 0,
+     "serbest": 3
     },
     "turYeri": null,
     "bekliyor": null,
@@ -257,7 +258,8 @@
     "sayac": {
      "acik": 1,
      "puanlanan": 0,
-     "dogru": 0
+     "dogru": 0,
+     "serbest": 0
     },
     "turYeri": {
      "turNo": 1,

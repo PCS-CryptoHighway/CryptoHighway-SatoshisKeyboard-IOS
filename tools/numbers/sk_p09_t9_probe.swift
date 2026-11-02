@@ -95,6 +95,7 @@ struct P09T9Probe {
             let hs = h["sayac"] as? [String: Any] ?? [:], ho = h["okumalar"] as? [[String: Any]] ?? []
             iddia(g.okumalar.count == ho.count && Double(g.sayac.acik) == sayi(hs["acik"])
                   && Double(g.sayac.puanlanan) == sayi(hs["puanlanan"]) && Double(g.sayac.dogru) == sayi(hs["dogru"])
+                  && g.sayac.serbest.map(Double.init) == sayi(hs["serbest"])
                   && g.bekliyor?.rawValue == h["bekliyor"] as? String && (g.canli == nil) == (h["canli"] is NSNull)
                   && (g.turYeri == nil) == (h["turYeri"] is NSNull),
                   "görünür durum \(ad): \(g.okumalar.count) okuma · sayaç · bekliyor · canlı · tur yeri ham ile aynı")
