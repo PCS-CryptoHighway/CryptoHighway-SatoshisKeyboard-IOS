@@ -36,6 +36,7 @@ enum SKTrainKalip: String, Codable, CaseIterable, Hashable {
     case zamanaYayma = "zamana-yayma"
     case likidite
     case tasfiye
+    case rejim
 }
 
 /// `DERS_TURLERI` — DERSLER tür kuralı (KARAR → mekanik · ALGI → tanıma · BİLGİ → ⓘ).

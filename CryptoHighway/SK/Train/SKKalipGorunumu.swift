@@ -4,7 +4,7 @@
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Oynatıcının (`SKDersOynatici`, TI-2) karar yuvası: dersin kalıbına göre
-//  hangi görünüm çizilir. Yedi kalıp = Server `TRAIN_KALIPLARI`
+//  hangi görünüm çizilir. Sekiz kalıp = Server `TRAIN_KALIPLARI`
 //  (`kalip.arayuz.ts`; `sk_train_guard` T7 iki listeyi birebir sayar).
 //
 //  ═══ NEDEN KAYIT SABİT, DOSYALAR AYRI (plan §4 K-7) ═══════════════════════
@@ -68,6 +68,7 @@ enum SKKalipKaydi {
         case .zamanaYayma:  SKKalipZamanaYayma(baglam: baglam)
         case .likidite:     SKKalipLikidite(baglam: baglam)
         case .tasfiye:      SKKalipTasfiye(baglam: baglam)
+        case .rejim:        SKKalipRejim(baglam: baglam)
         }
     }
 
