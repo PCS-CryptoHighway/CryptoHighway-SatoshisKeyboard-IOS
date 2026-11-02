@@ -66,6 +66,13 @@ Yedi yasa:
                 DONDURULMUŞ borçtur (triyaj KUYRUK'ta): tabanda olmayan yeni
                 isabet KIRMIZI (tabana eklenmez — stringsdict, kardeş anahtar
                 ya da istisna), tabandan eriyen satır da KIRMIZI (sil).
+  E9 ÖLÜ 0    — (2026-11-02, KUYRUK-549 «5 dead EN plural keys») E8 tabanında
+                CANLI çoğul borcu kalmaz: tabandaki her anahtar ÇİZİLMEYEN
+                (ölü) anahtardır — Swift'te çağıranı 0 (tablonun EN yedek
+                sözlüğündeki `"anahtar": "…",` satırı çağrı değildir). Bir
+                ekran onu okumaya başlarsa KIRMIZI: önce stringsdict (one/other),
+                sonra tabandan sil. Böylece taban «1 …S» basan hiçbir yeri
+                saklayamaz; silme eksiltme kararı olduğundan anahtarlar durur.
   E7 VAKUM    — tablo okunamaz ya da kapsam (tarama isabeti + çoğul
                 `.stringsdict` girişi) tabanın altına düşerse KIRMIZI.
 
@@ -248,6 +255,22 @@ def main():
     for t, k in sorted(buyuk_taban - set(buyuk)):
         kirmizi.append(f"E8 ERİDİ: {t}.strings {k} artık isabet değil — {BUYUK_TABAN.name} satırını sil")
 
+    # E9 — tabanda yalnız ölü anahtar: Swift çağıranı 0 (EN yedek sözlük satırı çağrı değildir)
+    swift = [(f, f.read_text(encoding="utf-8")) for f in KAYNAK.rglob("*.swift")]
+    olu_olculen = 0
+    for t, k in sorted(buyuk_taban):
+        yedek = re.compile(r'^\s*"' + re.escape(k) + r'"\s*:\s*"')
+        cagri = [f"{f.relative_to(KOK)}:{no}" for f, kod in swift
+                 for no, satir in enumerate(kod.splitlines(), 1)
+                 if f'"{k}"' in satir and not yedek.match(satir)]
+        if cagri:
+            kirmizi.append(f"E9 ÖLÜ ANAHTAR CANLANDI: {t} {k} çağrılıyor ({', '.join(cagri[:3])}) — "
+                           f"önce {t}.stringsdict (one/other), sonra {BUYUK_TABAN.name} satırını sil")
+        else:
+            olu_olculen += 1
+    if len(swift) < 800:
+        kirmizi.append(f"E9 VAKUM: {len(swift)} Swift dosyası — çağıran ölçülemedi")
+
     # E1
     for k, (t, adlar) in sorted(isabet.items()):
         if k not in istisna:
@@ -343,7 +366,7 @@ def main():
         kirmizi.append(f"E7 VAKUM: kapsam {kapsam} (taban {KAPSAM_TABANI}) · tablo {tablo_sayisi} (taban {TABLO_TABANI})")
 
     ozet = (f"tarama isabeti {len(isabet)} (istisna {len(istisna)}) · çoğul stringsdict girişi {sd_kapsam} · tablo {tablo_sayisi}"
-            f" · büyük harf taban {len(buyuk)}/{len(buyuk_taban)}")
+            f" · büyük harf taban {len(buyuk)}/{len(buyuk_taban)} · E9 ölü {olu_olculen}/{len(buyuk_taban)}, canlı 0")
     if kirmizi:
         for x in kirmizi:
             print("🔴 " + x)

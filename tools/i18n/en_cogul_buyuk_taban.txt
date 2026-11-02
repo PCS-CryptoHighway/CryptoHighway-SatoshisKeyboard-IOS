@@ -1,6 +1,8 @@
 # EN BÜYÜK harf çoğul TABANI — tools/i18n/en_cogul_guard.py E8 (2026-11-01, R3 kapanış ZAYIF #1).
 # Dondurulmuş borç: her satırın triyajı KUYRUK'ta (stringsdict one/other · kardeş anahtar · Server çoğulu · yanlış pozitif → istisna).
 # Satır EKLENMEZ; düzeltilen satır SİLİNİR (nöbet eriyeni kırmızı yapar). Biçim: tablo | anahtar
+# E9 (2026-11-02, KUYRUK-549): kalan 5 satırın hepsi ÇİZİLMEYEN ölü anahtar (Swift çağıranı 0, ölçüldü);
+# bir ekran okumaya başlarsa nöbet kırmızı → önce stringsdict one/other, sonra satır silinir.
 
 ParallelLanes | boards.reward.places
 ParallelLanes | boards.reward.taps

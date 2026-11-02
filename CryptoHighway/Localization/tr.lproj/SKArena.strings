@@ -58,7 +58,8 @@
 "arena.result.pct" = "Sen %@ · %@ %@";
 "arena.result.elo" = "ELO puanı %@ → %@ (%@)";
 "arena.result.void.title" = "GEÇERSİZ";
-"arena.result.void" = "60 s canlı fiyat yok · yatırılan tutar ve batarya iki tarafa iade edildi";
+// KARAR 58 d TR süre birimi (KUYRUK-549) — TR Onay 215 ✅.
+"arena.result.void" = "60 sn canlı fiyat yok · yatırılan tutar ve batarya iki tarafa iade edildi";
 "arena.rematch" = "RÖVANŞ · %@ · %d DK";
 "arena.rules.title" = "KURALLAR";
 "arena.rules.1" = "İki tarafa aynı piyasa, aynı $1.000 bakiye.";

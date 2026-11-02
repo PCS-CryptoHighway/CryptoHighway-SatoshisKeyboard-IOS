@@ -451,7 +451,8 @@
 "24h High" = "24sa Yüksek";
 "24h Low" = "24sa Düşük";
 "24h Vol" = "24sa Hacim";
-"7d" = "7g";
+// KARAR 58 d TR süre birimi (KUYRUK-549) — TR Onay 215 ✅.
+"7d" = "7gün";
 "Intervals" = "Aralıklar";
 // "Cancel" line 13'te zaten tanımlı — duplicate kaldırıldı
 "Done" = "Tamam";
@@ -1708,7 +1709,8 @@
 "event.calendar.tagline" = "Yarış. Tırman. Topla.";
 "pass.title" = "HIGHWAY PASS";
 "pass.noSeason" = "Aktif sezon yok";
-"pro.stats.travers24h" = "24s Travers";
+// KARAR 58 d TR süre birimi (KUYRUK-549) — TR Onay 215 ✅.
+"pro.stats.travers24h" = "24sa Travers";
 "streak.hub.protocol" = "STREAK PROTOKOLÜ";
 "pnl.window.allTime" = "TÜM ZAMANLAR";
 "leaderboard.hallOfFame" = "ŞÖHRET SALONU";
@@ -3003,7 +3005,8 @@
 "fight.dojo.nextFull" = "SONRAKİ MAÇ · TAM ÖDÜL";
 "fight.dojo.nextHalf" = "SONRAKİ MAÇ · %50 ÖDÜL";
 "fight.dojo.trainingMode" = "ANTRENMAN MODU";
-"fight.dojo.kataLine" = "%d VURUŞ · %ds";
+// KARAR 58 d TR süre birimi (KUYRUK-549) — TR Onay 215 ✅.
+"fight.dojo.kataLine" = "%d VURUŞ · %d SN";
 "fight.dojo.slotRule" = "1-3. yuvalar tam öder, 4-6 yarım, sonrası saf antrenman. Yenilgi asla yuva yakmaz.";
 "fight.bout.slotYield" = "YUVA %d · %%%d VERİM";
 "fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — %dx";

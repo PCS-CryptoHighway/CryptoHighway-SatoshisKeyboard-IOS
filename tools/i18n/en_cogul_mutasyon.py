@@ -36,6 +36,8 @@ FOOTING_METIN = UYG / "Components" / "Footing" / "FootingMetin.swift"
 AV = UYG / "Components" / "LFAGame" / "AvDefteri" / "AvDefteriCekirdegi.swift"
 DERS_KARTI = UYG / "SK" / "Train" / "SKDersKarti.swift"
 LEADER = UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift"
+RECORDHALL = UYG / "Components" / "RecordHall" / "RecordHallView.swift"
+RECORDHALL_METIN = UYG / "Components" / "RecordHall" / "RecordHallMetin.swift"
 
 MUTASYONLAR = [
     ("M1 yeni EN şablon tekilsiz doğar ('%d ghosts')", "E1", L_EN,
@@ -91,6 +93,13 @@ MUTASYONLAR = [
     ("M19 büyük harf çoğulu çoğul yolunu atlar (lfa.rank.above.you)", "E4", LEADER,
      'Text(AppLocale.plural("lfa.rank.above.you", me.rank, me.score))',
      'Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))'),
+    # E9 (2026-11-02, KUYRUK-549): tabandaki ölü anahtar bir ekranda çağrılırsa kırmızı (önce stringsdict).
+    ("M20 ölü taban anahtarı ekrana bağlanır (recordhall.day.chains)", "E9", RECORDHALL,
+     'sayac: RecordHallMetin.tf("recordhall.pattern.empty.days.count", have))',
+     'sayac: RecordHallMetin.tf("recordhall.day.chains", have))'),
+    ("K4 EN yedek sözlük satırı çağrı sayılmaz (ölü anahtar)", None, RECORDHALL_METIN,
+     '"recordhall.day.chains": "%d CHAINS",',
+     '"recordhall.day.chains":   "%d CHAINS",'),
     ("K1 fiil yanlış pozitif değildir ('%@ holds')", None, KANIT_EN,
      '"kanit.title"', '"m.test.fiil" = "%@ holds the line";\n"kanit.title"'),
     ("K2 sıra-sayı yanlış pozitif değildir ('Tier %d rewards')", None, SICIL_EN,
