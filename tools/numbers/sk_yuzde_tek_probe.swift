@@ -1,5 +1,6 @@
 import Foundation
-// sk_yuzde_tek probe — ONCE: 1db707b2 kopyalarının gövdesi AYNEN (fikstürü üretti); varsayılan: tek biçimleyici. Satır: kopya|dil|girdi|metin
+// sk_yuzde_tek probe — varsayılan: tek biçimleyici (fikstürü üretir). ONCE: 1db707b2 kopyalarının gövdesi AYNEN (tarihçe:
+// sk-yuzde-isaret'te yalnız TR negatif 10 satır `%-1,20` → `-%1,20` ayrışır, bilerek). Satır: kopya|dil|girdi|metin
 let girdiler: [Double] = [0, 0.2, 0.059, 1.6, 12.345, 98.9252, -1.2, -0.004, 0.005, 2.5, 41, 1234.5, 0.00009, .nan, .infinity]
 func satir(_ k: String, _ d: SKParaDili, _ p: Double, _ m: String) { print("\(k)|\(d == .tr ? "tr" : "en")|\(p)|\(m)") }
 @main enum A { static func main() {

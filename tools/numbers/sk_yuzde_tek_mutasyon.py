@@ -29,6 +29,7 @@ SIN = "CryptoHighway/SK/Train/Kalip/SKKalipSinyal.swift"
 TPS = "CryptoHighway/Components/CryptoMarket/TpSlPosition.swift"
 PRV = "CryptoHighway/Components/Proving/ProvingLedgerView.swift"
 KAN = "CryptoHighway/Extensions&Enums/KanonikYuzde.swift"
+TRS = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 
 MUTANTLAR = [
     # ── A · ikinci kopya ──
@@ -56,18 +57,23 @@ MUTANTLAR = [
      "        SKSayi.yuzdeIsaretsiz(p, dil: dil)\n    }\n\n    private static func nesne"),
     ("M14 P07 karne yuzde işaretli", P07, "        SKSayi.yuzdeIsaretsiz(p, dil: dil, hane: hane)", "        SKSayi.yuzde(p, dil: dil, hane: hane)"),
     # ── C · bayt ──
-    ("M15 TR'de % sona", EV, '        dil == .tr ? "%" + govde : govde + "%"\n    }\n\n    /// `yuzde`nin bastığı',
-     '        dil == .tr ? govde + "%" : govde + "%"\n    }\n\n    /// `yuzde`nin bastığı'),
+    ("M15 TR'de % sona", EV, '        return dil == .tr ? "%" + govde : govde + "%"\n    }\n\n    /// `yuzde`nin bastığı',
+     '        return dil == .tr ? govde + "%" : govde + "%"\n    }\n\n    /// `yuzde`nin bastığı'),
     ("M16 Int hane aralığı kayar", EV, "        yuzdeIsaretsiz(p, dil: dil, hane: hane...hane)", "        yuzdeIsaretsiz(p, dil: dil, hane: 0...hane)"),
     ("M17 sonlu değilse —", EV, "    public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: Int = 2) -> String {\n",
      '    public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: Int = 2) -> String {\n        guard p.isFinite else { return "—" }\n'),
+    # ── D · TR eksi kanonik `-%` (sk-yuzde-isaret) ──
+    ("M18 yuzdeYeri eksi dalı düşer", EV, '        if govde.hasPrefix("-") { return "-" + yuzdeYeri(String(govde.dropFirst()), dil: dil) }\n', ""),
+    ("M19 eksi % ardına döner", EV, 'return "-" + yuzdeYeri(String(govde.dropFirst()), dil: dil)', 'return dil == .tr ? "%" + govde : govde + "%"'),
+    ("M20 TR katalog değerinde %-", TRS, '"sk.train.p02.seferBitti" = "', '"sk.train.p02.seferBitti" = "%%-1 '),
 ]
 
 
 def kopya(td: Path) -> None:
     shutil.copytree(KOK / "CryptoHighway/SK", td / "CryptoHighway/SK")
     for rel in ("Components/CryptoMarket/TpSlPosition.swift", "Components/Proving/ProvingLedgerView.swift",
-                "Extensions&Enums/SymbolFormatting.swift", "Extensions&Enums/KanonikYuzde.swift", "Utils/BuyukHarf.swift"):
+                "Extensions&Enums/SymbolFormatting.swift", "Extensions&Enums/KanonikYuzde.swift", "Utils/BuyukHarf.swift",
+                "Localization/tr.lproj/Localizable.strings"):
         (td / "CryptoHighway" / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / "CryptoHighway" / rel, td / "CryptoHighway" / rel)
 

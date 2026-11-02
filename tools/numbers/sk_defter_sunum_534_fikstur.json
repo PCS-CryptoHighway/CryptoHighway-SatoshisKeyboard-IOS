@@ -91,7 +91,7 @@
          "sag": [{"m": "—", "r": "soluk", "n": true}]},
         {"sol": [], "sag": [{"m": "STOP · BAŞA DÖNDÜ", "r": "etiket"}]},
         {"etiket": "İŞARET ÖTESİ", "deger": "2,0x ATR", "rol": "veri"},
-        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "-$4,25 · %-0,12", "rol": "veri"}
+        {"etiket": "BAŞA BAŞ HAREKETİ", "deger": "-$4,25 · -%0,12", "rol": "veri"}
       ]
     },
     {

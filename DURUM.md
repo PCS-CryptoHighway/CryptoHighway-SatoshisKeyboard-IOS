@@ -1,3 +1,12 @@
+## 2026-11-02 · iOS sk-yuzde-isaret — TR negatif yüzde tek kanonik biçim `-%1,60` · dal `sk-yuzde-isaret` (sk 3456f975) · orkestra 938ef051
+
+- **Karar (orkestra onayı):** TR negatif yüzde = **`-%1,60`** — Server `sayi.rules.ts › yuzdeMetni`, pilot `_canli.js › CK.yuzde`, iOS işaretli çağrılar (`SKSayi.yuzde` 66 · `SKSayi.bps` 41) zaten böyle; `%-1,60` yalnız `yuzdeIsaretsiz` negatif alırsa doğuyordu, hiçbir kaynakta yok.
+- **Ne:** `SKSayi.yuzdeYeri` baştaki `-`yi `%`ın önüne alır (tek yer; `yuzdeIsaretsiz` + Defter + Proving hepsi bu yoldan). EN değişmez.
+- **Bayt (yazılı kabul):** fikstür 270 satırdan **yalnız TR negatif 10 satır** değişti: `%-1,20` → `-%1,20` (P08 karne · KB · P07 · cümle · P05 · sinyal · TP/SL · Defter; −1.2 ve P07/TP-SL −0.004). EN 135 satır ve TR pozitif/NaN satırları aynı. Ekranda bugün değişen yok: 10 yerin girdisi sunucuda pozitif/mutlak (Server cümlede işaretli değere `yuzdeIsaretli` türü verir).
+- **Defter fikstürü (yazılı kabul):** `sk_defter_sunum_534_fikstur.json` vaka `p05-enter-kirmizi-tr` BAŞA BAŞ `-$4,25 · %-0,12` → `-$4,25 · -%0,12` (elle yazılmış negatif vektör; Server `tp-sl-tur.ts:294` `d = 2·fee·giriş/(1±fee)` hep pozitif → gerçek oyunda negatif başa baş yok). **Bulgu:** pilot P05-T030 `:335 pc2` yerel yardımcısı TR negatifte `%-` üretir (`'%'+v.toFixed(2)`), ama girdisi hep pozitif; pilot ortak `CK.yuzde` `-%` → kanonik o.
+- **TP/SL `stopLossRoomPct` ölçüldü (sunucu kodu, sim yerine):** Server `tp-sl.band.ts:155` = `entry.minus(liquidation).abs().div(entry).times(100)` ya da `100 / leverage` → negatif **gelemez**; iOS `?? 0`.
+- **Nöbet** `sk_yuzde_tek` + D yasası: probe TR çıktısında ve TR `Localizable.strings` değerlerinde `%-` 0 · `yuzdeYeri` eksi dalı çapalı; mutasyon **21/21** (M18 eksi dalı düşer · M19 eksi `%` ardına · M20 TR katalogda `%-`). NOBET_TABANI 532 (yeni nöbet yok).
+
 ## 2026-11-02 · iOS sk-p08c d1 — I-P08c iniş denetimi (DENETIM-INIS-IP08c, İNİŞ-koşullu) · sk 1db707b2'e rebase · orkestra 938ef051
 
 - **K-A:** iki anahtar `.strings`ten ÇIKTI — `train` Server'da doğar (Onay 213, 542 `sk-p08-zod` bb4501a4 → 551 tarzı ayna). Kod KAPILI: `SKP08Sunum.katalogda` (`AppLocale.t` anahtarın kendisini dönerse `nil`) → «IF YOU OPEN NOW» başlığı ve kutu satırları, YOURS satırı anahtar aynada yokken çizilmez (EN varsayılanı TR'ye basılmaz). `sk_train_guard` T4 `t4_bekleyen` (I-P09b emsali) + iki anahtar.
@@ -11,7 +20,6 @@
 - **KARAR 61:** her sayı sunucunun alanı; formüller DEĞER YERLEŞTİRİR (m = `MMR` ders sabiti, FEE sabiti). **Satırı olmayan (S-P08'de alan yok):** pilotun `fo/M` oranı · kapanış ücreti · «1/L - m ≈» sonucu · AT LIQ dökümü (açık pozisyon) · HESABI GÖSTER/GİZLE düğmesi (ikinci katman zaten ⓘ'de, satırlar doğrudan).
 - **Sözlük:** `sk.train.p08.simdiAcarsan` (IF YOU OPEN NOW / ŞİMDİ AÇARSAN) · `sk.train.p08.seninki` (YOURS / SENİNKİ) — TR Onay 213; Server `train:p08.*` doğumu 542'de (A4 aynası), SHA gelince bağlanır.
 - **Nöbet:** `sk_p08_pozisyon_guard` + T11 (iki başlık ⓘ · blokta `-` `/` yok, `*` yalnız oran biçimi, `+` yalnız metin · canlısız satır yok · 1x LONG/MMR'siz formül yok · m sabitten · sayfa başlığı istekten · anahtarlar pilot baytı + Onay 213); T2'nin `mmr` yasağına dört tam satırlık taşıma muafiyeti. Mutasyon 91/91 (T11 13). Debug BUILD SUCCEEDED · tam süit «✅ 530 NÖBET, KIRMIZI YOK» · ad taraması 0. Kare: sim yasak (P09 penceresi ~19:30) → sonra. Push yok.
-
 
 ## 2026-11-02 · iOS sk-yuzde-tek — işaretsiz yüzde tek biçimleyici (P08 KUYRUK #5 · DENETIM-INIS-IP08b Z4) · dal `sk-yuzde-tek` (1db707b2 → rebase e06d0750) · orkestra 938ef051
 

@@ -10,8 +10,11 @@ NÖBET — işaretsiz yüzde TEK biçimleyici (P08 KUYRUK #5 · DENETIM-INIS-IP0
                   yalnız `SK/Cekirdek/SKSayi.swift`te; ikinci kopya kırmızı.
   B  KABLO      — on eski kopyanın yerinde tek biçimleyici çağrısı, hane/girdi 1db707b2 ile AYNI (P03 `magnitude`,
                   TP/SL `4 : 2`, sinyal `0...1`, P05 `0`, cümle `h`, KB `2`).
-  C  BAYT       — probe (swiftc, gerçek `SKSayi.swift`) 9 çağrı biçimi × 15 girdi × EN/TR = 270 satır; fikstür
-                  1db707b2 kopyalarının gövdesiyle (`-D ONCE`) üretildi → çıktı baytı değişmedi.
+  C  BAYT       — probe (swiftc, gerçek `SKSayi.swift`) 9 çağrı biçimi × 15 girdi × EN/TR = 270 satır = fikstür.
+                  3456f975'te fikstür 1db707b2 kopyalarının gövdesiyle (`-D ONCE`) üretildi (bayt değişmedi);
+                  sk-yuzde-isaret'te yalnız TR negatif 10 satır bilerek değişti (`%-1,20` → `-%1,20`, DURUM).
+  D  TR EKSİ    — kanonik TR negatif yüzde `-%1,60` (Server `yuzdeMetni` · pilot `CK.yuzde` · `SKSayi.yuzde`/`bps`):
+                  probe TR çıktısında ve TR `Localizable.strings` değerlerinde `%-` dizisi yok; `yuzdeYeri` eksiyi öne alır.
   V  VAKUM      — dosyalar okunur, swiftc koşar; yoksa ÖLÇÜLEMEDİ (2).
 """
 from __future__ import annotations
@@ -32,6 +35,7 @@ FIKSTUR = BURASI / "sk_yuzde_tek_fikstur.txt"
 CEKIRDEK = [EV, UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",
             UYG / "SK/Uyanis/SKStrikeBicim.swift", UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+TR_STR = UYG / "Localization/tr.lproj/Localizable.strings"
 
 # (dosya, fonksiyon başı, gövdede ZORUNLU alt dize)
 KABLO = [
@@ -65,8 +69,8 @@ def govde(metin: str, bas: str, satir: int = 10) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in "ABCV"}
-    for p in [*CEKIRDEK, PROBE, FIKSTUR]:
+    yasa: dict[str, list[str]] = {k: [] for k in "ABCDV"}
+    for p in [*CEKIRDEK, PROBE, FIKSTUR, TR_STR]:
         if not p.is_file():
             yasa["V"].append(f"yok: {p}")
 
@@ -87,6 +91,14 @@ def main() -> int:
         g = govde(ev, "public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: ClosedRange<Int>) -> String {", 3)
         if "yuzdeYeri(sayi(p, hane: hane, dil: dil), dil: dil)" not in g:
             yasa["A"].append("SKSayi.yuzdeIsaretsiz(hane: ClosedRange) gövdesi değişmiş / yok")
+        g = govde(ev, "public static func yuzdeYeri(_ govde: String, dil: SKParaDili) -> String {", 3)
+        if 'if govde.hasPrefix("-") { return "-" + yuzdeYeri(String(govde.dropFirst()), dil: dil) }' not in g:
+            yasa["D"].append("SKSayi.yuzdeYeri eksiyi `%`ın önüne almıyor")
+    if TR_STR.is_file():
+        for n, s in enumerate(TR_STR.read_text(encoding="utf-8").split("\n"), 1):
+            d = s.split("=", 1)
+            if len(d) == 2 and "%-" in d[1].replace("%%", "%"):
+                yasa["D"].append(f"tr Localizable.strings:{n} TR değerinde `%-` (kanonik `-%`): {s.strip()[:120]}")
 
     # B — kablo
     for rel, bas, ister in KABLO:
@@ -119,6 +131,9 @@ def main() -> int:
                 bek = FIKSTUR.read_text(encoding="utf-8").split("\n")
                 if len([x for x in bek if x]) != 270:
                     yasa["V"].append(f"fikstür satırı {len([x for x in bek if x])} (270 olmalı)")
+                for b in gercek:
+                    if b.split("|")[1:2] == ["tr"] and "%-" in b:
+                        yasa["D"].append(f"TR çıktısında `%-`: `{b}`")
                 for a, b in zip(bek, gercek):
                     if a != b:
                         yasa["C"].append(f"bayt değişti: önce `{a}` · sonra `{b}`")
@@ -128,11 +143,11 @@ def main() -> int:
     if yasa["V"]:
         print("⚠️ sk_yuzde_tek ÖLÇÜLEMEDİ:\n  " + "\n  ".join(yasa["V"]))
         return 2
-    kirmizi = [f"{k}: {m}" for k in "ABC" for m in yasa[k]]
+    kirmizi = [f"{k}: {m}" for k in "ABCD" for m in yasa[k]]
     if kirmizi:
         print("🔴 sk_yuzde_tek:\n  " + "\n  ".join(kirmizi[:20]))
         return 1
-    print(f"✅ sk_yuzde_tek: A `%` yeri tek (SKSayi.yuzdeYeri) · B kablo {len(KABLO)} yer · C bayt 270/270 = 1db707b2")
+    print(f"✅ sk_yuzde_tek: A `%` yeri tek (SKSayi.yuzdeYeri) · B kablo {len(KABLO)} yer · C bayt 270/270 = fikstür · D TR eksi `-%` (`%-` 0)")
     return 0
 
 
