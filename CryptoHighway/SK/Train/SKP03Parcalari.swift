@@ -88,8 +88,7 @@ enum SKP03Sunum {
     /// İşaretsiz yüzde (pilot `CK.yuzde`): EN `0.12%` · TR `%0,12`.
     static func yuzde(_ p: Double, hane: Int, dil: SKParaDili) -> String {
         guard p.isFinite else { return "—" }
-        let g = SKSayi.sayi(p.magnitude, hane: hane, dil: dil)
-        return dil == .tr ? "%" + g : g + "%"
+        return SKSayi.yuzdeIsaretsiz(p.magnitude, dil: dil, hane: hane)
     }
 
     /// «n/m» — puanlanan mum yoksa «—/m».

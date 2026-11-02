@@ -97,10 +97,7 @@ private enum KB {
     /// Pilot `CK.kx(x2(x))+' ATR'` (P01 `bexTxt`).
     static func atr2(_ x: Double?) -> String { x.map { SKSayi.carpan($0, dil: dil, hane: 2...2) + " ATR" } ?? "—" }
     /// Pilot `pc2(p)`: EN `0.20%` · TR `%0,20`.
-    static func yuzde(_ p: Double) -> String {
-        let g = SKSayi.sayi(p, hane: 2, dil: dil)
-        return dil == .tr ? "%" + g : g + "%"
-    }
+    static func yuzde(_ p: Double) -> String { SKSayi.yuzdeIsaretsiz(p, dil: dil, hane: 2) }
     static func pnl(_ p1x: Double?) -> String { p1x.map(SKTrainPara.pnl(ortalama:)) ?? "—" }
     static func renk(_ p1x: Double?) -> Color { p1x.map(SKTrainPara.renk(ortalama:)) ?? .rdlSoluk }
     static func ucret(_ p1x: Double?) -> String {

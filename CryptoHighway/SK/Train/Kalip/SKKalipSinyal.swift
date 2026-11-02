@@ -651,8 +651,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
     static let cipSutunu = 3
 
     private static func yuzde(_ r: Double) -> String {
-        let dil = AppLocale.paraDili
-        return dil == .tr ? "%" + ondalik(r, dil) : ondalik(r, dil) + "%"
+        SKSayi.yuzdeIsaretsiz(r, dil: AppLocale.paraDili, hane: 0...1)   // `ondalik` ile aynı hane
     }
 
     /// Kaldıraç katı — EN "1.2x" · TR "1,2x" (KARAR 62).

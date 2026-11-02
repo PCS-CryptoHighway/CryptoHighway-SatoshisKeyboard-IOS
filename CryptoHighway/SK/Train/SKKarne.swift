@@ -308,9 +308,7 @@ enum SKCumleBicimi {
         case "para":  return Int(exactly: n.rounded()).map { SKSanalDolar.pnl(SKTrainPara.dolar($0), dil: dil) }
         case "tutar": return Int(exactly: n.rounded()).map { SKSanalDolar.metin(SKTrainPara.dolar($0), dil: dil) }
         case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h) // sunucunun `ondalik`ı (P06 ort. 2 · P04 değme 0)
-        case "yuzde":
-            let g = SKSayi.sayi(n, hane: h, dil: dil)
-            return dil == .tr ? "%" + g : g + "%"
+        case "yuzde": return SKSayi.yuzdeIsaretsiz(n, dil: dil, hane: h)
         case "yuzdeIsaretli": return SKSayi.yuzde(n, dil: dil, hane: h)
         // S-P07: oran / sapma katı (pilot `CK.kx`) — EN `2.3x` · TR `2,3x` · `127x` (KARAR 62 c, sonda ASCII x).
         case "carpan": return SKSayi.carpan(n, dil: dil, hane: h...h)

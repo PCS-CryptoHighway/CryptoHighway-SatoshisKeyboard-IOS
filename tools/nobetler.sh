@@ -577,7 +577,8 @@ fi
 # 2026-11-02 · iOS sk-terminal-pazar (orkestra 938ef051, KUYRUK terminal pazar kalıntısı); beb6d060 üstünde: 528 + terminal_pazar_guard (pazar değişince TP · SL · TRAIL boşalır + eski kotasyon düşer, pilot setMarket · marj/kaldıraç/yön kalır · tek kapı `SKTerminalDurumu.sembol` didSet · üç yazan; mutasyon 15/15) = 529.
 # 2026-11-02 · iOS sk-4xx-satiri (orkestra 938ef051, KUYRUK dürüst 4xx satırı); 7c0cd017 üstünde: 529 + sk_4xx_satiri_guard (4xx → istekReddi · 429 → sinirli · 5xx/ağ → ulaşılamadı: gerçek `SKTerminalHatasi` kesimi swiftc probe 19 vaka · Train dalı/grafik `.kalici`/P05/P01/kök çapaları · katalog EN+TR; mutasyon 10/10) = 530. (Aradaki 525 sk_sefer_yapisi_554 · 526 P09b · 527 d1 · 528 sk_train_sembol — DURUM girişlerinde.)
 # 2026-11-02 · iOS sk-kuyruk-549 (orkestra 938ef051, KUYRUK iki madde); 1db707b2 üstünde: 530 + tr_zaman_birimi_guard (TR süre birimi SN · DK · SA · GÜN, tek harf yok — KARAR 58 d: tablo değerleri .strings + .stringsdict · izinli gold +%dg ve arena G · B · M · grafik aralık tuşu saf etiket swiftc EN birebir / TR 1DK · 1SA · 1GÜN · 7GÜN · 1AY · 3AY · Server aynası 2 anahtar (m3 1S · ikiplan %1$@g) Server düzeltene dek bugünkü baytıyla bekler, değişince bayat; mutasyon 13/13) · en_cogul E9 ölü 0 (taban yalnız çağıransız anahtar; mutasyon 25/25) = 531.
-NOBET_TABANI=531
+# 2026-11-02 · iOS sk-yuzde-tek (orkestra 938ef051, P08 KUYRUK #5 · DENETIM-INIS-IP08b Z4); e06d0750 üstünde: 531 + sk_yuzde_tek_guard (işaretsiz yüzde tek biçimleyici `SKSayi.yuzdeIsaretsiz` / `%` yeri `SKSayi.yuzdeYeri`: on elle kopya (P08 karne · KB · P07 karne · cümle `yuzde` · P03 · P05 · Defter · sinyal · TP/SL oda · Proving) bağlandı · ikinci kopya kırmızı · kablo haneleri birebir · swiftc bayt 270/270 = 1db707b2 fikstürü; mutasyon 18/18) = 532.
+NOBET_TABANI=532
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

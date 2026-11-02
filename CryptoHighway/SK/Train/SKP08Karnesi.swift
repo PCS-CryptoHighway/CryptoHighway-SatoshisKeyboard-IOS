@@ -136,8 +136,7 @@ enum SKP08KarneSunum {
 
     /// Pilot `pctS` (`CK.yuzde(p, 2)`): işaretsiz yüzde, EN `0.20%` · TR `%0,20`.
     static func yuzde(_ p: Double, _ hane: Int, _ dil: SKParaDili) -> String {
-        let g = SKSayi.sayi(p, hane: hane, dil: dil)
-        return dil == .tr ? "%" + g : g + "%"
+        SKSayi.yuzdeIsaretsiz(p, dil: dil, hane: hane)
     }
 
     private static func nesne(_ v: SKHamJSON?) -> [String: SKHamJSON] {

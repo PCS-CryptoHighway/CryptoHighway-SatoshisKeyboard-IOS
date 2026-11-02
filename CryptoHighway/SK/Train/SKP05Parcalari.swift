@@ -500,8 +500,7 @@ struct SKP05Izi: View {
             case .yok: EmptyView()
             case .atr(let a): RDLCarpanliMetin(SKSayi.carpan(a, dil: dil, hane: 1...1))
             case .yuzde(let p):
-                let g = SKSayi.yuzdeGovde(p, dil: dil, hane: 0)
-                Text(verbatim: dil == .tr ? "%" + g : g + "%")
+                Text(verbatim: SKSayi.yuzdeIsaretsiz(p, dil: dil, hane: 0))
             }
         }
         .rdlYazi(.etiket)

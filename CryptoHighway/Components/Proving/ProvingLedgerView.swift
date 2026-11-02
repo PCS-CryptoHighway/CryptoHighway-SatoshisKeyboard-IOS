@@ -243,7 +243,8 @@ struct ProvingLedgerView: View {
         }
         // Yuvarlama yok, yalnız ayraç ve `%`ın yeri dile göre (KARAR 52 i):
         // EN `98.9252%` · TR `%98,9252`. Eski hâl EN'de de `%98.9252` basıyordu.
-        return AppLocale.paraDili == .tr ? "%" + s.replacingOccurrences(of: ".", with: ",") : s + "%"
+        let dil = AppLocale.paraDili
+        return SKSayi.yuzdeYeri(dil == .tr ? s.replacingOccurrences(of: ".", with: ",") : s, dil: dil)
     }
 
     // MARK: - Kapsam — iki ölçek tek ortalamaya girmez

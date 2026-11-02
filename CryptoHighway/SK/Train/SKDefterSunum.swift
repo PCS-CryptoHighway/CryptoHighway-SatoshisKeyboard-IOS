@@ -381,7 +381,7 @@ enum SKDefterSunum {
 
     /// Yüzde işareti dilin yerinde: EN `41%` · TR `%41` (sayı metni `SKSayi`den gelir, burada yalnız işaret).
     static func yuzde(_ sayiMetni: String, dil: SKParaDili) -> String {
-        dil == .tr ? "%" + sayiMetni : sayiMetni + "%"
+        SKSayi.yuzdeYeri(sayiMetni, dil: dil)
     }
 
     /// Neden satırı — pilot kart başı `.lab` (büyük harf, soluk, sağa yaslı; :635 `margin-left:auto`).

@@ -121,6 +121,24 @@ public enum SKSayi {
         sayi(p, hane: hane, dil: dil)
     }
 
+    /// İşaretsiz yüzde (`+` yok; negatif ASCII `-` gövdede, `%`ın ardında):
+    /// EN `0.20%` · TR `%0,20` · `%-1,20`. Sonlu değilse gövde `—` (`%—`).
+    /// Train karneleri, cümle `yuzde` türü ve oda yüzdesinin TEK biçimleyicisi
+    /// (P08 KUYRUK #5, DENETIM-INIS-IP08b Z4; nöbet `sk_yuzde_tek`).
+    public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: Int = 2) -> String {
+        yuzdeIsaretsiz(p, dil: dil, hane: hane...hane)
+    }
+
+    /// Değişken haneli işaretsiz yüzde (sondaki sıfır düşer): 2 · `0...1` → EN `2%` · TR `%2`.
+    public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: ClosedRange<Int>) -> String {
+        yuzdeYeri(sayi(p, hane: hane, dil: dil), dil: dil)
+    }
+
+    /// Hazır sayı metnine `%`ı dilin yerine koyar (CLDR tr'de önde): EN `41%` · TR `%41`.
+    public static func yuzdeYeri(_ govde: String, dil: SKParaDili) -> String {
+        dil == .tr ? "%" + govde : govde + "%"
+    }
+
     /// `yuzde`nin bastığı değerin yönü (-1 · 0 · +1): `hane`ye yuvarlanmış
     /// yüzdenin işareti. Renk metinle aynı değerden okunur (TF 2009 K3).
     public static func yuzdeYonu(_ p: Double, hane: Int = 2) -> Int {

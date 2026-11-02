@@ -240,8 +240,7 @@ enum SKP07KarneSunum {
 
     /// İşaretsiz yüzde: EN `0.059%` · TR `%0,059`.
     static func yuzde(_ p: Double, _ hane: Int, _ dil: SKParaDili) -> String {
-        let g = SKSayi.sayi(p, hane: hane, dil: dil)
-        return dil == .tr ? "%" + g : g + "%"
+        SKSayi.yuzdeIsaretsiz(p, dil: dil, hane: hane)
     }
 
     /// Cihaz saati `hh:mm:ss` (pilot `toTimeString().slice(0,8)`); alan yoksa «—».
