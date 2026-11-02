@@ -186,7 +186,9 @@ def main() -> int:
                 # Blok 534-d6 S: saf sunum katmanı (`SKDefterSunum.swift`, SwiftUI'siz) sözlüğü parametre alır —
                 # `soz.cogul("sk…", sayiMetni, n)`; uygulama sözlüğü `AppLocale.plural($0, $1, $2)`ye bağlıdır
                 # (`sk_defter_sunum_534_guard` K (e) çivili). Yalnız o dosyada, yalnız `soz.cogul(`.
-                elif p.name == "SKDefterSunum.swift" and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
+                # I-P09b: P09 karnesinin saf katmanı (`SKP09Karnesi.swift` P09-SAF) aynı kalıp; uygulama sözlüğü
+                # `AppLocale.plural($0, $1, $2)`ye bağlı (`sk_p09_karne_guard` K çivili).
+                elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
                     continue
                 elif not re.search(r'AppLocale\.(?:plural|cogul)\(\s*(?:tablo:\s*nil,\s*)?"' + re.escape(tam) + '"', s):
                     bulgu.append(f"C2 {yer_} {tam} AppLocale.plural( çağrısı değil")

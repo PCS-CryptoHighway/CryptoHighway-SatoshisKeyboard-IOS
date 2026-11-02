@@ -87,12 +87,20 @@ struct SKDersKarti: View {
     ///    (çoğul değil; p1 = `yaklasikDk`). Mum yok → «— CANDLES» basılmaz.
     ///  · Koşulla biten (`bitis`, P08 tasfiye · S-P08 S2): `ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE` — Server
     ///    `train:kart.bitis.pozisyon` (ayna); ilk dal.
+    ///  · Okuma kalıbı (`okuma`, P09 rejim · §4 S4): `3 READS · EACH SCORED ~4H AFTER YOU LOCK` / `3 OKUMA · KİLİTTEN ~4 SA
+    ///    SONRA PUANLANIR` — Server `train:kart.okuma_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman okuma sayısı).
+    ///    Mum × tur yok → «— CANDLES» / «1 × 15M» basılmaz.
     ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
         // S-P08 · §4 S2 (P08): sefer koşulla biter — mum/tur yok, «— CANDLES» basılmaz; tanınmayan `bitis` satırsız.
         if let b = kart.bitis {
             return b == "pozisyon"
                 ? AppLocale.t("sk.train.kart.bitis.pozisyon", value: "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE") : nil
+        }
+        // S-P09 · §4 S4 (P09): sefer okumayla biter — satır okuma sayısı ve puanlama penceresi, mum/tur değil.
+        if let o = kart.okuma {
+            return AppLocale.plural("sk.train.kart.okuma", SKSayi.sayi(Double(o.sayi), hane: 0, dil: AppLocale.paraDili),
+                                    SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.sayi)
         }
         if let t = kart.turSuresi {
             return String(format: AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN"),

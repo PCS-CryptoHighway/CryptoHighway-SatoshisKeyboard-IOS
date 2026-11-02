@@ -457,14 +457,19 @@ struct SKDersOynatici: View {
         if sefer.durum == .acik {
             SKKalipKaydi.gorunum(baglam(ders, sefer))
         }
-        if sefer.durum != .acik || durum.sonKapananTur != nil {
+        // I-P09b (orkestra onayı): P09 rejimde sefer = 1 tur — sefer sürerken kapanan tur yoktur; tur karnesi (kare 4,
+        // rozet AÇIK) sunucunun `araKarne`sinden çizilir. Öteki dersler birebir.
+        if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && sefer.araKarne != nil) {
             SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
                 .transition(.opacity)
         }
         if sefer.durum != .acik {
             // KARAR 139: yeni sefer ertesi UTC gününde — tuş kapalı, sebep sunucunun açılış saati.
             let ertesiGun = SKTrainZaman.yeniSeferSatiri(ders.kart.yeniSeferAcilis)
-            SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
+            // I-P09b: P09 rejimde tuş pilot kare 5 sözüyle (PİYASAYI YENİDEN OKU); öteki dersler birebir.
+            SKPiyasaBirincilTus(metin: ders.kart.kalip == .rejim
+                                    ? AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")
+                                    : AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
                                 acik: ertesiGun == nil,
                                 sebep: ertesiGun,
                                 yukleniyor: durum.calisiyor) {

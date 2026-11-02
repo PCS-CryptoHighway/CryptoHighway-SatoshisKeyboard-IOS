@@ -113,8 +113,11 @@ struct SKKarne: View {
                     if tur.kalip == .tasfiye {
                         SKP08SonKapanis(tur: tur, ucretOrani: ders?.sabitler["FEE"]?.deger.sayi)
                     }
-                    SKTurSonucu(tur: tur, net: net)
-                    Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                    // I-P09b (orkestra onayı): P09 rejimde dolum, ücret ve para yok (plan §0) — brüt/ücret/net satırı çizilmez.
+                    if tur.kalip != .rejim {
+                        SKTurSonucu(tur: tur, net: net)
+                        Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                    }
                 }
                 // Blok 534-e: dersin kendi karne sayıları (P01 · P03 · P05; `SKKalipKarnesi`).
                 if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
@@ -146,7 +149,10 @@ struct SKKarne: View {
 
     @ViewBuilder
     private var seferBolumu: some View {
-        SKKarneSatiri(etiket: seferEtiketi, deger: seferDegeri.0, renk: seferDegeri.1, buyuk: true)
+        // I-P09b: P09 rejimde CAMPAIGN · NET RESULT para satırı yok; ödül (seri gold'u) aşağıda kalır.
+        if ders?.kart.kalip != .rejim {
+            SKKarneSatiri(etiket: seferEtiketi, deger: seferDegeri.0, renk: seferDegeri.1, buyuk: true)
+        }
         if let puan = gecerliKarne?["puan"]?.sayi, puan.isFinite {
             SKKarneSatiri(etiket: AppLocale.t("sk.train.etiket.karne", value: "SCORECARD"),
                           deger: SKSayi.sayi(puan, hane: 0, dil: AppLocale.paraDili), renk: .rdlMetin)

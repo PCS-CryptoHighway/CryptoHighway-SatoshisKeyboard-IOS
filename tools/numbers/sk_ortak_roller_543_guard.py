@@ -70,7 +70,9 @@ IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1, "S
                                "SKKalipTpSlTur.swift": 2,
                                "SKKalipCagri.swift": 1,
                                # P06-PLAN I-P06a Dalga 2: P06 kare 3 bekleyen satırı (pilot P06-Y012:565), canlı seferde tek kez.
-                               "SKKalipZamanaYayma.swift": 1}
+                               "SKKalipZamanaYayma.swift": 1,
+                               # I-P09b: P09 kare 5 boş hâli (pilot P09-T012:631 `.karakter`), cümle 3 puanlanmış okumadan önce.
+                               "SKP09Karnesi.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"
 KART = SK / "Bilesen/SKYuzeyKarti.swift"
 KARNE = SK / "Train/SKKarne.swift"
