@@ -19,9 +19,16 @@
 import Foundation
 
 enum SKSeferYapisi {
-    /// Seferin yapı izi: `[seferDurumu, "<turId>:<turDurumu>", …]` (tur sırası sunucunun sırası).
+    /// Seferin yapı izi: `[seferDurumu, araKarne?, "<turId>:<turDurumu>:<anlar>", …]` (tur sırası sunucunun sırası).
+    /// İniş d1 Z1: tur İÇİNDEKİ anlar da yapıdır — P09 ara karnesinin gelişi (`araKarne` nil → değer) ve turun an sayısı
+    /// (`anlar`: P09 okuma sayısı · P06 parça dolumu sayısı; öteki kalıplarda 0). Sayılar (K/Z · mesafe · mark) iz dışında.
+    static func iz(durum: String, araKarne: Bool, turlar: [(id: String, durum: String, anlar: Int)]) -> [String] {
+        [durum, araKarne ? "araKarne" : "-"] + turlar.map { $0.id + ":" + $0.durum + ":" + String($0.anlar) }
+    }
+
+    /// Eski imza (an-içi anlar olmadan) — oynatıcı eşlemesi rebase'de yeni imzaya geçer, sonra kalkar.
     static func iz(durum: String, turlar: [(id: String, durum: String)]) -> [String] {
-        [durum] + turlar.map { $0.id + ":" + $0.durum }
+        iz(durum: durum, araKarne: false, turlar: turlar.map { ($0.id, $0.durum, 0) })
     }
 
     /// Reveal gerekir mi: eski iz yok (ilk okuma) ya da iz değişti.

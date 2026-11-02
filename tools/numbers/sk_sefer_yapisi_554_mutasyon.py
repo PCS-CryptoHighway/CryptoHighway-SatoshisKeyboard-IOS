@@ -9,6 +9,8 @@ MUTASYON SINAVI — sk_sefer_yapisi_554_guard.py (554 K1, 2026-11-02)
   M5  D · ilk okuma reveal'siz (`eski == nil` → false)
   M6  K · `yapiIzi` sefer durumunu sabitler
   M7  K · saf katman SwiftUI içe aktarıyor
+  M8  D · iz P09 ara karnesini atlar (iniş d1 Z1)
+  M9  D · iz tur içi an sayısını atlar (P09 okuma · P06 dolum; iniş d1 Z1)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -31,8 +33,10 @@ MUTANTLAR = (
     ("M1 hep reveal", OYN, "            if SKSeferYapisi.degisti(eski: sefer.map(Self.yapiIzi), yeni: Self.yapiIzi(yeni)) {\n", "            if true {\n"),
     ("M2 hiç reveal", OYN, "                RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }\n            } else {\n",
      "                sefer = yeni\n            } else {\n"),
-    ("M3 iz tur durumsuz", SAF, '[durum] + turlar.map { $0.id + ":" + $0.durum }', "[durum] + turlar.map { $0.id }"),
-    ("M4 iz sefer durumsuz", SAF, '[durum] + turlar.map { $0.id + ":" + $0.durum }', 'turlar.map { $0.id + ":" + $0.durum }'),
+    ("M3 iz tur durumsuz", SAF, 'turlar.map { $0.id + ":" + $0.durum + ":" + String($0.anlar) }', 'turlar.map { $0.id + ":" + String($0.anlar) }'),
+    ("M4 iz sefer durumsuz", SAF, '[durum, araKarne ? "araKarne" : "-"] + turlar.map', '["-", araKarne ? "araKarne" : "-"] + turlar.map'),
+    ("M8 iz ara karneyi atlar (Z1)", SAF, '[durum, araKarne ? "araKarne" : "-"] + turlar.map', '[durum, "-"] + turlar.map'),
+    ("M9 iz an sayısını atlar (Z1)", SAF, 'turlar.map { $0.id + ":" + $0.durum + ":" + String($0.anlar) }', 'turlar.map { $0.id + ":" + $0.durum + ":0" }'),
     ("M5 ilk okuma reveal'siz", SAF, "guard let eski else { return true }", "guard let eski else { return false }"),
     ("M6 yapiIzi sefer durumu sabit", OYN, "SKSeferYapisi.iz(durum: s.durum.rawValue, turlar:", 'SKSeferYapisi.iz(durum: "ACIK", turlar:'),
     ("M7 saf katman SwiftUI", SAF, "import Foundation\n", "import Foundation\nimport SwiftUI\n"),

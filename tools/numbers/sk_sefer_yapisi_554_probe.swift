@@ -26,8 +26,21 @@ struct Probe {
         vaka("VOID (OFFLINE'da dolum)", acik, SKSeferYapisi.iz(durum: "ACIK", turlar: [t1k, ("t2", "VOID")]), beklenen: true)
         vaka("sefer BITTI", SKSeferYapisi.iz(durum: "ACIK", turlar: [t1k, t2k]), SKSeferYapisi.iz(durum: "BITTI", turlar: [t1k, t2k]), beklenen: true)
         vaka("sefer IFLAS (P08)", SKSeferYapisi.iz(durum: "ACIK", turlar: [t1k, t2k]), SKSeferYapisi.iz(durum: "IFLAS", turlar: [t1k, t2k]), beklenen: true)
-        let biçim = SKSeferYapisi.iz(durum: "ACIK", turlar: [("a", "ACIK")])
-        if biçim != ["ACIK", "a:ACIK"] { print("🔴 iz biçimi: \(biçim)"); hata += 1 } else { print("✅ iz biçimi durum + id:durum") }
+        // İniş d1 Z1: tur içindeki anlar — P09 ara karnesi (nil → değer) · P09 okuma sayısı · P06 parça dolumu sayısı.
+        typealias TA = (id: String, durum: String, anlar: Int)
+        let bir: [TA] = [("t1", "ACIK", 1)]
+        vaka("P09 ara karne geldi (araKarne nil → değer)", SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: bir),
+             SKSeferYapisi.iz(durum: "ACIK", araKarne: true, turlar: bir), beklenen: true)
+        vaka("P09 yeni okuma kilitlendi (okuma sayısı 1 → 2)", SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: bir),
+             SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: [("t1", "ACIK", 2)]), beklenen: true)
+        vaka("P06 parça doldu (dolum sayısı 2 → 3)", SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: [("t1", "ACIK", 2)]),
+             SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: [("t1", "ACIK", 3)]), beklenen: true)
+        vaka("an sayısı aynı, sayılar değişti → reveal YOK", SKSeferYapisi.iz(durum: "ACIK", araKarne: true, turlar: [("t1", "ACIK", 2)]),
+             SKSeferYapisi.iz(durum: "ACIK", araKarne: true, turlar: [("t1", "ACIK", 2)]), beklenen: false)
+        let biçim = SKSeferYapisi.iz(durum: "ACIK", araKarne: false, turlar: [("a", "ACIK", 0)])
+        if biçim != ["ACIK", "-", "a:ACIK:0"] { print("🔴 iz biçimi: \(biçim)"); hata += 1 } else { print("✅ iz biçimi durum + araKarne + id:durum:anlar") }
+        let eskiImza = SKSeferYapisi.iz(durum: "ACIK", turlar: [("a", "ACIK")])
+        if eskiImza != biçim { print("🔴 eski imza yeni ize eşlenmiyor: \(eskiImza)"); hata += 1 } else { print("✅ eski imza = araKarne yok · anlar 0") }
         exit(hata == 0 ? 0 : 1)
     }
 }

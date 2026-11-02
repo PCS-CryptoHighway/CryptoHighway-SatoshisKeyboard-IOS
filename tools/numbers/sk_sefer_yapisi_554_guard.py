@@ -10,7 +10,8 @@
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   D  DAVRANIŞ — `SKSeferYapisi.swift` + probe swiftc'de derlenir; reveal anları (ilk okuma · tur kapanışı · yeni tur ·
-     sunucu turu · kaçırma · VOID · BITTI · IFLAS) `true`, saf veri tazelemesi `false`; iz biçimi durum + id:durum.
+     sunucu turu · kaçırma · VOID · BITTI · IFLAS · iniş d1 Z1: P09 ara karnesi · P09 okuma sayısı · P06 dolum sayısı) `true`,
+     saf veri tazelemesi `false`; iz biçimi durum + araKarne + id:durum:anlar.
   K  KAPI — saf dosya yalnız `import Foundation`; oynatıcıda `tazele` izi `durum.rawValue` + turların `(id, durum.rawValue)`
      ile kurar; reveal dalı `if SKSeferYapisi.degisti(...)` → `RDLMotion.akici(RDLMotion.reveal) { sefer = yeni }`, else dalı
      `sefer = yeni` (animasyonsuz, pompasız); animasyonlu `sefer = yeni` tam bir yerde; ilk okuma reveal'leri
