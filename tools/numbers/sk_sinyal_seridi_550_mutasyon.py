@@ -113,7 +113,8 @@ MUTASYONLAR = [
     ("M6 eşitlikte sonraki", "D2", SERIT, "if let s = secilen, s.kalanMs <= t.kalanMs { continue }", "if let s = secilen, s.kalanMs < t.kalanMs { continue }"),
     ("M7 biten atlanmaz", "D2", SERIT, "for t in teklifler where t.kalanMs > 0 {", "for t in teklifler {"),
     ("M8 dokunma hedefi 32", "D2", SERIT, "static let dokunmaHedefi: Double = 44", "static let dokunmaHedefi: Double = 32"),
-    ("M9 yön takas", "D2", SERIT, "teklif.yon == .long ? t(\"sk.terminal.long\"", "teklif.yon == .short ? t(\"sk.terminal.long\""),
+    # I-P09c d1: yön üç hâl `switch` — takas iki vakanın sözü arasında.
+    ("M9 yön takas", "D2", SERIT, "case .long: yon = t(\"sk.terminal.long\", \"LONG\")", "case .long: yon = t(\"sk.terminal.short\", \"SHORT\")"),
     ("M10 TR kalan anahtarı düştü", "D2", TR, "\"sk.train.p02.serit.kalan\" = \"%@ kaldı\";\n", ""),
     ("M11 /sinyaller kapıdan önce", "K", SERIT, GATE, GATE_TERS),
     ("M12 aktiflik kapısı söküldü", "K", SERIT, "        guard UIApplication.shared.applicationState == .active else { return true }\n", ""),

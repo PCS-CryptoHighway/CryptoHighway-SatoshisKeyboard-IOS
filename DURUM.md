@@ -5,6 +5,7 @@
 - **Z (a) kural cümlesi:** tanınmayan sefer/tur durumu «bitti» sayılır (karne + yeni sefer tuşu, ritim durur; söz «—», «DONE» değil). Güvenli, çünkü Server `seferAc` idempotent (açık sefer varsa onu döner). **Server'ın yeni ham değeri yalnız terminal olabilir; terminal olmayan yeni durum iOS'ta önce ayrı vaka ister.**
 - **Z3 · Z4 nöbet:** H2 + 5 iddia (sayı/mantık → tip hatası düşer · opsiyonel null → nil · zorunlu null düşer · zorunlu alanda tanınmayan → `.bilinmeyen`) = 63 · H1 `allCases` = vakalar − bilinmeyen (sıra dahil) · H3 D1 dört tuş + D2 ikili yön yasağı + P02/P05. Mutasyon **25/25** (D1a–e · D2a–d · Z3 · Z4 + önceki 13).
 - **Z (d):** `SK_TRAIN_SURE_TAVANI` ayna anahtarları (`durum.suresiDoldu`, `p09.sure.kapandi`) inmeden açılmaz — orkestra plana yazıyor.
+- **Komşu nöbetler (D2'den):** `sk_defter_sunum_534` `SKDolumSatiri` gövde çapası yeni üç hâlli gövdeye · `sk_train_rol_535a` karar tuşu tanıması anahtarı çağrıda arar → P02 tuşunun sözü çağrının içinde üç hâlli `switch` (ikon `girisIkonu`) · `sk_sinyal_seridi_550` M9 çapası `switch`e.
 - **Taban kırığı:** `sk_p05_sunum_546` M11 çapası 554'ün 4xx satırı (3326dbe4) ile kopmuştu (kuru koşu buldu) → yeni 503 satırına.
 
 ## 2026-11-02 · iOS sk-p09c — I-P09c: hoşgörülü Train sayımları + SURESI_DOLDU · dal `sk-p09c` (taban 99d5a7fd → yeniden dizildi d7197762; NOBET_TABANI 530 → 531) · plan P09-EXPIRE-TASLAK d1 §4 #13–#16 + Z2/Z3 · orkestra 938ef051 (Reader «ilerle»)

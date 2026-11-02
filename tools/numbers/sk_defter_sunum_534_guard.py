@@ -211,7 +211,7 @@ private struct SKDolumSatiri: View {
         HStack(spacing: normalizeWidth(6)) {
             Text(verbatim: yon)
                 .rdlYazi(.satirMetni)
-                .foregroundStyle(dolum.yon == .alis ? Color.rdlVeri : Color.rdlZarar)
+                .foregroundStyle(Self.yonRengi(dolum.yon))
                 .skTekSatir()
             Text(verbatim: fiyat + " × " + adet)
                 .rdlYazi(.satirMetni)
@@ -227,9 +227,18 @@ private struct SKDolumSatiri: View {
         }
     }
     private var yon: String {
-        dolum.yon == .alis
-            ? AppLocale.t("sk.m3.piyasa.emir.al", value: "BUY")
-            : AppLocale.t("sk.m3.piyasa.emir.sat", value: "SELL")
+        switch dolum.yon {
+        case .alis: return AppLocale.t("sk.m3.piyasa.emir.al", value: "BUY")
+        case .satis: return AppLocale.t("sk.m3.piyasa.emir.sat", value: "SELL")
+        case .bilinmeyen: return "—"
+        }
+    }
+    static func yonRengi(_ y: SKTrainDolumYonu) -> Color {
+        switch y {
+        case .alis: return .rdlVeri
+        case .satis: return .rdlZarar
+        case .bilinmeyen: return .rdlSoluk
+        }
     }
     private var fiyat: String {
         guard let p = Double(dolum.fiyat), p.isFinite else { return dolum.fiyat }

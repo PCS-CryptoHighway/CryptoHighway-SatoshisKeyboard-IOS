@@ -540,14 +540,14 @@ struct SKKalipSinyal: SKKalipGorunumu {
     private func girisTusu(_ t: SKTrainAcikSinyalDTO, secili: SKTrainP02OnizlemeDTO?) -> some View {
         // I-P09c d1 (D2): tanınmayan yönde etiket «—», ikon yok, renk soluk, tuş KAPALI (karşı yön sanılıp açılmaz).
         let yon = t.sinyal.yon
-        let etiket: String
-        let ikon: SKAksiyonTusuIkonu?
-        switch yon {
-        case .long: (etiket, ikon) = (AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG"), .yanda("arrow.up"))
-        case .short: (etiket, ikon) = (AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT"), .yanda("arrow.down"))
-        case .bilinmeyen: (etiket, ikon) = ("—", nil)
-        }
-        return SKAksiyonTusu(etiket: etiket, ikon: ikon, renk: Self.yonRengi(yon),
+        return SKAksiyonTusu(etiket: {
+                                 switch yon {
+                                 case .long: return AppLocale.t("sk.m3.piyasa.bilet.longAc", value: "OPEN LONG")
+                                 case .short: return AppLocale.t("sk.m3.piyasa.bilet.shortAc", value: "OPEN SHORT")
+                                 case .bilinmeyen: return "—"
+                                 }
+                             }(),
+                             ikon: Self.girisIkonu(yon), renk: Self.yonRengi(yon),
                              bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44),
                              acik: yon != .bilinmeyen && secili != nil && t.canli != nil && !mesgul && baglam.sefer.durum == .acik,
                              basisHaptigi: false) {
@@ -633,6 +633,15 @@ struct SKKalipSinyal: SKKalipGorunumu {
         case .long: return AppLocale.t("sk.terminal.long", value: "LONG")
         case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")
         case .bilinmeyen: return "—"
+        }
+    }
+
+    /// I-P09c d1 (D2): giriş tuşu ikonu — tanınmayan yönde ok yok.
+    static func girisIkonu(_ y: SKTrainSinyalYonu) -> SKAksiyonTusuIkonu? {
+        switch y {
+        case .long: return .yanda("arrow.up")
+        case .short: return .yanda("arrow.down")
+        case .bilinmeyen: return nil
         }
     }
 

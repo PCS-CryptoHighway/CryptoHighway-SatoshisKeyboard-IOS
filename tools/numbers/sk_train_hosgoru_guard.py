@@ -231,7 +231,7 @@ def cizim(yasa: dict[str, list[str]]) -> None:
         for m in re.finditer(r"\b(?:yon|y)\s*==\s*\.(?:long|alis)\s*\?", k):
             yasa["H3"].append(f"D2 {d.name}: ikili yön üçlüsü `{k[m.start():m.end() + 30].strip()}` — tanınmayan yön karşı tarafa düşer")
     sin = yorumsuz(oku(TRAIN / "Kalip/SKKalipSinyal.swift", yasa))
-    if "acik: yon != .bilinmeyen && secili != nil" not in sin or 'case .bilinmeyen: (etiket, ikon) = ("—", nil)' not in sin:
+    if "acik: yon != .bilinmeyen && secili != nil" not in sin or 'case .bilinmeyen: return "—"' not in sin or "case .bilinmeyen: return nil" not in sin:
         yasa["H3"].append("D2 P02 giriş tuşu tanınmayan yönde «—» + KAPALI değil")
     tp = yorumsuz(oku(TRAIN / "Kalip/SKKalipTpSlTur.swift", yasa))
     if "g.flatMap { $0.yon == .bilinmeyen ? nil : $0.yon == .long }" not in tp or "guard let g, let iz = g.iz, g.yon != .bilinmeyen else { return nil }" not in tp:
