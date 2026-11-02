@@ -282,10 +282,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                     if let b = p01Bileti { SKP01BiletCubugu(bilet: b) }
                 }
                 // Brif 547 · 1.5: tuş metni saf tablodan (START ROUND n · ROUND n OPEN · m:ss · CAMPAIGN DONE · OFFLINE/CONNECTING).
+                // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+                hataSatiri
                 SKP01Tusu(tus: p01Tus, mesgul: mesgul) {
                     Task { await p01Ac(izgara) }
                 }
-                hataSatiri
             }
         }
         p01KarakterSatiri
@@ -487,10 +488,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 if let iz = canliIz(h.gorunur) {
                     SKP05Izi(iz: iz)
                 }
+                // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+                hataSatiri
                 if let tus = h.tus, tus != .karar {
                     SKP05KilitliTus(tus: tus)
                 }
-                hataSatiri
             }
         }
         p05KarakterSatiri

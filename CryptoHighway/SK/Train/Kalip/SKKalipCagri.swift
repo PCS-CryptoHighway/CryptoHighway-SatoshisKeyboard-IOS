@@ -93,8 +93,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                 // Brif 549 · 543: çağrı kartı amber kenar (pilot `.cagri{border-color:var(--amber)}`).
                 SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(t), vurgu: .rdlAmber) {
                     VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                        cagriSatirlari(t)
-                        hataSatiri
+                        cagriSatirlari(t)   // 554 · rol 5: karar cevabı tuşların üstünde, satırların içinde
                     }
                 }
             } else {
@@ -353,6 +352,8 @@ struct SKKalipCagri: SKKalipGorunumu {
                 } else {
                     // Blok 535-a: pilot P03-T014:26 `.cagri{flex-direction:column}` + :363-365 — üç tuş alt alta,
                     // tam genişlik (yan yana üçte bir sütunda «HEMEN GİR»/«ENTER NOW» kesiliyordu; metin baytı aynı).
+                    // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+                    hataSatiri
                     VStack(spacing: normalizeHeight(8)) {
                         SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
                                       ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),

@@ -341,6 +341,9 @@ struct SKP08PozisyonKutusu: View {
     let onizleme: SKTrainTasfiyeOnizlemesi.Acilis?
     let bekleme: SKP08Saf.AcilisBeklemesi?
     let mesgul: Bool
+    /// 554 · rol 5: kutunun tek satırları TUŞUN ÜSTÜNDE — önizleme okunamadı (soluk) · OPEN'ın cevabı (renk hata sınıfından).
+    var onizlemeNotu: String? = nil
+    var karar: (metin: String, renk: Color)? = nil
     let yonSec: (SKTrainTasfiyeYonu) -> Void
     let teminatSec: (Int) -> Void
     let kaldiracDegisiyor: (Int) -> Void
@@ -390,6 +393,12 @@ struct SKP08PozisyonKutusu: View {
             SKP08Hucre(etiket: ucretEtiketi,
                        deger: o?.acilisUcretiP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? "—",
                        renk: .rdlZarar)
+            if let onizlemeNotu {
+                SKYuzeyDurumu(metin: onizlemeNotu, renk: .rdlSoluk)
+            }
+            if let karar {
+                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
+            }
             SKPiyasaBirincilTus(metin: String(format: AppLocale.t("sk.train.p08.ac", value: "OPEN %1$@ %2$@"),
                                               SKP08Sunum.yon(yon), SKP08Sunum.kaldirac(kaldirac, dil: dil)),
                                 acik: bekleme == nil && !mesgul,
@@ -431,6 +440,9 @@ struct SKP08PozisyonSatiri: View {
     let kaldiracTaslak: Int?
     let not: SKP08Saf.KaldiracNotu?
     let mesgul: Bool
+    /// 554 · rol 5: CLOSE / kaldıraç kararının cevabı TUŞUN ÜSTÜNDE (kartın altına düşen satır sekme çubuğunun
+    /// arkasında kalıyordu — pencere 09:09 409 OFFLINE).
+    var karar: (metin: String, renk: Color)? = nil
     let kaldiracDegisiyor: (Int) -> Void
     let kaldiracBirakildi: (Int) -> Void
     let kapat: () -> Void
@@ -439,7 +451,9 @@ struct SKP08PozisyonSatiri: View {
         let dil = AppLocale.paraDili
         let m = canliVar ? g.mesafe : nil
         let renk = canliVar ? SKP08Sunum.renk(g.bant) : Color.rdlSoluk
-        TimelineView(CountdownSchedule(deadline: nil)) { an in
+        // 554 K1: takvim funding anına göre (P06 d1 D1 emsali) — uzakken dakikada, son 5 dk'da saniyede bir; sabit saniyelik
+        // takvim bütün satırı her saniye yeniden kuruyordu. Sayaç metni (`SKIkiPlanSunum.sure`) 1 sa üstünde saniye basmaz.
+        TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in
             let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
             let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
             let kilitli = mesgul || ara == .tasfiyeEdiliyor
@@ -499,6 +513,9 @@ struct SKP08PozisyonSatiri: View {
                                     adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,
                                     degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
                 notSatiri
+                if let karar {
+                    SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
+                }
                 SKPiyasaIkincilTus(metin: ara == .tasfiyeEdiliyor
                                        ? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")
                                        : AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION"),

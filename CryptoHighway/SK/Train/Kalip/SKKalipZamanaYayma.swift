@@ -125,6 +125,10 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                                      },
                                      baslangicMs: Int(g.grafik.baslangicMs))
             }
+            // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+            if let h = kararHatasi {
+                SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
+            }
             HStack {
                 Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.biter", value: "Ends %@"), Self.an(Int(g.planBitisMs), dil: dil)))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -135,9 +139,6 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                                                     : AppLocale.t("sk.train.ikiplan.birak", value: "LEAVE CAMPAIGN"),
                                    renk: .rdlZarar, yukleniyor: mesgul) { Task { await birak(tur) } }
                     .fixedSize()
-            }
-            if let h = kararHatasi {
-                SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
             }
             SKKarakterSatiri(metin: AppLocale.t("sk.train.ikiplan.bekleyenCumle",
                                                 value: "The sentence comes when your campaign ends, from both plans' real fills."))

@@ -82,7 +82,12 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                 SKKalipIskeleti()
             }
         }
-        .onAppear { gorunur = true }
+        .onAppear {
+            gorunur = true
+            #if DEBUG
+            if let h = Self.kararOnizleme { kararHatasi = h }
+            #endif
+        }
         .onDisappear { gorunur = false }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             onde = false
@@ -99,23 +104,29 @@ struct SKKalipTasfiye: SKKalipGorunumu {
     @ViewBuilder
     private func icerik(_ k: SKTasfiyeKurulumu) -> some View {
         let g = pozisyon
+        // 554 (pencere 09:09): CLOSE'un 409 cevabı kartın ALTINA düşüyor, sekme çubuğunun arkasında kalıyordu → satır tuşun
+        // ÜSTÜNDE, kartın içinde (Blok 535-a rol 5; aynı rol P01 · P03 · P05 · P06 · P07'de de tuşun üstünde). Satır/kutu
+        // çizilmiyorsa (iskelet · sefer bitti) kalıbın dibinde.
+        let karar = kararHatasi.map { (metin: Self.hataMetni($0), renk: Self.hataRengi($0)) }
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             serit(k, g: g, eslesen: eslesenOnizleme(k))
             SKTrainGrafigi(sembol: k.taban, aralik: SKTrainGrafikSunum.aralik(k.atrAraligi), cizgiler: cizgiler(g),
                            kaynak: .perpMark(canli: g?.markFiyat))
             if let t = acikTur {
                 if let g {
-                    pozisyonSatiri(k, tur: t, g: g)
+                    pozisyonSatiri(k, tur: t, g: g, karar: karar)
                 } else {
                     // İniş d1 Z1: açık tur var ama görünür durum çözülemedi (sözleşme kayması) → YENİ POZİSYON kutusu
                     // çizilmez (OPEN 400 «already open» verirdi); iskelet. Okuma sebebini oynatıcı zaten yazar (535a H).
                     SKKalipIskeleti()
+                    if let karar {
+                        SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
+                    }
                 }
             } else if baglam.sefer.durum == .acik {
-                kutu(k)
-            }
-            if let h = kararHatasi {
-                SKYuzeyDurumu(metin: Self.hataMetni(h), renk: Self.hataRengi(h))
+                kutu(k, karar: karar)
+            } else if let karar {
+                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
             }
         }
     }
@@ -125,6 +136,21 @@ struct SKKalipTasfiye: SKKalipGorunumu {
         let y = yon ?? .long, l = kaldirac ?? k.kaldiracVarsayilan, m = teminat ?? k.teminatVarsayilan
         return onizleme.flatMap { SKP08Saf.eslesir($0, yon: y, kaldirac: l, teminat: m) ? $0 : nil }
     }
+
+    #if DEBUG
+    /// 554 kanıt karesi (yalnız DEBUG, `-sk_554_karar_onizleme fiyatYok|saatOturuyor`, Brif 543 `SKOlcekOnizleme` emsali):
+    /// karar cevabı satırının YERİNİ kareye almak için — Server 0424917d MARK_MUMU_YOK'u kapattıktan sonra 409 canlıda
+    /// üretilemiyor. Oyuncuya görünmez; Release'te derlenmez.
+    private static var kararOnizleme: SKTrainHatasi? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-sk_554_karar_onizleme"), i + 1 < a.count else { return nil }
+        switch a[i + 1] {
+        case "fiyatYok": return .fiyatYok
+        case "saatOturuyor": return .saatOturuyor
+        default: return nil
+        }
+    }
+    #endif
 
     /// İniş d1 Z3: P08'de 409 MARKET_OFFLINE (`CANLI_BAYAT` · `PERP_EKSIK`) genel «no round opens» değil, dersin kendi
     /// OFFLINE satırı (kapatırken / kaldıraçta «tur açılmaz» yanlış rol).
@@ -183,7 +209,7 @@ struct SKKalipTasfiye: SKKalipGorunumu {
 
     // MARK: - Kare 1 · YENİ POZİSYON
 
-    private func kutu(_ k: SKTasfiyeKurulumu) -> some View {
+    private func kutu(_ k: SKTasfiyeKurulumu, karar: (metin: String, renk: Color)?) -> some View {
         let y = yon ?? .long, l = kaldirac ?? k.kaldiracVarsayilan, m = teminat ?? k.teminatVarsayilan
         let o = onizleme.flatMap { SKP08Saf.eslesir($0, yon: y, kaldirac: l, teminat: m) ? $0 : nil }
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -191,12 +217,10 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                                 kaldiracAraligi: (k.kaldiracMin, k.kaldiracMax, k.kaldiracAdim),
                                 ucretEtiketi: k.ucretEtiketi, yon: y, kaldirac: l, teminat: m, onizleme: o,
                                 bekleme: SKP08Saf.acilisBeklemesi(o, saatOturuyor: saatOturuyor), mesgul: mesgul,
+                                onizlemeNotu: onizlemeHatasi?.metin, karar: karar,
                                 yonSec: { yon = $0 }, teminatSec: { teminat = $0 },
                                 kaldiracDegisiyor: { kaldirac = $0 }, kaldiracBirakildi: { kaldirac = $0 }) {
                 Task { await ac(y, l, m) }
-            }
-            if let h = onizlemeHatasi {
-                SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
             }
         }
         .task(id: AcilisAnahtari(sefer: baglam.sefer.id, yon: y, kaldirac: l, teminat: m,
@@ -212,14 +236,15 @@ struct SKKalipTasfiye: SKKalipGorunumu {
 
     // MARK: - Kare 1–3 · açık pozisyon
 
-    private func pozisyonSatiri(_ k: SKTasfiyeKurulumu, tur: SKTrainTurDTO, g: SKTrainTasfiyeGorunurDurumu) -> some View {
+    private func pozisyonSatiri(_ k: SKTasfiyeKurulumu, tur: SKTrainTurDTO, g: SKTrainTasfiyeGorunurDurumu,
+                                karar: (metin: String, renk: Color)?) -> some View {
         let canliVar = g.canliVar && baglam.okumaHatasi == nil
         let not = surukleniyor ? SKP08Saf.kaldiracNotu(kaldiracOnizleme, taslak: kaldiracTaslak) : sonNot
         let cizgi = surukleniyor ? kaldiracOnizleme.flatMap { $0.istenen == kaldiracTaslak ? $0.tasfiyeFiyati : nil } : nil
         return SKP08PozisyonSatiri(sembol: k.sembol, g: g, ucretEtiketi: k.ucretEtiketi,
                                    kaldiracAraligi: (k.kaldiracMin, k.kaldiracMax, k.kaldiracAdim),
                                    onizlemeCizgi: cizgi, canliVar: canliVar, kaldiracTaslak: kaldiracTaslak,
-                                   not: not, mesgul: mesgul,
+                                   not: not, mesgul: mesgul, karar: karar,
                                    kaldiracDegisiyor: { l in
                                        if !surukleniyor { sonNot = nil }
                                        surukleniyor = true
@@ -227,6 +252,9 @@ struct SKKalipTasfiye: SKKalipGorunumu {
                                    },
                                    kaldiracBirakildi: { l in Task { await kaldiracBirak(tur, g: g, l) } },
                                    kapat: { Task { await kapat(tur) } })
+            // 554 K1 (ölçüldü): saniyelik `sefer` tazelemesi oynatıcının reveal animasyonuyla geliyor → satırda her saniye 0,22 sn
+            // animasyon (DisplayLink 15–20 ms/s). Reveal tur kapanışı → karne içindir; satırın veri tazelemesi animasyonsuz.
+            .transaction { t in t.animation = nil }
             .task(id: TazelemeAnahtari(tur: tur.id, etkin: gorunur && onde && baglam.okumaHatasi == nil)) {
                 await pozisyonTazelemesi(etkin: gorunur && onde && baglam.okumaHatasi == nil)
             }

@@ -82,13 +82,14 @@ struct SKKalipLikidite: SKKalipGorunumu {
                               renk: .rdlAmber)
             }
             if baglam.sefer.durum == .acik {
+                // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+                if let h = kararHatasi {
+                    SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
+                }
                 SKPiyasaBirincilTus(metin: baglam.tur == nil ? AppLocale.t("sk.train.p07.oyna", value: "PLAY ROUND")
                                                              : AppLocale.t("sk.train.p07.sonraki", value: "NEXT ROUND"),
                                     acik: !mesgul, yukleniyor: mesgul) {
                     Task { await turAc() }
-                }
-                if let h = kararHatasi {
-                    SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
                 }
             }
         }
@@ -131,6 +132,10 @@ struct SKKalipLikidite: SKKalipGorunumu {
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             Text(verbatim: AppLocale.t("sk.train.p07.ipucu", value: "Tap a chart or use ▲▼ to set a guess."))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+            // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+            if let h = kararHatasi {
+                SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
+            }
             if tahminAsamasi && kilitAniMs == nil {
                 SKPiyasaBirincilTus(metin: bekleme == .eksikTahmin
                                         ? AppLocale.plural("sk.train.p07.tahminGir", String(g.sira.count), g.sira.count)
@@ -144,9 +149,6 @@ struct SKKalipLikidite: SKKalipGorunumu {
             } else {
                 SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.p07.satiliyor", value: "SELLING…"), acik: false,
                                     sebep: nil, yukleniyor: true) {}
-            }
-            if let h = kararHatasi {
-                SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)
             }
         }
         .overlay {

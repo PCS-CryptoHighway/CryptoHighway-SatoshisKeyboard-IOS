@@ -17,7 +17,8 @@ K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
   T5 ARA HÂL   — §3 ders 4 baştan: «LIQUIDATING…» (`tasfiyeBekliyor`, CLOSE + kaydırıcı kilitli) · funding kaydı
                  bekleniyor (sunucu saati, sessiz donma yok) · saat başı 409 (`SAAT_OTURUYOR` → OPEN `MUM_GECIKME_MS`
                  bekler + satır) · tuş meşgul (yükleniyor + kilit).
-  T6 RİTİM     — pozisyon açıkken `GET /sefer` 1 sn (ekranda + öndeyken, okuma hatasında durur); açılış önizlemesi
+  T6 RİTİM     — pozisyon açıkken `GET /sefer` 1 sn (ekranda + öndeyken, okuma hatasında durur); satırın tazelemesi
+                 ANİMASYONSUZ (`.transaction` — 554 K1: animasyonlu tazeleme DisplayLink 15–20 ms/s); açılış önizlemesi
                  yalnız seçim değişince (erteleme); kaydırıcı önizlemesi ≤ 4/sn yalnız sürüklerken; öne dönünce okunur.
   T7 GRAFİK    — 1h mum PERP MARK (§4 S3): P08 `kaynak: .perpMark(canli: markFiyat)`; `SKTrainGrafigi` varsayılanı
                  `.spot` (altı ders birebir); perp kaynakta spot WS tiki uygulanmaz, spot «son nokta»ya yazılmaz.
@@ -62,7 +63,9 @@ SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|k
                    r"olcekAtr|olcek|markPrice|mark|oran|fiyat|deger|teminat|yuzde|atr|mesafe|sonrakiMs|uyari|veri)")
 # İniş d1 Z5 · AÇIK MUAFİYET (yerleşim/biçim, para hesabı değil): funding geri sayımı = sunucunun anı − sunucu saati
 # (plan «sunucu saati»). Tarama bu tam ifadeyi atlar; başka her aritmetik kırmızı.
-T2_MUAF = ("SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",)
+T2_MUAF = ("SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",
+           # 554 K1: sayaç TAKVİMİ funding anından (ms → Date; P06 `sayac.hedefMs / 1_000` emsali) — yerleşim, para değil.
+           "CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))")
 
 
 def yorumsuz(k: str) -> str:
@@ -203,7 +206,8 @@ def main() -> int:
     for parca, neden in (
         ("let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)", "ara hâl sunucu saatiyle değil"),
         ("let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle"),
-        ("TimelineView(CountdownSchedule(deadline: nil)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor"),
+        ("TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
+         "sayaç takvimi funding anına göre değil (sabit saniyelik takvim satırı her saniye yeniden kurar — 554 K1; P06 d1 D1 emsali)"),
         ("let kilitli = mesgul || ara == .tasfiyeEdiliyor", "tasfiye beklerken / meşgulken kilit yok"),
         ('? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")', "CLOSE «LIQUIDATING…» (Server aynası) değil"),
         ('if ara == .tasfiyeEdiliyor {\n            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.tasfiyeEdiliyorSatir",', "tasfiye satırı yok"),
@@ -228,6 +232,9 @@ def main() -> int:
     # T6 · ritim
     for parca, neden in (
         ("TazelemeAnahtari(tur: tur.id, etkin: gorunur && onde && baglam.okumaHatasi == nil)", "1 sn tazeleme ekran/ön/okuma hatasına bağlı değil"),
+        ("            .transaction { t in t.animation = nil }\n            .task(id: TazelemeAnahtari",
+         "pozisyon satırının 1 sn tazelemesi animasyonlu (oynatıcının reveal geçişi tur kapanışı → karne içindir; satırda her saniye "
+         "0,22 sn animasyon = DisplayLink 15–20 ms/s — 554 K1)"),
         ("try? await Task.sleep(for: .seconds(SKP08Saf.pozisyonTazelemeSn))\n            if Task.isCancelled { return }\n            baglam.yenidenSor()",
          "pozisyon açıkken 1 sn GET /sefer yok"),
         ("KaydiriciAnahtari(tur: tur.id, surukleniyor: surukleniyor)", "kaydırıcı önizlemesi sürüklemeye bağlı değil"),
@@ -311,12 +318,17 @@ def main() -> int:
             y["T9"].append(neden)
     # İniş d1 Z1 · Z3 · Z4
     for parca, neden in (
-        ("                if let g {\n                    pozisyonSatiri(k, tur: t, g: g)\n                } else {\n", "açık turda durum çözülemezse kutu çiziliyor (Z1)"),
+        ("                if let g {\n                    pozisyonSatiri(k, tur: t, g: g, karar: karar)\n                } else {\n", "açık turda durum çözülemezse kutu çiziliyor (Z1)"),
         ("                } else {\n                    // İniş d1 Z1", "çözülemeyen durumda iskelet yok (Z1)"),
-        ("(535a H).\n                    SKKalipIskeleti()\n                }", "çözülemeyen durumda iskelet yok (Z1)"),
+        ("(535a H).\n                    SKKalipIskeleti()\n", "çözülemeyen durumda iskelet yok (Z1)"),
         ('h == .fiyatYok ? AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused.") : h.metin',
          "P08 OFFLINE 409 genel «no round opens» diyor (Z3)"),
-        ("SKYuzeyDurumu(metin: Self.hataMetni(h), renk: Self.hataRengi(h))", "karar hatası P08 metninden geçmiyor (Z3)"),
+        ("let karar = kararHatasi.map { (metin: Self.hataMetni($0), renk: Self.hataRengi($0)) }", "karar hatası P08 metninden geçmiyor (Z3)"),
+        # 554 · rol 5: karar cevabı tuşun ÜSTÜNDE — satırda (CLOSE) ve kutuda (OPEN) tuştan önce çizilir.
+        ("                notSatiri\n                if let karar {\n                    SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n                }\n                SKPiyasaIkincilTus(",
+         "CLOSE cevabı tuşun üstünde değil (554 rol 5)"),
+        ("            if let karar {\n                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n            }\n            SKPiyasaBirincilTus(metin: String(format: AppLocale.t(\"sk.train.p08.ac\"",
+         "OPEN cevabı tuşun üstünde değil (554 rol 5)"),
         ("renk: .rdlMetin, acik: !kilitli && canliVar,", "OFFLINE'da CLOSE açık (Z3)"),
         ('case .long: return AppLocale.t("sk.terminal.long", value: "LONG")', "LONG literal (Z4)"),
         ('case .short: return AppLocale.t("sk.terminal.short", value: "SHORT")', "SHORT literal (Z4)"),
