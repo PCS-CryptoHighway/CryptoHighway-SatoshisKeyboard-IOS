@@ -1,3 +1,26 @@
+## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk eea8525c) · orkestra 938ef051 · **SÜRÜYOR**
+
+- **Parça 1 (dddde261):**
+  - YENİ `SKP10Karnesi.swift`: saf `SKP10KarneSunum` (P10-SAF) ve görünüm.
+    - Kare 4: korelasyon tablosu PAIR · 15 · 30 · 90 · 120 · AVG (en yeni 6, 44 pt sütun). Tahmin defteri HH:mm · çift · `tahmin → ölçüm` · HIT/MISS/VOID (en yeni 6) + VOID dipnotu. HIT RATE · AVERAGE GAP · VOID.
+    - Kare 5: SCORED · YOUR HITS · LAZY HITS · AVERAGE GAP · 15 DAYS VS AVERAGE · ROUND WON (değer altta tam satır). Boş hâl `p10.karne.bos`, SÜRESİ DOLDU rozeti + sebep satırı.
+  - `SKKalipKarnesi` `case "P10"`.
+  - `SKKarne`: parasız bayrak `ikili`yi de taşır (brüt/ücret/net ve VIRTUAL $ yok).
+  - `SKDersOynatici`: tahmin varken karne sefer sürerken de çizilir. Biten seferde tuş `p10.sonrakiTur` (NEXT ROUND, KARAR 147).
+  - Gold çipi `kazandi`den bağımsız (KARAR 148). Cümle `SKKarne` › `SKOgretmenCumlesi` (`ders.cumle`).
+- **Fikstür:** `sk_p10_karne_fikstur_uret.{sh,test.ts}`. Server 73aa0bc2'nin (sk-p10-2) kendi `ikiliEki.karne`si, kalıbın akışıyla (`ac`/`kararVer`/`denemeUygula`), gerçek Binance 1d vektöründen.
+  - Dokuz durum: boş · süren · VOID · kazanan · berabere · TERS · süre · isabetsiz · uzun.
+  - DB'siz jest; kendi detached worktree'm `Server-p10b`.
+- **Nöbet:** `sk_p10_karne_guard`: **208 vaka** (EN kâhini 9 durum, sözler Server kataloğundan · TR elle 19 · bozuk alan · biçim). Mutasyon **48/48**. `sk_p09_karne_guard` iki onaylı dala `ikili` dalını tanıyacak biçimde genişletildi (✅ 109).
+- **Debug BUILD SUCCEEDED** (generic sim).
+- **Bekleyen:** I-P10a-1 (549) inince:
+  - rebase;
+  - kart `tahmin` satırı (`SKDersKarti.sureMetni`, DTO 549'da);
+  - ayna anahtarları;
+  - tam süit.
+  Nöbet şimdilik 549'un WIP aynasıyla kopyada yeşil; repo aynasında P10 anahtarı yok.
+- **KUYRUK:** HIT RATE pilotta `isabet/n · %`. Server `ders` isabet SAYISINI vermiyor, yalnız `isabetOrani` → ekranda yalnız «%» (istemci sayamaz, KARAR 61). Öneri: Server `ders.isabet` alanı.
+
 ## 2026-11-05 · iOS sk-p10a-bag — iniş denetimi `DENETIM-INIS-IP10a.md` (İNER) düzeltmeleri
 
 - **Ayna** (000b4248, ayrı commit): ana Server a4815c52'den `ayna.py --i18n` — `sk.train.p10.kilitleniyor` EN «LOCKING…» / TR «KİLİTLENİYOR…» + AYNA.json damgası; `sk_i18n_ayna` ✅ 1498/1498.
