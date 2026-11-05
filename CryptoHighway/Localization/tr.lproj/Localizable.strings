@@ -5480,6 +5480,7 @@
 "sk.train.p10.sure.hatirlat" = "Ölçülen tahmin: %1$@/5. Yeni tahmin kilitle; yoksa bu tur %2$@ gün sonra Daily Streak vermeden kapanır.";
 "sk.train.p10.sure.kapandi" = "Tur %1$@/5 ölçülen tahminle kapandı: %2$@ gündür yeni tahmin yok. Daily Streak vermez.";
 "sk.train.kart.tahmin" = "%@ TAHMİN · GÜNLÜK KAPANIŞ";
+"sk.train.p10.kilitleniyor" = "KİLİTLENİYOR…";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
