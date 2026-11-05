@@ -1,3 +1,11 @@
+## 2026-11-05 · iOS sk-p04k-ios — P04 kart birimi (KUYRUK P09 K8 · S-P04k eşi, Onay 216/218) · dal `sk-p04k-ios` (origin/sk c18f00f1) · orkestra 938ef051
+
+- **Ölçüm (önceki tur):** «5M CANDLES · 1 ROUND» Server kartının `sure {5m, 1}`'inden; P04'te tur = sefer, ders bölgeyle ölçülür (pilot «MAX 3 ZONES»). iOS tek başına çözemezdi (liste kartında `MAXZ` yok) → Server S-P04k (552) `kart.bolge`.
+- **iOS:** `SKTrainBolgeKartDTO {aralik, enCok}` + `SKTrainDersKartiDTO.bolge` (T9 41 DTO) · `SKDersKarti.sureMetni` `bolge` dalı (`sure`dan önce) → `AppLocale.plural("sk.train.kart.bolge", aralık, enCok)` · `ayna.py --i18n` (Server sk 1eac0314: `sk.train.kart.bolge` stringsdict one/other + `sk.m3.durum.sinirli`) · `ayna.py --yaz` ⓘ (P04 «nedir» «drawn as zones» · nasil[0] «draw a zone» / TR «bölge çiz», Onay 216).
+- **Nöbet:** `sk_train` T20'ye bolge dalı + sırası + DTO + Server şeması (9/9) · mutant T20-bolge-dal-yok/anahtar/cogul-sayi/dto. `R3BesDersKare` `SK_DERSLER` + `SK_YALNIZ_KART` (kart karesi, START'a basılmaz).
+- **Kare (14:44, yerel API 14:41 yeniden başlamıştı — ilk deneme OFFLINE çekti, tekrarlandı):** SK-547-A EN «5M CANDLES · MAX 3 ZONES», SK-548 TR «5DK MUM · EN ÇOK 3 BÖLGE»; öteki kartlar değişmedi. Sefer/tur açılmadı. `p04k-kart/` not klasöründe.
+- **Birlikte iniş:** 549 I-P10a-0 (420755d5, `.ikili`) üstüne alınır — Server 1eac0314 T7 `ikili` olmadan iOS sk kırmızı.
+
 ## 2026-11-05 · iOS sk-m3-sinirli — kök durum ailesinde 429 ayrı `.sinirli` hâli (kapılı satır) · dal `sk-m3-sinirli` (a60b4077'den) · orkestra 938ef051 (Onay 213 notu, KUYRUK)
 
 **Sorun:** M3 kök durum ailesinde 429 «İSTEK KABUL EDİLMEDİ»ye katlanıyordu. Ret kalıcıdır, 429 ise geçici: istek işlenmedi, bir dakika sonra aynı istek geçer.

@@ -104,6 +104,8 @@ struct SKDersKarti: View {
     ///  · Okuma kalıbı (`okuma`, P09 rejim · §4 S4): `3 READS · EACH SCORED ~4H AFTER YOU LOCK` / `3 OKUMA · KİLİTTEN ~4 SA
     ///    SONRA PUANLANIR` — Server `train:kart.okuma_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman okuma sayısı).
     ///    Mum × tur yok → «— CANDLES» / «1 × 15M» basılmaz.
+    ///  · Bölge kalıbı (`bolge`, P04 · S-P04k): `5M CANDLES · MAX 3 ZONES` / `5DK MUM · EN ÇOK 3 BÖLGE` — Server
+    ///    `train:kart.bolge_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman `enCok`). Mum × tur yok → «1 ROUND» basılmaz.
     ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
         // S-P08 · §4 S2 (P08): sefer koşulla biter — mum/tur yok, «— CANDLES» basılmaz; tanınmayan `bitis` satırsız.
@@ -115,6 +117,11 @@ struct SKDersKarti: View {
         if let o = kart.okuma {
             return AppLocale.plural("sk.train.kart.okuma", SKSayi.sayi(Double(o.sayi), hane: 0, dil: AppLocale.paraDili),
                                     SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.sayi)
+        }
+        // S-P04k (P04 · KUYRUK P09 K8): sefer bölgeyle ölçülür — «5M CANDLES · MAX 3 ZONES», «1 ROUND» değil.
+        if let b = kart.bolge {
+            return AppLocale.plural("sk.train.kart.bolge", SKTrainZaman.aralik(b.aralik),
+                                    SKSayi.sayi(Double(b.enCok), hane: 0, dil: AppLocale.paraDili), b.enCok)
         }
         if let t = kart.turSuresi {
             return String(format: AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN"),

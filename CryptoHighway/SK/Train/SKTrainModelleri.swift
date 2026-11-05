@@ -171,6 +171,13 @@ struct SKTrainOkumaDTO: Decodable, Equatable {
     let pencereSaat: Int
 }
 
+/// S-P04k (Onay 218 · KUYRUK P09 K8): bölge kalıbının kart satırı — `aralik` mum (ders `IV`) · `enCok` bölge (ders `MAXZ`,
+/// sunucunun kart kancası). Doluysa `sure` nil; «1 ROUND» basılmaz (P04'te tur = sefer).
+struct SKTrainBolgeKartDTO: Decodable, Equatable {
+    let aralik: String
+    let enCok: Int
+}
+
 /// `DersKartiDtoSemasi`.
 struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let id: String
@@ -188,6 +195,7 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// S-P09-1 · §4 S4: okuma kalıbının kart satırı (P09 `rejim`: sefer = `sayi` okuma, her biri kilitten ~`pencereSaat`
     /// sa sonra puanlanır) → `sk.train.kart.okuma` (çoğul `sayi`da). Doluysa `sure` nil; öteki kalıplarda `nil`.
     let okuma: SKTrainOkumaDTO?
+    let bolge: SKTrainBolgeKartDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).

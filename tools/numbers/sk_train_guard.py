@@ -1583,6 +1583,14 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("dal sırası turSuresi → yayma → sure", 0 <= smk.find("kart.turSuresi") < smk.find("kart.yayma") < smk.find("kart.sure")),
         ("DTO alanı Int", re.search(r"struct SKTrainTurSuresiDTO: Decodable, Equatable \{\s*let yaklasikDk: Int\s*\}", modeller)
             and "let turSuresi: SKTrainTurSuresiDTO?" in modeller),
+        # S-P04k (KUYRUK P09 K8): bölge kalıbı `bolge` → `sk.train.kart.bolge` (çoğul `enCok`), mum × tur dalından ÖNCE.
+        ("bolge dalı kart.bolge çoğuluyla", re.search(r'if let b = kart\.bolge \{\s*return AppLocale\.plural\("sk\.train\.kart\.bolge", '
+                                                      r'SKTrainZaman\.aralik\(b\.aralik\),\s*SKSayi\.sayi\(Double\(b\.enCok\), hane: 0, '
+                                                      r'dil: AppLocale\.paraDili\), b\.enCok\)', smk)),
+        ("dal sırası bolge → sure", 0 <= smk.find("kart.bolge") < smk.find("kart.sure")),
+        ("bolge DTO alanı", re.search(r"struct SKTrainBolgeKartDTO: Decodable, Equatable \{\s*let aralik: String\s*let enCok: Int\s*\}", modeller)
+            and "let bolge: SKTrainBolgeKartDTO?" in modeller),
+        ("Server bolge şeması", re.search(r"bolge: z\.object\(\{ aralik: z\.string\(\), enCok: z\.number\(\)\.int\(\)\.min\(1\) \}\)\.strict\(\)\.nullable\(\)", sema_ts)),
         ("Server likidite kancası + şema", "kartTurSuresi: () => ({ yaklasikDk: LIKIDITE_KART_TUR_DK })" in kayit_ts
             and re.search(r"turSuresi: z\.object\(\{ yaklasikDk: z\.number\(\)\.int\(\)\.min\(1\) \}\)\.strict\(\)\.nullable\(\)", sema_ts)),
     ):
@@ -1624,7 +1632,7 @@ def main() -> int:
         return 1
     print(f"✅ TRAIN SÖZLEŞMESİ: {say['dosya']} dosya · hesap 0 (T1) · ödeme 0 (T2) · ray 5 çip henuzYok 0 (T3) · "
           f"{say['anahtar']} anahtar + {say['bilgi']} ⓘ iki evde (T4) · doktrin 0 (T5) · `/sk/train` tek ev (T6) · "
-          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9{' · ileri ayna ' + str(say['t9_ileri']) + ' şema Server`da yok' if say.get('t9_ileri') else ''}) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · kart süresi {say['t20']}/5 (T20) · "
+          f"{say['kalip']} kalıp Server'la birebir (T7) · {say['uc']} uç (T8) · {say['dto']} DTO alan alan (T9{' · ileri ayna ' + str(say['t9_ileri']) + ' şema Server`da yok' if say.get('t9_ileri') else ''}) · çözüm {say['cozum']} (T10) · sinyal etiketi {say['etiket']}/2 büyük harf (T11) · görüldü/oturum {say['t12']}/9 (T12) · ön plan {say['t13']}/8 (T13) · tp/sl çizgi {say['t14']}/11 (T14) · P03 çağrı {say['t15']}/16 (T15) · P04 bölge {say['t16']}/16 (T16) · canlı satır {say['t17']}/6 (T17) · karne {say['t18']}/8 (T18) · alan eşleme {say['t19']}/25 (T19) · kart süresi {say['t20']}/9 (T20) · "
           f"4 yol (R1) · kapı SK_TRAIN_ENABLED (R2) · kök (R3) · iskelet mandalı {say['iskelet']} (R4)")
     return 0
 

@@ -38,7 +38,9 @@ final class R3BesDersKare: XCTestCase {
     func testBesDers() {
         let env = ProcessInfo.processInfo.environment
         let dil = env["SK_DIL"] ?? "en"
-        for (kod, en, tr) in Self.basliklar {
+        // S-P04k: `SK_DERSLER` (ör. «P04») yalnız o dersler · `SK_YALNIZ_KART=1` kartın süre satırı karesi, START'a basılmaz.
+        let secili = (env["SK_DERSLER"] ?? "").split(separator: ",").map(String.init).filter { !$0.isEmpty }
+        for (kod, en, tr) in Self.basliklar where secili.isEmpty || secili.contains(kod) {
             let on = "prod-\(kod)-\(dil)"
             let app = XCUIApplication()
             app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk", "-app_language", dil]
@@ -57,6 +59,11 @@ final class R3BesDersKare: XCTestCase {
             guard kart.exists else { kaydet("\(on)-liste"); print("=== R3 \(kod) ölçülemedi: kart yok ==="); continue }
             var k = 0
             while kart.frame.minY > app.windows.firstMatch.frame.height * 0.55 && k < 8 { kaydir(app); sleep(1); k += 1 }
+            if env["SK_YALNIZ_KART"] == "1" {
+                kaydet("\(on)-kart")
+                print("=== R3 \(kod) kart karesi \(kart.label) ===")
+                continue
+            }
             let tus = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT", "CONTINUE", "DEVAM", "DEVAM ET"]))
                 .allElementsBoundByIndex
                 .filter { $0.frame.minY > kart.frame.minY }.min(by: { $0.frame.minY < $1.frame.minY })

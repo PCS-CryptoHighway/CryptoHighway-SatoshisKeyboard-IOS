@@ -469,6 +469,13 @@ MUTANTLAR = [
     ("T20-kart-birTur-literal", T + "SKDersKarti.swift", "SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili)",
      "SKSayi.sayi(1, hane: 0, dil: AppLocale.paraDili)"),
     ("T20-kart-dal-sirasi", T + "SKDersKarti.swift", "        if let t = kart.turSuresi {", "        if kart.sure == nil, let t = kart.turSuresi {"),
+    # S-P04k (KUYRUK P09 K8): P04 kartı `bolge` → `sk.train.kart.bolge` (çoğul `enCok`); dal atlanırsa «1 ROUND» geri gelir
+    ("T20-bolge-dal-yok", T + "SKDersKarti.swift", "        if let b = kart.bolge {", "        if false, let b = kart.bolge {"),
+    ("T20-bolge-anahtar", T + "SKDersKarti.swift", 'AppLocale.plural("sk.train.kart.bolge", SKTrainZaman.aralik(b.aralik),',
+     'AppLocale.plural("sk.train.kart.sure", SKTrainZaman.aralik(b.aralik),'),
+    ("T20-bolge-cogul-sayi", T + "SKDersKarti.swift", "SKSayi.sayi(Double(b.enCok), hane: 0, dil: AppLocale.paraDili), b.enCok)",
+     "SKSayi.sayi(Double(b.enCok), hane: 0, dil: AppLocale.paraDili), 1)"),
+    ("T20-bolge-dto", T + "SKTrainModelleri.swift", "    let bolge: SKTrainBolgeKartDTO?\n", "    var bolge: SKTrainBolgeKartDTO? { nil }\n"),
     ("T20-kart-dto-alan-yok", T + "SKTrainModelleri.swift", "    let turSuresi: SKTrainTurSuresiDTO?\n", ""),
     # I-P09a-1 · P09 sözleşmesi (T7 ad · T9 DTO + iç nesne · T10 P09 probe: çözüm + sinifla)
     # I-P09c: `case rejim`den sonra `.bilinmeyen` geldi — çapa `}`e değil, iki vakaya bağlı.

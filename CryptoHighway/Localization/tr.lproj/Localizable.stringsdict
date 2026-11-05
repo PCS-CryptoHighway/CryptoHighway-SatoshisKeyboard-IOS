@@ -959,6 +959,22 @@
 			<string>%1$d seviye</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.bolge</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ MUM · EN ÇOK %2$@ BÖLGE</string>
+			<key>other</key>
+			<string>%1$@ MUM · EN ÇOK %2$@ BÖLGE</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.okuma</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

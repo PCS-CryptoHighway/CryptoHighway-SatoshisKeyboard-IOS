@@ -34,7 +34,7 @@
   "strike.icerik.json": "83127bfa66e3abfc40a973a91d6cdf6f4676a3d44df34392084714f8b7c09441",
   "terminal.icerik.json": "91e9c25a1ea72276324f75a386b29c8a3c8462270b45d9eb4b58953ecc290895",
   "token.icerik.json": "5dbb40f44a7e5ccc6808a1a0641f9e535b42fb06532ca2838af0d2911cb2783b",
-  "train.icerik.json": "f2e63175897f4467443a7cbc62c67939268941209362becacc339c977dd35afc",
+  "train.icerik.json": "87124d3c6d54704a1a92deab3911d0bff6c0dbb137f23c8baa3ea61d3f2cc021",
   "transparency.icerik.json": "d67a346a303abe6961ad427f6b69adaa3d21dfeb13cb982346ee5cca57112b69",
   "trial.icerik.json": "a6d10dc491ba353928bcd1abef1f7cbef9e4833b4488ab33445c6e2ec4b19df9",
   "vote.icerik.json": "2c30a8729acfaf921c88f32130bb3ee237d597b13164172a3c0f333519f86e28",
@@ -79,7 +79,7 @@
   "strike.icerik.tr.json": "104d10313434deb57c7592c826f788aba2b0dacc8cf29cee322e268f16dbcb81",
   "terminal.icerik.tr.json": "9654868aadc0dbdfd5bebff24e7a9fd84edbd2e5063b2ec7c1b88c7790212b72",
   "token.icerik.tr.json": "3df0dffaf4e344967308f72bd4b3438622ceb0bac031a4bde07ecefa3ed37d6a",
-  "train.icerik.tr.json": "ba4c71c8d46621b8c7c1fa23b3a868e8d425a2b00df76cd2db4da0bb1d9326a5",
+  "train.icerik.tr.json": "977fb66cc374391d9a15077ef3759b3c2606114e86a38d902133b35f9e13888d",
   "transparency.icerik.tr.json": "6c91f81cb177415ad6c23c50d4c4f5cc5ef0361efc565ebc3b8229c02e66b51d",
   "trial.icerik.tr.json": "a7b1ae346d9c244a8bc3f835863012792b8003bae21a79188083e21393890ca3",
   "vote.icerik.tr.json": "62e72a4ca16769b5d897be3dd3f18af97fd3b93b37bb03f7ba01572f19739950",
@@ -99,8 +99,8 @@
    "cogul": "i18n.cogul K_one/K_other → .strings K = _other + Localizable.stringsdict K (%{N+1}$#@n@, konumlu belirteç, sayı sona eklenen Int)"
   },
   "anahtar": {
-   "en": 1431,
-   "tr": 1431
+   "en": 1433,
+   "tr": 1433
   },
   "cogul": [
    "sk.arcade.tahta.oyuncu",
@@ -111,6 +111,7 @@
    "sk.ors.adalet.tutmuyor",
    "sk.ors.adalet.tutuyor",
    "sk.ors.merdiven.seviye",
+   "sk.train.kart.bolge",
    "sk.train.kart.okuma",
    "sk.train.kart.sure",
    "sk.train.kart.yayma.1d",
@@ -137,7 +138,7 @@
    "en/pil.json": "dabac812f369d0e8bcb10421b54f223a4ef95cdcb533b81c3ca5dbd10d200c78",
    "en/cip.json": "38fe581e4f38bcd0a00b409e2662dd3a128770c05d46fc157a8eb4f2e2f52cc0",
    "en/bolum.json": "b9bca6fd4f2c5b6fa95fff4c4d781956875248bf72e05934866ace2e6d3fe3ab",
-   "en/m3.json": "fbd731fbd86dbdb1f8c465d54ec00ca8fcc36efed12c58bbc98e2e85a4a436e1",
+   "en/m3.json": "c066f0496ac3277c9b9585b618a9caa61211ac65f837001494e4a79e8cd2472c",
    "en/arcade.json": "2baf958c35ea268a6b71d5cc9353fe0c9c57bc509fbd1e02e09d1ff32aa479e5",
    "en/events.json": "d221b50585fcbdd0824356ff865a5720a87e08c4eeec7e004367d5d7028c56c2",
    "en/rozet.json": "a47dfab7a69d4647a199e3a76ebbfbf1de008e3abb0aea8c4fcb644ea47c894f",
@@ -151,7 +152,7 @@
    "en/caravan.json": "aa5ab3b27ece3f9d604719d960a2eee528f10bdd55c692339f5557569468d4d6",
    "en/ors.json": "a0a839136ffb0e93559a3f048f63d37dfed26aae81d1184a30e032e760368489",
    "en/paket.json": "e5455b83d51a6ae2080ecf2e822459a2af52e157a008fd16f6cf91798d3dd36b",
-   "en/train.json": "57c09d247489e1b7fa69a14f098dc1b34a296f70c2b1b23957dacba9c4976512",
+   "en/train.json": "e40d449eec8828a3f3a4ac670c4961375b3cadcefb5b3f070f6a2873185de99b",
    "tr/bar.json": "ae7c606cfab952f8f21d6eaf878504303a00be694e42574093781d5b39b7a090",
    "tr/deneme.json": "d9d3086f7e99360b9b8887a9b12fde94a537a3bda2b2d2743ce2362a0be4a747",
    "tr/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
@@ -165,7 +166,7 @@
    "tr/pil.json": "4a165d10f649f1f3ca51df48f4e9fb50069442dc75e90fa71a68283eb78326da",
    "tr/cip.json": "e8159dbc974754e611f2a757c757da5c8da8be55451099019b9c589ee819b5e9",
    "tr/bolum.json": "b2c8cbfdf84fd5e8e643d80fed02f0c06d27b4192000926fcfb19593b0eb2982",
-   "tr/m3.json": "7b81da06eefd61c376dddf287113d35a9986734d779e785fb6ec8251a1050517",
+   "tr/m3.json": "f7f5c3f1238ea5664b29ca53bbfee848b137eeb1cf4863fc10da1b5cf436e665",
    "tr/arcade.json": "b2d0ee6401842d94bffe25c64ea536a80193458081bb815a7820f16f65da4a72",
    "tr/events.json": "a2fafa43f2ddc72c8c195e160c7d614e9f7ed3f00e6d447a0e2923a938b20173",
    "tr/rozet.json": "603daddf0e134e84736b3c5eb7d765be9baa3d2e2e64c9af481535e4ee26b7fd",
@@ -179,8 +180,8 @@
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
    "tr/ors.json": "1b5951131b0587f4a5c18ecbdf57c5ae7ff36eb61fb8430174856634380d4a9c",
    "tr/paket.json": "00ad9e971a2604ec0ef2d622eb7035a6e520b95f7a77d9ccbc3d19485314a61c",
-   "tr/train.json": "4ee078cb805b19328b295ed411c1aa1594ba494ab3e184bad5d6c37fe5fa6e48",
-   "index.json#i18n": "703701d17894483ae405fda96cffdab7d3674a96cc9f1cc60ff5397a26f8178e"
+   "tr/train.json": "a71ff640ad17bbe053582cabca03ea320010ff6a72857e6867a6bed923b5df0a",
+   "index.json#i18n": "f163dd5c104688b894b0508faf01b82cd03c7feb609fc34bd872c0f93e4a8ca8"
   },
   "hedefOzet": {
    "en/bar": "a4b2c970b9cb98342841620752a5f73c07c0f81330bb53eecbebf79d8a5c5b42",
@@ -196,7 +197,7 @@
    "en/pil": "9c7a27c93bc08c4dbd6a5d52a0e11d47cbdab0751fe2552a487a4c8222b12837",
    "en/cip": "3535012cb346decf3f30540b95a24c48b6b9d09bbaadbbd6d4b002c9583a8171",
    "en/bolum": "1e55d7999acb388cb316431b5df4dba57e50d76d7e289af82bed4995b9aec7b5",
-   "en/m3": "f5a406b2edf80b90fae3d2c8fdcda368784efabd4022130d490743d32a40051e",
+   "en/m3": "b8abd1001222e6b3c5fc0774a78964385102a7ba70155a439c1a93fa6dba99e8",
    "en/arcade": "2adb69145be9706d27db201336beaab84bfd00457d9d0c1f333cec0ad0f2a70f",
    "en/events": "e7f1261b3cb81bf527b7edd0f162d1293ad7ce7513030da897f760afa80b1a18",
    "en/rozet": "255114ed3df5ca814ade650f5b0672b2e4cac58586366402d24ad0b62efd425c",
@@ -210,7 +211,7 @@
    "en/caravan": "8d0acaa4d4dd1263507c2c572057ccb1c6f24a62d0b73d9333619e5c02f9c4ed",
    "en/ors": "8751e311da8241ffc559017046144a354770ee87f16aec77eab4a68136be08df",
    "en/paket": "c30764b6474b537aec93a96fc74b44bf51edcd2e65114b4d7af6b0b9d387939e",
-   "en/train": "92fc57df49131136ae492f5ebaebdee31d334b15816480648f7a42ec7458e5f8",
+   "en/train": "39f3812fb89ab876384cb5253e213e6e02ded17646e20ad55bd3929f835f62c5",
    "tr/bar": "47834b1441fa19e39d5a6d845ba5b0bb1f63596b51baa877d179e3ab9a851f1b",
    "tr/deneme": "e1036142a315c54c08198391b6ea60bc60e2815cbce0bb6301ec0d33801374c4",
    "tr/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
@@ -224,7 +225,7 @@
    "tr/pil": "6d7d03563bb30ec26cabf7dde1c18873b7ca0230c139bc9ccea8ee0f36933377",
    "tr/cip": "baf3bff69b7d3c77ca0e241550caf2ce148d2ffb5c77d30f0d40e5e74bfbb801",
    "tr/bolum": "b3e7942f85ccdde99907e800a82612511a57e9500855781f08f65742f9fa6773",
-   "tr/m3": "5474d586eb0e2f0ee3e959eb21617a2d28713e8895aaa2ca902f8feba10a660d",
+   "tr/m3": "2997612a4c9d40e5c87b68b168b63b9fd7d2894dcdf0dd551e692697e7455a69",
    "tr/arcade": "0a5794cec56803ed4f1e3f878e4efe81a72baef459ceb486b9a9868dba380080",
    "tr/events": "0d92670e5d31702e5850690ff31f97582b99d20799bfb84def9c469cab5d2e6f",
    "tr/rozet": "c58716f065c6dd1292863bfc822402fd208e4e9dba3bc44a14bc1b98b94ab46e",
@@ -238,7 +239,7 @@
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
    "tr/ors": "542a6807d4b6eaa273bf40fc3e6c0129c110ec3ade81a4bf12bac31787803114",
    "tr/paket": "befea5d6cb19bbacb2526a00295359268f2afd0f27a4bed030d8353b50977dea",
-   "tr/train": "3bac4677a7158b7be1e5e1527840731063e1f84eb4132793bed1b9f740766730"
+   "tr/train": "8a7c9dfaacd6d451580b046b1b719beaf7a7f856158a34382923a3902624f5b6"
   }
  }
 }
