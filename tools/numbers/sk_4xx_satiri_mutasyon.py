@@ -40,6 +40,10 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 ·
   M46 K2 · kök yoklaması 429 dalı söküldü (429 yine rete) · M47 D2 · `birlestir` sınır kuralı söküldü · M48 D2 · sıra ters
   M49 K2/D2 · kapı delindi (EN yedek) · M50 K · Train kökü 429'u rete katlar · M51–M53 K2 · Tahta/Kesim/İlerleme 429 dalı söküldü
   M54 K2 · Piyasa kökü 429'u rete katlar · M55 K2 · kesim sınır satırı tek kaynaktan değil
+  ── d1 (Onay 219) ──
+  M56 K2 · M3 kök yoklaması 429 sonrası yeniden sormuyor · M57 K2 · bekleme 60 sn değil · M58 K2 · iptal/hâl denetimi söküldü
+  M59–M62 K2 · BOARDS kesim / BOARDS tahta / Train kökü / Streak yeniden sormuyor · M63 K2/D2 · sınıflama 429 dalı ölü
+  M64 K2 · `AppLocale.t(_:)` yedekli çözüme döndü (Z3)
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -63,7 +67,7 @@ P01 = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 ISK = "CryptoHighway/SK/Train/SKTrainIskelet.swift"
 KOKISK = "CryptoHighway/SK/Ekranlar/SKM3KokIskeleti.swift"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
-DOSYALAR = ("CryptoHighway/SK", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
+DOSYALAR = ("CryptoHighway/SK", "CryptoHighway/Utils/AppLocale.swift", "CryptoHighway/Localization/en.lproj", "CryptoHighway/Localization/tr.lproj",
             "tools/numbers/sk_4xx_satiri_guard.py", "tools/numbers/sk_4xx_satiri_probe.swift", "tools/numbers/sk_4xx_satiri_kok_probe.swift",
             "tools/numbers/sk_defter_sunum_534_guard.py")
 
@@ -160,6 +164,26 @@ MUTANTLAR = (
      "        case .sinirli: return .sinirli\n        default: return .offline\n", "        case .sinirli: return .istekReddi\n        default: return .offline\n"),
     ("M55 kesim kayıtları sınır satırı tek kaynaktan değil", "CryptoHighway/SK/Servis/SKKesimKayitlariServisi.swift",
      "case .sinirli: return SKM3KokDurumu.sinirli.metin", "case .sinirli: return SKM3KokDurumu.offline.metin"),
+    # ── d1 (Onay 219): Z1 tek yeniden sorma · Z2 sınıflama davranışı · Z3 AppLocale sözleşmesi ──
+    ("M56 Z1 M3 kök yoklaması yeniden sormuyor", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        await SKSinirliYenidenSorma.birKez({ durum == .sinirli }) { await sorBirKez() }\n", ""),
+    ("M57 Z1 bekleme 60 sn değil", KOKISK, "    static let bekleSn: Double = 60\n", "    static let bekleSn: Double = 5\n"),
+    ("M58 Z1 iptal/hâl denetimi söküldü (kapanan ekran yine sorar)", KOKISK,
+     "        guard !Task.isCancelled, halaSinirli() else { return }\n", ""),
+    ("M59 Z1 BOARDS kesim kayıtları yeniden sormuyor", "CryptoHighway/SK/Ekranlar/SKBoardsKoku.swift",
+     "                            await SKSinirliYenidenSorma.birKez({ kesimler.hal == .sinirli }) { await kesimler.yukle() }\n", ""),
+    ("M60 Z1 BOARDS tahtası yeniden sormuyor", "CryptoHighway/SK/Ekranlar/SKKulvarTahtasi.swift",
+     "                await SKSinirliYenidenSorma.birKez({ servis.hal == .sinirli }) { await yukle() }\n", ""),
+    ("M61 Z1 Train kökü yeniden sormuyor", "CryptoHighway/SK/Train/SKTrainKoku.swift",
+     "            await SKSinirliYenidenSorma.birKez({ kok.durum == .sinirli }) { await kok.yokla() }\n", ""),
+    ("M62 Z1 Streak yeniden sormuyor", "CryptoHighway/SK/Ekranlar/SKStreakKoku.swift",
+     "            await SKSinirliYenidenSorma.birKez({ servis.seri == .sinirli || servis.yol == .sinirli }) { await servis.yenile() }\n", ""),
+    ("M63 Z2 sınıflama 429 dalı ölü (çapa + davranış sondası)", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        case .failure(APIError.server(let status, _)) where status == 429: return .sinirli\n",
+     "        case .failure(APIError.server(let status, _)) where status == 429 && false: return .sinirli\n"),
+    ("M64 Z3 AppLocale.t(_:) yedekli çözüme döndü", "CryptoHighway/Utils/AppLocale.swift",
+     "        bundle(for: code).localizedString(forKey: key, value: nil, table: nil)\n    }\n\n    /// Biçimli",
+     '        bundle(for: code).localizedString(forKey: key, value: "", table: nil)\n    }\n\n    /// Biçimli'),
 )
 
 

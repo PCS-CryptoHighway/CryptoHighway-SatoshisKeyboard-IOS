@@ -41,6 +41,8 @@ struct SKKulvarTahtasi: View {
             // yeni seçim ya da ekrana dönüş yeniden başlatır.
             while !Task.isCancelled {
                 await yukle()
+                // 429: bir dakika sonra TEK yeniden sorma; seçim değişirse görev iptal olur, istek atılmaz.
+                await SKSinirliYenidenSorma.birKez({ servis.hal == .sinirli }) { await yukle() }
                 guard case .tahta = servis.hal else { return }
                 try? await Task.sleep(for: .seconds(60))
             }

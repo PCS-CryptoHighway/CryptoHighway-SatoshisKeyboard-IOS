@@ -38,7 +38,8 @@
      ile derlenir: dokuz M3 kökü `yokla()` → `birlestir`den geçer; `[.istekReddi] → istekReddi`, `[.istekReddi, .kapali] →
      istekReddi` (Invite & Gift), hesap/boş/açık reddin önünde, hepsi 404 → kapalı, `[]` → offline; kök satırı yedeği.
      sk-m3-sinirli: `[.sinirli] → sinirli`, ret sınırın önünde, hesap/boş/açık sınırın önünde; kapı kapalı → ret satırı,
-     kapı açık → katalog satırı (EN yedek yok).
+     kapı açık → katalog satırı (EN yedek yok). d1 Z2: gerçek `SKM3KokSiniflama.durum` + `hesapIster` kesilir — 429 →
+     sinirli · 400/422 → istekReddi · 404 → kapalı · 401/409/403 hesap kodu → hesap · 5xx/ağ → offline · 200 kayıtsız → boş.
   V1 VAKUM — kaynaklar okunur, kesim bulunur, swiftc koşar; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_4xx_satiri_guard.py · Mutasyon: `sk_4xx_satiri_mutasyon.py` (nöbet değildir).
 """
@@ -71,6 +72,11 @@ PROBE = next(p for p in (KOK / "tools/numbers/sk_4xx_satiri_probe.swift", BURASI
 PROBE_KOK = next(p for p in (KOK / "tools/numbers/sk_4xx_satiri_kok_probe.swift", BURASI / "sk_4xx_satiri_kok_probe.swift") if p.is_file())
 KOKISK = UYG / "SK/Ekranlar/SKM3KokIskeleti.swift"
 YOKLAMA = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
+APPLOCALE = UYG / "Utils/AppLocale.swift"
+# d1 Z3: `sinirli` kapısının dayandığı `AppLocale.t(_:)` sözleşmesi — yedeksiz çözüm (bulunamayan anahtar → anahtarın
+# kendisi). Foundation tarafı kök sondasında gerçek `Bundle` ile ölçülür; burada iOS sarmalı çapalı.
+APPLOCALE_T = ("    static func t(_ key: String) -> String {\n"
+               "        bundle(for: code).localizedString(forKey: key, value: nil, table: nil)\n    }\n")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "D2", "K", "K2", "V1")
 ANAHTARLAR = ("errors.http.badRequest", "errors.backend.rateLimited", "sk.m3.durum.istekReddi", "sk.m3.piyasa.hata.istekReddi")
@@ -190,6 +196,16 @@ KOK_SATIRLAR: tuple[tuple[str, str, int, str], ...] = (
     ("SK/Bilesen/SKPiyasaParcalari.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Piyasa kökü `satir` `sinirli`yi kök satırından okumuyor"),
     ("SK/Servis/SKKesimKayitlariServisi.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Kesim kayıtları `sinirli` satırı kök satırından değil"),
     ("SK/Servis/SKKulvarTahtasiServisi.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Kulvar tahtası `sinirli` satırı kök satırından değil"),
+    # d1 Z1 (Onay 219): satır «BİR DAKİKA BEKLE» der → bir dakika sonra TEK yeniden sorma; döngü yok, görevle iptal.
+    ("SK/Ekranlar/SKM3KokIskeleti.swift", "    static let bekleSn: Double = 60\n", 1, "429 yeniden sorma beklemesi 60 sn değil (satır «bir dakika» der)"),
+    ("SK/Ekranlar/SKM3KokIskeleti.swift", "        guard halaSinirli() else { return }\n        try? await Task.sleep(for: .seconds(bekleSn))\n"
+     "        guard !Task.isCancelled, halaSinirli() else { return }\n        await sor()\n", 1,
+     "`SKSinirliYenidenSorma.birKez` gövdesi tek seferlik değil (kapı · bekleme · iptal/hâl denetimi · tek soru)"),
+    ("SK/Ekranlar/SKM3KokYoklamasi.swift", "await SKSinirliYenidenSorma.birKez({ durum == .sinirli }) { await sorBirKez() }", 1, "M3 kök yoklaması (dokuz kök + BOARDS) 429 sonrası kendini yeniden sormuyor (Z1)"),
+    ("SK/Ekranlar/SKBoardsKoku.swift", "await SKSinirliYenidenSorma.birKez({ kesimler.hal == .sinirli }) { await kesimler.yukle() }", 1, "BOARDS kesim kayıtları 429 sonrası yeniden sormuyor (Z1)"),
+    ("SK/Ekranlar/SKKulvarTahtasi.swift", "await SKSinirliYenidenSorma.birKez({ servis.hal == .sinirli }) { await yukle() }", 1, "BOARDS tahtası 429 sonrası yeniden sormuyor (Z1)"),
+    ("SK/Train/SKTrainKoku.swift", "await SKSinirliYenidenSorma.birKez({ kok.durum == .sinirli }) { await kok.yokla() }", 1, "Train kökü 429 sonrası yeniden sormuyor (Z1, aynı satır)"),
+    ("SK/Ekranlar/SKStreakKoku.swift", "await SKSinirliYenidenSorma.birKez({ servis.seri == .sinirli || servis.yol == .sinirli }) { await servis.yenile() }", 1, "Streak 429 sonrası yeniden sormuyor (Z1, aynı satır)"),
 )
 YASAK = (
     ("SK/Uyanis", "SKUyanisMetin.t(not.metinAnahtari)", "Uyanış tüketicisi anahtarı modül tablosundan çözüyor (Localizable anahtarı ham döner)"),
@@ -248,10 +264,14 @@ def probe_kok(yasa: dict[str, list[str]]) -> int:
     """D2 — kök hâli birleştirme davranışı (iniş d1 D1): `birlestir` dalın varlığı değil, ne döndürdüğüyle ölçülür."""
     durum = blok(oku(KOKISK), "enum SKM3KokDurumu {")
     birlestir = blok(oku(YOKLAMA), "static func birlestir(_ parcalar: [SKM3KokDurumu]) -> SKM3KokDurumu {")
-    if not durum or not birlestir:
-        yasa["V1"].append("kesim yok: `enum SKM3KokDurumu` (SKM3KokIskeleti.swift) ya da `birlestir` (SKM3KokYoklamasi.swift)")
+    # d1 Z2: tek ucun sınıflaması da DAVRANIŞLA ölçülür (gerçek `durum` + `hesapIster` kesimi).
+    sinif = blok(oku(YOKLAMA), "static func durum(_ cevap: Result<SKHamJSON, Error>, uc: SKM3KokUcu) -> SKM3KokDurumu {")
+    hesap = blok(oku(YOKLAMA), "static func hesapIster(_ e: Error) -> Bool {")
+    if not durum or not birlestir or not sinif or not hesap:
+        yasa["V1"].append("kesim yok: `enum SKM3KokDurumu` (SKM3KokIskeleti.swift) ya da `birlestir` / `durum` / `hesapIster` (SKM3KokYoklamasi.swift)")
         return 0
-    kaynak = "import Foundation\n\n" + durum + "\n\nenum SKM3KokSiniflama {\n" + birlestir + "\n}\n"
+    kaynak = ("import Foundation\n\n" + durum + "\n\nenum SKM3KokSiniflama {\n" + sinif + "\n\n" + hesap + "\n\n"
+              + birlestir + "\n}\n")
     ozet = hashlib.sha256(kaynak.encode() + PROBE_KOK.read_bytes()).hexdigest()[:16]
     onbellek = Path(tempfile.gettempdir()) / f"sk-4xx-satiri-kok-{ozet}"
     if not onbellek.is_file():
@@ -381,6 +401,9 @@ def roster(yasa: dict[str, list[str]]) -> int:
         n = kaynaklar.get(rel, "").count(parca)
         if n != adet:
             yasa["K2"].append(f"{neden} ({rel}: {n}/{adet})")
+    if oku(APPLOCALE).count(APPLOCALE_T) != 1:
+        yasa["K2"].append("`AppLocale.t(_:)` yedeksiz çözüm değil — `sinirli` kapısı «anahtar yoksa anahtarın kendisi» "
+                          "sözleşmesine dayanır (d1 Z3; Utils/AppLocale.swift)")
     for yol, parca, neden in YASAK:
         for rel, k in kaynaklar.items():
             if rel.startswith(yol) and parca in yorumsuz(k):

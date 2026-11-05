@@ -98,7 +98,11 @@ struct SKTrainKoku: View {
             .padding(.bottom, AltSeritAcikligi.pay)
         }
         .skM3KokZemini()
-        .task { await kok.yokla() }
+        .task {
+            await kok.yokla()
+            // 429: bir dakika sonra TEK yeniden sorma (görevle iptal olur; öne geliş arada sorduysa sorulmaz).
+            await SKSinirliYenidenSorma.birKez({ kok.durum == .sinirli }) { await kok.yokla() }
+        }
         .onChange(of: tekrarBasis) { _, _ in Task { await kok.yokla() } }
         // Öne geliş: WS olayı yok, istemci GET ile tazeler (plan §0).
         // `\.scenePhase` bu UIKit-yaşam-döngülü uygulamada çalışmaz (SKBtcFallEkrani).

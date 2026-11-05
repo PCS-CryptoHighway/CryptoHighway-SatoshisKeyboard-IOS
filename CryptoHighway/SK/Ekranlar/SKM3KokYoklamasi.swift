@@ -134,8 +134,14 @@ final class SKM3KokYoklamasi {
     init(_ uc: SKM3KokUcu) { self.uc = uc }
 
     /// Açılışta bir kez (kök `.task`). Önceki cevap varsa yeni cevap gelene
-    /// dek o kalır — "soruluyor"a geri düşmez.
+    /// dek o kalır — "soruluyor"a geri düşmez. 429'da bir dakika sonra TEK
+    /// yeniden sorma (`SKSinirliYenidenSorma`; dokuz kök + BOARDS buradan geçer).
     func yokla() async {
+        await sorBirKez()
+        await SKSinirliYenidenSorma.birKez({ durum == .sinirli }) { await sorBirKez() }
+    }
+
+    private func sorBirKez() async {
         guard SKM3Istemci.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         var parcalar: [SKM3KokDurumu] = []
         for yol in uc.yollar {

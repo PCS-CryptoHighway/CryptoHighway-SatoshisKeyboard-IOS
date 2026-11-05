@@ -30,6 +30,8 @@ struct SKBoardsKoku: View {
                         // kayıtlar gelmezse döngü biter, ekrana dönüş yeniden başlatır.
                         while !Task.isCancelled {
                             await kesimler.yukle()
+                            // 429: bir dakika sonra TEK yeniden sorma; ikinci 429'da döngü yine biter.
+                            await SKSinirliYenidenSorma.birKez({ kesimler.hal == .sinirli }) { await kesimler.yukle() }
                             guard case .kayitlar = kesimler.hal else { return }
                             try? await Task.sleep(for: .seconds(60))
                         }

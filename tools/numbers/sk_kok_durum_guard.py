@@ -17,6 +17,7 @@ istek atılmadan "ÇEVRİMDIŞI · BAĞLI DEĞİL" yazıldı — "her şey gerç
                     `.task { await <ad>.yokla() }` ile sorar.
   D4 · SINIF      — yoklama `.soruluyor` doğar; 404 → `.kapali`; `.offline`
                     yalnız `SKM3Istemci.istenebilir` değilken ya da hata sınıfında.
+                    (`yokla()` → `sorBirKez()` + 429'da tek yeniden sorma; yazım `sorBirKez`te, sk-m3-sinirli d1)
   D5 · UÇ         — her `SKM3KokUcu` yolu Server'da gerçek bir GET'tir
                     (bağlama + route dosyası, aşağıdaki tablo).
 VAKUM: 9'dan az çağıran ya da Server kökü yoksa YEŞİL DEMEZ (2).
@@ -128,7 +129,12 @@ def main() -> int:
     basari = re.search(r"case\s+\.success[^\n]*", sinif)
     if not basari or ".offline" in basari.group(0):
         kirmizi.append("D4 SINIF: 200 cevabı `.offline`a düşebiliyor (sunucu cevap verdi)")
-    yokla = govde(yok, "func yokla()")
+    # sk-m3-sinirli d1 (Onay 219 Z1): `yokla()` = tek soru `sorBirKez()` + 429'da tek yeniden sorma; `.offline` yazımı
+    # tek sorunun gövdesindedir. `yokla()` ikisini de çağırır ve kendisi hâl YAZMAZ.
+    yokla_dis = govde(yok, "func yokla()")
+    if "await sorBirKez()" not in yokla_dis or re.search(r"\bdurum = ", yokla_dis):
+        kirmizi.append("D4 SINIF: `yokla()` tek soruyu (`sorBirKez()`) çağırmıyor ya da hâli kendisi yazıyor")
+    yokla = govde(yok, "func sorBirKez()")
     offline = [s for s in yokla.splitlines() if ".offline" in s]
     if len(offline) != 1 or "SKM3Istemci.istenebilir" not in offline[0]:
         kirmizi.append("D4 SINIF: `yokla()` `.offline`ı istek-atılamaz kapısı dışında da yazıyor")

@@ -14,6 +14,27 @@ enum AppLocale {
     static func t(_ key: String) -> String { katalog[key] ?? key }
 }
 
+/// Gerçek `APIClient.swift` `APIError` yüzeyinin ayağı (`.server(status:message:)` + `backendCode` + `.decoding`) —
+/// `SKM3KokSiniflama.durum` / `hesapIster` kesimi bununla derlenir (sk-m3-sinirli d1 Z2: sınıflama DAVRANIŞI).
+enum APIError: Error {
+    case network(URLError)
+    case server(status: Int, message: String?)
+    case decoding(DecodingError)
+
+    var backendCode: String? {
+        guard case .server(_, let message) = self, let message, let data = message.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return json["code"] as? String
+    }
+}
+
+/// `durum`un `.success` dalı için: kayıt yok sayılır (sınav yalnız hata dallarını ölçer).
+enum SKHamJSON { case yok }
+enum SKM3KokUcu {
+    case sinav
+    func kayitVar(_ j: SKHamJSON) -> Bool { false }
+}
+
 @main
 struct Probe {
     static func main() {
@@ -33,6 +54,25 @@ struct Probe {
         vaka("kontrol: hepsi 404 → kapalı", [.kapali, .kapali], .kapali)
         vaka("kontrol: biri 404, biri ulaşılamadı → offline", [.kapali, .offline], .offline)
         vaka("kontrol: uç yok → offline", [], .offline)
+        // d1 Z2 — tek ucun SINIFLAMASI (gerçek `SKM3KokSiniflama.durum` kesimi): 429 ayrı hâl, öteki 4xx ret.
+        func sinif(_ ad: String, _ e: Error, _ beklenen: SKM3KokDurumu) {
+            let r = SKM3KokSiniflama.durum(.failure(e), uc: .sinav)
+            if r != beklenen { print("🔴 sınıf · \(ad): \(r) (beklenen \(beklenen))"); hata += 1 } else { print("✅ sınıf · \(ad)") }
+        }
+        func sunucu(_ s: Int, _ kod: String? = nil) -> APIError { .server(status: s, message: kod.map { "{\"code\":\"\($0)\"}" }) }
+        sinif("429 → sinirli (ret değil)", sunucu(429), .sinirli)
+        sinif("429 kodlu → sinirli", sunucu(429, "RATE_LIMITED"), .sinirli)
+        sinif("400 → istekReddi", sunucu(400), .istekReddi)
+        sinif("422 → istekReddi", sunucu(422), .istekReddi)
+        sinif("404 → kapali", sunucu(404), .kapali)
+        sinif("401 → hesap", sunucu(401), .hesap)
+        sinif("409 ACCOUNT_REQUIRED → hesap", sunucu(409, "ACCOUNT_REQUIRED"), .hesap)
+        sinif("403 ACCOUNT_LINK_REQUIRED → hesap", sunucu(403, "ACCOUNT_LINK_REQUIRED"), .hesap)
+        sinif("500 → offline", sunucu(500), .offline)
+        sinif("503 → offline", sunucu(503), .offline)
+        sinif("ağ → offline", APIError.network(URLError(.notConnectedToInternet)), .offline)
+        let bos = SKM3KokSiniflama.durum(.success(.yok), uc: .sinav)
+        if bos != .bos { print("🔴 sınıf · 200 kayıtsız → \(bos) (beklenen bos)"); hata += 1 } else { print("✅ sınıf · 200 kayıtsız → bos") }
         // sk-m3-sinirli (Onay 213 notu): 429 kök ailesinde ayrı hâl; ret kalıcı, bekleme geçici → ret önce.
         vaka("tek uç sınırlandı (429) → sinirli (ret değil, bekleme)", [.sinirli], .sinirli)
         vaka("Invite & Gift: biri sınırlandı, biri 404 → sinirli", [.sinirli, .kapali], .sinirli)
@@ -44,6 +84,13 @@ struct Probe {
         if SKM3KokDurumu.istekReddi.metin != "REQUEST NOT ACCEPTED" {
             print("🔴 kök satırı yedeği: \(SKM3KokDurumu.istekReddi.metin)"); hata += 1
         } else { print("✅ istekReddi kök satırı → «REQUEST NOT ACCEPTED» (sk.m3.durum.istekReddi)") }
+        // d1 Z3 — kapının dayandığı Foundation sözleşmesi ÖLÇÜLÜR (ayak değil, gerçek `Bundle`): `value: nil` ile
+        // bulunamayan anahtar, anahtarın KENDİSİNİ döner. Sözleşme değişirse kapı sessizce açılır ya da kapanır.
+        let yokAnahtar = "sk.m3.durum.sinirli.sinav-yok"
+        let gercek = Bundle.main.localizedString(forKey: yokAnahtar, value: nil, table: nil)
+        if gercek != yokAnahtar {
+            print("🔴 Foundation sözleşmesi: bulunamayan anahtar «\(gercek)» döndü (beklenen anahtarın kendisi)"); hata += 1
+        } else { print("✅ Foundation sözleşmesi: bulunamayan anahtar → anahtarın kendisi (kapı bunu okur)") }
         // Kapı KAPALI: anahtar katalogda yok → bugünkü ret satırı (İngilizce yedek her dile sızmaz).
         if SKM3KokDurumu.sinirli.metin != "REQUEST NOT ACCEPTED" {
             print("🔴 kapı kapalı: sinirli satırı \(SKM3KokDurumu.sinirli.metin) (beklenen ret satırı)"); hata += 1

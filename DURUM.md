@@ -28,6 +28,29 @@
   - Birim testi yok: bu sınıflamaların XCTest'i yok, davranış swiftc sondasında.
   - Canlı 429 görülmedi.
 - **Onay 218 adayı (Server `sk.*`):** `sk.m3.durum.sinirli` EN «TOO MANY REQUESTS · WAIT A MINUTE» / TR «ÇOK İSTEK · BİR DAKİKA BEKLE».
+- **Onay 219** (`DENETIM-INIS-SINIRLI-ONAY219-2026-11-05.md`): İNİŞ (D 0). TR DÜZELT → «ÇOK FAZLA İSTEK · BİR DAKİKA BEKLE», EN aynen. Anahtar Server'da (552) doğacak.
+- **d1 (Onay 219 Z1–Z3)** · f0511dfd üstüne rebase:
+  - **Z1 · tek yeniden sorma.** Satır «BİR DAKİKA BEKLE» diyor; ekran da bir dakika sonra kendini **bir kez** yeniden soruyor. Yardımcı `SKSinirliYenidenSorma.birKez` tek yerde.
+    - 60 sn bekleme görevin içinde; ekran kapanınca iptal olur. Arada öne geliş ya da çekip yenileme hâli değiştirdiyse sorulmaz.
+    - **Döngü yok:** ikinci 429 satırı bırakır, ekrana dönüş yeniden başlatır.
+    - Tüketiciler: M3 kök yoklaması (dokuz kök + BOARDS kökü; `yokla()` = `sorBirKez()` + tek yeniden sorma) · BOARDS kesim kayıtları · BOARDS tahtası (döngülerin «hata gelince dur» kuralı aynı kaldı) · rol kuralıyla **Train kökü + Streak** (aynı satırı gösterip kendiliğinden sormuyorlardı).
+    - Piyasa 5 sn'lik yedek okumasıyla zaten yeniden soruyor; dokunulmadı.
+  - **Z2 · sınıflama davranışı.** Kök sondası gerçek `SKM3KokSiniflama.durum` + `hesapIster`i keser:
+    - 429 (kodsuz/kodlu) → sinirli
+    - 400 · 422 → istekReddi
+    - 404 → kapalı
+    - 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED → hesap
+    - 500 · 503 · ağ → offline
+    - 200 kayıtsız → boş
+  - **Z3 · `AppLocale` sözleşmesi.** Kapının dayandığı «anahtar yoksa anahtarın kendisi» kuralı iki yerden ölçülüyor:
+    - Foundation tarafı: sondada gerçek `Bundle.main.localizedString(value: nil)`.
+    - iOS sarmalı: `AppLocale.t(_:)` gövdesi nöbette çapalı.
+  - **Nöbet:**
+    - `sk_4xx_satiri_guard`: kök sondası 35 vaka, kök yolları 27 çapa.
+    - `sk_kok_durum_guard` D4 yeni gövdeye taşındı: `yokla()` hâl yazmaz, `.offline` yalnız `sorBirKez`te. Mutasyonu 9/9.
+    - `sk_4xx_satiri` mutasyonu **65/65**; M56–M64 yeni.
+    - Tam nöbet seti **533, kırmızı yok**. Debug build BUILD SUCCEEDED.
+  - **Ölçülemedi:** sim karesi ve canlı 429 cevabı; 60 sn sonraki yeniden sorma simde gözlenmedi.
 
 ## 2026-11-05 · iOS sk-p09-kuyruk — P09 KUYRUK K11 · K12 · K13 (ORKESTRA-KUYRUK › P09; DENETIM-INIS-IP09a/b/c) · taban a60b4077 · orkestra 938ef051 (546)
 

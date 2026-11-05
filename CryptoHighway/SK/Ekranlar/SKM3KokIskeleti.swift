@@ -90,6 +90,23 @@ enum SKIstekReddiSatiri {
     static var sinirliMetin: String { AppLocale.t(sinirliAnahtar, value: sinirliEnYedek) }
 }
 
+/// 429 sonrası TEK yeniden sorma (Onay 219 Z1, `sk-m3-sinirli` d1): satır «BİR DAKİKA BEKLE» der — ekran da bir
+/// dakika sonra kendini bir kez daha sorar. DÖNGÜ YOK (ikinci 429 satırı bırakır; ekrana dönüş yeniden başlatır):
+/// kalkan dolmuşken ısrar kovayı yeniden doldurur. Bekleme görevin içindedir — ekran kapanınca iptal olur, istek atılmaz.
+/// Arada başka bir yol (öne geliş · çekip yenileme) sorup hâli değiştirdiyse sorulmaz. Tüketiciler: M3 kök yoklaması
+/// (dokuz kök + BOARDS) · BOARDS tahtası + kesim kayıtları · Train kökü · Streak.
+enum SKSinirliYenidenSorma {
+    static let bekleSn: Double = 60
+
+    @MainActor
+    static func birKez(_ halaSinirli: () -> Bool, _ sor: () async -> Void) async {
+        guard halaSinirli() else { return }
+        try? await Task.sleep(for: .seconds(bekleSn))
+        guard !Task.isCancelled, halaSinirli() else { return }
+        await sor()
+    }
+}
+
 struct SKM3KokIskeleti: View {
     /// Başlığın dil anahtarı — çipin kendi anahtarı (`sk.cip.*`/`sk.cekmece.*`),
     /// ikinci bir ad doğmaz.

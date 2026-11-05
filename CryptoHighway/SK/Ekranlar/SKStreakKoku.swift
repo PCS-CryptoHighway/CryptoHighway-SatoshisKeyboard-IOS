@@ -71,6 +71,8 @@ struct SKStreakKoku: View {
             async let izin = UNUserNotificationCenter.current().notificationSettings()
             await servis.yenile()
             bildirimIzni = await izin.authorizationStatus
+            // 429: bir dakika sonra TEK yeniden sorma (iki uçtan biri sınırlandıysa).
+            await SKSinirliYenidenSorma.birKez({ servis.seri == .sinirli || servis.yol == .sinirli }) { await servis.yenile() }
         }
         .onAppear { gorunur = true }
         .onDisappear { gorunur = false }
