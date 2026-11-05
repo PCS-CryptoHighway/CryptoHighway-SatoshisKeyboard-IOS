@@ -1,25 +1,31 @@
-## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk eea8525c) · orkestra 938ef051 · **SÜRÜYOR**
+## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk **c4c8e9c6**, I-P10a-1 üstüne rebase) · orkestra 938ef051
 
-- **Parça 1 (dddde261):**
+- **Karne (e5c773e6):**
   - YENİ `SKP10Karnesi.swift`: saf `SKP10KarneSunum` (P10-SAF) ve görünüm.
     - Kare 4: korelasyon tablosu PAIR · 15 · 30 · 90 · 120 · AVG (en yeni 6, 44 pt sütun). Tahmin defteri HH:mm · çift · `tahmin → ölçüm` · HIT/MISS/VOID (en yeni 6) + VOID dipnotu. HIT RATE · AVERAGE GAP · VOID.
-    - Kare 5: SCORED · YOUR HITS · LAZY HITS · AVERAGE GAP · 15 DAYS VS AVERAGE · ROUND WON (değer altta tam satır). Boş hâl `p10.karne.bos`, SÜRESİ DOLDU rozeti + sebep satırı.
+    - Kare 5: SCORED · YOUR HITS (isabet 0 iken yeşil değil) · LAZY HITS · AVERAGE GAP · 15 DAYS VS AVERAGE · ROUND WON EVET/HAYIR + sebep (değer altta tam satır). Bitmeden boş hâl `p10.karne.bos` (düz soluk satır, pilot `.satir.soluk`). SÜRESİ DOLDU rozeti + sebep satırı.
   - `SKKalipKarnesi` `case "P10"`.
   - `SKKarne`: parasız bayrak `ikili`yi de taşır (brüt/ücret/net ve VIRTUAL $ yok).
   - `SKDersOynatici`: tahmin varken karne sefer sürerken de çizilir. Biten seferde tuş `p10.sonrakiTur` (NEXT ROUND, KARAR 147).
   - Gold çipi `kazandi`den bağımsız (KARAR 148). Cümle `SKKarne` › `SKOgretmenCumlesi` (`ders.cumle`).
-- **Fikstür:** `sk_p10_karne_fikstur_uret.{sh,test.ts}`. Server 73aa0bc2'nin (sk-p10-2) kendi `ikiliEki.karne`si, kalıbın akışıyla (`ac`/`kararVer`/`denemeUygula`), gerçek Binance 1d vektöründen.
-  - Dokuz durum: boş · süren · VOID · kazanan · berabere · TERS · süre · isabetsiz · uzun.
-  - DB'siz jest; kendi detached worktree'm `Server-p10b`.
-- **Nöbet:** `sk_p10_karne_guard`: **208 vaka** (EN kâhini 9 durum, sözler Server kataloğundan · TR elle 19 · bozuk alan · biçim). Mutasyon **48/48**. `sk_p09_karne_guard` iki onaylı dala `ikili` dalını tanıyacak biçimde genişletildi (✅ 109).
-- **Debug BUILD SUCCEEDED** (generic sim).
-- **Bekleyen:** I-P10a-1 (549) inince:
-  - rebase;
-  - kart `tahmin` satırı (`SKDersKarti.sureMetni`, DTO 549'da);
-  - ayna anahtarları;
-  - tam süit.
-  Nöbet şimdilik 549'un WIP aynasıyla kopyada yeşil; repo aynasında P10 anahtarı yok.
-- **KUYRUK:** HIT RATE pilotta `isabet/n · %`. Server `ders` isabet SAYISINI vermiyor, yalnız `isabetOrani` → ekranda yalnız «%» (istemci sayamaz, KARAR 61). Öneri: Server `ders.isabet` alanı.
+- **Kart (e2f06813):** `SKDersKarti.sureMetni` `tahmin` dalı mum/tur dallarından önce → `sk.train.kart.tahmin` çoğulu (EN «5 GUESSES · DAILY CLOSES» / TR «5 TAHMİN · GÜNLÜK KAPANIŞ»). «— CANDLES» / «1 × 1D» yok. DTO ve ayna 549'un (c4c8e9c6). iOS'ta doğan söz 0.
+- **Fikstür:** `sk_p10_karne_fikstur_uret.{sh,test.ts}`. Server **73aa0bc2**'nin (sk-p10-2) kendi `ikiliEki.karne`si, kalıbın akışıyla (`ac`/`kararVer`/`denemeUygula`), gerçek Binance 1d vektöründen.
+  - Dokuz durum: boş · süren (bekleyen) · VOID · kazanan (5 > 3) · berabere (3 = 3) · TERS tahminli · süre · isabetsiz (0) · uzun (8 tahmin).
+  - DB'siz jest; kendi detached worktree'm `../Server-p10b`.
+- **Nöbet:**
+  - YENİ `sk_p10_karne_guard`: **208 vaka** (EN kâhini 9 durum, sözler Server kataloğundan · TR elle 19 · bozuk alan · biçim) + kablo + kart satırı + sözlük + Server alanları. Mutasyon **51/51**.
+  - `sk_p09_karne_guard` iki onaylı dala `ikili` dalını tanıyacak biçimde genişletildi: ✅ 109, mutasyon **67/67** (M40 çapası).
+  - `sk_ortak_roller_543` mutasyon 38/38.
+  - `NOBET_TABANI` 533 → **534**.
+- **Kanıt:**
+  - Debug + Release **BUILD SUCCEEDED** (generic sim).
+  - Tam süit `SK_SUNUCU_WORKTREE=Server-p10b`: **✅ 534 NÖBET, KIRMIZI YOK** (17:05; yük 143, başka oturumlar).
+  - Ad taraması boş. Sim yok, push yok.
+- **İniş sırası (ölçüldü):** varsayılan kök (Server sk cfe1225a) ile `sk_p10_karne_guard` yalnız **R** kırmızı (`ikiliEki.karne` S-P10-2'de) → **S-P10-2 Server'a inmeden bu dal inmez**. Öbür 533 nöbet varsayılan kökte de yeşil.
+- **KUYRUK:** HIT RATE pilotta `isabet/n · %`. Server `ders` isabet SAYISINI vermiyor, yalnız `isabetOrani` → ekranda yalnız «%» (istemci sayamaz, KARAR 61). Öneri: Server `ders.isabet`.
+- **Ölçülemedi:**
+  - Kareler (sim yasak; canlı pencere I-P10a ile).
+  - TR 375 px tablo sığması karede ölçülmedi. Sütun 44 pt pilot NOT-6 birebir, nöbette çivili.
 
 ## 2026-11-05 · iOS sk-p10a-bag — iniş denetimi `DENETIM-INIS-IP10a.md` (İNER) düzeltmeleri
 

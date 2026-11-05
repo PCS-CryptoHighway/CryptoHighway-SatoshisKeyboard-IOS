@@ -357,8 +357,10 @@ struct SKP10Karnesi: View {
                     SKParaCipi(deger: "+\(gold)", birim: .gold)
                 }
             }
+            // Pilot kare 5 `p.satir.soluk` (:236 «No round finished yet…»): düz soluk satır, `.karakter` değil.
             if let satir = k.satir {
-                SKKarakterSatiri(metin: satir)
+                Text(verbatim: satir).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

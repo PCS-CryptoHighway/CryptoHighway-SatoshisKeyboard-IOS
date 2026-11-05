@@ -92,7 +92,8 @@ MUTANTLAR = [
     ("M38 öteki derste ücret/net gizlenir", KA, "if !rejim {\n                        SKTurSonucu", "if rejim {\n                        SKTurSonucu"),
     ("M39 öteki derste gold çipi düşer", KA, "            if let gold = sefer.odul?.gold {\n                HStack {",
      "            if let gold = sefer.odul?.gold, false {\n                HStack {"),
-    ("M40 rejimde sefer sürerken karne yok", OY, " || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {", " {"),
+    # I-P10b: koşulun ardından P10 ikili dalı gelir; mutant yalnız P09 dalını söker.
+    ("M40 rejimde sefer sürerken karne yok", OY, " || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne))\n", "\n"),
     ("M41 öteki derste de araKarne ile", OY, "(ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne))", "(SKP09KarneSunum.okumaVar(sefer.araKarne))"),
     ("M42 rejimde tuş START A NEW CAMPAIGN", OY, 'AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")',
      'AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN")'),
