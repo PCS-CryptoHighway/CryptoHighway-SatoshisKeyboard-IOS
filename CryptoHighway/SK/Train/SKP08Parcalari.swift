@@ -55,6 +55,15 @@ enum SKP08Saf {
         return Swift.max(0, Swift.min(1, Double(l - min) / Double(max - min)))
     }
 
+    /// P10 KUYRUK K1 (S-P10-3): sürükleme bu kadar yol almadan eksen seçilmez; dokunuş ayrı yoldur (`SpatialTapGesture`).
+    static let kaydiriciEksenPt: Double = 8
+
+    /// Sürükleme kaydırıcıya ancak YATAY BASKINSA düşer; dikey (ve eşit) hareket sayfa kaydırmasına kalır.
+    static func yatayBaskin(dx: Double, dy: Double) -> Bool {
+        guard dx.isFinite, dy.isFinite else { return false }
+        return abs(dx) > abs(dy)
+    }
+
     /// VoiceOver artır/azalt: bir adım, aralıkta kalır.
     static func adimla(_ l: Int, yon: Int, min: Int, max: Int, adim: Int) -> Int {
         Swift.max(min, Swift.min(max, l + yon * adim))
@@ -353,7 +362,9 @@ struct SKTasfiyeGostergesi: View {
 // MARK: - Kaldıraç kaydırıcısı
 
 /// Pilot `input[type=range] min=1 max=50 step=1` (P08-T004:319, :330). Durumsuz: gösterilen değer çağıranın
-/// (sürüklerken taslak, yoksa sunucunun kaldıracı). Sürükleme `DragGesture` (konum → adımlı değer), VoiceOver yolu
+/// (sürüklerken taslak, yoksa sunucunun kaldıracı). Dokunuş `SpatialTapGesture` (konum → adımlı değer, tek karar);
+/// sürükleme `DragGesture` ScrollView'la EŞZAMANLI ve ekseni ilk anda bir kez seçilir — yatay baskınsa değer değişir,
+/// dikeyse hareket sayfanın (P10 KUYRUK K1: sürgü üstünden dikey kaydırma değeri değiştiriyordu). VoiceOver yolu
 /// artır/azalt (her adım bir karar). Kilitliyken görünür biçimde kilitli (opaklık .55).
 // MÜHÜR 2026-11-02 — SKKaldiracKaydirici: I-P08a pilot kare 1–2 kaydırıcısı, çağıranlar SKP08PozisyonKutusu · SKP08PozisyonSatiri
 struct SKKaldiracKaydirici: View {
@@ -366,6 +377,8 @@ struct SKKaldiracKaydirici: View {
     let birakildi: (Int) -> Void
 
     @State private var son: Int?
+    /// Bu sürüklemenin ekseni (ilk anda bir kez): `true` yatay → kaydırıcı · `false` dikey → sayfa.
+    @State private var yatay: Bool?
 
     var body: some View {
         GeometryReader { geo in
@@ -380,17 +393,26 @@ struct SKKaldiracKaydirici: View {
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0)
+            .gesture(SpatialTapGesture().onEnded { v in
+                guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w, min: min, max: max, adim: adim) else { return }
+                SFXManager.shared.haptic(.light)
+                degisiyor(l)
+                birakildi(l)
+            })
+            .simultaneousGesture(DragGesture(minimumDistance: CGFloat(SKP08Saf.kaydiriciEksenPt))
                 .onChanged { v in
-                    guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w, min: min, max: max, adim: adim),
+                    let y = yatay ?? SKP08Saf.yatayBaskin(dx: v.translation.width, dy: v.translation.height)
+                    yatay = y
+                    guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w, min: min, max: max, adim: adim),
                           l != son else { return }
                     son = l
                     SFXManager.shared.haptic(.light)
                     degisiyor(l)
                 }
                 .onEnded { _ in
-                    if let l = son { birakildi(l) }
+                    if yatay == true, let l = son { birakildi(l) }
                     son = nil
+                    yatay = nil
                 })
         }
         .frame(height: 44)

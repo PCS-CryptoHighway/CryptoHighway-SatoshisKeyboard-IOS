@@ -196,6 +196,15 @@ MUTANTLAR = [
     ("T11l anahtar iOS'ta doğar (aynasız · K-A)", TR, '"sk.train.p08.yok" = "YOK";\n',
      '"sk.train.p08.yok" = "YOK";\n"sk.train.p08.seninki" = "SENİNKİ";\n'),
     ("T11m formül işareti yerinde hesap", PAR, '        let i = yon == .long ? "-" : "+"\n', '        let i = yon == .long ? "-" : "+"\n        let _ = giris * (1 - 1 / Double(l))\n'),
+    # ── T12 kaydırıcı dikey kaydırmayı yutmaz (P10 KUYRUK K1) ──
+    ("T12a eksen koşulu kalktı", PAR, "guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(", "guard w > 0, let l = SKP08Saf.kaldiracDegeri("),
+    ("T12b yatay baskın hep doğru", PAR, "        return abs(dx) > abs(dy)\n", "        return true\n"),
+    ("T12c eşik sıfır", PAR, ".simultaneousGesture(DragGesture(minimumDistance: CGFloat(SKP08Saf.kaydiriciEksenPt))",
+     ".simultaneousGesture(DragGesture(minimumDistance: 0)"),
+    ("T12d sürükleme sayfayı yutar", PAR, ".simultaneousGesture(DragGesture(minimumDistance:", ".gesture(DragGesture(minimumDistance:"),
+    ("T12e dikey bırakış karar yollar", PAR, "if yatay == true, let l = son { birakildi(l) }", "if let l = son { birakildi(l) }"),
+    ("T12f dokunuş adımı yok", PAR, ".gesture(SpatialTapGesture().onEnded { v in\n                guard w > 0,",
+     ".gesture(SpatialTapGesture().onEnded { v in\n                guard false, w > 0,"),
 ]
 
 

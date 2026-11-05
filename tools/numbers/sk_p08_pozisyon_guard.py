@@ -125,7 +125,7 @@ def probe() -> tuple[bool | None, str]:
 
 
 def main() -> int:
-    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "D")}
+    y: dict[str, list[str]] = {k: [] for k in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "D")}
     try:
         kal, par = KAL.read_text(encoding="utf-8"), PAR.read_text(encoding="utf-8")
         srv, grf, pys = SRV.read_text(encoding="utf-8"), GRF.read_text(encoding="utf-8"), PYS.read_text(encoding="utf-8")
@@ -521,6 +521,23 @@ def main() -> int:
             elif not all(ios[d] and ios[d].group(1) == sv[d] for d in ("en", "tr")):
                 y["T11"].append(f"`{a}` Server aynasıyla iOS iki dilde bayt bayt değil")
 
+    # T12 · P10 KUYRUK K1 (S-P10-3): kaydırıcı sayfanın dikey kaydırmasını yutmaz — sürükleme eşzamanlı, eşikli,
+    # ekseni ilk anda seçer ve yalnız YATAY BASKINSA değeri değiştirir; dokunuş (adım) ayrı yoldan aynı kalır.
+    for parca, neden in (
+        (".simultaneousGesture(DragGesture(minimumDistance: CGFloat(SKP08Saf.kaydiriciEksenPt))",
+         "kaydırıcı sürüklemesi ScrollView'la eşzamanlı/eşikli değil (dikey kaydırmayı yutar)"),
+        ("let y = yatay ?? SKP08Saf.yatayBaskin(dx: v.translation.width, dy: v.translation.height)\n                    yatay = y\n",
+         "sürükleme ekseni ilk anda yatay baskınlıkla seçilmiyor"),
+        ("guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(", "dikey sürükleme kaldıracı değiştiriyor (eksen koşulu yok)"),
+        ("if yatay == true, let l = son { birakildi(l) }", "dikey sürükleme bitince karar gidiyor"),
+        (".gesture(SpatialTapGesture().onEnded { v in\n                guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w,",
+         "dokunarak adım yolu yok"),
+    ):
+        if parca not in par:
+            y["T12"].append(neden)
+    if re.search(r"DragGesture\(minimumDistance:\s*0\b", par):
+        y["T12"].append("kaydırıcıda `minimumDistance: 0` sürükleme (dikey kaydırmayı yutar)")
+
     # D · saf çekirdek + DTO (swiftc)
     gecti, notu = probe()
     if gecti is None:
@@ -535,7 +552,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
           f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · T10 bağ = S-P08 · "
-          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar ayna kapılı) · D {notu} iddia")
+          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar ayna kapılı) · T12 kaydırıcı yalnız yatay · D {notu} iddia")
     return 0
 
 
