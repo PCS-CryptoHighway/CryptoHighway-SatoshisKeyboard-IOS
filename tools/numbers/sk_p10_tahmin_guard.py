@@ -92,6 +92,7 @@ def kablo(h: list[str]) -> None:
         (kalip, '"sk.train.p10.acildi"', "kare 2 «açıldı hh:mm» satırı yok"),
         (parca, '"sk.train.p10.kilitlendi"', "kare 3 «kilitlendi hh:mm» satırı yok"),
         (kalip, "SKP10Saf.sebep(", "ara hâl sırası saf katmandan değil"),
+        (kalip, '"sk.train.p10.kilitleniyor"', "ara hâl 5: meşgul tuş «KİLİTLENİYOR…» sözünü katalogdan söylemiyor (K2)"),
         (servis, "SKTrainIkiliIstek.onizlemeSorgusu(", "servis önizleme sorgusunu tek kurucudan kurmuyor"),
     ]
     for kaynak, cipa, not_ in gerek:

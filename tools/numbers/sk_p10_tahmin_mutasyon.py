@@ -30,8 +30,11 @@ MUTANTLAR = [
     ("M9 önizleme servis çağrısından geçmez", "K", K, "SKTrainServisi.ortak.ikiliOnizleme(", "SKTrainServisi.ortak.ikiliOnizlemeX("),
     ("M10 açıldı satırı düşer", "K", K, '"sk.train.p10.acildi"', '"sk.train.p10.acildiX"'),
     ("M11 iki çizgi kendi mumunu çeker", "K", G, "        let veri: IkiCizgiVerisi\n", "        let veri: IkiCizgiVerisi\n        let kaynak = MarketService.self\n"),
-    ("M12 gömülü LOCKING sözü", "A", K, 'SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.p10.kilitle"),',
+    ("M12 gömülü LOCKING sözü", "A", K, 'SKPiyasaBirincilTus(metin: AppLocale.t(mesgul ? "sk.train.p10.kilitleniyor" : "sk.train.p10.kilitle"),',
      'SKPiyasaBirincilTus(metin: mesgul ? "LOCKING…" : AppLocale.t("sk.train.p10.kilitle"),'),
+    ("M16 yinelenen kimlikte çöker (Q6)", "D", P, "Dictionary(ts.map { ($0.id, $0.st) }, uniquingKeysWith: { _, son in son })",
+     "Dictionary(uniqueKeysWithValues: ts.map { ($0.id, $0.st) })"),
+    ("M15 meşgul sözü düşer (K2)", "K", K, 'AppLocale.t(mesgul ? "sk.train.p10.kilitleniyor" : "sk.train.p10.kilitle")', 'AppLocale.t("sk.train.p10.kilitle")'),
     ("M13 iOS'ta doğan P10 sözü", "A", P, 'AppLocale.t("sk.train.p10.olcumKapali")', 'AppLocale.t("sk.train.p10.olcumKapaliBaslik")'),
     ("M14 dikeyler sunucu zamanından değil", "K", K, "SKP10Saf.dikeyler(t: s.t, pencereler: pencereler).map", "[(gun: 15, zamanMs: s.t[0])].map"),
 ]

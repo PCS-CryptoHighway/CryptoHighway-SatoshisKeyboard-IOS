@@ -99,7 +99,8 @@ enum SKP10Saf {
     }
 
     static func iz(_ ts: [SKTrainIkiliGorunurDurumu.Tahmin]) -> [String: SKTrainIkiliDurumu] {
-        Dictionary(uniqueKeysWithValues: ts.map { ($0.id, $0.st) })
+        // Denetim Q6: yinelenen kimlik çökertmez (sunucu kimliği tekildir; olursa son satır kazanır).
+        Dictionary(ts.map { ($0.id, $0.st) }, uniquingKeysWith: { _, son in son })
     }
 
     enum Ses: Equatable { case kazanc, kayip, soluk }

@@ -1,3 +1,10 @@
+## 2026-11-05 · iOS sk-p10a-bag — iniş denetimi `DENETIM-INIS-IP10a.md` (İNER) düzeltmeleri
+
+- **Ayna** (000b4248, ayrı commit): ana Server a4815c52'den `ayna.py --i18n` — `sk.train.p10.kilitleniyor` EN «LOCKING…» / TR «KİLİTLENİYOR…» + AYNA.json damgası; `sk_i18n_ayna` ✅ 1498/1498.
+- **Q4 (K2):** meşgul tuşun sözü katalogdan `p10.kilitleniyor` (gömülü söz yok); nöbet K satırı + mutant M15.
+- **Q6:** `SKP10Saf.iz` `Dictionary(uniqueKeysWithValues:)` yinelenen kimlikte çökerdi → `uniquingKeysWith` (son satır kazanır); probe iddiası + mutant M16.
+- **Kanıt:** `sk_p10_tahmin` 27 iddia, mutasyon **16/16** · Debug `BUILD SUCCEEDED` · tam süit **✅ 534 KIRMIZI YOK** (Server a4815c52) · ad taraması 0. Q5/Q7 KUYRUK'ta. Push yok.
+
 ## 2026-11-05 · iOS sk-p10a-bag — I-P10a kareleri (orkestra A onayı: commit'siz `yayinda` kopya + yalnız API 3012)
 
 - **Ortam:** geçici detached Server worktree d9d334f3 (kendi `cp -cR` node_modules klonu, prisma generate yok, `.env` ana Server'a sembolik bağ — içerik okunmadı), çalışma kopyasında yalnız `p10.json` `durum: yayinda` + `durumTr: onayli` (commit yok; yükleyici `yayinda` için onaylı TR ister, Onay 220 mühürlü). **Yalnız API** `npm run dev:api` port 3012, `BINANCE_WS_ENABLED=true HOST=0.0.0.0`, **ayrı Redis DB `6380/14`** (fiyat akışı + API içi LiquidationWatcher ana 3000'in Redis'ine yazmasın), worker yok. PID ağacı 46077 → 46098 → 46099 kaydedildi, bitince yalnız onlar `kill`; port boş, `.env` bağı + worktree silindi. iOS Debug `SK_API_BASE=http://localhost:3012`, kendi sim SK-549 (misafir test hesabı); dev DB yazımı: 1 P10 seferi (`POST /dersler/P10/sefer` 201) + 1 kilit (`POST /sefer/:id/tur` 201, BTC/PAXG −0,95). Sefer dev DB'de AÇIK kaldı (1/5).

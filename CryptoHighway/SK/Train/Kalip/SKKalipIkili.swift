@@ -14,8 +14,8 @@
 //  `pencereMs + IVMS`'de döner). Süren olay yok; BEKLIYOR tahmin varken `GET /sefer` 15 sn ritmi oynatıcının.
 //
 //  ═══ ARA HÂL 5 (K2) ════════════════════════════════════════════════════════
-//  «KİLİTLENİYOR…» sözü Server kataloğunda S-P10-2 ile doğar (`p10.kilitleniyor`); o anahtar aynaya gelene dek tuş
-//  kendi sözünü korur ve meşgul göstergesiyle döner (gömülü «LOCKING…» yok — `sk_p10_tahmin_guard`).
+//  Kilit gönderilince tuş meşgul ve sözü «KİLİTLENİYOR…» — Server kataloğunun `p10.kilitleniyor`u (a4815c52, ayna);
+//  gömülü «LOCKING…» yok (`sk_p10_tahmin_guard`).
 //
 
 import SwiftUI
@@ -164,7 +164,7 @@ struct SKKalipIkili: SKKalipGorunumu {
             if let h = kararHatasi {
                 SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
             }
-            SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.p10.kilitle"),
+            SKPiyasaBirincilTus(metin: AppLocale.t(mesgul ? "sk.train.p10.kilitleniyor" : "sk.train.p10.kilitle"),
                                 acik: sebep == nil && onizlemeSunucuHatasi == nil && !mesgul, yukleniyor: mesgul) {
                 Task { await kilitle(sebep: sebep) }
             }

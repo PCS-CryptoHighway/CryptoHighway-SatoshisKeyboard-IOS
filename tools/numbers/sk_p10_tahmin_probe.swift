@@ -78,6 +78,7 @@ struct P10TahminProbe {
         iddia(S.yeniSonuclar(eski: ["t1": .olculdu], yeni: [olc]).isEmpty, "anlık ölçümde zil yok")
         iddia(S.ses(olc) == .kazanc && S.ses(tahmin("t3", 3, st: "olculdu", isabet: false)!) == .kayip && S.ses(vd) == .soluk, "ses: isabet win · ıska loss · VOID dismiss")
         iddia(S.odak([bek, vd])?.id == "t2", "odak = en son kilit")
+        iddia(S.iz([bek, olc]) == ["t1": .olculdu], "yinelenen kimlik çökmez, son satır kazanır (Q6)")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }
