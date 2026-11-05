@@ -125,6 +125,9 @@ MUTANTLAR = [
     ("M63 TREND adı hep yeşil (eski kural)", K9, "return Hucre(metin: metin, rol: sonucRolu(st, dogru))", 'return Hucre(metin: metin, rol: st == "trend" ? .kazanc : sonucRolu(st, dogru))'),
     ("M64 yanlış okuma soluk", K9, "case .mantik(false)?: return .zarar\n        default: return st", "case .mantik(false)?: return .soluk\n        default: return st"),
     ("M65 «0 / n» yeşil", K9, "guard let dogru, dogru > 0 else { return .metin }", "guard let dogru else { return .metin }"),
+    # K12 Z6: tam yarım aşağı yuvarlanır (asıl fikstürde yarım yok; yalnız yarım kopyası yakalar).
+    ("M66 kutu yüksekliği tam yarımı aşağı yuvarlar", "CryptoHighway/SK/Cekirdek/SKSayi.swift",
+     "let yukari = (r - 0.5) + artik >= 0", "let yukari = (r - 0.5) + artik > 0"),
     # ── sözlük ──
     ("M32 TR anahtar yok", TR, '"sk.train.p09.kutudaBiten" = "KUTUDA BİTEN";\n', ""),
     ("M33 EN «call» geri döner (KARAR 57)", EN, '"sk.train.p09.okunan" = "READ";', '"sk.train.p09.okunan" = "CALLED";'),

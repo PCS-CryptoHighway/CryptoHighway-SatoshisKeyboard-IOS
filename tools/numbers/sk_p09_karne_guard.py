@@ -34,6 +34,7 @@ Koşum: python3 tools/numbers/sk_p09_karne_guard.py · Mutasyon: `sk_p09_karne_m
 from __future__ import annotations
 
 import json
+from decimal import ROUND_HALF_UP, Decimal
 import os
 import re
 import subprocess
@@ -73,6 +74,11 @@ def n0(x) -> str:
     return f"{int(x):,}"
 
 
+def b1(x) -> str:
+    """K12 Z6: 1 hane, KESİN değer üzerinde yarım sıfırdan uzağa (`SKSayi.kesin` kuralı) — `.1f` yarımı çifte yuvarlar."""
+    return str(Decimal(x).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
 def kahin(k: dict) -> dict:
     t, d = k["tur"], k["ders"]
     real = t["okunan"] > 0
@@ -92,7 +98,7 @@ def kahin(k: dict) -> dict:
     for z in t["okumalar"]:
         isaret = ["RIGHT", "kazanc"] if z["dogru"] is True else ["WRONG", "zarar"] if z["dogru"] is False else ["—", "soluk"]
         oku.append([[f"#{z['n']}", "veri" if z["st"] == "run" else "soluk"], ["TREND" if z["rejim"] == "TREND" else "RANGE", "soluk"],
-                    [f"{z['yukseklikAtr']:.1f}", "metin"], [st[z["st"]], rol(z)], isaret])
+                    [b1(z["yukseklikAtr"]), "metin"], [st[z["st"]], rol(z)], isaret])
     rozet, ac = {"SERI": (["Daily Streak", "kazanc"], None),
                  "VOID": (["VOID · NO DATA", "vurgu"], "A read had a missing candle record. This round gives no streak."),
                  "ACIK": (["OPEN", "soluk"], "Closes when all 3 reads have a result.")}[t["rozet"]] if real else \
@@ -212,12 +218,27 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
             hata = [l for l in r.stderr.splitlines() if "error:" in l] or [r.stderr[-400:]]
             yasa["D"].append("probe derlenmedi: " + " | ".join(h[-220:] for h in hata[:3]))
             return 0
-        k = subprocess.run([str(cikti), str(FIKSTUR), str(STRINGS["en"]), str(STRINGS["tr"]), str(STRINGSDICT["en"]), str(STRINGSDICT["tr"])],
-                           capture_output=True, text=True, timeout=60)
-        if k.returncode != 0:
-            yasa["D"].append("probe çöktü: " + k.stderr[-600:])
+        def kos(fikstur: Path):
+            k = subprocess.run([str(cikti), str(fikstur), str(STRINGS["en"]), str(STRINGS["tr"]), str(STRINGSDICT["en"]), str(STRINGSDICT["tr"])],
+                               capture_output=True, text=True, timeout=60)
+            if k.returncode != 0:
+                yasa["D"].append("probe çöktü: " + k.stderr[-600:])
+                return None
+            return json.loads(k.stdout)
+        g = kos(FIKSTUR)
+        # K12 Z6: fikstürde tam yarım yok — aynı fikstürün kopyasında kutu yükseklikleri kesin yarım (3.25 · 3.75 ·
+        # 0.25 · 1.75) olur; kâhin (kesin değer, yarım yukarı) ile Swift aynı hücreyi basmalı.
+        yarim_f = json.loads(FIKSTUR.read_text(encoding="utf-8"))
+        YARIM = (3.25, 3.75, 0.25, 1.75)
+        i = 0
+        for v in yarim_f["durumlar"]:
+            for z in v["karne"]["tur"]["okumalar"]:
+                z["yukseklikAtr"] = YARIM[i % len(YARIM)]
+                i += 1
+        (Path(d) / "yarim.json").write_text(json.dumps(yarim_f), encoding="utf-8")
+        gy = kos(Path(d) / "yarim.json")
+        if g is None or gy is None:
             return 0
-        g = json.loads(k.stdout)
     f = json.loads(FIKSTUR.read_text(encoding="utf-8"))
     vaka = 0
 
@@ -246,6 +267,12 @@ def davranis(yasa: dict[str, list[str]], k9: str) -> int:
         for bolum in ("tur", "ders"):
             for alan, deger in bek[bolum].items():
                 esit(f"{v} TR {bolum}.{alan}", deger, trad[v][bolum][alan])
+    ady = {x["ad"]: x for x in gy["en"]}
+    for v in yarim_f["durumlar"]:
+        esit(f"{v['ad']} EN tam yarım kutu yüksekliği (Z6)", [r[2] for r in kahin(v["karne"])["tur"].get("okumalar", [])],
+             [r[2] for r in ady[v["ad"]]["tur"].get("okumalar", [])])
+    esit("tam yarım fikstürü 3.3 · 3.8 · 0.3 · 1.8 hücrelerini taşır", {"3.3", "3.8", "0.3", "1.8"},
+         {r[2][0] for v in yarim_f["durumlar"] for r in kahin(v["karne"])["tur"].get("okumalar", [])})
     for alan, bek in BOZUK.items():
         esit(f"bozuk alan {alan}", bek, g["bozuk"][alan])
     # Z2: SERI satırı yalnız gerçek gold + katalog anahtarı birlikteyken; bugün Train ödül satırları null.
