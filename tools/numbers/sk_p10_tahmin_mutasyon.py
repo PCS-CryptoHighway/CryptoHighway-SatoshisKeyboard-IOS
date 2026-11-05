@@ -15,6 +15,7 @@ T = KOK / "CryptoHighway/SK/Train"
 P = T / "SKP10Parcalari.swift"
 K = T / "Kalip/SKKalipIkili.swift"
 G = T / "SKTrainGrafigi+IkiCizgi.swift"
+S = T / "SKTurDurumu.swift"
 
 MUTANTLAR = [
     ("M1 bekleyen tahmin kapısı düşer", "D", P, "        if bekleyenVar { return .kapi(.BEKLEYEN_VAR) }\n", ""),
@@ -37,6 +38,14 @@ MUTANTLAR = [
     ("M15 meşgul sözü düşer (K2)", "K", K, 'AppLocale.t(mesgul ? "sk.train.p10.kilitleniyor" : "sk.train.p10.kilitle")', 'AppLocale.t("sk.train.p10.kilitle")'),
     ("M13 iOS'ta doğan P10 sözü", "A", P, 'AppLocale.t("sk.train.p10.olcumKapali")', 'AppLocale.t("sk.train.p10.olcumKapaliBaslik")'),
     ("M14 dikeyler sunucu zamanından değil", "K", K, "SKP10Saf.dikeyler(t: s.t, pencereler: pencereler).map", "[(gun: 15, zamanMs: s.t[0])].map"),
+    # P10 KUYRUK K2 — oynatıcı şeridinin ikili etiketi.
+    ("M17 şerit dizinin ilk tahmininin çifti (odak değil)", "D", P, "        if let t = odak(g.tahminler) { return (t.a, t.b) }",
+     "        if let t = g.tahminler.first { return (t.a, t.b) }"),
+    ("M18 şerit son çifte düşmez", "D", P, "        return g.sayac.sonCift.map { ($0.a, $0.b) }", "        return nil"),
+    ("M19 çift yokken yer tutucu çift uydurulur", "D", P, "        return g.sayac.sonCift.map { ($0.a, $0.b) }",
+     '        return g.sayac.sonCift.map { ($0.a, $0.b) } ?? ("BTC", "—")'),
+    ("M20 şerit ikiliyi ayırmaz (BTCUSDT · —)", "K", S, "        if kalip == .ikili {", "        if kalip == .ikili && false {"),
+    ("M21 şerit kendi çift biçimini kurar", "K", S, ".map { SKP10Sunum.cift($0.a, $0.b) }", '.map { $0.a + " · " + $0.b }'),
 ]
 
 

@@ -154,8 +154,8 @@ struct SKTurDurumu: View {
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
-                if let tur {
-                    Text(verbatim: tur.sembol + " · " + SKTrainZaman.aralik(kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik))
+                if let etiket = turEtiketi {
+                    Text(verbatim: etiket)
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
@@ -185,6 +185,16 @@ struct SKTurDurumu: View {
                 }
             }
         }
+    }
+
+    /// Sayacın yanındaki soluk etiket: `SEMBOL · ARALIK`. P10 KUYRUK K2: ikili turda sembol/aralık sunucunun yer tutucusudur
+    /// («BTCUSDT · —») → etiket oynanan çift (`SKP10Saf.seritCifti`, biçim `SKP10Sunum.cift` «BTC/PAXG»); çift yoksa etiket yok.
+    private var turEtiketi: String? {
+        guard let tur else { return nil }
+        if kalip == .ikili {
+            return SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum)).map { SKP10Sunum.cift($0.a, $0.b) }
+        }
+        return tur.sembol + " · " + SKTrainZaman.aralik(kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik)
     }
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.

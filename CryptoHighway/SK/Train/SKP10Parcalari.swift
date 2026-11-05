@@ -92,6 +92,14 @@ enum SKP10Saf {
     /// Odak tahmin: en son kilitlenen (n en büyük).
     static func odak(_ ts: [SKTrainIkiliGorunurDurumu.Tahmin]) -> SKTrainIkiliGorunurDurumu.Tahmin? { ts.max { $0.n < $1.n } }
 
+    /// P10 KUYRUK K2: oynatıcı şeridinin (`SKTurDurumu`) ikili turdaki etiketi — turun yer tutucu sembolü («BTCUSDT · —»)
+    /// değil, oynanan çift: odak tahminin çifti → yoksa sunucunun `sayac.sonCift`i → yoksa `nil` (etiket çizilmez; çift uydurulmaz).
+    static func seritCifti(_ g: SKTrainIkiliGorunurDurumu?) -> (a: String, b: String)? {
+        guard let g else { return nil }
+        if let t = odak(g.tahminler) { return (t.a, t.b) }
+        return g.sayac.sonCift.map { ($0.a, $0.b) }
+    }
+
     /// Gecikmeli olay: önceki izde `bekliyor` olup şimdi `olculdu` / `void` olanlar (açılışta `eski` nil → olay yok).
     static func yeniSonuclar(eski: [String: SKTrainIkiliDurumu]?, yeni: [SKTrainIkiliGorunurDurumu.Tahmin]) -> [SKTrainIkiliGorunurDurumu.Tahmin] {
         guard let eski else { return [] }

@@ -79,6 +79,22 @@ struct P10TahminProbe {
         iddia(S.ses(olc) == .kazanc && S.ses(tahmin("t3", 3, st: "olculdu", isabet: false)!) == .kayip && S.ses(vd) == .soluk, "ses: isabet win · ıska loss · VOID dismiss")
         iddia(S.odak([bek, vd])?.id == "t2", "odak = en son kilit")
         iddia(S.iz([bek, olc]) == ["t1": .olculdu], "yinelenen kimlik çökmez, son satır kazanır (Q6)")
+        // ── Şerit çifti (P10 KUYRUK K2) ──
+        func gorunur(_ tahminler: [[String: Any]], sonCift: Any) -> SKTrainIkiliGorunurDurumu? {
+            let j: [String: Any] = ["tahminler": tahminler, "sayac": ["olculen": 1, "boyu": 5, "isabet": 0, "sonCift": sonCift, "sonOlcum": NSNull()],
+                                    "turYeri": NSNull(), "canli": NSNull()]
+            guard let h = try? JSONDecoder().decode([String: SKHamJSON].self, from: JSONSerialization.data(withJSONObject: j)) else { return nil }
+            return SKTrainIkiliGorunurDurumu(h)
+        }
+        func th(_ id: String, _ n: Int, _ a: String, _ b: String) -> [String: Any] {
+            ["id": id, "n": n, "a": a, "b": b, "pencereMs": 1.0, "kilitMs": 2.0, "tahminAdim": 4, "tahmin": 0.2, "deneme": 1, "st": "bekliyor",
+             "olcum": NSNull(), "bolge": NSNull(), "tahminBolge": "GEVSEK", "isabet": NSNull(), "fark": NSNull(), "eksikSeri": NSNull(), "olay": NSNull()]
+        }
+        let iki = gorunur([th("t1", 1, "BTC", "ETH"), th("t3", 3, "SOL", "PAXG"), th("t2", 2, "JUP", "BTC")], sonCift: ["a": "BTC", "b": "ETH"])
+        iddia(iki != nil, "şerit fikstürü çözüldü")
+        iddia(S.seritCifti(iki).map { $0.a + "/" + $0.b } == "SOL/PAXG", "şerit çifti = en son kilitlenen tahminin çifti (dizinin ilki/sonu değil)")
+        iddia(S.seritCifti(gorunur([], sonCift: ["a": "ETH", "b": "PAXG"])).map { $0.a + "/" + $0.b } == "ETH/PAXG", "tahmin yoksa sunucunun son çifti")
+        iddia(S.seritCifti(gorunur([], sonCift: NSNull())) == nil && S.seritCifti(nil) == nil, "çift yoksa etiket yok (uydurulmaz)")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

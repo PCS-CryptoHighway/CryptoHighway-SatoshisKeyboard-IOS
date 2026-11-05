@@ -1,3 +1,9 @@
+## 2026-11-06 · iOS sk-p10-serit — P10 KUYRUK K2: oynatıcı şeridinde ikili çift · dal `sk-p10-serit` (sk **bc0f037d** üstüne) · orkestra 938ef051
+
+- **Ne:** `SKTurDurumu` şeridi ikili (P10) turda sunucunun yer tutucu sembol/aralığını («TUR 1/1 BTCUSDT · —») yazıyordu. Artık etiket oynanan çift: `SKP10Saf.seritCifti` (P10-SAF) → odak tahminin (en büyük `n`) çifti → yoksa sunucunun `sayac.sonCift`i → yoksa etiket çizilmez (çift uydurulmaz). Biçim P10'un tek çift biçimi `SKP10Sunum.cift` («BTC/PAXG»); coin kodları sunucunun, yeni söz/anahtar yok. Tek sembollü kalıplar (`kalip != .ikili`) birebir aynı yol (P04 `grafikAraligi` dahil).
+- **Kanıt:** `sk_p10_tahmin_guard` D 31 iddia (+4 şerit çifti: odak dizinin ilki/sonu değil · son çifte düşüş · çift yoksa nil) · K +4 kablo (ikili ayrımı · saf katman + görünür durum · tek biçim · çizim) · mutasyon 21/21 (+M17–M21) · tam süit ✅ 535 · Debug build (sim).
+- **Ölçülemedi:** sim karesi alınmadı (canlı P10 turu için yerel API + `yayinda` kopyası gerekir; görev kanıtı nöbet + build). Canlı rozet sembolü (`canliSembol`, ikili turda `BTCUSDT`) bu dalda dokunulmadı — 548'in P02 onarımı canlı başlıkta.
+
 ## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk **08f261b8**, I-P10a inişi üstüne rebase) · orkestra 938ef051
 
 - **İniş denetimi `DENETIM-INIS-IP10b.md` (İNER, iki koşul) karşılandı:**
