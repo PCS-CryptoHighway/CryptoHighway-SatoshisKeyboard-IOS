@@ -167,6 +167,12 @@ D5_MUAF = {
                       "kilitte donar); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
     "sk.train.kart.okuma": "MEKANİK — P09 kart satırı «~4H AFTER YOU LOCK»: okuma kilidinden sonraki puan süresi",
     "sk.train.hata.BOX_CHANGED": "MEKANİK — P09 «lock again»: görülen kutu değişti, okuma yeniden kilitlenir",
+    # P10-PLAN I-P10a-1: oyuncu korelasyon tahminini KİLİTLER; pencere (120 kapanmış gün) o an sunucuda sabitlenir, ölçü
+    # kilitten SONRA açılır (pilot P10-Y014 «LOCK GUESS», Server `ikili` kilit kapısı AYNI_COIN/BEKLEYEN_VAR/TUR_DOLU/
+    # PENCERE_ESKI) — mekanik, kapı değil. PENCERE_ESKI satırı aynı kilidin sözü (P10'a özgü anahtar, tam ad).
+    "sk.train.p10.*": "MEKANİK (AİLE) — tahmin kilidi = oyuncunun tahminini sunucuda sabitlediği an (pencere kilitte "
+                      "donar, ölçü kilitten sonra açılır); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
+    "sk.train.hata.PENCERE_ESKI": "MEKANİK — P10 «lock again»: gün döndü, tahmin yeni pencereyle yeniden kilitlenir",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

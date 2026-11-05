@@ -181,6 +181,12 @@ struct SKTrainBolgeKartDTO: Decodable, Equatable {
     let enCok: Int
 }
 
+/// S-P10-1 · §4 S5: P10 kart satırı — `sayi` ölçülen tahmin (ders `ROUND`, sunucunun kart kancası `kartTahmin`).
+/// Canlı sayaçlar kartta değil, `SKTrainIkiliGorunurDurumu.sayac`ta.
+struct SKTrainTahminDTO: Decodable, Equatable {
+    let sayi: Int
+}
+
 /// `DersKartiDtoSemasi`.
 struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let id: String
@@ -199,6 +205,9 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// sa sonra puanlanır) → `sk.train.kart.okuma` (çoğul `sayi`da). Doluysa `sure` nil; öteki kalıplarda `nil`.
     let okuma: SKTrainOkumaDTO?
     let bolge: SKTrainBolgeKartDTO?
+    /// S-P10-1 · §4 S5: tahmin kalıbının kart satırı (P10 `ikili`: sefer = `sayi` ölçülen tahmin, günlük kapanışlar) →
+    /// `sk.train.kart.tahmin` (çoğul `sayi`da). Doluysa `sure` nil; öteki kalıplarda `nil`.
+    let tahmin: SKTrainTahminDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
@@ -1501,6 +1510,242 @@ struct SKTrainRejimOnizlemeDTO: Decodable, Equatable {
 struct SKTrainRejimCanli: Decodable, Equatable {
     let fiyat: Double
     let zamanMs: Double
+}
+
+// MARK: - ikili (P10) · I-P10a-1 ← Server S-P10-1 (e386ddab)
+
+/// P10 bölgesi (Server `IKILI_BOLGELERI`, pilot :406): ort > +BAND BİRLİKTE · ort < −BAND TERS · arası GEVŞEK.
+/// Sözü `train:p10.bolge.<kod>`.
+enum SKTrainIkiliBolgesi: String, Equatable, CaseIterable {
+    case BIRLIKTE, GEVSEK, TERS
+
+    var metinAnahtari: String { "sk.train.p10.bolge.\(rawValue)" }
+}
+
+/// Tahmin durumu (Server `IKILI_DURUMLARI`): bekliyor (seri gelmedi, sunucu deniyor) · olculdu · void (kaçan seri
+/// tavanı; tur sürer). Bilinmeyen kod tahmini çözülemez kılar — yeni kod Server'la birlikte girer.
+enum SKTrainIkiliDurumu: String, Equatable, CaseIterable {
+    case bekliyor, olculdu, void
+}
+
+/// Gelmeyen seri (Server `IKILI_EKSIK_SERI`): birinci coin · ikinci coin · ikisi.
+enum SKTrainIkiliEksikSeri: String, Equatable, CaseIterable {
+    case a, b, ikisi
+}
+
+/// Kilit kapalı sebebi (Server `IKILI_KILIT_NEDENLERI`, ara hâl 3) — önizlemenin `neden`i. OFFLINE yalnız önizlemede;
+/// «sürgüye dokunulmadı» istemcinindir (sunucu sormaz).
+enum SKTrainIkiliKilitNedeni: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case AYNI_COIN, BEKLEYEN_VAR, TUR_DOLU, OFFLINE
+    case bilinmeyen = "·bilinmeyen·"
+
+    /// Server'ın nedenleri; `.bilinmeyen` dışarıda.
+    static var allCases: [SKTrainIkiliKilitNedeni] { [.AYNI_COIN, .BEKLEYEN_VAR, .TUR_DOLU, .OFFLINE] }
+}
+
+/// P10 kilit reddi (400 `INVALID_DECISION` · `details.neden`, Server `IKILI_RED_NEDENLERI`; plan §3 kapı sırası 2–5 ve
+/// 7). LISTE_DISI ve ADIM istemcinin kurduğu gövdede doğmaz (sözleşme probu) — satırı genel 400. TUR_DOLU P04 ve P09 ile
+/// aynı ad: `sinifla` P04'ü önce dener, `dersle` ikili dersinde P10 satırına çevirir.
+enum SKTrainIkiliReddi: String, Equatable, CaseIterable {
+    case LISTE_DISI, AYNI_COIN, ADIM, BEKLEYEN_VAR, TUR_DOLU
+}
+
+/// `IkiliOlcumSemasi` — `r_N` = son N kapanışta Pearson (N ∈ `PENCERELER` 15 · 30 · 90 · 120); `ort` dördünün
+/// ortalaması. Hepsi sunucunun (KARAR 61); yalnız kilitten SONRA gelir.
+struct SKTrainIkiliOlcum: Equatable {
+    let r15: Double
+    let r30: Double
+    let r90: Double
+    let r120: Double
+    let ort: Double
+
+    init?(_ h: SKHamJSON) {
+        guard let a = h["r15"].sayi, let b = h["r30"].sayi, let c = h["r90"].sayi, let d = h["r120"].sayi,
+              let o = h["ort"].sayi else { return nil }
+        r15 = a; r30 = b; r90 = c; r120 = d; ort = o
+    }
+}
+
+/// `IkiliCanliSemasi` — seçili çiftin canlı spot fiyatı, coin başına; okunamayan coin `nil` (OFFLINE). Ölçüme GİRMEZ.
+struct SKTrainIkiliCanli: Decodable, Equatable {
+    let a: SKTrainRejimCanli?
+    let b: SKTrainRejimCanli?
+
+    init(a: SKTrainRejimCanli?, b: SKTrainRejimCanli?) {
+        self.a = a
+        self.b = b
+    }
+
+    /// Görünür durumdaki dal ham JSON'dan (`canli` null → `nil`).
+    init?(_ h: SKHamJSON) {
+        guard case .nesne = h else { return nil }
+        func nokta(_ x: SKHamJSON) -> SKTrainRejimCanli? {
+            guard let f = x["fiyat"].sayi, let z = x["zamanMs"].sayi else { return nil }
+            return SKTrainRejimCanli(fiyat: f, zamanMs: z)
+        }
+        self.init(a: nokta(h["a"]), b: nokta(h["b"]))
+    }
+}
+
+/// `IkiliOnizlemeDtoSemasi` (S-P10-1, `GET /sefer/:id/onizleme?a=&b=`) — kilitten önce YALNIZ iki normalleştirilmiş
+/// çizgi (seri başına ilk kapanış = 100, sunucu böler) ve canlı fiyat; **`r`, `ort`, `bolge` yok** (§4 S8). `pencereMs`
+/// = UTC gün sınırı (kilit gövdesi bunu taşır); `okunduMs` sunucunun okuma anı. `seri` 120 nokta; eksikse `nil` + `eksik`.
+struct SKTrainIkiliOnizlemeDTO: Decodable, Equatable {
+    struct Seri: Decodable, Equatable {
+        let t: [Double]
+        let a: [Double]
+        let b: [Double]
+    }
+    let kalip: String
+    let a: String
+    let b: String
+    let pencereMs: Double
+    let okunduMs: Double
+    let seri: Seri?
+    let eksik: SKTrainIkiliEksikSeri?
+    let kilitAcik: Bool
+    let neden: SKTrainIkiliKilitNedeni?
+    let canli: SKTrainIkiliCanli
+
+    private enum CodingKeys: String, CodingKey {
+        case kalip, a, b, pencereMs, okunduMs, seri, eksik, kilitAcik, neden, canli
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        kalip = try c.decode(String.self, forKey: .kalip)
+        a = try c.decode(String.self, forKey: .a)
+        b = try c.decode(String.self, forKey: .b)
+        pencereMs = try c.decode(Double.self, forKey: .pencereMs)
+        okunduMs = try c.decode(Double.self, forKey: .okunduMs)
+        seri = try c.decodeIfPresent(Seri.self, forKey: .seri)
+        // Bilinmeyen eksik kodu seriyi «yok» saymaz; `nil` + seri null → ara hâl 2 (yükleniyor) dürüst kalır.
+        eksik = try c.decodeIfPresent(String.self, forKey: .eksik).flatMap(SKTrainIkiliEksikSeri.init(rawValue:))
+        kilitAcik = try c.decode(Bool.self, forKey: .kilitAcik)
+        neden = try c.decodeIfPresent(SKTrainIkiliKilitNedeni.self, forKey: .neden)
+        canli = try c.decode(SKTrainIkiliCanli.self, forKey: .canli)
+    }
+}
+
+/// `IkiliGorunurDurumSemasi` (S-P10-1) — `TurDto.gorunurDurum`, kalıp ikili (pilot kare 2–4). Tahmin başına kilit
+/// (`pencereMs`, `kilitMs`, `tahminAdim`, `tahmin` = adım × STEP) ve sonuç (`olcum`, `bolge`, `isabet`, `fark`);
+/// ölçülmemiş tahminde sonuç alanları `nil`. `deneme` = sunucunun kaçan seri deneme sayısı (ara hâl 4). Her sayı
+/// sunucunun (KARAR 61 · T1). Alanlar Zod ile birebir (T9; iç `tahminler[]` ve `sayac` nesneleri T9 iç satırı). Ham
+/// JSON'dan `init?`; bir tahmin çözülemezse bütün durum `nil` (yarım liste yok — P09 emsali).
+struct SKTrainIkiliGorunurDurumu: Equatable {
+    struct Cift: Equatable {
+        let a: String
+        let b: String
+
+        init?(_ h: SKHamJSON) {
+            guard case .metin(let a) = h["a"], case .metin(let b) = h["b"] else { return nil }
+            self.a = a
+            self.b = b
+        }
+    }
+    /// `sayac` — turdan (pilot kare 1: SON ÇİFT · SON ÖLÇÜM · TURUN `olculen`/`boyu`).
+    struct Sayac: Equatable {
+        let olculen: Int
+        let boyu: Int
+        let isabet: Int
+        let sonCift: Cift?
+        let sonOlcum: Double?
+    }
+    struct Tahmin: Equatable, Identifiable {
+        let id: String
+        let n: Int
+        let a: String
+        let b: String
+        let pencereMs: Double
+        let kilitMs: Double
+        let tahminAdim: Int
+        let tahmin: Double
+        let deneme: Int
+        let st: SKTrainIkiliDurumu
+        let olcum: SKTrainIkiliOlcum?
+        let bolge: SKTrainIkiliBolgesi?
+        let tahminBolge: SKTrainIkiliBolgesi
+        let isabet: Bool?
+        let fark: Double?
+        let eksikSeri: SKTrainIkiliEksikSeri?
+        /// Gecikmeli olayın cümlesi (`train:p10.olay.*`; bekliyor → ölçüldü/void); anlık ölçümde `nil`.
+        let olay: SKCumleSatiri?
+
+        init?(_ h: SKHamJSON) {
+            func tam(_ x: SKHamJSON) -> Int? { x.sayi.flatMap { Int(exactly: $0) } }
+            func bolge(_ x: SKHamJSON) -> SKTrainIkiliBolgesi? {
+                if case .metin(let s) = x { return SKTrainIkiliBolgesi(rawValue: s) }
+                return nil
+            }
+            guard case .metin(let id) = h["id"], let n = tam(h["n"]), n >= 1,
+                  case .metin(let a) = h["a"], case .metin(let b) = h["b"],
+                  let pencereMs = h["pencereMs"].sayi, let kilitMs = h["kilitMs"].sayi,
+                  let tahminAdim = tam(h["tahminAdim"]), let tahmin = h["tahmin"].sayi, let deneme = tam(h["deneme"]),
+                  case .metin(let s) = h["st"], let st = SKTrainIkiliDurumu(rawValue: s),
+                  let tahminBolge = bolge(h["tahminBolge"]) else { return nil }
+            // Dolu ama çözülemeyen sonuç alanı yarım satır doğurmaz: bütün tahmin düşer.
+            let olcum = SKTrainIkiliOlcum(h["olcum"])
+            if !h["olcum"].bos, olcum == nil { return nil }
+            let bolgeSonucu = bolge(h["bolge"])
+            if !h["bolge"].bos, bolgeSonucu == nil { return nil }
+            var eksik: SKTrainIkiliEksikSeri? = nil
+            if case .metin(let e) = h["eksikSeri"] {
+                guard let x = SKTrainIkiliEksikSeri(rawValue: e) else { return nil }
+                eksik = x
+            }
+            self.id = id; self.n = n; self.a = a; self.b = b
+            self.pencereMs = pencereMs; self.kilitMs = kilitMs; self.tahminAdim = tahminAdim; self.tahmin = tahmin
+            self.deneme = deneme; self.st = st; self.olcum = olcum; self.bolge = bolgeSonucu; self.tahminBolge = tahminBolge
+            if case .mantik(let i) = h["isabet"] { isabet = i } else { isabet = nil }
+            fark = h["fark"].sayi; eksikSeri = eksik; olay = SKCumleSatiri(h["olay"])
+        }
+    }
+
+    let tahminler: [Tahmin]
+    let sayac: Sayac
+    let turYeri: SKTrainTurYeri?
+    /// Çiftin canlı spot fiyatı (Server `canli`); okunamazsa `nil` = OFFLINE.
+    let canli: SKTrainIkiliCanli?
+
+    init?(_ g: [String: SKHamJSON]?) {
+        guard let g else { return nil }
+        let h = SKHamJSON.nesne(g)
+        func tam(_ x: SKHamJSON) -> Int? { x.sayi.flatMap { Int(exactly: $0) } }
+        let s = h["sayac"]
+        guard case .dizi(let dizi) = h["tahminler"], let olculen = tam(s["olculen"]), let boyu = tam(s["boyu"]), boyu >= 1,
+              let isabet = tam(s["isabet"]) else { return nil }
+        var tahminler: [Tahmin] = []
+        for x in dizi {
+            guard let t = Tahmin(x) else { return nil }
+            tahminler.append(t)
+        }
+        self.tahminler = tahminler
+        sayac = Sayac(olculen: olculen, boyu: boyu, isabet: isabet, sonCift: Cift(s["sonCift"]), sonOlcum: s["sonOlcum"].sayi)
+        turYeri = SKTrainTurYeri(h["turYeri"])
+        canli = SKTrainIkiliCanli(h["canli"])
+    }
+}
+
+/// İstemcinin kurduğu P10 istekleri — TEK yer (sözleşme probu: her çıktı Server `IkiliOnizlemeSorgusuSemasi` /
+/// `IkiliKararGovdesiSemasi`ndan geçer, `sk_train_guard` T10). Sembol YALNIZ coin kodu: `USDT` eki Server'ındır (P09
+/// grafik 400 dersi, plan §3 ders 4); istemcinin elindeki parite adı buradan geçerek kesilir. `tahminAdim` tamsayı,
+/// ondalık gönderilmez (tahmin = adım × STEP sunucuda).
+enum SKTrainIkiliIstek {
+    /// «BTCUSDT» → «BTC»; coin kodu değişmez. Kodlar sunucunun listesinden büyük harfle gelir (`A_SYMS` · `B_SYMS`);
+    /// büyütme yapılmaz (biçim kapısı Server Zod'u: `^[A-Z0-9]{2,10}$`).
+    static func coin(_ sembol: String) -> String {
+        sembol.hasSuffix("USDT") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol
+    }
+
+    /// `GET /sefer/:id/onizleme?a=&b=` sorgusu (sıra: a, b).
+    static func onizlemeSorgusu(a: String, b: String) -> [(ad: String, deger: String)] {
+        [("a", coin(a)), ("b", coin(b))]
+    }
+
+    /// `POST /sefer/:id/tur` `karar` gövdesi (`kalip: ikili`). `pencereMs` önizlemenin penceresi (aynen geri gider).
+    static func kilitKarari(a: String, b: String, pencereMs: Double, tahminAdim: Int) -> [String: SKHamJSON] {
+        ["a": .metin(coin(a)), "b": .metin(coin(b)), "pencereMs": .sayi(pencereMs), "tahminAdim": .sayi(Double(tahminAdim))]
+    }
 }
 
 // MARK: - Sinyal (P02)

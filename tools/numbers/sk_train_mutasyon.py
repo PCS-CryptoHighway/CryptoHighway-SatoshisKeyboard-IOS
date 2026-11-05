@@ -497,6 +497,20 @@ MUTANTLAR = [
     # Onay 212 aynasıyla anahtar Server'da doğdu (29f958f2): «bekleyen» senaryosu yerine TR ayna satırının düşmesi.
     ("P09-T4-ayna-satiri-duser", "CryptoHighway/Localization/tr.lproj/Localizable.strings", '"sk.train.durum.suresiDoldu" = "SÜRESİ DOLDU";\n', ""),
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
+    # I-P10a-1 · P10 sözleşmesi (T7 ad · T9 DTO + iç nesne + sayım · T10 P10 probe: çözüm + sinifla + SÖZLEŞME Zod)
+    ("P10-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case rejim\n    case ikili\n", "    case rejim\n"),
+    ("P10-T9-kart-tahmin-yok", T + "SKTrainModelleri.swift", "    let tahmin: SKTrainTahminDTO?\n", ""),
+    ("P10-T9-tahmin-ic-alan", T + "SKTrainModelleri.swift", "        let fark: Double?\n        let eksikSeri", "        let farkX: Double?\n        let eksikSeri"),
+    ("P10-T9-onizleme-sizma", T + "SKTrainModelleri.swift", "    let neden: SKTrainIkiliKilitNedeni?\n", "    let neden: SKTrainIkiliKilitNedeni?\n    let ort: Double?\n"),
+    ("P10-T9-bolge-sirasi", T + "SKTrainModelleri.swift", "    case BIRLIKTE, GEVSEK, TERS\n", "    case BIRLIKTE, TERS, GEVSEK\n"),
+    ("P10-T10-pencere-eski-ag-hatasi", T + "SKTrainServisi.swift", '        case (409, "PENCERE_ESKI"): return .pencereEski\n', ""),
+    ("P10-T10-pencere-eski-kirmizi", T + "SKTrainServisi.swift", "case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi: return true",
+     "case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi, .pencereEski: return true"),
+    ("P10-T10-ret-yutuldu", T + "SKTrainServisi.swift", ".map { .ikiliReddi(neden: $0) } ?? .gecersizKarar", ".map { _ in .gecersizKarar } ?? .gecersizKarar"),
+    ("P10-T10-tur-dolu-p04-satiri", T + "SKTrainServisi.swift", "if ders.kart.kalip == .ikili, case .bolgeReddi(.TUR_DOLU, _)", "if ders.kart.kalip == .tasfiye, case .bolgeReddi(.TUR_DOLU, _)"),
+    ("P10-T10-sozlesme-usdt", T + "SKTrainModelleri.swift", 'sembol.hasSuffix("USDT") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol', "sembol"),
+    ("P10-T10-sozlesme-ondalik", T + "SKTrainModelleri.swift", '"tahminAdim": .sayi(Double(tahminAdim))', '"tahminAdim": .sayi(Double(tahminAdim) * 0.05)'),
+    ("P10-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let t = Tahmin(x) else { return nil }\n", "            guard let t = Tahmin(x) else { continue }\n"),
 ]
 
 

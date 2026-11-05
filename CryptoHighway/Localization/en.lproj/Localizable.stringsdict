@@ -1101,6 +1101,22 @@
 			<string>%1$@ CANDLES · %2$@ ROUNDS</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.tahmin</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ GUESS · DAILY CLOSES</string>
+			<key>other</key>
+			<string>%1$@ GUESSES · DAILY CLOSES</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.yayma.1d</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

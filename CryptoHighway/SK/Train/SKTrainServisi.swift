@@ -59,6 +59,11 @@ enum SKTrainHatasi: Error, Equatable {
     /// `neden` KAPANIS (yeni kapanış kutuyu değiştirdi) · OTURUYOR (15m kapanışı yayımlanmadı); bilinmeyen neden `nil`
     /// → genel `hata.BOX_CHANGED` satırı. Ağ hatası DEĞİL (bilinmeyen 409 `.ulasilamadi` dalına düşmez).
     case kutuDegisti(neden: SKTrainKutuDegistiNedeni?)
+    /// 400 `INVALID_DECISION` + `details.neden` ∈ Server P10 kilit reddi (`IKILI_RED_NEDENLERI`, S-P10-1; P09 emsali).
+    case ikiliReddi(neden: SKTrainIkiliReddi)
+    /// 409 `PENCERE_ESKI` (S-P10-1): kilit gövdesinin `pencereMs`i bugünün penceresi değil (gün döndü ya da ömrü geçti);
+    /// kilit kabul edilmedi, önizleme tazelenir (ara hâl 6). Ağ hatası DEĞİL.
+    case pencereEski
     /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
     case hazirDegil
     /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de); `PREVIEW_NOT_FOUND` (ders önizleme vermiyor).
@@ -94,9 +99,13 @@ enum SKTrainHatasi: Error, Equatable {
             if let b = ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map({ SKTrainHatasi.bolgeReddi(neden: $0, esik: nil) }) {
                 return b
             }
-            return ayrinti(mesaj, "neden").flatMap(SKTrainRejimReddi.init(rawValue:))
-                .map { .rejimReddi(neden: $0, kalanMum: sayiAyrinti(mesaj, "kalanMum")) } ?? .gecersizKarar
+            if let r = ayrinti(mesaj, "neden").flatMap(SKTrainRejimReddi.init(rawValue:)) {
+                return .rejimReddi(neden: r, kalanMum: sayiAyrinti(mesaj, "kalanMum"))
+            }
+            // P10 adları (AYNI_COIN · BEKLEYEN_VAR · LISTE_DISI · ADIM; TUR_DOLU yukarıda P04'e düşer, `dersle` çevirir).
+            return ayrinti(mesaj, "neden").flatMap(SKTrainIkiliReddi.init(rawValue:)).map { .ikiliReddi(neden: $0) } ?? .gecersizKarar
         case (409, "BOX_CHANGED"): return .kutuDegisti(neden: ayrinti(mesaj, "neden").flatMap(SKTrainKutuDegistiNedeni.init(rawValue:)))
+        case (409, "PENCERE_ESKI"): return .pencereEski
         case (409, "LESSON_NOT_READY"): return .hazirDegil
         case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"),
              (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
@@ -131,6 +140,12 @@ enum SKTrainHatasi: Error, Equatable {
         case .kutuDegisti(.KAPANIS?): return ("sk.train.p09.kutuDegisti.KAPANIS", "A new candle closed and the box moved. Check it and lock again.")
         case .kutuDegisti(.OTURUYOR?): return ("sk.train.p09.kutuDegisti.OTURUYOR", "The 15M candle is settling. Lock again in a few seconds.")
         case .kutuDegisti(nil): return ("sk.train.hata.BOX_CHANGED", "The box changed. Check it and lock again.")
+        case .ikiliReddi(.AYNI_COIN): return ("sk.train.p10.kilit.AYNI_COIN", "Pick two different coins.")
+        case .ikiliReddi(.BEKLEYEN_VAR): return ("sk.train.p10.kilit.BEKLEYEN_VAR", "Waiting for the previous guess's record.")
+        case .ikiliReddi(.TUR_DOLU): return ("sk.train.p10.kilit.TUR_DOLU", "This round is complete: all its guesses are measured.")
+        // LISTE_DISI · ADIM: istemcinin kurduğu gövdede doğmaz (sözleşme probu) → genel 400 satırı.
+        case .ikiliReddi(.LISTE_DISI), .ikiliReddi(.ADIM): return SKTrainHatasi.gecersizKarar.metinAnahtari
+        case .pencereEski: return ("sk.train.hata.PENCERE_ESKI", "A new day's window is ready. Check the chart and lock again.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
@@ -162,15 +177,17 @@ enum SKTrainHatasi: Error, Equatable {
     /// Oyuncunun kararı reddedildi (400) — kırmızı satır + hata sesi; 409 ailesi soluk ve sessiz.
     var kararReddi: Bool {
         switch self {
-        case .gecersizKarar, .bolgeReddi, .rejimReddi: return true
+        case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi: return true
         default: return false
         }
     }
 
     /// P04 FIYATA_YAKIN eşiği ders sabitinden (`MINGAP`, sunucunun sayısı; istemci hesaplamaz). P09 (`rejim`): iki
-    /// kalıbın ortak ret adı TUR_DOLU P09'un satırına çevrilir (S-P09-1 d1; sayı hesabı yok, yalnız adın evi).
+    /// kalıbın ortak ret adı TUR_DOLU P09'un satırına çevrilir (S-P09-1 d1; sayı hesabı yok, yalnız adın evi). P10
+    /// (`ikili`) aynı adı kendi satırına çevirir (S-P10-1).
     func dersle(_ ders: SKTrainDersDetayDTO) -> SKTrainHatasi {
         if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _) = self { return .rejimReddi(neden: .TUR_DOLU, kalanMum: nil) }
+        if ders.kart.kalip == .ikili, case .bolgeReddi(.TUR_DOLU, _) = self { return .ikiliReddi(neden: .TUR_DOLU) }
         guard case .bolgeReddi(.FIYATA_YAKIN, nil) = self else { return self }
         return .bolgeReddi(neden: .FIYATA_YAKIN, esik: ders.sabitler["MINGAP"]?.deger.sayi)
     }

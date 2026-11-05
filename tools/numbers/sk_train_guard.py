@@ -229,6 +229,10 @@ SEFER_FIKSTUR = Path(__file__).resolve().parent / "sk_543_t9_sefer_fikstur.json"
 # I-P09a-1 · P09 çözüm: Server S-P09-1 Zod'undan geçen fikstür → rejim önizleme · görünür durum · kart `okuma` · `sinifla`
 P09_PROBE = Path(__file__).resolve().parent / "sk_p09_t9_probe.swift"
 P09_FIKSTUR = Path(__file__).resolve().parent / "sk_p09_t9_fikstur.json"
+# I-P10a-1 · P10 çözüm + SÖZLEŞME probu: fikstür ve iOS'un kurduğu istekler Server S-P10 Zod'undan (Server'ın tsx'i) geçer
+P10_PROBE = Path(__file__).resolve().parent / "sk_p10_t9_probe.swift"
+P10_FIKSTUR = Path(__file__).resolve().parent / "sk_p10_t9_fikstur.json"
+P10_ZOD = Path(__file__).resolve().parent / "sk_p10_sozlesme_zod.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -315,6 +319,11 @@ DTO_ESLEMESI = {
     (S_SEMA, "RejimGorunurDurumSemasi"): "SKTrainRejimGorunurDurumu",
     (S_SEMA, "RejimOnizlemeDtoSemasi"): "SKTrainRejimOnizlemeDTO",
     (S_SEMA, "RejimKonumSemasi"): "SKTrainRejimGorunurDurumu.Konum",
+    # S-P10-1 · I-P10a-1: ikili görünür durum + önizleme + ölçü + canlı (iç `tahminler[]` · `sayac` · `seri` adsız → T9 iç satırı)
+    (S_SEMA, "IkiliGorunurDurumSemasi"): "SKTrainIkiliGorunurDurumu",
+    (S_SEMA, "IkiliOnizlemeDtoSemasi"): "SKTrainIkiliOnizlemeDTO",
+    (S_SEMA, "IkiliOlcumSemasi"): "SKTrainIkiliOlcum",
+    (S_SEMA, "IkiliCanliSemasi"): "SKTrainIkiliCanli",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
@@ -469,7 +478,7 @@ def ray_hedefleri(dunya: str) -> dict[str, str] | None:
             re.findall(r'\.init\(ad:\s*"([^"]+)",\s*hedef:\s*(\.[^\n]*?)\),?\s*$', govde, re.M)}
 
 
-def cozum_sinavi() -> tuple[bool | None, str]:
+def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
     """T10 — modeller + kesilen `SKHamJSON` + probe GERÇEKTEN derlenir ve koşar.
     Döner (geçti mi, not); `None` = ÖLÇÜLEMEDİ (kaynak ya da derleyici yok)."""
     ham = oku(HAM_JSON)
@@ -518,6 +527,24 @@ def cozum_sinavi() -> tuple[bool | None, str]:
             hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
             return False, "P09 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
         kp = subprocess.run([str(p09), str(P09_FIKSTUR)], capture_output=True, text=True, timeout=60)
+        # I-P10a-1 · P10: çözüm sınavı + iOS'un kurduğu istekleri yaz → Server Zod'u (tsx, Server kökünde) ikisini de sınar.
+        if not P10_PROBE.is_file() or not P10_FIKSTUR.is_file() or not P10_ZOD.is_file():
+            return None, "P10 probe / fikstür / sözleşme betiği bulunamadı"
+        p10 = Path(d) / "p10"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P10_PROBE),
+                                "-o", str(p10)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P10 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        istekler = Path(d) / "p10-istekler.json"
+        k10 = subprocess.run([str(p10), str(P10_FIKSTUR), str(istekler)], capture_output=True, text=True, timeout=60)
+        tsx = sunucu / "node_modules/.bin/tsx"
+        if not tsx.exists():
+            return None, f"P10 sözleşme probu ölçülemedi: {tsx} yok (Server Zod'u yüklenemedi)"
+        if not istekler.is_file():
+            return False, "P10 probe iOS isteklerini yazmadı: " + k10.stdout[-200:]
+        kz = subprocess.run([str(tsx), str(P10_ZOD), str(sunucu), str(P10_FIKSTUR), str(istekler)],
+                            capture_output=True, text=True, timeout=120, cwd=str(sunucu))
     mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
     if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
         dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
@@ -526,7 +553,16 @@ def cozum_sinavi() -> tuple[bool | None, str]:
     if ks.returncode != 0 or not ms or ms.group(2) != "0" or int(ms.group(1)) < 9:
         dusen = [l.strip() for l in ks.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"sefer fikstürü düştü (çıkış {ks.returncode}): " + ("; ".join(dusen[:3]) or ks.stdout[-200:])
-    return True, f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia"
+    m10 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k10.stdout)
+    if k10.returncode != 0 or not m10 or m10.group(2) != "0" or int(m10.group(1)) < 30:
+        dusen = [l.strip() for l in k10.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P10 fikstürü düştü (çıkış {k10.returncode}): " + ("; ".join(dusen[:3]) or k10.stdout[-200:])
+    mz = re.search(r"ZOD (\d+) DUSEN (\d+)", kz.stdout)
+    if kz.returncode != 0 or not mz or mz.group(2) != "0" or int(mz.group(1)) < 40:
+        dusen = [l.strip() for l in kz.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P10 sözleşme probu Server Zod'undan geçmedi (çıkış {kz.returncode}): " + ("; ".join(dusen[:3]) or (kz.stdout + kz.stderr)[-300:])
+    return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
+                  f" + sözleşme {mz.group(1)} Zod")
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -779,17 +815,22 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         h.append("T9 VAKUM: Server `p03Uzaklik` okunamadı")
     # S-P09-1 · adsız iç nesneler: `RejimGorunurDurumSemasi.okumalar[]` ↔ `…Okuma` · `RejimOnizlemeDtoSemasi.kutu` ↔ `…Kutu`
     # · I-P09b d1 (Server 274d8ebe `sayac.serbest`): `RejimGorunurDurumSemasi.sayac` ↔ `…Sayac` (ileri ayna alanı `var`, en az 4).
+    # · S-P10-1 · I-P10a-1: `IkiliGorunurDurumSemasi.tahminler[]` ↔ `…Tahmin` · `.sayac` ↔ `…Sayac` · `IkiliOnizlemeDtoSemasi.seri` ↔ `…Seri`.
     for ust, yol, ic, swift in (("RejimGorunurDurumSemasi", r"okumalar\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "okumalar[]",
                                  "SKTrainRejimGorunurDurumu.Okuma"),
                                 ("RejimOnizlemeDtoSemasi", r"kutu\s*:\s*z\s*\.object\(\s*\{", "kutu", "SKTrainRejimOnizlemeDTO.Kutu"),
-                                ("RejimGorunurDurumSemasi", r"sayac\s*:\s*z\s*\.object\(\s*\{", "sayac", "SKTrainRejimGorunurDurumu.Sayac")):
+                                ("RejimGorunurDurumSemasi", r"sayac\s*:\s*z\s*\.object\(\s*\{", "sayac", "SKTrainRejimGorunurDurumu.Sayac"),
+                                ("IkiliGorunurDurumSemasi", r"tahminler\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "tahminler[]",
+                                 "SKTrainIkiliGorunurDurumu.Tahmin"),
+                                ("IkiliGorunurDurumSemasi", r"sayac\s*:\s*z\s*\.object\(\s*\{", "sayac[ikili]", "SKTrainIkiliGorunurDurumu.Sayac"),
+                                ("IkiliOnizlemeDtoSemasi", r"seri\s*:\s*z\s*\.object\(\s*\{", "seri", "SKTrainIkiliOnizlemeDTO.Seri")):
         m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
         m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
         if not m_ic:
             h.append(f"T9 VAKUM: Server `{ust}.{ic}` iç nesnesi okunamadı")
             continue
         ic_alan = zod_alanlari("const IC = z.object(" + dengeli(sema_ts, m_ic.end() - 1) + ")", "IC") or []
-        en_az, var_da = (4, True) if ic == "sayac" else (5, False)
+        en_az, var_da = (4, True) if ic == "sayac" else (3, False) if ic == "seri" else (5, False)
         if len(ic_alan) < en_az or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift, var_da) or []):
             h.append(f"T9 DTO: `{swift}` ↔ `{ust}.{ic}` alanları farklı · Server {sorted(ic_alan)}")
         else:
@@ -970,7 +1011,12 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     p09_kilit = ts_dizi(sema_ts, "REJIM_KILIT_NEDENLERI")
     for sw, srv in (("SKTrainRejimKarari", ts_dizi(sema_ts, "REJIM_KARARLARI")), ("SKTrainRejimDurumu", ts_dizi(sema_ts, "REJIM_DURUMLARI")),
                     ("SKTrainRejimKilitNedeni", p09_kilit), ("SKTrainRejimReddi", [x for x in p09_kilit if x != "OFFLINE"]),
-                    ("SKTrainKutuDegistiNedeni", ts_dizi(sema_ts, "KUTU_DEGISTI_NEDENLERI"))):
+                    ("SKTrainKutuDegistiNedeni", ts_dizi(sema_ts, "KUTU_DEGISTI_NEDENLERI")),
+                    # I-P10a-1 · P10 sayımları (sıra dahil; ret listesi Server'da ayrı: kapı sırası 2–5 ve 7)
+                    ("SKTrainIkiliBolgesi", ts_dizi(sema_ts, "IKILI_BOLGELERI")), ("SKTrainIkiliDurumu", ts_dizi(sema_ts, "IKILI_DURUMLARI")),
+                    ("SKTrainIkiliEksikSeri", ts_dizi(sema_ts, "IKILI_EKSIK_SERI")),
+                    ("SKTrainIkiliKilitNedeni", ts_dizi(sema_ts, "IKILI_KILIT_NEDENLERI")),
+                    ("SKTrainIkiliReddi", ts_dizi(sema_ts, "IKILI_RED_NEDENLERI"))):
         if len(srv) < 2 or sw_enum(sw) != srv:
             h.append(f"T9 DTO: `{sw}` {sw_enum(sw)} ≠ Server {srv}")
         else:
@@ -1602,7 +1648,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
     say["t20"] = t20
 
     # T10 · çözüm (null'lu cevap gerçekten çözülür)
-    gecti, notu = cozum_sinavi()
+    gecti, notu = cozum_sinavi(sunucu)
     if gecti is None:
         h.append(f"T10 ÖLÇÜLEMEDİ: {notu}")
     elif not gecti:
