@@ -118,6 +118,11 @@ struct SKDersKarti: View {
             return AppLocale.plural("sk.train.kart.okuma", SKSayi.sayi(Double(o.sayi), hane: 0, dil: AppLocale.paraDili),
                                     SKSayi.sayi(Double(o.pencereSaat), hane: 0, dil: AppLocale.paraDili), o.sayi)
         }
+        // I-P10b (S-P10-1 · §4 S5): sefer ölçülen tahminle biter — «5 GUESSES · DAILY CLOSES», mum/tur değil
+        // («— CANDLES» / «1 × 1D» basılmaz). TR'de sayıdan sonra çoğul yok (Blok 166; stringsdict one = other).
+        if let t = kart.tahmin {
+            return AppLocale.plural("sk.train.kart.tahmin", SKSayi.sayi(Double(t.sayi), hane: 0, dil: AppLocale.paraDili), t.sayi)
+        }
         // S-P04k (P04 · KUYRUK P09 K8): sefer bölgeyle ölçülür — «5M CANDLES · MAX 3 ZONES», «1 ROUND» değil.
         if let b = kart.bolge {
             return AppLocale.plural("sk.train.kart.bolge", SKTrainZaman.aralik(b.aralik),

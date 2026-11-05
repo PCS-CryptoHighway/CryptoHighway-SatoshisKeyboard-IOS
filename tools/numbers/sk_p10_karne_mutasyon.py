@@ -83,6 +83,13 @@ MUTANTLAR = [
     ("M42 tablo sütunu daralır", K10, ".frame(width: normalizeWidth(44), alignment: .trailing)", ".frame(width: normalizeWidth(36), alignment: .trailing)"),
     ("M43 saf blokta AppLocale", K10, "static let enCokSatir = 6", "static let enCokSatir = 6\n    static var dilX: String { AppLocale.t(\"x\", value: \"\") }"),
     ("M44 gömülü HIT sözü", K10, 'case .mantik(true)?: return Hucre(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: .kazanc)', 'case .mantik(true)?: return Hucre(metin: "HIT", rol: .kazanc)'),
+    # ── kart satırı ──
+    ("M48 kart tahmin dalı yok", "CryptoHighway/SK/Train/SKDersKarti.swift",
+     '        if let t = kart.tahmin {\n            return AppLocale.plural("sk.train.kart.tahmin", SKSayi.sayi(Double(t.sayi), hane: 0, dil: AppLocale.paraDili), t.sayi)\n        }\n', ""),
+    ("M49 kart tahmin sayısı sabit", "CryptoHighway/SK/Train/SKDersKarti.swift",
+     'SKSayi.sayi(Double(t.sayi), hane: 0, dil: AppLocale.paraDili), t.sayi)', '"5", t.sayi)'),
+    ("M50 TR kart tahmin çoğul", "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict",
+     "<string>%1$@ TAHMİN · GÜNLÜK KAPANIŞ</string>\n\t\t</dict>", "<string>%1$@ TAHMİNLER · GÜNLÜK KAPANIŞ</string>\n\t\t</dict>"),
     # ── sözlük ──
     ("M45 TR anahtar yok", TR, '"sk.train.p10.karne.tembel" = "TEMBEL İSABET";\n', ""),
     ("M46 EN ayna Server'dan ayrışır", EN, '"sk.train.p10.karne.kazandi" = "ROUND WON";', '"sk.train.p10.karne.kazandi" = "ROUND WIN";'),

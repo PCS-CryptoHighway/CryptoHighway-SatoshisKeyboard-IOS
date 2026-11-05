@@ -21,7 +21,9 @@
      tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 2, SKKarne'de
      tam 1 · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61; tek istisna oranın % birimine
      çevrilmesi `$0 * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
-     rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6).
+     rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6) ·
+     `SKDersKarti.sureMetni` `tahmin` dalı mum/tur dallarından ÖNCE, `sk.train.kart.tahmin` çoğulu («— CANDLES» yok).
+     Sözlükte kart.tahmin EN one/other ayrı, TR one = other (Blok 166), ikisi de Server kataloğuyla birebir.
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de ve Server `train` kataloğunda (iOS'ta doğan yok, A4).
   R  SUNUCU — `IkiliTurKarnesi` / `IkiliTabloSatiri` alanları · `ikiliEki.karne` `tur {…, tahminler}` · `ders {tablo,
      tahminSayisi, isabetOrani, ortFark, void, cumle}` · `kazandi: isabet > tembel` · süre dalı `train:p10.sure.kapandi`.
@@ -54,6 +56,8 @@ KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 KARNE = TRAIN / "SKKarne.swift"
 OYNATICI = TRAIN / "SKDersOynatici.swift"
 MODELLER = TRAIN / "SKTrainModelleri.swift"
+KART = TRAIN / "SKDersKarti.swift"
+STRINGSDICT = {d: UYG / f"Localization/{d}.lproj/Localizable.stringsdict" for d in ("en", "tr")}
 PROBE = BURASI / "sk_p10_karne_probe.swift"
 FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_p10_karne_fikstur.json", BURASI / "sk_p10_karne_fikstur.json") if p.is_file())
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
@@ -315,6 +319,21 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append(f"SKDersOynatici: `.ikili` {oy.count('.ikili')} kez (onaylı iki dal = 2)")
     if "case .ikili: return false" not in mk or not re.search(r"if ders\.kart\.kalip\.paraliMi \{\s*SKDefter\(", oy):
         yasa["K"].append("P10 `paraliMi` false değil ya da defter kartı kapısı yok (plan: SKDefter/para satırı yok)")
+    # Kart satırı (§4 S5): `tahmin` dalı `okuma`/`bolge`/`turSuresi`/`yayma`/`sure`dan ÖNCE değilse «— CANDLES» / «1 × 1D».
+    kak = yorumsuz(oku(KART, yasa))
+    sm = re.search(r"static func sureMetni\(_ kart: SKTrainDersKartiDTO\) -> String\? \{(.*?)\n    \}\n", kak, re.S)
+    sg = sm.group(1) if sm else ""
+    ta = sg.find("if let t = kart.tahmin {")
+    sonra = [sg.find(x) for x in ("if let b = kart.bolge", "if let t = kart.turSuresi", "if let y = kart.yayma", "guard let sure = kart.sure")]
+    if ta < 0 or any(x < 0 or x < ta for x in sonra):
+        yasa["K"].append("SKDersKarti.sureMetni `tahmin` dalı yok ya da mum/tur dallarından sonra («— CANDLES» / «1 × 1D» riski)")
+    tb = sg[ta:sg.find("}", ta)] if ta >= 0 else ""
+    if not re.search(r'return AppLocale\.plural\("sk\.train\.kart\.tahmin", SKSayi\.sayi\(Double\(t\.sayi\), hane: 0, dil: AppLocale\.paraDili\), t\.sayi\)', tb):
+        yasa["K"].append("kart satırı `sk.train.kart.tahmin` çoğulu (p1 = sunucunun `sayi`sı, n = `sayi`) değil")
+    if re.search(r"CANDLES|×", dizesiz(tb)) or "kart.sure" in tb:
+        yasa["K"].append("kart `tahmin` dalı mum/tur sözü basıyor")
+    if not re.search(r"struct SKTrainTahminDTO: Decodable, Equatable \{\s*let sayi: Int\s*\}", mk) or "let tahmin: SKTrainTahminDTO?" not in mk:
+        yasa["K"].append("kart `tahmin` DTO'su (I-P10a-1) yok")
     saf = dizesiz(yorumsuz(blok(k10, "P10-SAF") or ""))
     istisna = saf.count("$0 * 100")
     if istisna != 1:
@@ -354,6 +373,20 @@ def sozluk(yasa: dict[str, list[str]], k10: str, kok: Path | None) -> int:
     for a in sorted(anahtarlar):
         if a not in en or a not in tr:
             yasa["S"].append(f"{a} EN/TR'de yok")
+    import plistlib
+    cg = {}
+    for d in ("en", "tr"):
+        with open(STRINGSDICT[d], "rb") as f:
+            cg[d] = plistlib.load(f).get("sk.train.kart.tahmin", {}).get("n", {})
+    if "GUESS" not in cg["en"].get("one", "") or "GUESSES" not in cg["en"].get("other", "") or cg["en"].get("one") == cg["en"].get("other"):
+        yasa["S"].append("kart.tahmin EN one «GUESS» / other «GUESSES» değil")
+    if not cg["tr"].get("one") or cg["tr"].get("one") != cg["tr"].get("other") or "TAHMİN" not in cg["tr"]["one"]:
+        yasa["S"].append("kart.tahmin TR one ≠ other ya da «TAHMİN» değil (Blok 166: sayıdan sonra çoğul yok)")
+    if kok is not None:
+        for d, c in (("en", katalog(kok, "en")), ("tr", katalog(kok, "tr"))):
+            for b in ("one", "other"):
+                if c.get(f"kart.tahmin_{b}", "").replace("{{p1}}", "%1$@") != cg[d].get(b):
+                    yasa["S"].append(f"kart.tahmin {d} {b} aynası Server kataloğundan farklı")
     if kok is None:
         yasa["V1"].append("Server kökü çözülmedi")
         return len(anahtarlar)
@@ -424,7 +457,7 @@ def main() -> int:
             print(f"  {y}: {m}")
         return 1
     print(f"✅ sk_p10_karne: D swiftc {vaka} vaka (pilot kâhini EN 9 durum · TR elle {sum(map(len, TR_ELLE.values()))} · bozuk alan · biçim) · "
-          f"K kablo + parasız bayrak + NEXT ROUND · S {n} anahtar · R Server S-P10-2")
+          f"K kablo + parasız bayrak + NEXT ROUND + kart `tahmin` satırı · S {n} anahtar · R Server S-P10-2")
     return 0
 
 
