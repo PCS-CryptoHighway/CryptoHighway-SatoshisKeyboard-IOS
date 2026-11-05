@@ -193,8 +193,11 @@ MUTANTLAR = [
     ("T11k sayfa başlığı istekten değil", "CryptoHighway/SK/Bilgi/SKBilgiSayfasi.swift",
      'bolumBasligi(canliBasligi?.ingilizce ?? "LIVE VALUES", canliBasligi?.anahtar ?? "sk.bilgi.canli")',
      'bolumBasligi("LIVE VALUES", "sk.bilgi.canli")'),
-    ("T11l anahtar iOS'ta doğar (aynasız · K-A)", TR, '"sk.train.p08.yok" = "YOK";\n',
-     '"sk.train.p08.yok" = "YOK";\n"sk.train.p08.seninki" = "SENİNKİ";\n'),
+    # T11l eski hâli («anahtar iOS'ta doğar»: `seninki`yi TR'ye ekliyordu) bayatladı — anahtar S-P08 ile Server aynasına
+    # girdi, iOS'ta da var; ekleme ilk satırı değiştirmediği için nöbet yeşil kalıyordu (102/103, orkestra KARAR 11-06).
+    # Aynı kural (K-A: iOS baytı = Server aynası) şimdi gerçek kaymayı yakalar: TR baytı aynadan ayrılır.
+    ("T11l TR baytı Server aynasından ayrışır (K-A)", TR, '"sk.train.p08.seninki" = "SENİNKİ";\n',
+     '"sk.train.p08.seninki" = "SENİN";\n'),
     ("T11m formül işareti yerinde hesap", PAR, '        let i = yon == .long ? "-" : "+"\n', '        let i = yon == .long ? "-" : "+"\n        let _ = giris * (1 - 1 / Double(l))\n'),
     # ── T12 kaydırıcı dikey kaydırmayı yutmaz (P10 KUYRUK K1) ──
     ("T12a eksen koşulu kalktı", PAR, "guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(", "guard w > 0, let l = SKP08Saf.kaldiracDegeri("),
