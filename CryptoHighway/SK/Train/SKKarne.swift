@@ -142,8 +142,9 @@ struct SKKarne: View {
     }
 
     /// I-P09b: P09 «Trend or Range» (kalıp `rejim`) — dolum, ücret ve para yok (plan §0). Tek bayrak; kullanıldığı yerler
-    /// `sk_p09_karne_guard` K ile sayılı (öteki derslerin yolu birebir).
-    private var rejim: Bool { ders?.kart.kalip == .rejim }
+    /// `sk_p09_karne_guard` K ile sayılı (öteki derslerin yolu birebir). I-P10b: P10 `ikili` de parasız (plan P10 §3,
+    /// `paraliMi` false; sonuç `netP1x 0` brüt/ücret/net diye basılmaz) — aynı bayrak, `sk_p10_karne_guard` K.
+    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }

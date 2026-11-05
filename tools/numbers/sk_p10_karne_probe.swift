@@ -1,0 +1,88 @@
+// sk_p10_karne_probe — `sk_p10_karne_guard`ın derlediği sınav (I-P10b). Nöbet değildir.
+// Girdi: argv[1] fikstür (Server S-P10-2 `ikiliEki.karne` çıktısı) · argv[2..3] EN/TR Localizable.strings.
+// Çıktı: JSON — saf katmanın (`SKP10KarneSunum`) gerçek cevabı. Kilit saati UTC (sınav cihaz saatinden bağımsız).
+
+import Foundation
+
+@main
+struct Probe {
+    static func ham(_ v: Any) -> SKHamJSON {
+        switch v {
+        case let d as [String: Any]: return .nesne(d.mapValues(ham))
+        case let a as [Any]: return .dizi(a.map(ham))
+        case let s as String: return .metin(s)
+        case let n as NSNumber where CFGetTypeID(n) == CFBooleanGetTypeID(): return .mantik(n.boolValue)
+        case let n as NSNumber: return .sayi(n.doubleValue)
+        default: return .yok
+        }
+    }
+
+    static func hucre(_ h: SKP10KarneSunum.Hucre?) -> Any { h.map { [$0.metin, $0.rol.rawValue] as Any } ?? NSNull() }
+    static func yaz(_ s: String?) -> Any { s.map { $0 as Any } ?? NSNull() }
+
+    static func cevap(_ k: [String: SKHamJSON], _ soz: SKP10KarneSunum.Sozluk) -> [String: Any] {
+        let a = SKP10KarneSunum.kare4(k, soz: soz, tz: TimeZone(identifier: "UTC")!)
+        let b = SKP10KarneSunum.kare5(k, soz: soz)
+        return [
+            "kare4": [
+                "tablo": a.tablo.map { [$0.cift, $0.degerler.map(hucre)] as [Any] },
+                "tabloBos": yaz(a.tabloBos), "turRozeti": a.turRozeti,
+                "defter": a.defter.map { [$0.saat, $0.cift, hucre($0.deger), hucre($0.sonuc), $0.void] as [Any] },
+                "defterBos": yaz(a.defterBos), "voidNotu": yaz(a.voidNotu),
+                "isabetOrani": hucre(a.isabetOrani), "ortFark": hucre(a.ortFark), "void": hucre(a.void),
+            ] as [String: Any],
+            "kare5": [
+                "bitti": b.bitti, "puanlanan": hucre(b.puanlanan), "isabet": hucre(b.isabet), "tembel": hucre(b.tembel),
+                "ortFark": hucre(b.ortFark), "kisaUzaklik": hucre(b.kisaUzaklik), "kazandi": hucre(b.kazandi),
+                "rozet": hucre(b.rozet), "satir": yaz(b.satir),
+            ] as [String: Any],
+            "tahminVar": SKP10KarneSunum.tahminVar(k),
+        ]
+    }
+
+    static func main() throws {
+        let f = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [String: Any]
+        var c: [String: Any] = [:]
+        for (d, i) in [("en", 2), ("tr", 3)] {
+            let t = NSDictionary(contentsOfFile: CommandLine.arguments[i]) as? [String: String] ?? [:]
+            // Anahtar yoksa: varsayılan boşsa anahtarın kendisi (`localizedString` davranışı), değilse «?» + varsayılan.
+            let soz = SKP10KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? ($1.isEmpty ? $0 : "?" + $1) })
+            c[d] = (f["durumlar"] as! [[String: Any]]).map { v -> Any in
+                guard case .nesne(let k) = ham(v["karne"]!) else { return NSNull() }
+                var r = cevap(k, soz)
+                r["ad"] = v["ad"] as! String
+                return r
+            }
+        }
+        // Eksik / bozuk alan: sayı olmayan değer «—», tanınmayan rozet satırsız; uydurma yok.
+        let soz = SKP10KarneSunum.Sozluk(dil: .en, t: { $1 })
+        let bozuk: [String: SKHamJSON] = [
+            "tur": .nesne(["olculen": .metin("5"), "boyu": .sayi(5), "isabet": .sayi(2), "rozet": .metin("??"),
+                           "tahminler": .dizi([.nesne(["n": .sayi(1), "kilitMs": .sayi(0), "a": .metin("BTC"), "b": .metin("ETH"),
+                                                       "st": .metin("olculdu"), "tahmin": .metin("x"), "isabet": .metin("evet")]),
+                                               .nesne(["n": .sayi(2), "a": .metin("BTC")])])]),
+            "ders": .nesne(["tablo": .dizi([.nesne(["a": .metin("BTC"), "b": .metin("ETH"), "r15": .metin("0.9")]), .nesne(["a": .sayi(1)])]),
+                            "isabetOrani": .metin("1"), "void": .yok]),
+        ]
+        c["bozuk"] = cevap(bozuk, soz)
+        // Süre satırı: anahtar / şablon / sayı biri yoksa satır yok (katalogda varmış gibi bir sözlükle de sınanır).
+        let sat: [String: SKHamJSON] = ["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([
+            "p1": .nesne(["tur": .metin("sayi"), "deger": .sayi(2), "ondalik": .sayi(0)]),
+            "p2": .nesne(["tur": .metin("sayi"), "deger": .sayi(14), "ondalik": .sayi(0)])])]
+        let katalog = SKP10KarneSunum.Sozluk(dil: .en, t: { $0 == "sk.train.p10.sure.kapandi" ? "Closed %@ · %@" : $1 })
+        let katalogYok = SKP10KarneSunum.Sozluk(dil: .en, t: { $1.isEmpty ? $0 : $1 })
+        c["sure"] = [
+            "tam": yaz(SKP10KarneSunum.sureSatiri(sat, soz: katalog)),
+            "katalogYok": yaz(SKP10KarneSunum.sureSatiri(sat, soz: katalogYok)),
+            "anahtarBaska": yaz(SKP10KarneSunum.sureSatiri(["anahtar": .metin("train:p09.sure.kapandi"), "degerler": sat["degerler"]!], soz: katalog)),
+            "sayiYok": yaz(SKP10KarneSunum.sureSatiri(["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([:])], soz: katalog)),
+        ]
+        c["tahminVarNil"] = SKP10KarneSunum.tahminVar(nil)
+        // Sınır biçimleri (pilot `rS` · `dec` · `pc0`): sıfıra yuvarlanan işaretsiz, tam yarım sıfırdan uzağa.
+        let ornek: [Double] = [0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995]
+        c["bicim"] = ["en": ornek.map { SKP10KarneSunum.r($0, .en) }, "tr": ornek.map { SKP10KarneSunum.r($0, .tr) },
+                      "ondalikTr": ornek.map { SKP10KarneSunum.ondalik($0, .tr) }]
+        let out = try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys])
+        FileHandle.standardOutput.write(out)
+    }
+}

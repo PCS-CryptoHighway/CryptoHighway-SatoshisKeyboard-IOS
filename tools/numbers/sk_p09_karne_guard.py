@@ -310,7 +310,8 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
     if not kare3 or not karne_kural or "return Hucre(metin: metin, rol: sonucRolu(st, dogru))" not in k9:
         yasa["K"].append("AÇIK-2: karne sonuç rengi kare 3 ile aynı eşleme değil (renk = doğruluk)")
     # SKKarne: tek bayrak, dört kullanım yeri; öteki derslerin satırları bayrağın `!rejim` dalında birebir.
-    if ka.count(".rejim") != 1 or "private var rejim: Bool { ders?.kart.kalip == .rejim }" not in ka:
+    # I-P10b: P10 `ikili` de parasız — aynı bayrak (`sk_p10_karne_guard` K); `.rejim` yine tek yerde.
+    if ka.count(".rejim") != 1 or "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }" not in ka:
         yasa["K"].append(f"SKKarne: `rejim` bayrağı tek yerde değil (`.rejim` {ka.count('.rejim')} kez)")
     if ka.count("!rejim") != 3 or ka.count("rejim ? nil :") != 1:
         yasa["K"].append(f"SKKarne: bayrak kullanımı `!rejim` {ka.count('!rejim')} (3) · `rejim ? nil :` {ka.count('rejim ? nil :')} (1) değil")
@@ -325,10 +326,13 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
                      r"if let puan = gecerliKarne\?\[\"puan\"\]\?\.sayi, puan\.isFinite \{.*?if let gold = sefer\.odul\?\.gold \{\s*HStack \{\s*"
                      r"Spacer\(minLength: 0\)\s*SKParaCipi\(deger: \"\+\\\(gold\)\", birim: \.gold\)\s*\}\s*\}\s*\}", sb, re.S):
         yasa["K"].append("SKKarne: sefer bölümü (CAMPAIGN · NET · puan · gold) öteki derslerde birebir değil ya da rejimde çiziliyor")
-    if "if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {\n            SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)" not in oy:
+    # I-P10b: koşula P10 ikili dalı eklendi (`sk_p10_karne_guard` K); P09 ve öteki derslerin koşulu birebir.
+    if not re.search(r"if sefer\.durum != \.acik \|\| durum\.sonKapananTur != nil \|\| \(ders\.kart\.kalip == \.rejim && SKP09KarneSunum\.okumaVar\(sefer\.araKarne\)\)\s*"
+                     r"\|\| \(ders\.kart\.kalip == \.ikili && SKP10KarneSunum\.tahminVar\(sefer\.araKarne\)\) \{\s*SKKarne\(sefer: sefer, tur: durum\.sonKapananTur, ders: ders\)", oy):
         yasa["K"].append("SKDersOynatici: rejimde sefer sürerken karne okuma varken çizilmiyor (d1 Z1) ya da öteki derslerin koşulu değişti")
     # I-P09c d2: tanınmayan kalıp önce «güncelle» sözünü alır; rejim/öteki dersler dalı birebir.
     if not re.search(r'SKPiyasaBirincilTus\(metin: !ders\.kart\.kalip\.oynanirMi \? SKTrainDurumSozu\.guncelle\s*: ders\.kart\.kalip == \.rejim\s*\? AppLocale\.t\("sk\.train\.p09\.yenidenOku", value: "READ THE MARKET AGAIN"\)\s*'
+                     r': ders\.kart\.kalip == \.ikili\s*\? AppLocale\.t\("sk\.train\.p10\.sonrakiTur", value: "NEXT ROUND"\)\s*'
                      r': AppLocale\.t\("sk\.train\.eylem\.yeniSefer", value: "START A NEW CAMPAIGN"\),', oy):
         yasa["K"].append("SKDersOynatici: yeni sefer tuşu rejimde `p09.yenidenOku` değil ya da öteki derslerde START A NEW CAMPAIGN değil")
     if oy.count(".rejim") != 2:

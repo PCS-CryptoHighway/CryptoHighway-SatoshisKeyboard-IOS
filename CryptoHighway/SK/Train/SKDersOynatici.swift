@@ -485,7 +485,9 @@ struct SKDersOynatici: View {
         // I-P09b (orkestra onayı): P09 rejimde sefer = 1 tur — sefer sürerken kapanan tur yoktur; tur karnesi (kare 4,
         // rozet AÇIK) sunucunun `araKarne`sinden çizilir, d1 Z1: yalnız seferde okuma varken (pilot kilit ekranının
         // altında boş karne yok). Öteki dersler birebir.
-        if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne)) {
+        // I-P10b: P10 ikili de sefer = 1 tur — karne (tablo · defter · tur karnesi) seferde en az bir tahmin varken.
+        if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne))
+            || (ders.kart.kalip == .ikili && SKP10KarneSunum.tahminVar(sefer.araKarne)) {
             SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
                 .transition(.opacity)
         }
@@ -497,6 +499,9 @@ struct SKDersOynatici: View {
             SKPiyasaBirincilTus(metin: !ders.kart.kalip.oynanirMi ? SKTrainDurumSozu.guncelle
                                     : ders.kart.kalip == .rejim
                                     ? AppLocale.t("sk.train.p09.yenidenOku", value: "READ THE MARKET AGAIN")
+                                    // I-P10b (KARAR 147): P10 biten seferden yeni sefer pilot kare 5 sözüyle (NEXT ROUND).
+                                    : ders.kart.kalip == .ikili
+                                    ? AppLocale.t("sk.train.p10.sonrakiTur", value: "NEXT ROUND")
                                     : AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
                                 acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,
                                 sebep: ders.kart.kalip.oynanirMi ? ertesiGun : nil,

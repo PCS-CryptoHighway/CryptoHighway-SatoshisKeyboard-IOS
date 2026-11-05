@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""P10 KARNE NÖBETİ — iOS I-P10b (P10-PLAN §3 · kare 4 tablo + defter + kare 5 tur karnesi + NEXT ROUND)
+
+═══ NEDEN ═════════════════════════════════════════════════════════════════
+ P10 karnesinin her satırı saf sunum katmanında (`SKP10Karnesi.swift` › `SKP10KarneSunum`, P10-SAF:BAS…SON) kurulur.
+ Bu nöbet onu DAVRANIŞLA kanıtlar: blok, defter sınavının çekirdek kümesiyle swiftc'de probe ile derlenir; girdi Server
+ S-P10-2 kalıbının KENDİ karnesidir (`sk_p10_karne_fikstur.json`: `ikiliEki.karne`, tahminler kalıbın akışıyla gerçek
+ Binance 1d vektöründen — boş · süren (bekleyen tahminli) · VOID · kazanılan · berabere · TERS tahminli · süresi dolan ·
+ isabetsiz biten · 8 tahminli uzun defter);
+ beklenen pilot `renderK4` / `renderK5` (P10-Y014 :599-640) kuralının BAĞIMSIZ Python kâhini (EN, 9 durum; sözler Server
+ kataloğundan) + ELLE yazılmış TR tablosu.
+
+═══ YASALAR ═══════════════════════════════════════════════════════════════
+  D  DAVRANIŞ (swiftc) — tablo PAIR · 15 · 30 · 90 · 120 · AVG (pilot `rS`, ORT veri; en yeni 6 satır üstte; boşsa satır) ·
+     defter saat · çift · `tahmin → ölçüm` · HIT kazanç / MISS zarar / VOID soluk / bekleyen «—» (en yeni 6) + VOID
+     dipnotu · rozet `ölçülen/boyu` · HIT RATE (pilot `pc0`) · AVERAGE GAP · VOID · kare 5 SCORED · YOUR HITS (isabet 0
+     iken kazanç rengi yok) · LAZY HITS · AVERAGE GAP · 15 DAYS VS AVERAGE · ROUND WON YES kazanç / NO zarar (yalnız tur
+     bitince; eşitlik NO) · bitmeden boş hâl (n = sunucunun `boyu`) · SÜRESİ DOLDU rozeti + sebep satırı · bozuk alan «—».
+  K  KABLO — `SKKalipKarnesi` `case "P10"` → `SKP10Karnesi(karne:gold:)` · `varMi` P10 · `SKKarne` parasız bayrağı
+     `ikili`yi taşır (brüt/ücret/net · CAMPAIGN · NET · VIRTUAL $ yok) · `SKDersOynatici` sefer sürerken karne yalnız
+     tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 2, SKKarne'de
+     tam 1 · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61; tek istisna oranın % birimine
+     çevrilmesi `$0 * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
+     rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6).
+  S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de ve Server `train` kataloğunda (iOS'ta doğan yok, A4).
+  R  SUNUCU — `IkiliTurKarnesi` / `IkiliTabloSatiri` alanları · `ikiliEki.karne` `tur {…, tahminler}` · `ders {tablo,
+     tahminSayisi, isabetOrani, ortFark, void, cumle}` · `kazandi: isabet > tembel` · süre dalı `train:p10.sure.kapandi`.
+  V1 VAKUM — kaynaklar okunur, bloklar bulunur, swiftc koşar, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
+Koşum: python3 tools/numbers/sk_p10_karne_guard.py · Mutasyon: `sk_p10_karne_mutasyon.py`.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+BURASI = Path(__file__).resolve().parent
+sys.path.insert(0, str(BURASI.parent / "ortak"))
+sys.path.insert(0, str(BURASI))
+from sunucu_kok import ortak_kok  # noqa: E402
+import sk_defter_sunum_534_guard as DEFTER  # noqa: E402  (aynı `SK_TRAIN_KOK`; çekirdek kümesi + kesim)
+
+KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+TRAIN = UYG / "SK/Train"
+KARNE10 = TRAIN / "SKP10Karnesi.swift"
+KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
+KARNE = TRAIN / "SKKarne.swift"
+OYNATICI = TRAIN / "SKDersOynatici.swift"
+MODELLER = TRAIN / "SKTrainModelleri.swift"
+PROBE = BURASI / "sk_p10_karne_probe.swift"
+FIKSTUR = next(p for p in (KOK / "tools/numbers/sk_p10_karne_fikstur.json", BURASI / "sk_p10_karne_fikstur.json") if p.is_file())
+STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+YASALAR = ("D", "K", "S", "R", "V1")
+DURUMLAR = {"bos", "ara", "void", "kazanan", "berabere", "ters", "sure", "sifir", "uzun"}
+SUTUNLAR = ("r15", "r30", "r90", "r120", "ort")
+
+# ── TR elle (sayılar fikstürden elle okundu, virgül ondalık; sözler Onay 220 TR baytları).
+TR_ELLE = {
+    "kazanan": {
+        "kare4.turRozeti": "5/5",
+        "kare4.tablo[0]": ["BTC · SOL", [["+0,92", "metin"], ["+0,92", "metin"], ["+0,95", "metin"], ["+0,97", "metin"], ["+0,94", "veri"]]],
+        "kare4.isabetOrani": ["%100", "metin"],
+        "kare4.ortFark": ["0,21", "metin"],
+        "kare5.ortFark": ["0,21", "metin"],
+        "kare5.kisaUzaklik": ["0,20", "metin"],
+        "kare5.kazandi": ["EVET · tembel seçimi geçtin", "kazanc"],
+    },
+    "berabere": {
+        "kare4.isabetOrani": ["%80", "metin"],
+        "kare5.isabet": ["3", "kazanc"],
+        "kare5.tembel": ["3", "vurgu"],
+        "kare5.kazandi": ["HAYIR · tembel seçimin üstünde değil", "zarar"],
+    },
+    "ters": {
+        "kare4.isabetOrani": ["%73", "metin"],
+        "kare4.defter[4]": ["09:07", "BTC · JUP", ["-0,70 → +0,87", "metin"], ["ISKA", "zarar"], False],
+    },
+    "ara": {
+        "kare4.defter[0]": ["11:21", "SOL · JUP", ["+0,50 → —", "metin"], ["—", "soluk"], False],
+        "kare5.satir": "Henüz biten tur yok. Ödül 5 ölçülen tahminden sonra gelir.",
+    },
+    "void": {
+        "kare4.defter[0]": ["12:28", "BTC · JUP", ["—", "soluk"], ["VOID · VERİ YOK", "soluk"], True],
+        "kare4.voidNotu": "VOID: bir coin için günlük mum serisi gelmedi, ölçüm yapılmadı. Puan yok.",
+    },
+    "sure": {
+        "kare5.rozet": ["SÜRESİ DOLDU", "soluk"],
+        "kare5.satir": "Tur 2/5 ölçülen tahminle kapandı: 14 gündür yeni tahmin yok. Daily Streak vermez.",
+    },
+}
+
+
+def yorumsuz(t: str) -> str:
+    return "\n".join(re.sub(r"(^|\s)//.*$", "", s) for s in t.splitlines())
+
+
+def dizesiz(t: str) -> str:
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', t)
+
+
+def blok(k: str, ad: str) -> str | None:
+    m = re.search(r"// " + ad + r":BAS\n(.*?)// " + ad + r":SON", k, re.S)
+    return m.group(1) if m else None
+
+
+def oku(p: Path, yasa: dict[str, list[str]]) -> str:
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"{p.name} okunamadı: {e}")
+        return ""
+
+
+def katalog(kok: Path, dil: str) -> dict[str, str]:
+    d = json.loads((kok / f"src/content/sk/i18n/{dil}/train.json").read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+
+    def yuru(o, on):
+        for a, b in o.items():
+            if isinstance(b, dict):
+                yuru(b, on + a + ".")
+            else:
+                out[on + a] = b
+    yuru(d, "")
+    return out
+
+
+# ── Kâhin (pilot P10-Y014 `rS` · `dec` · `pc0` · `hhmm` · `renderK4` · `renderK5`; KESİN değer, yarım sıfırdan uzağa).
+def q(x: float, hane: int) -> Decimal:
+    return abs(Decimal(x)).quantize(Decimal(1).scaleb(-hane), rounding=ROUND_HALF_UP)
+
+
+def rS(x) -> str:
+    if not isinstance(x, (int, float)) or isinstance(x, bool):
+        return "—"
+    a = q(x, 2)
+    return ("" if a == 0 else "+" if x > 0 else "-") + f"{a:.2f}"
+
+
+def dec(x) -> str:
+    if not isinstance(x, (int, float)) or isinstance(x, bool):
+        return "—"
+    a = q(x, 2)
+    return ("-" if x < 0 and a != 0 else "") + f"{a:.2f}"
+
+
+def kahin(k: dict, en: dict[str, str]) -> dict:
+    t, d = k.get("tur", {}), k.get("ders", {})
+    satir = [[f"{z['a']} · {z['b']}", [[rS(z.get(s)), "veri" if s == "ort" else "metin"] for s in SUTUNLAR]] for z in d.get("tablo", [])]
+    tablo = list(reversed(satir[-6:]))
+    xs = sorted(t.get("tahminler", []), key=lambda x: (-x["kilitMs"], -x["n"]))[:6]
+    defter = []
+    for x in xs:
+        saat = datetime.fromtimestamp(x["kilitMs"] / 1000, timezone.utc).strftime("%H:%M")
+        cift = f"{x['a']} · {x['b']}"
+        if x["st"] == "void":
+            defter.append([saat, cift, ["—", "soluk"], [en["p10.void"], "soluk"], True])
+            continue
+        olcum = x.get("olcum") or {}
+        isb = x.get("isabet")
+        sonuc = [en["p10.isabet"], "kazanc"] if isb is True else [en["p10.iska"], "zarar"] if isb is False else ["—", "soluk"]
+        defter.append([saat, cift, [rS(x.get("tahmin")) + " → " + rS(olcum.get("ort")), "metin"], sonuc, False])
+    oran = d.get("isabetOrani")
+    of = d.get("ortFark")
+    kare4 = {
+        "tablo": tablo, "tabloBos": None if tablo else en["p10.tablo.bos"],
+        "turRozeti": f"{t['olculen']}/{t['boyu']}",
+        "defter": defter, "defterBos": None if defter else en["p10.defter.bos"],
+        "voidNotu": en["p10.voidAciklama"] if any(r[4] for r in defter) else None,
+        "isabetOrani": ["—", "soluk"] if oran is None else [f"{Decimal(oran * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)}%", "metin"],
+        "ortFark": ["—", "soluk"] if of is None else [dec(of), "metin"],
+        "void": [str(d["void"]), "soluk"],
+    }
+    bitti = t["boyu"] > 0 and t["olculen"] >= t["boyu"]
+    sure = t.get("rozet") == "SURESI_DOLDU"
+    bos = ["—", "soluk"]
+    if sure:
+        sa = t["sureSatiri"]["degerler"]
+        satir5 = en["p10.sure.kapandi"].replace("{{p1}}", str(sa["p1"]["deger"])).replace("{{p2}}", str(sa["p2"]["deger"]))
+    elif bitti:
+        satir5 = None
+    else:
+        satir5 = en["p10.karne.bos"].replace("{{p1}}", str(t["boyu"]))
+    kare5 = {
+        "bitti": bitti,
+        "puanlanan": [str(t["olculen"]), "metin"] if bitti else bos,
+        "isabet": [str(t["isabet"]), "kazanc" if t["isabet"] > 0 else "metin"] if bitti else bos,
+        "tembel": [str(t["tembel"]), "vurgu"] if bitti else bos,
+        "ortFark": [dec(t["ortFark"]), "metin"] if bitti else bos,
+        "kisaUzaklik": [dec(t["kisaUzaklik"]), "metin"] if bitti else bos,
+        "kazandi": ([en["p10.karne.evet"], "kazanc"] if t["kazandi"] else [en["p10.karne.hayir"], "zarar"]) if bitti else None,
+        "rozet": [en["durum.suresiDoldu"], "soluk"] if sure else None,
+        "satir": satir5,
+    }
+    return {"kare4": kare4, "kare5": kare5, "tahminVar": bool(t.get("tahminler"))}
+
+
+def yol(o, y: str):
+    for p in re.findall(r"[^.\[\]]+|\[\d+\]", y):
+        o = o[int(p[1:-1])] if p.startswith("[") else o[p]
+    return o
+
+
+def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> int:
+    saf = blok(k10, "P10-SAF")
+    if saf is None:
+        yasa["V1"].append("P10-SAF (SKP10Karnesi) bloğu yok")
+        return 0
+    if re.search(r"\b(Color|View|SwiftUI|CGFloat|AppLocale)\b", yorumsuz(saf)):
+        yasa["K"].append("P10-SAF bloğu Foundation dışı tür taşıyor (Color/View/CGFloat/AppLocale)")
+    kd: dict[str, list[str]] = {"V1": []}
+    kesim = DEFTER.kesim_dosyasi(kd)
+    if kesim is None:
+        yasa["V1"] += kd["V1"]
+        return 0
+    with tempfile.TemporaryDirectory(prefix="sk-p10b-") as d:
+        (Path(d) / "kesim.swift").write_text(kesim, encoding="utf-8")
+        (Path(d) / "saf.swift").write_text("import Foundation\n" + saf, encoding="utf-8")
+        cikti = Path(d) / "p"
+        kaynaklar = [Path(d) / "kesim.swift", DEFTER.SUNUM, *DEFTER.CEKIRDEK, Path(d) / "saf.swift", PROBE]
+        try:
+            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", *map(str, kaynaklar), "-o", str(cikti)],
+                               capture_output=True, text=True, env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşmadı: {e}")
+            return 0
+        if r.returncode != 0:
+            hata = [l for l in r.stderr.splitlines() if "error:" in l] or [r.stderr[-400:]]
+            yasa["D"].append("probe derlenmedi: " + " | ".join(h[-220:] for h in hata[:3]))
+            return 0
+        k = subprocess.run([str(cikti), str(FIKSTUR), str(STRINGS["en"]), str(STRINGS["tr"])], capture_output=True, text=True, timeout=60)
+        if k.returncode != 0:
+            yasa["D"].append("probe çöktü: " + k.stderr[-600:])
+            return 0
+        g = json.loads(k.stdout)
+    vaka = 0
+
+    def esit(ad: str, beklenen, gercek) -> None:
+        nonlocal vaka
+        vaka += 1
+        if beklenen != gercek:
+            yasa["D"].append(f"{ad}: beklenen {json.dumps(beklenen, ensure_ascii=False)[:240]} · gerçek {json.dumps(gercek, ensure_ascii=False)[:240]}")
+
+    f = json.loads(FIKSTUR.read_text(encoding="utf-8"))
+    durumlar = f["durumlar"]
+    esit("fikstür durum kümesi", DURUMLAR, {x["ad"] for x in durumlar})
+    turlar = [x["karne"]["tur"] for x in durumlar]
+    esit("fikstür kazanılan ve kazanılmayan biten turu taşır", {True, False},
+         {t["kazandi"] for t in turlar if t["olculen"] >= t["boyu"]})
+    esit("fikstür eşitliği taşır (isabet = tembel, biten tur)", True, any(t["isabet"] == t["tembel"] and t["olculen"] >= t["boyu"] for t in turlar))
+    sts = {x["st"] for t in turlar for x in t["tahminler"]}
+    esit("fikstür üç tahmin durumunu taşır", {"bekliyor", "olculdu", "void"}, sts)
+    esit("fikstür TERS tahmin bölgesini taşır", True, any(x.get("tahminBolge") == "TERS" for t in turlar for x in t["tahminler"]))
+    esit("fikstür isabetsiz biten turu taşır (YOUR HITS 0 kazanç rengi almaz)", True, any(t["isabet"] == 0 and t["olculen"] >= t["boyu"] for t in turlar))
+    esit("fikstür 6'dan uzun defteri taşır (en yeni 6)", True, any(len(t["tahminler"]) > 6 for t in turlar))
+    esit("fikstür 6'dan uzun tabloyu taşır (en yeni 6)", True, any(len(x["karne"]["ders"]["tablo"]) > 6 for x in durumlar))
+    for x in durumlar:
+        ad = x["ad"]
+        b = kahin(x["karne"], en_kat)
+        gx = next((y for y in g["en"] if y["ad"] == ad), None)
+        if gx is None:
+            yasa["D"].append(f"{ad}: probe cevabı yok")
+            continue
+        for bol in ("kare4", "kare5"):
+            for alan, v in b[bol].items():
+                esit(f"EN {ad} {bol}.{alan}", v, gx[bol][alan])
+        esit(f"EN {ad} tahminVar", b["tahminVar"], gx["tahminVar"])
+    for ad, alanlar in TR_ELLE.items():
+        gx = next((y for y in g["tr"] if y["ad"] == ad), None)
+        for y, v in alanlar.items():
+            try:
+                esit(f"TR {ad} {y}", v, yol(gx, y))
+            except (KeyError, IndexError, TypeError):
+                yasa["D"].append(f"TR {ad} {y}: probe cevabında yok")
+    bz = g["bozuk"]
+    esit("bozuk: tablonun bozuk satırı düşer, sayı olmayan r «—»", [["BTC · ETH", [["—", "metin"], ["—", "metin"], ["—", "metin"], ["—", "metin"], ["—", "veri"]]]], bz["kare4"]["tablo"])
+    esit("bozuk: tahmin sayısı metin → «—», isabet bozuk → «—»", [["00:00", "BTC · ETH", ["— → —", "metin"], ["—", "soluk"], False]], bz["kare4"]["defter"])
+    esit("bozuk: ölçülen metin → rozet «—» · oran metin → «—» · void yok → «—»",
+         ["—", ["—", "soluk"], ["—", "soluk"]], [bz["kare4"]["turRozeti"], bz["kare4"]["isabetOrani"], bz["kare4"]["void"]])
+    esit("bozuk: bitmedi, tanınmayan rozet satırsız değil boş hâl", [False, None], [bz["kare5"]["bitti"], bz["kare5"]["rozet"]])
+    esit("süre satırı: tam · katalog yok · başka anahtar · sayı yok", {"tam": "Closed 2 · 14", "katalogYok": None, "anahtarBaska": None, "sayiYok": None}, g["sure"])
+    esit("tahminVar(nil)", False, g["tahminVarNil"])
+    esit("biçim EN (rS)", [rS(v) for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["en"])
+    esit("biçim TR (rS)", [rS(v).replace(".", ",") for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["tr"])
+    esit("biçim TR (dec)", [dec(v).replace(".", ",") for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["ondalikTr"])
+    esit("sıfıra yuvarlanan işaretsiz (0.004 → 0.00)", "0.00", g["bicim"]["en"][0])
+    return vaka
+
+
+def kablo(yasa: dict[str, list[str]], k10: str) -> None:
+    kk = yorumsuz(oku(KALIP_KARNE, yasa))
+    ka = yorumsuz(oku(KARNE, yasa))
+    oy = yorumsuz(oku(OYNATICI, yasa))
+    mk = yorumsuz(oku(MODELLER, yasa))
+    k10k = yorumsuz(k10)
+    if not re.search(r'case "P10":\s*SKP10Karnesi\(karne: karne, gold: odulGold\)', kk):
+        yasa["K"].append('SKKalipKarnesi `case "P10"` → SKP10Karnesi(karne:gold:) yok')
+    if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P10"[^\]]*\]\.contains\(dersId\) \}', kk):
+        yasa["K"].append("SKKalipKarnesi.varMi P10 taşımıyor (karne bölümü çizilmez)")
+    if "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }" not in ka or ka.count(".ikili") != 1:
+        yasa["K"].append(f"SKKarne: parasız bayrak `ikili`yi taşımıyor (`.ikili` {ka.count('.ikili')} kez; P10 brüt/ücret/net $0.00 riski)")
+    if not re.search(r"\|\| \(ders\.kart\.kalip == \.ikili && SKP10KarneSunum\.tahminVar\(sefer\.araKarne\)\) \{\s*SKKarne\(", oy):
+        yasa["K"].append("SKDersOynatici: P10 sefer sürerken karne tahmin varken çizilmiyor")
+    if not re.search(r': ders\.kart\.kalip == \.ikili\s*\? AppLocale\.t\("sk\.train\.p10\.sonrakiTur", value: "NEXT ROUND"\)', oy):
+        yasa["K"].append("SKDersOynatici: P10 biten seferde tuş `p10.sonrakiTur` (NEXT ROUND, KARAR 147) değil")
+    if oy.count(".ikili") != 2:
+        yasa["K"].append(f"SKDersOynatici: `.ikili` {oy.count('.ikili')} kez (onaylı iki dal = 2)")
+    if "case .ikili: return false" not in mk or not re.search(r"if ders\.kart\.kalip\.paraliMi \{\s*SKDefter\(", oy):
+        yasa["K"].append("P10 `paraliMi` false değil ya da defter kartı kapısı yok (plan: SKDefter/para satırı yok)")
+    saf = dizesiz(yorumsuz(blok(k10, "P10-SAF") or ""))
+    istisna = saf.count("$0 * 100")
+    if istisna != 1:
+        yasa["K"].append(f"oranın % birimine çevrimi tek yerde değil (`$0 * 100` {istisna} kez)")
+    if saf.count("ms / 1_000") != 1:
+        yasa["K"].append(f"kilit anının ms → sn çevrimi tek yerde değil (`ms / 1_000` {saf.count('ms / 1_000')} kez)")
+    # İki birim çevrimi dışında (oran → %, ms → sn) işlem yok.
+    if re.search(r"[\w)\]]\s*[/*]\s*[\w(]|[\w)\]]\s+-\s+[\w(]|\.reduce\(|\.filter\(|\.count\b|\+=", saf.replace("$0 * 100", "$0").replace("ms / 1_000", "ms")):
+        yasa["K"].append("saf blokta aritmetik/sayma var (KARAR 61: sayılar karneden, istemci yalnız biçimler)")
+    gor = k10k[k10k.find("struct SKP10Karnesi"):]
+    # KARAR 148: ödül kazanılan ve kaybedilen turda aynı — gold çipi `kazandi`ye bağlanmaz.
+    if not re.search(r'if let gold \{\s*HStack \{\s*Spacer\(minLength: 0\)\s*SKParaCipi\(deger: "\+\\\(gold\)", birim: \.gold\)', gor) \
+            or re.search(r"kazandi[^\n]*gold|gold[^\n]*kazandi", gor):
+        yasa["K"].append("ödül çipi `kazandi`ye bağlı ya da yok (KARAR 148: kazanılan ve kaybedilen turda aynı)")
+    if gor.count(".accessibilityElement(children: .combine)") < 4:
+        yasa["K"].append("tablo/defter/büyük değer satırı tek VoiceOver öğesi değil")
+    if "normalizeWidth(44)" not in gor:
+        yasa["K"].append("tablo ölçüm sütunu 44 pt değil (pilot NOT-6: 6 sütun × 44 px, 375'te sığar)")
+    if gor.count("buyukHarf(.dil)") < 2:
+        yasa["K"].append("rozet uygulama diliyle büyümüyor")
+    if re.search(r"[✓✗✔✕]", k10k):
+        yasa["K"].append("ham ✓/✗ glifi (RDL: sonuç sözcükle)")
+    if re.search(r'(metin|verbatim): "(VOID|HIT|MISS|YES|NO)', k10k):
+        yasa["K"].append("gömülü sonuç sözü (katalog anahtarı yerine)")
+
+
+def strings(p: Path) -> dict[str, str]:
+    return dict(re.findall(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', p.read_text(encoding="utf-8"), re.M))
+
+
+def sozluk(yasa: dict[str, list[str]], k10: str, kok: Path | None) -> int:
+    en, tr = strings(STRINGS["en"]), strings(STRINGS["tr"])
+    oyn = oku(OYNATICI, yasa)
+    anahtarlar = set(re.findall(r'"(sk\.train\.[A-Za-z0-9.]+)"', k10)) | {"sk.train.p10.sonrakiTur"}
+    if "sk.train.p10.sonrakiTur" not in oyn:
+        yasa["S"].append("sk.train.p10.sonrakiTur oynatıcıda yok")
+    for a in sorted(anahtarlar):
+        if a not in en or a not in tr:
+            yasa["S"].append(f"{a} EN/TR'de yok")
+    if kok is None:
+        yasa["V1"].append("Server kökü çözülmedi")
+        return len(anahtarlar)
+    ke, kt = katalog(kok, "en"), katalog(kok, "tr")
+    for a in sorted(anahtarlar):
+        s = a[len("sk.train."):]
+        if s not in ke or s not in kt:
+            yasa["S"].append(f"{a} Server `train` kataloğunda yok (iOS'ta doğan anahtar, A4)")
+        elif "{{" not in ke[s] and (en.get(a) != ke[s] or tr.get(a) != kt[s]):
+            yasa["S"].append(f"{a} aynası Server kataloğundan farklı")
+    return len(anahtarlar)
+
+
+def sunucu(yasa: dict[str, list[str]], kok: Path | None) -> None:
+    if kok is None:
+        yasa["V1"].append("Server kökü çözülmedi")
+        return
+    ik = oku(kok / "src/features/sk-train/kalip/ikili.ts", yasa)
+    kay = oku(kok / "src/features/sk-train/kalip.kayit.ts", yasa)
+    if not (ik and kay):
+        return
+    tk = re.search(r"export interface IkiliTurKarnesi \{.*?\n\}", ik, re.S)
+    tks = tk.group(0) if tk else ""
+    for a in ("olculen: number", "boyu: number", "isabet: number", "tembel: number", "kazandi: boolean",
+              "ortFark: number | null", "kisaUzaklik: number | null", "void: number"):
+        if a not in tks:
+            yasa["R"].append(f"IkiliTurKarnesi `{a}` yok")
+    ts = re.search(r"export interface IkiliTabloSatiri \{.*?\n\}", ik, re.S)
+    tss = ts.group(0) if ts else ""
+    for a in ("a: string", "b: string", *(f"{s}: number" for s in SUTUNLAR), "pencereMs: number"):
+        if a not in tss:
+            yasa["R"].append(f"IkiliTabloSatiri `{a}` yok")
+    if "kazandi: isabet > tembel," not in ik:
+        yasa["R"].append("`kazandi` = isabet > tembel değil (eşitlik kazanmaz, D5-5)")
+    if "son.delete(`${x.a}·${x.b}`) // satır sırası = son ölçümün sırası" not in ik:
+        yasa["R"].append("tablo satır sırası son ölçüm sırası değil (istemci en yeni 6'yı sondan alır)")
+    m = re.search(r"const ikiliEki: KalipEki = \{.*?\n\};", kay, re.S)
+    ek = m.group(0) if m else ""
+    for a in ("const turBolumu = { ...tur, tahminler: ikiliGorunurDurum(sb, { durumVerisi: { tahminler: turX } }).tahminler };",
+              "rozet: 'SURESI_DOLDU', sureSatiri: { anahtar: 'train:p10.sure.kapandi', degerler: { p1: sayi(tur.olculen), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } }",
+              "tablo: ikiliTablosu(tumu),", "tahminSayisi: olc.length,",
+              "isabetOrani: olc.length ? olc.filter((x) => tahminSonucu(sb, x).isabet).length / olc.length : null,",
+              "void: tumu.filter((x) => x.st === 'void').length,",
+              "cumle: kapandi ? ikiliCumleleri(", "dersTurlariGerekir: true,"):
+        if a not in ek:
+            yasa["R"].append(f"ikiliEki.karne `{a[:70]}` yok")
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
+    kok = ortak_kok()
+    k10 = oku(KARNE10, yasa)
+    en_kat = katalog(kok, "en") if kok else {}
+    vaka = davranis(yasa, k10, en_kat) if (k10 and en_kat) else 0
+    if not en_kat:
+        yasa["V1"].append("Server kataloğu okunamadı (kâhinin EN sözleri)")
+    if k10:
+        kablo(yasa, k10)
+    n = sozluk(yasa, k10, kok)
+    sunucu(yasa, kok)
+    if yasa["V1"]:
+        print("⚪ ÖLÇÜLEMEDİ — sk_p10_karne:\n  " + "\n  ".join(yasa["V1"]))
+        return 2
+    kirmizi = [(y, m) for y in YASALAR for m in yasa[y]]
+    if kirmizi:
+        print("🔴 sk_p10_karne:")
+        for y, m in kirmizi[:40]:
+            print(f"  {y}: {m}")
+        return 1
+    print(f"✅ sk_p10_karne: D swiftc {vaka} vaka (pilot kâhini EN 9 durum · TR elle {sum(map(len, TR_ELLE.values()))} · bozuk alan · biçim) · "
+          f"K kablo + parasız bayrak + NEXT ROUND · S {n} anahtar · R Server S-P10-2")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
