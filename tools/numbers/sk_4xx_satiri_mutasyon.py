@@ -36,6 +36,10 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 ·
   M43 K2 · kök satırı `SKM3KokDurumu.istekReddi.metin` OFFLINE metnine kaydı
   M44 K2 · Events EN yedeği ikinci kopyaya döndü (Z7)
   M45 D2 · `birlestir` ret kuralı söküldü — dokuz M3 kökü 4xx'te yine OFFLINE (iniş d1 D1; probe davranışı yakalar)
+  ── sk-m3-sinirli (kök ailesinde 429 ayrı hâl, satır kapılı) ──
+  M46 K2 · kök yoklaması 429 dalı söküldü (429 yine rete) · M47 D2 · `birlestir` sınır kuralı söküldü · M48 D2 · sıra ters
+  M49 K2/D2 · kapı delindi (EN yedek) · M50 K · Train kökü 429'u rete katlar · M51–M53 K2 · Tahta/Kesim/İlerleme 429 dalı söküldü
+  M54 K2 · Piyasa kökü 429'u rete katlar · M55 K2 · kesim sınır satırı tek kaynaktan değil
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -110,12 +114,12 @@ MUTANTLAR = (
     ("M34 SKTahtaHali 4xx dalı söküldü", "CryptoHighway/SK/Servis/SKKulvarTahtasiServisi.swift", IFCHAIN, ""),
     ("M35 kök yoklaması 4xx dalı söküldü", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
      "        case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi\n", ""),
-    ("M36 Piyasa kökü hatadan 4xx söküldü", "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi, .sinirli: return .istekReddi\n", ""),
+    ("M36 Piyasa kökü hatadan 4xx söküldü", "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi: return .istekReddi\n", ""),
     ("M37 İlerleme oku 4xx söküldü", "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift",
      "        } catch APIError.server(let status, _) where (400...499).contains(status) {\n"
-     "            // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429) — OFFLINE yalan (KARAR 97; 4xx-satiri-3).\n"
+     "            // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx) — OFFLINE yalan (KARAR 97; 4xx-satiri-3).\n"
      "            return .istekReddi\n", ""),
-    ("M38 Train kökü OFFLINE'a geri", ISK, "        case .istekReddi, .sinirli: self = .istekReddi\n", "        case .istekReddi, .sinirli: self = .offline\n"),
+    ("M38 Train kökü OFFLINE'a geri", ISK, "        case .istekReddi: self = .istekReddi\n", "        case .istekReddi: self = .offline\n"),
     ("M39 Piyasa istekReddi cümleye döndü", "CryptoHighway/SK/Servis/SKPiyasaServisi.swift",
      '        case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "REQUEST · NOT ACCEPTED")   // BÜYÜK HARF ailesi (Onay 212)\n',
      "        case .istekReddi: return SKIstekReddiSatiri.metin\n"),
@@ -131,6 +135,31 @@ MUTANTLAR = (
      'case .istekReddi:  return (SKIstekReddiSatiri.anahtar, "Invalid request")'),
     ("M45 birlestir ret kuralı söküldü (d1 D1)", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
      "        if parcalar.contains(.istekReddi) { return .istekReddi }\n", ""),
+    # ── sk-m3-sinirli (Onay 213 notu): kök ailesinde 429 ayrı hâl, satır kapılı ──
+    ("M46 kök yoklaması 429 yine rete katlanır", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        case .failure(APIError.server(let status, _)) where status == 429: return .sinirli\n", ""),
+    ("M47 birlestir sınır kuralı söküldü (D2: 429 köklerde OFFLINE)", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        if parcalar.contains(.sinirli) { return .sinirli }\n", ""),
+    ("M48 birlestir sırası ters (sınır reddin önünde)", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        if parcalar.contains(.istekReddi) { return .istekReddi }\n        if parcalar.contains(.sinirli) { return .sinirli }\n",
+     "        if parcalar.contains(.sinirli) { return .sinirli }\n        if parcalar.contains(.istekReddi) { return .istekReddi }\n"),
+    ("M49 kapı delindi (EN yedek her dilde)", KOKISK,
+     "            return m == Self.sinirliAnahtar || m.isEmpty ? SKM3KokDurumu.istekReddi.metin : m\n",
+     '            return m == Self.sinirliAnahtar || m.isEmpty ? "TOO MANY REQUESTS · WAIT A MINUTE" : m\n'),
+    ("M50 Train kökü 429 yine rete katlanır", ISK,
+     "        case .istekReddi: self = .istekReddi\n", "        case .istekReddi, .sinirli: self = .istekReddi\n"),
+    ("M51 SKTahtaHali 429 dalı söküldü", "CryptoHighway/SK/Servis/SKKulvarTahtasiServisi.swift",
+     "        if case APIError.server(let status, _) = e, status == 429 { return .sinirli }\n", ""),
+    ("M52 SKKesimKayitHali 429 dalı söküldü", "CryptoHighway/SK/Servis/SKKesimKayitlariServisi.swift",
+     "        if case APIError.server(let status, _) = e, status == 429 { return .sinirli }\n", ""),
+    ("M53 İlerleme oku 429 dalı söküldü", "CryptoHighway/SK/Servis/SKIlerlemeServisi.swift",
+     "        } catch APIError.server(let status, _) where status == 429 {\n"
+     "            // Sunucu sınırladı, istek işlenmedi — ret değil, bekleme.\n"
+     "            return .sinirli\n", ""),
+    ("M54 Piyasa kökü 429 yine rete katlanır", "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift",
+     "        case .sinirli: return .sinirli\n        default: return .offline\n", "        case .sinirli: return .istekReddi\n        default: return .offline\n"),
+    ("M55 kesim kayıtları sınır satırı tek kaynaktan değil", "CryptoHighway/SK/Servis/SKKesimKayitlariServisi.swift",
+     "case .sinirli: return SKM3KokDurumu.sinirli.metin", "case .sinirli: return SKM3KokDurumu.offline.metin"),
 )
 
 

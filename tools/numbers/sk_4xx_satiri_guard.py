@@ -15,7 +15,10 @@
  «REQUEST NOT ACCEPTED» / «İSTEK KABUL EDİLMEDİ» ve Piyasa ailesi `sk.m3.piyasa.hata.istekReddi» «REQUEST · NOT ACCEPTED».
  Kapılı dallar açıldı: `SKM3KokDurumu.istekReddi` (tek kaynak), Train kökü `init(trainHatasi:)`, kök yoklaması
  `SKM3KokSiniflama.durum`, `SKKesimKayitHali` · `SKTahtaHali` (if zinciri), roster dışı `SKPiyasaDurumu.hatadan` ve
- `SKIlerlemeServisi.oku`. Kök ailesinde 429 da `istekReddi`ye katlanır (ayrı BÜYÜK HARF satırı yok; aday `sk.m3.durum.sinirli`).
+ `SKIlerlemeServisi.oku`. Kök ailesinde 429 da `istekReddi`ye katlanırdı (ayrı BÜYÜK HARF satırı yoktu).
+ sk-m3-sinirli (Onay 213 notu, 2026-11-05): kök ailesinde 429 ayrı hâl `.sinirli` (`SKM3KokDurumu` · `birlestir` ·
+ `SKKesimKayitHali` · `SKTahtaHali` · `SKIlerlemeHali` · `SKPiyasaDurumu` · Train kökü); satır TEK kaynaktan
+ (`SKM3KokDurumu.sinirli.metin`) ve KAPILI: `sk.m3.durum.sinirli` (Server→iOS `sk.*`, Onay 218) katalogda yoksa ret satırı.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   D  DAVRANIŞ — `enum SKTerminalHatasi` kesilir, probe ile swiftc'de derlenir: 400/403 (bilinmeyen kod)/405/418 →
@@ -24,7 +27,7 @@
   K  KAPI — `SKTrainHatasi`: `case istekReddi` + `(400...499, _) → .istekReddi` default'tan hemen önce + satır
      `errors.http.badRequest` · `SKTrainGrafigi.yukle` + `SKFiyatGrafigi` (Terminal, iniş d1 K1) `istekReddi` → `.kalici` (yeniden
      sorulmaz) · P05 `replayNotu` 4xx → `istekReddi` + satırı `SKTerminalHatasi.istekReddi` anahtarından · P01 `p01Onizleme`
-     `.istekReddi?` → `.kalici` · kök durum `init(trainHatasi:)` `.istekReddi, .sinirli → .istekReddi` · katalog: dört anahtar EN+TR'de var.
+     `.istekReddi?` → `.kalici` · kök durum `init(trainHatasi:)` `.istekReddi → .istekReddi` · `.sinirli → .sinirli` (sk-m3-sinirli) · katalog: dört anahtar EN+TR'de var.
   K2 ROSTER — SK'daki HER `static func sinifla(_ e: Error) -> X` KAPALI listededir (19): tuple biçimi `case (429, _) → .sinirli` +
      `case (400...499, _) → .istekReddi` default'tan HEMEN önce (Örs vuruşu `switch status`), if zinciri biçimi (kök hâlleri)
      `(400...499).contains(status) { return .istekReddi }` `return .offline`dan hemen önce; enum `istekReddi` (tuple/status ayrıca
@@ -34,6 +37,8 @@
   D2 DAVRANIŞ (kök, iniş d1 D1) — `enum SKM3KokDurumu` + `SKM3KokSiniflama.birlestir` kesilir, `sk_4xx_satiri_kok_probe.swift`
      ile derlenir: dokuz M3 kökü `yokla()` → `birlestir`den geçer; `[.istekReddi] → istekReddi`, `[.istekReddi, .kapali] →
      istekReddi` (Invite & Gift), hesap/boş/açık reddin önünde, hepsi 404 → kapalı, `[]` → offline; kök satırı yedeği.
+     sk-m3-sinirli: `[.sinirli] → sinirli`, ret sınırın önünde, hesap/boş/açık sınırın önünde; kapı kapalı → ret satırı,
+     kapı açık → katalog satırı (EN yedek yok).
   V1 VAKUM — kaynaklar okunur, kesim bulunur, swiftc koşar; yoksa ÖLÇÜLEMEDİ (2).
 Koşum: python3 tools/numbers/sk_4xx_satiri_guard.py · Mutasyon: `sk_4xx_satiri_mutasyon.py` (nöbet değildir).
 """
@@ -89,7 +94,7 @@ SINIFLAYICILAR: dict[str, tuple[str, str]] = {
     "SKSeriTalepHatasi": ("SK/Servis/SKIlerlemeServisi.swift", "tuple"),
     "SKArenaHatasi": ("SK/Arena/SKArenaService.swift", "tuple"),
     "SKEventHatasi": ("SK/Servis/SKEventServisi.swift", "tuple"),
-    # Kök hâli ailesi (4xx-satiri-3): if zinciri; 429 da `istekReddi` (BÜYÜK HARF kökte ayrı 429 satırı yok).
+    # Kök hâli ailesi (4xx-satiri-3 · sk-m3-sinirli): if zinciri; 429 → `sinirli` (satır kapılı), öteki 4xx → `istekReddi`.
     "SKKesimKayitHali": ("SK/Servis/SKKesimKayitlariServisi.swift", "ifchain"),
     "SKTahtaHali": ("SK/Servis/SKKulvarTahtasiServisi.swift", "ifchain"),
 }
@@ -99,7 +104,8 @@ KAPILI: dict[str, str] = {}
 DAL = {
     "tuple": re.compile(r"case \(429, _\): return \.sinirli\n[ \t]*case \(400\.\.\.499, _\): return \.istekReddi\n[ \t]*default: return \.(ulasilamadi|offline)\n"),
     "status": re.compile(r"case 429: return \.sinirli\n[ \t]*case 400\.\.\.499: return \.istekReddi\n[ \t]*default: return \.ulasilamadi\n"),
-    "ifchain": re.compile(r"if case APIError\.server\(let status, _\) = e, \(400\.\.\.499\)\.contains\(status\) \{ return \.istekReddi \}\n[ \t]*return \.offline\n"),
+    "ifchain": re.compile(r"if case APIError\.server\(let status, _\) = e, status == 429 \{ return \.sinirli \}\n(?:[ \t]*(?://[^\n]*)?\n)?"
+                          r"[ \t]*if case APIError\.server\(let status, _\) = e, \(400\.\.\.499\)\.contains\(status\) \{ return \.istekReddi \}\n[ \t]*return \.offline\n"),
 }
 HESAP = {
     "tuple": re.compile(r"case [^\n]*\b401\b[^\n]*: return \.hesap\w*"),
@@ -164,20 +170,33 @@ SATIRLAR: tuple[tuple[str, str, int, str], ...] = (
 # Kök hâli ailesi + roster dışı yollar (imza bağımsız; 4xx-satiri-3): (dosya, parça, adet, neden).
 KOK_SATIRLAR: tuple[tuple[str, str, int, str], ...] = (
     ("SK/Ekranlar/SKM3KokIskeleti.swift", 'case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")', 1, "kök hâli `SKM3KokDurumu.istekReddi` satırı `sk.m3.durum.istekReddi` değil"),
-    ("SK/Train/SKTrainIskelet.swift", "        case .istekReddi, .sinirli: self = .istekReddi\n", 1, "Train kökü `init(trainHatasi:)` reddedilen isteği OFFLINE sayıyor (kapı açıldı: `.istekReddi`)"),
+    ("SK/Train/SKTrainIskelet.swift", "        case .istekReddi: self = .istekReddi\n", 1, "Train kökü `init(trainHatasi:)` reddedilen isteği OFFLINE sayıyor (kapı açıldı: `.istekReddi`)"),
+    ("SK/Train/SKTrainIskelet.swift", "        case .sinirli: self = .sinirli\n", 1, "Train kökü 429'u ayrı `.sinirli` hâline çevirmiyor (sk-m3-sinirli)"),
+    ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        case .failure(APIError.server(let status, _)) where status == 429: return .sinirli\n", 1, "kök yoklaması `SKM3KokSiniflama.durum` 429'u ayrı `.sinirli` hâline çevirmiyor (sk-m3-sinirli)"),
     ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi\n        case .failure: return .offline\n", 1, "kök yoklaması `SKM3KokSiniflama.durum` 4xx'i OFFLINE'a düşürüyor (ya da dal `.failure`dan hemen önce değil)"),
-    ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        if parcalar.contains(.hesap) { return .hesap }\n        if parcalar.contains(.istekReddi) { return .istekReddi }\n        if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }\n", 1, "`birlestir` reddi tanımıyor ya da sırası bozuk (hesap → ret → kapalı; iniş d1 D1 — dokuz M3 kökü OFFLINE kalır)"),
-    ("SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi, .sinirli: return .istekReddi\n        default: return .offline\n", 1, "Piyasa kökü `SKPiyasaDurumu.hatadan` 4xx'i OFFLINE'a düşürüyor (Z1)"),
+    ("SK/Ekranlar/SKM3KokYoklamasi.swift", "        if parcalar.contains(.hesap) { return .hesap }\n        if parcalar.contains(.istekReddi) { return .istekReddi }\n        if parcalar.contains(.sinirli) { return .sinirli }\n        if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }\n", 1, "`birlestir` reddi tanımıyor ya da sırası bozuk (hesap → ret → kapalı; iniş d1 D1 — dokuz M3 kökü OFFLINE kalır)"),
+    ("SK/Bilesen/SKPiyasaParcalari.swift", "        case .istekReddi: return .istekReddi\n        case .sinirli: return .sinirli\n        default: return .offline\n", 1, "Piyasa kökü `SKPiyasaDurumu.hatadan` 4xx'i OFFLINE'a düşürüyor ya da 429'u rete katlıyor (Z1 · sk-m3-sinirli)"),
     ("SK/Bilesen/SKPiyasaParcalari.swift", "case .istekReddi: return SKM3KokDurumu.istekReddi.metin", 1, "Piyasa kökü `satir` `istekReddi`yi kök satırından okumuyor"),
     ("SK/Servis/SKIlerlemeServisi.swift", "        } catch APIError.server(let status, _) where (400...499).contains(status) {\n", 1, "İlerleme `oku` 4xx'i OFFLINE'a düşürüyor (Z1)"),
     ("SK/Servis/SKIlerlemeServisi.swift", "            return .istekReddi\n        } catch {\n", 1, "İlerleme `oku` 4xx dalı genel catch'ten hemen önce değil"),
+    ("SK/Servis/SKIlerlemeServisi.swift", "        } catch APIError.server(let status, _) where status == 429 {\n", 1, "İlerleme `oku` 429'u ayrı `.sinirli` hâline çevirmiyor (sk-m3-sinirli)"),
     ("SK/Ekranlar/SKStreakKoku.swift", "case .istekReddi: return .istekReddi", 1, "Streak kökü `durumSatiri` `istekReddi` hâlini kök satırına çevirmiyor"),
     ("SK/Servis/SKKesimKayitlariServisi.swift", "case .istekReddi: return SKM3KokDurumu.istekReddi.metin", 1, "Kesim kayıtları `istekReddi` satırı kök satırından değil"),
     ("SK/Servis/SKKulvarTahtasiServisi.swift", "case .istekReddi: return SKM3KokDurumu.istekReddi.metin", 1, "Kulvar tahtası `istekReddi` satırı kök satırından değil"),
+    # sk-m3-sinirli: 429 satırı tek kaynaktan + kapılı.
+    ("SK/Ekranlar/SKM3KokIskeleti.swift", 'static let sinirliAnahtar = "sk.m3.durum.sinirli"', 1, "kök `sinirli` anahtarı `sk.m3.durum.sinirli` değil"),
+    ("SK/Ekranlar/SKM3KokIskeleti.swift", "return m == Self.sinirliAnahtar || m.isEmpty ? SKM3KokDurumu.istekReddi.metin : m", 1, "kök `sinirli` satırı kapılı değil (anahtar yokken ret satırı)"),
+    ("SK/Ekranlar/SKStreakKoku.swift", "case .sinirli: return .sinirli", 1, "Streak kökü `durumSatiri` `sinirli` hâlini kök satırına çevirmiyor"),
+    ("SK/Bilesen/SKPiyasaParcalari.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Piyasa kökü `satir` `sinirli`yi kök satırından okumuyor"),
+    ("SK/Servis/SKKesimKayitlariServisi.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Kesim kayıtları `sinirli` satırı kök satırından değil"),
+    ("SK/Servis/SKKulvarTahtasiServisi.swift", "case .sinirli: return SKM3KokDurumu.sinirli.metin", 1, "Kulvar tahtası `sinirli` satırı kök satırından değil"),
 )
 YASAK = (
     ("SK/Uyanis", "SKUyanisMetin.t(not.metinAnahtari)", "Uyanış tüketicisi anahtarı modül tablosundan çözüyor (Localizable anahtarı ham döner)"),
     ("SK/Train/SKTrainIskelet.swift", "case .istekReddi: self = .offline", "Train kökü reddedilen isteği yine OFFLINE sayıyor (kapı geri kapandı)"),
+    ("SK/", "case .istekReddi, .sinirli: self = .istekReddi", "kök ailesinde 429 yine rete katlanıyor (sk-m3-sinirli)"),
+    ("SK/Bilesen/SKPiyasaParcalari.swift", "case .istekReddi, .sinirli: return .istekReddi", "Piyasa kökünde 429 yine rete katlanıyor (sk-m3-sinirli)"),
+    ("SK/Ekranlar/SKM3KokIskeleti.swift", 'AppLocale.t(Self.sinirliAnahtar, value:', "kök `sinirli` satırına EN yedek verildi — kapıyı deler (anahtar gelmeden İngilizce satır her dilde)"),
 )
 
 
@@ -290,8 +309,8 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             yasa["K"].append(neden)
     if "case .modulKapali?, .hesapGerekli?, .bulunamadi?, .seferKapali?, .istekReddi?: return .kalici" not in p01:
         yasa["K"].append("P01 önizleme kapısı `istekReddi`yi «çevrimdışı» sayıyor")
-    if "        case .istekReddi, .sinirli: self = .istekReddi\n" not in isk:
-        yasa["K"].append("kök durum `init(trainHatasi:)` reddedilen isteği `.istekReddi`ye çevirmiyor (4xx-satiri-3: kapı açıldı)")
+    if "        case .istekReddi: self = .istekReddi\n" not in isk or "        case .sinirli: self = .sinirli\n" not in isk:
+        yasa["K"].append("kök durum `init(trainHatasi:)` reddedilen isteği `.istekReddi`ye, 429'u `.sinirli`ye çevirmiyor (4xx-satiri-3 · sk-m3-sinirli)")
     en, tr = oku(EN), oku(TR)
     for a in ANAHTARLAR:
         if f'"{a}" = ' not in en or f'"{a}" = ' not in tr:
@@ -346,7 +365,7 @@ def roster(yasa: dict[str, list[str]]) -> int:
             yasa["K2"].append(f"{ad}: enum gövdesi kesilemedi ({rel})")
             continue
         eg = yorumsuz(enum_govde)
-        for c in (("istekReddi", "sinirli") if bicim != "ifchain" else ("istekReddi",)):
+        for c in ("istekReddi", "sinirli"):
             if not re.search(r"^[ \t]*case " + c + r"\b", eg, re.M):
                 yasa["K2"].append(f"{ad}: `case {c}` yok ({rel})")
     for ad, rel in KAPILI.items():

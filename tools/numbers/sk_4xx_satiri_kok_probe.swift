@@ -6,9 +6,12 @@
 // Satır başı vaka adıdır; çıkış 0 = hepsi beklenen hâl.
 import Foundation
 
-/// Gerçek `AppLocale.t(_:value:)` yüzeyinin ayağı: katalog yok, yedek değer döner.
+/// Gerçek `AppLocale` yüzeyinin ayağı: `t(_:value:)` yedeği döner; `t(_:)` katalogda yoksa anahtarın KENDİSİNİ döner
+/// (NSLocalizedString davranışı) — `sinirli` kapısı bunu okur (sk-m3-sinirli). `katalog` vaka içinde doldurulur.
 enum AppLocale {
-    static func t(_ key: String, value: String) -> String { value }
+    static var katalog: [String: String] = [:]
+    static func t(_ key: String, value: String) -> String { katalog[key] ?? value }
+    static func t(_ key: String) -> String { katalog[key] ?? key }
 }
 
 @main
@@ -30,9 +33,29 @@ struct Probe {
         vaka("kontrol: hepsi 404 → kapalı", [.kapali, .kapali], .kapali)
         vaka("kontrol: biri 404, biri ulaşılamadı → offline", [.kapali, .offline], .offline)
         vaka("kontrol: uç yok → offline", [], .offline)
+        // sk-m3-sinirli (Onay 213 notu): 429 kök ailesinde ayrı hâl; ret kalıcı, bekleme geçici → ret önce.
+        vaka("tek uç sınırlandı (429) → sinirli (ret değil, bekleme)", [.sinirli], .sinirli)
+        vaka("Invite & Gift: biri sınırlandı, biri 404 → sinirli", [.sinirli, .kapali], .sinirli)
+        vaka("biri ulaşılamadı, biri sınırlandı → sinirli (sunucu cevap verdi)", [.offline, .sinirli], .sinirli)
+        vaka("ret sınırın önünde (beklemek reddi düzeltmez)", [.sinirli, .istekReddi], .istekReddi)
+        vaka("hesap sınırın önünde", [.sinirli, .hesap], .hesap)
+        vaka("boş sınırın önünde", [.sinirli, .bos], .bos)
+        vaka("açık sınırın önünde", [.sinirli, .acik], .acik)
         if SKM3KokDurumu.istekReddi.metin != "REQUEST NOT ACCEPTED" {
             print("🔴 kök satırı yedeği: \(SKM3KokDurumu.istekReddi.metin)"); hata += 1
         } else { print("✅ istekReddi kök satırı → «REQUEST NOT ACCEPTED» (sk.m3.durum.istekReddi)") }
+        // Kapı KAPALI: anahtar katalogda yok → bugünkü ret satırı (İngilizce yedek her dile sızmaz).
+        if SKM3KokDurumu.sinirli.metin != "REQUEST NOT ACCEPTED" {
+            print("🔴 kapı kapalı: sinirli satırı \(SKM3KokDurumu.sinirli.metin) (beklenen ret satırı)"); hata += 1
+        } else { print("✅ kapı kapalı: sinirli satırı → ret satırı (sk.m3.durum.sinirli katalogda yok)") }
+        // Kapı AÇIK: Server anahtarı aynaya gelince satır kendiliğinden açılır.
+        AppLocale.katalog[SKM3KokDurumu.sinirliAnahtar] = "TOO MANY REQUESTS · WAIT A MINUTE"
+        if SKM3KokDurumu.sinirli.metin != "TOO MANY REQUESTS · WAIT A MINUTE" {
+            print("🔴 kapı açık: sinirli satırı \(SKM3KokDurumu.sinirli.metin) (beklenen katalog satırı)"); hata += 1
+        } else { print("✅ kapı açık: sinirli satırı → katalogdaki sk.m3.durum.sinirli") }
+        if SKM3KokDurumu.istekReddi.metin != "REQUEST NOT ACCEPTED" {
+            print("🔴 kapı açıkken ret satırı değişti: \(SKM3KokDurumu.istekReddi.metin)"); hata += 1
+        } else { print("✅ kapı açıkken ret satırı aynı") }
         exit(hata == 0 ? 0 : 1)
     }
 }

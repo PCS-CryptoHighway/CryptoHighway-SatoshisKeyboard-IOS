@@ -1,3 +1,34 @@
+## 2026-11-05 · iOS sk-m3-sinirli — kök durum ailesinde 429 ayrı `.sinirli` hâli (kapılı satır) · dal `sk-m3-sinirli` (a60b4077'den) · orkestra 938ef051 (Onay 213 notu, KUYRUK)
+
+**Sorun:** M3 kök durum ailesinde 429 «İSTEK KABUL EDİLMEDİ»ye katlanıyordu. Ret kalıcıdır, 429 ise geçici: istek işlenmedi, bir dakika sonra aynı istek geçer.
+
+**Yapılan:** 429 yedi yolda ayrı `.sinirli` hâline ayrıldı. Ret 4xx'te bugünkü gibi `istekReddi` kalıyor.
+
+| Yol | Değişiklik |
+|---|---|
+| `SKM3KokDurumu` | `case sinirli` eklendi; satırı tek kaynak `sinirli.metin` |
+| `SKM3KokSiniflama.durum` | 429 → `.sinirli` (4xx dalından önce) |
+| `birlestir` | sıra: açık › boş › hesap › **ret** › **sınırlı** › kapalı › offline |
+| `SKKesimKayitHali.sinifla` · `SKTahtaHali.sinifla` | if zincirinde 429 dalı, 4xx dalının hemen önünde |
+| `SKIlerlemeHali` (`oku` + Streak `durumSatiri`) | 429 ayrı hâl |
+| `SKPiyasaDurumu.hatadan` | `.sinirli` artık rete katlanmıyor |
+| Train kökü `init(trainHatasi:)` | `.istekReddi` ve `.sinirli` ayrıldı |
+
+- **`birlestir` sırasının gerekçesi:** ret, sınırın önünde. Beklemek reddi düzeltmez; bir parça reddediyorsa «bekle» demek yanlış olur.
+- **Satır KAPILI:** `sk.m3.durum.sinirli` katalogda yoksa bugünkü ret satırı görünür. `AppLocale.t(_:)` anahtar yoksa anahtarın kendisini döndürür; kapı bunu okur.
+  - EN yedeği bilerek yok: yedek kapıyı delerdi ve anahtar gelmeden İngilizce satır her dilde görünürdü (nöbette YASAK satırı).
+  - Anahtar Server→iOS aynasıyla gelince (denetim 215; 552/542 Server dilimi) satır kendiliğinden açılır, iOS'ta kod değişmez.
+- **Nöbet:**
+  - `sk_4xx_satiri_guard` yeni sözleşmeye göre güncellendi: ifchain biçimi 429 dalını ister, `case sinirli` her ailede zorunlu, 8 yeni çapa ve 3 yeni YASAK eklendi.
+  - Kök sondası 22 vaka. Yeni vakalar: `[.sinirli]→sinirli`, ret sınırın önünde, hesap/boş/açık sınırın önünde. Kapı her iki yüzüyle sınanıyor: kapalıyken ret satırı, açıkken katalog satırı.
+  - Mutasyon **56/56**: M36–M38 çapaları güncellendi; M46–M55 yeni (429 rete döner · sınır kuralı söküldü · sıra ters · kapı delindi · Train/Tahta/Kesim/İlerleme/Piyasa 429 dalı · tek kaynak).
+  - Tam nöbet seti **533, kırmızı yok**. Debug build (generic sim, imzasız) BUILD SUCCEEDED.
+- **Ölçülemedi:**
+  - Sim karesi alınmadı (pencere istenmedi).
+  - Birim testi yok: bu sınıflamaların XCTest'i yok, davranış swiftc sondasında.
+  - Canlı 429 görülmedi.
+- **Onay 218 adayı (Server `sk.*`):** `sk.m3.durum.sinirli` EN «TOO MANY REQUESTS · WAIT A MINUTE» / TR «ÇOK İSTEK · BİR DAKİKA BEKLE».
+
 ## 2026-11-05 · iOS sk-p09-kuyruk — P09 KUYRUK K11 · K12 · K13 (ORKESTRA-KUYRUK › P09; DENETIM-INIS-IP09a/b/c) · taban a60b4077 · orkestra 938ef051 (546)
 
 - **Sayım (kodda + nöbette doğrulandı, yeniden yapılmadı):** d1'de kapanmış — **K11** IP09a Z1 (`buyukDeger.monospacedDigit()`) · Z2 (çubuk tek öğe, hücreler birleşik) · Z3 (429/5xx OFFLINE değil) · Z4 (mutant `Z4-sayac-cihaz-saati` · `Z4-cift-ses`) · Z5 (`0 / MAXO`) · Z6 (`onAppear` izi) · Z7 (tek `DateFormatter`) · Z9 (`p09.kilit.offlineKorunur`); **K12** IP09b Z1 (karne ≥ 1 okumayla) · Z4 (gold çipi «Round close»da) · Z5 (satır birleşik, boş başlık hücresi gizli); **K13** IP09c Z1 (kural cümlesi bu dosyada, «Z (a)» satırı: yeni ham değer yalnız terminal) · Z3 (H2 üç iddia: sayı → düşer · opsiyonel null → nil · zorunlu null → düşer) · Z4 (H1 `allCases` == vakalar − bilinmeyen, sıra dahil; mutant «Z4 allCases vakayı unutur»).

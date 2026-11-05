@@ -205,8 +205,10 @@ enum SKTahtaHali: Equatable {
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` — sunucu
     /// cevap verdi, önce hesap bağlanmalı (Blok 210; OFFLINE değil).
     case hesap
-    /// Tanınmayan 4xx · 429 — sunucu cevap verdi, isteği kabul etmedi (KARAR 97; satır `SKM3KokDurumu.istekReddi`).
+    /// Tanınmayan 4xx — sunucu cevap verdi, isteği kabul etmedi (KARAR 97; satır `SKM3KokDurumu.istekReddi`).
     case istekReddi
+    /// 429 — sunucu sınırladı, istek işlenmedi (satır `SKM3KokDurumu.sinirli`, kapılı).
+    case sinirli
     /// 404 `LANE_NOT_INSTALLED` — kulvarın kaynağı bu sunucuda kurulu değil.
     case kurulmamis
     /// Sunucu bu kulvar/dönem için tablo tutmuyor (istek atılmadı).
@@ -223,6 +225,7 @@ enum SKTahtaHali: Equatable {
         case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesap: return SKM3KokDurumu.hesap.metin
         case .istekReddi: return SKM3KokDurumu.istekReddi.metin
+        case .sinirli: return SKM3KokDurumu.sinirli.metin
         case .kurulmamis: return AppLocale.t("sk.boards.kurulmamis", value: "THIS LANE ISN'T RUNNING ON THIS SERVER")
         case .tahtaYok: return AppLocale.t("sk.boards.tahtaYok", value: "THE SERVER KEEPS NO BOARD FOR THIS LANE")
         case .okunamadi: return AppLocale.t("sk.boards.okunamadi", value: "THE SERVER'S ANSWER COULDN'T BE READ")
@@ -271,7 +274,8 @@ final class SKKulvarTahtasiServisi {
         }
         if SKM3KokSiniflama.hesapIster(e) { return .hesap }
         if case APIError.decoding = e { return .okunamadi }
-        // Tanınmayan 4xx · 429 (404 ve hesap kodları yukarıda): OFFLINE yalan (KARAR 97; 4xx-satiri-3).
+        if case APIError.server(let status, _) = e, status == 429 { return .sinirli }
+        // Tanınmayan 4xx (404 · hesap kodları · 429 yukarıda): OFFLINE yalan (KARAR 97; 4xx-satiri-3).
         if case APIError.server(let status, _) = e, (400...499).contains(status) { return .istekReddi }
         return .offline
     }

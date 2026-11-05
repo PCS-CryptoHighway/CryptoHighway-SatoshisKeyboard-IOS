@@ -130,8 +130,10 @@ enum SKIlerlemeHali<T: Equatable>: Equatable {
     case kapali
     /// 401 · 409 `ACCOUNT_REQUIRED` · 403 `ACCOUNT_LINK_REQUIRED` (Blok 210).
     case hesap
-    /// Tanınmayan 4xx · 429: sunucu cevap verdi, isteği kabul etmedi (KARAR 97) — satır `SKM3KokDurumu.istekReddi`.
+    /// Tanınmayan 4xx: sunucu cevap verdi, isteği kabul etmedi (KARAR 97) — satır `SKM3KokDurumu.istekReddi`.
     case istekReddi
+    /// 429: sunucu sınırladı, istek işlenmedi — satır `SKM3KokDurumu.sinirli` (kapılı).
+    case sinirli
     case hazir(T)
 
     var veri: T? {
@@ -249,8 +251,11 @@ final class SKIlerlemeServisi {
         } catch let e where SKM3KokSiniflama.hesapIster(e) {
             // Sunucu cevap verdi: hesap bağlanmalı — OFFLINE değil (Blok 210).
             return .hesap
+        } catch APIError.server(let status, _) where status == 429 {
+            // Sunucu sınırladı, istek işlenmedi — ret değil, bekleme.
+            return .sinirli
         } catch APIError.server(let status, _) where (400...499).contains(status) {
-            // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429) — OFFLINE yalan (KARAR 97; 4xx-satiri-3).
+            // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx) — OFFLINE yalan (KARAR 97; 4xx-satiri-3).
             return .istekReddi
         } catch {
             // Düşüş yutulmaz: ekranın dürüst tek satırı OFFLINE'dır.

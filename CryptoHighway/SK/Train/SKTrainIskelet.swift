@@ -62,9 +62,11 @@ extension SKM3KokDurumu {
         case .modulKapali: self = .kapali
         case .hesapGerekli: self = .hesap
         case .bulunamadi, .hazirDegil: self = .bos
-        // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429): OFFLINE yalan (KARAR 97) — kök satırı
-        // `sk.m3.durum.istekReddi` (4xx-satiri-3, Onay 212). 429 kök ailesinde ayrı satır taşımaz (aday `sk.m3.durum.sinirli`).
-        case .istekReddi, .sinirli: self = .istekReddi
+        // Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx): OFFLINE yalan (KARAR 97) — kök satırı
+        // `sk.m3.durum.istekReddi` (4xx-satiri-3, Onay 212).
+        case .istekReddi: self = .istekReddi
+        // 429: sunucu sınırladı, istek işlenmedi — ayrı hâl, satırı kapılı (`SKM3KokDurumu.sinirli`).
+        case .sinirli: self = .sinirli
         default: self = .offline
         }
     }

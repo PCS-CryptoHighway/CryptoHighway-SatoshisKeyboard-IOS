@@ -39,10 +39,14 @@ enum SKM3KokDurumu {
     /// · 403 `ACCOUNT_LINK_REQUIRED`, Blok 210). Bağlantı VAR, modül AÇIK:
     /// OFFLINE ya da "açık değil" demek yalan olur — onaylı hesap cümlesi.
     case hesap
-    /// Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx · 429; KARAR 97): bağlantı VAR, modül AÇIK —
-    /// OFFLINE yalan olur. Satır `sk.m3.durum.istekReddi` (BÜYÜK HARF kök ailesi, Onay 212; 4xx-satiri-3). 429'un
-    /// «bir dakika bekle» nüansı kök ailesinde yok (aday anahtar `sk.m3.durum.sinirli`); cümle aileleri taşır.
+    /// Sunucu cevap verdi, isteği kabul etmedi (tanınmayan 4xx; KARAR 97): bağlantı VAR, modül AÇIK —
+    /// OFFLINE yalan olur. Satır `sk.m3.durum.istekReddi` (BÜYÜK HARF kök ailesi, Onay 212; 4xx-satiri-3).
     case istekReddi
+    /// 429: sunucu sınırladı, istek İŞLENMEDİ — bağlantı VAR, modül AÇIK; biraz sonra aynı istek geçer
+    /// (Server `app.ts` iki kalkanı da 429 döner). Ret değil, bekleme: ayrı hâl (Onay 213 notu, `sk-m3-sinirli`).
+    /// Satır KAPILI: `sk.m3.durum.sinirli` (Server→iOS `sk.*` yönü, denetim 215; Onay 218) katalogda yoksa
+    /// bugünkü ret satırı — anahtar gelince kendiliğinden açılır, yeni kod gerekmez.
+    case sinirli
     /// Sunucu cevap verdi, kayıt var (ekranı bu kökte henüz çizilmiyor).
     case acik
 
@@ -55,9 +59,17 @@ enum SKM3KokDurumu {
         case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
         case .hesap:   return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")
+        case .sinirli:
+            // Kapı: anahtar yoksa `t` anahtarın KENDİSİNİ döner (NSLocalizedString davranışı) — o zaman ret satırı.
+            let m = AppLocale.t(Self.sinirliAnahtar)
+            return m == Self.sinirliAnahtar || m.isEmpty ? SKM3KokDurumu.istekReddi.metin : m
         case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN ON THIS SERVER")
         }
     }
+
+    /// 429 satırının anahtarı (Server `sk.*` sözlüğü yazar; iOS aynadan okur). EN yedeği YOK: yedek kapıyı
+    /// delerdi — anahtar gelmeden İngilizce satır her dilde görünürdü.
+    static let sinirliAnahtar = "sk.m3.durum.sinirli"
 }
 
 /// Dürüst 4xx satırı (KARAR 97 · dürüst 4xx satırı nöbeti `sk_4xx_satiri`, 2026-11-02): sunucuya ULAŞILDI, isteği

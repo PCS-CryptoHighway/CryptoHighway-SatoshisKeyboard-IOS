@@ -87,7 +87,9 @@ enum SKM3KokSiniflama {
         case .failure(APIError.server(let status, _)) where status == 404: return .kapali
         case .failure(let e) where hesapIster(e): return .hesap
         case .failure(APIError.decoding): return .acik
-        // Tanınmayan 4xx · 429: sunucu cevap verdi, isteği kabul etmedi — OFFLINE yalan (KARAR 97; 4xx-satiri-3).
+        // 429: sunucu sınırladı, istek işlenmedi — ret değil, bekleme (`.sinirli`).
+        case .failure(APIError.server(let status, _)) where status == 429: return .sinirli
+        // Tanınmayan 4xx: sunucu cevap verdi, isteği kabul etmedi — OFFLINE yalan (KARAR 97; 4xx-satiri-3).
         case .failure(APIError.server(let status, _)) where (400...499).contains(status): return .istekReddi
         case .failure: return .offline
         }
@@ -109,12 +111,14 @@ enum SKM3KokSiniflama {
     /// verdi ama boşsa boş; biri hesap istediyse hesap (sunucu cevap verdi,
     /// oyuncunun yapacağı iş belli); biri isteği reddettiyse ret (bağlantı VAR —
     /// 4xx-satiri-3 iniş d1: dokuz M3 kökü buradan geçer, OFFLINE yalan olur);
+    /// biri sınırlandıysa sınırlı (ret kalıcıdır, bekleme geçicidir: ret önce gelir — beklemek reddi düzeltmez);
     /// hepsi 404 ise kapalı; aksi hâlde offline.
     static func birlestir(_ parcalar: [SKM3KokDurumu]) -> SKM3KokDurumu {
         if parcalar.contains(.acik) { return .acik }
         if parcalar.contains(.bos) { return .bos }
         if parcalar.contains(.hesap) { return .hesap }
         if parcalar.contains(.istekReddi) { return .istekReddi }
+        if parcalar.contains(.sinirli) { return .sinirli }
         if !parcalar.isEmpty && parcalar.allSatisfy({ $0 == .kapali }) { return .kapali }
         return .offline
     }
