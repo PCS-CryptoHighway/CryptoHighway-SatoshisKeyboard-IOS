@@ -11,6 +11,7 @@
 - **Nöbet:** `sk_train` T20'ye bolge dalı + sırası + DTO + Server şeması (9/9) · mutant T20-bolge-dal-yok/anahtar/cogul-sayi/dto. `R3BesDersKare` `SK_DERSLER` + `SK_YALNIZ_KART` (kart karesi, START'a basılmaz).
 - **Kare (14:44, yerel API 14:41 yeniden başlamıştı — ilk deneme OFFLINE çekti, tekrarlandı):** SK-547-A EN «5M CANDLES · MAX 3 ZONES», SK-548 TR «5DK MUM · EN ÇOK 3 BÖLGE»; öteki kartlar değişmedi. Sefer/tur açılmadı. `p04k-kart/` not klasöründe.
 - **Birlikte iniş:** 549 I-P10a-0 (420755d5, `.ikili`) üstüne alınır — Server 1eac0314 T7 `ikili` olmadan iOS sk kırmızı.
+- **Kanıt (dal ucu, 420755d5 cherry-pick'iyle, varsayılan Server kökü 1eac0314):** Debug + Release BUILD SUCCEEDED · `sk_train` mutasyonu **289/289** (T20-bolge ×4 öldü) · tam süit «✅ 533 NÖBET, KIRMIZI YOK» (ayna_178 · sk_i18n_ayna · sk_bilgi_kapsami · sk_train_bolge_536i · sk_train T7/T9 yeşil) · ad taraması boş.
 
 ## 2026-11-05 · iOS sk-m3-sinirli — kök durum ailesinde 429 ayrı `.sinirli` hâli (kapılı satır) · dal `sk-m3-sinirli` (a60b4077'den) · orkestra 938ef051 (Onay 213 notu, KUYRUK)
 
