@@ -104,9 +104,14 @@ KART_VURGU_KATMANI = ("        .overlay {\n"
 # K(d): oynatıcı kaydırmasının ilk satırları ve canlı başlığın çağrıları (tam satır, sırayla).
 OYNATICI_ILK = ["VStack(alignment: .leading, spacing: normalizeHeight(12)) {", "canliBaslik", "if let ders = durum.ders {"]
 CANLI_SATIRLARI = [
-    "SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in",
+    "SKTerminalBeslemeOkuyucu(sembol: sembol) { d, _, _ in",
     "SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: \"train.oynatici.nabiz\", periyot: SKCanliRozeti.trainNabizPeriyodu)",
     "SKSanalDolarRozeti()",
+]
+OYNATICI_CAGRI = [
+    "SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders),",
+    "kalipCanli: kalipCanli)",
+    ".equatable()",
 ]
 # K(b) görünüm kablosu (Fable D1): saf kural ölçülü; görünümün onu GERÇEKTEN kullandığı ardışık tam satırlarla.
 #   görev kimliği yalnız geliş + doluluk (metin değil) · `.koru` dalı tek satır, yeniden animasyon yok ·
@@ -364,8 +369,13 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append(f"(b) karnede cümle çağrısı çapası yok ya da kalıp dalına girmiş: `{eksik}`")
     # (d) oynatıcı
     kaydirma = blok(oyn, "    private var kaydirma: some View")
-    canli = blok(oyn, "    private var canliBaslik: some View")
-    if not kaydirma or not canli:
+    canli = blok(oyn, "struct SKOynaticiCanliBasligi: View, Equatable {")
+    cagri = blok(oyn, "    private var canliBaslik: some View")
+    # P02 perf (2026-11-05, kök f662e8c8): başlık kendi `Equatable` görünümünde, oynatıcı `.equatable()` ile çağırır —
+    # oynatıcının gövdesi her değerlendirildiğinde besleme okuyucusu + rozet yeniden kurulmaz.
+    if cagri and sirali_satirlar(cagri, OYNATICI_CAGRI) is not None:
+        yasa["K"].append("(d) `canliBaslik` başlığı `SKOynaticiCanliBasligi(...).equatable()` ile çağırmıyor (P02 kaydırma perf)")
+    if not kaydirma or not canli or not cagri:
         yasa["K"].append("(d) `kaydirma` / `canliBaslik` bulunamadı")
     else:
         e = ardisik_satirlar(kaydirma, OYNATICI_ILK)

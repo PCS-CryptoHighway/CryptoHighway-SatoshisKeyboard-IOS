@@ -170,6 +170,11 @@ MUTASYONLAR = [
      "    // MARK: - Durum\n\n    private var _k548: some View { SKKarakterSatiri(metin: \"\") }\n"),
     ("M38 izinli dosyada ikinci çağrı", "K", KALIP_KARNE, "// MARK: - P03\n",
      "private struct _K548: View { var body: some View { SKKarakterSatiri(metin: \"\") } }\n\n// MARK: - P03\n"),
+    # P02 perf (2026-11-05): başlık yalıtımı — `.equatable()` düşer ya da görünüm Equatable olmaktan çıkarsa kırmızı.
+    ("M39 başlık equatable değil (P02 perf)", "K", OYN, "                               kalipCanli: kalipCanli)\n            .equatable()\n",
+     "                               kalipCanli: kalipCanli)\n"),
+    ("M40 başlık oynatıcının içinde (eski)", "K", OYN, "struct SKOynaticiCanliBasligi: View, Equatable {",
+     "struct SKOynaticiCanliBasligi: View {"),
     ("M19 fikstür P04 kalıbı ayrıştı", "F1", FIKSTUR, fikstur_degistir(p04_kalip), None),
     ("M20 fikstür P03 bitti düştü", "F1", FIKSTUR, fikstur_degistir(p03_bitti_dus), None),
     ("M21 fikstür NaN düştü", "F1", FIKSTUR, fikstur_degistir(nan_dus), None),

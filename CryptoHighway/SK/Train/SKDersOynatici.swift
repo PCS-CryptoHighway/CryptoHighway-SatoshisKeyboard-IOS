@@ -399,14 +399,13 @@ struct SKDersOynatici: View {
     /// Coins/Arena ile aynı bileşen, aynı kaynak (`SKTerminalBeslemeOkuyucu`: soket + son tik yaşı).
     /// Ekranın tek nabız SÜRÜCÜSÜ bu rozettir (`AmbientGate` anahtarı ekran başına tek); P01 açık tur dairesi
     /// aynı periyot (1,4 sn) ve fazda atan eşidir (`AmbientNabizEsi`, 547-b).
+    /// P02 perf (2026-11-05, f662e8c8 kökü): başlık kendi `Equatable` görünümünde — oynatıcının gövdesi (tazeleme ·
+    /// tur · karne) yeniden değerlendirildikçe besleme okuyucusu ve rozet yeniden kurulmaz; yalnız sembol ya da kalıbın
+    /// canlı hâli değişince. Görünüm birebir (aynı HStack, aynı roller).
     private var canliBaslik: some View {
-        SKTerminalBeslemeOkuyucu(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders)) { d, _, _ in
-            HStack(spacing: normalizeWidth(6)) {
-                SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
-                SKSanalDolarRozeti()
-                Spacer(minLength: 0)
-            }
-        }
+        SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders),
+                               kalipCanli: kalipCanli)
+            .equatable()
     }
 
     /// Rozetin izlediği sembol: süren turun sembolü → dersin `SEMBOL` / `SYM` sabiti → BTC (beslemenin
@@ -568,4 +567,22 @@ private struct RitimAnahtari: Equatable {
     let sefer: String?
     let sayac: Int
     let etkin: Bool
+}
+
+/// Oynatıcının canlı başlığı (R3 I1 · Brif 543): `SKCanliRozeti` + `SKSanalDolarRozeti`. Girdisi iki değer; `Equatable`
+/// olduğu için oynatıcının gövdesi her değerlendirildiğinde değil, yalnız bu ikisi değişince yeniden kurulur (P02 perf).
+struct SKOynaticiCanliBasligi: View, Equatable {
+    let sembol: String
+    /// Kalıbın kendi canlı hâli (`SKKalipCanliDurumu`); `nil` = beslemenin hâli.
+    let kalipCanli: SKBeslemeDurumu?
+
+    var body: some View {
+        SKTerminalBeslemeOkuyucu(sembol: sembol) { d, _, _ in
+            HStack(spacing: normalizeWidth(6)) {
+                SKCanliRozeti(durum: kalipCanli ?? d, nabiz: true, nabizAnahtari: "train.oynatici.nabiz", periyot: SKCanliRozeti.trainNabizPeriyodu)
+                SKSanalDolarRozeti()
+                Spacer(minLength: 0)
+            }
+        }
+    }
 }
