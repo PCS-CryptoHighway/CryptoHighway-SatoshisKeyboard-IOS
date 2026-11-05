@@ -52,11 +52,12 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
     case likidite
     case tasfiye
     case rejim
+    case ikili
     /// Bu build'in tanımadığı kalıp (I-P09c): ders kartı çizilir, kalıp yüzeyi iskelet.
     case bilinmeyen = "·bilinmeyen·"
 
     /// Server'ın kalıpları (T7 sırası); `.bilinmeyen` dışarıda.
-    static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }
+    static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili] }
 
     /// I-P09c d1 (D1): bu build bu kalıbı oynayabilir mi. Tanınmayan kalıpta START rolündeki her tuş KAPALI —
     /// sunucuda bu build'in oynayamadığı sefer açılmaz (P09 EXPIRE ile 14 gün asılı kalırdı).
@@ -68,6 +69,8 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
         switch self {
         case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye: return true
         case .rejim, .bilinmeyen: return false
+        // P10 `ikili` (plan P10 §3 I-P10a-0): korelasyon tahmini — dolum, ücret, net yok.
+        case .ikili: return false
         }
     }
 }

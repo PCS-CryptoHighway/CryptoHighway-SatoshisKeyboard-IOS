@@ -271,6 +271,7 @@ ISKELET_KALIPLAR = {
     "SKKalipLikidite.swift": "TI-3f",
     "SKKalipTasfiye.swift": "TI-3g",
     "SKKalipRejim.swift": "I-P09a",
+    "SKKalipIkili.swift": "I-P10a",
 }
 # T9 — Server Zod nesnesi (dosya, ad) → Swift struct (yol: "Dış.İç")
 DTO_ESLEMESI = {

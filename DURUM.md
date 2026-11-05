@@ -1,3 +1,9 @@
+## 2026-11-05 · iOS sk-p10a — P10 ad çifti `ikili` (I-P10a-0) · dal `sk-p10a` (sk c18f00f1) · orkestra 938ef051
+
+- **Kod (P10-PLAN §3 Dalga 0, I-P09a-0 25294dfb emsali birebir):** `SKTrainKalip.ikili` (Server `TRAIN_KALIPLARI` S-P10-0 **4dd48c4f** sırası; `allCases` dokuz, `.bilinmeyen` dışarıda) · `paraliMi` `.ikili` → **false** (ayrı satır; P09 `case .rejim, .bilinmeyen` çapası aynen) · YENİ `Kalip/SKKalipIkili.swift` iskelet (`static let kalip = .ikili`, `SKKalipIskeleti()`) · `SKKalipKaydi` `.ikili` vakası · `sk_train_guard` R4 iskelet mandalına `SKKalipIkili.swift: I-P10a` (dolunca silinir).
+- **Mutasyon çapası:** `sk_train_hosgoru_mutasyon` H5/Z4 `allCases` çapası `.ikili` ile (anlam aynı) → **29/29** · `sk_p09_karne_mutasyon` **67/67** (M62 paralı çapası değişmedi).
+- **Kanıt:** Debug `BUILD SUCCEEDED` · tam süit **✅ 533 NÖBET, KIRMIZI YOK** — kök **Server 4dd48c4f** (S-P10-0 tek başına; geçici detached worktree `Server-p10-0`): T7 «9 kalıp Server'la birebir». ⓘ `Server-p07` (542'nin commit'siz S-P10-1 çalışması) ile T9 kart `tahmin` + ayna 130 + ayna_178 kırmızı = I-P10a-1'in işi, beklenen. Sim yok, push yok.
+
 ## 2026-11-05 · iOS sk-p04k-ios — P04 kart birimi (KUYRUK P09 K8 · S-P04k eşi, Onay 216/218) · dal `sk-p04k-ios` (origin/sk c18f00f1) · orkestra 938ef051
 
 - **Ölçüm (önceki tur):** «5M CANDLES · 1 ROUND» Server kartının `sure {5m, 1}`'inden; P04'te tur = sefer, ders bölgeyle ölçülür (pilot «MAX 3 ZONES»). iOS tek başına çözemezdi (liste kartında `MAXZ` yok) → Server S-P04k (552) `kart.bolge`.
