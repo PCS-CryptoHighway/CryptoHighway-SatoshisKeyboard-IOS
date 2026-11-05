@@ -280,6 +280,13 @@ final class SKTrainServisi {
         try await al("/sefer/\(seferId)/onizleme")
     }
 
+    /// `GET /sefer/:id/onizleme?a=&b=` (S-P10 · ikili) — iki serinin normalleştirilmiş çizgisi (ilk = 100) + pencere +
+    /// çiftin canlı fiyatı; kilitten önce ölçü yok (§4 S8). Sorgu TEK kurucudan (`SKTrainIkiliIstek`: coin kodu, `USDT`
+    /// eki yok — sözleşme probu `sk_train_guard` T10). Çağıran çift değişince, kilitten sonra ve gün sınırında sorar.
+    func ikiliOnizleme(seferId: String, a: String, b: String) async throws -> SKTrainIkiliOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: SKTrainIkiliIstek.onizlemeSorgusu(a: a, b: b).map { URLQueryItem(name: $0.ad, value: $0.deger) })
+    }
+
     /// `GET /sefer/:id/onizleme?yon=&kaldirac=&teminat=` (S-P08 (b) açılış dalı · tasfiye) — pozisyon yokken LIQ
     /// önizleme satırı: tasfiye fiyatı · büyüklük · açılış ücreti · mesafe · bakiye yeter mi. I-P08a fikstür aşaması:
     /// ham JSON, S-P08 inince `SKTrainTasfiyeOnizlemesi` alanları Zod ile birebir (T9).

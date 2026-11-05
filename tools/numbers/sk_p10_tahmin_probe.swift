@@ -1,0 +1,84 @@
+//
+//  sk_p10_tahmin_probe.swift
+//  I-P10a · P10 bağlama saf katmanı (`SKP10Saf`, `SKP10Parcalari.swift` P10-SAF bloğu) davranış sınavı —
+//  `sk_p10_tahmin_guard` bloğu keser, `SKTrainModelleri.swift` + kesilen `SKHamJSON` ile swiftc'e verir ve KOŞAR.
+//
+
+import Foundation
+
+@main
+struct P10TahminProbe {
+    static var dusen = 0
+    static var iddiaSayisi = 0
+
+    static func iddia(_ k: Bool, _ ad: String) {
+        iddiaSayisi += 1
+        if k { print("  ✓ \(ad)") } else { print("  ✕ \(ad)"); dusen += 1 }
+    }
+
+    static func onizleme(a: String, b: String, kilitAcik: Bool, neden: String?) -> SKTrainIkiliOnizlemeDTO? {
+        let j: [String: Any] = ["kalip": "ikili", "a": a, "b": b, "pencereMs": 1793836800000.0, "okunduMs": 1793883720000.0,
+                                "seri": NSNull(), "eksik": NSNull(), "kilitAcik": kilitAcik, "neden": neden ?? NSNull(),
+                                "canli": ["a": NSNull(), "b": NSNull()]]
+        return try? JSONDecoder().decode(SKTrainIkiliOnizlemeDTO.self, from: JSONSerialization.data(withJSONObject: j))
+    }
+
+    static func tahmin(_ id: String, _ n: Int, st: String, isabet: Bool?) -> SKTrainIkiliGorunurDurumu.Tahmin? {
+        var j: [String: Any] = ["id": id, "n": n, "a": "BTC", "b": "ETH", "pencereMs": 1.0, "kilitMs": 2.0, "tahminAdim": 4, "tahmin": 0.2,
+                                "deneme": 1, "st": st, "olcum": NSNull(), "bolge": NSNull(), "tahminBolge": "GEVSEK", "isabet": isabet ?? NSNull(),
+                                "fark": NSNull(), "eksikSeri": NSNull(), "olay": NSNull()]
+        if st == "void" { j["eksikSeri"] = "b" }
+        guard let h = try? JSONDecoder().decode(SKHamJSON.self, from: JSONSerialization.data(withJSONObject: j)) else { return nil }
+        return SKTrainIkiliGorunurDurumu.Tahmin(h)
+    }
+
+    static func main() {
+        typealias S = SKP10Saf
+        let tam = onizleme(a: "BTC", b: "ETH", kilitAcik: true, neden: nil)
+        iddia(tam != nil, "önizleme fikstürü çözüldü")
+        // ── Ara hâl sırası (ilk tutan) ──
+        iddia(S.sebep(a: nil, b: "ETH", onizleme: tam, okunamadi: true, bekleyenVar: true, dokunuldu: true) == .ciftYok, "1 çift yok önce")
+        iddia(S.sebep(a: "BTC", b: "BTC", onizleme: tam, okunamadi: true, bekleyenVar: true, dokunuldu: true) == .kapi(.AYNI_COIN), "aynı coin istemcide")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: tam, okunamadi: true, bekleyenVar: true, dokunuldu: true) == .kapi(.OFFLINE), "okunamadı → OFFLINE")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: tam, okunamadi: false, bekleyenVar: true, dokunuldu: true) == .kapi(.BEKLEYEN_VAR), "bekleyen tahmin → BEKLEYEN_VAR")
+        iddia(S.sebep(a: "BTC", b: "SOL", onizleme: tam, okunamadi: false, bekleyenVar: false, dokunuldu: true) == .yukleniyor, "başka çiftin önizlemesi → yükleniyor")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: nil, okunamadi: false, bekleyenVar: false, dokunuldu: true) == .yukleniyor, "önizleme yok → yükleniyor")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: onizleme(a: "BTC", b: "ETH", kilitAcik: false, neden: "TUR_DOLU"), okunamadi: false,
+                      bekleyenVar: false, dokunuldu: true) == .kapi(.TUR_DOLU), "sunucu nedeni")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: tam, okunamadi: false, bekleyenVar: false, dokunuldu: false) == .surguyeDokunulmadi, "sürgü dokunulmadı")
+        iddia(S.sebep(a: "BTC", b: "ETH", onizleme: tam, okunamadi: false, bekleyenVar: false, dokunuldu: true) == nil, "kapı açık")
+        // ── Kilit gövdesi ──
+        let g = S.kilitGovdesi(a: "BTC", b: "ETH", onizleme: tam, adim: -7, sebep: nil)
+        iddia(g?["tahminAdim"]?.sayi == -7 && g?["pencereMs"]?.sayi == 1793836800000.0 && g?.count == 4, "gövde: adım tamsayı + önizlemenin penceresi")
+        iddia(S.kilitGovdesi(a: "BTC", b: "ETH", onizleme: tam, adim: -7, sebep: .surguyeDokunulmadi) == nil, "kapı kapalı → gövde yok")
+        if case .metin(let c)? = S.kilitGovdesi(a: "BTCUSDT", b: "ETH", onizleme: tam, adim: 0, sebep: nil)?["a"] {
+            iddia(c == "BTC", "gövde coin kodu (USDT kesildi)")
+        } else { iddia(false, "gövde coin kodu") }
+        // ── Listeler ──
+        iddia(S.liste("BTC, ETH,SOLUSDT,") == ["BTC", "ETH", "SOL"], "liste: boşluk + USDT + boş öğe")
+        iddia(S.pencereler("120,15,30,90,15") == [15, 30, 90, 120], "pencereler sıralı, tekrarsız")
+        // ── Dikey çizgiler (pilot X(n − w), 120 yok) ──
+        let t = (0..<120).map { Double($0) * 86_400_000 }
+        let d = S.dikeyler(t: t, pencereler: [15, 30, 90, 120])
+        iddia(d.map(\.gun) == [15, 30, 90] && d.map(\.zamanMs) == [t[105], t[90], t[30]], "dikeyler 15/30/90 = t[n−w], 120 yok")
+        iddia(S.dikeyler(t: Array(t.prefix(20)), pencereler: [15, 30, 90, 120]).map(\.gun) == [15], "kısa seride taşan pencere çizilmez")
+        let uzunT = (0..<130).map { Double($0) }
+        iddia(S.dikeyler(t: uzunT, pencereler: [15, 30, 90, 120]).map(\.gun) == [15, 30, 90], "en uzun pencere seri uzun olsa da çizilmez (sol kenar)")
+        // ── Pencere tarihi (UTC) ──
+        let p = S.pencereAraligi(pencereMs: 1793836800000, nmax: 120, ivms: 86_400_000)
+        iddia(S.tarih(p.basMs) == "2026-07-08" && S.tarih(p.sonMs) == "2026-11-04", "pencere 2026-07-08 → 2026-11-04 (\(S.tarih(p.basMs)) → \(S.tarih(p.sonMs)))")
+        iddia(S.saat(1793883720000, dilim: TimeZone(identifier: "Europe/Istanbul")!) == "16:02", "saat yerel hh:mm")
+        // ── Ölçek ──
+        iddia(S.olcekKonumu(-1) == 0 && S.olcekKonumu(1) == 1 && S.olcekKonumu(0.5) == 0.75 && S.olcekKonumu(3) == 1, "ölçek konumu sınırlı")
+        // ── Olay ──
+        let bek = tahmin("t1", 1, st: "bekliyor", isabet: nil)!, olc = tahmin("t1", 1, st: "olculdu", isabet: true)!
+        let vd = tahmin("t2", 2, st: "void", isabet: nil)!
+        iddia(S.yeniSonuclar(eski: nil, yeni: [olc]).isEmpty, "açılışta olay yok")
+        iddia(S.yeniSonuclar(eski: ["t1": .bekliyor], yeni: [olc]).map(\.id) == ["t1"], "bekliyor → ölçüldü olay")
+        iddia(S.yeniSonuclar(eski: ["t1": .olculdu], yeni: [olc]).isEmpty, "anlık ölçümde zil yok")
+        iddia(S.ses(olc) == .kazanc && S.ses(tahmin("t3", 3, st: "olculdu", isabet: false)!) == .kayip && S.ses(vd) == .soluk, "ses: isabet win · ıska loss · VOID dismiss")
+        iddia(S.odak([bek, vd])?.id == "t2", "odak = en son kilit")
+        print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
+        exit(dusen == 0 ? 0 : 1)
+    }
+}

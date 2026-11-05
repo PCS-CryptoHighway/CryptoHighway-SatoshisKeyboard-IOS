@@ -59,6 +59,8 @@ struct SKSegmentSecici<Deger: Hashable>: View {
     let ogeler: [Oge]
     let secili: Deger?
     var acik: Bool = true
+    /// P10 kare 2: tek tek kapalı öğeler (ikinci coin birinciyle aynı olamaz); varsayılan boş = bugünkü birebir.
+    var kapali: Set<Deger> = []
     let sec: (Deger) -> Void
 
     var body: some View {
@@ -92,6 +94,8 @@ struct SKSegmentSecici<Deger: Hashable>: View {
                 .buttonStyle(.plain)
                 .allowsHitTesting(acik)
                 .opacity(acik ? 1 : Self.kilitliOpaklik)
+                .allowsHitTesting(!kapali.contains(o.deger))
+                .opacity(acik && kapali.contains(o.deger) ? Self.kilitliOpaklik : 1)
                 .accessibilityAddTraits(s ? .isSelected : [])
                 // d2 bulgu 5: çip etiketi yalnız ad (BTC), canlı fiyat ayrı değer — fiyat etikete karışmaz.
                 .accessibilityLabel(Text(verbatim: o.ad))
