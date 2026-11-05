@@ -1,4 +1,14 @@
-## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk **c4c8e9c6**, I-P10a-1 üstüne rebase) · orkestra 938ef051
+## 2026-11-05 · iOS sk-p10b — P10 karne (I-P10b) · dal `sk-p10b` (sk **08f261b8**, I-P10a inişi üstüne rebase) · orkestra 938ef051
+
+- **İniş denetimi `DENETIM-INIS-IP10b.md` (İNER, iki koşul) karşılandı:**
+  - (1) rebase 08f261b8: `NOBET_TABANI` **535** (p10a `sk_p10_tahmin` + bu dalın `sk_p10_karne`). DURUM ve nobetler.sh çakışmaları çözüldü.
+  - (2) **Z1 (orkestra kararı):** tek «Your guesses». Sefer sürerken defter oyun yüzeyinin (`SKKalipIkili`). Karnedeki defter (başlık · satırlar · boş · VOID dipnotu) YALNIZ biten seferde: `SKP10KarneSunum.defterGorunur(seferAcik:)`, `SKKarne` → `SKKalipKarnesi` → `SKP10Karnesi` `seferAcik: sefer.durum == .acik`. HIT RATE · AVERAGE GAP · VOID ders sayıları iki hâlde de karnede.
+  - Nöbet: D «sefer sürerken yok · bitince var» + K kapı/kablo. Mutantlar M51 (kapı hep açık) · M52 (sefer durumu geçmez) öldü.
+- **Kanıt (bu tur):**
+  - Debug **BUILD SUCCEEDED**.
+  - Mutasyonlar: `sk_p10_karne` **53/53** · `sk_p09_karne` 67/67 · `sk_ikiplan_karne_p06b` 41/41 (SKKarne çağrısı: `seferAcik` `odulGold` ile `ucretOrani` arasında; P06 çapası birebir).
+  - Tam süit **varsayılan kök** (Server sk, S-P10-2 içinde): **✅ 535 NÖBET, KIRMIZI YOK** (17:41).
+  - Push yok.
 
 - **Karne (e5c773e6):**
   - YENİ `SKP10Karnesi.swift`: saf `SKP10KarneSunum` (P10-SAF) ve görünüm.
@@ -21,7 +31,7 @@
   - Debug + Release **BUILD SUCCEEDED** (generic sim).
   - Tam süit `SK_SUNUCU_WORKTREE=Server-p10b`: **✅ 534 NÖBET, KIRMIZI YOK** (17:05; yük 143, başka oturumlar).
   - Ad taraması boş. Sim yok, push yok.
-- **İniş sırası (ölçüldü):** varsayılan kök (Server sk cfe1225a) ile `sk_p10_karne_guard` yalnız **R** kırmızı (`ikiliEki.karne` S-P10-2'de) → **S-P10-2 Server'a inmeden bu dal inmez**. Öbür 533 nöbet varsayılan kökte de yeşil.
+- **İniş sırası:** S-P10-2 Server sk'de (d9d334f3 → a4815c52); varsayılan kökte R yeşil.
 - **KUYRUK:** HIT RATE pilotta `isabet/n · %`. Server `ders` isabet SAYISINI vermiyor, yalnız `isabetOrani` → ekranda yalnız «%» (istemci sayamaz, KARAR 61). Öneri: Server `ders.isabet`.
 - **Ölçülemedi:**
   - Kareler (sim yasak; canlı pencere I-P10a ile).

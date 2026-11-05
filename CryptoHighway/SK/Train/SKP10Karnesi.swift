@@ -191,6 +191,11 @@ enum SKP10KarneSunum {
             satir: satir)
     }
 
+    /// Z1 (orkestra 11-05, DENETIM-INIS-IP10b): aynı ekranda iki «Your guesses» defteri olmaz. Sefer sürerken defterin
+    /// sahibi oyun yüzeyi (`SKKalipIkili`, bekleme/deneme ayrıntısıyla); karnenin defteri YALNIZ biten seferde (pilot kare 4
+    /// tek defter). HIT RATE · AVERAGE GAP · VOID dersin sayılarıdır, iki hâlde de karnede kalır.
+    static func defterGorunur(seferAcik: Bool) -> Bool { !seferAcik }
+
     /// Sefer sürerken karne yalnız seferde en az bir tahmin varken (P09 Z1 emsali: kilit ekranının altında boş karne
     /// yok). Sunucunun `tur.tahminler` dizisi; bekleyen tahmin de sayılır (defterde görünür).
     static func tahminVar(_ k: [String: SKHamJSON]?) -> Bool {
@@ -280,6 +285,8 @@ struct SKP10Karnesi: View {
     let karne: [String: SKHamJSON]
     /// Seferin gold ödülü (`SKTrainOdulDTO.gold`; KARAR 148: kazanılan ve kaybedilen turda aynı).
     var gold: Int? = nil
+    /// Sefer sürüyor mu (`SKKarne`: `sefer.durum == .acik`); Z1: sürerken defter oyun yüzeyinde.
+    var seferAcik = false
 
     var body: some View {
         let k4 = SKP10KarneSunum.kare4(karne, soz: .uygulama, tz: .current)
@@ -295,21 +302,24 @@ struct SKP10Karnesi: View {
 
     private func defterBolumu(_ k: SKP10KarneSunum.Kare4) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p10.defter.baslik", value: "Your guesses"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
-                SKRozet(metin: k.turRozeti, renk: .rdlSoluk)
-            }
-            ForEach(Array(k.defter.enumerated()), id: \.offset) { _, s in
-                SKP10DefterSatiri(satir: s)
-            }
-            if let bos = k.defterBos {
-                Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
-            }
-            if let not = k.voidNotu {
-                Text(verbatim: not).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
-                    .fixedSize(horizontal: false, vertical: true)
+            // Z1: sefer sürerken «Your guesses» oyun yüzeyinin (`SKKalipIkili`); burada yalnız biten seferde.
+            if SKP10KarneSunum.defterGorunur(seferAcik: seferAcik) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(verbatim: AppLocale.t("sk.train.p10.defter.baslik", value: "Your guesses"))
+                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                    Spacer(minLength: 0)
+                    SKRozet(metin: k.turRozeti, renk: .rdlSoluk)
+                }
+                ForEach(Array(k.defter.enumerated()), id: \.offset) { _, s in
+                    SKP10DefterSatiri(satir: s)
+                }
+                if let bos = k.defterBos {
+                    Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                }
+                if let not = k.voidNotu {
+                    Text(verbatim: not).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p10.isabetOrani", value: "HIT RATE"), deger: k.isabetOrani.metin,
                              degerRengi: Self.renk(k.isabetOrani.rol))

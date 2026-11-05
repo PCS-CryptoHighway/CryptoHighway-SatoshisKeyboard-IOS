@@ -52,6 +52,8 @@ struct SKKalipKarnesi: View {
     var toplam: Int? = nil
     /// P09 «Round close» gold çipi (seferin `odul.gold`u, pilot sırası); öteki dersler okumaz.
     var odulGold: Int? = nil
+    /// P10 Z1: sefer sürüyor mu (karne defteri yalnız biten seferde); öteki dersler okumaz.
+    var seferAcik = false
     /// P06 ücret satırının oranı (dersin `FEE` sabiti, pilot `FEE · 0.1%`); öteki dersler okumaz.
     var ucretOrani: Double? = nil
     /// P06 karne notu (`not[]`) dersin `sonucCumleleri` şablonuyla yazılır; öteki dersler okumaz.
@@ -72,7 +74,7 @@ struct SKKalipKarnesi: View {
         // I-P09b (P09-PLAN §3): tur karnesi (kare 4) + okuma sonuçları (kare 5) `SKP09Karnesi.swift`; cümle `SKKarne`de.
         case "P09": SKP09Karnesi(karne: karne, gold: odulGold)
         // I-P10b (P10-PLAN §3): tablo + defter (kare 4) + tur karnesi (kare 5) `SKP10Karnesi.swift`; cümle `SKKarne`de.
-        case "P10": SKP10Karnesi(karne: karne, gold: odulGold)
+        case "P10": SKP10Karnesi(karne: karne, gold: odulGold, seferAcik: seferAcik)
         default: EmptyView()
         }
     }

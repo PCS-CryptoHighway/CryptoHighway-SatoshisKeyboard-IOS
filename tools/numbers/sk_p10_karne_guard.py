@@ -23,7 +23,7 @@
      çevrilmesi `$0 * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
      rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6) ·
      `SKDersKarti.sureMetni` `tahmin` dalı mum/tur dallarından ÖNCE, `sk.train.kart.tahmin` çoğulu («— CANDLES» yok).
-     Sözlükte kart.tahmin EN one/other ayrı, TR one = other (Blok 166), ikisi de Server kataloğuyla birebir.
+     Z1: «Your guesses» karnede yalnız biten seferde (sürerken oyun yüzeyinin). Sözlükte kart.tahmin EN one/other ayrı, TR one = other (Blok 166), ikisi de Server kataloğuyla birebir.
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de ve Server `train` kataloğunda (iOS'ta doğan yok, A4).
   R  SUNUCU — `IkiliTurKarnesi` / `IkiliTabloSatiri` alanları · `ikiliEki.karne` `tur {…, tahminler}` · `ders {tablo,
      tahminSayisi, isabetOrani, ortFark, void, cumle}` · `kazandi: isabet > tembel` · süre dalı `train:p10.sure.kapandi`.
@@ -292,6 +292,8 @@ def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> in
     esit("bozuk: bitmedi, tanınmayan rozet satırsız değil boş hâl", [False, None], [bz["kare5"]["bitti"], bz["kare5"]["rozet"]])
     esit("süre satırı: tam · katalog yok · başka anahtar · sayı yok", {"tam": "Closed 2 · 14", "katalogYok": None, "anahtarBaska": None, "sayiYok": None}, g["sure"])
     esit("tahminVar(nil)", False, g["tahminVarNil"])
+    # Z1 (orkestra 11-05): sefer sürerken karne defteri yok (defter oyun yüzeyinin), biten seferde var.
+    esit("Z1 defter: sefer sürerken yok · bitince var", {"acik": False, "bitti": True}, g["defterGorunur"])
     esit("biçim EN (rS)", [rS(v) for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["en"])
     esit("biçim TR (rS)", [rS(v).replace(".", ",") for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["tr"])
     esit("biçim TR (dec)", [dec(v).replace(".", ",") for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["ondalikTr"])
@@ -305,8 +307,16 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     oy = yorumsuz(oku(OYNATICI, yasa))
     mk = yorumsuz(oku(MODELLER, yasa))
     k10k = yorumsuz(k10)
-    if not re.search(r'case "P10":\s*SKP10Karnesi\(karne: karne, gold: odulGold\)', kk):
-        yasa["K"].append('SKKalipKarnesi `case "P10"` → SKP10Karnesi(karne:gold:) yok')
+    if not re.search(r'case "P10":\s*SKP10Karnesi\(karne: karne, gold: odulGold, seferAcik: seferAcik\)', kk):
+        yasa["K"].append('SKKalipKarnesi `case "P10"` → SKP10Karnesi(karne:gold:seferAcik:) yok')
+    # Z1: tek «Your guesses» — sefer sürerken oyun yüzeyinde (SKKalipIkili), karnede yalnız biten seferde.
+    if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani:", ka):
+        yasa["K"].append("Z1: SKKarne kalıp karnesine sefer durumunu (`seferAcik: sefer.durum == .acik`) geçirmiyor")
+    gv = yorumsuz(k10)
+    db = gv.find("if SKP10KarneSunum.defterGorunur(seferAcik: seferAcik) {")
+    bas = gv.find('AppLocale.t("sk.train.p10.defter.baslik"')
+    if db < 0 or bas < db or gv.count('"sk.train.p10.defter.baslik"') != 1 or gv.find("SKP10DefterSatiri(satir: s)") < db:
+        yasa["K"].append("Z1: karne defteri (başlık + satırlar) `defterGorunur` kapısının içinde değil — sefer sürerken çift «Your guesses»")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P10"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P10 taşımıyor (karne bölümü çizilmez)")
     if "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }" not in ka or ka.count(".ikili") != 1:

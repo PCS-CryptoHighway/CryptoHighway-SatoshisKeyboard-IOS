@@ -73,7 +73,7 @@ MUTANTLAR = [
      "if let olculen, let boyu, boyu > 0 { bitti = olculen >= boyu - 1 } else { bitti = false }"),
     ("M34 tahminVar boş diziyi sayar", K10, "return !a.isEmpty", "return true"),
     # ── kablo ──
-    ("M35 P10 karnesi bağlı değil", KK, '        case "P10": SKP10Karnesi(karne: karne, gold: odulGold)\n', ""),
+    ("M35 P10 karnesi bağlı değil", KK, '        case "P10": SKP10Karnesi(karne: karne, gold: odulGold, seferAcik: seferAcik)\n', ""),
     ("M36 varMi P10'suz", KK, '"P08", "P09", "P10"].contains(dersId)', '"P08", "P09"].contains(dersId)'),
     ("M37 P10 paralı karne ($0.00)", KA, "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim }"),
     ("M38 P10 sefer sürerken karne yok", OY, "            || (ders.kart.kalip == .ikili && SKP10KarneSunum.tahminVar(sefer.araKarne)) {", "            || false {"),
@@ -90,6 +90,10 @@ MUTANTLAR = [
      'SKSayi.sayi(Double(t.sayi), hane: 0, dil: AppLocale.paraDili), t.sayi)', '"5", t.sayi)'),
     ("M50 TR kart tahmin çoğul", "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict",
      "<string>%1$@ TAHMİN · GÜNLÜK KAPANIŞ</string>\n\t\t</dict>", "<string>%1$@ TAHMİNLER · GÜNLÜK KAPANIŞ</string>\n\t\t</dict>"),
+    # ── Z1 tek defter ──
+    ("M51 sefer sürerken karne defteri (çift «Your guesses»)", K10, "static func defterGorunur(seferAcik: Bool) -> Bool { !seferAcik }",
+     "static func defterGorunur(seferAcik: Bool) -> Bool { true }"),
+    ("M52 SKKarne sefer durumunu geçirmez", KA, "\n                                   seferAcik: sefer.durum == .acik,", ""),
     # ── sözlük ──
     ("M45 TR anahtar yok", TR, '"sk.train.p10.karne.tembel" = "TEMBEL İSABET";\n', ""),
     ("M46 EN ayna Server'dan ayrışır", EN, '"sk.train.p10.karne.kazandi" = "ROUND WON";', '"sk.train.p10.karne.kazandi" = "ROUND WIN";'),

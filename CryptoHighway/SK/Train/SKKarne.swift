@@ -124,6 +124,7 @@ struct SKKarne: View {
                 if let id = ders?.kart.id, SKKalipKarnesi.varMi(id), let k = gecerliKarne {
                     // Brif 548: P02 eğrisinin yatay ekseni dersin `TOTAL` sabiti (pilot `span`); öteki dersler okumaz.
                     SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]), odulGold: sefer.odul?.gold,
+                                   seferAcik: sefer.durum == .acik,
                                    ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:])
                     // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
                     if !rejim {

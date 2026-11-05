@@ -78,6 +78,7 @@ struct Probe {
             "sayiYok": yaz(SKP10KarneSunum.sureSatiri(["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([:])], soz: katalog)),
         ]
         c["tahminVarNil"] = SKP10KarneSunum.tahminVar(nil)
+        c["defterGorunur"] = ["acik": SKP10KarneSunum.defterGorunur(seferAcik: true), "bitti": SKP10KarneSunum.defterGorunur(seferAcik: false)]
         // Sınır biçimleri (pilot `rS` · `dec` · `pc0`): sıfıra yuvarlanan işaretsiz, tam yarım sıfırdan uzağa.
         let ornek: [Double] = [0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995]
         c["bicim"] = ["en": ornek.map { SKP10KarneSunum.r($0, .en) }, "tr": ornek.map { SKP10KarneSunum.r($0, .tr) },
