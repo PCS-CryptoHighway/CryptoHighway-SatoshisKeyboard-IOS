@@ -35,6 +35,8 @@ final class P10Genislik375Olcum: XCTestCase {
         // (351,5 pt) TAM sığıyor. Ölçer üçünü de çizimle aynı bilmeli: harf aralığını ölçek sanan ölçer mini/402'yi
         // «ölçekli» der (S), yalnız hesaba bakan ölçer SE'yi sahte KESİK sayar (K).
         XCTAssertTrue(ozet.contains("|kalibre=KSK|"), "P10 375 pt \(dil): ölçer sınaması tutmadı — \(ozet)")
+        // Rolü kapsayıcıda duran aynı satır: hüküm çizimden, çizim ata fontuyla (ortamsız çizim SE'yi de K sayar).
+        XCTAssertTrue(ozet.contains("|kalibreDis=KSK|"), "P10 375 pt \(dil): rolü dışarıdaki yazıda ölçer sınaması tutmadı — \(ozet)")
         // Aynı cümle bugünkü ürünün 2 satırlık kilit sebebinde (544 rol düzeltmesi b3136139) hiçbir cihazda kesilmez.
         XCTAssertTrue(ozet.contains("|sebep2=SSS|"), "P10 375 pt \(dil): kilit sebebi 2 satırda kesiliyor — \(ozet)")
         app.terminate()

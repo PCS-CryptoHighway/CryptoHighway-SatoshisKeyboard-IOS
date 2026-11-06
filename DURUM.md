@@ -1,3 +1,12 @@
+## 2026-11-07 · iOS sk-olcer-tracking (2) — ölçer iniş denetimi notları N1–N4 (`DENETIM-INIS-OLCER-549.md`) · sk 818f08c8 üstüne · orkestra 938ef051
+
+- **N1 · çizim yoksa hüküm yok:** `cizimKesik` artık `Bool?`; iki çizimden biri alınamazsa `nil` → kayıt `olculemedi` (ayrıntıda `/olculemedi`) ve KESİK sayılır — yeşil sayılmaz (eskiden `nil != nil` = «sığdı»).
+- **N2 · ata ortamı:** ölçer `@Environment(\.self)` ile atadan gelen ortamın tamamını (font · harf aralığı · `skYaziOlcegi` · yerel) yakalar; yeniden çizimde ortam EN DIŞTA, sözleşme + kesme kipi yazıya yakın (tersi sözleşmeyi ezip her şeyi «sığdı» yapıyordu — ilk denemede `kalibre=SSS`, düzeltildi). Çizim adayı **1,0**: küçülmesi gereken her yazı çizilir; rolü dışarıda duran yazıda hesap iyimser (harfsiz ölçülemez) olsa da hüküm çizimden. Kanıt: kalibrasyona aynı satır rolü kapsayıcıda (`kalibreDis`) eklendi → `KSK`; ortam taşınmazsa (M44) `KKK`, UI testi KIRMIZI.
+- **N3:** `SKTekSatirOlcegi` (`TEK-SATIR-OLCEK-SAF`) `#if DEBUG` içinde; oyuncu yolunda çağıran yoktu. Nöbet çapası + M45.
+- **N4 · «6 yazı» düzeltmesi:** önceki «rolden önce `skTekSatir` çağıran 6 yazı» sayısı kaba bir satır taramasıydı (6'nın çoğunda rol yazının üstünde) — geri alındı. Zincir taraması 53 aday verir (çoğu eski ekran; font başka yoldan). Ölçülen ekranlarda rolü kesin dışarıda duran: `SKKalipTpSlTur.swift:667–670` (P11 ücret sütunu; dış rol `.satirMetni`, harf aralığı 0 → hesap etkilenmez). N2 + aday 1,0 ile hüküm rolün yerinden bağımsız; rol dışarıdaysa yalnız açıklama sayıları (harfsiz) eksik kalır. Doğrudan `.tracking` taşıyan eski ekranlar (RDLYazi dışında ~271 yer) KUYRUK'ta.
+- **Ölçüm (sim SK-549):** P10 EN/TR kesik 0 · `kalibre=KSK|kalibreDis=KSK|sebep2=SSS` · P11 EN/TR kesik 0 · P14 EN/TR 6 parça kesik 0.
+- **Süit:** ✅ 541 nöbet, kırmızı yok · mutasyon 47/47 (M42–M46 yeni) + ustbar 12/12 · Debug ve Release build başarılı.
+
 ## 2026-11-06 · iOS sk-olcer-tracking — 375 pt tek satır ölçeri harf aralığını sayar, hükmü çizim verir (544 bulgusu) · dal `sk-olcer-tracking` (sk 9d0c43e6) · orkestra 938ef051
 
 - **Bulgu (544):** `SKTekSatirOlcumu` gereken ölçeği `yuva / doğal` sayıyordu; `minimumScaleFactor` glifi küçültür, `tracking`i KÜÇÜLTMEZ. `.etiket` (0,22 em) büyük harf sebep satırı ekranda «…START IS LO…» kesikken ölçer «ölçekli %77» diyordu.

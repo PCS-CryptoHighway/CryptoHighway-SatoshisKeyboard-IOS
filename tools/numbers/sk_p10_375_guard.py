@@ -15,8 +15,9 @@ K4 · 375 pt + MEŞGUL TUŞ NÖBETİ — iOS sk-p10-k4-375 (2026-11-06, orkestra
   O  ÖLÇEK (544 bulgusu, 11-06) — `TEK-SATIR-OLCEK-SAF` swiftc ile derlenip koşar: `minimumScaleFactor` harf
      aralığını küçültmez → gereken ölçek `(yuva − aralık) / harfsiz`; 544 vakası («…START IS LO…» ekranda kesik,
      eski ölçer %80) KESİK çıkar. Ölçer harfsiz genişliği `skOlcumAraliksiz` ile ölçer, `rdlYazi` çarpanı yalnız
-     DEBUG'da 0 olabilir. Hesap iOS'ta ~%1 kötümser: `cizimAdayi` (0,80) altındaki yazının KESİK/ÖLÇEKLİ hükmünü
-     kendi yuvasında yeniden çizim verir (sondan/baştan kesme kipi aynı çizim mi). P10 ölçümü gerçek sebep satırıyla
+     DEBUG'da 0 olabilir. Hesap iOS'ta ~%1 kötümser: `cizimAdayi` (1,0) altındaki yazının KESİK/ÖLÇEKLİ hükmünü
+     kendi yuvasında, atadan gelen ortamla yeniden çizim verir (sondan/baştan kesme kipi aynı çizim mi; çizim
+     alınamazsa «ölçülemedi» = kesik). Aday: küçülmesi gereken HER yazı (1,0). P10 ölçümü gerçek sebep satırıyla
      ölçeri sınar, UI testi `|kalibre=KSK|` iddia eder (mini/402 kesik, SE sığar — karelerle).
   V  VAKUM — dosya okunamazsa / palet < 8 → ölçülemedi (kırmızı).
 
@@ -263,10 +264,13 @@ def olcek(h: list[str]) -> int:
         (katman, "hassas: [dogal, yuva, harfsiz, harfAraligi].map { Int(($0 * 100).rounded()) }", "ölçek yarım puntodan hesaplanıyor (eşikte ±0,75 pt)"),
         (katman, ".backgroundPreferenceValue(SKOlcumHarfAraligiKey.self) { harfAraligi in", "ölçer harf başı aralığı okumuyor"),
         (katman, "for i in k.indices where k[i].hesap < cizimAdayi {", "eşiğe yakın yazı çizimle sınanmıyor"),
-        (katman, "static let cizimAdayi = 0.80", "çizim adayı eşiği hesabın hatasına pay bırakmıyor"),
+        (katman, "static let cizimAdayi = 1.0", "küçülmesi gereken her yazı çizimle sınanmıyor (N2: rolü dışarıdaki yazıda hesap iyimser)"),
+        (katman, "case .none: k[i].cizim = true; k[i].olculemedi = true", "çizilemeyen yazı «sığdı» sayılıyor (N1)"),
+        (katman, ".truncationMode(kip).environment(\\.self, ortam))", "yeniden çizim atadan gelen ortamı taşımıyor ya da sözleşmeyi eziyor (N2)"),
         (katman, "case .some(true): return min(hesap, taban - 0.001)\n            case .some(false): return max(hesap, taban)",
          "KESİK/ÖLÇEKLİ ayrımını çizim vermiyor"),
-        (katman, "return ciz(.tail) != ciz(.head)", "çizim hükmü iki kesme kipini karşılaştırmıyor"),
+        (katman, "guard let kuyruk = ciz(.tail), let bas = ciz(.head) else { return nil }\n        return kuyruk != bas",
+         "çizim hükmü iki kesme kipini karşılaştırmıyor / çizim yoksa hüküm veriyor"),
         (yazi, ".preference(key: SKOlcumHarfAraligiKey.self, value: araliksiz ? rol.araliki * olcek : 0)", "rdlYazi harf başı aralığı bildirmiyor"),
         (katman, "ham.environment(\\.skOlcumAraliksiz, true).fixedSize()", "ölçer harfsiz genişliği ölçmüyor"),
         (yazi, ".tracking(rol.araliki * olcek * aralikCarpani)", "rdlYazi aralık çarpanı yok"),
@@ -275,11 +279,14 @@ def olcek(h: list[str]) -> int:
         (olcum, '"kalibre=\\(kalibre)"', "özet satırında kalibre yok"),
         (test, 'XCTAssertTrue(ozet.contains("|kalibre=KSK|")', "UI testi ölçer sınamasını iddia etmiyor"),
         (test, 'XCTAssertTrue(ozet.contains("|sebep2=SSS|")', "UI testi bugünkü 2 satırlık kilit sebebini iddia etmiyor"),
+        (test, 'XCTAssertTrue(ozet.contains("|kalibreDis=KSK|")', "UI testi rolü dışarıdaki yazının sınamasını iddia etmiyor (N2)"),
         (katman, "cizimKesik(AnyView(SKPiyasaBirincilTus(metin: \"START\", acik: false, sebep: sebep) {}), genislik: w, sarmali: true)",
          "bugünkü kilit sebebi ürünün tuşuyla çizilmiyor"),
     ]:
         if cipa not in kod:
             h.append(f"O {not_}")
+    if not debug_icinde(katman, "enum SKTekSatirOlcegi {"):
+        h.append("O saf ölçek hesabı Release'e derleniyor (oyuncu yolunda ölü kod, N3)")
     if not debug_icinde(yazi, "@Environment(\\.skOlcumAraliksiz) private var araliksiz"):
         h.append("O aralıksız ölçüm ortamı yalnız DEBUG değil")
     return int(mm.group(1))

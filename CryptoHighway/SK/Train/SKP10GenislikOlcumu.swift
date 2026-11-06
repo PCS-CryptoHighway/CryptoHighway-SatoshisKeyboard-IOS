@@ -128,17 +128,18 @@ struct SKP10GenislikOlcumu: View {
 
     /// `p10-375|<dil>|kesik=n|olcekli=m|yazi=k|kalibre=a/b|` + parça satırları. KESİK = gereken ölçek < `asgariOlcek`
     /// (`SKTekSatirOlcegi.gereken` adayı seçer, hükmü çizim verir); KALİBRE = ölçer sınamasında cihaz başına K (kesik) / S (sığdı);
-    /// SEBEP2 = aynı cümle bugünkü 2 satırlık kilit sebebinde (çizimin hükmü).
+    /// KALİBREDIS = aynı satır rolü kapsayıcıda (N2: yeniden çizim ata ortamını taşımalı); SEBEP2 = aynı cümle bugünkü 2 satırlık kilit sebebinde (çizimin hükmü).
     static func olc() -> String {
         let dil = AppLocale.paraDili
         let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"]
         var satirlar: [String] = []
-        var kesik = 0, olcekli = 0, yazi = 0, kalibre = "", bugun = ""
+        var kesik = 0, olcekli = 0, yazi = 0, kalibre = "", kalibreDis = "", bugun = ""
         for c in cihazlar {
             Normalize.olcumBoyutu = c.alan
             // Ölçer sınaması (544): ekranda kesik olan gerçek sebep satırını ölçer de KESİK demeli.
             let kal = SKTekSatirKalibrasyonu.olc(genislik: genislik(.oynatici, cihaz: c.alan.width))
             kalibre += kal.kesik ? "K" : "S"
+            kalibreDis += SKTekSatirKalibrasyonu.olcDis(genislik: genislik(.oynatici, cihaz: c.alan.width)) ? "K" : "S"
             bugun += SKTekSatirKalibrasyonu.bugunKesik(genislik: genislik(.oynatici, cihaz: c.alan.width)) ? "K" : "S"
             satirlar.append([c.ad, "kalibre", "kesik=\(kal.kesik ? 1 : 0)", "kayit2=" + kal.ayrinti].joined(separator: "|"))
             // Çizimin kendi hükmüyle iki yönlü sınama: 544 cümlesi (kesik) · P10 TUR_DOLU sebebi (sınırda).
@@ -183,7 +184,7 @@ struct SKP10GenislikOlcumu: View {
             }
             Normalize.olcumBoyutu = nil
         }
-        return ["p10-375", dil == .tr ? "tr" : "en", "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", "kalibre=\(kalibre)", "sebep2=\(bugun)", ""].joined(separator: "|")
+        return ["p10-375", dil == .tr ? "tr" : "en", "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", "kalibre=\(kalibre)", "kalibreDis=\(kalibreDis)", "sebep2=\(bugun)", ""].joined(separator: "|")
             + "\n" + satirlar.joined(separator: "\n")
     }
 }

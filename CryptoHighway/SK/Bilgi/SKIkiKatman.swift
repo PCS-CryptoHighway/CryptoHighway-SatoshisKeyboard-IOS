@@ -62,10 +62,12 @@ extension View {
 enum SKTekSatirOlcumu {
     static var acik = false
     private(set) static var kayitlar: [Kayit] = []
-    /// Hesabı bunun altında kalan yazı çizimle sınanır (hesabın ölçülen hatası ~%1; pay dört kat).
-    static let cizimAdayi = 0.80
+    /// Hesabı bunun altında kalan yazı çizimle sınanır: SIĞMAK İÇİN KÜÇÜLMESİ GEREKEN HER YAZI (1,0). Hesap iOS'ta ~%1
+    /// kötümser, rolü yazının dışında duran yazıda (harf aralığı ataya ait, harfsiz ölçülemez) iyimser olabilir;
+    /// hükmü her ikisinde de çizim verir (iniş denetimi N2). Tam sığan yazı (yuva ≥ doğal − son aralık) çizilmez.
+    static let cizimAdayi = 1.0
     /// Her kaydın yazısı (aynı `hassas` → aynı yazı aynı yuvada), `bitir()`de yeniden çizmek için.
-    private static var ornekler: [[Int]: AnyView] = [:]
+    private static var ornekler: [[Int]: (Text.TruncationMode) -> AnyView] = [:]
 
     /// Gösterim genişlikleri YARIM PUNTO tamsayı; hesap 0,01 pt'lik `hassas` değerlerle (yarım punto yuvarlaması
     /// eşikteki yazıda ±0,75 pt oynatıyordu: P10 kilitKapali mini EN 0,757 «kesik», kare tam sığıyor).
@@ -80,6 +82,8 @@ enum SKTekSatirOlcumu {
         let hassas: [Int]
         /// Çizimin hükmü (`nil` = aday değildi, çizilmedi): `true` kesik · `false` sığdı.
         var cizim: Bool? = nil
+        /// Aday çizilemedi (ImageRenderer resim vermedi): hüküm yok → KESİK sayılır, yeşil sayılmaz (iniş denetimi N1).
+        var olculemedi = false
         /// Hesabın gereken ölçeği, 1'de tavan.
         var hesap: Double {
             let h = hassas.map { Double($0) }
@@ -94,8 +98,8 @@ enum SKTekSatirOlcumu {
             case .none: return hesap
             }
         }
-        /// Makine satırı parçası: `doğal/yuva/harfsiz/harfAralığı` (yarım punto).
-        var ayrinti: String { "\(dogal)/\(yuva)/\(harfsiz)/\(harfAraligi)" }
+        /// Makine satırı parçası: `doğal/yuva/harfsiz/harfAralığı` (yarım punto); çizilemeyen yazıda `/olculemedi`.
+        var ayrinti: String { "\(dogal)/\(yuva)/\(harfsiz)/\(harfAraligi)" + (olculemedi ? "/olculemedi" : "") }
     }
 
     static func basla() { kayitlar = []; ornekler = [:]; acik = true }
@@ -104,14 +108,20 @@ enum SKTekSatirOlcumu {
         var k = Array(Set(kayitlar))
         for i in k.indices where k[i].hesap < cizimAdayi {
             if let v = ornekler[k[i].hassas] {
-                k[i].cizim = SKTekSatirKalibrasyonu.cizimKesik(v, genislik: CGFloat(k[i].hassas[1]) / 100)
+                switch SKTekSatirKalibrasyonu.cizimKesik(genislik: CGFloat(k[i].hassas[1]) / 100, v) {
+                case .some(let kesik): k[i].cizim = kesik
+                case .none: k[i].cizim = true; k[i].olculemedi = true
+                }
+            } else {
+                k[i].cizim = true; k[i].olculemedi = true
             }
         }
         ornekler = [:]
         return k
     }
     /// Yarım punto yuvarlama: aynı yazının yinelenen yerleşim geçişleri tek kayıt olur.
-    static func kaydet(dogal: CGFloat, yuva: CGFloat, harfsiz: CGFloat, harfAraligi: CGFloat, ornek: AnyView) {
+    static func kaydet(dogal: CGFloat, yuva: CGFloat, harfsiz: CGFloat, harfAraligi: CGFloat,
+                       ornek: @escaping (Text.TruncationMode) -> AnyView) {
         let k = Kayit(dogal: Int((dogal * 2).rounded()), yuva: Int((yuva * 2).rounded()),
                       harfsiz: Int((harfsiz * 2).rounded()), harfAraligi: Int((harfAraligi * 2).rounded()),
                       hassas: [dogal, yuva, harfsiz, harfAraligi].map { Int(($0 * 100).rounded()) })
@@ -123,6 +133,9 @@ enum SKTekSatirOlcumu {
 struct SKTekSatirOlcer<Icerik: View, Ham: View>: View {
     let icerik: Icerik
     let ham: Ham
+    /// Atadan gelen ortamın TAMAMI (font · harf aralığı · `skYaziOlcegi` · yerel): yeniden çizim ImageRenderer kökünde
+    /// yapılır, ortamsız çizim rolü dışarıda duran yazıyı başka fontla çizerdi (iniş denetimi N2).
+    @Environment(\.self) private var ortam
 
     var body: some View {
         icerik.background(GeometryReader { yuva in
@@ -132,7 +145,11 @@ struct SKTekSatirOlcer<Icerik: View, Ham: View>: View {
                         GeometryReader { harfsiz in
                             let _ = SKTekSatirOlcumu.kaydet(dogal: dogal.size.width, yuva: yuva.size.width,
                                                            harfsiz: harfsiz.size.width, harfAraligi: harfAraligi,
-                                                           ornek: AnyView(ham))
+                                                           ornek: { kip in
+                                // Ata ortamı EN DIŞTA; sözleşme + kesme kipi yazıya yakın (içteki yazar, dıştaki ezmez).
+                                AnyView(ham.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
+                                    .truncationMode(kip).environment(\.self, ortam))
+                            })
                             Color.clear
                         }
                     }
@@ -168,17 +185,25 @@ enum SKTekSatirKalibrasyonu {
     /// aynıysa yazı kesilmemiştir (kesilen yazıda «…» iki ayrı yerde durur). Ölçerin hesabından bağımsız gerçek. Zemin
     /// saydam: yazının rengi ne olursa olsun (zemin rengindeki tuş yazısı dahil) pikseller alfada ayrışır.
     /// `sarmali`: görünüm kendi satır sınırını taşır (ör. 2 satırlık kilit sebebi) — tek satır sözleşmesi eklenmez.
-    static func cizimKesik(_ yazi: AnyView, genislik w: CGFloat, sarmali: Bool = false) -> Bool {
-        func ciz(_ kip: Text.TruncationMode) -> Data? {
-            let icerik = sarmali ? AnyView(yazi.truncationMode(kip))
+    /// `nil` = iki çizimden biri alınamadı (hüküm yok; çağıran «ölçülemedi» der, «sığdı» demez).
+    static func cizimKesik(_ yazi: AnyView, genislik w: CGFloat, sarmali: Bool = false) -> Bool? {
+        cizimKesik(genislik: w) { kip in
+            sarmali ? AnyView(yazi.truncationMode(kip))
                 : AnyView(yazi.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek).truncationMode(kip))
-            let r = ImageRenderer(content: icerik
+        }
+    }
+
+    /// Asıl çizim: `yazi(kip)` o kesme kipinde hazır görünümü verir (ölçer kaydı ata ortamını kendisi sarar).
+    static func cizimKesik(genislik w: CGFloat, _ yazi: (Text.TruncationMode) -> AnyView) -> Bool? {
+        func ciz(_ kip: Text.TruncationMode) -> Data? {
+            let r = ImageRenderer(content: yazi(kip)
                 .frame(width: w, alignment: .leading).environment(\.colorScheme, .dark))
             r.proposedSize = ProposedViewSize(width: w, height: nil)
             r.scale = 3
             return r.uiImage?.pngData()
         }
-        return ciz(.tail) != ciz(.head)
+        guard let kuyruk = ciz(.tail), let bas = ciz(.head) else { return nil }
+        return kuyruk != bas
     }
 
     /// Çizimin kesmeye başladığı genişlik (0,05 pt) ve ölçerin aynı yazı için verdiği sınır: `0,76 × harfsiz + aralık
@@ -186,7 +211,7 @@ enum SKTekSatirKalibrasyonu {
     static func sinir(_ metin: String) -> (cizim: CGFloat, olcer: CGFloat) {
         var lo: CGFloat = 1, hi: CGFloat = 1200
         let yazi = AnyView(Text(verbatim: metin).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir())
-        for _ in 0..<15 { let m = (lo + hi) / 2; if cizimKesik(yazi, genislik: m) { lo = m } else { hi = m } }
+        for _ in 0..<15 { let m = (lo + hi) / 2; if cizimKesik(yazi, genislik: m) ?? true { lo = m } else { hi = m } }
         SKTekSatirOlcumu.basla()
         let r = ImageRenderer(content: Text(verbatim: metin).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             .frame(width: 10))
@@ -215,14 +240,34 @@ enum SKTekSatirKalibrasyonu {
                 kayitlar.map(\.ayrinti).sorted().joined(separator: ","), resim)
     }
 
+    /// Aynı satır, rolü KAPSAYICIDA (yazının dışında): harf aralığı ataya ait, harfsiz ölçülemez, hesap iyimser
+    /// (yuva/doğal) kalır. Hüküm yine çizimden gelmeli — ancak yeniden çizim atadan gelen fontu taşırsa (N2) SE'de
+    /// «sığdı» çıkar; ortamsız çizim varsayılan fontla SE'yi de KESİK sayar. (Kapsayıcı da sözleşmeden geçer: rol kuralı;
+    /// onun kaydı kendi rolünü taşıdığı için her durumda doğru, ayırt edici olan içteki yazının kaydı.)
+    static func olcDis(genislik w: CGFloat) -> Bool {
+        SKTekSatirOlcumu.basla()
+        let r = ImageRenderer(content: VStack(alignment: .leading) {
+            Text(verbatim: sebep).foregroundStyle(Color.rdlSoluk).skTekSatir()
+        }
+        .rdlYazi(.etiket)
+        .foregroundStyle(Color.rdlSoluk)
+        .skTekSatir()
+        .frame(width: w, alignment: .leading)
+        .environment(\.colorScheme, .dark))
+        r.proposedSize = ProposedViewSize(width: w, height: nil)
+        _ = r.uiImage
+        return SKTekSatirOlcumu.bitir().contains { $0.olcek < Double(SKMetinSozlesmesi.asgariOlcek) }
+    }
+
     /// Bugünkü ürün: kapalı birincil tuş aynı cümleyi sebep satırında (2 satır, sarılan rol) kesiyor mu — çizimin hükmü.
     static func bugunKesik(genislik w: CGFloat) -> Bool {
-        cizimKesik(AnyView(SKPiyasaBirincilTus(metin: "START", acik: false, sebep: sebep) {}), genislik: w, sarmali: true)
+        cizimKesik(AnyView(SKPiyasaBirincilTus(metin: "START", acik: false, sebep: sebep) {}), genislik: w, sarmali: true) ?? true
     }
 }
 // SK-TEK-SATIR-OLCUM:SON
 #endif
 
+#if DEBUG
 // TEK-SATIR-OLCEK-SAF:BAS
 /// Tek satır sözleşmesinde GEREKEN ölçek. `minimumScaleFactor` GLİFLERİ küçültür, harf aralığını (`tracking`)
 /// KÜÇÜLTMEZ; son harften sonraki aralık da sığmak zorunda değildir. Ölçek `s`'de gereken genişlik =
@@ -241,6 +286,8 @@ enum SKTekSatirOlcegi {
     }
 }
 // TEK-SATIR-OLCEK-SAF:SON
+// Yalnız DEBUG: ölçer ve nöbetin swiftc probu kullanır; oyuncu yolunda çağıran yok (iniş denetimi N3).
+#endif
 
 enum SKMetinSozlesmesi {
     /// Tek yer. Değişecekse burada değişir ve `metin_sigma_guard` bunu ölçer.
