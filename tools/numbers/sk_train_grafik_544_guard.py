@@ -54,6 +54,9 @@ KALIPLAR = {ad: TRAIN / "Kalip" / f"{ad}.swift" for ad in ("SKKalipTpSlTur", "SK
 PROBE = Path(__file__).resolve().parent / "sk_train_grafik_544_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 ARALIK_CAGRISI = "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler)"
+# P11-PLAN §3 I-P11a: tp-sl-tur'da P11 grafiği seçili/turun mumunu çizer; P01/P05 dalı `IV` sabitine AYNEN düşer (birebir).
+TPSL_ARALIK = ("aralik: grafikAraligi",
+               "guard case .p11(let k)? = kip else { return SKTrainGrafikSunum.aralik(baglam.ders.sabitler) }")
 
 # ── D · elle beklenen tablo ─────────────────────────────────────────────────
 SANIYE = ["15m", "5m", "1h", "1d", "1w", "1M", "m", "0m", "15", "", "-5m"]
@@ -214,7 +217,10 @@ def cagri(yasa: dict[str, list[str]], grafik: str) -> None:
             yasa["C"].append(f"{ad}: `SKTrainGrafigi(` {len(c)} kez (1 olmalı)")
             continue
         a = duz(c[0])
-        if ARALIK_CAGRISI not in a:
+        if ad == "SKKalipTpSlTur" and TPSL_ARALIK[0] in a:
+            if TPSL_ARALIK[1] not in k:
+                yasa["C"].append(f"{ad}: `grafikAraligi` P01/P05'te dersin `IV` sabitine düşmüyor")
+        elif ARALIK_CAGRISI not in a:
             yasa["C"].append(f"{ad}: aralık dersin `IV` sabitinden değil ({a[:120]}…)")
         hacimli = re.search(r"\bhacim:\s*true\b", a) is not None
         if (ad == "SKKalipCagri") != hacimli:

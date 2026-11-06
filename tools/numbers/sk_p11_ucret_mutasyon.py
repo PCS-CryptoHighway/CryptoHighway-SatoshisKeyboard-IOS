@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — P11 kare 2 iskeleti (I-P11a) nöbeti gerçekten görüyor mu
+
+Her mutant bir yasayı bozar (kip · mum · stop · gövde · I-P11b sınırı · grafik · etiket · tuş); `sk_p11_ucret_guard` onunla
+ölmek zorundadır (çıkış 1). Kaynak ağacın GEÇİCİ kopyası bozulur, nöbet `SK_TRAIN_KOK=<kopya>` ile koşar. Depoya YAZILMAZ.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sk_train_mutasyon import kopya  # noqa: E402
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/sk_p11_ucret_guard.py"
+KAL = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
+MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
+
+MUTANTLAR = [
+    ("M1 P11 kipi P01'den önce", KAL, '        if let enAz = s["TP_SL_MIN"]?.deger.sayi', '        if false, let enAz = s["TP_SL_MIN"]?.deger.sayi'),
+    ("M2 TP_KAT okunmuyor", KAL, 'let tpKat = s["TP_KAT"]?.deger.sayi,', 'let tpKat = Optional(2.0),'),
+    ("M3 varsayılan mum yedeği yok", KAL, "a.contains(x) { return x }; return a.first }()", "true { return x }; return nil }()"),
+    ("M4 mum listesi gömülü", KAL, ".init(deger: $0, ad: Self.p11MumAdi($0)) }", ".init(deger: $0, ad: Self.p11MumAdi($0)) } + [.init(deger: \"1m\", ad: \"1M\")]"),
+    ("M5 mum seçici kilitsiz", KAL, "secili: p11Iv ?? k.varsayilanIv, acik: !kilitli) {", "secili: p11Iv ?? k.varsayilanIv, acik: true) {"),
+    ("M6 tanınmayan mum uydurma ad", KAL, '        default: return "—"\n        }\n    }\n\n    /// ATR katı', '        default: return iv.uppercased()\n        }\n    }\n\n    /// ATR katı'),
+    ("M7 stop ızgarası gömülü", KAL, "izgara: k.stop, sira:", "izgara: Izgara(degerler: [0.5, 1, 3.0], varsayilan: 1, adim: 0.25), sira:"),
+    ("M8 stop kilitsiz", KAL, "                              kilitli: kilitli) { p11StopSira = $0 }", "                              kilitli: false) { p11StopSira = $0 }"),
+    ("M9 gövdede tpAtr", MOD, '["iv": .metin(iv), "slAtr": .sayi(slAtr)]', '["iv": .metin(iv), "slAtr": .sayi(slAtr), "tpAtr": .sayi(slAtr * 2)]'),
+    ("M10 P11 kartı bekleme satırı çizer", KAL, "                hataSatiri\n                SKP01Tusu(tus: p11Tus", "                p01KarakterSatiri\n                hataSatiri\n                SKP01Tusu(tus: p11Tus"),
+    ("M11 grafik turun iv'sini okumaz", KAL, "SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iv { return", "SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.sembol { return"),
+    ("M12 VoiceOver adı yok", KAL, '                    .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))\n', ""),
+    ("M13 tuş ikinci kurucu", KAL, "private var p11Tus: SKP01Sunum.Tus { tpSlTus(.bekleniyor) }", "private var p11Tus: SKP01Sunum.Tus { tpSlTus(.canli) }"),
+    ("M14 P11 ÜCRET ÷ R satırı yok", KAL, '                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ucretR", value: "FEE ÷ R"), deger: "—")\n', ""),
+]
+
+
+def kos(td: Path) -> int:
+    env = {**os.environ, "SK_TRAIN_KOK": str(td)}
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode
+
+
+def main() -> int:
+    kotu = 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        kopya(td)
+        r = kos(td)
+        print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya) → çıkış {r}")
+        kotu += r != 0
+        for ad, dosya, eski, yeni in MUTANTLAR:
+            p = td / dosya
+            asil = p.read_text(encoding="utf-8")
+            if asil.count(eski) != 1:
+                print(f"🔴 {ad}: ÇAPA {asil.count(eski)} (1 olmalı)")
+                kotu += 1
+                continue
+            try:
+                p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+                r = kos(td)
+            finally:
+                p.write_text(asil, encoding="utf-8")
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {len(MUTANTLAR) + 1 - kotu}/{len(MUTANTLAR) + 1}")
+    return 1 if kotu else 0
+
+
+# Mutasyon betiği nöbet DEĞİL (süit keşif desenini taşımaz). Elle koşum: python3 tools/numbers/sk_p11_ucret_mutasyon.py
+if __name__ == "__main__":
+    _kod = main()
+    sys.exit(_kod)

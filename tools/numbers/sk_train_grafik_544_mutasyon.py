@@ -33,9 +33,12 @@ IV = "aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler)"
 MUTANTLAR = [
     # ── C · çağrı ──
     # 544-c: 546 çağrıyı iki satıra böldü (`dikeyler:`) — çapa tazelendi, mutant aynı eski hâli geri getirir.
-    ("M1 P01/P05 terminal grafiği (eski)", TPS, f"SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), {IV}, cizgiler: cizgiler,\n",
+    # I-P11a: tp-sl-tur çağrısı `aralik: grafikAraligi` (P11 seçili mum; P01/P05 `IV`'ye düşer) — çapa tazelendi.
+    ("M1 P01/P05 terminal grafiği (eski)", TPS, "SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: grafikAraligi, cizgiler: cizgiler,\n",
      "SKFiyatGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), cizgiler: cizgiler, fiyatEkseniOlceklenir: false,\n"),
     ("M3 P03 aralık sabit 15m", CAG, IV, 'aralik: "15m"'),
+    ("M3b P01/P05 aralığı IV'ye düşmez", TPS, "guard case .p11(let k)? = kip else { return SKTrainGrafikSunum.aralik(baglam.ders.sabitler) }",
+     'guard case .p11(let k)? = kip else { return "15m" }'),
     # 544-c: 545 P04 çağrısına `bantlar:` ve `noktalar:` ekledi — çapalar yeni satırdan.
     ("M4 P04 hacim açık", BOL, "bantlar: bantlar, cevirici: cevirici, noktalar: degmeNoktalari)",
      "bantlar: bantlar, hacim: true, cevirici: cevirici, noktalar: degmeNoktalari)"),

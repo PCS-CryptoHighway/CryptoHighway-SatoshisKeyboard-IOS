@@ -11,6 +11,10 @@
 //     sunucunun sabiti), `POST /sefer/:id/tur {tpAtr, slAtr}`. ATR'yi istemci
 //     GÖNDEREMEZ (sunucu kapanmış 15m mumdan ölçer, §3.11). Tur içinde karar
 //     yok (bilet kilitli); TP/SL/çıkışı sunucu yazar.
+//   · P11 (sabit `STOP_MIN/MAX/ADIM/VARSAYILAN` + `IVLER` + `TP_KAT`; P11-PLAN §3) — oyuncu turu AÇAR:
+//     mumu (`IVLER`, varsayılan `IV`) ve stop mesafesini (ATR katı, ızgara `STOP_*`) seçer; TP = `TP_KAT` × stop
+//     sunucuda, istemci TP göndermez (`SKTrainP11Istek` `{iv, slAtr}`). Ad `TP_SL_*` DEĞİL: eski build P11'i P01
+//     kipiyle çizmesin (KARAR 149, nöbet `sk_tpsl_kip_yok_p11`). Bekleme satırı ve tur defteri bu kipte YOK (I-P11b).
 //   · P05 (sabit `FLAG_MS`) — turu SUNUCU açar (canlı işaret, BEKLIYOR);
 //     oyuncunun tek kararı pencere içinde `{secim: "gir" | "birak"}`
 //     (`POST /tur/:id/karar`). Pencere sonu = `gorunurDurum.pencereBitisMs`
@@ -62,6 +66,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     /// P01 seçimi (ızgaradaki SIRA, değer değil) — `nil` = sunucunun varsayılanı.
     @State private var tpSira: Int?
     @State private var slSira: Int?
+    /// P11 seçimi: mum (`IVLER` öğesi) ve stop ızgarasındaki SIRA — `nil` = sunucunun varsayılanı (`IV` · `STOP_VARSAYILAN`).
+    @State private var p11Iv: String?
+    @State private var p11StopSira: Int?
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
     /// P01 önizlemesi (Server 528) — `nil` = henüz gelmedi ya da düştü.
@@ -84,7 +91,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 p01CanliFiyat
             }
             if let s = grafikSembolu {
-                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: SKTrainGrafikSunum.aralik(baglam.ders.sabitler), cizgiler: cizgiler,
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: grafikAraligi, cizgiler: cizgiler,
                                dikeyler: p05Dikeyleri)
             }
             switch kip {
@@ -95,6 +102,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 #else
                 p01Karti(izgara)
                 #endif
+            case .p11(let kurulum):
+                p11Karti(kurulum)
             case .p05:
                 #if DEBUG
                 if SKP05Onizleme.acik { SKP05Onizleme() } else { p05Karti }
@@ -107,6 +116,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         .onChange(of: baglam.sefer.id) { _, _ in
             tpSira = nil
             slSira = nil
+            p11Iv = nil
+            p11StopSira = nil
             kararHatasi = nil
             onizleme = nil
             onizlemeHatasi = nil
@@ -188,7 +199,16 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     private enum Kip {
         /// Kaydırıcının ızgarası (sunucu sabiti MIN…MAX, ADIM) + varsayılanın sırası.
         case p01(Izgara)
+        /// P11: stop ızgarası (`STOP_*`) + mum listesi (`IVLER`) + varsayılan mum (`IV`) + TP katı (`TP_KAT`, yalnız etiket).
+        case p11(P11Kurulum)
         case p05
+    }
+
+    struct P11Kurulum: Equatable {
+        let stop: Izgara
+        let araliklar: [String]
+        let varsayilanIv: String
+        let tpKat: Double
     }
 
     struct Izgara: Equatable {
@@ -207,8 +227,28 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             let i = v.flatMap { v in d.firstIndex { abs($0 - v) < adim / 1000 } } ?? 0
             return d.isEmpty ? nil : .p01(Izgara(degerler: d, varsayilan: i, adim: adim))
         }
+        if let enAz = s["STOP_MIN"]?.deger.sayi, let enCok = s["STOP_MAX"]?.deger.sayi,
+           let adim = s["STOP_ADIM"]?.deger.sayi, adim > 0, enCok >= enAz,
+           let tpKat = s["TP_KAT"]?.deger.sayi, case .metin(let ivler) = s["IVLER"]?.deger ?? .yok {
+            let d = Array(stride(from: enAz, through: enCok + adim / 1000, by: adim))
+            let v = s["STOP_VARSAYILAN"]?.deger.sayi
+            let i = v.flatMap { v in d.firstIndex { abs($0 - v) < adim / 1000 } } ?? 0
+            // Mum listesi yalnız sunucunun dizesinden ("1m,15m"; gömülü liste yok); grafiğin tanıdığı aralıklar kalır.
+            let a = ivler.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { SKTrainGrafikSunum.aralik($0) != nil }
+            let iv: String? = { if case .metin(let x) = s["IV"]?.deger ?? .yok, a.contains(x) { return x }; return a.first }()
+            guard !d.isEmpty, let iv else { return nil }
+            return .p11(P11Kurulum(stop: Izgara(degerler: d, varsayilan: i, adim: adim), araliklar: a, varsayilanIv: iv, tpKat: tpKat))
+        }
         if s["FLAG_MS"]?.deger.sayi != nil { return .p05 }
         return nil
+    }
+
+    /// Grafiğin mum aralığı: P11'de süren turun `iv`'si → oyuncunun seçtiği mum → `IV`; P01/P05 dersin `IV` sabiti (birebir).
+    private var grafikAraligi: String? {
+        guard case .p11(let k)? = kip else { return SKTrainGrafikSunum.aralik(baglam.ders.sabitler) }
+        if let t = surenTur, let iv = SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iv { return SKTrainGrafikSunum.aralik(iv) }
+        return SKTrainGrafikSunum.aralik(p11Iv ?? k.varsayilanIv)
     }
 
     // MARK: - Tur
@@ -334,12 +374,15 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         }
     }
 
-    private var p01Tus: SKP01Sunum.Tus {
+    private var p01Tus: SKP01Sunum.Tus { tpSlTus(p01Onizleme) }
+
+    /// P01 ve P11'in tek tuş kurucusu (aynı kalıp, aynı söz; saf tablo `SKP01Sunum.tus`).
+    private func tpSlTus(_ onizleme: SKP01Sunum.Onizleme) -> SKP01Sunum.Tus {
         let t = surenTur
         return SKP01Sunum.tus(seferAcik: baglam.sefer.durum == .acik, bitenTur: baglam.sefer.bitenTur,
                               hedefTur: baglam.sefer.hedefTur, acikTur: t != nil,
                               girisMs: t.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.girisMs },
-                              onizleme: p01Onizleme)
+                              onizleme: onizleme)
     }
 
     /// 1.4 · büyük canlı fiyat (pilot `.big.ekran` :85): sunucunun son taze fiyatı — süren turda `canli.fiyat`,
@@ -369,7 +412,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     /// TP ya da SL katı: − · değer · + (ızgaranın komşu değeri; uç değerde tuş kapalı).
     /// Etiket soluk (etiket rolü); TP/SL rengi değerde.
-    private func katSatiri(etiket: String, renk: Color, izgara: Izgara, sira: Int,
+    private func katSatiri(etiket: String, renk: Color, izgara: Izgara, sira: Int, kilitli: Bool = false,
                            sec: @escaping (Int) -> Void) -> some View {
         HStack(spacing: normalizeWidth(8)) {
             Text(etiket)
@@ -377,14 +420,14 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
             Spacer(minLength: normalizeWidth(8))
-            katTusu("minus", acik: sira > 0 && !mesgul) { sec(sira - 1) }
+            katTusu("minus", acik: sira > 0 && !mesgul && !kilitli) { sec(sira - 1) }
             Text(verbatim: Self.katMetni(izgara.degerler[sira]))
                 .rdlYazi(.buyukDeger)
                 .monospacedDigit()
                 .foregroundStyle(renk)
                 .frame(minWidth: normalizeWidth(88))
                 .skTekSatir()
-            katTusu("plus", acik: sira < izgara.degerler.count - 1 && !mesgul) { sec(sira + 1) }
+            katTusu("plus", acik: sira < izgara.degerler.count - 1 && !mesgul && !kilitli) { sec(sira + 1) }
         }
     }
 
@@ -445,6 +488,63 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             "slAtr": .sayi(izgara.degerler[slSira ?? izgara.varsayilan]),
         ]
         kararHatasi = await baglam.turAc(karar)
+        mesgul = false
+    }
+
+    // MARK: - P11 · mum + stop seçimi (I-P11a iskeleti; önizleme S-P11-2 ile)
+
+    /// Kare 2 iskeleti: mum seçici (`IVLER`) · TP = `TP_KAT`R · stop satırı (`STOP_*`) · ÜCRET ÷ R + eşik «—» (önizleme
+    /// gelene dek, ara hâl 1) · START (P01 tuş tablosu; önizleme yokken «LOADING», kapalı). Açık turda seçiciler kilitli
+    /// (ara hâl 4) ve açık turun satırları P01'inki. Bekleme satırı ve tur defteri ÇİZİLMEZ (I-P11b, `SKP11Karnesi`).
+    @ViewBuilder
+    private func p11Karti(_ k: P11Kurulum) -> some View {
+        let t = surenTur
+        let kilitli = t != nil || mesgul
+        SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                HStack(spacing: normalizeWidth(8)) {
+                    Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE"))
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                    SKSegmentSecici(ogeler: k.araliklar.map { .init(deger: $0, ad: Self.p11MumAdi($0)) },
+                                    secili: p11Iv ?? k.varsayilanIv, acik: !kilitli) {
+                        p11Iv = $0
+                        kararHatasi = nil
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))
+                    Spacer(minLength: 0)
+                    Text(verbatim: AppLocale.t("sk.train.p11.tp2r", value: "TP = 2R"))
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+                if let t {
+                    acikTurSatirlari(t)
+                } else {
+                    katSatiri(etiket: AppLocale.t("sk.train.p11.stopMesafesi", value: "STOP DISTANCE"),
+                              renk: SKTrainRolSunum.renk(.sl), izgara: k.stop, sira: p11StopSira ?? k.stop.varsayilan,
+                              kilitli: kilitli) { p11StopSira = $0 }
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ucretR", value: "FEE ÷ R"), deger: "—")
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esik", value: "NET TP NEEDS STOP ≥"), deger: "—")
+                }
+                hataSatiri
+                SKP01Tusu(tus: p11Tus, mesgul: mesgul) {
+                    Task { await p11Ac(k) }
+                }
+            }
+        }
+    }
+
+    /// P01 tuş tablosu aynen (aynı kalıp, aynı söz): önizleme bağlanana dek `.bekleniyor` → «LOADING», kapalı.
+    private var p11Tus: SKP01Sunum.Tus { tpSlTus(.bekleniyor) }
+
+    private func p11Ac(_ k: P11Kurulum) async {
+        guard !mesgul, surenTur == nil else { return }
+        mesgul = true
+        kararHatasi = await baglam.turAc(SKTrainP11Istek.turKarari(iv: p11Iv ?? k.varsayilanIv,
+                                                                  slAtr: k.stop.degerler[p11StopSira ?? k.stop.varsayilan]))
         mesgul = false
     }
 
@@ -733,6 +833,16 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     private static let birak = "birak"
 
     // MARK: - Biçim (birim çevirisi; hesap yok)
+
+    /// P11 mum düğmesinin adı — Server kataloğu `train:p11.mum.<iv>` (TR «1DK · 15DK», KARAR 58 d). Listenin kendisi
+    /// sunucunun `IVLER`inden; adı katalogda olmayan aralık «—» (KARAR 149 güvenlik ağı, uydurma ad yok).
+    static func p11MumAdi(_ iv: String) -> String {
+        switch iv {
+        case "1m": return AppLocale.t("sk.train.p11.mum.1m", value: "1M")
+        case "15m": return AppLocale.t("sk.train.p11.mum.15m", value: "15M")
+        default: return "—"
+        }
+    }
 
     /// ATR katı — EN "1.25x ATR" · TR "1,25x ATR" (KARAR 62 kat biçimi).
     private static func katMetni(_ k: Double) -> String {
