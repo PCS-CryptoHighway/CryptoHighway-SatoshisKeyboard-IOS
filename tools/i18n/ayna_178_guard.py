@@ -189,7 +189,9 @@ def main() -> int:
                 # I-P09b: P09 karnesinin saf katmanı (`SKP09Karnesi.swift` P09-SAF) aynı kalıp; uygulama sözlüğü
                 # `AppLocale.plural($0, $1, $2)`ye bağlı (`sk_p09_karne_guard` K çivili).
                 # K18: P10 karnesinin saf katmanı (`SKP10Karnesi.swift` P10-SAF) aynı kalıp (`sk_p10_karne_guard` K çivili).
-                elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift", "SKP10Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
+                # I-P11b: P11 karnesinin saf katmanı (`SKP11Karnesi.swift` P11-SAF) aynı kalıp; uygulama sözlüğü
+                # `AppLocale.cogul(tablo: nil, …)`ye bağlı (`SKP11KarneSunum.cogulUygulama`).
+                elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift", "SKP10Karnesi.swift", "SKP11Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
                     continue
                 elif not re.search(r'AppLocale\.(?:plural|cogul)\(\s*(?:tablo:\s*nil,\s*)?"' + re.escape(tam) + '"', s):
                     bulgu.append(f"C2 {yer_} {tam} AppLocale.plural( çağrısı değil")
