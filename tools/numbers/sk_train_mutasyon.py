@@ -530,6 +530,14 @@ MUTANTLAR = [
     ("P11-T10-sozlesme-sorgu-adi", T + "SKTrainModelleri.swift", '[("iv", iv), ("slAtr", String(slAtr))]', '[("aralik", iv), ("slAtr", String(slAtr))]'),
     ("P11-T10-sozlesme-tpAtr", T + "SKTrainModelleri.swift", '["iv": .metin(iv), "slAtr": .sayi(slAtr)]', '["iv": .metin(iv), "slAtr": .sayi(slAtr), "tpAtr": .sayi(slAtr * 2)]'),
     ("P11-T10-sozlesme-mum-adi", T + "SKTrainModelleri.swift", '[("iv", iv), ("slAtr", String(slAtr))]', '[("iv", iv.uppercased()), ("slAtr", String(slAtr))]'),
+    # I-P12a-1 · P12 sözleşmesi (T9 DTO · T10 P12 probe: çözüm + SÖZLEŞME Zod, Server S-P12-1)
+    ("P12-T9-ilerleme-kayipAynasi-yok", T + "SKTrainModelleri.swift", "    let kayipAynasi: SKTrainKayipAynasiDTO?\n", ""),
+    ("P12-T9-ayna-hwVoid-yok", T + "SKTrainModelleri.swift", "    let hwVoid: Int\n", ""),
+    ("P12-T9-ayna-puan-sizma", T + "SKTrainModelleri.swift", "    let seferId: String\n}", "    let seferId: String\n    let puan: Int?\n}"),
+    ("P12-T9-gorunur-kapatIstegi-yok", T + "SKTrainModelleri.swift", "    let kapatIstegiMs: Int?\n", ""),
+    ("P12-T10-kapatIstegi-okunmaz", T + "SKTrainModelleri.swift", '        kapatIstegiMs = h["kapatIstegiMs"]?.sayi.map { Int($0) }', '        kapatIstegiMs = nil'),
+    ("P12-T10-oran-zorunlu", T + "SKTrainModelleri.swift", "    let oran: Double?\n    let h: Int\n", "    let oran: Double\n    let h: Int\n"),
+    ("P12-T10-hw-tamsayi", T + "SKTrainModelleri.swift", "    let hw: Double?\n", "    let hw: Int?\n"),
 ]
 
 

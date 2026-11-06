@@ -1293,6 +1293,38 @@
 			<string>%1$@ rounds left. The ledger keeps your rounds across days.</string>
 		</dict>
 	</dict>
+	<key>sk.train.p12.kalan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ round left. The ledger keeps your rounds across days.</string>
+			<key>other</key>
+			<string>%1$@ rounds left. The ledger keeps your rounds across days.</string>
+		</dict>
+	</dict>
+	<key>sk.train.p12.turSayisi</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ round</string>
+			<key>other</key>
+			<string>%1$@ rounds</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

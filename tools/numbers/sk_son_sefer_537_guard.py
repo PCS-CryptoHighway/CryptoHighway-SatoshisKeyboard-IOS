@@ -55,7 +55,9 @@ KESIM = [(UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift", "enum SKHamJSON: Decodable
          (MODEL, "protocol SKHosgoruluSayim"), (MODEL, "extension SKHosgoruluSayim"), (MODEL, "enum SKTrainOyuncuDurumu"),
          (MODEL, "enum SKTrainSeferDurumu"),
          (MODEL, "struct SKTrainIlerlemeDTO"),
-         (MODEL, "struct SKTrainKisiselSureDTO")]
+         (MODEL, "struct SKTrainKisiselSureDTO"),
+         # I-P12a-1: `/ilerleme` üst düzey `kayipAynasi` (S-P12-1) — tip kesimle gelir.
+         (MODEL, "struct SKTrainKayipAynasiDTO")]
 SRV_SEMA = "src/features/sk-train/train.schema.ts"
 SRV_TUR = "src/features/sk-train/tur.service.ts"
 SRV_ILERLEME = "src/features/sk-train/ilerleme.service.ts"

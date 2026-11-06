@@ -229,6 +229,11 @@ struct TrSayiEkiProbe {
         bak("%1$@, kilitli, %2$d'de", ["Düğüm", 1], "Düğüm, kilitli, 1'de")
         bak("%1$@, kilitli, %2$d'de", ["Düğüm", 3], "Düğüm, kilitli, 3'te")
         bak("%1$@, kilitli, %2$d'de", ["Düğüm", 6], "Düğüm, kilitli, 6'da")
+        // I-P12a-1 · `sk.train.p12.sonraVardi` (Server S-P12-1, Onay 226 A-7): %3$@ yalnız TP/SL alır (pilot `lh.after`);
+        // yardımcı «TP'ye · SL'ye» baytını korur. Sayı satırı yardımcının bu şablonda eki gerçekten yeniden kurduğunu sınar.
+        bak("Tur %1$@: %2$@ fiyatından elle kapandı; fiyat %4$@ sonra %3$@'ye vardı.", ["3", "76.006,11", "TP", "12 dk"], "Tur 3: 76.006,11 fiyatından elle kapandı; fiyat 12 dk sonra TP'ye vardı.")
+        bak("Tur %1$@: %2$@ fiyatından elle kapandı; fiyat %4$@ sonra %3$@'ye vardı.", ["7", "75.910,02", "SL", "4 dk"], "Tur 7: 75.910,02 fiyatından elle kapandı; fiyat 4 dk sonra SL'ye vardı.")
+        bak("Tur %1$@: %2$@ fiyatından elle kapandı; fiyat %4$@ sonra %3$@'ye vardı.", ["3", "76.006,11", "76.425,79", "12 dk"], "Tur 3: 76.006,11 fiyatından elle kapandı; fiyat 12 dk sonra 76.425,79'a vardı.")
         // tally.ceiling
         bak("HAT %1$d'DE BİTER. SAYIM BİTMEZ.", [1], "HAT 1'DE BİTER. SAYIM BİTMEZ.")
         bak("HAT %1$d'DE BİTER. SAYIM BİTMEZ.", [3], "HAT 3'TE BİTER. SAYIM BİTMEZ.")

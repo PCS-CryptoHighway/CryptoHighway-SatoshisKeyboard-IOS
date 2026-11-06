@@ -1199,6 +1199,38 @@
 			<string>%1$@ tur kaldı. Defter günler arasında saklar.</string>
 		</dict>
 	</dict>
+	<key>sk.train.p12.kalan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ tur kaldı. Defter günler arasında saklar.</string>
+			<key>other</key>
+			<string>%1$@ tur kaldı. Defter günler arasında saklar.</string>
+		</dict>
+	</dict>
+	<key>sk.train.p12.turSayisi</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ tur</string>
+			<key>other</key>
+			<string>%1$@ tur</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

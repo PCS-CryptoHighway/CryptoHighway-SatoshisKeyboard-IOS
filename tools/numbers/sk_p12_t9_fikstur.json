@@ -1,0 +1,117 @@
+{
+ "ilerleme": [
+  {
+   "ad": "karisik",
+   "yanit": {
+    "seferler": [],
+    "dersler": [],
+    "kisiselSure": null,
+    "kayipAynasi": {
+     "n": 10,
+     "w": 4,
+     "l": 6,
+     "hw": 725000,
+     "hl": 1512000,
+     "oran": 2.08551724137931,
+     "h": 5,
+     "hwTp": 1,
+     "hwBitti": 1,
+     "hwIzleniyor": 1,
+     "hwVoid": 0,
+     "hlSl": 1,
+     "hlBitti": 2,
+     "hlIzleniyor": 0,
+     "hlVoid": 1,
+     "netP1x": -4231,
+     "ucretP1x": 1840,
+     "seferId": "sf_p12_karisik"
+    }
+   }
+  },
+  {
+   "ad": "hepsiKazanc",
+   "yanit": {
+    "seferler": [],
+    "dersler": [],
+    "kisiselSure": null,
+    "kayipAynasi": {
+     "n": 10,
+     "w": 10,
+     "l": 0,
+     "hw": 60000.5,
+     "hl": null,
+     "oran": null,
+     "h": 0,
+     "hwTp": 0,
+     "hwBitti": 0,
+     "hwIzleniyor": 0,
+     "hwVoid": 0,
+     "hlSl": 0,
+     "hlBitti": 0,
+     "hlIzleniyor": 0,
+     "hlVoid": 0,
+     "netP1x": 900,
+     "ucretP1x": 400,
+     "seferId": "sf_p12_kazanc"
+    }
+   }
+  },
+  {
+   "ad": "yok",
+   "yanit": {
+    "seferler": [],
+    "dersler": [],
+    "kisiselSure": null,
+    "kayipAynasi": null
+   }
+  }
+ ],
+ "gorunurDurum": [
+  {
+   "ad": "p12-kapat-istegi",
+   "yanit": {
+    "ders": "P12",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 209.84,
+    "giris": 76006.11,
+    "girisMs": 1762427640000,
+    "tp": 76425.79,
+    "sl": 75796.27,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": null,
+    "canli": null,
+    "iv": null,
+    "ucretOrani": null,
+    "kapatIstegiMs": 1762427701234
+   }
+  },
+  {
+   "ad": "p12-istek-yok",
+   "yanit": {
+    "ders": "P12",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "SHORT",
+    "atr": 209.84,
+    "giris": 76006.11,
+    "girisMs": 1762427640000,
+    "tp": 75586.43,
+    "sl": 76215.95,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": null,
+    "canli": null,
+    "iv": null,
+    "ucretOrani": null,
+    "kapatIstegiMs": null
+   }
+  }
+ ]
+}

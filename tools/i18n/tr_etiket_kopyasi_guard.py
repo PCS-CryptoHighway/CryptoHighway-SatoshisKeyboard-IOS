@@ -145,6 +145,7 @@ ISTISNA = {
     # plan §3 ara hâl 6 «VOID: n»). Server `sk-train-etiket` TERIM_AYNI eşi 541'in (S-P11-1); yalnız bu iki satır.
     "sk.train.p11.sutun.tpNet": "«TP · NET» sütun başlığı; KARAR 57 terim ailesi, P01 rrNet/netKisa emsali",
     "sk.train.p11.voidSayisi": "«VOID: n» defter dipnotu; KARAR 57 terim ailesi, pilot TR baytı Onay 128",
+    "sk.train.p12.voidSayisi": "«VOID: n» defter dipnotu (P11 `p11.voidSayisi` ile aynı söz); KARAR 57 terim ailesi, Onay 226",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

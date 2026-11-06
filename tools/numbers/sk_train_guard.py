@@ -237,6 +237,10 @@ P10_ZOD = Path(__file__).resolve().parent / "sk_p10_sozlesme_zod.ts"
 P11_PROBE = Path(__file__).resolve().parent / "sk_p11_t9_probe.swift"
 P11_FIKSTUR = Path(__file__).resolve().parent / "sk_p11_t9_fikstur.json"
 P11_ZOD = Path(__file__).resolve().parent / "sk_p11_sozlesme_zod.ts"
+# I-P12a-1 · P12: çözüm (`/ilerleme` `kayipAynasi` · görünür durum `kapatIstegiMs`) + fikstür → Server S-P12-1 Zod'u
+P12_PROBE = Path(__file__).resolve().parent / "sk_p12_t9_probe.swift"
+P12_FIKSTUR = Path(__file__).resolve().parent / "sk_p12_t9_fikstur.json"
+P12_ZOD = Path(__file__).resolve().parent / "sk_p12_sozlesme_zod.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -301,6 +305,8 @@ DTO_ESLEMESI = {
     (S_SEMA, "IlerlemeDersDtoSemasi"): "SKTrainIlerlemeDTO.Ders",
     (S_SEMA, "IlerlemeDtoSemasi"): "SKTrainIlerlemeDTO",
     (S_SEMA, "KisiselSureDtoSemasi"): "SKTrainKisiselSureDTO",
+    # S-P12-1 · I-P12a-1: P12 «Kayıp aynası» (`IlerlemeDtoSemasi.kayipAynasi` üst düzey; `TpSlGorunurDurumSemasi` `kapatIstegiMs`)
+    (S_SEMA, "KayipAynasiDtoSemasi"): "SKTrainKayipAynasiDTO",
     (S_SINYAL, "P02OnizlemeDtoSemasi"): "SKTrainP02OnizlemeDTO",
     (S_SINYAL, "AcikSinyalDtoSemasi"): "SKTrainAcikSinyalDTO",
     # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
@@ -571,6 +577,18 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
             return False, "P11 probe iOS isteklerini yazmadı: " + k11.stdout[-200:]
         kz11 = subprocess.run([str(tsx), str(P11_ZOD), str(sunucu), str(P11_FIKSTUR), str(istek11)],
                               capture_output=True, text=True, timeout=120, cwd=str(sunucu))
+        # I-P12a-1 · P12: aynı düzen (istek kurucu yok; fikstür Server Zod'una).
+        if not P12_PROBE.is_file() or not P12_FIKSTUR.is_file() or not P12_ZOD.is_file():
+            return None, "P12 probe / fikstür / sözleşme betiği bulunamadı"
+        p12 = Path(d) / "p12"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P12_PROBE),
+                                "-o", str(p12)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P12 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        k12 = subprocess.run([str(p12), str(P12_FIKSTUR)], capture_output=True, text=True, timeout=60)
+        kz12 = subprocess.run([str(tsx), str(P12_ZOD), str(sunucu), str(P12_FIKSTUR)],
+                              capture_output=True, text=True, timeout=120, cwd=str(sunucu))
     mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
     if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
         dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
@@ -595,8 +613,17 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
     if kz11.returncode != 0 or not mz11 or mz11.group(2) != "0" or int(mz11.group(1)) < 70:
         dusen = [l.strip() for l in kz11.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P11 sözleşme probu Server Zod'undan geçmedi (çıkış {kz11.returncode}): " + ("; ".join(dusen[:3]) or (kz11.stdout + kz11.stderr)[-300:])
+    m12 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k12.stdout)
+    if k12.returncode != 0 or not m12 or m12.group(2) != "0" or int(m12.group(1)) < 18:
+        dusen = [l.strip() for l in k12.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P12 fikstürü düştü (çıkış {k12.returncode}): " + ("; ".join(dusen[:3]) or k12.stdout[-200:])
+    mz12 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz12.stdout)
+    if kz12.returncode != 0 or not mz12 or mz12.group(2) != "0" or int(mz12.group(1)) < 6:
+        dusen = [l.strip() for l in kz12.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P12 sözleşme probu Server Zod'undan geçmedi (çıkış {kz12.returncode}): " + ("; ".join(dusen[:3]) or (kz12.stdout + kz12.stderr)[-300:])
     return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
-                  f" + sözleşme {mz.group(1)} Zod + P11 {m11.group(1)} iddia + P11 sözleşme {mz11.group(1)} Zod")
+                  f" + sözleşme {mz.group(1)} Zod + P11 {m11.group(1)} iddia + P11 sözleşme {mz11.group(1)} Zod"
+                  f" + P12 {m12.group(1)} iddia + P12 sözleşme {mz12.group(1)} Zod")
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:

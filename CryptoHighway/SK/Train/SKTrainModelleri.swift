@@ -550,6 +550,9 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
     let iv: String?
     /// S-P11-1: biletin ÜCRET ÷ R'si (`fSl ÷ RISK`, 0…1; sunucunun sayısı, KARAR 61) — P01/P05 `nil`.
     let ucretOrani: Double?
+    /// S-P12-1: ŞİMDİ KAPAT isteğinin anı (ms; Server kendi saatiyle yazar). Dolu ∧ tur açık → ara hâl
+    /// «CLOSING / KAPANIYOR». İstek yok → `nil`; P01 · P05 · P11 her zaman `nil`.
+    let kapatIstegiMs: Int?
 
     struct Iz: Equatable {
         let originT: Double
@@ -647,6 +650,7 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
         canli = h["canli"].flatMap(Canli.init)
         if case .metin(let v)? = h["iv"] { iv = v } else { iv = nil }
         ucretOrani = h["ucretOrani"]?.sayi
+        kapatIstegiMs = h["kapatIstegiMs"]?.sayi.map { Int($0) }
     }
 }
 
@@ -1996,6 +2000,33 @@ struct SKTrainIlerlemeDTO: Decodable, Equatable {
     let dersler: [Ders]
     /// P02 kişisel süre — ≥ 5 ölçümden sonra; öncesi `nil` (KARAR 14).
     let kisiselSure: SKTrainKisiselSureDTO?
+    /// S-P12-1 · P12 «Kayıp aynası» (üst düzey, `kisiselSure` emsali; `dersler[]` içinde değil) —
+    /// biten P12 seferi yoksa `nil`.
+    let kayipAynasi: SKTrainKayipAynasiDTO?
+}
+
+/// `KayipAynasiDtoSemasi` (S-P12-1, P12-PLAN §3 · d1 K9) — SON BİTEN P12 seferinin karnesinin ayna alt kümesi.
+/// Süreler ms; `hw`/`hl` o taraf yoksa `nil`; `oran` = hl ÷ hw sunucunun sayısı (istemci bölmez, KARAR 61),
+/// yalnız `hw > 0 ∧ hl != nil`. `*Bitti` çözülen izleme, `*Izleniyor` süren, `*Void` ayrı ve paydaya girmez.
+struct SKTrainKayipAynasiDTO: Decodable, Equatable {
+    let n: Int
+    let w: Int
+    let l: Int
+    let hw: Double?
+    let hl: Double?
+    let oran: Double?
+    let h: Int
+    let hwTp: Int
+    let hwBitti: Int
+    let hwIzleniyor: Int
+    let hwVoid: Int
+    let hlSl: Int
+    let hlBitti: Int
+    let hlIzleniyor: Int
+    let hlVoid: Int
+    let netP1x: Int
+    let ucretP1x: Int
+    let seferId: String
 }
 
 // MARK: - Gövdeler

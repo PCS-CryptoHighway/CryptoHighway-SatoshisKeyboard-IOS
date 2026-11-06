@@ -74,10 +74,12 @@ struct TrainCozumProbe {
 
         // ── Aynı tip iki uçta (`KisiselSureDtoSemasi` Server'da tek) ──
         let (il, h3) = coz(SKTrainIlerlemeDTO.self,
-                           #"{"seferler":[],"dersler":[],"kisiselSure":{"olcum":5,"ortalamaMs":1,"medyanMs":2}}"#)
+                           #"{"seferler":[],"dersler":[],"kisiselSure":{"olcum":5,"ortalamaMs":1,"medyanMs":2},"kayipAynasi":null}"#)
         iddia(il?.kisiselSure?.olcum == 5, "/ilerleme kisiselSure çözülür" + (h3.isEmpty ? "" : " — \(h3.prefix(160))"))
-        let (il0, h4) = coz(SKTrainIlerlemeDTO.self, #"{"seferler":[],"dersler":[],"kisiselSure":null}"#)
+        let (il0, h4) = coz(SKTrainIlerlemeDTO.self, #"{"seferler":[],"dersler":[],"kisiselSure":null,"kayipAynasi":null}"#)
         iddia(il0 != nil && il0?.kisiselSure == nil, "/ilerleme kisiselSure null → nil" + (h4.isEmpty ? "" : " — \(h4.prefix(160))"))
+        iddia(il0 != nil && il0?.kayipAynasi == nil, "S-P12-1 /ilerleme kayipAynasi null → nil (biten P12 seferi yok)")
+        // S-P12-1 · dolu `kayipAynasi` ve P12 `kapatIstegiMs` → `sk_p12_t9_probe` (fikstür Server Zod'undan geçer).
 
         // ── Blok 528 · P01 önizleme: canlı/ATR yok → plan/secenekler nil (OFFLINE satırı) ──
         let kay = #""kaydirici":{"min":0.5,"max":3,"adim":0.25,"varsayilan":1.5}"#
@@ -126,6 +128,7 @@ struct TrainCozumProbe {
                           + #""canli":{"fiyat":64100,"zamanMs":2,"acik":{"brutP1x":120,"ucretP1x":40,"netP1x":80,"R":null},"#
                           + #""simdiGirersen":null,"birakSonrasiAtr":null}}"#)
         let gp = SKTrainTpSlGorunurDurumu(g3)
+        iddia(gp?.kapatIstegiMs == nil, "S-P12-1 gorunurDurum kapatIstegiMs alanı yok → nil")
         iddia(gp?.plan?.rrNet == nil && gp?.plan?.basaBas.x == 0.25 && gp?.canli?.acik?.netP1x == 80 && gp?.canli?.acik?.R == nil,
               "P01 pozisyon: plan + canlı açık net birebir, rrNet/R null → nil")
 

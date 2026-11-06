@@ -99,10 +99,12 @@ struct P11T9Probe {
                 iddia(false, "görünür durum \(ad) çözülmedi"); continue
             }
             if ad == "p11-pozisyon-1m" {
-                iddia(g.ders == "P11" && g.iv == "1m" && g.ucretOrani == 0.81 && g.plan?.hedefNetP1x == -4361,
-                      "görünür durum P11: ders · iv · ucretOrani · kilitli plan")
+                iddia(g.ders == "P11" && g.iv == "1m" && g.ucretOrani == 0.81 && g.plan?.hedefNetP1x == -4361
+                      && g.kapatIstegiMs == nil,
+                      "görünür durum P11: ders · iv · ucretOrani · kilitli plan · kapatIstegiMs nil (S-P12-1)")
             } else {
-                iddia(g.ders == "P01" && g.iv == nil && g.ucretOrani == nil, "görünür durum P01: iki yeni alan nil")
+                iddia(g.ders == "P01" && g.iv == nil && g.ucretOrani == nil && g.kapatIstegiMs == nil,
+                      "görünür durum P01: iv · ucretOrani · kapatIstegiMs nil")
             }
         }
 
