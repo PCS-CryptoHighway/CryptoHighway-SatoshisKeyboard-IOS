@@ -34,7 +34,20 @@ import SwiftUI
 /// P11 karnesinin sunumu — girdi sunucunun karnesi (+ süren turun görünür durumu), çıktı hazır dize + rol.
 enum SKP11KarneSunum {
     enum Rol: String, Equatable {
-        case metin, soluk, veri, kazanc, zarar, vurgu
+        case metin, soluk, veri, kazanc, zarar, vurgu, amber
+    }
+
+    /// Ortak defter rolü → karne rolü (TP/SL ve $ yönü Train'in tek tablosundan: `SKDefterSunum.seviyeRolu` ·
+    /// `yonRolu`; `sk_tf_durur_539` R: elle TP/SL seçimi yok).
+    static func rol(_ d: SKDefterRol) -> Rol {
+        switch d {
+        case .amber: return .amber
+        case .zarar: return .zarar
+        case .veri: return .veri
+        case .vurgu: return .vurgu
+        case .soluk: return .soluk
+        case .govde, .etiket: return .metin
+        }
     }
 
     struct Hucre: Equatable {
@@ -132,14 +145,14 @@ enum SKP11KarneSunum {
     // MARK: Satırlar
 
     private static func kapananSatir(_ i: Int, _ z: [String: SKHamJSON], dil: SKParaDili) -> DefterSatiri {
-        let res = metin(z["res"])
+        // Pilot `r.res==='TP'?'vurgu':'dn'` → Train'in TP/SL rol tablosu (TP amber · SL zarar); tanınmayan sonuç «—».
+        let cikis = metin(z["res"]).flatMap { r in SKDefterSunum.seviyeRolu(cikis: r).map { Hucre(metin: r, rol: rol($0)) } } ?? bos
         return DefterSatiri(hucreler: [
             Hucre(metin: tam(Double(i), dil), rol: .soluk),
             metin(z["iv"]).map { Hucre(metin: SKTrainZaman.aralik($0, dil: dil), rol: .metin) } ?? bos,
             hucre(sayi(z["stopYuzde"]), .metin) { SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 2) },
             hucre(sayi(z["ucretOrani"]), .vurgu) { oran($0, dil) },
-            // Pilot `r.res==='TP'?'vurgu':'dn'`: TP vurgu, SL zarar; tanınmayan sonuç «—».
-            res == "TP" ? Hucre(metin: "TP", rol: .vurgu) : res == "SL" ? Hucre(metin: "SL", rol: .zarar) : bos,
+            cikis,
             para(sayi(z["brutP1x"]), dil),
             para(sayi(z["netP1x"]), dil),
         ], acik: false)
@@ -196,11 +209,11 @@ enum SKP11KarneSunum {
         return Hucre(metin: oran(f, dil) + " · " + tam(n, dil), rol: .vurgu)
     }
 
-    /// İşaretli $ (pilot `sg`) — P1X birim çevirisi; renk yönden (pilot `cls`).
+    /// İşaretli $ (pilot `sg`) — P1X birim çevirisi; renk yönden (Train defterinin tek kuralı `SKDefterSunum.yonRolu`).
     static func para(_ p1x: Double?, _ dil: SKParaDili) -> Hucre {
         guard let p1x else { return bos }
         let usd = SKTrainPara.dolar(ortalama: p1x)
-        return Hucre(metin: SKSanalDolar.pnl(usd, dil: dil), rol: usd > 0 ? .kazanc : usd < 0 ? .zarar : .metin)
+        return Hucre(metin: SKSanalDolar.pnl(usd, dil: dil), rol: rol(SKDefterSunum.yonRolu(usd)))
     }
 
     static func tam(_ x: Double, _ dil: SKParaDili) -> String { SKSayi.sayi(x, hane: 0, dil: dil) }
@@ -332,11 +345,12 @@ struct SKP11Karnesi: View {
         case .kazanc: return .rdlKazanc
         case .zarar: return .rdlZarar
         case .vurgu: return .rdlVurgu
+        case .amber: return .rdlAmber
         }
     }
 }
 
-/// Defter satırı (pilot `.dft`: `16px 28px 50px 40px 22px 1fr 1fr`, gap 7): # ve ⇥ dar, BRÜT/NET esnek sağa dayalı.
+/// Defter satırı (pilot `.dft`: `16px 28px 50px 40px 22px 1fr 1fr`, gap 7 → ritim alfabesinin 6sı, `kap_dili` K4): # ve ⇥ dar, BRÜT/NET esnek sağa dayalı.
 private struct SKP11DefterSatiri: View {
     let hucreler: [SKP11KarneSunum.Hucre]
     let baslik: Bool
@@ -347,7 +361,7 @@ private struct SKP11DefterSatiri: View {
     private static let saga: Set<Int> = [2, 3, 5, 6]
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(7)) {
+        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
             ForEach(Array(hucreler.enumerated()), id: \.offset) { i, h in
                 let w = i < Self.genislikler.count ? Self.genislikler[i] : nil
                 Text(verbatim: h.metin)

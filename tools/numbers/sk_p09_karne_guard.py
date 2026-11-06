@@ -319,7 +319,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("SKKarne: rejimde VIRTUAL $ rozeti çiziliyor (d1 Z9) ya da öteki derslerin rozeti değişti")
     if not re.search(r"if !rejim \{\s*SKTurSonucu\(tur: tur, net: net\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: rejimde brüt/ücret/net gizlenmiyor ya da öteki derslerin SKTurSonucu yolu değişti")
-    if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\]\)\s*.*?if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
+    if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\](?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik)?\)\s*.*?if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: kalıp karnesine gold geçmiyor ya da öteki derslerin karne çizgisi değişti")
     sb = ka[ka.find("private var seferBolumu"):ka.find("private var seferEtiketi")]
     if not re.search(r"if !rejim \{\s*SKKarneSatiri\(etiket: seferEtiketi, deger: seferDegeri\.0, renk: seferDegeri\.1, buyuk: true\)\s*"
