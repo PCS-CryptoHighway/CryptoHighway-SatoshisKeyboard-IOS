@@ -74,7 +74,20 @@ struct SKKalipCagri: SKKalipGorunumu {
         self.baglam = baglam
     }
 
+    /// I-P15a-0 (P15-PLAN d1 K5 · §6): bu ekran YALNIZ P03'ün — karar tuşları sabit `GIR/BEKLE/GEC`, kırılım ve hacim
+    /// kuralı P03'ün. `cagri` kalıbıyla gelen başka bir ders (ör. ileride P16) bu build'de P03 ekranını açıp olmayan
+    /// seçimi yollamaz: dürüst iskelet. P03 ekranı birebir aynı (nöbet `sk_train_guard` T7c).
+    static func oynanirMi(dersId: String) -> Bool { dersId == "P03" }
+
     var body: some View {
+        if Self.oynanirMi(dersId: baglam.ders.id) {
+            p03Govdesi
+        } else {
+            SKKalipIskeleti()
+        }
+    }
+
+    private var p03Govdesi: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             // Brif 549 (pilot P03-T014 kare 2): grafik izlemede de ayakta — sembolü çağrı › sekme › puanlanan › ilk sembol;
             // sekme değişince yalnız sembol değişir (544 K2: WKWebView yeniden kurulmaz).

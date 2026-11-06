@@ -37,8 +37,8 @@ MUTANTLAR = [
     ("H2 tur durumu protokolsüz", M, "enum SKTrainTurDurumu: String, Codable, SKHosgoruluSayim {", "enum SKTrainTurDurumu: String, Codable, Hashable {"),
     ("H3 yeni ağ sayımı protokolsüz doğar", M, "// MARK: - Zarf", "enum SKTrainYeniSayim: String, Codable { case a }\n\n// MARK: - Zarf"),
     ("H4 SURESI_DOLDU ham değeri sapar", M, '    case suresiDoldu = "SURESI_DOLDU"\n    /// `BIRAKILDI`', '    case suresiDoldu = "EXPIRED"\n    /// `BIRAKILDI`'),
-    ("H5 kalıp allCases .bilinmeyen içerir", M, "[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili]",
-     "[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .bilinmeyen]"),
+    ("H5 kalıp allCases .bilinmeyen içerir", M, "[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .sikisma]",
+     "[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .sikisma, .bilinmeyen]"),
     ("H6 kilit nedeni allCases yazılmaz", M, "    /// Server'ın nedenleri; `.bilinmeyen` dışarıda.\n    static var allCases: [SKTrainRejimKilitNedeni] { [.MAXO, .SPACE, .HAZIR_DEGIL, .TUR_DOLU, .OFFLINE] }\n", ""),
     ("H7 hoşgörülü çözücü silinir (sentezlenen çözücü DTO'yu düşürür)", M,
      "extension SKHosgoruluSayim {\n    init(from decoder: Decoder) throws {\n        let ham = try decoder.singleValueContainer().decode(String.self)\n        self = Self(rawValue: ham) ?? Self.bilinmeyen\n    }\n}\n", ""),
@@ -60,7 +60,7 @@ MUTANTLAR = [
     ("D2d sinyal şeridi ikili", SR, '        let yon: String\n        switch teklif.yon {\n        case .long: yon = t("sk.terminal.long", "LONG")\n        case .short: yon = t("sk.terminal.short", "SHORT")\n        case .bilinmeyen: yon = "—"\n        }', '        let yon = teklif.yon == .long ? t("sk.terminal.long", "LONG") : t("sk.terminal.short", "SHORT")'),
     # ── d1 Z3 · Z4 ──
     ("Z3 tip hatası yutulur", M, "let ham = try decoder.singleValueContainer().decode(String.self)", 'let ham = (try? decoder.singleValueContainer().decode(String.self)) ?? ""'),
-    ("Z4 allCases vakayı unutur", M, '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili] }\n\n    /// I-P09c d1', '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim] }\n\n    /// I-P09c d1'),
+    ("Z4 allCases vakayı unutur", M, '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .sikisma] }\n\n    /// I-P09c d1', '[.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili] }\n\n    /// I-P09c d1'),
     # ── d2 (Onay 217) ──
     ("d2a «güncelle» sözü anahtarsız uydurulur", TD, 'return m.isEmpty || m == guncelleAnahtari ? "—" : m', 'return m.isEmpty || m == guncelleAnahtari ? "UPDATE" : m'),
     ("d2b oynatıcı START tanınmayanda START der", OY, 'metin: oynanir ? AppLocale.t("sk.train.eylem.basla", value: "START") : SKTrainDurumSozu.guncelle,', 'metin: AppLocale.t("sk.train.eylem.basla", value: "START"),'),

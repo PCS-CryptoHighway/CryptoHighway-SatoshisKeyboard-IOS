@@ -497,6 +497,16 @@ MUTANTLAR = [
     # Onay 212 aynasıyla anahtar Server'da doğdu (29f958f2): «bekleyen» senaryosu yerine TR ayna satırının düşmesi.
     ("P09-T4-ayna-satiri-duser", "CryptoHighway/Localization/tr.lproj/Localizable.strings", '"sk.train.durum.suresiDoldu" = "SÜRESİ DOLDU";\n', ""),
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
+    # I-P15a-0 · P15 ad çifti (T7 `sikisma`) + `cagri` ders kapısı (T7c, P15-PLAN K5)
+    ("P15-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case ikili\n    case sikisma\n", "    case ikili\n"),
+    ("P15-T7c-kapi-acik", T + "Kalip/SKKalipCagri.swift", 'static func oynanirMi(dersId: String) -> Bool { dersId == "P03" }',
+     "static func oynanirMi(dersId: String) -> Bool { true }"),
+    ("P15-T7c-govde-kapisiz", T + "Kalip/SKKalipCagri.swift", "        if Self.oynanirMi(dersId: baglam.ders.id) {\n            p03Govdesi",
+     "        if true {\n            p03Govdesi"),
+    ("P15-R4-kapi-disinda-iskelet", T + "Kalip/SKKalipCagri.swift", "        } else {\n            SKKalipIskeleti()\n        }\n    }",
+     "        } else {\n            SKKalipIskeleti()\n        }\n    }\n\n    private var yedek: some View { SKKalipIskeleti() }"),
+    ("P15-T7c-yanlis-ders", T + "Kalip/SKKalipCagri.swift", 'static func oynanirMi(dersId: String) -> Bool { dersId == "P03" }',
+     'static func oynanirMi(dersId: String) -> Bool { dersId != "P15" }'),
     # I-P10a-1 · P10 sözleşmesi (T7 ad · T9 DTO + iç nesne + sayım · T10 P10 probe: çözüm + sinifla + SÖZLEŞME Zod)
     ("P10-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case rejim\n    case ikili\n", "    case rejim\n"),
     ("P10-T9-kart-tahmin-yok", T + "SKTrainModelleri.swift", "    let tahmin: SKTrainTahminDTO?\n", ""),

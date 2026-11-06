@@ -531,6 +531,9 @@ extension SKTrainGrafikSunum {
             return aralik(s)
         case .rejim, .zamanaYayma, .likidite, .ikili, .bilinmeyen:
             return nil
+        // P15 `sikisma` iskeleti (I-P15a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P15a getirince karar orada.
+        case .sikisma:
+            return nil
         }
     }
 }

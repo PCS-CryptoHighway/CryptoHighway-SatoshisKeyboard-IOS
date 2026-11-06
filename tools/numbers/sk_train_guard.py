@@ -280,6 +280,11 @@ ISKELET_KALIPLAR = {
     "SKKalipTasfiye.swift": "TI-3g",
     "SKKalipRejim.swift": "I-P09a",
     "SKKalipIkili.swift": "I-P10a",
+    "SKKalipSikisma.swift": "I-P15a",
+}
+# R4 dışı — dolmuş kalıbın KALICI ders kapısı (iskelet yer tutucu değil; biçimi T7c çiviler).
+KAPI_ISKELETI = {
+    "SKKalipCagri.swift": "I-P15a-0 · P15-PLAN K5: P03 dışı `cagri` dersi",
 }
 # T9 — Server Zod nesnesi (dosya, ad) → Swift struct (yol: "Dış.İç")
 DTO_ESLEMESI = {
@@ -730,7 +735,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
 
     # R4 · iskelet mandalı
     kok_iskelet = {p.name for p, k in kodlar.items() if "SKTrainKokIskeleti(" in k and p.name != "SKTrainIskelet.swift"}
-    kalip_iskelet = {p.name for p, k in kodlar.items() if p.parent.name == "Kalip" and "SKKalipIskeleti()" in k}
+    kalip_iskelet = {p.name for p, k in kodlar.items() if p.parent.name == "Kalip" and "SKKalipIskeleti()" in k} - KAPI_ISKELETI.keys()
     for ad in sorted(kok_iskelet - ISKELET_KOKLER.keys()):
         h.append(f"R4 İSKELET: {ad} iskelet çiziyor ama mandalda yok (yeni iskelet kök doğmaz)")
     for ad in sorted(ISKELET_KOKLER.keys() - kok_iskelet):
@@ -768,6 +773,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         if f"struct{tip}:SKKalipGorunumu" not in k or f"staticletkalip:SKTrainKalip=.{v}" not in k:
             h.append(f"T7 KALIP: {dosya.relative_to(KOK)} `{tip}` `.{v}` kalıbını kendi dosyasında söylemiyor")
     say["kalip"] = len(ios_kalip)
+    # T7c · I-P15a-0 (P15-PLAN d1 K5): `cagri` ekranı YALNIZ P03'ün; başka `cagri` dersi dürüst iskelet (P03 diff 0).
+    cagri_k = bosluksuz(yorumsuz(oku(TRAIN / "Kalip" / "SKKalipCagri.swift") or ""))
+    if 'staticfuncoynanirMi(dersId:String)->Bool{dersId=="P03"}' not in cagri_k \
+            or "varbody:someView{ifSelf.oynanirMi(dersId:baglam.ders.id){p03Govdesi}else{SKKalipIskeleti()}}" not in cagri_k:
+        h.append("T7 KALIP: `SKKalipCagri` P03 dışı `cagri` dersini iskelete düşürmüyor (P15-PLAN K5 · eski ekran olmayan seçimi yollar)")
+    if cagri_k.count("SKKalipIskeleti()") != 1:
+        h.append(f"T7 KALIP: `SKKalipCagri` iskeleti kapının dışında da çiziyor ({cagri_k.count('SKKalipIskeleti()')} yer; R4 muafiyeti yalnız kapı)")
 
     # T8 · uçlar
     rt = ts_yorumsuz(oku(sunucu / S_ROUTE) or "")

@@ -191,7 +191,7 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
         if yasak in d534.maske(ham):
             yasa["K"].append(f"(c) P03 parçalarında `{yasak}` (pilotta ses yok)")
     # (d)
-    body = d534.blok(c, "    var body: some View") or ""
+    body = d534.blok(c, "    private var p03Govdesi: some View") or ""  # I-P15a-0: P03 ekranı kapının arkasında (T7c)
     if not re.search(r"if let t = kararBekleyen \{\s*SKYuzeyKarti\(bilgi: [^\n]*, rozet: rozet\(t\), vurgu: \.rdlAmber\)", body):
         yasa["K"].append("(d) çağrı kartı amber kenarlı değil (`vurgu: .rdlAmber`, yalnız karar bekleyen çağrıda)")
     cs = d534.blok(c, "    private func cagriSatirlari(") or ""
@@ -295,7 +295,7 @@ def k9_kapisi(yasa: dict[str, list[str]]) -> None:
     """Denetim K9 (pilot kare 2 birebir): ROUND satırı · fiyat üçlüsü + hacim satırı · bant son N+1 mum · iki satırlı karakter."""
     c = d534.yorumsuz(oku(CAGRI, yasa))
     p = d534.yorumsuz(oku(PARCA, yasa))
-    body = d534.blok(c, "    var body: some View") or ""
+    body = d534.blok(c, "    private var p03Govdesi: some View") or ""  # I-P15a-0: P03 ekranı kapının arkasında (T7c)
     if not re.search(r"SKP03SembolSekmeleri\([^\n]*\n\s*SKP03FiyatUclusu\(satir: satirlar\.first \{ \$0\.sembol == grafikSembolu \}\)", body):
         yasa["K"].append("(K9 b) fiyat üçlüsü sekmelerin altında, grafiğin üstünde değil")
     if "SKP03HacimSatiri(sembol: s, ortHacim: turu(s)?.karar[\"ortHacim\"]?.sayi, mumSayisi: aralikMumu)" not in body:
