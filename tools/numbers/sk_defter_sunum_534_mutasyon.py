@@ -193,6 +193,16 @@ MUTANTLAR = [
     ("P08-likide-rozeti-soluk", DS, 'return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .zarar), nil)',
      'return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .soluk), nil)', "olur"),
     ("P08-oyuncu-kapanisi-da-likide", DS, 'g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {', 'g.sonuc?["kapanis"] != nil {', "olur"),
+    # I-P15b: P15 olay satırı (pilot renderK4 :813-816) — akış rolü, seçimsiz gri, sonuç rolü, seçim sözü, bağ.
+    ("P15-akis-on-vurgu", DS, 'case "on": akisAdi = soz.t("sk.train.p15.akisKisa.on", "FLOW"); akisRol = .veri',
+     'case "on": akisAdi = soz.t("sk.train.p15.akisKisa.on", "FLOW"); akisRol = .vurgu', "olur"),
+    ("P15-secimsiz-gri-degil", DS, 'let gri = secim == "YOK"', 'let gri = secim == "GEC"', "olur"),
+    ("P15-tuttu-zarar", DS, "rol: gri ? .soluk : (tuttu ? .veri : .zarar)", "rol: gri ? .soluk : (tuttu ? .zarar : .veri)", "olur"),
+    ("P15-ters-git-sozu", DS, 'case "TERS": secimMetni = soz.t("sk.train.p15.secimKisa.TERS", "FADE")',
+     'case "TERS": secimMetni = soz.t("sk.train.p15.secimKisa.GIT", "RIDE")', "olur"),
+    ("P15-olcum-defteri-debug-disi", "CryptoHighway/SK/Train/SKP15GenislikParcalari.swift", "\n#if DEBUG\n", "\n", "olur"),
+    ("P15-olcum-defteri-suzulur", "CryptoHighway/SK/Train/SKP15GenislikParcalari.swift", "SKDefter(turlar: turlar)", "SKDefter(turlar: Array(turlar.prefix(2)))", "olur"),
+    ("P15-satir-bagsiz", DS, "satirlar += p15Satirlari(g.sonuc, sozluk: soz)", "satirlar += []", "olur"),
 ]
 
 

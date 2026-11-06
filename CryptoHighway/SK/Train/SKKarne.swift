@@ -126,7 +126,8 @@ struct SKKarne: View {
                     SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]), odulGold: sefer.odul?.gold,
                                    seferAcik: sefer.durum == .acik,
                                    ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:],
-                                   hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, p11Acik: p11Acik)
+                                   hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, p11Acik: p11Acik,
+                                   p15VoidSebepleri: p15VoidSebepleri)
                     // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
                     if !rejim {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -159,6 +160,13 @@ struct SKKarne: View {
         return SKP11KarneSunum.AcikTur(iv: g["iv"]?.metinDegeri,
                                        ucretOrani: g["ucretOrani"]?.sayi.flatMap { $0.isFinite ? $0 : nil },
                                        girisMs: g["girisMs"]?.sayi.flatMap { $0.isFinite ? $0 : nil })
+    }
+
+    /// I-P15b (iniş denetimi engel 1): P15 VOID dipnotu sebebe göre — seferin VOID turlarının sunucunun yazdığı
+    /// `sonuc.void` sebebi (`nodata` · `offline`, Server `voidEt`); OKUMA, sayı yok. P15 dışı derste `nil`.
+    private var p15VoidSebepleri: [String]? {
+        guard ders?.kart.id == "P15" else { return nil }
+        return sefer.turlar.compactMap { $0.kalip == .sikisma && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }
     }
 
     /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.

@@ -145,6 +145,9 @@ enum SKDefterSunum {
         if g.kalip == .sinyalSeferi {
             satirlar += p02Satirlari(g.sonuc, sozluk: soz)
         }
+        if g.kalip == .sikisma {
+            satirlar += p15Satirlari(g.sonuc, sozluk: soz)
+        }
         return satirlar
     }
 
@@ -372,6 +375,43 @@ enum SKDefterSunum {
             .kotasyon(etiket: soz.buyukHarf(soz.t("sk.terminal.karne.basaBas", "Break-even move")),
                       deger: basaBasMetni((hareket, yuzde, s["basaBas"]?["atrKati"].sayi), dil: dil), rol: .veri),
         ]
+    }
+
+    // MARK: P15 · «Last breaks» olay satırı (I-P15b)
+
+    /// Pilot P15-T099 `renderK4` olay satırı (:813-816): yön oku · SEÇİM · AKIŞ sınıfı · TUTTU / GERİ DÖNDÜ (tur başı
+    /// saat/sembol/net başlıkta). Seçimsiz (`YOK`) satır gri (pilot `disari`, sınıf ve sonuç soluk; dipnot
+    /// `p15.griSatir` karnede). Puanlanmamış çağrı (sonuç yok) ve VOID satır üretmez — durum rozeti başlıktadır.
+    /// Akış rolü: pilot `flCls` on vurgu · part veri; defterde `.vurgu` yalnız açık tur rozetinindir (539 R rol tekliği)
+    /// → on `veri` · off `soluk` · part `govde` (karnede aynı eşleme, `SKP15KarneSunum.akisRolu`).
+    /// Sayıların hepsi sunucunun `sonuc`u (`SikismaSonucSemasi`); çözülemezse satır yok (uydurma yok).
+    static func p15Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        // Ham okuma (P02 dalı emsali): defter çekirdeği model dosyası olmadan derlenir (534 sınavı + karne nöbetleri).
+        guard let s = sonuc, let yon = s["yon"]?.sayi, let secim = s["secim"]?.metinDegeri,
+              case .mantik(let tuttu)? = s["tuttu"] else { return [] }
+        let gri = secim == "YOK"
+        let akisAdi: String
+        let akisRol: SKDefterRol
+        switch s["akis"]?["sinif"].metinDegeri ?? "part" {
+        case "on": akisAdi = soz.t("sk.train.p15.akisKisa.on", "FLOW"); akisRol = .veri
+        case "off": akisAdi = soz.t("sk.train.p15.akisKisa.off", "NO FLOW"); akisRol = .soluk
+        default: akisAdi = soz.t("sk.train.p15.akisKisa.part", "PART"); akisRol = .govde
+        }
+        let secimMetni: String
+        switch secim {
+        case "GIT": secimMetni = soz.t("sk.train.p15.secimKisa.GIT", "RIDE")
+        case "TERS": secimMetni = soz.t("sk.train.p15.secimKisa.TERS", "FADE")
+        case "GEC": secimMetni = soz.t("sk.train.p03.gec", "PASS")
+        case "YOK": secimMetni = soz.t("sk.train.p03.secilmedi", "NO CHOICE")
+        default: secimMetni = "—"
+        }
+        let sonucAdi = tuttu ? soz.t("sk.train.p03.tuttu", "HELD") : soz.t("sk.train.p03.geriDondu", "FELL BACK")
+        return [.sutunlar(sol: [
+            SKDefterParca(metin: ok(yon), rol: gri ? .soluk : .govde),
+            SKDefterParca(metin: secimMetni, rol: gri ? .soluk : .govde),
+            SKDefterParca(metin: akisAdi, rol: gri ? .soluk : akisRol),
+            SKDefterParca(metin: sonucAdi, rol: gri ? .soluk : (tuttu ? .veri : .zarar)),
+        ], sag: [])]
     }
 
     // MARK: Ortak biçimler

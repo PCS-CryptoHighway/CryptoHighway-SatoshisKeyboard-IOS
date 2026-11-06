@@ -74,7 +74,7 @@ MUTANTLAR = [
     ("M34 tahminVar boş diziyi sayar", K10, "return !a.isEmpty", "return true"),
     # ── kablo ──
     ("M35 P10 karnesi bağlı değil", KK, '        case "P10": SKP10Karnesi(karne: karne, gold: odulGold, seferAcik: seferAcik)\n', ""),
-    ("M36 varMi P10'suz", KK, '"P08", "P09", "P10"].contains(dersId)', '"P08", "P09"].contains(dersId)'),
+    ("M36 varMi P10'suz", KK, '"P09", "P10", ', '"P09", '),
     ("M37 P10 paralı karne ($0.00)", KA, "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim }"),
     ("M38 P10 sefer sürerken karne yok", OY, "            || (ders.kart.kalip == .ikili && SKP10KarneSunum.tahminVar(sefer.araKarne)) {", "            || false {"),
     ("M39 NEXT ROUND yerine START A NEW CAMPAIGN", OY, '                                    : ders.kart.kalip == .ikili\n                                    ? AppLocale.t("sk.train.p10.sonrakiTur", value: "NEXT ROUND")\n', ""),

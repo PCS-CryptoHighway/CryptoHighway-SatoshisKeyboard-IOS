@@ -29,6 +29,10 @@ final class P11Genislik375Olcum: XCTestCase {
         // Yalnız ÖZET satırı: parça satırlarında da `kesik=0` geçer.
         let ozet = String(metin.split(separator: "\n").first ?? "")
         XCTAssertTrue(ozet.contains("|kesik=0|"), "P11 375 pt \(dil): kesik yazı var — \(ozet)")
+        // I-P15b: P15 parçaları gerçekten çizildi mi (fikstür çözülmezse parça sessizce düşer, «kesik 0» boş kalır).
+        for ad in ["p15KarneBos", "p15KarneAra", "p15KarneBitti", "p15KarneHepsiYok", "p15Defter"] {
+            XCTAssertTrue(metin.contains("mini|\(ad)|") && metin.contains("se|\(ad)|"), "P11 375 pt \(dil): P15 parçası \(ad) ölçülmedi")
+        }
         app.terminate()
     }
 

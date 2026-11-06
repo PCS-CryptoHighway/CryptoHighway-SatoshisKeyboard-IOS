@@ -81,6 +81,7 @@ STRINGS = {d: (UYG / f"Localization/{d}.lproj/Localizable.strings", UYG / f"Loca
 SRV_TPSL = "src/features/sk-train/kalip/tp-sl-tur.ts"
 SRV_SINYAL = "src/features/sk-train/kalip/sinyal-seferi.ts"
 SRV_TASFIYE = "src/features/sk-train/kalip/tasfiye.ts"  # I-P08b d1: P08 kapanış `sonuc`u (`kapanisAdimi`)
+SRV_SIKISMA = "src/features/sk-train/kalip/sikisma.ts"  # I-P15b: P15 puan `sonuc`u + VOID nodata + akış rozeti
 YASALAR = ("D1", "D2", "F1", "K", "V1")
 
 # F1 kapsam tablosu: (ders, mod/durum) → gereken diller. Fikstür adı `<ders>-<...>-<dil>`.
@@ -91,6 +92,9 @@ KAPSAM = {
     ("P02", "KAPANDI", ""): {"en", "tr"}, ("P02", "KACIRILDI", ""): {"en"},
     # I-P08b d1 (iniş denetimi D1): likide edilen pozisyon LIQUIDATED rozeti · oyuncu kapanışı durum rozeti.
     ("P08", "tasfiye", ""): {"en", "tr"}, ("P08", "oyuncu", ""): {"en"},
+    # I-P15b: seçim × akış sınıfı (dört seçim, üç sınıf, TUTTU + GERİ DÖNDÜ, artı/eksi/işlemsiz net) + VOID nodata.
+    ("P15", "GIT", "on"): {"en", "tr"}, ("P15", "TERS", "off"): {"en"}, ("P15", "TERS", "part"): {"en"},
+    ("P15", "GEC", "part"): {"tr"}, ("P15", "YOK", "part"): {"en", "tr"}, ("P15", "VOID", ""): {"en"},
 }
 # K: SKDefter.swift'in yapı tablosu (ad → gerekçe).
 DEFTER_YAPILAR = {
@@ -550,6 +554,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
     tpsl = yorumsuz_ts((sunucu / SRV_TPSL).read_text(encoding="utf-8"))
     sinyal = yorumsuz_ts((sunucu / SRV_SINYAL).read_text(encoding="utf-8"))
     tasfiye = yorumsuz_ts((sunucu / SRV_TASFIYE).read_text(encoding="utf-8"))
+    sikisma = yorumsuz_ts((sunucu / SRV_SIKISMA).read_text(encoding="utf-8"))
     # `kapanisAdimi` parametrelerinde tip nesnesi `{…}` var → gövde dönüş tipinden (`): KalipAdimi<P08Durum> {`) sonra kesilir.
     ka_i = tasfiye.find("function kapanisAdimi(")
     ka_j = tasfiye.find("): KalipAdimi<P08Durum> {", ka_i) if ka_i >= 0 else -1
@@ -561,13 +566,17 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
     srv = {"P05": p05k + "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P05'" in dengeli(tpsl, m.end() - 1)),
            "P01": "\n".join(dengeli(tpsl, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", tpsl) if "ders: 'P01'" in dengeli(tpsl, m.end() - 1)),
            "P02": "\n".join(dengeli(sinyal, m.end() - 1) for m in re.finditer(r"\bsonuc:\s*\{", sinyal) if "riskYuzde: g.riskYuzde" in dengeli(sinyal, m.end() - 1)),
-           "P08": p08k}
+           "P08": p08k,
+           # P15: puan `sonuc`u (`const sonuc = {`) + VOID nodata dönüşü + akış rozeti (`akisRozeti`, iç içe `akis`).
+           "P15": "\n".join(b or "" for b in (dengeli(sikisma, sikisma.index("{", sikisma.find("const sonuc = {"))) if "const sonuc = {" in sikisma else "",
+                                               blok_ts(sikisma, "export function akisRozeti("),
+                                               next((l for l in sikisma.splitlines() if "void: 'nodata'" in l), "")))}
     for d, k in srv.items():
         if len(k) < 200:
             yasa["V1"].append(f"Server {d} sonuc bloğu bulunamadı")
     reasons = set(re.findall(r"kacirildi\('(\w+)'", tpsl)) | set(re.findall(r"'(target|stop|time)'", tpsl))
     durumlar = {"BEKLIYOR", "ACIK", "KAPANDI", "KACIRILDI_GECERLI", "KACIRILDI_HATA", "VOID", "SURESI_DOLDU"}
-    kaliplar = {"tp-sl-tur", "sinyal-seferi", "cagri", "bolge", "zamana-yayma", "likidite", "tasfiye"}
+    kaliplar = {"tp-sl-tur", "sinyal-seferi", "cagri", "bolge", "zamana-yayma", "likidite", "tasfiye", "sikisma"}
     kapsam: dict[tuple, set[str]] = {k: set() for k in KAPSAM}
     for t in turlar:
         ad, dil, tur = t.get("ad", "?"), t.get("dil"), t.get("tur", {})
@@ -577,11 +586,11 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
             yasa["F1"].append(f"{ad}: durum/kalıp Swift ham değeri değil")
         s = tur.get("sonuc")
         ders = (s or {}).get("ders") or ("P02" if tur.get("kalip") == "sinyal-seferi" else "P08" if tur.get("kalip") == "tasfiye"
-                                          else tur.get("karar", {}).get("ders"))
+                                          else "P15" if tur.get("kalip") == "sikisma" else tur.get("karar", {}).get("ders"))
         if s:
             k: set[str] = set()
             anahtarlar(s, k)
-            yok = sorted(a for a in k if not re.search(r"\b" + re.escape(a) + r"\b", srv.get(ders, "")))
+            yok = sorted(a for a in k if not re.search(r"(?<![\w$])" + re.escape(a) + r"(?![\w$])", srv.get(ders, "")))
             if ders not in srv or yok:
                 yasa["F1"].append(f"{ad}: `sonuc` anahtarları Server {ders} sonuc'unda yok: {yok or ders}")
             if "reason" in s and s["reason"] not in reasons:
@@ -607,6 +616,10 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
             hucre = ("P02", "KAPANDI" if tur.get("durum") == "KAPANDI" else "KACIRILDI", "")
         elif ders == "P08" and s:
             hucre = ("P08", s.get("kapanis"), "")
+        elif ders == "P15" and tur.get("durum") == "VOID":
+            hucre = ("P15", "VOID", "")
+        elif ders == "P15" and s:
+            hucre = ("P15", s.get("secim"), (s.get("akis") or {}).get("sinif"))
         else:
             hucre = None
         if hucre in kapsam:
@@ -741,7 +754,13 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         except (OSError, UnicodeDecodeError):
             continue
         if "SKDefter" in m:
-            cagrilar += [f.name] * len(re.findall(r"\bSKDefter\s*(?:\(|\.init\b)", maske(m)))
+            n = len(re.findall(r"\bSKDefter\s*(?:\(|\.init\b)", maske(m)))
+            # I-P15b: 375 pt ölçümünün parçası (baştan sona `#if DEBUG`, oyuncu yolu görmez) defteri fikstür turlarıyla
+            # AYNEN çizer — tek çağrı, süzgeçsiz; dosya DEBUG kabuğundan çıkarsa ya da ikinci çağrı eklenirse istisna düşer.
+            if f.name == "SKP15GenislikParcalari.swift" and n == 1 and m.lstrip().startswith("//") and "\n#if DEBUG\n" in m \
+                    and m.rstrip().endswith("#endif") and "SKDefter(turlar: turlar)" in m:
+                continue
+            cagrilar += [f.name] * n
     if cagrilar != ["SKDersOynatici.swift"]:
         yasa["K"].append(f"(i) `SKDefter(` çağrısı tam bir kez ve yalnız SKDersOynatici.swift'te olmalı: {cagrilar}")
     oy = [l.strip() for l in yorumsuz(OYNATICI.read_text(encoding="utf-8")).splitlines()] if OYNATICI.is_file() else []

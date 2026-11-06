@@ -35,6 +35,7 @@
 //   · P09 tur karnesi + okuma sonuçları (`rejimEki.karne` `tur` · `ders`, I-P09b): `SKP09Karnesi.swift`.
 //   · P10 korelasyon tablosu + tahmin defteri + tur karnesi (`ikiliEki.karne` `tur` · `ders`, I-P10b): `SKP10Karnesi.swift`.
 //   · P11 tur defteri + karne (`p11Karne`, I-P11b): `SKP11Karnesi.swift` (defterin tek sahibi, sefer sürerken de).
+//   · P15 akış + seçim tabloları + tur karnesi (`sikismaKarnesi`, I-P15b): `SKP15Karnesi.swift`.
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -64,6 +65,8 @@ struct SKKalipKarnesi: View {
     var bitenTur = 0
     /// P11-PLAN §6 S1: süren P11 turu (defterin açık satırı, sunucunun `gorunurDurum`u); öteki dersler okumaz.
     var p11Acik: SKP11KarneSunum.AcikTur? = nil
+    /// P15 VOID dipnotunun sebepleri (seferin VOID turlarının `sonuc.void`u); öteki dersler okumaz.
+    var p15VoidSebepleri: [String]? = nil
 
     var body: some View {
         switch dersId {
@@ -87,12 +90,15 @@ struct SKKalipKarnesi: View {
                                   ucretOrani: ucretOrani)
         // I-P14b-0: P14 karnesi sunucunun DTO'suna çözülür (`SKP14Karnesi.swift`); çizim S-P14-2d sözleriyle (I-P14b).
         case "P14": SKP14Karnesi(karne: karne)
+        // I-P15b (P15-PLAN §3): akış + seçim tabloları (kare 4) + tur karnesi (kare 5) + bekleme satırı `SKP15Karnesi.swift`;
+        // olay listesi defterde (`SKDefterSunum.p15Satirlari`), cümle `SKKarne`de.
+        case "P15": SKP15Karnesi(karne: karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: p15VoidSebepleri)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P15"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

@@ -1,0 +1,786 @@
+{
+ "sunucu": "Server 988f4c38 · sikismaEki.karne (kalip.kayit.ts → sikismaKarnesi + p15Cumleleri) · turlar sikismaKalibi ac/kararVer/ilerlet · mumlar tests/sk/train/vektorler/atr.json (gerçek Binance 15m)",
+ "ucretOrani": 0.001,
+ "turOrnekleri": {
+  "ara": [
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 199,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "GIT",
+     "yon": 1,
+     "seviye": 84670.01,
+     "ust": 84670.01,
+     "alt": 83744.7,
+     "kirilimFiyati": 84720.01,
+     "acildiMs": 1790216105000,
+     "sonKararMs": 1790216165000,
+     "secimMs": 1790216110000,
+     "giris": 84720.01,
+     "cikis": 84010.01,
+     "cikisMumMs": 1790220600000,
+     "tuttu": false,
+     "islem": true,
+     "brutP1x": -838,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 99,
+     "netP1x": -1037,
+     "basaBasYuzdesi": 0.20020020020020018,
+     "akis": {
+      "sinif": "on",
+      "sikisan$": 5000,
+      "karsi$": 1000,
+      "nSikisan": 2,
+      "nKarsi": 1,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 200,
+    "sonuc": {
+     "sonucTuru": "tuttu",
+     "sayilir": true,
+     "secim": "TERS",
+     "yon": -1,
+     "seviye": 83781.89,
+     "ust": 84480.01,
+     "alt": 83781.89,
+     "kirilimFiyati": 83731.89,
+     "acildiMs": 1790234105000,
+     "sonKararMs": 1790234165000,
+     "secimMs": 1790234110000,
+     "giris": 83731.89,
+     "cikis": 83738,
+     "cikisMumMs": 1790238600000,
+     "tuttu": true,
+     "islem": true,
+     "brutP1x": 7,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 100,
+     "netP1x": -193,
+     "basaBasYuzdesi": 0.20020020020020018,
+     "akis": {
+      "sinif": "off",
+      "sikisan$": 0,
+      "karsi$": 0,
+      "nSikisan": 0,
+      "nKarsi": 0,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 0,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "GEC",
+     "yon": 1,
+     "seviye": 84622.01,
+     "ust": 84622.01,
+     "alt": 82874.93,
+     "kirilimFiyati": 84672.01,
+     "acildiMs": 1790252105000,
+     "sonKararMs": 1790252165000,
+     "secimMs": 1790252110000,
+     "giris": null,
+     "cikis": 83942,
+     "cikisMumMs": 1790256600000,
+     "tuttu": false,
+     "islem": false,
+     "brutP1x": null,
+     "ucretGirisP1x": 0,
+     "ucretCikisP1x": 0,
+     "netP1x": null,
+     "basaBasYuzdesi": 0.20020020020020018,
+     "akis": {
+      "sinif": "part",
+      "sikisan$": null,
+      "karsi$": null,
+      "nSikisan": null,
+      "nKarsi": null,
+      "kismi": true
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KACIRILDI_GECERLI",
+    "ucretP1x": 0,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": false,
+     "secim": "YOK",
+     "yon": -1,
+     "seviye": 82874.93,
+     "ust": 84622.01,
+     "alt": 82874.93,
+     "kirilimFiyati": 82824.93,
+     "acildiMs": 1790243105000,
+     "sonKararMs": 1790243165000,
+     "secimMs": 1790243165000,
+     "giris": null,
+     "cikis": 83572.01,
+     "cikisMumMs": 1790247600000,
+     "tuttu": false,
+     "islem": false,
+     "brutP1x": null,
+     "ucretGirisP1x": 0,
+     "ucretCikisP1x": 0,
+     "netP1x": null,
+     "basaBasYuzdesi": 0.19980019980019983,
+     "akis": {
+      "sinif": "part",
+      "sikisan$": null,
+      "karsi$": null,
+      "nSikisan": null,
+      "nKarsi": null,
+      "kismi": true
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "VOID",
+    "ucretP1x": 100,
+    "sonuc": {
+     "void": "nodata",
+     "beklenenMumMs": 1790226900000,
+     "gelenMumMs": 1790227800000
+    }
+   }
+  ],
+  "bitti": [
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 199,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "GIT",
+     "yon": 1,
+     "seviye": 84670.01,
+     "ust": 84670.01,
+     "alt": 83744.7,
+     "kirilimFiyati": 84720.01,
+     "acildiMs": 1790216105000,
+     "sonKararMs": 1790216165000,
+     "secimMs": 1790216110000,
+     "giris": 84720.01,
+     "cikis": 84010.01,
+     "cikisMumMs": 1790220600000,
+     "tuttu": false,
+     "islem": true,
+     "brutP1x": -838,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 99,
+     "netP1x": -1037,
+     "basaBasYuzdesi": 0.20020020020020018,
+     "akis": {
+      "sinif": "on",
+      "sikisan$": 5000,
+      "karsi$": 1000,
+      "nSikisan": 2,
+      "nKarsi": 1,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 200,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "GIT",
+     "yon": -1,
+     "seviye": 83744.7,
+     "ust": 84670.01,
+     "alt": 83744.7,
+     "kirilimFiyati": 83694.7,
+     "acildiMs": 1790216105000,
+     "sonKararMs": 1790216165000,
+     "secimMs": 1790216110000,
+     "giris": 83694.7,
+     "cikis": 84010.01,
+     "cikisMumMs": 1790220600000,
+     "tuttu": false,
+     "islem": true,
+     "brutP1x": -377,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 100,
+     "netP1x": -577,
+     "basaBasYuzdesi": 0.19980019980019983,
+     "akis": {
+      "sinif": "on",
+      "sikisan$": 5000,
+      "karsi$": 1000,
+      "nSikisan": 2,
+      "nKarsi": 1,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 200,
+    "sonuc": {
+     "sonucTuru": "tuttu",
+     "sayilir": true,
+     "secim": "TERS",
+     "yon": -1,
+     "seviye": 83781.89,
+     "ust": 84480.01,
+     "alt": 83781.89,
+     "kirilimFiyati": 83731.89,
+     "acildiMs": 1790234105000,
+     "sonKararMs": 1790234165000,
+     "secimMs": 1790234110000,
+     "giris": 83731.89,
+     "cikis": 83738,
+     "cikisMumMs": 1790238600000,
+     "tuttu": true,
+     "islem": true,
+     "brutP1x": 7,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 100,
+     "netP1x": -193,
+     "basaBasYuzdesi": 0.20020020020020018,
+     "akis": {
+      "sinif": "off",
+      "sikisan$": 0,
+      "karsi$": 0,
+      "nSikisan": 0,
+      "nKarsi": 0,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 199,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "TERS",
+     "yon": 1,
+     "seviye": 84622.01,
+     "ust": 84622.01,
+     "alt": 82874.93,
+     "kirilimFiyati": 84672.01,
+     "acildiMs": 1790252105000,
+     "sonKararMs": 1790252165000,
+     "secimMs": 1790252110000,
+     "giris": 84672.01,
+     "cikis": 83942,
+     "cikisMumMs": 1790256600000,
+     "tuttu": false,
+     "islem": true,
+     "brutP1x": 862,
+     "ucretGirisP1x": 100,
+     "ucretCikisP1x": 99,
+     "netP1x": 663,
+     "basaBasYuzdesi": 0.19980019980019983,
+     "akis": {
+      "sinif": "part",
+      "sikisan$": null,
+      "karsi$": null,
+      "nSikisan": null,
+      "nKarsi": null,
+      "kismi": true
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KAPANDI",
+    "ucretP1x": 0,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": true,
+     "secim": "GEC",
+     "yon": -1,
+     "seviye": 83036,
+     "ust": 84942.45,
+     "alt": 83036,
+     "kirilimFiyati": 82986,
+     "acildiMs": 1790261105000,
+     "sonKararMs": 1790261165000,
+     "secimMs": 1790261110000,
+     "giris": null,
+     "cikis": 84262.01,
+     "cikisMumMs": 1790265600000,
+     "tuttu": false,
+     "islem": false,
+     "brutP1x": null,
+     "ucretGirisP1x": 0,
+     "ucretCikisP1x": 0,
+     "netP1x": null,
+     "basaBasYuzdesi": 0.19980019980019983,
+     "akis": {
+      "sinif": "on",
+      "sikisan$": 5000,
+      "karsi$": 1000,
+      "nSikisan": 2,
+      "nKarsi": 1,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "KACIRILDI_GECERLI",
+    "ucretP1x": 0,
+    "sonuc": {
+     "sonucTuru": "geriDondu",
+     "sayilir": false,
+     "secim": "YOK",
+     "yon": -1,
+     "seviye": 82874.93,
+     "ust": 84622.01,
+     "alt": 82874.93,
+     "kirilimFiyati": 82824.93,
+     "acildiMs": 1790243105000,
+     "sonKararMs": 1790243165000,
+     "secimMs": 1790243165000,
+     "giris": null,
+     "cikis": 83572.01,
+     "cikisMumMs": 1790247600000,
+     "tuttu": false,
+     "islem": false,
+     "brutP1x": null,
+     "ucretGirisP1x": 0,
+     "ucretCikisP1x": 0,
+     "netP1x": null,
+     "basaBasYuzdesi": 0.19980019980019983,
+     "akis": {
+      "sinif": "off",
+      "sikisan$": 0,
+      "karsi$": 0,
+      "nSikisan": 0,
+      "nKarsi": 0,
+      "kismi": false
+     },
+     "takerPayi": null,
+     "kaynakIzi": "EKEHBYKZ"
+    }
+   },
+   {
+    "durum": "VOID",
+    "ucretP1x": 100,
+    "sonuc": {
+     "void": "nodata",
+     "beklenenMumMs": 1790226900000,
+     "gelenMumMs": 1790227800000
+    }
+   },
+   {
+    "durum": "VOID",
+    "ucretP1x": 0,
+    "sonuc": {
+     "void": "offline",
+     "canliTaze": false
+    }
+   }
+  ]
+ },
+ "durumlar": [
+  {
+   "ad": "bos",
+   "durum": "ACIK",
+   "karne": {
+    "akis": {
+     "on": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     },
+     "off": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     },
+     "part": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     }
+    },
+    "secim": {
+     "GIT": {
+      "n": 0,
+      "netP1x": null
+     },
+     "TERS": {
+      "n": 0,
+      "netP1x": null
+     },
+     "GEC": {
+      "n": 0,
+      "netP1x": null
+     },
+     "YOK": {
+      "n": 0,
+      "netP1x": null
+     }
+    },
+    "kirilim": 0,
+    "tuttu": 0,
+    "geriDondu": 0,
+    "brutP1x": 0,
+    "ucretP1x": 0,
+    "netP1x": 0,
+    "void": {
+     "n": 0,
+     "ucretP1x": 0
+    },
+    "cumle": null,
+    "puan": null
+   },
+   "voidSebepleri": []
+  },
+  {
+   "ad": "ara",
+   "durum": "ACIK",
+   "karne": {
+    "akis": {
+     "on": {
+      "n": 1,
+      "tuttu": 0,
+      "geriDondu": 1
+     },
+     "off": {
+      "n": 1,
+      "tuttu": 1,
+      "geriDondu": 0
+     },
+     "part": {
+      "n": 2,
+      "tuttu": 0,
+      "geriDondu": 2
+     }
+    },
+    "secim": {
+     "GIT": {
+      "n": 1,
+      "netP1x": -1037
+     },
+     "TERS": {
+      "n": 1,
+      "netP1x": -193
+     },
+     "GEC": {
+      "n": 1,
+      "netP1x": null
+     },
+     "YOK": {
+      "n": 1,
+      "netP1x": null
+     }
+    },
+    "kirilim": 4,
+    "tuttu": 1,
+    "geriDondu": 3,
+    "brutP1x": -831,
+    "ucretP1x": 399,
+    "netP1x": -1230,
+    "void": {
+     "n": 1,
+     "ucretP1x": 100
+    },
+    "cumle": null,
+    "puan": null
+   },
+   "voidSebepleri": [
+    "nodata"
+   ]
+  },
+  {
+   "ad": "kopus",
+   "durum": "ACIK",
+   "karne": {
+    "akis": {
+     "on": {
+      "n": 1,
+      "tuttu": 0,
+      "geriDondu": 1
+     },
+     "off": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     },
+     "part": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     }
+    },
+    "secim": {
+     "GIT": {
+      "n": 1,
+      "netP1x": -1037
+     },
+     "TERS": {
+      "n": 0,
+      "netP1x": null
+     },
+     "GEC": {
+      "n": 0,
+      "netP1x": null
+     },
+     "YOK": {
+      "n": 0,
+      "netP1x": null
+     }
+    },
+    "kirilim": 1,
+    "tuttu": 0,
+    "geriDondu": 1,
+    "brutP1x": -838,
+    "ucretP1x": 199,
+    "netP1x": -1037,
+    "void": {
+     "n": 1,
+     "ucretP1x": 0
+    },
+    "cumle": null,
+    "puan": null
+   },
+   "voidSebepleri": [
+    "offline"
+   ]
+  },
+  {
+   "ad": "bitti",
+   "durum": "BITTI",
+   "karne": {
+    "akis": {
+     "on": {
+      "n": 3,
+      "tuttu": 0,
+      "geriDondu": 3
+     },
+     "off": {
+      "n": 2,
+      "tuttu": 1,
+      "geriDondu": 1
+     },
+     "part": {
+      "n": 1,
+      "tuttu": 0,
+      "geriDondu": 1
+     }
+    },
+    "secim": {
+     "GIT": {
+      "n": 2,
+      "netP1x": -1614
+     },
+     "TERS": {
+      "n": 2,
+      "netP1x": 470
+     },
+     "GEC": {
+      "n": 1,
+      "netP1x": null
+     },
+     "YOK": {
+      "n": 1,
+      "netP1x": null
+     }
+    },
+    "kirilim": 6,
+    "tuttu": 1,
+    "geriDondu": 5,
+    "brutP1x": -346,
+    "ucretP1x": 798,
+    "netP1x": -1144,
+    "void": {
+     "n": 2,
+     "ucretP1x": 100
+    },
+    "cumle": [
+     {
+      "anahtar": "akisli",
+      "degerler": {
+       "n": {
+        "tur": "sayi",
+        "deger": 5,
+        "ondalik": 0
+       },
+       "on": {
+        "tur": "sayi",
+        "deger": 3,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "akisliTuttu",
+      "degerler": {
+       "h": {
+        "tur": "sayi",
+        "deger": 0,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "akissiz",
+      "degerler": {
+       "off": {
+        "tur": "sayi",
+        "deger": 1,
+        "ondalik": 0
+       },
+       "h": {
+        "tur": "sayi",
+        "deger": 1,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "kismi",
+      "degerler": {
+       "p": {
+        "tur": "sayi",
+        "deger": 1,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "git",
+      "degerler": {
+       "r": {
+        "tur": "sayi",
+        "deger": 2,
+        "ondalik": 0
+       },
+       "net": {
+        "tur": "para",
+        "deger": -1614,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "ters",
+      "degerler": {
+       "f": {
+        "tur": "sayi",
+        "deger": 2,
+        "ondalik": 0
+       },
+       "net": {
+        "tur": "para",
+        "deger": 470,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "gec",
+      "degerler": {
+       "p": {
+        "tur": "sayi",
+        "deger": 1,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "ucret",
+      "degerler": {
+       "fee": {
+        "tur": "tutar",
+        "deger": 798,
+        "ondalik": 2
+       }
+      }
+     }
+    ],
+    "puan": null
+   },
+   "voidSebepleri": [
+    "nodata",
+    "offline"
+   ]
+  },
+  {
+   "ad": "hepsiYok",
+   "durum": "BITTI",
+   "karne": {
+    "akis": {
+     "on": {
+      "n": 1,
+      "tuttu": 0,
+      "geriDondu": 1
+     },
+     "off": {
+      "n": 0,
+      "tuttu": 0,
+      "geriDondu": 0
+     },
+     "part": {
+      "n": 1,
+      "tuttu": 0,
+      "geriDondu": 1
+     }
+    },
+    "secim": {
+     "GIT": {
+      "n": 0,
+      "netP1x": null
+     },
+     "TERS": {
+      "n": 0,
+      "netP1x": null
+     },
+     "GEC": {
+      "n": 0,
+      "netP1x": null
+     },
+     "YOK": {
+      "n": 2,
+      "netP1x": null
+     }
+    },
+    "kirilim": 2,
+    "tuttu": 0,
+    "geriDondu": 2,
+    "brutP1x": 0,
+    "ucretP1x": 0,
+    "netP1x": 0,
+    "void": {
+     "n": 0,
+     "ucretP1x": 0
+    },
+    "cumle": null,
+    "puan": null
+   },
+   "voidSebepleri": []
+  }
+ ]
+}

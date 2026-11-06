@@ -107,7 +107,7 @@ MUTANTLAR = [
     # ── G12 · kare 3/4 (statik) ──
     ("M55 payHucresi ×100 geri", PAR, "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 0...1)", "SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 0...1)"),
     ("M56 adaptör P1X'i dolara çevirmez", PAR, "kalan: SKTrainPara.dolar(s.kalanP1x)", "kalan: Double(s.kalanP1x)"),
-    ("M57 varMi P14'ü sayar", KKR, '"P10", "P11"].contains(dersId)', '"P10", "P11", "P14"].contains(dersId)'),
+    ("M57 varMi P14'ü sayar", KKR, '"P10", "P11", ', '"P10", "P11", "P14", '),
     ("M58 P14 karnesi çağrılmaz", KKR, '        case "P14": SKP14Karnesi(karne: karne)\n', ""),
     # ── G12 · kare 3/4 sözleşme probu (tam koşu) ──
     ("M59 defter payı tamsayı (Server yüzdesi çözülmez)", MOD, "        let pay: Double\n        let aP1x: Int", "        let pay: Int\n        let aP1x: Int", True),

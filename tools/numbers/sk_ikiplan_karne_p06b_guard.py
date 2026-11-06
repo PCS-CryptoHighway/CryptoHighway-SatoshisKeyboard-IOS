@@ -326,7 +326,7 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
         ("SKKarne ders FEE + sonucCumleleri geçirir",
          # I-P11b: P11 defterinin üç bağı (`hedefTur` · `bitenTur` · `p11Acik`) aynı çağrının sonuna eklendi.
          bool(re.search(r'ucretOrani: ders\?\.sabitler\["FEE"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\]'
-                        r'(?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik)?\)', kay))),
+                        r'(?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri)?)?\)', kay))),
         ("bicim `plan` → plan etiketi (SKIkiPlan.ad anahtarları)", re.search(r'planAdi: \{ p in\s*switch p \{\s*case "now": return AppLocale\.t\("sk\.train\.ikiplan\.simdi"\)\s*case "spread": return AppLocale\.t\("sk\.train\.ikiplan\.parcali"\)\s*default: return nil', kay) is not None
             and 'return tur == "metin" ? m : planAdi(m)' in kay  # I-P07b: tanınmayan plan → `SKCumleBicimi` «—»
             and 'case .now: return AppLocale.t("sk.train.ikiplan.simdi"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))

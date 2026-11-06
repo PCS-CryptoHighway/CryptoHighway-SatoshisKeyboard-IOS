@@ -57,7 +57,7 @@ MUTANTLAR = [
     ("M20 K5 gerekçesi silinir", K11, "HESAP İSTİSNASI (gerekçeli, `sk_p11_karne_guard` K5)", "Kalan"),
     # ── kablo ──
     ("M21 SKKarne açık turun sırasını okur", KA, "let g = t.gorunurDurum ?? [:]", "let g = t.gorunurDurum ?? [:]; _ = t.sira"),
-    ("M22 varMi P11'i taşımaz", KK, '"P10", "P11"].contains(dersId)', '"P10"].contains(dersId)'),
+    ("M22 varMi P11'i taşımaz", KK, '"P10", "P11", ', '"P10", '),
     ("M23 karne açık turu almaz", KK, "bitenTur: bitenTur, acik: p11Acik,", "bitenTur: bitenTur, acik: nil,"),
     # ── kart `mumSecimi` (§4 S5 · K8) ──
     ("M24 kart iki kez aynı mum", KART, "mumEtiketi(m.araliklar.first), mumEtiketi(m.araliklar.dropFirst().first), m.tur)",
