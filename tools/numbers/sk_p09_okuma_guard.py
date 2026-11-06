@@ -143,6 +143,13 @@ def main() -> int:
     if 'if kayitBekleniyor {\n                    Text(verbatim: "—")' not in parca_ham:
         h["O3"].append("kayıt beklenirken süren okuma canlı fiyatla gösteriliyor («—» değil)")
 
+    # O3b · P10 KUYRUK K8: önizleme 4xx'i kendi satırı (tek sınıflandırıcı `SKP09Saf.sunucuHatasi` + sınıfın sözü)
+    if "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)" not in kalip or "Text(verbatim: s.metin)" not in kalip \
+            or "errors.backend.internal" in kalip or "429 ?" in kalip:
+        h["O3"].append("önizleme HTTP durumu tek sınıflandırıcıdan / sınıfın sözünden değil (K8: 4xx «internal server error» olur)")
+    if "case .istekReddi: return SKIstekReddiSatiri.metin" not in parca_ham or "case .sinirli: return SKIstekReddiSatiri.sinirliMetin" not in parca_ham:
+        h["O3"].append("önizleme 4xx/429 satırı `SKIstekReddiSatiri` tek kaynağından değil (K8)")
+
     # O4 · kural anahtarı
     ka = re.search(r"struct SKP09KuralAnahtari: View \{.*?\n\}\n", parca, flags=re.S)
     k4 = ka.group(0) if ka else ""

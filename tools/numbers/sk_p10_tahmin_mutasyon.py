@@ -52,6 +52,14 @@ MUTANTLAR = [
     ("M23 rozet şeritten ayrı kaynak (yalnız son çift)", "D", P, "{ seritCifti(g)?.a }", "{ g?.sayac.sonCift?.a }"),
     ("M24 rozet ikiliyi ayırmaz (BTCUSDT)", "K", O, "        if let tur, tur.kalip == .ikili {", "        if let tur, tur.kalip == .ikili && false {"),
     ("M25 çift yokken yer tutucuya düşer", "K", O, "        } else if let tur {", "        }\n        if let tur {"),
+    # ── P10 KUYRUK K7 (sürgü sınırı 1/STEP) · K8 (önizleme 4xx satırı) ──
+    ("M27 sürgü sınırı gömülü ±20", "K", P, "min: -sinir, max: sinir, adim: 1", "min: -20, max: 20, adim: 1"),
+    ("M28 sürgü sınırı STEP'ten değil", "K", P, "let sinir = SKP10Saf.adimSiniri(step: step)", "let sinir = 20"),
+    ("M29 sınır yuvarlanmaz (1/3 → 2)", "D", P, "return Int((1 / step).rounded())", "return Int(1 / step)"),
+    ("M30 geçersiz STEP sınır uydurur", "D", P, "guard step > 0, step.isFinite else { return 0 }", "guard step.isFinite else { return 20 }"),
+    ("M31 önizleme 4xx yine internal", "K", K, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "onizlemeSunucuHatasi = st == 429 ? .sinirli : .sunucu"),
+    ("M32 önizleme satırı kalıpta seçilir", "K", K, "Text(verbatim: s.metin)",
+     'Text(verbatim: s == .sinirli ? s.metin : AppLocale.t("errors.backend.internal", value: "An internal server error occurred"))'),
     ("M26 başlık sembolü eski dizeden", "K", O, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)",
      "Self.canliSembol(tur: durum.guncelTur.map { _ in nil }, ders: durum.ders)"),
     # P10 KUYRUK K19 — tahmin sürgüsünün VoiceOver adı/değeri.

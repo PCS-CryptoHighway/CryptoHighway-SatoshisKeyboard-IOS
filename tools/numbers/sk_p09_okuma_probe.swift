@@ -88,6 +88,11 @@ struct P09OkumaProbe {
               && SKP09Saf.tazelemeBeklemesi(sonrakiKapanisMs: 1_000, simdiMs: 4_000, gecikmeSn: 0) == 1
               && SKP09Saf.tazelemeBeklemesi(sonrakiKapanisMs: 10_000, simdiMs: 4_000, gecikmeSn: 35) == 41, "tazeleme beklemesi")
 
+        // P10 KUYRUK K8 (P09 + P10 önizlemesi tek kaynak): 429 sınır · öteki 4xx ret · 5xx sunucu.
+        iddia(SKP09Saf.sunucuHatasi(durum: 429) == .sinirli, "429 → sinirli")
+        iddia([400, 403, 404, 409, 422, 499].allSatisfy { SKP09Saf.sunucuHatasi(durum: $0) == .istekReddi }, "öteki 4xx → istekReddi (internal değil)")
+        iddia([500, 502, 503, 599].allSatisfy { SKP09Saf.sunucuHatasi(durum: $0) == .sunucu } && SKP09Saf.sunucuHatasi(durum: 399) == .sunucu,
+              "5xx (ve 4xx dışı) → sunucu")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

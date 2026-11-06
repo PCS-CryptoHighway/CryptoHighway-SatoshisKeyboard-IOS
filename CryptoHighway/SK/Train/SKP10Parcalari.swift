@@ -51,6 +51,13 @@ enum SKP10Saf {
     }
 
     /// Kilit gövdesi: yalnız kapı açıkken; pencere önizlemenin penceresi (aynen geri gider). Tek kurucu `SKTrainIkiliIstek`.
+    /// Sürgünün uç adımı (P10 KUYRUK K7): Server `adimSiniri = Math.round(1 / STEP)` aynası — tahmin −1…+1 → adım
+    /// ±1/STEP. Sabit gömülü değil: ders STEP'i değişirse sürgü sunucunun kapısıyla (`ADIM`) aynı sınırda kalır.
+    static func adimSiniri(step: Double) -> Int {
+        guard step > 0, step.isFinite else { return 0 }
+        return Int((1 / step).rounded())
+    }
+
     static func kilitGovdesi(a: String?, b: String?, onizleme o: SKTrainIkiliOnizlemeDTO?, adim: Int?, sebep: Sebep?) -> [String: SKHamJSON]? {
         guard sebep == nil, let a, let b, let o, let adim else { return nil }
         return SKTrainIkiliIstek.kilitKarari(a: a, b: b, pencereMs: o.pencereMs, tahminAdim: adim)
@@ -218,7 +225,8 @@ struct SKP10CiftSecici: View {
 
 // MARK: - Kare 2 · tahmin sürgüsü
 
-/// Pilot sürgü −1…+1: `SKKaldiracKaydirici` adım −20…+20, gösterilen değer adım × STEP (oyuncunun kendi girdisi).
+/// Pilot sürgü −1…+1: `SKKaldiracKaydirici` adım ±`1/STEP` (STEP 0,05 → ±20; Server `adimSiniri`), gösterilen değer
+/// adım × STEP (oyuncunun kendi girdisi).
 /// Dokunulmadan değer «—» (kilit kapalı, ara hâl 3).
 struct SKP10TahminSurgusu: View {
     let adim: Int?
@@ -238,7 +246,8 @@ struct SKP10TahminSurgusu: View {
                 Text(verbatim: deger)
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
-            SKKaldiracKaydirici(deger: adim ?? 0, min: -20, max: 20, adim: 1, acik: acik, erisimEtiketi: etiket, erisimDegeri: deger,
+            let sinir = SKP10Saf.adimSiniri(step: step)
+            SKKaldiracKaydirici(deger: adim ?? 0, min: -sinir, max: sinir, adim: 1, acik: acik, erisimEtiketi: etiket, erisimDegeri: deger,
                                 degisiyor: degisti, birakildi: degisti)
         }
     }

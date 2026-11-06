@@ -154,9 +154,7 @@ struct SKKalipIkili: SKKalipGorunumu {
                 dokunuldu = true
             }
             if let s = onizlemeSunucuHatasi {
-                Text(verbatim: s == .sinirli ? AppLocale.t("errors.backend.rateLimited", value: "Too many attempts. Give it a minute and try again.")
-                                             : AppLocale.t("errors.backend.internal", value: "An internal server error occurred"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
+                Text(verbatim: s.metin).rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
             } else if let s = sebep, let m = SKP10Sunum.sebep(s, coin: nil) {
                 Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(s == .surguyeDokunulmadi ? Color.rdlSoluk : Color.rdlAmber)
             }
@@ -260,7 +258,7 @@ struct SKKalipIkili: SKKalipGorunumu {
                 onizleme = nil
                 if case .server(let st, _)? = error as? APIError {
                     onizlemeOkunamadi = false
-                    onizlemeSunucuHatasi = st == 429 ? .sinirli : .sunucu
+                    onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)
                 } else {
                     onizlemeOkunamadi = true
                     onizlemeSunucuHatasi = nil

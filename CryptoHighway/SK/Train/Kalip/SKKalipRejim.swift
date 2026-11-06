@@ -144,9 +144,7 @@ struct SKKalipRejim: SKKalipGorunumu {
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             }
             if let s = onizlemeSunucuHatasi {
-                Text(verbatim: s == .sinirli ? AppLocale.t("errors.backend.rateLimited", value: "Too many attempts. Give it a minute and try again.")
-                                             : AppLocale.t("errors.backend.internal", value: "An internal server error occurred"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
+                Text(verbatim: s.metin).rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
             } else if case .kapi(.OFFLINE, _, _)? = sebep, g?.okumalar.contains(where: SKP09Saf.suruyor) == true {
                 // d1 Z9: kilitli okuma varken OFFLINE — okuma puanını korur (katalogun kendi satırı).
                 Text(verbatim: AppLocale.t("sk.train.p09.kilit.offlineKorunur"))
@@ -297,7 +295,7 @@ struct SKKalipRejim: SKKalipGorunumu {
                 // sebep satırı sunucu satırı; rozet dokunulmaz. Yalnız ağa ulaşılamadıysa OFFLINE.
                 if case .server(let st, _)? = error as? APIError {
                     onizlemeOkunamadi = false
-                    onizlemeSunucuHatasi = st == 429 ? .sinirli : .sunucu
+                    onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)
                 } else {
                     onizlemeOkunamadi = true
                     onizlemeSunucuHatasi = nil

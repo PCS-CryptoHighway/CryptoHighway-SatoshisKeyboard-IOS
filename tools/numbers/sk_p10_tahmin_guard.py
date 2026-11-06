@@ -113,10 +113,19 @@ def kablo(h: list[str]) -> None:
         (parca, 'let etiket = AppLocale.t("sk.train.p10.tahminEtiketi")', "tahmin sürgüsünün adı P10 kataloğundan değil (K19)"),
         (parca, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)", "tahmin sürgüsünün değeri ekrandaki biçimden değil (K19)"),
         (parca, "erisimEtiketi: etiket, erisimDegeri: deger,", "tahmin sürgüsü VoiceOver'a «LEVERAGE, 0x» söylüyor (K19)"),
+        # P10 KUYRUK K7: sürgü sınırı STEP'ten (Server `adimSiniri`); K8: önizleme 4xx'i kendi satırıyla (tek sınıflandırıcı).
+        (parca, "let sinir = SKP10Saf.adimSiniri(step: step)", "sürgü sınırı STEP'ten türetilmiyor (K7)"),
+        (parca, "min: -sinir, max: sinir, adim: 1", "sürgü sınırı `adimSiniri`ne bağlı değil (K7)"),
+        (kalip, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "önizleme HTTP durumu tek sınıflandırıcıdan değil (K8)"),
+        (kalip, "Text(verbatim: s.metin)", "önizleme sunucu satırı sınıfın kendi sözünden değil (K8)"),
     ]
     for kaynak, cipa, not_ in gerek:
         if cipa not in kaynak:
             h.append("K " + not_)
+    if re.search(r"SKKaldiracKaydirici\([^)]*min:\s*-?\d", parca):
+        h.append("K sürgü sınırı gömülü sayı (K7: `1/STEP`)")
+    if "errors.backend.internal" in kalip or "429 ?" in kalip:
+        h.append("K önizleme satırı kalıpta yerinde seçiliyor (K8: 4xx «internal server error» olur)")
     for yasak in ("klines", "MarketService", "TradingChart", "WKWebView", "RealTimeCenter"):
         if yasak in grafik:
             h.append(f"K iki çizgi kipi kendi verisini çekiyor: `{yasak}`")

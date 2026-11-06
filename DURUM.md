@@ -1,3 +1,10 @@
+## 2026-11-06 · iOS sk-p10-k7k8 — P10 sürgü sınırı 1/STEP (K7) · önizleme 4xx dürüst satırı (K8) · dal `sk-p10-k7k8` (sk a2d14b27) · orkestra 938ef051
+
+- **K7:** `SKP10TahminSurgusu` sınırı gömülü ±20 değil → `SKP10Saf.adimSiniri(step:)` = Server `adimSiniri = Math.round(1 / STEP)` aynası (STEP 0,05 → ±20; geçersiz STEP → 0, uydurma yok). Sürgü sunucunun `ADIM` kapısıyla aynı sınırda.
+- **K8:** önizlemede her HTTP hatası 429 dışında «An internal server error occurred» yazıyordu (4xx = sunucu çalışıyor, isteği kabul etmedi; KARAR 97). Tek sınıflandırıcı `SKP09Saf.sunucuHatasi(durum:)` (429 `sinirli` · öteki 4xx `istekReddi` · 5xx `sunucu`) + satır sınıfın sözünden (`SKIstekReddiSatiri` tek kaynak: `errors.http.badRequest` · `errors.backend.rateLimited`; 5xx `errors.backend.internal`). Yeni söz YOK. **Rol kuralı süpürmesi:** aynı kusur P09 önizlemesinde (`SKKalipRejim`) de vardı → ikisi de tek sınıflandırıcıdan. Kilit tuşu iki hâlde de kapalı (davranış aynı); yeniden deneme ritmi aynı.
+- **Nöbet:** `sk_p10_tahmin` probe +2 iddia (1/STEP, yuvarlama, geçersiz STEP) + K çapaları (sınır `adimSiniri`ne bağlı, gömülü sayı yok, önizleme tek sınıflandırıcı + `s.metin`, kalıpta `errors.backend.internal`/`429 ?` yok) · `sk_p09_okuma` probe +3 iddia (429 · 4xx · 5xx) + O3b. Mutasyon `sk_p10_tahmin` M27–M32 (32/32) · `sk_p09_okuma` K8 ×4 (31/31) · `sk_4xx_satiri` 65/65.
+- **Ölçülemedi:** kare (sim kullanılmadı); 4xx önizlemesi canlıda tetiklenmedi (testle kanıtlı).
+
 ## 2026-11-06 · iOS sk-p10-karne-bos — P10 karnesi boş hâl satırı çoğul (P10 KUYRUK K18) · dal `sk-p10-karne-bos` (sk d4801f72) · orkestra 938ef051
 
 - **Sözleşme:** Server 552 `sk-p10-karne-bos` **e0d2fdff** (7db28354): `p10.karne.bos` → i18next `_one/_other` (EN one «measured guess.», TR one = other; Onay 221). Server ile aynı saatte iner (önce Server).

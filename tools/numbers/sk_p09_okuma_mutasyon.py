@@ -49,6 +49,12 @@ MUTANTLAR = [
     ("D2-trend-rengi", P, ".monospacedDigit().foregroundStyle(SKP09Rozet.renk(okuma))", ".monospacedDigit().foregroundStyle(okuma.st == .trend ? Color.rdlKazanc : Color.rdlVeri)"),
     ("Z3-429-offline", K, "if case .server(let st, _)? = error as? APIError {\n                    onizlemeOkunamadi = false",
      "if case .server(let st, _)? = error as? APIError {\n                    onizlemeOkunamadi = true"),
+    # P10 KUYRUK K8: önizleme 4xx kendi satırı (P09 + P10 tek sınıflandırıcı).
+    ("K8-4xx-internal", P, "if (400...499).contains(durum) { return .istekReddi }", ""),
+    ("K8-429-ret", P, "if durum == 429 { return .sinirli }", ""),
+    ("K8-ret-satiri-internal", P, "case .istekReddi: return SKIstekReddiSatiri.metin",
+     'case .istekReddi: return AppLocale.t("errors.backend.internal", value: "An internal server error occurred")'),
+    ("K8-rejim-yerinde-secer", K, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "onizlemeSunucuHatasi = st == 429 ? .sinirli : .sunucu"),
     ("S-liste-sirasi", P, "return Array((suren + biten).prefix(3))", "return Array((biten + suren).prefix(3))"),
     ("S-acilista-eski-olay", P, "guard let eski else { return [] }", "guard let eski else { return yeni.filter { !suruyor($0) } }"),
     ("S-offline-taslak", P, "if !cevrimdisi, let k = o?.kutu {", "if let k = o?.kutu {"),

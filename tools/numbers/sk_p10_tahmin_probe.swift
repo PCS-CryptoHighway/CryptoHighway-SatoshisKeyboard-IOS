@@ -99,6 +99,11 @@ struct P10TahminProbe {
         iddia(S.rozetCoini(iki) == "SOL", "rozet = odak çiftin ilk bacağı (a), ikincisi değil")
         iddia(S.rozetCoini(gorunur([], sonCift: ["a": "ETH", "b": "PAXG"])) == "ETH", "tahmin yoksa son çiftin a'sı")
         iddia(S.rozetCoini(gorunur([], sonCift: NSNull())) == nil && S.rozetCoini(nil) == nil, "çift yoksa nil → ders sabiti/BTC düşüşü oynatıcıda")
+        // P10 KUYRUK K7: sürgü sınırı Server `adimSiniri = round(1/STEP)` aynası (gömülü ±20 değil).
+        iddia(S.adimSiniri(step: 0.05) == 20 && S.adimSiniri(step: 0.1) == 10 && S.adimSiniri(step: 0.25) == 4, "sürgü sınırı 1/STEP")
+        iddia(S.adimSiniri(step: 0.051) == 20 && S.adimSiniri(step: 0.07) == 14, "1/STEP en yakın tama (Server Math.round: 19,6 → 20), kesilmez")
+        iddia(S.adimSiniri(step: 1.0 / 3.0) == 3 && S.adimSiniri(step: 0) == 0 && S.adimSiniri(step: -0.05) == 0 && S.adimSiniri(step: .nan) == 0,
+              "sürgü sınırı yuvarlanır; geçersiz STEP → 0 (sürgü kilitli, uydurma yok)")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

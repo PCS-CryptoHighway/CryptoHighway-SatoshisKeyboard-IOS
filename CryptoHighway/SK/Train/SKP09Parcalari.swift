@@ -46,8 +46,16 @@ enum SKP09Saf {
         case bekliyor
     }
 
-    /// d1 Z3: önizlemeye sunucu cevap verdi ama okunamadı — 429 `sinirli` · 5xx `sunucu` (OFFLINE değil).
-    enum SunucuHatasi: Equatable { case sinirli, sunucu }
+    /// d1 Z3: önizlemeye sunucu cevap verdi ama okunamadı — 429 `sinirli` · öteki 4xx `istekReddi` · 5xx `sunucu`
+    /// (OFFLINE değil). P10 KUYRUK K8: 4xx «internal server error» değil (sunucu çalışıyor, isteği kabul etmedi; KARAR 97).
+    enum SunucuHatasi: Equatable { case sinirli, istekReddi, sunucu }
+
+    /// Önizleme cevabının HTTP durumu → satır sınıfı (P09 + P10 önizlemesi tek kaynak; `sk_4xx_satiri` emsali).
+    static func sunucuHatasi(durum: Int) -> SunucuHatasi {
+        if durum == 429 { return .sinirli }
+        if (400...499).contains(durum) { return .istekReddi }
+        return .sunucu
+    }
 
     static func sebep(_ o: SKTrainRejimOnizlemeDTO?, okunamadi: Bool) -> Sebep? {
         guard let o else { return okunamadi ? .kapi(.OFFLINE, kalanMum: nil, sonrakiKilitMs: nil) : .bekliyor }
@@ -112,6 +120,18 @@ enum SKP09Saf {
     }
 }
 // P09-SAF:SON
+
+extension SKP09Saf.SunucuHatasi {
+    /// Satır katalogdan: 429 `errors.backend.rateLimited` · 4xx `errors.http.badRequest` (`SKIstekReddiSatiri`, tek kaynak) ·
+    /// 5xx `errors.backend.internal`.
+    var metin: String {
+        switch self {
+        case .sinirli: return SKIstekReddiSatiri.sinirliMetin
+        case .istekReddi: return SKIstekReddiSatiri.metin
+        case .sunucu: return AppLocale.t("errors.backend.internal", value: "An internal server error occurred")
+        }
+    }
+}
 
 // MARK: - Sunum (biçim)
 
