@@ -60,8 +60,9 @@ def tus_hali(h: list[str]) -> None:
     saf = m.group(1)
     for cipa, not_ in [
         ("self = yukleniyor ? .mesgul : (acik ? .acik : .kapali)", "hâl tablosu: meşgul önce, sonra açık/kapalı"),
-        ("var opaklik: Double { self == .kapali ? 0.45 : 1 }", "yalnız KAPALI soluk; meşgul tam opak"),
         ("static let mesgulCizgisi = StrokeStyle(lineWidth: 1, dash: [4, 3])", "meşgul kesik çerçeve"),
+        ("static let kapaliCizgisi = StrokeStyle(lineWidth: 1)", "kapalı düz çerçeve (K29)"),
+        ("configuration.label.opacity(configuration.isPressed ? 0.75 : 1)", "SKTusStili etiketi olduğu gibi çizer (K29)"),
     ]:
         if cipa not in saf:
             h.append(f"T SKTusHali: {not_} yok")
@@ -71,8 +72,12 @@ def tus_hali(h: list[str]) -> None:
         if not govde:
             h.append(f"V {ad} okunamadı")
             continue
-        if ".opacity(SKTusHali(acik: acik, yukleniyor: yukleniyor).opaklik)" not in govde:
-            h.append(f"T {ad.split()[1]}: opaklık hâl tablosundan değil")
+        if ".buttonStyle(SKTusStili())" not in govde or ".buttonStyle(.plain)" in govde:
+            h.append(f"T {ad.split()[1]}: stil SKTusStili değil (plain devre dışı yazıyı kendiliğinden karartır, K29)")
+        if re.search(r"^\s*\.opacity\(", govde, re.M):
+            h.append(f"T {ad.split()[1]}: tuş soluklaştırılıyor (kapalı/meşgul görünüşü yalnız renk tablosundan, K29)")
+        if "SKTusHali.kapaliCizgisi" not in govde:
+            h.append(f"T {ad.split()[1]}: kapalı düz çerçeve yok (K29)")
         if "if SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali, let sebep {" not in govde:
             h.append(f"T {ad.split()[1]}: sebep satırı yalnız kapalıda değil (meşgulken sebep yazılır)")
         if ".disabled(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali)" not in govde:
@@ -84,10 +89,15 @@ def tus_hali(h: list[str]) -> None:
         if "SKTusHali.mesgulCizgisi" not in govde:
             h.append(f"T {ad.split()[1]}: meşgul kesik çerçeve yok")
     b = k[k.find("struct SKPiyasaBirincilTus"):k.find("struct SKPiyasaIkincilTus")]
-    if ".foregroundStyle(hal == .mesgul ? Color.rdlVurgu : Color.rdlVurguUstu)" not in b:
-        h.append("T birincil: meşgulken yazı vurgu rengine geçmiyor (soluk zeminde koyu yazı)")
-    if ".background(hal == .mesgul ? Color.clear : Color.rdlVurgu, in: kose)" not in b:
-        h.append("T birincil: meşgulken dolu zemin kalıyor")
+    if ".foregroundStyle(hal == .acik ? Color.rdlVurguUstu : (hal == .mesgul ? Color.rdlVurgu : Color.rdlSoluk))" not in b:
+        h.append("T birincil: yazı rengi hâl tablosundan değil (açık vurguÜstü · meşgul vurgu · kapalı soluk)")
+    if ".background(hal == .acik ? Color.rdlVurgu : Color.clear, in: kose)" not in b:
+        h.append("T birincil: dolu zemin yalnız açık tuşta değil")
+    if "if hal == .kapali { kose.stroke(Color.rdlSoluk, style: SKTusHali.kapaliCizgisi) }" not in b:
+        h.append("T birincil: kapalı soluk düz çerçeve yok")
+    i = k[k.find("struct SKPiyasaIkincilTus"):]
+    if ".foregroundStyle(hal == .kapali ? Color.rdlSoluk : renk)" not in i or "kose.stroke(hal == .kapali ? Color.rdlSoluk : renk.opacity(0.8)," not in i:
+        h.append("T ikincil: kapalı yazı/çerçeve soluk rolde değil")
     for p in sorted(UYG.rglob("*.swift")):
         if "acik && !yukleniyor ? 1 : 0.45" in oku(p):
             h.append(f"T {p.relative_to(KOK)}: meşgulü kapalıyla aynı soluklaştıran eski satır")
@@ -114,19 +124,23 @@ def _oran(a: str, b: str) -> float:
 def kontrast(h: list[str]) -> list[str]:
     t = oku(TEMA)
     paletler = re.findall(
-        r"case \.(\w+):\s*return SKPalet\(zemin: \"(\w{6})\", kart: \"(\w{6})\", kartOpaklik: ([0-9.]+),.*?vurgu: \"(\w{6})\",.*?vurguUstu: \"(\w{6})\"\)",
+        r"case \.(\w+):\s*return SKPalet\(zemin: \"(\w{6})\", kart: \"(\w{6})\", kartOpaklik: ([0-9.]+),.*?soluk: \"(\w{6})\", vurgu: \"(\w{6})\",.*?vurguUstu: \"(\w{6})\"\)",
         t, re.S)
     if len(paletler) < 8:
         h.append(f"V VAKUM: tema paleti {len(paletler)} (< 8)")
         return []
     ozet = []
-    for ad, zemin, kart, op, vurgu, ustu in paletler:
+    for ad, zemin, kart, op, soluk, vurgu, ustu in paletler:
         taban = _karis(kart, zemin, float(op))
+        # Eski kapalı/meşgul: vurguÜstü yazı vurgu zeminde, ikisi %45 kart üstünde (plain'in ek karartması HARİÇ — en iyimser).
         eski = _oran(_karis(ustu, taban, 0.45), _karis(vurgu, taban, 0.45))
-        yeni = _oran(vurgu, taban)
-        ozet.append(f"{ad} {eski:.1f}→{yeni:.1f}")
-        if yeni < 4.5:
-            h.append(f"C {ad}: meşgul yazı kontrastı {yeni:.2f}:1 (< 4,5)")
+        mesgul = _oran(vurgu, taban)
+        kapali = _oran(soluk, taban)
+        ozet.append(f"{ad} {eski:.1f}→meşgul {mesgul:.1f}/kapalı {kapali:.1f}")
+        if mesgul < 4.5:
+            h.append(f"C {ad}: meşgul yazı kontrastı {mesgul:.2f}:1 (< 4,5)")
+        if kapali < 4.5:
+            h.append(f"C {ad}: kapalı yazı kontrastı {kapali:.2f}:1 (< 4,5)")
     return ozet
 
 
@@ -190,7 +204,7 @@ def main() -> int:
             print("  " + x)
         return 1
     print(f"✅ sk_p10_375: T 2 tuş tek tablodan (meşgul opak · kesik çerçeve · sebep yalnız kapalı) · C {len(ozet)} palette "
-          f"meşgul yazı kontrastı eski→yeni {' · '.join(ozet)} · F fikstür = üretici · K ölçüm yalnız DEBUG + UI testi EN/TR KESIK=0")
+          f"kapalı/meşgul yazı kontrastı eski→yeni {' · '.join(ozet)} · F fikstür = üretici · K ölçüm yalnız DEBUG + UI testi EN/TR KESIK=0")
     return 0
 
 

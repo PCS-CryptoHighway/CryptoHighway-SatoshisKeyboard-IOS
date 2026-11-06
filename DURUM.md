@@ -1,3 +1,11 @@
+## 2026-11-06 · iOS sk-k29-kapali-tus — K29 kapalı tuş adı okunurluğu (aynı `SKTusHali` tablosu) · dal `sk-k29-kapali-tus` (sk **50baabb0** üstüne) · orkestra 938ef051
+
+- **Kusur:** kapalı tuşun adı okunmuyordu (K4 tuş vitrini, 2. sıra): %45 soluklaştırma + `.buttonStyle(.plain)` devre dışı etiketi ayrıca karartıyordu; birincilde koyu yazı koyu (soluk dolu) zeminde.
+- **Düzeltme (rol kuralı, 16 çağrı yeri birden — ortak bileşen):** kapalı artık soluklaştırılmaz; dolgu yok, yazı + düz çerçeve SOLUK rolde (`rdlSoluk`). Stil `SKTusStili`: etiketi olduğu gibi çizer, basılıyken %75; `.disabled` etiketi kendiliğinden karartmaz (kapalı yine `disabled` — erişilebilirlik izi korunur). Üç hâl: açık dolu/renkli · kapalı soluk düz çerçeve · meşgul vurgu kesik çerçeve. `opaklik` kalktı.
+- **Kontrast (nöbet C, 9 palet):** eski kapalı ~2,9–3,7:1 (plain'in ek karartması hariç, en iyimser) → kapalı 4,5–7,5:1 (simple/focus 4,5 sınırda) · meşgul 8,6–17,2:1.
+- **Kanıt:** tuş vitrini 16/16 kare (`karne/tus-vitrini-k29/`, gitignored; UI testi `TusVitriniKare` geçti) · `sk_p10_375_guard` T/C kapalı hâle genişledi · mutasyon 22/22 (+M19–M22, M1/M3/M5 yeni tabloya) · tam süit ✅ 536 · Debug BUILD SUCCEEDED · ad taraması 0.
+- **Ölçülemedi:** akış içinde canlı kapalı/meşgul kare (vitrin aynı bileşeni gerçek sözlerle çizer) · simple/focus açık temaların görsel karesi (vitrin koyu temada).
+
 ## 2026-11-06 · iOS sk-p10-k4-375 — K4 bulgu 1 (meşgul tuş) + 375 pt ölçümü · dal `sk-p10-k4-375` (sk **ccba38a3** üstüne, rebase) · orkestra 938ef051
 
 - **Bulgu 1 · meşgul tuş (rol kuralı, aynı roldeki her tuş):** `SKPiyasaBirincilTus` + `SKPiyasaIkincilTus` üç hâli tek tablodan (`SKTusHali`): meşgul artık kapalıyla aynı %45 soluk DEĞİL — tam opak, kesik çerçeve; birincilde dolu zemin bırakılır, yazı vurgu rengine geçer; sebep satırı yalnız kapalıda. Çark yok (`tek_yukleme_dili` mandalı). Meşgul yazı kontrastı 9 palette eski→yeni ~2,9–3,7 → 8,6–17,2:1 (nöbet C hesaplar). Etkilenen çağrılar: P10 kilit, P08 aç/kapat, likidite kalıbı, oynatıcı START, Launch/Manipulation tuşları (hepsi aynı bileşen).
