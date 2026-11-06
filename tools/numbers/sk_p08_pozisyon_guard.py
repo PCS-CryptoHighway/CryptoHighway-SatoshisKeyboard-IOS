@@ -521,20 +521,23 @@ def main() -> int:
             elif not all(ios[d] and ios[d].group(1) == sv[d] for d in ("en", "tr")):
                 y["T11"].append(f"`{a}` Server aynasıyla iOS iki dilde bayt bayt değil")
 
-    # T12 · P10 KUYRUK K1 (S-P10-3): kaydırıcı sayfanın dikey kaydırmasını yutmaz — sürükleme eşzamanlı, eşikli,
-    # ekseni ilk anda seçer ve yalnız YATAY BASKINSA değeri değiştirir; dokunuş (adım) ayrı yoldan aynı kalır.
+    # T12 · P10 KUYRUK K1 (S-P10-3) + K4 elle test (11-06): kaydırıcı sayfanın dikey kaydırmasını yutmaz. SwiftUI
+    # `DragGesture` (eşzamanlı bile) sürgü üstünden dikey çekişte sayfayı kaydırmıyordu (sim: satırdan −319 pt, sürgüden 0 pt);
+    # hareket UIKit'te: pan YALNIZ YATAY BASKINSA başlar (delegate), dokunuş tap'le anında tek karar.
     for parca, neden in (
-        (".simultaneousGesture(DragGesture(minimumDistance: CGFloat(SKP08Saf.kaydiriciEksenPt))",
-         "kaydırıcı sürüklemesi ScrollView'la eşzamanlı/eşikli değil (dikey kaydırmayı yutar)"),
-        ("let y = yatay ?? SKP08Saf.yatayBaskin(dx: v.translation.width, dy: v.translation.height)\n                    yatay = y\n",
-         "sürükleme ekseni ilk anda yatay baskınlıkla seçilmiyor"),
-        ("guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(", "dikey sürükleme kaldıracı değiştiriyor (eksen koşulu yok)"),
-        ("if yatay == true, let l = son { birakildi(l) }", "dikey sürükleme bitince karar gidiyor"),
-        (".gesture(SpatialTapGesture().onEnded { v in\n                guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w,",
+        (".overlay(SKYatayHareketYakalayici(", "kaydırıcı hareketi UIKit yakalayıcısından değil"),
+        ("pan.delegate = context.coordinator", "pan'ın başlama kapısı (delegate) bağlı değil — dikey çekişi yutar"),
+        ("func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {", "pan başlama kapısı yok"),
+        ("return SKP08Saf.yatayBaskin(dx: Double(h.x), dy: Double(h.y))", "pan dikey çekişte de başlıyor (yatay baskınlık koşulu yok)"),
+        ("v.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Koordinator.tap(_:))))",
          "dokunarak adım yolu yok"),
+        ("                    degisiyor(l)\n                    birakildi(l)\n                }))", "dokunuş anında karar vermiyor"),
     ):
         if parca not in par:
             y["T12"].append(neden)
+    mk0 = re.search(r"\nstruct SKKaldiracKaydirici: View \{\n(.*?)\n\}\n", par, re.S)
+    if mk0 and re.search(r"DragGesture\(|SpatialTapGesture\(|\.onTapGesture", mk0.group(1)):
+        y["T12"].append("kaydırıcıda SwiftUI hareketi (sürgü üstünden dikey çekişte sayfayı tutar — K4)")
     # P10 KUYRUK K19: VoiceOver adı/değeri çağırandan — bileşen kendi sözünü söylemez (P10 sürgüsü «LEVERAGE, 0x» okunuyordu).
     mk = re.search(r"\nstruct SKKaldiracKaydirici: View \{\n(.*?)\n\}\n", par, re.S)
     govde_k = mk.group(1) if mk else ""
@@ -557,8 +560,6 @@ def main() -> int:
     ):
         if parca not in par:
             y["T12"].append(neden)
-    if re.search(r"DragGesture\(minimumDistance:\s*0\b", par):
-        y["T12"].append("kaydırıcıda `minimumDistance: 0` sürükleme (dikey kaydırmayı yutar)")
 
     # D · saf çekirdek + DTO (swiftc)
     gecti, notu = probe()

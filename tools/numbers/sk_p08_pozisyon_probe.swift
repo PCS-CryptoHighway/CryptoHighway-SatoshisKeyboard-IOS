@@ -149,7 +149,6 @@ struct P08PozisyonProbe {
         bak("D9 yatay baskın", SKP08Saf.yatayBaskin(dx: 12, dy: 3) && SKP08Saf.yatayBaskin(dx: -12, dy: 3))
         bak("D9 dikey sayfaya kalır", !SKP08Saf.yatayBaskin(dx: 3, dy: 12) && !SKP08Saf.yatayBaskin(dx: 2, dy: -40)
             && !SKP08Saf.yatayBaskin(dx: 8, dy: 8) && !SKP08Saf.yatayBaskin(dx: .nan, dy: 0))
-        bak("D9 eksen eşiği > 0", SKP08Saf.kaydiriciEksenPt > 0)
         bak("D9 teminatlar", SKP08Saf.teminatlar("250, 50,100") == [50, 100, 250])
         bak("D9 teminat bozuk", SKP08Saf.teminatlar("50,x,100") == nil && SKP08Saf.teminatlar("") == nil && SKP08Saf.teminatlar("50,-1") == nil)
 

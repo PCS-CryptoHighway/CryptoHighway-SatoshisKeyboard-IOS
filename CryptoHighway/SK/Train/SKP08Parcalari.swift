@@ -15,6 +15,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // P08-SAF:BAS
 // ⚠ Bu blok (BAS…SON) YALNIZ Foundation + `SKHamJSON` + P08 modellerini kullanır: `sk_p08_pozisyon_guard` kesip
@@ -54,9 +55,6 @@ enum SKP08Saf {
         guard max > min else { return 0 }
         return Swift.max(0, Swift.min(1, Double(l - min) / Double(max - min)))
     }
-
-    /// P10 KUYRUK K1 (S-P10-3): sürükleme bu kadar yol almadan eksen seçilmez; dokunuş ayrı yoldur (`SpatialTapGesture`).
-    static let kaydiriciEksenPt: Double = 8
 
     /// Sürükleme kaydırıcıya ancak YATAY BASKINSA düşer; dikey (ve eşit) hareket sayfa kaydırmasına kalır.
     static func yatayBaskin(dx: Double, dy: Double) -> Bool {
@@ -362,10 +360,9 @@ struct SKTasfiyeGostergesi: View {
 // MARK: - Kaldıraç kaydırıcısı
 
 /// Pilot `input[type=range] min=1 max=50 step=1` (P08-T004:319, :330). Durumsuz: gösterilen değer çağıranın
-/// (sürüklerken taslak, yoksa sunucunun kaldıracı). Dokunuş `SpatialTapGesture` (konum → adımlı değer, tek karar);
-/// sürükleme `DragGesture` ScrollView'la EŞZAMANLI ve ekseni ilk anda bir kez seçilir — yatay baskınsa değer değişir,
-/// dikeyse hareket sayfanın (P10 KUYRUK K1: sürgü üstünden dikey kaydırma değeri değiştiriyordu). VoiceOver yolu
-/// artır/azalt (her adım bir karar). Kilitliyken görünür biçimde kilitli (opaklık .55).
+/// (sürüklerken taslak, yoksa sunucunun kaldıracı). Dokunuş ve sürükleme `SKYatayHareketYakalayici`dan (UIKit): pan
+/// YALNIZ YATAY BASKINSA başlar, dikey çekiş ScrollView'ındır (P10 KUYRUK K1 · K4 elle test). Dokunuş = konum → adımlı
+/// değer, tek karar. VoiceOver yolu artır/azalt (her adım bir karar). Kilitliyken görünür biçimde kilitli (opaklık .55).
 // MÜHÜR 2026-11-02 — SKKaldiracKaydirici: I-P08a pilot kare 1–2 kaydırıcısı, çağıranlar SKP08PozisyonKutusu · SKP08PozisyonSatiri
 struct SKKaldiracKaydirici: View {
     let deger: Int
@@ -381,8 +378,6 @@ struct SKKaldiracKaydirici: View {
     let birakildi: (Int) -> Void
 
     @State private var son: Int?
-    /// Bu sürüklemenin ekseni (ilk anda bir kez): `true` yatay → kaydırıcı · `false` dikey → sayfa.
-    @State private var yatay: Bool?
 
     var body: some View {
         GeometryReader { geo in
@@ -396,28 +391,24 @@ struct SKKaldiracKaydirici: View {
                     .offset(x: w * o - normalize(10))
             }
             .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { v in
-                guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w, min: min, max: max, adim: adim) else { return }
-                SFXManager.shared.haptic(.light)
-                degisiyor(l)
-                birakildi(l)
-            })
-            .simultaneousGesture(DragGesture(minimumDistance: CGFloat(SKP08Saf.kaydiriciEksenPt))
-                .onChanged { v in
-                    let y = yatay ?? SKP08Saf.yatayBaskin(dx: v.translation.width, dy: v.translation.height)
-                    yatay = y
-                    guard y, w > 0, let l = SKP08Saf.kaldiracDegeri(oran: v.location.x / w, min: min, max: max, adim: adim),
+            .overlay(SKYatayHareketYakalayici(
+                surukle: { x, w in
+                    guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: Double(x / w), min: min, max: max, adim: adim),
                           l != son else { return }
                     son = l
                     SFXManager.shared.haptic(.light)
                     degisiyor(l)
-                }
-                .onEnded { _ in
-                    if yatay == true, let l = son { birakildi(l) }
+                },
+                birak: {
+                    if let l = son { birakildi(l) }
                     son = nil
-                    yatay = nil
-                })
+                },
+                dokun: { x, w in
+                    guard w > 0, let l = SKP08Saf.kaldiracDegeri(oran: Double(x / w), min: min, max: max, adim: adim) else { return }
+                    SFXManager.shared.haptic(.light)
+                    degisiyor(l)
+                    birakildi(l)
+                }))
         }
         .frame(height: 44)
         .allowsHitTesting(acik)
@@ -431,6 +422,58 @@ struct SKKaldiracKaydirici: View {
             guard l != deger else { return }
             degisiyor(l)
             birakildi(l)
+        }
+    }
+}
+
+/// P10 KUYRUK K4 elle test (2026-11-06, SK-545): SwiftUI `DragGesture` — `simultaneousGesture` olsa bile — sürgünün
+/// üstünden dikey çekişte sayfayı KAYDIRMIYORDU (aynı çekiş 60 pt alttaki satırdan −319 pt, sürgüden 0 pt). Yatay hareket
+/// UIKit'te yakalanır: `gestureRecognizerShouldBegin` yalnız YATAY BASKINSA evet der → dikey çekişte pan hiç başlamaz ve
+/// dokunuş ScrollView'ın pan'ına kalır. Dokunuş aynı görünümde `UITapGestureRecognizer` (anında tek karar).
+private struct SKYatayHareketYakalayici: UIViewRepresentable {
+    let surukle: (CGFloat, CGFloat) -> Void
+    let birak: () -> Void
+    let dokun: (CGFloat, CGFloat) -> Void
+
+    func makeCoordinator() -> Koordinator { Koordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView()
+        v.backgroundColor = .clear
+        v.isAccessibilityElement = false
+        let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Koordinator.pan(_:)))
+        pan.delegate = context.coordinator
+        v.addGestureRecognizer(pan)
+        v.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Koordinator.tap(_:))))
+        context.coordinator.ust = self
+        return v
+    }
+
+    func updateUIView(_ v: UIView, context: Context) { context.coordinator.ust = self }
+
+    final class Koordinator: NSObject, UIGestureRecognizerDelegate {
+        var ust: SKYatayHareketYakalayici?
+
+        @objc func pan(_ g: UIPanGestureRecognizer) {
+            guard let v = g.view, let ust else { return }
+            switch g.state {
+            case .began, .changed: ust.surukle(g.location(in: v).x, v.bounds.width)
+            case .ended, .cancelled, .failed: ust.birak()
+            default: break
+            }
+        }
+
+        @objc func tap(_ g: UITapGestureRecognizer) {
+            guard let v = g.view, let ust, g.state == .ended else { return }
+            ust.dokun(g.location(in: v).x, v.bounds.width)
+        }
+
+        /// Pan yalnız yatay baskınsa başlar; dikeyde başlamaz → hareket sayfanın.
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let p = g as? UIPanGestureRecognizer else { return true }
+            let t = p.translation(in: p.view)
+            let h = t == .zero ? p.velocity(in: p.view) : t
+            return SKP08Saf.yatayBaskin(dx: Double(h.x), dy: Double(h.y))
         }
     }
 }
