@@ -1,9 +1,9 @@
 //
 //  SKKalipTpSlTur.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `tp-sl-tur` (P01 · P05) — TI-3a
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `tp-sl-tur` (P01 · P05 · P11) — TI-3a · I-P11a
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
-//  Server `kalip/tp-sl-tur.ts` iki dersi tek kalıpta yürütür; görünüm dersi
+//  Server `kalip/tp-sl-tur.ts` üç dersi tek kalıpta yürütür; görünüm dersi
 //  sabitlerinden tanır (ders adı koda gömülmez — P11/P12 aynı kalıbı alınca
 //  sabitleri neyse o kip çizilir):
 //   · P01 (sabit `TP_SL_MIN/MAX/ADIM/VARSAYILAN`) — oyuncu turu AÇAR:
@@ -19,7 +19,7 @@
 //     oyuncunun tek kararı pencere içinde `{secim: "gir" | "birak"}`
 //     (`POST /tur/:id/karar`). Pencere sonu = `gorunurDurum.pencereBitisMs`
 //     (Server 528; istemci işaret anına süre eklemez).
-//  Her iki kipte grafik: `SKFiyatGrafigi` (terminalin tek örneği, ≤ 4 Hz,
+//  Her kipte grafik: `SKFiyatGrafigi` (terminalin tek örneği, ≤ 4 Hz,
 //  ekranda + öndeyken ister), turun sembolü.
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1 · T14) ═════════════
@@ -37,11 +37,17 @@
 //     işarette `baslangic` = girince SL'nin konacağı yer + işaret fiyatı).
 //     Geri sayım `pencereBitisMs` (işaret) / `bitisMs` (P05 pozisyon) —
 //     sunucunun anı; istemci saat toplamaz.
+//   · P11: önizleme (`SKTrainP11OnizlemeDTO`) plan · eşik · «aynı ücret» satırlarını taşır; ÜCRET ÷ R oranı
+//     sunucudan, % `oranMetni` (bps). Kart parçaları `static` (`p11MumSatiri` · `p11OnizlemeSatirlari` ·
+//     `p11AyniUcret` · `p11Bileti`): 375 pt ölçümü (`SKP11GenislikOlcumu`) aynı bileşeni fikstürle çizer.
+//   · Süren turun CANLI SONUÇ'u (P01 · P11): `tpSlCanliSonuc` — sunucunun `canli`sı yoksa istemcinin beslemesi
+//     ayırır (canlı → «kayıttan okunuyor», değil → OFFLINE + «tur bekler»); P05 kendi yolunda.
 //  Kapanan turun brüt/ücret/net'i karnede (`SKKarne`, `sonuc`).
 //
 //  ═══ GÖRÜLDÜ (KARAR 42 d) ═════════════════════════════════════════════════
 //  P05 penceresinde `GET /sefer/:id` işareti "görüldü" damgalar; kaçırılırsa
-//  tur KACIRILDI_HATA olur. Bu görünümün tek isteği P01 önizlemesidir; sefer okuması
+//  tur KACIRILDI_HATA olur. Bu görünümün istekleri önizlemelerdir — P01 `GET /sefer/:id/onizleme`, P11
+//  `GET /sefer/:id/onizleme?iv=&slAtr=` (kipler ayrık: aynı anda biri döner; ikisi de 5 sn, ekranda + önde); sefer okuması
 //  oynatıcının ritmidir ve o ritim yalnız ekran görünür + uygulama öndeyken
 //  döner (`SKDersOynatici.tazelemeRitmi`).
 //
