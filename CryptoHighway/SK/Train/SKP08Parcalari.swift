@@ -373,6 +373,10 @@ struct SKKaldiracKaydirici: View {
     let max: Int
     let adim: Int
     var acik = true
+    /// P10 KUYRUK K19: VoiceOver adı ve değeri ÇAĞIRANDAN (P08 «LEVERAGE · 25x», P10 «YOUR GUESS · +0.40» / «—»);
+    /// bileşen kendi sözünü söylemez — P10 tahmin sürgüsü «LEVERAGE, 0x» okunuyordu.
+    let erisimEtiketi: String
+    let erisimDegeri: String
     let degisiyor: (Int) -> Void
     let birakildi: (Int) -> Void
 
@@ -419,8 +423,8 @@ struct SKKaldiracKaydirici: View {
         .allowsHitTesting(acik)
         .opacity(acik ? 1 : SKSegmentSecici<Int>.kilitliOpaklik)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE")))
-        .accessibilityValue(Text(verbatim: SKP08Sunum.kaldirac(deger, dil: AppLocale.paraDili)))
+        .accessibilityLabel(Text(verbatim: erisimEtiketi))
+        .accessibilityValue(Text(verbatim: erisimDegeri))
         .accessibilityAdjustableAction { yon in
             guard acik else { return }
             let l = SKP08Saf.adimla(deger, yon: yon == .increment ? 1 : -1, min: min, max: max, adim: adim)
@@ -505,7 +509,9 @@ struct SKP08PozisyonKutusu: View {
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
             SKKaldiracKaydirici(deger: kaldirac, min: kaldiracAraligi.min, max: kaldiracAraligi.max, adim: kaldiracAraligi.adim,
-                                acik: !mesgul, degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
+                                acik: !mesgul, erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"),
+                                erisimDegeri: SKP08Sunum.kaldirac(kaldirac, dil: AppLocale.paraDili),
+                                degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
             SKP08Hucre(etiket: AppLocale.t("sk.train.p08.buyukluk", value: "SIZE"),
                        deger: o.map { b in
                            [SKSanalDolar.metin(SKTrainPara.dolar(b.buyuklukP1x), dil: dil),
@@ -643,6 +649,8 @@ struct SKP08PozisyonSatiri: View {
                 }
                 SKKaldiracKaydirici(deger: kaldiracTaslak ?? g.kaldirac, min: kaldiracAraligi.min, max: kaldiracAraligi.max,
                                     adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,
+                                    erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"),
+                                    erisimDegeri: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: AppLocale.paraDili),
                                     degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
                 notSatiri
                 if let karar {

@@ -535,6 +535,28 @@ def main() -> int:
     ):
         if parca not in par:
             y["T12"].append(neden)
+    # P10 KUYRUK K19: VoiceOver adı/değeri çağırandan — bileşen kendi sözünü söylemez (P10 sürgüsü «LEVERAGE, 0x» okunuyordu).
+    mk = re.search(r"\nstruct SKKaldiracKaydirici: View \{\n(.*?)\n\}\n", par, re.S)
+    govde_k = mk.group(1) if mk else ""
+    if not govde_k:
+        y["T12"].append("`SKKaldiracKaydirici` gövdesi bulunamadı (K19 ölçülemedi)")
+    for parca, neden in (
+        (".accessibilityLabel(Text(verbatim: erisimEtiketi))", "kaydırıcının VoiceOver adı çağırandan değil (K19)"),
+        (".accessibilityValue(Text(verbatim: erisimDegeri))", "kaydırıcının VoiceOver değeri çağırandan değil (K19)"),
+    ):
+        if parca not in govde_k:
+            y["T12"].append(neden)
+    if re.search(r"AppLocale\.t\(|SKP08Sunum\.", govde_k):
+        y["T12"].append("kaydırıcı bileşeni kendi sözünü/biçimini söylüyor (K19: P10'da «LEVERAGE»)")
+    if par.count('erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE")') != 2:
+        y["T12"].append("P08'in iki kaydırıcısı VoiceOver adını «LEVERAGE» vermiyor (K19: P08 davranışı aynı kalır)")
+    for parca, neden in (
+        ("erisimDegeri: SKP08Sunum.kaldirac(kaldirac, dil: AppLocale.paraDili),", "YENİ POZİSYON kaydırıcısının VoiceOver değeri kaldıraç değil"),
+        ("erisimDegeri: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: AppLocale.paraDili),",
+         "pozisyon kaydırıcısının VoiceOver değeri gösterilen kaldıraç değil"),
+    ):
+        if parca not in par:
+            y["T12"].append(neden)
     if re.search(r"DragGesture\(minimumDistance:\s*0\b", par):
         y["T12"].append("kaydırıcıda `minimumDistance: 0` sürükleme (dikey kaydırmayı yutar)")
 
@@ -552,7 +574,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_p08_pozisyon: T1 seçenek sabitten · T2 hesap 0 · T3 gövde = Server · T4 OPEN kapısı + RED · T5 dört ara hâl · "
           f"T6 ritim (1 sn · ≤ 4/sn · erteleme) · T7 perp mark grafik · T8 sözlük {len(kullanilan)} × EN/TR · T9 rozet · T10 bağ = S-P08 · "
-          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar ayna kapılı) · T12 kaydırıcı yalnız yatay · D {notu} iddia")
+          f"T11 ⓘ ikinci katman (iki başlık · 0 hesap · 2 anahtar ayna kapılı) · T12 kaydırıcı yalnız yatay + VoiceOver çağırandan · D {notu} iddia")
     return 0
 
 

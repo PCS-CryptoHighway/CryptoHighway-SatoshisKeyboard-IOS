@@ -208,6 +208,14 @@ MUTANTLAR = [
     ("T12e dikey bırakış karar yollar", PAR, "if yatay == true, let l = son { birakildi(l) }", "if let l = son { birakildi(l) }"),
     ("T12f dokunuş adımı yok", PAR, ".gesture(SpatialTapGesture().onEnded { v in\n                guard w > 0,",
      ".gesture(SpatialTapGesture().onEnded { v in\n                guard false, w > 0,"),
+    # ── K19 VoiceOver adı/değeri çağırandan ──
+    ("T12g bileşen kendi adını söyler", PAR, ".accessibilityLabel(Text(verbatim: erisimEtiketi))",
+     '.accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE")))'),
+    ("T12h bileşen kendi değerini biçimler", PAR, ".accessibilityValue(Text(verbatim: erisimDegeri))",
+     ".accessibilityValue(Text(verbatim: SKP08Sunum.kaldirac(deger, dil: AppLocale.paraDili)))"),
+    ("T12i P08 pozisyon değeri taslağı izlemez", PAR,
+     "erisimDegeri: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: AppLocale.paraDili),",
+     "erisimDegeri: SKP08Sunum.kaldirac(g.kaldirac, dil: AppLocale.paraDili),"),
 ]
 
 

@@ -228,14 +228,18 @@ struct SKP10TahminSurgusu: View {
     let degisti: (Int) -> Void
 
     var body: some View {
+        // K19: ekrandaki etiket + değer sürgünün VoiceOver adı/değeri (dokunulmadan «—», «0» değil).
+        let etiket = AppLocale.t("sk.train.p10.tahminEtiketi")
+        let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack {
-                Text(verbatim: AppLocale.t("sk.train.p10.tahminEtiketi")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil))
+                Text(verbatim: deger)
                     .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
             }
-            SKKaldiracKaydirici(deger: adim ?? 0, min: -20, max: 20, adim: 1, acik: acik, degisiyor: degisti, birakildi: degisti)
+            SKKaldiracKaydirici(deger: adim ?? 0, min: -20, max: 20, adim: 1, acik: acik, erisimEtiketi: etiket, erisimDegeri: deger,
+                                degisiyor: degisti, birakildi: degisti)
         }
     }
 }

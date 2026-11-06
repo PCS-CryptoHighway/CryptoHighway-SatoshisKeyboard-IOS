@@ -109,6 +109,10 @@ def kablo(h: list[str]) -> None:
         (oyn, "if let tur, tur.kalip == .ikili {", "canlı rozet ikili turu ayırmıyor (K14: BTCUSDT yer tutucusu)"),
         (oyn, "SKP10Saf.rozetCoini(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "rozet coini şerit çiftiyle tek kaynaktan değil (K14)"),
         (oyn, "} else if let tur {", "ikili turda çift yokken yer tutucu sembole düşüyor (K14: düşüş ders sabiti → BTC)"),
+        # P10 KUYRUK K19: tahmin sürgüsünün VoiceOver adı/değeri ekrandaki etiket + değer (dokunulmadan «—»), «LEVERAGE, 0x» değil.
+        (parca, 'let etiket = AppLocale.t("sk.train.p10.tahminEtiketi")', "tahmin sürgüsünün adı P10 kataloğundan değil (K19)"),
+        (parca, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)", "tahmin sürgüsünün değeri ekrandaki biçimden değil (K19)"),
+        (parca, "erisimEtiketi: etiket, erisimDegeri: deger,", "tahmin sürgüsü VoiceOver'a «LEVERAGE, 0x» söylüyor (K19)"),
     ]
     for kaynak, cipa, not_ in gerek:
         if cipa not in kaynak:
