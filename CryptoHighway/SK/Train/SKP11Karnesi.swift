@@ -24,8 +24,8 @@
 //  ═══ SAF KATMAN ═══════════════════════════════════════════════════════════════════════════════════════════════════
 //  `P11-SAF:BAS … P11-SAF:SON` yalnız Foundation (`sk_p11_karne_guard` keser, swiftc probe ile derler).
 //
-//  ⚠ WIP (543 · 2026-11-06): Server S-P11-1/S-P11-2 inmeden yazıldı; anahtar adları ve karne alanları plan §3
-//  sözleşmesinden. S-P11-1 inince ayna + T9, S-P11-2 inince gerçek `p11Karne` fikstürü ile tamamlanır.
+//  Anahtarlar Server S-P11-1 kataloğundan (22e6b2be; ayna 547 14f1ff19). ⚠ Karne alanları plan §3 sözleşmesinden:
+//  S-P11-2 (`p11Karne`) inince gerçek fikstürle sınanır.
 //
 
 import SwiftUI
@@ -119,13 +119,14 @@ enum SKP11KarneSunum {
     }
 
     /// S2 · bekleme satırı (pilot :672-673; KARAR 141 `.karakter`): yalnız sefer sürerken ve sunucunun cümlesi yokken.
-    /// İki satır: «… after round N …» + «n / N rounds so far.» (çoğul N'de). Hedef yoksa `nil`.
+    /// İki satır: «… after round N …» + «n / N rounds so far.» (P01 bekleme sözleri). Hedef yoksa `nil`.
     static func bekleme(seferAcik: Bool, karne k: [String: SKHamJSON]?, bitenTur: Int, hedef: Int?, soz: Sozluk) -> String? {
         guard seferAcik, (dizi(k?["cumle"]) ?? []).isEmpty, let hedef else { return nil }
         let dil = soz.dil
         let h = tam(Double(hedef), dil)
         let ilk = String(format: soz.t("sk.train.p01.karakter.bekliyor", "The sentence comes after round %@, from your own numbers."), h)
-        return ilk + "\n" + soz.cogul("sk.train.p11.karakter.sayac", [tam(Double(bitenTur), dil), h], hedef)
+        // Pilot :673 «n / N rounds so far.» = P01 bekleme sayacı (aynı rol, aynı söz; `p01.karakter.sayac`, isim N'yi sayar).
+        return ilk + "\n" + String(format: soz.t("sk.train.p01.karakter.sayac", "%1$@ / %2$@ rounds so far."), tam(Double(bitenTur), dil), h)
     }
 
     // MARK: Satırlar
@@ -156,21 +157,23 @@ enum SKP11KarneSunum {
             bos,
             hucre(a.ucretOrani, .vurgu) { oran($0, dil) },
             Hucre(metin: "…", rol: .veri),
-            Hucre(metin: soz.t("sk.train.p11.defter.acik", "open"), rol: .veri),
+            // Pilot `open`/`açık`: kalıp-üstü durum sözü (`train:durum.acik`, ders kartı rozetiyle aynı rol sözü).
+            Hucre(metin: soz.t("sk.train.durum.acik", "OPEN"), rol: .veri),
             Hucre(metin: sure, rol: .soluk),
         ], acik: true)
     }
 
-    /// Pilot :669 `${N-n} rounds left. The ledger keeps them across days.` + ` VOID: n.` — iki çoğul söz.
+    /// Pilot :669 `${N-n} rounds left. The ledger keeps them across days.` (Server `p11.kalan`, çoğul) + ` VOID: n.`.
     private static func altSatir(n: Double?, hedef: Int?, void: Double?, soz: Sozluk) -> String? {
         let dil = soz.dil
         var parca: [String] = []
         if let hedef, let n, n < Double(hedef) {
             let kalan = Double(hedef) - n
-            parca.append(soz.cogul("sk.train.p11.defter.kalan", [tam(kalan, dil)], Int(kalan)))
+            parca.append(soz.cogul("sk.train.p11.kalan", [tam(kalan, dil)], Int(kalan)))
         }
         if let v = void, v > 0 {
-            parca.append(soz.cogul("sk.train.p11.defter.void", [tam(v, dil)], Int(v)))
+            // Server `p11.voidSayisi` «VOID: %@» (sayıdan sonra isim yok → çoğul çifti gerekmez).
+            parca.append(String(format: soz.t("sk.train.p11.voidSayisi", "VOID: %@"), tam(v, dil)))
         }
         return parca.isEmpty ? nil : parca.joined(separator: " ")
     }
@@ -245,10 +248,14 @@ struct SKP11Karnesi: View {
     var acik: SKP11KarneSunum.AcikTur? = nil
     /// Dersin `FEE` sabiti (pilot `FEE · 0.1%` etiketi; P06 emsali).
     var ucretOrani: Double? = nil
+    /// Sabit «şimdi» (ms) — yalnız tek kare çizimi (375 pt ölçümü, ImageRenderer): verilirse saniyelik TimelineView kurulmaz.
+    var sabitSimdiMs: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            if acik?.girisMs != nil {
+            if let sabitSimdiMs {
+                govde(simdiMs: sabitSimdiMs)
+            } else if acik?.girisMs != nil {
                 // Süren turun süresi saniyede bir (P01 tuşu emsali; kadans tek yardımcıdan, `countdown_kadans` K1).
                 TimelineView(CountdownSchedule(deadline: nil)) { an in
                     govde(simdiMs: SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1000)
@@ -292,16 +299,16 @@ struct SKP11Karnesi: View {
 
     /// Pilot `.dft` başlığı: # · C/M · STOP · F÷R/Ü÷R · ⇥ · GROSS/BRÜT · NET.
     private static var basliklar: [String] {
-        ["#", AppLocale.t("sk.train.p11.defter.mum", value: "C"), AppLocale.t("sk.train.p11.defter.stop", value: "STOP"),
-         AppLocale.t("sk.train.p11.defter.ucretOrani", value: "F÷R"), "⇥",
+        ["#", AppLocale.t("sk.train.p11.defter.mum", value: "C"), AppLocale.t("sk.train.p11.sutun.stop", value: "STOP"),
+         AppLocale.t("sk.train.p11.ucretRKisa", value: "F÷R"), "⇥",
          AppLocale.t("sk.train.etiket.brutKisa", value: "GROSS"), AppLocale.t("sk.train.etiket.netKisa", value: "NET")]
     }
 
     private func satirlar(_ k: SKP11KarneSunum.Kare4) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.karne.tp", value: "TP HITS"), deger: k.tp.metin,
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.tpIsabeti", value: "TP HITS"), deger: k.tp.metin,
                              degerRengi: Self.renk(k.tp.rol))
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.karne.kayip", value: "TP HITS LOST TO FEES"), deger: k.kayip.metin,
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ucretleEksi", value: "TP HITS LOST TO FEES"), deger: k.kayip.metin,
                              degerRengi: Self.renk(k.kayip.rol))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"), deger: k.brut.metin,
                              degerRengi: Self.renk(k.brut.rol))
@@ -309,9 +316,9 @@ struct SKP11Karnesi: View {
             SKKotasyonSatiri(etiket: k.ucretEtiketi, deger: k.ucret.metin, degerRengi: Self.renk(k.ucret.rol))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"), deger: k.net.metin,
                              degerRengi: Self.renk(k.net.rol))
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.karne.ort1m", value: "FEE ÷ R · 1M AVG"), deger: k.ort1m.metin,
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ort.1m", value: "FEE ÷ R · 1M AVG"), deger: k.ort1m.metin,
                              degerRengi: Self.renk(k.ort1m.rol))
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.karne.ort15m", value: "FEE ÷ R · 15M AVG"), deger: k.ort15m.metin,
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ort.15m", value: "FEE ÷ R · 15M AVG"), deger: k.ort15m.metin,
                              degerRengi: Self.renk(k.ort15m.rol))
         }
     }

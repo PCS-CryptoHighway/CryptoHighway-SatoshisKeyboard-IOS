@@ -128,8 +128,10 @@ struct SKDersKarti: View {
         // I-P11b (S-P11-1 · P11-PLAN §4 S5): mumu oyuncu seçer — «10 ROUNDS · 1M OR 15M», «10 × 15M» değil (`sure`dan
         // ÖNCE; Server `sure`yu doldursa da basılmaz). TR'de sayıdan sonra çoğul yok (Blok 166; stringsdict one = other).
         if let m = kart.mumSecimi {
-            return AppLocale.plural("sk.train.kart.mumSecimi", SKSayi.sayi(Double(m.tur), hane: 0, dil: AppLocale.paraDili),
-                                    mumListesi(m.araliklar), m.tur)
+            // Server `train:kart.mumSecimi_one/_other` «%1$@ ROUNDS · %2$@ OR %3$@» (p1 tur, p2/p3 iki mum; n = tur).
+            let dil = AppLocale.paraDili
+            return AppLocale.plural("sk.train.kart.mumSecimi", SKSayi.sayi(Double(m.tur), hane: 0, dil: dil),
+                                    mumEtiketi(m.araliklar.first), mumEtiketi(m.araliklar.dropFirst().first), m.tur)
         }
         // S-P04k (P04 · KUYRUK P09 K8): sefer bölgeyle ölçülür — «5M CANDLES · MAX 3 ZONES», «1 ROUND» değil.
         if let b = kart.bolge {
@@ -158,18 +160,14 @@ struct SKDersKarti: View {
 }
 
 extension SKDersKarti {
-    /// P11 kart satırının aralık listesi: «1M OR 15M» / «1DK YA DA 15DK» — bağlaç Server kataloğundan
-    /// (`train:kart.mumSecimi.ya`, ayna). P11-PLAN K8 (KARAR 149 güvenlik ağı): yalnız `<sayı><s|m|h|d>` biçimi
-    /// `SKTrainZaman.aralik`a gider; tanınmayan öğe «—» (ortak `aralik` tanımayanı olduğu gibi bırakır, ona dokunulmaz).
-    static func mumListesi(_ araliklar: [String], dil: SKParaDili = AppLocale.paraDili) -> String {
-        let ya = AppLocale.t("sk.train.kart.mumSecimi.ya", value: " OR ")
-        return araliklar.map { aralikEtiketi($0, dil: dil) }.joined(separator: ya)
-    }
-
-    /// K8: tanınan mum aralığı etiketi ya da «—».
-    static func aralikEtiketi(_ a: String, dil: SKParaDili) -> String {
-        guard a.range(of: #"^[1-9][0-9]*[smhd]$"#, options: .regularExpression) != nil else { return "—" }
-        return SKTrainZaman.aralik(a, dil: dil)
+    /// P11 kart satırının mum sözü — mum seçicinin katalog sözü (`train:p11.mum.<aralik>`, ayna; rol: aynı mum aynı söz).
+    /// P11-PLAN K8 (KARAR 149 güvenlik ağı): tanınmayan ya da eksik aralık «—» (anahtar dize olarak yazılı, T4 görür).
+    static func mumEtiketi(_ aralik: String?) -> String {
+        switch aralik {
+        case "1m": return AppLocale.t("sk.train.p11.mum.1m", value: "1M")
+        case "15m": return AppLocale.t("sk.train.p11.mum.15m", value: "15M")
+        default: return "—"
+        }
     }
 }
 
