@@ -298,7 +298,7 @@ extension SKCumleSatiri {
     }
 
     /// Server `index.json` `cogul` tablosundaki cümle anahtarları (`train:` öneki → `sk.train.`; sayı `p1`). Ayna
-    /// stringsdict'e yazar (`ayna.py --i18n`); nöbet `sk_p12_ayna_guard` bu kümenin Server tablosuyla aynı olduğunu sınar.
+    /// stringsdict'e yazar (`ayna.py --i18n`); nöbet `sk_p12_karne_guard` bu kümenin Server tablosuyla aynı olduğunu ve n = 1 / > 1 dallarını sınar.
     static let cogulKatalog: Set<String> = ["sk.train.p12.cumle.izleniyor"]
 
     /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—». Kural saf blokta

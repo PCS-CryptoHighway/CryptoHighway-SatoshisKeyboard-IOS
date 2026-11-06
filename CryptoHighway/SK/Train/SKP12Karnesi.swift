@@ -23,12 +23,11 @@
 //  turun geçen süresi (sunucunun `girisMs`i, P01 tuşu emsali) · açık satırın yeri `n + 1`. Alan yoksa «—» (soluk).
 //
 //  ═══ SAF KATMAN ═══════════════════════════════════════════════════════════════════════════════════════════════════
-//  `P12-SAF:BAS … P12-SAF:SON` yalnız Foundation (nöbet `sk_p12_ayna_guard` keser, swiftc probe ile derler — S-P12-2
-//  inince, gerçek `p12Karne` fikstürüyle).
-//
-//  ⚠ WIP (543 · 2026-11-06): Server S-P12-1 (i18n) ve S-P12-2 (`p12Karne`) henüz yok. P12'ye özgü anahtarlar GEÇİCİ
-//  (`sk.train.p12.*`; adlar hazırlık notunun tablosunda, S-P12-1'in adlarıyla hizalanır); var olan rol sözleri
-//  (defter başlığı · NET · ÜCRET · AÇIK · bekleme) yeniden kullanılır. Karne alanları plan §3 sözleşmesinden.
+//  `P12-SAF:BAS … P12-SAF:SON` yalnız Foundation (nöbet `sk_p12_karne_guard` keser, swiftc probe ile Server S-P12-2'nin
+//  gerçek `p12Karne` fikstürüyle derler; P11 `sk_p11_karne_guard` emsali — plan §3'teki `sk_p12_ayna_guard` bu nöbettir).
+//  Anahtarlar Server S-P12-1/2 kataloğunun (`sk.train.p12.*`, iOS'ta doğan yok); rol sözleri (bekleme) P01'in.
+//  PROGRESS kartı (`SKTrainIlerleme`) aynı `SKP12Aynasi`'yı Server'ın `kayipAynasi` alt kümesiyle çizer (`hwN`/`hlN` yok →
+//  `sonraSayimi` «biri > 0» yargısı; nöbet alt kümenin tam karneyle aynı satırları verdiğini sınar).
 //
 
 import SwiftUI
@@ -146,7 +145,11 @@ enum SKP12KarneSunum {
     private static func sonraSayimi(n: Double?, isabet: Double?, bitti: Double?, izleniyor: Double?, void: Double?,
                                     soz: Sozluk) -> Hucre {
         let dil = soz.dil
-        guard let n, n > 0, let isabet, let bitti else { return bos }
+        guard let isabet, let bitti else { return bos }
+        // O tarafta elle kapanan var mı: karnede `hwN`/`hlN`; PROGRESS aynasında (Server `KayipAynasiDtoSemasi`, d1 K9) bu
+        // alan yok → aynı yargı sunucunun üç sayısından «biri > 0» (toplama yok; pilot `s.hwN ? … : '—'`, hwN = üçünün
+        // birleşimi). Nöbet: aynı karnenin alt kümesi tam karneyle aynı ayna satırını verir.
+        guard n.map({ $0 > 0 }) ?? [bitti, izleniyor ?? 0, void ?? 0].contains(where: { $0 > 0 }) else { return bos }
         var s = tam(isabet, dil) + " / " + tam(bitti, dil)
         if let w = izleniyor, w > 0 { s += " · " + tam(w, dil) + " …" }
         if let v = void, v > 0 { s += " · " + tam(v, dil) + " " + soz.t("sk.train.p12.void", "VOID") }
@@ -154,7 +157,7 @@ enum SKP12KarneSunum {
     }
 
     private static func turSayisi(_ x: Double?, soz: Sozluk) -> String {
-        guard let x, x >= 0, x < Double(azamiSatir) * 1000, x == x.rounded() else { return "—" }
+        guard let x, x >= 0, x <= azamiSure, x == x.rounded() else { return "—" }
         return soz.cogul("sk.train.p12.turSayisi", [tam(x, soz.dil)], Int(x))
     }
 

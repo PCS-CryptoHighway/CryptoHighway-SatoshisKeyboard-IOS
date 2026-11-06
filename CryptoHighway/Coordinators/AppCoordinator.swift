@@ -101,6 +101,14 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // I-P12b — `-sk_p12_375`: P12 karnesinin 375 pt sığma ölçümü, P11'inki gibi oturumsuz kökte (fikstür, ağ/yazım/hesap yok).
+        if SKP12GenislikOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP12GenislikOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P14 rol düzeltmesi — `-sk_tus_vitrini`: tuş vitrini de oturumsuz kökte (hesapsız simde kabuk overlay'i giriş
         // ekranının arkasında kalıyordu; P11 ölçümüyle aynı yalıtım, fikstürsüz gerçek sözler, ağ/yazım yok).
         if SKTusVitrini.acik {

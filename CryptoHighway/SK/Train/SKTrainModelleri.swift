@@ -2567,6 +2567,20 @@ struct SKTrainKayipAynasiDTO: Decodable, Equatable {
     let seferId: String
 }
 
+extension SKTrainKayipAynasiDTO {
+    /// Saf katmanın (`SKP12KarneSunum.ayna`) girdisi — karnenin alan adlarıyla aynı sözlük (alan alan taşıma, hesap yok);
+    /// PROGRESS kartı ile oynatıcı karnesi böylece AYNI fonksiyondan çizilir. `nil` alan sözlükte yok («—»).
+    var karne: [String: SKHamJSON] {
+        var k: [String: SKHamJSON] = [:]
+        let tam: [(String, Int)] = [("n", n), ("w", w), ("l", l), ("h", h), ("hwTp", hwTp), ("hwBitti", hwBitti),
+                                    ("hwIzleniyor", hwIzleniyor), ("hwVoid", hwVoid), ("hlSl", hlSl), ("hlBitti", hlBitti),
+                                    ("hlIzleniyor", hlIzleniyor), ("hlVoid", hlVoid), ("netP1x", netP1x), ("ucretP1x", ucretP1x)]
+        for (a, v) in tam { k[a] = .sayi(Double(v)) }
+        for (a, v) in [("hw", hw), ("hl", hl), ("oran", oran)] { if let v { k[a] = .sayi(v) } }
+        return k
+    }
+}
+
 // MARK: - Gövdeler
 
 /// `POST /sefer/:id/tur` — `karar` kalıbın kendi Zod'uyla doğrulanır (sunucuda).

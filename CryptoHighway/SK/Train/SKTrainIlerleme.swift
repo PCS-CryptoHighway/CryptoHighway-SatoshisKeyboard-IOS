@@ -90,6 +90,14 @@ struct SKTrainIlerleme: View {
                         SKKisiselSureSatiri(sure: v.ilerleme.kisiselSure)
                             .padding(.vertical, normalizeHeight(8))
                     }
+                    // I-P12b (P12-PLAN §4 S4 · d1 K9): P12 «Loss mirror» kartı — SON BİTEN P12 seferinin aynası (üst düzey
+                    // `kayipAynasi`, P02 `kisiselSure` emsali); oynatıcı karnesiyle AYNI bileşen (`SKP12Aynasi` ← saf katman).
+                    // Biten P12 seferi yoksa alan `nil` → kart çizilmez (süren sefer oynatıcıda görünür).
+                    if let a = v.ilerleme.kayipAynasi {
+                        Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+                        SKP12Aynasi(ayna: SKP12KarneSunum.ayna(a.karne, hedef: v.p12Hedef, ucretOrani: v.p12Ucret, soz: .uygulama))
+                            .padding(.vertical, normalizeHeight(8))
+                    }
                 }
             }
         }
@@ -151,7 +159,10 @@ struct SKTrainIlerleme: View {
         let i = try await SKTrainServisi.ortak.ilerleme()
         guard !i.seferler.isEmpty || !i.dersler.isEmpty else { return .init(ilerleme: i, adlar: [:]) }
         let kartlar = (try? await SKTrainServisi.ortak.dersler()) ?? []
-        return .init(ilerleme: i, adlar: Dictionary(kartlar.map { ($0.id, $0.baslik) }, uniquingKeysWith: { a, _ in a }))
+        let p12 = i.kayipAynasi == nil ? nil : try? await SKTrainServisi.ortak.ders("P12")
+        return .init(ilerleme: i, adlar: Dictionary(kartlar.map { ($0.id, $0.baslik) }, uniquingKeysWith: { a, _ in a }),
+                     p12Ucret: p12?.sabitler["FEE"]?.deger.sayi,
+                     p12Hedef: p12?.sabitler["N"]?.deger.sayi.flatMap { $0.isFinite && $0 >= 0 && $0 <= 1_000 ? Int($0) : nil })
     }
 }
 
@@ -159,6 +170,10 @@ struct SKTrainIlerleme: View {
 struct SKTrainIlerlemeVerisi {
     let ilerleme: SKTrainIlerlemeDTO
     let adlar: [String: String]
+    /// I-P12b: P12 ayna kartının FEE oranı ve hedef tur sayısı (dersin sabitleri `FEE` · `N`, `GET /dersler/P12`) —
+    /// yalnız `kayipAynasi` varken sorulur; gelmezse etiket «FEE · —», rozet yalnız `n` (sayı uydurulmaz).
+    var p12Ucret: Double? = nil
+    var p12Hedef: Int? = nil
 
     /// Dersin adı; kart yoksa dersin kodu (ad uydurulmaz).
     func ad(_ dersId: String) -> String { adlar[dersId] ?? dersId }
