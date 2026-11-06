@@ -5481,6 +5481,42 @@
 "sk.train.p10.sure.kapandi" = "Tur %1$@/5 ölçülen tahminle kapandı: %2$@ gündür yeni tahmin yok. Daily Streak vermez.";
 "sk.train.kart.tahmin" = "%@ TAHMİN · GÜNLÜK KAPANIŞ";
 "sk.train.p10.kilitleniyor" = "KİLİTLENİYOR…";
+"sk.train.p11.mum" = "MUM";
+"sk.train.p11.mum.1m" = "1DK";
+"sk.train.p11.mum.15m" = "15DK";
+"sk.train.p11.tp2r" = "TP = 2R";
+"sk.train.p11.mumStop" = "MUM · STOP";
+"sk.train.p11.stopMesafesi" = "STOP MESAFESİ";
+"sk.train.p11.karAl" = "KÂR AL · 2R";
+"sk.train.p11.zararDurdur" = "ZARAR DURDUR";
+"sk.train.p11.ucretR" = "ÜCRET ÷ R";
+"sk.train.p11.ucretRKisa" = "Ü÷R";
+"sk.train.p11.tpGelirse" = "TP GELİRSE · NET";
+"sk.train.p11.slGelirse" = "SL GELİRSE · NET";
+"sk.train.p11.esik" = "NET TP İÇİN STOP ≥";
+"sk.train.p11.bilet" = "Tur bileti";
+"sk.train.p11.girisLong" = "GİRİŞ · LONG";
+"sk.train.p11.buyukluk" = "BÜYÜKLÜK";
+"sk.train.p11.odulTp" = "TP'DEKİ ÖDÜL · NET";
+"sk.train.p11.riskSl" = "SL'DEKİ RİSK · NET";
+"sk.train.p11.ayniUcret" = "Aynı ücret, başka stop mesafeleri";
+"sk.train.p11.sutun.stop" = "STOP";
+"sk.train.p11.sutun.tpNet" = "TP · NET";
+"sk.train.p11.defter.mum" = "M";
+"sk.train.p11.tpIsabeti" = "TP İSABETİ";
+"sk.train.p11.ucretleEksi" = "ÜCRETLE EKSİYE DÖNEN TP";
+"sk.train.p11.ort.1m" = "ÜCRET ÷ R · 1DK ORT.";
+"sk.train.p11.ort.15m" = "ÜCRET ÷ R · 15DK ORT.";
+"sk.train.p11.yukleniyor" = "YÜKLENİYOR";
+"sk.train.p11.cevrimdisi" = "ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT bekliyor.";
+"sk.train.p11.kilitli" = "Kilitlendi. Bu turu yalnız fiyat kapatır. Canlı sonuç iki ücret düşülmüş nettir.";
+"sk.train.p11.turBekler" = "Veri yok. Tur bekler; kaçan işlemler veri dönünce okunur.";
+"sk.train.p11.kayitOkunuyor" = "Kaçan işlemler kayıttan okunuyor.";
+"sk.train.p11.turVoid" = "Tur %@ geçersiz (VOID): kaçan işlemler okunamadı.";
+"sk.train.p11.voidSayisi" = "VOID: %@";
+"sk.train.p11.defterDolu" = "Defterin doldu. Yeni seferden önce oku.";
+"sk.train.kart.mumSecimi" = "%1$@ TUR · %2$@ YA DA %3$@";
+"sk.train.p11.kalan" = "%@ tur kaldı. Defter günler arasında saklar.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

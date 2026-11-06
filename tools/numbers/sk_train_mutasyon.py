@@ -511,6 +511,15 @@ MUTANTLAR = [
     ("P10-T10-sozlesme-usdt", T + "SKTrainModelleri.swift", 'sembol.hasSuffix("USDT") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol', "sembol"),
     ("P10-T10-sozlesme-ondalik", T + "SKTrainModelleri.swift", '"tahminAdim": .sayi(Double(tahminAdim))', '"tahminAdim": .sayi(Double(tahminAdim) * 0.05)'),
     ("P10-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let t = Tahmin(x) else { return nil }\n", "            guard let t = Tahmin(x) else { continue }\n"),
+    # I-P11a-1 · P11 sözleşmesi (T9 DTO · T10 P11 probe: çözüm + SÖZLEŞME Zod, Server S-P11-1)
+    ("P11-T9-kart-mumSecimi-yok", T + "SKTrainModelleri.swift", "    let mumSecimi: SKTrainMumSecimiDTO?\n", ""),
+    ("P11-T9-gorunur-iv-yok", T + "SKTrainModelleri.swift", "    let iv: String?\n    /// S-P11-1: biletin", "    /// S-P11-1: biletin"),
+    ("P11-T9-onizleme-sizma", T + "SKTrainModelleri.swift", "    let esik: Esik?\n", "    let esik: Esik?\n    let tpAtr: Double?\n"),
+    ("P11-T10-esik-x-zorunlu", T + "SKTrainModelleri.swift", "        let p: Double\n        let x: Double?\n    }\n    /// «Aynı ücret", "        let p: Double\n        let x: Double\n    }\n    /// «Aynı ücret"),
+    ("P11-T10-iv-okunmaz", T + "SKTrainModelleri.swift", '        if case .metin(let v)? = h["iv"] { iv = v } else { iv = nil }', '        iv = nil'),
+    ("P11-T10-sozlesme-sorgu-adi", T + "SKTrainModelleri.swift", '[("iv", iv), ("slAtr", String(slAtr))]', '[("aralik", iv), ("slAtr", String(slAtr))]'),
+    ("P11-T10-sozlesme-tpAtr", T + "SKTrainModelleri.swift", '["iv": .metin(iv), "slAtr": .sayi(slAtr)]', '["iv": .metin(iv), "slAtr": .sayi(slAtr), "tpAtr": .sayi(slAtr * 2)]'),
+    ("P11-T10-sozlesme-mum-adi", T + "SKTrainModelleri.swift", '[("iv", iv), ("slAtr", String(slAtr))]', '[("iv", iv.uppercased()), ("slAtr", String(slAtr))]'),
 ]
 
 

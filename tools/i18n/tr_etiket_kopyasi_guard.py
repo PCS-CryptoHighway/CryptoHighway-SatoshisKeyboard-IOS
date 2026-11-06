@@ -140,6 +140,11 @@ ISTISNA = {
     "sk.train.p09.karar.TREND": "P09 okuma tuşu TREND; KARAR 57 terim ailesi, pilot TR baytı aynı, Onay 210",
     "sk.train.p09.durum.trend": "P09 sonuç rozeti TREND; KARAR 57 terim ailesi, Onay 210",
     "sk.train.p09.isabet.trend": "P09 karne satırı «TREND → TREND»; KARAR 57 terim ailesi, Onay 210",
+    # I-P11a-1 (P11-PLAN §3 Onay listesi · KARAR 57 terim ailesi «ÜCRET · R · STOP · MUM · NET · BRÜT · TP · SL · VOID»):
+    # «TP · NET» = P01 `rrNet`/`netKisa` emsali (Türkçede de NET); «VOID: n» = pilot P11-T130 onaylı TR baytı (Onay 128,
+    # plan §3 ara hâl 6 «VOID: n»). Server `sk-train-etiket` TERIM_AYNI eşi 541'in (S-P11-1); yalnız bu iki satır.
+    "sk.train.p11.sutun.tpNet": "«TP · NET» sütun başlığı; KARAR 57 terim ailesi, P01 rrNet/netKisa emsali",
+    "sk.train.p11.voidSayisi": "«VOID: n» defter dipnotu; KARAR 57 terim ailesi, pilot TR baytı Onay 128",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

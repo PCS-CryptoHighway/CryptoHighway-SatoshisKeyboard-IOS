@@ -975,6 +975,22 @@
 			<string>%1$@ MUM · EN ÇOK %2$@ BÖLGE</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.mumSecimi</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%4$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ TUR · %2$@ YA DA %3$@</string>
+			<key>other</key>
+			<string>%1$@ TUR · %2$@ YA DA %3$@</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.okuma</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1165,6 +1181,22 @@
 			<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.</string>
 			<key>other</key>
 			<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.</string>
+		</dict>
+	</dict>
+	<key>sk.train.p11.kalan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ tur kaldı. Defter günler arasında saklar.</string>
+			<key>other</key>
+			<string>%1$@ tur kaldı. Defter günler arasında saklar.</string>
 		</dict>
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->

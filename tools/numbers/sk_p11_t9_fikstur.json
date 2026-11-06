@@ -1,0 +1,258 @@
+{
+ "ad": "P11-PLAN-2026-11-06 §0 canlı ölçümü (2026-11-06 11:14 UTC, gerçek Binance) sayılarıyla, Server S-P11-1 b56d730f şeması",
+ "onizleme": [
+  {
+   "ad": "dolu-15m",
+   "yanit": {
+    "ders": "P11",
+    "sembol": "BTCUSDT",
+    "iv": "15m",
+    "slAtr": 1,
+    "kaydirici": {
+     "min": 0.5,
+     "max": 3,
+     "adim": 0.25,
+     "varsayilan": 1
+    },
+    "canli": {
+     "fiyat": 76006.11,
+     "zaman": "2026-11-06T11:14:00.000Z"
+    },
+    "atr": {
+     "deger": 209.84,
+     "aralik": "15m",
+     "mumSayisi": 500,
+     "sonMumMs": 1762427400000
+    },
+    "plan": {
+     "giris": 76006.11,
+     "tp": 76425.79,
+     "sl": 75796.27,
+     "adet": 0.276518,
+     "hedefNetP1x": 7390,
+     "stopNetP1x": -10000,
+     "rrBrut": 2,
+     "rrNet": 0.739,
+     "ucretTpP1x": 4215,
+     "ucretSlP1x": 4198,
+     "basaBas": {
+      "d": 152.17,
+      "p": 0.2002,
+      "x": 0.7252
+     },
+     "ucretOrani": 0.4198
+    },
+    "esik": {
+     "d": 76.08,
+     "p": 0.1001,
+     "x": 0.3626
+    },
+    "ayniUcret": [
+     {
+      "iv": "1m",
+      "slAtr": 1,
+      "stopYuzde": 0.0463,
+      "ucretOrani": 0.81,
+      "hedefNetP1x": -4361
+     },
+     {
+      "iv": "1m",
+      "slAtr": 3,
+      "stopYuzde": 0.139,
+      "ucretOrani": 0.59,
+      "hedefNetP1x": 2294
+     },
+     {
+      "iv": "15m",
+      "slAtr": 1,
+      "stopYuzde": 0.2761,
+      "ucretOrani": 0.42,
+      "hedefNetP1x": 7390
+     },
+     {
+      "iv": "15m",
+      "slAtr": 3,
+      "stopYuzde": 0.8282,
+      "ucretOrani": 0.19,
+      "hedefNetP1x": 14160
+     }
+    ],
+    "secenekler": {
+     "sl": [
+      {
+       "kat": 0.5,
+       "fiyat": 75901.19
+      },
+      {
+       "kat": 0.75,
+       "fiyat": 75848.73
+      },
+      {
+       "kat": 1.0,
+       "fiyat": 75796.27
+      },
+      {
+       "kat": 1.25,
+       "fiyat": 75743.81
+      },
+      {
+       "kat": 1.5,
+       "fiyat": 75691.35
+      },
+      {
+       "kat": 1.75,
+       "fiyat": 75638.89
+      },
+      {
+       "kat": 2.0,
+       "fiyat": 75586.43
+      },
+      {
+       "kat": 2.25,
+       "fiyat": 75533.97
+      },
+      {
+       "kat": 2.5,
+       "fiyat": 75481.51
+      },
+      {
+       "kat": 2.75,
+       "fiyat": 75429.05
+      },
+      {
+       "kat": 3.0,
+       "fiyat": 75376.59
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ad": "atr-yok",
+   "yanit": {
+    "ders": "P11",
+    "sembol": "BTCUSDT",
+    "iv": "1m",
+    "slAtr": 0.5,
+    "kaydirici": {
+     "min": 0.5,
+     "max": 3,
+     "adim": 0.25,
+     "varsayilan": 1
+    },
+    "canli": {
+     "fiyat": 76006.11,
+     "zaman": "2026-11-06T11:14:00.000Z"
+    },
+    "atr": null,
+    "plan": null,
+    "esik": {
+     "d": 76.08,
+     "p": 0.1001,
+     "x": null
+    },
+    "ayniUcret": null,
+    "secenekler": null
+   }
+  },
+  {
+   "ad": "offline",
+   "yanit": {
+    "ders": "P11",
+    "sembol": "BTCUSDT",
+    "iv": "15m",
+    "slAtr": 1,
+    "kaydirici": {
+     "min": 0.5,
+     "max": 3,
+     "adim": 0.25,
+     "varsayilan": 1
+    },
+    "canli": null,
+    "atr": null,
+    "plan": null,
+    "esik": null,
+    "ayniUcret": null,
+    "secenekler": null
+   }
+  }
+ ],
+ "gorunurDurum": [
+  {
+   "ad": "p11-pozisyon-1m",
+   "yanit": {
+    "ders": "P11",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 35.22,
+    "giris": 76006.11,
+    "girisMs": 1762427640000,
+    "tp": 76076.55,
+    "sl": 75970.89,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": {
+     "hedefNetP1x": -4361,
+     "stopNetP1x": -10000,
+     "rrBrut": 2,
+     "rrNet": null,
+     "basaBas": {
+      "d": 152.17,
+      "p": 0.2002,
+      "x": 4.3206
+     }
+    },
+    "canli": null,
+    "iv": "1m",
+    "ucretOrani": 0.81
+   }
+  },
+  {
+   "ad": "p01-iki-alan-null",
+   "yanit": {
+    "ders": "P01",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 209.84,
+    "giris": 76006.11,
+    "girisMs": 1762427640000,
+    "tp": 76425.79,
+    "sl": 75796.27,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": null,
+    "canli": null,
+    "iv": null,
+    "ucretOrani": null
+   }
+  }
+ ],
+ "kart": [
+  {
+   "ad": "p11",
+   "mumSecimi": {
+    "tur": 10,
+    "araliklar": [
+     "1m",
+     "15m"
+    ]
+   }
+  },
+  {
+   "ad": "oteki",
+   "mumSecimi": null
+  }
+ ],
+ "istek": {
+  "araliklar": [
+   "1m",
+   "15m"
+  ]
+ }
+}

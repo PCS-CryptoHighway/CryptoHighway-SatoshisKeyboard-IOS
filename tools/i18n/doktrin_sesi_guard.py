@@ -173,6 +173,10 @@ D5_MUAF = {
     "sk.train.p10.*": "MEKANİK (AİLE) — tahmin kilidi = oyuncunun tahminini sunucuda sabitlediği an (pencere kilitte "
                       "donar, ölçü kilitten sonra açılır); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
     "sk.train.hata.PENCERE_ESKI": "MEKANİK — P10 «lock again»: gün döndü, tahmin yeni pencereyle yeniden kilitlenir",
+    # P11-PLAN §3 ara hâl 4 (I-P11a-1, Server S-P11-1 `p11.kilitli`): tur açıkken mum seçici ve stop kilitli; bilet donar
+    # («Locked. Only price closes this round.»; pilot P11-T130 kare 3). Oyuncunun kendi kararının sabitlenmesi — kapı değil,
+    # satın almayla açılmaz. Yalnız bu anahtar (P11'in öteki sözleri D5 taramasında kalır).
+    "sk.train.p11.kilitli": "MEKANİK — P11 açık tur: oyuncunun mum + stop kararı sunucuda sabit, bileti yalnız fiyat kapatır",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

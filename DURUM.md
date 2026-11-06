@@ -1,3 +1,15 @@
+## 2026-11-06 · iOS sk-p11a-1 — P11 «Fees inside R» DTO + ayna + sözleşme probu (I-P11a-1) + kare 2 iskeleti (I-P11a) · dal `sk-p11a-1` (sk 81cdf982) · orkestra 938ef051
+
+- **I-P11a-1 (Server S-P11-1 541 `sk-p11-1` ile aynı saatte):**
+  - `SKTrainP11OnizlemeDTO` (plan = P01 alanları + `ucretOrani` · `esik {d, p, x?}` · `ayniUcret[]` · `secenekler.sl`), kart `mumSecimi {tur, araliklar}`, tp-sl görünür durum `iv` + `ucretOrani` (P01/P05 nil).
+  - Tek istek kurucu `SKTrainP11Istek`: sorgu `?iv=&slAtr=`, gövde `{iv, slAtr}` (`tpAtr` YOK); servis `p11Onizleme`.
+  - i18n aynası `ayna.py --i18n` (Server-p11): +36 anahtar, çoğul 2 (`kart.mumSecimi`, `p11.kalan`), iOS'ta doğan 0.
+  - T9 54 DTO; T10 `sk_p11_t9_probe` 16 iddia + `sk_p11_sozlesme_zod.ts` 52 Zod (fikstür + 22 önizleme sorgusu + 22 tur gövdesi Server şemasından geçer; `P11KarariSemasi` S-P11-2'de doğunca aynı betik sınar).
+  - `sk_train_mutasyon` +8 P11 mutantı.
+- **Eski build tuzağı:** `sk_tpsl_kip_yok_p11` — App Store build 94131ba0'ın `kip` gövdesi git'ten okunur, swiftc'de AYNEN derlenir: P11 sabit adları → nil (`SKTpSlKipYok`), Server P01 → p01, P05 → p05; `SERIES`+`SYMS` yok; mutasyon 7/7.
+- **I-P11a iskeleti (şemaya bağlı olmayan):** `.p11` kipi (`STOP_*` + `TP_KAT` + `IVLER`, varsayılan `IV`); P01/P05 dalları 94131ba0 ile bayt bayt. Mum seçici `IVLER`'den (ad katalogdan, tanınmayan «—», açık turda kilitli, VoiceOver P11 anahtarı); stop satırı `STOP_*`; ÜCRET ÷ R + eşik «—» (önizleme S-P11-2 ile); START P01 tuş tablosundan (tek kurucu `tpSlTus`, P11 `.bekleniyor`). Bekleme satırı + defter YOK (I-P11b, 543). Grafik aralığı: tur `iv` → seçili mum → `IV`; P01/P05 `IV` (544 nöbeti genişledi, mutant M3b). `sk_p11_ucret` P1–P8, mutasyon 15/15.
+- **Gerekçeli istisnalar:** doktrin_sesi D5 `sk.train.p11.kilitli` MEKANİK (açık tur kararı sabit; P07/P10 emsali) · tr_etiket_kopyası `p11.sutun.tpNet` («TP · NET», P01 rrNet emsali) + `p11.voidSayisi` («VOID: n», Onay 128 pilot baytı) — Server TERIM_AYNI eşi 541'e.
+- `kap_zemini` mandalı 131/198 → 131/199. NOBET_TABANI 538.
 ## 2026-11-06 · iOS sk-p10-t2-defter-saat — P10 oyun yüzeyi defter satırına kilit anı (TF 2015 T2) · dal `sk-p10-t2-defter-saat` (sk 9ff0b1d4) · orkestra 938ef051
 
 - **Bulgu (tf-2):** defter satırlarında (#1/#2) tarih yok, yalnız «son ölçümde» saat. Kod: K24 kare 3 «kilitlendi» satırında (`SKP10Parcalari` `saatMetni`) ve biten sefer karne defterinde doğru; oyun yüzeyi defter satırı (`SKP10TahminSatiri`, Z1 ile sefer sürerken tek defter) HİÇ saat taşımıyordu — pilotun tek defteri her satırda `hhmm` taşır, Z1 bunu düşürmüştü.

@@ -1069,6 +1069,22 @@
 			<string>%1$@ CANDLES · MAX %2$@ ZONES</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.mumSecimi</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%4$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ ROUND · %2$@ OR %3$@</string>
+			<key>other</key>
+			<string>%1$@ ROUNDS · %2$@ OR %3$@</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.okuma</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1259,6 +1275,22 @@
 			<string>No round finished yet. Rewards come after %1$@ measured guess.</string>
 			<key>other</key>
 			<string>No round finished yet. Rewards come after %1$@ measured guesses.</string>
+		</dict>
+	</dict>
+	<key>sk.train.p11.kalan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ round left. The ledger keeps them across days.</string>
+			<key>other</key>
+			<string>%1$@ rounds left. The ledger keeps them across days.</string>
 		</dict>
 	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->

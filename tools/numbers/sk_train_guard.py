@@ -233,6 +233,10 @@ P09_FIKSTUR = Path(__file__).resolve().parent / "sk_p09_t9_fikstur.json"
 P10_PROBE = Path(__file__).resolve().parent / "sk_p10_t9_probe.swift"
 P10_FIKSTUR = Path(__file__).resolve().parent / "sk_p10_t9_fikstur.json"
 P10_ZOD = Path(__file__).resolve().parent / "sk_p10_sozlesme_zod.ts"
+# I-P11a-1 · P11: çözüm + sözleşme (önizleme sorgusu · tur gövdesi · fikstür → Server S-P11-1 Zod'u)
+P11_PROBE = Path(__file__).resolve().parent / "sk_p11_t9_probe.swift"
+P11_FIKSTUR = Path(__file__).resolve().parent / "sk_p11_t9_fikstur.json"
+P11_ZOD = Path(__file__).resolve().parent / "sk_p11_sozlesme_zod.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -547,6 +551,21 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
             return False, "P10 probe iOS isteklerini yazmadı: " + k10.stdout[-200:]
         kz = subprocess.run([str(tsx), str(P10_ZOD), str(sunucu), str(P10_FIKSTUR), str(istekler)],
                             capture_output=True, text=True, timeout=120, cwd=str(sunucu))
+        # I-P11a-1 · P11: aynı düzen (modeller + kesitler + probe; istekler Server Zod'una).
+        if not P11_PROBE.is_file() or not P11_FIKSTUR.is_file() or not P11_ZOD.is_file():
+            return None, "P11 probe / fikstür / sözleşme betiği bulunamadı"
+        p11 = Path(d) / "p11"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P11_PROBE),
+                                "-o", str(p11)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P11 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        istek11 = Path(d) / "p11-istekler.json"
+        k11 = subprocess.run([str(p11), str(P11_FIKSTUR), str(istek11)], capture_output=True, text=True, timeout=60)
+        if not istek11.is_file():
+            return False, "P11 probe iOS isteklerini yazmadı: " + k11.stdout[-200:]
+        kz11 = subprocess.run([str(tsx), str(P11_ZOD), str(sunucu), str(P11_FIKSTUR), str(istek11)],
+                              capture_output=True, text=True, timeout=120, cwd=str(sunucu))
     mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
     if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
         dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
@@ -563,8 +582,16 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
     if kz.returncode != 0 or not mz or mz.group(2) != "0" or int(mz.group(1)) < 40:
         dusen = [l.strip() for l in kz.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P10 sözleşme probu Server Zod'undan geçmedi (çıkış {kz.returncode}): " + ("; ".join(dusen[:3]) or (kz.stdout + kz.stderr)[-300:])
+    m11 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k11.stdout)
+    if k11.returncode != 0 or not m11 or m11.group(2) != "0" or int(m11.group(1)) < 15:
+        dusen = [l.strip() for l in k11.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P11 fikstürü düştü (çıkış {k11.returncode}): " + ("; ".join(dusen[:3]) or k11.stdout[-200:])
+    mz11 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz11.stdout)
+    if kz11.returncode != 0 or not mz11 or mz11.group(2) != "0" or int(mz11.group(1)) < 50:
+        dusen = [l.strip() for l in kz11.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P11 sözleşme probu Server Zod'undan geçmedi (çıkış {kz11.returncode}): " + ("; ".join(dusen[:3]) or (kz11.stdout + kz11.stderr)[-300:])
     return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
-                  f" + sözleşme {mz.group(1)} Zod")
+                  f" + sözleşme {mz.group(1)} Zod + P11 {m11.group(1)} iddia + P11 sözleşme {mz11.group(1)} Zod")
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:

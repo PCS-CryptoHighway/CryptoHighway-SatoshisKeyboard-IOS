@@ -5646,6 +5646,42 @@
 "sk.train.p10.sure.kapandi" = "Round closed with %1$@/5 measured guesses: no new guess for %2$@ days. No streak.";
 "sk.train.kart.tahmin" = "%@ GUESSES · DAILY CLOSES";
 "sk.train.p10.kilitleniyor" = "LOCKING…";
+"sk.train.p11.mum" = "CANDLE";
+"sk.train.p11.mum.1m" = "1M";
+"sk.train.p11.mum.15m" = "15M";
+"sk.train.p11.tp2r" = "TP = 2R";
+"sk.train.p11.mumStop" = "CANDLE · STOP";
+"sk.train.p11.stopMesafesi" = "STOP DISTANCE";
+"sk.train.p11.karAl" = "TAKE PROFIT · 2R";
+"sk.train.p11.zararDurdur" = "STOP LOSS";
+"sk.train.p11.ucretR" = "FEE ÷ R";
+"sk.train.p11.ucretRKisa" = "F÷R";
+"sk.train.p11.tpGelirse" = "IF TP HITS · NET";
+"sk.train.p11.slGelirse" = "IF SL HITS · NET";
+"sk.train.p11.esik" = "NET TP NEEDS STOP ≥";
+"sk.train.p11.bilet" = "Round ticket";
+"sk.train.p11.girisLong" = "ENTRY · LONG";
+"sk.train.p11.buyukluk" = "SIZE";
+"sk.train.p11.odulTp" = "REWARD AT TP · NET";
+"sk.train.p11.riskSl" = "RISK AT SL · NET";
+"sk.train.p11.ayniUcret" = "Same fee, other stops";
+"sk.train.p11.sutun.stop" = "STOP";
+"sk.train.p11.sutun.tpNet" = "TP · NET";
+"sk.train.p11.defter.mum" = "C";
+"sk.train.p11.tpIsabeti" = "TP HITS";
+"sk.train.p11.ucretleEksi" = "TP HITS LOST TO FEES";
+"sk.train.p11.ort.1m" = "FEE ÷ R · 1M AVG";
+"sk.train.p11.ort.15m" = "FEE ÷ R · 15M AVG";
+"sk.train.p11.yukleniyor" = "LOADING";
+"sk.train.p11.cevrimdisi" = "OFFLINE: no live price, START waits.";
+"sk.train.p11.kilitli" = "Locked. Only price closes this round. Live result is net of both fees.";
+"sk.train.p11.turBekler" = "No data. The round waits; missed trades are read when data returns.";
+"sk.train.p11.kayitOkunuyor" = "Missed trades are being read from the record.";
+"sk.train.p11.turVoid" = "Round %@ void: the missed trades could not be read.";
+"sk.train.p11.voidSayisi" = "VOID: %@";
+"sk.train.p11.defterDolu" = "Your ledger is full. Read it before the next campaign.";
+"sk.train.kart.mumSecimi" = "%1$@ ROUNDS · %2$@ OR %3$@";
+"sk.train.p11.kalan" = "%@ rounds left. The ledger keeps them across days.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
