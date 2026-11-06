@@ -43,6 +43,7 @@ struct P14Probe {
             iddia((o.gosterge?.gun ?? 0) >= 60, "gün ≥ GOSTERGE_PENCERE min")
             iddia(o.secenekler.adimlar == [7, 14, 30, 60] && o.secenekler.baslangiclar == ["gentle", "catch"], "seçenekler sabitlerden")
             iddia(abs(o.duzUsd - 5000.0 / 30.0) < 1e-9, "düz adım tutarı sunucudan (nakit ÷ adım)")
+            iddia(o.ucret.duz > 0 && o.ucret.duz < 5000 * 0.01, "S-P14-2b düz toplam ücreti sunucudan (`ucret.duz`)")
             iddia((o.canli["BTCUSDT"] ?? nil) != nil, "BTC canlı fiyatı var")
         } else { iddia(false, "dolu-varsayilan yok") }
         if let o = vaka["dolu-14-catch"] {

@@ -265,7 +265,7 @@ def sunucu_dersi(yasa: dict[str, list[str]]) -> None:
                           f"eksik {sorted(P14_SABITLERI - anahtar)}")
 
 
-def baglama(yasa: dict[str, list[str]], p14g: str, servis: str) -> None:
+def baglama(yasa: dict[str, list[str]], p14g: str, servis: str, par: str) -> None:
     k = yorumsuz(p14g)
     if k.count("SKTrainServisi.ortak.p14Onizleme(") != 1 or "SKTrainServisi.ortak.zamanaYaymaOnizleme(" in k:
         yasa["G9"].append("P14 önizlemesi tek `p14Onizleme` çağrısından değil")
@@ -290,6 +290,14 @@ def baglama(yasa: dict[str, list[str]], p14g: str, servis: str) -> None:
     yukl = re.search(r"guard let o else \{([^}]*)\}", ks)
     if not yukl or "gostergeYok" in yukl.group(1) or '"—"' not in yukl.group(1):
         yasa["G9"].append("önizleme yokken (ara hâl 1, yükleniyor) kilit «—» değil ya da «gösterge yok» diyor")
+    # S-P14-2b: ÜCRET düz toplamı ve şerit payı SUNUCUDAN (T1) — istemci tutar × oran / eğri hesaplamaz.
+    if "SKIkiPlanKarneSunum.eksi($0.ucret.duz, dil)" not in k or re.search(r"tutar\)?\s*\*\s*\$0\.ucretOrani|ucretOrani\s*\*\s*Double\(", k):
+        yasa["G9"].append("ÜCRET satırı düz toplamı sunucunun `ucret.duz`undan yazmıyor (istemci hesabı)")
+    pm = govde(yorumsuz(par), "static func payMetni(") or ""
+    if 'case "gentle": pay = g.pay.gentle' not in pm or 'case "catch": pay = g.pay.catch' not in pm:
+        yasa["G9"].append("şerit payı sunucunun `gosterge.pay[başlangıç]`ından değil")
+    if "baslangic: p.baslangic)" not in k:
+        yasa["G9"].append("şerit seçili başlangıcın payını almıyor")
     if "onizlemeHatali = true" not in k or "onizlemeHatali = false" not in k:
         yasa["G9"].append("önizleme hatası OFFLINE'a bağlanmıyor (`onizlemeHatali` hata/başarıda kurulmuyor)")
 
@@ -353,7 +361,7 @@ def main() -> int:
     renk_ve_sunucu(yasa, par, p14g)
     kare3(yasa, par)
     baslik(yasa, P06PAR.read_text(encoding="utf-8"), P06KAR.read_text(encoding="utf-8"), yay, p14g)
-    baglama(yasa, p14g, SERVIS.read_text(encoding="utf-8"))
+    baglama(yasa, p14g, SERVIS.read_text(encoding="utf-8"), par)
     sunucu_dersi(yasa)
     sebep_satiri(yasa, PIYASA.read_text(encoding="utf-8"))
     probe = sozlesme_probu(yasa) if not os.environ.get("SK_P14_PROBESIZ") else "probe atlandı (mutasyon)"

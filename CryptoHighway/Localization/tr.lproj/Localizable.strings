@@ -5585,6 +5585,14 @@
 "sk.train.p12.defterDolu" = "Defterin doldu. Yeni seferden önce oku.";
 "sk.train.p12.kalan" = "%@ tur kaldı. Defter günler arasında saklar.";
 "sk.train.p12.turSayisi" = "%@ tur";
+"sk.train.p14.olay.adim.iki" = "Adım %1$@ / %2$@: iki plan da %3$@ fiyatından aldı.";
+"sk.train.p14.olay.adim.duz" = "Adım %1$@ / %2$@: düz plan %3$@ fiyatından aldı, hızlı plan almadı.";
+"sk.train.p14.olay.adim.void" = "Adım %1$@ / %2$@: borsa kaydı yok. İki plan da almadı.";
+"sk.train.p14.serit.pay" = "hızlı: nakitten %@";
+"sk.train.p14.serit.payYok" = "hızlı: alım yok";
+"sk.train.p14.ozet.hizli" = "kalan nakdin payı, göstergeye göre";
+"sk.train.p14.ozet.ucret" = "ÜCRET · %@";
+"sk.train.p14.ozet.ucretDeger" = "dolum başına · düz toplam %@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

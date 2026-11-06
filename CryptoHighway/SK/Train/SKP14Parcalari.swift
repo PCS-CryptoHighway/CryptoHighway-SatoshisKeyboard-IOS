@@ -84,6 +84,21 @@ enum SKP14Sunum {
 
     /// İbrenin yeri (0…1): sunucunun puanı ÷ 100, şeridin içine kırpılır.
     static func ibre(_ puan: Double) -> Double { min(max(puan / 100, 0), 1) }
+
+    /// Şerit sağ satırı (pilot :528): gösterge yoksa «—»; sunucunun bu başlangıç için `pay`ı > 0 → «paced buys n% of cash»
+    /// (1 hane), 0 → «paced buys nothing». Tanınmayan başlangıç «—». Pay SUNUCUDAN (T1).
+    static func payMetni(_ g: SKTrainP14GostergeDTO?, baslangic: String?, dil: SKParaDili) -> String {
+        guard let g else { return "—" }
+        let pay: Double
+        switch baslangic {
+        case "gentle": pay = g.pay.gentle
+        case "catch": pay = g.pay.catch
+        default: return "—"
+        }
+        return pay > 0
+            ? String(format: AppLocale.t("sk.train.p14.serit.pay", value: "paced buys %@ of cash"), SKSayi.yuzdeIsaretsiz(pay, dil: dil, hane: 1))
+            : AppLocale.t("sk.train.p14.serit.payYok", value: "paced buys nothing")
+    }
 }
 
 /// Pilot kare 2–3 «VALUATION GAUGE»: 0–100 şerit, UCUZ bölge `ALIM_BOLGESI`'ne dek, ibre sunucunun puanında.
@@ -92,6 +107,8 @@ struct SKP14GostergeSeridi: View {
     let baslik: String
     let gosterge: SKTrainP14GostergeDTO?
     let alimBolgesi: Double
+    /// Seçili hızlı başlangıç (`gentle` · `catch`): sağ satır sunucunun o başlangıç için `pay`ını yazar (pilot :528).
+    var baslangic: String? = nil
     var etiketler = true
 
     var body: some View {
@@ -135,6 +152,7 @@ struct SKP14GostergeSeridi: View {
                            SKSayi.yuzdeIsaretsiz($0.puan, dil: dil, hane: 0), SKSayi.sayi(Double($0.gun), hane: 0, dil: dil))
                 } ?? "—")
                 Spacer(minLength: normalizeWidth(4))
+                Text(verbatim: SKP14Sunum.payMetni(gosterge, baslangic: baslangic, dil: dil))
             }
             .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
         }

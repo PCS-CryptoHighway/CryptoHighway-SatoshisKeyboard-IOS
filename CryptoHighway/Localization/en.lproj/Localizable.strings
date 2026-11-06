@@ -5750,6 +5750,14 @@
 "sk.train.p12.defterDolu" = "Your ledger is full. Read it before the next campaign.";
 "sk.train.p12.kalan" = "%@ rounds left. The ledger keeps your rounds across days.";
 "sk.train.p12.turSayisi" = "%@ rounds";
+"sk.train.p14.olay.adim.iki" = "Step %1$@ / %2$@: both plans bought at %3$@.";
+"sk.train.p14.olay.adim.duz" = "Step %1$@ / %2$@: flat bought at %3$@, paced did not.";
+"sk.train.p14.olay.adim.void" = "Step %1$@ / %2$@: no exchange record. Neither plan bought.";
+"sk.train.p14.serit.pay" = "paced buys %@ of cash";
+"sk.train.p14.serit.payYok" = "paced buys nothing";
+"sk.train.p14.ozet.hizli" = "share of cash left, by the gauge";
+"sk.train.p14.ozet.ucret" = "FEE · %@";
+"sk.train.p14.ozet.ucretDeger" = "per fill · flat %@ in all";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

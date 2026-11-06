@@ -166,7 +166,7 @@ struct SKP14KurulumYuzeyi: View {
                 }, secili: p.sembol, acik: !suruyor) { sec(.sembol($0)) }
             }
             SKP14GostergeSeridi(baslik: AppLocale.t("sk.train.p14.gosterge.baslik", value: "VALUATION GAUGE · DAILY CLOSES"),
-                                gosterge: o?.gosterge, alimBolgesi: k.alimBolgesi)
+                                gosterge: o?.gosterge, alimBolgesi: k.alimBolgesi, baslangic: p.baslangic)
             alan(AppLocale.t("sk.train.p14.nakit", value: "CASH · VIRTUAL $")) {
                 SKSegmentSecici(ogeler: k.tutarlar.map { .init(deger: $0, ad: SKSanalDolar.metin(Double($0), dil: dil)) },
                                 secili: p.tutar, acik: !suruyor) { sec(.tutar($0)) }
@@ -221,15 +221,21 @@ struct SKP14KurulumYuzeyi: View {
 
     // MARK: - Özet (pilot kare 2 `kur-ozet`; değerler sunucudan, istemci yalnız biçimler)
 
-    /// DÜZ (adım × adım tutarı) · HIZLI · TAKVİM · BİTİŞ. HIZLI değerinin sözü («share of cash left, by the gauge») ve
-    /// ÜCRET satırı (etiket + düz toplam ücret alanı `ucret.duz`) S-P14-2b ile gelir (orkestra KARARI): o dek HIZLI «—»,
-    /// ÜCRET satırı yok (etiketin sözü de yok) — uydurma yok.
+    /// Pilot :540-545: DÜZ (adım × adım tutarı) · HIZLI (tanım cümlesi; tutar göstergeye bağlı) · ÜCRET (oran + düz toplam
+    /// `ucret.duz`, S-P14-2b) · TAKVİM · BİTİŞ. Değerler sunucunun önizlemesinden; önizleme yoksa «—».
     private func ozet(_ o: SKTrainP14OnizlemeDTO?, dil: SKParaDili) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             SKKotasyonSatiri(etiket: SKP14Plan.flat.ad, deger: o.map {
                 [String($0.plan.adim), SKSanalDolar.metin($0.duzUsd, dil: dil)].joined(separator: " × ")
             } ?? "—")
-            SKKotasyonSatiri(etiket: SKP14Plan.paced.ad, deger: "—")
+            SKKotasyonSatiri(etiket: SKP14Plan.paced.ad,
+                             deger: AppLocale.t("sk.train.p14.ozet.hizli", value: "share of cash left, by the gauge"))
+            SKKotasyonSatiri(etiket: String(format: AppLocale.t("sk.train.p14.ozet.ucret", value: "FEE · %@"),
+                                            o.map(\.ucretOrani).map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—"),
+                             deger: o.map {
+                                 String(format: AppLocale.t("sk.train.p14.ozet.ucretDeger", value: "per fill · flat %@ in all"),
+                                        SKIkiPlanKarneSunum.eksi($0.ucret.duz, dil))
+                             } ?? "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.yayma.takvim", value: "SCHEDULE"), deger: o.map {
                 String(format: AppLocale.t("sk.train.yayma.ozet.takvim", value: "now, then every %@"),
                        SKKalipZamanaYayma.aralikUzun($0.plan.aralik, dil: dil))

@@ -92,6 +92,11 @@ MUTANTLAR = [
     ("M45 eski sıra: gösterge OFFLINE'dan önce", P14G,
      "        if durum != .canli || onizlemeHatali",
      "        if o?.gosterge == nil { return \"x\" }\n        if durum != .canli || onizlemeHatali"),
+    # ── G9 · S-P14-2b satırları ──
+    ("M49 ücret istemcide tutar × oran", P14G, "SKIkiPlanKarneSunum.eksi($0.ucret.duz, dil)",
+     "SKIkiPlanKarneSunum.eksi(Double($0.plan.tutar) * $0.ucretOrani, dil)"),
+    ("M50 şerit payı yanlış başlangıçtan", PAR, 'case "catch": pay = g.pay.catch', 'case "catch": pay = g.pay.gentle'),
+    ("M51 şerit seçili başlangıcı almaz", P14G, "baslangic: p.baslangic)", "baslangic: nil)"),
     # ── G10 · kilit sebebi kesilmez ──
     ("M46 birincil tuş sebebi tek satıra döner", PIY, "                .lineLimit(2)\n                .fixedSize(horizontal: false, vertical: true)\n        }\n        }\n    }\n}\n\n/// İkincil",
      "                .skTekSatir()\n        }\n        }\n    }\n}\n\n/// İkincil"),

@@ -1090,6 +1090,11 @@ struct SKTrainP14OnizlemeDTO: Decodable, Equatable {
         let araliklar: [String]
         let baslangiclar: [String]
     }
+    /// S-P14-2b: düz planın toplam ücreti (dolum başına cent'e yuvarlı, sunucudan; P06 `ucret.now/spread` emsali). Hızlı
+    /// planın ücreti göstergeye bağlı, önizlemede yok.
+    struct Ucret: Decodable, Equatable {
+        let duz: Double
+    }
     typealias Canli = SKTrainZamanaYaymaOnizlemeDTO.Canli
     let kalip: String
     let kip: String
@@ -1097,6 +1102,7 @@ struct SKTrainP14OnizlemeDTO: Decodable, Equatable {
     let varsayilan: Plan
     let secenekler: Secenekler
     let duzUsd: Double
+    let ucret: Ucret
     let ucretOrani: Double
     let aralikMs: Int
     let bitisMs: Int
