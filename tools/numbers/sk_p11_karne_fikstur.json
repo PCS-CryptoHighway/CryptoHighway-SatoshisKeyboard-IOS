@@ -1,0 +1,750 @@
+{
+ "sunucu": "Server 92f35fc7 · tpSlEki.karne (kalip.kayit.ts → p11Karne + p11Cumleleri) · vektör tests/sk/train/vektorler/p11.json (gerçek BTCUSDT)",
+ "acikGorunur": {
+  "ders": "P11",
+  "faz": "pozisyon",
+  "sembol": "BTCUSDT",
+  "yon": "LONG",
+  "atr": 34.27669538924833,
+  "giris": 80358.96,
+  "girisMs": 1793865600999,
+  "tp": 80393.23669538925,
+  "sl": 80341.82165230539,
+  "bitisMs": null,
+  "pencereBitisMs": null,
+  "baslangic": null,
+  "iz": null,
+  "plan": {
+   "hedefNetP1x": -7112,
+   "stopNetP1x": -10000,
+   "rrBrut": 2,
+   "rrNet": -0.711179265050381,
+   "basaBas": {
+    "d": 160.8787987987988,
+    "p": 0.20020020020020018,
+    "x": 4.693532937520637
+   }
+  },
+  "canli": null,
+  "iv": "1m",
+  "ucretOrani": 0.9036300517351954
+ },
+ "durumlar": [
+  {
+   "ad": "bos",
+   "durum": "ACIK",
+   "karne": {
+    "n": 0,
+    "tp": 0,
+    "sl": 0,
+    "kayip": 0,
+    "brutP1x": 0,
+    "ucretP1x": 0,
+    "netP1x": 0,
+    "ort": null,
+    "ort1m": null,
+    "n1m": 0,
+    "ort15m": null,
+    "n15m": 0,
+    "enDar": null,
+    "enGenis": null,
+    "void": 0,
+    "turlar": [],
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "ara",
+   "durum": "ACIK",
+   "karne": {
+    "n": 4,
+    "tp": 4,
+    "sl": 0,
+    "kayip": 3,
+    "brutP1x": 18214,
+    "ucretP1x": 30922,
+    "netP1x": -12708,
+    "ort": 0.77305,
+    "ort1m": 0.8101666666666666,
+    "n1m": 3,
+    "ort15m": 0.6617,
+    "n15m": 1,
+    "enDar": 0.904,
+    "enGenis": 0.6617,
+    "void": 1,
+    "turlar": [
+     {
+      "i": 1,
+      "iv": "1m",
+      "stopYuzde": 0.02132723929555732,
+      "ucretOrani": 0.904,
+      "res": "TP",
+      "brutP1x": 1928,
+      "netP1x": -7112,
+      "sureS": 20.158
+     },
+     {
+      "i": 2,
+      "iv": "1m",
+      "stopYuzde": 0.04265447859111464,
+      "ucretOrani": 0.8247,
+      "res": "TP",
+      "brutP1x": 3516,
+      "netP1x": -4731,
+      "sureS": 406.664
+     },
+     {
+      "i": 3,
+      "iv": "1m",
+      "stopYuzde": 0.08530895718224739,
+      "ucretOrani": 0.7018,
+      "res": "TP",
+      "brutP1x": 5982,
+      "netP1x": -1036,
+      "sureS": 474.256
+     },
+     {
+      "i": 4,
+      "iv": "15m",
+      "stopYuzde": 0.10268354437586998,
+      "ucretOrani": 0.6617,
+      "res": "TP",
+      "brutP1x": 6788,
+      "netP1x": 171,
+      "sureS": 483.15
+     }
+    ],
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "void2",
+   "durum": "ACIK",
+   "karne": {
+    "n": 6,
+    "tp": 4,
+    "sl": 2,
+    "kayip": 3,
+    "brutP1x": 15256,
+    "ucretP1x": 48031,
+    "netP1x": -32775,
+    "ort": 0.8005166666666667,
+    "ort1m": 0.82828,
+    "n1m": 5,
+    "ort15m": 0.6617,
+    "n15m": 1,
+    "enDar": 0.904,
+    "enGenis": 0.6617,
+    "void": 2,
+    "turlar": [
+     {
+      "i": 1,
+      "iv": "1m",
+      "stopYuzde": 0.02132723929555732,
+      "ucretOrani": 0.904,
+      "res": "TP",
+      "brutP1x": 1928,
+      "netP1x": -7112,
+      "sureS": 20.158
+     },
+     {
+      "i": 2,
+      "iv": "1m",
+      "stopYuzde": 0.04265447859111464,
+      "ucretOrani": 0.8247,
+      "res": "TP",
+      "brutP1x": 3516,
+      "netP1x": -4731,
+      "sureS": 406.664
+     },
+     {
+      "i": 3,
+      "iv": "1m",
+      "stopYuzde": 0.08530895718224739,
+      "ucretOrani": 0.7018,
+      "res": "TP",
+      "brutP1x": 5982,
+      "netP1x": -1036,
+      "sureS": 474.256
+     },
+     {
+      "i": 4,
+      "iv": "15m",
+      "stopYuzde": 0.10268354437586998,
+      "ucretOrani": 0.6617,
+      "res": "TP",
+      "brutP1x": 6788,
+      "netP1x": 171,
+      "sureS": 483.15
+     },
+     {
+      "i": 5,
+      "iv": "1m",
+      "stopYuzde": 0.022893421565429336,
+      "ucretOrani": 0.8973,
+      "res": "SL",
+      "brutP1x": -1061,
+      "netP1x": -10034,
+      "sureS": 240.216
+     },
+     {
+      "i": 6,
+      "iv": "1m",
+      "stopYuzde": 0.04578684313085867,
+      "ucretOrani": 0.8136,
+      "res": "SL",
+      "brutP1x": -1897,
+      "netP1x": -10033,
+      "sureS": 247.505
+     }
+    ],
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "uzun",
+   "durum": "BITTI",
+   "karne": {
+    "n": 10,
+    "tp": 7,
+    "sl": 3,
+    "kayip": 4,
+    "brutP1x": 28631,
+    "ucretP1x": 76655,
+    "netP1x": -48024,
+    "ort": 0.76655,
+    "ort1m": 0.7927625,
+    "n1m": 8,
+    "ort15m": 0.6617,
+    "n15m": 2,
+    "enDar": 0.904,
+    "enGenis": 0.6108,
+    "void": 1,
+    "turlar": [
+     {
+      "i": 1,
+      "iv": "1m",
+      "stopYuzde": 0.02132723929555732,
+      "ucretOrani": 0.904,
+      "res": "TP",
+      "brutP1x": 1928,
+      "netP1x": -7112,
+      "sureS": 20.158
+     },
+     {
+      "i": 2,
+      "iv": "1m",
+      "stopYuzde": 0.04265447859111464,
+      "ucretOrani": 0.8247,
+      "res": "TP",
+      "brutP1x": 3516,
+      "netP1x": -4731,
+      "sureS": 406.664
+     },
+     {
+      "i": 3,
+      "iv": "1m",
+      "stopYuzde": 0.08530895718224739,
+      "ucretOrani": 0.7018,
+      "res": "TP",
+      "brutP1x": 5982,
+      "netP1x": -1036,
+      "sureS": 474.256
+     },
+     {
+      "i": 4,
+      "iv": "15m",
+      "stopYuzde": 0.10268354437586998,
+      "ucretOrani": 0.6617,
+      "res": "TP",
+      "brutP1x": 6788,
+      "netP1x": 171,
+      "sureS": 483.15
+     },
+     {
+      "i": 5,
+      "iv": "1m",
+      "stopYuzde": 0.022893421565429336,
+      "ucretOrani": 0.8973,
+      "res": "SL",
+      "brutP1x": -1061,
+      "netP1x": -10034,
+      "sureS": 240.216
+     },
+     {
+      "i": 6,
+      "iv": "1m",
+      "stopYuzde": 0.04578684313085867,
+      "ucretOrani": 0.8136,
+      "res": "SL",
+      "brutP1x": -1897,
+      "netP1x": -10033,
+      "sureS": 247.505
+     },
+     {
+      "i": 7,
+      "iv": "1m",
+      "stopYuzde": 0.09157368626171734,
+      "ucretOrani": 0.6859,
+      "res": "SL",
+      "brutP1x": -3147,
+      "netP1x": -10006,
+      "sureS": 3066.557
+     },
+     {
+      "i": 8,
+      "iv": "1m",
+      "stopYuzde": 0.12796343577336203,
+      "ucretOrani": 0.6108,
+      "res": "TP",
+      "brutP1x": 7806,
+      "netP1x": 1698,
+      "sureS": 1148.398
+     },
+     {
+      "i": 9,
+      "iv": "15m",
+      "stopYuzde": 0.10268354437586998,
+      "ucretOrani": 0.6617,
+      "res": "TP",
+      "brutP1x": 6788,
+      "netP1x": 171,
+      "sureS": 483.15
+     },
+     {
+      "i": 10,
+      "iv": "1m",
+      "stopYuzde": 0.02132723929555732,
+      "ucretOrani": 0.904,
+      "res": "TP",
+      "brutP1x": 1928,
+      "netP1x": -7112,
+      "sureS": 20.158
+     }
+    ],
+    "cumle": [
+     {
+      "anahtar": "ucretleEksi",
+      "degerler": {
+       "lost": {
+        "tur": "sayi",
+        "deger": 4,
+        "ondalik": 0
+       },
+       "tp": {
+        "tur": "sayi",
+        "deger": 7,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "netToplam",
+      "degerler": {
+       "net": {
+        "tur": "para",
+        "deger": -48024,
+        "ondalik": 2
+       },
+       "fee": {
+        "tur": "para",
+        "deger": -76655,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "ikiMum1m",
+      "degerler": {
+       "f1": {
+        "tur": "yuzde",
+        "deger": 79.27625,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "ikiMum15m",
+      "degerler": {
+       "f15": {
+        "tur": "yuzde",
+        "deger": 66.17,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "tpYok",
+   "durum": "BITTI",
+   "karne": {
+    "n": 10,
+    "tp": 0,
+    "sl": 10,
+    "kayip": 0,
+    "brutP1x": -21497,
+    "ucretP1x": 78638,
+    "netP1x": -100135,
+    "ort": 0.7863800000000001,
+    "ort1m": 0.7863800000000001,
+    "n1m": 10,
+    "ort15m": null,
+    "n15m": 0,
+    "enDar": 0.9257,
+    "enGenis": 0.5926,
+    "void": 0,
+    "turlar": [
+     {
+      "i": 1,
+      "iv": "1m",
+      "stopYuzde": 0.022893421565429336,
+      "ucretOrani": 0.8973,
+      "res": "SL",
+      "brutP1x": -1061,
+      "netP1x": -10034,
+      "sureS": 240.216
+     },
+     {
+      "i": 2,
+      "iv": "1m",
+      "stopYuzde": 0.04578684313085867,
+      "ucretOrani": 0.8136,
+      "res": "SL",
+      "brutP1x": -1897,
+      "netP1x": -10033,
+      "sureS": 247.505
+     },
+     {
+      "i": 3,
+      "iv": "1m",
+      "stopYuzde": 0.09157368626171734,
+      "ucretOrani": 0.6859,
+      "res": "SL",
+      "brutP1x": -3147,
+      "netP1x": -10006,
+      "sureS": 3066.557
+     },
+     {
+      "i": 4,
+      "iv": "1m",
+      "stopYuzde": 0.137360529392576,
+      "ucretOrani": 0.5926,
+      "res": "SL",
+      "brutP1x": -4078,
+      "netP1x": -10004,
+      "sureS": 3095.883
+     },
+     {
+      "i": 5,
+      "iv": "1m",
+      "stopYuzde": 0.016987712801311894,
+      "ucretOrani": 0.9217,
+      "res": "SL",
+      "brutP1x": -813,
+      "netP1x": -10030,
+      "sureS": 3.214
+     },
+     {
+      "i": 6,
+      "iv": "1m",
+      "stopYuzde": 0.06795085120524758,
+      "ucretOrani": 0.7463,
+      "res": "SL",
+      "brutP1x": -2540,
+      "netP1x": -10003,
+      "sureS": 895.144
+     },
+     {
+      "i": 7,
+      "iv": "1m",
+      "stopYuzde": 0.10192627680787136,
+      "ucretOrani": 0.6623,
+      "res": "SL",
+      "brutP1x": -3385,
+      "netP1x": -10008,
+      "sureS": 916.538
+     },
+     {
+      "i": 8,
+      "iv": "1m",
+      "stopYuzde": 0.016065500552633723,
+      "ucretOrani": 0.9257,
+      "res": "SL",
+      "brutP1x": -751,
+      "netP1x": -10008,
+      "sureS": 86.548
+     },
+     {
+      "i": 9,
+      "iv": "1m",
+      "stopYuzde": 0.03213100110526745,
+      "ucretOrani": 0.8616,
+      "res": "SL",
+      "brutP1x": -1384,
+      "netP1x": -10000,
+      "sureS": 141.53
+     },
+     {
+      "i": 10,
+      "iv": "1m",
+      "stopYuzde": 0.0642620022105349,
+      "ucretOrani": 0.7568,
+      "res": "SL",
+      "brutP1x": -2441,
+      "netP1x": -10009,
+      "sureS": 243.058
+     }
+    ],
+    "cumle": [
+     {
+      "anahtar": "tpYok",
+      "degerler": {
+       "n": {
+        "tur": "sayi",
+        "deger": 10,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "ikiUcret",
+      "degerler": {}
+     },
+     {
+      "anahtar": "netToplam",
+      "degerler": {
+       "net": {
+        "tur": "para",
+        "deger": -100135,
+        "ondalik": 2
+       },
+       "fee": {
+        "tur": "para",
+        "deger": -78638,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "tekMumOrt",
+      "degerler": {
+       "fr": {
+        "tur": "yuzde",
+        "deger": 78.638,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "enDar",
+      "degerler": {
+       "max": {
+        "tur": "yuzde",
+        "deger": 92.57,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "enGenis",
+      "degerler": {
+       "min": {
+        "tur": "yuzde",
+        "deger": 59.260000000000005,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "hepsiKarda",
+   "durum": "BITTI",
+   "karne": {
+    "n": 10,
+    "tp": 2,
+    "sl": 8,
+    "kayip": 0,
+    "brutP1x": -882,
+    "ucretP1x": 75899,
+    "netP1x": -76781,
+    "ort": 0.75899,
+    "ort1m": 0.75899,
+    "n1m": 10,
+    "ort15m": null,
+    "n15m": 0,
+    "enDar": 0.9217,
+    "enGenis": 0.5926,
+    "void": 0,
+    "turlar": [
+     {
+      "i": 1,
+      "iv": "1m",
+      "stopYuzde": 0.12796343577336203,
+      "ucretOrani": 0.6108,
+      "res": "TP",
+      "brutP1x": 7806,
+      "netP1x": 1698,
+      "sureS": 1148.398
+     },
+     {
+      "i": 2,
+      "iv": "1m",
+      "stopYuzde": 0.022893421565429336,
+      "ucretOrani": 0.8973,
+      "res": "SL",
+      "brutP1x": -1061,
+      "netP1x": -10034,
+      "sureS": 240.216
+     },
+     {
+      "i": 3,
+      "iv": "1m",
+      "stopYuzde": 0.04578684313085867,
+      "ucretOrani": 0.8136,
+      "res": "SL",
+      "brutP1x": -1897,
+      "netP1x": -10033,
+      "sureS": 247.505
+     },
+     {
+      "i": 4,
+      "iv": "1m",
+      "stopYuzde": 0.09157368626171734,
+      "ucretOrani": 0.6859,
+      "res": "SL",
+      "brutP1x": -3147,
+      "netP1x": -10006,
+      "sureS": 3066.557
+     },
+     {
+      "i": 5,
+      "iv": "1m",
+      "stopYuzde": 0.137360529392576,
+      "ucretOrani": 0.5926,
+      "res": "SL",
+      "brutP1x": -4078,
+      "netP1x": -10004,
+      "sureS": 3095.883
+     },
+     {
+      "i": 6,
+      "iv": "1m",
+      "stopYuzde": 0.016987712801311894,
+      "ucretOrani": 0.9217,
+      "res": "SL",
+      "brutP1x": -813,
+      "netP1x": -10030,
+      "sureS": 3.214
+     },
+     {
+      "i": 7,
+      "iv": "1m",
+      "stopYuzde": 0.06795085120524758,
+      "ucretOrani": 0.7463,
+      "res": "SL",
+      "brutP1x": -2540,
+      "netP1x": -10003,
+      "sureS": 895.144
+     },
+     {
+      "i": 8,
+      "iv": "1m",
+      "stopYuzde": 0.12796343577336203,
+      "ucretOrani": 0.6108,
+      "res": "TP",
+      "brutP1x": 7806,
+      "netP1x": 1698,
+      "sureS": 1148.398
+     },
+     {
+      "i": 9,
+      "iv": "1m",
+      "stopYuzde": 0.022893421565429336,
+      "ucretOrani": 0.8973,
+      "res": "SL",
+      "brutP1x": -1061,
+      "netP1x": -10034,
+      "sureS": 240.216
+     },
+     {
+      "i": 10,
+      "iv": "1m",
+      "stopYuzde": 0.04578684313085867,
+      "ucretOrani": 0.8136,
+      "res": "SL",
+      "brutP1x": -1897,
+      "netP1x": -10033,
+      "sureS": 247.505
+     }
+    ],
+    "cumle": [
+     {
+      "anahtar": "hepsiKarda",
+      "degerler": {
+       "tp": {
+        "tur": "sayi",
+        "deger": 2,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "netToplam",
+      "degerler": {
+       "net": {
+        "tur": "para",
+        "deger": -76781,
+        "ondalik": 2
+       },
+       "fee": {
+        "tur": "para",
+        "deger": -75899,
+        "ondalik": 2
+       }
+      }
+     },
+     {
+      "anahtar": "tekMumOrt",
+      "degerler": {
+       "fr": {
+        "tur": "yuzde",
+        "deger": 75.899,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "enDar",
+      "degerler": {
+       "max": {
+        "tur": "yuzde",
+        "deger": 92.17,
+        "ondalik": 0
+       }
+      }
+     },
+     {
+      "anahtar": "enGenis",
+      "degerler": {
+       "min": {
+        "tur": "yuzde",
+        "deger": 59.260000000000005,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  }
+ ]
+}

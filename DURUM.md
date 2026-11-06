@@ -1,3 +1,13 @@
+## 2026-11-06 · iOS sk-p11b — P11 «Fees inside R» tur defteri + karne + kart `mumSecimi` (I-P11b) · dal `sk-p11b` (sk ca16dc15; Server S-P11-2 92f35fc7) · orkestra 938ef051
+
+- **Kapsam (plan §3 I-P11b + 543 S1/S2/S3):** yeni `SKP11Karnesi` (saf `SKP11KarneSunum`, P11-SAF): defter 7 sütun (# · M · STOP · Ü÷R · ⇥ · BRÜT · NET, başlıklar Server kataloğundan) · TP HITS · LOST TO FEES · GROSS · FEE · %x (P06 rolü) · NET · 1M/15M ortalaması (oynanmayan mum «—») · «n rounds left» çoğulu + «VOID: n» · S2 bekleme satırı (P01 sözleri, `SKKarakterSatiri`) · S3 defter sefer sürerken `araKarne`'den. `SKKalipKarnesi` `case "P11"`, `SKKarne` çağrı eki (`hedefTur` · `bitenTur` · `p11Acik`). Kart `mumSecimi` satırı `sure`dan önce («10 ROUNDS · 1M OR 15M»; tanınmayan aralık «—», K8).
+- **İniş denetimi düzeltmeleri (DENETIM-INIS-IP11b, İNMEZ → bu tur):**
+  1. Açık tur satırı `tur.sira` DEĞİL, sunucunun kapanan sayısı n + 1 (VOID sıra harcar: `tur.service` `max + 1`; pilot :256 «tur numarasını harcamaz»). Defter tam `hedef` satır, asla fazlası; `azamiSatir` 100 · `gecenSaniye` üst sınırı · dev `i` süzülür.
+  2. `sk_p11_karne_guard` (D swiftc 106 vaka: Server fikstürüyle pilot kâhini EN 6 durum + TR elle 10 + bozuk alan + n + 1 + üst sınır · K kablo + gerekçeli aritmetik istisnaları (K5 `kalan = hedef − n` · açık sıra `k + 1` · geçen süre · oran → % · FEE → bps) + kart «10 × 15M» yok + K8 · S 20 anahtar + iki çoğul Server `_one/_other`la · R `p11Karne` alanları + `sira` kuralı) · mutasyon **31/31**.
+  3. Fikstür Server'ın GERÇEK çıktısı: `sk_p11_karne_fikstur_uret.sh` (Server `tests/sk/`e geçici kopya, DB'siz jest; `tpSlEki.karne` → `p11Karne` + `p11Cumleleri`, turlar motorla gerçek BTCUSDT vektöründen; açık tur `tpSlGorunurDurum`) → `sk_p11_karne_fikstur.json` → `SKP11GenislikFiksturu` (TASLAK kalktı; nöbet bayt eşitliğini ölçer).
+  4. 375 pt: `P11Genislik375Olcum` EN ✅ `kesik=0 olcekli=0` · TR ✅ `kesik=0 olcekli=2` (mini/402 bir satır %97–98) — TEST SUCCEEDED, hesapsız sim SK-hal-240-hesapsiz. Ölçüm kökü oturumsuz: `AppCoordinator` DEBUG `-sk_p11_375` (`SKOrsProbu` emsali); kabuk overlay'i hesapsız simde giriş ekranında, hesaplı SK-543'te canlı oturumla takılıyordu. Kareler `karne/p11-375/` (gitignored).
+- **Ölçülemedi / açık:** kart satırı parçası `yazi=0` (tek satır ölçeri saymadı; kare tek satır sığıyor gösteriyor) · açık turun STOP %'si «—» (Server `gorunurDurum.stopYuzde` yok → orkestra Server KUYRUK) · kare 1/4/5 canlı pencerede (KUYRUK).
+- NOBET_TABANI 539 → 540.
 ## 2026-11-06 · iOS sk-p11a-1 — P11 «Fees inside R» DTO + ayna + sözleşme probu (I-P11a-1) + kare 2 iskeleti (I-P11a) · dal `sk-p11a-1` (sk 9108c25a; Server S-P11-1 `sk-p11-1r` 5dddc7b0) · orkestra 938ef051
 
 - **I-P11a-1 (Server S-P11-1 541 `sk-p11-1` ile aynı saatte):**

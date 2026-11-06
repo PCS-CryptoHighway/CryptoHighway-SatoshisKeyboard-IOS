@@ -92,6 +92,15 @@ final class AppCoordinator: Coordinator {
         }
         #if DEBUG
         if SKOrsProbu.kur(window) { return }   // M2 I3-a: `-sk_ors` kare kökü (SKOrsPaneli.swift)
+        // I-P11b — `-sk_p11_375`: 375 pt sığma ölçümü oturumsuz kökte (yalıtım; fikstür, ağ/yazım/hesap yok). Kabuktaki
+        // overlay girişten sonra çizilir: hesapsız simde giriş ekranında, hesaplı simde canlı oturumla takılıyordu.
+        if SKP11GenislikOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP11GenislikOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // sk-bonjour — `-sk_kesif_probe`: sunucu keşfinin kare kanıtı (yalıtım;
         // oturum ve faz gözlemcisi kurulmaz, ölçüm `SKSunucuKesfiProbu`da).
         if SKSunucuKesfiProbuKapisi.acik {

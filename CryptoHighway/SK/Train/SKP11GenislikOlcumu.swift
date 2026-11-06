@@ -10,7 +10,7 @@
 //  Cihaz tablosu, yerleşim genişliği ve ölçüm döngüsünün kuralları P10'unkiyle AYNI (`SKP10GenislikOlcumu.cihazlar` ·
 //  `.genislik`); sonuç etiketi `p11.375.sonuc`, kareler `SK_KARE_DIZIN`e.
 //
-//  ⚠ WIP: fikstür TASLAK (`SKP11GenislikFiksturu`; S-P11-2 inince Server çıktısıyla yeniden üretilir).
+//  Fikstür Server S-P11-2 çıktısı (`SKP11GenislikFiksturu` ← `sk_p11_karne_fikstur.json`).
 //  Ağ yok, yazım yok, hesap yok. Release'te derlenmez.
 //
 
@@ -55,12 +55,15 @@ struct SKP11GenislikOlcumu: View {
                 SKP11Karnesi(karne: k, hedef: 10, seferAcik: false, bitenTur: 10, ucretOrani: 0.001))))
         }
         if let k = SKP10GenislikOlcumu.cozumle(SKP11GenislikFiksturu.karneAra) {
-            // Süren tur satırı (S1): 5. tur 1m, ÜCRET ÷ R %90, giriş 1 sa 2 dk önce (en uzun süre metni «1:02:00»).
-            // Sabit an: ImageRenderer tek kare çizer; saniyelik TimelineView ölçüm çiziminde kurulmaz (`sabitSimdiMs`).
-            let simdi = Date().timeIntervalSince1970 * 1000
-            let acik = SKP11KarneSunum.AcikTur(sira: 5, iv: "1m", ucretOrani: 0.9, girisMs: simdi - 3_720_000)
+            // Süren tur satırı (S1): Server'ın açık tur görünür durumu (`acikGorunur`: iv · ucretOrani · girisMs); defter
+            // 6 kapanan + 2 VOID → açık tur 7. satırda (n + 1). Sabit an = giriş + 1 sa 2 dk (en uzun süre metni «1:02:00»):
+            // ImageRenderer tek kare çizer; saniyelik TimelineView ölçüm çiziminde kurulmaz (`sabitSimdiMs`).
+            let g = SKP10GenislikOlcumu.cozumle(SKP11GenislikFiksturu.acikGorunur) ?? [:]
+            let giris = g["girisMs"]?.sayi ?? 0
+            let acik = SKP11KarneSunum.AcikTur(iv: g["iv"]?.metinDegeri, ucretOrani: g["ucretOrani"]?.sayi, girisMs: giris)
+            let simdi = giris + 3_720_000
             p.append(Parca(ad: "karneSuren", kap: .kart, gorunum: AnyView(
-                SKP11Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 4, acik: acik, ucretOrani: 0.001,
+                SKP11Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 6, acik: acik, ucretOrani: 0.001,
                               sabitSimdiMs: simdi))))
         }
         return p

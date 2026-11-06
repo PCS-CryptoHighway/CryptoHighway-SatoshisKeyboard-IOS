@@ -156,7 +156,7 @@ struct SKKarne: View {
     private var p11Acik: SKP11KarneSunum.AcikTur? {
         guard ders?.kart.id == "P11", let t = sefer.turlar.last(where: { $0.durum == .acik }) else { return nil }
         let g = t.gorunurDurum ?? [:]
-        return SKP11KarneSunum.AcikTur(sira: t.sira, iv: g["iv"]?.metinDegeri,
+        return SKP11KarneSunum.AcikTur(iv: g["iv"]?.metinDegeri,
                                        ucretOrani: g["ucretOrani"]?.sayi.flatMap { $0.isFinite ? $0 : nil },
                                        girisMs: g["girisMs"]?.sayi.flatMap { $0.isFinite ? $0 : nil })
     }

@@ -24,8 +24,8 @@
 //  ═══ SAF KATMAN ═══════════════════════════════════════════════════════════════════════════════════════════════════
 //  `P11-SAF:BAS … P11-SAF:SON` yalnız Foundation (`sk_p11_karne_guard` keser, swiftc probe ile derler).
 //
-//  Anahtarlar Server S-P11-1 kataloğundan (22e6b2be; ayna 547 14f1ff19). ⚠ Karne alanları plan §3 sözleşmesinden:
-//  S-P11-2 (`p11Karne`) inince gerçek fikstürle sınanır.
+//  Anahtarlar Server S-P11-1 kataloğundan (22e6b2be; ayna 547 ca16dc15). Karne alanları Server S-P11-2 `p11Karne`
+//  (92f35fc7) çıktısıyla birebir; fikstür `SKP11GenislikFiksturu` o çıktıdan üretilir.
 //
 
 import SwiftUI
@@ -63,8 +63,9 @@ enum SKP11KarneSunum {
     }
 
     /// Süren turun sunucu alanları (`tur.gorunurDurum`: `iv` · `ucretOrani` · `girisMs`; P11-PLAN §3 uçlar).
+    /// Satırı `tur.sira` DEĞİL (Server `sira = max+1`, VOID de sıra harcar — `tur.service.ts`); defterde yeri sunucunun
+    /// kapanan sayısı `n`in bir sonrası (`acikSirasi`, pilot «sıradaki kapanış satırı»; iniş denetimi I-P11b 1).
     struct AcikTur: Equatable {
-        let sira: Int
         let iv: String?
         let ucretOrani: Double?
         let girisMs: Double?
@@ -95,21 +96,34 @@ enum SKP11KarneSunum {
         let cogul: (_ anahtar: String, _ metinler: [String], _ n: Int) -> String
     }
 
-    /// Defterin satır sayısı = seferin hedefi (pilot `N`, ders sabiti `N` 10; sunucunun `hedefTur`u). Hedef yoksa
-    /// yalnız gelen satırlar.
+    /// Defterin satır sayısı = seferin hedefi (pilot `N`, ders sabiti `N` 10; sunucunun `hedefTur`u) — asla fazlası
+    /// değil. Hedef yoksa yalnız gelen satırlar (+ açık tur). Üst sınır `azamiSatir` (sunucudan aşırı değer gelirse
+    /// döngü/tuzak yok).
+    static let azamiSatir = 100
+
+    /// Açık turun defter sırası: sunucunun kapanan tur sayısı `n` + 1 (`n` yoksa gelen kapanış satırı sayısı).
+    /// Hedef varsa ve `n` + 1 hedefi aşıyorsa satır yok (`nil`).
+    static func acikSirasi(n: Double?, kapanan: Int, hedef: Int?) -> Int? {
+        let k = n.flatMap { $0 >= 0 && $0 == $0.rounded() && $0 < Double(azamiSatir) ? Int($0) : nil } ?? kapanan
+        let sira = k + 1
+        if let hedef, sira > min(hedef, azamiSatir) { return nil }
+        return sira <= azamiSatir ? sira : nil
+    }
+
     static func kare4(_ k: [String: SKHamJSON], hedef: Int?, acik: AcikTur?, ucretOrani: Double?, simdiMs: Double,
                       soz: Sozluk) -> Kare4 {
         let dil = soz.dil
         let n = sayi(k["n"])
         let turlar: [Int: [String: SKHamJSON]] = Dictionary((dizi(k["turlar"]) ?? []).compactMap { v -> (Int, [String: SKHamJSON])? in
             let z = nesne(v)
-            guard let i = sayi(z["i"]), i >= 1, i == i.rounded() else { return nil }
+            guard let i = sayi(z["i"]), i >= 1, i <= Double(azamiSatir), i == i.rounded() else { return nil }
             return (Int(i), z)
         }, uniquingKeysWith: { a, _ in a })
-        let satirSayisi = max(hedef ?? 0, turlar.keys.max() ?? 0, acik?.sira ?? 0)
+        let acikSira = acik == nil ? nil : acikSirasi(n: n, kapanan: turlar.count, hedef: hedef)
+        let satirSayisi = hedef.map { min(max($0, 0), azamiSatir) } ?? max(turlar.keys.max() ?? 0, acikSira ?? 0)
         let defter: [DefterSatiri] = satirSayisi > 0 ? (1...satirSayisi).map { i in
             if let z = turlar[i] { return kapananSatir(i, z, dil: dil) }
-            if let a = acik, a.sira == i { return acikSatir(a, simdiMs: simdiMs, soz: soz) }
+            if let a = acik, acikSira == i { return acikSatir(a, sira: i, simdiMs: simdiMs, soz: soz) }
             return DefterSatiri(hucreler: [Hucre(metin: tam(Double(i), dil), rol: .soluk)] + Array(repeating: bos, count: 6), acik: false)
         } : []
         let rozet: String = n.map { x in hedef.map { tam(x, dil) + " / " + tam(Double($0), dil) } ?? tam(x, dil) } ?? "—"
@@ -161,11 +175,11 @@ enum SKP11KarneSunum {
     /// Pilot :662 süren tur: # · MUM · STOP · Ü÷R · `…` (veri) · `open` (veri) · geçen süre (soluk).
     /// STOP %: sunucunun görünür durumunda alan yok (P11-PLAN §3 `gorunurDurum` = P01 alanları + `iv` + `ucretOrani`) →
     /// «—» (istemci `giris`/`sl`den yüzde türetmez, T1). Açık soru: Server `gorunurDurum.stopYuzde`.
-    private static func acikSatir(_ a: AcikTur, simdiMs: Double, soz: Sozluk) -> DefterSatiri {
+    private static func acikSatir(_ a: AcikTur, sira: Int, simdiMs: Double, soz: Sozluk) -> DefterSatiri {
         let dil = soz.dil
         let sure = a.girisMs.map { SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs))) } ?? "—"
         return DefterSatiri(hucreler: [
-            Hucre(metin: tam(Double(a.sira), dil), rol: .soluk),
+            Hucre(metin: tam(Double(sira), dil), rol: .soluk),
             a.iv.map { Hucre(metin: SKTrainZaman.aralik($0, dil: dil), rol: .metin) } ?? bos,
             bos,
             hucre(a.ucretOrani, .vurgu) { oran($0, dil) },
@@ -180,7 +194,9 @@ enum SKP11KarneSunum {
     private static func altSatir(n: Double?, hedef: Int?, void: Double?, soz: Sozluk) -> String? {
         let dil = soz.dil
         var parca: [String] = []
-        if let hedef, let n, n < Double(hedef) {
+        // HESAP İSTİSNASI (gerekçeli, `sk_p11_karne_guard` K5): `kalan = hedef − n` — pilot `N-n` aynen; Server
+        // `p11Karne`'de «kalan» alanı yok, iki sunucu sayısının farkı yalnız sözün sayısıdır (karar/puan değil).
+        if let hedef, let n, n >= 0, n < Double(hedef) {
             let kalan = Double(hedef) - n
             parca.append(soz.cogul("sk.train.p11.kalan", [tam(kalan, dil)], Int(kalan)))
         }
@@ -219,8 +235,11 @@ enum SKP11KarneSunum {
     static func tam(_ x: Double, _ dil: SKParaDili) -> String { SKSayi.sayi(x, hane: 0, dil: dil) }
 
     /// Geçen süre (sn, aşağı yuvarlanır; negatif 0) — `SKP01Sunum.gecenSaniye` ile aynı kural (pilot `mmss` `floor`).
+    /// Üst sınır `azamiSure` (sunucudan aşırı giriş anı gelirse `Int` tuzağı yok; ~31 yıl).
+    static let azamiSure: Double = 1_000_000_000
+
     static func gecenSaniye(girisMs: Double, simdiMs: Double) -> Int {
-        let s = (simdiMs - girisMs) / 1000
+        let s = min((simdiMs - girisMs) / 1000, azamiSure)
         guard s.isFinite, s > 0 else { return 0 }
         return Int(s.rounded(.down))
     }
