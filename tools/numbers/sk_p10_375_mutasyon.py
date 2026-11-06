@@ -54,6 +54,8 @@ MUTANTLAR = [
     ("M9 Normalize ölçüm boyutu Release'e sızar", "K", NORM, "    #if DEBUG\n        if let o = olcumBoyutu { return o }\n        #endif",
      "        if let o = olcumBoyutu { return o }"),
     ("M10 kök kaplaması DEBUG dışı", "K", KOKK, "        #if DEBUG\n        // K4 375 pt ölçümü", "        // K4 375 pt ölçümü"),
+    ("M19 parça ideal yükseklikte değil (renderer sıkıştırır)", "K", OLCUM,
+     ".frame(width: w)\n                    .fixedSize(horizontal: false, vertical: true)\n", ".frame(width: w)\n"),
     ("M11 tek cihaz (SE yok)", "K", OLCUM, 'Cihaz(ad: "se", alan: CGSize(width: 375, height: 647))', 'Cihaz(ad: "se", alan: CGSize(width: 393, height: 647))'),
     ("M12 KESİK eşiği 0,5", "K", OLCUM, "let k = kayitlar.filter { $0.olcek < Double(SKMetinSozlesmesi.asgariOlcek) }.count",
      "let k = kayitlar.filter { $0.olcek < 0.5 }.count"),

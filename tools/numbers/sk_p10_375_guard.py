@@ -181,6 +181,8 @@ def kablo(h: list[str]) -> None:
         h.append("K ölçüm `-sk_p10_375` argümanına bağlı değil")
     if "ImageRenderer(content:" not in olcum or "Normalize.olcumBoyutu = c.alan" not in olcum:
         h.append("K ölçüm ImageRenderer + 375 pt ölçeğiyle çizmiyor")
+    if ".frame(width: w)\n                    .fixedSize(horizontal: false, vertical: true)" not in olcum:
+        h.append("K ölçüm parçayı uygulamadaki ScrollView gibi ideal yükseklikte çizmiyor (renderer yüksekliği sıkıştırır → sahte kesik)")
     if 'CGSize(width: 375, height: 728)' not in olcum or 'CGSize(width: 375, height: 647)' not in olcum:
         h.append("K ölçüm iki 375 pt cihazını (mini · SE) kapsamıyor")
     if "let k = kayitlar.filter { $0.olcek < Double(SKMetinSozlesmesi.asgariOlcek) }.count" not in olcum:

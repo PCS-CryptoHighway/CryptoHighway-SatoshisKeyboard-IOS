@@ -1,3 +1,11 @@
+## 2026-11-06 · iOS sk-p10-375-olcum — 375 ölçümünün «karneUzun» kırmızısı ölçüm aletinden · dal `sk-p10-375-olcum` (sk b5523425) · orkestra 938ef051
+
+- **Bulgu (549 `P10Genislik375Olcum`):** karneUzun 9–10 tek satır yazı %73–74; 549 teşhisi «VOID rozeti satırı sıkıştırıyor», orkestra işi «rozeti değer sütununa al».
+- **Ölçümle kök (sim SK-546, kendi misafiri):** (1) rozet değer sütununa alındı → kesik değişmedi. (2) Ölçüm kaydına yazının kimliği eklendi (geçici, atıldı): kesilenler defterin BÜTÜN satırları + HIT RATE/AVERAGE GAP, hepsi tam %75 — tek tek yazı sığmaması değil, bölümün TOPTAN küçülmesi. (3) VOID dipnotunun `.fixedSize(vertical)`ı kaldırılınca EN geçti, TR/SE yine 10 kesik. (4) **Kesin deney:** ImageRenderer parçayı ideal yükseklikte çizince (uygulamada karne `SKDersOynatici.kaydirma` ScrollView'ında: yükseklik önerisi yok) **değiştirilmemiş eski karne** (rozet + `fixedSize` dâhil) EN/TR · mini/SE/402 **kesik 0 · ölçekli 0 · %100**. Yani uygulamada rol ihlali YOK; renderer yüksekliği sıkıştırıyor, VStack küçülebilen (ölçek sözleşmeli) tek satır yazıları tabana indiriyordu.
+- **Düzeltme (yalnız DEBUG ölçüm):** `SKP10GenislikOlcumu` parçayı `.fixedSize(horizontal: false, vertical: true)` ile çizer (ScrollView eşi). Ürün kodu değişmedi. Rozet/`fixedSize` deneyleri `sk-p10-defter-satiri` dalında (15e49be9 wip) kayıtta, inmez.
+- **Nöbet `sk_p10_375_guard` K:** parça ideal yükseklikte çizilir; mutasyon M19 (23/23).
+- **Kanıt:** UI testi `P10Genislik375Olcum` EN ✅ (kesik 0, ölçekli 2) · TR ✅ (kesik 0) — TEST SUCCEEDED · Debug `BUILD SUCCEEDED` · tam süit **✅ 536 NÖBET, KIRMIZI YOK**. Push yok.
+
 ## 2026-11-06 · iOS sk-k31-acik-tema — K31 kapalı tuş açık temalarda (Simple · Focus) · dal `sk-k31-acik-tema` (sk **81cdf982** üstüne) · orkestra 938ef051
 
 - **Ne:** tuş vitrini tema parametresi aldı: `-sk_tema <ad>` (TemaYonetici argüman alanı, kalıcı yazım yok); kare adı `tus-<tema>-<yer>.png`, renk şeması temanın (`SKTema.renkSemasi`). UI testi `TusVitriniKare` + `testTusVitriniSimple` · `testTusVitriniFocus` (tema uygulandı iddiası). 16 × 3 tema = 48 kare `karne/tus-vitrini-k31/` (gitignored).

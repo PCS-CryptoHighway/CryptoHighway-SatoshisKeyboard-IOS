@@ -137,8 +137,12 @@ struct SKP10GenislikOlcumu: View {
             for parca in parcalar(dil: dil) {
                 let w = genislik(parca.kap, cihaz: c.alan.width)
                 SKTekSatirOlcumu.basla()
+                // Parçalar uygulamada `ScrollView` içinde (oynatıcı `kaydirma`): yükseklik önerisi yok, ideal boy. Dikey
+                // sabitleme olmadan ImageRenderer yüksekliği sıkıştırabiliyor; VStack küçülebilen tek satır yazıları (ölçek
+                // sözleşmesi) %76 tabanına indiriyordu — uygulamada olmayan «kesik» (karneUzun SE/TR: kesik 10 → 0).
                 let r = ImageRenderer(content: parca.gorunum
                     .frame(width: w)
+                    .fixedSize(horizontal: false, vertical: true)
                     .background(Color.rdlZemin)
                     .environment(\.colorScheme, .dark))
                 r.proposedSize = ProposedViewSize(width: w, height: nil)
