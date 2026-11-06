@@ -84,10 +84,10 @@ MUTANTLAR = [
     ("M26 başlık sembolü eski dizeden", "K", O, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)",
      "Self.canliSembol(tur: durum.guncelTur.map { _ in nil }, ders: durum.ders)"),
     # P10 KUYRUK K19 — tahmin sürgüsünün VoiceOver adı/değeri.
-    ("M27 sürgü «LEVERAGE» der", "K", P, "erisimEtiketi: etiket, erisimDegeri: deger,",
+    ("M42 sürgü «LEVERAGE» der", "K", P, "erisimEtiketi: etiket, erisimDegeri: deger,",
      'erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac"), erisimDegeri: deger,'),
-    ("M28 dokunulmadan «0» der", "K", P, "erisimEtiketi: etiket, erisimDegeri: deger,", 'erisimEtiketi: etiket, erisimDegeri: String(adim ?? 0),'),
-    ("M29 değer ekrandakinden ayrı biçim", "K", P, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)",
+    ("M43 dokunulmadan «0» der", "K", P, "erisimEtiketi: etiket, erisimDegeri: deger,", 'erisimEtiketi: etiket, erisimDegeri: String(adim ?? 0),'),
+    ("M44 değer ekrandakinden ayrı biçim", "K", P, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)",
      "let deger = adim.map { String(Double($0) * step) } ?? \"—\""),
 ]
 
