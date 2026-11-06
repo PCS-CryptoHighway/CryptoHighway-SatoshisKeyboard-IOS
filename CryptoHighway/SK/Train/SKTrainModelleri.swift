@@ -325,6 +325,9 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     let p05Olcer: [SKTrainP05OlcerSatiri]?
     /// R3 (g) · KARAR 146 · Server 542: P03 izleme ızgarası (sembol başına aralık · uzaklık · hal). Aynı `nil` kuralı.
     let p03Izleme: [SKTrainP03IzlemeSatiri]?
+    /// S-P15-1 · I-P15a-1: P15 sıkışma nöbeti (aralıklar + son zorunlu emirler + bu mum + açık çağrının canlı rozeti).
+    /// Aynı `nil` kuralı (yalnız açık P15 seferi; taze perp fiyatı ya da aralık yoksa OFFLINE).
+    let p15Izleme: SKTrainP15Izleme?
     let odul: SKTrainOdulDTO?
 }
 
@@ -1904,6 +1907,274 @@ enum SKTrainIkiliIstek {
     /// `POST /sefer/:id/tur` `karar` gövdesi (`kalip: ikili`). `pencereMs` önizlemenin penceresi (aynen geri gider).
     static func kilitKarari(a: String, b: String, pencereMs: Double, tahminAdim: Int) -> [String: SKHamJSON] {
         ["a": .metin(coin(a)), "b": .metin(coin(b)), "pencereMs": .sayi(pencereMs), "tahminAdim": .sayi(Double(tahminAdim))]
+    }
+}
+
+// MARK: - sikisma (P15) · I-P15a-1 ← Server S-P15-1 · S-P15-1m (e7bd0c42, Onay 227)
+
+/// P15 akış sınıfı (Server `AKIS_SINIFLARI`, pilot `flowClass`): on ZORUNLU AKIŞ · off AKIŞ YOK · part KISMEN ÖLÇÜLDÜ.
+/// Sınıfı YALNIZ sunucu koyar (sayılarla tutarlılığı Server Zod'u sınar); istemci hesaplamaz. Sözü `train:p15.akis.<kod>`.
+enum SKTrainAkisSinifi: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case on, off, part
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainAkisSinifi] { [.on, .off, .part] }
+}
+
+/// P15 seçimi (Server `SIKISMA_SON_SECIMLERI`): GİT · TERS · GEÇ; seçimsiz kapanan çağrı `YOK` (yalnız sunucu yazar).
+enum SKTrainSikismaSecimi: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case GIT, TERS, GEC, YOK
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainSikismaSecimi] { [.GIT, .TERS, .GEC, .YOK] }
+}
+
+/// Zorla kapanan taraf (`P15SonEmirSemasi.taraf`, pilot «short çıktı / long çıktı»).
+enum SKTrainZorlaTaraf: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case short, long
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainZorlaTaraf] { [.short, .long] }
+}
+
+/// `SikismaSonucSemasi.sonucTuru` — kırılım tuttu · geri döndü.
+enum SKTrainSikismaSonucTuru: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case tuttu, geriDondu
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainSikismaSonucTuru] { [.tuttu, .geriDondu] }
+}
+
+/// Ham JSON dalını aynı ağaçla `Decodable` tipe çözer (gorunurDurum · sonuc · karne ham gelir); şekil tutmazsa `nil`.
+private func skP15Coz<T: Decodable>(_ h: SKHamJSON?) -> T? {
+    guard let h, case .nesne = h, let veri = try? JSONEncoder().encode(h) else { return nil }
+    return try? JSONDecoder().decode(T.self, from: veri)
+}
+
+/// `AkisRozetiSemasi` (S-P15-1) — zorunlu akış rozeti; toplamlar ALT SINIR. Okuma yok/hata → `part`, dört sayı `nil`,
+/// `kismi` true. `$` alanları (`sikisan$` · `karsi$`) Swift'te `…Usd` (T9 eşlemesi `$` → `Usd`); USD tutarı sunucunun.
+struct SKTrainAkisRozeti: Decodable, Equatable {
+    let sinif: SKTrainAkisSinifi
+    let sikisanUsd: Double?
+    let karsiUsd: Double?
+    let nSikisan: Int?
+    let nKarsi: Int?
+    let kismi: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case sinif, nSikisan, nKarsi, kismi
+        case sikisanUsd = "sikisan$"
+        case karsiUsd = "karsi$"
+    }
+}
+
+/// `AkisKapsamSemasi` — akış dinleyicisinin kapsamı (TAM · ALT SINIR / KISMİ · ALT SINIR); `kapsamBas` dinlemenin
+/// başladığı an (ms). Okunamazsa üst alan `nil` («—»).
+struct SKTrainAkisKapsami: Decodable, Equatable {
+    let tam: Bool
+    let kapsamBas: Int?
+}
+
+/// `P15SonEmirSemasi` — son zorunlu emir (zorla kapanan TARAF, emrin USD'si, borsa zamanı).
+struct SKTrainP15SonEmir: Decodable, Equatable {
+    let sembol: String
+    let taraf: SKTrainZorlaTaraf
+    let usd: Double
+    let zamanMs: Int
+}
+
+/// `P15BuMumSemasi` — açık 15m mumun açılışından beri zorla çıkan short/long (alt sınır) + alıcı taker payı (0…1;
+/// hacim 0 ya da okuma yok → `nil` «—»). `short$` · `long$` Swift'te `shortUsd` · `longUsd`.
+struct SKTrainP15BuMum: Decodable, Equatable {
+    let sembol: String
+    let mumMs: Int
+    let shortUsd: Double?
+    let longUsd: Double?
+    let nShort: Int?
+    let nLong: Int?
+    let kismi: Bool
+    let takerPayi: Double?
+
+    private enum CodingKeys: String, CodingKey {
+        case sembol, mumMs, nShort, nLong, kismi, takerPayi
+        case shortUsd = "short$"
+        case longUsd = "long$"
+    }
+}
+
+/// `P15IzlemeSemasi` (S-P15-1) — `SeferDto.p15Izleme`, sikisma nöbeti. Satırlar P03 ızgarasıyla AYNI şema
+/// (`SKTrainP03IzlemeSatiri`, ortak parça); `sonEmirler` en yeni önce ≤ 4; `cagriRozeti` yalnız karar bekleyen çağrıda
+/// (seçimden sonra rozet `gorunurDurum.akis`ta donar). Çağrı `turId` ile değil `sembol` + `kirilimMumMs` ile tanınır.
+struct SKTrainP15Izleme: Decodable, Equatable {
+    struct CagriRozeti: Decodable, Equatable {
+        let sembol: String
+        let kirilimMumMs: Int
+        /// Kırılım yönü: 1 yukarı · -1 aşağı.
+        let yon: Int
+        let akis: SKTrainAkisRozeti
+        let takerPayi: Double?
+    }
+
+    let satirlar: [SKTrainP03IzlemeSatiri]
+    let akisKapsam: SKTrainAkisKapsami?
+    let sonEmirler: [SKTrainP15SonEmir]
+    let buMum: [SKTrainP15BuMum]
+    let cagriRozeti: CagriRozeti?
+}
+
+/// `SikismaOnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, kalıp sikisma) — akış dinleyicisinin kapsamı.
+struct SKTrainSikismaOnizlemeDTO: Decodable, Equatable {
+    let kalip: String
+    let akisKapsam: SKTrainAkisKapsami?
+}
+
+/// `SikismaGorunurDurumSemasi` (S-P15-1) — `TurDto.gorunurDurum`, kalıp sikisma. `akis`/`takerPayi` seçimde DONAR (açıkken
+/// canlı rozet `SKTrainP15Izleme.cagriRozeti`nde); `turYeri` P03 kuralı (seçimsizde `nil`). Ham JSON'dan `init?`.
+struct SKTrainSikismaGorunurDurumu: Decodable, Equatable {
+    let secim: SKTrainSikismaSecimi?
+    let sonKararMs: Int
+    let puanlanan: Int
+    let puanMumu: Int
+    let akis: SKTrainAkisRozeti?
+    let takerPayi: Double?
+    let turYeri: SKTrainTurYeri?
+
+    private enum CodingKeys: String, CodingKey {
+        case secim, sonKararMs, puanlanan, puanMumu, akis, takerPayi, turYeri
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        secim = try c.decodeIfPresent(SKTrainSikismaSecimi.self, forKey: .secim)
+        sonKararMs = try c.decode(Int.self, forKey: .sonKararMs)
+        puanlanan = try c.decode(Int.self, forKey: .puanlanan)
+        puanMumu = try c.decode(Int.self, forKey: .puanMumu)
+        akis = try c.decodeIfPresent(SKTrainAkisRozeti.self, forKey: .akis)
+        takerPayi = try c.decodeIfPresent(Double.self, forKey: .takerPayi)
+        turYeri = SKTrainTurYeri(try c.decodeIfPresent(SKHamJSON.self, forKey: .turYeri))
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let d: SKTrainSikismaGorunurDurumu = skP15Coz(h) else { return nil }
+        self = d
+    }
+}
+
+/// `SikismaSonucSemasi` (S-P15-1) — `TurDto.sonuc`, kalıp sikisma (M. kapanış). `giris` `nil` = işlem yok (GEÇ / seçimsiz)
+/// → `brutP1x`/`netP1x` `nil`, ücretler 0. `yon` kırılım yönü (TERS'te pozisyon tersi). Sayılar sunucunun (KARAR 61).
+struct SKTrainSikismaSonucu: Decodable, Equatable {
+    let sonucTuru: SKTrainSikismaSonucTuru
+    let sayilir: Bool
+    let secim: SKTrainSikismaSecimi
+    let yon: Int
+    let seviye: Double
+    let ust: Double
+    let alt: Double
+    let kirilimFiyati: Double
+    let acildiMs: Int
+    let sonKararMs: Int
+    let secimMs: Int?
+    let giris: Double?
+    let cikis: Double
+    let cikisMumMs: Int
+    let tuttu: Bool
+    let islem: Bool
+    let brutP1x: Int?
+    let ucretGirisP1x: Int
+    let ucretCikisP1x: Int
+    let netP1x: Int?
+    let basaBasYuzdesi: Double
+    let akis: SKTrainAkisRozeti?
+    let takerPayi: Double?
+    let kaynakIzi: String
+
+    init?(_ h: SKHamJSON?) {
+        guard let s: SKTrainSikismaSonucu = skP15Coz(h) else { return nil }
+        self = s
+    }
+}
+
+/// `SikismaKarnesiSemasi` (S-P15-1) — `SeferDto.karne` / `araKarne`, kalıp sikisma (pilot kare 4 iki tablo + kare 5).
+/// `akis` akış sınıfına göre (N · TUT · DÖN), `secim` seçime göre (N · NET; işlem yoksa `nil`); toplamlar sunucunun.
+/// `cumle` sefer sürerken `nil`; `puan` her zaman null (KARAR 32 a/148) — alan taşınır, değer okunmaz.
+struct SKTrainSikismaKarnesi: Decodable, Equatable {
+    struct Sayim: Decodable, Equatable {
+        let n: Int
+        let tuttu: Int
+        let geriDondu: Int
+    }
+    struct Akis: Decodable, Equatable {
+        let on: Sayim
+        let off: Sayim
+        let part: Sayim
+    }
+    struct SecimSatiri: Decodable, Equatable {
+        let n: Int
+        let netP1x: Int?
+    }
+    struct Secim: Decodable, Equatable {
+        let GIT: SecimSatiri
+        let TERS: SecimSatiri
+        let GEC: SecimSatiri
+        let YOK: SecimSatiri
+    }
+    struct VoidSatiri: Decodable, Equatable {
+        let n: Int
+        let ucretP1x: Int
+    }
+
+    let akis: Akis
+    let secim: Secim
+    let kirilim: Int
+    let tuttu: Int
+    let geriDondu: Int
+    let brutP1x: Int
+    let ucretP1x: Int
+    let netP1x: Int
+    let void: VoidSatiri
+    let cumle: [SKCumleSatiri]?
+    /// Server `z.null()`: her zaman `nil`; P15 karnesi puan taşımaz.
+    let puan: SKHamJSON?
+
+    private enum CodingKeys: String, CodingKey {
+        case akis, secim, kirilim, tuttu, geriDondu, brutP1x, ucretP1x, netP1x, void, cumle, puan
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        akis = try c.decode(Akis.self, forKey: .akis)
+        secim = try c.decode(Secim.self, forKey: .secim)
+        kirilim = try c.decode(Int.self, forKey: .kirilim)
+        tuttu = try c.decode(Int.self, forKey: .tuttu)
+        geriDondu = try c.decode(Int.self, forKey: .geriDondu)
+        brutP1x = try c.decode(Int.self, forKey: .brutP1x)
+        ucretP1x = try c.decode(Int.self, forKey: .ucretP1x)
+        netP1x = try c.decode(Int.self, forKey: .netP1x)
+        void = try c.decode(VoidSatiri.self, forKey: .void)
+        // Bir cümle satırı çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
+        if let ham = try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle) {
+            let satirlar = ham.compactMap(SKCumleSatiri.init)
+            cumle = satirlar.count == ham.count ? satirlar : nil
+        } else {
+            cumle = nil
+        }
+        puan = nil
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let k: SKTrainSikismaKarnesi = skP15Coz(h) else { return nil }
+        self = k
+    }
+}
+
+/// P15 isteklerinin TEK kurucusu (`SikismaKarariSemasi`, `.strict()`): gövde YALNIZ `secim` taşır — `akis` / `takerPayi`
+/// rozetini yalnız sunucu yazar (sözleşme probu bunu Server Zod'una karşı sınar). `YOK` gönderilemez (sunucunun).
+enum SKTrainSikismaIstek {
+    static func karar(_ secim: SKTrainSikismaSecimi) -> [String: SKHamJSON]? {
+        switch secim {
+        case .GIT, .TERS, .GEC: return ["secim": .metin(secim.rawValue)]
+        case .YOK, .bilinmeyen: return nil
+        }
     }
 }
 

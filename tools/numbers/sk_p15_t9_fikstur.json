@@ -1,0 +1,46 @@
+{
+  "_not": "I-P15a-1 · P15 sözleşme fikstürü — Server S-P15-1m e7bd0c42 şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p15_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir.",
+  "izleme": [
+    {
+      "ad": "dolu-cagri",
+      "yanit": {
+        "satirlar": [
+          {"sembol": "BTCUSDT", "ust": 98120.5, "alt": 97210.1, "fiyat": 98410.2, "yukariUzaklik": {"yuzde": -0.295, "fiyat": -289.7}, "asagiUzaklik": {"yuzde": 1.234, "fiyat": 1200.1}, "hal": "kirilim", "disariYon": 1, "puanlanan": null, "puanMumu": 5, "olayMumuMs": 1762470000000},
+          {"sembol": "ETHUSDT", "ust": 3480.12, "alt": 3402.5, "fiyat": 3440.07, "yukariUzaklik": {"yuzde": 1.164, "fiyat": 40.05}, "asagiUzaklik": {"yuzde": 1.091, "fiyat": 37.57}, "hal": "izliyor", "disariYon": null, "puanlanan": null, "puanMumu": 5, "olayMumuMs": null}
+        ],
+        "akisKapsam": {"tam": false, "kapsamBas": 1762469100000},
+        "sonEmirler": [
+          {"sembol": "BTCUSDT", "taraf": "short", "usd": 182400.25, "zamanMs": 1762470123000},
+          {"sembol": "BTCUSDT", "taraf": "short", "usd": 96012.5, "zamanMs": 1762470101000},
+          {"sembol": "ETHUSDT", "taraf": "long", "usd": 12011, "zamanMs": 1762469988000}
+        ],
+        "buMum": [
+          {"sembol": "BTCUSDT", "mumMs": 1762470000000, "short$": 412000.5, "long$": 38000, "nShort": 14, "nLong": 2, "kismi": false, "takerPayi": 0.6125},
+          {"sembol": "ETHUSDT", "mumMs": 1762470000000, "short$": null, "long$": null, "nShort": null, "nLong": null, "kismi": true, "takerPayi": null}
+        ],
+        "cagriRozeti": {"sembol": "BTCUSDT", "kirilimMumMs": 1762470000000, "yon": 1, "akis": {"sinif": "on", "sikisan$": 412000.5, "karsi$": 38000, "nSikisan": 14, "nKarsi": 2, "kismi": false}, "takerPayi": 0.6125}
+      }
+    },
+    {
+      "ad": "cagrisiz-bos",
+      "yanit": {"satirlar": [], "akisKapsam": null, "sonEmirler": [], "buMum": [], "cagriRozeti": null}
+    }
+  ],
+  "gorunurDurum": [
+    {"ad": "acik", "yanit": {"secim": null, "sonKararMs": 1762470900000, "puanlanan": 0, "puanMumu": 5, "akis": null, "takerPayi": null, "turYeri": null}},
+    {"ad": "secildi", "yanit": {"secim": "TERS", "sonKararMs": 1762470900000, "puanlanan": 2, "puanMumu": 5, "akis": {"sinif": "off", "sikisan$": 0, "karsi$": 120.5, "nSikisan": 0, "nKarsi": 1, "kismi": false}, "takerPayi": 0.4, "turYeri": {"turNo": 1, "yer": 3}}},
+    {"ad": "okumasiz", "yanit": {"secim": "GEC", "sonKararMs": 1762470900000, "puanlanan": 5, "puanMumu": 5, "akis": {"sinif": "part", "sikisan$": null, "karsi$": null, "nSikisan": null, "nKarsi": null, "kismi": true}, "takerPayi": null, "turYeri": {"turNo": 2, "yer": 1}}}
+  ],
+  "sonuc": [
+    {"ad": "git-tuttu", "yanit": {"sonucTuru": "tuttu", "sayilir": true, "secim": "GIT", "yon": 1, "seviye": 98120.5, "ust": 98120.5, "alt": 97210.1, "kirilimFiyati": 98201.3, "acildiMs": 1762470000000, "sonKararMs": 1762470900000, "secimMs": 1762470123500, "giris": 98250.1, "cikis": 98990.4, "cikisMumMs": 1762474500000, "tuttu": true, "islem": true, "brutP1x": 7535, "ucretGirisP1x": 50, "ucretCikisP1x": 51, "netP1x": 7434, "basaBasYuzdesi": 0.1, "akis": {"sinif": "on", "sikisan$": 412000.5, "karsi$": 38000, "nSikisan": 14, "nKarsi": 2, "kismi": false}, "takerPayi": 0.6125, "kaynakIzi": "A1B2C3D4"}},
+    {"ad": "yok-geriDondu", "yanit": {"sonucTuru": "geriDondu", "sayilir": true, "secim": "YOK", "yon": -1, "seviye": 3402.5, "ust": 3480.12, "alt": 3402.5, "kirilimFiyati": 3398.0, "acildiMs": 1762470000000, "sonKararMs": 1762470900000, "secimMs": null, "giris": null, "cikis": 3441.2, "cikisMumMs": 1762474500000, "tuttu": false, "islem": false, "brutP1x": null, "ucretGirisP1x": 0, "ucretCikisP1x": 0, "netP1x": null, "basaBasYuzdesi": 0.1, "akis": null, "takerPayi": null, "kaynakIzi": "ZZ990011"}}
+  ],
+  "karne": [
+    {"ad": "ara", "yanit": {"akis": {"on": {"n": 2, "tuttu": 1, "geriDondu": 1}, "off": {"n": 1, "tuttu": 0, "geriDondu": 1}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 1, "netP1x": 7434}, "TERS": {"n": 1, "netP1x": -1210}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 3, "tuttu": 1, "geriDondu": 2, "brutP1x": 6426, "ucretP1x": 202, "netP1x": 6224, "void": {"n": 1, "ucretP1x": 50}, "cumle": null, "puan": null}},
+    {"ad": "bitti", "yanit": {"akis": {"on": {"n": 3, "tuttu": 2, "geriDondu": 1}, "off": {"n": 2, "tuttu": 0, "geriDondu": 2}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 2, "netP1x": 9000}, "TERS": {"n": 2, "netP1x": 300}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 5, "tuttu": 2, "geriDondu": 3, "brutP1x": 9700, "ucretP1x": 400, "netP1x": 9300, "void": {"n": 0, "ucretP1x": 0}, "cumle": [{"anahtar": "train:p15.karakter.bekliyor", "degerler": {"n": {"tur": "sayi", "deger": 5, "ondalik": 0}}}], "puan": null}}
+  ],
+  "onizleme": [
+    {"ad": "kapsamli", "yanit": {"kalip": "sikisma", "akisKapsam": {"tam": true, "kapsamBas": 1762469100000}}},
+    {"ad": "kapsamsiz", "yanit": {"kalip": "sikisma", "akisKapsam": null}}
+  ]
+}

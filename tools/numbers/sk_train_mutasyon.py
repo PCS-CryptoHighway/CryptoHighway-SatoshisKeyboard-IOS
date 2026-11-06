@@ -538,6 +538,21 @@ MUTANTLAR = [
     ("P12-T10-kapatIstegi-okunmaz", T + "SKTrainModelleri.swift", '        kapatIstegiMs = h["kapatIstegiMs"]?.sayi.map { Int($0) }', '        kapatIstegiMs = nil'),
     ("P12-T10-oran-zorunlu", T + "SKTrainModelleri.swift", "    let oran: Double?\n    let h: Int\n", "    let oran: Double\n    let h: Int\n"),
     ("P12-T10-hw-tamsayi", T + "SKTrainModelleri.swift", "    let hw: Double?\n", "    let hw: Int?\n"),
+    # I-P15a-1 · P15 sözleşmesi (T9 DTO · T10 P15 probe: çözüm + SÖZLEŞME Zod, Server S-P15-1m e7bd0c42)
+    ("P15-T9-sefer-p15Izleme-yok", T + "SKTrainModelleri.swift", "    let p15Izleme: SKTrainP15Izleme?\n", ""),
+    ("P15-T9-rozet-sikisan-yok", T + "SKTrainModelleri.swift", "    let sikisanUsd: Double?\n", ""),
+    ("P15-T9-cagri-turId", T + "SKTrainModelleri.swift", "        let kirilimMumMs: Int\n", "        let turId: String\n"),
+    ("P15-T9-karne-void-ucret-yok", T + "SKTrainModelleri.swift", "    struct VoidSatiri: Decodable, Equatable {\n        let n: Int\n        let ucretP1x: Int\n",
+     "    struct VoidSatiri: Decodable, Equatable {\n        let n: Int\n"),
+    ("P15-T10-rozet-dolar-anahtari", T + "SKTrainModelleri.swift", 'case sikisanUsd = "sikisan$"', 'case sikisanUsd = "sikisan"'),
+    ("P15-T10-bumum-short-anahtari", T + "SKTrainModelleri.swift", 'case shortUsd = "short$"', 'case shortUsd = "shortUsd"'),
+    ("P15-T10-taker-tamsayi", T + "SKTrainModelleri.swift", "    let takerPayi: Double?\n\n    private enum CodingKeys: String, CodingKey {\n        case sembol, mumMs",
+     "    let takerPayi: Int?\n\n    private enum CodingKeys: String, CodingKey {\n        case sembol, mumMs"),
+    ("P15-T10-turYeri-okunmaz", T + "SKTrainModelleri.swift", "        turYeri = SKTrainTurYeri(try c.decodeIfPresent(SKHamJSON.self, forKey: .turYeri))", "        turYeri = nil"),
+    ("P15-T10-istek-rozet-sizma", T + "SKTrainModelleri.swift", 'case .GIT, .TERS, .GEC: return ["secim": .metin(secim.rawValue)]',
+     'case .GIT, .TERS, .GEC: return ["secim": .metin(secim.rawValue), "takerPayi": .sayi(0.5)]'),
+    ("P15-T10-istek-YOK-gider", T + "SKTrainModelleri.swift", ("case .GIT, .TERS, .GEC: return", "case .YOK, .bilinmeyen: return nil"),
+     ("case .GIT, .TERS, .GEC, .YOK: return", "case .bilinmeyen: return nil")),
 ]
 
 

@@ -241,6 +241,10 @@ P11_ZOD = Path(__file__).resolve().parent / "sk_p11_sozlesme_zod.ts"
 P12_PROBE = Path(__file__).resolve().parent / "sk_p12_t9_probe.swift"
 P12_FIKSTUR = Path(__file__).resolve().parent / "sk_p12_t9_fikstur.json"
 P12_ZOD = Path(__file__).resolve().parent / "sk_p12_sozlesme_zod.ts"
+# I-P15a-1 · P15: çözüm (`p15Izleme` · görünür durum · sonuç · karne · önizleme) + iOS karar gövdeleri → Server S-P15-1m Zod'u
+P15_PROBE = Path(__file__).resolve().parent / "sk_p15_t9_probe.swift"
+P15_FIKSTUR = Path(__file__).resolve().parent / "sk_p15_t9_fikstur.json"
+P15_ZOD = Path(__file__).resolve().parent / "sk_p15_sozlesme_zod.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -341,6 +345,19 @@ DTO_ESLEMESI = {
     (S_SEMA, "IkiliOnizlemeDtoSemasi"): "SKTrainIkiliOnizlemeDTO",
     (S_SEMA, "IkiliOlcumSemasi"): "SKTrainIkiliOlcum",
     (S_SEMA, "IkiliCanliSemasi"): "SKTrainIkiliCanli",
+    # S-P15-1 · I-P15a-1: sikisma akış rozeti · nöbet (`SeferDto.p15Izleme`) · görünür durum · önizleme · sonuç · karne
+    # (Zod `x$` alanı Swift'te `xUsd`: `zod_alanlari` P15 kuralı; iç `cagriRozeti` · karne `akis`/`secim`/`void` iç satırı)
+    (S_SEMA, "AkisRozetiSemasi"): "SKTrainAkisRozeti",
+    (S_SEMA, "AkisKapsamSemasi"): "SKTrainAkisKapsami",
+    (S_SEMA, "P15SonEmirSemasi"): "SKTrainP15SonEmir",
+    (S_SEMA, "P15BuMumSemasi"): "SKTrainP15BuMum",
+    (S_SEMA, "P15IzlemeSemasi"): "SKTrainP15Izleme",
+    (S_SEMA, "SikismaGorunurDurumSemasi"): "SKTrainSikismaGorunurDurumu",
+    (S_SEMA, "SikismaOnizlemeDtoSemasi"): "SKTrainSikismaOnizlemeDTO",
+    (S_SEMA, "SikismaSonucSemasi"): "SKTrainSikismaSonucu",
+    (S_SEMA, "SikismaKarnesiSemasi"): "SKTrainSikismaKarnesi",
+    (S_SEMA, "sikismaSayim"): "SKTrainSikismaKarnesi.Sayim",
+    (S_SEMA, "sikismaSecimSatiri"): "SKTrainSikismaKarnesi.SecimSatiri",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
@@ -444,10 +461,12 @@ def zod_alanlari(ts: str, ad: str) -> list[str] | None:
             deger = False
         elif d == 0 and not deger and (k == 0 or govde[k - 1] in " \n\t,{"):
             # `ad: …` ya da kısaltma `ad,` (ör. DolumDto `zaman,`)
-            mm = re.match(r"(\w+)\s*(:|,|$)", govde[k:])
+            # S-P15-1: `sikisan$` · `short$` gibi `$` sonekli alan da alandır (yoksa T9 onu SESSİZCE atlardı — vakum);
+            # Swift adı `$` taşıyamaz → eşi `…Usd` (CodingKey ham adı taşır, T10 probu gerçek JSON'la çözer).
+            mm = re.match(r"(\w+)(\$?)\s*(:|,|$)", govde[k:])
             if mm:
-                alanlar.append(mm.group(1))
-                deger = mm.group(2) == ":"
+                alanlar.append(mm.group(1) + ("Usd" if mm.group(2) else ""))
+                deger = mm.group(3) == ":"
                 k += mm.end()
                 continue
             if govde.startswith("...", k):
@@ -589,6 +608,21 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
         k12 = subprocess.run([str(p12), str(P12_FIKSTUR)], capture_output=True, text=True, timeout=60)
         kz12 = subprocess.run([str(tsx), str(P12_ZOD), str(sunucu), str(P12_FIKSTUR)],
                               capture_output=True, text=True, timeout=120, cwd=str(sunucu))
+        # I-P15a-1 · P15: P11 düzeni (prob karar gövdelerini yazar; fikstür + gövdeler Server Zod'una).
+        if not P15_PROBE.is_file() or not P15_FIKSTUR.is_file() or not P15_ZOD.is_file():
+            return None, "P15 probe / fikstür / sözleşme betiği bulunamadı"
+        p15 = Path(d) / "p15"
+        istek15 = Path(d) / "p15-istek.json"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P15_PROBE),
+                                "-o", str(p15)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P15 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        k15 = subprocess.run([str(p15), str(P15_FIKSTUR), str(istek15)], capture_output=True, text=True, timeout=60)
+        if not istek15.is_file():
+            return False, "P15 probe iOS karar gövdelerini yazmadı: " + k15.stdout[-200:]
+        kz15 = subprocess.run([str(tsx), str(P15_ZOD), str(sunucu), str(P15_FIKSTUR), str(istek15)],
+                              capture_output=True, text=True, timeout=120, cwd=str(sunucu))
     mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
     if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
         dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
@@ -621,9 +655,18 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
     if kz12.returncode != 0 or not mz12 or mz12.group(2) != "0" or int(mz12.group(1)) < 6:
         dusen = [l.strip() for l in kz12.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P12 sözleşme probu Server Zod'undan geçmedi (çıkış {kz12.returncode}): " + ("; ".join(dusen[:3]) or (kz12.stdout + kz12.stderr)[-300:])
+    m15 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k15.stdout)
+    if k15.returncode != 0 or not m15 or m15.group(2) != "0" or int(m15.group(1)) < 25:
+        dusen = [l.strip() for l in k15.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P15 fikstürü düştü (çıkış {k15.returncode}): " + ("; ".join(dusen[:3]) or k15.stdout[-200:])
+    mz15 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz15.stdout)
+    if kz15.returncode != 0 or not mz15 or mz15.group(2) != "0" or int(mz15.group(1)) < 15:
+        dusen = [l.strip() for l in kz15.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P15 sözleşme probu Server Zod'undan geçmedi (çıkış {kz15.returncode}): " + ("; ".join(dusen[:3]) or (kz15.stdout + kz15.stderr)[-300:])
     return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
                   f" + sözleşme {mz.group(1)} Zod + P11 {m11.group(1)} iddia + P11 sözleşme {mz11.group(1)} Zod"
-                  f" + P12 {m12.group(1)} iddia + P12 sözleşme {mz12.group(1)} Zod")
+                  f" + P12 {m12.group(1)} iddia + P12 sözleşme {mz12.group(1)} Zod"
+                  f" + P15 {m15.group(1)} iddia + P15 sözleşme {mz15.group(1)} Zod")
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -900,6 +943,23 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ic_alan = zod_alanlari("const IC = z.object(" + dengeli(sema_ts, m_ic.end() - 1) + ")", "IC") or []
         en_az, var_da = (4, True) if ic == "sayac" else (3, False) if ic == "seri" else (5, False)
         if len(ic_alan) < en_az or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift, var_da) or []):
+            h.append(f"T9 DTO: `{swift}` ↔ `{ust}.{ic}` alanları farklı · Server {sorted(ic_alan)}")
+        else:
+            t9 += 1
+    # S-P15-1 · I-P15a-1: adsız iç nesneler `P15IzlemeSemasi.cagriRozeti` ↔ `…CagriRozeti` · `SikismaKarnesiSemasi.akis` /
+    # `.secim` / `.void` ↔ `…Akis` / `…Secim` / `…VoidSatiri` (alan sayısı Server'ınki kadar, en az eşiğiyle).
+    for ust, yol, ic, swift, en_az in (
+            ("P15IzlemeSemasi", r"cagriRozeti\s*:\s*z\s*\.object\(\s*\{", "cagriRozeti", "SKTrainP15Izleme.CagriRozeti", 5),
+            ("SikismaKarnesiSemasi", r"akis\s*:\s*z\s*\.object\(\s*\{", "akis[karne]", "SKTrainSikismaKarnesi.Akis", 3),
+            ("SikismaKarnesiSemasi", r"secim\s*:\s*z\s*\.object\(\s*\{", "secim[karne]", "SKTrainSikismaKarnesi.Secim", 4),
+            ("SikismaKarnesiSemasi", r"void\s*:\s*z\s*\.object\(\s*\{", "void[karne]", "SKTrainSikismaKarnesi.VoidSatiri", 2)):
+        m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
+        m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
+        if not m_ic:
+            h.append(f"T9 VAKUM: Server `{ust}.{ic}` iç nesnesi okunamadı")
+            continue
+        ic_alan = zod_alanlari("const IC = z.object(" + dengeli(sema_ts, m_ic.end() - 1) + ")", "IC") or []
+        if len(ic_alan) < en_az or sorted(ic_alan) != sorted(swift_alanlari(modeller, swift) or []):
             h.append(f"T9 DTO: `{swift}` ↔ `{ust}.{ic}` alanları farklı · Server {sorted(ic_alan)}")
         else:
             t9 += 1
