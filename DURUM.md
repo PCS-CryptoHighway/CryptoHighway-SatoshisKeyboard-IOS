@@ -4,6 +4,8 @@
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-552b python3 tools/sk-bilgi/ayna.py --i18n` → EN/TR `Localizable.stringsdict` `sk.train.p10.karne.bos` one/other (çoğul 21) + `AYNA.json`; `.strings`teki _other yedeği kalır (kart.tahmin emsali).
 - **Kod:** `SKP10KarneSunum.Sozluk` + `cogul` (P09 kalıbı); kare 5 boş hâl `soz.cogul("sk.train.p10.karne.bos", n, Int(boyu ?? 0))`; uygulama sözlüğü `cogul: { AppLocale.plural($0, $1, $2) }`. `ayna_178_guard` C2 saf katman istisnası `SKP10Karnesi.swift`ı da kapsar (yalnız `soz.cogul(`; şartı `sk_p10_karne_guard` K çivisi).
 - **Nöbet `sk_p10_karne_guard`:** kâhin `_one/_other`u boyu ile seçer; probe gerçek stringsdict'i okur (boyu 1 → one, 5 → other; EN/TR) + bozuk alanda çoğul yolu (anahtar · sayı metni · n); S: çoğul anahtar kümesi = {karne.bos}, stringsdict one/other Server `_one/_other`la birebir; K: `AppLocale.plural` bağı. 217 vaka. Mutasyon M61–M65 (çoğulsuz okuma · n ölçülenden · plural bağı kopar · EN one çoğul · TR one ≠ other).
+- **Ek:** `en_cogul_istisna.txt` `sk.train.p10.karne.bos` satırı kalktı (E6 BAYAT: artık stringsdict'te) · en_cogul mutasyon 25/25.
+- **Kanıt (2a41eb0b üstüne rebase):** mutasyon 66/66 · Debug `BUILD SUCCEEDED` · tam süit `SK_SUNUCU_WORKTREE=Server-552b` **✅ 535 NÖBET, KIRMIZI YOK**. Varsayılan kökte (Server sk, `_one/_other` yok) 3 kırmızı beklenir → Server önce iner. Push yok.
 
 ## 2026-11-06 · iOS sk-p10-rozet — P10 KUYRUK K14: canlı rozet ikili turda çiftin ilk bacağı · dal `sk-p10-rozet` (sk **e35cc815** üstüne) · orkestra 938ef051
 
