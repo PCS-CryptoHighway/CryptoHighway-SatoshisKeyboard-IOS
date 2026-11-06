@@ -581,7 +581,7 @@ fi
 # 2026-11-02 · iOS sk-p09c (orkestra 938ef051, P09-EXPIRE-TASLAK d1 Z2 · I-P09c); 9e7f2992 üstünde: 532 + sk_train_hosgoru_guard (ağdan çözülen 10 Train sayımı `SKHosgoruluSayim`: tanınmayan ham değer `.bilinmeyen`, DTO düşmez · swiftc 58 iddia gerçek sefer yanıtıyla · SURESI_DOLDU söz anahtara bağlı; mutasyon 14/14) = 533.
 # 2026-11-05 · iOS sk-p10a-bag (orkestra 938ef051, P10-PLAN §3 I-P10a bağlama); c4c8e9c6 üstünde: 533 + sk_p10_tahmin_guard (P10 kare 1–3: saf `SKP10Saf` swiftc — ara hâl sırası çift → aynı coin → OFFLINE → BEKLEYEN_VAR → önizleme bu çiftin mi → sunucu nedeni → sürgü · kilit gövdesi tek kurucu · dikey 15/30/90 = sunucunun `seri.t[n − w]` (K3) · UTC pencere tarihi · gecikmeli olay; kablo servis `ikiliOnizleme` + iki çizgi kipi kendi verisi 0; ayna P10 anahtarı EN+TR, gömülü LOCKING/USDT 0 (K2); mutasyon 14/14) = 534.
 # 2026-11-05 · iOS sk-p10b (orkestra 938ef051, P10-PLAN §3 I-P10b); 08f261b8 üstünde: 534 + sk_p10_karne_guard (P10 korelasyon tablosu · tahmin defteri · tur karnesi · NEXT ROUND · kart `tahmin` satırı: swiftc 208 vaka Server S-P10-2 `ikiliEki.karne` fikstürüne karşı · parasız bayrak · KARAR 148 ödül `kazandi`den bağımsız; mutasyon 53/53) = 535.
-NOBET_TABANI=535
+NOBET_TABANI=536
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

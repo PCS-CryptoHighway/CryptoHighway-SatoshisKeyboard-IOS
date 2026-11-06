@@ -93,6 +93,27 @@ struct SKSecimCipi: View {
 
 // MARK: - Tuşlar
 
+// TUS-HALI-SAF:BAS
+/// Birincil ve ikincil tuşun ÜÇ hâli — tek tablo (K4 bulgu 1, 2026-11-06, rol kuralı: aynı roldeki her tuş).
+/// Bulgu: meşgul tuş kapalı tuşla aynı %45 soluklukta çiziliyordu; P10 «KİLİTLENİYOR…» koyu yazı soluk zeminde
+/// okunmuyordu (kare `karne/p10-k4/*-kilitleniyor.png`). Meşgul artık soluk DEĞİL: tam opaklık, KESİK çerçeve
+/// (birincilde dolu zemin bırakılır, yazı vurgu rengine geçer) → okunur ve basılabilir tuştan ayrılır. Çark yok
+/// (`tek_yukleme_dili_guard`: belirsiz spinner sayısı artamaz). Sebep satırı yalnız KAPALI hâlde (meşgulken sebep yok).
+/// Meşgul tuş `.disabled` DEĞİLDİR: plain stil devre dışı etiketi kendiliğinden karartır (tuş vitrini karesi, 11-06) —
+/// dokunma `allowsHitTesting` ile, VoiceOver etkinleştirmesi basış içindeki hâl denetimiyle kesilir.
+enum SKTusHali: Equatable {
+    case acik, kapali, mesgul
+
+    init(acik: Bool, yukleniyor: Bool) {
+        self = yukleniyor ? .mesgul : (acik ? .acik : .kapali)
+    }
+
+    var opaklik: Double { self == .kapali ? 0.45 : 1 }
+
+    static let mesgulCizgisi = StrokeStyle(lineWidth: 1, dash: [4, 3])
+}
+// TUS-HALI-SAF:SON
+
 /// Ekranın TEK birincil eylemi: dolu vurgu, tam genişlik (`birincil_eylem_guard`).
 /// Kapalıysa NEDEN kapalı olduğu altında tek satır yazar (`olu_tap_guard`).
 struct SKPiyasaBirincilTus: View {
@@ -106,23 +127,29 @@ struct SKPiyasaBirincilTus: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
         Button {
+            // Meşgul tuş `disabled` DEĞİL (plain stil devre dışı yazıyı karartır); basış burada ve dokunmada kesilir.
+            guard SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik else { return }
             SFXManager.shared.haptic(.medium)
             SKSesCalar.ortak.cal(.click)
             bas()
         } label: {
+            let hal = SKTusHali(acik: acik, yukleniyor: yukleniyor)
+            let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.dugmeKosesi))
             Text(verbatim: metin)
                 .rdlYazi(.dugme)
                 .skTekSatir()
-                .foregroundStyle(Color.rdlVurguUstu)
+                .foregroundStyle(hal == .mesgul ? Color.rdlVurgu : Color.rdlVurguUstu)
                 .rdlTusIcBoslugu(.dugme, 16)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.dugmeKosesi)))
+                .background(hal == .mesgul ? Color.clear : Color.rdlVurgu, in: kose)
+                .overlay { if hal == .mesgul { kose.stroke(Color.rdlVurgu, style: SKTusHali.mesgulCizgisi) } }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(!acik || yukleniyor)
-        .opacity(acik && !yukleniyor ? 1 : 0.45)
-        if !acik, let sebep {
+        .disabled(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali)
+        .allowsHitTesting(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik)
+        .opacity(SKTusHali(acik: acik, yukleniyor: yukleniyor).opaklik)
+        if SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali, let sebep {
             Text(verbatim: sebep)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
@@ -146,6 +173,7 @@ struct SKPiyasaIkincilTus: View {
         let kose = RoundedRectangle(cornerRadius: normalize(RDLOlcu.dugmeKosesi))
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
         Button {
+            guard SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik else { return }
             SFXManager.shared.haptic(.light)
             bas()
         } label: {
@@ -155,13 +183,15 @@ struct SKPiyasaIkincilTus: View {
                 .foregroundStyle(renk)
                 .rdlTusIcBoslugu(.dugme, 12)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .overlay(kose.stroke(renk.opacity(0.8), lineWidth: 1))
+                .overlay(kose.stroke(renk.opacity(0.8),
+                                     style: yukleniyor ? SKTusHali.mesgulCizgisi : StrokeStyle(lineWidth: 1)))
                 .contentShape(kose)
         }
         .buttonStyle(.plain)
-        .disabled(!acik || yukleniyor)
-        .opacity(acik && !yukleniyor ? 1 : 0.45)
-        if !acik, let sebep {
+        .disabled(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali)
+        .allowsHitTesting(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik)
+        .opacity(SKTusHali(acik: acik, yukleniyor: yukleniyor).opaklik)
+        if SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali, let sebep {
             Text(verbatim: sebep)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)

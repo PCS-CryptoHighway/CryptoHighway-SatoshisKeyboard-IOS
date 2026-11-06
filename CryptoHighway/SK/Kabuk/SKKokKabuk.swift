@@ -178,6 +178,10 @@ struct SKKokKabuk: View {
             // dil-rol K8: çekmece satırı kendi dünyasında açılır — sekme şimdi değişti.
             durum.bekleyenAcilisiKos()
         }
+        #if DEBUG
+        // K4 375 pt ölçümü (yalnız `-sk_p10_375`, `SKP10GenislikOlcumu`) · tuş vitrini (`-sk_tus_vitrini`): kökün üstüne tek ölçüm yüzeyi; ağ/yazım yok.
+        .overlay { if SKP10GenislikOlcumu.acik { SKP10GenislikOlcumu() } else if SKTusVitrini.acik { SKTusVitrini() } }
+        #endif
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }
         // Train pili (Dōjō ↔ Lessons) ambiyansı değiştirir. PROPERTY okunur

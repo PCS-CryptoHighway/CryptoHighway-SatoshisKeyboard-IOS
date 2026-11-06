@@ -75,7 +75,16 @@ public struct Normalize {
     // yani ölçü pratikte yalnız açılışta oturuyor; bu kazanç saf kâr.
     private static var sizeThisTurn: CGSize?
 
+    #if DEBUG
+    /// K4 375 pt ölçümü (`SKP10GenislikOlcumu`, yalnız `-sk_p10_375`): ImageRenderer çizimi boyunca ölçeği 375 pt'lik
+    /// cihazın kullanılabilir alanından türetir (canlı hesap açmadan, bu sim'de). `nil` = gerçek pencere. Release'te yok.
+    static var olcumBoyutu: CGSize?
+    #endif
+
     private static func currentUsableSize() -> CGSize {
+        #if DEBUG
+        if let o = olcumBoyutu { return o }
+        #endif
         if let s = sizeThisTurn { return s }
         let computed = computeUsableSize()
         sizeThisTurn = computed

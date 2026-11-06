@@ -32,10 +32,62 @@ import SwiftUI
 extension View {
     /// Tek satır sözleşmesi. Kırılmaması KARAR olan her yazı bundan geçer:
     /// etiket · değer · başlık · rozet · satır durumu.
+    @ViewBuilder
     func skTekSatir() -> some View {
+        #if DEBUG
+        // K4 375 pt ölçümü (`SKP10GenislikOlcumu`): yalnız ölçüm çizimi süresince açık, oyuncu yolu bu dalı görmez.
+        if SKTekSatirOlcumu.acik {
+            SKTekSatirOlcer(icerik: self.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek), ham: self)
+        } else {
+            self.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
+        }
+        #else
         self.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
+        #endif
     }
 }
+
+#if DEBUG
+// SK-TEK-SATIR-OLCUM:BAS
+/// K4 375 pt ölçümü (orkestra KARAR 2026-11-06: XCTest + ImageRenderer, canlı hesap yok). Ölçüm kipinde her
+/// `skTekSatir` yazısı iki genişlik bırakır: YUVA (yerleşimin ona verdiği) ve DOĞAL (`fixedSize`, kısıtsız). Gereken
+/// ölçek = yuva / doğal: ≥ 1 TAM · ≥ `asgariOlcek` ÖLÇEKLİ (sözleşme küçültür, kesmez) · altı KESİK (… ile kesilir).
+/// Sarılan cümleler (`skTekSatir` taşımayan) bu ölçüme girmez — sarmak kesmek değildir.
+@MainActor
+enum SKTekSatirOlcumu {
+    static var acik = false
+    private(set) static var kayitlar: [Kayit] = []
+
+    struct Kayit: Hashable {
+        let dogal: Int
+        let yuva: Int
+        /// Gereken ölçek (yuva / doğal), 1'de tavan.
+        var olcek: Double { dogal <= 0 ? 1 : min(1, Double(yuva) / Double(dogal)) }
+    }
+
+    static func basla() { kayitlar = []; acik = true }
+    static func bitir() -> [Kayit] { acik = false; return Array(Set(kayitlar)) }
+    /// Yarım punto yuvarlama: aynı yazının yinelenen yerleşim geçişleri tek kayıt olur.
+    static func kaydet(dogal: CGFloat, yuva: CGFloat) {
+        kayitlar.append(Kayit(dogal: Int((dogal * 2).rounded()), yuva: Int((yuva * 2).rounded())))
+    }
+}
+
+struct SKTekSatirOlcer<Icerik: View, Ham: View>: View {
+    let icerik: Icerik
+    let ham: Ham
+
+    var body: some View {
+        icerik.background(GeometryReader { yuva in
+            ham.fixedSize().hidden().background(GeometryReader { dogal in
+                let _ = SKTekSatirOlcumu.kaydet(dogal: dogal.size.width, yuva: yuva.size.width)
+                Color.clear
+            })
+        })
+    }
+}
+// SK-TEK-SATIR-OLCUM:SON
+#endif
 
 enum SKMetinSozlesmesi {
     /// Tek yer. Değişecekse burada değişir ve `metin_sigma_guard` bunu ölçer.
