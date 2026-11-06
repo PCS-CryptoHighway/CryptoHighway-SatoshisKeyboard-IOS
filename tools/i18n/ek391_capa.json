@@ -114,7 +114,12 @@
   "anahtar": "sk.m3.piyasa.hata.short",
   "eski": "SHORT YOK · BU TOKENİ ÖDÜNÇ VEREN YOK",
   "yeni": "SHORT YOK · BU TOKEN İÇİN ÖDÜNÇ VEREN YOK",
-  "kaynak": "tc"
+  "kaynak": "tc",
+  "ardil": {
+   "kaynak": "m3-sebep (Onay 230, Server 541 sk-m3-sebep)",
+   "defter": "m3sebep",
+   "yeni": "Short yok. Bu token için ödünç veren yok."
+  }
  },
  {
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",

@@ -71,7 +71,7 @@ struct SKManipDefterKarti: View {
                 SKPiyasaHataSatiri(metin: model.hataMetni(.limit))
                 SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"),
                                    acik: emirGecerli,
-                                   sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "ENTER A PRICE AND A SIZE FIRST"),
+                                   sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "Enter a price and a size first."),
                                    yukleniyor: model.yukleniyor) {
                     Task { await model.emirVer() }
                 }

@@ -125,7 +125,7 @@ MUTANTLAR = (
      "            return .istekReddi\n", ""),
     ("M38 Train kökü OFFLINE'a geri", ISK, "        case .istekReddi: self = .istekReddi\n", "        case .istekReddi: self = .offline\n"),
     ("M39 Piyasa istekReddi cümleye döndü", "CryptoHighway/SK/Servis/SKPiyasaServisi.swift",
-     '        case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "REQUEST · NOT ACCEPTED")   // BÜYÜK HARF ailesi (Onay 212)\n',
+     '        case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "Request not accepted.")   // cümle biçimi (M3-sebep, Onay 230; önce BÜYÜK HARF ailesi, Onay 212)\n',
      "        case .istekReddi: return SKIstekReddiSatiri.metin\n"),
     ("M40 Caravan 429'da yeni anahtar", "CryptoHighway/SK/Ekranlar/SKCaravanOfficial.swift",
      "servis.alimHatasi == .ulasilamadi || servis.alimHatasi == .sinirli {", "servis.alimHatasi == .ulasilamadi {"),

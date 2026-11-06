@@ -12,7 +12,7 @@
  (Server `app.ts` iki kalkanı da 429 döner: her uç alabilir), satır TEK kaynaktan (`SKIstekReddiSatiri`, SKM3KokIskeleti.swift);
  bekleyen kimlikler (deneme · açılış · vuruş · caravan anahtarı) 429'da KALIR (istek işlenmedi); tanınan kodlar yerinde.
  4xx-satiri-3 (iniş d1 Z1 + Onay 212): kök hâli ailesi (BÜYÜK HARF `sk.m3.durum.*`) anahtarını aldı — `sk.m3.durum.istekReddi`
- «REQUEST NOT ACCEPTED» / «İSTEK KABUL EDİLMEDİ» ve Piyasa ailesi `sk.m3.piyasa.hata.istekReddi» «REQUEST · NOT ACCEPTED».
+ «REQUEST NOT ACCEPTED» / «İSTEK KABUL EDİLMEDİ» ve Piyasa ailesi `sk.m3.piyasa.hata.istekReddi» «REQUEST · NOT ACCEPTED» (M3-sebep, Onay 230: cümle biçimi «Request not accepted.»).
  Kapılı dallar açıldı: `SKM3KokDurumu.istekReddi` (tek kaynak), Train kökü `init(trainHatasi:)`, kök yoklaması
  `SKM3KokSiniflama.durum`, `SKKesimKayitHali` · `SKTahtaHali` (if zinciri), roster dışı `SKPiyasaDurumu.hatadan` ve
  `SKIlerlemeServisi.oku`. Kök ailesinde 429 da `istekReddi`ye katlanırdı (ayrı BÜYÜK HARF satırı yoktu).
@@ -153,7 +153,8 @@ SATIRLAR: tuple[tuple[str, str, int, str], ...] = (
     ("SK/Paket/SKPaketServisi.swift", "case .istekReddi: return SKIstekReddiSatiri.metin", 1, "Paket `istekReddi` satırı tek kaynaktan değil"),
     ("SK/Paket/SKPaketServisi.swift", "var kesin: Bool { self != .ulasilamadi && self != .sinirli }", 1, "Paket 429'da açılış kimliğini düşürüyor (istek işlenmedi; kimlik kalmalı)"),
     ("SK/Coin/SKCoinServisi.swift", "case .istekReddi: return SKIstekReddiSatiri.metin", 1, "Coin kasa `istekReddi` satırı tek kaynaktan değil"),
-    ("SK/Servis/SKPiyasaServisi.swift", 'case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "REQUEST · NOT ACCEPTED")', 1, "Piyasa `istekReddi` satırı BÜYÜK HARF anahtarından değil (D5 · Onay 212)"),
+    # M3-sebep (Onay 230): Piyasa ailesi cümle biçimine döndü; yasa aynı — satır Piyasa ailesinin KENDİ anahtarından.
+    ("SK/Servis/SKPiyasaServisi.swift", 'case .istekReddi: return AppLocale.t("sk.m3.piyasa.hata.istekReddi", value: "Request not accepted.")', 1, "Piyasa `istekReddi` satırı Piyasa ailesinin anahtarından değil (D5 · Onay 212 → 230)"),
     ("SK/Servis/SKPiyasaServisi.swift", "case .sinirli: return SKIstekReddiSatiri.sinirliMetin", 1, "Piyasa `sinirli` satırı tek kaynaktan değil"),
     ("SK/Servis/SKEventServisi.swift", "case .istekReddi:  return (SKIstekReddiSatiri.anahtar, SKIstekReddiSatiri.enYedek)", 1, "Events `istekReddi` satırı/yedeği tek kaynaktan değil (Z7)"),
     ("SK/Servis/SKEventServisi.swift", "case .sinirli:     return (SKIstekReddiSatiri.sinirliAnahtar, SKIstekReddiSatiri.sinirliEnYedek)", 1, "Events `sinirli` satırı/yedeği tek kaynaktan değil (Z7)"),

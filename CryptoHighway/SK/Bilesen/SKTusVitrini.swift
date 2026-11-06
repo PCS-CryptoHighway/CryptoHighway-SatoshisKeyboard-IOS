@@ -69,7 +69,7 @@ struct SKTusVitrini: View {
                 sebep: t("sk.train.p14.gostergeYok", "No gauge yet: daily closes have not arrived. START is locked.")),
             Yer(ad: "yayma-birak", birincil: false, soz: t("sk.train.ikiplan.tekrarBas", "TAP AGAIN"), sebep: nil, renk: .rdlZarar),
             Yer(ad: "launch-form", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH"),
-                sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "NAME 2–24 · TICKER 2–8 FIRST")),
+                sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "Enter a name (2–24) and a ticker (2–8) first.")),
             Yer(ad: "launch-al", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY"), sebep: SKPiyasaHatasi.lansmanBitti.metin),
             Yer(ad: "launch-sat", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.canta.sat", "SELL"), sebep: nil, renk: .rdlZarar),
             Yer(ad: "launch-talep", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.lansman.talep", "CLAIM"),
@@ -77,7 +77,7 @@ struct SKTusVitrini: View {
             Yer(ad: "manip-bilet", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.bilet.longAc", "OPEN LONG"),
                 sebep: SKPiyasaHatasi.pozisyonAcik.metin),
             Yer(ad: "manip-emir", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"),
-                sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "ENTER A PRICE AND A SIZE FIRST")),
+                sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "Enter a price and a size first.")),
             Yer(ad: "manip-kapat", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapat", "CLOSE"), sebep: nil),
         ]
     }

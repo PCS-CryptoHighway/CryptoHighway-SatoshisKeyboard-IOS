@@ -1,0 +1,3 @@
+# M3-sebep onaylı satırlar — Onay 230 (Server 541 `sk-m3-sebep` 894ecc65 mührü): M3 piyasa sebep sözleri cümle biçimine.
+# Sütunlar: dosya · anahtar · onay · sha256[:12] · bayt (UTF-8). ek_391 Y4 ardılı (`ek391_capa.json` `ardil.defter`).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	sk.m3.piyasa.hata.short	230	67e3d73e03d4	Short yok. Bu token için ödünç veren yok.

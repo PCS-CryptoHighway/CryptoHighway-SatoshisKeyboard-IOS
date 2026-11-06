@@ -54,7 +54,7 @@ struct SKLaunchFormu: View {
                 SKPiyasaHataSatiri(metin: model.hataMetni(.lansman))
                 SKPiyasaBirincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH") + (model.ticker.isEmpty ? "" : " " + SKPiyasaBicim.ticker(model.ticker)),
                                     acik: model.formGecerli,
-                                    sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "NAME 2–24 · TICKER 2–8 FIRST"),
+                                    sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "Enter a name (2–24) and a ticker (2–8) first."),
                                     yukleniyor: model.yukleniyor) {
                     Task {
                         if await model.lansmanAc() {
