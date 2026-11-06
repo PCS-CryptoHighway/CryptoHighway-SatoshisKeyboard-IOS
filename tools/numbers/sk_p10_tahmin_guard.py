@@ -100,7 +100,7 @@ def kablo(h: list[str]) -> None:
         (kalip, '"sk.train.p10.kilitleniyor"', "ara hâl 5: meşgul tuş «KİLİTLENİYOR…» sözünü katalogdan söylemiyor (K2)"),
         (servis, "SKTrainIkiliIstek.onizlemeSorgusu(", "servis önizleme sorgusunu tek kurucudan kurmuyor"),
         # P10 KUYRUK K2: şerit ikili turda yer tutucu sembolü («BTCUSDT · —») değil oynanan çifti yazar.
-        (serit, "if kalip == .ikili {", "oynatıcı şeridi ikili turu ayırmıyor (K2: «BTCUSDT · —»)"),
+        (serit, "if kalip == .ikili {\n            return SKP10Saf.seritCifti(", "oynatıcı şeridi ikili turu ayırmıyor (K2: «BTCUSDT · —»)"),
         (serit, "SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "şerit çifti saf katmandan + turun görünür durumundan değil (K2)"),
         (serit, "SKP10Sunum.cift(", "şerit çifti P10'un tek çift biçiminden değil (K2)"),
         (serit, "Text(verbatim: etiket)", "şerit etiketi `turEtiketi`nden çizilmiyor (K2)"),
@@ -109,6 +109,11 @@ def kablo(h: list[str]) -> None:
         (oyn, "if let tur, tur.kalip == .ikili {", "canlı rozet ikili turu ayırmıyor (K14: BTCUSDT yer tutucusu)"),
         (oyn, "SKP10Saf.rozetCoini(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "rozet coini şerit çiftiyle tek kaynaktan değil (K14)"),
         (oyn, "} else if let tur {", "ikili turda çift yokken yer tutucu sembole düşüyor (K14: düşüş ders sabiti → BTC)"),
+        # TF 2015 T1/T3 (orkestra 11-06).
+        (serit, "if kalip == .ikili {\n            let s = SKP10Saf.seritSayaci(SKTrainIkiliGorunurDurumu(tur?.gorunurDurum), turVar: tur != nil, turBoyu: turBoyuSabiti)",
+         "şerit ikili sayacı sayaç kartıyla tek kaynaktan değil (T1: «ROUND 1 / 1» ↔ «YOUR ROUND 2/5»)"),
+        (oyn, 'turBoyuSabiti: ders.sabitler["ROUND"]?.deger.sayi.flatMap { Int(exactly: $0) })', "şeride ROUND sabiti verilmiyor (T1)"),
+        (parca, "SKP10Saf.fiyatSatiri(a: a, b: b, fiyatlar: fiyatlar, bicim:", "çift fiyatı tek satırda değil (T3, pilot :555)"),
         # P10 KUYRUK K19: tahmin sürgüsünün VoiceOver adı/değeri ekrandaki etiket + değer (dokunulmadan «—»), «LEVERAGE, 0x» değil.
         (parca, 'let etiket = AppLocale.t("sk.train.p10.tahminEtiketi")', "tahmin sürgüsünün adı P10 kataloğundan değil (K19)"),
         (parca, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)", "tahmin sürgüsünün değeri ekrandaki biçimden değil (K19)"),
@@ -128,6 +133,8 @@ def kablo(h: list[str]) -> None:
         h.append("K sürgü sınırı gömülü sayı (K7: `1/STEP`)")
     if "errors.backend.internal" in kalip or "429 ?" in kalip:
         h.append("K önizleme satırı kalıpta yerinde seçiliyor (K8: 4xx «internal server error» olur)")
+    if "alt: fiyat(" in parca:
+        h.append("K coin düğmesinin altında fiyat (T3: seçilmemiş coinde «—»; pilot düğmesi yalnız ad)")
     for yasak in ("klines", "MarketService", "TradingChart", "WKWebView", "RealTimeCenter"):
         if yasak in grafik:
             h.append(f"K iki çizgi kipi kendi verisini çekiyor: `{yasak}`")

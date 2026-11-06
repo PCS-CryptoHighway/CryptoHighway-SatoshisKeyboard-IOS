@@ -104,6 +104,18 @@ struct P10TahminProbe {
         iddia(S.adimSiniri(step: 0.051) == 20 && S.adimSiniri(step: 0.07) == 14, "1/STEP en yakın tama (Server Math.round: 19,6 → 20), kesilmez")
         iddia(S.adimSiniri(step: 1.0 / 3.0) == 3 && S.adimSiniri(step: 0) == 0 && S.adimSiniri(step: -0.05) == 0 && S.adimSiniri(step: .nan) == 0,
               "sürgü sınırı yuvarlanır; geçersiz STEP → 0 (sürgü kilitli, uydurma yok)")
+        // ── TF 2015 T1: şerit sayacı = sayaç kartı (sunucunun olculen/boyu) ──
+        let ss = S.seritSayaci(iki, turVar: true, turBoyu: 9)
+        iddia(ss?.n == iki?.sayac.olculen && ss?.boyu == iki?.sayac.boyu && ss?.boyu == 5, "şerit sayacı = sunucunun sayac.olculen/boyu (ders sabiti değil)")
+        iddia(S.seritSayaci(nil, turVar: false, turBoyu: 5).map { "\($0.n)/\($0.boyu)" } == "0/5", "tur yokken 0 / ROUND")
+        iddia(S.seritSayaci(nil, turVar: true, turBoyu: 5) == nil, "tur var, görünür durum çözülemedi → nil (uydurma 0 yok)")
+        iddia(S.seritSayaci(nil, turVar: false, turBoyu: nil) == nil, "ROUND sabiti yok → nil")
+        // ── TF 2015 T3: fiyat tek satır, yalnız seçili çift ──
+        let bic: (Double) -> String = { "$\(Int($0))" }
+        iddia(S.fiyatSatiri(a: "BTC", b: "PAXG", fiyatlar: ["BTC": 76099, "PAXG": 4057, "ETH": 2237], bicim: bic) == "BTC $76099 · PAXG $4057",
+              "fiyat satırı yalnız seçili iki coin (öbürleri yok)")
+        iddia(S.fiyatSatiri(a: "BTC", b: "JUP", fiyatlar: ["BTC": 76099], bicim: bic) == "BTC $76099 · JUP —", "okunamayan coin «—»")
+        iddia(S.fiyatSatiri(a: "BTC", b: nil, fiyatlar: ["BTC": 1], bicim: bic) == nil, "çift yoksa satır yok")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

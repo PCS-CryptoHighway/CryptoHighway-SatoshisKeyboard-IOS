@@ -1,3 +1,10 @@
+## 2026-11-06 · iOS sk-t1t3 — TF 2015 kapısı T1 (P10 şerit sayacı) + T3 (coin altı «—») · dal `sk-t1t3` (sk **9ff0b1d4** üstüne) · orkestra 938ef051
+
+- **T1 bulgu:** P10 ekranında iki ayrı «ROUND»: şerit «ROUND 1 / 1» (seferin tur sayacı; P10 seferi tek tur) ↔ sayaç kartı «YOUR ROUND 2/5» (sunucunun `sayac.olculen / boyu`). Pilot (`P10-Y014` :453 `turTxt`) tek sayaç: «ROUND n · k/5». **Düzeltme:** şerit ikili turda sayaç kartıyla TEK kaynak — `SKP10Saf.seritSayaci` (sunucunun `olculen / boyu`; tur yokken 0 / ders `ROUND`; çözülemezse «—») → «ROUND 2 / 5». Yeni söz yok (`sk.train.durum.turSayaci`). Pilotun tur numarası («ROUND 1 ·») üründe sefer başına hep 1 olduğu için yazılmadı.
+- **T3 bulgu:** seçilmeden coin düğmelerinin altı «—»: önizleme yalnız SEÇİLİ çiftin canlı fiyatını getirir (`canli {a, b}`); bilinçli değil — pilot düğmesi yalnız ad, fiyat seçili çiftin TEK satırında (:555 `F('fiyat')`). **Düzeltme:** düğme altı fiyat kaldırıldı; seçicinin altında «BTC $76.099,67 · PAXG $4.057,59» (`SKP10Saf.fiyatSatiri`, okunamayan «—»). Sunucu değişmedi.
+- **Kanıt:** `sk_p10_tahmin` D 44 iddia (+7) · K +4 · mutasyon 41/41 (+M37–M41; 546'nın M27–M33'üyle çakışmasın diye 37'den) · 375 UI testi EN/TR `kesik=0` (çift seçici satırı mini/SE/402 TAM) · kareler `karne/t1t3/*-ciftSecici.png` (gitignored) · tam süit ✅ 536 · Debug BUILD SUCCEEDED.
+- **Ölçülemedi:** şeridin canlı karesi (sefer DTO fikstürü yok; mantık probe'da). **Not:** tabanda `sk_p10_tahmin_mutasyon` M27–M29 adları 545 (K19) ve 546 (K7) arasında zaten çift.
+
 ## 2026-11-06 · iOS sk-k32-zarar — K32 açık temalarda zarar rengi (M0 + iOS tek kaynak) · dal `sk-k32-zarar` (sk **b5523425** üstüne) · orkestra 938ef051
 
 - **Kaynak:** Simple/Focus paletleri M0 taslağından ölçülmüş (`SKTema.swift` başlığı; `M0/m0/ch-sk-m0.html` :8–9 `.dev[data-theme=…]`); `site.shell.ts`'de bu iki tema yok, RN/web'de değer yok. Orkestra KARARI (A): M0 + iOS birlikte.

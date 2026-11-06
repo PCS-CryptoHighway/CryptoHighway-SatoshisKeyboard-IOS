@@ -107,6 +107,23 @@ enum SKP10Saf {
         return g.sayac.sonCift.map { ($0.a, $0.b) }
     }
 
+    /// TF 2015 T1: oynatıcı şeridinin ikili sayacı — sayaç kartıyla («YOUR ROUND 2/5») TEK kaynak: sunucunun `sayac.olculen /
+    /// sayac.boyu`. Eski şerit seferin tur sayacını («ROUND 1 / 1», P10 seferi tek tur) yazıyordu; aynı ekranda iki ayrı «ROUND».
+    /// Tur yoksa (yeni sefer) 0 / ders `ROUND` sabiti; tur var ama görünür durum çözülemiyorsa `nil` (şerit «—», uydurma yok).
+    static func seritSayaci(_ g: SKTrainIkiliGorunurDurumu?, turVar: Bool, turBoyu: Int?) -> (n: Int, boyu: Int)? {
+        if let g { return (g.sayac.olculen, g.sayac.boyu) }
+        guard !turVar, let turBoyu, turBoyu >= 1 else { return nil }
+        return (0, turBoyu)
+    }
+
+    /// TF 2015 T3: çift seçicinin fiyatı — pilot `F(root,'fiyat',…)` (P10-Y014 :555) gibi TEK satır, yalnız seçili iki coin için:
+    /// «BTC $76,099.67 · PAXG $4,057.59». Düğmelerin altında fiyat yok (pilot düğmesi yalnız ad); okunamayan coin «—». Çift yoksa `nil`.
+    static func fiyatSatiri(a: String?, b: String?, fiyatlar: [String: Double], bicim: (Double) -> String) -> String? {
+        guard let a, let b else { return nil }
+        func f(_ c: String) -> String { fiyatlar[c].map(bicim) ?? "—" }
+        return a + " " + f(a) + " · " + b + " " + f(b)
+    }
+
     /// P10 KUYRUK K14: oynatıcının canlı rozetinin izlediği coin, ikili turda — şerit çiftinin (`seritCifti`, tek kaynak)
     /// İLK bacağı (a). `nil` = çift yok → oynatıcı bugünkü düşüşe döner (ders sabiti → BTC); turun yer tutucu sembolü okunmaz.
     static func rozetCoini(_ g: SKTrainIkiliGorunurDurumu?) -> String? { seritCifti(g)?.a }
@@ -211,15 +228,15 @@ struct SKP10CiftSecici: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(verbatim: AppLocale.t("sk.train.p10.birinciCoin")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-            SKSegmentSecici(ogeler: birinciler.map { .init(deger: $0, ad: $0, alt: fiyat($0)) }, secili: a, acik: acik, sec: secA)
+            SKSegmentSecici(ogeler: birinciler.map { .init(deger: $0, ad: $0) }, secili: a, acik: acik, sec: secA)
             Text(verbatim: AppLocale.t("sk.train.p10.ikinciCoin")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-            SKSegmentSecici(ogeler: ikinciler.map { .init(deger: $0, ad: $0, alt: fiyat($0)) }, secili: b, acik: acik,
+            SKSegmentSecici(ogeler: ikinciler.map { .init(deger: $0, ad: $0) }, secili: b, acik: acik,
                             kapali: a.map { [$0] } ?? [], sec: secB)
+            // TF 2015 T3: fiyat düğme altında değil, seçili çiftin tek satırında (pilot :555) — seçilmemiş coinin altında «—» yok.
+            if let satir = SKP10Saf.fiyatSatiri(a: a, b: b, fiyatlar: fiyatlar, bicim: { SKSanalDolar.fiyat($0, dil: dil) }) {
+                Text(verbatim: satir).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+            }
         }
-    }
-
-    private func fiyat(_ c: String) -> String {
-        fiyatlar[c].map { SKSanalDolar.fiyat($0, dil: dil) } ?? "—"
     }
 }
 

@@ -145,6 +145,8 @@ struct SKTurDurumu: View {
     /// (IV, 5m) söyler; turun `aralik`'ı (P04 «1m» = Server'ın dakika fiyat kaydı) defterde turun kaydı olarak kalır.
     /// Yalnız `.bolge`; öteki derslerde `nil` → turun aralığı birebir.
     var grafikAraligi: String? = nil
+    /// TF 2015 T1: dersin `ROUND` sabiti (tur başına ölçülen tahmin; yalnız ikili sayacında, tur yokken «0 / ROUND»).
+    var turBoyuSabiti: Int? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -202,6 +204,12 @@ struct SKTurDurumu: View {
     /// (rol 7: biten + açık tur, kaçırılan sayılmaz). `tur.sira` sayaç DEĞİLDİR — kaçırılan turları da
     /// sayar (TF 2013 kabulü D2: P05 «TUR 6 / 5»).
     private var sayac: String {
+        // TF 2015 T1: ikili turda sayaç kartıyla tek kaynak (`SKP10Saf.seritSayaci`: sunucunun `sayac.olculen / boyu`).
+        if kalip == .ikili {
+            let s = SKP10Saf.seritSayaci(SKTrainIkiliGorunurDurumu(tur?.gorunurDurum), turVar: tur != nil, turBoyu: turBoyuSabiti)
+            return String(format: AppLocale.t("sk.train.durum.turSayaci", value: "ROUND %1$@ / %2$@"),
+                          s.map { "\($0.n)" } ?? "—", s.map { "\($0.boyu)" } ?? "—")
+        }
         let n: String
         if let cagri = cagriYeri {
             n = cagri.map { "\($0.yer)" } ?? "—"
