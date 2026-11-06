@@ -15,8 +15,18 @@ bugünkü yasalar önizleme (S-P11-2) bağlanmadan da geçerli olanlardır.
   P5  SINIR     — P11 kartında bekleme satırı ve tur defteri YOK (I-P11b `SKP11Karnesi`, orkestra kararı): kartın
                   gövdesinde `SKKarakterSatiri` · `p01KarakterSatiri` · `SKDefter` · `SKP11Karnesi` · `SKKarne` 0.
   P6  GRAFİK    — aralık: süren turun `iv`'si → seçili mum → `IV`; P01/P05 dersin `IV` sabitine aynen düşer.
-  P7  ETİKET    — ortak bileşenin VoiceOver adı çağırandan (P11 anahtarı, P10 K19 dersi); ÜCRET ÷ R ve eşik önizlemesiz «—».
-  P8  TUŞ       — P01 tuş tablosu tek kurucudan (`tpSlTus`); P11 önizlemesiz `.bekleniyor` (START kapalı, uydurma yok).
+  P7  ETİKET    — ortak bileşenin VoiceOver adı çağırandan (P11 anahtarı, P10 K19 dersi); ÜCRET ÷ R · eşik · TP/SL net
+                  satırları P11 anahtarlarıyla, önizlemesiz «—».
+  P8  TUŞ       — P01 tuş tablosu tek kurucudan (`tpSlTus(p11OnizlemeHali)`): canlı yok → OFFLINE (ara hâl 3) · ATR/plan yok
+                  → `.bekleniyor` «LOADING» (`p11.yukleniyor`, ara hâl 1–2); hata tablosu P01 ile tek (`onizlemeHataHali`).
+  P9  VERİ      — sayılar yalnız önizleme/`gorunurDurum` alanlarından (KARAR 61, T1): P11 bloklarında `*` `/` yok, tek
+                  istisna oran → yüzde birim çevirisi `oranMetni` (bps); çubuk genişliği sunucunun `ucretOrani`.
+  P10 Y1        — P11 bileti ve satırları BREAK-EVEN MOVE çizmez (`SKTrainPlanSatirlari` · `basaBas` 0; orkestra Y1).
+  P11 KOPUŞ     — ara hâl 5 (d2 Koşul 2): `canli` nil iken sinyal istemcinin beslemesi (`SKTerminalBeslemeOkuyucu`): canlı →
+                  `p11.kayitOkunuyor`, değil → OFFLINE + `p11.turBekler`; aynı yardımcı P01 ve P11'de (P05 dalı ayrı).
+  P12 RİTİM     — önizleme `p11Onizleme(iv:slAtr:)` seçimle, görev kimliği mum + stop (değişince bir istek), yalnız
+                  ekranda + önde; açık turda turun kararıyla (bilet donar).
+  P13 VOID      — ara hâl 6: son biten tur VOID → `p11.turVoid` (turun sırası).
   V   VAKUM     — dosya / blok yoksa ÖLÇÜLEMEDİ (2).
 """
 from __future__ import annotations
@@ -42,7 +52,7 @@ def blok(m: str, bas: str, son: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "V")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "V")}
     if not KALIP.is_file() or not MODEL.is_file():
         print(f"⚠️ sk_p11_ucret ÖLÇÜLEMEDİ: dosya yok ({KALIP.name} / {MODEL.name})")
         return 2
@@ -117,20 +127,90 @@ def main() -> int:
     # P7 — etiketler
     if '.accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum"' not in kart:
         yasa["P7"].append("mum seçicinin VoiceOver adı P11 anahtarından değil")
-    for a in ('"sk.train.p11.ucretR"', '"sk.train.p11.esik"'):
-        if f'SKKotasyonSatiri(etiket: AppLocale.t({a}' not in kart:
+    satir = blok(k, "    private var p11OnizlemeSatirlari: some View {", "\n    }\n\n")
+    ucr = blok(k, "    private func p11UcretR(_ oran: Double?) -> some View {", "\n    }\n")
+    bilet = blok(k, "    private func p11Bileti(_ t: SKTrainTurDTO) -> some View {", "\n    }\n\n")
+    tablo = blok(k, "    private var p11AyniUcret: some View {", "\n    }\n\n")
+    kopus = blok(k, "    private func tpSlCanliSonuc(_ g: SKTrainTpSlGorunurDurumu, sembol: String) -> some View {", "\n    }\n\n")
+    dongu = blok(k, "    private func p11OnizlemeDongusu() async {", "\n    }\n\n")
+    hal = blok(k, "    private var p11OnizlemeHali: SKP01Sunum.Onizleme {", "\n    }\n")
+    void = blok(k, "    private var p11VoidSatiri: some View {", "\n    }\n")
+    for ad, b in (("p11OnizlemeSatirlari", satir), ("p11UcretR", ucr), ("p11Bileti", bilet), ("p11AyniUcret", tablo),
+                  ("tpSlCanliSonuc", kopus), ("p11OnizlemeDongusu", dongu), ("p11OnizlemeHali", hal), ("p11VoidSatiri", void)):
+        if not b:
+            print(f"⚠️ sk_p11_ucret ÖLÇÜLEMEDİ: blok yok {ad}")
+            return 2
+    if 'SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ucretR"' not in ucr or "SKOlcekCubugu(oran: oran" not in ucr:
+        yasa["P7"].append("ÜCRET ÷ R satırı + çubuk yok")
+    for a in ('"sk.train.p11.esik"', '"sk.train.p11.tpGelirse"', '"sk.train.p11.slGelirse"'):
+        if f'SKKotasyonSatiri(etiket: AppLocale.t({a}' not in satir:
             yasa["P7"].append(f"{a} satırı yok")
+    if satir.count('?? "—"') < 3 or "p11UcretR(p?.ucretOrani)" not in satir:
+        yasa["P7"].append("önizlemesiz satırlar «—» değil / ÜCRET ÷ R önizlemenin `plan.ucretOrani`ndan değil")
+    for a in ('"sk.train.p11.odulTp"', '"sk.train.p11.riskSl"', '"sk.train.p11.karAl"', '"sk.train.p11.zararDurdur"',
+              '"sk.train.p11.girisLong"', '"sk.train.p11.buyukluk"', '"sk.train.p11.mumStop"', '"sk.train.p11.kilitli"'):
+        if a not in bilet:
+            yasa["P7"].append(f"bilette {a} yok")
+    if "p11UcretR(g?.ucretOrani)" not in bilet:
+        yasa["P7"].append("bilet ÜCRET ÷ R'si `gorunurDurum.ucretOrani`ndan değil")
 
     # P8 — tuş
-    if "private var p11Tus: SKP01Sunum.Tus { tpSlTus(.bekleniyor) }" not in k or k.count("return SKP01Sunum.tus(") != 1:
-        yasa["P8"].append("P11 tuşu tek kurucudan `.bekleniyor` değil")
+    if "private var p11Tus: SKP01Sunum.Tus { tpSlTus(p11OnizlemeHali) }" not in k or k.count("return SKP01Sunum.tus(") != 1:
+        yasa["P8"].append("P11 tuşu tek kurucudan önizleme hâliyle değil")
+    if "o.canli == nil ? .fiyatYok" not in hal or "o.atr == nil || o.plan == nil ? .bekleniyor : .canli" not in hal \
+            or "return onizlemeHataHali" not in hal or k.count("case nil: return .bekleniyor") != 1:
+        yasa["P8"].append("ara hâl 2/3 tuş eşlemesi (canlı yok → OFFLINE · ATR yok → LOADING) ya da tek hata tablosu yok")
+    if 'bekleniyorMetni: AppLocale.t("sk.train.p11.yukleniyor"' not in kart:
+        yasa["P8"].append("START «LOADING» `p11.yukleniyor`dan değil")
 
-    kirmizi = [f"{a}: {x}" for a in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8") for x in yasa[a]]
+    # P9 — veri / hesap yok
+    import re as _re
+    for ad, b in (("satırlar", satir), ("bilet", bilet), ("tablo", tablo), ("çubuk", ucr)):
+        if _re.search(r"[\w\)\]]\s[*/]\s", b):
+            yasa["P9"].append(f"P11 {ad} bloğunda aritmetik")
+    om = blok(k, "    private static func oranMetni(_ o: Double) -> String {", "\n    }\n")
+    if "SKSayi.bps(o * 10_000" not in om:
+        yasa["P9"].append("oran → yüzde çevirisi `oranMetni` (bps) değil")
+    for a in ("Self.oranMetni(a.ucretOrani)", "SKSayi.yuzdeIsaretsiz(a.stopYuzde", "Self.pnl(a.hedefNetP1x, dil)"):
+        if a not in tablo:
+            yasa["P9"].append(f"«aynı ücret» tablosu `{a}` okumuyor")
+
+    # P10 — Y1
+    for ad, b in (("satırlar", satir), ("bilet", bilet), ("kart", kart), ("tablo", tablo)):
+        if "SKTrainPlanSatirlari" in b or "basaBas" in b:
+            yasa["P10"].append(f"P11 {ad} BREAK-EVEN MOVE çiziyor (Y1)")
+
+    # P11 — kopuş (ara hâl 5) · P01 eşi
+    if "SKTerminalBeslemeOkuyucu(sembol:" not in kopus or "if d == .canli {" not in kopus \
+            or kopus.find('"sk.train.p11.kayitOkunuyor"') > kopus.find('"sk.train.p11.turBekler"') or '"sk.train.p11.kayitOkunuyor"' not in kopus:
+        yasa["P11"].append("ara hâl 5: besleme canlı → kayıttan okunuyor / değil → OFFLINE + tur bekler ayrımı yok")
+    if "tpSlCanliSonuc(g, sembol: t.sembol)" not in bilet or k.count("tpSlCanliSonuc(g, sembol: t.sembol)") != 2 \
+            or 'if g.ders == "P05" {' not in k:
+        yasa["P11"].append("ara hâl 5 yardımcısı P01 ve P11'de ortak değil (P05 dalı ayrı)")
+
+    # P12 — ritim
+    if "SKTrainServisi.ortak.p11Onizleme(seferId: baglam.sefer.id, iv: s.iv, slAtr: s.slAtr)" not in dongu:
+        yasa["P12"].append("önizleme seçimin mum + stop'uyla istenmiyor")
+    if "P11OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: p11OnizlemeEtkin, iv: p11Secim?.iv, slAtr: p11Secim?.slAtr)" not in k:
+        yasa["P12"].append("önizleme görevi mum/stop değişince yeniden kurulmuyor")
+    etk = blok(k, "    private var p11OnizlemeEtkin: Bool {", "\n    }\n")
+    if "gorunur && onde" not in etk or "baglam.sefer.durum == .acik" not in etk:
+        yasa["P12"].append("önizleme ekran dışında / arka planda da soruyor")
+    sec = blok(k, "    private var p11Secim: (iv: String, slAtr: Double)? {", "\n    }\n")
+    if 'if let t = surenTur, let sl = t.karar["slAtr"]?.sayi {' not in sec or "?.iv ??" not in sec:
+        yasa["P12"].append("açık turda seçim turun kararından değil (bilet donmaz)")
+
+    # P13 — VOID
+    if '"sk.train.p11.turVoid"' not in void or "son.durum == .void" not in void or "son.sira" not in void:
+        yasa["P13"].append("ara hâl 6 VOID satırı yok / turun sırasını yazmıyor")
+
+    kirmizi = [f"{a}: {x}" for a in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13") for x in yasa[a]]
     if kirmizi:
         print("🔴 sk_p11_ucret:\n  " + "\n  ".join(kirmizi))
         return 1
     print("✅ sk_p11_ucret: P1 kip P01→P11→P05 sabitlerden · P2 mum IVLER + katalog adı + kilit · P3 stop STOP_* · "
-          "P4 gövde {iv, slAtr} tek kurucu · P5 bekleme/defter 0 (I-P11b) · P6 grafik aralığı · P7 etiket · P8 tuş")
+          "P4 gövde {iv, slAtr} tek kurucu · P5 bekleme/defter 0 (I-P11b) · P6 grafik aralığı · P7 etiket · P8 tuş ara hâl 1–3 · "
+          "P9 hesap 0 · P10 BREAK-EVEN 0 · P11 kopuş P01+P11 · P12 ritim · P13 VOID")
     return 0
 
 

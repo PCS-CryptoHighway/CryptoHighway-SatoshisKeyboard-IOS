@@ -296,6 +296,8 @@ struct SKP01Onizleme: View {
 struct SKP01Tusu: View {
     let tus: SKP01Sunum.Tus
     var mesgul = false
+    /// İlk cevap beklenirken tuşun sözü (P11 ara hâl 1 «LOADING», `train:p11.yukleniyor`); `nil` = P01 «CONNECTING» birebir.
+    var bekleniyorMetni: String? = nil
     let eylem: () -> Void
 
     var body: some View {
@@ -306,7 +308,7 @@ struct SKP01Tusu: View {
                 tusGorunumu(Self.acikMetni(n, SKM3Bicim.gecen(saniye)))
             }
         } else {
-            tusGorunumu(Self.metin(tus))
+            tusGorunumu(tus == .baglaniyor ? bekleniyorMetni ?? Self.metin(tus) : Self.metin(tus))
         }
     }
 

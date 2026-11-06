@@ -587,7 +587,7 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
         dusen = [l.strip() for l in k11.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P11 fikstürü düştü (çıkış {k11.returncode}): " + ("; ".join(dusen[:3]) or k11.stdout[-200:])
     mz11 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz11.stdout)
-    if kz11.returncode != 0 or not mz11 or mz11.group(2) != "0" or int(mz11.group(1)) < 50:
+    if kz11.returncode != 0 or not mz11 or mz11.group(2) != "0" or int(mz11.group(1)) < 70:
         dusen = [l.strip() for l in kz11.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P11 sözleşme probu Server Zod'undan geçmedi (çıkış {kz11.returncode}): " + ("; ".join(dusen[:3]) or (kz11.stdout + kz11.stderr)[-300:])
     return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
@@ -900,7 +900,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("AuthStateDidChange", ".AuthStateDidChange" in oyn),
         ("yükleme uid'ye bağlı", ".task(id: uid) { await durum.yukle() }" in oyn),
         ("tp-sl tek isteği önizleme", tps != "" and set(re.findall(r"SKTrainServisi\.\w+(?:\.\w+)?", tps))
-            <= {"SKTrainServisi.ortak.onizleme", "SKTrainServisi.istenebilir"}),
+            <= {"SKTrainServisi.ortak.onizleme", "SKTrainServisi.ortak.p11Onizleme", "SKTrainServisi.istenebilir"}),
         ("P01 gövdesi tpAtr/slAtr", '"tpAtr": .sayi(' in tps and '"slAtr": .sayi(' in tps and not re.search(r'"atr"\s*:', tps)),
         ("sefer değişince seçim düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*tpSira = nil[^}]*slSira = nil", tps)),
     ):
