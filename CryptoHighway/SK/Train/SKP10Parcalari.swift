@@ -100,6 +100,10 @@ enum SKP10Saf {
         return g.sayac.sonCift.map { ($0.a, $0.b) }
     }
 
+    /// P10 KUYRUK K14: oynatıcının canlı rozetinin izlediği coin, ikili turda — şerit çiftinin (`seritCifti`, tek kaynak)
+    /// İLK bacağı (a). `nil` = çift yok → oynatıcı bugünkü düşüşe döner (ders sabiti → BTC); turun yer tutucu sembolü okunmaz.
+    static func rozetCoini(_ g: SKTrainIkiliGorunurDurumu?) -> String? { seritCifti(g)?.a }
+
     /// Gecikmeli olay: önceki izde `bekliyor` olup şimdi `olculdu` / `void` olanlar (açılışta `eski` nil → olay yok).
     static func yeniSonuclar(eski: [String: SKTrainIkiliDurumu]?, yeni: [SKTrainIkiliGorunurDurumu.Tahmin]) -> [SKTrainIkiliGorunurDurumu.Tahmin] {
         guard let eski else { return [] }

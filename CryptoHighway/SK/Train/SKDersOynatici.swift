@@ -403,15 +403,22 @@ struct SKDersOynatici: View {
     /// tur · karne) yeniden değerlendirildikçe besleme okuyucusu ve rozet yeniden kurulmaz; yalnız sembol ya da kalıbın
     /// canlı hâli değişince. Görünüm birebir (aynı HStack, aynı roller).
     private var canliBaslik: some View {
-        SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders),
+        SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur, ders: durum.ders),
                                kalipCanli: kalipCanli)
             .equatable()
     }
 
     /// Rozetin izlediği sembol: süren turun sembolü → dersin `SEMBOL` / `SYM` sabiti → BTC (beslemenin
     /// canlılık çapası, `SKBeslemeDurumu.hesapla` ile aynı). Hesap değil, seçim.
-    static func canliSembol(tur: String?, ders: SKTrainDersDetayDTO?) -> String {
-        if let tur { return SKTerminalBeslemeSaati.temizle(tur) }
+    /// P10 KUYRUK K14: ikili turun `sembol`ü sunucunun yer tutucusudur (BTCUSDT) → okunmaz; rozet oynanan çiftin ilk
+    /// bacağını izler (`SKP10Saf.rozetCoini` = şerit çiftiyle tek kaynak), çift yoksa ders sabiti → BTC.
+    /// Çıktı yalnız bir `String`: Equatable başlığın girdisi yalnız sembol değişince değişir.
+    static func canliSembol(tur: SKTrainTurDTO?, ders: SKTrainDersDetayDTO?) -> String {
+        if let tur, tur.kalip == .ikili {
+            if let a = SKP10Saf.rozetCoini(SKTrainIkiliGorunurDurumu(tur.gorunurDurum)) { return SKTerminalBeslemeSaati.temizle(a) }
+        } else if let tur {
+            return SKTerminalBeslemeSaati.temizle(tur.sembol)
+        }
         for anahtar in ["SEMBOL", "SYM"] {
             if case .metin(let s) = ders?.sabitler[anahtar]?.deger ?? .yok { return SKTerminalBeslemeSaati.temizle(s) }
         }

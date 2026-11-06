@@ -16,6 +16,7 @@ P = T / "SKP10Parcalari.swift"
 K = T / "Kalip/SKKalipIkili.swift"
 G = T / "SKTrainGrafigi+IkiCizgi.swift"
 S = T / "SKTurDurumu.swift"
+O = T / "SKDersOynatici.swift"
 
 MUTANTLAR = [
     ("M1 bekleyen tahmin kapısı düşer", "D", P, "        if bekleyenVar { return .kapi(.BEKLEYEN_VAR) }\n", ""),
@@ -46,6 +47,13 @@ MUTANTLAR = [
      '        return g.sayac.sonCift.map { ($0.a, $0.b) } ?? ("BTC", "—")'),
     ("M20 şerit ikiliyi ayırmaz (BTCUSDT · —)", "K", S, "        if kalip == .ikili {", "        if kalip == .ikili && false {"),
     ("M21 şerit kendi çift biçimini kurar", "K", S, ".map { SKP10Sunum.cift($0.a, $0.b) }", '.map { $0.a + " · " + $0.b }'),
+    # P10 KUYRUK K14 — canlı rozetin coini.
+    ("M22 rozet çiftin ikinci bacağını izler", "D", P, "{ seritCifti(g)?.a }", "{ seritCifti(g)?.b }"),
+    ("M23 rozet şeritten ayrı kaynak (yalnız son çift)", "D", P, "{ seritCifti(g)?.a }", "{ g?.sayac.sonCift?.a }"),
+    ("M24 rozet ikiliyi ayırmaz (BTCUSDT)", "K", O, "        if let tur, tur.kalip == .ikili {", "        if let tur, tur.kalip == .ikili && false {"),
+    ("M25 çift yokken yer tutucuya düşer", "K", O, "        } else if let tur {", "        }\n        if let tur {"),
+    ("M26 başlık sembolü eski dizeden", "K", O, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)",
+     "Self.canliSembol(tur: durum.guncelTur.map { _ in nil }, ders: durum.ders)"),
 ]
 
 

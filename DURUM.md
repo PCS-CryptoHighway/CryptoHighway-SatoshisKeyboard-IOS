@@ -1,3 +1,9 @@
+## 2026-11-06 · iOS sk-p10-rozet — P10 KUYRUK K14: canlı rozet ikili turda çiftin ilk bacağı · dal `sk-p10-rozet` (sk **e35cc815** üstüne) · orkestra 938ef051
+
+- **Ne:** `SKDersOynatici.canliSembol` artık turun DTO'sunu alır. İkili turda turun `sembol`ü (sunucunun yer tutucusu BTCUSDT) okunmaz: rozet `SKP10Saf.rozetCoini` = `seritCifti(g)?.a` (şeritle tek kaynak: odak çiftin a'sı → sonCift.a) izler; çift yoksa bugünkü düşüş (ders `SEMBOL`/`SYM` → BTC). Tek sembollü kalıplar birebir. Çıktı yine tek `String` → Equatable `SKOynaticiCanliBasligi`nin girdisi yalnız sembol değişince değişir.
+- **Nöbet ayarı:** `sk_p10_karne_guard` oynatıcıdaki onaylı `.ikili` dal sayısı 2 → 3 (K14 rozet dalı, orkestra 11-06). `sk_ortak_roller_543_guard` çağrı satırı yeni imzaya (`tur: durum.guncelTur`).
+- **Kanıt:** `sk_p10_tahmin` D 34 iddia (+3 rozet) · K +4 kablo · mutasyon 26/26 (+M22–M26) · 543 mutasyon 40/40 · Debug BUILD SUCCEEDED.
+- **Rebase d4801f72 (546 K10 inişi) üstüne:** K10 R çivisi orada düzeldi → tam süit ✅ 535 kırmızı yok (Server cb093f5e) · Debug BUILD SUCCEEDED.
 ## 2026-11-06 · iOS sk-p10-isabet — P10 karnesi HIT RATE isabet sayısıyla (P10 KUYRUK K10) · dal `sk-p10-isabet` (sk e35cc815) · orkestra 938ef051
 
 - **Sözleşme:** Server sk **cb093f5e** (5031ea0b) `ikiliEki.karne.ders.isabet` = isabet sayısı (tam sayı); `isabetOrani = isabet / tahminSayisi` (VOID ve bekleyen paydada yok). Fikstür `sk_p10_karne_fikstur.json` cb093f5e'den yeniden üretildi (`../Server-p10b` cb093f5e'de, DB'siz jest); fark yalnız 9 durumda `ders.isabet` + kaynak satırı. Üreteç: Server d1 Z4 sonrası `baglam.n` kararda değil (sıra kilit altında) → üreteç `n` göndermez.

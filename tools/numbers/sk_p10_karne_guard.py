@@ -18,7 +18,7 @@
      bitince; eşitlik NO) · bitmeden boş hâl (n = sunucunun `boyu`) · SÜRESİ DOLDU rozeti + sebep satırı · bozuk alan «—».
   K  KABLO — `SKKalipKarnesi` `case "P10"` → `SKP10Karnesi(karne:gold:)` · `varMi` P10 · `SKKarne` parasız bayrağı
      `ikili`yi taşır (brüt/ücret/net · CAMPAIGN · NET · VIRTUAL $ yok) · `SKDersOynatici` sefer sürerken karne yalnız
-     tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 2, SKKarne'de
+     tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 3 (+K14 rozet), SKKarne'de
      tam 1 · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61; tek istisna oranın % birimine
      çevrilmesi `o * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
      rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6) ·
@@ -340,8 +340,9 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append("SKDersOynatici: P10 sefer sürerken karne tahmin varken çizilmiyor")
     if not re.search(r': ders\.kart\.kalip == \.ikili\s*\? AppLocale\.t\("sk\.train\.p10\.sonrakiTur", value: "NEXT ROUND"\)', oy):
         yasa["K"].append("SKDersOynatici: P10 biten seferde tuş `p10.sonrakiTur` (NEXT ROUND, KARAR 147) değil")
-    if oy.count(".ikili") != 2:
-        yasa["K"].append(f"SKDersOynatici: `.ikili` {oy.count('.ikili')} kez (onaylı iki dal = 2)")
+    # P10 KUYRUK K14 (orkestra 11-06): üçüncü onaylı dal = canlı rozetin coini (`canliSembol`, `tur.kalip == .ikili`).
+    if oy.count(".ikili") != 3:
+        yasa["K"].append(f"SKDersOynatici: `.ikili` {oy.count('.ikili')} kez (onaylı üç dal = 3: karne · tuş · K14 rozet)")
     if "case .ikili: return false" not in mk or not re.search(r"if ders\.kart\.kalip\.paraliMi \{\s*SKDefter\(", oy):
         yasa["K"].append("P10 `paraliMi` false değil ya da defter kartı kapısı yok (plan: SKDefter/para satırı yok)")
     # Kart satırı (§4 S5): `tahmin` dalı `okuma`/`bolge`/`turSuresi`/`yayma`/`sure`dan ÖNCE değilse «— CANDLES» / «1 × 1D».

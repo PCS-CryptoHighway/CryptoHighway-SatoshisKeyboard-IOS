@@ -109,7 +109,7 @@ CANLI_SATIRLARI = [
     "SKSanalDolarRozeti()",
 ]
 OYNATICI_CAGRI = [
-    "SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur?.sembol, ders: durum.ders),",
+    "SKOynaticiCanliBasligi(sembol: Self.canliSembol(tur: durum.guncelTur, ders: durum.ders),",
     "kalipCanli: kalipCanli)",
     ".equatable()",
 ]

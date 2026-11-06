@@ -95,6 +95,10 @@ struct P10TahminProbe {
         iddia(S.seritCifti(iki).map { $0.a + "/" + $0.b } == "SOL/PAXG", "şerit çifti = en son kilitlenen tahminin çifti (dizinin ilki/sonu değil)")
         iddia(S.seritCifti(gorunur([], sonCift: ["a": "ETH", "b": "PAXG"])).map { $0.a + "/" + $0.b } == "ETH/PAXG", "tahmin yoksa sunucunun son çifti")
         iddia(S.seritCifti(gorunur([], sonCift: NSNull())) == nil && S.seritCifti(nil) == nil, "çift yoksa etiket yok (uydurulmaz)")
+        // ── Canlı rozet coini (P10 KUYRUK K14): şerit çiftinin ilk bacağı, tek kaynak ──
+        iddia(S.rozetCoini(iki) == "SOL", "rozet = odak çiftin ilk bacağı (a), ikincisi değil")
+        iddia(S.rozetCoini(gorunur([], sonCift: ["a": "ETH", "b": "PAXG"])) == "ETH", "tahmin yoksa son çiftin a'sı")
+        iddia(S.rozetCoini(gorunur([], sonCift: NSNull())) == nil && S.rozetCoini(nil) == nil, "çift yoksa nil → ders sabiti/BTC düşüşü oynatıcıda")
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }

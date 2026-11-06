@@ -8,12 +8,13 @@ P10 TAHMİN NÖBETİ — I-P10a bağlama (P10-PLAN §2 kare 1–3 · §2.1 · §
      derlenir, `sk_p10_tahmin_probe.swift` KOŞAR: ara hâl sırası (çift → aynı coin → OFFLINE → BEKLEYEN_VAR →
      önizleme bu çiftin mi → sunucu nedeni → sürgü) · kilit gövdesi yalnız kapı açıkken, tamsayı adım + önizlemenin
      penceresi, coin kodu · dikeyler 15/30/90 = `t[n − w]`, en uzun pencere yok (K3) · UTC pencere tarihi · yerel saat ·
-     ölçek · gecikmeli olay (açılışta yok, anlık ölçümde yok) · ses eşlemesi · şerit çifti (odak → son çift → yok).
+     ölçek · gecikmeli olay (açılışta yok, anlık ölçümde yok) · ses eşlemesi · şerit çifti (odak → son çift → yok) · rozet coini (çiftin a'sı).
   K  KABLO — kalıp önizlemeyi `SKTrainServisi.ortak.ikiliOnizleme` ile, servis sorguyu `SKTrainIkiliIstek` ile kurar;
      kilit gövdesi `SKP10Saf.kilitGovdesi` (tek kurucu); grafik `SKTrainGrafigi.IkiCizgi` + `SKP10Saf.dikeyler`;
      pencere tarihi (`p10.pencereTarihi`) ve açıldı/kilitlendi (`p10.acildi` · `p10.kilitlendi`) satırları çizilir;
      iki çizgi kipi kendi verisini ÇEKMEZ (klines · MarketService · TradingChart · WebView 0) · oynatıcı şeridi
-     (`SKTurDurumu`) ikili turda çifti `SKP10Saf.seritCifti` + `SKP10Sunum.cift` ile yazar (P10 KUYRUK K2).
+     (`SKTurDurumu`) ikili turda çifti `SKP10Saf.seritCifti` + `SKP10Sunum.cift` ile yazar (P10 KUYRUK K2) · canlı rozet
+     (`SKDersOynatici.canliSembol`) ikili turda `SKP10Saf.rozetCoini` (çiftin a'sı) izler, yer tutucuya düşmez (K14).
   A  AYNA — P10 dosyalarındaki her `sk.train.p10.*` anahtarı EN+TR katalogda (iOS'ta doğan söz 0); P10 dosyalarında
      gömülü «LOCKING» / «KİLİTLENİYOR» yok (K2: söz Server'da doğar) · `USDT` literali yok (coin kodu tek kapıdan).
   V  VAKUM — dosya/blok okunamazsa ya da probe < 25 iddia → ölçülemedi (kırmızı).
@@ -34,6 +35,7 @@ KALIP = TRAIN / "Kalip/SKKalipIkili.swift"
 GRAFIK = TRAIN / "SKTrainGrafigi+IkiCizgi.swift"
 SERVIS = TRAIN / "SKTrainServisi.swift"
 SERIT = TRAIN / "SKTurDurumu.swift"
+OYNATICI = TRAIN / "SKDersOynatici.swift"
 MODELLER = TRAIN / "SKTrainModelleri.swift"
 HAM = KOK / "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
@@ -81,8 +83,8 @@ def davranis(h: list[str]) -> int:
 
 def kablo(h: list[str]) -> None:
     kalip, parca, grafik, servis = yorumsuz(oku(KALIP)), yorumsuz(oku(PARCA)), yorumsuz(oku(GRAFIK)), yorumsuz(oku(SERVIS))
-    serit = yorumsuz(oku(SERIT))
-    if not (kalip and parca and grafik and servis and serit):
+    serit, oyn = yorumsuz(oku(SERIT)), yorumsuz(oku(OYNATICI))
+    if not (kalip and parca and grafik and servis and serit and oyn):
         h.append("V VAKUM: P10 dosyaları okunamadı")
         return
     gerek = [
@@ -102,6 +104,11 @@ def kablo(h: list[str]) -> None:
         (serit, "SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "şerit çifti saf katmandan + turun görünür durumundan değil (K2)"),
         (serit, "SKP10Sunum.cift(", "şerit çifti P10'un tek çift biçiminden değil (K2)"),
         (serit, "Text(verbatim: etiket)", "şerit etiketi `turEtiketi`nden çizilmiyor (K2)"),
+        # P10 KUYRUK K14: canlı rozet ikili turda yer tutucu sembolü değil çiftin ilk bacağını izler (şeritle tek kaynak).
+        (oyn, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)", "canlı başlık sembolü turdan (DTO) seçmiyor (K14)"),
+        (oyn, "if let tur, tur.kalip == .ikili {", "canlı rozet ikili turu ayırmıyor (K14: BTCUSDT yer tutucusu)"),
+        (oyn, "SKP10Saf.rozetCoini(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "rozet coini şerit çiftiyle tek kaynaktan değil (K14)"),
+        (oyn, "} else if let tur {", "ikili turda çift yokken yer tutucu sembole düşüyor (K14: düşüş ders sabiti → BTC)"),
     ]
     for kaynak, cipa, not_ in gerek:
         if cipa not in kaynak:
