@@ -1,9 +1,17 @@
+## 2026-11-06 · iOS sk-p10-karne-bos — P10 karnesi boş hâl satırı çoğul (P10 KUYRUK K18) · dal `sk-p10-karne-bos` (sk d4801f72) · orkestra 938ef051
+
+- **Sözleşme:** Server 552 `sk-p10-karne-bos` **e0d2fdff** (7db28354): `p10.karne.bos` → i18next `_one/_other` (EN one «measured guess.», TR one = other; Onay 221). Server ile aynı saatte iner (önce Server).
+- **Ayna:** `SK_SUNUCU_WORKTREE=Server-552b python3 tools/sk-bilgi/ayna.py --i18n` → EN/TR `Localizable.stringsdict` `sk.train.p10.karne.bos` one/other (çoğul 21) + `AYNA.json`; `.strings`teki _other yedeği kalır (kart.tahmin emsali).
+- **Kod:** `SKP10KarneSunum.Sozluk` + `cogul` (P09 kalıbı); kare 5 boş hâl `soz.cogul("sk.train.p10.karne.bos", n, Int(boyu ?? 0))`; uygulama sözlüğü `cogul: { AppLocale.plural($0, $1, $2) }`. `ayna_178_guard` C2 saf katman istisnası `SKP10Karnesi.swift`ı da kapsar (yalnız `soz.cogul(`; şartı `sk_p10_karne_guard` K çivisi).
+- **Nöbet `sk_p10_karne_guard`:** kâhin `_one/_other`u boyu ile seçer; probe gerçek stringsdict'i okur (boyu 1 → one, 5 → other; EN/TR) + bozuk alanda çoğul yolu (anahtar · sayı metni · n); S: çoğul anahtar kümesi = {karne.bos}, stringsdict one/other Server `_one/_other`la birebir; K: `AppLocale.plural` bağı. 217 vaka. Mutasyon M61–M65 (çoğulsuz okuma · n ölçülenden · plural bağı kopar · EN one çoğul · TR one ≠ other).
+
 ## 2026-11-06 · iOS sk-p10-rozet — P10 KUYRUK K14: canlı rozet ikili turda çiftin ilk bacağı · dal `sk-p10-rozet` (sk **e35cc815** üstüne) · orkestra 938ef051
 
 - **Ne:** `SKDersOynatici.canliSembol` artık turun DTO'sunu alır. İkili turda turun `sembol`ü (sunucunun yer tutucusu BTCUSDT) okunmaz: rozet `SKP10Saf.rozetCoini` = `seritCifti(g)?.a` (şeritle tek kaynak: odak çiftin a'sı → sonCift.a) izler; çift yoksa bugünkü düşüş (ders `SEMBOL`/`SYM` → BTC). Tek sembollü kalıplar birebir. Çıktı yine tek `String` → Equatable `SKOynaticiCanliBasligi`nin girdisi yalnız sembol değişince değişir.
 - **Nöbet ayarı:** `sk_p10_karne_guard` oynatıcıdaki onaylı `.ikili` dal sayısı 2 → 3 (K14 rozet dalı, orkestra 11-06). `sk_ortak_roller_543_guard` çağrı satırı yeni imzaya (`tur: durum.guncelTur`).
 - **Kanıt:** `sk_p10_tahmin` D 34 iddia (+3 rozet) · K +4 kablo · mutasyon 26/26 (+M22–M26) · 543 mutasyon 40/40 · Debug BUILD SUCCEEDED.
 - **Rebase d4801f72 (546 K10 inişi) üstüne:** K10 R çivisi orada düzeldi → tam süit ✅ 535 kırmızı yok (Server cb093f5e) · Debug BUILD SUCCEEDED.
+
 ## 2026-11-06 · iOS sk-p10-isabet — P10 karnesi HIT RATE isabet sayısıyla (P10 KUYRUK K10) · dal `sk-p10-isabet` (sk e35cc815) · orkestra 938ef051
 
 - **Sözleşme:** Server sk **cb093f5e** (5031ea0b) `ikiliEki.karne.ders.isabet` = isabet sayısı (tam sayı); `isabetOrani = isabet / tahminSayisi` (VOID ve bekleyen paydada yok). Fikstür `sk_p10_karne_fikstur.json` cb093f5e'den yeniden üretildi (`../Server-p10b` cb093f5e'de, DB'siz jest); fark yalnız 9 durumda `ders.isabet` + kaynak satırı. Üreteç: Server d1 Z4 sonrası `baglam.n` kararda değil (sıra kilit altında) → üreteç `n` göndermez.

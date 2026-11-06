@@ -1151,6 +1151,22 @@
 			<string>Sıradaki okuma %1$@ kapanmış mum sonra açılır; her okuma kendi kutusunu alır.</string>
 		</dict>
 	</dict>
+	<key>sk.train.p10.karne.bos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.</string>
+			<key>other</key>
+			<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

@@ -1,5 +1,5 @@
 // sk_p10_karne_probe — `sk_p10_karne_guard`ın derlediği sınav (I-P10b). Nöbet değildir.
-// Girdi: argv[1] fikstür (Server S-P10-2 `ikiliEki.karne` çıktısı) · argv[2..3] EN/TR Localizable.strings.
+// Girdi: argv[1] fikstür (Server S-P10-2 `ikiliEki.karne` çıktısı) · argv[2..3] EN/TR Localizable.strings · argv[4..5] EN/TR stringsdict.
 // Çıktı: JSON — saf katmanın (`SKP10KarneSunum`) gerçek cevabı. Kilit saati UTC (sınav cihaz saatinden bağımsız).
 
 import Foundation
@@ -45,17 +45,27 @@ struct Probe {
         var c: [String: Any] = [:]
         for (d, i) in [("en", 2), ("tr", 3)] {
             let t = NSDictionary(contentsOfFile: CommandLine.arguments[i]) as? [String: String] ?? [:]
+            let sd = NSDictionary(contentsOfFile: CommandLine.arguments[i + 2]) as? [String: Any] ?? [:]
             // Anahtar yoksa: varsayılan boşsa anahtarın kendisi (`localizedString` davranışı), değilse «?» + varsayılan.
-            let soz = SKP10KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? ($1.isEmpty ? $0 : "?" + $1) })
+            // Çoğul: stringsdict'in `n` kuralı (one ↔ n == 1, değilse other) — `AppLocale.plural` yerine (sınav Foundation'la).
+            let soz = SKP10KarneSunum.Sozluk(dil: d == "tr" ? .tr : .en, t: { t[$0] ?? ($1.isEmpty ? $0 : "?" + $1) }, cogul: { a, m, n in
+                guard let e = sd[a] as? [String: Any], let v = e["n"] as? [String: Any],
+                      let s = (n == 1 ? v["one"] : v["other"]) as? String ?? v["other"] as? String else { return "?" + a }
+                return s.replacingOccurrences(of: "%1$@", with: m)
+            })
             c[d] = (f["durumlar"] as! [[String: Any]]).map { v -> Any in
                 guard case .nesne(let k) = ham(v["karne"]!) else { return NSNull() }
                 var r = cevap(k, soz)
                 r["ad"] = v["ad"] as! String
                 return r
             }
+            // K18 çoğul: boyu 1 → one, boyu 5 → other (gerçek stringsdict'ten).
+            c["bos_" + d] = [1, 5].map { b -> Any in
+                yaz(SKP10KarneSunum.kare5(["tur": .nesne(["olculen": .sayi(0), "boyu": .sayi(Double(b))])], soz: soz).satir)
+            }
         }
         // Eksik / bozuk alan: sayı olmayan değer «—», tanınmayan rozet satırsız; uydurma yok.
-        let soz = SKP10KarneSunum.Sozluk(dil: .en, t: { $1 })
+        let soz = SKP10KarneSunum.Sozluk(dil: .en, t: { $1 }, cogul: { a, m, n in "\(a)|\(m)|\(n)" })
         let bozuk: [String: SKHamJSON] = [
             "tur": .nesne(["olculen": .metin("5"), "boyu": .sayi(5), "isabet": .sayi(2), "rozet": .metin("??"),
                            "tahminler": .dizi([.nesne(["n": .sayi(1), "kilitMs": .sayi(0), "a": .metin("BTC"), "b": .metin("ETH"),
@@ -77,8 +87,8 @@ struct Probe {
         let sat: [String: SKHamJSON] = ["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([
             "p1": .nesne(["tur": .metin("sayi"), "deger": .sayi(2), "ondalik": .sayi(0)]),
             "p2": .nesne(["tur": .metin("sayi"), "deger": .sayi(14), "ondalik": .sayi(0)])])]
-        let katalog = SKP10KarneSunum.Sozluk(dil: .en, t: { $0 == "sk.train.p10.sure.kapandi" ? "Closed %@ · %@" : $1 })
-        let katalogYok = SKP10KarneSunum.Sozluk(dil: .en, t: { $1.isEmpty ? $0 : $1 })
+        let katalog = SKP10KarneSunum.Sozluk(dil: .en, t: { $0 == "sk.train.p10.sure.kapandi" ? "Closed %@ · %@" : $1 }, cogul: { _, m, _ in m })
+        let katalogYok = SKP10KarneSunum.Sozluk(dil: .en, t: { $1.isEmpty ? $0 : $1 }, cogul: { _, m, _ in m })
         c["sure"] = [
             "tam": yaz(SKP10KarneSunum.sureSatiri(sat, soz: katalog)),
             "katalogYok": yaz(SKP10KarneSunum.sureSatiri(sat, soz: katalogYok)),

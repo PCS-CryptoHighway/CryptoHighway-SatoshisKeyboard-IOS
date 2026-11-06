@@ -200,7 +200,7 @@ def kahin(k: dict, en: dict[str, str]) -> dict:
     elif bitti:
         satir5 = None
     else:
-        satir5 = en["p10.karne.bos"].replace("{{p1}}", str(t["boyu"]))
+        satir5 = en["p10.karne.bos_one" if t["boyu"] == 1 else "p10.karne.bos_other"].replace("{{p1}}", str(t["boyu"]))
     kare5 = {
         "bitti": bitti,
         "puanlanan": [str(t["olculen"]), "metin"] if bitti else bos,
@@ -248,7 +248,8 @@ def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> in
             hata = [l for l in r.stderr.splitlines() if "error:" in l] or [r.stderr[-400:]]
             yasa["D"].append("probe derlenmedi: " + " | ".join(h[-220:] for h in hata[:3]))
             return 0
-        k = subprocess.run([str(cikti), str(FIKSTUR), str(STRINGS["en"]), str(STRINGS["tr"])], capture_output=True, text=True, timeout=60)
+        k = subprocess.run([str(cikti), str(FIKSTUR), str(STRINGS["en"]), str(STRINGS["tr"]), str(STRINGSDICT["en"]), str(STRINGSDICT["tr"])],
+                           capture_output=True, text=True, timeout=60)
         if k.returncode != 0:
             yasa["D"].append("probe çöktü: " + k.stderr[-600:])
             return 0
@@ -307,6 +308,12 @@ def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> in
     esit("bozuk: bitmedi, tanınmayan rozet satırsız değil boş hâl", [False, None], [bz["kare5"]["bitti"], bz["kare5"]["rozet"]])
     esit("süre satırı: tam · katalog yok · başka anahtar · sayı yok", {"tam": "Closed 2 · 14", "katalogYok": None, "anahtarBaska": None, "sayiYok": None}, g["sure"])
     esit("tahminVar(nil)", False, g["tahminVarNil"])
+    # K18 (Server `p10.karne.bos_one/_other`, Onay 221): boş hâl satırı sayıyla çoğullanır; TR'de sayıdan sonra çoğul yok.
+    esit("K18 EN karne.bos one (boyu 1) · other (boyu 5)", [en_kat["p10.karne.bos_one"].replace("{{p1}}", "1"),
+         en_kat["p10.karne.bos_other"].replace("{{p1}}", "5")], g["bos_en"])
+    esit("K18 TR karne.bos one = other (Blok 166)", ["Henüz biten tur yok. Ödül 1 ölçülen tahminden sonra gelir.",
+         "Henüz biten tur yok. Ödül 5 ölçülen tahminden sonra gelir."], g["bos_tr"])
+    esit("K18 karne.bos sözlüğün çoğul yolundan (anahtar · sayı metni · n)", "sk.train.p10.karne.bos|5|5", bz["kare5"]["satir"])
     # Z1 (orkestra 11-05): sefer sürerken karne defteri yok (defter oyun yüzeyinin), biten seferde var.
     esit("Z1 defter: sefer sürerken yok · bitince var", {"acik": False, "bitti": True}, g["defterGorunur"])
     esit("biçim EN (rS)", [rS(v) for v in (0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995)], g["bicim"]["en"])
@@ -380,10 +387,16 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append("tablo ölçüm sütunu 44 pt değil (pilot NOT-6: 6 sütun × 44 px, 375'te sığar)")
     if gor.count("buyukHarf(.dil)") < 2:
         yasa["K"].append("rozet uygulama diliyle büyümüyor")
+    # K18: uygulama sözlüğünün çoğulu `AppLocale.plural`a bağlı (ayna_178 C2 saf katman istisnasının şartı).
+    if "cogul: { AppLocale.plural($0, $1, $2) })" not in k10k:
+        yasa["K"].append("uygulama sözlüğünün çoğulu `AppLocale.plural`a bağlı değil (ayna_178 C2 istisnasının şartı)")
     if re.search(r"[✓✗✔✕]", k10k):
         yasa["K"].append("ham ✓/✗ glifi (RDL: sonuç sözcükle)")
     if re.search(r'(metin|verbatim): "(VOID|HIT|MISS|YES|NO)', k10k):
         yasa["K"].append("gömülü sonuç sözü (katalog anahtarı yerine)")
+
+
+COGUL: set[str] = set()
 
 
 def strings(p: Path) -> dict[str, str]:
@@ -394,6 +407,10 @@ def sozluk(yasa: dict[str, list[str]], k10: str, kok: Path | None) -> int:
     en, tr = strings(STRINGS["en"]), strings(STRINGS["tr"])
     oyn = oku(OYNATICI, yasa)
     anahtarlar = set(re.findall(r'"(sk\.train\.[A-Za-z0-9.]+)"', k10)) | {"sk.train.p10.sonrakiTur"}
+    global COGUL
+    COGUL = set(re.findall(r'\bsoz\.cogul\(\s*"(sk\.train\.[A-Za-z0-9.]+)"', k10))
+    if COGUL != {"sk.train.p10.karne.bos"}:
+        yasa["S"].append(f"çoğul okunan anahtar kümesi {sorted(COGUL)} ≠ [sk.train.p10.karne.bos] (K18)")
     if "sk.train.p10.sonrakiTur" not in oyn:
         yasa["S"].append("sk.train.p10.sonrakiTur oynatıcıda yok")
     for a in sorted(anahtarlar):
@@ -413,12 +430,22 @@ def sozluk(yasa: dict[str, list[str]], k10: str, kok: Path | None) -> int:
             for b in ("one", "other"):
                 if c.get(f"kart.tahmin_{b}", "").replace("{{p1}}", "%1$@") != cg[d].get(b):
                     yasa["S"].append(f"kart.tahmin {d} {b} aynası Server kataloğundan farklı")
+            # K18: SKP10Karnesi'nin çoğul anahtarları stringsdict'te ve Server `_one/_other`la birebir.
+            with open(STRINGSDICT[d], "rb") as f:
+                sd = plistlib.load(f)
+            for a in sorted(COGUL):
+                n = sd.get(a, {}).get("n", {})
+                for b in ("one", "other"):
+                    if not n.get(b) or c.get(f"{a[len('sk.train.'):]}_{b}", "").replace("{{p1}}", "%1$@") != n.get(b):
+                        yasa["S"].append(f"{a} {d} {b} stringsdict aynası Server `_{b}`dan farklı ya da yok")
     if kok is None:
         yasa["V1"].append("Server kökü çözülmedi")
         return len(anahtarlar)
     ke, kt = katalog(kok, "en"), katalog(kok, "tr")
     for a in sorted(anahtarlar):
         s = a[len("sk.train."):]
+        if a in COGUL:
+            continue
         if s not in ke or s not in kt:
             yasa["S"].append(f"{a} Server `train` kataloğunda yok (iOS'ta doğan anahtar, A4)")
         elif "{{" not in ke[s] and (en.get(a) != ke[s] or tr.get(a) != kt[s]):

@@ -108,6 +108,16 @@ MUTANTLAR = [
      'Hucre(metin: r(sayi(z[s]), dil), rol: s == "ort" ? .veri : .metin)'),
     ("M60 eksik sayıda HIT RATE uydurur", K10, "guard let isabetSayisi, let tahminSayisi else { return yuzde }",
      "guard let isabetSayisi, let tahminSayisi else { return \"0/0 · \" + yuzde }"),
+    # ── K18 (Server `p10.karne.bos_one/_other`, Onay 221): boş hâl çoğulu ──
+    ("M61 karne.bos çoğulsuz okunur", K10, 'satir = soz.cogul("sk.train.p10.karne.bos", n, Int(boyu ?? 0))',
+     'satir = String(format: soz.t("sk.train.p10.karne.bos", "%@"), n)'),
+    ("M62 çoğul sayısı boyu yerine ölçülen", K10, 'satir = soz.cogul("sk.train.p10.karne.bos", n, Int(boyu ?? 0))',
+     'satir = soz.cogul("sk.train.p10.karne.bos", n, Int(olculen ?? 0))'),
+    ("M63 uygulama çoğulu AppLocale.plural değil", K10, "cogul: { AppLocale.plural($0, $1, $2) })", "cogul: { a, m, _ in AppLocale.t(a, value: m) })"),
+    ("M64 EN one çoğul söz", "CryptoHighway/Localization/en.lproj/Localizable.stringsdict",
+     "Rewards come after %1$@ measured guess.<", "Rewards come after %1$@ measured guesses.<"),
+    ("M65 TR one ≠ other", "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict",
+     "<key>one</key>\n\t\t\t<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.", "<key>one</key>\n\t\t\t<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminlerden sonra gelir."),
     # ── sözlük ──
     ("M45 TR anahtar yok", TR, '"sk.train.p10.karne.tembel" = "TEMBEL İSABET";\n', ""),
     ("M46 EN ayna Server'dan ayrışır", EN, '"sk.train.p10.karne.kazandi" = "ROUND WON";', '"sk.train.p10.karne.kazandi" = "ROUND WIN";'),

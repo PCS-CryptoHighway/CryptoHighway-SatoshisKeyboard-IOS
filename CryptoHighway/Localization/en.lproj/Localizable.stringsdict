@@ -1245,6 +1245,22 @@
 			<string>Next read opens after %1$@ more closed candles, so each read gets its own box.</string>
 		</dict>
 	</dict>
+	<key>sk.train.p10.karne.bos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>No round finished yet. Rewards come after %1$@ measured guess.</string>
+			<key>other</key>
+			<string>No round finished yet. Rewards come after %1$@ measured guesses.</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

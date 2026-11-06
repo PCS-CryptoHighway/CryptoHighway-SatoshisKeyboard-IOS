@@ -92,6 +92,8 @@ enum SKP10KarneSunum {
     struct Sozluk {
         let dil: SKParaDili
         let t: (_ anahtar: String, _ varsayilan: String) -> String
+        /// Çoğul söz (stringsdict; `n` biçimi seçer, `metin` ekrana basılan sayı). Uygulamada `AppLocale.plural`.
+        let cogul: (_ anahtar: String, _ metin: String, _ n: Int) -> String
     }
 
     /// Tablonun ve defterin en çok satırı (pilot `slice(-6)` · `slice(0,6)`).
@@ -182,8 +184,9 @@ enum SKP10KarneSunum {
         } else if bitti {
             satir = nil
         } else {
+            // K10/K18: Server `p10.karne.bos_one/_other` (Onay 221) → stringsdict; boyu yoksa sayısız «—» çoğul.
             let n = boyu.map { tam($0, dil) } ?? "—"
-            satir = String(format: soz.t("sk.train.p10.karne.bos", "No round finished yet. Rewards come after %@ measured guesses."), n)
+            satir = soz.cogul("sk.train.p10.karne.bos", n, Int(boyu ?? 0))
         }
         return Kare5(
             bitti: bitti,
@@ -482,6 +485,6 @@ private struct SKP10DefterSatiri: View {
 extension SKP10KarneSunum.Sozluk {
     /// Uygulama dili (`AppLocale`).
     static var uygulama: Self {
-        .init(dil: AppLocale.paraDili, t: { AppLocale.t($0, value: $1) })
+        .init(dil: AppLocale.paraDili, t: { AppLocale.t($0, value: $1) }, cogul: { AppLocale.plural($0, $1, $2) })
     }
 }
