@@ -1,3 +1,10 @@
+## 2026-11-06 · iOS sk-k32-zarar — K32 açık temalarda zarar rengi (M0 + iOS tek kaynak) · dal `sk-k32-zarar` (sk **b5523425** üstüne) · orkestra 938ef051
+
+- **Kaynak:** Simple/Focus paletleri M0 taslağından ölçülmüş (`SKTema.swift` başlığı; `M0/m0/ch-sk-m0.html` :8–9 `.dev[data-theme=…]`); `site.shell.ts`'de bu iki tema yok, RN/web'de değer yok. Orkestra KARARI (A): M0 + iOS birlikte.
+- **Değerler (nöbet C ile kesin):** Simple zarar #D6453D → **#C23A33** (beyaz 5,32 · kart 4,84) · Focus #8D8D8D → **#5A5A5A** (beyaz 6,90 · kart 6,27; parlaklık soluk #707070'in 0,63×'i).
+- **M0 değişikliği:** `M0/kayit/k32/yama-k32.js` (zincir `build/yamalar.json` son adım K32; sabit sayılı, ikinci koşu durur) → `m0/ch-sk-m0.html` :8 simple `--loss:#c23a33` · :9 focus `--loss:#5a5a5a` · :1781 Focus renk örneği `#5a5a5a`. Önce/sonra: `kayit/k32/ch-sk-m0.html.before` · `once.sha` · `sonra.sha` · `yamalar.json.before`; not `M0/DEGISIKLIK-K32.md`; scratchpad yedeği alındı. **Genişletme (orkestra (b)):** aynı yama `m0/gallery.html` (6) + `m0/ch-resmi.html` (3) — üç sayfada eski `--loss` 0; ch-sk-m0 sha ilk sürümle aynı (b8befb93…).
+- **iOS:** `SKTema` simple/focus `zarar`. Nöbet C açık zeminli temada zarar yazısı ≥ 4,5:1 (zemin + kart) + gri zarar soluktan belirgin koyu (≤ 0,7×) · mutasyon 25/25 (+M23–M25; df66c55b rebase sonrası 26/26). Vitrin + zarar metni karesi (ISKA rozeti · −0,95 · −12,50 · BUST) 3 tema = 51 kare + M0 Terminal SHORT Focus/Simple 2 kare → `karne/k32/` (gitignored). UI testi 3/3.
+- **Kanıt:** tam süit ✅ 536 · Debug BUILD SUCCEEDED · ad taraması 0. **Gözle:** Focus açık SELL artık kapalıdan koyu ama fark ılımlı (renksiz tema; vurgu/kapalı/meşgul çerçeve biçimiyle de ayrılır).
 ## 2026-11-06 · iOS sk-p10-375-olcum — 375 ölçümünün «karneUzun» kırmızısı ölçüm aletinden · dal `sk-p10-375-olcum` (sk b5523425) · orkestra 938ef051
 
 - **Bulgu (549 `P10Genislik375Olcum`):** karneUzun 9–10 tek satır yazı %73–74; 549 teşhisi «VOID rozeti satırı sıkıştırıyor», orkestra işi «rozeti değer sütununa al».

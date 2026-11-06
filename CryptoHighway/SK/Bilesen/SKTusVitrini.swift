@@ -109,7 +109,28 @@ struct SKTusVitrini: View {
                 kare += 1
             }
         }
-        return ["tus-vitrini", "kare=\(kare)", "yer=\(yerler.count)", "tema=" + TemaYonetici.ortak.etkinTema.rawValue, ""].joined(separator: "|")
+        // K32: zarar rolünün METİN kullanımı (tuş dışı) — ISKA rozeti, eksi korelasyon, eksi fiyat farkı; yazılar katalogdan ve
+        // gerçek biçimleyicilerden (`SKP10Sunum.r`, `SKSayi`), rol rengi `rdlZarar`. Roller: rozet · büyük değer · satır metni (etiket
+        // rolü zarar renginde çizilmez — `sk_etiket_rengi`).
+        let dil = AppLocale.paraDili
+        let metin = ImageRenderer(content: VStack(alignment: .leading, spacing: 16) {
+            SKRozet(metin: AppLocale.t("sk.train.p10.iska", value: "MISS"), renk: .rdlZarar)
+            Text(verbatim: SKP10Sunum.r(-0.95, dil: dil)).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlZarar).skTekSatir()
+            Text(verbatim: SKSayi.sayi(-12.5, hane: 2...2, dil: dil)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlZarar)
+                .skTekSatir()
+            SKRozet(metin: AppLocale.t("sk.train.durum.iflas", value: "BUST"), renk: .rdlZarar)
+        }
+        .padding(normalize(12))
+        .frame(width: w, alignment: .leading)
+        .background(Color.rdlZemin)
+        .environment(\.colorScheme, TemaYonetici.ortak.etkinTema.renkSemasi))
+        metin.proposedSize = ProposedViewSize(width: w, height: nil)
+        metin.scale = 3
+        if let dizin, let png = metin.uiImage?.pngData(),
+           (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("zarar-\(TemaYonetici.ortak.etkinTema.rawValue)-metin.png"))) != nil {
+            kare += 1
+        }
+        return ["tus-vitrini", "kare=\(kare)", "yer=\(yerler.count + 1)", "tema=" + TemaYonetici.ortak.etkinTema.rawValue, ""].joined(separator: "|")
     }
 }
 #endif

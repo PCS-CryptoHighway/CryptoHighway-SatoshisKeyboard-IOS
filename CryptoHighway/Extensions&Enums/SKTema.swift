@@ -247,19 +247,22 @@ enum SKTema: String, CaseIterable, Identifiable {
                            amber: "FFC24B", kor: "FF8A3D", menekse: "A78BFA",
                            vurguUstu: "03231A")
         // ── Simple (KARAR v7: kazanç mint #0f9d6e; h.48 kapandı) ──────────
+        //   K32 (orkestra 2026-11-06): zarar #D6453D → #C23A33 (AA: beyaz 5,32 · kart 4,84); M0 `--loss` aynı (kayit/k32).
         case .simple:
             return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1,
                            girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,
                            metin: "111111", soluk: "707070", vurgu: "111111",
-                           kazanc: "0F9D6E", veri: "0F9D6E", zarar: "D6453D",
+                           kazanc: "0F9D6E", veri: "0F9D6E", zarar: "C23A33",
                            amber: "4A4A4A", kor: "1F1F1F", menekse: "3A3A3A",
                            vurguUstu: "FFFFFF")
         // ── Focus (tasarım gereği renksiz: siyah ▲, gri ▼) ────────────────
+        //   K32: zarar #8D8D8D → #5A5A5A (AA: beyaz 6,90 · kart 6,27; soluk #707070'ten koyu — açık tuş kapalıdan
+        //   soluk görünemez, rol kuralı); M0 `--loss` aynı (kayit/k32).
         case .focus:
             return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1,
                            girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,
                            metin: "111111", soluk: "707070", vurgu: "111111",
-                           kazanc: "2B2B2B", veri: "2B2B2B", zarar: "8D8D8D",
+                           kazanc: "2B2B2B", veri: "2B2B2B", zarar: "5A5A5A",
                            amber: "4A4A4A", kor: "1F1F1F", menekse: "3A3A3A",
                            vurguUstu: "FFFFFF")
         // ── Pro = BUGÜNKÜ CH (asset kataloğu + Color.swift kanonu) ────────

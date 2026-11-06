@@ -124,14 +124,24 @@ def _oran(a: str, b: str) -> float:
 def kontrast(h: list[str]) -> list[str]:
     t = oku(TEMA)
     paletler = re.findall(
-        r"case \.(\w+):\s*return SKPalet\(zemin: \"(\w{6})\", kart: \"(\w{6})\", kartOpaklik: ([0-9.]+),.*?soluk: \"(\w{6})\", vurgu: \"(\w{6})\",.*?vurguUstu: \"(\w{6})\"\)",
+        r"case \.(\w+):\s*return SKPalet\(zemin: \"(\w{6})\", kart: \"(\w{6})\", kartOpaklik: ([0-9.]+),.*?soluk: \"(\w{6})\", vurgu: \"(\w{6})\",.*?zarar: \"(\w{6})\",.*?vurguUstu: \"(\w{6})\"\)",
         t, re.S)
     if len(paletler) < 8:
         h.append(f"V VAKUM: tema paleti {len(paletler)} (< 8)")
         return []
     ozet = []
-    for ad, zemin, kart, op, soluk, vurgu, ustu in paletler:
+    ozet_zarar: list[str] = []
+    for ad, zemin, kart, op, soluk, vurgu, zarar, ustu in paletler:
         taban = _karis(kart, zemin, float(op))
+        # K32: AÇIK zeminli temada (zemin parlaklığı > 0,5) zarar rengi tuş/metin yazısıdır → zemin VE kart ≥ 4,5:1;
+        # renksiz (gri) zarar soluktan belirgin koyu olmalı (parlaklık ≤ 0,7 × soluk) — açık tuş kapalıdan soluk görünemez.
+        if _lum(zemin) > 0.5:
+            zz, zk = _oran(zarar, zemin), _oran(zarar, taban)
+            ozet_zarar.append(f"{ad} zarar {zz:.1f}/{zk:.1f}")
+            if min(zz, zk) < 4.5:
+                h.append(f"C {ad}: zarar yazısı {min(zz, zk):.2f}:1 (< 4,5, zemin/kart)")
+            if zarar[0:2] == zarar[2:4] == zarar[4:6] and _lum(zarar) > 0.7 * _lum(soluk):
+                h.append(f"C {ad}: gri zarar soluktan belirgin koyu değil (açık tuş kapalıdan soluk görünür)")
         # Eski kapalı/meşgul: vurguÜstü yazı vurgu zeminde, ikisi %45 kart üstünde (plain'in ek karartması HARİÇ — en iyimser).
         eski = _oran(_karis(ustu, taban, 0.45), _karis(vurgu, taban, 0.45))
         mesgul = _oran(vurgu, taban)
@@ -141,7 +151,7 @@ def kontrast(h: list[str]) -> list[str]:
             h.append(f"C {ad}: meşgul yazı kontrastı {mesgul:.2f}:1 (< 4,5)")
         if kapali < 4.5:
             h.append(f"C {ad}: kapalı yazı kontrastı {kapali:.2f}:1 (< 4,5)")
-    return ozet
+    return ozet + ozet_zarar
 
 
 def fikstur(h: list[str]) -> None:
