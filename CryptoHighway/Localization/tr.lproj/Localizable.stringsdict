@@ -959,6 +959,54 @@
 			<string>%1$d seviye</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.adim.1d</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ GÜN · GÜNDE 1 ADIM</string>
+			<key>other</key>
+			<string>%1$@ GÜN · GÜNDE 1 ADIM</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.adim.1h</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ SAAT · SAATTE 1 ADIM</string>
+			<key>other</key>
+			<string>%1$@ SAAT · SAATTE 1 ADIM</string>
+		</dict>
+	</dict>
+	<key>sk.train.kart.adim.1m</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ DAKİKA · DAKİKADA 1 ADIM</string>
+			<key>other</key>
+			<string>%1$@ DAKİKA · DAKİKADA 1 ADIM</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.bolge</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

@@ -5646,6 +5646,9 @@
 "sk.train.p15.karne.akisTuttu" = "ZORUNLU AKIŞ · TUTTU";
 "sk.train.p15.karne.akissizTuttu" = "AKIŞSIZ · TUTTU";
 "sk.train.p15.karakter.bekliyor" = "Cümle 5 sayılan kırılımdan sonra, senin kırılım ve seçimlerinle gelir.";
+"sk.train.kart.adim.1d" = "%@ GÜN · GÜNDE 1 ADIM";
+"sk.train.kart.adim.1h" = "%@ SAAT · SAATTE 1 ADIM";
+"sk.train.kart.adim.1m" = "%@ DAKİKA · DAKİKADA 1 ADIM";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

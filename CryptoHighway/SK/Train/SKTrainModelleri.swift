@@ -170,6 +170,14 @@ struct SKTrainYaymaDTO: Decodable, Equatable {
     let aralik: String
 }
 
+/// S-P14-2c (P14-PLAN d1 K7): `zamana-yayma` P14 kipinin kart süresi — varsayılan plan `sayi` adım × `aralik` (`CFG_N` ·
+/// `CFG_IV`, Server `DersKartiDtoSemasi.adim`). P06'nın «SLICE» sözü P14'te yanlış olurdu (hızlı plan her adımda almaz) →
+/// `sk.train.kart.adim.<aralik>` («30 DAYS · 1 STEP A DAY»). P14'te `yayma` nil; doluysa `sure` nil. `aralik` ∈ 1m · 1h · 1d.
+struct SKTrainAdimDTO: Decodable, Equatable {
+    let sayi: Int
+    let aralik: String
+}
+
 /// S-P09-1 · §4 S4: P09 kart satırı — `sayi` okuma (ders `MAXO`) · `pencereSaat` (`WIN`×`IVMS`, sunucunun kart kancası).
 /// Canlı sayaçlar kartta değil, `SKTrainRejimGorunurDurumu.sayac`ta (kart her ders için statik).
 struct SKTrainOkumaDTO: Decodable, Equatable {
@@ -207,6 +215,8 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let yol: String?
     let sure: SKTrainSureDTO?
     let yayma: SKTrainYaymaDTO?
+    /// S-P14-2c: P14 adım satırı (`{sayi, aralik}`); P14 dışında ve eski Server'da `nil`.
+    let adim: SKTrainAdimDTO?
     let turSuresi: SKTrainTurSuresiDTO?
     /// S-P08 · §4 S2: sefer bir koşulla biter (P08 `pozisyon`: canlı açılmış ve açıkken kaldıracı değişmiş pozisyon
     /// kapanınca, KARAR 39) → `sk.train.kart.bitis.<bitis>`. Bu kalıplar dışında `nil`.

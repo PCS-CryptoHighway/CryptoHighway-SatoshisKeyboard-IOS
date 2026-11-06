@@ -35,6 +35,9 @@ sabitlerden kurar: P14 sabitleri P06'nın kurulum anahtarlarını taşırsa P06'
      satırı da (`SKPiyasaBirincilTus` · ikincil tuş) cümle rolüyle (`.satirMetni`, pilot `msg`) en çok 2 satıra sarar
      (`lineLimit(2)` + dikey `fixedSize`), tek satır sözleşmesi (`skTekSatir`) YOK: `.etiket` + tek satır + harf aralığı
      P14 EN «No gauge yet…» cümlesini kesiyordu.
+  G11 KART ADIMI (S-P14-2c, K7) — `SKTrainDersKartiDTO.adim` opsiyonel (eski Server'da yok); `SKDersKarti.sureMetni`
+     `adim` dalını `yayma`dan ÖNCE sorar (P14'te P06 «SLICE» sözü basılmaz), üç anahtar `sk.train.kart.adim.{1m,1h,1d}`
+     dize olarak, çoğul `sayi`da; tanınmayan aralık «satır yok».
 
 P14 sabit kümesi P14-PLAN §3 «Ders sabitleri»nden; G1 ayrıca Server `src/content/sk/train/dersler/p14.json`un (C-P14)
 anahtar kümesinin bu kümeyle BİREBİR aynı olduğunu iddia eder (dosya yoksa ÖLÇÜLEMEDİ).
@@ -58,6 +61,7 @@ KOK = Path(os.environ.get("SK_P14_KOK") or REPO)
 PAR = KOK / "CryptoHighway/SK/Train/SKP14Parcalari.swift"
 P14G = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift"
 YAY = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
+KART = KOK / "CryptoHighway/SK/Train/SKDersKarti.swift"
 PIYASA = KOK / "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
 P06PAR = KOK / "CryptoHighway/SK/Train/SKP06Parcalari.swift"
 P06KAR = KOK / "CryptoHighway/SK/Train/SKP06Karnesi.swift"
@@ -249,6 +253,18 @@ def sebep_satiri(yasa: dict[str, list[str]], piyasa: str) -> None:
             yasa["G10"].append(f"kilit sebebi #{i} tek satıra kilitli ya da sarmıyor (uzun sebep «…» ile kesilir)")
 
 
+def kart_adimi(yasa: dict[str, list[str]], kart: str, modeller: str) -> None:
+    if not re.search(r"\n    let adim: SKTrainAdimDTO\?\n", modeller):
+        yasa["G11"].append("`SKTrainDersKartiDTO.adim` yok ya da zorunlu (eski Server kartı çözülmez)")
+    sm = govde(yorumsuz(kart), "static func sureMetni(") or ""
+    ia, iy = sm.find("if let a = kart.adim {"), sm.find("if let y = kart.yayma {")
+    if ia < 0 or iy < 0 or ia > iy:
+        yasa["G11"].append("kart `adim` dalı `yayma`dan önce değil (P14'te P06 «SLICE» sözü basılır)")
+    for a in ("1m", "1h", "1d"):
+        if f'case "{a}": return AppLocale.plural("sk.train.kart.adim.{a}", p, a.sayi)' not in sm:
+            yasa["G11"].append(f"kart adım anahtarı `sk.train.kart.adim.{a}` (çoğul `sayi`) yok")
+
+
 def sunucu_dersi(yasa: dict[str, list[str]]) -> None:
     try:
         p = ortak_kok("ev") / "src/content/sk/train/dersler/p14.json"
@@ -349,8 +365,8 @@ def sozlesme_probu(yasa: dict[str, list[str]]) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10")}
-    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA):
+    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11")}
+    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA, KART, MODELLER):
         if not p.is_file():
             print(f"🔴 sk_p14_gosterge: ölçülemedi — {p.relative_to(KOK)} yok")
             return 1
@@ -364,6 +380,7 @@ def main() -> int:
     baglama(yasa, p14g, SERVIS.read_text(encoding="utf-8"), par)
     sunucu_dersi(yasa)
     sebep_satiri(yasa, PIYASA.read_text(encoding="utf-8"))
+    kart_adimi(yasa, KART.read_text(encoding="utf-8"), MODELLER.read_text(encoding="utf-8"))
     probe = sozlesme_probu(yasa) if not os.environ.get("SK_P14_PROBESIZ") else "probe atlandı (mutasyon)"
     hata = [(a, s) for a, l in yasa.items() for s in l]
     if hata:
@@ -373,7 +390,7 @@ def main() -> int:
     print(f"✅ sk_p14_gosterge: kip yalnız sabitlerden ({2 + len(AYIRT) + len(P06_KURULUM)} küme swiftc) · eski build "
           f"iskelet · P06 dalı taban ile bayt bayt aynı · gösterge rengi yargısız · puan/pay yalnız sunucudan · SEÇİM varsayılansız · "
           f"kare 3 tablo/defter sözsüz, canlı kapılı · tablo başlığı çağırandan, P06 tablosu taban ile bayt bayt aynı · "
-          f"bağlama tek kurucu · kilit sebebi kesilmez · sözleşme: {probe}")
+          f"bağlama tek kurucu · kilit sebebi kesilmez · kart adımı · sözleşme: {probe}")
     return 0
 
 

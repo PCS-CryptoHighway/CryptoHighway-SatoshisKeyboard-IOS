@@ -57,6 +57,16 @@ struct SKP14GenislikOlcumu: View {
                 ("kare2-yukleniyor", yuzey(nil, secim: .paced)),
                 // Rol düzeltmesi (orkestra KARAR): kilit sebebi 2 satıra sarar — P06 zamana-yayma kurulumunun ÜÇ gerçek sebebi
                 // + P14 gösterge yok, ürünün `SKPiyasaBirincilTus`u ile (P06 ekranındaki aynı bileşen ve anahtarlar).
+                // S-P14-2c (K7): ders kartının adım satırı — `SKDersKarti.sureMetni`'nin `adim` dalıyla aynı söz ve kartın satır
+                // rolü (P11 `kartSatiri` emsali). P14 varsayılanı 30 × 1d; 1m/1h aynı aileden.
+                ("kart-adim", AnyView(VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                    let d = AppLocale.paraDili
+                    ForEach([AppLocale.plural("sk.train.kart.adim.1d", SKSayi.sayi(30, hane: 0, dil: d), 30),
+                             AppLocale.plural("sk.train.kart.adim.1h", SKSayi.sayi(1, hane: 0, dil: d), 1),
+                             AppLocale.plural("sk.train.kart.adim.1m", SKSayi.sayi(60, hane: 0, dil: d), 60)], id: \.self) { satir in
+                        Text(verbatim: satir).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                    }
+                })),
                 ("sebepler-p06-p14", AnyView(VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     ForEach([AppLocale.t("sk.train.yayma.suruyorSatir", value: "Both plans are running."),
                              AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits."),

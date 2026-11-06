@@ -4,7 +4,7 @@
 //
 //  I-P14a GÖRSEL KABUL + 375 pt SIĞMA ÖLÇÜMÜ — P14 kare 2 (P11 yolu: XCTest + ImageRenderer, canlı hesap yok). Uygulama
 //  `-sk_p14_375` ile açılır; `SKP14GenislikOlcumu` ürünün `SKP14KurulumYuzeyi`ni Server'ın gerçek önizleme cevabıyla 375 pt'lik
-//  iki cihazın alanında çizer, kareleri `SK_KARE_DIZIN`e yazar. Test `p14.375.sonuc`tan okur, `|kesik=0|` ve altı parça iddia
+//  iki cihazın alanında çizer, kareleri `SK_KARE_DIZIN`e yazar. Test `p14.375.sonuc`tan okur, `|kesik=0|` ve yedi parça iddia
 //  eder. Ölçüm gelmezse "ölçülemedi" diye düşer.
 //
 
@@ -28,7 +28,7 @@ final class P14Genislik375Olcum: XCTestCase {
         for satir in metin.split(separator: "\n") { print("=== P14-375 \(dil) · \(satir) ===") }
         // Yalnız ÖZET satırı: parça satırlarında da `kesik=0` geçer.
         let ozet = String(metin.split(separator: "\n").first ?? "")
-        XCTAssertTrue(ozet.contains("|parca=6|"), "P14 375 pt \(dil): fikstür çözülmedi — \(ozet)")
+        XCTAssertTrue(ozet.contains("|parca=7|"), "P14 375 pt \(dil): fikstür çözülmedi — \(ozet)")
         XCTAssertTrue(ozet.contains("|kesik=0|"), "P14 375 pt \(dil): kesik yazı var — \(ozet)")
         app.terminate()
     }

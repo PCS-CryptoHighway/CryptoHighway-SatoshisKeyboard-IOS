@@ -25,6 +25,7 @@ P06 = "CryptoHighway/SK/Train/SKP06Parcalari.swift"
 SRV = "CryptoHighway/SK/Train/SKTrainServisi.swift"
 MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 PIY = "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
+KRT = "CryptoHighway/SK/Train/SKDersKarti.swift"
 P06K = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
 
 MUTANTLAR = [
@@ -97,6 +98,11 @@ MUTANTLAR = [
      "SKIkiPlanKarneSunum.eksi(Double($0.plan.tutar) * $0.ucretOrani, dil)"),
     ("M50 şerit payı yanlış başlangıçtan", PAR, 'case "catch": pay = g.pay.catch', 'case "catch": pay = g.pay.gentle'),
     ("M51 şerit seçili başlangıcı almaz", P14G, "baslangic: p.baslangic)", "baslangic: nil)"),
+    # ── G11 · kart adımı ──
+    ("M52 kart adım alanı zorunlu", MOD, "    let adim: SKTrainAdimDTO?\n", "    let adim: SKTrainAdimDTO\n"),
+    ("M53 kart adım dalı yok (P14'te SLICE)", KRT, "        if let a = kart.adim {", "        if let a = Optional<SKTrainAdimDTO>.none {"),
+    ("M54 kart 1d anahtarı yayma'ya kayar", KRT, 'case "1d": return AppLocale.plural("sk.train.kart.adim.1d", p, a.sayi)',
+     'case "1d": return AppLocale.plural("sk.train.kart.yayma.1d", p, a.sayi)'),
     # ── G10 · kilit sebebi kesilmez ──
     ("M46 birincil tuş sebebi tek satıra döner", PIY, "                .lineLimit(2)\n                .fixedSize(horizontal: false, vertical: true)\n        }\n        }\n    }\n}\n\n/// İkincil",
      "                .skTekSatir()\n        }\n        }\n    }\n}\n\n/// İkincil"),

@@ -95,7 +95,8 @@ struct SKDersKarti: View {
     // (TF 2015 T6) Durum sözü ve giriş tuşu `SKTrainOyuncuDurumu.durumSozu` · `.girisTusu` — Train kökü ile TEK kaynak.
 
     /// Kartın süre satırı — ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1 · P06 kapanış Z1 · P07 K1).
-    ///  · Parçalı alım (`yayma`, P06/P14): `7 DAYS · 1 SLICE A DAY` / `7 GÜN · GÜNDE 1 PARÇA` — Server
+    ///  · Adım (`adim`, P14, S-P14-2c): `30 DAYS · 1 STEP A DAY` / `30 GÜN · GÜNDE 1 ADIM` — `train:kart.adim.<aralik>`.
+    ///  · Parçalı alım (`yayma`, P06): `7 DAYS · 1 SLICE A DAY` / `7 GÜN · GÜNDE 1 PARÇA` — Server
     ///    `train:kart.yayma.<aralik>_one/_other` (ayna stringsdict `%2$#@n@`, p1 = parça sayısı; ikinci argüman Int).
     ///  · Mum × tur (`sure`): `15DK MUM · 12 TUR` · EN `5M CANDLES · 1 ROUND` — Server `train:kart.sure_one/_other`
     ///    (`%3$#@n@`, üçüncü argüman tur sayısı).
@@ -141,6 +142,17 @@ struct SKDersKarti: View {
         if let t = kart.turSuresi {
             return String(format: AppLocale.t("sk.train.kart.birTur", value: "ONE ROUND ~%@ MIN"),
                           SKSayi.sayi(Double(t.yaklasikDk), hane: 0, dil: AppLocale.paraDili))
+        }
+        if let a = kart.adim {
+            // S-P14-2c (K7): P14 «30 DAYS · 1 STEP A DAY» — Server `train:kart.adim.<aralik>_one/_other` (p1 = adım sayısı,
+            // çoğul `sayi`da). P06 `yayma` dalından ÖNCE: P14'te Server `yayma`yı nil verir; ikisi birlikte gelirse P14 sözü.
+            let p = SKSayi.sayi(Double(a.sayi), hane: 0, dil: AppLocale.paraDili)
+            switch a.aralik {
+            case "1m": return AppLocale.plural("sk.train.kart.adim.1m", p, a.sayi)
+            case "1h": return AppLocale.plural("sk.train.kart.adim.1h", p, a.sayi)
+            case "1d": return AppLocale.plural("sk.train.kart.adim.1d", p, a.sayi)
+            default: return nil
+            }
         }
         if let y = kart.yayma {
             // Anahtar dize olarak yazılı (en_cogul E4 · sk_train T4 görür); tanınmayan aralıkta satır yok (uydurma söz yok).
