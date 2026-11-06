@@ -1572,7 +1572,11 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             # Brif 547: P01 tuşunun geçen süresi — sn, saf katman ms farkını çevirir (`SKP01Sunum.gecenSaniye`, aşağı).
             ("SKP01Parcalari.swift", "SKM3Bicim.gecen(saniye)", "s"),
             # I-P11b (P11-PLAN §6 S1): defterin açık tur satırı — sn, saf katman ms farkını çevirir (P01 kuralı, aşağı).
-            ("SKP11Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs)))", "s"))
+            ("SKP11Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs)))", "s"),
+            # I-P12b (P12-PLAN §3 karne): defter TUTMA (`turlar[].sureS`, sn) · ayna `hw`/`hl` (ms) · açık tur (sn, P11 kuralı).
+            ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(min($0, azamiSure)))", "s"),
+            ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(min(max(ms, 0) / 1000, azamiSure)))", "ms"),
+            ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs)))", "s"))
     birim_kaniti = bool(re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts)
                         and re.search(r"delayS:\s*\(iz\.decT - isaret\.flagT\) / 1000", tpsl_ts)
                         and re.search(r"sureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", tpsl_ts)

@@ -153,9 +153,10 @@ struct SKKarne: View {
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
 
     /// P11-PLAN §6 S1 (P07 `SKP07TurDefteri` emsali): süren P11 turu defterin açık satırına — sunucunun görünür durumu
-    /// (`iv` · `ucretOrani` · `girisMs`); istemci hesaplamaz. P11 dışı ders ya da açık tur yoksa `nil`.
+    /// (`iv` · `ucretOrani` · `girisMs`); istemci hesaplamaz. I-P12b: P12 de aynı ekten açık satırını çizer (yalnız
+    /// `girisMs`; P12'nin `iv`/`ucretOrani`'sı sunucuda null). P11 · P12 dışı ders ya da açık tur yoksa `nil`.
     private var p11Acik: SKP11KarneSunum.AcikTur? {
-        guard ders?.kart.id == "P11", let t = sefer.turlar.last(where: { $0.durum == .acik }) else { return nil }
+        guard ["P11", "P12"].contains(ders?.kart.id ?? ""), let t = sefer.turlar.last(where: { $0.durum == .acik }) else { return nil }
         let g = t.gorunurDurum ?? [:]
         return SKP11KarneSunum.AcikTur(iv: g["iv"]?.metinDegeri,
                                        ucretOrani: g["ucretOrani"]?.sayi.flatMap { $0.isFinite ? $0 : nil },
