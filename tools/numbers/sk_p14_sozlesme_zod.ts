@@ -89,6 +89,64 @@ async function kare() {
   fs.writeFileSync(dosya!, JSON.stringify(yanit));
 }
 
+// I-P14b-0 (kare 3 · kare 4 sözleşmesi): Server'ın GERÇEK P14 motoru (`p14Kalibi` dogrula → ac → ilerlet/kismiVoid → bitiş)
+// Server'ın kendi kural fikstürüyle (`tests/sk/train/p14-kural.json`, gerçek BTC 1d, pilot eşdeğerliği) koşar — Server testi
+// `sk-train-kalip-p14` `kos()` ile aynı yol. Yarı yolda `p14GorunurDurum` (açık, canlı fiyatlı + canlısız), sonda `p14Karnesi`
+// (`p14Sonucla` sonucundan). Hepsi Server Zod'undan geçer, iOS probuna fikstür yazılır.
+async function durumlar() {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  const KK = require(path.join(kok!, 'src/features/sk-train/kalip.kayit.ts'));
+  const F: H = JSON.parse(fs.readFileSync(path.join(kok!, 'tests/sk/train/p14-kural.json'), 'utf8'));
+  const GUN = 864e5;
+  const ornek = (t: number, p: number, kaynak = 'aggTrade:1') => ({ openTime: t, closeTime: t, open: p, high: p, low: p, close: p, volume: 0, kaynak });
+  const gunSonuMumu = (T: number, c: number) => ({ openTime: T - 59_999, closeTime: T, open: c, high: c, low: c, close: c, volume: 0 });
+  const turu = (karar: H, dv: H, imlec: number | null) =>
+    ({ kalip: 'zamana-yayma', durum: 'ACIK', sembol: 'BTCUSDT', aralik: '1m', karar, durumVerisi: dv, acilisMumMs: null, sonIslenenMumMs: imlec, dolumlar: [], oyuncuKarari: true });
+  const gorunur: H[] = [];
+  const karne: H[] = [];
+  for (const v of F.vakalar) {
+    const g = v.girdi;
+    const karar = K.p14Kalibi.dogrula(SAB, { sembol: 'BTCUSDT', tutar: g.amount, adim: g.n, aralik: '1d', baslangic: g.start, secim: g.pick, gunler: g.seed });
+    let dv = K.p14Kalibi.ac(SAB, karar, { sembol: 'BTCUSDT', fiyat: g.fiyatlar[0], zamanMs: g.t0 }).durumVerisi;
+    let imlec: number | null = null;
+    let sonuc: H = null;
+    for (let k = 1; k <= g.n; k++) {
+      const t = g.t0 + k * GUN;
+      const mumlar = g.gunSonlari.filter((x: H) => x.k === k).map((x: H) => gunSonuMumu(x.T, x.c));
+      if (k === g.n) {
+        const a = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [...mumlar, ornek(g.endT, g.endP)]);
+        sonuc = a.sonuc;
+        break;
+      }
+      if (mumlar.length) {
+        dv = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), mumlar).durumVerisi;
+        imlec = mumlar[mumlar.length - 1].openTime;
+      }
+      if (g.voidAdimlar.includes(k)) {
+        dv = K.p14Kalibi.kismiVoid(SAB, turu(karar, dv, imlec), 'market-data-unavailable', { eksikMumMs: t, kaynak: 'aggTrades' }).adim.durumVerisi;
+      } else {
+        dv = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [ornek(t + 500, g.fiyatlar[k])]).durumVerisi;
+      }
+      if (k === Math.floor(g.n / 2)) {
+        const canli = { sembol: 'BTCUSDT', fiyat: g.fiyatlar[k], zamanMs: t + 1_000 };
+        const y = KK.p14GorunurDurum(SAB, dv, canli, true, null);
+        sina(S.P14GorunurDurumSemasi, y, `Server görünür durum ${v.ad}`);
+        gorunur.push({ ad: v.ad, yanit: JSON.parse(JSON.stringify(y)) });
+        const yc = KK.p14GorunurDurum(SAB, dv, null, true, null);
+        sina(S.P14GorunurDurumSemasi, yc, `Server görünür durum ${v.ad} canlısız`);
+        gorunur.push({ ad: v.ad + '-canlisiz', yanit: JSON.parse(JSON.stringify(yc)) });
+      }
+    }
+    const kr = KK.p14Karnesi(sonuc);
+    sina(S.P14KarnesiSemasi, kr, `Server karne ${v.ad}`);
+    karne.push({ ad: v.ad, yanit: JSON.parse(JSON.stringify(kr)) });
+  }
+  ret(gorunur.length < 10 || karne.length < 5, `fikstür ${gorunur.length} görünür · ${karne.length} karne`);
+  ret(!karne.some((k: H) => k.yanit.voidAdim > 0), 'hiçbir karnede VOID adım yok (kural fikstürü değişti)');
+  ret(!gorunur.some((g: H) => g.yanit.canli === null && g.yanit.planlar.flat.deger === null), 'canlısız görünür durumda değer null değil');
+  fs.writeFileSync(dosya!, JSON.stringify({ gorunur, karne }));
+}
+
 function denetle() {
   const I: H = JSON.parse(fs.readFileSync(dosya!, 'utf8'));
   for (const q of I.sorgular) sina(S.P14OnizlemeSorgusuSemasi, q, `iOS önizleme sorgusu ${JSON.stringify(q)}`);
@@ -108,6 +166,7 @@ function denetle() {
   if (kip === 'uret') await uret();
   else if (kip === 'sina') denetle();
   else if (kip === 'kare') await kare();
+  else if (kip === 'durum') await durumlar();
   else {
     console.log(`  ✕ bilinmeyen kip ${kip}`);
     dusen += 1;

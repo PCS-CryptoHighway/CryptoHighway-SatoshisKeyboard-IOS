@@ -26,6 +26,7 @@ SRV = "CryptoHighway/SK/Train/SKTrainServisi.swift"
 MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 PIY = "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
 KRT = "CryptoHighway/SK/Train/SKDersKarti.swift"
+KKR = "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
 P06K = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
 
 MUTANTLAR = [
@@ -103,6 +104,17 @@ MUTANTLAR = [
     ("M53 kart adım dalı yok (P14'te SLICE)", KRT, "        if let a = kart.adim {", "        if let a = Optional<SKTrainAdimDTO>.none {"),
     ("M54 kart 1d anahtarı yayma'ya kayar", KRT, 'case "1d": return AppLocale.plural("sk.train.kart.adim.1d", p, a.sayi)',
      'case "1d": return AppLocale.plural("sk.train.kart.yayma.1d", p, a.sayi)'),
+    # ── G12 · kare 3/4 (statik) ──
+    ("M55 payHucresi ×100 geri", PAR, "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 0...1)", "SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 0...1)"),
+    ("M56 adaptör P1X'i dolara çevirmez", PAR, "kalan: SKTrainPara.dolar(s.kalanP1x)", "kalan: Double(s.kalanP1x)"),
+    ("M57 varMi P14'ü sayar", KKR, '"P10", "P11"].contains(dersId)', '"P10", "P11", "P14"].contains(dersId)'),
+    ("M58 P14 karnesi çağrılmaz", KKR, '        case "P14": SKP14Karnesi(karne: karne)\n', ""),
+    # ── G12 · kare 3/4 sözleşme probu (tam koşu) ──
+    ("M59 defter payı tamsayı (Server yüzdesi çözülmez)", MOD, "        let pay: Double\n        let aP1x: Int", "        let pay: Int\n        let aP1x: Int", True),
+    ("M60 P14 kip ayırıcısı sorulmaz", MOD, 'from: veri), d.kip == "p14" else { return nil }', "from: veri) else { return nil }", True),
+    ("M62 P14 karne kip ayırıcısı sorulmaz", MOD, 'from: veri), d.plan.kip == "p14" else { return nil }', "from: veri) else { return nil }", True),
+    ("M61 karne VOID sayacı yanlış alandan", MOD, "    let ucuzAdim: Int\n    let voidAdim: Int\n    let cumle: [SKHamJSON]",
+     "    let ucuzAdim: Int\n    let kayittanAdim: Int\n    let cumle: [SKHamJSON]", True),
     # ── G10 · kilit sebebi kesilmez ──
     ("M46 birincil tuş sebebi tek satıra döner", PIY, "                .lineLimit(2)\n                .fixedSize(horizontal: false, vertical: true)\n        }\n        }\n    }\n}\n\n/// İkincil",
      "                .skTekSatir()\n        }\n        }\n    }\n}\n\n/// İkincil"),
@@ -112,7 +124,7 @@ MUTANTLAR = [
     # ── G9 · sözleşme probu (tam koşu) ──
     ("M36 sorguda P06 `parca`", MOD, '("baslangic", p.baslangic)]', '("baslangic", p.baslangic), ("parca", "7")]', True),
     ("M37 gövdede SEÇİM yok", MOD, ', "secim": .metin(secim)]', "]", True),
-    ("M38 gösterge zorunlu (ara hâl 2 çözülmez)", MOD, "    let gosterge: SKTrainP14GostergeDTO?\n", "    let gosterge: SKTrainP14GostergeDTO\n", True),
+    ("M38 gösterge zorunlu (ara hâl 2 çözülmez)", MOD, "    let gosterge: SKTrainP14GostergeDTO?\n    let canli: [String: Canli?]", "    let gosterge: SKTrainP14GostergeDTO\n    let canli: [String: Canli?]", True),
     ("M39 gövdede istemci günleri", MOD, ', "secim": .metin(secim)]', ', "secim": .metin(secim), "gunler": .dizi([])]', True),
 ]
 

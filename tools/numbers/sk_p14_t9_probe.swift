@@ -59,6 +59,56 @@ struct P14Probe {
             iddia(o.canli.keys.contains("ETHUSDT") && (o.canli["ETHUSDT"] ?? nil) == nil, "ETH anahtarı var, değeri nil (OFFLINE)")
         } else { iddia(false, "eth-offline yok") }
 
+        // I-P14b-0 · kare 3/4 sözleşmesi: argv[3] = Server'ın gerçek P14 motoru (`sk_p14_sozlesme_zod.ts durum`) — görünür durum
+        // (yarı yolda, canlı + canlısız) ve karne (bitişte). İki yol: doğrudan DTO + ürünün ham `SKHamJSON` yolu (`init?(_:)`).
+        if arg.count >= 4, let dv = FileManager.default.contents(atPath: arg[3]),
+           let dk = try? JSONSerialization.jsonObject(with: dv) as? [String: Any],
+           let gl = dk["gorunur"] as? [[String: Any]], let kl = dk["karne"] as? [[String: Any]] {
+            var gSay = 0, canlisizNil = 0, notlu = 0, voidKarne = 0, cumleli = 0
+            for o in gl {
+                guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
+                do {
+                    let g = try JSONDecoder().decode(SKTrainP14GorunurDurumu.self, from: d)
+                    let h = try JSONDecoder().decode(SKHamJSON.self, from: d)
+                    iddia(SKTrainP14GorunurDurumu(h) == g, "\(ad) ham yol = doğrudan DTO")
+                    if case .nesne(var o) = h {
+                        o["kip"] = .metin("p06")
+                        iddia(SKTrainP14GorunurDurumu(.nesne(o)) == nil, "\(ad) kip p06 iken P14 görünür durumu sayılmaz")
+                    }
+                    iddia(g.kip == "p14" && g.toplamAdim == g.plan.adim && g.adim <= g.toplamAdim, "\(ad) kip + adım sayaçları")
+                    iddia(g.adimlar.allSatisfy { (0...100).contains($0.pay) }, "\(ad) defter payı YÜZDE (0–100)")
+                    if g.canli == nil { canlisizNil += (g.planlar.flat.deger == nil && g.fark == nil && g.gosterge == nil) ? 1 : 0 }
+                    notlu += g.adimlar.filter { $0.not != nil }.count
+                    gSay += 1
+                } catch { iddia(false, "\(ad) görünür durum çözülemedi: \(error)") }
+            }
+            iddia(gSay == gl.count && gSay >= 10, "görünür durum \(gSay)/\(gl.count) çözüldü")
+            iddia(canlisizNil * 2 == gSay, "canlısız durumda değer · fark · gösterge nil (\(canlisizNil))")
+            iddia(notlu > 0, "defterde notlu satır var (\(notlu))")
+            for o in kl {
+                guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
+                do {
+                    let k = try JSONDecoder().decode(SKTrainP14KarnesiDTO.self, from: d)
+                    let h = try JSONDecoder().decode(SKHamJSON.self, from: d)
+                    iddia(SKTrainP14KarnesiDTO(h) == k, "\(ad) karne ham yol = doğrudan DTO")
+                    if case .nesne(var o) = h, case .nesne(var pl)? = o["plan"] {
+                        pl["kip"] = .metin("p06")
+                        o["plan"] = .nesne(pl)
+                        iddia(SKTrainP14KarnesiDTO(.nesne(o)) == nil, "\(ad) plan.kip p06 iken P14 karnesi sayılmaz")
+                    }
+                    iddia(k.plan.kip == "p14" && k.ucuzAdim + k.voidAdim <= k.plan.adimSayisi, "\(ad) karne sayaçları")
+                    iddia(k.cumleSatirlari.count == k.cumle.count, "\(ad) cümle satırları çözüldü")
+                    iddia(["flat", "paced"].contains(k.defterFarki.onde ?? "flat"), "\(ad) defterFarki.onde plan kümesinde")
+                    voidKarne += k.voidAdim > 0 ? 1 : 0
+                    cumleli += k.cumle.isEmpty ? 0 : 1
+                } catch { iddia(false, "\(ad) karne çözülemedi: \(error)") }
+            }
+            iddia(voidKarne > 0 && cumleli == kl.count && kl.count >= 5, "karne: VOID'li \(voidKarne) · cümleli \(cumleli)/\(kl.count)")
+            iddia(SKTrainP14GorunurDurumu(.nesne(["kip": .metin("p06")])) == nil, "P06 görünür durumu P14 sayılmaz")
+        } else if arg.count >= 4 {
+            iddia(false, "kare 3/4 fikstürü okunamadı")
+        }
+
         // İstek ızgarası — iOS'un TEK kurucusu.
         var sorgular: [[String: String]] = []
         var govdeler: [[String: Any]] = []

@@ -177,6 +177,23 @@ struct SKP14PlanDegeri: Equatable {
     let enKotu: Double?
 }
 
+extension SKP14PlanDegeri {
+    /// Sunucunun canlı tablo satırı (`P14GorunurDurumSemasi.planlar.*`) → kare 3 hücre değerleri. P1X → dolar tek yardımcıdan
+    /// (`SKTrainPara.dolar`); `deger`/`net` sunucu null verince nil kalır (canlı fiyat yok → «—»).
+    init(_ s: SKTrainP14GorunurDurumu.PlanSatiri) {
+        self.init(ort: s.ort, adet: s.adet, kalan: SKTrainPara.dolar(s.kalanP1x), deger: s.deger, dolum: s.dolumSayisi,
+                  ucret: SKTrainPara.dolar(s.ucretP1x), net: s.net, enKotu: s.enKotu)
+    }
+}
+
+extension SKP14Not {
+    /// Defter satırının ham notu → not; yoksa ya da tanınmazsa `nil`.
+    init?(ham: String?) {
+        guard let ham else { return nil }
+        self.init(rawValue: ham)
+    }
+}
+
 enum SKP14Tablo {
     /// Satır etiketleri çağırandan (pilot kare 3 sırası: AVG + FEE · coin · CASH LEFT · VALUE · FILLS · FEE · NET P/L · WORST).
     struct Etiketler: Equatable {
@@ -223,7 +240,8 @@ enum SKP14Defter {
     /// ikisi de yoksa «—».
     static func payHucresi(pay: Double?, not: SKP14Not?, notEtiketi: (SKP14Not) -> String, dil: SKParaDili) -> String {
         if let not { return notEtiketi(not) }
-        return pay.map { SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 0...1) } ?? "—"
+        // Sunucunun `adimlar[].pay`ı ZATEN yüzde (0–100, `P14AdimSatiriSemasi` `yuzde`) — çarpan yok (I-P14b-0 düzeltmesi).
+        return pay.map { SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 0...1) } ?? "—"
     }
 
     /// Hücre rengi: alım varsa `metin`; not satırı (alım yok · nakit tükendi · VOID · gösterge yok) `soluk` — yargı yok.

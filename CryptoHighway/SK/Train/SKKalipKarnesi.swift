@@ -85,6 +85,8 @@ struct SKKalipKarnesi: View {
         // `SKP11Karnesi.swift`; cümle `SKKarne`de.
         case "P11": SKP11Karnesi(karne: karne, hedef: hedefTur, seferAcik: seferAcik, bitenTur: bitenTur, acik: p11Acik,
                                   ucretOrani: ucretOrani)
+        // I-P14b-0: P14 karnesi sunucunun DTO'suna çözülür (`SKP14Karnesi.swift`); çizim S-P14-2d sözleriyle (I-P14b).
+        case "P14": SKP14Karnesi(karne: karne)
         default: EmptyView()
         }
     }

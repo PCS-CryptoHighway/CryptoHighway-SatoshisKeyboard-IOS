@@ -38,6 +38,11 @@ sabitlerden kurar: P14 sabitleri P06'nın kurulum anahtarlarını taşırsa P06'
   G11 KART ADIMI (S-P14-2c, K7) — `SKTrainDersKartiDTO.adim` opsiyonel (eski Server'da yok); `SKDersKarti.sureMetni`
      `adim` dalını `yayma`dan ÖNCE sorar (P14'te P06 «SLICE» sözü basılmaz), üç anahtar `sk.train.kart.adim.{1m,1h,1d}`
      dize olarak, çoğul `sayi`da; tanınmayan aralık «satır yok».
+  G12 KARE 3/4 SÖZLEŞMESİ (I-P14b-0) — Server'ın GERÇEK P14 motoru (`p14Kalibi` + `p14GorunurDurum` + `p14Karnesi`, kural
+     fikstürü gerçek BTC 1d) görünür durum + karne üretir, Server Zod'undan geçer; iOS `SKTrainP14GorunurDurumu` ·
+     `SKTrainP14KarnesiDTO` doğrudan ve ham `SKHamJSON` yolundan çözer (pay 0–100 · canlısız nil · VOID'li karne · cümle).
+     Statik: `payHucresi` payı çarpmaz (Server zaten yüzde); `SKP14PlanDegeri(_:)` P1X'i `SKTrainPara.dolar`la çevirir;
+     `SKKalipKarnesi` `case "P14"` var, `varMi` P14'ü saymaz ve `SKP14Karnesi` söz çizmez (S-P14-2d gelene dek).
 
 P14 sabit kümesi P14-PLAN §3 «Ders sabitleri»nden; G1 ayrıca Server `src/content/sk/train/dersler/p14.json`un (C-P14)
 anahtar kümesinin bu kümeyle BİREBİR aynı olduğunu iddia eder (dosya yoksa ÖLÇÜLEMEDİ).
@@ -61,6 +66,8 @@ KOK = Path(os.environ.get("SK_P14_KOK") or REPO)
 PAR = KOK / "CryptoHighway/SK/Train/SKP14Parcalari.swift"
 P14G = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift"
 YAY = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
+KARNE_K = KOK / "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
+P14K = KOK / "CryptoHighway/SK/Train/SKP14Karnesi.swift"
 KART = KOK / "CryptoHighway/SK/Train/SKDersKarti.swift"
 PIYASA = KOK / "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
 P06PAR = KOK / "CryptoHighway/SK/Train/SKP06Parcalari.swift"
@@ -265,6 +272,24 @@ def kart_adimi(yasa: dict[str, list[str]], kart: str, modeller: str) -> None:
             yasa["G11"].append(f"kart adım anahtarı `sk.train.kart.adim.{a}` (çoğul `sayi`) yok")
 
 
+def kare34(yasa: dict[str, list[str]], par: str, karne_k: str, p14k: str) -> None:
+    ph = govde(yorumsuz(par), "static func payHucresi(") or ""
+    if "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 0...1)" not in ph or re.search(r"\$0\s*\*\s*100", ph):
+        yasa["G12"].append("`payHucresi` sunucunun yüzdesini yeniden çarpıyor (pay 0–100)")
+    ad = re.search(r"init\(_ s: SKTrainP14GorunurDurumu\.PlanSatiri\) \{(.*?)\n    \}", yorumsuz(par), flags=re.S)
+    if not ad or "kalan: SKTrainPara.dolar(s.kalanP1x)" not in ad.group(1) or "ucret: SKTrainPara.dolar(s.ucretP1x)" not in ad.group(1) \
+            or "deger: s.deger" not in ad.group(1) or "net: s.net" not in ad.group(1):
+        yasa["G12"].append("kare 3 adaptörü sunucunun satırını birebir taşımıyor (P1X → dolar `SKTrainPara.dolar`)")
+    kk = yorumsuz(karne_k)
+    if 'case "P14": SKP14Karnesi(karne: karne)' not in kk:
+        yasa["G12"].append("`SKKalipKarnesi` P14 karnesini çağırmıyor")
+    vm = re.search(r"static func varMi\(_ dersId: String\) -> Bool \{ \[([^\]]*)\]", kk)
+    if not vm or '"P14"' in vm.group(1):
+        yasa["G12"].append("`varMi` P14'ü sayıyor — çizim yokken boş karne bölümüne ayırıcı çizilir")
+    if "AppLocale" in yorumsuz(p14k) or "Text(" in yorumsuz(p14k):
+        yasa["G12"].append("`SKP14Karnesi` söz çiziyor — kare 4 sözleri Server'da yok (S-P14-2d)")
+
+
 def sunucu_dersi(yasa: dict[str, list[str]]) -> None:
     try:
         p = ortak_kok("ev") / "src/content/sk/train/dersler/p14.json"
@@ -335,12 +360,18 @@ def sozlesme_probu(yasa: dict[str, list[str]]) -> str:
         return ""
     env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
     with tempfile.TemporaryDirectory(prefix="sk-p14-sozlesme-") as d:
-        fik, ist, kesit, bin_ = (Path(d) / x for x in ("fikstur.json", "istekler.json", "Kesit.swift", "probe"))
+        fik, ist, kesit, bin_, dur = (Path(d) / x for x in ("fikstur.json", "istekler.json", "Kesit.swift", "probe", "durum.json"))
         ku = subprocess.run([str(tsx), str(P14_ZOD), "uret", str(sunucu), str(fik)], capture_output=True, text=True,
                             timeout=120, cwd=str(sunucu))
         mu = re.search(r"ZOD (\d+) DUSEN (\d+)", ku.stdout)
         if ku.returncode != 0 or not mu or mu.group(2) != "0" or int(mu.group(1)) < 7 or not fik.is_file():
             yasa["G9"].append("Server önizleme fikstürü üretilemedi: " + (ku.stdout + ku.stderr).strip()[-300:])
+            return ""
+        kd = subprocess.run([str(tsx), str(P14_ZOD), "durum", str(sunucu), str(dur)], capture_output=True, text=True,
+                            timeout=180, cwd=str(sunucu))
+        md = re.search(r"ZOD (\d+) DUSEN (\d+)", kd.stdout)
+        if kd.returncode != 0 or not md or md.group(2) != "0" or int(md.group(1)) < 18 or not dur.is_file():
+            yasa["G12"].append("Server kare 3/4 fikstürü (gerçek P14 motoru) üretilemedi: " + (kd.stdout + kd.stderr).strip()[-300:])
             return ""
         kesit.write_text("import Foundation\n" + m.group(0), encoding="utf-8")
         dr = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(P14_PROBE), "-o", str(bin_)],
@@ -349,9 +380,9 @@ def sozlesme_probu(yasa: dict[str, list[str]]) -> str:
             yasa["G9"].append("probe derlenmedi: " + "; ".join(l.split("error:", 1)[1].strip() for l in dr.stderr.splitlines()
                                                                  if "error:" in l)[:300])
             return ""
-        kp = subprocess.run([str(bin_), str(fik), str(ist)], capture_output=True, text=True, timeout=60)
+        kp = subprocess.run([str(bin_), str(fik), str(ist), str(dur)], capture_output=True, text=True, timeout=60)
         mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
-        if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 60 or not ist.is_file():
+        if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 120 or not ist.is_file():
             yasa["G9"].append("iOS çözüm probu düştü: " + "; ".join(l.strip() for l in kp.stdout.splitlines() if "✕" in l)[:300])
             return ""
         kz = subprocess.run([str(tsx), str(P14_ZOD), "sina", str(sunucu), str(ist)], capture_output=True, text=True,
@@ -361,12 +392,13 @@ def sozlesme_probu(yasa: dict[str, list[str]]) -> str:
             yasa["G9"].append("iOS istekleri Server Zod'undan geçmedi: " + "; ".join(l.strip() for l in kz.stdout.splitlines()
                                                                                   if "✕" in l)[:300])
             return ""
-        return f"Server önizleme {mu.group(1)} Zod + iOS çözüm {mp.group(1)} iddia + istek {mz.group(1)} Zod"
+        return (f"Server önizleme {mu.group(1)} Zod + kare 3/4 {md.group(1)} Zod + iOS çözüm {mp.group(1)} iddia + "
+                f"istek {mz.group(1)} Zod")
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11")}
-    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA, KART, MODELLER):
+    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12")}
+    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA, KART, MODELLER, KARNE_K, P14K):
         if not p.is_file():
             print(f"🔴 sk_p14_gosterge: ölçülemedi — {p.relative_to(KOK)} yok")
             return 1
@@ -381,6 +413,7 @@ def main() -> int:
     sunucu_dersi(yasa)
     sebep_satiri(yasa, PIYASA.read_text(encoding="utf-8"))
     kart_adimi(yasa, KART.read_text(encoding="utf-8"), MODELLER.read_text(encoding="utf-8"))
+    kare34(yasa, par, KARNE_K.read_text(encoding="utf-8"), P14K.read_text(encoding="utf-8"))
     probe = sozlesme_probu(yasa) if not os.environ.get("SK_P14_PROBESIZ") else "probe atlandı (mutasyon)"
     hata = [(a, s) for a, l in yasa.items() for s in l]
     if hata:
@@ -390,7 +423,7 @@ def main() -> int:
     print(f"✅ sk_p14_gosterge: kip yalnız sabitlerden ({2 + len(AYIRT) + len(P06_KURULUM)} küme swiftc) · eski build "
           f"iskelet · P06 dalı taban ile bayt bayt aynı · gösterge rengi yargısız · puan/pay yalnız sunucudan · SEÇİM varsayılansız · "
           f"kare 3 tablo/defter sözsüz, canlı kapılı · tablo başlığı çağırandan, P06 tablosu taban ile bayt bayt aynı · "
-          f"bağlama tek kurucu · kilit sebebi kesilmez · kart adımı · sözleşme: {probe}")
+          f"bağlama tek kurucu · kilit sebebi kesilmez · kart adımı · kare 3/4 DTO · sözleşme: {probe}")
     return 0
 
 

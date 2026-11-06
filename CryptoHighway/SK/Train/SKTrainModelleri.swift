@@ -1139,6 +1139,178 @@ enum SKTrainP14Istek {
     }
 }
 
+// MARK: - zamana-yayma P14 kipi · görünür durum · tur sonucu · karne · I-P14b-0 ← Server S-P14-2b
+
+/// P14 turunun kararı (`P14KararSemasi`: kurulum + SEÇİM).
+struct SKTrainP14Karari: Decodable, Equatable {
+    let sembol: String
+    let tutar: Int
+    let adim: Int
+    let aralik: String
+    let baslangic: String
+    let secim: String
+}
+
+/// `P14GorunurDurumSemasi` (`TurDto.gorunurDurum`, P14 kipi; pilot kare 3). Sayılar SUNUCUNUN (T1). Canlı fiyat yoksa ya da
+/// tur bittiyse `canli`, `planlar.*.deger`/`net`, `fark`, `gosterge` nil (P06 kuralı). `siradakiAdimMs` bütün adımlar
+/// işlenince nil. Defter `adimlar[].pay` YÜZDE (0–100), `aP1x`/`bP1x` iki planın bu adımda harcadığı cent (ücret hariç).
+struct SKTrainP14GorunurDurumu: Decodable, Equatable {
+    struct PlanSatiri: Decodable, Equatable {
+        let ort: Double?
+        let adet: Double
+        let kalanP1x: Int
+        let ucretP1x: Int
+        let deger: Double?
+        let net: Double?
+        let enKotu: Double
+        let enIyi: Double
+        let dolumSayisi: Int
+    }
+    struct Planlar: Decodable, Equatable {
+        let flat: PlanSatiri
+        let paced: PlanSatiri
+    }
+    struct AdimSatiri: Decodable, Equatable {
+        let k: Int
+        let planMs: Int
+        let zamanMs: Int?
+        let fiyat: Double?
+        let kaynak: String
+        let puan: Double?
+        let gun: Int?
+        let pay: Double
+        let aP1x: Int
+        let bP1x: Int
+        /// Ham değer (`nogauge` · `nobuy` · `dry` · `void`) → `SKP14Not`; tanınmayan `nil` (satır notsuz).
+        let not: String?
+    }
+    struct Grafik: Decodable, Equatable {
+        let aralik: String
+        let baslangicMs: Int
+    }
+    typealias Canli = SKTrainZamanaYaymaOnizlemeDTO.Canli
+    let kip: String
+    let plan: SKTrainP14Karari
+    let adim: Int
+    let toplamAdim: Int
+    let baslangicMs: Int
+    let planBitisMs: Int
+    let turBitisMs: Int?
+    let siradakiAdimMs: Int?
+    let dip: Double
+    let tepe: Double
+    let planlar: Planlar
+    let adimlar: [AdimSatiri]
+    let nakitTukendiAdim: Int?
+    let fark: Double?
+    let gosterge: SKTrainP14GostergeDTO?
+    let grafik: Grafik
+    let canli: Canli?
+
+    /// Ham `gorunurDurum` (`TurDto`, kalıp başına farklı) → P14 görünür durumu; P14 değilse ya da çözülemezse `nil`.
+    init?(_ ham: SKHamJSON?) {
+        guard let ham, let veri = try? JSONEncoder().encode(ham),
+              let d = try? JSONDecoder().decode(SKTrainP14GorunurDurumu.self, from: veri), d.kip == "p14" else { return nil }
+        self = d
+    }
+}
+
+/// `P14SonucSemasi` (tur sonucu, `zamana-yayma-p14.ts › p14Sonucla`): iki planın sütunu + pilot `ozetle` sayaçları.
+/// `fark` = hızlı net − düz net (dolar, pilot kaydı); karne başlığı DEFTERDEN (`SKTrainP14KarnesiDTO.defterFarki`, cent).
+struct SKTrainP14SonucDTO: Decodable, Equatable {
+    struct Dolum: Decodable, Equatable {
+        let zamanMs: Int
+        let fiyat: Double
+        let usd: Double
+        let adet: Double
+        let ucretP1x: Int
+        let kaynak: String
+    }
+    struct PlanSonucu: Decodable, Equatable {
+        let ort: Double?
+        let adet: Double
+        let kalanNakit: Double
+        let sonDeger: Double
+        let brut: Double
+        let ucret: Double
+        let net: Double
+        let enKotu: Double
+        let enIyi: Double
+        let dolumSayisi: Int
+        let brutP1x: Int
+        let ucretP1x: Int
+        let netP1x: Int
+        let dolumlar: [Dolum]
+    }
+    struct Planlar: Decodable, Equatable {
+        let flat: PlanSonucu
+        let paced: PlanSonucu
+    }
+    struct Adim: Decodable, Equatable {
+        let k: Int
+        let planMs: Int
+        let t: Int?
+        let p: Double?
+        let kaynak: String
+        let puan: Double?
+        let gun: Int?
+        let pay: Double
+        let aUsd: Double
+        let bUsd: Double
+        let not: String?
+    }
+    let kalip: String
+    let kip: String
+    let plan: SKTrainP14Karari
+    let baslangicMs: Int
+    let planBitisMs: Int
+    let bitisMs: Int
+    let bitisFiyati: Double
+    let bitisKaynagi: String
+    let dip: Double
+    let tepe: Double
+    let planlar: Planlar
+    let fark: Double
+    let berabereEsigi: Double
+    let onde: String?
+    let secimOnde: Bool?
+    let adimSayisi: Int
+    let ucuzAdim: Int
+    let voidAdim: Int
+    let kayittanAdim: Int
+    let nakitTukendiAdim: Int?
+    let adimlar: [Adim]
+    let netP1x: Int
+    let ucretP1x: Int
+}
+
+/// `P14KarnesiSemasi` (`SeferDto.karne`, P14 kipi; pilot kare 4–5). `defterFarki` = hızlı NET − düz NET (cent; `onde` nil =
+/// NEREDEYSE BERABERE). `ucuzAdim`/`voidAdim` UCUZ ADIM n/N · VOID ADIM (n = `plan.adimSayisi`). `cumle`/`not` sunucunun
+/// cümle satırları (ders `sonucCumleleri` şablonları; `plan` değeri `flat`/`paced`). `puan` yok (Server `null`).
+struct SKTrainP14KarnesiDTO: Decodable, Equatable {
+    struct DefterFarki: Decodable, Equatable {
+        let farkP1x: Int
+        let onde: String?
+    }
+    let plan: SKTrainP14SonucDTO
+    let netP1x: Int
+    let defterFarki: DefterFarki
+    let ucuzAdim: Int
+    let voidAdim: Int
+    let cumle: [SKHamJSON]
+    let not: [SKHamJSON]
+
+    var cumleSatirlari: [SKCumleSatiri] { cumle.compactMap(SKCumleSatiri.init) }
+    var notSatirlari: [SKCumleSatiri] { not.compactMap(SKCumleSatiri.init) }
+
+    /// Ham `karne` (`SeferDto`) → P14 karnesi; P14 değilse ya da çözülemezse `nil`.
+    init?(_ ham: SKHamJSON?) {
+        guard let ham, let veri = try? JSONEncoder().encode(ham),
+              let d = try? JSONDecoder().decode(SKTrainP14KarnesiDTO.self, from: veri), d.plan.kip == "p14" else { return nil }
+        self = d
+    }
+}
+
 // MARK: - likidite (P07) · I-P07a ← Server S-P07
 
 /// Turun aşaması (Server `LikiditeDurumu.asama`): tahmin → kilit sonrası dolum bekliyor → bitti.
