@@ -394,7 +394,7 @@ struct SKP10OlcumAlani: View {
 // MARK: - Tahmin defteri satırı
 
 /// Bir tahmin: «#n · A/B · tahmin» + durum (ölçüldüyse İSABET/ISKA · bekliyorsa «kaydı bekleniyor · deneme n / 10»
-/// sunucunun `deneme`siyle · VOID ise «VOID · VERİ YOK» + eksik seri).
+/// sunucunun `deneme`siyle · VOID ise «VOID · VERİ YOK» + eksik seri) + alt satırın sağında kilit anı (T2).
 struct SKP10TahminSatiri: View {
     let tahmin: SKTrainIkiliGorunurDurumu.Tahmin
     let denemeTavani: Int?
@@ -409,7 +409,14 @@ struct SKP10TahminSatiri: View {
                 Text(verbatim: SKP10Sunum.r(tahmin.tahmin, dil: dil)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
                 rozet
             }
-            altSatir
+            // TF 2015 T2 (orkestra KARAR): pilotun tek defteri her satırda kilit anını taşır; Z1 sefer sürerken defteri
+            // buraya taşıyınca saat düşmüştü. Karne defteriyle aynı yardımcı (K24): bugünse «14:56», değilse «5 Kas 14:56».
+            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                altSatir
+                Spacer(minLength: 0)
+                Text(verbatim: SKP10KarneSunum.saatMetni(tahmin.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date())))
+                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+            }
         }
         .padding(.vertical, normalizeHeight(8))
         .overlay(alignment: .bottom) { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }

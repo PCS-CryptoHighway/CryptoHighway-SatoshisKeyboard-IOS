@@ -1,3 +1,10 @@
+## 2026-11-06 · iOS sk-p10-t2-defter-saat — P10 oyun yüzeyi defter satırına kilit anı (TF 2015 T2) · dal `sk-p10-t2-defter-saat` (sk 9ff0b1d4) · orkestra 938ef051
+
+- **Bulgu (tf-2):** defter satırlarında (#1/#2) tarih yok, yalnız «son ölçümde» saat. Kod: K24 kare 3 «kilitlendi» satırında (`SKP10Parcalari` `saatMetni`) ve biten sefer karne defterinde doğru; oyun yüzeyi defter satırı (`SKP10TahminSatiri`, Z1 ile sefer sürerken tek defter) HİÇ saat taşımıyordu — pilotun tek defteri her satırda `hhmm` taşır, Z1 bunu düşürmüştü.
+- **KARAR (orkestra, «OLUR»):** satırın alt satırının sağında kilit anı, karne defteriyle aynı yardımcı `SKP10KarneSunum.saatMetni` (bugün «14:56» · değilse EN «Nov 5 14:56» / TR «5 Kas 14:56»), soluk `satirMetni` (karne defterindeki kilit anıyla aynı rol; ilk denemede `etiket` büyük harf «5 KAS 03:30» çıktı → düzeltildi, M36), tek satır. Yeni söz yok. Yalnız `SKP10TahminSatiri` (549 şeritte; 549'a yazıldı).
+- **Nöbet `sk_p10_tahmin` K:** satır gövdesinde `saatMetni(tahmin.kilitMs…)`; mutasyon M34 (yalnız saat) · M35 (anı yok) · M36 (etiket rolü) — 39/39.
+- **Kanıt:** UI testi `P10Genislik375Olcum` EN/TR ✅ (tahmin satırları kesik 0; kare TR/SE «#1 · BTC/ETH … 5 Kas 03:10») · Debug `BUILD SUCCEEDED` · tam süit **✅ 536 NÖBET, KIRMIZI YOK**. Push yok. 549 aynı araç dosyalarına (T1/T3) liste ekliyor → sonra inen rebase eder; mutant adları M37'den (549'a yazıldı).
+
 ## 2026-11-06 · iOS sk-t1t3 — TF 2015 kapısı T1 (P10 şerit sayacı) + T3 (coin altı «—») · dal `sk-t1t3` (sk **9ff0b1d4** üstüne) · orkestra 938ef051
 
 - **T1 bulgu:** P10 ekranında iki ayrı «ROUND»: şerit «ROUND 1 / 1» (seferin tur sayacı; P10 seferi tek tur) ↔ sayaç kartı «YOUR ROUND 2/5» (sunucunun `sayac.olculen / boyu`). Pilot (`P10-Y014` :453 `turTxt`) tek sayaç: «ROUND n · k/5». **Düzeltme:** şerit ikili turda sayaç kartıyla TEK kaynak — `SKP10Saf.seritSayaci` (sunucunun `olculen / boyu`; tur yokken 0 / ders `ROUND`; çözülemezse «—») → «ROUND 2 / 5». Yeni söz yok (`sk.train.durum.turSayaci`). Pilotun tur numarası («ROUND 1 ·») üründe sefer başına hep 1 olduğu için yazılmadı.

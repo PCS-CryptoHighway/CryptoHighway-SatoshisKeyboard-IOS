@@ -84,6 +84,8 @@ def davranis(h: list[str]) -> int:
 def kablo(h: list[str]) -> None:
     kalip, parca, grafik, servis = yorumsuz(oku(KALIP)), yorumsuz(oku(PARCA)), yorumsuz(oku(GRAFIK)), yorumsuz(oku(SERVIS))
     serit, oyn = yorumsuz(oku(SERIT)), yorumsuz(oku(OYNATICI))
+    ms = re.search(r"struct SKP10TahminSatiri: View \{.*?\n\}(?:\n|$)", parca, re.S)
+    satir = ms.group(0) if ms else ""
     if not (kalip and parca and grafik and servis and serit and oyn):
         h.append("V VAKUM: P10 dosyaları okunamadı")
         return
@@ -121,6 +123,9 @@ def kablo(h: list[str]) -> None:
         # P10 KUYRUK K7: sürgü sınırı STEP'ten (Server `adimSiniri`); K8: önizleme 4xx'i kendi satırıyla (tek sınıflandırıcı).
         # P10 KUYRUK K24: kare 3 «kilitlendi» anı karne defteriyle tek biçimden (bugün değilse gün + saat).
         (parca, "SKP10KarneSunum.saatMetni(t.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date()))", "kare 3 kilit anı bugün değilken yalnız saat (K24)"),
+        # TF 2015 T2: oyun yüzeyi defter satırı kilit anını karne defteriyle tek biçimden taşır (bugün değilse gün + saat).
+        (satir, "Text(verbatim: SKP10KarneSunum.saatMetni(tahmin.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date())))\n                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk)",
+         "defter satırı kilit anını karne defterinin biçimi ve rolüyle (soluk satirMetni) göstermiyor (T2)"),
         (parca, "let sinir = SKP10Saf.adimSiniri(step: step)", "sürgü sınırı STEP'ten türetilmiyor (K7)"),
         (parca, "min: -sinir, max: sinir, adim: 1", "sürgü sınırı `adimSiniri`ne bağlı değil (K7)"),
         (kalip, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "önizleme HTTP durumu tek sınıflandırıcıdan değil (K8)"),
