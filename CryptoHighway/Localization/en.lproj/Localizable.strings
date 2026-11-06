@@ -5681,7 +5681,7 @@
 "sk.train.p11.voidSayisi" = "VOID: %@";
 "sk.train.p11.defterDolu" = "Your ledger is full. Read it before the next campaign.";
 "sk.train.kart.mumSecimi" = "%1$@ ROUNDS · %2$@ OR %3$@";
-"sk.train.p11.kalan" = "%@ rounds left. The ledger keeps them across days.";
+"sk.train.p11.kalan" = "%@ rounds left. The ledger keeps your rounds across days.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
