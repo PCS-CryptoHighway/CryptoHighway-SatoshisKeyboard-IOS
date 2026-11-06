@@ -10,7 +10,8 @@
 //  bileşene verip üç hâli (açık · kapalı + sebep · meşgul) 375 pt'lik genişlikte ImageRenderer'la `SK_KARE_DIZIN`e
 //  çizer. `-sk_tus_vitrini` ile açılır (`CryptoHighwayUITests/TusVitriniKare.swift`). Ağ yok, yazım yok. Release'te yok.
 //  K31 (2026-11-06): tema `-sk_tema <ad>` başlatma argümanıyla (TemaYonetici argüman alanı, kalıcı yazım yok); kare adı
-//  `tus-<tema>-<yer>.png`, renk şeması temanın (`SKTema.renkSemasi`: simple/focus açık).
+//  `tus-<tema>-<yer>.png` (TR: `tus-tr-<tema>-<yer>.png`, I-P14 rol düzeltmesi — uzun TR sebebin sarması), renk şeması
+//  temanın (`SKTema.renkSemasi`: simple/focus açık).
 //
 
 #if DEBUG
@@ -61,14 +62,22 @@ struct SKTusVitrini: View {
             Yer(ad: "likidite-oyna", birincil: true, soz: t("sk.train.p07.oyna", "PLAY ROUND"), sebep: nil),
             Yer(ad: "oynatici-start", birincil: true, soz: t("sk.train.eylem.basla", "START"),
                 sebep: t("sk.train.eylem.yeniSefer", "START A NEW CAMPAIGN")),
-            Yer(ad: "yayma-baslat", birincil: true, soz: t("sk.train.yayma.baslat", "START BOTH PLANS"), sebep: nil),
+            // I-P14 rol düzeltmesi (kilit sebebi cümle rolü, 2 satır): sebep satırı çağrı yerinin GERÇEK sebebiyle çizilir.
+            Yer(ad: "yayma-baslat", birincil: true, soz: t("sk.train.yayma.baslat", "START BOTH PLANS"),
+                sebep: t("sk.train.yayma.cevrimdisi", "OFFLINE: no live price, START waits.")),
+            Yer(ad: "p14-baslat", birincil: true, soz: t("sk.train.yayma.baslat", "START BOTH PLANS"),
+                sebep: t("sk.train.p14.gostergeYok", "No gauge yet: daily closes have not arrived. START is locked.")),
             Yer(ad: "yayma-birak", birincil: false, soz: t("sk.train.ikiplan.tekrarBas", "TAP AGAIN"), sebep: nil, renk: .rdlZarar),
-            Yer(ad: "launch-form", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH"), sebep: nil),
-            Yer(ad: "launch-al", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY"), sebep: nil),
+            Yer(ad: "launch-form", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.form.baslat", "LAUNCH"),
+                sebep: SKPiyasaMetin.t("sk.m3.piyasa.form.eksik", "NAME 2–24 · TICKER 2–8 FIRST")),
+            Yer(ad: "launch-al", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.al.tus", "BUY"), sebep: SKPiyasaHatasi.lansmanBitti.metin),
             Yer(ad: "launch-sat", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.canta.sat", "SELL"), sebep: nil, renk: .rdlZarar),
-            Yer(ad: "launch-talep", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.lansman.talep", "CLAIM"), sebep: nil),
-            Yer(ad: "manip-bilet", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.bilet.longAc", "OPEN LONG"), sebep: nil),
-            Yer(ad: "manip-emir", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"), sebep: nil),
+            Yer(ad: "launch-talep", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.lansman.talep", "CLAIM"),
+                sebep: SKPiyasaHatasi.bugunTalepEdildi.metin),
+            Yer(ad: "manip-bilet", birincil: true, soz: SKPiyasaMetin.t("sk.m3.piyasa.bilet.longAc", "OPEN LONG"),
+                sebep: SKPiyasaHatasi.pozisyonAcik.metin),
+            Yer(ad: "manip-emir", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"),
+                sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "ENTER A PRICE AND A SIZE FIRST")),
             Yer(ad: "manip-kapat", birincil: false, soz: SKPiyasaMetin.t("sk.m3.piyasa.pozisyon.kapat", "CLOSE"), sebep: nil),
         ]
     }
@@ -105,7 +114,7 @@ struct SKTusVitrini: View {
             r.proposedSize = ProposedViewSize(width: w, height: nil)
             r.scale = 3
             if let dizin, let png = r.uiImage?.pngData(),
-               (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("tus-\(TemaYonetici.ortak.etkinTema.rawValue)-\(y.ad).png"))) != nil {
+               (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("tus-\(AppLocale.paraDili == .tr ? "tr-" : "")\(TemaYonetici.ortak.etkinTema.rawValue)-\(y.ad).png"))) != nil {
                 kare += 1
             }
         }

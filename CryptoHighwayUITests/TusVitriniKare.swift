@@ -16,11 +16,13 @@ final class TusVitriniKare: XCTestCase {
     /// K31: açık zeminli iki tema (Simple · Focus) — kapalı yazı (`rdlSoluk` #707070) gözle okunuyor mu.
     func testTusVitriniSimple() { ciz("simple") }
     func testTusVitriniFocus() { ciz("focus") }
+    /// I-P14 rol düzeltmesi (kilit sebebi cümle rolü, 2 satır): TR sözler EN'den uzun — sarma TR'de sınanır.
+    func testTusVitriniTR() { ciz(nil, dil: "tr") }
 
-    private func ciz(_ tema: String?) {
+    private func ciz(_ tema: String?, dil: String = "en") {
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
-                               "-app_language", "en", "-sk_tus_vitrini"] + (tema.map { ["-sk_tema", $0] } ?? [])
+                               "-app_language", dil, "-sk_tus_vitrini"] + (tema.map { ["-sk_tema", $0] } ?? [])
         if let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] {
             app.launchEnvironment["SK_KARE_DIZIN"] = dizin
         }

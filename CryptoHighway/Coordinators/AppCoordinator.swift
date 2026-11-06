@@ -101,6 +101,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // I-P14 rol düzeltmesi — `-sk_tus_vitrini`: tuş vitrini de oturumsuz kökte (hesapsız simde kabuk overlay'i giriş
+        // ekranının arkasında kalıyordu; P11 ölçümüyle aynı yalıtım, fikstürsüz gerçek sözler, ağ/yazım yok).
+        if SKTusVitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKTusVitrini())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P14a — `-sk_p14_375`: P14 kare 2 görsel kabul + 375 pt sığma ölçümü (aynı yalıtım; fikstür Server'ın gerçek cevabı).
         if SKP14GenislikOlcumu.acik {
             _ = LanguageManager.shared
