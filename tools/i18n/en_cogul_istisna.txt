@@ -54,3 +54,4 @@ sk.train.yayma.birim.saatler | Localizable | kardes | sk.train.yayma.birim.saat 
 arena.royale.title | SKArena | sabit | azami = seatsMax ?? royaleOyuncu 20 (SKLig.swift:38; Server arena.rules.ts:30)
 tally.pending.many | Tally | kardes | tally.pending.one (TallySeridi.swift:252 count == 1 dalı)
 tally.source.gild | Tally | sabit | ustaEsik 25 (IdentityAppearanceSlot.swift:116); çağrı TallySeridi.swift:325
+sk.train.p14.gosterge.deger | Localizable | server | Server train.json p14.gosterge.deger (637ff456 · Onay 224) düz metin; {{p2}} = gösterge `gun` ≥ GOSTERGE_PENCERE min 60 kapanmış gün (P14-PLAN §3 ders sabitleri, train.schema.ts P14GostergeSemasi) — hiç 1 olmaz; çoğul biçim önce Server kataloğuna

@@ -5682,6 +5682,23 @@
 "sk.train.p11.defterDolu" = "Your ledger is full. Read it before the next campaign.";
 "sk.train.kart.mumSecimi" = "%1$@ ROUNDS · %2$@ OR %3$@";
 "sk.train.p11.kalan" = "%@ rounds left. The ledger keeps your rounds across days.";
+"sk.train.p14.adim" = "STEPS";
+"sk.train.p14.baslangic" = "PACED START";
+"sk.train.p14.baslangic.yetis" = "CATCH-UP";
+"sk.train.p14.baslangic.yumusak" = "GENTLE";
+"sk.train.p14.bolge.orta" = "MIDDLE";
+"sk.train.p14.bolge.pahali" = "EXPENSIVE";
+"sk.train.p14.bolge.ucuz" = "CHEAP";
+"sk.train.p14.gosterge.baslik" = "VALUATION GAUGE · DAILY CLOSES";
+"sk.train.p14.gosterge.deger" = "gauge %1$@ · %2$@ days";
+"sk.train.p14.gostergeYok" = "No gauge yet: daily closes have not arrived. START is locked.";
+"sk.train.p14.iskelet" = "Both plans open when the lesson is released.";
+"sk.train.p14.nakit" = "CASH · VIRTUAL $";
+"sk.train.p14.plan.duz" = "FLAT";
+"sk.train.p14.plan.hizli" = "PACED";
+"sk.train.p14.serit.orta" = "MIDDLE · NO BUY";
+"sk.train.p14.serit.pahali" = "EXPENSIVE";
+"sk.train.p14.serit.ucuz" = "CHEAP · BUY ZONE";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

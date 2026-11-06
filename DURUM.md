@@ -1,3 +1,6 @@
+## 2026-11-06 · iOS sk-p14-ayna — P14 sözlerinin aynası (I-P14-ayna-yalın) · dal `sk-p14-ayna` (sk 2227d4a3; Server S-P14-1 adayı `sk-inis-p14` ab1fe463) · orkestra 938ef051
+
+- **Yapılan:** `ayna.py --i18n` (`SK_SUNUCU_WORKTREE=Server-p06z1`): EN+TR +17 `sk.train.p14.*`, fark 0 (Onay 224: `p14.iskelet` «…is released.», `p14.nakit` TR «NAKİT · SANAL $»). Gerekçeli istisnalar: doktrin_sesi D5 `sk.train.p14.gostergeYok` MEKANİK (günlük kapanış verisi gelmeden BAŞLAT kilitli — veri yokluğu, OFFLINE emsali) · en_cogul `p14.gosterge.deger` server (gün ≥ GOSTERGE_PENCERE min 60, hiç 1 olmaz). Ürün kodu değişmedi; P14 ekranı (I-P14a iskelet + `SKIkiPlanTablosu.basliklar` + nöbet G8) `sk-p14` dalında kalır. Tam süit 540/540 yeşil · `** BUILD SUCCEEDED **` hata 0.
 ## 2026-11-06 · iOS sk-p15a-0 — P15 ad çifti `sikisma` + `SKKalipCagri` ders kapısı (I-P15a-0) · dal `sk-p15a-0` (sk 8865e35c) · orkestra 938ef051
 
 - **Plan:** P15-PLAN-2026-11-06 §3 satır 119 + §6 (d1 K5) · DENETIM-P15-PLAN. S-P15-0 (Server `sikisma`, 536) ile aynı saat iner: sıra Server push → kök çek → iOS push.
