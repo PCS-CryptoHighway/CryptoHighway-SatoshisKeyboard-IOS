@@ -68,6 +68,10 @@ SUTUNLAR = ("r15", "r30", "r90", "r120", "ort")
 
 # ── TR elle (sayılar fikstürden elle okundu, virgül ondalık; sözler Onay 220 TR baytları).
 TR_ELLE = {
+    # K23 (Server 19d401cd · Onay 222): boş defterin alt satırı başlığı («HENÜZ TAHMİN YOK») tekrarlamaz.
+    "bos": {
+        "kare4.defterBos": "Henüz bir tahmin kilitlemedin.",
+    },
     "kazanan": {
         "kare4.turRozeti": "5/5",
         "kare4.tablo[0]": ["BTC · SOL", [["+0,92", "metin"], ["+0,92", "metin"], ["+0,95", "metin"], ["+0,97", "metin"], ["+0,94", "veri"]]],
@@ -433,6 +437,11 @@ def sozluk(yasa: dict[str, list[str]], k10: str, kok: Path | None) -> int:
     for a in sorted(anahtarlar):
         if a not in en or a not in tr:
             yasa["S"].append(f"{a} EN/TR'de yok")
+    # K23 (Onay 222): TR boş defter alt satırı başlığı tekrarlamaz; bayt Server'ın (aşağıda katalog eşitliği de bakar).
+    if tr.get("sk.train.p10.defter.bos") != "Henüz bir tahmin kilitlemedin.":
+        yasa["S"].append("TR sk.train.p10.defter.bos Onay 222 baytı değil («Henüz bir tahmin kilitlemedin.», K23)")
+    if tr.get("sk.train.p10.defter.bos", "").rstrip(".").casefold() == tr.get("sk.train.p10.tahminYok", "").casefold():
+        yasa["S"].append("TR boş defter alt satırı başlığı («HENÜZ TAHMİN YOK») tekrarlıyor (K23)")
     import plistlib
     cg = {}
     for d in ("en", "tr"):

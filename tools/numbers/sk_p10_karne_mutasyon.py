@@ -125,6 +125,9 @@ MUTANTLAR = [
     ("M69 bugün cihaz saatinden (uygulama saati değil)", K10, "tz: .current, simdi: SKTrainZaman.simdi(Date()))", "tz: .current, simdi: Date())"),
     ("M70 gün ICU «at» şablonuyla", K10, 'g.setLocalizedDateFormatFromTemplate("dMMM")\n        return g.string(from: an) + " " + saat',
      'g.setLocalizedDateFormatFromTemplate("dMMMHHmm")\n        return g.string(from: an)'),
+    # ── K23 (Onay 222): TR boş defter alt satırı ──
+    ("M71 TR boş defter eski bayt (başlığı tekrarlar)", TR, '"sk.train.p10.defter.bos" = "Henüz bir tahmin kilitlemedin.";',
+     '"sk.train.p10.defter.bos" = "Henüz tahmin yok.";'),
     # ── sözlük ──
     ("M45 TR anahtar yok", TR, '"sk.train.p10.karne.tembel" = "TEMBEL İSABET";\n', ""),
     ("M46 EN ayna Server'dan ayrışır", EN, '"sk.train.p10.karne.kazandi" = "ROUND WON";', '"sk.train.p10.karne.kazandi" = "ROUND WIN";'),
