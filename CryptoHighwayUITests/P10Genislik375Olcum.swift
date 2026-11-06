@@ -31,6 +31,12 @@ final class P10Genislik375Olcum: XCTestCase {
         // Yalnız ÖZET satırı: parça satırlarında da `kesik=0` geçer, bütün metne bakmak kesiği gizler.
         let ozet = String(metin.split(separator: "\n").first ?? "")
         XCTAssertTrue(ozet.contains("|kesik=0|"), "P10 375 pt \(dil): kesik yazı var — \(ozet)")
+        // Ölçer sınaması (544 cümlesi, oynatıcı genişliğinde): kareler mini ve 402'de «…START IS LO…» KESİK, SE'de
+        // (351,5 pt) TAM sığıyor. Ölçer üçünü de çizimle aynı bilmeli: harf aralığını ölçek sanan ölçer mini/402'yi
+        // «ölçekli» der (S), yalnız hesaba bakan ölçer SE'yi sahte KESİK sayar (K).
+        XCTAssertTrue(ozet.contains("|kalibre=KSK|"), "P10 375 pt \(dil): ölçer sınaması tutmadı — \(ozet)")
+        // Aynı cümle bugünkü ürünün 2 satırlık kilit sebebinde (544 rol düzeltmesi b3136139) hiçbir cihazda kesilmez.
+        XCTAssertTrue(ozet.contains("|sebep2=SSS|"), "P10 375 pt \(dil): kilit sebebi 2 satırda kesiliyor — \(ozet)")
         app.terminate()
     }
 

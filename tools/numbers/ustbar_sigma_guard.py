@@ -215,7 +215,7 @@ def main() -> int:
         beklenen = [r"icerik\(\)\.environment\(\\\.skYaziOlcegi, b\[%d\]\)" % i for i in range(4)] + [r"tasarsa\(\)"]
         if not vtf or not re.search(r"\s*\n\s*".join(beklenen), vtf):
             ihlal.append("S2 `ViewThatFits` dört basamak + `tasarsa()` sırasıyla değil.")
-    if not re.search(r"normalize\(rol\.punto\) \* olcek", yazi) or not re.search(r"\.tracking\(rol\.araliki \* olcek\)", yazi) \
+    if not re.search(r"normalize\(rol\.punto\) \* olcek", yazi) or not re.search(r"\.tracking\(rol\.araliki \* olcek \* aralikCarpani\)", yazi) \
             or r"@Environment(\.skYaziOlcegi) private var olcek" not in yazi:
         ihlal.append("S2 `rdlYazi` punto ve aralığı `skYaziOlcegi` ile çarpmıyor.")
 

@@ -126,14 +126,30 @@ struct SKP10GenislikOlcumu: View {
 
     // MARK: - Ölçüm
 
-    /// `p10-375|<dil>|kesik=n|olcekli=m|yazi=k|` + parça satırları. KESİK = gereken ölçek < `asgariOlcek`.
+    /// `p10-375|<dil>|kesik=n|olcekli=m|yazi=k|kalibre=a/b|` + parça satırları. KESİK = gereken ölçek < `asgariOlcek`
+    /// (`SKTekSatirOlcegi.gereken` adayı seçer, hükmü çizim verir); KALİBRE = ölçer sınamasında cihaz başına K (kesik) / S (sığdı);
+    /// SEBEP2 = aynı cümle bugünkü 2 satırlık kilit sebebinde (çizimin hükmü).
     static func olc() -> String {
         let dil = AppLocale.paraDili
         let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"]
         var satirlar: [String] = []
-        var kesik = 0, olcekli = 0, yazi = 0
+        var kesik = 0, olcekli = 0, yazi = 0, kalibre = "", bugun = ""
         for c in cihazlar {
             Normalize.olcumBoyutu = c.alan
+            // Ölçer sınaması (544): ekranda kesik olan gerçek sebep satırını ölçer de KESİK demeli.
+            let kal = SKTekSatirKalibrasyonu.olc(genislik: genislik(.oynatici, cihaz: c.alan.width))
+            kalibre += kal.kesik ? "K" : "S"
+            bugun += SKTekSatirKalibrasyonu.bugunKesik(genislik: genislik(.oynatici, cihaz: c.alan.width)) ? "K" : "S"
+            satirlar.append([c.ad, "kalibre", "kesik=\(kal.kesik ? 1 : 0)", "kayit2=" + kal.ayrinti].joined(separator: "|"))
+            // Çizimin kendi hükmüyle iki yönlü sınama: 544 cümlesi (kesik) · P10 TUR_DOLU sebebi (sınırda).
+            for (ad, metin) in [("t544", SKTekSatirKalibrasyonu.sebep), ("turDolu", AppLocale.t("sk.train.p10.kilit.TUR_DOLU"))] {
+                let sn = SKTekSatirKalibrasyonu.sinir(metin)
+                satirlar.append([c.ad, "sinama", ad, "sinir100=\(Int((sn.cizim * 100).rounded()))/\(Int((sn.olcer * 100).rounded()))"]
+                    .joined(separator: "|"))
+            }
+            if let dizin, let png = kal.resim?.pngData() {
+                try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(dil == .tr ? "tr" : "en")-\(c.ad)-kalibre.png"))
+            }
             for parca in parcalar(dil: dil) {
                 let w = genislik(parca.kap, cihaz: c.alan.width)
                 SKTekSatirOlcumu.basla()
@@ -156,7 +172,7 @@ struct SKP10GenislikOlcumu: View {
                 // Makine satırı (`|anahtar=değer`; genişlikler YARIM PUNTO tamsayı, ölçek yüzde): kesik yazıların
                 // doğal/yuva genişliği hangi yazı olduğu karede aranırken kullanılır.
                 let ayrinti = kayitlar.filter { $0.olcek < Double(SKMetinSozlesmesi.asgariOlcek) }
-                    .map { "\($0.dogal)/\($0.yuva)" }.sorted().joined(separator: ",")
+                    .map(\.ayrinti).sorted().joined(separator: ",")
                 satirlar.append([c.ad, parca.ad, "w2=\(Int((w * 2).rounded()))", "yazi=\(kayitlar.count)", "kesik=\(k)",
                                  "olcekli=\(o)", "enDarYuzde=\(Int((enDar * 100).rounded()))", "cizim=\(resim == nil ? "yok" : "var")",
                                  "kesikler2=" + ayrinti].joined(separator: "|"))
@@ -167,7 +183,7 @@ struct SKP10GenislikOlcumu: View {
             }
             Normalize.olcumBoyutu = nil
         }
-        return ["p10-375", dil == .tr ? "tr" : "en", "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", ""].joined(separator: "|")
+        return ["p10-375", dil == .tr ? "tr" : "en", "kesik=\(kesik)", "olcekli=\(olcekli)", "yazi=\(yazi)", "kalibre=\(kalibre)", "sebep2=\(bugun)", ""].joined(separator: "|")
             + "\n" + satirlar.joined(separator: "\n")
     }
 }

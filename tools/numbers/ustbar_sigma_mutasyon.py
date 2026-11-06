@@ -47,7 +47,7 @@ MUTASYONLAR = [
     ("M11 `rdlYazi` puntoyu ölçeklemez (merdiven boşa döner)", "S2", YAZI,
      "normalize(rol.punto) * olcek", "normalize(rol.punto)"),
     ("M12 `rdlYazi` aralığı ölçeklemez", "S2", YAZI,
-     ".tracking(rol.araliki * olcek)", ".tracking(rol.araliki)"),
+     ".tracking(rol.araliki * olcek * aralikCarpani)", ".tracking(rol.araliki * aralikCarpani)"),
 ]
 
 

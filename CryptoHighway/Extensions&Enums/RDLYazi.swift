@@ -254,6 +254,14 @@ extension EnvironmentValues {
 private struct RDLYaziUygulayici: ViewModifier {
     let rol: RDLYaziRolu
     @Environment(\.skYaziOlcegi) private var olcek
+    #if DEBUG
+    /// Tek satır ölçümü (`SKTekSatirOlcer`): harf aralıksız doğal genişlik için 0. `minimumScaleFactor` puntoyu
+    /// küçültür, `tracking`i KÜÇÜLTMEZ — ölçer ikisini ayrı bilmek zorunda (544 bulgusu, 11-06). Oyuncu yolunda 1.
+    @Environment(\.skOlcumAraliksiz) private var araliksiz
+    private var aralikCarpani: CGFloat { araliksiz ? 0 : 1 }
+    #else
+    private var aralikCarpani: CGFloat { 1 }
+    #endif
 
     func body(content: Content) -> some View {
         content
@@ -261,11 +269,14 @@ private struct RDLYaziUygulayici: ViewModifier {
                            normalize(rol.punto) * olcek,
                            relativeTo: rol.stil,
                            weight: rol.agirlik))
-            .tracking(rol.araliki * olcek)
+            .tracking(rol.araliki * olcek * aralikCarpani)
             .textCase(rol.kasa)
             // Kasanın yereli UYGULAMA dilidir, cihazınki değil (sk-dil-tarama:
             // ortamı kurulmamış kökte EN "TRIAL" → "TRİAL"). `AppLocale.appBuyukHarf` ile aynı.
             .environment(\.locale, AppLocale.locale)
+            #if DEBUG
+            .preference(key: SKOlcumHarfAraligiKey.self, value: araliksiz ? rol.araliki * olcek : 0)
+            #endif
     }
 }
 

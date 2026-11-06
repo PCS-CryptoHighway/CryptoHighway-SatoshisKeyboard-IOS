@@ -20,6 +20,7 @@ OLCUM = U / "SK/Train/SKP10GenislikOlcumu.swift"
 FIKSTUR = U / "SK/Train/SKP10GenislikFiksturu.swift"
 KOKK = U / "SK/Kabuk/SKKokKabuk.swift"
 TEST = KOK / "CryptoHighwayUITests/P10Genislik375Olcum.swift"
+YAZI = U / "Extensions&Enums/RDLYazi.swift"
 
 MUTANTLAR = [
     ("M2 hâl sırası: kapalı meşgulü yutar", "T", TUS, "self = yukleniyor ? .mesgul : (acik ? .acik : .kapali)",
@@ -65,6 +66,30 @@ MUTANTLAR = [
     ("M13 test kesiği iddia etmez", "K", TEST, 'XCTAssertTrue(ozet.contains("|kesik=0|")', 'XCTAssertTrue(ozet.contains("|kesik=")'),
     ("M15 iddia bütün metne bakar (kesik gizlenir)", "K", TEST, 'let ozet = String(metin.split(separator: "\\n").first ?? "")', 'let ozet = metin'),
     ("M14 TR koşusu yok", "K", TEST, '    func testTR() { olc("tr") }\n', ""),
+    # 544 bulgusu (11-06): ölçer harf aralığını ölçek sanıyordu.
+    ("M26 eski hesap: yuva / doğal (aralık da küçülür sanılır)", "O", KATMAN,
+     "        return min(1, max(0, (yuva - aralik) / glif))", "        return min(1, yuva / dogal)"),
+    ("M27 aralık yuvadan düşülmez", "O", KATMAN, "max(0, (yuva - aralik) / glif)", "max(0, yuva / glif)"),
+    ("M34 son harf aralığı düşülmez", "O", KATMAN, "let gerek = dogal - max(0, sonAralik)", "let gerek = dogal"),
+    ("M35 rdlYazi harf aralığını bildirmez", "O", YAZI, "value: araliksiz ? rol.araliki * olcek : 0)", "value: 0)"),
+    ("M36 ölçek yarım puntodan", "O", KATMAN, ".map { Int(($0 * 100).rounded()) }", ".map { Int(($0 * 2).rounded()) * 50 }"),
+    ("M37 çizim hükmü yok sayılır (yalnız hesap)", "O", KATMAN,
+     "            case .some(true): return min(hesap, taban - 0.001)\n            case .some(false): return max(hesap, taban)\n",
+     "            case .some(true): return hesap\n            case .some(false): return hesap\n"),
+    ("M38 çizim adayı seçilmez", "O", KATMAN, "where k[i].hesap < cizimAdayi {", "where k[i].hesap < 0 {"),
+    ("M39 aday eşiği hesabın hatasına pay bırakmaz", "O", KATMAN, "static let cizimAdayi = 0.80", "static let cizimAdayi = 0.76"),
+    ("M40 çizim tek kipi kendisiyle karşılaştırır", "O", KATMAN, "return ciz(.tail) != ciz(.head)", "return ciz(.tail) != ciz(.tail)"),
+    ("M41 UI testi bugünkü sebebi iddia etmez", "O", TEST, 'XCTAssertTrue(ozet.contains("|sebep2=SSS|")', 'XCTAssertTrue(ozet.contains("|sebep2=")'),
+    ("M28 eksi ölçek tabana kırpılmaz", "O", KATMAN, "min(1, max(0, (yuva - aralik) / glif))", "min(1, (yuva - aralik) / glif)"),
+    ("M29 ölçer harfsizi ölçmez (doğalı iki kez)", "O", KATMAN,
+     "ham.environment(\\.skOlcumAraliksiz, true).fixedSize()", "ham.fixedSize()"),
+    ("M30 rdlYazi aralık çarpanını uygulamaz", "O", YAZI,
+     ".tracking(rol.araliki * olcek * aralikCarpani)", ".tracking(rol.araliki * olcek)"),
+    ("M31 Release'te aralık çarpanı ortamdan", "O", YAZI,
+     "    #else\n    private var aralikCarpani: CGFloat { 1 }\n    #endif", "    #else\n    private var aralikCarpani: CGFloat { 0 }\n    #endif"),
+    ("M32 P10 ölçümü ölçeri sınamaz", "O", OLCUM,
+     "            kalibre += kal.kesik ? \"K\" : \"S\"\n", ""),
+    ("M33 UI testi sınamayı iddia etmez", "O", TEST, 'XCTAssertTrue(ozet.contains("|kalibre=KSK|")', 'XCTAssertTrue(ozet.contains("|kalibre=")'),
 ]
 
 

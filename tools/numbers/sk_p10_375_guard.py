@@ -12,6 +12,12 @@ K4 · 375 pt + MEŞGUL TUŞ NÖBETİ — iOS sk-p10-k4-375 (2026-11-06, orkestra
   F  FİKSTÜR — `SKP10GenislikFiksturu.swift` üreticinin çıktısıyla bayt bayt aynı (Server fikstürü elle oynanmaz).
   K  KABLO — ölçüm yalnız DEBUG: `Normalize.olcumBoyutu` · `SKTekSatirOlcumu`/`SKTekSatirOlcer` · `SKP10GenislikOlcumu`
      · kök kaplaması `#if DEBUG` içinde; UI testi `p10.375.sonuc`tan okuyup `|kesik=0|` iddia eder, EN+TR.
+  O  ÖLÇEK (544 bulgusu, 11-06) — `TEK-SATIR-OLCEK-SAF` swiftc ile derlenip koşar: `minimumScaleFactor` harf
+     aralığını küçültmez → gereken ölçek `(yuva − aralık) / harfsiz`; 544 vakası («…START IS LO…» ekranda kesik,
+     eski ölçer %80) KESİK çıkar. Ölçer harfsiz genişliği `skOlcumAraliksiz` ile ölçer, `rdlYazi` çarpanı yalnız
+     DEBUG'da 0 olabilir. Hesap iOS'ta ~%1 kötümser: `cizimAdayi` (0,80) altındaki yazının KESİK/ÖLÇEKLİ hükmünü
+     kendi yuvasında yeniden çizim verir (sondan/baştan kesme kipi aynı çizim mi). P10 ölçümü gerçek sebep satırıyla
+     ölçeri sınar, UI testi `|kalibre=KSK|` iddia eder (mini/402 kesik, SE sığar — karelerle).
   V  VAKUM — dosya okunamazsa / palet < 8 → ölçülemedi (kırmızı).
 
 Ölçümün kendisi (ImageRenderer, sim) UI testidir: `xcodebuild test -only-testing:CryptoHighwayUITests/P10Genislik375Olcum`.
@@ -20,7 +26,9 @@ Mutasyon: `python3 tools/numbers/sk_p10_375_mutasyon.py`.
 import importlib.util
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(os.environ.get("SK_TRAIN_KOK") or Path(__file__).resolve().parents[2])
@@ -36,6 +44,30 @@ TEST = KOK / "CryptoHighwayUITests/P10Genislik375Olcum.swift"
 VITRIN = UYG / "SK/Bilesen/SKTusVitrini.swift"
 VITRIN_TEST = KOK / "CryptoHighwayUITests/TusVitriniKare.swift"
 URETEC = Path(__file__).resolve().parent / "sk_p10_375_fikstur_uret.py"
+YAZI = UYG / "Extensions&Enums/RDLYazi.swift"
+
+OLCEK_PROBE = r"""
+@main enum P {
+    static var n = 0, d = 0
+    static func iddia(_ b: Bool, _ s: String) { n += 1; if !b { d += 1; print("✕ " + s) } }
+    static func main() {
+        func G(_ d: Double, _ y: Double, _ h: Double, _ s: Double = 0) -> Double { SKTekSatirOlcegi.gereken(dogal: d, yuva: y, harfsiz: h, sonAralik: s) }
+        // 544 vakası (sim, mini, yarım punto): doğal 923 · yuva 709 · harfsiz 654 · harf başı 4 — eski yuva/doğal 0,77.
+        iddia(G(923, 709, 654, 4) < 0.76, "544 vakası: harf aralığı küçülmez → KESİK (eski hesap %77 ölçekli)")
+        iddia(abs(G(923, 709, 654, 4) - (709.0 - 265) / 654) < 1e-9, "gereken = (yuva − (aralık − son aralık)) / harfsiz")
+        // Deney (macOS SwiftUI, 0,76'da gerçek sınır 310,7 pt): doğal 380 · harfsiz 280 · harf başı 1,887.
+        iddia(G(380, 310.0, 280, 1.887) < 0.76 && G(380, 311.5, 280, 1.887) >= 0.76, "deney sınırı 310,7 pt ±1")
+        iddia(G(380, 378.2, 280, 1.887) == 1, "son harf aralığı sığmasa da TAM (deney: ölçeksiz sınır 377,6)")
+        iddia(G(400, 320, 400) == 0.8, "aralıksız yazıda eski hesapla aynı (yuva/doğal)")
+        iddia(G(400, 400, 290) == 1 && G(300, 400, 200) == 1, "sığan yazı TAM (1)")
+        iddia(G(400, 100, 290) == 0, "aralık yuvadan büyük → 0 (hiç sığmaz), eksi değil")
+        iddia(G(0, 100, 0) == 1 && G(4, 1, 0, 9) == 1, "boş yazı ölçek istemez")
+        iddia(G(400, 390, 290) > 0.76 && G(400, 390, 290) < 1, "az taşan aralıklı yazı ÖLÇEKLİ")
+        print("IDDIA \(n) DUSEN \(d)")
+        exit(d == 0 ? 0 : 1)
+    }
+}
+"""
 
 
 def oku(p: Path) -> str:
@@ -204,9 +236,59 @@ def kablo(h: list[str]) -> None:
             h.append(f"K UI testi: {not_} yok")
 
 
+def olcek(h: list[str]) -> int:
+    katman, yazi, olcum, test = oku(KATMAN), oku(YAZI), oku(OLCUM), oku(TEST)
+    m = re.search(r"// TEK-SATIR-OLCEK-SAF:BAS\n(.*?)// TEK-SATIR-OLCEK-SAF:SON", katman, re.S)
+    if not m or not yazi:
+        h.append("V VAKUM: TEK-SATIR-OLCEK-SAF bloğu / RDLYazi okunamadı")
+        return 0
+    env = {**os.environ, "DEVELOPER_DIR": os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")}
+    with tempfile.TemporaryDirectory() as d:
+        saf, pr, ikili = Path(d) / "Saf.swift", Path(d) / "Probe.swift", Path(d) / "p"
+        saf.write_text("import Foundation\n" + m.group(1), encoding="utf-8")
+        pr.write_text("import Foundation\n" + OLCEK_PROBE, encoding="utf-8")
+        r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(saf), str(pr), "-o", str(ikili)],
+                           capture_output=True, text=True, env=env, timeout=300)
+        if r.returncode != 0:
+            h.append("O derlenmedi: " + r.stderr[-200:])
+            return 0
+        k = subprocess.run([str(ikili)], capture_output=True, text=True, timeout=60)
+    mm = re.search(r"IDDIA (\d+) DUSEN (\d+)", k.stdout)
+    if k.returncode != 0 or not mm or mm.group(2) != "0":
+        h.append("O düştü: " + "; ".join(l.strip() for l in k.stdout.splitlines() if l.startswith("✕"))[:400])
+        return 0
+    for kod, cipa, not_ in [
+        (katman, "return SKTekSatirOlcegi.gereken(dogal: h[0], yuva: h[1], harfsiz: h[2], sonAralik: h[3])",
+         "kayıt ölçeği saf hesaptan değil"),
+        (katman, "hassas: [dogal, yuva, harfsiz, harfAraligi].map { Int(($0 * 100).rounded()) }", "ölçek yarım puntodan hesaplanıyor (eşikte ±0,75 pt)"),
+        (katman, ".backgroundPreferenceValue(SKOlcumHarfAraligiKey.self) { harfAraligi in", "ölçer harf başı aralığı okumuyor"),
+        (katman, "for i in k.indices where k[i].hesap < cizimAdayi {", "eşiğe yakın yazı çizimle sınanmıyor"),
+        (katman, "static let cizimAdayi = 0.80", "çizim adayı eşiği hesabın hatasına pay bırakmıyor"),
+        (katman, "case .some(true): return min(hesap, taban - 0.001)\n            case .some(false): return max(hesap, taban)",
+         "KESİK/ÖLÇEKLİ ayrımını çizim vermiyor"),
+        (katman, "return ciz(.tail) != ciz(.head)", "çizim hükmü iki kesme kipini karşılaştırmıyor"),
+        (yazi, ".preference(key: SKOlcumHarfAraligiKey.self, value: araliksiz ? rol.araliki * olcek : 0)", "rdlYazi harf başı aralığı bildirmiyor"),
+        (katman, "ham.environment(\\.skOlcumAraliksiz, true).fixedSize()", "ölçer harfsiz genişliği ölçmüyor"),
+        (yazi, ".tracking(rol.araliki * olcek * aralikCarpani)", "rdlYazi aralık çarpanı yok"),
+        (yazi, "#else\n    private var aralikCarpani: CGFloat { 1 }\n    #endif", "Release'te aralık çarpanı 1 değil"),
+        (olcum, "let kal = SKTekSatirKalibrasyonu.olc(genislik: genislik(.oynatici, cihaz: c.alan.width))\n            kalibre += kal.kesik ? \"K\" : \"S\"", "P10 ölçümü ölçeri sınamıyor"),
+        (olcum, '"kalibre=\\(kalibre)"', "özet satırında kalibre yok"),
+        (test, 'XCTAssertTrue(ozet.contains("|kalibre=KSK|")', "UI testi ölçer sınamasını iddia etmiyor"),
+        (test, 'XCTAssertTrue(ozet.contains("|sebep2=SSS|")', "UI testi bugünkü 2 satırlık kilit sebebini iddia etmiyor"),
+        (katman, "cizimKesik(AnyView(SKPiyasaBirincilTus(metin: \"START\", acik: false, sebep: sebep) {}), genislik: w, sarmali: true)",
+         "bugünkü kilit sebebi ürünün tuşuyla çizilmiyor"),
+    ]:
+        if cipa not in kod:
+            h.append(f"O {not_}")
+    if not debug_icinde(yazi, "@Environment(\\.skOlcumAraliksiz) private var araliksiz"):
+        h.append("O aralıksız ölçüm ortamı yalnız DEBUG değil")
+    return int(mm.group(1))
+
+
 def main() -> int:
     h: list[str] = []
     tus_hali(h)
+    oi = olcek(h)
     ozet = kontrast(h)
     fikstur(h)
     kablo(h)
@@ -216,7 +298,7 @@ def main() -> int:
             print("  " + x)
         return 1
     print(f"✅ sk_p10_375: T 2 tuş tek tablodan (meşgul opak · kesik çerçeve · sebep yalnız kapalı) · C {len(ozet)} palette "
-          f"kapalı/meşgul yazı kontrastı eski→yeni {' · '.join(ozet)} · F fikstür = üretici · K ölçüm yalnız DEBUG + UI testi EN/TR KESIK=0")
+          f"kapalı/meşgul yazı kontrastı eski→yeni {' · '.join(ozet)} · F fikstür = üretici · K ölçüm yalnız DEBUG + UI testi EN/TR KESIK=0 · O swiftc {oi} iddia (harf aralığı küçülmez) + kalibre")
     return 0
 
 
