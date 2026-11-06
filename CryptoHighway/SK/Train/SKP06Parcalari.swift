@@ -126,6 +126,14 @@ struct SKIkiPlanTablosu: View {
     var ek: [Satir] = []
     /// I-P06b d3 (pilot :594 `grid-column:2/-1`): son satır — etiket soluk `.etiket`, değer iki sütunu kaplar.
     var tamSatir: TamSatir? = nil
+    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,
+    /// `SKIkiPlan.ad` + `.renk`) — P06 çağrıları geçirmez, çizimi aynen kalır.
+    var basliklar: [Baslik] = SKIkiPlan.allCases.map { Baslik(ad: $0.ad, renk: $0.renk) }
+
+    struct Baslik: Equatable {
+        let ad: String
+        let renk: Color
+    }
 
     struct TamSatir: Equatable {
         let etiket: String
@@ -137,8 +145,8 @@ struct SKIkiPlanTablosu: View {
         Grid(alignment: .trailing, horizontalSpacing: normalizeWidth(10), verticalSpacing: normalizeHeight(6)) {
             GridRow {
                 Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-                ForEach(SKIkiPlan.allCases) { p in
-                    Text(verbatim: p.ad).rdlYazi(.rozet).foregroundStyle(p.renk).skTekSatir()
+                ForEach(Array(basliklar.enumerated()), id: \.offset) { _, b in
+                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skTekSatir()
                 }
             }
             if let secim {

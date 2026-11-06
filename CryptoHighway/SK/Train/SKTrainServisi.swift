@@ -274,6 +274,12 @@ final class SKTrainServisi {
                                                            URLQueryItem(name: "aralik", value: aralik)])
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P14-2a · zamana-yayma P14 kipi) — gösterge (`null` = ara hâl 2) + düz adım tutarı +
+    /// canlı fiyat. Sorgu TEK kurucudan (`SKTrainP14Istek`, sözleşme probu). Çağıran P06 ritmi: seçim değişince + 15 sn'de bir.
+    func p14Onizleme(seferId: String, plan: SKTrainP14OnizlemeDTO.Plan) async throws -> SKTrainP14OnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: SKTrainP14Istek.onizlemeSorgusu(plan).map { URLQueryItem(name: $0.ad, value: $0.deger) })
+    }
+
     /// `GET /sefer/:id/onizleme` (S-P07 · likidite, sorgusuz) — tahmin bekleyen açık turda üç parite defteri gösterim
     /// sırasıyla + ölçek + 24 saat özeti; tahmin aşaması değilse 409 WINDOW_CLOSED. Çağıran `YENILEME_TUR_MS`'de bir.
     func likiditeOnizleme(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO {

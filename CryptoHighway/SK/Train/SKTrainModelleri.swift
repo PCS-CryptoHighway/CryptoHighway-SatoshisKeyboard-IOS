@@ -1056,6 +1056,70 @@ enum SKTrainP11Istek {
     }
 }
 
+// MARK: - zamana-yayma P14 kipi · I-P14a ← Server S-P14-1 (şema) + S-P14-2a (önizleme · tur açma)
+
+/// `P14GostergeSemasi` — değerleme göstergesi (Server ölçer; istemci puan/pay hesaplamaz, T1). `puan` 0–100, `bolge`
+/// ham `cheap|mid|exp`, `gun` puana giren kapanmış gün, `pay` hızlı planın bu adımda kalan nakitten harcayacağı yüzde.
+struct SKTrainP14GostergeDTO: Decodable, Equatable {
+    let puan: Double
+    let bolge: String
+    let gun: Int
+    let pay: Pay
+
+    struct Pay: Decodable, Equatable {
+        let gentle: Double
+        let `catch`: Double
+    }
+}
+
+/// `P14OnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, P14 kipi, tur açılmadan; `kip: 'p14'` ayırıcı). `duzUsd` = düz
+/// planın adım tutarı; hızlı planın tutarı göstergeye bağlı (yalnız `gosterge.pay`). `gosterge` yoksa `nil` (ara hâl 2,
+/// BAŞLAT kilitli); `canli[sembol]` taze değilse `nil` (OFFLINE). SEÇİM önizlemede yok (varsayılansız, tur gövdesinde).
+struct SKTrainP14OnizlemeDTO: Decodable, Equatable {
+    struct Plan: Decodable, Equatable, Hashable {
+        let sembol: String
+        let tutar: Int
+        let adim: Int
+        let aralik: String
+        let baslangic: String
+    }
+    struct Secenekler: Decodable, Equatable {
+        let semboller: [String]
+        let tutarlar: [Int]
+        let adimlar: [Int]
+        let araliklar: [String]
+        let baslangiclar: [String]
+    }
+    typealias Canli = SKTrainZamanaYaymaOnizlemeDTO.Canli
+    let kalip: String
+    let kip: String
+    let plan: Plan
+    let varsayilan: Plan
+    let secenekler: Secenekler
+    let duzUsd: Double
+    let ucretOrani: Double
+    let aralikMs: Int
+    let bitisMs: Int
+    let gosterge: SKTrainP14GostergeDTO?
+    let canli: [String: Canli?]
+}
+
+/// P14 isteklerinin TEK kurucusu (sözleşme probu `sk_p14_gosterge_guard` G9: Server `P14OnizlemeSorgusuSemasi` ve
+/// `P14KarariSemasi`, ikisi `.strict()`).
+enum SKTrainP14Istek {
+    /// `GET /sefer/:id/onizleme?sembol=&tutar=&adim=&aralik=&baslangic=` sorgusu.
+    static func onizlemeSorgusu(_ p: SKTrainP14OnizlemeDTO.Plan) -> [(ad: String, deger: String)] {
+        [("sembol", p.sembol), ("tutar", String(p.tutar)), ("adim", String(p.adim)), ("aralik", p.aralik),
+         ("baslangic", p.baslangic)]
+    }
+
+    /// `POST /sefer/:id/tur` `karar` gövdesi (`kalip: zamana-yayma`, P14 kipi): kurulum + SEÇİM (`flat|paced`, zorunlu).
+    static func turKarari(_ p: SKTrainP14OnizlemeDTO.Plan, secim: String) -> [String: SKHamJSON] {
+        ["sembol": .metin(p.sembol), "tutar": .sayi(Double(p.tutar)), "adim": .sayi(Double(p.adim)),
+         "aralik": .metin(p.aralik), "baslangic": .metin(p.baslangic), "secim": .metin(secim)]
+    }
+}
+
 // MARK: - likidite (P07) · I-P07a ← Server S-P07
 
 /// Turun aşaması (Server `LikiditeDurumu.asama`): tahmin → kilit sonrası dolum bekliyor → bitti.

@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — I-P14a iskelet nöbeti (`sk_p14_gosterge_guard`) gerçekten görüyor mu
+
+Her mutant bir kuralı bozar ya da eski hâli geri getirir; nöbet onunla ölmek zorundadır (çıkış 1). `CryptoHighway/`
+altındaki Swift dosyalarının GEÇİCİ kopyası bozulur, nöbet `SK_P14_KOK=<kopya>` ile koşar. Depoya YAZILMAZ.
+(Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/sk_p14_gosterge_guard.py"
+PAR = "CryptoHighway/SK/Train/SKP14Parcalari.swift"
+P14G = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift"
+YAY = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
+P06 = "CryptoHighway/SK/Train/SKP06Parcalari.swift"
+SRV = "CryptoHighway/SK/Train/SKTrainServisi.swift"
+MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
+PIY = "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
+P06K = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
+
+MUTANTLAR = [
+    # ── G1 · kip ──
+    ("M1 P06 anahtarı varken de P14", PAR, " && p06Kurulum.isDisjoint(with: anahtarlar)", ""),
+    ("M2 ayırt edicilerden biri yeter", PAR, "ayirtEdici.isSubset(of: anahtarlar)", "!ayirtEdici.isDisjoint(with: anahtarlar)"),
+    ("M3 ayırt edici küme eksik (ADIMLAR)", PAR, '"BASLANGICLAR", "ADIMLAR"]', '"BASLANGICLAR"]'),
+    ("M4 P06 kurulum kümesi eksik (KUR_MUM_N)", PAR, '["PARCALAR", "KUR_MUM_IV", "KUR_MUM_N"]', '["PARCALAR", "KUR_MUM_IV"]'),
+    ("M5 saf blok paket türü", PAR, "enum SKP14Kip {\n", "enum SKP14Kip {\n    typealias R = SKTrainDersSabitiDTO\n"),
+    # ── G2 · eski build ──
+    ("M6 P06 kurulumu KUR_MUM_N'i zorunlu okumaz", YAY, ', let kn = tam("KUR_MUM_N")', ""),
+    ("M7 iskelet dalı söküldü", YAY, "        } else {\n            SKKalipIskeleti()\n        }\n", "        }\n"),
+    # ── G3 · dağıtım + P06 diff 0 ──
+    ("M8 P14 kipi sorulmaz (eski)", YAY,
+     "        if let p14 = SKP14Kurulumu(baglam.ders.sabitler) {\n            SKKalipZamanaYaymaP14(baglam: baglam, kurulum: p14)\n        } else if let k",
+     "        if let k"),
+    ("M9 P06 dalında bayt değişti", YAY, 'value: "SLICE %1$@ / %2$@"', 'value: "SLICE %1$@ of %2$@"'),
+    ("M10 P06 önizleme ritmi değişti", YAY, "static let onizlemeAraligi: TimeInterval = 15", "static let onizlemeAraligi: TimeInterval = 10"),
+    # ── G4 · renk ──
+    ("M11 pahalı zarar rengi (pilot kırmızısı)", PAR, "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : .rdlSoluk }",
+     "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : b == .pahali ? .rdlZarar : .rdlSoluk }"),
+    ("M12 şeride amber", PAR, "Capsule().fill(Color.rdlSoluk.opacity(0.25))", "Capsule().fill(Color.rdlAmber.opacity(0.25))"),
+    # ── G5 · sunucudan ──
+    ("M13 istemci pay eğrisini okur", P14G, "    @State private var onizleme: SKTrainP14OnizlemeDTO?\n",
+     "    @State private var onizleme: SKTrainP14OnizlemeDTO?\n    var egri: String? { kurulum.semboller.isEmpty ? nil : \"HIZ_EGRISI\" }\n"),
+    ("M14 istemci puan hesaplar", PAR, "static func ibre(_ puan: Double) -> Double { min(max(puan / 100, 0), 1) }",
+     "static func ibre(_ puan: Double) -> Double { min(max(log(puan) / 100, 0), 1) }"),
+    ("M15 ibre sunucu puanından değil", PAR, "if let p = gosterge?.puan {", "if let p = Optional(Double(alimBolgesi)) {"),
+    # ── G6 · seçim ──
+    ("M16 SEÇİM varsayılanlı", P14G, "@State private var secim: SKP14Plan?", "@State private var secim: SKP14Plan? = .flat"),
+    ("M17 SEÇİM segmenti varsayılan gösterir", P14G, "secili: secim, acik: !suruyor) { sec(.secim($0)) }", "secili: secim ?? .paced, acik: !suruyor) { sec(.secim($0)) }"),
+    # ── G7 · kare 3 saf ──
+    ("M18 DEĞER beslemesiz yazılır", PAR, "simdi: usd(canli(a.deger))", "simdi: usd(a.deger)"),
+    ("M19 NET beslemesiz yazılır", PAR, "parcali: pnl(canli(b.net))", "parcali: pnl(b.net)"),
+    ("M20 tabloda gömülü söz", PAR, "            .init(etiket: e.kalan, simdi: usd(a.kalan)",
+     '            .init(etiket: AppLocale.t("sk.train.ikiplan.nakit", value: "CASH"), simdi: usd(a.kalan)'),
+    ("M21 not ham değeri kaydı", PAR, 'nakitTukendi = "dry"', 'nakitTukendi = "empty"'),
+    ("M22 not varken pay yazılır", PAR, "        if let not { return notEtiketi(not) }\n", ""),
+    ("M23 not satırı metin rengi", PAR, "not == nil && pay != nil ? .rdlMetin : .rdlSoluk", "pay != nil ? .rdlMetin : .rdlSoluk"),
+    # ── G8 · tablo başlığı ──
+    ("M24 varsayılan başlık P06 dışı", P06, "SKIkiPlan.allCases.map { Baslik(ad: $0.ad, renk: $0.renk) }",
+     "SKIkiPlan.allCases.map { Baslik(ad: $0.ad, renk: .rdlMetin) }"),
+    ("M25 başlık satırı sabit (eski)", P06, "Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk)",
+     "Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(Color.rdlVeri)"),
+    ("M26 P06 tablosunda başka bayt", P06, "struct SKIkiPlanTablosu: View {", "struct SKIkiPlanTablosu: View { // ."),
+    ("M27 P06 çağrısı başlık geçirir", YAY, "SKIkiPlanTablosu(satirlar: SKIkiPlanSunum.satirlar(",
+     "SKIkiPlanTablosu(basliklar: [], satirlar: SKIkiPlanSunum.satirlar("),
+    ("M28 P06 karnesi başlık geçirir", P06K, "SKIkiPlanTablosu(satirlar: k.ust.map(Self.tabloSatiri),",
+     "SKIkiPlanTablosu(basliklar: [], satirlar: k.ust.map(Self.tabloSatiri),"),
+    ("M29 P14 başlığı gömülü", P14G, "allCases.map { .init(ad: $0.ad, renk: $0.renk) }",
+     'allCases.map { .init(ad: "FLAT", renk: $0.renk) }'),
+    ("M30 P14 rolleri ters", P14G, "case .paced: return .rdlVeri", "case .paced: return SKIkiPlan.karsilastirmaRengi"),
+    # ── G9 · bağlama (statik) ──
+    ("M31 P06 önizlemesini sorar", P14G, "SKTrainServisi.ortak.p14Onizleme(seferId: baglam.sefer.id, plan: secilenPlan)",
+     "SKTrainServisi.ortak.zamanaYaymaOnizleme(seferId: baglam.sefer.id, sembol: \"\", tutar: 0, parca: 0, aralik: \"\")"),
+    ("M32 servis sorguyu elle kurar", SRV, "SKTrainP14Istek.onizlemeSorgusu(plan).map", "[(ad: \"sembol\", deger: plan.sembol)].map"),
+    ("M33 gövde elle kurulur", P14G, "kararHatasi = await baglam.turAc(SKTrainP14Istek.turKarari(secilenPlan, secim: secim.rawValue))",
+     "kararHatasi = await baglam.turAc([\"secim\": .metin(secim.rawValue)])"),
+    ("M34 eşleşmeyen önizleme kullanılır", P14G, "let o = onizleme.flatMap { $0.plan == p ? $0 : nil }", "let o = onizleme"),
+    ("M35 gösterge kilidi yok", P14G, "if o.gosterge == nil {", "if false {"),
+    ("M42 ara hâl 1: yükleniyor «gösterge yok» der", P14G, 'guard let o else { return "—" }',
+     'guard let o else { return AppLocale.t("sk.train.p14.gostergeYok", value: "No gauge") }'),
+    ("M43 ara hâl 3: önizleme hatası OFFLINE değil", P14G, "if durum != .canli || onizlemeHatali || ", "if durum != .canli || "),
+    ("M44 ara hâl 3: hata bayrağı kurulmaz", P14G, "                onizlemeHatali = true\n", ""),
+    ("M45 eski sıra: gösterge OFFLINE'dan önce", P14G,
+     "        if durum != .canli || onizlemeHatali",
+     "        if o?.gosterge == nil { return \"x\" }\n        if durum != .canli || onizlemeHatali"),
+    # ── G10 · kilit sebebi kesilmez ──
+    ("M46 birincil tuş sebebi tek satıra döner", PIY, "                .lineLimit(2)\n                .fixedSize(horizontal: false, vertical: true)\n        }\n        }\n    }\n}\n\n/// İkincil",
+     "                .skTekSatir()\n        }\n        }\n    }\n}\n\n/// İkincil"),
+    ("M47 sebep tek satır sınırı", PIY, "                .lineLimit(2)\n", "                .lineLimit(1)\n", False, 2),
+    ("M48 sebep yeniden etiket rolü", PIY, "            Text(verbatim: sebep)\n                .rdlYazi(.satirMetni)",
+     "            Text(verbatim: sebep)\n                .rdlYazi(.etiket)", False, 2),
+    # ── G9 · sözleşme probu (tam koşu) ──
+    ("M36 sorguda P06 `parca`", MOD, '("baslangic", p.baslangic)]', '("baslangic", p.baslangic), ("parca", "7")]', True),
+    ("M37 gövdede SEÇİM yok", MOD, ', "secim": .metin(secim)]', "]", True),
+    ("M38 gösterge zorunlu (ara hâl 2 çözülmez)", MOD, "    let gosterge: SKTrainP14GostergeDTO?\n", "    let gosterge: SKTrainP14GostergeDTO\n", True),
+    ("M39 gövdede istemci günleri", MOD, ', "secim": .metin(secim)]', ', "secim": .metin(secim), "gunler": .dizi([])]', True),
+]
+
+
+def kos(td: Path, probe: bool = False) -> int:
+    env = {**os.environ, "SK_P14_KOK": str(td)}
+    if not probe:
+        env["SK_P14_PROBESIZ"] = "1"
+    return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode
+
+
+def main() -> int:
+    kotu = 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        for p in (KOK / "CryptoHighway").rglob("*.swift"):
+            h = td / p.relative_to(KOK)
+            h.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, h)
+        r = kos(td, probe=True)
+        print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya, probe dahil) → çıkış {r}")
+        kotu += r != 0
+        for ad, dosya, eski, yeni, *bayrak in MUTANTLAR:
+            p = td / dosya
+            asil = p.read_text(encoding="utf-8")
+            beklenen = bayrak[1] if len(bayrak) > 1 else 1
+            if asil.count(eski) != beklenen:
+                print(f"🔴 {ad}: ÇAPA {asil.count(eski)} ({beklenen} olmalı)")
+                kotu += 1
+                continue
+            try:
+                p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+                r = kos(td, probe=bool(bayrak and bayrak[0]))
+            finally:
+                p.write_text(asil, encoding="utf-8")
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+        # ── G1 · Server ders dosyası (geçici Server kökü `CHW_SERVER`, yalnız p14.json; probe kapalı) ──
+        import json
+        sys.path.insert(0, str(KOK / "tools/ortak"))
+        from sunucu_kok import ortak_kok  # noqa: E402
+        kaynak = ortak_kok("ev") / "src/content/sk/train/dersler/p14.json"
+        ders = json.loads(kaynak.read_text(encoding="utf-8"))
+        for ad, bozan in (("M40 Server p14.json'da P06 PARCALAR", lambda d: d["sabitler"].update(PARCALAR=d["sabitler"]["ADIMLAR"])),
+                          ("M41 Server p14.json'da MIN_DOLUM yok", lambda d: d["sabitler"].pop("MIN_DOLUM"))):
+            with tempfile.TemporaryDirectory() as srv:
+                hedef = Path(srv) / "src/content/sk/train/dersler/p14.json"
+                hedef.parent.mkdir(parents=True)
+                d = json.loads(json.dumps(ders))
+                bozan(d)
+                hedef.write_text(json.dumps(d), encoding="utf-8")
+                env = {k: v for k, v in os.environ.items() if k != "SK_SUNUCU_WORKTREE"}
+                env.update(SK_P14_KOK=str(td), SK_P14_PROBESIZ="1", CHW_SERVER=srv)
+                r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode
+            print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+            kotu += r != 1
+    toplam = len(MUTANTLAR) + 3
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {toplam - kotu}/{toplam}")
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

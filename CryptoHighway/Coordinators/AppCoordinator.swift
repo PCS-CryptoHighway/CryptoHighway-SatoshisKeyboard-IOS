@@ -101,6 +101,14 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // I-P14a — `-sk_p14_375`: P14 kare 2 görsel kabul + 375 pt sığma ölçümü (aynı yalıtım; fikstür Server'ın gerçek cevabı).
+        if SKP14GenislikOlcumu.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP14GenislikOlcumu())
+            window?.makeKeyAndVisible()
+            return
+        }
         // sk-bonjour — `-sk_kesif_probe`: sunucu keşfinin kare kanıtı (yalıtım;
         // oturum ve faz gözlemcisi kurulmaz, ölçüm `SKSunucuKesfiProbu`da).
         if SKSunucuKesfiProbuKapisi.acik {

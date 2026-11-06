@@ -45,7 +45,10 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
     }
 
     var body: some View {
-        if let k = SKYaymaKurulumu(baglam.ders.sabitler) {
+        // P14-PLAN §3 ders 9 (KARAR 149): kip YALNIZ sabitlerden — P14 kendi dosyasında, P06 dalı aşağıda aynen.
+        if let p14 = SKP14Kurulumu(baglam.ders.sabitler) {
+            SKKalipZamanaYaymaP14(baglam: baglam, kurulum: p14)
+        } else if let k = SKYaymaKurulumu(baglam.ders.sabitler) {
             if let t = baglam.tur, t.durum == .acik || t.durum == .bekliyor,
                let g = SKTrainZamanaYaymaGorunurDurumu(t.gorunurDurum) {
                 canliSefer(g, tur: t)
