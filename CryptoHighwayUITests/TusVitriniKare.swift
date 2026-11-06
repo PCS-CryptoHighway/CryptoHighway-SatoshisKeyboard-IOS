@@ -12,10 +12,15 @@ import XCTest
 
 final class TusVitriniKare: XCTestCase {
 
-    func testTusVitrini() {
+    func testTusVitrini() { ciz(nil) }
+    /// K31: açık zeminli iki tema (Simple · Focus) — kapalı yazı (`rdlSoluk` #707070) gözle okunuyor mu.
+    func testTusVitriniSimple() { ciz("simple") }
+    func testTusVitriniFocus() { ciz("focus") }
+
+    private func ciz(_ tema: String?) {
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
-                               "-app_language", "en", "-sk_tus_vitrini"]
+                               "-app_language", "en", "-sk_tus_vitrini"] + (tema.map { ["-sk_tema", $0] } ?? [])
         if let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] {
             app.launchEnvironment["SK_KARE_DIZIN"] = dizin
         }
@@ -28,6 +33,7 @@ final class TusVitriniKare: XCTestCase {
         let alan = metin.split(separator: "|")
         XCTAssertEqual(alan.count >= 3 ? alan[1].dropFirst(5) : "", alan.count >= 3 ? alan[2].dropFirst(4) : "x",
                        "her çağrı yerinin karesi yazılmadı — \(metin)")
+        if let tema { XCTAssertTrue(metin.contains("|tema=\(tema)|"), "tema argümanı uygulanmadı — \(metin)") }
         app.terminate()
     }
 }

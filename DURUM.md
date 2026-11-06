@@ -1,3 +1,10 @@
+## 2026-11-06 · iOS sk-k31-acik-tema — K31 kapalı tuş açık temalarda (Simple · Focus) · dal `sk-k31-acik-tema` (sk **81cdf982** üstüne) · orkestra 938ef051
+
+- **Ne:** tuş vitrini tema parametresi aldı: `-sk_tema <ad>` (TemaYonetici argüman alanı, kalıcı yazım yok); kare adı `tus-<tema>-<yer>.png`, renk şeması temanın (`SKTema.renkSemasi`). UI testi `TusVitriniKare` + `testTusVitriniSimple` · `testTusVitriniFocus` (tema uygulandı iddiası). 16 × 3 tema = 48 kare `karne/tus-vitrini-k31/` (gitignored).
+- **Hüküm — kapalı yazı:** Simple/Focus `soluk` #707070 gözle okunuyor (karede beyaz zeminde 4,95:1, kart #F4F4F5 üstünde 4,51:1). **Soluk rol değiştirilmedi.**
+- **Bulgu (kapsam dışı, palet kararı):** açık temalarda ZARAR renkli ikincil tuş (Launch SELL · rug · yayma TAP AGAIN) açık hâlde AA altında: Focus `zarar` #8D8D8D beyazda 3,32:1 (kartta 3,02) · Simple `zarar` #D6453D 4,40:1 (kartta 4,00). Focus'ta **hâl tersliği**: açık SELL (#8D8D8D) kapalı SELL'den (#707070) daha soluk — açık tuş pasif görünür. Kare `tus-focus-launch-sat.png`.
+- **Kanıt:** 48/48 kare (3 test geçti) · tam süit ✅ 536 · Debug BUILD SUCCEEDED · ad taraması 0.
+
 ## 2026-11-06 · iOS sk-k29-kapali-tus — K29 kapalı tuş adı okunurluğu (aynı `SKTusHali` tablosu) · dal `sk-k29-kapali-tus` (sk **50baabb0** üstüne) · orkestra 938ef051
 
 - **Kusur:** kapalı tuşun adı okunmuyordu (K4 tuş vitrini, 2. sıra): %45 soluklaştırma + `.buttonStyle(.plain)` devre dışı etiketi ayrıca karartıyordu; birincilde koyu yazı koyu (soluk dolu) zeminde.

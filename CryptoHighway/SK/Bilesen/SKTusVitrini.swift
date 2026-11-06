@@ -9,6 +9,8 @@
 //  pozisyon/sefer ister → simde yakalanamaz. Bu vitrin her çağrı yerinin GERÇEK sözünü, rengini ve sebep satırını aynı
 //  bileşene verip üç hâli (açık · kapalı + sebep · meşgul) 375 pt'lik genişlikte ImageRenderer'la `SK_KARE_DIZIN`e
 //  çizer. `-sk_tus_vitrini` ile açılır (`CryptoHighwayUITests/TusVitriniKare.swift`). Ağ yok, yazım yok. Release'te yok.
+//  K31 (2026-11-06): tema `-sk_tema <ad>` başlatma argümanıyla (TemaYonetici argüman alanı, kalıcı yazım yok); kare adı
+//  `tus-<tema>-<yer>.png`, renk şeması temanın (`SKTema.renkSemasi`: simple/focus açık).
 //
 
 #if DEBUG
@@ -99,15 +101,15 @@ struct SKTusVitrini: View {
             .frame(width: w)
             // Ekranın düz zemini: kart malzemesi ImageRenderer'da saydam çizilir (açık gri) ve hâlleri yanlış gösterir.
             .background(Color.rdlZemin)
-            .environment(\.colorScheme, .dark))
+            .environment(\.colorScheme, TemaYonetici.ortak.etkinTema.renkSemasi))
             r.proposedSize = ProposedViewSize(width: w, height: nil)
             r.scale = 3
             if let dizin, let png = r.uiImage?.pngData(),
-               (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("tus-\(y.ad).png"))) != nil {
+               (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("tus-\(TemaYonetici.ortak.etkinTema.rawValue)-\(y.ad).png"))) != nil {
                 kare += 1
             }
         }
-        return ["tus-vitrini", "kare=\(kare)", "yer=\(yerler.count)", ""].joined(separator: "|")
+        return ["tus-vitrini", "kare=\(kare)", "yer=\(yerler.count)", "tema=" + TemaYonetici.ortak.etkinTema.rawValue, ""].joined(separator: "|")
     }
 }
 #endif
