@@ -1,3 +1,18 @@
+## 2026-11-06 · iOS sk-p11a-2 — I-P11a iniş denetiminin engel olmayan notları (perf · P01 açık tur · yorum · dosya ayrımı) · dal `sk-p11a-2` (sk b06411ab) · orkestra 938ef051
+
+- **Denetim:** `DENETIM-INIS-IP11a.md` (İNER; engel yok). Bu dilim notlar 1, 2, 3, 4, 6'yı kapatır; not 5 (debounce yok) planın istediği davranış, değişmedi.
+- **Not 6 — eski yorum:** `SKKalipTpSlTur` başlığı «tek isteği P01 önizlemesidir» → P01 + P11 önizlemeleri (kipler ayrık, ikisi de 5 sn, ekranda + önde) + P11 bölümü + ortak `tpSlCanliSonuc` yolu (ff184a32).
+- **Not 4 — `SKP11Parcalari.swift` açılmadı (gerekçe, orkestra kabul):** P11 parçaları kalıbın `private` biçim yardımcılarını (`katMetni` · `dolar` · `pnl` · `oranMetni`), kip/ızgara türlerini ve `tpSlCanliSonuc`'u kullanır; ayrı dosya bunları internal yapmayı ister. `sk_p11_ucret_guard` P1–P14 çapaları (eski build bayt eşitliği dahil) tek dosyadadır. Parçalar `static` (375 ölçümü aynı bileşeni çizer).
+- **Not 1 — perf (sim SK-547-A, hesap A, Debug, xctrace Time Profiler `--attach` 30 s, 554'ün geçici otokaydırma sürücüsü `-sk_otokaydir -sk_ders P01` — commit'e girmedi, geri alındı; eski = 8865e35c, yeni = b06411ab + ff184a32, dönüşümlü 3+3; ws «replaced» 16 → 16):**
+  | P01 hâli | eski app-own ms/s | yeni app-own ms/s | ortanca oranı | hang | yük (1 dk) |
+  |---|---|---|---|---|---|
+  | tur yok (kart 2) | 92,3 · 134,1 · 94,2 | 102,5 · 104,2 · 102,7 | 102,7 / 94,2 = **1,09** | 0 | 108–262 |
+  | **açık tur 2** (değişen yol `tpSlCanliSonuc`, canlı sonuç dolu) | 75,2 · 94,6 · 80,5 | 76,8 · 80,4 · 89,6 | 80,4 / 80,5 = **1,00** | 0 | 10–54 |
+  Kapsama hepsinde 30,1–30,3 s, a11y ≤ 1,6. Yük yüksek koşular GÖRELİ; mutlak bütçe bu rig'de ölçülemez (548/554 bulgusu). **P11 perf ÖLÇÜLEMEDİ:** P11 Server'da `denetimli`, oyuncu yolu yok → «P11/P01 ≤ 1,1» oranı P11 `yayinda` olunca SK-547-A'da.
+- **Not 2/3 — P01 kareleri (orkestra OLUR: 1 tur, yalnız yerel dev DB):** `P01Kare547Olcum` `SK_TUR_AC=1` → START ROUND 2 açıldı (21:15). Açık tur karesi: LIVE RESULT sunucunun `canli`sıyla (GROSS $0.00 · FEE $31.38 · NET −$31.38), tuş «ROUND 2 OPEN · 0:10», rozet LIVE. Kareler `karne/p11a-2/` (gitignored).
+  **ÖLÇÜLEMEDİ (orkestra kararı):** «besleme kapalı» (OFFLINE + «tur bekler» + ÇEVRİMDIŞI rozeti) — aynı dev DB'ye ikinci API yok (KUYRUK: WS kapalı ayrık test DB'li ikinci API); «besleme canlı + `canli` null» — Server'da iki sinyal aynı Binance WS'ten, sahnelenemez. Kanıt `sk_p11_ucret` P11 + M20/M21. Olay toast + ses: tur 2 ölçüm boyunca kapanmadı → ÖLÇÜLEMEDİ (oynatıcının genel yolu, KARAR 143).
+- **Süit:** 540 nöbetten 1 kırmızı `sk_train_guard` T7 — Server `sk` P15 kalıbı `sikisma` (d97d439f, S-P15-0) iOS kalıp listesinde yok; bu dilimin diff'i (yorum + DURUM) ile ilgisiz, iOS `sk` b06411ab'de de aynı. P15 iOS dilimi kapatır.
+- NOBET_TABANI 540 (yeni nöbet yok). Push yok.
 ## 2026-11-06 · iOS sk-p14-ayna — P14 sözlerinin aynası (I-P14-ayna-yalın) · dal `sk-p14-ayna` (sk 2227d4a3; Server S-P14-1 adayı `sk-inis-p14` ab1fe463) · orkestra 938ef051
 
 - **Yapılan:** `ayna.py --i18n` (`SK_SUNUCU_WORKTREE=Server-p06z1`): EN+TR +17 `sk.train.p14.*`, fark 0 (Onay 224: `p14.iskelet` «…is released.», `p14.nakit` TR «NAKİT · SANAL $»). Gerekçeli istisnalar: doktrin_sesi D5 `sk.train.p14.gostergeYok` MEKANİK (günlük kapanış verisi gelmeden BAŞLAT kilitli — veri yokluğu, OFFLINE emsali) · en_cogul `p14.gosterge.deger` server (gün ≥ GOSTERGE_PENCERE min 60, hiç 1 olmaz). Ürün kodu değişmedi; P14 ekranı (I-P14a iskelet + `SKIkiPlanTablosu.basliklar` + nöbet G8) `sk-p14` dalında kalır. Tam süit 540/540 yeşil · `** BUILD SUCCEEDED **` hata 0.
