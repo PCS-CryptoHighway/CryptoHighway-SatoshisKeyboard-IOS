@@ -11,6 +11,8 @@ enum AppLocale {
     static var paraDili: SKParaDili { .en }
     static var code: String { "en" }
     static func t(_ k: String) -> String { k }
+    /// I-P12a-1b: `katalogdan`ın çoğul dalı derlensin diye (bu probe katalogu kendi kapanışıyla verir; çağrılmaz).
+    static func cogul(tablo: String?, _ k: String, _ a: [CVarArg]) -> String { k }
 }
 
 struct Ornek: Decodable {

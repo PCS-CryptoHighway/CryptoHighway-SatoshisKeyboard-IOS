@@ -1341,6 +1341,22 @@
 			<string>%1$@ rounds left. The ledger keeps your rounds across days.</string>
 		</dict>
 	</dict>
+	<key>sk.train.p12.cumle.izleniyor</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ is still on watch.</string>
+			<key>other</key>
+			<string>%1$@ are still on watch.</string>
+		</dict>
+	</dict>
 	<key>sk.train.p12.kalan</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

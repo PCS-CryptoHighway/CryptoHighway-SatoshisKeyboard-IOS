@@ -146,6 +146,7 @@ ISTISNA = {
     "sk.train.p11.sutun.tpNet": "«TP · NET» sütun başlığı; KARAR 57 terim ailesi, P01 rrNet/netKisa emsali",
     "sk.train.p11.voidSayisi": "«VOID: n» defter dipnotu; KARAR 57 terim ailesi, pilot TR baytı Onay 128",
     "sk.train.p12.voidSayisi": "«VOID: n» defter dipnotu (P11 `p11.voidSayisi` ile aynı söz); KARAR 57 terim ailesi, Onay 226",
+    "sk.train.p12.void": "«VOID» SONRA hücresi + ELLE KAZANÇ/KAYIP sayımı (pilot TR baytı «VOID»); KARAR 57 terim ailesi, Server S-P12-2 `p12.void` EN = TR (orkestra 11-07 olur)",
 }
 
 # ── AYNA İSTİSNASI (dalga-10a, 2026-10-03) — DAR, GEREKÇELİ, KENDİLİĞİNDEN KAPANAN ──

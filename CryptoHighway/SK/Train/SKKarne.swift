@@ -273,6 +273,12 @@ extension SKCumleSatiri {
                katalog: (String, [CVarArg]) -> String? = Self.katalogdan) -> String? {
         if let k = katalogAnahtari {
             guard let d = siraliDegerler else { return nil }
+            if Self.cogulKatalog.contains(k) {
+                // Çoğul katalog satırı (Server `index.json` `cogul` → `p1`): stringsdict `%2$#@n@` sayısı p1'in HAM değeri
+                // (biçimli metin `%1$@`). Sayı değilse satır yok — çoğul yanlış biçimde basılmaz.
+                guard let n = d.first?.deger.sayi else { return nil }
+                return katalog(k, d.map { Self.bicim($0, dil: dil) } + [Int(n)])
+            }
             return katalog(k, d.map { Self.bicim($0, dil: dil) })
         }
         guard var m = sablonlar[anahtar] else { return nil }
@@ -286,8 +292,13 @@ extension SKCumleSatiri {
     static func katalogdan(_ anahtar: String, _ args: [CVarArg]) -> String? {
         let sablon = AppLocale.t(anahtar)
         guard sablon != anahtar else { return nil }
+        if cogulKatalog.contains(anahtar) { return AppLocale.cogul(tablo: nil, anahtar, args) }
         return TurkceSayiEki.bicimle(sablon, args, dil: AppLocale.code)
     }
+
+    /// Server `index.json` `cogul` tablosundaki cümle anahtarları (`train:` öneki → `sk.train.`; sayı `p1`). Ayna
+    /// stringsdict'e yazar (`ayna.py --i18n`); nöbet `sk_p12_ayna_guard` bu kümenin Server tablosuyla aynı olduğunu sınar.
+    static let cogulKatalog: Set<String> = ["sk.train.p12.cumle.izleniyor"]
 
     /// Türün rol kuralı (Server `sonuc.cumlesi.ts` başlığı); sayı sunucunun, `null` → «—». Kural saf blokta
     /// (`SKCumleBicimi`, CUMLE-BICIM:BAS…SON — `sk_p07_karne_guard` swiftc'de sınar); burada yalnız uygulamanın

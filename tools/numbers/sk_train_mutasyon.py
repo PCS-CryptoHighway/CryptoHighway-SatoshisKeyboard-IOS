@@ -555,6 +555,9 @@ MUTANTLAR = [
      ("case .GIT, .TERS, .GEC, .YOK: return", "case .bilinmeyen: return nil")),
     # I-ayna-231 · P16 kart `itki` (T9 DTO, Server S-P16-M 1883898b)
     ("P16-T9-kart-itki-yok", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", ""),
+    # I-P12a-1b'' · P12 kart `aynaYeri` (T9 DTO, Server S-P12-3m 26248b2c)
+    ("P12-T9-kart-aynaYeri-yok", T + "SKTrainModelleri.swift", "    let aynaYeri: String?\n", ""),
+    ("P12-T9-kart-aynaYeri-sizma", T + "SKTrainModelleri.swift", "    let aynaYeri: String?\n", "    let aynaYeri: String?\n    let aynaSatiri: String?\n"),
     ("P16-T9-kart-itki-sizma", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", "    let itki: SKTrainItkiDTO?\n    let itkiSayisi: Int?\n"),
 ]
 

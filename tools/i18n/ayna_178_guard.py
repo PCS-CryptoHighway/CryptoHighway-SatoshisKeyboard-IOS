@@ -193,6 +193,13 @@ def main() -> int:
                 # `AppLocale.cogul(tablo: nil, …)`ye bağlı (`SKP11KarneSunum.cogulUygulama`).
                 elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift", "SKP10Karnesi.swift", "SKP11Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
                     continue
+                # I-P12a-1b: öğretmen cümlesinin `train:` katalog satırı (`SKCumleSatiri`, Server `index.json` `cogul`) —
+                # anahtar kümede durur, okuma `katalogdan`da `AppLocale.cogul(tablo: nil, anahtar, args)` (sayı p1'in ham
+                # değeri, `metin` ekler). Yalnız SKKarne.swift'in küme satırı ve yalnız o bağ dosyada çiviliyken.
+                elif (p.name == "SKKarne.swift" and s.lstrip().startswith("static let cogulKatalog: Set<String> = [")
+                      and "if cogulKatalog.contains(anahtar) { return AppLocale.cogul(tablo: nil, anahtar, args) }" in p.read_text(encoding="utf-8")
+                      and "return katalog(k, d.map { Self.bicim($0, dil: dil) } + [Int(n)])" in p.read_text(encoding="utf-8")):
+                    continue
                 elif not re.search(r'AppLocale\.(?:plural|cogul)\(\s*(?:tablo:\s*nil,\s*)?"' + re.escape(tam) + '"', s):
                     bulgu.append(f"C2 {yer_} {tam} AppLocale.plural( çağrısı değil")
     # Dinamik anahtar (ternary) satırları: anahtar değişkeninin okunduğu yer cogul olmalı

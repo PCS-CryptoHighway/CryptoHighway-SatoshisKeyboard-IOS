@@ -241,6 +241,10 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let tahmin: SKTrainTahminDTO?
     /// S-P11-1 · §4 S5: mum seçen tp-sl-tur dersinin kart satırı (P11 `{tur, araliklar}`); öteki derslerde `nil`.
     let mumSecimi: SKTrainMumSecimiDTO?
+    /// S-P12-3: dersin sonucu kartın dışında da okunuyorsa o yer (Server `'ilerleme'` | null, opsiyonel) → kartın «MIRROR IN ·
+    /// TRAIN › PROGRESS» satırı (`sk.train.kart.aynaYeri` + `.deger`). Ham dize: tanınmayan değer satır çizdirmez ama kartın
+    /// çözümünü düşürmez (eski build toleransı, Server notu); öteki derslerde ve eski Server'da `nil`.
+    let aynaYeri: String?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
