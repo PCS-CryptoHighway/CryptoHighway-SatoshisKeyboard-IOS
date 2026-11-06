@@ -191,7 +191,8 @@ def main() -> int:
                 # K18: P10 karnesinin saf katmanı (`SKP10Karnesi.swift` P10-SAF) aynı kalıp (`sk_p10_karne_guard` K çivili).
                 # I-P11b: P11 karnesinin saf katmanı (`SKP11Karnesi.swift` P11-SAF) aynı kalıp; uygulama sözlüğü
                 # `AppLocale.cogul(tablo: nil, …)`ye bağlı (`SKP11KarneSunum.cogulUygulama`).
-                elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift", "SKP10Karnesi.swift", "SKP11Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
+                # I-P12b: `SKP12KarneSunum` aynı düzen — uygulama sözlüğü `AppLocale.cogul(tablo: nil, …)`ye bağlı (`Sozluk.uygulama`).
+                elif p.name in ("SKDefterSunum.swift", "SKP09Karnesi.swift", "SKP10Karnesi.swift", "SKP11Karnesi.swift", "SKP12Karnesi.swift") and re.search(r'\bsoz\.cogul\(\s*"' + re.escape(tam) + '"', s):
                     continue
                 # I-P12a-1b: öğretmen cümlesinin `train:` katalog satırı (`SKCumleSatiri`, Server `index.json` `cogul`) —
                 # anahtar kümede durur, okuma `katalogdan`da `AppLocale.cogul(tablo: nil, anahtar, args)` (sayı p1'in ham

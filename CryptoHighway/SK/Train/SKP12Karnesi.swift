@@ -134,7 +134,7 @@ enum SKP12KarneSunum {
             elleKayipSl: oynandi ? sonraSayimi(n: sayi(z["hlN"]), isabet: sayi(z["hlSl"]), bitti: sayi(z["hlBitti"]),
                                                izleniyor: sayi(z["hlIzleniyor"]), void: sayi(z["hlVoid"]), soz: soz) : bos,
             net: oynandi ? para(sayi(z["netP1x"]), dil) : bos,
-            ucretEtiketi: String(format: soz.t("sk.train.etiket.ucret", "FEE · %@"),
+            ucretEtiketi: String(format: soz.t("sk.train.p12.ucretYuzde", "FEE · %@"),
                                  ucretOrani.map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—"),
             ucret: oynandi ? (sayi(z["ucretP1x"]).map {
                 Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: $0 > 0 ? .zarar : .metin)
@@ -229,7 +229,7 @@ enum SKP12KarneSunum {
         let sure = girisMs.map { SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs))) } ?? "—"
         return DefterSatiri(hucreler: [
             Hucre(metin: tam(Double(i), soz.dil), rol: .soluk),
-            Hucre(metin: soz.t("sk.train.durum.acik", "OPEN"), rol: .veri),
+            Hucre(metin: soz.t("sk.train.p12.defter.acik", "open"), rol: .veri),
             Hucre(metin: sure, rol: .soluk),
             Hucre(metin: "…", rol: .soluk),
             bos,
@@ -344,7 +344,7 @@ struct SKP12Karnesi: View {
     private func defter(simdiMs: Double) -> some View {
         let d = SKP12KarneSunum.defter(karne, hedef: hedef, acikGirisMs: acikGirisMs, acikVar: acikVar, simdiMs: simdiMs, soz: .uygulama)
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(verbatim: AppLocale.t("sk.train.p01.defter", value: "Round ledger"))
+            Text(verbatim: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
             SKP12DefterSatiri(hucreler: Self.basliklar.map { SKP12KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
             ForEach(Array(d.satirlar.enumerated()), id: \.offset) { _, s in
@@ -359,7 +359,7 @@ struct SKP12Karnesi: View {
 
     /// Pilot `.dft` başlığı: # · ⇥ · HELD/TUTMA · NET · AFTER/SONRA.
     private static var basliklar: [String] {
-        ["#", "⇥", AppLocale.t("sk.train.p12.sutun.tutma", value: "HELD"),
+        ["#", "⇥", AppLocale.t("sk.train.p12.tutma", value: "HELD"),
          AppLocale.t("sk.train.etiket.netKisa", value: "NET"), AppLocale.t("sk.train.p12.sutun.sonra", value: "AFTER")]
     }
 
@@ -401,7 +401,7 @@ struct SKP12Aynasi: View {
                 satir(AppLocale.t("sk.train.p12.elleKapanan", value: "CLOSED BY HAND"), ayna.elle)
                 satir(AppLocale.t("sk.train.p12.elleKazancTp", value: "HAND WIN → TP LATER"), ayna.elleKazancTp)
                 satir(AppLocale.t("sk.train.p12.elleKayipSl", value: "HAND LOSS → SL LATER"), ayna.elleKayipSl)
-                satir(AppLocale.t("sk.train.etiket.net", value: "NET RESULT"), ayna.net)
+                satir(AppLocale.t("sk.train.p12.netSonuc", value: "NET RESULT"), ayna.net)
                 satir(ayna.ucretEtiketi, ayna.ucret)
             }
         }
