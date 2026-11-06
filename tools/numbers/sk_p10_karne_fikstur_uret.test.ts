@@ -35,7 +35,7 @@ function tur(id: string, adimlar: Adim[], pencere = PENCERELER[PENCERELER.length
     const p = x.pencere ?? pencere;
     const simdiMs = p + (basSaat + i) * SAAT + 7 * 60_000 * (i + 1);
     const sonuc = seridenOlc(SB, seriOku(x.a, p), x.eksik ? null : seriOku(x.b, p), p);
-    const karar = { id: `${id}-${i + 1}`, a: x.a, b: x.b, pencereMs: p, tahminAdim: x.adim, tahmin: tahminDegeri(SB, x.adim), baglam: { simdiMs, n: i + 1, sonuc } };
+    const karar = { id: `${id}-${i + 1}`, a: x.a, b: x.b, pencereMs: p, tahminAdim: x.adim, tahmin: tahminDegeri(SB, x.adim), baglam: { simdiMs, sonuc } };
     if (!d) {
       d = ikiliKalibi.ac(S, karar, null).durumVerisi;
     } else {

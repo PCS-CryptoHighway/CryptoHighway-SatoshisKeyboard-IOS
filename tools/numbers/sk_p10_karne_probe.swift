@@ -65,6 +65,14 @@ struct Probe {
                             "isabetOrani": .metin("1"), "void": .yok]),
         ]
         c["bozuk"] = cevap(bozuk, soz)
+        // K10: biten turda sayısı gelmeyen değer «—» soluk; oran var ama sayılardan biri yoksa yalnız yüzde.
+        let eksik: [String: SKHamJSON] = [
+            "tur": .nesne(["olculen": .sayi(5), "boyu": .sayi(5), "isabet": .sayi(2), "tembel": .sayi(1), "kazandi": .mantik(true)]),
+            "ders": .nesne(["isabetOrani": .sayi(0.5), "tahminSayisi": .sayi(4), "isabet": .metin("2"), "void": .sayi(0)]),
+        ]
+        c["eksik"] = cevap(eksik, soz)
+        let paydasiz: [String: SKHamJSON] = ["ders": .nesne(["isabetOrani": .sayi(0.25), "isabet": .sayi(1)])]
+        c["paydasiz"] = cevap(paydasiz, soz)
         // Süre satırı: anahtar / şablon / sayı biri yoksa satır yok (katalogda varmış gibi bir sözlükle de sınanır).
         let sat: [String: SKHamJSON] = ["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([
             "p1": .nesne(["tur": .metin("sayi"), "deger": .sayi(2), "ondalik": .sayi(0)]),

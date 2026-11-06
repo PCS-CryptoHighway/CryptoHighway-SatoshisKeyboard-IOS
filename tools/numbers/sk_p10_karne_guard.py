@@ -20,7 +20,7 @@
      `ikili`yi taşır (brüt/ücret/net · CAMPAIGN · NET · VIRTUAL $ yok) · `SKDersOynatici` sefer sürerken karne yalnız
      tahmin varken (`tahminVar`) · biten seferde tuş `p10.sonrakiTur` (KARAR 147) · `.ikili` oynatıcıda tam 2, SKKarne'de
      tam 1 · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61; tek istisna oranın % birimine
-     çevrilmesi `$0 * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
+     çevrilmesi `o * 100` ve kilit anının `ms / 1_000`) · ödül KARAR 148: gold çipi `kazandi`ye bağlı değil · `SKDefter` yok (`paraliMi` false) ·
      rozetler uygulama diliyle büyür · ızgara/defter satırı tek VoiceOver öğesi · tablo 6 sütun 44 pt (pilot NOT-6) ·
      `SKDersKarti.sureMetni` `tahmin` dalı mum/tur dallarından ÖNCE, `sk.train.kart.tahmin` çoğulu («— CANDLES» yok).
      Z1: «Your guesses» karnede yalnız biten seferde (sürerken oyun yüzeyinin). Sözlükte kart.tahmin EN one/other ayrı, TR one = other (Blok 166), ikisi de Server kataloğuyla birebir.
@@ -71,20 +71,20 @@ TR_ELLE = {
     "kazanan": {
         "kare4.turRozeti": "5/5",
         "kare4.tablo[0]": ["BTC · SOL", [["+0,92", "metin"], ["+0,92", "metin"], ["+0,95", "metin"], ["+0,97", "metin"], ["+0,94", "veri"]]],
-        "kare4.isabetOrani": ["%100", "metin"],
+        "kare4.isabetOrani": ["5/5 · %100", "metin"],
         "kare4.ortFark": ["0,21", "metin"],
         "kare5.ortFark": ["0,21", "metin"],
         "kare5.kisaUzaklik": ["0,20", "metin"],
         "kare5.kazandi": ["EVET · tembel seçimi geçtin", "kazanc"],
     },
     "berabere": {
-        "kare4.isabetOrani": ["%80", "metin"],
+        "kare4.isabetOrani": ["8/10 · %80", "metin"],
         "kare5.isabet": ["3", "kazanc"],
         "kare5.tembel": ["3", "vurgu"],
         "kare5.kazandi": ["HAYIR · tembel seçimin üstünde değil", "zarar"],
     },
     "ters": {
-        "kare4.isabetOrani": ["%73", "metin"],
+        "kare4.isabetOrani": ["11/15 · %73", "metin"],
         "kare4.defter[4]": ["09:07", "BTC · JUP", ["-0,70 → +0,87", "metin"], ["ISKA", "zarar"], False],
     },
     "ara": {
@@ -156,9 +156,13 @@ def dec(x) -> str:
     return ("-" if x < 0 and a != 0 else "") + f"{a:.2f}"
 
 
+def sayi_mi(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def kahin(k: dict, en: dict[str, str]) -> dict:
     t, d = k.get("tur", {}), k.get("ders", {})
-    satir = [[f"{z['a']} · {z['b']}", [[rS(z.get(s)), "veri" if s == "ort" else "metin"] for s in SUTUNLAR]] for z in d.get("tablo", [])]
+    satir = [[f"{z['a']} · {z['b']}", [[rS(z.get(s)), "veri" if s == "ort" else "metin"] if sayi_mi(z.get(s)) else ["—", "soluk"] for s in SUTUNLAR]] for z in d.get("tablo", [])]
     tablo = list(reversed(satir[-6:]))
     xs = sorted(t.get("tahminler", []), key=lambda x: (-x["kilitMs"], -x["n"]))[:6]
     defter = []
@@ -174,12 +178,16 @@ def kahin(k: dict, en: dict[str, str]) -> dict:
         defter.append([saat, cift, [rS(x.get("tahmin")) + " → " + rS(olcum.get("ort")), "metin"], sonuc, False])
     oran = d.get("isabetOrani")
     of = d.get("ortFark")
+    yuzde = None if oran is None else f"{Decimal(oran * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)}%"
+    # K10: HIT RATE = sunucunun `isabet/tahminSayisi` sayıları · yüzde (biri yoksa yalnız yüzde).
+    if yuzde is not None and sayi_mi(d.get("isabet")) and sayi_mi(d.get("tahminSayisi")):
+        yuzde = f"{d['isabet']}/{d['tahminSayisi']} · {yuzde}"
     kare4 = {
         "tablo": tablo, "tabloBos": None if tablo else en["p10.tablo.bos"],
         "turRozeti": f"{t['olculen']}/{t['boyu']}",
         "defter": defter, "defterBos": None if defter else en["p10.defter.bos"],
         "voidNotu": en["p10.voidAciklama"] if any(r[4] for r in defter) else None,
-        "isabetOrani": ["—", "soluk"] if oran is None else [f"{Decimal(oran * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)}%", "metin"],
+        "isabetOrani": ["—", "soluk"] if yuzde is None else [yuzde, "metin"],
         "ortFark": ["—", "soluk"] if of is None else [dec(of), "metin"],
         "void": [str(d["void"]), "soluk"],
     }
@@ -198,8 +206,8 @@ def kahin(k: dict, en: dict[str, str]) -> dict:
         "puanlanan": [str(t["olculen"]), "metin"] if bitti else bos,
         "isabet": [str(t["isabet"]), "kazanc" if t["isabet"] > 0 else "metin"] if bitti else bos,
         "tembel": [str(t["tembel"]), "vurgu"] if bitti else bos,
-        "ortFark": [dec(t["ortFark"]), "metin"] if bitti else bos,
-        "kisaUzaklik": [dec(t["kisaUzaklik"]), "metin"] if bitti else bos,
+        "ortFark": [dec(t["ortFark"]), "metin"] if bitti and sayi_mi(t.get("ortFark")) else bos,
+        "kisaUzaklik": [dec(t["kisaUzaklik"]), "metin"] if bitti and sayi_mi(t.get("kisaUzaklik")) else bos,
         "kazandi": ([en["p10.karne.evet"], "kazanc"] if t["kazandi"] else [en["p10.karne.hayir"], "zarar"]) if bitti else None,
         "rozet": [en["durum.suresiDoldu"], "soluk"] if sure else None,
         "satir": satir5,
@@ -285,10 +293,17 @@ def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> in
             except (KeyError, IndexError, TypeError):
                 yasa["D"].append(f"TR {ad} {y}: probe cevabında yok")
     bz = g["bozuk"]
-    esit("bozuk: tablonun bozuk satırı düşer, sayı olmayan r «—»", [["BTC · ETH", [["—", "metin"], ["—", "metin"], ["—", "metin"], ["—", "metin"], ["—", "veri"]]]], bz["kare4"]["tablo"])
+    esit("bozuk: tablonun bozuk satırı düşer, sayı olmayan r «—»", [["BTC · ETH", [["—", "soluk"], ["—", "soluk"], ["—", "soluk"], ["—", "soluk"], ["—", "soluk"]]]], bz["kare4"]["tablo"])
     esit("bozuk: tahmin sayısı metin → «—», isabet bozuk → «—»", [["00:00", "BTC · ETH", ["— → —", "metin"], ["—", "soluk"], False]], bz["kare4"]["defter"])
     esit("bozuk: ölçülen metin → rozet «—» · oran metin → «—» · void yok → «—»",
          ["—", ["—", "soluk"], ["—", "soluk"]], [bz["kare4"]["turRozeti"], bz["kare4"]["isabetOrani"], bz["kare4"]["void"]])
+    ek, pz = g["eksik"], g["paydasiz"]
+    esit("K10 eksik: biten turda AVERAGE GAP · 15 DAYS yoksa «—» soluk", [["—", "soluk"], ["—", "soluk"]], [ek["kare5"]["ortFark"], ek["kare5"]["kisaUzaklik"]])
+    esit("K10 eksik: isabet sayısı metin → yalnız yüzde (sayı türetilmez)", ["50%", "metin"], ek["kare4"]["isabetOrani"])
+    esit("K10 paydasız: tahminSayisi yok → yalnız yüzde", ["25%", "metin"], pz["kare4"]["isabetOrani"])
+    esit("K10 paydasız: ortFark yok → «—» soluk", ["—", "soluk"], pz["kare4"]["ortFark"])
+    esit("fikstür her derste isabet sayısını taşır (Server cb093f5e `ders.isabet`)", True,
+         all(sayi_mi(x["karne"]["ders"].get("isabet")) for x in durumlar))
     esit("bozuk: bitmedi, tanınmayan rozet satırsız değil boş hâl", [False, None], [bz["kare5"]["bitti"], bz["kare5"]["rozet"]])
     esit("süre satırı: tam · katalog yok · başka anahtar · sayı yok", {"tam": "Closed 2 · 14", "katalogYok": None, "anahtarBaska": None, "sayiYok": None}, g["sure"])
     esit("tahminVar(nil)", False, g["tahminVarNil"])
@@ -345,13 +360,13 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     if not re.search(r"struct SKTrainTahminDTO: Decodable, Equatable \{\s*let sayi: Int\s*\}", mk) or "let tahmin: SKTrainTahminDTO?" not in mk:
         yasa["K"].append("kart `tahmin` DTO'su (I-P10a-1) yok")
     saf = dizesiz(yorumsuz(blok(k10, "P10-SAF") or ""))
-    istisna = saf.count("$0 * 100")
+    istisna = saf.count("o * 100")
     if istisna != 1:
-        yasa["K"].append(f"oranın % birimine çevrimi tek yerde değil (`$0 * 100` {istisna} kez)")
+        yasa["K"].append(f"oranın % birimine çevrimi tek yerde değil (`o * 100` {istisna} kez)")
     if saf.count("ms / 1_000") != 1:
         yasa["K"].append(f"kilit anının ms → sn çevrimi tek yerde değil (`ms / 1_000` {saf.count('ms / 1_000')} kez)")
     # İki birim çevrimi dışında (oran → %, ms → sn) işlem yok.
-    if re.search(r"[\w)\]]\s*[/*]\s*[\w(]|[\w)\]]\s+-\s+[\w(]|\.reduce\(|\.filter\(|\.count\b|\+=", saf.replace("$0 * 100", "$0").replace("ms / 1_000", "ms")):
+    if re.search(r"[\w)\]]\s*[/*]\s*[\w(]|[\w)\]]\s+-\s+[\w(]|\.reduce\(|\.filter\(|\.count\b|\+=", saf.replace("o * 100", "o").replace("ms / 1_000", "ms")):
         yasa["K"].append("saf blokta aritmetik/sayma var (KARAR 61: sayılar karneden, istemci yalnız biçimler)")
     gor = k10k[k10k.find("struct SKP10Karnesi"):]
     # KARAR 148: ödül kazanılan ve kaybedilen turda aynı — gold çipi `kazandi`ye bağlanmaz.
@@ -438,7 +453,8 @@ def sunucu(yasa: dict[str, list[str]], kok: Path | None) -> None:
     for a in ("const turBolumu = { ...tur, tahminler: ikiliGorunurDurum(sb, { durumVerisi: { tahminler: turX } }).tahminler };",
               "rozet: 'SURESI_DOLDU', sureSatiri: { anahtar: 'train:p10.sure.kapandi', degerler: { p1: sayi(tur.olculen), p2: sayi(GUN_SAY(sure.IDLE_CLOSE_MS)) } }",
               "tablo: ikiliTablosu(tumu),", "tahminSayisi: olc.length,",
-              "isabetOrani: olc.length ? olc.filter((x) => tahminSonucu(sb, x).isabet).length / olc.length : null,",
+              "const isabet = olc.filter((x) => tahminSonucu(sb, x).isabet).length;",
+              "        isabet,\n        isabetOrani: olc.length ? isabet / olc.length : null,",
               "void: tumu.filter((x) => x.st === 'void').length,",
               "cumle: kapandi ? ikiliCumleleri(", "dersTurlariGerekir: true,"):
         if a not in ek:

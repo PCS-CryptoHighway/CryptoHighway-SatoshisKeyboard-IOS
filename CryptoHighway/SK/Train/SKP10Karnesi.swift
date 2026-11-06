@@ -108,7 +108,7 @@ enum SKP10KarneSunum {
             let z = nesne(v)
             guard let a = metin(z["a"]), let b = metin(z["b"]) else { return nil }
             return TabloSatiri(cift: cift(a, b), degerler: sutunlar.map { s in
-                Hucre(metin: r(sayi(z[s]), dil), rol: s == "ort" ? .veri : .metin)
+                hucre(sayi(z[s]), s == "ort" ? .veri : .metin) { r($0, dil) }
             })
         }
         // Pilot `s.slice(-6).reverse()`: sunucu satırları son ölçüm sırasıyla verir → en yeni 6, en yenisi üstte.
@@ -124,7 +124,7 @@ enum SKP10KarneSunum {
                 guard let a = metin(x.z["a"]), let b = metin(x.z["b"]), let st = metin(x.z["st"]) else { return nil }
                 let saat = saatMetni(x.kilit, tz)
                 if st == "void" {
-                    return DefterSatiri(saat: saat, cift: cift(a, b), deger: Hucre(metin: "—", rol: .soluk),
+                    return DefterSatiri(saat: saat, cift: cift(a, b), deger: bos,
                                         sonuc: Hucre(metin: soz.t("sk.train.p10.void", "VOID · NO DATA"), rol: .soluk), void: true)
                 }
                 let olcum = nesne(x.z["olcum"])
@@ -136,6 +136,8 @@ enum SKP10KarneSunum {
         let boyu = sayi(t["boyu"])
         let turRozeti = olculen.flatMap { o in boyu.map { tam(o, dil) + "/" + tam($0, dil) } } ?? "—"
         let oran = sayi(d["isabetOrani"])
+        let isabetSayisi = sayi(d["isabet"])
+        let tahminSayisi = sayi(d["tahminSayisi"])
         return Kare4(
             tablo: tablo,
             tabloBos: tablo.isEmpty ? soz.t("sk.train.p10.tablo.bos", "Empty until your first locked guess.") : nil,
@@ -143,9 +145,14 @@ enum SKP10KarneSunum {
             defter: defter,
             defterBos: defter.isEmpty ? soz.t("sk.train.p10.defter.bos", "No guesses yet.") : nil,
             voidNotu: voidVar ? soz.t("sk.train.p10.voidAciklama", "VOID: a coin's daily candle series never came, so there was no measure. No score.") : nil,
-            // Pilot `pc0`: oran (0…1) yüzde birimine çevrilir (biçim, hesap değil); isabet sayısı sunucuda yok (KUYRUK).
-            isabetOrani: Hucre(metin: oran.map { SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 0) } ?? "—", rol: oran == nil ? .soluk : .metin),
-            ortFark: Hucre(metin: ondalik(sayi(d["ortFark"]), dil), rol: sayi(d["ortFark"]) == nil ? .soluk : .metin),
+            // Pilot `pc0`: oran (0…1) yüzde birimine çevrilir (biçim, hesap değil). K10: önünde sunucunun iki sayısı
+            // `isabet/tahminSayisi` (Server `ders.isabet`, cb093f5e); biri yoksa yalnız yüzde (istemci orandan sayı türetmez).
+            isabetOrani: hucre(oran, .metin) { o in
+                let yuzde = SKSayi.yuzdeIsaretsiz(o * 100, dil: dil, hane: 0)
+                guard let isabetSayisi, let tahminSayisi else { return yuzde }
+                return tam(isabetSayisi, dil) + "/" + tam(tahminSayisi, dil) + " · " + yuzde
+            },
+            ortFark: hucre(sayi(d["ortFark"]), .metin) { ondalik($0, dil) },
             void: Hucre(metin: sayi(d["void"]).map { tam($0, dil) } ?? "—", rol: .soluk))
     }
 
@@ -159,7 +166,7 @@ enum SKP10KarneSunum {
         if let olculen, let boyu, boyu > 0 { bitti = olculen >= boyu } else { bitti = false }
         let sure = metin(t["rozet"]) == "SURESI_DOLDU"
         func say(_ ad: String, _ rol: Rol) -> Hucre {
-            guard bitti, let x = sayi(t[ad]) else { return Hucre(metin: "—", rol: .soluk) }
+            guard bitti, let x = sayi(t[ad]) else { return bos }
             return Hucre(metin: tam(x, dil), rol: rol)
         }
         let isabet = sayi(t["isabet"])
@@ -184,8 +191,8 @@ enum SKP10KarneSunum {
             // Renk = doğruluk (P09 AÇIK-2): isabet yoksa kazanç rengi yok.
             isabet: say("isabet", (isabet ?? 0) > 0 ? .kazanc : .metin),
             tembel: say("tembel", .vurgu),
-            ortFark: bitti ? Hucre(metin: ondalik(sayi(t["ortFark"]), dil), rol: .metin) : Hucre(metin: "—", rol: .soluk),
-            kisaUzaklik: bitti ? Hucre(metin: ondalik(sayi(t["kisaUzaklik"]), dil), rol: .metin) : Hucre(metin: "—", rol: .soluk),
+            ortFark: bitti ? hucre(sayi(t["ortFark"]), .metin) { ondalik($0, dil) } : bos,
+            kisaUzaklik: bitti ? hucre(sayi(t["kisaUzaklik"]), .metin) { ondalik($0, dil) } : bos,
             kazandi: kazandi,
             rozet: sure ? Hucre(metin: katalogdan(soz, "sk.train.durum.suresiDoldu") ?? "—", rol: .soluk) : nil,
             satir: satir)
@@ -228,8 +235,16 @@ enum SKP10KarneSunum {
         switch v {
         case .mantik(true)?: return Hucre(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: .kazanc)
         case .mantik(false)?: return Hucre(metin: soz.t("sk.train.p10.iska", "MISS"), rol: .zarar)
-        default: return Hucre(metin: "—", rol: .soluk)
+        default: return bos
         }
+    }
+
+    /// Boş değer: «—» her yerde soluk rol (K10 rol kuralı; değer yoksa metin/veri rengi yok).
+    static let bos = Hucre(metin: "—", rol: .soluk)
+
+    /// Sunucunun sayısı varsa `rol` ile biçimli hücre; yoksa `bos`.
+    static func hucre(_ x: Double?, _ rol: Rol, _ bicim: (Double) -> String) -> Hucre {
+        x.map { Hucre(metin: bicim($0), rol: rol) } ?? bos
     }
 
     /// Pilot `pairL`: `BTC · PAXG` (coin kodu sunucunun).
