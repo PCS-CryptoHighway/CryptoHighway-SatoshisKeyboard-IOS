@@ -163,10 +163,14 @@ struct SKPiyasaBirincilTus: View {
         .disabled(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali)
         .allowsHitTesting(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik)
         if SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali, let sebep {
+            // Rol kuralı (orkestra KARAR 2026-11-06, I-P14a): kilit sebebi bir CÜMLEDİR, etiket değil — pilotun `msg`
+            // satırı gibi `.satirMetni` (sarılan rol, `metin_sigma` §0.3 kapsam dışı) ve en çok 2 satır; metin pilot baytı
+            // kalır (KARAR 10 kısaltmaz). `.etiket` + tek satır + harf aralığı uzun sebebi «…» ile kesiyordu (P14 EN).
             Text(verbatim: sebep)
-                .rdlYazi(.etiket)
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         }
     }
@@ -205,10 +209,14 @@ struct SKPiyasaIkincilTus: View {
         .disabled(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali)
         .allowsHitTesting(SKTusHali(acik: acik, yukleniyor: yukleniyor) == .acik)
         if SKTusHali(acik: acik, yukleniyor: yukleniyor) == .kapali, let sebep {
+            // Rol kuralı (orkestra KARAR 2026-11-06, I-P14a): kilit sebebi bir CÜMLEDİR, etiket değil — pilotun `msg`
+            // satırı gibi `.satirMetni` (sarılan rol, `metin_sigma` §0.3 kapsam dışı) ve en çok 2 satır; metin pilot baytı
+            // kalır (KARAR 10 kısaltmaz). `.etiket` + tek satır + harf aralığı uzun sebebi «…» ile kesiyordu (P14 EN).
             Text(verbatim: sebep)
-                .rdlYazi(.etiket)
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         }
     }
