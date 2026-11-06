@@ -66,8 +66,9 @@ enum SKP11KarneSunum {
         let tp: Hucre
         let kayip: Hucre
         let brut: Hucre
-        /// FEE etiketinin içindeki tutar (P01 karne rolü: `FEE · $x`, değer sütunu boş).
-        let ucret: String
+        /// Pilot `FEE · 0.1%` (P06 karne rolü): etiket dersin `FEE` oranıyla, değer turların ödediği ücret (−$, zarar).
+        let ucretEtiketi: String
+        let ucret: Hucre
         let net: Hucre
         let ort1m: Hucre
         let ort15m: Hucre
@@ -83,7 +84,8 @@ enum SKP11KarneSunum {
 
     /// Defterin satır sayısı = seferin hedefi (pilot `N`, ders sabiti `N` 10; sunucunun `hedefTur`u). Hedef yoksa
     /// yalnız gelen satırlar.
-    static func kare4(_ k: [String: SKHamJSON], hedef: Int?, acik: AcikTur?, simdiMs: Double, soz: Sozluk) -> Kare4 {
+    static func kare4(_ k: [String: SKHamJSON], hedef: Int?, acik: AcikTur?, ucretOrani: Double?, simdiMs: Double,
+                      soz: Sozluk) -> Kare4 {
         let dil = soz.dil
         let n = sayi(k["n"])
         let turlar: [Int: [String: SKHamJSON]] = Dictionary((dizi(k["turlar"]) ?? []).compactMap { v -> (Int, [String: SKHamJSON])? in
@@ -106,7 +108,11 @@ enum SKP11KarneSunum {
             tp: oynandi ? (sayi(k["tp"]).map { Hucre(metin: tam($0, dil) + " / " + tam(n ?? 0, dil), rol: .metin) } ?? bos) : bos,
             kayip: oynandi ? hucre(sayi(k["kayip"]), .vurgu) { tam($0, dil) } : bos,
             brut: oynandi ? para(sayi(k["brutP1x"]), dil) : bos,
-            ucret: oynandi ? (sayi(k["ucretP1x"]).map { SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil) } ?? "—") : "—",
+            ucretEtiketi: String(format: soz.t("sk.train.etiket.ucret", "FEE · %@"),
+                                 ucretOrani.map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—"),
+            ucret: oynandi ? (sayi(k["ucretP1x"]).map {
+                Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: $0 > 0 ? .zarar : .metin)
+            } ?? bos) : bos,
             net: oynandi ? para(sayi(k["netP1x"]), dil) : bos,
             ort1m: ortalama(sayi(k["ort1m"]), sayi(k["n1m"]), dil),
             ort15m: ortalama(sayi(k["ort15m"]), sayi(k["n15m"]), dil))
@@ -237,6 +243,8 @@ struct SKP11Karnesi: View {
     var bitenTur = 0
     /// S1: süren tur (`SKKarne` `sefer.turlar` içinden ACIK olan); yoksa `nil`.
     var acik: SKP11KarneSunum.AcikTur? = nil
+    /// Dersin `FEE` sabiti (pilot `FEE · 0.1%` etiketi; P06 emsali).
+    var ucretOrani: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -255,7 +263,7 @@ struct SKP11Karnesi: View {
     }
 
     private func govde(simdiMs: Double) -> some View {
-        let k = SKP11KarneSunum.kare4(karne, hedef: hedef, acik: acik, simdiMs: simdiMs, soz: .uygulama)
+        let k = SKP11KarneSunum.kare4(karne, hedef: hedef, acik: acik, ucretOrani: ucretOrani, simdiMs: simdiMs, soz: .uygulama)
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             defter(k)
             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -297,8 +305,8 @@ struct SKP11Karnesi: View {
                              degerRengi: Self.renk(k.kayip.rol))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"), deger: k.brut.metin,
                              degerRengi: Self.renk(k.brut.rol))
-            // P01 karne rolü (`KB.ucret`): tutar etiketin içinde, değer sütunu boş.
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", k.ucret), deger: "")
+            // Pilot `FEE · 0.1%` + `.dn` değer (P06 karne rolü): oran etikette, ödenen ücret değer sütununda.
+            SKKotasyonSatiri(etiket: k.ucretEtiketi, deger: k.ucret.metin, degerRengi: Self.renk(k.ucret.rol))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"), deger: k.net.metin,
                              degerRengi: Self.renk(k.net.rol))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.karne.ort1m", value: "FEE ÷ R · 1M AVG"), deger: k.ort1m.metin,

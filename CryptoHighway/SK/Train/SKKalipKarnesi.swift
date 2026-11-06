@@ -83,7 +83,8 @@ struct SKKalipKarnesi: View {
         case "P10": SKP10Karnesi(karne: karne, gold: odulGold, seferAcik: seferAcik)
         // I-P11b (P11-PLAN §3 · §6 S1–S3): tur defteri (kare 4, TEK sahip) + karne satırları + bekleme satırı
         // `SKP11Karnesi.swift`; cümle `SKKarne`de.
-        case "P11": SKP11Karnesi(karne: karne, hedef: hedefTur, seferAcik: seferAcik, bitenTur: bitenTur, acik: p11Acik)
+        case "P11": SKP11Karnesi(karne: karne, hedef: hedefTur, seferAcik: seferAcik, bitenTur: bitenTur, acik: p11Acik,
+                                  ucretOrani: ucretOrani)
         default: EmptyView()
         }
     }

@@ -52,14 +52,14 @@ struct SKP11GenislikOlcumu: View {
             Text(verbatim: kart).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir())))
         if let k = SKP10GenislikOlcumu.cozumle(SKP11GenislikFiksturu.karneUzun) {
             p.append(Parca(ad: "karneUzun", kap: .kart, gorunum: AnyView(
-                SKP11Karnesi(karne: k, hedef: 10, seferAcik: false, bitenTur: 10))))
+                SKP11Karnesi(karne: k, hedef: 10, seferAcik: false, bitenTur: 10, ucretOrani: 0.001))))
         }
         if let k = SKP10GenislikOlcumu.cozumle(SKP11GenislikFiksturu.karneAra) {
             // Süren tur satırı (S1): 5. tur 1m, ÜCRET ÷ R %90, giriş 1 sa 2 dk önce (en uzun süre metni «1:02:00»).
             let acik = SKP11KarneSunum.AcikTur(sira: 5, iv: "1m", ucretOrani: 0.9,
                                                girisMs: Date().timeIntervalSince1970 * 1000 - 3_720_000)
             p.append(Parca(ad: "karneSuren", kap: .kart, gorunum: AnyView(
-                SKP11Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 4, acik: acik))))
+                SKP11Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 4, acik: acik, ucretOrani: 0.001))))
         }
         return p
     }
