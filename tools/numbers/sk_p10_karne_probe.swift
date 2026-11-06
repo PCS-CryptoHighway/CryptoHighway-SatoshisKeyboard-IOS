@@ -17,11 +17,24 @@ struct Probe {
         }
     }
 
+    static func nesne(_ v: SKHamJSON?) -> [String: SKHamJSON] {
+        if case .nesne(let o)? = v { return o }
+        return [:]
+    }
+
     static func hucre(_ h: SKP10KarneSunum.Hucre?) -> Any { h.map { [$0.metin, $0.rol.rawValue] as Any } ?? NSNull() }
     static func yaz(_ s: String?) -> Any { s.map { $0 as Any } ?? NSNull() }
 
     static func cevap(_ k: [String: SKHamJSON], _ soz: SKP10KarneSunum.Sozluk) -> [String: Any] {
-        let a = SKP10KarneSunum.kare4(k, soz: soz, tz: TimeZone(identifier: "UTC")!)
+        // `simdi` = durumun en son kilidi (o gün «bugün»; başka günün kilitleri gün + saatle — K24).
+        let son = ((nesne(k["tur"])["tahminler"]).flatMap { v -> [Double]? in
+            guard case .dizi(let a) = v else { return nil }
+            return a.compactMap { x -> Double? in
+                guard case .nesne(let o) = x, case .sayi(let m)? = o["kilitMs"] else { return nil }
+                return m
+            }
+        } ?? []).max() ?? 0
+        let a = SKP10KarneSunum.kare4(k, soz: soz, tz: TimeZone(identifier: "UTC")!, simdi: Date(timeIntervalSince1970: son / 1_000))
         let b = SKP10KarneSunum.kare5(k, soz: soz)
         return [
             "kare4": [
@@ -58,6 +71,15 @@ struct Probe {
                 var r = cevap(k, soz)
                 r["ad"] = v["ad"] as! String
                 return r
+            }
+            // K24: aynı defter ertesi gün okunursa her satır gün + saatle.
+            if let v = (f["durumlar"] as! [[String: Any]]).first(where: { $0["ad"] as? String == "kazanan" }), case .nesne(let k) = ham(v["karne"]!) {
+                let son = (k["tur"].map { Self.nesne($0)["tahminler"] } ?? nil).flatMap { x -> [Double]? in
+                    guard case .dizi(let a)? = Optional(x) else { return nil }
+                    return a.compactMap { y in if case .nesne(let o) = y, case .sayi(let m)? = o["kilitMs"] { return m } else { return nil } }
+                }?.max() ?? 0
+                c["ertesiGun_" + d] = SKP10KarneSunum.kare4(k, soz: soz, tz: TimeZone(identifier: "UTC")!,
+                                                            simdi: Date(timeIntervalSince1970: son / 1_000 + 86_400)).defter.map(\.saat)
             }
             // K18 çoğul: boyu 1 → one, boyu 5 → other (gerçek stringsdict'ten).
             c["bos_" + d] = [1, 5].map { b -> Any in
@@ -96,6 +118,18 @@ struct Probe {
             "sayiYok": yaz(SKP10KarneSunum.sureSatiri(["anahtar": .metin("train:p10.sure.kapandi"), "degerler": .nesne([:])], soz: katalog)),
         ]
         c["tahminVarNil"] = SKP10KarneSunum.tahminVar(nil)
+        // K24: 2026-11-05 17:07 UTC kilidi — aynı gün yalnız saat; ertesi gün / önceki gün gün + saat (EN · TR).
+        let kilit = 1793898420000.0
+        let utc = TimeZone(identifier: "UTC")!
+        let ayniGun = Date(timeIntervalSince1970: kilit / 1_000 + 3_600)
+        let ertesi = Date(timeIntervalSince1970: kilit / 1_000 + 86_400)
+        c["saat"] = [
+            "bugun": SKP10KarneSunum.saatMetni(kilit, utc, dil: .en, simdi: ayniGun),
+            "dunEn": SKP10KarneSunum.saatMetni(kilit, utc, dil: .en, simdi: ertesi),
+            "dunTr": SKP10KarneSunum.saatMetni(kilit, utc, dil: .tr, simdi: ertesi),
+            "yarinTr": SKP10KarneSunum.saatMetni(kilit + 86_400_000, utc, dil: .tr, simdi: ayniGun),
+            "dilimIst": SKP10KarneSunum.saatMetni(kilit, TimeZone(identifier: "Europe/Istanbul")!, dil: .tr, simdi: ayniGun),
+        ]
         c["defterGorunur"] = ["acik": SKP10KarneSunum.defterGorunur(seferAcik: true), "bitti": SKP10KarneSunum.defterGorunur(seferAcik: false)]
         // Sınır biçimleri (pilot `rS` · `dec` · `pc0`): sıfıra yuvarlanan işaretsiz, tam yarım sıfırdan uzağa.
         let ornek: [Double] = [0.004, -0.004, 0.005, -0.005, 0.125, -0.125, 1, -1, 0.995]

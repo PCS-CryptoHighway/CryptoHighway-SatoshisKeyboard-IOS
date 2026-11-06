@@ -114,6 +114,8 @@ def kablo(h: list[str]) -> None:
         (parca, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)", "tahmin sürgüsünün değeri ekrandaki biçimden değil (K19)"),
         (parca, "erisimEtiketi: etiket, erisimDegeri: deger,", "tahmin sürgüsü VoiceOver'a «LEVERAGE, 0x» söylüyor (K19)"),
         # P10 KUYRUK K7: sürgü sınırı STEP'ten (Server `adimSiniri`); K8: önizleme 4xx'i kendi satırıyla (tek sınıflandırıcı).
+        # P10 KUYRUK K24: kare 3 «kilitlendi» anı karne defteriyle tek biçimden (bugün değilse gün + saat).
+        (parca, "SKP10KarneSunum.saatMetni(t.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date()))", "kare 3 kilit anı bugün değilken yalnız saat (K24)"),
         (parca, "let sinir = SKP10Saf.adimSiniri(step: step)", "sürgü sınırı STEP'ten türetilmiyor (K7)"),
         (parca, "min: -sinir, max: sinir, adim: 1", "sürgü sınırı `adimSiniri`ne bağlı değil (K7)"),
         (kalip, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "önizleme HTTP durumu tek sınıflandırıcıdan değil (K8)"),

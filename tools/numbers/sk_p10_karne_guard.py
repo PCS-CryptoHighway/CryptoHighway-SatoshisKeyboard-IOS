@@ -308,6 +308,20 @@ def davranis(yasa: dict[str, list[str]], k10: str, en_kat: dict[str, str]) -> in
     esit("bozuk: bitmedi, tanınmayan rozet satırsız değil boş hâl", [False, None], [bz["kare5"]["bitti"], bz["kare5"]["rozet"]])
     esit("süre satırı: tam · katalog yok · başka anahtar · sayı yok", {"tam": "Closed 2 · 14", "katalogYok": None, "anahtarBaska": None, "sayiYok": None}, g["sure"])
     esit("tahminVar(nil)", False, g["tahminVarNil"])
+    # K24: bugün olmayan kilit gün + saatle (EN «Nov 5 17:07» · TR «5 Kas 17:07»); bugünkü yalnız saat; gün cihaz diliminde.
+    esit("K24 saat: bugün · dün EN/TR · yarın TR · İstanbul aynı gün",
+         {"bugun": "17:07", "dunEn": "Nov 5 17:07", "dunTr": "5 Kas 17:07", "yarinTr": "6 Kas 17:07", "dilimIst": "20:07"}, g["saat"])
+    kz = next(x for x in durumlar if x["ad"] == "kazanan")["karne"]["tur"]["tahminler"]
+    xs = sorted(kz, key=lambda x: (-x["kilitMs"], -x["n"]))[:6]
+    ay = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          "tr": ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]}
+    for d in ("en", "tr"):
+        bek = []
+        for x in xs:
+            t = datetime.fromtimestamp(x["kilitMs"] / 1000, timezone.utc)
+            gun = f"{ay[d][t.month - 1]} {t.day}" if d == "en" else f"{t.day} {ay[d][t.month - 1]}"
+            bek.append(f"{gun} {t:%H:%M}")
+        esit(f"K24 {d} defter ertesi gün okununca her satır gün + saat", bek, g[f"ertesiGun_{d}"])
     # K18 (Server `p10.karne.bos_one/_other`, Onay 221): boş hâl satırı sayıyla çoğullanır; TR'de sayıdan sonra çoğul yok.
     esit("K18 EN karne.bos one (boyu 1) · other (boyu 5)", [en_kat["p10.karne.bos_one"].replace("{{p1}}", "1"),
          en_kat["p10.karne.bos_other"].replace("{{p1}}", "5")], g["bos_en"])
@@ -387,6 +401,9 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append("tablo ölçüm sütunu 44 pt değil (pilot NOT-6: 6 sütun × 44 px, 375'te sığar)")
     if gor.count("buyukHarf(.dil)") < 2:
         yasa["K"].append("rozet uygulama diliyle büyümüyor")
+    # K24: karne defterinin «bugün»ü uygulama saatinden (SKTrainZaman), cihaz saat diliminde.
+    if "SKP10KarneSunum.kare4(karne, soz: .uygulama, tz: .current, simdi: SKTrainZaman.simdi(Date()))" not in k10k:
+        yasa["K"].append("karne defterinin «bugün»ü uygulama saatinden (SKTrainZaman.simdi) ve cihaz diliminden değil (K24)")
     # K18: uygulama sözlüğünün çoğulu `AppLocale.plural`a bağlı (ayna_178 C2 saf katman istisnasının şartı).
     if "cogul: { AppLocale.plural($0, $1, $2) })" not in k10k:
         yasa["K"].append("uygulama sözlüğünün çoğulu `AppLocale.plural`a bağlı değil (ayna_178 C2 istisnasının şartı)")

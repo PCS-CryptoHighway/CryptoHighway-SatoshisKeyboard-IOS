@@ -49,7 +49,7 @@ MUTANTLAR = [
     ("M14 VOID dipnotu yok", K10, "let voidVar = defter.contains { $0.void }", "let voidVar = false"),
     ("M15 tahmin → ölçüm takası", K10, 'let deger = r(sayi(x.z["tahmin"]), dil) + " → " + r(sayi(olcum["ort"]), dil)',
      'let deger = r(sayi(olcum["ort"]), dil) + " → " + r(sayi(x.z["tahmin"]), dil)'),
-    ("M16 kilit saati UTC sabit (cihaz saati değil)", K10, "let saat = saatMetni(x.kilit, tz)", 'let saat = saatMetni(x.kilit + 3_600_000, tz)'),
+    ("M16 kilit saati UTC sabit (cihaz saati değil)", K10, "let saat = saatMetni(x.kilit, tz, dil: dil, simdi: simdi)", "let saat = saatMetni(x.kilit + 3_600_000, tz, dil: dil, simdi: simdi)"),
     ("M17 çift ayracı", K10, 'static func cift(_ a: String, _ b: String) -> String { a + " · " + b }', 'static func cift(_ a: String, _ b: String) -> String { a + "/" + b }'),
     ("M18 rozet boyu yerine tahmin sayısı", K10, 'let boyu = sayi(t["boyu"])\n        let turRozeti', 'let boyu = sayi(d["tahminSayisi"])\n        let turRozeti'),
     ("M19 isabet oranı yuvarlanmaz", K10, "SKSayi.yuzdeIsaretsiz(o * 100, dil: dil, hane: 0)", "SKSayi.yuzdeIsaretsiz(o * 100, dil: dil, hane: 2)"),
@@ -118,6 +118,13 @@ MUTANTLAR = [
      "Rewards come after %1$@ measured guess.<", "Rewards come after %1$@ measured guesses.<"),
     ("M65 TR one ≠ other", "CryptoHighway/Localization/tr.lproj/Localizable.stringsdict",
      "<key>one</key>\n\t\t\t<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminden sonra gelir.", "<key>one</key>\n\t\t\t<string>Henüz biten tur yok. Ödül %1$@ ölçülen tahminlerden sonra gelir."),
+    # ── K24: bugün olmayan kilit gün + saatle ──
+    ("M66 defter hep yalnız saat", K10, "guard !takvim.isDate(an, inSameDayAs: simdi) else { return saat }", "return saat"),
+    ("M67 bugün de gün yazılır", K10, "guard !takvim.isDate(an, inSameDayAs: simdi) else { return saat }", "guard false else { return saat }"),
+    ("M68 TR gün EN ayıyla", K10, 'g.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")', 'g.locale = Locale(identifier: "en_US")'),
+    ("M69 bugün cihaz saatinden (uygulama saati değil)", K10, "tz: .current, simdi: SKTrainZaman.simdi(Date()))", "tz: .current, simdi: Date())"),
+    ("M70 gün ICU «at» şablonuyla", K10, 'g.setLocalizedDateFormatFromTemplate("dMMM")\n        return g.string(from: an) + " " + saat',
+     'g.setLocalizedDateFormatFromTemplate("dMMMHHmm")\n        return g.string(from: an)'),
     # ── sözlük ──
     ("M45 TR anahtar yok", TR, '"sk.train.p10.karne.tembel" = "TEMBEL İSABET";\n', ""),
     ("M46 EN ayna Server'dan ayrışır", EN, '"sk.train.p10.karne.kazandi" = "ROUND WON";', '"sk.train.p10.karne.kazandi" = "ROUND WIN";'),

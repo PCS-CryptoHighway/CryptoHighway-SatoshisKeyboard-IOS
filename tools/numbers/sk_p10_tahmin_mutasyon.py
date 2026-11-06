@@ -60,6 +60,8 @@ MUTANTLAR = [
     ("M31 önizleme 4xx yine internal", "K", K, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "onizlemeSunucuHatasi = st == 429 ? .sinirli : .sunucu"),
     ("M32 önizleme satırı kalıpta seçilir", "K", K, "Text(verbatim: s.metin)",
      'Text(verbatim: s == .sinirli ? s.metin : AppLocale.t("errors.backend.internal", value: "An internal server error occurred"))'),
+    ("M33 kare 3 kilit anı yalnız saat (K24)", "K", P, "SKP10KarneSunum.saatMetni(t.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date()))",
+     "SKP10Saf.saat(t.kilitMs, dilim: .current)"),
     ("M26 başlık sembolü eski dizeden", "K", O, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)",
      "Self.canliSembol(tur: durum.guncelTur.map { _ in nil }, ders: durum.ders)"),
     # P10 KUYRUK K19 — tahmin sürgüsünün VoiceOver adı/değeri.

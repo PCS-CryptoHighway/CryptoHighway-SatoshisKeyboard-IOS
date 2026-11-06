@@ -101,8 +101,9 @@ enum SKP10KarneSunum {
     /// Tablonun ölçüm sütunları (Server `IkiliTabloSatiri` alanları, pilot `WINS` + `avg`); başlık sütunun adından.
     static let sutunlar = ["r15", "r30", "r90", "r120", "ort"]
 
-    /// Kare 4. `tz` = cihazın saat dilimi (kilit saati, pilot `hhmm`); sınav UTC verir.
-    static func kare4(_ k: [String: SKHamJSON], soz: Sozluk, tz: TimeZone) -> Kare4 {
+    /// Kare 4. `tz` = cihazın saat dilimi (kilit saati, pilot `hhmm`); sınav UTC verir. `simdi` = uygulama saati
+    /// (`SKTrainZaman.simdi`): bugünün kilidi yalnız saatle, başka günün kilidi gün + saatle (K24).
+    static func kare4(_ k: [String: SKHamJSON], soz: Sozluk, tz: TimeZone, simdi: Date) -> Kare4 {
         let dil = soz.dil
         let t = nesne(k["tur"])
         let d = nesne(k["ders"])
@@ -124,7 +125,7 @@ enum SKP10KarneSunum {
         let defter: [DefterSatiri] = tahminler.sorted { $0.kilit != $1.kilit ? $0.kilit > $1.kilit : $0.n > $1.n }
             .prefix(enCokSatir).compactMap { x in
                 guard let a = metin(x.z["a"]), let b = metin(x.z["b"]), let st = metin(x.z["st"]) else { return nil }
-                let saat = saatMetni(x.kilit, tz)
+                let saat = saatMetni(x.kilit, tz, dil: dil, simdi: simdi)
                 if st == "void" {
                     return DefterSatiri(saat: saat, cift: cift(a, b), deger: bos,
                                         sonuc: Hucre(metin: soz.t("sk.train.p10.void", "VOID · NO DATA"), rol: .soluk), void: true)
@@ -265,13 +266,25 @@ enum SKP10KarneSunum {
 
     static func tam(_ x: Double, _ dil: SKParaDili) -> String { SKSayi.sayi(x, hane: 0, dil: dil) }
 
-    /// Sunucu anı (ms) → `tz` saatinde «HH:mm» (pilot `hhmm`); yalnız gösterim.
-    static func saatMetni(_ ms: Double, _ tz: TimeZone) -> String {
+    /// Sunucu anı (ms) → `tz` saatinde: bugünse «HH:mm» (pilot `hhmm`); değilse gün + ay + saat (P10 KUYRUK K24 —
+    /// «17:07» dünkü kilidi bugünkü gibi okutuyordu). Gün: yerelin `dMMM` şablonu (`SKTrainZaman.utcAn` ailesi) + boşluk +
+    /// «HH:mm» → EN `Nov 5 17:07` · TR `5 Kas 17:07` (ICU'nun `dMMMHHmm` EN'de eklediği «at» sözü dar sütunda yok,
+    /// OS sürümüne de bağlı değil); yeni söz yok. Yalnız gösterim.
+    static func saatMetni(_ ms: Double, _ tz: TimeZone, dil: SKParaDili, simdi: Date) -> String {
+        let an = Date(timeIntervalSince1970: ms / 1_000)
+        var takvim = Calendar(identifier: .gregorian)
+        takvim.timeZone = tz
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = tz
+        f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "HH:mm"
-        return f.string(from: Date(timeIntervalSince1970: ms / 1_000))
+        let saat = f.string(from: an)
+        guard !takvim.isDate(an, inSameDayAs: simdi) else { return saat }
+        let g = DateFormatter()
+        g.timeZone = tz
+        g.locale = Locale(identifier: dil == .tr ? "tr_TR" : "en_US")
+        g.setLocalizedDateFormatFromTemplate("dMMM")
+        return g.string(from: an) + " " + saat
     }
 
     private static func nesne(_ v: SKHamJSON?) -> [String: SKHamJSON] {
@@ -307,7 +320,7 @@ struct SKP10Karnesi: View {
     var seferAcik = false
 
     var body: some View {
-        let k4 = SKP10KarneSunum.kare4(karne, soz: .uygulama, tz: .current)
+        let k4 = SKP10KarneSunum.kare4(karne, soz: .uygulama, tz: .current, simdi: SKTrainZaman.simdi(Date()))
         let k5 = SKP10KarneSunum.kare5(karne, soz: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             SKP10Tablosu(satirlar: k4.tablo, bos: k4.tabloBos)

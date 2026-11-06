@@ -327,8 +327,9 @@ struct SKP10OlcumAlani: View {
                 Text(verbatim: AppLocale.t(t.isabet == true ? "sk.train.p10.isabet" : "sk.train.p10.iska"))
                     .rdlYazi(.rozet).foregroundStyle(t.isabet == true ? Color.rdlKazanc : Color.rdlZarar).skTekSatir()
                 pencereSatiri(t.pencereMs)
+                // K24 rol süpürmesi: odak tahmin bugün kilitlenmediyse gün + saat (karne defteriyle tek biçim).
                 Text(verbatim: String(format: AppLocale.t("sk.train.p10.kilitlendi"), SKP10Sunum.cift(t.a, t.b),
-                                      SKP10Saf.saat(t.kilitMs, dilim: .current)))
+                                      SKP10KarneSunum.saatMetni(t.kilitMs, .current, dil: dil, simdi: SKTrainZaman.simdi(Date()))))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             } else {
                 Text(verbatim: AppLocale.t("sk.train.p10.olcumKapali")).rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
