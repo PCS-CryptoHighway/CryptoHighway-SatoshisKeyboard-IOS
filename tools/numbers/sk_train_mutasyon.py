@@ -497,6 +497,9 @@ MUTANTLAR = [
     # Onay 212 aynasıyla anahtar Server'da doğdu (29f958f2): «bekleyen» senaryosu yerine TR ayna satırının düşmesi.
     ("P09-T4-ayna-satiri-duser", "CryptoHighway/Localization/tr.lproj/Localizable.strings", '"sk.train.durum.suresiDoldu" = "SÜRESİ DOLDU";\n', ""),
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
+    # I-P16a-0 · P16 ad çifti (T7 `itki`; plan P16 §3 satır 117, d1 K8)
+    ("P16-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case sikisma\n    case itki\n", "    case sikisma\n"),
+    ("P16-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipItki.swift", "        SKKalipIskeleti()\n", "        Text(\"P16\")\n"),
     # I-P15a-0 · P15 ad çifti (T7 `sikisma`) + `cagri` ders kapısı (T7c, P15-PLAN K5)
     ("P15-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case ikili\n    case sikisma\n", "    case ikili\n"),
     ("P15-T7c-kapi-acik", T + "Kalip/SKKalipCagri.swift", 'static func oynanirMi(dersId: String) -> Bool { dersId == "P03" }',
