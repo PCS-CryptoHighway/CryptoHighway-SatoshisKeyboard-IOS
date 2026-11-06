@@ -34,6 +34,7 @@
 //     kare 5) `SKKarne` tur bölümünde (`SKP08SonKapanis`).
 //   · P09 tur karnesi + okuma sonuçları (`rejimEki.karne` `tur` · `ders`, I-P09b): `SKP09Karnesi.swift`.
 //   · P10 korelasyon tablosu + tahmin defteri + tur karnesi (`ikiliEki.karne` `tur` · `ders`, I-P10b): `SKP10Karnesi.swift`.
+//   · P11 tur defteri + karne (`p11Karne`, I-P11b): `SKP11Karnesi.swift` (defterin tek sahibi, sefer sürerken de).
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -58,6 +59,11 @@ struct SKKalipKarnesi: View {
     var ucretOrani: Double? = nil
     /// P06 karne notu (`not[]`) dersin `sonucCumleleri` şablonuyla yazılır; öteki dersler okumaz.
     var sablonlar: [String: String] = [:]
+    /// P11 defterinin satır sayısı (seferin `hedefTur`u, ders sabiti `N`) ve bekleme satırının sayacı; öteki dersler okumaz.
+    var hedefTur: Int? = nil
+    var bitenTur = 0
+    /// P11-PLAN §6 S1: süren P11 turu (defterin açık satırı, sunucunun `gorunurDurum`u); öteki dersler okumaz.
+    var p11Acik: SKP11KarneSunum.AcikTur? = nil
 
     var body: some View {
         switch dersId {
@@ -75,12 +81,15 @@ struct SKKalipKarnesi: View {
         case "P09": SKP09Karnesi(karne: karne, gold: odulGold)
         // I-P10b (P10-PLAN §3): tablo + defter (kare 4) + tur karnesi (kare 5) `SKP10Karnesi.swift`; cümle `SKKarne`de.
         case "P10": SKP10Karnesi(karne: karne, gold: odulGold, seferAcik: seferAcik)
+        // I-P11b (P11-PLAN §3 · §6 S1–S3): tur defteri (kare 4, TEK sahip) + karne satırları + bekleme satırı
+        // `SKP11Karnesi.swift`; cümle `SKKarne`de.
+        case "P11": SKP11Karnesi(karne: karne, hedef: hedefTur, seferAcik: seferAcik, bitenTur: bitenTur, acik: p11Acik)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

@@ -179,8 +179,8 @@ struct SKKokKabuk: View {
             durum.bekleyenAcilisiKos()
         }
         #if DEBUG
-        // K4 375 pt ölçümü (yalnız `-sk_p10_375`, `SKP10GenislikOlcumu`) · tuş vitrini (`-sk_tus_vitrini`): kökün üstüne tek ölçüm yüzeyi; ağ/yazım yok.
-        .overlay { if SKP10GenislikOlcumu.acik { SKP10GenislikOlcumu() } else if SKTusVitrini.acik { SKTusVitrini() } }
+        // K4 375 pt ölçümü (yalnız `-sk_p10_375`, `SKP10GenislikOlcumu`; I-P11b `-sk_p11_375`, `SKP11GenislikOlcumu`) · tuş vitrini (`-sk_tus_vitrini`): kökün üstüne tek ölçüm yüzeyi; ağ/yazım yok.
+        .overlay { if SKP10GenislikOlcumu.acik { SKP10GenislikOlcumu() } else if SKP11GenislikOlcumu.acik { SKP11GenislikOlcumu() } else if SKTusVitrini.acik { SKTusVitrini() } }
         #endif
         // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
         .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }

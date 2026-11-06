@@ -125,7 +125,8 @@ struct SKKarne: View {
                     // Brif 548: P02 eğrisinin yatay ekseni dersin `TOTAL` sabiti (pilot `span`); öteki dersler okumaz.
                     SKKalipKarnesi(dersId: id, karne: k, toplam: SKP02Sunum.toplam(ders?.sabitler ?? [:]), odulGold: sefer.odul?.gold,
                                    seferAcik: sefer.durum == .acik,
-                                   ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:])
+                                   ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:],
+                                   hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, p11Acik: p11Acik)
                     // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
                     if !rejim {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -149,6 +150,16 @@ struct SKKarne: View {
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
+
+    /// P11-PLAN §6 S1 (P07 `SKP07TurDefteri` emsali): süren P11 turu defterin açık satırına — sunucunun görünür durumu
+    /// (`iv` · `ucretOrani` · `girisMs`); istemci hesaplamaz. P11 dışı ders ya da açık tur yoksa `nil`.
+    private var p11Acik: SKP11KarneSunum.AcikTur? {
+        guard ders?.kart.id == "P11", let t = sefer.turlar.last(where: { $0.durum == .acik }) else { return nil }
+        let g = t.gorunurDurum ?? [:]
+        return SKP11KarneSunum.AcikTur(sira: t.sira, iv: g["iv"]?.metinDegeri,
+                                       ucretOrani: g["ucretOrani"]?.sayi.flatMap { $0.isFinite ? $0 : nil },
+                                       girisMs: g["girisMs"]?.sayi.flatMap { $0.isFinite ? $0 : nil })
+    }
 
     /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.
     private var cumleler: [SKCumleSatiri] {
