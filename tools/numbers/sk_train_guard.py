@@ -297,6 +297,8 @@ DTO_ESLEMESI = {
     # Blok 528 · tp-sl-tur görünür durum + P01 önizleme
     (S_SEMA, "TpSlGorunurDurumSemasi"): "SKTrainTpSlGorunurDurumu",
     (S_SEMA, "P01OnizlemeDtoSemasi"): "SKTrainP01OnizlemeDTO",
+    # S-P11-1 · I-P11a-1: P11 önizleme (+ iç plan/eşik/aynı ücret satırları; `TpSlGorunurDurumSemasi` `iv`/`ucretOrani`, kart `mumSecimi`)
+    (S_SEMA, "P11OnizlemeDtoSemasi"): "SKTrainP11OnizlemeDTO",
     # S-P06 · zamana-yayma kurulum önizlemesi (P06-PLAN §3 I-P06a)
     (S_SEMA, "ZamanaYaymaOnizlemeDtoSemasi"): "SKTrainZamanaYaymaOnizlemeDTO",
     (S_SEMA, "ZamanaYaymaGorunurDurumSemasi"): "SKTrainZamanaYaymaGorunurDurumu",

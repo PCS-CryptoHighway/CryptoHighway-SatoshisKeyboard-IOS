@@ -187,6 +187,13 @@ struct SKTrainTahminDTO: Decodable, Equatable {
     let sayi: Int
 }
 
+/// S-P11-1 · P11-PLAN §4 S5: tp-sl-tur mum seçen dersin kart satırı (P11: sefer = `tur` kapanan tur, her tur oyuncunun
+/// seçtiği mumla) → `sk.train.kart.mumSecimi` (çoğul `tur`da). Doluysa «10 × 15M» basılmaz (`sure` P11'de yanlış söz).
+struct SKTrainMumSecimiDTO: Decodable, Equatable {
+    let tur: Int
+    let araliklar: [String]
+}
+
 /// `DersKartiDtoSemasi`.
 struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let id: String
@@ -208,6 +215,8 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// S-P10-1 · §4 S5: tahmin kalıbının kart satırı (P10 `ikili`: sefer = `sayi` ölçülen tahmin, günlük kapanışlar) →
     /// `sk.train.kart.tahmin` (çoğul `sayi`da). Doluysa `sure` nil; öteki kalıplarda `nil`.
     let tahmin: SKTrainTahminDTO?
+    /// S-P11-1 · §4 S5: mum seçen tp-sl-tur dersinin kart satırı (P11 `{tur, araliklar}`); öteki derslerde `nil`.
+    let mumSecimi: SKTrainMumSecimiDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
@@ -534,6 +543,10 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
     let plan: Plan?
     /// Blok 533 · son taze fiyatla CANLI hâl; fiyat taze değilse `nil` = OFFLINE «—».
     let canli: Canli?
+    /// S-P11-1: turun mumu (P11 `iv` ∈ `IVLER`; grafik ve bilet bundan) — P01/P05 `nil`.
+    let iv: String?
+    /// S-P11-1: biletin ÜCRET ÷ R'si (`fSl ÷ RISK`, 0…1; sunucunun sayısı, KARAR 61) — P01/P05 `nil`.
+    let ucretOrani: Double?
 
     struct Iz: Equatable {
         let originT: Double
@@ -629,6 +642,8 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
         iz = h["iz"].flatMap(Iz.init)
         plan = h["plan"].flatMap(Plan.init)
         canli = h["canli"].flatMap(Canli.init)
+        if case .metin(let v)? = h["iv"] { iv = v } else { iv = nil }
+        ucretOrani = h["ucretOrani"]?.sayi
     }
 }
 
@@ -965,6 +980,73 @@ struct SKTrainP01OnizlemeDTO: Decodable, Equatable {
     let atr: Atr?
     let plan: Plan?
     let secenekler: Secenekler?
+}
+
+/// `P11OnizlemeDtoSemasi` (S-P11-1 · `GET /sefer/:id/onizleme?iv=&slAtr=`) — P11 «Fees inside R»: tur açılmadan seçili
+/// mumun ATR'si · plan (P01 alanları + `ucretOrani`) · NET TP İÇİN STOP ≥ eşiği (`p11Esik`, pilot `minStop`) ·
+/// «Aynı ücret, başka stop'lar» satırları (iki aralığın ATR'siyle). Canlı ya da ATR yoksa ilgili alan `nil` (dürüst «—»,
+/// 409 değil). TP oyuncudan gelmez (`TP_KAT × slAtr`); `secenekler` yalnız stop adımlarının çizgi fiyatı. İstemci
+/// bölme/çarpma yapmaz (KARAR 61); ÜCRET ÷ R çubuğunun genişliği `ucretOrani`nın kendisidir.
+struct SKTrainP11OnizlemeDTO: Decodable, Equatable {
+    struct Plan: Decodable, Equatable {
+        let giris: Double
+        let tp: Double
+        let sl: Double
+        let adet: Double
+        let hedefNetP1x: Int
+        let stopNetP1x: Int
+        let rrBrut: Double
+        let rrNet: Double
+        let ucretTpP1x: Int
+        let ucretSlP1x: Int
+        /// P01 alanı aynen taşınır; P11 bileti BREAK-EVEN MOVE satırını ÇİZMEZ (P11-PLAN §6 Y1, eşik `esik`).
+        let basaBas: SKTrainP01OnizlemeDTO.BasaBas
+        /// ÜCRET ÷ R (`fSl ÷ RISK`, 0…1).
+        let ucretOrani: Double
+    }
+    /// NET TP İÇİN STOP ≥ — `d` $ · `p` % · `x` × ATR (ATR yoksa `nil`).
+    struct Esik: Decodable, Equatable {
+        let d: Double
+        let p: Double
+        let x: Double?
+    }
+    /// «Aynı ücret, başka stop'lar» satırı (ders sabiti `AYNI_UCRET` sırasıyla).
+    struct AyniUcret: Decodable, Equatable {
+        let iv: String
+        let slAtr: Double
+        let stopYuzde: Double
+        let ucretOrani: Double
+        let hedefNetP1x: Int
+    }
+    struct Secenekler: Decodable, Equatable {
+        let sl: [SKTrainP01OnizlemeDTO.FiyatKati]
+    }
+
+    let ders: String
+    let sembol: String
+    let iv: String
+    let slAtr: Double
+    let kaydirici: SKTrainP01OnizlemeDTO.Kaydirici
+    let canli: SKTrainP01OnizlemeDTO.Canli?
+    let atr: SKTrainP01OnizlemeDTO.Atr?
+    let plan: Plan?
+    let esik: Esik?
+    let ayniUcret: [AyniUcret]?
+    let secenekler: Secenekler?
+}
+
+/// P11 isteklerinin TEK kurucusu (P10 `SKTrainIkiliIstek` emsali; sözleşme probu bunu Server Zod'una karşı sınar):
+/// önizleme sorgusu `iv` + `slAtr`, tur kararı `{iv, slAtr}` — `tpAtr` YOK (Server `.strict()`: TP = `TP_KAT × slAtr`).
+enum SKTrainP11Istek {
+    /// `GET /sefer/:id/onizleme?iv=&slAtr=` sorgusu (sıra: iv, slAtr; sayı P01 sorgusuyla aynı yazım).
+    static func onizlemeSorgusu(iv: String, slAtr: Double) -> [(ad: String, deger: String)] {
+        [("iv", iv), ("slAtr", String(slAtr))]
+    }
+
+    /// `POST /sefer/:id/tur` `karar` gövdesi (`kalip: tp-sl-tur`, ders P11).
+    static func turKarari(iv: String, slAtr: Double) -> [String: SKHamJSON] {
+        ["iv": .metin(iv), "slAtr": .sayi(slAtr)]
+    }
 }
 
 // MARK: - likidite (P07) · I-P07a ← Server S-P07

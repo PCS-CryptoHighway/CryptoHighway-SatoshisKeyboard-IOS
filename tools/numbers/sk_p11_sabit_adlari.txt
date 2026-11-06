@@ -1,0 +1,15 @@
+# P11 ders sabitlerinin adları — P11-PLAN-2026-11-06 §3 «Ders sabitleri» (C-P11 p11.json inince Server dosyası da sınanır)
+FEE
+RISK
+N
+SEMBOL
+YON
+ATRN
+IV
+IVLER
+STOP_MIN
+STOP_MAX
+STOP_ADIM
+STOP_VARSAYILAN
+TP_KAT
+AYNI_UCRET
