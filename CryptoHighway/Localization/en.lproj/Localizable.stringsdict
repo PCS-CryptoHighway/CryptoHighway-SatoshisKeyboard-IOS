@@ -1288,7 +1288,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$@ round left. The ledger keeps them across days.</string>
+			<string>%1$@ round left. The ledger keeps your rounds across days.</string>
 			<key>other</key>
 			<string>%1$@ rounds left. The ledger keeps them across days.</string>
 		</dict>
