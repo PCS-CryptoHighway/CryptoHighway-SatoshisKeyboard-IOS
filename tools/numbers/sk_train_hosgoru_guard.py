@@ -222,7 +222,7 @@ def cizim(yasa: dict[str, list[str]]) -> None:
             and "metin: !ders.kart.kalip.oynanirMi ? SKTrainDurumSozu.guncelle" in oy),
         ("ders kartı START", "if kart.kalip.oynanirMi {" in kart and "SKAksiyonTusu(etiket: SKTrainDurumSozu.guncelle, bicim: .birincil," in kart
             and "acik: false, basildi: ac)" in kart),
-        ("Train kökü ders tuşu", "d.kalip.oynanirMi ? Self.tusMetni(d.oyuncuDurumu) : SKTrainDurumSozu.guncelle" in kok
+        ("Train kökü ders tuşu", "d.kalip.oynanirMi ? d.oyuncuDurumu.girisTusu : SKTrainDurumSozu.guncelle" in kok
             and "acik: d.kalip.oynanirMi) {" in kok),
     ):
         if not kosul:

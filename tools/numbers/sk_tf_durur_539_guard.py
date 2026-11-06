@@ -171,7 +171,7 @@ def sayac(yasa: dict[str, list[str]]) -> None:
     if not b:
         yasa["V1"].append("SKTurDurumu: `sayac` yok")
         return
-    if "n = \"\\(SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur))\"" not in b:
+    if "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)" not in b:
         yasa["C"].append("sayaç P03 dışı dalı `SKTrainRolSunum.turSirasi(bitenTur:acikTur: ACIK tur sayısı, hedefTur:)` değil")
     if re.search(r"\.sira\b", b):
         yasa["C"].append("sayaç `.sira` okuyor (kaçırılan turları sayar)")

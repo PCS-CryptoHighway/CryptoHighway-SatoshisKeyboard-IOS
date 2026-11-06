@@ -516,6 +516,23 @@ extension SKTrainGrafikSunum {
         guard case .metin(let s) = sabitler["IV"]?.deger ?? .yok else { return nil }
         return aralik(s)
     }
+
+    /// TF 2015 T4: oynatıcı şeridinin aralığı = kalıbın GRAFİĞİNİN aralığı (şerit grafiğin üstündedir). Grafiği ders
+    /// sabitinden çizen kalıplar: `IV` (tp-sl-tur · sinyal-seferi · çağrı · bölge) ve P08 tasfiye `ATR_ARALIK`
+    /// (`SKKalipTasfiye`: `SKTrainGrafikSunum.aralik(k.atrAraligi)`). Grafiği oyuncunun seçiminden (rejim 15M/1H segmenti ·
+    /// zamana-yayma planı) ya da hiç mumdan (likidite · ikili) gelen kalıpta `nil` → şerit turun aralığını yazar (rejimde
+    /// tur aralığı = IV, doğru).
+    static func seritAraligi(_ kalip: SKTrainKalip, _ sabitler: [String: SKTrainDersSabitiDTO]) -> String? {
+        switch kalip {
+        case .tpSlTur, .sinyalSeferi, .cagri, .bolge:
+            return aralik(sabitler)
+        case .tasfiye:
+            guard case .metin(let s) = sabitler["ATR_ARALIK"]?.deger ?? .yok else { return nil }
+            return aralik(s)
+        case .rejim, .zamanaYayma, .likidite, .ikili, .bilinmeyen:
+            return nil
+        }
+    }
 }
 
 #if DEBUG

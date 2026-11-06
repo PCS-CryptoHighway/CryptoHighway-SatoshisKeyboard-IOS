@@ -57,8 +57,8 @@ MUTANTLAR = [
      "deger: SKSanalDolar.fiyat(p.sl, dil: dil) + \" · \" + Self.pnl(p.stopNetP1x, dil),\n                                         degerRengi: .rdlZarar)"),
     # ── D2 · sayaç ──
     ("M14 sayaç tur.sira (eski)", SER,
-     "n = \"\\(SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur))\"",
-     "n = \"\\(tur?.sira ?? sefer.bitenTur)\""),
+     "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)",
+     "let s = tur?.sira ?? sefer.bitenTur"),
     ("M15 sayaç bekleyeni de sayar", SER, "sefer.turlar.filter { $0.durum == .acik }.count",
      "sefer.turlar.filter { $0.durum == .acik || $0.durum == .bekliyor }.count"),
     ("M16 sayaç tüm turlar", SER, "sefer.turlar.filter { $0.durum == .acik }.count", "sefer.turlar.count"),

@@ -152,7 +152,7 @@ struct SKTrainKoku: View {
             HStack(spacing: normalizeWidth(8)) {
                 SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)
                 Spacer(minLength: 0)
-                if let durum = Self.oyuncuDurumu(d.oyuncuDurumu) {
+                if let durum = d.oyuncuDurumu.durumSozu {
                     Text(durum)
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
@@ -174,7 +174,7 @@ struct SKTrainKoku: View {
             // I-P09c d1 (D1): tanınmayan kalıpta derse götüren tuş yok.
             // I-P09c d2: tanınmayan kalıpta tuş görünür ama KAPALI, sözü «uygulamayı güncelle» (Onay 217).
             if d.oyuncuDurumu != .kilitli {
-                SKAksiyonTusu(etiket: d.kalip.oynanirMi ? Self.tusMetni(d.oyuncuDurumu) : SKTrainDurumSozu.guncelle,
+                SKAksiyonTusu(etiket: d.kalip.oynanirMi ? d.oyuncuDurumu.girisTusu : SKTrainDurumSozu.guncelle,
                               renk: .rdlAmber, bicim: .birincil,
                               boy: .esnek(asgariYukseklik: normalizeHeight(44)), acik: d.kalip.oynanirMi) {
                     cipeGit(.trainDersler)
@@ -193,22 +193,7 @@ struct SKTrainKoku: View {
         }
     }
 
-    /// Oyuncu durumu tek sözcük; `devam` = açık sefer (iki katalog sözü);
-    /// `kilitli`nin sözü koşul satırıdır.
-    private static func oyuncuDurumu(_ d: SKTrainOyuncuDurumu) -> String? {
-        switch d {
-        case .acik:    return AppLocale.t("sk.train.durum.acik", value: "OPEN")
-        case .bitti:   return AppLocale.t("sk.train.durum.bitti", value: "DONE")
-        case .devam:   return AppLocale.t("sk.train.etiket.sefer", value: "CAMPAIGN") + " · " + AppLocale.t("sk.train.durum.acik", value: "OPEN")
-        case .kilitli, .bilinmeyen: return nil
-        }
-    }
-
-    private static func tusMetni(_ d: SKTrainOyuncuDurumu) -> String {
-        d == .devam
-            ? AppLocale.t("daily.return.cta.continue", value: "CONTINUE")
-            : AppLocale.t("sk.train.eylem.basla", value: "START")
-    }
+    // TF 2015 T6: durum sözü ve giriş tuşu ders kartıyla TEK kaynak (`SKTrainOyuncuDurumu.durumSozu` · `.girisTusu`).
 
     // MARK: PATHS
 

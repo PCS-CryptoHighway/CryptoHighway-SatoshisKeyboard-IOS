@@ -483,7 +483,7 @@ struct SKDersOynatici: View {
             SKTurDurumu(sefer: sefer, kalip: ders.kart.kalip, tur: durum.guncelTur, hata: durum.hata,
                         yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil,
                         sureDoldu: { Task { await durum.tazele() } },
-                        grafikAraligi: SKTrainGrafikSunum.aralik(ders.sabitler),
+                        grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler),
                         turBoyuSabiti: ders.sabitler["ROUND"]?.deger.sayi.flatMap { Int(exactly: $0) })
         }
         if sefer.durum == .acik {

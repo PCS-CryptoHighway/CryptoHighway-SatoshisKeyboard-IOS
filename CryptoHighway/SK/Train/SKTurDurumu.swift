@@ -141,9 +141,10 @@ struct SKTurDurumu: View {
     var yenidenSor: (() -> Void)? = nil
     /// Geri sayım sıfıra vardı → oynatıcı sunucuya yeniden sorar.
     var sureDoldu: () -> Void = {}
-    /// Brif 545 (544 yan bulgusu): P04'te şerit başlığı grafiğin hemen üstündedir ve dersin grafik aralığını
-    /// (IV, 5m) söyler; turun `aralik`'ı (P04 «1m» = Server'ın dakika fiyat kaydı) defterde turun kaydı olarak kalır.
-    /// Yalnız `.bolge`; öteki derslerde `nil` → turun aralığı birebir.
+    /// Brif 545 (544 yan bulgusu) + TF 2015 T4: şerit başlığı grafiğin hemen üstündedir ve dersin GRAFİK aralığını söyler
+    /// (`SKTrainGrafikSunum.seritAraligi`: P04 IV 5m · P02 IV 15m · P08 ATR_ARALIK 1h). Turun `aralik`'ı Server'ın kayıt
+    /// aralığıdır (P04 «1m» dakika fiyatı · P02 «1m» GAP_IV boşluk dolumu · P08 «1m» MUM_ARALIK) ve defterde turun kaydı
+    /// olarak kalır. `nil` (grafiği ders sabitinden olmayan kalıp) → turun aralığı birebir.
     var grafikAraligi: String? = nil
     /// TF 2015 T1: dersin `ROUND` sabiti (tur başına ölçülen tahmin; yalnız ikili sayacında, tur yokken «0 / ROUND»).
     var turBoyuSabiti: Int? = nil
@@ -196,7 +197,7 @@ struct SKTurDurumu: View {
         if kalip == .ikili {
             return SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum)).map { SKP10Sunum.cift($0.a, $0.b) }
         }
-        return tur.sembol + " · " + SKTrainZaman.aralik(kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik)
+        return tur.sembol + " · " + SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)
     }
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.
@@ -214,7 +215,10 @@ struct SKTurDurumu: View {
         if let cagri = cagriYeri {
             n = cagri.map { "\($0.yer)" } ?? "—"
         } else {
-            n = "\(SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur))"
+            // TF 2015 T5: hiç tur başlamadıysa sayı yok — dürüst boş «—» (pilot: gerçek tur yoksa kare «—»; P08'de tur
+            // pozisyonla açılır, sefer açılınca «ROUND 0» yazıyordu). İlk tur açılınca sayaç 1'den sayar.
+            let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)
+            n = s == 0 ? "—" : "\(s)"
         }
         if let hedef = sefer.hedefTur {
             return String(format: AppLocale.t("sk.train.durum.turSayaci", value: "ROUND %1$@ / %2$@"), n, "\(hedef)")

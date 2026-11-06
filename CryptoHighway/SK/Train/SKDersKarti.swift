@@ -66,7 +66,7 @@ struct SKDersKarti: View {
             if kart.kalip.oynanirMi {
                 HStack(spacing: normalizeWidth(8)) {
                     Spacer(minLength: 0)
-                    SKAksiyonTusu(etiket: AppLocale.t("sk.train.eylem.basla", value: "START"), bicim: .birincil, basildi: ac)
+                    SKAksiyonTusu(etiket: kart.oyuncuDurumu.girisTusu, bicim: .birincil, basildi: ac)
                         .fixedSize()
                 }
             } else {
@@ -87,10 +87,12 @@ struct SKDersKarti: View {
     private var durumRozeti: SKRozet? {
         switch kart.oyuncuDurumu {
         case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"), renk: .rdlSoluk, bicim: .ciplak)
-        case .devam: return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVurgu, bicim: .cerceve, nokta: true)
+        case .devam: return SKRozet(metin: SKTrainOyuncuDurumu.devam.durumSozu ?? "—", renk: .rdlVurgu, bicim: .cerceve, nokta: true)
         case .acik, .kilitli, .bilinmeyen: return nil
         }
     }
+
+    // (TF 2015 T6) Durum sözü ve giriş tuşu `SKTrainOyuncuDurumu.durumSozu` · `.girisTusu` — Train kökü ile TEK kaynak.
 
     /// Kartın süre satırı — ders kartı · oynatıcı · Train kökü bu TEK yoldan (R3 kapanış ZAYIF #1 · P06 kapanış Z1 · P07 K1).
     ///  · Parçalı alım (`yayma`, P06/P14): `7 DAYS · 1 SLICE A DAY` / `7 GÜN · GÜNDE 1 PARÇA` — Server
@@ -157,6 +159,30 @@ extension SKTrainDersTuru {
         case .algi:  return AppLocale.t("sk.train.kart.tur.ALGI", value: "PERCEPTION")
         case .bilgi: return AppLocale.t("sk.train.kart.tur.BILGI", value: "KNOWLEDGE")
         case .bilinmeyen: return "—"
+        }
+    }
+}
+
+// MARK: - Oyuncu durumu sözü (TF 2015 T6 · rol kuralı)
+
+/// Ders kartı (LESSONS) ve Train kökü (Bugünün Dersi) AYNI rolü çizer: dersin oyuncu durumu + derse giriş tuşu. İkisi
+/// ayrı yazılınca açık seferde kart «START/BAŞLAT», kök «CONTINUE/DEVAM» diyordu → tek kaynak. Sözler katalogdan
+/// (yeni söz yok): `daily.return.cta.continue` · `sk.train.eylem.basla` · `sk.train.etiket.sefer` · `sk.train.durum.*`.
+extension SKTrainOyuncuDurumu {
+    /// Giriş tuşu: süren sefer → CONTINUE/DEVAM; öteki her hâl → START/BAŞLAT.
+    var girisTusu: String {
+        self == .devam
+            ? AppLocale.t("daily.return.cta.continue", value: "CONTINUE")
+            : AppLocale.t("sk.train.eylem.basla", value: "START")
+    }
+
+    /// Durum sözü; `kilitli`nin sözü koşul satırıdır (`nil`).
+    var durumSozu: String? {
+        switch self {
+        case .acik:    return AppLocale.t("sk.train.durum.acik", value: "OPEN")
+        case .bitti:   return AppLocale.t("sk.train.durum.bitti", value: "DONE")
+        case .devam:   return AppLocale.t("sk.train.etiket.sefer", value: "CAMPAIGN") + " · " + AppLocale.t("sk.train.durum.acik", value: "OPEN")
+        case .kilitli, .bilinmeyen: return nil
         }
     }
 }
