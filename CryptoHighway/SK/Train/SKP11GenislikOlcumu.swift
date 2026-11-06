@@ -66,7 +66,8 @@ struct SKP11GenislikOlcumu: View {
                 SKP11Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 6, acik: acik, ucretOrani: 0.001,
                               sabitSimdiMs: simdi))))
         }
-        return p
+        // I-P11a kart 2–3 parçaları (mum satırı · önizleme · aynı ücret · bilet): `SKP11aGenislikParcalari`.
+        return p + SKP11aGenislikParcalari.parcalar()
     }
 
     /// `p11-375|<dil>|kesik=n|olcekli=m|yazi=k|` + parça satırları (P10 biçimi). KESİK = gereken ölçek < `asgariOlcek`.

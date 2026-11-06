@@ -27,6 +27,9 @@ bugünkü yasalar önizleme (S-P11-2) bağlanmadan da geçerli olanlardır.
   P12 RİTİM     — önizleme `p11Onizleme(iv:slAtr:)` seçimle, görev kimliği mum + stop (değişince bir istek), yalnız
                   ekranda + önde; açık turda turun kararıyla (bilet donar).
   P13 VOID      — ara hâl 6: son biten tur VOID → `p11.turVoid` (turun sırası).
+  P14 375 PT    — kart 2–3'ün 375 pt ölçümü (`SKP11GenislikOlcumu` › `SKP11aGenislikParcalari`) GERÇEK `static` bileşenleri
+                  (mum satırı · önizleme satırları · aynı ücret · bilet) çizer; fikstür `SKP11aGenislikFiksturu` üretecin
+                  (`sk_p11a_375_fikstur_uret.py`: t9 gerçek ölçüm + Server karne + Server vektörü) çıktısıyla bayt bayt aynı.
   V   VAKUM     — dosya / blok yoksa ÖLÇÜLEMEDİ (2).
 """
 from __future__ import annotations
@@ -52,13 +55,18 @@ def blok(m: str, bas: str, son: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "V")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14", "V")}
     if not KALIP.is_file() or not MODEL.is_file():
         print(f"⚠️ sk_p11_ucret ÖLÇÜLEMEDİ: dosya yok ({KALIP.name} / {MODEL.name})")
         return 2
     k, m = KALIP.read_text(encoding="utf-8"), MODEL.read_text(encoding="utf-8")
     kip = blok(k, "    private var kip: Kip? {", "\n    }\n")
     kart = blok(k, "    private func p11Karti(_ k: P11Kurulum) -> some View {", "\n    }\n")
+    # Mum satırı kartın parçası (375 ölçümü için `static`, I-P11a): kart yasaları ikisini birlikte okur.
+    mum = blok(k, "    static func p11MumSatiri(_ araliklar: [String], secili: String, acik: Bool, sec: @escaping (String) -> Void) -> some View {", "\n    }\n")
+    if "Self.p11MumSatiri(k.araliklar, secili: p11Secim?.iv ?? k.varsayilanIv, acik: !kilitli)" not in kart:
+        mum = ""
+    kart = kart + mum if kart else kart
     ac = blok(k, "    private func p11Ac(_ k: P11Kurulum) async {", "\n    }\n")
     istek = blok(m, "enum SKTrainP11Istek {", "\n}\n")
     for ad, b in (("kip", kip), ("p11Karti", kart), ("p11Ac", ac), ("SKTrainP11Istek", istek)):
@@ -89,7 +97,7 @@ def main() -> int:
         yasa["P1"].append("varsayılan mum `IV` listede değilse listenin ilkine düşmüyor")
 
     # P2 — mum seçici
-    if "SKSegmentSecici(ogeler: k.araliklar.map { .init(deger: $0, ad: Self.p11MumAdi($0)) }" not in kart:
+    if "SKSegmentSecici(ogeler: araliklar.map { .init(deger: $0, ad: Self.p11MumAdi($0)) }" not in kart:
         yasa["P2"].append("mum seçici `IVLER` listesinden (`k.araliklar`) + katalog adından değil")
     if "acik: !kilitli" not in kart or "let kilitli = t != nil || mesgul" not in kart:
         yasa["P2"].append("mum seçici açık turda / meşgulken kilitli değil")
@@ -127,11 +135,11 @@ def main() -> int:
     # P7 — etiketler
     if '.accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum"' not in kart:
         yasa["P7"].append("mum seçicinin VoiceOver adı P11 anahtarından değil")
-    satir = blok(k, "    private var p11OnizlemeSatirlari: some View {", "\n    }\n\n")
-    ucr = blok(k, "    private func p11UcretR(_ oran: Double?) -> some View {", "\n    }\n")
-    bilet = blok(k, "    private func p11Bileti(_ t: SKTrainTurDTO) -> some View {", "\n    }\n\n")
-    tablo = blok(k, "    private var p11AyniUcret: some View {", "\n    }\n\n")
-    kopus = blok(k, "    private func tpSlCanliSonuc(_ g: SKTrainTpSlGorunurDurumu, sembol: String) -> some View {", "\n    }\n\n")
+    satir = blok(k, "    static func p11OnizlemeSatirlari(_ o: SKTrainP11OnizlemeDTO?, ham: SKTrainP11OnizlemeDTO?, hata: SKTrainHatasi?) -> some View {", "\n    }\n\n")
+    ucr = blok(k, "    static func p11UcretR(_ oran: Double?) -> some View {", "\n    }\n")
+    bilet = blok(k, "    static func p11Bileti(_ t: SKTrainTurDTO) -> some View {", "\n    }\n\n")
+    tablo = blok(k, "    static func p11AyniUcret(_ satirlar: [SKTrainP11OnizlemeDTO.AyniUcret]?) -> some View {", "\n    }\n\n")
+    kopus = blok(k, "    static func tpSlCanliSonuc(_ g: SKTrainTpSlGorunurDurumu, sembol: String) -> some View {", "\n    }\n\n")
     dongu = blok(k, "    private func p11OnizlemeDongusu() async {", "\n    }\n\n")
     hal = blok(k, "    private var p11OnizlemeHali: SKP01Sunum.Onizleme {", "\n    }\n")
     void = blok(k, "    private var p11VoidSatiri: some View {", "\n    }\n")
@@ -171,6 +179,8 @@ def main() -> int:
     om = blok(k, "    private static func oranMetni(_ o: Double) -> String {", "\n    }\n")
     if "SKSayi.bps(o * 10_000" not in om:
         yasa["P9"].append("oran → yüzde çevirisi `oranMetni` (bps) değil")
+    if "SKSanalDolar.metin(e.d, dil: dil)" not in satir:
+        yasa["P9"].append("eşik (stop mesafesi $) para biçimiyle değil (fiyat biçimi TR'de `$76,080` basar; pilot «$80,57»)")
     for a in ("Self.oranMetni(a.ucretOrani)", "SKSayi.yuzdeIsaretsiz(a.stopYuzde", "Self.pnl(a.hedefNetP1x, dil)"):
         if a not in tablo:
             yasa["P9"].append(f"«aynı ücret» tablosu `{a}` okumuyor")
@@ -204,13 +214,35 @@ def main() -> int:
     if '"sk.train.p11.turVoid"' not in void or "son.durum == .void" not in void or "son.sira" not in void:
         yasa["P13"].append("ara hâl 6 VOID satırı yok / turun sırasını yazmıyor")
 
-    kirmizi = [f"{a}: {x}" for a in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13") for x in yasa[a]]
+    # P14 — 375 pt ölçümü gerçek bileşenle + üretilmiş fikstürle
+    fik = KOK / "CryptoHighway/SK/Train/SKP11aGenislikFiksturu.swift"
+    par = KOK / "CryptoHighway/SK/Train/SKP11aGenislikParcalari.swift"
+    olc = KOK / "CryptoHighway/SK/Train/SKP11GenislikOlcumu.swift"
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("p11a_375_uretec", GIT_KOK / "tools/numbers/sk_p11a_375_fikstur_uret.py")
+        uretec = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(uretec)
+        beklenen = uretec.swift()
+    except Exception as e:  # noqa: BLE001 — Server vektörü / kaynak yoksa ölçülemedi
+        print(f"⚠️ sk_p11_ucret ÖLÇÜLEMEDİ: 375 fikstür üreteci koşmadı ({e})")
+        return 2
+    if not fik.is_file() or fik.read_text(encoding="utf-8") != beklenen:
+        yasa["P14"].append("SKP11aGenislikFiksturu üretecin çıktısıyla aynı değil (elle düzenleme / bayat kaynak)")
+    pk = par.read_text(encoding="utf-8") if par.is_file() else ""
+    for c in ("K.p11MumSatiri(", "K.p11OnizlemeSatirlari(", "K.p11AyniUcret(", "K.p11Bileti("):
+        if c not in pk:
+            yasa["P14"].append(f"375 parçaları gerçek bileşeni çizmiyor: `{c}` yok")
+    if "SKP11aGenislikParcalari.parcalar()" not in (olc.read_text(encoding="utf-8") if olc.is_file() else ""):
+        yasa["P14"].append("SKP11GenislikOlcumu kart 2–3 parçalarını ölçmüyor")
+
+    kirmizi = [f"{a}: {x}" for a in ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "P12", "P13", "P14") for x in yasa[a]]
     if kirmizi:
         print("🔴 sk_p11_ucret:\n  " + "\n  ".join(kirmizi))
         return 1
     print("✅ sk_p11_ucret: P1 kip P01→P11→P05 sabitlerden · P2 mum IVLER + katalog adı + kilit · P3 stop STOP_* · "
           "P4 gövde {iv, slAtr} tek kurucu · P5 bekleme/defter 0 (I-P11b) · P6 grafik aralığı · P7 etiket · P8 tuş ara hâl 1–3 · "
-          "P9 hesap 0 · P10 BREAK-EVEN 0 · P11 kopuş P01+P11 · P12 ritim · P13 VOID")
+          "P9 hesap 0 · P10 BREAK-EVEN 0 · P11 kopuş P01+P11 · P12 ritim · P13 VOID · P14 375 pt gerçek bileşen + fikstür")
     return 0
 
 

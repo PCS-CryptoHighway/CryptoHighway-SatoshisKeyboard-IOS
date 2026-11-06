@@ -514,40 +514,45 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         let kilitli = t != nil || mesgul
         SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                HStack(spacing: normalizeWidth(8)) {
-                    Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE"))
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                    SKSegmentSecici(ogeler: k.araliklar.map { .init(deger: $0, ad: Self.p11MumAdi($0)) },
-                                    secili: p11Secim?.iv ?? k.varsayilanIv, acik: !kilitli) {
-                        p11Iv = $0
-                        kararHatasi = nil
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))
-                    Spacer(minLength: 0)
-                    Text(verbatim: AppLocale.t("sk.train.p11.tp2r", value: "TP = 2R"))
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
+                Self.p11MumSatiri(k.araliklar, secili: p11Secim?.iv ?? k.varsayilanIv, acik: !kilitli) {
+                    p11Iv = $0
+                    kararHatasi = nil
                 }
                 if let t {
-                    p11Bileti(t)
+                    Self.p11Bileti(t)
                 } else {
                     katSatiri(etiket: AppLocale.t("sk.train.p11.stopMesafesi", value: "STOP DISTANCE"),
                               renk: SKTrainRolSunum.renk(.sl), izgara: k.stop, sira: p11StopSira ?? k.stop.varsayilan,
                               kilitli: kilitli) { p11StopSira = $0 }
-                    p11OnizlemeSatirlari
+                    Self.p11OnizlemeSatirlari(p11Gecerli, ham: p11Onizleme, hata: onizlemeHatasi)
                     p11VoidSatiri
                 }
-                p11AyniUcret
+                Self.p11AyniUcret((surenTur == nil ? p11Gecerli : p11Onizleme)?.ayniUcret)
                 hataSatiri
                 SKP01Tusu(tus: p11Tus, mesgul: mesgul,
                           bekleniyorMetni: AppLocale.t("sk.train.p11.yukleniyor", value: "LOADING")) {
                     Task { await p11Ac(k) }
                 }
             }
+        }
+    }
+
+    /// Mum seçici satırı (kare 2): CANDLE · `IVLER` düğmeleri · TP = 2R. `static` → 375 pt ölçümü aynı bileşeni çizer.
+    static func p11MumSatiri(_ araliklar: [String], secili: String, acik: Bool, sec: @escaping (String) -> Void) -> some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE"))
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            SKSegmentSecici(ogeler: araliklar.map { .init(deger: $0, ad: Self.p11MumAdi($0)) },
+                            secili: secili, acik: acik, sec: sec)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))
+            Spacer(minLength: 0)
+            Text(verbatim: AppLocale.t("sk.train.p11.tp2r", value: "TP = 2R"))
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
         }
     }
 
@@ -559,10 +564,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     }
 
     /// Tur öncesi satırlar (ara hâl 1–3): plan varsa sayılar, yoksa «—»; canlı fiyat yoksa tek OFFLINE satırı.
+    /// `o` = seçimle aynı önizleme (`p11Gecerli`), `ham` = son cevap; `static` → 375 pt ölçümü (`SKP11GenislikOlcumu`)
+    /// aynı bileşeni fikstürle çizer.
     @ViewBuilder
-    private var p11OnizlemeSatirlari: some View {
+    static func p11OnizlemeSatirlari(_ o: SKTrainP11OnizlemeDTO?, ham: SKTrainP11OnizlemeDTO?, hata: SKTrainHatasi?) -> some View {
         let dil = AppLocale.paraDili
-        let o = p11Gecerli
         let p = o?.plan
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             p11UcretR(p?.ucretOrani)
@@ -577,19 +583,20 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esik", value: "NET TP NEEDS STOP ≥"),
                              deger: o?.esik.map { e in
-                                 SKSanalDolar.fiyat(e.d, dil: dil) + (e.x.map { " · " + Self.katMetni($0) } ?? "")
+                                 // Eşik bir FİYAT değil, stop MESAFESİ ($ tutarı): pilot «$80,57» — 2 hane para biçimi.
+                                 SKSanalDolar.metin(e.d, dil: dil) + (e.x.map { " · " + Self.katMetni($0) } ?? "")
                              } ?? "—")
         }
-        if let o = p11Onizleme, o.canli == nil {
+        if let o = ham, o.canli == nil {
             SKYuzeyDurumu(metin: AppLocale.t("sk.train.p11.cevrimdisi", value: "OFFLINE: no live price, START waits."), renk: .rdlZarar)
-        } else if p11Onizleme == nil, let h = onizlemeHatasi {
+        } else if ham == nil, let h = hata {
             SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
         }
     }
 
     /// ÜCRET ÷ R değeri + R'nin ücrete giden payı çubuğu (TP rolü, pilot D5). Genişlik sunucunun oranıdır (gösterim).
     @ViewBuilder
-    private func p11UcretR(_ oran: Double?) -> some View {
+    static func p11UcretR(_ oran: Double?) -> some View {
         SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.ucretR", value: "FEE ÷ R"),
                          deger: oran.map { Self.oranMetni($0) } ?? "—", degerRengi: SKTrainRolSunum.renk(.tp))
         SKOlcekCubugu(oran: oran, rol: .amber, boyut: .orta)
@@ -597,7 +604,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     /// Tur bileti (kare 3): sunucunun `gorunurDurum`u + kararı (`kararGorunur {iv, slAtr}`); bilet donar. BREAK-EVEN yok (Y1).
     @ViewBuilder
-    private func p11Bileti(_ t: SKTrainTurDTO) -> some View {
+    static func p11Bileti(_ t: SKTrainTurDTO) -> some View {
         let dil = AppLocale.paraDili
         let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -633,36 +640,36 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
 
     /// «Aynı ücret, başka stop mesafeleri» (kare 2–3): `AYNI_UCRET` satırları sunucudan; yoksa başlık + «—» (pilot D-F).
     @ViewBuilder
-    private var p11AyniUcret: some View {
+    static func p11AyniUcret(_ satirlar: [SKTrainP11OnizlemeDTO.AyniUcret]?) -> some View {
         let dil = AppLocale.paraDili
-        let satirlar = (surenTur == nil ? p11Gecerli : p11Onizleme)?.ayniUcret
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("sk.train.p11.ayniUcret", value: "Same fee, other stops"))
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
-            Grid(alignment: .leading, horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(2)) {
-                GridRow {
-                    ForEach([AppLocale.t("sk.train.p11.mum", value: "CANDLE"), AppLocale.t("sk.train.p11.sutun.stop", value: "STOP"),
-                             AppLocale.t("sk.train.p11.ucretRKisa", value: "F÷R"), AppLocale.t("sk.train.p11.sutun.tpNet", value: "TP · NET")],
-                            id: \.self) { b in
-                        Text(verbatim: b).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                    ForEach(Array([AppLocale.t("sk.train.p11.mum", value: "CANDLE"), AppLocale.t("sk.train.p11.sutun.stop", value: "STOP"),
+                                   AppLocale.t("sk.train.p11.ucretRKisa", value: "F÷R"), AppLocale.t("sk.train.p11.sutun.tpNet", value: "TP · NET")]
+                                    .enumerated()), id: \.offset) { i, b in
+                        Text(verbatim: b).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().p11AyniUcretSutunu(i)
                     }
                 }
                 if let satirlar {
                     ForEach(Array(satirlar.enumerated()), id: \.offset) { _, a in
-                        GridRow {
-                            Text(verbatim: Self.p11MumAdi(a.iv) + " · " + Self.katMetni(a.slAtr))
-                            Text(verbatim: SKSayi.yuzdeIsaretsiz(a.stopYuzde, dil: dil, hane: 2))
-                            Text(verbatim: Self.oranMetni(a.ucretOrani)).foregroundStyle(SKTrainRolSunum.renk(.tp))
-                            Text(verbatim: Self.pnl(a.hedefNetP1x, dil)).foregroundStyle(SKTrainPara.renk(a.hedefNetP1x))
+                        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                            Text(verbatim: Self.p11MumAdi(a.iv) + " · " + Self.katMetni(a.slAtr)).skTekSatir().p11AyniUcretSutunu(0)
+                            Text(verbatim: SKSayi.yuzdeIsaretsiz(a.stopYuzde, dil: dil, hane: 2)).skTekSatir().p11AyniUcretSutunu(1)
+                            Text(verbatim: Self.oranMetni(a.ucretOrani)).foregroundStyle(SKTrainRolSunum.renk(.tp)).skTekSatir().p11AyniUcretSutunu(2)
+                            Text(verbatim: Self.pnl(a.hedefNetP1x, dil)).foregroundStyle(SKTrainPara.renk(a.hedefNetP1x)).skTekSatir().p11AyniUcretSutunu(3)
                         }
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
-                        .skTekSatir()
+                        // Satır tek VoiceOver öğesi (defter `SKP11DefterSatiri` emsali).
+                        .accessibilityElement(children: .combine)
                     }
                 } else {
-                    GridRow { Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk) }
+                    Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                 }
             }
         }
@@ -987,7 +994,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                         SKTrainCanliSonucSatirlari(acik: g.canli?.acik)
                     }
                 } else {
-                    tpSlCanliSonuc(g, sembol: t.sembol)
+                    Self.tpSlCanliSonuc(g, sembol: t.sembol)
                 }
                 // Blok 534-d1 · D2: bırakınca karar fiyatından lehte hareket, ATR katı (Server `canli.birakSonrasiAtr`,
                 // pilot P05-T030:652 «AFTER YOU LET GO»); grafikteki BIRAK çizgisinin sözü. Taze fiyat yoksa üstte OFFLINE.
@@ -1003,7 +1010,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     /// sinyal istemcinin kendi beslemesi (`SKTerminalBesleme.durum`, P02/P07 rozetinin okuduğu): besleme canlı → ara hâl 5
     /// «Kaçan işlemler kayıttan okunuyor.» (sayısız); besleme canlı değil → OFFLINE + «tur bekler» (ara hâl 3).
     @ViewBuilder
-    private func tpSlCanliSonuc(_ g: SKTrainTpSlGorunurDurumu, sembol: String) -> some View {
+    static func tpSlCanliSonuc(_ g: SKTrainTpSlGorunurDurumu, sembol: String) -> some View {
         if g.canli != nil {
             if g.canli?.acik != nil { SKTrainCanliSonucSatirlari(acik: g.canli?.acik) }
         } else {
@@ -1087,6 +1094,18 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         SKSanalDolar.pnl(Double(sent) / 100, dil: dil)
     }
 
+}
+
+/// «Aynı ücret» tablosunun sütunu — pilot `.kar` `grid-template-columns: 1fr 52px 80px 72px`, sayı sütunları sağa dayalı
+/// (`.r`); pilot gap 10/3 ritim alfabesine 8/2 (`kap_dili` K4). Sabit genişlik (defter `SKP11DefterSatiri` emsali): `Grid`'in deneme önerileri tek satır ölçerini
+/// sahte «kesik»le doldurmaz, sütunlar satırdan satıra hizalı kalır.
+private extension View {
+    func p11AyniUcretSutunu(_ i: Int) -> some View {
+        let w: CGFloat? = [nil, 52, 80, 72][i]
+        let hiza: Alignment = i == 0 ? .leading : .trailing
+        return frame(width: w.map(normalizeWidth), alignment: hiza)
+            .frame(maxWidth: w == nil ? .infinity : nil, alignment: hiza)
+    }
 }
 
 /// Önizleme görevinin kimliği: sefer değişince ya da kapı açılıp kapanınca yeniden kurulur.

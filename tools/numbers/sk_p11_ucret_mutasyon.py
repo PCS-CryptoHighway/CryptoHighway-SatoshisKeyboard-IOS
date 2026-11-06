@@ -34,7 +34,7 @@ MUTANTLAR = [
     ("M9 gövdede tpAtr", MOD, '["iv": .metin(iv), "slAtr": .sayi(slAtr)]', '["iv": .metin(iv), "slAtr": .sayi(slAtr), "tpAtr": .sayi(slAtr * 2)]'),
     ("M10 P11 kartı bekleme satırı çizer", KAL, "                hataSatiri\n                SKP01Tusu(tus: p11Tus", "                p01KarakterSatiri\n                hataSatiri\n                SKP01Tusu(tus: p11Tus"),
     ("M11 grafik turun iv'sini okumaz", KAL, "SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.iv { return", "SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.sembol { return"),
-    ("M12 VoiceOver adı yok", KAL, '                    .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))\n', ""),
+    ("M12 VoiceOver adı yok", KAL, '            .accessibilityLabel(Text(verbatim: AppLocale.t("sk.train.p11.mum", value: "CANDLE")))\n', ""),
     ("M13 tuş önizlemesiz hep açık", KAL, "private var p11Tus: SKP01Sunum.Tus { tpSlTus(p11OnizlemeHali) }", "private var p11Tus: SKP01Sunum.Tus { tpSlTus(.canli) }"),
     ("M14 P11 ÜCRET ÷ R çubuğu yok", KAL, "        SKOlcekCubugu(oran: oran, rol: .amber, boyut: .orta)\n", ""),
     # ── I-P11a kalan: ara hâller · veri · Y1 · kopuş · ritim · VOID ──
@@ -52,6 +52,10 @@ MUTANTLAR = [
     ("M26 VOID satırı yok", KAL, "           son.durum == .void {", "           son.durum == .bilinmeyen {"),
     ("M27 tablo hedef net okumaz", KAL, "Text(verbatim: Self.pnl(a.hedefNetP1x, dil)).foregroundStyle(SKTrainPara.renk(a.hedefNetP1x))", 'Text(verbatim: "—").foregroundStyle(SKTrainPara.renk(a.hedefNetP1x))'),
     ("M28 eşik satırı yok", KAL, '            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esik"', '            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esikX"'),
+    ("M30 375 fikstürü elle düzenlenir", "CryptoHighway/SK/Train/SKP11aGenislikFiksturu.swift", '"karar":{"iv":"1m","slAtr":0.5}', '"karar":{"iv":"1m","slAtr":3}'),
+    ("M31 375 bileti gerçek bileşen değil", "CryptoHighway/SK/Train/SKP11aGenislikParcalari.swift", "AnyView(K.p11Bileti(t))", "AnyView(Text(verbatim: t.id))"),
+    ("M32 375 ölçümü kart parçalarını atlar", "CryptoHighway/SK/Train/SKP11GenislikOlcumu.swift", "return p + SKP11aGenislikParcalari.parcalar()", "return p"),
+    ("M33 eşik fiyat biçimiyle", KAL, "SKSanalDolar.metin(e.d, dil: dil)", "SKSanalDolar.fiyat(e.d, dil: dil)"),
 ]
 
 
