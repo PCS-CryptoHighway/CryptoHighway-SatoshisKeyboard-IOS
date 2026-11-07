@@ -27,8 +27,16 @@ DS = "CryptoHighway/SK/Train/SKDefterSunum.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
+DK = "CryptoHighway/SK/Train/SKDersKarti.swift"
 
 MUTANTLAR = [
+    # ── X20 · ders kartı akış kapsam satırı ──
+    ("X20-1 satır kalıp adından çizilir", DK, "guard let hal = SKTrainKartKapsamHali.hal(kart.akisKapsam) else { return nil }",
+     "guard kart.kalip == .sikisma, let hal = SKTrainKartKapsamHali.hal(kart.akisKapsam) else { return nil }"),
+    ("X20-2 okunamadı «—» yerine TAM", DK, 'case .okunamadi: deger = "—"', 'case .okunamadi: deger = AppLocale.t("sk.train.p15.kapsam.tam", value: "FULL · FLOOR")'),
+    ("X20-3 satır kartta çizilmez", DK, "if let a = Self.akisKapsamSatiri(kart) {", "if false, let a = Self.akisKapsamSatiri(kart) {"),
+    ("X20-4 değer rengi metin (pilot soluk)", DK, "SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlSoluk)", "SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlMetin)"),
+    ("X20-5 etiket anahtarı TR'de yok", TR, '"sk.train.kart.akisKapsam" = "ÖLÇÜM";\n', ""),
     # ── kare 4 tabloları ──
     ("M1 akış sayımı 0 iken «0» basılır", K15, "guard let say = k.map({ sayim($0.akis, s) }), say.n > 0 else",
      "guard let say = k.map({ sayim($0.akis, s) }), say.n >= 0 else"),

@@ -297,6 +297,27 @@ def davranis(yasa: dict[str, list[str]], k15: str, en: dict[str, str]) -> int:
     return vaka
 
 
+def kart_kapsam(yasa: dict[str, list[str]]) -> None:
+    """X20 · S-P15-K: ders kartının akış kapsam satırı yalnız Server `akisKapsam`ından (kalıp adı / ders kimliği değil),
+    «—» okunamadı, iki değer + etiket katalog sözüyle, değer `rdlSoluk` (pilot `dd.soluk`), satır kartta çizilir."""
+    dk = yorumsuz(oku(TRAIN / "SKDersKarti.swift", yasa))
+    fn = re.search(r"static func akisKapsamSatiri\(_ kart: SKTrainDersKartiDTO\) -> \(etiket: String, deger: String\)\? \{(.*?)\n    \}", dk, re.S)
+    fs = fn.group(1) if fn else ""
+    if not fn or "guard let hal = SKTrainKartKapsamHali.hal(kart.akisKapsam) else { return nil }" not in fs \
+            or 'case .okunamadi: deger = "—"' not in fs or '"sk.train.p15.kapsam.tam"' not in fs or '"sk.train.p15.kapsam.kismi"' not in fs \
+            or '"sk.train.kart.akisKapsam"' not in fs or re.search(r"kart\.id|kart\.kalip|\"P15\"|\.sikisma", fs):
+        yasa["K"].append("SKDersKarti.akisKapsamSatiri Server `akisKapsam` hâlinden + «—» + üç katalog sözüyle değil (ya da kalıba/kimliğe bakıyor)")
+    if "if let a = Self.akisKapsamSatiri(kart) {\n                SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlSoluk)" not in dk:
+        yasa["K"].append("ders kartı akış kapsam satırını çizmiyor ya da değer rengi pilotun `dd.soluk`u değil")
+    mo = yorumsuz(oku(MODELLER, yasa))
+    if "guard let o = k.olcum else { return .okunamadi }" not in mo or "return o.tam ? .tam : .kismi" not in mo or "guard let k else { return nil }" not in mo:
+        yasa["K"].append("SKTrainKartKapsamHali.hal alan yok → nil · olcum null → okunamadı · tam/kısmi değil")
+    en, tr = strings(STRINGS["en"]), strings(STRINGS["tr"])
+    for k in ("sk.train.kart.akisKapsam", "sk.train.p15.kapsam.tam", "sk.train.p15.kapsam.kismi"):
+        if k not in en or k not in tr:
+            yasa["S"].append(f"`{k}` EN/TR kataloğunda yok")
+
+
 def kablo(yasa: dict[str, list[str]], k15: str) -> None:
     kk = yorumsuz(oku(KALIP_KARNE, yasa))
     if not re.search(r'case "P15":\s*SKP15Karnesi\(karne: karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: p15VoidSebepleri\)', kk):
@@ -421,6 +442,7 @@ def main() -> int:
     vaka = davranis(yasa, k15, en) if (k15 and en) else 0
     if k15:
         kablo(yasa, k15)
+        kart_kapsam(yasa)
     n = sozluk(yasa, k15, kok)
     sunucu(yasa, kok)
     if yasa["V1"]:

@@ -60,6 +60,11 @@ struct SKDersKarti: View {
             if let a = Self.aynaYeriSatiri(kart) {
                 SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlMetin)
             }
+            // X20 · S-P15-K (P15-PLAN §2 kare 1 · pilot P15-T099 :88/:697): canlı akış kapsam satırı «MEASURED · FULL · FLOOR».
+            // Varlığı Server'ın `akisKapsam`ından (kalıp adından DEĞİL); değer pilotta `dd.soluk`.
+            if let a = Self.akisKapsamSatiri(kart) {
+                SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlSoluk)
+            }
             // I-P09c d2: rozet (AÇIK · BİTTİ) varken tuş KENDİ satırında — `.fixedSize` mini/393'te 13–20 pt taşıyordu; metin
             // kısalmaz, yerleşim açılır. Tanınmayan kalıpta tuş tam genişlik, sözü «uygulamayı güncelle», kapalı.
             if let durum = durumRozeti {
@@ -121,6 +126,20 @@ struct SKDersKarti: View {
         guard kart.aynaYeri == "ilerleme" else { return nil }
         return (AppLocale.t("sk.train.kart.aynaYeri", value: "MIRROR IN"),
                 AppLocale.t("sk.train.kart.aynaYeri.deger", value: "TRAIN › PROGRESS"))
+    }
+
+    /// Kartın akış kapsam satırı (X20 · S-P15-K): Server `akisKapsam` yok/null → satır yok · `{olcum: null}` → «—» ·
+    /// `tam` → `sk.train.p15.kapsam.tam` «FULL · FLOOR» · değilse `.kismi` «PART · FLOOR»; etiket `sk.train.kart.akisKapsam`
+    /// «MEASURED / ÖLÇÜM» (Server X20b, Onay 241).
+    static func akisKapsamSatiri(_ kart: SKTrainDersKartiDTO) -> (etiket: String, deger: String)? {
+        guard let hal = SKTrainKartKapsamHali.hal(kart.akisKapsam) else { return nil }
+        let deger: String
+        switch hal {
+        case .okunamadi: deger = "—"
+        case .tam: deger = AppLocale.t("sk.train.p15.kapsam.tam", value: "FULL · FLOOR")
+        case .kismi: deger = AppLocale.t("sk.train.p15.kapsam.kismi", value: "PART · FLOOR")
+        }
+        return (AppLocale.t("sk.train.kart.akisKapsam", value: "MEASURED"), deger)
     }
 
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
