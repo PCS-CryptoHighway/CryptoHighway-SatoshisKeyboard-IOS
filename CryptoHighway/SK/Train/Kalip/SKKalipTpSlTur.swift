@@ -1,6 +1,6 @@
 //
 //  SKKalipTpSlTur.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `tp-sl-tur` (P01 · P05 · P11) — TI-3a · I-P11a
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `tp-sl-tur` (P01 · P05 · P11 · P12) — TI-3a · I-P11a · I-P12a
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Server `kalip/tp-sl-tur.ts` üç dersi tek kalıpta yürütür; görünüm dersi
@@ -15,6 +15,11 @@
 //     mumu (`IVLER`, varsayılan `IV`) ve stop mesafesini (ATR katı, ızgara `STOP_*`) seçer; TP = `TP_KAT` × stop
 //     sunucuda, istemci TP göndermez (`SKTrainP11Istek` `{iv, slAtr}`). Ad `TP_SL_*` DEĞİL: eski build P11'i P01
 //     kipiyle çizmesin (KARAR 149, nöbet `sk_tpsl_kip_yok_p11`). Bekleme satırı ve tur defteri bu kipte YOK (I-P11b).
+//   · P12 (sabit `SL_ATR` > 0 ∧ `TP_KAT` > 0 ∧ `ELLE_KAPANIS` == 1 ve öteki kiplerin AYIRT EDİCİ adları YOK; P12-PLAN §3
+//     «iOS kip koşulu», d1 E4) — oyuncu turu AÇAR, seçim yok (`{}`; stop 1 ATR, TP 2R sunucuda). Açık turda tek karar
+//     ŞİMDİ KAPAT (`POST /tur/:id/karar {islem:'kapat'}`; Server kendi saatiyle `kapatIstegiMs` yazar, dolum istekten sonraki
+//     ilk işlemden ≈ 6 sn) ya da TUT (istek YOK; aynı bileşen, aynı kilit — pilot D5-b). Parçalar `SKP12Parcalari`; defter ve
+//     ayna I-P12b'nin (`SKP12Karnesi`). 409 ROUND_CLOSED = yenileme sinyali (satır yok), 409 MARKET_OFFLINE = ara hâl 3.
 //   · P05 (sabit `FLAG_MS`) — turu SUNUCU açar (canlı işaret, BEKLIYOR);
 //     oyuncunun tek kararı pencere içinde `{secim: "gir" | "birak"}`
 //     (`POST /tur/:id/karar`). Pencere sonu = `gorunurDurum.pencereBitisMs`
@@ -77,6 +82,10 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     @State private var p11StopSira: Int?
     /// P11 önizlemesi (S-P11-2) — `nil` = henüz gelmedi ya da düştü. Hata `onizlemeHatasi`nda (iki kip aynı anda yok).
     @State private var p11Onizleme: SKTrainP11OnizlemeDTO?
+    /// P12 önizlemesi (S-P12-2) — `nil` = henüz gelmedi ya da düştü. Hata `onizlemeHatasi`nda (kipler ayrık).
+    @State private var p12Onizleme: SKTrainP12OnizlemeDTO?
+    /// Son ŞİMDİ KAPAT'a 409 MARKET_OFFLINE geldi; sunucudan YENİ canlı fiyat gelene dek ara hâl 3 (`SKP12Sunum.acikHal`).
+    @State private var p12OfflineCevap = false
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
     /// P01 önizlemesi (Server 528) — `nil` = henüz gelmedi ya da düştü.
@@ -98,6 +107,10 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             if case .p01? = kip {
                 p01CanliFiyat
             }
+            // P12 kare 2 `px2`: aynı büyük fiyat (tek bileşen; kaynak süren tur ya da kipin önizlemesi — kipler ayrık).
+            if case .p12? = kip {
+                p01CanliFiyat
+            }
             if let s = grafikSembolu {
                 SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: grafikAraligi, cizgiler: cizgiler,
                                dikeyler: p05Dikeyleri)
@@ -112,6 +125,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 #endif
             case .p11(let kurulum):
                 p11Karti(kurulum)
+            case .p12:
+                p12Karti
             case .p05:
                 #if DEBUG
                 if SKP05Onizleme.acik { SKP05Onizleme() } else { p05Karti }
@@ -127,10 +142,14 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             p11Iv = nil
             p11StopSira = nil
             p11Onizleme = nil
+            p12Onizleme = nil
+            p12OfflineCevap = false
             kararHatasi = nil
             onizleme = nil
             onizlemeHatasi = nil
         }
+        .onChange(of: p12CanliAni) { _, _ in p12OfflineCevap = false }
+        .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: p12OnizlemeEtkin)) { await p12OnizlemeDongusu() }
         .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: onizlemeEtkin)) { await onizlemeDongusu() }
         .task(id: P11OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: p11OnizlemeEtkin, iv: p11Secim?.iv, slAtr: p11Secim?.slAtr)) {
             await p11OnizlemeDongusu()
@@ -213,6 +232,8 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         case p01(Izgara)
         /// P11: stop ızgarası (`STOP_*`) + mum listesi (`IVLER`) + varsayılan mum (`IV`) + TP katı (`TP_KAT`, yalnız etiket).
         case p11(P11Kurulum)
+        /// P12: seçim yok (stop `SL_ATR`, TP `TP_KAT` sunucuda); kip yalnız işaret.
+        case p12
         case p05
     }
 
@@ -252,6 +273,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             guard !d.isEmpty, let iv else { return nil }
             return .p11(P11Kurulum(stop: Izgara(degerler: d, varsayilan: i, adim: adim), araliklar: a, varsayilanIv: iv, tpKat: tpKat))
         }
+        if Self.p12Kipi(s) { return .p12 }
         if s["FLAG_MS"]?.deger.sayi != nil { return .p05 }
         return nil
     }
@@ -296,6 +318,16 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             return c.map(R.fiyatCizgisi)
         }
+        if case .p12? = kip {
+            // P12 tur öncesi: önizlemenin canlı fiyatı + planın TP/SL'si (sunucunun sayıları; seçim yok).
+            guard let o = p12Onizleme else { return [] }
+            if let f = o.canli?.fiyat { c.append(R.seviyeCizgisi(.giris, f)) }
+            if let p = o.plan {
+                c.append(R.seviyeCizgisi(.tp, p.tp))
+                c.append(R.seviyeCizgisi(.sl, p.sl))
+            }
+            return c.map(R.fiyatCizgisi)
+        }
         guard case .p01(let izgara)? = kip, let o = onizleme else { return [] }
         if let f = o.canli?.fiyat {
             c.append(R.seviyeCizgisi(.giris, f))
@@ -319,9 +351,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet) {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 // Brif 547 · 1.1: sefer izi (sunucunun hedefTur'u kadar daire).
-                if !p01Izi.isEmpty {
-                    SKP01TurIzi(izler: p01Izi)
-                }
+                turIziSatiri
                 if let t = surenTur {
                     acikTurSatirlari(t)
                     if let b = p01Bileti { SKP01BiletCubugu(bilet: b) }
@@ -345,6 +375,14 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     }
 
     // MARK: - P01 · görsel çekirdek (Brif 547 · `SKP01Parcalari`)
+
+    /// Sefer izi — ekranın TEK kurulumu (547 iniş D1: tek nabız); P01 ve P12 kartı bunu çağırır (kipler ayrık).
+    @ViewBuilder
+    private var turIziSatiri: some View {
+        if !p01Izi.isEmpty {
+            SKP01TurIzi(izler: p01Izi)
+        }
+    }
 
     /// 1.1 · kapanan turların sunucu netleri sırayla (yalnız KAPANDI; VOID izde yok) + süren tur.
     private var p01Izi: [SKP01Sunum.Iz] {
@@ -406,7 +444,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     /// tur öncesi önizlemenin `canli.fiyat`ı. Taze fiyat yoksa «—» soluk (OFFLINE uydurma sayı yok).
     private var p01CanliFiyat: some View {
         let f = surenTur.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.canli?.fiyat }
-            ?? (surenTur == nil ? onizleme?.canli?.fiyat : nil)
+            ?? (surenTur == nil ? onizleme?.canli?.fiyat ?? p12Onizleme?.canli?.fiyat : nil)
         return Text(verbatim: f.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—")
             .rdlYazi(.buyukDeger)
             .monospacedDigit()
@@ -757,6 +795,198 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         guard !mesgul, surenTur == nil, let s = p11Secim else { return }
         mesgul = true
         kararHatasi = await baglam.turAc(SKTrainP11Istek.turKarari(iv: s.iv, slAtr: s.slAtr))
+        mesgul = false
+    }
+
+    // MARK: - P12 · elle kapatma (I-P12a · kare 2–3)
+
+    /// d1 E4 · `.p12` = `SL_ATR > 0 ∧ TP_KAT > 0 ∧ ELLE_KAPANIS == 1` ve öteki kiplerin AYIRT EDİCİ adlarından hiçbiri yok
+    /// (`TP_KAT` ortak, listeye girmez). P01/P11/P05 dalları bu koşula dokunmaz; sıra p01 → p11 → p12 → p05 → nil.
+    static let p12YasakAdlar = ["TP_SL_MIN", "TP_SL_MAX", "TP_SL_ADIM", "TP_SL_VARSAYILAN", "FLAG_MS",
+                                "STOP_MIN", "STOP_MAX", "STOP_ADIM", "STOP_VARSAYILAN", "IVLER"]
+
+    static func p12Kipi(_ s: [String: SKTrainDersSabitiDTO]) -> Bool {
+        guard let sl = s["SL_ATR"]?.deger.sayi, sl > 0, let tp = s["TP_KAT"]?.deger.sayi, tp > 0,
+              s["ELLE_KAPANIS"]?.deger.sayi == 1 else { return false }
+        return !p12YasakAdlar.contains { s[$0] != nil }
+    }
+
+    /// Kare 2 + 3 (P12-PLAN §2): sefer izi · tur öncesi TP/SL kartı (önizleme) ya da açık turun bileti + CANLI SONUÇ ·
+    /// son tur satırı · START · ŞİMDİ KAPAT / TUT · «Son tur, sonrası». Defter ve ayna ÇİZİLMEZ (tek sahip I-P12b).
+    @ViewBuilder
+    private var p12Karti: some View {
+        let t = surenTur
+        SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: p12Rozet) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                turIziSatiri
+                if let t {
+                    let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum)
+                    p12AcikHalOkuyucu(t, g) { hal in
+                        SKP12Bileti(gorunur: g, dolum: t.dolumlar.first, hal: hal)
+                        hataSatiri
+                        SKP01Tusu(tus: p12Tus, mesgul: mesgul) {}
+                        SKP12KararCifti(acik: SKP12Sunum.ciftAcik(acikTur: true, hal: hal, mesgul: mesgul),
+                                        kapat: { Task { await p12Kapat(t) } },
+                                        tut: { SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi) })
+                    }
+                } else {
+                    SKP12OnizlemeSatirlari(onizleme: p12Onizleme, fee: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                                           atrN: baglam.ders.sabitler["ATRN"]?.deger.sayi)
+                    p12OnizlemeDurumu
+                    p12SonucSatiri
+                    hataSatiri
+                    SKP01Tusu(tus: p12Tus, mesgul: mesgul,
+                              bekleniyorMetni: AppLocale.t("sk.train.p12.yukleniyor", value: "LOADING")) {
+                        Task { await p12Ac() }
+                    }
+                }
+            }
+        }
+        SKYuzeyKarti {
+            SKP12SonTurKarti(son: p12SonTur)
+        }
+    }
+
+    /// Açık turun hâli: sunucunun canlısı varsa doğrudan; yoksa istemcinin beslemesi ayırır (P11 d2 Koşul 2 — ara hâl 5 / 3).
+    @ViewBuilder
+    private func p12AcikHalOkuyucu<I: View>(_ t: SKTrainTurDTO, _ g: SKTrainTpSlGorunurDurumu?,
+                                           @ViewBuilder _ icerik: @escaping (SKP12Sunum.AcikHal) -> I) -> some View {
+        if g?.canli != nil || p12OfflineCevap {
+            icerik(SKP12Sunum.acikHal(kapatIstegiMs: g?.kapatIstegiMs, canliVar: g?.canli != nil, beslemeCanli: false,
+                                      offlineCevap: p12OfflineCevap))
+        } else {
+            SKTerminalBeslemeOkuyucu(sembol: SKTerminalBeslemeSaati.temizle(t.sembol)) { d, _, _ in
+                icerik(SKP12Sunum.acikHal(kapatIstegiMs: g?.kapatIstegiMs, canliVar: false, beslemeCanli: d == .canli,
+                                          offlineCevap: false))
+            }
+        }
+    }
+
+    /// Rozet: açık tur AÇIK (veri) · istek gönderildi KAPANIYOR (amber; pilot yol satırı).
+    private var p12Rozet: SKRozet? {
+        guard baglam.sefer.durum == .acik, let t = surenTur else { return nil }
+        return SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.kapatIstegiMs != nil
+            ? SKRozet(metin: AppLocale.t("sk.train.p12.yol.kapaniyor", value: "CLOSING"), renk: .rdlAmber, nokta: true)
+            : SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
+    }
+
+    /// Süren turun son canlı anı — değişince 409 MARKET_OFFLINE'ın ara hâl 3'ü kalkar (yeni taze fiyat geldi).
+    private var p12CanliAni: Double? {
+        surenTur.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.canli?.zamanMs }
+    }
+
+    /// Tur öncesi dürüst durum satırı: canlı yok → OFFLINE (ara hâl 3) · ATR yok → yükleniyor (ara hâl 2; tuş LOADING) ·
+    /// plan var → «BAŞLAT turu canlı fiyattan açar.» · cevap yok → hata satırı (P01 tablosu).
+    @ViewBuilder
+    private var p12OnizlemeDurumu: some View {
+        if let o = p12Onizleme {
+            if o.canli == nil {
+                SKYuzeyDurumu(metin: SKTrainHatasi.fiyatYok.metin, renk: .rdlZarar)
+            } else if o.plan != nil {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.train.p12.baslatNotu", value: "START opens the round at the live price."))
+            }
+        } else if let h = onizlemeHatasi {
+            SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
+        }
+    }
+
+    /// Son biten tur (pilot `son2` + kare 3 `tk = S.last`): VOID → Onay 128 baytı (ara hâl 7; sıra = kapanan + 1, VOID sıra
+    /// harcamaz, pilot `i`) · KAPANDI → son turun bileti (`SKP12KapananBilet`: yol · TUTMA · NET · «… fiyatından kapandı»; pilotun
+    /// `son2` satırının bütün alanları biletin içinde) · sefer doldu → «Defterin doldu…».
+    @ViewBuilder
+    private var p12SonucSatiri: some View {
+        let biten = baglam.sefer.turlar.filter { $0.kalip == .tpSlTur && $0.durum.bittiMi }.sorted { $0.sira < $1.sira }
+        let kapanan = biten.filter { $0.durum == .kapandi }
+        if let son = biten.last, son.durum == .void {
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p12.turVoid", SKP12Bicim.sira(kapanan.count + 1)), renk: .rdlVurgu)
+        } else if let son = kapanan.last, let s = son.sonuc, let net = son.netP1x {
+            SKP12KapananBilet(sonuc: s, netP1x: net, dolum: son.dolumlar.first)
+        }
+        if let h = baglam.sefer.hedefTur, baglam.sefer.bitenTur >= h {
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p12.defterDolu", value: "Your ledger is full. Read it before the next campaign."))
+        }
+    }
+
+    /// «Son tur, sonrası»: karnenin `sonTur`u (son elle kapanan tur; I-P12b'nin karnesi tek kaynak) + o turun `sonuc.t1`i.
+    private var p12SonTur: SKP12Sunum.SonTur {
+        let k = (baglam.sefer.karne ?? baglam.sefer.araKarne)?["sonTur"]
+        let t1 = baglam.sefer.turlar
+            .filter { $0.kalip == .tpSlTur && $0.durum == .kapandi && $0.sonuc?["res"]?.metinDegeri == "HAND" }
+            .max { $0.sira < $1.sira }?.sonuc?["t1"]?.sayi
+        return SKP12Sunum.sonTur(i: k?["i"].sayi, res: k?["res"].metinDegeri, cikis: k?["cikis"].sayi, tp: k?["tp"].sayi,
+                                 sl: k?["sl"].sayi, sonra: k?["sonra"].metinDegeri, sonraMs: k?["sonraMs"].sayi, t1Ms: t1)
+    }
+
+    /// Önizlemenin hâli → P01 tuş tablosu: canlı yok → OFFLINE (ara hâl 3) · ATR/plan yok → LOADING (ara hâl 2).
+    private var p12OnizlemeHali: SKP01Sunum.Onizleme {
+        if let o = p12Onizleme { return o.canli == nil ? .fiyatYok : (o.atr == nil || o.plan == nil ? .bekleniyor : .canli) }
+        return onizlemeHataHali
+    }
+
+    private var p12Tus: SKP01Sunum.Tus { tpSlTus(p12OnizlemeHali) }
+
+    /// Önizleme sorulabilir mi: P12 · süren tur yok · sefer açık · ekranda · önde (açık turda sayılar `gorunurDurum`dan).
+    private var p12OnizlemeEtkin: Bool {
+        guard case .p12? = kip, surenTur == nil, baglam.sefer.durum == .acik else { return false }
+        return gorunur && onde
+    }
+
+    /// P01 ritmi aynen (5 sn; 429 tek satır; hata seyrelir; kalıcı hatada biter) — yeni ritim yok (§3 ders 8).
+    private func p12OnizlemeDongusu() async {
+        var deneme = 0
+        while !Task.isCancelled, p12OnizlemeEtkin {
+            guard SKTrainServisi.istenebilir else {
+                p12Onizleme = nil
+                onizlemeHatasi = SKM3Istemci.oturumsuz ? .hesapGerekli : .ulasilamadi
+                return
+            }
+            do {
+                let o = try await SKTrainServisi.ortak.p12Onizleme(seferId: baglam.sefer.id)
+                if Task.isCancelled { return }
+                p12Onizleme = o
+                onizlemeHatasi = nil
+                deneme = 0
+            } catch {
+                if Task.isCancelled { return }
+                let h = SKTrainHatasi.sinifla(error)
+                onizlemeHatasi = h
+                switch h {
+                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali:
+                    p12Onizleme = nil
+                    return
+                case .sinirli: deneme = 0
+                default:
+                    // Düşen önizlemenin eski fiyatı ekranda kalmaz (bayat çizgi yok).
+                    p12Onizleme = nil
+                    deneme += 1
+                }
+            }
+            let bekle = deneme == 0 ? Self.onizlemeAraligi : max(Self.onizlemeAraligi, IstekGeriCekilme.gecikme(
+                deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
+            try? await Task.sleep(for: .seconds(bekle))
+        }
+    }
+
+    private func p12Ac() async {
+        guard !mesgul, surenTur == nil else { return }
+        mesgul = true
+        kararHatasi = await baglam.turAc(SKTrainP12Istek.turKarari)
+        mesgul = false
+    }
+
+    /// ŞİMDİ KAPAT: tek dokunuşa tek istek (meşgulken çift kilitli). Cevap: kabul → ara hâl 6 (oynatıcı seferi yeniden okur) ·
+    /// 409 ROUND_CLOSED → satır YOK, yenileme sinyali (d1 K10) · 409 MARKET_OFFLINE → ara hâl 3 · öteki → hata satırı.
+    private func p12Kapat(_ t: SKTrainTurDTO) async {
+        guard !mesgul else { return }
+        mesgul = true
+        let h = await baglam.kararVer(t.id, SKTrainP12Istek.kapatKarari)
+        switch SKP12Sunum.kararCevabi(turKapali: h == .turKapali, fiyatYok: h == .fiyatYok, hataVar: h != nil) {
+        case .kabul, .yenile: kararHatasi = nil
+        case .cevrimdisi:
+            kararHatasi = nil
+            p12OfflineCevap = true
+        case .hata: kararHatasi = h
+        }
         mesgul = false
     }
 

@@ -596,7 +596,7 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
             return False, "P11 probe iOS isteklerini yazmadı: " + k11.stdout[-200:]
         kz11 = subprocess.run([str(tsx), str(P11_ZOD), str(sunucu), str(P11_FIKSTUR), str(istek11)],
                               capture_output=True, text=True, timeout=120, cwd=str(sunucu))
-        # I-P12a-1 · P12: aynı düzen (istek kurucu yok; fikstür Server Zod'una).
+        # I-P12a-1 · P12: aynı düzen; I-P12a: prob iOS isteklerini (`SKTrainP12Istek`) yazar, fikstür + istekler Server Zod'una.
         if not P12_PROBE.is_file() or not P12_FIKSTUR.is_file() or not P12_ZOD.is_file():
             return None, "P12 probe / fikstür / sözleşme betiği bulunamadı"
         p12 = Path(d) / "p12"
@@ -605,8 +605,11 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
         if derle.returncode != 0:
             hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
             return False, "P12 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
-        k12 = subprocess.run([str(p12), str(P12_FIKSTUR)], capture_output=True, text=True, timeout=60)
-        kz12 = subprocess.run([str(tsx), str(P12_ZOD), str(sunucu), str(P12_FIKSTUR)],
+        istek12 = Path(d) / "p12-istekler.json"
+        k12 = subprocess.run([str(p12), str(P12_FIKSTUR), str(istek12)], capture_output=True, text=True, timeout=60)
+        if not istek12.is_file():
+            return False, "P12 probe iOS isteklerini yazmadı: " + k12.stdout[-200:]
+        kz12 = subprocess.run([str(tsx), str(P12_ZOD), str(sunucu), str(P12_FIKSTUR), str(istek12)],
                               capture_output=True, text=True, timeout=120, cwd=str(sunucu))
         # I-P15a-1 · P15: P11 düzeni (prob karar gövdelerini yazar; fikstür + gövdeler Server Zod'una).
         if not P15_PROBE.is_file() or not P15_FIKSTUR.is_file() or not P15_ZOD.is_file():
@@ -648,11 +651,11 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
         dusen = [l.strip() for l in kz11.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P11 sözleşme probu Server Zod'undan geçmedi (çıkış {kz11.returncode}): " + ("; ".join(dusen[:3]) or (kz11.stdout + kz11.stderr)[-300:])
     m12 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k12.stdout)
-    if k12.returncode != 0 or not m12 or m12.group(2) != "0" or int(m12.group(1)) < 18:
+    if k12.returncode != 0 or not m12 or m12.group(2) != "0" or int(m12.group(1)) < 36:
         dusen = [l.strip() for l in k12.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P12 fikstürü düştü (çıkış {k12.returncode}): " + ("; ".join(dusen[:3]) or k12.stdout[-200:])
     mz12 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz12.stdout)
-    if kz12.returncode != 0 or not mz12 or mz12.group(2) != "0" or int(mz12.group(1)) < 6:
+    if kz12.returncode != 0 or not mz12 or mz12.group(2) != "0" or int(mz12.group(1)) < 15:
         dusen = [l.strip() for l in kz12.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P12 sözleşme probu Server Zod'undan geçmedi (çıkış {kz12.returncode}): " + ("; ".join(dusen[:3]) or (kz12.stdout + kz12.stderr)[-300:])
     m15 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k15.stdout)
@@ -999,7 +1002,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("AuthStateDidChange", ".AuthStateDidChange" in oyn),
         ("yükleme uid'ye bağlı", ".task(id: uid) { await durum.yukle() }" in oyn),
         ("tp-sl tek isteği önizleme", tps != "" and set(re.findall(r"SKTrainServisi\.\w+(?:\.\w+)?", tps))
-            <= {"SKTrainServisi.ortak.onizleme", "SKTrainServisi.ortak.p11Onizleme", "SKTrainServisi.istenebilir"}),
+            <= {"SKTrainServisi.ortak.onizleme", "SKTrainServisi.ortak.p11Onizleme", "SKTrainServisi.ortak.p12Onizleme",
+                "SKTrainServisi.istenebilir"}),
         ("P01 gövdesi tpAtr/slAtr", '"tpAtr": .sayi(' in tps and '"slAtr": .sayi(' in tps and not re.search(r'"atr"\s*:', tps)),
         ("sefer değişince seçim düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*tpSira = nil[^}]*slSira = nil", tps)),
     ):
@@ -1065,7 +1069,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("429 → tek satır, sıradaki tik", "case .sinirli: deneme = 0" in dongu
             and "case .sinirli: return .sinirli" in govde(tps, "private func onizlemeYukle(")
             and "case (429, _): return .sinirli" in servis_k),
-        ("geri sayım sunucudan", "flagT" not in tps and tps.count("FLAG_MS") == 1 and ".pencereBitisMs)" in tps and ".bitisMs)" in tps),
+        # I-P12a: P12 kip koşulunun yasak ad listesi (`p12YasakAdlar`, d1 E4) `FLAG_MS`i yalnız YOKLUĞU için anar — sayım dışı.
+        ("geri sayım sunucudan", "flagT" not in tps and re.sub(r"static let p12YasakAdlar = \[[^\]]*\]", "", tps).count("FLAG_MS") == 1 and ".pencereBitisMs)" in tps and ".bitisMs)" in tps),
     ):
         if not kosul:
             h.append(f"T14 TP/SL ÇİZGİ: {ad} yok")
@@ -1576,7 +1581,12 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             # I-P12b (P12-PLAN §3 karne): defter TUTMA (`turlar[].sureS`, sn) · ayna `hw`/`hl` (ms) · açık tur (sn, P11 kuralı).
             ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(min($0, azamiSure)))", "s"),
             ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(min(max(ms, 0) / 1000, azamiSure)))", "ms"),
-            ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs)))", "s"))
+            ("SKP12Karnesi.swift", "SKM3Bicim.gecen(TimeInterval(gecenSaniye(girisMs: $0, simdiMs: simdiMs)))", "s"),
+            # I-P12a (P12-PLAN §2 kare 2–3): bilet TUTMA (sn, P01 tuşu kuralı) · «sonra» süresi (sn, saf katman iki sunucu
+            # anının farkını aşağı çevirir) · kapanan bilet TUTMA (`sonuc.sureS`, sn; P01 defter alanı).
+            ("SKP12Parcalari.swift", "SKM3Bicim.gecen(TimeInterval(SKP01Sunum.gecenSaniye(girisMs:girisMs,simdiMs:simdiMs)))", "s"),
+            ("SKP12Parcalari.swift", "SKM3Bicim.gecen(TimeInterval($0))", "s"),
+            ("SKP12Parcalari.swift", "sureS.map(SKM3Bicim.gecen)", "s"))
     birim_kaniti = bool(re.search(r"\bROUND_MS:\s*\{", tpsl_ts) and re.search(r"\bFLAG_MS:\s*\{", tpsl_ts)
                         and re.search(r"delayS:\s*\(iz\.decT - isaret\.flagT\) / 1000", tpsl_ts)
                         and re.search(r"sureS:\s*\(c\.zamanMs - d\.girisMs\) / 1000", tpsl_ts)

@@ -4,7 +4,9 @@
 //  kesilen `SKTrainHatasi` + aşağıdaki dar taklitler swiftc'e verilir ve GERÇEKTEN koşar. Girdi `sk_p12_t9_fikstur.json`
 //  (argv[1]); aynı fikstür Server S-P12-1 Zod şemalarından `sk_p12_sozlesme_zod.ts` ile (Server'ın tsx'i) geçer.
 //  Sınanan: `/ilerleme` üst düzey `kayipAynasi` (karışık · hepsi kazanç: `hl`/`oran` null → nil · biten P12 seferi yok →
-//  nil) alan alan · tp-sl görünür durum P12 `kapatIstegiMs` (dolu → ms Int birebir · istek yok → nil).
+//  nil) alan alan · tp-sl görünür durum P12 `kapatIstegiMs` (dolu → ms Int birebir · istek yok → nil) · I-P12a: P12 önizleme
+//  (`SKTrainP12OnizlemeDTO`; dolu · offline · atrYok alan alan) + argv[2] verilirse iOS'un KURDUĞU istekler
+//  (`SKTrainP12Istek`: önizleme sorgusu · tur kararı · ŞİMDİ KAPAT kararı) JSON'a yazılır → `sk_p12_sozlesme_zod` Server Zod'una.
 //
 
 import Foundation
@@ -113,6 +115,49 @@ struct P12T9Probe {
             }
         }
         iddia(gAdlar.sorted() == ["p12-istek-yok", "p12-kapat-istegi"], "görünür durum vakaları tam (\(gAdlar.count))")
+
+        // ── I-P12a · P12 önizleme (S-P12-2 `P12OnizlemeDtoSemasi`) ──
+        var oAdlar: [String] = []
+        for o in (f["onizleme"] as? [[String: Any]]) ?? [] {
+            let ad = o["ad"] as? String ?? "?"
+            oAdlar.append(ad)
+            guard let h = o["yanit"] as? [String: Any],
+                  let d = try? JSONDecoder().decode(SKTrainP12OnizlemeDTO.self, from: JSONSerialization.data(withJSONObject: h)) else {
+                iddia(false, "önizleme \(ad) çözülmedi"); continue
+            }
+            let c = h["canli"] as? [String: Any], a = h["atr"] as? [String: Any], pl = h["plan"] as? [String: Any]
+            iddia(d.ders == "P12" && d.sembol == h["sembol"] as? String, "önizleme \(ad): ders · sembol birebir")
+            iddia(d.canli?.fiyat == (c?["fiyat"] as? NSNumber)?.doubleValue && d.canli?.zaman == c?["zaman"] as? String
+                  && (c == nil) == (d.canli == nil), "önizleme \(ad): canlı birebir (null → nil)")
+            iddia(d.atr?.deger == (a?["deger"] as? NSNumber)?.doubleValue && d.atr?.aralik == a?["aralik"] as? String
+                  && (a == nil) == (d.atr == nil), "önizleme \(ad): ATR birebir (null → nil)")
+            let sayi = { (k: String) in (pl?[k] as? NSNumber)?.doubleValue }
+            let tam = { (k: String) in (pl?[k] as? NSNumber)?.intValue }
+            iddia((pl == nil) == (d.plan == nil) && d.plan?.giris == sayi("giris") && d.plan?.tp == sayi("tp") && d.plan?.sl == sayi("sl")
+                  && d.plan?.adet == sayi("adet") && d.plan?.hedefNetP1x == tam("hedefNetP1x") && d.plan?.stopNetP1x == tam("stopNetP1x")
+                  && d.plan?.ucretTpP1x == tam("ucretTpP1x") && d.plan?.ucretSlP1x == tam("ucretSlP1x"),
+                  "önizleme \(ad): plan alan alan birebir (null → nil)")
+            switch ad {
+            case "dolu": iddia(d.canli != nil && d.atr != nil && d.plan != nil, "önizleme dolu: canlı · ATR · plan dolu")
+            case "offline": iddia(d.canli == nil && d.plan == nil, "önizleme offline: canlı · plan nil (uydurma yok)")
+            case "atrYok": iddia(d.atr == nil && d.plan == nil, "önizleme atrYok: ATR · plan nil")
+            default: iddia(false, "bilinmeyen önizleme vakası \(ad)")
+            }
+        }
+        iddia(oAdlar.sorted() == ["atrYok", "dolu", "offline"], "önizleme vakaları tam (\(oAdlar.count))")
+
+        // ── I-P12a · iOS'un kurduğu istekler → Server Zod (`sk_p12_sozlesme_zod`) ──
+        if arg.count > 1 {
+            struct Istekler: Encodable {
+                let onizlemeSorgusu: [String: String]
+                let turKarari: [String: SKHamJSON]
+                let kapatKarari: [String: SKHamJSON]
+            }
+            let i = Istekler(onizlemeSorgusu: Dictionary(uniqueKeysWithValues: SKTrainP12Istek.onizlemeSorgusu.map { ($0.ad, $0.deger) }),
+                             turKarari: SKTrainP12Istek.turKarari, kapatKarari: SKTrainP12Istek.kapatKarari)
+            try JSONEncoder().encode(i).write(to: URL(fileURLWithPath: arg[1]))
+            iddia(SKTrainP12Istek.turKarari.isEmpty && SKTrainP12Istek.kapatKarari.count == 1, "istekler yazıldı (tur kararı boş · kapat tek alan)")
+        }
 
         print("IDDIA \(iddiaSayisi) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)

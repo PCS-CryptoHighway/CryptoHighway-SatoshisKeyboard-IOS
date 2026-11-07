@@ -587,7 +587,8 @@ fi
 # 2026-11-07 · iOS sk-p15b (orkestra 938ef051, P15-PLAN §3 I-P15b; 547 devri → 549): 541 + sk_p15_karne_guard (P15 karne saf katmanı swiftc 75 vaka — Server S-P15-2 `sikismaEki.karne` fikstürü, pilot renderK4/K5 kâhini EN + TR elle · kablo + KARAR 61 istisnaları + rol · 375 parçaları · sözlük · Server; mutasyon 31/31) = 542.
 # 2026-11-07 · iOS sk-p12b (orkestra 938ef051, P12-PLAN §3 I-P12b; Server S-P12-2 5f17840c); sk-p12a-1b üstünde (I-P15b 9509aa72 tabanı): 542 + sk_p12_karne_guard (P12 kayıp aynası + tur defteri saf katmanı swiftc'de Server `p12Karne` fikstürüyle · pilot kâhini EN 11 durum + TR elle · öğretmen cümlesinin katalog çoğulu n = 1 / > 1 · PROGRESS alt kümesi = karne · 375 fikstürü · Server alanları) = 543.
 # 2026-11-07 · iOS sk-x32 (orkestra 938ef051, X32 ⓘ aynası; Server sk-x32 a48474ef); 630f4591 üstünde: 543 + x32_ders_bilgi_guard (Train dersi ⓘ sayfası P01–P15 EN + TR katalogda — sayfasız ⓘ çizilmediği için P09–P15 kartı ve oynatıcısı ⓘ'siz kalıyordu · kimlik `train.ders.<id>` iki ⓘ yerine bağlı · TR onaylı ayna; tabanda 14 kırmızı; mutasyon 11/11) = 544.
-NOBET_TABANI=544
+# 2026-11-07 · iOS sk-p12a (orkestra 938ef051, I-P12a; Server 396cc1d1 = ce81d853 Train farkı 0); 91bbadd6 üstünde: 544 + sk_p12_elle_guard (P12 kip · ŞİMDİ KAPAT/TUT tek görünüm + tek kilit · START kilidi · 409 · ara hâller; mutasyon 38/38) = 545.
+NOBET_TABANI=545
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

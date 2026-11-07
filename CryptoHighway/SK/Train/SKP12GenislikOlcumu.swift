@@ -1,6 +1,7 @@
 //
 //  SKP12GenislikOlcumu.swift
 //  CryptoHighway · Satoshi's Keyboard · I-P12b 375 pt sığma ölçümü — P12 «Loss mirror» ayna + tur defteri (YALNIZ DEBUG)
+//  + I-P12a kare 2–3 parçaları (`SKP12aGenislikParcalari`).
 //
 //  ═══ NE · NİYE ═════════════════════════════════════════════════════════════
 //  P12-PLAN I-P12b kabulü: ayna kartı + 10 satırlık defter (5 sütun) 375 pt'de EN+TR taşmaz (TR'de en riskli etiketler
@@ -67,6 +68,8 @@ struct SKP12GenislikOlcumu: View {
         if let kart = try? JSONDecoder().decode(SKTrainDersKartiDTO.self, from: Data(kartJs.utf8)) {
             p.append(P(ad: "dersKarti", kap: .oynatici, gorunum: AnyView(SKDersKarti(kart: kart) {})))
         }
+        // I-P12a kare 2–3 (P11a emsali: ayrı parça dosyası, aynı ölçüm döngüsü).
+        p += SKP12aGenislikParcalari.parcalar()
         return p
     }
 

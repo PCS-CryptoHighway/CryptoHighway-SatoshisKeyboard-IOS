@@ -1084,6 +1084,40 @@ enum SKTrainP11Istek {
     }
 }
 
+/// `P12OnizlemeDtoSemasi` (S-P12-2 · `GET /sefer/:id/onizleme`, boş sorgu) — P12 «Loss mirror» tur açılmadan: canlı fiyat ·
+/// `IV` ATR'si · plan (P01 alanları: stop 1 ATR, TP 2R ders sabitinden; kaydırıcı yok). Canlı ya da ATR yoksa ilgili alan
+/// `nil`, ikisinden biri yoksa `plan` `nil` (dürüst «—», 409 değil). İstemci hesap yapmaz (KARAR 61, T1).
+struct SKTrainP12OnizlemeDTO: Decodable, Equatable {
+    struct Plan: Decodable, Equatable {
+        let giris: Double
+        let tp: Double
+        let sl: Double
+        let adet: Double
+        let hedefNetP1x: Int
+        let stopNetP1x: Int
+        let ucretTpP1x: Int
+        let ucretSlP1x: Int
+    }
+
+    let ders: String
+    let sembol: String
+    let canli: SKTrainP01OnizlemeDTO.Canli?
+    let atr: SKTrainP01OnizlemeDTO.Atr?
+    let plan: Plan?
+}
+
+/// P12 isteklerinin TEK kurucusu (P11 emsali; sözleşme probu bunları Server Zod'una karşı sınar): önizleme sorgusu BOŞ,
+/// tur kararı BOŞ (`p12GovdeDogrula` strict `{}`; ATR ve fiyat Server'da), ŞİMDİ KAPAT kararı `{islem: 'kapat'}` (motor sarmalı
+/// `SKTrainKararGovdesi` dış katmanı ekler → `{karar:{islem:'kapat'}}`). TUT istek göndermez (P12-PLAN §2.1, D5-b).
+enum SKTrainP12Istek {
+    /// `GET /sefer/:id/onizleme` sorgusu — P12'de oyuncu seçimi yok.
+    static let onizlemeSorgusu: [(ad: String, deger: String)] = []
+    /// `POST /sefer/:id/tur` `karar` gövdesi (`kalip: tp-sl-tur`, ders P12).
+    static let turKarari: [String: SKHamJSON] = [:]
+    /// `POST /tur/:id/karar` iç kararı (ŞİMDİ KAPAT).
+    static let kapatKarari: [String: SKHamJSON] = ["islem": .metin("kapat")]
+}
+
 // MARK: - zamana-yayma P14 kipi · I-P14a ← Server S-P14-1 (şema) + S-P14-2a (önizleme · tur açma)
 
 /// `P14GostergeSemasi` — değerleme göstergesi (Server ölçer; istemci puan/pay hesaplamaz, T1). `puan` 0–100, `bolge`

@@ -113,5 +113,62 @@
     "kapatIstegiMs": null
    }
   }
+ ],
+ "onizleme": [
+  {
+   "ad": "dolu",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": {
+     "fiyat": 86230.01,
+     "zaman": "2026-10-02T09:15:01.899Z"
+    },
+    "atr": {
+     "deger": 236.51496710357816,
+     "aralik": "15m",
+     "mumSayisi": 500,
+     "sonMumMs": 1790931600000
+    },
+    "plan": {
+     "giris": 86230.01,
+     "tp": 86703.03993420715,
+     "sl": 85993.49503289642,
+     "adet": 0.24465521798645687,
+     "hedefNetP1x": 7342,
+     "stopNetP1x": -10000,
+     "ucretTpP1x": 4231,
+     "ucretSlP1x": 4214
+    }
+   }
+  },
+  {
+   "ad": "offline",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": null,
+    "atr": {
+     "deger": 236.51496710357816,
+     "aralik": "15m",
+     "mumSayisi": 500,
+     "sonMumMs": 1790931600000
+    },
+    "plan": null
+   }
+  },
+  {
+   "ad": "atrYok",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": {
+     "fiyat": 86230.01,
+     "zaman": "2026-10-02T09:15:01.899Z"
+    },
+    "atr": null,
+    "plan": null
+   }
+  }
  ]
 }

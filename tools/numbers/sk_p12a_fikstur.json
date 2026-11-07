@@ -1,0 +1,406 @@
+{
+ "sunucu": "Server 396cc1d1 · p12Onizleme · tpSlGorunurDurum · BellekTurMotoru+tpSlKalibi · tpSlEki.karne · vektörler p12.json (p12-elle-0) + p01.json atrMumlari",
+ "onizleme": [
+  {
+   "ad": "dolu",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": {
+     "fiyat": 86230.01,
+     "zaman": "2026-10-02T09:15:01.899Z"
+    },
+    "atr": {
+     "deger": 236.51496710357816,
+     "aralik": "15m",
+     "mumSayisi": 500,
+     "sonMumMs": 1790931600000
+    },
+    "plan": {
+     "giris": 86230.01,
+     "tp": 86703.03993420715,
+     "sl": 85993.49503289642,
+     "adet": 0.24465521798645687,
+     "hedefNetP1x": 7342,
+     "stopNetP1x": -10000,
+     "ucretTpP1x": 4231,
+     "ucretSlP1x": 4214
+    }
+   }
+  },
+  {
+   "ad": "offline",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": null,
+    "atr": {
+     "deger": 236.51496710357816,
+     "aralik": "15m",
+     "mumSayisi": 500,
+     "sonMumMs": 1790931600000
+    },
+    "plan": null
+   }
+  },
+  {
+   "ad": "atrYok",
+   "yanit": {
+    "ders": "P12",
+    "sembol": "BTCUSDT",
+    "canli": {
+     "fiyat": 86230.01,
+     "zaman": "2026-10-02T09:15:01.899Z"
+    },
+    "atr": null,
+    "plan": null
+   }
+  }
+ ],
+ "gorunurDurum": [
+  {
+   "ad": "acik",
+   "yanit": {
+    "ders": "P12",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 160.23830817414046,
+    "giris": 77455.77,
+    "girisMs": 1793750400999,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": {
+     "hedefNetP1x": 5246,
+     "stopNetP1x": -10000,
+     "rrBrut": 2,
+     "rrNet": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     }
+    },
+    "canli": {
+     "fiyat": 77455.77,
+     "zamanMs": 1793750700699,
+     "acik": {
+      "brutP1x": 0,
+      "ucretP1x": 4918,
+      "netP1x": -4918,
+      "R": null
+     },
+     "simdiGirersen": null,
+     "birakSonrasiAtr": null
+    },
+    "iv": null,
+    "ucretOrani": null,
+    "kapatIstegiMs": null
+   }
+  },
+  {
+   "ad": "kapatIstegi",
+   "yanit": {
+    "ders": "P12",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 160.23830817414046,
+    "giris": 77455.77,
+    "girisMs": 1793750400999,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": {
+     "hedefNetP1x": 5246,
+     "stopNetP1x": -10000,
+     "rrBrut": 2,
+     "rrNet": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     }
+    },
+    "canli": {
+     "fiyat": 77455.77,
+     "zamanMs": 1793750700699,
+     "acik": {
+      "brutP1x": 0,
+      "ucretP1x": 4918,
+      "netP1x": -4918,
+      "R": null
+     },
+     "simdiGirersen": null,
+     "birakSonrasiAtr": null
+    },
+    "iv": null,
+    "ucretOrani": null,
+    "kapatIstegiMs": 1793750700999
+   }
+  },
+  {
+   "ad": "offline",
+   "yanit": {
+    "ders": "P12",
+    "faz": "pozisyon",
+    "sembol": "BTCUSDT",
+    "yon": "LONG",
+    "atr": 160.23830817414046,
+    "giris": 77455.77,
+    "girisMs": 1793750400999,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "bitisMs": null,
+    "pencereBitisMs": null,
+    "baslangic": null,
+    "iz": null,
+    "plan": {
+     "hedefNetP1x": 5246,
+     "stopNetP1x": -10000,
+     "rrBrut": 2,
+     "rrNet": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     }
+    },
+    "canli": null,
+    "iv": null,
+    "ucretOrani": null,
+    "kapatIstegiMs": null
+   }
+  }
+ ],
+ "girisDolumu": {
+  "zamanMs": 1793750400999,
+  "fiyat": 77455.77,
+  "adet": 0.3174707890922214,
+  "yon": "BUY",
+  "ucretP1x": 2459,
+  "kaynak": "canli-1s"
+ },
+ "kapanan": [
+  {
+   "ad": "sonraCozuldu",
+   "tur": {
+    "durum": "KAPANDI",
+    "netP1x": -4340,
+    "ucretP1x": 4919,
+    "sonuc": {
+     "cikis": 77474.01,
+     "cikisNedeni": "HAND",
+     "cikisKaynagi": "gecmis-aggTrades:4105743812",
+     "cikisFiyatiKurali": "ornek",
+     "yaklasik": false,
+     "cikisMs": 1793750701100,
+     "ders": "P12",
+     "res": "HAND",
+     "entry": 77455.77,
+     "atr": 160.23830817414046,
+     "a": 2,
+     "b": 1,
+     "tp": 77776.24661634829,
+     "sl": 77295.53169182586,
+     "qty": 0.3174707890922214,
+     "brutP1x": 579,
+     "ucretP1x": 4919,
+     "nTpP1x": 5246,
+     "nSlP1x": -10000,
+     "rrG": 2,
+     "rrN": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     },
+     "t0": 1793750400999,
+     "t1": 1793750701100,
+     "sureS": 300.101,
+     "kapatIstegiMs": 1793750700999,
+     "izleme": {
+      "tp": 77776.24661634829,
+      "sl": 77295.53169182586
+     }
+    },
+    "dolumlar": [
+     {
+      "zamanMs": 1793750400999,
+      "fiyat": 77455.77,
+      "adet": 0.3174707890922214,
+      "yon": "BUY",
+      "ucretP1x": 2459,
+      "kaynak": "canli-1s"
+     },
+     {
+      "zamanMs": 1793750701100,
+      "fiyat": 77474.01,
+      "adet": 0.3174707890922214,
+      "yon": "SELL",
+      "ucretP1x": 2460,
+      "kaynak": "gecmis-aggTrades:4105743812"
+     }
+    ]
+   },
+   "sonTur": {
+    "i": 1,
+    "res": "HAND",
+    "cikis": 77474.01,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "sonra": "SL",
+    "sonraMs": 1793751474006
+   }
+  },
+  {
+   "ad": "izleniyor",
+   "tur": {
+    "durum": "KAPANDI",
+    "netP1x": -4340,
+    "ucretP1x": 4919,
+    "sonuc": {
+     "cikis": 77474.01,
+     "cikisNedeni": "HAND",
+     "cikisKaynagi": "gecmis-aggTrades:4105743812",
+     "cikisFiyatiKurali": "ornek",
+     "yaklasik": false,
+     "cikisMs": 1793750701100,
+     "ders": "P12",
+     "res": "HAND",
+     "entry": 77455.77,
+     "atr": 160.23830817414046,
+     "a": 2,
+     "b": 1,
+     "tp": 77776.24661634829,
+     "sl": 77295.53169182586,
+     "qty": 0.3174707890922214,
+     "brutP1x": 579,
+     "ucretP1x": 4919,
+     "nTpP1x": 5246,
+     "nSlP1x": -10000,
+     "rrG": 2,
+     "rrN": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     },
+     "t0": 1793750400999,
+     "t1": 1793750701100,
+     "sureS": 300.101,
+     "kapatIstegiMs": 1793750700999,
+     "izleme": {
+      "tp": 77776.24661634829,
+      "sl": 77295.53169182586
+     }
+    },
+    "dolumlar": [
+     {
+      "zamanMs": 1793750400999,
+      "fiyat": 77455.77,
+      "adet": 0.3174707890922214,
+      "yon": "BUY",
+      "ucretP1x": 2459,
+      "kaynak": "canli-1s"
+     },
+     {
+      "zamanMs": 1793750701100,
+      "fiyat": 77474.01,
+      "adet": 0.3174707890922214,
+      "yon": "SELL",
+      "ucretP1x": 2460,
+      "kaynak": "gecmis-aggTrades:4105743812"
+     }
+    ]
+   },
+   "sonTur": {
+    "i": 1,
+    "res": "HAND",
+    "cikis": 77474.01,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "sonra": null,
+    "sonraMs": null
+   }
+  },
+  {
+   "ad": "sonraVoid",
+   "tur": {
+    "durum": "KAPANDI",
+    "netP1x": -4340,
+    "ucretP1x": 4919,
+    "sonuc": {
+     "cikis": 77474.01,
+     "cikisNedeni": "HAND",
+     "cikisKaynagi": "gecmis-aggTrades:4105743812",
+     "cikisFiyatiKurali": "ornek",
+     "yaklasik": false,
+     "cikisMs": 1793750701100,
+     "ders": "P12",
+     "res": "HAND",
+     "entry": 77455.77,
+     "atr": 160.23830817414046,
+     "a": 2,
+     "b": 1,
+     "tp": 77776.24661634829,
+     "sl": 77295.53169182586,
+     "qty": 0.3174707890922214,
+     "brutP1x": 579,
+     "ucretP1x": 4919,
+     "nTpP1x": 5246,
+     "nSlP1x": -10000,
+     "rrG": 2,
+     "rrN": 0.5246033347012635,
+     "basaBas": {
+      "d": 155.0666066066066,
+      "p": 0.20020020020020018,
+      "x": 0.9677249365244579
+     },
+     "t0": 1793750400999,
+     "t1": 1793750701100,
+     "sureS": 300.101,
+     "kapatIstegiMs": 1793750700999,
+     "izleme": {
+      "tp": 77776.24661634829,
+      "sl": 77295.53169182586
+     }
+    },
+    "dolumlar": [
+     {
+      "zamanMs": 1793750400999,
+      "fiyat": 77455.77,
+      "adet": 0.3174707890922214,
+      "yon": "BUY",
+      "ucretP1x": 2459,
+      "kaynak": "canli-1s"
+     },
+     {
+      "zamanMs": 1793750701100,
+      "fiyat": 77474.01,
+      "adet": 0.3174707890922214,
+      "yon": "SELL",
+      "ucretP1x": 2460,
+      "kaynak": "gecmis-aggTrades:4105743812"
+     }
+    ]
+   },
+   "sonTur": {
+    "i": 1,
+    "res": "HAND",
+    "cikis": 77474.01,
+    "tp": 77776.24661634829,
+    "sl": 77295.53169182586,
+    "sonra": "VOID",
+    "sonraMs": 1793750706100
+   }
+  }
+ ]
+}

@@ -270,6 +270,12 @@ final class SKTrainServisi {
         try await al("/sefer/\(seferId)/onizleme", sorgu: SKTrainP11Istek.onizlemeSorgusu(iv: iv, slAtr: slAtr).map { URLQueryItem(name: $0.ad, value: $0.deger) })
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P12-2 · P12, boş sorgu) — canlı fiyat · `IV` ATR'si · plan (stop 1 ATR, TP 2R). Sorgu TEK
+    /// kurucudan (`SKTrainP12Istek`, sözleşme probu). Çağıran P01 ritmi: tur yokken, görünür + öndeyken 5 sn'de bir.
+    func p12Onizleme(seferId: String) async throws -> SKTrainP12OnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: SKTrainP12Istek.onizlemeSorgusu.map { URLQueryItem(name: $0.ad, value: $0.deger) })
+    }
+
     /// `GET /sefer/:id/onizleme?sembol=&tutar=&parca=&aralik=` (S-P06 · zamana-yayma kurulum özeti) — tur açılmadan
     /// iki planın tutarı · ücreti · bitiş anı ve ders sembollerinin canlı fiyatı; istemci hesaplamaz (KARAR 61).
     func zamanaYaymaOnizleme(seferId: String, sembol: String, tutar: Int, parca: Int, aralik: String) async throws -> SKTrainZamanaYaymaOnizlemeDTO {
