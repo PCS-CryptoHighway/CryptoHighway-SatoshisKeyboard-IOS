@@ -1,3 +1,9 @@
+## 2026-11-07 · iOS sk-x38 — `tipografi_alfabesi` T5/T6 `skHarfAraligi`yi de okur (X25 iniş denetimi yan bulgusu) · dal `sk-x38` (sk 2751f52c) · orkestra 938ef051
+
+- **Bulgu:** T5/T6 yalnız `\.tracking\(` okuyordu; X25'in `skHarfAraligi`ye çevirdiği 30 yer harf aralığı ölçeği denetiminden düştü (250 → 222 kullanım).
+- **Düzeltme:** desen `\.(?:tracking|skHarfAraligi)\(<sayı>\)` → **250** kullanım, 6 ayrı değer (taban 6, ölçek dışı 0, negatif 0). Sayısal olmayan 2 yer (`normalize(3.6)`, `2 + …`) eskisi gibi sayılmaz. **V5 vakum:** T5/T6'nın kendi deseni sayısal `skHarfAraligi(` görmüyorsa KIRMIZI (bugün 28).
+- **Mutasyon** `tipografi_alfabesi_mutasyon.py` **17/17** + kontrol yeşil; yeni 3: `HistoryView` kaynağında geçici `skHarfAraligi(2.7)` → T5 · `skHarfAraligi(-0.5)` → T6 · desen eski hâline → V5 (kaynak yedeği `finally`de geri yazılır).
+- **Süit:** ✅ 546 NÖBET, KIRMIZI YOK. Yalnız nöbet dosyaları; ürün kodu değişmedi (build gerekmez).
 ## 2026-11-07 · iOS sk-x29 — I-X29: kare 5 (P03 üçlüsü + P15 üçlü ve tur karnesi) tur bitene dek «—» (pilot `real`) · dal `sk-x29` (sk d136273c'den) · Server sk 1cc78ee2 · orkestra 938ef051 · KUYRUK X29 (denetim IP15b not a)
 
 - **Kural:** pilotun `renderK5`'inde `real` «5'lik tur bitti» demek. iOS'ta kare 5 artık yalnız `!seferAcik || cumle != nil` iken dolu, kırılım 0 iken yine «—». Sunucu cümleyi yalnız biten seferde ve sayılanlardan verir (P03 `g.durum !== 'ACIK' && k.kirilim > 0`, P15 aynı). Sefer sürerken üçlü ve Round card ara sayı göstermez; «Şimdiye dek sayılan: n» bekleme satırı kalır.

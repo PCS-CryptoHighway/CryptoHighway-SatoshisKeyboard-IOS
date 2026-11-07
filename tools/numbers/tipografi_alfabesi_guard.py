@@ -57,6 +57,8 @@ Renk ve kap ekseninden sonra üçüncü eksen: YAZI. Ölçüm (2026-09-14):
   T6  SIKIŞTIRMA BİR ÖLÇEK DEĞİLDİR. Negatif `.tracking()` (satıra sığdırma
       düzeltmesi) `NEGATIF_TABAN`ı aşamaz — bugün 0. Doğarsa gerekçesiyle
       mandala yazılır, sessizce çoğalamaz.
+  ⓘ T5/T6 `.tracking(x)` ile `.skHarfAraligi(x)`i (X25 tek satır yardımcısı, aynı çizim) BİRLİKTE okur;
+    sayısal olmayan değer (`normalize(3.6)`, ifade) ikisinde de sayılmaz.
 
 ═══ VAKUM ══════════════════════════════════════════════════════════════════
   V1  Hiç punto bulunamazsa ölçüm YAPILMAMIŞTIR → kırmızı.
@@ -72,7 +74,7 @@ argümanının içinde `normalize(12)` diye bir iç parantez vardır. İlk
 ⇒ Bu dosyada argüman gövdesi PARANTEZ DENGESİ SAYILARAK alınır.
 
 ═══ KÖR NOKTA — YAZILI ═════════════════════════════════════════════════════
-  · `lineSpacing` SAYILMAZ. `tracking` ARTIK ölçülüyor (T5/T6, 2026-09-14:
+  · `lineSpacing` SAYILMAZ. `tracking` + `skHarfAraligi` (X38) ölçülüyor (T5/T6, 2026-09-14:
     20 ayrı değer → ölçek uygulandı → 6).
   · Bir puntonun DOĞRU olduğunu söylemez; alfabenin kaç harfi olduğunu sayar.
   · Büyük-harf/cümle düzeni (case) ölçülmez.
@@ -139,7 +141,9 @@ PUNTO_DESEN = [
     (re.compile(r"\.system\(size:\s*(\d+(?:\.\d+)?)\s*[,)]"), False),
 ]
 AGIRLIK_DESEN = re.compile(r"weight:\s*\.(\w+)")
-TRACKING_DESEN = re.compile(r"\.tracking\(\s*(-?\d+(?:\.\d+)?)\s*\)")
+# X38 (11-07): X25 tek satır yazıların elle aralığını `skHarfAraligi(x)`e taşıdı (aynı çizim, ölçer görür) — 30 yer
+# `.tracking(` okuyan desenden düştü (250 → 222). İkisi aynı harf aralığıdır; T5/T6 ikisini birlikte sayar.
+TRACKING_DESEN = re.compile(r"\.(?:tracking|skHarfAraligi)\(\s*(-?\d+(?:\.\d+)?)\s*\)")
 
 
 def suz(t: str) -> str:
@@ -167,6 +171,7 @@ def olc(kokler: list[Path]):
     olceksiz = 0
     inter_imza: Counter = Counter()
     tracking: Counter = Counter()
+    yardimci = 0
     duz_metin: list[str] = []
     for kk in kokler:
         dosyalar = sorted(kk.rglob("*.swift")) if kk.is_dir() else [kk]
@@ -191,8 +196,9 @@ def olc(kokler: list[Path]):
                 if i_img > i_txt:
                     continue        # İKON çizgi kalınlığı — ayrı eksen
                 agirlik[g] += 1
-            for g in TRACKING_DESEN.findall(t):
-                tracking[float(g)] += 1
+            for m in TRACKING_DESEN.finditer(t):
+                tracking[float(m.group(1))] += 1
+                yardimci += m.group(0).startswith(".skHarfAraligi")
             for m in INTER_IMZA.finditer(t):
                 inter_imza[(float(m.group(1)), m.group(2) or "regular")] += 1
             for m in re.finditer(r"\.system\(", t):
@@ -206,7 +212,7 @@ def olc(kokler: list[Path]):
                     continue
                 satir = t[:m.start()].count("\n") + 1
                 duz_metin.append(f"{p.relative_to(KOK)}:{satir}")
-    return punto, agirlik, olceksiz, duz_metin, tracking, inter_imza
+    return punto, agirlik, olceksiz, duz_metin, tracking, inter_imza, yardimci
 
 
 def main() -> int:
@@ -217,7 +223,7 @@ def main() -> int:
         print("🔴 VAKUM V2 — `.inter` reçetesi bulunamadı; 'marka sesi' ölçüsü dayanaksız.")
         return 1
 
-    punto, agirlik, olceksiz, duz, tracking, inter_imza = olc([KAYNAK])
+    punto, agirlik, olceksiz, duz, tracking, inter_imza, yardimci = olc([KAYNAK])
 
     # ── V1 ───────────────────────────────────────────────────────────────
     if not punto:
@@ -228,7 +234,7 @@ def main() -> int:
     if not CIPA.exists():
         print(f"🔴 VAKUM V3 — çıpa yok: {CIPA}")
         return 1
-    c_punto, _, _, c_duz, c_tracking, _ = olc([CIPA])
+    c_punto, _, _, c_duz, c_tracking, _, _ = olc([CIPA])
     if not c_punto or not c_duz:
         print(f"🔴 VAKUM V3 — ÇIPA GÖRÜLMEDİ (punto {len(c_punto)} · düz metin {len(c_duz)}). Tarama kör.")
         return 1
@@ -240,6 +246,14 @@ def main() -> int:
     if not c_disari:
         print(f"🔴 VAKUM V4 — ÇIPADA ölçek dışı tracking GÖRÜLMEDİ "
               f"(bulunan: {sorted(c_tracking) or 'hiç'}). T5 taraması kör.")
+        return 1
+
+    # ── V5 — `skHarfAraligi` gerçekten okunuyor mu (X38) ─────────────────
+    # T5/T6'nın KENDİ deseni sayısal `skHarfAraligi(` görmeli (X25: 28 yer); görmüyorsa
+    # 28 harf aralığı T5/T6 dışında kalır ve nöbet bunu söylemez.
+    if yardimci == 0:
+        print("🔴 VAKUM V5 — kaynakta sayısal `skHarfAraligi(` GÖRÜLMEDİ; X25 yardımcısının harf aralığı "
+              "T5/T6 dışında (desen kör ya da yardımcı kalktı).")
         return 1
 
     kuyruk = {v: n for v, n in punto.items() if n < 5}
@@ -254,7 +268,7 @@ def main() -> int:
     negatif = {v: n for v, n in tracking.items() if v < 0}
     print(f"   harf aralığı: {sum(tracking.values())} kullanım · "
           f"**{len([v for v in tracking if v >= 0])} AYRI DEĞER** (taban {TRACKING_TABAN}) · "
-          f"ölçek {' · '.join(f'{v:g}' for v in TRACKING_OLCEGI)}")
+          f"ölçek {' · '.join(f'{v:g}' for v in TRACKING_OLCEGI)} · `skHarfAraligi` {yardimci}")
     i_kuyruk = sorted(f"{pt:g}/{w}" for (pt, w), n in inter_imza.items() if n < 5)
     print(f"   marka sesi (Inter): {sum(inter_imza.values())} kullanım · "
           f"**{len(inter_imza)} AYRI İMZA** (taban {INTER_IMZA_TABAN}) · "

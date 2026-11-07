@@ -28,6 +28,17 @@ def kos() -> tuple[int, str]:
     return r.returncode, r.stdout + r.stderr
 
 
+# X38: ürün kaynağına GEÇİCİ mutant (yedek `main`in `finally`sinde geri yazılır). Yalnız bu worktree'nin dosyası.
+KAYNAK_MUTANT = KOK / "CryptoHighway/View/Main/History/HistoryView.swift"
+KAYNAK_ESKI = ".skHarfAraligi(1)"
+
+
+def kaynak(yeni: str) -> None:
+    t = KAYNAK_MUTANT.read_text(encoding="utf-8")
+    assert KAYNAK_ESKI in t, f"çıpa yok: {KAYNAK_ESKI}"
+    KAYNAK_MUTANT.write_text(t.replace(KAYNAK_ESKI, yeni, 1), encoding="utf-8")
+
+
 def yaz(yeni: str, eski: str) -> None:
     t = NOBET.read_text(encoding="utf-8")
     assert eski in t, f"çıpa yok: {eski[:60]}"
@@ -152,6 +163,30 @@ MUTASYONLAR = [
     ),
 ]
 
+MUTASYONLAR += [
+    (
+        "x38-yardimci-olcek-disi",
+        lambda: kaynak(".skHarfAraligi(2.7)"),
+        # X25'in 30 yeri `.tracking(` desenini terk etti; ölçek dışı değer yardımcıdan da doğabilmeli GÖRÜLMELİ.
+        "T5 — `skHarfAraligi(2.7)` ölçek dışı harf aralığıdır",
+        "T5 ÖLÇEK DIŞI HARF ARALIĞI",
+    ),
+    (
+        "x38-yardimci-negatif",
+        lambda: kaynak(".skHarfAraligi(-0.5)"),
+        "T6 — `skHarfAraligi(-0.5)` sıkıştırmadır",
+        "T6 NEGATİF (SIKIŞTIRMA) TRACKING",
+    ),
+    (
+        "x38-desen-eski",
+        lambda: yaz('re.compile(r"\\.(?:tracking)\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)")',
+                    're.compile(r"\\.(?:tracking|skHarfAraligi)\\(\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\)")'),
+        # 549/X25 öncesi desen: yardımcı görünmez → vakum söylemeli.
+        "V5 — desen `skHarfAraligi`yi okumazsa 28 harf aralığı sessizce düşer",
+        "VAKUM V5",
+    ),
+]
+
 KONTROL = (
     "kontrol-yeniden-adlandirma",
     lambda: (yaz("def olcum(", "def olc("),
@@ -164,6 +199,7 @@ KONTROL = (
 def main() -> int:
     KARNE.mkdir(parents=True, exist_ok=True)
     yedek = NOBET.read_bytes()
+    kaynak_yedek = KAYNAK_MUTANT.read_bytes()
     satirlar: list[str] = []
     gorulen = 0
     kontrol_ok = False
@@ -178,9 +214,10 @@ def main() -> int:
 
         for ad, uygula, yasa, iz in MUTASYONLAR:
             NOBET.write_bytes(yedek)
-            oncesi = NOBET.read_bytes()
+            KAYNAK_MUTANT.write_bytes(kaynak_yedek)
+            oncesi = NOBET.read_bytes() + KAYNAK_MUTANT.read_bytes()
             uygula()
-            if NOBET.read_bytes() == oncesi:
+            if NOBET.read_bytes() + KAYNAK_MUTANT.read_bytes() == oncesi:
                 satirlar.append(f"{ad:<26} → 🔴 KOŞUCU HATASI: dosya HİÇ DEĞİŞMEDİ — kanıt değil")
                 continue
             kod, cikti = kos()
@@ -192,6 +229,7 @@ def main() -> int:
                 satirlar.append("   " + cikti.strip().replace("\n", "\n   ")[:500])
 
         NOBET.write_bytes(yedek)
+        KAYNAK_MUTANT.write_bytes(kaynak_yedek)
         ad, uygula, yasa = KONTROL
         uygula()
         kod, _ = kos()
@@ -200,6 +238,7 @@ def main() -> int:
                         f"{'🟢 YEŞİL (doğru)' if kontrol_ok else '🔴 SAHTE ALARM'}   [{yasa}]")
     finally:
         NOBET.write_bytes(yedek)
+        KAYNAK_MUTANT.write_bytes(kaynak_yedek)
 
     satirlar.append(f"\nKARNE: {gorulen}/{len(MUTASYONLAR)} mutasyon görüldü · "
                     f"kontrol {'yeşil' if kontrol_ok else 'KIRMIZI'}")
