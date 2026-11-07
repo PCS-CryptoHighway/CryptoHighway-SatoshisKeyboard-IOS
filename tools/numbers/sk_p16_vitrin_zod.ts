@@ -27,5 +27,9 @@ for (const [ad, s] of Object.entries(F.seferler as Record<string, H>)) {
     sina(S.ItkiGorunurDurumSemasi, t.gorunurDurum, `${ad} tur ${t.sira} görünür`);
     if (t.sonuc) sina(S.ItkiSonucSemasi, t.sonuc, `${ad} tur ${t.sira} sonuç`);
   }
+  // I-P16b: karne hâlleri — sunucunun karnesi kalıbın kendi şemasıyla (`ItkiKarnesiSemasi`).
+  if (s.karne) sina(S.ItkiKarnesiSemasi, s.karne, `${ad} karne`);
+  if (s.araKarne) sina(S.ItkiKarnesiSemasi, s.araKarne, `${ad} ara karne`);
 }
+if (F.onizleme) sina(S.ItkiOnizlemeDtoSemasi, F.onizleme, 'önizleme');
 console.log(`ZOD ${iddia} DUSEN ${dusen}`);

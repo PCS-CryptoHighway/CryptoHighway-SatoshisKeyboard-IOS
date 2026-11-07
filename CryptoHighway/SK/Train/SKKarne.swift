@@ -127,7 +127,8 @@ struct SKKarne: View {
                                    seferAcik: sefer.durum == .acik,
                                    ucretOrani: ders?.sabitler["FEE"]?.deger.sayi, sablonlar: ders?.sonucCumleleri ?? [:],
                                    hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, p11Acik: p11Acik,
-                                   p15VoidSebepleri: p15VoidSebepleri)
+                                   p15VoidSebepleri: p15VoidSebepleri, seferId: sefer.id, p16TurYeri: p16TurYeri,
+                                   p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)
                     // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
                     if !rejim {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -147,7 +148,8 @@ struct SKKarne: View {
     /// I-P09b: P09 «Trend or Range» (kalıp `rejim`) — dolum, ücret ve para yok (plan §0). Tek bayrak; kullanıldığı yerler
     /// `sk_p09_karne_guard` K ile sayılı (öteki derslerin yolu birebir). I-P10b: P10 `ikili` de parasız (plan P10 §3,
     /// `paraliMi` false; sonuç `netP1x 0` brüt/ücret/net diye basılmaz) — aynı bayrak, `sk_p10_karne_guard` K.
-    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }
+    /// I-P16b: P16 `itki` de parasız (tanıma kartı, dolum/ücret yok; P16-PLAN §2.1) — aynı bayrak, `sk_p16_itki_guard` K.
+    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
@@ -168,6 +170,24 @@ struct SKKarne: View {
     private var p15VoidSebepleri: [String]? {
         guard ders?.kart.id == "P15" else { return nil }
         return sefer.turlar.compactMap { $0.kalip == .sikisma && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }
+    }
+
+    /// I-P16b: P16 VOID dipnotu sebebe göre (P15 emsali) — VOID itki turlarının sunucunun `sonuc.void`u; OKUMA, sayı yok.
+    private var p16VoidSebepleri: [String]? {
+        guard ders?.kart.id == "P16" else { return nil }
+        return sefer.turlar.compactMap { $0.kalip == .itki && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }
+    }
+
+    /// I-P16b: «Your calls» rozeti — sunucunun yazdığı en son tur yeri (`gorunurDurum.turYeri`, VOID olsa da kalır).
+    private var p16TurYeri: SKTrainTurYeri? {
+        guard ders?.kart.id == "P16" else { return nil }
+        return sefer.turlar.reversed().lazy.compactMap { SKTrainTurYeri($0.gorunurDurum?["turYeri"]) }.first
+    }
+
+    /// I-P16b: tur boyu — ders sabiti `ROUND` (pilot «/6»).
+    private var p16TurBoyu: Int? {
+        guard ders?.kart.id == "P16", let r = ders?.sabitler["ROUND"]?.deger.sayi, r.isFinite, r >= 1 else { return nil }
+        return Int(r)
     }
 
     /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.

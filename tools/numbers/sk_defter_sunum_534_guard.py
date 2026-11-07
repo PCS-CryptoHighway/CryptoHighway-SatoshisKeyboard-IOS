@@ -766,6 +766,11 @@ def kapi(yasa: dict[str, list[str]]) -> None:
             if f.name == "SKP15GenislikParcalari.swift" and n == 1 and m.lstrip().startswith("//") and "\n#if DEBUG\n" in m \
                     and m.rstrip().endswith("#endif") and "SKDefter(turlar: turlar)" in m:
                 continue
+            # I-P16b: P16 görsel kabul vitrini (baştan sona `#if DEBUG`, `-sk_p16_vitrin`) karne hâlinde defteri Server Zod'lu
+            # fikstür turlarıyla AYNEN çizer — aynı dar istisna (tek çağrı, süzgeçsiz, DEBUG kabuğu).
+            if f.name == "SKP16Vitrini.swift" and n == 1 and m.lstrip().startswith("//") and "\n#if DEBUG\n" in m \
+                    and m.rstrip().endswith("#endif") and "SKDefter(turlar: b.sefer.turlar)" in m:
+                continue
             cagrilar += [f.name] * n
     if cagrilar != ["SKDersOynatici.swift"]:
         yasa["K"].append(f"(i) `SKDefter(` çağrısı tam bir kez ve yalnız SKDersOynatici.swift'te olmalı: {cagrilar}")

@@ -302,10 +302,18 @@ extension SKP16Sunum {
              yol: s.yol.flatMap { $0 == .bilinmeyen ? nil : $0.rawValue }, cagri: s.cagri)
     }
 
-    /// Yol kodunun kısa sözü (Server `p16.yolKisa.<yol>`; KARARSIZ/YOK/bilinmeyen «—»).
+    /// Yol kodunun kısa sözü (Server `p16.yolKisa.<yol>`; bilinmeyen «—»). Pilot `PL` (:621) KARARSIZ «UNDECIDED»/«KARARSIZ»
+    /// ve seçimsiz «NO CHOICE»/«SEÇİLMEDİ» baytı Server'da ortak rol sözü olarak var (`p09.durum.mixed` · `p03.secilmedi`;
+    /// aynı rol aynı söz, I-P16b) — P16'ya ayrı anahtar açılmaz.
     static func yolKisa(_ kod: String?) -> String {
-        guard let k = kod.flatMap(SKTrainItkiYolu.init(rawValue:)), let a = k.kisaAnahtar else { return "—" }
-        return AppLocale.t(a, value: k.rawValue)
+        guard let k = kod.flatMap(SKTrainItkiYolu.init(rawValue:)) else { return "—" }
+        switch k {
+        case .KARARSIZ: return AppLocale.t("sk.train.p09.durum.mixed", value: "UNDECIDED")
+        case .YOK: return AppLocale.t("sk.train.p03.secilmedi", value: "NO CHOICE")
+        default:
+            guard let a = k.kisaAnahtar else { return "—" }
+            return AppLocale.t(a, value: k.rawValue)
+        }
     }
 
     /// Yol kodunun tam sözü (tuş metni, Server `p16.yol.<yol>`).

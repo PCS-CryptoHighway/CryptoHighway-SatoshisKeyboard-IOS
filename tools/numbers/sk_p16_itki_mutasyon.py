@@ -23,6 +23,10 @@ TRAIN = KOK / "CryptoHighway" / "SK" / "Train"
 PARCA = TRAIN / "SKP16Parcalari.swift"
 EKRAN = TRAIN / "Kalip" / "SKKalipItki.swift"
 OYN = TRAIN / "SKDersOynatici.swift"
+KARNE = TRAIN / "SKP16Karnesi.swift"
+KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
+SKKARNE = TRAIN / "SKKarne.swift"
+DEFTER = TRAIN / "SKDefterSunum.swift"
 PROBE = BURASI / "sk_p16_itki_probe.swift"
 FIKSTUR = BURASI / "sk_p16_t9_fikstur.json"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
@@ -127,6 +131,37 @@ MUTASYONLAR = [
     ("M53 ekran kapanış satırını çağırmıyor", "K", EKRAN, "SKP16Sunum.kapSozu(kapDurum(t), m: m)", "\"—\""),
     ("M54 kart süresi itki çoğulu değil", "K", TRAIN / "SKDersKarti.swift", 'AppLocale.plural("sk.train.kart.itki", ', 'AppLocale.plural("sk.train.kart.tahmin", '),
     ("M55 kart itki çoğulu coin sayısında", "K", TRAIN / "SKDersKarti.swift", "mumEtiketi(i.aralik), i.sayi)", "mumEtiketi(i.aralik), i.sembol)"),
+    # ── I-P16b · karne (kare 4–5) + defter olay satırı
+    ("M56 SEÇİLMEDİ satırına isabet/ıska yazılır", "D2", KARNE, 'guard y != "YOK" else {', 'guard true else {'),
+    ("M60 kare 5 sürerken sayı gösterir", "K", KARNE, "let bitti = kazandi != nil && puanlanan != nil", "let bitti = true && puanlanan != nil"),
+    ("M61 EVET zarar rengiyle", "D2", KARNE, 'return b ? Hucre(metin: soz.t("sk.train.p10.karne.evet", "YES · beat the lazy pick"), rol: .kazanc)',
+     'return b ? Hucre(metin: soz.t("sk.train.p10.karne.evet", "YES · beat the lazy pick"), rol: .zarar)'),
+    ("M62 offline dipnotu sebepsiz", "D2", KARNE, '            if s.contains("offline") {', '            if true {'),
+    ("M63 gri satır dipnotu düşer", "D2", KARNE, 'if (tamsayi(nesne(secim["YOK"])["n"]) ?? 0) > 0 {', 'if false {'),
+    ("M64 biten seferde eski piyasa sayısı", "K", KARNE, "piyasa: seferAcik ? piyasa : nil", "piyasa: piyasa"),
+    ("M65 P16 paralı karne (VIRTUAL $ · net)", "K", SKKARNE, " || ders?.kart.kalip == .itki }", " }"),
+    ("M66 varMi P16 taşımaz", "K", KALIP_KARNE, '"P14", "P15", "P16"].contains(dersId)', '"P14", "P15"].contains(dersId)'),
+    ("M67 P16 VOID sebepleri yanlış kalıptan", "K", SKKARNE,
+     "$0.kalip == .itki && $0.durum == .void ? $0.sonuc", "$0.kalip == .sikisma && $0.durum == .void ? $0.sonuc"),
+    ("M68 defter itki dalı yok", "K", DEFTER, "        if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)\n        }\n", ""),
+    ("M69 defter KARARSIZ yolda j basar", "D2", DEFTER, 'if yol != "KARARSIZ", let j = s["j"]?.sayi', 'if let j = s["j"]?.sayi'),
+    ("M70 defter gri satırda isabet rengi", "D2", DEFTER,
+     'sonucParca = SKDefterParca(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: gri ? .soluk : .veri)',
+     'sonucParca = SKDefterParca(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: .veri)'),
+    ("M71 tur rozeti tur/yer takası", "D2", KARNE, "tam(y.turNo, dil), tam(y.yer, dil)", "tam(y.yer, dil), tam(y.turNo, dil)"),
+    ("M72 İSABET h/s ters", "D2", KARNE, 'guard let s = tamsayi(k["puanlanan"]), s > 0, let h = tamsayi(k["isabet"])',
+     'guard let h = tamsayi(k["puanlanan"]), h > 0, let s = tamsayi(k["isabet"])'),
+    ("M73 istisna dışı aritmetik", "K", KARNE, '        let isabet = tamsayi(k["isabet"])\n        let tembel',
+     '        let isabet = tamsayi(k["isabet"])\n        _ = (isabet ?? 0) * 100\n        let tembel'),
+    ("M75 SEÇİLMEDİ adı metin rengi", "D2", KARNE, 'rol: y == "YOK" ? .soluk : .metin)', 'rol: .metin)'),
+    ("M76 tur rozeti ROUND sabitsiz", "K", SKKARNE, 'ders?.sabitler["ROUND"]', 'ders?.sabitler["M"]'),
+    ("M77 önizleme okunmaz", "K", TRAIN / "SKTrainServisi.swift",
+     "func itkiOnizleme(seferId: String) async throws -> SKTrainItkiOnizlemeDTO", "func itkiOnizleme_(seferId: String) async throws -> SKTrainItkiOnizlemeDTO"),
+    ("M78 P16 defter başlığında $0.00", "D2", DEFTER, "} else if g.kalip.paraliMi, let net = g.netP1x {", "} else if let net = g.netP1x {"),
+    ("M79 oynatıcı P16 defterini çizmez", "K", OYN, "if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki {", "if ders.kart.kalip.paraliMi {"),
+    ("M80 PAY istemcide türetilir", "K", KARNE, "return [ad, Hucre(metin: tam(n, dil), rol: .metin), bos]",
+     "return [ad, Hucre(metin: tam(n, dil), rol: .metin), Hucre(metin: tam(n * 100 / 10, dil), rol: .soluk)]"),
+    ("M81 rozet toplamı uydurulur", "K", KARNE, 'let piyasaRozeti = "—"', 'let piyasaRozeti = piyasa == nil ? "—" : "13"'),
 ]
 
 

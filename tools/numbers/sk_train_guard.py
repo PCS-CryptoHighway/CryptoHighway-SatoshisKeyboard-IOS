@@ -1582,6 +1582,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         "p02Satirlari": (None, (), "if g.kalip == .sinyalSeferi {\n            satirlar += p02Satirlari(g.sonuc, sozluk: soz)"),
         # I-P15b: P15 olay satırı kalıpla kapılı (ders literal'i yok; `sikisma` yalnız P15'tir).
         "p15Satirlari": (None, ('s["secim"]?.metinDegeri', 's["tuttu"]'), "if g.kalip == .sikisma {\n            satirlar += p15Satirlari(g.sonuc, sozluk: soz)"),
+        # I-P16b: P16 olay satırı kalıpla kapılı (`itki` yalnız P16'dır).
+        "p16Satirlari": (None, ('s["secim"]?.metinDegeri', 's["yol"]?.metinDegeri'), "if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)"),
     }
     def kapi_tamam() -> bool:
         adlar = set(re.findall(r"static func (\w+Satirlari)\(", sunum_k))

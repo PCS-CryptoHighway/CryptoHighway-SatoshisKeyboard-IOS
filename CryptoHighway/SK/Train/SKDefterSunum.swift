@@ -150,6 +150,9 @@ enum SKDefterSunum {
         if g.kalip == .sikisma {
             satirlar += p15Satirlari(g.sonuc, sozluk: soz)
         }
+        if g.kalip == .itki {
+            satirlar += p16Satirlari(g.sonuc, sozluk: soz)
+        }
         return satirlar
     }
 
@@ -167,7 +170,8 @@ enum SKDefterSunum {
             sag.append(SKDefterParca(metin: u > 0 ? SKSanalDolar.pnl(-SKTrainPara.dolar(u), dil: soz.dil) : "—", rol: .soluk, sayisal: true))
         } else if cagriSikisma, g.durum == .kapandi, case .mantik(false)? = g.sonuc?["islem"] {
             sag.append(SKDefterParca(metin: "—", rol: .soluk, sayisal: true))
-        } else if let net = g.netP1x {
+        } else if g.kalip.paraliMi, let net = g.netP1x {
+            // I-P16b: parasız kalıpta (P16 `itki` defteri) net «$0.00» basılmaz — dolum, ücret, net yok (plan P16 §2.1).
             let usd = SKTrainPara.dolar(net)
             sag.append(SKDefterParca(metin: SKSanalDolar.pnl(usd, dil: soz.dil), rol: yonRolu(usd), sayisal: true))
         }
@@ -423,6 +427,48 @@ enum SKDefterSunum {
             SKDefterParca(metin: akisAdi, rol: gri ? .soluk : akisRol),
             SKDefterParca(metin: sonucAdi, rol: gri ? .soluk : (tuttu ? .veri : .zarar)),
         ], sag: [])]
+    }
+
+    // MARK: P16 · «Last impulses» olay satırı (I-P16b)
+
+    /// Pilot P16-T106 `renderK4` olay satırı (:784-786): yön oku · SEÇİM · piyasanın yolu · İSABET / ISKA · karar mumu `j`
+    /// (tur başı saat/sembol başlıkta). Seçimsiz (`YOK`) satır gri (pilot `disari`; dipnot `p15.griSatir` karnede).
+    /// KARARSIZ yolda isabet ve `j` yok (pilot `path==='U' ? '—'`). Puanlanmamış çağrı (sonuç yok) ve VOID satır üretmez —
+    /// durum rozeti başlıktadır (P15 emsali). Yol adları pilot `PL`: dört yol `p16.yolKisa.<yol>` · KARARSIZ
+    /// `p09.durum.mixed` · YOK `p03.secilmedi` (ortak rol sözü). Sayılar sunucunun `sonuc`u (`ItkiSonucSemasi`).
+    static func p16Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let s = sonuc, let yon = s["yon"]?.sayi, let secim = s["secim"]?.metinDegeri, let yol = s["yol"]?.metinDegeri
+        else { return [] }
+        let gri = secim == "YOK"
+        func ad(_ y: String) -> String {
+            switch y {
+            case "DOGRUDAN": return soz.t("sk.train.p16.yolKisa.DOGRUDAN", "STRAIGHT ON")
+            case "GERI_TEST": return soz.t("sk.train.p16.yolKisa.GERI_TEST", "RETEST, GO")
+            case "DINLENME": return soz.t("sk.train.p16.yolKisa.DINLENME", "REST, GO")
+            case "BASARISIZ": return soz.t("sk.train.p16.yolKisa.BASARISIZ", "FAILS")
+            case "KARARSIZ": return soz.t("sk.train.p09.durum.mixed", "UNDECIDED")
+            case "YOK": return soz.t("sk.train.p03.secilmedi", "NO CHOICE")
+            default: return "—"
+            }
+        }
+        let sonucParca: SKDefterParca
+        switch s["isabet"] {
+        case .mantik(true)?: sonucParca = SKDefterParca(metin: soz.t("sk.train.p10.isabet", "HIT"), rol: gri ? .soluk : .veri)
+        case .mantik(false)?: sonucParca = SKDefterParca(metin: soz.t("sk.train.p10.iska", "MISS"), rol: gri ? .soluk : .zarar)
+        default: sonucParca = SKDefterParca(metin: "—", rol: .soluk)
+        }
+        let mum: String
+        if yol != "KARARSIZ", let j = s["j"]?.sayi, j.isFinite, j >= 1 {
+            mum = SKSayi.sayi(j, hane: 0, dil: soz.dil)  // pilot :785 `String(e.j)` — yalın sayı
+        } else {
+            mum = "—"
+        }
+        return [.sutunlar(sol: [
+            SKDefterParca(metin: ok(yon), rol: gri ? .soluk : .govde),
+            SKDefterParca(metin: ad(secim), rol: gri ? .soluk : .govde),
+            SKDefterParca(metin: ad(yol), rol: gri || yol == "KARARSIZ" ? .soluk : .govde),
+            sonucParca,
+        ], sag: [SKDefterParca(metin: mum, rol: .soluk)])]
     }
 
     // MARK: Ortak biçimler

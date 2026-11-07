@@ -324,7 +324,7 @@ def kablo(yasa: dict[str, list[str]], k15: str) -> None:
         yasa["K"].append('SKKalipKarnesi `case "P15"` → SKP15Karnesi(karne:seferAcik:ucretOrani:voidSebepleri:) yok')
     # Engel 1 (I-P15b iniş): VOID dipnotunun sebebi turların `sonuc.void`undan — SKKarne okur, SKKalipKarnesi geçirir.
     ka = yorumsuz(oku(TRAIN / "SKKarne.swift", yasa))
-    if not re.search(r"p11Acik: p11Acik,\s*p15VoidSebepleri: p15VoidSebepleri\)", ka) or \
+    if not re.search(r"p11Acik: p11Acik,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?\)", ka) or \
             'sefer.turlar.compactMap { $0.kalip == .sikisma && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }' not in ka:
         yasa["K"].append("SKKarne P15 VOID sebeplerini seferin turlarından okuyup karneye geçirmiyor (dipnot sebebe bakmaz)")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P15"[^\]]*\]\.contains\(dersId\) \}', kk):

@@ -291,6 +291,12 @@ final class SKTrainServisi {
         try await al("/sefer/\(seferId)/onizleme", sorgu: SKTrainP14Istek.onizlemeSorgusu(plan).map { URLQueryItem(name: $0.ad, value: $0.deger) })
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P16-2 · itki, sorgusuz) — son itki · oluşan mumun ölçüsü · piyasanın yolları (son
+    /// `PIYASA_PENCERESI` mum; okunamazsa `piyasaYollari` null). Yalnız açık seferde (Server CAMPAIGN_CLOSED). I-P16b karnesi.
+    func itkiOnizleme(seferId: String) async throws -> SKTrainItkiOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme")
+    }
+
     /// `GET /sefer/:id/onizleme` (S-P07 · likidite, sorgusuz) — tahmin bekleyen açık turda üç parite defteri gösterim
     /// sırasıyla + ölçek + 24 saat özeti; tahmin aşaması değilse 409 WINDOW_CLOSED. Çağıran `YENILEME_TUR_MS`'de bir.
     func likiditeOnizleme(seferId: String) async throws -> SKTrainLikiditeOnizlemeDTO {

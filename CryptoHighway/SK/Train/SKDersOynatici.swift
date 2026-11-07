@@ -521,7 +521,9 @@ struct SKDersOynatici: View {
         // Blok 534-d4 K2-1: kaçırılan tur «expired» süresi FLAG_MS (pilot `mmss(FLAG_MS)`, P05-T030:625).
         // Blok 534-d6 S: sabit ms olarak geçer; ms → sn ve `mmss` biçimi saf katmanda (`SKDefterSunum.nedenMetni`).
         // P09 kapanış AÇIK-1: parasız kalıpta (P09 rejim) defter kartı yok — okuma tablosu karnenin parçası.
-        if ders.kart.kalip.paraliMi {
+        // I-P16b (P16-PLAN §3 «SKDefterSunum P16 dalı»): P16 parasız ama olay listesi («Last impulses») defterin kendisidir
+        // (P15 emsali) — defter kartı çizilir, başlıkta net yok (`SKDefterSunum.baslik`).
+        if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki {
             SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,
                      kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)
         }

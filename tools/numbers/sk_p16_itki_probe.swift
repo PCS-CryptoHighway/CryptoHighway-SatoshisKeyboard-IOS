@@ -13,6 +13,13 @@ struct FSatir: Decodable { let sembol: String; let aralikBirim: Double; let fiya
 struct FGor: Decodable { let sym: String; let yon: Int; let itkiMumMs: Double; let ol: FOlcu; let sonKararMs: Double; let yol: String?; let mumSayisi: Int; let kayitBekleniyor: Bool }
 struct FSon: Decodable { let yol: String; let secim: String; let isabet: Bool? }
 struct Ad<T: Decodable>: Decodable { let ad: String; let yanit: T }
+/// I-P16b: karne ve sonuç yanıtları ham (sunucunun JSON'u olduğu gibi; karne/defter saf katmanı ham okur).
+struct FHam: Decodable {
+    let karne: [Ad<SKHamJSON>]
+    let sonuc: [Ad<SKHamJSON>]
+}
+typealias K = SKP16KarneSunum
+
 struct Fikstur: Decodable {
     let izleme: [Ad<[FSatir]>]
     let gorunurDurum: [Ad<FGor>]
@@ -30,6 +37,132 @@ struct P16ItkiProbe {
     }
     static func olcu(_ o: FOlcu?) -> S.Olcu? { o.map { S.Olcu(aralikBirim: $0.aralikBirim, hacimKati: $0.hacimKati, govdeYuzdesi: $0.govdeYuzdesi) } }
     static func itki(_ i: FItki) -> S.Itki { S.Itki(sembol: S.kisa(i.sembol), mumMs: i.mumMs, yon: i.yon, yol: i.yol, cagri: i.cagri) }
+
+    static func h(_ m: String, _ r: K.Rol) -> K.Hucre { K.Hucre(metin: m, rol: r) }
+    static let bosH = K.Hucre(metin: "—", rol: .soluk)
+    static func n(_ x: Double) -> SKHamJSON { .sayi(x) }
+    static func nesne(_ v: SKHamJSON?) -> [String: SKHamJSON] {
+        if case .nesne(let o)? = v { return o }
+        return [:]
+    }
+
+    /// I-P16b · kare 4–5 (pilot renderK4 :753-797 · renderK5 :802-834) + defter olay satırı (:784-786). EN varsayılanlar
+    /// katalog baytıdır (nöbet `varsayilan` denetler); TR yalnız sayı biçimi (`dil: .tr`).
+    static func karneVeDefter(_ veri: Data) {
+        guard let f = try? JSONDecoder().decode(FHam.self, from: veri) else { yaz("D1", "ham karne/sonuç çözülmedi"); return }
+        let karne = Dictionary(uniqueKeysWithValues: f.karne.map { ($0.ad, nesne($0.yanit)) })
+        let sonuc = Dictionary(uniqueKeysWithValues: f.sonuc.map { ($0.ad, nesne($0.yanit)) })
+        guard let ara = karne["ara"], let bitti = karne["bitti"], let isabet = sonuc["isabet"], let ks = sonuc["kararsiz-secimsiz"] else {
+            yaz("D1", "karne ara/bitti ya da sonuç vakası yok"); return
+        }
+        let en = K.Sozluk(dil: .en, t: { _, v in v })
+        let tr = K.Sozluk(dil: .tr, t: { _, v in v })
+        let piyasa: [String: SKHamJSON] = ["DOGRUDAN": n(3), "GERI_TEST": n(1), "DINLENME": n(0), "BASARISIZ": n(6), "KARARSIZ": n(2), "bekleyen": n(1)]
+
+        // ── Kare 4 · Server'ın kendi ara karnesi (T9 fikstürü, Zod'lu)
+        let k4 = K.kare4(ara, piyasa: piyasa, turYeri: (1, 5), turBoyu: 6, voidSebepleri: ["nodata", "offline"], soz: en)
+        esit(k4.secimSutunlari, ["YOUR PICK", "N", "HIT", "MISS"], "k4 seçim sütunları (pilot :755)")
+        esit(k4.secimSatirlari[0], [h("STRAIGHT ON", .metin), h("2", .metin), h("1", .veri), h("1", .zarar)], "k4 DOĞRUDAN n·isabet·ıska")
+        esit(k4.secimSatirlari[1], [h("RETEST, GO", .metin), h("1", .metin), h("1", .veri), h("0", .zarar)], "k4 GERİ TEST (ıska 0 yazılır)")
+        esit(k4.secimSatirlari[2], [h("REST, GO", .metin), bosH, bosH, bosH], "k4 n 0 → «—» (pilot has)")
+        esit(k4.secimSatirlari[3], [h("FAILS", .metin), h("1", .metin), h("0", .veri), h("1", .zarar)], "k4 BAŞARISIZ")
+        esit(k4.secimSatirlari[4], [h("NO CHOICE", .soluk), h("1", .soluk), bosH, bosH], "k4 SEÇİLMEDİ isabet/ıska yok (pilot p!=='none')")
+        esit(k4.secimSatirlari.count, 5, "k4 beş seçim satırı")
+        esit(k4.ozet[0], K.Satir(etiket: "HIT RATE", deger: h("2/4", .metin)), "k4 İSABET h/s")
+        esit(k4.ozet[1], K.Satir(etiket: "VOID · NO DATA", deger: h("1", .soluk)), "k4 VOID sayısı")
+        esit(k4.dipnotlar.count, 3, "k4 dipnot nodata + offline + gri")
+        esit(k4.dipnotlar.first, "VOID: the exchange record for its candles never came. No score.", "k4 nodata dipnotu")
+        esit(k4.dipnotlar.last, "Grey rows: time ran out. Not counted toward the round.", "k4 gri satır dipnotu")
+        esit(k4.turRozeti, "ROUND 1 · 5/6", "k4 tur rozeti sunucunun tur yeri + ROUND")
+        // PAY ve rozet toplamı Server alanı (S-P16-3) — gelene dek «—» (orkestra 11-07: istemci türetmez).
+        esit(k4.piyasaSatirlari[0], [h("STRAIGHT ON", .metin), h("3", .metin), bosH], "k4 piyasa N sunucunun, PAY «—»")
+        esit(k4.piyasaSatirlari[3], [h("FAILS", .metin), h("6", .metin), bosH], "k4 piyasa BAŞARISIZ N")
+        esit(k4.piyasaSatirlari[2], [h("REST, GO", .metin), h("0", .metin), bosH], "k4 piyasa 0 sayım yazılır (pilot n)")
+        esit(k4.piyasaSatirlari[4], [h("UNDECIDED", .soluk), h("2", .metin), bosH], "k4 KARARSIZ satırı")
+        esit(k4.piyasaRozeti, "—", "k4 piyasa rozeti toplam alanı gelene dek «—»")
+        esit(k4.piyasaSutunlari, ["PATH", "N", "SHARE"], "k4 piyasa sütunları")
+        let k4tr = K.kare4(ara, piyasa: piyasa, turYeri: (1, 5), turBoyu: 6, voidSebepleri: nil, soz: tr)
+        esit(k4tr.piyasaSatirlari[0][1].metin, "3", "k4 TR N")
+        esit(k4tr.dipnotlar, ["Grey rows: time ran out. Not counted toward the round."], "k4 sebep bilinmiyorsa VOID dipnotu yok")
+        let k4yok = K.kare4(ara, piyasa: nil, turYeri: nil, turBoyu: 6, voidSebepleri: ["closed"], soz: en)
+        esit(k4yok.piyasaRozeti, "—", "k4 önizleme yok → rozet «—» (biten sefer)")
+        esit(k4yok.piyasaSatirlari[0], [h("STRAIGHT ON", .metin), bosH, bosH], "k4 önizleme yok → N «—»")
+        esit(k4yok.turRozeti, "—", "k4 tur yeri yok → «—»")
+        esit(k4yok.dipnotlar.count, 1, "k4 closed sebebi dipnot yazmaz (plan §2.1 düşer)")
+        var eksik = piyasa
+        eksik["DOGRUDAN"] = .metin("3")
+        esit(K.kare4(ara, piyasa: eksik, turYeri: nil, turBoyu: nil, voidSebepleri: nil, soz: en).piyasaSatirlari[0][1], bosH,
+             "k4 bozuk sayım uydurulmaz")
+
+        // ── Kare 5 · süren (ara) → hepsi «—» + boş hâl
+        let k5a = K.kare5(ara, soz: en)
+        esit(k5a.bitti, false, "k5 sürerken bitmedi (kazandi null)")
+        esit(k5a.uclu.map(\.deger), [bosH, bosH, bosH], "k5 sürerken üçlü «—»")
+        esit(k5a.karne.map(\.deger), [bosH, bosH, bosH, bosH, bosH], "k5 sürerken karne «—»")
+        esit(k5a.bos, "No round finished yet. Rewards come after 6 called impulses.", "k5 boş hâl satırı")
+        // ── Kare 5 · Server'ın biten boş karnesi (puanlanan 0, kazandı false)
+        let k5b = K.kare5(bitti, soz: en)
+        esit(k5b.bitti, true, "k5 biten karne")
+        esit(k5b.uclu.map(\.deger), [h("0", .metin), h("0", .metin), bosH], "k5 0 puanlanan: isabet rengi yok, tembel yok")
+        esit(k5b.karne[0].deger, bosH, "k5 hiç puanlanan yokken İSABET «—»")
+        esit(k5b.karne[3], K.Satir(etiket: "ROUND WON", deger: h("NO · not above the lazy pick", .zarar), genis: true), "k5 HAYIR zarar, geniş")
+        esit(k5b.bos, nil, "k5 bitince boş satır yok")
+        // ── Kare 5 · kazanılan tur (elle, şema şekli)
+        var kazan = ara
+        kazan["puanlanan"] = n(6); kazan["isabet"] = n(4); kazan["kararsiz"] = n(1); kazan["kazandi"] = .mantik(true)
+        kazan["tembel"] = .nesne(["yol": .metin("GERI_TEST"), "isabet": n(3)]); kazan["void"] = .nesne(["n": n(2)])
+        let k5c = K.kare5(kazan, soz: en)
+        esit(k5c.uclu.map(\.deger), [h("6", .metin), h("4", .kazanc), h("3", .vurgu)], "k5 üçlü puanlanan · isabetin · tembel")
+        esit(k5c.karne[0].deger, h("4/6", .metin), "k5 İSABET h/s")
+        esit(k5c.karne[1].deger, h("RETEST, GO · 3/6", .soluk), "k5 TEMBEL SEÇİM yol · isabet/puanlanan")
+        esit(k5c.karne[2], K.Satir(etiket: "UNDECIDED", deger: h("1", .soluk)), "k5 KARARSIZ")
+        esit(k5c.karne[3].deger, h("YES · beat the lazy pick", .kazanc), "k5 EVET kazanç (P10 ortak sözü + rolü)")
+        esit(k5c.karne[4].deger, h("2", .soluk), "k5 VOID")
+        esit(K.kare5(kazan, soz: tr).karne[0].deger.metin, "4/6", "k5 TR")
+        // ── Bozuk karne → her değer «—», uydurma 0 yok
+        let bozuk: [String: SKHamJSON] = ["puanlanan": .metin("6"), "kazandi": .mantik(true), "secim": .dizi([])]
+        esit(K.kare5(bozuk, soz: en).bitti, false, "bozuk karne bitti sayılmaz")
+        esit(K.kare4(bozuk, piyasa: nil, turYeri: nil, turBoyu: nil, voidSebepleri: nil, soz: en).secimSatirlari[0][1], bosH, "bozuk karne N «—»")
+        esit(K.kare4(bozuk, piyasa: nil, turYeri: nil, turBoyu: nil, voidSebepleri: nil, soz: en).ozet[0].deger, bosH, "bozuk karne İSABET «—»")
+
+        // ── Defter olay satırı (SKDefterSunum.p16Satirlari) · Server'ın kendi sonuçları
+        let dsoz = SKDefterSozlugu(dil: .en, t: { _, v in v }, cogul: { _, m, _ in m }, buyukHarf: { $0.uppercased() })
+        func parca(_ m: String, _ r: SKDefterRol) -> SKDefterParca { SKDefterParca(metin: m, rol: r) }
+        esit(SKDefterSunum.p16Satirlari(isabet, sozluk: dsoz),
+             [.sutunlar(sol: [parca("▲", .govde), parca("RETEST, GO", .govde), parca("RETEST, GO", .govde), parca("HIT", .veri)],
+                        sag: [parca("3", .soluk)])], "defter isabet: ok · seçim · yol · HIT · j")
+        esit(SKDefterSunum.p16Satirlari(ks, sozluk: dsoz),
+             [.sutunlar(sol: [parca("▼", .soluk), parca("NO CHOICE", .soluk), parca("UNDECIDED", .soluk), parca("—", .soluk)],
+                        sag: [parca("—", .soluk)])], "defter seçimsiz + KARARSIZ: gri, isabet ve j yok")
+        var iska = isabet
+        iska["isabet"] = .mantik(false); iska["secim"] = .metin("DOGRUDAN")
+        esit(SKDefterSunum.p16Satirlari(iska, sozluk: dsoz).first,
+             .sutunlar(sol: [parca("▲", .govde), parca("STRAIGHT ON", .govde), parca("RETEST, GO", .govde), parca("MISS", .zarar)],
+                       sag: [parca("3", .soluk)]), "defter ıska zarar")
+        var kararsizSecimli = ks
+        kararsizSecimli["secim"] = .metin("BASARISIZ"); kararsizSecimli["j"] = n(12)
+        esit(SKDefterSunum.p16Satirlari(kararsizSecimli, sozluk: dsoz).first,
+             .sutunlar(sol: [parca("▼", .govde), parca("FAILS", .govde), parca("UNDECIDED", .soluk), parca("—", .soluk)],
+                       sag: [parca("—", .soluk)]), "defter KARARSIZ yolda j basılmaz (pilot path==='U')")
+        esit(SKDefterSunum.p16Satirlari(nil, sozluk: dsoz), [], "defter sonuçsuz tur satır üretmez")
+        var griIsabet = ks
+        griIsabet["isabet"] = .mantik(true); griIsabet["yol"] = .metin("DINLENME")
+        if case .sutunlar(let sol, _)? = SKDefterSunum.p16Satirlari(griIsabet, sozluk: dsoz).first {
+            esit(sol.last, parca("HIT", .soluk), "defter gri satırda sonuç da soluk (pilot disari)")
+        } else {
+            yaz("D2", "defter gri isabet satırı yok")
+        }
+        let girdi = SKDefterTurGirdisi(sira: 1, sembol: "BTCUSDT", aralik: "15m", durum: .kapandi, kalip: .itki, netP1x: 0,
+                                       karar: [:], sonuc: isabet)
+        if case .sutunlar(_, let sag) = SKDefterSunum.baslik(girdi, rozet: parca("DONE", .soluk), sozluk: dsoz) {
+            esit(sag, [parca("DONE", .soluk)], "defter başlığı parasız P16'da net «$0.00» basmaz")
+        } else {
+            yaz("D2", "defter başlığı sütun değil")
+        }
+        var yolsuz = isabet
+        yolsuz["yol"] = nil
+        esit(SKDefterSunum.p16Satirlari(yolsuz, sozluk: dsoz), [], "defter yolsuz sonuç satır üretmez (uydurma yok)")
+    }
 
     static func main() {
         guard CommandLine.arguments.count > 1,
@@ -179,6 +312,8 @@ struct P16ItkiProbe {
         let yukari = S.aralikSirasi(yon: 1, alt: 10, ust: 20), asagi = S.aralikSirasi(yon: -1, alt: 10, ust: 20)
         esit(yukari.0, 10, "yukarı itki aralığı alt–üst (baş)"); esit(yukari.1, 20, "yukarı itki aralığı alt–üst (son)")
         esit(asagi.0, 20, "aşağı itki aralığı üst–alt (baş)"); esit(asagi.1, 10, "aşağı itki aralığı üst–alt (son)")
+
+        karneVeDefter(veri)
 
         if hata == 0 { print("PROBE ✅ \(iddia) iddia") } else { exit(1) }
     }

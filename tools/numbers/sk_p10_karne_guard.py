@@ -359,7 +359,7 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append("Z1: karne defteri (başlık + satırlar) `defterGorunur` kapısının içinde değil — sefer sürerken çift «Your guesses»")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P10"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P10 taşımıyor (karne bölümü çizilmez)")
-    if "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }" not in ka or ka.count(".ikili") != 1:
+    if not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }")) or ka.count(".ikili") != 1:  # I-P16b: P16 itki de parasız
         yasa["K"].append(f"SKKarne: parasız bayrak `ikili`yi taşımıyor (`.ikili` {ka.count('.ikili')} kez; P10 brüt/ücret/net $0.00 riski)")
     if not re.search(r"\|\| \(ders\.kart\.kalip == \.ikili && SKP10KarneSunum\.tahminVar\(sefer\.araKarne\)\) \{\s*SKKarne\(", oy):
         yasa["K"].append("SKDersOynatici: P10 sefer sürerken karne tahmin varken çizilmiyor")
@@ -368,7 +368,7 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     # P10 KUYRUK K14 (orkestra 11-06): üçüncü onaylı dal = canlı rozetin coini (`canliSembol`, `tur.kalip == .ikili`).
     if oy.count(".ikili") != 3:
         yasa["K"].append(f"SKDersOynatici: `.ikili` {oy.count('.ikili')} kez (onaylı üç dal = 3: karne · tuş · K14 rozet)")
-    if "case .ikili: return false" not in mk or not re.search(r"if ders\.kart\.kalip\.paraliMi \{\s*SKDefter\(", oy):
+    if "case .ikili: return false" not in mk or not re.search(r"if ders\.kart\.kalip\.paraliMi(?: \|\| ders\.kart\.kalip == \.itki)? \{\s*SKDefter\(", oy):
         yasa["K"].append("P10 `paraliMi` false değil ya da defter kartı kapısı yok (plan: SKDefter/para satırı yok)")
     # Kart satırı (§4 S5): `tahmin` dalı `okuma`/`bolge`/`turSuresi`/`yayma`/`sure`dan ÖNCE değilse «— CANDLES» / «1 × 1D».
     kak = yorumsuz(oku(KART, yasa))

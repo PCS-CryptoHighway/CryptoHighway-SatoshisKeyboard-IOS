@@ -44,6 +44,10 @@ UYG = KOK / "CryptoHighway"
 TRAIN = UYG / "SK" / "Train"
 PARCA = TRAIN / "SKP16Parcalari.swift"
 EKRAN = TRAIN / "Kalip" / "SKKalipItki.swift"
+KARNE = TRAIN / "SKP16Karnesi.swift"
+KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
+SKKARNE = TRAIN / "SKKarne.swift"
+SERVIS = TRAIN / "SKTrainServisi.swift"
 OYN = TRAIN / "SKDersOynatici.swift"
 PROBE = BURASI / "sk_p16_itki_probe.swift"
 FIKSTUR = BURASI / "sk_p16_t9_fikstur.json"
@@ -53,8 +57,9 @@ SRV_ITKI = "src/features/sk-train/kalip/itki.ts"
 SRV_MOTOR = "src/features/sk-train/tur.service.ts"
 YASALAR = ("D1", "D2", "K", "S", "R", "V1")
 BAS, SON = "// P16-SAF:BAS", "// P16-SAF:SON"
+KBAS, KSON = "// P16K-SAF:BAS", "// P16K-SAF:SON"
 YOLLAR = ("DOGRUDAN", "GERI_TEST", "DINLENME", "BASARISIZ")
-ASGARI_IDDIA = 60
+ASGARI_IDDIA = 120
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -65,9 +70,59 @@ def oku(p: Path, yasa: dict[str, list[str]]) -> str:
         return ""
 
 
-def saf_blok(t: str) -> str | None:
-    i, j = t.find(BAS), t.find(SON)
-    return t[i + len(BAS):j] if 0 <= i < j else None
+def saf_blok(t: str, bas: str = BAS, son: str = SON) -> str | None:
+    i, j = t.find(bas), t.find(son)
+    return t[i + len(bas):j] if 0 <= i < j else None
+
+
+def islev(t: str, imza: str) -> str:
+    """`imza` ile başlayan işlevin gövdesi (ilk `\n    }\n`e kadar); yoksa boş."""
+    i = t.find(imza)
+    if i < 0:
+        return ""
+    j = t.find("\n    }\n", i)
+    return t[i:j] if j > 0 else t[i:]
+
+
+def kablo_karne(yasa: dict[str, list[str]], karne: str) -> None:
+    """I-P16b: karne + defter kabloları, parasız bayrak, iki gerekçeli hesap istisnası, önizlemenin açık sefer kapısı."""
+    kk = d534.yorumsuz(oku(KALIP_KARNE, yasa))
+    ka = d534.yorumsuz(oku(SKKARNE, yasa))
+    sv = d534.yorumsuz(oku(SERVIS, yasa))
+    df = d534.yorumsuz(oku(d534.SUNUM, yasa))
+    k = d534.yorumsuz(karne)
+    ksaf = saf_blok(karne, KBAS, KSON) or ""
+    if not re.search(r'case "P16":\s*SKP16Karnesi\(karne: karne, seferId: seferId, seferAcik: seferAcik, gold: odulGold, '
+                     r'turYeri: p16TurYeri,\s*turBoyu: p16TurBoyu, voidSebepleri: p16VoidSebepleri\)', kk):
+        yasa["K"].append("SKKalipKarnesi `case \"P16\"` SKP16Karnesi'ni bağlamıyla çizmiyor")
+    if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P16"[^\]]*\]\.contains\(dersId\) \}', kk):
+        yasa["K"].append("SKKalipKarnesi.varMi P16 taşımıyor (karne bölümü çizilmez)")
+    if "ders?.kart.kalip == .itki }" not in ka.split("private var rejim: Bool", 1)[-1].split("\n", 1)[0]:
+        yasa["K"].append("SKKarne parasız bayrağı `itki`yi taşımıyor (VIRTUAL $ · brüt/ücret/net P16'da çizilir)")
+    if 'sefer.turlar.compactMap { $0.kalip == .itki && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }' not in ka:
+        yasa["K"].append("SKKarne P16 VOID sebeplerini turların `sonuc.void`undan okumuyor")
+    if not re.search(r"seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri\)", ka):
+        yasa["K"].append("SKKarne P16 bağlamını (sefer · tur yeri · ROUND · VOID sebepleri) kalıp karnesine geçirmiyor")
+    if 'SKTrainTurYeri($0.gorunurDurum?["turYeri"])' not in ka or 'ders?.sabitler["ROUND"]' not in ka:
+        yasa["K"].append("«Your calls» rozeti sunucunun tur yeri + ROUND sabitinden değil")
+    if "func itkiOnizleme(seferId: String) async throws -> SKTrainItkiOnizlemeDTO" not in sv:
+        yasa["K"].append("SKTrainServisi itki önizlemesini okumuyor (piyasa yolları)")
+    if "piyasa: seferAcik ? piyasa : nil" not in k or "guard seferAcik, let id = seferId" not in k:
+        yasa["K"].append("piyasa tablosu açık sefer kapısından geçmiyor (biten seferde eski sayı görünür)")
+    oy = d534.yorumsuz(oku(OYN, yasa))
+    if not re.search(r"if ders\.kart\.kalip\.paraliMi \|\| ders\.kart\.kalip == \.itki \{\s*SKDefter\(turlar: sefer\.turlar,", oy):
+        yasa["K"].append("oynatıcı P16 defter kartını çizmiyor (olay listesi defterin kendisi, plan §3)")
+    if "if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)" not in df:
+        yasa["K"].append("defter `tur()` itki turunda `p16Satirlari` çağırmıyor")
+    # Orkestra 11-07: HESAP İSTİSNASI yok — PAY ve rozet toplamı Server alanı (S-P16-3); karne saf bloğunda aritmetik yok.
+    if re.search(r"reduce\(|\*\s*100|/\s*Double\(", ksaf):
+        yasa["K"].append("karne saf bloğunda aritmetik (PAY/toplam Server alanıdır, S-P16-3 — KARAR 61)")
+    if 'let piyasaRozeti = "—"' not in ksaf:
+        yasa["K"].append("piyasa rozeti Server `toplam`ı gelmeden sayı basıyor")
+    if re.search(r"[^\w](isabet|puanlanan|n)\s*[-+/]\s*\w", islev(ksaf, "static func kare5(") + islev(ksaf, "static func kare4(")):
+        yasa["K"].append("kare 4/5 sayı türetiyor (sunucunun değeri değil)")
+    if "kazandi != nil" not in islev(ksaf, "static func kare5("):
+        yasa["K"].append("kare 5 «bitti» sunucunun `kazandi`ından değil")
 
 
 def probe(yasa: dict[str, list[str]], saf: str) -> int:
@@ -200,6 +255,15 @@ def sozluk(yasa: dict[str, list[str]], ekran: str, parca: str) -> int:
     return len(anahtarlar)
 
 
+def varsayilan(yasa: dict[str, list[str]], kod: str) -> None:
+    """Probe EN varsayılanla koşar → her `t("sk.…", "varsayılan")` varsayılanı EN kataloğun baytı olmalı (A4)."""
+    en = {m.group(1): m.group(2).replace('\\"', '"') for m in re.finditer(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', oku(STRINGS["en"], yasa), re.M)}
+    for m in re.finditer(r'\bt\("(sk\.[A-Za-z0-9_.]+)",\s*"((?:[^"\\]|\\.)*)"\)', kod):
+        a, v = m.group(1), m.group(2).replace('\\"', '"')
+        if a in en and en[a] != v:
+            yasa["S"].append(f"`{a}` varsayılanı EN baytı değil: «{v}» ≠ «{en[a]}»")
+
+
 def sunucu(yasa: dict[str, list[str]], kok: Path, parca: str) -> None:
     sema = d534.yorumsuz_ts((kok / SRV_SEMA).read_text(encoding="utf-8"))
     m = re.search(r"export const ITKI_YOLLARI = \[([^\]]*)\]", sema)
@@ -241,10 +305,18 @@ def main() -> int:
         return 2
     ekran = oku(EKRAN, yasa)
     oyn = oku(OYN, yasa)
+    karne = oku(KARNE, yasa)
+    ksaf = saf_blok(karne, KBAS, KSON) if karne else None
+    if not ksaf:
+        print("🔴 ÖLÇÜLEMEDİ: SKP16Karnesi.swift / P16K-SAF bloğu yok")
+        return 2
     kablo(yasa, ekran, parca, oyn)
-    n_anahtar = sozluk(yasa, ekran, parca)
+    kablo_karne(yasa, karne)
+    defter16 = islev(d534.yorumsuz(oku(d534.SUNUM, yasa)), "static func p16Satirlari(")
+    n_anahtar = sozluk(yasa, ekran, parca + "\n" + karne + "\n" + defter16)
+    varsayilan(yasa, karne + "\n" + defter16)
     sunucu(yasa, kok, parca)
-    n_iddia = probe(yasa, saf)
+    n_iddia = probe(yasa, saf + "\n" + ksaf)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:
         print(f"🔴 sk_p16_itki_guard: {kirmizi} bulgu")

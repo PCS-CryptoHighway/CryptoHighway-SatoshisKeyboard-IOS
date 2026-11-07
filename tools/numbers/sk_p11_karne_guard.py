@@ -291,7 +291,7 @@ def kablo(yasa: dict[str, list[str]], k11: str) -> None:
         yasa["K"].append('SKKalipKarnesi `case "P11"` → SKP11Karnesi(karne:hedef:seferAcik:bitenTur:acik:ucretOrani:) yok')
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P11"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P11 taşımıyor (karne bölümü çizilmez)")
-    if not re.search(r"hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri)?\)", ka):
+    if not re.search(r"hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?)?\)", ka):
         yasa["K"].append("SKKarne kalıp karnesine hedefTur · bitenTur · p11Acik geçirmiyor")
     pa = re.search(r"private var p11Acik: SKP11KarneSunum\.AcikTur\? \{(.*?)\n    \}", ka, re.S)
     pas = pa.group(1) if pa else ""
