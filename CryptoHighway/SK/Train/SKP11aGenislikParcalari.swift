@@ -5,8 +5,8 @@
 //  `SKP11GenislikOlcumu` (I-P11b, `-sk_p11_375`) bu parçaları kendi listesinin sonuna ekler; ölçüm döngüsü, cihaz
 //  tablosu ve kareler orada. Parçalar `SKKalipTpSlTur`'un GERÇEK `static` bileşenleridir (mum satırı · önizleme
 //  satırları · aynı ücret tablosu · tur bileti); veri `SKP11aGenislikFiksturu` (üretilmiş, Server/gerçek ölçüm).
-//  Ağ yok, yazım yok, hesap yok. Ölçülmeyen: stop kaydırıcısı (`katSatiri`, P01 ile ortak; 547'de ölçüldü) · bilet
-//  SIZE değeri ve dolum ücreti satırı (Server dolum fikstürü yok → «—» çizilir).
+//  Ağ yok, yazım yok, hesap yok. Ölçülmeyen: stop kaydırıcısı (`katSatiri`, P01 ile ortak; 547'de ölçüldü). Bilet SIZE
+//  değeri ve dolum ücreti satırı X15'ten beri Server'ın gerçek dolum fikstüründen (`p11-dolum-fikstur.json` › acik).
 //
 
 #if DEBUG

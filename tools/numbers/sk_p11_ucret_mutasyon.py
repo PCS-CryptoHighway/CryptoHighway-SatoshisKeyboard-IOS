@@ -56,6 +56,7 @@ MUTANTLAR = [
     ("M27 tablo hedef net okumaz", KAL, "Text(verbatim: Self.pnl(a.hedefNetP1x, dil)).foregroundStyle(SKTrainPara.renk(a.hedefNetP1x))", 'Text(verbatim: "—").foregroundStyle(SKTrainPara.renk(a.hedefNetP1x))'),
     ("M28 eşik satırı yok", KAL, '            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esik"', '            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esikX"'),
     ("M30 375 fikstürü elle düzenlenir", "CryptoHighway/SK/Train/SKP11aGenislikFiksturu.swift", '"karar":{"iv":"1m","slAtr":0.5}', '"karar":{"iv":"1m","slAtr":3}'),
+    ("M30b 375 bileti dolumu elle düzenlenir (X15)", "CryptoHighway/SK/Train/SKP11aGenislikFiksturu.swift", '"adet":"0.562306"', '"adet":"0.5"'),
     ("M31 375 bileti gerçek bileşen değil", "CryptoHighway/SK/Train/SKP11aGenislikParcalari.swift", "AnyView(K.p11Bileti(t))", "AnyView(Text(verbatim: t.id))"),
     ("M32 375 ölçümü kart parçalarını atlar", "CryptoHighway/SK/Train/SKP11GenislikOlcumu.swift", "return p + SKP11aGenislikParcalari.parcalar()", "return p"),
     ("M33 eşik fiyat biçimiyle", KAL, "SKSanalDolar.metin(e.d, dil: dil)", "SKSanalDolar.fiyat(e.d, dil: dil)"),

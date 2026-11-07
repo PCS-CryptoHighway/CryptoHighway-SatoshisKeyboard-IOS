@@ -1,3 +1,16 @@
+## 2026-11-07 · iOS sk-x15-ios — I-X15: P11 375 bileti Server'ın gerçek dolum fikstüründen, SIZE «—» kapandı · dal `sk-x15-ios` (sk 8b24b9d4) · Server sk f6453960 · orkestra 938ef051
+
+- **Kaynak:** `sk_p11a_375_fikstur_uret.py` `biletTuru`'yu artık elle kurmuyor. Değer Server `tests/sk/train/p11-dolum-fikstur.json` › `acik` zarfından geliyor: SIZE = `dolumlar[0].adet` "0.562306" (Dec(36,6) dizesi), dolum ücreti = `dolumlar[0].ucretP1x` 4519, tur `ucretP1x` 4519.
+- **Sınama (üretimde):** zarfın `gorunurDurum` alanı, `kapatIstegiMs: null` dışında, karne `acikGorunur` ile bayt bayt aynı (yalnız bu yeni alan farklı). `karar {iv 1m, slAtr 0.5}` Server vektörü p11.json'la aynı. Uyuşmazsa üreteç durur.
+- **375 pt:** `P11Genislik375Olcum` sonucu:
+  - EN `kesik=0 olcekli=0`.
+  - TR `kesik=0 olcekli=3`. Bilet mini %95 ve ref402 %93, önceki ölçümle aynı ölçek.
+  - TEST SUCCEEDED, hesapsız sim SK-hal-240-hesapsiz.
+  - Karede SIZE 0.562306 / 0,562306 ve «FEE · $45.19» / «ÜCRET · $45,19» çiziliyor.
+  - Teste `bilet` parçası iddiası eklendi.
+  - Kareler `karne/x15-375/` (gitignored).
+- **Kapanmayan:** kapanan bilet (`kapanan`, BUY+SELL) bu ölçümde kullanılmadı, çünkü P11a kart 2–3 yalnız açık bileti çiziyor.
+- **Mutasyon:** `sk_p11_ucret` 34/34; yeni M30b, fikstürde dolum adedini elle değiştiren mutant.
 ## 2026-11-07 · iOS sk-x20-ios — I-X20a: P15 ders kartı `akisKapsam` DTO + T9 (Server X20 0fcf8e6b · kök 7bffb3ef) · dal `sk-x20-ios` (sk 8b24b9d4) · orkestra 938ef051
 
 - **Neden önce:** Server X20 inince iOS `sk_train_guard` T9 kırmızıydı (`SKTrainDersKartiDTO`'da `akisKapsam` yok) → her iOS push'u duruyordu. Orkestra X20'yi böldü: a = sözleşme · b = etiketli satır (Server X20b `train:kart.akisKapsam` «MEASURED / ÖLÇÜM», TR Onay sonrası).
