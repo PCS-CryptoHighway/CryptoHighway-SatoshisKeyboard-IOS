@@ -114,7 +114,7 @@ async function durumlar() {
       const t = g.t0 + k * GUN;
       const mumlar = g.gunSonlari.filter((x: H) => x.k === k).map((x: H) => gunSonuMumu(x.T, x.c));
       if (k === g.n) {
-        const a = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [...mumlar, ornek(g.endT, g.endP)]);
+        const a = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [...mumlar, ornek(g.endT, g.endP, g.kaynaklar?.[g.n] ?? undefined)]);
         sonuc = a.sonuc;
         break;
       }
@@ -125,7 +125,8 @@ async function durumlar() {
       if (g.voidAdimlar.includes(k)) {
         dv = K.p14Kalibi.kismiVoid(SAB, turu(karar, dv, imlec), 'market-data-unavailable', { eksikMumMs: t, kaynak: 'aggTrades' }).adim.durumVerisi;
       } else {
-        dv = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [ornek(t + 500, g.fiyatlar[k])]).durumVerisi;
+        // X44 (Server df31ef5d): `girdi.kaynaklar` (yalnız `uretim-kayittan`) üretim biçimli kaynak `gecmis-aggTrades:<a>`; yoksa `aggTrade:1`.
+        dv = K.p14Kalibi.ilerlet(SAB, turu(karar, dv, imlec), [ornek(t + 500, g.fiyatlar[k], g.kaynaklar?.[k] ?? undefined)]).durumVerisi;
       }
       if (k === Math.floor(g.n / 2)) {
         const canli = { sembol: 'BTCUSDT', fiyat: g.fiyatlar[k], zamanMs: t + 1_000 };

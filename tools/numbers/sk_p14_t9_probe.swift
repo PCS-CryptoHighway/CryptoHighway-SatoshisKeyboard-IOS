@@ -64,7 +64,7 @@ struct P14Probe {
         if arg.count >= 4, let dv = FileManager.default.contents(atPath: arg[3]),
            let dk = try? JSONSerialization.jsonObject(with: dv) as? [String: Any],
            let gl = dk["gorunur"] as? [[String: Any]], let kl = dk["karne"] as? [[String: Any]] {
-            var gSay = 0, canlisizNil = 0, notlu = 0, voidKarne = 0, cumleli = 0, kayitli = 0, kayitsiz = 0, anli = 0
+            var gSay = 0, canlisizNil = 0, notlu = 0, voidKarne = 0, cumleli = 0, kayitli = 0, kayitsiz = 0, anli = 0, uretimKayitli = 0, kayittanKarne = 0
             for o in gl {
                 guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
                 do {
@@ -88,6 +88,9 @@ struct P14Probe {
                     iddia(g.cevrimdisiSatirMs == yh["cevrimdisiSatirMs"] as? Int && (g.turBitisMs == nil) == (g.cevrimdisiSatirMs != nil),
                           "\(ad) OFFLINE anı birebir · yalnız süren turda")
                     kayitli += g.adimlar.filter(\.kayit).count
+                    // X44: üretim biçimli kaynak (`gecmis-aggTrades:<a>`, Server `tp-sl-tur.ts › kaynakAdi`) çözülür ve `kayit` true gelir.
+                    uretimKayitli += g.adimlar.filter { $0.kaynak.hasPrefix("gecmis-aggTrades:") && $0.kayit }.count
+                    iddia(!g.adimlar.contains { $0.kaynak.hasPrefix("gecmis-aggTrades:") && !$0.kayit }, "\(ad) üretim biçimli satır kayıt sayılmalı")
                     kayitsiz += g.adimlar.filter { !$0.kayit }.count
                     anli += g.cevrimdisiSatirMs == nil ? 0 : 1
                     gSay += 1
@@ -97,6 +100,7 @@ struct P14Probe {
             iddia(canlisizNil * 2 == gSay, "canlısız durumda değer · fark · gösterge nil (\(canlisizNil))")
             iddia(notlu > 0, "defterde notlu satır var (\(notlu))")
             iddia(kayitli > 0 && kayitsiz > 0 && anli > 0, "X35 kapsamı: kayıtlı \(kayitli) · kayıtsız \(kayitsiz) satır · OFFLINE anlı \(anli) durum")
+            iddia(uretimKayitli > 0, "X44 kapsamı: üretim biçimli (`gecmis-aggTrades:`) kayıt satırı \(uretimKayitli)")
             for o in kl {
                 guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
                 do {
@@ -112,10 +116,12 @@ struct P14Probe {
                     iddia(k.cumleSatirlari.count == k.cumle.count, "\(ad) cümle satırları çözüldü")
                     iddia(["flat", "paced"].contains(k.defterFarki.onde ?? "flat"), "\(ad) defterFarki.onde plan kümesinde")
                     voidKarne += k.voidAdim > 0 ? 1 : 0
+                    if ad == "uretim-kayittan" { kayittanKarne = k.plan.kayittanAdim }
                     cumleli += k.cumle.isEmpty ? 0 : 1
                 } catch { iddia(false, "\(ad) karne çözülemedi: \(error)") }
             }
             iddia(voidKarne > 0 && cumleli == kl.count && kl.count >= 5, "karne: VOID'li \(voidKarne) · cümleli \(cumleli)/\(kl.count)")
+            iddia(kayittanKarne > 0, "X44 kapsamı: `uretim-kayittan` karnesinde kayıttan adım \(kayittanKarne)")
             iddia(SKTrainP14GorunurDurumu(.nesne(["kip": .metin("p06")])) == nil, "P06 görünür durumu P14 sayılmaz")
         } else if arg.count >= 4 {
             iddia(false, "kare 3/4 fikstürü okunamadı")

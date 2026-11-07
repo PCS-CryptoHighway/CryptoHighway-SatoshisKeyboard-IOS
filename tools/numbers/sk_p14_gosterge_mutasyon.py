@@ -164,6 +164,11 @@ MUTANTLAR = [
     ("M62 P14 karne kip ayırıcısı sorulmaz", MOD, 'from: veri), d.plan.kip == "p14" else { return nil }', "from: veri) else { return nil }", True),
     ("M61 karne VOID sayacı yanlış alandan", MOD, "    let ucuzAdim: Int\n    let voidAdim: Int\n    let cumle: [SKHamJSON]",
      "    let ucuzAdim: Int\n    let kayittanAdim: Int\n    let cumle: [SKHamJSON]", True),
+    # X44 · üretim biçimli kayıt satırı (Server df31ef5d `uretim-kayittan`) T9 probunda görünmeli
+    ("M81 üretici kural fikstürünün kaynaklarını yok sayar", "tools/numbers/sk_p14_sozlesme_zod.ts",
+     "[ornek(t + 500, g.fiyatlar[k], g.kaynaklar?.[k] ?? undefined)]", "[ornek(t + 500, g.fiyatlar[k])]", True),
+    ("M82 probe üretim satırını kayıtlı saymaz", "tools/numbers/sk_p14_t9_probe.swift",
+     '$0.kaynak.hasPrefix("gecmis-aggTrades:") && $0.kayit }.count', '$0.kaynak.hasPrefix("gecmis-aggTrades:") && !$0.kayit }.count', True),
     # ── G10 · kilit sebebi kesilmez ──
     ("M46 birincil tuş sebebi tek satıra döner", PIY, "                .lineLimit(2)\n                .fixedSize(horizontal: false, vertical: true)\n        }\n        }\n    }\n}\n\n/// İkincil",
      "                .skTekSatir()\n        }\n        }\n    }\n}\n\n/// İkincil"),
@@ -193,6 +198,10 @@ def main() -> int:
             h = td / p.relative_to(KOK)
             h.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(p, h)
+        # X44: nöbetin probu + üreticisi de kopyada (M81/M82 onları bozar; nöbet kopyadakini okur).
+        for arac in ("tools/numbers/sk_p14_t9_probe.swift", "tools/numbers/sk_p14_sozlesme_zod.ts"):
+            (td / arac).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(KOK / arac, td / arac)
         r = kos(td, probe=True)
         print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya, probe dahil) → çıkış {r}")
         kotu += r != 0

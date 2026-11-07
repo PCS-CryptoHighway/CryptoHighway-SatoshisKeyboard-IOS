@@ -82,8 +82,13 @@ P06KAR = KOK / "CryptoHighway/SK/Train/SKP06Karnesi.swift"
 MODELLER = KOK / "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 SERVIS = KOK / "CryptoHighway/SK/Train/SKTrainServisi.swift"
 HAM_JSON = KOK / "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift"
-P14_PROBE = REPO / "tools/numbers/sk_p14_t9_probe.swift"
-P14_ZOD = REPO / "tools/numbers/sk_p14_sozlesme_zod.ts"
+# X44: mutasyon kopyası (`SK_P14_KOK`) bu iki aracı da taşıyorsa kopyadakini okur (prob + üretici mutantları); yoksa depodaki.
+def _arac(yol: str) -> Path:
+    return KOK / yol if (KOK / yol).is_file() else REPO / yol
+
+
+P14_PROBE = _arac("tools/numbers/sk_p14_t9_probe.swift")
+P14_ZOD = _arac("tools/numbers/sk_p14_sozlesme_zod.ts")
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
 # P14-PLAN §3 · Ders sabitleri (anahtarlar).
