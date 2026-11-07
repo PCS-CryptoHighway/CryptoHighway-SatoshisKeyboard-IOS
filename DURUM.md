@@ -1,3 +1,10 @@
+## 2026-11-07 · iOS sk-x20-ios — I-X20a: P15 ders kartı `akisKapsam` DTO + T9 (Server X20 0fcf8e6b · kök 7bffb3ef) · dal `sk-x20-ios` (sk 8b24b9d4) · orkestra 938ef051
+
+- **Neden önce:** Server X20 inince iOS `sk_train_guard` T9 kırmızıydı (`SKTrainDersKartiDTO`'da `akisKapsam` yok) → her iOS push'u duruyordu. Orkestra X20'yi böldü: a = sözleşme · b = etiketli satır (Server X20b `train:kart.akisKapsam` «MEASURED / ÖLÇÜM», TR Onay sonrası).
+- **Model:** `SKTrainDersKartiDTO.akisKapsam: SKTrainKartAkisKapsami?` (opsiyonel; alansız eski Server ve null → satır yok) · `SKTrainKartAkisKapsami {olcum: SKTrainAkisKapsami?}` · saf `SKTrainKartKapsamHali.hal` (nil · okunamadı «—» · tam · kısmi) — yalnız alandan, kalıp adı/ders kimliği okunmaz (KARAR 61).
+- **Satır:** bu committe ÇİZİLMEZ (etiketsiz değer pilottan daha çok sapar; pilot :88 `dt MEASURED` + `dd.soluk`). X20b: `SKDersKarti.akisKapsamSatiri` `aynaYeri` biçiminde etiket + değer.
+- **Nöbet:** T9 `KartAkisKapsamSemasi → SKTrainKartAkisKapsami` · T10 P15 fikstürü `kart` beş vaka (alansız · null · okunamadı · TAM · KISMİ; P12 Server kartı tabanı) çözüm + hâl + Zod `DersKartiDtoSemasi`; vakum: `olcum` zorunlu · `.strict`. Mutasyon `sk_train_mutasyon` +4 (alan yok · sızma · okunamadı satırsız · kısmi → tam).
+
 ## 2026-11-07 · iOS sk-x35-ios — I-X35': P14 kare 3'ün üç türetmesi Server alanına geçti (KARAR 61) · dal `sk-x35-ios` (sk b6d38795 üstüne rebase) · Server sk fe893ec3 (754022df + X35-d1 `kayit` öneki) · orkestra 938ef051
 
 - **X35' son koşu (ana Server fe893ec3):** 375 fikstürü bu Server'ın `durum` çıktısından yeniden üretildi. Kural fikstürünün adım kaynakları `aggTrade` · `canli-1s` · `void`; `gecmis-aggTrades:` kaynaklı adım yok → `kayit` değerleri 754022df ile aynı. Üretim biçimindeki `kayit` true hâli bu fikstürde ölçülemedi; iOS yalnız bayrağı okuyor, `kaynak`ı yorumlamıyor. Kuralın kendisi Server testinde. Mutasyon 93/93 · Debug build ✓ · tam süit 546 kırmızısız (`sunucu_koku` dahil).

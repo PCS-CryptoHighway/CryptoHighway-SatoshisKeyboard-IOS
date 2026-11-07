@@ -248,6 +248,10 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// TRAIN › PROGRESS» satırı (`sk.train.kart.aynaYeri` + `.deger`). Ham dize: tanınmayan değer satır çizdirmez ama kartın
     /// çözümünü düşürmez (eski build toleransı, Server notu); öteki derslerde ve eski Server'da `nil`.
     let aynaYeri: String?
+    /// X20 · S-P15-K: P15 kartının CANLI akış kapsam satırı (Server `KartAkisKapsamSemasi`, opsiyonel). Alan yok ya da null →
+    /// satır YOK (P15 dışı ders, eski Server); `olcum` null → satır var, okunamadı «—»; `olcum` dolu → `tam` ise
+    /// `sk.train.p15.kapsam.tam`, değilse `.kismi`. Satırın varlığına kalıp adından DEĞİL bu alandan karar verilir (KARAR 61).
+    let akisKapsam: SKTrainKartAkisKapsami?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
@@ -2219,6 +2223,23 @@ struct SKTrainAkisRozeti: Decodable, Equatable {
 struct SKTrainAkisKapsami: Decodable, Equatable {
     let tam: Bool
     let kapsamBas: Int?
+}
+
+/// X20 · S-P15-K: ders kartının akış kapsamı (`KartAkisKapsamSemasi` = `{olcum: AkisKapsam | null}`).
+struct SKTrainKartAkisKapsami: Decodable, Equatable {
+    let olcum: SKTrainAkisKapsami?
+}
+
+/// X20 · S-P15-K: kartın akış kapsam satırının hâli — yalnız Server alanından (kalıp adı / ders kimliği OKUNMAZ, KARAR 61).
+/// `nil` = satır yok (alan yok ya da null) · `.okunamadi` = «—» · `.tam` / `.kismi` = `sk.train.p15.kapsam.tam|kismi`.
+enum SKTrainKartKapsamHali: Equatable {
+    case okunamadi, tam, kismi
+
+    static func hal(_ k: SKTrainKartAkisKapsami?) -> SKTrainKartKapsamHali? {
+        guard let k else { return nil }
+        guard let o = k.olcum else { return .okunamadi }
+        return o.tam ? .tam : .kismi
+    }
 }
 
 /// `P15SonEmirSemasi` — son zorunlu emir (zorla kapanan TARAF, emrin USD'si, borsa zamanı).

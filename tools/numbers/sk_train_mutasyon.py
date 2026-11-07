@@ -561,6 +561,11 @@ MUTANTLAR = [
     # I-P12a-1b'' · P12 kart `aynaYeri` (T9 DTO, Server S-P12-3m 26248b2c)
     ("P12-T9-kart-aynaYeri-yok", T + "SKTrainModelleri.swift", "    let aynaYeri: String?\n", ""),
     ("P12-T9-kart-aynaYeri-sizma", T + "SKTrainModelleri.swift", "    let aynaYeri: String?\n", "    let aynaYeri: String?\n    let aynaSatiri: String?\n"),
+    # I-X20a · P15 kart `akisKapsam` (T9 DTO + T10 hâl, Server X20 0fcf8e6b)
+    ("P15-T9-kart-akisKapsam-yok", T + "SKTrainModelleri.swift", "    let akisKapsam: SKTrainKartAkisKapsami?\n", ""),
+    ("P15-T9-kart-akisKapsam-sizma", T + "SKTrainModelleri.swift", "    let olcum: SKTrainAkisKapsami?\n}\n", "    let olcum: SKTrainAkisKapsami?\n    let satir: String?\n}\n"),
+    ("P15-T10-kart-okunamadi-satirsiz", T + "SKTrainModelleri.swift", "guard let o = k.olcum else { return .okunamadi }", "guard let o = k.olcum else { return nil }"),
+    ("P15-T10-kart-kismi-tam", T + "SKTrainModelleri.swift", "return o.tam ? .tam : .kismi", "return .tam"),
     ("P16-T9-kart-itki-sizma", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", "    let itki: SKTrainItkiDTO?\n    let itkiSayisi: Int?\n"),
 ]
 

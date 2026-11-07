@@ -350,6 +350,8 @@ DTO_ESLEMESI = {
     # (Zod `x$` alanı Swift'te `xUsd`: `zod_alanlari` P15 kuralı; iç `cagriRozeti` · karne `akis`/`secim`/`void` iç satırı)
     (S_SEMA, "AkisRozetiSemasi"): "SKTrainAkisRozeti",
     (S_SEMA, "AkisKapsamSemasi"): "SKTrainAkisKapsami",
+    # X20 · S-P15-K (Server 0fcf8e6b): ders kartı `akisKapsam` = `{olcum}`
+    (S_SEMA, "KartAkisKapsamSemasi"): "SKTrainKartAkisKapsami",
     (S_SEMA, "P15SonEmirSemasi"): "SKTrainP15SonEmir",
     (S_SEMA, "P15BuMumSemasi"): "SKTrainP15BuMum",
     (S_SEMA, "P15IzlemeSemasi"): "SKTrainP15Izleme",

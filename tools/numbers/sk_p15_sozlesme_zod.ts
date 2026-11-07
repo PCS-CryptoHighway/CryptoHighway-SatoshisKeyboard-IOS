@@ -29,6 +29,8 @@ for (const o of F.gorunurDurum) sina(S.SikismaGorunurDurumSemasi, o.yanit, `fiks
 for (const o of F.sonuc) sina(S.SikismaSonucSemasi, o.yanit, `fikstür sonuç ${o.ad}`);
 for (const o of F.karne) sina(S.SikismaKarnesiSemasi, o.yanit, `fikstür karne ${o.ad}`);
 for (const o of F.onizleme) sina(S.SikismaOnizlemeDtoSemasi, o.yanit, `fikstür önizleme ${o.ad}`);
+// X20 · S-P15-K: ders kartı `akisKapsam` hâlleri (alansız eski Server dahil) DersKartiDtoSemasi'ndan geçer.
+for (const o of F.kart ?? []) sina(S.DersKartiDtoSemasi, o.yanit, `fikstür kart ${o.ad}`);
 if (!Array.isArray(I.kararlar) || I.kararlar.length !== 3) {
   iddia += 1;
   dusen += 1;
@@ -56,6 +58,8 @@ const ret: [string, boolean][] = [
   ['son emir ≤ 4', S.P15IzlemeSemasi.safeParse({ ...iz, sonEmirler: [...iz.sonEmirler, ...iz.sonEmirler] }).success],
   ['karne puan null', S.SikismaKarnesiSemasi.safeParse({ ...k0, puan: 0 }).success],
   ['sonuçta P03 karşı olgusu yok', S.SikismaSonucSemasi.safeParse({ ...s0, karsiOlgu: null }).success],
+  ['kart akisKapsam olcum zorunlu', !S.KartAkisKapsamSemasi || S.KartAkisKapsamSemasi.safeParse({}).success],
+  ['kart akisKapsam .strict', S.KartAkisKapsamSemasi?.safeParse({ olcum: null, satir: '—' }).success],
   ['görünür durumda taker payı 0…1', S.SikismaGorunurDurumSemasi.safeParse({ ...g1, takerPayi: 1.5 }).success],
 ];
 iddia += 1;

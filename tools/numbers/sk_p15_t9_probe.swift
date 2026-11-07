@@ -181,6 +181,16 @@ struct P15T9Probe {
               && coz(on.first { $0.0 == "kapsamsiz" }?.1 ?? [:], SKTrainSikismaOnizlemeDTO.self)?.akisKapsam == nil,
               "önizleme: kalıp sikisma · kapsam TAM / null → nil")
 
+        // ── X20 · S-P15-K: ders kartı `akisKapsam` → satır hâli (yalnız alandan; alansız/null satır yok · olcum null «—») ──
+        let kv = vakalar(f, "kart")
+        let beklenenHal: [String: SKTrainKartKapsamHali?] = ["alansiz": nil, "bos": nil, "okunamadi": .okunamadi, "tam": .tam, "kismi": .kismi]
+        iddia(kv.count == 5 && kv.allSatisfy { v in
+            guard let k = coz(v.1, SKTrainDersKartiDTO.self), let b = beklenenHal[v.0] else { return false }
+            return k.id == "P15" && SKTrainKartKapsamHali.hal(k.akisKapsam) == b
+        }, "kart: akisKapsam alansız/null → satır yok · {olcum:null} → okunamadı · TAM · KISMİ")
+        iddia(coz(kv.first { $0.0 == "kismi" }?.1 ?? [:], SKTrainDersKartiDTO.self)?.akisKapsam?.olcum
+              == SKTrainAkisKapsami(tam: false, kapsamBas: 1762469100000), "kart: KISMİ kapsam başı birebir")
+
         // ── hoşgörü: Server'ın yeni akış sınıfı / seçimi DTO'yu düşürmez ──
         if let g = gd.first(where: { $0.0 == "secildi" })?.1, var a = g["akis"] as? [String: Any] {
             a["sinif"] = "·yeni·"
