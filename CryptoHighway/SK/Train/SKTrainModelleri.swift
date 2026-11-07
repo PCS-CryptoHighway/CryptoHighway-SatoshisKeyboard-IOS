@@ -178,6 +178,15 @@ struct SKTrainAdimDTO: Decodable, Equatable {
     let aralik: String
 }
 
+/// S-P16-M (P16-PLAN d1 E1): P16 kart satırı — sefer = `sayi` itki çağrısı (`ROUND`), `sembol` coin sayısı, `aralik` mum
+/// (Server `DersKartiDtoSemasi.itki`, pilot kare 1 «6 İTKİ · 3 COIN · 15DK»). Kalıp kancası yoksa ya da sabit bozuksa `nil`;
+/// çizimi P16 diliminde.
+struct SKTrainItkiDTO: Decodable, Equatable {
+    let sayi: Int
+    let sembol: Int
+    let aralik: String
+}
+
 /// S-P09-1 · §4 S4: P09 kart satırı — `sayi` okuma (ders `MAXO`) · `pencereSaat` (`WIN`×`IVMS`, sunucunun kart kancası).
 /// Canlı sayaçlar kartta değil, `SKTrainRejimGorunurDurumu.sayac`ta (kart her ders için statik).
 struct SKTrainOkumaDTO: Decodable, Equatable {
@@ -217,6 +226,8 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     let yayma: SKTrainYaymaDTO?
     /// S-P14-2c: P14 adım satırı (`{sayi, aralik}`); P14 dışında ve eski Server'da `nil`.
     let adim: SKTrainAdimDTO?
+    /// S-P16-M: P16 itki satırı (`{sayi, sembol, aralik}`); P16 dışında ve eski Server'da `nil`.
+    let itki: SKTrainItkiDTO?
     let turSuresi: SKTrainTurSuresiDTO?
     /// S-P08 · §4 S2: sefer bir koşulla biter (P08 `pozisyon`: canlı açılmış ve açıkken kaldıracı değişmiş pozisyon
     /// kapanınca, KARAR 39) → `sk.train.kart.bitis.<bitis>`. Bu kalıplar dışında `nil`.

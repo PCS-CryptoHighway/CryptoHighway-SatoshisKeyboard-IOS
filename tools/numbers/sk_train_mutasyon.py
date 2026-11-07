@@ -553,6 +553,9 @@ MUTANTLAR = [
      'case .GIT, .TERS, .GEC: return ["secim": .metin(secim.rawValue), "takerPayi": .sayi(0.5)]'),
     ("P15-T10-istek-YOK-gider", T + "SKTrainModelleri.swift", ("case .GIT, .TERS, .GEC: return", "case .YOK, .bilinmeyen: return nil"),
      ("case .GIT, .TERS, .GEC, .YOK: return", "case .bilinmeyen: return nil")),
+    # I-ayna-231 · P16 kart `itki` (T9 DTO, Server S-P16-M 1883898b)
+    ("P16-T9-kart-itki-yok", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", ""),
+    ("P16-T9-kart-itki-sizma", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", "    let itki: SKTrainItkiDTO?\n    let itkiSayisi: Int?\n"),
 ]
 
 

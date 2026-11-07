@@ -5814,6 +5814,9 @@
 "sk.train.kart.adim.1d" = "%@ DAYS · 1 STEP A DAY";
 "sk.train.kart.adim.1h" = "%@ HOURS · 1 STEP AN HOUR";
 "sk.train.kart.adim.1m" = "%@ MINUTES · 1 STEP A MINUTE";
+"sk.train.push.baslik.p16" = "Train · impulse call";
+"sk.train.push.baslik.p15" = "Train · squeeze break";
+"sk.train.p15.karne.bos" = "No round finished yet. Rewards come after 5 counted breaks.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
