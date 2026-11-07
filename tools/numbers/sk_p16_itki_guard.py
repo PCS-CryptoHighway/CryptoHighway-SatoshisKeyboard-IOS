@@ -114,11 +114,18 @@ def kablo_karne(yasa: dict[str, list[str]], karne: str) -> None:
         yasa["K"].append("oynatıcı P16 defter kartını çizmiyor (olay listesi defterin kendisi, plan §3)")
     if "if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)" not in df:
         yasa["K"].append("defter `tur()` itki turunda `p16Satirlari` çağırmıyor")
-    # Orkestra 11-07: HESAP İSTİSNASI yok — PAY ve rozet toplamı Server alanı (S-P16-3); karne saf bloğunda aritmetik yok.
-    if re.search(r"reduce\(|\*\s*100|/\s*Double\(", ksaf):
-        yasa["K"].append("karne saf bloğunda aritmetik (PAY/toplam Server alanıdır, S-P16-3 — KARAR 61)")
-    if 'let piyasaRozeti = "—"' not in ksaf:
-        yasa["K"].append("piyasa rozeti Server `toplam`ı gelmeden sayı basıyor")
+    # Orkestra 11-07: HESAP İSTİSNASI yok — PAY (`piyasaPayi` 0–1) ve rozet toplamı (`piyasaToplam`) Server alanı (S-P16-3).
+    # Karne saf bloğunda aritmetik yok; tek birim çevirisi oran → % yalnız `payMetni`de (P10 `isabetOrani` emsali).
+    kod = d534.yorumsuz(ksaf)
+    pm = islev(kod, "static func payMetni(")
+    if re.search(r"reduce\(|/\s*Double\(", kod) or kod.count("* 100") != 1 or pm.count("o * 100") != 1:
+        yasa["K"].append("karne saf bloğunda aritmetik (PAY/toplam Server alanıdır, S-P16-3 — KARAR 61; % yalnız `payMetni`)")
+    if 'payMetni(nesne(p["piyasaPayi"])[y], dil: dil)' not in ksaf or 'tamsayi($0["piyasaToplam"])' not in ksaf:
+        yasa["K"].append("PAY / rozet toplamı sunucunun `piyasaPayi` / `piyasaToplam`ından değil")
+    if "cagri: s.cagri, j: s.j)" not in d534.yorumsuz(oku(PARCA, yasa)):
+        yasa["K"].append("SON İTKİLER satırı sunucunun `j`'sini taşımıyor (S-P16-3)")
+    if 'tamsayi(k["sayilan"])' not in islev(ksaf, "static func bekleme(") or "SKP16KarneSunum.bekleme(seferAcik: seferAcik" not in karne:
+        yasa["K"].append("bekleme satırı karnenin `sayilan`ından değil ya da çizilmiyor")
     if re.search(r"[^\w](isabet|puanlanan|n)\s*[-+/]\s*\w", islev(ksaf, "static func kare5(") + islev(ksaf, "static func kare4(")):
         yasa["K"].append("kare 4/5 sayı türetiyor (sunucunun değeri değil)")
     if "kazandi != nil" not in islev(ksaf, "static func kare5("):

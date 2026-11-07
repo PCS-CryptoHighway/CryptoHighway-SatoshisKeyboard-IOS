@@ -34,8 +34,8 @@ struct SKP16Vitrini: View {
         try? JSONDecoder().decode(Fikstur.self, from: Data(SKP16VitrinFiksturu.json.utf8))
     }
 
-    /// Karne hâlinde önizlemenin piyasa yolları (`SKP16Karnesi` ağ yerine bunu okur; Server Zod'lu T9 «dolu»).
-    static var piyasa: SKTrainItkiOnizlemeDTO.PiyasaYollari? { fikstur?.onizleme?.piyasaYollari }
+    /// Karne hâlinde önizleme (`SKP16Karnesi` ağ yerine bunu okur; Server Zod'lu).
+    static var onizleme: SKTrainItkiOnizlemeDTO? { fikstur?.onizleme }
 
     private static let acilis = Date()
 

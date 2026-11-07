@@ -8,7 +8,7 @@ import Foundation
 typealias S = SKP16Sunum
 
 struct FOlcu: Decodable { let aralikBirim: Double; let hacimKati: Double; let govdeYuzdesi: Double }
-struct FItki: Decodable { let sembol: String; let mumMs: Double; let yon: Int; let yol: String?; let cagri: Bool }
+struct FItki: Decodable { let sembol: String; let mumMs: Double; let yon: Int; let yol: String?; let j: Int?; let cagri: Bool }
 struct FSatir: Decodable { let sembol: String; let aralikBirim: Double; let fiyat: Double; let ortHacim: Double; let buMum: FOlcu?; let sonItkiler: [FItki] }
 struct FGor: Decodable { let sym: String; let yon: Int; let itkiMumMs: Double; let ol: FOlcu; let sonKararMs: Double; let yol: String?; let mumSayisi: Int; let kayitBekleniyor: Bool }
 struct FSon: Decodable { let yol: String; let secim: String; let isabet: Bool? }
@@ -36,7 +36,7 @@ struct P16ItkiProbe {
         if a != b { yaz("D2", "\(ne): \(a) ≠ \(b)") }
     }
     static func olcu(_ o: FOlcu?) -> S.Olcu? { o.map { S.Olcu(aralikBirim: $0.aralikBirim, hacimKati: $0.hacimKati, govdeYuzdesi: $0.govdeYuzdesi) } }
-    static func itki(_ i: FItki) -> S.Itki { S.Itki(sembol: S.kisa(i.sembol), mumMs: i.mumMs, yon: i.yon, yol: i.yol, cagri: i.cagri) }
+    static func itki(_ i: FItki) -> S.Itki { S.Itki(sembol: S.kisa(i.sembol), mumMs: i.mumMs, yon: i.yon, yol: i.yol, cagri: i.cagri, j: i.j) }
 
     static func h(_ m: String, _ r: K.Rol) -> K.Hucre { K.Hucre(metin: m, rol: r) }
     static let bosH = K.Hucre(metin: "—", rol: .soluk)
@@ -57,7 +57,8 @@ struct P16ItkiProbe {
         }
         let en = K.Sozluk(dil: .en, t: { _, v in v })
         let tr = K.Sozluk(dil: .tr, t: { _, v in v })
-        let piyasa: [String: SKHamJSON] = ["DOGRUDAN": n(3), "GERI_TEST": n(1), "DINLENME": n(0), "BASARISIZ": n(6), "KARARSIZ": n(2), "bekleyen": n(1)]
+        let piyasa: [String: SKHamJSON] = ["DOGRUDAN": n(3), "GERI_TEST": n(1), "DINLENME": n(0), "BASARISIZ": n(6), "KARARSIZ": n(2), "bekleyen": n(1),
+            "piyasaPayi": .nesne(["DOGRUDAN": n(0.3), "GERI_TEST": n(0.1), "DINLENME": n(0), "BASARISIZ": n(0.6)]), "piyasaToplam": n(13)]
 
         // ── Kare 4 · Server'ın kendi ara karnesi (T9 fikstürü, Zod'lu)
         let k4 = K.kare4(ara, piyasa: piyasa, turYeri: (1, 5), turBoyu: 6, voidSebepleri: ["nodata", "offline"], soz: en)
@@ -74,15 +75,21 @@ struct P16ItkiProbe {
         esit(k4.dipnotlar.first, "VOID: the exchange record for its candles never came. No score.", "k4 nodata dipnotu")
         esit(k4.dipnotlar.last, "Grey rows: time ran out. Not counted toward the round.", "k4 gri satır dipnotu")
         esit(k4.turRozeti, "ROUND 1 · 5/6", "k4 tur rozeti sunucunun tur yeri + ROUND")
-        // PAY ve rozet toplamı Server alanı (S-P16-3) — gelene dek «—» (orkestra 11-07: istemci türetmez).
-        esit(k4.piyasaSatirlari[0], [h("STRAIGHT ON", .metin), h("3", .metin), bosH], "k4 piyasa N sunucunun, PAY «—»")
-        esit(k4.piyasaSatirlari[3], [h("FAILS", .metin), h("6", .metin), bosH], "k4 piyasa BAŞARISIZ N")
-        esit(k4.piyasaSatirlari[2], [h("REST, GO", .metin), h("0", .metin), bosH], "k4 piyasa 0 sayım yazılır (pilot n)")
-        esit(k4.piyasaSatirlari[4], [h("UNDECIDED", .soluk), h("2", .metin), bosH], "k4 KARARSIZ satırı")
-        esit(k4.piyasaRozeti, "—", "k4 piyasa rozeti toplam alanı gelene dek «—»")
+        // PAY (`piyasaPayi` 0–1) ve rozet toplamı (`piyasaToplam`) sunucunun (S-P16-3); istemci yalnız % biçimler.
+        esit(k4.piyasaSatirlari[0], [h("STRAIGHT ON", .metin), h("3", .metin), h("30%", .soluk)], "k4 PAY sunucunun oranı → %")
+        esit(k4.piyasaSatirlari[3], [h("FAILS", .metin), h("6", .metin), h("60%", .soluk)], "k4 BAŞARISIZ PAY")
+        esit(k4.piyasaSatirlari[2], [h("REST, GO", .metin), h("0", .metin), h("0%", .soluk)], "k4 0 oran 0% (pilot n=0)")
+        esit(k4.piyasaSatirlari[4], [h("UNDECIDED", .soluk), h("2", .metin), bosH], "k4 KARARSIZ payı yok «—»")
+        esit(k4.piyasaRozeti, "13 · 3 COINS", "k4 rozet sunucunun toplamı")
+        var payBos = piyasa
+        payBos["piyasaPayi"] = .nesne(["DOGRUDAN": .yok, "GERI_TEST": n(1.5), "DINLENME": .metin("0.2"), "BASARISIZ": n(-0.1)])
+        payBos["piyasaToplam"] = .yok
+        let k4pb = K.kare4(ara, piyasa: payBos, turYeri: nil, turBoyu: nil, voidSebepleri: nil, soz: en)
+        esit(k4pb.piyasaSatirlari.map { $0[2] }, [bosH, bosH, bosH, bosH, bosH], "k4 oran null / aralık dışı / bozuk → «—»")
+        esit(k4pb.piyasaRozeti, "—", "k4 toplam null → rozet «—»")
         esit(k4.piyasaSutunlari, ["PATH", "N", "SHARE"], "k4 piyasa sütunları")
         let k4tr = K.kare4(ara, piyasa: piyasa, turYeri: (1, 5), turBoyu: 6, voidSebepleri: nil, soz: tr)
-        esit(k4tr.piyasaSatirlari[0][1].metin, "3", "k4 TR N")
+        esit(k4tr.piyasaSatirlari[0][2].metin, "%30", "k4 TR PAY biçimi %n (KARAR 52 i)")
         esit(k4tr.dipnotlar, ["Grey rows: time ran out. Not counted toward the round."], "k4 sebep bilinmiyorsa VOID dipnotu yok")
         let k4yok = K.kare4(ara, piyasa: nil, turYeri: nil, turBoyu: 6, voidSebepleri: ["closed"], soz: en)
         esit(k4yok.piyasaRozeti, "—", "k4 önizleme yok → rozet «—» (biten sefer)")
@@ -100,6 +107,16 @@ struct P16ItkiProbe {
         esit(k5a.uclu.map(\.deger), [bosH, bosH, bosH], "k5 sürerken üçlü «—»")
         esit(k5a.karne.map(\.deger), [bosH, bosH, bosH, bosH, bosH], "k5 sürerken karne «—»")
         esit(k5a.bos, "No round finished yet. Rewards come after 6 called impulses.", "k5 boş hâl satırı")
+        // ── Bekleme satırı (S-P16-3 `sayilan` + `p16.karakter.bekliyor`)
+        let bekle = "The sentence comes after 6 called impulses, from your own calls.\nCounted so far: "
+        esit(K.bekleme(seferAcik: true, ara, soz: en), bekle + "4", "bekleme sayılan sunucunun `sayilan`ı")
+        esit(K.bekleme(seferAcik: false, ara, soz: en), nil, "bekleme biten seferde yok")
+        var cumleli = ara
+        cumleli["cumle"] = .dizi([])
+        esit(K.bekleme(seferAcik: true, cumleli, soz: en), nil, "bekleme cümle gelince yok")
+        var sayilansiz = ara
+        sayilansiz["sayilan"] = nil
+        esit(K.bekleme(seferAcik: true, sayilansiz, soz: en), bekle + "—", "bekleme alansız eski karnede «—» (istemci saymaz)")
         // ── Kare 5 · Server'ın biten boş karnesi (puanlanan 0, kazandı false)
         let k5b = K.kare5(bitti, soz: en)
         esit(k5b.bitti, true, "k5 biten karne")
@@ -152,6 +169,9 @@ struct P16ItkiProbe {
         } else {
             yaz("D2", "defter gri isabet satırı yok")
         }
+        // ── SON İTKİLER karar mumu (S-P16-3 `j`)
+        esit(S.mumHucresi(S.Itki(sembol: "BTC", mumMs: 0, yon: 1, yol: "DOGRUDAN", cagri: true, j: 3), dil: .en), "3", "son itkiler j sunucunun")
+        esit(S.mumHucresi(S.Itki(sembol: "BTC", mumMs: 0, yon: 1, yol: "KARARSIZ", cagri: true, j: nil), dil: .en), "—", "son itkiler j yoksa «—»")
         let girdi = SKDefterTurGirdisi(sira: 1, sembol: "BTCUSDT", aralik: "15m", durum: .kapandi, kalip: .itki, netP1x: 0,
                                        karar: [:], sonuc: isabet)
         if case .sutunlar(_, let sag) = SKDefterSunum.baslik(girdi, rozet: parca("DONE", .soluk), sozluk: dsoz) {

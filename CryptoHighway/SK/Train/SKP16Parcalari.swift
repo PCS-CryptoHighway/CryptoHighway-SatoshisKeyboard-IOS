@@ -45,6 +45,13 @@ enum SKP16Sunum {
         let yon: Int
         let yol: String?
         let cagri: Bool
+        /// S-P16-3: yolun karar mumu (sunucunun `j`'si; yol yok / KARARSIZ → `nil` «—»).
+        var j: Int? = nil
+    }
+
+    /// SON İTKİLER «CANDLE» hücresi (pilot :725): sunucunun `j`'si; yoksa «—» (istemci okunan/M türetmez).
+    static func mumHucresi(_ i: Itki, dil: SKParaDili) -> String {
+        i.j.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—"
     }
 
     /// Seferin süren itki kartı (sekme sözü için).
@@ -299,7 +306,7 @@ extension SKP16Sunum {
 
     static func itki(_ s: SKTrainItkiSatiri) -> Itki {
         Itki(sembol: SKTerminalBeslemeSaati.temizle(s.sembol), mumMs: Double(s.mumMs), yon: s.yon,
-             yol: s.yol.flatMap { $0 == .bilinmeyen ? nil : $0.rawValue }, cagri: s.cagri)
+             yol: s.yol.flatMap { $0 == .bilinmeyen ? nil : $0.rawValue }, cagri: s.cagri, j: s.j)
     }
 
     /// Yol kodunun kısa sözü (Server `p16.yolKisa.<yol>`; bilinmeyen «—»). Pilot `PL` (:621) KARARSIZ «UNDECIDED»/«KARARSIZ»
@@ -513,6 +520,12 @@ struct SKP16SonItkiler: View {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
+                // S-P16-3 (pilot :725): karar mumu sütunu.
+                Text(AppLocale.t("sk.train.p16.tablo.mum", value: "CANDLE"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                    .frame(width: normalizeWidth(56), alignment: .trailing)
             }
             if itkiler.isEmpty {
                 Text(AppLocale.t("sk.train.p16.itkiYok", value: "Three days, no qualifying candle."))
@@ -532,6 +545,12 @@ struct SKP16SonItkiler: View {
                         .rdlYazi(.satir)
                         .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.itkiRolu(i)))
                         .skTekSatir()
+                    Text(verbatim: SKP16Sunum.mumHucresi(i, dil: AppLocale.paraDili))
+                        .rdlYazi(.satir)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                        .frame(width: normalizeWidth(56), alignment: .trailing)
                 }
             }
         }

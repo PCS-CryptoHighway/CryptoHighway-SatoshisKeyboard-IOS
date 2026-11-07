@@ -20,6 +20,7 @@
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -27,6 +28,7 @@
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -34,6 +36,7 @@
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -163,6 +166,7 @@
    "ad": "ara",
    "yanit": {
     "puanlanan": 4,
+    "sayilan": 4,
     "isabet": 2,
     "tembel": {
      "yol": "DOGRUDAN",
@@ -208,6 +212,7 @@
    "ad": "bitti",
    "yanit": {
     "puanlanan": 0,
+    "sayilan": 0,
     "isabet": 0,
     "tembel": null,
     "kararsiz": 0,
@@ -268,6 +273,7 @@
      "mumMs": 1762470000000,
      "yon": 1,
      "yol": "BASARISIZ",
+     "j": 3,
      "cagri": true
     },
     "buMum": {
@@ -282,7 +288,14 @@
      "BASARISIZ": 4,
      "KARARSIZ": 1,
      "bekleyen": 2
-    }
+    },
+    "piyasaPayi": {
+     "DOGRUDAN": 0.3571,
+     "GERI_TEST": 0.2143,
+     "DINLENME": 0.1429,
+     "BASARISIZ": 0.2857
+    },
+    "piyasaToplam": 17
    }
   },
   {
@@ -291,7 +304,9 @@
     "kalip": "itki",
     "sonItki": null,
     "buMum": null,
-    "piyasaYollari": null
+    "piyasaYollari": null,
+    "piyasaPayi": null,
+    "piyasaToplam": null
    }
   }
  ]

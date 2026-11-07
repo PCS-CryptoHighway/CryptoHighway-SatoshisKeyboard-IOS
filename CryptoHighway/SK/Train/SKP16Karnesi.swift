@@ -10,8 +10,8 @@
 //    · «Your calls» + tur rozeti (`p15.tur` «ROUND n · k/6», sunucunun `turYeri`) · SEÇİMİN · N · İSABET · ISKA (dört yol +
 //      SEÇİLMEDİ; sayım 0 → «—», SEÇİLMEDİ satırında isabet/ıska yok) · İSABET `h/s` · VOID · VERİ YOK; dipnotlar VOID
 //      sebebine göre (`nodata` · `offline`; `closed` ürüne girmez — plan §2.1) + gri satır.
-//    · «Market paths · last 3 days» + rozet · YOL · N · PAY (dört yol + KARARSIZ): N sunucunun sayımı; PAY ve rozet
-//      toplamı S-P16-3 gelene dek «—» (aşağıda). Önizleme yalnız açık seferde okunur (Server CAMPAIGN_CLOSED) → biten seferde «—» (pilot `live ? n : '—'`).
+//    · «Market paths · last 3 days» + rozet «n · 3 COINS» (`piyasaToplam`) · YOL · N · PAY (dört yol + KARARSIZ; KARARSIZ'ın
+//      payı yok «—»). Önizleme yalnız açık seferde okunur (Server CAMPAIGN_CLOSED) → biten seferde «—» (pilot `live ? n : '—'`).
 //    · Kare 5 «Impulse round»: PUANLANAN · İSABETİN · TEMBEL İSABET üçlüsü + «Round card» İSABET · TEMBEL SEÇİM · KARARSIZ ·
 //      TUR KAZANILDI (EVET/HAYIR, P10 ortak sözü) · VOID · VERİ YOK — yalnız biten seferde (`kazandi` sunucuda doluyken);
 //      bitmeden hepsi «—» + `p16.karne.bos`. Ödül (KARAR 148): yalnız sunucunun gold çipi, kazanılan ve kaybedilen turda aynı.
@@ -20,7 +20,8 @@
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · `sk_train_guard` T1) ═══════════════════════════════════════════════════════════
 //  Sayıların hepsi sunucunun; burada yalnız biçim ve satır yerleşimi. Pilotun PAY sütunu (:779) ve rozet toplamı (:780)
-//  Server alanıdır (S-P16-3 `piyasaYollari.pay` + `toplam`, orkestra 11-07) — alan gelene dek «—», istemci türetmez.
+//  Server alanıdır (S-P16-3 önizleme `piyasaPayi` 0–1 oran + `piyasaToplam`); oran → % birim çevirisi yalnız `payMetni`de
+//  (P10 `isabetOrani` emsali). Alan yoksa «—», istemci türetmez. Bekleme satırının «n»i karnenin `sayilan`ı (S-P16-3).
 //
 //  ═══ SAF KATMAN ═══════════════════════════════════════════════════════════════════════════════════════════════════
 //  `P16K-SAF:BAS … P16K-SAF:SON` yalnız Foundation (`sk_p16_itki_guard` keser, swiftc probe ile derler).
@@ -126,11 +127,11 @@ enum SKP16KarneSunum {
         let piyasaSatirlari: [[Hucre]] = piyasaSirasi.map { y in
             let ad = Hucre(metin: yolAdi(y, soz), rol: y == "KARARSIZ" ? .soluk : .metin)
             guard let p = piyasa, let n = tamsayi(p[y]) else { return [ad, bos, bos] }
-            // PAY: Server alanı (S-P16-3) gelene dek «—» — istemci payı türetmez (KARAR 61).
-            return [ad, Hucre(metin: tam(n, dil), rol: .metin), bos]
+            // PAY: sunucunun oranı (S-P16-3 `piyasaPayi`; KARARSIZ anahtarı yok → «—», pilot).
+            return [ad, Hucre(metin: tam(n, dil), rol: .metin), payMetni(nesne(p["piyasaPayi"])[y], dil: dil)]
         }
-        // Rozet «n · 3 COINS»: `n` Server alanı (S-P16-3 `toplam`) gelene dek rozet «—».
-        let piyasaRozeti = "—"
+        // Rozet «n · 3 COINS»: `n` sunucunun `piyasaToplam`ı (S-P16-3); yoksa «—».
+        let piyasaRozeti = piyasa.flatMap { tamsayi($0["piyasaToplam"]) }.map { tam($0, dil) + " · " + soz.t("sk.train.p16.ucCoin", "3 COINS") } ?? "—"
         return Kare4(
             cagriBaslik: soz.t("sk.train.p16.defter.cagri", "Your calls"),
             turRozeti: turRozeti,
@@ -186,6 +187,24 @@ enum SKP16KarneSunum {
                     Satir(etiket: soz.t("sk.train.p10.karne.kazandi", "ROUND WON"), deger: kazandiHucre, genis: true),
                     Satir(etiket: soz.t("sk.train.durum.void", "VOID · NO DATA"), deger: say(tamsayi(nesne(k["void"])["n"]), .soluk))],
             bos: bitti ? nil : soz.t("sk.train.p16.karne.bos", "No round finished yet. Rewards come after 6 called impulses."))
+    }
+
+    /// PAY hücresi: sunucunun 0–1 oranı → % (pilot `pc0`, 0 ondalık; EN `30%` · TR `%30`). Oran yoksa ya da aralık dışıysa «—».
+    /// Tek birim çevirisi burada (P10 `isabetOrani` emsali); nöbet `* 100`'ü yalnız bu işlevde kabul eder.
+    static func payMetni(_ v: SKHamJSON?, dil: SKParaDili) -> Hucre {
+        guard case .sayi(let o)? = v, o.isFinite, o >= 0, o <= 1 else { return bos }
+        return Hucre(metin: SKSayi.yuzdeIsaretsiz(o * 100, dil: dil, hane: 0), rol: .soluk)
+    }
+
+    /// Bekleme satırı (pilot `renderK5` bekleme dalı k5-c1/c2, P15 emsali): sefer sürerken ve cümle yokken
+    /// `p16.karakter.bekliyor` + «Counted so far: n» (`p03.karakter.sayilan`, ortak rol sözü); `n` karnenin `sayilan`ı
+    /// (S-P16-3; istemci saymaz, alan yoksa «—»). Sefer bittiyse ya da cümle geldiyse `nil` (cümleyi `SKKarne` çizer).
+    static func bekleme(seferAcik: Bool, _ k: [String: SKHamJSON], soz: Sozluk) -> String? {
+        guard seferAcik else { return nil }
+        if case .dizi? = k["cumle"] { return nil }
+        let ilk = soz.t("sk.train.p16.karakter.bekliyor", "The sentence comes after 6 called impulses, from your own calls.")
+        return ilk + "\n" + String(format: soz.t("sk.train.p03.karakter.sayilan", "Counted so far: %@"),
+                                   tamsayi(k["sayilan"]).map { tam($0, soz.dil) } ?? "—")
     }
 
     /// İSABET `h/s` (pilot `d-hit`): hiç puanlanan yoksa «—».
@@ -307,6 +326,10 @@ struct SKP16Karnesi: View {
                     Text(verbatim: b).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Pilot kare 5 `.karakter` (k5-c1/c2, KARAR 141): sefer sürerken ve cümle yokken bekleme sözü + sayılan.
+                if let b = SKP16KarneSunum.bekleme(seferAcik: seferAcik, karne, soz: soz) {
+                    SKKarakterSatiri(metin: b)
+                }
             }
         }
         .task(id: seferAcik ? seferId : nil) { await piyasaOku() }
@@ -315,16 +338,21 @@ struct SKP16Karnesi: View {
     /// Sefer açıkken bir kez (görünüm açılınca) önizlemeyi okur; okunamazsa tablo «—» kalır (uydurma yok).
     private func piyasaOku() async {
         guard seferAcik, let id = seferId else { return }
-        var okunan: SKTrainItkiOnizlemeDTO.PiyasaYollari?
+        var okunan: SKTrainItkiOnizlemeDTO?
         #if DEBUG
-        // I-P16b görsel kabul vitrini (`-sk_p16_vitrin`): ağ yerine Server Zod'lu fikstürün piyasa yolları.
-        if SKP16Vitrini.acik { okunan = SKP16Vitrini.piyasa }
+        // I-P16b görsel kabul vitrini (`-sk_p16_vitrin`): ağ yerine Server Zod'lu fikstürün önizlemesi.
+        if SKP16Vitrini.acik { okunan = SKP16Vitrini.onizleme }
         #endif
         if okunan == nil, SKTrainServisi.istenebilir {
-            okunan = (try? await SKTrainServisi.ortak.itkiOnizleme(seferId: id))?.piyasaYollari
+            okunan = try? await SKTrainServisi.ortak.itkiOnizleme(seferId: id)
         }
-        guard let p = okunan else { return }
+        guard let p = okunan?.piyasaYollari else { return }
+        let pay = okunan?.piyasaPayi
+        func oran(_ x: Double?) -> SKHamJSON { x.map { .sayi($0) } ?? .yok }
         piyasa = [
+            "piyasaPayi": pay.map { .nesne(["DOGRUDAN": oran($0.DOGRUDAN), "GERI_TEST": oran($0.GERI_TEST),
+                                            "DINLENME": oran($0.DINLENME), "BASARISIZ": oran($0.BASARISIZ)]) } ?? .yok,
+            "piyasaToplam": okunan?.piyasaToplam.map { .sayi(Double($0)) } ?? .yok,
             "DOGRUDAN": .sayi(Double(p.DOGRUDAN)), "GERI_TEST": .sayi(Double(p.GERI_TEST)), "DINLENME": .sayi(Double(p.DINLENME)),
             "BASARISIZ": .sayi(Double(p.BASARISIZ)), "KARARSIZ": .sayi(Double(p.KARARSIZ)), "bekleyen": .sayi(Double(p.bekleyen)),
         ]

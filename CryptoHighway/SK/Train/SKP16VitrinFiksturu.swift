@@ -198,6 +198,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -205,6 +206,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -212,6 +214,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -240,6 +243,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -398,6 +402,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -405,6 +410,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -412,6 +418,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -440,6 +447,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -601,6 +609,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -608,6 +617,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -615,6 +625,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -643,6 +654,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -753,6 +765,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -760,6 +773,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -767,6 +781,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -795,6 +810,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -843,6 +859,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -1022,6 +1039,7 @@ enum SKP16VitrinFiksturu {
    "karne": null,
    "araKarne": {
     "puanlanan": 4,
+    "sayilan": 4,
     "isabet": 2,
     "tembel": {
      "yol": "DOGRUDAN",
@@ -1083,6 +1101,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -1090,6 +1109,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -1097,6 +1117,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -1125,6 +1146,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -1214,6 +1236,7 @@ enum SKP16VitrinFiksturu {
    ],
    "karne": {
     "puanlanan": 5,
+    "sayilan": 5,
     "isabet": 3,
     "tembel": {
      "yol": "DOGRUDAN",
@@ -1276,6 +1299,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762470000000,
        "yon": 1,
        "yol": null,
+       "j": null,
        "cagri": true
       },
       {
@@ -1283,6 +1307,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762380000000,
        "yon": -1,
        "yol": "GERI_TEST",
+       "j": 3,
        "cagri": false
       },
       {
@@ -1290,6 +1315,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762300000000,
        "yon": 1,
        "yol": "KARARSIZ",
+       "j": null,
        "cagri": false
       }
      ]
@@ -1318,6 +1344,7 @@ enum SKP16VitrinFiksturu {
        "mumMs": 1762460100000,
        "yon": -1,
        "yol": "DOGRUDAN",
+       "j": 3,
        "cagri": false
       }
      ]
@@ -1332,6 +1359,7 @@ enum SKP16VitrinFiksturu {
    "mumMs": 1762470000000,
    "yon": 1,
    "yol": "BASARISIZ",
+   "j": 3,
    "cagri": true
   },
   "buMum": {
@@ -1346,7 +1374,14 @@ enum SKP16VitrinFiksturu {
    "BASARISIZ": 4,
    "KARARSIZ": 1,
    "bekleyen": 2
-  }
+  },
+  "piyasaPayi": {
+   "DOGRUDAN": 0.3571,
+   "GERI_TEST": 0.2143,
+   "DINLENME": 0.1429,
+   "BASARISIZ": 0.2857
+  },
+  "piyasaToplam": 17
  }
 }
 

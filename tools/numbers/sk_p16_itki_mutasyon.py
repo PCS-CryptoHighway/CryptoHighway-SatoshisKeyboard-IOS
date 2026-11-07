@@ -159,9 +159,14 @@ MUTASYONLAR = [
      "func itkiOnizleme(seferId: String) async throws -> SKTrainItkiOnizlemeDTO", "func itkiOnizleme_(seferId: String) async throws -> SKTrainItkiOnizlemeDTO"),
     ("M78 P16 defter başlığında $0.00", "D2", DEFTER, "} else if g.kalip.paraliMi, let net = g.netP1x {", "} else if let net = g.netP1x {"),
     ("M79 oynatıcı P16 defterini çizmez", "K", OYN, "if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki {", "if ders.kart.kalip.paraliMi {"),
-    ("M80 PAY istemcide türetilir", "K", KARNE, "return [ad, Hucre(metin: tam(n, dil), rol: .metin), bos]",
-     "return [ad, Hucre(metin: tam(n, dil), rol: .metin), Hucre(metin: tam(n * 100 / 10, dil), rol: .soluk)]"),
-    ("M81 rozet toplamı uydurulur", "K", KARNE, 'let piyasaRozeti = "—"', 'let piyasaRozeti = piyasa == nil ? "—" : "13"'),
+    # ── I-P16c · S-P16-3 alanları
+    ("M80 PAY sunucudan değil", "D2", KARNE, 'payMetni(nesne(p["piyasaPayi"])[y], dil: dil)', "bos"),
+    ("M81 rozet toplamı yanlış alandan", "D2", KARNE, 'tamsayi($0["piyasaToplam"])', 'tamsayi($0["bekleyen"])'),
+    ("M82 oran 0–1 sınırı yok", "D2", KARNE, "o >= 0, o <= 1 else", "o >= 0 else"),
+    ("M83 bekleme puanlananı sayar", "K", KARNE, 'tamsayi(k["sayilan"])', 'tamsayi(k["puanlanan"])'),
+    ("M84 bekleme cümle varken de yazılır", "D2", KARNE, '        if case .dizi? = k["cumle"] { return nil }\n', ""),
+    ("M85 SON İTKİLER j uydurur", "D2", PARCA, 'i.j.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—"', 'i.j.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "1"'),
+    ("M86 SON İTKİLER j taşımaz", "K", PARCA, "cagri: s.cagri, j: s.j)", "cagri: s.cagri)"),
 ]
 
 

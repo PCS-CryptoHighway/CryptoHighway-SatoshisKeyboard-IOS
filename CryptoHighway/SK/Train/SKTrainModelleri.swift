@@ -2515,6 +2515,8 @@ struct SKTrainItkiSatiri: Decodable, Equatable {
     let mumMs: Int
     let yon: Int
     let yol: SKTrainItkiYolu?
+    /// S-P16-3: yolun karar verdiği mum (kararlı yolda dolu; yol yok ya da KARARSIZ → `nil`). Eski sunucuda alan yok → `nil`.
+    let j: Int?
     let cagri: Bool
 }
 
@@ -2541,10 +2543,22 @@ struct SKTrainItkiOnizlemeDTO: Decodable, Equatable {
         let bekleyen: Int
     }
 
+    /// S-P16-3: kararlı dört yolun payı (0–1 oran; KARARSIZ ve bekleyen paydada değil, kararlı itki yoksa hepsi `nil`).
+    struct PiyasaPayi: Decodable, Equatable {
+        let DOGRUDAN: Double?
+        let GERI_TEST: Double?
+        let DINLENME: Double?
+        let BASARISIZ: Double?
+    }
+
     let kalip: String
     let sonItki: SKTrainItkiSatiri?
     let buMum: SKTrainItkiOlcu?
     let piyasaYollari: PiyasaYollari?
+    /// S-P16-3 (opsiyonel çözüm: eski sunucuda alan yok → «—»).
+    let piyasaPayi: PiyasaPayi?
+    /// S-P16-3: penceredeki bütün itkiler (pilot `hist.length`, «N · 3 COINS»).
+    let piyasaToplam: Int?
 }
 
 /// `ItkiGorunurDurumSemasi` (S-P16-1) — `TurDto.gorunurDurum`, kalıp itki. `yol` oyuncunun seçimi (seçimsizde `YOK`, karar
@@ -2633,6 +2647,8 @@ struct SKTrainItkiKarnesi: Decodable, Equatable {
     }
 
     let puanlanan: Int
+    /// S-P16-3: biten seçimli (sayılan) çağrı sayısı — bekleme satırının «n»i. Eski karnede alan yok → `nil` («—»).
+    let sayilan: Int?
     let isabet: Int
     let tembel: Tembel?
     let kararsiz: Int
@@ -2644,12 +2660,13 @@ struct SKTrainItkiKarnesi: Decodable, Equatable {
     let puan: SKHamJSON?
 
     private enum CodingKeys: String, CodingKey {
-        case puanlanan, isabet, tembel, kararsiz, kazandi, secim, void, cumle, puan
+        case puanlanan, sayilan, isabet, tembel, kararsiz, kazandi, secim, void, cumle, puan
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         puanlanan = try c.decode(Int.self, forKey: .puanlanan)
+        sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)
         isabet = try c.decode(Int.self, forKey: .isabet)
         tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
         kararsiz = try c.decode(Int.self, forKey: .kararsiz)
