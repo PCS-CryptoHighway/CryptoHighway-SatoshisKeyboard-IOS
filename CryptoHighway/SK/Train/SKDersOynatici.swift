@@ -221,7 +221,8 @@ final class SKDersOynaticiDurumu {
         let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0
         do {
             let tur = try await SKTrainServisi.ortak.karar(turId: turId, karar: karar)
-            kabulSesi(oncekiDolum: once, tur, bolgeKilidi: false)
+            // P16-PLAN §4 S8: P16 dört yol seçimi tahmin kilidi — P04 kilidiyle aynı rol (`tradeOpen` bir kez).
+            kabulSesi(oncekiDolum: once, tur, bolgeKilidi: ders?.kart.kalip == .itki)
             await tazele(s.id)
             return nil
         } catch {

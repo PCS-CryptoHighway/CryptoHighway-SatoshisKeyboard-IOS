@@ -502,7 +502,9 @@ MUTANTLAR = [
     ("P17-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipKabulRet.swift", "        SKKalipIskeleti()\n", "        Text(\"P17\")\n"),
     # I-P16a-0 · P16 ad çifti (T7 `itki`; plan P16 §3 satır 117, d1 K8)
     ("P16-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case sikisma\n    case itki\n", "    case sikisma\n"),
-    ("P16-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipItki.swift", "        SKKalipIskeleti()\n", "        Text(\"P16\")\n"),
+    # I-P16a: kalıp doldu (R4 satırı silindi) — iskelete geri dönen gövde kayıtsız iskelet sayılır.
+    ("P16-R4-iskelete-donus", T + "Kalip/SKKalipItki.swift", "        VStack(alignment: .leading, spacing: normalizeHeight(12)) {\n            baslikSatiri\n",
+     "        SKKalipIskeleti()\n        VStack(alignment: .leading, spacing: normalizeHeight(12)) {\n            baslikSatiri\n"),
     # I-P15a-0 · P15 ad çifti (T7 `sikisma`) + `cagri` ders kapısı (T7c, P15-PLAN K5)
     ("P15-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case ikili\n    case sikisma\n", "    case ikili\n"),
     ("P15-T7c-kapi-acik", T + "Kalip/SKKalipCagri.swift", 'static func oynanirMi(dersId: String) -> Bool { dersId == "P03" }',

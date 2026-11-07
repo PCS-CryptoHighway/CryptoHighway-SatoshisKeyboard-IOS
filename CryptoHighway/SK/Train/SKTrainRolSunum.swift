@@ -78,7 +78,8 @@ enum SKTrainRolSunum {
 
     /// Sunucu kabul etti ve kararın turunda dolum arttıysa (`oncekiDolum` → sunucu cevabındaki
     /// `sonrakiDolum`; tazelemeye bağlı değil) işlem açılmıştır. P04 bölge kilidi işlem değildir ama
-    /// oyuncunun karar anıdır: kabul edilen kilit de `tradeOpen` çalar (orkestra 535-a d1, eksiltme yok).
+    /// oyuncunun karar anıdır: kabul edilen kilit de `tradeOpen` çalar (orkestra 535-a d1, eksiltme yok). P16 dört yol seçimi
+    /// aynı rolde «tahmin kilidi»dir (P16-PLAN §4 S8): bayrak `bolge` açılışında ve `itki` kararında açık.
     /// P03 BEKLE/GEÇ, P05 BIRAK ikinci ses çalmaz.
     static func kabulSesi(kabul: Bool, oncekiDolum: Int, sonrakiDolum: Int, bolgeKilidi: Bool) -> KararSesi? {
         kabul && (bolgeKilidi || sonrakiDolum > oncekiDolum) ? .islemAcildi : nil

@@ -5926,6 +5926,12 @@
 "sk.train.p16.karne.tembelSecim" = "LAZY PICK";
 "sk.train.p16.karne.bos" = "No round finished yet. Rewards come after 6 called impulses.";
 "sk.train.kart.akisKapsam" = "MEASURED";
+"sk.train.p16.kapanisNotu" = "Closes only · %@ candles or no score";
+"sk.train.p16.okunuyor" = "Reading candle %1$@/%2$@";
+"sk.train.p16.kararYok" = "No decision in %@ candles · no score";
+"sk.train.p16.kararMumu" = "Decided at candle %@";
+"sk.train.p16.cagri.satir" = "Candle %1$@ closed at %2$@, range %3$@–%4$@. What comes next?";
+"sk.train.kart.itki" = "%1$@ IMPULSES · %2$@ COINS · %3$@";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

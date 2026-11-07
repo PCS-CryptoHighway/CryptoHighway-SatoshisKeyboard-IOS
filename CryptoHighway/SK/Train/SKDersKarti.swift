@@ -160,6 +160,13 @@ struct SKDersKarti: View {
         }
         // I-P11b (S-P11-1 · P11-PLAN §4 S5): mumu oyuncu seçer — «10 ROUNDS · 1M OR 15M», «10 × 15M» değil (`sure`dan
         // ÖNCE; Server `sure`yu doldursa da basılmaz). TR'de sayıdan sonra çoğul yok (Blok 166; stringsdict one = other).
+        // I-P16a-2 (S-P16-M · S-P16-1n): sefer itki çağrısıyla ölçülür — «6 IMPULSES · 3 COINS · 15M» / «6 İTKİ · 3 COIN · 15M»
+        // (Server `train:kart.itki_one/_other`: p1 itki, p2 coin, p3 = `train:p11.mum.<aralik>`; çoğul `sayi`da, TR one = other).
+        if let i = kart.itki {
+            let dil = AppLocale.paraDili
+            return AppLocale.plural("sk.train.kart.itki", SKSayi.sayi(Double(i.sayi), hane: 0, dil: dil),
+                                    SKSayi.sayi(Double(i.sembol), hane: 0, dil: dil), mumEtiketi(i.aralik), i.sayi)
+        }
         if let m = kart.mumSecimi {
             // Server `train:kart.mumSecimi_one/_other` «%1$@ ROUNDS · %2$@ OR %3$@» (p1 tur, p2/p3 iki mum; n = tur).
             let dil = AppLocale.paraDili

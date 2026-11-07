@@ -1,4 +1,4 @@
-71
+72
 # 74 = 2026-09-09 (indeks:12.0) — MUAFİYET TAVANI DOĞDU.
 #
 # 🔴 NİYE: `dokunus_hissi_guard`ın başlığı "muafiyet ucuz değildir, kayda
@@ -79,3 +79,8 @@
 #   muafiyet sınıfı «bir sekme değişimi kendi başına geri bildirim taşır»: dokununca grafiğin sembolü ve sekmenin
 #   vurgu kenarı değişir (görsel geri bildirim). Pilot P03-T014:702 sekmesi sessiz; plan §3.3 kataloğunda sekme sesi
 #   yok. Sekme karar değildir (karar tuşları oynatıcının `kararVer`inde sesli). Yeni bir muafiyet SINIFI doğmadı.
+# ── 2026-11-07 · 71 → 72 (I-P16a · P16 «Impulse: four paths» sembol sekmeleri) ─────────
+#   `SK/Train/SKP16Parcalari.swift` · `SKP16SembolSekmeleri` — BTC/ETH/SOL sekmesi, P03 sekmesiyle aynı rol ve aynı
+#   muafiyet sınıfı (his:[YOK] — sekme değişimi görsel geri bildirim taşır: grafiğin sembolü ve vurgu kenarı değişir).
+#   Pilot P16-T106 :698 sekmesi sessiz; sekme karar değildir (dört yol karar tuşları oynatıcının `kararVer`inde sesli).
+#   Yeni bir muafiyet SINIFI doğmadı.

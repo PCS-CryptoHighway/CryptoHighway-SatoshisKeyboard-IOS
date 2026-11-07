@@ -590,7 +590,8 @@ fi
 # 2026-11-07 · iOS sk-p12a (orkestra 938ef051, I-P12a; Server 396cc1d1 = ce81d853 Train farkı 0); 91bbadd6 üstünde: 544 + sk_p12_elle_guard (P12 kip · ŞİMDİ KAPAT/TUT tek görünüm + tek kilit · START kilidi · 409 · ara hâller; mutasyon 38/38) = 545.
 # 2026-11-07 · iOS sk-x25-olcer (orkestra 938ef051, X25 ölçer kör noktaları); 91bbadd6 üstünde: 544 + x25_olcer_aralik_guard (tek satır ölçeri harf aralığını atadan da sıfırlar · `skTekSatir` zincirinde Text'e yapışık `.tracking`/`.kerning` yok → `skHarfAraligi`, 30 yer · swiftc probu Debug/Release 6 iddia; tabanda 30 kırmızı; mutasyon 14/14) = 545.
 # 2026-11-07 · orkestra birleşim (I-P12a 24518e98 → X25 cherry-pick, d136273c üstü): 545 + x25_olcer_aralik_guard = 546.
-NOBET_TABANI=546
+# 2026-11-07 · iOS sk-p16a-2 (orkestra 938ef051, P16-PLAN §3 I-P16a): 546 + sk_p16_itki_guard (P16 nöbet + çağrı ekranı: saf katman `SKP16Sunum` swiftc 66 iddia — Server Zod'lu T9 fikstürü; kip · sekme · bu mum ✓ · son itkiler · sayaç · alt satır · tuş rolü · kablo dört yol alt alta + haptik + 409 + tahmin kilidi sesi · sözlük EN+TR · Server ITKI_YOLLARI/görünür alanlar/VOID sebepleri · vitrin gömüsü; mutasyon sk_p16_itki_mutasyon) = 547.
+NOBET_TABANI=547
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

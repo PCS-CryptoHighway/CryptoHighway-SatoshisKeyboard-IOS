@@ -118,6 +118,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // I-P16a — `-sk_p16_vitrin`: P16 ekranının görsel kabul karesi (C-P16 dersi Server'da yok; aynı yalıtım, fikstür Server
+        // şemalarıyla doğrulanmış, ağ yalnız grafiğin canlı mumu).
+        if SKP16Vitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP16Vitrini())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P14a — `-sk_p14_375`: P14 kare 2 görsel kabul + 375 pt sığma ölçümü (aynı yalıtım; fikstür Server'ın gerçek cevabı).
         if SKP14GenislikOlcumu.acik {
             _ = LanguageManager.shared

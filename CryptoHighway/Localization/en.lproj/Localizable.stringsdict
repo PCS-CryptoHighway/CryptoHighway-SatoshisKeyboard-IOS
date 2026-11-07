@@ -1117,6 +1117,22 @@
 			<string>%1$@ CANDLES · MAX %2$@ ZONES</string>
 		</dict>
 	</dict>
+	<key>sk.train.kart.itki</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%4$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ IMPULSE · %2$@ COINS · %3$@</string>
+			<key>other</key>
+			<string>%1$@ IMPULSES · %2$@ COINS · %3$@</string>
+		</dict>
+	</dict>
 	<key>sk.train.kart.mumSecimi</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
