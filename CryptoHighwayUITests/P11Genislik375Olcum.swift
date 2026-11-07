@@ -33,6 +33,10 @@ final class P11Genislik375Olcum: XCTestCase {
         for ad in ["p15KarneBos", "p15KarneAra", "p15KarneBitti", "p15KarneHepsiYok", "p15Defter"] {
             XCTAssertTrue(metin.contains("mini|\(ad)|") && metin.contains("se|\(ad)|"), "P11 375 pt \(dil): P15 parçası \(ad) ölçülmedi")
         }
+        // X56: tp-sl-tur olay tostu yedi cümlede ölçüldü mü (Server cümlesi; kesik 0 özet satırında).
+        for ad in ["p01-tp", "p01-sl", "p01-void", "p11-tp", "p11-tp-eksi", "p11-sl", "p11-void"] {
+            XCTAssertTrue(metin.contains("mini|olay-\(ad)|") && metin.contains("se|olay-\(ad)|"), "P11 375 pt \(dil): olay tostu \(ad) ölçülmedi")
+        }
         // X15: P11 bileti Server'ın gerçek dolum fikstürüyle çizilir (SIZE = dolum adedi · dolum ücreti satırı).
         XCTAssertTrue(metin.contains("mini|bilet|") && metin.contains("se|bilet|"), "P11 375 pt \(dil): bilet ölçülmedi")
         app.terminate()

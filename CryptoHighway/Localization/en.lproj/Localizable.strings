@@ -5933,6 +5933,13 @@
 "sk.train.p16.cagri.satir" = "Candle %1$@ closed at %2$@, range %3$@–%4$@. What comes next?";
 "sk.train.kart.itki" = "%1$@ IMPULSES · %2$@ COINS · %3$@";
 "sk.train.p16.karakter.bekliyor" = "The sentence comes after 6 called impulses, from your own calls.";
+"sk.train.p01.olay.tpVurdu" = "Round %1$@: TP hit · net %2$@";
+"sk.train.p01.olay.slVurdu" = "Round %1$@: SL hit · net %2$@";
+"sk.train.p01.olay.void" = "Round %@ void: the missed trades could not be read.";
+"sk.train.p11.olay.tpVurdu" = "Round %1$@: TP hit · net %2$@";
+"sk.train.p11.olay.tpVurduEksi" = "Round %1$@: TP hit · gross %3$@ · net %2$@";
+"sk.train.p11.olay.slVurdu" = "Round %1$@: SL hit · net %2$@";
+"sk.train.p11.olay.void" = "Round %@ void: the missed trades could not be read.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

@@ -93,6 +93,9 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     @State private var onizlemeHatasi: SKTrainHatasi?
     /// Ekranda mı + uygulama önde mi (bildirim; `\.scenePhase` bu uygulamada hep `.background`).
     @State private var gorunur = false
+    /// X56 · tur olayı tostu (P04 emsali): önceki iz + gösterilen tost. İz `nil` = ilk okuma / arka plandan dönüş.
+    @State private var oncekiOlayIzi: [SKTpSlOlay.Iz]?
+    @State private var toast: SKTrainToastIcerigi?
     @State private var onde = UIApplication.shared.applicationState == .active
 
     /// Önizleme yoklama aralığı (her istek Server'da 500 mum çeker; sel yok).
@@ -114,6 +117,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             if let s = grafikSembolu {
                 SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: grafikAraligi, cizgiler: cizgiler,
                                dikeyler: p05Dikeyleri)
+                    .overlay(alignment: .top) { SKTrainToast(icerik: $toast).padding(.top, normalizeHeight(12)) }
             }
             switch kip {
             case .p01(let izgara):
@@ -147,6 +151,15 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             kararHatasi = nil
             onizleme = nil
             onizlemeHatasi = nil
+            oncekiOlayIzi = nil
+            toast = nil
+        }
+        // X56 · KARAR 143 «yalnız taze olay» (P04 emsali): ilk görünüşte iz kurulur; arka plana geçince iz düşer,
+        // dönüşteki ilk okuma yalnız izi kurar (arada kapanan tur tost çıkarmaz).
+        .onAppear { oncekiOlayIzi = olayIzi }
+        .onChange(of: olayIzi) { _, yeni in olayiSoyle(yeni) }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            oncekiOlayIzi = nil
         }
         .onChange(of: p12CanliAni) { _, _ in p12OfflineCevap = false }
         .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: p12OnizlemeEtkin)) { await p12OnizlemeDongusu() }
@@ -162,6 +175,20 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             onde = true
         }
+    }
+
+    // MARK: - X56 · tur olayı tostu (P04 `SKKalipBolge` emsali)
+
+    /// Seferin tp-sl turlarının olay izi (Server `gorunurDurum.olay`).
+    private var olayIzi: [SKTpSlOlay.Iz] { SKTpSlOlay.izler(baglam.sefer.turlar) }
+
+    /// Taze olay → tost (metin sunucunun cümlesinden; katalogda yoksa tost yok). Ses oynatıcının tur sesinde
+    /// (`gecisiSoyle`) — burada çalınmaz: tek olay, tek ses.
+    private func olayiSoyle(_ yeni: [SKTpSlOlay.Iz]) {
+        let taze = SKTpSlOlay.tazeOlay(eski: oncekiOlayIzi, yeni: yeni)
+        oncekiOlayIzi = yeni
+        guard let taze, let metin = taze.olay?.metin(baglam.ders.sonucCumleleri) else { return }
+        RDLMotion.akici(RDLMotion.reveal) { toast = SKTrainToastIcerigi(id: SKTpSlOlay.tostKimligi(taze), metin: metin) }
     }
 
     // MARK: - P01 önizleme (Server 528)

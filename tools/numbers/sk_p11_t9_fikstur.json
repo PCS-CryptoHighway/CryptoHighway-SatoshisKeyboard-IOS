@@ -208,7 +208,8 @@
     "canli": null,
     "iv": "1m",
     "ucretOrani": 0.81,
-    "kapatIstegiMs": null
+    "kapatIstegiMs": null,
+    "olay": null
    }
   },
   {
@@ -231,7 +232,8 @@
     "canli": null,
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": null
+    "kapatIstegiMs": null,
+    "olay": null
    }
   }
  ],

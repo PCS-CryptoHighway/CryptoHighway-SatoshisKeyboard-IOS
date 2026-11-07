@@ -1,5 +1,5 @@
 {
- "sunucu": "Server 396cc1d1 · p12Onizleme · tpSlGorunurDurum · BellekTurMotoru+tpSlKalibi · tpSlEki.karne · vektörler p12.json (p12-elle-0) + p01.json atrMumlari",
+ "sunucu": "Server 02c05f58 · p12Onizleme · tpSlGorunurDurum · BellekTurMotoru+tpSlKalibi · tpSlEki.karne · vektörler p12.json (p12-elle-0) + p01.json atrMumlari",
  "onizleme": [
   {
    "ad": "dolu",
@@ -99,7 +99,8 @@
     },
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": null
+    "kapatIstegiMs": null,
+    "olay": null
    }
   },
   {
@@ -143,7 +144,8 @@
     },
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": 1793750700999
+    "kapatIstegiMs": 1793750700999,
+    "olay": null
    }
   },
   {
@@ -176,7 +178,8 @@
     "canli": null,
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": null
+    "kapatIstegiMs": null,
+    "olay": null
    }
   }
  ],

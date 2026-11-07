@@ -1,3 +1,37 @@
+## 2026-11-08 · iOS sk-x56 — I-X56: tp-sl-tur (P01 · P11) tur olayı tostu, Server cümlesinden · dal `sk-x56` (sk 80de69cc) · Server `sk-x56` 02c05f58 (541, X56-S) · orkestra 938ef051
+
+- **Bulgu (X17):** `tp-sl-tur`ta olay tostu yoktu. P11 planı §S11 kare 3 «toast + ses» istiyor; eksik olması eksiltme sayılır. Orkestra kararı: aynı kalıp, aynı rol, aynı davranış → P01 de alır.
+- **Model:** `SKTrainTpSlGorunurDurumu.olay: SKCumleSatiri?`, Server `TpSlGorunurDurum.olay` alanını okur (zorunlu, açık turda ve P05 · P12'de null).
+- **Saf katman `SKTpSlOlay`** (KARAR 143, P04 emsali):
+  - Yalnız taze olay tost çıkarır. İlk okuma ve arka plandan dönüş yalnız izi kurar.
+  - Aynı olay ikinci kez tost olmaz. Aynı okumada birden çok olay varsa son tur.
+  - Tost kimliği = tur + anahtar.
+- **`SKKalipTpSlTur`:**
+  - Tost grafiğin üstünde (`SKTrainToast`).
+  - Metin `olay.metin(sonucCumleleri)` ile i18n aynasından; istemci cümle kurmaz (KARAR 61).
+  - Hareket `RDLMotion.akici` içinde (oyuncunun hareket düğmesi + sistem Reduce Motion).
+  - **Ses kalıpta çalınmaz.** Ses oynatıcının tur sesinde (`gecisiSoyle`: net işaretiyle win/loss, VOID dismiss) → tek olay, tek ses. Canlıda tek çalma X17'de ölçüldü.
+- **Zil:** metni Server kuruyor (`olayZilMetni`, EN+TR başlık + gövde), iOS'ta yeni kod yok.
+- **Ayna:** `ayna.py --i18n` Server-x56'ya karşı EN+TR 7+7 satır ekledi (`sk.train.p01.olay.*` · `p11.olay.*`), fark 0. TR Onay 249 ONAY (bayt aynen).
+- **Server'ın yeni zorunlu `olay` alanı fikstürlerde:**
+  - `sk_p12a_fikstur` · `sk_p12_karne_fikstur` Server-x56 üreteçleriyle yeniden üretildi.
+  - `sk_p11_t9` · `sk_p12_t9` fikstürlerine `"olay": null` eklendi.
+  - P11a/P12/P12a 375 Swift fikstürleri yeniden üretildi.
+  - X15 üreteci `kapatIstegiMs · olay` alanlarını (ikisi de null) karşılaştırma dışında tutar.
+- **Nöbet `sk_x56_olay_guard`:**
+  - M: model.
+  - K: kablo, taze olay, arka plan, hareket kapısı, tek ses.
+  - A: 7 anahtar EN+TR.
+  - F: 375 tost fikstürü = üretecin çıktısı.
+  - D: Server'ın kendi fikstürü. `sk_x56_olay_uret.ts` Server tsx'iyle X15 gerçek açık tur + `tpSlKapanisCumlesi` 8 vaka üretir, hepsi Server şemasından geçer. `sk_x56_olay_probe.swift` 86 iddia.
+  - Mutasyon 20/20.
+- **375 pt + kare:** `P11Genislik375Olcum` 7 tost parçası (`SKTpSlOlayGenislikParcalari`, gerçek `SKTrainToast`) EN+TR, TEST SUCCEEDED, kesik 0.
+  - Tost metni sarılabilir; tek satır ölçeri saymaz (`yazi=0`), karede tek satıra sığıyor.
+  - Net tutar işaretli sanal $ (Onay 249 okuyucu notu): «Round 3: TP hit · net +$45.19» · «Round 4: SL hit · net -$100.02» · «Tur 6: TP geldi · brüt +$32,13 · net -$52,01».
+  - Kareler `karne/x56-375/` (gitignored).
+- **Süit:** 548 nöbet yeşil (Server-x56'ya karşı); taban 547 → 548.
+- **Ölçülemedi:** canlı tur kapanışında tostun ekranda görünmesi (P01 turu saatler sürer). Kanıt saf katman probu + kablo nöbeti + 375 karesi.
+
 ## 2026-11-07 · iOS sk-x17-tur — X17 tur kapanışı (ses) + X19 OFFLINE karesi · dal `sk-x17-tur` (sk 9c1de915) · orkestra 938ef051
 
 - **X17 (orkestra OLUR: 1 P01 turu, yerel dev DB):**

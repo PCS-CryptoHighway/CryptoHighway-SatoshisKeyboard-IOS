@@ -21,6 +21,7 @@
    "adim": null,
    "itki": null,
    "aynaYeri": "ilerleme",
+   "akisKapsam": null,
    "kaynakIzleri": [
     "AT5HM347",
     "BK69CW0G",
@@ -55,6 +56,7 @@
    "adim": null,
    "itki": null,
    "aynaYeri": "ilerleme",
+   "akisKapsam": null,
    "kaynakIzleri": [
     "AT5HM347",
     "BK69CW0G",
@@ -69,7 +71,7 @@
    "yeniSeferAcilis": null
   }
  },
- "sunucu": "Server 26248b2c · tpSlEki.karne (kalip.kayit.ts → p12Karne + p12Cumleleri) · vektör tests/sk/train/vektorler/p12.json (gerçek BTCUSDT)",
+ "sunucu": "Server 02c05f58 · tpSlEki.karne (kalip.kayit.ts → p12Karne + p12Cumleleri) · vektör tests/sk/train/vektorler/p12.json (gerçek BTCUSDT)",
  "acikGorunur": {
   "ders": "P12",
   "faz": "pozisyon",
@@ -98,7 +100,8 @@
   "canli": null,
   "iv": null,
   "ucretOrani": null,
-  "kapatIstegiMs": null
+  "kapatIstegiMs": null,
+  "olay": null
  },
  "durumlar": [
   {

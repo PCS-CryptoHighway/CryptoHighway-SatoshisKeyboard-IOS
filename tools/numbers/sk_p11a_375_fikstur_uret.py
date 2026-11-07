@@ -8,7 +8,7 @@ I-P11a 375 pt ölçümünün (kart 2–3: mum seçici · ÜCRET ÷ R · NET TP �
   · mum aralıkları ← aynı dosya › kart › p11 › mumSecimi.araliklar (Server ders kartı)
   · bilet: tur zarfı ← Server `tests/sk/train/p11-dolum-fikstur.json` › acik (X15: gerçek dolum biçimi — SIZE =
     `dolumlar[0].adet`, dolum ücreti = `dolumlar[0].ucretP1x`, tur ücreti `ucretP1x`; fiyat/adet Dec(36,6) dizesi).
-    Sınama: zarfın `gorunurDurum`u, `kapatIstegiMs` dışında, tools/numbers/sk_p11_karne_fikstur.json › acikGorunur ile
+    Sınama: zarfın `gorunurDurum`u, `kapatIstegiMs` · `olay` (X56; ikisi de null) dışında, tools/numbers/sk_p11_karne_fikstur.json › acikGorunur ile
     bayt bayt aynı; karar `{iv, slAtr}` Server vektörü `tests/sk/train/vektorler/p11.json` › aynı girişli turla aynı.
     Uyuşmazsa üretim DURUR (bayat kaynak).
 `sk_p11_ucret_guard` P14 gömülü dizelerin bu kaynaklarla bayt bayt aynı olduğunu ölçer. Nöbet DEĞİLDİR.
@@ -38,9 +38,11 @@ def kaynaklar(srv: Path | None = None) -> dict[str, str]:
     o = {x["ad"]: x["yanit"] for x in t9["onizleme"]}
     d = lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     zarf = json.loads((kok / DOLUM).read_text(encoding="utf-8"))["acik"]
-    zg = {k: x for k, x in zarf["gorunurDurum"].items() if k != "kapatIstegiMs"}
-    if d(zg) != d(g) or zarf["gorunurDurum"].get("kapatIstegiMs", "yok") is not None:
-        raise SystemExit("dolum fikstürü › acik.gorunurDurum ≠ karne › acikGorunur (kapatIstegiMs dışında) — bayat kaynak")
+    # Karne fikstüründen SONRA doğan alanlar (açık P11 turunda ikisi de null): S-P12 `kapatIstegiMs` · X56 `olay`.
+    yeni = ("kapatIstegiMs", "olay")
+    zg = {k: x for k, x in zarf["gorunurDurum"].items() if k not in yeni}
+    if d(zg) != d(g) or any(zarf["gorunurDurum"].get(k, "yok") is not None for k in yeni):
+        raise SystemExit("dolum fikstürü › acik.gorunurDurum ≠ karne › acikGorunur (kapatIstegiMs · olay dışında) — bayat kaynak")
     if zarf["karar"] != {"iv": tur["iv"], "slAtr": tur["slAtr"]} or not zarf["dolumlar"]:
         raise SystemExit("dolum fikstürü › acik.karar vektörle aynı değil ya da dolum yok — bayat kaynak")
     return {"onizlemeDolu": d(o["dolu-15m"]), "onizlemeOffline": d(o["offline"]), "onizlemeAtrYok": d(o["atr-yok"]),

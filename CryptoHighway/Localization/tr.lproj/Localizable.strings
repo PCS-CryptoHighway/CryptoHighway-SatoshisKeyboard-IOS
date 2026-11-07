@@ -5768,6 +5768,13 @@
 "sk.train.p16.cagri.satir" = "Mum %1$@ %2$@ kapandı, aralık %3$@–%4$@. Sırada ne var?";
 "sk.train.kart.itki" = "%1$@ İTKİ · %2$@ COIN · %3$@";
 "sk.train.p16.karakter.bekliyor" = "Cümle 6 çağrılı itkiden sonra, senin çağrılarınla gelir.";
+"sk.train.p01.olay.tpVurdu" = "Tur %1$@: TP geldi · net %2$@";
+"sk.train.p01.olay.slVurdu" = "Tur %1$@: SL geldi · net %2$@";
+"sk.train.p01.olay.void" = "Tur %@ geçersiz (VOID): kaçan işlemler okunamadı.";
+"sk.train.p11.olay.tpVurdu" = "Tur %1$@: TP geldi · net %2$@";
+"sk.train.p11.olay.tpVurduEksi" = "Tur %1$@: TP geldi · brüt %3$@ · net %2$@";
+"sk.train.p11.olay.slVurdu" = "Tur %1$@: SL geldi · net %2$@";
+"sk.train.p11.olay.void" = "Tur %@ geçersiz (VOID): kaçan işlemler okunamadı.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

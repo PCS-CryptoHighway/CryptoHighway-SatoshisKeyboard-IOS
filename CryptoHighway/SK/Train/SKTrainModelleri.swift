@@ -594,6 +594,9 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
     /// S-P12-1: ŞİMDİ KAPAT isteğinin anı (ms; Server kendi saatiyle yazar). Dolu ∧ tur açık → ara hâl
     /// «CLOSING / KAPANIYOR». İstek yok → `nil`; P01 · P05 · P11 her zaman `nil`.
     let kapatIstegiMs: Int?
+    /// X56 (Server 02c05f58): kapanan ya da VOID turun olay cümlesi (`train:p01.olay.*` · `train:p11.olay.*`; P04
+    /// `bolgeler[].olay` rolü). Sunucu turun `sonuc`undan kurar; açık turda ve P05 · P12'de `nil`. Tost `SKTpSlOlay`.
+    let olay: SKCumleSatiri?
 
     struct Iz: Equatable {
         let originT: Double
@@ -692,6 +695,7 @@ struct SKTrainTpSlGorunurDurumu: Equatable {
         if case .metin(let v)? = h["iv"] { iv = v } else { iv = nil }
         ucretOrani = h["ucretOrani"]?.sayi
         kapatIstegiMs = h["kapatIstegiMs"]?.sayi.map { Int($0) }
+        olay = h["olay"].flatMap(SKCumleSatiri.init)
     }
 }
 

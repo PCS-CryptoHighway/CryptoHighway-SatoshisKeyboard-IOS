@@ -68,7 +68,8 @@ struct SKP11GenislikOlcumu: View {
         }
         // I-P11a kart 2–3 parçaları (mum satırı · önizleme · aynı ücret · bilet): `SKP11aGenislikParcalari`.
         // I-P15b: P15 karne (dört durum) + P15 defter satırları — `SKP15GenislikParcalari` (aynı ölçüm, P11a emsali).
-        return p + SKP11aGenislikParcalari.parcalar() + SKP15GenislikParcalari.parcalar()
+        // X56: tp-sl-tur olay tostu (Server cümlesi, EN+TR) — `SKTpSlOlayGenislikParcalari`.
+        return p + SKP11aGenislikParcalari.parcalar() + SKP15GenislikParcalari.parcalar() + SKTpSlOlayGenislikParcalari.parcalar()
     }
 
     /// `p11-375|<dil>|kesik=n|olcekli=m|yazi=k|` + parça satırları (P10 biçimi). KESİK = gereken ölçek < `asgariOlcek`.

@@ -87,7 +87,8 @@
     "canli": null,
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": 1762427701234
+    "kapatIstegiMs": 1762427701234,
+    "olay": null
    }
   },
   {
@@ -110,7 +111,8 @@
     "canli": null,
     "iv": null,
     "ucretOrani": null,
-    "kapatIstegiMs": null
+    "kapatIstegiMs": null,
+    "olay": null
    }
   }
  ],
