@@ -114,3 +114,5 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.need.twoOptions
 CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro
 CryptoHighway/Localization/tr.lproj/Localizable.strings	trial.feel.topTier
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	pass.ledger.climbed.t.other
+# Onay 238 (`DENETIM-TR-ONAY-238.md`, başka göz; Server X34m a48474ef aynası · iOS X36): `train.ders.p02.nedir` «stop tetiklenirse» ONAY, değişiklik yok.
+CryptoHighway/SK/Bilgi/icerik-tr/train.icerik.tr.json	sayfalar.train.ders.p02.nedir

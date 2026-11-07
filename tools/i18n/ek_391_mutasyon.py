@@ -196,6 +196,9 @@ def main() -> int:
         ("M24 onay 94-I baytı sapar (Y4 + Y7c)", bayt_sapar94, True, ("Y4", "Y7c")),
         ("M25 onay 94-I sha satırı silinir (Y7c)", sha94_sil, True, ("Y7c",)),
         ("M26 onaylı satır onaysız deftere döner (Y7c)", onaysiza_doner94, True, ("Y7c",)),
+        ("M27 yapışık «stopsuz» (Y9, Server X34 aynası)", lambda k: enjekte(k, hedef, " tur stopsuz açılır"), True, ("Y9",)),
+        ("M28 yapışık «stopun» (Y9; p02.nedir eski baytı)", lambda k: enjekte(k, hedef, " bir stopun bakiyenden"), True, ("Y9",)),
+        ("M29 yapışık «slotla» (Y9; anteroom eski baytı)", lambda k: enjekte(k, hedef, " bir slotla zinciri"), True, ("Y9",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
@@ -203,6 +206,7 @@ def main() -> int:
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
         ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
         ("C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7)", lambda k: enjekte(k, hedef, " {{tier}} pass.tier Highway Pass · Premium Pass"), False, ()),
+        ("C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» · EN «longer» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi)", lambda k: enjekte(k, hedef, " stop olmadan bonusu Ticker longer"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)

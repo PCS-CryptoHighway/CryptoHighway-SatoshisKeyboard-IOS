@@ -31,6 +31,10 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      Y7d ARDIL (iOS Blok 462 · KARAR 133 b): çapa `ardil` taşırsa (sonraki kararın yeni baytı) Y4 `ardil.yeni`ye bakar ve
      Y7c onay 94 baytını yalnız şu hâlde devreder: canlı bayt = `ardil.yeni` ve satır `ardil.defter` (onaysız ya da
      onaylı) içinde aynı sha'yla. Defterde yoksa ya da sha sapıyorsa 🔴 (sessiz devir yok).
+  Y9 YAPIŞIK EK (Onay 237 bulgusu, Server X34 07cd2cbd aynası · iOS X36) — İngilizce cins isme (CINS) yapışık TR eki 0:
+     «stopsuz», «stopun» Y3'ün kesme kalıbından kaçıyordu (Y1 yalnız token/coin'in yapışık hâlini görüyordu). Dışarıda:
+     TR'de de kullanılan söz (`Y9_TR_SOZU`: bonus) ve eşleşmenin kendisi başka bir söz olduğunda (ticker = tick + er;
+     eşleşen bütün söz CINS ya da OZEL'deyse) ve iOS'ta EN kalan söz (`Y9_EN_SOZU`: longer). Kalıp Server'la bayt bayt aynı. Deneme: `--y9-dene "metin"`.
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -183,6 +187,20 @@ DALGA1 = [
 # Y7 · KARAR 123 S1: ekli biçim Y1'de; burada ekisiz söz (sınırda harf/rakam/nokta/küme parantezi yok).
 KADEME = re.compile(r"(?<![\w.{])(tier|Tier|TIER)(?![\w}])")
 KADEME_SWIFT = re.compile(r'"(TIER|Tier) \\\(')
+# Y9 · yapışık ek (Server ek_391_guard X34 ile bayt bayt aynı): token / coin Y1'de (DALGA1); bonus TR sözlüğünde de var.
+Y9_TR_SOZU = kume("bonus")
+Y9_EK = (r"(?:suz|süz|sız|siz|lu|lü|lı|li|un|ün|ın|in|nun|nün|u|ü|ı|i|a|e|ya|ye|da|de|ta|te|dan|den|tan|ten|"
+         r"lar|ler|la|le|cu|cü|cı|ci|çu|çü|çı|çi|luk|lük|lık|lik)[a-zçğıöşü]*")
+_Y9_SOZ = sorted(CINS - Y9_TR_SOZU - kume("coin token Coin Token COIN TOKEN"), key=len, reverse=True)
+Y9_KALIP = re.compile(rf"(?<![\w.'’-])({'|'.join(map(re.escape, _Y9_SOZ))})({Y9_EK})(?![\w'’])")
+
+
+# iOS: tr.lproj'de EN kalan lore satırı (`Tally.strings` the-long-wall: «longer») TR eki değil, İngilizce söz; kalıp Server'la aynı kalır.
+Y9_EN_SOZU = kume("longer")
+
+
+def y9_eslesme(v: str) -> list[str]:
+    return [m.group(0) for m in Y9_KALIP.finditer(v) if m.group(0) not in CINS | OZEL and m.group(0).lower() not in {c.lower() for c in CINS | OZEL}]
 META = re.compile(r"KARAR \d|Blok \d|onay \d|20\d\d-\d\d-\d\d|\.swift|icerik\.json|denetleyen|\['’\]|\\[bdw]|\(\?:")
 
 
@@ -227,6 +245,10 @@ def main() -> int:
             bulgu.append(f"Y7 ekisiz tier → kademe: {f} {k} «{m.group(0)}» — {v[:90]}")
         if "’" in v:
             bulgu.append(f"Y2 kıvrık ’: {f} {k} — {v[:90]}")
+        for e in y9_eslesme(v):
+            if e.lower() in Y9_EN_SOZU:
+                continue
+            bulgu.append(f"Y9 cins isme yapışık ek «{e}» (KARAR 121 b): {f} {k} — {v[:90]}")
         for m in KALIP.finditer(v):
             kok, _, ek = m.groups()
             s = sinif(kok, ek)
@@ -332,4 +354,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--y9-dene":
+        print(json.dumps(y9_eslesme(sys.argv[2]), ensure_ascii=False))
+        sys.exit(0)
     sys.exit(main())

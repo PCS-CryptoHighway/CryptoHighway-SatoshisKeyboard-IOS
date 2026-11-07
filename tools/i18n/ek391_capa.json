@@ -802,5 +802,75 @@
   "eski": "%1$@ · son sürüşünden bu yana +%2$d tier",
   "yeni": "%1$@ · son sürüşünden bu yana +%2$d kademe",
   "kaynak": "k123s1"
+ },
+ {
+  "dosya": "CryptoHighway/SK/Bilgi/icerik-tr/train.icerik.tr.json",
+  "anahtar": "sayfalar.train.ders.p02.nedir",
+  "eski": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
+  "yeni": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: stop tetiklenirse bakiyenden ne kadar gideceği.",
+  "kaynak": "x32-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.json",
+  "anahtar": "kesikler[0].ad_TR",
+  "eski": "BİR SLOT BOŞ",
+  "yeni": "BİR YUVA BOŞ",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.json",
+  "anahtar": "kesikler[0].govde_TR",
+  "eski": "Üç slottan biri boşken gir. Bunu hiçbir yer kaydetmiyor. Mesele de bu.",
+  "yeni": "Üç yuvadan biri boşken gir. Bunu hiçbir yer kaydetmiyor. Mesele de bu.",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.json",
+  "anahtar": "kesikler[1].ad_TR",
+  "eski": "TÜM SLOTLAR BOŞ",
+  "yeni": "TÜM YUVALAR BOŞ",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "tanima_kaydi[0].ad_TR",
+  "eski": "KESİK TUTULDU · BİR SLOT BOŞ",
+  "yeni": "KESİK TUTULDU · BİR YUVA BOŞ",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "tanima_kaydi[0].govde_TR",
+  "eski": "Bilerek boş bıraktığın bir slotla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.",
+  "yeni": "Bilerek boş bıraktığın bir yuvayla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "tanima_kaydi[1].ad_TR",
+  "eski": "KESİK TUTULDU · TÜM SLOTLAR BOŞ",
+  "yeni": "KESİK TUTULDU · TÜM YUVALAR BOŞ",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "dizeler.TR[2]",
+  "eski": "\"anteroom.record.cutHeld.oneSlot.title\" = \"KESİK TUTULDU · BİR SLOT BOŞ\";",
+  "yeni": "\"anteroom.record.cutHeld.oneSlot.title\" = \"KESİK TUTULDU · BİR YUVA BOŞ\";",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "dizeler.TR[3]",
+  "eski": "\"anteroom.record.cutHeld.oneSlot.body\" = \"Bilerek boş bıraktığın bir slotla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.\";",
+  "yeni": "\"anteroom.record.cutHeld.oneSlot.body\" = \"Bilerek boş bıraktığın bir yuvayla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.\";",
+  "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json",
+  "anahtar": "dizeler.TR[4]",
+  "eski": "\"anteroom.record.cutHeld.allSlots.title\" = \"KESİK TUTULDU · TÜM SLOTLAR BOŞ\";",
+  "yeni": "\"anteroom.record.cutHeld.allSlots.title\" = \"KESİK TUTULDU · TÜM YUVALAR BOŞ\";",
+  "kaynak": "x36-y9"
  }
 ]

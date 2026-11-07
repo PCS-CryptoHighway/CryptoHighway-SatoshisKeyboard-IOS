@@ -142,9 +142,9 @@
     {
       "id": "anteroom.cut.oneSlot",
       "ad_EN": "ONE SLOT EMPTY",
-      "ad_TR": "BİR SLOT BOŞ",
+      "ad_TR": "BİR YUVA BOŞ",
       "govde_EN": "Enter with one of the three slots empty. Nothing records this. That is the point.",
-      "govde_TR": "Üç slottan biri boşken gir. Bunu hiçbir yer kaydetmiyor. Mesele de bu.",
+      "govde_TR": "Üç yuvadan biri boşken gir. Bunu hiçbir yer kaydetmiyor. Mesele de bu.",
       "dogrulama_alani": "lfaVM.equippedItem(forSlot:) ile dolu slot sayısı ≤ 2 · sunucu gerçeği prisma UserItemEquipment (userId, gameSlug='lfa') satır sayısı",
       "dogrulanabilir_bugun": true,
       "kanal": "acik-herkese",
@@ -160,7 +160,7 @@
     {
       "id": "anteroom.cut.allSlots",
       "ad_EN": "ALL SLOTS EMPTY",
-      "ad_TR": "TÜM SLOTLAR BOŞ",
+      "ad_TR": "TÜM YUVALAR BOŞ",
       "govde_EN": "Enter carrying nothing. The chain is the same length either way.",
       "govde_TR": "Hiçbir şey taşımadan gir. Zincirin uzunluğu iki hâlde de aynı.",
       "dogrulama_alani": "dolu slot sayısı == 0 · sunucu gerçeği UserItemEquipment satır sayısı == 0",

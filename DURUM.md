@@ -1,3 +1,12 @@
+## 2026-11-07 · iOS sk-x36 — X36: ek nöbeti Y9 aynası (yapışık TR ek) + Onay 238 p02.nedir çapası · dal `sk-x36` (sk d136273c) · Server a48474ef/1cc78ee2 · orkestra 938ef051
+
+- **Bayt:** `train.icerik.tr.json` `train.ders.p02.nedir` iOS'ta zaten Server a48474ef ile birebir (I-X32 aynası). Eksik olan nöbetti.
+- **Y9 (`ek_391_guard`):** Server X34 kalıbı bayt bayt (`Y9_TR_SOZU` · `Y9_EK` · `y9_eslesme` · `--y9-dene`); iOS tüm TR değerlerini tarar. iOS'a özgü tek istisna `Y9_EN_SOZU = longer` (tr.lproj `Tally.strings` EN lore satırı).
+- **Y9'un iOS bulguları:** anteroom içerik paketi (`anteroom-icerik.json` + `v3-delta.pending.json`) «slottan» / «slotla» → KARAR 100 «yuva»; aynı roldeki «SLOT/SLOTLAR» başlıkları da (paketin onaylı `.strings` baytıyla aynı söz). 9 satır çapada (`x36-y9`) + `ek391_onaysiz_tr.txt` → **TR onayı bekliyor**.
+- **Çapa:** p02.nedir çapası (`x32-y9`) + `ek391_onayli.txt` satırı (Onay 238).
+- **Mutasyon:** `ek_391_mutasyon` 33 → **37/37** (M27 stopsuz · M28 stopun · M29 slotla · C8 stop olmadan / bonusu / Ticker / longer ✅).
+- **Pilot:** `icerik/pilotlar/P02-T022…html:780` hâlâ «bir stopun» — dokunulmadı; fark raporu `side-session-notes/…938ef051…/X36-PILOT-FARK.md`.
+
 ## 2026-11-07 · iOS sk-x29 — I-X28: ortak defter başlığı P03 + P15 — GEÇ neti «—» · VOID girişte ödenen ücret · dal `sk-x29` (X29 üstü) · Server sk 77e2b8eb (X28 sözleşme testi) · orkestra 938ef051
 
 - **Kural** (`SKDefterSunum.baslik`, yalnız `.cagri` + `.sikisma`; pilot P15 renderK4 :821-822):
