@@ -223,7 +223,7 @@ struct InstantComboView: View {
                 if wornTitleEarned {
                     Text(line.title)
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .skHarfAraligi(1)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)

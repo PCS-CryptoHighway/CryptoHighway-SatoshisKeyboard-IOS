@@ -319,7 +319,7 @@ struct LineDepthRail: View {
                         .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                     Text(AppLocale.t("identity.depth.empty.cta"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .skHarfAraligi(1)
                         .skTekSatir()
                 }
                 .foregroundStyle(Color.inkOnGold)

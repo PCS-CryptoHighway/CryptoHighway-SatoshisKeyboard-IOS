@@ -140,7 +140,7 @@ struct SKTekSatirOlcer<Icerik: View, Ham: View>: View {
     var body: some View {
         icerik.background(GeometryReader { yuva in
             ham.fixedSize().hidden().background(GeometryReader { dogal in
-                ham.environment(\.skOlcumAraliksiz, true).fixedSize().hidden()
+                ham.environment(\.skOlcumAraliksiz, true).fixedSize().skOlcumDisAraliksiz().hidden()
                     .backgroundPreferenceValue(SKOlcumHarfAraligiKey.self) { harfAraligi in
                         GeometryReader { harfsiz in
                             let _ = SKTekSatirOlcumu.kaydet(dogal: dogal.size.width, yuva: yuva.size.width,
@@ -158,8 +158,9 @@ struct SKTekSatirOlcer<Icerik: View, Ham: View>: View {
     }
 }
 
-/// Ölçüm kipinde `rdlYazi` harf aralığını 0'la çarpar ve gerçek harf başı aralığı `SKOlcumHarfAraligiKey` ile bildirir
-/// (yalnız `SKTekSatirOlcer`in HARFSİZ kopyası).
+// HARF-ARALIGI-OLCUM-SAF:BAS
+/// Ölçüm kipinde `rdlYazi` ve `skHarfAraligi` harf aralığını 0'la çarpar ve gerçek harf başı aralığı
+/// `SKOlcumHarfAraligiKey` ile bildirir (yalnız `SKTekSatirOlcer`in HARFSİZ kopyası).
 struct SKOlcumHarfAraligiKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
@@ -171,6 +172,15 @@ extension EnvironmentValues {
         set { self[SKOlcumAraliksizKey.self] = newValue }
     }
 }
+extension View {
+    /// HARFSİZ kopyanın ikinci yarısı (X25, 11-07): ATADAN gelen `View` harf aralığını sıfırlar — rolü kapsayıcıda
+    /// duran yazı (`VStack { Text … }.rdlYazi(.etiket)`) ve kabın üstündeki `.tracking`. İçteki `.tracking(0)` atanın
+    /// aralığını ezer (macOS deneyi: dış 5 pt → 99 pt, ölçer kopyası 99 pt = aralıksız). `Text`e YAPIŞIK `.tracking`/
+    /// `.kerning` buradan ezilemez (Text'in kendi değeri kazanır) → tek satır yazıda yasak, yerine `skHarfAraligi`
+    /// (`x25_olcer_aralik_guard`). Atanın harf BAŞI aralığı bilinmez: son aralık 0 sayılır (hesap kötümser, hükmü çizim verir).
+    func skOlcumDisAraliksiz() -> some View { tracking(0) }
+}
+// HARF-ARALIGI-OLCUM-SAF:SON
 
 /// Ölçerin kendi sınaması (544 bulgusu, 11-06): ekranda «…START IS LO…» diye KESİLEN gerçek kapalı birincil tuşun
 /// sebep satırı (EN, `.etiket` rolü: 0,22 em harf aralığı) her ölçüm cihazının oynatıcı genişliğinde çizilir; ölçer
@@ -397,3 +407,29 @@ struct SKYuzeyDurumu: View {
             .skTekSatir()
     }
 }
+
+// SK-HARF-ARALIGI:BAS
+extension View {
+    /// ROLSÜZ tek satır yazının harf aralığı (X25, 11-07). `Text`e yapışık `.tracking(x)` ile AYNI çizim, ama ölçer
+    /// görür: ölçüm kipinde 0'lanır ve harf başı aralığı bildirir (`rdlYazi`nin aynı kalıbı). `skTekSatir`
+    /// zincirindeki her elle aralık bundan geçer; rolü olan yazı aralığını rolünden alır (`rdlYazi`).
+    func skHarfAraligi(_ pt: CGFloat) -> some View { modifier(SKHarfAraligiUygulayici(pt: pt)) }
+}
+
+private struct SKHarfAraligiUygulayici: ViewModifier {
+    let pt: CGFloat
+    #if DEBUG
+    @Environment(\.skOlcumAraliksiz) private var araliksiz
+    #endif
+
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content
+            .tracking(araliksiz ? 0 : pt)
+            .preference(key: SKOlcumHarfAraligiKey.self, value: araliksiz ? pt : 0)
+        #else
+        content.tracking(pt)
+        #endif
+    }
+}
+// SK-HARF-ARALIGI:SON

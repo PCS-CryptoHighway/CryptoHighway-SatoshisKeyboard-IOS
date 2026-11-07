@@ -241,7 +241,7 @@ struct IdentityRevealHost: View {
                 } label: {
                     Text(AppLocale.t("identity.reveal.explore"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color.inkOnGold)
                         .padding(.horizontal, normalizeWidth(24))
                         .padding(.vertical, normalizeHeight(12))

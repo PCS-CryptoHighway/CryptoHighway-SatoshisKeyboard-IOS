@@ -723,7 +723,7 @@ struct RealizePopView: View {
                 Text(band)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(heatBandColor)
-                    .tracking(2 + CGFloat(heatTier) * 0.6)   // nefes: harf aralığı sıcaklıkla açılır
+                    .skHarfAraligi(2 + CGFloat(heatTier) * 0.6)   // nefes: harf aralığı sıcaklıkla açılır
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
                     .background(

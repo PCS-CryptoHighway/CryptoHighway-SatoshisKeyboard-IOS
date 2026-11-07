@@ -195,7 +195,7 @@ private struct SKDenemeAcilimSinemasi: View {
                     .foregroundStyle(Color.rdlSoluk)
                 Text(SKOrsMetin.kademeAdi(gosterim.tier))
                     .font(.rdlBaslik(normalize(36), relativeTo: .largeTitle, weight: .bold))
-                    .tracking(normalize(3.6))
+                    .skHarfAraligi(normalize(3.6))
                     .skTekSatir()
                     .foregroundStyle(Color.rdlVurgu)
                     .scaleEffect(girdi ? 1 : 1.5)

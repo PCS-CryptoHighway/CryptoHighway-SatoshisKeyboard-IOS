@@ -193,7 +193,7 @@ struct MerchantItems: View {
             } label: {
                 Text(actionLabel)
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .skHarfAraligi(1.5)
                     .foregroundStyle(Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(12))

@@ -1628,7 +1628,7 @@ struct LFAPlayView: View {
             Text(text)
                 .font(.inter(normalize(10), weight: .black))
                 .foregroundStyle(Color.rdlVurguUstu)
-                .tracking(1)
+                .skHarfAraligi(1)
                 .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalizeHeight(4))
                 .background(

@@ -112,7 +112,7 @@ struct HistoryView: View {
                     // kanonik EN → yeni i18n anahtarı YOK.
                     Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
@@ -270,7 +270,7 @@ struct HistoryView: View {
                         .font(.system(size: normalize(13), weight: .semibold))
                     Text(AppLocale.t("history.market.open"))
                         .font(.inter(normalize(13), weight: .black))
-                        .tracking(1)
+                        .skHarfAraligi(1)
                         .skTekSatir()
                 }
                 .foregroundStyle(Color.rdlVurguUstu)

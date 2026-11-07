@@ -560,7 +560,7 @@ struct Wallet: View {
                 // CoinValue'dan BİREBİR (yeniden tasarım DEĞİL, aynı reçete).
                 Text(AppLocale.t("sim.badge"))
                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                    .tracking(1)
+                    .skHarfAraligi(1)
                     .foregroundStyle(Color.rdlSoluk)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))

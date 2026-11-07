@@ -588,7 +588,9 @@ fi
 # 2026-11-07 · iOS sk-p12b (orkestra 938ef051, P12-PLAN §3 I-P12b; Server S-P12-2 5f17840c); sk-p12a-1b üstünde (I-P15b 9509aa72 tabanı): 542 + sk_p12_karne_guard (P12 kayıp aynası + tur defteri saf katmanı swiftc'de Server `p12Karne` fikstürüyle · pilot kâhini EN 11 durum + TR elle · öğretmen cümlesinin katalog çoğulu n = 1 / > 1 · PROGRESS alt kümesi = karne · 375 fikstürü · Server alanları) = 543.
 # 2026-11-07 · iOS sk-x32 (orkestra 938ef051, X32 ⓘ aynası; Server sk-x32 a48474ef); 630f4591 üstünde: 543 + x32_ders_bilgi_guard (Train dersi ⓘ sayfası P01–P15 EN + TR katalogda — sayfasız ⓘ çizilmediği için P09–P15 kartı ve oynatıcısı ⓘ'siz kalıyordu · kimlik `train.ders.<id>` iki ⓘ yerine bağlı · TR onaylı ayna; tabanda 14 kırmızı; mutasyon 11/11) = 544.
 # 2026-11-07 · iOS sk-p12a (orkestra 938ef051, I-P12a; Server 396cc1d1 = ce81d853 Train farkı 0); 91bbadd6 üstünde: 544 + sk_p12_elle_guard (P12 kip · ŞİMDİ KAPAT/TUT tek görünüm + tek kilit · START kilidi · 409 · ara hâller; mutasyon 38/38) = 545.
-NOBET_TABANI=545
+# 2026-11-07 · iOS sk-x25-olcer (orkestra 938ef051, X25 ölçer kör noktaları); 91bbadd6 üstünde: 544 + x25_olcer_aralik_guard (tek satır ölçeri harf aralığını atadan da sıfırlar · `skTekSatir` zincirinde Text'e yapışık `.tracking`/`.kerning` yok → `skHarfAraligi`, 30 yer · swiftc probu Debug/Release 6 iddia; tabanda 30 kırmızı; mutasyon 14/14) = 545.
+# 2026-11-07 · orkestra birleşim (I-P12a 24518e98 → X25 cherry-pick, d136273c üstü): 545 + x25_olcer_aralik_guard = 546.
+NOBET_TABANI=546
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

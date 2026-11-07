@@ -74,7 +74,7 @@ struct HoloFrame<Content: View>: View {
                 Text(label)
                     .font(.system(size: 9, weight: .black, design: .monospaced))
                     .foregroundStyle(accent.color)
-                    .tracking(2)
+                    .skHarfAraligi(2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(

@@ -866,7 +866,7 @@ struct LFAOmegatsuResultHost: View {
                         Text(AppLocale.t("lfa.omegatsu.newPeak"))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
-                            .tracking(3)
+                            .skHarfAraligi(3)
                             .shadow(color: chainTitleAccent.opacity(0.8), radius: normalize(9))
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(2))

@@ -273,7 +273,7 @@ struct LeaderBoardListView: View {
                         .font(.system(size: normalize(11), weight: .semibold))
                     Text(AppLocale.t("leaderboard.playLfa"))
                         .font(.inter(normalize(11), weight: .black))
-                        .tracking(1)
+                        .skHarfAraligi(1)
                         .skTekSatir()
                 }
                 .foregroundStyle(Color.rdlVurguUstu)

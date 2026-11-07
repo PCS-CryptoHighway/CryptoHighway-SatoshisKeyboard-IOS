@@ -292,7 +292,7 @@ struct WitnessSheet: View {
                     .font(WitnessTip.simge(11, weight: .semibold, olcek: dinamikTip))
                 Text(baslik)
                     .font(WitnessTip.inter(11, weight: .black))
-                    .tracking(1)
+                    .skHarfAraligi(1)
                     .skTekSatir()
             }
             .foregroundStyle(Color.rdlVurguUstu)
@@ -395,7 +395,7 @@ struct WitnessRelicTile: View {
             if let seal = relic.seal {
                 Text(WitnessMetin.sec(en: seal.en, tr: seal.tr))
                     .font(WitnessTip.mono(7, weight: .black, olcek: dinamikTip))
-                    .tracking(0.5)
+                    .skHarfAraligi(0.5)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)

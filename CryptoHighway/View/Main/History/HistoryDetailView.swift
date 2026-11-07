@@ -65,7 +65,7 @@ struct HistoryDetailView: View {
                     // yeni i18n anahtarı YOK.
                     Text(AppLocale.t("sim.badge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))

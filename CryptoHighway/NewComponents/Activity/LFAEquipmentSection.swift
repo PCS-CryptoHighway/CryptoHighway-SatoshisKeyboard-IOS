@@ -159,7 +159,7 @@ struct LFAEquipmentSection: View {
                             .background(
                                 Capsule().fill(accent.opacity(0.85))
                             )
-                            .tracking(0.5)
+                            .skHarfAraligi(0.5)
                             .offset(x: normalizeWidth(18), y: -normalizeHeight(18))
                             .skTekSatir()
                     }

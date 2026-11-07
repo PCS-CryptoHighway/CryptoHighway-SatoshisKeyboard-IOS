@@ -513,7 +513,7 @@ struct DailyReturnSceneView: View {
                 Text(vm.countdownText(now: context.date))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlAltinMetin)
-                    .tracking(1.5)
+                    .skHarfAraligi(1.5)
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
                     .background(Capsule().fill(Color.white.opacity(0.06)))

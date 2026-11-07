@@ -313,7 +313,7 @@ struct KanitRafiView: View {
     private var kanitCipi: some View {
         Text(KanitMetin.t("kanit.state.earned"))
             .font(KanitTip.mono(7, weight: .black, olcek: dinamikTip))
-            .tracking(1)
+            .skHarfAraligi(1)
             .foregroundStyle(Color.rdlAltinMetin)
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))

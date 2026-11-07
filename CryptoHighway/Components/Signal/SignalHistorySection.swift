@@ -133,7 +133,7 @@ struct SignalHistorySection: View {
                             .font(.system(size: normalize(11), weight: .semibold))
                         Text(AppLocale.t("signal.history.empty.cta"))
                             .font(.inter(normalize(11), weight: .black))
-                            .tracking(1)
+                            .skHarfAraligi(1)
                             .skTekSatir()
                     }
                     .foregroundStyle(Color.rdlVurguUstu)

@@ -564,7 +564,7 @@ struct FightBoutView: View {
                 } label: {
                     Text(gateText)
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
@@ -604,7 +604,7 @@ struct FightBoutView: View {
                     // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
                     Text(AppLocale.t(cta == .attackAgain ? "fight.cta.attackAgain" : "fight.cta.oneMore"))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color.inkOnGold)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))

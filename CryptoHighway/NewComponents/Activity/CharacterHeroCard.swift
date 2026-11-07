@@ -686,7 +686,7 @@ private struct DeedsMonument: View {
                 Text(AppLocale.t("etiket.new"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .foregroundStyle(monumentColor.opacity(0.9))
-                    .tracking(1)
+                    .skHarfAraligi(1)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(monumentColor.opacity(0.12)))

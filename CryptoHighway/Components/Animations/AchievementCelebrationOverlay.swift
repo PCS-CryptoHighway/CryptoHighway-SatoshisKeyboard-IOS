@@ -508,7 +508,7 @@ private struct AchievementCelebrationOverlay: View {
                 }) {
                     Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? AppLocale.t("ach.celebration.continue")) : AppLocale.t("ach.celebration.continue"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .skHarfAraligi(2)
                         .foregroundStyle(Color(hex: payload.categoryColor))
                         .padding(.horizontal, normalizeWidth(24))
                         .padding(.vertical, normalizeHeight(8))
