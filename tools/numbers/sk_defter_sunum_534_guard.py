@@ -82,6 +82,7 @@ SRV_TPSL = "src/features/sk-train/kalip/tp-sl-tur.ts"
 SRV_SINYAL = "src/features/sk-train/kalip/sinyal-seferi.ts"
 SRV_TASFIYE = "src/features/sk-train/kalip/tasfiye.ts"  # I-P08b d1: P08 kapanış `sonuc`u (`kapanisAdimi`)
 SRV_SIKISMA = "src/features/sk-train/kalip/sikisma.ts"  # I-P15b: P15 puan `sonuc`u + VOID nodata + akış rozeti
+SRV_CAGRI = "src/features/sk-train/kalip/cagri.ts"  # X28: P03 puan `sonuc`u (GEÇ `islem` false)
 YASALAR = ("D1", "D2", "F1", "K", "V1")
 
 # F1 kapsam tablosu: (ders, mod/durum) → gereken diller. Fikstür adı `<ders>-<...>-<dil>`.
@@ -148,7 +149,7 @@ extension SKDefterSozlugu {
 extension SKDefterTurGirdisi {
     init(_ tur: SKTrainTurDTO) {
         self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,
-                  netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,
+                  netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,
                   secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))
     }
 }""",
@@ -305,9 +306,9 @@ CAGRI_SATIRLARI = ('SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["R
 IZINLI_SATIR = {
     "id": {"if tur.id != sirali.last?.id {"},
     # Brif 549 (orkestra rol izni, KARAR 145): girdi satırı `secimYazili:` ile devam eder → satır sonu `)` değil `,`.
-    "sonuc": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
-    "karar": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,'},
-    "netP1x": {'netP1x: tur.netP1x, karar: tur.karar, sonuc: tur.sonuc,'},
+    "sonuc": {'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,', '(tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\\.nesneDegeri)'},
+    "karar": {'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,'},
+    "netP1x": {'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,'},
     # Brif 549: seçim yazıldı mı — sunucunun `gorunurDurum.secim`i, tek okuma yeri girdi kurucusu.
     "gorunurDurum": {'secimYazili: SKDefterSunum.secimYazili(tur.gorunurDurum))'},
     "durum": {'self.init(sira: tur.sira, sembol: tur.sembol, aralik: tur.aralik, durum: tur.durum, kalip: tur.kalip,'},
@@ -318,7 +319,9 @@ IZINLI_SATIR = {
              "let sirali = turlar.sorted { $0.sira > $1.sira }"},
     "dolumlar": {"ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in"},
     # Dolum satırı `SKTrainDolumDTO.ucretP1x` okur (aynı ad, başka DTO; S kapsamı dışı, KARAR 41).
-    "ucretP1x": {'Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))'},
+    # X28: + VOID turun girişte ödenen ücreti (P03 + P15 başlığı) — tek okuma yeri girdi kurucusu.
+    "ucretP1x": {'Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))',
+                 'netP1x: tur.netP1x, ucretP1x: tur.ucretP1x, karar: tur.karar, sonuc: tur.sonuc,'},
 }
 
 
@@ -555,6 +558,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
     sinyal = yorumsuz_ts((sunucu / SRV_SINYAL).read_text(encoding="utf-8"))
     tasfiye = yorumsuz_ts((sunucu / SRV_TASFIYE).read_text(encoding="utf-8"))
     sikisma = yorumsuz_ts((sunucu / SRV_SIKISMA).read_text(encoding="utf-8"))
+    cagri = yorumsuz_ts((sunucu / SRV_CAGRI).read_text(encoding="utf-8"))
     # `kapanisAdimi` parametrelerinde tip nesnesi `{…}` var → gövde dönüş tipinden (`): KalipAdimi<P08Durum> {`) sonra kesilir.
     ka_i = tasfiye.find("function kapanisAdimi(")
     ka_j = tasfiye.find("): KalipAdimi<P08Durum> {", ka_i) if ka_i >= 0 else -1
@@ -570,7 +574,9 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
            # P15: puan `sonuc`u (`const sonuc = {`) + VOID nodata dönüşü + akış rozeti (`akisRozeti`, iç içe `akis`).
            "P15": "\n".join(b or "" for b in (dengeli(sikisma, sikisma.index("{", sikisma.find("const sonuc = {"))) if "const sonuc = {" in sikisma else "",
                                                blok_ts(sikisma, "export function akisRozeti("),
-                                               next((l for l in sikisma.splitlines() if "void: 'nodata'" in l), "")))}
+                                               next((l for l in sikisma.splitlines() if "void: 'nodata'" in l), ""))),
+           # X28: P03 puan `sonuc`u (`const sonuc = {`, iç içe `karsiOlgu`).
+           "P03": dengeli(cagri, cagri.index("{", cagri.find("const sonuc = {"))) if "const sonuc = {" in cagri else ""}
     for d, k in srv.items():
         if len(k) < 200:
             yasa["V1"].append(f"Server {d} sonuc bloğu bulunamadı")
@@ -586,7 +592,7 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
             yasa["F1"].append(f"{ad}: durum/kalıp Swift ham değeri değil")
         s = tur.get("sonuc")
         ders = (s or {}).get("ders") or ("P02" if tur.get("kalip") == "sinyal-seferi" else "P08" if tur.get("kalip") == "tasfiye"
-                                          else "P15" if tur.get("kalip") == "sikisma" else tur.get("karar", {}).get("ders"))
+                                          else "P15" if tur.get("kalip") == "sikisma" else "P03" if tur.get("kalip") == "cagri" else tur.get("karar", {}).get("ders"))
         if s:
             k: set[str] = set()
             anahtarlar(s, k)

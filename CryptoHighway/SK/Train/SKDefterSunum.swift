@@ -85,6 +85,8 @@ struct SKDefterTurGirdisi {
     let durum: SKTrainTurDurumu
     let kalip: SKTrainKalip
     let netP1x: Int?
+    /// X28: turun ödediği ücret (`TurDto.ucretP1x`; VOID turda girişte ödenen ücret). Yoksa `nil` → başlık «—».
+    var ucretP1x: Int? = nil
     /// Oyuncunun kararı (açık P01 turunda `ders` buradadır; `sonuc` henüz yok).
     let karar: [String: SKHamJSON]
     let sonuc: [String: SKHamJSON]?
@@ -156,7 +158,16 @@ enum SKDefterSunum {
     /// Pilot kart başı: `TUR n` gövde (sayısal) · `sembol · aralık` etiket · NET $ (işaret rengi, :650/P01:697) · rozet.
     static func baslik(_ g: SKDefterTurGirdisi, rozet: SKDefterParca, sozluk soz: SKDefterSozlugu) -> SKDefterSatiri {
         var sag: [SKDefterParca] = []
-        if let net = g.netP1x {
+        // X28 (P03 + P15, pilot P15 renderK4 :821-822): GEÇ / işlemsiz turda net «—» (tur `netP1x` 0 bakiye katkısıdır,
+        // işlem değil; Server `sonuc.islem` false) · VOID turda girişte ödenen ücret `-$x` (`TurDto.ucretP1x`), yoksa «—».
+        // İstemci hesaplamaz (KARAR 61): iki değer de sunucunun.
+        let cagriSikisma = g.kalip == .cagri || g.kalip == .sikisma
+        if cagriSikisma, g.durum == .void {
+            let u = g.ucretP1x ?? 0
+            sag.append(SKDefterParca(metin: u > 0 ? SKSanalDolar.pnl(-SKTrainPara.dolar(u), dil: soz.dil) : "—", rol: .soluk, sayisal: true))
+        } else if cagriSikisma, g.durum == .kapandi, case .mantik(false)? = g.sonuc?["islem"] {
+            sag.append(SKDefterParca(metin: "—", rol: .soluk, sayisal: true))
+        } else if let net = g.netP1x {
             let usd = SKTrainPara.dolar(net)
             sag.append(SKDefterParca(metin: SKSanalDolar.pnl(usd, dil: soz.dil), rol: yonRolu(usd), sayisal: true))
         }

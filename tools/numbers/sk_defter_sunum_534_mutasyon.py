@@ -203,6 +203,15 @@ MUTANTLAR = [
     ("P15-olcum-defteri-debug-disi", "CryptoHighway/SK/Train/SKP15GenislikParcalari.swift", "\n#if DEBUG\n", "\n", "olur"),
     ("P15-olcum-defteri-suzulur", "CryptoHighway/SK/Train/SKP15GenislikParcalari.swift", "SKDefter(turlar: turlar)", "SKDefter(turlar: Array(turlar.prefix(2)))", "olur"),
     ("P15-satir-bagsiz", DS, "satirlar += p15Satirlari(g.sonuc, sozluk: soz)", "satirlar += []", "olur"),
+    # X28: ortak başlık (P03 + P15) — GEÇ «—» · VOID girişte ödenen ücret.
+    ("X28-gec-sifir-dolar", DS, 'else if cagriSikisma, g.durum == .kapandi, case .mantik(false)? = g.sonuc?["islem"] {', "else if false {", "olur"),
+    ("X28-yok-turunda-da-cizgi", DS, 'else if cagriSikisma, g.durum == .kapandi, case .mantik(false)? = g.sonuc?["islem"] {',
+     'else if cagriSikisma, case .mantik(false)? = g.sonuc?["islem"] {', "olur"),
+    ("X28-void-ucret-duser", DS, "let u = g.ucretP1x ?? 0", "let u = 0", "olur"),
+    ("X28-void-ucret-zarar", DS, 'SKSanalDolar.pnl(-SKTrainPara.dolar(u), dil: soz.dil) : "—", rol: .soluk', 'SKSanalDolar.pnl(-SKTrainPara.dolar(u), dil: soz.dil) : "—", rol: .zarar', "olur"),
+    ("X28-p03-disarida", DS, "let cagriSikisma = g.kalip == .cagri || g.kalip == .sikisma", "let cagriSikisma = g.kalip == .sikisma", "olur"),
+    ("X28-p15-disarida", DS, "let cagriSikisma = g.kalip == .cagri || g.kalip == .sikisma", "let cagriSikisma = g.kalip == .cagri", "olur"),
+    ("X28-ucret-kurucuda-yok", D, "ucretP1x: tur.ucretP1x, karar: tur.karar", "ucretP1x: nil, karar: tur.karar", "olur"),
 ]
 
 

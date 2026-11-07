@@ -1,3 +1,20 @@
+## 2026-11-07 · iOS sk-x29 — I-X28: ortak defter başlığı P03 + P15 — GEÇ neti «—» · VOID girişte ödenen ücret · dal `sk-x29` (X29 üstü) · Server sk 77e2b8eb (X28 sözleşme testi) · orkestra 938ef051
+
+- **Kural** (`SKDefterSunum.baslik`, yalnız `.cagri` + `.sikisma`; pilot P15 renderK4 :821-822):
+  - KAPANDI + `sonuc.islem == false` (GEÇ) → net «—» soluk. Tur `netP1x` 0 bakiye katkısıdır, işlem değil.
+  - VOID → `TurDto.ucretP1x > 0` ise `-$x` soluk, değilse «—».
+  - İstemci hesaplamaz (KARAR 61). Seçimsiz (KACIRILDI) ve öteki dersler değişmedi.
+- **Model:** `SKDefterTurGirdisi.ucretP1x: Int?` (varsayılan nil), tek okuma yeri girdi kurucusu (534 K izin tablosu + kanonik gövde).
+- **534 fikstürü:**
+  - `p15-gec-part-tr` «$0,00» → «—».
+  - `p15-void-en` `-$1.00`: Server ücreti 100 P1X, `sk_p15_karne_fikstur` turOrnekleri.
+  - `void-tr` (P03, ücret 0) → «—».
+  - YENİ `p03-gec-en` (Server `cagri` sonuc şekli; F1 artık `cagri.ts` `const sonuc`a çivili).
+  - Toplam 40 tur birebir.
+- **Nöbet ve mutasyon:**
+  - `sk_train_guard` T19 başlık rol tablosu: + ücret soluk · «—» soluk.
+  - 534 mutasyon 80/80 (X28-* 7 yeni).
+
 ## 2026-11-07 · iOS sk-x38 — `tipografi_alfabesi` T5/T6 `skHarfAraligi`yi de okur (X25 iniş denetimi yan bulgusu) · dal `sk-x38` (sk 2751f52c) · orkestra 938ef051
 
 - **Bulgu:** T5/T6 yalnız `\.tracking\(` okuyordu; X25'in `skHarfAraligi`ye çevirdiği 30 yer harf aralığı ölçeği denetiminden düştü (250 → 222 kullanım).

@@ -1499,7 +1499,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                          "metin: neden,": "seviyeRolu(cikis: neden) ?? yonRolu(SKTrainPara.dolar(Int(netP1x)))", '"sk.terminal.karne.basaBas"': ".veri"},
         "p05KacirmaSatirlari": {"ok(dir)": ".govde", "metin: neden,": ".etiket"},
         "nedenSatiri": {"metin: metin,": ".etiket"},
-        "baslik": {'"sk.train.etiket.tur"': ".govde", "sembolMetni(g": ".etiket", "SKSanalDolar.pnl(usd": "yonRolu(usd)"},
+        # X28 (P03 + P15, pilot P15 :822 `satir soluk`): VOID girişte ödenen ücret soluk · GEÇ/işlemsiz «—» soluk.
+        "baslik": {'"sk.train.etiket.tur"': ".govde", "sembolMetni(g": ".etiket", "SKSanalDolar.pnl(usd": "yonRolu(usd)",
+                   "SKTrainPara.dolar(u)": ".soluk", '(metin: "—"': ".soluk"},
     }
     # Tur başlığı rozeti (Blok 534-d5 Z · 534-d6 Ek): dal → (metin, rol); pilot :635 `up`/`dn`/`soluk` · P01-T024:666 `veri` · :667 `up`/`dn`.
     ROZET = (('net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)', 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {'),

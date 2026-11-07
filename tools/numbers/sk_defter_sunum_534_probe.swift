@@ -29,6 +29,8 @@ struct FTur: Decodable {
     let durum: String
     let kalip: String
     let netP1x: Int?
+    /// X28: `TurDto.ucretP1x` (yoksa nil — eski girdiler).
+    let ucretP1x: Int?
     let karar: [String: SKHamJSON]
     let sonuc: [String: SKHamJSON]?
 }
@@ -122,7 +124,7 @@ struct Probe {
             }
             let dil: SKParaDili = o.dil == "tr" ? .tr : .en
             let g = SKDefterTurGirdisi(sira: o.tur.sira, sembol: o.tur.sembol, aralik: o.tur.aralik, durum: durum, kalip: kalip,
-                                       netP1x: o.tur.netP1x, karar: o.tur.karar, sonuc: o.tur.sonuc)
+                                       netP1x: o.tur.netP1x, ucretP1x: o.tur.ucretP1x, karar: o.tur.karar, sonuc: o.tur.sonuc)
             let cikan = SKDefterSunum.tur(g, turSuresiMs: o.turSuresiMs, kararSuresiMs: o.kararSuresiMs, sozluk: s[dil]!).map(kanon)
             let bek = o.beklenen.map(kanon)
             sayac += 1
