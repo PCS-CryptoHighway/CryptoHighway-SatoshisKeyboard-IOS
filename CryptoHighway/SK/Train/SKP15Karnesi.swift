@@ -170,15 +170,15 @@ enum SKP15KarneSunum {
     /// Sefer sürerken ve cümle yokken (pilot `renderK5` bekleme dalı): bekleme cümlesi + «Counted so far: n». Sefer bittiyse
     /// ya da cümle geldiyse `nil` (cümleyi `SKKarne` çizer).
     ///
-    /// HESAP İSTİSNASI (KARAR 61, gerekçeli): pilotun `counted()`u seçimli çağrılardır (`choice !== 'none'`, KARAR 9);
-    /// sunucunun `kirilim`i seçimsiz (`YOK`) kapananları da sayar ve karnede «sayılan» alanı yok → sayı seçim satırlarının
-    /// toplamıdır (GİT + TERS + GEÇ). Server `sayilan` alanı gelince bu istisna kalkar (KUYRUK).
+    /// «Sayılan» sunucunun `sayilan`ıdır (X27, Server 40cf238a: biten seçimli çağrılar; istemci saymaz, KARAR 61).
+    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli): X27'den önce saklanan karneJson'da alan yok → aynı tanım seçim
+    /// satırlarından okunur (GİT + TERS + GEÇ, `sayilir = secim !== 'YOK'`). Alan varsa yedek hiç koşmaz.
     static func bekleme(seferAcik: Bool, _ ham: [String: SKHamJSON], soz: SKDefterSozlugu) -> String? {
         let k = SKTrainSikismaKarnesi(.nesne(ham))
         guard seferAcik, k?.cumle == nil else { return nil }
         let ilk = soz.t("sk.train.p15.karakter.bekliyor",
                         "The sentence comes after 5 counted breaks, from your own breaks and choices.")
-        let sayilan = k.map { $0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n }
+        let sayilan = k.map { $0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n) }
         return ilk + "\n" + String(format: soz.t("sk.train.p03.karakter.sayilan", "Counted so far: %@"),
                                    sayilan.map { tam($0, soz.dil) } ?? "—")
     }

@@ -1,3 +1,10 @@
+## 2026-11-07 · iOS sk-x27-ios — I-X27: P15 «sayılan» Server alanından, HESAP İSTİSNASI kalktı (KARAR 61) · dal `sk-x27-ios` (sk 91bbadd6'dan) · Server `sk-x27-sayilan` 40cf238a · orkestra 938ef051
+
+- **Model:** `SKTrainSikismaKarnesi.sayilan: Int?` (`decodeIfPresent`): Server zorunlu yazar; X27 öncesi saklı karneJson'da alan yok → `nil`, karne düşmez (orkestra kararı).
+- **Sunum:** `SKP15KarneSunum.bekleme` «Counted so far» = `$0.sayilan ?? (GİT + TERS + GEÇ)`. Gerekçeli **ESKİ KARNE YEDEĞİ** yalnız alansız eski karnede koşar; «HESAP İSTİSNASI» metni kaynaktan kalktı. Pilot süren seçimli çağrıyı da sayar, Server yalnız biteni sayar → Server tanımı kalır (orkestra).
+- **Nöbet `sk_p15_karne_guard`:** fikstür Server 40cf238a'dan yeniden üretildi (ara: kırılım 4 · sayılan 3), 375 fikstürü de yeniden üretildi. D: alan 97'ye çevrilince 97 okunur, alansız eski karne yedeğe düşer (5 durum × 2 = +10 vaka, 106). K: yedek ifadesi tek yerde + gerekçe + HESAP İSTİSNASI yok + model isteğe bağlı çözer. R: `sikismaKarnesi` `sayilan` = biten `sayilir` + şemada zorunlu int.
+- **T9 sözleşme:** `sk_p15_t9_fikstur.json` karnelerine `sayilan` (Server Zod artık ister; yoksa T10 kırmızı); probe sayılanı birebir okur, alansız karne çözülür ve `nil` verir.
+- **Mutasyon:** M13 çapası yenilendi; YENİ M35–M39 (istemci yine sayar · yedek kırılımı sayar · model zorunlu çözer · model okumaz · istisna geri yazılır). Server kopyasında S1–S3 (Server kırılımı sayar · şemada alan isteğe bağlı · `sayilir` tanımı değişir).
 ## 2026-11-07 · iOS sk-p16a-0 — P16 ad çifti `itki` (I-P16a-0) · dal `sk-p16a-0` (sk 91bbadd6) · orkestra 938ef051
 
 - **Plan:** P16-PLAN-2026-11-06 §3 satır 117 (+ DENETIM-P16-PLAN d1 K8 dosya listesi). Server eşi S-P16-0 (`sk-inis-p16`), aynı saatte iner: Server push → kök çek → iOS push.

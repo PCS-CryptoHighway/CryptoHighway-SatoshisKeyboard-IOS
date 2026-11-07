@@ -26,6 +26,7 @@ KK = "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
 DS = "CryptoHighway/SK/Train/SKDefterSunum.swift"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+MOD = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 
 MUTANTLAR = [
     # ── kare 4 tabloları ──
@@ -50,8 +51,18 @@ MUTANTLAR = [
     ("M11 kare 5 FEE işlemsizde «—»", K15, "deger: k5.map { pnl(-$0.ucretP1x, dil) } ?? bos),", "deger: ucret),"),
     ("M12 HELD üçlüsü DÖN'ü basar", K15, "deger: sayiHucresi(k5?.tuttu, .veri)", "deger: sayiHucresi(k5?.geriDondu, .veri)"),
     # ── bekleme ──
-    ("M13 sayılan seçimsizi de sayar (kirilim)", K15, "let sayilan = k.map { $0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n }",
+    ("M13 sayılan seçimsizi de sayar (kirilim)", K15, "let sayilan = k.map { $0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n) }",
      "let sayilan = k.map { $0.kirilim }"),
+    # ── X27: «sayılan» Server alanından; yedek yalnız alansız eski karnede ──
+    ("M35 istemci yine sayar (Server alanı okunmaz)", K15, "let sayilan = k.map { $0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n) }",
+     "let sayilan = k.map { $0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n }"),
+    ("M36 eski karne yedeği kırılımı sayar", K15, "let sayilan = k.map { $0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n) }",
+     "let sayilan = k.map { $0.sayilan ?? $0.kirilim }"),
+    ("M37 model alanı zorunlu çözer (eski karne düşer)", MOD, "sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)",
+     "sayilan = try c.decode(Int.self, forKey: .sayilan)"),
+    ("M38 model alanı okumaz", MOD, "sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)", "sayilan = nil"),
+    ("M39 kalkan HESAP İSTİSNASI geri yazılır", K15, "    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)",
+     "    /// HESAP İSTİSNASI (KARAR 61)\n    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)"),
     ("M14 bekleme biten seferde de", K15, "guard seferAcik, k?.cumle == nil else { return nil }", "guard k?.cumle == nil else { return nil }"),
     # ── rol ──
     ("M15 akış on vurgu (539 R)", K15, "case .on: return .veri", "case .on: return .vurgu"),
@@ -62,10 +73,10 @@ MUTANTLAR = [
     ("M30 artı net yeşil rolüne döner", K15, "        case .veri: return .veri\n", "        case .veri: return .metin\n"),
     # ── aritmetik (KARAR 61) ──
     ("M18 istemci kırılımı toplar", K15, "deger: sayiHucresi(k5?.kirilim, .metin)", "deger: sayiHucresi(k5.map { $0.tuttu + $0.geriDondu }, .metin)"),
-    ("M19 istisna gerekçesi silinir", K15, "    /// HESAP İSTİSNASI (KARAR 61, gerekçeli)", "    /// İSTİSNA (KARAR 61, gerekçeli)"),
+    ("M19 yedek gerekçesi silinir", K15, "    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)", "    /// YEDEK (orkestra kararı, gerekçeli)"),
     # ── kablo ──
     ("M20 case P15 kopuk", KK, "case \"P15\": SKP15Karnesi(karne: karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: p15VoidSebepleri)", "case \"P15\": EmptyView()"),
-    ("M21 varMi P15'i taşımaz", KK, '"P11", "P15"].contains(dersId)', '"P11"].contains(dersId)'),
+    ("M21 varMi P15'i taşımaz", KK, '"P15"].contains(dersId)', '].contains(dersId)'),  # çapa öncesinden bağımsız (P12/P14 araya girdi)
     ("M22 defter P15 satırı bağsız", DS, "satirlar += p15Satirlari(g.sonuc, sozluk: soz)", "satirlar += []"),
     # ── 375 ölçümü ──
     ("M26 P15 parçaları ölçüme bağlı değil", "CryptoHighway/SK/Train/SKP11GenislikOlcumu.swift",
@@ -79,9 +90,31 @@ MUTANTLAR = [
 ]
 
 
-def kos(td: Path) -> int:
+# X27 · Server tarafı: nöbetin okuduğu Server dosyalarının GEÇİCİ kopyası bozulur (`CHW_SERVER=<kopya>`); Server'a yazılmaz.
+SKS = "src/features/sk-train/kalip/sikisma.ts"
+SUNUCU_MUTANTLAR = [
+    ("S1 Server `sayilan` hesaplamaz", SKS, "    sayilan: biten.filter((r) => r.sayilir === true).length,", "    sayilan: biten.length,"),
+    ("S2 şemada `sayilan` isteğe bağlı", "src/features/sk-train/train.schema.ts", "    sayilan: z.number().int().min(0),\n",
+     "    sayilan: z.number().int().min(0).optional(),\n"),
+    ("S3 `sayilir` tanımı değişir (yedeğin dayanağı)", SKS, "const sayilir = secim !== 'YOK'", "const sayilir = true"),
+]
+
+
+def kos(td: Path, sunucu: Path | None = None) -> int:
     env = {**os.environ, "SK_TRAIN_KOK": str(td)}
+    if sunucu is not None:
+        env.pop("SK_SUNUCU_WORKTREE", None)
+        env["CHW_SERVER"] = str(sunucu)
     return subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env).returncode
+
+
+def sunucu_kopyasi(hedef: Path) -> None:
+    sys.path.insert(0, str(KOK / "tools/ortak"))
+    from sunucu_kok import ortak_kok  # noqa: E402
+    import shutil
+    kok = Path(ortak_kok())
+    for d in ("src/features/sk-train", "src/content/sk/i18n"):
+        shutil.copytree(kok / d, hedef / d)
 
 
 def main() -> int:
@@ -106,7 +139,28 @@ def main() -> int:
                 p.write_text(asil, encoding="utf-8")
             print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
             kotu += r != 1
-    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {len(MUTANTLAR) + 1 - kotu}/{len(MUTANTLAR) + 1}")
+        with tempfile.TemporaryDirectory() as ts:
+            sd = Path(ts)
+            sunucu_kopyasi(sd)
+            r = kos(td, sd)
+            print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış Server kopyası) → çıkış {r}")
+            kotu += r != 0
+            for ad, dosya, eski, yeni in SUNUCU_MUTANTLAR:
+                p = sd / dosya
+                asil = p.read_text(encoding="utf-8")
+                if asil.count(eski) != 1:
+                    print(f"🔴 {ad}: ÇAPA {asil.count(eski)} (1 olmalı)")
+                    kotu += 1
+                    continue
+                try:
+                    p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+                    r = kos(td, sd)
+                finally:
+                    p.write_text(asil, encoding="utf-8")
+                print(f"{'✅' if r == 1 else '🔴'} {ad} → çıkış {r}")
+                kotu += r != 1
+    n = len(MUTANTLAR) + len(SUNUCU_MUTANTLAR) + 2
+    print(f"{'✅' if kotu == 0 else '🔴'} MUTASYON {n - kotu}/{n}")
     return 1 if kotu else 0
 
 

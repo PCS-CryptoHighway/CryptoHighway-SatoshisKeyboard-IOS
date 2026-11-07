@@ -1,5 +1,5 @@
 {
-  "_not": "I-P15a-1 · P15 sözleşme fikstürü — Server S-P15-1m e7bd0c42 şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p15_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir.",
+  "_not": "I-P15a-1 · P15 sözleşme fikstürü — Server S-P15-1m e7bd0c42 şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p15_sozlesme_zod.ts ile kanıtlanır). X27 (Server 40cf238a): karnelere zorunlu `sayilan` eklendi. Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir.",
   "izleme": [
     {
       "ad": "dolu-cagri",
@@ -36,8 +36,8 @@
     {"ad": "yok-geriDondu", "yanit": {"sonucTuru": "geriDondu", "sayilir": true, "secim": "YOK", "yon": -1, "seviye": 3402.5, "ust": 3480.12, "alt": 3402.5, "kirilimFiyati": 3398.0, "acildiMs": 1762470000000, "sonKararMs": 1762470900000, "secimMs": null, "giris": null, "cikis": 3441.2, "cikisMumMs": 1762474500000, "tuttu": false, "islem": false, "brutP1x": null, "ucretGirisP1x": 0, "ucretCikisP1x": 0, "netP1x": null, "basaBasYuzdesi": 0.1, "akis": null, "takerPayi": null, "kaynakIzi": "ZZ990011"}}
   ],
   "karne": [
-    {"ad": "ara", "yanit": {"akis": {"on": {"n": 2, "tuttu": 1, "geriDondu": 1}, "off": {"n": 1, "tuttu": 0, "geriDondu": 1}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 1, "netP1x": 7434}, "TERS": {"n": 1, "netP1x": -1210}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 3, "tuttu": 1, "geriDondu": 2, "brutP1x": 6426, "ucretP1x": 202, "netP1x": 6224, "void": {"n": 1, "ucretP1x": 50}, "cumle": null, "puan": null}},
-    {"ad": "bitti", "yanit": {"akis": {"on": {"n": 3, "tuttu": 2, "geriDondu": 1}, "off": {"n": 2, "tuttu": 0, "geriDondu": 2}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 2, "netP1x": 9000}, "TERS": {"n": 2, "netP1x": 300}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 5, "tuttu": 2, "geriDondu": 3, "brutP1x": 9700, "ucretP1x": 400, "netP1x": 9300, "void": {"n": 0, "ucretP1x": 0}, "cumle": [{"anahtar": "train:p15.karakter.bekliyor", "degerler": {"n": {"tur": "sayi", "deger": 5, "ondalik": 0}}}], "puan": null}}
+    {"ad": "ara", "yanit": {"akis": {"on": {"n": 2, "tuttu": 1, "geriDondu": 1}, "off": {"n": 1, "tuttu": 0, "geriDondu": 1}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 1, "netP1x": 7434}, "TERS": {"n": 1, "netP1x": -1210}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 3, "sayilan": 3, "tuttu": 1, "geriDondu": 2, "brutP1x": 6426, "ucretP1x": 202, "netP1x": 6224, "void": {"n": 1, "ucretP1x": 50}, "cumle": null, "puan": null}},
+    {"ad": "bitti", "yanit": {"akis": {"on": {"n": 3, "tuttu": 2, "geriDondu": 1}, "off": {"n": 2, "tuttu": 0, "geriDondu": 2}, "part": {"n": 0, "tuttu": 0, "geriDondu": 0}}, "secim": {"GIT": {"n": 2, "netP1x": 9000}, "TERS": {"n": 2, "netP1x": 300}, "GEC": {"n": 1, "netP1x": null}, "YOK": {"n": 0, "netP1x": null}}, "kirilim": 5, "sayilan": 5, "tuttu": 2, "geriDondu": 3, "brutP1x": 9700, "ucretP1x": 400, "netP1x": 9300, "void": {"n": 0, "ucretP1x": 0}, "cumle": [{"anahtar": "train:p15.karakter.bekliyor", "degerler": {"n": {"tur": "sayi", "deger": 5, "ondalik": 0}}}], "puan": null}}
   ],
   "onizleme": [
     {"ad": "kapsamli", "yanit": {"kalip": "sikisma", "akisKapsam": {"tam": true, "kapsamBas": 1762469100000}}},

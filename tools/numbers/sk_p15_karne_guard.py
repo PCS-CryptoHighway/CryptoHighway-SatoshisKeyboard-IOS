@@ -17,13 +17,14 @@
      işlemsiz NET «—») · FEE `-$x` (dolum yoksa «—») · BRÜT → NET (işlem yoksa «—») · VOID `n · fee -$x` · dipnotlar
      (VOID dipnotu SEBEBE göre — pilot :828-830: offline/closed dışı → nodata, offline → kopuş; sebep bilinmiyorsa yok ·
      gri satır) · kare 5 kırılım yokken HEPSİ «—» (P03 `uclu` emsali; pilotun «tur bitti» `real`ı değil — KUYRUK), varsa `n` · `on.n` · `tuttu` · «h/n»
-     (0/0 dahil) · FEE `-$x` / `$0.00` · VOID sayısı · bekleme yalnız süren seferde ve cümlesizken, «sayılan» = seçimli
-     çağrılar (pilot `counted()`, YOK hariç) · bozuk karne → her değer «—».
+     (0/0 dahil) · FEE `-$x` / `$0.00` · VOID sayısı · bekleme yalnız süren seferde ve cümlesizken, «sayılan» = Server
+     `sayilan` (X27; alan 97'ye çevrilince 97 okunur) · alansız eski karne → yedek GİT + TERS + GEÇ · bozuk karne → her değer «—».
   K  KABLO — `SKKalipKarnesi` `case "P15"` → `SKP15Karnesi(karne:seferAcik:ucretOrani:)` · `varMi` P15 · defter
      `tur()` `.sikisma` → `p15Satirlari` · saf blok Foundation dışı tür taşımaz · istemcide aritmetik yok (KARAR 61) —
-     gerekçeli istisnalar tek tek sayılır: `sayilan` (GİT + TERS + GEÇ, Server alanı yok) · oran → % (`$0 * 100`).
+     gerekçeli istisnalar tek tek sayılır: ESKİ KARNE YEDEĞİ (`$0.sayilan ?? (GİT + TERS + GEÇ)`, yalnız X27 öncesi
+     saklı karnede alan yokken) · oran → % (`$0 * 100`). Model `sayilan`ı isteğe bağlı çözer (`decodeIfPresent`).
   S  SÖZLÜK — dosyanın her `sk.train.*` anahtarı EN ve TR'de ve Server `train` kataloğunda, ayna birebir (A4).
-  R  SUNUCU — `sikismaKarnesi` alanları · bitenler `tuttu` boolean (YOK dahil) · `cumle` yalnız sefer bitince ve
+  R  SUNUCU — `sikismaKarnesi` alanları (X27 `sayilan` = biten `sayilir`, şemada zorunlu int) · bitenler `tuttu` boolean (YOK dahil) · `cumle` yalnız sefer bitince ve
      sayılanlardan (`sonuc.sayilir`, `sayilir = secim !== 'YOK'` — istisnanın dayanağı) · `puan: null` · VOID sebepleri
      (`void: 'nodata'` · `KOPUS_VOID_NEDENI = 'offline'` + `voidEt` `{ void: neden, ...ayrinti }`).
   V1 VAKUM — kaynaklar okunur, bloklar bulunur, swiftc koşar, Server kökü çözülür; yoksa ÖLÇÜLEMEDİ (2).
@@ -170,8 +171,10 @@ def kahin(k: dict, acik: bool, en: dict[str, str], oran: float, sebepler: list[s
              [fee_et, *d(para(-k["ucretP1x"]))],
              [en["sk.train.p03.tablo.net"], *(para(k["netP1x"]) if real and islem else BOS)],
              [void_et, *d([str(v["n"]), "soluk"])]]
-    sayilan = sum(k["secim"][s]["n"] for s in ("GIT", "TERS", "GEC"))  # pilot `counted()` (KARAR 9: seçimli çağrılar)
-    bek = en["sk.train.p15.karakter.bekliyor"] + "\n" + en["sk.train.p03.karakter.sayilan"].replace("%@", str(sayilan))
+    yedek = sum(k["secim"][s]["n"] for s in ("GIT", "TERS", "GEC"))  # X27 öncesi karne: pilot `counted()` (KARAR 9)
+    sayilan = k["sayilan"]  # X27: Server alanı (fikstür Server 40cf238a çıktısı; alan zorunlu)
+    bek_n = lambda n: en["sk.train.p15.karakter.bekliyor"] + "\n" + en["sk.train.p03.karakter.sayilan"].replace("%@", str(n))
+    bek = bek_n(sayilan)
     return {
         "akisBaslik": en["sk.train.p15.defter.akis"],
         "akisSutunlari": [en["sk.train.p15.akisKisa.on"], "N", en["sk.train.p03.tablo.tuttu"], en["sk.train.p03.tablo.geriDondu"]],
@@ -187,6 +190,8 @@ def kahin(k: dict, acik: bool, en: dict[str, str], oran: float, sebepler: list[s
         "karne": karne,
         "bekleme": bek if acik and not k.get("cumle") else None,
         "beklemeAcik": bek if not k.get("cumle") else None,
+        "beklemeSunucu97": bek_n(97) if not k.get("cumle") else None,
+        "beklemeEski": bek_n(yedek) if not k.get("cumle") else None,
     }
 
 
@@ -303,14 +308,19 @@ def kablo(yasa: dict[str, list[str]], k15: str) -> None:
     if not re.search(r"if g\.kalip == \.sikisma \{\s*satirlar \+= p15Satirlari\(g\.sonuc, sozluk: soz\)", ds):
         yasa["K"].append("SKDefterSunum.tur() `.sikisma` → `p15Satirlari` bağlı değil")
     saf = dizesiz(yorumsuz(blok(k15, "P15-SAF") or ""))
-    istisna = {"$0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n": "sayılan (pilot counted, Server alanı yok)", "$0 * 100": "oran → %"}
+    istisna = {"$0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n)": "eski karne yedeği (X27 öncesi, alan yok)", "$0 * 100": "oran → %"}
     kalan = saf
     for e, ad in istisna.items():
         if saf.count(e) != 1:
             yasa["K"].append(f"istisna `{e}` ({ad}) tek yerde değil ({saf.count(e)} kez)")
         kalan = kalan.replace(e, "x")
-    if "HESAP İSTİSNASI" not in k15:
-        yasa["K"].append("`sayilan` istisnasının gerekçesi kaynakta yazılı değil")
+    if "ESKİ KARNE YEDEĞİ" not in k15:
+        yasa["K"].append("eski karne yedeğinin gerekçesi kaynakta yazılı değil")
+    if "HESAP İSTİSNASI" in k15:
+        yasa["K"].append("`sayilan` HESAP İSTİSNASI hâlâ yazılı (X27: Server alanı var, istisna kalktı)")
+    mo = yorumsuz(oku(MODELLER, yasa))
+    if "let sayilan: Int?" not in mo or "sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)" not in mo:
+        yasa["K"].append("SKTrainSikismaKarnesi `sayilan`ı isteğe bağlı çözmüyor (X27 öncesi saklı karne düşer ya da alan okunmaz)")
     # Birleştirme (`+ "/" +`, `+ " → " +`, dizi `+`) ve tekli eksi (`-$0.ucretP1x`, ücret işareti) aritmetik değildir.
     kalan = re.sub(r'\+\s*""\s*\+|""\s*\+|\+\s*""|\+\s*ek\b|\+\s*tam\(|\(-\$0|\(-k|-SKTrainPara|\(-v\.', " ", kalan)
     if re.search(r"[\w)\]]\s*[/*]\s*[\w($]|[\w)\]]\s+[-+]\s+[\w($]|\.reduce\(|\.filter\(|\+=|-=", kalan):
@@ -374,7 +384,7 @@ def sunucu(yasa: dict[str, list[str]], kok: Path | None) -> None:
     pk = m.group(0) if m else ""
     for a in ("t.durum !== 'VOID' && t.sonuc !== null && typeof t.sonuc.tuttu === 'boolean'", "?? 'part')", "akis: Object.fromEntries(AKIS_ANAHTARLARI",
               "secim: Object.fromEntries(SECIM_ANAHTARLARI", "netP1x: islemNet(a)", "kirilim: biten.length,", "brutP1x:", "ucretP1x: topla(biten.map(ucret)),",
-              "netP1x: topla(islemler.map", "void: { n: voidler.length, ucretP1x:"):
+              "netP1x: topla(islemler.map", "void: { n: voidler.length, ucretP1x:", "sayilan: biten.filter((r) => r.sayilir === true).length,"):
         if a not in pk:
             yasa["R"].append(f"sikismaKarnesi `{a}` yok")
     if "const SECIM_ANAHTARLARI = ['GIT', 'TERS', 'GEC', 'YOK'] as const" not in sk or "const AKIS_ANAHTARLARI = ['on', 'off', 'part'] as const" not in sk:
@@ -386,6 +396,10 @@ def sunucu(yasa: dict[str, list[str]], kok: Path | None) -> None:
         yasa["R"].append("Server `sayilir = secim !== 'YOK'` tanımı değişti (`sayilan` istisnası GİT + TERS + GEÇ sessizce sapar)")
     if "void: 'nodata'" not in sk:
         yasa["R"].append("Server P15 VOID nodata sebebi bulunamadı")
+    sc = oku(kok / "src/features/sk-train/train.schema.ts", yasa)
+    sm = re.search(r"export const SikismaKarnesiSemasi = z\s*\.object\(\{(.*?)\n  \}\)", sc, re.S)
+    if not sm or "    sayilan: z.number().int().min(0),\n" not in sm.group(1):
+        yasa["R"].append("SikismaKarnesiSemasi `sayilan` zorunlu int değil (X27)")
     ts = oku(kok / "src/features/sk-train/tur.service.ts", yasa)
     if "export const KOPUS_VOID_NEDENI = 'offline';" not in ts or "sonuc: { void: neden, ...ayrinti }" not in ts or "kismiVoid" in sk:
         yasa["R"].append("Server kopuş VOID'i `{ void: 'offline', … }` değil (fikstürün kopuş turu bu şekle dayanır)")

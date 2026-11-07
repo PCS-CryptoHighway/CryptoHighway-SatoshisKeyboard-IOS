@@ -159,6 +159,12 @@ struct P15T9Probe {
             iddia(k.kirilim == (num(h["kirilim"])).map { Int($0) } && k.netP1x == (num(h["netP1x"])).map { Int($0) }
                   && k.brutP1x == (num(h["brutP1x"])).map { Int($0) } && k.ucretP1x == (num(h["ucretP1x"])).map { Int($0) }
                   && k.puan == nil, "karne \(ad): kırılım · brüt · ücret · net birebir, puan nil")
+            // X27: `sayilan` sunucudan birebir; X27 öncesi saklı karnede alan yok → nil (karne düşmez, orkestra kararı).
+            var eski = h
+            eski.removeValue(forKey: "sayilan")
+            let ek = SKTrainSikismaKarnesi(try ham(eski))
+            iddia(k.sayilan != nil && k.sayilan == (num(h["sayilan"])).map { Int($0) } && ek != nil && ek?.sayilan == nil
+                  && ek?.kirilim == k.kirilim, "karne \(ad): sayılan birebir · alansız eski karne çözülür, sayılan nil")
             if ad == "ara" {
                 iddia(k.cumle == nil && k.akis.on == .init(n: 2, tuttu: 1, geriDondu: 1) && k.secim.GEC.netP1x == nil
                       && k.secim.TERS.netP1x == -1210 && k.void.n == 1 && k.void.ucretP1x == 50, "karne ara: cümle nil · akış · seçim · void")

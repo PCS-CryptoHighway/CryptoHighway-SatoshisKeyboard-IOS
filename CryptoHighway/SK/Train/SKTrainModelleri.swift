@@ -2360,6 +2360,9 @@ struct SKTrainSikismaKarnesi: Decodable, Equatable {
     let akis: Akis
     let secim: Secim
     let kirilim: Int
+    /// X27 (Server 40cf238a): puanı biten SEÇİMLİ çağrılar (GİT + TERS + GEÇ; YOK, süren, VOID sayılmaz) — istemci saymaz
+    /// (KARAR 61). Alan X27'den önce saklanan karneJson'larda yok → `nil` (isteğe bağlı; orkestra kararı).
+    let sayilan: Int?
     let tuttu: Int
     let geriDondu: Int
     let brutP1x: Int
@@ -2371,7 +2374,7 @@ struct SKTrainSikismaKarnesi: Decodable, Equatable {
     let puan: SKHamJSON?
 
     private enum CodingKeys: String, CodingKey {
-        case akis, secim, kirilim, tuttu, geriDondu, brutP1x, ucretP1x, netP1x, void, cumle, puan
+        case akis, secim, kirilim, sayilan, tuttu, geriDondu, brutP1x, ucretP1x, netP1x, void, cumle, puan
     }
 
     init(from decoder: Decoder) throws {
@@ -2379,6 +2382,7 @@ struct SKTrainSikismaKarnesi: Decodable, Equatable {
         akis = try c.decode(Akis.self, forKey: .akis)
         secim = try c.decode(Secim.self, forKey: .secim)
         kirilim = try c.decode(Int.self, forKey: .kirilim)
+        sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)
         tuttu = try c.decode(Int.self, forKey: .tuttu)
         geriDondu = try c.decode(Int.self, forKey: .geriDondu)
         brutP1x = try c.decode(Int.self, forKey: .brutP1x)

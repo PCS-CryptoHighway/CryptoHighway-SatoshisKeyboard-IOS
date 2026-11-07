@@ -53,6 +53,14 @@ struct Probe {
                 r["bekleme"] = SKP15KarneSunum.bekleme(seferAcik: v["durum"] as? String == "ACIK", k, soz: soz).map { $0 as Any } ?? NSNull()
                 // Sefer sürmüyorsa bekleme yok; aynı karne süren seferde de sınanır (bekleme kuralı ayrı).
                 r["beklemeAcik"] = SKP15KarneSunum.bekleme(seferAcik: true, k, soz: soz).map { $0 as Any } ?? NSNull()
+                // X27 okuma sınavı: «sayılan» sunucu alanından gelir (istemci saymaz) — alan 97'ye çevrilince 97 okunmalı;
+                // X27 öncesi saklı karnede alan yoksa eski karne yedeği (GİT + TERS + GEÇ). Değerler sınav girdisidir.
+                var kSunucu = k
+                kSunucu["sayilan"] = .sayi(97)
+                r["beklemeSunucu97"] = SKP15KarneSunum.bekleme(seferAcik: true, kSunucu, soz: soz).map { $0 as Any } ?? NSNull()
+                var kEski = k
+                kEski.removeValue(forKey: "sayilan")
+                r["beklemeEski"] = SKP15KarneSunum.bekleme(seferAcik: true, kEski, soz: soz).map { $0 as Any } ?? NSNull()
                 return r
             }
             if d == "en" {

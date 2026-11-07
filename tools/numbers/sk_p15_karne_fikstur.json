@@ -1,5 +1,5 @@
 {
- "sunucu": "Server 988f4c38 · sikismaEki.karne (kalip.kayit.ts → sikismaKarnesi + p15Cumleleri) · turlar sikismaKalibi ac/kararVer/ilerlet · mumlar tests/sk/train/vektorler/atr.json (gerçek Binance 15m)",
+ "sunucu": "Server 40cf238a · sikismaEki.karne (kalip.kayit.ts → sikismaKarnesi + p15Cumleleri) · turlar sikismaKalibi ac/kararVer/ilerlet · mumlar tests/sk/train/vektorler/atr.json (gerçek Binance 15m)",
  "ucretOrani": 0.001,
  "turOrnekleri": {
   "ara": [
@@ -444,6 +444,7 @@
      }
     },
     "kirilim": 0,
+    "sayilan": 0,
     "tuttu": 0,
     "geriDondu": 0,
     "brutP1x": 0,
@@ -498,6 +499,7 @@
      }
     },
     "kirilim": 4,
+    "sayilan": 3,
     "tuttu": 1,
     "geriDondu": 3,
     "brutP1x": -831,
@@ -554,6 +556,7 @@
      }
     },
     "kirilim": 1,
+    "sayilan": 1,
     "tuttu": 0,
     "geriDondu": 1,
     "brutP1x": -838,
@@ -610,6 +613,7 @@
      }
     },
     "kirilim": 6,
+    "sayilan": 5,
     "tuttu": 1,
     "geriDondu": 5,
     "brutP1x": -346,
@@ -768,6 +772,7 @@
      }
     },
     "kirilim": 2,
+    "sayilan": 0,
     "tuttu": 0,
     "geriDondu": 2,
     "brutP1x": 0,
