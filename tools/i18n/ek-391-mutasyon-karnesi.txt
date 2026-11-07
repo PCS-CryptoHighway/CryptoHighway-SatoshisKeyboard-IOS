@@ -29,6 +29,9 @@ K0 bozulmamış kopya: ✅
 ✓ M27 yapışık «stopsuz» (Y9, Server X34 aynası) → 🔴
 ✓ M28 yapışık «stopun» (Y9; p02.nedir eski baytı) → 🔴
 ✓ M29 yapışık «slotla» (Y9; anteroom eski baytı) → 🔴
+✓ M30 Onay 239 D-1 eski «bir slot» baytına döner (Y4 + Y10) → 🔴
+✓ M31 Onay 239 sha satırı silinir (Y10) → 🔴
+✓ M32 Onay 239 satırı onaysız deftere döner (Y10) → 🔴
 ✓ C1 özel ad «Standard'a» ✅ → ✅
 ✓ C2 özel ad «Daily Streak'in» ✅ → ✅
 ✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
@@ -37,4 +40,4 @@ K0 bozulmamış kopya: ✅
 ✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
 ✓ C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7) → ✅
 ✓ C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» · EN «longer» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi) → ✅
-SONUÇ 37/37 · K0 ✅
+SONUÇ 40/40 · K0 ✅

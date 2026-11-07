@@ -872,5 +872,12 @@
   "eski": "\"anteroom.record.cutHeld.allSlots.title\" = \"KESİK TUTULDU · TÜM SLOTLAR BOŞ\";",
   "yeni": "\"anteroom.record.cutHeld.allSlots.title\" = \"KESİK TUTULDU · TÜM YUVALAR BOŞ\";",
   "kaynak": "x36-y9"
+ },
+ {
+  "dosya": "ContentPacks/anteroom/anteroom-icerik.json",
+  "anahtar": "gunun_operasyonu[4].oda_satiri_TR",
+  "eski": "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir slot affedilmez.",
+  "yeni": "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir yuva affedilmez.",
+  "kaynak": "x36-y9"
  }
 ]

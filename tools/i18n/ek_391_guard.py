@@ -35,6 +35,8 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      «stopsuz», «stopun» Y3'ün kesme kalıbından kaçıyordu (Y1 yalnız token/coin'in yapışık hâlini görüyordu). Dışarıda:
      TR'de de kullanılan söz (`Y9_TR_SOZU`: bonus) ve eşleşmenin kendisi başka bir söz olduğunda (ticker = tick + er;
      eşleşen bütün söz CINS ya da OZEL'deyse) ve iOS'ta EN kalan söz (`Y9_EN_SOZU`: longer). Kalıp Server'la bayt bayt aynı. Deneme: `--y9-dene "metin"`.
+  Y10 ONAY 239 MÜHRÜ (iOS X36): `ek391_onay239.txt`deki her satırın canlı baytı okuyanın sha256[:12]'sine eşit, satır
+     onaylı defterde; her `x36-y9` çapası bu dosyada; dosya ≥ 10 satır (vakum).
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
@@ -78,7 +80,7 @@ DISARI = re.compile(r"(^|/)(\.git|node_modules|build|DerivedData|Pods|Yedek|Arsi
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-TR_ALAN = re.compile(r"(^|\.)(tr|TR|trMetin|[A-Za-z]+_TR)(\.|\[|$)")
+TR_ALAN = re.compile(r"(^|\.)(tr|TR|trMetin|[A-Za-z][A-Za-z_]*_TR)(\.|\[|$)")  # X36: çok alt çizgili alan (oda_satiri_TR) da TR
 
 
 def json_degerleri(o, k=""):
@@ -314,6 +316,20 @@ def main() -> int:
         if sat in defter and sat in onayli:
             bulgu.append(f"Y5 defter: {sat} hem onaysız hem onaylı")
     if DEPO == "iOS":
+        o239 = [l.split("\t") for l in oku_satirlar("ek391_onay239.txt")]
+        for f, k, sha in o239:
+            v = dizin.get((f, k))
+            simdi = hashlib.sha256(v.encode()).hexdigest()[:12] if v is not None else "yok"
+            if simdi != sha:
+                bulgu.append(f"Y10 onay 239 baytı: {f} {k} sha {simdi} ≠ okunan {sha}")
+            if f"{f}\t{k}" not in onayli:
+                bulgu.append(f"Y10 onay 239: {f} {k} onaylı defterde yok")
+        o239_sat = {f"{f}\t{k}" for f, k, _ in o239}
+        for c in capa:
+            if c["kaynak"] == "x36-y9" and f"{c['dosya']}\t{c['anahtar']}" not in o239_sat:
+                bulgu.append(f"Y10 onay 239: x36-y9 çapası {c['dosya']} {c['anahtar']} sha dosyasında yok")
+        if len(o239) < 10:
+            bulgu.append(f"V1 vakum: ek391_onay239.txt {len(o239)} < 10")
         o94 = [l.split("\t") for l in oku_satirlar("ek391_onay94.txt")]
         o94_sat = {f"{f}\t{k}" for f, k, _ in o94}
         for f, k, sha in o94:

@@ -2,14 +2,4 @@
 # Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 87 başka göz; onay satırı buradan ek391_onayli.txt'ye AYNI commit'te taşır.
 # Biçim: dosya<TAB>anahtar   (eski → yeni bayt ek391_capa.json'da)
 # Onay 87 (DENETIM-TR-ONAY-87-EK-2026-10-22.md): 77 ONAY + 2 DÜZELT (bayt Python eşitliğiyle yazıldı, 10-22 kuralı) → ek391_onayli.txt. Defter 0.
-# X36 (orkestra 2026-11-07): Y9 aynası iOS'ta açıldı; anteroom içerik paketi «slot» → «yuva» (KARAR 100 · KARAR 121 b; paketin
-# onaylı .strings baytıyla aynı söz) → 9 satır TR onayı bekliyor (yazan onaylamaz, KARAR 81 c).
-ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].ad_TR
-ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].govde_TR
-ContentPacks/anteroom/anteroom-icerik.json	kesikler[1].ad_TR
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].ad_TR
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].govde_TR
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[1].ad_TR
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[2]
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[3]
-ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[4]
+# X36 · Onay 239 (`DENETIM-TR-ONAY-239.md`, başka göz): 9 satır ONAY + D-1 (TIMED_FRENZY oda satırı) → ek391_onayli.txt. Defter 0.

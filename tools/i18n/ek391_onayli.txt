@@ -116,3 +116,15 @@ CryptoHighway/Localization/tr.lproj/Localizable.strings	trial.feel.topTier
 CryptoHighway/Localization/tr.lproj/Localizable.stringsdict	pass.ledger.climbed.t.other
 # Onay 238 (`DENETIM-TR-ONAY-238.md`, başka göz; Server X34m a48474ef aynası · iOS X36): `train.ders.p02.nedir` «stop tetiklenirse» ONAY, değişiklik yok.
 CryptoHighway/SK/Bilgi/icerik-tr/train.icerik.tr.json	sayfalar.train.ders.p02.nedir
+# Onay 239 (`DENETIM-TR-ONAY-239.md`, başka göz): X36 anteroom «slot» → «yuva» 9 satır ONAY + D-1 `gunun_operasyonu[4].oda_satiri_TR`
+# (.strings `anteroom.op.line.TIMED_FRENZY` onaylı baytı). Mühür `ek391_onay239.txt` (Y10).
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].ad_TR
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].govde_TR
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[1].ad_TR
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].ad_TR
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].govde_TR
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[1].ad_TR
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[2]
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[3]
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[4]
+ContentPacks/anteroom/anteroom-icerik.json	gunun_operasyonu[4].oda_satiri_TR

@@ -1,0 +1,12 @@
+# Onay 239 (DENETIM-TR-ONAY-239.md, başka göz; X36) — okunan baytın sha256[:12] (UTF-8); ek_391_guard Y10 canlı baytı buna çiviler.
+# Biçim: dosya<TAB>anahtar<TAB>sha
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].ad_TR	169228a1b7d7
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[0].govde_TR	7f757dd70300
+ContentPacks/anteroom/anteroom-icerik.json	kesikler[1].ad_TR	cec496a5122a
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].ad_TR	31c8be6b2c15
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[0].govde_TR	c0818311e972
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	tanima_kaydi[1].ad_TR	2a2a41105fa1
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[2]	d227ebbf27a6
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[3]	ba2c49e2b343
+ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json	dizeler.TR[4]	aa31730d921c
+ContentPacks/anteroom/anteroom-icerik.json	gunun_operasyonu[4].oda_satiri_TR	0aa564d7650c

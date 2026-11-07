@@ -169,6 +169,25 @@ def main() -> int:
         with open(sw, "a", encoding="utf-8") as h:
             h.write('\nlet m23 = Text("TIER \\(tier)")\n')
 
+    # Onay 239 (iOS X36): Y10 canlı baytı okuyanın sha'sına çiviler; D-1 (TIMED_FRENZY oda satırı) eski «slot» baytına döner.
+    c2 = next(c for c in capa if c["kaynak"] == "x36-y9" and c["anahtar"].endswith("oda_satiri_TR"))
+    sat239 = f"{c2['dosya']}\t{c2['anahtar']}"
+
+    def capa_x36(k):
+        p = kok / c2["dosya"]
+        t = p.read_text(encoding="utf-8")
+        p.write_text(t.replace('"' + ham(c2["dosya"], c2["yeni"]) + '"', '"' + ham(c2["dosya"], c2["eski"]) + '"', 1), encoding="utf-8")
+
+    def sha239_sil(k):
+        p = defter / "ek391_onay239.txt"
+        p.write_text("\n".join(l for l in p.read_text(encoding="utf-8").split("\n") if not l.startswith(sat239 + "\t")), encoding="utf-8")
+
+    def onaysiza_doner239(k):
+        p = defter / "ek391_onayli.txt"
+        p.write_text("\n".join(l for l in p.read_text(encoding="utf-8").split("\n") if l != sat239), encoding="utf-8")
+        with open(defter / "ek391_onaysiz_tr.txt", "a", encoding="utf-8") as h:
+            h.write(sat239 + "\n")
+
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
         ("M2 yapışık «coinin» (Y1)", lambda k: enjekte(k, hedef, " coinin fiyatı"), True, ("Y1",)),
@@ -199,6 +218,9 @@ def main() -> int:
         ("M27 yapışık «stopsuz» (Y9, Server X34 aynası)", lambda k: enjekte(k, hedef, " tur stopsuz açılır"), True, ("Y9",)),
         ("M28 yapışık «stopun» (Y9; p02.nedir eski baytı)", lambda k: enjekte(k, hedef, " bir stopun bakiyenden"), True, ("Y9",)),
         ("M29 yapışık «slotla» (Y9; anteroom eski baytı)", lambda k: enjekte(k, hedef, " bir slotla zinciri"), True, ("Y9",)),
+        ("M30 Onay 239 D-1 eski «bir slot» baytına döner (Y4 + Y10)", capa_x36, True, ("Y4", "Y10")),
+        ("M31 Onay 239 sha satırı silinir (Y10)", sha239_sil, True, ("Y10",)),
+        ("M32 Onay 239 satırı onaysız deftere döner (Y10)", onaysiza_doner239, True, ("Y10",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),

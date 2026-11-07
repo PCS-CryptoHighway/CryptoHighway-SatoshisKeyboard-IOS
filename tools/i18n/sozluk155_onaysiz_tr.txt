@@ -5,6 +5,4 @@
 # DURUM'da kanıtıyla. (market.err.keyboardBody Blok 150, item.band.forged/consumed/equipped* Blok 139
 # defterinde zaten onaysız; satır yinelenmez.)
 # Blok 212 (2026-10-12): 53 satır ONAY — DENETIM-TR-ONAY-3-2026-10-09.md §C (Blok 168 §L iOS (2)) → çıkarıldı; değerler tr_sozluk_155_guard D1'de sabit.
-# X36 (orkestra 2026-11-07): S1 JSON taraması anteroom-icerik.json TIMED_FRENZY oda satırında «bir slot affedilmez» buldu →
-# «bir yuva affedilmez» (paketin Blok 212 onaylı `anteroom.op.line.TIMED_FRENZY` baytıyla birebir). TR onayı bekliyor (Onay 239 eki).
-ContentPacks/anteroom/anteroom-icerik.json	gunun_operasyonu[4].oda_satiri_TR
+# X36: TIMED_FRENZY JSON oda satırı Onay 239 D-1 ile ONAY'landı (ek391_onayli.txt · mühür ek391_onay239.txt).

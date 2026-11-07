@@ -72,6 +72,8 @@ MUTASYONLAR = [
      '"govde_TR": "Üç yuvadan biri', '"govde_TR": "Üç slottan biri'),
     ("M19 paket JSON TR dizesi satırı slot geri: BİR SLOT BOŞ", "S1", ANTEROOM_DELTA,
      '= \\"KESİK TUTULDU · BİR YUVA BOŞ\\";', '= \\"KESİK TUTULDU · BİR SLOT BOŞ\\";'),
+    ("M20 Onay 239 D-1: JSON TIMED_FRENZY oda satırı eksiz «slot»a döner", "S1", ANTEROOM_JSON,
+     "yarım bıraktığın bir yuva affedilmez.", "yarım bıraktığın bir slot affedilmez."),
     ("C1 KONTROL 'tarafın' rafin sayılmaz", None, TR,
      '"forge.hero.title" = "Eşya Reforge";',
      '"forge.hero.title" = "Eşya Reforge";\n"kontrol.taraf" = "Bu tetik fiyatın yanlış tarafında.";'),
