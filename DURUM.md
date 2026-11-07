@@ -1,3 +1,8 @@
+## 2026-11-07 · iOS sk-p17a-0 — P17 ad çifti `kabulRet` (I-P17a-0) · dal `sk-p17a-0` (sk c357200d) · Server S-P17-0 d5832cb9 · orkestra 938ef051
+
+- **Şablon:** I-P16a-0 (2ccef173) birebir. `SKTrainKalip.kabulRet = "kabul-ret"` (+ `allCases` T7 sırası `…, .sikisma, .itki, .kabulRet`; `paraliMi` false — Server iskeleti her bağda 400, sefer tanımı null) · yeni iskelet `Kalip/SKKalipKabulRet.swift` (gövde `SKKalipIskeleti()`, sahibi I-P17a) · `SKKalipKaydi` dağıtıcı · `SKTrainGrafikSunum` şerit aralığı nil.
+- **Nöbet:** `sk_train_guard` `ISKELET_KALIPLAR` + `SKKalipKabulRet.swift` (R4 mandalı) → T7 12 kalıp Server d5832cb9'la birebir · `sk_train_mutasyon` P17 ×2 (T7 vaka yok · R4 iskelet dolu; ikisi de kırmızı yakıldı) · `sk_train_hosgoru_mutasyon` H5/Z4 çapaları `.kabulRet` ile → 29/29.
+
 ## 2026-11-07 · iOS sk-p16a-1 — P16 «itki» sözleşme aynası: DTO + i18n aynası + T9/T10 probu (I-P16a-1) · dal `sk-p16a-1` (sk-p16a-0 2ccef173 üstüne; Server S-P16-1m 14701c0c, Onay 235 mühürlü) · orkestra 938ef051
 
 - **DTO** (`SKTrainModelleri.swift` › MARK itki): `SKTrainItkiOlcu` · `SKTrainItkiSatiri` (yol henüz yoksa `nil`, `cagri` false = gri) · `SKTrainP16IzlemeSatiri` → `SKTrainSeferDTO.p16Izleme: [..]?` · `SKTrainItkiGorunurDurumu` · `SKTrainItkiOnizlemeDTO` (+ `PiyasaYollari`) · `SKTrainItkiSonucu` · `SKTrainItkiKarnesi` (`tembel` · `secim` 5 satır · `void`; `puan` null taşınır, okunmaz; cümle yarımsa `nil`) · hoşgörülü sayım `SKTrainItkiYolu` (dört yol + KARARSIZ + YOK) · tek istek kurucusu `SKTrainItkiIstek.karar` (yalnız `yol`; KARARSIZ / YOK gönderilmez). Ham `gorunurDurum`/`sonuc`/`karne` → `init?(SKHamJSON)`. Çizim yok (I-P16b).

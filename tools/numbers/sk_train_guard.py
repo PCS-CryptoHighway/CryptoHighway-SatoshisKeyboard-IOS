@@ -294,6 +294,7 @@ ISKELET_KALIPLAR = {
     "SKKalipIkili.swift": "I-P10a",
     "SKKalipSikisma.swift": "I-P15a",
     "SKKalipItki.swift": "I-P16a",
+    "SKKalipKabulRet.swift": "I-P17a",
 }
 # R4 dışı — dolmuş kalıbın KALICI ders kapısı (iskelet yer tutucu değil; biçimi T7c çiviler).
 KAPI_ISKELETI = {

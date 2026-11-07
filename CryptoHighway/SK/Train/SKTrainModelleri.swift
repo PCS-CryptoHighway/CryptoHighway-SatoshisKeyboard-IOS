@@ -55,11 +55,12 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
     case ikili
     case sikisma
     case itki
+    case kabulRet = "kabul-ret"
     /// Bu build'in tanımadığı kalıp (I-P09c): ders kartı çizilir, kalıp yüzeyi iskelet.
     case bilinmeyen = "·bilinmeyen·"
 
     /// Server'ın kalıpları (T7 sırası); `.bilinmeyen` dışarıda.
-    static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .sikisma, .itki] }
+    static var allCases: [SKTrainKalip] { [.tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim, .ikili, .sikisma, .itki, .kabulRet] }
 
     /// I-P09c d1 (D1): bu build bu kalıbı oynayabilir mi. Tanınmayan kalıpta START rolündeki her tuş KAPALI —
     /// sunucuda bu build'in oynayamadığı sefer açılmaz (P09 EXPIRE ile 14 gün asılı kalırdı).
@@ -77,6 +78,8 @@ enum SKTrainKalip: String, Codable, CaseIterable, SKHosgoruluSayim {
         case .sikisma: return true
         // P16 `itki` (plan P16 §3 I-P16a-0): dört yol tanıma turu — dolum, ücret, net yok (`netP1x: 0`).
         case .itki: return false
+        // P17 `kabul-ret` (plan P17 · I-P17a-0 ad çifti): Server iskeleti her bağda 400, sefer tanımı yok; dolum yok.
+        case .kabulRet: return false
         }
     }
 }
