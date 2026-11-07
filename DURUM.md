@@ -1,3 +1,23 @@
+## 2026-11-07 · iOS sk-x17-tur — X17 tur kapanışı (ses) + X19 OFFLINE karesi · dal `sk-x17-tur` (sk 9c1de915) · orkestra 938ef051
+
+- **X17 (orkestra OLUR: 1 P01 turu, yerel dev DB):**
+  - Ortam: SK-547-A, normal build `SK_API_BASE` LAN API 3000. `P01Kare547Olcum` `SK_TUR_AC=1` ile START ROUND 3 açıldı (22:46).
+  - Bekleme: `SK_KAPANIS_BEKLE=1` (yeni kip, `SK_BEKLE_SN`) uygulamayı önde tuttu. Tur 23:47:21'de **SL HIT −$100,02** ile kapandı (süre 1:01:13). Kare `karne/x17/bekle/`.
+  - **Ses:** sim günlüğünde (`log stream`, coreaudio) açılışta hazırlanan oyuncu kuyruklarından biri 23:47:17,672'de tek kez çalmaya hazırlandı (Prime → Stop). Kuyruk 23:08'den beri ilk kez çaldı; kapanıştan önce ya da sonra ikinci çalma yok → tek ses.
+  - Hangi dosya olduğu günlükte görünmüyor. Kod yolu `gecisiSoyle`: net < 0 → `loss`. Dosya düzeyinde **ölçülemedi**.
+  - **Toast: yok.** `tp-sl-tur` kalıbında `SKTrainToast` bağlı değil. Bu eksik X56'ya gitti; Server olay cümlesi 541'de.
+  - ws «replaced» 0 → 0. Ölçüm sırasında yük 1 dk 13–17.
+- **X19 (ikinci API Server 09a19f48, 127.0.0.1:3011, WS kapalı, ayrık DB + Redis):**
+  - Ortam: yeni sim SK-547-X19, yeni misafir. `SK_API_BASE` yalnız komut satırında.
+  - P01 oynatıcısında rozet OFFLINE / ÇEVRİMDIŞI. START'a basınca 409 MARKET_OFFLINE geldi; satır «OFFLINE · no live price, no round opens.» / «ÇEVRİMDIŞI · canlı fiyat yok, tur açılmaz.». Kareler `karne/x19/{en,tr}/`.
+  - **Ölçülemedi:** açık tur + besleme kapalı hâli («Tur bekler»). Taze DB'de tur yok; kanıtı nöbetle (`sk_p11_ucret` P11 + M20/M21). Orkestra bu notla kapattı.
+  - Kapanış: betik kendi PID'iyle kapandı (DB düşürüldü), X19 simi silindi.
+- **Test kipleri (`P01Kare547Olcum`):**
+  - `SK_MISAFIR` (temiz simde onboarding + misafir)
+  - `SK_SEFER_AC` (sefer START'ına bir kez)
+  - `SK_KAPANIS_BEKLE` / `SK_BEKLE_SN`
+  - Hepsi env'le kapalı doğar; varsayılan davranış aynı.
+
 ## 2026-11-07 · iOS sk-p16c — P16 S-P16-3 eşi: SON İTKİLER j · PAY + toplam · bekleme satırı (I-P16c) · dal `sk-p16c` (sk 7b9ad4e9 üstü) · Server `sk-p16-3m` f0c54bea (45e3ffc2 + S-P16-3 + Onay 247) · orkestra 938ef051
 
 - **DTO:** `SKTrainItkiSatiri.j` (kararlı yolda dolu, yoksa `nil`) · `SKTrainItkiOnizlemeDTO.piyasaPayi` (dört yol 0–1 | null) + `piyasaToplam` · `SKTrainItkiKarnesi.sayilan` — hepsi opsiyonel çözüm (eski sunucu → «—»).

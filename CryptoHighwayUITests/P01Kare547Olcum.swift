@@ -42,6 +42,19 @@ final class P01Kare547Olcum: XCTestCase {
             + (onizleme ? ["-sk_547_p01_onizleme"] : [])
         app.launch()
         sleep(4)
+        // X19: `SK_MISAFIR=1` → temiz simde onboarding'i geçip misafir girer (yalnız ayrık ikinci API'nin DB'si).
+        if env["SK_MISAFIR"] == "1" {
+            let train0 = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+            let adlar = ["Try it", "I Understand", "Set Out", "Enter as guest — no account", "Skip", "Atla", "Get Started", "Next"]
+            var m = 0
+            while m < 20 {
+                let d = adlar.lazy.map { app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", $0)).firstMatch }
+                    .first { $0.exists && $0.isHittable }
+                if let d { kaydet("\(on)-0-giris-\(m)"); d.tap() } else if train0.exists && train0.isHittable { break }
+                sleep(3); m += 1
+            }
+            kaydet("\(on)-0-misafir")
+        }
         let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
         guard train.waitForExistence(timeout: 15) else { kaydet("\(on)-kok"); print("=== P01-547 ölçülemedi: Train sekmesi yok ==="); return }
         train.tap()
@@ -70,6 +83,20 @@ final class P01Kare547Olcum: XCTestCase {
         sleep(2)
         kaydet("\(on)-3-alt")
         if onizleme { return }
+        // X19: `SK_SEFER_AC=1` → oynatıcıdaki sefer START'ına BİR KEZ basar (yalnız ayrık ikinci API; WS kapalıysa
+        // Server 409 MARKET_OFFLINE döner, sefer açılmaz). Kare: OFFLINE rozeti + cevap satırı.
+        if env["SK_SEFER_AC"] == "1" {
+            kaydir(app, yukari: false); kaydir(app, yukari: false); sleep(1)
+            let sefer = app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT"])).firstMatch
+            guard sefer.exists else { print("=== P01-547 ölçülemedi: sefer START yok ==="); return }
+            print("=== P01-547 sefer START: \(sefer.label) ===")
+            sefer.tap()
+            sleep(4)
+            kaydet("\(on)-x19-offline")
+            sleep(6)
+            kaydet("\(on)-x19-offline-10sn")
+            return
+        }
         if env["SK_TUR_AC"] == "1" {
             let bas = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label ENDSWITH %@", "START ROUND", "BAŞLAT"))
                 .firstMatch
@@ -83,6 +110,24 @@ final class P01Kare547Olcum: XCTestCase {
             kaydet("\(on)-5-acik-ust")
             sleep(20)
             kaydet("\(on)-6-acik-sure")
+        }
+        // X17: `SK_KAPANIS_BEKLE=1` → uygulama önde, tur kapanana dek bekler (en çok `SK_BEKLE_SN`, varsayılan 1200). Kapanış = sıradaki
+        // START ROUND tuşunun yeniden görünmesi; ses yolu (`gecisiSoyle`) yalnız ön planda tetiklenir.
+        if env["SK_KAPANIS_BEKLE"] == "1" {
+            let sinir = Int(env["SK_BEKLE_SN"] ?? "") ?? 1200
+            let sonraki = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "START ROUND")).firstMatch
+            var t = 0
+            while !(sonraki.exists && sonraki.isEnabled) && t < sinir { sleep(5); t += 5 }
+            guard sonraki.exists else { kaydet("\(on)-7-kapanmadi"); print("=== P01-547 ölçülemedi: tur \(sinir) sn'de kapanmadı ==="); return }
+            print("=== P01-547 tur kapandı: +\(t) sn · \(Date()) · sıradaki \(sonraki.label) ===")
+            kaydet("\(on)-7-kapandi")
+            kaydir(app, yukari: false)
+            sleep(1)
+            kaydet("\(on)-8-kapandi-ust")
+            kaydir(app)
+            kaydir(app)
+            sleep(1)
+            kaydet("\(on)-9-kapandi-alt")
         }
     }
 }
