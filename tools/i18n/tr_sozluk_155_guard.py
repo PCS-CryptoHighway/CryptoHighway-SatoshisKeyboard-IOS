@@ -39,6 +39,9 @@ Blok 150'nin hükme girmeyen üç bulgusu:
      `InventoryPageItem` künyesi ve forge toast başlığı eski sözü taşımaz.
   S1 YUVA — TR değerinde (tablo + paket + Swift TR dizesi) "slot" → 🔴; yalnız
      ISTISNA_SLOT (Server aynası Sefer · BareChain: iOS bayt bayt taşır) kalır.
+     X36 (orkestra 2026-11-07): içerik paketlerinin JSON TR alanları da taranır (`ContentPacks/**/*.json`,
+     anahtarı `_TR` ile biten ya da `TR` dizisindeki değer; `"anahtar" = "değer";` biçimli satırda yalnız değer).
+     `.strings` paketi «yuva» derken JSON ikizi «slot» kalmıştı (anteroom: 10 satır).
   K1 KAPAT — `Market.swift` kapat düğmeleri `AppLocale.t("market.close.*")`
      ile; "Close\\n…" sabiti yok. EN `market.close.*` "Close\\nShort/Long/All";
      TR "Short\\nKapat" · "Long\\nKapat" · "Tümünü\\nKapat" (EN sözcüğe ek yok).
@@ -231,6 +234,24 @@ def stringsdict_degerleri(yol: pathlib.Path) -> list[tuple[int, str, str]]:
     return cikti
 
 
+def json_tr_degerleri(yol: pathlib.Path):
+    """(alan yolu, TR değer) — anahtarı `_TR` ile biten ya da `TR` altındaki dizgeler; strings satırında yalnız değer."""
+    import json
+
+    def gez(o, iz, tr):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield from gez(v, f"{iz}.{k}" if iz else k, tr or k.endswith("_TR") or k == "TR")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from gez(v, f"{iz}[{i}]", tr)
+        elif isinstance(o, str) and tr:
+            m = STRINGS_SATIR.match(o)
+            yield iz, (m.group(2) if m else o)
+
+    yield from gez(json.loads(yol.read_text(encoding="utf-8")), "", False)
+
+
 def istisna_mi(tablo, dosya: pathlib.Path, anahtar: str, deger: str) -> bool:
     rel = str(dosya.relative_to(KOK))
     return any(d == rel and a == anahtar and v == deger for d, a, v, _ in tablo)
@@ -362,9 +383,19 @@ def main() -> int:
         if not any(k == a and x == v for _, k, x in satirlar):
             bulgu.append(f"I1 istisna bayat: {d} {a} «{v}» ({gerekce})")
 
+    # X36: içerik paketi JSON TR alanları (anteroom JSON'u «slot» taşıyordu, `.strings` ikizi «yuva»).
+    json_tr = 0
+    for j in sorted(PAKET.rglob("*.json")):
+        for yol_, v in json_tr_degerleri(j):
+            json_tr += 1
+            yuva += len(YUVA.findall(v))
+            if SLOT.search(v) and not istisna_mi(ISTISNA_SLOT, j, yol_, v):
+                bulgu.append(f"S1 {j.relative_to(KOK)} {yol_} → «{v[:80]}» (slot → yuva; SOZLUK + KARAR 57 K1)")
+
     vakum = [
         ("tr.lproj tablo", len(tablolar), 20),
         ("paket TR", len(paketler), 10),
+        ("paket JSON TR alanı", json_tr, 250),
         ("Swift", len(swiftler), 500),
         ("TR reforge", reforge, 40),
         ("TR yuva", yuva, 40),

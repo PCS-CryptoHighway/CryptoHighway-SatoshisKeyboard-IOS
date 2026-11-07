@@ -18,6 +18,8 @@ EN = UYG / "Localization" / "en.lproj" / "Localizable.strings"
 TR_KANIT = UYG / "Localization" / "tr.lproj" / "Kanit.strings"
 EN_KANIT = UYG / "Localization" / "en.lproj" / "Kanit.strings"
 ANTEROOM_PAKET = KOK / "ContentPacks" / "anteroom" / "Anteroom.tr.strings.pending"
+ANTEROOM_JSON = KOK / "ContentPacks" / "anteroom" / "anteroom-icerik.json"
+ANTEROOM_DELTA = KOK / "ContentPacks" / "anteroom" / "anteroom-icerik.v3-delta.pending.json"
 SEFER_TR = UYG / "Localization" / "tr.lproj" / "Sefer.strings"
 KOC = UYG / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 MARKET = UYG / "View" / "Main" / "Market" / "Market.swift"
@@ -65,6 +67,11 @@ MUTASYONLAR = [
      '"sefer.slot.1.name" = "BİRİNCİ YUVA";', '"sefer.slot.1.name" = "BİRİNCİ SLOT";'),
     ("M17 EN istisnası bayatlar (kayıt kuruluyor satırı değişti)", "I1", EN,
      '"auth.loading.forgingRecord" = "FORGING YOUR RECORD";', '"auth.loading.forgingRecord" = "BUILDING YOUR RECORD";'),
+    # X36: içerik paketi JSON TR alanı (anteroom JSON «slot» kalmıştı; `.strings` ikizi «yuva»).
+    ("M18 paket JSON TR alanı slot geri: Üç slottan", "S1", ANTEROOM_JSON,
+     '"govde_TR": "Üç yuvadan biri', '"govde_TR": "Üç slottan biri'),
+    ("M19 paket JSON TR dizesi satırı slot geri: BİR SLOT BOŞ", "S1", ANTEROOM_DELTA,
+     '= \\"KESİK TUTULDU · BİR YUVA BOŞ\\";', '= \\"KESİK TUTULDU · BİR SLOT BOŞ\\";'),
     ("C1 KONTROL 'tarafın' rafin sayılmaz", None, TR,
      '"forge.hero.title" = "Eşya Reforge";',
      '"forge.hero.title" = "Eşya Reforge";\n"kontrol.taraf" = "Bu tetik fiyatın yanlış tarafında.";'),
@@ -74,6 +81,8 @@ MUTASYONLAR = [
     ("C3 KONTROL Swift yorumunda slot (yorum taranmaz)", None, KOC,
      "        // Crypto Equipment (giyme ekranı)\n",
      "        // Crypto Equipment (giyme ekranı) — Crypto slotu\n"),
+    ("C4 KONTROL JSON TR dizesi satırının anahtarında Slot (yalnız değer taranır) · EN alanında slot", None, ANTEROOM_JSON,
+     '"govde_EN": "Enter with one of the three slots empty.', '"govde_EN": "Enter with one of the three slots empty. slot'),
 ]
 
 

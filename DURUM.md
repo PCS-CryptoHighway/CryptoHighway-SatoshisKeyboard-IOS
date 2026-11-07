@@ -5,6 +5,7 @@
 - **Y9'un iOS bulguları:** anteroom içerik paketi (`anteroom-icerik.json` + `v3-delta.pending.json`) «slottan» / «slotla» → KARAR 100 «yuva»; aynı roldeki «SLOT/SLOTLAR» başlıkları da (paketin onaylı `.strings` baytıyla aynı söz). 9 satır çapada (`x36-y9`) + `ek391_onaysiz_tr.txt` → **TR onayı bekliyor**.
 - **Çapa:** p02.nedir çapası (`x32-y9`) + `ek391_onayli.txt` satırı (Onay 238).
 - **Mutasyon:** `ek_391_mutasyon` 33 → **37/37** (M27 stopsuz · M28 stopun · M29 slotla · C8 stop olmadan / bonusu / Ticker / longer ✅).
+- **X36b (ayrı commit):** `tr_sozluk_155` S1 «slot» yasası artık içerik paketi JSON TR alanlarını da tarar (`_TR` alanı · `TR` dizisi; strings satırında yalnız değer; vakum ≥ 250, bugün 286). Yeni bulgu: anteroom TIMED_FRENZY oda satırı «bir slot affedilmez» → «bir yuva affedilmez» (paketin onaylı baytı); `sozluk155_onaysiz_tr.txt`te, Onay 239 eki. Mutasyon 20 → **23/23** (M18 JSON alanı · M19 JSON strings satırı · C4 anahtar/EN alanı yeşil).
 - **Pilot:** `icerik/pilotlar/P02-T022…html:780` hâlâ «bir stopun» — dokunulmadı; fark raporu `side-session-notes/…938ef051…/X36-PILOT-FARK.md`.
 
 ## 2026-11-07 · iOS sk-x29 — I-X28: ortak defter başlığı P03 + P15 — GEÇ neti «—» · VOID girişte ödenen ücret · dal `sk-x29` (X29 üstü) · Server sk 77e2b8eb (X28 sözleşme testi) · orkestra 938ef051
