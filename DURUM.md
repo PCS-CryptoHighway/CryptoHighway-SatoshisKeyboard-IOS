@@ -1,3 +1,21 @@
+## 2026-11-07 · iOS sk-x35-ios — I-X35': P14 kare 3'ün üç türetmesi Server alanına geçti (KARAR 61) · dal `sk-x35-ios` (sk b6d38795 üstüne rebase) · Server sk fe893ec3 (754022df + X35-d1 `kayit` öneki) · orkestra 938ef051
+
+- **X35' son koşu (ana Server fe893ec3):** 375 fikstürü bu Server'ın `durum` çıktısından yeniden üretildi. Kural fikstürünün adım kaynakları `aggTrade` · `canli-1s` · `void`; `gecmis-aggTrades:` kaynaklı adım yok → `kayit` değerleri 754022df ile aynı. Üretim biçimindeki `kayit` true hâli bu fikstürde ölçülemedi; iOS yalnız bayrağı okuyor, `kaynak`ı yorumlamıyor. Kuralın kendisi Server testinde. Mutasyon 93/93 · Debug build ✓ · tam süit 546 kırmızısız (`sunucu_koku` dahil).
+
+- **Model:** `SKTrainP14GorunurDurumu` + `adimlar[].kayit: Bool` · `defterSayaci {adim, void}` · `cevrimdisiSatirMs: Int?`. Üçü de Server'da zorunlu; görünür durum her istekte canlı kurulur, saklı eski biçim yok.
+- **Kare 3 (`SKP14Kosu`):**
+  - Defter «record» etiketi `s.kayit`'tan; `kaynak.hasPrefix("aggTrade")` kalktı.
+  - FILL LOG sayacı `g.defterSayaci`'ndan; istemci sayımı (`adimlar.count`, VOID filtresi) kalktı.
+  - OFFLINE adım satırı `SKP14KosuSaf.cevrimdisiSatiri`: sunucu saati ≥ `cevrimdisiSatirMs` VE canlı fiyat yok. An `nil` ise (tur bitti) satır yok. Pilotun 60 sn gecikmesi böylece sunucudan geliyor (önce iOS'ta hiç yoktu; adım anı geçer geçmez çıkıyordu).
+  - Satırın kendi `TimelineView` takvimi var, son tarihi bu an; sayaç takvimi hedeften sonra dakikada bire düşer. Eski `bekliyor(_:)` kaldırıldı.
+- **375 fikstürü:**
+  - `SKP14GenislikFiksturu.gorunur` 3 vaka Server 754022df `sk_p14_sozlesme_zod.ts durum` çıktısından yeniden üretildi. Yalnız yeni üç alan farklı, öteki baytlar aynı; karneler bayt bayt aynı.
+  - «kare3-offline-bekliyor» ölçüm anı `cevrimdisiSatirMs`. 375 UI ölçümü yeniden koşulmadı.
+- **Nöbet `sk_p14_gosterge`:**
+  - G13: kayıt · sayaç · OFFLINE kablosu + saf işlev 5 vakada swiftc.
+  - T9 probe: üç alan Server çıktısıyla birebir + kapsam (kayıtlı/kayıtsız satır, anlı durum), 169 iddia.
+  - Mutasyon 93/93 (M68 yerine M68–M68j, 10 mutant).
+
 ## 2026-11-07 · iOS sk-x39 — X39: Tally nişan lore'u TR (KARAR 132 e · dilim L-3), ek391 «longer» istisnası kalktı · dal `sk-x39` (sk 2a9a72b2) · orkestra 938ef051
 
 - **Kaynak:** EN `en.lproj/Tally.strings` + `ContentPacks/toplama-hatti/toplama-hatti-icerik.json` `lore_EN` (tek kaynak iOS; Server'da Tally lore yok — KARAR-NOTU-K-KAPSAM §L L-S0). Pilot: `toplama-hatti-content-pack.md` §1.4 (lore EN [K] diye yazılmıştı). KARAR 132 (e): `.lore` TR olur, `.name` [K] kalır → L-3 iOS'ta hiç inmemişti (RN DURUM 10-24 ölçümü).

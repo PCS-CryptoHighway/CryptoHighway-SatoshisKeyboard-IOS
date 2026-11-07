@@ -64,7 +64,7 @@ struct P14Probe {
         if arg.count >= 4, let dv = FileManager.default.contents(atPath: arg[3]),
            let dk = try? JSONSerialization.jsonObject(with: dv) as? [String: Any],
            let gl = dk["gorunur"] as? [[String: Any]], let kl = dk["karne"] as? [[String: Any]] {
-            var gSay = 0, canlisizNil = 0, notlu = 0, voidKarne = 0, cumleli = 0
+            var gSay = 0, canlisizNil = 0, notlu = 0, voidKarne = 0, cumleli = 0, kayitli = 0, kayitsiz = 0, anli = 0
             for o in gl {
                 guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
                 do {
@@ -79,12 +79,24 @@ struct P14Probe {
                     iddia(g.adimlar.allSatisfy { (0...100).contains($0.pay) }, "\(ad) defter payı YÜZDE (0–100)")
                     if g.canli == nil { canlisizNil += (g.planlar.flat.deger == nil && g.fark == nil && g.gosterge == nil) ? 1 : 0 }
                     notlu += g.adimlar.filter { $0.not != nil }.count
+                    // X35 (KARAR 61): üç alan sunucudan birebir — satır `kayit` · `defterSayaci` · `cevrimdisiSatirMs`.
+                    let yh = y as? [String: Any] ?? [:]
+                    let ds = yh["defterSayaci"] as? [String: Any] ?? [:]
+                    let ha = (yh["adimlar"] as? [[String: Any]] ?? []).map { $0["kayit"] as? Bool }
+                    iddia(g.adimlar.map { Optional($0.kayit) } == ha && ha.allSatisfy { $0 != nil }, "\(ad) defter `kayit` bayrağı birebir")
+                    iddia(g.defterSayaci.adim == ds["adim"] as? Int && g.defterSayaci.void == ds["void"] as? Int, "\(ad) defter sayacı birebir")
+                    iddia(g.cevrimdisiSatirMs == yh["cevrimdisiSatirMs"] as? Int && (g.turBitisMs == nil) == (g.cevrimdisiSatirMs != nil),
+                          "\(ad) OFFLINE anı birebir · yalnız süren turda")
+                    kayitli += g.adimlar.filter(\.kayit).count
+                    kayitsiz += g.adimlar.filter { !$0.kayit }.count
+                    anli += g.cevrimdisiSatirMs == nil ? 0 : 1
                     gSay += 1
                 } catch { iddia(false, "\(ad) görünür durum çözülemedi: \(error)") }
             }
             iddia(gSay == gl.count && gSay >= 10, "görünür durum \(gSay)/\(gl.count) çözüldü")
             iddia(canlisizNil * 2 == gSay, "canlısız durumda değer · fark · gösterge nil (\(canlisizNil))")
             iddia(notlu > 0, "defterde notlu satır var (\(notlu))")
+            iddia(kayitli > 0 && kayitsiz > 0 && anli > 0, "X35 kapsamı: kayıtlı \(kayitli) · kayıtsız \(kayitsiz) satır · OFFLINE anlı \(anli) durum")
             for o in kl {
                 guard let ad = o["ad"] as? String, let y = o["yanit"], let d = try? JSONSerialization.data(withJSONObject: y) else { continue }
                 do {

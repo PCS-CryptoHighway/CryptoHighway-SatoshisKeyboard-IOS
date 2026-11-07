@@ -380,8 +380,10 @@ let vakalar: [(String, Int?, Int, Int?, Double, SKP14KosuSaf.Sayac)] = [
 for (ad, s, p, t, n, b) in vakalar {
     print(ad, SKP14KosuSaf.sayac(siradakiAdimMs: s, planBitisMs: p, turBitisMs: t, simdiMs: n) == b ? "TAMAM" : "YANLIS")
 }
-print("bekliyor", SKP14KosuSaf.bekliyor(.adimAni) && SKP14KosuSaf.bekliyor(.bitisAni) && !SKP14KosuSaf.bekliyor(.siradaki(1))
-      && !SKP14KosuSaf.bekliyor(.tamam) ? "TAMAM" : "YANLIS")
+// X35: OFFLINE satırı yalnız sunucunun anı geldiyse VE canlı yokken; an yoksa (tur bitti) hiç.
+let cd = SKP14KosuSaf.cevrimdisiSatiri
+print("cevrimdisi", cd(1000, 1000, false) && cd(1000, 5000, false) && !cd(1000, 999, false) && !cd(1000, 5000, true)
+      && !cd(nil, 9_999_999, false) ? "TAMAM" : "YANLIS")
 """
         with tempfile.TemporaryDirectory() as td:
             kaynak = Path(td) / "main.swift"
@@ -410,6 +412,15 @@ print("bekliyor", SKP14KosuSaf.bekliyor(.adimAni) && SKP14KosuSaf.bekliyor(.biti
                     "sk.train.p14.defter.kayit", "sk.train.p14.defter.sayac"):
         if f'"{anahtar}"' not in k:
             yasa["G13"].append(f"kare 3 `{anahtar}` sözünü çizmiyor")
+    # X35 (KARAR 61): defter «kayıt» etiketi · defter sayacı · OFFLINE anı sunucunun alanlarından; istemci türetmez.
+    if "if s.kayit { parca.append(" not in k or "hasPrefix(\"aggTrade\")" in k or "aggTrade" in k:
+        yasa["G13"].append("defter «kayıt» etiketi sunucunun `kayit` bayrağından değil (istemci `kaynak`ı yorumluyor, X35)")
+    if "g.defterSayaci.adim" not in k or "g.defterSayaci.void" not in k or "adimlar.count" in k or re.search(r"adimlar\.filter \{[^}]*void", k):
+        yasa["G13"].append("defter sayacı sunucunun `defterSayaci`ndan değil (istemci sayıyor, X35)")
+    if ("SKP14KosuSaf.cevrimdisiSatiri(cevrimdisiSatirMs: g.cevrimdisiSatirMs, simdiMs: simdiMs, canliVar: canliVar)" not in k
+            or "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000)))" not in k
+            or "else if let an = g.cevrimdisiSatirMs {" not in k or "bekliyor(" in k):
+        yasa["G13"].append("OFFLINE adım satırı sunucunun `cevrimdisiSatirMs` anına ve kendi takvimine bağlı değil (X35)")
     if re.search(r"\*\s*100\b|/\s*100\b(?!_)", k):
         yasa["G13"].append("kare 3 istemcide yüzde/para çarpıyor (sunucu yüzdesi ve `SKTrainPara.dolar` dışında)")
     if "Text(verbatim: canliVar ? g.fark" not in k or "Text(verbatim: canliVar ? g.canli" not in k:

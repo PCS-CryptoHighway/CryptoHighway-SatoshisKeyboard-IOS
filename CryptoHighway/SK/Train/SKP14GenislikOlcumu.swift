@@ -102,8 +102,9 @@ struct SKP14GenislikOlcumu: View {
         let liste: [(String, AnyView?)] = [
             ("kare3", kosu("gercek-dusuk-yuzdelik") { Double($0.canli?.zamanMs ?? $0.baslangicMs) }),
             ("kare3-void", kosu("gercek-void-adim") { Double($0.canli?.zamanMs ?? $0.baslangicMs) }),
-            // Ara hâl: adım anı geçti, canlı fiyat yok → OFFLINE · WAITING + «Offline: the step waits…» (pilot :586/:592).
-            ("kare3-offline-bekliyor", kosu("ucuz-kuru-canlisiz") { Double(($0.siradakiAdimMs ?? $0.planBitisMs) + 1_000) }),
+            // Ara hâl: adım anı geçti, canlı fiyat yok → OFFLINE · WAITING + «Offline: the step waits…» (pilot :586/:592). X35:
+            // satırın anı sunucunun `cevrimdisiSatirMs`i (bekleyen olay + 60 sn) — ölçüm o anda.
+            ("kare3-offline-bekliyor", kosu("ucuz-kuru-canlisiz") { Double($0.cevrimdisiSatirMs ?? $0.planBitisMs) }),
             ("kare4", karne("gercek-dusuk-yuzdelik")),
             ("kare4-void", karne("gercek-void-adim")),
             ("kare4-berabere", karne("ucuz-kuru")),

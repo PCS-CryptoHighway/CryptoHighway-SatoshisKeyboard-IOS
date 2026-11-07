@@ -1235,6 +1235,14 @@ struct SKTrainP14GorunurDurumu: Decodable, Equatable {
         let bP1x: Int
         /// Ham değer (`nogauge` · `nobuy` · `dry` · `void`) → `SKP14Not`; tanınmayan `nil` (satır notsuz).
         let not: String?
+        /// X35 (Server 754022df, KARAR 61): defterin «kayıt» etiketi — dolum borsa kaydından (`p14KayittanMi`); istemci
+        /// `kaynak`ı yorumlamaz.
+        let kayit: Bool
+    }
+    /// X35: pilot :603 `run-defter-say` — defter satır sayısı · VOID satır sayısı (sunucu sayar).
+    struct DefterSayaci: Decodable, Equatable {
+        let adim: Int
+        let void: Int
     }
     struct Grafik: Decodable, Equatable {
         let aralik: String
@@ -1254,6 +1262,10 @@ struct SKTrainP14GorunurDurumu: Decodable, Equatable {
     let planlar: Planlar
     let adimlar: [AdimSatiri]
     let nakitTukendiAdim: Int?
+    /// X35: defter sayacı (sunucunun).
+    let defterSayaci: DefterSayaci
+    /// X35: OFFLINE adım satırının gösterilebileceği ilk an (bekleyen olay + 60 sn, pilot :591); tur bittiyse `nil`.
+    let cevrimdisiSatirMs: Int?
     let fark: Double?
     let gosterge: SKTrainP14GostergeDTO?
     let grafik: Grafik

@@ -43,8 +43,12 @@ enum SKP14KosuSaf {
         return kalan > 0 ? .bitis(kalan) : .bitisAni
     }
 
-    /// Adım beklerken (sunucu işlemedi) mi — OFFLINE satırının koşulu.
-    static func bekliyor(_ s: Sayac) -> Bool { s == .adimAni || s == .bitisAni }
+    /// OFFLINE adım satırı (pilot :590-596; X35, KARAR 61): sunucu saati sunucunun `cevrimdisiSatirMs` anına geldi VE canlı
+    /// fiyat yok. An sunucunundur (bekleyen olay + 60 sn); istemci yalnız karşılaştırır. Tur bittiyse an `nil` → satır yok.
+    static func cevrimdisiSatiri(cevrimdisiSatirMs: Int?, simdiMs: Double, canliVar: Bool) -> Bool {
+        guard let an = cevrimdisiSatirMs, !canliVar else { return false }
+        return simdiMs >= Double(an)
+    }
 }
 // P14-KOSU-SAF:SON
 
@@ -82,7 +86,7 @@ enum SKP14KosuSunum {
     }
 
     /// Defter satırının metni (pilot `adimSatir`): VOID → «VOID · no record»; değilse [Step n ·] saat · fiyat · gösterge
-    /// [· not | · pay] [· record]. Kayıt etiketi: dolum borsa kaydından (`kaynak` `aggTrade…`, Server `kayittanAdim` ile aynı kural).
+    /// [· not | · pay] [· record]. Kayıt etiketi sunucunun `kayit` bayrağından (X35; karnenin `kayittanAdim`ı ile aynı kural).
     static func satirMetni(_ s: SKTrainP14GorunurDurumu.AdimSatiri, uzun: Bool, dil: SKParaDili) -> String {
         let not = SKP14Not(ham: s.not)
         if not == .void { return notEtiketi(.void) }
@@ -101,7 +105,7 @@ enum SKP14KosuSunum {
         } else if s.pay > 0 {
             parca.append(SKP14Defter.payHucresi(pay: s.pay, not: nil, notEtiketi: notEtiketi, dil: dil))
         }
-        if s.kaynak.hasPrefix("aggTrade") { parca.append(AppLocale.t("sk.train.p14.defter.kayit", value: "record")) }
+        if s.kayit { parca.append(AppLocale.t("sk.train.p14.defter.kayit", value: "record")) }
         return parca.joined(separator: " · ")
     }
 
@@ -260,13 +264,32 @@ struct SKP14KosuYuzeyi: View {
                         .foregroundStyle(canliVar ? Color.rdlVeri : Color.rdlSoluk).skTekSatir()
                 }
             }
-            // Pilot :590-596 `run-dolum`: adım beklerken bağlantı yoksa OFFLINE satırı; değilse son adımın uzun satırı.
-            // Pilotun «Try n of 10» kayıt sayacı ürüne girmez (§2.1, KUYRUK S3-b).
-            Text(verbatim: SKP14KosuSaf.bekliyor(s) && !canliVar
-                 ? AppLocale.t("sk.train.p14.kosu.cevrimdisiAdim", value: "Offline: the step waits. Offline time does not count.")
-                 : g.adimlar.last.map { SKP14KosuSunum.satirMetni($0, uzun: true, dil: dil) } ?? "—")
-                .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+            // Pilot :590-596 `run-dolum`: sunucunun `cevrimdisiSatirMs` anı geldiyse ve bağlantı yoksa OFFLINE satırı; değilse
+            // son adımın uzun satırı. Pilotun «Try n of 10» kayıt sayacı ürüne girmez (§2.1, KUYRUK S3-b).
+            dolumSatiri(canliVar: canliVar, dil: dil)
         }
+    }
+
+    /// X35: OFFLINE satırının anı sayacın hedefinden 60 sn sonradır → kendi takvimi (sayaç takvimi hedeften sonra seyrekleşir).
+    @ViewBuilder
+    private func dolumSatiri(canliVar: Bool, dil: SKParaDili) -> some View {
+        if let simdiMs {
+            dolumSatirMetni(simdiMs: simdiMs, canliVar: canliVar, dil: dil)
+        } else if let an = g.cevrimdisiSatirMs {
+            TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000))) { t in
+                // P06 d1 D1: «şimdi» SUNUCU saatinde.
+                dolumSatirMetni(simdiMs: SKTrainZaman.simdi(t.date).timeIntervalSince1970 * 1_000, canliVar: canliVar, dil: dil)
+            }
+        } else {
+            dolumSatirMetni(simdiMs: 0, canliVar: canliVar, dil: dil)
+        }
+    }
+
+    private func dolumSatirMetni(simdiMs: Double, canliVar: Bool, dil: SKParaDili) -> some View {
+        Text(verbatim: SKP14KosuSaf.cevrimdisiSatiri(cevrimdisiSatirMs: g.cevrimdisiSatirMs, simdiMs: simdiMs, canliVar: canliVar)
+             ? AppLocale.t("sk.train.p14.kosu.cevrimdisiAdim", value: "Offline: the step waits. Offline time does not count.")
+             : g.adimlar.last.map { SKP14KosuSunum.satirMetni($0, uzun: true, dil: dil) } ?? "—")
+            .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
     }
 
     // MARK: - SINCE START (pilot :133-136)
@@ -303,11 +326,11 @@ struct SKP14KosuYuzeyi: View {
                 Text(verbatim: AppLocale.t("sk.train.p14.defter.baslik", value: "FILL LOG"))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: normalizeWidth(8))
-                // Pilot :603 `run-defter-say`: satır sayısı · VOID satır sayısı (sunucunun defterinden sayılır).
+                // Pilot :603 `run-defter-say`: satır sayısı · VOID satır sayısı — sunucunun `defterSayaci` (X35, KARAR 61).
                 // Server çoğulu (`i18n.cogul` p1): «1 STEP · …» / «n STEPS · …» — sayı adım sayısı.
-                Text(verbatim: AppLocale.plural("sk.train.p14.defter.sayac", SKSayi.sayi(Double(g.adimlar.count), hane: 0, dil: dil),
-                                                SKSayi.sayi(Double(g.adimlar.filter { SKP14Not(ham: $0.not) == .void }.count), hane: 0, dil: dil),
-                                                g.adimlar.count))
+                Text(verbatim: AppLocale.plural("sk.train.p14.defter.sayac", SKSayi.sayi(Double(g.defterSayaci.adim), hane: 0, dil: dil),
+                                                SKSayi.sayi(Double(g.defterSayaci.void), hane: 0, dil: dil),
+                                                g.defterSayaci.adim))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             }
             Grid(alignment: .leading, horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(4)) {
