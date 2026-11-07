@@ -1,0 +1,298 @@
+{
+ "_not": "I-P16a-1 · P16 sözleşme fikstürü — Server S-P16-1m 14701c0c şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p16_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir.",
+ "izleme": [
+  {
+   "ad": "dolu",
+   "yanit": [
+    {
+     "sembol": "BTCUSDT",
+     "aralikBirim": 412.75,
+     "fiyat": 98250.1,
+     "ortHacim": 1834.6,
+     "buMum": {
+      "aralikBirim": 1.82,
+      "hacimKati": 2.35,
+      "govdeYuzdesi": 76.4
+     },
+     "sonItkiler": [
+      {
+       "sembol": "BTCUSDT",
+       "mumMs": 1762470000000,
+       "yon": 1,
+       "yol": null,
+       "cagri": true
+      },
+      {
+       "sembol": "BTCUSDT",
+       "mumMs": 1762380000000,
+       "yon": -1,
+       "yol": "GERI_TEST",
+       "cagri": false
+      },
+      {
+       "sembol": "BTCUSDT",
+       "mumMs": 1762300000000,
+       "yon": 1,
+       "yol": "KARARSIZ",
+       "cagri": false
+      }
+     ]
+    },
+    {
+     "sembol": "ETHUSDT",
+     "aralikBirim": 21.4,
+     "fiyat": 3410.25,
+     "ortHacim": 0,
+     "buMum": null,
+     "sonItkiler": []
+    }
+   ]
+  },
+  {
+   "ad": "bos",
+   "yanit": []
+  }
+ ],
+ "gorunurDurum": [
+  {
+   "ad": "acik",
+   "yanit": {
+    "sym": "BTCUSDT",
+    "yon": 1,
+    "itkiMumMs": 1762470000000,
+    "ol": {
+     "aralikBirim": 1.82,
+     "hacimKati": 2.35,
+     "govdeYuzdesi": 76.4
+    },
+    "sonKararMs": 1762470900000,
+    "yol": null,
+    "mumSayisi": 0,
+    "kayitBekleniyor": false,
+    "turYeri": null
+   }
+  },
+  {
+   "ad": "secildi",
+   "yanit": {
+    "sym": "ETHUSDT",
+    "yon": -1,
+    "itkiMumMs": 1762380000000,
+    "ol": {
+     "aralikBirim": 1.5,
+     "hacimKati": 1.01,
+     "govdeYuzdesi": 100
+    },
+    "sonKararMs": 1762380900000,
+    "yol": "DINLENME",
+    "mumSayisi": 3,
+    "kayitBekleniyor": true,
+    "turYeri": {
+     "turNo": 2,
+     "yer": 4
+    }
+   }
+  },
+  {
+   "ad": "secimsiz",
+   "yanit": {
+    "sym": "SOLUSDT",
+    "yon": 1,
+    "itkiMumMs": 1762300000000,
+    "ol": {
+     "aralikBirim": 2.0,
+     "hacimKati": 3.2,
+     "govdeYuzdesi": 70
+    },
+    "sonKararMs": 1762300900000,
+    "yol": "YOK",
+    "mumSayisi": 6,
+    "kayitBekleniyor": false,
+    "turYeri": null
+   }
+  }
+ ],
+ "sonuc": [
+  {
+   "ad": "isabet",
+   "yanit": {
+    "sonucTuru": "GERI_TEST",
+    "sayilir": true,
+    "yol": "GERI_TEST",
+    "secim": "GERI_TEST",
+    "isabet": true,
+    "j": 3,
+    "yon": 1,
+    "itkiMumMs": 1762470000000,
+    "ust": 98420.5,
+    "alt": 97610.2,
+    "kapanis": 98390.0,
+    "ol": {
+     "aralikBirim": 1.82,
+     "hacimKati": 2.35,
+     "govdeYuzdesi": 76.4
+    },
+    "kaynakIzi": "A1B2C3D4"
+   }
+  },
+  {
+   "ad": "kararsiz-secimsiz",
+   "yanit": {
+    "sonucTuru": "KARARSIZ",
+    "sayilir": false,
+    "yol": "KARARSIZ",
+    "secim": "YOK",
+    "isabet": null,
+    "j": null,
+    "yon": -1,
+    "itkiMumMs": 1762380000000,
+    "ust": 3450.0,
+    "alt": 3380.5,
+    "kapanis": 3401.75,
+    "ol": {
+     "aralikBirim": 1.5,
+     "hacimKati": 1.01,
+     "govdeYuzdesi": 100
+    },
+    "kaynakIzi": "ZZ990011"
+   }
+  }
+ ],
+ "karne": [
+  {
+   "ad": "ara",
+   "yanit": {
+    "puanlanan": 4,
+    "isabet": 2,
+    "tembel": {
+     "yol": "DOGRUDAN",
+     "isabet": 1
+    },
+    "kararsiz": 1,
+    "kazandi": null,
+    "secim": {
+     "DOGRUDAN": {
+      "n": 2,
+      "isabet": 1,
+      "iska": 1
+     },
+     "GERI_TEST": {
+      "n": 1,
+      "isabet": 1,
+      "iska": 0
+     },
+     "DINLENME": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     },
+     "BASARISIZ": {
+      "n": 1,
+      "isabet": 0,
+      "iska": 1
+     },
+     "YOK": {
+      "n": 1,
+      "isabet": 0,
+      "iska": 0
+     }
+    },
+    "void": {
+     "n": 1
+    },
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "bitti",
+   "yanit": {
+    "puanlanan": 0,
+    "isabet": 0,
+    "tembel": null,
+    "kararsiz": 0,
+    "kazandi": false,
+    "secim": {
+     "DOGRUDAN": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     },
+     "GERI_TEST": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     },
+     "DINLENME": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     },
+     "BASARISIZ": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     },
+     "YOK": {
+      "n": 0,
+      "isabet": 0,
+      "iska": 0
+     }
+    },
+    "void": {
+     "n": 0
+    },
+    "cumle": [
+     {
+      "anahtar": "train:p16.karne.baslik",
+      "degerler": {
+       "n": {
+        "tur": "sayi",
+        "deger": 6,
+        "ondalik": 0
+       }
+      }
+     }
+    ],
+    "puan": null
+   }
+  }
+ ],
+ "onizleme": [
+  {
+   "ad": "dolu",
+   "yanit": {
+    "kalip": "itki",
+    "sonItki": {
+     "sembol": "BTCUSDT",
+     "mumMs": 1762470000000,
+     "yon": 1,
+     "yol": "BASARISIZ",
+     "cagri": true
+    },
+    "buMum": {
+     "aralikBirim": 1.82,
+     "hacimKati": 2.35,
+     "govdeYuzdesi": 76.4
+    },
+    "piyasaYollari": {
+     "DOGRUDAN": 5,
+     "GERI_TEST": 3,
+     "DINLENME": 2,
+     "BASARISIZ": 4,
+     "KARARSIZ": 1,
+     "bekleyen": 2
+    }
+   }
+  },
+  {
+   "ad": "bos",
+   "yanit": {
+    "kalip": "itki",
+    "sonItki": null,
+    "buMum": null,
+    "piyasaYollari": null
+   }
+  }
+ ]
+}

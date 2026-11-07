@@ -360,6 +360,9 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     /// S-P15-1 · I-P15a-1: P15 sıkışma nöbeti (aralıklar + son zorunlu emirler + bu mum + açık çağrının canlı rozeti).
     /// Aynı `nil` kuralı (yalnız açık P15 seferi; taze perp fiyatı ya da aralık yoksa OFFLINE).
     let p15Izleme: SKTrainP15Izleme?
+    /// S-P16-1 · I-P16a-1: P16 itki nöbeti (sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler ≤ 3).
+    /// Aynı `nil` kuralı (yalnız açık P16 seferi; taze mum yoksa OFFLINE).
+    let p16Izleme: [SKTrainP16IzlemeSatiri]?
     let odul: SKTrainOdulDTO?
 }
 
@@ -2445,6 +2448,234 @@ enum SKTrainSikismaIstek {
         switch secim {
         case .GIT, .TERS, .GEC: return ["secim": .metin(secim.rawValue)]
         case .YOK, .bilinmeyen: return nil
+        }
+    }
+}
+
+// MARK: - itki (P16) · I-P16a-1 ← Server S-P16-1 · S-P16-1m (14701c0c, Onay 235)
+
+/// P16 yolu (Server `ITKI_SONUC_YOLLARI`, pilot STRAIGHT ON · RETEST, THEN GO · REST, THEN GO · IT FAILS): oyuncu dört yoldan
+/// birini seçer; piyasanın yolu ayrıca `KARARSIZ` (M mumda karar yok) olabilir. Seçimsiz kart `YOK` (yalnız sunucu yazar).
+/// Yolun adını YALNIZ sunucunun anahtarı verir: tam ad `train:p16.yol.<kod>`, kısa ad `train:p16.yolKisa.<kod>` —
+/// `p16.durum.yol` («yol: %@») yer tutucusuna istemci KISA adı koyar (`kisaAnahtar`); ad istemcide doğmaz.
+enum SKTrainItkiYolu: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case DOGRUDAN, GERI_TEST, DINLENME, BASARISIZ, KARARSIZ, YOK
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainItkiYolu] { [.DOGRUDAN, .GERI_TEST, .DINLENME, .BASARISIZ, .KARARSIZ, .YOK] }
+
+    /// Oyuncunun seçebildiği dört yol (`ITKI_YOLLARI`, karar gövdesi ve karne tembel satırı).
+    static var secilebilir: [SKTrainItkiYolu] { [.DOGRUDAN, .GERI_TEST, .DINLENME, .BASARISIZ] }
+
+    /// `p16.yolKisa.<kod>` (Server'da doğmuş söz); KARARSIZ · YOK · bilinmeyen için kısa ad yok → `nil` (çağıran
+    /// `p16.durum.kararsiz` / `p16.secimsiz` sözünü seçer).
+    var kisaAnahtar: String? {
+        switch self {
+        case .DOGRUDAN: return "sk.train.p16.yolKisa.DOGRUDAN"
+        case .GERI_TEST: return "sk.train.p16.yolKisa.GERI_TEST"
+        case .DINLENME: return "sk.train.p16.yolKisa.DINLENME"
+        case .BASARISIZ: return "sk.train.p16.yolKisa.BASARISIZ"
+        case .KARARSIZ, .YOK, .bilinmeyen: return nil
+        }
+    }
+
+    /// `p16.yol.<kod>` — seçim düğmesinin tam adı; yalnız dört seçilebilir yol.
+    var tamAnahtar: String? {
+        switch self {
+        case .DOGRUDAN: return "sk.train.p16.yol.DOGRUDAN"
+        case .GERI_TEST: return "sk.train.p16.yol.GERI_TEST"
+        case .DINLENME: return "sk.train.p16.yol.DINLENME"
+        case .BASARISIZ: return "sk.train.p16.yol.BASARISIZ"
+        case .KARARSIZ, .YOK, .bilinmeyen: return nil
+        }
+    }
+}
+
+/// Ham JSON dalını aynı ağaçla `Decodable` tipe çözer (gorunurDurum · sonuc · karne ham gelir); şekil tutmazsa `nil`.
+private func skP16Coz<T: Decodable>(_ h: SKHamJSON?) -> T? {
+    guard let h, case .nesne = h, let veri = try? JSONEncoder().encode(h) else { return nil }
+    return try? JSONDecoder().decode(T.self, from: veri)
+}
+
+/// `ItkiOlcuSemasi` (S-P16-1) — üç ölçü (pilot «bu mum» `x× · x× · %`): aralık ÷ ATR · hacim ÷ ort. hacim · gövde ÷ aralık × 100.
+/// Sayılar sunucunun; istemci hesaplamaz.
+struct SKTrainItkiOlcu: Decodable, Equatable {
+    let aralikBirim: Double
+    let hacimKati: Double
+    let govdeYuzdesi: Double
+}
+
+/// `ItkiSatiriSemasi` — son itki satırı (nöbet ≤ 3, önizleme 1): itki mumu, yön (1 yukarı · -1 aşağı), piyasanın yolu
+/// (henüz yoksa `nil`), bu sefere çağrı açıldı mı (`false` = defterde gri «çağrısız»).
+struct SKTrainItkiSatiri: Decodable, Equatable {
+    let sembol: String
+    let mumMs: Int
+    let yon: Int
+    let yol: SKTrainItkiYolu?
+    let cagri: Bool
+}
+
+/// `P16IzlemeSatiriSemasi` (S-P16-1) — `SeferDto.p16Izleme` satırı, itki nöbeti (pilot kare 2): aralık birimi (ATR, $) · son
+/// fiyat · ort. hacim (önceki VOL_N) · oluşan mumun canlı ölçüsü (`buMum`; çağrı yalnız kapanışta) · son itkiler ≤ 3.
+struct SKTrainP16IzlemeSatiri: Decodable, Equatable {
+    let sembol: String
+    let aralikBirim: Double
+    let fiyat: Double
+    let ortHacim: Double
+    let buMum: SKTrainItkiOlcu?
+    let sonItkiler: [SKTrainItkiSatiri]
+}
+
+/// `ItkiOnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, kalıp itki) — son itki · oluşan mumun ölçüsü · piyasanın yolları
+/// (son PIYASA_PENCERESI mum; okunamazsa `nil` «—»).
+struct SKTrainItkiOnizlemeDTO: Decodable, Equatable {
+    struct PiyasaYollari: Decodable, Equatable {
+        let DOGRUDAN: Int
+        let GERI_TEST: Int
+        let DINLENME: Int
+        let BASARISIZ: Int
+        let KARARSIZ: Int
+        let bekleyen: Int
+    }
+
+    let kalip: String
+    let sonItki: SKTrainItkiSatiri?
+    let buMum: SKTrainItkiOlcu?
+    let piyasaYollari: PiyasaYollari?
+}
+
+/// `ItkiGorunurDurumSemasi` (S-P16-1) — `TurDto.gorunurDurum`, kalıp itki. `yol` oyuncunun seçimi (seçimsizde `YOK`, karar
+/// bekleyende `nil`); `mumSayisi` puanlanan kapanmış mum (0…M); `kayitBekleniyor` sıradaki mum borsa kaydını bekliyor
+/// («Borsa kaydı bekleniyor», sayısız ara hâl). `turYeri` P03 kuralı. Ham JSON'dan `init?`.
+struct SKTrainItkiGorunurDurumu: Decodable, Equatable {
+    let sym: String
+    let yon: Int
+    let itkiMumMs: Int
+    let ol: SKTrainItkiOlcu
+    let sonKararMs: Int
+    let yol: SKTrainItkiYolu?
+    let mumSayisi: Int
+    let kayitBekleniyor: Bool
+    let turYeri: SKTrainTurYeri?
+
+    private enum CodingKeys: String, CodingKey {
+        case sym, yon, itkiMumMs, ol, sonKararMs, yol, mumSayisi, kayitBekleniyor, turYeri
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        sym = try c.decode(String.self, forKey: .sym)
+        yon = try c.decode(Int.self, forKey: .yon)
+        itkiMumMs = try c.decode(Int.self, forKey: .itkiMumMs)
+        ol = try c.decode(SKTrainItkiOlcu.self, forKey: .ol)
+        sonKararMs = try c.decode(Int.self, forKey: .sonKararMs)
+        yol = try c.decodeIfPresent(SKTrainItkiYolu.self, forKey: .yol)
+        mumSayisi = try c.decode(Int.self, forKey: .mumSayisi)
+        kayitBekleniyor = try c.decode(Bool.self, forKey: .kayitBekleniyor)
+        turYeri = SKTrainTurYeri(try c.decodeIfPresent(SKHamJSON.self, forKey: .turYeri))
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let d: SKTrainItkiGorunurDurumu = skP16Coz(h) else { return nil }
+        self = d
+    }
+}
+
+/// `ItkiSonucSemasi` (S-P16-1) — `TurDto.sonuc`, kalıp itki (puanlama bitince). `yol` piyasanın yolu (KARARSIZ = M mumda karar
+/// yok); `isabet` = seçim = yol (KARARSIZ ve seçimsizde `nil`); `j` yolu belirleyen mum (KARARSIZ'da `nil`). Dolum yok → P1X
+/// alanı yok (K5: `netP1x` 0). Sayılar sunucunun (KARAR 61).
+struct SKTrainItkiSonucu: Decodable, Equatable {
+    let sonucTuru: SKTrainItkiYolu
+    let sayilir: Bool
+    let yol: SKTrainItkiYolu
+    let secim: SKTrainItkiYolu
+    let isabet: Bool?
+    let j: Int?
+    let yon: Int
+    let itkiMumMs: Int
+    let ust: Double
+    let alt: Double
+    let kapanis: Double
+    let ol: SKTrainItkiOlcu
+    let kaynakIzi: String
+
+    init?(_ h: SKHamJSON?) {
+        guard let s: SKTrainItkiSonucu = skP16Coz(h) else { return nil }
+        self = s
+    }
+}
+
+/// `ItkiKarnesiSemasi` (S-P16-1) — `SeferDto.karne` / `araKarne`, kalıp itki (pilot kare 4–5). `tembel` = puanlanan kartlarda
+/// en sık yol ve onun isabeti (hiç puanlanan yoksa `nil`); `kazandi` yalnız karnede (`nil` sürerken). `secim` seçime göre
+/// (N · isabet · ıska), `YOK` satırı dahil. `cumle` sefer sürerken `nil`; `puan` her zaman null — alan taşınır, değer okunmaz.
+struct SKTrainItkiKarnesi: Decodable, Equatable {
+    struct Tembel: Decodable, Equatable {
+        let yol: SKTrainItkiYolu
+        let isabet: Int
+    }
+    struct SecimSatiri: Decodable, Equatable {
+        let n: Int
+        let isabet: Int
+        let iska: Int
+    }
+    struct Secim: Decodable, Equatable {
+        let DOGRUDAN: SecimSatiri
+        let GERI_TEST: SecimSatiri
+        let DINLENME: SecimSatiri
+        let BASARISIZ: SecimSatiri
+        let YOK: SecimSatiri
+    }
+    struct VoidSatiri: Decodable, Equatable {
+        let n: Int
+    }
+
+    let puanlanan: Int
+    let isabet: Int
+    let tembel: Tembel?
+    let kararsiz: Int
+    let kazandi: Bool?
+    let secim: Secim
+    let void: VoidSatiri
+    let cumle: [SKCumleSatiri]?
+    /// Server `z.null()`: her zaman `nil`; P16 karnesi puan taşımaz.
+    let puan: SKHamJSON?
+
+    private enum CodingKeys: String, CodingKey {
+        case puanlanan, isabet, tembel, kararsiz, kazandi, secim, void, cumle, puan
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        puanlanan = try c.decode(Int.self, forKey: .puanlanan)
+        isabet = try c.decode(Int.self, forKey: .isabet)
+        tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
+        kararsiz = try c.decode(Int.self, forKey: .kararsiz)
+        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)
+        secim = try c.decode(Secim.self, forKey: .secim)
+        void = try c.decode(VoidSatiri.self, forKey: .void)
+        // Bir cümle satırı çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
+        if let ham = try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle) {
+            let satirlar = ham.compactMap(SKCumleSatiri.init)
+            cumle = satirlar.count == ham.count ? satirlar : nil
+        } else {
+            cumle = nil
+        }
+        puan = nil
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let k: SKTrainItkiKarnesi = skP16Coz(h) else { return nil }
+        self = k
+    }
+}
+
+/// P16 isteklerinin TEK kurucusu (`ItkiKarariSemasi`, `.strict()`): gövde YALNIZ `yol` taşır — dört seçilebilir yoldan biri.
+/// `KARARSIZ` (piyasanın) ve `YOK` (seçimsiz, motorun) gönderilemez.
+enum SKTrainItkiIstek {
+    static func karar(_ yol: SKTrainItkiYolu) -> [String: SKHamJSON]? {
+        switch yol {
+        case .DOGRUDAN, .GERI_TEST, .DINLENME, .BASARISIZ: return ["yol": .metin(yol.rawValue)]
+        case .KARARSIZ, .YOK, .bilinmeyen: return nil
         }
     }
 }

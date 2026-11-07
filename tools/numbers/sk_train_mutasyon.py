@@ -567,6 +567,17 @@ MUTANTLAR = [
     ("P15-T10-kart-okunamadi-satirsiz", T + "SKTrainModelleri.swift", "guard let o = k.olcum else { return .okunamadi }", "guard let o = k.olcum else { return nil }"),
     ("P15-T10-kart-kismi-tam", T + "SKTrainModelleri.swift", "return o.tam ? .tam : .kismi", "return .tam"),
     ("P16-T9-kart-itki-sizma", T + "SKTrainModelleri.swift", "    let itki: SKTrainItkiDTO?\n", "    let itki: SKTrainItkiDTO?\n    let itkiSayisi: Int?\n"),
+    # I-P16a-1 · P16 sözleşmesi (T9 DTO · T10 P16 probe: çözüm + SÖZLEŞME Zod, Server S-P16-1m 14701c0c)
+    ('P16-T9-sefer-p16Izleme-yok', T + "SKTrainModelleri.swift", '    let p16Izleme: [SKTrainP16IzlemeSatiri]?\n', ''),
+    ('P16-T9-olcu-govde-yok', T + "SKTrainModelleri.swift", '    let aralikBirim: Double\n    let hacimKati: Double\n    let govdeYuzdesi: Double\n', '    let aralikBirim: Double\n    let hacimKati: Double\n'),
+    ('P16-T9-karne-iska-yok', T + "SKTrainModelleri.swift", '        let isabet: Int\n        let iska: Int\n', '        let isabet: Int\n'),
+    ('P16-T9-piyasa-bekleyen-yok', T + "SKTrainModelleri.swift", '        let bekleyen: Int\n', ''),
+    ('P16-T10-sonItki-yol-zorunlu', T + "SKTrainModelleri.swift", '    let yol: SKTrainItkiYolu?\n    let cagri: Bool\n', '    let yol: SKTrainItkiYolu\n    let cagri: Bool\n'),
+    ('P16-T10-govde-tamsayi', T + "SKTrainModelleri.swift", '    let hacimKati: Double\n    let govdeYuzdesi: Double\n', '    let hacimKati: Double\n    let govdeYuzdesi: Int\n'),
+    ('P16-T10-kayit-okunmaz', T + "SKTrainModelleri.swift", '        kayitBekleniyor = try c.decode(Bool.self, forKey: .kayitBekleniyor)', '        kayitBekleniyor = false'),
+    ('P16-T10-kazandi-zorunlu', T + "SKTrainModelleri.swift", '        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)', '        kazandi = try c.decode(Bool.self, forKey: .kazandi)'),
+    ('P16-T10-yolKisa-uydurulur', T + "SKTrainModelleri.swift", '        case .DOGRUDAN: return "sk.train.p16.yolKisa.DOGRUDAN"', '        case .DOGRUDAN: return "sk.train.p16.yol.DOGRUDAN"'),
+    ('P16-T10-istek-sizma', T + "SKTrainModelleri.swift", 'return ["yol": .metin(yol.rawValue)]', 'return ["yol": .metin(yol.rawValue), "yon": .sayi(1)]'),
 ]
 
 
