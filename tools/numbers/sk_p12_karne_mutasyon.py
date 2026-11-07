@@ -30,6 +30,7 @@ EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 IL = "CryptoHighway/SK/Train/SKTrainIlerleme.swift"
 MO = "CryptoHighway/SK/Train/SKTrainModelleri.swift"
 FX = "CryptoHighway/SK/Train/SKP12GenislikFiksturu.swift"
+DK = "CryptoHighway/SK/Train/SKDersKarti.swift"
 
 MUTANTLAR = [
     # ── açık tur n + 1 · satır sınırı · üst sınır ──
@@ -85,6 +86,10 @@ MUTANTLAR = [
     ("M37 DTO bir alanı taşımaz (hwVoid)", MO, '("hwIzleniyor", hwIzleniyor), ("hwVoid", hwVoid), ', '("hwIzleniyor", hwIzleniyor), '),
     ("M38 alt kümede ELLE satırları «—» (hwN yok kuralı)", K12, "guard n.map({ $0 > 0 }) ?? [bitti, izleniyor ?? 0, void ?? 0].contains(where: { $0 > 0 }) else { return bos }",
      "guard n.map({ $0 > 0 }) ?? false else { return bos }"),
+    # ── ders kartı «MIRROR IN» (S-P12-3) ──
+    ("M40 kart satırı ders kimliğinden", DK, 'guard kart.aynaYeri == "ilerleme" else { return nil }', 'guard kart.id == "P12" else { return nil }'),
+    ("M41 kart satırı çizilmez", DK, "if let a = Self.aynaYeriSatiri(kart) {", "if let a = Self.aynaYeriSatiri(kart), false {"),
+    ("M42 kart değeri iOS'ta doğan söz", DK, 'AppLocale.t("sk.train.kart.aynaYeri.deger", value: "TRAIN › PROGRESS")', '"TRAIN › PROGRESS"'),
     ("M39 375 fikstürü elle değişir", FX, "enum SKP12GenislikFiksturu {", "enum SKP12GenislikFiksturu { // elle"),
 ]
 

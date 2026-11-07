@@ -3,7 +3,7 @@
 //  CryptoHighway · Satoshi's Keyboard · I-P12b 375 pt ölçümünün fikstürü (YALNIZ DEBUG)
 //
 //  ÜRETİLDİ — elle düzenlenmez: `python3 tools/numbers/sk_p12_375_fikstur_uret.py`. Kaynak Server çıktısı
-//  (`sk_p12_karne_fikstur.json` › izleniyorVoid · hepsiKazanc · elleHepsi · void2 · bos · acikGorunur; Server `p12Karne` +
+//  (`sk_p12_karne_fikstur.json` › izleniyorVoid · hepsiKazanc · elleHepsi · void2 · bos · acikGorunur · kart; Server `p12Karne` + `dersKarti` +
 //  `tpSlGorunurDurum`, gerçek BTCUSDT vektörü); `sk_p12_karne_guard` bayt bayt eşitliği ölçer. Oyuncu yolu bu dosyayı görmez.
 //
 
@@ -15,5 +15,7 @@ enum SKP12GenislikFiksturu {
     static let karneSuren = #"{"brutP1x":23728,"cumle":null,"h":0,"hl":472093.6666666667,"hlBitti":0,"hlIzleniyor":0,"hlN":0,"hlSl":0,"hlVoid":0,"hw":1480551.6666666667,"hwBitti":0,"hwIzleniyor":0,"hwN":0,"hwTp":0,"hwVoid":0,"izleniyor":0,"kalan":4,"l":3,"n":6,"netP1x":376,"oran":0.3188633516110549,"sonTur":null,"turlar":[{"i":1,"netP1x":9833,"res":"TP","sonra":null,"sonraMs":null,"sureS":702.949},{"i":2,"netP1x":9833,"res":"TP","sonra":null,"sonraMs":null,"sureS":702.949},{"i":3,"netP1x":10721,"res":"TP","sonra":null,"sonraMs":null,"sureS":3035.757},{"i":4,"netP1x":-10005,"res":"SL","sonra":null,"sonraMs":null,"sureS":1073.007},{"i":5,"netP1x":-10003,"res":"SL","sonra":null,"sonraMs":null,"sureS":171.637},{"i":6,"netP1x":-10003,"res":"SL","sonra":null,"sonraMs":null,"sureS":171.637}],"ucretP1x":23352,"void":2,"w":3}"#
     static let karneBos = #"{"brutP1x":0,"cumle":null,"h":0,"hl":null,"hlBitti":0,"hlIzleniyor":0,"hlN":0,"hlSl":0,"hlVoid":0,"hw":null,"hwBitti":0,"hwIzleniyor":0,"hwN":0,"hwTp":0,"hwVoid":0,"izleniyor":0,"kalan":10,"l":0,"n":0,"netP1x":0,"oran":null,"sonTur":null,"turlar":[],"ucretP1x":0,"void":0,"w":0}"#
     static let acikGorunur = #"{"atr":160.23830817414046,"baslangic":null,"bitisMs":null,"canli":null,"ders":"P12","faz":"pozisyon","giris":77455.77,"girisMs":1793750400999,"iv":null,"iz":null,"kapatIstegiMs":null,"pencereBitisMs":null,"plan":{"basaBas":{"d":155.0666066066066,"p":0.20020020020020018,"x":0.9677249365244579},"hedefNetP1x":5246,"rrBrut":2,"rrNet":0.5246033347012635,"stopNetP1x":-10000},"sembol":"BTCUSDT","sl":77295.53169182586,"tp":77776.24661634829,"ucretOrani":null,"yon":"LONG"}"#
+    static let kartEn = #"{"adim":null,"aynaYeri":"ilerleme","baslik":"Loss mirror","bitis":null,"bolge":null,"id":"P12","itki":null,"kalip":"tp-sl-tur","kaynakIzleri":["AT5HM347","BK69CW0G","EP6642J8","FKFSJ7D8","MAVJMJWV","UCT88WB1"],"kosul":null,"mumSecimi":null,"okuma":null,"oyuncuDurumu":"acik","sunucuAcar":false,"sure":{"aralik":"15m","tur":10},"tahmin":null,"tur":"KARAR","turSuresi":null,"vaat":"Ten rounds. See how long you hold each side.","yayma":null,"yeniSeferAcilis":null,"yol":null}"#
+    static let kartTr = #"{"adim":null,"aynaYeri":"ilerleme","baslik":"Kayıp aynası","bitis":null,"bolge":null,"id":"P12","itki":null,"kalip":"tp-sl-tur","kaynakIzleri":["AT5HM347","BK69CW0G","EP6642J8","FKFSJ7D8","MAVJMJWV","UCT88WB1"],"kosul":null,"mumSecimi":null,"okuma":null,"oyuncuDurumu":"acik","sunucuAcar":false,"sure":{"aralik":"15m","tur":10},"tahmin":null,"tur":"KARAR","turSuresi":null,"vaat":"On tur. İki tarafı ne kadar tuttuğunu gör.","yayma":null,"yeniSeferAcilis":null,"yol":null}"#
 }
 #endif

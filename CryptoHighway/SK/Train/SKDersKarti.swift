@@ -55,6 +55,11 @@ struct SKDersKarti: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
             }
+            // S-P12-3 (P12-PLAN §4 S4 · pilot kare 1 `dl`): dersin sonucu kartın dışında da okunuyorsa o yer — Server'ın
+            // `aynaYeri`'nden (ders kimliğinden DEĞİL); yalnız `'ilerleme'` iken «MIRROR IN · TRAIN › PROGRESS».
+            if let a = Self.aynaYeriSatiri(kart) {
+                SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlMetin)
+            }
             // I-P09c d2: rozet (AÇIK · BİTTİ) varken tuş KENDİ satırında — `.fixedSize` mini/393'te 13–20 pt taşıyordu; metin
             // kısalmaz, yerleşim açılır. Tanınmayan kalıpta tuş tam genişlik, sözü «uygulamayı güncelle», kapalı.
             if let durum = durumRozeti {
@@ -110,6 +115,14 @@ struct SKDersKarti: View {
     ///  · Bölge kalıbı (`bolge`, P04 · S-P04k): `5M CANDLES · MAX 3 ZONES` / `5DK MUM · EN ÇOK 3 BÖLGE` — Server
     ///    `train:kart.bolge_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman `enCok`). Mum × tur yok → «1 ROUND» basılmaz.
     ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
+    /// Kartın «sonuç başka yerde» satırı (S-P12-3): Server `aynaYeri == "ilerleme"` → `sk.train.kart.aynaYeri` + `.deger`
+    /// (P12 «MIRROR IN · TRAIN › PROGRESS» / «AYNA · TRAIN › İLERLEME»); başka değer ya da alan yoksa satır yok.
+    static func aynaYeriSatiri(_ kart: SKTrainDersKartiDTO) -> (etiket: String, deger: String)? {
+        guard kart.aynaYeri == "ilerleme" else { return nil }
+        return (AppLocale.t("sk.train.kart.aynaYeri", value: "MIRROR IN"),
+                AppLocale.t("sk.train.kart.aynaYeri.deger", value: "TRAIN › PROGRESS"))
+    }
+
     static func sureMetni(_ kart: SKTrainDersKartiDTO) -> String? {
         // S-P08 · §4 S2 (P08): sefer koşulla biter — mum/tur yok, «— CANDLES» basılmaz; tanınmayan `bitis` satırsız.
         if let b = kart.bitis {

@@ -1,5 +1,75 @@
 {
- "sunucu": "Server 1e22c915 · tpSlEki.karne (kalip.kayit.ts → p12Karne + p12Cumleleri) · vektör tests/sk/train/vektorler/p12.json (gerçek BTCUSDT)",
+ "kart": {
+  "en": {
+   "id": "P12",
+   "baslik": "Loss mirror",
+   "vaat": "Ten rounds. See how long you hold each side.",
+   "kalip": "tp-sl-tur",
+   "tur": "KARAR",
+   "yol": null,
+   "sure": {
+    "aralik": "15m",
+    "tur": 10
+   },
+   "yayma": null,
+   "turSuresi": null,
+   "bitis": null,
+   "okuma": null,
+   "bolge": null,
+   "tahmin": null,
+   "mumSecimi": null,
+   "adim": null,
+   "itki": null,
+   "aynaYeri": "ilerleme",
+   "kaynakIzleri": [
+    "AT5HM347",
+    "BK69CW0G",
+    "EP6642J8",
+    "FKFSJ7D8",
+    "MAVJMJWV",
+    "UCT88WB1"
+   ],
+   "oyuncuDurumu": "acik",
+   "kosul": null,
+   "sunucuAcar": false,
+   "yeniSeferAcilis": null
+  },
+  "tr": {
+   "id": "P12",
+   "baslik": "Kayıp aynası",
+   "vaat": "On tur. İki tarafı ne kadar tuttuğunu gör.",
+   "kalip": "tp-sl-tur",
+   "tur": "KARAR",
+   "yol": null,
+   "sure": {
+    "aralik": "15m",
+    "tur": 10
+   },
+   "yayma": null,
+   "turSuresi": null,
+   "bitis": null,
+   "okuma": null,
+   "bolge": null,
+   "tahmin": null,
+   "mumSecimi": null,
+   "adim": null,
+   "itki": null,
+   "aynaYeri": "ilerleme",
+   "kaynakIzleri": [
+    "AT5HM347",
+    "BK69CW0G",
+    "EP6642J8",
+    "FKFSJ7D8",
+    "MAVJMJWV",
+    "UCT88WB1"
+   ],
+   "oyuncuDurumu": "acik",
+   "kosul": null,
+   "sunucuAcar": false,
+   "yeniSeferAcilis": null
+  }
+ },
+ "sunucu": "Server 26248b2c · tpSlEki.karne (kalip.kayit.ts → p12Karne + p12Cumleleri) · vektör tests/sk/train/vektorler/p12.json (gerçek BTCUSDT)",
  "acikGorunur": {
   "ders": "P12",
   "faz": "pozisyon",

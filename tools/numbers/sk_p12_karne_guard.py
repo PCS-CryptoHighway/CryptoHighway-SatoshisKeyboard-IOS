@@ -420,6 +420,21 @@ def kablo(yasa: dict[str, list[str]], k12: str, kok: Path | None) -> None:
         beklenen = None
     if beklenen is not None and oku(FIKSTUR_SWIFT, yasa) != beklenen:
         yasa["K"].append("SKP12GenislikFiksturu Server çıktısından (`sk_p12_karne_fikstur.json`) üretilmiş hâliyle aynı değil (elle düzenleme)")
+    # Ders kartı «MIRROR IN · TRAIN › PROGRESS» (S-P12-3): satır Server'ın `aynaYeri`'nden (ders kimliğinden DEĞİL), yalnız
+    # `'ilerleme'` iken; iki söz Server kataloğundan; kart gövdesi satırı tek fonksiyondan çizer; fikstürün kartı Server'ın.
+    dk = yorumsuz(oku(TRAIN / "SKDersKarti.swift", yasa))
+    fn = re.search(r"static func aynaYeriSatiri\(_ kart: SKTrainDersKartiDTO\) -> \(etiket: String, deger: String\)\? \{(.*?)\n    \}", dk, re.S)
+    fs = fn.group(1) if fn else ""
+    if 'guard kart.aynaYeri == "ilerleme" else { return nil }' not in fs or '"sk.train.kart.aynaYeri"' not in fs \
+            or '"sk.train.kart.aynaYeri.deger"' not in fs or re.search(r"kart\.id|\"P12\"", fs):
+        yasa["K"].append("SKDersKarti.aynaYeriSatiri `aynaYeri == \"ilerleme\"` + iki katalog sözüyle değil (ya da ders kimliğine bakıyor)")
+    if "if let a = Self.aynaYeriSatiri(kart) {\n                SKKotasyonSatiri(etiket: a.etiket, deger: a.deger, degerRengi: .rdlMetin)" not in dk:
+        yasa["K"].append("ders kartı gövdesi «MIRROR IN» satırını `aynaYeriSatiri`ndan çizmiyor")
+    fk = json.loads(FIKSTUR.read_text(encoding="utf-8")).get("kart", {})
+    if [fk.get("en", {}).get("aynaYeri"), fk.get("tr", {}).get("aynaYeri")] != ["ilerleme", "ilerleme"]:
+        yasa["K"].append("fikstürün P12 kartı (Server `dersKarti`) `aynaYeri: 'ilerleme'` taşımıyor")
+    if 'p.append(P(ad: "dersKarti", kap: .oynatici, gorunum: AnyView(SKDersKarti(kart: kart) {})))' not in oku(OLCUM, yasa):
+        yasa["K"].append("375 ölçümü ders kartını (gerçek bileşen) ölçmüyor")
     ac = yorumsuz(oku(UYG / "Coordinators/AppCoordinator.swift", yasa))
     if "if SKP12GenislikOlcumu.acik {" not in ac or "UIHostingController(rootView: SKP12GenislikOlcumu())" not in ac:
         yasa["K"].append("375 ölçüm kökü `-sk_p12_375` AppCoordinator'da oturumsuz değil")
@@ -445,7 +460,7 @@ def kablo(yasa: dict[str, list[str]], k12: str, kok: Path | None) -> None:
 
 def sozluk(yasa: dict[str, list[str]], k12: str, kok: Path | None) -> int:
     en, tr = strings(STRINGS["en"]), strings(STRINGS["tr"])
-    anahtarlar = set(re.findall(r'"(sk\.train\.[A-Za-z0-9.]+)"', k12))
+    anahtarlar = set(re.findall(r'"(sk\.train\.[A-Za-z0-9.]+)"', k12)) | {"sk.train.kart.aynaYeri", "sk.train.kart.aynaYeri.deger"}
     if set(re.findall(r'\bsoz\.cogul\(\s*"(sk\.train\.[A-Za-z0-9.]+)"', k12)) != {"sk.train.p12.turSayisi", "sk.train.p12.kalan"}:
         yasa["S"].append("karnenin çoğul okunan anahtar kümesi [p12.turSayisi, p12.kalan] değil")
     for a in sorted(anahtarlar - set(COGULLAR)):
@@ -506,6 +521,8 @@ def sunucu(yasa: dict[str, list[str]], kok: Path | None) -> None:
         yasa["R"].append("ilerleme `kayipAynasi` son biten P12 seferinin karnesinden değil (K9)")
     if "if (s.izleniyor) out.push(satir('train:p12.cumle.izleniyor', { p1: sayi(s.izleniyor) }));" not in oku(kok / "src/features/sk-train/sonuc.cumlesi.ts", yasa):
         yasa["R"].append("p12Cumleleri izleniyor satırı `train:p12.cumle.izleniyor {p1}` katalog çoğulu değil")
+    if not re.search(r"kartAynaYeri", kr) or "aynaYeri: z.enum(['ilerleme']).nullable().optional()," not in oku(kok / "src/features/sk-train/train.schema.ts", yasa):
+        yasa["R"].append("Server kart `aynaYeri` (`'ilerleme'` | null, opsiyonel) sözleşmesi bulunamadı")
     if "kapatIstegiMs" not in tp:
         yasa["R"].append("tpSlGorunurDurum `kapatIstegiMs` taşımıyor")
 
@@ -536,7 +553,7 @@ def main() -> int:
         return 1
     print(f"✅ sk_p12_karne: D swiftc {vaka} vaka (pilot kâhini EN {len(DURUMLAR)} durum · TR elle {sum(map(len, TR_ELLE.values()))} · "
           f"katalog çoğulu n = 1 / > 1 · bozuk alan · n + 1 · üst sınır) · K kablo + istisnalar + tek bileşen + çoğul kümesi · "
-          f"S {n} anahtar · R Server S-P12-2 · PROGRESS alt kümesi = karne · 375 fikstürü")
+          f"S {n} anahtar · R Server S-P12-2 · PROGRESS alt kümesi = karne · 375 fikstürü · kart «MIRROR IN» satırı")
     return 0
 
 

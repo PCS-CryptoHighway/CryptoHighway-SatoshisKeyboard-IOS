@@ -10,6 +10,6 @@ GECICI="$SUNUCU/tests/sk/zz-sk-p12-karne-fikstur-gecici.test.ts"
 trap 'rm -f "$GECICI"' EXIT
 cp "$BURASI/sk_p12_karne_fikstur_uret.test.ts" "$GECICI"
 ( cd "$SUNUCU" && SK_P12_CIKTI="$BURASI/sk_p12_karne_fikstur.json" SK_P12_SUNUCU="$(git rev-parse --short=8 HEAD)" \
-    node ./node_modules/jest/bin/jest.js --rootDir . --config '{"preset":"ts-jest","testEnvironment":"node","testMatch":["**/zz-sk-p12-karne-fikstur-gecici.test.ts"]}' \
+    node ./node_modules/jest/bin/jest.js --rootDir . --forceExit --config '{"preset":"ts-jest","testEnvironment":"node","testMatch":["**/zz-sk-p12-karne-fikstur-gecici.test.ts"]}' \
     tests/sk/zz-sk-p12-karne-fikstur-gecici.test.ts )
 echo "yazıldı: $BURASI/sk_p12_karne_fikstur.json"

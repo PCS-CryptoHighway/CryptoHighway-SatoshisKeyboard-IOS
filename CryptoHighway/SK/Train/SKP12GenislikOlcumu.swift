@@ -62,6 +62,11 @@ struct SKP12GenislikOlcumu: View {
             p.append(P(ad: "karneBos", kap: .kart, gorunum: AnyView(
                 SKP12Karnesi(karne: k, hedef: 10, seferAcik: true, bitenTur: 0, ucretOrani: 0.001, sabitSimdiMs: 0))))
         }
+        // Ders kartı (S-P12-3): Server'ın kendi kartı (`dersKarti`, uygulamanın dili), «MIRROR IN · TRAIN › PROGRESS» satırıyla.
+        let kartJs = AppLocale.paraDili == .tr ? SKP12GenislikFiksturu.kartTr : SKP12GenislikFiksturu.kartEn
+        if let kart = try? JSONDecoder().decode(SKTrainDersKartiDTO.self, from: Data(kartJs.utf8)) {
+            p.append(P(ad: "dersKarti", kap: .oynatici, gorunum: AnyView(SKDersKarti(kart: kart) {})))
+        }
         return p
     }
 

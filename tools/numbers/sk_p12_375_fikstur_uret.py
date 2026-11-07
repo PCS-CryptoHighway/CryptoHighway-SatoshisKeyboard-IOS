@@ -8,6 +8,7 @@ Kaynak Server'ın kendi çıktısı (elle yazılmış veri yok; P11 `sk_p11_375_
       hepsiKazanc (en uzun tutma süresi «1:26:09» + kayıp tarafı «—») · elleHepsi (on ELLE satırı) ·
       void2 (süren sefer: açık tur 7. satır + alt satır «n rounds left … VOID: 2» + bekleme) · bos (her hücre «—»)
   · açık turun görünür durumu ← tools/numbers/sk_p12_karne_fikstur.json › acikGorunur (`tpSlGorunurDurum`)
+  · ders kartı EN/TR ← tools/numbers/sk_p12_karne_fikstur.json › kart (Server `dersKarti`, S-P12-3 `aynaYeri`)
 `sk_p12_karne_guard` gömülü dizelerin bu kaynakla bayt bayt aynı olduğunu ölçer. Nöbet DEĞİLDİR.
 """
 import json
@@ -26,6 +27,8 @@ def kaynaklar() -> dict[str, str]:
     d = lambda x: json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     out = {ad: d(karne[k]) for ad, k in PARCALAR}
     out["acikGorunur"] = d(f["acikGorunur"])
+    out["kartEn"] = d(f["kart"]["en"])
+    out["kartTr"] = d(f["kart"]["tr"])
     return out
 
 
@@ -36,7 +39,7 @@ def swift() -> str:
 //  CryptoHighway · Satoshi's Keyboard · I-P12b 375 pt ölçümünün fikstürü (YALNIZ DEBUG)
 //
 //  ÜRETİLDİ — elle düzenlenmez: `python3 tools/numbers/sk_p12_375_fikstur_uret.py`. Kaynak Server çıktısı
-//  (`sk_p12_karne_fikstur.json` › izleniyorVoid · hepsiKazanc · elleHepsi · void2 · bos · acikGorunur; Server `p12Karne` +
+//  (`sk_p12_karne_fikstur.json` › izleniyorVoid · hepsiKazanc · elleHepsi · void2 · bos · acikGorunur · kart; Server `p12Karne` + `dersKarti` +
 //  `tpSlGorunurDurum`, gerçek BTCUSDT vektörü); `sk_p12_karne_guard` bayt bayt eşitliği ölçer. Oyuncu yolu bu dosyayı görmez.
 //
 

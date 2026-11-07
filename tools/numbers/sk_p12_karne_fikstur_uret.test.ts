@@ -4,7 +4,7 @@
 // `req` anında ŞİMDİ KAPAT → kanıt → KAPANDI) gerçek BTCUSDT vektöründen (tests/sk/train/vektorler/p12.json; beş defter).
 // Elle turların izlemesi motorun kendisiyle: `izlemeIsle` (kayıtlı kanıt → TP/SL) · çözülmeden bırakılırsa `sonra` null
 // (izleniyor) · `izlemeVoidEt` (kanıt alınamadı → VOID, vektörün `sinirlar.izlemeVoid` vakası). Sentetik izleme yok.
-// Açık turun görünür durumu `tpSlGorunurDurum` (P12 `girisMs` · `kapatIstegiMs`).
+// Açık turun görünür durumu `tpSlGorunurDurum` (P12 `girisMs` · `kapatIstegiMs`). Ders kartı `dersKarti` (S-P12-3 `aynaYeri`).
 // Koşum: `sk_p12_karne_fikstur_uret.sh` bu dosyayı Server `tests/sk/`e geçici kopyalar, DB'siz jest ile koşar ve siler.
 import fs from 'fs';
 import path from 'path';
@@ -12,6 +12,8 @@ import type { Mum } from '../../src/features/market/klines.service';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { BellekTurMotoru, type BellekTur, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
+import { trainIcerigiOku } from '../../src/features/sk-train/icerik.yukleyici';
+import { dersKarti, kalipSuresi } from '../../src/features/sk-train/ilerleme.service';
 import { aggTradeOrnegi, ornekMi, tpSlGorunurDurum, tpSlKalibi, type P12Karari, type TpSlDurumu } from '../../src/features/sk-train/kalip/tp-sl-tur';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,7 +89,11 @@ it('P12 karne fikstürü', () => {
   const t0 = V.turlar[0];
   const ac = tpSlKalibi.ac(S, karari(t0), { sembol: 'BTCUSDT', fiyat: t0.giris.fiyat, zamanMs: t0.giris.zamanMs });
   const acikGorunur = tpSlGorunurDurum(S, ac.durumVerisi as TpSlDurumu, karari(t0), null, true);
+  // Ders kartı (S-P12-3 `aynaYeri`): Server'ın kendi kart üreticisi, iki dil, oyuncu durumu `acik` (kart satırları ölçümü).
+  const p12 = trainIcerigiOku().dersler.get('P12')!;
+  const kart = { en: dersKarti(p12, 'en', 'acik', null, kalipSuresi(p12)), tr: dersKarti(p12, 'tr', 'acik', null, kalipSuresi(p12)) };
   const out = {
+    kart,
     sunucu: `Server ${process.env.SK_P12_SUNUCU ?? '?'} · tpSlEki.karne (kalip.kayit.ts → p12Karne + p12Cumleleri) · vektör tests/sk/train/vektorler/p12.json (gerçek BTCUSDT)`,
     acikGorunur,
     durumlar: [
@@ -115,5 +121,6 @@ it('P12 karne fikstürü', () => {
   expect([k.ara.cumle, k.karisik.cumle.length > 0, 'puan' in k.karisik, acikGorunur.kapatIstegiMs]).toEqual([null, true, false, null]);
   expect([k.hepsiKazanc.oran, k.hepsiKayip.oran, k.elleYok.h, k.izleniyor.izleniyor, k.izleniyorVoid.hwVoid + k.izleniyorVoid.hlVoid, k.izleniyor1.izleniyor]).toEqual([null, null, 0, k.izleniyor.h, 1, 1]);
   expect([k.izleniyor, k.izleniyor1].every((x: H) => x.cumle.some((c: H) => c.anahtar === 'train:p12.cumle.izleniyor'))).toBe(true);
+  expect([kart.en?.aynaYeri, kart.tr?.aynaYeri]).toEqual(['ilerleme', 'ilerleme']);
   fs.writeFileSync(process.env.SK_P12_CIKTI!, JSON.stringify(out, null, 1));
 });
