@@ -20,8 +20,9 @@
 //
 //  ═══ DİL SINIFI ═══════════════════════════════════════════════════════════
 //  · `tally.mantra` DOKTRİN DAMGASIDIR — TR tablosunda da EN kalır ([K]).
-//  · Nişan adları ve lore'ları KAZANILMIŞ ADDIR — iki dilde de EN ([K],
-//    başarım adı kuralıyla aynı sınıf: AchievementsViewModel künyesi).
+//  · Nişan adları KAZANILMIŞ ADDIR — iki dilde de EN ([K], başarım adı
+//    kuralıyla aynı sınıf: AchievementsViewModel künyesi). Lore gövdesi
+//    TR'de çevrilir (KARAR 132 e, X39).
 //  · Kanonik adlar (OMEGATSU · LFA) [K]; betimleyici metin çevrilir.
 //  · Fiyat / satın alma / geri sayım / "son şans" / sakinleştirme dili bu
 //    tabloda SIFIRDIR — nöbet Y5 · Y6 · Y12 tarar.

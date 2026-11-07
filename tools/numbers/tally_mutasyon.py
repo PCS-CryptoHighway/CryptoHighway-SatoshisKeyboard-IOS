@@ -158,6 +158,12 @@ def m15(g):  # Y9 · enYedek EN tablosundan ayrışır
 def m16(g):  # Y9 · TR açıklama EN kopyası (çevrilmemiş)
     degistir(g, TR, '"tally.sigil.the-shelf.desc" = "Yüz. Her relic burada saymaya başlar.";', '"tally.sigil.the-shelf.desc" = "A hundred. Relics start to count here.";')
 
+def m40(g):  # Y9 · TR lore EN kopyasına döner (KARAR 132 e, X39)
+    degistir(g, TR, '"tally.sigil.the-long-wall.lore" = "Altı yüz çizgi. Duvar artık odadan uzun.";', '"tally.sigil.the-long-wall.lore" = "Six hundred strokes. The wall is longer than the room now.";')
+
+def m41(g):  # Y9 · TR nişan adı çevrilir ([K] kalır)
+    degistir(g, TR, '"tally.sigil.the-long-wall.name" = "THE LONG WALL";', '"tally.sigil.the-long-wall.name" = "UZUN DUVAR";')
+
 def m17(g):  # Y10 · 44pt kaybolur
     degistir(g, SERIT, ".frame(minHeight: 44)", ".frame(minHeight: 28)")
 
@@ -174,8 +180,9 @@ def m21(g):  # Y12 · nişan metnine para ödülü (JSON + EN + TR + yedek — a
     eski = "One thousand. The line ends here. The count does not."
     yeni = "One thousand. The line ends here. +500 GOLD."
     v = json_oku(g); v["sigiller"][7]["lore_EN"] = yeni; json_yaz(g, v)
-    for rel in (EN, TR, METIN):
+    for rel in (EN, METIN):  # X39: TR lore çevrili (KARAR 132 e) — EN kopyası değil
         degistir(g, rel, eski, yeni)
+    degistir(g, TR, "Bin. Hat burada biter. Sayım bitmez.", "Bin. Hat burada biter. +500 GOLD.")
 
 def m22(g):  # Y13 · Gold sayacı BAGLI (JSON + Swift — ayna korunur)
     v = json_oku(g)
@@ -291,6 +298,8 @@ ADIMLAR = [
     ("M37", "TR çoğul EN kopyası", "Y17", m37, "KIRMIZI"),
     ("M38", "defter satırı tabloda yok", "Y17", m38, "KIRMIZI"),
     ("M39", "çoğul kapısı seçili dilin tablosunu okumaz", "Y17", m39, "KIRMIZI"),
+    ("M40", "TR lore EN kopyasına döner (KARAR 132 e)", "Y9", m40, "KIRMIZI"),
+    ("M41", "TR nişan adı çevrilir ([K])", "Y9", m41, "KIRMIZI"),
     ("K1", "yorumda yasak sözcükler", "—", k1, "YESIL"),
     ("K2", "meşru TR yeniden yazım", "—", k2, "YESIL"),
     ("K3", "çekirdekte boşluk/yorum", "—", k3, "YESIL"),

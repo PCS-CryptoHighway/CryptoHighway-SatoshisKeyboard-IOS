@@ -2,8 +2,8 @@
    Tek hat, sekiz düğüm, sıfır fiyat. Kazandığınla beslenir, satın aldığınla asla.
    ⚠ AYRI TABLO — Localizable.strings iki dilde de başka hatların elinde
      (Kanit.strings emsali). Gerekçe `TallyMetin.swift` künyesinde.
-   ⚠ `tally.mantra` ve `tally.sigil.*.name` / `tally.sigil.*.lore` DOKTRİN
-     DAMGASI / KAZANILMIŞ ADDIR — TR tablosunda da EN kalır ([K]).
+   ⚠ `tally.mantra` ve `tally.sigil.*.name` DOKTRİN DAMGASI / KAZANILMIŞ ADDIR —
+     TR tablosunda da EN kalır ([K]). `tally.sigil.*.lore` TR'de çevrilir (KARAR 132 e).
    ⚠ Sayılar METİNDE DEĞİL KODDA: `%d` yer tutucuları `TallyHatti` ve
      `IdentityAppearanceSlot.ustaEsik`ten dolar. Buraya eşik YAZILMAZ.
    ⚠ Fiyat / satın alma / geri sayım / "son şans" / sakinleştirme dili YOK —

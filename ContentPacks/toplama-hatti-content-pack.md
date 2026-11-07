@@ -95,9 +95,9 @@ Dedupe: `tally:<userId>:<family>:<subject>` — KONU başına bir satır (eşik 
 itemCode · hat). Zincirde konu OLAY değil EŞİKTİR; aynı Omegatsu iki kez
 sayılamaz çünkü eşik bir kez geçilir. `season:` boru hattı kullanılmaz (Y11).
 
-### 1.4 Sekiz düğüm, sekiz nişan (ad + lore [K] · açıklama çevrilir)
+### 1.4 Sekiz düğüm, sekiz nişan (ad [K] · lore ve açıklama çevrilir — lore TR'si KARAR 132 e / X39, yalnız `tr.lproj/Tally.strings`te)
 
-| # | eşik | nişan (EN, [K]) | lore (EN, [K]) | açıklama EN | açıklama TR | glif |
+| # | eşik | nişan (EN, [K]) | lore (EN; TR tabloda) | açıklama EN | açıklama TR | glif |
 |---|---|---|---|---|---|---|
 | 1 | 10 | **ONE STROKE** | One stroke on the wall. Nobody saw it. The wall did. | The first finished chain. Ten on the tally. | İlk tamamlanan zincir. Çeteleye on. | `line.diagonal` |
 | 2 | 30 | **THE GATE** | Four strokes and a bar across them. The first shape a count makes. | Ten chains. The tally makes its first shape. | On zincir. Çetele ilk şeklini alır. | `number` |
@@ -255,7 +255,7 @@ orada). Çalışan Swift sınavını (`xcrun swiftc`) DERLER ve KOŞTURUR.
 | Y5 / Y6 | sahte aciliyet · sakinleştirme sözlükleri (EN+TR) sıfır |
 | Y7 HAREKET | `ÖLÇÜM BORCU` + animasyon sembolü yasak; ham `withAnimation(` koşulsuz yasak |
 | Y8 LFA DONUK | LFA sembolleri ve jestler yok; çekirdek SwiftUI import etmez |
-| Y9 PARİTE | EN≡TR küme; [K] eşit; `.desc` çevrili; `enYedek` ≡ EN; JSON ad/lore ≡ EN |
+| Y9 PARİTE | EN≡TR küme; [K] (mantra · ad) eşit; `.desc` ve `.lore` çevrili; `enYedek` ≡ EN; JSON ad/lore ≡ EN |
 | Y10 ERİŞİM | Button · minHeight 44 · contentShape · label · hint; hat tek a11y öğesi; `normalize(44)` yasak |
 | Y11 KASA | ham alan (`longestChainCount` · `gildedAt` · `acquisition` · `userItems`) ve cihaz deposu yok; `TallyDefteri` + `tutarliMi`; dedupe `tally:` — `season:` yasak |
 | Y12 KOZMETİK | `odul_turu=kozmetik` · `item_satiri=false`; nişan metninde gold/p1x/elmas/gem/scroll yok |

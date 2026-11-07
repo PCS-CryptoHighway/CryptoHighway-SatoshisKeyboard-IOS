@@ -1,3 +1,10 @@
+## 2026-11-07 · iOS sk-x39 — X39: Tally nişan lore'u TR (KARAR 132 e · dilim L-3), ek391 «longer» istisnası kalktı · dal `sk-x39` (sk 2a9a72b2) · orkestra 938ef051
+
+- **Kaynak:** EN `en.lproj/Tally.strings` + `ContentPacks/toplama-hatti/toplama-hatti-icerik.json` `lore_EN` (tek kaynak iOS; Server'da Tally lore yok — KARAR-NOTU-K-KAPSAM §L L-S0). Pilot: `toplama-hatti-content-pack.md` §1.4 (lore EN [K] diye yazılmıştı). KARAR 132 (e): `.lore` TR olur, `.name` [K] kalır → L-3 iOS'ta hiç inmemişti (RN DURUM 10-24 ölçümü).
+- **TR:** 8 lore cümlesi tablonun kendi sözleriyle (duvar · sayım · hat · yaldız · kuşanılı). Nöbet ilk yazımı yakaladı: «çentik» Y15 (notch mekaniği) → «çizgi», «acele» Y5 → «hızlandırılmadı». 8 satır `tally_onaysiz_tr.txt`te → **TR onayı** (liste `side-session-notes/…938ef051…/X39-TALLY-LORE-TR.md`).
+- **Nöbet:** `tally_icerik_guard` Y9 [K] = mantra + `.name`; `.lore` artık `.desc` gibi «çevrilmiş olmalı». Mutasyon 42 → **44/44** (M40 TR lore EN kopyasına döner · M41 TR ad çevrilir; M21 TR çapası yeni bayta). `ek_391_guard` `Y9_EN_SOZU` (longer) istisnası kalktı; mutasyon **40/40**.
+- **Açık:** RN `ilerleme/dil/tr.json` 8 lore satırı EN (RN aynası iOS inince).
+
 ## 2026-11-07 · iOS sk-x36 — X36: ek nöbeti Y9 aynası (yapışık TR ek) + Onay 238 p02.nedir çapası · dal `sk-x36` (sk d136273c) · Server a48474ef/1cc78ee2 · orkestra 938ef051
 
 - **Bayt:** `train.icerik.tr.json` `train.ders.p02.nedir` iOS'ta zaten Server a48474ef ile birebir (I-X32 aynası). Eksik olan nöbetti.

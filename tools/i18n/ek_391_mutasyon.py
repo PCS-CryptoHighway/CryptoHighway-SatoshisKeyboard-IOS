@@ -228,7 +228,7 @@ def main() -> int:
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
         ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
         ("C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7)", lambda k: enjekte(k, hedef, " {{tier}} pass.tier Highway Pass · Premium Pass"), False, ()),
-        ("C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» · EN «longer» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi)", lambda k: enjekte(k, hedef, " stop olmadan bonusu Ticker longer"), False, ()),
+        ("C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi)", lambda k: enjekte(k, hedef, " stop olmadan bonusu Ticker"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)

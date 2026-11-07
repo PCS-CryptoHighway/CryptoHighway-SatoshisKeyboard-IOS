@@ -39,5 +39,5 @@ K0 bozulmamış kopya: ✅
 ✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
 ✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
 ✓ C7 yer tutucu «{{tier}}» · anahtar «pass.tier» · özel ad «Highway Pass · Premium Pass» ✅ (Y7) → ✅
-✓ C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» · EN «longer» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi) → ✅
+✓ C8 «stop olmadan» · TR sözü «bonusu» · başka söz «Ticker» ✅ (Y9; kesmeli «Stop'u» Y3'ün işi) → ✅
 SONUÇ 40/40 · K0 ✅

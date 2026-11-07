@@ -59,8 +59,9 @@ Denetlediği yüzey:
  Y8  LFA DONUK   Tally dosyaları LFA mekaniği okumaz ve JEST kurmaz;
                  çekirdek SwiftUI import etmez.
  Y9  PARİTE      EN ≡ TR anahtar kümesi; [K] anahtarlar (`tally.mantra` ·
-                 `tally.sigil.*.name|lore`) iki dilde AYNI; `.desc` TR'de
-                 ÇEVRİLMİŞ (EN kopyası değil); `TallyMetin.enYedek` ≡ EN.
+                 `tally.sigil.*.name`) iki dilde AYNI; `.desc` ve `.lore`
+                 (KARAR 132 e, X39) TR'de ÇEVRİLMİŞ (EN kopyası değil);
+                 `TallyMetin.enYedek` ≡ EN.
  Y10 ERİŞİM      DRAW düğmesi native `Button` + `minHeight: 44` +
                  `contentShape` + label + hint; `normalize(44)` YASAK.
                  HAT (KARAR 87, Blok 132 — önce özet, ayrıntı istenince):
@@ -542,12 +543,12 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
         eksik_tr = sorted(set(en) - set(tr))[:5]
         eksik_en = sorted(set(tr) - set(en))[:5]
         ihlaller.append(f"Y9 · EN/TR anahtar kümesi ayrışıyor (TR'de eksik {eksik_tr} · EN'de eksik {eksik_en})")
-    k_anahtarlar = [k for k in en if k == "tally.mantra" or (k.startswith("tally.sigil.") and (k.endswith(".name") or k.endswith(".lore")))]
+    k_anahtarlar = [k for k in en if k == "tally.mantra" or (k.startswith("tally.sigil.") and k.endswith(".name"))]
     for k in k_anahtarlar:
         if k in tr and tr[k] != en[k]:
             ihlaller.append(f"Y9 · [K] `{k}` TR'de farklı — doktrin damgası/kazanılmış ad ÇEVRİLMEZ")
     for k in en:
-        if k.startswith("tally.sigil.") and k.endswith(".desc") and k in tr and tr[k] == en[k]:
+        if k.startswith("tally.sigil.") and k.endswith((".desc", ".lore")) and k in tr and tr[k] == en[k]:
             ihlaller.append(f"Y9 · `{k}` TR'de EN kopyası — açıklama ÇEVRİLİR")
     yedek = yedek_sozlugu(metin)
     if not yedek:
