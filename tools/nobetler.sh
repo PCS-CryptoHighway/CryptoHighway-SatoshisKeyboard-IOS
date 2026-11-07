@@ -586,7 +586,8 @@ fi
 # 2026-11-06 · iOS sk-p14 (orkestra 938ef051, P14-PLAN §3 I-P14a iskelet, Server'a bağlı değil); 8865e35c üstünde: 540 + sk_p14_gosterge_guard (P14 kipi yalnız sabitlerden — saf `SKP14Kip` swiftc 12 küme: P14 · P06 · ayırt edici eksik · P06 kurulum anahtarı fazla · eski build `SKYaymaKurulumu` PARCALAR + KUR_MUM_* zorunlu → iskelet · `SKKalipZamanaYayma.swift` dağıtım dışında 4c15a766 ile bayt bayt aynı · gösterge rengi yargısız (UCUZ veri, öteki soluk) · puan/pay yalnız sunucudan · SEÇİM varsayılansız; mutasyon 18/18; + kare 3 saf tablo/defter G7 · G8 tablo başlığı · G9 bağlama + Server Zod sözleşme probu, mutasyon 42/42) = 541.
 # 2026-11-07 · iOS sk-p15b (orkestra 938ef051, P15-PLAN §3 I-P15b; 547 devri → 549): 541 + sk_p15_karne_guard (P15 karne saf katmanı swiftc 75 vaka — Server S-P15-2 `sikismaEki.karne` fikstürü, pilot renderK4/K5 kâhini EN + TR elle · kablo + KARAR 61 istisnaları + rol · 375 parçaları · sözlük · Server; mutasyon 31/31) = 542.
 # 2026-11-07 · iOS sk-p12b (orkestra 938ef051, P12-PLAN §3 I-P12b; Server S-P12-2 5f17840c); sk-p12a-1b üstünde (I-P15b 9509aa72 tabanı): 542 + sk_p12_karne_guard (P12 kayıp aynası + tur defteri saf katmanı swiftc'de Server `p12Karne` fikstürüyle · pilot kâhini EN 11 durum + TR elle · öğretmen cümlesinin katalog çoğulu n = 1 / > 1 · PROGRESS alt kümesi = karne · 375 fikstürü · Server alanları) = 543.
-NOBET_TABANI=543
+# 2026-11-07 · iOS sk-x32 (orkestra 938ef051, X32 ⓘ aynası; Server sk-x32 a48474ef); 630f4591 üstünde: 543 + x32_ders_bilgi_guard (Train dersi ⓘ sayfası P01–P15 EN + TR katalogda — sayfasız ⓘ çizilmediği için P09–P15 kartı ve oynatıcısı ⓘ'siz kalıyordu · kimlik `train.ders.<id>` iki ⓘ yerine bağlı · TR onaylı ayna; tabanda 14 kırmızı; mutasyon 11/11) = 544.
+NOBET_TABANI=544
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
