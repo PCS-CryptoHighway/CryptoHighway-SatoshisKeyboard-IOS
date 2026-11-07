@@ -46,7 +46,7 @@
 "tally.sigil.one-stroke.lore" = "Duvarda bir çizgi. Kimse görmedi. Duvar gördü.";
 "tally.sigil.one-stroke.desc" = "İlk tamamlanan zincir. Çeteleye on.";
 "tally.sigil.the-gate.name" = "THE GATE";
-"tally.sigil.the-gate.lore" = "Dört çizgi, üstlerinden çapraz bir çizgi daha. Sayımın aldığı ilk şekil.";
+"tally.sigil.the-gate.lore" = "Dört çizgi ve üstlerinden geçen bir çizgi. Sayımın aldığı ilk şekil.";
 "tally.sigil.the-gate.desc" = "On zincir. Çetele ilk şeklini alır.";
 "tally.sigil.gilt-stroke.name" = "GILT STROKE";
 "tally.sigil.gilt-stroke.lore" = "Parça kuşanılıyken yirmi beş zincir. Çizgi artık yaldızlı; yaldız çıkmaz.";
@@ -58,7 +58,7 @@
 "tally.sigil.the-count.lore" = "İki yüz. Sen saymayı bıraktın. Duvar bırakmadı.";
 "tally.sigil.the-count.desc" = "İki yüz. Bin zincir buraya tek başına ulaşır; küçük bir koleksiyon daha erken ulaşır.";
 "tally.sigil.the-patient-hand.name" = "THE PATIENT HAND";
-"tally.sigil.the-patient-hand.lore" = "Üç yüz elli. Burada hiçbir şey hızlandırılmadı, çünkü burada hiçbir şey hızlandırılamaz.";
+"tally.sigil.the-patient-hand.lore" = "Üç yüz elli. Burada hiçbir şey hızlandırılmadı; hızlandırılamazdı da.";
 "tally.sigil.the-patient-hand.desc" = "Üç yüz elli. Hiçbir zincir sayısı buraya tek başına ulaşmaz. Relic, yaldızlı parça, tamamlanmış hat.";
 "tally.sigil.the-long-wall.name" = "THE LONG WALL";
 "tally.sigil.the-long-wall.lore" = "Altı yüz çizgi. Duvar artık odadan uzun.";

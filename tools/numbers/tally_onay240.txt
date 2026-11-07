@@ -1,0 +1,10 @@
+# Onay 240 (DENETIM-TR-ONAY-240.md, başka göz; X39 · KARAR 132 e L-3) — okunan TR baytının sha256[:12] (UTF-8).
+# tally_icerik_guard Y17b canlı baytı buna çiviler. Biçim: anahtar<TAB>sha
+tally.sigil.one-stroke.lore	93fadbfe99e7
+tally.sigil.the-gate.lore	345163a36133
+tally.sigil.gilt-stroke.lore	e4e841c41513
+tally.sigil.the-shelf.lore	aee6a5478fad
+tally.sigil.the-count.lore	21fb6f470917
+tally.sigil.the-patient-hand.lore	0a4cfb5551b2
+tally.sigil.the-long-wall.lore	04cfd936c312
+tally.sigil.full-tally.lore	112035e234ce

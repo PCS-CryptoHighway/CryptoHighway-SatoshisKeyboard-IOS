@@ -45,7 +45,8 @@ BUYUK_HARF = "CryptoHighway/Utils/BuyukHarf.swift"
 SD_EN = "CryptoHighway/Localization/en.lproj/Tally.stringsdict"
 SD_TR = "CryptoHighway/Localization/tr.lproj/Tally.stringsdict"
 DEFTER = "tools/numbers/tally_onaysiz_tr.txt"
-KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR, ACH_VIEW, BUYUK_HARF, SD_EN, SD_TR, DEFTER]
+MUHUR240 = "tools/numbers/tally_onay240.txt"
+KOPYALANAN = [ICERIK, EN, TR, METIN, CEKIRDEK, SERIT, SINAV, ACH_VM, COLOR, ACH_VIEW, BUYUK_HARF, SD_EN, SD_TR, DEFTER, MUHUR240]
 
 KARNE = KOK / "karne/toplama-hatti"
 YEDEK = KARNE / "yedek"
@@ -163,6 +164,17 @@ def m40(g):  # Y9 · TR lore EN kopyasına döner (KARAR 132 e, X39)
 
 def m41(g):  # Y9 · TR nişan adı çevrilir ([K] kalır)
     degistir(g, TR, '"tally.sigil.the-long-wall.name" = "THE LONG WALL";', '"tally.sigil.the-long-wall.name" = "UZUN DUVAR";')
+
+def m42(g):  # Y17b · Onay 240 baytı sapar (TR lore değişir, ad/lore hâlâ çevrili)
+    degistir(g, TR, "Duvarda yüz. Artık saklanacak bir şey var.", "Duvarda yüz. Artık tutulacak bir şey var.")
+
+def m43(g):  # Y17b · mühür satırı silinir (lore ne mühürde ne defterde)
+    yol = g / MUHUR240
+    yol.write_text("\n".join(x for x in yol.read_text(encoding="utf-8").splitlines() if not x.startswith("tally.sigil.the-shelf.lore")) + "\n", encoding="utf-8")
+
+def m44(g):  # Y17b · mühürlü satır onaysız deftere geri yazılır
+    yol = g / DEFTER
+    yol.write_text(yol.read_text(encoding="utf-8") + "tally.sigil.the-shelf.lore\n", encoding="utf-8")
 
 def m17(g):  # Y10 · 44pt kaybolur
     degistir(g, SERIT, ".frame(minHeight: 44)", ".frame(minHeight: 28)")
@@ -300,6 +312,9 @@ ADIMLAR = [
     ("M39", "çoğul kapısı seçili dilin tablosunu okumaz", "Y17", m39, "KIRMIZI"),
     ("M40", "TR lore EN kopyasına döner (KARAR 132 e)", "Y9", m40, "KIRMIZI"),
     ("M41", "TR nişan adı çevrilir ([K])", "Y9", m41, "KIRMIZI"),
+    ("M42", "Onay 240 baytı sapar", "Y17b", m42, "KIRMIZI"),
+    ("M43", "Onay 240 mühür satırı silinir", "Y17b", m43, "KIRMIZI"),
+    ("M44", "mühürlü lore onaysız deftere döner", "Y17b", m44, "KIRMIZI"),
     ("K1", "yorumda yasak sözcükler", "—", k1, "YESIL"),
     ("K2", "meşru TR yeniden yazım", "—", k2, "YESIL"),
     ("K3", "çekirdekte boşluk/yorum", "—", k3, "YESIL"),

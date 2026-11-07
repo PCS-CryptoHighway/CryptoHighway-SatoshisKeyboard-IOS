@@ -97,6 +97,9 @@ Denetlediği yüzey:
                  kurulmaz; nişan tekil/çoğul `Tally.stringsdict`ten
                  (`TallyMetin.cogul`, EN "1 sigil" · "2 sigils"); yeni TR
                  satırları `tally_onaysiz_tr.txt` defterinde (KARAR 81).
+                 Y17b (X39 · Onay 240): `tally.sigil.*.lore` TR baytı
+                 `tally_onay240.txt` sha256[:12]'sine eşit; her lore ya mühürde
+                 ya onaysız defterde; ikisinde birden değil; mühür ≥ 8.
 
 ═══ YORUM AYIKLANIR ════════════════════════════════════════════════════════
 Her kod araması yorumsuz gövdede yapılır (tools/ortak/kaynak.py): kusuru
@@ -114,6 +117,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import hashlib
 import re
 import shutil
 import subprocess
@@ -650,6 +654,26 @@ def kosu(kok: Path, yuzeyler_yolu: Path) -> tuple[list[str], dict]:
                 ihlaller.append(f"Y17 · defter satırı TR'si EN kopyası: {k}")
         if len(satirlar) != len(set(satirlar)):
             ihlaller.append("Y17 · defterde yinelenen satır")
+        # Y17b · Onay 240 mührü (X39, KARAR 132 e): lore TR baytı okuyanın sha'sına çivili; her lore ya mühürde ya defterde.
+        muhur_f = kok / "tools/numbers/tally_onay240.txt"
+        muhur = {}
+        if muhur_f.is_file():
+            for x in muhur_f.read_text(encoding="utf-8").splitlines():
+                if x.strip() and not x.startswith("#"):
+                    a, _, s = x.partition("\t")
+                    muhur[a.strip()] = s.strip()
+        if len(muhur) < 8:
+            ihlaller.append(f"Y17b · Onay 240 mührü {len(muhur)} < 8 satır (`tally_onay240.txt`)")
+        for k, s in muhur.items():
+            v = tr.get(k)
+            simdi = hashlib.sha256(v.encode()).hexdigest()[:12] if v is not None else "yok"
+            if simdi != s:
+                ihlaller.append(f"Y17b · Onay 240 baytı: `{k}` sha {simdi} ≠ okunan {s}")
+            if k in satirlar:
+                ihlaller.append(f"Y17b · `{k}` hem mühürlü (Onay 240) hem onaysız defterde")
+        for k in tr:
+            if k.startswith("tally.sigil.") and k.endswith(".lore") and k not in muhur and k not in satirlar:
+                ihlaller.append(f"Y17b · `{k}` TR lore ne mühürde ne onaysız defterde (KARAR 81)")
 
     # ── Y11 KASA SUNUCUDA ────────────────────────────────────────────────
     for sym in HAM_ALANLAR:

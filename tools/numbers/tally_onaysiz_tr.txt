@@ -6,11 +6,4 @@
 tally.a11y.line          # Blok 143 · VoiceOver özeti (KARAR 87 e)
 tally.a11y.line.pending  # Blok 143 · özet + bekleyen nişan
 tally.a11y.pending       # Blok 143 · Tally.stringsdict "%d nişan bekliyor"
-tally.sigil.one-stroke.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.the-gate.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.gilt-stroke.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.the-shelf.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.the-count.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.the-patient-hand.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.the-long-wall.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
-tally.sigil.full-tally.lore  # X39 · KARAR 132 e L-3 · nişan lore'u TR
+# X39 · Onay 240 (DENETIM-TR-ONAY-240.md, başka göz): 8 `tally.sigil.*.lore` satırı ONAY (2 cila okuyucunun baytıyla) → çıkarıldı; mühür tally_onay240.txt (Y17b).
