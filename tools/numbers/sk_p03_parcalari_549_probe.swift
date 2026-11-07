@@ -28,7 +28,7 @@ struct FBekleme: Decodable { let bitisler: [Double]; let acildi: Double?; let si
 struct FGrafik: Decodable { let cagri: String?; let secili: String?; let puan: String?; let beklenen: String? }
 struct FSeviye: Decodable { let seviye: Double?; let ust: Double?; let alt: Double?; let ayri: Bool }
 struct FIsaret: Decodable { let ms: Double?; let yon: Int?; let zaman: Double?; let yukari: Bool? }
-struct FUclu: Decodable { let karne: String?; let beklenen: [String] }
+struct FUclu: Decodable { let karne: String?; let beklenen: [String]; let seferAcik: Bool?; let cumleVar: Bool? }
 
 struct Fikstur: Decodable {
     let izleme: [String: [FSatir]?]
@@ -165,8 +165,9 @@ struct Probe {
         for u in f.uclu {
             let k = u.karne.flatMap { f.karneler[$0] } ?? [:]
             for d in [SKParaDili.en, .tr] {
-                let r = S.uclu(kirilim: k["kirilim"]?.sayi, tuttu: k["tuttu"]?.sayi, geriDondu: k["geriDondu"]?.sayi, dil: d)
-                if [r.kirilim, r.tuttu, r.geriDondu] != u.beklenen { yaz("üçlü \(u.karne ?? "nil")/\(d): \(r) ≠ \(u.beklenen)") }
+                let r = S.uclu(kirilim: k["kirilim"]?.sayi, tuttu: k["tuttu"]?.sayi, geriDondu: k["geriDondu"]?.sayi,
+                               seferAcik: u.seferAcik ?? false, cumleVar: u.cumleVar ?? false, dil: d)
+                if [r.kirilim, r.tuttu, r.geriDondu] != u.beklenen { yaz("üçlü \(u.karne ?? "nil") açık=\(u.seferAcik ?? false) cümle=\(u.cumleVar ?? false)/\(d): \(r) ≠ \(u.beklenen)") }
             }
         }
         let rr = S.ucluRolleri

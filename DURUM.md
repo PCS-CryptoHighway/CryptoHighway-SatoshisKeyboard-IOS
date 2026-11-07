@@ -1,3 +1,11 @@
+## 2026-11-07 · iOS sk-x29 — I-X29: kare 5 (P03 üçlüsü + P15 üçlü ve tur karnesi) tur bitene dek «—» (pilot `real`) · dal `sk-x29` (sk d136273c'den) · Server sk 1cc78ee2 · orkestra 938ef051 · KUYRUK X29 (denetim IP15b not a)
+
+- **Kural:** pilotun `renderK5`'inde `real` «5'lik tur bitti» demek. iOS'ta kare 5 artık yalnız `!seferAcik || cumle != nil` iken dolu, kırılım 0 iken yine «—». Sunucu cümleyi yalnız biten seferde ve sayılanlardan verir (P03 `g.durum !== 'ACIK' && k.kirilim > 0`, P15 aynı). Sefer sürerken üçlü ve Round card ara sayı göstermez; «Şimdiye dek sayılan: n» bekleme satırı kalır.
+- **P15:** `SKP15KarneSunum.kur(_:seferAcik:…)` zorunlu parametre; görünüm `seferAcik`i geçirir. Nöbet kâhini `real = kirilim > 0 and (not acik or cumle)`; probe her karneyi süren ve biten seferde ayrıca çizer (`kare5Acik` · `kare5Kapali`) → 116 vaka (önce 106).
+- **P03:** `SKP03Sunum.uclu(…, seferAcik:cumleVar:)`; `SKP03Karnesi(k:seferAcik:)`, cümle `k["cumle"]` dizisinden. Fikstüre 3 vaka (süren cümlesiz «—» · süren cümleli dolu · biten dolu); nöbet (g) kablo + V1 X29 kapsamı.
+- **Mutasyon:** P15 M9 çapası yenilendi + M40–M42 · P03 M21a–M21d.
+- X28 (ortak defter başlığı) ile çakışma yok: değişen yalnız kare 5.
+
 ## 2026-11-07 · iOS sk-x25-olcer — X25 ölçer kör noktaları: harf aralığı atadan da sıfırlanır, tek satırda Text'e yapışık aralık yok · dal `sk-x25-olcer` (sk 91bbadd6) · orkestra 938ef051
 
 - **Kör nokta (549 notu 3da52b84 + N4):** ölçerin HARFSİZ kopyası aralığı yalnız `rdlYazi` yazının İÇİNDEYSE sıfırlıyordu. (1) Rol ya da `.tracking` ATADA (kapsayıcıda) → harfsiz = doğal, hesap eski `yuva/doğal`a düşer. (2) `Text`e YAPIŞIK `.tracking(x)` → ortamdan ezilemez (macOS SwiftUI deneyi: `Text.tracking(5)` dıştan `.tracking(0)` ile 139 pt kalır; View aralığı içteki `.tracking(0)` ile 99'a = aralıksız iner). «6 yazı» sayısı 549'da geri alınmıştı (N4); gerçek sayım aşağıda.

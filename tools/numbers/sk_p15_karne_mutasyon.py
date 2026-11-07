@@ -46,7 +46,14 @@ MUTANTLAR = [
     ("M33 sebep bilinmeden nodata", K15, "if let s = voidSebepleri, (k?.void.n ?? 0) > 0 {", "if let s = voidSebepleri ?? [\"nodata\"], (k?.void.n ?? 0) > 0 {"),
     ("M34 SKKarne sebepleri geçirmez", "CryptoHighway/SK/Train/SKKarne.swift", "p11Acik: p11Acik,\n                                   p15VoidSebepleri: p15VoidSebepleri)", "p11Acik: p11Acik)"),
     # ── kare 5 ──
-    ("M9 kırılım yokken kare 5 «0» (P03 uclu emsali «—»)", K15, "let k5 = k.flatMap { $0.kirilim > 0 ? $0 : nil }", "let k5 = k"),
+    ("M9 kırılım yokken kare 5 «0» (P03 uclu emsali «—»)", K15, "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) && $0.kirilim > 0 ? $0 : nil }",
+     "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) ? $0 : nil }"),
+    # X29: tur bitene dek kare 5 «—» (pilot `real`).
+    ("M40 süren seferde ara sayılar", K15, "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) && $0.kirilim > 0 ? $0 : nil }",
+     "let k5 = k.flatMap { $0.kirilim > 0 ? $0 : nil }"),
+    ("M41 cümle gelince de «—»", K15, "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) && $0.kirilim > 0 ? $0 : nil }",
+     "let k5 = k.flatMap { !seferAcik && $0.kirilim > 0 ? $0 : nil }"),
+    ("M42 görünüm sefer açıklığını geçirmez", K15, "SKP15KarneSunum.kur(karne, seferAcik: seferAcik,", "SKP15KarneSunum.kur(karne, seferAcik: false,"),
     ("M10 oran 0/0 «—»", K15, "        guard let s else { return bos }", "        guard let s, s.n > 0 else { return bos }"),
     ("M11 kare 5 FEE işlemsizde «—»", K15, "deger: k5.map { pnl(-$0.ucretP1x, dil) } ?? bos),", "deger: ucret),"),
     ("M12 HELD üçlüsü DÖN'ü basar", K15, "deger: sayiHucresi(k5?.tuttu, .veri)", "deger: sayiHucresi(k5?.geriDondu, .veri)"),

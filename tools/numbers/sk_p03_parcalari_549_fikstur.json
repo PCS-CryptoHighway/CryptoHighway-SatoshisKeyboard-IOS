@@ -1049,6 +1049,36 @@
     "—",
     "—"
    ]
+  },
+  {
+   "karne": "bes",
+   "seferAcik": true,
+   "cumleVar": false,
+   "beklenen": [
+    "—",
+    "—",
+    "—"
+   ]
+  },
+  {
+   "karne": "bes",
+   "seferAcik": true,
+   "cumleVar": true,
+   "beklenen": [
+    "5",
+    "2",
+    "3"
+   ]
+  },
+  {
+   "karne": "bes",
+   "seferAcik": false,
+   "cumleVar": false,
+   "beklenen": [
+    "5",
+    "2",
+    "3"
+   ]
   }
  ],
  "kisa": [

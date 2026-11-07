@@ -73,7 +73,7 @@ struct SKKalipKarnesi: View {
         switch dersId {
         case "P01": SKP01Karnesi(k: karne)
         case "P05": SKP05Karnesi(k: karne)
-        case "P03": SKP03Karnesi(k: karne)
+        case "P03": SKP03Karnesi(k: karne, seferAcik: seferAcik)
         case "P02": SKP02Karnesi(k: karne, toplam: toplam)
         // I-P06b (P06-PLAN §3): iki planın karnesi `SKP06Karnesi.swift` (bileşen kalıbın adıyla, P14 ortak payı).
         case "P06": SKIkiPlanKarnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar)
@@ -284,6 +284,7 @@ private struct SKP02Karnesi: View {
 
 private struct SKP03Karnesi: View {
     let k: [String: SKHamJSON]
+    let seferAcik: Bool
 
     /// Server `CAGRI_SECIM_ANAHTARLARI` sırası; ad pilot P03-T014:622 `CH`.
     private struct Secim: Identifiable { let id: String; let ad: () -> String }
@@ -299,7 +300,8 @@ private struct SKP03Karnesi: View {
         let islem = Self.secimler.contains { (s[$0.id]?.nesneDegeri?.n("islem") ?? 0) > 0 }
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             // Brif 549 · 3.10 (pilot P03-T014 kare 5 `.uc`): tur sonu üçlüsü — sunucunun `kirilim` · `tuttu` · `geriDondu`u.
-            SKP03Uclusu(uclu: SKP03Sunum.uclu(kirilim: k.n("kirilim"), tuttu: k.n("tuttu"), geriDondu: k.n("geriDondu"), dil: KB.dil))
+            SKP03Uclusu(uclu: SKP03Sunum.uclu(kirilim: k.n("kirilim"), tuttu: k.n("tuttu"), geriDondu: k.n("geriDondu"),
+                                               seferAcik: seferAcik, cumleVar: !(k["cumle"]?.dizi.isEmpty ?? true), dil: KB.dil))
                 .padding(.bottom, normalizeHeight(4))
             SKKarneBasligi(metin: AppLocale.t("sk.train.p03.defter", value: "Your breakout ledger"))
             SKKarneTabloSatiri(hucreler: [AppLocale.t("sk.train.p03.tablo.secim", value: "CHOICE"), "N",

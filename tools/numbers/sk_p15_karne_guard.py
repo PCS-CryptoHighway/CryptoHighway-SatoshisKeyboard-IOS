@@ -16,7 +16,7 @@
   D  DAVRANIŞ (swiftc) — akış tablosu (sayım 0 → «—», N metin · TUT kazanç · DÖN zarar) · seçim tablosu (N 0 → «—»,
      işlemsiz NET «—») · FEE `-$x` (dolum yoksa «—») · BRÜT → NET (işlem yoksa «—») · VOID `n · fee -$x` · dipnotlar
      (VOID dipnotu SEBEBE göre — pilot :828-830: offline/closed dışı → nodata, offline → kopuş; sebep bilinmiyorsa yok ·
-     gri satır) · kare 5 kırılım yokken HEPSİ «—» (P03 `uclu` emsali; pilotun «tur bitti» `real`ı değil — KUYRUK), varsa `n` · `on.n` · `tuttu` · «h/n»
+     gri satır) · kare 5 tur bitene dek HEPSİ «—» (X29, pilot `real`: sefer sürerken ve cümle yokken; kırılım yokken de), varsa `n` · `on.n` · `tuttu` · «h/n»
      (0/0 dahil) · FEE `-$x` / `$0.00` · VOID sayısı · bekleme yalnız süren seferde ve cümlesizken, «sayılan» = Server
      `sayilan` (X27; alan 97'ye çevrilince 97 okunur) · alansız eski karne → yedek GİT + TERS + GEÇ · bozuk karne → her değer «—».
   K  KABLO — `SKKalipKarnesi` `case "P15"` → `SKP15Karnesi(karne:seferAcik:ucretOrani:)` · `varMi` P15 · defter
@@ -157,7 +157,8 @@ def kahin(k: dict, acik: bool, en: dict[str, str], oran: float, sebepler: list[s
     dip = (([en["sk.train.p15.void.nodata"]] if any(s not in ("offline", "closed") for s in sebepler) else [])
            + ([en["sk.train.p15.void.offline"]] if "offline" in sebepler else [])) if v["n"] > 0 else []
     dip += [en["sk.train.p15.griSatir"]] if k["secim"]["YOK"]["n"] > 0 else []
-    real = k["kirilim"] > 0  # kırılım yokken hepsi «—» (P03 `uclu` emsali; pilotun «tur bitti» `real`ı KUYRUK)
+    # X29 · pilot `real` = «5'lik tur bitti»: sefer sürerken ve cümle yokken kare 5 hepsi «—»; kırılım yokken de «—».
+    real = k["kirilim"] > 0 and (not acik or bool(k.get("cumle")))
 
     def d(x):
         return x if real else BOS
@@ -278,6 +279,9 @@ def davranis(yasa: dict[str, list[str]], k15: str, en: dict[str, str]) -> int:
         for alan, v in b.items():
             esit(f"EN {ad} {alan}", v, gx[alan])
         esit(f"EN {ad} sebep bilinmiyorsa VOID dipnotu yok", [d for d in b["dipnotlar"] if not d.startswith("VOID")], gx["dipnotSebepsiz"])
+        for anahtar, sefer in (("kare5Acik", True), ("kare5Kapali", False)):
+            bk = kahin(x["karne"], sefer, en, f["ucretOrani"], [])
+            esit(f"EN {ad} {anahtar} (X29: tur bitene dek «—»)", {"uclu": bk["uclu"], "karne": bk["karne"]}, gx.get(anahtar))
     for ad, alanlar in TR_ELLE.items():
         gx = next((y for y in g["tr"] if y["ad"] == ad), None)
         for y, v in alanlar.items():
@@ -314,6 +318,8 @@ def kablo(yasa: dict[str, list[str]], k15: str) -> None:
         if saf.count(e) != 1:
             yasa["K"].append(f"istisna `{e}` ({ad}) tek yerde değil ({saf.count(e)} kez)")
         kalan = kalan.replace(e, "x")
+    if "let k = SKP15KarneSunum.kur(karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: voidSebepleri, soz: .uygulama)" not in yorumsuz(k15):
+        yasa["K"].append("SKP15Karnesi kare 5'e seferin açıklığını geçirmiyor (X29: tur bitene dek «—»)")
     if "ESKİ KARNE YEDEĞİ" not in k15:
         yasa["K"].append("eski karne yedeğinin gerekçesi kaynakta yazılı değil")
     if "HESAP İSTİSNASI" in k15:

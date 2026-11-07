@@ -74,7 +74,7 @@ enum SKP15KarneSunum {
     /// `voidSebepleri`: seferin VOID turlarının `sonuc.void` sebepleri (`SKKarne` turlardan OKUR; sayma yok). Dipnot sebebe
     /// göre (pilot :828-830, plan §2.1 ara hâl 8): `offline`/`closed` dışı sebep → nodata · `offline` → kopuş. Sebep
     /// bilinmiyorsa (`nil`) VOID dipnotu yazılmaz — yanlış sebep söylenmez (iniş denetimi I-P15b engel 1).
-    static func kur(_ ham: [String: SKHamJSON], ucretOrani: Double?, voidSebepleri: [String]? = nil, soz: SKDefterSozlugu) -> Kare {
+    static func kur(_ ham: [String: SKHamJSON], seferAcik: Bool, ucretOrani: Double?, voidSebepleri: [String]? = nil, soz: SKDefterSozlugu) -> Kare {
         let k = SKTrainSikismaKarnesi(.nesne(ham))
         let dil = soz.dil
         let bos = Hucre(metin: "—", rol: .soluk)
@@ -122,10 +122,10 @@ enum SKP15KarneSunum {
             dipnotlar.append(soz.t("sk.train.p15.griSatir", "Grey rows: time ran out. Not counted toward the round."))
         }
 
-        // Kare 5: kırılım yokken bütün değerler «—» (P03 `uclu` emsali); varsa pilot `renderK5` biçimi `String(n)` · «h/n»
-        // (0/0 dahil) · FEE `minus(feeSum)` (işlemsizde $0.00) · VOID sayısı. Sayılar sunucunun (ara) karnesinden. Pilotun
-        // `real`ı «5'lik tur bitti»dir; açık seferde ara sayı göstermemek P03 ile birlikte KUYRUK'ta (iniş denetimi not a).
-        let k5 = k.flatMap { $0.kirilim > 0 ? $0 : nil }
+        // Kare 5 (X29, pilot `renderK5` `real` = «5'lik tur bitti»): tur bitene dek bütün değerler «—» — sefer sürüyorsa
+        // ve sunucu cümleyi henüz vermediyse ara sayı gösterilmez (P03 üçlüsüyle aynı kural, `SKP03Sunum.uclu`). Kırılım
+        // yokken de «—». Dolunca pilot biçimi `String(n)` · «h/n» (0/0 dahil) · FEE `minus(feeSum)` (işlemsizde $0.00) · VOID.
+        let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) && $0.kirilim > 0 ? $0 : nil }
         let on = k5.map { $0.akis.on }
         let off = k5.map { $0.akis.off }
         func oran(_ s: SKTrainSikismaKarnesi.Sayim?) -> Hucre {
@@ -263,7 +263,7 @@ struct SKP15Karnesi: View {
     var voidSebepleri: [String]? = nil
 
     var body: some View {
-        let k = SKP15KarneSunum.kur(karne, ucretOrani: ucretOrani, voidSebepleri: voidSebepleri, soz: .uygulama)
+        let k = SKP15KarneSunum.kur(karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: voidSebepleri, soz: .uygulama)
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 baslik(k.akisBaslik)

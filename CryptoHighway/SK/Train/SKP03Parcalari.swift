@@ -234,9 +234,11 @@ enum SKP03Sunum {
     }
 
     /// Sunucunun karnesi `kirilim` · `tuttu` · `geriDondu`; kırılım 0 ya da alan yoksa üçü de «—» (pilot boş hâl).
-    static func uclu(kirilim: Double?, tuttu: Double?, geriDondu: Double?, dil: SKParaDili) -> Uclu {
+    /// X29 (pilot P03-T014 `renderK5` `real` = «5'lik tur bitti»): tur bitene dek «—» — sefer sürüyorsa ve sunucu
+    /// cümleyi henüz vermediyse ara sayı gösterilmez (P15 kare 5 ile aynı kural).
+    static func uclu(kirilim: Double?, tuttu: Double?, geriDondu: Double?, seferAcik: Bool, cumleVar: Bool, dil: SKParaDili) -> Uclu {
         func s(_ x: Double?) -> String { x.flatMap { $0.isFinite ? SKSayi.sayi($0, hane: 0, dil: dil) : nil } ?? "—" }
-        guard let n = kirilim, n.isFinite, n > 0 else { return Uclu(kirilim: "—", tuttu: "—", geriDondu: "—") }
+        guard !seferAcik || cumleVar, let n = kirilim, n.isFinite, n > 0 else { return Uclu(kirilim: "—", tuttu: "—", geriDondu: "—") }
         return Uclu(kirilim: s(n), tuttu: s(tuttu), geriDondu: s(geriDondu))
     }
 

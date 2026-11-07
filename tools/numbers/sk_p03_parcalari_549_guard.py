@@ -166,6 +166,9 @@ def fikstur(yasa: dict[str, list[str]], sunucu: Path) -> None:
         yasa["V1"].append("Server 542 K5 vakası (puanlanıyor, puanlanan 0) yok")
     if f["izleme"].get("offline", "yok") is not None:
         yasa["V1"].append("OFFLINE (null) senaryosu yok")
+    if not (any(u.get("seferAcik") and not u.get("cumleVar") and u["beklenen"] == ["—", "—", "—"] for u in f["uclu"])
+            and any(u.get("seferAcik") and u.get("cumleVar") and u["beklenen"] != ["—", "—", "—"] for u in f["uclu"])):
+        yasa["V1"].append("üçlü X29 vakaları (süren sefer cümlesiz «—» · cümleli dolu) yok")
     if not any(u["beklenen"] == ["—", "—", "—"] and u["karne"] for u in f["uclu"]):
         yasa["V1"].append("üçlü boş karne vakası yok")
     if {b["dil"] for b in f["sekme"]} != {"en", "tr"}:
@@ -224,8 +227,11 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
     # (g)
     k = d534.yorumsuz(oku(KARNE, yasa))
     p3 = d534.blok(k, "private struct SKP03Karnesi: View") or ""
-    if 'SKP03Uclusu(uclu: SKP03Sunum.uclu(kirilim: k.n("kirilim"), tuttu: k.n("tuttu"), geriDondu: k.n("geriDondu"), dil: KB.dil))' not in p3:
-        yasa["K"].append("(g) P03 karnesinde tur sonu üçlüsü sunucunun `kirilim`/`tuttu`/`geriDondu`sundan değil")
+    if not re.search(r'SKP03Uclusu\(uclu: SKP03Sunum\.uclu\(kirilim: k\.n\("kirilim"\), tuttu: k\.n\("tuttu"\), geriDondu: k\.n\("geriDondu"\),\s*'
+                     r'seferAcik: seferAcik, cumleVar: !\(k\["cumle"\]\?\.dizi\.isEmpty \?\? true\), dil: KB\.dil\)\)', p3):
+        yasa["K"].append("(g) P03 karnesinde tur sonu üçlüsü sunucunun `kirilim`/`tuttu`/`geriDondu`sundan, seferin açıklığından ve cümleden değil (X29)")
+    if 'case "P03": SKP03Karnesi(k: karne, seferAcik: seferAcik)' not in k:
+        yasa["K"].append("(g) SKKalipKarnesi P03'e sefer açıklığını geçirmiyor (X29: tur bitene dek kare 5 «—»)")
     uc = d534.blok(ham, "struct SKP03Uclusu: View") or ""
     if ".rdlYazi(.buyukDeger)" not in uc or "let r = SKP03Sunum.ucluRolleri" not in uc:
         yasa["K"].append("(g) üçlü `.buyukDeger` değil ya da roller tablodan değil")

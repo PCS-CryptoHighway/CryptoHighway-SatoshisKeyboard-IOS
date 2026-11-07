@@ -46,9 +46,15 @@ struct Probe {
                                       buyukHarf: { $0.uppercased(with: Locale(identifier: d)) })
             c[d] = (f["durumlar"] as! [[String: Any]]).map { v -> Any in
                 let k = nesne(ham(v["karne"]!))
-                var r = cevap(SKP15KarneSunum.kur(k, ucretOrani: oran, voidSebepleri: v["voidSebepleri"] as? [String], soz: soz))
+                let acik = v["durum"] as? String == "ACIK"
+                var r = cevap(SKP15KarneSunum.kur(k, seferAcik: acik, ucretOrani: oran, voidSebepleri: v["voidSebepleri"] as? [String], soz: soz))
                 // Sebep bilinmiyorsa (nil) VOID dipnotu yok — yanlış sebep söylenmez.
-                r["dipnotSebepsiz"] = SKP15KarneSunum.kur(k, ucretOrani: oran, voidSebepleri: nil, soz: soz).dipnotlar
+                r["dipnotSebepsiz"] = SKP15KarneSunum.kur(k, seferAcik: acik, ucretOrani: oran, voidSebepleri: nil, soz: soz).dipnotlar
+                // X29 kare 5: aynı karne süren ve biten seferde (tur bitene dek «—»; sefer bitince ya da cümle gelince dolar).
+                for (anahtar, sefer) in [("kare5Acik", true), ("kare5Kapali", false)] {
+                    let x = SKP15KarneSunum.kur(k, seferAcik: sefer, ucretOrani: oran, soz: soz)
+                    r[anahtar] = ["uclu": x.uclu.map(satir), "karne": x.karne.map(satir)]
+                }
                 r["ad"] = v["ad"] as! String
                 r["bekleme"] = SKP15KarneSunum.bekleme(seferAcik: v["durum"] as? String == "ACIK", k, soz: soz).map { $0 as Any } ?? NSNull()
                 // Sefer sürmüyorsa bekleme yok; aynı karne süren seferde de sınanır (bekleme kuralı ayrı).
@@ -65,7 +71,7 @@ struct Probe {
             }
             if d == "en" {
                 // Bozuk: alan eksik / metin sayı → karne çözülmez → her değer «—» (uydurma 0 yok).
-                c["bozuk"] = cevap(SKP15KarneSunum.kur(["kirilim": .metin("x")], ucretOrani: nil, soz: soz))
+                c["bozuk"] = cevap(SKP15KarneSunum.kur(["kirilim": .metin("x")], seferAcik: false, ucretOrani: nil, soz: soz))
                 c["bozukBekleme"] = SKP15KarneSunum.bekleme(seferAcik: true, ["kirilim": .metin("x")], soz: soz).map { $0 as Any } ?? NSNull()
             }
         }
