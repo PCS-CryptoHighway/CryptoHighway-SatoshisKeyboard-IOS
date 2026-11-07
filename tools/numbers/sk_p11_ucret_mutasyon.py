@@ -38,8 +38,11 @@ MUTANTLAR = [
     ("M13 tuş önizlemesiz hep açık", KAL, "private var p11Tus: SKP01Sunum.Tus { tpSlTus(p11OnizlemeHali) }", "private var p11Tus: SKP01Sunum.Tus { tpSlTus(.canli) }"),
     ("M14 P11 ÜCRET ÷ R çubuğu yok", KAL, "        SKOlcekCubugu(oran: oran, rol: .amber, boyut: .orta)\n", ""),
     # ── I-P11a kalan: ara hâller · veri · Y1 · kopuş · ritim · VOID ──
-    ("M15 ATR yokken START açık", KAL, "o.atr == nil || o.plan == nil ? .bekleniyor : .canli", ".canli"),
-    ("M16 OFFLINE'da START açık", KAL, "return o.canli == nil ? .fiyatYok : (", "return o.canli == nil ? .canli : ("),
+    # I-P12a: P12 önizleme hâli aynı ifadeyi taşır (`p12OnizlemeHali`) → çapa P11'in öneki ile tekil.
+    ("M15 ATR yokken START açık", KAL, "if let o = p11Gecerli { return o.canli == nil ? .fiyatYok : (o.atr == nil || o.plan == nil ? .bekleniyor : .canli) }",
+     "if let o = p11Gecerli { return o.canli == nil ? .fiyatYok : .canli }"),
+    ("M16 OFFLINE'da START açık", KAL, "if let o = p11Gecerli { return o.canli == nil ? .fiyatYok : (",
+     "if let o = p11Gecerli { return o.canli == nil ? .canli : ("),
     ("M17 LOADING sözü P01'in", KAL, 'bekleniyorMetni: AppLocale.t("sk.train.p11.yukleniyor", value: "LOADING")) {', "bekleniyorMetni: nil) {"),
     ("M18 istemci ÜCRET ÷ R hesaplar", KAL, "            p11UcretR(p?.ucretOrani)\n", "            p11UcretR(p.map { Double($0.ucretSlP1x) / 10_000 })\n"),
     ("M19 bilet BREAK-EVEN çizer", KAL, "            p11UcretR(g?.ucretOrani)\n", "            p11UcretR(g?.ucretOrani)\n            if let p = g?.plan { SKTrainPlanSatirlari(rrBrut: p.rrBrut, rrNet: p.rrNet, basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x)) }\n"),

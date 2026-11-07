@@ -77,8 +77,9 @@ MUTANTLAR = [
     # ── tek nabız sürücüsü (543-T8 dersi) ──
     ("M31 önizleme kartın yanında", TPS, "if SKP01Onizleme.acik { SKP01Onizleme() } else { p01Karti(izgara) }",
      "if SKP01Onizleme.acik { SKP01Onizleme() }\n                p01Karti(izgara)"),
-    ("M32 iz iki kez kurulur", TPS, "                    SKP01TurIzi(izler: p01Izi)\n",
-     "                    SKP01TurIzi(izler: p01Izi)\n                    SKP01TurIzi(izler: p01Izi)\n"),
+    # I-P12a: iz P01 ve P12 kartının ortak `turIziSatiri`nda (tek kurulum) — çapa yeni girintiyle.
+    ("M32 iz iki kez kurulur", TPS, "            SKP01TurIzi(izler: p01Izi)\n",
+     "            SKP01TurIzi(izler: p01Izi)\n            SKP01TurIzi(izler: p01Izi)\n"),
     ("M33 açık tur her boş yerde nabız (çok sürücü)", PAR, "return acikVar && i == kapananNetler.count ? .acik : .bos",
      "return acikVar ? .acik : .bos"),
     # ── sözlük ──

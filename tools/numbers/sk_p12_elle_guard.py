@@ -23,7 +23,7 @@ P12 ELLE KAPATMA NÖBETİ — iOS I-P12a (P12-PLAN §2 kare 2–3 · §2.1 · §
      `baglam.kararVer(t.id, SKTrainP12Istek.kapatKarari)` = `{islem:"kapat"}` · terminal/P08 kapat sözü P12'de yok.
   R  CEVAP — `p12Kapat`: kabul + yenile → satır nil · OFFLINE → `p12OfflineCevap` (yeni canlı anında kalkar) · öteki →
      `kararHatasi` · meşgulken ikinci istek yok.
-  A  ARA HÂLLER — kapanan turun bileti (pilot kare 3 `tk = S.last`: ELLE KAPANDI · TUTMA `sureS` · NET · kapandı notu) · tur öncesi önizleme P01 ritmi (5 sn, `p12Onizleme`, boş sorgu) · LOADING (`p12.yukleniyor`) · OFFLINE
+  A  ARA HÂLLER — START kilidi (ATR/plan yok → LOADING · canlı yok → OFFLINE, `p12OnizlemeHali` → `SKP01Sunum.tus`) · kapanan turun bileti (pilot kare 3 `tk = S.last`: ELLE KAPANDI · TUTMA `sureS` · NET · kapandı notu) · tur öncesi önizleme P01 ritmi (5 sn, `p12Onizleme`, boş sorgu) · LOADING (`p12.yukleniyor`) · OFFLINE
      satırı · VOID satırı (`p12.turVoid`) · kapanıyor notu · kayıttan okunuyor (besleme) · rozet KAPANIYOR · tur kararı
      `SKTrainP12Istek.turKarari` (boş).
   D  DEFTER YOK — I-P12a P12 bloğu `SKP12Karnesi`'ni çizmez (tek sahip I-P12b).
@@ -287,6 +287,12 @@ def main() -> int:
     if 'res == "HAND" ? AppLocale.t("sk.train.p12.elleKapandi"' not in kb or 'AppLocale.t("sk.train.p12.kapandi"' not in kb \
             or "deger: sureS.map(SKM3Bicim.gecen)" not in kb or "Text(verbatim: SKP12Bicim.pnl(netP1x))" not in kb:
         y["A"].append("kapanan bilet: rozet ELLE KAPANDI · TUTMA `sureS` · NET · «… fiyatından kapandı» notu eksik")
+    # Ara hâl 2 · 3 (START kilidi): önizleme hâli → P01 tuş tablosu (`SKP01Sunum.tus`: bekleniyor → LOADING, fiyatYok → OFFLINE;
+    # ikisi de basılmaz). ATR ya da plan yokken `.canli` dönerse START açılır.
+    if "if let o = p12Onizleme { return o.canli == nil ? .fiyatYok : (o.atr == nil || o.plan == nil ? .bekleniyor : .canli) }" not in kalip \
+            or "private var p12Tus: SKP01Sunum.Tus { tpSlTus(p12OnizlemeHali) }" not in kalip \
+            or "SKP01Tusu(tus: p12Tus, mesgul: mesgul,\n" not in blok:
+        y["A"].append("START kilidi: ATR/plan yok → LOADING (ara hâl 2) · canlı yok → OFFLINE (ara hâl 3) tablodan değil")
     if 'case .kapaniyor: return AppLocale.t("sk.train.p12.kapaniyor"' not in parca:
         y["A"].append("ara hâl 6 notu yok")
 
