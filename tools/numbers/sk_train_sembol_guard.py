@@ -43,6 +43,8 @@ IZIN: dict[tuple[str, str], list[tuple[str, str]]] = {
     ("Kalip/SKKalipTasfiye.swift", "k.taban"): [("Kalip/SKKalipTasfiye.swift", "taban = SKTerminalBeslemeSaati.temizle(sym)")],
     ("SKP06Parcalari.swift", "sembol"): [("SKP06Parcalari.swift", "let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)")],
     ("Kalip/SKKalipZamanaYayma.swift", "sembol"): [("Kalip/SKKalipZamanaYayma.swift", "let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)")],
+    # I-P14b kare 3 (P06 kare 3 emsali): grafik sembolü sunucunun planından, temizlenmiş.
+    ("SKP14Kosu.swift", "sembol"): [("SKP14Kosu.swift", "let sembol = SKTerminalBeslemeSaati.temizle(g.plan.sembol)")],
     # P03: grafik sembolü sekme/çağrı/izleme satırlarından türetilir; üçü de temizlenmiş.
     ("Kalip/SKKalipCagri.swift", "s"): [("Kalip/SKKalipCagri.swift", "SKP03Sunum.grafikSembolu(cagri: kararBekleyen.map { SKTerminalBeslemeSaati.temizle($0.sembol) }"),
                                        ("Kalip/SKKalipCagri.swift", 'return s.split(separator: ",").map { SKTerminalBeslemeSaati.temizle(String($0)) }'),

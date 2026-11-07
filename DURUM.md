@@ -1,3 +1,36 @@
+## 2026-11-07 · iOS sk-p14b — I-P14b P14 kare 3 canlı sefer + kare 4 karne · dal `sk-p14b` (sk 75af7995 → rebase b5326027) · Server S-P14-2dm' 44470275 (26248b2c üstü; Onay 233 + Onay 236 mühürlü, onaysız 0) · orkestra 938ef051 · 544'ün devri
+
+- **Ayna** `ayna.py --i18n` (`SK_SUNUCU_WORKTREE=Server-548-p14b`, 44470275): EN+TR +48 satır, fark 0 (EN/TR 1717): 48 `p14.*` (S-P14-2d'nin 45'i + `defter.kayit` · `defter.sayac` · `karne.nakitBitis`). TR `ikiplan.berabere` «NEREDEYSE BERABERE %@» (Onay 233, P06 ile ortak). + stringsdict `p14.defter.sayac` (çoğul). P15/P16 sözleri origin/sk'de (91907095) zaten var.
+- **Kare 3** YENİ `SKP14Kosu.swift`:
+  - Saf `SKP14KosuSaf.sayac` (P14-KOSU-SAF). Beş evre: sıradaki · bitiş · adım anı · bitiş anı · tamam. Adım beklerken canlı → WAITING FOR PRICE, değil → OFFLINE · WAITING + «Offline: the step waits…».
+  - Durumsuz `SKP14KosuYuzeyi` (pilot :112-140 sırası): başlık + STEP k / n · sayaç kartı + LIVE · VALUATION GAUGE (kısa, bölge etiketsiz) · iki plan tablosu kartı (CASH LEFT · FILLS · PICK rozeti) · PACED VS FLAT · NET kartı · SINCE START (FLAT/PACED ortalama + hızlı dolumlar) · FILL LOG (yeniden eskiye; sayaç «n STEPS · v VOID»; satır saat · fiyat · gösterge · not/pay · record, en çok 2 satır sarar) · Ends … · başlangıç + LEAVE CAMPAIGN (P06 iki basış yolu) · bekleyen cümle.
+  - `SKKalipZamanaYaymaP14` süren tur görünür durumu çözülünce kare 3'e gider. Çözülmezse (eski Server) kilitli kurulum kalır.
+  - Hesap yok (T1).
+- **Kare 2 P14 sözleri** (pilot :548-560): `kur.aktif` · `kur.cevrimdisi` · `kur.aliniyor` · START reddi `kur.alimYokCanli` / `kur.alimYokGosterge`. YENİ `SKTrainHatasi.gostergeYok` (409 MARKET_OFFLINE `neden: GOSTERGE_YOK`). Şerit gösterge yokken `gosterge.bos` «gauge: —».
+- **Kare 4** `SKP14Karnesi` çizer (pilot :144-162, `SKIkiPlanKarnesi` dizilişi):
+  - AHEAD AT THE FINISH / AT THE FINISH + rozet · önde plan + fark (defterFarki, önde planın yönünde) / NEAR TIE · `p14.karne.nakitBitis`.
+  - Tablo AVG + FEE · adet · CASH LEFT · FINAL VALUE · GROSS · FEE · NET · FILLS ║ WORST · BEST · CHEAP STEPS n/N (· cash gone at step k+1) · VOID STEPS v (· from record r).
+  - YOUR PICK · `not[]` (VOID notu, dersin şablonu) · sabit karne notu · sürerken karne yoksa `karne.bos`.
+  - Cümle `SKKarne`de. `varMi` P14'ü sayar.
+- **Ortak bileşen** (`SKP06Parcalari`, P06 çizimi aynen; G8 taban özeti eklerden arındırılarak): `SKIkiPlanTablosu` `secimSutunu` + `secimRozeti` · `ekTamSatirlar`; `SKIkiPlanKosuGrafigi` `simdiBaslik` / `parcaliBaslik`.
+- **Nöbet** `sk_p14_gosterge_guard`: G12 tersine (karne çizer, `varMi` sayar, `tutarBitis` yasak). YENİ **G13** kare 3: sayaç swiftc 7 vaka · 24 söz · `* 100` yok · canlı kapısı · dağıtım · kare 2 P14 sözleri · `gostergeYok`. G4 muafiyeti: yalnız karar satırı + LEAVE CAMPAIGN.
+- **375 pt (sim SK-544-P14, `P14Genislik375Olcum`, Server'ın gerçek motorundan fikstür):** kare 3 ×3 (canlı · VOID · OFFLINE bekliyor) + kare 4 ×4 (flat önde · VOID · berabere · boş) + en uzun berabere ($10,00 = BERABERE × en büyük TUTAR). **EN+TR 15 parça · kesik 0** (yazı EN 669 · TR 660). Ölçekli (asgari ölçeğin üstünde küçülen) yazı EN 122 · TR 119 — çoğu kare 3/4 iki plan tablosu (harf aralıklı etiket + değer, en dar %77-79, kare 4 %90-92; P06 ile aynı bileşen). «NEREDEYSE BERABERE $10,00» karede tam sığıyor (TR SE ≈ genişliğin %63'ü); ölçer bu tek satırı SAYMADI (yazı=0 → bu parçada sayısal hüküm ölçülemedi, hüküm kareden). Kareler + pilot (`k3-sefer` · `k3-void` · `k4-sefer`): not klasörü `p14b-kare/`. SINCE START ölçüm karesinde ağsız «OFFLINE».
+- **Mutasyon** 84/84 (M57/M58 tersine + M60–M80 yeni).
+- **Onay 190 #14 mührü ↔ Onay 233 (b):** iOS'ta yeni baytla tutarlı — TR `sk.train.ikiplan.berabere` «NEREDEYSE BERABERE %@», P06 karne nöbeti beklentisi «NEREDEYSE BERABERE $0,27»; eski «BERABERE …» baytı repoda 0 (git grep).
+- **ⓘ (orkestra KARARI):** P09–P15'in hiçbirinde Server ⓘ sayfası yok → ayrı içerik dilimi (KUYRUK); I-P14b ⓘ'siz iner.
+- **Son koşu (rebase b5326027 üstü, `SK_SUNUCU_WORKTREE=Server-548-p14b` 44470275):** ayna `--dogrula` fark 0 (EN/TR 1721) · ✅ 543 nöbet, kırmızı yok · mutasyon 84/84 · Debug build (test derlemesi) başarılı · 375 EN+TR 15 parça kesik 0.
+- **Gerekçeli istisnalar (Onay 233 mühürlü sözler):** doktrin_sesi D5 `p14.kur.cevrimdisi` MEKANİK (OFFLINE, `p14.gostergeYok` kovası) · karanlık desen Y2 anahtar başına muafiyet `p14.defter.not.dry` + `p14.karne.nakitTukendi` (oyuncunun sanal planının nakdi; satış kıtlığı değil). Ortak söz değişimi: `sk_ikiplan_karne_p06b` P06 TR beklentisi «NEREDEYSE BERABERE $0,27» (Onay 233). Rol listeleri: 543 K (a) `SKKarakterSatiri` + `SKP14Kosu.swift`; sembol S1 izni `SKP14Kosu.swift` `sembol` (temizlenmiş).
+- **Bilinçli çizilmeyen sözler:**
+  - `kosu.seferYok` · `kosu.planla` · `kosu.grafikBos`: üründe sefer yokken kare 3 değil kurulum çizilir.
+  - `kosu.bitti` · `kosu.bitisKayittan`: biten tur karneye gider.
+  - `karne.ikiPlan`: kare 5 başlığı `SKKarne`nin.
+  - `giris.*` ×6: kare 1 kart durumu (bu dilimin kapsamı kare 3/4/ⓘ; kart verisi incelenmedi).
+  - Hepsi aynada hazır.
+- **Açık:**
+  - ⓘ: Server info'da `train.ders.p14` sayfası yok; iOS ⓘ'yi katalogdan çizer → Server içerik dilimi.
+  - Kare 1 `giris.*`.
+  - SINCE START grafiği ölçüm karesinde ağsız (ImageRenderer) «OFFLINE»; canlı kare simde alınmadı (P14 yayında değil).
+  - Perf ölçülmedi.
 ## 2026-11-07 · iOS sk-p12b — P12 karne + kayıp aynası + PROGRESS kartı Server S-P12-2'ye karşı tamam (I-P12b) · dal `sk-p12b` (sk-p12a-1b 4f9f2e51 ← sk 9509aa72; Server `sk-p12-3` 26248b2c S-P12-2m + S-P12-3m; önceki koşular 5f17840c · 1e22c915) · orkestra 938ef051
 
 - **Son koşu ″ (orkestra 11-07, Server 26248b2c, sabit ref `Server-p12a1-ref2`; iOS 9509aa72 = I-P15b):** rebase çakışmaları `SKKalipKarnesi` (P12 + P14 + P15 case'leri, `varMi` P12 + P15) · `sk_ortak_roller_543` izin listesi (P12 + P15 bekleme satırı) · `nobetler.sh` NOBET_TABANI **543** (P15 + P12 nöbeti). **Ders kartı «MIRROR IN · TRAIN › PROGRESS»** (S-P12-3): `SKDersKarti.aynaYeriSatiri` Server'ın `aynaYeri`'nden (ders kimliğinden değil), yalnız `'ilerleme'` iken, `SKKotasyonSatiri` ile; fikstüre Server'ın kendi kartı (`dersKarti` EN/TR, üreteç `--forceExit`: `ilerleme.service` içe aktarımı jest'i açık tutuyordu), 375 parçası `dersKarti` (gerçek bileşen, liste genişliği). Nöbet + 3 mutant (ders kimliği · çizilmez · iOS'ta doğan söz). **Kanıt:** Debug `BUILD SUCCEEDED` · tam süit **543, kırmızı yok** (1b'' tek başına **542, kırmızı yok**) · `sk_p12_karne_mutasyon` **43/43** · `P12Genislik375Olcum` EN kesik 0 · ölçekli 0 (304) · TR kesik 0 · ölçekli 0 (289), ders kartı üç cihazda %100 — TEST SUCCEEDED. Kare `karne/p12-375/p12-tr-mini-dersKarti.png` («AYNA · TRAIN › İLERLEME»).

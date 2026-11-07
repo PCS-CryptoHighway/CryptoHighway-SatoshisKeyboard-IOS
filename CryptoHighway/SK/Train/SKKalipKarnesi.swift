@@ -93,8 +93,8 @@ struct SKKalipKarnesi: View {
         // `SKP12Karnesi.swift`; cümle `SKKarne`de (yalnız BITTI). Açık satır P11 ile aynı ekten (`p11Acik.girisMs`).
         case "P12": SKP12Karnesi(karne: karne, hedef: hedefTur, seferAcik: seferAcik, bitenTur: bitenTur,
                                   acikVar: p11Acik != nil, acikGirisMs: p11Acik?.girisMs, ucretOrani: ucretOrani)
-        // I-P14b-0: P14 karnesi sunucunun DTO'suna çözülür (`SKP14Karnesi.swift`); çizim S-P14-2d sözleriyle (I-P14b).
-        case "P14": SKP14Karnesi(karne: karne)
+        // I-P14b (P14-PLAN §3): iki planın karnesi P14 satırlarıyla `SKP14Karnesi.swift` (S-P14-2d sözleri); cümle `SKKarne`de.
+        case "P14": SKP14Karnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar, seferAcik: seferAcik)
         // I-P15b (P15-PLAN §3): akış + seçim tabloları (kare 4) + tur karnesi (kare 5) + bekleme satırı `SKP15Karnesi.swift`;
         // olay listesi defterde (`SKDefterSunum.p15Satirlari`), cümle `SKKarne`de.
         case "P15": SKP15Karnesi(karne: karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: p15VoidSebepleri)
@@ -103,7 +103,7 @@ struct SKKalipKarnesi: View {
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P15"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

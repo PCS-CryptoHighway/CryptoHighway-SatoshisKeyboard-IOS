@@ -42,7 +42,13 @@ sabitlerden kurar: P14 sabitleri P06'nın kurulum anahtarlarını taşırsa P06'
      fikstürü gerçek BTC 1d) görünür durum + karne üretir, Server Zod'undan geçer; iOS `SKTrainP14GorunurDurumu` ·
      `SKTrainP14KarnesiDTO` doğrudan ve ham `SKHamJSON` yolundan çözer (pay 0–100 · canlısız nil · VOID'li karne · cümle).
      Statik: `payHucresi` payı çarpmaz (Server zaten yüzde); `SKP14PlanDegeri(_:)` P1X'i `SKTrainPara.dolar`la çevirir;
-     `SKKalipKarnesi` `case "P14"` var, `varMi` P14'ü saymaz ve `SKP14Karnesi` söz çizmez (S-P14-2d gelene dek).
+     `SKKalipKarnesi` `case "P14"` ücret oranı + şablon + sefer hâliyle çağrılır, `varMi` P14'ü SAYAR ve `SKP14Karnesi` kare 4'ü
+     S-P14-2d sözleriyle çizer (I-P14b: CASH LEFT · FILLS · CHEAP STEPS · VOID STEPS · karne notu; hesap yok, değerler DTO'dan).
+  G13 KARE 3 (I-P14b) — süren tur görünür durumu çözülünce `SKP14KosuYuzeyi` (P14 kalıbı); sayacın evresi saf blok
+     P14-KOSU-SAF'tan (swiftc: sıradaki · bitiş · adım anı · bitiş anı · tamam vakaları); defter sözleri `train:p14.defter.*`
+     (VOID · not · gösterge), tablo etiketleri CASH LEFT · FILLS · PICK S-P14-2d'den; kare 2 kilit/ret satırları P14 sözleri
+     (`kur.aktif` · `kur.cevrimdisi` · `kur.aliniyor` · `kur.alimYok*`, P06'nın `yayma.suruyorSatir` / `yayma.cevrimdisi` değil);
+     `SKTrainHatasi.gostergeYok` MARKET_OFFLINE `GOSTERGE_YOK` nedeninden; istemci fiyat/pay çarpmaz (`* 100` yok).
 
 P14 sabit kümesi P14-PLAN §3 «Ders sabitleri»nden; G1 ayrıca Server `src/content/sk/train/dersler/p14.json`un (C-P14)
 anahtar kümesinin bu kümeyle BİREBİR aynı olduğunu iddia eder (dosya yoksa ÖLÇÜLEMEDİ).
@@ -68,6 +74,7 @@ P14G = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift"
 YAY = KOK / "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
 KARNE_K = KOK / "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
 P14K = KOK / "CryptoHighway/SK/Train/SKP14Karnesi.swift"
+P14KOSU = KOK / "CryptoHighway/SK/Train/SKP14Kosu.swift"
 KART = KOK / "CryptoHighway/SK/Train/SKDersKarti.swift"
 PIYASA = KOK / "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
 P06PAR = KOK / "CryptoHighway/SK/Train/SKP06Parcalari.swift"
@@ -107,6 +114,45 @@ BASLIK_SATIRI = ("                ForEach(Array(basliklar.enumerated()), id: \\.
                  "                    Text(verbatim: b.ad).rdlYazi(.rozet).foregroundStyle(b.renk).skTekSatir()\n")
 BASLIK_SATIRI_TABAN = ("                ForEach(SKIkiPlan.allCases) { p in\n"
                        "                    Text(verbatim: p.ad).rdlYazi(.rozet).foregroundStyle(p.renk).skTekSatir()\n")
+# I-P14b ekleri (kare 3 PICK sütunu · kare 4 ek tam satırlar · grafik başlıkları): geri alınınca P06 tabanı.
+P14B_EKLER = [
+    "    /// I-P14b (pilot P14 kare 4 CHEAP STEPS · VOID STEPS): `tamSatir`ın ardından aynı biçimde ek tam satırlar. P06 geçirmez.\n"
+    "    var ekTamSatirlar: [TamSatir] = []\n"
+    "    /// I-P14b (pilot P14 kare 3 `planTablo` PICK rozeti): seçili sütunun sırası (0 = ilk plan) + rozet sözü çağırandan.\n"
+    "    /// P06 `secim` kullanır ve bunu geçirmez — çizimi aynen kalır.\n"
+    "    var secimSutunu: Int? = nil\n"
+    "    var secimRozeti: String? = nil\n"
+    "    /// I-P14b (pilot P14 kare 3 `planTablo` `<span class=\"cizgi\">`): başlık (ve PICK) satırının altında çizgi. P06 geçirmez.\n"
+    "    var basliktanSonraCizgi = false\n",
+    "            if basliktanSonraCizgi {\n"
+    "                Rectangle().fill(Color.rdlCizgi).frame(height: 1)\n"
+    "            }\n",
+    "            if secim == nil, let i = secimSutunu, let rozet = secimRozeti {\n"
+    "                GridRow {\n"
+    "                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])\n"
+    "                    ForEach(basliklar.indices, id: \\.self) { j in\n"
+    "                        if j == i {\n"
+    "                            SKRozet(metin: rozet, renk: .rdlVurgu)\n"
+    "                        } else {\n"
+    "                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])\n"
+    "                        }\n"
+    "                    }\n"
+    "                }\n"
+    "            }\n",
+    "            ForEach(Array(ekTamSatirlar.enumerated()), id: \\.offset) { _, t in\n"
+    "                GridRow {\n"
+    "                    Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)\n"
+    "                        .gridColumnAlignment(.leading).skTekSatir()\n"
+    "                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()\n"
+    "                        .gridCellColumns(2)\n"
+    "                }\n"
+    "            }\n",
+    "    /// I-P14b: ortalama çizgilerinin başlıkları çağırandan (P14 FLAT · PACED); `nil` = P06 sözleri (ALL NOW · SPREAD AVG).\n"
+    "    var simdiBaslik: String? = nil\n"
+    "    var parcaliBaslik: String? = nil\n",
+]
+P14B_YERINE = [("baslik: simdiBaslik ?? SKIkiPlan.now.ad))", "baslik: SKIkiPlan.now.ad))"),
+               ("baslik: parcaliBaslik ?? AppLocale.t(", "baslik: AppLocale.t(")]
 DAGITIMSIZ = "        if let k = SKYaymaKurulumu(baglam.ders.sabitler) {\n"
 
 
@@ -185,13 +231,16 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
         yasa["G3"].append("dağıtım satırları dışında SKKalipZamanaYayma.swift değişmiş — P06 dalı bayt bayt aynı değil")
 
 
-def renk_ve_sunucu(yasa: dict[str, list[str]], par: str, p14g: str) -> None:
-    kod = yorumsuz(re.sub(r"// P14-KIP-SAF:BAS.*?// P14-KIP-SAF:SON", "", par, flags=re.S)) + "\n" + yorumsuz(p14g)
+def renk_ve_sunucu(yasa: dict[str, list[str]], par: str, p14g: str, ekler: str = "") -> None:
+    kod = yorumsuz(re.sub(r"// P14-KIP-SAF:BAS.*?// P14-KIP-SAF:SON", "", par, flags=re.S)) + "\n" + yorumsuz(p14g) + "\n" + yorumsuz(ekler)
     rk = govde(yorumsuz(par), "static func renk(")
     if not rk or re.sub(r"\s", "", rk) != "{b==.ucuz?.rdlVeri:.rdlSoluk}":
         yasa["G4"].append("gösterge rengi UCUZ `veri` · öteki `soluk` değil")
     # P06 emsali: tur açma reddinin satırı (`kararHatasi`) zarar renginde — gösterge değil; yalnız bu tam ifade muaf.
-    kod_g4 = kod.replace("renk: kararHatasi == nil ? .rdlSoluk : .rdlZarar", "")
+    kod_g4 = kod.replace("renk: kararHatasi == nil || mesgul ? .rdlSoluk : .rdlZarar", "")
+    # I-P14b kare 3 (P06 kare 3 emsali): karar reddi satırı ve LEAVE CAMPAIGN tuşu zarar rolünde — gösterge değil.
+    kod_g4 = kod_g4.replace("SKYuzeyDurumu(metin: h.metin, renk: .rdlZarar)", "")
+    kod_g4 = re.sub(r'value: "LEAVE CAMPAIGN"\),\s*renk: \.rdlZarar,', "", kod_g4)
     for yasak in ("rdlZarar", "rdlAmber", ".amber", "Color.red", "Color.orange"):
         if yasak in kod_g4:
             yasa["G4"].append(f"P14 dosyasında `{yasak}` (gösterge yargılı renk)")
@@ -239,11 +288,17 @@ def baslik(yasa: dict[str, list[str]], p06par: str, p06kar: str, yay: str, p14g:
         yasa["G8"].append("`basliklar` varsayılanı SKIkiPlan.allCases (ad + renk) değil ya da başlık satırı `basliklar`dan çizilmiyor")
     else:
         geri = p06par.replace(BASLIK_EK, "", 1).replace(BASLIK_SATIRI, BASLIK_SATIRI_TABAN, 1)
+        for ek in P14B_EKLER:
+            if geri.count(ek) != 1:
+                yasa["G8"].append("I-P14b tablo/grafik eki taban biçiminde değil (ek blok bulunamadı)")
+            geri = geri.replace(ek, "", 1)
+        for yeni, eski in P14B_YERINE:
+            geri = geri.replace(yeni, eski, 1)
         if hashlib.sha256(geri.encode("utf-8")).hexdigest() != P06PAR_TABAN_OZET:
             yasa["G8"].append("başlık eki dışında SKP06Parcalari.swift değişmiş — P06 tablosu taban ile bayt bayt aynı değil")
     for ad, t in (("SKKalipZamanaYayma.swift", yay), ("SKP06Karnesi.swift", p06kar), ("SKP06Parcalari.swift", p06par)):
-        if re.search(r"[(,]\s*basliklar:", yorumsuz(t)):
-            yasa["G8"].append(f"{ad} `basliklar:` geçiriyor — P06 çizimi varsayılandan sapar")
+        if re.search(r"[(,]\s*(basliklar|secimSutunu|secimRozeti|ekTamSatirlar|simdiBaslik|parcaliBaslik|basliktanSonraCizgi):", yorumsuz(t)):
+            yasa["G8"].append(f"{ad} P14 tablo/grafik parametresi geçiriyor — P06 çizimi varsayılandan sapar")
     if not re.search(r"static var tabloBasliklari: \[SKIkiPlanTablosu\.Baslik\] \{ allCases\.map \{ \.init\(ad: \$0\.ad, renk: \$0\.renk\) \} \}", p14g):
         yasa["G8"].append("P14 başlıkları SKP14Plan.ad + rolünden değil")
     if not re.search(r"case \.flat: return SKIkiPlan\.karsilastirmaRengi\s*case \.paced: return \.rdlVeri", p14g):
@@ -281,13 +336,97 @@ def kare34(yasa: dict[str, list[str]], par: str, karne_k: str, p14k: str) -> Non
             or "deger: s.deger" not in ad.group(1) or "net: s.net" not in ad.group(1):
         yasa["G12"].append("kare 3 adaptörü sunucunun satırını birebir taşımıyor (P1X → dolar `SKTrainPara.dolar`)")
     kk = yorumsuz(karne_k)
-    if 'case "P14": SKP14Karnesi(karne: karne)' not in kk:
-        yasa["G12"].append("`SKKalipKarnesi` P14 karnesini çağırmıyor")
+    if 'case "P14": SKP14Karnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar, seferAcik: seferAcik)' not in kk:
+        yasa["G12"].append("`SKKalipKarnesi` P14 karnesini ücret oranı + şablon + sefer hâliyle çağırmıyor")
     vm = re.search(r"static func varMi\(_ dersId: String\) -> Bool \{ \[([^\]]*)\]", kk)
-    if not vm or '"P14"' in vm.group(1):
-        yasa["G12"].append("`varMi` P14'ü sayıyor — çizim yokken boş karne bölümüne ayırıcı çizilir")
-    if "AppLocale" in yorumsuz(p14k) or "Text(" in yorumsuz(p14k):
-        yasa["G12"].append("`SKP14Karnesi` söz çiziyor — kare 4 sözleri Server'da yok (S-P14-2d)")
+    if not vm or '"P14"' not in vm.group(1):
+        yasa["G12"].append("`varMi` P14'ü saymıyor — çizilen P14 karnesi karne kartına girmez")
+    k4 = yorumsuz(p14k)
+    for anahtar in ("sk.train.p14.karne.kalanNakit", "sk.train.p14.karne.dolum", "sk.train.p14.karne.ucuzAdim",
+                    "sk.train.p14.karne.voidAdim", "sk.train.p14.karne.nakitTukendi", "sk.train.p14.karne.kayittan",
+                    "sk.train.p14.karne.not", "sk.train.p14.karne.bos", "sk.train.ikiplan.ondeBitis", "sk.train.ikiplan.berabere",
+                    "sk.train.p14.karne.nakitBitis"):
+        if f'"{anahtar}"' not in k4:
+            yasa["G12"].append(f"kare 4 `{anahtar}` sözünü çizmiyor")
+    if "notSatirlari" not in k4 or "metin(sablonlar)" not in k4:
+        yasa["G12"].append("karne `not[]` satırları dersin şablonuyla çizilmiyor (VOID notu düşer)")
+    if '"sk.train.ikiplan.tutarBitis"' in k4:
+        yasa["G12"].append("karne P06'nın «tutar …» satırını basıyor — P14 sözü `p14.karne.nakitBitis` (Onay 233)")
+    if "cumleSatirlari" in k4:
+        yasa["G12"].append("öğretmen cümlesi karnede ikinci kez çiziliyor (yolu `SKKarne` › `SKOgretmenCumlesi`)")
+    if "k.defterFarki.onde" not in k4 or "k.defterFarki.farkP1x" not in k4:
+        yasa["G12"].append("önde plan / fark defterden (`defterFarki`) okunmuyor")
+    if re.search(r"\bnetP1x\s*-|brutP1x\s*-|\.net\s*-\s*\w+\.net", k4):
+        yasa["G12"].append("karne istemcide fark hesaplıyor (T1)")
+
+
+def kare3_kosu(yasa: dict[str, list[str]], kosu: str, p14g: str, servis: str) -> None:
+    m = re.search(r"// P14-KOSU-SAF:BAS\n(.*?)// P14-KOSU-SAF:SON", kosu, re.S)
+    if not m:
+        yasa["G13"].append("saf blok (P14-KOSU-SAF) yok")
+    else:
+        saf = m.group(1)
+        if re.search(r"^\s*import\s", saf, re.M):
+            yasa["G13"].append("sayaç saf bloğu içe aktarma taşıyor")
+        ana = saf + """
+let vakalar: [(String, Int?, Int, Int?, Double, SKP14KosuSaf.Sayac)] = [
+    ("siradaki", 1000, 5000, nil, 400, .siradaki(600)),
+    ("adim-ani", 1000, 5000, nil, 1000, .adimAni),
+    ("bitis", nil, 5000, nil, 4000, .bitis(1000)),
+    ("bitis-ani", nil, 5000, nil, 5000, .bitisAni),
+    ("tamam", nil, 5000, 5100, 9000, .tamam),
+    ("tamam-adim-varken", 1000, 5000, 5100, 10, .tamam),
+]
+for (ad, s, p, t, n, b) in vakalar {
+    print(ad, SKP14KosuSaf.sayac(siradakiAdimMs: s, planBitisMs: p, turBitisMs: t, simdiMs: n) == b ? "TAMAM" : "YANLIS")
+}
+print("bekliyor", SKP14KosuSaf.bekliyor(.adimAni) && SKP14KosuSaf.bekliyor(.bitisAni) && !SKP14KosuSaf.bekliyor(.siradaki(1))
+      && !SKP14KosuSaf.bekliyor(.tamam) ? "TAMAM" : "YANLIS")
+"""
+        with tempfile.TemporaryDirectory() as td:
+            kaynak = Path(td) / "main.swift"
+            kaynak.write_text(ana, encoding="utf-8")
+            env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+            d = subprocess.run(["xcrun", "swiftc", "-O", str(kaynak), "-o", str(Path(td) / "k")], capture_output=True, text=True, env=env)
+            if d.returncode != 0:
+                yasa["G13"].append("ÖLÇÜLEMEDİ: sayaç saf bloğu derlenmedi — " + d.stderr.strip().splitlines()[0][:160]
+                                   if d.stderr.strip() else "ÖLÇÜLEMEDİ: sayaç saf bloğu derlenmedi")
+            else:
+                o = subprocess.run([str(Path(td) / "k")], capture_output=True, text=True).stdout.split("\n")
+                tamam = [x for x in o if x.endswith(" TAMAM")]
+                for x in o:
+                    if x.endswith(" YANLIS"):
+                        yasa["G13"].append(f"sayaç evresi yanlış: {x.split()[0]}")
+                if len(tamam) != 7:
+                    yasa["G13"].append(f"sayaç vakaları eksik koştu ({len(tamam)}/7)")
+    k = yorumsuz(kosu)
+    for anahtar in ("sk.train.p14.kosu.siradaki", "sk.train.p14.kosu.adimAni", "sk.train.p14.kosu.bitisAni",
+                    "sk.train.p14.kosu.cevrimdisiBekliyor", "sk.train.p14.kosu.cevrimdisiAdim", "sk.train.p14.kosu.seferTamam",
+                    "sk.train.p14.kosu.karneOk", "sk.train.p14.kosu.adimNN", "sk.train.p14.kosu.fark", "sk.train.p14.defter.baslik",
+                    "sk.train.p14.defter.void", "sk.train.p14.defter.adim", "sk.train.p14.defter.gosterge",
+                    "sk.train.p14.defter.gostergeYok", "sk.train.p14.defter.not.nobuy", "sk.train.p14.defter.not.dry",
+                    "sk.train.p14.defter.not.nogauge", "sk.train.p14.secimRozet", "sk.train.p14.karne.kalanNakit",
+                    "sk.train.p14.karne.dolum", "sk.train.p14.gosterge.kisa", "sk.train.ikiplan.fiyatBekleniyor",
+                    "sk.train.p14.defter.kayit", "sk.train.p14.defter.sayac"):
+        if f'"{anahtar}"' not in k:
+            yasa["G13"].append(f"kare 3 `{anahtar}` sözünü çizmiyor")
+    if re.search(r"\*\s*100\b|/\s*100\b(?!_)", k):
+        yasa["G13"].append("kare 3 istemcide yüzde/para çarpıyor (sunucu yüzdesi ve `SKTrainPara.dolar` dışında)")
+    if "Text(verbatim: canliVar ? g.fark" not in k or "Text(verbatim: canliVar ? g.canli" not in k:
+        yasa["G13"].append("kare 3 fark / canlı fiyat besleme yokken de yazılıyor")
+    g = yorumsuz(p14g)
+    if not re.search(r"if let t = baglam\.tur, suruyor, let g = SKTrainP14GorunurDurumu\(t\.gorunurDurum\.map \{ \.nesne\(\$0\) \}\) \{\s*SKP14KosuYuzeyi\(", g):
+        yasa["G13"].append("süren tur kare 3'e (`SKP14KosuYuzeyi`) gitmiyor")
+    for eski in ('"sk.train.yayma.suruyorSatir"', '"sk.train.yayma.cevrimdisi"'):
+        if eski in g:
+            yasa["G13"].append(f"kare 2 P06 sözü {eski} — pilot P14 sözü (`p14.kur.*`) olmalı")
+    for anahtar in ("sk.train.p14.kur.aktif", "sk.train.p14.kur.cevrimdisi", "sk.train.p14.kur.aliniyor",
+                    "sk.train.p14.kur.alimYokCanli", "sk.train.p14.kur.alimYokGosterge"):
+        if f'"{anahtar}"' not in g:
+            yasa["G13"].append(f"kare 2 `{anahtar}` sözünü çizmiyor")
+    sv = yorumsuz(servis)
+    if not re.search(r'case \(409, "MARKET_OFFLINE"\) where ayrinti\(mesaj, "neden"\) == "GOSTERGE_YOK": return \.gostergeYok', sv):
+        yasa["G13"].append("`SKTrainHatasi.gostergeYok` MARKET_OFFLINE GOSTERGE_YOK nedeninden doğmuyor")
 
 
 def sunucu_dersi(yasa: dict[str, list[str]]) -> None:
@@ -397,8 +536,8 @@ def sozlesme_probu(yasa: dict[str, list[str]]) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12")}
-    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA, KART, MODELLER, KARNE_K, P14K):
+    yasa: dict[str, list[str]] = {a: [] for a in ("G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11", "G12", "G13")}
+    for p in (PAR, P14G, YAY, P06PAR, P06KAR, SERVIS, PIYASA, KART, MODELLER, KARNE_K, P14K, P14KOSU):
         if not p.is_file():
             print(f"🔴 sk_p14_gosterge: ölçülemedi — {p.relative_to(KOK)} yok")
             return 1
@@ -406,7 +545,8 @@ def main() -> int:
     kip_sinavi(yasa, par)
     eski_build(yasa, yay)
     dagitim(yasa, yay)
-    renk_ve_sunucu(yasa, par, p14g)
+    kosu = P14KOSU.read_text(encoding="utf-8")
+    renk_ve_sunucu(yasa, par, p14g, kosu + "\n" + P14K.read_text(encoding="utf-8"))
     kare3(yasa, par)
     baslik(yasa, P06PAR.read_text(encoding="utf-8"), P06KAR.read_text(encoding="utf-8"), yay, p14g)
     baglama(yasa, p14g, SERVIS.read_text(encoding="utf-8"), par)
@@ -414,6 +554,7 @@ def main() -> int:
     sebep_satiri(yasa, PIYASA.read_text(encoding="utf-8"))
     kart_adimi(yasa, KART.read_text(encoding="utf-8"), MODELLER.read_text(encoding="utf-8"))
     kare34(yasa, par, KARNE_K.read_text(encoding="utf-8"), P14K.read_text(encoding="utf-8"))
+    kare3_kosu(yasa, kosu, p14g, SERVIS.read_text(encoding="utf-8"))
     probe = sozlesme_probu(yasa) if not os.environ.get("SK_P14_PROBESIZ") else "probe atlandı (mutasyon)"
     hata = [(a, s) for a, l in yasa.items() for s in l]
     if hata:
@@ -423,7 +564,8 @@ def main() -> int:
     print(f"✅ sk_p14_gosterge: kip yalnız sabitlerden ({2 + len(AYIRT) + len(P06_KURULUM)} küme swiftc) · eski build "
           f"iskelet · P06 dalı taban ile bayt bayt aynı · gösterge rengi yargısız · puan/pay yalnız sunucudan · SEÇİM varsayılansız · "
           f"kare 3 tablo/defter sözsüz, canlı kapılı · tablo başlığı çağırandan, P06 tablosu taban ile bayt bayt aynı · "
-          f"bağlama tek kurucu · kilit sebebi kesilmez · kart adımı · kare 3/4 DTO · sözleşme: {probe}")
+          f"bağlama tek kurucu · kilit sebebi kesilmez · kart adımı · kare 3/4 DTO · kare 3 canlı sefer (sayaç 7 vaka swiftc) · "
+          f"kare 4 karne · sözleşme: {probe}")
     return 0
 
 

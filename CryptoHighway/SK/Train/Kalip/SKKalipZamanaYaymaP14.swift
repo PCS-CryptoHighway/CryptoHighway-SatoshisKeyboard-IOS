@@ -30,6 +30,8 @@ struct SKKalipZamanaYaymaP14: View {
     /// P06 d1 Z3 emsali: önizleme yalnız ekranda + öndeyken sorulur.
     @State private var gorunur = false
     @State private var onde = UIApplication.shared.applicationState == .active
+    /// LEAVE CAMPAIGN çift dokunuş (P06 yolu, `SKKalipZamanaYayma.birakOnaySuresi`).
+    @State private var birakOnay = false
 
     private struct OnizlemeAnahtari: Equatable {
         let sefer: String
@@ -38,6 +40,18 @@ struct SKKalipZamanaYaymaP14: View {
     }
 
     var body: some View {
+        // I-P14b kare 3: süren turun görünür durumu çözülürse canlı sefer; çözülemezse (eski Server) kilitli kurulum.
+        if let t = baglam.tur, suruyor, let g = SKTrainP14GorunurDurumu(t.gorunurDurum.map { .nesne($0) }) {
+            SKP14KosuYuzeyi(g: g, alimBolgesi: kurulum.alimBolgesi, ucretOrani: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                            okumaHatasi: baglam.okumaHatasi != nil, mesgul: mesgul, birakOnay: birakOnay,
+                            kararHatasi: kararHatasi, birak: { Task { await birak(t) } })
+        } else {
+            kurulumGovdesi
+        }
+    }
+
+    @ViewBuilder
+    private var kurulumGovdesi: some View {
         let p = secilenPlan
         let o = onizleme.flatMap { $0.plan == p ? $0 : nil }
         SKTerminalBeslemeOkuyucu(sembol: p.sembol) { durum, _, _ in
@@ -114,6 +128,21 @@ struct SKKalipZamanaYaymaP14: View {
                 IstekGeriCekilme.gecikme(deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1)))
             try? await Task.sleep(for: .seconds(bekle))
         }
+    }
+
+    /// Pilot `run-birak` (P06 yolu): ilk dokunuş onay ister; süre içinde ikincisi `{eylem:'birak'}` → sunucu VOID (`BIRAKILDI`).
+    private func birak(_ tur: SKTrainTurDTO) async {
+        guard !mesgul else { return }
+        guard birakOnay else {
+            birakOnay = true
+            try? await Task.sleep(for: .seconds(SKKalipZamanaYayma.birakOnaySuresi))
+            birakOnay = false
+            return
+        }
+        mesgul = true
+        birakOnay = false
+        kararHatasi = await baglam.kararVer(tur.id, ["eylem": .metin("birak")])
+        mesgul = false
     }
 
     /// Gövde tek kurucudan; 409 MARKET_OFFLINE `GOSTERGE_YOK` dahil her ret `kararHatasi` (sunucunun sözü).
@@ -196,9 +225,11 @@ struct SKP14KurulumYuzeyi: View {
                 baslat()
             }
             if sebep == nil {
-                SKYuzeyDurumu(metin: kararHatasi?.metin
+                // Pilot :548-558 `kur-msg`: alım sürerken «Buying at the live price…»; ret satırı P14 sözüyle (alım yapılmadı).
+                SKYuzeyDurumu(metin: mesgul ? AppLocale.t("sk.train.p14.kur.aliniyor", value: "Buying at the live price…")
+                              : kararHatasi.map(Self.kararSatiri)
                               ?? AppLocale.t("sk.train.yayma.bilinmez", value: "Where the price goes next is unknown. Both start now."),
-                              renk: kararHatasi == nil ? .rdlSoluk : .rdlZarar)
+                              renk: kararHatasi == nil || mesgul ? .rdlSoluk : .rdlZarar)
             }
         }
     }
@@ -207,9 +238,10 @@ struct SKP14KurulumYuzeyi: View {
     /// hata verdi · eşleşen önizlemede bu coinin canlı fiyatı yok) → önizleme henüz yok (ara hâl 1, yükleniyor: «—», gösterge
     /// sözü YOK) → gösterge yok (ara hâl 2: eşleşen önizleme geldi, `gosterge` null) → seçim. `nil` = açık.
     private func kilitSebebi(_ durum: SKBeslemeDurumu, o: SKTrainP14OnizlemeDTO?) -> String? {
-        if suruyor { return AppLocale.t("sk.train.yayma.suruyorSatir", value: "Both plans are running.") }
+        // I-P14b: pilot :548-549 P14 sözleri (S-P14-2d) — P06'nın «Both plans are running.» / «START waits.» değil.
+        if suruyor { return AppLocale.t("sk.train.p14.kur.aktif", value: "A campaign is live. See the next screen.") }
         if durum != .canli || onizlemeHatali || (o.map { ($0.canli[plan.sembol] ?? nil) == nil } ?? false) {
-            return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.")
+            return AppLocale.t("sk.train.p14.kur.cevrimdisi", value: "OFFLINE: no live price, START is locked.")
         }
         guard let o else { return "—" }
         if o.gosterge == nil {
@@ -217,6 +249,15 @@ struct SKP14KurulumYuzeyi: View {
         }
         if secim == nil { return AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to.") }
         return nil
+    }
+
+    /// START reddinin satırı: canlı fiyat alınamadı / gösterge yok → pilot :559-560 «… Nothing was bought.»; öteki ret sunucunun sözü.
+    static func kararSatiri(_ h: SKTrainHatasi) -> String {
+        switch h {
+        case .fiyatYok: return AppLocale.t("sk.train.p14.kur.alimYokCanli", value: "OFFLINE: could not get a live price. Nothing was bought.")
+        case .gostergeYok: return AppLocale.t("sk.train.p14.kur.alimYokGosterge", value: "No gauge: daily closes missing. Nothing was bought.")
+        default: return h.metin
+        }
     }
 
     // MARK: - Özet (pilot kare 2 `kur-ozet`; değerler sunucudan, istemci yalnız biçimler)

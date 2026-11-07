@@ -137,7 +137,7 @@ BEKLENEN = {
                   ["ABOVE CAMPAIGN LOW", "+3.48%", "metin", "+1.29%", "metin"]],
          "dipTepe": ["CAMPAIGN LOW–HIGH", "$62,100 – $66,841 · 7.63%"], "secim": "SPREAD", "secimAnahtari": "spread"},
         # 2 · SOL TR, berabere (gap 27 P1X) · adet 3 hane · kaba 2 hane · en iyi $0,00 soluk
-        {"rozet": "SOL · 4 × 1DK", "ondeEtiketi": "BİTİŞTE", "onde": None, "fark": "BERABERE $0,27",
+        {"rozet": "SOL · 4 × 1DK", "ondeEtiketi": "BİTİŞTE", "onde": None, "fark": "NEREDEYSE BERABERE $0,27",
          "alt": "tutar $1.000 · bitiş fiyatı $181,40",
          "ust": [["ORT. + ÜCRET", "$181,20", "metin", "$181,25", "metin"],
                  ["SOL", "5,519", "metin", "5,517", "metin"],

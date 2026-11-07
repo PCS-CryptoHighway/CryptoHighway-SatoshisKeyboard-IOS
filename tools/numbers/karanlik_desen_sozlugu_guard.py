@@ -73,6 +73,14 @@ def tablo(p: Path) -> dict:
     return t
 
 
+# Y2 dar muafiyet — anahtar başına, gerekçeli. Kalıp «TÜKENDİ» SATIŞ kıtlığı içindir; aşağıdakiler oyuncunun kendi SANAL
+# planının nakdinin bittiğini söyleyen veri satırıdır (aciliyet yok, satın alma yok). Server sözü, Onay 233 mühürlü.
+Y2_MUAF = {
+    "sk.train.p14.defter.not.dry": "P14 dolum defteri notu: hızlı planın sanal nakdi bitti (pilot P14-Y032 :617)",
+    "sk.train.p14.karne.nakitTukendi": "P14 karne UCUZ ADIM satırı: hızlı planın sanal nakdinin bittiği adım (pilot :679)",
+}
+
+
 def main() -> int:
     for p in TABLOLAR.values():
         if not p.exists():
@@ -84,6 +92,8 @@ def main() -> int:
     for dil, tt in t.items():
         for k, v in tt.items():
             for ad, rx in KALIPLAR.items():
+                if ad.startswith("Y2") and k in Y2_MUAF:
+                    continue
                 if rx.search(v):
                     ihlal.append("%s · %s `%s`: %s" % (ad, dil, k, v[:60]))
     tarama = 0

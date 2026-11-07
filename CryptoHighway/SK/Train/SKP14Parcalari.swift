@@ -150,7 +150,7 @@ struct SKP14GostergeSeridi: View {
                 Text(verbatim: gosterge.map {
                     String(format: AppLocale.t("sk.train.p14.gosterge.deger", value: "gauge %1$@ · %2$@ days"),
                            SKSayi.yuzdeIsaretsiz($0.puan, dil: dil, hane: 0), SKSayi.sayi(Double($0.gun), hane: 0, dil: dil))
-                } ?? "—")
+                } ?? AppLocale.t("sk.train.p14.gosterge.bos", value: "gauge: —"))
                 Spacer(minLength: normalizeWidth(4))
                 Text(verbatim: SKP14Sunum.payMetni(gosterge, baslangic: baslangic, dil: dil))
             }

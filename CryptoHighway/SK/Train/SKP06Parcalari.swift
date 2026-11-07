@@ -126,6 +126,14 @@ struct SKIkiPlanTablosu: View {
     var ek: [Satir] = []
     /// I-P06b d3 (pilot :594 `grid-column:2/-1`): son satır — etiket soluk `.etiket`, değer iki sütunu kaplar.
     var tamSatir: TamSatir? = nil
+    /// I-P14b (pilot P14 kare 4 CHEAP STEPS · VOID STEPS): `tamSatir`ın ardından aynı biçimde ek tam satırlar. P06 geçirmez.
+    var ekTamSatirlar: [TamSatir] = []
+    /// I-P14b (pilot P14 kare 3 `planTablo` PICK rozeti): seçili sütunun sırası (0 = ilk plan) + rozet sözü çağırandan.
+    /// P06 `secim` kullanır ve bunu geçirmez — çizimi aynen kalır.
+    var secimSutunu: Int? = nil
+    var secimRozeti: String? = nil
+    /// I-P14b (pilot P14 kare 3 `planTablo` `<span class="cizgi">`): başlık (ve PICK) satırının altında çizgi. P06 geçirmez.
+    var basliktanSonraCizgi = false
     /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,
     /// `SKIkiPlan.ad` + `.renk`) — P06 çağrıları geçirmez, çizimi aynen kalır.
     var basliklar: [Baslik] = SKIkiPlan.allCases.map { Baslik(ad: $0.ad, renk: $0.renk) }
@@ -161,12 +169,35 @@ struct SKIkiPlanTablosu: View {
                     }
                 }
             }
+            if secim == nil, let i = secimSutunu, let rozet = secimRozeti {
+                GridRow {
+                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                    ForEach(basliklar.indices, id: \.self) { j in
+                        if j == i {
+                            SKRozet(metin: rozet, renk: .rdlVurgu)
+                        } else {
+                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                        }
+                    }
+                }
+            }
+            if basliktanSonraCizgi {
+                Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+            }
             ForEach(satirlar) { s in satir(s) }
             if !ek.isEmpty {
                 Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                 ForEach(ek) { s in satir(s) }
             }
             if let t = tamSatir {
+                GridRow {
+                    Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
+                        .gridColumnAlignment(.leading).skTekSatir()
+                    Text(verbatim: t.deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(t.renk).skTekSatir()
+                        .gridCellColumns(2)
+                }
+            }
+            ForEach(Array(ekTamSatirlar.enumerated()), id: \.offset) { _, t in
                 GridRow {
                     Text(verbatim: t.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk)
                         .gridColumnAlignment(.leading).skTekSatir()
@@ -273,6 +304,9 @@ struct SKIkiPlanKosuGrafigi: View {
     var parcalar: [SKTrainNoktasi] = []
     /// Sunucunun yol başlangıcı (S1 `grafik.baslangicMs`); `nil` = son mumlar.
     var baslangicMs: Int? = nil
+    /// I-P14b: ortalama çizgilerinin başlıkları çağırandan (P14 FLAT · PACED); `nil` = P06 sözleri (ALL NOW · SPREAD AVG).
+    var simdiBaslik: String? = nil
+    var parcaliBaslik: String? = nil
 
     /// Yol penceresi: başlangıçtan en çok bu kadar mum (sunucu aralığı planın süresine göre seçer, S1).
     static let yolMumSayisi = 500
@@ -285,11 +319,11 @@ struct SKIkiPlanKosuGrafigi: View {
     private var cizgiler: [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
         if let f = simdiOrtalama {
-            c.append(SKFiyatCizgisi(id: "ikiplan.simdi", fiyat: f, renkHex: Self.menekseHex, stil: .duz, baslik: SKIkiPlan.now.ad))
+            c.append(SKFiyatCizgisi(id: "ikiplan.simdi", fiyat: f, renkHex: Self.menekseHex, stil: .duz, baslik: simdiBaslik ?? SKIkiPlan.now.ad))
         }
         if let f = parcaliOrtalama {
             c.append(SKFiyatCizgisi(id: "ikiplan.parcali", fiyat: f, renkHex: SKTemaHex.veri, stil: .kesik,
-                                    baslik: AppLocale.t("sk.train.ikiplan.parcaliOrt", value: "SPREAD AVG")))
+                                    baslik: parcaliBaslik ?? AppLocale.t("sk.train.ikiplan.parcaliOrt", value: "SPREAD AVG")))
         }
         return c
     }

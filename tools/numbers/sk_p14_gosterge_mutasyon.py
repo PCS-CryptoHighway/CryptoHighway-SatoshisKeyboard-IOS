@@ -28,6 +28,8 @@ PIY = "CryptoHighway/SK/Bilesen/SKPiyasaParcalari.swift"
 KRT = "CryptoHighway/SK/Train/SKDersKarti.swift"
 KKR = "CryptoHighway/SK/Train/SKKalipKarnesi.swift"
 P06K = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
+P14K = "CryptoHighway/SK/Train/SKP14Karnesi.swift"
+KOSU = "CryptoHighway/SK/Train/SKP14Kosu.swift"
 
 MUTANTLAR = [
     # ── G1 · kip ──
@@ -107,8 +109,38 @@ MUTANTLAR = [
     # ── G12 · kare 3/4 (statik) ──
     ("M55 payHucresi ×100 geri", PAR, "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 0...1)", "SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 0...1)"),
     ("M56 adaptör P1X'i dolara çevirmez", PAR, "kalan: SKTrainPara.dolar(s.kalanP1x)", "kalan: Double(s.kalanP1x)"),
-    ("M57 varMi P14'ü sayar", KKR, '"P10", "P11", ', '"P10", "P11", "P14", '),
-    ("M58 P14 karnesi çağrılmaz", KKR, '        case "P14": SKP14Karnesi(karne: karne)\n', ""),
+    ("M57 varMi P14'ü saymaz", KKR, '"P12", "P14", ', '"P12", '),
+    ("M58 P14 karnesi çağrılmaz", KKR,
+     '        case "P14": SKP14Karnesi(karne: karne, ucretOrani: ucretOrani, sablonlar: sablonlar, seferAcik: seferAcik)\n', ""),
+    # ── G12 · kare 4 (I-P14b) ──
+    ("M60 karne UCUZ ADIM sözü düşer", P14K, '"sk.train.p14.karne.ucuzAdim"', '"sk.train.ikiplan.genislik"'),
+    ("M61 karne VOID notu (not[]) çizilmez", P14K, "k.notSatirlari.compactMap { $0.metin(sablonlar) } + ", ""),
+    ("M62 karne cümleyi ikinci kez çizer", P14K, "k.notSatirlari.compactMap", "k.cumleSatirlari.compactMap"),
+    ("M63 önde plan defter dışından", P14K, "let onde = k.defterFarki.onde.flatMap", "let onde = k.plan.onde.flatMap"),
+    ("M64 karne farkı istemcide", P14K, "let f = k.defterFarki.farkP1x",
+     "let f = k.plan.planlar.paced.netP1x - k.plan.planlar.flat.netP1x + 0 * k.defterFarki.farkP1x"),
+    # ── G13 · kare 3 (I-P14b) ──
+    ("M65 sayaç: tur bitti sayılmaz", KOSU, "        if turBitisMs != nil { return .tamam }\n", ""),
+    ("M66 sayaç: adım anı 0'da değil", KOSU, "return kalan > 0 ? .siradaki(kalan) : .adimAni", "return kalan >= 0 ? .siradaki(kalan) : .adimAni"),
+    ("M67 sayaç: bitiş anı yok", KOSU, "return kalan > 0 ? .bitis(kalan) : .bitisAni", "return .bitis(kalan)"),
+    ("M68 bekliyor bitiş anını saymaz", KOSU, "s == .adimAni || s == .bitisAni", "s == .adimAni"),
+    ("M69 defter VOID sözü P06'nın", KOSU, '"sk.train.p14.defter.void", value: "VOID · no record")',
+     '"sk.train.durum.void", value: "VOID · NO DATA")'),
+    ("M70 PICK rozeti P06 YOUR PICK", KOSU, '"sk.train.p14.secimRozet", value: "PICK"', '"sk.train.ikiplan.secimin", value: "YOUR PICK"'),
+    ("M71 fark canlı kapısız", KOSU, "Text(verbatim: canliVar ? g.fark.map", "Text(verbatim: true ? g.fark.map"),
+    ("M72 kare 3'e gidilmez", P14G, "if let t = baglam.tur, suruyor, let g = SKTrainP14GorunurDurumu(t.gorunurDurum.map { .nesne($0) }) {",
+     "if let t = baglam.tur, false, let g = SKTrainP14GorunurDurumu(t.gorunurDurum.map { .nesne($0) }) {"),
+    ("M73 kare 2 P06 OFFLINE sözü geri", P14G, '"sk.train.p14.kur.cevrimdisi", value: "OFFLINE: no live price, START is locked."',
+     '"sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits."'),
+    ("M74 gösterge yok nedeni ayrılmaz", SRV,
+     '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "GOSTERGE_YOK": return .gostergeYok\n', ""),
+    ("M75 defter payı ×100", KOSU, "SKP14Defter.payHucresi(pay: s.pay,", "SKP14Defter.payHucresi(pay: s.pay * 100,"),
+    ("M76 LEAVE dışında zarar rengi (gösterge)", KOSU, "SKP14GostergeSeridi(baslik:", "Color.rdlZarar.frame(width: 0)\n            SKP14GostergeSeridi(baslik:"),
+    ("M77 P06 tablosu PICK sütununu geçirir", "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift",
+     "secim: SKIkiPlan(rawValue: g.plan.secim))", "secim: SKIkiPlan(rawValue: g.plan.secim), secimSutunu: 0)"),
+    ("M79 karne P06 «tutar» satırı", P14K, '"sk.train.p14.karne.nakitBitis", value:', '"sk.train.ikiplan.tutarBitis", value:'),
+    ("M80 defter kayıt etiketi düşer", KOSU, '"sk.train.p14.defter.kayit"', '"sk.train.p14.defter.adim"'),
+    ("M78 P06 tablo eki değişir", P06, "SKRozet(metin: rozet, renk: .rdlVurgu)", "SKRozet(metin: rozet, renk: .rdlVeri)"),
     # ── G12 · kare 3/4 sözleşme probu (tam koşu) ──
     ("M59 defter payı tamsayı (Server yüzdesi çözülmez)", MOD, "        let pay: Double\n        let aP1x: Int", "        let pay: Int\n        let aP1x: Int", True),
     ("M60 P14 kip ayırıcısı sorulmaz", MOD, 'from: veri), d.kip == "p14" else { return nil }', "from: veri) else { return nil }", True),

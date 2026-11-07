@@ -71,12 +71,71 @@ struct SKP14GenislikOlcumu: View {
                     ForEach([AppLocale.t("sk.train.yayma.suruyorSatir", value: "Both plans are running."),
                              AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits."),
                              AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to."),
-                             AppLocale.t("sk.train.p14.gostergeYok", value: "No gauge yet: daily closes have not arrived. START is locked.")],
+                             AppLocale.t("sk.train.p14.gostergeYok", value: "No gauge yet: daily closes have not arrived. START is locked."),
+                             // I-P14b: P14 kare 2'nin kendi sebepleri (S-P14-2d, pilot :548-549).
+                             AppLocale.t("sk.train.p14.kur.aktif", value: "A campaign is live. See the next screen."),
+                             AppLocale.t("sk.train.p14.kur.cevrimdisi", value: "OFFLINE: no live price, START is locked.")],
                             id: \.self) { sebep in
                         SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.yayma.baslat", value: "START BOTH PLANS"), acik: false,
                                             sebep: sebep, yukleniyor: false) {}
                     }
-                }))]
+                }))] + kare34(alimBolgesi: k.alimBolgesi) + [berabere(sab)]
+    }
+
+    /// I-P14b kare 3 (canlı sefer) + kare 4 (karne): Server'ın gerçek motorundan çıkan görünür durum ve karneler
+    /// (`SKP14GenislikFiksturu.gorunur` · `.karne`), ürünün kendi yüzeyleriyle. Sayaç fikstürün anında donuk.
+    static func kare34(alimBolgesi: Double) -> [(ad: String, gorunum: AnyView)] {
+        func ham(_ j: String) -> SKHamJSON? { try? JSONDecoder().decode(SKHamJSON.self, from: Data(j.utf8)) }
+        let g = Dictionary(uniqueKeysWithValues: SKP14GenislikFiksturu.gorunur.compactMap { v in
+            SKTrainP14GorunurDurumu(ham(v.json)).map { (v.ad, $0) } })
+        let kr = Dictionary(uniqueKeysWithValues: SKP14GenislikFiksturu.karne.compactMap { v in
+            ham(v.json)?.nesneDegeri.map { (v.ad, $0) } })
+        let sab = SKP14GenislikFiksturu.sablonlar[AppLocale.paraDili == .tr ? "tr" : "en"] ?? [:]
+        func kosu(_ ad: String, simdi: (SKTrainP14GorunurDurumu) -> Double) -> AnyView? {
+            guard let d = g[ad] else { return nil }
+            return AnyView(SKP14KosuYuzeyi(g: d, alimBolgesi: alimBolgesi, ucretOrani: 0.001, simdiMs: simdi(d)))
+        }
+        func karne(_ ad: String) -> AnyView? {
+            guard let k = kr[ad] else { return nil }
+            return AnyView(SKP14Karnesi(karne: k, ucretOrani: 0.001, sablonlar: sab))
+        }
+        let liste: [(String, AnyView?)] = [
+            ("kare3", kosu("gercek-dusuk-yuzdelik") { Double($0.canli?.zamanMs ?? $0.baslangicMs) }),
+            ("kare3-void", kosu("gercek-void-adim") { Double($0.canli?.zamanMs ?? $0.baslangicMs) }),
+            // Ara hâl: adım anı geçti, canlı fiyat yok → OFFLINE · WAITING + «Offline: the step waits…» (pilot :586/:592).
+            ("kare3-offline-bekliyor", kosu("ucuz-kuru-canlisiz") { Double(($0.siradakiAdimMs ?? $0.planBitisMs) + 1_000) }),
+            ("kare4", karne("gercek-dusuk-yuzdelik")),
+            ("kare4-void", karne("gercek-void-adim")),
+            ("kare4-berabere", karne("ucuz-kuru")),
+            ("kare4-bos", AnyView(SKP14Karnesi(karne: [:], seferAcik: true))),
+        ]
+        // Fikstürden biri çözülmezse parça eksik kalır → `parca=` iddiası (XCUITest) kırmızı.
+        return liste.compactMap { a, v in v.map { (a, $0) } }
+    }
+
+    /// Onay 233 (orkestra): ortak `ikiplan.berabere` TR «NEREDEYSE BERABERE %@» en uzun hâliyle sığıyor mu. Berabere eşiği
+    /// `BERABERE × tutar` (Server karne kuralı) — en büyüğü ders sabitlerinden: BERABERE × en büyük TUTARLAR ($10.00).
+    /// P06 karnesinin başlığı (`SKIkiPlanKarnesi`) ve P14'ünki (`SKP14Karnesi`) bu satırı AYNI rol ve genişlikte çizer
+    /// (`.buyukDeger` + `skTekSatir`, önde plan adı yok) — tek ölçüm ikisini de kapsar.
+    static func berabere(_ sab: [String: SKTrainDersSabitiDTO]) -> (ad: String, gorunum: AnyView) {
+        let esik = sab["BERABERE"]?.deger.sayi
+        let enBuyuk = (sab["TUTARLAR"].flatMap { d -> [Double]? in
+            if case .metin(let m) = d.deger { return m.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) } }
+            return nil
+        } ?? []).max()
+        let metin = (esik.flatMap { e in enBuyuk.map { e * $0 } }).map {
+            String(format: AppLocale.t("sk.train.ikiplan.berabere", value: "NEAR TIE %@"), SKSanalDolar.metin($0, dil: AppLocale.paraDili))
+        } ?? "—"
+        return ("berabere-en-uzun", AnyView(VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Text(verbatim: AppLocale.t("sk.train.ikiplan.bitis", value: "AT THE FINISH"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                Text(verbatim: metin).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+            }
+        }))
     }
 
     /// `p14-375|<dil>|parca=n|kesik=n|olcekli=m|yazi=k|` + parça satırları (P10 biçimi). KESİK = gereken ölçek < `asgariOlcek`.

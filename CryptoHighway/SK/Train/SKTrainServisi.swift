@@ -28,6 +28,8 @@ import Foundation
 enum SKTrainHatasi: Error, Equatable {
     /// 409 `MARKET_OFFLINE` — canlı fiyat bayat; yeni tur açılmaz.
     case fiyatYok
+    /// 409 `MARKET_OFFLINE` `details.neden` GOSTERGE_YOK (P14): canlı fiyat var, günlük kapanışlar göstergeye yetmedi.
+    case gostergeYok
     /// I-P08a (§3 ders 4): saat başının ilk saniyelerinde biten saat henüz kapanmış okunmaz → OPEN birkaç saniye
     /// bekler (409 MARKET_OFFLINE, `details.neden` SAAT_OTURUYOR). OFFLINE DEĞİL: fiyat var, mum oturuyor.
     case saatOturuyor
@@ -87,6 +89,8 @@ enum SKTrainHatasi: Error, Equatable {
         switch (status, api.backendCode) {
         case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor
         case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor
+        // P14 (S-P14-2a): START anında günlük kapanışlar yetmedi — canlı fiyat VAR, gösterge yok (pilot :560).
+        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "GOSTERGE_YOK": return .gostergeYok
         case (409, "MARKET_OFFLINE"): return .fiyatYok
         case (409, "LESSON_LOCKED") where ayrinti(mesaj, "neden") == "ERTESI_GUN":
             return .ertesiGun(acilis: ayrinti(mesaj, "acilis"))
@@ -121,6 +125,7 @@ enum SKTrainHatasi: Error, Equatable {
     var metinAnahtari: (String, String) {
         switch self {
         case .fiyatYok:      return ("sk.train.hata.MARKET_OFFLINE", "OFFLINE · no live price, no round opens.")
+        case .gostergeYok:   return ("sk.train.p14.kur.alimYokGosterge", "No gauge: daily closes missing. Nothing was bought.")
         case .saatOturuyor:  return ("sk.train.tasfiye.saatOturuyor", "The hourly candle is settling. Opening in a few seconds.")
         case .fundingBekliyor: return ("sk.train.tasfiye.fundingBekliyor", "Funding record is pending.")
         case .kilitli, .ertesiGun: return ("sk.train.hata.LESSON_LOCKED", "Not yet: the condition is written above.")

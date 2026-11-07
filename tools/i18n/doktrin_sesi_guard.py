@@ -180,6 +180,9 @@ D5_MUAF = {
     # P14-PLAN ara hâl 2 (I-P14, Server S-P14-1 `p14.gostergeYok`, orkestra: pilot baytı): günlük kapanışlar gelmeden
     # değerleme göstergesi yok → BAŞLAT kilitli. Veri yokluğu (OFFLINE emsali) — kapı değil, satın almayla açılmaz.
     "sk.train.p14.gostergeYok": "MEKANİK — P14 gösterge yok: günlük kapanış verisi gelmeden BAŞLAT kilitli (veri yokluğu, OFFLINE emsali)",
+    # I-P14b (Server S-P14-2d `p14.kur.cevrimdisi`, Onay 233 mühürlü, pilot P14-Y032 :549 baytı): canlı fiyat yokken
+    # BAŞLAT kilitli. Veri yokluğu (OFFLINE) — kapı değil, satın almayla açılmaz; `p14.gostergeYok` ile aynı kova.
+    "sk.train.p14.kur.cevrimdisi": "MEKANİK — P14 OFFLINE: canlı fiyat yokken BAŞLAT kilitli (veri yokluğu, OFFLINE emsali)",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────

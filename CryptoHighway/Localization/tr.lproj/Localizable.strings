@@ -5232,7 +5232,7 @@
 "sk.train.ikiplan.dipTepe" = "SEFER DİP–TEPE";
 "sk.train.ikiplan.ondeBitis" = "BİTİŞTE ÖNDE";
 "sk.train.ikiplan.bitis" = "BİTİŞTE";
-"sk.train.ikiplan.berabere" = "BERABERE %@";
+"sk.train.ikiplan.berabere" = "NEREDEYSE BERABERE %@";
 "sk.train.ikiplan.tutarBitis" = "tutar %1$@ · bitiş fiyatı %2$@";
 /* P07-PLAN §3 I-P07a — likidite tanıma turu (kare 2) + sayaç örtüsü + tur başı (pilot P07-A017 :69 · :80-97 · :323-421 baytları; «ÇEVRİMDIŞI: canlı defter yok, KİLİTLE VE SAT bekliyor.», «DEFTER OKUNUYOR…» (§4 S5) ve ▲▼ erişilebilirlik adları pilot dışı): TR Onay 198 ONAY (orkestra 938ef051; `DENETIM-TR-ONAY-198-2026-11-01.md`, 20/20, DÜZELT 0) */
 "sk.train.p07.baslik" = "Her birinde %@ sat";
@@ -5656,6 +5656,54 @@
 "sk.train.kart.aynaYeri.deger" = "TRAIN › İLERLEME";
 "sk.train.p12.void" = "VOID";
 "sk.train.p12.cumle.izleniyor" = "%@ tanesi hâlâ izleniyor.";
+"sk.train.p14.gosterge.bos" = "gösterge: —";
+"sk.train.p14.gosterge.kisa" = "DEĞERLEME GÖSTERGESİ";
+"sk.train.p14.kur.aktif" = "Bir sefer sürüyor. Sonraki ekrana bak.";
+"sk.train.p14.kur.cevrimdisi" = "ÇEVRİMDIŞI: canlı fiyat yok, BAŞLAT kilitli.";
+"sk.train.p14.kur.aliniyor" = "Canlı fiyattan alınıyor…";
+"sk.train.p14.kur.alimYokCanli" = "ÇEVRİMDIŞI: canlı fiyat alınamadı. Alım yapılmadı.";
+"sk.train.p14.kur.alimYokGosterge" = "Gösterge yok: günlük kapanışlar eksik. Alım yapılmadı.";
+"sk.train.p14.kosu.seferYok" = "HENÜZ SEFER YOK";
+"sk.train.p14.kosu.siradaki" = "SIRADAKİ ADIM";
+"sk.train.p14.kosu.planla" = "Önce planla, sonra BAŞLAT'a dokun.";
+"sk.train.p14.kosu.adimNN" = "ADIM %1$@ / %2$@";
+"sk.train.p14.kosu.seferTamam" = "SEFER TAMAM";
+"sk.train.p14.kosu.karneOk" = "KARNE →";
+"sk.train.p14.kosu.adimAni" = "ADIM ANI";
+"sk.train.p14.kosu.bitisAni" = "BİTİŞ ANI";
+"sk.train.p14.kosu.cevrimdisiBekliyor" = "ÇEVRİMDIŞI · BEKLİYOR";
+"sk.train.p14.kosu.cevrimdisiAdim" = "ÇEVRİMDIŞI: adım bekler; bu süre sayılmaz.";
+"sk.train.p14.kosu.bitti" = "Bitti %@";
+"sk.train.p14.kosu.bitisKayittan" = "bitiş fiyatı kayıttan";
+"sk.train.p14.kosu.fark" = "HIZLI - DÜZ · NET";
+"sk.train.p14.kosu.grafikBos" = "BAŞLAT ile başlar";
+"sk.train.p14.defter.baslik" = "DOLUM DEFTERİ";
+"sk.train.p14.defter.adim" = "Adım %@";
+"sk.train.p14.defter.gosterge" = "gösterge %@";
+"sk.train.p14.defter.gostergeYok" = "gösterge —";
+"sk.train.p14.defter.void" = "VOID · kayıt yok";
+"sk.train.p14.defter.kayit" = "kayıt";
+"sk.train.p14.defter.not.nobuy" = "hızlı: alım yok";
+"sk.train.p14.defter.not.dry" = "hızlı: nakit tükendi";
+"sk.train.p14.defter.not.nogauge" = "hızlı: gösterge yok";
+"sk.train.p14.secimRozet" = "SEÇİM";
+"sk.train.p14.karne.kalanNakit" = "KALAN NAKİT";
+"sk.train.p14.karne.dolum" = "DOLUM";
+"sk.train.p14.karne.bos" = "Henüz biten sefer yok.";
+"sk.train.p14.karne.ucuzAdim" = "UCUZ ADIM";
+"sk.train.p14.karne.voidAdim" = "VOID ADIM";
+"sk.train.p14.karne.nakitTukendi" = "nakit tükendi, adım %@";
+"sk.train.p14.karne.kayittan" = "kayıttan %@";
+"sk.train.p14.karne.ikiPlan" = "İKİ PLAN";
+"sk.train.p14.karne.not" = "Sonuç, bu seferde piyasanın verdiğidir. Hangi planın genel olarak daha iyi olduğunu söylemez.";
+"sk.train.p14.karne.nakitBitis" = "nakit %1$@ · bitiş fiyatı %2$@";
+"sk.train.p14.giris.suruyor" = "SÜRÜYOR";
+"sk.train.p14.giris.adimSiradaki" = "Adım %1$@/%2$@ · sıradaki %3$@";
+"sk.train.p14.giris.tumAdimlar" = "Tüm adımlar alındı · bitiş %@";
+"sk.train.p14.giris.karneHazir" = "Karne hazır.";
+"sk.train.p14.giris.baslamadi" = "BAŞLAMADI";
+"sk.train.p14.giris.seferYok" = "Henüz sefer yok.";
+"sk.train.p14.defter.sayac" = "%1$@ ADIM · %2$@ VOID";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
