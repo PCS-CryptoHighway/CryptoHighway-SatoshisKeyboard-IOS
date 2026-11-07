@@ -69,7 +69,7 @@ MUTANTLAR = [
     ("M26 istisna dışı işlem", K12, 'tam($0, dil) + " / " + tam(n ?? 0, dil)', 'tam($0, dil) + " / " + tam((n ?? 0) - 0, dil)'),
     # ── kablo · tek bileşen · cümle çoğulu ──
     ("M27 SKKarne P12 açık turunu almaz", KA, 'guard ["P11", "P12"].contains(', 'guard ["P11"].contains('),
-    ("M28 varMi P12'yi taşımaz", KK, '"P11", "P12"].contains(dersId)', '"P11"].contains(dersId)'),
+    ("M28 varMi P12'yi taşımaz", KK, '"P11", "P12", "P15"].contains(dersId)', '"P11", "P15"].contains(dersId)'),
     ("M29 karne açık turu almaz", KK, "acikVar: p11Acik != nil,", "acikVar: false,"),
     ("M30 ayna karneden ayrı kurulur (PROGRESS ile iki bileşen)", K12,
      "SKP12Aynasi(ayna: SKP12KarneSunum.ayna(karne, hedef: hedef, ucretOrani: ucretOrani, soz: .uygulama))",
