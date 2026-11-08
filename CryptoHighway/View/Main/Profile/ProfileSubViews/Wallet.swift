@@ -222,6 +222,10 @@ struct Wallet: View {
                             .foregroundStyle(walletAccent)
                             .rdlYazi(.bolum)
                         Spacer()
+                        // X60-550: ⓘ ekranın KENDİ başlık satırında (Store ·
+                        // Inventory emsali). Önce ZStack'in sağ üstüne
+                        // çiviliydi ve üst şeridin ›'sının ÜSTÜNE biniyordu.
+                        CoachmarkReplayButton(screen: .wallet)
                     }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
@@ -284,12 +288,7 @@ struct Wallet: View {
             }
             }
         }
-        // ⓘ replay — header scroll-içinde olduğu için ZStack'e sabit overlay.
-        .overlay(alignment: .topTrailing) {
-            CoachmarkReplayButton(screen: .wallet)
-                .padding(.trailing, normalizeWidth(16))
-                .padding(.top, normalizeHeight(8))
-        }
+        // ⓘ replay — X60-550'den beri başlık şeridinde (yukarıda).
         // Dalga 8 — servet kilometre taşı merkezi reveal (üstte, non-blocking).
         .overlay { milestoneReveal }
         .onChange(of: totalBalance) { _, v in checkWalletMilestone(v) }

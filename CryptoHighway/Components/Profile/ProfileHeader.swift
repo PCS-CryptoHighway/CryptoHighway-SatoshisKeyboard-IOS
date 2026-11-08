@@ -11,6 +11,9 @@ struct ProfileHeader: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     var username: String
+    /// X60-550: ekranın ⓘ'si (coachmark tekrar) dişlinin solunda durur;
+    /// önce üst şeridin ›'sının üstüne biniyordu.
+    var bilgi: AnyView? = nil
     var gearButton: () -> Void = {}
     var body: some View {
         VStack {
@@ -40,7 +43,9 @@ struct ProfileHeader: View {
                     .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 Spacer()
-                
+
+                if let bilgi { bilgi }
+
                 // B · KÖPRÜ — ayarlara giriş.
                 Button {
                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
@@ -51,8 +56,13 @@ struct ProfileHeader: View {
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                         .foregroundStyle(Color.rdlMetin)
+                        // X60-550: dokunma alanı 24 pt'ydi (HIG alt sınırı
+                        // 44). Simge aynı boyda; yalnız vurulabilir alan büyür.
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
+                .padding(.trailing, -10)   // 44 pt alan simgeyi sağ kenardan içeri itmesin
 
             }
             .padding(.horizontal, normalizeWidth(16))

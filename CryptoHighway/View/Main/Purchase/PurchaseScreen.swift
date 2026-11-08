@@ -359,6 +359,10 @@ struct PurchaseScreen: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // X60-550: sayfa başlığı EKRANIN kökünde. Önce yalnız Subscriptions
+        // sekmesinin içindeydi → Gold/Packs doğrudan açılınca başlık önceki
+        // sayfada kalıyordu (ölçüldü: Gold/Packs karesinde «ACTIVITY»).
+        .pageTitle(AppLocale.t("page.store"))
         // ⬇︎ ÜÇ SUNUM, TEK YUVA (PK-teknik-03). Gerekçe `PurchaseSheet`
         // tanımında; kısası: burada üç `.sheet(isPresented:)` zincirlenmişti ve
         // SwiftUI aynı turda ikincisini SESSİZCE düşürüyordu — düşenler Apple
@@ -1122,7 +1126,7 @@ private struct SubscriptionsContent: View {
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
-        .pageTitle(AppLocale.t("page.store"))
+        // Sayfa başlığı X60-550'den beri `PurchaseScreen` kökünde.
         // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
         // hiç yapılamadığı hâli başarı gibi gösteriyordu; copy tek kaynakta
         // (`IAPManager.RestoreOutcome`) ki üç çağrı yeri sürüklenmesin.
@@ -1835,10 +1839,11 @@ private struct GoldContent: View {
     }
 
     private func formattedGoldAmount(_ amountString: String) -> String {
-        let nf = NumberFormatter()
-        nf.numberStyle = .decimal
-        nf.locale = Locale(identifier: "en_US_POSIX")
-        return nf.string(from: NSNumber(value: Int(Double(amountString) ?? 0))) ?? amountString
+        // X60-550: POSIX yerelinde binlik ayraç YOK → "1000 GOLD"; aynı
+        // sayfadaki abonelik satırları "1,500 Gold" / "1.500 Gold" yazıyor.
+        // Tek adet lehçesi (`formattedQuantity`): EN 1,000 · TR 1.000.
+        guard let n = Double(amountString) else { return amountString }
+        return formattedQuantity(Int(n), dil: AppLocale.paraDili)
     }
 
     var body: some View {

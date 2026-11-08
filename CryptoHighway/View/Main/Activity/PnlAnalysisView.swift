@@ -24,6 +24,10 @@ struct PnlAnalysisView: View {
             ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                    // X60-550: kabın 16 pt yatay payı başlığa İKİNCİ kez
+                    // biniyordu (kendi payı + kap = 32 pt; öteki sayfalarda
+                    // 16). Kap payı yalnız içerik sütununa ait → geri al.
+                    .padding(.horizontal, -normalizeWidth(16))
 
                 // Authenticity D1 (yasa 1,4) — dekoratif periyot picker'ı
                 // kaldırıldı: seçim API'ye hiç gitmiyordu, '24H' seçen kullanıcı
@@ -151,6 +155,10 @@ struct PnlAnalysisView: View {
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
+                        // X60-550: beyanın kendi 16 pt payı var; kap payı
+                        // ikinci kez binince Activity/Pro'dan 16 pt içeride
+                        // duruyordu (aynı rol, iki hiza).
+                        .padding(.horizontal, -normalizeWidth(16))
             }
             // Authenticity D1 (yasa 3,4) — ölü 'Share' CTA'sı tamamen kaldırıldı:
             // action'ı boştu, ekranın en belirgin butonu ölü pikseldi

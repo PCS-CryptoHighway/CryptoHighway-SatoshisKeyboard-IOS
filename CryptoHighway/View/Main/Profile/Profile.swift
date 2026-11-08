@@ -46,12 +46,11 @@ struct Profile: View {
                 HeaderView(
                     avatarUrl: authVM.user?.avatarUrl ?? ""
                 )
-                .overlay(alignment: .trailing) {
-                    CoachmarkReplayButton(screen: .profile)
-                        .padding(.trailing, normalizeWidth(12))
-                }
 
-                ProfileHeader(username: authVM.user?.username ?? "—") {
+                // X60-550: ⓘ üst şeridin ›'sının ÜSTÜNE biniyordu (overlay
+                // .trailing); artık profil başlık satırında, dişlinin solunda.
+                ProfileHeader(username: authVM.user?.username ?? "—",
+                              bilgi: AnyView(CoachmarkReplayButton(screen: .profile))) {
                     router.pushSettings()
                 }
                 // Baslik worn accent reveal — kimlik satirinin alt kenarinda
