@@ -35,7 +35,9 @@ X67 ölçümü (sim klonu SK-543-x67, aynı misafir uid, yerel API):
      ona abone; Classic tam bar `nav.offline.elsewhere`, kompakt bar `activity.live.elsewhere` + kulak
      `a11y.header.elsewhere`; SK çubuğu `SKCamCubuk` içinde `SKDevirSeridi()` (bayrak ∧ ¬bağlı); üç dokunuş
      `connect(devral: true)`yi YALNIZ `oturumDevredildi` koşulunda çağırır (öteki hâlde çekmece açılır).
-  T10 KATALOG — üç anahtar EN + TR dolu.
+  T10 KATALOG — üç anahtar EN + TR dolu; EN şerit «OPEN ON ANOTHER DEVICE — …» (TR «AÇIK» ile aynı söz).
+  T11 «DOKUN» YALNIZ DÜĞMEDE — `a11y.header.elsewhere` («…dokun») yalnız dokunulabilir iki yüzeyde
+     (`HeaderView` kapısı · `SKDevirSeridi`); SK canlılık noktası düğme değildir, `activity.live.elsewhere` okur.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: dosya yoksa 2 döner. Mutasyon: `python3 tools/numbers/ws_tek_soket_x67_mutasyon.py`.
 `SK_TRAIN_KOK=<kopya kökü>` ile gölge kopya ölçülür.
@@ -221,10 +223,25 @@ def main() -> int:
             if not m or not m.group(1).strip():
                 hata.append(f"T10 `{k}` {dil} tablosunda yok/boş")
 
+    en = (KAYNAK / "Localization/en.lproj/Localizable.strings").read_text(encoding="utf-8")
+    if not re.search(r'^"nav\.offline\.elsewhere" = "OPEN ON ANOTHER DEVICE — ', en, re.M):
+        hata.append("T10 EN şerit «OPEN ON ANOTHER DEVICE — …» değil (TR «AÇIK» ile ayrışır)")
+
+    # T11
+    a11y_yerleri = []
+    for p in KAYNAK.rglob("*.swift"):
+        if '"a11y.header.elsewhere"' in yorumsuz(p.read_text(encoding="utf-8", errors="replace")):
+            a11y_yerleri.append(str(p.relative_to(KAYNAK)))
+    if sorted(a11y_yerleri) != sorted(["NewComponents/Activity/HeaderView.swift", "SK/Kabuk/SKDevirSeridi.swift"]):
+        hata.append(f"T11 `a11y.header.elsewhere` yerleri {sorted(a11y_yerleri)} (yalnız HeaderView · SKDevirSeridi)")
+    nokta = govde(ub, "private var canlilikNoktasi")
+    if not nokta or 'o.devredildi ? AppLocale.t("activity.live.elsewhere")' not in nokta:
+        hata.append("T11 SK canlılık noktası devirde `activity.live.elsewhere` okumuyor")
+
     for h in hata:
         print("🔴", h)
     yasa = {re.match(r"T\d+", h).group(0) for h in hata}
-    print(f"{'✅' if not hata else '🔴'} ws_tek_soket_x67: {10 - len(yasa)}/10 yasa")
+    print(f"{'✅' if not hata else '🔴'} ws_tek_soket_x67: {11 - len(yasa)}/11 yasa")
     return 1 if hata else 0
 
 

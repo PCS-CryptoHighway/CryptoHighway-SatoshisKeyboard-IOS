@@ -7,7 +7,7 @@
 //  ile kapatır; servis artık kendiliğinden yeniden BAĞLANMAZ (son açan cihaz kazanır,
 //  `ws_tek_soket_x67_guard`). SK çubuğunda bağlantı yalnız 5 pt'lik bir noktadır —
 //  oyuncu sessiz bir OFFLINE görmesin diye çubuğun altında tek satır çıkar:
-//  «ON ANOTHER DEVICE — TAP TO PLAY HERE». Dokunuş `connect(devral: true)` çağırır.
+//  «OPEN ON ANOTHER DEVICE — TAP TO PLAY HERE». Dokunuş `connect(devral: true)` çağırır.
 //  Ön plana dönüş de devralır (servis `onPlanaGeldi`), şerit o an kendiliğinden gider.
 //
 //  Yokken 0 pt (emsal `SKSinyalSeridi`). Classic ikizi `TopNavigatorBar` / `HeaderView`

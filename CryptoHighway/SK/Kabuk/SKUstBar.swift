@@ -317,7 +317,7 @@ struct SKUstBar: View {
             ? (o.cevrimici > 0
                 ? String(format: AppLocale.t("activity.live.online"), o.cevrimici)
                 : AppLocale.t("activity.live.linking"))
-            : (o.devredildi ? AppLocale.t("a11y.header.elsewhere") : AppLocale.t("activity.live.reconnecting"))
+            : (o.devredildi ? AppLocale.t("activity.live.elsewhere") : AppLocale.t("activity.live.reconnecting"))   // X67 — nokta düğme değil: «dokun» yalnız SKDevirSeridi
         return Circle()
             .fill(o.bagli ? Color.brandCyan : Color.brandAmber)
             .frame(width: normalize(5), height: normalize(5))

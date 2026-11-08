@@ -1696,7 +1696,7 @@
 "identity.rail.title" = "THE DŌJŌ — IDENTITY LINES";
 "identity.rail.explore" = "EXPLORE →";
 "nav.offline.reconnecting" = "OFFLINE • RECONNECTING — PLAY HOLDS";
-"nav.offline.elsewhere" = "ON ANOTHER DEVICE — TAP TO PLAY HERE";
+"nav.offline.elsewhere" = "OPEN ON ANOTHER DEVICE — TAP TO PLAY HERE";
 "purchase.subs.compare" = "COMPARE TIERS";
 "settings.graphics.fpsCounter" = "FPS Counter";
 "settings.notif.dailyReturn" = "Daily Return";

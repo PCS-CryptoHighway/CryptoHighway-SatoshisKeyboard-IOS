@@ -67,6 +67,9 @@ MUTANTLAR = [
     ("M28 kulak devri duymaz", KOM, 'realTimeVM.oturumDevredildi ? AppLocale.t("a11y.header.elsewhere") : ', ""),
     ("M29 SK özeti bayrağı taşımaz", UB, "            devredildi: realTimeVM.oturumDevredildi\n", "            devredildi: false\n"),
     ("M30 SK şeridi bağlıyken de çıkar", SER, "if depo.ozet.devredildi && !depo.ozet.bagli {", "if depo.ozet.devredildi {"),
+    ("M31 SK noktası «dokun» okur", UB, 'o.devredildi ? AppLocale.t("activity.live.elsewhere")', 'o.devredildi ? AppLocale.t("a11y.header.elsewhere")'),
+    ("M32 EN şerit «AÇIK»sız", "CryptoHighway/Localization/en.lproj/Localizable.strings",
+     '"nav.offline.elsewhere" = "OPEN ON ANOTHER DEVICE — TAP TO PLAY HERE";', '"nav.offline.elsewhere" = "ON ANOTHER DEVICE — TAP TO PLAY HERE";'),
 ]
 
 
