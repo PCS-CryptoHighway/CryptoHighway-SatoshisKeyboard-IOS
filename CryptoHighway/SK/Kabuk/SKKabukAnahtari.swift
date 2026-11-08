@@ -58,7 +58,7 @@ struct SKKabukAnahtari: View {
                     yaka(kabuk)
                 }
             }
-            .padding(normalize(2))
+            .padding(RDLOlcu.seritKapPayi)   // X60-G · ölçeksiz kap payı: dış boy her ekranda 48
             // §0.3 rol tablosu: birincil düğme köşesi (ray pilinin aynısı).
             .overlay(
                 RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
@@ -79,8 +79,10 @@ struct SKKabukAnahtari: View {
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, normalize(6))
+                // X60-G (547 çapraz C7): dilim yazı + 2×6 ölçekli dolgu idi → SE 18 pt, 402 pt 22 pt.
+                // Pro'daki `DoctrineSegmentedControl` ile aynı rol: dilim dokunma tabanı (44, ölçeksiz),
+                // kap payıyla şerit `RDLOlcu.seritBoyu` (48).
+                .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
                 // ⚠ MALZEME KANON ADIYLA YAZILIR (ray pilinin kendi gerekçesi):
                 //   `Color.rdlVurgu` tanımı gereği `brandCyan`dır; rol adıyla
                 //   yazılan bir DOLGU aynı rengin ikinci yazımını
