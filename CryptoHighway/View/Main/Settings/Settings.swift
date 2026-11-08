@@ -53,22 +53,10 @@ struct Settings: View {
                     height: normalizeHeight(220),
                     accent: Color.brandCyan
                 )
-                // Görsel tur 2026-08 — bandın alt kenarı zeminle sert bir
-                // dikişle buluşuyordu (backdrop kendi bottom rengine fade
-                // ediyor, o renk DoctrineAtmosphere'in o satırdaki rengiyle
-                // aynı değil). Alfa-mask ile alt %25 şeffafa erisin → zemin
-                // ne olursa olsun yumuşak geçiş. Yalnız Settings çağrısı.
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .white, location: 0),
-                            .init(color: .white, location: 0.75),
-                            .init(color: .clear, location: 1),
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
+                // X60-550d: yerel alt-kenar maskesi söküldü — iki kenarlı alfa
+                // maskesi artık `StarfieldBackdrop`un kendisinde (X60-547,
+                // 24 çağrı yeri tek yerden). İkisi üst üste binince bant iki
+                // kez eriyordu.
                 .allowsHitTesting(false)
                 Spacer()
             }
