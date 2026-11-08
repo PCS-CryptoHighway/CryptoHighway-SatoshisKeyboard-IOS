@@ -64,8 +64,9 @@ MUTASYON = [
     ("M13 NO_GOLD metni LSA cümlesi (H2)", "i", SERVIS,
      [('case .altinYok(_, true): return "lfk.error.noGold.reforge"', 'case .altinYok(_, true): return "lsa.error.funds"')], True),
     ("M14 başarıda kimlik bırakılmaz (A1)", "i", VM, [("                bekleyenDeneme = nil\n", "")], True),
+    # X71: 1db707b2 (4xx dürüst satır) koşula «, h != .sinirli» ekledi (429'da da kimlik kalır); çapa yeni koşula.
     ("M15 ağ hatasında da kimlik bırakılır — ikinci bedel (A1)", "i", VM,
-     [("if h != .ulasilamadi { bekleyenDeneme = nil }", "bekleyenDeneme = nil")], True),
+     [("if h != .ulasilamadi, h != .sinirli { bekleyenDeneme = nil }", "bekleyenDeneme = nil")], True),
     ("M16 her denemede yeni kimlik (A1)", "i", VM,
      [("bekleyenDeneme?.anahtar == anahtar ? bekleyenDeneme!.attemptId : UUID().uuidString.lowercased()",
        "UUID().uuidString.lowercased()")], True),
