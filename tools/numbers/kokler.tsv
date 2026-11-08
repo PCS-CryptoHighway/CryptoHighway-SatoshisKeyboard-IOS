@@ -113,7 +113,7 @@ CryptoHighway/Components/LFAGame/DropMultiplierLockedOverlayHost.swift	316	0	0	0
 CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift	1105	0	4	0	0	0	0	0	3	0	0	0	0	3	0	0	0	0	7
 CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift	454	1	0	0	0	1	0	2	0	0	0	0	0	0	0	0	0	0	18
 CryptoHighway/Components/LFAGame/LFAOmegatsuResultHost.swift	1566	0	0	0	0	0	0	4	0	0	0	0	0	6	0	0	0	0	20
-CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift	343	1	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	5
+CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift	362	1	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	8
 CryptoHighway/Components/LFAGame/LFASelectionCard.swift	77	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 CryptoHighway/Components/LFAGame/LaserFocusLine.swift	48	0	0	0	0	0	0	5	0	0	0	0	0	1	0	0	0	0	0
 CryptoHighway/Components/LFAGame/Loadout/TasinanYuk.swift	132	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	8
@@ -464,7 +464,7 @@ CryptoHighway/View/Main/Game/FightArena.swift	25	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 CryptoHighway/View/Main/Game/LFAGame.swift	625	2	0	0	0	1	0	4	1	0	0	0	0	1	1	0	0	0	20
 CryptoHighway/View/Main/Game/LFALaserView.swift	363	1	0	0	0	1	0	3	0	0	0	0	0	0	0	0	0	0	13
 CryptoHighway/View/Main/Game/LFAModeSelectionView.swift	115	1	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	5
-CryptoHighway/View/Main/Game/LFAPlayView.swift	2402	1	1	0	0	0	0	10	2	0	0	0	1	11	1	0	0	0	16
+CryptoHighway/View/Main/Game/LFAPlayView.swift	2451	1	1	0	0	0	0	10	2	0	0	0	1	11	1	0	0	0	21
 CryptoHighway/View/Main/Game/LFATutorialView.swift	501	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	19
 CryptoHighway/View/Main/Game/MergeFall.swift	43	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 CryptoHighway/View/Main/Game/PassiveHarvestSheet.swift	157	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	9
@@ -508,10 +508,10 @@ CryptoHighway/View/Main/Purchase/PurchaseScreen.swift	3362	2	0	1	0	0	0	7	0	0	0	0
 CryptoHighway/View/Main/Rift/RiftView.swift	280	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	19
 CryptoHighway/View/Main/Settings/Settings.swift	422	1	0	1	0	0	0	0	0	0	0	0	0	0	1	0	0	0	17
 CryptoHighway/View/Main/Signal/Signal.swift	420	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
-CryptoHighway/View/Main/Streak/StreakHubView.swift	1132	1	0	0	0	0	0	7	0	0	0	0	1	2	1	0	0	0	16
+CryptoHighway/View/Main/Streak/StreakHubView.swift	1117	1	0	0	0	0	0	7	0	0	0	0	1	2	1	0	0	0	14
 CryptoHighway/View/Main/Streak/StreakTutorialSheet.swift	249	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	7
 CryptoHighway/View/Main/Terminal/CryptoView.swift	1327	4	1	0	0	3	0	3	0	0	0	0	0	0	1	1	1	0	24
-CryptoHighway/View/Main/Terminal/NewTerminalView.swift	1011	1	1	0	0	0	1	0	0	0	0	0	0	1	1	0	0	0	8
+CryptoHighway/View/Main/Terminal/NewTerminalView.swift	1006	1	1	0	0	0	1	0	0	0	0	0	0	1	1	0	0	0	8
 CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift	773	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 CryptoHighway/View/Main/Tutorials/ForgeTutorialView.swift	202	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	10
 CryptoHighway/View/Main/Tutorials/SubscriptionTutorialView.swift	257	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	14

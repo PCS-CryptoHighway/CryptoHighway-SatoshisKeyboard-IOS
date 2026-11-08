@@ -1002,7 +1002,7 @@
 // "highway.season.endsIn" = "SEZON BİTİŞİNE %@";
 "forge.fullPathCost" = "Tüm yol bedeli";
 "forge.hero.title" = "Eşya Reforge";
-"forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.";
+"forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek Reforge seviyeleri Master pasiflerini güçlendirir.";
 "Ambience" = "Ortam Sesi";
 "account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Hesabı → Abonelikler'den yönet.";
 "account.delete.loss.title" = "Onunla birlikte şunlar da gider:";
@@ -3090,7 +3090,7 @@
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimidir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
-"cryptoEquip.intro" = "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.";
+"cryptoEquip.intro" = "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve Reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
 "forge.path.fixedPrices" = "Sabit fiyatlar, reforge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli bedel yok.";
