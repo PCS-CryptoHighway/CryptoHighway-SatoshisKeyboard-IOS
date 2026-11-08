@@ -851,7 +851,7 @@
 "Streak Protocol & drop analysis" = "Streak Protokolü ve düşüş analizi";
 "Badge slots & loadout" = "Rozet yuvaları ve teçhizat";
 "Passive earning hub" = "Pasif kazanç merkezi";
-"Item upgrade & reforge" = "Eşya yükseltme ve reforge";
+"Item upgrade & reforge" = "Eşya yükseltme ve Reforge";
 
 // K3/K4 (build 232) — Pro zone etiketleri + para kuralı (kalıcı sözlük).
 // SHORT/LONG TR'de aynen (kripto dili); REALIZE→KAPAT (repo kelimesi + düz fiil).
@@ -2015,7 +2015,7 @@
 "lfa.tut.nav.hub.sub" = "Streak Protokolü ve düşüş analizi";
 "lfa.tut.nav.equip.sub" = "Rozet yuvaları ve teçhizat";
 "lfa.tut.nav.laser.sub" = "Laser Verimi — sunucu hasadı";
-"lfa.tut.nav.forge.sub" = "Eşya yükseltme ve reforge";
+"lfa.tut.nav.forge.sub" = "Eşya yükseltme ve Reforge";
 "lfa.tut.basics.title" = "Temeller";
 "lfa.tut.basics.sub" = "İşin esasları";
 "lfa.tut.basics.tap.t" = "Dokun";
