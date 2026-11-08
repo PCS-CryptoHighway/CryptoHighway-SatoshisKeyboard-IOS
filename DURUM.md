@@ -1,3 +1,10 @@
+## 2026-11-08 · iOS X60-550e — «Reforge seviye-» tek yazım + TR Onay 252 mührü · dal `sk-x60f-550` (sk 37784f30) · orkestra 938ef051 · **push yok**
+
+- **971a3df5:** `forge.hero.desc` «Yüksek Reforge seviyeleri» (sha `cbf2c888075e`) · `cryptoEquip.intro` «Kademe rengi ve Reforge seviyesi» (sha `ef1a7dc92948`). Ad tamlaması (KARAR 121 c + 136); fiil ailesi («reforge edilemez» …) küçük kalır. Okuyucu notu Onay 251 (2), saha istisnası orkestra.
+- **5a7bac5e mühür (Onay 252 ONAY 2/2, `DENETIM-TR-ONAY-252.md`):** dört çivi raporun yoluyla yeni bayta: ek_391 iki çapaya `ardil` (Y7d) + `tools/i18n/x60550d_onayli.txt` · rol_sozu_319 `DEVIR_550D` · esya_244 ve tr_sozluk_155 değer. `ek391_onay94.txt` ve eski devir sözlükleri dokunulmadı. ek_391 mutasyon **40/40** (M24–M26 🔴).
+- **kokler.tsv:** sayım farkı inmiş Swift commit'lerinden (234fd31a · 45c81ab5 · 8c8228fb), tablo tazelenmemişti; bu tabanda yeniden üretildi.
+- **Kanıt:** Debug build-for-testing SUCCEEDED (971a3df5 içeriği, `X60-550-kare/sonra5-rm0/*-forge-0` · `*-cryptoequip-0`) · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**.
+
 ## 2026-11-08 · iOS X60-550d — Settings yerel yıldız maskesi söküldü + 375 pt ölçüm kaydı · dal `sk-x60d-550` (sk f7da5c03) · orkestra 938ef051 · **push yok**
 
 - **Settings:** `StarfieldBackdrop` iki kenarlı alfa maskesini kendisi taşıyor (X60-547, 55210f03). Settings'in yerel alt-kenar maskesi söküldü; ikisi üst üste binince bant iki kez eriyordu. Kare `X60-550-kare/sonra4-rm0/*-settings-1`: bant iki kenardan da yumuşak.
