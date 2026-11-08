@@ -1,3 +1,10 @@
+## 2026-11-08 · iOS X60-550d — Settings yerel yıldız maskesi söküldü + 375 pt ölçüm kaydı · dal `sk-x60d-550` (sk f7da5c03) · orkestra 938ef051 · **push yok**
+
+- **Settings:** `StarfieldBackdrop` iki kenarlı alfa maskesini kendisi taşıyor (X60-547, 55210f03). Settings'in yerel alt-kenar maskesi söküldü; ikisi üst üste binince bant iki kez eriyordu. Kare `X60-550-kare/sonra4-rm0/*-settings-1`: bant iki kenardan da yumuşak.
+- **375 pt ölçümü (X60-550c, 11-08):** SK-547-X60-SE'nin klonu SK-550-x60-SE (iPhone SE 3, hesap grim_spark_53; 548 ile sıralı, aynı anda tek klon), imzalı Debug. `X60KareOlcum` 12 rota × EN+TR → **kesik 0**. Kareler `X60-550-kare/se375/`. Klon kapatıldı. ws «replaced» 97 → 99; ikisi de ortak test hesabı uid'inde, klonun hesabında değil.
+- **B7 (547 f7da5c03) doğrulandı:** Profil'de efsane kendi bandında, liste altında kırpılıyor (`sonra4-rm0/*-tr-profil-1`).
+- **Yan bulgu (547'ye iletildi):** gold 0 iken üst şeritte «GOLD AL» hapı «0»ın üstüne biniyor (375, `se375/*-gold-0`).
+- **Kanıt (c85b3edf):** Debug build-for-testing SUCCEEDED · X60KareOlcum settings · store · wallet · profil EN+TR kesik 0 · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**. İlk koşu «SÜİT AĞACI DEĞİŞTİ» verdi: `tools/numbers/kokler.tsv` sk'de bayattı, süit yeniden yazdı → `kokler_uret.py` ile tazelendi, aynı commit'te.
 ## 2026-11-08 · iOS X60-550c — Wallet kart köşesi tek kaynak + 375 pt ölçümü · dal `sk-x60c-550` (sk 97648f37) · orkestra 938ef051 · **push yok**
 
 - **e12f44ec** (caea71fa'nın 97648f37 üstüne alınışı): Wallet realize kartı `.cardStyle(cornerRadius: normalize(12))` → `.cardStyle()` (547 kuralı: kart köşesi tek kaynak `RDLOlcu.kartKosesi`). Yeni bayt yok.
