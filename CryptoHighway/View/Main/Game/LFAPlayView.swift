@@ -10,6 +10,12 @@ struct LFAPlayView: View {
     @EnvironmentObject var authVM: AuthViewModel
     /// SK kökü bayrağı (A8) — Classic'te hep `false`.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
+    /// X60-548 — Reduce Motion: YOL ALAN hareketler (kayma, ölçek atımı, yay)
+    /// bu ekranda susar; opaklık/renk cevabı kalır (HIG ayrımı, RDLMotion.honest).
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// X60-548 — hero karesinin ekran merkezi (pt). Amblem halkaları bu merkezde
+    /// döner: halka · ışık halesi · sayı TEK merkez (cihaz boyundan bağımsız).
+    @State private var heroMerkezY: CGFloat? = nil
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -418,7 +424,7 @@ struct LFAPlayView: View {
         // SAHNE GİRİŞ TÖRENİ — dünya (FocusChamberEnvironment) sting ile
         // AYNI anda IGNITE olur: "arena eğilir." Görsel + ses + title tek an.
         NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)
-        withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.32, dampingFraction: 0.75))) {
             showDojoRitual = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
@@ -499,7 +505,10 @@ struct LFAPlayView: View {
                 // K28 · THE READER — zihin eğitimi SEANSININ ustası: koşu fazı
                 // yükseldikçe usta yaklaşır. Zemin katmanında, hit-test kapalı,
                 // a11y'de gizli — LFA mekaniğine SIFIR temas (tap zone dokunulmaz).
-                readerPresence: true
+                readerPresence: true,
+                // X60-548 — amblem hero karesinin merkezinde (V24 arka-duvar
+                // yüksekliği SE'de ve Pro Max'te sayıdan farklı yere düşüyordu).
+                emblemMerkezY: heroMerkezY
             )
             .ignoresSafeArea()
 
@@ -568,7 +577,7 @@ struct LFAPlayView: View {
                 .opacity(celebrationDimsAmbient ? 0 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 .offset(y: -normalizeHeight(150))
-                .transition(.opacity.combined(with: .scale(scale: 1.08)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.08)))
                 .zIndex(49)
             }
 
@@ -590,7 +599,7 @@ struct LFAPlayView: View {
                 .opacity(celebrationDimsAmbient ? 0 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 .offset(y: -normalizeHeight(120))
-                .transition(.opacity.combined(with: .scale(scale: 1.15)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.15)))
                 .zIndex(50)
             }
 
@@ -635,9 +644,12 @@ struct LFAPlayView: View {
                     // V19 — İKİNCİ beat: "sen". `gameArea` ZATEN hit-test kapalı,
                     // yani bu salt görsel; tap yüzeyi etkilenmez.
                     .opacity(heroSettled ? 1 : 0)
-                    .offset(y: heroSettled ? 0 : normalizeHeight(10))
+                    .offset(y: heroSettled || reduceMotion ? 0 : normalizeHeight(10))
                     .allowsHitTesting(false)
                     .aspectRatio(1, contentMode: .fit)
+                    // X60-548 — amblem merkezi buradan ölçülür (offset ölçüye
+                    // girmez: varış kaymasında halkalar zıplamaz).
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { heroMerkezY = $0 }
                     // Ayarlardan "Ambient World" kapalıysa volumetrik aura render edilmez.
                     // V23(a) (2026-08-17) — DIŞ KAPI KALDIRILDI. Eskiden AURANIN
                     // TAMAMI `ambientOn`a bağlıydı: ayar kapatılınca sayının KENDİ
@@ -670,7 +682,7 @@ struct LFAPlayView: View {
                     // V19 — ÜÇÜNCÜ beat: "araçların". Butonlar opacity-0 iken de
                     // hit-test'e AÇIK kalır → varış bir dokunuşu YEMEZ.
                     .opacity(railIn ? 1 : 0)
-                    .offset(y: railIn ? 0 : normalizeHeight(10))
+                    .offset(y: railIn || reduceMotion ? 0 : normalizeHeight(10))
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(40))
@@ -739,7 +751,7 @@ struct LFAPlayView: View {
             // sonra sen, sonra araçların. Aynı anda gelirse hiçbiri gelmemiş
             // olur. Üçü de TEK ATIŞ (repeatForever YOK).
             withAnimation(RDLMotion.honest(RDLMotion.settle)) { floorLit = true }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.85).delay(0.12)) { heroSettled = true }
+            withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.85))?.delay(0.12)) { heroSettled = true }
             withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.28)) { railIn = true }
             // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
             // (tap yolunda AppStorage okuması yasak).
@@ -894,7 +906,7 @@ struct LFAPlayView: View {
             // The Reader mantra — boss fazı açılışında bir kez (2.2s).
             if active {
                 SFXManager.shared.playEnhanced(ActionSound.mantra)
-                withAnimation(.spring(response: 0.28, dampingFraction: 0.7)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.28, dampingFraction: 0.7))) {
                     showReaderMantra = true
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
@@ -949,7 +961,7 @@ struct LFAPlayView: View {
             }
             if can {
                 ultimateSheen = -1.0
-                withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                withAnimation(RDLMotion.honest(.easeInOut(duration: 1.0))?.delay(0.1)) {
                     ultimateSheen = 1.0
                 }
                 // İ-06 — kapsül dönemi (ilk 3 açılış) bitmeden koç sussun:
@@ -978,7 +990,7 @@ struct LFAPlayView: View {
             }
             if can {
                 omegatsuSheen = -1.0
-                withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                withAnimation(RDLMotion.honest(.easeInOut(duration: 1.0))?.delay(0.1)) {
                     omegatsuSheen = 1.0
                 }
                 let p = coachOmegatsuPrompts.randomElement() ?? "+ + +"
@@ -1022,7 +1034,7 @@ struct LFAPlayView: View {
 
             comboDisplay
                 .scaleEffect(pumpScale)
-                .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
+                .animation(RDLMotion.honest(.spring(response: 0.18, dampingFraction: 0.45)), value: pumpScale)
                 // D3 tier-geçiş pop'u — handleComboTierChange'in animasyonladığı
                 // comboTierPulse İLK KEZ bir view'a bağlandı (ölü @State idi →
                 // 10/100/1K eşik pop'u HİÇ render olmuyordu). Bilerek pumpScale
@@ -1336,9 +1348,16 @@ struct LFAPlayView: View {
                         .tracking(1)
                 }
             }
-            .contentTransition(.opacity)
+            // X60-548 — `.contentTransition(.opacity)` KALDIRILDI → `.identity`.
+            // Kare kanıtı (X60-548-kare): varışta etiket bir an daralmış
+            // önerimle «ÇALIŞMAYA BAŞLA…» diye kesik çiziliyor, sonra tam
+            // genişliğe geçiyordu; içerik geçişi bu ikisini ~0,8 sn ÜST ÜSTE
+            // soldurdu → iki farklı aralıklı yazı (çift görüntü). Kademe
+            // değişiminin solması zaten `.id` + `.transition` ile yapılıyor;
+            // yerleşim değişimi artık tek karede oturur, hayalet kalmaz.
+            .contentTransition(.identity)
             .id(tier.rawValue)   // force fade on tier change
-            .transition(.opacity.combined(with: .scale(scale: 1.05)))
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.05)))
             .animation(.easeInOut(duration: 0.3), value: tier)
 
             // K2 L1 — İLK İZ (tier): ilk idle→spark geçişinde TEK KEZ,
@@ -1400,7 +1419,7 @@ struct LFAPlayView: View {
         }
         // 2026-05-07 — Main-navigator selected indicator slide. Slot
         // değişimi spring smooth (Apple Music tab bar dili).
-        .animation(.spring(response: 0.42, dampingFraction: 0.78), value: activeActionSlot)
+        .animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)
     }
 
     // MARK: - Normal Button (center) — tap = Normal
@@ -1637,7 +1656,7 @@ struct LFAPlayView: View {
                         .shadow(color: color.opacity(0.5), radius: 6, y: 2)
                 )
                 .offset(y: -normalizeHeight(28))
-                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
                 .allowsHitTesting(false)
                 .skTekSatir()
         }
@@ -1691,8 +1710,13 @@ struct LFAPlayView: View {
 
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
-            pumpScale = 1.12
+        // X60-548 — her dokunuşta hero 1,12'ye zıplar: YOL ALAN hareket.
+        // Reduce Motion'da ölçek atımı yok; dokunuşun cevabı hale parlaması
+        // (chamberFlash, yalnız opaklık) olarak aynen kalır.
+        if !reduceMotion {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
+                pumpScale = 1.12
+            }
         }
         let workItem = DispatchWorkItem {
             pumpScale = 1.0
@@ -2082,24 +2106,28 @@ struct LFAPlayView: View {
             }
         }
         // Rapid spring pop — milestone celebration
-        withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
-            comboTierPulse = 1.18
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-            withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
-                comboTierPulse = 1.0
+        // X60-548 — ölçek pop'u ve şok halkası YOL ALIR: Reduce Motion'da
+        // susar; kademe geçişini etiketin kendisi (opaklıkla) söyler.
+        if !reduceMotion {
+            withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
+                comboTierPulse = 1.18
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
+                    comboTierPulse = 1.0
+                }
             }
         }
         // Tier-UP ŞOK HALKASI — merkez aura'dan tek-atış impuls (tier-geçişi gated,
         // per-tap DEĞİL → tap-frekans yasağına uygun). expand 0.6→1.5 + fade.
-        if newTier.rawValue > oldTier.rawValue {
+        if newTier.rawValue > oldTier.rawValue, !reduceMotion {
             var snap = Transaction(); snap.disablesAnimations = true
             withTransaction(snap) { tierRing = 0 }
             withAnimation(.easeOut(duration: 0.55)) { tierRing = 1 }
         }
         // Living Numeral — GODLIKE+ 'a YUKARI geçişte metalik foil sheen bir kez
         // süpürür (sayının "dövüldü" anı). Tek atış; bittiğinde snap ile kapanır.
-        if newTier.rawValue > oldTier.rawValue && newTier.rawValue >= ComboTier.godlike.rawValue {
+        if newTier.rawValue > oldTier.rawValue && newTier.rawValue >= ComboTier.godlike.rawValue && !reduceMotion {
             numeralSheen = -1.0
             withAnimation(.easeOut(duration: 0.7)) { numeralSheen = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {

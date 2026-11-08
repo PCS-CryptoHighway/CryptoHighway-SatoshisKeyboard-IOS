@@ -114,6 +114,11 @@ struct FocusChamberEnvironment: View {
     var readerPresence: Bool = false
     /// K33 — zincir kırığı soğuması (yalnız readerPresence açıkken anlamlı).
     var readerCold: Bool = false
+    /// X60-548 — amblemin merkezi (ekran koordinatı, pt). LFA Play hero
+    /// karesinin merkezini verir: halkalar, ışık halesi ve sayı TEK merkezde
+    /// döner. `nil` → eski arka-duvar yüksekliği (h·0,34); Activity/Terminal/
+    /// Dōjō çağrıları değişmez.
+    var emblemMerkezY: CGFloat? = nil
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -133,6 +138,10 @@ struct FocusChamberEnvironment: View {
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
     @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
     @State private var heldBreath: CGFloat = 0  // TUTULAN NEFES (anticipating: easeOut inhale, snap release)
+    @State private var tuvalMinY: CGFloat = 0   // X60-548 — tuvalin ekran kökeni
+
+    /// X60-548 — amblem merkezi bu tuvalin koordinatında (`nil` → V24 arka duvar).
+    private var emblemY: CGFloat? { emblemMerkezY.map { $0 - tuvalMinY } }
 
     private var cfg: WorldConfig? {
         if let set = activeWorn { return WorldConfig(set) }
@@ -164,6 +173,8 @@ struct FocusChamberEnvironment: View {
             .frame(width: w, height: h)
         }
         .ignoresSafeArea()
+        // X60-548 — tuvalin ekran kökeni (amblem merkezi ekran koordinatıyla gelir).
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { tuvalMinY = $0 }
         .allowsHitTesting(false)
         .onAppear {
             intensity = phase.level
@@ -384,7 +395,7 @@ struct FocusChamberEnvironment: View {
                     base: w * 0.92, lineWidth: normalize(1.4),
                     driveEnabled: driveEnabled
                 )
-                .position(x: w * 0.5, y: h * 0.34)   // V24 — shōmen: ARKA DUVAR yüksekliği
+                .position(x: w * 0.5, y: emblemY ?? h * 0.34)   // X60-548: hero merkezi; yoksa V24 arka duvar
             }
             // Odak vinyeti — kuşanılı dünyaların sakin ucuyla aynı dil (statik).
             RadialGradient(
@@ -603,7 +614,14 @@ struct FocusChamberEnvironment: View {
     /// tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let base = w * 0.92 * (0.97 + 0.05 * breath + 0.06 * intensity)
+        // X60-548 — ÇERÇEVE SABİT, NEFES ÖLÇEKTE. Eskiden `base` nefesle
+        // (3,4 s repeatForever) her karede değişiyordu: UIView her karede
+        // yeniden boyutlanıyor, `layoutSubviews` üç yolu yeniden kuruyor ve
+        // DÖNEN katmanlara `frame` yazıyordu (dönüşü olan katmanda `frame`
+        // tanımsızdır) → halkalar titriyordu. Şimdi görünüm tek boyda kalır,
+        // nefes ve coşku yalnız GPU ölçeğidir; görünen büyüklük birebir aynı.
+        let base = w * 0.92 * 0.97
+        let olcek = (0.97 + 0.05 * breath + 0.06 * intensity) / 0.97
         let lw = normalize(2.0 + 1.3 * energy)
         // CryptoHighway logosu (öz duruş = Logo.svg): 3 halka; ring 2&3 ZIT yönde
         // döner, her tap yön çevirir; driveEnabled ise tap-HIZINA göre İÇİNE GİRER
@@ -615,7 +633,8 @@ struct FocusChamberEnvironment: View {
                     accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
                     driveEnabled: driveEnabled
                 )
-                .position(x: w * 0.5, y: h * 0.34)   // V24 — shōmen: ARKA DUVAR yüksekliği
+                .scaleEffect(olcek)
+                .position(x: w * 0.5, y: emblemY ?? h * 0.34)   // X60-548: hero merkezi; yoksa V24 arka duvar
                 .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
             }
         }
@@ -926,6 +945,14 @@ private final class ChwWarpEmblemView: UIView {
         observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             self?.donusuKur(from: self?.anlikAci() ?? 0)
         })
+        // X60-548 — Reduce Motion / Low Power anında değişirse dönüş durur
+        // ya da kaldığı açıdan sürer (sıçrama yok).
+        for ad in [UIAccessibility.reduceMotionStatusDidChangeNotification,
+                   Notification.Name.NSProcessInfoPowerStateDidChange] {
+            observers.append(nc.addObserver(forName: ad, object: nil, queue: .main) { [weak self] _ in
+                self?.donusuKur(from: self?.anlikAci() ?? 0)
+            })
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -953,7 +980,12 @@ private final class ChwWarpEmblemView: UIView {
         super.layoutSubviews()
         let r = bounds
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        for l in [inner, mid, outer] { l.frame = r }
+        // X60-548 — dönüşü olan katmanda `frame` tanımsızdır (Core Animation);
+        // boyut `bounds`, yer `position` ile verilir, dönüş korunur.
+        for l in [inner, mid, outer] {
+            l.bounds = CGRect(origin: .zero, size: r.size)
+            l.position = CGPoint(x: r.midX, y: r.midY)
+        }
         inner.path = CHLogoInner().path(in: r).cgPath
         mid.path = CHLogoMid().path(in: r).cgPath
         outer.path = CHLogoOuter().path(in: r).cgPath
@@ -987,6 +1019,11 @@ private final class ChwWarpEmblemView: UIView {
         outer.transform = CATransform3DMakeRotation(CGFloat(-aci), 0, 0, 1)
         CATransaction.commit()
         guard window != nil, bounds.width > 0 else { return }
+        // X60-548 — SÜREKLİ DÖNÜŞ BİR YOL ALMADIR: Reduce Motion, Low Power ya
+        // da "Ambient World" kapalıyken halkalar o anki açıda DURUR (logo
+        // görünür kalır). Kanonik kapı `AmbientGate.legacyLoopAllowed`; aynı
+        // dosyadaki nefes/sürüklenme zaten ondan geçiyordu, amblem geçmiyordu.
+        guard AmbientGate.legacyLoopAllowed else { return }
         let tur = 2 * Double.pi / spinSpeedRad   // bir tam tur süresi (4,39 s)
         for (l, yon) in [(mid, spinDir), (outer, -spinDir)] {
             let a = CABasicAnimation(keyPath: "transform.rotation.z")

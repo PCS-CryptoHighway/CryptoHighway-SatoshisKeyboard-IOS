@@ -5,4 +5,7 @@
 #   (Reader hükmü 1b: MainTabView'a dokunulmaz ⇒ paylaşılan görünüme
 #   çıkarılamadı; iki kök aynı anda yaşamaz). Ortak bir görünüme
 #   çıkarıldığı gün ikisi birlikte eriyip taban 48'e (ya da altına) döner.
-66 38 49
+# MANDAL: 66/38/49 → 61/38/49
+# 2026-11-08 · X60-548: LFA Play'in beş ham yayı/süpürmesi Reduce Motion
+#   kapısından (`RDLMotion.honest`) geçti — ham 66 → 61.
+61 38 49
