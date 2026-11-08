@@ -609,7 +609,7 @@ MUTANTLAR = [
     ('P18-T9-deneme-tavan-yok', T + "SKTrainModelleri.swift", '        let n: Int\n        let tavan: Int\n', '        let n: Int\n'),
     ('P18-T10-atr-zorunlu', T + "SKTrainModelleri.swift", '    let sembol: String\n    let atr: Double?\n', '    let sembol: String\n    let atr: Double\n'),
     ('P18-T10-kesik-hukum-sanilir', T + "SKTrainModelleri.swift", 'if let k = try? SKTrainAkisKesik(from: decoder), k.kesik {', 'if let k = try? SKTrainAkisKesik(from: decoder), !k.kesik {'),
-    ('P18-T10-kazandi-zorunlu', T + "SKTrainModelleri.swift", '        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)\n        secim = try c.decode(Secim.self, forKey: .secim)\n        piyasa', '        kazandi = try c.decode(Bool.self, forKey: .kazandi)\n        secim = try c.decode(Secim.self, forKey: .secim)\n        piyasa'),
+    ('P18-T10-kazandi-zorunlu', T + "SKTrainModelleri.swift", '            kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)\n            secim = try c.decode(Secim.self, forKey: .secim)\n            piyasa', '            kazandi = try c.decode(Bool.self, forKey: .kazandi)\n            secim = try c.decode(Secim.self, forKey: .secim)\n            piyasa'),
     ('P18-T10-okuma-adi-uydurulur', T + "SKTrainModelleri.swift", 'case .H: return "sk.train.p18.okuma.H"', 'case .H: return "sk.train.p18.okumaKisa.H"'),
     ('P18-T10-istek-W-sizar', T + "SKTrainModelleri.swift", 'return ["islem": .metin("kart"), "sym": .metin(sym)]', 'return ["islem": .metin("kart"), "sym": .metin(sym), "W": .sayi(0)]'),
     ('P18-T10-sembol-kapisi-yok', T + "SKTrainModelleri.swift", '        guard (2...20).contains(sym.count), sym.allSatisfy({ ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) else { return nil }\n', ''),
