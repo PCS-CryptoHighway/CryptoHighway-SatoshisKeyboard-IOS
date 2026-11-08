@@ -957,7 +957,8 @@ struct Wallet: View {
             //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
             //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
             //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
-            .cardStyle(cornerRadius: normalize(12))
+            // X60 (547 kuralı): kart köşesi tek kaynak `RDLOlcu.kartKosesi`, ölçeksiz.
+            .cardStyle()
             .padding(.horizontal, normalizeWidth(24))
 
             // ÇOĞUL KURALI VERİDE (PK-dil-22) — bkz. Localizable.stringsdict.
