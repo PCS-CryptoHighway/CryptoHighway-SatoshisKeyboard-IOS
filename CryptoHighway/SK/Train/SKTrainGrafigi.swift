@@ -540,6 +540,9 @@ extension SKTrainGrafikSunum {
         // P17 `kabul-ret` iskeleti (I-P17a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P17a getirince karar orada.
         case .kabulRet:
             return nil
+        // P18 `akis` iskeleti (I-P18a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P18a getirince karar orada.
+        case .akis:
+            return nil
         }
     }
 }

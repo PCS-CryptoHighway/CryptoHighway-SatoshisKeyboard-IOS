@@ -1,3 +1,7 @@
+## 2026-11-07 · iOS sk-p18a — P18 ad çifti `akis` (I-P18a-0) · dal `sk-p18a` (sk e616b2a8 üstüne; önceki hâlleri a8ddeb97 · 9c1de915 · 52456dcf üstünde) · Server S-P18-0 (`sk-p18-1-2` zinciri) · orkestra 938ef051
+
+- **Şablon:** I-P17a-0 (a8ddeb97) birebir. `SKTrainKalip.akis` (+ `allCases` T7 sırası `…, .itki, .kabulRet, .akis`; `paraliMi` false — Server iskeleti her bağda 400, sefer tanımı null) · yeni iskelet `Kalip/SKKalipAkis.swift` (gövde `SKKalipIskeleti()`, sahibi I-P18a) · `SKKalipKaydi` dağıtıcı · `SKTrainGrafikSunum` şerit aralığı nil.
+- **Nöbet:** `sk_train_guard` `ISKELET_KALIPLAR` + `SKKalipAkis.swift` (R4 mandalı) → T7 13 kalıp Server S-P18-0'la birebir (kök: Server `sk` 5be3fbfe + P18 zinciri `sk-p18-r` f7000856 (541; kök Server-p18-ref)) · `sk_train_mutasyon` P18 ×2 (T7 vaka yok · R4 iskelet dolu; ikisi de kırmızı yakıldı) · `sk_train_hosgoru_mutasyon` H5/Z4 çapaları `.akis` ile → 29/29.
 ## 2026-11-08 · iOS sk-p17a-1 — I-P17a-1: P17 kabul-ret sözleşme aynası (DTO + i18n + T9/T10 probu + mutant) · dal `sk-p17a-1` (sk 52456dcf) · Server `sk-p17-2r` 5be3fbfe (536; S-P17-1 2e901648 · Onay 248 cffe7979 · S-P17-2 f8b54d2c · S-P17-2' 5be3fbfe, X56 6e4c4609 üstü) · orkestra 938ef051
 
 - **i18n aynası:** `ayna.py --i18n` (SK_SUNUCU_WORKTREE=Server-546-p17b @ 5be3fbfe) +64 `p17.*` EN/TR · EN 1856 · TR 1856 · fark 0 · fazla 0 · stringsdict 0/31. Ayna dosyaları elle birleştirilmedi (rebase'te taban hâli + yeniden üretim).

@@ -4,7 +4,7 @@
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Oynatıcının (`SKDersOynatici`, TI-2) karar yuvası: dersin kalıbına göre
-//  hangi görünüm çizilir. On iki kalıp = Server `TRAIN_KALIPLARI`
+//  hangi görünüm çizilir. On üç kalıp = Server `TRAIN_KALIPLARI`
 //  (`kalip.arayuz.ts`; `sk_train_guard` T7 iki listeyi birebir sayar).
 //
 //  ═══ NEDEN KAYIT SABİT, DOSYALAR AYRI (plan §4 K-7) ═══════════════════════
@@ -73,6 +73,7 @@ enum SKKalipKaydi {
         case .sikisma:      SKKalipSikisma(baglam: baglam)
         case .itki:         SKKalipItki(baglam: baglam)
         case .kabulRet:     SKKalipKabulRet(baglam: baglam)
+        case .akis:         SKKalipAkis(baglam: baglam)
         // I-P09c d1 (D1): bu build'in tanımadığı kalıbın AÇIK seferi — iskeletin «oynanabilir ders yok» cümlesi yanlış
         // olur (sefer açık); söz Server'da doğana dek soluk «—».
         case .bilinmeyen:   SKYuzeyDurumu(metin: "—", renk: .rdlSoluk)
