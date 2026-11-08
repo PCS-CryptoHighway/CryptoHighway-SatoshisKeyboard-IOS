@@ -614,7 +614,11 @@ struct HeaderGoldCoin: View {
                         )
                     )
                     .fixedSize()
-                    .offset(y: normalizeHeight(9))
+                    // X60 (550 bulgusu, 375 pt) — sabit `offset(y: 9)` hapı hücrenin alt kenarından
+                    // yalnız 9 pt indiriyordu: SE ölçeğinde hücre kısalınca hap «0» değerinin ÜSTÜNE
+                    // biniyordu. Hapın ÜST kenarı hücrenin ALT kenarına hizalanır (+2 pt nefes): her
+                    // ölçekte değerin altında durur, yerleşime yine dokunmaz (overlay).
+                    .alignmentGuide(.bottom) { d in d[.top] - normalizeHeight(2) }
                     .onAppear {
                         guard !Self.lowChipViewTracked else { return }
                         Self.lowChipViewTracked = true
