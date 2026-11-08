@@ -1,3 +1,9 @@
+## 2026-11-08 · iOS X69 + X71 — «Reforge» ad kardeşleri (TR Onay 256 bekler) + lfk_forge_i5 M15 çapası · dal `sk-x69-550` (sk f7d910ac) · Server eşi `sk-x69s` fb1eb927 (88736237) · orkestra 938ef051 · **push yok**
+
+- **X69 iOS 45d34093:** `uyanis.cuzdan.hareket.SK_LFK_FORGE_COST` «LFK + ve Reforge vuruşu» (sha `2a26edf779e4`) · `ayna.py --yaz` packs ⓘ aynası. **Server fb1eb927** (orkestra saha istisnası): `packs.odds.prototip` «Klavye Reforge işlemiyle…» (sha `7996b25851e3`), `info-tr-onay.json` onaysiz.tr'ye girdi.
+- **Bekleyen kırmızılar = onay çivileri (mühürde taşınır, önce değil):** iOS `cuzdan_gecmisi_363` (onay 64 + web aynası) · `ayna_437` D1 (e4351362edb8) · Server `ek_391` Y4 (çapa).
+- **X71 fb787151:** M15 çapası `if h != .ulasilamadi, h != .sinirli { bekleyenDeneme = nil }` (1db707b2 koşulu) → mutasyon **39/39**.
+- **Kanıt:** `SK_SUNUCU_WORKTREE=Server-x69-550 bash tools/nobetler.sh` → 550 nöbetten 2 kırmızı (yalnız yukarıdaki çiviler) · ayna i18n fark 0 · ad taraması 0.
 ## 2026-11-08 · iOS sk-x73 — X73-i: «Reforge» adı büyük harf (rol kuralı süpürmesi, Onay 256 Sıradaki (2)-(3); Onay 257 + 259 mühürlü) · dal `sk-x73` (origin/sk f7d910ac) · Server `sk-x73` mühür d7cd1e78 + 1373ef7c · orkestra 938ef051
 
 - **Ad satırları (KARAR 121 c / 136, Onay 257 ONAY):** `Localizable.strings` :854 `Item upgrade & reforge` + :2017 `lfa.tut.nav.forge.sub` «Eşya yükseltme ve reforge» → «Eşya yükseltme ve **R**eforge» («+ ve Reforge» ile aynı yapı). Çivi `tr_sozluk_155_guard.py` DEGISEN_TR iki satırı yeni bayta («harf: onay 257 (X73)»). Fiil ailesi küçük kaldı; `sk.ajan.yardim.3` «open reforge» EN komut dizisi, dokunulmadı. Proving `proving.empty.body` «her reforge» **küçük** (Onay 257 RED: sayılan eylem = cins isim; Server forge:22 / inventory:39 da küçük) — ilk commit'te büyümüş, 888c9c71'de geri alındı, dal farkında Proving 0.
