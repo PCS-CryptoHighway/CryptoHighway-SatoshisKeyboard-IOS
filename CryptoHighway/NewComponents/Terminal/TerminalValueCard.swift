@@ -37,6 +37,13 @@ struct TerminalValueCard: View {
     // K21 — AİM: sayı metninin GERÇEK piksel genişliği (virgül hatasız).
     @State private var valueTextWidth: CGFloat = 0
 
+    /// X60b (orkestra: "SE'de klavye açılışta tam görünmeli") — KISA EKRAN SIKLAŞMASI.
+    /// SE sınıfında (güvenli yükseklik ölçeği < 0,8; SE 667 pt = 0,76) kart 178 pt idi: soluk eşya resmi GENİŞLİK
+    /// ölçeğiyle (0,95) büyüyor, sayfa ise yükseklik ölçeğiyle (0,76) küçülüyordu. Numpad'in son satırı (CLEAR · 0 · ⌫)
+    /// açılışta yüzen çubuğun 61 pt altında kalıyordu (kare X60-549-kare/sonra/SE-en-terminal). Kısa ekranda resim ve
+    /// boşluklar MİN ölçekle kurulur; içerik (sayı · tahmin · künye) ve büyük ekranlar aynen.
+    private var kisaEkran: Bool { normalizeHeight(1) < 0.8 }
+
     var body: some View {
         ZStack {
             Group {
@@ -55,9 +62,10 @@ struct TerminalValueCard: View {
                         .padding(normalize(16))
                 }
             }
-            .frame(width: normalizeWidth(136), height: normalizeWidth(136))
+            .frame(width: kisaEkran ? normalize(96) : normalizeWidth(136),
+                   height: kisaEkran ? normalize(96) : normalizeWidth(136))
             .opacity(0.12)
-            .padding(.vertical, normalizeHeight(32))
+            .padding(.vertical, kisaEkran ? normalizeHeight(12) : normalizeHeight(32))
 
             VStack {
                 // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi
@@ -138,7 +146,7 @@ struct TerminalValueCard: View {
                     )
                     .padding(.top, normalizeHeight(4))
             }
-            .padding(.vertical, normalizeHeight(40))
+            .padding(.vertical, kisaEkran ? normalizeHeight(28) : normalizeHeight(40))
         }
         .frame(maxWidth: .infinity)
         // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).

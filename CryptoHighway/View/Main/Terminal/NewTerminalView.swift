@@ -264,6 +264,7 @@ struct NewTerminalView: View {
                             // İzlenecek: tur "storeSection"ı tam ortalayamazsa
                             // sayı yükseltilir — bu kozmetik bir ayardır.
                             Color.clear.frame(height: normalizeHeight(160))
+                                .id("terminal.son")   // X60b: sayfa sonu (kare argümanı `-sk_terminal_son`)
                         }
                     }
                     .modifier(ScrollOffsetTracker(scrollOffset: $scrollOffset))
@@ -323,6 +324,12 @@ struct NewTerminalView: View {
                         // bölgesine kaydırır (dokunuşsuz kare). RELEASE'te yok.
                         if ProcessInfo.processInfo.arguments.contains("-sk_terminal_magaza") {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { pendingCaravanScroll = true }
+                        }
+                        // X60b · KARE ARGÜMANI `-sk_terminal_son` — gerçek sayfa sonuna (yüzen çubuğun örttüğü yer ölçülsün).
+                        if ProcessInfo.processInfo.arguments.contains("-sk_terminal_son") {
+                            for an in [4.0, 7.0] {   // iki kez: iç içe kervan kaydırıcısı ölçüsünü geç bitirebilir
+                                DispatchQueue.main.asyncAfter(deadline: .now() + an) { proxy.scrollTo("terminal.son", anchor: .bottom) }
+                            }
                         }
                         #endif
                     }

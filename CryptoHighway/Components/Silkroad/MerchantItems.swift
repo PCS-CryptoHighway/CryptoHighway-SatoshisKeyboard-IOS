@@ -20,12 +20,19 @@ struct MerchantItems: View {
     /// TerminalCaravanView geçirir; nil ise eski yenile davranışı kalır.
     var onListTap: (() -> Void)? = nil
 
+    /// X60b — ZIPLAMA ONARIMI (ölçüldü, tahmin değil): TerminalCaravanView pazarı 8 sn'de bir sessizce tazeler
+    /// (`refreshTimer` → `loadFirstPage(forceRefresh:)`). Pazar boşken her tazelemede boş sahne (~126 pt) yerini
+    /// kısa ProgressView'a bırakıp geri geliyordu: SE'de kaydırıcının içerik yüksekliği 969 ↔ 1095 arasında
+    /// 8 sn'de bir zıpladı (`[X60OLCU]` konsol ölçümü, ofset sabit 501). Halka artık yalnız İLK yüklemede ve oyuncunun
+    /// kendi filtre/arama değişikliğinde çıkar; arka plan tazelemesinde son bilinen hâl yerinde kalır.
+    @State private var sonHalCizildi = false
+
     var body: some View {
         // Outer ScrollView yok — parent (NewTerminalView veya legacy
         // TerminalCaravanView) zaten kendi scroll context'ini sağlıyor.
         // İç ScrollView gesture conflict + virtualization bozulmasına yol açıyordu.
         Group {
-            if storeItemsVM.isLoadingFirstPage && storeItemsVM.items.isEmpty {
+            if storeItemsVM.isLoadingFirstPage && storeItemsVM.items.isEmpty && !sonHalCizildi {
                 ProgressView()
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(48))
@@ -131,10 +138,12 @@ struct MerchantItems: View {
             let normalized = newValue.isEmpty ? nil : newValue
             guard storeItemsVM.searchText != normalized else { return }
             storeItemsVM.searchText = normalized
+            sonHalCizildi = false   // X60b: oyuncunun araması
             storeItemsVM.refresh()
         }
         .onChange(of: sort) { _, newValue in
             storeItemsVM.sort = newValue.isEmpty ? nil : newValue
+            sonHalCizildi = false   // X60b: oyuncunun sıralaması
             storeItemsVM.refresh()
         }
         .onChange(of: selectedSearchIndex) { _, _ in
@@ -144,6 +153,10 @@ struct MerchantItems: View {
             if selectedSearchIndex > 0 {
                 updateFilterAndLoad()
             }
+        }
+        // X60b: ilk yükleme (ya da oyuncunun değişikliği) bitince son hâl çizildi sayılır.
+        .onChange(of: storeItemsVM.isLoadingFirstPage) { _, yukleniyor in
+            if !yukleniyor { sonHalCizildi = true }
         }
     }
 
@@ -216,6 +229,7 @@ struct MerchantItems: View {
     }
 
     private func updateFilterAndLoad(force: Bool = false) {
+        sonHalCizildi = false   // X60b: oyuncunun kendi değişikliği — yükleme halkası dürüstçe görünür
         storeItemsVM.searchText = searchText.isEmpty ? nil : searchText
         storeItemsVM.sort = sort.isEmpty ? nil : sort
 

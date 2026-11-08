@@ -127,6 +127,7 @@ struct StreakHubView: View {
                             .coachmarkAnchor("streak.play")
 
                         Spacer(minLength: normalizeHeight(40))
+                            .id("streak.son")   // X60b: sayfa sonu (`-sk_streak_kaydir streak.son`)
                     }
                     .padding(.horizontal, normalizeWidth(16))
                 }
