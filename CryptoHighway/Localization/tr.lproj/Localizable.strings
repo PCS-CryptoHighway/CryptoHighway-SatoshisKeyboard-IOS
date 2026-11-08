@@ -4264,7 +4264,7 @@
 "sk.ajan.sozluk.forge" = "Quantum Reforge gücümü geri getirir: 2.490 seviye boyunca her + 0,1x ekler. Eşya yanmaz; başarısız vuruş eşyayı korur.";
 "sk.ajan.sozluk.packs" = "Paketler açmadan önce oranlarını gösterir; açıldığı an %85'e geri satabilirsin.";
 "sk.ajan.sozluk.cutoff" = "Her gün 00:00 UTC'de tablolar donar ve ödüller saniyeler içinde kazananların cüzdanına iner.";
-"sk.ajan.sozluk.ranked" = "Ranked sessiz ve özeldir. KEYS yalnız onun kripto piyasası tablolarından gelir. Deneme klavyeleri orada sayılmaz: reforge bedeli savunmadır.";
+"sk.ajan.sozluk.ranked" = "Ranked sessiz ve özeldir. KEYS yalnız onun kripto piyasası tablolarından gelir. Deneme klavyeleri orada sayılmaz: Reforge bedeli savunmadır.";
 "sk.ajan.sozluk.fun" = "Fun açık ve gürültülüdür. Modülleri H2O, gold ve kozmetik öder, asla KEYS ödemez.";
 "sk.ajan.sozluk.royale" = "Yirmi oyuncu, tek piyasa. Her dakika en düşük PnL elenir; ayakta kalan son kişi kazanır.";
 "sk.ajan.sozluk.duel" = "Düello aynı piyasada ve aynı yatırılanla 1, 3 ya da 5 dakikadır; her taraf kendi klavyesinin kaldıracıyla. ELO 1.200'den başlar.";
@@ -4606,7 +4606,7 @@
 "sk.ors.defter.oldu" = "reforge oldu";
 "sk.ors.defter.saglam" = "eşya sağlam";
 "sk.ors.durum.hesap" = "Önce hesabını Apple ya da Google ile bağla.";
-"sk.ors.durum.kapali" = "Klavye reforge işlemi bu hesapta açık değil.";
+"sk.ors.durum.kapali" = "Klavye Reforge işlemi bu hesapta açık değil.";
 "sk.ors.durum.offline" = "ÇEVRİMDIŞI — sunucu bağlantısı yok.";
 "sk.ors.durum.oturum" = "Klavyelerini görmek için giriş yap.";
 "sk.ors.durum.yukleniyor" = "Eşyaların okunuyor…";
