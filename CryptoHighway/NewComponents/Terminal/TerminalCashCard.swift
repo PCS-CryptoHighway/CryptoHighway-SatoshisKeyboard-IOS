@@ -157,7 +157,9 @@ struct TerminalCashCard: View {
         //    diye ELLE yazılmış hâli. Yorumun kendi sözü zaten "4 kart
         //    standalone parite" diyor: parite ELLE TAŞINIYORDU, kanonla
         //    değil. Şimdi tek kaynaktan geliyor — dövülmüş bizote dahil.
-        .padding(.horizontal, normalizeWidth(16))
+        // X60-D (548 çapraz #6) · kardeş kart `TerminalMerchantsCard` ile aynı baş
+        // dolgusu (12): 16 iken ikon ve ad üst satırdan 4–5 pt sağda duruyordu.
+        .padding(.horizontal, normalizeWidth(12))
         .cardStyle()   // X60: dört Terminal kartı tek köşe — belirteç `RDLOlcu.kartKosesi`, ölçeksiz (547 B3 kuralı)
         .contentShape(Rectangle())
         // 12.0 · İKİZ: hemen aşağıdaki BUY/SELL tuşu `hapticFeedback()`

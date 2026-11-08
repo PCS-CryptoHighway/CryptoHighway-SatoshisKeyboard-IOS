@@ -213,29 +213,14 @@ struct StreakHubView: View {
 
             Spacer()
 
-            Button {
-                hapticFeedback()
+            // X60-D (548 çapraz #7) · tek ⓘ reçetesi: üst şeritle aynı `RDLInfoButton`
+            // (sabit 44 pt dokunma, dairesiz). Elle çizilen daire SE'de 20,5 pt / ~36 pt
+            // dokunmaya düşüyordu. Simge sağ kenar payına oturur (üst şerit gibi);
+            // dikey -8 ile satır 28 pt kalır, dokunma alanı 44 pt.
+            RDLInfoButton(ikonHizasi: .trailing, accessibility: AppLocale.t("coachmark.replay.a11y")) {
                 showTutorial = true
-            } label: {
-                Image(systemName: "info.circle")
-                    .font(.system(size: normalize(16), weight: .regular))
-                    .foregroundStyle(StreakPalette.textMuted)
-                    .frame(width: normalize(28), height: normalize(28))
-                    .background(
-                        Circle()
-                            .fill(StreakPalette.bgDeepEnd.opacity(0.5))
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(StreakPalette.textMuted.opacity(0.15), lineWidth: 0.5)
-                            )
-                    )
-                    // X60: daire 28 pt kalır ve yerleşim 28 sayılır (kart kenarıyla hizalı); dokunma alanı 44 pt —
-                    // görünmez 8 pt kenar yalnız dokunuşa eklenir (44 pt çerçeve daireyi içeri itiyordu).
-                    .padding(8)
-                    .contentShape(Rectangle())
-                    .padding(-8)
             }
-            .buttonStyle(LFAPressStyle())
+            .padding(.vertical, -8)
         }
         // Ryu Etkisi — HUD başlığının altında kuşanılan doktrin accent'i ince
         // bir çizgi olarak SOLDAN sağa açılır (tek-atış scaleEffect, GPU-only).
@@ -870,16 +855,21 @@ struct StreakHubView: View {
             // ZStack ile fraction-width Capsule. Animasyon sadece Capsule
             // width transition (parent .animation(.snappy) zinciri yok).
             ZStack(alignment: .leading) {
+                // X60-D (548 çapraz #8) · iz görünür tonda: `bgDeepStart` kart zemininde
+                // kayboluyor, 2 pt kıymık başıboş tik gibi okunuyordu. Kıymık artık
+                // çubuğun başıdır; değer 0 ise hiç çizilmez.
                 Capsule()
-                    .fill(StreakPalette.bgDeepStart.opacity(0.55))
+                    .fill(Color.rdlMetin.opacity(0.08))
                     .frame(height: normalize(4))
 
-                GeometryReader { geo in
-                    Capsule()
-                        .fill(tier.color.opacity(0.85))
-                        .frame(width: max(2, geo.size.width * progress), height: normalize(4))
+                if progress > 0 {
+                    GeometryReader { geo in
+                        Capsule()
+                            .fill(tier.color.opacity(0.85))
+                            .frame(width: max(2, geo.size.width * progress), height: normalize(4))
+                    }
+                    .frame(height: normalize(4))
                 }
-                .frame(height: normalize(4))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
