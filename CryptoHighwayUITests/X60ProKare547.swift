@@ -107,4 +107,23 @@ final class X60ProKare547: XCTestCase {
         }
         print("=== X60-547 \(on) kareler tamam ===")
     }
+
+    /// B7 — Profil'de `ScoreHeading` kural satırı ↔ kaydırılan liste. `-uiProbe primer` Profil'i iter ve para
+    /// primer sheet'ini açar; sheet kaydırılarak kapatılır (hiçbir tuşa basılmaz), sonra en üst + bir kaydırma.
+    func testProfilKaresi() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let on = "\(env["SK_ON"] ?? "profil")-\(dil)"
+        let app = XCUIApplication()
+        app.launchArguments = ["-sk_kabuk", "classic", "-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil, "-uiProbe", "primer"]
+        app.launch()
+        sleep(8)
+        perdeleriKapat(app)
+        app.swipeDown(velocity: .fast); sleep(2)
+        kaydet("\(on)-profil-0")
+        kaydir(app, oran: 0.25)
+        kaydet("\(on)-profil-1")
+        print("=== X60-547 \(on) profil kareleri tamam ===")
+    }
 }

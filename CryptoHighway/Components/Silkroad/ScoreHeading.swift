@@ -128,6 +128,10 @@ struct ScoreHeading: View, Equatable {
             .buttonStyle(LFAPressStyle())
             .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
         }
+        // X60 (550 ölçümü, B7) — kural satırı bileşenin alt kenarına YAPIŞIKTI: altındaki kaydırılan
+        // liste (Profil) bu kenarda kırpılır ve satırlar efsanenin tam altından geçip üst üste biniyordu.
+        // Alt pay kırpma çizgisini efsanenin altına indirir; satır kendi şeridinde temiz okunur.
+        .padding(.bottom, normalizeHeight(8))
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }
