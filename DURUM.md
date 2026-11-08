@@ -1,3 +1,10 @@
+## 2026-11-08 · iOS X60-550b — Gold reforge satırı okunur · Dolap adı · Profil satır ritmi · dal `sk-x60b-550` (sk 63d4ac35) · orkestra 938ef051 · **push yok**
+
+- **(c) 22873662:** Gold paketi altındaki «≈ … Reforge seviyesi» satırı 9 pt mono + ikincil soluk renkti, okunmuyordu → satır ailesi 11 pt, bir kademe açık renk. TR çoğul «≈ %d Reforge seviyesi (+0'dan)» (önce «≈ +0'dan %d Reforge seviyesi»); EN aynı. **Yeni TR baytı → Onay 251**, sha256[:12] `345d57688638` (stringsdict `other` değeri).
+- **Dolap 4b622ace:** Profil satırı ve dolap sayfa başlığı alt cümleyi («Every door in here is glass.») ad diye basıyordu → mevcut [K] `locker.title` «THE PROOF LOCKER». Yeni bayt yok.
+- **Ritim 4b622ace:** THE HUNT ve THE PROVING, 12 pt üst boşluğu olmayan iki satırdı → eklendi (18 satırın hepsi 12).
+- **Kapanan sorular (orkestra 11-08):** K7 geri çekildi (ad/genel ayrımı `RDLYaziRolu.ad`, karışıklık değil). TR «Store» = K3 kararı (§4.10.E kanonik feature adı EN). «Order» = [K] korunan ad. Dokunulmadı.
+- **Kanıt:** Debug build-for-testing SUCCEEDED · X60KareOlcum `gold` · `profil` · `dolap` EN+TR kesik 0 · kareler kök `X60-550-kare/sonra2-rm0/` · `sonra3-rm0/` · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**. **375 pt hâlâ ölçülemedi:** SK-547-X60-SE klonu için 547'nin «kapandı»sı bekleniyor (548 ile sıra ayarlandı).
 ## 2026-11-08 · iOS sk-x60-549b — X60-549b: SE'de numpad açılışta çubuğun üstünde · kervan zıplaması · sayfa sonu kareleri · dal `sk-x60-549b` (origin/sk 2399d0bb) · orkestra 938ef051
 
 - **SE numpad:** değer kartı kısa ekranda (yükseklik ölçeği < 0,8) min ölçekle kuruluyor: 178 → 90 pt. Son satır (TEMİZLE · 0 · ⌫) açılışta çubuğun 27 pt üstünde; önce 61 pt altındaydı. Büyük ekran aynı. 44 pt tuş tabanı korundu.
