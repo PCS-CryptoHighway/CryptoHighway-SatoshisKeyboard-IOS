@@ -129,8 +129,8 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     # (ii) reforge tek söz
     (L, "forge.hero.title"): "Eşya Reforge",
     (L, "forge.hero.desc"): "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek Reforge seviyeleri Master pasiflerini güçlendirir.",  # harf: onay 252 (X60-550 d, KARAR 121 c)
-    (L, "Item upgrade & reforge"): "Eşya yükseltme ve Reforge",  # harf: onay 256 (X73, KARAR 121 c)
-    (L, "lfa.tut.nav.forge.sub"): "Eşya yükseltme ve Reforge",  # harf: onay 256 (X73, KARAR 121 c)
+    (L, "Item upgrade & reforge"): "Eşya yükseltme ve Reforge",  # harf: onay 257 (X73, KARAR 121 c)
+    (L, "lfa.tut.nav.forge.sub"): "Eşya yükseltme ve Reforge",  # harf: onay 257 (X73, KARAR 121 c)
     (L, "currency.gold.desc"): "Satın alınır ya da kazanılır. Reforge'da, paketlerde ve pazarda harcanır.",
     (L, "item.unforged"): "REFORGE EDİLMEMİŞ",
     (L, "item.band.forged"): "REFORGE EDİLDİ",

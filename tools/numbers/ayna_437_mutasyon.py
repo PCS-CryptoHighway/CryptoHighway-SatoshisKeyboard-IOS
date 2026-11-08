@@ -45,7 +45,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
     ("M12 defter sha'sı bozulur", ONAYLI, "\t6a32465ed1a5\t", "\t6a32465ed1a6\t", "D1"),
     ("M13 EN canlı bayt sapar (D1 EN sha)", SEN, '"The road takes only gear.";', '"The road only takes gear.";', "D1"),
     ("M14 ⓘ TR alanı eski bayta döner (onay 94-S DÜZELT)", "CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json",
-     "reforge işlemlerine", "reforge'una", "D1"),
+     "Reforge işlemlerine", "reforge'una", "D1"),
     ("M15 ors kapalı sözü eski bayta döner", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
      '"Klavye Reforge işlemi bu hesapta', '"Klavye reforge\'u bu hesapta', "D1"),
     ("M17 TR pazar sözü yeniden yazılır", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
@@ -71,6 +71,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
     ("M27 onay 105 sha'sı bozulur", ONAYLI, "\tc735ca91dd5b\t718d3fca3527", "\tc735ca91dd5c\t718d3fca3527", "H2"),
     ("M28 onay 105 atfı düşer", ONAYLI, "\titem.band.consumed\tonay 105\t", "\titem.band.consumed\tonay 131\t", "H2"),
     ("M16 ⓘ defter vakumu (94-S satırı düşer)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\t", "\tsayfalar/vote.weight/nasil[0]-\t", "D1"),
+    ("M29 ek onaylı satırın ilk onayı değişir (94-S + 257 sayımı)", ONAYLI, "\tsayfalar/vote.weight/nasil[0]\tonay 94-S + 257\t", "\tsayfalar/vote.weight/nasil[0]\tonay 95-S + 257\t", "D1"),
 ]
 
 

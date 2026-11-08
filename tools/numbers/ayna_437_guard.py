@@ -279,7 +279,7 @@ def main() -> int:
         if z not in onayli:
             ihlal.append(f"D1 · onaylı defterde yok: {z[1]}")
     for b, asgari in BILGI_ONAY.items():
-        n = sum(1 for r in satirlar if r[2] == b and r[0].endswith(".json"))
+        n = sum(1 for r in satirlar if r[2].split(" + ")[0] == b and r[0].endswith(".json"))  # «onay 94-S + 257»: ilk onay sayılır
         if n < asgari:
             ihlal.append(f"D1 · {b} ⓘ satırı {n} < {asgari} (vakum)")
     for (tr_yol, anahtar), r in onayli.items():
