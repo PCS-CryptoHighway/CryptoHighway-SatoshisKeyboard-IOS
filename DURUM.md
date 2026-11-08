@@ -1,3 +1,9 @@
+## 2026-11-08 · iOS X60-550c — Wallet kart köşesi tek kaynak + 375 pt ölçümü · dal `sk-x60c-550` (sk 97648f37) · orkestra 938ef051 · **push yok**
+
+- **e12f44ec** (caea71fa'nın 97648f37 üstüne alınışı): Wallet realize kartı `.cardStyle(cornerRadius: normalize(12))` → `.cardStyle()` (547 kuralı: kart köşesi tek kaynak `RDLOlcu.kartKosesi`). Yeni bayt yok.
+- **375 pt ölçüldü:** SK-547-X60-SE'nin klonu SK-550-x60-SE (iPhone SE 3, hesap grim_spark_53; 548 ile sıralı, aynı anda tek klon), imzalı Debug, `X60KareOlcum` 12 rota (activity · pnl · profil · settings · store · packs · gold · wallet · inventory · friends · sicil · dolap) × EN+TR → **kesik 0**, TEST SUCCEEDED; kareler kök `X60-550-kare/se375/`. Klon kapatıldı. API ws «replaced» koşu boyunca 97 → 99; ikisi de ortak test hesabı uid'inde (SK-550'nin hesabı), klonun hesabında değil.
+- **Yan bulgu (547'ye):** gold bakiyesi 0 iken üst şeritte «GOLD AL» hapı «0» değerinin üstüne biniyor (375, `se375/*-gold-0`).
+- **Kanıt:** Debug BUILD SUCCEEDED · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**.
 ## 2026-11-08 · iOS sk-x60-549c — X60-549c: Terminal + Streak 547 B1/B2'ye geçti · dal `sk-x60-549c` (origin/sk 55210f03) · orkestra 938ef051
 
 - Terminal ve Streak başlığı `HeaderView(replay:)` kullanıyor; geçici HStack kalktı. Streak PLAY ortak `NewActionButton(ikon: "scope")` oldu: Buy ile aynı yazı, köşe ve 44 pt boy; renk, titreşim ve hedef aynı.
