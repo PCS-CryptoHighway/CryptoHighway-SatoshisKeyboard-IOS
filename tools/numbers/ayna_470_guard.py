@@ -125,7 +125,7 @@ def main() -> int:
             bulgu.append(f"D1 · {Path(f).name} {y} canlı dosyada yok")
             continue
         gorulen[(f, y)] = v
-        if onay != "onay 116":
+        if onay.split(" + ")[0] != "onay 116":  # «onay 116 + 259»: ilk onay okunur, ek onay atıf
             bulgu.append(f"D1 · {Path(f).name} {y} onay sütunu «{onay}» ≠ «onay 116»")
         if sha(v) != h or str(len(v.encode("utf-8"))) != n:
             bulgu.append(f"D1 · {Path(f).name} {y} sha {sha(v)}/{len(v.encode())} ≠ defter {h}/{n}")

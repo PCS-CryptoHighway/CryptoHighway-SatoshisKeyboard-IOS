@@ -44,6 +44,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
     ("M10 ek391 Y4: ardıl baytı sapar", CAPA, '"yeni": "LSA: tek bir coin için kilitli süreli seans."',
      '"yeni": "LSA: tek coin\'e kilitli, süreli seans."', "Y4", EK391),
     ("M11 onay 116 atfı düşer", DEFTER, "onay 116 (DENETIM", "onay 161 (DENETIM", "D1", NOBET),
+    ("M12x ek onaylı satırın ilk onayı değişir (116 + 259)", DEFTER, "\tonay 116 + 259\tbf82a7176d73", "\tonay 161 + 259\tbf82a7176d73", "D1", NOBET),
     ("M12 S1: iOS ⓘ Server ikizinden sapar (defter de güncellenmiş gibi)", LFA_EN,
      '"LSA: a timed session locked onto one coin."', '"LSA: a timed session locked to one coin."', "S1", NOBET),
     ("K1 kontrol: defter yorum satırı değişir", DEFTER, "# Sütunlar:", "# Sütunlar (470):", None, NOBET),
