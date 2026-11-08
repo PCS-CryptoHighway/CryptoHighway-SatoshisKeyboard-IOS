@@ -164,7 +164,7 @@ struct P17T9Probe {
 
         // ── tur karnesi ──
         let tk = vakalar(f, "turKarnesi")
-        iddia(tk.map(\.0).sorted() == ["ara", "bitti", "bos"], "tur karnesi vakaları tam (\(tk.count))")
+        iddia(tk.map(\.0).sorted() == ["ara", "bitti", "bos", "sure"], "tur karnesi vakaları tam (\(tk.count))")
         for (ad, hx) in tk {
             let h = (hx as? [String: Any]) ?? [:]
             guard let k = SKTrainKabulRetTurKarnesi(try ham(h)) else { iddia(false, "tur karnesi \(ad) çözülmedi"); continue }
@@ -173,8 +173,14 @@ struct P17T9Probe {
                   && k.dogru == .init(a: Int(num(d["a"]) ?? -1), b: Int(num(d["b"]) ?? -1)) && k.kilitAtrOrt == num(h["kilitAtrOrt"])
                   && k.puan == nil, "tur karnesi \(ad): okunan · ulaştı · doğru a/b · kilit ATR · puan nil birebir")
             switch ad {
-            case "ara": iddia(k.cumle == nil && k.retDondu == .init(a: 1, b: 1) && k.void.n == 0, "tur karnesi ara: cümle nil · RET→DÖNDÜ")
-            case "bitti": iddia(k.cumle?.first?.katalogAnahtari == "sk.train.p17.olay.dogru" && k.void.n == 1 && k.kabulDonmedi == .init(a: 0, b: 0),
+            case "ara": iddia(k.cumle == nil && k.retDondu == .init(a: 1, b: 1) && k.void.n == 0 && k.sureSatiri == nil, "tur karnesi ara: cümle nil · RET→DÖNDÜ · süre satırı yok")
+            case "sure":
+                iddia(k.cumle == nil && k.sureSatiri?.katalogAnahtari == "sk.train.p17.sure.kapandi", "tur karnesi X59 SURESI_DOLDU: süre satırı `p17.sure.kapandi` · cümle nil")
+                if var hb = h["sureSatiri"] as? [String: Any] {
+                    hb["anahtar"] = 5; var h2 = h; h2["sureSatiri"] = hb
+                    iddia(SKTrainKabulRetTurKarnesi(try ham(h2)).map { $0.sureSatiri == nil } == true, "tur karnesi: bozuk süre satırı → nil (karne yaşar)")
+                }
+            case "bitti": iddia(k.cumle?.first?.katalogAnahtari == "sk.train.p17.olay.dogru" && k.sureSatiri == nil && k.void.n == 1 && k.kabulDonmedi == .init(a: 0, b: 0),
                                 "tur karnesi bitti: cümle · void 1 · KABUL→DÖNMEDİ 0/0")
             default: iddia(k.kilitAtrOrt == nil && k.okunan == 0, "tur karnesi boş: kilit ATR nil")
             }

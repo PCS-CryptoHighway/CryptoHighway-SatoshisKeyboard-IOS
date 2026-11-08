@@ -54,6 +54,10 @@ enum SKTrainHatasi: Error, Equatable {
     /// Blok 532). Yalnız makinece okunan kod; `esik` = ders sabiti `MINGAP` (sunucunun sayısı,
     /// oynatıcı `dersle` ile koyar) — yalnız FIYATA_YAKIN cümlesinin yeri.
     case bolgeReddi(neden: SKTrainBolgeReddi, esik: Double?)
+    /// 400 `INVALID_DECISION` + `details.neden` ∈ Server `KABUL_RET_RET_NEDENLERI` (P17 kilit reddi, S-P17-2 · I-P17a): P04'ün
+    /// dördü `dersle` ile `bolgeReddi`den buraya çevrilir (kalıbı ders bilir, kod değil); beşincisi `ZIYARET_YOK` yalnız P17'nin
+    /// (yeni ham değer `sinifla`da doğrudan). `esik` = ders sabiti `MINGAP` (yalnız FIYATA_YAKIN cümlesi). Söz `p17.ret.*`.
+    case kabulRetReddi(neden: SKTrainKabulRetReddi, esik: Double?)
     /// 400 `INVALID_DECISION` + `details.neden` ∈ Server P09 kilit nedenleri (MAXO · SPACE · HAZIR_DEGIL; P04
     /// `bolgeReddi` emsali). `kalanMum` = SPACE için sunucunun kalan kapanmış mumu (`details.kalanMum`; yoksa `nil`).
     case rejimReddi(neden: SKTrainRejimReddi, kalanMum: Int?)
@@ -110,6 +114,10 @@ enum SKTrainHatasi: Error, Equatable {
             if let r = ayrinti(mesaj, "neden").flatMap(SKTrainRejimReddi.init(rawValue:)) {
                 return .rejimReddi(neden: r, kalanMum: sayiAyrinti(mesaj, "kalanMum"))
             }
+            // P17 (S-P17-2): yalnız P17'de doğan ret adı `ZIYARET_YOK` (P04 dördü yukarıda `bolgeReddi`, `dersle` P17'ye çevirir).
+            if ayrinti(mesaj, "neden") == SKTrainKabulRetReddi.ZIYARET_YOK.rawValue {
+                return .kabulRetReddi(neden: .ZIYARET_YOK, esik: nil)
+            }
             // P10 adları (AYNI_COIN · BEKLEYEN_VAR · LISTE_DISI · ADIM; TUR_DOLU yukarıda P04'e düşer, `dersle` çevirir).
             return ayrinti(mesaj, "neden").flatMap(SKTrainIkiliReddi.init(rawValue:)).map { .ikiliReddi(neden: $0) } ?? .gecersizKarar
         case (409, "BOX_CHANGED"): return .kutuDegisti(neden: ayrinti(mesaj, "neden").flatMap(SKTrainKutuDegistiNedeni.init(rawValue:)))
@@ -143,6 +151,13 @@ enum SKTrainHatasi: Error, Equatable {
         case .bolgeReddi(.FIYATI_KAPSIYOR, _): return ("sk.train.p04.ret.FIYATI_KAPSIYOR", "The zone covers the live price. Draw it above or below.")
         case .bolgeReddi(.FIYATA_YAKIN, _): return ("sk.train.p04.ret.FIYATA_YAKIN", "Too close to the live price. Leave at least %@ ATR.")
         case .bolgeReddi(.TUR_DOLU, _): return ("sk.train.p04.ret.TUR_DOLU", "This round is already full. Draw again.")
+        case .kabulRetReddi(.MAXZ, _): return ("sk.train.p17.ret.MAXZ", "The open-zone limit is reached. One must be scored first.")
+        case .kabulRetReddi(.FIYATI_KAPSIYOR, _): return ("sk.train.p17.ret.FIYATI_KAPSIYOR", "The zone covers the live price. Mark it above or below.")
+        case .kabulRetReddi(.FIYATA_YAKIN, _): return ("sk.train.p17.ret.FIYATA_YAKIN", "Too close to the live price. Leave at least %@ ATR.")
+        case .kabulRetReddi(.TUR_DOLU, _): return ("sk.train.p17.ret.TUR_DOLU", "This round is already full. Mark again.")
+        case .kabulRetReddi(.ZIYARET_YOK, _): return ("sk.train.p17.ret.ZIYARET_YOK", "Price has not been here in 5 days. Mark a level it visited.")
+        // KARAR 149: bu build'in tanımadığı P17 ret adı → genel 400 satırı (uydurma söz yok).
+        case .kabulRetReddi(.bilinmeyen, _): return SKTrainHatasi.gecersizKarar.metinAnahtari
         case .rejimReddi(.MAXO, _): return ("sk.train.p09.kilit.MAXO", "3 reads are open. A slot frees when one is scored.")
         // SPACE çoğul: cümle `metin`de `AppLocale.plural` ile (sunucunun kalan mumu); sayı yoksa genel 400 satırı.
         case .rejimReddi(.SPACE, _): return SKTrainHatasi.gecersizKarar.metinAnahtari
@@ -175,6 +190,11 @@ enum SKTrainHatasi: Error, Equatable {
             guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
             return AppLocale.t(metinAnahtari.0, SKSayi.sayi(esik, hane: 0...2, dil: AppLocale.paraDili))
         }
+        // P17 aynı kural: FIYATA_YAKIN tutucusu `MINGAP`; eşik yoksa genel 400 satırı.
+        if case .kabulRetReddi(.FIYATA_YAKIN, let esik) = self {
+            guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
+            return AppLocale.t(metinAnahtari.0, SKSayi.sayi(esik, hane: 0...2, dil: AppLocale.paraDili))
+        }
         // SPACE cümlesi çoğul (`p1` = sunucunun kalan mumu); sayı yoksa genel 400 satırı (boş yer yok).
         if case .rejimReddi(.SPACE, let kalan) = self {
             guard let kalan else { return SKTrainHatasi.gecersizKarar.metin }
@@ -190,7 +210,7 @@ enum SKTrainHatasi: Error, Equatable {
     /// Oyuncunun kararı reddedildi (400) — kırmızı satır + hata sesi; 409 ailesi soluk ve sessiz.
     var kararReddi: Bool {
         switch self {
-        case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi: return true
+        case .gecersizKarar, .bolgeReddi, .kabulRetReddi, .rejimReddi, .ikiliReddi: return true
         default: return false
         }
     }
@@ -199,6 +219,10 @@ enum SKTrainHatasi: Error, Equatable {
     /// kalıbın ortak ret adı TUR_DOLU P09'un satırına çevrilir (S-P09-1 d1; sayı hesabı yok, yalnız adın evi). P10
     /// (`ikili`) aynı adı kendi satırına çevirir (S-P10-1).
     func dersle(_ ders: SKTrainDersDetayDTO) -> SKTrainHatasi {
+        // P17 (`kabul-ret`, S-P17-2): P04 adlı dört ret P17'nin satırına (`p17.ret.*`), FIYATA_YAKIN eşiği `MINGAP`.
+        if ders.kart.kalip == .kabulRet, case .bolgeReddi(let n, _) = self, let k = SKTrainKabulRetReddi(rawValue: n.rawValue) {
+            return .kabulRetReddi(neden: k, esik: k == .FIYATA_YAKIN ? ders.sabitler["MINGAP"]?.deger.sayi : nil)
+        }
         if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _) = self { return .rejimReddi(neden: .TUR_DOLU, kalanMum: nil) }
         if ders.kart.kalip == .ikili, case .bolgeReddi(.TUR_DOLU, _) = self { return .ikiliReddi(neden: .TUR_DOLU) }
         guard case .bolgeReddi(.FIYATA_YAKIN, nil) = self else { return self }
@@ -303,6 +327,14 @@ final class SKTrainServisi {
     /// `PIYASA_PENCERESI` mum; okunamazsa `piyasaYollari` null). Yalnız açık seferde (Server CAMPAIGN_CLOSED). I-P16b karnesi.
     func itkiOnizleme(seferId: String) async throws -> SKTrainItkiOnizlemeDTO {
         try await al("/sefer/\(seferId)/onizleme")
+    }
+
+    /// `GET /sefer/:id/onizleme[?a=&b=&dokunus=]` (S-P17-2 · kabul-ret, orkestra Q1) — kilitten ÖNCE taslak kartı: kıstırılmış
+    /// aralık · taraf · boy/uzaklık (ATR) · ret nedeni + kilit kapısı · canlı ATR · boş yuva. Sorgu TEK kurucudan
+    /// (`SKTrainKabulRetIstek.onizlemeSorgusu` · `taslaksizSorgu`; sözleşme probu T10). Çağıran P09 ritmi: açılışta, 15 sn'de
+    /// bir, taslak bırakılınca ve kilitten sonra; yalnız sefer açık + görünür + öndeyken.
+    func kabulRetOnizleme(seferId: String, sorgu: [(ad: String, deger: String)]) async throws -> SKTrainKabulRetOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme", sorgu: sorgu.map { URLQueryItem(name: $0.ad, value: $0.deger) })
     }
 
     /// `GET /sefer/:id/onizleme` (S-P07 · likidite, sorgusuz) — tahmin bekleyen açık turda üç parite defteri gösterim

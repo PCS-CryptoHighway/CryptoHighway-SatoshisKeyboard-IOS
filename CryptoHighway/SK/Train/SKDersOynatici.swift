@@ -201,7 +201,8 @@ final class SKDersOynaticiDurumu {
             bekleyenAnahtar = nil
             // Ses sunucunun cevabından (yeni tur: önceki dolum 0); tazele düşse de çalar.
             // P18 okuma seçimi tahmin kilidi (P04 rolü, `tradeOpen` bir kez); kendiliğinden kart sessiz.
-            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .akis) }
+            // I-P17a: P17 bölge kilidi P04 kilidiyle aynı rol (tek ses profili; plan §3 kabul I-P17a).
+            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }
             await tazele(s.id)
             return nil
         } catch {

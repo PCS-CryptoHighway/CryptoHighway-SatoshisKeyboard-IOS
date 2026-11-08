@@ -502,7 +502,9 @@ MUTANTLAR = [
     ("P18-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case kabulRet = \"kabul-ret\"\n    case akis\n", "    case kabulRet = \"kabul-ret\"\n"),
     # I-P17a-0 · P17 ad çifti (T7 `kabul-ret`)
     ("P17-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case itki\n    case kabulRet = \"kabul-ret\"\n", "    case itki\n"),
-    ("P17-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipKabulRet.swift", "        SKKalipIskeleti()\n", "        Text(\"P17\")\n"),
+    # I-P17a: kalıp doldu (R4 satırı silindi) — iskelete geri dönen gövde kayıtsız iskelet sayılır.
+    ("P17-R4-iskelete-donus", T + "Kalip/SKKalipKabulRet.swift", "        VStack(alignment: .leading, spacing: normalizeHeight(12)) {\n            fiyatSatiri\n",
+     "        SKKalipIskeleti()\n        VStack(alignment: .leading, spacing: normalizeHeight(12)) {\n            fiyatSatiri\n"),
     # I-P16a-0 · P16 ad çifti (T7 `itki`; plan P16 §3 satır 117, d1 K8)
     ("P16-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case sikisma\n    case itki\n", "    case sikisma\n"),
     # I-P16a: kalıp doldu (R4 satırı silindi) — iskelete geri dönen gövde kayıtsız iskelet sayılır.
@@ -525,8 +527,8 @@ MUTANTLAR = [
     ("P10-T9-onizleme-sizma", T + "SKTrainModelleri.swift", "    let neden: SKTrainIkiliKilitNedeni?\n", "    let neden: SKTrainIkiliKilitNedeni?\n    let ort: Double?\n"),
     ("P10-T9-bolge-sirasi", T + "SKTrainModelleri.swift", "    case BIRLIKTE, GEVSEK, TERS\n", "    case BIRLIKTE, TERS, GEVSEK\n"),
     ("P10-T10-pencere-eski-ag-hatasi", T + "SKTrainServisi.swift", '        case (409, "PENCERE_ESKI"): return .pencereEski\n', ""),
-    ("P10-T10-pencere-eski-kirmizi", T + "SKTrainServisi.swift", "case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi: return true",
-     "case .gecersizKarar, .bolgeReddi, .rejimReddi, .ikiliReddi, .pencereEski: return true"),
+    ("P10-T10-pencere-eski-kirmizi", T + "SKTrainServisi.swift", "case .gecersizKarar, .bolgeReddi, .kabulRetReddi, .rejimReddi, .ikiliReddi: return true",
+     "case .gecersizKarar, .bolgeReddi, .kabulRetReddi, .rejimReddi, .ikiliReddi, .pencereEski: return true"),
     ("P10-T10-ret-yutuldu", T + "SKTrainServisi.swift", ".map { .ikiliReddi(neden: $0) } ?? .gecersizKarar", ".map { _ in .gecersizKarar } ?? .gecersizKarar"),
     ("P10-T10-tur-dolu-p04-satiri", T + "SKTrainServisi.swift", "if ders.kart.kalip == .ikili, case .bolgeReddi(.TUR_DOLU, _)", "if ders.kart.kalip == .tasfiye, case .bolgeReddi(.TUR_DOLU, _)"),
     ("P10-T10-sozlesme-usdt", T + "SKTrainModelleri.swift", 'sembol.hasSuffix("USDT") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol', "sembol"),
@@ -591,6 +593,8 @@ MUTANTLAR = [
     ('P17-T9-olcu-ziyaret-yok', T + "SKTrainModelleri.swift", '    let govde4: Int\n    let ziyaret: Int\n', '    let govde4: Int\n'),
     ('P17-T9-sayac-serbest-yok', T + "SKTrainModelleri.swift", '        let serbest: Int\n    }\n\n    let bolgeler: [Bolge]\n    let kayitBekleniyor: Bool\n', '    }\n\n    let bolgeler: [Bolge]\n    let kayitBekleniyor: Bool\n'),
     ('P17-T9-taslak-ret-yok', T + "SKTrainModelleri.swift", '        let dAtr: Double\n        let ret: SKTrainKabulRetReddi?\n', '        let dAtr: Double\n        var ret: SKTrainKabulRetReddi? { nil }\n'),
+    # X59 (Server 0b407d15): tur karnesi `sureSatiri` — çözüm düşerse P17 probu (SURESI_DOLDU vakası) kırmızı.
+    ('P17-T10-sureSatiri-cozulmez', T + "SKTrainModelleri.swift", '        sureSatiri = (try? c.decodeIfPresent(SKHamJSON.self, forKey: .sureSatiri)).flatMap { $0 }.flatMap(SKCumleSatiri.init)\n', '        sureSatiri = nil\n'),
     ('P17-T9-ret-ziyaret-eksik', T + "SKTrainModelleri.swift", '{ [.MAXZ, .FIYATI_KAPSIYOR, .FIYATA_YAKIN, .TUR_DOLU, .ZIYARET_YOK] }', '{ [.MAXZ, .FIYATI_KAPSIYOR, .FIYATA_YAKIN, .TUR_DOLU] }'),
     ('P17-T9-kilit-neden-sira', T + "SKTrainModelleri.swift", '    case MAXZ, TUR_DOLU, HAZIR_DEGIL, OFFLINE\n', '    case TUR_DOLU, MAXZ, HAZIR_DEGIL, OFFLINE\n'),
     ('P17-T10-fitil-zorunlu', T + "SKTrainModelleri.swift", '    let fitil: Double?\n', '    let fitil: Double\n'),

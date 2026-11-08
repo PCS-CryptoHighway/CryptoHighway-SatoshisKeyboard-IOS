@@ -537,9 +537,10 @@ extension SKTrainGrafikSunum {
         // P16 `itki` iskeleti (I-P16a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P16a getirince karar orada.
         case .itki:
             return nil
-        // P17 `kabul-ret` iskeleti (I-P17a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P17a getirince karar orada.
+        // P17 `kabul-ret` (I-P17a): çizim grafiği dersin `IV`si (1sa; 4SA segmenti yalnız bakış). Turun kayıt aralığı Server'da
+        // `1m` (yol) — şeride yazılırsa T4'ün P02 «1M» hatası doğar; şerit grafiğin aralığını yazar.
         case .kabulRet:
-            return nil
+            return aralik(sabitler)
         // P18 `akis` iskeleti (I-P18a-0): grafik yok → şerit turun aralığını yazar; grafiği I-P18a getirince karar orada.
         case .akis:
             return nil

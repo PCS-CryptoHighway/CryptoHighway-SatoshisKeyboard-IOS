@@ -301,7 +301,6 @@ ISKELET_KALIPLAR = {
     "SKKalipRejim.swift": "I-P09a",
     "SKKalipIkili.swift": "I-P10a",
     "SKKalipSikisma.swift": "I-P15a",
-    "SKKalipKabulRet.swift": "I-P17a",
 }
 # R4 dışı — dolmuş kalıbın KALICI ders kapısı (iskelet yer tutucu değil; biçimi T7c çiviler).
 KAPI_ISKELETI = {
@@ -1349,7 +1348,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("puanlama closes / K sabiti", 'let n = z.closes, let k = baglam.ders.sabitler["K"]?.deger.sayi' in bol),
         ("ret details.neden → p04.ret", 'ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:))' in servis_k
             and all(f'case .bolgeReddi(.{n}, _): return ("sk.train.p04.ret.{n}"' in servis_k for n in ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI"))
-            and 'ders.sabitler["MINGAP"]?.deger.sayi' in servis_k and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
+            and 'return .bolgeReddi(neden: .FIYATA_YAKIN, esik: ders.sabitler["MINGAP"]?.deger.sayi)' in servis_k
+            and "SKTrainHatasi.sinifla(error).dersle(ders)" in oyn),
         ("400 rengi her yerde kararReddi", all("== .gecersizKarar ?" not in k for k in kodlar.values()) and "if h.kararReddi {" in oyn),
         ("okuma hatasında sebep + yeniden sor", "if baglam.okumaHatasi == nil, acikBolgeler" in bol),
         ("sefer değişince yerel durum düşer", re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*cizimHatasi = nil[^}]*gonderilen = nil", bol)),

@@ -2977,9 +2977,12 @@ struct SKTrainKabulRetTurKarnesi: Decodable, Equatable {
     let cumle: [SKCumleSatiri]?
     /// Server `z.null()`: her zaman `nil`.
     let puan: SKHamJSON?
+    /// X59 (P04 · P09 · P10 emsali): yalnız SURESI_DOLDU seferde `train:p17.sure.kapandi` (p1 bölge · p2 gün) — o zaman `cumle` nil.
+    /// ACIK / BITTI turunda alan yok → `nil`. Bozuk satır yarım çözülmez → `nil`.
+    let sureSatiri: SKCumleSatiri?
 
     private enum CodingKeys: String, CodingKey {
-        case okunan, ulasti, dogru, retDondu, kabulDonmedi, kilitAtrOrt, void, cumle, puan
+        case okunan, ulasti, dogru, retDondu, kabulDonmedi, kilitAtrOrt, void, cumle, puan, sureSatiri
     }
 
     init(from decoder: Decoder) throws {
@@ -2993,6 +2996,7 @@ struct SKTrainKabulRetTurKarnesi: Decodable, Equatable {
         void = try c.decode(VoidSatiri.self, forKey: .void)
         cumle = skP17Cumle(try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle))
         puan = nil
+        sureSatiri = (try? c.decodeIfPresent(SKHamJSON.self, forKey: .sureSatiri)).flatMap { $0 }.flatMap(SKCumleSatiri.init)
     }
 
     init?(_ h: SKHamJSON?) {

@@ -135,6 +135,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // I-P17a — `-sk_p17_vitrin`: P17 ekranının on bir ara hâli + ders kartı (ders `denetimli`, 72 sa bölge canlıda tetiklenemez;
+        // aynı yalıtım, fikstür Server şemalarıyla doğrulanmış, ağ yalnız grafiğin canlı mumu).
+        if SKP17Vitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP17Vitrini())
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P14a — `-sk_p14_375`: P14 kare 2 görsel kabul + 375 pt sığma ölçümü (aynı yalıtım; fikstür Server'ın gerçek cevabı).
         if SKP14GenislikOlcumu.acik {
             _ = LanguageManager.shared

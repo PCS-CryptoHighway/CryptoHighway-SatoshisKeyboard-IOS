@@ -106,6 +106,9 @@ SIRALAR = [
     # I-P16a (P16-PLAN §3 ders 13 · 535-a T): dört yol alt alta tam genişlik, ikonsuz; TR «GERİ TEST, DEVAM» / «DİNLENME, DEVAM».
     ("SK/Train/Kalip/SKKalipItki.swift", "P16 çağrı", 1, 8, 12, False,
      ["sk.train.p16.yol.DOGRUDAN", "sk.train.p16.yol.GERI_TEST", "sk.train.p16.yol.DINLENME", "sk.train.p16.yol.BASARISIZ"]),
+    # I-P17a (P17-PLAN §3 kabul I-P17a · 535-a T): taslak kartı KABUL · RET · YENİDEN alt alta tam genişlik, ikonsuz; 375 pt EN+TR.
+    ("SK/Train/Kalip/SKKalipKabulRet.swift", "P17 taslak", 1, 8, 12, False,
+     ["sk.train.p17.okuma.KABUL", "sk.train.p17.okuma.RET", "sk.train.p17.yeniden"]),
     ("SK/Train/Kalip/SKKalipTpSlTur.swift", "P05 işaret", 2, 8, 12, True, ["sk.m3.piyasa.bilet.longAc", "sk.m3.piyasa.bilet.shortAc"]),
     ("SK/Train/Kalip/SKKalipTpSlTur.swift", "P05 işaret", 2, 8, 12, False, ["common.skip"]),
     # Brif 547: P01 tuşu `SKP01Tusu` (SKP01Parcalari) — metin hâlleri; en uzun örnek sayılarla (tur 10 · 1:48:58 ·
@@ -285,7 +288,7 @@ def bolge(yasa: dict[str, list[str]]) -> None:
 
 # ── A ────────────────────────────────────────────────────────────────────────────────────────────
 KARAR_TUSLARI = ('"sk.m3.piyasa.bilet.longAc"', '"common.skip"', '"sk.train.p03.gir"', '"sk.train.p03.bekle"', '"sk.train.p03.gec"',
-                 '"sk.train.p16.yol.')
+                 '"sk.train.p16.yol.', '"sk.train.p17.okuma.', '"sk.train.p17.yeniden"')
 ESLEME = ("case .karar: SFXManager.shared.playEnhanced(ActionSound.action, haptic: .light)",
           "case .islemAcildi: SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .medium)")
 
@@ -326,7 +329,7 @@ def ses(yasa: dict[str, list[str]]) -> None:
             or "SFXManager.shared.haptic(.medium)\n" in tus.replace("if haptik { SFXManager.shared.haptic(.medium) }", ""):
         yasa["A"].append("SKAksiyonTusu basış haptiği parametreye bağlı değil")
     karar_tusu = 0
-    for f in ("SKKalipTpSlTur.swift", "SKKalipCagri.swift", "SKKalipSinyal.swift", "SKKalipItki.swift"):
+    for f in ("SKKalipTpSlTur.swift", "SKKalipCagri.swift", "SKKalipSinyal.swift", "SKKalipItki.swift", "SKKalipKabulRet.swift"):
         t = yorumsuz(oku(KALIP / f, yasa))
         for m in re.finditer(r"SKAksiyonTusu\(", t):
             cagri = dengeli(t, m.end() - 1)
@@ -349,7 +352,9 @@ def ses(yasa: dict[str, list[str]]) -> None:
     if "let tur = try await SKTrainServisi.ortak.turAc(" not in ta \
             or not any(b in ta for b in ("kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)",
                                          # I-P18b: P18 okuma seçimi de tahmin kilidi; kendiliğinden kart sessiz (`akisKarti`)
-                                         "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .akis)")):
+                                         "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .akis)",
+                                         # I-P17a: P17 bölge kilidi de aynı ses profili
+                                         "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis)")):
         yasa["A"].append("turAc kabul sesi cevabın turuna / P04 kilidine bağlı değil")
     if "let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0" not in kv \
             or "let tur = try await SKTrainServisi.ortak.karar(" not in kv or "kabulSesi(oncekiDolum: once, tur, bolgeKilidi: ders?.kart.kalip == .itki)" not in kv:
