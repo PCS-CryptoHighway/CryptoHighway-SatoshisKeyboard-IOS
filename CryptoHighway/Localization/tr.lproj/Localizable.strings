@@ -293,7 +293,7 @@
 "errors.refinement.sacrificeTypeMismatch" = "Feda, hedefle aynı eşya tipinde olmalı.";
 "errors.refinement.sacrificeSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
 "errors.refinement.sacrificeLevelInvalid" = "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.";
-"errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard reforge (+0 → +9) için çalışır.";
+"errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard Reforge (+0 → +9) için çalışır.";
 "errors.refinement.copyScrollInsufficient" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
 "errors.refinement.insufficientItem" = "Reforge için yeterli eşya yok.";
@@ -1844,7 +1844,7 @@
 "purchase.owned.body" = "Bu paket hesabında kayıtlı — ücret alınmadı.";
 "purchase.reversed.title" = "Bu satın alma iade edildi";
 "purchase.reversed.body" = "Ücret geri verildi ve içerik geri alındı. Şu an hiçbir şey teslim edilmedi.";
-"purchase.starter.blurb" = "İlk reforge erzağı. Tek seferlik.";
+"purchase.starter.blurb" = "İlk Reforge erzağı. Tek seferlik.";
 "merchant.field.priceGold" = "Fiyat (GOLD)";
 "merchant.field.quantity" = "Adet";
 "merchant.field.totalGold" = "Toplam (GOLD)";
@@ -2455,7 +2455,7 @@
 "forge.err.sacType" = "Feda, hedefle aynı eşya tipinde olmalı.";
 "forge.err.sacSameStack" = "Reforge ettiğin yığının kendisini feda edemezsin.";
 "forge.err.sacLevel" = "Feda seviyesi uymuyor — kademe tabanı ya da aynı seviye bir eşya seç.";
-"forge.err.copyScope" = "Copy Scroll yalnızca Standard reforge'da çalışır (+0 ile +9 arası).";
+"forge.err.copyScope" = "Copy Scroll yalnızca Standard Reforge'da çalışır (+0 ile +9 arası).";
 "forge.err.copyOut" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
 "forge.err.boostOut" = "Boost Scroll yetmiyor — boost sayısını düşür.";
 "forge.err.quantity" = "Reforge için eşya adedi yetersiz.";
