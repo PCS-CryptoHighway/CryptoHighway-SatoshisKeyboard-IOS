@@ -40,7 +40,7 @@ struct ReaderFigure: View {
     /// Default .zero → önceki çizim BİT-FOR-BİT (mevcut bozulmaz — K29).
     var gaze: CGVector = .zero
     /// K38 — YUVADAN ÇIKMA izni: doğru açıda göz kuyudan DIŞARI taşar
-    /// ("uzay zihin" tribi). Omegatsu'da ReaderPresence false geçer —
+    /// (evrenin ötesine taşan göz imgesi). Omegatsu'da ReaderPresence false geçer —
     /// göz yerine girer (emir aynen). Default true.
     var eyeFree: Bool = true
     /// X60-E (C16) — kapüşon TEPESİNİN tuvaldeki y'si. Verilirse figür bu çizgiden
