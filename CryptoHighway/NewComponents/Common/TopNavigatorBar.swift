@@ -23,6 +23,10 @@ struct TopNavigatorBar: View {
     @State private var nowTick: Date = Date()
     /// triggerSync'in leaf dot'a pulse sinyali (rawCombo pulse'ı leaf'in kendi işi).
     @State private var syncToken: Int = 0
+    /// X60-C (C2) — para bloğunun alt kenarı ve başlık satırının üstü (adlı koordinat alanında).
+    @State private var paraAlti: CGFloat = 0
+    @State private var baslikUstu: CGFloat = 0
+    private static let olcuAlani = "topNavigatorBar.x60c"
 
     /// Auto-refresh 15s — drift'i engeller.
     private let refreshTimer = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
@@ -62,7 +66,10 @@ struct TopNavigatorBar: View {
             }
             .padding(.trailing, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
+            // X60-C (C2) — para bloğunun alt kenarı (kapsül dahil); başlık satırı buna göre yer tutar.
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.olcuAlani)).maxY } action: { paraAlti = $0 }
         }
+        .coordinateSpace(.named(Self.olcuAlani))
         .onAppear {
             triggerSync()
         }
@@ -96,6 +103,7 @@ struct TopNavigatorBar: View {
             // tekrar en üste al, bazı sayfalarda cut oluyor, muhteşem görünüm".
             // Page title sol-üst, sayfa-aware. Status bar altında nefes alacak
             // padding (.top 12), font 18pt mono caps (kompakt + brand-aligned).
+            Group {
             if !router.pageTitle.isEmpty {
                 PageTitleView(title: router.pageTitle)
             } else {
@@ -111,6 +119,13 @@ struct TopNavigatorBar: View {
                     .frame(height: normalizeHeight(30))
                     .allowsHitTesting(false)
             }
+            }
+            // X60-C (547 çapraz C2): düşük-Gold kapsülü para bloğunu uzatınca blok durum kartının
+            // üst kenarına biniyordu (SE). Başlık satırı en az para bloğunun alt kenarına kadar yer
+            // tutar; kapsül yokken satır zaten daha uzunsa hiçbir şey oynamaz. Ölçüler ZStack'in adlı
+            // alanında ve döngüsüz: satırın üstü kendi boyuna, para bloğu bu içeriğe bağlı değil.
+            .frame(maxWidth: .infinity, minHeight: max(0, paraAlti - baslikUstu), alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.olcuAlani)).minY } action: { baslikUstu = $0 }
 
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 // Live sync header strip — Plan §59: online count başa
