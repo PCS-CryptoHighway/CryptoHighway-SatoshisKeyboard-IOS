@@ -626,13 +626,12 @@ struct LFAPlayView: View {
                 // + canlılık noktasını + tur tekrar düğmesini taşır. İtilen
                 // LFAPlayView (çekmece › LFA) bayrağı almaz, başlığıyla gelir.
                 if !skKabukIcinde {
-                    HeaderView(showsCounts: false, avatarUrl: authVM.user?.avatarUrl ?? "")
+                    // X60-548c — ⓘ artık HeaderView'in KENDİ yuvasında (547 B1):
+                    // bindirme bandı daraltmıyor, ⓘ seri diliminin/chevron'un
+                    // üstüne biniyordu. Pro/Terminal/Streak/Forge ile aynı yol.
+                    HeaderView(showsCounts: false, avatarUrl: authVM.user?.avatarUrl ?? "", replay: .lfaPlay)
                         // ↑ R0 MUTE: LFA zinciri bir PERFORMANS penceresidir (P1).
                         // Online rakamı burada bir karar üretmez, yalnız göz kırpar.
-                        .overlay(alignment: .trailing) {
-                            CoachmarkReplayButton(screen: .lfaPlay)
-                                .padding(.trailing, normalizeWidth(12))
-                        }
                 }
 
                 // Sticky LFA mode select header.
