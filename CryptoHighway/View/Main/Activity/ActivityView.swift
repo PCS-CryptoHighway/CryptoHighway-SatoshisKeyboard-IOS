@@ -243,7 +243,7 @@ struct ActivityView: View {
                                     .rdlYazi(.dugme)
                             }
                             .foregroundStyle(Color.rdlVurgu)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

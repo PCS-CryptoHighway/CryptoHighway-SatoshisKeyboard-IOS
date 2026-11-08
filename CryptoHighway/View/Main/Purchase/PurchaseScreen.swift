@@ -529,9 +529,9 @@ struct PurchaseScreen: View {
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
                         .foregroundStyle(selectedTab == tab ? Color.brandCyan : Color.rdlMetin.opacity(0.4))
-                        // X60-F C9: segment rolü tek ölçü — dilim 40 + kap payı 2×2 = 44 pt
-                        // (Pro `DoctrineSegmentedControl` ile aynı; Ayarlar kabuk seçicisi de bu rol).
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        // X60-F C9 → F2: segment rolü tek ölçü — dilim dokunma tabanı (44) + kap payı
+                        // 2×2 = `RDLOlcu.seritBoyu` (48); Pro `DoctrineSegmentedControl` ile aynı (X60-C).
+                        .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
                         .contentShape(Rectangle())
                         .background {
                             if selectedTab == tab {
@@ -559,7 +559,7 @@ struct PurchaseScreen: View {
                 }
             }
         }
-        .padding(2)
+        .padding(RDLOlcu.seritKapPayi)
         .background(
             Capsule().fill(.white.opacity(0.06))
         )
@@ -1119,7 +1119,7 @@ private struct SubscriptionsContent: View {
                 }
                 .frame(maxWidth: .infinity)
                 // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(.brand.opacity(0.3), lineWidth: 1)
@@ -1394,7 +1394,7 @@ private struct SubscriptionTierCard: View {
                     .foregroundStyle(isActive ? tierColor : Color.inkOnGold)
                     .frame(maxWidth: .infinity)
                     // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                    .frame(minHeight: 44)
+                    .frame(minHeight: RDLOlcu.dokunmaTabani)
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(isActive ? tierColor.opacity(0.15) : tierColor)
@@ -2234,7 +2234,7 @@ private struct GoldTierRow: View {
                 .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
                 // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
                         // ALTIN YASASI (2026-09-08) — GEREK-2816: satın-alma
@@ -2516,7 +2516,7 @@ private struct PacksContent: View {
                         .foregroundStyle(Color.rdlVurguUstu)
                         .frame(maxWidth: .infinity)
                         // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                        .frame(minHeight: 44)
+                        .frame(minHeight: RDLOlcu.dokunmaTabani)
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(Color.brandAmber)
@@ -2596,7 +2596,7 @@ private struct PacksContent: View {
                 }
                 .frame(maxWidth: .infinity)
                 // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt).
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(.brand.opacity(0.3), lineWidth: 1)
@@ -2721,7 +2721,7 @@ private struct PacksContent: View {
                             .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
                             // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                            .frame(minHeight: 44)
+                            .frame(minHeight: RDLOlcu.dokunmaTabani)
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(
@@ -2855,7 +2855,7 @@ private struct PacksContent: View {
                 .foregroundStyle(packOwned ? Color.brandCyan : Color.rdlVurguUstu)
                 .frame(maxWidth: .infinity)
                 // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(packOwned ? Color.brandCyan.opacity(0.12) : Color.brandAmber)

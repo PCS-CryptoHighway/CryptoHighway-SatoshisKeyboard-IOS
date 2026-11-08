@@ -134,7 +134,7 @@ struct UpgradeBadge: View {
                     .foregroundStyle(worn == nil ? Color.inkOnAccent : Color.inkOnGold)
                     .padding(.horizontal, normalizeWidth(12))
                     // X60-F C7: birincil eylem ≥ 44 pt (RDLTus birincil ile aynı taban; doktrin aksanı korunur).
-                    .frame(minHeight: 44)
+                    .frame(minHeight: RDLOlcu.dokunmaTabani)
                     .background(worn?.accent ?? Color.brandCyan)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }
@@ -177,7 +177,7 @@ struct UpgradeBadge: View {
                     //   kapatma tuşu aynı reçeteyle düzeltildi — *"görsel ölçü
                     //   DEĞİŞMEDİ, yalnız dokunulabilir alan büyüdü. Kapatma
                     //   tuşu parmağın en çok ıskaladığı yerdir."*
-                    .frame(width: 44, height: 44)
+                    .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                     .contentShape(Circle())
             }
             .offset(x: normalize(16), y: -normalize(12))

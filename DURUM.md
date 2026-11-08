@@ -1,3 +1,9 @@
+## 2026-11-09 · iOS X60-F2 — 550 sahasındaki elle 44'ler `RDLOlcu.dokunmaTabani`'na · dal `sk-x60f3-550` (sk 701d0dac) · orkestra 938ef051 · **push yok**
+
+- **Belirtece bağlanan 12 yer:** Purchase 7 satın alma/restore düğmesi · ProfileItem satırı · UpgradeBadge CTA + × kutusu · ProfileHeader dişli kutusu · Activity «hepsini gör» satırı. Purchase sekme şeridi X60-C segment kuralına geçti: dilim `dokunmaTabani` + kap payı `seritKapPayi` = `seritBoyu` 48 (önce 40 + 2 = 44). `normalize(44)` olanlar simge boyu, dokunma hedefi değil — dokunulmadı.
+- **`tools/feel/hedef_alani_guard.py`:** ezen frame `RDLOlcu.dokunmaTabani` ile yazılınca nöbet sayıyı göremiyordu (19 → 20, dişli ve × «şüpheli» düştü). Değer `RDLOlcu.swift` tanımından okunur, okunamazsa ezen sayılmaz. Ters sınav: belirteç 40 → 🔴 20 > 19; 44 → ✅ 19.
+- **Kanıt:** Debug **BUILD SUCCEEDED** · **✅ 550 NÖBET, KIRMIZI YOK** · ad taraması 0. Kare alınmadı (görsel fark yalnız Purchase sekme şeridi +4 pt).
+
 ## 2026-11-09 · iOS X60-F — 547 çapraz defteri, 550 sahası (Activity · Profil · Ayarlar · Purchase) · dal `sk-x60f2-550` (sk c4066cb1) · orkestra 938ef051 · **push yok**
 
 - **3a2a4a9e:** C1 Purchase'taki 12 yarı saydam kartın altına opak taban (mevcut malzeme `rdlDerinlik.opacity(0.97)`, `kap_zemini` 130 = taban) · C3/C5 Profil satırı `minHeight 44`, rozet sabit çerçeve, köşe `RDLOlcu.kartKosesi` · C7 Ayarlar Yükselt ≥ 44 · C8 Purchase'ın 7 satın alma/restore düğmesi tek `minHeight 44` · C9 sekme dilimi 40 + 2×2 = 44 · C10 eyebrow `buyukHarf(.dil)` (yeni TR baytı yok) · C17 sade Classic'te Activity ⓘ Dōjō başlığının satırında (firstTextBaseline overlay), boş bant kapandı.

@@ -58,7 +58,7 @@ struct ProfileHeader: View {
                         .foregroundStyle(Color.rdlMetin)
                         // X60-550: dokunma alanı 24 pt'ydi (HIG alt sınırı
                         // 44). Simge aynı boyda; yalnız vurulabilir alan büyür.
-                        .frame(width: 44, height: 44)
+                        .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

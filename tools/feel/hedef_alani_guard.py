@@ -51,6 +51,23 @@ ICERIK = re.compile(r"^\s*(Image|Text)\s*\(")
 PADDING = re.compile(
     r"\.padding\(\s*(?:\.\w+\s*,\s*)?(?:normalize\w*\()?\s*(\d+(?:\.\d+)?)")
 ESIK = 44.0
+# X60-F2: dokunma kutusu belirteçle de yazılır (`RDLOlcu.dokunmaTabani`). Değer
+# tahmin edilmez, tanımından okunur; okunamazsa belirteç ezen frame SAYILMAZ
+# (şüpheli olarak kalır — sessiz yeşil yok).
+_OLCU = KAYNAK / "Extensions&Enums" / "RDLOlcu.swift"
+_m = re.search(r"static let dokunmaTabani:\s*CGFloat\s*=\s*(\d+(?:\.\d+)?)",
+               _OLCU.read_text(encoding="utf-8")) if _OLCU.exists() else None
+DOKUNMA_TABANI = float(_m.group(1)) if _m else None
+FRAME_TABAN = re.compile(
+    r"\.frame\(\s*width:\s*RDLOlcu\.dokunmaTabani\s*,\s*height:\s*RDLOlcu\.dokunmaTabani\s*\)")
+
+
+def ezen_frame_mi(satir: str) -> bool:
+    mm = FRAME.search(satir)
+    if mm:
+        return float(mm.group(1)) >= ESIK and float(mm.group(2)) >= ESIK
+    return (DOKUNMA_TABANI is not None and DOKUNMA_TABANI >= ESIK
+            and FRAME_TABAN.search(satir) is not None)
 
 
 def tara():
@@ -83,9 +100,7 @@ def tara():
                     continue
                 ezildi = False
                 for k in range(i + 1, min(len(satirlar), i + 7)):
-                    mm = FRAME.search(satirlar[k])
-                    if mm and float(mm.group(1)) >= ESIK \
-                            and float(mm.group(2)) >= ESIK:
+                    if ezen_frame_mi(satirlar[k]):
                         ezildi = True
                         break
                 if ezildi:

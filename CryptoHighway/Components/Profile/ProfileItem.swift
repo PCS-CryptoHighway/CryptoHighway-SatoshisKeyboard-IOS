@@ -125,7 +125,7 @@ struct ProfileItem: View {
         .padding(.horizontal, normalizeWidth(24))
         .padding(.vertical, normalizeHeight(6))
         // X60-F C3: bütün satırlar aynı yükseklikte ve dokunma alanı ≥ 44 pt.
-        .frame(minHeight: 44)
+        .frame(minHeight: RDLOlcu.dokunmaTabani)
         .contentShape(Rectangle())
         .onTapGesture {
             // B · KÖPRÜ — Profil satırlarının ORTAK affordance'ı. Buraya konması
