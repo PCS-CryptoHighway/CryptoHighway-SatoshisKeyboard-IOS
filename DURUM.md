@@ -1,3 +1,13 @@
+## 2026-11-08 · iOS sk-x64-549 — X64 yarın ödülü sunucudan (KARAR 61) · X65 kervan arama i18n · X60-D çapraz 6–8 · dal `sk-x64-549` (sk f7d910ac üstü) · Server 541 `sk-x64` 21a34f0b
+
+- **X64:** `SignalProgress.nextDailyStreakReward {streak, p1x, when, restart}` (opsiyonel). `StreakHubView.tomorrowRewardPreview` tutarı `p1x`'ten, etiketi `restart`/`when`'den okur; istemcideki `(seri+1)×1000` ve «kırıksa 1» türetmesi kalktı. Alan yoksa satır yerinde kalır, tutar «—» (etiket o durumda yalnız fazdan). Uygunluk hâlâ `dailyRewardEligible`.
+- **Yeni TR:** `streak.reward.today` «Bugünkü zincir: » (`8e09c18a0eff`) · EN "Today's chain: " · `tools/i18n/x64_onaysiz_tr.txt` → **Onay 258 bekliyor** (a7c298eb'ye karşı).
+- **X65:** kervan araması `TextField(AppLocale.t("Search..."))` — mevcut satır (EN «Search...» / TR «Ara…»), yeni TR yok. Çıplak `TextField("Search...")` strings_doctor C10'u 0 → 1 yapıyordu; `AppLocale.t` ile C10 0, C4 584 (taban).
+- **X60-D (548 çapraz #6–8):** `TerminalCashCard` baş dolgusu 16 → 12 (kardeş kartla aynı hizada) · Streak protokol ⓘ → `RDLInfoButton` (tek reçete, 44 pt; sahada başka elle çizilmiş ⓘ yok) · düşüş çubuğu izi `rdlMetin 0.08`, değer 0 ise dolgu çizilmez. Mandallar: hedef_alani 20 → 19, dinamik_tip 2082 → 2081.
+- **Kanıt:** Debug BUILD SUCCEEDED · tam nöbet 550 (Server-541-x64) → yalnız iki iyileşme mandalı kırmızıydı, kilitlendi (3c0ce82c); strings_doctor --strict yeşil · kareler `X60-549-kare/d-sonra/` (L + SE, EN + TR: terminal, streak, streak-drop, x65-magaza); önce kareleri `X60-capraz-548-kare/`.
+- **Ölçülemedi:** X64 tutarının ekranda görünmesi (yerel API 541 alanını henüz taşımıyor; test hesabı `dailyRewardEligible=false` → «bekliyor» satırı) · açık arama kutusu karesi (sim dokunma izni gelmedi).
+- Push yok; iniş orkestranın.
+
 ## 2026-11-08 · iOS sk-x63 — X63 iOS eşi: cümle değeri `etiket` + `onEtiket` · P18 VOID offline kendi satırı · zil satırları aynada · dal `sk-x63` (sk a904a8dd üstü) · Server `sk-x63` 6be8c43f (Onay 255 mühürlü) · orkestra 938ef051 · **push yok**
 
 - **Biçim** (`SKKarne.swift` › `SKCumleBicimi`, CUMLE-BICIM saf blok): yeni tür `etiket` = `train:` i18n anahtarı → oyuncunun dilindeki ad (`SKCumleSatiri.etiketAdi`: `train:` → `sk.train.*`, katalogda yoksa nil). `onEtiket` (model `SKCumleSatiri.Deger` okur) → «ad + boşluk + [sınır] + değer». Çözülmeyen ad (değer ya da ön ad) ham anahtar basmaz, hücre «—». Server `zil.metni.ts › degerMetni` eşi.
