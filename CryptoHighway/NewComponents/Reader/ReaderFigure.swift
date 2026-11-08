@@ -43,6 +43,10 @@ struct ReaderFigure: View {
     /// ("uzay zihin" tribi). Omegatsu'da ReaderPresence false geçer —
     /// göz yerine girer (emir aynen). Default true.
     var eyeFree: Bool = true
+    /// X60-E (C16) — kapüşon TEPESİNİN tuvaldeki y'si. Verilirse figür bu çizgiden
+    /// başlar (LFA: lentonun alt çizgisinin altı; başlık bandına girmez). `nil` →
+    /// özgün oran (`sh * 0.12`), öteki yüzeyler bit-for-bit aynı.
+    var ustY: CGFloat? = nil
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
@@ -121,7 +125,8 @@ struct ReaderFigure: View {
         let w = min(sw * 0.52, sh * 0.48)   // figür genişliği (eski oran)
         let h = w * 1.077                    // eski frame oranı (0.56/0.52)
         let ox = (sw - w) / 2
-        let oy = sh * 0.12
+        // X60-E (C16): tepe noktası (h * 0.14) verilen çizgiye oturur; yoksa özgün oran.
+        let oy = ustY.map { max(0, $0 - h * 0.14) } ?? sh * 0.12
         var fig = ctx
         fig.translateBy(x: ox, y: oy)
 

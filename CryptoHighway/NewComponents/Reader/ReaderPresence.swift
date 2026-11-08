@@ -115,6 +115,9 @@ struct ReaderPresence: View {
     /// Reader'ın ekranı soğur"): true iken usta buz tonuna çekilir ve
     /// varlığı kısılır — yeni gün tamamlanana dek. Default false.
     var cold: Bool = false
+    /// X60-E (C16) — kapüşon tepesinin tuvaldeki y'si (`nil` → özgün oran). Verilince
+    /// faz ölçeği bu noktadan büyür: yaklaşan usta lentoya doğru UZAMAZ.
+    var ustY: CGFloat? = nil
 
     private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
 
@@ -174,11 +177,13 @@ struct ReaderPresence: View {
                     // K42 — SEANS DİSİPLİNİ (yönetmen: "LFA'da hâlâ dışarı
                     // çıkıyor — olmamış"): figürün gözü seans yüzeylerinde
                     // DAİMA kuyu içindedir (eski milimetrik hal). Sabit false.
-                    eyeFree: false)
+                    eyeFree: false,
+                    ustY: ustY)
                     // K39 — EKRAN-BOYU TUVAL: figür kendi içinde üst-merkez
                     // sabit boyda çizilir; gözün gezinme alanı TAM ekran.
                     .frame(width: w, height: h)
-                    .scaleEffect(presence.scale, anchor: .top)
+                    // X60-E (C16): tepe verilmişse ölçek ORADAN (tepe sabit kalır).
+                    .scaleEffect(presence.scale, anchor: ustY.map { UnitPoint(x: 0.5, y: h > 0 ? $0 / h : 0) } ?? .top)
                     .opacity(presence.opacity * (cold ? 0.7 : 1))
                     .offset(y: presence.lift)
                     // K30 — figür paralaksı SÖKÜLDÜ (yönetmen: "sadece gözünü

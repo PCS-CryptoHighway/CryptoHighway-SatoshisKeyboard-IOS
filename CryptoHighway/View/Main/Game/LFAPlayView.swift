@@ -16,6 +16,8 @@ struct LFAPlayView: View {
     /// X60-548 — hero karesinin ekran merkezi (pt). Amblem halkaları bu merkezde
     /// döner: halka · ışık halesi · sayı TEK merkez (cihaz boyundan bağımsız).
     @State private var heroMerkezY: CGFloat? = nil
+    /// X60-E (C16) — lentonun alt çizgisi (ekran koordinatı); K28 ustası buradan asılır.
+    @State private var lentoAltY: CGFloat? = nil
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -203,8 +205,22 @@ struct LFAPlayView: View {
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
             .lineLimit(1)
             .minimumScaleFactor(0.85)
+            // X60-E (C13) — ALT YAZI İÇ BOŞLUĞU (rol: ray alt yazısı): TR «KOMBOYU YAK» hapın iki
+            // kenarına değiyordu (iç boşluk 0). Üç hapın alt yazısı aynı nefesi alır;
+            // metin değişmedi, kutu düzeldi (`rayHapGenislik`).
+            .padding(.horizontal, normalizeWidth(Self.rayAltYaziIcBosluk))
             .allowsHitTesting(false)
     }
+
+    // X60-E (C12/C13) — RAY ÖLÇÜLERİ TEK KAYNAK. Hap 80→94: en uzun alt yazı (TR
+    // «KOMBOYU YAK», 75 pt ) + 2×8 iç boşluk sığar. Ray plakası aynı genişlikte
+    // kalır: aralık 16→8, plaka kenar payı 24→16 (3×94+2×8+2×16 = 330 ≈ eski 320).
+    static let rayHapGenislik: CGFloat = 94
+    static let rayHapAraligi: CGFloat = 8
+    static let rayPlakaKenari: CGFloat = 16
+    static let rayAltYaziIcBosluk: CGFloat = 8
+    /// Üç ray ikonunun ortak kutusu (TAP görselinin özgün 26×26 ölçüsü).
+    static let rayIkonKutusu: CGFloat = 26
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
     /// Pasif hâl kimlik rengini taşır ama okunur: renk METİN rolüne %45 karışır
@@ -524,7 +540,12 @@ struct LFAPlayView: View {
                 readerPresence: true,
                 // X60-548 — amblem hero karesinin merkezinde (V24 arka-duvar
                 // yüksekliği SE'de ve Pro Max'te sayıdan farklı yere düşüyordu).
-                emblemMerkezY: heroMerkezY
+                emblemMerkezY: heroMerkezY,
+                // X60-E (C16 · KARAR 16): resmi CH ve M0'da lentonun altı temiz bir
+                // alan, lento katı bir sınır. Usta silinmez (eksiltme yok); kapüşon
+                // tepesi lento çizgisinin 12 pt altından başlar — faz yaklaşmasındaki
+                // en büyük kalkış (-10 pt) da lentoya değmez.
+                readerUstY: lentoAltY.map { $0 + normalizeHeight(12) }
             )
             .ignoresSafeArea()
 
@@ -645,6 +666,8 @@ struct LFAPlayView: View {
                 // dururken hangisinin ne olduğu bilinemezdi. Overlay deseni
                 // :412-415 ile birebir; chamber DIŞI, gesture eklenmez.
                 LFAModeStickyHeader(currentMode: .core, chrome: .lintel)
+                    // X60-E (C16) — usta bu çizgiden asılır (ölçü; çizime dokunmaz).
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { lentoAltY = $0 }
                     .overlay(alignment: .trailing) {
                         RDLInfoButton(
                             systemName: "text.book.closed",
@@ -1052,12 +1075,6 @@ struct LFAPlayView: View {
 
     private var gameArea: some View {
         VStack(spacing: 0) {
-            // Mind Coach voice — chamber'dan konuşan iç ses. Üst kısımda,
-            // combo'nun üstünde belirir, fade in/out. Idle/active/hard
-            // intensity → typography + color.
-            coachPrompt
-                .padding(.top, normalizeHeight(20))
-
             Spacer()
 
             comboDisplay
@@ -1072,6 +1089,16 @@ struct LFAPlayView: View {
                 .scaleEffect(comboTierPulse)
 
             Spacer()
+        }
+        // Mind Coach voice — chamber'dan konuşan iç ses. Üst kısımda,
+        // combo'nun üstünde belirir, fade in/out. Idle/active/hard
+        // intensity → typography + color.
+        // X60-E (C15 · KARAR 16, M0 `.mantra{position:absolute;top}`): fısıltı
+        // BİNDİRMEDİR — eskiden VStack'te 48 pt yer kaplayıp sayıyı hale
+        // merkezinden aşağı itiyordu. Yeri (üstten 20 pt) ve metni (K4) aynen.
+        .overlay(alignment: .top) {
+            coachPrompt
+                .padding(.top, normalizeHeight(20))
         }
         .overlay(alignment: .top) { omegatsuPhaseStrip }
         .overlay(alignment: .topTrailing) {
@@ -1101,7 +1128,9 @@ struct LFAPlayView: View {
     /// sayıyı silmek göstergeyi bozuk gibi gösterirdi. Idle hâli zaten
     /// opacity 0.25 ile söyleniyor. Denetim bunu yeniden açarsa: REJECTED.
     private var apsReadout: some View {
-        HStack(spacing: normalizeWidth(4)) {
+        // X60-E (C14) — sayı + birim TEK TABAN ÇİZGİSİNDE (gösterge sayı+birim rolü):
+        // ortadan hizalı iken 7 pt «APS» 16 pt rakamın tabanının altına sarkıyordu.
+        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(apsAccent)
@@ -1279,6 +1308,18 @@ struct LFAPlayView: View {
         // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.
         let numeralFont = Font.system(size: normalize(80), weight: .black, design: .monospaced)
 
+        // ══ X60-E (C15) · HALE MERKEZİ (KARAR 16 · M0 `.rings .core`) ════════
+        // M0 taslağında «◇ BEGIN THE WORK ◇» halkaların TAM merkezindeki çekirdekte
+        // durur (`ch-sk-m0.html` `.rings{align-items:center}` + `.core`); fısıltı
+        // `.mantra` üstte BİNDİRMEDİR, akışı itmez. Burada iki itici vardı: koç satırı
+        // (gameArea'da artık bindirme) ve sıfırda boş duran 86 pt sayı kutusunun
+        // ALTINA dizilen etiket — yazı 402 pt'de 68, SE'de 53 pt aşağıdaydı.
+        // Yeni dizilim: YERLEŞİMİ YALNIZ SAYI KUTUSU belirler (hale merkezinde);
+        // boşta etiket kutunun ORTASINA, oyunda kutunun ALTINA bindirilir. Sayı
+        // kutusu iki hâlde de aynı yerde durur → 0→1 anında hero ZIPLAMAZ (ZERO LAW
+        // yer ayırma sözü korunur); etiketin yer değişimi zaten kademe solmasıyla
+        // (`.id(tier)` + transition) olur. Hiçbir öğe silinmedi.
+        let tierSatiri = comboTierSatiri(tier, comboValue: comboValue)
         return VStack(spacing: normalizeHeight(6)) {
             // Kanonik $+5 dili — kalıcı combo sayacı: worn accent + .black monospace
             // + accent glow (cap'li) + 4-dir pixel outline (legibility). Combo
@@ -1337,17 +1378,48 @@ struct LFAPlayView: View {
             // 72pt monospace satır kutusu ≈ 86pt.
             .frame(maxWidth: .infinity, minHeight: normalize(86))
             .animation(.easeInOut(duration: 0.3), value: tier)
-
-            // Earned Nameplate — combo 0 DURAN PLAKA: dönen usta taptan önce kendi
-            // kazanılmış unvanını dōjō'sunda oyulmuş görür ("adım burada"). Self-hides
-            // kuşanmamışsa. Statik, hit-test kapalı — tap zone'a temassız.
-            if comboValue == 0 {
-                IdentityTitleNameplate(earned: wornSetComplete, size: 12)
-                    .opacity(min(1.0, idleSubtitleBreath + 0.15))
-                    .padding(.bottom, normalizeHeight(2))
-                    .transition(.opacity)
+            // X60-E (C15) — BOŞTA: etiket sayı kutusunun (= hale) merkezinde.
+            .overlay {
+                if comboValue == 0 {
+                    tierSatiri
+                        // Earned Nameplate — combo 0 DURAN PLAKA: dönen usta taptan önce kendi
+                        // kazanılmış unvanını dōjō'sunda oyulmuş görür ("adım burada"). Self-hides
+                        // kuşanmamışsa. Statik, hit-test kapalı — tap zone'a temassız.
+                        // Sıra aynen: plaka etiketin ÜSTÜNDE (bindirme; merkezi etiket tutar).
+                        .overlay(alignment: .top) {
+                            IdentityTitleNameplate(earned: wornSetComplete, size: 12)
+                                .opacity(min(1.0, idleSubtitleBreath + 0.15))
+                                .alignmentGuide(.top) { $0[.bottom] + normalizeHeight(8) }
+                                .transition(.opacity)
+                        }
+                }
             }
+            // X60-E (C15) — OYUNDA: etiket + ilk-iz kapsülü sayı kutusunun ALTINDA
+            // (eski VStack aralığı 6 pt); yerleşime girmez, hero yerinde kalır.
+            .overlay(alignment: .bottom) {
+                if comboValue != 0 {
+                    VStack(spacing: normalizeHeight(6)) {
+                        tierSatiri
+                        // K2 L1 — İLK İZ (tier): ilk idle→spark geçişinde TEK KEZ,
+                        // sistemin adı + derinliği (etiket zaten "SPARK" diyor; kapsül
+                        // ismi tekrarlamaz, SİSTEMİ isimlendirir). 2sn, hit-test kapalı.
+                        if showTierNaming {
+                            namingCapsule(AppLocale.t("lfa.name.tier"))
+                                .transition(.opacity)
+                        }
+                    }
+                    .alignmentGuide(.bottom) { $0[.top] - normalizeHeight(6) }
+                }
+            }
+            // Boşta ↔ oyunda yer değişimi kademe solmasıyla aynı süre (yol almaz: yalnız opaklık).
+            .animation(RDLMotion.honest(RDLMotion.settle, travel: false), value: comboValue == 0)
+        }
+    }
 
+    /// X60-E (C15) — kademe etiketi satırı; `comboDisplay`ın iki yerleşiminde (boşta
+    /// merkez, oyunda alt) aynı tek gövde. İçerik ve davranış önceki satırın birebiri.
+    @ViewBuilder
+    private func comboTierSatiri(_ tier: ComboTier, comboValue: Int) -> some View {
             // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern.
             // Renk worn accent ($+5 tek dil); tier bilgisi label METNİNDE (MASSIVE…).
             // K2 L2 — KALICI basamak çipi: "◇ SPARK ◇ 1/10". Merdivenin
@@ -1387,27 +1459,19 @@ struct LFAPlayView: View {
             .id(tier.rawValue)   // force fade on tier change
             .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.05)))
             .animation(.easeInOut(duration: 0.3), value: tier)
-
-            // K2 L1 — İLK İZ (tier): ilk idle→spark geçişinde TEK KEZ,
-            // sistemin adı + derinliği (etiket zaten "SPARK" diyor; kapsül
-            // ismi tekrarlamaz, SİSTEMİ isimlendirir). 2sn, hit-test kapalı.
-            if showTierNaming {
-                namingCapsule(AppLocale.t("lfa.name.tier"))
-                    .transition(.opacity)
-            }
-        }
+            // (K2 L1 ilk-iz kapsülü `comboDisplay`ın oyun bindirmesine taşındı — X60-E.)
     }
 
     // MARK: - Action Buttons
     // Layout: [Ultimate (left)] [Normal (center)] [Onegetsu/Omegatsu (right)]
 
     private var actionButtons: some View {
-        HStack(spacing: normalizeWidth(16)) {
+        HStack(spacing: normalizeWidth(Self.rayHapAraligi)) {
             ultimateButton
             normalButton
             rightButton
         }
-        .padding(.horizontal, normalizeWidth(24))
+        .padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))
         // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
         // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
         // `.display` sahneleme dili tam bunu çözüyor ve LFA'ya hiç uğramamıştı:
@@ -1473,7 +1537,7 @@ struct LFAPlayView: View {
                 Image("cryptohighway2")
                     .resizable()
                     .renderingMode(.template)
-                    .frame(width: normalizeWidth(26), height: normalizeWidth(26))
+                    .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
                 Text(AppLocale.t("etiket.tap"))
                     .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))
@@ -1482,7 +1546,7 @@ struct LFAPlayView: View {
                     .rdlYazi(.eylem)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
-            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)
@@ -1518,6 +1582,9 @@ struct LFAPlayView: View {
             VStack(spacing: normalizeHeight(2)) {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(20), weight: .semibold))
+                    // X60-E (C12) — ORTAK İKON KUTUSU: üç ray düğmesinin ikonu aynı sabit karede
+                    // (TAP görseli 26×26); glif yüksekliği farkı adları kaydırmaz.
+                    .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(
                         lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
                     )
@@ -1532,7 +1599,7 @@ struct LFAPlayView: View {
                                active: lfaStore.canUltimate,
                                tint: lfaStore.canUltimate ? .white : Color.brandAmber)
             }
-            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)
@@ -1598,6 +1665,9 @@ struct LFAPlayView: View {
             VStack(spacing: normalizeHeight(2)) {
                 Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
                     .font(.system(size: normalize(20), weight: .semibold))
+                    // X60-E (C12) — ORTAK İKON KUTUSU: üç ray düğmesinin ikonu aynı sabit karede
+                    // (TAP görseli 26×26); glif yüksekliği farkı adları kaydırmaz.
+                    .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(
                         lfaStore.canOmegatsu ? Color.rdlMetin : Color.brandPurple.opacity(0.45)
                     )
@@ -1631,7 +1701,7 @@ struct LFAPlayView: View {
                     tint: fazGercegi ? .white : Color.brandPurple
                 )
             }
-            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)

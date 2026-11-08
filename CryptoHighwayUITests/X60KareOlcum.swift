@@ -60,7 +60,11 @@ final class X60KareOlcum: XCTestCase {
         let kesik = app.debugDescription.split(separator: "\n")
             .filter { $0.contains("…'") || $0.contains("...'") }.map { String($0.suffix(80)) }
         print("=== X60 \(ad) kesik=\(kesik.count) \(kesik.prefix(8)) ===")
-        for n in 1...4 {
+        // X60-E — `X60_KAYDIRMA=0`: yalnız ilk kare + kesik sayımı. LFA'da kaydırma
+        // bir OYUN HAMLESİDİR (tap+swipe bölgesi) ve canlı hesaba gider; ölçüm
+        // hamle üretmemeli. Varsayılan (değişken yoksa) davranış aynen.
+        let kaydir = ProcessInfo.processInfo.environment["X60_KAYDIRMA"] != "0"
+        for n in 1...4 where kaydir {
             app.swipeUp(velocity: .slow)
             sleep(1)
             kaydet("\(ad)-\(n)")

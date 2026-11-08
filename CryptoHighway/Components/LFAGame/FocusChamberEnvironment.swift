@@ -119,6 +119,10 @@ struct FocusChamberEnvironment: View {
     /// döner. `nil` → eski arka-duvar yüksekliği (h·0,34); Activity/Terminal/
     /// Dōjō çağrıları değişmez.
     var emblemMerkezY: CGFloat? = nil
+    /// X60-E (C16) — K28 ustasının kapüşon tepesi (ekran koordinatı, pt). LFA Play
+    /// lentonun alt çizgisini verir: usta lentodan ASILIR, başlık bandına girmez.
+    /// `nil` → özgün oran (Dōjō evi değişmez).
+    var readerUstY: CGFloat? = nil
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -167,7 +171,8 @@ struct FocusChamberEnvironment: View {
                     ReaderPresence(
                         phase: phase,
                         accent: cfg?.accent ?? .brandCyan,
-                        cold: readerCold)
+                        cold: readerCold,
+                        ustY: readerUstY.map { $0 - tuvalMinY })
                 }
             }
             .frame(width: w, height: h)
