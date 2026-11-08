@@ -73,7 +73,7 @@ private struct RDLTusModifier: ViewModifier {
                 .rdlYazi(.eylem)
                 .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(Capsule().fill(Color.brandCyan))
 
         case .ikincil:
@@ -81,7 +81,7 @@ private struct RDLTusModifier: ViewModifier {
                 .rdlYazi(.eylem)
                 .foregroundStyle(Color.brandCyan)
                 .padding(.horizontal, normalizeWidth(16))
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     Capsule().strokeBorder(Color.brandCyan.opacity(0.55), lineWidth: 1)
                 )
@@ -90,7 +90,7 @@ private struct RDLTusModifier: ViewModifier {
             content
                 .rdlYazi(.eylem)
                 .foregroundStyle(Color.brandMuted)
-                .frame(minHeight: 44)
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
         }
     }
 }

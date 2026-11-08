@@ -122,7 +122,10 @@ struct ScoreHeading: View, Equatable {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity)
+                    // X60-C (547 çapraz C6): efsane ekran ortasındaydı, anlattığı GOLD/$ hapları sağda —
+                    // göz ikisini bağlamıyordu. Hapların sağ kenarıyla aynı hizada (aynı 16 pt pay) biter.
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, normalizeWidth(16))
                     .contentShape(Rectangle())
             }
             .buttonStyle(LFAPressStyle())

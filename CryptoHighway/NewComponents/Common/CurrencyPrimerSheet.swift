@@ -72,15 +72,13 @@ struct CurrencyPrimerSheet: View {
                         dismiss()
                         router.pushLFA()
                     } label: {
+                        // X60-C (547 çapraz C11): iki kapı elle çizilmiş kapsüllerdi (SE'de 28,5 pt) ve
+                        // «Gold Al» başlık çipindeki «GOLD AL» ile aynı eylemi başka yazımla söylüyordu.
+                        // Ortak tuş rolleri: 44 pt taban, `eylem` yazısı (büyük harf) — tek yazım.
                         Text(AppLocale.t("currency.primer.cta.p1x"))
-                            .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(Color.rdlMetin)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(12))
-                            .background(
-                                Capsule().stroke(Color.colorTextDark.opacity(0.25), lineWidth: 1)
-                            )
                             .skTekSatir()
+                            .frame(maxWidth: .infinity)
+                            .rdlTus(.ikincil)
                     }
                     .buttonStyle(LFAPressStyle())
 
@@ -90,12 +88,9 @@ struct CurrencyPrimerSheet: View {
                         router.pushPurchase(tab: .gold)
                     } label: {
                         Text(AppLocale.t("currency.primer.cta.gold"))
-                            .font(.inter(normalize(12), weight: .black))
-                            .foregroundStyle(Color.rdlVurguUstu)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(12))
-                            .background(Capsule().fill(Color.brandCyan))
                             .skTekSatir()
+                            .frame(maxWidth: .infinity)
+                            .rdlTus(.birincil)
                     }
                     .buttonStyle(LFAPressStyle())
                 }
