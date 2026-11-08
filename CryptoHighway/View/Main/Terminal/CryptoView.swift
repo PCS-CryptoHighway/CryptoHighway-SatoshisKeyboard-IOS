@@ -21,6 +21,8 @@ struct CryptoView: View {
     @Environment(\.skTepeye) private var skTepeye
     /// ScrollView'un İLK çocuğu — gerçek tepe (A2).
     static let sayfaTepesi = "pro.sayfaTepesi"
+    /// X60-C #3 — tepe işareti (1 pt) + ScrollView örtük yığın aralığı (8 pt). Ölçüldü, tahmin değil.
+    static let tepeIsaretiPayi: CGFloat = 9
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
     /// Bağlamsal tutorial — ilk Pro girişinde coachmark turu (sim-notice'tan sonra).
@@ -60,6 +62,15 @@ struct CryptoView: View {
     /// korunur (interval/coin dokunuşunda web görünümü sökülmez).
     /// 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y6).
     @State private var proGrafikHazir = false
+    // X60-C (548 çapraz #5) — İLK GÖRÜNÜŞ ÖLÇÜLERİ. SE'de sekme şeridi açılışta yüzen alt barın
+    // altında kalıyordu. Grafik boyu artık sabit değil: "sayfa tepedeyken sekme şeridi alt barın
+    // üstünde biter" kuralından türer. Ölçüler YALNIZ sayfa tepedeyken (dinlenmede) güncellenir:
+    // kaydırırken grafik boyu oynamaz. Hepsi global (pt), Classic'e özgü.
+    @State private var x60Dinlenmede = true
+    @State private var x60GrafikUst: CGFloat = 0
+    @State private var x60GrafikAlt: CGFloat = 0
+    @State private var x60SeritAlt: CGFloat = 0
+    @State private var x60EkranAlt: CGFloat = 0
 
     @State private var attackTriggerID: UUID? = nil
     @State private var attackType: AttackType = .bull
@@ -211,6 +222,19 @@ struct CryptoView: View {
     }
 
 
+    /// X60-C (548 çapraz #5) — Pro grafiğinin boyu. Taban `normalizeHeight(260)` (büyük ekranda
+    /// bugünkü boy). Sayfa tepedeyken sekme şeridinin alt kenarı alt barın üst kenarını (ekran dibi −
+    /// `RDLOlcu.altBarPayi`) aşıyorsa grafik aşan kadar kısalır; alt sınır `normalizeHeight(140)` (SE ~110 pt).
+    /// Hesap döngüsüz: grafiğin üst kenarı ve grafikten şeride kalan pay grafik boyuna bağlı değil.
+    /// SK kabuğunda dokunulmaz (kendi çubuğu var).
+    private var proGrafikYuksekligi: CGFloat {
+        let taban = normalizeHeight(260)
+        guard !skKabukIcinde, x60EkranAlt > 0, x60GrafikAlt > x60GrafikUst, x60SeritAlt > x60GrafikAlt else { return taban }
+        let altPay = x60SeritAlt - x60GrafikAlt
+        let sigan = (x60EkranAlt - RDLOlcu.altBarPayi) - x60GrafikUst - altPay
+        return min(taban, max(normalizeHeight(140), sigan.rounded(.down)))
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             // The Heater — Pro zemini artık YAŞAYAN bir trading dünyası: açık
@@ -226,6 +250,12 @@ struct CryptoView: View {
             FocusChamberEnvironment(phase: heaterPhase)
                 .ignoresSafeArea()
             #endif
+            // X60-C #5 — ekranın ALT KENARI (global): görünümün alt kenarı + alt güvenli alan.
+            // `ignoresSafeArea` bu ZStack'te ölçü kabını büyütmedi (402 pt'de ölçüldü: 62 + 34 pt eksik);
+            // kenar + pay her iki durumda da ekranın dibidir. Alt barın üst kenarı = dip − `altBarPayi`.
+            Color.clear
+                .allowsHitTesting(false)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY + $0.safeAreaInsets.bottom } action: { x60EkranAlt = $0 }
 
         VStack(spacing: 0) {
 
@@ -263,6 +293,12 @@ struct CryptoView: View {
                     if !skKabukIcinde {
                         // X60 · ⓘ başlığın kardeşi (bindirme seri dilimini örtüyordu).
                         HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .pro)
+                            // X60-C (548 çapraz #3): üst şerit Terminal/Streak'ten 9 pt aşağıdaydı, sekme
+                            // değişince zıplıyordu. Sebep ölçüldü (402 pt, GOLD y 257 ↔ 230 px = 9 pt):
+                            // 1 pt tepe işareti + ScrollView'un örtük yığın aralığı 8 pt. İşaret ilk çocuk
+                            // kalır (sekme basışı oraya kayar); başlık bu payı geri alır. Şerit kaydırmayla
+                            // kaymaya devam eder (Reader 2026-09-15 «top navigatör kayınca kaysın»).
+                            .padding(.top, -Self.tepeIsaretiPayi)
                     } else {
                         // SK ekran başı (plan §0.3 KARAR "MARKET OPS · BLOCKCHAIN";
                         // #17 20 px ekran başı kademesi). Classic başlığı
@@ -341,7 +377,11 @@ struct CryptoView: View {
                             )
 
                             proGrafik
-                            .frame(height: normalizeHeight(260))
+                            .frame(height: proGrafikYuksekligi)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { r in
+                                guard x60Dinlenmede else { return }
+                                x60GrafikUst = r.minY; x60GrafikAlt = r.maxY
+                            }
                             // Blok 263 — grafik ilk kuruluş turundan SONRAKİ turda
                             // (`proGrafikHazir`, yukarıdaki not; Ö1 emsali).
                             .onAppear {
@@ -511,6 +551,11 @@ struct CryptoView: View {
                             #endif
                         } header: {
                             CryptoOptions(selectedOption: $selectedOption)
+                                // X60-C #5 — şeridin alt kenarı (dinlenmede; yapışık hâli ölçülmez).
+                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                                    guard x60Dinlenmede else { return }
+                                    x60SeritAlt = y
+                                }
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.top, normalizeHeight(8))
                                 .padding(.bottom, normalizeWidth(8))
@@ -546,6 +591,8 @@ struct CryptoView: View {
                 .refreshable {
                     handleRefresh(isForced: true)
                 }
+                // X60-C #5 — tepede mi? (içerik ofseti + üst pay ≈ 0). Kayarken ölçüler donar.
+                .modifier(X60TepeOkuyucu(tepede: $x60Dinlenmede))
                 .onChange(of: selectedOption) { _, _ in
                     withAnimation {
                         proxy.scrollTo("top", anchor: .top)
@@ -1325,3 +1372,18 @@ private struct K4ProListeSekmesi: View {
     }
 }
 #endif
+
+/// X60-C (548 çapraz #5) — sayfa tepede mi? (`contentOffset + üst pay ≈ 0`). `onScrollGeometryChange`
+/// iOS 18; 17.6'da okuma yok ⇒ `tepede` hep `true` kalır, ölçüler her düzende güncellenir (SKKabuk emsali).
+private struct X60TepeOkuyucu: ViewModifier {
+    @Binding var tepede: Bool
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { abs($0.contentOffset.y + $0.contentInsets.top) < 0.5 } action: { _, yeni in
+                tepede = yeni
+            }
+        } else {
+            content
+        }
+    }
+}

@@ -64,6 +64,20 @@ enum RDLOlcu {
     /// yakası). TEMASIZ ölçü; değer bugünkü 4 (DENETIM-M1B #16: ham sayı
     /// dört yerde yazılıydı, ad doğdu — ekranda hiçbir şey oynamaz).
     static let cipKosesi: CGFloat = 4
+
+    /// Dokunma tabanı — bir parmağın güvenle bastığı en küçük boy (Apple HIG 44 pt).
+    /// TEMASIZ ve ÖLÇEKSİZ: `normalize` ile çarpılmaz; SE'de küçülürse taban olmaktan çıkar.
+    /// X60-C (548 çapraz #1–2): Pro'da Long/Short şeridi SE'de 34 pt, sekme dilimi 40 pt'ydi.
+    static let dokunmaTabani: CGFloat = 44
+
+    /// Sekme şeridinin kap payı (seçili hap ile kabın kenarı arası). ÖLÇEKSİZ.
+    static let seritKapPayi: CGFloat = 2
+
+    /// ŞERİT BOYU — yan yana tuş dizisi taşıyan yatay şeritlerin (aksiyon şeridi ·
+    /// sekme şeridi) ORTAK dış boyu: 44 pt dilim + 2 × kap payı = 48 pt.
+    /// Aksiyon şeridi bu boyu doğrudan alır, sekme şeridi dilim 44 + kap payıyla
+    /// aynı boya varır. İki şerit alt alta durduğunda eşit görünür.
+    static let seritBoyu: CGFloat = dokunmaTabani + 2 * seritKapPayi
     // ⚠ Etkin çip dolgusunun opaklığına (0,10) AD VERİLMEDİ (#16'nın ikinci
     //   yarısı): dolgu kanonla yazılır (`kap_zemini_guard` alfabesi —
     //   `Color.brandCyan.opacity(0.10)`); takma adlı yazım aynı malzemenin

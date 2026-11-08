@@ -66,8 +66,11 @@ struct DoctrineSegmentedControl: View {
                     // X60 (Reader 2026-11-08 · "Long/Short ile altındaki butonlar dengesiz"):
                     // şerit sola yapışık duruyordu (sağ kenarı üstündeki panelle hizasızdı)
                     // ve dilim 32 pt'ydi (dokunma alanı 44 altı). Dilimler kalan genişliği
-                    // EŞİT paylaşır; dilim 40 + kap payı 2×2 = 44 — aksiyon paneliyle aynı boy.
-                    .frame(maxWidth: .infinity, minHeight: 40)
+                    // EŞİT paylaşır.
+                    // X60-C (548 çapraz #2): dilim 40'tı, dokunulan alan 44 altıydı. Dilim artık
+                    // dokunma tabanı (44, ölçeksiz); kap payıyla şerit `RDLOlcu.seritBoyu` (48) —
+                    // üstündeki aksiyon şeridiyle aynı dış boy.
+                    .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
                     .background {
                         if isSelected {
                             ZStack {
@@ -90,7 +93,7 @@ struct DoctrineSegmentedControl: View {
                 .buttonStyle(LFAPressStyle())
             }
         }
-        .padding(normalizeWidth(2))
+        .padding(RDLOlcu.seritKapPayi)   // X60-C · ölçeksiz: şerit boyu her ekranda 48
         .background(
             RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                 .fill(Color.colorBlack.opacity(0.30))

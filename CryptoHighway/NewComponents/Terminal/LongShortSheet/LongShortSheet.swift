@@ -158,7 +158,7 @@ struct LongShortSheet: View {
                             .padding(.horizontal, normalizeWidth(12))
                             // X60 · yön seçici sola yapışık 30 pt kapsüllerdi: iki yön satırı EŞİT
                             // paylaşır, dokunma alanı 44 pt (Pro sekme şeridiyle aynı ritim).
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .frame(maxWidth: .infinity, minHeight: RDLOlcu.dokunmaTabani)
                             .background(
                                 Group {
                                     if selected {

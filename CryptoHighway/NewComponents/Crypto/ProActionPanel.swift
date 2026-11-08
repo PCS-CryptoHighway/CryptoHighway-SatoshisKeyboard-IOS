@@ -223,8 +223,10 @@ struct ProActionPanel: View {
                     .rdlYazi(.satir)
                     .foregroundStyle(yon ?? Color.rdlSoluk)
             }
-            .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(8))
+            // X60-C (548 çapraz #1): şeridin boyu yazı + ölçekli dolgudan geliyordu → SE 34 pt,
+            // 18 Pro 40 pt. Taban artık ortak şerit boyu (48, ölçeksiz) — alttaki sekme şeridiyle eşit.
+            .frame(maxWidth: .infinity, minHeight: RDLOlcu.seritBoyu)
             .contentShape(Rectangle())
         }
         .buttonStyle(LFAPressStyle())

@@ -40,7 +40,8 @@ Y6 Pro kökü (`CryptoView`) grafiği ilk kuruluş turunda kurmaz (Ö1 emsali
    `if proGrafikHazir {` dalında; `body`de yok · bayrak `@State private var
    proGrafikHazir = false` doğar, `true` yalnız `.onAppear` içindeki
    `DispatchQueue.main.async { proGrafikHazir = true }` kalıbıyla (tek yazım) ·
-   `proGrafik` üstünde `.frame(height: normalizeHeight(260))` · `else` dalı
+   `proGrafik` üstünde `.frame(height: normalizeHeight(260))` ya da tabanı 260 olan
+   `proGrafikYuksekligi` (X60-C #5, tek çerçeve) · `else` dalı
    `Color.clear` · filigran `.simulatedChartWatermark()` ve `.overlay { proChartState }`
    gövdede (eksiltme yok).
 Y8 (2026-10-22, iOS Blok 373) Ağ çağrısı taşıyan `.task` / `.onAppear`, BOŞ
@@ -457,8 +458,14 @@ def main() -> int:
         kalip = re.compile(r"DispatchQueue\.main\.async\s*\{\s*proGrafikHazir\s*=\s*true\s*\}")
         if not any(kalip.search(g) for _, g in degistirici_govdeleri(body, "onAppear")):
             ihlaller.append("Y6 `DispatchQueue.main.async { proGrafikHazir = true }` kalıbı `.onAppear` içinde değil — grafik aynı turda kuruluyor.")
-        if not re.search(r"\bproGrafik\s*\n?\s*\.frame\(height:\s*normalizeHeight\(260\)\)", body):
-            ihlaller.append("Y6 `proGrafik` üstünde `.frame(height: normalizeHeight(260))` yok — yer tutucu ile grafik farklı yerleşim.")
+        # X60-C (548 çapraz #5): boy TEK çerçevede kalır (yer tutucu ve grafik aynı `proGrafik` gövdesi);
+        # literal ya da `proGrafikYuksekligi` — o zaman hesabın TABANI `normalizeHeight(260)` olmalı.
+        yuks = govde(tip, r"private var proGrafikYuksekligi\s*:\s*CGFloat")
+        literal = re.search(r"\bproGrafik\s*\n?\s*\.frame\(height:\s*normalizeHeight\(260\)\)", body)
+        hesap = re.search(r"\bproGrafik\s*\n?\s*\.frame\(height:\s*proGrafikYuksekligi\)", body) and yuks is not None \
+            and re.search(r"let\s+taban\s*=\s*normalizeHeight\(260\)", yuks)
+        if not (literal or hesap):
+            ihlaller.append("Y6 `proGrafik` üstünde `.frame(height: normalizeHeight(260))` (ya da tabanı 260 olan `proGrafikYuksekligi`) yok — yer tutucu ile grafik farklı yerleşim.")
         else_dali = govde(grafik, r"\}\s*else\s*")
         if else_dali is None or "Color.clear" not in else_dali:
             ihlaller.append("Y6 `proGrafik` `else` dalı `Color.clear` değil — yer tutucu piksel çiziyor.")

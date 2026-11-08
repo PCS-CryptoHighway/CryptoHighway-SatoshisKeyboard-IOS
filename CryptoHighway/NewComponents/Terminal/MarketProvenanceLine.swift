@@ -134,7 +134,9 @@ struct MarketProvenanceLine: View {
                     SKIzKodu("KLMKM9Z6")
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(8))
+                // X60-C (548 çapraz #4): satır üstündeki kapı kartına 2–3 pt yapışıktı; sayfanın
+                // kart aralığı 8 pt. Üst pay alt payla aynı — satır iki kartın arasında ortada durur.
+                .padding(.vertical, normalizeHeight(8))
             }
         }
         // Blok 263 — Pro dünyasının ilk kuruluş turu (533–595 ms takılma):

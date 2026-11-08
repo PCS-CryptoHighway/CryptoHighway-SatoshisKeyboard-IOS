@@ -109,10 +109,10 @@ MUTASYONLAR = [
     ("M17 okuyucu sembol dökümünü bırakır", "Y5", OKU,
      "def semboller(", "def sembol_yok("),
     ("M18 Pro grafiği gövdeye geri döner (body TradingChart kurar)", "Y6", PRO,
-     "                            proGrafik\n                            .frame(height: normalizeHeight(260))",
+     "                            proGrafik\n                            .frame(height: proGrafikYuksekligi)",
      "                            TradingChart(candles: marketVM.candles, symbol: symbol, interval: selectedInterval,\n"
      "                                         dil: AppLocale.paraDili, tintHex: chartTintHex)\n"
-     "                            .frame(height: normalizeHeight(260))"),
+     "                            .frame(height: proGrafikYuksekligi)"),
     ("M19 Pro bayrağı true doğar", "Y6", PRO,
      "@State private var proGrafikHazir = false", "@State private var proGrafikHazir = true"),
     ("M20 Pro grafiği aynı turda (async düşer)", "Y6", PRO,
@@ -124,8 +124,7 @@ MUTASYONLAR = [
     ("M22 Pro filigranı düşer (eksiltme)", "Y6", PRO,
      "                            .simulatedChartWatermark()\n", ""),
     ("M23 Pro yer tutucu yüksekliği değişir", "Y6", PRO,
-     "                            proGrafik\n                            .frame(height: normalizeHeight(260))",
-     "                            proGrafik\n                            .frame(height: normalizeHeight(240))"),
+     "        let taban = normalizeHeight(260)", "        let taban = normalizeHeight(240)"),
     ("M24 CharacterHeroCard signal/envanter fetch onAppear'a geri döner", "Y7", HERO,
      "        .task {\n" + gecik(12) + "            signalVM.fetchSignalProgress()\n            userVM.getUserItems()\n        }",
      "        .onAppear {\n" + gecik(12) + "            signalVM.fetchSignalProgress()\n            userVM.getUserItems()\n        }"),

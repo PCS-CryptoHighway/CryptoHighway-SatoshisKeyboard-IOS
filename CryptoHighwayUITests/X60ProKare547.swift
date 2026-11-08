@@ -108,6 +108,28 @@ final class X60ProKare547: XCTestCase {
         print("=== X60-547 \(on) kareler tamam ===")
     }
 
+    /// X60-C #9 — durgun Pro ekranında hareket ölçümü: açılış + perde kapatma, 12 sn bekleme, sonra
+    /// `SK_SERI` (vars. 30) kayıpsız kare, `SK_ARALIK` sn arayla (vars. 0,3). Hiçbir tuşa basılmaz,
+    /// kaydırılmaz. Video sıkıştırması yok: değişen piksel gerçekten değişmiştir.
+    func testHareketSerisi() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let n = Int(env["SK_SERI"] ?? "30") ?? 30
+        let aralik = Double(env["SK_ARALIK"] ?? "0.3") ?? 0.3
+        let app = XCUIApplication()
+        app.launchArguments = ["-sk_kabuk", "classic", "-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil, "-uiProbe", "pro"]
+        app.launch()
+        sleep(8)
+        perdeleriKapat(app)
+        sleep(12)
+        for i in 0..<n {
+            kaydet(String(format: "\(env["SK_ON"] ?? "seri")-%02d", i))
+            Thread.sleep(forTimeInterval: aralik)
+        }
+        print("=== X60-547 hareket serisi \(n) tamam ===")
+    }
+
     /// X60-547d — üst şerit zincir merdiveni: `SK_GENISLIK` (pt, `-x60_genislik`) × `SK_ROTALAR` (virgüllü `-uiProbe`
     /// rotaları) için yalnız ilk görünüş karesi. Hiçbir tuşa basılmaz (perde kapatma hariç).
     func testBaslikGenislik() {
