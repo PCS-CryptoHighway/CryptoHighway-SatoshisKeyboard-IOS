@@ -1,3 +1,10 @@
+## 2026-11-08 · iOS X68 — «Reforge» ad kalıntıları tek yazım + TR Onay 254 mührü · dal `sk-x68-550` (sk 236a0e91) · Server eşi `sk-x68s` ea0f21ee (541) · orkestra 938ef051 · **push yok**
+
+- **Satırlar (8, KARAR 121 c ad/cins; fiil ailesi küçük kalır):** iOS 0e5efc40 — `errors.refinement.copyScrollNotAllowed` «Standard Reforge (+0 → +9)» · `forge.err.copyScope` «Standard Reforge'da» · `purchase.starter.blurb` «İlk Reforge erzağı.» · SKLfk 6794aa26 (orkestra SK/Lfk saha istisnası) — `lfk.forge.closed` · `lfk.forge.dice` «+ ve Reforge» · `lfk.log.empty` «+ ya da Reforge yok» · Server aynası 2bd6c851 (`ayna.py --i18n --eksik-birak`, sk-x68s 8920cdfc) — `sk.ajan.sozluk.ranked` · `sk.ors.durum.kapali`.
+- **Mühür fbf2829a (Onay 254 ONAY 8/8, `DENETIM-TR-ONAY-254.md`):** tr_sozluk_155 iki değer · lfk_forge_i5 SHA_TR + `lfk-i5_onayli` (3. sütun «onay 118» kalır) + mutasyon M27/M35 · `ek391_taban.txt` copyScope satırı düştü · `ayna437_onayli.txt` sk.ors «onay 94-S + 254» + mutasyon literali. ab62318c: AYNA.json `index.json#i18n` özeti Server ea0f21ee'ye.
+- **Mutasyon:** ayna_437 **28/28** (artık 0) · lfk_forge_i5 **38/39** — tek kaçan M15 (çapa `if h != .ulasilamadi { bekleyenDeneme = nil }` 0 kez); taban 236a0e91'de de aynı 38/39: 1db707b2 (4xx dürüst satır) kodu `h != .ulasilamadi, h != .sinirli` yaptı, mutasyon çapası bayatladı. X68 ile ilgisiz, açık.
+- **Kanıt:** Debug BUILD SUCCEEDED · `SK_SUNUCU_WORKTREE=Server-x68s bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK** · ad taraması 0.
+
 ## 2026-11-08 · iOS X60-550e — «Reforge seviye-» tek yazım + TR Onay 252 mührü · dal `sk-x60f-550` (sk 37784f30) · orkestra 938ef051 · **push yok**
 
 - **971a3df5:** `forge.hero.desc` «Yüksek Reforge seviyeleri» (sha `cbf2c888075e`) · `cryptoEquip.intro` «Kademe rengi ve Reforge seviyesi» (sha `ef1a7dc92948`). Ad tamlaması (KARAR 121 c + 136); fiil ailesi («reforge edilemez» …) küçük kalır. Okuyucu notu Onay 251 (2), saha istisnası orkestra.
