@@ -1299,6 +1299,7 @@
 /* StreakHub — the promise that was never paid + the sourceless multiplier (ADIM 5) */
 "streak.reward.tomorrow" = "Tomorrow's chain: ";
 "streak.reward.restart" = "Restart chain: ";
+"streak.reward.today" = "Today's chain: ";
 "streak.reward.pending" = "The chain counts. Virtual $ waits for a verified account.";
 "streak.drop.title" = "DROP RATE — BASE";
 "streak.drop.badge.perTap" = "PER OMEGATSU";

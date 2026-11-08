@@ -35,10 +35,10 @@ struct SignalProgress: Decodable {
     /// sunucudan gelmezse `nil` → vaat BASILMAZ (susmak, yanlış vaatten
     /// iyidir).
     var dailyRewardEligible: Bool? = nil
-    /// Yarınki zincirin P1X tutarı — SUNUCU hesaplar (X64 · KARAR 61).
-    /// İstemci `(seri+1) × 1000` türetmez; alan yoksa ekran «—» basar.
-    /// TASLAK: alan adı/tipi Server 541'den gelince bağlanır.
-    var tomorrowRewardP1x: String? = nil
+    /// Sıradaki günlük zincir ödülü — SUNUCU hesaplar (X64 · KARAR 61,
+    /// Server 541 `nextDailyStreakReward`). İstemci `(seri+1) × 1000` ya da
+    /// "kırıksa 1" türetmez; eski sunucu göndermezse `nil` → ekran «—» basar.
+    var nextDailyStreakReward: NextDailyStreakReward? = nil
 
     // ═══ THE ROAD (F04 §3.2 · §5.5, 2026-09-10) — BEŞİ DE SUNUCUDAN ═══════
     // Eski sunucu göndermezse nil → yüzey SUSAR. İstemci ne kırılmayı
@@ -75,4 +75,14 @@ struct RoadCeremony: Decodable, Equatable {
 struct StreakCeremonyAckResponse: Decodable {
     struct Payload: Decodable { let acked: Int }
     let data: Payload
+}
+
+/// Server 541 `nextDailyStreakReward` — tutar, gün ve yeniden başlama
+/// bilgisi sunucudan gelir (KARAR 61). `p1x` Decimal metnidir.
+struct NextDailyStreakReward: Decodable, Equatable {
+    let streak: Int
+    let p1x: String
+    /// "today" | "tomorrow"
+    let when: String
+    let restart: Bool
 }

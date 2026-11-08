@@ -1,0 +1,5 @@
+# ONAYSIZ TR — iOS X64 (KARAR 61: yarınki/bugünkü zincir tutarı sunucudan; etiket «when=today» için yeni satır)
+# Yazan satırı ÇIKARMAZ (KARAR 81 c) — Onay 258 başka göz; onay satırı onaylı deftere AYNI commit'te taşır.
+# Rol ailesi: streak.reward.tomorrow «Yarınki zincir: » · streak.reward.restart «Zinciri yeniden başlat: ». EN eşi: "Today's chain: ".
+# Biçim: <göreli yol> TAB <anahtar> TAB <yeni TR bayt>
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.reward.today	Bugünkü zincir: 

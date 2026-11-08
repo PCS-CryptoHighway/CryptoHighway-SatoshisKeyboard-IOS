@@ -503,19 +503,27 @@ struct StreakHubView: View {
         // Karar istemcide TÜRETİLMEZ — sunucu `dailyRewardEligible` ile söyler.
         // Alan yoksa (eski sunucu) vaat BASILMAZ: susmak, yanlış vaatten iyidir.
         let eligible = signalVM.signalProgress?.dailyRewardEligible
-        // Authenticity D1 (yasa 1,4) — kırık fazda etiket "yeniden başlat" der.
-        let broken = computeActivityPhase().broken
-        // X64 · KARAR 61 — yarının tutarı SUNUCUDAN okunur. Eskiden burada
-        // `(seri+1) × 1000` yazılıydı: kural iki yerde yaşıyordu, sunucu
-        // değişince ekran yalan söylerdi. Alan gelmezse sayı UYDURULMAZ, «—».
+        // X64 · KARAR 61 — tutar, gün ve "yeniden başlat" SUNUCUDAN okunur
+        // (`nextDailyStreakReward`). Eskiden burada `(seri+1) × 1000` ve
+        // "kırıksa 1" yazılıydı: kural iki yerde yaşıyordu, ayrıca dün aktif
+        // olan oyuncuya "yarın" diyordu (sunucu: bugün). Alan gelmezse sayı
+        // UYDURULMAZ, «—»; etiket o durumda yalnız fazdan seçilir.
         // Kısa biçim ("+$50", "+$1.5K") aynı yerde kalır.
-        let odulP1x = signalVM.signalProgress?.tomorrowRewardP1x.flatMap(Double.init)
+        let sonraki = signalVM.signalProgress?.nextDailyStreakReward
+        let odulP1x = sonraki.flatMap { Double($0.p1x) }
+        let etiket: String = {
+            if let s = sonraki {
+                if s.restart { return "streak.reward.restart" }
+                return s.when == "today" ? "streak.reward.today" : "streak.reward.tomorrow"
+            }
+            return computeActivityPhase().broken ? "streak.reward.restart" : "streak.reward.tomorrow"
+        }()
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(StreakPalette.laserCyan.opacity(0.7))
             if eligible == true {
-                Text(LocalizedStringKey(broken ? "streak.reward.restart" : "streak.reward.tomorrow"))
+                Text(LocalizedStringKey(etiket))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(StreakPalette.textMuted)
                 Text(verbatim: odulP1x.map { "+" + P1XSymbol.kisaDolar($0, dil: AppLocale.paraDili) } ?? "—")

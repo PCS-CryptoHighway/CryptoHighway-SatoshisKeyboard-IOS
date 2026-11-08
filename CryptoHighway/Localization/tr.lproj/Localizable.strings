@@ -1301,6 +1301,7 @@
 /* StreakHub — hiç ödenmeyen vaat + kaynaksız çarpan (ADIM 5) */
 "streak.reward.tomorrow" = "Yarınki zincir: ";
 "streak.reward.restart" = "Zinciri yeniden başlat: ";
+"streak.reward.today" = "Bugünkü zincir: ";
 "streak.reward.pending" = "Zincir sayılıyor. Sanal $, doğrulanmış hesabı bekliyor.";
 "streak.drop.title" = "DÜŞÜŞ ORANI — TABAN";
 "streak.drop.badge.perTap" = "OMEGATSU BAŞINA";
