@@ -1,0 +1,7 @@
+# X64 onaylı satırlar — Streak «sıradaki ödül» etiket ailesi. Onay 258 (DENETIM-TR-ONAY-258.md): 1/1 ONAY · 0 DÜZELT.
+# Kardeşler (tomorrow · restart) e5e1a61c'den (ADIM 5, onay rejimi öncesi); Onay 258'de aile olarak ölçüldü, ilk kayıt burada.
+# Sütunlar: tablo · anahtar · onay · sha256[:12] TR. Kayıt defteridir; bu dosyayı okuyan nöbet yok (çivi açmak ayrı karar).
+# Ölü eş: :624 "Tomorrow's chain: " (eski literal anahtar, aynı bayt, çağıran 0) — dokunulmadı, DURUM'da not.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.reward.today	onay 258	8e09c18a0eff
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.reward.tomorrow	onay 258 (aile; tarihçe e5e1a61c)	510a36e2aca8
+CryptoHighway/Localization/tr.lproj/Localizable.strings	streak.reward.restart	onay 258 (aile; tarihçe e5e1a61c)	206ad9643663
