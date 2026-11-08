@@ -94,9 +94,9 @@
 "laser.error.missing" = "Sunucuda bu koşunun kaydı yok";
 "lfk.error.item" = "Bu eşya artık envanterinde değil";
 "lfk.error.full" = "Üç yuva da dolu · önce birini çıkar";
-"lfk.forge.closed" = "+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır";
+"lfk.forge.closed" = "+ ve Reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır";
 "lfk.forge.reforge.value" = "Reforge · %@ gold";
-"lfk.forge.dice" = "+ ve reforge, Quantum Reforge'un doğrulanabilir zarını atar; hiçbir şey yanmaz.";
+"lfk.forge.dice" = "+ ve Reforge, Quantum Reforge'un doğrulanabilir zarını atar; hiçbir şey yanmaz.";
 "lfk.forge.result.plusOk" = "Atış %1$@, %2$@ altında: pasif ve ikincil güçler %%4 daha güçlü.";
 "lfk.forge.result.plusFailBody" = "Atış %1$@, %2$@ altı gerekiyordu. +%3$d olarak kalır.";
 "lfk.forge.result.reforged" = "Reforge oldu";
@@ -108,7 +108,7 @@
 "lfk.log.plusOk" = "+%1$d · atış %2$@, %3$@ altında · %4$@ gold";
 "lfk.log.plusFail" = "+ tutmadı · atış %1$@, %2$@ altı gerekiyordu · %3$@ gold";
 "lfk.log.reforge" = "Reforge oldu · %1$@ · %2$@ gold";
-"lfk.log.empty" = "Bu eşyada henüz + ya da reforge yok.";
+"lfk.log.empty" = "Bu eşyada henüz + ya da Reforge yok.";
 "lfk.sheet.reforges" = "Reforge sayısı";
 "laser.a11y.keyboard" = "Lazer klavye · yanan tuşa dokun";
 "laser.again" = "YENİDEN KOŞ";
