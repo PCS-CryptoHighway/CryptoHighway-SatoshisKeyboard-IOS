@@ -47,7 +47,8 @@ struct ProfileItem: View {
             }
         }
         .background(
-            RoundedRectangle(cornerRadius: normalize(6))
+            // X60-F C5: kart köşesi tek kaynaktan (RDLOlcu.kartKosesi).
+            RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
                 .foregroundStyle(Color.rdlGirdi)
                 .animation(.easeInOut(duration: 0.3), value: isExpanded)
                 .padding(.horizontal, normalizeWidth(16))
@@ -93,8 +94,10 @@ struct ProfileItem: View {
                 Text("\(badgeCount)")
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
-                    .padding(normalize(6))
-                    .background(Circle().fill(Color.red))
+                    // X60-F C3: rozet sabit çerçeve — satır yüksekliğini o belirlemez.
+                    .padding(.horizontal, normalizeWidth(4))
+                    .frame(minWidth: 20, minHeight: 20)
+                    .background(Capsule().fill(Color.red))
                     .padding(.leading, normalizeWidth(4))
             }
 
@@ -121,6 +124,8 @@ struct ProfileItem: View {
         }
         .padding(.horizontal, normalizeWidth(24))
         .padding(.vertical, normalizeHeight(6))
+        // X60-F C3: bütün satırlar aynı yükseklikte ve dokunma alanı ≥ 44 pt.
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
         .onTapGesture {
             // B · KÖPRÜ — Profil satırlarının ORTAK affordance'ı. Buraya konması

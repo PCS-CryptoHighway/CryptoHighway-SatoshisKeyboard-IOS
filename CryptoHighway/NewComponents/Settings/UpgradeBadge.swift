@@ -132,8 +132,9 @@ struct UpgradeBadge: View {
                     // metni koyudur. Nötr dalda accent `brandCyan` — yani
                     // henüz ödememiş oyuncu da parlak bir tuş görür.
                     .foregroundStyle(worn == nil ? Color.inkOnAccent : Color.inkOnGold)
-                    .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(12))
+                    // X60-F C7: birincil eylem ≥ 44 pt (RDLTus birincil ile aynı taban; doktrin aksanı korunur).
+                    .frame(minHeight: 44)
                     .background(worn?.accent ?? Color.brandCyan)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }

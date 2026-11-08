@@ -167,12 +167,18 @@ struct ActivityView: View {
                     // Coachmark ⓘ replay — Activity'nin header'ı büyük/dolu
                     // (compact:false) olduğu için ⓘ içerik üstüne sağa konur
                     // (header metrikleriyle çakışmaz).
-                    HStack {
-                        Spacer()
-                        CoachmarkReplayButton(screen: .activity)
+                    // X60-F C17: sade Classic'te ⓘ kendi satırında duruyordu (durum kartı ile
+                    // Dōjō başlığı arasında ~80 pt boş bant, ⓘ sahipsiz). Orada ⓘ Dōjō
+                    // başlığının satırına iner (aşağıda, rayın üstüne); bu satır yalnız
+                    // Signal'ın başta olduğu düzende kalır.
+                    if !sadeClassic {
+                        HStack {
+                            Spacer()
+                            CoachmarkReplayButton(screen: .activity)
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(8))
                     }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(8))
 
                     // 🔴 SIGNAL BURAYA MERGE EDİLDİ (2026-09-15 · Reader
                     //    talimatı): *"Signal sayfasını Activity sayfasının
@@ -187,6 +193,14 @@ struct ActivityView: View {
                     if sadeClassic {
                         // Sade Classic — altı çekirdek kart, KARAR sırasıyla.
                         IdentityLinesRail(switchesToTerminal: true)          // Item Terminal
+                            // X60-F C17: ⓘ Dōjō başlığıyla aynı satırda, sağda. Dikey hiza
+                            // başlığın taban çizgisine bağlı (Dynamic Type'ta kaymaz):
+                            // simge merkezi taban çizgisinin 5 pt üstünde = büyük harf ortası.
+                            .overlay(alignment: Alignment(horizontal: .trailing, vertical: .firstTextBaseline)) {
+                                CoachmarkReplayButton(screen: .activity)
+                                    .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + normalize(5) }
+                                    .padding(.trailing, normalizeWidth(16))
+                            }
                             .padding(.top, normalizeHeight(12))
                         CharacterHeroCard()                                    // Loadout
                             #if DEBUG || SK_K4_ABLATION

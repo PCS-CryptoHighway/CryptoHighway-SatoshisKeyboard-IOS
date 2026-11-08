@@ -505,6 +505,8 @@ struct PurchaseScreen: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(accent.opacity(0.1))
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.35), lineWidth: 1)
@@ -527,8 +529,10 @@ struct PurchaseScreen: View {
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
                         .foregroundStyle(selectedTab == tab ? Color.brandCyan : Color.rdlMetin.opacity(0.4))
-                        .padding(.vertical, normalizeHeight(8))
-                        .frame(maxWidth: .infinity)
+                        // X60-F C9: segment rolü tek ölçü — dilim 40 + kap payı 2×2 = 44 pt
+                        // (Pro `DoctrineSegmentedControl` ile aynı; Ayarlar kabuk seçicisi de bu rol).
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .contentShape(Rectangle())
                         .background {
                             if selectedTab == tab {
                                 Capsule()
@@ -555,7 +559,7 @@ struct PurchaseScreen: View {
                 }
             }
         }
-        .padding(normalize(4))
+        .padding(2)
         .background(
             Capsule().fill(.white.opacity(0.06))
         )
@@ -903,6 +907,8 @@ private struct SubscriptionsContent: View {
                     // Nötr hâl daha SESSİZ: kuşanmışın 0.06/0.28'i kazanılmış bir
                     // vurgudur; kuşanmamışta aynı şiddet "sanki kazanmışsın" der.
                     .fill(accent.opacity(worn == nil ? 0.035 : 0.06))
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(worn == nil ? 0.16 : 0.28), lineWidth: 1)
@@ -1112,7 +1118,8 @@ private struct SubscriptionsContent: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(12))
+                // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                .frame(minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(.brand.opacity(0.3), lineWidth: 1)
@@ -1181,6 +1188,8 @@ private struct CompareTiersTutorialLink: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.brand.opacity(0.08))
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(.brand.opacity(0.25), lineWidth: 1)
@@ -1384,7 +1393,8 @@ private struct SubscriptionTierCard: View {
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(isActive ? tierColor : Color.inkOnGold)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(12))
+                    // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                    .frame(minHeight: 44)
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(isActive ? tierColor.opacity(0.15) : tierColor)
@@ -1429,6 +1439,8 @@ private struct SubscriptionTierCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .fill(.white.opacity(0.04))
+                // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
                         // Çerçeve süsü rank'la yükselir — üst basamak daha görkemli
@@ -1538,7 +1550,10 @@ private struct GrantCollectionStrip: View {
                     .foregroundStyle(accent.opacity(0.9))
                     .rdlYazi(.mantra)
             } else {
-                Text(AppLocale.t("purchase.subs.ownedRenews"))
+                // X60-F C10: başlık üstü (eyebrow) tek biçim — «YOU OWN THESE — renews your stock»
+                // satırında BÜYÜK baş ile küçük kuyruk aynı rolde iki yazımdı. Kuyruk aynı role
+                // katılır: uygulama dilinin büyük harfi (TR İ/I doğru), yeni TR baytı yok.
+                Text(AppLocale.t("purchase.subs.ownedRenews").buyukHarf(.dil))
                     .foregroundStyle(Color.rdlSoluk)
                     .rdlYazi(.mantra)
             }
@@ -1900,6 +1915,8 @@ private struct GoldContent: View {
                             endRadius: 180
                         )
                     )
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(Color.brandGold.opacity(0.18), lineWidth: 1)
@@ -2078,6 +2095,8 @@ private struct GoldContent: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.statusAlarm.opacity(0.08))
+                // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
@@ -2214,7 +2233,8 @@ private struct GoldTierRow: View {
                 }
                 .foregroundStyle(Color.rdlVurguUstu)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(8))
+                // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                .frame(minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
                         // ALTIN YASASI (2026-09-08) — GEREK-2816: satın-alma
@@ -2257,6 +2277,8 @@ private struct GoldTierRow: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(.white.opacity(0.04))
+                // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color.brandGold.opacity(0.15), lineWidth: 1)
@@ -2493,7 +2515,8 @@ private struct PacksContent: View {
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color.rdlVurguUstu)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(12))
+                        // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                        .frame(minHeight: 44)
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(Color.brandAmber)
@@ -2516,6 +2539,8 @@ private struct PacksContent: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .fill(.white.opacity(0.04))
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(.brand.opacity(0.2), lineWidth: 1)
@@ -2570,7 +2595,8 @@ private struct PacksContent: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(12))
+                // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt).
+                .frame(minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(.brand.opacity(0.3), lineWidth: 1)
@@ -2694,7 +2720,8 @@ private struct PacksContent: View {
                             }
                             .foregroundStyle(Color.rdlVurguUstu)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(12))
+                            // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                            .frame(minHeight: 44)
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(
@@ -2729,6 +2756,8 @@ private struct PacksContent: View {
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .fill(.white.opacity(0.04))
+                            // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                            .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(16))
                                     .stroke(Color.kervanAltini.opacity(0.35), lineWidth: 1)
@@ -2825,7 +2854,8 @@ private struct PacksContent: View {
                 }
                 .foregroundStyle(packOwned ? Color.brandCyan : Color.rdlVurguUstu)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(12))
+                // X60-F C8: satın alma düğmeleri tek yükseklik (44 pt) — abonelik, Gold fiyatı, paket CTA, restore.
+                .frame(minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(packOwned ? Color.brandCyan.opacity(0.12) : Color.brandAmber)
@@ -2847,6 +2877,8 @@ private struct PacksContent: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .fill(.white.opacity(0.04))
+                // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(.brand.opacity(0.2), lineWidth: 1)
@@ -3170,6 +3202,8 @@ private struct LFADropRatesSection: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.white.opacity(0.03))
+                    // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
+                    .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
             )
         }
         .padding(.top, normalizeHeight(20))
