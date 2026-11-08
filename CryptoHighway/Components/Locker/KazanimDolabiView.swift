@@ -123,6 +123,12 @@ struct KazanimDolabiView: View {
 
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            // X74: itilen ekranda üst çubuk çizilmez; `.pageTitle` tek başına adı
+            // ekrana basmıyordu. Kardeşler (Hunt · RecordHall · Sefer) gibi başlık gövdede.
+            Text(LockerMetin.t("locker.title"))
+                .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
+                .foregroundStyle(Color.rdlMetin)
+
             // Sayaç YALNIZ kanıtı sayar — satın alınan aynı paydaya girmez.
             Text(LockerMetin.tf("locker.counter", sayac.kazanilmis, sayac.toplam))
                 .rdlYazi(.satir)

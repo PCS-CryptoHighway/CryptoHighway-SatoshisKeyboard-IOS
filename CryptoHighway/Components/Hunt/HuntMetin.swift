@@ -75,8 +75,8 @@ enum HuntMetin {
         "hunt.slot.streak.opens": "Opens at a %d-day streak.",
         "hunt.slotFull": "One mark at a time. Drop the current mark to set another.",
         "hunt.subtitle": "One mark at a time.",
-        "hunt.title": "THE HUNT",
-        "hunt.row": "The Hunt",
+        "hunt.title": "HUNT LEDGER",
+        "hunt.row": "Hunt Ledger",
     ]
 
     static func t(_ key: String) -> String {

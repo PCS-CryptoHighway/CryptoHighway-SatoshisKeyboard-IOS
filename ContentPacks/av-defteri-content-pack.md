@@ -20,7 +20,7 @@ yazmıyor. Şemada hedef modeli yok (`StoreItemBid` = P1X rezerve eden teklif, n
 
 | parça | EN | TR | kanal |
 |---|---|---|---|
-| sistem | **THE HUNT** | AV DEFTERİ | — |
+| sistem | **HUNT LEDGER** | AV DEFTERİ | — |
 | hareket | **MARK IT** | HEDEFİM | (hak: gunun-ilk-zinciri) |
 | kart | MY MARK | HEDEFİM | — |
 | mesafe | TO THE MARK · `2.4M P1X` / `12 places to the item ranks` / IN RANGE | HEDEFE KALAN | kervan-ilani · siralama-dilimi |

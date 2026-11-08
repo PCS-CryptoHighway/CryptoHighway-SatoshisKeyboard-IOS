@@ -13,8 +13,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── KİMLİK ───────────────────────────────────────────────────────────── */
-/* [K] */ "locker.title" = "THE PROOF LOCKER";
-/* [K] */ "locker.row" = "The Proof Locker";
+"locker.title" = "KAZANIM DOLABI";
+"locker.row" = "Kazanım Dolabı";
 /* [K] */ "locker.mantra" = "What you held, you wear. — The Reader";
 /* [K] */ "locker.rule.noSale" = "Nothing in this locker is for sale.";
 

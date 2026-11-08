@@ -16,8 +16,8 @@
    ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR'de de AYNEN EN kalır.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* [K] */ "hunt.title" = "THE HUNT";
-/* [K] */ "hunt.row" = "The Hunt";
+"hunt.title" = "AV DEFTERİ";
+"hunt.row" = "Av Defteri";
 /* [K] */ "hunt.mantra.mark" = "A mark is not a wish. A wish waits. A mark trains.";
 /* [K] */ "hunt.mantra.compass" = "What you cannot reach is not a prize. It is a direction.";
 

@@ -5,7 +5,7 @@
    ⚠ [K] işaretli üç satır DOKTRİN DAMGASI — EN değeri AYNEN korunur.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* [K] */ "hunt.title" = "THE HUNT";
+"hunt.title" = "AV DEFTERİ";
 /* [K] */ "hunt.mantra.mark" = "A mark is not a wish. A wish waits. A mark trains.";
 /* [K] */ "hunt.mantra.compass" = "What you cannot reach is not a prize. It is a direction.";
 
