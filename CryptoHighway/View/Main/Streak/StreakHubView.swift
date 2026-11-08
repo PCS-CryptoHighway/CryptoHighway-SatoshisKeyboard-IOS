@@ -389,9 +389,8 @@ struct StreakHubView: View {
                 activityStateLabel
                     .padding(.top, normalizeHeight(8))
 
-                // Tomorrow's reward preview — motivasyon. Backend formula:
-                //   firstChainOfDay → P1X grant = streak × 1000
-                // Yarın streak +1 olacağı için (streak + 1) × 1000.
+                // Tomorrow's reward preview — motivasyon. Tutar SUNUCUDAN
+                // gelir (KARAR 61, X64); istemci formül yazmaz.
                 tomorrowRewardPreview(currentStreak: streak)
                     .padding(.top, normalizeHeight(6))
             }
@@ -519,13 +518,13 @@ struct StreakHubView: View {
         // Karar istemcide TÜRETİLMEZ — sunucu `dailyRewardEligible` ile söyler.
         // Alan yoksa (eski sunucu) vaat BASILMAZ: susmak, yanlış vaatten iyidir.
         let eligible = signalVM.signalProgress?.dailyRewardEligible
-        // Authenticity D1 (yasa 1,4) — streak kırıkken (currentStreak+1)×1K
-        // vaadi gerçek dışıydı; broken fazda nextStreak=1 ile hesapla.
+        // Authenticity D1 (yasa 1,4) — kırık fazda etiket "yeniden başlat" der.
         let broken = computeActivityPhase().broken
-        let nextStreak = broken ? 1 : currentStreak + 1
-        // streak × 1000 P1X (sunucu DAILY_STREAK_P1X_PER_DAY) → dalga-8 (h.34):
-        // sanal $ (÷100) = streak × $10, kısa biçim ("+$50", "+$1.5K").
-        let odulP1x = Double(nextStreak) * 1_000
+        // X64 · KARAR 61 — yarının tutarı SUNUCUDAN okunur. Eskiden burada
+        // `(seri+1) × 1000` yazılıydı: kural iki yerde yaşıyordu, sunucu
+        // değişince ekran yalan söylerdi. Alan gelmezse sayı UYDURULMAZ, «—».
+        // Kısa biçim ("+$50", "+$1.5K") aynı yerde kalır.
+        let odulP1x = signalVM.signalProgress?.tomorrowRewardP1x.flatMap(Double.init)
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(10), weight: .bold))
@@ -534,7 +533,7 @@ struct StreakHubView: View {
                 Text(LocalizedStringKey(broken ? "streak.reward.restart" : "streak.reward.tomorrow"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(StreakPalette.textMuted)
-                Text(verbatim: "+" + P1XSymbol.kisaDolar(odulP1x, dil: AppLocale.paraDili))
+                Text(verbatim: odulP1x.map { "+" + P1XSymbol.kisaDolar($0, dil: AppLocale.paraDili) } ?? "—")
                     .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(StreakPalette.laserCyan)
             } else {

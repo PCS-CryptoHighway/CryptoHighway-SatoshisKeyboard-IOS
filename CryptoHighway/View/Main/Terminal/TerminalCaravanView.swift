@@ -295,7 +295,7 @@ struct TerminalCaravanView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
 
-                TextField("Search", text: $searchText)
+                TextField("Search...", text: $searchText)
                     .focused($searchFocused)
 
                 if !searchText.isEmpty {

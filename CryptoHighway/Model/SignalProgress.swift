@@ -35,6 +35,10 @@ struct SignalProgress: Decodable {
     /// sunucudan gelmezse `nil` → vaat BASILMAZ (susmak, yanlış vaatten
     /// iyidir).
     var dailyRewardEligible: Bool? = nil
+    /// Yarınki zincirin P1X tutarı — SUNUCU hesaplar (X64 · KARAR 61).
+    /// İstemci `(seri+1) × 1000` türetmez; alan yoksa ekran «—» basar.
+    /// TASLAK: alan adı/tipi Server 541'den gelince bağlanır.
+    var tomorrowRewardP1x: String? = nil
 
     // ═══ THE ROAD (F04 §3.2 · §5.5, 2026-09-10) — BEŞİ DE SUNUCUDAN ═══════
     // Eski sunucu göndermezse nil → yüzey SUSAR. İstemci ne kırılmayı
