@@ -12,6 +12,7 @@
 
 /* ── Kimlik ──────────────────────────────────────────────────────────────── */
 "sefer.title" = "SEFER";
+"sefer.row" = "Sefer";
 /* [K] */ "sefer.mantra" = "It only pays while it is gone.";
 /* [K] */ "sefer.mantra.cost" = "A thing you can spare was never a cost.";
 /* [K] */ "sefer.mantra.calibration" = "The counter does not answer to gold. It answers to chains.";

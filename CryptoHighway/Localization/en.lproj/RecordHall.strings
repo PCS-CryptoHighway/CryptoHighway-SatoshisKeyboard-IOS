@@ -21,6 +21,7 @@
 
 "recordhall.title" = "THE RECORD HALL";
 "recordhall.entry.row" = "THE RECORD HALL";
+"recordhall.row" = "The Record Hall";
 "recordhall.entry.rule" = "The run writes the row. Nothing you can buy adds one, and nothing removes one.";
 "recordhall.intro" = "Every chain you closed has a row here. The run writes it. Nothing you can buy adds one, and nothing removes one.";
 "recordhall.lore" = "The hall was not built to keep your best day. Your best day was already kept, and one number is a poor witness. The hall keeps the ordinary ones: the run that ended at forty, the position you opened without a line, the seven files that turned out to be the same file wearing seven dates. A record is not a trophy. It is the only thing that lets the next attempt begin with evidence instead of a guess. It is not sold here, and it never could be: it was measured off you, and it is only being handed back.";

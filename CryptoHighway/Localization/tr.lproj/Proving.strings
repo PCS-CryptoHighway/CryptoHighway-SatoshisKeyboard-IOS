@@ -2,6 +2,7 @@
    [K] satırları doktrin damgasıdır: TR'de AYNEN EN kalır. */
 
 "proving.title" = "SINANMA DEFTERİ";
+"proving.row" = "Sınanma Defteri";
 "proving.subtitle" = "Her deneme ve her düşüş, sana gösterilen sayılarla.";
 "proving.opened.on" = "Bu defter %@ tarihinde açıldı. O tarihten öncesi kaydedilmedi, o yüzden gösterilmiyor.";
 "proving.row.attempt" = "%1$@ · gösterilen %%%2$d · %3$@ yakıldı · %4$@";

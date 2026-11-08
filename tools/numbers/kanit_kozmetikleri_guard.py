@@ -504,7 +504,7 @@ def main() -> int:
         ihlaller.append("Y8 ÖLÜ RAF · rota `pushKanitKozmetikleri` taşımıyor")
     if "router.pushKanitKozmetikleri()" not in profil:
         ihlaller.append("Y8 ÖLÜ RAF · Profil satırı sayfaya push ETMİYOR — ulaşılamayan içerik")
-    if 'KanitMetin.t("kanit.title")' not in profil:
+    if 'KanitMetin.t("kanit.row")' not in profil:   # X60-C4: satır kendi satır anahtarı (Onay 260)
         ihlaller.append("Y8 ÖLÜ RAF · Profil satırı başlığı kendi tablosundan okumuyor")
 
     # ── Y9 AYNA ────────────────────────────────────────────────────────────

@@ -76,6 +76,7 @@ enum HuntMetin {
         "hunt.slotFull": "One mark at a time. Drop the current mark to set another.",
         "hunt.subtitle": "One mark at a time.",
         "hunt.title": "THE HUNT",
+        "hunt.row": "The Hunt",
     ]
 
     static func t(_ key: String) -> String {

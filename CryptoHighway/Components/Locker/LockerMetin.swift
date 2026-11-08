@@ -39,6 +39,7 @@ enum LockerMetin {
         "locker.state.waiting": "WAITING FOR YOU",
         "locker.subtitle": "Every door in here is glass.",
         "locker.title": "THE PROOF LOCKER",
+        "locker.row": "The Proof Locker",
     ]
 
     static func t(_ key: String) -> String {

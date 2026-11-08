@@ -25,6 +25,7 @@
 
 /* ── Başlık · mantra · tanım ─────────────────────────────────────────── */
 "dayLedger.title" = "THE DAY LEDGER";
+"dayLedger.row" = "The Day Ledger";
 /* [K] — doktrin damgası, TR'de de EN kalır. İşaret AYRI SATIRDA:
    nöbetlerin ortak `.strings` ayrıştırıcısı SATIR BAŞINA ÇIPALIDIR ve
    aynı satırdaki bir yorum kaydı ÖLÜ sayar (emsal: Kunye.strings). */

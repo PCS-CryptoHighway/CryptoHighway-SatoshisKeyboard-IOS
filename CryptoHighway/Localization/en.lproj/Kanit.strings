@@ -8,6 +8,7 @@
    ⚠ Fiyat / satın alma / geri sayım / "son şans" dili YOK — nöbet tarar.
    ⚠ Bu dosya `KanitMetin.enYedek` ile BİREBİR aynıdır — nöbet Y9 eşitler. */
 "kanit.title" = "PROOF COSMETICS";
+"kanit.row" = "Proof Cosmetics";
 "kanit.subtitle" = "Three shelves. None for sale. Each fed by a different channel.";
 "kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
 "kanit.shelf.gilt" = "GILT GROUND";

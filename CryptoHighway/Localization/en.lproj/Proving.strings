@@ -2,6 +2,7 @@
    [K] satırları doktrin damgasıdır: TR'de AYNEN EN kalır. */
 
 "proving.title" = "THE PROVING";
+"proving.row" = "The Proving";
 "proving.subtitle" = "Every attempt and every fall, in the numbers you were shown.";
 "proving.opened.on" = "This ledger opened on %@. Nothing before that date was recorded, so nothing before it is shown.";
 "proving.row.attempt" = "%1$@ · shown %2$d%% · %3$@ burned · %4$@";

@@ -166,7 +166,7 @@ extension Profile {
             // ([[feedback_vakum_basari]]). Nöbet Y8 bu satırı tutar.
             ProfileItem(
                 itemImageName: "Storefront",
-                itemTitle: SicilMetin.t("sicil.title"),
+                itemTitle: SicilMetin.t("sicil.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $sicilExpanded,
@@ -185,7 +185,7 @@ extension Profile {
             // şartıyla görünür — hedef gizlenmez.
             ProfileItem(
                 itemImageName: "star",
-                itemTitle: KanitMetin.t("kanit.title"),
+                itemTitle: KanitMetin.t("kanit.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $kanitExpanded,
@@ -344,7 +344,7 @@ extension Profile {
             // olanın altına gömerdi.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: DayLedgerMetin.t("dayLedger.title"),
+                itemTitle: DayLedgerMetin.t("dayLedger.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -361,7 +361,7 @@ extension Profile {
             // kazanım ödül değil KAYITTIR.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: RecordHallMetin.t("recordhall.entry.row"),
+                itemTitle: RecordHallMetin.t("recordhall.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -381,7 +381,7 @@ extension Profile {
                 // X60-550b: satır ADI basar (öteki ad satırları gibi:
                 // THE DAY LEDGER · THE RECORD HALL …); önce alt cümleyi
                 // («Every door in here is glass.») başlık diye basıyordu.
-                itemTitle: LockerMetin.t("locker.title"),
+                itemTitle: LockerMetin.t("locker.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -398,7 +398,7 @@ extension Profile {
             // açan bir ürün vardır.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: SeferMetin.t("sefer.title"),
+                itemTitle: SeferMetin.t("sefer.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -414,7 +414,7 @@ extension Profile {
             // işaretin ailesine yaslanır. Kademe · oran · sıra DEĞİŞMEZ.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: HuntMetin.t("hunt.title"),
+                itemTitle: HuntMetin.t("hunt.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -433,7 +433,7 @@ extension Profile {
             // gösterilen oran ile yaşanan oran yan yana durur.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: ProvingMetin.t("proving.title"),
+                itemTitle: ProvingMetin.t("proving.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),

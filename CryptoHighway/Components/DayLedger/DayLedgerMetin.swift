@@ -71,6 +71,7 @@ enum DayLedgerMetin {
         "dayLedger.row.kalici.muhurler": "Sealed ranks",
         "dayLedger.row.sezon.serit": "Season track",
         "dayLedger.title": "THE DAY LEDGER",
+        "dayLedger.row": "The Day Ledger",
     ]
 
     /// Anahtarı UYGULAMA dilinde çözer — cihaz dili değil, oyuncunun SEÇTİĞİ dil.

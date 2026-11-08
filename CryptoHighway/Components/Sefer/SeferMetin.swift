@@ -67,6 +67,7 @@ enum SeferMetin {
         "sefer.slot.3.opens": "Open at the middle of the loop.",
         "sefer.slot.away": "OUT",
         "sefer.title": "THE OUTBOUND",
+        "sefer.row": "The Outbound",
     ]
 
     static func t(_ key: String) -> String {

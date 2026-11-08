@@ -13,6 +13,7 @@
 
 "recordhall.title" = "KAYIT SALONU";
 "recordhall.entry.row" = "KAYIT SALONU";
+"recordhall.row" = "Kayıt Salonu";
 "recordhall.entry.rule" = "Satırı koşunun kendisi yazar. Satın alınabilecek hiçbir şey satır eklemez, hiçbir şey de silmez.";
 "recordhall.intro" = "Kapattığın her zincirin burada bir satırı var. Satırı koşunun kendisi yazar. Satın alınabilecek hiçbir şey satır eklemez, hiçbir şey de silmez.";
 "recordhall.lore" = "Bu salon en iyi gününü saklamak için kurulmadı. En iyi günün zaten saklanıyordu ve tek bir sayı zayıf bir tanıktır. Salon sıradan olanları saklar: kırkta biten koşuyu, çizgisiz açtığın pozisyonu, aynı dosya olduğu anlaşılan yedi dosyayı. Kayıt bir kupa değildir. Bir sonraki denemeye tahminle değil kanıtla başlamanı sağlayan tek şeydir. Burada satılmaz ve satılamazdı da: senden ölçüldü, yalnızca sana geri veriliyor.";

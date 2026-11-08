@@ -10,6 +10,7 @@
      o cümleyi sunucu yazar, istemci yalnız yankılar.
    ⚠ Bu dosya `SicilMetin.enYedek` ile BİREBİR aynıdır — nöbet Y6 eşitler. */
 "sicil.title" = "PROOF SHELF";
+"sicil.row" = "Proof Shelf";
 "sicil.subtitle" = "What you earned, from which channel, and the day it was written.";
 "sicil.mantra" = "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.";
 "sicil.line.drop" = "LFA DROP";

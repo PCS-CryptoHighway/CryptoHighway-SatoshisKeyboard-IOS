@@ -63,7 +63,7 @@ Kaynak: `~/.claude/plans/piksel/derinlik-ham.json` (görsellere bakılmadı, ana
 
 | ne | EN kanonik | TR (oyuncuya görünen) | nerede yaşar |
 |---|---|---|---|
-| sistem / sayfa başlığı | **PROOF COSMETICS** | KANIT KOZMETİKLERİ | `kanit.title` · Profil satırı · `.pageTitle` |
+| sistem / sayfa başlığı | **PROOF COSMETICS** | KANIT KOZMETİKLERİ | `kanit.title` · `.pageTitle` · Profil satırı `kanit.row` «Proof Cosmetics / Kanıt Kozmetikleri» (X60-C4) |
 | raf ③ (en üstte — 1. gün açılır) | **GILT GROUND** | YALDIZ ZEMİNİ | `kanit.shelf.gilt` · `KanitRafi.yaldiz` |
 | raf ② (2. gün) | **PERIOD SEAL** | DÖNEM MÜHRÜ | `kanit.shelf.seal` · `KanitRafi.muhur` |
 | raf ① (günü ÖLÇÜLEMEDİ → en altta) | **FORGE MARK** | DÖVME İZİ | `kanit.shelf.forge` · `KanitRafi.forge` |
@@ -136,6 +136,7 @@ Sıra ANLAMLI ve ÖLÇÜLMÜŞ: en erken açılan raf en üstte (yaldız → mü
 | anahtar | EN | TR |
 |---|---|---|
 | `kanit.title` | PROOF COSMETICS | KANIT KOZMETİKLERİ |
+| `kanit.row` | Proof Cosmetics | Kanıt Kozmetikleri |
 | `kanit.subtitle` | Three shelves. None for sale. Each fed by a different channel. | Üç raf. Hiçbiri satılık değil. Her birini ayrı bir kanal besler. |
 | `kanit.mantra` [K] | NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD. | (EN) |
 | `kanit.shelf.gilt` / `.seal` / `.forge` | GILT GROUND / PERIOD SEAL / FORGE MARK | YALDIZ ZEMİNİ / DÖNEM MÜHRÜ / DÖVME İZİ |

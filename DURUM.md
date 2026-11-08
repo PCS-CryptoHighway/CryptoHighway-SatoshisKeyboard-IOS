@@ -1,3 +1,10 @@
+## 2026-11-09 · iOS X60-C4 — Profil satır başlıkları tek biçim (TR Onay 260 bekler) · dal `sk-x60f3-550` (X60-F2 a47e19a1 üstü) · orkestra 938ef051 · **push yok**
+
+- **Karar:** orkestra C4 11-09 (Reader sordu; rol kuralı): satır başlığı tek biçim; yerin KENDİ ekran başlığı büyük harf kalır (11-08 K7 b'nin özü korunur).
+- **8 yeni satır anahtarı (EN + TR + `enYedek`):** `sicil.row` · `kanit.row` · `dayLedger.row` · `recordhall.row` · `locker.row` [K] · `sefer.row` · `hunt.row` [K] · `proving.row`. Orkestranın saydığı 4'ün ötesindeki 4'ü de aynı rol (rol kuralı). `recordhall.entry.row` değeri değişmedi: Server content pack aynası (`contentpacks_server_tr_ayna`), o yüzden ayrı anahtar.
+- **Çiviler:** `kanit_kozmetikleri` Y8 + `kazanim_sicili` Y8 + mutasyon M8 `.row` anahtarını okur (anlam aynı: satır kendi tablosundan) · `kazanim-sicili` ve `kanit-kozmetikleri` content-pack md aynaları.
+- **Kanıt:** Debug **TEST BUILD SUCCEEDED** · **✅ 550 NÖBET, KIRMIZI YOK** · kareler `X60F-550-kare/C4-L/` 402 EN+TR, kesik 0 · ad taraması 0. **375 karesi alınmadı.**
+
 ## 2026-11-09 · iOS X60-F2 — 550 sahasındaki elle 44'ler `RDLOlcu.dokunmaTabani`'na · dal `sk-x60f3-550` (sk 701d0dac) · orkestra 938ef051 · **push yok**
 
 - **Belirtece bağlanan 12 yer:** Purchase 7 satın alma/restore düğmesi · ProfileItem satırı · UpgradeBadge CTA + × kutusu · ProfileHeader dişli kutusu · Activity «hepsini gör» satırı. Purchase sekme şeridi X60-C segment kuralına geçti: dilim `dokunmaTabani` + kap payı `seritKapPayi` = `seritBoyu` 48 (önce 40 + 2 = 44). `normalize(44)` olanlar simge boyu, dokunma hedefi değil — dokunulmadı.

@@ -38,6 +38,7 @@ enum SicilMetin {
     /// EN KANONİK GÖVDE — `en.lproj/Sicil.strings` ile BİREBİR aynıdır (Y6).
     static let enYedek: [String: String] = [
         "sicil.title": "PROOF SHELF",
+        "sicil.row": "Proof Shelf",
         "sicil.subtitle": "What you earned, from which channel, and the day it was written.",
         "sicil.mantra": "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.",
         "sicil.line.drop": "LFA DROP",

@@ -3,6 +3,7 @@
    Özel adlar (QUANTUM REFORGE · OMEGATSU · LASER FOCUS AGAIN) [K] kalır.
    Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır (nöbet Y9 paritesi). */
 "kanit.title" = "KANIT KOZMETİKLERİ";
+"kanit.row" = "Kanıt Kozmetikleri";
 "kanit.subtitle" = "Üç raf. Hiçbiri satılık değil. Her birini ayrı bir kanal besler.";
 "kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
 "kanit.shelf.gilt" = "YALDIZ ZEMİNİ";

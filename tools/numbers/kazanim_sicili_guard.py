@@ -546,8 +546,8 @@ def main() -> int:
                 "çözülüyor — Localizable'da anahtar yok, ekrana ham anahtar düşer."
             )
     giris = yorumsuz(GIRIS_DOSYASI.read_text(encoding="utf-8"))
-    if 'SicilMetin.t("sicil.title")' not in giris:
-        ihlaller.append("Y8 GİRİŞ KAPISI YOK: Profile.swift rafın satırını `SicilMetin.t(\"sicil.title\")` ile adlandırmıyor.")
+    if 'SicilMetin.t("sicil.row")' not in giris:   # X60-C4: satır kendi satır anahtarı (Onay 260)
+        ihlaller.append("Y8 GİRİŞ KAPISI YOK: Profile.swift rafın satırını `SicilMetin.t(\"sicil.row\")` ile adlandırmıyor.")
 
     # ── Y9: kapı haritadan yürür — perde rota bilmez, kapalı kapıya düğme yok
     kapi_govdesi = govde(ekran, "kayitKapisi")

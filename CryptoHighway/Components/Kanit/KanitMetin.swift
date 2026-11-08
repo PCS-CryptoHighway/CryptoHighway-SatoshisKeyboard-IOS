@@ -39,6 +39,7 @@ enum KanitMetin {
     /// EN KANONİK GÖVDE — `en.lproj/Kanit.strings` ile BİREBİR aynıdır (Y9).
     static let enYedek: [String: String] = [
         "kanit.title": "PROOF COSMETICS",
+        "kanit.row": "Proof Cosmetics",
         "kanit.subtitle": "Three shelves. None for sale. Each fed by a different channel.",
         "kanit.mantra": "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.",
         "kanit.shelf.gilt": "GILT GROUND",
