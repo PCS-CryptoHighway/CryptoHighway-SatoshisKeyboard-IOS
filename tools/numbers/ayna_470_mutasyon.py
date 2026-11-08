@@ -30,7 +30,7 @@ CAPA = "tools/i18n/ek391_capa.json"
 MUTASYONLAR: list[tuple[str, str, str, str, str | None, Path]] = [
     ("M1 forge «bedeller» → «maliyetler» geri (133 S1)", FORGE_TR, "malzemeler tüketilir, bedeller harcanır",
      "malzemeler tüketilir, maliyetler harcanır", "Y1", NOBET),
-    ("M2 bar reforge «bedelidir» → «maliyetidir»", BAR_TR, "reforge bedelidir", "reforge maliyetidir", "Y1", NOBET),
+    ("M2 bar reforge «bedelidir» → «maliyetidir»", BAR_TR, "Reforge bedelidir", "Reforge maliyetidir", "Y1", NOBET),
     ("M3 lfa.focus TR «LSA:» düşer (134 d)", LFA_TR, '"LSA: tek bir coin için kilitli süreli seans."',
      '"Tek bir coin için kilitli süreli seans."', "D1", NOBET),
     ("M4 lfa EN tuş cümlesi geri (134 j)", LFA_EN, '"The slot buttons."', '"Keys 1, 2 and 3, or the slot buttons."',

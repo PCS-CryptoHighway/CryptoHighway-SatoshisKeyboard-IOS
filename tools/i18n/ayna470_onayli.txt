@@ -2,8 +2,8 @@
 # Sütunlar: dosya · JSON yolu («/» ayraçlı) · onay · sha256[:12] · bayt (UTF-8). Kaynak Server fee80f77 (`ayna.py --yaz`),
 # Server ikiziyle bayt bayt eş (ayna_470_guard S1). KARAR 133 S1 bedel (5) · KARAR 134 S1 (d) LSA · (e) tier/kademe · (j) yuva düğmesi.
 # Canlı bayt sapar ya da satır düşerse 🔴 (ayna_470_guard D1). Yeni oyuncu baytı yok: onay 116 Server ikizini okudu.
-CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json	sayfalar/bar.trial/nasil[2]	onay 116	d6101e9ebeba	87
-CryptoHighway/SK/Bilgi/icerik-tr/craft.icerik.tr.json	sayfalar/craft.trial/nasil[0]	onay 116	f9a749e912d3	87
+CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json	sayfalar/bar.trial/nasil[2]	onay 116 + 259	bf82a7176d73	87
+CryptoHighway/SK/Bilgi/icerik-tr/craft.icerik.tr.json	sayfalar/craft.trial/nasil[0]	onay 116 + 259	aca6f51c8168	87
 CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar/forge.recipe/nasil[1]	onay 116	e22af2891266	88
 CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar/forge.chance/nasil[3]	onay 116	e22af2891266	88
 CryptoHighway/SK/Bilgi/icerik-tr/lfa.icerik.tr.json	sayfalar/lfa.focus/nedir	onay 116	7918553bf540	46
