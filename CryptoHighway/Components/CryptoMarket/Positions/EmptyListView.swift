@@ -63,16 +63,10 @@ struct EmptyListView: View {
                     hapticFeedback()
                     retry()
                 } label: {
+                    // X60 · ikincil eylem rolü (`rdlTus(.ikincil)`): elle çizilmiş 8 köşe
+                    // + 30 pt kutu, birincil kapsülün yanında üçüncü bir tuş dili yapıyordu.
                     Text("RE-READ")
-                        .rdlYazi(.bolum)
-                        .foregroundStyle(Color.brand)
-                        .padding(.vertical, normalizeHeight(8))
-                        .padding(.horizontal, normalizeWidth(16))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(Color.brand.opacity(0.05))
-                                .stroke(Color.brand.opacity(0.12), lineWidth: 0.5)
-                        )
+                        .rdlTus(.ikincil)
                 }
                 .buttonStyle(LFAPressStyle())
                 .padding(.top, normalizeHeight(12))
@@ -85,13 +79,12 @@ struct EmptyListView: View {
                     hapticFeedback()
                     action()
                 } label: {
+                    // X60 · birincil eylem rolü (`rdlTus(.birincil)`) — kapsül, vurgu dolgu,
+                    // `.eylem` yazı rolü, 44 pt. Elle çizilmiş kopya (Inter 13 black) rol
+                    // dışıydı; aynı ekrandaki öteki tuşlarla punto/ağırlık uyuşmuyordu.
                     Text(actionTitle)
-                        .font(.inter(normalize(13), weight: .black))
-                        .foregroundStyle(Color.rdlVurguUstu)
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.vertical, normalizeHeight(12))
-                        .background(Capsule().fill(Color.brandCyan))
                         .skTekSatir()
+                        .rdlTus(.birincil)
                 }
                 .buttonStyle(LFAPressStyle())
                 .padding(.top, normalizeHeight(12))

@@ -339,7 +339,6 @@ struct CoinDetailView: View {
                 ],
                 selection: $selectedOption
             )
-            Spacer()
         }
     }
 }

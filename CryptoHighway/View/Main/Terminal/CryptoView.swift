@@ -261,11 +261,8 @@ struct CryptoView: View {
                     // ve tur tekrar düğmesi de oraya taşındı. Classic'te bayrak
                     // hiç yazılmaz ⇒ HeaderView aynen çizilir.
                     if !skKabukIcinde {
-                        HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                            .overlay(alignment: .trailing) {
-                                CoachmarkReplayButton(screen: .pro)
-                                    .padding(.trailing, normalizeWidth(12))
-                            }
+                        // X60 · ⓘ başlığın kardeşi (bindirme seri dilimini örtüyordu).
+                        HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .pro)
                     } else {
                         // SK ekran başı (plan §0.3 KARAR "MARKET OPS · BLOCKCHAIN";
                         // #17 20 px ekran başı kademesi). Classic başlığı
@@ -376,7 +373,7 @@ struct CryptoView: View {
                         //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
                         //    hüküm 21.222). Kopyalamak benimsemek değildir.
                         .padding(normalizeWidth(12))
-                        .cardStyle(cornerRadius: normalize(12))
+                        .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(4))
                         .id("proChart")
@@ -418,6 +415,9 @@ struct CryptoView: View {
                         // harcandıktan sonra söylemek, hiç söylememenin
                         // pahalı biçimidir.
                         KeyNetworkSerit(kimlik: .terminal)
+                            // X60 · sayfanın her kartı gibi 16 pt kenar payı (kenardan kenara taşıyordu;
+                            // Activity'deki aynı şerit zaten 16 pt içeride).
+                            .padding(.horizontal, normalizeWidth(16))
 
                         MarketProvenanceLine()
 
@@ -684,6 +684,7 @@ struct CryptoView: View {
                     }
                 ) {
                     LongShortSheet(coinName: piyasa, isShort: tradeIsShort)
+                        .x60GenislikProbu()
                         .id(tradeIsShort)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
@@ -752,6 +753,7 @@ struct CryptoView: View {
 
 
         }  // VStack
+        .x60GenislikProbu()   // X60 · DEBUG `-x60_375` 375 pt ölçümü; argümansız dokunmaz
         }  // ZStack
         .overlay {
             MarketAttackOverlay(
@@ -927,7 +929,7 @@ struct CryptoView: View {
             //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
             //    hüküm 21.222). Kopyalamak benimsemek değildir.
             .padding(normalizeWidth(16))
-            .cardStyle(cornerRadius: normalize(12))
+            .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
             .padding(.horizontal, normalizeWidth(24))
 
             Text(AppLocale.plural("positions.closeAll.body", count))

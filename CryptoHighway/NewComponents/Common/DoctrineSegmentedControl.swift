@@ -62,8 +62,12 @@ struct DoctrineSegmentedControl: View {
                             .lineLimit(1)
                     }
                     .foregroundStyle(isSelected ? accent : Color.colorTextDark.opacity(0.5))
-                    .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(12))
+                    // X60 (Reader 2026-11-08 · "Long/Short ile altındaki butonlar dengesiz"):
+                    // şerit sola yapışık duruyordu (sağ kenarı üstündeki panelle hizasızdı)
+                    // ve dilim 32 pt'ydi (dokunma alanı 44 altı). Dilimler kalan genişliği
+                    // EŞİT paylaşır; dilim 40 + kap payı 2×2 = 44 — aksiyon paneliyle aynı boy.
+                    .frame(maxWidth: .infinity, minHeight: 40)
                     .background {
                         if isSelected {
                             ZStack {

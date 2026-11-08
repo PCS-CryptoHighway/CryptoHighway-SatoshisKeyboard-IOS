@@ -129,7 +129,8 @@ struct KeyNetworkSerit: View {
                 .foregroundStyle(kapi.acik ? Color.brandGold.opacity(0.75) : Color.rdlSolukIkincil)
             }
         }
-        .frame(minHeight: normalizeHeight(44))
+        // X60 · başlık satırı dokunulmaz bir satır; 44 pt asgari boy kartın üstüne
+        // boş bir bant koyuyordu (üst pay ≈ 28, alt pay 12 — kart tepeden ağır).
     }
 
     private func alan(_ etiket: String, _ deger: String) -> some View {

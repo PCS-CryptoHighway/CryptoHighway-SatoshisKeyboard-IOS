@@ -104,6 +104,11 @@ struct LongShortSheet: View {
     }
 
     var body: some View {
+        // X60 · 375 pt'de (SE) sheet içeriği ekrandan uzun: klavye kapısı kartı açıkken üst kart
+        // tutamacın altına, alt yasal not ekranın dışına taşıyordu (iki uçtan kesik). İçerik sığmazsa
+        // kayar; sığdığı ekranda (`.basedOnSize`) kaydırma ve sekme yok — büyük ekran aynen.
+        GeometryReader { kap in
+        ScrollView(.vertical, showsIndicators: false) {
         VStack(spacing: 0) {
 
             // MARK: Keyboard gate (2026-07-05)
@@ -151,7 +156,9 @@ struct LongShortSheet: View {
                                     : Color.rdlSolukIkincil
                             )
                             .padding(.horizontal, normalizeWidth(12))
-                            .padding(.vertical, normalizeHeight(8))
+                            // X60 · yön seçici sola yapışık 30 pt kapsüllerdi: iki yön satırı EŞİT
+                            // paylaşır, dokunma alanı 44 pt (Pro sekme şeridiyle aynı ritim).
+                            .frame(maxWidth: .infinity, minHeight: 44)
                             .background(
                                 Group {
                                     if selected {
@@ -167,8 +174,6 @@ struct LongShortSheet: View {
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · yön seçici — ikincil: bir CTA değil bir segment
                 }
-
-                Spacer()
             }
             .padding(.top, normalizeHeight(24))
 
@@ -182,16 +187,25 @@ struct LongShortSheet: View {
             // Tap → isLimitPriceActive=true, numpad o değeri edit eder.
             HStack(spacing: normalizeWidth(8)) {
                 usdAmountCard
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 if selectedOrderType == .limit {
                     limitPriceCard
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(.spring(response: 0.32, dampingFraction: 0.78), value: selectedOrderType)
+            // X60 · tutar kartının iç `Spacer`ı kartı sheet'in bütün artık yüksekliğine şişiriyordu
+            // (büyük ekranda tutar ile bakiye arasında ~300 pt boş kutu; SE'de görünmüyordu). Satır
+            // artık doğal boyunda: iki kart (Limit'te yan yana) en uzun olanın boyunu paylaşır.
+            .fixedSize(horizontal: false, vertical: true)
+            // X60 · hareket kapısı: Reduce Motion / oyuncunun hareket anahtarı (`RDLMotion.honest`).
+            .animation(RDLMotion.honest(.spring(response: 0.32, dampingFraction: 0.78)), value: selectedOrderType)
             .padding(.top, normalizeHeight(24))
+
+            // X60 · artan yükseklik iki öbeğin ARASINA gider: üstte yön · piyasa · tutar, altta bilgi ·
+            // eylem · tuş takımı (başparmak hizası). Sığmayan ekranda (SE) pay 0, içerik kayar.
+            Spacer(minLength: 0)
 
             // MARK: Order Info
             orderInfoPanel
@@ -330,10 +344,13 @@ struct LongShortSheet: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(8))
-
-            Spacer()
+                .padding(.bottom, normalizeHeight(16))
         }
         .padding(.horizontal, normalizeWidth(16))
+        .frame(minHeight: kap.size.height, alignment: .top)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Doktrin atmosferi — trade/numpad yüzeyi de kuşanılan dünyaya döner
         // (kullanıcı: "doktrin geliyor ama numpad düz kalıyor, tema kırık").

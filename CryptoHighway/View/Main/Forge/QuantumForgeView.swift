@@ -53,11 +53,8 @@ struct QuantumForgeView: View {
                     //    sabit `VStack` çivisini KALDIRMAKTIR — alt navigatörde de aynı
                     //    ders çıkmıştı: *"bir tek biz eklemeyi unutmuşuz gibi."*
                     //    Şerit içeriğin İLK ÇOCUĞU: aynı görünür, artık kımıldıyor.
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                        .overlay(alignment: .trailing) {
-                            CoachmarkReplayButton(screen: .forge)
-                                .padding(.trailing, normalizeWidth(12))
-                        }
+                    // X60 · ⓘ başlığın kardeşi (bindirme seri dilimini örtüyordu).
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .forge)
                     ZStack(alignment: .top) {
                         // LFALaser ile aynı starfield arka plan.
                         StarfieldBackdrop(
@@ -1065,7 +1062,7 @@ struct QuantumForgeView: View {
             //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
             //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
             //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
-            .cardStyle(cornerRadius: normalize(12))
+            .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
         }
     }
 

@@ -216,7 +216,8 @@ struct ProActionPanel: View {
         }) {
             VStack(spacing: normalizeHeight(0)) {
                 Text(label)
-                    .font(.inter(14, weight: .semibold))
+                    // X60 · ölçekli punto (alt satır `rdlYazi` ölçekli; ham 14 SE'de orantısızdı).
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                 Text(LocalizedStringKey(sub))
                     .rdlYazi(.satir)

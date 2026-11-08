@@ -22,7 +22,6 @@ struct CryptoOptions: View {
                 ],
                 selection: $selectedOption
             )
-            Spacer(minLength: 0)
         }
     }
 }

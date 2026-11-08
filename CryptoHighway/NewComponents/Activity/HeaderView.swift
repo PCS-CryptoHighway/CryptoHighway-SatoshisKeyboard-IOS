@@ -31,6 +31,13 @@ struct HeaderView: View {
     /// `TopNavigatorBar` (page title + sync + 4 metric) korunur — explicit
     /// `compact: false` geçilir.
     var compact: Bool = true
+    /// X60 (Reader 2026-11-08 · 549 bulgusu B1) — ekranın tur tekrar ⓘ'si.
+    /// Eskiden çağıranlar `.overlay(alignment: .trailing)` ile bindiriyordu:
+    /// bindirme bandı DARALTMAZ, `ViewThatFits` tam genişliği görüp uzun
+    /// satırı seçiyor ve ⓘ seri dilimiyle ve sağ chevron'la üst üste
+    /// biniyordu (18 Pro'da «DAY ONE» ⓘ altında, SE'de hiç yok). Artık ⓘ
+    /// satırın KARDEŞİ: yer kaplar, merdiven kalan genişliği ölçer.
+    var replay: CoachmarkScreen? = nil
 
     // LFA-only launch flag'leri — legacy layout aktif değil; korunuyor (transform).
     private let showUPNL = false
@@ -242,14 +249,19 @@ struct HeaderView: View {
                     zincirSatiri(headline: headline, live: nil, streak: nil)
                 }
 
-                CompactTitleSigil(depth: chain?.ring.rawValue)
+                // X60 (550 bulgusu) — chevron sigil'in ALTINDA üçüncü bir satırdı: başlık
+                // "PNL ANALYSIS · 2 ONLINE" iken "·"nin altına düşüp başlıktan kopuk duruyordu.
+                // Silinmedi; sigil'le aynı satırda, sigil'e hizalı.
+                HStack(spacing: normalizeWidth(4)) {
+                    CompactTitleSigil(depth: chain?.ring.rawValue)
 
-                // ADIM-6 [27] — tıklanabilirlik affordance'ı: tam barın soluk
-                // chevron'unun compact eşleniği (TopNavigatorBar:102-104
-                // birebir; icat yok). Pulse yokken de "buraya basılır" okunur.
-                Image(systemName: "chevron.right")
-                    .font(.system(size: normalize(10), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                    // ADIM-6 [27] — tıklanabilirlik affordance'ı: tam barın soluk
+                    // chevron'unun compact eşleniği (TopNavigatorBar:102-104
+                    // birebir; icat yok). Pulse yokken de "buraya basılır" okunur.
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(10), weight: .bold))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                }
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, normalizeHeight(6))
@@ -350,8 +362,15 @@ struct HeaderView: View {
 
             gate
                 .layoutPriority(0)
+
+            if let replay {
+                CoachmarkReplayButton(screen: replay)
+                    .fixedSize()
+                    .layoutPriority(2)
+            }
         }
         .padding(.leading, normalizeWidth(8))
+        .padding(.trailing, normalizeWidth(replay == nil ? 0 : 12))
     }
 
     /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView

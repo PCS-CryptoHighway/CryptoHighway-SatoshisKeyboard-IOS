@@ -102,6 +102,21 @@ struct StarfieldBackdrop: View {
             }
         }
         .frame(height: height)
+        // X60 (550 bulgusu) — bandın üst ve alt kenarı sayfa zemininden SERT bir dikişti: kaydırınca
+        // kartların ortasından geçen ayrık bir dikdörtgen (Settings · Purchase · Wallet · Inventory;
+        // 24 çağrı yeri). İki kenarlı alfa maskesi tek yerden hepsini zemine eritir.
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .clear, location: 0.00),
+                    .init(color: .black, location: 0.15),   // maske yalnız alfayı okur
+                    .init(color: .black, location: 0.75),
+                    .init(color: .clear, location: 1.00),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
         .allowsHitTesting(false)
     }
 

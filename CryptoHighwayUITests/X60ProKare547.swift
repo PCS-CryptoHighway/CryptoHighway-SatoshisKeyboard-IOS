@@ -1,0 +1,110 @@
+//
+//  X60ProKare547.swift
+//  CryptoHighwayUITests
+//
+//  X60 (Reader 2026-11-08) — Classic **Pro** sekmesinin önce/sonra kareleri, oyuncunun yolundan: Classic kabuk
+//  (`-sk_kabuk classic`) › `-uiProbe pro` › üst (coin + grafik) › aksiyon paneli (Short · Action · Long) ve altı
+//  (şeritler + Positions/Open Orders/History + boş liste) › sayfa sonu › Long sheet (yalnız açılır, emir YOK).
+//  `SK_DIL` en|tr · `SK_ON` dosya öneki · kare `SK_KARE_DIZIN`.
+//  `SK_375=1` → `-x60_375` (DEBUG): Pro kökü 375 pt genişlik + SE ölçeği, aynı oturum (yeni uid YOK).
+//  Hesapsız sim'de kök görünmezse «ölçülemedi» satırı basar; sahte veri yok.
+//
+
+import XCTest
+
+final class X60ProKare547: XCTestCase {
+
+    private func kaydet(_ ad: String) {
+        let ss = XCUIScreen.main.screenshot()
+        let ek = XCTAttachment(screenshot: ss)
+        ek.name = ad
+        ek.lifetime = .keepAlways
+        add(ek)
+        guard let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] else { return }
+        try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(ad).png"))
+    }
+
+    /// Sayfayı sol 4 pt kenardan kaydırır (grafiğe ve tuşlara değmez).
+    private func kaydir(_ app: XCUIApplication, oran: CGFloat = 0.40) {
+        let w = app.windows.firstMatch
+        // 375 kipinde içerik ortalı 375 pt; kenar payı içeriğin sol kenarından ölçülür.
+        let sol = ProcessInfo.processInfo.environment["SK_375"] == "1" ? max(0, (w.frame.width - 375) / 2) : 0
+        let x = (sol + 4) / max(1, w.frame.width)
+        // oran > 0 aşağı (içerik yukarı), oran < 0 yukarı (sayfa başına dönüş).
+        let bas: CGFloat = oran >= 0 ? 0.80 : 0.25
+        let a = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: bas))
+        let b = w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: bas - oran))
+        a.press(forDuration: 0.05, thenDragTo: b)
+        sleep(1)
+    }
+
+    /// Anlatım perdelerini kapatır (disclaimer · coachmark). Para/emir tuşlarına basmaz.
+    private func perdeleriKapat(_ app: XCUIApplication) {
+        let adlar = ["I Understand", "Anladım", "Got it", "Anlaşıldı", "Skip", "Atla", "Not now", "Şimdi değil"]
+        for _ in 0..<8 {
+            let d = adlar.lazy.map { app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", $0)).firstMatch }
+                .first { $0.exists && $0.isHittable }
+            guard let d else { return }
+            d.tap(); sleep(2)
+        }
+    }
+
+    func testProKareleri() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let on = "\(env["SK_ON"] ?? "pro")-\(dil)"
+        let app = XCUIApplication()
+        app.launchArguments = ["-sk_kabuk", "classic", "-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil, "-uiProbe", "pro"]
+            + (env["SK_375"] == "1" ? ["-x60_375"] : [])
+        app.launch()
+        sleep(8)
+        // `SK_MISAFIR=1` — temiz SE sim'inde onboarding'i geçip TEK misafir açar (Reader 11-08 «Olur», yalnız
+        // SK-547-X60-SE, yerel dev API). Misafir tuşuna en fazla BİR kez basılır.
+        if env["SK_MISAFIR"] == "1" {
+            let adlar = ["Stay in Classic", "I Understand", "Set Out", "Skip", "Atla", "Get Started", "Next", "İleri", "Anladım"]
+            let misafir = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Enter as guest' OR label BEGINSWITH[c] 'Misafir'")).firstMatch
+            var basildi = false
+            for m in 0..<25 {
+                if app.tabBars.firstMatch.exists || app.buttons["Pro"].exists { break }
+                if !basildi && misafir.exists && misafir.isHittable {
+                    kaydet("\(on)-0-giris-\(m)"); misafir.tap(); basildi = true; sleep(5); continue
+                }
+                if let d = adlar.lazy.map({ app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", $0)).firstMatch })
+                    .first(where: { $0.exists && $0.isHittable }) {
+                    kaydet("\(on)-0-giris-\(m)"); d.tap()
+                }
+                sleep(3)
+            }
+            kaydet("\(on)-0-misafir")
+            app.terminate(); app.launch(); sleep(8)
+        }
+        perdeleriKapat(app)
+        sleep(3)
+        let panel = app.buttons.matching(NSPredicate(format: "identifier CONTAINS 'pro.' OR label CONTAINS[c] 'Long'")).firstMatch
+        guard panel.waitForExistence(timeout: 10) else { kaydet("\(on)-kok"); print("=== X60-547 ölçülemedi: Pro paneli yok ==="); return }
+        kaydet("\(on)-1-ust")
+        kaydir(app)
+        kaydet("\(on)-2-panel")
+        kaydir(app)
+        kaydet("\(on)-3-liste")
+        for _ in 0..<4 { kaydir(app, oran: 0.6) }
+        kaydet("\(on)-4-son")
+        // Long sheet — yalnız açılır, ekran kaydedilir, kaydırarak kapatılır. Emir gönderilmez.
+        for _ in 0..<6 { kaydir(app, oran: -0.6) }
+        sleep(1)
+        kaydir(app)
+        let long = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Long' OR label CONTAINS[c] 'Uzun'")).firstMatch
+        if long.exists && long.isHittable {
+            long.tap(); sleep(3)
+            kaydet("\(on)-5-long-sheet")
+            app.swipeUp(velocity: .slow); sleep(2)
+            kaydet("\(on)-6-long-sheet-alt")
+            app.swipeDown(velocity: .fast); sleep(2)
+            perdeleriKapat(app)
+        } else {
+            print("=== X60-547 ölçülemedi: Long tuşu dokunulamaz ===")
+        }
+        print("=== X60-547 \(on) kareler tamam ===")
+    }
+}

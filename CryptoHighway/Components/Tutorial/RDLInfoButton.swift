@@ -31,7 +31,8 @@ struct RDLInfoButton: View {
             Image(systemName: systemName)
                 .font(.system(size: normalize(14), weight: .light))
                 .foregroundStyle(Color.rdlSoluk)
-                .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                // X60 (550 bulgusu) · dokunma alanı 30 pt idi (44 altı); simge aynı punto, kutu 44.
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(LFAPressStyle())

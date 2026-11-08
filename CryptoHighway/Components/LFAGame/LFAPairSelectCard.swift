@@ -178,7 +178,7 @@ extension View {
             //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
             //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
             //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
-            .cardStyle(cornerRadius: normalize(12))
+            .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
     }
 }
 
