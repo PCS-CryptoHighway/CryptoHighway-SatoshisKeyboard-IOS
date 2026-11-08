@@ -153,9 +153,28 @@ struct LFAPairSelectCard: View {
                 case .lintel:
                     // Dolgu KALKAR; yerine tek alt hairline. Aynı ikon/başlık/
                     // caret, aynı dokunma alanı, aynı sheet — yalnız AĞIRLIK gider.
-                    Rectangle()
-                        .fill(wornAccent.opacity(0.18))
-                        .frame(height: 0.5)
+                    //
+                    // X60-548b (G2) — LENTO ÖRTER. Dolgusuz lentonun ardından
+                    // K28 ustasının kapüşonu geçiyordu: başlık yazısı figürün
+                    // ÜSTÜNE biniyor, hairline başını kesiyordu (kare:
+                    // X60-548-kare/once/L-tr-sabit.png). Kiriş artık odanın
+                    // kendi koyu tonuyla (kart değil, köşesiz, ekran kenarına
+                    // kadar) örter; usta kirişin ALTINDAN belirir. Slab geri
+                    // gelmedi: açık kart dolgusu yok, yalnız dünyanın zemini.
+                    ZStack(alignment: .bottom) {
+                        // Üst kenar yumuşar (sert bant çizgisi olmasın), alt
+                        // kenar kirişin hairline'ında keskin biter.
+                        LinearGradient(
+                            stops: [.init(color: Color.rdlDerinlik.opacity(0), location: 0),
+                                    .init(color: Color.rdlDerinlik.opacity(0.94), location: 0.35),
+                                    .init(color: Color.rdlDerinlik.opacity(0.94), location: 1)],
+                            startPoint: .top, endPoint: .bottom)
+                            .padding(.horizontal, -normalizeWidth(16))
+                            .padding(.top, -normalizeHeight(12))
+                        Rectangle()
+                            .fill(wornAccent.opacity(0.18))
+                            .frame(height: 0.5)
+                    }
                 }
             }
         }

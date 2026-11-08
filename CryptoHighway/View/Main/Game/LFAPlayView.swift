@@ -189,14 +189,30 @@ struct LFAPlayView: View {
         actionSubLabelBody(AppLocale.t(key), active: active, tint: tint)
     }
 
+    /// X60-548b — ÖLÇÜLDÜ (SE karesi, 11-08): alt yazı 7 pt tasarımdı → SE'de
+    /// `normalize` ile ~5,3 pt, `minimumScaleFactor 0.7` ile ~3,7 pt'ye
+    /// iniyordu; pasif kontrast ULTI 2,13:1 · ONE 1,65:1 (eşik 4,5:1).
+    /// Şimdi RDL `rozet` rolünün ölçüsü (10 pt · bold · 0,15 em). Kasası
+    /// UYGULANMAZ: "BOSS · 3.7s" saniyeyi küçük harfle söyler, rol kasası
+    /// onu "3.7S" yapardı. Renk `lfaDugmeYazisi` (pasif hâl de okunur).
     private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
-        Text(verbatim: metin)
-            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-            .foregroundStyle(active ? tint.opacity(0.8) : tint.opacity(0.35))
-            .tracking(1)
+        let rol = RDLYaziRolu.rozet
+        return Text(verbatim: metin)
+            .font(.rdlAile(rol.aile, normalize(rol.punto), relativeTo: rol.stil, weight: rol.agirlik))
+            .tracking(rol.araliki)
+            .foregroundStyle(lfaDugmeYazisi(tint, active: active))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.85)
             .allowsHitTesting(false)
+    }
+
+    /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
+    /// Pasif hâl kimlik rengini taşır ama okunur: renk METİN rolüne %45 karışır
+    /// (koyu temada beyaza, açık temada mürekkebe — sabit `.white` açık temada
+    /// kaybolurdu, `kor_beyaz_guard`). Ölçüm 18 Pro: ≥ 6,4:1. Pasiflik ikonun sönüklüğü ve kapsülün
+    /// dolgusuzluğuyla söylenir, yazının okunmazlığıyla değil.
+    private func lfaDugmeYazisi(_ tint: Color, active: Bool) -> Color {
+        active ? tint.opacity(0.95) : tint.mixCompat(with: Color.rdlMetin, by: 0.45)
     }
 
     /// 2026-05-05 — User thesis (quitter gratitude) entegre: gerçek zihin
@@ -638,6 +654,15 @@ struct LFAPlayView: View {
                         .padding(.trailing, normalizeWidth(24))
                     }
 
+                // X60-548b (G3) — ARTAN YÜKSEKLİK İKİYE BÖLÜNÜR. Hero karesi
+                // üste yapışıktı; 18 Pro'da hero ile ray arasında ~200 pt boş
+                // bant kalıyordu (kare: X60-548-kare/once/L-tr-sabit.png).
+                // Bu boşluk hero'nun ÜSTÜNE ve ALTINA eşit dağılır: hero dikey
+                // olarak lento ile ray arasının ortasında durur. SE'de artan
+                // yer ~0 → yerleşim değişmez. Amblem hero merkezini ölçtüğü
+                // için halkalar kendiliğinden birlikte iner.
+                Spacer(minLength: 0)
+
                 // Kart görseli — chamber bg + combo display. Hit-test off;
                 // boş alanlar altındaki MultiTouchTapView'e tap'i geçirir.
                 gameArea
@@ -673,6 +698,10 @@ struct LFAPlayView: View {
                 scoreBubble
                     .allowsHitTesting(false)
                     .opacity(celebrationDimsAmbient ? 0 : 1)
+                    // X60-548b — balonun yeri SIFIRDA da ayrılır: hero artık
+                    // dikey ortalı, balon ilk puanla doğunca hero ve halkalar
+                    // ZIPLAMAZ (yer ayrılmasa ortalama yarı yüksekliği kaydırırdı).
+                    .frame(minHeight: normalizeHeight(36))
                     .padding(.top, normalizeHeight(8))
 
                 Spacer(minLength: 0)
@@ -1448,8 +1477,10 @@ struct LFAPlayView: View {
                     .frame(width: normalizeWidth(26), height: normalizeWidth(26))
                     .foregroundStyle(isActive ? Color.rdlMetin : Color.rdlMetin.opacity(0.55))
                 Text(AppLocale.t("etiket.tap"))
-                    .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : Color.rdlMetin.opacity(0.45))
-                    .rdlYazi(.satir)
+                    .foregroundStyle(isActive ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.rdlMetin, active: false))
+                    // X60-548b — ray düğmesi ADI = `eylem` rolü (10 pt black),
+                    // alt yazının (rozet 10 pt bold) altında kalmaz; üçü aynı.
+                    .rdlYazi(.eylem)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
@@ -1492,12 +1523,12 @@ struct LFAPlayView: View {
                         lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
+                // X60-548b — ROL KURALI: üç düğmenin adı aynı rol (`eylem`).
                 Text(AppLocale.t("etiket.ulti"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : Color.brandAmber.opacity(0.4)
+                        lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)
                     )
-                    .tracking(1.5)
+                    .rdlYazi(.eylem)
                 actionSubLabel("lfa.action.ulti.sub",
                                active: lfaStore.canUltimate,
                                tint: lfaStore.canUltimate ? .white : Color.brandAmber)
@@ -1572,12 +1603,12 @@ struct LFAPlayView: View {
                         lfaStore.canOmegatsu ? Color.rdlMetin : Color.brandPurple.opacity(0.45)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canOmegatsu)
+                // X60-548b — ROL KURALI: üç düğmenin adı aynı rol (`eylem`).
                 Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? Color.rdlMetin.opacity(0.95) : Color.brandPurple.opacity(0.5)
+                        lfaStore.canOmegatsu ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandPurple, active: false)
                     )
-                    .tracking(1.5)
+                    .rdlYazi(.eylem)
                     .contentTransition(.identity)
                 // İki hâl, iki GERÇEK: kapalıyken BEDELİ, açıkken PENCEREYİ söyler.
                 // V15 (2026-08-17): eski yorum "sayılar sunucu config'inden" diyordu
@@ -1856,12 +1887,26 @@ struct LFAPlayView: View {
                     .foregroundStyle(coachColor)
                     .tracking(coachTracking)
                     .multilineTextAlignment(.center)
+                    // X60-548b — OKUNURLUK HALESİ. SE'de hero karesi lentonun
+                    // hemen altında başlar ve fısıltı K28 ustasının kapüşonunun
+                    // ÜSTÜNE düşer (kare: X60-548-kare/b-sonra/SE-tr-rm0.png).
+                    // Odanın kendi koyu tonunda yumuşak bir zemin yazıyı
+                    // figürden ayırır; konum ve metin (K4) aynen kalır.
+                    // `.shadow` DEĞİL: sıcak yolda her gölge ayrı offscreen
+                    // geçiştir (`sicak_yol_guard`); radyal katman tek geçiş.
+                    .background {
+                        RadialGradient(
+                            colors: [Color.rdlDerinlik.opacity(0.85), Color.rdlDerinlik.opacity(0)],
+                            center: .center, startRadius: 0, endRadius: normalize(130))
+                            .scaleEffect(x: 1, y: 0.32)
+                            .allowsHitTesting(false)
+                    }
                     .shadow(
                         color: coachColor.opacity(coachIntensity == .hard ? 0.55 : 0.0),
                         radius: coachIntensity == .hard ? 8 : 0
                     )
                     .padding(.horizontal, normalizeWidth(20))
-                    .transition(.opacity.combined(with: .offset(y: -6)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
             }
         }
         .frame(maxWidth: .infinity)
@@ -1869,10 +1914,14 @@ struct LFAPlayView: View {
     }
 
     private var coachFont: Font {
+        // X60-548b — ÖLÇÜLDÜ: fısıltının kontrastı yeterli (soft 5,60:1, 18 Pro)
+        // ama SE'de `normalize` ile soft 8,4 pt'ye iniyordu. Üç kademe birer
+        // punto yukarı: SE'de 9,1 / 9,9 / 10,6 pt; kademe farkı aynen korunur.
+        // Metin K4 gereği EN-kanoniktir (çevrilmez) — değişen yalnız ölçü.
         switch coachIntensity {
-        case .soft:   return .system(size: normalize(11), weight: .bold, design: .monospaced)
-        case .medium: return .system(size: normalize(12), weight: .black, design: .monospaced)
-        case .hard:   return .system(size: normalize(13), weight: .black, design: .monospaced)
+        case .soft:   return .system(size: normalize(12), weight: .bold, design: .monospaced)
+        case .medium: return .system(size: normalize(13), weight: .black, design: .monospaced)
+        case .hard:   return .system(size: normalize(14), weight: .black, design: .monospaced)
         }
     }
 
