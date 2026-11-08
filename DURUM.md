@@ -1,3 +1,11 @@
+## 2026-11-08 · iOS sk-x60-549b — X60-549b: SE'de numpad açılışta çubuğun üstünde · kervan zıplaması · sayfa sonu kareleri · dal `sk-x60-549b` (origin/sk 2399d0bb) · orkestra 938ef051
+
+- **SE numpad:** değer kartı kısa ekranda (yükseklik ölçeği < 0,8) min ölçekle kuruluyor: 178 → 90 pt. Son satır (TEMİZLE · 0 · ⌫) açılışta çubuğun 27 pt üstünde; önce 61 pt altındaydı. Büyük ekran aynı. 44 pt tuş tabanı korundu.
+- **Kervan zıplaması:** boş pazarın 8 sn'lik arka plan tazelemesi boş sahneyi yükleme halkasıyla değiştiriyordu. SE'de içerik yüksekliği 969 ↔ 1095 pt arasında zıplıyordu (`onScrollGeometryChange` ölçümü). Artık halka yalnız ilk yüklemede ve oyuncunun kendi filtre, arama ya da sıralama değişikliğinde çıkıyor. Düzeltme sonrası 40 sn'lik pencerede yükseklik sabit.
+- **Sayfa sonu:** Streak sonunda PLAY çubuğun üstünde (SE ve L, EN ve TR). Terminal kaydırıcısının alt iç payı 82 pt; `scrollTo` bu payı saymadığı için kare gerçek sondan 82 pt geride çıkıyor. Gerçek sonda uyarı satırı çubuğun ~80 pt üstünde; örtülen öğe yok (ölçü).
+- **Kareler:** `../X60-549-kare/b/`. **Nöbet:** 548 kırmızısız. Debug build ✓.
+- **Açık:** 547 B1/B2 gelince ⓘ ve PLAY geçişi bu dalda.
+
 ## 2026-11-08 · iOS sk-x60-549 — X60-549: Classic Terminal + Streak görsel cila (rol kuralı) · dal `sk-x60-549` (origin/sk ad165ae7) · orkestra 938ef051 · ortak bileşenler 547
 
 - **Kök:** `normalize()` SE'de 0,76; ham punto küçülmez. Aynı rolde ham + ölçekli yazım SE'de 13 pt / 10 pt yan yana çiziliyordu. Defter (16 satır): `../X60-549-defter.md`. Kareler: `../X60-549-kare/{once,sonra}/`. Cihazlar: L iPhone 18 Pro, SE 375; EN + TR.
