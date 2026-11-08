@@ -27,6 +27,8 @@ final class RealTimeViewModel: ObservableObject {
     /// (statePublisher aynası; connect/disconnect frekansı, düşük churn).
     /// TopNavigatorBar sync şeridi OFFLINE • RECONNECTING gösterir.
     @Published var isSocketConnected: Bool = true
+    /// X67 — oturum başka cihaza devredildi: şeritler «başka cihazda» der, dokunuş devralır.
+    @Published var oturumDevredildi: Bool = false
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
 
@@ -65,6 +67,15 @@ final class RealTimeViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] connected in
                 self?.isSocketConnected = connected
+            }
+            .store(in: &cancellables)
+
+        // 3c. X67 — devir durumu (sessionReplaced). Kopukluğun nedeni oyuncuya söylenir.
+        RealTimeCenter.shared.service.devredildiPublisher
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] devredildi in
+                self?.oturumDevredildi = devredildi
             }
             .store(in: &cancellables)
 

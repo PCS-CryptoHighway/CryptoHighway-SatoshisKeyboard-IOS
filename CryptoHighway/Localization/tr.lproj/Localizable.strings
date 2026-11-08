@@ -1653,6 +1653,7 @@
 "identity.rail.title" = "DŌJŌ — KİMLİK HATLARI";
 "identity.rail.explore" = "KEŞFET →";
 "nav.offline.reconnecting" = "ÇEVRİMDIŞI • BAĞLANIYOR — OYUN SÜRÜYOR";
+"nav.offline.elsewhere" = "BAŞKA CİHAZDA AÇIK — DOKUN, BURADA OYNA";
 "purchase.subs.compare" = "KADEMELERİ KARŞILAŞTIR";
 "settings.graphics.fpsCounter" = "FPS Sayacı";
 "settings.notif.dailyReturn" = "Günlük Dönüş";
@@ -2650,6 +2651,7 @@
 "a11y.masteryTitle" = "Ustalık unvanı: %@";
 "a11y.header.online" = "%@ çevrimiçi";
 "a11y.header.reconnecting" = "yeniden bağlanıyor";
+"a11y.header.elsewhere" = "başka cihazda açık, burada oynamak için dokun";
 "a11y.header.linking" = "eşleniyor";
 
 /* ── DÖNÜŞ (Tekrar terimi) + 2. OTURUM İNİŞİ.
@@ -3418,6 +3420,7 @@
 "activity.live.online" = "%d ÇEVRİMİÇİ";
 "activity.live.linking" = "EŞLENİYOR";
 "activity.live.reconnecting" = "BAĞLANIYOR";
+"activity.live.elsewhere" = "BAŞKA CİHAZ";
 
 /* Reklam rayı — FİYAT SÖYLENİR (indeks:3.8, 2026-09-09).
    Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir

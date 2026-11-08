@@ -20,9 +20,16 @@ NOBET = KOK / "tools/numbers/ws_tek_soket_x67_guard.py"
 S = "CryptoHighway/Service/RealTime/RealTimeService.swift"
 A = "CryptoHighway/ViewModel/AuthViewModel.swift"
 PL = "CryptoHighway/Components/CryptoMarket/Positions/PositionsList.swift"
+VM = "CryptoHighway/ViewModel/RealTimeViewModel.swift"
+TAM = "CryptoHighway/NewComponents/Common/TopNavigatorBar.swift"
+KOM = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
+SER = "CryptoHighway/SK/Kabuk/SKDevirSeridi.swift"
+KAB = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
+UB = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
+TRL = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 
 MUTANTLAR = [
-    ("M1 bayrak yok", S, "    private var oturumDevredildi = false\n", ""),
+    ("M1 bayrak yok", S, "    private var oturumDevredildi = false {", "    private var oturumDevredildiX = false {"),
     ("M2 sessionReplaced bayrağı kurmaz", S, "                    self.oturumDevredildi = true       // X67", "                    // X67"),
     ("M3 connectInternal kapısı yok", S, "        guard !oturumDevredildi else { return }\n", ""),
     ("M4 kapı ağ guard'ından sonra", S,
@@ -44,6 +51,22 @@ MUTANTLAR = [
     ("M16 ikinci servis kurucusu", A, "                // X67 — giriş", "                let _y = RealTimeService(tokenProvider: { \"\" }); _ = _y\n                // X67 — giriş"),
     ("M17 sessionReplaced dışında da kurulur", S, "    private func onPlanaGeldi() {\n        kuyrukOnKosulu()",
      "    private func onPlanaGeldi() {\n        kuyrukOnKosulu()\n        oturumDevredildi = true"),
+    # ── üç devralma yolu: şerit dokunuşu · ön plan · çıkış ──
+    ("M18 ön plan devralmaz", S, "        if oturumDevredildi {\n            oturumDevredildi = false\n            isUserInitiatedClose = false\n        }\n", ""),
+    ("M19 ön plan çıkışı da geri açar", S, "        if oturumDevredildi {\n            oturumDevredildi = false\n            isUserInitiatedClose = false\n        }\n",
+     "        if oturumDevredildi {\n            oturumDevredildi = false\n        }\n        isUserInitiatedClose = false\n"),
+    ("M20 tam bar dokunuşu devralmaz", TAM, "        if realTimeVM.oturumDevredildi && !realTimeVM.isSocketConnected {\n            RealTimeCenter.shared.connect(devral: true)\n            return\n        }\n", ""),
+    ("M21 kompakt bar her dokunuşta devralır", KOM, "            if realTimeVM.oturumDevredildi && !realTimeVM.isSocketConnected {\n                RealTimeCenter.shared.connect(devral: true)\n                return\n            }\n",
+     "            RealTimeCenter.shared.connect(devral: true)\n"),
+    ("M22 SK şeridi devralmaz", SER, "RealTimeCenter.shared.connect(devral: true)", "RealTimeCenter.shared.connect()"),
+    ("M23 SK camı şeridi çizmez", KAB, "            SKDevirSeridi()\n", ""),
+    ("M24 servis devri yayınlamaz", S, "didSet { if oldValue != oturumDevredildi { devredildiPublisher.send(oturumDevredildi) } }", "didSet { }"),
+    ("M25 VM devre abone değil", VM, "                self?.oturumDevredildi = devredildi\n", ""),
+    ("M26 TR anahtar yok", TRL, '"nav.offline.elsewhere" = "BAŞKA CİHAZDA AÇIK — DOKUN, BURADA OYNA";\n', ""),
+    ("M27 tam bar devirde «BAĞLANIYOR» der", TAM, 'Text(AppLocale.t("nav.offline.elsewhere"))', 'Text(AppLocale.t("nav.offline.reconnecting"))'),
+    ("M28 kulak devri duymaz", KOM, 'realTimeVM.oturumDevredildi ? AppLocale.t("a11y.header.elsewhere") : ', ""),
+    ("M29 SK özeti bayrağı taşımaz", UB, "            devredildi: realTimeVM.oturumDevredildi\n", "            devredildi: false\n"),
+    ("M30 SK şeridi bağlıyken de çıkar", SER, "if depo.ozet.devredildi && !depo.ozet.bagli {", "if depo.ozet.devredildi {"),
 ]
 
 

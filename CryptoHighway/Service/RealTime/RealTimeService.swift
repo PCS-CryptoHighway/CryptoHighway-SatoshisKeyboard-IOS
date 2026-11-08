@@ -512,6 +512,8 @@ public final class RealTimeService: NSObject {
     // MARK: Publishers
 
     public let statePublisher = CurrentValueSubject<State, Never>(.disconnected)
+    /// X67 — oturum başka cihaza devredildi mi (şeritler «başka cihazda» der, dokunuş devralır).
+    public let devredildiPublisher = CurrentValueSubject<Bool, Never>(false)
     public let onlineCount = CurrentValueSubject<Int, Never>(0)
     public let errors = PassthroughSubject<Error, Never>()
     /// 20.40 — KUYRUKTAN DÜŞEN VURUŞ SAYISI (25 s+ eski).
@@ -644,8 +646,11 @@ public final class RealTimeService: NSObject {
     /// `connectInternal` soket AÇMAZ — ekranların `onAppear` `connect()`i (Classic Pro/pozisyon listeleri)
     /// devredilen oturumu geri çalıp iki istemci arasında «replaced» ping-pong'u başlatıyordu (ölçüldü:
     /// aynı uid'li iki sim, Classic gezinti). Yalnız AÇIK NİYET temizler: `disconnect()` (çıkış),
-    /// `reconnect()` (elle) ve `connect(devral: true)` (giriş). Kapı: `ws_tek_soket_x67_guard`.
-    private var oturumDevredildi = false
+    /// `reconnect()` (elle), `connect(devral: true)` (giriş · şerit dokunuşu) ve ön plana dönüş
+    /// (`onPlanaGeldi`: son açan cihaz kazanır). Kapı: `ws_tek_soket_x67_guard`.
+    private var oturumDevredildi = false {
+        didSet { if oldValue != oturumDevredildi { devredildiPublisher.send(oturumDevredildi) } }
+    }
 
     /// İnternet bağlantısı durumu için Combine subscription
     private var networkCancellable: AnyCancellable?
@@ -1792,6 +1797,12 @@ public final class RealTimeService: NSObject {
     /// (`disconnect()` — çıkış) ya da soket zaten varsa dokunmaz.
     private func onPlanaGeldi() {
         kuyrukOnKosulu()
+        // X67 — ön plana dönüş devralmadır: oyuncu öbür cihazı bırakıp buna döndü, son açan kazanır.
+        // Yalnız DEVİR kapanışını açar; çıkışın (`disconnect`) `isUserInitiatedClose`ına dokunmaz.
+        if oturumDevredildi {
+            oturumDevredildi = false
+            isUserInitiatedClose = false
+        }
         guard config.autoReconnect, !isUserInitiatedClose, task == nil, !isConnecting else { return }
         reconnectTask?.cancel()
         reconnectTask = nil

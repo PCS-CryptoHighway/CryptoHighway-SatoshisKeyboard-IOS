@@ -59,6 +59,8 @@ struct SKUstBarOzeti: Equatable {
     /// bağlı+sayı → "N ONLINE" · bağlı+0 → "LINKING" · kopuk → "RECONNECTING".
     var bagli: Bool = false
     var cevrimici: Int = 0
+    /// X67 — oturum başka cihaza devredildi (kopukluğun nedeni; `SKDevirSeridi` dokunuşla devralır).
+    var devredildi: Bool = false
 }
 
 // MARK: - Dar yayıncı
@@ -120,7 +122,8 @@ struct SKUstBarKoprusu: ViewModifier {
             seri: p.map { DurustSeri.gosterilecek(sayac: $0.currentStreak, sonAktifISO: $0.lastActiveDate) },
             okunmamis: userVM.unreadNotificationCount,
             bagli: realTimeVM.isSocketConnected,
-            cevrimici: realTimeVM.onlineCount
+            cevrimici: realTimeVM.onlineCount,
+            devredildi: realTimeVM.oturumDevredildi
         )
         return content
             .onAppear {
@@ -314,7 +317,7 @@ struct SKUstBar: View {
             ? (o.cevrimici > 0
                 ? String(format: AppLocale.t("activity.live.online"), o.cevrimici)
                 : AppLocale.t("activity.live.linking"))
-            : AppLocale.t("activity.live.reconnecting")
+            : (o.devredildi ? AppLocale.t("a11y.header.elsewhere") : AppLocale.t("activity.live.reconnecting"))
         return Circle()
             .fill(o.bagli ? Color.brandCyan : Color.brandAmber)
             .frame(width: normalize(5), height: normalize(5))

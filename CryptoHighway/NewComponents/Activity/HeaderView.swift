@@ -185,7 +185,9 @@ struct HeaderView: View {
             ? (online > 0
                 ? String(format: AppLocale.t("activity.live.online"), online)
                 : AppLocale.t("activity.live.linking"))
-            : AppLocale.t("activity.live.reconnecting")
+            : (realTimeVM.oturumDevredildi
+                ? AppLocale.t("activity.live.elsewhere")   // X67 — oturum başka cihazda
+                : AppLocale.t("activity.live.reconnecting"))
 
         // Çekmece kapısı bir DEĞER olarak tutuluyor: aşağıdaki HStack'te para
         // hücreleriyle KARDEŞ duracak (ebeveyn değil). Gövdesi ve modifier
@@ -199,6 +201,11 @@ struct HeaderView: View {
             // jesti bir onaya dönüşüyordu. Kodun kendi yorumu bunu itiraf
             // ediyordu ("arka planda, sessiz" + overlay'i bastırma yaması).
             // Kapının tek işi kapıyı açmaktır.
+            // X67 — tek istisna: oturum başka cihazdayken dokunuş devralır.
+            if realTimeVM.oturumDevredildi && !realTimeVM.isSocketConnected {
+                RealTimeCenter.shared.connect(devral: true)
+                return
+            }
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(2)) {
@@ -335,7 +342,7 @@ struct HeaderView: View {
         // demişti. Ses, `liveSegment` ile AYNI üç dalı okur. Nöbet:
         // tools/numbers/baslik_a11y_uyumu_guard.py (dal sayısı göz == kulak).
         .accessibilityLabel(
-            "\(headline), \(realTimeVM.isSocketConnected ? (online > 0 ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.linking")) : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
+            "\(headline), \(realTimeVM.isSocketConnected ? (online > 0 ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.linking")) : (realTimeVM.oturumDevredildi ? AppLocale.t("a11y.header.elsewhere") : AppLocale.t("a11y.header.reconnecting"))), \(ZeroLaw.daysVoice(streak))"
         )
 
         // ══ PARA HÜCRELERİ (GOLD + P1X) — CANLANDIRMA, İCAT DEĞİL ═══════════

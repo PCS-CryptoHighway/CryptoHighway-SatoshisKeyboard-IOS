@@ -126,6 +126,12 @@ struct TopNavigatorBar: View {
                             .foregroundStyle(Color.rdlMetin.opacity(0.65))
                             .rdlYazi(.satir)
                             .contentTransition(.numericText())
+                    } else if realTimeVM.oturumDevredildi {
+                        // X67 — oturum başka cihazda: "BAĞLANIYOR" yalan olurdu (yeniden bağlanmıyor).
+                        // Barın dokunuşu bu hâlde devralır (`handleTap`).
+                        Text(AppLocale.t("nav.offline.elsewhere"))
+                            .foregroundStyle(Color.brandAmber.opacity(0.85))
+                            .rdlYazi(.satir)
                     } else {
                         Text(AppLocale.t("nav.offline.reconnecting"))
                             .foregroundStyle(Color.brandAmber.opacity(0.85))
@@ -275,6 +281,11 @@ struct TopNavigatorBar: View {
 
     private func handleTap() {
         SFXManager.shared.haptic(.light)
+        // X67 — oturum başka cihazdaysa şerit "dokun, burada oyna" der: dokunuş devralır.
+        if realTimeVM.oturumDevredildi && !realTimeVM.isSocketConnected {
+            RealTimeCenter.shared.connect(devral: true)
+            return
+        }
         // N-09 (2026-08-11): gizli leaderboard push'u SÖKÜLDÜ. Eski yorum
         // kırığı tarif ediyordu ama düzeltmiyordu: "kullanıcı sidebar'ı
         // kapatınca leaderboard'a düşer". Bu bir özellik değil — çekmeceyi

@@ -331,6 +331,8 @@ struct SKCamCubuk: View {
             SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
             // R3 I8 · KARAR 144: P02 bekleyen sinyal şeridi (teklif yokken 0 pt; gerekçe `SKSinyalSeridi` başlığı).
             SKSinyalSeridi()
+            // X67 — oturum başka cihazdayken tek satır «dokun, burada oyna» (yokken 0 pt).
+            SKDevirSeridi()
         }
         .background(SKCamZemin())
     }

@@ -100,7 +100,7 @@ struct SKSohbetPaneli: View {
             Text(verbatim: bar.ozet.bagli
                  ? (bar.ozet.cevrimici > 0 ? String(format: AppLocale.t("activity.live.online"), bar.ozet.cevrimici)
                                             : AppLocale.t("activity.live.linking"))
-                 : AppLocale.t("activity.live.reconnecting"))
+                 : (bar.ozet.devredildi ? AppLocale.t("activity.live.elsewhere") : AppLocale.t("activity.live.reconnecting")))
                 .rdlYazi(.etiket)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
