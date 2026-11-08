@@ -179,7 +179,7 @@ WEB_362: dict[str, tuple[str, str]] = {
     'ADMIN_ADJUSTMENT': ('Balance correction', 'Bakiye düzeltmesi'),
     'SK_LEGEND_SHIELD': ('Daily shield', 'Günlük kalkan'),
     'SK_EVENT_PAYOUT': ('Event market payout', 'Olay piyasası ödemesi'),
-    'SK_LFK_FORGE_COST': ('LFK + and reforge strike', 'LFK + ve reforge vuruşu'),
+    'SK_LFK_FORGE_COST': ('LFK + and reforge strike', 'LFK + ve Reforge vuruşu'),  # web TR harf: onay 256 (X69 web dilimi)
     'SK_M4_COSMETIC': ('Cosmetic reward', 'Kozmetik ödülü'),
     'SK_TRAIN_REWARD': ('Train reward', 'Train ödülü'),
     'SK_H2O_TOPUP': ('H2O purchase', 'H2O alımı'),
@@ -298,7 +298,7 @@ ONAY97: dict[str, str] = {
 }
 
 ONAY64: dict[str, str] = {
-    "uyanis.cuzdan.hareket.SK_LFK_FORGE_COST": "LFK + ve reforge vuruşu",
+    "uyanis.cuzdan.hareket.SK_LFK_FORGE_COST": "LFK + ve Reforge vuruşu",  # harf: onay 256 (X69, KARAR 121 c)
     "uyanis.cuzdan.hareket.SK_M4_COSMETIC": "Kozmetik ödülü",
     "uyanis.cuzdan.hareket.EVENT_REWARD": "Canlı Etkinlikler ödülü",
     "uyanis.cuzdan.hareket.SK_LEGEND_SHIELD": "Günlük kalkan",

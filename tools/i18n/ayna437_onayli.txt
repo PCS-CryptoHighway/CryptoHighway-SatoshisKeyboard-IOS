@@ -17,7 +17,8 @@ CryptoHighway/SK/Bilgi/icerik-tr/inventory.icerik.tr.json	sayfalar/inventory.his
 CryptoHighway/SK/Bilgi/icerik-tr/inventory.icerik.tr.json	sayfalar/inventory.history/prototip	onay 94-S + 257	18848c240fba	03ac84abea1a
 CryptoHighway/SK/Bilgi/icerik-tr/invite.icerik.tr.json	sayfalar/invite.page/prototip	onay 94-S	fa6d2741aa20	52d546f6d1df
 CryptoHighway/SK/Bilgi/icerik-tr/landing.icerik.tr.json	sayfalar/landing.keyboard/prototip	onay 94-S + 257	01012b4c7952	f03338f4e086
-CryptoHighway/SK/Bilgi/icerik-tr/packs.icerik.tr.json	sayfalar/packs.odds/prototip	onay 94-S	e4351362edb8	c4e6fca4786c
+# onay 256 (X69, KARAR 121 c): packs.odds.prototip «Klavye Reforge işlemiyle» harf r → R; TR sha e4351362edb8 → 7996b25851e3 (3. sütun 94-S kalır: vakum sayımı)
+CryptoHighway/SK/Bilgi/icerik-tr/packs.icerik.tr.json	sayfalar/packs.odds/prototip	onay 94-S	7996b25851e3	c4e6fca4786c
 CryptoHighway/SK/Bilgi/icerik-tr/quests.icerik.tr.json	sayfalar/quests.page/nasil[0]	onay 94-S + 257	92a1097125e2	525bad7da369
 CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboard/nasil[0]	onay 94-S	719852584a14	e367293f7c50
 CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboard/prototip	onay 94-S	11e44738fc0d	9f86a7703362
