@@ -639,6 +639,13 @@ public final class RealTimeService: NSObject {
     /// Server bizi başka bir session ile replace ettiğinde true olur.
     /// Bu durumda close(4000) gelince reconnect tetiklenmez — intentional replacement.
     private var isSessionReplaced = false
+    /// X67 (2026-11-08) — OTURUM DEVREDİLDİ: sunucu `sessionReplaced` dedi, aynı uid başka bir istemcide.
+    /// `isSessionReplaced` kapanışta sıfırlanır (tek kapanışın bayrağı); bu bayrak KALICIDIR. Açıkken
+    /// `connectInternal` soket AÇMAZ — ekranların `onAppear` `connect()`i (Classic Pro/pozisyon listeleri)
+    /// devredilen oturumu geri çalıp iki istemci arasında «replaced» ping-pong'u başlatıyordu (ölçüldü:
+    /// aynı uid'li iki sim, Classic gezinti). Yalnız AÇIK NİYET temizler: `disconnect()` (çıkış),
+    /// `reconnect()` (elle) ve `connect(devral: true)` (giriş). Kapı: `ws_tek_soket_x67_guard`.
+    private var oturumDevredildi = false
 
     /// İnternet bağlantısı durumu için Combine subscription
     private var networkCancellable: AnyCancellable?
@@ -720,7 +727,7 @@ public final class RealTimeService: NSObject {
 
     // MARK: Public API
 
-    public func connect() {
+    public func connect(devral: Bool = false) {
         // Plan §60 PASS 16 — idempotent: zaten connected/connecting ise no-op.
         // RealTimeTrackingModifier .onAppear + .onReceive(statePublisher) saniyede
         // 2-3 connect() spam üretiyordu (Pro tab açıldıktan sonra). connectInternal
@@ -737,6 +744,14 @@ public final class RealTimeService: NSObject {
         #endif
         workQueue.async { [weak self] in
             guard let self else { return }
+            // X67 — devredilmiş oturumu yalnız açık niyet (giriş) geri alır; ekran görünümü almaz.
+            if devral { self.oturumDevredildi = false }
+            guard !self.oturumDevredildi else {
+                #if DEBUG
+                print("🟡 WS connect() SKIPPED — oturum devredildi")
+                #endif
+                return
+            }
             self.isUserInitiatedClose = false
             self.startNetworkObserver()
             self.connectInternal()
@@ -747,6 +762,7 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = true
+            self.oturumDevredildi = false   // X67 — çıkış: sonraki giriş temiz başlar
             self.stopNetworkObserver()
             self.closeInternal(
                 code: .normalClosure,
@@ -766,6 +782,7 @@ public final class RealTimeService: NSObject {
                 userInitiated: true
             )
             self.isUserInitiatedClose = false
+            self.oturumDevredildi = false   // X67 — elle yeniden bağlan = açık devralma
             self.connectInternal()
         }
     }
@@ -1107,6 +1124,8 @@ public final class RealTimeService: NSObject {
 
     private func connectInternal() {
         kuyrukOnKosulu()
+        // X67 — TEK KAPI: devredilmiş oturumda hiçbir yol (ekran · ağ gözcüsü · ön plan · geri çekilme) soket açmaz.
+        guard !oturumDevredildi else { return }
         guard NetworkMonitor.shared.isConnected else {
             return
         }
@@ -1522,6 +1541,7 @@ public final class RealTimeService: NSObject {
                 self.workQueue.async { [weak self] in
                     guard let self else { return }
                     self.isSessionReplaced = true
+                    self.oturumDevredildi = true       // X67 — kalıcı: ekranlar geri çalmaz
                     self.isUserInitiatedClose = true   // scheduleReconnect guard'ını tetikler
                     self.closeInternal(
                         code: .normalClosure,
@@ -1798,6 +1818,8 @@ public final class RealTimeService: NSObject {
         // İnternet yoksa hata loglamayı minimize et
         if !NetworkMonitor.shared.isConnected {
             statePublisher.send(.disconnected)
+            // X67 — hatalı soket İPTAL edilmeden bırakılmaz: canlı kalırsa sunucuda yenisiyle çakışır («replaced»).
+            task?.cancel(with: .goingAway, reason: nil)
             task = nil
             stopPing()
             receiveTask?.cancel()
@@ -1807,6 +1829,7 @@ public final class RealTimeService: NSObject {
 
         errors.send(error)
         statePublisher.send(.failed(error.localizedDescription))
+        task?.cancel(with: .goingAway, reason: nil)   // X67 — yetim soket yok
         task = nil
         stopPing()
         receiveTask?.cancel()
@@ -1936,7 +1959,8 @@ public final class RealTimeCenter {
         SKCuzdanDurtusu.bagla(service.skWalletNudges)
     }
 
-    public func connect() { service.connect() }
+    /// X67 — `devral: true` yalnız açık giriş niyetinde (AuthViewModel); ekranlar düz `connect()`.
+    public func connect(devral: Bool = false) { service.connect(devral: devral) }
     public func disconnect() { service.disconnect() }
     /// M3 (I4-A): SK konusu ve karesi — ekran servisleri buradan okur.
     public func subscribeSk() { service.subscribeSk() }

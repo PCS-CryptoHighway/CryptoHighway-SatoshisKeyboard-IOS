@@ -1,9 +1,16 @@
+## 2026-11-08 · iOS sk-x67 — X67: Classic'te WS «replaced» ölçümü + devredilen oturumu geri çalma onarımı (ÖNERİ) · dal `sk-x67` (origin/sk 55210f03) · orkestra 938ef051
+
+- **Ölçüm (sim klonu SK-543-x67 + SK-543-x67-B, ikisi de SK-547 klonu = aynı misafir uid EYn2, yeni uid yok; yerel API'ye dokunulmadı):** tek istemci, taban: Classic 5,5 dk gezinti (LFA · Activity · Pro · kaydırma · Long sheet · 3× arka plan/ön plan) → istemci 1 soket, sunucu **0 replaced**. Tek sim yeniden açılış: disconnected + connected, replaced değil. Aynı uid'li iki istemci, taban: B açılışı 1 replaced + A Classic Activity `onAppear` `connect()` ile geri çalar → **2 replaced**, A 2 soket. Aynı, onarım: A 1 soket, 3 `connect()` atlandı → bizden **1 replaced** (B açılışı; pencerede +1 dış EYn2 istemcisi 16:32:52).
+- **Kök:** tek uygulamada soket hep tek (`RealTimeCenter` tek servis, tek `webSocketTask`). X60'taki 1 → 93, aynı uid'li sim klonlarının (birkaç oturum aynı anda) Classic UI testleri + yeniden açılışlarıdır; Classic ekranlarının `connect()`i devredilen oturumu geri çalıp ping-pong'u büyütür.
+- **Onarım (öneri, orkestra kararı):** kalıcı `oturumDevredildi` (sessionReplaced kurar; yalnız çıkış · elle `reconnect` · giriş `connect(devral: true)` temizler) · `connectInternal` tek kapı · `handleFailureLocked` hatalı soketi iptal eder (yetim soket yok). Nöbet `ws_tek_soket_x67_guard` (tabanda 13 kırmızı) · mutasyon 18/18 · taban 549. Ölçüm aracı `CryptoHighwayUITests/X67SoketGezinti.swift` (uygulamayı yeniden başlatmaz).
+- **Ayrıca görülen (kapsam dışı):** başka bir oturumun EYn2 istemcisi ~25 sn'de bir disconnected/connected döngüsünde (replaced değil); kaynağı ölçülemedi.
 ## 2026-11-08 · iOS X68 — «Reforge» ad kalıntıları tek yazım + TR Onay 254 mührü · dal `sk-x68-550` (sk 236a0e91) · Server eşi `sk-x68s` ea0f21ee (541) · orkestra 938ef051 · **push yok**
 
 - **Satırlar (8, KARAR 121 c ad/cins; fiil ailesi küçük kalır):** iOS 0e5efc40 — `errors.refinement.copyScrollNotAllowed` «Standard Reforge (+0 → +9)» · `forge.err.copyScope` «Standard Reforge'da» · `purchase.starter.blurb` «İlk Reforge erzağı.» · SKLfk 6794aa26 (orkestra SK/Lfk saha istisnası) — `lfk.forge.closed` · `lfk.forge.dice` «+ ve Reforge» · `lfk.log.empty` «+ ya da Reforge yok» · Server aynası 2bd6c851 (`ayna.py --i18n --eksik-birak`, sk-x68s 8920cdfc) — `sk.ajan.sozluk.ranked` · `sk.ors.durum.kapali`.
 - **Mühür fbf2829a (Onay 254 ONAY 8/8, `DENETIM-TR-ONAY-254.md`):** tr_sozluk_155 iki değer · lfk_forge_i5 SHA_TR + `lfk-i5_onayli` (3. sütun «onay 118» kalır) + mutasyon M27/M35 · `ek391_taban.txt` copyScope satırı düştü · `ayna437_onayli.txt` sk.ors «onay 94-S + 254» + mutasyon literali. ab62318c: AYNA.json `index.json#i18n` özeti Server ea0f21ee'ye.
 - **Mutasyon:** ayna_437 **28/28** (artık 0) · lfk_forge_i5 **38/39** — tek kaçan M15 (çapa `if h != .ulasilamadi { bekleyenDeneme = nil }` 0 kez); taban 236a0e91'de de aynı 38/39: 1db707b2 (4xx dürüst satır) kodu `h != .ulasilamadi, h != .sinirli` yaptı, mutasyon çapası bayatladı. X68 ile ilgisiz, açık.
 - **Kanıt:** Debug BUILD SUCCEEDED · `SK_SUNUCU_WORKTREE=Server-x68s bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK** · ad taraması 0.
+
 
 ## 2026-11-08 · iOS X60-550e — «Reforge seviye-» tek yazım + TR Onay 252 mührü · dal `sk-x60f-550` (sk 37784f30) · orkestra 938ef051 · **push yok**
 
@@ -39,6 +46,7 @@
 - **Ritim 4b622ace:** THE HUNT ve THE PROVING, 12 pt üst boşluğu olmayan iki satırdı → eklendi (18 satırın hepsi 12).
 - **Kapanan sorular (orkestra 11-08):** K7 geri çekildi (ad/genel ayrımı `RDLYaziRolu.ad`, karışıklık değil). TR «Store» = K3 kararı (§4.10.E kanonik feature adı EN). «Order» = [K] korunan ad. Dokunulmadı.
 - **Kanıt:** Debug build-for-testing SUCCEEDED · X60KareOlcum `gold` · `profil` · `dolap` EN+TR kesik 0 · kareler kök `X60-550-kare/sonra2-rm0/` · `sonra3-rm0/` · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**. **375 pt hâlâ ölçülemedi:** SK-547-X60-SE klonu için 547'nin «kapandı»sı bekleniyor (548 ile sıra ayarlandı).
+
 ## 2026-11-08 · iOS sk-x60-549b — X60-549b: SE'de numpad açılışta çubuğun üstünde · kervan zıplaması · sayfa sonu kareleri · dal `sk-x60-549b` (origin/sk 2399d0bb) · orkestra 938ef051
 
 - **SE numpad:** değer kartı kısa ekranda (yükseklik ölçeği < 0,8) min ölçekle kuruluyor: 178 → 90 pt. Son satır (TEMİZLE · 0 · ⌫) açılışta çubuğun 27 pt üstünde; önce 61 pt altındaydı. Büyük ekran aynı. 44 pt tuş tabanı korundu.

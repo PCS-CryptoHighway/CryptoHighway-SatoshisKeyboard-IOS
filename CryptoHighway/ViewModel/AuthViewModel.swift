@@ -147,7 +147,8 @@ final class AuthViewModel: ObservableObject {
                     UserDefaults.standard.removeObject(forKey: "lastEmail")
                 }
 
-                RealTimeCenter.shared.connect()
+                // X67 — giriş açık devralma niyetidir: devredilmiş oturumu geri alır.
+                RealTimeCenter.shared.connect(devral: true)
 
                 onSuccess()
             }
