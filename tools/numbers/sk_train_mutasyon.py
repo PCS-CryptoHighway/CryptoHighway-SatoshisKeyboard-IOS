@@ -107,7 +107,8 @@ MUTANTLAR = [
     ("T14-gorev-kapisiz", K, "etkin: onizlemeEtkin)) { await onizlemeDongusu() }", "etkin: true)) { await onizlemeDongusu() }"),
     ("T14-kapi-onde", K, "        return gorunur && onde\n    }", "        return gorunur\n    }"),
     ("T14-kapi-tur", K, "guard case .p01? = kip, surenTur == nil, baglam.sefer.durum == .acik", "guard case .p01? = kip, baglam.sefer.durum == .acik"),
-    ("T14-resign", K, "UIApplication.willResignActiveNotification", "UIApplication.didEnterBackgroundNotification"),
+    ("T14-resign", K, "UIApplication.willResignActiveNotification)) { _ in\n            onde = false", "UIApplication.didEnterBackgroundNotification)) { _ in\n            onde = false"),
+    # X56 (52456dcf) ikinci willResignActive dinleyicisi (olay izi) ekledi; çapa `onde = false` dinleyicisine daraltıldı.
     ("T14-tus-istek", K, "            kararHatasi = nil\n            eylem()\n",
      "            kararHatasi = nil\n            eylem()\n            Task { await onizlemeDongusu() }\n"),
     # Blok 535-a: çizgi saf rol tablosundan (`R.seviyeCizgisi`) — hesap mutantı aynı yerde.
@@ -577,12 +578,27 @@ MUTANTLAR = [
     ('P16-T9-olcu-govde-yok', T + "SKTrainModelleri.swift", '    let aralikBirim: Double\n    let hacimKati: Double\n    let govdeYuzdesi: Double\n', '    let aralikBirim: Double\n    let hacimKati: Double\n'),
     ('P16-T9-karne-iska-yok', T + "SKTrainModelleri.swift", '        let isabet: Int\n        let iska: Int\n', '        let isabet: Int\n'),
     ('P16-T9-piyasa-bekleyen-yok', T + "SKTrainModelleri.swift", '        let bekleyen: Int\n', ''),
-    ('P16-T10-sonItki-yol-zorunlu', T + "SKTrainModelleri.swift", '    let yol: SKTrainItkiYolu?\n    let cagri: Bool\n', '    let yol: SKTrainItkiYolu\n    let cagri: Bool\n'),
+    ('P16-T10-sonItki-yol-zorunlu', T + "SKTrainModelleri.swift", '    let mumMs: Int\n    let yon: Int\n    let yol: SKTrainItkiYolu?\n', '    let mumMs: Int\n    let yon: Int\n    let yol: SKTrainItkiYolu\n'),
     ('P16-T10-govde-tamsayi', T + "SKTrainModelleri.swift", '    let hacimKati: Double\n    let govdeYuzdesi: Double\n', '    let hacimKati: Double\n    let govdeYuzdesi: Int\n'),
     ('P16-T10-kayit-okunmaz', T + "SKTrainModelleri.swift", '        kayitBekleniyor = try c.decode(Bool.self, forKey: .kayitBekleniyor)', '        kayitBekleniyor = false'),
     ('P16-T10-kazandi-zorunlu', T + "SKTrainModelleri.swift", '        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)', '        kazandi = try c.decode(Bool.self, forKey: .kazandi)'),
     ('P16-T10-yolKisa-uydurulur', T + "SKTrainModelleri.swift", '        case .DOGRUDAN: return "sk.train.p16.yolKisa.DOGRUDAN"', '        case .DOGRUDAN: return "sk.train.p16.yol.DOGRUDAN"'),
     ('P16-T10-istek-sizma', T + "SKTrainModelleri.swift", 'return ["yol": .metin(yol.rawValue)]', 'return ["yol": .metin(yol.rawValue), "yon": .sayi(1)]'),
+    # I-P17a-1 · P17 sözleşmesi (T9 DTO + sayım · T10 P17 probe: çözüm + SÖZLEŞME Zod, Server S-P17-1 48c3889e)
+    ('P17-T9-bolge-turns-sizar', T + "SKTrainModelleri.swift", '        let okuma: SKTrainKabulRetOkumasi\n', '        let turns: Int = 0\n        let okuma: SKTrainKabulRetOkumasi\n'),
+    ('P17-T9-olcu-ziyaret-yok', T + "SKTrainModelleri.swift", '    let govde4: Int\n    let ziyaret: Int\n', '    let govde4: Int\n'),
+    ('P17-T9-sayac-serbest-yok', T + "SKTrainModelleri.swift", '        let serbest: Int\n    }\n\n    let bolgeler: [Bolge]\n    let kayitBekleniyor: Bool\n', '    }\n\n    let bolgeler: [Bolge]\n    let kayitBekleniyor: Bool\n'),
+    ('P17-T9-taslak-ret-yok', T + "SKTrainModelleri.swift", '        let dAtr: Double\n        let ret: SKTrainKabulRetReddi?\n', '        let dAtr: Double\n        var ret: SKTrainKabulRetReddi? { nil }\n'),
+    ('P17-T9-ret-ziyaret-eksik', T + "SKTrainModelleri.swift", '{ [.MAXZ, .FIYATI_KAPSIYOR, .FIYATA_YAKIN, .TUR_DOLU, .ZIYARET_YOK] }', '{ [.MAXZ, .FIYATI_KAPSIYOR, .FIYATA_YAKIN, .TUR_DOLU] }'),
+    ('P17-T9-kilit-neden-sira', T + "SKTrainModelleri.swift", '    case MAXZ, TUR_DOLU, HAZIR_DEGIL, OFFLINE\n', '    case TUR_DOLU, MAXZ, HAZIR_DEGIL, OFFLINE\n'),
+    ('P17-T10-fitil-zorunlu', T + "SKTrainModelleri.swift", '    let fitil: Double?\n', '    let fitil: Double\n'),
+    ('P17-T10-dogru-okunmaz', T + "SKTrainModelleri.swift", '            dogru = try c.decodeIfPresent(Bool.self, forKey: .dogru)', '            dogru = nil'),
+    ('P17-T10-kayit-okunmaz', T + "SKTrainModelleri.swift", '        kayitBekleniyor = try c.decode(Bool.self, forKey: .kayitBekleniyor)\n        sayac', '        kayitBekleniyor = false\n        sayac'),
+    ('P17-T10-okuma-sozu-uydurulur', T + "SKTrainModelleri.swift", '        case .KABUL: return "sk.train.p17.okuma.KABUL"', '        case .KABUL: return "sk.train.p17.kabul"'),
+    ('P17-T10-istek-ol-sizar', T + "SKTrainModelleri.swift", '"okuma": .metin(okuma.rawValue)]', '"okuma": .metin(okuma.rawValue), "ol": .nesne([:])]'),
+    ('P17-T10-sorgu-adi-yanlis', T + "SKTrainModelleri.swift", '("dokunus", dokunus ? "1" : "0")]', '("tap", dokunus ? "1" : "0")]'),
+    ('P17-T10-tek-bolge-hepsini-duser', T + "SKTrainModelleri.swift", 'bolgeler = try c.decode([SKHamJSON].self, forKey: .bolgeler).compactMap { (h: SKHamJSON) -> Bolge? in skP17Coz(h) }', 'bolgeler = try c.decode([Bolge].self, forKey: .bolgeler)'),
+    ('P17-T10-cumle-yarim', T + "SKTrainModelleri.swift", '    return satirlar.count == ham.count ? satirlar : nil\n}\n\n/// P17 isteklerinin', '    return satirlar\n}\n\n/// P17 isteklerinin'),
 ]
 
 

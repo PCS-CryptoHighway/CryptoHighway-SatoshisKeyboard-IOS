@@ -2704,6 +2704,364 @@ enum SKTrainItkiIstek {
     }
 }
 
+// MARK: - kabul-ret (P17) · I-P17a-1 ← Server S-P17-1 (48c3889e)
+
+/// P17 okuması (Server `KABUL_RET_OKUMALARI`, pilot `call` acc · rej): KABUL · RET. Kilitle birlikte yazılır, sonra değişmez.
+/// Sözü YALNIZ sunucunun anahtarı verir (`train:p17.okuma.<kod>`); bilinmeyen okumanın sözü yok (`nil` → soluk «—»).
+enum SKTrainKabulRetOkumasi: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case KABUL, RET
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainKabulRetOkumasi] { [.KABUL, .RET] }
+
+    var metinAnahtari: String? {
+        switch self {
+        case .KABUL: return "sk.train.p17.okuma.KABUL"
+        case .RET: return "sk.train.p17.okuma.RET"
+        case .bilinmeyen: return nil
+        }
+    }
+}
+
+/// P17 kilit reddi (Server `KABUL_RET_RET_NEDENLERI` = P04 `BOLGE_RET_NEDENLERI`in dördü + `ZIYARET_YOK`; 400
+/// `INVALID_DECISION` · `details.neden` ve önizlemenin `taslak.ret`i). Sıra Server'ınki. P04 `SKTrainBolgeReddi` dört ham
+/// değeri taşır, beşinciyi taşımaz → ayrı sayım (ham değerler aynı, söz `train:p17.ret.<kod>`).
+enum SKTrainKabulRetReddi: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case MAXZ, FIYATI_KAPSIYOR, FIYATA_YAKIN, TUR_DOLU, ZIYARET_YOK
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainKabulRetReddi] { [.MAXZ, .FIYATI_KAPSIYOR, .FIYATA_YAKIN, .TUR_DOLU, .ZIYARET_YOK] }
+
+    /// `p17.ret.<kod>` (Server'da doğmuş söz; `FIYATA_YAKIN` tutucusu ders sabiti `MINGAP`, çağıranın işi).
+    var metinAnahtari: String? {
+        switch self {
+        case .MAXZ: return "sk.train.p17.ret.MAXZ"
+        case .FIYATI_KAPSIYOR: return "sk.train.p17.ret.FIYATI_KAPSIYOR"
+        case .FIYATA_YAKIN: return "sk.train.p17.ret.FIYATA_YAKIN"
+        case .TUR_DOLU: return "sk.train.p17.ret.TUR_DOLU"
+        case .ZIYARET_YOK: return "sk.train.p17.ret.ZIYARET_YOK"
+        case .bilinmeyen: return nil
+        }
+    }
+}
+
+/// Önizlemede kilit kapalı sebebi (Server `KABUL_RET_KILIT_NEDENLERI`, ara hâl 2 · 3). MAXZ · TUR_DOLU kilidin 400 sebebiyle
+/// AYNI anlam ve söz (`train:p17.ret.<kod>`); HAZIR_DEGIL · OFFLINE `train:p17.kilit.<kod>`.
+enum SKTrainKabulRetKilitNedeni: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case MAXZ, TUR_DOLU, HAZIR_DEGIL, OFFLINE
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainKabulRetKilitNedeni] { [.MAXZ, .TUR_DOLU, .HAZIR_DEGIL, .OFFLINE] }
+
+    var metinAnahtari: String? {
+        switch self {
+        case .MAXZ: return "sk.train.p17.ret.MAXZ"
+        case .TUR_DOLU: return "sk.train.p17.ret.TUR_DOLU"
+        case .HAZIR_DEGIL: return "sk.train.p17.kilit.HAZIR_DEGIL"
+        case .OFFLINE: return "sk.train.p17.kilit.OFFLINE"
+        case .bilinmeyen: return nil
+        }
+    }
+}
+
+/// Ham JSON dalını aynı ağaçla `Decodable` tipe çözer (gorunurDurum · karne ham gelir); şekil tutmazsa `nil`.
+private func skP17Coz<T: Decodable>(_ h: SKHamJSON?) -> T? {
+    guard let h, case .nesne = h, let veri = try? JSONEncoder().encode(h) else { return nil }
+    return try? JSONDecoder().decode(T.self, from: veri)
+}
+
+/// P04 `uzaklik {fiyat, atr}` P17'de aynı ad ve anlam → aynı tip (yeni tür açılmaz).
+extension SKTrainBolgeGorunurDurumu.Bolge.Uzaklik: Decodable {}
+
+/// `KabulRetOlcuSemasi` (S-P17-1) — kilitteki üç ölçü (pilot `hist`; kilitte dondurulur, yalnız kilitten SONRA görünür):
+/// fitil payı (0–1; bölge içi aralık 0 ise `nil` «—») · kapanışı bölge içinde olan 1h / 4h mum · ziyaret (≥ 1). Sayılar sunucunun.
+struct SKTrainKabulRetOlcu: Decodable, Equatable {
+    let fitil: Double?
+    let govde1: Int
+    let govde4: Int
+    let ziyaret: Int
+}
+
+/// `KabulRetGorunurDurumSemasi` (S-P17-1) — `TurDto.gorunurDurum`, kalıp `kabul-ret`. Bölge alanları P04 bölgesinin AYNI ad ve
+/// anlamı (taraf · durum · uzaklık P04 tipleri; durum sözü `train:p17.durum.*` held DÖNDÜ · broken GEÇTİ, geri kalanı P04'ün);
+/// P04'ün `turns`u YOK, yerine `okuma` + `ol` + `dogru` (sonuç anında; bekleyende / VOID'de `nil`). `olay` `train:p17.olay.*`
+/// (olay.degdi P04 anahtarı). `sayac` turun sayaçları (P09 emsali, `serbest` sunucudan) · `atr` canlı ATR(14) (okunamazsa
+/// `nil`) · `kayitBekleniyor` ara hâl 9. Şekli tutmayan bölge (ör. bu build'in tanımadığı durum kodu) P04 gibi ATLANIR;
+/// dış alanlar tutmazsa bütün durum `nil`. Ham JSON'dan `init?`.
+struct SKTrainKabulRetGorunurDurumu: Decodable, Equatable {
+    struct Bolge: Decodable, Equatable, Identifiable {
+        let id: String
+        let n: Int
+        let round: Int
+        let y0: Double
+        let y1: Double
+        let side: SKTrainBolgeTarafi
+        let st: SKTrainBolgeDurumu
+        let okuma: SKTrainKabulRetOkumasi
+        let ol: SKTrainKabulRetOlcu
+        let lockT: Double
+        let bitisMs: Double?
+        let touchT: Double?
+        let resT: Double?
+        let closes: Int?
+        let lockP: Double
+        let touchP: Double?
+        let atr: Double
+        let wAtr: Double
+        let dAtr: Double
+        let best: Double?
+        let bestAtr: Double?
+        /// DÖNME EŞİĞİ (yakın kenar ± AWAY × ATR) · GEÇME KAPANIŞI (uzak kenar) — sunucunun fiyatı, istemci eklemez.
+        let tutmaEsigi: Double
+        let kirilmaKapanisi: Double
+        let puanMumu: Int
+        /// Bekleyen bölgede canlı fiyata uzaklık; taze fiyat yoksa ya da beklemiyorsa `nil` (OFFLINE «—»).
+        let uzaklik: SKTrainBolgeGorunurDurumu.Bolge.Uzaklik?
+        let dogru: Bool?
+        let olay: SKCumleSatiri?
+
+        private enum CodingKeys: String, CodingKey {
+            case id, n, round, y0, y1, side, st, okuma, ol, lockT, bitisMs, touchT, resT, closes, lockP, touchP, atr, wAtr, dAtr
+            case best, bestAtr, tutmaEsigi, kirilmaKapanisi, puanMumu, uzaklik, dogru, olay
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            n = try c.decode(Int.self, forKey: .n)
+            round = try c.decode(Int.self, forKey: .round)
+            y0 = try c.decode(Double.self, forKey: .y0)
+            y1 = try c.decode(Double.self, forKey: .y1)
+            // P04 tipleri ağdan çözülmez (hoşgörüsüz, P04 kuralı): tanınmayan taraf / durum bölgeyi düşürür.
+            guard let taraf = SKTrainBolgeTarafi(rawValue: try c.decode(String.self, forKey: .side)) else {
+                throw DecodingError.dataCorruptedError(forKey: .side, in: c, debugDescription: "P17 bölge tarafı")
+            }
+            guard let durum = SKTrainBolgeDurumu(rawValue: try c.decode(String.self, forKey: .st)) else {
+                throw DecodingError.dataCorruptedError(forKey: .st, in: c, debugDescription: "P17 bölge durumu")
+            }
+            side = taraf
+            st = durum
+            okuma = try c.decode(SKTrainKabulRetOkumasi.self, forKey: .okuma)
+            ol = try c.decode(SKTrainKabulRetOlcu.self, forKey: .ol)
+            lockT = try c.decode(Double.self, forKey: .lockT)
+            bitisMs = try c.decodeIfPresent(Double.self, forKey: .bitisMs)
+            touchT = try c.decodeIfPresent(Double.self, forKey: .touchT)
+            resT = try c.decodeIfPresent(Double.self, forKey: .resT)
+            closes = try c.decodeIfPresent(Int.self, forKey: .closes)
+            lockP = try c.decode(Double.self, forKey: .lockP)
+            touchP = try c.decodeIfPresent(Double.self, forKey: .touchP)
+            atr = try c.decode(Double.self, forKey: .atr)
+            wAtr = try c.decode(Double.self, forKey: .wAtr)
+            dAtr = try c.decode(Double.self, forKey: .dAtr)
+            best = try c.decodeIfPresent(Double.self, forKey: .best)
+            bestAtr = try c.decodeIfPresent(Double.self, forKey: .bestAtr)
+            tutmaEsigi = try c.decode(Double.self, forKey: .tutmaEsigi)
+            kirilmaKapanisi = try c.decode(Double.self, forKey: .kirilmaKapanisi)
+            puanMumu = try c.decode(Int.self, forKey: .puanMumu)
+            uzaklik = try c.decodeIfPresent(SKTrainBolgeGorunurDurumu.Bolge.Uzaklik.self, forKey: .uzaklik)
+            dogru = try c.decodeIfPresent(Bool.self, forKey: .dogru)
+            olay = (try c.decodeIfPresent(SKHamJSON.self, forKey: .olay)).flatMap(SKCumleSatiri.init)
+        }
+    }
+
+    /// `sayac` — pilot kare 1–2 (AÇIK BÖLGE · PUANLANAN · DOĞRU OKUMA · «3 YUVADAN n BOŞ»); dördü de sunucunun (KARAR 61).
+    struct Sayac: Decodable, Equatable {
+        let acik: Int
+        let puanlanan: Int
+        let dogru: Int
+        let serbest: Int
+    }
+
+    let bolgeler: [Bolge]
+    let kayitBekleniyor: Bool
+    let sayac: Sayac
+    /// Canlı ATR(14) (son kapanmış 1h'ların Wilder ATR'si, sunucunun); okunamazsa `nil` «—».
+    let atr: Double?
+    let turYeri: SKTrainTurYeri?
+    /// Son TAZE fiyat (Server `canli`); taze değilse `nil` = OFFLINE.
+    let canli: SKTrainCanliFiyat?
+
+    private enum CodingKeys: String, CodingKey {
+        case bolgeler, kayitBekleniyor, sayac, atr, turYeri, canli
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        bolgeler = try c.decode([SKHamJSON].self, forKey: .bolgeler).compactMap { (h: SKHamJSON) -> Bolge? in skP17Coz(h) }
+        kayitBekleniyor = try c.decode(Bool.self, forKey: .kayitBekleniyor)
+        sayac = try c.decode(Sayac.self, forKey: .sayac)
+        atr = try c.decodeIfPresent(Double.self, forKey: .atr)
+        turYeri = SKTrainTurYeri(try c.decodeIfPresent(SKHamJSON.self, forKey: .turYeri))
+        canli = SKTrainCanliFiyat(try c.decodeIfPresent(SKHamJSON.self, forKey: .canli))
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let d: SKTrainKabulRetGorunurDurumu = skP17Coz(h) else { return nil }
+        self = d
+    }
+}
+
+/// `KabulRetOnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, kalıp `kabul-ret`; tur açılmadan ve açık turda) — kilitten ÖNCE
+/// taslak kartı: kıstırılmış aralık, taraf, boy/uzaklık (ATR) ve ret nedeni sunucunun (istemci kıstırmaz, ölçmez). `taslak`
+/// sorgusuz ya da `atr`/`canli` yokken `nil`. Kilit ölçüleri (`ol`) burada YOK. KABUL/RET tuşu yalnız `kilitAcik` ∧ taslak var ∧
+/// `taslak.ret == nil` iken açık (Server kuralı; tanınmayan ret `.bilinmeyen` ≠ nil → tuş kapalı). `serbest` turun boş yuvası.
+struct SKTrainKabulRetOnizlemeDTO: Decodable, Equatable {
+    struct Taslak: Decodable, Equatable {
+        let y0: Double
+        let y1: Double
+        let side: SKTrainBolgeTarafi
+        let wAtr: Double
+        let dAtr: Double
+        let ret: SKTrainKabulRetReddi?
+
+        private enum CodingKeys: String, CodingKey {
+            case y0, y1, side, wAtr, dAtr, ret
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            y0 = try c.decode(Double.self, forKey: .y0)
+            y1 = try c.decode(Double.self, forKey: .y1)
+            guard let taraf = SKTrainBolgeTarafi(rawValue: try c.decode(String.self, forKey: .side)) else {
+                throw DecodingError.dataCorruptedError(forKey: .side, in: c, debugDescription: "P17 taslak tarafı")
+            }
+            side = taraf
+            wAtr = try c.decode(Double.self, forKey: .wAtr)
+            dAtr = try c.decode(Double.self, forKey: .dAtr)
+            ret = try c.decodeIfPresent(SKTrainKabulRetReddi.self, forKey: .ret)
+        }
+    }
+
+    let kalip: String
+    let canli: SKTrainRejimCanli?
+    let atr: Double?
+    let kilitAcik: Bool
+    let neden: SKTrainKabulRetKilitNedeni?
+    let serbest: Int
+    let taslak: Taslak?
+}
+
+/// `KabulRetTurKarnesiSemasi` (S-P17-1) — `SeferDto.karne` / `araKarne` tur karnesi (pilot kare 4; sefer = 1 tur). Oranlar
+/// `{a, b}` sunucunun iki ucu (istemci bölmez) · `kilitAtrOrt` bölge yoksa `nil` · `void.n` VOID bölge. `puan` her zaman null —
+/// alan taşınır, değer okunmaz. Bir cümle satırı çözülemezse bütün cümle `nil` (P09 emsali).
+struct SKTrainKabulRetTurKarnesi: Decodable, Equatable {
+    /// `kabulRetOran` — `a` / `b` (ör. doğru okuma / sınanan).
+    struct Oran: Decodable, Equatable {
+        let a: Int
+        let b: Int
+    }
+    struct VoidSatiri: Decodable, Equatable {
+        let n: Int
+    }
+
+    let okunan: Int
+    let ulasti: Int
+    let dogru: Oran
+    let retDondu: Oran
+    let kabulDonmedi: Oran
+    let kilitAtrOrt: Double?
+    let void: VoidSatiri
+    let cumle: [SKCumleSatiri]?
+    /// Server `z.null()`: her zaman `nil`.
+    let puan: SKHamJSON?
+
+    private enum CodingKeys: String, CodingKey {
+        case okunan, ulasti, dogru, retDondu, kabulDonmedi, kilitAtrOrt, void, cumle, puan
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        okunan = try c.decode(Int.self, forKey: .okunan)
+        ulasti = try c.decode(Int.self, forKey: .ulasti)
+        dogru = try c.decode(Oran.self, forKey: .dogru)
+        retDondu = try c.decode(Oran.self, forKey: .retDondu)
+        kabulDonmedi = try c.decode(Oran.self, forKey: .kabulDonmedi)
+        kilitAtrOrt = try c.decodeIfPresent(Double.self, forKey: .kilitAtrOrt)
+        void = try c.decode(VoidSatiri.self, forKey: .void)
+        cumle = skP17Cumle(try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle))
+        puan = nil
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let k: SKTrainKabulRetTurKarnesi = skP17Coz(h) else { return nil }
+        self = k
+    }
+}
+
+/// `KabulRetKarnesiSemasi` (S-P17-1) — DERS karnesi (pilot kare 5; bütün seferlerden, KARAR 147). `puanlanan` < 3 iken `dogru` ·
+/// `ortFitil` · `ortZiyaret` · `kilitAtrOrt` · `cumle` `nil` (sunucu öyle yazar); istemci bekleme cümlesini `puanlanan` ile çizer.
+/// `hicUlasilmadi` SINANMADI bölge. `puan` her zaman null.
+struct SKTrainKabulRetDersKarnesi: Decodable, Equatable {
+    struct Dogru: Decodable, Equatable {
+        let ok: Int
+        let n: Int
+    }
+
+    let okunan: Int
+    let puanlanan: Int
+    let dogruSayisi: Int
+    let dogru: Dogru?
+    let ortFitil: Double?
+    let ortZiyaret: Double?
+    let hicUlasilmadi: Int
+    let kilitAtrOrt: Double?
+    let cumle: [SKCumleSatiri]?
+    /// Server `z.null()`: her zaman `nil`.
+    let puan: SKHamJSON?
+
+    private enum CodingKeys: String, CodingKey {
+        case okunan, puanlanan, dogruSayisi, dogru, ortFitil, ortZiyaret, hicUlasilmadi, kilitAtrOrt, cumle, puan
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        okunan = try c.decode(Int.self, forKey: .okunan)
+        puanlanan = try c.decode(Int.self, forKey: .puanlanan)
+        dogruSayisi = try c.decode(Int.self, forKey: .dogruSayisi)
+        dogru = try c.decodeIfPresent(Dogru.self, forKey: .dogru)
+        ortFitil = try c.decodeIfPresent(Double.self, forKey: .ortFitil)
+        ortZiyaret = try c.decodeIfPresent(Double.self, forKey: .ortZiyaret)
+        hicUlasilmadi = try c.decode(Int.self, forKey: .hicUlasilmadi)
+        kilitAtrOrt = try c.decodeIfPresent(Double.self, forKey: .kilitAtrOrt)
+        cumle = skP17Cumle(try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle))
+        puan = nil
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let k: SKTrainKabulRetDersKarnesi = skP17Coz(h) else { return nil }
+        self = k
+    }
+}
+
+/// Karne cümlesi: bir satır çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
+private func skP17Cumle(_ ham: [SKHamJSON]?) -> [SKCumleSatiri]? {
+    guard let ham else { return nil }
+    let satirlar = ham.compactMap(SKCumleSatiri.init)
+    return satirlar.count == ham.count ? satirlar : nil
+}
+
+/// P17 isteklerinin TEK kurucusu. Karar gövdesi (`KabulRetKarariSemasi`, `.strict()`; tur açılışı `POST /sefer/:id/tur` ve
+/// 2.–3. bölge, P04 ile aynı uç): YALNIZ `cizim {a, b, dokunus}` (P04 alanları) + `okuma` (KABUL · RET). Kilit ölçüleri
+/// (`ol`) istemciden gidemez; `.bilinmeyen` okuma gönderilmez. Önizleme sorgusu (`KabulRetOnizlemeSorgusuSemasi`): taslağın ham
+/// sürüklemesi `a` · `b` · `dokunus` (`1` = tek dokunuş) üçü birlikte, ya da hiçbiri (taslaksız: ATR + kilit durumu).
+enum SKTrainKabulRetIstek {
+    static func karar(a: Double, b: Double, dokunus: Bool, okuma: SKTrainKabulRetOkumasi) -> [String: SKHamJSON]? {
+        switch okuma {
+        case .KABUL, .RET:
+            return ["cizim": .nesne(["a": .sayi(a), "b": .sayi(b), "dokunus": .mantik(dokunus)]), "okuma": .metin(okuma.rawValue)]
+        case .bilinmeyen: return nil
+        }
+    }
+
+    /// `GET /sefer/:id/onizleme?a=&b=&dokunus=` (sıra: a, b, dokunus; sayı P01 sorgusuyla aynı yazım).
+    static func onizlemeSorgusu(a: Double, b: Double, dokunus: Bool) -> [(ad: String, deger: String)] {
+        [("a", String(a)), ("b", String(b)), ("dokunus", dokunus ? "1" : "0")]
+    }
+
+    /// Taslaksız önizleme (ATR + kilit durumu): boş sorgu.
+    static let taslaksizSorgu: [(ad: String, deger: String)] = []
+}
+
 // MARK: - Sinyal (P02)
 
 /// `SinyalDtoSemasi`.

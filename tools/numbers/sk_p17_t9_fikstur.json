@@ -1,0 +1,566 @@
+{
+ "_not": "I-P17a-1 · P17 sözleşme fikstürü — Server S-P17-1 48c3889e şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p17_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir. Server S-P17-1'de P17 `sonuc` şeması YOK (tur sonucu bölge kayıtlarında) → sonuç vakası yok.",
+ "gorunurDurum": [
+  {
+   "ad": "bekleme",
+   "yanit": {
+    "bolgeler": [
+     {
+      "id": "kr-1",
+      "n": 1,
+      "round": 1,
+      "y0": 97150.0,
+      "y1": 97420.5,
+      "side": "S",
+      "st": "wait",
+      "okuma": "RET",
+      "ol": {
+       "fitil": 0.62,
+       "govde1": 3,
+       "govde4": 1,
+       "ziyaret": 2
+      },
+      "lockT": 1762473600000,
+      "bitisMs": 1762732800000,
+      "touchT": null,
+      "resT": null,
+      "closes": null,
+      "lockP": 98250.1,
+      "touchP": null,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": null,
+      "bestAtr": null,
+      "tutmaEsigi": 97832.25,
+      "kirilmaKapanisi": 97150.0,
+      "puanMumu": 6,
+      "uzaklik": {
+       "fiyat": 829.6,
+       "atr": 2.01
+      },
+      "dogru": null,
+      "olay": null
+     }
+    ],
+    "kayitBekleniyor": false,
+    "sayac": {
+     "acik": 1,
+     "puanlanan": 0,
+     "dogru": 0,
+     "serbest": 2
+    },
+    "atr": 412.75,
+    "turYeri": {
+     "turNo": 1,
+     "yer": 1
+    },
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    }
+   }
+  },
+  {
+   "ad": "kilitli",
+   "yanit": {
+    "bolgeler": [
+     {
+      "id": "kr-1",
+      "n": 1,
+      "round": 1,
+      "y0": 97150.0,
+      "y1": 97420.5,
+      "side": "S",
+      "st": "wait",
+      "okuma": "RET",
+      "ol": {
+       "fitil": 0.62,
+       "govde1": 3,
+       "govde4": 1,
+       "ziyaret": 2
+      },
+      "lockT": 1762473600000,
+      "bitisMs": 1762732800000,
+      "touchT": null,
+      "resT": null,
+      "closes": null,
+      "lockP": 98250.1,
+      "touchP": null,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": null,
+      "bestAtr": null,
+      "tutmaEsigi": 97832.25,
+      "kirilmaKapanisi": 97150.0,
+      "puanMumu": 6,
+      "uzaklik": {
+       "fiyat": 829.6,
+       "atr": 2.01
+      },
+      "dogru": null,
+      "olay": null
+     },
+     {
+      "id": "kr-2",
+      "n": 2,
+      "round": 1,
+      "y0": 99100.0,
+      "y1": 99380.0,
+      "side": "R",
+      "st": "eval",
+      "okuma": "KABUL",
+      "ol": {
+       "fitil": null,
+       "govde1": 0,
+       "govde4": 0,
+       "ziyaret": 1
+      },
+      "lockT": 1762473600000,
+      "bitisMs": null,
+      "touchT": 1762480800000,
+      "resT": null,
+      "closes": 2,
+      "lockP": 98250.1,
+      "touchP": 99105.5,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": 120.4,
+      "bestAtr": 0.29,
+      "tutmaEsigi": 98687.25,
+      "kirilmaKapanisi": 99380.0,
+      "puanMumu": 6,
+      "uzaklik": null,
+      "dogru": null,
+      "olay": {
+       "anahtar": "train:p04.olay.degdi",
+       "degerler": {
+        "p1": {
+         "tur": "fiyat",
+         "deger": 99100,
+         "ondalik": 2
+        },
+        "p2": {
+         "tur": "fiyat",
+         "deger": 99105.5,
+         "ondalik": 2
+        },
+        "p3": {
+         "tur": "sayi",
+         "deger": 6,
+         "ondalik": 0
+        }
+       }
+      }
+     }
+    ],
+    "kayitBekleniyor": true,
+    "sayac": {
+     "acik": 2,
+     "puanlanan": 0,
+     "dogru": 0,
+     "serbest": 1
+    },
+    "atr": null,
+    "turYeri": {
+     "turNo": 1,
+     "yer": 2
+    },
+    "canli": null
+   }
+  },
+  {
+   "ad": "okunmus",
+   "yanit": {
+    "bolgeler": [
+     {
+      "id": "kr-1",
+      "n": 1,
+      "round": 1,
+      "y0": 97150.0,
+      "y1": 97420.5,
+      "side": "S",
+      "st": "held",
+      "okuma": "RET",
+      "ol": {
+       "fitil": 0.62,
+       "govde1": 3,
+       "govde4": 1,
+       "ziyaret": 2
+      },
+      "lockT": 1762473600000,
+      "bitisMs": null,
+      "touchT": 1762480800000,
+      "resT": 1762491600000,
+      "closes": 3,
+      "lockP": 98250.1,
+      "touchP": 97418.0,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": 430.2,
+      "bestAtr": 1.04,
+      "tutmaEsigi": 97832.25,
+      "kirilmaKapanisi": 97150.0,
+      "puanMumu": 6,
+      "uzaklik": null,
+      "dogru": true,
+      "olay": {
+       "anahtar": "train:p17.olay.held",
+       "degerler": {
+        "p1": {
+         "tur": "fiyat",
+         "deger": 97150,
+         "ondalik": 2
+        }
+       }
+      }
+     },
+     {
+      "id": "kr-2",
+      "n": 2,
+      "round": 1,
+      "y0": 99100.0,
+      "y1": 99380.0,
+      "side": "R",
+      "st": "broken",
+      "okuma": "RET",
+      "ol": {
+       "fitil": 0.62,
+       "govde1": 3,
+       "govde4": 1,
+       "ziyaret": 2
+      },
+      "lockT": 1762473600000,
+      "bitisMs": null,
+      "touchT": 1762480800000,
+      "resT": 1762495200000,
+      "closes": 4,
+      "lockP": 98250.1,
+      "touchP": 99105.5,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": 60.0,
+      "bestAtr": 0.14,
+      "tutmaEsigi": 97832.25,
+      "kirilmaKapanisi": 97150.0,
+      "puanMumu": 6,
+      "uzaklik": null,
+      "dogru": false,
+      "olay": {
+       "anahtar": "train:p17.olay.broken",
+       "degerler": {
+        "p1": {
+         "tur": "fiyat",
+         "deger": 99100,
+         "ondalik": 2
+        }
+       }
+      }
+     },
+     {
+      "id": "kr-3",
+      "n": 3,
+      "round": 1,
+      "y0": 97150.0,
+      "y1": 97420.5,
+      "side": "S",
+      "st": "void",
+      "okuma": "KABUL",
+      "ol": {
+       "fitil": 0.62,
+       "govde1": 3,
+       "govde4": 1,
+       "ziyaret": 2
+      },
+      "lockT": 1762473600000,
+      "bitisMs": null,
+      "touchT": 1762480800000,
+      "resT": 1762484400000,
+      "closes": null,
+      "lockP": 98250.1,
+      "touchP": 97400.0,
+      "atr": 412.75,
+      "wAtr": 0.66,
+      "dAtr": 2.04,
+      "best": null,
+      "bestAtr": null,
+      "tutmaEsigi": 97832.25,
+      "kirilmaKapanisi": 97150.0,
+      "puanMumu": 6,
+      "uzaklik": null,
+      "dogru": null,
+      "olay": {
+       "anahtar": "train:p17.olay.void",
+       "degerler": {
+        "p1": {
+         "tur": "fiyat",
+         "deger": 97150,
+         "ondalik": 2
+        }
+       }
+      }
+     }
+    ],
+    "kayitBekleniyor": false,
+    "sayac": {
+     "acik": 0,
+     "puanlanan": 2,
+     "dogru": 1,
+     "serbest": 0
+    },
+    "atr": 415.1,
+    "turYeri": {
+     "turNo": 1,
+     "yer": 3
+    },
+    "canli": {
+     "fiyat": 98500.0,
+     "zamanMs": 1762498800000
+    }
+   }
+  }
+ ],
+ "onizleme": [
+  {
+   "ad": "taslak-acik",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    },
+    "atr": 412.75,
+    "kilitAcik": true,
+    "neden": null,
+    "serbest": 3,
+    "taslak": {
+     "y0": 97150.0,
+     "y1": 97420.5,
+     "side": "S",
+     "wAtr": 0.66,
+     "dAtr": 2.04,
+     "ret": null
+    }
+   }
+  },
+  {
+   "ad": "taslak-ziyaret-yok",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    },
+    "atr": 412.75,
+    "kilitAcik": true,
+    "neden": null,
+    "serbest": 2,
+    "taslak": {
+     "y0": 97150.0,
+     "y1": 97420.5,
+     "side": "R",
+     "wAtr": 0.66,
+     "dAtr": 2.04,
+     "ret": "ZIYARET_YOK"
+    }
+   }
+  },
+  {
+   "ad": "taslak-fiyata-yakin",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    },
+    "atr": 412.75,
+    "kilitAcik": true,
+    "neden": null,
+    "serbest": 2,
+    "taslak": {
+     "y0": 98500.0,
+     "y1": 98600.0,
+     "side": "S",
+     "wAtr": 0.24,
+     "dAtr": 0.15,
+     "ret": "FIYATA_YAKIN"
+    }
+   }
+  },
+  {
+   "ad": "taslaksiz",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    },
+    "atr": 412.75,
+    "kilitAcik": true,
+    "neden": null,
+    "serbest": 3,
+    "taslak": null
+   }
+  },
+  {
+   "ad": "kilit-offline",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": null,
+    "atr": null,
+    "kilitAcik": false,
+    "neden": "OFFLINE",
+    "serbest": 3,
+    "taslak": null
+   }
+  },
+  {
+   "ad": "kilit-tur-dolu",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 98662.0,
+     "zamanMs": 1762477200000
+    },
+    "atr": 412.75,
+    "kilitAcik": false,
+    "neden": "TUR_DOLU",
+    "serbest": 0,
+    "taslak": {
+     "y0": 97150.0,
+     "y1": 97420.5,
+     "side": "S",
+     "wAtr": 0.66,
+     "dAtr": 2.04,
+     "ret": "TUR_DOLU"
+    }
+   }
+  }
+ ],
+ "turKarnesi": [
+  {
+   "ad": "ara",
+   "yanit": {
+    "okunan": 2,
+    "ulasti": 1,
+    "dogru": {
+     "a": 1,
+     "b": 1
+    },
+    "retDondu": {
+     "a": 1,
+     "b": 1
+    },
+    "kabulDonmedi": {
+     "a": 0,
+     "b": 0
+    },
+    "kilitAtrOrt": 413.9,
+    "void": {
+     "n": 0
+    },
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "bitti",
+   "yanit": {
+    "okunan": 3,
+    "ulasti": 2,
+    "dogru": {
+     "a": 1,
+     "b": 2
+    },
+    "retDondu": {
+     "a": 1,
+     "b": 2
+    },
+    "kabulDonmedi": {
+     "a": 0,
+     "b": 0
+    },
+    "kilitAtrOrt": 414.2,
+    "void": {
+     "n": 1
+    },
+    "cumle": [
+     {
+      "anahtar": "train:p17.olay.dogru",
+      "degerler": {}
+     }
+    ],
+    "puan": null
+   }
+  },
+  {
+   "ad": "bos",
+   "yanit": {
+    "okunan": 0,
+    "ulasti": 0,
+    "dogru": {
+     "a": 0,
+     "b": 0
+    },
+    "retDondu": {
+     "a": 0,
+     "b": 0
+    },
+    "kabulDonmedi": {
+     "a": 0,
+     "b": 0
+    },
+    "kilitAtrOrt": null,
+    "void": {
+     "n": 0
+    },
+    "cumle": null,
+    "puan": null
+   }
+  }
+ ],
+ "dersKarnesi": [
+  {
+   "ad": "bekleme",
+   "yanit": {
+    "okunan": 2,
+    "puanlanan": 2,
+    "dogruSayisi": 1,
+    "dogru": null,
+    "ortFitil": null,
+    "ortZiyaret": null,
+    "hicUlasilmadi": 0,
+    "kilitAtrOrt": null,
+    "cumle": null,
+    "puan": null
+   }
+  },
+  {
+   "ad": "hazir",
+   "yanit": {
+    "okunan": 7,
+    "puanlanan": 5,
+    "dogruSayisi": 3,
+    "dogru": {
+     "ok": 3,
+     "n": 5
+    },
+    "ortFitil": 0.48,
+    "ortZiyaret": 1.8,
+    "hicUlasilmadi": 2,
+    "kilitAtrOrt": 402.6,
+    "cumle": [
+     {
+      "anahtar": "train:p17.olay.dogru",
+      "degerler": {}
+     }
+    ],
+    "puan": null
+   }
+  }
+ ]
+}

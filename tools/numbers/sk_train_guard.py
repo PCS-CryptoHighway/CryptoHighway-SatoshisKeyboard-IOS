@@ -249,6 +249,10 @@ P15_ZOD = Path(__file__).resolve().parent / "sk_p15_sozlesme_zod.ts"
 P16_PROBE = Path(__file__).resolve().parent / "sk_p16_t9_probe.swift"
 P16_FIKSTUR = Path(__file__).resolve().parent / "sk_p16_t9_fikstur.json"
 P16_ZOD = Path(__file__).resolve().parent / "sk_p16_sozlesme_zod.ts"
+# I-P17a-1 · P17: çözüm (görünür durum · önizleme · tur / ders karnesi) + iOS karar gövdeleri + önizleme sorguları → Server S-P17-1 Zod'u
+P17_PROBE = Path(__file__).resolve().parent / "sk_p17_t9_probe.swift"
+P17_FIKSTUR = Path(__file__).resolve().parent / "sk_p17_t9_fikstur.json"
+P17_ZOD = Path(__file__).resolve().parent / "sk_p17_sozlesme_zod.ts"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
@@ -375,6 +379,14 @@ DTO_ESLEMESI = {
     (S_SEMA, "ItkiSonucSemasi"): "SKTrainItkiSonucu",
     (S_SEMA, "ItkiKarnesiSemasi"): "SKTrainItkiKarnesi",
     (S_SEMA, "itkiSecimSatiri"): "SKTrainItkiKarnesi.SecimSatiri",
+    # S-P17-1 · I-P17a-1: kabul-ret ölçüsü · görünür durum · önizleme · tur karnesi (iç `kabulRetOran`) · ders karnesi
+    # (adsız `bolgeler[]` · `sayac` · `uzaklik` · `taslak` · `void` · ders `dogru` aşağıda; karar gövdesi + sorgu T10 Zod'unda)
+    (S_SEMA, "KabulRetOlcuSemasi"): "SKTrainKabulRetOlcu",
+    (S_SEMA, "KabulRetGorunurDurumSemasi"): "SKTrainKabulRetGorunurDurumu",
+    (S_SEMA, "KabulRetOnizlemeDtoSemasi"): "SKTrainKabulRetOnizlemeDTO",
+    (S_SEMA, "KabulRetTurKarnesiSemasi"): "SKTrainKabulRetTurKarnesi",
+    (S_SEMA, "kabulRetOran"): "SKTrainKabulRetTurKarnesi.Oran",
+    (S_SEMA, "KabulRetKarnesiSemasi"): "SKTrainKabulRetDersKarnesi",
 }
 # 543-T9 · İLERİ AYNA: Swift alanı Server'dan önce inebilir, ama YALNIZ bu tabloda ve YALNIZ Server alanı da
 # satır şemasını da hiç taşımıyorsa (eski kardeş klasör, ör. Server-536). Server birini taşıyorsa ölçü birebir.
@@ -658,6 +670,21 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
             return False, "P16 probe iOS karar gövdelerini yazmadı: " + k16.stdout[-200:]
         kz16 = subprocess.run([str(tsx), str(P16_ZOD), str(sunucu), str(P16_FIKSTUR), str(istek16)],
                               capture_output=True, text=True, timeout=120, cwd=str(sunucu))
+        # I-P17a-1 · P17: P16 düzeni (prob karar gövdelerini + önizleme sorgularını yazar; fikstür + ikisi Server Zod'una).
+        if not P17_PROBE.is_file() or not P17_FIKSTUR.is_file() or not P17_ZOD.is_file():
+            return None, "P17 probe / fikstür / sözleşme betiği bulunamadı"
+        p17 = Path(d) / "p17"
+        istek17 = Path(d) / "p17-istek.json"
+        derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(MODELLER), str(kesit), str(hk), str(P17_PROBE),
+                                "-o", str(p17)], capture_output=True, text=True, env=env, timeout=240)
+        if derle.returncode != 0:
+            hatalar = [l for l in derle.stderr.splitlines() if "error:" in l]
+            return False, "P17 probe derlenmedi: " + ("; ".join(x.split("error:", 1)[1].strip() for x in hatalar[:3]) or derle.stderr[-200:])
+        k17 = subprocess.run([str(p17), str(P17_FIKSTUR), str(istek17)], capture_output=True, text=True, timeout=60)
+        if not istek17.is_file():
+            return False, "P17 probe iOS karar gövdelerini yazmadı: " + k17.stdout[-200:]
+        kz17 = subprocess.run([str(tsx), str(P17_ZOD), str(sunucu), str(P17_FIKSTUR), str(istek17)],
+                              capture_output=True, text=True, timeout=120, cwd=str(sunucu))
     mp = re.search(r"IDDIA (\d+) DUSEN (\d+)", kp.stdout)
     if kp.returncode != 0 or not mp or mp.group(2) != "0" or int(mp.group(1)) < 20:
         dusen = [l.strip() for l in kp.stdout.splitlines() if l.strip().startswith("✕")]
@@ -706,11 +733,20 @@ def cozum_sinavi(sunucu: Path) -> tuple[bool | None, str]:
     if kz16.returncode != 0 or not mz16 or mz16.group(2) != "0" or int(mz16.group(1)) < 15:
         dusen = [l.strip() for l in kz16.stdout.splitlines() if l.strip().startswith("✕")]
         return False, f"P16 sözleşme probu Server Zod'undan geçmedi (çıkış {kz16.returncode}): " + ("; ".join(dusen[:3]) or (kz16.stdout + kz16.stderr)[-300:])
+    m17 = re.search(r"IDDIA (\d+) DUSEN (\d+)", k17.stdout)
+    if k17.returncode != 0 or not m17 or m17.group(2) != "0" or int(m17.group(1)) < 30:
+        dusen = [l.strip() for l in k17.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P17 fikstürü düştü (çıkış {k17.returncode}): " + ("; ".join(dusen[:3]) or k17.stdout[-200:])
+    mz17 = re.search(r"ZOD (\d+) DUSEN (\d+)", kz17.stdout)
+    if kz17.returncode != 0 or not mz17 or mz17.group(2) != "0" or int(mz17.group(1)) < 20:
+        dusen = [l.strip() for l in kz17.stdout.splitlines() if l.strip().startswith("✕")]
+        return False, f"P17 sözleşme probu Server Zod'undan geçmedi (çıkış {kz17.returncode}): " + ("; ".join(dusen[:3]) or (kz17.stdout + kz17.stderr)[-300:])
     return True, (f"{mm.group(1)} iddia + sefer {ms.group(1)} iddia + P09 {mp.group(1)} iddia + P10 {m10.group(1)} iddia"
                   f" + sözleşme {mz.group(1)} Zod + P11 {m11.group(1)} iddia + P11 sözleşme {mz11.group(1)} Zod"
                   f" + P12 {m12.group(1)} iddia + P12 sözleşme {mz12.group(1)} Zod"
                   f" + P15 {m15.group(1)} iddia + P15 sözleşme {mz15.group(1)} Zod"
-                  f" + P16 {m16.group(1)} iddia + P16 sözleşme {mz16.group(1)} Zod")
+                  f" + P16 {m16.group(1)} iddia + P16 sözleşme {mz16.group(1)} Zod"
+                  f" + P17 {m17.group(1)} iddia + P17 sözleşme {mz17.group(1)} Zod")
 
 
 def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
@@ -1001,7 +1037,16 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ("ItkiOnizlemeDtoSemasi", r"piyasaYollari\s*:\s*z\s*\.object\(\s*\{", "piyasaYollari", "SKTrainItkiOnizlemeDTO.PiyasaYollari", 6),
             ("ItkiKarnesiSemasi", r"tembel\s*:\s*z\s*\.object\(\s*\{", "tembel[karne]", "SKTrainItkiKarnesi.Tembel", 2),
             ("ItkiKarnesiSemasi", r"secim\s*:\s*z\s*\.object\(\s*\{", "secim[itki]", "SKTrainItkiKarnesi.Secim", 5),
-            ("ItkiKarnesiSemasi", r"void\s*:\s*z\s*\.object\(\s*\{", "void[itki]", "SKTrainItkiKarnesi.VoidSatiri", 1)):
+            ("ItkiKarnesiSemasi", r"void\s*:\s*z\s*\.object\(\s*\{", "void[itki]", "SKTrainItkiKarnesi.VoidSatiri", 1),
+            # S-P17-1 · I-P17a-1: `KabulRetGorunurDurumSemasi.bolgeler[]` / `.sayac` / bölge `uzaklik` (P04 tipi) ·
+            # `KabulRetOnizlemeDtoSemasi.taslak` · `KabulRetTurKarnesiSemasi.void` · `KabulRetKarnesiSemasi.dogru`
+            ("KabulRetGorunurDurumSemasi", r"bolgeler\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "bolgeler[kabulRet]",
+             "SKTrainKabulRetGorunurDurumu.Bolge", 27),
+            ("KabulRetGorunurDurumSemasi", r"sayac\s*:\s*z\s*\.object\(\s*\{", "sayac[kabulRet]", "SKTrainKabulRetGorunurDurumu.Sayac", 4),
+            ("KabulRetGorunurDurumSemasi", r"uzaklik\s*:\s*z\s*\.object\(\s*\{", "uzaklik[kabulRet]", "SKTrainBolgeGorunurDurumu.Bolge.Uzaklik", 2),
+            ("KabulRetOnizlemeDtoSemasi", r"taslak\s*:\s*z\s*\.object\(\s*\{", "taslak[kabulRet]", "SKTrainKabulRetOnizlemeDTO.Taslak", 6),
+            ("KabulRetTurKarnesiSemasi", r"void\s*:\s*z\s*\.object\(\s*\{", "void[kabulRet]", "SKTrainKabulRetTurKarnesi.VoidSatiri", 1),
+            ("KabulRetKarnesiSemasi", r"dogru\s*:\s*z\s*\.object\(\s*\{", "dogru[kabulRetDers]", "SKTrainKabulRetDersKarnesi.Dogru", 2)):
         m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
         m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
         if not m_ic:
@@ -1195,7 +1240,13 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                     ("SKTrainIkiliBolgesi", ts_dizi(sema_ts, "IKILI_BOLGELERI")), ("SKTrainIkiliDurumu", ts_dizi(sema_ts, "IKILI_DURUMLARI")),
                     ("SKTrainIkiliEksikSeri", ts_dizi(sema_ts, "IKILI_EKSIK_SERI")),
                     ("SKTrainIkiliKilitNedeni", ts_dizi(sema_ts, "IKILI_KILIT_NEDENLERI")),
-                    ("SKTrainIkiliReddi", ts_dizi(sema_ts, "IKILI_RED_NEDENLERI"))):
+                    ("SKTrainIkiliReddi", ts_dizi(sema_ts, "IKILI_RED_NEDENLERI")),
+                    # I-P17a-1 · P17 sayımları (sıra dahil; ret = P04 `BOLGE_RET_NEDENLERI` yayılımı + kendi ekleri)
+                    ("SKTrainKabulRetOkumasi", ts_dizi(sema_ts, "KABUL_RET_OKUMALARI")),
+                    ("SKTrainKabulRetKilitNedeni", ts_dizi(sema_ts, "KABUL_RET_KILIT_NEDENLERI")),
+                    ("SKTrainKabulRetReddi", ts_dizi(sema_ts, "BOLGE_RET_NEDENLERI") + ts_dizi(sema_ts, "KABUL_RET_RET_NEDENLERI")
+                     if re.search(r"export const KABUL_RET_RET_NEDENLERI\s*=\s*\[\s*\.\.\.BOLGE_RET_NEDENLERI\s*,", sema_ts)
+                     else ts_dizi(sema_ts, "KABUL_RET_RET_NEDENLERI"))):
         if len(srv) < 2 or sw_enum(sw) != srv:
             h.append(f"T9 DTO: `{sw}` {sw_enum(sw)} ≠ Server {srv}")
         else:

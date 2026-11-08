@@ -173,6 +173,11 @@ D5_MUAF = {
     "sk.train.p10.*": "MEKANİK (AİLE) — tahmin kilidi = oyuncunun tahminini sunucuda sabitlediği an (pencere kilitte "
                       "donar, ölçü kilitten sonra açılır); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
     "sk.train.hata.PENCERE_ESKI": "MEKANİK — P10 «lock again»: gün döndü, tahmin yeni pencereyle yeniden kilitlenir",
+    # P17-PLAN I-P17a-1 (Server S-P17-1 `p17.*`, Onay 248): oyuncu bölgesini okumasıyla (KABUL/RET) KİLİTLER; geçmiş ve ölçü
+    # kilitten SONRA sunucuda ölçülür (pilot P17-T110, Server `kabul-ret` kilit kapısı MAXZ/TUR_DOLU/HAZIR_DEGIL/OFFLINE) —
+    # P09 emsali, mekanik, kapı değil. OFFLINE kilit canlı veri yokluğu.
+    "sk.train.p17.*": "MEKANİK (AİLE) — bölge kilidi = oyuncunun bölgesini ve okumasını sunucuda sabitlediği an (ölçü "
+                      "kilitten sonra); OFFLINE kilit canlı veri yokluğu; kapı değil, satın almayla açılmaz",
     # P11-PLAN §3 ara hâl 4 (I-P11a-1, Server S-P11-1 `p11.kilitli`): tur açıkken mum seçici ve stop kilitli; bilet donar
     # («Locked. Only price closes this round.»; pilot P11-T130 kare 3). Oyuncunun kendi kararının sabitlenmesi — kapı değil,
     # satın almayla açılmaz. Yalnız bu anahtar (P11'in öteki sözleri D5 taramasında kalır).
