@@ -111,7 +111,9 @@ struct KazanimDolabiView: View {
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
             .padding(.bottom, normalizeHeight(64))
         }
-        .pageTitle(LockerMetin.t("locker.subtitle"))
+        // X60-550b: üst şeritteki sayfa adı da ad olur (Profil · Cüzdan …),
+        // alt cümle değil.
+        .pageTitle(LockerMetin.t("locker.title"))
         .onAppear {
             varildi = true
             seasonVM.fetchIfStale()

@@ -378,7 +378,10 @@ extension Profile {
             // Dolap bir mağaza değil bir TABELADIR.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: LockerMetin.t("locker.subtitle"),
+                // X60-550b: satır ADI basar (öteki ad satırları gibi:
+                // THE DAY LEDGER · THE RECORD HALL …); önce alt cümleyi
+                // («Every door in here is glass.») başlık diye basıyordu.
+                itemTitle: LockerMetin.t("locker.title"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -420,6 +423,9 @@ extension Profile {
                     router.pushHuntLedger()
                 }
             )
+            // X60-550b: boşluksuz iki satırdan biri (öteki satırlar 12);
+            // SEFER · THE HUNT · SINANMA üçlüsü sıkışık duruyordu.
+            .padding(.top, normalizeHeight(12))
 
             // SINANMA DEFTERİ (THE PROVING) — oyun sana bir sayı söyledi
             // ("şansın %25"); bu defter o sayının TUTUP TUTMADIĞINI gösterir.
@@ -436,6 +442,8 @@ extension Profile {
                     router.pushProvingLedger()
                 }
             )
+            // X60-550b: THE HUNT ile aynı eksik — satır arası 12.
+            .padding(.top, normalizeHeight(12))
 
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.

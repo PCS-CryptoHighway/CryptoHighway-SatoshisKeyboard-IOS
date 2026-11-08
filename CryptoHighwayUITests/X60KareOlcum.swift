@@ -40,10 +40,19 @@ final class X60KareOlcum: XCTestCase {
 
     private func olc(_ dil: String, _ rota: String) {
         let app = XCUIApplication()
+        // `profil`: Profil'e para tanıtımı olmadan yan menüden gidilir
+        // (`primer` rotası tanıtım sayfasını açar ve kapatılamıyor).
+        let probe = rota == "profil" ? "sidemenu" : rota
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop",
-                               "-sk_kabuk", "classic", "-app_language", dil, "-uiProbe", rota]
+                               "-sk_kabuk", "classic", "-app_language", dil, "-uiProbe", probe]
         app.launch()
         sleep(6)
+        if rota == "profil" {
+            // Yan menüde Profil, kullanıcı satırının sağındaki › düğmesidir
+            // (adı yok; konum ölçüldü: 402 pt karede x 0,712 · y 0,116).
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.712, dy: 0.116)).tap()
+            sleep(3)
+        }
         let ad = "\(aygit)-\(dil)-\(rota)"
         kaydet("\(ad)-0")
         // Ağaç dökümünden okunur: tek tek eleman sorgusu kayan ekranda
