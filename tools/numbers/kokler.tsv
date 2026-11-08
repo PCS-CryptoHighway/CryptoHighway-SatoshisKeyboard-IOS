@@ -464,7 +464,7 @@ CryptoHighway/View/Main/Game/FightArena.swift	25	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 CryptoHighway/View/Main/Game/LFAGame.swift	625	2	0	0	0	1	0	4	1	0	0	0	0	1	1	0	0	0	20
 CryptoHighway/View/Main/Game/LFALaserView.swift	363	1	0	0	0	1	0	3	0	0	0	0	0	0	0	0	0	0	13
 CryptoHighway/View/Main/Game/LFAModeSelectionView.swift	115	1	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	5
-CryptoHighway/View/Main/Game/LFAPlayView.swift	2451	1	1	0	0	0	0	10	2	0	0	0	1	11	1	0	0	0	21
+CryptoHighway/View/Main/Game/LFAPlayView.swift	2450	1	1	0	0	0	0	10	2	0	0	0	1	11	1	0	0	0	21
 CryptoHighway/View/Main/Game/LFATutorialView.swift	501	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	19
 CryptoHighway/View/Main/Game/MergeFall.swift	43	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 CryptoHighway/View/Main/Game/PassiveHarvestSheet.swift	157	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	9

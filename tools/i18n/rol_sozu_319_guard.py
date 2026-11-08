@@ -833,6 +833,16 @@ for _k, _v in DEVIR_427.items():
         if _k in _s:
             _s[_k] = _v
 
+# X60-550 d (Onay 252, KARAR 121 c + 136 ad ailesi): «reforge seviyesi» → «Reforge seviyesi» (ad tamlaması tek
+# yazım). Çapa yeni bayta taşınır; ONAY46 ve DEVIR_427 tarihçe olarak kalır, aynı döngüyle üstlerine yazılır.
+DEVIR_550D: dict[tuple[str, str], str] = {
+    (LZ, "cryptoEquip.intro"): "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve Reforge seviyesi gücü belirler.",
+}
+for _k, _v in DEVIR_550D.items():
+    for _s in (BEKLENEN_344, SWIFT_339, ONAY46):
+        if _k in _s:
+            _s[_k] = _v
+
 # iOS Blok 489 (DERSLER KARAR 78 c; orkestra ffeacdcc): «oyuncu pazarı» → «pazar». Çapa yeni bayta taşınır;
 # yeni bayt `pazar489_onaysiz_tr.txt` defterinde (tr_pazar_yatirilan_guard P6) onay 142'yi bekler. Ters kural aynen.
 DEVIR_489: dict[tuple[str, str], str] = {

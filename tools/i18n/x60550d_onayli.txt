@@ -1,0 +1,5 @@
+# X60-550 d onaylı satırlar — onay 252 (DENETIM-TR-ONAY-252.md): 2/2 ONAY · 0 DÜZELT · 0 SOR.
+# Sütunlar: dosya · anahtar · dil · sha256[:12] · bayt (UTF-8). «Reforge seviye-» ad tamlaması tek yazım (KARAR 121 c + 136).
+# ek_391 Y7d bu defterden okur (ek391_capa.json `ardil.defter` = x60550d); ek391_onay94.txt:33 eski bayt olarak kalır.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.hero.desc	tr	cbf2c888075e	Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek Reforge seviyeleri Master pasiflerini güçlendirir.
+CryptoHighway/Localization/tr.lproj/Localizable.strings	cryptoEquip.intro	tr	ef1a7dc92948	Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve Reforge seviyesi gücü belirler.

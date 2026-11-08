@@ -44,7 +44,12 @@
   "anahtar": "forge.hero.desc",
   "eski": "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
   "yeni": "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek reforge seviyeleri Master pasiflerini güçlendirir.",
-  "kaynak": "k59c"
+  "kaynak": "k59c",
+  "ardil": {
+   "kaynak": "onay 252 (X60-550 d · KARAR 121 c + 136 ad ailesi)",
+   "defter": "x60550d",
+   "yeni": "Eşya feda ederek teçhizatını Ancient ve Primal kademelerine doğru yükselt. Yüksek Reforge seviyeleri Master pasiflerini güçlendirir."
+  }
  },
  {
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",
@@ -787,7 +792,12 @@
   "anahtar": "cryptoEquip.intro",
   "eski": "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Tier rengi ve reforge seviyesi gücü belirler.",
   "yeni": "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.",
-  "kaynak": "k123s1"
+  "kaynak": "k123s1",
+  "ardil": {
+   "kaynak": "onay 252 (X60-550 d · KARAR 121 c + 136 ad ailesi)",
+   "defter": "x60550d",
+   "yeni": "Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve Reforge seviyesi gücü belirler."
+  }
  },
  {
   "dosya": "CryptoHighway/Localization/tr.lproj/Localizable.strings",

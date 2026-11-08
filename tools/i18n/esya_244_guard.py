@@ -104,7 +104,7 @@ BEKLENEN: dict[str, str] = {
     'subsTut.compliance.body': 'Abonelikler Gold, scroll ve eşya verir — Sanal $ asla. Sanal $ yalnız oynanışla kazanılır.',
     'trade.empty.listings.body': 'Satışa başlamak için envanterindeki eşyaları pazarda listele.',
     'forge.selectItem': 'Reforge için bir eşya seç',
-    'cryptoEquip.intro': 'Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve reforge seviyesi gücü belirler.',  # Blok 427 KARAR 123 S1 (onay 94)
+    'cryptoEquip.intro': 'Pro işlem üstünlüğünü büyütmek için CryptoMarket eşyalarını kuşan. Kademe rengi ve Reforge seviyesi gücü belirler.',  # Blok 427 KARAR 123 S1 (onay 94) → X60-550 d (onay 252, KARAR 121 c)
     'gift.sheet.pick': 'Göndermek için bir eşya seç.',
     'gift.sheet.empty': 'Henüz hediye edecek bir şey yok. Kazanılan eşyalar burada görünür.',
     'gift.sheet.reason': 'Yalnız kazandığın eşyalar hediye edilebilir. Gerçek parayla alınan sende kalır.',
