@@ -293,7 +293,8 @@ extension Profile {
             if FeatureGate.rewardsSurfaceEnabled {
                 ProfileItem(
                     itemImageName: "DiamondsFour",
-                    itemTitle: "Rewards",
+                    // X60-C4: literal «Rewards» Localizable'da anahtar değildi, TR'de EN düşüyordu.
+                    itemTitle: AppLocale.t("page.rewards"),
                     buttonVisible: false,
                     isExpandable: false,
                     isExpanded: $vm.rewardsExpanded,
@@ -310,6 +311,7 @@ extension Profile {
             if seasonVM.available {
                 ProfileItem(
                     itemImageName: "check-badge",
+                    // Kanonik ad, iki dilde aynı (Onay 260 notu); `page.highwayPass` ekran başlığıdır.
                     itemTitle: "Highway Pass",
                     buttonVisible: false,
                     isExpandable: false,

@@ -1,0 +1,12 @@
+# X60-C4 onaylı satırlar — Profil listesi satır başlıkları ailesi. Onay 260 (DENETIM-TR-ONAY-260.md): 8/8 ONAY · 0 DÜZELT.
+# Her TR, kendi `*.title` baytının Türkçe başlık biçimidir; `*.title` büyük harf kalır (yer adı ekranda yaşar).
+# Sütunlar: tablo · anahtar · onay · sha256[:12] TR. Kayıt defteridir; bu dosyayı okuyan nöbet yok (çivi açmak ayrı karar).
+# [K] iki satır title aynasıdır: KARAR 132 L-1 (`hunt.title` → AV DEFTERİ) ve locker ölçümü title'ı değiştirirse satır izler, yeni TR = yeni onay.
+CryptoHighway/Localization/tr.lproj/Sicil.strings	sicil.row	onay 260	38b820bf76bc
+CryptoHighway/Localization/tr.lproj/Kanit.strings	kanit.row	onay 260	c423556e559a
+CryptoHighway/Localization/tr.lproj/DayLedger.strings	dayLedger.row	onay 260	27bc75617ea9
+CryptoHighway/Localization/tr.lproj/RecordHall.strings	recordhall.row	onay 260	5b4024f0816b
+CryptoHighway/Localization/tr.lproj/Locker.strings	locker.row	onay 260 ([K] title aynası; locker ölçümü ile değişir)	cefb2097a8dd
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.row	onay 260	442e597276bf
+CryptoHighway/Localization/tr.lproj/Hunt.strings	hunt.row	onay 260 ([K] title aynası; L-1 ile değişir)	c50ff6134fe7
+CryptoHighway/Localization/tr.lproj/Proving.strings	proving.row	onay 260	d5d205191d16

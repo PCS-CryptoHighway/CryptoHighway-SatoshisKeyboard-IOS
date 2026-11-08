@@ -3,7 +3,9 @@
 - **Karar:** orkestra C4 11-09 (Reader sordu; rol kuralı): satır başlığı tek biçim; yerin KENDİ ekran başlığı büyük harf kalır (11-08 K7 b'nin özü korunur).
 - **8 yeni satır anahtarı (EN + TR + `enYedek`):** `sicil.row` · `kanit.row` · `dayLedger.row` · `recordhall.row` · `locker.row` [K] · `sefer.row` · `hunt.row` [K] · `proving.row`. Orkestranın saydığı 4'ün ötesindeki 4'ü de aynı rol (rol kuralı). `recordhall.entry.row` değeri değişmedi: Server content pack aynası (`contentpacks_server_tr_ayna`), o yüzden ayrı anahtar.
 - **Çiviler:** `kanit_kozmetikleri` Y8 + `kazanim_sicili` Y8 + mutasyon M8 `.row` anahtarını okur (anlam aynı: satır kendi tablosundan) · `kazanim-sicili` ve `kanit-kozmetikleri` content-pack md aynaları.
-- **Kanıt:** Debug **TEST BUILD SUCCEEDED** · **✅ 550 NÖBET, KIRMIZI YOK** · kareler `X60F-550-kare/C4-L/` 402 EN+TR, kesik 0 · ad taraması 0. **375 karesi alınmadı.**
+- **Onay 260: 8/8 ONAY, 0 düzelt** (`DENETIM-TR-ONAY-260.md`). Kayıt defteri `tools/i18n/x60c4_onayli.txt` (Onay 258 emsali; okuyan nöbet yok). `locker.row` · `hunt.row` title aynası: KARAR 132 (L-1 · locker ölçümü) title'ı değiştirirse satır izler, yeni onay.
+- **Ek (Onay 260 Sıradaki 3):** «Rewards» satırı literal idi, TR'de EN düşüyordu → `AppLocale.t("page.rewards")` «Ödüller» (yeni TR baytı yok). «Highway Pass» kanonik ad, EN kalır. İki satır da koşullu (`rewardsSurfaceEnabled` kapalı · sezon `available`): karede **ölçülemedi**.
+- **Kanıt:** Debug **TEST BUILD SUCCEEDED** · **✅ 550 NÖBET, KIRMIZI YOK** · kareler `X60F-550-kare/C4-L/` 402 ve `C4-SE/` 375 (her biri 10 PNG: 2 dil × 5 sayfa; Sefer · The Hunt · Sınanma Defteri `*-profil-2`), kesik 0 · ad taraması 0.
 
 ## 2026-11-09 · iOS X60-F2 — 550 sahasındaki elle 44'ler `RDLOlcu.dokunmaTabani`'na · dal `sk-x60f3-550` (sk 701d0dac) · orkestra 938ef051 · **push yok**
 
