@@ -2165,9 +2165,12 @@ private struct GoldTierRow: View {
                         .foregroundStyle(Color.rdlAltinMetin.opacity(0.7))
                     // P3 değer çıpası — deterministik forge karşılığı.
                     if let coversLine {
+                        // X60-550 (c): 9 pt mono + ikincil soluk renk okunmuyordu
+                        // (orkestra karesi, TR 402 pt). Satır ailesi ve miktar
+                        // satırının puntosu; renk bir kademe açık.
                         Text(coversLine)
-                            .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                            .foregroundStyle(Color.rdlSolukIkincil)
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(Color.rdlSoluk)
                     }
                     // FİYAT YOKKEN SEBEP SÖYLENİR — sessiz ölü buton yok.
                     // İkizlerin (SubscriptionTierCard / starter) BASTIĞI

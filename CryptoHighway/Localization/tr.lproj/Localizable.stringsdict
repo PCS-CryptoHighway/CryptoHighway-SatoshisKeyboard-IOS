@@ -455,7 +455,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>≈ +0'dan %d Reforge seviyesi</string>
+			<string>≈ %d Reforge seviyesi (+0'dan)</string>
 		</dict>
 	</dict>
 	<key>purchase.vip.lifetimeMax</key>
