@@ -1,3 +1,10 @@
+## 2026-11-08 · iOS sk-x60-549c — X60-549c: Terminal + Streak 547 B1/B2'ye geçti · dal `sk-x60-549c` (origin/sk 55210f03) · orkestra 938ef051
+
+- Terminal ve Streak başlığı `HeaderView(replay:)` kullanıyor; geçici HStack kalktı. Streak PLAY ortak `NewActionButton(ikon: "scope")` oldu: Buy ile aynı yazı, köşe ve 44 pt boy; renk, titreşim ve hedef aynı.
+- **SE numpad payı:** son satır çubuğun 10 pt üstünde (549b'de 27 pt). 547'nin 44 pt ⓘ'si ve 44 pt Buy'ı 17 pt aldı. Hâlâ kaydırmadan görünüyor.
+- Mandallar: dinamik_tip 2086 → 2085 · kap_zemini 131 → 130 (PLAY'in elle çizimi kalktı).
+- Kareler `../X60-549-kare/c/` (SE/L × EN/TR × terminal · streak · streak-son). Debug build ✓.
+
 ## 2026-11-08 · iOS X60-550b — Gold reforge satırı okunur · Dolap adı · Profil satır ritmi · dal `sk-x60b-550` (sk 63d4ac35) · orkestra 938ef051 · **push yok**
 
 - **(c) 22873662:** Gold paketi altındaki «≈ … Reforge seviyesi» satırı 9 pt mono + ikincil soluk renkti, okunmuyordu → satır ailesi 11 pt, bir kademe açık renk. TR çoğul «≈ %d Reforge seviyesi (+0'dan)» (önce «≈ +0'dan %d Reforge seviyesi»); EN aynı. **Yeni TR baytı → Onay 251**, sha256[:12] `345d57688638` (stringsdict `other` değeri).
