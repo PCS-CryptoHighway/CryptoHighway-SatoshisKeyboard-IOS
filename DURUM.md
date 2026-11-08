@@ -1,3 +1,19 @@
+## 2026-11-08 · iOS sk-x60-549 — X60-549: Classic Terminal + Streak görsel cila (rol kuralı) · dal `sk-x60-549` (origin/sk ad165ae7) · orkestra 938ef051 · ortak bileşenler 547
+
+- **Kök:** `normalize()` SE'de 0,76; ham punto küçülmez. Aynı rolde ham + ölçekli yazım SE'de 13 pt / 10 pt yan yana çiziliyordu. Defter (16 satır): `../X60-549-defter.md`. Kareler: `../X60-549-kare/{once,sonra}/`. Cihazlar: L iPhone 18 Pro, SE 375; EN + TR.
+- **Düzeltilen:**
+  - ⓘ üst bandın yanına alındı (bindirme «DAY ONE»u örtüyordu).
+  - Terminal'in dört kartında ölçekli punto, tek iç boşluk, tek köşe (düz `cardStyle()`, 547 B3).
+  - Değer künyesi `.rozet` rolünde.
+  - Numpad: tek köşe, 44 pt taban.
+  - Fiyat tikinde `RDLMotion.honest`.
+  - Gömülü kervanın çift 16 pt'si kalktı; MERCHANT ZONE köken cümlesi başlığın altına.
+  - Streak: ikon boyu ve `.bolum` başlığı, ⓘ 44 pt, DAY ONE boş yuvası, PLAY `.dugme`.
+  - Pro fısıltı satırları sola hizalı.
+- **Nöbet:** 548 kırmızısız (2. koşu). İlk koşuda iki kırmızı vardı: `dinamik_tip` mandalı 2089 → 2086 kilitlendi; `kokler.tsv` tabanda zaten bayattı, yeniden üretildi (db1a4339). Debug build ✓.
+- **Ölçülemedi:** Reduce Motion karesi; Streak alt kartlarının önce karesi; ⓘ dokunuşu.
+- **Açık:** 547 B1 `HeaderView(replay:)` gelince Terminal ve Streak ona geçecek; B2 ikon yuvası gelince PLAY → NewActionButton.
+
 ## 2026-11-07 · iOS sk-p18a — P18 «akis» sözleşme aynası: DTO + i18n aynası + T9/T10 probu (I-P18a-1) · dal `sk-p18a` (I-P18a-0 üstüne; Server `sk-p18-1-2` 27ef9b23 — S-P18-1 de4d41b2 · S-P18-1m c219b896, Onay 243 mühürlü) · orkestra 938ef051
 
 - **DTO** (`SKTrainModelleri.swift` › MARK akis): hoşgörülü sayımlar `SKTrainAkisOkuma` (H · A · D · B; ad yalnız `p18.okuma.<kod>`) · `SKTrainAkisKartDurumu` (PENCERE · KAYIT · CAGRI · KILITLI · SECILMEDI · VOID) · `SKTrainAkisVoidNedeni` · kart satırı `SKTrainDersKartiDTO.akis: SKTrainAkisKartDTO?` (`{sayi, sembolSayisi, aralik}`, Server'da opsiyonel) · `SKTrainSeferDTO.p18Izleme: [SKTrainP18IzlemeSatiri]?` (1m mumlar · şerit · oluşan · ATR `nil` olabilir · hüküm/kesik birliği `SKTrainAkisHukumSatiri` ≤ 5) · `SKTrainAkisEtkinKart` (hüküm YOK — K4; `sonKararMs` · `bant` · `deneme`) · `SKTrainAkisDefterSatiri` · `SKTrainAkisGorunurDurumu` (`etkinKart` · `son` · `kartlar` · `turYeri`) · `SKTrainAkisOnizlemeDTO` · `SKTrainAkisKarnesi` (`puan` null taşınır, okunmaz; cümle yarımsa `nil`) · tek istek kurucusu `SKTrainAkisIstek.kart(sym)` (W yok, sembol biçimi kapısı) / `.sec(okuma)`. Çizim yok (I-P18b).
