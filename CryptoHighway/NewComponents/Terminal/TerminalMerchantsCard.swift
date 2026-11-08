@@ -142,7 +142,7 @@ struct TerminalMerchantsCard: View {
                                 Text(goldMu ? userVM.goldMetni
                                             : (adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))
                                     .font(
-                                        .inter(11, weight: .regular)
+                                        .inter(normalize(11), weight: .regular)
                                     )
                                     .monospacedDigit()
                                     .foregroundStyle(Color.rdlMetin)
@@ -154,7 +154,7 @@ struct TerminalMerchantsCard: View {
                             }
                         } else {
                             Text(AppLocale.t("terminal.selectPair"))
-                                .font(.inter(11, weight: .regular))
+                                .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(
                                     Color.rdlSoluk
                                 )
@@ -203,13 +203,13 @@ struct TerminalMerchantsCard: View {
             //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
             //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
             //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
-            .cardStyle(cornerRadius: normalize(12))
+            .cardStyle()   // X60: dört Terminal kartı tek köşe — belirteç `RDLOlcu.kartKosesi`, ölçeksiz (547 B3 kuralı)
             // Kuşanılan doktrinin imza hairline'ı — pro terminal'in kalıcı
             // pair yüzeyinde sessiz kimlik bağı. Statik 1pt strokeBorder;
             // kuşanma yoksa .clear (nötr, sıfır ek iz). ShowcaseHeroCard ile
             // aynı gramer (static accent çizgi, animasyonsuz).
             .overlay(
-                RoundedRectangle(cornerRadius: normalize(12))
+                RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
                     .strokeBorder((wornAccent ?? .clear).opacity(0.28), lineWidth: 1)
             )
         }
@@ -256,7 +256,7 @@ struct TerminalMerchantsCard: View {
                     .contentTransition(.numericText())
                     // Roll animasyonu — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ; canlı fiyat artık yuvarlanır.
-                    .animation(.easeOut(duration: 0.3), value: lastPrice)
+                    .animation(RDLMotion.honest(.easeOut(duration: 0.3)), value: lastPrice)
                     // Tek-atış tick glow — yön renginde ışır, söner.
                     .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
             }

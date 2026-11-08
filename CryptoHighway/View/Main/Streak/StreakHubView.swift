@@ -74,11 +74,12 @@ struct StreakHubView: View {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
-                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                    .overlay(alignment: .trailing) {
-                        CoachmarkReplayButton(screen: .streak)
-                            .padding(.trailing, normalizeWidth(12))
-                    }
+                // X60: ⓘ bandın yanında yer kaplar (bindirme «DAY ONE»u örtüyordu) — Terminal ile aynı.
+                HStack(spacing: 0) {
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                    CoachmarkReplayButton(screen: .streak)
+                        .padding(.trailing, normalizeWidth(12))
+                }
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
                 LFAModeStickyHeader(currentMode: .hub)
@@ -132,6 +133,18 @@ struct StreakHubView: View {
                 .refreshable {
                     triggerSyncedRefresh()
                 }
+                #if DEBUG
+                // KARE ARGÜMANI `-sk_streak_kaydir <id>` (X60) — sayfanın alt kartlarına (rozetler · istatistik ·
+                // PLAY) kaydırır; dokunuşsuz kare. Emsal `-sk_terminal_magaza`. RELEASE'te yok.
+                .onAppear {
+                    let a = ProcessInfo.processInfo.arguments
+                    guard let ix = a.firstIndex(of: "-sk_streak_kaydir"), ix + 1 < a.count else { return }
+                    let hedef = a[ix + 1]
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                        proxy.scrollTo(hedef, anchor: .bottom)
+                    }
+                }
+                #endif
                 .onChange(of: coachmark.scrollToken) { _, _ in
                     guard coachmark.activeScreen == .streak,
                           let sid = coachmark.currentStep?.scrollID else { return }
@@ -194,7 +207,7 @@ struct StreakHubView: View {
     private var streakPageHeader: some View {
         HStack(alignment: .center, spacing: normalizeWidth(8)) {
             Image(systemName: "flame.fill")
-                .font(.system(size: normalize(13), weight: .bold))
+                .font(.system(size: normalize(12), weight: .bold))
                 .foregroundStyle(StreakPalette.focusHeat)
 
             Text(AppLocale.t("streak.hub.protocol"))
@@ -219,6 +232,11 @@ struct StreakHubView: View {
                                     .strokeBorder(StreakPalette.textMuted.opacity(0.15), lineWidth: 0.5)
                             )
                     )
+                    // X60: daire 28 pt kalır ve yerleşim 28 sayılır (kart kenarıyla hizalı); dokunma alanı 44 pt —
+                    // görünmez 8 pt kenar yalnız dokunuşa eklenir (44 pt çerçeve daireyi içeri itiyordu).
+                    .padding(8)
+                    .contentShape(Rectangle())
+                    .padding(-8)
             }
             .buttonStyle(LFAPressStyle())
         }
@@ -345,15 +363,20 @@ struct StreakHubView: View {
             // Bu, hemen üstteki ZeroLaw kararının birebir ikizidir: orada
             // "vazgeçmenin glifi" (80pt 0) söküldü; burada "kazanılmamışın
             // glifi" sökülüyor. Aynı doktrin, aynı ekran.
-            Group {
-                if let streak = okunan, streak > 0 {
-                    StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
-                } else {
-                    // Yer korunur (layout sıçramaz), işaret yok.
-                    Color.clear
+            // X60: yuva yalnız seri OKUNMAMIŞKEN (veri gelince kart zıplamasın) ve rozet varken durur.
+            // Sunucu "0" dediğinde (DAY ONE) 48 pt boş yuva «DAY ONE» ile alt satır arasında kartın en büyük
+            // boşluğuydu (kare X60-549-kare/once/L-en-streak). 0 bilinen bir hâldir; sonradan zıplama yok.
+            if okunan != 0 {
+                Group {
+                    if let streak = okunan, streak > 0 {
+                        StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
+                    } else {
+                        // Yer korunur (layout sıçramaz), işaret yok.
+                        Color.clear
+                    }
                 }
+                .frame(height: normalize(48))
             }
-            .frame(height: normalize(48))
 
             // ZERO LAW — hero kelimeye düştüğünde alt başlık "DAY ONE / DAY
             // STREAK" tekrarına düşmesin; eşik dili konuşur.
@@ -964,11 +987,12 @@ struct StreakHubView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "rectangle.3.group.fill")
-                    .font(.system(size: normalize(14), weight: .semibold))
+                    .font(.system(size: normalize(12), weight: .semibold))
                     .foregroundStyle(StreakPalette.flowPurple)
+                // X60: kart başlığı rolü — öteki Streak kartları gibi `.bolum` + kendi aksanı (Inter 14 beyazdı).
                 Text(AppLocale.t("streak.badges.title"))
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(StreakPalette.textBright)
+                    .foregroundStyle(StreakPalette.flowPurple)
+                    .rdlYazi(.bolum)
             }
 
             // t7 (giriş) solda, t1 (efsane) sağda — merdiven soldan sağa tırmanır.
@@ -1034,7 +1058,7 @@ struct StreakHubView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "scope")
-                    .font(.system(size: normalize(16), weight: .semibold))
+                    .font(.system(size: normalize(12), weight: .semibold))
                     .foregroundStyle(StreakPalette.laserCyan)
                 Text(LocalizedStringKey("streak.how.title"))
                     .foregroundStyle(StreakPalette.laserCyan)
@@ -1076,16 +1100,18 @@ struct StreakHubView: View {
             hapticFeedback()
             router.pushLFA()
         } label: {
-            HStack(spacing: 8) {
+            // X60: birincil düğme ROLÜ (`.dugme`) + Terminal'in Buy tuşuyla aynı yükseklik (dikey 12, köşe 12).
+            // Elle mono 13 black · dikey 16 çiziliyordu — aynı rol, iki şekil.
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(13), weight: .bold))
                 Text(AppLocale.t(hasChain ? "streak.cta.continue" : "streak.cta.begin"))
-                    .tracking(2)
+                    .rdlYazi(.dugme)
+                    .skTekSatir()
             }
-            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
             .foregroundStyle(Color.rdlVurguUstu)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(16))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(StreakPalette.laserCyan)

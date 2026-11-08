@@ -23,7 +23,8 @@ struct ReforgeTrialBridgeLine: View {
                 .rdlYazi(.mantra)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
+                // X60: Pro panelinin fısıltı satırları SOLA hizalı (MarketProvenanceLine ile aynı) — ortalı kısa/uzun satırlar dengesiz kırılıyordu.
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.bottom, normalizeHeight(8))
                 .allowsHitTesting(false)

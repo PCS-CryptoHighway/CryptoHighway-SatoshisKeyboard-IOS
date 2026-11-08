@@ -121,7 +121,9 @@ struct MarketProvenanceLine: View {
                 Color.clear.frame(height: 0)
             } else {
                 HStack(spacing: normalizeWidth(8)) {
-                    VStack(spacing: normalizeHeight(2)) {
+                    // X60 (547 kare once-pm-en-2-panel): iki satır ORTALI ve farklı genişlikteydi — sol hatları
+                    // tutmuyor, panel kenarıyla hizasız. Sola hizalı, 16 pt kenar payı (dış padding).
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         whisper(edgeLine)
                         whisper(provenanceLine)
                     }
@@ -233,6 +235,6 @@ struct MarketProvenanceLine: View {
             .rdlYazi(.satir)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

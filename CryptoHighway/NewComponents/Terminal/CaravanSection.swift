@@ -60,6 +60,7 @@ struct CaravanSection: View {
 
         if !skVitrin {
         CaravanTabs(selectedTab: $selectedTab)
+            .padding(.horizontal, normalizeWidth(16))   // X60: kardeşleri (ray, kartlar) gibi kendi 16 pt payı
             .padding(.top, normalizeHeight(12))
 
         Group {

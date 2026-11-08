@@ -84,7 +84,8 @@ struct TerminalCashCardInfo: View {
                 lockedRow(label: AppLocale.t("terminal.marketPrice"), reasonKey: "trade.locked.marketOnSell")
             }
         }
-        .padding(.horizontal, normalizeWidth(16))
+        // X60: yatay iç boşluk üstteki kartlarla aynı (12) — ✓ ve kilit ikonları kart ikonlarıyla aynı dikeyde.
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))
         .frame(maxWidth: .infinity)
         .background(backgroundView)
@@ -168,11 +169,11 @@ struct TerminalCashCardInfo: View {
                 HStack(spacing: 0) {
                     if isLoading {
                         Text(AppLocale.t("terminal.priceLoading"))
-                            .font(.inter(12, weight: .regular))
+                            .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.white.opacity(0.3))
                     } else {
                         Text(oranMetni)
-                        .font(.inter(12, weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(
                             Color.rdlSoluk
                         )
@@ -252,7 +253,7 @@ struct TerminalCashCardInfo: View {
     //   ⚠ Ama dolgu ZATEN `Color.kartZemini`: elle yazılmış hâli duruyor.
     private var backgroundView: some View {
         // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)   // X60: köşe belirteçten, ölçeksiz (üstteki kartlarla aynı)
             .fill(.colorBlack.opacity(0.2))
     }
 

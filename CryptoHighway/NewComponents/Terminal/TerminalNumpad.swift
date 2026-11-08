@@ -105,7 +105,7 @@ struct TerminalNumpad: View {
                             Text(keyLabel(str))
                                 .font(
                                     .inter(
-                                        isActionBtn(str) ? 13 : 32,
+                                        normalize(isActionBtn(str) ? 13 : 32),   // X60: ölçekli — ham 32 SE'de son sırayı alt barın altına itiyordu
                                         weight: isActionBtn(str) ? .bold : .medium
                                     )
                                 )
@@ -117,13 +117,15 @@ struct TerminalNumpad: View {
                             Image(systemName: iconName)
                                 .font(
                                     .system(
-                                        size: 18,
+                                        size: normalize(18),
                                         weight: .semibold
                                     )
                                 )
                                 .foregroundStyle(.brand)
                         }
                     }
+                    // X60: tuş yüksekliği yazıdan geliyordu (~38 pt) — 44 pt dokunma tabanı, dört sıra eşit.
+                    .frame(minHeight: 44)
                 }
                 .buttonStyle(LFAPressStyle())
                 .disabled(isDisabled(item))
@@ -150,12 +152,8 @@ struct TerminalNumpad: View {
     }
 
     private func getItemRadius(_ item: KeypadItem) -> CGFloat {
-        switch item {
-        case .text( _):
-            return 12
-        case .icon:
-            return 16
-        }
+        // X60: tek ızgarada tek köşe — silme tuşu 16, ötekiler 12 idi (aynı rol, iki şekil).
+        return 12
     }
 
     private func isDisabled(_ item: KeypadItem) -> Bool {

@@ -63,7 +63,7 @@ struct TerminalValueCard: View {
                 // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi
                 // (formattedQuantity); vm'deki ham değer değişmez, yalnız gösterim.
                 Text(formattedQuantity(valueText, dil: AppLocale.paraDili))
-                    .font(.inter(24, weight: .bold))
+                    .font(.inter(normalize(24), weight: .bold))
                     .monospacedDigit()
                     // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
                     // (vuruş dışında canlıyla AYNI koyu ton — K25 güvencesi).
@@ -104,7 +104,7 @@ struct TerminalValueCard: View {
                     let showSkeleton = isLoading || awaitingQuote
 
                     Text(text)
-                        .font(.inter(12, weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlSoluk)
                         .contentTransition(.numericText())
@@ -127,8 +127,8 @@ struct TerminalValueCard: View {
                             .skTekSatir()
                     }
                 }
-                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                    .tracking(2)
+                    // X60: künye bir ROZETtir (rol tablosu `.rozet`) — ham 7 pt SE ölçeğinde 5,3 pt'ye iniyordu.
+                    .rdlYazi(.rozet)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
@@ -147,7 +147,7 @@ struct TerminalValueCard: View {
         //    diye ELLE yazılmış hâli. Yorumun kendi sözü zaten "4 kart
         //    standalone parite" diyor: parite ELLE TAŞINIYORDU, kanonla
         //    değil. Şimdi tek kaynaktan geliyor — dövülmüş bizote dahil.
-        .cardStyle()
+        .cardStyle()   // X60: dört Terminal kartı tek köşe — belirteç `RDLOlcu.kartKosesi`, ölçeksiz (547 B3 kuralı)
         // K28 — kart genişliği ölçümü (spawn birim-x'i için) + kıvılcım
         // tuvali: uçan rakamlar, kopma flaşı ve şok çizgileri bu katmanda.
         .background(GeometryReader { g in

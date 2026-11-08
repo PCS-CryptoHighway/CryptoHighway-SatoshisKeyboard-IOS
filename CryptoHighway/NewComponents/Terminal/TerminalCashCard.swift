@@ -57,7 +57,7 @@ struct TerminalCashCard: View {
             )
             .clipShape(Circle())
 
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {   // X60: kardeş kart (TerminalMerchantsCard) ile aynı satır aralığı
                 HStack(spacing: 0) {
                     Text(
                         isBuyMode
@@ -67,7 +67,7 @@ struct TerminalCashCard: View {
                                 pair?.quoteItemName ?? pair?.quoteAsset
                                     ?? AppLocale.t("terminal.selectPair"))
                     )
-                    .font(.inter(13, weight: .semibold))
+                    .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                 }
                 HStack {
@@ -95,7 +95,7 @@ struct TerminalCashCard: View {
                             // ADEDİ basıyor; kap sanal $ ile ayrılır (P1X
                             // bakiyesi ÷100, h.34).
                             Text(P1XSymbol.dolar(userVM.wallet?.usdBalance, dil: AppLocale.paraDili))
-                                .font(.inter(11, weight: .regular))
+                                .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         } else {
                             // Tek sayı lehçesi — `Text("\(Int)")` cihaz
@@ -106,12 +106,12 @@ struct TerminalCashCard: View {
                             let goldMu = (isBuyMode ? pair.baseItemCode : pair.quoteItemCode) == "GOLD"
                             Text(goldMu ? userVM.goldMetni
                                         : (adet.map { formattedQuantity($0, dil: AppLocale.paraDili) } ?? ZeroLaw.unknownTight))
-                                .font(.inter(11, weight: .regular))
+                                .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(Color.rdlMetin)
                         }
                     } else {
                         Text(AppLocale.t("terminal.selectPair"))
-                            .font(.inter(11, weight: .regular))
+                            .font(.inter(normalize(11), weight: .regular))
                             .foregroundStyle(Color.rdlSoluk)
                     }
                 }
@@ -122,7 +122,7 @@ struct TerminalCashCard: View {
             VStack {
                 // Canlı binlik ayraç — TerminalValueCard ile aynı gösterim.
                 Text(formattedQuantity(valueText, dil: AppLocale.paraDili))
-                    .font(.inter(13, weight: .semibold))
+                    .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
 
@@ -141,7 +141,7 @@ struct TerminalCashCard: View {
 
                     Text(text)
                         .font(
-                            .inter(11, weight: .regular)
+                            .inter(normalize(11), weight: .regular)
                         )
                         .foregroundStyle(
                             Color.celikSoluk
@@ -158,7 +158,7 @@ struct TerminalCashCard: View {
         //    standalone parite" diyor: parite ELLE TAŞINIYORDU, kanonla
         //    değil. Şimdi tek kaynaktan geliyor — dövülmüş bizote dahil.
         .padding(.horizontal, normalizeWidth(16))
-        .cardStyle()
+        .cardStyle()   // X60: dört Terminal kartı tek köşe — belirteç `RDLOlcu.kartKosesi`, ölçeksiz (547 B3 kuralı)
         .contentShape(Rectangle())
         // 12.0 · İKİZ: hemen aşağıdaki BUY/SELL tuşu `hapticFeedback()`
         // çağırıyor, bu değildi — aynı kartta bir kumanda dokunuşu

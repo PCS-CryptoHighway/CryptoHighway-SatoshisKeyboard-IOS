@@ -146,6 +146,7 @@ struct TerminalCaravanView: View {
                             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
                         )?.isProven(in: userVM.userItems) ?? false
                     )
+                        .padding(.horizontal, normalizeWidth(16))   // X60: kendi payı yok — dış pay kalkınca kenara yapışıyordu
                         .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     // VITRIN-1 — arama onarımı: input alanı tek-akışta hiç
@@ -164,6 +165,7 @@ struct TerminalCaravanView: View {
                     sort: $sort,
                     showSearch: $showSearch
                 )
+                .padding(.horizontal, normalizeWidth(16))   // X60: kenar payı parçaya taşındı (dış VStack'ten)
                 .padding(.top, normalizeHeight(20))
 
                 MerchantItems(
@@ -176,6 +178,7 @@ struct TerminalCaravanView: View {
                     // → OpenMerchant zinciri; pazarı "yenile" değil ARZ canlandırır).
                     onListTap: { activeSheet = .inventory }
                 )
+                .padding(.horizontal, normalizeWidth(16))   // X60
                 // İŞLEV #6 — hata dürüstlüğü: yalnız GERÇEK bakiye hatası
                 // InsufficientBalance sheet'i açar; diğer her hata (network
                 // dahil) gerçek mesajıyla toast olur — kullanıcı asla yanlış
@@ -203,7 +206,10 @@ struct TerminalCaravanView: View {
                     storeItemsVM.deleteStoreItemError = nil
                 }
             }
-            .padding(.horizontal, normalizeWidth(16))
+            // X60 (Reader "hatlar oturmuyor"): dış 16 pt KALKTI. CaravanSection · searchBar
+            // kendi 16 pt'lerini taşıyor (SK vitrini onları çıplak barındırır); dış pay onları 32 pt'ye itiyor,
+            // OFFERS şeridi ve Premium kartı seçicinin ve pazar filtresinin 16 pt hattından kopuyordu.
+            // Kenar payı artık yalnız kendi payı olmayan parçalarda (eşik başlığı, filtre, pazar, CaravanTabs).
             .frame(maxWidth: .infinity, alignment: .top)
             // Son satır yüzen sekme şeridinin arkasında kalmasın — ölçü tek
             // yerde (aynı kare turunda üç okuma yüzeyinde de ölçüldü).
@@ -597,15 +603,17 @@ private struct CaravanThresholdHeader: View {
                     .foregroundStyle(worn?.accent ?? Color.brand)
                 Text(AppLocale.t("caravan.zone.title"))
                     .font(.inter(normalize(20), weight: .bold))
+                Spacer(minLength: 0)
+            }
                 // Z-07 — köken cümlesi (koşulu ÖLÇÜLDÜ: N-19 prod sorgusu,
                 // vendor 63 canlı ilan): dōjō drop'u ile pazar fiyatı
                 // arasındaki zincir tek satırda.
-                Text(AppLocale.t("caravan.zone.originLine"))
-                    .foregroundStyle(.colorTextMutedDark2)
-                    .rdlYazi(.mantra)
-                    .foregroundStyle(Color.rdlMetin)
-                Spacer(minLength: 0)
-            }
+            // X60: köken cümlesi başlığın ALTINDA — yanında 20 pt başlıkla yarışıp iki satıra sıkışıyordu
+            // (kare once/L-en-terminal-magaza). Metin, rol ve renk aynı.
+            Text(AppLocale.t("caravan.zone.originLine"))
+                .foregroundStyle(.colorTextMutedDark2)
+                .rdlYazi(.mantra)
+                .foregroundStyle(Color.rdlMetin)
             if let worn {
                 // Kuşanılan House bu kervanı SAĞLIYOR — tüccar kuşanılan doktrini
                 // KAZANILMIŞ ADIYLA tanır ve ona seslenir (aidiyet anı; transaction
