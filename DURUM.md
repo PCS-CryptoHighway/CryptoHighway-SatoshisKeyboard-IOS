@@ -22,6 +22,14 @@
 - **İki dil nöbeti (tam süitte kırmızı → emsalli istisna):** `doktrin_sesi_guard` D5 `sk.train.p18.secTalimat` («Numbers open after you lock») MEKANİK muafiyet — okuma kilidi, P09/P10/P11 emsali · `en_cogul_guard` E1 `sk.train.p18.bant` «units» → `en_cogul_istisna.txt` `server` (ondalık bant, sayım değil; çoğul gerekirse önce Server kataloğu).
 - **Onay 243 notları (kare gelince):** `kart.buPencereEtiket` değer kapsamı · `p18.bant` 0,3 ondalık virgül istemcide — çizim (I-P18b) diliminde bakılacak.
 
+## 2026-11-08 · iOS X60-550 — Classic görsel cila: Activity · Profil · Ayarlar · Purchase · dal `sk-x60-550` (origin/sk ad165ae7) · orkestra 938ef051 · **push yok**
+
+- **Denetim:** `CryptoHighwayUITests/X60KareOlcum` (Classic kabuk, `-uiProbe`), sim SK-550 (402 pt, mevcut test hesabı), EN+TR, Reduce Motion kapalı + açık, 11 rota. Defter: kök `X60-550-defter.md` (K1–K13); kareler kök `X60-550-kare/{once-rm0,sonra-rm0,sonra-rm1}/`.
+- **Düzeltilen (9238d41b):** K1 Purchase sayfa başlığı ekran kökünde (Gold/Packs «ACTIVITY» gösteriyordu) · K2 Gold paket miktarı `formattedQuantity` ile gruplu (1000 → 1,000 / 1.000) · K3 PnL başlığı + beyan çift 16 pt payı · K4/K5 Profil ve Wallet ⓘ şeridin ›'sından kendi başlık satırına · K6 Profil dişlisi dokunma alanı 44 pt. Yeni TR metni yok.
+- **547'ye (ortak):** K8 `StarfieldBackdrop` sert kenar · K9 `HeaderView` çift › · K10 `ScoreHeading` efsane taşması · K11 `RDLInfoButton` 30 pt.
+- **Bekleyen:** K7 Profil satır başlıklarında harf düzeni karışık → yeni satır anahtarı = TR Onay.
+- **Kanıt:** Debug build-for-testing SUCCEEDED · X60KareOlcum TEST SUCCEEDED (kesik 0, EN+TR, RM 0/1) · `SK_SUNUCU_WORKTREE=Server bash tools/nobetler.sh` → **✅ 548 NÖBET, KIRMIZI YOK**. **375 pt ölçülemedi** (hesaplı SE sim yok; yeni cihaz yeni misafir hesap açar).
+
 ## 2026-11-07 · iOS sk-p18a — P18 ad çifti `akis` (I-P18a-0) · dal `sk-p18a` (sk e616b2a8 üstüne; önceki hâlleri a8ddeb97 · 9c1de915 · 52456dcf üstünde) · Server S-P18-0 (`sk-p18-1-2` zinciri) · orkestra 938ef051
 
 - **Şablon:** I-P17a-0 (a8ddeb97) birebir. `SKTrainKalip.akis` (+ `allCases` T7 sırası `…, .itki, .kabulRet, .akis`; `paraliMi` false — Server iskeleti her bağda 400, sefer tanımı null) · yeni iskelet `Kalip/SKKalipAkis.swift` (gövde `SKKalipIskeleti()`, sahibi I-P18a) · `SKKalipKaydi` dağıtıcı · `SKTrainGrafikSunum` şerit aralığı nil.
