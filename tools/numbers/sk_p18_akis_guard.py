@@ -185,6 +185,19 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
         yasa["K"].append("P18 kendiliğinden kart basış sesi çalıyor (oyuncu basmadı, 535-a)")
     if "if !akisKarti { kabulSesi(" not in ta or "ders.kart.kalip == .akis)" not in ta:
         yasa["K"].append("P18 kabul sesi: kart sessiz değil ya da seçim tahmin kilidi (`bolgeKilidi` .akis) değil")
+    # T8-idem (S-P18-2 · c0fc39f7): Server ilk kartın idem anahtarını `p18:<sefer>:<W>:<Idempotency-Key>` kurar →
+    # her P18 açılışı (kart · seç) oynatıcının `turAc`ından geçer ve başlığı taşır; ağda düşen deneme aynı anahtarla yinelenir.
+    i_an = ta.find("let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()")
+    i_cg = ta.find("SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)")
+    if not (0 <= i_an < i_cg) or "return" in ta[i_an:i_cg]:
+        yasa["K"].append("T8-idem: P18 açılışı oynatıcının `Idempotency-Key` anahtarını (bekleyen ?? yeni) servise taşımıyor")
+    if "if h != .ulasilamadi { bekleyenAnahtar = nil }" not in ta:
+        yasa["K"].append("T8-idem: ağda düşen P18 açılışı yeni anahtarla yineleniyor (Server ikinci kart açar → KART_ACIK)")
+    st = islev(s, "func turAc(seferId:")
+    if 'basliklar: ["Idempotency-Key": anahtar]' not in st:
+        yasa["K"].append("T8-idem: servis `turAc` `Idempotency-Key` başlığını göndermiyor")
+    if "SKTrainServisi" in e:
+        yasa["K"].append("T8-idem: P18 ekranı servise doğrudan gidiyor (oynatıcının idem anahtarı atlanır)")
     rt = islev(o, "private func tazelemeRitmi(")
     if "SKP18Kapi.ritim(" not in rt or "k.kalip == .akis" not in rt:
         yasa["K"].append("oynatıcı ritmi P18 kısa ritmini (`SKP18Kapi.ritim`) kullanmıyor")

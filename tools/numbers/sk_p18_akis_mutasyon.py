@@ -64,6 +64,9 @@ MUTANTLAR = [
     ("defter-offline-veri-yok", PARCA, "case .VOID: return (k.voidNeden == .nodata ?", "case .VOID: return (true ?", "K"),
     ("x63-ham-kod-basilir", PARCA, '                n["deger"] = .yok\n', "", "K"),
     ("x63-karnede-atlanir", SKKARNE, "return ana.map(SKP18Sunum.x63Beklet).compactMap(SKCumleSatiri.init)", "return ana.compactMap(SKCumleSatiri.init)", "K"),
+    ("idem-anahtar-her-seferinde-yeni", OYN, "let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()", "let anahtar = SKTrainServisi.yeniAnahtar()", "K"),
+    ("idem-ag-dususunde-silinir", OYN, "if h != .ulasilamadi { bekleyenAnahtar = nil }", "bekleyenAnahtar = nil", "K"),
+    ("idem-baslik-yok", SERVIS, 'basliklar: ["Idempotency-Key": anahtar])\n    }\n\n    /// `POST /tur/:id/karar`', 'basliklar: [:])\n    }\n\n    /// `POST /tur/:id/karar`', "K"),
     ("sozluk-anahtar-yok", EKRAN, '"sk.train.p18.cagriSoru"', '"sk.train.p18.cagriSorusu"', "S"),
     ("probe-durum-kayar", PROBE, "    case PENCERE, KAYIT, CAGRI, KILITLI, SECILMEDI, VOID\n", "    case PENCERE, KAYIT, CAGRI, KILITLI, SECILMEDI, VOID, KAPALI\n", "R"),
 ]
