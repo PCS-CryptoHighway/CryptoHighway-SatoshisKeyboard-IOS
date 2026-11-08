@@ -6063,6 +6063,11 @@
 "sk.train.hata.KART_ACIK" = "A card is already open.";
 "sk.train.p18.sure.hatirlat" = "Called windows: %1$@/6. Open a new card, or this round closes in %2$@ days with no streak.";
 "sk.train.p18.sure.kapandi" = "Round closed with %1$@/6 called windows: no new card for %2$@ days. No streak.";
+"sk.train.p18.void.offline" = "VOID: the live feed was down, so the call could not be timed. No score.";
+"sk.train.p18.okumaKisa" = "H/A/D/B";
+"sk.train.p18.olay.nodata" = "Card #%1$@ (%2$@): the exchange record for its window never came. VOID, no score.";
+"sk.train.p18.olay.offline" = "Card #%1$@ (%2$@): the live feed was down, so the call could not be timed. VOID, no score.";
+"sk.train.p18.olay.secilmedi" = "Card #%1$@ (%2$@): the call closed with no pick. Not counted.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

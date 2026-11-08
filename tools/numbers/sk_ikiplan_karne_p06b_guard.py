@@ -328,7 +328,8 @@ def kablo(yasa: dict[str, list[str]], k6: str, kk: str, ka: str) -> None:
          bool(re.search(r'ucretOrani: ders\?\.sabitler\["FEE"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\]'
                         r'(?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?)?)?\)', kay))),
         ("bicim `plan` → plan etiketi (SKIkiPlan.ad anahtarları)", re.search(r'planAdi: \{ p in\s*switch p \{\s*case "now": return AppLocale\.t\("sk\.train\.ikiplan\.simdi"\)\s*case "spread": return AppLocale\.t\("sk\.train\.ikiplan\.parcali"\)\s*default: return nil', kay) is not None
-            and 'return tur == "metin" ? m : planAdi(m)' in kay  # I-P07b: tanınmayan plan → `SKCumleBicimi` «—»
+            # I-P07b: tanınmayan plan → `SKCumleBicimi` «—» · X63: metin/plan/etiket tek `switch`te
+            and ('return tur == "metin" ? m : planAdi(m)' in kay or 'case "plan": return planAdi(m)' in kay)
             and 'case .now: return AppLocale.t("sk.train.ikiplan.simdi"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))
             and 'case .spread: return AppLocale.t("sk.train.ikiplan.parcali"' in yorumsuz(oku(TRAIN / "SKP06Parcalari.swift", {"V1": []}))),
         ("bicim `fiyat` sunucunun ondalik'ı", 'case "fiyat": return SKSayi.fiyat(n, dil: dil, hane: h)' in kay),

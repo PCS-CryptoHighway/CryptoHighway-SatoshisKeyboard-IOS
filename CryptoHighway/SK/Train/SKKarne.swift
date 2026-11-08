@@ -199,8 +199,8 @@ struct SKKarne: View {
         if ders?.kart.kalip == .akis {
             let tur = k["tur"]?.nesneDegeri?["cumle"]?.dizi
             let ana = (tur?.isEmpty == false ? tur : nil) ?? k["ders"]?.nesneDegeri?["cumle"]?.dizi ?? []
-            // X63 bekleniyor: okuma / dağılım hücresi ham kod yerine «—» (`SKP18Sunum.x63Beklet`, `sk_p18_akis_guard` K).
-            return ana.map(SKP18Sunum.x63Beklet).compactMap(SKCumleSatiri.init)
+            // X63: okuma adı `etiket` · dağılım `onEtiket` (`SKCumleBicimi`); çözülmeyen ad «—», ham kod basılmaz.
+            return ana.compactMap(SKCumleSatiri.init)
         }
         let ana = k["cumle"] ?? k["ders"]?.nesneDegeri?["cumle"]
         return ((ana?.dizi ?? []) + (k["bitis"]?.dizi ?? [])).compactMap(SKCumleSatiri.init)
@@ -334,7 +334,7 @@ extension SKCumleSatiri {
     /// (`SKCumleBicimi`, CUMLE-BICIM:BAS…SON — `sk_p07_karne_guard` swiftc'de sınar); burada yalnız uygulamanın
     /// plan etiketi (`AppLocale`) ve süre biçimi (`SKM3Bicim`) bağlanır.
     static func bicim(_ d: Deger, dil: SKParaDili) -> String {
-        SKCumleBicimi.metin(tur: d.tur, deger: d.deger, ondalik: d.ondalik, sinir: d.sinir, dil: dil,
+        SKCumleBicimi.metin(tur: d.tur, deger: d.deger, ondalik: d.ondalik, sinir: d.sinir, onEtiket: d.onEtiket, dil: dil,
                             planAdi: { p in
                                 // S-P06: iki planlı kalıbın plan anahtarı (`now` · `spread`) → plan etiketi (ALL NOW · SPREAD);
                                 // tanınmayan «—». Etiket `SKIkiPlan.ad` ile aynı anahtar (SKIkiPlan swiftc sınavlarında yok).
@@ -344,25 +344,46 @@ extension SKCumleSatiri {
                                 default: return nil
                                 }
                             },
-                            sure: { SKM3Bicim.gecen($0 / 1000) }) // Server `p05Cumleleri` gecikme: pilot `mmss` (aşağı)
+                            sure: { SKM3Bicim.gecen($0 / 1000) }, // Server `p05Cumleleri` gecikme: pilot `mmss` (aşağı)
+                            etiketAdi: etiketAdi)
+    }
+
+    /// X63: `train:` i18n anahtarı (`etiket` değeri · `onEtiket`) → uygulama dilindeki ad (`sk.train.*`); öneksiz ya da
+    /// katalogda yoksa `nil` → «—» (ham anahtar basılmaz). Server `zil.metni.ts › katalogMetni` eşi.
+    static func etiketAdi(_ anahtar: String) -> String? {
+        guard anahtar.hasPrefix(katalogOneki) else { return nil }
+        let k = "sk.train." + anahtar.dropFirst(katalogOneki.count)
+        let m = AppLocale.t(k)
+        return m == k || m.isEmpty ? nil : m
     }
 }
 
 // CUMLE-BICIM:BAS
 /// Cümle değerinin metni — Server `sonuc.cumlesi.ts` › `CUMLE_DEGER_TURLERI` + `CUMLE_SINIRLARI` (yalnız Foundation).
 /// Bilinmeyen tür ya da sayı olmayan değer «—» (uydurma biçim yok); `sinir` değerin önüne AYNEN yazılır.
+/// X63: `etiket` değeri `train:` i18n anahtarıdır → `etiketAdi`; `onEtiket` varsa «ad + boşluk + [sınır] + değer».
+/// Ad çözülmezse (değer ya da ön ad) ham anahtar basılmaz, hücre «—».
 enum SKCumleBicimi {
-    static func metin(tur: String, deger: SKHamJSON, ondalik: Int, sinir: String?, dil: SKParaDili,
-                      planAdi: (String) -> String?, sure: (Double) -> String) -> String {
-        guard let govde = govde(tur: tur, deger: deger, ondalik: ondalik, dil: dil, planAdi: planAdi, sure: sure) else { return "—" }
-        return (sinir ?? "") + govde
+    static func metin(tur: String, deger: SKHamJSON, ondalik: Int, sinir: String?, onEtiket: String? = nil, dil: SKParaDili,
+                      planAdi: (String) -> String?, sure: (Double) -> String,
+                      etiketAdi: (String) -> String? = { _ in nil }) -> String {
+        guard let govde = govde(tur: tur, deger: deger, ondalik: ondalik, dil: dil, planAdi: planAdi, sure: sure,
+                                etiketAdi: etiketAdi) else { return "—" }
+        guard let onEtiket else { return (sinir ?? "") + govde }
+        guard let ad = etiketAdi(onEtiket) else { return "—" }
+        return ad + " " + (sinir ?? "") + govde
     }
 
     private static func govde(tur: String, deger: SKHamJSON, ondalik: Int, dil: SKParaDili,
-                              planAdi: (String) -> String?, sure: (Double) -> String) -> String? {
-        if tur == "metin" || tur == "plan" {
+                              planAdi: (String) -> String?, sure: (Double) -> String,
+                              etiketAdi: (String) -> String?) -> String? {
+        if tur == "metin" || tur == "plan" || tur == "etiket" {
             guard case .metin(let m) = deger else { return nil }
-            return tur == "metin" ? m : planAdi(m)
+            switch tur {
+            case "metin": return m
+            case "plan": return planAdi(m)
+            default: return etiketAdi(m)
+            }
         }
         guard case .sayi(let n) = deger, n.isFinite else { return nil }
         let h = max(0, ondalik)

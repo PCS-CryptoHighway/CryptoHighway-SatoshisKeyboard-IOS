@@ -118,6 +118,16 @@ def _m(v: str) -> dict:
     return {"tur": "metin", "deger": v, "ondalik": 0}
 
 
+def _e(anahtar: str) -> dict:
+    """X63 `etiket` değeri (Server `etiketDegeri`): `train:` i18n anahtarı, istemci oyuncunun dilinde çizer."""
+    return {"tur": "etiket", "deger": anahtar, "ondalik": 0}
+
+
+def _k(v: str) -> dict:
+    """X63 dağılım (Server `p18Cumleleri` › `okumaKisa`): dörder sayı aynen + `onEtiket` harf dizisi."""
+    return {**_m(v), "onEtiket": "train:p18.okumaKisa"}
+
+
 def _cumle(anahtar: str, **degerler) -> dict:
     return {"anahtar": anahtar, "degerler": degerler}
 
@@ -132,8 +142,8 @@ def _cekirdek(sayilan, isabet, tembel, kazandi, secim, piyasa, secilmedi, void, 
 def karne(hal: str) -> dict | None:
     """Karne hâlleri (`AkisKarnesiSemasi` {tur, ders, puan}, e55c7669): ara (sürerken, `turBitmedi`) · suresi (SURESI_DOLDU)."""
     ders = _cekirdek(9, 5, {"okuma": "A", "isabet": 4}, True, [(3, 2), (4, 2), (2, 1), (0, 0)], [2, 4, 3, 0], 2, (1, 1), [
-        _cumle("isabet", hits=_s(5), n=_s(9)), _cumle("tembel", read=_m("A"), lazy=_s(4)), _cumle("tembelGecti"),
-        _cumle("dagilim", picked=_m("3/4/2/0"), market=_m("2/4/3/0"))])
+        _cumle("isabet", hits=_s(5), n=_s(9)), _cumle("tembel", read=_e("train:p18.okuma.A"), lazy=_s(4)), _cumle("tembelGecti"),
+        _cumle("dagilim", picked=_k("3/4/2/0"), market=_k("2/4/3/0"))])
     ders["sefer"] = 2
     if hal == "karne-ara":
         tur = _cekirdek(2, 1, {"okuma": "A", "isabet": 1}, None, [(1, 1), (0, 0), (1, 0), (0, 0)], [0, 1, 1, 0], 1, (1, 0),

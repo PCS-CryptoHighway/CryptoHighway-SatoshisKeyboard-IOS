@@ -216,10 +216,12 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
         yasa["K"].append("P18 karnesinde para satırı (brüt/ücret/net) çiziliyor — `akis` parasız bayrakta değil")
     if 'k["tur"]?.nesneDegeri?["cumle"]?.dizi' not in islev(sk, "private var cumleler:"):
         yasa["K"].append("P18 karne cümlesi tur cümlesinden değil")
-    xb = islev(p, "static func x63Beklet(")
-    if 'case .metin("metin")? = n["tur"]' not in xb or 'n["deger"] = .yok' not in xb \
-            or "return ana.map(SKP18Sunum.x63Beklet).compactMap(SKCumleSatiri.init)" not in islev(sk, "private var cumleler:"):
-        yasa["K"].append("X63 bekleniyor: P18 cümlesinin `metin` hücresi (okuma kodu · dağılım) «—» değil, ham kod basılıyor")
+    # X63: geçici «—» kalktı — okuma adı `etiket`, dağılım `onEtiket` ortak biçimleyicide (`sk_p07_karne_guard` swiftc vektörleri).
+    if "x63Beklet" in p or not re.search(r"return ana\.compactMap\(SKCumleSatiri\.init\)\s*\n\s*\}", islev(sk, "private var cumleler:")):
+        yasa["K"].append("X63: P18 karne cümlesi hâlâ geçici «—» süzgecinden geçiyor (etiket/onEtiket çizilmez)")
+    vd = islev(p, "static func voidDipnotu(")
+    if 'case .offline?: return AppLocale.t("sk.train.p18.void.offline"' not in vd:
+        yasa["K"].append("X63: P18 VOID offline dipnotu kendi satırını (`p18.void.offline`) değil başka dersin satırını kullanıyor")
     if "k.voidNeden == .nodata ?" not in islev(p, "static func defterSozu("):
         yasa["K"].append("defterde offline VOID «VOID · NO DATA» diye yazılıyor")
     if "SKP18Sunum.okumaAdi(" not in e or "o?.anahtar" not in islev(p, "static func okumaAdi("):
@@ -289,6 +291,17 @@ def main() -> int:
     servis = oku(SERVIS, yasa)
     probe_kod = PROBE.read_text(encoding="utf-8") if PROBE.is_file() else ""
     kablo(yasa, ekran, parca, oyn, servis)
+    # Vitrin YALNIZ DEBUG (orkestra 11-08): `p18.vitrin|<hal>` etiketi ve fikstür oyuncu build'inde (Release) derlenmez.
+    for vd in (TRAIN / "SKP18Vitrini.swift", TRAIN / "SKP18VitrinFiksturu.swift"):
+        vk = [l for l in oku(vd, yasa).splitlines() if l.strip() and not l.lstrip().startswith("//")]
+        if not vk or vk[0].strip() != "#if DEBUG" or vk[-1].strip() != "#endif" \
+                or sum(l.strip().startswith("#if") for l in vk) != sum(l.strip() == "#endif" for l in vk):
+            yasa["K"].append(f"{vd.name} baştan sona `#if DEBUG` içinde değil (vitrin etiketi Release'e sızar)")
+    ac = oku(UYG / "Coordinators" / "AppCoordinator.swift", yasa)
+    i = ac.find("if SKP18Vitrini.acik {")
+    onu = ac[:i]
+    if i < 0 or onu.rfind("#if DEBUG") < max(onu.rfind("#endif"), 0) or ac.find("#endif", i) < 0:
+        yasa["K"].append("AppCoordinator `-sk_p18_vitrin` kancası `#if DEBUG` içinde değil")
     n_anahtar = sozluk(yasa, ekran + "\n" + parca + "\n" + oku(KARNE, yasa))
     sunucu(yasa, kok, probe_kod)
     n_iddia = probe(yasa, saf)

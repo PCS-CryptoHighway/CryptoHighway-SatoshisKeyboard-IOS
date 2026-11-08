@@ -5898,6 +5898,11 @@
 "sk.train.hata.KART_ACIK" = "Bir kart zaten açık.";
 "sk.train.p18.sure.hatirlat" = "Çağrılı pencere: %1$@/6. Yeni kart aç; yoksa bu tur %2$@ gün sonra Daily Streak vermeden kapanır.";
 "sk.train.p18.sure.kapandi" = "Tur %1$@/6 çağrılı pencereyle kapandı: %2$@ gündür yeni kart yok. Daily Streak vermez.";
+"sk.train.p18.void.offline" = "VOID: canlı akış koptu, çağrı zamanlanamadı. Puan yok.";
+"sk.train.p18.okumaKisa" = "U/E/A/D";
+"sk.train.p18.olay.nodata" = "Kart #%1$@ (%2$@): penceresinin borsa kaydı gelmedi. VOID, puan yok.";
+"sk.train.p18.olay.offline" = "Kart #%1$@ (%2$@): canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.";
+"sk.train.p18.olay.secilmedi" = "Kart #%1$@ (%2$@): çağrı seçimsiz kapandı. Sayılmaz.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

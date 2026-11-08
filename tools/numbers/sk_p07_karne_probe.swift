@@ -78,8 +78,15 @@ struct Probe {
         }
         c["turlar"] = turlar
         c["bicim"] = bv.map { v -> String in
-            SKCumleBicimi.metin(tur: v[0] as! String, deger: ham(v[1]), ondalik: v[2] as! Int, sinir: v[3] as? String, dil: dil(v[4] as! String),
-                                planAdi: { $0 == "now" ? "ALL NOW" : nil }, sure: { _ in "?" })
+            let d = v[4] as! String
+            // X63: `train:` anahtarı → gerçek katalog (`sk.train.*`); uygulamanın `SKCumleSatiri.etiketAdi` eşi.
+            let etiketAdi: (String) -> String? = { a in
+                guard a.hasPrefix("train:") else { return nil }
+                return tablo[d]?["sk.train." + a.dropFirst("train:".count)]
+            }
+            return SKCumleBicimi.metin(tur: v[0] as! String, deger: ham(v[1]), ondalik: v[2] as! Int, sinir: v[3] as? String,
+                                       onEtiket: v.count > 5 ? v[5] as? String : nil, dil: dil(d),
+                                       planAdi: { $0 == "now" ? "ALL NOW" : nil }, sure: { _ in "?" }, etiketAdi: etiketAdi)
         }
         let likidite = SKDefterTurGirdisi(sira: 1, sembol: "BTCUSDT,QUICKUSDT,ATOMUSDT", aralik: "-", durum: .kapandi, kalip: .likidite,
                                           netP1x: -5220, karar: [:], sonuc: nil)

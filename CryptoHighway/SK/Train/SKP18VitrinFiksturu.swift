@@ -2546,8 +2546,8 @@ enum SKP18VitrinFiksturu {
        "anahtar": "tembel",
        "degerler": {
         "read": {
-         "tur": "metin",
-         "deger": "A",
+         "tur": "etiket",
+         "deger": "train:p18.okuma.A",
          "ondalik": 0
         },
         "lazy": {
@@ -2567,12 +2567,14 @@ enum SKP18VitrinFiksturu {
         "picked": {
          "tur": "metin",
          "deger": "3/4/2/0",
-         "ondalik": 0
+         "ondalik": 0,
+         "onEtiket": "train:p18.okumaKisa"
         },
         "market": {
          "tur": "metin",
          "deger": "2/4/3/0",
-         "ondalik": 0
+         "ondalik": 0,
+         "onEtiket": "train:p18.okumaKisa"
         }
        }
       }
@@ -3011,8 +3013,8 @@ enum SKP18VitrinFiksturu {
        "anahtar": "tembel",
        "degerler": {
         "read": {
-         "tur": "metin",
-         "deger": "A",
+         "tur": "etiket",
+         "deger": "train:p18.okuma.A",
          "ondalik": 0
         },
         "lazy": {
@@ -3032,12 +3034,14 @@ enum SKP18VitrinFiksturu {
         "picked": {
          "tur": "metin",
          "deger": "3/4/2/0",
-         "ondalik": 0
+         "ondalik": 0,
+         "onEtiket": "train:p18.okumaKisa"
         },
         "market": {
          "tur": "metin",
          "deger": "2/4/3/0",
-         "ondalik": 0
+         "ondalik": 0,
+         "onEtiket": "train:p18.okumaKisa"
         }
        }
       }

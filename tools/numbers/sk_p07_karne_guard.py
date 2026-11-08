@@ -84,6 +84,15 @@ BICIM = [
     (["bilinmeyen", 5, 0, None, "en"], "—"), (["bilinmeyen", 5, 0, ">", "en"], "—"),
     (["metin", "ATOMUSDT", 0, None, "en"], "ATOMUSDT"), (["plan", "now", 0, None, "en"], "ALL NOW"), (["plan", "x", 0, None, "en"], "—"),
     (["tutar", 2268, 2, None, "en"], "$22.68"), (["sayi", 3, 0, None, "tr"], "3"),
+    # X63 (Server sk-x63 · orkestra 11-08): `etiket` = `train:` i18n anahtarı → ad (gerçek EN/TR katalog); `onEtiket` → «ad + boşluk +
+    # [sınır] + değer». Çözülmeyen ad (değer ya da ön ad) ham anahtar basmaz, «—».
+    (["etiket", "train:p18.okuma.A", 0, None, "en"], "ABSORPTION"), (["etiket", "train:p18.okuma.A", 0, None, "tr"], "EMİLİM"),
+    (["etiket", "train:p16.yolKisa.DOGRUDAN", 0, None, "en"], "STRAIGHT ON"), (["etiket", "train:p16.yolKisa.DOGRUDAN", 0, None, "tr"], "DOĞRUDAN"),
+    (["etiket", "train:p18.okuma.YOK", 0, None, "en"], "—"), (["etiket", "A", 0, None, "en"], "—"), (["etiket", 3, 0, None, "en"], "—"),
+    (["metin", "1/2/3/0", 0, None, "en", "train:p18.okumaKisa"], "H/A/D/B 1/2/3/0"),
+    (["metin", "1/2/3/0", 0, None, "tr", "train:p18.okumaKisa"], "U/E/A/D 1/2/3/0"),
+    (["metin", "1/2/3/0", 0, None, "en", "train:p18.yokKisa"], "—"), (["metin", None, 0, None, "en", "train:p18.okumaKisa"], "—"),
+    (["sayi", 3, 0, ">", "en", "train:p18.okumaKisa"], "H/A/D/B >3"),
 ]
 DEFTER_BEKLENEN = ["BTC · QUICK · ATOM", "BTCUSDT · 1H", "BTCUSDT · 1SA"]
 
@@ -257,8 +266,18 @@ def kablo(yasa: dict[str, list[str]], k7: str, kk: str, ka: str, md: str, ds: st
     if not re.search(r"if tur\.kalip == \.likidite \{\s*SKP07TurDefteri\(tur: tur, sefer: sefer, sabitler: ders\?\.sabitler \?\? \[:\]\)", kak):
         yasa["K"].append("SKKarne tur bölümünde `tur.kalip == .likidite` → SKP07TurDefteri yok")
     bicim = re.search(r"static func bicim\(_ d: Deger, dil: SKParaDili\) -> String \{(.*?)\n    \}", kak, re.S)
-    if not bicim or "SKCumleBicimi.metin(tur: d.tur, deger: d.deger, ondalik: d.ondalik, sinir: d.sinir, dil: dil" not in bicim.group(1):
-        yasa["K"].append("SKCumleSatiri.bicim SKCumleBicimi'ye (sinir dahil) gitmiyor")
+    if not bicim or "SKCumleBicimi.metin(tur: d.tur, deger: d.deger, ondalik: d.ondalik, sinir: d.sinir, onEtiket: d.onEtiket, dil: dil" not in bicim.group(1):
+        yasa["K"].append("SKCumleSatiri.bicim SKCumleBicimi'ye (sinir · onEtiket dahil) gitmiyor")
+    # X63: uygulama `etiket`/`onEtiket` adını gerçek katalogdan çözer (`train:` → `sk.train.*`); çözülmeyen ad «—», ham anahtar basılmaz.
+    ea = re.search(r"static func etiketAdi\(_ anahtar: String\) -> String\? \{(.*?)\n    \}", kak, re.S)
+    if not bicim or "etiketAdi: etiketAdi)" not in bicim.group(1) or not ea \
+            or 'guard anahtar.hasPrefix(katalogOneki) else { return nil }' not in ea.group(1) \
+            or 'let k = "sk.train." + anahtar.dropFirst(katalogOneki.count)' not in ea.group(1) \
+            or "return m == k || m.isEmpty ? nil : m" not in ea.group(1):
+        yasa["K"].append("X63: `etiket`/`onEtiket` adı uygulama kataloğundan (`train:` → `sk.train.*`, yoksa nil → «—») çözülmüyor")
+    sm = oku(MODEL, yasa)
+    if 'if case .metin(let e)? = n["onEtiket"] { onEtiket = e }' not in sm:
+        yasa["K"].append("X63: `SKCumleSatiri` Server `onEtiket`ini okumuyor (dağılım harf dizisi düşer)")
     if "m.replacingOccurrences(of: \"{{\" + ad + \"}}\", with: Self.bicim(d, dil: dil))" not in kak:
         yasa["K"].append("SKCumleSatiri.metin şablonu Self.bicim ile doldurmuyor (probe döngüsüyle aynı yol değil)")
     bb = yorumsuz(blok(ka, "CUMLE-BICIM") or "")
@@ -324,6 +343,12 @@ def sunucu(yasa: dict[str, list[str]]) -> None:
     tl = re.search(r"export const CUMLE_DEGER_TURLERI = \[([^\]]*)\] as const", cum)
     if not tl or "'carpan'" not in tl.group(1):
         yasa["R"].append("CUMLE_DEGER_TURLERI `carpan` taşımıyor")
+    # X63: Server'ın değer türü kümesi = `SKCumleBicimi`nin bildiği küme (yeni tür gelirse iOS onu «—» basar → burada kırmızı).
+    IOS_TURLER = {"sayi", "para", "tutar", "fiyat", "yuzde", "yuzdeIsaretli", "kat", "r", "sure", "metin", "plan", "carpan", "etiket"}
+    if tl and {x.strip().strip("'") for x in tl.group(1).split(",") if x.strip()} != IOS_TURLER:
+        yasa["R"].append(f"CUMLE_DEGER_TURLERI ≠ iOS `SKCumleBicimi` kümesi: {tl.group(1)}")
+    if "onEtiket?: string;" not in cum:
+        yasa["R"].append("Server `CumleDegeri.onEtiket` yok (X63)")
     sn = re.search(r"export const CUMLE_SINIRLARI = \[([^\]]*)\] as const", cum)
     if not sn or [x.strip().strip("'") for x in sn.group(1).split(",")] != ["<", ">", "≥"]:
         yasa["R"].append("CUMLE_SINIRLARI ≠ ['<', '>', '≥']")

@@ -718,6 +718,8 @@ struct SKCumleSatiri: Equatable {
         let ondalik: Int
         /// S-P07: değerin önüne aynen yazılan sınır işareti (`<` · `>` · `≥`; Server `CUMLE_SINIRLARI`); yoksa `nil`.
         var sinir: String? = nil
+        /// X63: değerin önüne çizilen ad (`train:` i18n anahtarı; Server `CumleDegeri.onEtiket`); yoksa `nil`.
+        var onEtiket: String? = nil
     }
 
     let anahtar: String
@@ -731,7 +733,10 @@ struct SKCumleSatiri: Equatable {
                 guard case .nesne(let n) = v, case .metin(let tur)? = n["tur"] else { return nil }
                 var sinir: String?
                 if case .metin(let s)? = n["sinir"] { sinir = s }
-                d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0), sinir: sinir)
+                var onEtiket: String?
+                if case .metin(let e)? = n["onEtiket"] { onEtiket = e }
+                d[ad] = Deger(tur: tur, deger: n["deger"] ?? .yok, ondalik: Int(n["ondalik"]?.sayi ?? 0), sinir: sinir,
+                              onEtiket: onEtiket)
             }
         }
         anahtar = a

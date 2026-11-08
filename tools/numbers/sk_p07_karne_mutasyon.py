@@ -58,7 +58,7 @@ MUTANTLAR = [
     ("M21 sinir öneki düşer", KA, 'return (sinir ?? "") + govde', "return govde"),
     ("M22 bilinmeyen tür sayı basar", KA, "default:      return nil", "default:      return SKSayi.sayi(n, hane: h, dil: dil)"),
     ("M23 Deger sinir çözülmez", MD, 'if case .metin(let s)? = n["sinir"] { sinir = s }', ""),
-    ("M24 bicim SKCumleBicimi'ye sinirsiz gider", KA, "ondalik: d.ondalik, sinir: d.sinir, dil: dil,", "ondalik: d.ondalik, sinir: nil, dil: dil,"),
+    ("M24 bicim SKCumleBicimi'ye sinirsiz gider", KA, "ondalik: d.ondalik, sinir: d.sinir, onEtiket:", "ondalik: d.ondalik, sinir: nil, onEtiket:"),
     # ── kablo ──
     ("M25 SKKalipKarnesi P07 vakası yok", KK, 'case "P07": SKP07Karnesi(karne: karne)\n', ""),
     ("M26 varMi P07 yok", KK, '"P06", "P07", "P08"', '"P06", "P08"'),
@@ -80,6 +80,14 @@ MUTANTLAR = [
     ("M39 iz ekseni EN'de her etikette %", "CryptoHighway/SK/Train/SKP07Parcalari.swift", "return son ? kisa : String(kisa.dropLast())", "return kisa"),
     ("M37 puan rozeti tekil/çoğul ayırmaz (1 PTS)", "CryptoHighway/Localization/en.lproj/Localizable.stringsdict",
      "<string>%1$@ PT</string>", "<string>%1$@ PTS</string>"),
+    # ── X63 · etiket / onEtiket ──
+    ("M40 etiket ham anahtar basar", KA, "            default: return etiketAdi(m)", "            default: return m"),
+    ("M41 onEtiket yok sayılır", KA, "        guard let onEtiket else { return (sinir ?? \"\") + govde }", "        guard let onEtiket = Optional<String>.none else { return (sinir ?? \"\") + govde }"),
+    ("M42 çözülmeyen ön ad ham anahtar", KA, "        guard let ad = etiketAdi(onEtiket) else { return \"—\" }", "        let ad = etiketAdi(onEtiket) ?? onEtiket"),
+    ("M43 ön ad sınırdan sonra", KA, "        return ad + \" \" + (sinir ?? \"\") + govde", "        return (sinir ?? \"\") + ad + \" \" + govde"),
+    ("M44 bicim onEtiket geçirmez", KA, "sinir: d.sinir, onEtiket: d.onEtiket, dil: dil,", "sinir: d.sinir, onEtiket: nil, dil: dil,"),
+    ("M45 katalogda yok = anahtar basılır", KA, "        return m == k || m.isEmpty ? nil : m", "        return m"),
+    ("M46 model onEtiket okumaz", MD, '                if case .metin(let e)? = n["onEtiket"] { onEtiket = e }\n', ""),
 ]
 
 

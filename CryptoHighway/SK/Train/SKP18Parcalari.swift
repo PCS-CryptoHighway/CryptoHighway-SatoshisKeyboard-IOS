@@ -134,8 +134,8 @@ enum SKP18Sunum {
         switch n {
         case .nodata?: return AppLocale.t("sk.train.p18.void.nodata",
                                           value: "VOID: the exchange record for its trades never came; the strip stays broken. No score.")
-        case .offline?: return AppLocale.t("sk.train.p16.void.offline",
-                                           value: "VOID: the connection dropped during the call, so the pick moment was not measured. No score.")
+        case .offline?: return AppLocale.t("sk.train.p18.void.offline",
+                                           value: "VOID: the live feed was down, so the call could not be timed. No score.")
         case .bilinmeyen?, nil: return AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA")
         }
     }
@@ -144,20 +144,6 @@ enum SKP18Sunum {
     static func bantSozu(pFlat: Double?, dFlat: Double?, dil: SKParaDili) -> String? {
         guard let pFlat, let dFlat else { return nil }
         return AppLocale.t("sk.train.p18.bant", SKSayi.sayi(pFlat, hane: 0...2, dil: dil), SKSayi.sayi(dFlat * 100, hane: 0...1, dil: dil))
-    }
-
-    /// X63 bekleniyor (orkestra 11-08): P18 sonuç cümlesinin `metin` değerleri bugün ham okuma kodu (`A`, `3/4/2/0`) — oyuncuya
-    /// kod basılmaz; X63'te `CumleDegeri` `etiket` türü gelene dek o hücre «—» (`deger` null → `SKCumleBicimi` «—»). Sayılar kalır.
-    static func x63Beklet(_ satir: SKHamJSON) -> SKHamJSON {
-        guard case .nesne(var o) = satir, case .nesne(var d)? = o["degerler"] else { return satir }
-        for (ad, v) in d {
-            if case .nesne(var n) = v, case .metin("metin")? = n["tur"] {
-                n["deger"] = .yok
-                d[ad] = .nesne(n)
-            }
-        }
-        o["degerler"] = .nesne(d)
-        return .nesne(o)
     }
 
     /// Nöbetin oluşan dakikasındaki birikimli fark; Server `olusan` null verdiğinde (ya da delikte) «—».
