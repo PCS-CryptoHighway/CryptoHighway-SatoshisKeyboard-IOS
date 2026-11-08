@@ -1,4 +1,8 @@
-20
+19
+# 19 = 2026-11-08 — MANDAL SIKILDI (20 → 19), gerekçesiyle (X60-D, 548 çapraz #7):
+#   Streak «STREAK PROTOCOL» ⓘ elle çizilmiş daireydi (normalize(28) + görünmez 8 pt);
+#   SE'de dokunma ~36 pt. `RDLInfoButton`'a geçti: tek ⓘ reçetesi, sabit 44 pt.
+#
 # 20 = 2026-09-14 — MANDAL SIKILDI (21 → 20), gerekçesiyle:
 #   `UpgradeBadge` kapatma tuşu. Üç kusuru birden taşıyordu:
 #     · ham `Image("X")` PNG (oyun her chrome glifini SF Symbol basıyor)
