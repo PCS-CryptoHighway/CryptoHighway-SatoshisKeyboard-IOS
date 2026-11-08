@@ -128,6 +128,10 @@ public struct Normalize {
         }
     }
 
+    /// X60-547d · ölçeğin dayandığı kullanılabilir genişlik (pt). DEBUG genişlik probunu da (`olcumBoyutu`)
+    /// izler — 375 ölçümü gerçek 375'le aynı kararı verir.
+    public static var kullanilabilirGenislik: CGFloat { currentUsableSize().width }
+
     public static func normalizeHorizontal(_ size: CGFloat) -> CGFloat { size * scales().w }
     public static func normalizeVertical(_ size: CGFloat) -> CGFloat { size * scales().h }
     public static func normalize(_ size: CGFloat) -> CGFloat { size * scales().s }

@@ -18,6 +18,9 @@ import SwiftUI
 
 struct RDLInfoButton: View {
     var systemName: String = "info.circle"
+    /// X60-547d · simgenin 44×44 kutu içindeki yeri. Varsayılan orta; üst şeritte `.trailing` —
+    /// simge kenar payına oturur, kutu (dokunma alanı) ekran içinde tam kalır.
+    var ikonHizasi: Alignment = .center
     let accessibility: String
     let action: () -> Void
 
@@ -32,7 +35,8 @@ struct RDLInfoButton: View {
                 .font(.system(size: normalize(14), weight: .light))
                 .foregroundStyle(Color.rdlSoluk)
                 // X60 (550 bulgusu) · dokunma alanı 30 pt idi (44 altı); simge aynı punto, kutu 44.
-                .frame(width: 44, height: 44)
+                .padding(.trailing, ikonHizasi == .trailing ? normalizeWidth(4) : 0)
+                .frame(width: 44, height: 44, alignment: ikonHizasi)
                 .contentShape(Rectangle())
         }
         .buttonStyle(LFAPressStyle())

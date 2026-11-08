@@ -817,12 +817,14 @@ struct CoachmarkOverlayGovde: View {
 /// coachmark turunu BAŞTAN oynatır (`start` = done-flag'i yok sayar). RDL.
 struct CoachmarkReplayButton: View {
     let screen: CoachmarkScreen
+    /// X60-547d · simgenin kutudaki yeri (`RDLInfoButton.ikonHizasi`).
+    var ikonHizasi: Alignment = .center
     @EnvironmentObject var coachmark: TutorialCoordinator
 
     var body: some View {
         // Gövde RDLInfoButton'a taşındı (Adım 0) — tek ⓘ reçetesi; bu sarmalayıcı
         // yalnız coachmark bağlamını bağlar. Sıfır görsel fark.
-        RDLInfoButton(accessibility: AppLocale.t("coachmark.replay.a11y")) {
+        RDLInfoButton(ikonHizasi: ikonHizasi, accessibility: AppLocale.t("coachmark.replay.a11y")) {
             coachmark.start(screen)
         }
     }

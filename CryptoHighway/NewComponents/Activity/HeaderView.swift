@@ -35,8 +35,10 @@ struct HeaderView: View {
     /// Eskiden çağıranlar `.overlay(alignment: .trailing)` ile bindiriyordu:
     /// bindirme bandı DARALTMAZ, `ViewThatFits` tam genişliği görüp uzun
     /// satırı seçiyor ve ⓘ seri dilimiyle ve sağ chevron'la üst üste
-    /// biniyordu (18 Pro'da «DAY ONE» ⓘ altında, SE'de hiç yok). Artık ⓘ
-    /// satırın KARDEŞİ: yer kaplar, merdiven kalan genişliği ölçer.
+    /// biniyordu (18 Pro'da «DAY ONE» ⓘ altında, SE'de hiç yok). 547d: satır
+    /// içi yuva da seri dilimini düşürdü (402 pt'de bile); ⓘ artık kapının
+    /// KENAR PAYINDA, süs ›'nin yerinde — merdivenden genişlik almaz, metne
+    /// binmez (simge kenara yaslı, 44×44 kutu). Ayrıntı: `gate` bindirmesi.
     var replay: CoachmarkScreen? = nil
 
     // LFA-only launch flag'leri — legacy layout aktif değil; korunuyor (transform).
@@ -243,6 +245,15 @@ struct HeaderView: View {
                 //      varyantta daralmaz.
                 ViewThatFits(in: .horizontal) {
                     zincirSatiri(headline: headline, live: liveSegment, streak: streakSegment)
+                    // X60-547d (548 bulgusu · orkestra 11-08) — 393–402 pt yaygın telefonlarda seri
+                    // dilimi ① sığmayınca HER başlıktan düşüyordu (Terminal'in uzun başlığı ⓘ'siz de).
+                    // Ara basamak: canlılık KELİMESİ noktaya döner (bu dosyanın kelimesiz canlılık
+                    // reçetesi, ③'ün aynısı), seri dilimi kalır. Yalnız ≥ 390 pt: 375'te yazılı
+                    // düşme sırası aynen geçerli (orkestra şartı).
+                    if Normalize.kullanilabilirGenislik >= 390 {
+                        zincirSatiri(headline: headline, live: liveSegment, streak: streakSegment,
+                                     bagliMi: realTimeVM.isSocketConnected, nokta: true)
+                    }
                     zincirSatiri(headline: headline, live: liveSegment, streak: nil)
                     zincirSatiri(headline: headline, live: liveSegment, streak: nil,
                                  bagliMi: realTimeVM.isSocketConnected, nokta: true)
@@ -265,7 +276,9 @@ struct HeaderView: View {
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, normalizeHeight(6))
-            .padding(.horizontal, normalizeWidth(12))
+            .padding(.leading, normalizeWidth(12))
+            // X60-547d · ⓘ kenar payında (bindirme, aşağıda): simge metne değmesin diye pay 20.
+            .padding(.trailing, normalizeWidth(replay == nil ? 12 : 20))
         }
         .buttonStyle(LFAPressStyle())
         // ADIM-6 kapsül — İLK zincir-yüzeyi görünümünde notasyon bir kez
@@ -293,12 +306,21 @@ struct HeaderView: View {
         // ADIM-6 [15] — çekmece kapısının görünür kolu: tam barın soluk
         // chevron'unun (TopNavigatorBar:100-102) birebir paritesi. Yeni
         // desen değil; metin yok; hit-test kapalı (buton zaten tıklanır).
+        // X60-547d (548 bulgusu) — ekranın tur tekrar ⓘ'si BU YUVADA, süs ›'nin yerinde. Satır içi
+        // yuva (44 pt) 393–402 pt'de zincir merdivenini daraltıp seri dilimini («DAY ONE») düşürüyordu;
+        // X60 öncesi seri dilimi ile kenar arasında yalnız ~8 pt pay vardı (ölçüldü). Bu bölge zincir
+        // metninin girmediği kenar payıdır: ⓘ merdivenden genişlik almaz. Kutu 44×44, ekran içinde;
+        // simge kenara yaslı. Çekmece affordance'ı sigil satırındaki ›'de sürer (eksilme yok).
         .overlay(alignment: .trailing) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: normalize(10), weight: .bold))
-                .foregroundStyle(Color.rdlMetin.opacity(0.3))
-                .padding(.trailing, normalizeWidth(8))
-                .allowsHitTesting(false)
+            if let replay {
+                CoachmarkReplayButton(screen: replay, ikonHizasi: .trailing)
+            } else {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(10), weight: .bold))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
+                    .padding(.trailing, normalizeWidth(8))
+                    .allowsHitTesting(false)
+            }
         }
         // N-08 (2026-08-11): etiket KOŞULSUZ "\(online) online" diyordu — göz
         // "RECONNECTING" görürken kulak "0 online" duyuyordu. Aynı ekranın iki
@@ -352,7 +374,8 @@ struct HeaderView: View {
         //    Koruma artık satır seviyesinde: `layoutPriority(2)` ile bakiye
         //    genişliğini ÖNCE alır, kalan yer zincir merdivenine gider.
         return HStack(alignment: .top, spacing: normalizeWidth(6)) {
-            HStack(spacing: normalizeWidth(6)) {
+            // X60 · üstten hizalı: GOLD hücresi kapsülle büyüyünce $ hücresi başlık satırında kalır.
+            HStack(alignment: .top, spacing: normalizeWidth(6)) {
                 HeaderGoldCoin()
                 headerDivider
                 HeaderP1XCoin()
@@ -363,14 +386,9 @@ struct HeaderView: View {
             gate
                 .layoutPriority(0)
 
-            if let replay {
-                CoachmarkReplayButton(screen: replay)
-                    .fixedSize()
-                    .layoutPriority(2)
-            }
         }
         .padding(.leading, normalizeWidth(8))
-        .padding(.trailing, normalizeWidth(replay == nil ? 0 : 12))
+        .x60GenislikProbu()   // X60 · DEBUG genişlik ölçümü; argümansız dokunmaz
     }
 
     /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView
@@ -557,15 +575,19 @@ struct HeaderGoldCoin: View {
     }
 
     var body: some View {
-        HeaderCoin(
-            // i18n:[K] — GOLD kanonik para adıdır (TR'de de GOLD). Literal KALIR:
-            // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
-            label: "GOLD",
-            value: userVM.goldMetni,
-            valueColor: .colorPrimary2
-        )
-        // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
-        .overlay(alignment: .bottom) {
+        // X60 (550 bulgusu + orkestra 11-08) — kapsül eskiden hücreye BİNDİRİLİYORDU (overlay +
+        // sabit `offset(y: 9)`): SE ölçeğinde «0» değerini yarım, bir ara düzeltme denemesinde TAMAMEN
+        // örttü — oyuncu bakiyesini göremiyordu. Artık yerleşimin İÇİNDE: başlık · değer · kapsül alt
+        // alta, hiçbiri öbürüne binmez; hücre gerektiği kadar uzar ($ hücresiyle üstten hizalı,
+        // çağrı yerindeki `HStack(alignment: .top)`). Hâlâ statik — animasyon yok (120 Hz).
+        VStack(spacing: normalizeHeight(2)) {
+            HeaderCoin(
+                // i18n:[K] — GOLD kanonik para adıdır (TR'de de GOLD). Literal KALIR:
+                // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
+                label: "GOLD",
+                value: userVM.goldMetni,
+                valueColor: .colorPrimary2
+            )
             if isLowGold {
                 Text(AppLocale.t("activity.header.getGold"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
@@ -614,11 +636,6 @@ struct HeaderGoldCoin: View {
                         )
                     )
                     .fixedSize()
-                    // X60 (550 bulgusu, 375 pt) — sabit `offset(y: 9)` hapı hücrenin alt kenarından
-                    // yalnız 9 pt indiriyordu: SE ölçeğinde hücre kısalınca hap «0» değerinin ÜSTÜNE
-                    // biniyordu. Hapın ÜST kenarı hücrenin ALT kenarına hizalanır (+2 pt nefes): her
-                    // ölçekte değerin altında durur, yerleşime yine dokunmaz (overlay).
-                    .alignmentGuide(.bottom) { d in d[.top] - normalizeHeight(2) }
                     .onAppear {
                         guard !Self.lowChipViewTracked else { return }
                         Self.lowChipViewTracked = true

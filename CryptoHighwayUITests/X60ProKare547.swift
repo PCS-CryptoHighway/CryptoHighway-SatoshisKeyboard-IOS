@@ -108,6 +108,26 @@ final class X60ProKare547: XCTestCase {
         print("=== X60-547 \(on) kareler tamam ===")
     }
 
+    /// X60-547d — üst şerit zincir merdiveni: `SK_GENISLIK` (pt, `-x60_genislik`) × `SK_ROTALAR` (virgüllü `-uiProbe`
+    /// rotaları) için yalnız ilk görünüş karesi. Hiçbir tuşa basılmaz (perde kapatma hariç).
+    func testBaslikGenislik() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let g = env["SK_GENISLIK"] ?? "393"
+        for rota in (env["SK_ROTALAR"] ?? "pro").split(separator: ",").map(String.init) {
+            let app = XCUIApplication()
+            app.launchArguments = ["-sk_kabuk", "classic", "-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                                   "-noAchievementPop", "-app_language", dil, "-uiProbe", rota, "-x60_genislik", g]
+            app.launch()
+            sleep(7)
+            perdeleriKapat(app)
+            sleep(2)
+            kaydet("\(env["SK_ON"] ?? "baslik")-\(g)-\(dil)-\(rota)")
+            app.terminate()
+        }
+        print("=== X60-547 baslik \(g) \(dil) tamam ===")
+    }
+
     /// B7 — Profil'de `ScoreHeading` kural satırı ↔ kaydırılan liste. `-uiProbe primer` Profil'i iter ve para
     /// primer sheet'ini açar; sheet kaydırılarak kapatılır (hiçbir tuşa basılmaz), sonra en üst + bir kaydırma.
     func testProfilKaresi() {
