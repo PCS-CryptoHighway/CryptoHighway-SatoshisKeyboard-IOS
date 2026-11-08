@@ -1327,6 +1327,38 @@
 			<string>%1$@ ADIM · %2$@ VOID</string>
 		</dict>
 	</dict>
+	<key>sk.train.p18.kart.sefer</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%3$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ PENCERE · %2$@ COIN · 15DK</string>
+			<key>other</key>
+			<string>%1$@ PENCERE · %2$@ COIN · 15DK</string>
+		</dict>
+	</dict>
+	<key>sk.train.p18.sayac</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$@ PENCERE · 3 COIN</string>
+			<key>other</key>
+			<string>%1$@ PENCERE · 3 COIN</string>
+		</dict>
+	</dict>
 	<!-- ── /sk.* çoğul aynası ── -->
 </dict>
 </plist>

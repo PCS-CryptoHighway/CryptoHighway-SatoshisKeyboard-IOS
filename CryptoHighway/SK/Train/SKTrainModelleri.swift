@@ -258,6 +258,8 @@ struct SKTrainDersKartiDTO: Decodable, Equatable, Identifiable {
     /// satır YOK (P15 dışı ders, eski Server); `olcum` null → satır var, okunamadı «—»; `olcum` dolu → `tam` ise
     /// `sk.train.p15.kapsam.tam`, değilse `.kismi`. Satırın varlığına kalıp adından DEĞİL bu alandan karar verilir (KARAR 61).
     let akisKapsam: SKTrainKartAkisKapsami?
+    /// S-P18-1 · I-P18a-1: P18 kart satırı (`{sayi, sembolSayisi, aralik}`, opsiyonel); P18 dışında ve eski Server'da `nil`.
+    let akis: SKTrainAkisKartDTO?
     let kaynakIzleri: [String]
     let oyuncuDurumu: SKTrainOyuncuDurumu
     /// Kilitliyse açılma koşulu (tek satır, KARAR 15/61).
@@ -369,6 +371,9 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     /// S-P16-1 · I-P16a-1: P16 itki nöbeti (sembol başına aralık birimi · fiyat · ort. hacim · bu mum · son itkiler ≤ 3).
     /// Aynı `nil` kuralı (yalnız açık P16 seferi; taze mum yoksa OFFLINE).
     let p16Izleme: [SKTrainP16IzlemeSatiri]?
+    /// S-P18-1 · I-P18a-1: P18 fark nöbeti (sembol başına 1m mumlar · şerit · oluşan dakika · ATR · gizlilikli hükümler ≤ 5).
+    /// Aynı `nil` kuralı (yalnız açık P18 seferi; taze veri yoksa OFFLINE).
+    let p18Izleme: [SKTrainP18IzlemeSatiri]?
     let odul: SKTrainOdulDTO?
 }
 
@@ -3063,6 +3068,289 @@ enum SKTrainKabulRetIstek {
 
     /// Taslaksız önizleme (ATR + kilit durumu): boş sorgu.
     static let taslaksizSorgu: [(ad: String, deger: String)] = []
+}
+
+// MARK: - akis (P18) · I-P18a-1 ← Server S-P18-1 · S-P18-1m (27ef9b23, Onay 243)
+
+/// P18 okuması (Server `AKIS_OKUMALARI`, pilot `READS`): H UYUM · A EMİLİM · D AYRIŞMA · B DENGE. Oyuncu dördünden birini
+/// seçer; piyasanın okumasını da yalnız sunucu yazar. Adı YALNIZ sunucunun anahtarı verir (`train:p18.okuma.<kod>`).
+enum SKTrainAkisOkuma: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case H, A, D, B
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainAkisOkuma] { [.H, .A, .D, .B] }
+
+    /// `p18.okuma.<kod>` (Server'da doğmuş söz); bilinmeyen kodda ad yok → `nil` (ad istemcide doğmaz).
+    var anahtar: String? {
+        switch self {
+        case .H: return "sk.train.p18.okuma.H"
+        case .A: return "sk.train.p18.okuma.A"
+        case .D: return "sk.train.p18.okuma.D"
+        case .B: return "sk.train.p18.okuma.B"
+        case .bilinmeyen: return nil
+        }
+    }
+}
+
+/// P18 kart durumu (Server `AKIS_KART_DURUMLARI`; tur durumu DEĞİL — motor turu `ACIK` tutar). Etkin: PENCERE · KAYIT · CAGRI;
+/// terminal: KILITLI · SECILMEDI · VOID.
+enum SKTrainAkisKartDurumu: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case PENCERE, KAYIT, CAGRI, KILITLI, SECILMEDI, VOID
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainAkisKartDurumu] { [.PENCERE, .KAYIT, .CAGRI, .KILITLI, .SECILMEDI, .VOID] }
+}
+
+/// VOID nedeni (Server `AKIS_VOID_NEDENLERI`) → `train:p18.void.<kod>` sözü.
+enum SKTrainAkisVoidNedeni: String, Decodable, CaseIterable, SKHosgoruluSayim {
+    case nodata, offline
+    case bilinmeyen = "·bilinmeyen·"
+
+    static var allCases: [SKTrainAkisVoidNedeni] { [.nodata, .offline] }
+}
+
+/// Ham JSON dalını aynı ağaçla `Decodable` tipe çözer (gorunurDurum · karne ham gelir); şekil tutmazsa `nil`.
+private func skP18Coz<T: Decodable>(_ h: SKHamJSON?) -> T? {
+    guard let h, case .nesne = h, let veri = try? JSONEncoder().encode(h) else { return nil }
+    return try? JSONDecoder().decode(T.self, from: veri)
+}
+
+/// S-P18-1 · P18 kart satırı (`DersKartiDtoSemasi.akis`, opsiyonel): sefer = `sayi` pencere (`ROUND`), `sembolSayisi` coin,
+/// `aralik` pencere mumu → `train:p18.kart.sefer` (çoğul `sayi`da). P18 dışında, kanca yokken ve eski Server'da `nil`.
+struct SKTrainAkisKartDTO: Decodable, Equatable {
+    let sayi: Int
+    let sembolSayisi: Int
+    let aralik: String
+}
+
+/// `AkisSeritNoktasiSemasi` — şerit noktası: dakika açılışı + pencere başından birikimli fark; delikte `nil` (çizim kırık, KESİK).
+struct SKTrainAkisSeritNoktasi: Decodable, Equatable {
+    let dakikaMs: Int
+    let birikimli: Double?
+}
+
+/// `AkisHukmuSemasi` — W'nin hükmü (okuma · `dX` · `pX`); yalnız gizlilik kuralı açtığında gelir (kilitten önce gönderilmez).
+struct SKTrainAkisHukmu: Decodable, Equatable {
+    let W: Int
+    let sym: String
+    let okuma: SKTrainAkisOkuma
+    let dX: Double
+    let pX: Double
+}
+
+/// `AkisKesikSemasi` — hükmü okunamayan pencere (pilot «KESİK»).
+struct SKTrainAkisKesik: Decodable, Equatable {
+    let W: Int
+    let sym: String
+    let kesik: Bool
+}
+
+/// `z.union([AkisHukmuSemasi, AkisKesikSemasi])` — hüküm satırı ya hükümdür ya kesik; ikisi de değilse çözüm düşer.
+enum SKTrainAkisHukumSatiri: Decodable, Equatable {
+    case hukum(SKTrainAkisHukmu)
+    case kesik(SKTrainAkisKesik)
+
+    init(from decoder: Decoder) throws {
+        if let k = try? SKTrainAkisKesik(from: decoder), k.kesik {
+            self = .kesik(k)
+        } else {
+            self = .hukum(try SKTrainAkisHukmu(from: decoder))
+        }
+    }
+}
+
+/// `P18IzlemeSatiriSemasi` (S-P18-1) — `SeferDto.p18Izleme` satırı, fark nöbeti (pilot kare 2): ATR (`nil` okunamadı) · son
+/// 60 dk 1m mumlar · pencere şeritleri · oluşan dakikanın kısmi noktası · gizlilikli hükümler (≤ 5). Sayılar sunucunun.
+struct SKTrainP18IzlemeSatiri: Decodable, Equatable {
+    struct Mum: Decodable, Equatable {
+        let dakikaMs: Int
+        let o: Double
+        let h: Double
+        let l: Double
+        let c: Double
+    }
+
+    let sembol: String
+    let atr: Double?
+    let mumlar: [Mum]
+    let serit: [SKTrainAkisSeritNoktasi]
+    let olusan: SKTrainAkisSeritNoktasi?
+    let hukumler: [SKTrainAkisHukumSatiri]
+}
+
+/// `AkisOlcuSemasi` — kilit sonrası ölçü (sunucu hesaplar, KARAR 146): `dX` · `pX` · alınan / satılan (taban birim) · ATR · okuma.
+struct SKTrainAkisOlcu: Decodable, Equatable {
+    let dX: Double
+    let pX: Double
+    let alinan: Double
+    let satilan: Double
+    let atr: Double
+    let okuma: SKTrainAkisOkuma
+}
+
+/// `AkisBantSemasi` — kilitten ÖNCE çizilen bantlar: fiyat yatay bandı ($) · fark «itiş yok» bandı.
+struct SKTrainAkisBant: Decodable, Equatable {
+    let fiyatAlt: Double
+    let fiyatUst: Double
+    let farkAlt: Double
+    let farkUst: Double
+}
+
+/// `AkisEtkinKartSemasi` — etkin kart (ara hâl 5–7). `sonKararMs` yalnız CAGRI'da, `deneme` yalnız KAYIT'ta («deneme n / tavan»),
+/// `bant` ölçü yazılınca. Hüküm (okuma · dX · pX) bu nesnede YOK — kilitten önce gönderilmez (K4).
+struct SKTrainAkisEtkinKart: Decodable, Equatable {
+    struct Deneme: Decodable, Equatable {
+        let n: Int
+        let tavan: Int
+    }
+
+    let sym: String
+    let W: Int
+    let durum: SKTrainAkisKartDurumu
+    let sonKararMs: Int?
+    let bant: SKTrainAkisBant?
+    let seri: [SKTrainAkisSeritNoktasi]
+    let deneme: Deneme?
+}
+
+/// `AkisDefterSatiriSemasi` — defter satırı (pilot kare 4): okuma / seçim / isabet YALNIZ terminal kartta; `voidNeden` yalnız VOID'de.
+struct SKTrainAkisDefterSatiri: Decodable, Equatable {
+    let W: Int
+    let sym: String
+    let durum: SKTrainAkisKartDurumu
+    let okuma: SKTrainAkisOkuma?
+    let secim: SKTrainAkisOkuma?
+    let isabet: Bool?
+    let voidNeden: SKTrainAkisVoidNedeni?
+}
+
+/// `AkisGorunurDurumSemasi` (S-P18-1) — `TurDto.gorunurDurum`, kalıp akis. `etkinKart` (yoksa `nil`) · `son` = son KİLİTLİ kartın
+/// ölçüsü ve isabeti (yoksa `nil`) · `kartlar` defter · `turYeri` (P03 kuralı). Ham JSON'dan `init?`.
+struct SKTrainAkisGorunurDurumu: Decodable, Equatable {
+    struct Son: Decodable, Equatable {
+        let W: Int
+        let sym: String
+        let secim: SKTrainAkisOkuma
+        let ol: SKTrainAkisOlcu
+        let isabet: Bool
+    }
+
+    let etkinKart: SKTrainAkisEtkinKart?
+    let son: Son?
+    let kartlar: [SKTrainAkisDefterSatiri]
+    let turYeri: SKTrainTurYeri?
+
+    private enum CodingKeys: String, CodingKey {
+        case etkinKart, son, kartlar, turYeri
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        etkinKart = try c.decodeIfPresent(SKTrainAkisEtkinKart.self, forKey: .etkinKart)
+        son = try c.decodeIfPresent(Son.self, forKey: .son)
+        kartlar = try c.decode([SKTrainAkisDefterSatiri].self, forKey: .kartlar)
+        turYeri = SKTrainTurYeri(try c.decodeIfPresent(SKHamJSON.self, forKey: .turYeri))
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let d: SKTrainAkisGorunurDurumu = skP18Coz(h) else { return nil }
+        self = d
+    }
+}
+
+/// `AkisOnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, kalıp akis) — piyasanın okumaları (gizlilik kuralıyla); okunamazsa `nil` «—».
+struct SKTrainAkisOnizlemeDTO: Decodable, Equatable {
+    let kalip: String
+    let piyasa: [SKTrainAkisHukumSatiri]?
+}
+
+/// `AkisKarnesiSemasi` (S-P18-1) — `SeferDto.karne` / `araKarne`, kalıp akis (pilot kare 5). `tembel` = sayılan kartlarda en sık
+/// ölçülen okuma ve onun isabeti (`nil` hiç sayılan yoksa); `kazandi` yalnız karnede. `secim` okumaya göre (N · isabet); `piyasa`
+/// ölçülen okuma dağılımı. `cumle` sürerken `nil`; `puan` her zaman null — alan taşınır, değer okunmaz.
+struct SKTrainAkisKarnesi: Decodable, Equatable {
+    struct Tembel: Decodable, Equatable {
+        let okuma: SKTrainAkisOkuma
+        let isabet: Int
+    }
+    struct SecimSatiri: Decodable, Equatable {
+        let n: Int
+        let isabet: Int
+    }
+    struct Secim: Decodable, Equatable {
+        let H: SecimSatiri
+        let A: SecimSatiri
+        let D: SecimSatiri
+        let B: SecimSatiri
+    }
+    struct OkumaSayisi: Decodable, Equatable {
+        let H: Int
+        let A: Int
+        let D: Int
+        let B: Int
+    }
+    struct VoidSatiri: Decodable, Equatable {
+        let n: Int
+        let nodata: Int
+        let offline: Int
+    }
+
+    let sayilan: Int
+    let isabet: Int
+    let tembel: Tembel?
+    let kazandi: Bool?
+    let secim: Secim
+    let piyasa: OkumaSayisi
+    let secilmedi: Int
+    let void: VoidSatiri
+    let cumle: [SKCumleSatiri]?
+    /// Server `z.null()`: her zaman `nil`; P18 karnesi puan taşımaz.
+    let puan: SKHamJSON?
+
+    private enum CodingKeys: String, CodingKey {
+        case sayilan, isabet, tembel, kazandi, secim, piyasa, secilmedi, void, cumle, puan
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        sayilan = try c.decode(Int.self, forKey: .sayilan)
+        isabet = try c.decode(Int.self, forKey: .isabet)
+        tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
+        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)
+        secim = try c.decode(Secim.self, forKey: .secim)
+        piyasa = try c.decode(OkumaSayisi.self, forKey: .piyasa)
+        secilmedi = try c.decode(Int.self, forKey: .secilmedi)
+        void = try c.decode(VoidSatiri.self, forKey: .void)
+        // Bir cümle satırı çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
+        if let ham = try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle) {
+            let satirlar = ham.compactMap(SKCumleSatiri.init)
+            cumle = satirlar.count == ham.count ? satirlar : nil
+        } else {
+            cumle = nil
+        }
+        puan = nil
+    }
+
+    init?(_ h: SKHamJSON?) {
+        guard let k: SKTrainAkisKarnesi = skP18Coz(h) else { return nil }
+        self = k
+    }
+}
+
+/// P18 isteklerinin TEK kurucusu (`AkisKarariSemasi`, iki eylem, `.strict()`): kart aç `{islem:'kart', sym}` — W'yi SUNUCU kendi
+/// saatinden belirler, istemci W yollamaz; seç `{islem:'sec', okuma}` — dört okumadan biri. Biçimi tutmayan sembol / bilinmeyen
+/// okuma gönderilmez (`nil`).
+enum SKTrainAkisIstek {
+    static func kart(_ sym: String) -> [String: SKHamJSON]? {
+        guard (2...20).contains(sym.count), sym.allSatisfy({ ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) else { return nil }
+        return ["islem": .metin("kart"), "sym": .metin(sym)]
+    }
+
+    static func sec(_ okuma: SKTrainAkisOkuma) -> [String: SKHamJSON]? {
+        switch okuma {
+        case .H, .A, .D, .B: return ["islem": .metin("sec"), "okuma": .metin(okuma.rawValue)]
+        case .bilinmeyen: return nil
+        }
+    }
 }
 
 // MARK: - Sinyal (P02)

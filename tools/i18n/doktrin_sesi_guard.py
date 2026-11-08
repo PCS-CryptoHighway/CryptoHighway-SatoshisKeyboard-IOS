@@ -188,6 +188,10 @@ D5_MUAF = {
     # I-P14b (Server S-P14-2d `p14.kur.cevrimdisi`, Onay 233 mühürlü, pilot P14-Y032 :549 baytı): canlı fiyat yokken
     # BAŞLAT kilitli. Veri yokluğu (OFFLINE) — kapı değil, satın almayla açılmaz; `p14.gostergeYok` ile aynı kova.
     "sk.train.p14.kur.cevrimdisi": "MEKANİK — P14 OFFLINE: canlı fiyat yokken BAŞLAT kilitli (veri yokluğu, OFFLINE emsali)",
+    # I-P18a-1 (Server S-P18-1 `p18.secTalimat`, Onay 243 mühürlü): «Numbers open after you lock» — oyuncu okumasını seçip
+    # KİLİTLER, ölçü (dX · pX) kilitten SONRA açılır (P18 hüküm gizliliği K4; P09/P10 okuma kilidi emsali). Oyuncunun kendi
+    # kararının sabitlenmesi — kapı değil, satın almayla açılmaz. Yalnız bu anahtar (P18'in öteki sözleri D5 taramasında kalır).
+    "sk.train.p18.secTalimat": "MEKANİK — P18 okuma kilidi: seçim sunucuda sabitlenir, ölçü kilitten sonra açılır (K4)",
 }
 
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────
