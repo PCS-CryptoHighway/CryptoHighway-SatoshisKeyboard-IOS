@@ -1,6 +1,5 @@
 # EK 391 · KARAR 121 dalga 2 tabanı (iOS) — cins isim + kesme + TR ek, donuk (Y3). Yeni satır 🔴; dalga 2 satır çıkarır.
 # Biçim: dosya<TAB>anahtar<TAB>söz
-CryptoHighway/Localization/tr.lproj/Localizable.strings	forge.err.copyScope	reforge
 CryptoHighway/Localization/tr.lproj/Localizable.strings	purchase.restore.fault.syncBody	Restore
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.fx.pops	Pop
 CryptoHighway/Localization/tr.lproj/Localizable.strings	settings.graphics.fx.pops.detail	pop

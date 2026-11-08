@@ -1,8 +1,9 @@
 # Blok 469 onaylı satırlar — iOS LFK I-5 (+ · reforge · forge kaydı). Onay 118 (DENETIM-TR-ONAY-118-IOS-469-LFK-2026-10-24.md):
 # 30 ONAY / 0 DÜZELT / 0 SOR (TR 15 · EN 15; EN onaysız deftere hiç girmedi, tabloda + SKLfkMetin.enYedek'te). Sütunlar: tablo · anahtar · onay · sha256[:12] TR.
 # Ters kural: satır onaysız deftere dönerse ya da canlı bayt sha'dan saparsa 🔴 (tools/numbers/lfk_forge_i5_guard.py T2).
+# lfk.forge.dice · lfk.log.empty harfi onay 254 (X68, KARAR 121 c «Reforge» ad): sha bu onayın baytı; 3. sütun D-biçimi gereği «onay 118» kalır.
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.reforge.value	onay 118	a3f1a57b7a8e
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.dice	onay 118	4756941a877e
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.dice	onay 118	946fd43c2847
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.plusOk	onay 118	d57b66742c53
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.plusFailBody	onay 118	1fa8274a62c5
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.forge.result.reforged	onay 118	7183c8e5eb45
@@ -14,5 +15,5 @@ CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.title	onay 118	a6dacfd
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.plusOk	onay 118	1eac91ac41f3
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.plusFail	onay 118	ac177abce80c
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.reforge	onay 118	9ed0f7d5aefd
-CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.empty	onay 118	6d315fb892f7
+CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.log.empty	onay 118	291f07a47e61
 CryptoHighway/Localization/tr.lproj/SKLfk.strings	lfk.sheet.reforges	onay 118	a861b11ee687

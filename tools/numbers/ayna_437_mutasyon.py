@@ -47,7 +47,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
     ("M14 ⓘ TR alanı eski bayta döner (onay 94-S DÜZELT)", "CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json",
      "reforge işlemlerine", "reforge'una", "D1"),
     ("M15 ors kapalı sözü eski bayta döner", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
-     '"Klavye reforge işlemi bu hesapta', '"Klavye reforge\'u bu hesapta', "D1"),
+     '"Klavye Reforge işlemi bu hesapta', '"Klavye reforge\'u bu hesapta', "D1"),
     ("M17 TR pazar sözü yeniden yazılır", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
      '"Pazarda yalnız Standard +0', '"Pazarda sadece Standard +0', "P1"),
     ("M18 seviyeli kural +0'ı da kapsar", "CryptoHighway/Model/UserItem.swift",

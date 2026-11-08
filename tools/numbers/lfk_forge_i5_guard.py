@@ -102,7 +102,7 @@ TR_AD = "CryptoHighway/Localization/tr.lproj/SKLfk.strings"
 # Blok 469'un yeni SKLfk anahtarları → TR baytının sha256[:12] çivisi (onay 118 ile onaylı; 30 ONAY / 0 DÜZELT).
 SHA_TR: dict[str, str] = {
     "lfk.forge.reforge.value": "a3f1a57b7a8e",
-    "lfk.forge.dice": "4756941a877e",
+    "lfk.forge.dice": "946fd43c2847",  # harf: onay 254 (X68, KARAR 121 c); onay 118 baytı 4756941a877e
     "lfk.forge.result.plusOk": "d57b66742c53",
     "lfk.forge.result.plusFailBody": "1fa8274a62c5",
     "lfk.forge.result.reforged": "7183c8e5eb45",
@@ -114,7 +114,7 @@ SHA_TR: dict[str, str] = {
     "lfk.log.plusOk": "1eac91ac41f3",
     "lfk.log.plusFail": "ac177abce80c",
     "lfk.log.reforge": "9ed0f7d5aefd",
-    "lfk.log.empty": "6d315fb892f7",
+    "lfk.log.empty": "291f07a47e61",  # harf: onay 254 (X68, KARAR 121 c); onay 118 baytı 6d315fb892f7
     "lfk.sheet.reforges": "a861b11ee687",
 }
 YENI = tuple(SHA_TR)

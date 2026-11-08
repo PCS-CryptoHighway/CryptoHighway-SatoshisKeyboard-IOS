@@ -139,7 +139,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     (L, "subs.premium.desc"): "Tam taban set, reforge edilmiş ve teslim. Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün.",
     (L, "ach.forge_first.desc"): "Herhangi bir eşyayı ilk kez reforge et.",
     (L, "forge.err.sacSameStack"): "Reforge ettiğin yığının kendisini feda edemezsin.",
-    (L, "forge.err.copyScope"): "Copy Scroll yalnızca Standard reforge'da çalışır (+0 ile +9 arası).",
+    (L, "forge.err.copyScope"): "Copy Scroll yalnızca Standard Reforge'da çalışır (+0 ile +9 arası).",  # harf: onay 254 (X68, KARAR 121 c)
     (L, "forge.err.quantity"): "Reforge için eşya adedi yetersiz.",
     (L, "forge.err.notRefinable"): "Bu eşya reforge edilemez.",
     (L, "menu.row.quantumReforge"): "Quantum Reforge",
@@ -152,7 +152,7 @@ DEGISEN_TR: dict[tuple[str, str], str] = {
     ("Kanit.strings", "kanit.shelf.forge"): "REFORGE İZİ",
     ("Kanit.strings", "kanit.gate.forge"): "QUANTUM REFORGE'U AÇ",
     ("Kanit.strings", "kanit.a11y.gate.forge"): "Quantum Reforge'u açar",
-    ("SKLfk.strings", "lfk.forge.closed"): "+ ve reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır",
+    ("SKLfk.strings", "lfk.forge.closed"): "+ ve Reforge, Quantum Reforge'un doğrulanabilir zarıyla açılır",  # harf: onay 254 (X68, KARAR 121 c)
     ("SKUyanis.strings", "uyanis.kimlik.ai"): "Paragon vuruş için ödünçtü. Kalıcı olsun istiyorsan kendininkini reforge et.",
     # (iii) slot → yuva
     (L, "market.err.keyboardBody"): "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın.",
