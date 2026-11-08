@@ -97,7 +97,8 @@ def kablo_karne(yasa: dict[str, list[str]], karne: str) -> None:
         yasa["K"].append("SKKalipKarnesi `case \"P16\"` SKP16Karnesi'ni bağlamıyla çizmiyor")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P16"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P16 taşımıyor (karne bölümü çizilmez)")
-    if "ders?.kart.kalip == .itki }" not in ka.split("private var rejim: Bool", 1)[-1].split("\n", 1)[0]:
+    # I-P18b: P18 `akis` bayrağa itki'den sonra eklendi — itki tek satırda kalır, sonda olması gerekmez.
+    if not __import__("re").search(r"ders\?\.kart\.kalip == \.itki( \}| \|\|)", ka.split("private var rejim: Bool", 1)[-1].split("\n", 1)[0]):
         yasa["K"].append("SKKarne parasız bayrağı `itki`yi taşımıyor (VIRTUAL $ · brüt/ücret/net P16'da çizilir)")
     if 'sefer.turlar.compactMap { $0.kalip == .itki && $0.durum == .void ? $0.sonuc?["void"]?.metinDegeri : nil }' not in ka:
         yasa["K"].append("SKKarne P16 VOID sebeplerini turların `sonuc.void`undan okumuyor")

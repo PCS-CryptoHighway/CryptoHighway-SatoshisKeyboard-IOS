@@ -302,7 +302,6 @@ ISKELET_KALIPLAR = {
     "SKKalipIkili.swift": "I-P10a",
     "SKKalipSikisma.swift": "I-P15a",
     "SKKalipKabulRet.swift": "I-P17a",
-    "SKKalipAkis.swift": "I-P18a",
 }
 # R4 dışı — dolmuş kalıbın KALICI ders kapısı (iskelet yer tutucu değil; biçimi T7c çiviler).
 KAPI_ISKELETI = {
@@ -406,6 +405,9 @@ DTO_ESLEMESI = {
     (S_SEMA, "AkisGorunurDurumSemasi"): "SKTrainAkisGorunurDurumu",
     (S_SEMA, "AkisOnizlemeDtoSemasi"): "SKTrainAkisOnizlemeDTO",
     (S_SEMA, "AkisKarnesiSemasi"): "SKTrainAkisKarnesi",
+    # S-P18-2 (e55c7669, P17 emsali): karne = tur + ders + puan; ortak çekirdek `akisKarneCekirdegi` yayılımı açılır
+    (S_SEMA, "AkisTurKarnesiSemasi"): "SKTrainAkisKarnesi.Tur",
+    (S_SEMA, "AkisDersKarnesiSemasi"): "SKTrainAkisKarnesi.Ders",
     (S_SEMA, "akisSecimSatiri"): "SKTrainAkisKarnesi.SecimSatiri",
     (S_SEMA, "akisOkumaSayisi"): "SKTrainAkisKarnesi.OkumaSayisi",
 }
@@ -499,7 +501,16 @@ def zod_alanlari(ts: str, ad: str) -> list[str] | None:
         if not m:
             return None
     i = ts.index("{", m.end() - 1)
-    govde = dengeli(ts, i)[1:-1]
+    alanlar = zod_govde_alanlari(ts, dengeli(ts, i)[1:-1])
+    # `extend` tabanı: DersDetay = DersKarti.extend({...})
+    if m.group(0).find(".extend(") >= 0:
+        alanlar.insert(0, "@" + m.group(1))
+    return alanlar
+
+
+def zod_govde_alanlari(ts: str, govde: str) -> list[str]:
+    """Nesne gövdesinin alan adları. S-P18-2 (e55c7669): `...ad` yayılımı, `ad` düz nesne sabitiyse
+    (`const akisKarneCekirdegi = { … }`) onun alanlarına açılır; değilse `...ad` olarak kalır (eski davranış)."""
     alanlar, d, k, deger = [], 0, 0, False
     while k < len(govde):
         c = govde[k]
@@ -520,12 +531,14 @@ def zod_alanlari(ts: str, ad: str) -> list[str] | None:
                 k += mm.end()
                 continue
             if govde.startswith("...", k):
-                alanlar.append("..." + re.match(r"\.\.\.(\w+)", govde[k:]).group(1))
+                yad = re.match(r"\.\.\.(\w+)", govde[k:]).group(1)
+                ym = re.search(r"(?:export )?const " + yad + r"\s*=\s*\{", ts)
+                if ym:
+                    alanlar.extend(zod_govde_alanlari(ts, dengeli(ts, ts.index("{", ym.end() - 1))[1:-1]))
+                else:
+                    alanlar.append("..." + yad)
                 deger = True
         k += 1
-    # `extend` tabanı: DersDetay = DersKarti.extend({...})
-    if m.group(0).find(".extend(") >= 0:
-        alanlar.insert(0, "@" + m.group(1))
     return alanlar
 
 
@@ -1098,10 +1111,11 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ("P18IzlemeSatiriSemasi", r"\bmumlar\s*:\s*z\s*\.array\(\s*z\s*\.object\(\s*\{", "mumlar[]", "SKTrainP18IzlemeSatiri.Mum", 5),
             ("AkisEtkinKartSemasi", r"\bdeneme\s*:\s*z\s*\.object\(\s*\{", "deneme", "SKTrainAkisEtkinKart.Deneme", 2),
             ("AkisGorunurDurumSemasi", r"\bson\s*:\s*z\s*\.object\(\s*\{", "son[akis]", "SKTrainAkisGorunurDurumu.Son", 5),
-            ("AkisKarnesiSemasi", r"\btembel\s*:\s*z\s*\.object\(\s*\{", "tembel[akis]", "SKTrainAkisKarnesi.Tembel", 2),
-            ("AkisKarnesiSemasi", r"\bsecim\s*:\s*z\s*\.object\(\s*\{", "secim[akis]", "SKTrainAkisKarnesi.Secim", 4),
-            ("AkisKarnesiSemasi", r"\bvoid\s*:\s*z\s*\.object\(\s*\{", "void[akis]", "SKTrainAkisKarnesi.VoidSatiri", 3)):
-        m_ust = re.search(r"export const " + ust + r"\s*=\s*z\s*\.object\(\s*\{", sema_ts)
+            ("akisKarneCekirdegi", r"\btembel\s*:\s*z\s*\.object\(\s*\{", "tembel[akis]", "SKTrainAkisKarnesi.Tembel", 2),
+            ("akisKarneCekirdegi", r"\bsecim\s*:\s*z\s*\.object\(\s*\{", "secim[akis]", "SKTrainAkisKarnesi.Secim", 4),
+            ("akisKarneCekirdegi", r"\bvoid\s*:\s*z\s*\.object\(\s*\{", "void[akis]", "SKTrainAkisKarnesi.VoidSatiri", 3)):
+        # S-P18-2 (e55c7669): ortak çekirdek düz nesne sabiti de üst olabilir (`const akisKarneCekirdegi = { … }`).
+        m_ust = re.search(r"(?:export )?const " + ust + r"\s*=\s*(?:z\s*\.object\(\s*)?\{", sema_ts)
         m_ic = re.compile(yol).search(sema_ts, m_ust.end()) if m_ust else None
         if not m_ic:
             h.append(f"T9 VAKUM: Server `{ust}.{ic}` iç nesnesi okunamadı")

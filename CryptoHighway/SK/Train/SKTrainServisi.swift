@@ -66,6 +66,10 @@ enum SKTrainHatasi: Error, Equatable {
     /// 409 `PENCERE_ESKI` (S-P10-1): kilit gövdesinin `pencereMs`i bugünün penceresi değil (gün döndü ya da ömrü geçti);
     /// kilit kabul edilmedi, önizleme tazelenir (ara hâl 6). Ağ hatası DEĞİL.
     case pencereEski
+    /// 409 `PENCERE_KULLANILDI` (S-P18-2): bu seferde W'nin kartı zaten var (VOID / SEÇİLMEDİ biten de). Ağ hatası DEĞİL.
+    case pencereKullanildi
+    /// 409 `KART_ACIK` (S-P18-2, pilot `busy`): aynı anda tek etkin kart (PENCERE · KAYIT · CAGRI). Ağ hatası DEĞİL.
+    case kartAcik
     /// 409 `LESSON_NOT_READY` — ders yayında ama oynanamaz.
     case hazirDegil
     /// Kodlu 404 — ders · sefer · tur yok (başkasının seferi de); `PREVIEW_NOT_FOUND` (ders önizleme vermiyor).
@@ -110,6 +114,8 @@ enum SKTrainHatasi: Error, Equatable {
             return ayrinti(mesaj, "neden").flatMap(SKTrainIkiliReddi.init(rawValue:)).map { .ikiliReddi(neden: $0) } ?? .gecersizKarar
         case (409, "BOX_CHANGED"): return .kutuDegisti(neden: ayrinti(mesaj, "neden").flatMap(SKTrainKutuDegistiNedeni.init(rawValue:)))
         case (409, "PENCERE_ESKI"): return .pencereEski
+        case (409, "PENCERE_KULLANILDI"): return .pencereKullanildi
+        case (409, "KART_ACIK"): return .kartAcik
         case (409, "LESSON_NOT_READY"): return .hazirDegil
         case (404, "LESSON_NOT_FOUND"), (404, "CAMPAIGN_NOT_FOUND"), (404, "ROUND_NOT_FOUND"),
              (404, "PREVIEW_NOT_FOUND"): return .bulunamadi
@@ -151,6 +157,8 @@ enum SKTrainHatasi: Error, Equatable {
         // LISTE_DISI · ADIM: istemcinin kurduğu gövdede doğmaz (sözleşme probu) → genel 400 satırı.
         case .ikiliReddi(.LISTE_DISI), .ikiliReddi(.ADIM): return SKTrainHatasi.gecersizKarar.metinAnahtari
         case .pencereEski: return ("sk.train.hata.PENCERE_ESKI", "A new day's window is ready. Check the chart and lock again.")
+        case .pencereKullanildi: return ("sk.train.hata.PENCERE_KULLANILDI", "This window already has a card.")
+        case .kartAcik: return ("sk.train.hata.KART_ACIK", "A card is already open.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
         case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.

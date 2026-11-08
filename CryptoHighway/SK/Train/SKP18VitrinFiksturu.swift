@@ -1,0 +1,3358 @@
+//
+//  SKP18VitrinFiksturu.swift — I-P18b vitrin fikstürü (YALNIZ DEBUG). ÜRETİLİR: `tools/numbers/sk_p18_vitrin_uret.py`
+//  (`sk_p18_vitrin_fikstur.json` bayt bayt; Server şemalarıyla `sk_p18_vitrin_zod.ts` doğrular).
+//
+
+#if DEBUG
+enum SKP18VitrinFiksturu {
+    static let json = #"""
+{
+ "_not": "I-P18b vitrin (YALNIZ DEBUG `-sk_p18_vitrin`): sk_p18_vitrin_uret.py üretir; ders detayı Server p18.json'dan; sk_p18_vitrin_zod.ts Server DersDetayDtoSemasi + SeferDtoSemasi + AkisGorunurDurumSemasi ile doğrular. Zaman T0 1762470000000 tabanında; vitrin şimdiki pencereye kaydırır.",
+ "T0": 1762470000000,
+ "dersler": {
+  "en": {
+   "id": "P18",
+   "baslik": "Delta reading",
+   "vaat": "Did the push move price? Read the window.",
+   "kalip": "akis",
+   "tur": "ALGI",
+   "yol": null,
+   "sure": null,
+   "yayma": null,
+   "turSuresi": null,
+   "bitis": null,
+   "okuma": null,
+   "bolge": null,
+   "tahmin": null,
+   "mumSecimi": null,
+   "adim": null,
+   "itki": null,
+   "akis": {
+    "sayi": 6,
+    "sembolSayisi": 3,
+    "aralik": "15m"
+   },
+   "aynaYeri": null,
+   "akisKapsam": null,
+   "kaynakIzleri": [
+    "AT5HM347",
+    "EPCXWBM7",
+    "FKFSJ7D8",
+    "MAVJMJWV",
+    "SZDYJYT2"
+   ],
+   "oyuncuDurumu": "devam",
+   "kosul": null,
+   "sunucuAcar": false,
+   "yeniSeferAcilis": null,
+   "nasilCalisir": [
+    "Market: live BTC, ETH and SOL spot from Binance.",
+    "One window = one closed 15-minute candle.",
+    "Delta: volume bought minus volume sold.",
+    "Bought = buyer crossed the spread; sold = seller.",
+    "The strip adds delta minute by minute from 0.",
+    "Push: delta is at least 10% of the volume.",
+    "Price: close minus open, in range units.",
+    "Unit: Wilder ATR(14) from the last 100 candles.",
+    "Under 0.3 units, price is flat.",
+    "HARMONY: push and price go the same way.",
+    "ABSORPTION: a push, but price stays flat.",
+    "DIVERGENCE: price goes against the push.",
+    "BALANCE: no push, whatever price does.",
+    "Flat delta with price moving is still BALANCE.",
+    "The card opens by itself while you watch.",
+    "One card per window, one card at a time.",
+    "Call: 60 seconds once the record is in.",
+    "Bands show before you lock; numbers after.",
+    "No choice in time: NOT CHOSEN, not counted.",
+    "No exchange record in 5 minutes: VOID, no score.",
+    "No live data when time runs out: VOID.",
+    "A round is 6 counted windows.",
+    "Lazy pick: the round's most common reading.",
+    "Beat its hits and you win the round.",
+    "No order, no fill, no fee: you only read.",
+    "No connection: OFFLINE, and no card opens."
+   ],
+   "sonucCumleleri": {
+    "isabet": "You read {{hits}} of {{n}} windows right.",
+    "tembel": "Picking {{read}} every time would hit {{lazy}}.",
+    "tembelGecti": "You beat the lazy pick.",
+    "tembelEsit": "Level with the lazy pick: not a win.",
+    "tembelAlti": "Below the lazy pick.",
+    "dagilim": "You picked {{picked}}; the market did {{market}}.",
+    "turBitmedi": "The sentence comes after {{round}} calls."
+   },
+   "sabitler": {
+    "IV": {
+     "deger": "15m",
+     "kaynakIzi": "MAVJMJWV"
+    },
+    "WIN_MS": {
+     "deger": 900000,
+     "kaynakIzi": "MAVJMJWV"
+    },
+    "IV1": {
+     "deger": "1m",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "ATR_N": {
+     "deger": 14,
+     "kaynakIzi": "AT5HM347"
+    },
+    "ATR_LOOK": {
+     "deger": 100,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "D_FLAT": {
+     "deger": 0.1,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "P_FLAT": {
+     "deger": 0.3,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "CALL_S": {
+     "deger": 60,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "ROUND": {
+     "deger": 6,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "DUE_MS": {
+     "deger": 10000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TRY_MAX": {
+     "deger": 10,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "RETRY_MS": {
+     "deger": 30000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TRY_MS": {
+     "deger": 300000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "SYMS": {
+     "deger": "BTCUSDT,ETHUSDT,SOLUSDT",
+     "kaynakIzi": "FKFSJ7D8"
+    },
+    "READS": {
+     "deger": "H,A,D,B",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TEMBEL_SIRASI": {
+     "deger": "H,A,D,B",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "PIYASA_PENCERESI": {
+     "deger": 672,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "IDLE_BELL_MS": {
+     "deger": 604800000,
+     "kaynakIzi": "SZDYJYT2"
+    },
+    "IDLE_CLOSE_MS": {
+     "deger": 1209600000,
+     "kaynakIzi": "SZDYJYT2"
+    }
+   }
+  },
+  "tr": {
+   "id": "P18",
+   "baslik": "Fark okuma",
+   "vaat": "İtiş fiyatı taşıdı mı? Pencereyi oku.",
+   "kalip": "akis",
+   "tur": "ALGI",
+   "yol": null,
+   "sure": null,
+   "yayma": null,
+   "turSuresi": null,
+   "bitis": null,
+   "okuma": null,
+   "bolge": null,
+   "tahmin": null,
+   "mumSecimi": null,
+   "adim": null,
+   "itki": null,
+   "akis": {
+    "sayi": 6,
+    "sembolSayisi": 3,
+    "aralik": "15m"
+   },
+   "aynaYeri": null,
+   "akisKapsam": null,
+   "kaynakIzleri": [
+    "AT5HM347",
+    "EPCXWBM7",
+    "FKFSJ7D8",
+    "MAVJMJWV",
+    "SZDYJYT2"
+   ],
+   "oyuncuDurumu": "devam",
+   "kosul": null,
+   "sunucuAcar": false,
+   "yeniSeferAcilis": null,
+   "nasilCalisir": [
+    "Piyasa: Binance'ten canlı spot BTC, ETH ve SOL.",
+    "Bir pencere = kapanmış bir 15 dakikalık mum.",
+    "Fark: alınan hacim eksi satılan hacim.",
+    "Alınan = makası alıcı geçti; satılan = satıcı.",
+    "Şerit farkı dakika dakika, 0'dan toplar.",
+    "İtiş: fark, hacmin en az %10'u kadardır.",
+    "Fiyat: kapanış eksi açılış, aralık birimiyle.",
+    "Birim: son 100 mumdan Wilder ATR(14).",
+    "0,3 birimin altında fiyat yataydır.",
+    "UYUM: itiş ve fiyat aynı yöne gider.",
+    "EMİLİM: itiş var, fiyat yatay kalır.",
+    "AYRIŞMA: fiyat itişin tersine gider.",
+    "DENGE: itiş yok, fiyat ne yaparsa yapsın.",
+    "İtiş yokken fiyat gitse de okuma DENGE'dir.",
+    "Kart, sen izlerken kendiliğinden açılır.",
+    "Pencere başına bir kart, aynı anda tek kart.",
+    "Çağrı: kayıt gelince 60 saniye.",
+    "Bantlar kilitten önce, sayılar sonra açılır.",
+    "Süresinde seçim yoksa: SEÇİLMEDİ, sayılmaz.",
+    "5 dakikada borsa kaydı yoksa: VOID, puan yok.",
+    "Süre bitince canlı veri yoksa: VOID.",
+    "Bir tur 6 sayılan penceredir.",
+    "Tembel seçim: turun en sık okuması.",
+    "İsabetin onunkini geçerse turu kazanırsın.",
+    "Emir yok, dolum yok, ücret yok: yalnız okursun.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, kart açılmaz."
+   ],
+   "sonucCumleleri": {
+    "isabet": "{{n}} pencerenin {{hits}} tanesini doğru okudun.",
+    "tembel": "Her seferinde {{read}} seçmek {{lazy}} tutturdu.",
+    "tembelGecti": "Tembel seçimi geçtin.",
+    "tembelEsit": "Tembel seçimle eşitsin: kazanç değil.",
+    "tembelAlti": "Tembel seçimin altındasın.",
+    "dagilim": "Seçimin {{picked}}; piyasa {{market}} yaptı.",
+    "turBitmedi": "Cümle {{round}} çağrıdan sonra gelir."
+   },
+   "sabitler": {
+    "IV": {
+     "deger": "15m",
+     "kaynakIzi": "MAVJMJWV"
+    },
+    "WIN_MS": {
+     "deger": 900000,
+     "kaynakIzi": "MAVJMJWV"
+    },
+    "IV1": {
+     "deger": "1m",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "ATR_N": {
+     "deger": 14,
+     "kaynakIzi": "AT5HM347"
+    },
+    "ATR_LOOK": {
+     "deger": 100,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "D_FLAT": {
+     "deger": 0.1,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "P_FLAT": {
+     "deger": 0.3,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "CALL_S": {
+     "deger": 60,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "ROUND": {
+     "deger": 6,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "DUE_MS": {
+     "deger": 10000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TRY_MAX": {
+     "deger": 10,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "RETRY_MS": {
+     "deger": 30000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TRY_MS": {
+     "deger": 300000,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "SYMS": {
+     "deger": "BTCUSDT,ETHUSDT,SOLUSDT",
+     "kaynakIzi": "FKFSJ7D8"
+    },
+    "READS": {
+     "deger": "H,A,D,B",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "TEMBEL_SIRASI": {
+     "deger": "H,A,D,B",
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "PIYASA_PENCERESI": {
+     "deger": 672,
+     "kaynakIzi": "EPCXWBM7"
+    },
+    "IDLE_BELL_MS": {
+     "deger": 604800000,
+     "kaynakIzi": "SZDYJYT2"
+    },
+    "IDLE_CLOSE_MS": {
+     "deger": 1209600000,
+     "kaynakIzi": "SZDYJYT2"
+    }
+   }
+  }
+ },
+ "seferler": {
+  "pencere": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": {
+       "sym": "BTCUSDT",
+       "W": 1762470000000,
+       "durum": "PENCERE",
+       "sonKararMs": null,
+       "bant": null,
+       "seri": [
+        {
+         "dakikaMs": 1762470000000,
+         "birikimli": 0
+        },
+        {
+         "dakikaMs": 1762470060000,
+         "birikimli": 12.4
+        },
+        {
+         "dakikaMs": 1762470120000,
+         "birikimli": 30.1
+        },
+        {
+         "dakikaMs": 1762470180000,
+         "birikimli": 41.8
+        },
+        {
+         "dakikaMs": 1762470240000,
+         "birikimli": 38.2
+        },
+        {
+         "dakikaMs": 1762470300000,
+         "birikimli": 55.0
+        },
+        {
+         "dakikaMs": 1762470360000,
+         "birikimli": 71.3
+        }
+       ],
+       "deneme": null
+      },
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762470000000,
+        "sym": "BTCUSDT",
+        "durum": "PENCERE",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "kayit": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": {
+       "sym": "SOLUSDT",
+       "W": 1762469100000,
+       "durum": "KAYIT",
+       "sonKararMs": null,
+       "bant": null,
+       "seri": [
+        {
+         "dakikaMs": 1762469100000,
+         "birikimli": 0
+        },
+        {
+         "dakikaMs": 1762469160000,
+         "birikimli": 210.0
+        },
+        {
+         "dakikaMs": 1762469220000,
+         "birikimli": 180.5
+        },
+        {
+         "dakikaMs": 1762469280000,
+         "birikimli": null
+        },
+        {
+         "dakikaMs": 1762469340000,
+         "birikimli": null
+        },
+        {
+         "dakikaMs": 1762469400000,
+         "birikimli": 320.4
+        },
+        {
+         "dakikaMs": 1762469460000,
+         "birikimli": 410.2
+        },
+        {
+         "dakikaMs": 1762469520000,
+         "birikimli": 380.0
+        },
+        {
+         "dakikaMs": 1762469580000,
+         "birikimli": 455.1
+        },
+        {
+         "dakikaMs": 1762469640000,
+         "birikimli": 490.7
+        },
+        {
+         "dakikaMs": 1762469700000,
+         "birikimli": 520.3
+        },
+        {
+         "dakikaMs": 1762469760000,
+         "birikimli": 515.8
+        },
+        {
+         "dakikaMs": 1762469820000,
+         "birikimli": 560.4
+        },
+        {
+         "dakikaMs": 1762469880000,
+         "birikimli": 590.2
+        },
+        {
+         "dakikaMs": 1762469940000,
+         "birikimli": 610.0
+        }
+       ],
+       "deneme": {
+        "n": 3,
+        "tavan": 10
+       }
+      },
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "SOLUSDT",
+        "durum": "KAYIT",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "cagri": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": {
+       "sym": "BTCUSDT",
+       "W": 1762469100000,
+       "durum": "CAGRI",
+       "sonKararMs": 1762470015000,
+       "bant": {
+        "fiyatAlt": 98050.4,
+        "fiyatUst": 98297.9,
+        "farkAlt": -61.3,
+        "farkUst": 61.3
+       },
+       "seri": [
+        {
+         "dakikaMs": 1762469100000,
+         "birikimli": 0
+        },
+        {
+         "dakikaMs": 1762469160000,
+         "birikimli": 12.4
+        },
+        {
+         "dakikaMs": 1762469220000,
+         "birikimli": 30.1
+        },
+        {
+         "dakikaMs": 1762469280000,
+         "birikimli": 41.8
+        },
+        {
+         "dakikaMs": 1762469340000,
+         "birikimli": 38.2
+        },
+        {
+         "dakikaMs": 1762469400000,
+         "birikimli": 55.0
+        },
+        {
+         "dakikaMs": 1762469460000,
+         "birikimli": 71.3
+        },
+        {
+         "dakikaMs": 1762469520000,
+         "birikimli": 69.9
+        },
+        {
+         "dakikaMs": 1762469580000,
+         "birikimli": 84.6
+        },
+        {
+         "dakikaMs": 1762469640000,
+         "birikimli": 97.2
+        },
+        {
+         "dakikaMs": 1762469700000,
+         "birikimli": 104.5
+        },
+        {
+         "dakikaMs": 1762469760000,
+         "birikimli": 118.0
+        },
+        {
+         "dakikaMs": 1762469820000,
+         "birikimli": 126.7
+        },
+        {
+         "dakikaMs": 1762469880000,
+         "birikimli": 131.2
+        },
+        {
+         "dakikaMs": 1762469940000,
+         "birikimli": 140.9
+        }
+       ],
+       "deneme": null
+      },
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "BTCUSDT",
+        "durum": "CAGRI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "kilitli": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": null,
+      "son": {
+       "W": 1762469100000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.194,
+        "pX": 0.61,
+        "alinan": 520.4,
+        "satilan": 351.3,
+        "atr": 412.75,
+        "okuma": "H"
+       },
+       "isabet": true
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "H",
+        "secim": "H",
+        "isabet": true,
+        "voidNeden": null
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "bitti": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": null,
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "ETHUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "offline"
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "cevrimdisi": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": {
+       "sym": "BTCUSDT",
+       "W": 1762470000000,
+       "durum": "PENCERE",
+       "sonKararMs": null,
+       "bant": null,
+       "seri": [
+        {
+         "dakikaMs": 1762470000000,
+         "birikimli": 0
+        },
+        {
+         "dakikaMs": 1762470060000,
+         "birikimli": 12.4
+        },
+        {
+         "dakikaMs": 1762470120000,
+         "birikimli": 30.1
+        },
+        {
+         "dakikaMs": 1762470180000,
+         "birikimli": 41.8
+        },
+        {
+         "dakikaMs": 1762470240000,
+         "birikimli": 38.2
+        },
+        {
+         "dakikaMs": 1762470300000,
+         "birikimli": 55.0
+        },
+        {
+         "dakikaMs": 1762470360000,
+         "birikimli": 71.3
+        }
+       ],
+       "deneme": null
+      },
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762470000000,
+        "sym": "BTCUSDT",
+        "durum": "PENCERE",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "karne-ara": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "ACIK",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 0,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": null,
+   "karne": null,
+   "araKarne": {
+    "tur": {
+     "sayilan": 2,
+     "isabet": 1,
+     "tembel": {
+      "okuma": "A",
+      "isabet": 1
+     },
+     "kazandi": null,
+     "secim": {
+      "H": {
+       "n": 1,
+       "isabet": 1
+      },
+      "A": {
+       "n": 0,
+       "isabet": 0
+      },
+      "D": {
+       "n": 1,
+       "isabet": 0
+      },
+      "B": {
+       "n": 0,
+       "isabet": 0
+      }
+     },
+     "piyasa": {
+      "H": 0,
+      "A": 1,
+      "D": 1,
+      "B": 0
+     },
+     "secilmedi": 1,
+     "void": {
+      "n": 1,
+      "nodata": 1,
+      "offline": 0
+     },
+     "cumle": [
+      {
+       "anahtar": "turBitmedi",
+       "degerler": {
+        "round": {
+         "tur": "sayi",
+         "deger": 6,
+         "ondalik": 0
+        }
+       }
+      }
+     ],
+     "puan": null
+    },
+    "ders": {
+     "sayilan": 9,
+     "isabet": 5,
+     "tembel": {
+      "okuma": "A",
+      "isabet": 4
+     },
+     "kazandi": true,
+     "secim": {
+      "H": {
+       "n": 3,
+       "isabet": 2
+      },
+      "A": {
+       "n": 4,
+       "isabet": 2
+      },
+      "D": {
+       "n": 2,
+       "isabet": 1
+      },
+      "B": {
+       "n": 0,
+       "isabet": 0
+      }
+     },
+     "piyasa": {
+      "H": 2,
+      "A": 4,
+      "D": 3,
+      "B": 0
+     },
+     "secilmedi": 2,
+     "void": {
+      "n": 2,
+      "nodata": 1,
+      "offline": 1
+     },
+     "cumle": [
+      {
+       "anahtar": "isabet",
+       "degerler": {
+        "hits": {
+         "tur": "sayi",
+         "deger": 5,
+         "ondalik": 0
+        },
+        "n": {
+         "tur": "sayi",
+         "deger": 9,
+         "ondalik": 0
+        }
+       }
+      },
+      {
+       "anahtar": "tembel",
+       "degerler": {
+        "read": {
+         "tur": "metin",
+         "deger": "A",
+         "ondalik": 0
+        },
+        "lazy": {
+         "tur": "sayi",
+         "deger": 4,
+         "ondalik": 0
+        }
+       }
+      },
+      {
+       "anahtar": "tembelGecti",
+       "degerler": {}
+      },
+      {
+       "anahtar": "dagilim",
+       "degerler": {
+        "picked": {
+         "tur": "metin",
+         "deger": "3/4/2/0",
+         "ondalik": 0
+        },
+        "market": {
+         "tur": "metin",
+         "deger": "2/4/3/0",
+         "ondalik": 0
+        }
+       }
+      }
+     ],
+     "puan": null,
+     "sefer": 2
+    },
+    "puan": null
+   },
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "ACIK",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": null,
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "ETHUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "offline"
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  },
+  "karne-suresi": {
+   "id": "vitrin-sefer",
+   "dersId": "P18",
+   "durum": "SURESI_DOLDU",
+   "baslangicP1x": 0,
+   "bakiyeP1x": 0,
+   "hedefTur": 1,
+   "bitenTur": 1,
+   "acildi": "2026-11-06T20:00:00.000Z",
+   "bitti": "2026-11-20T20:00:00.000Z",
+   "karne": {
+    "tur": {
+     "sayilan": 2,
+     "isabet": 1,
+     "tembel": {
+      "okuma": "A",
+      "isabet": 1
+     },
+     "kazandi": null,
+     "secim": {
+      "H": {
+       "n": 1,
+       "isabet": 1
+      },
+      "A": {
+       "n": 0,
+       "isabet": 0
+      },
+      "D": {
+       "n": 1,
+       "isabet": 0
+      },
+      "B": {
+       "n": 0,
+       "isabet": 0
+      }
+     },
+     "piyasa": {
+      "H": 0,
+      "A": 1,
+      "D": 1,
+      "B": 0
+     },
+     "secilmedi": 1,
+     "void": {
+      "n": 2,
+      "nodata": 1,
+      "offline": 1
+     },
+     "cumle": null,
+     "puan": null,
+     "rozet": "SURESI_DOLDU",
+     "sureSatiri": {
+      "anahtar": "train:p18.sure.kapandi",
+      "degerler": {
+       "p1": {
+        "tur": "sayi",
+        "deger": 2,
+        "ondalik": 0
+       },
+       "p2": {
+        "tur": "sayi",
+        "deger": 14,
+        "ondalik": 0
+       }
+      }
+     }
+    },
+    "ders": {
+     "sayilan": 9,
+     "isabet": 5,
+     "tembel": {
+      "okuma": "A",
+      "isabet": 4
+     },
+     "kazandi": true,
+     "secim": {
+      "H": {
+       "n": 3,
+       "isabet": 2
+      },
+      "A": {
+       "n": 4,
+       "isabet": 2
+      },
+      "D": {
+       "n": 2,
+       "isabet": 1
+      },
+      "B": {
+       "n": 0,
+       "isabet": 0
+      }
+     },
+     "piyasa": {
+      "H": 2,
+      "A": 4,
+      "D": 3,
+      "B": 0
+     },
+     "secilmedi": 2,
+     "void": {
+      "n": 2,
+      "nodata": 1,
+      "offline": 1
+     },
+     "cumle": [
+      {
+       "anahtar": "isabet",
+       "degerler": {
+        "hits": {
+         "tur": "sayi",
+         "deger": 5,
+         "ondalik": 0
+        },
+        "n": {
+         "tur": "sayi",
+         "deger": 9,
+         "ondalik": 0
+        }
+       }
+      },
+      {
+       "anahtar": "tembel",
+       "degerler": {
+        "read": {
+         "tur": "metin",
+         "deger": "A",
+         "ondalik": 0
+        },
+        "lazy": {
+         "tur": "sayi",
+         "deger": 4,
+         "ondalik": 0
+        }
+       }
+      },
+      {
+       "anahtar": "tembelGecti",
+       "degerler": {}
+      },
+      {
+       "anahtar": "dagilim",
+       "degerler": {
+        "picked": {
+         "tur": "metin",
+         "deger": "3/4/2/0",
+         "ondalik": 0
+        },
+        "market": {
+         "tur": "metin",
+         "deger": "2/4/3/0",
+         "ondalik": 0
+        }
+       }
+      }
+     ],
+     "puan": null,
+     "sefer": 2
+    },
+    "puan": null
+   },
+   "araKarne": null,
+   "siradakiTur": null,
+   "p05Olcer": null,
+   "p03Izleme": null,
+   "p15Izleme": null,
+   "p16Izleme": null,
+   "p18Izleme": [
+    {
+     "sembol": "BTCUSDT",
+     "atr": 412.75,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 12.4
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 30.1
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": 41.8
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": 38.2
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 55.0
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 71.3
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 69.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 84.6
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 97.2
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 104.5
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 118.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 126.7
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 131.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 140.9
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "ETHUSDT",
+     "atr": 21.4,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": -40.2
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": -88.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": -120.4
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": -95.1
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": -130.7
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": -160.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": -149.9
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": -170.0
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": -188.3
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": -201.4
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": -199.0
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": -215.6
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": -230.1
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": -228.4
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    },
+    {
+     "sembol": "SOLUSDT",
+     "atr": 1.92,
+     "mumlar": [],
+     "serit": [
+      {
+       "dakikaMs": 1762469100000,
+       "birikimli": 0
+      },
+      {
+       "dakikaMs": 1762469160000,
+       "birikimli": 210.0
+      },
+      {
+       "dakikaMs": 1762469220000,
+       "birikimli": 180.5
+      },
+      {
+       "dakikaMs": 1762469280000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469340000,
+       "birikimli": null
+      },
+      {
+       "dakikaMs": 1762469400000,
+       "birikimli": 320.4
+      },
+      {
+       "dakikaMs": 1762469460000,
+       "birikimli": 410.2
+      },
+      {
+       "dakikaMs": 1762469520000,
+       "birikimli": 380.0
+      },
+      {
+       "dakikaMs": 1762469580000,
+       "birikimli": 455.1
+      },
+      {
+       "dakikaMs": 1762469640000,
+       "birikimli": 490.7
+      },
+      {
+       "dakikaMs": 1762469700000,
+       "birikimli": 520.3
+      },
+      {
+       "dakikaMs": 1762469760000,
+       "birikimli": 515.8
+      },
+      {
+       "dakikaMs": 1762469820000,
+       "birikimli": 560.4
+      },
+      {
+       "dakikaMs": 1762469880000,
+       "birikimli": 590.2
+      },
+      {
+       "dakikaMs": 1762469940000,
+       "birikimli": 610.0
+      }
+     ],
+     "olusan": null,
+     "hukumler": []
+    }
+   ],
+   "turlar": [
+    {
+     "id": "vitrin-tur-1",
+     "sira": 1,
+     "kalip": "akis",
+     "durum": "SURESI_DOLDU",
+     "sembol": "BTCUSDT",
+     "aralik": "-",
+     "acilisMumMs": null,
+     "kapanisMumMs": null,
+     "karar": {},
+     "sonuc": null,
+     "netP1x": null,
+     "ucretP1x": 0,
+     "oyuncuKarari": true,
+     "kararAni": null,
+     "kapatan": null,
+     "sinyalId": null,
+     "olusturuldu": "2026-11-06T20:00:00.000Z",
+     "kapandi": null,
+     "dolumlar": [],
+     "gorunurDurum": {
+      "etkinKart": null,
+      "son": {
+       "W": 1762468200000,
+       "sym": "BTCUSDT",
+       "secim": "H",
+       "ol": {
+        "dX": 0.142,
+        "pX": 0.12,
+        "alinan": 412.8,
+        "satilan": 310.1,
+        "atr": 412.75,
+        "okuma": "A"
+       },
+       "isabet": false
+      },
+      "kartlar": [
+       {
+        "W": 1762465500000,
+        "sym": "ETHUSDT",
+        "durum": "KILITLI",
+        "okuma": "D",
+        "secim": "D",
+        "isabet": true,
+        "voidNeden": null
+       },
+       {
+        "W": 1762466400000,
+        "sym": "BTCUSDT",
+        "durum": "SECILMEDI",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": null
+       },
+       {
+        "W": 1762467300000,
+        "sym": "SOLUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "nodata"
+       },
+       {
+        "W": 1762468200000,
+        "sym": "BTCUSDT",
+        "durum": "KILITLI",
+        "okuma": "A",
+        "secim": "H",
+        "isabet": false,
+        "voidNeden": null
+       },
+       {
+        "W": 1762469100000,
+        "sym": "ETHUSDT",
+        "durum": "VOID",
+        "okuma": null,
+        "secim": null,
+        "isabet": null,
+        "voidNeden": "offline"
+       }
+      ],
+      "turYeri": null
+     }
+    }
+   ]
+  }
+ }
+}
+"""#
+}
+#endif

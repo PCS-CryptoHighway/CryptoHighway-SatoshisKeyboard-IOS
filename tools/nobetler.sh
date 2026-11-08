@@ -592,7 +592,8 @@ fi
 # 2026-11-07 · orkestra birleşim (I-P12a 24518e98 → X25 cherry-pick, d136273c üstü): 545 + x25_olcer_aralik_guard = 546.
 # 2026-11-07 · iOS sk-p16a-2 (orkestra 938ef051, P16-PLAN §3 I-P16a): 546 + sk_p16_itki_guard (P16 nöbet + çağrı ekranı: saf katman `SKP16Sunum` swiftc 66 iddia — Server Zod'lu T9 fikstürü; kip · sekme · bu mum ✓ · son itkiler · sayaç · alt satır · tuş rolü · kablo dört yol alt alta + haptik + 409 + tahmin kilidi sesi · sözlük EN+TR · Server ITKI_YOLLARI/görünür alanlar/VOID sebepleri · vitrin gömüsü; mutasyon sk_p16_itki_mutasyon) = 547.
 # 2026-11-08 · iOS sk-x67 (orkestra 938ef051, X67 WS replaced); 55210f03 üstünde: 548 + ws_tek_soket_x67_guard (uygulama ömrü boyunca tek soket: `sessionReplaced` kalıcı `oturumDevredildi` · connectInternal tek kapı · yalnız çıkış/elle/giriş devralır · ekran onAppear geri çalmaz · handleFailureLocked yetim soket yok · tek üretici/tek servis · devir şeridi Classic tam/kompakt + SK `SKDevirSeridi` dokunuşla devralır · ön plan devralır · katalog EN+TR; mutasyon 31/31) = 549.
-NOBET_TABANI=549
+# 2026-11-08 · iOS sk-p18b (orkestra 938ef051, S-P18-2 iOS eşi): 549 + sk_p18_akis_guard (P18 kart durum makinesi ekranı: saf kapı `SKP18Kapi` swiftc 33 iddia — 2 sn kısa ritim · kendiliğinden kart kapısı · şerit ekseni; kablo iki eylem `SKTrainAkisIstek` + `turAc` · 409 PENCERE_KULLANILDI/KART_ACIK · kendiliğinden kart sessiz · okuma kilidi `tradeOpen`; sözlük EN+TR; Server 409 + kart durumları; mutasyon sk_p18_akis_mutasyon 38/38) = 550.
+NOBET_TABANI=550
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

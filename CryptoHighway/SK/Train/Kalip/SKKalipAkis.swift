@@ -1,9 +1,29 @@
 //
 //  SKKalipAkis.swift
-//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `akis` (P18)
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · kalıp `akis` (P18 «Delta reading») — I-P18b ← Server S-P18-2
 //
-//  I-P18a-0 iskeleti (ad çifti, S-P18-0 ile aynı saat); dosyanın sahibi I-P18a dilimi.
-//  Dilim yalnız bu gövdeyi doldurur; kayıt (`SKKalipKaydi`) bu tipi adıyla zaten çağırıyor.
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Server `kalip/akis.ts` (S-P18-2) kart durum makinesi: PENCERE → KAYIT → CAGRI → KILITLI · SECILMEDI · VOID
+//  (nodata · offline). Motor turu `ACIK` tutar; kartlar `gorunurDurum.kartlar` defterinde. İki oyuncu eylemi de
+//  `POST /sefer/:id/tur` (`baglam.turAc`, `SKTrainAkisIstek`): kart aç `{islem:'kart', sym}` · seç `{islem:'sec', okuma}`.
+//
+//  ═══ KENDİLİĞİNDEN KART (pilot H:558-570 · d1 E2) ═════════════════════════
+//  Oyuncu kart açma tuşuna basmaz: ekran açık, sefer açık, etkin kart yok ve bu pencerenin kartı yokken görünüm seçili
+//  sembole kartı kendisi açar. W'yi sunucu kendi saatinden seçer. Aynı pencere bu ekranda bir kez denenir; 409
+//  `PENCERE_KULLANILDI` · `KART_ACIK` ve ağ hatası yinelenmez (sel yok), kartın altında tek soluk satır (ara hâl 12).
+//
+//  ═══ ARA HÂLLER (plan §3, on üç) ══════════════════════════════════════════
+//  (1) yükleniyor · (2) ÇEVRİMDIŞI · (3) seri yetersiz (nöbet ATR'siz) · (4) nöbet, kart yok · (5) pencere sürüyor ·
+//  (6) KAYIT BEKLENİYOR (deneme n / 10) · (7) ÇAĞRI AÇIK (dört tuş, ≤ 60 sn amber) · (8) kilitlendi, ölçü + İSABET/ISKA ·
+//  (9) SEÇİLMEDİ · (10) VOID nodata · (11) VOID offline · (12) ret · (13) sefer bitti → karne (oynatıcı).
+//
+//  ═══ HESAP YOK (§3.11 · KARAR 61 · KARAR 146) ═════════════════════════════
+//  Ölçü, okuma, isabet, deneme, bantlar sunucudan. Geri sayım `sonKararMs`ten, yalnız gösterim; tuşları yerel saat
+//  KİLİTLEMEZ — pencereyi sunucu kapatır (409 `WINDOW_CLOSED` → o kartta tuşların yerine tek satır).
+//
+//  ═══ SES (535-a) ══════════════════════════════════════════════════════════
+//  Kendiliğinden kart sessizdir (oyuncu basmadı; `SKDersOynatici.turAc` P18 kart gövdesinde basış ve kabul sesi
+//  çalmaz). Dört okuma tuşu karar tuşudur: basış oynatıcıda, kabul edilen seçim tahmin kilidi `tradeOpen` bir kez.
 //
 
 import SwiftUI
@@ -12,7 +32,379 @@ struct SKKalipAkis: SKKalipGorunumu {
     static let kalip: SKTrainKalip = .akis
     let baglam: SKKalipBaglami
 
+    @State private var mesgul = false
+    @State private var kararHatasi: SKTrainHatasi?
+    /// Kendiliğinden kartın son cevabı (ara hâl 12) — yalnız ret ve ağ satırı.
+    @State private var acmaHatasi: SKTrainHatasi?
+    /// Bu ekranda kart açılması denenmiş pencereler (istemcinin bölüştürdüğü başlar).
+    @State private var denenen: Set<Int> = []
+    /// Sunucunun 409 `WINDOW_CLOSED` dediği kartın W'si.
+    @State private var kapananW: Int?
+    /// Oyuncunun seçtiği sembol; `nil` = ilk sembol.
+    @State private var secili: String?
+    /// İstemcinin bölüştürdüğü şimdiki pencere başı (ms); pencere dönünce açma kapısı yeniden bakar.
+    @State private var pencere = 0
+
+    init(baglam: SKKalipBaglami) {
+        self.baglam = baglam
+    }
+
     var body: some View {
-        SKKalipIskeleti()
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            baslikSatiri
+            if seferAcik {
+                sembolCipleri
+            }
+            if let s = grafikSembolu {
+                SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: "1m", bantlar: fiyatBandi,
+                               dikeyler: pencereCizgisi, mumSayisi: 60)
+                SKP18FarkSeridi(noktalar: seritNoktalari(s), bant: etkin?.bant.map { ($0.farkAlt, $0.farkUst) },
+                                eksen: etkin.flatMap { SKP18Kapi.seritEkseni(W: $0.W, winMs: winMs) }, winMs: winMs,
+                                durum: etkin?.durum == .PENCERE ? AppLocale.t("sk.train.p18.doluyor", value: "FILLING") : nil)
+                if etkin == nil, seferAcik, let n = izlemeSatiri(s) {
+                    // Nöbetin oluşan dakikası: Server bugün `olusan` null verir (kapanmış-mum okuyucusu oluşan dakikayı
+                    // vermez; Y1 akış işçisi X62'ye bağlı) → «—», sessizce düşmez (`sk_p18_akis_guard` K).
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.buPencere", value: "This window"),
+                                     deger: SKP18Sunum.olusanSozu(n.olusan, dil: AppLocale.paraDili)) { EmptyView() }
+                }
+            }
+            if seferAcik {
+                kipKarti
+                if let h = acmaHatasi {
+                    SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
+                }
+            }
+            if let s = durum?.son, etkin == nil || etkin?.W != s.W {
+                sonKart(s)
+            }
+            defter
+        }
+        .task(id: baglam.sefer.id) { await pencereSaati() }
+        .task(id: AcmaAnahtari(sefer: baglam.sefer.id, acik: seferAcik, okumaDustu: baglam.okumaHatasi != nil,
+                               etkinVar: etkin != nil, kartlarW: kartlarW, pencere: pencere, sembol: acmaSembolu)) {
+            await kendiligindenKart()
+        }
+        .onChange(of: baglam.sefer.id) { _, _ in
+            mesgul = false
+            kararHatasi = nil
+            acmaHatasi = nil
+            denenen = []
+            kapananW = nil
+            secili = nil
+        }
+    }
+
+    // MARK: - Veri
+
+    private var seferAcik: Bool { baglam.sefer.durum == .acik }
+
+    private var durum: SKTrainAkisGorunurDurumu? {
+        baglam.tur.flatMap { SKTrainAkisGorunurDurumu($0.gorunurDurum.map(SKHamJSON.nesne)) }
+    }
+
+    private var etkin: SKTrainAkisEtkinKart? { durum?.etkinKart }
+
+    private var kartlarW: [Int] { durum?.kartlar.map(\.W) ?? [] }
+
+    private var izleme: [SKTrainP18IzlemeSatiri]? { baglam.sefer.p18Izleme }
+
+    private func izlemeSatiri(_ sembol: String?) -> SKTrainP18IzlemeSatiri? {
+        guard let sembol else { return nil }
+        return izleme?.first { SKTerminalBeslemeSaati.temizle($0.sembol) == SKTerminalBeslemeSaati.temizle(sembol) }
+    }
+
+    /// Ders sabiti `SYMS` (sunucunun biçimi, `BTCUSDT`).
+    private var semboller: [String] {
+        guard case .metin(let s) = baglam.ders.sabitler["SYMS"]?.deger ?? .yok else { return [] }
+        return s.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
+    }
+
+    private func sayiSabiti(_ ad: String) -> Double? { baglam.ders.sabitler[ad]?.deger.sayi }
+
+    private var winMs: Int? { sayiSabiti("WIN_MS").map { Int($0) } }
+
+    /// Etkin kart varken grafik onun sembolündedir; yoksa oyuncunun seçtiği.
+    private var grafikSembolu: String? {
+        if let k = etkin { return k.sym }
+        return secili ?? semboller.first
+    }
+
+    /// Kendiliğinden kartın sembolü (oyuncunun seçimi; yoksa ilk sembol).
+    private var acmaSembolu: String? { secili ?? semboller.first }
+
+    /// Şerit: etkin kartın kendi serisi; yoksa nöbetin seçili sembol şeritleri + oluşan dakika.
+    private func seritNoktalari(_ sembol: String) -> [SKTrainAkisSeritNoktasi] {
+        if let k = etkin { return k.seri }
+        guard let s = izlemeSatiri(sembol) else { return [] }
+        return s.serit + (s.olusan.map { [$0] } ?? [])
+    }
+
+    /// Fiyat yatay bandı (kilitten önce, sunucunun `bant.fiyatAlt/Ust`).
+    private var fiyatBandi: [SKTrainBandi] {
+        guard let b = etkin?.bant else { return [] }
+        return [SKTrainBandi(id: "train.p18.fiyatBandi", ust: max(b.fiyatAlt, b.fiyatUst), alt: min(b.fiyatAlt, b.fiyatUst),
+                             renkHex: SKTemaHex.soluk, dolguOpakligi: 0.10)]
+    }
+
+    /// Kartın penceresinin başı ve sonu (dikey, soluk).
+    private var pencereCizgisi: [SKTrainDikeyi] {
+        guard let k = etkin, let winMs else { return [] }
+        return [SKTrainDikeyi(id: "train.p18.pencereBasi", zamanSn: Double(k.W) / 1000, aralikSn: 60, rol: .soluk),
+                SKTrainDikeyi(id: "train.p18.pencereSonu", zamanSn: Double(k.W + winMs) / 1000, aralikSn: 60, rol: .soluk)]
+    }
+
+    /// Sayılan pencere (KİLİTLİ kart) sayısı — sunucunun defterinden sayım, hesap değil.
+    private var sayilan: Int { durum?.kartlar.filter { $0.durum == .KILITLI }.count ?? 0 }
+
+    // MARK: - Kendiliğinden kart
+
+    private struct AcmaAnahtari: Equatable {
+        let sefer: String
+        let acik: Bool
+        let okumaDustu: Bool
+        let etkinVar: Bool
+        let kartlarW: [Int]
+        let pencere: Int
+        let sembol: String?
+    }
+
+    /// Pencere dönünce `pencere`yi günceller (bir sonraki pencere başına uyur; en çok 60 sn).
+    private func pencereSaati() async {
+        while !Task.isCancelled {
+            let simdi = Int(SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000)
+            guard let winMs, winMs > 0 else { return }
+            pencere = SKP18Kapi.pencereBasi(simdiMs: simdi, winMs: winMs)
+            let kalan = Double(pencere + winMs - simdi) / 1000 + 0.5
+            try? await Task.sleep(for: .seconds(min(60, max(1, kalan))))
+        }
+    }
+
+    private func kendiligindenKart() async {
+        guard let sym = acmaSembolu,
+              SKP18Kapi.kartAcilir(seferAcik: seferAcik, okumaDustu: baglam.okumaHatasi != nil, etkinVar: etkin != nil,
+                                    kartlarW: kartlarW, pencere: pencere, denenen: denenen),
+              !mesgul, let govde = SKTrainAkisIstek.kart(sym) else { return }
+        denenen.insert(pencere)
+        mesgul = true
+        let h = await baglam.turAc(govde)
+        mesgul = false
+        acmaHatasi = h
+        if h == .seferKapali { baglam.yenidenSor() }
+    }
+
+    // MARK: - Başlık
+
+    private var baslikSatiri: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Text(AppLocale.t("sk.train.p18.nobet", value: "DELTA WATCH"))
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            Spacer(minLength: normalizeWidth(8))
+            Text(verbatim: AppLocale.plural("sk.train.p18.sayac", SKSayi.sayi(Double(sayilan), hane: 0, dil: AppLocale.paraDili), sayilan))
+                .rdlYazi(.etiket)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+        }
+    }
+
+    /// Sembol çipleri (BTC/ETH/SOL). Etkin kart varken kartın sembolü seçili ve çipler kapalı (tek etkin kart).
+    private var sembolCipleri: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            ForEach(semboller, id: \.self) { s in
+                SKSecimCipi(metin: SKP18Sunum.kisa(s), secili: s == grafikSembolu) {
+                    if etkin == nil { secili = s }
+                }
+                .allowsHitTesting(etkin == nil)
+            }
+        }
+    }
+
+    // MARK: - Kip kartı
+
+    @ViewBuilder
+    private var kipKarti: some View {
+        if baglam.okumaHatasi != nil {
+            // (2) Sebep satırı şeritte (535-a rol 5); kart yalnız dersin ÇEVRİMDIŞI sözünü taşır.
+            SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id),
+                         rozet: SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlVurgu)) {
+                govdeMetni(AppLocale.t("sk.train.p18.cevrimdisi",
+                                       value: "No live trades, so no reading calls. The watch resumes when data returns; missed trades fill from the exchange record."),
+                           renk: .rdlMetin)
+            }
+        } else if let k = etkin {
+            SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(k.durum),
+                         vurgu: k.durum == .CAGRI ? .rdlAmber : nil) {
+                etkinGovde(k)
+            }
+        } else if izleme == nil {
+            // (1) yükleniyor.
+            SKYuzeyKarti(baslik: AppLocale.t("sk.train.p18.yukleniyor", value: "Loading this window's trades"),
+                         bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id)) {
+                govdeMetni(AppLocale.t("sk.train.p18.farkNotu",
+                                       value: "Delta comes only from real trades: every buy and sell since the window opened."),
+                           renk: .rdlSoluk)
+            }
+        } else if izlemeSatiri(grafikSembolu)?.atr == nil {
+            // (3) seri yetersiz: ATR okunamadı.
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p18.pencereYok", value: "No full window seen yet."), renk: .rdlSoluk)
+        } else if durum?.son == nil {
+            // (4) nöbet, kart yok (kendiliğinden açılacak).
+            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p18.cagriYok",
+                                             value: "No reading call yet. When a window closes, the call opens here."),
+                          renk: .rdlSoluk)
+        }
+    }
+
+    private func rozet(_ d: SKTrainAkisKartDurumu) -> SKRozet? {
+        guard let r = SKP18Sunum.rozetSozu(d) else { return nil }
+        return SKRozet(metin: r.metin, renk: SKP18Sunum.renk(r.rol), nokta: r.nokta)
+    }
+
+    private func govdeMetni(_ s: String, renk: Color) -> some View {
+        Text(verbatim: s)
+            .rdlYazi(.satirMetni)
+            .foregroundStyle(renk)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// (5) pencere sürüyor · (6) kayıt bekleniyor · (7) çağrı açık.
+    private func etkinGovde(_ k: SKTrainAkisEtkinKart) -> some View {
+        let bitis: Date? = {
+            switch k.durum {
+            case .PENCERE: return winMs.map { Date(timeIntervalSince1970: Double(k.W + $0) / 1000) }
+            case .CAGRI: return k.sonKararMs.map { Date(timeIntervalSince1970: Double($0) / 1000) }
+            default: return nil
+            }
+        }()
+        return TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            let simdi = SKTrainZaman.simdi(an.date)
+            let kalan = bitis?.timeIntervalSince(simdi)
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                HStack(spacing: normalizeWidth(8)) {
+                    Text(verbatim: k.durum == .CAGRI ? AppLocale.t("sk.train.p18.cagri.baslik", value: "READING CALL")
+                                                     : SKP18Sunum.pencereSozu(W: k.W, sym: k.sym))
+                        .rdlYazi(.satir)
+                        .foregroundStyle(Color.rdlMetin)
+                        .skTekSatir()
+                    Spacer(minLength: normalizeWidth(8))
+                    if bitis != nil {
+                        Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
+                            .rdlYazi(.buyukDeger)
+                            .monospacedDigit()
+                            .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
+                            .skTekSatir()
+                    }
+                }
+                switch k.durum {
+                case .PENCERE:
+                    govdeMetni(AppLocale.t("sk.train.p18.olcuNotu", value: "Measured on the forming window; the call opens when it closes."),
+                               renk: .rdlSoluk)
+                case .KAYIT:
+                    // Başlık pencereyi zaten söyler (X60 · 375 karesi: aynı satır iki kez yazılıyordu); gövde yalnız deneme.
+                    if let d = k.deneme {
+                        let dil = AppLocale.paraDili
+                        govdeMetni(AppLocale.t("sk.train.p18.deneme", SKSayi.sayi(Double(d.n), hane: 0, dil: dil),
+                                               SKSayi.sayi(Double(d.tavan), hane: 0, dil: dil)), renk: .rdlSoluk)
+                    }
+                case .CAGRI:
+                    cagriGovdesi(k, kalan: kalan)
+                default:
+                    EmptyView()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cagriGovdesi(_ k: SKTrainAkisEtkinKart, kalan: TimeInterval?) -> some View {
+        govdeMetni(SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), renk: .rdlMetin)
+        SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: kalan, cagriSn: sayiSabiti("CALL_S")), rol: .amber, boyut: .ince)
+        govdeMetni(AppLocale.t("sk.train.p18.cagriSoru",
+                               value: "The window closed. Price on top, cumulative delta below, one step a minute. What do you read?"),
+                   renk: .rdlMetin)
+        if let b = SKP18Sunum.bantSozu(pFlat: sayiSabiti("P_FLAT"), dFlat: sayiSabiti("D_FLAT"), dil: AppLocale.paraDili) {
+            govdeMetni(b, renk: .rdlSoluk)
+        }
+        if kapananW == k.W {
+            SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
+        } else {
+            if let h = kararHatasi, h != .pencereKapali {
+                SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
+            }
+            okumaTuslari(k)
+        }
+        govdeMetni(AppLocale.t("sk.train.p18.secTalimat", value: "Pick one. Numbers open after you lock; no positions, no fees."),
+                   renk: .rdlSoluk)
+    }
+
+    /// Dört okuma, alt alta tam genişlik (535-a T · pilot dört tuş), varsayılansız.
+    private func okumaTuslari(_ k: SKTrainAkisEtkinKart) -> some View {
+        VStack(spacing: normalizeHeight(8)) {
+            ForEach(SKTrainAkisOkuma.allCases, id: \.self) { o in
+                SKAksiyonTusu(etiket: SKP18Sunum.okumaAdi(o), renk: .rdlVurgu, bicim: .tus(golge: 4),
+                              boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
+                    Task { await sec(k, o) }
+                }
+            }
+        }
+    }
+
+    private func sec(_ k: SKTrainAkisEtkinKart, _ o: SKTrainAkisOkuma) async {
+        guard !mesgul, let govde = SKTrainAkisIstek.sec(o) else { return }
+        mesgul = true
+        kararHatasi = await baglam.turAc(govde)
+        if kararHatasi == .pencereKapali { kapananW = k.W }
+        if kararHatasi == .seferKapali { baglam.yenidenSor() }
+        mesgul = false
+    }
+
+    // MARK: - (8) Son kilitli kart
+
+    private func sonKart(_ s: SKTrainAkisGorunurDurumu.Son) -> some View {
+        let dil = AppLocale.paraDili
+        let o = SKP18Sunum.olcuSatirlari(s.ol, dil: dil)
+        let isabet = s.isabet
+        return SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id),
+                            rozet: SKRozet(metin: isabet ? AppLocale.t("sk.train.p10.isabet", value: "HIT") : AppLocale.t("sk.train.p10.iska", value: "MISS"),
+                                           renk: isabet ? .rdlVeri : .rdlZarar, bicim: .dolgu)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                Text(verbatim: SKP18Sunum.pencereSozu(W: s.W, sym: s.sym))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads"), deger: SKP18Sunum.okumaAdi(s.secim)) { EmptyView() }
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.tablo.okuma", value: "READING"), deger: SKP18Sunum.okumaAdi(s.ol.okuma)) { EmptyView() }
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.fiyat", value: "PRICE · UNITS"), deger: o.fiyat) { EmptyView() }
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.fark", value: "DELTA · SHARE"), deger: o.fark) { EmptyView() }
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.alinanSatilan", value: "BOUGHT / SOLD"), deger: o.alinanSatilan) { EmptyView() }
+                // ATR(14) — P17 ile aynı söz (ATR_N 14), değer sunucunun `ol.atr`ı.
+                govdeMetni(AppLocale.t("sk.train.p17.atrBaslik", o.atr), renk: .rdlSoluk)
+            }
+        }
+    }
+
+    // MARK: - Defter (son pencereler)
+
+    @ViewBuilder
+    private var defter: some View {
+        let kartlar = Array((durum?.kartlar ?? []).sorted { $0.W > $1.W }.prefix(6))
+        if !kartlar.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                Text(AppLocale.t("sk.train.p18.sonPencereler", value: "LAST WINDOWS"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                ForEach(kartlar, id: \.W) { k in
+                    let s = SKP18Sunum.defterSozu(k)
+                    SKKotasyonSatiri(etiket: SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), deger: s.metin,
+                                     degerRengi: SKP18Sunum.renk(s.rol)) { EmptyView() }
+                }
+                ForEach(Array(Set(kartlar.filter { $0.durum == .VOID }.map { $0.voidNeden?.rawValue ?? "" })).sorted(), id: \.self) { n in
+                    govdeMetni(SKP18Sunum.voidDipnotu(SKTrainAkisVoidNedeni(rawValue: n)), renk: .rdlSoluk)
+                }
+            }
+        }
     }
 }

@@ -5894,6 +5894,10 @@
 "sk.train.p18.karne.sayilan" = "Şimdiye dek sayılan: %@";
 "sk.train.p18.kart.sefer" = "%1$@ PENCERE · %2$@ COIN · 15DK";
 "sk.train.p18.sayac" = "%@ PENCERE · 3 COIN";
+"sk.train.hata.PENCERE_KULLANILDI" = "Bu pencerenin kartı zaten var.";
+"sk.train.hata.KART_ACIK" = "Bir kart zaten açık.";
+"sk.train.p18.sure.hatirlat" = "Çağrılı pencere: %1$@/6. Yeni kart aç; yoksa bu tur %2$@ gün sonra Daily Streak vermeden kapanır.";
+"sk.train.p18.sure.kapandi" = "Tur %1$@/6 çağrılı pencereyle kapandı: %2$@ gündür yeni kart yok. Daily Streak vermez.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

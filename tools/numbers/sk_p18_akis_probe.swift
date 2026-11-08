@@ -1,0 +1,82 @@
+//
+//  sk_p18_akis_probe.swift — `sk_p18_akis_guard` D yasası (I-P18b · P18-PLAN §3 ders 8 · d1 E2 · d1 K5)
+//
+//  `SKP18Parcalari.swift` › `P18-SAF:BAS…SON` (saf kapı `SKP18Kapi`) bu dosyanın önüne eklenip swiftc'de derlenir.
+//  Kart durumu enum'u Server `AKIS_KART_DURUMLARI` sırasıyla burada yeniden yazılır (uygulamanın `SKTrainModelleri`
+//  dosyası SwiftUI ister); nöbetin R yasası iki listeyi birebir sayar.
+//
+
+import Foundation
+
+enum SKTrainAkisKartDurumu: String, CaseIterable {
+    case PENCERE, KAYIT, CAGRI, KILITLI, SECILMEDI, VOID
+    case bilinmeyen = "·bilinmeyen·"
+}
+
+@main
+enum Probe {
+    static var iddia = 0
+    static var kirmizi = 0
+
+    static func dogrula(_ kosul: Bool, _ yasa: String, _ satir: String) {
+        iddia += 1
+        if !kosul {
+            kirmizi += 1
+            print("\(yasa) \(satir)")
+        }
+    }
+
+    static func main() {
+        let win = 900_000
+        let W = 1_762_000_200_000 / win * win
+        let kapanis = W + win
+
+        // Ritim (d1 K5): kapanışa dek kapanış anına (1…15 sn), kapanıştan sonraki 30 sn 2 sn, sonra oynatıcının ritmi.
+        for d in [SKTrainAkisKartDurumu.PENCERE, .KAYIT] {
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis - 600_000) == 15, "D2",
+                    "ritim \(d): kapanıştan 10 dk önce 15 sn olmalı")
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis - 4_000) == 4, "D2",
+                    "ritim \(d): kapanıştan 4 sn önce 4 sn (kapanışa uyan) olmalı")
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis - 200) == 1, "D2",
+                    "ritim \(d): kapanışa < 1 sn kala en az 1 sn olmalı")
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis) == 2, "D2",
+                    "ritim \(d): kapanış anında 2 sn olmalı")
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis + 30_000) == 2, "D2",
+                    "ritim \(d): kapanış + 30 sn (sınır dahil) 2 sn olmalı")
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis + 30_001) == nil, "D2",
+                    "ritim \(d): kapanış + 30 sn sonrası kısa ritim bitmeli (nil)")
+        }
+        for d in [SKTrainAkisKartDurumu.CAGRI, .KILITLI, .SECILMEDI, .VOID, .bilinmeyen] {
+            dogrula(SKP18Kapi.ritim(durum: d, W: W, winMs: win, simdiMs: kapanis + 1_000) == nil, "D2",
+                    "ritim \(d): yalnız PENCERE/KAYIT kısa ritim alır")
+        }
+        dogrula(SKP18Kapi.ritim(durum: nil, W: W, winMs: win, simdiMs: kapanis) == nil, "D2", "ritim: etkin kart yokken nil")
+        dogrula(SKP18Kapi.ritim(durum: .PENCERE, W: nil, winMs: win, simdiMs: kapanis) == nil, "D2", "ritim: W yokken nil")
+        dogrula(SKP18Kapi.ritim(durum: .PENCERE, W: W, winMs: nil, simdiMs: kapanis) == nil, "D2", "ritim: WIN_MS yokken nil")
+        dogrula(SKP18Kapi.ritim(durum: .PENCERE, W: W, winMs: 0, simdiMs: kapanis) == nil, "D2", "ritim: WIN_MS 0 iken nil")
+
+        // Pencere başı.
+        dogrula(SKP18Kapi.pencereBasi(simdiMs: W + 123_456, winMs: win) == W, "D2", "pencereBasi: pencere içi an W'ye iner")
+        dogrula(SKP18Kapi.pencereBasi(simdiMs: kapanis, winMs: win) == kapanis, "D2", "pencereBasi: sınır anı yeni pencere")
+
+        // Kendiliğinden kart kapısı (d1 E2): her koşul tek başına kapatır.
+        func ac(_ acik: Bool = true, _ dus: Bool = false, _ etkin: Bool = false, _ w: [Int] = [], _ p: Int = W, _ d: Set<Int> = []) -> Bool {
+            SKP18Kapi.kartAcilir(seferAcik: acik, okumaDustu: dus, etkinVar: etkin, kartlarW: w, pencere: p, denenen: d)
+        }
+        dogrula(ac(), "D2", "kartAcilir: açık sefer · kartsız pencere açılmalı")
+        dogrula(!ac(false), "D2", "kartAcilir: kapalı seferde açılmaz")
+        dogrula(!ac(true, true), "D2", "kartAcilir: okuma düşmüşken (ÇEVRİMDIŞI) açılmaz")
+        dogrula(!ac(true, false, true), "D2", "kartAcilir: etkin kart varken açılmaz (KART_ACIK)")
+        dogrula(!ac(true, false, false, [W - win, W]), "D2", "kartAcilir: bu pencerenin kartı varken açılmaz (PENCERE_KULLANILDI)")
+        dogrula(ac(true, false, false, [W - win]), "D2", "kartAcilir: önceki pencerenin kartı açmayı engellemez")
+        dogrula(!ac(true, false, false, [], W, [W]), "D2", "kartAcilir: aynı pencere yeniden denenmez (sel yok)")
+        dogrula(!ac(true, false, false, [], 0), "D2", "kartAcilir: saat kurulmadan (pencere 0) açılmaz")
+
+        // Şerit ekseni: W … W + WIN_MS − 1 dk.
+        dogrula(SKP18Kapi.seritEkseni(W: W, winMs: win) == W...(W + 840_000), "D2", "seritEkseni: 15 dakikalık eksen")
+        dogrula(SKP18Kapi.seritEkseni(W: W, winMs: nil) == nil, "D2", "seritEkseni: WIN_MS yokken nil")
+
+        print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
+        exit(kirmizi == 0 ? 0 : 1)
+    }
+}

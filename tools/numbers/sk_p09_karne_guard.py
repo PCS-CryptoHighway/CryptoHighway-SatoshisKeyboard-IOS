@@ -312,7 +312,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("AÇIK-2: karne sonuç rengi kare 3 ile aynı eşleme değil (renk = doğruluk)")
     # SKKarne: tek bayrak, dört kullanım yeri; öteki derslerin satırları bayrağın `!rejim` dalında birebir.
     # I-P10b: P10 `ikili` de parasız — aynı bayrak (`sk_p10_karne_guard` K); `.rejim` yine tek yerde.
-    if ka.count(".rejim") != 1 or not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }")):  # I-P16b: P16 itki de parasız
+    if ka.count(".rejim") != 1 or not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }")):  # I-P16b: P16 itki de parasız
         yasa["K"].append(f"SKKarne: `rejim` bayrağı tek yerde değil (`.rejim` {ka.count('.rejim')} kez)")
     if ka.count("!rejim") != 3 or ka.count("rejim ? nil :") != 1:
         yasa["K"].append(f"SKKarne: bayrak kullanımı `!rejim` {ka.count('!rejim')} (3) · `rejim ? nil :` {ka.count('rejim ? nil :')} (1) değil")

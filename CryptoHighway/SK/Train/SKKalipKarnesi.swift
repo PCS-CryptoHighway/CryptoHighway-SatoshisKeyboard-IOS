@@ -108,12 +108,15 @@ struct SKKalipKarnesi: View {
         // defterde (`SKDefterSunum.p16Satirlari`), cümle `SKKarne`de.
         case "P16": SKP16Karnesi(karne: karne, seferId: seferId, seferAcik: seferAcik, gold: odulGold, turYeri: p16TurYeri,
                                   turBoyu: p16TurBoyu, voidSebepleri: p16VoidSebepleri)
+        // I-P18b (S-P18-2 · e55c7669): tur karnesi (kare 5) + SURESI_DOLDU rozeti/satırı `SKP18Karnesi.swift`; kart defteri
+        // ekranda (`SKKalipAkis`), cümle `SKKarne`de.
+        case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P18"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

@@ -347,7 +347,9 @@ def ses(yasa: dict[str, list[str]]) -> None:
     ta = fonksiyon(o, "func turAc(") or ""
     kv = fonksiyon(o, "func kararVer(") or ""
     if "let tur = try await SKTrainServisi.ortak.turAc(" not in ta \
-            or "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)" not in ta:
+            or not any(b in ta for b in ("kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)",
+                                         # I-P18b: P18 okuma seçimi de tahmin kilidi; kendiliğinden kart sessiz (`akisKarti`)
+                                         "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .akis)")):
         yasa["A"].append("turAc kabul sesi cevabın turuna / P04 kilidine bağlı değil")
     if "let once = s.turlar.first { $0.id == turId }?.dolumlar.count ?? 0" not in kv \
             or "let tur = try await SKTrainServisi.ortak.karar(" not in kv or "kabulSesi(oncekiDolum: once, tur, bolgeKilidi: ders?.kart.kalip == .itki)" not in kv:

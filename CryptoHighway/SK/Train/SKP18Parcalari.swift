@@ -1,0 +1,268 @@
+//
+//  SKP18Parcalari.swift
+//  CryptoHighway · Satoshi's Keyboard · TRAIN · P18 «Delta reading» parçaları (I-P18b ← Server S-P18-2)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  `SKP18Sunum` — saf karar katmanı (görünüm yok): kendiliğinden kart açma kapısı, 2 sn kısa ritim (§3 ders 8),
+//  kart durumunun sözü ve rengi, defter satırı, ölçü satırları. `SKP18FarkSeridi` — birikimli fark şeridi
+//  (pilot kare 2–3: pencere başında 0, delikte kırık, «itiş yok» bandı). Şerit SwiftUI `Path`tır; grafik motoru
+//  (tek WKWebView) yalnız fiyatı çizer.
+//
+//  ═══ HESAP YOK (§3.11 · KARAR 61 · KARAR 146) ═════════════════════════════
+//  Okuma, dX, pX, alınan/satılan, ATR, isabet, deneme sayısı, bant sınırları sunucunun (`gorunurDurum`,
+//  `p18Izleme`). İstemci yalnız biçimler ve yerleştirir. Pencere anı (W) da sunucunundur: istemci pencere başını
+//  yalnız «bu pencereye kart açıldı mı» sorusu için kendi saatinden bölüştürür; kartın W'sini sunucu yazar.
+//
+
+import SwiftUI
+
+// P18-SAF:BAS — saf kapı (Foundation dışı bağımlılık yok; `sk_p18_akis_guard` D bunu swiftc'de derleyip sınar)
+enum SKP18Kapi {
+    /// Kapanış sonrası kısa ritmin süresi (pilot `DUE_MS` + kayıt payı; plan «kapanıştan sonraki 30 sn»).
+    static let kisaRitimPayiMs = 30_000
+    /// Kısa ritim adımı (sn).
+    static let kisaRitim: Double = 2
+    /// Ritmin üst sınırı (oynatıcının süren tur ritmi, P04 `tazelemeRitmi`).
+    static let uzunRitim: Double = 15
+
+    /// Oynatıcının bekleme süresi (sn) — kart «pencere sürüyor» ya da «kayıt bekleniyor» iken: kapanışa dek kapanış anına
+    /// (en az 1, en çok 15 sn), kapanıştan sonraki 30 sn boyunca 2 sn. Öteki hâllerde `nil` (oynatıcının kendi ritmi).
+    static func ritim(durum: SKTrainAkisKartDurumu?, W: Int?, winMs: Int?, simdiMs: Int) -> Double? {
+        guard let durum, let W, let winMs, winMs > 0, durum == .PENCERE || durum == .KAYIT else { return nil }
+        let kapanis = W + winMs
+        if simdiMs < kapanis {
+            return min(uzunRitim, max(1, Double(kapanis - simdiMs) / 1000))
+        }
+        return simdiMs - kapanis <= kisaRitimPayiMs ? kisaRitim : nil
+    }
+
+    /// İstemcinin bölüştürdüğü pencere başı (yalnız açma kapısı için; kartın W'si sunucunun).
+    static func pencereBasi(simdiMs: Int, winMs: Int) -> Int {
+        winMs > 0 ? (simdiMs / winMs) * winMs : simdiMs
+    }
+
+    /// Ekran açıkken kart kendiliğinden açılır mı (pilot H:558-570 · d1 E2): sefer açık · okuma düşmemiş · etkin kart yok ·
+    /// bu pencerenin kartı yok · bu pencere bu ekranda henüz denenmedi (409 ve ağ hatası aynı pencerede yinelenmez).
+    static func kartAcilir(seferAcik: Bool, okumaDustu: Bool, etkinVar: Bool, kartlarW: [Int], pencere: Int,
+                           denenen: Set<Int>) -> Bool {
+        seferAcik && !okumaDustu && !etkinVar && pencere > 0 && !kartlarW.contains(pencere) && !denenen.contains(pencere)
+    }
+
+    /// Etkin kartın şeridi için sabit eksen (pencere başı W … son dakika).
+    static func seritEkseni(W: Int, winMs: Int?) -> ClosedRange<Int>? {
+        guard let winMs, winMs > 60_000 else { return nil }
+        return W...(W + winMs - 60_000)
+    }
+}
+// P18-SAF:SON
+
+enum SKP18Sunum {
+
+    // MARK: Söz
+
+    /// Pencere saati (UTC `HH:mm`, pilot «WINDOW 14:15»).
+    static func saat(_ ms: Int) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "HH:mm"
+        return f.string(from: Date(timeIntervalSince1970: TimeInterval(ms) / 1000))
+    }
+
+    /// «WINDOW 14:15 · BTC».
+    static func pencereSozu(W: Int, sym: String) -> String {
+        AppLocale.t("sk.train.p18.pencere", saat(W)) + " · " + kisa(sym)
+    }
+
+    /// `BTCUSDT` → `BTC`.
+    static func kisa(_ sym: String) -> String {
+        let t = SKTerminalBeslemeSaati.temizle(sym)
+        return t.hasSuffix("USDT") ? String(t.dropLast(4)) : t
+    }
+
+    /// Okumanın adı — yalnız sunucunun anahtarı; bilinmeyen okuma «—».
+    static func okumaAdi(_ o: SKTrainAkisOkuma?) -> String {
+        guard let a = o?.anahtar else { return "—" }
+        return AppLocale.t(a, value: "—")
+    }
+
+    enum Rol: Equatable { case vurgu, amber, veri, zarar, soluk, metin }
+
+    static func renk(_ r: Rol) -> Color {
+        switch r {
+        case .vurgu: return .rdlVurgu
+        case .amber: return .rdlAmber
+        case .veri: return .rdlVeri
+        case .zarar: return .rdlZarar
+        case .soluk: return .rdlSoluk
+        case .metin: return .rdlMetin
+        }
+    }
+
+    /// Etkin kartın rozeti (ara hâl 5–7).
+    static func rozetSozu(_ d: SKTrainAkisKartDurumu) -> (metin: String, rol: Rol, nokta: Bool)? {
+        switch d {
+        case .PENCERE: return (AppLocale.t("sk.train.p18.pencereSuruyor", value: "WINDOW RUNNING"), .soluk, true)
+        case .KAYIT: return (AppLocale.t("sk.train.p15.kayitBekleniyor", value: "AWAITING RECORD"), .soluk, false)
+        case .CAGRI: return (AppLocale.t("sk.train.p18.cagriAcik", value: "CALL OPEN"), .amber, true)
+        case .KILITLI, .SECILMEDI, .VOID, .bilinmeyen: return nil
+        }
+    }
+
+    /// Defter satırının sağ sözü ve rolü (pilot kare 4: VOID · KAYIT BEKLENİYOR · ÇAĞRI AÇIK · okuma + İSABET/ISKA ·
+    /// SEÇİLMEDİ). Okuma ve isabet yalnız terminal kartta gelir.
+    static func defterSozu(_ k: SKTrainAkisDefterSatiri) -> (metin: String, rol: Rol) {
+        switch k.durum {
+        case .PENCERE: return (AppLocale.t("sk.train.p18.pencereSuruyor", value: "WINDOW RUNNING"), .soluk)
+        case .KAYIT: return (AppLocale.t("sk.train.p15.kayitBekleniyor", value: "AWAITING RECORD"), .soluk)
+        case .CAGRI: return (AppLocale.t("sk.train.p18.cagriAcik", value: "CALL OPEN"), .amber)
+        case .SECILMEDI: return (AppLocale.t("sk.train.p03.secilmedi", value: "NOT PICKED"), .soluk)
+        // «VOID · NO DATA» yalnız nodata'nın sözü; offline VOID'e «veri yok» denmez (375 karesi) → çıplak VOID, neden dipnotta.
+        case .VOID: return (k.voidNeden == .nodata ? AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA")
+                                                   : AppLocale.t("sk.train.p12.void", value: "VOID"), .soluk)
+        case .bilinmeyen: return ("—", .soluk)
+        case .KILITLI:
+            let ad = okumaAdi(k.secim)
+            guard let isabet = k.isabet else { return (ad, .metin) }
+            let sonuc = isabet ? AppLocale.t("sk.train.p10.isabet", value: "HIT") : AppLocale.t("sk.train.p10.iska", value: "MISS")
+            return (ad + " · " + sonuc, isabet ? .veri : .zarar)
+        }
+    }
+
+    /// VOID dipnotu (nedenine göre tek cümle; neden yoksa genel VOID satırı).
+    static func voidDipnotu(_ n: SKTrainAkisVoidNedeni?) -> String {
+        switch n {
+        case .nodata?: return AppLocale.t("sk.train.p18.void.nodata",
+                                          value: "VOID: the exchange record for its trades never came; the strip stays broken. No score.")
+        case .offline?: return AppLocale.t("sk.train.p16.void.offline",
+                                           value: "VOID: the connection dropped during the call, so the pick moment was not measured. No score.")
+        case .bilinmeyen?, nil: return AppLocale.t("sk.train.durum.void", value: "VOID · NO DATA")
+        }
+    }
+
+    /// «Bands: flat < 0.3 units · no push < 10%» — ders sabitleri `P_FLAT` (aralık birimi) · `D_FLAT` (pay).
+    static func bantSozu(pFlat: Double?, dFlat: Double?, dil: SKParaDili) -> String? {
+        guard let pFlat, let dFlat else { return nil }
+        return AppLocale.t("sk.train.p18.bant", SKSayi.sayi(pFlat, hane: 0...2, dil: dil), SKSayi.sayi(dFlat * 100, hane: 0...1, dil: dil))
+    }
+
+    /// X63 bekleniyor (orkestra 11-08): P18 sonuç cümlesinin `metin` değerleri bugün ham okuma kodu (`A`, `3/4/2/0`) — oyuncuya
+    /// kod basılmaz; X63'te `CumleDegeri` `etiket` türü gelene dek o hücre «—» (`deger` null → `SKCumleBicimi` «—»). Sayılar kalır.
+    static func x63Beklet(_ satir: SKHamJSON) -> SKHamJSON {
+        guard case .nesne(var o) = satir, case .nesne(var d)? = o["degerler"] else { return satir }
+        for (ad, v) in d {
+            if case .nesne(var n) = v, case .metin("metin")? = n["tur"] {
+                n["deger"] = .yok
+                d[ad] = .nesne(n)
+            }
+        }
+        o["degerler"] = .nesne(d)
+        return .nesne(o)
+    }
+
+    /// Nöbetin oluşan dakikasındaki birikimli fark; Server `olusan` null verdiğinde (ya da delikte) «—».
+    static func olusanSozu(_ n: SKTrainAkisSeritNoktasi?, dil: SKParaDili) -> String {
+        guard let v = n?.birikimli else { return "—" }
+        return (v > 0 ? "+" : "") + SKSayi.sayi(v, hane: 0...2, dil: dil)
+    }
+
+    /// Kilit sonrası ölçü satırları (sunucunun `ol`u).
+    struct OlcuSatirlari: Equatable {
+        let fiyat: String
+        let fark: String
+        let alinanSatilan: String
+        let atr: String
+    }
+
+    static func olcuSatirlari(_ o: SKTrainAkisOlcu, dil: SKParaDili) -> OlcuSatirlari {
+        OlcuSatirlari(fiyat: (o.pX > 0 ? "+" : "") + SKSayi.sayi(o.pX, hane: 2, dil: dil),
+                      fark: SKSayi.yuzde(o.dX * 100, dil: dil, hane: 0...1),
+                      alinanSatilan: SKSayi.sayi(o.alinan, hane: 0...2, dil: dil) + " / " + SKSayi.sayi(o.satilan, hane: 0...2, dil: dil),
+                      atr: SKSayi.fiyat(o.atr, dil: dil, hane: 2))
+    }
+}
+
+// MARK: - Fark şeridi (S8 · pilot kare 2–3)
+
+/// Birikimli fark: dakika başına bir nokta, pencere başında 0, delikte (`birikimli` nil) çizgi kırılır. `bant` = sunucunun
+/// «itiş yok» bandı (kilitten önce gelir); `eksen` verilmezse noktaların kendi aralığı. Animasyon yok (Reduce Motion
+/// gereksiz; her tazelemede yeniden çizilir).
+struct SKP18FarkSeridi: View {
+    let noktalar: [SKTrainAkisSeritNoktasi]
+    var bant: (alt: Double, ust: Double)? = nil
+    var eksen: ClosedRange<Int>? = nil
+    /// Ders sabiti `WIN_MS`: pencere başında çizgi yeni parça açar (nöbetin ardışık pencereleri birbirine bağlanmaz).
+    var winMs: Int? = nil
+    /// Sağ üst söz: DOLUYOR (pencere sürüyor) · KESİK (delik var) · `nil`.
+    var durum: String? = nil
+
+    static let yukseklik: CGFloat = normalizeHeight(64)
+
+    private var kesik: Bool { noktalar.contains { $0.birikimli == nil } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(AppLocale.t("sk.train.p18.birikimliFark", value: "CUM. DELTA"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(8))
+                if let s = durum ?? (kesik ? AppLocale.t("sk.train.p18.kesik", value: "BREAK") : nil) {
+                    Text(verbatim: s)
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
+            }
+            Canvas { ctx, boyut in
+                cizim(ctx, boyut)
+            }
+            .frame(height: Self.yukseklik)
+            .background(Color.rdlGirdi.opacity(0.5), in: RoundedRectangle(cornerRadius: normalize(6)))
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func cizim(_ ctx: GraphicsContext, _ boyut: CGSize) {
+        let degerler = noktalar.compactMap(\.birikimli) + [bant?.alt, bant?.ust].compactMap { $0 } + [0]
+        let tavan = max(degerler.map(\.magnitude).max() ?? 0, .leastNonzeroMagnitude) * 1.1
+        let ilk = eksen?.lowerBound ?? noktalar.map(\.dakikaMs).min() ?? 0
+        let son = eksen?.upperBound ?? noktalar.map(\.dakikaMs).max() ?? ilk
+        let pay = normalizeWidth(6)
+        let genislik = max(1, boyut.width - 2 * pay)
+        func x(_ ms: Int) -> CGFloat { pay + genislik * CGFloat(son > ilk ? Double(ms - ilk) / Double(son - ilk) : 0) }
+        func y(_ v: Double) -> CGFloat { boyut.height / 2 - CGFloat(v / tavan) * (boyut.height / 2 - normalizeHeight(4)) }
+
+        if let b = bant {
+            let ust = y(max(b.alt, b.ust)), alt = y(min(b.alt, b.ust))
+            ctx.fill(Path(CGRect(x: 0, y: ust, width: boyut.width, height: max(1, alt - ust))), with: .color(Color.rdlSoluk.opacity(0.12)))
+        }
+        var sifir = Path()
+        sifir.move(to: CGPoint(x: 0, y: y(0)))
+        sifir.addLine(to: CGPoint(x: boyut.width, y: y(0)))
+        ctx.stroke(sifir, with: .color(Color.rdlCizgi), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+
+        var yol = Path()
+        var acik = false
+        var oncekiMs: Int?
+        for n in noktalar.sorted(by: { $0.dakikaMs < $1.dakikaMs }) {
+            guard let v = n.birikimli else {
+                acik = false
+                oncekiMs = nil
+                continue
+            }
+            let p = CGPoint(x: x(n.dakikaMs), y: y(v))
+            // Pencere başı (birikimli 0'dan başlar) yeni parça açar; dakika atlaması da (delik) çizgiyi kırar.
+            let pencereBasi = winMs.map { $0 > 0 && n.dakikaMs % $0 == 0 } ?? false
+            if acik, let o = oncekiMs, n.dakikaMs - o <= 60_000, !pencereBasi {
+                yol.addLine(to: p)
+            } else {
+                yol.move(to: p)
+            }
+            acik = true
+            oncekiMs = n.dakikaMs
+        }
+        ctx.stroke(yol, with: .color(Color.rdlVurgu), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+    }
+}

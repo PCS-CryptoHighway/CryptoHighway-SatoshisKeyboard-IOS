@@ -149,7 +149,8 @@ struct SKKarne: View {
     /// `sk_p09_karne_guard` K ile sayılı (öteki derslerin yolu birebir). I-P10b: P10 `ikili` de parasız (plan P10 §3,
     /// `paraliMi` false; sonuç `netP1x 0` brüt/ücret/net diye basılmaz) — aynı bayrak, `sk_p10_karne_guard` K.
     /// I-P16b: P16 `itki` de parasız (tanıma kartı, dolum/ücret yok; P16-PLAN §2.1) — aynı bayrak, `sk_p16_itki_guard` K.
-    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }
+    /// I-P18b: P18 `akis` de parasız (pencere okuması, dolum/ücret yok; `paraliMi` false) — aynı bayrak, `sk_p18_akis_guard` K.
+    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
@@ -193,6 +194,14 @@ struct SKKarne: View {
     /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.
     private var cumleler: [SKCumleSatiri] {
         guard let k = gecerliKarne else { return [] }
+        // I-P18b (e55c7669): P18 karnesi `{tur, ders}` — tur cümlesi (açıkken `turBitmedi`, KAPANDI'da sonuç) varsa o, yoksa
+        // ders cümlesi (sayılan ≥ ROUND). Öteki dersler birebir.
+        if ders?.kart.kalip == .akis {
+            let tur = k["tur"]?.nesneDegeri?["cumle"]?.dizi
+            let ana = (tur?.isEmpty == false ? tur : nil) ?? k["ders"]?.nesneDegeri?["cumle"]?.dizi ?? []
+            // X63 bekleniyor: okuma / dağılım hücresi ham kod yerine «—» (`SKP18Sunum.x63Beklet`, `sk_p18_akis_guard` K).
+            return ana.map(SKP18Sunum.x63Beklet).compactMap(SKCumleSatiri.init)
+        }
         let ana = k["cumle"] ?? k["ders"]?.nesneDegeri?["cumle"]
         return ((ana?.dizi ?? []) + (k["bitis"]?.dizi ?? [])).compactMap(SKCumleSatiri.init)
     }

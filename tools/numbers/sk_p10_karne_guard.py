@@ -359,7 +359,7 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
         yasa["K"].append("Z1: karne defteri (başlık + satırlar) `defterGorunur` kapısının içinde değil — sefer sürerken çift «Your guesses»")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P10"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P10 taşımıyor (karne bölümü çizilmez)")
-    if not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }")) or ka.count(".ikili") != 1:  # I-P16b: P16 itki de parasız
+    if not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }")) or ka.count(".ikili") != 1:  # I-P16b: P16 itki de parasız
         yasa["K"].append(f"SKKarne: parasız bayrak `ikili`yi taşımıyor (`.ikili` {ka.count('.ikili')} kez; P10 brüt/ücret/net $0.00 riski)")
     if not re.search(r"\|\| \(ders\.kart\.kalip == \.ikili && SKP10KarneSunum\.tahminVar\(sefer\.araKarne\)\) \{\s*SKKarne\(", oy):
         yasa["K"].append("SKDersOynatici: P10 sefer sürerken karne tahmin varken çizilmiyor")

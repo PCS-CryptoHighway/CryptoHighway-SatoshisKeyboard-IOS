@@ -500,7 +500,6 @@ MUTANTLAR = [
     ("P09-T10-yarim-liste", T + "SKTrainModelleri.swift", "            guard let o = Okuma(x) else { return nil }\n", "            guard let o = Okuma(x) else { continue }\n"),
     # I-P18a-0 · P18 ad çifti (T7 `akis`)
     ("P18-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case kabulRet = \"kabul-ret\"\n    case akis\n", "    case kabulRet = \"kabul-ret\"\n"),
-    ("P18-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipAkis.swift", "        SKKalipIskeleti()\n", "        Text(\"P18\")\n"),
     # I-P17a-0 · P17 ad çifti (T7 `kabul-ret`)
     ("P17-T7-vaka-yok", T + "SKTrainModelleri.swift", "    case itki\n    case kabulRet = \"kabul-ret\"\n", "    case itki\n"),
     ("P17-R4-iskelet-dolu-sayilir", T + "Kalip/SKKalipKabulRet.swift", "        SKKalipIskeleti()\n", "        Text(\"P17\")\n"),

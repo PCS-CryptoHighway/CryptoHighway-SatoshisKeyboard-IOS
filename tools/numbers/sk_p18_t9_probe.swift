@@ -140,15 +140,21 @@ struct P18T9Probe {
         iddia(kr.map(\.0).sorted() == ["ara", "bitti"], "karne vakaları tam (\(kr.count))")
         for (ad, hx) in kr {
             guard let k = SKTrainAkisKarnesi(try ham(hx)) else { iddia(false, "karne \(ad) çözülmedi"); continue }
-            iddia(k.puan == nil, "karne \(ad): puan nil")
+            iddia(k.puan == nil && k.tur.puan == nil && k.ders.puan == nil, "karne \(ad): puan nil (üst · tur · ders)")
             if ad == "ara" {
-                iddia(k.sayilan == 3 && k.isabet == 2 && k.tembel == .init(okuma: .H, isabet: 2) && k.kazandi == nil && k.cumle == nil
-                      && k.secim.A == .init(n: 2, isabet: 1) && k.secim.D.n == 0 && k.piyasa == .init(H: 2, A: 1, D: 0, B: 0)
-                      && k.secilmedi == 1 && k.void == .init(n: 2, nodata: 1, offline: 1),
-                      "karne ara: sayılan · tembel · seçim · piyasa · seçilmedi · void birebir")
+                let t = k.tur
+                iddia(t.sayilan == 3 && t.isabet == 2 && t.tembel == .init(okuma: .H, isabet: 2) && t.kazandi == nil && t.cumle == nil
+                      && t.secim.A == .init(n: 2, isabet: 1) && t.secim.D.n == 0 && t.piyasa == .init(H: 2, A: 1, D: 0, B: 0)
+                      && t.secilmedi == 1 && t.void == .init(n: 2, nodata: 1, offline: 1) && t.rozet == nil && t.sureSatiri == nil,
+                      "karne ara · tur: sayılan · tembel · seçim · piyasa · seçilmedi · void birebir; rozet yok")
+                iddia(k.ders.sefer == 2 && k.ders.sayilan == 9 && k.ders.tembel == .init(okuma: .H, isabet: 4)
+                      && k.ders.secim.A == .init(n: 4, isabet: 2) && k.ders.cumle?.first?.anahtar == "train:p18.karne.baslik",
+                      "karne ara · ders: sefer · sayılan · tembel · seçim · cümle birebir")
             } else {
-                iddia(k.cumle?.count == 1 && k.cumle?.first?.anahtar == "train:p18.karne.baslik" && k.tembel == nil && k.kazandi == false,
-                      "karne bitti: cümle satırı çözülür · tembel nil · kazandı false")
+                iddia(k.tur.rozet == "SURESI_DOLDU" && k.tur.sureSatiri?.anahtar == "train:p18.sure.kapandi" && k.tur.cumle == nil
+                      && k.tur.tembel == nil && k.tur.kazandi == nil,
+                      "karne bitti · tur: SURESI_DOLDU rozeti + süre satırı çözülür · cümle nil")
+                iddia(k.ders.sefer == 0 && k.ders.cumle == nil, "karne bitti · ders: sefer 0 · cümle nil")
             }
         }
 

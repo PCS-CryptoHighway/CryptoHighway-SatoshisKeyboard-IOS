@@ -3264,9 +3264,11 @@ struct SKTrainAkisOnizlemeDTO: Decodable, Equatable {
     let piyasa: [SKTrainAkisHukumSatiri]?
 }
 
-/// `AkisKarnesiSemasi` (S-P18-1) — `SeferDto.karne` / `araKarne`, kalıp akis (pilot kare 5). `tembel` = sayılan kartlarda en sık
-/// ölçülen okuma ve onun isabeti (`nil` hiç sayılan yoksa); `kazandi` yalnız karnede. `secim` okumaya göre (N · isabet); `piyasa`
-/// ölçülen okuma dağılımı. `cumle` sürerken `nil`; `puan` her zaman null — alan taşınır, değer okunmaz.
+/// `AkisKarnesiSemasi` (S-P18-2 · e55c7669, P17 emsali) — `SeferDto.karne` / `araKarne`, kalıp akis: `{tur, ders, puan}`.
+/// Tur ve ders aynı çekirdeği taşır (pilot kare 5): `tembel` = sayılan kartlarda en sık ölçülen okuma ve onun isabeti (`nil`
+/// hiç sayılan yoksa); `kazandi` yalnız karnede; `secim` okumaya göre (N · isabet); `piyasa` ölçülen okuma dağılımı; SEÇİLMEDİ ve
+/// VOID sayılmaz. Tur ek olarak SURESI_DOLDU'da `rozet` + `sureSatiri` (`train:p18.sure.kapandi`) taşır; ders, sayılan kartı olan
+/// sefer sayısını (`sefer`). `cumle` sürerken tur için `turBitmedi`, ders için sayılan ≥ ROUND olunca. `puan` her zaman null.
 struct SKTrainAkisKarnesi: Decodable, Equatable {
     struct Tembel: Decodable, Equatable {
         let okuma: SKTrainAkisOkuma
@@ -3294,40 +3296,101 @@ struct SKTrainAkisKarnesi: Decodable, Equatable {
         let offline: Int
     }
 
-    let sayilan: Int
-    let isabet: Int
-    let tembel: Tembel?
-    let kazandi: Bool?
-    let secim: Secim
-    let piyasa: OkumaSayisi
-    let secilmedi: Int
-    let void: VoidSatiri
-    let cumle: [SKCumleSatiri]?
+    /// `AkisTurKarnesiSemasi` — tur = sefer.
+    struct Tur: Decodable, Equatable {
+        let sayilan: Int
+        let isabet: Int
+        let tembel: Tembel?
+        let kazandi: Bool?
+        let secim: Secim
+        let piyasa: OkumaSayisi
+        let secilmedi: Int
+        let void: VoidSatiri
+        let cumle: [SKCumleSatiri]?
+        /// Server `z.null()`: her zaman `nil`.
+        let puan: SKHamJSON?
+        /// Yalnız `SURESI_DOLDU` (DENETIM-INIS-SP18-2 İ1); bilinmeyen değer `nil`.
+        let rozet: String?
+        /// SURESI_DOLDU satırı (`train:p18.sure.kapandi` {p1 sayılan, p2 gün}); çözülemezse `nil`.
+        let sureSatiri: SKCumleSatiri?
+
+        private enum CodingKeys: String, CodingKey {
+            case sayilan, isabet, tembel, kazandi, secim, piyasa, secilmedi, void, cumle, puan, rozet, sureSatiri
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            sayilan = try c.decode(Int.self, forKey: .sayilan)
+            isabet = try c.decode(Int.self, forKey: .isabet)
+            tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
+            kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)
+            secim = try c.decode(Secim.self, forKey: .secim)
+            piyasa = try c.decode(OkumaSayisi.self, forKey: .piyasa)
+            secilmedi = try c.decode(Int.self, forKey: .secilmedi)
+            void = try c.decode(VoidSatiri.self, forKey: .void)
+            cumle = SKTrainAkisKarnesi.cumleCoz(try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle))
+            puan = nil
+            rozet = (try? c.decodeIfPresent(String.self, forKey: .rozet)).flatMap { $0 == "SURESI_DOLDU" ? $0 : nil }
+            sureSatiri = (try c.decodeIfPresent(SKHamJSON.self, forKey: .sureSatiri)).flatMap(SKCumleSatiri.init)
+        }
+    }
+
+    /// `AkisDersKarnesiSemasi` — oyuncunun bu dersteki bütün seferleri; `sefer` = sayılan kartı olan sefer sayısı.
+    struct Ders: Decodable, Equatable {
+        let sayilan: Int
+        let isabet: Int
+        let tembel: Tembel?
+        let kazandi: Bool?
+        let secim: Secim
+        let piyasa: OkumaSayisi
+        let secilmedi: Int
+        let void: VoidSatiri
+        let cumle: [SKCumleSatiri]?
+        /// Server `z.null()`: her zaman `nil`.
+        let puan: SKHamJSON?
+        let sefer: Int
+
+        private enum CodingKeys: String, CodingKey {
+            case sayilan, isabet, tembel, kazandi, secim, piyasa, secilmedi, void, cumle, puan, sefer
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            sayilan = try c.decode(Int.self, forKey: .sayilan)
+            isabet = try c.decode(Int.self, forKey: .isabet)
+            tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
+            kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)
+            secim = try c.decode(Secim.self, forKey: .secim)
+            piyasa = try c.decode(OkumaSayisi.self, forKey: .piyasa)
+            secilmedi = try c.decode(Int.self, forKey: .secilmedi)
+            void = try c.decode(VoidSatiri.self, forKey: .void)
+            cumle = SKTrainAkisKarnesi.cumleCoz(try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle))
+            puan = nil
+            sefer = try c.decode(Int.self, forKey: .sefer)
+        }
+    }
+
+    let tur: Tur
+    let ders: Ders
     /// Server `z.null()`: her zaman `nil`; P18 karnesi puan taşımaz.
     let puan: SKHamJSON?
 
     private enum CodingKeys: String, CodingKey {
-        case sayilan, isabet, tembel, kazandi, secim, piyasa, secilmedi, void, cumle, puan
+        case tur, ders, puan
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        sayilan = try c.decode(Int.self, forKey: .sayilan)
-        isabet = try c.decode(Int.self, forKey: .isabet)
-        tembel = try c.decodeIfPresent(Tembel.self, forKey: .tembel)
-        kazandi = try c.decodeIfPresent(Bool.self, forKey: .kazandi)
-        secim = try c.decode(Secim.self, forKey: .secim)
-        piyasa = try c.decode(OkumaSayisi.self, forKey: .piyasa)
-        secilmedi = try c.decode(Int.self, forKey: .secilmedi)
-        void = try c.decode(VoidSatiri.self, forKey: .void)
-        // Bir cümle satırı çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
-        if let ham = try c.decodeIfPresent([SKHamJSON].self, forKey: .cumle) {
-            let satirlar = ham.compactMap(SKCumleSatiri.init)
-            cumle = satirlar.count == ham.count ? satirlar : nil
-        } else {
-            cumle = nil
-        }
+        tur = try c.decode(Tur.self, forKey: .tur)
+        ders = try c.decode(Ders.self, forKey: .ders)
         puan = nil
+    }
+
+    /// Bir cümle satırı çözülemezse bütün cümle `nil` (yarım cümle yok — P09 emsali).
+    fileprivate static func cumleCoz(_ ham: [SKHamJSON]?) -> [SKCumleSatiri]? {
+        guard let ham else { return nil }
+        let satirlar = ham.compactMap(SKCumleSatiri.init)
+        return satirlar.count == ham.count ? satirlar : nil
     }
 
     init?(_ h: SKHamJSON?) {

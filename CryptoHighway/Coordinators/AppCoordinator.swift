@@ -120,6 +120,14 @@ final class AppCoordinator: Coordinator {
         }
         // I-P16a — `-sk_p16_vitrin`: P16 ekranının görsel kabul karesi (C-P16 dersi Server'da yok; aynı yalıtım, fikstür Server
         // şemalarıyla doğrulanmış, ağ yalnız grafiğin canlı mumu).
+        // I-P18b — `-sk_p18_vitrin`: P18 ekranının görsel kabul karesi (P18 dersi Server'da `denetimli`; P16 vitrini emsali).
+        if SKP18Vitrini.acik {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: SKP18Vitrini())
+            window?.makeKeyAndVisible()
+            return
+        }
         if SKP16Vitrini.acik {
             _ = LanguageManager.shared
             TemaYonetici.ortak.kapsamSec(.sk)

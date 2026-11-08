@@ -191,14 +191,17 @@ final class SKDersOynaticiDurumu {
         calisiyor = true
         defer { calisiyor = false }
         hata = nil
-        SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi)
+        // I-P18b (535-a): P18 kartını ekran kendiliğinden açar (oyuncu basmadı) → basış ve kabul sesi yok.
+        let akisKarti = ders.kart.kalip == .akis && karar["islem"] == .metin("kart")
+        if !akisKarti { SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi) }
         let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()
         bekleyenAnahtar = anahtar
         do {
             let tur = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
             bekleyenAnahtar = nil
             // Ses sunucunun cevabından (yeni tur: önceki dolum 0); tazele düşse de çalar.
-            kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge)
+            // P18 okuma seçimi tahmin kilidi (P04 rolü, `tradeOpen` bir kez); kendiliğinden kart sessiz.
+            if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .akis) }
             await tazele(s.id)
             return nil
         } catch {
@@ -551,11 +554,23 @@ struct SKDersOynatici: View {
     /// ve sunucuda süren tur varsa 15 sn; turu sunucu açan derste (kartın
     /// `sunucuAcar`ı: P02 · P03 · P05) tur yokken de 15 sn. Süren bir şey yoksa ya da sunucu
     /// okunamazsa döngü biter (`istek_seli_envanter` sınıfı `hata-durur`).
+    /// P18 etkin kartı (ritim için; sunucunun `gorunurDurum`u).
+    private var akisEtkinKart: SKTrainAkisEtkinKart? {
+        durum.guncelTur.flatMap { SKTrainAkisGorunurDurumu($0.gorunurDurum.map(SKHamJSON.nesne)) }?.etkinKart
+    }
+
     private func tazelemeRitmi() async {
         while !Task.isCancelled {
             guard let s = durum.sefer, s.durum == .acik else { return }
             let bekle: TimeInterval
-            if let an = SKM3Istemci.an(s.siradakiTur) {
+            if let k = durum.ders?.kart, k.kalip == .akis,
+                      let r = SKP18Kapi.ritim(durum: akisEtkinKart?.durum, W: akisEtkinKart?.W,
+                                              winMs: durum.ders?.sabitler["WIN_MS"]?.deger.sayi.map { Int($0) },
+                                              simdiMs: Int(SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000)) {
+                // I-P18b (§3 ders 8 · d1 K5): kart pencere sürüyor / kayıt bekleniyorken kapanışa uyanır, kapanıştan
+                // sonraki 30 sn 2 sn ritim (yalnız `GET /sefer`; Binance'e istek yok).
+                bekle = r
+            } else if let an = SKM3Istemci.an(s.siradakiTur) {
                 bekle = min(30, max(1, an.timeIntervalSince(SKTrainZaman.simdi(Date()))))
             } else if durum.turSuruyor {
                 bekle = 15

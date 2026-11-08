@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""sk_p18_akis_guard — I-P18b (P18-PLAN §3 · S-P18-2) P18 «Delta reading» kart durum makinesi ekranı.
+
+Kaynak kodda «doğru görünen» satır davranışı kanıtlamaz (534-d6 dersi): saf kapı (`SKP18Kapi`, `SKP18Parcalari.swift`
+`P18-SAF:BAS…SON`) swiftc'de derlenip sınanır; kablo ve sözlük kaynaktan, Server tarafı Server kökünden okunur.
+
+Yasalar:
+  D1 · probe derlenir ve koşar.
+  D2 · davranış: 2 sn kısa ritim (yalnız PENCERE/KAYIT, kapanış + 30 sn dahil; öncesinde kapanışa uyanış 1…15 sn) ·
+       pencere başı · kendiliğinden kart kapısı (sefer açık · okuma düşmemiş · etkin kart yok · pencerenin kartı yok ·
+       aynı pencere bir kez) · şerit ekseni.
+  K  · kablo: karne (`SKP18Karnesi` `{tur, ders}` · SURESI_DOLDU rozeti + süre satırı · parasız bayrak · tur cümlesi) ·
+       defterde offline VOID «veri yok» değil; kalıp iskelet değil; iki eylem de `SKTrainAkisIstek.kart/.sec` + `baglam.turAc` (`kararVer` yok); kendiliğinden
+       kart `SKP18Kapi.kartAcilir` ile ve istekten ÖNCE `denenen.insert`; dört okuma `allCases` alt alta, bileşen haptiği
+       kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
+       çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
+  S  · sözlük: ekranın çağırdığı her `sk.train.*` anahtarı EN + TR `Localizable.strings`te.
+  R  · Server: `TRAIN_HATA_HTTP` `PENCERE_KULLANILDI` · `KART_ACIK` 409; `AKIS_KART_DURUMLARI` probun enum'uyla birebir;
+       `hata.*` sözleri Server i18n'inde.
+  V1 · vakum: dosya/blok/kaynak yoksa ölçülemedi.
+
+Koşum: python3 tools/numbers/sk_p18_akis_guard.py · Mutasyon: `sk_p18_akis_mutasyon.py` (nöbet değildir).
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BURASI = Path(__file__).resolve().parent
+sys.path.insert(0, str(BURASI.parent / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+KOK = BURASI.parent.parent
+UYG = KOK / "CryptoHighway"
+TRAIN = UYG / "SK" / "Train"
+PARCA = TRAIN / "SKP18Parcalari.swift"
+EKRAN = TRAIN / "Kalip" / "SKKalipAkis.swift"
+OYN = TRAIN / "SKDersOynatici.swift"
+SERVIS = TRAIN / "SKTrainServisi.swift"
+KARNE = TRAIN / "SKP18Karnesi.swift"
+KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
+SKKARNE = TRAIN / "SKKarne.swift"
+PROBE = BURASI / "sk_p18_akis_probe.swift"
+STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
+SRV_ARAYUZ = "src/features/sk-train/kalip.arayuz.ts"
+SRV_SEMA = "src/features/sk-train/train.schema.ts"
+SRV_I18N = {d: f"src/content/sk/i18n/{d}/train.json" for d in ("en", "tr")}
+YASALAR = ("D1", "D2", "K", "S", "R", "V1")
+BAS, SON = "// P18-SAF:BAS", "// P18-SAF:SON"
+ASGARI_IDDIA = 30
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+
+
+def oku(p: Path, yasa: dict[str, list[str]]) -> str:
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError:
+        yasa["V1"].append(f"dosya yok: {p.relative_to(KOK)}")
+        return ""
+
+
+def yorumsuz(s: str) -> str:
+    """`//` satır yorumlarını ve `/* */` bloklarını atar (dize içindeki `//` korunur)."""
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    cikti = []
+    for satir in s.splitlines():
+        dizede = False
+        i = 0
+        while i < len(satir):
+            c = satir[i]
+            if c == '"' and (i == 0 or satir[i - 1] != "\\"):
+                dizede = not dizede
+            if not dizede and satir.startswith("//", i):
+                satir = satir[:i]
+                break
+            i += 1
+        cikti.append(satir)
+    return "\n".join(cikti)
+
+
+def saf_blok(kod: str) -> str | None:
+    if kod.count(BAS) != 1 or kod.count(SON) != 1:
+        return None
+    a, b = kod.index(BAS), kod.index(SON)
+    return kod[a:b] if a < b else None
+
+
+def islev(kod: str, imza: str) -> str:
+    """`imza` ile başlayan işlevin dengeli gövdesi (yoksa boş)."""
+    i = kod.find(imza)
+    if i < 0:
+        return ""
+    j = kod.find("{", i)
+    if j < 0:
+        return ""
+    d = 0
+    for k in range(j, len(kod)):
+        if kod[k] == "{":
+            d += 1
+        elif kod[k] == "}":
+            d -= 1
+            if d == 0:
+                return kod[i:k + 1]
+    return ""
+
+
+def probe(yasa: dict[str, list[str]], saf: str) -> int:
+    if not PROBE.is_file():
+        yasa["V1"].append("probe dosyası yok")
+        return 0
+    kaynak = PROBE.read_text(encoding="utf-8") + "\n" + saf + "\n"
+    ozet = hashlib.sha256(kaynak.encode()).hexdigest()[:16]
+    onbellek = Path(tempfile.gettempdir()) / f"sk-p18-akis-{ozet}"
+    if not onbellek.is_file():
+        with tempfile.TemporaryDirectory(prefix="sk-p18-akis-") as d:
+            kes = Path(d) / "probe.swift"
+            kes.write_text(kaynak, encoding="utf-8")
+            cikti = Path(d) / "probe"
+            try:
+                derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kes), "-o", str(cikti)],
+                                       capture_output=True, text=True, env=dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR), timeout=600)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                yasa["V1"].append(f"swiftc koşmadı: {e}")
+                return 0
+            if derle.returncode != 0:
+                h = [l for l in derle.stderr.splitlines() if "error:" in l] or derle.stderr.strip().splitlines() or ["?"]
+                yasa["D1"].append(f"probe derlenmedi: {h[0][-220:]}")
+                return 0
+            cikti.replace(onbellek)
+    kos = subprocess.run([str(onbellek)], capture_output=True, text=True, timeout=120)
+    for l in kos.stdout.splitlines():
+        m = re.match(r"\s*(D\d) (.*)", l)
+        if m and m.group(1) in yasa:
+            yasa[m.group(1)].append(m.group(2))
+    m = re.search(r"PROBE (✅|🔴) (\d+) iddia", kos.stdout)
+    if not m:
+        yasa["D1"].append(f"probe hüküm satırı yok (çıkış {kos.returncode}): {kos.stderr.strip()[-200:]}")
+        return 0
+    n = int(m.group(2))
+    if n < ASGARI_IDDIA:
+        yasa["V1"].append(f"probe {n} iddia < {ASGARI_IDDIA} (vakum)")
+    if kos.returncode != 0 and not yasa["D2"]:
+        yasa["D1"].append(f"probe çıkış {kos.returncode}, bulgu satırı yok")
+    return n
+
+
+def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: str) -> None:
+    e = yorumsuz(ekran)
+    p = yorumsuz(parca)
+    o = yorumsuz(oyn)
+    s = yorumsuz(servis)
+    if "SKKalipIskeleti()" in e or "struct SKKalipAkis" not in e:
+        yasa["K"].append("SKKalipAkis iskelet çiziyor ya da yok")
+    if "baglam.kararVer" in e:
+        yasa["K"].append("P18 eylemi `POST /tur/:id/karar`a gidiyor (oyuncuya kapalı; iki eylem `POST /sefer/:id/tur`)")
+    kk = islev(e, "private func kendiligindenKart(")
+    if "SKP18Kapi.kartAcilir(" not in kk or "SKTrainAkisIstek.kart(" not in kk or "baglam.turAc(" not in kk:
+        yasa["K"].append("kendiliğinden kart `SKP18Kapi.kartAcilir` + `SKTrainAkisIstek.kart` + `baglam.turAc` ile değil")
+    elif not (0 <= kk.find("denenen.insert(") < kk.find("baglam.turAc(")):
+        yasa["K"].append("kendiliğinden kart pencereyi istekten ÖNCE `denenen`e yazmıyor (yinelenen istek seli)")
+    sc = islev(e, "private func sec(")
+    if "SKTrainAkisIstek.sec(" not in sc or "baglam.turAc(" not in sc:
+        yasa["K"].append("okuma seçimi `SKTrainAkisIstek.sec` + `baglam.turAc` ile değil")
+    if "kararHatasi == .pencereKapali { kapananW = k.W }" not in sc or "kapananW == k.W" not in e:
+        yasa["K"].append("409 WINDOW_CLOSED o kartta tuşların yerine satır değil")
+    tus = islev(e, "private func okumaTuslari(")
+    if not re.search(r"VStack\(spacing: normalizeHeight\(\d+\)\)\s*\{\s*ForEach\(SKTrainAkisOkuma\.allCases", tus) or "basisHaptigi: false" not in tus:
+        yasa["K"].append("dört okuma `allCases` alt alta VStack değil ya da bileşen haptiği açık")
+    if "k.sonKararMs.map" not in e:
+        yasa["K"].append("çağrı geri sayımı sunucunun `sonKararMs`inden değil")
+    if "SKTrainAkisGorunurDurumu(" not in e or "baglam.sefer.p18Izleme" not in e:
+        yasa["K"].append("ekran sunucunun `gorunurDurum` / `p18Izleme`sini okumuyor")
+    ol = islev(p, "static func olusanSozu(")
+    if 'guard let v = n?.birikimli else { return "—" }' not in ol or "SKP18Sunum.olusanSozu(n.olusan" not in e:
+        yasa["K"].append("nöbetin oluşan dakikası (Server `olusan` null) «—» olarak çizilmiyor (sessizce düşüyor)")
+    ta = islev(o, "func turAc(")
+    if 'let akisKarti = ders.kart.kalip == .akis && karar["islem"] == .metin("kart")' not in ta:
+        yasa["K"].append("oynatıcı P18 kendiliğinden kartını ayırt etmiyor")
+    if "if !akisKarti { SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi) }" not in ta:
+        yasa["K"].append("P18 kendiliğinden kart basış sesi çalıyor (oyuncu basmadı, 535-a)")
+    if "if !akisKarti { kabulSesi(" not in ta or "ders.kart.kalip == .akis)" not in ta:
+        yasa["K"].append("P18 kabul sesi: kart sessiz değil ya da seçim tahmin kilidi (`bolgeKilidi` .akis) değil")
+    rt = islev(o, "private func tazelemeRitmi(")
+    if "SKP18Kapi.ritim(" not in rt or "k.kalip == .akis" not in rt:
+        yasa["K"].append("oynatıcı ritmi P18 kısa ritmini (`SKP18Kapi.ritim`) kullanmıyor")
+    for kod, vaka, anahtar in (("PENCERE_KULLANILDI", "pencereKullanildi", "sk.train.hata.PENCERE_KULLANILDI"),
+                               ("KART_ACIK", "kartAcik", "sk.train.hata.KART_ACIK")):
+        if f'case (409, "{kod}"): return .{vaka}' not in s or f'case .{vaka}: return ("{anahtar}"' not in s:
+            yasa["K"].append(f"servis 409 `{kod}` → `.{vaka}` / `{anahtar}` değil")
+    kr = yorumsuz(oku(KARNE, yasa))
+    kk2 = yorumsuz(oku(KALIP_KARNE, yasa))
+    sk = yorumsuz(oku(SKKARNE, yasa))
+    if 'case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik)' not in kk2 or '"P16", "P18"]' not in kk2:
+        yasa["K"].append("P18 karnesi `SKKalipKarnesi`nde çizilmiyor")
+    if "SKTrainAkisKarnesi(.nesne(karne))" not in kr or "t.sureSatiri?.metin([:])" not in kr or 'k?.tur.rozet == "SURESI_DOLDU"' not in kr:
+        yasa["K"].append("P18 karnesi sunucunun `{tur, ders}`ini / SURESI_DOLDU rozetini ve süre satırını okumuyor")
+    if "ders?.kart.kalip == .akis" not in islev(sk, "private var rejim: Bool"):
+        yasa["K"].append("P18 karnesinde para satırı (brüt/ücret/net) çiziliyor — `akis` parasız bayrakta değil")
+    if 'k["tur"]?.nesneDegeri?["cumle"]?.dizi' not in islev(sk, "private var cumleler:"):
+        yasa["K"].append("P18 karne cümlesi tur cümlesinden değil")
+    xb = islev(p, "static func x63Beklet(")
+    if 'case .metin("metin")? = n["tur"]' not in xb or 'n["deger"] = .yok' not in xb \
+            or "return ana.map(SKP18Sunum.x63Beklet).compactMap(SKCumleSatiri.init)" not in islev(sk, "private var cumleler:"):
+        yasa["K"].append("X63 bekleniyor: P18 cümlesinin `metin` hücresi (okuma kodu · dağılım) «—» değil, ham kod basılıyor")
+    if "k.voidNeden == .nodata ?" not in islev(p, "static func defterSozu("):
+        yasa["K"].append("defterde offline VOID «VOID · NO DATA» diye yazılıyor")
+    if "SKP18Sunum.okumaAdi(" not in e or "o?.anahtar" not in islev(p, "static func okumaAdi("):
+        yasa["K"].append("okuma adı sunucunun anahtarından değil")
+
+
+def sozluk(yasa: dict[str, list[str]], kod: str) -> int:
+    anahtarlar = sorted(set(re.findall(r'"(sk\.train\.[A-Za-z0-9_.]+)"', kod)))
+    if not anahtarlar:
+        yasa["V1"].append("ekranda dil anahtarı bulunamadı")
+        return 0
+    for d, p in STRINGS.items():
+        try:
+            metin = p.read_text(encoding="utf-8")
+        except OSError:
+            yasa["V1"].append(f"{d} Localizable.strings yok")
+            continue
+        var = set(re.findall(r'^"([^"]+)"\s*=', metin, flags=re.M))
+        for a in anahtarlar:
+            if a not in var:
+                yasa["S"].append(f"{d}: `{a}` Localizable.strings'te yok")
+    return len(anahtarlar)
+
+
+def sunucu(yasa: dict[str, list[str]], kok: Path, probe_kod: str) -> None:
+    try:
+        arayuz = (kok / SRV_ARAYUZ).read_text(encoding="utf-8")
+        sema = (kok / SRV_SEMA).read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"Server dosyası okunamadı: {e}")
+        return
+    for kod in ("PENCERE_KULLANILDI", "KART_ACIK"):
+        if not re.search(rf"^\s*{kod}: 409,", arayuz, flags=re.M):
+            yasa["R"].append(f"Server `TRAIN_HATA_HTTP` `{kod}: 409` yok")
+    m = re.search(r"AKIS_KART_DURUMLARI\s*=\s*\[([^\]]*)\]", sema)
+    srv = re.findall(r"'([A-Z_]+)'", m.group(1)) if m else []
+    pm = re.search(r"enum SKTrainAkisKartDurumu[^{]*\{\s*case ([^\n]+)", probe_kod)
+    prb = [x.strip() for x in pm.group(1).split(",")] if pm else []
+    if not srv or srv != prb:
+        yasa["R"].append(f"`AKIS_KART_DURUMLARI` {srv} ≠ probun enum'u {prb}")
+    for d, yol in SRV_I18N.items():
+        try:
+            metin = (kok / yol).read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"Server {d} i18n okunamadı: {e}")
+            continue
+        for a in ("hata.PENCERE_KULLANILDI", "hata.KART_ACIK", "p18.sure.hatirlat", "p18.sure.kapandi"):
+            if f'"{a}"' not in metin:
+                yasa["R"].append(f"Server {d} i18n `{a}` yok")
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
+    try:
+        kok = ortak_kok("ev")
+        (kok / SRV_SEMA).read_text(encoding="utf-8")
+    except (OSError, SystemExit) as e:
+        print(f"🔴 ÖLÇÜLEMEDİ: Server kökü/dosyası okunamadı: {e}")
+        return 2
+    parca = oku(PARCA, yasa)
+    saf = saf_blok(parca) if parca else None
+    if not saf:
+        print("🔴 ÖLÇÜLEMEDİ: SKP18Parcalari.swift / P18-SAF bloğu yok")
+        return 2
+    ekran = oku(EKRAN, yasa)
+    oyn = oku(OYN, yasa)
+    servis = oku(SERVIS, yasa)
+    probe_kod = PROBE.read_text(encoding="utf-8") if PROBE.is_file() else ""
+    kablo(yasa, ekran, parca, oyn, servis)
+    n_anahtar = sozluk(yasa, ekran + "\n" + parca + "\n" + oku(KARNE, yasa))
+    sunucu(yasa, kok, probe_kod)
+    n_iddia = probe(yasa, saf)
+    kirmizi = sum(len(v) for v in yasa.values())
+    if kirmizi:
+        print(f"🔴 sk_p18_akis_guard: {kirmizi} bulgu")
+        for y in YASALAR:
+            for b in yasa[y]:
+                print(f"  {y} {b}")
+        return 1
+    print(f"✅ sk_p18_akis_guard: {len(YASALAR)} yasa yeşil · probe {n_iddia} iddia · {n_anahtar} anahtar EN+TR (Server {kok.name})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
