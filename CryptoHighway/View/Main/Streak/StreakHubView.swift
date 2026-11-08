@@ -74,12 +74,8 @@ struct StreakHubView: View {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
-                // X60: ⓘ bandın yanında yer kaplar (bindirme «DAY ONE»u örtüyordu) — Terminal ile aynı.
-                HStack(spacing: 0) {
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                    CoachmarkReplayButton(screen: .streak)
-                        .padding(.trailing, normalizeWidth(12))
-                }
+                // X60: ⓘ bandın kardeşi (547 B1 `replay:`) — bindirme «DAY ONE»u örtüyordu. Terminal ile aynı.
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .streak)
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
                 LFAModeStickyHeader(currentMode: .hub)
@@ -1097,28 +1093,17 @@ struct StreakHubView: View {
         //   değil — seri okunmadıysa "zinciri başlat" der (LFA'ya aynı kapı);
         //   olmayan bir zincirin "devamı" vaat edilmez.
         let hasChain = (okunanSeri ?? 0) > 0
-        return Button {
+        // X60 (547 B2): birincil eylem ORTAK tuşta — Terminal'in Buy tuşuyla aynı yazı, köşe ve 44 pt boy.
+        // İkon (`scope`), renk (laserCyan), titreşim ve hedef (LFA) aynen.
+        return NewActionButton(
+            name: AppLocale.t(hasChain ? "streak.cta.continue" : "streak.cta.begin"),
+            ikon: "scope",
+            backgroundColor: StreakPalette.laserCyan,
+            emitDefaultHaptic: false
+        ) {
             hapticFeedback()
             router.pushLFA()
-        } label: {
-            // X60: birincil düğme ROLÜ (`.dugme`) + Terminal'in Buy tuşuyla aynı yükseklik (dikey 12, köşe 12).
-            // Elle mono 13 black · dikey 16 çiziliyordu — aynı rol, iki şekil.
-            HStack(spacing: normalizeWidth(8)) {
-                Image(systemName: "scope")
-                    .font(.system(size: normalize(13), weight: .bold))
-                Text(AppLocale.t(hasChain ? "streak.cta.continue" : "streak.cta.begin"))
-                    .rdlYazi(.dugme)
-                    .skTekSatir()
-            }
-            .foregroundStyle(Color.rdlVurguUstu)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(StreakPalette.laserCyan)
-            )
         }
-        .buttonStyle(LFAPressStyle())
     }
 }
 

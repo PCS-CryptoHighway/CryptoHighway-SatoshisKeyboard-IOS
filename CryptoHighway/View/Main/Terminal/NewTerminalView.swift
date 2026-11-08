@@ -124,14 +124,9 @@ struct NewTerminalView: View {
                 // Yeni Top-Navigator — minimalist tek satır (HeaderView
                 // default compact=true). Activity sayfası dışında her yerde
                 // bu kompakt format aktif.
-                // X60 (Reader 11-08 "hatlar oturmuyor"): ⓘ bandın ÜSTÜNE bindirilince bant daralmıyor,
-                // ViewThatFits uzun satırı seçiyor ve «DAY ONE» ⓘ'nin altına giriyordu (SE'de hiç
-                // görünmüyordu). ⓘ artık bandın YANINDA yer kaplar; bant kalan genişliğe sığan satırı seçer.
-                HStack(spacing: 0) {
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "Unknown")
-                    CoachmarkReplayButton(screen: .terminal)
-                        .padding(.trailing, normalizeWidth(12))
-                }
+                // X60 (Reader 11-08 "hatlar oturmuyor"): ⓘ bandın ÜSTÜNE bindirilince «DAY ONE»u örtüyordu.
+                // ⓘ artık bandın kendi kardeşi (547 B1 `replay:`) — yer kaplar, merdiven kalan genişliği ölçer.
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "Unknown", replay: .terminal)
 
                 // SİNYAL AĞI adım 6 — toplama şeridi: varsayılan iniş ekranı
                 // Terminal, MLBB lobisi gibi davranır ("her girişin kapısı ilk
