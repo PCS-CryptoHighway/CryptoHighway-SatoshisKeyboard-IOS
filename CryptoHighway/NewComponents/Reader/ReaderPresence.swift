@@ -108,6 +108,15 @@ final class GazeMotion: ObservableObject {
 }
 
 struct ReaderPresence: View {
+    /// X107: fazın ölçeği TEK KAYNAK — çizim ve LFA koç satırı (`coachUstPay`) aynı sayıyı okur.
+    static func olcek(_ phase: ChamberPhase) -> CGFloat {
+        switch phase {
+        case .idle: return 0.90
+        case .active: return 1.00
+        case .ultimate: return 1.07
+        case .omegatsu: return 1.12
+        }
+    }
     var phase: ChamberPhase
     /// Doktrin rengi — chamber verir (kuşanılmamışta nötr cyan).
     var accent: Color = .brandCyan
@@ -133,10 +142,10 @@ struct ReaderPresence: View {
     /// Faz → varlık eşlemesi: usta uzaktan gelir, doruğa doğru karşına diker.
     private var presence: (opacity: Double, scale: CGFloat, lift: CGFloat) {
         switch phase {
-        case .idle: return (0.30, 0.90, 0)        // arka duvarda, sessiz
-        case .active: return (0.55, 1.00, -4)     // seans başladı — yaklaşır
-        case .ultimate: return (0.75, 1.07, -8)   // omuzunun dibinde
-        case .omegatsu: return (0.90, 1.12, -10)  // tam karşında
+        case .idle: return (0.30, Self.olcek(phase), 0)        // arka duvarda, sessiz
+        case .active: return (0.55, Self.olcek(phase), -4)     // seans başladı — yaklaşır
+        case .ultimate: return (0.75, Self.olcek(phase), -8)   // omuzunun dibinde
+        case .omegatsu: return (0.90, Self.olcek(phase), -10)  // tam karşında
         }
     }
 

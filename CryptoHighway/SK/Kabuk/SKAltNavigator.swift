@@ -117,9 +117,21 @@ struct SKAltNavigator: View {
     /// `SKAltKapsul` orada 8 pt kullanır.
     static let insetUst: CGFloat = 8
     static let insetAlt: CGFloat = -12
+    /// X107: güvenli alanı olmayan cihazda (SE, ana tuşlu) kapsül ekran dibinden 8 pt yukarıda.
+    /// Önce yorum böyle diyordu ama kod her cihazda −12 kullanıyordu → SE'de kapsül 12 pt ekran
+    /// dışına sarkıyor, tuş yazıları dipte kesiliyordu (X97 kareleri).
+    static let insetAltKenarsiz: CGFloat = 8
+    /// Cihazın alt güvenli alanı (ana tuşlu cihazda 0). Pencere yoksa 0 sayılır: sarkmamak güvenli taraf.
+    @MainActor static var altGuvenliAlan: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first?.safeAreaInsets.bottom ?? 0
+    }
+    /// Kapsülün alt payı: güvenli alan varsa içine 12 pt sarkar, yoksa ekran dibinden 8 pt.
+    @MainActor static var altPay: CGFloat { altGuvenliAlan > 0 ? insetAlt : insetAltKenarsiz }
     /// Kapsülün güvenli alan dibinin üstünde örttüğü yükseklik + nefes payı. Kaydırmayan,
     /// dibe oturan yüzeyin alt payı (LFA araç rayı, X97 #1). Kapsül ölçüsüyle tek kaynak.
-    @MainActor static var ortuPayi: CGFloat { normalize(yukseklik + insetAlt + insetUst) }
+    @MainActor static var ortuPayi: CGFloat { normalize(yukseklik + altPay + insetUst) }
 
     var body: some View {
         HStack(spacing: 0) {

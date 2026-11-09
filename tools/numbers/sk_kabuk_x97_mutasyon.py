@@ -30,7 +30,7 @@ UYA = K / "SK/Uyanis/SKUyanisSatirlari.swift"
 M = [
     ("M1 LFA eski alt pay", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi : normalizeHeight(40)", "normalizeHeight(40)"),
     ("M2 itilen LFA unutuldu", "G1", LFA, "(skKabukIcinde || skItilenEkran) ?", "skKabukIcinde ?"),
-    ("M3 örtü elle sayı", "G1", ALT, "normalize(yukseklik + insetAlt + insetUst)", "normalize(57)"),
+    ("M3 örtü elle sayı", "G1", ALT, "normalize(yukseklik + altPay + insetUst)", "normalize(57)"),
     ("M4 çip şekli söküldü", "G2", RAY, "                .contentShape(Self.hedefSekli)\n        }\n", "        }\n"),
     ("M5 kap uzamıyor", "G2", RAY, "            .padding(.bottom, Self.hedefTasmasi)\n", ""),
     ("M6 yerleşim büyüdü", "G2", RAY, "        .padding(.bottom, -Self.hedefTasmasi)\n", ""),

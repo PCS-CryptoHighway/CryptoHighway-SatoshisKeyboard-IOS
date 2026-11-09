@@ -7,6 +7,13 @@
 - **Kanıt (Server-x103 27c5a28b):** Debug **BUILD SUCCEEDED** · pre-push **✅ GEÇTİ** (553 nöbet; ilk koşu yük ~600–1000 altında 589 sn, tek kırmızı salt-okur mandal; ikinci koşu 305 sn yeşil).
 - **RN (yalnız liste):** `src/sk/ekranlar/defterler/dil/{en,tr}.json:150` `recordhall.entry.row`. Öteki adaylar RN'de yok (RN `purchase.gold.body` · `lfa.tut.forge.prob.d` · `sk.m3.piyasa.*` canlı, ayrı anahtar).
 
+## 2026-11-10 · iOS X107 — X97 kalanı: LFA koç satırı ↔ usta · SE alt kapsül dibi · dal `sk-x107` (sk 4e819da0) · orkestra d33a3228 · **push yok**
+
+- **(1) Koç satırı:** sabit 20 pt; kapüşonlu usta lentonun 12 pt altından asılı → kısa ekranda satır kapüşona ve ışık konisine biniyordu (402 kenarı, SE içi). Yer artık ustanın ölçüsünden: `ReaderFigure.koniSonuY` (çizimle tek kaynak: `kapusonOlcu` · `tepeOrani` · `koniSonuOrani`) + fazın ölçeği `ReaderPresence.olcek` + 4 pt; tavan sayı bloğunun tepesi (SE'de koni ile sayı arası ~30 pt). Faz değişince satır panel hareketiyle iner. SK ve Classic aynı `LFAPlayView`.
+- **(2) SE alt kapsül:** yorum «güvenli alansız cihazda 8 pt» diyordu, kod her cihazda −12 → SE'de kapsül 12 pt ekran dışında. `SKAltNavigator.altPay` (alt güvenli alan > 0 ? −12 : +8); `SKAltKapsul` ve `ortuPayi` (LFA rayı) aynı kaynaktan. Ölçü (ağaç): önce Ranked maxY 668,5 · Train 678 (ekran 667) → sonra 653 · 662.
+- **Nöbet:** yeni `tools/feel/x107_kapsul_koc_guard.py` (A1–A3 kapsül · C1–C3 koç), mutasyon 13/13. `sk_kabuk_x97` G1 + M3 çivisi `altPay`a (anlam aynı), mutasyon 28/28. `NOBET_TABANI` 553 → 554.
+- **Kanıt:** Debug **TEST BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-x103` (27c5a28b) **✅ 554 NÖBET, KIRMIZI YOK** · kareler `X107-kare/sonra2/` 402 + 375, EN+TR, SK LFA · SK Pro · Classic LFA (geçici test `X107-kare/X107Kare.swift.txt`, commit edilmedi). Yük ~700–900 altında çekildi.
+
 ## 2026-11-09 · iOS sk-p17a — I-P17b: P17 tur + ders karnesi · defter · süre satırı · VOID dipnotu · bekleme · YENİ SEFER · dal `sk-p17a` (sk 0962dec0) · Server `sk-p17-kilit-mum` fe8c602a (Server c0833f08 üstünde) · orkestra 938ef051 · **push yok**
 
 - **Karne** `SKP17Karnesi.swift` (`P17K-SAF` Foundation): tablo BÖLGE · OKUMA · FİTİL · SONUÇ · DOĞRU/YANLIŞ (`Grid`; satırlar `sonuc.bolgeKayitlari`, açık turda `gorunurDurum.bolgeler`) · OKUNAN · FİYAT ULAŞTI · DOĞRU OKUMA · RET → DÖNDÜ · KABUL → DÖNMEDİ · KİLİTTE ATR · VOID + bölge başına `p17.olay.void` · «Round close» · TÜM TURLAR. Kare 5: DOĞRU OKUMA · ORT. FİTİL · ORT. ZİYARET · HİÇ ULAŞILMADI · KİLİTTE ATR; hazır değilse «—» + `p17.karakter.bekliyor`. Cümle `SKKarne` (`ders.cumle`), P18 dalına dokunulmadı.

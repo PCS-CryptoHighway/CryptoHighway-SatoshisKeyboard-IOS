@@ -72,7 +72,7 @@ def main() -> int:
     var("G1 LFA", "lfa", r"\.padding\(\.bottom, \(skKabukIcinde \|\| skItilenEkran\) \? SKAltNavigator\.ortuPayi : normalizeHeight\(40\)\)",
         "araç rayı SK'de kapsül örtüsü, Classic 40 değil")
     var("G1 LFA", "lfa", r"@Environment\(\\\.skItilenEkran\) private var skItilenEkran", "itilen LFA bayrağı okunmuyor")
-    var("G1 LFA", "alt", r"static var ortuPayi: CGFloat \{ normalize\(yukseklik \+ insetAlt \+ insetUst\) \}",
+    var("G1 LFA", "alt", r"static var ortuPayi: CGFloat \{ normalize\(yukseklik \+ altPay \+ insetUst\) \}",  # X107: alt pay güvenli alana göre (`altPay`)
         "`ortuPayi` kapsül ölçülerinden türemiyor")
 
     # G2

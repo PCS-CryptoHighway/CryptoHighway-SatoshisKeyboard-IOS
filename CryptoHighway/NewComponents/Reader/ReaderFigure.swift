@@ -30,6 +30,24 @@ enum ReaderVariant {
 }
 
 struct ReaderFigure: View {
+    // ── X107 · kapüşonlu ustanın dikey ölçüsü TEK KAYNAK ────────────────
+    // Çizim (`drawKapuson`) ve LFA koç satırı (`LFAPlayView.coachUstPay`)
+    // aynı sayıları okur: satır ustanın kapüşonuna ve ışık konisine
+    // (omuz çizgileri) binmesin diye yeri bu ölçüden hesaplanır.
+    /// Figür alanı: genişlik ekranın 0,52'si (en çok boyun 0,48'i), boy 1,077 katı.
+    static func kapusonOlcu(ekran: CGSize) -> (w: CGFloat, h: CGFloat) {
+        let w = min(ekran.width * 0.52, ekran.height * 0.48)
+        return (w, w * 1.077)
+    }
+    /// Kapüşon tepesinin figür alanındaki yeri.
+    static let tepeOrani: CGFloat = 0.14
+    /// Omuz/ışık konisinin bittiği yer.
+    static let koniSonuOrani: CGFloat = 0.80
+    /// Tepe `ustY`'ye oturmuş, `olcek` ile tepeden büyütülmüş figürün koni sonu (aynı koordinat).
+    static func koniSonuY(ustY: CGFloat, ekran: CGSize, olcek: CGFloat) -> CGFloat {
+        ustY + (koniSonuOrani - tepeOrani) * kapusonOlcu(ekran: ekran).h * olcek
+    }
+
     var variant: ReaderVariant
     /// Sahne saati — dışarıdan (tek TimelineView, K17 yasası).
     var time: TimeInterval
@@ -122,16 +140,15 @@ struct ReaderFigure: View {
         // ise ana tuvalde TAM-EKRAN menzille gezinir ("telefondan
         // bağımsızmış gibi" — dünya-sabit illüzyon).
         let sw = size.width, sh = size.height
-        let w = min(sw * 0.52, sh * 0.48)   // figür genişliği (eski oran)
-        let h = w * 1.077                    // eski frame oranı (0.56/0.52)
+        let (w, h) = Self.kapusonOlcu(ekran: size)
         let ox = (sw - w) / 2
-        // X60-E (C16): tepe noktası (h * 0.14) verilen çizgiye oturur; yoksa özgün oran.
-        let oy = ustY.map { max(0, $0 - h * 0.14) } ?? sh * 0.12
+        // X60-E (C16): tepe noktası (h * tepeOrani) verilen çizgiye oturur; yoksa özgün oran.
+        let oy = ustY.map { max(0, $0 - h * Self.tepeOrani) } ?? sh * 0.12
         var fig = ctx
         fig.translateBy(x: ox, y: oy)
 
         let cx = w * 0.5
-        let top = CGPoint(x: cx, y: h * 0.14 + bob)
+        let top = CGPoint(x: cx, y: h * Self.tepeOrani + bob)
 
         // Kapüşon gövdesi — sivri tepe, yanlara süzülen eğriler.
         let hoodBot = h * 0.54
@@ -162,7 +179,7 @@ struct ReaderFigure: View {
         fig.fill(face, with: .color(Color.black.opacity(0.95)))
 
         // Omuzlar — kapüşonun altına bitişik; rim-light gövdeyi çizer.
-        let sTop = hoodBot - h * 0.01 + bob * 0.5, sBot = h * 0.80
+        let sTop = hoodBot - h * 0.01 + bob * 0.5, sBot = h * Self.koniSonuOrani
         var shoulders = Path()
         shoulders.move(to: CGPoint(x: cx - w * 0.15, y: sTop))
         shoulders.addLine(to: CGPoint(x: cx + w * 0.15, y: sTop))

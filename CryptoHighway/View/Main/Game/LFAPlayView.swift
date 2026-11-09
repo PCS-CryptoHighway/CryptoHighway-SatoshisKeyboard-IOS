@@ -20,6 +20,10 @@ struct LFAPlayView: View {
     @State private var heroMerkezY: CGFloat? = nil
     /// X60-E (C16) — lentonun alt çizgisi (ekran koordinatı); K28 ustası buradan asılır.
     @State private var lentoAltY: CGFloat? = nil
+    /// X107 — oda tuvalinin çerçevesi (usta bunun üstüne çizilir) ve `gameArea`nın tepesi (global).
+    @State private var odaCercevesi: CGRect? = nil
+    @State private var gameUstY: CGFloat? = nil
+    @State private var comboUstY: CGFloat? = nil
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -550,6 +554,7 @@ struct LFAPlayView: View {
                 readerUstY: lentoAltY.map { $0 + normalizeHeight(12) }
             )
             .ignoresSafeArea()
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { odaCercevesi = $0 }
 
             // 2026-06-11 — Tap zone full-screen. Multi-touch tap+swipe ekranın
             // tamamına yayılır; üzerine binen Button'lar (HeaderView, action
@@ -1082,6 +1087,8 @@ struct LFAPlayView: View {
             Spacer()
 
             comboDisplay
+                // X107 — koç satırının tavanı: sayı bloğunun tepesi (ölçek/pompa ölçüye girmez).
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { comboUstY = $0 }
                 .scaleEffect(pumpScale)
                 .animation(RDLMotion.honest(.spring(response: 0.18, dampingFraction: 0.45)), value: pumpScale)
                 // D3 tier-geçiş pop'u — handleComboTierChange'in animasyonladığı
@@ -1099,10 +1106,17 @@ struct LFAPlayView: View {
         // intensity → typography + color.
         // X60-E (C15 · KARAR 16, M0 `.mantra{position:absolute;top}`): fısıltı
         // BİNDİRMEDİR — eskiden VStack'te 48 pt yer kaplayıp sayıyı hale
-        // merkezinden aşağı itiyordu. Yeri (üstten 20 pt) ve metni (K4) aynen.
+        // merkezinden aşağı itiyordu. Metin (K4) aynen.
+        // X107: sabit 20 pt kısa ekranda satırı ustanın kapüşonuna ve ışık
+        // konisine bindiriyordu (402'de kenarına, SE'de içine). Yer artık
+        // ustanın kendi ölçüsünden (`ReaderFigure.koniSonuY`): koninin bittiği
+        // yerin 4 pt altı (fazın o anki ölçeğiyle — usta yaklaşınca satır da iner), ama
+        // satırın kutusu sayının tepesini geçmez: kısa ekranda (SE) koni ile sayı arası ~30 pt.
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { gameUstY = $0 }
         .overlay(alignment: .top) {
             coachPrompt
-                .padding(.top, normalizeHeight(20))
+                .padding(.top, coachUstPay)
+                .animation(RDLMotion.honest(RDLMotion.panel), value: lfaPhase)
         }
         .overlay(alignment: .top) { omegatsuPhaseStrip }
         .overlay(alignment: .topTrailing) {
@@ -1964,6 +1978,21 @@ struct LFAPlayView: View {
             .allowsHitTesting(false)
     }
 
+    /// X107 — koç satırının `gameArea` tepesinden uzaklığı: ustanın ışık konisinin bittiği
+    /// yerin 4 pt altı (fazın ölçeğiyle), en çok sayı bloğunun tepesine kadar. Usta ölçülmediyse
+    /// eski 20 pt.
+    private var coachUstPay: CGFloat {
+        let taban = normalizeHeight(20)
+        guard let lento = lentoAltY, let oda = odaCercevesi, let ust = gameUstY else { return taban }
+        let koni = ReaderFigure.koniSonuY(ustY: lento + normalizeHeight(12) - oda.minY, ekran: oda.size,
+                                          olcek: ReaderPresence.olcek(lfaPhase)) + oda.minY
+        var pay = koni + normalizeHeight(4) - ust
+        if let combo = comboUstY { pay = min(pay, combo - coachKutuBoyu - ust) }
+        return max(0, pay)
+    }
+    /// Koç satırı kutusunun boyu (`coachPrompt` sabit yükseklik — fade titremesizdir).
+    private var coachKutuBoyu: CGFloat { normalizeHeight(28) }
+
     private var coachPrompt: some View {
         // ZStack + fixed height → text fade in/out causes ZERO layout jitter.
         // Combo position altında sabit kalır; coach voice gelir geçer.
@@ -1992,7 +2021,7 @@ struct LFAPlayView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: normalizeHeight(28))
+        .frame(height: coachKutuBoyu)
     }
 
     private var coachFont: Font {

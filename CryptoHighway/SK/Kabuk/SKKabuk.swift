@@ -205,7 +205,7 @@ struct SKAltKapsul: ViewModifier {
                 } else {
                     SKAltNavigator()
                         .padding(.top, normalize(SKAltNavigator.insetUst))
-                        .padding(.bottom, normalize(SKAltNavigator.insetAlt))
+                        .padding(.bottom, normalize(SKAltNavigator.altPay))
                 }
             }
     }
