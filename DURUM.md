@@ -1,3 +1,9 @@
+## 2026-11-09 · iOS X99 — ⓘ aynası Server 4eb7a436 · dal `sk-x99` (sk 181642e9) · **push yok**
+
+- **Ayna (`ayna.py --yaz`, yeni bayt yok):** TR `council.power.nasil[2]` «Ranked piyasa takımı» · TR+EN `vote.markets.nedir` (Server X93) + `AYNA.json` 3 özet. Başka fark yok.
+- **Kanıt:** Debug **BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-542-x93` **✅ 551 NÖBET, KIRMIZI YOK** · ad taraması 0.
+- **RN notu (kod yok):** RN origin/sk bu üç satırda hâlâ eski bayt (`src/sk/bilgi/icerik{,-tr}`); sonraki `tools/sk-kabuk/bilgi-ayna.mjs` koşusu Server 4eb7a436'dan alır.
+
 ## 2026-11-09 · iOS X79-D4 — Packs ekran zemini + zeminsiz SK kök nöbeti · dal `sk-x79d4` (sk 8c4d4126) · orkestra d33a3228 · **push yok**
 
 - **Kök (X76 D4):** `SK/Paket/SKPaketlerKoku.swift` zemin çizmiyordu; karede 0,0,0. `.pageTitle` sonrasına `.skM3KokZemini()` eklendi.

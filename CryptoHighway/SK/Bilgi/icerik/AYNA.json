@@ -37,7 +37,7 @@
   "train.icerik.json": "f6f7fcacb16ccdc497f78d2a097e0c2e7a788084999298ee6f6beebbdb751a7c",
   "transparency.icerik.json": "d67a346a303abe6961ad427f6b69adaa3d21dfeb13cb982346ee5cca57112b69",
   "trial.icerik.json": "a6d10dc491ba353928bcd1abef1f7cbef9e4833b4488ab33445c6e2ec4b19df9",
-  "vote.icerik.json": "2c30a8729acfaf921c88f32130bb3ee237d597b13164172a3c0f333519f86e28",
+  "vote.icerik.json": "deb26f91f8b1702df89d111c597138bcde323879fd814385c06be141d670b914",
   "wallet.icerik.json": "f4da1b0e41efc43e7bacb25b259483feda60e18ded52aec99ed1aa5d9e9c19aa",
   "week.icerik.json": "9e8234314db8e761afc7e083384bcbd5ab56e9d2cb4ced5d81bec3f21cfbeb17"
  },
@@ -54,7 +54,7 @@
   "boards.icerik.tr.json": "a3371298657c531bbd80b3dda87b10eca044784ec62070b35c641ee9fb021695",
   "btcfall.icerik.tr.json": "f3a7feadc46fce0f8245a1e5b50e0ba038f4287ba00e02127481ef1f80b28095",
   "ch.icerik.tr.json": "aa7a745fd4277413bf1d58bfcd8828489b0fe23c5549e01ec715cc446122552c",
-  "council.icerik.tr.json": "22cedefbeae24e8bb8aefa3a1e0bd47de87c6c728c02563bcf5fc41ed90c9f31",
+  "council.icerik.tr.json": "49e2de0ba23d2e3bf34597b2a42ebeb4af07e10e14d2ba7e169141f7133f6780",
   "craft.icerik.tr.json": "2cf6de00bed2c5431a2a348574b044975952d0f85d58c5ce3d1d9b866d618a94",
   "events.icerik.tr.json": "20f9d8774c312b53f48a523542054804eb52304698eb9a78614a9cb2eb2c9307",
   "forge.icerik.tr.json": "0c23b3f116c7be408ae6908edbfa8e8164315db7a364bd10aa1f097092678684",
@@ -82,7 +82,7 @@
   "train.icerik.tr.json": "0e145fc56cfbcf1b5d68bfc2620a460e0563928fa7a4e83cfa7258539c5eb9d1",
   "transparency.icerik.tr.json": "ac6ea2ebeb29f53eee73c3ee8fa94b12bc1e730330fa3a984a2bdb6d47c2b174",
   "trial.icerik.tr.json": "a7b1ae346d9c244a8bc3f835863012792b8003bae21a79188083e21393890ca3",
-  "vote.icerik.tr.json": "3d8a3caf76c38021d368e64570afef740132307b322fd522dfb8d65e25bd773b",
+  "vote.icerik.tr.json": "ece7eb46b4d91913ad404c25644d83728789af46154d26b51b597d3d162c12dd",
   "wallet.icerik.tr.json": "b94ec20fb3637f54ef7868b9bea7dbbf2001c788f13342f21bbee0e04ac27698",
   "week.icerik.tr.json": "faa36be3fbe06cb6d9f9de39e94bab23d17c3e57352cba9c856b93efd4bf979c"
  },
