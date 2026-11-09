@@ -1,3 +1,11 @@
+## 2026-11-09 · iOS X79-D4 — Packs ekran zemini + zeminsiz SK kök nöbeti · dal `sk-x79d4` (sk 8c4d4126) · orkestra d33a3228 · **push yok**
+
+- **Kök (X76 D4):** `SK/Paket/SKPaketlerKoku.swift` zemin çizmiyordu; karede 0,0,0. `.pageTitle` sonrasına `.skM3KokZemini()` eklendi.
+- **Nöbet:** `tools/numbers/sk_kok_zemin_guard.py`. Kökleri `destinationView` + `SKDunyaKoku.ekran`'dan çıkarır, parametreyle bağlananlar dahil 33 kök; 2 ortak yardımcıyı da doğrular. Sınır: statik; zeminin en dış katmanda olduğunu kare ölçer. Mutasyon `sk_kok_zemin_mutasyon.py` 10/10. `NOBET_TABANI` 551. Tarama: Packs dışında zeminsiz kök yok.
+- **Kare** (`../X79-kare/`, 3 nokta): varsayılan `.pro` tema Packs EN + TR 18,18,18 = Keyboard = SK Boards. `-sk_tema default` Packs EN + TR ve Keyboard 4,24,35. Yani Packs artık kardeşleriyle aynı rolü, temayla birlikte izliyor.
+- **Düzeltme:** brifteki «4,24,35» yalnız `default` temada doğrudur; dayanağı `KARAR-NOTU-X79`'daki yanlış cümleydi, not düzeltildi.
+- **Yan bulgu ölçüldü:** X76'da tema değişmedi. 18,18,18 `.pro` `rdlZemin`'i. X76'nın 4,24,35 kareleri CH ekranları ve kendi zeminini çiziyor: Forge `.pro`da 4,24,35, `default`ta 16,36,45. **Açık konu, dokunulmadı:** varsayılan temada SK kökü #121212, itilen CH ekranı 4,24,35; aynı kabukta iki zemin.
+
 ## 2026-11-09 · iOS X74 — KARAR 132/133 kalan metin işleri (TR Onay bekler) · dal `sk-x74` (sk 5a22c9fd) · orkestra d33a3228 · **push yok**
 
 - **(1) `hunt.title` (132 e, L-1):** Server `av-defteri.icerik.ts:873-874` «HUNT LEDGER / AV DEFTERİ» doğrulandı; iOS aynası kaynağa döndü, `[K]` kalktı (ekran başlığı). `hunt.row` izler: «Hunt Ledger / Av Defteri». `.pending` + yedek + paket md aynı.

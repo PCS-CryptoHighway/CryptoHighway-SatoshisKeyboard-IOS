@@ -87,6 +87,7 @@ struct SKPaketlerKoku: View {
             .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(sayfaBasligi)
+        .skM3KokZemini()
         // Onay bir ALERT'tir: iki seçenek (Aç · Vazgeç) + mesajda fiyat, ücret,
         // bakiye. Dize literalleri çağrının DIŞINDA (`alert_dili_guard`).
         .alert(onayBasligi, isPresented: onayAcik, presenting: onayBekleyen) { istek in
