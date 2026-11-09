@@ -327,7 +327,8 @@ struct SKCamCubuk: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SKUstBar(dunya: dunya)
+            // X97 #2: çubuğun 44'lük hedefi rayın kabının altında kalmasın.
+            SKUstBar(dunya: dunya).zIndex(1)
             SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
             // R3 I8 · KARAR 144: P02 bekleyen sinyal şeridi (teklif yokken 0 pt; gerekçe `SKSinyalSeridi` başlığı).
             SKSinyalSeridi()

@@ -594,7 +594,8 @@ fi
 # 2026-11-08 · iOS sk-x67 (orkestra 938ef051, X67 WS replaced); 55210f03 üstünde: 548 + ws_tek_soket_x67_guard (uygulama ömrü boyunca tek soket: `sessionReplaced` kalıcı `oturumDevredildi` · connectInternal tek kapı · yalnız çıkış/elle/giriş devralır · ekran onAppear geri çalmaz · handleFailureLocked yetim soket yok · tek üretici/tek servis · devir şeridi Classic tam/kompakt + SK `SKDevirSeridi` dokunuşla devralır · ön plan devralır · katalog EN+TR; mutasyon 31/31) = 549.
 # 2026-11-08 · iOS sk-p18b (orkestra 938ef051, S-P18-2 iOS eşi): 549 + sk_p18_akis_guard (P18 kart durum makinesi ekranı: saf kapı `SKP18Kapi` swiftc 33 iddia — 2 sn kısa ritim · kendiliğinden kart kapısı · şerit ekseni; kablo iki eylem `SKTrainAkisIstek` + `turAc` · 409 PENCERE_KULLANILDI/KART_ACIK · kendiliğinden kart sessiz · okuma kilidi `tradeOpen`; sözlük EN+TR; Server 409 + kart durumları; mutasyon sk_p18_akis_mutasyon 38/38) = 550.
 # 2026-11-08 · iOS sk-p17a (orkestra 938ef051, I-P17a): 551 + sk_p17_kabul_ret_guard (P17 oyun ekranı: saf katman `SKP17Sunum` probu · kablo · N1 ATR başlığı · vitrin Zod).
-NOBET_TABANI=552
+# 2026-11-09 · iOS sk-x97 (X76-SK kabuk düzeltmeleri): 552 + sk_kabuk_x97_guard (LFA rayı · ray ve çubuk 44 pt · Pro tepe · grafik dikeyi · kapalı modül · çip başlığı · uyanış RM · 0×0; mutasyon 28/28).
+NOBET_TABANI=553
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

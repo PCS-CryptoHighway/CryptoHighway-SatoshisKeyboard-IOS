@@ -100,6 +100,23 @@ extension EnvironmentValues {
 // MARK: - Ray satırı
 
 struct SKRaySatiri: View {
+    /// ═══ X97 #2 · RAY DOKUNMA ALANI ═══════════════════════════════════════
+    /// Görünen ray 28 pt (402), çip yazısı 13,3. Hedef 44: ama `ScrollView` kendi
+    /// sınırının dışında dokunuş almaz, yani şekil tek başına yetmez (⓵ notu).
+    /// Kap, satırın ALTINA `hedefTasmasi` kadar uzar, dış negatif pay yerleşimi
+    /// aynı tutar: ray ve altındaki içerik bir piksel oynamaz.
+    /// Yukarı değil aşağı: üstte çubuğun kendi 44'ü var (`SKCamCubuk` çubuğu üste alır).
+    /// Çubuk SE'de 44'ten kısadır ve o pay kadar raya taşar: `cubukTasmasi` hedefe eklenir.
+    /// `satirBoyu` ölçüldü: 402'de 28,0 = normalize(30,5); SE ölçüsü DURUM'da.
+    @MainActor private static var satirBoyu: CGFloat { normalize(30.5) }
+    @MainActor private static var cubukTasmasi: CGFloat { max(0, (RDLOlcu.dokunmaTabani - normalize(48)) / 2) }
+    @MainActor private static var hedefBoyu: CGFloat { RDLOlcu.dokunmaTabani + cubukTasmasi }
+    @MainActor private static var hedefTasmasi: CGFloat { max(0, hedefBoyu - satirBoyu) }
+    /// Satır ortasındaki öğenin alanı, satırın tepesinden başlasın diye aşağı kayar.
+    @MainActor private static var hedefSekli: SKDokunmaSekli {
+        SKDokunmaSekli(boy: hedefBoyu, kayma: hedefTasmasi / 2)
+    }
+
     let dunya: SKDunya
     /// Ekranda duran çipin adı — kök ekranındaysak rayın ilk çipi.
     let etkinCip: String?
@@ -128,7 +145,9 @@ struct SKRaySatiri: View {
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalize(4))
+            .padding(.bottom, Self.hedefTasmasi)
         }
+        .padding(.bottom, -Self.hedefTasmasi)
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.rdlCizgi)
@@ -163,6 +182,7 @@ struct SKRaySatiri: View {
                                     .fill(Color.brandCyan)
                             }
                         }
+                        .contentShape(Self.hedefSekli)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
@@ -211,7 +231,7 @@ struct SKRaySatiri: View {
     /// görünürlük (h.44) ve "sayfası yoksa çıkma" kuralı tek yerde yaşar.
     /// Bu satırın işi yalnız KİMLİĞİ ve CANLI DEĞERLERİ vermek.
     private var bilgiDugmesi: some View {
-        SKBilgiDugmesi(kimlik: pilim.bilgiKimligi, canli: canliDegerler)
+        SKBilgiDugmesi(kimlik: pilim.bilgiKimligi, canli: canliDegerler, dokunmaKaymasi: Self.hedefTasmasi / 2)
             .padding(.horizontal, normalizeWidth(4))
     }
 
@@ -256,10 +276,12 @@ struct SKRaySatiri: View {
                             .fill(Color.brandCyan.opacity(0.10))
                     }
                 }
+                .contentShape(Self.hedefSekli)
         }
         .buttonStyle(.plain)
         .disabled(!hazir)
         .fixedSize()
+        .accessibilityAddTraits(etkin ? .isSelected : [])
         .accessibilityHint(hazir ? "" : cip.hedef.beklemeNotu)
         .accessibilityValue(kapali ? SKKabukMetin.t("kabuk.kapi.ipucu") : "")
     }

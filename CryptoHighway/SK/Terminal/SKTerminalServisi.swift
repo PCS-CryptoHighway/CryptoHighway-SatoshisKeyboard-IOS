@@ -341,6 +341,10 @@ enum SKTerminalHatasi: Error, Equatable {
     case istekReddi
     case ulasilamadi              // ağ, çözümleme, 5xx, bilinmeyen
 
+    /// X97 #10: Signal Board · Live Flow kendi sayfası da olur; orada «terminal açık değil» konuyu
+    /// yanlış söyler (X76 kare). Modül kapalı satırı kök ailesinin onaylı cümlesi, öteki hâller aynen.
+    var modulSatiri: String { self == .modulKapali ? "sk.m3.durum.kapali" : metinAnahtari }
+
     /// Oyuncuya tek satır (Localizable anahtarı; EN+TR).
     var metinAnahtari: String {
         switch self {

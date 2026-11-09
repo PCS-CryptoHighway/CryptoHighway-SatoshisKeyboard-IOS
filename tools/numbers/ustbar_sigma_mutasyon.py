@@ -25,7 +25,7 @@ MUTASYONLAR = [
     ("M2 avatar ayak izi 44 olur (S3 bütçesi de düşer)", "S1", USTBAR,
      "                    .skAyakIzi(24)   // M0 avatar h-6 w-6", "                    .skAyakIzi(44)"),
     ("M3 ayak izi formülü payı iki kez öder", "S1", USTBAR,
-     "padding(.horizontal, -normalize((44 - genislik) / 2))", "padding(.horizontal, -normalize(44 - genislik))"),
+     "padding(.horizontal, -(RDLOlcu.dokunmaTabani - normalize(genislik)) / 2)", "padding(.horizontal, -(RDLOlcu.dokunmaTabani - normalize(genislik)))"),
     ("M4 dış pay 16'ya çıkar", "S1", USTBAR,
      "        .padding(.leading, normalizeWidth(12))\n        .padding(.trailing, normalizeWidth(12))",
      "        .padding(.leading, normalizeWidth(16))\n        .padding(.trailing, normalizeWidth(16))"),

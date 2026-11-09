@@ -12,10 +12,15 @@ import SwiftUI
 
 struct SKEnvanterKoku: View {
     @State private var yoklama = SKM3KokYoklamasi(.envanter)
+    /// X97 #11: rayda çipin adı başlıktır (KEYBOARD); çekmeceden itilince satırın adı (SK INVENTORY).
+    @Environment(\.skKabukIcinde) private var kabukIcinde
+    private static let rayAdi = "KEYBOARD"
+    private static let cekmeceAdi = "SK INVENTORY"
 
     var body: some View {
         ScrollView {
-            SKM3KokIskeleti(dilAnahtari: "sk.cekmece.sk.inventory", baslik: "SK INVENTORY",
+            SKM3KokIskeleti(dilAnahtari: kabukIcinde ? "sk.cip.keyboard" : "sk.cekmece.sk.inventory",
+                            baslik: kabukIcinde ? Self.rayAdi : Self.cekmeceAdi,
                             bilgi: "inventory.nft", durum: yoklama.durum)
         }
         .skM3KokZemini()

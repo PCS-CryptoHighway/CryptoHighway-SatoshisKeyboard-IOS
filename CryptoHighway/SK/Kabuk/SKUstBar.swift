@@ -199,9 +199,9 @@ struct SKUstBar: View {
                     .foregroundStyle(Color.rdlSoluk)
                     // 🔴 44pt — HIG'in en eski sayısı, `hedef_alani_guard`ın
                     //   ölçtüğü şey. Glif 16 kalır, DOKUNULABİLİR alan 44
-                    //   olur: çubuk zaten 48 yüksekliğinde, yani bu büyüme
-                    //   hiçbir pikseli oynatmaz ama ıskalanan dokunuşu bitirir.
-                    .frame(width: normalize(44), height: normalize(44))
+                    //   olur ve ÖLÇEKSİZDİR (X97 #2: `normalize(44)` 402'de
+                    //   40,3, SE'de daha az; taban olmaktan çıkıyordu).
+                    .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                     .contentShape(Rectangle())
                     .skAyakIzi(20)   // M0 ≡: glif + px-0.5
             }
@@ -214,7 +214,7 @@ struct SKUstBar: View {
                 router.pushProfile(context: .terminal)
             } label: {
                 Avatar(imageName: depo.ozet.avatarUrl, frame: normalize(24))
-                    .frame(width: normalize(44), height: normalize(44))
+                    .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                     .contentShape(Rectangle())
                     .skAyakIzi(24)   // M0 avatar h-6 w-6
             }
@@ -291,7 +291,11 @@ struct SKUstBar: View {
             // `para` zaten "$…" biçiminde gelir (`SKSanalDolar.metin`).
             cuzdanCipi(SKParaCipi(deger: depo.ozet.para, birim: .yok, renk: .rdlVurgu))
             cuzdanCipi(SKParaCipi(deger: depo.ozet.gold, birim: .gold, renk: .rdlMetin))
-            cuzdanCipi(SKParaCipi(deger: depo.ozet.h2o, birim: .h2o, renk: .rdlVeri))
+            // X97 #17: okunmamış H2O'da düğme de yok. Boş etiketli düğme ağaçta 0×0
+            // etiketsiz öğe (VoiceOver gürültüsü) ve HStack'te fazladan 4 pt aralıktı.
+            if depo.ozet.h2o != nil {
+                cuzdanCipi(SKParaCipi(deger: depo.ozet.h2o, birim: .h2o, renk: .rdlVeri))
+            }
             seriDugmesi
             // Sohbet ve zil ŞERİTTE DEĞİL: eylem tuşları sağda sabit durur
             // (yukarıda); şeritte yalnız veri çipleri kayar (orkestra 12:
@@ -333,16 +337,19 @@ struct SKUstBar: View {
             hapticFeedback()
             router.pushTutorials()
         } label: {
-            if let trial = SKIlerlemeServisi.ortak.yol.veri?.trial {
-                // Saat yalnız sunucu bir deneme cevapladıyken koşar. Kadans tek
-                // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn.
-                // Bitiş anı cihaz eksenine sunucu farkıyla çevrilir.
-                TimelineView(.countdown(deadline: denemeBitisi(trial))) { _ in
-                    denemeCipi(trial)
+            Group {
+                if let trial = SKIlerlemeServisi.ortak.yol.veri?.trial {
+                    // Saat yalnız sunucu bir deneme cevapladıyken koşar. Kadans tek
+                    // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn.
+                    // Bitiş anı cihaz eksenine sunucu farkıyla çevrilir.
+                    TimelineView(.countdown(deadline: denemeBitisi(trial))) { _ in
+                        denemeCipi(trial)
+                    }
+                } else {
+                    rehberYazisi
                 }
-            } else {
-                rehberYazisi
             }
+            .contentShape(SKDokunmaSekli())
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -405,7 +412,7 @@ struct SKUstBar: View {
         Button {
             hapticFeedback()
             router.pushWallet()
-        } label: { cip }
+        } label: { cip.contentShape(SKDokunmaSekli()) }
         .buttonStyle(.plain)
         .fixedSize()
     }
@@ -442,7 +449,8 @@ struct SKUstBar: View {
                 }
             }
             .rdlYazi(.satirMetni)
-            .frame(height: normalize(44))
+            .frame(height: RDLOlcu.dokunmaTabani)
+            .contentShape(SKDokunmaSekli())
         }
         .buttonStyle(.plain)
         .fixedSize()
@@ -459,7 +467,7 @@ struct SKUstBar: View {
                 .scaledToFit()
                 .frame(width: normalize(16), height: normalize(16))
                 .foregroundStyle(Color.rdlSoluk)
-                .frame(width: normalize(44), height: normalize(44))
+                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                 .contentShape(Rectangle())
                 .skAyakIzi(24)   // M0 zil: h-4 w-4 px-1
                 .overlay(alignment: .topTrailing) {
@@ -491,7 +499,7 @@ struct SKUstBar: View {
                 .scaledToFit()
                 .frame(width: normalize(16), height: normalize(16))
                 .foregroundStyle(Color.rdlSoluk)
-                .frame(width: normalize(44), height: normalize(44))
+                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                 .contentShape(Rectangle())
                 .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1
         }
@@ -539,7 +547,24 @@ extension View {
     /// alanı komşu BOŞLUĞA taşar (çizim taşmaz; komşu tuşla örtüşen dilimde
     /// `HStack`in sonraki çocuğu üsttedir). `hedef_alani_guard` için zincirde
     /// `.frame(44, 44)` durur; `ustbar_sigma_guard` S1 dört tuşta bunu arar.
+    /// X97 #2: hedef ÖLÇEKSİZ 44, ayak izi M0'ın ölçekli kutusu; pay ikisinin farkı.
     func skAyakIzi(_ genislik: CGFloat) -> some View {
-        padding(.horizontal, -normalize((44 - genislik) / 2))
+        padding(.horizontal, -(RDLOlcu.dokunmaTabani - normalize(genislik)) / 2)
+    }
+}
+
+// MARK: - Dokunma şekli (görünen boy değişmez)
+
+/// X97 #2 — dokunma tabanı (`RDLOlcu.dokunmaTabani`) bir ŞEKİLDİR, yerleşim çerçevesi değil:
+/// görünen boy ve satır ritmi oynamaz, çevresindeki boşluk dokunulur olur. `SKBilgiDugmesi`
+/// emsali. Boy ve en asgaridir; öğe zaten büyükse kendi kutusu kalır. `kayma`: alanın dikey kayması (pt).
+struct SKDokunmaSekli: Shape {
+    var boy: CGFloat = RDLOlcu.dokunmaTabani
+    var kayma: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let en = max(rect.width, RDLOlcu.dokunmaTabani)
+        let dikey = max(rect.height, boy)
+        return Path(CGRect(x: rect.midX - en / 2, y: rect.midY - dikey / 2 + kayma, width: en, height: dikey))
     }
 }

@@ -259,7 +259,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     if cagri != ["SKKabuk.swift"]:
         yasa["K"].append(f"`SKSinyalSeridi(` çağrıları {cagri} (yalnız SKKabuk.swift › SKCamCubuk'ta bir kez)")
     cam = blok(cubuk, "struct SKCamCubuk: View") or ""
-    if sirali_satirlar(cam, ["SKUstBar(dunya: dunya)", "SKRaySatiri(dunya: dunya, etkinCip: etkinCip)", "SKSinyalSeridi()"]):
+    if sirali_satirlar(cam, ["SKUstBar(dunya: dunya).zIndex(1)", "SKRaySatiri(dunya: dunya, etkinCip: etkinCip)", "SKSinyalSeridi()"]):
         yasa["K"].append("SKCamCubuk: şerit `SKUstBar` + `SKRaySatiri`nın altında değil (üst bar altı)")
     if "SKSinyalSeridi" in maske(koku):
         yasa["K"].append("SKKokKabuk: şerit kökte (kökte ilk ek görünüm güncellenmedi — 550 ölçümü)")

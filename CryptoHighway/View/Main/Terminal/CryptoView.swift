@@ -284,6 +284,9 @@ struct CryptoView: View {
                     // koymaz; şerit çubukla birlikte kayar, saatin altına yapışır.
                     if skCubukIcerikte {
                         SKCamCubuk(dunya: .pro, etkinCip: "PRO")
+                            // X97 #4 (X60-C #3 emsali, aynı ölçü): çubuk öteki dünyalardan 9,1 pt aşağıdaydı,
+                            // sekme değişince zıplıyordu. İşaret ilk çocuk kalır, çubuk payı geri alır.
+                            .padding(.top, -Self.tepeIsaretiPayi)
                     }
 
                     // SK kabuğunda kök ekran KENDİ üst çubuğunu çizmez (A8):

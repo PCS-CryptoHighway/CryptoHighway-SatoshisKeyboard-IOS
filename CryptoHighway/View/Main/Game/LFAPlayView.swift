@@ -10,6 +10,8 @@ struct LFAPlayView: View {
     @EnvironmentObject var authVM: AuthViewModel
     /// SK kökü bayrağı (A8) — Classic'te hep `false`.
     @Environment(\.skKabukIcinde) private var skKabukIcinde
+    /// X97 #1: çekmeceden itilen LFA da SK kapsülünün altında durur.
+    @Environment(\.skItilenEkran) private var skItilenEkran
     /// X60-548 — Reduce Motion: YOL ALAN hareketler (kayma, ölçek atımı, yay)
     /// bu ekranda susar; opaklık/renk cevabı kalır (HIG ayrımı, RDLMotion.honest).
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -736,7 +738,9 @@ struct LFAPlayView: View {
                     .offset(y: railIn || reduceMotion ? 0 : normalizeHeight(10))
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
-                    .padding(.bottom, normalizeHeight(40))
+                    // X97 #1 (X76 defter A): SK'nin yüzen kapsülü rayın altını örtüyordu (ray dibi 803,6 ↔
+                    // kapsül üstü 795, «BURN COMBO» alt yazısı kesik). Classic aynen (native çubuk).
+                    .padding(.bottom, (skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi : normalizeHeight(40))
             }
 
             // Slash FX overlay
@@ -1448,6 +1452,8 @@ struct LFAPlayView: View {
                         .tracking(1)
                 }
             }
+            // X97 #13: «COMBO» etiketi merkez halede kayboluyordu; aynı okunurluk zemini.
+            .background { okunurlukHalesi(yaricap: 90) }
             // X60-548 — `.contentTransition(.opacity)` KALDIRILDI → `.identity`.
             // Kare kanıtı (X60-548-kare): varışta etiket bir an daralmış
             // önerimle «ÇALIŞMAYA BAŞLA…» diye kesik çiziliyor, sonra tam
@@ -1945,6 +1951,19 @@ struct LFAPlayView: View {
     // bırakmaz, sormaya, lock-in olmaya çağırır. Plain text typography
     // (no chrome) — Apple Mindfulness × HUD restraint.
 
+    /// X97 #13 — okunurluk halesi. Eski hâl gradyanı YAZININ boyunda çizip 0,32 ile eziyordu: yumuşak
+    /// bir zemin değil, yazının ortasından geçen ince koyu çizgi kalıyordu ve lamba konisi harflerin
+    /// üstünde görünüyordu (X76 `oyun/o-lfa-1.png`). Hale artık kendi kutusunda, yerleşime girmez.
+    /// Radyal tek katman (`sicak_yol_guard`: gölge değil).
+    private func okunurlukHalesi(yaricap: CGFloat) -> some View {
+        RadialGradient(
+            colors: [Color.rdlDerinlik.opacity(0.85), Color.rdlDerinlik.opacity(0)],
+            center: .center, startRadius: 0, endRadius: normalize(yaricap))
+            .frame(width: normalize(yaricap * 2), height: normalize(yaricap * 2))
+            .scaleEffect(x: 1, y: 0.32)
+            .allowsHitTesting(false)
+    }
+
     private var coachPrompt: some View {
         // ZStack + fixed height → text fade in/out causes ZERO layout jitter.
         // Combo position altında sabit kalır; coach voice gelir geçer.
@@ -1963,13 +1982,7 @@ struct LFAPlayView: View {
                     // figürden ayırır; konum ve metin (K4) aynen kalır.
                     // `.shadow` DEĞİL: sıcak yolda her gölge ayrı offscreen
                     // geçiştir (`sicak_yol_guard`); radyal katman tek geçiş.
-                    .background {
-                        RadialGradient(
-                            colors: [Color.rdlDerinlik.opacity(0.85), Color.rdlDerinlik.opacity(0)],
-                            center: .center, startRadius: 0, endRadius: normalize(130))
-                            .scaleEffect(x: 1, y: 0.32)
-                            .allowsHitTesting(false)
-                    }
+                    .background { okunurlukHalesi(yaricap: 130) }
                     .shadow(
                         color: coachColor.opacity(coachIntensity == .hard ? 0.55 : 0.0),
                         radius: coachIntensity == .hard ? 8 : 0

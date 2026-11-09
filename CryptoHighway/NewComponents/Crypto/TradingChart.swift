@@ -147,6 +147,11 @@ struct TradingChart: UIViewRepresentable {
         options.handleScale = .options(HandleScaleOptions(
             axisPressedMouseMove: .options(AxisPressedMouseMoveOptions(time: true, price: fiyatEkseniOlceklenir))
         ))
+        // X97 #5: panelde dikey sürükleme SAYFAYA aittir. LWC varsayılanı (`vertTouchDrag: true`)
+        // dokunuşu `preventDefault` ile tutuyordu; `autoScale` açıkken panel dikeyde zaten hiçbir şey
+        // yapmaz (`jo`, yukarıda), yani tutulan hareket boşa gidiyor, sayfa kaymıyordu. Kapalıyken LWC
+        // dikeyi sayfaya bırakır (`Xd`). Yatay sürükleme, artı imleci ve eksen ölçeği yerinde.
+        options.handleScroll = .options(HandleScrollOptions.Options(vertTouchDrag: false))
         // K6: zaman ekseninin yereli kurulumda; fiyat biçimleyicisi (JS işlevi)
         // YÜKLEMEDEN SONRA `eksenUygula` ile (`lightweightChartsDidLoad`).
         // ⚠ Biçimleyici kurulum seçeneklerine girerse paketin `createChart`

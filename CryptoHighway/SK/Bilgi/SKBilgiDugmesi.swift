@@ -97,7 +97,7 @@ struct SKBilgiDugmesi: View {
 
     /// Dokunulabilir alanın (44) glif çapından (16) HER KENARDA taşması.
     /// Hedef bir yerleşim çerçevesi DEĞİL, bir dokunma şeklidir (aşağıda).
-    private var hedefTasmasi: CGFloat { (normalize(44) - RDLOlcu.bilgiCapi) / 2 }
+    private var hedefTasmasi: CGFloat { (RDLOlcu.dokunmaTabani - RDLOlcu.bilgiCapi) / 2 }
 
     var body: some View {
         // ⚠ YERLEŞİM AYAĞI KATALOĞA BAĞLI DEĞİLDİR (2026-10-08, ölçüldü).

@@ -22,10 +22,10 @@ sağ solmanın altında. M0'da (`M0/build/parts/chrome.js` topbar) aynı şerit
 tabanda da sığmazsa M0'ın kendi davranışı: kayan şerit.
 
 ═══ YASALAR ════════════════════════════════════════════════════════════════
-  S1 ANATOMİ — `SKUstBar` gövdesinde dört `.frame(44, 44)` tuşunun her biri
+  S1 ANATOMİ — `SKUstBar` gövdesinde dört `.frame(dokunmaTabani × 2)` tuşunun her biri
      `skAyakIzi(20|24)` taşır (≡ 20 · avatar 24 · sohbet 24 · zil 24); dış pay
      12 + 12 (ray satırıyla aynı; M0 px-2.5 = 10 ritim alfabesinde yok, K4); avatar→nokta→şerit 4 · 4; sohbet/zil aralığı 4; şerit iç aralığı
-     4; `skAyakIzi` formülü `-normalize((44 - genislik) / 2)`.
+     4; `skAyakIzi` formülü `-(dokunmaTabani - normalize(genislik)) / 2` (X97 #2: hedef ölçeksiz).
   S2 MERDİVEN — veri şeridi `SKSigmaMerdiveni` içinde, `ScrollView` yalnız
      `tasarsa:` dalında, merdiven `.layoutPriority(1)` taşır; çekmece şeridi
      (`SKBakiyeSeridi`) aynı merdivenden geçer; merdivenin basamakları
@@ -167,12 +167,12 @@ def main() -> int:
         print("🔴 VAKUM: `struct SKUstBar` bulunamadı.")
         return 1
     ayak = re.findall(
-        r"\.frame\(width: normalize\(44\), height: normalize\(44\)\)\s*\n\s*\.contentShape\(Rectangle\(\)\)\s*\n\s*\.skAyakIzi\((\d+)\)",
+        r"\.frame\(width: RDLOlcu\.dokunmaTabani, height: RDLOlcu\.dokunmaTabani\)\s*\n\s*\.contentShape\(Rectangle\(\)\)\s*\n\s*\.skAyakIzi\((\d+)\)",
         govde)
     if sorted(int(a) for a in ayak) != [20, 24, 24, 24]:
         ihlal.append("S1 dört ikon tuşu 44 hedef + M0 ayak izi (20·24·24·24) taşımıyor: %r" % ayak)
-    if not re.search(r"func skAyakIzi\(_ genislik: CGFloat\)[^{]*\{\s*padding\(\.horizontal, -normalize\(\(44 - genislik\) / 2\)\)", ust):
-        ihlal.append("S1 `skAyakIzi` formülü `-normalize((44 - genislik) / 2)` değil.")
+    if not re.search(r"func skAyakIzi\(_ genislik: CGFloat\)[^{]*\{\s*padding\(\.horizontal, -\(RDLOlcu\.dokunmaTabani - normalize\(genislik\)\) / 2\)", ust):
+        ihlal.append("S1 `skAyakIzi` formülü `-(dokunmaTabani - normalize(genislik)) / 2` değil.")
     for desen, ad in (
         (r"\.padding\(\.leading, normalizeWidth\(12\)\)\s*\n\s*\.padding\(\.trailing, normalizeWidth\(12\)\)", "dış pay 12 + 12 (ray satırıyla aynı, T5 ızgarası)"),
     ):

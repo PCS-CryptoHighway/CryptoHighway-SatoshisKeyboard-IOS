@@ -76,7 +76,7 @@ struct SKTahtaPaneli: View {
                     SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.tahta.sen", value: "Close a Fun trade today to appear on the board."))
                 }
             } else {
-                SKYuzeyDurumu(metin: AppLocale.t(servis.tahtaHatasi?.metinAnahtari ?? servis.neden?.metinAnahtari
+                SKYuzeyDurumu(metin: AppLocale.t(servis.tahtaHatasi?.modulSatiri ?? servis.neden?.modulSatiri
                                                  ?? "sk.terminal.tahta.bekliyor"))
             }
         }

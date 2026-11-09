@@ -99,8 +99,8 @@ def main() -> int:
         hata.append("Y2 44'lük hedef bir `.frame` — yerleşime giriyor, satırı büyütür")
     if not re.search(r"\.contentShape\([^\n]*inset\(by:\s*-hedefTasmasi\)", g):
         hata.append("Y2 hedef `contentShape(… inset(by: -hedefTasmasi))` ile taşmıyor")
-    if not re.search(r"hedefTasmasi:\s*CGFloat\s*\{\s*\(normalize\(44\)\s*-\s*RDLOlcu\.bilgiCapi\)\s*/\s*2", d):
-        hata.append("Y2 `hedefTasmasi` = (normalize(44) − bilgiCapi) / 2 değil")
+    if not re.search(r"hedefTasmasi:\s*CGFloat\s*\{\s*\(RDLOlcu\.dokunmaTabani\s*-\s*RDLOlcu\.bilgiCapi\)\s*/\s*2", d):
+        hata.append("Y2 `hedefTasmasi` = (dokunmaTabani − bilgiCapi) / 2 değil (X97 #2: hedef ölçeksiz)")
 
     # Y3 — erken + öncelikli.
     k = oku(KATALOG)

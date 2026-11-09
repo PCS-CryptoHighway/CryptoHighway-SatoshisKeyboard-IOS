@@ -89,7 +89,11 @@ final class SKBtcFallOyunu: SKBtcFallSahneDinleyici {
         }
         if defterVar != (d != nil) { defterVar = d != nil }
     }
-    var baslatilabilir: Bool { SKM3Istemci.istenebilir && asama != .basliyor && asama != .gonderiliyor }
+    /// X97 #9: sunucu «modül kapalı» dediyse START açık görünmez, sebep satırı yerinde kalır.
+    /// Kapı önceden bilinemez (`/start` tek uç, GET yok); ekrana yeniden giriş yeniden sorar.
+    var baslatilabilir: Bool {
+        SKM3Istemci.istenebilir && asama != .basliyor && asama != .gonderiliyor && baslatmaHatasi != .modulKapali
+    }
 
     // ── Yaşam döngüsü ─────────────────────────────────────────────────────
 

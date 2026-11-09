@@ -103,7 +103,28 @@ struct SKUyanisGirisSatirlari: View {
 // MARK: - İstem (prompt)
 
 struct SKUyanisIstemi: View {
+    /// X97 #16: Reduce Motion'da nabız durur, yazı tam görünür (opaklık ve parıltı sabit).
+    @Environment(\.accessibilityReduceMotion) private var hareketiAzalt
+
     var body: some View {
+        if hareketiAzalt {
+            satir(dalga: 0)
+        } else {
+            nabizli
+        }
+    }
+
+    private func satir(dalga: Double) -> some View {
+        // M0 ölçüsü (denetim D): 12 · 400 · 0,3 em · büyük harf · ANA metin
+        // rengi — etiket rolü (10 · soluk) değil; aralık rolün içinde.
+        Text(SKUyanisMetin.t("uyanis.istem"))
+            .rdlYazi(.istem)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlMetin)
+            .shadow(color: Color.rdlVurgu.opacity(0.55 * dalga), radius: normalize(7))
+    }
+
+    private var nabizli: some View {
         // Tavanlı kadans (`surekli_kare_guard` S1): nabız yumuşak bir opaklık
         // dalgası, kare hızı değil — ortam efektlerinin kanon tavanı yeter.
         TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(
@@ -113,14 +134,8 @@ struct SKUyanisIstemi: View {
             let faz = baglam.date.timeIntervalSinceReferenceDate
                 .truncatingRemainder(dividingBy: 1.6) / 1.6
             let dalga = 0.5 - 0.5 * cos(2 * .pi * faz)
-            // M0 ölçüsü (denetim D): 12 · 400 · 0,3 em · büyük harf · ANA metin
-            // rengi — etiket rolü (10 · soluk) değil; aralık rolün içinde.
-            Text(SKUyanisMetin.t("uyanis.istem"))
-                .rdlYazi(.istem)
-                .skTekSatir()
-                .foregroundStyle(Color.rdlMetin)
+            satir(dalga: dalga)
                 .opacity(0.55 + 0.45 * dalga)
-                .shadow(color: Color.rdlVurgu.opacity(0.55 * dalga), radius: normalize(7))
         }
     }
 }

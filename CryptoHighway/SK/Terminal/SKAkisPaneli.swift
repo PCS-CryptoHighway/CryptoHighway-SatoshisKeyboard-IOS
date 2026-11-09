@@ -41,7 +41,7 @@ struct SKAkisPaneli: View {
                     }
                 }
             } else {
-                SKYuzeyDurumu(metin: AppLocale.t(servis.akisHatasi?.metinAnahtari ?? servis.neden?.metinAnahtari
+                SKYuzeyDurumu(metin: AppLocale.t(servis.akisHatasi?.modulSatiri ?? servis.neden?.modulSatiri
                                                  ?? "sk.terminal.akis.bekliyor"))
             }
         }

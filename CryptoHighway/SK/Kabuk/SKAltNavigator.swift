@@ -117,6 +117,9 @@ struct SKAltNavigator: View {
     /// `SKAltKapsul` orada 8 pt kullanır.
     static let insetUst: CGFloat = 8
     static let insetAlt: CGFloat = -12
+    /// Kapsülün güvenli alan dibinin üstünde örttüğü yükseklik + nefes payı. Kaydırmayan,
+    /// dibe oturan yüzeyin alt payı (LFA araç rayı, X97 #1). Kapsül ölçüsüyle tek kaynak.
+    @MainActor static var ortuPayi: CGFloat { normalize(yukseklik + insetAlt + insetUst) }
 
     var body: some View {
         HStack(spacing: 0) {
