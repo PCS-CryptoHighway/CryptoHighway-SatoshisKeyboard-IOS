@@ -49,7 +49,7 @@ DEFTER = KOK / "tools" / "i18n" / "feda266_onaysiz_tr.txt"
 # Onay 17 (DENETIM-TR-ONAY-17-IOS §A): 14 ONAY (metin sabit, defterde DEĞİL) · 5 DÜZELT
 # (#1 · #2 · #6 · #18 · #19 «aynı seviye feda», KARAR 104 a — yazan 266 eki → onay 18, defterde kalır).
 BEKLENEN: dict[str, str] = {
-    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge maliyeti. Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
+    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge bedeli. Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
     "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.": "Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
     "No sacrifice candidates": "Feda adayı yok",
     "Select Sacrifice": "Feda Seç",

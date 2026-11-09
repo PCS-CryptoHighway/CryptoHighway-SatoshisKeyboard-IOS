@@ -237,7 +237,7 @@
   },
 
   "metinler": [
-    { "kimlik": "locker.title", "enMetin": "THE PROOF LOCKER", "damga": true, "kanal": "—", "gorselDil": "baslik", "not": "[K] iki dilde AYNEN" },
+    { "kimlik": "locker.title", "enMetin": "THE PROOF LOCKER", "kanal": "—", "gorselDil": "baslik", "not": "Ekran başlığı, [K] değil (KARAR 132 a); TR KAZANIM DOLABI" },
     { "kimlik": "locker.mantra", "enMetin": "What you held, you wear. — The Reader", "damga": true, "kanal": "—", "gorselDil": "mantra", "not": "[K] TME tonu: zorluk bir bedel değil bir MÜLKİYET KANITI" },
     { "kimlik": "locker.rule.noSale", "enMetin": "Nothing in this locker is for sale.", "damga": true, "kanal": "—", "gorselDil": "kural", "not": "[K] Dolap kendi kuralını YÜZÜNDE taşır" },
     { "kimlik": "locker.subtitle", "enMetin": "Every door in here is glass.", "trMetin": "Buradaki her kapak camdır.", "kanal": "—", "gorselDil": "altbaslik", "not": "Mekanizmanın kendisi: kilitli karo gizlenmez" },

@@ -3,10 +3,11 @@
 - **(1) `hunt.title` (132 e, L-1):** Server `av-defteri.icerik.ts:873-874` «HUNT LEDGER / AV DEFTERİ» doğrulandı; iOS aynası kaynağa döndü, `[K]` kalktı (ekran başlığı). `hunt.row` izler: «Hunt Ledger / Av Defteri». `.pending` + yedek + paket md aynı.
 - **(2) `locker.title`:** 132 (b) «ölü» diyordu; 5a301c8b'den beri `.pageTitle`, ama itilen ekranda üst çubuk çizilmediği için **ad ekrana basılmıyordu** (kare). Çizim rolü ekran başlığı → `[K]` değil (132 a): TR «KAZANIM DOLABI», EN aynı; `locker.row` «Kazanım Dolabı». Gövdeye kardeşler gibi başlık satırı eklendi (yeni bayt yok). `locker.rule.noSale` · `locker.mantra` dokunulmadı.
 - **(3) `recordhall.entry.row`:** çağıran 0 (iOS `*.swift` · RN yalnız dil JSON'u · web 0; Server'da bu anahtar yok). 132: ölü → **bayt değişmez, Reader silme listesine** (L-7). `[K]` işareti yok.
-- **(4) KARAR 133 a:** `Localizable` :361 · :368 · :839 «maliyet» → «bedel». Kalan 7 «maliyet» satırı ticaret maliyeti (kaldıraç · ücret · çanta), dokunulmadı. Üç anahtarın da Swift çağıranı yok (ölçüldü); orkestra isteğiyle bayt düzeltildi, ölü adayı.
+- **(4) KARAR 133 a:** `Localizable` :361 · :368 · :839 «maliyet» → «bedel». Değerinde «maliyet» geçen 6 satır (5'i ticaret, `COST` :476 çağıransız ve rolü ölçülemedi) + yalnız anahtar adında 2, dokunulmadı. Üç anahtarın da Swift çağıranı yok (ölçüldü); orkestra isteğiyle bayt düzeltildi, ölü adayı.
 - **(5) `ors:defter.oldu`:** Server + web + iOS aynı «reforge oldu», fiil ailesi (KARAR 121 c küçük) → düzeltme yok, yalnız rapor.
-- **Bekleyen kırmızı = onay çivisi:** `feda_266` BEKLENEN :368 (mühürde taşınır).
-- **Kanıt:** Debug **TEST BUILD SUCCEEDED** · 550 nöbette tek kırmızı yukarıdaki · kareler `X74-550-kare/{L,SE}` profil · hunt · dolap, EN+TR, kesik 0 · ad taraması 0.
+- **Onay 263: 9/9 ONAY, 0 düzelt** (TR 7 · EN 2; `DENETIM-TR-ONAY-263.md`). Kayıt defteri `tools/i18n/x74_onayli.txt`; `x60c4_onayli.txt` :9 :11 yeni sha; `feda_266` BEKLENEN :368 taşındı (nöbetin tek kırmızısıydı).
+- **Eşlik kayıtları (Onay 263 (4)(5)):** `kazanim-dolabi-icerik.json` `locker.title` damga kalktı · `av-defteri-icerik.json` yüzey «Profile › HUNT LEDGER» · DERSLER KARAR 132 eki. Silme listesi önerisi Reader'da: `recordhall.entry.row` · Reforge üç satırı · `COST` :476. Sıradaki: RN aynası + Dolap ad ölçümü.
+- **Kanıt (mühür, sk dd4147e9 üstünde):** Debug **TEST BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-542-x77` (4498dfc4) **✅ 550 NÖBET, KIRMIZI YOK** · yazan oturumun kareleri (mühürde yeniden alınmadı) `X74-550-kare/{L,SE}` profil · hunt · dolap, EN+TR, kesik 0 · ad taraması 0.
 
 ## 2026-11-09 · iOS X77-i — Train ders ⓘ P16–P18 aynası · dal `sk-x77i` (sk 5a22c9fd) · Server sk 4498dfc4 · orkestra d33a3228 · **push yok**
 

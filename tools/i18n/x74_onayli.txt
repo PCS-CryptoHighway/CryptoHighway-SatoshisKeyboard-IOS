@@ -1,0 +1,13 @@
+# X74 onaylı satırlar — KARAR 132/133 kalan metin (Hunt Ledger aynası, dolap başlığı, Reforge bedeli). Onay 263 (DENETIM-TR-ONAY-263.md): 9/9 ONAY · 0 DÜZELT (TR 7 · EN 2).
+# Sütunlar: tablo · anahtar · onay · sha256[:12] değer (en.lproj satırları EN değerinin sha'sıdır). Kayıt defteridir; bu dosyayı okuyan nöbet yok (çivi açmak ayrı karar).
+# `hunt.row` · `locker.row` Onay 260 mührünü çevirir; x60c4_onayli.txt :9 :11 aynı sha'ya çekildi. `feda_266_guard` BEKLENEN Reforge satırını taşır.
+# Değeri değişmeyen, yalnız [K] işareti sökülen (sayıma girmez): en.lproj/Locker.strings `locker.title` 54d29822b616 · `locker.row` cefb2097a8dd.
+CryptoHighway/Localization/tr.lproj/Hunt.strings	hunt.title	onay 263	a68d8d415ad4
+CryptoHighway/Localization/tr.lproj/Hunt.strings	hunt.row	onay 263	e9be7143b383
+CryptoHighway/Localization/en.lproj/Hunt.strings	hunt.title	onay 263	2cd4dd197da0
+CryptoHighway/Localization/en.lproj/Hunt.strings	hunt.row	onay 263	f1d3a0e2d52d
+CryptoHighway/Localization/tr.lproj/Locker.strings	locker.title	onay 263	147df0413a8b
+CryptoHighway/Localization/tr.lproj/Locker.strings	locker.row	onay 263	57b5e992d7ea
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.	onay 263	db95296830aa
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.	onay 263	f0f032fca2bb
+CryptoHighway/Localization/tr.lproj/Localizable.strings	Reforge shows the exact rate before you commit. Cost fixed per level.	onay 263	c8053195ad99
