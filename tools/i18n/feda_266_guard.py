@@ -49,7 +49,7 @@ DEFTER = KOK / "tools" / "i18n" / "feda266_onaysiz_tr.txt"
 # Onay 17 (DENETIM-TR-ONAY-17-IOS §A): 14 ONAY (metin sabit, defterde DEĞİL) · 5 DÜZELT
 # (#1 · #2 · #6 · #18 · #19 «aynı seviye feda», KARAR 104 a — yazan 266 eki → onay 18, defterde kalır).
 BEKLENEN: dict[str, str] = {
-    "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.": "Reforge bedeli. Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
+    # X106 (Reader 11-10, Onay 263 (3)): «Reforge cost. Equal-level sacrifice…» satırı çağıransız (KARAR 132 ölü) → silindi; BEKLENEN 28 → 27.
     "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.": "Aynı seviye feda + 5 Boost Scroll = %100 garantili.",
     "No sacrifice candidates": "Feda adayı yok",
     "Select Sacrifice": "Feda Seç",
@@ -233,7 +233,7 @@ def main() -> int:
 
     # V1
     for ad, sayi, alt in (("TR değer", taranan, 5000), ("TR tablo", len(tablolar), 20),
-                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 28)):
+                          ("JSON TR alanı", json_sayi, 100), ("BEKLENEN", len(BEKLENEN), 27)):
         if sayi < alt:
             bulgu.append(f"V1 VAKUM {ad} {sayi} < {alt}")
 

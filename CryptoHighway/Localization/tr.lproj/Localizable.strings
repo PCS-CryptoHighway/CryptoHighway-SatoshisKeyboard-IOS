@@ -358,14 +358,12 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "İkincil para birimi. Reforge bedeli + pazar için. Sanal $ asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3,7 sn'lik Omegatsu düşürebilir:";
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Virtual $ is earned by playing — never sold. Play daily to grow." = "Sanal $ oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge bedeli. Aynı seviye feda + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Çevrimdışı Sanal $ kazan. 12 saate kadar birikir.";
@@ -473,7 +471,6 @@
 "INVENTORY" = "ENVANTER";
 "EQUIPMENT" = "TEÇHİZAT";
 "BOOST SCROLLS" = "BOOST SCROLL";
-"COST" = "MALİYET";
 "DESCRIPTION" = "AÇIKLAMA";
 "lfa.drop.locked.banner" = "DÜŞÜŞ KİLİTLİ";
 "AVAILABLE" = "MEVCUT";
@@ -836,7 +833,6 @@
 "0.009%." = "%0,009.";
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
 "Probability First" = "Önce Olasılık";
-"Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Bedel seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Aynı seviye feda + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";

@@ -20,7 +20,6 @@
 /* [K] */ "recordhall.mantra" = "Bring the file, not the feeling.";
 
 "recordhall.title" = "THE RECORD HALL";
-"recordhall.entry.row" = "THE RECORD HALL";
 "recordhall.row" = "The Record Hall";
 "recordhall.entry.rule" = "The run writes the row. Nothing you can buy adds one, and nothing removes one.";
 "recordhall.intro" = "Every chain you closed has a row here. The run writes it. Nothing you can buy adds one, and nothing removes one.";

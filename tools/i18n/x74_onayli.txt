@@ -11,3 +11,4 @@ CryptoHighway/Localization/tr.lproj/Locker.strings	locker.row	onay 263	57b5e992d
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.	onay 263	db95296830aa
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.	onay 263	f0f032fca2bb
 CryptoHighway/Localization/tr.lproj/Localizable.strings	Reforge shows the exact rate before you commit. Cost fixed per level.	onay 263	c8053195ad99
+# X106 (Reader 11-10 «3'ünü de onaylıyorum», Onay 263 (3)): yukarıdaki üç Localizable Reforge satırı çağıransız (KARAR 132 ölü) → EN+TR silindi; satırlar kayıt olarak kalır, anahtar artık yok.

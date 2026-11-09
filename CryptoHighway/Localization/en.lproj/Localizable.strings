@@ -401,7 +401,6 @@
 "Epic — Any Item +3" = "Epic — Any Item +3";
 "Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
 "Probability First" = "Probability First";
-"Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge shows the exact rate before you commit. Cost fixed per level.";
 "Guaranteed Path" = "Guaranteed Path";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Equal-level sacrifice + 5 Boost Scrolls = 100%.";
 "Grinding Works" = "Grinding Works";
@@ -415,14 +414,12 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play." = "Secondary currency. Used for Reforge cost + marketplace. Virtual $ is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
 "Virtual $ is earned by playing — never sold. Play daily to grow." = "Virtual $ is earned by playing — never sold. Play daily to grow.";
-"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
 
 //Sheet polish
 "Earn Virtual $ offline. Up to 12 hours accumulate." = "Earn Virtual $ offline. Up to 12 hours accumulate.";
@@ -529,7 +526,6 @@
 "INVENTORY" = "INVENTORY";
 "EQUIPMENT" = "EQUIPMENT";
 "BOOST SCROLLS" = "BOOST SCROLLS";
-"COST" = "COST";
 "DESCRIPTION" = "DESCRIPTION";
 "lfa.drop.locked.banner" = "DROP LOCKED";
 "AVAILABLE" = "AVAILABLE";

@@ -35,7 +35,6 @@ enum RecordHallMetin {
         "recordhall.day.best": "BEST %@",
         "recordhall.day.chains": "%d CHAINS",
         "recordhall.day.peak": "PEAK %@ APS",
-        "recordhall.entry.row": "THE RECORD HALL",
         "recordhall.row": "The Record Hall",
         "recordhall.entry.rule": "The run writes the row. Nothing you can buy adds one, and nothing removes one.",
         "recordhall.file.closed": "CLOSED",
