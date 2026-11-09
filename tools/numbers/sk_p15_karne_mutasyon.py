@@ -52,7 +52,7 @@ MUTANTLAR = [
     ("M31 kopuş VOID'i de «borsa kaydı gelmedi»", K15, 'if s.contains(where: { $0 != "offline" && $0 != "closed" }) {', "if !s.isEmpty {"),
     ("M32 kopuş dipnotu yok", K15, '            if s.contains("offline") {', '            if s.contains("closed") {'),
     ("M33 sebep bilinmeden nodata", K15, "if let s = voidSebepleri, (k?.void.n ?? 0) > 0 {", "if let s = voidSebepleri ?? [\"nodata\"], (k?.void.n ?? 0) > 0 {"),
-    ("M34 SKKarne sebepleri geçirmez", "CryptoHighway/SK/Train/SKKarne.swift", "p11Acik: p11Acik,\n                                   p15VoidSebepleri: p15VoidSebepleri)", "p11Acik: p11Acik)"),
+    ("M34 SKKarne sebepleri geçirmez", "CryptoHighway/SK/Train/SKKarne.swift", "p15VoidSebepleri: p15VoidSebepleri, seferId: sefer.id,", "seferId: sefer.id,"),
     # ── kare 5 ──
     ("M9 kırılım yokken kare 5 «0» (P03 uclu emsali «—»)", K15, "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) && $0.kirilim > 0 ? $0 : nil }",
      "let k5 = k.flatMap { (!seferAcik || $0.cumle != nil) ? $0 : nil }"),
@@ -73,9 +73,10 @@ MUTANTLAR = [
      "let sayilan = k.map { $0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n }"),
     ("M36 eski karne yedeği kırılımı sayar", K15, "let sayilan = k.map { $0.sayilan ?? ($0.secim.GIT.n + $0.secim.TERS.n + $0.secim.GEC.n) }",
      "let sayilan = k.map { $0.sayilan ?? $0.kirilim }"),
-    ("M37 model alanı zorunlu çözer (eski karne düşer)", MOD, "sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)",
-     "sayilan = try c.decode(Int.self, forKey: .sayilan)"),
-    ("M38 model alanı okumaz", MOD, "sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)", "sayilan = nil"),
+    ("M37 model alanı zorunlu çözer (eski karne düşer)", MOD, "kirilim = try c.decode(Int.self, forKey: .kirilim)\n        sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)",
+     "kirilim = try c.decode(Int.self, forKey: .kirilim)\n        sayilan = try c.decode(Int.self, forKey: .sayilan)"),  # X101: P16 aynı satırı taşır; çapa P15 bağlamıyla
+    ("M38 model alanı okumaz", MOD, "kirilim = try c.decode(Int.self, forKey: .kirilim)\n        sayilan = try c.decodeIfPresent(Int.self, forKey: .sayilan)",
+     "kirilim = try c.decode(Int.self, forKey: .kirilim)\n        sayilan = nil"),
     ("M39 kalkan HESAP İSTİSNASI geri yazılır", K15, "    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)",
      "    /// HESAP İSTİSNASI (KARAR 61)\n    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)"),
     ("M14 bekleme biten seferde de", K15, "guard seferAcik, k?.cumle == nil else { return nil }", "guard k?.cumle == nil else { return nil }"),
@@ -91,7 +92,7 @@ MUTANTLAR = [
     ("M19 yedek gerekçesi silinir", K15, "    /// ESKİ KARNE YEDEĞİ (orkestra kararı, gerekçeli)", "    /// YEDEK (orkestra kararı, gerekçeli)"),
     # ── kablo ──
     ("M20 case P15 kopuk", KK, "case \"P15\": SKP15Karnesi(karne: karne, seferAcik: seferAcik, ucretOrani: ucretOrani, voidSebepleri: p15VoidSebepleri)", "case \"P15\": EmptyView()"),
-    ("M21 varMi P15'i taşımaz", KK, '"P15"].contains(dersId)', '].contains(dersId)'),  # çapa öncesinden bağımsız (P12/P14 araya girdi)
+    ("M21 varMi P15'i taşımaz", KK, '"P14", "P15", "P16"', '"P14", "P16"'),  # X101: P16/P18 listeye eklendi; çapa komşularıyla
     ("M22 defter P15 satırı bağsız", DS, "satirlar += p15Satirlari(g.sonuc, sozluk: soz)", "satirlar += []"),
     # ── 375 ölçümü ──
     ("M26 P15 parçaları ölçüme bağlı değil", "CryptoHighway/SK/Train/SKP11GenislikOlcumu.swift",
@@ -109,8 +110,8 @@ MUTANTLAR = [
 SKS = "src/features/sk-train/kalip/sikisma.ts"
 SUNUCU_MUTANTLAR = [
     ("S1 Server `sayilan` hesaplamaz", SKS, "    sayilan: biten.filter((r) => r.sayilir === true).length,", "    sayilan: biten.length,"),
-    ("S2 şemada `sayilan` isteğe bağlı", "src/features/sk-train/train.schema.ts", "    sayilan: z.number().int().min(0),\n",
-     "    sayilan: z.number().int().min(0).optional(),\n"),
+    ("S2 şemada `sayilan` isteğe bağlı", "src/features/sk-train/train.schema.ts", "    kirilim: z.number().int().min(0),\n    sayilan: z.number().int().min(0),\n",
+     "    kirilim: z.number().int().min(0),\n    sayilan: z.number().int().min(0).optional(),\n"),  # X101: P16 şeması aynı satırı taşır
     ("S3 `sayilir` tanımı değişir (yedeğin dayanağı)", SKS, "const sayilir = secim !== 'YOK'", "const sayilir = true"),
 ]
 

@@ -77,7 +77,8 @@ MUTANTLAR = [
     ("M37 LOW–HIGH kotasyon satırı (d3 B2)", K6, "                    .padding(.top, normalizeHeight(4))\n",
      "                    .padding(.top, normalizeHeight(4))\n                SKKotasyonSatiri(etiket: k.dipTepeEtiketi, deger: k.dipTepe, degerRengi: .rdlVeri)\n"),
     ("M38 kare 4 tablosunda PICK (d3 B3)", K6, "ek: k.alt2.map(Self.tabloSatiri),\n", "ek: k.alt2.map(Self.tabloSatiri), secim: .spread,\n"),
-    ("M39 tam satır etiketi satır metni (d3 B2)", P6, "Text(verbatim: t.etiket).rdlYazi(.etiket)", "Text(verbatim: t.etiket).rdlYazi(.satirMetni)"),
+    ("M39 tam satır etiketi satır metni (d3 B2)", P6, "if let t = tamSatir {\n                GridRow {\n                    Text(verbatim: t.etiket).rdlYazi(.etiket)",
+     "if let t = tamSatir {\n                GridRow {\n                    Text(verbatim: t.etiket).rdlYazi(.satirMetni)"),  # X101: P14 ek tam satırları aynı satırı taşır
     ("M40 çizgi ek boşken de (kare 3 değişir)", P6, "            if !ek.isEmpty {\n                Rectangle()", "            if true {\n                Rectangle()"),
     ("M28 rozet satırı uydurulur (S5)", K6, "                ForEach(Array(notlar.enumerated()), id: \\.offset) { _, m in\n",
      "                Text(verbatim: \"Two Roads\")\n                ForEach(Array(notlar.enumerated()), id: \\.offset) { _, m in\n"),
