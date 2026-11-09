@@ -1,3 +1,9 @@
+## 2026-11-09 · iOS X77-i — Train ders ⓘ P16–P18 aynası · dal `sk-x77i` (sk 5a22c9fd) · Server sk 4498dfc4 · orkestra d33a3228 · **push yok**
+
+- **Ayna (`ayna.py --yaz`):** `train.icerik` EN + TR'ye `train.ders.p16/p17/p18`, 281 sayfa; yeni bayt yok (Onay 261). P18 fikstürü üreticisinden (`sk_p18_vitrin_uret.py`): «Bantlar seçimden önce…» = `p18.json:94`.
+- **`x32_ders_bilgi_guard`:** P01–P18; yeni B4 mühür: 30 alan özeti TR `c65ccc2dc211` · EN `46baeb812c47` (Server `x77-train-ders-info` B3 ile aynı). Mutasyon 16/16.
+- **Kanıt:** Debug **BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-x60f-550` (4498dfc4) **✅ 550 NÖBET, KIRMIZI YOK** · kareler `X77i-550-kare/` P16–P18 EN+TR, 402 + 375 (`-sk_bilgi` ile açıldı). **Ölçülemedi:** oyuncu yolunda dokunuşla açılış (dersler `denetimli`, KARAR 149). 546 `sk-p17a` bu dosyalara dokunmuyor.
+
 ## 2026-11-09 · iOS X60-C4 — Profil satır başlıkları tek biçim (TR Onay 260 bekler) · dal `sk-x60f3-550` (X60-F2 a47e19a1 üstü) · orkestra 938ef051 · **push yok**
 
 - **Karar:** orkestra C4 11-09 (Reader sordu; rol kuralı): satır başlığı tek biçim; yerin KENDİ ekran başlığı büyük harf kalır (11-08 K7 b'nin özü korunur).

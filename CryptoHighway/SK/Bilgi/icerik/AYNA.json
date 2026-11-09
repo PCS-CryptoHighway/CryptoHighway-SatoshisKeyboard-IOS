@@ -34,7 +34,7 @@
   "strike.icerik.json": "83127bfa66e3abfc40a973a91d6cdf6f4676a3d44df34392084714f8b7c09441",
   "terminal.icerik.json": "91e9c25a1ea72276324f75a386b29c8a3c8462270b45d9eb4b58953ecc290895",
   "token.icerik.json": "5dbb40f44a7e5ccc6808a1a0641f9e535b42fb06532ca2838af0d2911cb2783b",
-  "train.icerik.json": "829ca9ae0ff3e9b02f3a89b0797c88b8508f701bd856c487de801091fc08e1c4",
+  "train.icerik.json": "f6f7fcacb16ccdc497f78d2a097e0c2e7a788084999298ee6f6beebbdb751a7c",
   "transparency.icerik.json": "d67a346a303abe6961ad427f6b69adaa3d21dfeb13cb982346ee5cca57112b69",
   "trial.icerik.json": "a6d10dc491ba353928bcd1abef1f7cbef9e4833b4488ab33445c6e2ec4b19df9",
   "vote.icerik.json": "2c30a8729acfaf921c88f32130bb3ee237d597b13164172a3c0f333519f86e28",
@@ -44,7 +44,7 @@
  "yerli": {
   "kabuk.icerik.json": "b4663eefdb70a31971c3a1893f544135485e3bd1dc8801c05a4753a5a209929c"
  },
- "sayfa": 278,
+ "sayfa": 281,
  "dil": "en",
  "aynaliTr": {
   "agent.icerik.tr.json": "e85379ddd223d5b2493b2de7ea87f36749dea6eec4e93216d7d0a94246430b6a",
@@ -79,7 +79,7 @@
   "strike.icerik.tr.json": "104d10313434deb57c7592c826f788aba2b0dacc8cf29cee322e268f16dbcb81",
   "terminal.icerik.tr.json": "9654868aadc0dbdfd5bebff24e7a9fd84edbd2e5063b2ec7c1b88c7790212b72",
   "token.icerik.tr.json": "3df0dffaf4e344967308f72bd4b3438622ceb0bac031a4bde07ecefa3ed37d6a",
-  "train.icerik.tr.json": "2684db1d1f69a29cdea8d60ca2b30538414ee8ea19a784a418bedfcf7868e923",
+  "train.icerik.tr.json": "0e145fc56cfbcf1b5d68bfc2620a460e0563928fa7a4e83cfa7258539c5eb9d1",
   "transparency.icerik.tr.json": "ac6ea2ebeb29f53eee73c3ee8fa94b12bc1e730330fa3a984a2bdb6d47c2b174",
   "trial.icerik.tr.json": "a7b1ae346d9c244a8bc3f835863012792b8003bae21a79188083e21393890ca3",
   "vote.icerik.tr.json": "3d8a3caf76c38021d368e64570afef740132307b322fd522dfb8d65e25bd773b",

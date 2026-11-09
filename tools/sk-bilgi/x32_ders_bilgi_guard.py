@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-X32 DERS ⓘ NÖBETİ — Train dersinin ⓘ sayfası P01–P15 katalogda (iOS I-X32 · Server X32 `sk-x32` a48474ef)
+X32 DERS ⓘ NÖBETİ — Train dersinin ⓘ sayfası P01–P18 katalogda (iOS I-X32 · Server X32 `sk-x32` a48474ef; X77-i: P16–P18, Server 4498dfc4)
 
 ═══ NEDEN ═════════════════════════════════════════════════════════════════
 Ders kartı (`SKDersKarti`) ve oynatıcı (`SKDersOynatici`) ⓘ'yi `SKDersOynatici.bilgiKimligi(id)` =
@@ -13,14 +13,17 @@ orkestra kararı 2026-11-07; DURUM'da yazılı. Kanıt bu nöbet (sayfa çözül
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   B1 KİMLİK — `SKDersOynatici.bilgiKimligi` biçimi tek ve ürünün iki ⓘ yeri ona bağlı (kart + oynatıcı başlığı);
      `SKBilgiGorunurlugu.cizilir` katalog sayfasını şart koşar.
-  B2 EN — `SK/Bilgi/icerik/train.icerik.json` P01–P15'in her biri için sayfa taşır: `baslik` · `nedir` dolu dize,
+  B2 EN — `SK/Bilgi/icerik/train.icerik.json` P01–P18'in her biri için sayfa taşır: `baslik` · `nedir` dolu dize,
      `nasil` dolu dize listesi.
-  B3 TR — `train.icerik.tr.json` manifestin `aynaliTr` listesinde (onaylı ayna) ve aynı 15 sayfayı aynı alanlarla taşır
+  B3 TR — `train.icerik.tr.json` manifestin `aynaliTr` listesinde (onaylı ayna) ve aynı 18 sayfayı aynı alanlarla taşır
      (TR yoksa sayfa İngilizce açılırdı — sessiz düşüş).
-  V1 VAKUM — 15 ders sayıldı, kimlik çapaları bulundu.
+  B4 MÜHÜR — P16–P18'in 30 alanı Onay 261 baytında (`DENETIM-TR-ONAY-261.md`; Server `x77-train-ders-info.test.ts` B3 ile
+     aynı özet: sıralı [yol, değer] JSON'unun sha256[:12]'si). Bayt değişirse yeni Onay gerekir, nöbet kırmızı olur.
+  V1 VAKUM — 18 ders sayıldı, kimlik çapaları bulundu.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -29,7 +32,11 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X32_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 BILGI = UYG / "SK" / "Bilgi"
-DERSLER = [f"P{n:02d}" for n in range(1, 16)]
+DERSLER = [f"P{n:02d}" for n in range(1, 19)]
+# Onay 261 (X77): P16–P18, 30 alan. Server `tests/sk/x77-train-ders-info.test.ts` B3 ile aynı.
+MUHUR_DERSLER = ("p16", "p17", "p18")
+MUHUR_ALAN = 30
+MUHUR = {"TR": "c65ccc2dc211", "EN": "46baeb812c47"}
 
 CAPALAR = [
     (UYG / "SK/Train/SKDersOynatici.swift",
@@ -57,6 +64,24 @@ def sayfa_hatalari(dil: str, sayfalar: dict) -> list[str]:
     return h
 
 
+def muhur_hatalari(dil: str, sayfalar: dict) -> list[str]:
+    try:
+        o = []
+        for p in MUHUR_DERSLER:
+            s = sayfalar[f"train.ders.{p}"]
+            for a in ("baslik", "nedir", "prototip"):
+                o.append([f"train.ders.{p}.{a}", s[a]])
+            for ad in ("nasil", "dengeler"):
+                o += [[f"train.ders.{p}.{ad}[{i}]", v] for i, v in enumerate(s.get(ad) or [])]
+    except (KeyError, TypeError) as e:
+        return [f"{dil}: B4 mühür ÖLÇÜLEMEDİ — alan yok: {e}"]
+    o.sort(key=lambda x: x[0])
+    ozet = hashlib.sha256(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()[:12]
+    if len(o) != MUHUR_ALAN or ozet != MUHUR[dil]:
+        return [f"{dil}: B4 P16–P18 Onay 261 baytından saptı ({len(o)} alan · {ozet} ≠ {MUHUR[dil]}) — yeni Onay gerekir"]
+    return []
+
+
 def main() -> int:
     hata: list[str] = []
     capa = 0
@@ -67,7 +92,7 @@ def main() -> int:
             hata.append(f"{ad}: çapa yok ({yol.relative_to(KOK)})")
     try:
         en = json.loads((BILGI / "icerik" / "train.icerik.json").read_text(encoding="utf-8"))["sayfalar"]
-        hata += sayfa_hatalari("EN", en)
+        hata += sayfa_hatalari("EN", en) + muhur_hatalari("EN", en)
     except Exception as e:  # noqa: BLE001
         hata.append(f"EN katalog okunamadı — ÖLÇÜLEMEDİ: {e}")
     try:
@@ -75,7 +100,7 @@ def main() -> int:
         if "train.icerik.tr.json" not in (ayna.get("aynaliTr") or {}):
             hata.append("TR: `train.icerik.tr.json` manifestin `aynaliTr` listesinde değil — sayfalar İngilizce açılır")
         tr = json.loads((BILGI / "icerik-tr" / "train.icerik.tr.json").read_text(encoding="utf-8"))["sayfalar"]
-        hata += sayfa_hatalari("TR", tr)
+        hata += sayfa_hatalari("TR", tr) + muhur_hatalari("TR", tr)
     except Exception as e:  # noqa: BLE001
         hata.append(f"TR katalog okunamadı — ÖLÇÜLEMEDİ: {e}")
     if capa < len(CAPALAR):
@@ -85,8 +110,8 @@ def main() -> int:
         for x in hata:
             print("   ✕ " + x)
         return 1
-    print(f"✅ x32_ders_bilgi: {len(DERSLER)} ders (P01–P15) EN + TR sayfası dolu · kimlik çapası {capa}/{len(CAPALAR)} · "
-          "TR onaylı ayna")
+    print(f"✅ x32_ders_bilgi: {len(DERSLER)} ders (P01–P18) EN + TR sayfası dolu · kimlik çapası {capa}/{len(CAPALAR)} · "
+          f"TR onaylı ayna · P16–P18 {MUHUR_ALAN} alan Onay 261 mührü")
     return 0
 
 

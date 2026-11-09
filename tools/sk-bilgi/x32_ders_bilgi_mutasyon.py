@@ -49,6 +49,11 @@ MUTANTLAR = [
     ("M8 TR P11 başlık yok", json_mutant(TR, lambda d: d["sayfalar"]["train.ders.p11"].pop("baslik"))),
     ("M9 TR aynadan düştü", json_mutant(AYNA, lambda d: d["aynaliTr"].pop("train.icerik.tr.json"))),
     ("M10 EN nasil dize değil", json_mutant(EN, lambda d: d["sayfalar"]["train.ders.p10"].update(nasil=[1]))),
+    ("M11 EN P18 yok", json_mutant(EN, lambda d: d["sayfalar"].pop("train.ders.p18"))),
+    ("M12 TR P16 yok", json_mutant(TR, lambda d: d["sayfalar"].pop("train.ders.p16"))),
+    ("M13 TR P18 nasil baytı oynadı (mühür)", json_mutant(TR, lambda d: d["sayfalar"]["train.ders.p18"]["nasil"].__setitem__(4, "değişti"))),
+    ("M14 EN P17 başlık baytı oynadı (mühür)", json_mutant(EN, lambda d: d["sayfalar"]["train.ders.p17"].update(baslik="changed"))),
+    ("M15 TR P17 dengeler satırı eklendi (mühür)", json_mutant(TR, lambda d: d["sayfalar"]["train.ders.p17"].setdefault("dengeler", []).append("ek"))),
 ]
 
 
