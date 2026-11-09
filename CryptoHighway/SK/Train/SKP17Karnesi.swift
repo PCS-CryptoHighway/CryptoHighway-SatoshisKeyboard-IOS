@@ -13,6 +13,8 @@
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61) ══════════════════════════════════════════════════════════════════════════════════════
 //  Her sayı sunucunun; rozet sunucunun sefer/tur durumundan seçilir. Tek birim çevirisi oran → % (`SKP17Sunum.fitil`).
+//  Renk (X102 · plan §4 S7 «renk piyasayı söyler, ✓/✗ okumayı»): okumanın sonucu (RIGHT · DOĞRU OKUMA) `kazanc` (P09 · P10 ·
+//  P16 karnesiyle aynı rol); piyasanın sonucu (DÖNDÜ · GEÇTİ) `veri` / `zarar`. Defter (534 kanonu, `kazanc` yok) `veri` yazar.
 //
 //  ═══ SAF KATMAN ════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  `P17K-SAF:BAS … P17K-SAF:SON` yalnız Foundation (`sk_p17_kabul_ret_guard` keser, swiftc probe ile derler).
@@ -103,7 +105,7 @@ enum SKP17KarneSunum {
             let durum = SKP17Sunum.durumAnahtari(st)
             let isaret: Hucre
             switch h["dogru"] {
-            case .mantik(true): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)
+            case .mantik(true): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .kazanc)
             case .mantik(false): isaret = Hucre(metin: soz.t("sk.train.p09.yanlis", "WRONG"), rol: .zarar)
             default: isaret = Hucre(metin: "—", rol: .soluk)
             }
@@ -139,7 +141,7 @@ enum SKP17KarneSunum {
         var s = [
             satir("sk.train.p17.karne.okunan", "CALLED", n(t.okunan)),
             satir("sk.train.p17.karne.ulasti", "REACHED BY PRICE", n(t.ulasti)),
-            satir("sk.train.p09.dogruOkuma", "READ RIGHT", oran(t.dogruA, t.dogruB), .veri),
+            satir("sk.train.p09.dogruOkuma", "READ RIGHT", oran(t.dogruA, t.dogruB), .kazanc),
             satir("sk.train.p17.karne.retDondu", "REJECTED → TURNED", oran(t.retA, t.retB)),
             satir("sk.train.p17.karne.kabulDonmedi", "ACCEPTED → NO TURN", oran(t.kabulA, t.kabulB)),
             satir("sk.train.p17.karne.kilitAtr", "ATR AT LOCK · AVG", var_ ? atr(t.kilitAtr, dil: dil) : "—", .veri),
@@ -193,7 +195,7 @@ enum SKP17KarneSunum {
             Satir(etiket: soz.t(k, v), deger: Hucre(metin: m, rol: m == "—" ? .soluk : r))
         }
         return Ders(baslik: String(format: soz.t("sk.train.p17.sonra", "AFTER %@ SCORED ZONES"), SKSayi.sayi(Double(d.puanlanan), hane: 0, dil: dil)),
-                    dogru: Hucre(metin: SKSayi.sayi(Double(ok), hane: 0, dil: dil) + " / " + SKSayi.sayi(Double(n), hane: 0, dil: dil), rol: .veri),
+                    dogru: Hucre(metin: SKSayi.sayi(Double(ok), hane: 0, dil: dil) + " / " + SKSayi.sayi(Double(n), hane: 0, dil: dil), rol: .kazanc),
                     sayilar: [satir("sk.train.p17.ortFitil", "AVG WICK SHARE", SKP17Sunum.fitil(d.ortFitil, dil: dil)),
                               satir("sk.train.p17.ortZiyaret", "AVG VISITS", d.ortZiyaret.map { SKSayi.sayi($0, hane: 1, dil: dil) } ?? "—"),
                               satir("sk.train.p17.hicUlasilmadi", "NEVER REACHED", SKSayi.sayi(Double(d.hicUlasilmadi), hane: 0, dil: dil)),

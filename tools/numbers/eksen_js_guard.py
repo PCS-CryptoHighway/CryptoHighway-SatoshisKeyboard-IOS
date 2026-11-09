@@ -224,7 +224,7 @@ def bag_denetimi() -> tuple[list[str], int]:
         sapma.append("N6 BAĞ TradingChart: kurulumda yerel + yüklemede `eksenUygula` yok")
     m = re.search(r"func eksenUygula\(hane: Int, dil: SKParaDili\) \{(.*?)\n        \}", t, re.S)
     if not m or "SKEksenJS.fiyatBicimi(hane: hane)" not in m.group(1) \
-            or "SKEksenJS.yerellestirme(hane: hane, dil: dil)" not in m.group(1):
+            or "SKEksenJS.yerellestirme(hane: hane, dil: dil, gizle: eksenGizle)" not in m.group(1):
         sapma.append("N6 BAĞ TradingChart: `eksenUygula` priceFormat + localization'ı aynı haneyle yazmıyor")
     m = re.search(r"func setData\(candles: \[Candle\]\) \{(.*?)\n        \}", t, re.S)
     if not m or "eksenUygula(hane: SKEksenJS.hane(sonKapanis:" not in m.group(1):
@@ -234,7 +234,7 @@ def bag_denetimi() -> tuple[list[str], int]:
         sapma.append("N6 BAĞ TradingChart: dil değişimi eksene yazılmıyor (`updateUIView` → `eksenUygula`)")
     if "precision: Double(hane), minMove: enKucukAdim(hane: hane)" not in t:
         sapma.append("N6 BAĞ TradingChart: priceFormat precision/minMove aynı haneden değil")
-    if "priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil))" not in t:
+    if "priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil, gizle: gizle))" not in t:
         sapma.append("N6 BAĞ TradingChart: priceFormatter `SKEksenJS.bicimleyici` JS metni değil")
     cagri = 0
     for p in sorted(UYG.rglob("*.swift")):
@@ -257,6 +257,34 @@ def bag_denetimi() -> tuple[list[str], int]:
     if re.search(r"sagPay: CGFloat = \d", u) or ".measure(in:" not in u:
         sapma.append("N6 BAĞ SKMumGrafigi: sağ pay sabit — etiket ölçülmüyor (TR 9 karakter kırpılır)")
     return sapma, cagri
+
+
+def gizle_denetimi(olcum: dict) -> list[str]:
+    """X102: fiyat çizgisi etiketinin arkasına düşen YUVARLAK eksen sayısı boş; çizginin kendi etiketi ve yuvarlak olmayan
+    değer (canlı fiyat, artı imleci) aynen; kural yokken metin bayt aynı."""
+    sapma: list[str] = []
+    if olcum.get("gizleBos") is not True:
+        sapma.append("N6 JS X102 gizleme boşken biçimleyici bayt aynı değil (öteki grafikler değişir)")
+    if abs(float(olcum.get("gizleOran", 0)) - 0.01235) > 1e-12:
+        sapma.append(f"N6 JS X102 oran 4 anlamlı basamağa yukarı yuvarlanmıyor: {olcum.get('gizleOran')}")
+    beklenen = [(75400, ""), (76200, ""), (75358.35, "75,358.35"), (76338.23, "76,338.23"), (75400.12, "75,400.12"),
+                (76000, "76,000.00"), (74800, "74,800.00"), (74700, ""), (73400, "73,400.00")]
+    js = "var f=" + olcum["gizle"] + ";print(JSON.stringify(" + json.dumps([v for v, _ in beklenen]) + ".map(function(p){return f(p);})));"
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(js)
+        yol = f.name
+    try:
+        r = subprocess.run([str(JSC), yol], capture_output=True, text=True)
+    finally:
+        os.unlink(yol)
+    try:
+        cikan = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        return sapma + [f"N6 JS X102 gizleme jsc koşmadı: {(r.stderr or r.stdout).strip()[-160:]}"]
+    for (v, b), c in zip(beklenen, cikan):
+        if c != b:
+            sapma.append(f"N6 JS X102 gizleme {v}: «{c}» ≠ «{b}»")
+    return sapma
 
 
 def main() -> int:
@@ -295,6 +323,7 @@ def main() -> int:
         print("🔴 ÖLÇÜLEMEDİ (Ö öz-sınav): karşılaştırıcı kör")
         return 2
     sapma = karsilastir(tablo, olcum, js, supurme)
+    sapma += gizle_denetimi(olcum)
     bag, cagri = bag_denetimi()
     sapma += bag
     if sapma:

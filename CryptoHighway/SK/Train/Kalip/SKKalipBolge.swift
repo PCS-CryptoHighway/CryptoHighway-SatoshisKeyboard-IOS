@@ -527,9 +527,9 @@ struct SKKalipBolge: SKKalipGorunumu {
                     Text(verbatim: (z.bestAtr.map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—") + " / "
                          + (sabit("AWAY").map { SKSayi.sayi($0, hane: 2, dil: dil) } ?? "—") + " ATR")
                         .rdlYazi(.buyukDeger).monospacedDigit()
-                        .foregroundStyle(z.st == .held ? Color.rdlKazanc : Color.rdlAmber).skTekSatir()
+                        .foregroundStyle(z.st == .held ? Color.rdlVeri : Color.rdlAmber).skTekSatir()
                     SKOlcekCubugu(oran: SKBolgeSunum.uzaklasma(bestAtr: z.bestAtr, away: sabit("AWAY")),
-                                  rol: z.st == .held ? .kazanc : .amber, boyut: .buyuk)
+                                  rol: z.st == .held ? .veri : .amber, boyut: .buyuk)
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.degdi", value: "TOUCHED"),
                                      deger: z.touchP.map { SKSanalDolar.fiyat($0, dil: dil) } ?? "—")
                 }

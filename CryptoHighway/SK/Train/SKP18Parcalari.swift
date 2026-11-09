@@ -86,7 +86,7 @@ enum SKP18Sunum {
         return AppLocale.t(a, value: "—")
     }
 
-    enum Rol: Equatable { case vurgu, amber, veri, zarar, soluk, metin }
+    enum Rol: Equatable { case vurgu, amber, veri, zarar, soluk, metin, kazanc }
 
     static func renk(_ r: Rol) -> Color {
         switch r {
@@ -96,6 +96,7 @@ enum SKP18Sunum {
         case .zarar: return .rdlZarar
         case .soluk: return .rdlSoluk
         case .metin: return .rdlMetin
+        case .kazanc: return .rdlKazanc
         }
     }
 
@@ -125,7 +126,7 @@ enum SKP18Sunum {
             let ad = okumaAdi(k.secim)
             guard let isabet = k.isabet else { return (ad, .metin) }
             let sonuc = isabet ? AppLocale.t("sk.train.p10.isabet", value: "HIT") : AppLocale.t("sk.train.p10.iska", value: "MISS")
-            return (ad + " · " + sonuc, isabet ? .veri : .zarar)
+            return (ad + " · " + sonuc, isabet ? .kazanc : .zarar)  // X102: okumanın sonucu `kazanc` (P10 emsali)
         }
     }
 

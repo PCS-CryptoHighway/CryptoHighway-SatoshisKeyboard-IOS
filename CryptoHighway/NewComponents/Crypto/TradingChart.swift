@@ -295,6 +295,9 @@ struct TradingChart: UIViewRepresentable {
         /// Çizilenle aynıysa JS köprüsüne yazılmaz.
         var dil: SKParaDili = .en
         var eksen: (hane: Int, dil: SKParaDili)?
+        /// X102: eksenin şu an gizlediği (çizilen) ve istenen yuvarlak-sayı kuralı.
+        var cizilenGizle: SKEksenJS.Gizle = .bos
+        var eksenGizle: SKEksenJS.Gizle = .bos
         /// Kurulumda ölçülen hane; yüklemede eksen bununla kurulur.
         var bekleyenHane: Int = 2
         var cizimHatasi: (() -> Void)?
@@ -366,6 +369,8 @@ struct TradingChart: UIViewRepresentable {
                     cizgiler[spec.id] = (series.createPriceLine(options: spec.secenekler), spec)
                 }
             }
+            // X102: ölçek bir sonraki turda oturur; eksen gizlemesi o zaman ölçülür.
+            DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
             olcegiKapsa(istenen.map(\.fiyat))
         }
 
@@ -429,7 +434,7 @@ struct TradingChart: UIViewRepresentable {
         /// eksen etiketlerini BİRLİKTE biçimler. Değişmeyen biçim yazılmaz.
         func eksenUygula(hane: Int, dil: SKParaDili) {
             guard let chartRef, anaSeri != nil else { return }
-            if let e = eksen, e.hane == hane, e.dil == dil { return }
+            if let e = eksen, e.hane == hane, e.dil == dil, cizilenGizle == eksenGizle { return }
             if eksen?.hane != hane {
                 if let series {
                     var opts = AreaSeriesOptions()
@@ -445,8 +450,29 @@ struct TradingChart: UIViewRepresentable {
                     cizgiSerisi.applyOptions(options: opts)
                 }
             }
-            chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil)))
+            chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil, gizle: eksenGizle)))
             eksen = (hane, dil)
+            cizilenGizle = eksenGizle
+        }
+
+        /// X102: etiketli fiyat çizgilerinin fiyatları + etiket yüksekliğinin fiyat oranı (ilk çizginin ölçekteki konumundan,
+        /// iki köprü çağrısı). Çizgi değişince ve veri yeniden yazılınca; canlı tikte değil (120 Hz kapısı).
+        func eksenGizlemeyiOlc() {
+            let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat)
+            guard let seri = anaSeri, let c = merkezler.min() else { eksenGizleYaz(.bos); return }
+            seri.priceToCoordinate(price: c) { [weak self] y in
+                guard let self, let y else { return }
+                seri.coordinateToPrice(coordinate: y - SKEksenJS.etiketPayi) { [weak self] p2 in
+                    guard let self, let p2 else { return }
+                    self.eksenGizleYaz(SKEksenJS.gizle(merkezler: merkezler, c: c, p2: p2))
+                }
+            }
+        }
+
+        private func eksenGizleYaz(_ g: SKEksenJS.Gizle) {
+            guard g != eksenGizle else { return }
+            eksenGizle = g
+            if let e = eksen { eksenUygula(hane: e.hane, dil: e.dil) }
         }
 
         func setData(candles: [Candle]) {
@@ -468,6 +494,7 @@ struct TradingChart: UIViewRepresentable {
             // chart anlık görsel olarak yenilenir.
             chartRef?.timeScale().fitContent()
             olcegiBildir()
+            if !cizgiler.isEmpty { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }
         }
 
         func updateLast(candle: Candle) {
@@ -591,9 +618,37 @@ enum SKEksenJS {
         return SKSanalDolar.fiyatBasamagi(f)
     }
 
-    /// `localization.priceFormatter`a gömülen işlev ifadesi: `p → metin`.
-    static func bicimleyici(hane: Int, dil: SKParaDili) -> String {
-        "(function(E,h,b,o){return function(p){return E(p,h,b,o);};})(\(govde),\(hane),'\(dil.binlik)','\(dil.ondalik)')"
+    /// `localization.priceFormatter`a gömülen işlev ifadesi: `p → metin`. `gizle` boşken metin bugünküyle bayt aynı.
+    static func bicimleyici(hane: Int, dil: SKParaDili, gizle: Gizle = .bos) -> String {
+        let ayrac = "'\(dil.binlik)','\(dil.ondalik)'"
+        guard !gizle.merkezler.isEmpty, gizle.oran > 0, gizle.oran.isFinite else {
+            return "(function(E,h,b,o){return function(p){return E(p,h,b,o);};})(\(govde),\(hane),\(ayrac))"
+        }
+        let g = gizle.merkezler.map { "\($0)" }.joined(separator: ",")
+        return "(function(E,h,b,o,G,r){return function(p){if(Number(p.toPrecision(4))===p){for(var i=0;i<G.length;i++){"
+            + "if(p!==G[i]&&Math.abs(p-G[i])<G[i]*r)return '';}}return E(p,h,b,o);};})"
+            + "(\(govde),\(hane),\(ayrac),[\(g)],\(gizle.oran))"
+    }
+
+    /// X102 (P17 iniş kusuru · fiyat çizgisi etiketi rolü): eksenin YUVARLAK sayısı (≤ 4 anlamlı basamak, LWC adımı) bir fiyat
+    /// çizgisi etiketinin arkasına düşerse boş yazılır; çizginin kendi etiketi (`p === merkez`) ve yuvarlak olmayan değerler
+    /// (canlı fiyat, artı imleci) aynen. `oran` = etiket yüksekliğinin fiyat karşılığı / fiyat (log ölçekte fiyattan bağımsız).
+    struct Gizle: Equatable {
+        let merkezler: [Double]
+        let oran: Double
+        static let bos = Gizle(merkezler: [], oran: 0)
+    }
+
+    /// Etiket yüksekliği (pt): fiyat çizgisi etiketi + eksen sayısının yarısı; bu kadar yakın yuvarlak sayı gizlenir.
+    static let etiketPayi: Double = 18
+
+    /// Ölçülen oran yukarı yuvarlanır (4 anlamlı basamak): ölçek titreşiminde biçimleyici yeniden yazılmaz.
+    static func gizle(merkezler: [Double], c: Double, p2: Double) -> Gizle {
+        guard c > 0, p2.isFinite, !merkezler.isEmpty else { return .bos }
+        let r = abs(p2 - c) / c
+        guard r > 0, r.isFinite else { return .bos }
+        let k = pow(10, floor(log10(r)) - 3)
+        return Gizle(merkezler: merkezler.sorted(), oran: (r / k).rounded(.up) * k)
     }
 
     /// Zaman ekseni ve tarih etiketi yereli — uygulama dilinden, cihazdan değil.
@@ -605,8 +660,8 @@ enum SKEksenJS {
 // EKSEN-JS-SAF:SON
 
 extension SKEksenJS {
-    static func yerellestirme(hane: Int, dil: SKParaDili) -> LocalizationOptions {
-        LocalizationOptions(locale: yerel(dil), priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil)))
+    static func yerellestirme(hane: Int, dil: SKParaDili, gizle: Gizle = .bos) -> LocalizationOptions {
+        LocalizationOptions(locale: yerel(dil), priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil, gizle: gizle)))
     }
 
     static func fiyatBicimi(hane: Int) -> PriceFormat {

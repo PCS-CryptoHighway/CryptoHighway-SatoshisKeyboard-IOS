@@ -17,6 +17,10 @@ let diller: [(String, SKParaDili)] = [("en", .en), ("tr", .tr)]
 var cikti: [String: Any] = [:]
 cikti["govde"] = SKEksenJS.govde
 cikti["bicim"] = Dictionary(uniqueKeysWithValues: diller.map { ad, dil in (ad, (0...8).map { SKEksenJS.bicimleyici(hane: $0, dil: dil) }) })
+// X102: gizleme kuralı — boşken bayt aynı; doluyken JS'te sınanır (nöbet `jsc`).
+cikti["gizleBos"] = SKEksenJS.bicimleyici(hane: 2, dil: .en, gizle: .bos) == SKEksenJS.bicimleyici(hane: 2, dil: .en)
+cikti["gizle"] = SKEksenJS.bicimleyici(hane: 2, dil: .en, gizle: SKEksenJS.gizle(merkezler: [76338.23, 75358.35, 74800], c: 75358.35, p2: 75600))
+cikti["gizleOran"] = SKEksenJS.gizle(merkezler: [1], c: 100, p2: 101.23456).oran
 cikti["yerel"] = Dictionary(uniqueKeysWithValues: diller.map { ($0.0, SKEksenJS.yerel($0.1)) })
 cikti["adim"] = (0...8).map { SKEksenJS.enKucukAdim(hane: $0) }
 cikti["haneBos"] = SKEksenJS.hane(sonKapanis: nil)

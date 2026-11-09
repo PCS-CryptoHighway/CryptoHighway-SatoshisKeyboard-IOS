@@ -1,3 +1,9 @@
+## 2026-11-10 · iOS X101 + X102 — bayat mutant çapaları · etiket arkasındaki eksen sayısı · okuma sonucu rengi · dal `sk-x101` (sk 648f3042) · Server-x103 27c5a28b · orkestra d33a3228 · **push yok**
+
+- **X101:** `sk_p15_karne_mutasyon` M34 · M21 · M37 · M38 · S2 ve `sk_ikiplan_karne_p06b_mutasyon` M39 çapası yeni koda çevrildi (P16/P18 aynı satırları komşu yere ekledi, çapa 0 ya da 2 kez geçiyordu); tek eşleşme, hepsi ÖLDÜ: P15 52/52 · P06 41/41.
+- **X102 · eksen sayısı:** LWC'nin yuvarlak eksen sayısı fiyat çizgisi etiketinin arkasına düşünce boş yazılır (`SKEksenJS.bicimleyici(gizle:)`, `TradingChart.eksenGizlemeyiOlc`): merkezler etiketli çizgilerin fiyatı, pay etiket yüksekliğinin (18 pt) log ölçekteki fiyat oranı; çizginin kendi etiketi ve yuvarlak olmayan değer (canlı fiyat, artı imleci) aynen. Ortak `TradingChart`'ta: P01 · P03 · P04 · P06 · P08 · P16 · P17 Train grafikleri ve Terminal aynı kuralı alır; çizgisiz grafikte biçimleyici bayt aynı (`eksen_js_guard` jsc sınavı + X1–X5 mutantı). Ölçüm canlı tikte değil (çizgi değişince + veri yazılınca). Kalan: canlı fiyat etiketinin arkasındaki eksen sayısı bu kurala girmez (merkez listesinde yok).
+- **X102 · renk kuralı (plan §0.3 rol kuralı · P17 plan §4 S7 «renk piyasayı söyler, ✓/✗ okumayı»):** okumanın sonucu (RIGHT · DOĞRU OKUMA · HIT · ROUND WON · YOUR HITS) `kazanc`; piyasanın sonucu (DÖNDÜ · TUTTU · geri hareket çubuğu · taraf) `veri`. Ölçüm: P09 · P10 · P16 karnesi zaten `kazanc`; P17 (ekran rozeti + karne) · P18 (kart sonucu · AKIŞ rozeti · ROUND WON) `veri` idi → `kazanc`. P04 + P17 «geri hareket» çubuğu DÖNDÜ'de `kazanc` idi → `veri` (aynı ekrandaki DÖNDÜ rozetiyle aynı rol). Bilinçli istisna: defter (534 kanonu, `SKDefterRol`de `kazanc` yok) okuma sonucunu da `veri` yazar.
+
 ## 2026-11-10 · iOS X106 — Reader onaylı ölü anahtar silme (Onay 263 (3), KARAR 132) · dal `sk-x106` (sk 4e819da0) · **push yok**
 
 - **Silinen (EN + TR, her biri önce ölçüldü):** `recordhall.entry.row` (`RecordHall.strings` ×2 + `RecordHallMetin.enYedek` + `ContentPacks/kayit-salonu` iki `.pending`) · Localizable üç Reforge satırı («Secondary currency. Used for Reforge cost…» · «Reforge cost. Equal-level sacrifice…» · «Reforge shows the exact rate…») · `"COST"`.
@@ -21,7 +27,6 @@
 - **Nöbet:** `tema_gocu_guard` (G1 Default · G2 itilen zemin · G3 temaya kör renk mandalı 1.649 / 316 · G4 vakum), mutasyon 13/13. `NOBET_TABANI` 554.
 - **Eşlik:** içerik paketlerinde belgelenen canlı hex Default'a eşitlendi (`brandMuted` 7D95A3, `brandRed` FF7A6B); iki içerik nöbeti yakaladı.
 - **Açık:** itemTerminal karesi yükleme perdesinde kaldı (ölçülemedi). Açık tema göçü T1–T5 dilim önerisi defterde.
-
 ## 2026-11-09 · iOS sk-p17a — I-P17b: P17 tur + ders karnesi · defter · süre satırı · VOID dipnotu · bekleme · YENİ SEFER · dal `sk-p17a` (sk 0962dec0) · Server `sk-p17-kilit-mum` fe8c602a (Server c0833f08 üstünde) · orkestra 938ef051 · **push yok**
 
 - **Karne** `SKP17Karnesi.swift` (`P17K-SAF` Foundation): tablo BÖLGE · OKUMA · FİTİL · SONUÇ · DOĞRU/YANLIŞ (`Grid`; satırlar `sonuc.bolgeKayitlari`, açık turda `gorunurDurum.bolgeler`) · OKUNAN · FİYAT ULAŞTI · DOĞRU OKUMA · RET → DÖNDÜ · KABUL → DÖNMEDİ · KİLİTTE ATR · VOID + bölge başına `p17.olay.void` · «Round close» · TÜM TURLAR. Kare 5: DOĞRU OKUMA · ORT. FİTİL · ORT. ZİYARET · HİÇ ULAŞILMADI · KİLİTTE ATR; hazır değilse «—» + `p17.karakter.bekliyor`. Cümle `SKKarne` (`ders.cumle`), P18 dalına dokunulmadı.

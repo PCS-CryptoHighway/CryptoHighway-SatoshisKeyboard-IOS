@@ -368,7 +368,7 @@ struct SKKalipAkis: SKKalipGorunumu {
         let isabet = s.isabet
         return SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id),
                             rozet: SKRozet(metin: isabet ? AppLocale.t("sk.train.p10.isabet", value: "HIT") : AppLocale.t("sk.train.p10.iska", value: "MISS"),
-                                           renk: isabet ? .rdlVeri : .rdlZarar, bicim: .dolgu)) {
+                                           renk: isabet ? .rdlKazanc : .rdlZarar, bicim: .dolgu)) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: SKP18Sunum.pencereSozu(W: s.W, sym: s.sym))
                     .rdlYazi(.satir)

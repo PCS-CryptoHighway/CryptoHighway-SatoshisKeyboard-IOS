@@ -68,7 +68,7 @@ enum SKP17Sunum {
         let dogru: Bool?
     }
 
-    enum Rol: String, Equatable { case soluk, amber, veri, metin, zarar }
+    enum Rol: String, Equatable { case soluk, amber, veri, metin, zarar, kazanc }
 
     // MARK: Durum (Server `BOLGE_DURUMLARI`; pilot `isAct` · `isTested`)
 
@@ -105,7 +105,8 @@ enum SKP17Sunum {
         return d ? ("sk.train.p09.dogru", "RIGHT") : ("sk.train.p09.yanlis", "WRONG")
     }
 
-    static func dogruRolu(_ dogru: Bool) -> Rol { dogru ? .veri : .zarar }
+    /// X102 · plan §4 S7: okumanın sonucu `kazanc` (P09/P10/P16 karnesiyle aynı rol), piyasanın sonucu (DÖNDÜ) `veri`.
+    static func dogruRolu(_ dogru: Bool) -> Rol { dogru ? .kazanc : .zarar }
 
     /// Tostun kuyruğu (pilot `toast` :597-598 · d2 Q5): sunucunun `dogru`sundan; `nil`de kuyruk yok.
     static func kuyrukAnahtari(_ dogru: Bool?) -> (String, String)? {
@@ -316,6 +317,7 @@ extension SKP17Sunum {
         case .veri: return .rdlVeri
         case .metin: return .rdlMetin
         case .zarar: return .rdlZarar
+        case .kazanc: return .rdlKazanc
         }
     }
 
@@ -412,9 +414,9 @@ struct SKP17DegmeSatirlari: View {
                 }
                 Text(verbatim: SKP17Sunum.geriHareket(bestAtr: z.bestAtr, away: away, dil: dil))
                     .rdlYazi(.buyukDeger).monospacedDigit()
-                    .foregroundStyle(z.st == "held" ? Color.rdlKazanc : Color.rdlAmber).skTekSatir()
+                    .foregroundStyle(z.st == "held" ? Color.rdlVeri : Color.rdlAmber).skTekSatir()
                 SKOlcekCubugu(oran: SKBolgeSunum.uzaklasma(bestAtr: z.bestAtr, away: away),
-                              rol: z.st == "held" ? .kazanc : .amber, boyut: .buyuk)
+                              rol: z.st == "held" ? .veri : .amber, boyut: .buyuk)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.degdi", value: "TOUCHED"),
                                  deger: SKP17Sunum.anVeFiyat(ms: z.touchT, fiyat: z.touchP, saat: SKP09Sunum.saat, dil: dil))
                 if let n = SKP17Sunum.mum(st: z.st, closes: z.closes, k: z.puanMumu) {

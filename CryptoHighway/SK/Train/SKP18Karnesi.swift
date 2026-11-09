@@ -76,7 +76,7 @@ struct SKP18Karnesi: View {
             SKP18Satir(etiket: AppLocale.t("sk.train.p10.karne.kazandi", value: "ROUND WON"),
                        deger: kazandi ? AppLocale.t("sk.train.p10.karne.evet", value: "YES · beat the lazy pick")
                                       : AppLocale.t("sk.train.p10.karne.hayir", value: "NO · not above the lazy pick"),
-                       rol: kazandi ? .veri : .soluk)
+                       rol: kazandi ? .kazanc : .soluk)
         }
         etiket(AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads"))
         ForEach(SKTrainAkisOkuma.allCases, id: \.self) { o in

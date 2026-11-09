@@ -60,7 +60,7 @@ MUTASYONLAR = [
     ("K1 açık sefer VOID der", "D2", KARNE, 'if seferDurumu == "ACIK" {', 'if seferDurumu == "AC" {'),
     ("K2 tur VOID seri verir", "D2", KARNE, 'if turVoid || seferDurumu == "VOID" {', 'if seferDurumu == "VOID" {'),
     ("K3 bekleme puanlanan yerine okunan", "D2", KARNE, "SKSayi.sayi(Double(d.puanlanan), hane: 0, dil: dil)))\n        }", "SKSayi.sayi(Double(d.okunan), hane: 0, dil: dil)))\n        }"),
-    ("K4 doğru işareti ters", "D2", KARNE, 'case .mantik(true): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)', 'case .mantik(false): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)'),
+    ("K4 doğru işareti ters", "D2", KARNE, 'case .mantik(true): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .kazanc)', 'case .mantik(false): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .kazanc)'),
     ("K5 oran b sıfırda basılır", "D2", KARNE, "guard var_, b > 0 else { return \"—\" }", "guard var_ else { return \"—\" }"),
     ("K6 VOID satırı hep çizilir", "D2", KARNE, "if t.voidN > 0 {", "if t.voidN >= 0 {"),
     ("K7 ders hazır değilken sayı", "D2", KARNE, 'bos("sk.train.p17.hicUlasilmadi", "NEVER REACHED")', 'Satir(etiket: soz.t("sk.train.p17.hicUlasilmadi", "NEVER REACHED"), deger: Hucre(metin: "0", rol: .metin))'),
