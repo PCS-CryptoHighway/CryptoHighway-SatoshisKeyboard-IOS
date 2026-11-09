@@ -21,6 +21,10 @@ KOK = BURASI.parent.parent
 NOBET = BURASI / "sk_p17_kabul_ret_guard.py"
 TRAIN = KOK / "CryptoHighway" / "SK" / "Train"
 PARCA = TRAIN / "SKP17Parcalari.swift"
+KARNE = TRAIN / "SKP17Karnesi.swift"
+KALIP_KARNESI = TRAIN / "SKKalipKarnesi.swift"
+SK_KARNE = TRAIN / "SKKarne.swift"
+DEFTER = TRAIN / "SKDefterSunum.swift"
 EKRAN = TRAIN / "Kalip" / "SKKalipKabulRet.swift"
 OYN = TRAIN / "SKDersOynatici.swift"
 SERVIS = TRAIN / "SKTrainServisi.swift"
@@ -52,6 +56,35 @@ def dogru_ters(d):
 
 
 MUTASYONLAR = [
+    # ── I-P17b · karne + defter
+    ("K1 açık sefer VOID der", "D2", KARNE, 'if seferDurumu == "ACIK" {', 'if seferDurumu == "AC" {'),
+    ("K2 tur VOID seri verir", "D2", KARNE, 'if turVoid || seferDurumu == "VOID" {', 'if seferDurumu == "VOID" {'),
+    ("K3 bekleme puanlanan yerine okunan", "D2", KARNE, "SKSayi.sayi(Double(d.puanlanan), hane: 0, dil: dil)))\n        }", "SKSayi.sayi(Double(d.okunan), hane: 0, dil: dil)))\n        }"),
+    ("K4 doğru işareti ters", "D2", KARNE, 'case .mantik(true): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)', 'case .mantik(false): isaret = Hucre(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)'),
+    ("K5 oran b sıfırda basılır", "D2", KARNE, "guard var_, b > 0 else { return \"—\" }", "guard var_ else { return \"—\" }"),
+    ("K6 VOID satırı hep çizilir", "D2", KARNE, "if t.voidN > 0 {", "if t.voidN >= 0 {"),
+    ("K7 ders hazır değilken sayı", "D2", KARNE, 'bos("sk.train.p17.hicUlasilmadi", "NEVER REACHED")', 'Satir(etiket: soz.t("sk.train.p17.hicUlasilmadi", "NEVER REACHED"), deger: Hucre(metin: "0", rol: .metin))'),
+    ("K8 VOID dipnotu tüm bölgeler", "D2", KARNE, 'guard h["st"].metinDegeri == "void", let n', 'guard let n'),
+    ("K9 ortZiyaret tam sayı", "D2", KARNE, "SKSayi.sayi($0, hane: 1, dil: dil) } ?? \"—\"", "SKSayi.sayi($0, hane: 0, dil: dil) } ?? \"—\""),
+    ("K10 istemci oran hesaplar", "K", KARNE, "        let var_ = t.okunan > 0\n", "        let var_ = t.okunan > 0\n        _ = [t.okunan].filter { $0 > 0 }\n"),
+    ("K11 görünüm sayar", "K", KARNE, "        let satirlar = SKP17KarneSunum.bolgeSatirlari(bolgeler, soz: soz)\n", "        let satirlar = SKP17KarneSunum.bolgeSatirlari(bolgeler, soz: soz)\n        _ = satirlar.count\n"),
+    ("K12 süre satırı çizilmez", "K", KARNE, "sureSatiri: t.sureSatiri?.metin(sablonlar)", "sureSatiri: nil"),
+    ("K13 bekleme bileşeni yok", "K", KARNE, "SKKarakterSatiri(metin: bos)", "Text(verbatim: bos)"),
+    ("K14 varsayılan bayt değil", "S", KARNE, '"sk.train.p17.karne.ulasti", "REACHED BY PRICE"', '"sk.train.p17.karne.ulasti", "REACHED"'),
+    ("K15 anahtar katalogda yok", "S", KARNE, '"sk.train.p17.karne.okunan", "CALLED"', '"sk.train.p17.karne.okunanX", "CALLED"'),
+    ("K16 KalipKarnesi P17 dalı yok", "K", KALIP_KARNESI, 'case "P17": SKP17Karnesi(', 'case "P17x": SKP17Karnesi('),
+    ("K17 varMi P17 yok", "K", KALIP_KARNESI, '["P17", "P01",', '["P01",'),
+    ("K18 P17 para satırı çizer", "K", SK_KARNE, " || ders?.kart.kalip == .kabulRet }", " }"),
+    ("K19 kapanan turda kayıt okunmaz", "K", SK_KARNE, '$0.sonuc?["bolgeKayitlari"]?.dizi ?? $0.gorunurDurum?["bolgeler"]?.dizi ?? []', '$0.gorunurDurum?["bolgeler"]?.dizi ?? []'),
+    ("K20 tur VOID geçmez", "K", SK_KARNE, "turVoid: sefer.turlar.last?.durum == .void", "turVoid: false"),
+    ("K21 araKarne çizilmez", "K", OYN, "durum.sonKapananTur == nil, SKP17KarneSunum.okunanVar(sefer.araKarne)", "durum.sonKapananTur == nil, false"),
+    ("K22 yeni sefer sözü genel", "K", OYN, 'AppLocale.t("sk.train.p17.sonraki", value: "READ THE NEXT LEVEL")', 'AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN")'),
+    ("K23 defter kartı yok", "K", OYN, "ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {", "ders.kart.kalip == .itki {"),
+    ("K24 defter dalı çağrılmaz", "K", DEFTER, "satirlar += p17Satirlari(g.sonuc, sozluk: soz)", "satirlar += []"),
+    ("K25 defter başlığı 1m yazar", "K", DEFTER, "        if g.kalip == .kabulRet { return g.sembol }\n", ""),
+    ("K26 defter GEÇTİ veri rengi", "D2", DEFTER, 'soz.t("sk.train.p17.durum.broken", "THROUGH"), rol: .zarar)', 'soz.t("sk.train.p17.durum.broken", "THROUGH"), rol: .veri)'),
+    ("K27 defter VOID durumu amber", "D2", DEFTER, 'soz.t("sk.train.p04.durum.void", "VOID · NO DATA"), rol: .soluk)\n            }\n            let isaret', 'soz.t("sk.train.p04.durum.void", "VOID · NO DATA"), rol: .amber)\n            }\n            let isaret'),
+    ("K28 defter doğru ters", "D2", DEFTER, 'case .mantik(true): isaret = SKDefterParca(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)', 'case .mantik(false): isaret = SKDefterParca(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)'),
     # ── D2 · saf katman davranışı
     ("M1 fitil iki hane", "D2", PARCA, "return SKSayi.yuzdeIsaretsiz(f * 100, dil: dil, hane: 0)", "return SKSayi.yuzdeIsaretsiz(f * 100, dil: dil, hane: 2)"),
     ("M2 fitil aralık dışı basılır", "D2", PARCA, "guard let f, f.isFinite, f >= 0, f <= 1 else { return \"—\" }", "guard let f, f.isFinite else { return \"—\" }"),
@@ -127,7 +160,8 @@ MUTASYONLAR = [
     ("M45 geri sayım rengi elle", "K", EKRAN, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(SKTrainZaman.simdi(an.date))))",
      ".foregroundStyle(Color.rdlAmber)"),
     ("M46 serbest yuva istemciden", "K", EKRAN, "serbest: gorunur?.sayac.serbest ?? onizleme?.serbest)", "serbest: 3 - tumBolgeler.count)"),
-    ("M47 HAZIR_DEGIL sayısı sabit", "K", EKRAN, '? AppLocale.t(a, sabit("ATRN").map { SKSayi.sayi($0, hane: 0, dil: dil) } ?? "—")', '? AppLocale.t(a, "14")'),
+    ("M47 HAZIR_DEGIL sayısı istemcide", "K", EKRAN, 'onizleme?.kilitMum.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—"', '"14"'),
+    ("M47b bant alt kenarı eksen etiketi", "K", EKRAN, 'baslik: "", eksenEtiketi: false', 'baslik: ""'),
     ("M48 tuş kapısı Server kilidinden değil", "K", EKRAN,
      "let acik = SKP17Sunum.tusAcik(kilitAcik: onizleme?.kilitAcik ?? false, ret: ret, mesgul: mesgul, cevrimdisi: cevrimdisi)",
      "let acik = SKP17Sunum.tusAcik(kilitAcik: true, ret: ret, mesgul: mesgul, cevrimdisi: cevrimdisi)"),

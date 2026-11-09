@@ -24,6 +24,9 @@ struct SKP17Vitrini: View {
         return a[i + 1]
     }
 
+    /// `-sk_p17_soket_bagli`: oturumu olmayan 375 pt cihazda panel hâllerini ölçmek için (mum grafiği hesap ister, o boş kalır).
+    static var soketBagli: Bool { acik && ProcessInfo.processInfo.arguments.contains("-sk_p17_soket_bagli") }
+
     struct Taslak: Decodable {
         let a: Double
         let b: Double
@@ -39,6 +42,8 @@ struct SKP17Vitrini: View {
 
     private struct Fikstur: Decodable {
         let ders: SKTrainDersDetayDTO
+        /// I-P17b: TR kareler için ders metni (`p17.json › metin.tr`; Server isteğin dilinde verir).
+        let dersTr: SKTrainDersDetayDTO
         let haller: [String: Hal]
     }
 
@@ -50,11 +55,17 @@ struct SKP17Vitrini: View {
     /// Taslak hâllerinde vitrinin bıraktığı ham sürükleme.
     static var taslak: Taslak? { fikstur?.haller[hal]?.taslak }
 
+    /// Dilin ders detayı (sunucu isteğin dilinde verir).
+    private static var ders: SKTrainDersDetayDTO? { AppLocale.code == "tr" ? fikstur?.dersTr : fikstur?.ders }
+
+    /// `karne-*` ve `tur-bitti` hâlleri oyun ekranı değil, karne akışıdır.
+    private static var karneHali: Bool { hal.hasPrefix("karne") || hal == "tur-bitti" }
+
     private static let acilis = Date()
 
     /// Bekleyen bölgenin `bitisMs`i açılıştan 20 sa sonraya kaydırılır (geri sayım karesi; P16 `sonKararMs` kaydırması emsali).
     private static var baglam: SKKalipBaglami? {
-        guard let f = fikstur, case .nesne(var s)? = f.haller[hal]?.sefer else { return nil }
+        guard let f = fikstur, let ders, case .nesne(var s)? = f.haller[hal]?.sefer else { return nil }
         if case .dizi(var turlar)? = s["turlar"] {
             for (i, t) in turlar.enumerated() {
                 guard case .nesne(var tur) = t, case .nesne(var g)? = tur["gorunurDurum"], case .dizi(var zs)? = g["bolgeler"] else { continue }
@@ -71,7 +82,7 @@ struct SKP17Vitrini: View {
         }
         guard let veri = try? JSONEncoder().encode(SKHamJSON.nesne(s)),
               let sefer = try? JSONDecoder().decode(SKTrainSeferDTO.self, from: veri) else { return nil }
-        return SKKalipBaglami(ders: f.ders, sefer: sefer, tur: sefer.turlar.last, turAc: { _ in nil }, kararVer: { _, _ in nil },
+        return SKKalipBaglami(ders: ders, sefer: sefer, tur: sefer.turlar.last, turAc: { _ in nil }, kararVer: { _, _ in nil },
                               okumaHatasi: nil)
     }
 
@@ -83,8 +94,16 @@ struct SKP17Vitrini: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
                     .accessibilityIdentifier("p17.vitrin.hal")
-                if Self.hal == "kart", let f = Self.fikstur {
-                    SKDersKarti(kart: f.ders.kart) {}
+                if Self.hal == "kart", let d = Self.ders {
+                    SKDersKarti(kart: d.kart) {}
+                } else if Self.karneHali, let d = Self.ders, let b = Self.baglam {
+                    // I-P17b: biten seferde oynatıcı oyun ekranını çizmez (`sefer.durum == .acik`); kare gerçek akışın karne +
+                    // yeni sefer tuşu + defter sırası. Sefer Server şemasından geçmiş fikstürden; tuş vitrinde iş yapmaz.
+                    SKKarne(sefer: b.sefer, tur: nil, ders: d)
+                    if b.sefer.durum != .acik {
+                        SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.p17.sonraki", value: "READ THE NEXT LEVEL"), acik: true, sebep: nil, yukleniyor: false) {}
+                    }
+                    SKDefter(turlar: b.sefer.turlar)
                 } else if let b = Self.baglam {
                     SKKalipKabulRet(baglam: b)
                 } else {

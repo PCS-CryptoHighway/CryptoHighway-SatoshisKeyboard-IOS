@@ -300,7 +300,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
     # P09 kapanış AÇIK-1: parasız kalıpta (rejim) defter kartı yok — `paraliMi` kapsamlı, rejim false.
     mk = yorumsuz(oku(TRAIN / "SKTrainModelleri.swift", yasa))
     # I-P16b: P16 `itki` parasız ama defterli (plan P16 §3) — yalnız `.itki` kuyruğu kabul, rejim hâlâ dışarıda.
-    if not re.search(r"if ders\.kart\.kalip\.paraliMi(?: \|\| ders\.kart\.kalip == \.itki)? \{\s*SKDefter\(turlar: sefer\.turlar,", oy) \
+    if not re.search(r"if ders\.kart\.kalip\.paraliMi(?: \|\| ders\.kart\.kalip == \.itki(?: \|\| ders\.kart\.kalip == \.kabulRet)?)? \{\s*SKDefter\(turlar: sefer\.turlar,", oy) \
             or "case .rejim, .bilinmeyen: return false" not in mk:
         yasa["K"].append("AÇIK-1: P09 rejimde defter kartı çiziliyor (plan §2 «SKDefter çizilmez», uydurma $0.00)")
     # AÇIK-2: karne sonuç rengi = kare 3 eşlemesi (doğru → kazanç · yanlış → zarar · süren veri · öteki soluk).
@@ -312,7 +312,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("AÇIK-2: karne sonuç rengi kare 3 ile aynı eşleme değil (renk = doğruluk)")
     # SKKarne: tek bayrak, dört kullanım yeri; öteki derslerin satırları bayrağın `!rejim` dalında birebir.
     # I-P10b: P10 `ikili` de parasız — aynı bayrak (`sk_p10_karne_guard` K); `.rejim` yine tek yerde.
-    if ka.count(".rejim") != 1 or not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }")):  # I-P16b: P16 itki de parasız
+    if ka.count(".rejim") != 1 or not any(b in ka for b in ("private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }", "private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis || ders?.kart.kalip == .kabulRet }")):  # I-P16b: P16 itki de parasız
         yasa["K"].append(f"SKKarne: `rejim` bayrağı tek yerde değil (`.rejim` {ka.count('.rejim')} kez)")
     if ka.count("!rejim") != 3 or ka.count("rejim ? nil :") != 1:
         yasa["K"].append(f"SKKarne: bayrak kullanımı `!rejim` {ka.count('!rejim')} (3) · `rejim ? nil :` {ka.count('rejim ? nil :')} (1) değil")
@@ -320,7 +320,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("SKKarne: rejimde VIRTUAL $ rozeti çiziliyor (d1 Z9) ya da öteki derslerin rozeti değişti")
     if not re.search(r"if !rejim \{\s*SKTurSonucu\(tur: tur, net: net\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: rejimde brüt/ücret/net gizlenmiyor ya da öteki derslerin SKTurSonucu yolu değişti")
-    if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\](?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?)?)?\)\s*.*?if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
+    if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\](?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?)?)?\)\s*(?:\.p17Baglami\([^)]*\)\s*)?.*?if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: kalıp karnesine gold geçmiyor ya da öteki derslerin karne çizgisi değişti")
     sb = ka[ka.find("private var seferBolumu"):ka.find("private var seferEtiketi")]
     if not re.search(r"if !rejim \{\s*SKKarneSatiri\(etiket: seferEtiketi, deger: seferDegeri\.0, renk: seferDegeri\.1, buyuk: true\)\s*"
@@ -333,7 +333,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append("SKDersOynatici: rejimde sefer sürerken karne okuma varken çizilmiyor (d1 Z1) ya da öteki derslerin koşulu değişti")
     # I-P09c d2: tanınmayan kalıp önce «güncelle» sözünü alır; rejim/öteki dersler dalı birebir.
     if not re.search(r'SKPiyasaBirincilTus\(metin: !ders\.kart\.kalip\.oynanirMi \? SKTrainDurumSozu\.guncelle\s*: ders\.kart\.kalip == \.rejim\s*\? AppLocale\.t\("sk\.train\.p09\.yenidenOku", value: "READ THE MARKET AGAIN"\)\s*'
-                     r': ders\.kart\.kalip == \.ikili\s*\? AppLocale\.t\("sk\.train\.p10\.sonrakiTur", value: "NEXT ROUND"\)\s*'
+                     r': ders\.kart\.kalip == \.ikili\s*\? AppLocale\.t\("sk\.train\.p10\.sonrakiTur", value: "NEXT ROUND"\)\s*(?:: ders\.kart\.kalip == \.kabulRet\s*\? AppLocale\.t\("sk\.train\.p17\.sonraki", value: "READ THE NEXT LEVEL"\)\s*)?'
                      r': AppLocale\.t\("sk\.train\.eylem\.yeniSefer", value: "START A NEW CAMPAIGN"\),', oy):
         yasa["K"].append("SKDersOynatici: yeni sefer tuşu rejimde `p09.yenidenOku` değil ya da öteki derslerde START A NEW CAMPAIGN değil")
     if oy.count(".rejim") != 2:

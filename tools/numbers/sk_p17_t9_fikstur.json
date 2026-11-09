@@ -439,6 +439,22 @@
      "ret": "TUR_DOLU"
     }
    }
+  },
+  {
+   "ad": "kilit-hazir-degil",
+   "yanit": {
+    "kalip": "kabul-ret",
+    "canli": {
+     "fiyat": 84600.0,
+     "zamanMs": 1793836860000
+    },
+    "atr": null,
+    "kilitAcik": false,
+    "neden": "HAZIR_DEGIL",
+    "serbest": 3,
+    "taslak": null,
+    "kilitMum": 21
+   }
   }
  ],
  "turKarnesi": [
@@ -522,7 +538,47 @@
     "puan": null
    }
   },
-  {"ad": "sure", "_not": "X59 (Server 0b407d15): SURESI_DOLDU seferde tur.sureSatiri; cumle null", "yanit": {"okunan": 2, "ulasti": 1, "dogru": {"a": 1, "b": 1}, "retDondu": {"a": 1, "b": 1}, "kabulDonmedi": {"a": 0, "b": 0}, "kilitAtrOrt": 413.9, "void": {"n": 0}, "cumle": null, "puan": null, "sureSatiri": {"anahtar": "train:p17.sure.kapandi", "degerler": {"p1": {"tur": "sayi", "deger": 2, "ondalik": 0}, "p2": {"tur": "sayi", "deger": 14, "ondalik": 0}}}}}
+  {
+   "ad": "sure",
+   "_not": "X59 (Server 0b407d15): SURESI_DOLDU seferde tur.sureSatiri; cumle null",
+   "yanit": {
+    "okunan": 2,
+    "ulasti": 1,
+    "dogru": {
+     "a": 1,
+     "b": 1
+    },
+    "retDondu": {
+     "a": 1,
+     "b": 1
+    },
+    "kabulDonmedi": {
+     "a": 0,
+     "b": 0
+    },
+    "kilitAtrOrt": 413.9,
+    "void": {
+     "n": 0
+    },
+    "cumle": null,
+    "puan": null,
+    "sureSatiri": {
+     "anahtar": "train:p17.sure.kapandi",
+     "degerler": {
+      "p1": {
+       "tur": "sayi",
+       "deger": 2,
+       "ondalik": 0
+      },
+      "p2": {
+       "tur": "sayi",
+       "deger": 14,
+       "ondalik": 0
+      }
+     }
+    }
+   }
+  }
  ],
  "dersKarnesi": [
   {

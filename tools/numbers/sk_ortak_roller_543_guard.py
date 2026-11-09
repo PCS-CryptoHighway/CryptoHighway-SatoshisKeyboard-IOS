@@ -83,6 +83,7 @@ IZINLI_KARAKTER_CAGIRANLARI = {"SKKarne.swift": 1, "SKKalipKarnesi.swift": 1, "S
                                "SKP15Karnesi.swift": 1,
                                # I-P16c (S-P16-3): P16 karnesinin bekleme satırı (pilot k5-c1/c2, P15 emsali).
                                "SKP16Karnesi.swift": 1,
+                               "SKP17Karnesi.swift": 1,
                                # I-P14b: P14 kare 3 bekleyen satırı (pilot P14-Y032 kare 3 / P06 emsali), canlı seferde tek kez.
                                "SKP14Kosu.swift": 1}
 OLCEK = SK / "Bilesen/SKOlcekCubugu.swift"

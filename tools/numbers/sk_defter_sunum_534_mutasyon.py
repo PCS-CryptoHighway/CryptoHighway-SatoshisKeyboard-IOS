@@ -147,7 +147,7 @@ MUTANTLAR = [
     ("C14-target-sabit-ister", DS, 'case .target: return soz.buyukHarf(',
      'case .target: guard kararSuresiMs != nil || turSuresiMs != nil else { return nil }; return soz.buyukHarf(', "olur"),
     ("C15-enter-durum-kapisiz", DS, 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {', 'if mode == "enter", let net = g.netP1x {', "olur"),
-    ("C16-baslik-net-sonuctan", DS, "if let net = g.netP1x {", 'if let net = (g.sonuc?["netP1x"]?.sayi).map(Int.init) ?? g.netP1x {', "olur"),
+    ("C16-baslik-net-sonuctan", DS, "} else if g.kalip.paraliMi, let net = g.netP1x {", '} else if g.kalip.paraliMi, let net = (g.sonuc?["netP1x"]?.sayi).map(Int.init) ?? g.netP1x {', "olur"),
     # ─── Blok 534-d7 N2: P05 pass «max/end» pilot :653 `f2` işaretli ───
     ("N2-after-isaretsiz", DS, "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: true)", "SKSayi.sayi(after, hane: 2...2, dil: dil, isaretli: false)", "olur"),
     ("N2-endATR-eski-carpan", DS, 'SKSayi.sayi(endATR, hane: 2...2, dil: dil, isaretli: true) + "x ATR"', 'SKSayi.carpan(endATR, dil: dil, hane: 2...2) + " ATR"', "olur"),

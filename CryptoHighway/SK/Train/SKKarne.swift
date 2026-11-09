@@ -129,6 +129,8 @@ struct SKKarne: View {
                                    hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, p11Acik: p11Acik,
                                    p15VoidSebepleri: p15VoidSebepleri, seferId: sefer.id, p16TurYeri: p16TurYeri,
                                    p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)
+                        .p17Baglami(bolgeler: p17Bolgeler, seferDurumu: sefer.durum.rawValue,
+                                    turVoid: sefer.turlar.last?.durum == .void)
                     // I-P09b d1: rejimde sefer bölümü boş (aşağıda) — çizgi yalnız ardından satır gelen derslerde.
                     if !rejim {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -150,7 +152,8 @@ struct SKKarne: View {
     /// `paraliMi` false; sonuç `netP1x 0` brüt/ücret/net diye basılmaz) — aynı bayrak, `sk_p10_karne_guard` K.
     /// I-P16b: P16 `itki` de parasız (tanıma kartı, dolum/ücret yok; P16-PLAN §2.1) — aynı bayrak, `sk_p16_itki_guard` K.
     /// I-P18b: P18 `akis` de parasız (pencere okuması, dolum/ücret yok; `paraliMi` false) — aynı bayrak, `sk_p18_akis_guard` K.
-    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis }
+    /// I-P17b: P17 `kabul-ret` de parasız (net 0; doğruluk yalnız karnede, KARAR 148) — aynı bayrak, `sk_p17_kabul_ret_guard` K.
+    private var rejim: Bool { ders?.kart.kalip == .rejim || ders?.kart.kalip == .ikili || ders?.kart.kalip == .itki || ders?.kart.kalip == .akis || ders?.kart.kalip == .kabulRet }
 
     /// Bitmiş seferde `karne`, sürende `araKarne` — sunucunun kurduğu tek karne.
     private var gecerliKarne: [String: SKHamJSON]? { sefer.karne ?? sefer.araKarne }
@@ -189,6 +192,13 @@ struct SKKarne: View {
     private var p16TurBoyu: Int? {
         guard ders?.kart.id == "P16", let r = ders?.sabitler["ROUND"]?.deger.sayi, r.isFinite, r >= 1 else { return nil }
         return Int(r)
+    }
+
+    /// I-P17b: P17 tablosunun satırları — sunucunun bölge kayıtları: kapanan turda `sonuc.bolgeKayitlari`, açık turda
+    /// `gorunurDurum.bolgeler` (sefer = 1 tur; Server karnesi de aynı turları okur). P17 dışı derste boş.
+    private var p17Bolgeler: [SKHamJSON] {
+        guard ders?.kart.kalip == .kabulRet else { return [] }
+        return sefer.turlar.flatMap { $0.sonuc?["bolgeKayitlari"]?.dizi ?? $0.gorunurDurum?["bolgeler"]?.dizi ?? [] }
     }
 
     /// `cumle[]` (P04: `ders.cumle[]`) + P02 `bitis[]`; şekli tutmayan satır düşer.

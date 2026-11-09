@@ -37,6 +37,7 @@
 //   · P11 tur defteri + karne (`p11Karne`, I-P11b): `SKP11Karnesi.swift` (defterin tek sahibi, sefer sürerken de).
 //   · P12 kayıp aynası + defter (`p12Karne`, I-P12b): `SKP12Karnesi.swift` (defterin tek sahibi, sefer sürerken de).
 //   · P15 akış + seçim tabloları + tur karnesi (`sikismaKarnesi`, I-P15b): `SKP15Karnesi.swift`.
+//   · P17 bölge tablosu + tur + ders karnesi (`tur` · `ders`, I-P17b): `SKP17Karnesi.swift`.
 //  Pilotta olup sunucu karnesinde alanı olmayan satır (P05 «TODAY/BUGÜN»)
 //  çizilmez — uydurma sayı yok (DURUM notu).
 //
@@ -74,6 +75,19 @@ struct SKKalipKarnesi: View {
     var p16TurYeri: SKTrainTurYeri? = nil
     var p16TurBoyu: Int? = nil
     var p16VoidSebepleri: [String]? = nil
+    /// I-P17b: P17 tablosunun bölge kayıtları + «Round close» rozetinin sunucu durumu; öteki dersler okumaz.
+    var p17Bolgeler: [SKHamJSON] = []
+    var seferDurumu = ""
+    var p17TurVoid = false
+
+    /// I-P17b: P17 bağlamı (öteki dersler okumaz).
+    func p17Baglami(bolgeler: [SKHamJSON], seferDurumu: String, turVoid: Bool) -> Self {
+        var k = self
+        k.p17Bolgeler = bolgeler
+        k.seferDurumu = seferDurumu
+        k.p17TurVoid = turVoid
+        return k
+    }
 
     var body: some View {
         switch dersId {
@@ -111,12 +125,16 @@ struct SKKalipKarnesi: View {
         // I-P18b (S-P18-2 · e55c7669): tur karnesi (kare 5) + SURESI_DOLDU rozeti/satırı `SKP18Karnesi.swift`; kart defteri
         // ekranda (`SKKalipAkis`), cümle `SKKarne`de.
         case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik)
+        // I-P17b (P17-PLAN §3): tur + ders karnesi (kare 4–5) `SKP17Karnesi.swift`; bölge defteri `SKDefterSunum.p17Satirlari`,
+        // cümle `SKKarne`de (`ders.cumle`).
+        case "P17": SKP17Karnesi(karne: karne, bolgeler: p17Bolgeler, seferDurumu: seferDurumu, turVoid: p17TurVoid, gold: odulGold,
+                                  sablonlar: sablonlar)
         default: EmptyView()
         }
     }
 
     /// Karnesi bu dosyada (P06: `SKP06Karnesi.swift`) çizilen dersler (karne kartında ayırıcı çizgi için).
-    static func varMi(_ dersId: String) -> Bool { ["P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P18"].contains(dersId) }
+    static func varMi(_ dersId: String) -> Bool { ["P17", "P01", "P02", "P03", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12", "P14", "P15", "P16", "P18"].contains(dersId) }
 }
 
 // MARK: - Ortak okuma ve biçim

@@ -241,6 +241,106 @@ struct P17KabulRetProbe {
         esit(S.taslakTarafi(bas: 100, son: 120, canliY: 200), "R", "bant fiyatın üstünde → DİRENÇ")
         esit(S.taslakTarafi(bas: 100, son: 120, canliY: nil) == nil, true, "fiyat y'si yok → etiket yok")
 
+        karneSinavi()
+
         if hata == 0 { print("PROBE ✅ \(iddia) iddia") } else { exit(1) }
+    }
+
+    // ── I-P17b · karne + defter (Server sayıları; istemci yalnız biçim) ─────────────────────
+    typealias K = SKP17KarneSunum
+    static let ksoz = K.Sozluk(dil: .en, t: { _, v in v })
+    static let ksozTr = K.Sozluk(dil: .tr, t: { _, v in v })
+
+    static func z(_ n: Double, _ side: String, _ st: String, _ okuma: String?, fitil: Double?, dogru: Bool?) -> SKHamJSON {
+        .nesne(["n": .sayi(n), "side": .metin(side), "st": .metin(st), "okuma": okuma.map { .metin($0) } ?? .yok,
+                "ol": .nesne(["fitil": fitil.map { .sayi($0) } ?? .yok]), "dogru": dogru.map { .mantik($0) } ?? .yok])
+    }
+
+    static func karneSinavi() {
+        let zs = [z(1, "S", "held", "RET", fitil: 0.62, dogru: true), z(2, "R", "broken", "KABUL", fitil: nil, dogru: false),
+                  z(3, "S", "void", "RET", fitil: 0.5, dogru: nil), z(4, "R", "wait", "?", fitil: 1.2, dogru: nil)]
+        let s = K.bolgeSatirlari(zs, soz: ksoz)
+        esit(s.count, 4, "tablo satır sayısı = kayıt")
+        esit(s[0].ad, K.Hucre(metin: "S1", rol: .veri), "S destek rengi")
+        esit(s[1].ad, K.Hucre(metin: "R2", rol: .zarar), "R direnç rengi")
+        esit(s[0].okuma.metin, "REJECTED", "RET sözü")
+        esit(s[1].okuma.metin, "ACCEPTED", "KABUL sözü")
+        esit(s[3].okuma.metin, "—", "bilinmeyen okuma «—»")
+        esit(s[0].fitil.metin, "62%", "fitil oran → %")
+        esit(s[1].fitil.metin, "—", "fitil yok «—»")
+        esit(s[3].fitil.metin, "—", "fitil aralık dışı «—»")
+        esit(s[0].sonuc, K.Hucre(metin: "TURNED", rol: .veri), "DÖNDÜ veri")
+        esit(s[1].sonuc, K.Hucre(metin: "THROUGH", rol: .zarar), "GEÇTİ zarar")
+        esit(s[2].sonuc, K.Hucre(metin: "VOID · NO DATA", rol: .soluk), "VOID soluk")
+        esit(s[0].isaret, K.Hucre(metin: "RIGHT", rol: .veri), "doğru yalnız sunucu yazınca")
+        esit(s[1].isaret, K.Hucre(metin: "WRONG", rol: .zarar), "yanlış")
+        esit(s[2].isaret, K.Hucre(metin: "—", rol: .soluk), "sonuçsuz «—»")
+        esit(K.bolgeSatirlari([.nesne(["n": .metin("x")]), .metin("y")], soz: ksoz).count, 0, "bozuk kayıt düşer")
+        esit(K.voidDipnotlari(zs, soz: ksoz), ["S3: no trade record for its touch. VOID, no points."], "VOID dipnotu bölge başına")
+        esit(K.voidDipnotlari([zs[0]], soz: ksoz).count, 0, "VOID yoksa dipnot yok")
+
+        let t = K.TurGirdisi(okunan: 3, ulasti: 2, dogruA: 1, dogruB: 2, retA: 1, retB: 2, kabulA: 0, kabulB: 0, kilitAtr: 319.28, voidN: 1)
+        let say = K.sayilar(t, soz: ksoz)
+        esit(say.map(\.etiket), ["CALLED", "REACHED BY PRICE", "READ RIGHT", "REJECTED → TURNED", "ACCEPTED → NO TURN", "ATR AT LOCK · AVG", "VOID"], "kare 4 satır sırası")
+        esit(say.map(\.deger.metin), ["3", "2", "1 / 2", "1 / 2", "—", "$319.28", "1"], "kare 4 değerler")
+        esit(say[2].deger.rol, .veri, "DOĞRU OKUMA ekranın doğru rengi")
+        esit(say[4].deger.rol, .soluk, "b = 0 «—» soluk")
+        esit(say[5].deger.rol, .veri, "ATR veri")
+        let bos = K.sayilar(K.TurGirdisi(okunan: 0, ulasti: 0, dogruA: 0, dogruB: 0, retA: 0, retB: 0, kabulA: 0, kabulB: 0, kilitAtr: nil, voidN: 0), soz: ksoz)
+        esit(bos.count, 6, "VOID 0 iken satır yok")
+        esit(Set(bos.map(\.deger.metin)), ["—"], "okuma yokken hepsi «—»")
+        esit(K.sayilar(t, soz: ksozTr)[5].deger.metin, "$319,28", "TR ondalık")
+        esit(K.okunanVar(["tur": .nesne(["okunan": .sayi(1)])]), true, "okuma var")
+        esit(K.okunanVar(["tur": .nesne(["okunan": .sayi(0)])]), false, "okuma yok")
+        esit(K.okunanVar(nil), false, "karne yok")
+
+        func kap(_ d: String, void v: Bool = false) -> K.Kapanis {
+            K.kapanis(seferDurumu: d, turVoid: v, turCumlesi: "TUR", sureSatiri: "SURE", seriSatiri: "SERI", soz: ksoz)
+        }
+        esit(kap("ACIK"), K.Kapanis(rozet: K.Hucre(metin: "OPEN", rol: .soluk), aciklama: "TUR"), "açık")
+        esit(kap("ACIK", void: true).rozet.metin, "OPEN", "açık sefer VOID demez")
+        esit(kap("SURESI_DOLDU"), K.Kapanis(rozet: K.Hucre(metin: "EXPIRED", rol: .soluk), aciklama: "SURE"), "süre doldu")
+        esit(kap("SURESI_DOLDU", void: true).rozet.metin, "EXPIRED", "süre önce gelir")
+        esit(kap("BITTI", void: true), K.Kapanis(rozet: K.Hucre(metin: "VOID · NO DATA", rol: .vurgu), aciklama: nil), "tur VOID: seri yok")
+        esit(kap("VOID").rozet.metin, "VOID · NO DATA", "sefer VOID")
+        esit(kap("BITTI"), K.Kapanis(rozet: K.Hucre(metin: "Daily Streak", rol: .kazanc), aciklama: "SERI"), "bitti: seri")
+        esit(kap("·bilinmeyen·"), K.Kapanis(rozet: K.Hucre(metin: "—", rol: .soluk), aciklama: nil), "tanınmayan durum")
+
+        let hazir = K.DersGirdisi(okunan: 6, puanlanan: 5, dogruSayisi: 3, dogruOk: 3, dogruN: 5, ortFitil: 0.558, ortZiyaret: 2.4, hicUlasilmadi: 1, kilitAtr: 319.28)
+        let d = K.ders(hazir, soz: ksoz)
+        esit(d.baslik, "AFTER 5 SCORED ZONES", "ders başlığı sunucu sayısı")
+        esit(d.dogru, K.Hucre(metin: "3 / 5", rol: .veri), "büyük değer")
+        esit(d.sayilar.map(\.deger.metin), ["56%", "2.4", "1", "$319.28"], "kare 5 değerler")
+        esit(d.bos == nil, true, "hazırken bekleme yok")
+        let bek = K.ders(K.DersGirdisi(okunan: 9, puanlanan: 2, dogruSayisi: 1, dogruOk: nil, dogruN: nil, ortFitil: nil, ortZiyaret: nil, hicUlasilmadi: 7, kilitAtr: nil), soz: ksoz)
+        esit(bek.baslik, "READ RESULTS", "hazır değil başlığı")
+        esit(bek.dogru, K.Hucre(metin: "—", rol: .soluk), "hazır değil büyük değer")
+        esit(Set(bek.sayilar.map(\.deger.metin)), ["—"], "hazır değil dört satır «—» (hicUlasilmadi dahil)")
+        esit(bek.bos, "The sentence comes after 3 scored zones, from your own reads. Scored so far: 2.", "bekleme sözü puanlanan")
+        esit(K.tumTurlar(hazir, soz: ksoz), "6 called · 5 scored · 3 right", "TÜM TURLAR")
+        esit(K.tumTurlar(nil, soz: ksoz), "—", "ders karnesi yok")
+        esit(K.tumTurlar(K.DersGirdisi(okunan: 0, puanlanan: 0, dogruSayisi: 0, dogruOk: nil, dogruN: nil, ortFitil: nil, ortZiyaret: nil, hicUlasilmadi: 0, kilitAtr: nil), soz: ksoz), "—", "okuma yok")
+        esit(K.atr(nil, dil: .en), "—", "ATR yok")
+
+        // Defter (`SKDefterSunum.p17Satirlari`): ekranla aynı söz ve rol; açık turda satır yok.
+        let dsoz = SKDefterSozlugu(dil: .en, t: { _, v in v }, cogul: { _, m, _ in m }, buyukHarf: { $0 })
+        esit(SKDefterSunum.p17Satirlari(nil, sozluk: dsoz).count, 0, "sonuç yok: satır yok")
+        let satirlar = SKDefterSunum.p17Satirlari(["bolgeKayitlari": .dizi(zs + [.metin("bozuk")])], sozluk: dsoz)
+        esit(satirlar.count, 4, "defter bölge başına satır, bozuk düşer")
+        for (i, st) in ["held", "broken", "void", "wait"].enumerated() {
+            guard case .sutunlar(let sol, let sag) = satirlar[i] else { yaz("D2", "defter satırı sütun değil"); continue }
+            let a = S.durumAnahtari(st)
+            esit(sol[2].metin, a.1, "defter durum sözü ekranla aynı: \(st)")
+            esit(sol[2].rol.rawValue, S.durumRolu(st).rawValue, "defter durum rolü ekranla aynı: \(st)")
+            esit(sag.count, 1, "defter sağ sütun")
+        }
+        if case .sutunlar(let sol, let sag) = satirlar[0] {
+            esit(sol[0].metin, "S1", "defter ad")
+            esit(sol[0].rol, .veri, "defter S rengi")
+            esit(sol[1].metin, "REJECTED", "defter okuma")
+            esit(sag[0].metin, "RIGHT", "defter doğru")
+        }
+        if case .sutunlar(_, let sag) = satirlar[1] { esit(sag[0].metin, "WRONG", "defter yanlış") }
+        if case .sutunlar(_, let sag) = satirlar[2] { esit(sag[0].metin, "—", "defter sonuçsuz") }
     }
 }

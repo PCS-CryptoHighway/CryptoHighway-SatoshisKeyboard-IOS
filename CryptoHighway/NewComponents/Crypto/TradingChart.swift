@@ -711,11 +711,13 @@ struct SKFiyatCizgisi: Equatable {
     let renkHex: String
     let stil: Stil
     let baslik: String
+    /// Sağ eksen fiyat etiketi. Dar aralıkta üst üste binen çizgiler etiketsiz çizilebilir (P17 bant alt kenarı); varsayılan açık.
+    var eksenEtiketi = true
 
     var secenekler: PriceLineOptions {
         PriceLineOptions(id: id, price: fiyat, color: ChartColor(rawValue: renkHex), lineWidth: .one,
                          lineStyle: stil == .duz ? .solid : (stil == .kesik ? .dashed : .dotted),
-                         lineVisible: true, axisLabelVisible: true, title: baslik)
+                         lineVisible: true, axisLabelVisible: eksenEtiketi, title: baslik)
     }
 }
 

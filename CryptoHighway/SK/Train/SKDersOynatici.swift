@@ -498,6 +498,11 @@ struct SKDersOynatici: View {
         // rozet AÇIK) sunucunun `araKarne`sinden çizilir, d1 Z1: yalnız seferde okuma varken (pilot kilit ekranının
         // altında boş karne yok). Öteki dersler birebir.
         // I-P10b: P10 ikili de sefer = 1 tur — karne (tablo · defter · tur karnesi) seferde en az bir tahmin varken.
+        // I-P17b: P17 de sefer = 1 tur — karne seferde en az bir okuma varken (sunucunun `tur.okunan`ı). Aşağıdaki koşulla birlikte doğmaz.
+        if ders.kart.kalip == .kabulRet, sefer.durum == .acik, durum.sonKapananTur == nil, SKP17KarneSunum.okunanVar(sefer.araKarne) {
+            SKKarne(sefer: sefer, tur: nil, ders: ders)
+                .transition(.opacity)
+        }
         if sefer.durum != .acik || durum.sonKapananTur != nil || (ders.kart.kalip == .rejim && SKP09KarneSunum.okumaVar(sefer.araKarne))
             || (ders.kart.kalip == .ikili && SKP10KarneSunum.tahminVar(sefer.araKarne)) {
             SKKarne(sefer: sefer, tur: durum.sonKapananTur, ders: ders)
@@ -514,6 +519,9 @@ struct SKDersOynatici: View {
                                     // I-P10b (KARAR 147): P10 biten seferden yeni sefer pilot kare 5 sözüyle (NEXT ROUND).
                                     : ders.kart.kalip == .ikili
                                     ? AppLocale.t("sk.train.p10.sonrakiTur", value: "NEXT ROUND")
+                                    // I-P17b (KARAR 147): P17 biten seferden yeni sefer pilot kare 5 sözüyle.
+                                    : ders.kart.kalip == .kabulRet
+                                    ? AppLocale.t("sk.train.p17.sonraki", value: "READ THE NEXT LEVEL")
                                     : AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN"),
                                 acik: ertesiGun == nil && ders.kart.kalip.oynanirMi,
                                 sebep: ders.kart.kalip.oynanirMi ? ertesiGun : nil,
@@ -527,7 +535,7 @@ struct SKDersOynatici: View {
         // P09 kapanış AÇIK-1: parasız kalıpta (P09 rejim) defter kartı yok — okuma tablosu karnenin parçası.
         // I-P16b (P16-PLAN §3 «SKDefterSunum P16 dalı»): P16 parasız ama olay listesi («Last impulses») defterin kendisidir
         // (P15 emsali) — defter kartı çizilir, başlıkta net yok (`SKDefterSunum.baslik`).
-        if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki {
+        if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {
             SKDefter(turlar: sefer.turlar, turSuresiMs: ders.sabitler["ROUND_MS"]?.deger.sayi,
                      kararSuresiMs: ders.sabitler["FLAG_MS"]?.deger.sayi)
         }

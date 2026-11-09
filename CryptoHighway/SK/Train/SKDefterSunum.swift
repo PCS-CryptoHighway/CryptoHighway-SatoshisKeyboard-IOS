@@ -153,6 +153,9 @@ enum SKDefterSunum {
         if g.kalip == .itki {
             satirlar += p16Satirlari(g.sonuc, sozluk: soz)
         }
+        if g.kalip == .kabulRet {
+            satirlar += p17Satirlari(g.sonuc, sozluk: soz)
+        }
         return satirlar
     }
 
@@ -184,7 +187,9 @@ enum SKDefterSunum {
 
     /// Etiket parçası `sembol · aralık`. I-P07b: likidite turunun sembolü üç paritenin birleşimidir (gösterim sırası,
     /// `BTCUSDT,QUICKUSDT,ATOMUSDT`) ve aralığı yoktur (`-`, mumla ilerlemez) → kısa adlar `BTC · QUICK · ATOM`, aralıksız.
+    /// I-P17b: P17 turunun `aralik`ı kayıt aralığıdır (`1m`), okunan seri değil (TF 2015) → yalnız sembol.
     static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String {
+        if g.kalip == .kabulRet { return g.sembol }
         guard g.kalip == .likidite else { return g.sembol + " · " + SKTrainZaman.aralik(g.aralik, dil: dil) }
         return g.sembol.split(separator: ",")
             .map { $0.hasSuffix("USDT") && $0.count > 4 ? String($0.dropLast(4)) : String($0) }
@@ -469,6 +474,45 @@ enum SKDefterSunum {
             SKDefterParca(metin: ad(yol), rol: gri || yol == "KARARSIZ" ? .soluk : .govde),
             sonucParca,
         ], sag: [SKDefterParca(metin: mum, rol: .soluk)])]
+    }
+
+    // MARK: P17 · bölge satırı (I-P17b)
+
+    /// Kapanan P17 turunun bölgeleri (`sonuc.bolgeKayitlari`, bölge başına satır): ad · okuma · sonuç · DOĞRU/YANLIŞ. Parasız:
+    /// başlıkta net yok (`baslik`). Söz ve rol `SKP17Sunum` ile aynı anahtar (bu dosya Foundation; ikisi probe'da eşit sınanır).
+    /// Şekli tutmayan kayıt düşer; açık turda `sonuc` yok, satır üretmez (bölgeler ekranda).
+    static func p17Satirlari(_ sonuc: [String: SKHamJSON]?, sozluk soz: SKDefterSozlugu) -> [SKDefterSatiri] {
+        guard let bolgeler = sonuc?["bolgeKayitlari"]?.dizi else { return [] }
+        return bolgeler.compactMap { z in
+            guard let n = z["n"].sayi, n.isFinite, let side = z["side"].metinDegeri, let st = z["st"].metinDegeri else { return nil }
+            let okuma: String
+            switch z["okuma"].metinDegeri {
+            case "KABUL": okuma = soz.t("sk.train.p17.okuma.KABUL", "ACCEPTED")
+            case "RET": okuma = soz.t("sk.train.p17.okuma.RET", "REJECTED")
+            default: okuma = "—"
+            }
+            let durum: SKDefterParca
+            switch st {
+            case "wait": durum = SKDefterParca(metin: soz.t("sk.train.durum.bekliyor", "WAITING"), rol: .soluk)
+            case "eval": durum = SKDefterParca(metin: soz.t("sk.train.p04.durum.eval", "SCORING"), rol: .amber)
+            case "held": durum = SKDefterParca(metin: soz.t("sk.train.p17.durum.held", "TURNED"), rol: .veri)
+            case "broken": durum = SKDefterParca(metin: soz.t("sk.train.p17.durum.broken", "THROUGH"), rol: .zarar)
+            case "flat": durum = SKDefterParca(metin: soz.t("sk.train.p04.durum.flat", "NO REACTION"), rol: .soluk)
+            case "expired": durum = SKDefterParca(metin: soz.t("sk.train.p04.durum.expired", "NOT TESTED"), rol: .soluk)
+            default: durum = SKDefterParca(metin: soz.t("sk.train.p04.durum.void", "VOID · NO DATA"), rol: .soluk)
+            }
+            let isaret: SKDefterParca
+            switch z["dogru"] {
+            case .mantik(true): isaret = SKDefterParca(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)
+            case .mantik(false): isaret = SKDefterParca(metin: soz.t("sk.train.p09.yanlis", "WRONG"), rol: .zarar)
+            default: isaret = SKDefterParca(metin: "—", rol: .soluk)
+            }
+            return .sutunlar(sol: [
+                SKDefterParca(metin: side + turNumarasi(Int(n)), rol: side == "S" ? .veri : .zarar),
+                SKDefterParca(metin: okuma, rol: .soluk),
+                durum,
+            ], sag: [isaret])
+        }
     }
 
     // MARK: Ortak biçimler

@@ -126,7 +126,13 @@ struct SKKalipKabulRet: SKKalipGorunumu {
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in onde = true }
         .onChange(of: izler) { _, yeni in olaylariSoyle(yeni) }
-        .onReceive(RealTimeCenter.shared.service.statePublisher.removeDuplicates().receive(on: DispatchQueue.main)) { soket = $0 }
+        .onReceive(RealTimeCenter.shared.service.statePublisher.removeDuplicates().receive(on: DispatchQueue.main)) { yeni in
+            #if DEBUG
+            // Oturumsuz 375 pt cihaz karesi: panel soket yüzünden ÇEVRİMDIŞI'na düşmesin (grafik yine kendi hâlinde).
+            if SKP17Vitrini.soketBagli { soket = .connected; return }
+            #endif
+            soket = yeni
+        }
         .task(id: OnizlemeAnahtari(sefer: baglam.sefer.id, etkin: onizlemeEtkin, tik: onizlemeTiki)) {
             await onizlemeDongusu(etkin: onizlemeEtkin)
         }
@@ -239,7 +245,7 @@ struct SKKalipKabulRet: SKKalipGorunumu {
             let renk = SKP17Sunum.bantHex(b.rol)
             let ad = tumBolgeler.first { $0.id == b.id }.map { SKP17Sunum.ad(side: $0.side, n: $0.n) } ?? ""
             c.append(SKFiyatCizgisi(id: "train.p17.\(b.id).ust", fiyat: b.ust, renkHex: renk, stil: .duz, baslik: ad))
-            c.append(SKFiyatCizgisi(id: "train.p17.\(b.id).alt", fiyat: b.alt, renkHex: renk, stil: .duz, baslik: ""))
+            c.append(SKFiyatCizgisi(id: "train.p17.\(b.id).alt", fiyat: b.alt, renkHex: renk, stil: .duz, baslik: "", eksenEtiketi: false))
         }
         for z in tumBolgeler where z.st == "eval" {
             c.append(SKFiyatCizgisi(id: "train.p17.\(z.id).esik", fiyat: z.tutmaEsigi, renkHex: SKTemaHex.veri, stil: .kesik,
@@ -494,9 +500,9 @@ struct SKKalipKabulRet: SKKalipGorunumu {
                 .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
         case .kilit(let neden):
             if let a = SKP17Sunum.kilitAnahtari(neden) {
-                // HAZIR_DEGIL tutucusu: ATR(ATRN) için kapanmış mum (ders sabiti `ATRN`; i18n istisna listesi).
+                // HAZIR_DEGIL tutucusu sunucunun `kilitMum`u (kapının kendisi; KARAR 61). Alan yoksa (eski Server) sayı uydurulmaz: «—».
                 Text(neden == "HAZIR_DEGIL"
-                     ? AppLocale.t(a, sabit("ATRN").map { SKSayi.sayi($0, hane: 0, dil: dil) } ?? "—")
+                     ? AppLocale.t(a, onizleme?.kilitMum.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—")
                      : AppLocale.t(a))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).fixedSize(horizontal: false, vertical: true)
             } else {

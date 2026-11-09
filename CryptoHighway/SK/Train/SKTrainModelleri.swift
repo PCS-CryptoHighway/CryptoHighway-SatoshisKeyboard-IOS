@@ -2952,6 +2952,8 @@ struct SKTrainKabulRetOnizlemeDTO: Decodable, Equatable {
     let neden: SKTrainKabulRetKilitNedeni?
     let serbest: Int
     let taslak: Taslak?
+    /// Yalnız `HAZIR_DEGIL`: gereken kapanmış mum (`p17.kilit.HAZIR_DEGIL` {{p1}}); sayı sunucunun kapısı (KARAR 61). Eski Server'da `nil`.
+    let kilitMum: Int?
 }
 
 /// `KabulRetTurKarnesiSemasi` (S-P17-1) — `SeferDto.karne` / `araKarne` tur karnesi (pilot kare 4; sefer = 1 tur). Oranlar

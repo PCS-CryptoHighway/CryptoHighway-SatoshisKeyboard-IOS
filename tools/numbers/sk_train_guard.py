@@ -1702,6 +1702,7 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         # I-P15b: P15 olay satırı kalıpla kapılı (ders literal'i yok; `sikisma` yalnız P15'tir).
         "p15Satirlari": (None, ('s["secim"]?.metinDegeri', 's["tuttu"]'), "if g.kalip == .sikisma {\n            satirlar += p15Satirlari(g.sonuc, sozluk: soz)"),
         # I-P16b: P16 olay satırı kalıpla kapılı (`itki` yalnız P16'dır).
+        "p17Satirlari": (None, ('sonuc?["bolgeKayitlari"]?.dizi', 'z["dogru"]'), "if g.kalip == .kabulRet {\n            satirlar += p17Satirlari(g.sonuc, sozluk: soz)"),
         "p16Satirlari": (None, ('s["secim"]?.metinDegeri', 's["yol"]?.metinDegeri'), "if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)"),
     }
     def kapi_tamam() -> bool:

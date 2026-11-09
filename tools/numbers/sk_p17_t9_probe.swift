@@ -139,7 +139,7 @@ struct P17T9Probe {
 
         // ── önizleme ──
         let on = Dictionary(uniqueKeysWithValues: vakalar(f, "onizleme").map { ($0.0, coz($0.1, SKTrainKabulRetOnizlemeDTO.self)) })
-        iddia(on.count == 6 && on.values.allSatisfy { $0?.kalip == "kabul-ret" }, "önizleme: altı vaka çözülür, kalıp kabul-ret")
+        iddia(on.count == 7 && on.values.allSatisfy { $0?.kalip == "kabul-ret" }, "önizleme: yedi vaka çözülür, kalıp kabul-ret")
         let ta = on["taslak-acik"] ?? nil
         iddia(ta?.kilitAcik == true && ta?.neden == nil && ta?.serbest == 3 && ta?.atr == 412.75 && ta?.canli?.fiyat == 98662
               && ta?.taslak?.y0 == 97150 && ta?.taslak?.y1 == 97420.5 && ta?.taslak?.side == .S && ta?.taslak?.wAtr == 0.66
@@ -150,6 +150,9 @@ struct P17T9Probe {
         let off = on["kilit-offline"] ?? nil
         iddia(off?.kilitAcik == false && off?.neden == .OFFLINE && off?.canli == nil && off?.atr == nil && off?.taslak == nil,
               "önizleme OFFLINE: kilit kapalı · canlı / ATR / taslak nil")
+        let hd = on["kilit-hazir-degil"] ?? nil
+        iddia(hd?.neden == .HAZIR_DEGIL && hd?.kilitMum == 21 && (on["kilit-offline"] ?? nil)?.kilitMum == nil,
+              "önizleme HAZIR_DEGIL: gereken mum sunucudan · öteki hâlde alan yok")
         let dolu = on["kilit-tur-dolu"] ?? nil
         iddia(dolu?.neden == .TUR_DOLU && dolu?.serbest == 0 && dolu?.taslak?.ret == .TUR_DOLU, "önizleme TUR_DOLU: serbest 0 · ret")
         if var h = vakalar(f, "onizleme").first(where: { $0.0 == "taslak-acik" })?.1 as? [String: Any], var t = h["taslak"] as? [String: Any] {

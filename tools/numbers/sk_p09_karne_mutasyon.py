@@ -120,7 +120,7 @@ MUTANTLAR = [
     ("M59 süre satırında p1 ↔ p2", K9, "return String(format: sablon, p1, p2)", "return String(format: sablon, p2, p1)"),
     ("M60 süre satırı sunucu verisi yerine çıplak şablon", K9, 'aciklama = sureSatiri(nesne(t["sureSatiri"]), soz: soz)', "aciklama = katalogdan(soz, sureKapandiAnahtari)"),
     # ── P09 kapanış AÇIK-1 · AÇIK-2 ──
-    ("M61 rejimde defter çizilir", OY, "if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki {\n            SKDefter(", "if true {\n            SKDefter("),
+    ("M61 rejimde defter çizilir", OY, "if ders.kart.kalip.paraliMi || ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {\n            SKDefter(", "if true {\n            SKDefter("),
     ("M62 rejim paralı sayılır", "CryptoHighway/SK/Train/SKTrainModelleri.swift", "case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye: return true\n        case .rejim, .bilinmeyen: return false",
      "case .tpSlTur, .sinyalSeferi, .cagri, .bolge, .zamanaYayma, .likidite, .tasfiye, .rejim: return true\n        case .bilinmeyen: return false"),
     ("M63 TREND adı hep yeşil (eski kural)", K9, "return Hucre(metin: metin, rol: sonucRolu(st, dogru))", 'return Hucre(metin: metin, rol: st == "trend" ? .kazanc : sonucRolu(st, dogru))'),

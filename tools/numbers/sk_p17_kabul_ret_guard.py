@@ -47,6 +47,10 @@ KOK = d534.KOK
 UYG = KOK / "CryptoHighway"
 TRAIN = UYG / "SK" / "Train"
 PARCA = TRAIN / "SKP17Parcalari.swift"
+KARNE = TRAIN / "SKP17Karnesi.swift"
+KALIP_KARNESI = TRAIN / "SKKalipKarnesi.swift"
+SK_KARNE = TRAIN / "SKKarne.swift"
+DEFTER = TRAIN / "SKDefterSunum.swift"
 EKRAN = TRAIN / "Kalip" / "SKKalipKabulRet.swift"
 BOLGE_SUNUM = TRAIN / "SKBolgeSunum.swift"
 SERVIS = TRAIN / "SKTrainServisi.swift"
@@ -64,7 +68,8 @@ SRV_SEMA = "src/features/sk-train/train.schema.ts"
 SRV_KAYIT = "src/features/sk-train/kalip.kayit.ts"
 YASALAR = ("D1", "D2", "K", "S", "R", "V1")
 BAS, SON = "// P17-SAF:BAS", "// P17-SAF:SON"
-ASGARI_IDDIA = 120
+K_BAS, K_SON = "// P17K-SAF:BAS", "// P17K-SAF:SON"
+ASGARI_IDDIA = 170
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -225,8 +230,10 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str) -> None:
         yasa["K"].append("«n OF 3 SLOTS FREE» serbest + MAXZ sabitiyle değil")
     if 'gorunur?.sayac.serbest ?? onizleme?.serbest' not in e:
         yasa["K"].append("boş yuva sunucunun `sayac.serbest` / önizleme `serbest`inden değil")
-    if 'neden == "HAZIR_DEGIL"' not in e or 'sabit("ATRN")' not in e:
-        yasa["K"].append("HAZIR_DEGIL tutucusu ders sabiti ATRN değil (i18n istisna listesi)")
+    if 'onizleme?.kilitMum.map' not in e or 'sabit("ATRN")' in e:
+        yasa["K"].append("HAZIR_DEGIL sayısı sunucunun `kilitMum`undan değil (KARAR 61: sayı istemcide yazılmaz)")
+    if 'baslik: "", eksenEtiketi: false' not in e:
+        yasa["K"].append("bant alt kenarı eksen etiketi çiziyor (dar aralıkta etiketler bandından kayar)")
     # Oynatıcı: P17 kilidi P04 ile aynı ses rolü.
     oy = d534.yorumsuz(oku(OYN, yasa))
     if "kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis)" not in oy:
@@ -258,6 +265,47 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str) -> None:
         yasa["K"].append("şerit aralığı P17'de dersin IV'si değil (turun 1m'i yazılır — T4)")
 
 
+def karne_kablo(yasa: dict[str, list[str]], karne: str) -> None:
+    """I-P17b (P17-PLAN §3): karne yolu tek sahip; öteki derslerin yolu birebir; istemci sayı türetmez (KARAR 61)."""
+    ka = d534.yorumsuz(karne)
+    kk = d534.yorumsuz(oku(KALIP_KARNESI, yasa))
+    sk = d534.yorumsuz(oku(SK_KARNE, yasa))
+    oy = d534.yorumsuz(oku(OYN, yasa))
+    df = d534.yorumsuz(oku(DEFTER, yasa))
+    if 'case "P17": SKP17Karnesi(karne: karne, bolgeler: p17Bolgeler, seferDurumu: seferDurumu, turVoid: p17TurVoid, gold: odulGold' not in kk:
+        yasa["K"].append("SKKalipKarnesi `case \"P17\"` SKP17Karnesi'ni bölge, durum ve gold ile çizmiyor")
+    if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P17"[^\]]*\]\.contains\(dersId\) \}', kk):
+        yasa["K"].append("SKKalipKarnesi.varMi P17 taşımıyor (karne bölümü çizilmez)")
+    if "ders?.kart.kalip == .kabulRet" not in islev(sk, "private var rejim: Bool"):
+        yasa["K"].append("SKKarne parasız bayrağı `kabulRet`i taşımıyor (VIRTUAL $ · brüt/ücret/net P17'de çizilir)")
+    if '$0.sonuc?["bolgeKayitlari"]?.dizi ?? $0.gorunurDurum?["bolgeler"]?.dizi ?? []' not in sk:
+        yasa["K"].append("SKKarne P17 satırlarını `sonuc.bolgeKayitlari` → `gorunurDurum.bolgeler` sırasıyla okumuyor")
+    if "turVoid: sefer.turlar.last?.durum == .void" not in sk or "seferDurumu: sefer.durum.rawValue" not in sk:
+        yasa["K"].append("SKKarne «Round close» rozetine sunucunun sefer/tur durumunu geçmiyor")
+    if "ders.kart.kalip == .kabulRet, sefer.durum == .acik, durum.sonKapananTur == nil, SKP17KarneSunum.okunanVar(sefer.araKarne)" not in oy:
+        yasa["K"].append("SKDersOynatici: P17 sefer sürerken karne okuma varken çizilmiyor")
+    if not re.search(r': ders\.kart\.kalip == \.kabulRet\s*\? AppLocale\.t\("sk\.train\.p17\.sonraki"', oy):
+        yasa["K"].append("SKDersOynatici: P17 yeni sefer tuşu `p17.sonraki` değil")
+    if "ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {" not in oy:
+        yasa["K"].append("SKDersOynatici: P17 defter kartı çizilmiyor")
+    if "if g.kalip == .kabulRet {\n            satirlar += p17Satirlari(g.sonuc, sozluk: soz)" not in df:
+        yasa["K"].append("SKDefterSunum.tur P17 dalını çağırmıyor")
+    if "if g.kalip == .kabulRet { return g.sembol }" not in df:
+        yasa["K"].append("defter başlığı P17 turunun `1m` kayıt aralığını yazıyor (T4)")
+    for ad in ("SKTrainKabulRetTurKarnesi(karne[\"tur\"])", "SKTrainKabulRetDersKarnesi(karne[\"ders\"])", "t.sureSatiri?.metin(sablonlar)", "t.cumle?.compactMap", "SKKarakterSatiri(metin: bos)", "SKParaCipi("):
+        if ad not in ka:
+            yasa["K"].append(f"SKP17Karnesi `{ad}` yolu yok")
+    # KARAR 61: tek çeviri oran → % (`SKP17Sunum.fitil`); karnede bölme, toplama, ortalama, filtreli sayım yok.
+    gorunum = ka[ka.find("struct SKP17Karnesi: View"):]
+    saf_k = d534.yorumsuz(karne[karne.find(K_BAS):karne.find(K_SON)])
+    for kod, metin in ((saf_k, "saf"), (gorunum, "görünüm")):
+        for yasak in (r"\.reduce\(", r"\.filter\b", r"\.count\b", r"[A-Za-z0-9_)\]] / [A-Za-z0-9_(]", r"\* 100"):
+            if re.search(yasak, kod):
+                yasa["K"].append(f"SKP17Karnesi {metin} katmanında hesap: `{yasak}` (KARAR 61)")
+    if "if g.kalip == .kabulRet" in df and re.search(r"func p17Satirlari[\s\S]*?\.(?:reduce|filter)\b[\s\S]*?// MARK: Ortak", df):
+        yasa["K"].append("p17Satirlari hesap yapıyor (KARAR 61)")
+
+
 def sozluk(yasa: dict[str, list[str]], ekran: str, parca: str) -> int:
     anahtarlar = {a for a in re.findall(r'"(sk\.[A-Za-z0-9_.]+)"', d534.yorumsuz(ekran) + d534.yorumsuz(parca)) if not a.endswith(".")}
     anahtarlar |= {"sk.train.p17.ret." + r for r in ("MAXZ", "FIYATI_KAPSIYOR", "FIYATA_YAKIN", "TUR_DOLU", "ZIYARET_YOK")}
@@ -278,7 +326,7 @@ def varsayilan(yasa: dict[str, list[str]], kod: str) -> None:
         a, v = m.group(1), m.group(2).replace('\\"', '"')
         if a in en and en[a] != v:
             yasa["S"].append(f"`{a}` varsayılanı EN baytı değil: «{v}» ≠ «{en[a]}»")
-    for m in re.finditer(r'return \("(sk\.[A-Za-z0-9_.]+)", "((?:[^"\\]|\\.)*)"\)', kod):
+    for m in re.finditer(r'[(]"(sk\.[A-Za-z0-9_.]+)", "((?:[^"\\]|\\.)*)"[,)]', kod):
         a, v = m.group(1), m.group(2).replace('\\"', '"')
         if a in en and en[a] != v:
             yasa["S"].append(f"`{a}` varsayılanı EN baytı değil: «{v}» ≠ «{en[a]}»")
@@ -357,12 +405,21 @@ def main() -> int:
         return 2
     if re.search(r"\b(Color|SwiftUI|View)\b", d534.yorumsuz(saf)):
         yasa["D1"].append("P17-SAF bloğu SwiftUI'ye dokunuyor (saf katman Foundation)")
+    karne = oku(KARNE, yasa)
+    i_k, j_k = karne.find(K_BAS), karne.find(K_SON)
+    if not 0 <= i_k < j_k:
+        print("🔴 ÖLÇÜLEMEDİ: SKP17Karnesi.swift / P17K-SAF bloğu yok")
+        return 2
+    saf_k = karne[i_k + len(K_BAS):j_k]
+    if re.search(r"\b(Color|SwiftUI|View)\b", d534.yorumsuz(saf_k)):
+        yasa["D1"].append("P17K-SAF bloğu SwiftUI'ye dokunuyor (saf katman Foundation)")
     ekran = oku(EKRAN, yasa)
     kablo(yasa, ekran, parca)
-    n_anahtar = sozluk(yasa, ekran, parca)
-    varsayilan(yasa, ekran + "\n" + parca)
+    karne_kablo(yasa, karne)
+    n_anahtar = sozluk(yasa, ekran, parca + "\n" + karne)
+    varsayilan(yasa, ekran + "\n" + parca + "\n" + karne)
     sunucu(yasa, kok, saf, parca)
-    n_iddia = probe(yasa, saf)
+    n_iddia = probe(yasa, saf + "\n" + saf_k)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:
         print(f"🔴 sk_p17_kabul_ret_guard: {kirmizi} bulgu")

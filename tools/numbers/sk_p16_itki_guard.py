@@ -111,7 +111,7 @@ def kablo_karne(yasa: dict[str, list[str]], karne: str) -> None:
     if "piyasa: seferAcik ? piyasa : nil" not in k or "guard seferAcik, let id = seferId" not in k:
         yasa["K"].append("piyasa tablosu açık sefer kapısından geçmiyor (biten seferde eski sayı görünür)")
     oy = d534.yorumsuz(oku(OYN, yasa))
-    if not re.search(r"if ders\.kart\.kalip\.paraliMi \|\| ders\.kart\.kalip == \.itki \{\s*SKDefter\(turlar: sefer\.turlar,", oy):
+    if not re.search(r"if ders\.kart\.kalip\.paraliMi \|\| ders\.kart\.kalip == \.itki(?: \|\| ders\.kart\.kalip == \.kabulRet)? \{\s*SKDefter\(turlar: sefer\.turlar,", oy):
         yasa["K"].append("oynatıcı P16 defter kartını çizmiyor (olay listesi defterin kendisi, plan §3)")
     if "if g.kalip == .itki {\n            satirlar += p16Satirlari(g.sonuc, sozluk: soz)" not in df:
         yasa["K"].append("defter `tur()` itki turunda `p16Satirlari` çağırmıyor")
