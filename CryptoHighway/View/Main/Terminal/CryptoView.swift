@@ -65,11 +65,13 @@ struct CryptoView: View {
     // X60-C (548 çapraz #5) — İLK GÖRÜNÜŞ ÖLÇÜLERİ. SE'de sekme şeridi açılışta yüzen alt barın
     // altında kalıyordu. Grafik boyu artık sabit değil: "sayfa tepedeyken sekme şeridi alt barın
     // üstünde biter" kuralından türer. Ölçüler YALNIZ sayfa tepedeyken (dinlenmede) güncellenir:
-    // kaydırırken grafik boyu oynamaz. Hepsi global (pt), Classic'e özgü.
+    // kaydırırken grafik boyu oynamaz. Hepsi global (pt).
+    // X124-i: kural SK kabuğunda da geçerli; orada hedef ACTION şeridinin alt kenarı ve sınır SK kapsülü.
     @State private var x60Dinlenmede = true
     @State private var x60GrafikUst: CGFloat = 0
     @State private var x60GrafikAlt: CGFloat = 0
     @State private var x60SeritAlt: CGFloat = 0
+    @State private var x60AksiyonAlt: CGFloat = 0
     @State private var x60EkranAlt: CGFloat = 0
 
     @State private var attackTriggerID: UUID? = nil
@@ -226,12 +228,20 @@ struct CryptoView: View {
     /// bugünkü boy). Sayfa tepedeyken sekme şeridinin alt kenarı alt barın üst kenarını (ekran dibi −
     /// `RDLOlcu.altBarPayi`) aşıyorsa grafik aşan kadar kısalır; alt sınır `normalizeHeight(140)` (SE ~110 pt).
     /// Hesap döngüsüz: grafiğin üst kenarı ve grafikten şeride kalan pay grafik boyuna bağlı değil.
-    /// SK kabuğunda dokunulmaz (kendi çubuğu var).
+    /// X124-i · SK kabuğu: eskiden burada hesap KAPALIYDI ("kendi çubuğu var"). Ray satırı 37 pt
+    /// olunca (X114-Ö1) SE'de ACTION şeridinin «REALIZE ALL» satırı ilk görünüşte kapsülün ardına
+    /// düştü. SK'de hedef `aksiyonPaneli`nin alt kenarı (sekme şeridi daha aşağıda, kartların
+    /// altında); sınır SK kapsülünün örttüğü pay: `SKAltNavigator.ortuPayi` (LFA araç rayının
+    /// emsali, X97 #1) — Classic'in `altBarPayi`'si SK kapsülünü ölçmez.
     private var proGrafikYuksekligi: CGFloat {
         let taban = normalizeHeight(260)
-        guard !skKabukIcinde, x60EkranAlt > 0, x60GrafikAlt > x60GrafikUst, x60SeritAlt > x60GrafikAlt else { return taban }
-        let altPay = x60SeritAlt - x60GrafikAlt
-        let sigan = (x60EkranAlt - RDLOlcu.altBarPayi) - x60GrafikUst - altPay
+        let hedefAlt = skKabukIcinde ? x60AksiyonAlt : x60SeritAlt
+        let barUstu = skKabukIcinde
+            ? x60EkranAlt - SKAltNavigator.altGuvenliAlan - SKAltNavigator.ortuPayi
+            : x60EkranAlt - RDLOlcu.altBarPayi
+        guard x60EkranAlt > 0, x60GrafikAlt > x60GrafikUst, hedefAlt > x60GrafikAlt else { return taban }
+        let altPay = hedefAlt - x60GrafikAlt
+        let sigan = barUstu - x60GrafikUst - altPay
         return min(taban, max(normalizeHeight(140), sigan.rounded(.down)))
     }
 
@@ -436,6 +446,11 @@ struct CryptoView: View {
                         // semibold font. Padding mirror: top 8 / bottom 10 /
                         // horizontal 16.
                         aksiyonPaneli
+                        // X124-i — ACTION şeridinin alt kenarı (dinlenmede); SK'de grafik boyunun hedefi.
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                            guard x60Dinlenmede else { return }
+                            x60AksiyonAlt = y
+                        }
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(8))

@@ -14,6 +14,7 @@ NOBET = Path(__file__).with_name("sk_ray_37_guard.py")
 OLCU = KOK / "CryptoHighway/Extensions&Enums/RDLOlcu.swift"
 RAY = KOK / "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 BAR = KOK / "CryptoHighway/SK/Kabuk/SKUstBar.swift"
+PRO = KOK / "CryptoHighway/View/Main/Terminal/CryptoView.swift"
 
 M = [
     ("M1 37 değil 36", "Y1", OLCU, "static let rayYuksekligi: CGFloat = 37", "static let rayYuksekligi: CGFloat = 36"),
@@ -25,6 +26,10 @@ M = [
     ("M7 hedef ölçekli", "Y4", RAY, "{ RDLOlcu.dokunmaTabani + cubukTasmasi }", "{ normalize(44) + cubukTasmasi }"),
     ("M8 çubuk boyu raya sayı", "Y5", RAY, "SKUstBar.cubukBoyu", "CGFloat(48)"),
     ("M9 çubuk boyu adsız", "Y5", BAR, "static var cubukBoyu: CGFloat", "static var cubukYuksekligi: CGFloat"),
+    ("M10 SK yeniden dışlandı", "Y6", PRO, "guard x60EkranAlt > 0, x60GrafikAlt", "guard !skKabukIcinde, x60EkranAlt > 0, x60GrafikAlt"),
+    ("M11 SK sınırı Classic payı", "Y6", PRO, "? x60EkranAlt - SKAltNavigator.altGuvenliAlan - SKAltNavigator.ortuPayi", "? x60EkranAlt - RDLOlcu.altBarPayi"),
+    ("M12 SK hedefi sekme şeridi", "Y6", PRO, "skKabukIcinde ? x60AksiyonAlt : x60SeritAlt", "x60SeritAlt"),
+    ("M13 ACTION ölçülmüyor", "Y6", PRO, "                            x60AksiyonAlt = y\n", ""),
 ]
 KONTROL = [
     ("C1 yorumdaki normalize sayılmaz", RAY, "struct SKRaySatiri: View {", "struct SKRaySatiri: View {\n    // normalize(4) eski dolguydu"),
