@@ -1,3 +1,11 @@
+## 2026-11-10 · iOS X95-T1 — açık tema göçü T1 (View/Main) · dal `sk-t1` (sk 099067d8) · orkestra ba8dd763 · **push yok**
+
+- **Göç:** View/Main'de 47 dosyada 253 yer role döndü. Pro'da birebir eşleşenler mevcut rollere (`brand` → `rdlVurgu`, `colorTextDark` → `rdlMetin`, `colorTextMutedDark2` → `rdlSolukIkincil`, `colorBackgroundDark` → `rdlZemin`, `colorTabBar` → `rdlDerinlik`, beyaz ton katmanları → `rdlMetin`). Değer tutmayan dört CH tonu için Pro dalı bugünkü asset'i okuyan roller: `rdlKazancCH` (32D77E) · `rdlZararCH` (FF3B30) · `rdlAmberCH` (F7A600) · `rdlSolukAcik` (BEBEBE). Pro ve Classic bayt bayt aynı.
+- **Dokunulmayan (bilerek):** kimlik renkleri (`brandGold`, tier, doktrin, `brandTunes` ad rengi), `etkinTema` dalları (zaten temalı), gradyan maskelerindeki `.white`, renkli dolgu üstündeki `textColor: .white`, `colorBlack` dolguları ve `.black` gölgeler (rol kararı ister).
+- **Nöbet:** `tema_gocu` G5 — View/Main'de bu asset'ler yalnız `etkinTema` dalında; mutasyon 16/16. Temaya kör mandal 1.649 → 1.396. `kap_zemini` 130 → 135 gerekçeli (aynı malzemelerin geçici ad çifti); `kokler.tsv` yeniden üretildi.
+- **Kare** (`../T1-kare/once|sonra`, 97 ekran × Default/Pro, EN): Pro'da 87/97 ekran ≤ %0,5 fark. Kalan 10 ekranın farkı canlı veri ya da durum: grafik, hız sınırı satırı, «başka cihazda» bandı, yükleme perdesi. Default'ta metin tonu paletin `metin`ine geçti.
+- **Kanıt:** Debug BUILD SUCCEEDED · pre-push `SK_SUNUCU_WORKTREE=Server-x103` (fd2323ca) ✅ 555 nöbet, kırmızı yok.
+
 ## 2026-11-10 · iOS X101 + X102 — bayat mutant çapaları · etiket arkasındaki eksen sayısı · okuma sonucu rengi · dal `sk-x101` (sk 648f3042) · Server-x103 27c5a28b · orkestra d33a3228 · **push yok**
 
 - **X101:** `sk_p15_karne_mutasyon` M34 · M21 · M37 · M38 · S2 ve `sk_ikiplan_karne_p06b_mutasyon` M39 çapası yeni koda çevrildi (P16/P18 aynı satırları komşu yere ekledi, çapa 0 ya da 2 kez geçiyordu); tek eşleşme, hepsi ÖLDÜ: P15 52/52 · P06 41/41.
