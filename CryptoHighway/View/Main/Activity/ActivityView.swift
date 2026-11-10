@@ -376,6 +376,8 @@ struct ActivityView: View {
 
             LFASlashOverlay()
         }
+        // X111 — ROL: kök sekme ekranı da itilen ekranlar gibi kapsül altını yumuşatır (CryptoView emsali).
+        .modifier(AltKenarSolmasi())
         // Blok 263 — ağ çağrıları `.task` ile sonraki turda (eski
         // `DispatchQueue.main.async` aynı niyetti; tek kalıp, nöbetli).
         .task {

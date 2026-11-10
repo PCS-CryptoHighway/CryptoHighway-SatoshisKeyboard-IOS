@@ -594,6 +594,10 @@ struct CryptoView: View {
                 .refreshable {
                     handleRefresh(isForced: true)
                 }
+                // X111 (548 X109): yüzen sekme kapsülünün altına giren içerik keskin kalıyordu — ilk
+                // görünüşte boş pozisyon yazısının yarısı kapsülün camının ardında, ikinci satırı kapsülün
+                // ALTINDA okunuyordu. Sistem alt kenar efekti (iOS 26) kapsül altını yumuşatır.
+                .modifier(AltKenarSolmasi())
                 // X60-C #5 — tepede mi? (içerik ofseti + üst pay ≈ 0). Kayarken ölçüler donar.
                 .modifier(X60TepeOkuyucu(tepede: $x60Dinlenmede))
                 .onChange(of: selectedOption) { _, _ in

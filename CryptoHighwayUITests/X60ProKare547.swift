@@ -49,6 +49,45 @@ final class X60ProKare547: XCTestCase {
         }
     }
 
+    /// X111 — Classic Pro: (1) boş pozisyon yazısı ilk görünüşte ve sayfa sonunda yüzen kapsüle göre nerede,
+    /// (2) Short sheet açılırken ilk 3 sn'de ne çiziliyor (15 ardışık kare). Emir gönderilmez: sheet yalnız açılır,
+    /// kaydırılarak kapatılır. `SK_375=1` → 375 pt probu.
+    func testBosVeShortSeri() {
+        let env = ProcessInfo.processInfo.environment
+        let dil = env["SK_DIL"] ?? "en"
+        let on = "\(env["SK_ON"] ?? "x111")-\(dil)"
+        let app = XCUIApplication()
+        app.launchArguments = ["-sk_kabuk", "classic", "-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil, "-uiProbe", "pro"]
+            + (env["SK_375"] == "1" ? ["-x60_375"] : [])
+        app.launch()
+        sleep(8)
+        perdeleriKapat(app)
+        sleep(4)
+        kaydet("\(on)-bos-0-ust")
+        for _ in 0..<6 { kaydir(app, oran: 0.6) }
+        kaydet("\(on)-bos-1-son")
+        let bos = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] 'No open' OR label BEGINSWITH[c] 'Açık pozisyon'")).firstMatch
+        print("=== X111 \(on) boş yazı: \(bos.exists ? "\(bos.frame)" : "yok") pencere: \(app.windows.firstMatch.frame) ===")
+        for _ in 0..<6 { kaydir(app, oran: -0.6) }
+        sleep(1)
+        let short = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Short' OR label CONTAINS[c] 'Kısa'")).firstMatch
+        guard short.waitForExistence(timeout: 5), short.isHittable else { print("=== X111 \(on) ölçülemedi: Short tuşu yok ==="); return }
+        short.tap()
+        for i in 0..<15 { kaydet(String(format: "\(on)-short-%02d", i)) }
+        sleep(2)
+        kaydet("\(on)-short-son")
+        let yay = app.activityIndicators.allElementsBoundByIndex.map { "\($0.frame)" }
+        print("=== X111 \(on) yükleme yayları: \(yay) ===")
+        app.swipeDown(velocity: .fast); sleep(2)
+        // Karşılaştırma: aynı ekranın coin seçim sheet'i (`presentationBackground` zaten var).
+        let coin = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'BTC'")).firstMatch
+        if coin.waitForExistence(timeout: 3) && coin.isHittable {
+            coin.tap(); sleep(3); kaydet("\(on)-coin-sheet")
+            app.swipeDown(velocity: .fast); sleep(2)
+        } else { print("=== X111 \(on) coin sheet ölçülemedi ===") }
+    }
+
     func testProKareleri() {
         let env = ProcessInfo.processInfo.environment
         let dil = env["SK_DIL"] ?? "en"

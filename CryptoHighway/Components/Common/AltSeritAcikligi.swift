@@ -34,3 +34,17 @@ enum AltSeritAcikligi {
     ///   çağıran görünüm gövdeleri zaten ana aktördedir.
     static var pay: CGFloat { normalizeHeight(96) }
 }
+
+/// X111 — yüzen sekme kapsülünün altına giren kaydırma içeriği: iOS 26 sistem alt kenar efekti
+/// (`.soft`). Kapsül camının ardında yarım okunan satır ve kapsülün altından taşan yazı bu efektle
+/// yumuşar. iOS 26 altında efekt yok (dokunmaz). Kaydırma görünümünün KENDİSİNE uygulanır.
+struct AltKenarSolmasi: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.soft, for: .bottom)
+        } else {
+            content
+        }
+    }
+}
+

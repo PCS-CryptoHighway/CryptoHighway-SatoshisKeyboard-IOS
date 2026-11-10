@@ -1193,6 +1193,10 @@ final class MainFlowRouter: ObservableObject {
             }
         }
         .navigationBarBackButtonHidden()
+        // X111 (548 X109) — ROL: yüzen sekme kapsülünün altına giren kaydırma içeriği her itilen
+        // ekranda aynı yumuşar (boş durum yazıları kapsülün camının ardında keskin okunuyordu).
+        // Ortam değeri: bu ekranın içindeki bütün kaydırma görünümlerine geçer.
+        .modifier(AltKenarSolmasi())
         .interactiveDismissDisabled(false)
     }
 }
