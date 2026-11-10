@@ -6,7 +6,8 @@
 //  P18 dersi (`dersler/p18.json`) Server'da `denetimli` → ekran canlı açılamaz. Görsel kabul karesi için GERÇEK
 //  `SKKalipAkis` gövdesi, Server şemalarıyla doğrulanmış fikstürle (`SKP18VitrinFiksturu` ← `sk_p18_vitrin_fikstur.json`,
 //  `sk_p18_vitrin_zod.ts`) `-sk_p18_vitrin -sk_p18_hal <hal>` ile oturumsuz kökte çizilir (P16 vitrini emsali).
-//  Hâller: pencere · kayit · cagri · kilitli · bitti · cevrimdisi · karne-ara · karne-suresi (`SKKarne` gerçek yoldan). Fikstürün zamanları (T0) açılışta şimdiki pencereye
+//  Hâller: pencere · kayit · cagri · kilitli · bitti · cevrimdisi · karne-ara · karne-suresi (`SKKarne` gerçek yoldan) ·
+//  eszamanli (X58 N2: kendiliğinden açılan kartın cevabı Server'ın gerçek 400 ESZAMANLI gövdesi → satır gerçek bileşende). Fikstürün zamanları (T0) açılışta şimdiki pencereye
 //  kaydırılır; `cagri` hâlinde son karar anı açılıştan 45 sn sonradır (geri sayım karesi). Eylemler ağa gitmez.
 //  Grafik mumları canlı Binance'tan (ekranın kendi bileşeni); şerit ve kart sayıları fikstürün. Release'te derlenmez.
 //
@@ -27,6 +28,16 @@ struct SKP18Vitrini: View {
         /// Server ders detayı dil başına (sonuç cümlesi şablonları dilin).
         let dersler: [String: SKTrainDersDetayDTO]
         let seferler: [String: SKHamJSON]
+        /// X58 N2: vitrin eyleminin cevabı — Server'ın GERÇEK hata gövdesi (`_kaynak` notuyla, üretici `sk_p18_vitrin_uret.py`).
+        let hatalar: [String: SKHamJSON]?
+    }
+
+    /// `-sk_p18_hal eszamanli`: ekranın kendiliğinden açtığı kartın cevabı Server'ın 400 ESZAMANLI gövdesi; oynatıcıyla aynı
+    /// yol (`sinifla` → `dersle`). Öteki hâllerde eylem ağa gitmez ve hata dönmez.
+    private static func vitrinCevabi(_ ders: SKTrainDersDetayDTO) -> SKTrainHatasi? {
+        guard let h = fikstur?.hatalar?[hal], let status = h["status"].sayi,
+              let veri = try? JSONEncoder().encode(h["govde"]), let govde = String(data: veri, encoding: .utf8) else { return nil }
+        return SKTrainHatasi.sinifla(APIError.server(status: Int(status), message: govde)).dersle(ders)
     }
 
     private static var fikstur: Fikstur? {
@@ -71,7 +82,7 @@ struct SKP18Vitrini: View {
         }
         guard let veri = try? JSONEncoder().encode(j),
               let sefer = try? JSONDecoder().decode(SKTrainSeferDTO.self, from: veri) else { return nil }
-        return SKKalipBaglami(ders: ders, sefer: sefer, tur: sefer.turlar.last, turAc: { _ in nil }, kararVer: { _, _ in nil },
+        return SKKalipBaglami(ders: ders, sefer: sefer, tur: sefer.turlar.last, turAc: { _ in vitrinCevabi(ders) }, kararVer: { _, _ in nil },
                               okumaHatasi: hal == "cevrimdisi" ? .ulasilamadi : nil)
     }
 

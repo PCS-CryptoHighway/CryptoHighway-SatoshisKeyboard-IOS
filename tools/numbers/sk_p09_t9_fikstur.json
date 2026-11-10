@@ -392,6 +392,25 @@
     "message": "x"
    },
    "beklenen": "istekReddi"
+  },
+  {
+   "ad": "eszamanli",
+   "status": 400,
+   "_kaynak": "X58 N2 · Server tur.service.ts turAc (ANLIK_DENEME tavanı) gövdesi core/middlewares/error.ts biçiminde; Server testi tests/sk/sk-train-k.test.ts:1299 [400, INVALID_DECISION, ESZAMANLI]",
+   "govde": {
+    "status": "error",
+    "message": "The campaign changed while deciding; try again",
+    "code": "INVALID_DECISION",
+    "details": {
+     "neden": "ESZAMANLI"
+    }
+   },
+   "beklenen": "eszamanli",
+   "dersle": {
+    "bolge": "eszamanli",
+    "kabul-ret": "eszamanli",
+    "akis": "eszamanli"
+   }
   }
  ]
 }

@@ -5900,6 +5900,7 @@
 "sk.train.p18.olay.nodata" = "Kart #%1$@ (%2$@): penceresinin borsa kaydı gelmedi. VOID, puan yok.";
 "sk.train.p18.olay.offline" = "Kart #%1$@ (%2$@): canlı akış koptu, çağrı zamanlanamadı. VOID, puan yok.";
 "sk.train.p18.olay.secilmedi" = "Kart #%1$@ (%2$@): çağrı seçimsiz kapandı. Sayılmaz.";
+"sk.train.hata.ESZAMANLI" = "Sefer bu arada değişti. Hiçbir şey kaydedilmedi. Yeniden dene.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

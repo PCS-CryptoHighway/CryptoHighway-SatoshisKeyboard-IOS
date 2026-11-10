@@ -174,6 +174,9 @@ struct P09T9Probe {
                 iddia(d == bek, "dersle \(ad) · \(kalip): \(d)")
             }
         }
+        // X58 N2: eşzamanlı istek (400 ESZAMANLI) kendi satırına — genel 400 değil; karar reddi değil (soluk, sessiz).
+        iddia(SKTrainHatasi.eszamanli.metinAnahtari.0 == "sk.train.hata.ESZAMANLI" && !SKTrainHatasi.eszamanli.kararReddi,
+              "ESZAMANLI satırı kendi anahtarında · karar reddi değil")
         iddia(SKTrainHatasi.kutuDegisti(neden: .KAPANIS).metinAnahtari.0 == "sk.train.p09.kutuDegisti.KAPANIS"
               && SKTrainHatasi.kutuDegisti(neden: nil).metinAnahtari.0 == "sk.train.hata.BOX_CHANGED"
               && !SKTrainHatasi.kutuDegisti(neden: .OTURUYOR).kararReddi && SKTrainHatasi.rejimReddi(neden: .MAXO, kalanMum: nil).kararReddi,

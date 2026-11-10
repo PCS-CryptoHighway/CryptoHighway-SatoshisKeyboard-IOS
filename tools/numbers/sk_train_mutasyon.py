@@ -617,6 +617,12 @@ MUTANTLAR = [
     ('P18-T10-okuma-adi-uydurulur', T + "SKTrainModelleri.swift", 'case .H: return "sk.train.p18.okuma.H"', 'case .H: return "sk.train.p18.okumaKisa.H"'),
     ('P18-T10-istek-W-sizar', T + "SKTrainModelleri.swift", 'return ["islem": .metin("kart"), "sym": .metin(sym)]', 'return ["islem": .metin("kart"), "sym": .metin(sym), "W": .sayi(0)]'),
     ('P18-T10-sembol-kapisi-yok', T + "SKTrainModelleri.swift", '        guard (2...20).contains(sym.count), sym.allSatisfy({ ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) else { return nil }\n', ''),
+    # X58 N2 · eşzamanlı istek (400 INVALID_DECISION + neden ESZAMANLI): kendi vakası, öteki çözümlerden önce; P04 · P17 · P18
+    # `dersle`den aynen geçer (T10 P09 probe fikstürü `eszamanli`, Server'ın gerçek gövdesi); kendi satırı; karar reddi değil.
+    ('X58-eszamanli-genele-duser', T + "SKTrainServisi.swift", '        case (400, "INVALID_DECISION") where ayrinti(mesaj, "neden") == "ESZAMANLI": return .eszamanli\n', ''),
+    ('X58-eszamanli-satiri-genel', T + "SKTrainServisi.swift", 'case .eszamanli:     return ("sk.train.hata.ESZAMANLI"', 'case .eszamanli:     return ("sk.train.hata.INVALID_DECISION"'),
+    ('X58-eszamanli-karar-reddi', T + "SKTrainServisi.swift", 'case .gecersizKarar, .bolgeReddi, .kabulRetReddi, .rejimReddi, .ikiliReddi: return true', 'case .gecersizKarar, .eszamanli, .bolgeReddi, .kabulRetReddi, .rejimReddi, .ikiliReddi: return true'),
+    ('X58-eszamanli-p17e-cevrilir', T + "SKTrainServisi.swift", '        if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _) = self {', '        if ders.kart.kalip == .kabulRet, self == .eszamanli { return .gecersizKarar }\n        if ders.kart.kalip == .rejim, case .bolgeReddi(.TUR_DOLU, _) = self {'),
 ]
 
 

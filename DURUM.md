@@ -1,3 +1,11 @@
+## 2026-11-10 · iOS X58 N2 — eşzamanlı istek cevabının kendi satırı (`.eszamanli`, Onay 271) · dal `sk-x58n2-547` (sk d619cd89) · Server eşi `sk-x58n2-547` a2c60f4d · orkestra ba8dd763 · **push yok**
+
+- `SKTrainHatasi.eszamanli`: 400 `INVALID_DECISION` + `details.neden` ESZAMANLI öteki çözümlerden ÖNCE (önceden `.gecersizKarar` → «Bu seçim bu tur için geçerli değil.»). Satır `sk.train.hata.ESZAMANLI` (ayna, Server Onay 271 baytı); karar reddi değil → soluk, sessiz. P04 · P17 · P18 ortak çözücüden geçer, `dersle` aynen bırakır.
+- Test: `sk_p09_t9_fikstur.json` `eszamanli` = Server'ın gerçek gövdesi (kaynak notlu) → `sinifla` + `dersle` bolge · kabul-ret · akis; probe satır + kararReddi iddiası. Mutant `sk_train_mutasyon` X58 ×4 → 5/5.
+- Vitrin: P18 `-sk_p18_hal eszamanli` — kendiliğinden açılan kartın cevabı fikstürdeki gerçek 400 gövdesi (`hatalar.eszamanli`, `sk_p18_vitrin_uret.py`; Zod 22/0). Kare `X58N2-547-kare/p18-eszamanli-{en,tr}.png`.
+- Gerçek ekran anı **ölçülemedi: tek uid tek sim** (tek cihazda P04 `ciz` / P17 `oku` `guard !mesgul` ikinci dokunuşu yutar; eşzamanlılık iki cihaz ister, K27).
+- Nöbet: `SK_SUNUCU_WORKTREE=Server-547-x58` 556 yeşil. Ana `Server` ile `sk_i18n_ayna_guard` kırmızı («kaynak değişmiş») — Server a2c60f4d inince kalkar; push sırası Server → iOS.
+
 ## 2026-11-10 · iOS X95-T1 — açık tema göçü T1 (View/Main) · dal `sk-t1` (sk 099067d8) · orkestra ba8dd763 · **push yok**
 
 - **Göç:** View/Main'de 47 dosyada 253 yer role döndü. Pro'da birebir eşleşenler mevcut rollere (`brand` → `rdlVurgu`, `colorTextDark` → `rdlMetin`, `colorTextMutedDark2` → `rdlSolukIkincil`, `colorBackgroundDark` → `rdlZemin`, `colorTabBar` → `rdlDerinlik`, beyaz ton katmanları → `rdlMetin`). Değer tutmayan dört CH tonu için Pro dalı bugünkü asset'i okuyan roller: `rdlKazancCH` (32D77E) · `rdlZararCH` (FF3B30) · `rdlAmberCH` (F7A600) · `rdlSolukAcik` (BEBEBE). Pro ve Classic bayt bayt aynı.

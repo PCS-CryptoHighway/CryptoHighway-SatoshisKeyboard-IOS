@@ -50,6 +50,10 @@ enum SKTrainHatasi: Error, Equatable {
     case seferKapali
     /// 400 `INVALID_DECISION` — ayrıntı (`details`) gösterilmez (K-3).
     case gecersizKarar
+    /// 400 `INVALID_DECISION` + `details.neden = 'ESZAMANLI'` (Server X57 anlık kapısı, `tur.service.ts` `turAc`): sefer karar
+    /// anında başka bir istekle değişti, deneme tavanında yazım YOK. Seçim geçersiz DEĞİL → `gecersizKarar` satırı yalan olurdu
+    /// (X58 N2). Anlık imzası taşıyan her kalıptan gelir: P04 `bolge` · P17 `kabul-ret` · P18 `akis`. Karar reddi değil: soluk, sessiz.
+    case eszamanli
     /// 400 `INVALID_DECISION` + `details.neden` ∈ Server `BOLGE_RET_NEDENLERI` (P04 çizim reddi,
     /// Blok 532). Yalnız makinece okunan kod; `esik` = ders sabiti `MINGAP` (sunucunun sayısı,
     /// oynatıcı `dersle` ile koyar) — yalnız FIYATA_YAKIN cümlesinin yeri.
@@ -106,6 +110,8 @@ enum SKTrainHatasi: Error, Equatable {
         case (409, "WINDOW_CLOSED"): return .pencereKapali
         case (409, "ROUND_CLOSED"): return .turKapali
         case (409, "CAMPAIGN_CLOSED"): return .seferKapali
+        // X58 N2: eşzamanlı istek ÖTEKİ çözümlerden önce (adı hiçbir kalıbın ret listesinde yok; genel 400'e düşmesin).
+        case (400, "INVALID_DECISION") where ayrinti(mesaj, "neden") == "ESZAMANLI": return .eszamanli
         case (400, "INVALID_DECISION"):
             // P04 adları önce (TUR_DOLU iki kalıpta ortak: P09 anlamına `dersle` çevirir — kalıbı ders bilir, kod değil).
             if let b = ayrinti(mesaj, "neden").flatMap(SKTrainBolgeReddi.init(rawValue:)).map({ SKTrainHatasi.bolgeReddi(neden: $0, esik: nil) }) {
@@ -147,6 +153,7 @@ enum SKTrainHatasi: Error, Equatable {
         case .turKapali:     return ("sk.train.hata.ROUND_CLOSED", "This round is already closed.")
         case .seferKapali:   return ("sk.train.hata.CAMPAIGN_CLOSED", "This campaign has already ended.")
         case .gecersizKarar: return ("sk.train.hata.INVALID_DECISION", "That choice is not valid for this round.")
+        case .eszamanli:     return ("sk.train.hata.ESZAMANLI", "The campaign changed in the meantime. Nothing was saved. Try again.")
         case .bolgeReddi(.MAXZ, _): return ("sk.train.p04.ret.MAXZ", "The open-zone limit is reached. One must be scored first.")
         case .bolgeReddi(.FIYATI_KAPSIYOR, _): return ("sk.train.p04.ret.FIYATI_KAPSIYOR", "The zone covers the live price. Draw it above or below.")
         case .bolgeReddi(.FIYATA_YAKIN, _): return ("sk.train.p04.ret.FIYATA_YAKIN", "Too close to the live price. Leave at least %@ ATR.")

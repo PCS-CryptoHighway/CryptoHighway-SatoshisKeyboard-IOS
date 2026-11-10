@@ -122,6 +122,10 @@ def gorunur(hal: str, W: int) -> dict:
                 "ol": {"dX": 0.194, "pX": 0.61, "alinan": 520.4, "satilan": 351.3, "atr": 412.75, "okuma": "H"}, "isabet": True}
         return {"etkinKart": None, "son": son2,
                 "kartlar": defter + [kart(kapanan, "BTCUSDT", "KILITLI", okuma="H", secim="H", isabet=True)], "turYeri": None}
+    if hal == "eszamanli":
+        # X58 N2: açık sefer, etkin kart yok, bu pencerenin kartı yok → ekran kartı kendiliğinden açar; vitrinin `turAc`ı
+        # Server'ın gerçek 400 ESZAMANLI gövdesini (`hatalar.eszamanli`) döndürür → satır gerçek bileşende çizilir.
+        return {"etkinKart": None, "son": son, "kartlar": list(defter), "turYeri": None}
     if hal == "bitti":
         return {"etkinKart": None, "son": son,
                 "kartlar": defter + [kart(kapanan, "ETHUSDT", "VOID", voidNeden="offline")], "turYeri": None}
@@ -194,7 +198,7 @@ def sefer(hal: str, W: int) -> dict:
     }
 
 
-HALLER = ("pencere", "kayit", "cagri", "kilitli", "bitti", "cevrimdisi", "karne-ara", "karne-suresi")
+HALLER = ("pencere", "kayit", "cagri", "kilitli", "bitti", "cevrimdisi", "karne-ara", "karne-suresi", "eszamanli")
 
 
 def main() -> int:
@@ -207,6 +211,16 @@ def main() -> int:
         "T0": T0,
         "dersler": {d: ders(srv, d) for d in ("en", "tr")},
         "seferler": {h: sefer(h, T0) for h in HALLER},
+        # X58 N2 (orkestra 11-10 c): vitrin eylemlerinin cevabı — Server'ın GERÇEK hata gövdesi, kaynak notuyla (uydurma değil).
+        "hatalar": {
+            "eszamanli": {
+                "_kaynak": "Server tur.service.ts turAc · ANLIK_DENEME tavanı → TrainHatasi('INVALID_DECISION', …, { neden: 'ESZAMANLI' }); "
+                           "gövde src/core/middlewares/error.ts biçimi; Server testi tests/sk/sk-train-k.test.ts:1299 [400, INVALID_DECISION, ESZAMANLI]",
+                "status": 400,
+                "govde": {"status": "error", "message": "The campaign changed while deciding; try again",
+                          "code": "INVALID_DECISION", "details": {"neden": "ESZAMANLI"}},
+            },
+        },
     }
     metin = json.dumps(f, ensure_ascii=False, indent=1) + "\n"
     CIKTI.write_text(metin, encoding="utf-8")
