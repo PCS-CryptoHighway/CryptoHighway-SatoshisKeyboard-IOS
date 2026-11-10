@@ -247,7 +247,7 @@ extension View {
                 return PurchaseNotice(
                     baslik: sonuc.alertTitle,
                     govde: sonuc.alertBody,
-                    vurgu: .brand,
+                    vurgu: Color.rdlVurgu,
                     ikon: "arrow.clockwise",
                     ilerletenEtiket: retry ? AppLocale.t("common.retry") : nil,
                     ilerletenEylem: retry ? onRetry : nil,
@@ -332,7 +332,7 @@ extension View {
                 return PurchaseNotice(
                     baslik: baslik,
                     govde: govde,
-                    vurgu: paymentTaken ? .brand : Color.brandRed,
+                    vurgu: paymentTaken ? Color.rdlVurgu : Color.brandRed,
                     ikon: paymentTaken ? "creditcard.fill" : "exclamationmark.triangle.fill",
                     ilerletenEtiket: etiket,
                     ilerletenEylem: eylem,

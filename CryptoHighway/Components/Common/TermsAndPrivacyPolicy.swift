@@ -58,7 +58,7 @@ struct TermsAndPrivacyPolicy: View {
                 // TERMS BUTONU
                 Text(LocalizedStringKey(terms))
                     .font(.inter(12, weight: .bold))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.rdlKazancCH)
                     // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
                     .onTapGesture {
                         termsAction()
@@ -73,7 +73,7 @@ struct TermsAndPrivacyPolicy: View {
                 // PRIVACY POLICY BUTONU
                 Text(LocalizedStringKey(privacyPolicy))
                     .font(.inter(12, weight: .bold))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.rdlKazancCH)
                     // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
                     .onTapGesture {
                         privacyAction()

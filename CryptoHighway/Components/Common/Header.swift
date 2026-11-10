@@ -45,7 +45,7 @@ struct Header: View {
             .padding(.horizontal, normalizeWidth(16))
             Rectangle()
                 .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorBorder)
+                .foregroundStyle(Color.rdlCizgiCH)
         }
         .padding(.top, normalizeHeight(12))
     }

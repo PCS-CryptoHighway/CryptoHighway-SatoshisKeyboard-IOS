@@ -82,7 +82,7 @@ struct Avatar: View {
 
         return ZStack {
             Circle()
-                .fill(.colorError)
+                .fill(Color.rdlZararCH)
             Text("\(userVM.unreadNotificationCount)")
                 .font(.inter(frame * 0.2, weight: .bold))
                 .foregroundStyle(Color.rdlMetin)

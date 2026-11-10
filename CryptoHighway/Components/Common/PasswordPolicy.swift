@@ -117,7 +117,7 @@ struct PasswordRuleLine: View {
     var body: some View {
         Text(LocalizedStringKey(key))
             .foregroundStyle(
-                isMet ? weight.metColor : Color.colorTextDark.opacity(0.6)
+                isMet ? weight.metColor : Color.rdlMetin.opacity(0.6)
             )
             .animation(RDLMotion.honest(RDLMotion.reveal), value: isMet)
     }

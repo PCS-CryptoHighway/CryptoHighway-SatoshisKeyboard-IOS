@@ -22,7 +22,7 @@ struct AuthGuardLine: View {
         var color: Color {
             switch self {
             case .guidance: return Color.statusRehber
-            case .fault:    return Color.colorError
+            case .fault:    return Color.rdlZararCH
             }
         }
         var icon: String {

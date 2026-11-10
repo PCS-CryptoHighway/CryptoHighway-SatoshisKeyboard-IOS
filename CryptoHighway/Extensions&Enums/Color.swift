@@ -661,6 +661,11 @@ extension Color {
         TemaYonetici.ortak.etkinTema == .pro ? .colorTextMutedDark
                                         : Color(hex: TemaYonetici.palet.soluk)
     }
+    /// Saç teli, CH tonu (`colorBorder` 2C2C2C, T4 başlık çizgisi). Pro'da
+    /// bugünkü asset; öteki temalarda `rdlCizgi` (palet çizgisi + opaklığı).
+    static var rdlCizgiCH: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorBorder : rdlCizgi
+    }
 }
 
 

@@ -22,7 +22,7 @@ struct UnderlineButton: View {
         } label: {
             Text(LocalizedStringKey(text))
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark)
+                .foregroundStyle(Color.rdlSolukAcik)
                 .underline()
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

@@ -16,8 +16,8 @@ struct CustomTextButton: View {
     var text: String = ""
     var fontSize: CGFloat = 13
     var fontWeight: Font.Weight = .medium
-    var textColor: Color = .colorTextDark
-    var iconColor: Color = .colorTextDark
+    var textColor: Color = Color.rdlMetin
+    var iconColor: Color = Color.rdlMetin
     var imageWidth: CGFloat = 16
     var action: () -> Void = { }
     

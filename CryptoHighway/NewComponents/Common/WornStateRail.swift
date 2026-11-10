@@ -282,7 +282,7 @@ struct WornStateRail: View {
     private func halkaRengi(_ d: IdentityAppearanceSlot.HatDurumu,
                             secili: Bool,
                             kanit: Bool) -> Color {
-        guard d.acikMi else { return Color.colorTextMutedDark2.opacity(0.18) }
+        guard d.acikMi else { return Color.rdlSolukIkincil.opacity(0.18) }
         if kanit { return Color.brandGold.opacity(secili ? 0.85 : 0.45) }
         return d.set.accent.opacity(secili ? 0.8 : 0.32)
     }
@@ -315,7 +315,7 @@ struct WornStateRail: View {
                     .background(
                         Capsule().fill(kanit
                                        ? Color.brandGold.opacity(d.rutbe == .usta ? 1.0 : 0.55)
-                                       : Color.colorTextMutedDark2.opacity(0.14))
+                                       : Color.rdlSolukIkincil.opacity(0.14))
                     )
                     .skTekSatir()
 

@@ -40,7 +40,7 @@ struct GradientButton: View {
 #Preview {
     GradientButton(
         title: "Get Started",
-        gradientColors: [.colorPrimary1, .colorTextDark]
+        gradientColors: [Color.rdlKazancCH, Color.rdlMetin]
     ) {
         // tapped
     }

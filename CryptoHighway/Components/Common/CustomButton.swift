@@ -67,7 +67,7 @@ import SwiftUI
 struct CustomButton: View {
     var title: String = "Button"
     var bgColor: Color = .rdlGirdi
-    var textColor: Color = .colorTextDark
+    var textColor: Color = Color.rdlMetin
     var cornerRadius: CGFloat = 12
     var action: () -> Void = {}
     @Environment(\.isEnabled) private var isEnabled
@@ -79,7 +79,7 @@ struct CustomButton: View {
 
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(isEnabled ? textColor : Color.colorTextDark.opacity(0.6))
+                .foregroundStyle(isEnabled ? textColor : Color.rdlMetin.opacity(0.6))
                 .padding(.vertical, normalizeHeight(16))
                 .frame(maxWidth: .infinity)
                 .background(
@@ -104,7 +104,7 @@ struct CustomButton: View {
 struct CustomBorderButton: View {
     var title: String = "Button"
     var bgColor: Color = .rdlGirdi
-    var textColor: Color = .colorTextDark
+    var textColor: Color = Color.rdlMetin
     var height: CGFloat = 10
     var width: CGFloat = 10
     var action: () -> Void = {}

@@ -50,7 +50,7 @@ struct OTPInput: View {
                         switch status {
                         case .none:    return .brandTunes500.opacity(0.2)
                         case .success: return Color.brandGreen
-                        case .error:   return .colorError
+                        case .error:   return Color.rdlZararCH
                         }
                     }()
 
@@ -63,7 +63,7 @@ struct OTPInput: View {
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(!ch.isEmpty || isActive ? strokeColor : Color.rdlMetin.opacity(0.1))
-                            .fill(!ch.isEmpty || isActive ? .colorTextDark.opacity(0.05) : .clear)
+                            .fill(!ch.isEmpty || isActive ? Color.rdlMetin.opacity(0.05) : .clear)
                     )
                     .contentShape(Rectangle())
                     // his:[YOK] — kutucuğa odaklanma; ALTI kutu var ve her geçişte titremek kod girerken sürekli gürültü üretir — klavyenin açılması zaten geri bildirim.

@@ -26,6 +26,9 @@ TABAN = "tools/numbers/tema_kor_taban.tsv"
 ZEMIN = "            .background(Color.rdlZemin.ignoresSafeArea())\n"
 GOVDE = "    var body: some View {\n"
 SET = "CryptoHighway/View/Main/Settings/Settings.swift"
+HDR = "CryptoHighway/Components/Common/Header.swift"
+BTN = "CryptoHighway/Components/Common/CustomButton.swift"
+MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
 GOVDE2 = "    var body: some View {\n"
 
 # (ad, dosya, eski, yeni, beklenen: "olmeli" | "yasamali")
@@ -44,6 +47,9 @@ MUTANTLAR = [
     ("M14 T1: View/Main'e colorError geri döner", SET, "Color.rdlVurgu", "Color.colorError", "olmeli:G5"),
     ("M15 T1: View/Main'e kısa .brand geri döner", SET, "Color.rdlVurgu", ".brand", "olmeli:G5"),
     ("M16 T1: etkinTema dalındaki asset serbest", SET, GOVDE2, GOVDE2 + "        let _ = TemaYonetici.ortak.etkinTema == .pro ? Color.colorError : Color.rdlZararCH\n", "g5yok"),
+    ("M17 T4: başlık çizgisi colorBorder'a döner", HDR, "Color.rdlCizgiCH", ".colorBorder", "olmeli:G5"),
+    ("M18 T4: ortak bileşene colorTextDark döner", BTN, "Color.rdlMetin", "Color.colorTextDark", "olmeli:G5"),
+    ("M19 T4: Classic çekmecesi istisna", MENU, GOVDE, GOVDE + "        let _ = Color.colorTextDark\n", "g5yok"),
 ]
 YENI_DOSYA = "CryptoHighway/SK/X95Yeni.swift"
 

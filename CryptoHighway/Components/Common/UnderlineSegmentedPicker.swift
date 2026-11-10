@@ -10,7 +10,7 @@ import SwiftUI
 struct UnderlineSegmentedPicker: View {
     @Binding var selection: Int
     let items: [String]
-    var color: Color = Color.colorPrimary2
+    var color: Color = Color.rdlAmberCH
 
     var body: some View {
         HStack(spacing: 0) {
@@ -46,7 +46,7 @@ struct UnderlineSegmentedPicker: View {
 struct UnderlineSegmentedImagePicker: View {
     @Binding var selection: Int
     let items: [String]
-    var color: Color = .colorPrimary1
+    var color: Color = Color.rdlKazancCH
     var width: CGFloat?
     private var iconSize: CGFloat { normalizeWidth(16) }
     private var underlineW: CGFloat { normalizeWidth(width ?? 16) }
@@ -89,7 +89,7 @@ struct UnderlineSegmentedImagePicker: View {
 struct UnderlineSegmentedPickerWithoutFrame: View {
     @Binding var selection: Int
     let items: [String]
-    var color: Color = .colorPrimary2
+    var color: Color = Color.rdlAmberCH
 
     var body: some View {
         HStack(spacing: normalizeWidth(16)) {  // ihtiyaca göre spacing
@@ -107,7 +107,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
                         )
                         .foregroundStyle(
                             selection == i
-                                ? Color.rdlMetin : .colorTextMutedDark
+                                ? Color.rdlMetin : Color.rdlSolukAcik
                         )
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
@@ -134,7 +134,7 @@ struct ScrollableUnderlinePicker: View {
 
     // Dışarıdan ayarlanabilir özellikler
     var spacing: CGFloat = normalizeWidth(16)
-    var color: Color = .colorPrimary2  // Örnek renk
+    var color: Color = Color.rdlAmberCH  // Örnek renk
 
     // Animasyon için gerekli namespace
     @Namespace private var underlineNamespace
@@ -211,13 +211,13 @@ struct FilterChipsView: View {
                         .padding(.vertical, normalizeHeight(8))
                         .foregroundStyle(
                             selection == i
-                                ? .colorBackgroundDark : .colorTextDark
+                                ? Color.rdlZemin : Color.rdlMetin
                         )
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .foregroundStyle(
                                     selection == i
-                                        ? .brand
+                                        ? Color.rdlVurgu
                                         : Color.rdlMetin.opacity(0.05)
                                 )
                         )
@@ -252,7 +252,7 @@ struct StrokeImageTextPicker: View {
                                 )
                                 .foregroundStyle(
                                     selection == index
-                                        ? .brand
+                                        ? Color.rdlVurgu
                                         : Color.rdlMetin.opacity(0.6)
                                 )
                         }
@@ -261,7 +261,7 @@ struct StrokeImageTextPicker: View {
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(
                                 selection == index
-                                    ? .brand
+                                    ? Color.rdlVurgu
                                     : Color.rdlMetin.opacity(0.6)
                             )
                     }
@@ -275,7 +275,7 @@ struct StrokeImageTextPicker: View {
                         RoundedRectangle(cornerRadius: normalize(24))
                             .stroke(
                                 selection == index
-                                    ? .brand.opacity(0.2)
+                                    ? Color.rdlVurgu.opacity(0.2)
                                     : Color.clear,
                                 lineWidth: 0.5
                             )

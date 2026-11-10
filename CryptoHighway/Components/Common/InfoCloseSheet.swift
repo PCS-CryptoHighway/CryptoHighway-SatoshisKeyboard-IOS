@@ -59,7 +59,7 @@ struct InfoCloseSheet: View {
                         .foregroundStyle(Color.rdlMetin)
                         .padding(.top, normalizeHeight(32))
                     
-                    CustomButton(title: AppLocale.t("common.close"), bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
+                    CustomButton(title: AppLocale.t("common.close"), bgColor: Color.rdlKazancCH, textColor: Color.rdlZemin) {
                         action()
                     }
                     .padding(.top, normalizeHeight(32))

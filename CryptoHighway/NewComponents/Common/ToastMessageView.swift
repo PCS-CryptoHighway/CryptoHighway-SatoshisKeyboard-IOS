@@ -17,7 +17,7 @@ struct ToastMessageView: View {
     let title: String
     let message: String
     var icon: String = "info.circle"
-    var accentColor: Color = .brand
+    var accentColor: Color = Color.rdlVurgu
 
     // Kuşanılan doktrin = ince kimlik imzası; kuşanma yoksa NÖTR (strip yok,
     // sıfır ek iz). Kanonik okuma deseni (IdentityTitleNameplate emsali).
@@ -106,7 +106,7 @@ struct ToastMessageView: View {
                 title: "Action Rejected",
                 message: "Not enough Virtual $ for Onegetsu",
                 icon: "exclamationmark.triangle",
-                accentColor: .colorError
+                accentColor: Color.rdlZararCH
             )
             Spacer()
         }

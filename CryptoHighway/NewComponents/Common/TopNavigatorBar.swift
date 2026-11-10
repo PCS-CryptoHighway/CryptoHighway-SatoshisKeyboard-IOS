@@ -281,7 +281,7 @@ struct TopNavigatorBar: View {
     /// hücre grubu iki farklı ayıraçla çizilirse "aynı yüzey" iddiası çürür.
     private var moneyDivider: some View {
         Rectangle()
-            .fill(.colorTextMutedDark2.opacity(0.3))
+            .fill(Color.rdlSolukIkincil.opacity(0.3))
             .frame(width: 1, height: normalizeHeight(22))
     }
 

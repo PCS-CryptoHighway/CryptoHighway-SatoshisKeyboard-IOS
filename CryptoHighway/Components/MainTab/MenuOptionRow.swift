@@ -38,7 +38,7 @@ struct MenuOptionRow: View {
                         .renderingMode(.template)
                         .scaledToFit()
                         .frame(width: normalizeWidth(16), height: normalizeHeight(16))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                 }
             }
             .padding(.vertical, normalizeHeight(8))

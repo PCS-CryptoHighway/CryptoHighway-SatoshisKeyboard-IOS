@@ -66,10 +66,10 @@ struct CustomTextInput: View {
             .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .stroke(error ? Color.colorError : (!isFocused ? .clear : accent),
+                    .stroke(error ? Color.rdlZararCH : (!isFocused ? .clear : accent),
                             lineWidth: isFocused && !error ? 1.5 : 1)
-                    .fill(error ? Color.colorError.opacity(0.1)
-                                : (isFocused ? accent.opacity(0.06) : .colorTextDark.opacity(0.05)))
+                    .fill(error ? Color.rdlZararCH.opacity(0.1)
+                                : (isFocused ? accent.opacity(0.06) : Color.rdlMetin.opacity(0.05)))
             )
 
         }

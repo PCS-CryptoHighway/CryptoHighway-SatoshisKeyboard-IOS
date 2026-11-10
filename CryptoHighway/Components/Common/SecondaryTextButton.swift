@@ -42,7 +42,7 @@ struct SecondaryTextButton: View {
             action()
         } label: {
             Text(text)
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlZemin)
                 .font(.inter(normalize(16), weight: .bold))
                 .lineLimit(1)
                 .frame(width: normalizeWidth(90))
@@ -50,7 +50,7 @@ struct SecondaryTextButton: View {
                 .padding(.vertical, normalizeHeight(6))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                 )
         }
     }

@@ -12,7 +12,7 @@
 import SwiftUI
 
 struct FloatingPlusButton: View {
-    var color: Color = .colorPrimary1
+    var color: Color = Color.rdlKazancCH
     var action: () -> Void = {}
 
     var body: some View {
@@ -24,7 +24,7 @@ struct FloatingPlusButton: View {
                 .resizable()
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(Color.rdlZemin)
                 .background(
                     Circle()
                         .frame(

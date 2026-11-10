@@ -57,9 +57,9 @@ struct LivePriceText: View {
 
     private func color(for direction: PriceDirection) -> Color {
         switch direction {
-        case .up: return .colorPrimary1  // Yeşil
-        case .down: return .colorError  // Kırmızı
-        case .neutral: return .colorTextDark  // Beyaz
+        case .up: return Color.rdlKazancCH  // Yeşil
+        case .down: return Color.rdlZararCH  // Kırmızı
+        case .neutral: return Color.rdlMetin  // Beyaz
         }
     }
 }

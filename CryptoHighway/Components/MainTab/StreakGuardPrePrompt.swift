@@ -120,12 +120,12 @@ struct StreakGuardBridge: ViewModifier {
                 } label: {
                     Text(AppLocale.t("notif.preprompt.cta"))
                         .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(Color.rdlMetin)
                         .frame(maxWidth: .infinity)
                         .frame(height: normalizeHeight(42))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.colorPrimary1)
+                                .foregroundStyle(Color.rdlKazancCH)
                         )
                 }
                 .buttonStyle(LFAPressStyle())

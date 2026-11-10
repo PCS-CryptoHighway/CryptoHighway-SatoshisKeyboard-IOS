@@ -68,7 +68,7 @@ private struct AvatarGridCell: View {
                             if selectedAvatarUrl == avatar.url {
                                 Circle().stroke(
                                     LinearGradient(
-                                        colors: [.colorPrimary1, .colorTextDark],
+                                        colors: [Color.rdlKazancCH, Color.rdlMetin],
                                         startPoint: .top,
                                         endPoint: .bottom
                                     ),

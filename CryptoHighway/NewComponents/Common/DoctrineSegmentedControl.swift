@@ -32,7 +32,7 @@ struct DoctrineSegmentedControl: View {
 
     // Kuşanılan doktrinin accent'i — kontrolün "Ryu" dönüşümü. Yoksa brand teal.
     private var accent: Color {
-        IdentitySet(rawValue: wornRaw)?.accent ?? .brand
+        IdentitySet(rawValue: wornRaw)?.accent ?? Color.rdlVurgu
     }
 
     var body: some View {
@@ -61,7 +61,7 @@ struct DoctrineSegmentedControl: View {
                             .font(.inter(normalize(12), weight: isSelected ? .bold : .medium))
                             .lineLimit(1)
                     }
-                    .foregroundStyle(isSelected ? accent : Color.colorTextDark.opacity(0.5))
+                    .foregroundStyle(isSelected ? accent : Color.rdlMetin.opacity(0.5))
                     .padding(.horizontal, normalizeWidth(12))
                     // X60 (Reader 2026-11-08 · "Long/Short ile altındaki butonlar dengesiz"):
                     // şerit sola yapışık duruyordu (sağ kenarı üstündeki panelle hizasızdı)
