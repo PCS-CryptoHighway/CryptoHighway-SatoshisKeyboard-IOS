@@ -1,3 +1,10 @@
+## 2026-11-10 · iOS Item Terminal açılış perdesi — uyanış töreni kapıda başlar · dal `sk-x-itemterm` (sk 3581d767; ölçüm 099067d8 tabanında) · orkestra ba8dd763 · **push yok**
+
+- **Ölçüm (`XIT-OLCUM-550.md`):** perde 10,8–13,7 sn. Kapı = açılış videosu (4 sn); 6 veri isteği kapıyı tutmuyor; sunucu medyan 13 ms (kök değil). Kapıdan sonra kabuk ~2 sn'de kuruluyor, uyanış töreni (4,5 sn) ANCAK ondan sonra başlıyordu.
+- **Onarım (orkestra kararı 1):** tören kapı açılınca kendi penceresinde (ana pencerenin üstünde) başlar, kabuk altında kurulur; harfler geçen süreden (ana thread meşgulken sıraya girip patlamaz); `AwakeningGate` açılış başına bir kez, Terminal'deki host ikinci kez oynamaz. Video, tören süresi ve metin aynen.
+- **Önce → sonra (medyan, perde sonu):** soğuk 11,24 → 9,41 sn · sıcak 10,82 → 9,11 sn (5+5, her satırda yük; tablo notta). Tören başı: kapıdan 2,0 sn sonra → 0,3–0,5 sn sonra.
+- **Kanıt:** Debug **BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server` (52710750) **✅ 555 NÖBET, KIRMIZI YOK** (3581d767 üstüne rebase sonrası) · kareler + ekran kaydı `XIT-kare/` · ad taraması 0. Denenen ve geri alınan: kabuğu video sırasında ekran dışında kurmak (kazanç 0,27 sn, SwiftUI pencere dışında kurmuyor).
+
 ## 2026-11-10 · iOS X95-T4 — açık tema göçü T4 (ortak bileşenler) · dal `sk-t4` (sk 3581d767) · orkestra ba8dd763 · **push yok**
 
 - **Göç:** `Components/Common`, `NewComponents/Common`, `Components/MainTab` içinde 27 dosyada 59 yer T1 eşlemesiyle role döndü. Yeni rol `rdlCizgiCH` (Pro: `colorBorder` 2C2C2C; öteki temalar `rdlCizgi`).

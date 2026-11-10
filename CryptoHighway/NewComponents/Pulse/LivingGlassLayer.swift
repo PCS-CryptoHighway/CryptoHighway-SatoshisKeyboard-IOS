@@ -78,7 +78,12 @@ enum AwakeningGate {
 }
 
 struct AwakeningOverlay: View {
-    @State private var litCount = 0
+    /// Perde tamamen kalktığında (kapı penceresi kendini kaldırır). Varsayılan boş.
+    var bitti: () -> Void = {}
+    /// Tören saati — harf sayısı GEÇEN SÜREDEN hesaplanır (X-ITEM, 2026-11-10): tören artık
+    /// kapı açılınca başlıyor ve altında kabuk kuruluyor; ana thread bir an meşgul kalırsa
+    /// sıraya giren tek tek zamanlayıcılar sonra arka arkaya patlıyordu. Süre aynen.
+    @State private var baslangic: Date?
     @State private var curtain: Double = 1.0
     @State private var mantraOpacity: Double = 1.0
     @State private var finished = false
@@ -133,6 +138,8 @@ struct AwakeningOverlay: View {
                 // × ~14 tick/sn → render sunucusu DONUYOR (chamber'ın blur
                 // dersinin kuzeni). Glow BLOKA TEK shadow olarak iner; akkor
                 // vurgusu salt renkle (beyaz zaten baskın).
+                TimelineView(.periodic(from: .now, by: 1.0 / 30.0)) { ctx in
+                let litCount = yanan(ctx.date)
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(0..<lines.count, id: \.self) { li in
                         HStack(spacing: 0) {
@@ -156,6 +163,7 @@ struct AwakeningOverlay: View {
                 // cihazda da bedavaya akıcılık.
                 .padding(.horizontal, normalizeWidth(16))
                 .opacity(mantraOpacity)
+                }
 
                 // ATLAMA YÜZEYİ — jest DEĞİL DÜĞME (tap_jesti yasası: bir
                 // KUMANDA ise `Button` olmalı; basılı-durum, odak merdiveni ve
@@ -193,20 +201,26 @@ struct AwakeningOverlay: View {
         }
         #endif
 
-        let rm = UIAccessibility.isReduceMotionEnabled
-        // Harf yakma temposu RDL stagger sözlüğünden (K16-a: zamanlama eski).
-        let step = rm ? 0 : RDLMotion.stagger * 2
-        for i in 0..<mantra.count {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55 + Double(i) * step) {
-                litCount = i + 1
-            }
-        }
+        baslangic = Date()
+        let step = harfAdimi
         // Cümle tam yanıp bir nefes durduktan sonra perde kalkar.
         let dwell = 0.55 + Double(mantra.count) * step + 1.1
         DispatchQueue.main.asyncAfter(deadline: .now() + dwell) {
             guard !finished else { return }
             finish(skipped: false)
         }
+    }
+
+    /// Harf yakma temposu RDL stagger sözlüğünden (K16-a: zamanlama eski); RM'de hepsi birden.
+    private var harfAdimi: Double { UIAccessibility.isReduceMotionEnabled ? 0 : RDLMotion.stagger * 2 }
+
+    /// Geçen süreye göre yanan harf sayısı: ilk harf 0,55 sn'de, sonra her `harfAdimi`nda bir.
+    private func yanan(_ simdi: Date) -> Int {
+        guard let b = baslangic else { return 0 }
+        let t = simdi.timeIntervalSince(b) - 0.55
+        guard t >= 0 else { return 0 }
+        let adim = harfAdimi
+        return adim == 0 ? mantra.count : min(mantra.count, Int(t / adim) + 1)
     }
 
     private func finish(skipped: Bool) {
@@ -234,6 +248,7 @@ struct AwakeningOverlay: View {
         #endif
         DispatchQueue.main.asyncAfter(deadline: .now() + (skipped ? 0.3 : 0.95)) {
             finished = true
+            bitti()
         }
     }
 }

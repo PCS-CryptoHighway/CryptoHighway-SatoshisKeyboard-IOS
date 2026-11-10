@@ -520,6 +520,29 @@ final class AppCoordinator: Coordinator {
         checkAndNavigate()
     }
 
+    /// Uyanış töreninin kapı penceresi — ana pencerenin ÜSTÜNDE, kendi kökünde. Kabuk
+    /// altta kurulurken perde zaten çizilidir (yarım kabuk görünmez). Açılış başına bir kez
+    /// (`AwakeningGate`); `NewTerminalView`'daki `AwakeningHost` aynı bayrağa bakar, ikinci kez
+    /// oynamaz. `celebrationsOn` kapalıysa tören yok (eski davranış).
+    private var uyanisPenceresi: UIWindow?
+
+    private func uyanisiKapidaBaslat() {
+        guard uyanisPenceresi == nil, !AwakeningGate.hasAwakenedThisLaunch,
+              EffectsSettings.celebrationsOn, let sahne = window?.windowScene else { return }
+        AwakeningGate.hasAwakenedThisLaunch = true
+        let perde = UIWindow(windowScene: sahne)
+        perde.windowLevel = .normal + 1
+        perde.backgroundColor = .clear
+        let kok = UIHostingController(rootView: AwakeningOverlay(bitti: { [weak self] in
+            self?.uyanisPenceresi?.isHidden = true
+            self?.uyanisPenceresi = nil
+        }))
+        kok.view.backgroundColor = .clear
+        perde.rootViewController = kok
+        perde.isHidden = false
+        uyanisPenceresi = perde
+    }
+
     private func checkAndNavigate() {
         if isVideoFinished && isDataFetchFinished {
             startMainFlow()
@@ -756,6 +779,10 @@ final class AppCoordinator: Coordinator {
             return
         }
 
+        // Item Terminal perdesi (orkestra kararı 2026-11-10): uyanış töreni kapı açılınca başlar,
+        // kabuk perdenin ALTINDA kurulur. Ölçüldü: tören eskiden Terminal göründükten sonra
+        // başlıyordu (kapı → Terminal 2,1 sn bekleme + 4,5 sn tören). Tören, video ve süreler aynen.
+        if !uyanisAcik { uyanisiKapidaBaslat() }
         UIView.transition(
             with: window,
             duration: 0.35,
