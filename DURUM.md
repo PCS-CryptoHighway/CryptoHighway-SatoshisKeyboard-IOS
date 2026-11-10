@@ -1,3 +1,14 @@
+## 2026-11-10 · iOS X95-T4 — açık tema göçü T4 (ortak bileşenler) · dal `sk-t4` (sk 3581d767) · orkestra ba8dd763 · **push yok**
+
+- **Göç:** `Components/Common`, `NewComponents/Common`, `Components/MainTab` içinde 27 dosyada 59 yer T1 eşlemesiyle role döndü. Yeni rol `rdlCizgiCH` (Pro: `colorBorder` 2C2C2C; öteki temalar `rdlCizgi`).
+- **Dokunulmayan (bilerek):** `SideMenuView` (yalnız Classic çekmecesi, Classic hep Pro). Kimlik renkleri (tier, `brandBlue`, `readerInk`, `demirGri`). `colorBlack` ve `.black` gölgeler (orkestra: rol kararı ayrı). Değeri hiçbir role oturmayan yüzey renkleri: `aksiyonZemini`, `celikSoluk`, `brandTunes500`.
+- **Nöbet:** `tema_gocu` G5 T4 klasörlerini de kapsıyor, `SideMenuView` istisna; mutasyon 19/19. Temaya kör mandal 1.396 → 1.337. `kokler.tsv` yeniden üretildi.
+- **Kare** (`../T4-kare/`, 21 ekran; üç build: T1 öncesi 099067d8 · T4 öncesi 73d75787 · T4 sonrası):
+  - Default ve Pro: T4 önce/sonra 21 ekranın 20'si ≤ %0,5 fark; kalan biri canlı Terminal grafiği.
+  - Simple ve Focus: T1 etkisi büyük. Profile %46, abonelik %40, Wallet %29, Caravan %55, Settings %33; Gold fiyat düğmeleri, ayar anahtarları ve profil yüzeyleri artık paleti izliyor.
+  - T4 etkisi bu turda yalnız Friends'te görünüyor (%6, istek düğmesi). Ortak bileşenlerin çoğu (form alanları, OTP, şifre politikası) giriş ve ayar akışlarında; o ekranların karesi alınmadı.
+- **Kanıt:** Debug BUILD SUCCEEDED (3581d767 üstü) · pre-push `SK_SUNUCU_WORKTREE=Server` (52710750) ✅ 555 nöbet, kırmızı yok.
+
 ## 2026-11-10 · iOS X58 N2 — eşzamanlı istek cevabının kendi satırı (`.eszamanli`, Onay 271) · dal `sk-x58n2-547` (sk d619cd89) · Server eşi `sk-x58n2-547` a2c60f4d · orkestra ba8dd763 · **push yok**
 
 - `SKTrainHatasi.eszamanli`: 400 `INVALID_DECISION` + `details.neden` ESZAMANLI öteki çözümlerden ÖNCE (önceden `.gecersizKarar` → «Bu seçim bu tur için geçerli değil.»). Satır `sk.train.hata.ESZAMANLI` (ayna, Server Onay 271 baytı); karar reddi değil → soluk, sessiz. P04 · P17 · P18 ortak çözücüden geçer, `dersle` aynen bırakır.
