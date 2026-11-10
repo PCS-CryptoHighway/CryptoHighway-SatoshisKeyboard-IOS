@@ -53,15 +53,33 @@ ETH_SERIT = [0, -40.2, -88.5, -120.4, -95.1, -130.7, -160.2, -149.9, -170.0, -18
 SOL_SERIT = [0, 210.0, 180.5, None, None, 320.4, 410.2, 380.0, 455.1, 490.7, 520.3, 515.8, 560.4, 590.2, 610.0]
 
 
+# X115 (Y1-a′) — BTC satırı GERÇEK Server çıktısı (`sk_p18_gercek_btc.json`, kaynak notu içinde): şerit, oluşan nokta
+# ve ATR Server'ın `akis.bekleme` parçalarından, canlı Binance. Bütün zamanlar TEK farkla bu pencereye kaydırılır
+# (oluşan dakikanın penceresi → `W`); sayılar değişmez. ETH ve SOL `olusan: null` kalır: «—» anı (borsa deliği,
+# kapanıştan sonraki 5 sn, bütçe) aynı karede görünür.
+GERCEK_BTC = json.loads((BURASI / "sk_p18_gercek_btc.json").read_text(encoding="utf-8"))
+
+
+def gercek_btc(W: int) -> dict:
+    ol = GERCEK_BTC["olusan"]
+    fark = W - (ol["dakikaMs"] - ol["dakikaMs"] % WIN)
+    return {
+        "sembol": "BTCUSDT", "atr": GERCEK_BTC["atr"], "mumlar": [],
+        "serit": [{"dakikaMs": n["dakikaMs"] + fark, "birikimli": n["birikimli"]} for n in GERCEK_BTC["serit"]],
+        "olusan": {"dakikaMs": ol["dakikaMs"] + fark, "birikimli": ol["birikimli"]},
+        "hukumler": [],
+    }
+
+
 def izleme(W: int) -> list[dict]:
-    """Nöbet: son 60 dk (dört pencere) — sembol başına kapanan iki pencerenin şeridi + oluşan dakika."""
-    satirlar = []
-    for sym, atr, s in (("BTCUSDT", 412.75, BTC_SERIT), ("ETHUSDT", 21.4, ETH_SERIT), ("SOLUSDT", 1.92, SOL_SERIT)):
+    """Nöbet: son 60 dk (dört pencere) — BTC gerçek satır (şerit + oluşan), ETH/SOL kapanan pencerenin şeridi + `olusan` null."""
+    satirlar = [gercek_btc(W)]
+    for sym, atr, s in (("ETHUSDT", 21.4, ETH_SERIT), ("SOLUSDT", 1.92, SOL_SERIT)):
         satirlar.append({
             # 1m mumları ekran çizmez (grafik canlı mumu kendisi okur) → boş; fikstür küçük kalır.
             "sembol": sym, "atr": atr, "mumlar": [],
             "serit": serit(W - WIN, s),
-            "olusan": None,  # Server bugün null verir (kapanmış-mum okuyucusu; Y1 · X62)
+            "olusan": None,  # «—» anı: Server Y1-a'dan beri oluşan mumdan verir; null yalnız delik / 5 sn / bütçe
             "hukumler": [],
         })
     return satirlar

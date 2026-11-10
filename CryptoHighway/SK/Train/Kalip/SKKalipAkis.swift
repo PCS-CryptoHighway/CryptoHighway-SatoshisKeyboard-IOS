@@ -62,8 +62,8 @@ struct SKKalipAkis: SKKalipGorunumu {
                                 eksen: etkin.flatMap { SKP18Kapi.seritEkseni(W: $0.W, winMs: winMs) }, winMs: winMs,
                                 durum: etkin?.durum == .PENCERE ? AppLocale.t("sk.train.p18.doluyor", value: "FILLING") : nil)
                 if etkin == nil, seferAcik, let n = izlemeSatiri(s) {
-                    // Nöbetin oluşan dakikası: Server bugün `olusan` null verir (kapanmış-mum okuyucusu oluşan dakikayı
-                    // vermez; Y1 akış işçisi X62'ye bağlı) → «—», sessizce düşmez (`sk_p18_akis_guard` K).
+                    // Nöbetin oluşan dakikası: Server Y1-a'dan (fd2323ca) beri oluşan mumdan verir; `null` yalnız borsa
+                    // deliği, dakika kapanışından sonraki 5 sn ya da bütçe kapalıyken → «—», sessizce düşmez (`sk_p18_akis_guard` K).
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.buPencere", value: "This window"),
                                      deger: SKP18Sunum.olusanSozu(n.olusan, dil: AppLocale.paraDili)) { EmptyView() }
                 }

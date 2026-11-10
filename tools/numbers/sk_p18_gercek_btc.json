@@ -1,0 +1,259 @@
+{
+ "_not": "X115 (Y1-a′) — P18 nöbet satırı, GERÇEK Server çıktısı: Server c75346ae `kalip.kayit.ts` akis.bekleme ile aynı parçalar (fark + oluşan okuyucusu, canlı Binance), BTCUSDT. HTTP değil: P18 dersi `denetimli`, oyuncu seferi açılamaz. Üretici zamanları fikstür penceresine kaydırır; sayılar değişmez. Mumlar ve hükümler fikstür kuralıyla boş.",
+ "kaynak": {
+  "server": "c75346ae",
+  "yol": "kalip.kayit.ts akis.bekleme (aynı parçalar, BTCUSDT)",
+  "simdiMs": 1794291649436,
+  "iso": "2026-11-10T06:20:49.436Z",
+  "canli": "Binance (fark + oluşan okuyucusu)"
+ },
+ "sembol": "BTCUSDT",
+ "atr": 177.3143478601722,
+ "serit": [
+  {
+   "dakikaMs": 1794288000000,
+   "birikimli": 17.15158
+  },
+  {
+   "dakikaMs": 1794288060000,
+   "birikimli": 19.86126
+  },
+  {
+   "dakikaMs": 1794288120000,
+   "birikimli": 23.59727
+  },
+  {
+   "dakikaMs": 1794288180000,
+   "birikimli": 26.50705
+  },
+  {
+   "dakikaMs": 1794288240000,
+   "birikimli": 28.72005
+  },
+  {
+   "dakikaMs": 1794288300000,
+   "birikimli": 27.51616
+  },
+  {
+   "dakikaMs": 1794288360000,
+   "birikimli": 28.19088
+  },
+  {
+   "dakikaMs": 1794288420000,
+   "birikimli": 28.71825
+  },
+  {
+   "dakikaMs": 1794288480000,
+   "birikimli": 29.12725
+  },
+  {
+   "dakikaMs": 1794288540000,
+   "birikimli": 29.19578
+  },
+  {
+   "dakikaMs": 1794288600000,
+   "birikimli": -0.39515999999999973
+  },
+  {
+   "dakikaMs": 1794288660000,
+   "birikimli": -16.34154
+  },
+  {
+   "dakikaMs": 1794288720000,
+   "birikimli": -15.827729999999999
+  },
+  {
+   "dakikaMs": 1794288780000,
+   "birikimli": -16.055799999999998
+  },
+  {
+   "dakikaMs": 1794288840000,
+   "birikimli": -16.72544
+  },
+  {
+   "dakikaMs": 1794288900000,
+   "birikimli": -16.88333
+  },
+  {
+   "dakikaMs": 1794288960000,
+   "birikimli": -15.46873
+  },
+  {
+   "dakikaMs": 1794289020000,
+   "birikimli": -14.02978
+  },
+  {
+   "dakikaMs": 1794289080000,
+   "birikimli": -15.137720000000002
+  },
+  {
+   "dakikaMs": 1794289140000,
+   "birikimli": -15.557320000000002
+  },
+  {
+   "dakikaMs": 1794289200000,
+   "birikimli": -17.647430000000004
+  },
+  {
+   "dakikaMs": 1794289260000,
+   "birikimli": -18.340080000000004
+  },
+  {
+   "dakikaMs": 1794289320000,
+   "birikimli": -17.479930000000003
+  },
+  {
+   "dakikaMs": 1794289380000,
+   "birikimli": -20.09259
+  },
+  {
+   "dakikaMs": 1794289440000,
+   "birikimli": -19.2192
+  },
+  {
+   "dakikaMs": 1794289500000,
+   "birikimli": -2.16783
+  },
+  {
+   "dakikaMs": 1794289560000,
+   "birikimli": -1.5415699999999997
+  },
+  {
+   "dakikaMs": 1794289620000,
+   "birikimli": 0.57294
+  },
+  {
+   "dakikaMs": 1794289680000,
+   "birikimli": 1.0534299999999996
+  },
+  {
+   "dakikaMs": 1794289740000,
+   "birikimli": 0.4185399999999997
+  },
+  {
+   "dakikaMs": 1794289800000,
+   "birikimli": 3.6812699999999996
+  },
+  {
+   "dakikaMs": 1794289860000,
+   "birikimli": 3.1102399999999997
+  },
+  {
+   "dakikaMs": 1794289920000,
+   "birikimli": 0.44845999999999986
+  },
+  {
+   "dakikaMs": 1794289980000,
+   "birikimli": -1.3666099999999997
+  },
+  {
+   "dakikaMs": 1794290040000,
+   "birikimli": -2.732589999999999
+  },
+  {
+   "dakikaMs": 1794290100000,
+   "birikimli": -0.5791799999999996
+  },
+  {
+   "dakikaMs": 1794290160000,
+   "birikimli": -6.94533
+  },
+  {
+   "dakikaMs": 1794290220000,
+   "birikimli": -6.69012
+  },
+  {
+   "dakikaMs": 1794290280000,
+   "birikimli": -7.99103
+  },
+  {
+   "dakikaMs": 1794290340000,
+   "birikimli": -10.7627
+  },
+  {
+   "dakikaMs": 1794290400000,
+   "birikimli": -1.2210499999999997
+  },
+  {
+   "dakikaMs": 1794290460000,
+   "birikimli": -0.08976999999999946
+  },
+  {
+   "dakikaMs": 1794290520000,
+   "birikimli": 1.3024800000000007
+  },
+  {
+   "dakikaMs": 1794290580000,
+   "birikimli": 2.0083800000000007
+  },
+  {
+   "dakikaMs": 1794290640000,
+   "birikimli": 0.5783800000000006
+  },
+  {
+   "dakikaMs": 1794290700000,
+   "birikimli": -3.982299999999999
+  },
+  {
+   "dakikaMs": 1794290760000,
+   "birikimli": -4.73124
+  },
+  {
+   "dakikaMs": 1794290820000,
+   "birikimli": -4.37679
+  },
+  {
+   "dakikaMs": 1794290880000,
+   "birikimli": -3.2762399999999996
+  },
+  {
+   "dakikaMs": 1794290940000,
+   "birikimli": -1.7531499999999995
+  },
+  {
+   "dakikaMs": 1794291000000,
+   "birikimli": -1.2702299999999995
+  },
+  {
+   "dakikaMs": 1794291060000,
+   "birikimli": 0.68754
+  },
+  {
+   "dakikaMs": 1794291120000,
+   "birikimli": 5.759500000000001
+  },
+  {
+   "dakikaMs": 1794291180000,
+   "birikimli": 2.4851300000000016
+  },
+  {
+   "dakikaMs": 1794291240000,
+   "birikimli": 2.6223500000000017
+  },
+  {
+   "dakikaMs": 1794291300000,
+   "birikimli": 0.4562800000000031
+  },
+  {
+   "dakikaMs": 1794291360000,
+   "birikimli": 10.824310000000002
+  },
+  {
+   "dakikaMs": 1794291420000,
+   "birikimli": 13.161780000000002
+  },
+  {
+   "dakikaMs": 1794291480000,
+   "birikimli": 0.5839599999999994
+  },
+  {
+   "dakikaMs": 1794291540000,
+   "birikimli": -13.904090000000002
+  }
+ ],
+ "olusan": {
+  "dakikaMs": 1794291600000,
+  "birikimli": -26.91093
+ },
+ "mumSayisi": 60
+}
