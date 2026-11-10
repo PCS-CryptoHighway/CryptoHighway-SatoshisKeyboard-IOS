@@ -815,7 +815,7 @@ struct QuantumForgeView: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(.white.opacity(0.1))
+                    .fill(Color.rdlMetin.opacity(0.1))
 
                 RoundedRectangle(cornerRadius: 4)
                     .fill(
@@ -1134,7 +1134,7 @@ struct QuantumForgeView: View {
                             )
                         } else {
                             // Jenerik gri RDL dışıydı — token tabanlı disabled.
-                            Color.colorTextDark.opacity(0.15)
+                            Color.rdlMetin.opacity(0.15)
                         }
                     }
                 )

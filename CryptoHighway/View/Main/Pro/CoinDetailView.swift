@@ -103,7 +103,7 @@ struct CoinDetailView: View {
                                             Rectangle()
                                                 .frame(height: 1)
                                                 .foregroundStyle(
-                                                    .colorTextDark.opacity(0.1)
+                                                    Color.rdlMetin.opacity(0.1)
                                                 )
                                                 .padding(
                                                     .vertical,
@@ -182,7 +182,7 @@ struct CoinDetailView: View {
 
                 CustomButton(
                     title: AppLocale.t("page.trade.cta"),
-                    bgColor: .brand,
+                    bgColor: Color.rdlVurgu,
                     textColor: .colorBlack,
                     cornerRadius: 12
                 ) {
@@ -284,12 +284,12 @@ struct CoinDetailView: View {
                     HStack(spacing: normalizeWidth(4)) {
                         Text(AppLocale.t(isDescriptionExpanded ? "coin.desc.less" : "coin.desc.more"))
                             .font(.inter(normalize(10), weight: .regular))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(Color.rdlVurgu)
 
                         Image("CaretDown")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                             .frame(
                                 width: normalizeWidth(12),
                                 height: normalizeWidth(12)
@@ -323,7 +323,7 @@ struct CoinDetailView: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
         )
     }
 

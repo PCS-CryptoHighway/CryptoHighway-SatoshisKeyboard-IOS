@@ -71,7 +71,7 @@ struct ClashLobbyView: View {
             if vm.queue?.inQueue == true {
                 Text(AppLocale.t("clash.queue.searching"))
                     .font(.inter(normalize(12), weight: .semibold))
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
                 // ⚠ ÖLÇÜLEN SAYI, TAHMİN DEĞİL.
                 //
                 // 🔴 VE BU KURAL BİR SATIR AŞAĞIDA KIRILIYORDU (2026-09-14):
@@ -113,7 +113,7 @@ struct ClashLobbyView: View {
                         ? AppLocale.t("clash.queue.joining")
                         : AppLocale.t("clash.queue.join"),
                     bgColor: Color.rdlGirdi,
-                    textColor: .colorPrimary2,
+                    textColor: Color.rdlAmberCH,
                     action: { hapticFeedback(); vm.kuyrugaGir() }
                 )
                 .disabled(vm.yukleniyor)
@@ -155,7 +155,7 @@ struct ClashLobbyView: View {
                         if ClashSiraSende.goster(vm.macGorunumleri[m.id]) {
                             Text(AppLocale.t("clash.active.yourTurn"))
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.colorPrimary2)
+                                .foregroundStyle(Color.rdlAmberCH)
                         }
                     }
                     .padding(.horizontal, normalizeWidth(12))
@@ -211,7 +211,7 @@ struct ClashLobbyView: View {
                     Spacer()
                     Text(verbatim: "\(r.points)")
                         .font(.inter(normalize(12), weight: .semibold).monospacedDigit())
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                 }
                 .padding(.vertical, normalizeHeight(4))
             }
@@ -221,7 +221,7 @@ struct ClashLobbyView: View {
     private func hataSatiri(_ h: String) -> some View {
         Text(h)
             .font(.inter(normalize(11), weight: .medium))
-            .foregroundStyle(.colorError)
+            .foregroundStyle(Color.rdlZararCH)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

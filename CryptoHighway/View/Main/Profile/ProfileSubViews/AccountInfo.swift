@@ -676,7 +676,7 @@ struct AccountInfo: View {
                 // Hata metni SEBEBİ söyler; "bir hata oluştu" demez.
                 Text(hata)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(Color.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .fixedSize(horizontal: false, vertical: true)
             } else if dogrulamaGonderildi {
                 // ⚠ "Gönderildi" TESLİM KANITI DEĞİLDİR — bu deponun kayıtlı
@@ -693,7 +693,7 @@ struct AccountInfo: View {
             } label: {
                 HStack(spacing: normalizeWidth(6)) {
                     if dogrulamaGonderiliyor {
-                        ProgressView().scaleEffect(0.6).tint(Color.colorBackgroundDark)
+                        ProgressView().scaleEffect(0.6).tint(Color.rdlZemin)
                     }
                     Text(AppLocale.t(dogrulamaGonderildi
                                      ? "account.email.verification.resend"

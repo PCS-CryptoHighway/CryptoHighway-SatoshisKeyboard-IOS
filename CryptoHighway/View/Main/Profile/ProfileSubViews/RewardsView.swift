@@ -48,7 +48,7 @@ struct RewardsView: View {
                                            kampanyaSayisi: rewardVM.campaigns.count) {
                     case .yukleniyor:
                         ProgressView()
-                            .tint(.brand)
+                            .tint(Color.rdlVurgu)
                             .padding(.top, normalizeHeight(40))
                     case .hata(let error):
                         okunamadi(error)
@@ -59,7 +59,7 @@ struct RewardsView: View {
                         if let error = rewardVM.errorMessage {
                             Text(error)
                                 .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorError)
+                                .foregroundStyle(Color.rdlZararCH)
                                 .padding(.horizontal, normalizeWidth(16))
                         }
                     }
@@ -89,12 +89,12 @@ struct RewardsView: View {
         VStack(spacing: normalizeHeight(12)) {
             Text(error)
                 .font(.interOlcekli(normalize(14), relativeTo: .body, weight: .regular))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
                 .multilineTextAlignment(.center)
             Button(AppLocale.t("common.retry")) { rewardVM.fetchCampaigns() }
                 .buttonStyle(ScaleButtonStyle())
                 .font(.interOlcekli(normalize(14), relativeTo: .body, weight: .medium))
-                .foregroundStyle(.colorPrimary1)
+                .foregroundStyle(Color.rdlKazancCH)
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(40))

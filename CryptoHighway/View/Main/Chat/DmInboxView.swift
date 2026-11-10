@@ -94,7 +94,7 @@ struct DmInboxView: View {
                         .foregroundStyle(Color.inkOnGold)   // M1-E: kör turuncu dolgu (colorPrimary2) üstü kör mürekkep
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
-                        .background(Capsule().fill(Color.colorPrimary2))
+                        .background(Capsule().fill(Color.rdlAmberCH))
                         .skTekSatir()
                 }
             }

@@ -219,7 +219,7 @@ struct Trade: View {
         if storeItemsVM.isLoadingUserItemsFirstPage
             && storeItemsVM.userStoreItems.isEmpty
         {
-            ProgressView().tint(.colorPrimary2)
+            ProgressView().tint(Color.rdlAmberCH)
                 .padding(.top, normalizeHeight(24))
 
         } else if let err = storeItemsVM.userItemsError,
@@ -228,13 +228,13 @@ struct Trade: View {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreItemsFirstPage(forceRefresh: true)
                 }
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorPrimary1)
+                .foregroundStyle(Color.rdlKazancCH)
                 .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
@@ -277,7 +277,7 @@ struct Trade: View {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSolukAcik)
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserItems {
@@ -285,7 +285,7 @@ struct Trade: View {
                             storeItemsVM.loadMoreUserStoreItems()
                         }
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
+                        .foregroundStyle(Color.rdlKazancCH)
                         .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }
@@ -301,7 +301,7 @@ struct Trade: View {
         if storeItemsVM.isLoadingUserItemsBidsFirstPage
             && storeItemsVM.userStoreItemsBids.isEmpty
         {
-            ProgressView().tint(.colorPrimary2)
+            ProgressView().tint(Color.rdlAmberCH)
                 .padding(.top, normalizeHeight(24))
 
         } else if let err = storeItemsVM.userItemsBidsError,
@@ -310,7 +310,7 @@ struct Trade: View {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreItemsBidsFirstPage(
@@ -318,7 +318,7 @@ struct Trade: View {
                     )
                 }
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorPrimary1)
+                .foregroundStyle(Color.rdlKazancCH)
                 .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
@@ -369,7 +369,7 @@ struct Trade: View {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSolukAcik)
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserItemsBids {
@@ -377,7 +377,7 @@ struct Trade: View {
                             storeItemsVM.loadMoreUserStoreItemsBids()
                         }
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
+                        .foregroundStyle(Color.rdlKazancCH)
                         .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }
@@ -393,7 +393,7 @@ struct Trade: View {
         if storeItemsVM.isLoadingUserStoreBidsFirstPage
             && storeItemsVM.userStoreBids.isEmpty
         {
-            ProgressView().tint(.colorPrimary2)
+            ProgressView().tint(Color.rdlAmberCH)
                 .padding(.top, normalizeHeight(24))
 
         } else if let err = storeItemsVM.userStoreBidsError,
@@ -402,13 +402,13 @@ struct Trade: View {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreBidsFirstPage(forceRefresh: true)
                 }
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorPrimary1)
+                .foregroundStyle(Color.rdlKazancCH)
                 .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
@@ -456,7 +456,7 @@ struct Trade: View {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSolukAcik)
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserStoreBids {
@@ -464,7 +464,7 @@ struct Trade: View {
                             storeItemsVM.loadMoreUserStoreBids()
                         }
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
+                        .foregroundStyle(Color.rdlKazancCH)
                         .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }

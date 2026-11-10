@@ -85,7 +85,7 @@ struct CoinStatsCard: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
         )
     }
 
@@ -93,7 +93,7 @@ struct CoinStatsCard: View {
 
     @ViewBuilder
     private func changeItem(label: String, value: Double) -> some View {
-        let color: Color = value >= 0 ? .colorPrimary1 : .colorError
+        let color: Color = value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
@@ -107,7 +107,7 @@ struct CoinStatsCard: View {
 
     @ViewBuilder
     private func ratioBar(ratio: Double, isBuy: Bool) -> some View {
-        let color: Color = isBuy ? .colorPrimary1 : .colorError
+        let color: Color = isBuy ? Color.rdlKazancCH : Color.rdlZararCH
         let pct = ratio * 100
         let filled = normalizeWidth(50) * CGFloat(ratio)
         let label = SKSayi.sayi(pct, hane: 1, dil: AppLocale.paraDili) + "% " + (isBuy ? "Buy" : "Sell")
@@ -136,7 +136,7 @@ struct CoinStatsCard: View {
     }
 
     private func changeColor(_ value: Double) -> Color {
-        value >= 0 ? .colorPrimary1 : .colorError
+        value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH
     }
 
     /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).

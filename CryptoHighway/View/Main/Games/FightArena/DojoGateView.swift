@@ -215,7 +215,7 @@ struct DojoGateView: View {
                 // Numara plakası — DI merdiven dili.
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(kata.locked ? Color.colorTextDark.opacity(0.05) : stance.accent.opacity(0.1))
+                        .fill(kata.locked ? Color.rdlMetin.opacity(0.05) : stance.accent.opacity(0.1))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(8))
                                 .strokeBorder(
@@ -358,7 +358,7 @@ struct DojoGateView: View {
                         .padding(.vertical, normalizeHeight(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(Color.colorTextDark.opacity(0.04))
+                                .fill(Color.rdlMetin.opacity(0.04))
                         )
                     }
                 }

@@ -118,7 +118,7 @@ struct HistoryView: View {
                         .padding(.vertical, normalizeHeight(2))
                         .overlay(
                             Capsule()
-                                .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                                .strokeBorder(Color.rdlMetin.opacity(0.18), lineWidth: 0.5)
                         )
                         .skTekSatir()
                 }
@@ -198,7 +198,7 @@ struct HistoryView: View {
                                             )
                                         )
                                         .foregroundStyle(
-                                            .colorTextDark
+                                            Color.rdlMetin
                                         )
                                     Spacer()
                                 }

@@ -63,12 +63,12 @@ struct WorldChatYazmaSeridi: View {
             if let hata = vm.gonderimHatasi {
                 Text(hata)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
             }
 
             HStack(spacing: normalizeWidth(8)) {
@@ -93,7 +93,7 @@ struct WorldChatYazmaSeridi: View {
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(
                             vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? Color.rdlSolukIkincil : .colorPrimary2
+                                ? Color.rdlSolukIkincil : Color.rdlAmberCH
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -125,7 +125,7 @@ struct WorldChatModerasyonSayfasi: View {
             CustomButton(
                 title: AppLocale.t("chat.action.report"),
                 bgColor: Color.rdlGirdi,
-                textColor: .colorPrimary2,
+                textColor: Color.rdlAmberCH,
                 action: {
                     vm.raporla(messageId: mesaj.id, reason: AppLocale.t("chat.report.reason"))
                     kapat()

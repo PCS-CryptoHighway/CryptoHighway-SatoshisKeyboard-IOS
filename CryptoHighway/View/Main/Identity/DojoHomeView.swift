@@ -326,7 +326,7 @@ struct DojoHomeView: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     Rectangle()
-                        .fill(aktif ? set.accent : Color.colorTextMutedDark2.opacity(0.25))
+                        .fill(aktif ? set.accent : Color.rdlSolukIkincil.opacity(0.25))
                         .frame(width: normalize(2), height: normalizeHeight(22))
 
                     Text(verbatim: set.title)

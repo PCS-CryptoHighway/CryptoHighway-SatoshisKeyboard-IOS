@@ -27,7 +27,7 @@ struct SubscriptionStatus: View {
 
                     if subscriptionVM.isLoading {
                         ProgressView()
-                            .tint(.brand)
+                            .tint(Color.rdlVurgu)
                             .padding(.top, normalizeHeight(40))
                     } else if let sub = subscriptionVM.subscription, sub.isActive {
                         activeSubscriptionCard(sub)
@@ -40,7 +40,7 @@ struct SubscriptionStatus: View {
                     if let error = subscriptionVM.errorMessage {
                         Text(error)
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorError)
+                            .foregroundStyle(Color.rdlZararCH)
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
@@ -73,13 +73,13 @@ struct SubscriptionStatus: View {
 
                     Text(isEarlyAdopter ? AppLocale.t("subs.activeEarly") : AppLocale.t("subs.active"))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                 }
 
                 Spacer()
             }
 
-            Divider().background(.colorTextDark.opacity(0.1))
+            Divider().background(Color.rdlMetin.opacity(0.1))
 
             // Patron aidiyeti + SÜRE — worn Order kuşanılmışsa gerçek-veri tenure defteri.
             if let order = wornOrder {
@@ -166,7 +166,7 @@ struct SubscriptionStatus: View {
                          ? AppLocale.t("subs.autoRenew.on")
                          : AppLocale.t("subs.autoRenew.off"))
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(sub.isAutoRenewing ? .brand : Color.rdlMetin.opacity(0.5))
+                        .foregroundStyle(sub.isAutoRenewing ? Color.rdlVurgu : Color.rdlMetin.opacity(0.5))
                 }
 
                 // A · SONUÇLU — abonelik yönetimi (iptal/restore) kapısı.
@@ -185,7 +185,7 @@ struct SubscriptionStatus: View {
                     .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.brand.opacity(0.15))
+                            .fill(Color.rdlVurgu.opacity(0.15))
                     )
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · aboneliği yönet — ikincil satır
@@ -194,10 +194,10 @@ struct SubscriptionStatus: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.brand.opacity(0.2), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.2), lineWidth: 1)
                 )
         )
     }
@@ -508,10 +508,10 @@ struct SubscriptionStatus: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                 )
         )
     }

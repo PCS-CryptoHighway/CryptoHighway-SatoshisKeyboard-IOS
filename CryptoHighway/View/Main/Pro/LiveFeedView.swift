@@ -30,7 +30,7 @@ struct LiveFeedView: View {
 
     @ViewBuilder
     private func tradeRow(_ trade: AggTrade) -> some View {
-        let color: Color = trade.isBuy ? .colorPrimary1 : .colorError
+        let color: Color = trade.isBuy ? Color.rdlKazancCH : Color.rdlZararCH
         let label = trade.isBuy ? "B" : "S"
         let elapsed = elapsedString(since: trade.time)
 

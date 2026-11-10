@@ -17,6 +17,10 @@ G3 · MANDAL: dosya başına temaya kör renk satırı tabanı AŞAMAZ; tabanda
      olmayan dosya 0 taşır. Taban `tools/numbers/tema_kor_taban.tsv`
      (`--yaz` ile yeniden üretilir; yalnız düşüşte yazılır).
 G4 · VAKUM: kaynak, taban ya da iki çapa dosyası yoksa KIRMIZI.
+G5 · T1 (View/Main) göçü geri dönmez: oradaki dosyalarda CH asset'i
+     (`brand`, `colorTextDark`, `colorTextMutedDark(2)`, `colorBackgroundDark`,
+     `colorTabBar`, `colorError`, `colorPrimary1/2`) yalnız `etkinTema` dalında
+     durabilir; yerleri `rdl*` / `rdl*CH` rolleri. Dosya sayısı 0 ise VAKUM.
 
 Tanım dosyaları (Color.swift, SKTema.swift, TemaYonetici.swift) sayılmaz:
 renk orada doğar. Yorum satırı ve `weight: .black` sayılmaz.
@@ -108,6 +112,20 @@ def main() -> int:
     artis = [(f, taban.get(f, 0), n) for f, n in guncel.items() if n > taban.get(f, 0)]
     for f, a, b in sorted(artis)[:12]:
         hata.append(f"G3 {f}: temaya kör renk {a} → {b} — rdl* rolü kullan")
+    T1 = KAYNAK / "View/Main"
+    t1_dosya = list(T1.rglob("*.swift"))
+    if not t1_dosya:
+        print("🔴 G4 · VAKUM — View/Main boş; T1 göçü ölçülemez.")
+        return 1
+    t1_rx = re.compile(r"(?<![\w.])(?:Color)?\.(brand|colorTextDark|colorTextMutedDark2?|colorBackgroundDark|"
+                       r"colorTabBar|colorError|colorPrimary[12])\b")
+    for d in t1_dosya:
+        for no, satir in enumerate(yorumsuz(d.read_text(encoding="utf-8")).split("\n"), 1):
+            if "etkinTema" in satir:
+                continue
+            m = t1_rx.search(satir)
+            if m:
+                hata.append(f"G5 {d.relative_to(KOK)}:{no} `.{m.group(1)}` — T1'de rol kullan (rdl* / rdl*CH)")
     if hata:
         for h in hata:
             print(f"  🔴 {h}")
@@ -115,7 +133,7 @@ def main() -> int:
         return 1
     dus = sum(1 for f, n in taban.items() if guncel.get(f, 0) < n)
     print(f"✅ TEMA GÖÇÜ TUTUYOR — varsayılan Default · itilen ekran zemini var · temaya kör "
-          f"{sum(guncel.values())} satır / {len(guncel)} dosya ≤ taban {sum(taban.values())}"
+          f"{sum(guncel.values())} satır / {len(guncel)} dosya ≤ taban {sum(taban.values())} · T1 View/Main asset 0"
           + (f" · {dus} dosyada düştü (`--yaz` ile kilitle)" if dus else ""))
     return 0
 

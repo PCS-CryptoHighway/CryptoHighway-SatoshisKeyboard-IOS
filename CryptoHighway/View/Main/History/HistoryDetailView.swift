@@ -71,7 +71,7 @@ struct HistoryDetailView: View {
                         .padding(.vertical, normalizeHeight(2))
                         .overlay(
                             Capsule()
-                                .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                                .strokeBorder(Color.rdlMetin.opacity(0.18), lineWidth: 0.5)
                         )
                         .skTekSatir()
                 }
@@ -104,25 +104,25 @@ struct HistoryDetailView: View {
                 Spacer()
 
                 Label("Received", systemImage: "checkmark.circle")
-                    .foregroundStyle(Color.colorPrimary1)
+                    .foregroundStyle(Color.rdlKazancCH)
                     .font(.inter(normalize(13), weight: .medium))
                     .padding(.vertical, normalizeHeight(6))
                     .padding(.horizontal, normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(Color.colorPrimary1.opacity(0.1))
+                            .foregroundStyle(Color.rdlKazancCH.opacity(0.1))
                     )
 
                 VStack(spacing: normalizeHeight(24)) {
                     DetailRow(
                         title: "Paid",
                         value: "-\(HistoryPara.tutar(params.totalAmount, dolarli: HistoryPara.dolarli(params.quoteName, params.baseName)))",
-                        valueColor: .colorError
+                        valueColor: Color.rdlZararCH
                     )
                     DetailRow(
                         title: "Received",
                         value: params.quantity,
-                        valueColor: .colorPrimary1
+                        valueColor: Color.rdlKazancCH
                     )
                     DetailRow(
                         title: AppLocale.t("history.detail.rate"),
@@ -133,7 +133,7 @@ struct HistoryDetailView: View {
                     DetailRow(
                         title: "Status",
                         value: "Success",
-                        valueColor: .colorPrimary1
+                        valueColor: Color.rdlKazancCH
                     )
                     DetailRow(
                         title: AppLocale.t("history.dateCreated"),

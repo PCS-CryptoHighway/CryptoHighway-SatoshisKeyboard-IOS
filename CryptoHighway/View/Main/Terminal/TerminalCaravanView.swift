@@ -264,7 +264,7 @@ struct TerminalCaravanView: View {
                         if let h = tezgahHatasi, !sheetType.silmeMi {
                             Text(h)
                                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-                                .foregroundStyle(.colorError)
+                                .foregroundStyle(Color.rdlZararCH)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity)
@@ -279,7 +279,7 @@ struct TerminalCaravanView: View {
             // tek-akış Terminal'de butonu HİÇ render etmiyordu (legacy rota
             // ölüydü) → dükkan açma girişi kayıptı.
             if !showSearch {
-                FloatingPlusButton(color: .brand) {
+                FloatingPlusButton(color: Color.rdlVurgu) {
                     HapticManager.fire(.tap)
                     activeSheet = .inventory
                 }
@@ -600,7 +600,7 @@ private struct CaravanThresholdHeader: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "shippingbox.fill")
                     .font(.system(size: normalize(16), weight: .bold))
-                    .foregroundStyle(worn?.accent ?? Color.brand)
+                    .foregroundStyle(worn?.accent ?? Color.rdlVurgu)
                 Text(AppLocale.t("caravan.zone.title"))
                     .font(.inter(normalize(20), weight: .bold))
                 Spacer(minLength: 0)
@@ -611,7 +611,7 @@ private struct CaravanThresholdHeader: View {
             // X60: köken cümlesi başlığın ALTINDA — yanında 20 pt başlıkla yarışıp iki satıra sıkışıyordu
             // (kare once/L-en-terminal-magaza). Metin, rol ve renk aynı.
             Text(AppLocale.t("caravan.zone.originLine"))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.mantra)
                 .foregroundStyle(Color.rdlMetin)
             if let worn {
@@ -682,11 +682,11 @@ private struct CaravanLedgerLine: View {
                 // Veri yok/eşik altı → mevcut nötr provision cümlesi (uydurma yok).
                 (
                     Text(AppLocale.t("caravan.house.provision.prefix"))
-                        .foregroundColor(.colorTextMutedDark2)
+                        .foregroundColor(Color.rdlSolukIkincil)
                     + Text(worn.title)
                         .foregroundColor(worn.accent)
                     + Text(AppLocale.t("caravan.house.provision.suffix"))
-                        .foregroundColor(.colorTextMutedDark2)
+                        .foregroundColor(Color.rdlSolukIkincil)
                 )
                 .font(.inter(normalize(10), weight: .medium))
                 .lineLimit(2)
@@ -703,7 +703,7 @@ private struct CaravanLedgerLine: View {
             // Birincil tanıma — unvan + gerçek zirve (+ varsa gün sayısı).
             (
                 Text(AppLocale.t("caravan.house.ledger.prefix"))
-                    .foregroundColor(.colorTextMutedDark2)
+                    .foregroundColor(Color.rdlSolukIkincil)
                 + Text(worn.title)
                     .foregroundColor(worn.accent)
                 + Text(AppLocale.t("caravan.house.ledger.hand", peakStr))
@@ -713,7 +713,7 @@ private struct CaravanLedgerLine: View {
                           ? AppLocale.t("caravan.house.ledger.daysOne")
                           : AppLocale.t("caravan.house.ledger.daysMany", chainStreak))
                        : ".")
-                    .foregroundColor(.colorTextMutedDark2)
+                    .foregroundColor(Color.rdlSolukIkincil)
             )
             .font(.inter(normalize(10), weight: .medium))
             .lineLimit(2)
@@ -724,11 +724,11 @@ private struct CaravanLedgerLine: View {
                     from: NSNumber(value: climb), number: .decimal)
                 (
                     Text(AppLocale.t("caravan.ledger.notes.prefix"))
-                        .foregroundColor(.colorTextMutedDark2)
+                        .foregroundColor(Color.rdlSolukIkincil)
                     + Text("+\(climbStr)")
                         .foregroundColor(worn.accent)
                     + Text(AppLocale.t("caravan.ledger.notes.suffix"))
-                        .foregroundColor(.colorTextMutedDark2)
+                        .foregroundColor(Color.rdlSolukIkincil)
                 )
                 .font(.inter(normalize(9), weight: .semibold))
                 .lineLimit(1)

@@ -76,7 +76,7 @@ struct Notifications: View {
                                         cornerRadius: normalize(12)
                                     )
                                     .foregroundStyle(
-                                        .colorTextDark.opacity(0.05)
+                                        Color.rdlMetin.opacity(0.05)
                                     )
                                 )
                         }
@@ -99,7 +99,7 @@ struct Notifications: View {
                                         cornerRadius: normalize(12)
                                     )
                                     .foregroundStyle(
-                                        Color.colorError.opacity(0.1)
+                                        Color.rdlZararCH.opacity(0.1)
                                     )
                                 )
                         }
@@ -134,7 +134,7 @@ struct Notifications: View {
                                         )
                                         .foregroundStyle(
                                             selectedTab == type
-                                                ? .brand
+                                                ? Color.rdlVurgu
                                                 : Color.rdlMetin.opacity(0.6)
                                         )
                                         .padding(
@@ -151,7 +151,7 @@ struct Notifications: View {
                                             )
                                             .foregroundStyle(
                                                 selectedTab == type
-                                                    ? .brand
+                                                    ? Color.rdlVurgu
                                                         .opacity(
                                                             0.2
                                                         )
@@ -176,7 +176,7 @@ struct Notifications: View {
                 }  // end if notifications not empty
 
                 if userVM.isNotificationsLoading {
-                    ProgressView().tint(.colorPrimary2)
+                    ProgressView().tint(Color.rdlAmberCH)
                         .padding(.top, normalizeHeight(12))
                 } else if userVM.notificationsErrorMessage != nil {
                     // 🔴 YALANCI BOŞ DURUM KAPANDI (2026-08-17). Çekim
@@ -189,7 +189,7 @@ struct Notifications: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .resizable()
                             .scaledToFit()
-                            .foregroundStyle(.colorError)
+                            .foregroundStyle(Color.rdlZararCH)
                             .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         Text(AppLocale.t("notif.list.loadFail"))
                             .font(.inter(normalize(14), weight: .semibold))
@@ -296,7 +296,7 @@ struct Notifications: View {
             Image("notification-fill")
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(.brand)
+                .foregroundStyle(Color.rdlVurgu)
                 .frame(
                     width: normalizeWidth(40),
                     height: normalizeWidth(40)
@@ -304,7 +304,7 @@ struct Notifications: View {
                 .padding(normalize(12))
                 .background(
                     Circle()
-                        .foregroundStyle(.brand.opacity(0.2))
+                        .foregroundStyle(Color.rdlVurgu.opacity(0.2))
                 )
 
             Text(AppLocale.t("notif.list.empty.title"))
@@ -328,10 +328,10 @@ struct Notifications: View {
                     Text(AppLocale.t("notifications.preferences"))
                 }
                 .font(.inter(normalize(12), weight: .bold))
-                .foregroundStyle(.brand)
+                .foregroundStyle(Color.rdlVurgu)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
-                .brandChipBackground(accent: .brand)
+                .brandChipBackground(accent: Color.rdlVurgu)
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             .padding(.top, normalizeHeight(8))

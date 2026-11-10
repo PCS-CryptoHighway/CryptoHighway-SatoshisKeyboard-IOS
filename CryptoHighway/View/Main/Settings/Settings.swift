@@ -170,14 +170,14 @@ extension Settings {
                     HStack {
                         Image(systemName: sfxEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(sfxEnabled ? .brand : Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(sfxEnabled ? Color.rdlVurgu : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $sfxEnabled) {
                             Text(AppLocale.t("settings.soundEffects"))
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                         }
-                        .tint(.brand)
+                        .tint(Color.rdlVurgu)
                         // Canlı teyit — SFX açılınca kendini duyurur (feeling).
                         .onChange(of: sfxEnabled) { _, on in
                             if on { SFXManager.shared.playEnhanced(.success, haptic: .light) }
@@ -187,14 +187,14 @@ extension Settings {
                     HStack {
                         Image(systemName: hapticEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(hapticEnabled ? .brand : Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(hapticEnabled ? Color.rdlVurgu : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $hapticEnabled) {
                             Text(AppLocale.t("settings.haptics"))
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                         }
-                        .tint(.brand)
+                        .tint(Color.rdlVurgu)
                         // Parmakta canlı teyit — haptik açılınca hissedilir.
                         .onChange(of: hapticEnabled) { _, on in
                             if on { SFXManager.shared.haptic(.successPop) }
@@ -204,14 +204,14 @@ extension Settings {
                     HStack {
                         Image(systemName: ambienceEnabled ? "speaker.wave.3.fill" : "speaker.wave.3")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(ambienceEnabled ? .brand : Color.rdlMetin.opacity(0.4))
+                            .foregroundStyle(ambienceEnabled ? Color.rdlVurgu : Color.rdlMetin.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $ambienceEnabled) {
                             Text("Ambience")
                                 .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)
                         }
-                        .tint(.brand)
+                        .tint(Color.rdlVurgu)
                         .onChange(of: ambienceEnabled) { _, on in
                             AmbienceManager.shared.setEnabled(on, currentTrack: .menu)
                         }

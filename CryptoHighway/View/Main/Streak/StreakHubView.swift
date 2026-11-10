@@ -684,7 +684,7 @@ struct StreakHubView: View {
             .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
-                    .fill(.white.opacity(0.04))
+                    .fill(Color.rdlMetin.opacity(0.04))
             )
             .accessibilityElement(children: .combine)
             .accessibilityLabel(

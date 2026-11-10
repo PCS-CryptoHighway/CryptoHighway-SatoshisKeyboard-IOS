@@ -95,9 +95,9 @@ struct MaintenanceView: View {
                     CustomButton(
                         title: AppLocale.t("common.tryAgain"),
                         bgColor: isRetrying
-                            ? .brand.opacity(0.1) : .brandTunes500,
+                            ? Color.rdlVurgu.opacity(0.1) : .brandTunes500,
                         textColor: isRetrying
-                            ? .colorTextDark.opacity(0.4) : .brandTunes950
+                            ? Color.rdlMetin.opacity(0.4) : .brandTunes950
                     ) {
                         guard !isRetrying, let onRetry else { return }
                         isRetrying = true

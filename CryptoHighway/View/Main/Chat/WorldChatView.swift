@@ -53,7 +53,7 @@ struct WorldChatView: View {
                 // ⚠ MODERASYON NOTU HER ZAMAN GÖRÜNÜR — görünmeyen koruma yok.
                 Text(AppLocale.t("chat.moderation.note"))
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(12))

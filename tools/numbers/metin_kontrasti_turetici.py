@@ -64,6 +64,7 @@ ROL_PALET_ALANI = {
     "rdlSolukIkincil": "soluk", "brandMuted": "soluk", "brandCyan": "vurgu",
     "rdlVurgu": "vurgu", "rdlAmber": "amber", "brandAmber": "amber",
     "rdlAltinMetin": "amber",  # açık temada; koyu temada brandGold (aşağıda)
+    "rdlKazancCH": "kazanc", "rdlZararCH": "zarar", "rdlAmberCH": "amber", "rdlSolukAcik": "soluk",  # T1
 }
 
 

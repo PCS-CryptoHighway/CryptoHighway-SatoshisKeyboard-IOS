@@ -633,6 +633,34 @@ extension Color {
         TemaYonetici.ortak.etkinTema == .pro ? textBright
                                         : Color(hex: TemaYonetici.palet.metin)
     }
+
+    // ═══ T1 · CH TONLU DÖRT ROL (X95 T1, 2026-11-10) ═════════════════════
+    // `View/Main`teki CH ekranları kazancı, kaybı, uyarıyı ve açık soluğu
+    // asset kataloğundan okuyordu: `colorPrimary1` 32D77E · `colorError`
+    // FF3B30 · `colorPrimary2` F7A600 · `colorTextMutedDark` BEBEBE. Pro
+    // paletinin karşılıkları (10B981 · EF4444 · F59E0B · 94A3B8) değer
+    // tutmuyor; yaklaşık eşleme yapılmaz (yukarıdaki kural). Desen aynı:
+    // Pro dalı bugünkü asset'i okur (bayt bayt), öteki temalar paletten.
+    /// Kazanç, CH tonu (PnL artı, onay). Pro'da 32D77E.
+    static var rdlKazancCH: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorPrimary1
+                                        : Color(hex: TemaYonetici.palet.kazanc)
+    }
+    /// Kayıp ve hata, CH tonu (PnL eksi, hata satırı). Pro'da FF3B30.
+    static var rdlZararCH: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorError
+                                        : Color(hex: TemaYonetici.palet.zarar)
+    }
+    /// Uyarı ve ikinci vurgu, CH tonu (amber). Pro'da F7A600.
+    static var rdlAmberCH: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorPrimary2
+                                        : Color(hex: TemaYonetici.palet.amber)
+    }
+    /// Soluğun açık kademesi (CH ikincil etiket). Pro'da BEBEBE.
+    static var rdlSolukAcik: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorTextMutedDark
+                                        : Color(hex: TemaYonetici.palet.soluk)
+    }
 }
 
 

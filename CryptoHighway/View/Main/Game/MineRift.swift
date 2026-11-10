@@ -39,7 +39,7 @@ struct MineRift: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark
+            Color.rdlZemin
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {

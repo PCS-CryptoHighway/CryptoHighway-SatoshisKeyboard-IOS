@@ -234,10 +234,10 @@ struct StreakTutorialSheet: View {
             // X60: kart köşesi belirteçten (RDLOlcu.kartKosesi, ölçeksiz) — Streak kartlarıyla (authenticCard) aynı.
             .background(
                 RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
-                    .fill(Color.white.opacity(0.02))
+                    .fill(Color.rdlMetin.opacity(0.02))
                     .overlay(
                         RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)
-                            .strokeBorder(.colorTextDark.opacity(0.08), lineWidth: 0.5)
+                            .strokeBorder(Color.rdlMetin.opacity(0.08), lineWidth: 0.5)
                     )
             )
         }

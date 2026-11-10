@@ -52,7 +52,7 @@ struct CryptoHighwayHome: View {
                     
                     VStack {
                         
-                        PageTitle(title: "HighwayStores", colors: [.colorTextDark])
+                        PageTitle(title: "HighwayStores", colors: [Color.rdlMetin])
                             .padding(.top, normalizeHeight(12))
                           
                         HStack{
@@ -110,7 +110,7 @@ struct CryptoHighwayHome: View {
                     Spacer()
                 }
                 
-                FloatingPlusButton(color: .colorPrimary2) {
+                FloatingPlusButton(color: Color.rdlAmberCH) {
                     //MARK: Plus Action
                 }
                 .padding()

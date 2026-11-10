@@ -68,18 +68,18 @@ struct MyOrdersView: View {
     @ViewBuilder
     private var content: some View {
         if vm.isLoading && vm.orders.isEmpty {
-            ProgressView().tint(.colorPrimary2).padding(.top, normalizeHeight(24))
+            ProgressView().tint(Color.rdlAmberCH).padding(.top, normalizeHeight(24))
 
         } else if let err = vm.errorMessage, vm.orders.isEmpty {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) { vm.load(force: true) }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil
                     .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.rdlKazancCH)
             }
             .padding(.top, normalizeHeight(24))
 

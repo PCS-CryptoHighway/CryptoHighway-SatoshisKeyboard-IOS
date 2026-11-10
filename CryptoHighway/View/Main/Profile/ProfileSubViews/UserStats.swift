@@ -45,14 +45,14 @@ struct UserStats: View {
 
                     if statsVM.isLoading {
                         ProgressView()
-                            .tint(.brand)
+                            .tint(Color.rdlVurgu)
                             .padding(.top, normalizeHeight(40))
                     } else if let stats = statsVM.statistics {
                         statsContent(stats)
                     } else if let error = statsVM.errorMessage {
                         Text(error)
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorError)
+                            .foregroundStyle(Color.rdlZararCH)
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
@@ -86,7 +86,7 @@ struct UserStats: View {
                             .padding(.vertical, normalizeHeight(8))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
-                                    .fill(isSelected ? Color.brand : Color.colorTextDark.opacity(0.05))
+                                    .fill(isSelected ? Color.rdlVurgu : Color.rdlMetin.opacity(0.05))
                             )
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

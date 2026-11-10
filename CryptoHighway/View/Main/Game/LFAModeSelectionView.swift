@@ -71,7 +71,7 @@ struct LFAModeSelectionView: View {
                             .padding(.vertical, normalizeHeight(16))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color.white.opacity(0.06))
+                                    .fill(Color.rdlMetin.opacity(0.06))
                                     .overlay(
                                         RoundedRectangle(cornerRadius: normalize(12))
                                             .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)

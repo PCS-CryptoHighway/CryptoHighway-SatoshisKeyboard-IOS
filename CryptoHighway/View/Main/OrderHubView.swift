@@ -659,7 +659,7 @@ struct OrderHubView: View {
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))
             .background(
-                Capsule().fill((salutes.remaining > 0 ? accent : Color.colorTextMutedDark2).opacity(0.12))
+                Capsule().fill((salutes.remaining > 0 ? accent : Color.rdlSolukIkincil).opacity(0.12))
             )
         }
     }

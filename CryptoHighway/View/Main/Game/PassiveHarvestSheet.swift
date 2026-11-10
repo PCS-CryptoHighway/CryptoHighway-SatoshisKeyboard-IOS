@@ -73,7 +73,7 @@ struct PassiveHarvestSheet: View {
                                 .foregroundStyle(Color.rdlMetin)
                         }
 
-                        Divider().background(.colorTextDark.opacity(0.1))
+                        Divider().background(Color.rdlMetin.opacity(0.1))
 
                         HStack {
                             Text(AppLocale.t("harvest.passive.p1xEarned"))
@@ -88,7 +88,7 @@ struct PassiveHarvestSheet: View {
                     .padding(normalizeWidth(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.white.opacity(0.05))
+                            .fill(Color.rdlMetin.opacity(0.05))
                     )
                     .padding(.horizontal, normalizeWidth(24))
 
@@ -146,7 +146,7 @@ struct PassiveHarvestSheet: View {
             if let error = tycoonVM.errorMessage {
                 Text(error)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .padding(.horizontal, normalizeWidth(32))
             }
 

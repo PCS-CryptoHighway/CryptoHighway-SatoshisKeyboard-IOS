@@ -75,7 +75,7 @@ struct Friends: View {
                     ? AppLocale.t("friends.add.sending")
                     : AppLocale.t("friends.add.cta"),
                 bgColor: Color.rdlGirdi,
-                textColor: .colorPrimary2,
+                textColor: Color.rdlAmberCH,
                 action: { gonder() }
             )
             .disabled(friendsVM.isSendingRequest)
@@ -87,11 +87,11 @@ struct Friends: View {
             if let hata = friendsVM.sendRequestError {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
             } else if friendsVM.sendRequestSuccess {
                 Text(AppLocale.t("friends.add.sent"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -131,7 +131,7 @@ struct Friends: View {
                         && friendsVM.friends.isEmpty
                     {
                         ProgressView()
-                            .tint(.colorPrimary2)
+                            .tint(Color.rdlAmberCH)
                             .padding(.top, normalizeHeight(16))
                     } else if let err = friendsVM.errorMessage,
                         friendsVM.friends.isEmpty
@@ -141,14 +141,14 @@ struct Friends: View {
                                 .font(
                                     .inter(normalize(14), weight: .medium)
                                 )
-                                .foregroundStyle(.colorError)
+                                .foregroundStyle(Color.rdlZararCH)
                                 .padding(.top, normalizeHeight(16))
                             Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadFirstPage(forceRefresh: true)
                             }
                             .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorPrimary2)
+                            .foregroundStyle(Color.rdlAmberCH)
                         }
                     } else if friendsVM.friends.isEmpty {
                         Image("Users")
@@ -158,7 +158,7 @@ struct Friends: View {
                                 width: normalizeWidth(30),
                                 height: normalizeWidth(30)
                             )
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                             .padding(.top, normalizeHeight(16))
 
                         // ✅ VAAT ARTIK KARŞILANIYOR (2026-08-27).
@@ -241,7 +241,7 @@ struct Friends: View {
                         && friendsVM.requests.isEmpty
                     {
                         ProgressView()
-                            .tint(.colorPrimary2)
+                            .tint(Color.rdlAmberCH)
                             .padding(.top, normalizeHeight(16))
                     } else if let err = friendsVM.requestErrorMessage,
                         friendsVM.requests.isEmpty
@@ -251,7 +251,7 @@ struct Friends: View {
                                 .font(
                                     .inter(normalize(14), weight: .medium)
                                 )
-                                .foregroundStyle(.colorError)
+                                .foregroundStyle(Color.rdlZararCH)
                                 .padding(.top, normalizeHeight(16))
                             Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadRequestFirstPage(
@@ -260,7 +260,7 @@ struct Friends: View {
                             }
                             .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
                             .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorPrimary2)
+                            .foregroundStyle(Color.rdlAmberCH)
                         }
                     } else if friendsVM.requests.isEmpty {
                         Image("Users")
@@ -270,7 +270,7 @@ struct Friends: View {
                                 width: normalizeWidth(30),
                                 height: normalizeWidth(30)
                             )
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                             .padding(.top, normalizeHeight(16))
 
                         Text(LocalizedStringKey("friends.requests.empty.title"))

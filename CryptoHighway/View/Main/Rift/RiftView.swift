@@ -75,7 +75,7 @@ struct RiftView: View {
     private func hataMetni(_ h: String) -> some View {
         Text(h)
             .font(.inter(normalize(11), weight: .medium))
-            .foregroundStyle(.colorError)
+            .foregroundStyle(Color.rdlZararCH)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -103,7 +103,7 @@ struct RiftView: View {
                     ? AppLocale.t("rift.enter.opening")
                     : AppLocale.t("rift.enter.cta"),
                 bgColor: Color.rdlGirdi,
-                textColor: .colorPrimary2,
+                textColor: Color.rdlAmberCH,
                 action: { hapticFeedback(); vm.odaKur(tier: nil) }
             )
             .disabled(vm.yukleniyor)
@@ -123,7 +123,7 @@ struct RiftView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Text(verbatim: "\(s.depth)")
                     .font(.inter(normalize(32), weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
                 Spacer()
                 // 🔴 SONRAKİ ANAHTAR — yoksa satır HİÇ ÇİZİLMEZ. "—" ya da 0
                 // yazmak, olmayan bir hedefi varmış gibi gösterirdi.
@@ -136,7 +136,7 @@ struct RiftView: View {
             // İlerleme — sunucunun verdiği iki sayıdan, formülsüz.
             let gecilen = max(0, s.resistance - s.remaining)
             ProgressView(value: Double(gecilen), total: Double(max(1, s.resistance)))
-                .tint(.colorPrimary2)
+                .tint(Color.rdlAmberCH)
             Text(String(format: AppLocale.t("rift.remaining"), s.remaining, s.resistance))
                 .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                 .foregroundStyle(Color.rdlSolukIkincil)
@@ -165,7 +165,7 @@ struct RiftView: View {
                 CustomButton(
                     title: vm.bekliyor ? AppLocale.t("rift.mine.wait") : AppLocale.t("rift.mine"),
                     bgColor: Color.rdlGirdi,
-                    textColor: vm.bekliyor ? .colorTextMutedDark2 : .colorPrimary2,
+                    textColor: vm.bekliyor ? Color.rdlSolukIkincil : Color.rdlAmberCH,
                     action: { hapticFeedback(); vm.kaz() }
                 )
                 .disabled(vm.bekliyor)
@@ -180,7 +180,7 @@ struct RiftView: View {
                 CustomButton(
                     title: AppLocale.t("rift.start"),
                     bgColor: Color.rdlGirdi,
-                    textColor: .colorPrimary2,
+                    textColor: Color.rdlAmberCH,
                     action: { hapticFeedback(); vm.basla() }
                 )
             }
@@ -253,7 +253,7 @@ struct RiftView: View {
                         HStack(spacing: normalizeWidth(6)) {
                             Image(systemName: "key.fill")
                                 .font(.system(size: normalize(9), weight: .semibold))
-                                .foregroundStyle(.colorPrimary2)
+                                .foregroundStyle(Color.rdlAmberCH)
                             Text(verbatim: k.tier)
                                 .font(.inter(normalize(11), weight: .semibold))
                                 .foregroundStyle(Color.rdlMetin)

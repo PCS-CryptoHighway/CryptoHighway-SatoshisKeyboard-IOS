@@ -780,7 +780,7 @@ struct LFAPlayView: View {
                     heroText: AppLocale.plural("lfa.outbox.dropped", dusen),
                     magnitude: .subtle,
                     tone: .loss,
-                    accent: Color.colorTextMutedDark,
+                    accent: Color.rdlSolukAcik,
                     sound: .silent
                 )
             )
@@ -1578,7 +1578,7 @@ struct LFAPlayView: View {
                             .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandCyan.opacity(0.55), lineWidth: 0.6)
                     } else {
-                        Capsule().stroke(.white.opacity(0.10), lineWidth: 0.5)
+                        Capsule().stroke(Color.rdlMetin.opacity(0.10), lineWidth: 0.5)
                     }
                 }
             )

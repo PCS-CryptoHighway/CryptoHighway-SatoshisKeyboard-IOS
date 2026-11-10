@@ -602,7 +602,7 @@ struct LFAGame: View {
 
             // Mini laser accent
             Rectangle()
-                .fill(Color.white.opacity(mrPulse ? 0.25 : 0.08))
+                .fill(Color.rdlMetin.opacity(mrPulse ? 0.25 : 0.08))
                 .frame(width: normalizeWidth(40), height: 0.5)
                 .shadow(color: .white.opacity(mrPulse ? 0.2 : 0.05), radius: 2)
         }

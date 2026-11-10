@@ -223,7 +223,7 @@ struct AchievementsView: View {
             // ZERO LAW — çip sayacı sıfırken ileri bakan sıkı biçim ("TO 42").
             Text("\(AppLocale.t("ach.ui.all"))  ·  \(vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)/\(vm.totalCount)" : ZeroLaw.toTarget(vm.totalCount))")
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
-                .foregroundStyle(isActive ? .colorBackgroundDark : Color.brandPurple)
+                .foregroundStyle(isActive ? Color.rdlZemin : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(6))
                 .background(
@@ -251,7 +251,7 @@ struct AchievementsView: View {
                     .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                     .skTekSatir()
             }
-            .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: cat.color))
+            .foregroundStyle(isActive ? Color.rdlZemin : Color(hex: cat.color))
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(6))
             .background(

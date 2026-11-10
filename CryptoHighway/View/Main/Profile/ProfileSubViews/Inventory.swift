@@ -200,7 +200,7 @@ struct Inventory: View {
 
                 if userVM.isLoading && userVM.userItems.isEmpty {
                     Spacer()
-                    ProgressView().tint(.colorPrimary2)
+                    ProgressView().tint(Color.rdlAmberCH)
                     Spacer()
                 } else if userVM.userItems.isEmpty {
                     // İÇ-A1 (2026-09-04) — CODEX KAPISI. Boş envanter yalnız
@@ -312,7 +312,7 @@ struct Inventory: View {
                         let isSelected = selectedFilter == filter
                         Text(filter.rawValue)
                             .font(.inter(normalize(12), weight: isSelected ? .black : .semibold))
-                            .foregroundStyle(isSelected ? .colorBackgroundDark : filter.color)
+                            .foregroundStyle(isSelected ? Color.rdlZemin : filter.color)
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(

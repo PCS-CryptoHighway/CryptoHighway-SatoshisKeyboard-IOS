@@ -68,7 +68,7 @@ struct ItemStageView: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.rdlZemin.ignoresSafeArea()
             DoctrineAtmosphere()
 
             // Sahne spotu — üstten tek ışık (statik; girişte bir kez açılır).
@@ -199,7 +199,7 @@ struct ItemStageView: View {
                     .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
                     .frame(width: normalize(34), height: normalize(34))
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(Color.rdlMetin.opacity(0.08)))
             }
             .buttonStyle(LFAPressStyle())
         }
@@ -470,7 +470,7 @@ struct ItemStageView: View {
                 .fill(Color.rdlKart)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .stroke(Color.rdlMetin.opacity(0.06), lineWidth: 0.5)
                 )
         )
     }
@@ -573,7 +573,7 @@ struct ItemStageView: View {
                 .rdlYazi(.bolum)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(prominent ? Color.colorBackgroundDark : accent)
+                .foregroundStyle(prominent ? Color.rdlZemin : accent)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(12))
                 .background(

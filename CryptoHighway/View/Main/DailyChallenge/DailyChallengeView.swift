@@ -83,7 +83,7 @@ struct DailyChallengeView: View {
                                     playButton
                                 }
                             } else if vm.isLoading {
-                                ProgressView().tint(.brand)
+                                ProgressView().tint(Color.rdlVurgu)
                                     .padding(.top, normalizeHeight(40))
                             } else if let error = vm.errorMessage {
                                 errorCard(error)
@@ -314,7 +314,7 @@ struct DailyChallengeView: View {
                 let fraction = progressFraction(s)
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.06))
+                        .fill(Color.rdlMetin.opacity(0.06))
                         .frame(height: normalize(8))
 
                     GeometryReader { geo in
@@ -381,7 +381,7 @@ struct DailyChallengeView: View {
         } label: {
             HStack(spacing: 8) {
                 if vm.isClaiming {
-                    ProgressView().tint(.colorBackgroundDark)
+                    ProgressView().tint(Color.rdlZemin)
                 } else {
                     Image(systemName: "gift.fill")
                     // dalga-8 (h.34): ödül P1X → sanal $ (÷100); dize %d → %@.
@@ -413,10 +413,10 @@ struct DailyChallengeView: View {
         HStack(alignment: .top, spacing: normalizeWidth(6)) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: normalize(11)))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
             Text(msg)
                 .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, normalizeHeight(2))
@@ -610,7 +610,7 @@ struct DailyChallengeView: View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: normalize(24)))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
             Text(AppLocale.t("daily.ch.loadError"))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
@@ -624,10 +624,10 @@ struct DailyChallengeView: View {
             } label: {
                 Text(AppLocale.t("daily.ch.retry"))
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(8))
-                    .background(Capsule().stroke(.brand, lineWidth: 1))
+                    .background(Capsule().stroke(Color.rdlVurgu, lineWidth: 1))
                     .skTekSatir()
             }
         }

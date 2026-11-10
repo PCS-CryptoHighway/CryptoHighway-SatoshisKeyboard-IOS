@@ -111,7 +111,7 @@ struct ShowcaseManagement: View {
 
                     if showcaseVM.isLoading {
                         ProgressView()
-                            .tint(.brand)
+                            .tint(Color.rdlVurgu)
                             .padding(.top, normalizeHeight(20))
                     } else {
                         inventoryPicker
@@ -144,7 +144,7 @@ struct ShowcaseManagement: View {
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(12))
-                                        .fill(Color.brand.opacity(0.6))
+                                        .fill(Color.rdlVurgu.opacity(0.6))
                                 )
                         } else {
                             Text(AppLocale.t("showcase.save", value: "Save Showcase"))
@@ -154,7 +154,7 @@ struct ShowcaseManagement: View {
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(12))
-                                        .fill(Color.brand)
+                                        .fill(Color.rdlVurgu)
                                 )
                         }
                     }
@@ -164,7 +164,7 @@ struct ShowcaseManagement: View {
                     if let error = showcaseVM.errorMessage {
                         Text(error)
                             .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-                            .foregroundStyle(.colorError)
+                            .foregroundStyle(Color.rdlZararCH)
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
@@ -292,7 +292,7 @@ struct ShowcaseManagement: View {
             if let hata = cosmeticVM.slotHatasi {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .padding(.horizontal, normalizeWidth(16))
             }
         }
@@ -416,7 +416,7 @@ struct ShowcaseManagement: View {
                 } else {
                     VStack(spacing: normalizeHeight(4)) {
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.colorTextDark.opacity(0.05))
+                            .fill(Color.rdlMetin.opacity(0.05))
                             .frame(width: normalizeWidth(48), height: normalizeWidth(48))
                             .overlay(
                                 Image(systemName: "plus")
@@ -435,10 +435,10 @@ struct ShowcaseManagement: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.brand.opacity(0.15), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.15), lineWidth: 1)
                 )
         )
     }
@@ -458,7 +458,7 @@ struct ShowcaseManagement: View {
                 // 🔴 TAVAN SUNUCUDAN (burada ÜÇ yerde birden sabitti).
                 Text(String(format: AppLocale.t("showcase.limit.count"), secili, tavan))
                     .font(.inter(normalize(12), weight: .bold))
-                    .foregroundStyle(secili >= tavan ? .brand : Color.rdlSolukIkincil)
+                    .foregroundStyle(secili >= tavan ? Color.rdlVurgu : Color.rdlSolukIkincil)
                 if secili >= tavan {
                     Text(AppLocale.t("showcase.limit.full"))
                         .font(.inter(normalize(11), weight: .medium))
@@ -511,13 +511,13 @@ struct ShowcaseManagement: View {
 
                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(isSelected ? .brand : Color.rdlMetin.opacity(0.3))
+                            .foregroundStyle(isSelected ? Color.rdlVurgu : Color.rdlMetin.opacity(0.3))
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(isSelected ? Color.brand.opacity(0.08) : Color.colorTextDark.opacity(0.03))
+                            .fill(isSelected ? Color.rdlVurgu.opacity(0.08) : Color.rdlMetin.opacity(0.03))
                     )
                 }
                 .disabled(!isSelected && isFull)

@@ -231,7 +231,7 @@ struct LiveEventCalendarView: View {
             switch event.status {
             case "ACTIVE": return ("LIVE", .brandGreen)
             case "SCHEDULED": return ("SOON", .brandAmber)
-            default: return ("ENDED", .colorTextMutedDark2)
+            default: return ("ENDED", Color.rdlSolukIkincil)
             }
         }()
         return Text(text)

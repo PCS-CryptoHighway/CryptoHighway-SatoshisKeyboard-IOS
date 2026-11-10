@@ -287,7 +287,7 @@ struct Market: View {
     private var listContent: some View {
         if positionsVM.isClosingAllPositions {
             ProgressView()
-                .tint(.colorPrimary1)
+                .tint(Color.rdlKazancCH)
                 .padding()
         } else {
             // View Identity'yi korumak için Group içine alabiliriz

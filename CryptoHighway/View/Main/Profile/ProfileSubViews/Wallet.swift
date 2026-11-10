@@ -437,7 +437,7 @@ struct Wallet: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.white.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
         )
     }
 
@@ -563,7 +563,7 @@ struct Wallet: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
-                    .background(Capsule().fill(.colorTextDark.opacity(0.10)))
+                    .background(Capsule().fill(Color.rdlMetin.opacity(0.10)))
                     .padding(.top, normalizeHeight(6))
                     .skTekSatir()
 
@@ -637,10 +637,10 @@ struct Wallet: View {
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                 )
         )
     }
@@ -760,10 +760,10 @@ struct Wallet: View {
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                 )
         )
     }
@@ -773,7 +773,7 @@ struct Wallet: View {
     private var cryptoMarketCard: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
         let hasPositions = !positionsVM.openPositions.isEmpty
 
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -873,10 +873,10 @@ struct Wallet: View {
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color.colorTextDark.opacity(0.05))
+                .fill(Color.rdlMetin.opacity(0.05))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                 )
         )
         .onTapGesture {
@@ -895,7 +895,7 @@ struct Wallet: View {
     private var cryptoMarketRealizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
         let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
@@ -923,7 +923,7 @@ struct Wallet: View {
                         .foregroundStyle(Color.rdlMetin)
                 }
 
-                Divider().background(.colorTextDark.opacity(0.1))
+                Divider().background(Color.rdlMetin.opacity(0.1))
 
                 HStack {
                     Text(AppLocale.t("wallet.cmBalance"))
@@ -938,7 +938,7 @@ struct Wallet: View {
                         .minimumScaleFactor(0.7)
                 }
 
-                Divider().background(.colorTextDark.opacity(0.1))
+                Divider().background(Color.rdlMetin.opacity(0.1))
 
                 HStack {
                     Text(AppLocale.t("wallet.unrealizedPnl"))
@@ -975,10 +975,10 @@ struct Wallet: View {
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("pro.closeAll.heldTitle"))
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.colorError.opacity(0.85))
+                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
                     Text(AppLocale.t("pro.closeAll.heldBody"))
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(Color.colorError.opacity(0.85))
+                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
@@ -986,8 +986,8 @@ struct Wallet: View {
                 .padding(.horizontal, normalizeWidth(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color.colorError.opacity(0.08))
-                        .stroke(Color.colorError.opacity(0.25), lineWidth: 0.5)
+                        .fill(Color.rdlZararCH.opacity(0.08))
+                        .stroke(Color.rdlZararCH.opacity(0.25), lineWidth: 0.5)
                 )
                 .padding(.horizontal, normalizeWidth(32))
                 .onAppear { HapticManager.fire(.warning) }

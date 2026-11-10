@@ -59,10 +59,10 @@ struct NameColorSheet: View {
         switch anahtar {
         case "cyan":    return .brandCyan
         case "amber":   return .brandAmber
-        case "crimson": return .colorError
+        case "crimson": return Color.rdlZararCH
         case "jade":    return .brandTunes400
         case "violet":  return Color(red: 0.60, green: 0.40, blue: 0.95)
-        case "steel":   return .colorTextDark
+        case "steel":   return Color.rdlMetin
         default:        return nil
         }
     }
@@ -198,7 +198,7 @@ struct NameColorSheet: View {
                 if let hata = vm.errorMessage {
                     Text(hata)
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                         .padding(.horizontal, normalizeWidth(16))
                 }
 

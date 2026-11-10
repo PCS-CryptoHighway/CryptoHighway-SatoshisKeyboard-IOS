@@ -254,7 +254,7 @@ struct PurchaseScreen: View {
                 // beyan satırı, bir kazanım işareti değil.
                 Text(AppLocale.t("purchase.economy.contract"))
                     .rdlYazi(.mantra)
-                    .foregroundStyle(Color.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
@@ -325,7 +325,7 @@ struct PurchaseScreen: View {
                         } label: {
                             Text(AppLocale.t("purchase.legal.terms"))
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.brand)
+                                .foregroundStyle(Color.rdlVurgu)
                         }
                         Text("·")
                             .font(.inter(normalize(10), weight: .regular))
@@ -336,7 +336,7 @@ struct PurchaseScreen: View {
                         } label: {
                             Text(AppLocale.t("purchase.legal.privacy"))
                                 .font(.inter(normalize(10), weight: .semibold))
-                                .foregroundStyle(.brand)
+                                .foregroundStyle(Color.rdlVurgu)
                         }
                     }
                 }
@@ -561,7 +561,7 @@ struct PurchaseScreen: View {
         }
         .padding(RDLOlcu.seritKapPayi)
         .background(
-            Capsule().fill(.white.opacity(0.06))
+            Capsule().fill(Color.rdlMetin.opacity(0.06))
         )
         .onChange(of: selectedTab) { _, newTab in
             AnalyticsManager.shared.track(
@@ -947,7 +947,7 @@ private struct SubscriptionsContent: View {
             // çelişen şey başlık cümlesiydi.
             SubscriptionTierCard(
                 tier: "BASIC",
-                tierColor: .brand,
+                tierColor: Color.rdlVurgu,
                 streakBadge: AppLocale.t("subs.basic.badge"),
                 title: AppLocale.t("purchase.tier.basic.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "",
@@ -972,7 +972,7 @@ private struct SubscriptionsContent: View {
             )
             .purchaseSuccessOverlay(
                 active: purchasedTier == .basic,
-                accent: .brand,
+                accent: Color.rdlVurgu,
                 title: AppLocale.t("subs.basic.activated"),
                 subtitle: AppLocale.t("subs.activated.sub"),
                 lines: [AppLocale.t("subs.basic.ok1"), AppLocale.t("subs.activated.inv")]
@@ -1110,11 +1110,11 @@ private struct SubscriptionsContent: View {
             } label: {
                 Group {
                     if isRestoring {
-                        ProgressView().tint(.brand)
+                        ProgressView().tint(Color.rdlVurgu)
                     } else {
                         Text(AppLocale.t("purchase.restore"))
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -1122,7 +1122,7 @@ private struct SubscriptionsContent: View {
                 .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(.brand.opacity(0.3), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.3), lineWidth: 1)
                 )
             }
             .buttonStyle(LFAPressStyle())
@@ -1183,16 +1183,16 @@ private struct CompareTiersTutorialLink: View {
                     .font(.system(size: normalize(11), weight: .semibold))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
-            .foregroundStyle(.brand)
+            .foregroundStyle(Color.rdlVurgu)
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.brand.opacity(0.08))
+                    .fill(Color.rdlVurgu.opacity(0.08))
                     // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                     .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .stroke(.brand.opacity(0.25), lineWidth: 1)
+                            .stroke(Color.rdlVurgu.opacity(0.25), lineWidth: 1)
                     )
             )
         }
@@ -1371,7 +1371,7 @@ private struct SubscriptionTierCard: View {
                 GrantCollectionStrip(grantIcons: grantIcons, accent: tierColor)
             }
             ForEach(firstPurchase, id: \.self) { item in
-                BulletRow(text: item, color: .brand)
+                BulletRow(text: item, color: Color.rdlVurgu)
             }
 
             // Every Month
@@ -1438,7 +1438,7 @@ private struct SubscriptionTierCard: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(.white.opacity(0.04))
+                .fill(Color.rdlMetin.opacity(0.04))
                 // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                 .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
@@ -2047,7 +2047,7 @@ private struct GoldContent: View {
                     } label: {
                         Text(AppLocale.t("purchase.reread"))
                             .rdlYazi(.bolum)
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(20))
                     }
@@ -2061,7 +2061,7 @@ private struct GoldContent: View {
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle")
                         .font(.system(size: normalize(14)))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                     Text(AppLocale.t("purchase.gold.what"))
                         .font(.inter(normalize(12), weight: .bold))
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
@@ -2276,7 +2276,7 @@ private struct GoldTierRow: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(.white.opacity(0.04))
+                .fill(Color.rdlMetin.opacity(0.04))
                 // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                 .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
@@ -2361,7 +2361,7 @@ private struct PacksContent: View {
                 HStack {
                     Text(AppLocale.t("purchase.starter.name"))
                         .font(.inter(normalize(16), weight: .black))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
 
                     Spacer()
 
@@ -2371,7 +2371,7 @@ private struct PacksContent: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(
-                            Capsule().fill(.brand.opacity(0.3))
+                            Capsule().fill(Color.rdlVurgu.opacity(0.3))
                         )
                         .skTekSatir()
                 }
@@ -2390,10 +2390,10 @@ private struct PacksContent: View {
 
                 // Items list
                 VStack(alignment: .leading, spacing: 8) {
-                    PackItem(text: AppLocale.t("purchase.starter.item1"), color: .brand)
+                    PackItem(text: AppLocale.t("purchase.starter.item1"), color: Color.rdlVurgu)
                     PackItem(text: AppLocale.t("purchase.starter.item2"), color: .brandAmber)
                     PackItem(text: AppLocale.t("purchase.starter.item3"), color: .brandAmber)
-                    PackItem(text: AppLocale.t("purchase.starter.item4"), color: .brand)
+                    PackItem(text: AppLocale.t("purchase.starter.item4"), color: Color.rdlVurgu)
                 }
 
                 // Price button
@@ -2538,12 +2538,12 @@ private struct PacksContent: View {
             .padding(normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(.white.opacity(0.04))
+                    .fill(Color.rdlMetin.opacity(0.04))
                     // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                     .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .stroke(.brand.opacity(0.2), lineWidth: 1)
+                            .stroke(Color.rdlVurgu.opacity(0.2), lineWidth: 1)
                     )
             )
             .purchaseSuccessOverlay(
@@ -2587,11 +2587,11 @@ private struct PacksContent: View {
             } label: {
                 Group {
                     if isRestoring {
-                        ProgressView().tint(.brand)
+                        ProgressView().tint(Color.rdlVurgu)
                     } else {
                         Text(AppLocale.t("purchase.restore"))
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -2599,7 +2599,7 @@ private struct PacksContent: View {
                 .frame(minHeight: RDLOlcu.dokunmaTabani)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(.brand.opacity(0.3), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.3), lineWidth: 1)
                 )
             }
             .buttonStyle(LFAPressStyle())
@@ -2680,7 +2680,7 @@ private struct PacksContent: View {
                                     text: item.quantity > 1
                                         ? "\(item.quantity)x \(item.esyaAdi)"
                                         : item.esyaAdi,
-                                    color: .brand,
+                                    color: Color.rdlVurgu,
                                     itemCode: item.itemCode  // C-20 codex kapısı
                                 )
                             }
@@ -2755,7 +2755,7 @@ private struct PacksContent: View {
                     .padding(normalizeWidth(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .fill(.white.opacity(0.04))
+                            .fill(Color.rdlMetin.opacity(0.04))
                             // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                             .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                             .overlay(
@@ -2790,7 +2790,7 @@ private struct PacksContent: View {
             HStack {
                 Text(pack.name.buyukHarf(.kod))
                     .font(.inter(normalize(16), weight: .black))
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
 
                 Spacer()
 
@@ -2800,7 +2800,7 @@ private struct PacksContent: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
-                        Capsule().fill(.brand.opacity(0.3))
+                        Capsule().fill(Color.rdlVurgu.opacity(0.3))
                     )
                     .skTekSatir()
             }
@@ -2821,7 +2821,7 @@ private struct PacksContent: View {
                         text: item.quantity > 1
                             ? "\(item.quantity)x \(item.esyaAdi)"
                             : item.esyaAdi,
-                        color: .brand,
+                        color: Color.rdlVurgu,
                         itemCode: item.itemCode  // C-20 codex kapısı
                     )
                 }
@@ -2876,12 +2876,12 @@ private struct PacksContent: View {
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(.white.opacity(0.04))
+                .fill(Color.rdlMetin.opacity(0.04))
                 // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                 .background(RoundedRectangle(cornerRadius: normalize(16)).fill(Color.rdlDerinlik.opacity(0.97)))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(.brand.opacity(0.2), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.2), lineWidth: 1)
                 )
         )
         .purchaseSuccessOverlay(
@@ -3201,7 +3201,7 @@ private struct LFADropRatesSection: View {
             .padding(normalizeWidth(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.white.opacity(0.03))
+                    .fill(Color.rdlMetin.opacity(0.03))
                     // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                     .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
             )
@@ -3384,7 +3384,7 @@ private struct StoreGuideModal: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text("▸")
                         .font(.system(size: normalize(12)))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                     Text(item)
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(Color.rdlMetin.opacity(0.7))

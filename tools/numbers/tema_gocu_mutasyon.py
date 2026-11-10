@@ -4,7 +4,8 @@
 
 Kaynağın `.swift` + `.colorset` GEÇİCİ kopyasında her mutant bir kuralı bozar;
 nöbet `TEMA_GOCU_KOK=<kopya>` ile koşar. "ölmeli" mutant KIRMIZI, "yaşamalı"
-mutant (sahte pozitif sınavı) YEŞİL kalmak zorundadır. Depoya yazılmaz.
+mutant (sahte pozitif sınavı) YEŞİL kalmak zorundadır; "olmeli:G5" G5 ile ölür,
+"g5yok" `etkinTema` dalındaki asset için G5 susar (G3 mandalı yine sayar). Depoya yazılmaz.
 (Nöbet değildir.)
 """
 from __future__ import annotations
@@ -24,6 +25,8 @@ DAY = "CryptoHighway/Components/DayLedger/DayLedgerView.swift"
 TABAN = "tools/numbers/tema_kor_taban.tsv"
 ZEMIN = "            .background(Color.rdlZemin.ignoresSafeArea())\n"
 GOVDE = "    var body: some View {\n"
+SET = "CryptoHighway/View/Main/Settings/Settings.swift"
+GOVDE2 = "    var body: some View {\n"
 
 # (ad, dosya, eski, yeni, beklenen: "olmeli" | "yasamali")
 MUTANTLAR = [
@@ -38,6 +41,9 @@ MUTANTLAR = [
     ("M9 yorumdaki hex sayılmaz", DAY, GOVDE, GOVDE + "        // Color(hex: \"112233\")\n", "yasamali"),
     ("M10 font ağırlığı .black sayılmaz", DAY, GOVDE, GOVDE + "        let _ = Font.system(size: 9, weight: .black)\n", "yasamali"),
     ("M11 rdl rolü sayılmaz", DAY, GOVDE, GOVDE + "        let _ = Color.rdlZemin\n", "yasamali"),
+    ("M14 T1: View/Main'e colorError geri döner", SET, "Color.rdlVurgu", "Color.colorError", "olmeli:G5"),
+    ("M15 T1: View/Main'e kısa .brand geri döner", SET, "Color.rdlVurgu", ".brand", "olmeli:G5"),
+    ("M16 T1: etkinTema dalındaki asset serbest", SET, GOVDE2, GOVDE2 + "        let _ = TemaYonetici.ortak.etkinTema == .pro ? Color.colorError : Color.rdlZararCH\n", "g5yok"),
 ]
 YENI_DOSYA = "CryptoHighway/SK/X95Yeni.swift"
 
@@ -91,6 +97,14 @@ def main() -> int:
             if "Traceback" in cikti:
                 print(f"🔴 ÇÖKTÜ {ad}: {cikti[-200:]}")
                 kacan += 1
+            elif beklenen == "g5yok":
+                ok = " G5 " not in cikti
+                print(f"{'✅' if ok else '🔴 YANLIŞ'} G5 susar {ad}: {ilk}")
+                kacan += 0 if ok else 1
+            elif beklenen == "olmeli:G5":
+                ok = rc != 0 and " G5 " in cikti
+                print(f"{'✅ öldü (G5)' if ok else '🔴 YANLIŞ'} {ad}: {ilk}")
+                kacan += 0 if ok else 1
             elif (beklenen == "olmeli") == (rc != 0):
                 print(f"✅ {'öldü' if rc else 'yaşadı'} {ad}: {ilk}")
             else:

@@ -296,7 +296,7 @@ extension Signal {
                 VStack(spacing: normalizeHeight(8)) {
                     Text(AppLocale.t("signal.positions.loadFail"))
                         .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                         .multilineTextAlignment(.center)
                     // 🔴 HATA EKRANINDA KURTARMA TUŞU ÇIPLAKTI (2026-09-15)
                     //    Reader: *"butonlar görsel deneyim hâlâ bozuk."*
