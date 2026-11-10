@@ -171,6 +171,12 @@ struct SKItilenKabuk: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // EKRAN ZEMİNİ (X95): itilen ekranın arkası boştur; zeminsiz bir
+            // CH ekranı (Day Ledger, Proving, Sefer…) pencerenin siyahını
+            // gösteriyordu ve tema değişince tek o kalıyordu. Kendi zeminini
+            // çizen ekran bunu örter; çizmeyen temanın zeminine oturur.
+            // Yalnız SK kabuğu: Classic'in yığını bu modifier'ı giymez.
+            .background(Color.rdlZemin.ignoresSafeArea())
             .environment(\.skKabukIcinde, true)
             .environment(\.skItilenEkran, true)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma))

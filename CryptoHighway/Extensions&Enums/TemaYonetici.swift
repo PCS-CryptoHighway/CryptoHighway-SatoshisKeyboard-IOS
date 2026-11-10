@@ -18,14 +18,15 @@
 //      başlığındaki ölçüm.)
 //   2. `UserDefaults` `sk_tema` anahtarı — oyuncunun seçimi (Ayarlar › Look
 //      anahtarı M1-B4'te bağlanır; bugün yazan yok, okuyan var).
-//   3. Varsayılan `.pro` — **bugünkü görünüm**. Bu katman görünümü
-//      değiştirmemeli; Pro teması bugünkü CH'nin kendisidir.
+//   3. Varsayılan `.varsayilan` (Default) — lansman görünümü (X95, 2026-11-10).
+//      Pro teması bugünkü CH'nin kendisidir ve Classic'te sabit kalır.
 //
-//  ⚠ AÇILIŞ TEMASI AÇIK HÜKÜM (Reader'a): plan §0.3 lansmanda ilk seçicide
-//    Default + Simple diyor. Varsayılanı Default'a çevirmek TEK SATIRdır
-//    (`varsayilanTema`), ama o gün bütün ekranlar yeni tokenlere göçmüş
-//    olmalı — yoksa yarısı Default yarısı bugünkü görünür. Karar gelmeden
-//    değiştirilmez.
+//  ⚠ AÇILIŞ TEMASI (X95, 2026-11-10): plan §0.3 lansman varsayılanı Default.
+//    Çevrilmeden önce 97 ekran × EN/TR Default'ta çekildi (DENETIM-X95):
+//    görünür kopukluk zeminsiz itilen ekranlardı (pencere siyahı); zemin
+//    `SKItilenKabuk`ta tek yerden verildi. Statik taraf (asset ve sabit hex
+//    renkleri) koyu Default'ta görünür bozulma vermedi; açık temalara (Simple,
+//    Focus) göç ayrı dilimdir, `tema_gocu_guard` mandalı yeni sabit rengi durdurur.
 //
 //  ⚠ CANLI DEĞİŞİM: `@Published` var, yani temayı gözleyen görünüm anında
 //    yeniden çizilir. Bugün token'ları OKUYAN yerlerin çoğu (`Color.brandCyan`
@@ -41,8 +42,9 @@ final class TemaYonetici: ObservableObject {
     /// Tek imleç.
     static let ortak = TemaYonetici()
 
-    /// Bugünkü görünüm. Değiştirmek bir ürün kararıdır (dosya başlığı).
-    static let varsayilanTema: SKTema = .pro
+    /// Lansman görünümü: Default (plan §0.3 · X95, 2026-11-10). Classic
+    /// bundan etkilenmez (`classicTema`). Değiştirmek bir ürün kararıdır.
+    static let varsayilanTema: SKTema = .varsayilan
 
     /// `UserDefaults` anahtarı **ve** başlatma argümanının adı.
     static let anahtar = "sk_tema"
