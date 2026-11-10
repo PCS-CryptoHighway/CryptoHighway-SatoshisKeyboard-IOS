@@ -101,15 +101,18 @@ extension EnvironmentValues {
 
 struct SKRaySatiri: View {
     /// ═══ X97 #2 · RAY DOKUNMA ALANI ═══════════════════════════════════════
-    /// Görünen ray 28 pt (402), çip yazısı 13,3. Hedef 44: ama `ScrollView` kendi
+    /// ═══ X124-i (X114-Ö1 KARARI) · GÖRÜNEN SATIR 37, ÖLÇEKSİZ ═══════════════
+    /// M0'da ray satırı 36 + 1 px çizgi = 37. Eskiden satır yazı ve `normalize`li
+    /// dolgudan doğuyordu (402'de 28, SE'de 23). Artık boy tek adlı sabitten
+    /// (`RDLOlcu.rayYuksekligi`) gelir ve bu dosyada dikey ölçek YOK (`sk_ray_37_guard`).
+    /// Hedef 44 (X97) aynı kalır: ama `ScrollView` kendi
     /// sınırının dışında dokunuş almaz, yani şekil tek başına yetmez (⓵ notu).
     /// Kap, satırın ALTINA `hedefTasmasi` kadar uzar, dış negatif pay yerleşimi
     /// aynı tutar: ray ve altındaki içerik bir piksel oynamaz.
     /// Yukarı değil aşağı: üstte çubuğun kendi 44'ü var (`SKCamCubuk` çubuğu üste alır).
     /// Çubuk SE'de 44'ten kısadır ve o pay kadar raya taşar: `cubukTasmasi` hedefe eklenir.
-    /// `satirBoyu` ölçüldü: 402'de 28,0 = normalize(30,5); SE ölçüsü DURUM'da.
-    @MainActor private static var satirBoyu: CGFloat { normalize(30.5) }
-    @MainActor private static var cubukTasmasi: CGFloat { max(0, (RDLOlcu.dokunmaTabani - normalize(48)) / 2) }
+    @MainActor private static var satirBoyu: CGFloat { RDLOlcu.rayYuksekligi }
+    @MainActor private static var cubukTasmasi: CGFloat { max(0, (RDLOlcu.dokunmaTabani - SKUstBar.cubukBoyu) / 2) }
     @MainActor private static var hedefBoyu: CGFloat { RDLOlcu.dokunmaTabani + cubukTasmasi }
     @MainActor private static var hedefTasmasi: CGFloat { max(0, hedefBoyu - satirBoyu) }
     /// Satır ortasındaki öğenin alanı, satırın tepesinden başlasın diye aşağı kayar.
@@ -144,7 +147,7 @@ struct SKRaySatiri: View {
                 }
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalize(4))
+            .frame(height: Self.satirBoyu)
             .padding(.bottom, Self.hedefTasmasi)
         }
         .padding(.bottom, -Self.hedefTasmasi)
@@ -170,7 +173,7 @@ struct SKRaySatiri: View {
                         .skTekSatir()
                         .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                         .padding(.horizontal, normalizeWidth(8))
-                        .padding(.vertical, normalize(2))
+                        .padding(.vertical, 2)
                         // ⚠ MALZEME KANON ADIYLA YAZILIR. `Color.rdlVurgu`
                         //   tanımı gereği `brandCyan`dır; rol adıyla yazılan
                         //   bir DOLGU, `kap_zemini_guard`ın alfabesine aynı
@@ -178,7 +181,7 @@ struct SKRaySatiri: View {
                         //   lehçedir. Ön plan rolle, dolgu kanonla konuşur.
                         .background {
                             if secili {
-                                RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                                RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
                                     .fill(Color.brandCyan)
                             }
                         }
@@ -188,7 +191,7 @@ struct SKRaySatiri: View {
                 .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(normalize(2))
+        .padding(RDLOlcu.seritKapPayi)
         // §0.3 rol tablosu: birincil düğme köşesi. Literal yerine ROL —
         // `kap_dili_guard`ın alfabesi yalnız elle yazılmış sayıları sayar,
         // ve bir köşe yarıçapı bu depoda bir karardır, bir tercih değil.
@@ -242,7 +245,7 @@ struct SKRaySatiri: View {
     private var ayrac: some View {
         Rectangle()
             .fill(Color.rdlCizgi)
-            .frame(width: 1, height: normalize(16))
+            .frame(width: 1, height: 16)
             .padding(.trailing, normalizeWidth(4))
     }
 
@@ -269,10 +272,10 @@ struct SKRaySatiri: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(etkin ? Color.rdlVurgu : (kapali ? Color.rdlSolukIkincil : Color.rdlSoluk))
                 .padding(.horizontal, normalizeWidth(8))
-                .padding(.vertical, normalize(4))
+                .padding(.vertical, 4)
                 .background {
                     if etkin {
-                        RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
+                        RoundedRectangle(cornerRadius: RDLOlcu.cipKosesi)
                             .fill(Color.brandCyan.opacity(0.10))
                     }
                 }

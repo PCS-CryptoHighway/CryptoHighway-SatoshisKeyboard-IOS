@@ -70,6 +70,11 @@ enum RDLOlcu {
     /// X60-C (548 çapraz #1–2): Pro'da Long/Short şeridi SE'de 34 pt, sekme dilimi 40 pt'ydi.
     static let dokunmaTabani: CGFloat = 44
 
+    /// RAY SATIRI — SK kabuğunda üst çubuğun altındaki pil + çip satırının GÖRÜNEN boyu.
+    /// M0: 36 + 1 px çizgi = 37 (X114-Ö1 kararı, X124-i). ÖLÇEKSİZ: SE'de küçülmez.
+    /// Dokunma alanı bu değil, `dokunmaTabani` (44); ray kendi şekliyle ona ulaşır.
+    static let rayYuksekligi: CGFloat = 37
+
     /// Sekme şeridinin kap payı (seçili hap ile kabın kenarı arası). ÖLÇEKSİZ.
     static let seritKapPayi: CGFloat = 2
 

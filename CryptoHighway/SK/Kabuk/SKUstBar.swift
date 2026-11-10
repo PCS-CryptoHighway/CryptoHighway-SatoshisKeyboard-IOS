@@ -164,6 +164,9 @@ struct SKUstBar: View {
     /// Hangi dünyanın çubuğu — sohbet düğmesinin kapısı buradan okunur.
     let dunya: SKDunya
 
+    /// Çubuğun boyu tek yerde (X124-i): ray satırı SE'deki taşmayı buradan hesaplar.
+    @MainActor static var cubukBoyu: CGFloat { normalize(48) }
+
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var depo = SKUstBarDeposu.ortak
     @ObservedObject private var durum = SKKabukDurumu.ortak
@@ -279,7 +282,7 @@ struct SKUstBar: View {
         // YOKTU çünkü 44'lük kutular glifi zaten 14 pt içeride tutuyordu.
         .padding(.leading, normalizeWidth(12))
         .padding(.trailing, normalizeWidth(12))
-        .frame(height: normalize(48))
+        .frame(height: Self.cubukBoyu)
         // Köprü BURADA DEĞİL (#47): `SKKokKabuk.body` tek yerde takar.
     }
 
