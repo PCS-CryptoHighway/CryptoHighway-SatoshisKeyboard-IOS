@@ -1594,7 +1594,7 @@
 "identity.setComplete.body" = "Unvan kazanıldı — profilinde duracak.";
 "identity.setComplete.tapToContinue" = "Devam için dokun";
 "pro.position.entryPrice" = "Giriş Fiyatı";
-"pro.position.marginBurn" = "Marj Kaybı";
+"pro.position.marginBurn" = "Teminat Kaybı";
 "pro.position.addTpsl" = "TP/SL Ekle";
 "wallet.milestone.new" = "YENİ KİLOMETRE TAŞI";
 "forge.fullPath.title" = "◇  TAM YOL BEDELİ  ◇";
@@ -3123,7 +3123,7 @@
 "daily.claim.body.first" = "İlk Günlük Operasyon alındı — +%@. Streak senin.";
 "daily.claim.body" = "Cüzdanına +%@ eklendi";
 "orders.closingSoon.body" = "%@ haftası neredeyse kapanıyor — her zincir hâlâ sayılıyor.";
-"tpsl.hint.noRoom" = "Bu kaldıraçta stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
+"tpsl.hint.noRoom" = "Bu kaldıraçta stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — teminatının %%100'ünde kapatır.";
 "tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
 "orderhub.away.joined" = "Sen yokken +%@ kişi daha doktrini kuşandı.";
 "orderhub.gap.behind" = "Liderden %@ geridesin — bu haftayı disiplinin belirler.";
@@ -4176,14 +4176,14 @@
 "sk.ajan.egilim.yukari" = "Yukarı eğilimli.";
 "sk.ajan.egilim.asagi" = "Aşağı eğilimli.";
 "sk.ajan.derinHenuz" = "Derin okuma (momentum, oynaklık, seviyeler) · henüz değil";
-"sk.ajan.likMesafesi" = "%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket marjın %%%@'si.";
+"sk.ajan.likMesafesi" = "%@ kaldıraçla likidasyon girişten yaklaşık %%%@ uzakta; %%1'lik hareket teminatın %%%@'si.";
 "sk.ajan.derinAncient" = "Derin okuma (momentum, oynaklık, seviyeler) Ancient'ta açılır.";
 "sk.ajan.okumaKapanis" = "Bir okuma, söz değil. Tuş senin.";
 "sk.ajan.oneri.quests" = "Günlük Görevleri aç";
 "sk.ajan.oneri.wallet" = "Cüzdanı aç";
 "sk.ajan.oneri.open" = "Aç";
 "sk.ajan.kopyaYok" = "%@ şu an pozisyon tutmuyor.";
-"sk.ajan.kopyalandi" = "%@ tarafı kopyalandı: %@ emir formunda. Kaldıracı klavyen belirler; marj ve tuş senin.";
+"sk.ajan.kopyalandi" = "%@ tarafı kopyalandı: %@ emir formunda. Kaldıracı klavyen belirler; teminat ve tuş senin.";
 "sk.ajan.bos" = "\"long sol 250\" ya da \"help\" gibi bir şey söyle.";
 "sk.ajan.yardim.1" = "Emir doldurur, soru yanıtlar, piyasa okur ve oyunu yürütürüm. Tetiği hiç çekmem.";
 "sk.ajan.yardim.2" = "Emirler · long sol 250 · short btc · tp 210 · sl 180 · trail 1% · close";
@@ -4260,7 +4260,7 @@
 "sk.ajan.sozluk.leverage" = "Kaldıraç kaydırıcı değil teçhizattır: klavyedeki her + 0,1x ekler; Standard'da 1x, Primal Ancient Legendary'de 250x.";
 "sk.ajan.sozluk.leverage.simdi" = "Şu an %@ ile açıyorum.";
 "sk.ajan.sozluk.battery" = "Bir batarya bir pozisyon açar, kazan ya da kaybet. Fun: 1x başına 1 gold. Ranked: 1x başına 1 gold ve 1 H2O.";
-"sk.ajan.sozluk.liquidation" = "Likidasyon marjın bittiği fiyattır. Emir formu açmadan önce gösterir; yolun dörtte üçü kapanınca bildirim gelir.";
+"sk.ajan.sozluk.liquidation" = "Likidasyon teminatın bittiği fiyattır. Emir formu açmadan önce gösterir; yolun dörtte üçü kapanınca bildirim gelir.";
 "sk.ajan.sozluk.forge" = "Quantum Reforge gücümü geri getirir: 2.490 seviye boyunca her + 0,1x ekler. Eşya yanmaz; başarısız vuruş eşyayı korur.";
 "sk.ajan.sozluk.packs" = "Paketler açmadan önce oranlarını gösterir; açıldığı an %85'e geri satabilirsin.";
 "sk.ajan.sozluk.cutoff" = "Her gün 00:00 UTC'de tablolar donar ve ödüller saniyeler içinde kazananların cüzdanına iner.";
