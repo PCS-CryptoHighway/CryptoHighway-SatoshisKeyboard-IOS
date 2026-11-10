@@ -14,6 +14,14 @@
 - **Nöbet:** yeni `tools/feel/x107_kapsul_koc_guard.py` (A1–A3 kapsül · C1–C3 koç), mutasyon 13/13. `sk_kabuk_x97` G1 + M3 çivisi `altPay`a (anlam aynı), mutasyon 28/28. `NOBET_TABANI` 553 → 554.
 - **Kanıt:** Debug **TEST BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-x103` (27c5a28b) **✅ 554 NÖBET, KIRMIZI YOK** · kareler `X107-kare/sonra2/` 402 + 375, EN+TR, SK LFA · SK Pro · Classic LFA (geçici test `X107-kare/X107Kare.swift.txt`, commit edilmedi). Yük ~700–900 altında çekildi.
 
+## 2026-11-10 · iOS X95 — lansman teması Default · itilen ekran zemini · dal `sk-x95` (sk 4e819da0) · orkestra d33a3228 · **push yok**
+
+- **Ölçüm:** `-sk_tema default` ile 97 ekran × EN/TR (402) + Pro karşılaştırma; defter `../DENETIM-X95-TEMA-2026-11-10.md`. Görünür kopukluk: zeminsiz itilen 8 CH ekranı (pencere siyahı) + yükleme perdesi.
+- **Göç:** `SKItilenKabuk` itilen her SK ekranının altına `rdlZemin` (`SKKabuk.swift:179`); `varsayilanTema = .varsayilan`. Classic (`classicTema = .pro`) ve yığını dokunulmadı. Sonrası 8 ekranda siyah %0, EN + TR (`../X95-kare/sonra/`).
+- **Nöbet:** `tema_gocu_guard` (G1 Default · G2 itilen zemin · G3 temaya kör renk mandalı 1.649 / 316 · G4 vakum), mutasyon 13/13. `NOBET_TABANI` 554.
+- **Eşlik:** içerik paketlerinde belgelenen canlı hex Default'a eşitlendi (`brandMuted` 7D95A3, `brandRed` FF7A6B); iki içerik nöbeti yakaladı.
+- **Açık:** itemTerminal karesi yükleme perdesinde kaldı (ölçülemedi). Açık tema göçü T1–T5 dilim önerisi defterde.
+
 ## 2026-11-09 · iOS sk-p17a — I-P17b: P17 tur + ders karnesi · defter · süre satırı · VOID dipnotu · bekleme · YENİ SEFER · dal `sk-p17a` (sk 0962dec0) · Server `sk-p17-kilit-mum` fe8c602a (Server c0833f08 üstünde) · orkestra 938ef051 · **push yok**
 
 - **Karne** `SKP17Karnesi.swift` (`P17K-SAF` Foundation): tablo BÖLGE · OKUMA · FİTİL · SONUÇ · DOĞRU/YANLIŞ (`Grid`; satırlar `sonuc.bolgeKayitlari`, açık turda `gorunurDurum.bolgeler`) · OKUNAN · FİYAT ULAŞTI · DOĞRU OKUMA · RET → DÖNDÜ · KABUL → DÖNMEDİ · KİLİTTE ATR · VOID + bölge başına `p17.olay.void` · «Round close» · TÜM TURLAR. Kare 5: DOĞRU OKUMA · ORT. FİTİL · ORT. ZİYARET · HİÇ ULAŞILMADI · KİLİTTE ATR; hazır değilse «—» + `p17.karakter.bekliyor`. Cümle `SKKarne` (`ders.cumle`), P18 dalına dokunulmadı.
