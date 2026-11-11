@@ -1,3 +1,14 @@
+## 2026-11-11 · iOS X95-T2 — açık tema göçü T2 (Activity · Terminal · CryptoMarket) · dal `sk-t2` (sk 12a237e0) · orkestra ba8dd763 · **push yok**
+
+- **Göç:** `NewComponents/Activity`, `NewComponents/Terminal`, `Components/CryptoMarket` içinde 33 dosyada 117 yer role döndü (110 CH asset + 6 beyaz ton katmanı + 1). T1/T4 eşlemesi kullanıldı, yeni rol yok, `Color.swift` dokunulmadı.
+- **Dokunulmayan:** `deepNavy` (17, Pro'da değeri tutan rol yok), `brandGold`, tier/combo/kervan kimlikleri, `aksiyonZemini`, `celikSoluk`, `brandTunes500`, `colorBlack` ve `.black` (X127 siyah rol kararı).
+- **Nöbet:** `tema_gocu` G5 T2 klasörlerini kapsıyor; mutasyon 21/21. Temaya kör mandal 1.337 → 1.220.
+- **Kare** (`../T2-kare/once|sonra`; 16 ekran × Default/Pro/Simple/Focus, EN, 402; giriş ekranı hesapsız klon SK-x95-giris'te):
+  - Fark canlı veri ve yükleme zamanlamasından: Terminal grafiği, Daily Quests yönlendirmesi, Simple'da trade/market/history karesinin «once» tarafının yükleme perdesinde kalması.
+  - T2 bileşenleri (emir sayfası, LongShortSheet) açılmadan görünmüyor; bu turun karelerinde T2 kaynaklı görünür değişim ölçülemedi.
+  - Giriş karşılama ekranı dört temada aynı (sahne, tema okumuyor). T4'ün form alanları şifre güncelleme ekranında Simple ve Focus'ta temalı.
+- **Kanıt:** Debug BUILD SUCCEEDED (once 12a237e0 + sonra f41e4211) · pre-push `SK_SUNUCU_WORKTREE=Server` ✅ 556 nöbet, kırmızı yok.
+
 ## 2026-11-11 · iOS X127-1 — vurgu üstü metin rolü `rdlVurguUstuMetin` (X95 siyah rol notu, dilim 1/5) · dal `sk-x127-547` (sk 12a237e0, T4 + 550 üstüne taşındı) · orkestra ba8dd763 · **push yok**
 
 - Token `Color.rdlVurguUstuMetin`: Pro `colorBlack` (varlık, bugünkü piksel; `kartZemini` emsali) · öteki temalar `inkOnAccent`. Dört yer + ▶: CoinDetail «Trade» CTA (tek kurucu `tradeDugmesi`) · TruePosition «Execute» yazı + kilit + ▶ (`Play` #000 PDF → şablon) · Ayarlar › Grafik seçili hap.
