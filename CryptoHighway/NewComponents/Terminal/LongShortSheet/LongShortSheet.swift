@@ -141,7 +141,7 @@ struct LongShortSheet: View {
                     id: \.label
                 ) { entry in
                     let selected = entry.sideIsShort == isShort
-                    let accentColor = entry.sideIsShort ? Color.colorError : Color.colorPrimary1
+                    let accentColor = entry.sideIsShort ? Color.rdlZararCH : Color.rdlKazancCH
                     Button {
                         // 12.0 · YÖN KARARI — sheet'in en sonuçlu tuşu
                         // dokunuşu onaylamıyordu. `.medium`: karar ağır.
@@ -167,7 +167,7 @@ struct LongShortSheet: View {
                                             .fill(accentColor.opacity(0.05))
                                     } else {
                                         RoundedRectangle(cornerRadius: normalize(32))
-                                            .fill(.colorTextDark.opacity(0.05))
+                                            .fill(Color.rdlMetin.opacity(0.05))
                                     }
                                 }
                             )
@@ -462,7 +462,7 @@ struct LongShortSheet: View {
                     ForEach(Array([("1x", ItemTier.standard), ("11x", ItemTier.paragon), ("1011x", ItemTier.ancient), ("11011x", ItemTier.primalAncient)].enumerated()), id: \.offset) { idx, stop in
                         if idx > 0 {
                             Rectangle()
-                                .fill(Color.colorTextDark.opacity(0.15))
+                                .fill(Color.rdlMetin.opacity(0.15))
                                 .frame(width: normalizeWidth(10), height: 0.5)
                         }
                         Text(stop.0)
@@ -482,7 +482,7 @@ struct LongShortSheet: View {
             } label: {
                 Text(AppLocale.t("trade.keyboard.equip"))
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(.colorTabBar)
+                    .foregroundStyle(Color.rdlDerinlik)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(8))
                     .background(
@@ -537,7 +537,7 @@ struct LongShortSheet: View {
                         Text(trialVM.isStarting ? "..." : AppLocale.t("trial.taste.cta", "\(lev)"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .tracking(1)
-                            .foregroundStyle(.colorTabBar)
+                            .foregroundStyle(Color.rdlDerinlik)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(8))
                             .background(
@@ -551,7 +551,7 @@ struct LongShortSheet: View {
                     if trialVM.startFailed {
                         Text(AppLocale.t("trade.trial.failed"))
                             .rdlYazi(.mantra)
-                            .foregroundStyle(Color.colorError.opacity(0.8))
+                            .foregroundStyle(Color.rdlZararCH.opacity(0.8))
                             .frame(maxWidth: .infinity, alignment: .center)
                             .onAppear { HapticManager.fire(.warning) }
                     }
@@ -698,7 +698,7 @@ struct LongShortSheet: View {
             .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(32))
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
             )
         }
         .frame(maxWidth: .infinity)
@@ -747,7 +747,7 @@ struct LongShortSheet: View {
             .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(32))
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
             )
         }
         .frame(maxWidth: .infinity)
@@ -760,7 +760,7 @@ struct LongShortSheet: View {
         .overlay(
             RoundedRectangle(cornerRadius: normalize(16))
                 .strokeBorder(
-                    isLimitPriceActive ? Color.brand : Color.clear,
+                    isLimitPriceActive ? Color.rdlVurgu : Color.clear,
                     lineWidth: 1
                 )
         )
@@ -812,7 +812,7 @@ struct LongShortSheet: View {
                         }
                         Text("\(lev)x")
                             .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                            .foregroundStyle(info.stageTag.isEmpty ? Color.colorTextDark.opacity(0.6) : info.tier.nameColor)
+                            .foregroundStyle(info.stageTag.isEmpty ? Color.rdlMetin.opacity(0.6) : info.tier.nameColor)
                     }
                 } else {
                     Text("—")
@@ -831,7 +831,7 @@ struct LongShortSheet: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
         )
     }
 

@@ -16,7 +16,7 @@ struct ChartErrorView: View {
             // Sahne karardığında panik değil sakin terminal sesi: SIGNAL LOST.
             Text(AppLocale.t("chart.error.signalLost"))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorError.opacity(0.85))
+                .foregroundStyle(Color.rdlZararCH.opacity(0.85))
             
             Text(AppLocale.t("chart.err.feedDropped"))
                 .font(.inter(normalize(12), weight: .regular))
@@ -33,13 +33,13 @@ struct ChartErrorView: View {
             Button(action: onRetry) {
                 Text(AppLocale.t("chart.error.retry"))
                     .rdlYazi(.eylem)
-                    .foregroundStyle(Color.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.brand.opacity(0.05))
-                            .stroke(Color.brand.opacity(0.12), lineWidth: 0.5)
+                            .fill(Color.rdlVurgu.opacity(0.05))
+                            .stroke(Color.rdlVurgu.opacity(0.12), lineWidth: 0.5)
                     )
             }
             .buttonStyle(LFAPressStyle())
@@ -50,7 +50,7 @@ struct ChartErrorView: View {
         .cornerRadius(normalize(12))
         .overlay(
             RoundedRectangle(cornerRadius: normalize(12))
-                .stroke(Color.colorError.opacity(0.14), lineWidth: 1)
+                .stroke(Color.rdlZararCH.opacity(0.14), lineWidth: 1)
         )
     }
 }

@@ -8,15 +8,15 @@ struct ActionButton: View {
     var body: some View {
         ZStack {
             HStack(spacing: 0) {
-                Color.colorError
+                Color.rdlZararCH
                 
                 LinearGradient(
-                    colors: [Color.colorError, Color.colorPrimary1],
+                    colors: [Color.rdlZararCH, Color.rdlKazancCH],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
                 
-                Color.colorPrimary1
+                Color.rdlKazancCH
             }
             
             HStack(spacing: 0) {
@@ -57,7 +57,7 @@ struct ActionButton: View {
             // butonlara miras kalır — üç ayrı satır yerine tek doğru yer.
             .buttonStyle(ScaleButtonStyle())
             .font(.inter(normalize(14), weight: .semibold))
-            .foregroundStyle(.colorBackgroundDark)
+            .foregroundStyle(Color.rdlZemin)
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(8))
             

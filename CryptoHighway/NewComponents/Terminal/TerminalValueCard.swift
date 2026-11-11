@@ -142,7 +142,7 @@ struct TerminalValueCard: View {
                     .padding(.vertical, normalizeHeight(2))
                     .overlay(
                         Capsule()
-                            .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                            .strokeBorder(Color.rdlMetin.opacity(0.18), lineWidth: 0.5)
                     )
                     .padding(.top, normalizeHeight(4))
             }

@@ -332,7 +332,7 @@ struct InstantComboView: View {
             )
             .overlay(
                 // Çok ince rim — glass kenarının okunaklılığı için hairline.
-                shape.stroke(.white.opacity(0.06), lineWidth: 0.5)
+                shape.stroke(Color.rdlMetin.opacity(0.06), lineWidth: 0.5)
             )
             .frame(maxHeight: normalizeHeight(104))
     }

@@ -37,7 +37,7 @@ struct EmptyListView: View {
                     .renderingMode(.template)
                     .foregroundStyle(
                         isError
-                            ? Color.colorError.opacity(0.9)
+                            ? Color.rdlZararCH.opacity(0.9)
                             : (worn?.accent.opacity(0.9) ?? Color.rdlMetin)
                     )
                     .frame(

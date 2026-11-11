@@ -27,7 +27,7 @@ struct LeverageLimitMarket: View {
     var onSliderTouch: () -> Void = {}
 
     private var keyboardAccent: Color {
-        lfaVM.isKeyboardEquipped ? Color.brandCyan : .colorError
+        lfaVM.isKeyboardEquipped ? Color.brandCyan : Color.rdlZararCH
     }
 
     var body: some View {

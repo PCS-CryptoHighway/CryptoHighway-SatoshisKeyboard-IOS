@@ -92,7 +92,7 @@ struct CustomRoundedTextField: View {
                         .strokeBorder(
                             isFocused
                                 ? Color.brandCyan.opacity(0.55)
-                                : .colorTextDark.opacity(0.10),
+                                : Color.rdlMetin.opacity(0.10),
                             lineWidth: isFocused ? 1 : 0.5
                         )
                 )

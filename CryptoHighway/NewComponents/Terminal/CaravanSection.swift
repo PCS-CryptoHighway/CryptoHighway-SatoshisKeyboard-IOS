@@ -174,7 +174,7 @@ struct CaravanSection: View {
 
                                 Text(FounderOfferViewModel.contentsLine(pack))
                                     .font(.inter(normalize(11), weight: .medium))
-                                    .foregroundStyle(.colorTextMutedDark2)
+                                    .foregroundStyle(Color.rdlSolukIkincil)
                                     .lineLimit(2)
 
                                 // Dalga 8 — 1Hz yalnız bu leaf'te (P7 perf).
@@ -227,7 +227,7 @@ struct CaravanSection: View {
                         if !founderPriceReady && !founderVM.isPurchasing {
                             Text(AppLocale.t("offer.fault.storeNotReady"))
                                 .font(.inter(normalize(10), weight: .medium))
-                                .foregroundStyle(.colorTextMutedDark2)
+                                .foregroundStyle(Color.rdlSolukIkincil)
                                 .multilineTextAlignment(.center)
                         }
 
@@ -501,7 +501,7 @@ struct CaravanSection: View {
                         .rdlYazi(.bolum)
                     Text(line)
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                     // Anchor-pricing değer satırı (server'dan gerçek à-la-carte
                     // içerik değeri; Omnibus-uyumlu, istemci sahte değer üretmez).
@@ -560,7 +560,7 @@ struct CaravanSection: View {
 
             Text(AppLocale.t("caravan.sealed.body"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .padding(.horizontal, normalizeWidth(32))
@@ -586,7 +586,7 @@ struct CaravanSection: View {
 
             Text(AppLocale.t("caravan.p1x.earnedBody"))
                 .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
             SKBilgiDugmesi(kimlik: "ch.terminal.caravan")
@@ -622,7 +622,7 @@ struct CaravanSection: View {
 
                 Text(AppLocale.t("caravan.gold.blurb"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .padding(.horizontal, normalizeWidth(24))
@@ -923,7 +923,7 @@ struct CaravanSection: View {
                 // varyant: yol azığı metaforu; CTA zaten "plans"e götürüyor.
                 Text(AppLocale.t("caravan.premium.body"))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .padding(.horizontal, normalizeWidth(24))

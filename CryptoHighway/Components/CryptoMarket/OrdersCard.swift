@@ -11,7 +11,7 @@ struct OrdersCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
     var side: String = "Long" // Plan §60 — Apple-safe terminology
-    var sideColor: Color = .colorPrimary1
+    var sideColor: Color = Color.rdlKazancCH
     var sizeUsd: String = "10000"
     var marginUsd: String = "100"
     var limitPrice: String = "90000"
@@ -51,7 +51,7 @@ struct OrdersCard: View {
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorTextDark.opacity(0.08))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.08))
                     )
 
                 Spacer()
@@ -76,7 +76,7 @@ struct OrdersCard: View {
                     if etched {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                             .frame(
                                 width: normalizeWidth(16),
                                 height: normalizeWidth(16)
@@ -184,7 +184,7 @@ struct OrdersCard: View {
                             .padding(.horizontal, normalizeWidth(8))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
-                                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                             )
                     }
                     .buttonStyle(LFAPressStyle())
@@ -196,12 +196,12 @@ struct OrdersCard: View {
                 } label: {
                     Text("Close")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                         .padding(.vertical, normalizeHeight(6))
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.brand.opacity(0.1))
+                                .foregroundStyle(Color.rdlVurgu.opacity(0.1))
                         )
                 }
                 .buttonStyle(LFAPressStyle())

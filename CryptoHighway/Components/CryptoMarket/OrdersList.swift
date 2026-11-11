@@ -62,7 +62,7 @@ struct OrdersList: View {
             
             if orderVM.isLoadingMore {
                 ProgressView()
-                    .tint(.colorPrimary1)
+                    .tint(Color.rdlKazancCH)
                     .padding(
                         .top,
                         normalizeHeight(10)

@@ -33,10 +33,10 @@ struct ActivityPnl: View, Equatable {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(16), height: normalizeHeight(16))
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
 
                 Text("PNL")
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .font(.inter(normalize(14), weight: .bold))
 
                 // MARK: - 24h Section

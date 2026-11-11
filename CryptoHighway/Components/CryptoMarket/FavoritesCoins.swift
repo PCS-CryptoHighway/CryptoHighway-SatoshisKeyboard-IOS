@@ -43,7 +43,7 @@ struct FavoritesRow<PriceContent: View>: View {
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                 .foregroundStyle(
-                    isFavorite ? .colorPrimary2 : .colorTextMutedDark
+                    isFavorite ? Color.rdlAmberCH : Color.rdlSolukAcik
                 )
                 .onTapGesture {
                     hapticFeedback()
@@ -59,7 +59,7 @@ struct FavoritesRow<PriceContent: View>: View {
                     .foregroundStyle(Color.rdlMetin)
                     + Text(pairSuffix)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark))
+                    .foregroundStyle(Color.rdlSolukAcik))
             }
             .padding(.leading, normalizeWidth(8))
 

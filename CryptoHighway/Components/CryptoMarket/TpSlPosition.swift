@@ -154,7 +154,7 @@ struct TpSlPosition: View {
     private func hint(_ text: String, warning: Bool = false) -> some View {
         Text(text)
             .font(.inter(normalize(9), weight: .regular))
-            .foregroundStyle(warning ? Color.colorError : Color.rdlSolukIkincil)
+            .foregroundStyle(warning ? Color.rdlZararCH : Color.rdlSolukIkincil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, normalizeHeight(4))
@@ -165,7 +165,7 @@ struct TpSlPosition: View {
         if let text {
             Text(text)
                 .font(.inter(normalize(9), weight: .medium))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, normalizeHeight(2))
@@ -189,7 +189,7 @@ struct TpSlPosition: View {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("Take Profit"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
 
                         CustomRoundedTextField(
                             value: $takeProfit,
@@ -210,7 +210,7 @@ struct TpSlPosition: View {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(AppLocale.t("Stop Loss"))
                                 .font(.inter(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSolukAcik)
                             // KAYNAK İZİ — SL bandı, likidasyon ipucu ve dar bant
                             // eşiği. Kod etiketin yanında; bant satırı sarılır.
                             SKIzKodu("EKZ5NPQ1")
@@ -290,11 +290,11 @@ struct TpSlPosition: View {
                                     width: normalizeWidth(160),
                                     height: normalizeHeight(40)
                                 )
-                                .foregroundStyle(.colorPrimary1)
+                                .foregroundStyle(Color.rdlKazancCH)
 
                             Text(AppLocale.t("Save"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlZemin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

@@ -336,7 +336,7 @@ struct LFABadgeSection: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         LFABadgeSection()
             .environmentObject(LFAViewModel())
             .environmentObject(MainFlowRouter())

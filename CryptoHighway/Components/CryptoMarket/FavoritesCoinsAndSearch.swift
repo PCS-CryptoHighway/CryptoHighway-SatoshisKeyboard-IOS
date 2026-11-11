@@ -47,7 +47,7 @@ struct FavoritesCoinsAndSearch: View {
                 .renderingMode(.template)
                 .foregroundStyle(
                     favoritesVM.isFavorite("\(selectedSymbol)")
-                        ? .colorPrimary2 : .colorTextMutedDark
+                        ? Color.rdlAmberCH : Color.rdlSolukAcik
                 )
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
             }

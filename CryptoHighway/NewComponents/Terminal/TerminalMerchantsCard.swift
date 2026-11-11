@@ -64,7 +64,7 @@ struct TerminalMerchantsCard: View {
     // → repeatForever YOK; fiyat değişmiyorsa sıfır iş (120Hz bütçe-dostu).
     @State private var tickFlash: CGFloat = 0
     @State private var tickUp: Bool = true
-    private var tickColor: Color { tickUp ? .colorPrimary1 : .colorError }
+    private var tickColor: Color { tickUp ? Color.rdlKazancCH : Color.rdlZararCH }
 
     var body: some View {
         Button(action: {
@@ -242,7 +242,7 @@ struct TerminalMerchantsCard: View {
                 if pair.lastPriceStale == true {
                     Image(systemName: "clock.badge.exclamationmark")
                         .font(.system(size: normalize(9), weight: .semibold))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         .accessibilityLabel(AppLocale.t("market.price.stale.a11y"))
                 }
                 Text(formattedPrice(lastPrice, dil: AppLocale.paraDili))
@@ -266,14 +266,14 @@ struct TerminalMerchantsCard: View {
                 .monospacedDigit()
                 .foregroundStyle(
                     pair.priceChange24h.contains("-")
-                        ? Color.colorError : Color.colorPrimary1
+                        ? Color.rdlZararCH : Color.rdlKazancCH
                 )
                 .padding(.horizontal, normalizeWidth(6))
                 .padding(.vertical, 2)
                 .background(
                     Capsule().fill(
                         (pair.priceChange24h.contains("-")
-                            ? Color.colorError : Color.colorPrimary1)
+                            ? Color.rdlZararCH : Color.rdlKazancCH)
                             .opacity(0.12)
                     )
                 )

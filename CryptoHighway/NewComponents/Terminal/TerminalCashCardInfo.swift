@@ -145,7 +145,7 @@ struct TerminalCashCardInfo: View {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
 
                 Text(AppLocale.t("terminal.marketPrice"))
                     .font(.inter(normalize(11), weight: .medium))
@@ -170,7 +170,7 @@ struct TerminalCashCardInfo: View {
                     if isLoading {
                         Text(AppLocale.t("terminal.priceLoading"))
                             .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.white.opacity(0.3))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     } else {
                         Text(oranMetni)
                         .font(.inter(normalize(12), weight: .regular))
@@ -212,7 +212,7 @@ struct TerminalCashCardInfo: View {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
 
                 Text(AppLocale.t("terminal.limitPrice"))
                     .font(.inter(normalize(11), weight: .medium))
@@ -316,5 +316,5 @@ struct TerminalCashCardInfo: View {
         )
     }
     .padding()
-    .background(Color.colorTabBar)
+    .background(Color.rdlDerinlik)
 }

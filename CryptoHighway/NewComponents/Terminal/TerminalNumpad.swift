@@ -91,7 +91,7 @@ struct TerminalNumpad: View {
                                 cornerRadius: normalize(getItemRadius(item))
                             )
                             .strokeBorder(
-                                Color.brand.opacity(hasHairline(item) ? 0.12 : 0),
+                                Color.rdlVurgu.opacity(hasHairline(item) ? 0.12 : 0),
                                 lineWidth: 0.5
                             )
                         )
@@ -121,7 +121,7 @@ struct TerminalNumpad: View {
                                         weight: .semibold
                                     )
                                 )
-                                .foregroundStyle(.brand)
+                                .foregroundStyle(Color.rdlVurgu)
                         }
                     }
                     // X60: tuş yüksekliği yazıdan geliyordu (~38 pt) — 44 pt dokunma tabanı, dört sıra eşit.
@@ -164,12 +164,12 @@ struct TerminalNumpad: View {
 
     private func textColor(for str: String) -> Color {
         if str == "," { return .rdlMetin }
-        return isActionBtn(str) ? .brand: .rdlMetin
+        return isActionBtn(str) ? Color.rdlVurgu: .rdlMetin
     }
 
     private func getBackgroundColor(for item: KeypadItem) -> Color {
         // Ortak kullanılan özel renk (Cyan/Teal benzeri renk ve opacity)
-        let actionColor = Color.brand.opacity(0.05)
+        let actionColor = Color.rdlVurgu.opacity(0.05)
 
         switch item {
         case .text(let str):

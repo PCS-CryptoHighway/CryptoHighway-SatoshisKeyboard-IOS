@@ -231,7 +231,7 @@ struct LFAEquipmentSection: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         LFAEquipmentSection()
             .environmentObject(LFAViewModel())
             .environmentObject(MainFlowRouter())

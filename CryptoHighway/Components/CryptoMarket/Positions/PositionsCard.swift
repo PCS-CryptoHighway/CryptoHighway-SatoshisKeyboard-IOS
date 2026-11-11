@@ -12,7 +12,7 @@ struct PositionsCard: View {
     var coinName: String = "BTCUSDT"
     var leverage: Int = 1
     var side: String = "Long"
-    var sideColor: Color = .colorPrimary1
+    var sideColor: Color = Color.rdlKazancCH
     /// 2026-05-11 — Pozisyon açıldığı andaki keyboard internal level snapshot.
     /// Backend (deployment.service.ts) cap'lenmemiş gerçek level'ı DB'ye
     /// kaydediyor. UI tier/level'i bundan derive eder. Legacy pozisyonlarda
@@ -92,7 +92,7 @@ struct PositionsCard: View {
     @State private var etched = false
     private var edgeAccent: Color {
         if isLoss { return Color.brandRed }
-        return IdentitySet(rawValue: wornRaw)?.accent ?? .colorPrimary1
+        return IdentitySet(rawValue: wornRaw)?.accent ?? Color.rdlKazancCH
     }
 
 
@@ -130,7 +130,7 @@ struct PositionsCard: View {
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorTextDark.opacity(0.08))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.08))
                     )
 
                 Spacer()
@@ -155,7 +155,7 @@ struct PositionsCard: View {
                     if etched {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                             .frame(
                                 width: normalizeWidth(16),
                                 height: normalizeWidth(16)
@@ -280,7 +280,7 @@ struct PositionsCard: View {
                         Text(verbatim: SKSayi.bps(Double(marginBurn) * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 60% · TR %60
                             .font(.inter(normalize(11), weight: .semibold))
                             .monospacedDigit()
-                            .foregroundStyle(marginBurn >= 60 ? Color.colorError : Color.likidasyonTuruncu)
+                            .foregroundStyle(marginBurn >= 60 ? Color.rdlZararCH : Color.likidasyonTuruncu)
                             .contentTransition(.numericText())
                     } else {
                         Text("")
@@ -309,7 +309,7 @@ struct PositionsCard: View {
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.1))
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -320,12 +320,12 @@ struct PositionsCard: View {
                 } label: {
                     Text("Close")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                         .padding(.vertical, normalizeHeight(6))
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.brand.opacity(0.1))
+                                .foregroundStyle(Color.rdlVurgu.opacity(0.1))
                         )
                 }
                 .buttonStyle(LFAPressStyle())

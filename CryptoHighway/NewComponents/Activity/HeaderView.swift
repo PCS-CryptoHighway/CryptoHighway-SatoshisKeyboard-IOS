@@ -593,7 +593,7 @@ struct HeaderGoldCoin: View {
                 // `para_ayrimi_guard` etiket↔kaynak bağını derleme anında literalden okur.
                 label: "GOLD",
                 value: userVM.goldMetni,
-                valueColor: .colorPrimary2
+                valueColor: Color.rdlAmberCH
             )
             if isLowGold {
                 Text(AppLocale.t("activity.header.getGold"))
@@ -728,7 +728,7 @@ struct HeaderOnlineCount: View {
     var body: some View {
         HStack(spacing: 2) {
             Circle()
-                .fill(.brand)
+                .fill(Color.rdlVurgu)
                 .frame(width: 6, height: 6)
             // ══ R0 MUTE (2026-08-21, §7b.3) ═══════════════════════════════
             // Performans SÜRERKEN (P1: LFA zinciri) rakam basılmaz — nokta
@@ -771,7 +771,7 @@ struct HeaderUPNL: View {
 
     private var pnlColor: Color {
         if realTimeVM.unrealizedPnl < 0 { return Color.brandRed }
-        if realTimeVM.unrealizedPnl > 0 { return .colorPrimary1 }
+        if realTimeVM.unrealizedPnl > 0 { return Color.rdlKazancCH }
         return Color.rdlSolukIkincil
     }
 
@@ -853,11 +853,11 @@ struct StreakIndicator: View {
 
         ZStack {
             Circle()
-                .stroke(.white.opacity(0.1), lineWidth: 2)
+                .stroke(Color.rdlMetin.opacity(0.1), lineWidth: 2)
                 .frame(width: 20, height: 20)
             Circle()
                 .trim(from: 0, to: fraction)
-                .stroke(.brand, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(Color.rdlVurgu, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .frame(width: 20, height: 20)
                 .rotationEffect(.degrees(-90))
             // ZERO LAW (Doktrin 2. Kural) — 20pt halkanın içine kelime sığmaz;
@@ -865,7 +865,7 @@ struct StreakIndicator: View {
             // streak yokken "1" yazılmaz, gün-bir mührü gösterilir.
             Text(streak > 0 ? "\(streak)" : ZeroLaw.dayOneTight)
                 .font(.inter(streak > 0 ? 8 : 7, weight: .bold))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Color.rdlMetin.opacity(0.8))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

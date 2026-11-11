@@ -13,7 +13,7 @@ import SwiftUI
 /// brand teal. matchedGeometry çağıran tarafta uygulanır.
 struct DoctrineSelectedTabBackground: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
-    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brand }
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.rdlVurgu }
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
@@ -33,7 +33,7 @@ struct DoctrineSelectedTabBackground: View {
 /// Full-width tab bar'larda seçili/pasif metin rengi — doktrin-accent reaktif.
 private struct DoctrineTabAccent {
     static func color(worn: String, isSelected: Bool) -> Color {
-        let accent = IdentitySet(rawValue: worn)?.accent ?? .brand
+        let accent = IdentitySet(rawValue: worn)?.accent ?? Color.rdlVurgu
         return isSelected ? accent : .rdlSoluk
     }
 }

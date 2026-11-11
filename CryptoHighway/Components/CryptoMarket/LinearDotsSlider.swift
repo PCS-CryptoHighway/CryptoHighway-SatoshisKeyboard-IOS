@@ -14,11 +14,11 @@ struct LinearDotsSlider: View {
     var thumbSize: CGFloat = 10
     var dotSize: CGFloat = 10
 
-    var fillColor: Color = .colorPrimary2
-    var trackColor: Color = .colorTextMutedDark2
-    var trackFillColor: Color = .colorPrimary2
-    var dotStrokeColor: Color = .colorTextMutedDark2
-    var dotFillColor: Color = .colorBackgroundDark
+    var fillColor: Color = Color.rdlAmberCH
+    var trackColor: Color = Color.rdlSolukIkincil
+    var trackFillColor: Color = Color.rdlAmberCH
+    var dotStrokeColor: Color = Color.rdlSolukIkincil
+    var dotFillColor: Color = Color.rdlZemin
 
     var snapToTicks: Bool = false
     var onEditingChanged: ((Bool) -> Void) = { _ in }
@@ -98,7 +98,7 @@ struct LinearDotsSlider: View {
                         ValueBubble(
                             text: valueLabel(value),
                             bgColor: .rdlGirdi,
-                            textColor: .colorTextDark
+                            textColor: Color.rdlMetin
                         )
                         .frame(width: bubbleW, height: bubbleH)
                         .position(x: safeX, y: bubbleY)
@@ -208,8 +208,8 @@ struct LinearDotsSlider: View {
             let domainVal = valueFromPosition(t)
             let tickX = positionFromValue(domainVal) * W
             let isPassed = tickX <= progress * W
-            let currentFill = isPassed ? Color.colorTextDark : dotFillColor
-            let currentStroke = isPassed ? Color.colorTextDark : dotStrokeColor
+            let currentFill = isPassed ? Color.rdlMetin : dotFillColor
+            let currentStroke = isPassed ? Color.rdlMetin : dotStrokeColor
 
             Circle()
                 .stroke(currentStroke, lineWidth: 2)

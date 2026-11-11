@@ -29,6 +29,8 @@ SET = "CryptoHighway/View/Main/Settings/Settings.swift"
 HDR = "CryptoHighway/Components/Common/Header.swift"
 BTN = "CryptoHighway/Components/Common/CustomButton.swift"
 MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
+TRM = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+CMK = "CryptoHighway/Components/CryptoMarket/ChartErrorView.swift"
 GOVDE2 = "    var body: some View {\n"
 
 # (ad, dosya, eski, yeni, beklenen: "olmeli" | "yasamali")
@@ -50,6 +52,8 @@ MUTANTLAR = [
     ("M17 T4: başlık çizgisi colorBorder'a döner", HDR, "Color.rdlCizgiCH", ".colorBorder", "olmeli:G5"),
     ("M18 T4: ortak bileşene colorTextDark döner", BTN, "Color.rdlMetin", "Color.colorTextDark", "olmeli:G5"),
     ("M19 T4: Classic çekmecesi istisna", MENU, GOVDE, GOVDE + "        let _ = Color.colorTextDark\n", "g5yok"),
+    ("M20 T2: Terminal bileşenine colorPrimary1 döner", TRM, "Color.rdlKazancCH", ".colorPrimary1", "olmeli:G5"),
+    ("M21 T2: CryptoMarket'e colorTextDark döner", CMK, "Color.rdlMetin", "Color.colorTextDark", "olmeli:G5"),
 ]
 YENI_DOSYA = "CryptoHighway/SK/X95Yeni.swift"
 

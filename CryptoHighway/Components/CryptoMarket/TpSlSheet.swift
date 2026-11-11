@@ -56,7 +56,7 @@ struct TpSlSheet: View {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("Take Profit"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
 
                         CustomRoundedTextField(
                             value: $takeProfit,
@@ -75,7 +75,7 @@ struct TpSlSheet: View {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("Stop Loss"))
                             .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
 
                         CustomRoundedTextField(
                             value: $stopLoss,
@@ -166,11 +166,11 @@ struct TpSlSheet: View {
                                     width: normalizeWidth(160),
                                     height: normalizeHeight(40)
                                 )
-                                .foregroundStyle(.colorPrimary1)
+                                .foregroundStyle(Color.rdlKazancCH)
 
                             Text(AppLocale.t("Save"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlZemin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

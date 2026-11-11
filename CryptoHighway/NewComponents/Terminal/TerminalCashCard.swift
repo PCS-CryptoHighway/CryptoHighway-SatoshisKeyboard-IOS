@@ -186,14 +186,14 @@ struct TerminalCashCard: View {
                         )
 
                     Circle()
-                        .foregroundStyle(.colorTextDark.opacity(0.05))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.05))
                         .frame(
                             width: normalizeWidth(34),
                             height: normalizeWidth(34)
                         )
 
                     Circle()
-                        .foregroundStyle(.brand.opacity(0.2))
+                        .foregroundStyle(Color.rdlVurgu.opacity(0.2))
                         .frame(
                             width: normalizeWidth(32),
                             height: normalizeWidth(32)
@@ -206,7 +206,7 @@ struct TerminalCashCard: View {
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
                         )
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                 }
                 // Coachmark spotlight'ın toggle'ı TAM çerçevelemesi için anchor
                 // burada; .offset yerine negatif padding — offset yalnız render

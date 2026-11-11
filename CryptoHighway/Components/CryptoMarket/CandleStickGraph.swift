@@ -50,7 +50,7 @@ struct PriceLineChart: View {
         let yonSerisi: [Candle] = gorunen.count >= 2 ? gorunen : items
         let yonRenk: Color = {
             guard let ilk = yonSerisi.first?.close, let son = yonSerisi.last?.close,
-                  ilk != son else { return .colorTextDark }
+                  ilk != son else { return Color.rdlMetin }
             return son > ilk ? .brandGreen : .brandRed
         }()
 
@@ -313,7 +313,7 @@ private func inspectContent(
             y: .value("Close", h.close)
         )
         .symbolSize(22)
-        .foregroundStyle(Color.colorPrimary2)
+        .foregroundStyle(Color.rdlAmberCH)
         .annotation(position: annPos, alignment: annotationAlignment) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025

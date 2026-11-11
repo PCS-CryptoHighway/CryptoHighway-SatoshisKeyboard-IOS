@@ -12,7 +12,7 @@ struct TradesCard: View {
     var coinName: String = "SOL"
     var leverage: Int = 1
     var side: String = "LONG" // Plan §57 PASS 2 — Apple-safe terminology
-    var sideColor: Color = Color.colorPrimary1
+    var sideColor: Color = Color.rdlKazancCH
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
@@ -131,12 +131,12 @@ struct TradesCard: View {
 
                 Text("\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.rdlKazancCH)
                     .padding(.vertical, normalizeHeight(4))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorPrimary1.opacity(0.1))
+                            .foregroundStyle(Color.rdlKazancCH.opacity(0.1))
                     )
 
                 // Apple 3.1.5(a) — simüle trade işareti.
@@ -147,7 +147,7 @@ struct TradesCard: View {
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorTextDark.opacity(0.08))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.08))
                     )
 
                 if let badge = closeReasonBadge {
@@ -326,7 +326,7 @@ struct TradesCard: View {
                     if etched {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: normalize(14), weight: .semibold))
-                            .foregroundStyle(Color.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                             .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                     } else {
                         Image("export")
@@ -363,7 +363,7 @@ struct TradesCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        Color.rdlDerinlik.ignoresSafeArea()
         TradesCard()
     }
 }

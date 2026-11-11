@@ -48,7 +48,7 @@ struct IntervalsSheet: View {
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
                                     .stroke(lineWidth: normalize(1))
-                                    .foregroundStyle(isSelected ? .colorPrimary2 : Color.rdlMetin)
+                                    .foregroundStyle(isSelected ? Color.rdlAmberCH : Color.rdlMetin)
                             )
                             .onTapGesture {
                                 hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)

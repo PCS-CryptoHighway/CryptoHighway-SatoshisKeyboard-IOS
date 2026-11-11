@@ -91,7 +91,7 @@ struct TimeButtons: View {
                                     RoundedRectangle(cornerRadius: normalize(6))
                                         .foregroundStyle(selectedTime == time ? accent.opacity(0.14) : .clear)
                                 )
-                                .foregroundStyle(selectedTime == time ? accent : .colorTextMutedDark2)
+                                .foregroundStyle(selectedTime == time ? accent : Color.rdlSolukIkincil)
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     }

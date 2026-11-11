@@ -77,7 +77,7 @@ struct TerminalActionPanel: View {
             .overlay(alignment: .bottom) {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(.white.opacity(0.85))
+                        .fill(Color.rdlMetin.opacity(0.85))
                         .frame(width: geo.size.width * commitRatio, height: normalizeHeight(2))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 }

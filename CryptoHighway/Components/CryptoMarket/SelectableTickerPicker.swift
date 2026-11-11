@@ -35,7 +35,7 @@ struct SelectableTicker: View {
                             .foregroundStyle(Color.rdlGirdi)
                         Rectangle()
                             .frame(height: normalizeHeight(1))
-                            .foregroundStyle(.colorPrimary2)
+                            .foregroundStyle(Color.rdlAmberCH)
                             .offset(y: normalizeHeight(2))
                     }
                 }

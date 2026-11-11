@@ -29,8 +29,8 @@ enum LFASlashTheme: Equatable {
     case defaultTheme
     case mugetsu
 
-    static let defaultLine: Color = .brand
-    static var defaultGlow: Color { Color.brand.opacity(0.55) }
+    static let defaultLine: Color = Color.rdlVurgu
+    static var defaultGlow: Color { Color.rdlVurgu.opacity(0.55) }
 
     var hasWhiteFlash: Bool { self == .mugetsu }
 }
@@ -228,7 +228,7 @@ private struct StrikeView: View {
                 // PERF: iki blur shadow 12+4 → tek shadow 6 (ince blade zaten parlak).
                 .shadow(color: particle.energy.opacity(0.85), radius: 6)
             Capsule()
-                .fill(.white)
+                .fill(Color.rdlMetin)
                 .frame(width: length * 0.9, height: max(1, th * 0.22))
         }
     }
