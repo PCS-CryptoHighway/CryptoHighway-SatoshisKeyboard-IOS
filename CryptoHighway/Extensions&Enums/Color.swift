@@ -175,6 +175,14 @@ extension Color {
     ///   Altın ve doktrin aksanı KİMLİKTİR, temaya bağlanmaz — mürekkebi de
     ///   bağlanmaz: `inkOnGold`.
     static var inkOnAccent: Color { Color(hex: TemaYonetici.palet.vurguUstu) }
+    /// VURGU ÜSTÜ METİN — X127-1 (`X95-SIYAH-ROL-NOTU`, orkestra kabulü): `rdlVurgu` dolgusunun üstünde BUGÜN SİYAH
+    /// (`colorBlack` / `.black`) yazılan yazı. Pro: varlık kataloğunun `colorBlack`'i — bugünkü piksel (`kartZemini` emsali,
+    /// `inkOnAccent`in Pro değeri #020E14 birebir değil). Öteki temalar `inkOnAccent` (`vurguUstu`): Simple/Focus'ta vurgu
+    /// #111111 ve siyah yazı 1,1:1'di, beyaz 18,9:1. ⚠ Zemin `rdlVurgu` olmalı: `.brand` asset'i temaya bağlı değildir
+    /// (#2DD4A8 her temada) ve üstünde beyaz 1,9:1 kalır — çift birlikte göçer (`vurgu_ustu_metin_guard`).
+    static var rdlVurguUstuMetin: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorBlack : inkOnAccent
+    }
     /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
     /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —

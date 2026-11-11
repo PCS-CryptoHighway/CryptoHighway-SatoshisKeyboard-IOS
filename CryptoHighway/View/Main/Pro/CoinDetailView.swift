@@ -30,6 +30,13 @@ struct CoinDetailView: View {
     private var itemVol24:    Double { Double(marketplaceVM.pairSnapshot?.volume24h      ?? "") ?? 0 }
 
 
+    /// «Trade» CTA'nın TEK kurucusu (X127-1): ekran ve DEBUG vitrini (`SKTusVitrini`, gerçek veride çift fiyatı yokken
+    /// CoinDetail açılamaz) aynı satırı çizer. Zemin `rdlVurgu`, yazı `rdlVurguUstuMetin` (önceden `.colorBlack`).
+    static func tradeDugmesi(_ eylem: @escaping () -> Void) -> CustomButton {
+        CustomButton(title: AppLocale.t("page.trade.cta"), bgColor: Color.rdlVurgu, textColor: Color.rdlVurguUstuMetin,
+                     cornerRadius: 12, action: eylem)
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
@@ -180,12 +187,7 @@ struct CoinDetailView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
 
-                CustomButton(
-                    title: AppLocale.t("page.trade.cta"),
-                    bgColor: Color.rdlVurgu,
-                    textColor: .colorBlack,
-                    cornerRadius: 12
-                ) {
+                Self.tradeDugmesi {
                     router.popToRoot()
                     if isItemContext {
                         router.navigateToTerminal(.item)

@@ -139,6 +139,24 @@ struct SKTusVitrini: View {
            (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("zarar-\(TemaYonetici.ortak.etkinTema.rawValue)-metin.png"))) != nil {
             kare += 1
         }
+        // X127-1: VURGU ÜSTÜ METİN — gerçek veride açılamayan iki çağrı yeri (CoinDetail: çiftin fiyatı yokken fiyat bloğu
+        // düğme değil; TruePosition: sinyal kartı yok) GERÇEK kurucularıyla: `CoinDetailView.tradeDugmesi` ve `TruePositionCard`
+        // (satırsız — yalnız «Execute» tuşu ölçülür; açık + bloklu). Ağ yok, sayı yok.
+        let vurgu = ImageRenderer(content: VStack(alignment: .leading, spacing: 16) {
+            CoinDetailView.tradeDugmesi {}
+            TruePositionCard(positionName: "Long", imageName: "Check", rows: [], description: "", isExecuteBlocked: false)
+            TruePositionCard(positionName: "Long", imageName: "Check", rows: [], description: "", isExecuteBlocked: true)
+        }
+        .padding(normalize(12))
+        .frame(width: w, alignment: .leading)
+        .background(Color.rdlZemin)
+        .environment(\.colorScheme, TemaYonetici.ortak.etkinTema.renkSemasi))
+        vurgu.proposedSize = ProposedViewSize(width: w, height: nil)
+        vurgu.scale = 3
+        if let dizin, let png = vurgu.uiImage?.pngData(),
+           (try? png.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("vurgu-\(TemaYonetici.ortak.etkinTema.rawValue)-cta.png"))) != nil {
+            kare += 1
+        }
         return ["tus-vitrini", "kare=\(kare)", "yer=\(yerler.count + 1)", "tema=" + TemaYonetici.ortak.etkinTema.rawValue, ""].joined(separator: "|")
     }
 }

@@ -98,7 +98,7 @@ CryptoHighway/Components/Proving/ProvingLedgerView.swift	2
 CryptoHighway/Components/Settings/AppVersionSheet.swift	7
 CryptoHighway/Components/Settings/AvatarUpdateView.swift	2
 CryptoHighway/Components/Settings/FPSCounterHUD.swift	4
-CryptoHighway/Components/Settings/GraphicsSettingsView.swift	27
+CryptoHighway/Components/Settings/GraphicsSettingsView.swift	24
 CryptoHighway/Components/Settings/MarketingConsentSheet.swift	1
 CryptoHighway/Components/Settings/NotificationsSettingsView.swift	16
 CryptoHighway/Components/Settings/UpdatePasswordView.swift	6
@@ -115,7 +115,7 @@ CryptoHighway/Components/Signal/RingChart.swift	4
 CryptoHighway/Components/Signal/SignalHistorySection.swift	4
 CryptoHighway/Components/Signal/SignalLeaderboardSheet.swift	4
 CryptoHighway/Components/Signal/SignalStreakBar.swift	3
-CryptoHighway/Components/Signal/TruePositionCard.swift	6
+CryptoHighway/Components/Signal/TruePositionCard.swift	1
 CryptoHighway/Components/Silkroad/BuyItemSheet.swift	3
 CryptoHighway/Components/Silkroad/CaravanCardBase.swift	4
 CryptoHighway/Components/Silkroad/CreateStoreItem.swift	1
@@ -256,7 +256,7 @@ CryptoHighway/View/Main/MaintenanceView/MaintenanceView.swift	2
 CryptoHighway/View/Main/Market/Market.swift	1
 CryptoHighway/View/Main/MyOrdersView.swift	1
 CryptoHighway/View/Main/OrderHubView.swift	5
-CryptoHighway/View/Main/Pro/CoinDetailView.swift	2
+CryptoHighway/View/Main/Pro/CoinDetailView.swift	1
 CryptoHighway/View/Main/Pro/CoinStatsCard.swift	1
 CryptoHighway/View/Main/Pro/CryptoTickerRow.swift	1
 CryptoHighway/View/Main/Pro/MatrixRainView.swift	2

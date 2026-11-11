@@ -46,14 +46,17 @@ struct TruePositionCard: View {
                                     width: normalizeWidth(12),
                                     height: normalizeWidth(14)
                                 )
-                                .foregroundStyle(.colorBlack.opacity(0.5))
+                                .foregroundStyle(Color.rdlVurguUstuMetin.opacity(0.5))
                         }
                         Text("Execute")
                             .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(isExecuteBlocked ? .colorBlack.opacity(0.5) : .colorBlack)
+                            .foregroundStyle(isExecuteBlocked ? Color.rdlVurguUstuMetin.opacity(0.5) : Color.rdlVurguUstuMetin)
                         if !isExecuteBlocked {
+                            // X127-1: ▶ varlığı #000000 PDF — yazıyla aynı rol; şablon olarak `rdlVurguUstuMetin` (Pro'da aynı siyah).
                             Image("Play")
+                                .renderingMode(.template)
                                 .resizable()
+                                .foregroundStyle(Color.rdlVurguUstuMetin)
                                 .frame(
                                     width: normalizeWidth(16),
                                     height: normalizeWidth(16)
@@ -64,7 +67,8 @@ struct TruePositionCard: View {
                     .padding(.horizontal, normalizeWidth(12))
                     .background {
                         RoundedRectangle(cornerRadius: normalize(100))
-                            .foregroundStyle(isExecuteBlocked ? .brand.opacity(0.4) : .brand)
+                            // X127-1: zemin yazının çifti — `rdlVurgu` (Pro/Default'ta `.brand` ile aynı #2DD4A8).
+                            .foregroundStyle(isExecuteBlocked ? Color.rdlVurgu.opacity(0.4) : Color.rdlVurgu)
                     }
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

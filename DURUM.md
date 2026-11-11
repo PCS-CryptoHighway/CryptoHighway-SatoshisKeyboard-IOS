@@ -1,3 +1,11 @@
+## 2026-11-11 · iOS X127-1 — vurgu üstü metin rolü `rdlVurguUstuMetin` (X95 siyah rol notu, dilim 1/5) · dal `sk-x127-547` (sk 12a237e0, T4 + 550 üstüne taşındı) · orkestra ba8dd763 · **push yok**
+
+- Token `Color.rdlVurguUstuMetin`: Pro `colorBlack` (varlık, bugünkü piksel; `kartZemini` emsali) · öteki temalar `inkOnAccent`. Dört yer + ▶: CoinDetail «Trade» CTA (tek kurucu `tradeDugmesi`) · TruePosition «Execute» yazı + kilit + ▶ (`Play` #000 PDF → şablon) · Ayarlar › Grafik seçili hap.
+- Çift: TruePosition kapsülü ve Grafik hapı zemini `.brand` (asset, temaya bağsız #2DD4A8) → `rdlVurgu` (Pro/Default aynı değer). Yalnız yazı göçseydi Simple'da beyaz/camgöbeği 1,89:1.
+- Kare (`X127-547-kare/`): Pro önce/sonra **0 piksel fark** (CTA vitrini + gerçek Grafik ekranı) · Default en büyük 35 (siyah → #03231A, beklenen) · Simple/Focus CTA 1,11:1 → ≈18,9:1. CoinDetail ve Execute gerçek veride açılamadı (çift fiyatı yok · sinyal kartı yok) → `SKTusVitrini` gerçek kurucularla (yalnız DEBUG).
+- Nöbet `vurgu_ustu_metin_guard` 5 yasa (V4: 9 tema AA, en düşük 8,81:1) + mutasyon 11 + 2 kontrol 13/13. NOBET_TABANI 556 → 557; set 557 yeşil (`SK_SUNUCU_WORKTREE=Server`).
+- T4 sonrası: `tema_gocu --yaz` kilidi 1337 → 1328 (yalnız bu dilimin üç dosyası: Grafik 27→24 · TruePosition 6→1 · CoinDetail 2→1); kareler yeni tabanda yeniden (`X127-547-kare/t4/`), Pro yine 0 piksel.
+- Takip (bu dilim değil): aynı dosyalarda `.brand` başka rollerde (ikon, tint, rank) temaya bağsız; Grafik «Quality preset» satırları çukur dilimi.
 ## 2026-11-10 · iOS Item Terminal açılış perdesi — uyanış töreni kapıda başlar · dal `sk-x-itemterm` (sk 3581d767; ölçüm 099067d8 tabanında) · orkestra ba8dd763 · **push yok**
 
 - **Ölçüm (`XIT-OLCUM-550.md`):** perde 10,8–13,7 sn. Kapı = açılış videosu (4 sn); 6 veri isteği kapıyı tutmuyor; sunucu medyan 13 ms (kök değil). Kapıdan sonra kabuk ~2 sn'de kuruluyor, uyanış töreni (4,5 sn) ANCAK ondan sonra başlıyordu.

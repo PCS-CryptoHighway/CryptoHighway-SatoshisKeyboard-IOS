@@ -482,15 +482,16 @@ struct GraphicsSettingsView: View {
                 } label: {
                     Text(label)
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
-                        .foregroundStyle(on ? Color.black : Color.rdlMetin.opacity(0.6))
+                        .foregroundStyle(on ? Color.rdlVurguUstuMetin : Color.rdlMetin.opacity(0.6))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
                         .background(
                             Capsule()
-                                .fill(on ? Color.brand : Color.white.opacity(0.05))
+                                // X127-1: seçili hap `rdlVurgu` (yazısı `rdlVurguUstuMetin`; Pro/Default'ta `.brand` ile aynı #2DD4A8).
+                                .fill(on ? Color.rdlVurgu : Color.white.opacity(0.05))
                                 .overlay(
                                     Capsule().stroke(
-                                        on ? Color.brand : Color.rdlMetin.opacity(0.1),
+                                        on ? Color.rdlVurgu : Color.rdlMetin.opacity(0.1),
                                         lineWidth: 1
                                     )
                                 )
