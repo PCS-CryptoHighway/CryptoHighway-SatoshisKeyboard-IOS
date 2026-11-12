@@ -193,6 +193,9 @@ struct SKFiyatGrafigi: View {
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
             return yeni.isEmpty ? .bos : .dolu
         } catch {
+            // 571 (X133 deseni): görünüm/piyasa değişince `.task(id:)` iptal olur — iptal «ulaşılamadı» değil; nota ve
+            // son mumlara dokunmaz, yeniden sorma döngüsü de biter (yeni görev kendisi sorar).
+            if Task.isCancelled { return .kalici }
             // Başka piyasanın mumu bu başlığın altında kalmaz.
             if yukluSembol != sembol { yuklenenMumlar = [] }
             let not = SKTerminalHatasi.sinifla(error)
@@ -221,6 +224,9 @@ struct SKFiyatGrafigi: View {
 
     private func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }

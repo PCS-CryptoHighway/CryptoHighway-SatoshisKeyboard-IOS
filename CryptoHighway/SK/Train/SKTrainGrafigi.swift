@@ -366,6 +366,9 @@ struct SKTrainGrafigi: View {
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
             return yeni.isEmpty ? .bos : .dolu
         } catch {
+            // 571 (X133 deseni): görünüm/anahtar değişince `.task(id:)` iptal olur — iptal «ulaşılamadı» değil; nota ve
+            // son mumlara dokunmaz, yeniden sorma döngüsü de biter (yeni görev kendisi sorar).
+            if Task.isCancelled { return .kalici }
             if yukluAnahtar != anahtar { mumlar = [] }
             let not = SKTerminalHatasi.sinifla(error)
             yuklemeNotu = not

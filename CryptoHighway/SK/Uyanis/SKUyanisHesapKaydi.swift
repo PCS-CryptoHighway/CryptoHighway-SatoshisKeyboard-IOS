@@ -210,6 +210,9 @@ enum SKUyanisHesapKaydi {
     /// Publisher'ın İLK değeri (`IdentityClaimService.firstValue` deseni).
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }

@@ -418,6 +418,8 @@ final class SKLsaViewModel {
             bitir(s)
             return true
         } catch {
+            // 571 (X133 deseni): vade döngüsü yeniden kurulunca uçuştaki okuma iptal olur — OFFLINE yanıp sönmez.
+            if Task.isCancelled { return false }
             uyari = SKLsaHatasi.sinifla(error)
             baglantiyiDenetle()
             return false

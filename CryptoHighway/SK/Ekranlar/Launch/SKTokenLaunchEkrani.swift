@@ -78,6 +78,8 @@ final class SKLaunchModeli {
             durum = akis.isEmpty ? .bos : .hazir
             await detayOku()
         } catch {
+            // 571 (X133 deseni): ekrandan çıkınca `.task` iptal olur — iptal OFFLINE kartı açmaz; hâle dokunmaz.
+            if Task.isCancelled { return }
             durum = SKPiyasaDurumu.hatadan(error)
         }
     }

@@ -207,6 +207,10 @@ final class SKIlerlemeServisi {
         async let s: SKIlerlemeHali<SKSeriDurumuDTO> = oku("/sk/streak")
         async let y: SKIlerlemeHali<SKYolDurumuDTO> = oku("/sk/path")
         let (sYeni, yYeni) = await (s, y)
+        // 571 (X133 deseni): üst bar/Streak `.task`ı ya da açılım zamanlayıcısı iptal edilince iki okuma da OFFLINE döner
+        // — bu bir cevap değil. Seri, yol, deneme dedektörü ve zamanlayıcı olduğu gibi kalır (taze cevabın üstüne
+        // OFFLINE yazılmaz; zamanlayıcı düşmez).
+        if Task.isCancelled { return }
         seri = sYeni
         yol = yYeni
         denemeyiIsle(yYeni.veri?.trial)

@@ -164,6 +164,8 @@ final class SKArenaRoyaleViewModel {
                 await royaleyiOku(r.id)
             }
         } catch {
+            // 571 (X133 deseni): lobi döngüsü durdurulunca uçuştaki okuma iptal olur — bağlantı hâline dokunmaz.
+            if Task.isCancelled { return }
             let h = SKArenaHatasi.sinifla(error)
             if h.baglantiHatasi {
                 kapali = h == .modulKapali

@@ -167,6 +167,7 @@ final class SKCaravanOfficialServisi: ObservableObject {
     func yukle() async {
         guard APIConfig.adres != nil else { durum = .cevrimdisi; return }
         if durum == .yukleniyor { return }
+        let onceki = durum
         durum = .yukleniyor
         do {
             let z: SKResmiVitrinZarfi = try await istek(Endpoint(path: "/caravan/official", method: .GET),
@@ -174,6 +175,9 @@ final class SKCaravanOfficialServisi: ObservableObject {
             vitrin = z.data
             durum = .hazir
         } catch {
+            // 571 (X133 deseni): vitrin kapanınca `.task`/`.refreshable` iptal olur — iptal OFFLINE değil. Önceki hâl geri
+            // yazılır (`.yukleniyor`da kalsaydı yukarıdaki kapı dönüşteki her yüklemeyi kapatırdı).
+            if Task.isCancelled { durum = onceki; return }
             durum = .cevrimdisi
         }
     }
@@ -208,6 +212,9 @@ final class SKCaravanOfficialServisi: ObservableObject {
 
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }

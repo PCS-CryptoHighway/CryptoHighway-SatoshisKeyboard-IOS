@@ -98,10 +98,14 @@ final class SKManipModeli {
                 seciliId = enstrumanlar.first?.id
             }
             await boardOku()
+            // 571: iptal edilen görev pozisyon listesini boşaltmaz (iptal edilen okuma `nil` → `[]` olurdu).
+            if Task.isCancelled { return }
             pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
             durum = enstrumanlar.isEmpty ? .bos : .hazir
             await seciliyiOku()
         } catch {
+            // 571 (X133 deseni): ekrandan çıkınca `.task` iptal olur — iptal OFFLINE kartı açmaz; hâle dokunmaz.
+            if Task.isCancelled { return }
             durum = SKPiyasaDurumu.hatadan(error)
         }
     }
@@ -210,6 +214,8 @@ final class SKManipModeli {
             board = try await SKPiyasaServisi.ortak.board()
             boardDurumu = .hazir
         } catch {
+            // 571 (X133 deseni): iptal edilen okuma board kartını OFFLINE'a çevirmez; son board kalır.
+            if Task.isCancelled { return }
             board = nil
             boardDurumu = SKPiyasaDurumu.hatadan(error)
         }

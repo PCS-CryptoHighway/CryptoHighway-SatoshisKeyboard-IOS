@@ -172,6 +172,8 @@ final class SKArenaViewModel {
                 kuyruguKur(ben.queue.inQueue ? ben.queue : nil)
             }
         } catch {
+            // 571 (X133 deseni): iptal edilen görev bir düşüş değil — hâle ve son cevaba dokunmaz (OFFLINE yalan olur).
+            if Task.isCancelled { return }
             let h = SKArenaHatasi.sinifla(error)
             kapali = h == .modulKapali
             hesap = h == .hesapGerekli
@@ -268,9 +270,13 @@ final class SKArenaViewModel {
             } else {
                 // Sıradan düştük: eşleşme (canlı maç) ya da 10 dk düşmesi.
                 kuyruguBirak()
-                await yenile()
+                // 571: `kuyruguBirak` bu döngünün KENDİ görevini iptal etti — tam okuma aynı görevde koşsaydı isteği
+                // iptal edilir, eşleşen oyuncu düello yerine OFFLINE görürdü. Okuma kendi görevinde koşar.
+                Task { await self.yenile() }
             }
         } catch {
+            // 571 (X133 deseni): iptal edilen yoklama bir düşüş değil — uyarıya ve bağlantı hâline dokunmaz.
+            if Task.isCancelled { return }
             uyari = SKArenaHatasi.sinifla(error)
             baglantiyiDenetle()
         }
@@ -289,6 +295,8 @@ final class SKArenaViewModel {
             let d = try await servis.duello(id)
             duelloyuKur(d, yeni: yeni)
         } catch {
+            // 571 (X133 deseni): iptal edilen okuma bir düşüş değil — uyarıya ve bağlantı hâline dokunmaz.
+            if Task.isCancelled { return }
             uyari = SKArenaHatasi.sinifla(error)
             baglantiyiDenetle()
         }

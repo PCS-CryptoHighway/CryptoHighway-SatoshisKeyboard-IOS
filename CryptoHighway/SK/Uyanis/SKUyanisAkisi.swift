@@ -495,6 +495,9 @@ final class SKUyanisAkisi {
         do {
             acilis = try await servis.ac(taraf)
         } catch {
+            // 571 (X133 deseni): `strikeGorevi` terminale geçişte iptal edilir — akış kapanırken teklif ekranına dönmez,
+            // OFFLINE satırı yazmaz.
+            if Task.isCancelled { return }
             strikeNotu = SKStrikeHatasi.sinifla(error)   // teklif ekranı bu satırı okur
             teklifeDon()
             return

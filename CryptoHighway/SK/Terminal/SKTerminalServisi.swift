@@ -512,6 +512,9 @@ final class SKTerminalServisi {
             acik = true
             neden = nil
         } catch {
+            // 571 (X133 deseni): sayfadan çıkınca `.task` iptal olur — iptal OFFLINE değil. `acik` nil kalır ki dönüşte
+            // `yukle` yeniden sorsun (yoksa «sunucuya ulaşılamadı» bandı bir sonraki sekme basışına dek yapışırdı).
+            if Task.isCancelled { return }
             acik = false
             neden = SKTerminalHatasi.sinifla(error)
             #if DEBUG
@@ -602,6 +605,8 @@ final class SKTerminalServisi {
 
     /// Düşüşün TEK sesi (I-d panelleri): sınıflanır, panelin tek satırında okunur.
     func hataGoster(_ e: Error, panel: Panel) {
+        // 571 (X133 deseni): panel döngüsü (`.task` · 60 sn) iptal edilince uçuştaki okuma bir düşüş değil — satır yazılmaz.
+        if Task.isCancelled { return }
         let h = SKTerminalHatasi.sinifla(e)
         switch panel {
         case .akis: akisHatasi = h
@@ -698,6 +703,9 @@ final class SKTerminalServisi {
 
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 

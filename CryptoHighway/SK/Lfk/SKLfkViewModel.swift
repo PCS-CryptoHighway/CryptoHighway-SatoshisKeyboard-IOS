@@ -515,6 +515,8 @@ final class SKLfkViewModel {
             forgeDefterleri[id] = try await servis.demirciDefteri(id)
             forgeDefterHatasi[id] = nil
         } catch {
+            // 571 (X133 deseni): sheet kapanınca `.task(id:)` iptal olur — iptal ağ satırı yazmaz (yeniden açılış yeniden sorar).
+            if Task.isCancelled { return }
             forgeDefterHatasi[id] = SKLfkHatasi.sinifla(error)
         }
     }

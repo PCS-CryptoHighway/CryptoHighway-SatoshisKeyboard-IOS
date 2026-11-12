@@ -597,7 +597,8 @@ fi
 # 2026-11-09 · iOS sk-x97 (X76-SK kabuk düzeltmeleri): 552 + sk_kabuk_x97_guard (LFA rayı · ray ve çubuk 44 pt · Pro tepe · grafik dikeyi · kapalı modül · çip başlığı · uyanış RM · 0×0; mutasyon 28/28).
 # 2026-11-12 · iOS sk-x130 (orkestra ba8dd763, X131): 561 + perde_metni_guard (Reader yükleme perdesi siyah kalır; üstündeki başlık · not · figür · yağmurun baş harfi temadan bağımsız `rdlPerdeMetni`/`rdlPerdeVurgu`; AA 21,0 / 11,1; mutasyon 10/10) = 562.
 # 2026-11-12 · iOS sk-x130 (orkestra ba8dd763, X130): 562 + giris_temasi_guard (giriş zinciri oyuncunun temasını giyer — `TemaYonetici.girisAkisi`, startAuthFlow açar · startMainFlow ilk satırda kapatır · tek yazar · Classic Pro; mutasyon 9/9) = 563.
-NOBET_TABANI=563
+# 2026-11-13 · iOS sk-571-iptal (orkestra ba8dd763, Blok 571): 563 + sk_iptal_571_guard (görev iptali OFFLINE değil — 23 görev yolu iptalde hâle dokunmaz, 14 `ilkDeger` kopyası iptali -1017 yapmaz, probe 57 iddia; mutasyon 30/30) = 564.
+NOBET_TABANI=564
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

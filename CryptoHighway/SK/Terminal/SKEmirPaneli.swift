@@ -185,6 +185,8 @@ struct SKEmirPaneli: View {
                 durum.kotasyonGeldi(k, anahtar: anahtar)
                 durum.durum(nil)
             } catch {
+                // 571 (X133 deseni): her marj tuşu `.task(id:)`i yeniler — iptal edilen kotasyon bandı «ulaşılamadı» yapmaz.
+                guard !Task.isCancelled else { return }
                 durum.kotasyonDustu()
                 durum.hataGoster(error)
                 return

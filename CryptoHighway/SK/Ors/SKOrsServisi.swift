@@ -385,6 +385,8 @@ final class SKOrsServisi {
             if let d = await d { defter = d }
             if let t = await t { tohumlar = t }
         } catch {
+            // 571 (X133 deseni): panel kapanınca `.task` iptal olur — iptal OFFLINE değil; hâle ve son eşyalara dokunmaz.
+            if Task.isCancelled { return }
             durum = SKOrsDurumu.sinifla(error)
             #if DEBUG
             print("[skOrs] eşyalar okunamadı: \(durum)")
@@ -449,6 +451,9 @@ final class SKOrsServisi {
 
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }

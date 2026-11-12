@@ -435,6 +435,7 @@ final class SKPaketServisi {
         guard durum != .yukleniyor else { return }
         guard APIConfig.adres != nil else { durum = .offline; return }
         guard Auth.auth().currentUser != nil else { durum = .oturumYok; return }
+        let onceki = durum
         durum = .yukleniyor
         do {
             let liste: SKPaketListesi<SKPaketDTO> = try await istek(Endpoint(path: "/sk/packs", method: .GET),
@@ -442,6 +443,9 @@ final class SKPaketServisi {
             paketler = liste.ogeler
             durum = .hazir
         } catch {
+            // 571 (X133 deseni): sayfadan çıkınca `.task` iptal olur — iptal «sunucuya ulaşılamadı» değil. Önceki hâl
+            // geri yazılır (`.yukleniyor`da kalsaydı yukarıdaki kapı dönüşteki her yüklemeyi kapatırdı).
+            if Task.isCancelled { durum = onceki; return }
             durum = .kapali(SKPaketHatasi.sinifla(error))
             #if DEBUG
             print("[skPaket] GET /sk/packs düştü: \(SKPaketHatasi.sinifla(error)) — \(error)")
@@ -541,6 +545,9 @@ final class SKPaketServisi {
 
     nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 571 (566 kökü): görev iptal edilince `values` değersiz biter — bu bir cevap değil; iptal olarak yükselir
+        // (-1017 «çözülemeyen cevap» OFFLINE'a düşerdi).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }

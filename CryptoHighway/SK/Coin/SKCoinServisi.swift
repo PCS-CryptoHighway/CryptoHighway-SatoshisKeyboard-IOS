@@ -175,6 +175,8 @@ final class SKCoinServisi {
         await tarihceyiTazele()
         await eldeleriTazele()
     }
+    // 571: aşağıdaki üç tazeleme `.task(id: onde)` altında koşar; görev iptal edilince uçuştaki okumalar `try?`/catch'te
+    // boş döner — iptal bir cevap değildir: son defter/adet/kasa hâli silinmez, OFFLINE yazılmaz (yeni görev yeniden okur).
 
     /// Coin başına tek satırlık uç (GOLD çipinin `itemCode==` emsali). Satır
     /// yoksa oyuncu o coini hiç tutmamıştır ⇒ sunucunun cevabı 0. İstek düşerse
@@ -192,6 +194,7 @@ final class SKCoinServisi {
                 client: client) else { continue }
             yeni[sembol] = z.data.lazy.compactMap(SKCoinEldeki.init).first ?? .sifir
         }
+        if Task.isCancelled { return }
         eldeler = yeni
     }
 
@@ -210,6 +213,8 @@ final class SKCoinServisi {
                 yeni[sembol] = z.data
             }
         }
+        // Döngü zaten bitiyor; dönüş değeri yalnız seyreltme içindir.
+        if Task.isCancelled { return .hata }
         defterler = yeni
         return yeni.isEmpty ? .hata : .dolu
     }
@@ -224,6 +229,7 @@ final class SKCoinServisi {
             tarihceSonraki = z.data.next
             kasa = .acik
         } catch {
+            if Task.isCancelled { return }
             let h = SKKasaHatasi.sinifla(error)
             kasa = h == .kapali ? .kapali : (h == .hesapGerekli ? .hesap : .offline)
         }
