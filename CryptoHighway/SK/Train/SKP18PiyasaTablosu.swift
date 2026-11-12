@@ -6,7 +6,7 @@
 //  Pilot kare 4 sütunları OKUMA · N (+ KESİK satırı yalnız varsa) · rozet «n PENCERE · 3 COIN» (`p18.sayac`, n = tam pencere).
 //  Pilotun PAY sütunu bilerek yok: oran sunucunun alanı olmalı (P16 `piyasaPayi` emsali; istemci sayı türetmez) — DURUM'da açık.
 //  Okunamazsa (OFFLINE · eski Server) bütün değerler «—» (pilot `live` değilken).
-//  Tazeleme: açılışta, sonra her pencere kapanışından sonra (kapanış + DUE_MS içinde hüküm gizli; +20 sn sonra sorulur).
+//  Tazeleme: açılışta, sonra her pencere kapanışından 20 sn sonra (kapanış + DUE_MS içinde hüküm gizli); hata → IstekGeriCekilme.
 //
 
 import SwiftUI
@@ -50,16 +50,37 @@ struct SKP18PiyasaTablosu: View {
     static var vitrinKaynagi: SKTrainAkisOnizlemeDTO?
     #endif
 
+    /// Açılışta + her pencere kapanışından 20 sn sonra bir kez (P09 rejim önizleme ritmi). Hata → `IstekGeriCekilme` (429 dahil);
+    /// kalıcı hata (modül/hesap/bulunamadı/sefer kapalı) → biter. Okunamazsa satırlar «—» (OFFLINE dürüst; eski sayım gösterilmez).
     private func dongu() async {
         #if DEBUG
         if let v = Self.vitrinKaynagi { piyasa = v.piyasa; return }
         #endif
+        guard SKTrainServisi.istenebilir else { return }
+        var deneme = 0
         while !Task.isCancelled {
-            piyasa = (try? await SKTrainServisi.ortak.akisOnizleme(seferId: seferId))?.piyasa
-            guard let winMs, winMs > 0 else { return }
-            let simdi = Int(SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000)
-            let sonraki = SKP18Kapi.pencereBasi(simdiMs: simdi, winMs: winMs) + winMs + 20_000
-            try? await Task.sleep(for: .seconds(max(5, Double(sonraki - simdi) / 1000)))
+            var bekle: TimeInterval
+            do {
+                let o = try await SKTrainServisi.ortak.akisOnizleme(seferId: seferId)
+                if Task.isCancelled { return }
+                piyasa = o.piyasa
+                deneme = 0
+                guard let winMs, winMs > 0 else { return }
+                let simdi = Int(SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1000)
+                let sonraki = SKP18Kapi.pencereBasi(simdiMs: simdi, winMs: winMs) + winMs + 20_000
+                bekle = max(5, Double(sonraki - simdi) / 1000)
+            } catch {
+                if Task.isCancelled { return }
+                let h = SKTrainHatasi.sinifla(error)
+                switch h {
+                case .modulKapali, .hesapGerekli, .bulunamadi, .seferKapali: return
+                default: break
+                }
+                piyasa = nil
+                deneme += 1
+                bekle = IstekGeriCekilme.gecikme(deneme: deneme, sinirli: h == .sinirli, rastgele: Double.random(in: 0...1))
+            }
+            try? await Task.sleep(for: .seconds(bekle))
         }
     }
 }

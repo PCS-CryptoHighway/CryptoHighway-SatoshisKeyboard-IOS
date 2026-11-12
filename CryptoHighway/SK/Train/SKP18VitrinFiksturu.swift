@@ -228,7 +228,7 @@ enum SKP18VitrinFiksturu {
     "isabet": "{{n}} pencerenin {{hits}} tanesini doğru okudun.",
     "tembel": "Her seferinde {{read}} seçmek {{lazy}} tutturdu.",
     "tembelGecti": "Tembel seçimi geçtin.",
-    "tembelEsit": "Tembel seçimle eşitsin: kazanç değil.",
+    "tembelEsit": "Tembel seçimle eşitsin: turu kazanmadın.",
     "tembelAlti": "Tembel seçimin altındasın.",
     "dagilim": "Seçimin {{picked}}; piyasa {{market}} yaptı.",
     "turBitmedi": "Cümle {{round}} çağrıdan sonra gelir."
