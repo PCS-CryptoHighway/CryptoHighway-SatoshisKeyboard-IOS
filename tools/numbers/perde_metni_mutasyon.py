@@ -68,4 +68,5 @@ def main() -> int:
 
 # Elle koşum:  python3 tools/numbers/perde_metni_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)

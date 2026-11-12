@@ -68,7 +68,9 @@ def main() -> int:
     ilk = next((s.strip() for s in ana.split("\n") if s.strip()), "")
     if ilk != "TemaYonetici.ortak.girisAkisiSec(false)":
         hata.append(f"G2 startMainFlow ilk satırı bayrağı kapatmıyor (`{ilk[:60]}`) — kabuk giriş temasında kalır")
+    taranan = 0
     for p in C.rglob("*.swift"):
+        taranan += 1
         if p in (YON, KOOR):
             continue
         if "girisAkisiSec(" in kod(p):
@@ -78,7 +80,8 @@ def main() -> int:
             print(f"  🔴 {h}")
         print(f"🔴 GİRİŞ TEMASI KIRILDI — {len(hata)} ihlal.")
         return 1
-    print("✅ GİRİŞ TEMASI TUTUYOR — giriş zinciri oyuncunun temasını giyer · Classic kabuğu Pro · bayrak tek yazarlı")
+    print(f"✅ GİRİŞ TEMASI TUTUYOR — giriş zinciri oyuncunun temasını giyer · Classic kabuğu Pro · bayrak 2 noktada "
+          f"(aç/kapa), tek yazar · {taranan} Swift dosyası tarandı")
     return 0
 
 

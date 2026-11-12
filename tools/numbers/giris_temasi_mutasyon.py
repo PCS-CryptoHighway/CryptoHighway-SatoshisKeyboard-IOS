@@ -67,4 +67,5 @@ def main() -> int:
 
 # Elle koşum:  python3 tools/numbers/giris_temasi_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)
