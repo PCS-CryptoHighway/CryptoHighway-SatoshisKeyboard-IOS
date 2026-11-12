@@ -18,12 +18,12 @@ struct ReaderLoadingView: View {
     // çağrısı bit-for-bit aynı, sıfır regresyon.
     var note: String? = nil
     // Doctrine threads the chrome — loading duraklaması kuşandığın doktrinin
-    // rengiyle çizilir (silüet + klavye ışığı). Yoksa brandCyan (nötr).
+    // rengiyle çizilir (silüet + klavye ışığı). Yoksa perde vurgusu (nötr, X131).
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     // Kuşanılan doktrin — accent hem de kazanılmış unvan (title) buradan türer.
-    // Yoksa nötr: title yok, accent brandCyan (sıfır ek iz).
+    // Yoksa nötr: title yok, accent perde vurgusu (sıfır ek iz).
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
-    private var accent: Color { worn?.accent ?? .brandCyan }
+    private var accent: Color { worn?.accent ?? Color.rdlPerdeVurgu }
 
     var body: some View {
         ZStack {
@@ -57,7 +57,7 @@ struct ReaderLoadingView: View {
                 Text(LocalizedStringKey("reader.loading.title"))
                     .font(.inter(normalize(12), weight: .bold))
                     .tracking(2)
-                    .foregroundStyle(Color.rdlMetin.opacity(0.92))
+                    .foregroundStyle(Color.rdlPerdeMetni.opacity(0.92))
                     .shadow(color: .black.opacity(0.9), radius: 4)
 
                 // Eve dönüş — kuşanılan doktrinin kazanılmış unvanı, dünyanın
@@ -73,7 +73,7 @@ struct ReaderLoadingView: View {
                 } else if let note {
                     Text(note)
                         .rdlYazi(.satir)
-                        .foregroundStyle(Color.brandCyan.opacity(0.7))
+                        .foregroundStyle(Color.rdlPerdeVurgu.opacity(0.7))
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 }
             }
@@ -99,8 +99,8 @@ private struct ReaderCanvas: View {
     let time: TimeInterval
     // Doctrine threads the chrome — loading duraklaması da kuşandığın doktrinin
     // rengiyle çizilir (silüet gözü + klavye ışığı). Canvas-stateless: accent
-    // param olarak gelir, parent @AppStorage'dan türetir. Yoksa brandCyan.
-    var accent: Color = .brandCyan
+    // param olarak gelir, parent @AppStorage'dan türetir. Yoksa perde vurgusu.
+    var accent: Color = Color.rdlPerdeVurgu
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { context, size in

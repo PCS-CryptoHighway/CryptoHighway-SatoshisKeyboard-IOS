@@ -196,7 +196,7 @@ CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	831	0	0	0	0	1	0	0	1	0	0	
 CryptoHighway/Components/Tutorial/RDLInfoButton.swift	45	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/Components/Welcome/WelcomeCarouselHost.swift	282	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
 CryptoHighway/Components/WhatRemains/WhatRemainsSerit.swift	216	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	23
-CryptoHighway/Extensions&Enums/Color.swift	958	0	0	0	0	1	4	5	0	0	0	0	0	0	0	0	0	1	40
+CryptoHighway/Extensions&Enums/Color.swift	965	0	0	0	0	1	4	6	0	0	0	0	0	0	0	0	0	1	42
 CryptoHighway/Extensions&Enums/Font.swift	166	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	7
 CryptoHighway/Extensions&Enums/RDLTus.swift	104	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
 CryptoHighway/Extensions&Enums/RDLYazi.swift	305	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
@@ -229,7 +229,7 @@ CryptoHighway/NewComponents/Common/NewActionButton.swift	63	0	0	0	0	0	2	0	0	0	0	
 CryptoHighway/NewComponents/Common/NewHeader.swift	47	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/NewComponents/Common/PulseCollectStrip.swift	98	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/NewComponents/Common/PulseMark.swift	63	0	0	0	0	0	1	0	0	0	0	0	0	1	0	0	0	0	0
-CryptoHighway/NewComponents/Common/ReaderLoadingView.swift	311	0	0	0	0	0	0	2	0	0	0	0	1	3	0	0	0	0	4
+CryptoHighway/NewComponents/Common/ReaderLoadingView.swift	311	0	0	0	0	0	0	2	0	0	0	0	1	3	0	0	0	0	7
 CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift	143	3	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 CryptoHighway/NewComponents/Common/StreakBadge.swift	121	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/NewComponents/Common/ToastMessageView.swift	114	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	7

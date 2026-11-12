@@ -99,7 +99,7 @@ struct MatrixRainView: View {
                         if index == 0 {
                             text = Text(char)
                                 .font(.system(size: config.fontSize, weight: .bold, design: .monospaced))
-                                .foregroundColor(Color.rdlMetin)
+                                .foregroundColor(Color.rdlPerdeMetni)   // X131: perde siyah, baş harf her temada açık
                         } else if config.isBrand {
                             // Cümle kuyruk boyunca OKUNUR kalmalı — yavaş solma,
                             // yüksek taban.

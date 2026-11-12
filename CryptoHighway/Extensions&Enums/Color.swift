@@ -724,6 +724,13 @@ extension Color {
     static var rdlVurguUstuCH: Color {
         TemaYonetici.ortak.etkinTema == .pro ? .brandTunes950 : inkOnAccent
     }
+    /// PERDE ÜSTÜ (X131): sabit siyah perdenin (Reader yükleme perdesi + Matrix
+    /// yağmuru) üstündeki yazı ve vurgu. Perde her temada siyah kalır (X127
+    /// kuralı) → üstündeki yazı da temaya bağlanmaz: her temada Pro'nun bugünkü
+    /// değeri (`colorTextDark` FFFFFF · `brand` 2DD4A8). Önce `rdlMetin` /
+    /// `brandCyan` okuyordu; Simple/Focus'ta 111111 siyah üstünde 1,1:1'di.
+    static var rdlPerdeMetni: Color { .colorTextDark }
+    static var rdlPerdeVurgu: Color { .brand }
 }
 
 
