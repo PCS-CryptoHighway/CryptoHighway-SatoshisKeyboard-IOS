@@ -3,7 +3,8 @@
 //  CryptoHighway · Satoshi's Keyboard · canlı besleme rozeti (M1-D I-a)
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
-//  Beslemenin üç hâli tek rozette: **LIVE** · **CONNECTING** · **OFFLINE**
+//  Beslemenin hâlleri tek rozette: **LIVE** · **CONNECTING** · **OFFLINE**
+//  · **LAST TRADE** (X135: bağlı, bu sembolde son işlem > 5 s)
 //  (M0 `statusBadge`, mimari notu §2 + §4.5). SIM yok, replay yok: rozet
 //  yalnız gerçek hâli söyler; OFFLINE gizlenmez, amber yazılır.
 //
@@ -69,6 +70,17 @@ struct SKCanliRozeti: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.horizontal, normalize(6))
                 .frame(height: RDLOlcu.rozetYuksekligi)
+        case .sonIslem:
+            // X135: bağlı, akış canlı, bu sembolde son işlem > 5 s — OFFLINE değil,
+            // LIVE da değil. Onaylı CH sözü (`terminal.price.lastKnown`), soluk ve
+            // çerçeveli (VIRTUAL $ rozetiyle aynı sakin dil; alarm rengi yok).
+            Text(AppLocale.t("terminal.price.lastKnown", value: "LAST TRADE"))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .rdlTusIcBoslugu(.rozet, 6)
+                .frame(height: RDLOlcu.rozetYuksekligi)
+                .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
         case .cevrimdisi:
             Text(AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
                 .rdlYazi(.rozet)

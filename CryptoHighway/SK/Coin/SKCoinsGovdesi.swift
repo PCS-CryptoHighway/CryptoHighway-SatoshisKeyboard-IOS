@@ -198,7 +198,7 @@ struct SKCoinSatiri: View {
     /// Canlı $ — OFFLINE'da son görülen fiyat SOLUK durur ("son görülen · N s",
     /// terminal kartıyla aynı yasa §4.5); tik hiç gelmediyse "—".
     private func fiyatSatiri(durum: SKBeslemeDurumu, fiyat: Double?, yasMs: Int?) -> some View {
-        let sonGorulen = durum == .cevrimdisi && fiyat != nil && yasMs != nil
+        let sonGorulen = (durum == .cevrimdisi || durum == .sonIslem) && fiyat != nil && yasMs != nil
         return HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(verbatim: (durum == .canli || sonGorulen) ? SKSanalDolar.fiyat(fiyat ?? .nan, dil: AppLocale.paraDili) : "—")
                 .rdlYazi(.buyukDeger)

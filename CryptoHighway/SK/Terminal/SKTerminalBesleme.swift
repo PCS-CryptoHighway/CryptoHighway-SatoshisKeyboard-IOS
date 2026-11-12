@@ -8,8 +8,11 @@
 //  (`SKTerminalKoku`) `PriceStore`u OKUMAZ — kök yaprak kuralı (not §6,
 //  `sk_terminal_yaprak_guard`).
 //
-//  ═══ ÜÇ HÂL, TEK SAYI (§4.5 · `SKTerminalTazelik`) ════════════════════════
-//  · OFFLINE     adres yok · soket kopuk · son tik > 5 s · bağlanma > 8 s
+//  ═══ DÖRT HÂL, TEK SAYI (§4.5 · `SKTerminalTazelik` · X135) ═══════════════
+//  · OFFLINE     adres yok · soket kopuk · sunucunun bütün fiyat akışı > 5 s
+//                sessiz (son tik > 5 s ya da bağlanma > 8 s İLE birlikte)
+//  · LAST TRADE  soket bağlı + akış canlı, ama bu sembolün son işlemi > 5 s
+//                (ya da 8 s'de bu sembolden hiç işlem yok) — `.sonIslem`
 //  · CONNECTING  soket bağlanıyor / bağlı ama bu sembolden henüz tik yok (≤ 8 s)
 //  · LIVE        soket bağlı + bu sembolden ≤ 5 s'lik tik
 //  OFFLINE'da son görülen fiyat "son görülen · N s" etiketiyle DURUR (§4.5);
@@ -33,6 +36,10 @@ final class SKTerminalBeslemeSaati {
     static let ortak = SKTerminalBeslemeSaati()
 
     private var sonTik: [String: CFTimeInterval] = [:]
+    /// Akış nabzı (X135): HERHANGİ bir sembolden son fiyat mesajının anı. Sunucu
+    /// her 500 ms'lik flush'ta yalnız işlem olan sembolleri yollar; BTC'de işlem
+    /// saniyede defalarca akar ⇒ bu saat susarsa sunucunun akışı susmuştur.
+    private var sonAkisMesaji: CFTimeInterval?
     /// Sembol başına son 5 dk'nın tikleri (SK·AI okuması: "5 min +0.12%").
     /// Kaynak yalnız canlı WS; geçmiş uydurulmaz, pencere dolmadan sayı yok.
     private var gecmis: [String: [(atMs: Int, fiyat: Double)]] = [:]
@@ -46,6 +53,9 @@ final class SKTerminalBeslemeSaati {
             .sink { [weak self] fiyatlar in
                 let simdi = CACurrentMediaTime()
                 let simdiMs = Int((simdi * 1000).rounded())
+                if fiyatlar.values.contains(where: { $0 > 0 }) {
+                    MainActor.assumeIsolated { self?.sonAkisMesaji = simdi }
+                }
                 for (sembol, fiyat) in fiyatlar where fiyat > 0 {
                     MainActor.assumeIsolated {
                         let s = Self.temizle(sembol)
@@ -94,25 +104,32 @@ final class SKTerminalBeslemeSaati {
                           simdiMs: Int((CACurrentMediaTime() * 1000).rounded()))
     }
 
+    /// Herhangi bir sembolden son fiyat mesajının yaşı (`nil` = bu oturumda hiç).
+    func akisYasiMs(simdi: CFTimeInterval) -> Int? {
+        sonAkisMesaji.map { Int(((simdi - $0) * 1000).rounded()) }
+    }
+
     func baglanmaSuresiMs(simdi: CFTimeInterval) -> Int? {
         baglanmaBaslangici.map { Int(((simdi - $0) * 1000).rounded()) }
     }
 }
 
 enum SKTerminalBesleme {
-    /// Saf hâl hesabı (§4.5). Girdiler dışarıdan, yan etki yok.
+    /// Saf hâl hesabı (§4.5 · X135). Karar `SKTerminalTazelik.hal`de (çekirdek,
+    /// çalışan sınavı `tools/numbers/sk_besleme_son_islem_guard.py`); burada eşleme.
     static func durum(adresVar: Bool, soket: RealTimeService.State, tikVar: Bool,
-                      sonTikYasiMs: Int?, baglanmaSuresiMs: Int?) -> SKBeslemeDurumu {
-        guard adresVar else { return .cevrimdisi }
-        switch soket {
-        case .connected, .connecting:
-            if tikVar, let yas = sonTikYasiMs {
-                return SKTerminalTazelik.bayat(yasMs: yas) ? .cevrimdisi : .canli
-            }
-            if let g = baglanmaSuresiMs, SKTerminalTazelik.baglanmaDoldu(gecenMs: g) { return .cevrimdisi }
-            return .baglaniyor
-        case .disconnected, .closing, .failed:
-            return .cevrimdisi
+                      sonTikYasiMs: Int?, akisYasiMs: Int?, baglanmaSuresiMs: Int?) -> SKBeslemeDurumu {
+        let h = SKTerminalTazelik.hal(adresVar: adresVar,
+                                      soketBagli: soket == .connected,
+                                      soketBaglaniyor: soket == .connecting,
+                                      sonTikYasiMs: tikVar ? sonTikYasiMs : nil,
+                                      akisYasiMs: akisYasiMs,
+                                      baglanmaSuresiMs: baglanmaSuresiMs)
+        switch h {
+        case .canli: return .canli
+        case .baglaniyor: return .baglaniyor
+        case .sonIslem: return .sonIslem
+        case .cevrimdisi: return .cevrimdisi
         }
     }
 }
@@ -145,6 +162,7 @@ struct SKTerminalBeslemeOkuyucu<Icerik: View>: View {
             let durum = SKTerminalBesleme.durum(
                 adresVar: APIConfig.adres != nil, soket: soket, tikVar: tik != nil,
                 sonTikYasiMs: yas,
+                akisYasiMs: SKTerminalBeslemeSaati.ortak.akisYasiMs(simdi: simdi),
                 baglanmaSuresiMs: SKTerminalBeslemeSaati.ortak.baglanmaSuresiMs(simdi: simdi))
             icerik(durum, tik, yas)
         }

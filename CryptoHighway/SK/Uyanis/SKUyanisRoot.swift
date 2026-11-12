@@ -184,12 +184,19 @@ private struct SKUyanisSahnesi: View {
 
 // MARK: - Besleme durumu
 
-/// Canlı fiyat beslemesinin üç hâli (M0 taslağının üçlüsü). Saf: girdiler
+/// Canlı fiyat beslemesinin hâlleri (M0 taslağının üçlüsü + X135). Saf: girdiler
 /// dışarıdan verilir, yan etki yok.
 enum SKBeslemeDurumu: Equatable {
     case canli
     case cevrimdisi
     case baglaniyor
+    /// X135 (564 canlı ölçümü 11-12): soket bağlı ve sunucunun fiyat akışı canlı,
+    /// ama BU sembolde son işlem tazelik eşiğinden eski (SOL'de 5 sn'lik doğal
+    /// sessizlik). Bağlantı kopmadı ⇒ OFFLINE DEĞİL (canlı dil, KARAR 52); fiyat da
+    /// taze değil ⇒ LIVE değil, para yolu kapalı kalır (sunucu aynı 5 sn'de 409).
+    /// Rozet onaylı "LAST TRADE" (`terminal.price.lastKnown`). Yalnız terminal
+    /// okuması (`SKTerminalBesleme.durum`) üretir; uyanış (`hesapla`) üretmez.
+    case sonIslem
 
     /// `sonMesajYasiMs`: son BTC mesajından bu yana geçen süre (`nil` = bu
     /// oturumda akıştan hiç mesaj gelmedi). Bayat akış OFFLINE'dır
@@ -223,7 +230,8 @@ enum SKBeslemeDurumu: Equatable {
     /// "offline" demez (orkestra denetimi 8).
     var aiCumleAnahtari: String {
         switch self {
-        case .canli: return "uyanis.ai"
+        // `.sonIslem` uyanışta doğmaz (`hesapla` üretmez); bağlantı canlıdır.
+        case .canli, .sonIslem: return "uyanis.ai"
         case .cevrimdisi: return "uyanis.ai.cevrimdisi"
         case .baglaniyor: return "uyanis.ai.baglaniyor"
         }
@@ -374,7 +382,7 @@ private struct SKUyanisRozeti: View {
         // Rozet rolünün tek geometrisi `SKRozet` (M1-E, #10): boy, pay ve
         // çerçeve orada; burada yalnız metin, renk, biçim.
         switch durum {
-        case .canli:
+        case .canli, .sonIslem:   // `.sonIslem` uyanışta doğmaz (`hesapla`)
             SKRozet(metin: SKUyanisMetin.t("uyanis.rozet.canli"), renk: .rdlVeri, bicim: .cerceve, nokta: true)
         case .cevrimdisi:
             SKRozet(metin: SKUyanisMetin.t("uyanis.rozet.cevrimdisi"), renk: .rdlSoluk, bicim: .ciplak)
@@ -387,7 +395,7 @@ private struct SKUyanisRozeti: View {
 extension SKBeslemeDurumu {
     fileprivate var seritAnahtari: String {
         switch self {
-        case .canli: return "uyanis.serit.canli"
+        case .canli, .sonIslem: return "uyanis.serit.canli"
         case .cevrimdisi: return "uyanis.serit.cevrimdisi"
         case .baglaniyor: return "uyanis.serit.baglaniyor"
         }

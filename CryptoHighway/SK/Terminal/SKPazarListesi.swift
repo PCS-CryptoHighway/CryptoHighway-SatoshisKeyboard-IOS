@@ -72,7 +72,7 @@ struct SKPazarKarti: View {
                 // diyordu — iki yüzey iki dil. Kart da aynı yasayı konuşur (§4.5): son
                 // görülen fiyat SOLUK durur, adın yerine "son görülen · N s"; tik hiç
                 // gelmediyse "—" (uydurma yok).
-                let sonGorulen = d == .cevrimdisi && tik != nil && yasMs != nil
+                let sonGorulen = (d == .cevrimdisi || d == .sonIslem) && tik != nil && yasMs != nil
                 HStack(alignment: .center, spacing: normalize(8)) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: sembol)

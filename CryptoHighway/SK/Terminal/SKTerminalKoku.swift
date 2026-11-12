@@ -157,8 +157,10 @@ struct SKGrafikBasligi: View {
                     SKBilgiDugmesi(kimlik: "terminal.chart")   // 44'lük dokunma alanı taşar, satır ince kalır
                 }
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
-                    SKYuzeyDegeri(metin: durum == .canli ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—",
-                                  renk: .rdlVeri)
+                    // X135: LAST TRADE'de büyük değer son işlemin fiyatıdır (soluk); yaşı yanındaki satırda.
+                    let sonIslemFiyati = durum == .sonIslem && tik != nil
+                    SKYuzeyDegeri(metin: durum == .canli || sonIslemFiyati ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—",
+                                  renk: sonIslemFiyati ? .rdlSoluk : .rdlVeri)
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     switch durum {
@@ -175,6 +177,14 @@ struct SKGrafikBasligi: View {
                             // Son görülen yok: iz kodu tek başına kalmaz, cümlesiyle durur.
                             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data"))
                             SKIzKodu("FK6JTC1W")
+                        }
+                    case .sonIslem:
+                        // X135: bağlı, akış canlı, bu sembolde son işlem > 5 s — OFFLINE
+                        // değil (iz kodu FK6JTC1W OFFLINE'ın izi, burada yok). Son işlem + yaşı.
+                        if tik != nil, let yasMs {
+                            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.sonGorulenKisa", yasMs / 1000))
+                        } else if let n = SKGrafikSonNokta.ortak.oku(sembol) {
+                            SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n))
                         }
                     case .baglaniyor:
                         SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.baglaniyor", value: "Connecting to live prices · up to 8 s"))

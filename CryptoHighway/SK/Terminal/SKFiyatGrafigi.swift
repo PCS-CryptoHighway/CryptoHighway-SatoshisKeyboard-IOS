@@ -274,6 +274,7 @@ final class SKGrafikSonNokta {
 /// (kök yaprak kuralı: `TradingChart` 1 s'lik `TimelineView`e girmez).
 /// · OFFLINE + son görülen mum var → mumlar SOLUK (zemin örtüsü) + tek satır
 /// · OFFLINE + mum yok → tek satır
+/// · LAST TRADE (X135, bağlı ama sembol sessiz) → solma YOK, "last seen $X · N s ago"
 /// · hesap yok → hesap satırı · bağlıyken boş → yükleme notu (ör. "No live source yet.")
 /// · ilk yanıt gelmeden → "Loading the chart…" · grafik motoru kurulamadı → "CHART OFFLINE · live price above"
 struct SKGrafikCanlilikKatmani: View {
@@ -323,6 +324,12 @@ struct SKGrafikCanlilikKatmani: View {
             // KARAR 97: eski mum yaşı söylenmeden durmaz — fiyat + yaş.
             if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }
             return AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data")
+        }
+        if durum == .sonIslem {
+            // X135: bağlantı canlı, bu sembolde işlem yok — OFFLINE sözü yok, grafik
+            // solmaz; son işlemin fiyatı + yaşı (rozet "LAST TRADE" der).
+            if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }
+            return nil
         }
         if cizimYok { return AppLocale.t("sk.terminal.grafik.cizimYok", value: "CHART OFFLINE · live price above") }
         if !mumVar {

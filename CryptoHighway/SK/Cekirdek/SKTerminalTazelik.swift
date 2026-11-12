@@ -16,6 +16,17 @@
 //  ("Connecting to live prices · up to 8 s"); 8 s dolunca OFFLINE — bekleme
 //  cümlesi tuttuğu sözü aşmaz.
 //
+//  ═══ SON İŞLEM ≠ OFFLINE (X135, 564 canlı ölçümü 11-12) ═════════════════
+//  Sunucu akışa yalnız İŞLEM OLAN sembolü yazar (500 ms flush). SOL'de son
+//  60 sn'de 28 tik: 5 sn'lik doğal sessizlik soket bağlıyken grafikte
+//  "OFFLINE · last seen …" yazdırıyordu. OFFLINE yalnız gerçek bağlantı
+//  kaybıdır: adres yok · soket kapalı · sunucunun BÜTÜN fiyat akışı (herhangi
+//  bir sembol) `tazeMs`ten uzun sessiz — sunucunun kendi sessizlik bekçisi
+//  (`binance.service` `wsSessizMi`) soketi aynı 5 sn'de düşürür, iki taraf
+//  tek sayı. Akış canlı ama BU sembolün son işlemi `tazeMs`ten eski →
+//  `.sonIslem` ("LAST TRADE"): LIVE değil (para yolu kapalı, sunucu aynı
+//  5 sn'de 409), OFFLINE da değil.
+//
 
 import Foundation
 
@@ -32,4 +43,29 @@ public enum SKTerminalTazelik {
 
     /// Bağlanma süresi `baglanmaMs`i AŞTIYSA artık CONNECTING değil OFFLINE.
     public static func baglanmaDoldu(gecenMs: Int) -> Bool { gecenMs > baglanmaMs }
+
+    /// Terminal okumasının dört hâli (`SKTerminalBesleme.durum` eşler).
+    public enum Hal: Equatable { case canli, baglaniyor, sonIslem, cevrimdisi }
+
+    /// Sunucunun fiyat akışı canlı mı: herhangi bir sembolden son mesajın yaşı
+    /// `tazeMs`i AŞMADIYSA (sınır dahil canlı). Hiç mesaj yok → canlı değil.
+    public static func akisCanli(akisYasiMs: Int?) -> Bool {
+        guard let y = akisYasiMs else { return false }
+        return y <= tazeMs
+    }
+
+    /// Saf hâl hesabı. `sonTikYasiMs`: bu sembolün son tikinin yaşı (`nil` = bu
+    /// sembolden fiyat yok) · `akisYasiMs`: herhangi bir sembolden son mesajın yaşı.
+    public static func hal(adresVar: Bool, soketBagli: Bool, soketBaglaniyor: Bool,
+                           sonTikYasiMs: Int?, akisYasiMs: Int?, baglanmaSuresiMs: Int?) -> Hal {
+        guard adresVar, soketBagli || soketBaglaniyor else { return .cevrimdisi }
+        // Akış nabzı yalnız bağlı sokette sayılır: bağlanırken eski mesaj canlılık değildir.
+        let akis = soketBagli && akisCanli(akisYasiMs: akisYasiMs)
+        if let yas = sonTikYasiMs {
+            if !bayat(yasMs: yas) { return .canli }
+            return akis ? .sonIslem : .cevrimdisi
+        }
+        if let g = baglanmaSuresiMs, baglanmaDoldu(gecenMs: g) { return akis ? .sonIslem : .cevrimdisi }
+        return .baglaniyor
+    }
 }
