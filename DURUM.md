@@ -1,3 +1,13 @@
+## 2026-11-12 · iOS X95-T5 — açık tema göçünün son dilimi; G5 bütün kaynak · dal `sk-t5` (sk 302daaa8; kareler b4a26bb4 tabanında) · orkestra ba8dd763 · blok 562 · **push yok**
+
+- **Göç:** T1–T4 klasörleri dışındaki 55 dosyada 132 satır role döndü (Silkroad, Friends, Profile, Inventory, LFAGame, Market, Sicil, Kanit, LeaderBoard, SK kabuğu, ViewModel fiyat renkleri…): CH asset'leri + nötr beyaz ton katmanları. Yeni rol yok; IdentityClaimSheet CTA'sı `rdlVurguUstuCH` çiftini aldı. Renkli dolgu üstündeki yazı beyaz kaldı (OpenMerchant, LeverageWarning).
+- **Nöbet:** `tema_gocu` G5 **bütün kaynağı** tarıyor. Adı konmuş istisnalar: Classic kabuğu (`SideMenuView`, `MainTabView`), Omegatsu sonuç sahnesi (perde), içerikle tanımlı 6 kimlik satırı (OAuth Google zemini ×2, seçim/kervan/Time Machine gradyanları, abonelik kademe listesi). Mutasyon 29/29 (M25–M29: T5 dosyası, ViewModel, satır istisnasının yalnız o satırı kapsaması, iki istisna).
+- **Mandallar:** temaya kör 1.012 → 876 · `kap_zemini` 131 → 128 (X127-3'ün sildiği T1 gerekçesi tabana geri kondu, değer aynı) · `kokler.tsv` yeniden üretildi.
+- **Eski ada çapalı üç nöbet** rol adını da okur: `kunye_uc_blok` Y6 (`rdlSolukIkincil.opacity(0.35)`), `uyum_okunurlugu` U3 (filigran `rdlMetin` α), anteroom prob stub'ına `rdlMetin`; mutasyonları 21+4 / 7/7 / 8/8.
+- **Kare** (`../T5-kare/`, 17 yol × 4 tema, her temada iki build art arda): Pro 14/17 ≤ %0,3, kalan üçü animasyon/geçici alıntı (renk aynı). Simple/Focus: Leaderboards seçicileri ve LFA kartları paleti izliyor; T5 satırlarının çoğu açılmayan sayfalarda (Silkroad satış, takas/hediye), görünür değişim ölçülemedi. Default LFA yeniden çekimde %0,76.
+- **Kalanlar** gerekçeleriyle `../DENETIM-X95-TEMA-2026-11-10.md` «T5 kapanışı»: kimlik ~500 · sahne zemin kökü 144 · beyaz 69 · role oturmayan yüzey 62 · siyah 39 · Pro dalı 20 · sabit hex 11 · istisnalı asset 17.
+- **Kanıt:** Debug **BUILD SUCCEEDED** (once b4a26bb4 · sonra 1d4a06bb · son 92de9380) · `SK_SUNUCU_WORKTREE=Server` **✅ 561 NÖBET, KIRMIZI YOK** · ad taraması 0.
+
 ## 2026-11-12 · iOS X127-5 — kazıma rolü `rdlKazima(α)` (X95 siyah rol notu, dilim 5/5 · son) · dal `sk-x127-5` (sk c4ad5a38) · orkestra ba8dd763 · blok 561 · **push yok**
 
 - Token `Color.rdlKazima(α)`: Pro `colorBlack.opacity(α)` (bugünkü piksel) · öteki temalar palet `kazima` α'lı (koyu 7 tema 000000 = bugünkü · Simple/Focus FFFFFF). Palete `kazima` alanı.
