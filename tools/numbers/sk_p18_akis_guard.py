@@ -46,6 +46,8 @@ KARNE = TRAIN / "SKP18Karnesi.swift"
 KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 SKKARNE = TRAIN / "SKKarne.swift"
 PROBE = BURASI / "sk_p18_akis_probe.swift"
+DERS_KARTI = TRAIN / "SKDersKarti.swift"
+TABLO = TRAIN / "SKP18PiyasaTablosu.swift"
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
 SRV_ARAYUZ = "src/features/sk-train/kalip.arayuz.ts"
 SRV_SEMA = "src/features/sk-train/train.schema.ts"
@@ -212,6 +214,18 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
                                ("KART_ACIK", "kartAcik", "sk.train.hata.KART_ACIK")):
         if f'case (409, "{kod}"): return .{vaka}' not in s or f'case .{vaka}: return ("{anahtar}"' not in s:
             yasa["K"].append(f"servis 409 `{kod}` → `.{vaka}` / `{anahtar}` değil")
+    # N2 (DENETIM-INIS-IP18): kare 1 ders kartı satırı + kare 4 piyasa tablosu.
+    dk = islev(yorumsuz(oku(DERS_KARTI, yasa)), "static func sureMetni(")
+    i_ak, i_it = dk.find("if let a = kart.akis {"), dk.find("if let i = kart.itki {")
+    if not (0 <= i_ak < i_it) or 'AppLocale.plural("sk.train.p18.kart.sefer"' not in dk[i_ak:i_it] or 'guard a.aralik == "15m" else { return nil }' not in dk[i_ak:i_it]:
+        yasa["K"].append("N2: ders kartı P18 satırını (`p18.kart.sefer`, yalnız 15m) çizmiyor — kare 1 eksik")
+    tb = yorumsuz(oku(TABLO, yasa))
+    if "SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)" not in e:
+        yasa["K"].append("N2: P18 ekranı piyasa tablosunu (kare 4) çizmiyor")
+    if "SKTrainServisi.ortak.akisOnizleme(seferId: seferId)" not in tb or 'al("/sefer/\\(seferId)/onizleme")' not in islev(s, "func akisOnizleme("):
+        yasa["K"].append("N2: piyasa tablosu sunucunun `GET /sefer/:id/onizleme`ini okumuyor")
+    if "case .kesik: k += 1" not in tb or "where h.okuma != .bilinmeyen" not in tb or 'AppLocale.plural("sk.train.p18.sayac"' not in tb:
+        yasa["K"].append("N2: piyasa tablosu sayımı (okuma · KESİK · rozet) sunucu satırlarından değil")
     kr = yorumsuz(oku(KARNE, yasa))
     kk2 = yorumsuz(oku(KALIP_KARNE, yasa))
     sk = yorumsuz(oku(SKKARNE, yasa))

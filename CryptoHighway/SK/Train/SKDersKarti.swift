@@ -117,6 +117,8 @@ struct SKDersKarti: View {
     ///  · Okuma kalıbı (`okuma`, P09 rejim · §4 S4): `3 READS · EACH SCORED ~4H AFTER YOU LOCK` / `3 OKUMA · KİLİTTEN ~4 SA
     ///    SONRA PUANLANIR` — Server `train:kart.okuma_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman okuma sayısı).
     ///    Mum × tur yok → «— CANDLES» / «1 × 15M» basılmaz.
+    ///  · Akış kalıbı (`akis`, P18 · S-P18-1): `6 WINDOWS · 3 COINS · 15M` / `6 PENCERE · 3 COIN · 15DK` — Server
+    ///    `train:p18.kart.sefer_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman pencere sayısı).
     ///  · Bölge kalıbı (`bolge`, P04 · S-P04k): `5M CANDLES · MAX 3 ZONES` / `5DK MUM · EN ÇOK 3 BÖLGE` — Server
     ///    `train:kart.bolge_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman `enCok`). Mum × tur yok → «1 ROUND» basılmaz.
     ///  Hiçbiri yoksa `nil` (sefer kalıpla biter, KARAR 39).
@@ -162,6 +164,15 @@ struct SKDersKarti: View {
         // ÖNCE; Server `sure`yu doldursa da basılmaz). TR'de sayıdan sonra çoğul yok (Blok 166; stringsdict one = other).
         // I-P16a-2 (S-P16-M · S-P16-1n): sefer itki çağrısıyla ölçülür — «6 IMPULSES · 3 COINS · 15M» / «6 İTKİ · 3 COIN · 15M»
         // (Server `train:kart.itki_one/_other`: p1 itki, p2 coin, p3 = `train:p11.mum.<aralik>`; çoğul `sayi`da, TR one = other).
+        // N2 (DENETIM-INIS-IP18 · P18-PLAN §2 kare 1): sefer pencereyle ölçülür — «6 WINDOWS · 3 COINS · 15M» / «6 PENCERE ·
+        // 3 COIN · 15DK» (Server `train:p18.kart.sefer_one/_other`: p1 pencere, p2 coin; çoğul `sayi`da, TR one = other). Söz
+        // «15M»i sabit taşır → başka aralıkta satır yok (uydurma söz yok).
+        if let a = kart.akis {
+            guard a.aralik == "15m" else { return nil }
+            let dil = AppLocale.paraDili
+            return AppLocale.plural("sk.train.p18.kart.sefer", SKSayi.sayi(Double(a.sayi), hane: 0, dil: dil),
+                                    SKSayi.sayi(Double(a.sembolSayisi), hane: 0, dil: dil), a.sayi)
+        }
         if let i = kart.itki {
             let dil = AppLocale.paraDili
             return AppLocale.plural("sk.train.kart.itki", SKSayi.sayi(Double(i.sayi), hane: 0, dil: dil),

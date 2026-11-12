@@ -78,6 +78,8 @@ struct SKKalipAkis: SKKalipGorunumu {
                 sonKart(s)
             }
             defter
+            // N2 (DENETIM-INIS-IP18): kare 4 piyasa tablosu — sunucunun önizlemesinden (sayım; istemci okuma türetmez).
+            SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)
         }
         .task(id: baglam.sefer.id) { await pencereSaati() }
         .task(id: AcmaAnahtari(sefer: baglam.sefer.id, acik: seferAcik, okumaDustu: baglam.okumaHatasi != nil,

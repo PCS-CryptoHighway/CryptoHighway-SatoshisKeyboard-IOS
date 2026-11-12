@@ -381,6 +381,12 @@ final class SKTrainServisi {
         return SKTrainTasfiyeOnizlemesi(h)
     }
 
+    /// `GET /sefer/:id/onizleme` (S-P18-2 · P18 kare 4, sorgusuz) — piyasanın okumaları: son 7 gün × 3 sembol, her tam pencere
+    /// hüküm ya da KESİK; açılabilir W ve etkin kartın W'si sunucuda gizli (S9). Okunamazsa `piyasa` `nil`.
+    func akisOnizleme(seferId: String) async throws -> SKTrainAkisOnizlemeDTO {
+        try await al("/sefer/\(seferId)/onizleme")
+    }
+
     /// `GET /sinyaller` — oyuncunun açık P02 pencereleri.
     func sinyaller() async throws -> [SKTrainAcikSinyalDTO] {
         try await al("/sinyaller")

@@ -72,6 +72,11 @@ MUTANTLAR = [
     ("n1-secim-kapsami-kartsiz", PARCA, 'case "sec": return "sec:\\(etkinW ?? -1)"', 'case "sec": return "sec"', "D2"),
     ("n1-oynatici-tek-anahtar", OYN, "let kapsam = idemKapsami(ders, karar)", 'let kapsam = ""', "K"),
     ("n1-oynatici-kapsam-son-kartsiz", OYN, "sonW: g?.kartlar.map(\\.W).max())", "sonW: nil)", "K"),
+    # N2 (DENETIM-INIS-IP18): kare 1 + kare 4
+    ("n2-kart-satiri-yok", TRAIN / "SKDersKarti.swift", "        if let a = kart.akis {\n", "        if let a = kart.akis, false {\n", "K"),
+    ("n2-kart-aralik-serbest", TRAIN / "SKDersKarti.swift", '            guard a.aralik == "15m" else { return nil }\n', "", "K"),
+    ("n2-tablo-cizilmez", EKRAN, "            SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)\n", "", "K"),
+    ("n2-tablo-kesik-sayilmaz", TRAIN / "SKP18PiyasaTablosu.swift", "            case .kesik: k += 1", "            case .kesik: k += 0", "K"),
     ("idem-baslik-yok", SERVIS, 'basliklar: ["Idempotency-Key": anahtar])\n    }\n\n    /// `POST /tur/:id/karar`', 'basliklar: [:])\n    }\n\n    /// `POST /tur/:id/karar`', "K"),
     ("vitrin-release-sizar", TRAIN / "SKP18Vitrini.swift", "#if DEBUG\n", "", "K"),
     ("vitrin-kanca-release", KOK / "CryptoHighway" / "Coordinators" / "AppCoordinator.swift", "        // I-P18b — `-sk_p18_vitrin`", "        #endif\n        // I-P18b — `-sk_p18_vitrin`", "K"),

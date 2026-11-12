@@ -6,7 +6,7 @@
 //  P18 dersi (`dersler/p18.json`) Server'da `denetimli` → ekran canlı açılamaz. Görsel kabul karesi için GERÇEK
 //  `SKKalipAkis` gövdesi, Server şemalarıyla doğrulanmış fikstürle (`SKP18VitrinFiksturu` ← `sk_p18_vitrin_fikstur.json`,
 //  `sk_p18_vitrin_zod.ts`) `-sk_p18_vitrin -sk_p18_hal <hal>` ile oturumsuz kökte çizilir (P16 vitrini emsali).
-//  Hâller: pencere · kayit · cagri · kilitli · bitti · cevrimdisi · karne-ara · karne-suresi (`SKKarne` gerçek yoldan) ·
+//  Hâller: kart (N2 · kare 1 ders kartı) · piyasa (N2 · kare 4 tablo) · pencere · kayit · cagri · kilitli · bitti · cevrimdisi · karne-ara · karne-suresi (`SKKarne` gerçek yoldan) ·
 //  eszamanli (X58 N2: kendiliğinden açılan kartın cevabı Server'ın gerçek 400 ESZAMANLI gövdesi → satır gerçek bileşende). Fikstürün zamanları (T0) açılışta şimdiki pencereye
 //  kaydırılır; `cagri` hâlinde son karar anı açılıştan 45 sn sonradır (geri sayım karesi). Eylemler ağa gitmez.
 //  Grafik mumları canlı Binance'tan (ekranın kendi bileşeni); şerit ve kart sayıları fikstürün. Release'te derlenmez.
@@ -86,6 +86,11 @@ struct SKP18Vitrini: View {
                               okumaHatasi: hal == "cevrimdisi" ? .ulasilamadi : nil)
     }
 
+    init() {
+        // N2 (Blok 565): kare 4 piyasa tablosu ağ yerine Server vektörünün gerçek satırlarından.
+        SKP18PiyasaTablosu.vitrinKaynagi = try? JSONDecoder().decode(SKTrainAkisOnizlemeDTO.self, from: Data(SKP18VitrinPiyasa.json.utf8))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -94,7 +99,13 @@ struct SKP18Vitrini: View {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
                     .accessibilityIdentifier("p18.vitrin.hal")
-                if Self.hal.hasPrefix("karne"), let b = Self.baglam {
+                if Self.hal == "kart", let d = Self.fikstur?.dersler[AppLocale.paraDili == .tr ? "tr" : "en"] {
+                    // N2 (Blok 565): kare 1 ders kartı satırı «6 WINDOWS · 3 COINS · 15M» — gerçek `SKDersKarti`.
+                    SKDersKarti(kart: d.kart, ac: {})
+                } else if Self.hal == "piyasa" {
+                    // N2 (Blok 565): kare 4 piyasa tablosu tek başına (ekranda defterin altında; vitrinde kaydırmasız kare için).
+                    SKP18PiyasaTablosu(seferId: "vitrin-sefer", winMs: 900_000)
+                } else if Self.hal.hasPrefix("karne"), let b = Self.baglam {
                     SKKarne(sefer: b.sefer, tur: nil, ders: b.ders)
                 } else if let b = Self.baglam {
                     SKKalipAkis(baglam: b)
