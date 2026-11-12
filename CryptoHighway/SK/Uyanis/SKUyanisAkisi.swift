@@ -621,7 +621,10 @@ final class SKUyanisAkisi {
 
     /// "Open the terminal" — uyanışın tek çıkışı.
     func terminaliAc() {
+        // 571b: kapılı tutamaç (`strikeSec`: `strikeGorevi == nil`) iptalle birlikte `nil`e çekilir — görevin kendi
+        // temizliğine bırakılmaz.
         strikeGorevi?.cancel()
+        strikeGorevi = nil
         arcadeGorevi?.cancel()
         zamanlayicilariDusur()
         bekleyenGosterim = nil

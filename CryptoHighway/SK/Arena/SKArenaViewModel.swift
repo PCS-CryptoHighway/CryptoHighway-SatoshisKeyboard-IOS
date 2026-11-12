@@ -131,8 +131,12 @@ final class SKArenaViewModel {
         acik = false
         abonelikler.removeAll()
         odadanCik()
+        // 571b: iptal edilen tutamaç `nil`e çekilir (Royale `lobiIsi` emsali) — dolu kalsaydı `kuyruguKur`daki
+        // `guard kuyrukIsi == nil` ekrana dönüşte kuyruk yoklamasını bir daha hiç başlatmazdı.
         kuyrukIsi?.cancel()
+        kuyrukIsi = nil
         vadeIsi?.cancel()
+        vadeIsi = nil
         RealTimeCenter.shared.unsubscribeSk()
     }
 
