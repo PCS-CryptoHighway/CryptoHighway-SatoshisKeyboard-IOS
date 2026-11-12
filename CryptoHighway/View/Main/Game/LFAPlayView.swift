@@ -1511,7 +1511,7 @@ struct LFAPlayView: View {
         .background {
             ZStack {
                 RoundedRectangle(cornerRadius: normalize(32), style: .continuous)
-                    .fill(.black.opacity(0.22))
+                    .fill(Color.rdlCukur(0.22))
                 RoundedRectangle(cornerRadius: normalize(32), style: .continuous)
                     .strokeBorder(
                         LinearGradient(

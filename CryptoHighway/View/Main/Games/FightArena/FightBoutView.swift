@@ -375,7 +375,7 @@ struct FightBoutView: View {
     /// (sahne · geri sayım · hüküm) tek düzleme iniyordu. Açık temada perde
     /// `rdlKart` katmanı (M0 panel #F4F4F5) taşır: sahne örtülür, yazı koyu.
     /// Kare yok (`bout` verisi ister) — türetme: #F4F4F5 üstünde `rdlMetin`
-    /// #111111 ≈ 15:1, `rdlSoluk` #707070 = 4,5:1.
+    /// #111111 ≈ 15:1, `rdlSoluk` #6A6A6A ≈ 4,9:1 (X127-3; önce #707070 = 4,5:1).
     private func perde(_ alfa: Double) -> some View {
         ZStack {
             Color.rdlDerinlik.opacity(alfa)

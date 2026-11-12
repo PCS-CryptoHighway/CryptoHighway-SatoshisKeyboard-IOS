@@ -267,7 +267,7 @@ struct IdentityShowcaseCard: View {
                     // duruşa oturur, doktrin damgalanır. Tap'le erken kapanır.
                     if revealActive, let hero = heroItem, let hs = heroSet {
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.black.opacity(0.85))
+                            .fill(Color.rdlCukur(0.85))
                             .overlay(
                                 VStack(spacing: normalizeHeight(8)) {
                                     ItemIcon(

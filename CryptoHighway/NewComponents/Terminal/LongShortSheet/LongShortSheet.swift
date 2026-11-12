@@ -628,7 +628,7 @@ struct LongShortSheet: View {
                 .padding(.horizontal, normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(6))
-                        .foregroundStyle(.colorBlack.opacity(0.3))
+                        .foregroundStyle(Color.rdlCukur(0.3))
                 )
             }
 
@@ -647,7 +647,7 @@ struct LongShortSheet: View {
             .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(6))
-                    .foregroundStyle(.colorBlack.opacity(0.3))
+                    .foregroundStyle(Color.rdlCukur(0.3))
             )
         }
     }
@@ -706,7 +706,7 @@ struct LongShortSheet: View {
         .padding(.horizontal, normalizeWidth(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlCukur(0.2))
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -755,7 +755,7 @@ struct LongShortSheet: View {
         .padding(.horizontal, normalizeWidth(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(.colorBlack.opacity(0.2))
+                .foregroundStyle(Color.rdlCukur(0.2))
         )
         .overlay(
             RoundedRectangle(cornerRadius: normalize(16))

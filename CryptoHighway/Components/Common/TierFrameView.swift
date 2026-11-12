@@ -75,7 +75,7 @@ struct TierFrameView<Content: View>: View {
             // sahne yüzeyinde render edilir (scroll satırlarında asla).
             if staging == .display {
                 Ellipse()
-                    .fill(Color.black.opacity(0.55))
+                    .fill(Color.rdlCukur(0.55))
                     .frame(width: size.dim * 0.95, height: size.dim * 0.2)
                     .blur(radius: size.glowRadius)
                     .offset(y: size.dim / 2 + size.gemSize + 2)

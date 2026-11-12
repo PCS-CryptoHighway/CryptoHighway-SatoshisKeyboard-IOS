@@ -316,7 +316,7 @@ struct GraphicsSettingsView: View {
             .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(.colorBlack.opacity(selected ? 0.32 : 0.2))
+                    .fill(Color.rdlCukur(selected ? 0.32 : 0.2))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(selected ? Color.brand.opacity(0.45) : Color.white.opacity(0.05), lineWidth: 1)

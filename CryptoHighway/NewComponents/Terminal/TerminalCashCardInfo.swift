@@ -254,7 +254,7 @@ struct TerminalCashCardInfo: View {
     private var backgroundView: some View {
         // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
         RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi)   // X60: köşe belirteçten, ölçeksiz (üstteki kartlarla aynı)
-            .fill(.colorBlack.opacity(0.2))
+            .fill(Color.rdlCukur(0.2))
     }
 
     // MARK: - Body

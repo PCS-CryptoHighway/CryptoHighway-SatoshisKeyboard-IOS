@@ -191,6 +191,16 @@ extension Color {
     static var rdlOrtu: Color {
         TemaYonetici.ortak.etkinTema == .pro ? .colorBlack : Color(hex: TemaYonetici.palet.ortu)
     }
+    /// ÇUKUR — X127-3 (`X95-SIYAH-ROL-NOTU`, dilim 3/5): kart İÇİNDEKİ gömük zemin (segment, çip, rozet, beyan kutusu).
+    /// Pro ve koyu temalar: varlık kataloğunun `colorBlack`'i, α çağrıdan — bugünkü piksel (`kartZemini` emsali).
+    /// Açık temalar (`cukurOpak`): palet `girdi` opak, α yok sayılır (M0 açıkta gömük alan `--in` #EBEBED). Siyah α beyaz
+    /// zeminde gri leke oluyordu (Quantum beyan kutusu #BFBFBF). ⚠ α'yı yalnız seçim farkı için kullanan yerler (çip
+    /// seçili 0,4 / seçisiz 0,2) açıkta aynı görünür; seçim orada ✓ ya da aksan kenarıyla da işaretli (`cukur_rol_guard`).
+    static func rdlCukur(_ alfa: Double) -> Color {
+        TemaYonetici.ortak.etkinTema != .pro && TemaYonetici.palet.cukurOpak
+            ? Color(hex: TemaYonetici.palet.girdi)
+            : Color.colorBlack.opacity(alfa)
+    }
     /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
     /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —

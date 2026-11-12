@@ -264,7 +264,7 @@ extension Signal {
                             .frame(width: normalizeWidth(44), height: normalizeWidth(44))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .foregroundStyle(.colorBlack.opacity(0.2))
+                                    .foregroundStyle(Color.rdlCukur(0.2))
                             )
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -351,7 +351,7 @@ extension Signal {
             .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(.colorBlack.opacity(0.2))
+                    .foregroundStyle(Color.rdlCukur(0.2))
             )
 
             Probabilities()

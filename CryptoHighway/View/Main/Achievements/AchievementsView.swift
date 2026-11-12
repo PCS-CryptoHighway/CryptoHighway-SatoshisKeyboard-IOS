@@ -369,7 +369,7 @@ struct AchievementsView: View {
         .padding(.horizontal, normalizeWidth(6))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(.colorBlack.opacity(0.25))
+                .fill(Color.rdlCukur(0.25))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(color.opacity(strokeOpacity * 0.6), lineWidth: 0.5)

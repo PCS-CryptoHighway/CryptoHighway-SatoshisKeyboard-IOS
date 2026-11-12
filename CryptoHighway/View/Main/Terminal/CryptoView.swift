@@ -215,7 +215,7 @@ struct CryptoView: View {
                 .fill(Color.rdlKart)   // K6 (M1-E · E-2): boş mum yer tutucusu kart rolü
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(.colorBlack.opacity(0.2))
+                        .fill(Color.rdlCukur(0.2))
                         .padding(normalizeWidth(8))
                         .shimmering(active: marketVM.isLoading)
                 )
@@ -1189,7 +1189,7 @@ private struct CryptoCoinSelectSheet: View {
                         .padding(normalizeWidth(12))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(.colorBlack.opacity(selectedCoin == coin.symbol ? 0.4 : 0.2))
+                                .fill(Color.rdlCukur(selectedCoin == coin.symbol ? 0.4 : 0.2))
                         )
                     }
                     .buttonStyle(.plain)

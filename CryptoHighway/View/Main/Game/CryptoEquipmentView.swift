@@ -256,7 +256,7 @@ struct CryptoEquipmentView: View {
             //   eklemek ayrı bir karardır, bu turda yapılmadı.
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.black.opacity(0.25))
+                    .fill(Color.rdlCukur(0.25))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(

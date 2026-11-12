@@ -97,7 +97,7 @@ def main() -> int:
     b = opaklik(t2, r'\.foregroundStyle\((?:\.colorTextDark|Color\.rdlMetin)'
                     r'\.opacity\((0?\.\d+)\)\)')
     # M1-E E1-7: adsız α yerine ROL (`Color.rdlSoluk`, her temada AA — Pro
-    # #94A3B8, Simple/Focus #707070 = M0 `--muted`). Rolün α'sı 1; çapa
+    # #94A3B8, Simple/Focus #6A6A6A = M0 `--muted`, X127-3). Rolün α'sı 1; çapa
     # rol biçimini de tanır, yoksa doğru bir değişimde vakuma düşerdi.
     if b is None and re.search(r'\.foregroundStyle\(Color\.rdlSoluk\)', t2):
         b = 1.0

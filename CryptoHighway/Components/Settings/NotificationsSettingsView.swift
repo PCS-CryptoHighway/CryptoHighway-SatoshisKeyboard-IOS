@@ -104,7 +104,7 @@ struct NotificationsSettingsView: View {
                     .foregroundStyle(Color.brandCyan)
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
-                    .background(Capsule().fill(.colorBlack.opacity(0.55)))
+                    .background(Capsule().fill(Color.rdlCukur(0.55)))
                     .padding(.bottom, normalizeHeight(24))
                 }
                 .allowsHitTesting(false)

@@ -1098,7 +1098,7 @@ struct LargeActionButton: View {
                         .foregroundStyle(
                             gradient != nil
                                 ? AnyShapeStyle(gradient!)
-                                : AnyShapeStyle(backgroundColor ?? .black)
+                                : AnyShapeStyle(backgroundColor ?? Color.rdlCukur(1))
                         )
                         .frame(
                             width: normalizeWidth(136),

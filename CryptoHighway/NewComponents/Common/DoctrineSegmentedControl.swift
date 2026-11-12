@@ -96,7 +96,7 @@ struct DoctrineSegmentedControl: View {
         .padding(RDLOlcu.seritKapPayi)   // X60-C · ölçeksiz: şerit boyu her ekranda 48
         .background(
             RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
-                .fill(Color.colorBlack.opacity(0.30))
+                .fill(Color.rdlCukur(0.30))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .strokeBorder(accent.opacity(0.16), lineWidth: 1)

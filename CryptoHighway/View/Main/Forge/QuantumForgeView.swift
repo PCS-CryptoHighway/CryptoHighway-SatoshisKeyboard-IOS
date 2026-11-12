@@ -219,7 +219,7 @@ struct QuantumForgeView: View {
                                 .padding(normalizeWidth(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(12))
-                                        .fill(.colorBlack.opacity(0.3))
+                                        .fill(Color.rdlCukur(0.3))
                                 )
 
                             Spacer().frame(height: normalizeHeight(40))
@@ -595,7 +595,7 @@ struct QuantumForgeView: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.3))
+                    .fill(Color.rdlCukur(0.3))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(Self.accent.opacity(0.3), lineWidth: 1)
@@ -681,7 +681,7 @@ struct QuantumForgeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.3))
+                    .fill(Color.rdlCukur(0.3))
             )
 
             // Chance card — compact 4-row layout (Plan §35.2 + §26):
@@ -800,7 +800,7 @@ struct QuantumForgeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.3))
+                    .fill(Color.rdlCukur(0.3))
             )
         }
     }
@@ -900,7 +900,7 @@ struct QuantumForgeView: View {
                     .padding(normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(.colorBlack.opacity(0.3))
+                            .fill(Color.rdlCukur(0.3))
                     )
                 }
             }
@@ -961,7 +961,7 @@ struct QuantumForgeView: View {
                 .padding(normalizeWidth(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(.colorBlack.opacity(0.15))
+                        .fill(Color.rdlCukur(0.15))
                 )
             }
         }
@@ -1019,7 +1019,7 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.3))
+                    .fill(Color.rdlCukur(0.3))
             )
         }
     }

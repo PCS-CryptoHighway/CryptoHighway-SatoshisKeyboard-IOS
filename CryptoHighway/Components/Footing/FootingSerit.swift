@@ -349,7 +349,7 @@ struct FootingSerit: View {
                 .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: normalize(8))
-                    .fill(Color.colorBlack.opacity(0.25)))
+                    .fill(Color.rdlCukur(0.25)))
 
             Text(FootingMetin.t("footing.write.hint"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))

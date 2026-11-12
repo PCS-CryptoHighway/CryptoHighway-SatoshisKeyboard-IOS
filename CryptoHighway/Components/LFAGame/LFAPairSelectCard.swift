@@ -336,7 +336,7 @@ struct LFAModeSelectSheet: View {
                         // detent'te 0.4/0.2 fill farkı okunmuyordu (RDL kart aksanı).
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(.colorBlack.opacity(currentMode == mode ? 0.4 : 0.2))
+                                .fill(Color.rdlCukur(currentMode == mode ? 0.4 : 0.2))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: normalize(12))
                                         .strokeBorder(accent.opacity(currentMode == mode ? 0.4 : 0), lineWidth: 1)

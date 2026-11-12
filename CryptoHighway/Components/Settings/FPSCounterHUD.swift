@@ -546,7 +546,7 @@ private struct FPSCounterBody: View {
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
-                .fill(Color.black.opacity(0.55))
+                .fill(Color.rdlCukur(0.55))
                 .overlay(Capsule().stroke(verdictColor.opacity(0.35), lineWidth: 1))
         )
         .onAppear { monitor.start() }
