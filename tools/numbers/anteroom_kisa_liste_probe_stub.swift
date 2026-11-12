@@ -78,4 +78,6 @@ extension Color {
     static let colorBlack = Color.black
     /// M1-E E1-7: kart malzemesi rolü (Pro'da `colorBlack` α0,2 — aynı değer).
     static var rdlKart: Color { Color.black.opacity(0.2) }
+    /// X95 T5: çipin metni ve kenarı `colorTextDark`/beyaz yerine metin rolü (Pro'da aynı asset).
+    static var rdlMetin: Color { Color.primary }
 }

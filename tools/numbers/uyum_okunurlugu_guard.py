@@ -115,7 +115,8 @@ def main() -> int:
         print(f"🔴 U0 VAKUM: {FILIGRAN.name} YOK.")
         return 1
     t3 = FILIGRAN.read_text(encoding="utf-8")
-    c = opaklik(t3, r'\.foregroundStyle\(\.colorTextDark\.opacity\((0?\.\d+)\)\)')
+    # X95 T5: filigran metni `.colorTextDark`tan `Color.rdlMetin`e geçti (Pro'da aynı asset, değer birebir).
+    c = opaklik(t3, r'\.foregroundStyle\((?:\.colorTextDark|Color\.rdlMetin)\.opacity\((0?\.\d+)\)\)')
     if c is None:
         print("🔴 U0 VAKUM: filigranın opaklık çapası BULUNAMADI.")
         return 1

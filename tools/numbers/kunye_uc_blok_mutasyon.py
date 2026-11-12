@@ -142,7 +142,7 @@ MUTASYONLAR = [
      lambda: degistir("kunye", "[.standard, .paragon, .ancient, .primalAncient]",
                       "[.standard, .paragon, .primalAncient]"), 1),
     ("M4", "Y6 · kilitli basamak altın olamaz",
-     lambda: degistir("kunye", "renk = Color.colorTextMutedDark2.opacity(0.35)", "renk = Color.brandGold"), 1),
+     lambda: degistir("kunye", "renk = Color.rdlSolukIkincil.opacity(0.35)", "renk = Color.brandGold"), 1),
     ("M5", "Y7 · künyeye dokunma kapısı giremez",
      lambda: degistir("kunye", "        .kunyeKabugu()\n        // Blok bir OKUMADIR",
                       "        .kunyeKabugu()\n        .onTapGesture { }\n        // Blok bir OKUMADIR"), 1),

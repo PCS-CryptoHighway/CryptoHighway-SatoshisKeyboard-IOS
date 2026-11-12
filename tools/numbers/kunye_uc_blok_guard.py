@@ -424,7 +424,8 @@ def main() -> int:
         ihlal.append(
             f"Y6 · künyede `brandGold` {altin} kez geçiyor, SIFIR olmalı. Künye NÖTRDÜR; kanıt altını "
             "yalnız `KokenHucresi`de ve yalnız kazanılmış satırda doğar.")
-    if "colorTextMutedDark2.opacity(0.35)" not in basamak_govdesi:
+    # X95 T5: nötr token rol adıyla yazılır (`rdlSolukIkincil` Pro'da `colorTextMutedDark2`, değer birebir).
+    if "colorTextMutedDark2.opacity(0.35)" not in basamak_govdesi and "rdlSolukIkincil.opacity(0.35)" not in basamak_govdesi:
         ihlal.append(
             "Y6 · kilitli basamağın NÖTR tokenı (`colorTextMutedDark2.opacity(0.35)`) yok — kilitli basamak "
             "tier rengiyle çizilirse kazanılmamış olan kazanılmış görünür.")

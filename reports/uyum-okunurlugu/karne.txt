@@ -2,7 +2,7 @@ UYUM OKUNURLUĞU NÖBETİ — MUTASYON KARNESİ
 nöbet: tools/numbers/uyum_okunurlugu_guard.py
 
 M0 (dokunulmamış ağaç)  kod=0  YEŞİL
-   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 0.58 ≥ 0.58 · dip 0.46 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
+   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 1.0 ≥ 0.58 · dip 1.0 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
 
 ✅ M1 rozet sönükleştirildi  [U1]
    beklenen=KIRMIZI  gerçek=KIRMIZI
@@ -18,15 +18,15 @@ M0 (dokunulmamış ağaç)  kod=0  YEŞİL
    🔴 U3 FİLİGRAN DEĞİŞTİ AMA KARAR YAZISI ESKİYİ ANLATIYOR: α=0.33 (kayıt 0.08)
 ✅ KONTROL-1 rozet DAHA GÜÇLÜ  [—]
    beklenen=YEŞİL  gerçek=YEŞİL
-   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 0.72 ≥ 0.58 · dip 0.46 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
+   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 0.72 ≥ 0.58 · dip 1.0 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
 ✅ KONTROL-2 zararsız yorum  [—]
    beklenen=YEŞİL  gerçek=YEŞİL
-   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 0.58 ≥ 0.58 · dip 0.46 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
+   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 1.0 ≥ 0.58 · dip 1.0 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
 ✅ M5 KONUSUZ AĞAÇ  [U0]
    beklenen=KIRMIZI  gerçek=KIRMIZI
    🔴 U0 VAKUM: CoinValue.swift YOK.
 
 GERİ YÜKLEME kod=0  YEŞİL
-   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 0.58 ≥ 0.58 · dip 0.46 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
+   ✅ UYUM OKUNURLUĞU TEMİZ  (rozet 1.0 ≥ 0.58 · dip 1.0 ≥ 0.46 · filigran α=0.08 kararıyla birlikte)
 
 SONUÇ  7/7 geçti

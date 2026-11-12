@@ -52,8 +52,8 @@ SINAVLAR = [
      "bir TAŞIYICI değil bir DOKU",
      "bir sey", True),
     ("M4 filigran α değişti, karar yazısı ESKİYİ anlatıyor", "U3", FILIGRAN,
-     ".foregroundStyle(.colorTextDark.opacity(0.08))",
-     ".foregroundStyle(.colorTextDark.opacity(0.33))", True),
+     ".foregroundStyle(Color.rdlMetin.opacity(0.08))",   # X95 T5: filigran metin rolüyle
+     ".foregroundStyle(Color.rdlMetin.opacity(0.33))", True),
     ("KONTROL-1 rozet DAHA GÜÇLÜ", "—", ROZET,
      ".foregroundStyle(Color.rdlSoluk)",
      ".foregroundStyle(.colorTextDark.opacity(0.72))", False),
