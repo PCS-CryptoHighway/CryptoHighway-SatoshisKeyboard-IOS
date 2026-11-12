@@ -1,3 +1,11 @@
+## 2026-11-12 · iOS X131 + X130 + X130 ek — perde metni · giriş zinciri açık temada · 62 yüzey satırı ölçüldü · dal `sk-x130` (sk 25d54998; kareler 071afce1 tabanında) · orkestra ba8dd763 · blok 562 · **push yok**
+
+- **X131 (Reader yükleme perdesi):** perde her temada siyah; başlık, not, figür vurgusu ve Matrix yağmurunun baş harfi `rdlMetin`/`brandCyan` okuyordu → Simple/Focus'ta siyah üstünde 1,1:1. Temadan bağımsız `rdlPerdeMetni` (FFFFFF, 21,0:1) · `rdlPerdeVurgu` (2DD4A8, 11,1:1) = Pro'nun bugünkü değeri. DEBUG `-sk_perde_vitrini` gerçek bileşeni kare için açar. Nöbet `perde_metni_guard`, mutasyon 10/10.
+- **X130 (giriş zinciri):** `TemaYonetici.girisAkisi` — `startAuthFlow` açar, `startMainFlow` ilk satırda kapatır; açıkken `etkinTema` oyuncunun seçimi (yoksa Default), Classic kabuğu girişten sonra Pro. Nöbet `giris_temasi_guard` (G1–G4), mutasyon 9/9. `NOBET_TABANI` 561 → 563.
+- **X130 ek:** 62 «role oturmayan yüzey» satırı 8 ekran × Simple/Focus karesinde ölçüldü: koyu lacivert leke en çok %0,72 (Quantum Forge, kimlik mavisi düğme), öteki ≤ %0,10 → **yerinde kalır**, yeni rol yok; açılmayan kartlar ölçülemedi. Gerekçe `../DENETIM-X95-TEMA-2026-11-10.md`.
+- **Kare** (`../X130-kare/`): X131 perde 4 tema × önce/sonra (Pro: renk aynı, fark akan yağmur) · X130 13 auth ekranı + XCUITest turu 4 tema × önce/sonra, 8/8 geçti (Pro 16/18 karede 0,00, ikisi halka animasyonu; Simple/Focus açık paletle) · yüzey 8 ekran × Pro/Simple/Focus.
+- **Kanıt:** Debug **TEST BUILD SUCCEEDED** (taban 071afce1 · X131 · X130) · `SK_SUNUCU_WORKTREE=Server` **✅ 563 NÖBET, KIRMIZI YOK** · ad taraması 0.
+
 ## 2026-11-12 · 565 · P18 yayın öncesi N1 + N2 (DENETIM-INIS-IP18) · dal `sk-565-p18` ← sk b4a26bb4 · kardeş Server `sk-565-p18-n1` (worktree `Server-565`) · orkestra ba8dd763 · **push yok, iniş orkestranın**
 
 - **N1 idem (8e2a4230):** oynatıcının tek `bekleyenAnahtar`ı → `bekleyenAnahtarlar[kapsam]`. Kapsam saf kapı `SKP18Kapi.idemKapsami` (P18-SAF, probe +8 iddia): `kart:<istemcinin gördüğü son kartın W'si>` · `sec:<çağrıdaki kartın W'si>`; öteki dersler `islem` (T8-idem aynı). Böylece cevabı düşen kartın anahtarı seçimi, cevabı düşen seçimin anahtarı sonraki pencerenin kartını yutmaz; aynı eylemin bir sonraki penceredeki eşi de yeni anahtar alır (aynı türün ikinci yeri). Server eşi `sk-565-p18-n1` 86202a5b (tekrar yalnız aynı eylemin yuvası).
