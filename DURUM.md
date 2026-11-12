@@ -6,6 +6,13 @@
 - Kare (`X127-2-kare/`, 4 tema × çekmece · ⓘ · yeni kabuk kartı, önce/sonra): Pro çekmece ve kart **0 piksel fark** (saat çubuğu hariç). Pro ⓘ'de fark yalnız Dōjō animasyonu kutusunda; aynı önce build'i iki kez koşunca aynı kutuda 18.469 piksel (gürültü, `once2/`). Default: çekmece/kart 0; ⓘ ve çekmece farkı «open on another device» şeridinden (içerik kaydı, örtü değil). Simple/Focus: çekmece örtülü alan `#999999` → `#FFFFFF`, ⓘ üstü `#959595` → `#FBFBFB`, kart arkası `#737373` → `#FDFDFD` — gri film kapandı.
 - Nöbet `ortu_rol_guard` 5 yasa (O4 çivi: `palet.ortu` yalnız `rdlOrtu` tanımında) + `ortu_rol_mutasyon` 10 + 3 kontrol 13/13. NOBET_TABANI 557 → 558. `tema_gocu --yaz` 1211 → 1192 (yalnız bu dilimin 19 satırı).
 - Ölçülemedi: tören katmanları (ödül, forge, kimlik, satın alma), Bildirimler primer'ı, Classic yan menü, Train kalıp kilidi — tetiklenmedi, kod okuması + nöbet. V · Highway · Phosphor · Dōjō · Ledger kareye alınmadı (değer bugünküyle aynı `000000`).
+## 2026-11-12 · TF 2016 YÜKLENDİ (iOS sk @ `05cc2d41`; orkestra local_ba8dd763)
+- **Yükleme:** Reader Terminal.app'ten `SK_SUNUCU_WORKTREE=Server-x103 SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2016 bash scripts/testflight.sh` @ `05cc2d41` → 553 nöbet ✓ → ARCHIVE + EXPORT SUCCEEDED 19:30 TRT, `tools/numbers/teslim-log/export-2016-20261112T162714Z.txt`.
+- **Taban notu:** ilk koşu varsayılan ../Server (11a2e76b) ile `sk_i18n_ayna` + `sk_bilgi_kapsami` 🔴 verdi; 05cc2d41 aynası Server fd2323ca'ya göre. `Server-x103` (fd2323ca) ile ikisi ✅ (salt okur ölçüldü). Kural: TF build'i kendi aynaladığı Server sürümüyle kapıdan geçer.
+- **ASC:** `node ../M0/asc/asc-oku.cjs` → `build 2.0 2016 VALID internal:IN_BETA_TESTING external:IN_BETA_TESTING`.
+- **İmza:** codesign «System» anahtarlığı yönetici penceresi (yalnız Allow, Always Allow yok) Reader şifresiyle geçti.
+- **Yerel API:** Mac yeniden başladı (19:4x); Postgres 5433 temiz kapanmıştı, Redis 6380 + API (Server 11a2e76b) 20:2x'te yeniden başlatıldı.
+
 ## 2026-11-11 · iOS X95-T2 — açık tema göçü T2 (Activity · Terminal · CryptoMarket) · dal `sk-t2` (sk 12a237e0) · orkestra ba8dd763 · **push yok**
 
 - **Göç:** `NewComponents/Activity`, `NewComponents/Terminal`, `Components/CryptoMarket` içinde 33 dosyada 117 yer role döndü (110 CH asset + 6 beyaz ton katmanı + 1). T1/T4 eşlemesi kullanıldı, yeni rol yok, `Color.swift` dokunulmadı.
