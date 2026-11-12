@@ -42,7 +42,10 @@ final class SKTrainYoklamasi {
 
     func yokla() async {
         guard SKTrainServisi.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
-        durum = await sonuc()
+        let s = await sonuc()
+        // X133: görevi iptal edilen yoklama bir şey öğrenmedi — hâle dokunmaz (görünüm dönünce `.task` yeniden sorar).
+        if Task.isCancelled { return }
+        durum = s
     }
 
     /// Hata yutulmaz: her düşüş tipli bir hâle iner (`yutan_dusus_guard` ④).
@@ -55,7 +58,7 @@ final class SKTrainYoklamasi {
 extension SKM3KokDurumu {
     /// Saf sınıflama (sınanabilir): kodsuz 404 → kapalı · 401/409/403 hesap
     /// kodu → hesap (Blok 210) · kayıt yok → boş · çözülemeyen 200 → açık
-    /// (sunucu cevap verdi) · gerisi OFFLINE.
+    /// (sunucu cevap verdi) · iptal edilen istek (`istemde`) → hâlâ soruluyor · gerisi OFFLINE (yalnız gerçek ağ).
     init(trainHatasi e: Error) {
         if let api = e as? APIError, case .decoding = api { self = .acik; return }
         switch SKTrainHatasi.sinifla(e) {
@@ -67,6 +70,9 @@ extension SKM3KokDurumu {
         case .istekReddi: self = .istekReddi
         // 429: sunucu sınırladı, istek işlenmedi — ayrı hâl, satırı kapılı (`SKM3KokDurumu.sinirli`).
         case .sinirli: self = .sinirli
+        // X133 (566 izi): istek bu cihazda durduruldu — sunucu ölçülmedi, cevap gelmedi: kök hâlâ soruyor. OFFLINE
+        // yalan olur; görünüm yeniden göründüğünde `.task` yeniden sorar (çağıranlar iptalde hâle hiç dokunmaz).
+        case .istemde: self = .soruluyor
         default: self = .offline
         }
     }

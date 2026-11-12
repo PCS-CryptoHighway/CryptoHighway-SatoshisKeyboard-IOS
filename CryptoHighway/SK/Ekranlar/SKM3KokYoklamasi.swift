@@ -147,6 +147,9 @@ final class SKM3KokYoklamasi {
         for yol in uc.yollar {
             parcalar.append(SKM3KokSiniflama.durum(await sor(yol), uc: uc))
         }
+        // X133: görevi iptal edilen yoklama bir şey öğrenmedi (iptal `.failure` olur, OFFLINE'a düşerdi) — hâle dokunmaz;
+        // görünüm dönünce `.task` yeniden sorar.
+        if Task.isCancelled { return }
         durum = SKM3KokSiniflama.birlestir(parcalar)
     }
 

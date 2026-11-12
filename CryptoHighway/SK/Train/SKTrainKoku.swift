@@ -51,6 +51,8 @@ final class SKTrainKokDurumu {
             home = h
             durum = (h.bugununDersi != nil || !h.yollar.isEmpty) ? .acik : .bos
         } catch {
+            // X133: iptal edilen görev bir düşüş değil — hâle ve son cevaba dokunmaz (görünüm dönünce yeniden sorar).
+            if Task.isCancelled { return }
             // Hata yutulmaz, tipli hâle iner; bayat cevap kalmaz.
             home = nil
             durum = .init(trainHatasi: error)

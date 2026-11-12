@@ -244,7 +244,10 @@ final class SKTrainVeri<Deger> {
             durum = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
-        switch await sonuc() {
+        let s = await sonuc()
+        // X133: iptal edilen görev bir düşüş değil — değere ve hâle dokunmaz (`SKDersListesi` emsali).
+        if Task.isCancelled { return }
+        switch s {
         case .geldi(let d, let h):
             deger = d
             durum = h

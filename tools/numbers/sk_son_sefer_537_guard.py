@@ -77,7 +77,9 @@ GETIR_SATIRLARI = [
     "let s = try await SKTrainServisi.ortak.sefer(id)",
     "guard sefer == nil else { return }",
     "RDLMotion.akici(RDLMotion.reveal) { sefer = s }",
-    "hataYaz(SKTrainHatasi.sinifla(error), .okuma)",  # Blok 535-a: şerit satırı rol tablosundan (okuma düşüşü)
+    "let h = SKTrainHatasi.sinifla(error)",
+    "if h == .istemde { return }",  # X133: iptal edilen okuma düşüş değil — şerit satırı açılmaz (566 `tazele` emsali)
+    "hataYaz(h, .okuma)",  # Blok 535-a: şerit satırı rol tablosundan (okuma düşüşü)
 ]
 
 

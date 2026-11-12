@@ -44,6 +44,10 @@ MUTASYON SINAVI — sk_4xx_satiri_guard.py (dürüst 4xx satırı, 2026-11-02 ·
   M56 K2 · M3 kök yoklaması 429 sonrası yeniden sormuyor · M57 K2 · bekleme 60 sn değil · M58 K2 · iptal/hâl denetimi söküldü
   M59–M62 K2 · BOARDS kesim / BOARDS tahta / Train kökü / Streak yeniden sormuyor · M63 K2/D2 · sınıflama 429 dalı ölü
   M64 K2 · `AppLocale.t(_:)` yedekli çözüme döndü (Z3)
+  ── X133 (566 izi: iptal edilen Train isteği OFFLINE değil) ──
+  M65 K2 · Train kökü `istemde`yi OFFLINE sayar · M66 K2 · `istemde` dalı söküldü (default OFFLINE'a düşer)
+  M67–M72 K2 · kök yoklaması · Train kökü · yollar · ders listesi · oynatıcı yüklemesi · P02 sinyal iptal denetimi söküldü
+  M73–M74 K2 · oynatıcı `tazele` / son biten sefer iptalde şerit satırı yazar · M75 K2 · M3 kök yoklaması iptalde OFFLINE yazar
 
 Her mutasyon kopya ağaçta (`SK_TRAIN_KOK`), kaynak YAZILMAZ. ⚠ Nöbet değildir.
 """
@@ -184,6 +188,28 @@ MUTANTLAR = (
     ("M64 Z3 AppLocale.t(_:) yedekli çözüme döndü", "CryptoHighway/Utils/AppLocale.swift",
      "        bundle(for: code).localizedString(forKey: key, value: nil, table: nil)\n    }\n\n    /// Biçimli",
      '        bundle(for: code).localizedString(forKey: key, value: "", table: nil)\n    }\n\n    /// Biçimli'),
+    # ── X133 (566 izi): iptal edilen Train isteği OFFLINE değil ──
+    ("M65 X133 Train kökü istemde → OFFLINE", ISK, "        case .istemde: self = .soruluyor\n", "        case .istemde: self = .offline\n"),
+    ("M66 X133 istemde dalı söküldü", ISK, "        case .istemde: self = .soruluyor\n", ""),
+    ("M67 X133 kök yoklaması iptal denetimi söküldü", ISK, "        if Task.isCancelled { return }\n        durum = s\n", "        durum = s\n"),
+    ("M68 X133 Train kökü iptal denetimi söküldü", "CryptoHighway/SK/Train/SKTrainKoku.swift",
+     "            if Task.isCancelled { return }\n            // Hata yutulmaz", "            // Hata yutulmaz"),
+    ("M69 X133 yollar iptal denetimi söküldü", "CryptoHighway/SK/Train/SKYollar.swift",
+     "        if Task.isCancelled { return }\n        switch s {\n", "        switch s {\n"),
+    ("M70 X133 ders listesi iptal denetimi söküldü", "CryptoHighway/SK/Train/SKDersListesi.swift",
+     "            if Task.isCancelled { return }\n            dersler = []\n", "            dersler = []\n"),
+    ("M71 X133 oynatıcı yüklemesi iptal denetimi söküldü", "CryptoHighway/SK/Train/SKDersOynatici.swift",
+     "            if Task.isCancelled { return }\n            yukleme = .init(trainHatasi: error)\n", "            yukleme = .init(trainHatasi: error)\n"),
+    ("M72 X133 P02 sinyal iptal denetimi söküldü", "CryptoHighway/SK/Train/Kalip/SKKalipSinyal.swift",
+     "            if Task.isCancelled { return .kalici }\n            let h = SKTrainHatasi.sinifla(error)\n            okumaHatasi = h\n",
+     "            let h = SKTrainHatasi.sinifla(error)\n            okumaHatasi = h\n"),
+    ("M73 X133 tazele iptalde şerit satırı", "CryptoHighway/SK/Train/SKDersOynatici.swift",
+     "            if h == .istemde { return false }\n", ""),
+    ("M74 X133 son biten sefer iptalde şerit satırı", "CryptoHighway/SK/Train/SKDersOynatici.swift",
+     "            if h == .istemde { return }\n            hataYaz(h, .okuma)\n", "            hataYaz(h, .okuma)\n"),
+    ("M75 X133 M3 kök yoklaması iptal denetimi söküldü", "CryptoHighway/SK/Ekranlar/SKM3KokYoklamasi.swift",
+     "        if Task.isCancelled { return }\n        durum = SKM3KokSiniflama.birlestir(parcalar)\n",
+     "        durum = SKM3KokSiniflama.birlestir(parcalar)\n"),
 )
 
 

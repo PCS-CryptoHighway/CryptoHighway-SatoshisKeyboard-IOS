@@ -613,6 +613,8 @@ struct SKKalipSinyal: SKKalipGorunumu {
             okumaHatasi = nil
             return .dolu
         } catch {
+            // X133: iptal edilen okuma (görünüm kapandı) satır yazmaz — öteki kalıp döngüleri gibi (`SKKalipTpSlTur`).
+            if Task.isCancelled { return .kalici }
             let h = SKTrainHatasi.sinifla(error)
             okumaHatasi = h
             switch h {

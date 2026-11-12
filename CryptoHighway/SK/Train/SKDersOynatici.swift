@@ -78,6 +78,8 @@ final class SKDersOynaticiDurumu {
             case nil: if let s = sefer { await tazele(s.id) }
             }
         } catch {
+            // X133: iptal edilen yükleme bir düşüş değil — hâle dokunmaz.
+            if Task.isCancelled { return }
             yukleme = .init(trainHatasi: error)
         }
     }
@@ -92,7 +94,10 @@ final class SKDersOynaticiDurumu {
             guard sefer == nil else { return }
             RDLMotion.akici(RDLMotion.reveal) { sefer = s }
         } catch {
-            hataYaz(SKTrainHatasi.sinifla(error), .okuma)
+            let h = SKTrainHatasi.sinifla(error)
+            // X133: iptal edilen okuma bir okuma düşüşü değil — şerit satırı açılmaz (`tazele` emsali, 566).
+            if h == .istemde { return }
+            hataYaz(h, .okuma)
         }
     }
 
