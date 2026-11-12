@@ -578,6 +578,7 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlow(resumeProfile: Bool = false) {
         isShowingAuthFlow = true
+        TemaYonetici.ortak.girisAkisiSec(true)   // X130: giriş oyuncunun temasını giyer (Classic değil)
         SKSunumKapisi.ortak.sok()   // M5 · I6-b: oturum yok → presenter sökülür
         // CRITICAL FIX: Splash video auth akışına geçince root'tan kaldırılır;
         // bu durumda `AVPlayerItemDidPlayToEndTime` hiç tetiklenmez →
@@ -706,6 +707,7 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startMainFlow() {
+        TemaYonetici.ortak.girisAkisiSec(false)  // X130: giriş bitti; kabuk kapsamı geri gelir (Classic yine Pro)
         // 🔴 YENİDEN-GİRİŞ KİLİDİ (M1-C, `yayinda=true`dan önce şart —
         //   `sk_uyanis_kapisi_guard` U6). Uyanış sürerken faz yeniden
         //   `.signedIn` olursa (token tazelemesi, Apple/Google bağlama)

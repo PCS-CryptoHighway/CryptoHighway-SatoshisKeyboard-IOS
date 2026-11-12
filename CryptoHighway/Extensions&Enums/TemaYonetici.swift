@@ -61,6 +61,14 @@ final class TemaYonetici: ObservableObject {
     /// giyer. Kök kurulurken yazılır (`kapsamSec`); oyun kodu okumaz.
     @Published private(set) var kapsam: KabukModu
 
+    /// GİRİŞ AKIŞI (X130, 2026-11-12): giriş zinciri (karşılama · Sign in ·
+    /// hesap açma · şifre) HİÇBİR kabuğun içinde değildir; SK kabuğundan önce
+    /// açılır. Önce `kapsam` açılışta Classic olduğu için giriş her temada Pro
+    /// çiziliyordu (T3 ölçümü). Akış açıkken tema oyuncunun seçimidir, seçim
+    /// yoksa varsayılan (Default). `AppCoordinator.startAuthFlow` açar,
+    /// `startMainFlow` kapatır; Classic kabuğu girişten sonra yine Pro.
+    @Published private(set) var girisAkisi = false
+
     /// Classic'in sabit teması = bugünkü CH (Pro: palet + yazı + ölçü).
     /// Classic lite; seçim ona sızmaz (plan §0.3 "Classic modu").
     static let classicTema: SKTema = .pro
@@ -102,8 +110,14 @@ final class TemaYonetici: ObservableObject {
         kapsam = yeni
     }
 
-    /// Ekrana giden tema: SK'de seçilen, Classic'te sabit.
-    var etkinTema: SKTema { kapsam == .classic ? Self.classicTema : tema }
+    /// Giriş akışı açık/kapalı (yalnız `AppCoordinator`).
+    func girisAkisiSec(_ acik: Bool) {
+        guard acik != girisAkisi else { return }
+        girisAkisi = acik
+    }
+
+    /// Ekrana giden tema: giriş akışında ve SK'de seçilen, Classic'te sabit.
+    var etkinTema: SKTema { !girisAkisi && kapsam == .classic ? Self.classicTema : tema }
 
     /// Oyuncunun/ayarın seçimi. Kalıcı alana yazar.
     func sec(_ yeni: SKTema) {
