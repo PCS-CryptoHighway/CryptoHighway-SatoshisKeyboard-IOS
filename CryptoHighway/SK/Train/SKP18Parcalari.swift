@@ -48,6 +48,18 @@ enum SKP18Kapi {
         seferAcik && !okumaDustu && !etkinVar && pencere > 0 && !kartlarW.contains(pencere) && !denenen.contains(pencere)
     }
 
+    /// N1 (DENETIM-INIS-IP18): ağda düşen açılışın `Idempotency-Key`i hangi denemenin — eylem + o eylemin kartı. Yalnız aynı
+    /// kapsamın yinelemesi aynı anahtarı taşır: kart düşünce sonraki seçim, seçim düşünce sonraki pencerenin kartı yeni anahtar
+    /// alır (Server tekrarı anahtarla tanır; eski eylemin anahtarı yeni eylemi «tekrar» diye yutardı). `kart` → istemcinin
+    /// gördüğü son kartın W'si (kart indiyse okuma onu getirir, kapsam değişir) · `sec` → çağrıdaki kartın W'si.
+    static func idemKapsami(islem: String?, etkinW: Int?, sonW: Int?) -> String {
+        switch islem {
+        case "kart": return "kart:\(sonW ?? -1)"
+        case "sec": return "sec:\(etkinW ?? -1)"
+        default: return islem ?? ""
+        }
+    }
+
     /// Etkin kartın şeridi için sabit eksen (pencere başı W … son dakika).
     static func seritEkseni(W: Int, winMs: Int?) -> ClosedRange<Int>? {
         guard let winMs, winMs > 60_000 else { return nil }

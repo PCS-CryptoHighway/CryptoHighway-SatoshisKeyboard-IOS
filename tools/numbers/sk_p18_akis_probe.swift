@@ -72,6 +72,17 @@ enum Probe {
         dogrula(!ac(true, false, false, [], W, [W]), "D2", "kartAcilir: aynı pencere yeniden denenmez (sel yok)")
         dogrula(!ac(true, false, false, [], 0), "D2", "kartAcilir: saat kurulmadan (pencere 0) açılmaz")
 
+        // N1 idem kapsamı (DENETIM-INIS-IP18): kart ve seçim ayrı; kapsam eylemin kartıyla değişir.
+        let K = SKP18Kapi.idemKapsami
+        dogrula(K("kart", W, W) != K("sec", W, W), "D2", "idemKapsami: kart ve seçim aynı kapsamda (düşen kartın anahtarı seçimi yutar)")
+        dogrula(K("kart", nil, W - win) == K("kart", nil, W - win), "D2", "idemKapsami: aynı kartın yinelemesi aynı kapsam olmalı")
+        dogrula(K("kart", nil, W - win) != K("kart", nil, W), "D2", "idemKapsami: inen kart sonraki pencerenin kapsamını değiştirmeli")
+        dogrula(K("kart", nil, nil) != K("kart", nil, W), "D2", "idemKapsami: ilk kart inince kapsam değişmeli")
+        dogrula(K("sec", W, W) == K("sec", W, W), "D2", "idemKapsami: aynı çağrıda seçimin yinelemesi aynı kapsam olmalı")
+        dogrula(K("sec", W, W) != K("sec", W + win, W + win), "D2", "idemKapsami: sonraki kartın seçimi yeni kapsam almalı")
+        dogrula(K("sec", W, W - win) == K("sec", W, W), "D2", "idemKapsami: seçimin kapsamı yalnız çağrıdaki kartın W'si")
+        dogrula(K(nil, W, W) == "" && K("ac", W, W) == "ac", "D2", "idemKapsami: öteki kalıplarda kapsam yalnız islem")
+
         // Şerit ekseni: W … W + WIN_MS − 1 dk.
         dogrula(SKP18Kapi.seritEkseni(W: W, winMs: win) == W...(W + 840_000), "D2", "seritEkseni: 15 dakikalık eksen")
         dogrula(SKP18Kapi.seritEkseni(W: W, winMs: nil) == nil, "D2", "seritEkseni: WIN_MS yokken nil")

@@ -187,12 +187,19 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
         yasa["K"].append("P18 kabul sesi: kart sessiz değil ya da seçim tahmin kilidi (`bolgeKilidi` .akis) değil")
     # T8-idem (S-P18-2 · c0fc39f7): Server ilk kartın idem anahtarını `p18:<sefer>:<W>:<Idempotency-Key>` kurar →
     # her P18 açılışı (kart · seç) oynatıcının `turAc`ından geçer ve başlığı taşır; ağda düşen deneme aynı anahtarla yinelenir.
-    i_an = ta.find("let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()")
+    i_an = ta.find("let anahtar = bekleyenAnahtarlar[kapsam] ?? SKTrainServisi.yeniAnahtar()")
     i_cg = ta.find("SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)")
     if not (0 <= i_an < i_cg) or "return" in ta[i_an:i_cg]:
         yasa["K"].append("T8-idem: P18 açılışı oynatıcının `Idempotency-Key` anahtarını (bekleyen ?? yeni) servise taşımıyor")
-    if "if h != .ulasilamadi { bekleyenAnahtar = nil }" not in ta:
+    if "if h != .ulasilamadi { bekleyenAnahtarlar[kapsam] = nil }" not in ta:
         yasa["K"].append("T8-idem: ağda düşen P18 açılışı yeni anahtarla yineleniyor (Server ikinci kart açar → KART_ACIK)")
+    # N1 (DENETIM-INIS-IP18): anahtar deneme kapsamı başına — kart / seçim ayrı, kapsam eylemin kartından (saf kapı D2'de sınanır).
+    i_kp = ta.find("let kapsam = idemKapsami(ders, karar)")
+    if not (0 <= i_kp < i_an) or "bekleyenAnahtarlar[kapsam] = anahtar" not in ta or ta.count("bekleyenAnahtarlar[kapsam] = nil") != 2:
+        yasa["K"].append("N1: oynatıcı bekleyen anahtarı deneme kapsamı (eylem + kart) başına tutmuyor — düşen kartın anahtarı seçimi yutar")
+    ik = islev(o, "private func idemKapsami(")
+    if "SKP18Kapi.idemKapsami(islem: islem, etkinW: g?.etkinKart?.W, sonW: g?.kartlar.map(\\.W).max())" not in ik or "guncelTur" not in ik:
+        yasa["K"].append("N1: P18 kapsamı sunucunun görünür durumundaki kartlardan (`SKP18Kapi.idemKapsami`) kurulmuyor")
     st = islev(s, "func turAc(seferId:")
     if 'basliklar: ["Idempotency-Key": anahtar]' not in st:
         yasa["K"].append("T8-idem: servis `turAc` `Idempotency-Key` başlığını göndermiyor")

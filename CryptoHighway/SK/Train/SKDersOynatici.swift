@@ -57,8 +57,8 @@ final class SKDersOynaticiDurumu {
     private(set) var calisiyor = false
     /// Son `GET /sefer` okunamadı → sebebi (ritim durdu); başarılı okumada düşer.
     private(set) var okumaHatasi: SKTrainHatasi?
-    /// Sunucuya ulaşmamış tur açılışının anahtarı (yeniden denemede aynı).
-    @ObservationIgnored private var bekleyenAnahtar: String?
+    /// Sunucuya ulaşmamış tur açılışlarının anahtarı, deneme kapsamı başına (yeniden denemede aynı; N1: eylem başına ayrı).
+    @ObservationIgnored private var bekleyenAnahtarlar: [String: String] = [:]
 
     init(dersId: String) { self.dersId = dersId }
 
@@ -194,11 +194,12 @@ final class SKDersOynaticiDurumu {
         // I-P18b (535-a): P18 kartını ekran kendiliğinden açar (oyuncu basmadı) → basış ve kabul sesi yok.
         let akisKarti = ders.kart.kalip == .akis && karar["islem"] == .metin("kart")
         if !akisKarti { SKTrainRolSunum.cal(SKTrainRolSunum.basisSesi) }
-        let anahtar = bekleyenAnahtar ?? SKTrainServisi.yeniAnahtar()
-        bekleyenAnahtar = anahtar
+        let kapsam = idemKapsami(ders, karar)
+        let anahtar = bekleyenAnahtarlar[kapsam] ?? SKTrainServisi.yeniAnahtar()
+        bekleyenAnahtarlar[kapsam] = anahtar
         do {
             let tur = try await SKTrainServisi.ortak.turAc(seferId: s.id, kalip: ders.kart.kalip, karar: karar, anahtar: anahtar)
-            bekleyenAnahtar = nil
+            bekleyenAnahtarlar[kapsam] = nil
             // Ses sunucunun cevabından (yeni tur: önceki dolum 0); tazele düşse de çalar.
             // P18 okuma seçimi tahmin kilidi (P04 rolü, `tradeOpen` bir kez); kendiliğinden kart sessiz.
             // I-P17a: P17 bölge kilidi P04 kilidiyle aynı rol (tek ses profili; plan §3 kabul I-P17a).
@@ -208,11 +209,19 @@ final class SKDersOynaticiDurumu {
         } catch {
             let h = SKTrainHatasi.sinifla(error).dersle(ders)
             // Sunucu cevap verdiyse deneme bitti; ağda düştüyse anahtar kalır.
-            if h != .ulasilamadi { bekleyenAnahtar = nil }
+            if h != .ulasilamadi { bekleyenAnahtarlar[kapsam] = nil }
             hataYaz(h, .karar)
             hataSesi(h)
             return h
         }
+    }
+
+    /// Bekleyen anahtarın kapsamı: gövdenin `islem`i; P18'de o eylemin kartı (`SKP18Kapi.idemKapsami`, sunucunun görünür durumundan).
+    private func idemKapsami(_ ders: SKTrainDersDetayDTO, _ karar: [String: SKHamJSON]) -> String {
+        let islem: String? = if case .metin(let m)? = karar["islem"] { m } else { nil }
+        guard ders.kart.kalip == .akis else { return islem ?? "" }
+        let g = guncelTur.flatMap { SKTrainAkisGorunurDurumu($0.gorunurDurum.map(SKHamJSON.nesne)) }
+        return SKP18Kapi.idemKapsami(islem: islem, etkinW: g?.etkinKart?.W, sonW: g?.kartlar.map(\.W).max())
     }
 
     /// Kalıbın `kararVer`i — `nil` = kabul edildi.
