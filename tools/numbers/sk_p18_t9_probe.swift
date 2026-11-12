@@ -167,6 +167,16 @@ struct P18T9Probe {
               && onD?.piyasa?[2] == .hukum(.init(W: W - 900000, sym: "SOLUSDT", okuma: .D, dX: -1, pX: 2.4)),
               "önizleme dolu: piyasa hükümleri birebir (kesik dahil)")
         iddia(onB?.kalip == "akis" && onB?.piyasa == nil, "önizleme boş: piyasa null → nil")
+        // X132: PAY sunucunun oranı (okuma başına; KESİK paydada değil); boşta ve alansız (eski Server) nil → «—».
+        iddia(onD?.piyasaPayi?.oran(.D) == 0.5 && onD?.piyasaPayi?.oran(.B) == 0.5 && onD?.piyasaPayi?.oran(.H) == 0
+              && onD?.piyasaPayi?.oran(.bilinmeyen) == nil && onB?.piyasaPayi == nil, "önizleme PAY: sunucu oranı birebir · boşta nil")
+        if var eski = on.first(where: { $0.0 == "dolu" })?.1 as? [String: Any] {
+            eski.removeValue(forKey: "piyasaPayi")
+            let o = try? JSONDecoder().decode(SKTrainAkisOnizlemeDTO.self, from: JSONSerialization.data(withJSONObject: eski))
+            iddia(o?.piyasa?.count == 3 && o?.piyasaPayi == nil, "önizleme PAY: alansız eski Server çözülür, PAY nil (tablo düşmez)")
+        } else {
+            iddia(false, "önizleme PAY: eski Server vakası kurulamadı")
+        }
 
         // ── hoşgörü: Server'ın yeni okuması / kart durumu DTO'yu düşürmez ──
         if let g = gd.first(where: { $0.0 == "cagri" })?.1 as? [String: Any], var kartlar = g["kartlar"] as? [[String: Any]] {

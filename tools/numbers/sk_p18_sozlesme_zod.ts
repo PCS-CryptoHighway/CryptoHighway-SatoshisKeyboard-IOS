@@ -50,6 +50,8 @@ const ret: [string, boolean][] = [
   ['sembol büyük harf', S.AkisKarariSemasi.safeParse({ islem: 'kart', sym: 'btcusdt' }).success],
   ['okuma listesi kapısı', S.AkisKarariSemasi.safeParse({ islem: 'sec', okuma: 'X' }).success],
   ['bilinmeyen eylem', S.AkisKarariSemasi.safeParse({ islem: 'kapat' }).success],
+  ['X132 PAY zorunlu', S.AkisOnizlemeDtoSemasi.safeParse({ kalip: 'akis', piyasa: o0.piyasa }).success],
+  ['X132 PAY 0–1', S.AkisOnizlemeDtoSemasi.safeParse({ ...o0, piyasaPayi: { ...o0.piyasaPayi, D: 50 } }).success],
   ['seç gövdesi yalnız okuma (.strict)', S.AkisKarariSemasi.safeParse({ islem: 'sec', okuma: 'H', sym: 'BTCUSDT' }).success],
   ['etkin kartta hüküm yok', S.AkisEtkinKartSemasi.safeParse({ ...g.etkinKart, okuma: 'H' }).success],
   ['etkin kart terminal olamaz', S.AkisEtkinKartSemasi.safeParse({ ...g.etkinKart, durum: 'KILITLI' }).success],

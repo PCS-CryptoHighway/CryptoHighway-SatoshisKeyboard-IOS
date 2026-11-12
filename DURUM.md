@@ -1,3 +1,11 @@
+## 2026-11-13 · 565 · X132 — P18 kare 4 PAY sütunu · dal `sk-x132` ← sk 25d54998 · kardeş Server `sk-x132` (worktree `Server-565`) · orkestra ba8dd763 · **push yok, iniş orkestranın**
+
+- **Ne:** `SKP18PiyasaTablosu` pilot kare 4'ün üç sütununu çizer: OKUMA · N · PAY (+ KESİK satırı, PAY «—»). PAY Server'ın yeni `piyasaPayi`sı (0–1, KESİK paydada değil; P16 emsali) → `payMetni` tek birim çevirisi (0 ondalık, EN `30%` · TR `%30`; aralık dışı/yok «—»). İstemci oran türetmez (KARAR 61). Satır görünüşü P16 kare 4 tablosuyla aynı rol (etiket + iki sağa dayalı sayı sütunu). Söz `sk.train.p16.tablo.pay` (onaylı P16 baytı) → **yeni TR yok, Onay 274 kullanılmadı**.
+- **DTO:** `SKTrainAkisOnizlemeDTO.piyasaPayi: Pay?` — alansız eski Server çözülür (PAY «—», tablo düşmez; probe iddiası).
+- **Sözleşme:** `sk_p18_t9_fikstur.json` önizleme vakaları `piyasaPayi` taşır (dolu: H 0 · A 0 · D 0,5 · B 0,5 · boş null); probe +2 iddia (oran birebir · alansız Server), Zod vakumu +2 (PAY zorunlu · 0–1). Vitrin fikstürü `piyasaPayi` taşır (Server tanımı, aynı vektör satırları).
+- **Kanıt:** Debug **BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-565` **✅ 561 NÖBET, KIRMIZI YOK** (ilk koşuda T10 P18 fikstürü yeni zorunlu alanı taşımıyordu → düzeltildi) · `sk_p18_akis` mutasyon **51/51** (X132 2 yeni) · kare `../I-P18b-kare/x132/375-{en,tr}-piyasa.png` (SE 375: %32 · %29 · %9 · %29).
+- **Ölçülemedi:** canlı `/onizleme` ile PAY (P18 `denetimli`).
+
 ## 2026-11-12 · iOS 566 — P18 açılışta kart açılmıyordu (yanlış OFFLINE) + pencere saati yerel · dal `sk-566-p18` (sk 25d54998) · orkestra ba8dd763 · blok 566 · **push yok**
 
 - **Kök (ölçüldü, Debug günlüğü, yalıtık API 3564, sim SK-566 = SK-547-A klonu, 8/8 açılışta yeniden üretildi):** açılışta kart görevi `pencere=0` anahtarıyla kuruluyor; görev koşmadan saat `pencere 0 -> W` yapıyor, SwiftUI görevi iptal ediyor. İptal edilmiş görev geç koşup CANLI `pencere`yi okuyor, kapıdan geçip POST'u başlatıyor; iptal token beklerken vuruyor → `ilkDeger` boş akışı `URLError -1017` yapıyor → `sinifla` `.ulasilamadi` → «OFFLINE · NOT CONNECTED», `denenen` pencereyi 15 dk kilitliyor. İstek ağa hiç çıkmıyor (sunucuda POST yok). Pencere dönümünde görev boşta olduğu için iptal yok → kart açılıyordu.

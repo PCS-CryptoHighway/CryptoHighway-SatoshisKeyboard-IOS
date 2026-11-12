@@ -1,5 +1,5 @@
 {
- "_not": "I-P18a-1 · P18 sözleşme fikstürü — Server S-P18-1m (27ef9b23) şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p18_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir. · S-P18-2 e55c7669: karne {tur, ders, puan} (tur SURESI_DOLDU rozet + sureSatiri; ders sefer).",
+ "_not": "I-P18a-1 · P18 sözleşme fikstürü — Server S-P18-1m (27ef9b23) şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p18_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir. · S-P18-2 e55c7669: karne {tur, ders, puan} (tur SURESI_DOLDU rozet + sureSatiri; ders sefer). · X132 (Server 9f11538f): önizleme `piyasaPayi` (okuma ÷ hükümlü pencere, KESİK paydada değil; dolu: B 1 + D 1 → H 0 · A 0 · D 0,5 · B 0,5).",
  "kart": [
   {
    "ad": "dolu",
@@ -464,14 +464,21 @@
       "dX": -1,
       "pX": 2.4
      }
-    ]
+    ],
+    "piyasaPayi": {
+     "H": 0,
+     "A": 0,
+     "D": 0.5,
+     "B": 0.5
+    }
    }
   },
   {
    "ad": "bos",
    "yanit": {
     "kalip": "akis",
-    "piyasa": null
+    "piyasa": null,
+    "piyasaPayi": null
    }
   }
  ]
