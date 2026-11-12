@@ -369,7 +369,7 @@ CryptoHighway/SK/Terminal/SKSohbetPaneli.swift	110	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 CryptoHighway/SK/Terminal/SKTahtaPaneli.swift	175	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	19
 CryptoHighway/SK/Terminal/SKTerminalBesleme.swift	185	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 CryptoHighway/SK/Terminal/SKTerminalKoku.swift	229	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
-CryptoHighway/SK/Train/Kalip/SKKalipAkis.swift	410	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	31
+CryptoHighway/SK/Train/Kalip/SKKalipAkis.swift	412	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	31
 CryptoHighway/SK/Train/Kalip/SKKalipBolge.swift	826	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	46
 CryptoHighway/SK/Train/Kalip/SKKalipCagri.swift	604	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	30
 CryptoHighway/SK/Train/Kalip/SKKalipIkili.swift	272	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
@@ -384,9 +384,9 @@ CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift	409	0	0	0	0	0	0	0	0	0	0	0	
 CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift	345	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 CryptoHighway/SK/Train/Kalip/SKTrainCanliSatirlari.swift	120	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8
 CryptoHighway/SK/Train/SKDefter.swift	249	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	17
-CryptoHighway/SK/Train/SKDersKarti.swift	259	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
+CryptoHighway/SK/Train/SKDersKarti.swift	270	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
 CryptoHighway/SK/Train/SKDersListesi.swift	138	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
-CryptoHighway/SK/Train/SKDersOynatici.swift	623	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8
+CryptoHighway/SK/Train/SKDersOynatici.swift	632	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8
 CryptoHighway/SK/Train/SKKalipGorunumu.swift	99	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/SK/Train/SKKalipKarnesi.swift	409	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	15
 CryptoHighway/SK/Train/SKKarne.swift	456	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	11
@@ -422,8 +422,9 @@ CryptoHighway/SK/Train/SKP17Karnesi.swift	369	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 CryptoHighway/SK/Train/SKP17Parcalari.swift	433	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	12
 CryptoHighway/SK/Train/SKP17Vitrini.swift	119	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 CryptoHighway/SK/Train/SKP18Karnesi.swift	162	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8
-CryptoHighway/SK/Train/SKP18Parcalari.swift	255	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	15
-CryptoHighway/SK/Train/SKP18Vitrini.swift	111	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
+CryptoHighway/SK/Train/SKP18Parcalari.swift	267	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	15
+CryptoHighway/SK/Train/SKP18PiyasaTablosu.swift	109	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
+CryptoHighway/SK/Train/SKP18Vitrini.swift	122	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 CryptoHighway/SK/Train/SKTrainGrafigi+IkiCizgi.swift	118	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
 CryptoHighway/SK/Train/SKTrainGrafigi+Isaret.swift	109	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 CryptoHighway/SK/Train/SKTrainGrafigi.swift	577	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
