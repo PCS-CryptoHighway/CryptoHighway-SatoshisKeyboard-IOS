@@ -87,7 +87,7 @@ struct DisclaimerModal: View {
 
             // MARK: Hairline divider
             Rectangle()
-                .fill(.colorTextDark.opacity(0.08))
+                .fill(Color.rdlMetin.opacity(0.08))
                 .frame(height: 0.5)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.top, normalizeHeight(20))
@@ -117,7 +117,7 @@ struct DisclaimerModal: View {
 
             // MARK: Hairline divider
             Rectangle()
-                .fill(.colorTextDark.opacity(0.08))
+                .fill(Color.rdlMetin.opacity(0.08))
                 .frame(height: 0.5)
                 .padding(.horizontal, normalizeWidth(24))
 

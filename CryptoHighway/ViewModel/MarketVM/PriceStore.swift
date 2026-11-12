@@ -24,9 +24,9 @@ enum PriceDirection {
 extension PriceDirection {
     var color: Color {
         switch self {
-        case .up: return .colorPrimary1
-        case .down: return .colorError
-        case .neutral: return .colorTextDark
+        case .up: return Color.rdlKazancCH
+        case .down: return Color.rdlZararCH
+        case .neutral: return Color.rdlMetin
         }
     }
 }

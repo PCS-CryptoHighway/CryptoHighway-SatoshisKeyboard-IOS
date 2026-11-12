@@ -106,7 +106,7 @@ struct AnteroomShortlistFilterRow: View {
                 .font(.system(.caption2, design: .monospaced, weight: .bold))
                 .tracking(1)
                 .lineLimit(1)
-                .foregroundStyle(secili ? Color.brandCyan : .colorTextDark.opacity(0.55))
+                .foregroundStyle(secili ? Color.brandCyan : Color.rdlMetin.opacity(0.55))
                 .padding(.horizontal, normalizeWidth(12))
                 .frame(minWidth: 44, minHeight: 44)   // hedef alanı ≥ 44pt
                 .background(
@@ -114,7 +114,7 @@ struct AnteroomShortlistFilterRow: View {
                         .fill(secili ? Color.brandCyan.opacity(0.12) : Color.rdlKart)
                         .overlay(
                             Capsule()
-                                .strokeBorder(secili ? Color.brandCyan.opacity(0.5) : Color.white.opacity(0.1), lineWidth: 1)
+                                .strokeBorder(secili ? Color.brandCyan.opacity(0.5) : Color.rdlMetin.opacity(0.1), lineWidth: 1)
                         )
                 )
                 .contentShape(Capsule())

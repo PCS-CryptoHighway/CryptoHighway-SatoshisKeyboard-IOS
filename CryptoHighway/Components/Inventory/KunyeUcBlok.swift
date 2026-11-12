@@ -454,12 +454,12 @@ struct KunyeUcBlok: View {
             renk = mevcut.nameColor
             durum = KunyeMetin.t("kunye.ladder.state.here")
         } else if sira < mevcutSira {
-            renk = Color.white.opacity(0.5)
+            renk = Color.rdlMetin.opacity(0.5)
             durum = KunyeMetin.t("kunye.ladder.state.climbed")
         } else {
             // Kilitli basamak NÖTR — satın alınabilir olanla aynı sessiz dil
             // (`IdentityLadder.rozetRengi` kilitli dalıyla aynı token).
-            renk = Color.colorTextMutedDark2.opacity(0.35)
+            renk = Color.rdlSolukIkincil.opacity(0.35)
             durum = KunyeMerdiven.sart(basamak, reforgeYolu: KunyeEtkiDali.coz(item.itemCode) != nil) ?? ""
         }
         return HStack(spacing: normalizeWidth(6)) {
@@ -656,7 +656,7 @@ private extension View {
                     .fill(Color.rdlKart)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .stroke(Color.rdlMetin.opacity(0.06), lineWidth: 0.5)
                     )
             )
     }

@@ -65,7 +65,7 @@ struct ExpandablePicker: View {
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: normalizeWidth(170))
-        .background(Color.colorTextDark.opacity(0.05))
+        .background(Color.rdlMetin.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
         .contentShape(Rectangle())
         .onTapGesture {
@@ -113,7 +113,7 @@ struct ExpandablePicker: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(
                             selectedOptionId == option.id
-                                ? .brand
+                                ? Color.rdlVurgu
                                 : Color.rdlMetin
                         )
                         .padding(.vertical, normalizeHeight(12))

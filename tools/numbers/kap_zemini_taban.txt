@@ -1,3 +1,8 @@
 # KAP ZEMİNİ MANDALI — ayrı kart malzemesi · kanonik kabuk çağrısı
-# MANDAL: 134/213 → 131/213
-131 213
+# MANDAL: 131/213 → 128/213
+# YÜKSELTME 130 → 135 (X95 T1, 2026-11-10, gerekçeli): View/Main'de aynı beş malzeme rol adıyla yazıldı
+#   (.white.opacity(x) → .rdlMetin.opacity(x), .brand → .rdlVurgu, .colorError → .rdlZararCH); eski adlar T2–T5
+#   dosyalarında sürüyor. Yeni malzeme yok, ad çifti var; göç bittikçe düşer ve yeniden kilitlenir.
+#   (X127-3'ün --yaz'ı bu satırları silmişti; X95 T5'te geri kondu, kilit değeri değişmedi.)
+# DÜŞÜŞ 135 → 131 (X95 T3 + X127, 2026-11-12) · 131 → 128 (X95 T5, 2026-11-12): ad çiftleri rol adına döndü.
+128 213

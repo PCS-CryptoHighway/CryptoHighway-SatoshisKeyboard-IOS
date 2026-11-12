@@ -113,7 +113,7 @@ struct MerchantItems: View {
                                 .scaleEffect(0.8)
                             Text(AppLocale.t("market.loadingMore"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(Color.rdlSolukAcik)
                         }
                         .padding(.vertical, normalizeHeight(16))
                     }

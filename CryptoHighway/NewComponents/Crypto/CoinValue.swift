@@ -29,7 +29,7 @@ struct CoinValue: View {
     var besleme: SKBeslemeDurumu? = nil
 
     private var isPositive: Bool { change >= 0 }
-    private var changeColor: Color { isPositive ? .colorPrimary1 : .colorError }
+    private var changeColor: Color { isPositive ? Color.rdlKazancCH : Color.rdlZararCH }
 
     // Live Pulse — her fiyat tick'inde yön rengiyle atan canlı nabız (yeşil↑ /
     // kırmızı↓). Piyasa "nefes alır"; canlı market verisi göstergesi (SIMULATED
@@ -37,7 +37,7 @@ struct CoinValue: View {
     @State private var tickFlash: CGFloat = 0
     @State private var tickUp: Bool = true
     @State private var lastTickPrice: Double = 0
-    private var tickColor: Color { tickUp ? .colorPrimary1 : .colorError }
+    private var tickColor: Color { tickUp ? Color.rdlKazancCH : Color.rdlZararCH }
 
     var body: some View {
         HStack {

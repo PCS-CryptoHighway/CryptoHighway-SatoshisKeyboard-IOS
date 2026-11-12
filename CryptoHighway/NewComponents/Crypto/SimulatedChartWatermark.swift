@@ -64,7 +64,7 @@ extension View {
                     .font(.system(size: normalize(10), weight: .bold, design: .rounded))
                     .tracking(1.5)
             }
-            .foregroundStyle(.colorTextDark.opacity(0.08))
+            .foregroundStyle(Color.rdlMetin.opacity(0.08))
             .rotationEffect(.degrees(-16))
             .allowsHitTesting(false)
         }

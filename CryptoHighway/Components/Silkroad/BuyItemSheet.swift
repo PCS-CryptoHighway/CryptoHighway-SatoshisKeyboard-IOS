@@ -87,7 +87,7 @@ struct BuyItemModal: View {
     private var purseLine: some View {
         Text(String(format: AppLocale.t("merchant.purse.line"), purseText))
             .rdlYazi(.bolum)
-            .foregroundStyle(purseSufficient ? Color.rdlSolukIkincil : Color.colorError.opacity(0.85))
+            .foregroundStyle(purseSufficient ? Color.rdlSolukIkincil : Color.rdlZararCH.opacity(0.85))
     }
 
     var body: some View {
@@ -364,7 +364,7 @@ struct BuyItemModal: View {
                                     width: normalizeWidth(148),
                                     height: normalizeHeight(42)
                                 )
-                                .foregroundStyle(.colorPrimary1)
+                                .foregroundStyle(Color.rdlKazancCH)
 
                             let actionTitle: String =
                                 bidAskText

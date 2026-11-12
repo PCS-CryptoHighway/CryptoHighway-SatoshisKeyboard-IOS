@@ -177,14 +177,14 @@ enum HaritaRenkKanunu {
     static func metin(_ rol: HaritaRenkRolu) -> Color {
         switch rol {
         case .brandGold: return Color.brandGold
-        case .notr:      return Color.colorTextDark.dimmed()
+        case .notr:      return Color.rdlMetin.dimmed()
         }
     }
 
     static func altSatir(_ rol: HaritaRenkRolu) -> Color {
         switch rol {
         case .brandGold: return Color.brandGold.opacity(0.62)
-        case .notr:      return Color.colorTextDark.opacity(0.42)
+        case .notr:      return Color.rdlMetin.opacity(0.42)
         }
     }
 
@@ -338,7 +338,7 @@ struct HaritaKartiGorunumu: View {
                 // satırdan önce hairline ayırıcı — iki dil aynı blokta karışmaz.
                 if sira > 0, kat.gorunen[sira - 1].rol == .brandGold, kanal.rol == .notr {
                     Rectangle()
-                        .fill(Color.white.opacity(0.08))
+                        .fill(Color.rdlMetin.opacity(0.08))
                         .frame(height: 0.5)
                         .padding(.vertical, normalizeHeight(2))
                 }
@@ -356,7 +356,7 @@ struct HaritaKartiGorunumu: View {
                 .foregroundStyle(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 0.5)
                 )
         )
         .padding(.horizontal, normalizeWidth(12))
@@ -372,7 +372,7 @@ struct HaritaKartiGorunumu: View {
                 .opacity(0.45)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .stroke(Color.white.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .stroke(Color.rdlMetin.opacity(0.18), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 )
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 // SUNUCUDAN gelir (`KanalSatiri.ad/adTr`) — dil orada seçilir.

@@ -126,7 +126,7 @@ struct BarterSheet: View {
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
                                         .stroke(
                                             vm.secili.contains(item.id)
-                                                ? Color.colorPrimary2 : Color.clear,
+                                                ? Color.rdlAmberCH : Color.clear,
                                             lineWidth: 1
                                         )
                                 )
@@ -148,7 +148,7 @@ struct BarterSheet: View {
                         ? AppLocale.t("barter.sheet.saving")
                         : AppLocale.t("barter.sheet.save"),
                     bgColor: Color.rdlGirdi,
-                    textColor: vm.secili.isEmpty ? .colorTextMutedDark2 : .colorPrimary2,
+                    textColor: vm.secili.isEmpty ? Color.rdlSolukIkincil : Color.rdlAmberCH,
                     action: { vm.masayiKaydet() }
                 )
                 .disabled(vm.secili.isEmpty || vm.isSaving)
@@ -165,7 +165,7 @@ struct BarterSheet: View {
                         ? AppLocale.t("barter.sheet.locking")
                         : AppLocale.t("barter.sheet.lock"),
                     bgColor: Color.rdlGirdi,
-                    textColor: benimKilidim ? .colorTextMutedDark2 : .colorPrimary2,
+                    textColor: benimKilidim ? Color.rdlSolukIkincil : Color.rdlAmberCH,
                     action: {
                         vm.kilitle {
                             SFXManager.shared.playEnhanced(.win, haptic: .successPop)
@@ -180,24 +180,24 @@ struct BarterSheet: View {
                 if benimKilidim {
                     Text(AppLocale.t("barter.sheet.locked.you"))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                 } else if rakipKilidi {
                     Text(AppLocale.t("barter.sheet.locked.them"))
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                 }
             }
 
             if vm.tamamlandi {
                 Text(AppLocale.t("barter.sheet.done"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
             }
 
             if let hata = vm.hata {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .fixedSize(horizontal: false, vertical: true)
             }
 

@@ -67,14 +67,14 @@ struct LeverageWarningSheet: View {
                             RoundedRectangle(cornerRadius: 6)
                                 .stroke(
                                     dontShowFor30Days
-                                        ? Color.clear : Color.colorPrimary1,
+                                        ? Color.clear : Color.rdlKazancCH,
                                     lineWidth: 2
                                 )
                                 .background(
                                     RoundedRectangle(cornerRadius: 6)
                                         .fill(
                                             dontShowFor30Days
-                                                ? Color.colorPrimary1
+                                                ? Color.rdlKazancCH
                                                 : Color.clear
                                         )
                                 )
@@ -90,7 +90,7 @@ struct LeverageWarningSheet: View {
                         // Label
                         Text(AppLocale.t("leverage.warning.snooze"))
                             .font(.inter(normalize(14), weight: .medium))
-                            .foregroundStyle(Color.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                     }
                 }
                 .buttonStyle(LFAPressStyle())
@@ -103,7 +103,7 @@ struct LeverageWarningSheet: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: normalizeHeight(50))
-                        .background(Color.colorPrimary1)
+                        .background(Color.rdlKazancCH)
                         .cornerRadius(12)
                 }
                 .padding(.top, normalizeHeight(16))

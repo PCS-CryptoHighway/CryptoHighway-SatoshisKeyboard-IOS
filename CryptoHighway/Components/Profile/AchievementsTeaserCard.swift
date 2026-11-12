@@ -72,7 +72,7 @@ struct AchievementsTeaserCard: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             Capsule()
-                                .fill(Color.white.opacity(0.06))
+                                .fill(Color.rdlMetin.opacity(0.06))
                             Capsule()
                                 .fill(
                                     LinearGradient(

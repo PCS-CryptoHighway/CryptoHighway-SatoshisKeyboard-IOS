@@ -183,7 +183,7 @@ enum IdentityLadder {
     /// olanla aynı sessiz dil.
     static func rozetRengi(_ basamak: KimlikBasamagi, hat: IdentitySet, acik: Bool,
                            kanitli: Bool) -> Color {
-        guard acik else { return Color.colorTextMutedDark2.opacity(0.35) }
+        guard acik else { return Color.rdlSolukIkincil.opacity(0.35) }
         switch basamak {
         case .ad: return kanitli ? Color.brandGold : hat.accent
         case .cevap, .durus: return hat.accent

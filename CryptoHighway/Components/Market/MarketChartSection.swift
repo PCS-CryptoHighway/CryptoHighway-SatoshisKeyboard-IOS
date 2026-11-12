@@ -31,7 +31,7 @@ struct MarketChartSection: View {
                 ZStack {
                     Color.clear.frame(height: normalizeHeight(250))
                     ProgressView()
-                        .tint(.colorPrimary1)
+                        .tint(Color.rdlKazancCH)
                 }
             } else if marketVM.candles.isEmpty {
                 // 🔴 SONSUZ ÇARK (2026-09-14, Market dirilişinde ekranda görüldü).

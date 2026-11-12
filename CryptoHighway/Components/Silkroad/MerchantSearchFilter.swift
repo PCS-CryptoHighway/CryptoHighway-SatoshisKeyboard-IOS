@@ -29,7 +29,7 @@ struct MerchantSearchFilter: View {
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(
                                     selectedSearchIndex == i
-                                        ? .brand
+                                        ? Color.rdlVurgu
                                         : Color.rdlMetin.opacity(0.6)
                                 )
                                 .lineLimit(1)
@@ -39,7 +39,7 @@ struct MerchantSearchFilter: View {
                                     RoundedRectangle(cornerRadius: normalize(16))
                                         .foregroundStyle(
                                             selectedSearchIndex == i
-                                                ? .brand.opacity(0.2)
+                                                ? Color.rdlVurgu.opacity(0.2)
                                                 : .clear
                                         )
                                 )
@@ -71,14 +71,14 @@ struct MerchantSearchFilter: View {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(showSearch ? .brand : Color.rdlMetin)
+                    .foregroundStyle(showSearch ? Color.rdlVurgu : Color.rdlMetin)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .foregroundStyle(
                                 showSearch
-                                    ? .brand.opacity(0.2)
+                                    ? Color.rdlVurgu.opacity(0.2)
                                     : Color.rdlKart
                             )
                     )

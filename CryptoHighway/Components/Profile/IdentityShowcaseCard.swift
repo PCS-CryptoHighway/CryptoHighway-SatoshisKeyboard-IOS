@@ -219,7 +219,7 @@ struct IdentityShowcaseCard: View {
                                 .stroke(
                                     hs.isComplete(in: userVM.userItems)
                                         ? hs.accent.opacity(0.25)
-                                        : Color.white.opacity(0.12),
+                                        : Color.rdlMetin.opacity(0.12),
                                     style: StrokeStyle(
                                         lineWidth: 1,
                                         dash: hs.isComplete(in: userVM.userItems) ? [] : [2, 3]
@@ -240,7 +240,7 @@ struct IdentityShowcaseCard: View {
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color.white.opacity(0.04))
+                        .fill(Color.rdlMetin.opacity(0.04))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .strokeBorder(Color.brandGold.opacity(0.2), lineWidth: 1)

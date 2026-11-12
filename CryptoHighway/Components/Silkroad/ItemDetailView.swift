@@ -100,7 +100,7 @@ struct ItemDetailView: View {
                             VStack(alignment: .trailing) {
                                 Text(game)
                                     .font(.inter(normalize(16), weight: .bold))
-                                    .foregroundStyle(.colorPrimary1)
+                                    .foregroundStyle(Color.rdlKazancCH)
                                 
                                 Text(category)
                                     .font(.inter(normalize(14), weight: .medium))
@@ -112,7 +112,7 @@ struct ItemDetailView: View {
                         
                         //MARK: - Divider
                         Rectangle()
-                            .fill(Color.colorTextMutedDark2.opacity(0.2))
+                            .fill(Color.rdlSolukIkincil.opacity(0.2))
                             .frame(height: 1)
                             .padding(.vertical, normalizeHeight(20))
                             .padding(.horizontal, normalizeWidth(24))

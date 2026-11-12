@@ -206,7 +206,7 @@ struct WhatRemainsSerit: View {
                 if vm.hataBasamagi == k.kod, let hata = vm.hataMesaji {
                     Text(hata)
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                        .foregroundStyle(Color.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

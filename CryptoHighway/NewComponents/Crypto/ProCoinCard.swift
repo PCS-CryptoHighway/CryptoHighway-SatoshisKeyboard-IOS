@@ -47,7 +47,7 @@ struct ProCoinCard: View {
     @State private var tickUp: Bool = true
     @State private var lastTickPrice: Double = 0
     private var tickColor: Color {
-        tickUp ? Color.brandCyan : Color.colorError.opacity(0.85)
+        tickUp ? Color.brandCyan : Color.rdlZararCH.opacity(0.85)
     }
 
     var body: some View {

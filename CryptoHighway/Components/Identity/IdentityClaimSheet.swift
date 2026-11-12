@@ -120,8 +120,8 @@ struct IdentityClaimSheet: View {
 
             CustomButton(
                 title: buttonTitle,
-                bgColor: .brand,
-                textColor: .brandTunes950
+                bgColor: Color.rdlVurgu,
+                textColor: Color.rdlVurguUstuCH
             ) {
                 submit()
             }

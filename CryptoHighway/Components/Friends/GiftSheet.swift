@@ -102,7 +102,7 @@ struct GiftSheet: View {
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
                                         .stroke(
                                             secili?.id == item.id
-                                                ? Color.colorPrimary2
+                                                ? Color.rdlAmberCH
                                                 : Color.clear,
                                             lineWidth: 1
                                         )
@@ -131,7 +131,7 @@ struct GiftSheet: View {
                     ? AppLocale.t("gift.sheet.sending")
                     : AppLocale.t("gift.sheet.cta"),
                 bgColor: Color.rdlGirdi,
-                textColor: secili == nil ? .colorTextMutedDark2 : .colorPrimary2,
+                textColor: secili == nil ? Color.rdlSolukIkincil : Color.rdlAmberCH,
                 action: {
                     guard let secili else { return }
                     vm.send(toUserId: toUserId, item: secili) {
@@ -161,13 +161,13 @@ struct GiftSheet: View {
             if vm.sentItemId != nil {
                 Text(AppLocale.t("gift.sheet.sent"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorPrimary2)
+                    .foregroundStyle(Color.rdlAmberCH)
             }
 
             if let hata = vm.sendError {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

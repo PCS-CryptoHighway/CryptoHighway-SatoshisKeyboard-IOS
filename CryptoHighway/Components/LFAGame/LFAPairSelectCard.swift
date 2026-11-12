@@ -128,7 +128,7 @@ struct LFAPairSelectCard: View {
                         Image("CaretRight")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                             .frame(
                                 width: normalizeWidth(16),
                                 height: normalizeWidth(16)
@@ -137,7 +137,7 @@ struct LFAPairSelectCard: View {
 
                     Text(mode.subtitle)
                         .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         .lineLimit(1)
                 }
 
@@ -289,7 +289,7 @@ struct LFAModeSelectSheet: View {
                     // skill hükmü 2 küme (OYNA/YÖNET) — daha geç ve onaylı
                     // karar kazanır.
                     Text(AppLocale.t(groupKey))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         .rdlYazi(.satir)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, normalizeHeight(4))
@@ -320,7 +320,7 @@ struct LFAModeSelectSheet: View {
 
                                 Text(mode.subtitle)
                                     .font(.inter(normalize(12), weight: .medium))
-                                    .foregroundStyle(.colorTextMutedDark)
+                                    .foregroundStyle(Color.rdlSolukAcik)
                             }
 
                             Spacer()

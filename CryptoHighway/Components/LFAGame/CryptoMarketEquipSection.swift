@@ -113,7 +113,7 @@ struct CryptoMarketEquipSection: View {
             .background {
                 TransparentBlurView(removeAllFilters: true)
                     .blur(radius: 4, opaque: true)
-                    .background(.white.opacity(0.05))
+                    .background(Color.rdlMetin.opacity(0.05))
             }
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(

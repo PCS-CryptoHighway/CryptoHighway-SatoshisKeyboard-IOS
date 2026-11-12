@@ -114,7 +114,7 @@ struct OpenMerchant: View {
 
     /// Kuşanılan doktrin hairline'ı — kuşanma yoksa mevcut colorPrimary1 (parite).
     private var headerAccent: Color {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .colorPrimary1
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.rdlKazancCH
     }
 
     private var itemSummary: some View {
@@ -193,10 +193,10 @@ struct OpenMerchant: View {
             } label: {
                 Text(AppLocale.t("silkroad.merchant.list"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
-                    .background(Color.colorPrimary1)
+                    .background(Color.rdlKazancCH)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             }
             .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — `colorPrimary1` dolu zemin, sheet'in ANA eylemi (satışa çıkar)

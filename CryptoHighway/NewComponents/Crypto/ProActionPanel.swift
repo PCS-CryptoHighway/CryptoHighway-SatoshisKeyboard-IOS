@@ -187,7 +187,7 @@ struct ProActionPanel: View {
 
     private var sacTeli: some View {
         Rectangle()
-            .fill(Color.colorTextDark.accentBorder())
+            .fill(Color.rdlMetin.accentBorder())
             .frame(width: 0.5)
     }
 

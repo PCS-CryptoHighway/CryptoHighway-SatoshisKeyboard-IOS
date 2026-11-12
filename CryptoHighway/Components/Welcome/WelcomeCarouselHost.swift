@@ -155,7 +155,7 @@ private struct WelcomeCarouselView: View {
                 HStack(spacing: normalizeWidth(8)) {
                     ForEach(0..<totalPages, id: \.self) { idx in
                         Circle()
-                            .fill(idx == currentPage ? Color.brandCyan : .white.opacity(0.2))
+                            .fill(idx == currentPage ? Color.brandCyan : Color.rdlMetin.opacity(0.2))
                             .frame(width: normalize(8), height: normalize(8))
                             .scaleEffect(idx == currentPage ? 1.2 : 1.0)
                             .animation(.easeOut(duration: 0.18), value: currentPage)

@@ -33,7 +33,7 @@ struct OAuthReauthSheet: View {
             if let error = errorMessage {
                 Text(error)
                     .font(.inter(normalize(13), weight: .regular))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }

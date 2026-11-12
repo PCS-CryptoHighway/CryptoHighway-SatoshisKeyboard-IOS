@@ -25,7 +25,7 @@ struct ProfileItem: View {
     ///   dersi: *"Ölü bir tuşa his eklemek onu CANLI hissettirir."*
     ///   Güvenli varsayılan, o kazayı YAPISAL olarak imkânsız kılar.
     var buttonVisible: Bool = false
-    var color: Color = .colorPrimary1
+    var color: Color = Color.rdlKazancCH
     var onAttach: () -> Void = {}
     var isExpandable: Bool = true
     @Binding var isExpanded: Bool
@@ -79,7 +79,7 @@ struct ProfileItem: View {
                 } label: {
                     Text("Attach")
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(Color.rdlZemin)
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
@@ -217,7 +217,7 @@ struct ProfileItem: View {
             if storeItemsVM.isLoadingUserItemsFirstPage
                 && storeItemsVM.userStoreItems.isEmpty
             {
-                ProgressView().tint(.colorPrimary2)
+                ProgressView().tint(Color.rdlAmberCH)
                     .padding(.top, normalizeHeight(12))
             } else if storeItemsVM.userStoreItems.isEmpty {
                 // Adım 6 altın standart — "No Sales Yet!" sebepsiz ve çıkışsızdı;
@@ -264,7 +264,7 @@ struct ProfileItem: View {
     private var inventorySection: some View {
         VStack(spacing: normalizeHeight(8)) {
             if userVM.isLoading {
-                ProgressView().tint(.colorPrimary2)
+                ProgressView().tint(Color.rdlAmberCH)
                     .padding(.top, normalizeHeight(12))
             } else if userVM.userItems.isEmpty {
                 // ÜÇÜNCÜ İKİZ (2026-08-25) — aynı desen, üçüncü kez: bu kart
@@ -315,7 +315,7 @@ struct ProfileItem: View {
     private var friendsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
             if friendsVM.isLoadingFirstPage {
-                ProgressView().tint(.colorPrimary2)
+                ProgressView().tint(Color.rdlAmberCH)
                     .padding(.top, normalizeHeight(12))
             } else if friendsVM.friends.isEmpty {
                 // 🔴 GEREK-0065 (2026-08-25) — BURASI OLMAYAN BİR MEKANİK VAAT
@@ -343,11 +343,11 @@ struct ProfileItem: View {
                 VStack {
                     Text(LocalizedStringKey("friends.empty.title"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
 
                     Text(LocalizedStringKey("friends.empty.reason"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))
                 }
@@ -379,7 +379,7 @@ struct ProfileItem: View {
     private var notificationsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
             if userVM.isNotificationsLoading {
-                ProgressView().tint(.colorPrimary2)
+                ProgressView().tint(Color.rdlAmberCH)
                     .padding(.top, normalizeHeight(12))
             } else if userVM.notificationsItems.isEmpty {
                 // AYNI KUSURUN İKİZİ (2026-08-25) — arkadaş bloğuyla birebir
@@ -395,11 +395,11 @@ struct ProfileItem: View {
                 VStack {
                     Text(AppLocale.t("notif.list.empty.title"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
 
                     Text(AppLocale.t("notif.list.empty.body"))
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))
                 }

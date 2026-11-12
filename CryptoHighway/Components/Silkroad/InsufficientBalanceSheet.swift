@@ -29,7 +29,7 @@ struct InsufficientBalanceSheet: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(72), height: normalizeWidth(72))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .padding(.top, normalizeHeight(32))
                 
                 Text(AppLocale.t("balance.title"))

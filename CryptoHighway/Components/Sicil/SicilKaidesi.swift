@@ -100,7 +100,7 @@ struct SicilKaidesi: View {
                 .stroke(
                     satirlar.isEmpty
                         ? Color.brandGold.opacity(0.30)
-                        : Color.colorTextMutedDark2.opacity(0.16),
+                        : Color.rdlSolukIkincil.opacity(0.16),
                     lineWidth: 1
                 )
         }
@@ -151,7 +151,7 @@ struct SicilKaidesi: View {
             } label: {
                 Text(SicilMetin.t(hat.kapiKey))
                     .rdlYazi(.bolum)
-                    .foregroundStyle(Color.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }

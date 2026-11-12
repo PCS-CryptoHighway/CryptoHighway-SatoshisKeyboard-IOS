@@ -313,7 +313,7 @@ struct ProvingLedgerView: View {
                 // "Hiç düşüş yok" ile "okuyamadım" AYNI ŞEKLE sahip olamaz.
                 Text(hata)
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                    .foregroundStyle(Color.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .fixedSize(horizontal: false, vertical: true)
             } else if vm.dususler.isEmpty {
                 // BOŞ DURUM KENDİ SEMBOLÜNDE: `.isEmpty` dalının içine çizilen

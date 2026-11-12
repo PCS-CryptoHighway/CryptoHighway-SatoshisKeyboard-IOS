@@ -65,12 +65,12 @@ struct SwitchAccountSheet: View {
             } label: {
                 Text(AppLocale.t("account.delete.title"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorError)
+                    .foregroundStyle(Color.rdlZararCH)
                     .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .frame(width: normalizeWidth(350))
-                            .foregroundStyle(.colorError.opacity(0.3))
+                            .foregroundStyle(Color.rdlZararCH.opacity(0.3))
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))

@@ -163,7 +163,7 @@ struct KanitRafiView: View {
                 .fill(Color.rdlGirdi)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .stroke(Color.colorTextMutedDark2.opacity(0.16), lineWidth: 1)
+                        .stroke(Color.rdlSolukIkincil.opacity(0.16), lineWidth: 1)
                 )
         )
     }
@@ -295,7 +295,7 @@ struct KanitRafiView: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
                     .stroke(
-                        Color.colorTextMutedDark2.opacity(0.35),
+                        Color.rdlSolukIkincil.opacity(0.35),
                         style: StrokeStyle(lineWidth: 1, dash: [3, 3])
                     )
             )
@@ -382,7 +382,7 @@ struct KanitRafiView: View {
                     .frame(width: normalize(40), height: normalize(40))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .stroke(Color.colorTextMutedDark2.opacity(acik ? 0.5 : 0.25), lineWidth: 1)
+                            .stroke(Color.rdlSolukIkincil.opacity(acik ? 0.5 : 0.25), lineWidth: 1)
                     )
                 if let enIyiSira {
                     Text("#\(enIyiSira)")

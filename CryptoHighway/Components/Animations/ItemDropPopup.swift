@@ -392,7 +392,7 @@ struct ItemDropPopup: View {
                                 Circle()
                                     .fill(i < sahip.sahipOlunan
                                           ? sahip.accent
-                                          : Color.colorTextDark.opacity(0.16))
+                                          : Color.rdlMetin.opacity(0.16))
                                     .frame(width: normalize(4), height: normalize(4))
                             }
                             Text("\(sahip.sahipOlunan)/\(sahip.toplam)")

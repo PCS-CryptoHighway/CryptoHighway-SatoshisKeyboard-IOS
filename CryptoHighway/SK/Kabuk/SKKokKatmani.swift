@@ -233,14 +233,14 @@ private struct SKBildirimTostuHost: View {
     @State private var baslik = ""
     @State private var mesaj = ""
     @State private var ikon = "info.circle.fill"
-    @State private var renk: Color = .brand
+    @State private var renk: Color = Color.rdlVurgu
     @State private var derinLink = ""
     @State private var bekleyenTost: PendingToast?
     @State private var bekleyenBarbell: PendingBarbell?
     @State private var barbellVar = false
     @State private var barbellMetni = ""
     @State private var barbellIkonu = ""
-    @State private var barbellRengi: Color = .brand
+    @State private var barbellRengi: Color = Color.rdlVurgu
 
     var body: some View {
         ZStack {
@@ -300,7 +300,7 @@ private struct SKBildirimTostuHost: View {
             .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.colorTabBar.opacity(0.95))
+                    .fill(Color.rdlDerinlik.opacity(0.95))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(barbellRengi.opacity(0.3), lineWidth: 1)
@@ -320,7 +320,7 @@ private struct SKBildirimTostuHost: View {
     private func tostGeldi(_ n: Notification) {
         guard let u = n.userInfo, let t = u["title"] as? String, let m = u["message"] as? String else { return }
         let i = (u["icon"] as? String) ?? "info.circle"
-        let r: Color = (u["color"] as? String).map { Color(hex: $0) } ?? .brand
+        let r: Color = (u["color"] as? String).map { Color(hex: $0) } ?? Color.rdlVurgu
         if barbellVar {
             bekleyenTost = PendingToast(title: t, message: m, icon: i, color: r)
             return
@@ -336,7 +336,7 @@ private struct SKBildirimTostuHost: View {
         guard let acik = n.userInfo?["activated"] as? Bool else { return }
         let metin = acik ? "Barbell Activated" : "Barbell Deactivated\nAll Positions Closed"
         let i = acik ? "bolt.shield.fill" : "xmark.shield.fill"
-        let r: Color = acik ? Color.brandCyan : .colorError
+        let r: Color = acik ? Color.brandCyan : Color.rdlZararCH
         if tostVar {
             bekleyenBarbell = PendingBarbell(text: metin, icon: i, color: r)
             return

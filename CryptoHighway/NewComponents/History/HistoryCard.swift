@@ -116,7 +116,7 @@ struct HistoryCard: View {
                 VStack(alignment: .trailing) {
                     Text("\(quantity)")
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
+                        .foregroundStyle(Color.rdlKazancCH)
 
                     Text("-\(HistoryPara.tutar(totalAmount, dolarli: dolarli))")
                         .font(.inter(normalize(10), weight: .regular))

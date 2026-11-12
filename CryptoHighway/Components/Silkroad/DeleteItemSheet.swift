@@ -35,7 +35,7 @@ struct DeleteItemSheet: View {
 
                 Text(LocalizedStringKey(description))
                     .font(.inter(normalize(12), weight: .semibold))
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
                     .padding(.top, normalizeHeight(24))
                     .multilineTextAlignment(.center)
 
@@ -82,7 +82,7 @@ struct DeleteItemSheet: View {
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(1))
                                     ? buttonColors![1]
-                                    : Color.colorPrimary1
+                                    : Color.rdlKazancCH
                             )
                             .clipShape(
                                 RoundedRectangle(cornerRadius: normalize(16))
@@ -97,7 +97,7 @@ struct DeleteItemSheet: View {
                 if let hata {
                     Text(hata)
                         .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-                        .foregroundStyle(.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, normalizeWidth(16))

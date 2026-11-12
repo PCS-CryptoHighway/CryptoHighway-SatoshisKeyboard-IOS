@@ -64,12 +64,12 @@ struct FriendsDetailItem: View {
                     Text(AppLocale.t("friends.gift.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1)
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalizeWidth(6))
-                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                                .stroke(Color.rdlAmberCH.opacity(0.45), lineWidth: 1)
                         )
                 }
                 .padding(.trailing, normalizeWidth(4))
@@ -83,12 +83,12 @@ struct FriendsDetailItem: View {
                     Text(AppLocale.t("friends.message.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1)
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalizeWidth(6))
-                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                                .stroke(Color.rdlAmberCH.opacity(0.45), lineWidth: 1)
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -103,12 +103,12 @@ struct FriendsDetailItem: View {
                     Text(AppLocale.t("friends.barter.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1)
-                        .foregroundStyle(.colorPrimary2)
+                        .foregroundStyle(Color.rdlAmberCH)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalizeWidth(6))
-                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                                .stroke(Color.rdlAmberCH.opacity(0.45), lineWidth: 1)
                         )
                 }
                 .buttonStyle(LFAPressStyle())
@@ -128,7 +128,7 @@ struct FriendsDetailItem: View {
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
                     )
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
             }
 
         }

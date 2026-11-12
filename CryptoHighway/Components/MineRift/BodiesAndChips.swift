@@ -57,11 +57,11 @@ struct BodiesAndChips: View {
                 
                 RoundedRectangle(cornerRadius: normalize(100))
                     .frame(width: normalizeWidth(40), height: normalizeHeight(3))
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
                     .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(20))
                 
-                UnderlineSegmentedPicker(selection: $selection, items: items, color: Color.colorPrimary1)
+                UnderlineSegmentedPicker(selection: $selection, items: items, color: Color.rdlKazancCH)
                     .padding(.horizontal, normalizeWidth(20))
                 
                 TabView(selection: $selection) {

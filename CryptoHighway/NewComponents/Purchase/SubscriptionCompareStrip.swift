@@ -120,7 +120,7 @@ struct SubscriptionCompareStrip: View {
                     .padding(.vertical, normalizeHeight(6))
                     .background(
                         rowIndex.isMultiple(of: 2)
-                            ? Color.white.opacity(0.03)
+                            ? Color.rdlMetin.opacity(0.03)
                             : Color.clear
                     )
                 }
@@ -128,12 +128,12 @@ struct SubscriptionCompareStrip: View {
             .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.white.opacity(0.03))
+                    .fill(Color.rdlMetin.opacity(0.03))
                     // X60-F C1: opak taban (mevcut derinlik malzemesi) — yıldız bandı yarı saydam kartın içinden geçmesin.
                     .background(RoundedRectangle(cornerRadius: normalize(12)).fill(Color.rdlDerinlik.opacity(0.97)))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                            .strokeBorder(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                     )
             )
 

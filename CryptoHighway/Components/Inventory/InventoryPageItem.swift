@@ -181,7 +181,7 @@ struct InventoryPageItem: View {
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(tierInfo?.tier.frameBorderColor ?? Color.white.opacity(0.08), lineWidth: hairlineWidth)
+                        .stroke(tierInfo?.tier.frameBorderColor ?? Color.rdlMetin.opacity(0.08), lineWidth: hairlineWidth)
                 )
                 .overlay(alignment: .leading) {
                     if let tier = tierInfo?.tier, tier != .standard {

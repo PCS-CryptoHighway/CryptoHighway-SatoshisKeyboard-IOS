@@ -65,11 +65,11 @@ struct AcceptOrRejectSheet: View {
                                     width: normalizeWidth(160),
                                     height: normalizeHeight(40)
                                 )
-                                .foregroundStyle(.colorPrimary1)
+                                .foregroundStyle(Color.rdlKazancCH)
 
                             Text(AppLocale.t("trade.offer.accept"))
                                 .font(.inter(normalize(16), weight: .bold))
-                                .foregroundStyle(.colorBackgroundDark)
+                                .foregroundStyle(Color.rdlZemin)
                         }
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

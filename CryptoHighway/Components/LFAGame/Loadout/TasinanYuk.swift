@@ -102,7 +102,7 @@ struct TasinanYuk: View {
 
                         // Noktalı köprü — göz adı değere kayıtsız bağlar.
                         Rectangle()
-                            .fill(Color.colorTextDark.opacity(0.12))
+                            .fill(Color.rdlMetin.opacity(0.12))
                             .frame(height: 1)
 
                         RDLCarpanliMetin(kadran.ciplak ? YukMetin.t("loadout.bare") : (kadran.deger ?? ""))   // `3x`: kasa x'i büyütmez

@@ -38,7 +38,7 @@ struct LFASelectionCard<T: Hashable>: View {
                             Text(titleProvider(option))
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(
-                                    selection == option ? .colorPrimary1 : Color.rdlMetin
+                                    selection == option ? Color.rdlKazancCH : Color.rdlMetin
                                 )
                             
                             Spacer()
@@ -48,7 +48,7 @@ struct LFASelectionCard<T: Hashable>: View {
                         .padding(.vertical, normalizeHeight(12))
                         .background(
                             selection == option
-                            ? Color.colorPrimary1.opacity(0.15)
+                            ? Color.rdlKazancCH.opacity(0.15)
                             : Color.clear
                         )
                         .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
@@ -59,7 +59,7 @@ struct LFASelectionCard<T: Hashable>: View {
                     if option != options.last {
                         Rectangle()
                             .frame(height: 1)
-                            .foregroundStyle(.colorTextMutedDark.opacity(0.2))
+                            .foregroundStyle(Color.rdlSolukAcik.opacity(0.2))
                     }
                 }
             }
@@ -67,7 +67,7 @@ struct LFASelectionCard<T: Hashable>: View {
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .stroke(.colorTextMutedDark.opacity(0.2), lineWidth: normalize(1))
+                    .stroke(Color.rdlSolukAcik.opacity(0.2), lineWidth: normalize(1))
             )
             .padding(.horizontal, normalizeWidth(16))
         }

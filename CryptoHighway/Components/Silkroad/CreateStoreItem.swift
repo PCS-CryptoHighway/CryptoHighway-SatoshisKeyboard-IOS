@@ -27,7 +27,7 @@ struct CreateStoreItem: View {
                     .overlay(alignment: .bottom){
                         RoundedRectangle(cornerRadius: 100)
                             .frame(width: normalizeWidth(120), height: normalizeHeight(1))
-                            .foregroundStyle(.colorPrimary1)
+                            .foregroundStyle(Color.rdlKazancCH)
                     }
                 
                 if userVM.isLoading{

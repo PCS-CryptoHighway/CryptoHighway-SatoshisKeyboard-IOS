@@ -325,7 +325,7 @@ struct RankUserScore: View {
                 .font(.system(size: normalize(ZeroLaw.isWord(score) ? 11 : 15), weight: .black, design: .monospaced))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(isPodium ? Color(hex: rankAccent) : .brand)
+                .foregroundStyle(isPodium ? Color(hex: rankAccent) : Color.rdlVurgu)
                 .shadow(color: isPodium ? Color(hex: rankAccent).opacity(0.4) : .clear, radius: 3)
                 .contentTransition(.numericText())
                 // Skor rozetlere yenilemez — satırın tek zorunlu bilgisi bu.

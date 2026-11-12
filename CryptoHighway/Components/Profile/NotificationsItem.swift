@@ -48,9 +48,9 @@ struct NotificationsItem: View {
                 .padding(normalize(8))
                 .background(
                     Circle()
-                        .foregroundStyle(.brand.opacity(0.1))
+                        .foregroundStyle(Color.rdlVurgu.opacity(0.1))
                 )
-                .foregroundStyle(.brand)
+                .foregroundStyle(Color.rdlVurgu)
 
             VStack(alignment: .leading) {
                 Text(title)

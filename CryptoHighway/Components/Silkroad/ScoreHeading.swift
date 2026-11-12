@@ -48,7 +48,7 @@ struct ScoreHeading: View, Equatable {
                     // Kopukken sayı basılmaz — bayat/sıfır canlılık taklidi (hüküm 8).
                     number: realTimeVM.isSocketConnected
                         ? "\(formatToShortNumber(realTimeVM.onlineCount, dil: AppLocale.paraDili))" : "—",
-                    color: .colorPrimary1
+                    color: Color.rdlKazancCH
                 )
                 .padding(.top, normalizeHeight(2))
                 .padding(.leading, normalizeWidth(16))
@@ -67,7 +67,7 @@ struct ScoreHeading: View, Equatable {
                 WalletCoin(
                     coinName: "GOLD",
                     coinValue: userVM.goldMetni,
-                    color: .colorPrimary2
+                    color: Color.rdlAmberCH
                 )
                 .overlay { GoldChipIdentityHairline() }
                 // E-04 (2026-08-13) — BAKİYE OKUMASI SATIN-ALMA BUTONUNA

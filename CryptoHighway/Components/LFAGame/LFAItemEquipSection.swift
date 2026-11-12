@@ -262,7 +262,7 @@ struct LFAItemEquipSection: View {
             .background {
                 TransparentBlurView(removeAllFilters: true)
                     .blur(radius: 4, opaque: true)
-                    .background(.white.opacity(0.05))
+                    .background(Color.rdlMetin.opacity(0.05))
             }
             .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
             .overlay(
@@ -286,7 +286,7 @@ struct LFAItemEquipSection: View {
         //    çıkarma bir kazanım değildir ve öyle parlamamalıdır.
         .torenVurusu(
             tetik: sonDamga[slot] ?? 0,
-            vurgu: item?.tierInfo.tier.nameColor ?? Color.white.opacity(0.35),
+            vurgu: item?.tierInfo.tier.nameColor ?? Color.rdlMetin.opacity(0.35),
             kose: normalize(8)
         )
     }

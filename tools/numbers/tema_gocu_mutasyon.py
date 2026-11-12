@@ -34,6 +34,10 @@ CMK = "CryptoHighway/Components/CryptoMarket/ChartErrorView.swift"
 GIR = "CryptoHighway/View/Auth/CreateAccount/StartView.swift"
 SIG = "CryptoHighway/Components/Signal/RingChart.swift"
 SHT = "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
+SLK = "CryptoHighway/Components/Silkroad/InsufficientBalanceSheet.swift"
+OAU = "CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift"
+MTV = "CryptoHighway/View/MainTabView.swift"
+PRC = "CryptoHighway/ViewModel/MarketVM/PriceStore.swift"
 GOVDE2 = "    var body: some View {\n"
 
 # (ad, dosya, eski, yeni, beklenen: "olmeli" | "yasamali")
@@ -60,6 +64,11 @@ MUTANTLAR = [
     ("M22 T3: giriş CTA zemini .brand'e döner", GIR, "bgColor: Color.rdlVurgu", "bgColor: .brand", "olmeli:G5"),
     ("M23 T3: Signal halkasına colorError döner", SIG, "Color.rdlZararCH", ".colorError", "olmeli:G5"),
     ("M24 T3: Sheets'e colorTextMutedDark döner", SHT, "Color.rdlSolukAcik", "Color.colorTextMutedDark", "olmeli:G5"),
+    ("M25 T5: Silkroad'a colorError döner", SLK, "Color.rdlZararCH", ".colorError", "olmeli:G5"),
+    ("M26 T5: ViewModel'e colorPrimary1 döner (G5 bütün kaynak)", PRC, "Color.rdlKazancCH", ".colorPrimary1", "olmeli:G5"),
+    ("M27 T5: satır istisnası yalnız o satırı kapsar", OAU, "Color.rdlZararCH", ".colorError", "olmeli:G5"),
+    ("M28 T5: OAuth Google zemini istisna", OAU, GOVDE2, GOVDE2 + "        let _ = Text(\"\").background(.colorTextDark)\n", "g5yok"),
+    ("M29 T5: Classic sekme kabuğu istisna", MTV, GOVDE2, GOVDE2 + "        let _ = Color.colorTextDark\n", "g5yok"),
 ]
 YENI_DOSYA = "CryptoHighway/SK/X95Yeni.swift"
 
