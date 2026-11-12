@@ -118,6 +118,15 @@ final class AppCoordinator: Coordinator {
             window?.makeKeyAndVisible()
             return
         }
+        // X131 — `-sk_perde_vitrini`: Reader yükleme perdesinin görsel kabul karesi (gerçek bileşen + gerçek not;
+        // perde bugün yalnız bekleme anında görünür, kare yakalayamıyordu). Oturumsuz kök, ağ/yazım yok.
+        if ProcessInfo.processInfo.arguments.contains("-sk_perde_vitrini") {
+            _ = LanguageManager.shared
+            TemaYonetici.ortak.kapsamSec(.sk)
+            window?.rootViewController = UIHostingController(rootView: ReaderLoadingView(note: AppLocale.t("loading.firstMaster")))
+            window?.makeKeyAndVisible()
+            return
+        }
         // I-P16a — `-sk_p16_vitrin`: P16 ekranının görsel kabul karesi (C-P16 dersi Server'da yok; aynı yalıtım, fikstür Server
         // şemalarıyla doğrulanmış, ağ yalnız grafiğin canlı mumu).
         // I-P18b — `-sk_p18_vitrin`: P18 ekranının görsel kabul karesi (P18 dersi Server'da `denetimli`; P16 vitrini emsali).
