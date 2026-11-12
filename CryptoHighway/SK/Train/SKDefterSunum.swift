@@ -185,15 +185,32 @@ enum SKDefterSunum {
         ], sag: sag)
     }
 
-    /// Etiket parçası `sembol · aralık`. I-P07b: likidite turunun sembolü üç paritenin birleşimidir (gösterim sırası,
-    /// `BTCUSDT,QUICKUSDT,ATOMUSDT`) ve aralığı yoktur (`-`, mumla ilerlemez) → kısa adlar `BTC · QUICK · ATOM`, aralıksız.
-    /// I-P17b: P17 turunun `aralik`ı kayıt aralığıdır (`1m`), okunan seri değil (TF 2015) → yalnız sembol.
+    /// Defter başlığının etiket parçası — `etiket` (şerit sayacıyla tek kaynak); boşsa boş.
     static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String {
-        if g.kalip == .kabulRet { return g.sembol }
-        guard g.kalip == .likidite else { return g.sembol + " · " + SKTrainZaman.aralik(g.aralik, dil: dil) }
-        return g.sembol.split(separator: ",")
-            .map { $0.hasSuffix("USDT") && $0.count > 4 ? String($0.dropLast(4)) : String($0) }
-            .joined(separator: " · ")
+        etiket(kalip: g.kalip, sembol: g.sembol, aralik: g.aralik, dil: dil) ?? ""
+    }
+
+    /// Turun etiketi `sembol · aralık` — defter başlığı ve şerit sayacının yanı (`SKTurDurumu`) TEK kaynak. X133-b (564 canlı:
+    /// «ROUND 1 / 1 BTCUSDT · –»): sembol kısa adla (`BTC`, uygulamanın geri kalanı gibi), aralık yalnız okunabiliyorsa
+    /// (sunucunun yer tutucusu `-` düşer). I-P07b: likidite turunun sembolü üç paritenin birleşimidir (gösterim sırası,
+    /// `BTCUSDT,QUICKUSDT,ATOMUSDT`) ve aralığı yoktur → kısa adlar `BTC · QUICK · ATOM`, aralıksız. I-P17b: P17 turunun
+    /// `aralik`ı kayıt aralığıdır (`1m`), okunan seri değil (TF 2015) → yalnız sembol. Hiçbir parça yoksa `nil`.
+    static func etiket(kalip: SKTrainKalip, sembol: String, aralik: String, dil: SKParaDili) -> String? {
+        let adlar = sembol.split(separator: ",").map { kisaAd(String($0)) }.filter { !$0.isEmpty }
+        if kalip == .likidite { return adlar.isEmpty ? nil : adlar.joined(separator: " · ") }
+        let parcalar = [adlar.first, kalip == .kabulRet ? nil : okunurAralik(aralik, dil: dil)].compactMap { $0 }
+        return parcalar.isEmpty ? nil : parcalar.joined(separator: " · ")
+    }
+
+    /// «BTCUSDT» → «BTC»: yalnız sondaki USDT düşer (pilot `base`).
+    static func kisaAd(_ sembol: String) -> String {
+        sembol.hasSuffix("USDT") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol
+    }
+
+    /// Aralık sözü yalnız `<sayı><s|m|h|d>` okunabiliyorsa (`15m` → `15M` · `15DK`); yer tutucu (`-`, boş) `nil`.
+    static func okunurAralik(_ a: String, dil: SKParaDili) -> String? {
+        guard let b = a.last, "smhd".contains(b), Int(a.dropLast()) != nil else { return nil }
+        return SKTrainZaman.aralik(a, dil: dil)
     }
 
     /// Tur sırası — tamsayı, gruplamasız (`TUR 12`).

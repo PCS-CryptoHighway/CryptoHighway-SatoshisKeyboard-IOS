@@ -63,7 +63,7 @@ MUTANTLAR = [
     ("M25 SKKalipKarnesi P07 vakası yok", KK, 'case "P07": SKP07Karnesi(karne: karne)\n', ""),
     ("M26 varMi P07 yok", KK, '"P06", "P07", "P08"', '"P06", "P08"'),
     ("M27 SKKarne tur defteri bağı yok", KA, "if tur.kalip == .likidite {", "if tur.kalip == .tasfiye {"),
-    ("M28 defter başlığı likidite dalı kalkar", DS, "guard g.kalip == .likidite else {", "guard g.kalip == .tasfiye else {"),
+    ("M28 defter başlığı likidite dalı kalkar", DS, "if kalip == .likidite { return adlar.isEmpty", "if kalip == .tasfiye { return adlar.isEmpty"),
     ("M29 kilit süresi literal (ders sabiti değil)", K7, 'kilitSn: sabitler["KILIT_SN"]?.deger.sayi', "kilitSn: 3"),
     ("M30 karne toplam ↔ tavan", K7, "Parca(metin: SKSayi.sayi(t, hane: 0, dil: dil) + \"/\" + SKSayi.sayi(v, hane: 0, dil: dil)",
      "Parca(metin: SKSayi.sayi(v, hane: 0, dil: dil) + \"/\" + SKSayi.sayi(t, hane: 0, dil: dil)"),
@@ -88,6 +88,15 @@ MUTANTLAR = [
     ("M44 bicim onEtiket geçirmez", KA, "sinir: d.sinir, onEtiket: d.onEtiket, dil: dil,", "sinir: d.sinir, onEtiket: nil, dil: dil,"),
     ("M45 katalogda yok = anahtar basılır", KA, "        return m == k || m.isEmpty ? nil : m", "        return m"),
     ("M46 model onEtiket okumaz", MD, '                if case .metin(let e)? = n["onEtiket"] { onEtiket = e }\n', ""),
+    # X133-b: tur etiketi kısa ad · yer tutucu aralık · P17 aralıksız · şerit tek kaynak · P18 coin sözü
+    ("M47 X133-b ham sembol", DS, "        sembol.hasSuffix(\"USDT\") && sembol.count > 4 ? String(sembol.dropLast(4)) : sembol\n", "        sembol\n"),
+    ("M48 X133-b yer tutucu aralık basılır", DS, "        guard let b = a.last, \"smhd\".contains(b), Int(a.dropLast()) != nil else { return nil }\n", "        guard !a.isEmpty else { return nil }\n"),
+    ("M49 X133-b P17 aralık yazar", DS, "kalip == .kabulRet ? nil : okunurAralik(aralik, dil: dil)", "okunurAralik(aralik, dil: dil)"),
+    ("M50 X133-b şerit ham sembole döner", "CryptoHighway/SK/Train/SKTurDurumu.swift",
+     "        return SKDefterSunum.etiket(kalip: kalip, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, dil: AppLocale.paraDili)",
+     "        return tur.sembol + \" · \" + SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)"),
+    ("M51 X133-b P18 coin sözü yok", "CryptoHighway/SK/Train/SKTurDurumu.swift",
+     '            return coinSayisi == 3 ? AppLocale.t("sk.train.p16.ucCoin", value: "3 COINS") : nil\n', "            return nil\n"),
 ]
 
 

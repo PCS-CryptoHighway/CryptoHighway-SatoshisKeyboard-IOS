@@ -505,6 +505,8 @@ struct SKDersOynatici: View {
                         yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil,
                         sureDoldu: { Task { await durum.tazele() } },
                         grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler),
+                        coinSayisi: { if case .metin(let s) = ders.sabitler["SYMS"]?.deger ?? .yok { return s.split(separator: ",").count }
+                                      return nil }(),
                         turBoyuSabiti: ders.sabitler["ROUND"]?.deger.sayi.flatMap { Int(exactly: $0) })
         }
         if sefer.durum == .acik {

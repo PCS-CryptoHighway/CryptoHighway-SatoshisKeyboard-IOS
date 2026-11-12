@@ -81,7 +81,7 @@ MUTASYONLAR = [
     ("K22 yeni sefer sözü genel", "K", OYN, 'AppLocale.t("sk.train.p17.sonraki", value: "READ THE NEXT LEVEL")', 'AppLocale.t("sk.train.eylem.yeniSefer", value: "START A NEW CAMPAIGN")'),
     ("K23 defter kartı yok", "K", OYN, "ders.kart.kalip == .itki || ders.kart.kalip == .kabulRet {", "ders.kart.kalip == .itki {"),
     ("K24 defter dalı çağrılmaz", "K", DEFTER, "satirlar += p17Satirlari(g.sonuc, sozluk: soz)", "satirlar += []"),
-    ("K25 defter başlığı 1m yazar", "K", DEFTER, "        if g.kalip == .kabulRet { return g.sembol }\n", ""),
+    ("K25 defter başlığı 1m yazar", "K", DEFTER, "kalip == .kabulRet ? nil : okunurAralik(aralik, dil: dil)", "okunurAralik(aralik, dil: dil)"),
     ("K26 defter GEÇTİ veri rengi", "D2", DEFTER, 'soz.t("sk.train.p17.durum.broken", "THROUGH"), rol: .zarar)', 'soz.t("sk.train.p17.durum.broken", "THROUGH"), rol: .veri)'),
     ("K27 defter VOID durumu amber", "D2", DEFTER, 'soz.t("sk.train.p04.durum.void", "VOID · NO DATA"), rol: .soluk)\n            }\n            let isaret', 'soz.t("sk.train.p04.durum.void", "VOID · NO DATA"), rol: .amber)\n            }\n            let isaret'),
     ("K28 defter doğru ters", "D2", DEFTER, 'case .mantik(true): isaret = SKDefterParca(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)', 'case .mantik(false): isaret = SKDefterParca(metin: soz.t("sk.train.p09.dogru", "RIGHT"), rol: .veri)'),

@@ -92,6 +92,15 @@ struct Probe {
                                           netP1x: -5220, karar: [:], sonuc: nil)
         let tpsl = SKDefterTurGirdisi(sira: 1, sembol: "BTCUSDT", aralik: "1h", durum: .kapandi, kalip: .tpSlTur, netP1x: 100, karar: [:], sonuc: nil)
         c["defter"] = [SKDefterSunum.sembolMetni(likidite, dil: .en), SKDefterSunum.sembolMetni(tpsl, dil: .en), SKDefterSunum.sembolMetni(tpsl, dil: .tr)]
+        // X133-b: tur etiketi (şerit + defter tek kaynak) — kısa ad, yer tutucu aralık düşer, P17 aralıksız; boş → «∅».
+        c["etiket"] = [
+            SKDefterSunum.etiket(kalip: .akis, sembol: "BTCUSDT", aralik: "-", dil: .en),
+            SKDefterSunum.etiket(kalip: .kabulRet, sembol: "BTCUSDT", aralik: "1m", dil: .en),
+            SKDefterSunum.etiket(kalip: .itki, sembol: "ETHUSDT", aralik: "15m", dil: .tr),
+            SKDefterSunum.etiket(kalip: .tpSlTur, sembol: "SOLUSDT", aralik: "", dil: .en),
+            SKDefterSunum.etiket(kalip: .tpSlTur, sembol: "", aralik: "-", dil: .en),
+            SKDefterSunum.etiket(kalip: .bolge, sembol: "USDT", aralik: "5m", dil: .en),
+        ].map { $0 ?? "∅" }
         let veri = try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys])
         FileHandle.standardOutput.write(veri)
     }

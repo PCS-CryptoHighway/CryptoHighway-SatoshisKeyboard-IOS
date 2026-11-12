@@ -146,6 +146,8 @@ struct SKTurDurumu: View {
     /// aralığıdır (P04 «1m» dakika fiyatı · P02 «1m» GAP_IV boşluk dolumu · P08 «1m» MUM_ARALIK) ve defterde turun kaydı
     /// olarak kalır. `nil` (grafiği ders sabitinden olmayan kalıp) → turun aralığı birebir.
     var grafikAraligi: String? = nil
+    /// Dersin coin sayısı (ders sabiti `SYMS`); yalnız turu tek coine bağlı olmayan P18 (`akis`) etiketinde okunur.
+    var coinSayisi: Int? = nil
     /// TF 2015 T1: dersin `ROUND` sabiti (tur başına ölçülen tahmin; yalnız ikili sayacında, tur yokken «0 / ROUND»).
     var turBoyuSabiti: Int? = nil
 
@@ -190,14 +192,20 @@ struct SKTurDurumu: View {
         }
     }
 
-    /// Sayacın yanındaki soluk etiket: `SEMBOL · ARALIK`. P10 KUYRUK K2: ikili turda sembol/aralık sunucunun yer tutucusudur
-    /// («BTCUSDT · —») → etiket oynanan çift (`SKP10Saf.seritCifti`, biçim `SKP10Sunum.cift` «BTC/PAXG»); çift yoksa etiket yok.
+    /// Sayacın yanındaki soluk etiket: `SEMBOL · ARALIK` (`SKDefterSunum.etiket`, defter başlığıyla tek kaynak: kısa ad, yer
+    /// tutucu aralık düşer). P10 KUYRUK K2: ikili turda sembol/aralık sunucunun yer tutucusudur («BTCUSDT · —») → etiket
+    /// oynanan çift (`SKP10Saf.seritCifti`, biçim `SKP10Sunum.cift` «BTC/PAXG»); çift yoksa etiket yok. X133-b: P18 turu tek
+    /// coine bağlı değil (pencereler üç coinde açılır, turun `sembol`ü yalnız ilk kartın) → ders kartının onaylı «3 COINS»
+    /// sözü (`sk.train.p16.ucCoin`); coin sayısı 3 değilse etiket yok (uydurma söz yok).
     private var turEtiketi: String? {
         guard let tur else { return nil }
         if kalip == .ikili {
             return SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum)).map { SKP10Sunum.cift($0.a, $0.b) }
         }
-        return tur.sembol + " · " + SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)
+        if kalip == .akis {
+            return coinSayisi == 3 ? AppLocale.t("sk.train.p16.ucCoin", value: "3 COINS") : nil
+        }
+        return SKDefterSunum.etiket(kalip: kalip, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, dil: AppLocale.paraDili)
     }
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.

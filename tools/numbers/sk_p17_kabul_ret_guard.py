@@ -290,7 +290,7 @@ def karne_kablo(yasa: dict[str, list[str]], karne: str) -> None:
         yasa["K"].append("SKDersOynatici: P17 defter kartı çizilmiyor")
     if "if g.kalip == .kabulRet {\n            satirlar += p17Satirlari(g.sonuc, sozluk: soz)" not in df:
         yasa["K"].append("SKDefterSunum.tur P17 dalını çağırmıyor")
-    if "if g.kalip == .kabulRet { return g.sembol }" not in df:
+    if "kalip == .kabulRet ? nil : okunurAralik(aralik, dil: dil)" not in df:
         yasa["K"].append("defter başlığı P17 turunun `1m` kayıt aralığını yazıyor (T4)")
     for ad in ("SKTrainKabulRetTurKarnesi(karne[\"tur\"])", "SKTrainKabulRetDersKarnesi(karne[\"ders\"])", "t.sureSatiri?.metin(sablonlar)", "t.cumle?.compactMap", "SKKarakterSatiri(metin: bos)", "SKParaCipi("):
         if ad not in ka:

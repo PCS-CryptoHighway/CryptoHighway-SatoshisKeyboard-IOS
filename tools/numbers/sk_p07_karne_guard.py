@@ -94,7 +94,9 @@ BICIM = [
     (["metin", "1/2/3/0", 0, None, "en", "train:p18.yokKisa"], "—"), (["metin", None, 0, None, "en", "train:p18.okumaKisa"], "—"),
     (["sayi", 3, 0, ">", "en", "train:p18.okumaKisa"], "H/A/D/B >3"),
 ]
-DEFTER_BEKLENEN = ["BTC · QUICK · ATOM", "BTCUSDT · 1H", "BTCUSDT · 1SA"]
+DEFTER_BEKLENEN = ["BTC · QUICK · ATOM", "BTC · 1H", "BTC · 1SA"]  # X133-b: öteki ders kısa adla (`SKDefterSunum.etiket`)
+# X133-b (564 canlı «BTCUSDT · –»): P18 yer tutucu aralık düşer · P17 aralıksız · TR aralık · boş aralık · boş sembol · tek «USDT» ad olarak kalır.
+ETIKET_BEKLENEN = ["BTC", "BTC", "ETH · 15DK", "SOL", "∅", "USDT · 5M"]
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -242,7 +244,8 @@ def davranis(yasa: dict[str, list[str]], k7: str, ka: str) -> int:
     esit("karne EN TOTAL SCORE", [["TOTAL SCORE", "506/900"]], [[s["etiket"], s["metin"]] for s in g["karne_en"]])
     esit("karne TR TOPLAM PUAN", [["TOPLAM PUAN", "506/900"]], [[s["etiket"], s["metin"]] for s in g["karne_tr"]])
     esit("karne cümlesi = son kapanan tur (3.) cümlesi", g["turlar"]["en"][2]["cumle"], g["karneCumle_en"])
-    esit("defter başlığı (likidite kısa adlar · öteki ders birebir)", DEFTER_BEKLENEN, g["defter"])
+    esit("defter başlığı (likidite kısa adlar · öteki ders kısa ad + aralık)", DEFTER_BEKLENEN, g["defter"])
+    esit("X133-b tur etiketi (kısa ad · yer tutucu aralık düşer · P17 aralıksız)", ETIKET_BEKLENEN, g.get("etiket"))
     return vaka
 
 
@@ -302,6 +305,14 @@ def kablo(yasa: dict[str, list[str]], k7: str, kk: str, ka: str, md: str, ds: st
     if "static func sembolMetni(_ g: SKDefterTurGirdisi, dil: SKParaDili) -> String" not in ds \
             or "SKDefterParca(metin: sembolMetni(g, dil: soz.dil), rol: .etiket)" not in ds:
         yasa["K"].append("SKDefterSunum başlığı sembolMetni'ye gitmiyor (P07 birleşik sembol)")
+    # X133-b: şerit sayacının etiketi defter başlığıyla TEK kaynak; P18 turu coin sözü (onaylı `sk.train.p16.ucCoin`), ham sembol yok.
+    td = oku(UYG / "SK/Train/SKTurDurumu.swift", yasa)
+    if "etiket(kalip: g.kalip, sembol: g.sembol, aralik: g.aralik, dil: dil) ?? \"\"" not in ds:
+        yasa["K"].append("X133-b: defter başlığı `SKDefterSunum.etiket`ten değil")
+    if "return SKDefterSunum.etiket(kalip: kalip, sembol: tur.sembol, aralik: grafikAraligi ?? tur.aralik, dil: AppLocale.paraDili)" not in td \
+            or 'return coinSayisi == 3 ? AppLocale.t("sk.train.p16.ucCoin", value: "3 COINS") : nil' not in td \
+            or "tur.sembol + \" · \"" in td:
+        yasa["K"].append("X133-b: şerit sayacı etiketi ham sembol yazıyor ya da P18 coin sözü yok (`SKTurDurumu.turEtiketi`)")
 
 
 def strings(p: Path) -> dict[str, str]:

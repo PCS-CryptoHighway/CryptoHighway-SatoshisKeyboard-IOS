@@ -12,7 +12,7 @@ TF 2015 KAPISI T4–T6 — oynatıcı şeridi ve ders kartı (orkestra 938ef051 
   T6  Ders listesi (LESSONS) açık seferli kartta «START/BAŞLAT», Bugünün Dersi «CONTINUE/DEVAM» — aynı rol iki söz.
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
-  A  ARALIK — şerit `SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)`; oynatıcı `SKTrainGrafikSunum.seritAraligi(kalip,
+  A  ARALIK — şerit `SKDefterSunum.etiket(… aralik: grafikAraligi ?? tur.aralik …)` (X133-b tek kaynak); oynatıcı `SKTrainGrafikSunum.seritAraligi(kalip,
      sabitler)` geçirir; eşleme: IV grubu (tp-sl-tur · sinyal-seferi · çağrı · bölge) + tasfiye `ATR_ARALIK`; rejim
      (15M/1H segmenti) · zamana-yayma · likidite · ikili `nil` → turun aralığı.
      Çapraz: her IV kalıbının yüzeyi grafiği `SKTrainGrafikSunum.aralik(baglam.ders.sabitler)` ile, tasfiye
@@ -63,7 +63,7 @@ def main() -> int:
     grf, kart, kok = oku(T / "SKTrainGrafigi.swift", h), oku(T / "SKDersKarti.swift", h), oku(T / "SKTrainKoku.swift", h)
 
     # A · aralık
-    if "SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)" not in serit:
+    if "aralik: grafikAraligi ?? tur.aralik, dil: AppLocale.paraDili)" not in serit:
         h.append("A şerit grafiğin aralığını değil turun kayıt aralığını yazıyor (T4: P02 «1M»)")
     if "grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler)," not in oyn:
         h.append("A oynatıcı şeride kalıbın grafik aralığını geçirmiyor")

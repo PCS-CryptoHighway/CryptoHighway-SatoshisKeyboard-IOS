@@ -18,9 +18,9 @@ T = "CryptoHighway/SK/Train/"
 SER, OYN, GRF, KART, KOK_ = T + "SKTurDurumu.swift", T + "SKDersOynatici.swift", T + "SKTrainGrafigi.swift", T + "SKDersKarti.swift", T + "SKTrainKoku.swift"
 
 MUTANTLAR = [
-    ("A1 şerit yine turun aralığı (P02 1M)", SER, "SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)", "SKTrainZaman.aralik(tur.aralik)"),
-    ("A2 eski yalnız-P04 dalı", SER, "SKTrainZaman.aralik(grafikAraligi ?? tur.aralik)",
-     "SKTrainZaman.aralik(kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik)"),
+    ("A1 şerit yine turun aralığı (P02 1M)", SER, "aralik: grafikAraligi ?? tur.aralik,", "aralik: tur.aralik,"),
+    ("A2 eski yalnız-P04 dalı", SER, "aralik: grafikAraligi ?? tur.aralik,",
+     "aralik: kalip == .bolge ? (grafikAraligi ?? tur.aralik) : tur.aralik,"),
     ("A3 oynatıcı yalnız IV geçirir", OYN, "grafikAraligi: SKTrainGrafikSunum.seritAraligi(ders.kart.kalip, ders.sabitler),",
      "grafikAraligi: SKTrainGrafikSunum.aralik(ders.sabitler),"),
     ("A4 sinyal-seferi IV grubundan düşer", GRF, "case .tpSlTur, .sinyalSeferi, .cagri, .bolge:",
