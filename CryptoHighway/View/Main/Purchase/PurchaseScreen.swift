@@ -347,9 +347,9 @@ struct PurchaseScreen: View {
                 .background(
                     LinearGradient(
                         colors: [
-                            Color.black.opacity(0),
-                            Color.black.opacity(0.45),
-                            Color.black.opacity(0.6),
+                            Color.rdlGolge(0),
+                            Color.rdlGolge(0.45),
+                            Color.rdlGolge(0.6),
                         ],
                         startPoint: .top,
                         endPoint: .bottom

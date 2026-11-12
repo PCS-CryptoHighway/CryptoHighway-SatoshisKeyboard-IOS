@@ -546,7 +546,7 @@ struct CharacterHeroCard: View {
                     )
             )
             .shadow(color: accent.opacity(0.18), radius: normalize(18), y: normalize(8))
-            .shadow(color: Color.black.opacity(0.35), radius: normalize(12), y: normalize(5))
+            .shadow(color: Color.rdlGolge(0.35), radius: normalize(12), y: normalize(5))
     }
 
     /// Origin strand'ı tek sefer stamp'ler — dominant davranış yerleştiğinde

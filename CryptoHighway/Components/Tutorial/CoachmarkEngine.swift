@@ -792,7 +792,7 @@ struct CoachmarkOverlayGovde: View {
         .padding(normalizeWidth(16))
         .frame(width: maxWidth, alignment: .leading)
         .cardStyle(cornerRadius: 16, accent: coachAccent, fill: TemaYonetici.ortak.etkinTema == .pro ? .colorSurfaceDark : .rdlDerinlik)
-        .shadow(color: Color.black.opacity(0.4), radius: 16, y: 6)
+        .shadow(color: Color.rdlGolge(0.4), radius: 16, y: 6)
     }
 
     // MARK: - Pulse lifecycle (RDL §animation lifecycle)

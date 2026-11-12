@@ -70,7 +70,7 @@ struct SKBilgiSayfasi: View {
                     .zIndex(1)
 
                 panel(sayfa, istek.kimlik, istek.canli, istek.canliBasligi)
-                    .background(Color.rdlZemin.ignoresSafeArea(edges: .bottom))
+                    .background(Color.rdlOrtuPaneli.ignoresSafeArea(edges: .bottom))
                     .overlay(alignment: .top) {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                     }

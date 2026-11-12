@@ -77,6 +77,14 @@ struct SKDenemeToreni: View {
     private func dene() {
         bekleyen?.cancel()
         bekleyen = nil
+        #if DEBUG
+        // X127-4 vitrin (`-sk_deneme_bitis_vitrini`): bitiş sinemasını GERÇEK bileşenle açar — gerçek an sunucudaki deneme
+        // bitişini ister, simde tetiklenemez. Uydurma sayı yok: `tiers` boş, Standard artısı gerçek okumadan gelir. Release'te yok.
+        if asama == nil, ProcessInfo.processInfo.arguments.contains("-sk_deneme_bitis_vitrini") {
+            asama = .bitis(SKDenemeBitisGosterimi(tiers: [], replay: false))
+            return
+        }
+        #endif
         guard asama == nil, let g = SKIlerlemeServisi.ortak.denemeGosterimi else { return }
         guard SKDenemeTorenKapisi.ac() else {
             let is_ = DispatchWorkItem { dene() }
@@ -328,7 +336,7 @@ private struct SKDenemeBitisSinemasi: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color.black.opacity(0.4), Color.black.opacity(0.92), Color.black],
+            LinearGradient(colors: [Color.rdlOrtu.opacity(0.4), Color.rdlOrtu.opacity(0.92), Color.rdlOrtu],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             ScrollView {

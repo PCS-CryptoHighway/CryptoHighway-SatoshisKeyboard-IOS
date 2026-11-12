@@ -61,7 +61,7 @@ struct ToastMessageView: View {
                         .strokeBorder(accentColor.opacity(0.20), lineWidth: 0.5)
                 )
                 .shadow(color: accentColor.opacity(0.10), radius: 16, y: 4)
-                .shadow(color: .black.opacity(0.30), radius: 8, y: 2)
+                .shadow(color: Color.rdlGolge(0.30), radius: 8, y: 2)
         )
         // Kuşanılan doktrin imzası: ince sol accent şeridi (statik, inset hairline).
         // İçerik layout'unu kaydırmaz, semantik accentColor'ı (hata rengi vb.) ezmez.

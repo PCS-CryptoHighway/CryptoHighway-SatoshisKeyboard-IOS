@@ -76,7 +76,7 @@ struct ExpandablePicker: View {
         }
         .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .shadow(
-            color: .black.opacity(0.35),
+            color: Color.rdlGolge(0.35),
             radius: isExpanded ? 4 : 0,
             x: 0,
             y: isExpanded ? 4 : 0

@@ -210,7 +210,7 @@ struct TopNavigatorBar: View {
                             // nötr oyuncuda birebir eski görünüm.
                             .strokeBorder(wornAccent.opacity(0.16), lineWidth: 0.5)
                     )
-                    .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
+                    .shadow(color: Color.rdlGolge(0.25), radius: 8, y: 2)
             )
             .padding(.horizontal, normalizeWidth(12))
         }

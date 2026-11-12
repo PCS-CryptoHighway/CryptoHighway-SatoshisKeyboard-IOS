@@ -1304,7 +1304,7 @@ private struct OrderHeroBanner: View {
             // söndürür, starfield kimliği korunur (parçacık dışlama yok — minimal).
             .background(
                 RadialGradient(
-                    colors: [Color.black.opacity(0.38), .clear],
+                    colors: [Color.rdlGolge(0.38), .clear],
                     center: .center, startRadius: 0, endRadius: normalize(130)
                 )
                 .allowsHitTesting(false)

@@ -223,7 +223,7 @@ struct ItemDropPopup: View {
                             Capsule()
                                 .strokeBorder(Color.brandAmber.opacity(0.2), lineWidth: 0.5)
                         )
-                        .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
+                        .shadow(color: Color.rdlGolge(0.3), radius: 8, y: 2)
                 )
                 .transition(.move(edge: .top).combined(with: .opacity))
             }

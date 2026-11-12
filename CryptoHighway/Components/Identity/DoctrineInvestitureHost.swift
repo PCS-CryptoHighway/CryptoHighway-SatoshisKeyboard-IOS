@@ -231,7 +231,7 @@ struct DoctrineInvestitureHost: View {
                         )
                 )
                 .shadow(color: line.accent.opacity(0.2), radius: 40, y: 8)
-                .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
+                .shadow(color: Color.rdlGolge(0.5), radius: 20, y: 4)
         )
         .onTapGesture { dismiss() }
         .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun

@@ -103,7 +103,9 @@ struct SKYeniKabukKarti: View {
         //    kendi opak zeminidir; emsal `SKBilgiSayfasi:73`, aynı sınıf
         //    yüzey, aynı çözüm. Malzeme alfabesine yeni bir ad GİRMEZ —
         //    `cardStyle` zaten tek bir `fill(fill)` çağrısıdır.
-        .cardStyle(fill: .rdlZemin)
+        //    X127-4: açık temada beyaz örtü üstünde beyaz kart kenarsız kalıyordu → `rdlOrtuPaneli` (açıkta M0 `--panel`,
+        //    öteki temalarda yine `rdlZemin`).
+        .cardStyle(fill: .rdlOrtuPaneli)
     }
 
     private func dugme(_ metin: String, birincil: Bool,

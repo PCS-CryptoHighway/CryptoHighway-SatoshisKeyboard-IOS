@@ -476,7 +476,7 @@ struct SparkCanvas: View {
                     let dimming = p.tone == .heat
                         ? max(0, (progress - 0.6) / 0.4) : 0
                     let color = p.tone.color(magnitude: p.magnitude)
-                        .mixCompat(with: .black, by: Double(dimming) * 0.7)
+                        .mixCompat(with: Color.rdlGolge(1), by: Double(dimming) * 0.7)
                     // K24 — BUZ IŞILTISI da GLİFTE ("anlamlı"): düşen rakam
                     // ara ara ışık yakalar (parlaklık nabzı).
                     let glint: Double = p.tone == .frost

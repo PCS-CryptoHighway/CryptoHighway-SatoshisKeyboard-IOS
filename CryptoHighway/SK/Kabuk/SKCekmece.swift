@@ -62,7 +62,7 @@ struct SKCekmece: View {
                 SKCekmeceGovdesi(kapat: kapatVeSonra)
                     .equatable()
                     .frame(width: genislik)
-                    .background(Color.rdlZemin.ignoresSafeArea())
+                    .background(Color.rdlOrtuPaneli.ignoresSafeArea())
                     .offset(x: kaydirma)
                     .animation(nil, value: kaydirma)
                     .simultaneousGesture(surukleme)

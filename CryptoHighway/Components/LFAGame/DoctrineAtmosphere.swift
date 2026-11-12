@@ -163,7 +163,7 @@ struct DoctrineAtmosphere: View {
                     //    (showVignette=false) atlanır: kararan köşeler kutu yapar.
                     if showVignette {
                         RadialGradient(
-                            colors: [.clear, .clear, Color.black.opacity(0.38 * etkinSiddet)],
+                            colors: [.clear, .clear, Color.rdlGolge(0.38 * etkinSiddet)],
                             center: .center,
                             startRadius: min(geo.size.width, geo.size.height) * 0.3,
                             endRadius: max(geo.size.width, geo.size.height) * 0.85

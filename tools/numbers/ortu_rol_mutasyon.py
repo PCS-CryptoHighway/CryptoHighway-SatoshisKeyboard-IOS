@@ -19,6 +19,7 @@ BILGI = C / "SK/Bilgi/SKBilgiSayfasi.swift"
 BILDIRIM = C / "Components/Settings/NotificationsSettingsView.swift"
 SANDIK = C / "SK/Paket/SKSandik.swift"
 DROP = C / "Components/Animations/ItemDropPopup.swift"
+DENEME = C / "SK/Rehber/SKDenemeToreni.swift"
 
 TOKEN = "etkinTema == .pro ? .colorBlack : Color(hex: TemaYonetici.palet.ortu)"
 M = [
@@ -32,11 +33,16 @@ M = [
     ("M8 Bildirimler siyaha döner", "O3", BILDIRIM, "Color.rdlOrtu.opacity(0.55)", "Color.colorBlack.opacity(0.55)"),
     ("M9 ekran paleti doğrudan okur", "O4", CEK, "Color.rdlOrtu.opacity(0.4)", "Color.rdlOrtu.opacity(0.4).overlay(Color(hex: TemaYonetici.palet.ortu))"),
     ("M10 perde örtüye göçer", "O5", SANDIK, "Color.black.opacity(0.90)", "Color.rdlOrtu.opacity(0.90)"),
+    ("M11 bitiş sineması siyaha döner", "O3", DENEME, "[Color.rdlOrtu.opacity(0.4), Color.rdlOrtu.opacity(0.92), Color.rdlOrtu]",
+     "[Color.black.opacity(0.4), Color.black.opacity(0.92), Color.black]"),
+    ("M12 tören perdesi örtüye göçer", "O5", DENEME, "Color.black.opacity(0.92).ignoresSafeArea()", "Color.rdlOrtu.opacity(0.92).ignoresSafeArea()"),
+    ("M13 bilinmeyen dosyada örtü", "O3", DROP, ".shadow(color: Color.rdlGolge(0.3), radius: 8, y: 2)", ".shadow(color: Color.rdlOrtu.opacity(0.3), radius: 8, y: 2)"),
 ]
 KONTROL = [
     ("C1 yorumda siyah örtü sayılmaz", CEK, "Color.rdlOrtu.opacity(0.4)", "Color.rdlOrtu.opacity(0.4) // eskiden Color.black.opacity(0.4)"),
     ("C2 yorumda palet okuması sayılmaz", CEK, "Color.rdlOrtu.opacity(0.4)", "Color.rdlOrtu.opacity(0.4) // TemaYonetici.palet.ortu"),
-    ("C3 gölge siyahı başka rol", DROP, ".shadow(color: .black.opacity(0.3), radius: 8, y: 2)", ".shadow(color: .black.opacity(0.3), radius: 8, y: 2)\n                .shadow(color: .black.opacity(0.2), radius: 4, y: 1)"),
+    ("C3 gölge siyahı başka rol", DROP, ".shadow(color: Color.rdlGolge(0.3), radius: 8, y: 2)", ".shadow(color: Color.rdlGolge(0.3), radius: 8, y: 2)\n                .shadow(color: .black.opacity(0.2), radius: 4, y: 1)"),
+    ("C4 örtü paneli örtü sayılmaz", CEK, "Color.rdlOrtuPaneli.ignoresSafeArea()", "Color.rdlOrtuPaneli.ignoresSafeArea().overlay(Color.rdlOrtuPaneli)"),
 ]
 
 

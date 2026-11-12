@@ -167,7 +167,7 @@ struct DisclaimerModal: View {
                         .strokeBorder(Color.brandCyan.opacity(0.10), lineWidth: 0.5)
                 )
                 .shadow(color: Color.brandCyan.opacity(0.15), radius: 50, y: 0)
-                .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
+                .shadow(color: Color.rdlGolge(0.6), radius: 24, y: 8)
         )
     }
 }

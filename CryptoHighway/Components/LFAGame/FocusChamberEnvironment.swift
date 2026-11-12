@@ -326,7 +326,7 @@ struct FocusChamberEnvironment: View {
             // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
             //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity + 0.30 * bossDilate + 0.14 * heldBreath)],
+                colors: [.clear, .clear, Color.rdlGolge(0.58 - 0.18 * intensity + 0.30 * bossDilate + 0.14 * heldBreath)],
                 center: .center,
                 startRadius: min(w, h) * (0.22 + 0.06 * intensity - 0.11 * bossDilate - 0.05 * heldBreath),
                 endRadius: max(w, h) * (0.78 - 0.13 * bossDilate)
@@ -404,7 +404,7 @@ struct FocusChamberEnvironment: View {
             }
             // Odak vinyeti — kuşanılı dünyaların sakin ucuyla aynı dil (statik).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(acik ? 0.06 : 0.42)],
+                colors: [.clear, .clear, Color.rdlGolge(acik ? 0.22 : 0.42)],
                 center: .center,
                 startRadius: min(w, h) * 0.28,
                 endRadius: max(w, h) * 0.8

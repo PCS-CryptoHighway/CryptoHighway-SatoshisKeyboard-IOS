@@ -10,9 +10,11 @@ Dayanak (KARAR 16): AI Automation L260 [00:25:10] eski renk sızıntısı taran�
   O1  `Color.rdlOrtu`: Pro → `.colorBlack`, öteki temalar → `Color(hex: TemaYonetici.palet.ortu)`.
   O2  Palet: `SKPalet.ortu` var; 9 tema; Pro ve koyu temalar 000000 (bugünkü); açık temalarda (zemin FFFFFF) `ortu` = zemin,
       yani örtü açık sayfayı grileştirmez (M0 `.sheet`/`.drawer` açıkta `rgba(255,255,255,.72)`).
-  O3  Notun 19 örtü satırı token'la yazar: her dosyada `Color.rdlOrtu.opacity(` beklenen sayıda; toplam 19.
+  O3  Örtü satırları token'la yazar: notun 19 satırı + deneme bitiş sinemasının zemini (X127-4, orkestra kararı: yazının
+      arkasındaki zemin örtüdür) = 20 SATIR; her dosyada `Color.rdlOrtu` taşıyan satır beklenen sayıda; başka dosyada örtü yok.
   O4  Çivi: rol YALNIZ palet üzerinden okunur — `palet.ortu` kodda tek yerde, `rdlOrtu` tanımında.
-  O5  Perde (7) siyah kalır: tam ekran tören / sinematik sahne satırı yerinde ve o dosyalarda `rdlOrtu` yok.
+  O5  Perde (7) siyah kalır: tam ekran tören / sinematik sahne SATIRI yerinde ve siyah (satır düzeyi: aynı dosyada örtü
+      satırı olabilir — `SKDenemeToreni` 188 perde, 331 örtü).
 """
 from __future__ import annotations
 
@@ -45,6 +47,7 @@ ORTU = {
     "SK/Kabuk/SKYeniKabukKarti.swift": 1,
     "SK/Train/Kalip/SKKalipBolge.swift": 1,
     "SK/Train/Kalip/SKKalipKabulRet.swift": 1,
+    "SK/Rehber/SKDenemeToreni.swift": 1,
 }
 PERDE = {
     "Components/Identity/IdentityRevealHost.swift": r"^\s*Color\.black\s*$",
@@ -98,13 +101,16 @@ def main() -> int:
         h.append(f"O2 açık tema sayısı {acik} (< 2: Simple + Focus)")
 
     toplam = 0
-    for f, n in ORTU.items():
-        k = kod(C / f).count("Color.rdlOrtu.opacity(")
+    for p in C.rglob("*.swift"):
+        f = str(p.relative_to(C))
+        if p == RENK:
+            continue
+        k = sum(1 for s in kod(p).split("\n") if re.search(r"Color\.rdlOrtu\b", s))
         toplam += k
-        if k != n:
-            h.append(f"O3 {f}: `Color.rdlOrtu.opacity(` {k} yerde (beklenen {n})")
+        if k != ORTU.get(f, 0):
+            h.append(f"O3 {f}: `Color.rdlOrtu` {k} satırda (beklenen {ORTU.get(f, 0)})")
     if toplam != sum(ORTU.values()):
-        h.append(f"O3 toplam {toplam} ≠ {sum(ORTU.values())}")
+        h.append(f"O3 toplam {toplam} satır ≠ {sum(ORTU.values())}")
 
     okuyan = []
     for p in C.rglob("*.swift"):
@@ -117,9 +123,7 @@ def main() -> int:
     for f, desen in PERDE.items():
         g = kod(C / f)
         if not re.search(desen, g, re.M):
-            h.append(f"O5 {f}: perde satırı yerinde değil")
-        if "rdlOrtu" in g:
-            h.append(f"O5 {f}: perde örtü rolüne göçmüş (siyah kalır)")
+            h.append(f"O5 {f}: perde satırı yerinde değil ya da örtü rolüne göçmüş (siyah kalır)")
 
     if h:
         print(f"🔴 ortu_rol_guard — {len(h)} ihlal")

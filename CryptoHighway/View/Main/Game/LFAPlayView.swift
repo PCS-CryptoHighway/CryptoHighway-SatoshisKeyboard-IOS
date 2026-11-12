@@ -1515,14 +1515,14 @@ struct LFAPlayView: View {
                 RoundedRectangle(cornerRadius: normalize(32), style: .continuous)
                     .strokeBorder(
                         LinearGradient(
-                            colors: [.white.opacity(0.35), .clear, .black.opacity(0.45)],
+                            colors: [.white.opacity(0.35), .clear, Color.rdlGolge(0.45)],
                             startPoint: .top, endPoint: .bottom
                         ),
                         lineWidth: 1
                     )
             }
             .background(alignment: .bottom) {
-                Ellipse().fill(.black.opacity(0.45))
+                Ellipse().fill(Color.rdlGolge(0.45))
                     .frame(height: normalize(18))
                     .blur(radius: normalize(14))
                     .offset(y: normalizeHeight(18))

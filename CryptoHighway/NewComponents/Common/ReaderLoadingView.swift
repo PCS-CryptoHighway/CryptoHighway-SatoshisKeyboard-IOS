@@ -80,7 +80,7 @@ struct ReaderLoadingView: View {
             .padding(normalize(24))
             .background(
                 RadialGradient(
-                    colors: [Color.black.opacity(0.72), Color.black.opacity(0)],
+                    colors: [Color.rdlGolge(0.72), Color.rdlGolge(0)],
                     center: .center,
                     startRadius: normalize(20),
                     endRadius: normalize(150)

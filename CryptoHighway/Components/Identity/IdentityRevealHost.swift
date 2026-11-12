@@ -283,7 +283,7 @@ struct IdentityRevealHost: View {
                         )
                 )
                 .shadow(color: line.accent.opacity(0.18), radius: 40, y: 8)
-                .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
+                .shadow(color: Color.rdlGolge(0.5), radius: 20, y: 4)
         )
         .padding(.horizontal, normalizeWidth(24))
     }

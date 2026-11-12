@@ -109,7 +109,7 @@ struct TierFrameView<Content: View>: View {
                 RoundedRectangle(cornerRadius: size.cornerRadius)
                     .stroke(
                         LinearGradient(
-                            colors: [.white.opacity(0.35), .clear, .black.opacity(0.45)],
+                            colors: [.white.opacity(0.35), .clear, Color.rdlGolge(0.45)],
                             startPoint: .top,
                             endPoint: .bottom
                         ),

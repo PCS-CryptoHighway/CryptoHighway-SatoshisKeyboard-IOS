@@ -113,7 +113,7 @@ struct LinearDotsSlider: View {
                     .fill(fillColor)
                     .frame(width: thumbSize, height: thumbSize)
                     .position(x: progress * W, y: H / 2)
-                    .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
+                    .shadow(color: Color.rdlGolge(0.15), radius: 2, x: 0, y: 1)
                     .gesture(
                         DragGesture(minimumDistance: 0)
                             .updating($isDraggingState) { _, s, _ in

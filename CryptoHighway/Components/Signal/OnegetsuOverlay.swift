@@ -50,21 +50,21 @@ struct OnegetsuOverlay: View {
                 ZStack {
                     // Outer dust shadow
                     Capsule()
-                        .fill(Color.black.opacity(0.02))
+                        .fill(Color.rdlGolge(0.02))
                         .frame(width: geo.size.width * 1.4, height: 80)
                         .blur(radius: 35)
                         .opacity(dustOpacity)
 
                     // Mid glow
                     Capsule()
-                        .fill(Color.black.opacity(0.06 + pulseIntensity * 0.04))
+                        .fill(Color.rdlGolge(0.06 + pulseIntensity * 0.04))
                         .frame(width: geo.size.width * 1.4, height: 24)
                         .blur(radius: 14)
                         .opacity(dustOpacity)
 
                     // Inner shadow
                     Rectangle()
-                        .fill(Color.black.opacity(0.12 + pulseIntensity * 0.08))
+                        .fill(Color.rdlGolge(0.12 + pulseIntensity * 0.08))
                         .frame(width: geo.size.width * 1.4, height: 4)
                         .blur(radius: 3)
                         .opacity(laserOpacity)
@@ -82,7 +82,7 @@ struct OnegetsuOverlay: View {
                 // 3. Dust particles — drifting from laser line
                 ForEach(particles) { p in
                     Circle()
-                        .fill(Color.black.opacity(p.opacity))
+                        .fill(Color.rdlGolge(p.opacity))
                         .frame(width: p.size, height: p.size)
                         .blur(radius: p.blur)
                         .offset(x: p.x, y: p.y)

@@ -252,7 +252,7 @@ struct DropMultiplierLockedOverlayHost: View {
                         )
                 )
                 .shadow(color: cyan.opacity(0.15), radius: 18, y: 4)
-                .shadow(color: .black.opacity(0.4), radius: 10, y: 2)
+                .shadow(color: Color.rdlGolge(0.4), radius: 10, y: 2)
         )
     }
 

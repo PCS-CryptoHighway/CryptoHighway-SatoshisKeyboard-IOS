@@ -201,6 +201,21 @@ extension Color {
             ? Color(hex: TemaYonetici.palet.girdi)
             : Color.colorBlack.opacity(alfa)
     }
+    /// GÖLGE — X127-4 (`X95-SIYAH-ROL-NOTU`, dilim 4/5): kart / tost / modal gölgesi, vinyet ve atmosfer karartması,
+    /// kabartma kenarının alt yüzü. Pro: varlık kataloğunun `colorBlack`'i, α çağrıdan — bugünkü piksel (`kartZemini`
+    /// emsali). Öteki temalar α × palet `golgeOrani`: koyularda 1 (bugünkü), Simple/Focus'ta 0,27 (M0 `.tabbar` gölgesi
+    /// koyuda `.45`, açıkta `.12`). Beyaz zeminde tam siyah gölge kirli gri leke bırakıyordu (`golge_rol_guard`).
+    static func rdlGolge(_ alfa: Double) -> Color {
+        TemaYonetici.ortak.etkinTema == .pro
+            ? Color.colorBlack.opacity(alfa)
+            : Color.colorBlack.opacity(alfa * TemaYonetici.palet.golgeOrani)
+    }
+    /// ÖRTÜ PANELİ — X127-4: `rdlOrtu`nun ÜSTÜNDE duran opak panel (ⓘ sayfası, ☰ çekmece, yeni kabuk kartı). Açık temalarda
+    /// palet `kart` (M0 `.sheet .pane` / `.drawer .pane` = `--panel` #F4F4F5): beyaz örtü üstünde beyaz panel kenarsız
+    /// kalıyordu. Pro ve koyu temalar `rdlZemin` — bugünkü değer (saydam kart malzemesi perdeyi okutmaz, bkz. SKYeniKabukKarti).
+    static var rdlOrtuPaneli: Color {
+        TemaYonetici.ortak.etkinTema.acik ? Color(hex: TemaYonetici.palet.kart) : rdlZemin
+    }
     /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
     /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —
@@ -457,7 +472,7 @@ extension View {
                                 colors: [
                                     .white.opacity(0.14),
                                     .clear,
-                                    .black.opacity(0.35),
+                                    Color.rdlGolge(0.35),
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
