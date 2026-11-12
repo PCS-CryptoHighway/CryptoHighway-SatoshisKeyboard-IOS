@@ -95,7 +95,7 @@ struct SignInWithCircleButton: View {
                         height: normalizeWidth(20)
                     )
                     .padding(normalize(16))
-                    .background(.colorTextDark.opacity(0.05))
+                    .background(Color.rdlMetin.opacity(0.05))
                     .clipShape(Circle())
             }
         )

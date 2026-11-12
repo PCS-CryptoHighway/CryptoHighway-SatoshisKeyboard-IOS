@@ -94,8 +94,8 @@ struct StartView: View {
 
                 CustomButton(
                     title: isSubmitting ? "Opening the gate…" : "Start",
-                    bgColor: .brand,
-                    textColor: .brandTunes950
+                    bgColor: Color.rdlVurgu,
+                    textColor: Color.rdlVurguUstuCH
                 ) {
                     guard isOldEnough, !isSubmitting else { return }
                     isSubmitting = true

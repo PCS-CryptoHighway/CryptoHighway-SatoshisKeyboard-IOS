@@ -535,7 +535,7 @@ struct RippleEffect: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.colorPrimary2, lineWidth: 2)
+                .stroke(Color.rdlAmberCH, lineWidth: 2)
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                 .scaleEffect(isActive ? 2.5 : 1)
                 .opacity(isActive ? 0 : 1)
@@ -546,7 +546,7 @@ struct RippleEffect: View {
                 )
 
             Circle()
-                .stroke(Color.colorPrimary2.opacity(0.7), lineWidth: 2)
+                .stroke(Color.rdlAmberCH.opacity(0.7), lineWidth: 2)
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                 .scaleEffect(isActive ? 2 : 1)
                 .opacity(isActive ? 0 : 1)

@@ -133,7 +133,7 @@ struct CreateUsername: View {
                         title: authVM.isCheckUsernameLoading
                             ? "Checking..." : "Continue",
                         bgColor: isButtonDisabled
-                            ? .brand.opacity(0.1)
+                            ? Color.rdlVurgu.opacity(0.1)
                             : .brandTunes500,
                         textColor: isButtonDisabled
                             ? Color.rdlMetin.opacity(0.4)

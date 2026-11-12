@@ -31,6 +31,9 @@ BTN = "CryptoHighway/Components/Common/CustomButton.swift"
 MENU = "CryptoHighway/Components/MainTab/SideMenuView.swift"
 TRM = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
 CMK = "CryptoHighway/Components/CryptoMarket/ChartErrorView.swift"
+GIR = "CryptoHighway/View/Auth/CreateAccount/StartView.swift"
+SIG = "CryptoHighway/Components/Signal/RingChart.swift"
+SHT = "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
 GOVDE2 = "    var body: some View {\n"
 
 # (ad, dosya, eski, yeni, beklenen: "olmeli" | "yasamali")
@@ -54,6 +57,9 @@ MUTANTLAR = [
     ("M19 T4: Classic çekmecesi istisna", MENU, GOVDE, GOVDE + "        let _ = Color.colorTextDark\n", "g5yok"),
     ("M20 T2: Terminal bileşenine colorPrimary1 döner", TRM, "Color.rdlKazancCH", ".colorPrimary1", "olmeli:G5"),
     ("M21 T2: CryptoMarket'e colorTextDark döner", CMK, "Color.rdlMetin", "Color.colorTextDark", "olmeli:G5"),
+    ("M22 T3: giriş CTA zemini .brand'e döner", GIR, "bgColor: Color.rdlVurgu", "bgColor: .brand", "olmeli:G5"),
+    ("M23 T3: Signal halkasına colorError döner", SIG, "Color.rdlZararCH", ".colorError", "olmeli:G5"),
+    ("M24 T3: Sheets'e colorTextMutedDark döner", SHT, "Color.rdlSolukAcik", "Color.colorTextMutedDark", "olmeli:G5"),
 ]
 YENI_DOSYA = "CryptoHighway/SK/X95Yeni.swift"
 

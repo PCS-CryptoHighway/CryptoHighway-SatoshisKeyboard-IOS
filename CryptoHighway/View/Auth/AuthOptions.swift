@@ -128,7 +128,7 @@ struct AuthOptions: View {
                     // okumamız — cümle tam olarak onu söyler.
                     VStack(spacing: normalizeHeight(6)) {
                         Rectangle()
-                            .fill(Color.colorTextDark.opacity(0.10))
+                            .fill(Color.rdlMetin.opacity(0.10))
                             .frame(width: normalizeWidth(52), height: 1)
                             .padding(.bottom, normalizeHeight(4))
 
@@ -183,7 +183,7 @@ struct AuthOptions: View {
                         // artık aynı kaynaktan doğar.
                         ForEach(Self.gateLines.indices, id: \.self) { index in
                             Capsule()
-                                .fill(index == currentPage ? .white : Color.white.opacity(0.3))
+                                .fill(index == currentPage ? Color.rdlMetin : Color.rdlMetin.opacity(0.3))
                                 .frame(
                                     width: index == currentPage ? normalizeWidth(20) : normalizeWidth(8),
                                     height: normalizeWidth(8)

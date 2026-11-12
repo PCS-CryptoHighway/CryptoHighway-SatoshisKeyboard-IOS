@@ -560,7 +560,7 @@ struct PriceSheet: View {
         .padding(.horizontal, normalizeWidth(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .stroke(.colorTextDark.opacity(0.05))
+                .stroke(Color.rdlMetin.opacity(0.05))
         )
         .frame(height: itemH * 3 + normalizeHeight(24))
         .onChange(of: scrollPosition.wrappedValue) { _, newValue in
@@ -593,7 +593,7 @@ struct PriceSheet: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(
                             selectedExpiry == option
-                            ? .brand
+                            ? Color.rdlVurgu
                                 : Color.rdlMetin
                         )
                         .padding(.vertical, normalizeHeight(12))

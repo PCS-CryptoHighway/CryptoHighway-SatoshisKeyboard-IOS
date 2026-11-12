@@ -13,23 +13,23 @@ struct RingChart: View {
             if leftProgress > rightProgress {
                 // SAĞ YARIM (referans): tepe noktasından sağa doğru
                 halfRing(progress: 0.40, color: .rdlGirdi)   // gri zemin
-                halfRing(progress: rightProgress, color: .colorPrimary1) // yeşil dolu
+                halfRing(progress: rightProgress, color: Color.rdlKazancCH) // yeşil dolu
                 
                 // SOL YARIM = SAĞIN AYNA SİMETRİSİ
                 halfRing(progress: 0.40, color: .rdlGirdi)   // gri zemin
                     .scaleEffect(x: -1, y: 1) // ayna
-                halfRing(progress: leftProgress, color: .colorError) // kırmızı dolu
+                halfRing(progress: leftProgress, color: Color.rdlZararCH) // kırmızı dolu
                     .scaleEffect(x: -1, y: 1) // ayna
             }else{
                 // SOL YARIM = SAĞIN AYNA SİMETRİSİ
                 halfRing(progress: 0.40, color: .rdlGirdi)   // gri zemin
                     .scaleEffect(x: -1, y: 1) // ayna
-                halfRing(progress: leftProgress, color: .colorError) // kırmızı dolu
+                halfRing(progress: leftProgress, color: Color.rdlZararCH) // kırmızı dolu
                     .scaleEffect(x: -1, y: 1) // ayna
                 
                 // SAĞ YARIM (referans): tepe noktasından sağa doğru
                 halfRing(progress: 0.40, color: .rdlGirdi)   // gri zemin
-                halfRing(progress: rightProgress, color: .colorPrimary1) // yeşil dolu
+                halfRing(progress: rightProgress, color: Color.rdlKazancCH) // yeşil dolu
             }
           
         }

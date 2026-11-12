@@ -153,7 +153,7 @@ struct VerifyEmail: View {
                                     Button(action: resendCode) {
                                         Text(AppLocale.t("auth.verify.resend"))
                                             .font(.inter(14, weight: .semibold))
-                                            .foregroundStyle(.colorPrimary1)
+                                            .foregroundStyle(Color.rdlKazancCH)
                                     }
                                     .buttonStyle(.plain)
                                     // DENETİM FIX 3 — in-flight iken buton ölü.

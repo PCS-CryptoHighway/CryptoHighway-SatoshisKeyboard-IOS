@@ -95,7 +95,7 @@ struct TermsOfUseSheet: View {
                                 .padding(.bottom, normalize(8))
 
                             Divider()
-                                .overlay(.colorTextMutedDark2.opacity(0.2))
+                                .overlay(Color.rdlSolukIkincil.opacity(0.2))
                         }
 
                         // MARK: - Sections (dynamic EN/TR)

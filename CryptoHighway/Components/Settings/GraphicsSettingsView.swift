@@ -172,14 +172,14 @@ struct GraphicsSettingsView: View {
                 HStack {
                     Image(systemName: "speedometer")
                         .font(.system(size: normalize(14), weight: .semibold))
-                        .foregroundStyle(fxFPSCounter ? .brand : Color.rdlMetin.opacity(0.4))
+                        .foregroundStyle(fxFPSCounter ? Color.rdlVurgu : Color.rdlMetin.opacity(0.4))
                         .frame(width: normalize(20))
                     Toggle(isOn: $fxFPSCounter) {
                         Text(AppLocale.t("settings.graphics.fpsCounter"))
                             .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(Color.rdlMetin)
                     }
-                    .tint(.brand)
+                    .tint(Color.rdlVurgu)
                     .onChange(of: fxFPSCounter) { _, on in
                         // Sayaç ayrı UIWindow'da yaşar (build 214 kuralı) —
                         // durumu doğrudan pencere yöneticisine yansıt.
@@ -283,7 +283,7 @@ struct GraphicsSettingsView: View {
                     energyMeter(rank: q.energyRank)
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: normalize(16), weight: .semibold))
-                        .foregroundStyle(selected ? .brand : Color.rdlMetin.opacity(0.25))
+                        .foregroundStyle(selected ? Color.rdlVurgu : Color.rdlMetin.opacity(0.25))
                 }
 
                 if showSpec {
@@ -303,7 +303,7 @@ struct GraphicsSettingsView: View {
                             HStack(alignment: .top, spacing: normalizeWidth(6)) {
                                 Text("•")
                                     .font(.inter(normalize(11), weight: .bold))
-                                    .foregroundStyle(.brand.opacity(0.7))
+                                    .foregroundStyle(Color.rdlVurgu.opacity(0.7))
                                 Text(line)
                                     .font(.inter(normalize(11), weight: .regular))
                                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
@@ -319,7 +319,7 @@ struct GraphicsSettingsView: View {
                     .fill(Color.rdlCukur(selected ? 0.32 : 0.2))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(16))
-                            .stroke(selected ? Color.brand.opacity(0.45) : Color.white.opacity(0.05), lineWidth: 1)
+                            .stroke(selected ? Color.rdlVurgu.opacity(0.45) : Color.rdlMetin.opacity(0.05), lineWidth: 1)
                     )
             )
         }
@@ -332,7 +332,7 @@ struct GraphicsSettingsView: View {
         HStack(spacing: normalizeWidth(2)) {
             ForEach(0..<5, id: \.self) { i in
                 Circle()
-                    .fill(i < rank ? Color.brand.opacity(0.8) : Color.white.opacity(0.12))
+                    .fill(i < rank ? Color.rdlVurgu.opacity(0.8) : Color.rdlMetin.opacity(0.12))
                     .frame(width: normalize(4), height: normalize(4))
             }
         }
@@ -346,13 +346,13 @@ struct GraphicsSettingsView: View {
                 .foregroundStyle(Color.rdlSoluk)
             Text(value)
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                .foregroundStyle(.brand)
+                .foregroundStyle(Color.rdlVurgu)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.brand.opacity(0.08))
+                .fill(Color.rdlVurgu.opacity(0.08))
         )
     }
 
@@ -410,13 +410,13 @@ struct GraphicsSettingsView: View {
                 optionHeader(icon: "dial.high.fill", title: AppLocale.t("settings.graphics.intensity"))
                 HStack(spacing: normalizeWidth(12)) {
                     Slider(value: $fxIntensity, in: 0.5...1.3, step: 0.05)
-                        .tint(.brand)
+                        .tint(Color.rdlVurgu)
                         .onChange(of: fxIntensity) { _, _ in
                             markCustom()
                         }
                     Text(verbatim: SKSayi.bps((fxIntensity * 100).rounded() * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 80% · TR %80
                         .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.brand)
+                        .foregroundStyle(Color.rdlVurgu)
                         .frame(width: normalizeWidth(48), alignment: .trailing)
                 }
                 Text(AppLocale.t("settings.graphics.intensity.detail"))
@@ -455,7 +455,7 @@ struct GraphicsSettingsView: View {
         HStack {
             Image(systemName: icon)
                 .font(.system(size: normalize(14), weight: .semibold))
-                .foregroundStyle(.brand)
+                .foregroundStyle(Color.rdlVurgu)
                 .frame(width: normalize(20))
             Text(title)
                 .font(.inter(normalize(14), weight: .semibold))
@@ -488,7 +488,7 @@ struct GraphicsSettingsView: View {
                         .background(
                             Capsule()
                                 // X127-1: seçili hap `rdlVurgu` (yazısı `rdlVurguUstuMetin`; Pro/Default'ta `.brand` ile aynı #2DD4A8).
-                                .fill(on ? Color.rdlVurgu : Color.white.opacity(0.05))
+                                .fill(on ? Color.rdlVurgu : Color.rdlMetin.opacity(0.05))
                                 .overlay(
                                     Capsule().stroke(
                                         on ? Color.rdlVurgu : Color.rdlMetin.opacity(0.1),
@@ -508,14 +508,14 @@ struct GraphicsSettingsView: View {
             HStack {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(isOn.wrappedValue ? .brand : Color.rdlMetin.opacity(0.4))
+                    .foregroundStyle(isOn.wrappedValue ? Color.rdlVurgu : Color.rdlMetin.opacity(0.4))
                     .frame(width: normalize(20))
                 Toggle(isOn: isOn) {
                     Text(title)
                         .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                 }
-                .tint(.brand)
+                .tint(Color.rdlVurgu)
                 .onChange(of: isOn.wrappedValue) { _, on in
                     markCustom()
                     if on { SFXManager.shared.haptic(.light) }
@@ -561,7 +561,7 @@ private struct FlowChips: View {
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .background(
-                        Capsule().fill(chip.on ? Color.statusOk.opacity(0.1) : Color.white.opacity(0.04))
+                        Capsule().fill(chip.on ? Color.statusOk.opacity(0.1) : Color.rdlMetin.opacity(0.04))
                     )
                     .skTekSatir()
             }

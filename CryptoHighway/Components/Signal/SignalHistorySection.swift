@@ -61,7 +61,7 @@ struct SignalHistorySection: View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("signal.history.loadFail"))
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorError)
+                .foregroundStyle(Color.rdlZararCH)
                 .multilineTextAlignment(.center)
             // 🔴 ÜÇÜNCÜ NÜSHA (2026-09-15 · hüküm 21.234 · ikiz ekran kuralı)
             //    Aynı kusur Notifications ve Signal'da kapatılmıştı; bu
@@ -228,7 +228,7 @@ private struct SignalHistoryCard: View {
             .padding(.vertical, normalizeHeight(4))
             .background(
                 Capsule()
-                    .fill(card.isOpen ? .cyan.opacity(0.15) : .colorTextDark.opacity(0.08))
+                    .fill(card.isOpen ? .cyan.opacity(0.15) : Color.rdlMetin.opacity(0.08))
             )
             .skTekSatir()
     }
@@ -251,7 +251,7 @@ private struct SignalHistoryCard: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
             Text(verbatim: SKSayi.yuzde(value, dil: AppLocale.paraDili, hane: 2))   // EN +1.25% · TR +%1,25
                 .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(value >= 0 ? .colorPrimary1 : .colorError)
+                .foregroundStyle(value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH)
                 .contentTransition(.numericText())
         }
     }

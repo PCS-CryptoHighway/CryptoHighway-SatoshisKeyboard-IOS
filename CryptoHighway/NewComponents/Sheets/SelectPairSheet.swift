@@ -171,7 +171,7 @@ struct SelectPairSheet: View {
                                     if !marketPlaceVM.pairs.isEmpty, !searchText.isEmpty {
                                         Text(AppLocale.t("pair.search.tryDifferent"))
                                             .font(.inter(12, weight: .regular))
-                                            .foregroundStyle(.colorTextMutedDark)
+                                            .foregroundStyle(Color.rdlSolukAcik)
                                     }
 
                                     if marketPlaceVM.pairs.isEmpty {
@@ -277,7 +277,7 @@ struct ShowcaseHeroCard: View {
                 if let price = pair.lastPrice {
                     Text(P1XSymbol.isSoftCurrency(pair.quoteAsset) ? P1XSymbol.dolar(price, dil: AppLocale.paraDili) : "\(price) \(pair.quoteItemName ?? pair.quoteAsset)")
                         .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                 }
             }
         }
@@ -318,7 +318,7 @@ struct PairRowItem: View {
                     .foregroundStyle(Color.rdlMetin)
                 Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h, dil: AppLocale.paraDili)))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
             }
 
             Spacer()
@@ -334,7 +334,7 @@ struct PairRowItem: View {
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(
                         pair.priceChange24h.contains("-")
-                            ? Color.colorError : Color.colorPrimary1
+                            ? Color.rdlZararCH : Color.rdlKazancCH
                     )
             }
         }

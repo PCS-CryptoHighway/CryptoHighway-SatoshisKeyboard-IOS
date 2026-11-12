@@ -38,8 +38,8 @@ struct CenterZeroBar: View {
                     fillPath,
                     with: .linearGradient(
                         Gradient(colors: [
-                            .colorPrimary1,
-                            .colorPrimary1
+                            Color.rdlKazancCH,
+                            Color.rdlKazancCH
                         ]),
                         startPoint: CGPoint(x: fillRect.minX, y: fillRect.midY),
                         endPoint: CGPoint(x: fillRect.maxX, y: fillRect.midY)
@@ -50,8 +50,8 @@ struct CenterZeroBar: View {
                     fillPath,
                     with: .linearGradient(
                         Gradient(colors: [
-                            .colorError,
-                            .colorError
+                            Color.rdlZararCH,
+                            Color.rdlZararCH
                         ]),
                         startPoint: CGPoint(x: fillRect.maxX, y: fillRect.midY),
                         endPoint: CGPoint(x: fillRect.minX, y: fillRect.midY)

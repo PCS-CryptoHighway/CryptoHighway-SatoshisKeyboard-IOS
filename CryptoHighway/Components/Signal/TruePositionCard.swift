@@ -96,7 +96,7 @@ struct TruePositionCard: View {
 
                         Text(row.label)
                             .font(.inter(normalize(11), weight: .bold))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(Color.rdlVurgu)
                     }
                 }
             }

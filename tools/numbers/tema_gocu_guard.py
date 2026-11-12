@@ -18,8 +18,10 @@ G3 · MANDAL: dosya başına temaya kör renk satırı tabanı AŞAMAZ; tabanda
      (`--yaz` ile yeniden üretilir; yalnız düşüşte yazılır).
 G4 · VAKUM: kaynak, taban ya da iki çapa dosyası yoksa KIRMIZI.
 G5 · T1 (View/Main), T4 (Components/Common, NewComponents/Common,
-     Components/MainTab) ve T2 (NewComponents/Activity, NewComponents/Terminal,
-     Components/CryptoMarket) göçü geri dönmez: oradaki dosyalarda CH asset'i
+     Components/MainTab), T2 (NewComponents/Activity, NewComponents/Terminal,
+     Components/CryptoMarket) ve T3 (Components/Auth, View/Auth,
+     Components/Settings, NewComponents/Settings, Components/Signal,
+     NewComponents/Sheets) göçü geri dönmez: oradaki dosyalarda CH asset'i
      (`brand`, `colorTextDark`, `colorTextMutedDark(2)`, `colorBackgroundDark`,
      `colorTabBar`, `colorError`, `colorPrimary1/2`, `colorBorder`) yalnız
      `etkinTema` dalında durabilir; yerleri `rdl*` / `rdl*CH` rolleri.
@@ -117,13 +119,15 @@ def main() -> int:
     for f, a, b in sorted(artis)[:12]:
         hata.append(f"G3 {f}: temaya kör renk {a} → {b} — rdl* rolü kullan")
     GOC_KLASOR = ("View/Main", "Components/Common", "NewComponents/Common", "Components/MainTab",
-                  "NewComponents/Activity", "NewComponents/Terminal", "Components/CryptoMarket")
+                  "NewComponents/Activity", "NewComponents/Terminal", "Components/CryptoMarket",
+                  "Components/Auth", "View/Auth", "Components/Settings", "NewComponents/Settings",
+                  "Components/Signal", "NewComponents/Sheets")
     GOC_ISTISNA = {"SideMenuView.swift"}  # yalnız Classic çekmecesi (MainTabView); Classic teması hep Pro
     t1_dosya = []
     for k in GOC_KLASOR:
         bulunan = [d for d in (KAYNAK / k).rglob("*.swift") if d.name not in GOC_ISTISNA]
         if not bulunan:
-            print(f"🔴 G4 · VAKUM — {k} boş; T1/T2/T4 göçü ölçülemez.")
+            print(f"🔴 G4 · VAKUM — {k} boş; T1–T4 göçü ölçülemez.")
             return 1
         t1_dosya += bulunan
     t1_rx = re.compile(r"(?<![\w.])(?:Color)?\.(brand|colorTextDark|colorTextMutedDark2?|colorBackgroundDark|"
@@ -134,7 +138,7 @@ def main() -> int:
                 continue
             m = t1_rx.search(satir)
             if m:
-                hata.append(f"G5 {d.relative_to(KOK)}:{no} `.{m.group(1)}` — T1/T2/T4'te rol kullan (rdl* / rdl*CH)")
+                hata.append(f"G5 {d.relative_to(KOK)}:{no} `.{m.group(1)}` — T1–T4'te rol kullan (rdl* / rdl*CH)")
     if hata:
         for h in hata:
             print(f"  🔴 {h}")
@@ -142,7 +146,7 @@ def main() -> int:
         return 1
     dus = sum(1 for f, n in taban.items() if guncel.get(f, 0) < n)
     print(f"✅ TEMA GÖÇÜ TUTUYOR — varsayılan Default · itilen ekran zemini var · temaya kör "
-          f"{sum(guncel.values())} satır / {len(guncel)} dosya ≤ taban {sum(taban.values())} · T1+T2+T4 asset 0"
+          f"{sum(guncel.values())} satır / {len(guncel)} dosya ≤ taban {sum(taban.values())} · T1–T4 asset 0"
           + (f" · {dus} dosyada düştü (`--yaz` ile kilitle)" if dus else ""))
     return 0
 

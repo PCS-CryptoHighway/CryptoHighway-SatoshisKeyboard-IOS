@@ -707,6 +707,13 @@ extension Color {
     static var rdlCizgiCH: Color {
         TemaYonetici.ortak.etkinTema == .pro ? .colorBorder : rdlCizgi
     }
+    /// Vurgu dolgusunun mürekkebi, CH tonu (X95 T3): giriş CTA'larında
+    /// `rdlVurgu` zeminin üstündeki yazı (`brandTunes950` 002420). Pro'da
+    /// bugünkü asset; öteki temalarda `inkOnAccent` (Simple/Focus'ta vurgu
+    /// 111111, 002420 yazı orada okunmazdı — çift birlikte göçer).
+    static var rdlVurguUstuCH: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .brandTunes950 : inkOnAccent
+    }
 }
 
 

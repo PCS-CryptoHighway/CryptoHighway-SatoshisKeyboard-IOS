@@ -57,7 +57,7 @@ struct MarketingConsentSheet: View {
                 if let hata = vm.errorMessage {
                     Text(hata)
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                 }
 
                 Button {

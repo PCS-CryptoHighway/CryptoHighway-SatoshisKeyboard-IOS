@@ -47,7 +47,7 @@ struct AgeGateField: View {
                 // Nöbet: tools/numbers/yas_kapisi_guard.py.
                 Text(AppLocale.t("auth.fault.ageGate"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorError.opacity(0.8))
+                    .foregroundStyle(Color.rdlZararCH.opacity(0.8))
                     .multilineTextAlignment(.center)
             }
         }

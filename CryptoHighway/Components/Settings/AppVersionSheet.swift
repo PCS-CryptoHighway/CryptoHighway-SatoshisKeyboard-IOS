@@ -22,7 +22,7 @@ struct AppVersionSheet: View {
                         
                         Text(AppLocale.t("settings.appVersion.info"))
                             .font(.inter(normalize(16), weight: .regular))
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                     }
                     
                     Spacer()
@@ -32,13 +32,13 @@ struct AppVersionSheet: View {
                 HStack{
                     Text("Version")
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                     
                     Spacer()
                     
                     Text(appInfoVM.localVersionDisplay)
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                 }
                 .padding(.top, normalizeHeight(32))
                 
@@ -50,13 +50,13 @@ struct AppVersionSheet: View {
                 HStack{
                     Text(AppLocale.t("settings.appVersion.build"))
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                     
                     Spacer()
                     
                     Text(appInfoVM.localBuildNumber)
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                 }
                 .padding(.top, normalizeHeight(32))
                 
@@ -68,13 +68,13 @@ struct AppVersionSheet: View {
                 HStack{
                     Text("Platform")
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                     
                     Spacer()
                     
                     Text(appInfoVM.localPlatformName)
                         .font(.inter(normalize(16), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                 }
                 .padding(.top, normalizeHeight(32))
                 

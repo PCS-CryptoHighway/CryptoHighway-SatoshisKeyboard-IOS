@@ -53,7 +53,7 @@ struct CreateName: View {
                     "",
                     text: $name,
                     prompt: Text(AppLocale.t("auth.name.placeholder")).foregroundStyle(
-                        .colorTextDark.opacity(0.2)
+                        Color.rdlMetin.opacity(0.2)
                     )
                 )
                 .font(.inter(normalize(24), weight: .bold))

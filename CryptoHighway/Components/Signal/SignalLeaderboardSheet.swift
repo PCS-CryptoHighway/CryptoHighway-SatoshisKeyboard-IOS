@@ -13,7 +13,7 @@ struct SignalLeaderboardSheet: View {
     // Ryu Etkisi — tahtada YALNIZ 'sen' kuşandığın doktrinin renginde yanar
     // ('bu benim, bu benim doktrinim'); diğer oyuncular nötr .brand kalır.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
-    private var selfAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brand }
+    private var selfAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.rdlVurgu }
 
     @State private var selectedTab: LeaderboardTab = .streak
 
@@ -85,7 +85,7 @@ struct SignalLeaderboardSheet: View {
                         .padding(.vertical, normalizeHeight(8))
                         .background(
                             selectedTab == tab
-                                ? Capsule().fill(.colorTextDark.opacity(0.1))
+                                ? Capsule().fill(Color.rdlMetin.opacity(0.1))
                                 : Capsule().fill(.clear)
                         )
                         .skTekSatir()
@@ -187,7 +187,7 @@ struct SignalLeaderboardSheet: View {
                 .font(.inter(normalize(entry.value > 0 ? 15 : 11), weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(isCurrentUser ? selfAccent : .brand)
+                .foregroundStyle(isCurrentUser ? selfAccent : Color.rdlVurgu)
                 .contentTransition(.numericText())
         }
         .padding(.vertical, normalizeHeight(12))

@@ -122,7 +122,7 @@ struct UpdatePasswordView: View {
                         HStack {
                             Text(AppLocale.t("auth.password.mismatch"))
                                 .font(.inter(normalize(12), weight: .regular))
-                                .foregroundStyle(.colorError)
+                                .foregroundStyle(Color.rdlZararCH)
                             Spacer()
                         }
                         .padding(.top, normalizeHeight(8))
@@ -175,7 +175,7 @@ struct UpdatePasswordView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(16))
-                                .stroke(.colorTextDark.opacity(0.02), lineWidth: 2)
+                                .stroke(Color.rdlMetin.opacity(0.02), lineWidth: 2)
                                 .foregroundStyle(.clear)
                         )
                         .padding(.top, normalizeHeight(16))
@@ -194,7 +194,7 @@ struct UpdatePasswordView: View {
                     CustomButton(
                         title: AppLocale.t("settings.password.title"),
                         bgColor: isButtonDisabled
-                        ? .brand.opacity(0.1)
+                        ? Color.rdlVurgu.opacity(0.1)
                         : .brandTunes500,
                         textColor: isButtonDisabled
                         ? Color.rdlMetin.opacity(0.4)

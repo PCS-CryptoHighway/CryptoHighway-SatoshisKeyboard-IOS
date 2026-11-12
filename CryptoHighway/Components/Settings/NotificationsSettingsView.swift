@@ -246,7 +246,7 @@ extension NotificationsSettingsView {
 
                     Text(AppLocale.t("settings.notif.streakReminderHint"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
                         // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
                         .fixedSize(horizontal: false, vertical: true)
@@ -285,7 +285,7 @@ extension NotificationsSettingsView {
                         }
                     )
                 )
-                .tint(.brand)
+                .tint(Color.rdlVurgu)
             }
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
@@ -304,7 +304,7 @@ extension NotificationsSettingsView {
                     // cümleyi alıntılar (DailyReturnReminderScheduler başlığı).
                     Text(AppLocale.t("settings.notif.dailyReturn.sub"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
                         // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
                         .fixedSize(horizontal: false, vertical: true)
@@ -327,7 +327,7 @@ extension NotificationsSettingsView {
                         }
                     )
                 )
-                .tint(.brand)
+                .tint(Color.rdlVurgu)
             }
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
@@ -355,7 +355,7 @@ extension NotificationsSettingsView {
                 HStack(alignment: .top, spacing: normalizeWidth(8)) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.colorError)
+                        .foregroundStyle(Color.rdlZararCH)
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         Text(AppLocale.t("notif.prefs.loadFailTitle"))
                             .rdlYazi(.kartBasligi)
@@ -363,7 +363,7 @@ extension NotificationsSettingsView {
                             .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: yuklemeHatasi)
                             .rdlYazi(.satirMetni)
-                            .foregroundStyle(.colorTextMutedDark)
+                            .foregroundStyle(Color.rdlSolukAcik)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -407,7 +407,7 @@ extension NotificationsSettingsView {
 
                 Text(AppLocale.t("notifications.primer.body"))
                     .font(.inter(normalize(13), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(Color.rdlSolukAcik)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: normalizeWidth(8)) {
@@ -425,7 +425,7 @@ extension NotificationsSettingsView {
                             .padding(.vertical, normalizeHeight(12))
                             .background(
                                 Capsule().stroke(
-                                    Color.colorTextDark.opacity(0.25),
+                                    Color.rdlMetin.opacity(0.25),
                                     lineWidth: 1)
                             )
                             .skTekSatir()
@@ -472,7 +472,7 @@ extension NotificationsSettingsView {
 
                     Text(AppLocale.t("settings.notif.pushHint"))
                         .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(Color.rdlSolukAcik)
                         // IOS-SIGNAL — hata satırı ekranı uzatınca alt yazı tek satıra
                         // kırpılıyordu (ölçüldü, sim); kısalan konu listesi kayar, metin değil.
                         .fixedSize(horizontal: false, vertical: true)
@@ -488,7 +488,7 @@ extension NotificationsSettingsView {
                         }
                     )
                 )
-                .tint(.brand)
+                .tint(Color.rdlVurgu)
                 // IOS-SIGNAL — taze okuma yokken anahtar yazamaz; basılabilir
                 // bırakmak kaydedilmeyecek bir hâli iddia etmek olurdu. Sebep:
                 // yüklenirken gösterge, okuma düştüyse `loadFailRow`.
@@ -575,7 +575,7 @@ extension NotificationsSettingsView {
             // pasifken soluk (durum bir bakışta okunur).
             Image(systemName: icon)
                 .font(.system(size: normalize(14), weight: .medium))
-                .foregroundStyle(Color.brand.opacity(isOn.wrappedValue ? 1 : 0.4))
+                .foregroundStyle(Color.rdlVurgu.opacity(isOn.wrappedValue ? 1 : 0.4))
                 .frame(width: normalize(24))
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(14), weight: .semibold))
@@ -583,7 +583,7 @@ extension NotificationsSettingsView {
             Spacer()
             Toggle("", isOn: isOn)
                 .labelsHidden()
-                .tint(.brand)
+                .tint(Color.rdlVurgu)
         }
         .padding(.top, normalizeHeight(16))
     }
@@ -591,7 +591,7 @@ extension NotificationsSettingsView {
     private var divider: some View {
         Rectangle()
             .frame(height: 0.5)
-            .foregroundStyle(.colorTextMutedDark)
+            .foregroundStyle(Color.rdlSolukAcik)
             .padding(.top, normalizeHeight(16))
     }
 }

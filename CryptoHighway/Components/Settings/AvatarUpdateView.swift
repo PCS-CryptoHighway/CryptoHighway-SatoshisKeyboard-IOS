@@ -122,8 +122,8 @@ struct AvatarUpdateView: View {
                     }
                     CustomButton(
                         title: AppLocale.t("etiket.update"),
-                        bgColor: .colorPrimary1,
-                        textColor: .colorBackgroundDark
+                        bgColor: Color.rdlKazancCH,
+                        textColor: Color.rdlZemin
                     ) {
                         // MARK: Update Avatar
                         // İstek uçuştayken ikinci istek yok (StartView deseni).

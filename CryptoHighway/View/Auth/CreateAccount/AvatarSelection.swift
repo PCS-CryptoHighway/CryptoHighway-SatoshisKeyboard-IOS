@@ -175,8 +175,8 @@ struct AvatarSelection: View {
                         // görünümü CustomButton kanonu çizer (renk/opaklık icat edilmez).
                         CustomButton(
                             title: AppLocale.t(selectedAvatarUrl.isEmpty ? "auth.chooseAvatar.pick" : "auth.chooseAvatar"),
-                            bgColor: .brand,
-                            textColor: .brandTunes950
+                            bgColor: Color.rdlVurgu,
+                            textColor: Color.rdlVurguUstuCH
                         ) {
                             guard !selectedAvatarUrl.isEmpty else { return }
                             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)

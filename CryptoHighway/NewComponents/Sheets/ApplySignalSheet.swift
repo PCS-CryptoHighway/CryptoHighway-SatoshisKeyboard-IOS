@@ -65,7 +65,7 @@ struct ApplySignalSheet: View {
                 Spacer()
                 Text(verbatim: SKSayi.bps(Double(Int(totalAllocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 100% · TR %100
                     .font(.inter(normalize(16), weight: .black))
-                    .foregroundStyle(isValid ? .brand : .colorError)
+                    .foregroundStyle(isValid ? Color.rdlVurgu : Color.rdlZararCH)
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(20))
@@ -104,14 +104,14 @@ struct ApplySignalSheet: View {
                         Text(String(format: "%.2f", value))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(
-                                value > 0 ? .brand : value < 0 ? Color.brandRed : Color.rdlMetin
+                                value > 0 ? Color.rdlVurgu : value < 0 ? Color.brandRed : Color.rdlMetin
                             )
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(.colorTextDark.opacity(0.05))
+                            .fill(Color.rdlMetin.opacity(0.05))
                     )
                 }
             }
@@ -132,14 +132,14 @@ struct ApplySignalSheet: View {
             VStack(spacing: normalizeHeight(8)) {
                 if signalVM.isExecuteLoading {
                     ProgressView()
-                        .tint(.brand)
+                        .tint(Color.rdlVurgu)
                         .scaleEffect(1.2)
                         .padding(.vertical, normalizeHeight(12))
                 } else {
                     // Confirm & Execute
                     CustomButton(
                         title: isValid ? AppLocale.t("signal.apply.confirm") : AppLocale.t("signal.apply.mustTotal", SKSayi.bps(10_000, dil: AppLocale.paraDili)),   // TR "Toplam %100 olmalı"
-                        bgColor: .brand,
+                        bgColor: Color.rdlVurgu,
                         textColor: .rdlVurguUstu,   // M1-E K7: vurgu dolgusunun mürekkebi
                         cornerRadius: 12
                     ) {
@@ -218,7 +218,7 @@ private struct AssetAllocationRow: View {
                 // Percentage display
                 Text(verbatim: SKSayi.bps(Double(Int(allocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))
                     .font(.inter(normalize(16), weight: .black))
-                    .foregroundStyle(.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .frame(width: normalizeWidth(50), alignment: .trailing)
             }
 
@@ -228,7 +228,7 @@ private struct AssetAllocationRow: View {
                 in: 0...100,
                 step: 1
             )
-            .tint(.brand)
+            .tint(Color.rdlVurgu)
 
             // Default indicator
             if Int(allocation) != Int(defaultPercentage) {
@@ -243,7 +243,7 @@ private struct AssetAllocationRow: View {
                     } label: {
                         Text(AppLocale.t("Reset"))
                             .font(.inter(normalize(10), weight: .bold))
-                            .foregroundStyle(.brand.opacity(0.6))
+                            .foregroundStyle(Color.rdlVurgu.opacity(0.6))
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
@@ -252,10 +252,10 @@ private struct AssetAllocationRow: View {
         .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(.colorTextDark.opacity(0.04))
+                .fill(Color.rdlMetin.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(.colorTextDark.opacity(0.08), lineWidth: 1)
+                        .stroke(Color.rdlMetin.opacity(0.08), lineWidth: 1)
                 )
         )
     }
@@ -274,7 +274,7 @@ private struct CoinIcon: View {
             image.resizable().scaledToFit()
         } placeholder: {
             Circle()
-                .fill(.colorTextDark.opacity(0.1))
+                .fill(Color.rdlMetin.opacity(0.1))
                 .overlay(
                     Text(String(symbol.prefix(1)).buyukHarf(.kod))
                         .font(.inter(normalize(size * 0.5), weight: .bold))

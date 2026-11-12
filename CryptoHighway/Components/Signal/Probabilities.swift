@@ -75,7 +75,7 @@ struct Probabilities: View {
                             let h = geo.size.height
                             let clamped = max(-1.0, min(1.0, mtpi))
                             let fillH = max(CGFloat(abs(clamped)) * (h / 2), 0)
-                            let fillColor: Color = clamped >= 0 ? .colorPrimary1 : .colorError
+                            let fillColor: Color = clamped >= 0 ? Color.rdlKazancCH : Color.rdlZararCH
                             let yOffset: CGFloat = clamped >= 0 ? (h / 2 - fillH) : (h / 2)
 
                             ZStack(alignment: .top) {
@@ -94,7 +94,7 @@ struct Probabilities: View {
                                 //   bir değer "sürüklenme" değildir; küçük
                                 //   kaplar küçük yarıçap ister.
                                 RoundedRectangle(cornerRadius: normalize(6))
-                                    .fill(.colorTextDark.opacity(0.05))
+                                    .fill(Color.rdlMetin.opacity(0.05))
                                 RoundedRectangle(cornerRadius: normalize(6))
                                     .fill(fillColor)
                                     .frame(height: fillH)
@@ -150,9 +150,9 @@ struct Probabilities: View {
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 mtpi > 0
-                                    ? .colorPrimary1
+                                    ? Color.rdlKazancCH
                                     : mtpi < 0
-                                        ? .colorError
+                                        ? Color.rdlZararCH
                                         : Color.rdlSoluk
                             )
                             .contentTransition(.numericText())
@@ -202,9 +202,9 @@ struct Probabilities: View {
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 ltpi > 0
-                                    ? .colorPrimary1
+                                    ? Color.rdlKazancCH
                                     : ltpi < 0
-                                        ? .colorError
+                                        ? Color.rdlZararCH
                                         : Color.rdlSoluk
                             )
                             .contentTransition(.numericText())

@@ -12,7 +12,7 @@ struct BarbellToggleCard: View {
     @State private var isUpdating: Bool = false
     @State private var feedbackText: String? = nil
     @State private var feedbackIcon: String = "checkmark.circle.fill"
-    @State private var feedbackColor: Color = .brand
+    @State private var feedbackColor: Color = Color.rdlVurgu
     @State private var showFeedback: Bool = false
 
     // 🔴 ÇİFT KAYNAK (2026-10-08, kabul turu iOS sk 59799879): aynı hesapta

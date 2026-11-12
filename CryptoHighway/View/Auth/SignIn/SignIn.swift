@@ -280,7 +280,7 @@ extension SignIn {
                 title: signInVM.signIn,
                 bgColor: isFormValid
                     ? .brandTunes500
-                    : .brand.opacity(0.1),
+                    : Color.rdlVurgu.opacity(0.1),
                 textColor: isFormValid
                 ? .brandTunes950 : Color.rdlMetin.opacity(0.4)
             ) {
