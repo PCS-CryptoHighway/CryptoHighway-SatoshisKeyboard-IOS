@@ -1,3 +1,16 @@
+## 2026-11-12 · iOS X95-T3 — açık tema göçü T3 (Auth · Settings · Signal · Sheets) · dal `sk-t3` (sk c4ad5a38; kareler 8b108eae tabanında) · orkestra ba8dd763 · **push yok**
+
+- **Göç:** `Components/Auth`, `View/Auth`, `Components/Settings`, `NewComponents/Settings`, `Components/Signal`, `NewComponents/Sheets` içinde 32 dosyada 108 satır T1/T2/T4 eşlemesiyle role döndü (CH asset'leri + 5 beyaz ton katmanı).
+- **Yeni rol `rdlVurguUstuCH`:** Pro `brandTunes950` (002420), öteki temalar `inkOnAccent`. Auth'taki 5 `.brand` zeminli CTA'nın yazısı; zemin `rdlVurgu`ya göçünce yazı da göçmeli (Simple'da 002420 yazı 111111 zeminde okunmazdı).
+- **Dokunulmayan (bilerek):** `brandTunes500/950` zeminli 12 giriş CTA'sı, `BrandGateMark` marka işareti, `OnegetsuOverlay` sahnesi (PERDE), LFAButton kombo beyazları ve cam parıltıları, `SignInWithButton` Apple siyahı, `colorBlack`/`.black`, `.cyan` sistem rengi, kimlik renkleri. `NotificationsSettingsView` 107 (`rdlCukur`) ve 398 (`rdlOrtu`) X127'nin.
+- **Nöbet:** `tema_gocu` G5 T3 klasörlerini kapsıyor; mutasyon 24/24 (M22–M24 T3). Temaya kör mandal 1.132 → 1.017; `kap_zemini` 134 → 131; `kokler.tsv` yeniden üretildi.
+- **Kare** (`../T3-kare/once|sonra`, 26 ekran × Pro/Default/Simple/Focus, EN, 402; önce = 8b108eae, sonra = bu dal; farklar `fark.tsv`, çiftler `cift/`):
+  - **Pro:** art arda yeniden çekimde (`pro2`, `pro3`) 8 yol ekranının 7'si **0,00** fark; Privacy Policy'de yalnız canlı üst bar yüklemesi + «open on another device» bandı.
+  - **Simple/Focus:** Grafik ayarları (ikon + seçili çip paletin vurgusu, seçilmemiş çip ve sıra noktaları artık görünür), bildirim ayarları (anahtarlar paletin vurgusu; BEBEBE açıklama yazısı okunur), şifre güncelleme (kart çerçevesi görünür).
+  - **Giriş zinciri** (13 `-authProbe` ekranı + XCUITest turu: eşik → Sign in → form → e-posta odak → şifre odak → Forgot password; 4 tema × önce/sonra 8/8 geçti): dört temada da fark ≤ %0,5 (halka animasyonu). Sebep ölçüldü: `etkinTema` kapsam Classic iken hep Pro; giriş SK kabuğundan önce açıldığı için orada açık tema bugün görünmüyor. Kod Pro'da birebir, açık temaya hazır.
+  - Canlı veri farkları: «open on another device» bandı, Signal «UNKNOWN resource not found» (yerel API), accountInfo «Name Colour» satırı.
+- **Kanıt:** Debug **TEST BUILD SUCCEEDED** (önce 8b108eae + sonra) · `SK_SUNUCU_WORKTREE=Server` **✅ 559 NÖBET, KIRMIZI YOK** · ad taraması 0.
+
 ## 2026-11-12 · iOS X127-4 — gölge rolü `rdlGolge(α)` + `golgeOrani` · örtü paneli `rdlOrtuPaneli` · bitiş sineması örtüde (X95 siyah rol notu, dilim 4/5) · dal `sk-x127-4` (sk 8b108eae) · orkestra ba8dd763 · blok 561 · **push yok**
 
 - Token `Color.rdlGolge(α)`: Pro `colorBlack.opacity(α)` (bugünkü piksel) · öteki temalar α × palet `golgeOrani` (koyu 7 tema 1 = bugünkü; Simple/Focus 0,27 = M0 `.tabbar` gölgesi .12 / .45). Notun 30 gölge satırından 29'u rolde (gölge 13 · vinyet 13 · kabartma kenarı 3; kanonik `cardStyle` kenarı dahil). Odak odası vinyetinin açık dalı bugünkü α'yı korur (`rdlGolge(acik ? 0.22 : 0.42)` → açıkta 0,059).
