@@ -183,6 +183,14 @@ extension Color {
     static var rdlVurguUstuMetin: Color {
         TemaYonetici.ortak.etkinTema == .pro ? .colorBlack : inkOnAccent
     }
+    /// ÖRTÜ — X127-2 (`X95-SIYAH-ROL-NOTU`, dilim 2/5): sayfa, çekmece ya da modalın ARKASINI örten renk. α çağrı yerinde
+    /// kalır (`Color.rdlOrtu.opacity(0.4)`). Pro: varlık kataloğunun `colorBlack`'i — bugünkü piksel (`kartZemini` emsali).
+    /// Öteki temalar palet `ortu`: koyularda 000000 (bugünkü), Simple/Focus'ta FFFFFF (M0 `.sheet`/`.drawer` açıkta
+    /// `rgba(255,255,255,.72)`). Siyah örtü beyaz sayfayı gri perdeye çeviriyordu (çekmece #A9A9A9 · ⓘ #A0A0A0).
+    /// ⚠ PERDE (tam ekran tören, α ≥ 0,85 ya da opak) bu rol DEĞİLDİR, siyah kalır (`ortu_rol_guard`).
+    static var rdlOrtu: Color {
+        TemaYonetici.ortak.etkinTema == .pro ? .colorBlack : Color(hex: TemaYonetici.palet.ortu)
+    }
     /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
     /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —

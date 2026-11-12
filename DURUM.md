@@ -1,3 +1,11 @@
+## 2026-11-12 · iOS X127-2 — örtü rolü `rdlOrtu` (X95 siyah rol notu, dilim 2/5) · dal `sk-x127-2` (sk 88b2f884) · orkestra ba8dd763 · blok 561 · **push yok**
+
+- Token `Color.rdlOrtu`: Pro `colorBlack` (varlık, bugünkü piksel; `kartZemini` emsali) · öteki temalar palet `ortu`. α çağrı yerinde kalır. `SKPalet`'e yalnız bu dilimin alanı eklendi: `ortu` (koyu 7 tema `000000` · Simple/Focus `FFFFFF`, M0 `.sheet`/`.drawer` açıkta `rgba(255,255,255,.72)`). `golgeOrani` / `kazima` kendi dilimlerinde gelir.
+- Notun Ek'indeki 19 örtü satırı göçtü (çekmece · ⓘ · yeni kabuk kartı · Bildirimler izin primer'ı · yan menü · tören/ödül/forge/kimlik katmanları · Pulse perdesi · Train kalıp kilidi). Perde (7) siyah kaldı.
+- T3 çakışması (562): yalnız `Components/Settings/NotificationsSettingsView.swift:398` tek satır; orkestraya yazıldı.
+- Kare (`X127-2-kare/`, 4 tema × çekmece · ⓘ · yeni kabuk kartı, önce/sonra): Pro çekmece ve kart **0 piksel fark** (saat çubuğu hariç). Pro ⓘ'de fark yalnız Dōjō animasyonu kutusunda; aynı önce build'i iki kez koşunca aynı kutuda 18.469 piksel (gürültü, `once2/`). Default: çekmece/kart 0; ⓘ ve çekmece farkı «open on another device» şeridinden (içerik kaydı, örtü değil). Simple/Focus: çekmece örtülü alan `#999999` → `#FFFFFF`, ⓘ üstü `#959595` → `#FBFBFB`, kart arkası `#737373` → `#FDFDFD` — gri film kapandı.
+- Nöbet `ortu_rol_guard` 5 yasa (O4 çivi: `palet.ortu` yalnız `rdlOrtu` tanımında) + `ortu_rol_mutasyon` 10 + 3 kontrol 13/13. NOBET_TABANI 557 → 558. `tema_gocu --yaz` 1211 → 1192 (yalnız bu dilimin 19 satırı).
+- Ölçülemedi: tören katmanları (ödül, forge, kimlik, satın alma), Bildirimler primer'ı, Classic yan menü, Train kalıp kilidi — tetiklenmedi, kod okuması + nöbet. V · Highway · Phosphor · Dōjō · Ledger kareye alınmadı (değer bugünküyle aynı `000000`).
 ## 2026-11-11 · iOS X95-T2 — açık tema göçü T2 (Activity · Terminal · CryptoMarket) · dal `sk-t2` (sk 12a237e0) · orkestra ba8dd763 · **push yok**
 
 - **Göç:** `NewComponents/Activity`, `NewComponents/Terminal`, `Components/CryptoMarket` içinde 33 dosyada 117 yer role döndü (110 CH asset + 6 beyaz ton katmanı + 1). T1/T4 eşlemesi kullanıldı, yeni rol yok, `Color.swift` dokunulmadı.

@@ -130,7 +130,7 @@ struct AwakeningOverlay: View {
             ZStack {
                 // K16-a: "ben sadece siyah zeminden bahsetmiştim" — perde düz
                 // siyah; beğenilen HARF-HARF yakma DOKUNULMAZ (v2 iskeleti).
-                Color.black.opacity(curtain).ignoresSafeArea()
+                Color.rdlOrtu.opacity(curtain).ignoresSafeArea()
 
                 // Yakma dili (K15-a onarımı): yanan uç BEYAZ AKKOR, yerleşen
                 // Matrix yeşili; sönük harf görünmez.

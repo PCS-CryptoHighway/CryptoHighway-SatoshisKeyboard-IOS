@@ -384,7 +384,7 @@ struct SKKalipBolge: SKKalipGorunumu {
     /// Pilot `.tel .perde` + `gOrtuT` (P04-T013:528-531): yarı saydam örtü + tek satır.
     private var kilitOrtusu: some View {
         ZStack {
-            Color.black.opacity(0.5)
+            Color.rdlOrtu.opacity(0.5)
             Text(verbatim: Self.kilitMetni)
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)

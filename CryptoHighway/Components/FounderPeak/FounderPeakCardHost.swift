@@ -26,7 +26,7 @@ struct FounderPeakCardHost: View {
         ZStack(alignment: .bottom) {
             if peakVM.isPresented {
                 // Backdrop — tap ile kapanır.
-                Color.black.opacity(0.45)
+                Color.rdlOrtu.opacity(0.45)
                     .ignoresSafeArea()
                     // his:[YOK] — arka plana dokunup kapatma — kolay çıkış.
                     .onTapGesture { peakVM.dismiss(reason: "backdrop") }

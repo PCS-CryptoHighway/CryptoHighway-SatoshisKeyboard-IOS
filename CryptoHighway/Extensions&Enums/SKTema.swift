@@ -149,6 +149,9 @@ struct SKPalet {
     /// `Color.kartZemini` · 2026-09-15 ölçümü); ötekilerde opak panel.
     let kart: String
     let kartOpaklik: Double
+    /// ÖRTÜ — X127-2: sayfa, çekmece ya da modalın arkasını örten renk; α çağrı yerinde kalır (`Color.rdlOrtu`).
+    /// Koyu temalar 000000 (bugünkü siyah) · açık temalar FFFFFF (M0 `.sheet`/`.drawer` açıkta `rgba(255,255,255,.72)`).
+    let ortu: String
     let girdi: String
     /// Çizgi rengi + opaklığı — rgba, tek hex yetmiyor.
     let cizgi: String
@@ -239,7 +242,7 @@ enum SKTema: String, CaseIterable, Identifiable {
         switch self {
         // ── Default · cryptohighway.app (site.shell.ts :root + M0 :root) ──
         case .varsayilan:
-            return SKPalet(zemin: "031822", kart: "0A2230", kartOpaklik: 1,
+            return SKPalet(zemin: "031822", kart: "0A2230", kartOpaklik: 1, ortu: "000000",
                            girdi: "062330", cizgi: "2DD4A8", cizgiOpaklik: 0.25,
                            metin: "DBE7EE", soluk: "7D95A3", vurgu: "2DD4A8",
                            // h.47 açık: M0 tablosunun kuralı "gain yoksa vurgu".
@@ -249,7 +252,7 @@ enum SKTema: String, CaseIterable, Identifiable {
         // ── Simple (KARAR v7: kazanç mint #0f9d6e; h.48 kapandı) ──────────
         //   K32 (orkestra 2026-11-06): zarar #D6453D → #C23A33 (AA: beyaz 5,32 · kart 4,84); M0 `--loss` aynı (kayit/k32).
         case .simple:
-            return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1,
+            return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1, ortu: "FFFFFF",
                            girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,
                            metin: "111111", soluk: "707070", vurgu: "111111",
                            kazanc: "0F9D6E", veri: "0F9D6E", zarar: "C23A33",
@@ -259,7 +262,7 @@ enum SKTema: String, CaseIterable, Identifiable {
         //   K32: zarar #8D8D8D → #5A5A5A (AA: beyaz 6,90 · kart 6,27; soluk #707070'ten koyu — açık tuş kapalıdan
         //   soluk görünemez, rol kuralı); M0 `--loss` aynı (kayit/k32).
         case .focus:
-            return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1,
+            return SKPalet(zemin: "FFFFFF", kart: "F4F4F5", kartOpaklik: 1, ortu: "FFFFFF",
                            girdi: "EBEBED", cizgi: "000000", cizgiOpaklik: 0.14,
                            metin: "111111", soluk: "707070", vurgu: "111111",
                            kazanc: "2B2B2B", veri: "2B2B2B", zarar: "5A5A5A",
@@ -282,7 +285,7 @@ enum SKTema: String, CaseIterable, Identifiable {
         //   menekşe   brandPurple          #8B5CF6
         //   vurgu üstü inkOnAccent         #020E14
         case .pro:
-            return SKPalet(zemin: "121212", kart: "000000", kartOpaklik: 0.2,
+            return SKPalet(zemin: "121212", kart: "000000", kartOpaklik: 0.2, ortu: "000000",
                            girdi: "2E2E2E", cizgi: "2DD4A8", cizgiOpaklik: 0.18,
                            metin: "FFFFFF", soluk: "94A3B8", vurgu: "2DD4A8",
                            kazanc: "10B981", veri: "53EAFD", zarar: "EF4444",
@@ -290,7 +293,7 @@ enum SKTema: String, CaseIterable, Identifiable {
                            vurguUstu: "020E14")
         // ── V · local SK (forge) ──────────────────────────────────────────
         case .v:
-            return SKPalet(zemin: "0A0806", kart: "120E09", kartOpaklik: 1,
+            return SKPalet(zemin: "0A0806", kart: "120E09", kartOpaklik: 1, ortu: "000000",
                            girdi: "0F0B07", cizgi: "FFB000", cizgiOpaklik: 0.14,
                            metin: "FFB000", soluk: "B57A00", vurgu: "FFB000",
                            kazanc: "FFB000", veri: "8CC6D9", zarar: "FF5A1F",
@@ -298,7 +301,7 @@ enum SKTema: String, CaseIterable, Identifiable {
                            vurguUstu: "1A1200")
         // ── Highway ───────────────────────────────────────────────────────
         case .highway:
-            return SKPalet(zemin: "02121A", kart: "062230", kartOpaklik: 1,
+            return SKPalet(zemin: "02121A", kart: "062230", kartOpaklik: 1, ortu: "000000",
                            girdi: "041A25", cizgi: "FFC24B", cizgiOpaklik: 0.22,
                            metin: "E6F1F5", soluk: "7FA0AD", vurgu: "2DD4A8",
                            kazanc: "2DD4A8", veri: "53EAFD", zarar: "FF7A6B",
@@ -306,7 +309,7 @@ enum SKTema: String, CaseIterable, Identifiable {
                            vurguUstu: "03231A")
         // ── Phosphor (CRT) ────────────────────────────────────────────────
         case .phosphor:
-            return SKPalet(zemin: "020A05", kart: "06140B", kartOpaklik: 1,
+            return SKPalet(zemin: "020A05", kart: "06140B", kartOpaklik: 1, ortu: "000000",
                            girdi: "04100A", cizgi: "33FF66", cizgiOpaklik: 0.25,
                            metin: "D9FFE0", soluk: "5F9E70", vurgu: "33FF66",
                            kazanc: "33FF66", veri: "7DFFD0", zarar: "FF6B4A",
@@ -314,7 +317,7 @@ enum SKTema: String, CaseIterable, Identifiable {
                            vurguUstu: "02150A")
         // ── Dōjō ──────────────────────────────────────────────────────────
         case .dojo:
-            return SKPalet(zemin: "070B1A", kart: "0F1530", kartOpaklik: 1,
+            return SKPalet(zemin: "070B1A", kart: "0F1530", kartOpaklik: 1, ortu: "000000",
                            girdi: "0B1026", cizgi: "DAB2FF", cizgiOpaklik: 0.22,
                            metin: "E8ECFF", soluk: "8B93B8", vurgu: "53EAFD",
                            kazanc: "53EAFD", veri: "DAB2FF", zarar: "FF5D8F",
@@ -322,7 +325,7 @@ enum SKTema: String, CaseIterable, Identifiable {
                            vurguUstu: "06131A")
         // ── Ledger ────────────────────────────────────────────────────────
         case .ledger:
-            return SKPalet(zemin: "0B0B0D", kart: "141417", kartOpaklik: 1,
+            return SKPalet(zemin: "0B0B0D", kart: "141417", kartOpaklik: 1, ortu: "000000",
                            girdi: "0F0F12", cizgi: "FFC24B", cizgiOpaklik: 0.25,
                            metin: "EFE9DC", soluk: "8C877A", vurgu: "FFC24B",
                            kazanc: "FFC24B", veri: "9AD1FF", zarar: "FF6B6B",

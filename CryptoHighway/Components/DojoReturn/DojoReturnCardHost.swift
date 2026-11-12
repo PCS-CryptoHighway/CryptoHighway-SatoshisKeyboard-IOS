@@ -95,7 +95,7 @@ struct DojoReturnCardHost: View {
         ZStack(alignment: .bottom) {
             if isPresented {
                 // Backdrop — tap ile kapanır (dark pattern yok).
-                Color.black.opacity(0.45)
+                Color.rdlOrtu.opacity(0.45)
                     .ignoresSafeArea()
                     // his:[YOK] — arka plana dokunup kapatma — kolay çıkış, dark pattern yok; ek his çıkışı bir olaya çevirir.
                     .onTapGesture { dismiss(reason: "backdrop") }

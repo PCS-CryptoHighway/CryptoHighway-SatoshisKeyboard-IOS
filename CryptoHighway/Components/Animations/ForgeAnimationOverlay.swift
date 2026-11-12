@@ -51,7 +51,7 @@ struct ForgeAnimationOverlay: View {
     var body: some View {
         ZStack {
             // Dark overlay
-            Color.black.opacity(overlayOpacity)
+            Color.rdlOrtu.opacity(overlayOpacity)
                 .ignoresSafeArea()
 
             if result.success {

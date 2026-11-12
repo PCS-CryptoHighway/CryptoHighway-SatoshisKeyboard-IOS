@@ -45,7 +45,7 @@ struct DoctrineInvestitureHost: View {
         ZStack {
             if isPresented, let set {
                 // Kenarlardan içe doktrin rengi flood'u + koyu perde.
-                Color.black.opacity(0.55)
+                Color.rdlOrtu.opacity(0.55)
                     .ignoresSafeArea()
                     .onTapGesture { dismiss() }
 

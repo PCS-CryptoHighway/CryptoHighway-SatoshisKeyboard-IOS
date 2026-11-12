@@ -395,7 +395,7 @@ extension NotificationsSettingsView {
     /// CTA `brandCyan`dir, `brandGold` DEĞİL: altın yalnız KAZANILANA aittir.
     private var permissionPrimerOverlay: some View {
         ZStack {
-            Color.colorBlack.opacity(0.55)
+            Color.rdlOrtu.opacity(0.55)
                 .ignoresSafeArea()
                 // his:[YOK]
             .onTapGesture { dismissPermissionPrimer() }

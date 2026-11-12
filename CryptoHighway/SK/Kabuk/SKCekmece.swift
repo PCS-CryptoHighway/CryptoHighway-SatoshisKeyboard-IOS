@@ -43,7 +43,7 @@ struct SKCekmece: View {
                 //   ekranın tamamını bir düğme sanardı (`tap_jesti_guard`ın
                 //   kendi sınıflaması: "ARKA PLAN / KLAVYE"). Emsal
                 //   `SideMenuView:108`, aynı yüzey aynı biçimde.
-                Color.black.opacity(0.4)
+                Color.rdlOrtu.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
                     // his:[YOK] — çekmecenin arka planına dokunup kapatma;

@@ -187,7 +187,7 @@ struct IdentityClaimSheet: View {
     /// Mühür kartı — tek-atış, `repeatForever` YOK, 1,8 sn sonra kendi iner.
     private func sealedSeal(_ name: String) -> some View {
         ZStack {
-            Color.colorBlack.opacity(0.72).ignoresSafeArea()
+            Color.rdlOrtu.opacity(0.72).ignoresSafeArea()
             VStack(spacing: normalizeHeight(8)) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: normalize(40), weight: .bold))

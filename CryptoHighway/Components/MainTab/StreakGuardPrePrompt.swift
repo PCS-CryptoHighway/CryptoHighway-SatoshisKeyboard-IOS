@@ -96,7 +96,7 @@ struct StreakGuardBridge: ViewModifier {
 
     private var card: some View {
         ZStack {
-            Color.black.opacity(0.55).ignoresSafeArea()
+            Color.rdlOrtu.opacity(0.55).ignoresSafeArea()
 
             VStack(spacing: normalizeHeight(8)) {
                 Image(systemName: "bell.badge")

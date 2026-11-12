@@ -296,7 +296,7 @@ private struct AchievementCelebrationOverlay: View {
             // allowsHitTesting(false) overlay subtree'sini tamamen pass-through
             // yapıyordu → CONTINUE butonu da basılamıyordu. Şimdi backdrop +
             // badge alanı + CONTINUE button hep tap-to-dismiss yolu.
-            Color.black.opacity(0.55)
+            Color.rdlOrtu.opacity(0.55)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 // his:[YOK] — kutlama arka planına dokunup kapatma; kutlamanın kendi ışığı/sesi zaten geri bildirim, üstüne his eklemek töreni bir tuşa çevirir.

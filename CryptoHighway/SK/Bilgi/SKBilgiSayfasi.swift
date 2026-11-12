@@ -61,7 +61,7 @@ struct SKBilgiSayfasi: View {
                 //   girmesin (o nöbetin kendi penceresi `KOD[i-6:i+4]`).
                 //   Bedava olmayan bir muafiyeti, bedava olanı dururken
                 //   almak mandalı boşa harcamaktı.
-                Color.black.opacity(0.4)
+                Color.rdlOrtu.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
                     // his:[YOK] — arka plan kapanışı sessizdir (yukarıdaki gerekçe).

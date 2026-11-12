@@ -39,7 +39,7 @@ struct SKYeniKabukKarti: View {
             //   dokunuşu YUTAR ki altındaki kabuk kart açıkken kullanılmasın.
             //   VoiceOver ekranın tamamını bir düğme sanmaz (emsal
             //   `SKCekmece` ve `SideMenuView:108`, aynı sınıflama).
-            Color.black.opacity(0.55)
+            Color.rdlOrtu.opacity(0.55)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .accessibilityHidden(true)

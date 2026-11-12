@@ -103,7 +103,7 @@ struct SideMenuView: View {
         ZStack(alignment: .leading){
             // Background Dimming
             if isShowing {
-                Color.black.opacity(0.4)
+                Color.rdlOrtu.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
                     // his:[YOK] — menü arka planına dokunup kapatma; kayma animasyonu geri bildirimdir.

@@ -378,7 +378,7 @@ struct SKKalipKabulRet: SKKalipGorunumu {
     /// Pilot `gOrtu` + `gOrtuT` (:108-109 · :542-544): yarı saydam örtü + tek satır.
     private var kilitOrtusu: some View {
         ZStack {
-            Color.black.opacity(0.5)
+            Color.rdlOrtu.opacity(0.5)
             Text(verbatim: Self.kilitMetni)
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)

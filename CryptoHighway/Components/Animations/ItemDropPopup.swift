@@ -113,7 +113,7 @@ struct ItemDropPopup: View {
             // cancel + dismiss. Tıklanmazsa kendi tier-based auto-dismiss
             // süresince kalır (2.2-5.5s). Basic toast backdrop kullanmaz.
             if dropType != .basic {
-                Color.black.opacity(overlayOpacity)
+                Color.rdlOrtu.opacity(overlayOpacity)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
                     // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.

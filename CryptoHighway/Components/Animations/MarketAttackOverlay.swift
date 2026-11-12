@@ -50,7 +50,7 @@ struct MarketAttackOverlay: View {
         ZStack {
             // 1. Arka Plan (Karanlık)
             // Hit Testing false olduğu için buraya dokunulsa bile arkaya geçer
-            Color.black.opacity(flashOpacity * 0.65)
+            Color.rdlOrtu.opacity(flashOpacity * 0.65)
                 .edgesIgnoringSafeArea(.all)
             
             // 2. Shake Container

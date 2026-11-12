@@ -157,7 +157,7 @@ private struct PurchaseAscensionOverlay: View {
             let w = geo.size.width, h = geo.size.height
             ZStack {
                 // 1) Dünya kararır — sahne törene toplanır.
-                Color.black.opacity(dim * 0.72).ignoresSafeArea()
+                Color.rdlOrtu.opacity(dim * 0.72).ignoresSafeArea()
 
                 // 2) IŞIK SÜTUNU — merkezden tier renginde yükselir (dikey pillar).
                 LinearGradient(
