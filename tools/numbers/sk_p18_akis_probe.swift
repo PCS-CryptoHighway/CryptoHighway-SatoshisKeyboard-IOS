@@ -87,6 +87,24 @@ enum Probe {
         dogrula(SKP18Kapi.seritEkseni(W: W, winMs: win) == W...(W + 840_000), "D2", "seritEkseni: 15 dakikalık eksen")
         dogrula(SKP18Kapi.seritEkseni(W: W, winMs: nil) == nil, "D2", "seritEkseni: WIN_MS yokken nil")
 
+        // 566: açılışta iptal edilen kart isteği OFFLINE değil, ayrı sınıf; geçici sonuç aynı pencerede geri çekilerek yinelenir.
+        dogrula(SKTrainIstem.cikmadi(CancellationError()), "D2", "istem: görev iptali (CancellationError) istemde sayılmalı")
+        dogrula(SKTrainIstem.cikmadi(URLError(.cancelled)), "D2", "istem: URLError.cancelled istemde sayılmalı")
+        dogrula(!SKTrainIstem.cikmadi(URLError(.notConnectedToInternet)), "D2", "istem: bağlantı yok ağ hatasıdır, istemde değil")
+        dogrula(!SKTrainIstem.cikmadi(URLError(.timedOut)), "D2", "istem: zaman aşımı ağ hatasıdır, istemde değil")
+        dogrula(!SKTrainIstem.cikmadi(URLError(.cannotParseResponse)), "D2", "istem: çözülemeyen cevap gizlenmez (istemde değil)")
+        dogrula(!SKTrainIstem.cikmadi(NSError(domain: "x", code: 1)), "D2", "istem: bilinmeyen hata istemde değil")
+        dogrula(SKTrainIstem.oturumYok(NSError(domain: "FirebaseAuthService", code: 401)), "D2", "istem: oturumsuz jeton hesap gerekli sayılmalı")
+        dogrula(!SKTrainIstem.oturumYok(NSError(domain: "FirebaseAuthService", code: 500)), "D2", "istem: jetonun öteki hatası oturumsuzluk değil")
+        dogrula(!SKTrainIstem.oturumYok(URLError(.notConnectedToInternet)), "D2", "istem: jeton yenilemenin ağ hatası oturumsuzluk değil")
+        dogrula(!SKTrainIstem.oturumYok(NSError(domain: "FIRAuthErrorDomain", code: 401)), "D2", "istem: yalnız istemcinin oturumsuz hatası")
+        let G = SKP18Kapi.kartGeriCekilme
+        dogrula(G(true, 1) == 2 && G(true, 2) == 4 && G(true, 3) == 8, "D2", "kartGeriCekilme: geçici sonuçta 2 · 4 · 8 sn")
+        dogrula(G(true, SKP18Kapi.kartDenemeTavani) == nil, "D2", "kartGeriCekilme: tavanda pencere bırakılmalı (sel yok)")
+        dogrula(SKP18Kapi.kartDenemeTavani == 4, "D2", "kartGeriCekilme: pencere başına en çok 4 deneme")
+        dogrula(G(false, 1) == nil, "D2", "kartGeriCekilme: kalıcı sonuç (kabul · 409) yinelenmez")
+        dogrula(G(true, 0) == nil, "D2", "kartGeriCekilme: deneme yapılmadan bekleme yok")
+
         print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
         exit(kirmizi == 0 ? 0 : 1)
     }

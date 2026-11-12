@@ -9,8 +9,11 @@
 //
 //  ═══ KENDİLİĞİNDEN KART (pilot H:558-570 · d1 E2) ═════════════════════════
 //  Oyuncu kart açma tuşuna basmaz: ekran açık, sefer açık, etkin kart yok ve bu pencerenin kartı yokken görünüm seçili
-//  sembole kartı kendisi açar. W'yi sunucu kendi saatinden seçer. Aynı pencere bu ekranda bir kez denenir; 409
-//  `PENCERE_KULLANILDI` · `KART_ACIK` ve ağ hatası yinelenmez (sel yok), kartın altında tek soluk satır (ara hâl 12).
+//  sembole kartı kendisi açar. W'yi sunucu kendi saatinden seçer. Aynı pencerede 409 `PENCERE_KULLANILDI` · `KART_ACIK`
+//  yinelenmez (sel yok), kartın altında tek soluk satır (ara hâl 12). 566: geçici sonuç (ağ · istemde · 429 · eşzamanlı)
+//  aynı pencerede geri çekilerek en çok 4 deneme (`SKP18Kapi.kartGeriCekilme`). Kapı görevin KENDİ anahtarından okunur ve
+//  istek görevden ayrı koşar: açılışta `pencere` 0 → W olurken iptal edilen görev token beklerken düşüyor, istek ağa hiç
+//  çıkmadan OFFLINE yazılıyor ve pencere 15 dk kartsız kalıyordu (564 canlı ölçüm · 566 teşhis günlüğü).
 //
 //  ═══ ARA HÂLLER (plan §3, on üç) ══════════════════════════════════════════
 //  (1) yükleniyor · (2) ÇEVRİMDIŞI · (3) seri yetersiz (nöbet ATR'siz) · (4) nöbet, kart yok · (5) pencere sürüyor ·
@@ -36,8 +39,12 @@ struct SKKalipAkis: SKKalipGorunumu {
     @State private var kararHatasi: SKTrainHatasi?
     /// Kendiliğinden kartın son cevabı (ara hâl 12) — yalnız ret ve ağ satırı.
     @State private var acmaHatasi: SKTrainHatasi?
-    /// Bu ekranda kart açılması denenmiş pencereler (istemcinin bölüştürdüğü başlar).
+    /// Bu ekranda kartı denenmekte ya da denemesi bitmiş pencereler (istemcinin bölüştürdüğü başlar).
     @State private var denenen: Set<Int> = []
+    /// 566: pencere başına yapılmış kart denemesi (geri çekilmenin sayacı).
+    @State private var denemeler: [Int: Int] = [:]
+    /// 566: geri çekilme bitince açma görevini yeniden kurar (anahtarın parçası).
+    @State private var yenidenDeneme = 0
     /// Sunucunun 409 `WINDOW_CLOSED` dediği kartın W'si.
     @State private var kapananW: Int?
     /// Oyuncunun seçtiği sembol; `nil` = ilk sembol.
@@ -82,15 +89,15 @@ struct SKKalipAkis: SKKalipGorunumu {
             SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)
         }
         .task(id: baglam.sefer.id) { await pencereSaati() }
-        .task(id: AcmaAnahtari(sefer: baglam.sefer.id, acik: seferAcik, okumaDustu: baglam.okumaHatasi != nil,
-                               etkinVar: etkin != nil, kartlarW: kartlarW, pencere: pencere, sembol: acmaSembolu)) {
-            await kendiligindenKart()
+        .task(id: acmaAnahtari) { [acmaAnahtari] in
+            await kendiligindenKart(acmaAnahtari)
         }
         .onChange(of: baglam.sefer.id) { _, _ in
             mesgul = false
             kararHatasi = nil
             acmaHatasi = nil
             denenen = []
+            denemeler = [:]
             kapananW = nil
             secili = nil
         }
@@ -168,6 +175,12 @@ struct SKKalipAkis: SKKalipGorunumu {
         let kartlarW: [Int]
         let pencere: Int
         let sembol: String?
+        let yeniden: Int
+    }
+
+    private var acmaAnahtari: AcmaAnahtari {
+        AcmaAnahtari(sefer: baglam.sefer.id, acik: seferAcik, okumaDustu: baglam.okumaHatasi != nil, etkinVar: etkin != nil,
+                     kartlarW: kartlarW, pencere: pencere, sembol: acmaSembolu, yeniden: yenidenDeneme)
     }
 
     /// Pencere dönünce `pencere`yi günceller (bir sonraki pencere başına uyur; en çok 60 sn).
@@ -181,17 +194,27 @@ struct SKKalipAkis: SKKalipGorunumu {
         }
     }
 
-    private func kendiligindenKart() async {
-        guard let sym = acmaSembolu,
-              SKP18Kapi.kartAcilir(seferAcik: seferAcik, okumaDustu: baglam.okumaHatasi != nil, etkinVar: etkin != nil,
-                                    kartlarW: kartlarW, pencere: pencere, denenen: denenen),
+    /// Kapı görevin kurulduğu anahtardan (`a`) okunur, canlı durumdan değil: iptal edilmiş eski görev (ör. `pencere` 0 iken
+    /// kurulan) geç koşup yeni pencereyi denemez. İstek ayrı görevde koşar — anahtar değişip bu görev iptal edilse de istek
+    /// yarıda kesilmez, cevabı yazılır.
+    private func kendiligindenKart(_ a: AcmaAnahtari) async {
+        guard let sym = a.sembol,
+              SKP18Kapi.kartAcilir(seferAcik: a.acik, okumaDustu: a.okumaDustu, etkinVar: a.etkinVar,
+                                    kartlarW: a.kartlarW, pencere: a.pencere, denenen: denenen),
               !mesgul, let govde = SKTrainAkisIstek.kart(sym) else { return }
-        denenen.insert(pencere)
+        let w = a.pencere
+        denenen.insert(w)
         mesgul = true
-        let h = await baglam.turAc(govde)
+        let h = await Task { await baglam.turAc(govde) }.value
         mesgul = false
         acmaHatasi = h
         if h == .seferKapali { baglam.yenidenSor() }
+        let n = (denemeler[w] ?? 0) + 1
+        denemeler[w] = n
+        guard let bekle = SKP18Kapi.kartGeriCekilme(yinelenir: h?.yinelenir ?? false, deneme: n) else { return }
+        try? await Task.sleep(for: .seconds(bekle))
+        denenen.remove(w)
+        yenidenDeneme += 1
     }
 
     // MARK: - Başlık

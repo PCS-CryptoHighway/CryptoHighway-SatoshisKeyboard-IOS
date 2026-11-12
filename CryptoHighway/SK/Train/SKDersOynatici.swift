@@ -143,6 +143,8 @@ final class SKDersOynaticiDurumu {
             return true
         } catch {
             let h = SKTrainHatasi.sinifla(error)
+            // 566: görevi iptal edilen okuma bir okuma düşüşü değil — OFFLINE kartı ve şerit satırı açılmaz.
+            if h == .istemde { return false }
             hataYaz(h, .okuma)
             okumaHatasi = h
             return false

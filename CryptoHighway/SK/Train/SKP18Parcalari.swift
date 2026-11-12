@@ -42,7 +42,8 @@ enum SKP18Kapi {
     }
 
     /// Ekran açıkken kart kendiliğinden açılır mı (pilot H:558-570 · d1 E2): sefer açık · okuma düşmemiş · etkin kart yok ·
-    /// bu pencerenin kartı yok · bu pencere bu ekranda henüz denenmedi (409 ve ağ hatası aynı pencerede yinelenmez).
+    /// bu pencerenin kartı yok · bu pencere bu ekranda denenmekte ya da bitmiş değil (409 yinelenmez; geçici sonuç
+    /// `kartGeriCekilme` ile sınırlı yinelenir, 566).
     static func kartAcilir(seferAcik: Bool, okumaDustu: Bool, etkinVar: Bool, kartlarW: [Int], pencere: Int,
                            denenen: Set<Int>) -> Bool {
         seferAcik && !okumaDustu && !etkinVar && pencere > 0 && !kartlarW.contains(pencere) && !denenen.contains(pencere)
@@ -65,6 +66,17 @@ enum SKP18Kapi {
         guard let winMs, winMs > 60_000 else { return nil }
         return W...(W + winMs - 60_000)
     }
+
+    /// 566: aynı penceredeki kart denemesinin üst sınırı (ilk deneme + 3 yeniden deneme).
+    static let kartDenemeTavani = 4
+
+    /// 566: kendiliğinden kart geçici sonuçla döndüyse (`SKTrainHatasi.yinelenir`: ağ · istemde · 429 · eşzamanlı) aynı
+    /// pencerede kaç saniye sonra yeniden denenir — `deneme` = bu pencerede yapılmış deneme sayısı; 2 · 4 · 8 sn, tavanda
+    /// `nil` (pencere bırakılır, sonraki pencere yeniden dener). Kalıcı sonuç (kabul · 409 ret · sefer kapalı) `nil` (sel yok).
+    static func kartGeriCekilme(yinelenir: Bool, deneme: Int) -> Double? {
+        guard yinelenir, deneme >= 1, deneme < kartDenemeTavani else { return nil }
+        return Double(1 << deneme)
+    }
 }
 // P18-SAF:SON
 
@@ -72,11 +84,12 @@ enum SKP18Sunum {
 
     // MARK: Söz
 
-    /// Pencere saati (UTC `HH:mm`, pilot «WINDOW 14:15»).
-    static func saat(_ ms: Int) -> String {
+    /// Pencere saati — cihazın yerel saati `HH:mm` (pilot «WINDOW 14:15»). 566 · KARAR 16: oyuncu kendi saatini görür;
+    /// pencereler sunucuda UTC'ye çapalı kalır (W sunucunun), yalnız gösterim yereldir. Satır «UTC» yazmaz.
+    static func saat(_ ms: Int, saatDilimi: TimeZone = .current) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = TimeZone(identifier: "UTC")
+        f.timeZone = saatDilimi
         f.dateFormat = "HH:mm"
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(ms) / 1000))
     }

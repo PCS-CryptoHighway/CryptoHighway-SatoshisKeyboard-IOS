@@ -14,6 +14,10 @@ Yasalar:
        kart `SKP18Kapi.kartAcilir` ile ve istekten ÖNCE `denenen.insert`; dört okuma `allCases` alt alta, bileşen haptiği
        kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
        çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
+  566 · açılışta yanlış OFFLINE (564 canlı ölçüm): D2 istem sınıfı (`SKTrainIstem.cikmadi`: iptal ≠ ağ hatası) + kart geri
+       çekilmesi (2 · 4 · 8 sn, 4 deneme, kalıcı sonuç yinelenmez) · K `istemde` kendi satırında, `ilkDeger` iptali yükseltir,
+       kapı görevin kendi anahtarından, istek görevden ayrı, geçici sonuçta pencere yeniden denenir, iptal edilen okuma
+       `okumaHatasi` yazmaz, pencere saati yerel `HH:mm`.
   S  · sözlük: ekranın çağırdığı her `sk.train.*` anahtarı EN + TR `Localizable.strings`te.
   R  · Server: `TRAIN_HATA_HTTP` `PENCERE_KULLANILDI` · `KART_ACIK` 409; `AKIS_KART_DURUMLARI` probun enum'uyla birebir;
        `hata.*` sözleri Server i18n'inde.
@@ -54,6 +58,7 @@ SRV_SEMA = "src/features/sk-train/train.schema.ts"
 SRV_I18N = {d: f"src/content/sk/i18n/{d}/train.json" for d in ("en", "tr")}
 YASALAR = ("D1", "D2", "K", "S", "R", "V1")
 BAS, SON = "// P18-SAF:BAS", "// P18-SAF:SON"
+ISTEM_BAS, ISTEM_SON = "// TRAIN-ISTEM-SAF:BAS", "// TRAIN-ISTEM-SAF:SON"
 ASGARI_IDDIA = 30
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -294,6 +299,61 @@ def sunucu(yasa: dict[str, list[str]], kok: Path, probe_kod: str) -> None:
                 yasa["R"].append(f"Server {d} i18n `{a}` yok")
 
 
+def istem_566(yasa: dict[str, list[str]], ekran: str, servis: str) -> str:
+    """566 (P18 açılışta yanlış OFFLINE): istem sınıfı + kapı görevin anahtarından + istek görevden ayrı + geri çekilme.
+    Saf `TRAIN-ISTEM-SAF` bloğunu döndürür (probe'a eklenir); yoksa V1."""
+    e = yorumsuz(ekran)
+    s = yorumsuz(servis)
+    blok = ""
+    if servis.count(ISTEM_BAS) == 1 and servis.count(ISTEM_SON) == 1 and servis.index(ISTEM_BAS) < servis.index(ISTEM_SON):
+        blok = servis[servis.index(ISTEM_BAS):servis.index(ISTEM_SON)]
+    else:
+        yasa["V1"].append("SKTrainServisi `TRAIN-ISTEM-SAF` bloğu yok (istem sınıfı ölçülemedi)")
+    ik = islev(s, "private func istek<")
+    i_g, i_is, i_ag, i_t = ik.find("istekGovdesi(e, govde: govde, basliklar: basliklar)"), \
+        ik.find("if SKTrainIstem.cikmadi(error) { throw SKTrainHatasi.istemde }"), \
+        ik.find("if case .network(let u)? = error as? APIError, SKTrainIstem.cikmadi(u) { throw SKTrainHatasi.istemde }"), \
+        ik.rfind("throw error")
+    if not (0 <= i_ag < ik.find("if SKTrainIstem.oturumYok(error) { throw SKTrainHatasi.hesapGerekli }") < i_t):
+        yasa["K"].append("566: oturumsuz jeton (ağa çıkmayan istek) «ulaşılamadı»ya (OFFLINE) düşüyor, hesap gerekli değil")
+    if "    case istemde\n" not in servis or not (0 <= i_g < i_is < i_t and i_g < i_ag < i_t) \
+            or "if let h = e as? SKTrainHatasi { return h }" not in islev(s, "static func sinifla(_ e: Error)"):
+        yasa["K"].append("566: iptal edilen istek `istemde` sınıfına değil «ulaşılamadı»ya (OFFLINE) düşüyor")
+    if 'case .istemde:       return ("errors.api.requestStopped",' not in s:
+        yasa["K"].append("566: `istemde` satırı kendi anahtarında (`errors.api.requestStopped`) değil")
+    for d, p in STRINGS.items():
+        if not re.search(r'^"errors\.api\.requestStopped"\s*=', oku(p, yasa), flags=re.M):
+            yasa["S"].append(f"566: {d} `errors.api.requestStopped` Localizable.strings'te yok")
+    if "var yinelenir: Bool { self == .ulasilamadi || self == .istemde || self == .sinirli || self == .eszamanli }" not in s:
+        yasa["K"].append("566: `yinelenir` geçici sonuçları (ağ · istemde · 429 · eşzamanlı) saymıyor")
+    il = islev(s, "private static func ilkDeger<")
+    i_d, i_c, i_t = il.find("for try await v in p.values { return v }"), il.find("try Task.checkCancellation()"), il.find("throw URLError(.cannotParseResponse)")
+    if not (0 <= i_d < i_c < i_t):
+        yasa["K"].append("566: `ilkDeger` iptali «çözülemeyen cevap»a çeviriyor (iptal `CancellationError` olarak yükselmeli)")
+    if ".task(id: acmaAnahtari) { [acmaAnahtari] in" not in e or "await kendiligindenKart(acmaAnahtari)" not in e \
+            or "yeniden: yenidenDeneme)" not in e:
+        yasa["K"].append("566: açma görevi kendi anahtarını (yeniden deneme sayacı dahil) kendiliğinden karta vermiyor")
+    kk = islev(e, "private func kendiligindenKart(_ a: AcmaAnahtari)")
+    if "SKP18Kapi.kartAcilir(seferAcik: a.acik, okumaDustu: a.okumaDustu, etkinVar: a.etkinVar," not in kk \
+            or "kartlarW: a.kartlarW, pencere: a.pencere, denenen: denenen)" not in kk or "guard let sym = a.sembol," not in kk:
+        yasa["K"].append("566: kart kapısı canlı durumdan okunuyor (iptal edilmiş eski görev yeni pencereyi dener)")
+    if "let h = await Task { await baglam.turAc(govde) }.value" not in kk:
+        yasa["K"].append("566: kart isteği görünüm görevine bağlı (anahtar değişince istek yarıda iptal edilir)")
+    i_g = kk.find("SKP18Kapi.kartGeriCekilme(yinelenir: h?.yinelenir ?? false, deneme: n)")
+    i_s, i_r, i_y = kk.find("try? await Task.sleep(for: .seconds(bekle))"), kk.find("denenen.remove(w)"), kk.find("yenidenDeneme += 1")
+    if not (0 <= i_g < i_s < i_r < i_y) or "denemeler[w] = n" not in kk:
+        yasa["K"].append("566: geçici sonuçta aynı pencere geri çekilerek yeniden denenmiyor")
+    st = islev(yorumsuz(oku(PARCA, yasa)), "static func saat(_ ms: Int")
+    if "saatDilimi: TimeZone = .current" not in st or "f.timeZone = saatDilimi" not in st or "UTC" in st \
+            or 'f.dateFormat = "HH:mm"' not in st:
+        yasa["K"].append("566: P18 pencere saati cihazın yerel `HH:mm`'i değil")
+    tz = islev(yorumsuz(oku(OYN, yasa)), "private func tazele(_ id: String)")
+    i_h, i_i, i_y = tz.find("let h = SKTrainHatasi.sinifla(error)"), tz.find("if h == .istemde { return false }"), tz.find("okumaHatasi = h")
+    if not (0 <= i_h < i_i < i_y):
+        yasa["K"].append("566: iptal edilen okuma `okumaHatasi` yazıyor (P18 kartı OFFLINE'a döner)")
+    return blok
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -325,7 +385,8 @@ def main() -> int:
         yasa["K"].append("AppCoordinator `-sk_p18_vitrin` kancası `#if DEBUG` içinde değil")
     n_anahtar = sozluk(yasa, ekran + "\n" + parca + "\n" + oku(KARNE, yasa))
     sunucu(yasa, kok, probe_kod)
-    n_iddia = probe(yasa, saf)
+    istem = istem_566(yasa, ekran, servis)
+    n_iddia = probe(yasa, saf + "\n" + istem)
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:
         print(f"🔴 sk_p18_akis_guard: {kirmizi} bulgu")

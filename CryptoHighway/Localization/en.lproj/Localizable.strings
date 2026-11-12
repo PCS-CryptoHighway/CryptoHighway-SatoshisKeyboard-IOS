@@ -314,6 +314,7 @@
 
 //Error Messages - API
 "errors.api.invalidURL" = "Invalid URL";
+"errors.api.requestStopped" = "The request was stopped on this device.";
 "errors.api.decoding" = "Unable to process server response";
 "errors.api.emptyResponse" = "Empty response from server";
 

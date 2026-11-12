@@ -22,6 +22,9 @@
 import Combine
 import FirebaseAuth
 import Foundation
+#if DEBUG
+import OSLog
+#endif
 
 // MARK: - Hata
 
@@ -92,6 +95,11 @@ enum SKTrainHatasi: Error, Equatable {
     /// 4xx ve kodu yukarıda tanınmayan her cevap (400 bilinmeyen kod · 403 bilinmeyen kod · 405–428 · 431–499): sunucuya
     /// ULAŞILDI, isteği kabul etmedi — «OFFLINE» demek yalan olur (KARAR 97). Satır katalogdaki `errors.http.badRequest`.
     case istekReddi
+    /// 566: istek bu cihazda durduruldu — görevi iptal edildi (`SKTrainIstem.cikmadi`; `istek` kapısı çevirir, `sinifla`
+    /// olduğu gibi geçirir), cevap yok. Ağ ölçülmedi: «OFFLINE»
+    /// demek yalan olur (564 canlı ölçüm: P18 açılışında token beklerken iptal edilen kart isteği ağa hiç çıkmadan 15 dk
+    /// OFFLINE yazıyordu). Programlama hatası (çözülemeyen cevap, değersiz yayıncı) bu sınıfa DÜŞMEZ.
+    case istemde
     /// Ağ · adres yok · 5xx · çözülemeyen cevap.
     case ulasilamadi
 
@@ -187,6 +195,7 @@ enum SKTrainHatasi: Error, Equatable {
         case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .sinirli:       return ("errors.backend.rateLimited", "Too many attempts. Give it a minute and try again.")
         case .istekReddi:    return ("errors.http.badRequest", "Invalid request")
+        case .istemde:       return ("errors.api.requestStopped", "The request was stopped on this device.")
         case .ulasilamadi:   return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         }
     }
@@ -213,6 +222,10 @@ enum SKTrainHatasi: Error, Equatable {
         let (anahtar, varsayilan) = metinAnahtari
         return AppLocale.t(anahtar, value: varsayilan)
     }
+
+    /// 566: aynı istek kısa süre sonra yeniden denenebilir — sunucuya ulaşmadı (ağ · istemde) ya da sunucu «şimdi değil» dedi
+    /// (429 · eşzamanlı). 409 ret ailesi, karar reddi ve sefer kapalı yinelenmez (sel yok).
+    var yinelenir: Bool { self == .ulasilamadi || self == .istemde || self == .sinirli || self == .eszamanli }
 
     /// Oyuncunun kararı reddedildi (400) — kırmızı satır + hata sesi; 409 ailesi soluk ve sessiz.
     var kararReddi: Bool {
@@ -436,6 +449,29 @@ final class SKTrainServisi {
 
     /// `SKM3Istemci.istek` birebir + ek başlık (Idempotency-Key).
     private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?, basliklar: [String: String] = [:]) async throws -> C {
+        do {
+            return try await istekGovdesi(e, govde: govde, basliklar: basliklar)
+        } catch {
+            #if DEBUG
+            // 566 teşhis (yalnız Debug): yazma isteğinin ham hatası — `log stream --predicate 'subsystem == "ch.train"'`.
+            if e.method == .POST {
+                Self.gunluk.debug("POST \(e.path, privacy: .public) hata=\(String(reflecting: type(of: error)), privacy: .public) \(String(describing: error), privacy: .public) iptal=\(Task.isCancelled, privacy: .public)")
+            }
+            #endif
+            // 566: iptal edilen istek ağ hatası değil — `istemde` (OFFLINE değil); `sinifla` onu olduğu gibi geçirir.
+            if SKTrainIstem.cikmadi(error) { throw SKTrainHatasi.istemde }
+            if case .network(let u)? = error as? APIError, SKTrainIstem.cikmadi(u) { throw SKTrainHatasi.istemde }
+            // 566 (564 ipucu, RN X113b emsali): oturum yokken jeton alınamaz — istek ağa çıkmadı; OFFLINE değil, hesap.
+            if SKTrainIstem.oturumYok(error) { throw SKTrainHatasi.hesapGerekli }
+            throw error
+        }
+    }
+
+    #if DEBUG
+    private static let gunluk = Logger(subsystem: "ch.train", category: "istek")
+    #endif
+
+    private func istekGovdesi<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?, basliklar: [String: String]) async throws -> C {
         let token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
         var tum = basliklar
         tum["Authorization"] = "Bearer \(token)"
@@ -444,6 +480,24 @@ final class SKTrainServisi {
 
     private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
         for try await v in p.values { return v }
+        // 566: görev iptal edilince `values` değersiz biter — bu bir cevap DEĞİL; iptal olarak yükselir (`.istemde`).
+        try Task.checkCancellation()
         throw URLError(.cannotParseResponse)
     }
 }
+
+// TRAIN-ISTEM-SAF:BAS — saf (yalnız Foundation; `sk_p18_akis_guard` D bunu swiftc'de derleyip sınar)
+enum SKTrainIstem {
+    /// İstek bu cihazda mı durduruldu: görevin iptali (`CancellationError` · `URLError.cancelled`). Ağ hatası değil.
+    static func cikmadi(_ e: Error) -> Bool {
+        e is CancellationError || (e as? URLError)?.code == .cancelled
+    }
+
+    /// Jeton istemde alınamadı çünkü oturum yok (`FirebaseAuthService.fetchIDToken`: `currentUser` nil → alan
+    /// `FirebaseAuthService`, kod 401). Firebase'in ağda jeton yenileyememesi bu DEĞİL (gerçek ağ hatası).
+    static func oturumYok(_ e: Error) -> Bool {
+        let n = e as NSError
+        return n.domain == "FirebaseAuthService" && n.code == 401
+    }
+}
+// TRAIN-ISTEM-SAF:SON

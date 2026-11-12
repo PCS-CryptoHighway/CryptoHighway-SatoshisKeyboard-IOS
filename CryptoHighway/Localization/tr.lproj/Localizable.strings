@@ -310,6 +310,7 @@
 
 //Error Messages - API
 "errors.api.invalidURL" = "Geçersiz URL";
+"errors.api.requestStopped" = "İstek bu cihazda durduruldu.";
 "errors.api.decoding" = "Sunucu yanıtı işlenemiyor";
 "errors.api.emptyResponse" = "Sunucudan boş yanıt";
 
