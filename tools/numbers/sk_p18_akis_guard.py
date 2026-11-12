@@ -231,6 +231,11 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
         yasa["K"].append("N2: piyasa tablosu sunucunun `GET /sefer/:id/onizleme`ini okumuyor")
     if "case .kesik: k += 1" not in tb or "where h.okuma != .bilinmeyen" not in tb or 'AppLocale.plural("sk.train.p18.sayac"' not in tb:
         yasa["K"].append("N2: piyasa tablosu sayımı (okuma · KESİK · rozet) sunucu satırlarından değil")
+    # X132: PAY sütunu sunucunun `piyasaPayi` oranından; istemci oran türetmez, tek birim çevirisi `payMetni`.
+    pm = islev(tb, "static func payMetni(")
+    if ("SKP18PiyasaSayimi.payMetni(onizleme?.piyasaPayi?.oran(o), dil: dil)" not in tb or '"sk.train.p16.tablo.pay"' not in tb
+            or "guard let v, v.isFinite, v >= 0, v <= 1 else" not in pm or len(re.findall(r"\* 100\b", tb)) != 1 or not re.search(r"\* 100\b", pm)):
+        yasa["K"].append("X132: PAY sütunu sunucunun `piyasaPayi`sından değil ya da oran istemcide türetiliyor / aralık denetimsiz")
     kr = yorumsuz(oku(KARNE, yasa))
     kk2 = yorumsuz(oku(KALIP_KARNE, yasa))
     sk = yorumsuz(oku(SKKARNE, yasa))

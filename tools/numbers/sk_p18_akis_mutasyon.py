@@ -77,6 +77,9 @@ MUTANTLAR = [
     ("n2-kart-aralik-serbest", TRAIN / "SKDersKarti.swift", '            guard a.aralik == "15m" else { return nil }\n', "", "K"),
     ("n2-tablo-cizilmez", EKRAN, "            SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)\n", "", "K"),
     ("n2-tablo-kesik-sayilmaz", TRAIN / "SKP18PiyasaTablosu.swift", "            case .kesik: k += 1", "            case .kesik: k += 0", "K"),
+    # X132: PAY sunucudan
+    ("x132-pay-yerel-oran", TRAIN / "SKP18PiyasaTablosu.swift", "SKP18PiyasaSayimi.payMetni(onizleme?.piyasaPayi?.oran(o), dil: dil)", "SKP18PiyasaSayimi.payMetni(n.map { Double($0) / Double(max(1, sayim?.tam ?? 1)) }, dil: dil)", "K"),
+    ("x132-pay-aralik-yok", TRAIN / "SKP18PiyasaTablosu.swift", "guard let v, v.isFinite, v >= 0, v <= 1 else", "guard let v, v.isFinite else", "K"),
     ("idem-baslik-yok", SERVIS, 'basliklar: ["Idempotency-Key": anahtar])\n    }\n\n    /// `POST /tur/:id/karar`', 'basliklar: [:])\n    }\n\n    /// `POST /tur/:id/karar`', "K"),
     ("vitrin-release-sizar", TRAIN / "SKP18Vitrini.swift", "#if DEBUG\n", "", "K"),
     ("vitrin-kanca-release", KOK / "CryptoHighway" / "Coordinators" / "AppCoordinator.swift", "        // I-P18b — `-sk_p18_vitrin`", "        #endif\n        // I-P18b — `-sk_p18_vitrin`", "K"),

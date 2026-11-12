@@ -3271,8 +3271,28 @@ struct SKTrainAkisGorunurDurumu: Decodable, Equatable {
 
 /// `AkisOnizlemeDtoSemasi` (`GET /sefer/:id/onizleme`, kalıp akis) — piyasanın okumaları (gizlilik kuralıyla); okunamazsa `nil` «—».
 struct SKTrainAkisOnizlemeDTO: Decodable, Equatable {
+    /// X132 `piyasaPayi` — okuma başına pay (0–1 oran; KESİK paydada değil). Hükümlü pencere yoksa okuma `nil`; alan yoksa (eski
+    /// Server) ya da `piyasa` okunamazsa `nil` → PAY «—».
+    struct Pay: Decodable, Equatable {
+        let H: Double?
+        let A: Double?
+        let D: Double?
+        let B: Double?
+
+        func oran(_ o: SKTrainAkisOkuma) -> Double? {
+            switch o {
+            case .H: return H
+            case .A: return A
+            case .D: return D
+            case .B: return B
+            case .bilinmeyen: return nil
+            }
+        }
+    }
+
     let kalip: String
     let piyasa: [SKTrainAkisHukumSatiri]?
+    let piyasaPayi: Pay?
 }
 
 /// `AkisKarnesiSemasi` (S-P18-2 · e55c7669, P17 emsali) — `SeferDto.karne` / `araKarne`, kalıp akis: `{tur, ders, puan}`.
