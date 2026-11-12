@@ -39,7 +39,7 @@ struct ItemIcon: View {
                     Image(systemName: "star.fill")
                         .font(.system(size: normalize(9), weight: .black))
                         .foregroundStyle(Color.rdlAltinMetin)
-                        .shadow(color: .black.opacity(0.9), radius: 1)
+                        .shadow(color: Color.rdlKazima(0.9), radius: 1)
                         .offset(x: -normalize(2), y: normalize(2))
                         .allowsHitTesting(false)
                         // KULLANIM YALDIZI a11y (2026-09-11): yıldız VoiceOver'da

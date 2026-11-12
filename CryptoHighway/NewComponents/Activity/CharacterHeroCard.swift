@@ -672,7 +672,7 @@ private struct DeedsMonument: View {
                 .frame(width: normalize(14))
             // Taşa oyulmuş değer — alt-ofset gölge + üst katman (VIP engravedText DNA).
             ZStack {
-                Text(deed.value).foregroundStyle(Color.black.opacity(0.5)).offset(y: 1)
+                Text(deed.value).foregroundStyle(Color.rdlKazima(0.5)).offset(y: 1)
                 Text(deed.value).foregroundStyle(Color.rdlMetin.opacity(0.92))
             }
             .font(.system(size: normalize(12), weight: .black, design: .monospaced))

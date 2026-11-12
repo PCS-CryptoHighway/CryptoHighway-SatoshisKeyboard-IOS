@@ -15,7 +15,6 @@ CryptoHighway/Components/Common/AuthGuardLine.swift	1
 CryptoHighway/Components/Common/FrameMogPrimitives.swift	1
 CryptoHighway/Components/Common/GradientButton.swift	1
 CryptoHighway/Components/Common/Image+TextSheet.swift	1
-CryptoHighway/Components/Common/ItemIcon.swift	1
 CryptoHighway/Components/Common/LFAPressStyle.swift	1
 CryptoHighway/Components/Common/OTPInput.swift	1
 CryptoHighway/Components/Common/PasswordPolicy.swift	1
@@ -62,7 +61,7 @@ CryptoHighway/Components/LFAGame/LFAScoreView.swift	3
 CryptoHighway/Components/LFAGame/LFASelectionCard.swift	4
 CryptoHighway/Components/LFAGame/LaserFocusLine.swift	5
 CryptoHighway/Components/LFAGame/Loadout/TasinanYuk.swift	1
-CryptoHighway/Components/LFAGame/Zincir/ZincirSahnesi.swift	2
+CryptoHighway/Components/LFAGame/Zincir/ZincirSahnesi.swift	1
 CryptoHighway/Components/LeaderBoard/ExpandablePicker.swift	3
 CryptoHighway/Components/LeaderBoard/RankUserScore.swift	3
 CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift	2
@@ -113,7 +112,7 @@ CryptoHighway/Extensions&Enums/RDLYazi.swift	1
 CryptoHighway/Extensions&Enums/View+Shimmer.swift	2
 CryptoHighway/Model/ItemTier.swift	14
 CryptoHighway/NewComponents/Activity/ActivityPnl.swift	1
-CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift	21
+CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift	20
 CryptoHighway/NewComponents/Activity/CryptoMarketActivityCard.swift	3
 CryptoHighway/NewComponents/Activity/DailyChallengeActivityCard.swift	4
 CryptoHighway/NewComponents/Activity/DailyReturnActivityCard.swift	6
@@ -237,7 +236,7 @@ CryptoHighway/View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift	11
 CryptoHighway/View/Main/Profile/ProfileSubViews/Trade.swift	2
 CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift	13
 CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift	14
-CryptoHighway/View/Main/Purchase/PurchaseScreen.swift	31
+CryptoHighway/View/Main/Purchase/PurchaseScreen.swift	30
 CryptoHighway/View/Main/Settings/Settings.swift	2
 CryptoHighway/View/Main/Signal/Signal.swift	2
 CryptoHighway/View/Main/Streak/StreakHubView.swift	7
@@ -248,7 +247,7 @@ CryptoHighway/View/Main/Tutorials/ForgeTutorialView.swift	3
 CryptoHighway/View/Main/Tutorials/SubscriptionTutorialView.swift	2
 CryptoHighway/View/Main/Tutorials/TierSystemTutorialView.swift	1
 CryptoHighway/View/Main/Tutorials/TutorialHubView.swift	1
-CryptoHighway/View/Main/VIP/VIPStatusView.swift	4
+CryptoHighway/View/Main/VIP/VIPStatusView.swift	3
 CryptoHighway/View/MainTabView.swift	12
 CryptoHighway/View/Onboarding/Onboarding.swift	11
 CryptoHighway/ViewModel/MarketVM/PriceStore.swift	3

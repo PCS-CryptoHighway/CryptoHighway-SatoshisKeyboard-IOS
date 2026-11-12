@@ -1,3 +1,13 @@
+## 2026-11-12 · iOS X127-5 — kazıma rolü `rdlKazima(α)` (X95 siyah rol notu, dilim 5/5 · son) · dal `sk-x127-5` (sk c4ad5a38) · orkestra ba8dd763 · blok 561 · **push yok**
+
+- Token `Color.rdlKazima(α)`: Pro `colorBlack.opacity(α)` (bugünkü piksel) · öteki temalar palet `kazima` α'lı (koyu 7 tema 000000 = bugünkü · Simple/Focus FFFFFF). Palete `kazima` alanı.
+- **Ölçüyle ayrım:** notun 14 «metin altı» satırı iki iş. **Kazıma (5)**, üstü temalı yazı/glif: Zincir oyması · karakter kartı değeri · VIP oyma yazı · eşya yıldızı · satın alma ✓ → `rdlKazima`. **Kontur / sahne (9) siyah kalır:** LFA kombo sayısı SABİT beyaz (açık materyal üstünde beyaz ya da saydam kontur okunmaz) · LFA «+$» rakamı kimlik rengi 4 yönlü 1 px kontur · Onegetsu lazer çizgisi · Reader yükleme (perde sahnesi ×3). M0'da kontur emsali yok.
+- Açık değer hesabı (oyma, α 0,55): önce alt katman #6E6E6E (zeminden 4,64:1 ayrışan çift kenar), sonra #FAFAFA (1,05:1, panelde hafif ışık); üst yazı/zemin kontrastı değişmez.
+- Kare (`X127-5-kare/`, 4 tema × Activity · VIP · Inventory · Purchase; `ps/` Pro+Simple art arda ikinci koşu): Pro VIP · Inventory · Purchase **0 piksel**; Activity farkı canlı halka animasyonu (X127-4'te gürültü kanıtlandı). **Ölçülemedi:** beş kazıma yüzeyi bu hesapta gerçek veriyle çizilmiyor (karakter kartı «resource not found», VIP «Sealed», yaldızlı eşya yok, sahip olunan satın alma öğesi yok, Zincir oyun ister) → açık temadaki beyaz kazıma karede sınanamadı; hesapla seçildi.
+- Nöbet `kazima_rol_guard` 6 yasa (K4 çivi · K5 kontur/sahne 9 satır siyah · K6 kazımanın üstü temalı) + `kazima_rol_mutasyon` 12 + 2 kontrol 14/14. NOBET_TABANI 560 → 561. `tema_gocu --yaz` (yalnız bu dilimin 5 satırı).
+- Bulgu (bu dilim değil): Reader yükleme ekranı perde (opak siyah) üstünde `rdlMetin` yazıyor → açık temada koyu yazı siyah zeminde. Perde kuralının kendisiyle çelişen tek yer; ayrı iş.
+- **X95 siyah rol notu kapandı:** 114 satırdan 86'sı role geçti (vurgu üstü 4 · örtü 20 = 19 + bitiş sineması · çukur 28 · gölge 29 · kazıma 5). Siyah kalan 16: perde 7 · kontur/sahne 9. Dokunulmaz 12: kart tanımı 1 · maske 4 · illüstrasyon 3 · platform 1 · preview 3. Ek: `rdlOrtuPaneli` (3 panel) · açık soluk #6A6A6A · Focus zarar #555555. Kalan iş: kimlik renkleri ikon kontrastı (X128) · Reader yükleme perdesi (yukarıdaki bulgu).
+
 ## 2026-11-12 · iOS X95-T3 — açık tema göçü T3 (Auth · Settings · Signal · Sheets) · dal `sk-t3` (sk c4ad5a38; kareler 8b108eae tabanında) · orkestra ba8dd763 · **push yok**
 
 - **Göç:** `Components/Auth`, `View/Auth`, `Components/Settings`, `NewComponents/Settings`, `Components/Signal`, `NewComponents/Sheets` içinde 32 dosyada 108 satır T1/T2/T4 eşlemesiyle role döndü (CH asset'leri + 5 beyaz ton katmanı).

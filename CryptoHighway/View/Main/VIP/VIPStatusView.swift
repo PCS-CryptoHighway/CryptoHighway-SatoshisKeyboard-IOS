@@ -206,7 +206,7 @@ struct VIPStatusView: View {
     private func engravedText(_ text: String, size: CGFloat) -> some View {
         ZStack {
             Text(text)
-                .foregroundStyle(Color.black.opacity(0.55))
+                .foregroundStyle(Color.rdlKazima(0.55))
                 .offset(y: 1)
             Text(text)
                 .foregroundStyle(Color.rdlMetin)

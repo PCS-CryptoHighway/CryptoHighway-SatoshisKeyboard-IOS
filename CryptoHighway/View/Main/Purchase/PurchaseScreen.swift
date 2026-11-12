@@ -1533,7 +1533,7 @@ private struct GrantCollectionStrip: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.system(size: normalize(9), weight: .black))
                                     .foregroundStyle(Color.rdlMetin.opacity(0.75))
-                                    .shadow(color: .black.opacity(0.9), radius: 1)
+                                    .shadow(color: Color.rdlKazima(0.9), radius: 1)
                                     .offset(x: normalize(3), y: -normalize(3))
                                     .allowsHitTesting(false)
                             }

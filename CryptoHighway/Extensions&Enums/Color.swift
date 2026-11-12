@@ -216,6 +216,16 @@ extension Color {
     static var rdlOrtuPaneli: Color {
         TemaYonetici.ortak.etkinTema.acik ? Color(hex: TemaYonetici.palet.kart) : rdlZemin
     }
+    /// KAZIMA — X127-5 (`X95-SIYAH-ROL-NOTU`, dilim 5/5): oyma yazının alt-ofset katmanı ve TEMALI glifin halesi (yıldız, ✓).
+    /// Pro: varlık kataloğunun `colorBlack`'i, α çağrıdan — bugünkü piksel (`kartZemini` emsali). Öteki temalar palet `kazima`
+    /// α'lı: koyularda 000000 (bugünkü), Simple/Focus'ta FFFFFF (koyu yazının altında ışık; karede sınandı, X127-5-kare).
+    /// ⚠ SABİT açık ya da kimlik renkli yazının okunurluk KONTURU bu rol değildir (LFA kombo · LFA rakamı): orada açıkta beyaz
+    /// da saydam da yazıyı okunmaz bırakır, siyah kalır — perde sahneleri de öyle (`kazima_rol_guard`).
+    static func rdlKazima(_ alfa: Double) -> Color {
+        TemaYonetici.ortak.etkinTema == .pro
+            ? Color.colorBlack.opacity(alfa)
+            : Color(hex: TemaYonetici.palet.kazima).opacity(alfa)
+    }
     /// KİMLİK DOLGUSUNUN MÜREKKEBİ — `brandGold` ve doktrin aksanları
     /// (`IdentitySet.accent`: bushido/tempest/tetsu) üstündeki yazı. Değer
     /// bugünkü `inkOnAccent` ile aynı (#020E14) — Pro'da piksel oynamaz —
