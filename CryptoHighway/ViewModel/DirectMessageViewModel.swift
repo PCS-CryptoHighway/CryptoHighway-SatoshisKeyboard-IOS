@@ -64,8 +64,10 @@ final class DirectMessageViewModel: ObservableObject {
                 guard kanal.contains(self.peerId) else { return }
                 self.kanalAnahtari = kanal
                 // Sunucu YENİDEN ESKİYE veriyor (`orderBy: desc`) — ekran
-                // ESKİDEN YENİYE okunur.
-                self.messages = liste.reversed()
+                // ESKİDEN YENİYE okunur. X162: geçmiş isteği uçarken canlı gelen
+                // (geçmişte olmayan, ondan yeni) mesajlar silinmez.
+                self.messages = SKYanitSirasi.gecmisBirlestir(
+                    gecmis: Array(liste.reversed()), yerel: self.messages, kimlik: \.id, an: \.createdAt)
             }
             .store(in: &cancellables)
 

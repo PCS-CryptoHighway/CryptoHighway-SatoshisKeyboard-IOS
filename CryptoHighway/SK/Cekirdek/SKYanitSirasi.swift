@@ -55,6 +55,16 @@ struct SKYanitSirasi {
         guard let d = canliDamga else { return false }
         return d >= yanitNo
     }
+
+    /// Sohbet geçmişi (eskiden yeniye) yerel listenin YERİNE geçer; ama geçmişte
+    /// olmayan ve geçmişin en yenisinden SONRA canlı gelmiş yerel mesajlar sonda
+    /// kalır (geçmiş isteği uçarken gelen canlı mesaj silinmez). `an`: ISO-8601
+    /// (sunucunun tek biçimi; sözlük sırası = zaman sırası).
+    static func gecmisBirlestir<T>(gecmis: [T], yerel: [T], kimlik: (T) -> String, an: (T) -> String) -> [T] {
+        let var_ = Set(gecmis.map(kimlik))
+        let sinir = gecmis.map(an).max() ?? ""
+        return gecmis + yerel.filter { !var_.contains(kimlik($0)) && an($0) > sinir }
+    }
 }
 
 /// «Değişti» sinyali kapısı: uçuşta gelen sinyal ATILMAZ — biriktirilir; uçuş
