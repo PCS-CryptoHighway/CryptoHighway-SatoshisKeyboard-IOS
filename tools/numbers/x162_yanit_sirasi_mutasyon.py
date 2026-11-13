@@ -82,11 +82,11 @@ MUTANTLAR = [
                                                      "    func sonucuKapat() { sonSonuc = nil }\n    func bosalt() { girisler = [] }\n")]),
     # ── S · Signal ──
     ("M18 eski hâl: Signal forceRefresh atılır", SIG, [("guard !isPositionsLoading || forceRefresh else { return }", "guard !isPositionsLoading else { return }")]),
-    ("M19 Signal yanıtı WS PnL'sini ezer", SIG, [("                        liste[i].pnlUsd = c.pnl\n", "")]),
+    ("M19 Signal yanıtı WS PnL'sini ezer", SIG, [("                for c in canli { self.applyPnL(update: c.guncelleme) }\n", "")]),
     ("M20 eski hâl: Signal yanıt doğrudan", SIG, [("                self.signalPositions = liste\n", "                self.signalPositions = response.data\n")]),
     ("M21 Signal bitiş kolu numarasız", SIG, [('                guard let self, self.pozSira.yazar("", n) else { return }\n                self.isPositionsLoading = false',
                                                "                guard let self else { return }\n                self.isPositionsLoading = false")]),
-    ("M22 Signal WS damgası yok", SIG, [("canliPnl[update.positionId] = (deger, pozSira.sonNo())", "canliPnl[update.positionId] = (deger, 0)")]),
+    ("M22 Signal WS damgası yok", SIG, [("canliPnl[update.positionId] = (update, pozSira.sonNo())", "canliPnl[update.positionId] = (update, 0)")]),
     # ── L · LeaderBoard ──
     ("M23 eski hâl: LeaderBoard forceRefresh atılır", LID, [("guard !isLoadingFirstPage || forceRefresh else { return }", "guard !isLoadingFirstPage else { return }")]),
     ("M24 LeaderBoard ilk sayfa değeri numarasız", LID, [('                guard let self, self.ilkSira.yazar("", n) else { return }\n                self.items = output.items',

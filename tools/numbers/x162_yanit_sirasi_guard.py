@@ -368,12 +368,13 @@ def signal(yasa: dict[str, list[str]], t: str) -> None:
         l.append("`fetchSignalPositions`: uçuşta `forceRefresh` atılıyor ya da numara alınmıyor")
     if len(re.findall(r"guard\s+let\s+self,\s*self\.pozSira\.yazar\(\"\",\s*n\)\s+else\s*\{\s*return\s*\}", f)) != 2:
         l.append("`fetchSignalPositions`: iki sink kolu (bitiş + değer) yalnız son numarayla yazmıyor")
-    if not re.search(r"SKYanitSirasi\.canliKalir\(canliDamga:\s*c\.damga,\s*yanitNo:\s*n\)\s*\{\s*liste\[i\]\.pnlUsd\s*=\s*c\.pnl", f):
-        l.append("`fetchSignalPositions`: istekten sonra gelen WS PnL'si yanıtla eziliyor")
+    if not re.search(r"SKYanitSirasi\.canliKalir\(canliDamga:\s*\$0\.damga,\s*yanitNo:\s*n\)", f) or \
+            not re.search(r"self\.signalPositions\s*=\s*liste\s*for\s+c\s+in\s+canli\s*\{\s*self\.applyPnL\(update:\s*c\.guncelleme\)\s*\}", f):
+        l.append("`fetchSignalPositions`: istekten sonra gelen WS PnL'si yanıtla eziliyor (adlı ev `applyPnL`den yeniden geçmiyor)")
     if not re.search(r"self\.signalPositions\s*=\s*liste\b", f) or re.search(r"signalPositions\s*=\s*response", f):
         l.append("`fetchSignalPositions`: yanıt canlı PnL korunmadan yazılıyor")
     a = govde(t, "func applyPnL(") or ""
-    if not re.search(r"canliPnl\[update\.positionId\]\s*=\s*\(deger,\s*pozSira\.sonNo\(\)\)", a):
+    if not re.search(r"canliPnl\[update\.positionId\]\s*=\s*\(update,\s*pozSira\.sonNo\(\)\)", a):
         l.append("`applyPnL`: WS PnL'si istek damgasıyla saklanmıyor")
     if len(re.findall(r"(?:(?<=self\.)|(?<![\w.]))signalPositions\s*=(?!=)", t)) != 1:
         l.append("`signalPositions` numarasız başka bir yoldan yazılıyor")

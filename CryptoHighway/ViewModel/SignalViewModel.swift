@@ -29,9 +29,11 @@ final class SignalViewModel: ObservableObject {
     @Published var positionsError: String?
     /// X162: pozisyon okumasının sırası — yalnız EN SON çıkan isteğin yanıtı yazar.
     private var pozSira = SKYanitSirasi()
-    /// X162: WS PnL'si (pozisyon → değer + geldiği andaki son istek numarası).
-    /// İstek çıktıktan SONRA gelen canlı PnL, o isteğin yanıtıyla ezilmez.
-    private var canliPnl: [String: (pnl: String, damga: Int)] = [:]
+    /// X162: WS PnL'si (pozisyon → güncelleme + geldiği andaki son istek numarası).
+    /// İstek çıktıktan SONRA gelen canlı PnL, o isteğin yanıtıyla ezilmez: yanıt
+    /// yazıldıktan sonra aynı güncelleme adlı ev `applyPnL`den yeniden geçer
+    /// (`klasik_pnl_455` R2 — `pnlUsd` yalnız adlı evlerde yazılır).
+    private var canliPnl: [String: (guncelleme: PnlUpdate, damga: Int)] = [:]
 
     // Pagination
     private var nextCursor: String? = nil
@@ -152,27 +154,24 @@ final class SignalViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] response in
                 guard let self, self.pozSira.yazar("", n) else { return }
-                var liste = response.data
-                for i in liste.indices {
-                    if let c = self.canliPnl[liste[i].id],
-                       SKYanitSirasi.canliKalir(canliDamga: c.damga, yanitNo: n) {
-                        liste[i].pnlUsd = c.pnl
-                    }
-                }
+                let liste = response.data
                 let acik = Set(liste.map(\.id))
                 self.canliPnl = self.canliPnl.filter { acik.contains($0.key) }
+                let canli = self.canliPnl.values.filter {
+                    SKYanitSirasi.canliKalir(canliDamga: $0.damga, yanitNo: n)
+                }
                 self.signalPositions = liste
+                for c in canli { self.applyPnL(update: c.guncelleme) }
             }
             .store(in: &cancellables)
     }
 
     func applyPnL(update: PnlUpdate) {
-        let deger = NSDecimalNumber(decimal: update.pnl).stringValue
         // X162: damga = şu ana dek çıkmış son istek; o ve öncekilerin yanıtı bu değeri ezmez.
-        canliPnl[update.positionId] = (deger, pozSira.sonNo())
+        canliPnl[update.positionId] = (update, pozSira.sonNo())
         if let i = signalPositions.firstIndex(where: { $0.id == update.positionId }) {
             var p = signalPositions[i]
-            p.pnlUsd = deger
+            p.pnlUsd = NSDecimalNumber(decimal: update.pnl).stringValue
             signalPositions[i] = p
         }
     }

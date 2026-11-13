@@ -149,9 +149,9 @@ final class ClashViewModel: ObservableObject {
     func kuyrukDurumu() {
         let n = sira.basla("kuyruk")
         iste(.kuyruk, { ClashService.shared.queueState(bearerToken: $0) }) { [weak self] q in
-            guard let self, self.sira.yazar("kuyruk", n) else { return }
-            self.queue = q
-            self.yedegiEsitle(inQueue: q.inQueue)
+            guard self?.sira.yazar("kuyruk", n) == true else { return }
+            self?.queue = q
+            self?.yedegiEsitle(inQueue: q.inQueue)
         }
     }
 
