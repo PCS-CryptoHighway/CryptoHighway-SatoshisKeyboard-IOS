@@ -71,10 +71,4 @@ enum PnlYas {
         if simdi < esik { return esik }
         return an + (simdi - an).rounded(.down) + 1
     }
-
-    /// Üst bar uPnL'i satırların toplamıdır: toplamın yaşı EN ESKİ bilinen satırın yaşıdır
-    /// (anı olmayan satır — CH_13 — yaş iddia etmez). Hiç bilinen an yoksa an yok.
-    static func toplamAn(_ satirlar: [String?]) -> TimeInterval? {
-        satirlar.compactMap { an($0) }.min()
-    }
 }

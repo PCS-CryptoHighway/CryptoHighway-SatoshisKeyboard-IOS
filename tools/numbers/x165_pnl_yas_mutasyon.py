@@ -3,7 +3,7 @@
 """
 MUTASYON SINAVI — X165 nöbeti gerçekten görüyor mu
 
-Her mutant bir kuralı bozar ya da ESKİ hâli (1731cd52: çözücü `pnl` ister, yaş yok, `applyPnL` üst bara yaymaz) geri
+Her mutant bir kuralı bozar ya da ESKİ hâli (1731cd52: çözücü `pnl` ister, yaş yok) ya da yasaklı hâli (`applyPnL` toplam yayar) geri
 getirir; `x165_pnl_yas_guard` onunla ölmek zorundadır (çıkış 1). Davranış mutantı DERLENMELİ. Dosyaların GEÇİCİ kopyası
 bozulur, nöbet `SK_X165_KOK=<kopya>` ile koşar. Depoya YAZILMAZ. (Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
 """
@@ -39,7 +39,6 @@ MUTANTLAR = [
     ("M2 hiç soluk değil", YAS, "        return .soluk(saniye: yasMs / 1000)\n", "        return .taze\n"),
     ("M3 an yok → taze", YAS, "guard let an, an.isFinite else { return .yasYok }", "guard let an, an.isFinite else { return .taze }"),
     ("M4 kesirsiz ISO okunmaz", YAS, "kesirli.date(from: iso) ?? tam.date(from: iso)", "kesirli.date(from: iso)"),
-    ("M5 toplam en yeni satır", YAS, "satirlar.compactMap { an($0) }.min()", "satirlar.compactMap { an($0) }.max()"),
     ("M6 yaş yukarı yuvarlanır", YAS, "return .soluk(saniye: yasMs / 1000)", "return .soluk(saniye: (yasMs + 999) / 1000)"),
     ("M7 eşik 6 sn", YAS, "let yasMs = Int(((simdi - an) * 1000).rounded())", "let yasMs = Int(((simdi - an) * 1000).rounded()) - 1000"),
     ("M7b taze iken saniyelik uyanış", YAS, "if simdi < esik { return esik }", "if simdi < esik { return simdi + 1 }"),
@@ -57,19 +56,19 @@ MUTANTLAR = [
     ("M12 setPositions yaşı seçmez", POZ,
      "p.pnlAsOf = CanliOncelik.secim(yanit: pos.pnlAsOf, canli: c.map { $0.asOf }, canliAn: c?.an, simdi: simdi)",
      "p.pnlAsOf = pos.pnlAsOf"),
-    ("M13 eski hâl: applyPnL üst bara yaymaz", POZ,
-     "            NotificationCenter.default.post(\n                name: .uPnlUpdated,\n                object: nil,\n"
-     "                userInfo: Self.uPnlBilgisi(totalPnl, openPositions)\n            )\n        }\n    }\n\n    // MARK: - Private Helpers",
-     "            _ = totalPnl\n        }\n    }\n\n    // MARK: - Private Helpers"),
-    ("M14 uPnL yükü yaşsız", POZ, '        if let an = PnlYas.toplamAn(satirlar.map(\\.pnlAsOf)) { bilgi["asOfAn"] = an }\n', ""),
-    ("M15 eski yük geri", POZ, "                        userInfo: Self.uPnlBilgisi(totalPnl, self.openPositions)",
-     '                        userInfo: ["totalPnl": totalPnl]'),
+    ("M13 applyPnL yeniden toplam yayar", POZ,
+     "            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)\n",
+     "            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)\n"
+     "            let totalPnl = openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }\n"
+     "            NotificationCenter.default.post(name: .uPnlUpdated, object: nil, userInfo: [\"totalPnl\": totalPnl])\n"),
+    ("M14 REST yolu yaş yüküne döner", POZ, '                        userInfo: ["totalPnl": totalPnl]',
+     '                        userInfo: ["totalPnl": totalPnl, "asOfAn": 0.0]'),
     # ── U ──
     ("M16 equity yaşı yazmaz", RTVM, "let an = PnlYas.an(update.asOf)", "let an: TimeInterval? = nil"),
     ("M17 rulesVersion'a göre seçer", RTVM, "let an = PnlYas.an(update.asOf)",
      'let rulesVersion = update.asOf == nil ? "CH_13" : "SK_1"; let an = rulesVersion == "SK_1" ? PnlYas.an(update.asOf) : nil'),
-    ("M18 satır toplamı yaşı okumaz", RTVM, 'let an = notification.userInfo?["asOfAn"] as? TimeInterval',
-     "let an: TimeInterval? = nil"),
+    ("M18 satır toplamı da yaş yazar", RTVM, "                    let pnlDecimal = Decimal(totalPnl)\n",
+     "                    let pnlDecimal = Decimal(totalPnl)\n                    self.unrealizedPnlAn = nil\n"),
     # ── G ──
     ("M19 kanon dışı soluk oran", KAT, ".opacity(hal.solukMu ? PnlYas.solukGorunurluk : 1)", ".opacity(hal.solukMu ? 0.3 : 1)"),
     ("M20 yaş satırı başka söz", KAT, '"sk.terminal.sonGorulenKisa", saniye', '"sk.terminal.sonGorulen", saniye'),

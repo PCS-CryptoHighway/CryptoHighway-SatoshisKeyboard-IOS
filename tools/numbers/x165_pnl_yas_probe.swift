@@ -1,6 +1,6 @@
 // x165_pnl_yas_probe — `x165_pnl_yas_guard`ın derlediği sınav (X165). Nöbet değildir.
-// Girdi (argv[1]): JSON { "hal": [{"asOf": String|null, "simdi": Double}], "an": [String|null], "toplam": [[String|null]], "uyanis": [{"an": Double|null, "simdi": Double}] }
-// Çıktı: JSON { "hal": ["yasYok"|"taze"|"soluk:N"], "an": [Double|null], "toplam": [Double|null] }.
+// Girdi (argv[1]): JSON { "hal": [{"asOf": String|null, "simdi": Double}], "an": [String|null], "uyanis": [{"an": Double|null, "simdi": Double}] }
+// Çıktı: JSON { "hal": ["yasYok"|"taze"|"soluk:N"], "an": [Double|null], "uyanis": [Double|null] }.
 
 import Foundation
 
@@ -16,13 +16,10 @@ struct Probe {
             }
         }
         let an: [Any] = (g["an"] as! [Any]).map { PnlYas.an($0 as? String).map { $0 as Any } ?? NSNull() }
-        let toplam: [Any] = (g["toplam"] as! [[Any]]).map { l in
-            PnlYas.toplamAn(l.map { $0 as? String }).map { $0 as Any } ?? NSNull()
-        }
         let uyanis: [Any] = (g["uyanis"] as! [[String: Any]]).map { v in
             PnlYas.sonrakiUyanis(an: v["an"] as? Double, simdi: v["simdi"] as! Double).map { $0 as Any } ?? NSNull()
         }
-        let c: [String: Any] = ["hal": hal, "an": an, "toplam": toplam, "uyanis": uyanis]
+        let c: [String: Any] = ["hal": hal, "an": an, "uyanis": uyanis]
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys]))
     }
 }

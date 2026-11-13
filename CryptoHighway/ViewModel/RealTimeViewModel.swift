@@ -32,7 +32,8 @@ final class RealTimeViewModel: ObservableObject {
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
     /// X165 (KARAR 153 K3): `unrealizedPnl`'in fiyat anı (sn). `nil` = an bilinmiyor → sayı aynen, yaş satırı yok.
-    /// Kaynak: SK_1 `equityUpdate.asOf` · satır toplamında en eski bilinen satır anı. `rulesVersion`'a göre SEÇİLMEZ.
+    /// Kaynak YALNIZ `equityUpdate.asOf` (toplamı Server kurar, KARAR 153 K2). `rulesVersion`'a göre SEÇİLMEZ.
+    /// REST yenilemesinin eski `.uPnlUpdated` yolu bugünkü gibi kalır, yaş yazmaz (iki kaynaklılığı X189).
     @Published var unrealizedPnlAn: TimeInterval? = nil
 
     // MARK: - Private Properties
@@ -126,8 +127,6 @@ final class RealTimeViewModel: ObservableObject {
             .sink { [weak self] notification in
                 guard let self else { return }
                 if let totalPnl = notification.userInfo?["totalPnl"] as? Double {
-                    let an = notification.userInfo?["asOfAn"] as? TimeInterval
-                    if self.unrealizedPnlAn != an { self.unrealizedPnlAn = an }
                     let pnlDecimal = Decimal(totalPnl)
                     if self.unrealizedPnl != pnlDecimal {
                         self.unrealizedPnl = pnlDecimal

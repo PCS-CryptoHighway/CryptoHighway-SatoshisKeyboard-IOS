@@ -186,16 +186,9 @@ final class PositionsViewModel: ObservableObject {
             NotificationCenter.default.post(
                 name: .uPnlUpdated,
                 object: nil,
-                userInfo: Self.uPnlBilgisi(totalPnl, openPositions)
+                userInfo: ["totalPnl": totalPnl]
             )
         }
-    }
-
-    /// `.uPnlUpdated` yükü: toplam + X165 toplamın yaşı (en eski bilinen satır anı; yoksa anahtar yok).
-    private static func uPnlBilgisi(_ totalPnl: Double, _ satirlar: [Position]) -> [String: Any] {
-        var bilgi: [String: Any] = ["totalPnl": totalPnl]
-        if let an = PnlYas.toplamAn(satirlar.map(\.pnlAsOf)) { bilgi["asOfAn"] = an }
-        return bilgi
     }
 
     // MARK: - Public Accessors
@@ -300,7 +293,7 @@ final class PositionsViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .uPnlUpdated,
                         object: nil,
-                        userInfo: Self.uPnlBilgisi(totalPnl, self.openPositions)
+                        userInfo: ["totalPnl": totalPnl]
                     )
                 }
             }
@@ -588,13 +581,8 @@ final class PositionsViewModel: ObservableObject {
             p.pnlAsOf = update.asOf
             openPositions[i] = p
             canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)
-            // X165: üst bar uPnL'inin kaynağı da yayındır (SK_1 satırı istemcide hesaplanmaz; 455).
-            let totalPnl = openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
-            NotificationCenter.default.post(
-                name: .uPnlUpdated,
-                object: nil,
-                userInfo: Self.uPnlBilgisi(totalPnl, openPositions)
-            )
+            // X165 (KARAR 153 K2): yalnız satır. Üst bar uPnL'i ve toplamı Server'ın `equityUpdate`'inden;
+            // istemci satırları toplayıp yaymaz (KARAR 61) — yoksa başlık iki kaynak arasında saniyede bir oynardı.
         }
     }
 

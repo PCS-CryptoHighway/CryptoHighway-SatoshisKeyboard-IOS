@@ -10,14 +10,15 @@ duruyordu. Kural: istemci yalnız YAZAR ve yaşı söyler (hesaplamaz, 455); `ş
 
   D  DAVRANIŞ (swiftc probe) — `PnlYas.hal`: taze → düz · sınır 5 sn taze · 5,001 sn → soluk 5 · 6 sn → soluk 6 ·
      an yok / boş / bozuk → yasYok · kesirsiz ISO okunur · ileri an (saat kayması) taze; `an` ms hassas;
-     `toplamAn` = en eski bilinen satır anı (anı olmayan satır yaş iddia etmez); `sonrakiUyanis` takvimi: an yok →
+     `sonrakiUyanis` takvimi: an yok →
      hiç · taze → yalnız eşik anı · soluk → sonraki tam saniye (sabit 1 sn kadans yok).
   R  SÖZLEŞME — `pnlUpdate` alanı `pcs` (`pnl` değil) ve `asOf` taşınır; `equityUpdate` `asOf` taşınır.
      KAPI (orkestra kapsam kararı): kare YALNIZ `rulesVersion == "SK_1"` ise yayılır — etiketsiz (CH_13) kare
      satıra yazmaz (Classic yerel kural yolu ölçülmeden değişmez; CH_13 canlı yolu X185).
-  P  POZİSYON — `applyPnL` yaşı yayından yazar ve üst bara yayar; `setPositions` yaşı seçilen değerle seçer
-     (X159 kuralı); uPnL yükü en eski satır anını taşır; `Position.pnlAsOf` add-only.
-  U  ÜST BAR — `RealTimeViewModel.unrealizedPnlAn` equity `asOf`'undan ve satır toplamından; `rulesVersion` seçimi YOK.
+  P  POZİSYON — `applyPnL` YALNIZ satırı yazar (PnL + yaş): `.uPnlUpdated` yaymaz, üst bar toplamına dokunmaz
+     (KARAR 153 K2 / KARAR 61: toplamı Server kurar); `setPositions` yaşı seçilen değerle seçer (X159 kuralı);
+     `Position.pnlAsOf` add-only; REST yenilemesinin eski `.uPnlUpdated` yükü değişmez (X189).
+  U  ÜST BAR — `RealTimeViewModel.unrealizedPnlAn` YALNIZ equity `asOf`'undan (tek yazıcı); `rulesVersion` seçimi YOK.
   G  GÖRÜNÜM (rol süpürmesi) — katman `PnlYas.hal` + 0.6 + `sk.terminal.sonGorulenKisa` + hareket kanonu
      (`RDLMotion.state`), an yoksa katman yok; Classic kart + liste çekirdeği; Pro'da ve Wallet'ta HER uPnL
      `Text(pnlString)` katmanlı; başlık uPnL parası katmanlı.
@@ -71,8 +72,6 @@ HAL = [
 HAL_BEKLENEN = ["taze", "taze", "soluk:5", "soluk:6", "soluk:36", "yasYok", "yasYok", "yasYok", "soluk:7", "taze"]
 AN = [ISO, None, "2026-11-13T12:00:03.250Z"]
 AN_BEKLENEN = [T0, None, T0 + 2.75]
-TOPLAM = [[ISO, None, "2026-11-13T12:00:03.250Z"], [None, None], [], ["2026-11-13T12:00:03.250Z"]]
-TOPLAM_BEKLENEN = [T0, None, None, T0 + 2.75]
 # Takvim (sabit 1 sn kadans yok — `countdown_kadans`): an yok → hiç · taze → yalnız eşik anı · soluk → sonraki tam saniye.
 UYANIS = [dict(an=None, simdi=T0), dict(an=T0, simdi=T0 + 1), dict(an=T0, simdi=T0 + 5.001), dict(an=T0, simdi=T0 + 6.4)]
 UYANIS_BEKLENEN = [None, T0 + 5.001, T0 + 6, T0 + 7]
@@ -133,7 +132,7 @@ def davranis(yasa: dict[str, list[str]], yas: str, tazelik: str) -> None:
                 return
             cikti.replace(onbellek)
         g = Path(d) / "girdi.json"
-        g.write_text(json.dumps({"hal": HAL, "an": AN, "toplam": TOPLAM, "uyanis": UYANIS}), encoding="utf-8")
+        g.write_text(json.dumps({"hal": HAL, "an": AN, "uyanis": UYANIS}), encoding="utf-8")
         k = subprocess.run([str(onbellek), str(g)], capture_output=True, text=True, timeout=120)
     if k.returncode != 0:
         yasa["D"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
@@ -141,7 +140,6 @@ def davranis(yasa: dict[str, list[str]], yas: str, tazelik: str) -> None:
     c = json.loads(k.stdout)
     for ad, cikan, beklenen, kiyas in (("hal", c.get("hal", []), HAL_BEKLENEN, lambda a, b: a == b),
                                        ("an", c.get("an", []), AN_BEKLENEN, esit),
-                                       ("toplam", c.get("toplam", []), TOPLAM_BEKLENEN, esit),
                                        ("uyanis", c.get("uyanis", []), UYANIS_BEKLENEN, esit)):
         if len(cikan) != len(beklenen):
             yasa["D"].append(f"{ad}: {len(cikan)} cevap · {len(beklenen)} vaka")
@@ -175,16 +173,13 @@ def pozisyon(yasa: dict[str, list[str]], t: str, model: str) -> None:
     a = govde(t, "func applyPnL(")
     if a is None or "p.pnlAsOf = update.asOf" not in a or not re.search(r"canliPnl\[update\.positionId\]\s*=\s*\(pnlString,\s*Date\(\)\.timeIntervalSince1970,\s*update\.asOf\)", a):
         yasa["P"].append("`applyPnL` yaşı yayından yazmıyor (satır ya da canlı kayıt)")
-    if a is None or not re.search(r"name:\s*\.uPnlUpdated[\s\S]{0,80}?userInfo:\s*Self\.uPnlBilgisi\(", a):
-        yasa["P"].append("`applyPnL` üst bar uPnL'ine yaymıyor (kaynak yayın değil)")
+    if a is None or re.search(r"uPnlUpdated|totalPnl|projectedUsd|unrealizedPnl|NotificationCenter", a):
+        yasa["P"].append("`applyPnL` üst bar toplamını yazıyor/yayıyor (KARAR 153 K2: toplamı Server kurar, istemci toplamaz)")
     s = govde(t, "private func setPositions(")
     if s is None or not re.search(r"p\.pnlAsOf\s*=\s*CanliOncelik\.secim\(yanit:\s*pos\.pnlAsOf,\s*canli:\s*c\.map\s*\{\s*\$0\.asOf\s*\},\s*canliAn:\s*c\?\.an", s):
         yasa["P"].append("`setPositions(OPEN)`: yaş, seçilen değerle (X159 kuralı) seçilmiyor")
-    b = govde(t, "private static func uPnlBilgisi(")
-    if b is None or not re.search(r"PnlYas\.toplamAn\(satirlar\.map\(\\\.pnlAsOf\)\)", b) or '"asOfAn"' not in b:
-        yasa["P"].append("uPnL yükü en eski satır anını taşımıyor")
-    elif len(re.findall(r"userInfo:\s*\[\s*\"totalPnl\"", t)):
-        yasa["P"].append("bir uPnL yayını yaşsız eski yükle (`[\"totalPnl\": …]`) çıkıyor")
+    if len(re.findall(r"name:\s*\.uPnlUpdated", t)) != 2 or len(re.findall(r"userInfo:\s*\[\"totalPnl\":\s*totalPnl\]", t)) != 2:
+        yasa["P"].append("REST/WS-fiyat yolunun eski `.uPnlUpdated` yayını (2 yer, `[\"totalPnl\": …]`) değişti — X189'a dek aynen kalır")
 
 
 def ust_bar(yasa: dict[str, list[str]], t: str) -> None:
@@ -193,8 +188,8 @@ def ust_bar(yasa: dict[str, list[str]], t: str) -> None:
         yasa["U"].append("`RealTimeViewModel.unrealizedPnlAn` yok")
     if not re.search(r"equityUpdates[\s\S]*?let\s+an\s*=\s*PnlYas\.an\(update\.asOf\)[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*an", t):
         yasa["U"].append("equity yolu uPnL yaşını `asOf`'tan yazmıyor")
-    if not re.search(r"\.uPnlUpdated[\s\S]*?userInfo\?\[\"asOfAn\"\]\s*as\?\s*TimeInterval[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*an", t):
-        yasa["U"].append("satır toplamı yolu uPnL yaşını yazmıyor")
+    if len(re.findall(r"self\.unrealizedPnlAn\s*=", t)) != 1:
+        yasa["U"].append("uPnL yaşının yazıcısı tek değil (yalnız equity `asOf`'u yazar)")
     if "rulesVersion" in t:
         yasa["U"].append("`RealTimeViewModel` `rulesVersion`'a göre seçiyor (KARAR 153 Ek: istemci seçmez, toplamaz)")
 
@@ -249,8 +244,8 @@ def main() -> int:
             for h in l:
                 print(f"   · {k} · {h}")
         return 1
-    print(f"✅ x165_pnl_yas: D swiftc {len(HAL) + len(AN) + len(TOPLAM) + len(UYANIS)} vaka · R `pcs` + `asOf` + yalnız SK_1 karesi · P yaş yayından, X159 "
-          "seçimiyle · U equity + satır toplamı, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
+    print(f"✅ x165_pnl_yas: D swiftc {len(HAL) + len(AN) + len(UYANIS)} vaka · R `pcs` + `asOf` + yalnız SK_1 karesi · P yalnız satır (toplam yaymaz), yaş X159 "
+          "seçimiyle · U yaş yalnız equity asOf, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
     return 0
 
 
