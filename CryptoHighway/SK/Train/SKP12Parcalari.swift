@@ -157,7 +157,7 @@ struct SKP12OnizlemeSatirlari: View {
                              deger: p.map { "TP " + SKP12Bicim.ucret($0.ucretTpP1x) + " · SL " + SKP12Bicim.ucret($0.ucretSlP1x) } ?? "—",
                              degerRengi: p == nil ? .rdlSoluk : .rdlZarar)
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", atrN.map { SKSayi.sayi($0, hane: 0, dil: dil) } ?? "—"),
-                             deger: SKP12Bicim.fiyat(onizleme?.atr?.deger),
+                             deger: onizleme?.atr.map { SKSayi.fark($0.deger, referans: onizleme?.canli?.fiyat ?? p?.giris, dil: dil) } ?? "—",
                              degerRengi: onizleme?.atr == nil ? .rdlSoluk : .rdlMetin)
         }
     }

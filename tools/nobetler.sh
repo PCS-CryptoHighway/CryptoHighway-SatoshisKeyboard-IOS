@@ -611,7 +611,8 @@ fi
 # 2026-11-13 · iOS sk-x162 (orkestra ba8dd763, X162): 570 + x162_yanit_sirasi_guard (uçuştaki ESKİ yanıt son hâl olmaz — `SKYanitSirasi` yalnız en son çıkan istek yazar, `SKYenilemeKapisi` uçuşta gelen sinyali biriktirir; gerçek SKEventServisi sahte ağla 3 senaryo; Arcade · Event · Signal (WS PnL korunur) · LeaderBoard) = 571.
 # 2026-11-13 · orkestra ba8dd763 birleştirme: X160 (572) + X162 x162_yanit_sirasi_guard (1) = 573.
 # 2026-11-13 · orkestra 722479e2 birleştirme: 573 + X151 acik_kaynak_x151_guard (açık kaynak lisans sayfası: `lisanslar.html` kayıtla ve üreteçle eşit, Classic Settings + SK çekmece girişi, EN+TR söz; mutasyon 16/16) = 574.
-NOBET_TABANI=574
+# 2026-11-13 · iOS sk-x156 (orkestra 722479e2, X156): 574 + sk_fiyat_farki_x156_guard (fiyat FARKI — uzaklık · aralık genişliği · ATR · değişim — referans fiyatın hanesiyle, `SKSayi.fark`; P04 `$900,000` → `$900,00`) = 575.
+NOBET_TABANI=575
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -555,7 +555,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             if let a = o.atr, let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", SKSayi.sayi(n, hane: 0, dil: dil)),
-                                 deger: SKSanalDolar.fiyat(a.deger, dil: dil))
+                                 deger: SKSayi.fark(a.deger, referans: o.canli?.fiyat ?? o.plan?.giris, dil: dil))
             }
         } else if let h = onizlemeHatasi {
             SKYuzeyDurumu(metin: h.metin, renk: .rdlSoluk)
@@ -1153,7 +1153,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             }
             if let olcu = i["atr"].sayi, let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", SKSayi.sayi(n, hane: 0, dil: dil)),
-                                 deger: SKSanalDolar.fiyat(olcu, dil: dil))
+                                 deger: SKSayi.fark(olcu, referans: i["flagP"].sayi, dil: dil))
             }
             // Blok 534-c · şimdi girersen (sunucunun ölçüsü); taze fiyat yoksa OFFLINE.
             if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum), g.canli == nil || g.canli?.simdiGirersen != nil {
@@ -1238,7 +1238,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             if let olcu = (t.karar["atr"]?.sayi ?? isaret(t)?["atr"].sayi),
                let n = baglam.ders.sabitler["ATRN"]?.deger.sayi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", SKSayi.sayi(n, hane: 0, dil: dil)),
-                                 deger: SKSanalDolar.fiyat(olcu, dil: dil))
+                                 deger: SKSayi.fark(olcu, referans: t.dolumlar.first.flatMap { Double($0.fiyat) } ?? isaret(t)?["flagP"].sayi, dil: dil))
             }
             if let giris = t.dolumlar.first {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),

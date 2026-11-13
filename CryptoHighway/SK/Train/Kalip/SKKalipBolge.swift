@@ -480,7 +480,7 @@ struct SKKalipBolge: SKKalipGorunumu {
         if z.st == .wait {
             if let u = z.uzaklik {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p04.uzaklik", value: "DISTANCE TO FIRST TOUCH"),
-                                 deger: SKSanalDolar.fiyat(u.fiyat, dil: dil) + " · " + SKSayi.carpan(u.atr, dil: dil) + " ATR",
+                                 deger: SKSayi.fark(u.fiyat, referans: z.y0, dil: dil) + " · " + SKSayi.carpan(u.atr, dil: dil) + " ATR",
                                  degerRengi: .rdlVeri)
                 SKOlcekCubugu(oran: SKBolgeSunum.yakinlik(uzaklikAtr: u.atr, far: sabit("FAR")), rol: .veri, boyut: .orta)
             } else if gorunur?.canli == nil {
@@ -518,7 +518,7 @@ struct SKKalipBolge: SKKalipGorunumu {
                 if z.st == .wait {
                     Text(AppLocale.t("sk.train.p04.uzaklik", value: "DISTANCE TO FIRST TOUCH"))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    Text(verbatim: z.uzaklik.map { SKSayi.sayi($0.atr, hane: 2, dil: dil) + " ATR · " + SKSanalDolar.fiyat($0.fiyat, dil: dil) } ?? "—")
+                    Text(verbatim: z.uzaklik.map { SKSayi.sayi($0.atr, hane: 2, dil: dil) + " ATR · " + SKSayi.fark($0.fiyat, referans: z.y0, dil: dil) } ?? "—")
                         .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlVeri).skTekSatir()
                     SKOlcekCubugu(oran: SKBolgeSunum.yakinlik(uzaklikAtr: z.uzaklik?.atr, far: sabit("FAR")), rol: .veri, boyut: .buyuk)
                 } else {

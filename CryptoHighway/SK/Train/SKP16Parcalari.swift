@@ -445,7 +445,7 @@ struct SKP16Uclusu: View {
     var body: some View {
         let dil = AppLocale.paraDili
         HStack(alignment: .top, spacing: normalizeWidth(6)) {
-            kolon(AppLocale.t("sk.train.p16.aralikBirim", value: "RANGE UNIT"), satir.map { SKSanalDolar.fiyat($0.aralikBirim, dil: dil) }, .rdlVeri)
+            kolon(AppLocale.t("sk.train.p16.aralikBirim", value: "RANGE UNIT"), satir.map { SKSayi.fark($0.aralikBirim, referans: $0.fiyat, dil: dil) }, .rdlVeri)
             kolon(AppLocale.t("sk.train.p15.fiyat", value: "PRICE"), satir.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) }, .rdlMetin)
             kolon(AppLocale.t("sk.train.p16.ortHacim", value: "AVG VOLUME"), satir.map { SKSayi.sayi($0.ortHacim, hane: 0...2, dil: dil) }, .rdlVeri)
         }

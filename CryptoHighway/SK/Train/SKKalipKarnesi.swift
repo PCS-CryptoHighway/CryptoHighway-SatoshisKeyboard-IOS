@@ -196,7 +196,7 @@ private struct SKP01Karnesi: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.basaBasAtr", value: "BREAK-EVEN · ATR"),
                              deger: KB.atr2(be?.n("x")), degerRengi: .rdlVeri)
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.girisAtrOrt", value: "ATR AT ENTRY · AVG"),
-                             deger: n > 0 ? k.n("atrAvg").map { SKSanalDolar.fiyat($0, dil: KB.dil) } ?? "—" : "—",
+                             deger: n > 0 ? k.n("atrAvg").map { SKSayi.fark($0, referans: nil, dil: KB.dil) } ?? "—" : "—",
                              degerRengi: .rdlVeri)
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.tpOrt", value: "AVERAGE AT TP"),
                              deger: KB.pnl(k.n("aw")), degerRengi: KB.renk(k.n("aw")))

@@ -90,6 +90,16 @@ public enum SKSayi {
         return s.hasPrefix("-") ? "-$" + s.dropFirst() : "$" + s
     }
 
+    /// Fiyat FARKI (X156): uzaklık · aralık genişliği · ATR · değişim — hane
+    /// REFERANS fiyatın (`fiyatBasamagi(referans)`), farkın kendi büyüklüğünün
+    /// değil: 900 @ 65.000 → EN `$900.00` · TR `$900,00` (eski `$900.000`
+    /// binlik okunuyordu); 0,5 @ 101 → `$0.500`. Referans yoksa ya da sıfır /
+    /// sonlu değilse iki hane (dolar tutarı). Aynı `$`/eksi kuralı.
+    public static func fark(_ f: Double, referans: Double?, dil: SKParaDili) -> String {
+        let hane = referans.flatMap { $0.isFinite && $0 != 0 ? SKSanalDolar.fiyatBasamagi($0) : nil } ?? 2
+        return fiyat(f, dil: dil, hane: hane)
+    }
+
     /// Grafik EKSENİ sayısı (K6 notu §3.2, K6-a/b): hane grafik başına sabit
     /// (çağıran `fiyatBasamagi(son kapanış)` verir), `$` yok. Server `eksenSayisi`.
     public static func eksen(_ n: Double, dil: SKParaDili, hane: Int) -> String {

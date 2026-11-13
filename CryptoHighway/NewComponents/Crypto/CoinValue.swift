@@ -109,7 +109,7 @@ struct CoinValue: View {
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
                     // işareti basan '$-' bitti).
-                    Text(change == 0 ? "—" : (change > 0 ? "+" : "") + SKSayi.fiyat(change, dil: AppLocale.paraDili))
+                    Text(change == 0 ? "—" : (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(changeColor)
                         .contentTransition(.numericText())

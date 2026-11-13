@@ -249,7 +249,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     }
                 }
                 if let atrDegeri = k["atr"]?.sayi, let atrN = k["atrN"]?.sayi {
-                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", Self.tam(atrN)), deger: SKSanalDolar.fiyat(atrDegeri, dil: AppLocale.paraDili))
+                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p02.kural.atr", Self.tam(atrN)), deger: SKSayi.fark(atrDegeri, referans: Self.kuralGirdileri.lazy.compactMap { k[$0.alan]?.sayi }.first, dil: AppLocale.paraDili))
                 }
             }
         }

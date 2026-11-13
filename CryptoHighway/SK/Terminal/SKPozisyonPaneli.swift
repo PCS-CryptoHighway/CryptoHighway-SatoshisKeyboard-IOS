@@ -169,7 +169,7 @@ struct SKPozisyonKarti: View {
                 // §9 D5: amber, tek satır, akışı bölmez; likidasyonun kendisi kırmızı ve karnedir.
                 // Likidasyon fiyatı TEK KAYNAK sunucu (`PositionDTO.liqPrice`, TF 2009 K2).
                 SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.likYakin",
-                                                 SKSanalDolar.fiyat(abs(m.fiyat - pozisyon.liqPrice), dil: AppLocale.paraDili)),
+                                                 SKSayi.fark(abs(m.fiyat - pozisyon.liqPrice), referans: m.fiyat, dil: AppLocale.paraDili)),
                               renk: .rdlAmber)
                     .monospacedDigit()
                     .onAppear { uyarildi = true }

@@ -230,7 +230,7 @@ MUTANTLAR = [
     ("T19-ks2-abs", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map(abs))'),
     ("T19-ks3-brut-net-alani", CS, "deger: SKTrainPara.pnl(a.brutP1x)", "deger: SKTrainPara.pnl(a.netP1x)"),
     ("T19-ks4-acik-nil", K, "SKTrainCanliSonucSatirlari(acik: g.canli?.acik)", "SKTrainCanliSonucSatirlari(acik: nil)"),
-    ("T19-ks5-p04-birim", B, "SKSanalDolar.fiyat(u.fiyat, dil: dil)", "SKSanalDolar.fiyat(u.atr, dil: dil)"),
+    ("T19-ks5-p04-birim", B, "SKSayi.fark(u.fiyat, referans: z.y0, dil: dil)", "SKSayi.fark(u.atr, referans: z.y0, dil: dil)"),
     ("T19-ks6-p02-sl-tp", SY, "SKSanalDolar.fiyat(gi.sl, dil: dil)", "SKSanalDolar.fiyat(gi.tp, dil: dil)"),
     ("T19-ks7-rounded", KK, 'deger: KB.pnl(k.n("aw"))', 'deger: KB.pnl(k.n("aw").map { $0.rounded() })'),
     ("T19-ks8-kovalama-amber", CS, ".foregroundStyle(s.chase ? Color.rdlAmber : Color.rdlMetin)", ".foregroundStyle(Color.rdlMetin)"),
