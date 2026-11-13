@@ -137,6 +137,10 @@ ISTISNA = {
     # I-P09a-1 (P09-PLAN §3 Onay listesi · KARAR 57 terim ailesi «OKUMA · KUTU · PENCERE · TREND · YATAY …»): TREND
     # Türkçede de TREND (karşıtı YATAY çevrilir); pilot P09-T012 `T('TREND','TREND')`, Onay 210 ✅. Yalnız bu üç P09 satırı;
     # genel TERIM'e girmez (başka yüzeyde EN «trend» sızıntısı yine yakalanır).
+    # X213-i (DERSLER KARAR 157 d · Onay 281): başlık toplam hücresinin etiketi «EQUITY» EN = TR — İngilizce kalan terim,
+    # komşu hücreler GOLD · uPNL · USD gibi (KARAR 57); yedek TR adayı «VARLIK» yalnız Reader isterse. Yalnız bu anahtar;
+    # genel TERIM'e girmez (başka yüzeyde EN «equity» sızıntısı yine yakalanır).
+    "header.coin.equity": "başlık toplam hücresi EQUITY; KARAR 157 (d), Onay 281: EN = TR İngilizce kalan terim",
     "sk.train.p09.karar.TREND": "P09 okuma tuşu TREND; KARAR 57 terim ailesi, pilot TR baytı aynı, Onay 210",
     "sk.train.p09.durum.trend": "P09 sonuç rozeti TREND; KARAR 57 terim ailesi, Onay 210",
     "sk.train.p09.isabet.trend": "P09 karne satırı «TREND → TREND»; KARAR 57 terim ailesi, Onay 210",

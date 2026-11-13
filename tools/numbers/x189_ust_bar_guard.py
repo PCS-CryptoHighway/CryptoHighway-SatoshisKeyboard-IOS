@@ -22,6 +22,13 @@ Kural: istemci toplamaz, seçmez; başlık yalnız Server'ın son `equityUpdate`
      (`header.coin.equity`, EN = TR), değeri `projectedUsd` aynen, rengi NÖTR (`HeaderCoin` varsayılanı; `valueColor`
      yok, kâr/zarar rengi yok — `renk_rolu`); «uPNL» etiketi yalnız gerçekleşmemiş PnL'i (`realTimeVM.unrealizedPnl`)
      gösteren dosyalarda, toplamı (`projectedUsd`) okuyan dosyada asla.
+  K  KAYNAK (X214 ölçümü, orkestra 206fb836 onayı) — S'nin «bilinen düşüş»ü açık pozisyon SAYISININ ekrandan bağımsız
+     bilinmesine dayanır: Server her bağlantıyı `{pcs, activeMissions, presence}` aboneliğiyle başlatır, her abonelikte
+     `positionsReady`, her açılış/kapanışta (`activeMissions:change` CREATED/CLOSED) `positionsDirty` yollar; iOS
+     `RealTimeService` ikisini yayınlara geçirir, `PositionsViewModel.subscribeToPositionUpdates` İKİSİNDE de
+     `refreshPositions(targetStatus: "OPEN", forceRefresh: true)` koşar. Server kökü `tools/ortak/sunucu_kok` (tek
+     kapı), okunamazsa ÖLÇÜLEMEDİ. ⓘ Hedefsiz (`targetStatus`suz) `refreshPositions` çağrısı ÖLÜ koddur
+     (`guard let status = targetStatus else { return }`): kırmızı değil, dosya:satır bilgi satırında görünür (kuyruk).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴/ÖLÇÜLEMEDİ.
 
 Koşum: python3 tools/numbers/x189_ust_bar_guard.py · Mutasyon: `x189_ust_bar_mutasyon.py`.
@@ -36,6 +43,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
 KOK = Path(os.environ.get("SK_X189_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 YAS = UYG / "ViewModel" / "PnlYas.swift"
@@ -43,12 +53,14 @@ TAZELIK = UYG / "SK" / "Cekirdek" / "SKTerminalTazelik.swift"
 RTVM = UYG / "ViewModel" / "RealTimeViewModel.swift"
 POZ = UYG / "ViewModel" / "PositionsViewModel.swift"
 BASLIK = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
+RTS = UYG / "Service" / "RealTime" / "RealTimeService.swift"
+SRV_WSS = "src/sockets/wssOnline.ts"
 SOZ = {d: UYG / "Localization" / f"{d}.lproj" / "Localizable.strings" for d in ("en", "tr")}
 # «uPNL» etiketinin uygulamadaki biçimleri (Localizable değeri «uPNL…» olan anahtarlar + düz metin).
 UPNL_ETIKETLERI = (r'"header\.coin\.upnl"', r'"pro\.hud\.upnlSim"', r'AppLocale\.t\("uPNL"\)', r'Text\("uPNL"\)')
 PROBE = Path(__file__).resolve().parent / "x189_ust_bar_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-YASALAR = ("T", "Y", "S", "D", "E", "V1")
+YASALAR = ("T", "Y", "S", "D", "E", "K", "V1")
 
 DEGER = [None, "0", "6995.12", "-1.22", "12.50"]
 DEGER_BEKLENEN = ["0", "0", "6995.12", "-1.22", "12.5"]
@@ -176,6 +188,38 @@ def main() -> int:
                 yasa["E"].append(f"{rel} «uPNL» etiketi toplamı (`projectedUsd`) okuyan dosyada")
             if not re.search(r"realTimeVM\.unrealizedPnl\b", s2):
                 yasa["E"].append(f"{rel} «uPNL» etiketi var ama gerçekleşmemiş PnL'i (`realTimeVM.unrealizedPnl`) göstermiyor")
+        # K · sayının kaynağı ekrandan bağımsız (X214)
+        abone = govde(poz, "private func subscribeToPositionUpdates(") or ""
+        for olay in ("positionsReadyUpdates", "positionsDirtyUpdates"):
+            m = re.search(rf"service\.{olay}[\s\S]*?\.store\(in:", abone)
+            if not m or 'refreshPositions(targetStatus: "OPEN", forceRefresh: true)' not in m.group(0):
+                yasa["K"].append(f"`PositionsViewModel` `{olay}` gelince açık listeyi (OPEN) yenilemiyor — sayı ekrana bağımlı olur")
+        try:
+            rts = yorumsuz(RTS.read_text(encoding="utf-8"))
+        except OSError as e:
+            yasa["V1"].append(f"RealTimeService okunamadı: {e}")
+            rts = ""
+        for tur, yayin in (("positionsReady", "positionsReadyUpdates"), ("positionsDirty", "positionsDirtyUpdates")):
+            if rts and not re.search(rf'case "{tur}":\s*{yayin}\.send\(\)', rts):
+                yasa["K"].append(f"`RealTimeService` `{tur}` karesini `{yayin}`e geçirmiyor")
+        sunucu = ortak_kok("ev")
+        try:
+            wss = (sunucu / SRV_WSS).read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"Server `{SRV_WSS}` okunamadı ({sunucu.name}): {e}")
+            wss = ""
+        if wss:
+            v = re.search(r"ws\.subscriptions = new Set\(\[([^\]]*)\]\)", wss)
+            if not v or "'activeMissions'" not in v.group(1):
+                yasa["K"].append("Server bağlantıyı `activeMissions` aboneliğiyle başlatmıyor (`positionsReady`/`positionsDirty` gelmez)")
+            if not re.search(r"if \(ws\.subscriptions!\.has\('activeMissions'\)\) \{\s*sendToClient\(userId, \{ type: 'positionsReady' \}\);", wss):
+                yasa["K"].append("Server abonelikte `positionsReady` yollamıyor")
+            if not re.search(r"evt\.type === 'CREATED' \|\| evt\.payload\.status === 'CLOSED'", wss) or "type: 'positionsDirty'" not in wss:
+                yasa["K"].append("Server açılış/kapanışta `positionsDirty` yollamıyor")
+        for dosya in sorted(UYG.rglob("*.swift")):
+            for i, satir in enumerate(dosya.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if re.search(r"\.refreshPositions\((?![^)]*targetStatus)[^)]*\)", satir) and not satir.lstrip().startswith("//"):
+                    print(f"  ⓘ K · ölü çağrı (hedefsiz `refreshPositions`, hiç yüklemez): {dosya.relative_to(KOK)}:{i}")
         vaka = davranis(yasa)
     kirmizi = [(y, m) for y in YASALAR for m in yasa[y]]
     if kirmizi:
@@ -184,7 +228,7 @@ def main() -> int:
         vakum = any(y == "V1" for y, _ in kirmizi)
         print(f"{'⚪ ÖLÇÜLEMEDİ' if vakum else '🔴'} x189_ust_bar: {len(kirmizi)} ihlal")
         return 2 if vakum else 1
-    print(f"✅ x189_ust_bar: T tek yazıcı (`basligiYaz` ← Server `sonEquity`) · Y istemci toplamı yok · S sıfıra düşüşte silinir, «-» · E başlık «EQUITY» nötr, «uPNL» yalnız PnL'de · D swiftc {vaka} vaka")
+    print(f"✅ x189_ust_bar: T tek yazıcı (`basligiYaz` ← Server `sonEquity`) · Y istemci toplamı yok · S sıfıra düşüşte silinir, «-» · E başlık «EQUITY» nötr, «uPNL» yalnız PnL'de · K sayı ekrandan bağımsız (Server {sunucu.name}) · D swiftc {vaka} vaka")
     return 0
 
 

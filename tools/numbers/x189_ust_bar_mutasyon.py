@@ -14,6 +14,10 @@ import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402
+
+SRV_WSS = "src/sockets/wssOnline.ts"   # K: Server'dan okunan tek dosya; geçici kopyada bozulur, Server'a YAZILMAZ
 NOBET = KOK / "tools/numbers/x189_ust_bar_guard.py"
 RTVM = "CryptoHighway/ViewModel/RealTimeViewModel.swift"
 POZ = "CryptoHighway/ViewModel/PositionsViewModel.swift"
@@ -61,13 +65,31 @@ MUTANTLAR = [
     ("M17 PnL göstermeyen ekranda «uPNL» etiketi doğar", "CryptoHighway/Components/Settings/GraphicsSettingsView.swift",
      "    var body: some View {\n        ZStack {\n            DoctrineAtmosphere(worn: worn)\n",
      '    var body: some View {\n        let _ = Text("uPNL")\n        ZStack {\n            DoctrineAtmosphere(worn: worn)\n', "E"),
+    # K · X214 — açık pozisyon sayısının kaynağı ekrandan bağımsız
+    ("M18 positionsReady OPEN listesini yenilemez", POZ,
+     "        service.positionsReadyUpdates\n            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)\n"
+     "            .sink { [weak self] in\n                self?.refreshPositions(targetStatus: \"OPEN\", forceRefresh: true)\n",
+     "        service.positionsReadyUpdates\n            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)\n"
+     "            .sink { [weak self] in\n", "K"),
+    ("M19 positionsDirty OPEN listesini yenilemez", POZ,
+     "        service.positionsDirtyUpdates\n            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)\n"
+     "            .sink { [weak self] in\n                self?.refreshPositions(targetStatus: \"OPEN\", forceRefresh: true)\n",
+     "        service.positionsDirtyUpdates\n            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)\n"
+     "            .sink { [weak self] in\n", "K"),
+    ("M20 iOS positionsReady karesini yutar", "CryptoHighway/Service/RealTime/RealTimeService.swift",
+     '            case "positionsReady":\n                positionsReadyUpdates.send()\n', '            case "positionsReady":\n                break\n', "K"),
+    ("M21 Server bağlantıyı activeMissions'sız başlatır", "srv:" + SRV_WSS,
+     "new Set(['pcs', 'activeMissions', 'presence'])", "new Set(['pcs', 'presence'])", "K"),
+    ("M22 Server abonelikte positionsReady yollamaz", "srv:" + SRV_WSS,
+     "sendToClient(userId, { type: 'positionsReady' });", "/* positionsReady yok */", "K"),
     ("KONTROL yorum satırı", RTVM, "    private func basligiYaz() {\n", "    private func basligiYaz() {\n        // kontrol\n", None),
 ]
 
 
 def kos(kok: Path) -> tuple[int, str]:
-    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True,
-                       env={**os.environ, "SK_X189_KOK": str(kok)}, timeout=900)
+    env = {k: v for k, v in os.environ.items() if k != "SK_SUNUCU_WORKTREE"}
+    env.update(SK_X189_KOK=str(kok), CHW_SERVER=str(kok / "Server"))
+    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env, timeout=900)
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
@@ -77,13 +99,15 @@ def main() -> int:
         kopya = Path(d)
         shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway",
                         ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.ttf", "*.otf"))   # X213: E `Localizable.strings` okur
+        (kopya / "Server" / SRV_WSS).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ortak_kok("ev") / SRV_WSS, kopya / "Server" / SRV_WSS)
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:
             print(c)
             return 1
         for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
-            p = kopya / dosya
+            p = kopya / "Server" / dosya[4:] if dosya.startswith("srv:") else kopya / dosya
             asil = p.read_text(encoding="utf-8")
             if asil.count(eski) != 1:
                 print(f"🔴 {ad}: çapa {asil.count(eski)} (1 olmalı)")
