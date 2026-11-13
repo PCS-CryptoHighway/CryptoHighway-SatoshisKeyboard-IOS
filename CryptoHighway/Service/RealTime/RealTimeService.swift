@@ -133,9 +133,10 @@ private struct SubscribedPayload: Decodable {
 // X165 (KARAR 153 · `X165-S-SOZLESME.md` §1): Server alanı `pcs`'tir — `pnl` HİÇ gönderilmedi; eski
 // çözücü `pnl` istediği için her yayın `try?` ile sessizce düşüyordu (satır WS'den hiç yazılmıyordu).
 // `asOf` = fiyatın anı (tik), add-only; CH_13 eski biçiminde yok.
-// KAPI (orkestra 722479e2, X165-i kapsam kararı): bu yol 1.3 dahil hiç çalışmadı; Classic CH_13 satırını yerel
-// kural yolu (`KlasikPnlKurali`) yazar ve ölçülmeden değişmez. Kare yalnız `rulesVersion == "SK_1"` ise yayılır;
-// etiketsiz (CH_13 worker) kare bugünkü gibi satıra yazmaz. CH_13 canlı yolu ayrı madde (X185).
+// KAPI — ÜRÜN KURALI (DERSLER KARAR 156 a · X185; ilk hâli X165-i): Classic CH_13 satırının tek yazarı yerel kural
+// yolu (`KlasikPnlKurali`); worker'ın `pcs` karesi aynı sayıyı yaşsız getirir, iki yazar titreşir. Kare yalnız
+// `rulesVersion == "SK_1"` ise yayılır; `rulesVersion`suz (CH_13 worker) ya da `CH_13` etiketli kare satıra YAZMAZ.
+// Yeniden açılma koşulu KARAR 156 (d). Nöbet: `klasik_pnl_455_guard` K4 (gerçek kaynak + Server biçimli kareler).
 public struct PnlUpdate: Equatable {
     public let positionId: String
     public let userId: String

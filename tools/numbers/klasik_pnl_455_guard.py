@@ -19,6 +19,11 @@
   K3 CH_13 — canlı tikte CH_13 (ve `rulesVersion`suz eski) satır Server worker'ının
      gösterdiği sayıyı yazar: `calculatePnL` brütü − `settledP1x`, 2 hane.
      Vektör swiftc'de GERÇEKTEN koşar (`klasik_pnl_455_vektor.json`).
+  K4 KAPI (DERSLER KARAR 156 a · X185, ürün kuralı — geçici değil) — WS `pnlUpdate` karesi
+     `rulesVersion`suz / `CH_13` ise Classic satırını YAZMAZ (satırın tek yazarı K3 kural yolu);
+     `SK_1` karesi yazar. `RealTimeService`in GERÇEK zarf/yük yapıları ve `case "pnlUpdate"`
+     koşulu kaynaktan alınıp swiftc'de derlenir, Server biçimli kareler koşar; yazma yolu
+     (`pnlUpdates.send(upd)`) kapının İÇİNDE ve dosyada tek.
   R1 TEK YAZAR — `PositionsViewModel.recalculatePnL` `pnlUsd`'yi yalnız
      `KlasikPnlKurali.canliPnl(` sonucuyla yazar; gövdede `* margin * leverage` 0.
   R2 ROL TARAMASI — uygulamada `pnlUsd =` ataması yalnız adlı yerlerde: kural
@@ -53,6 +58,7 @@ HARF = UYG / "Utils" / "BuyukHarf.swift"
 KURAL = UYG / "ViewModel" / "KlasikPnlKurali.swift"
 VM = UYG / "ViewModel" / "PositionsViewModel.swift"
 PROBE = Path(__file__).resolve().parent / "klasik_pnl_455_probe.swift"
+RTS = UYG / "Service" / "RealTime" / "RealTimeService.swift"
 VEKTOR = Path(__file__).resolve().parent / "klasik_pnl_455_vektor.json"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -71,7 +77,7 @@ ATAMA_EVLERI = {
     # Kutlama kartının kendi alanı (kapanmış işlemin Server sayısı) — Position ezmesi değil.
     "CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift": ("    init(\n        pnlUsd: Double,",),
 }
-YASALAR = ("K1", "K2", "K3", "R1", "R2", "S1", "V1")
+YASALAR = ("K1", "K2", "K3", "K4", "R1", "R2", "S1", "V1")
 
 
 def blok(kaynak: str, imza: str) -> str:
@@ -87,6 +93,82 @@ def blok(kaynak: str, imza: str) -> str:
             if derinlik == 0:
                 return kaynak[i:k + 1]
     return kaynak[i:]
+
+
+# K4: Server biçimli `pnlUpdate` kareleri (worker CH_13 `{positionId,userId,pcs}` · gözcü SK_1 `+asOf,rulesVersion`).
+KAPI_KARELERI = [
+    ("CH_13 worker karesi (rulesVersion yok)", {"positionId": "p1", "userId": "u1", "pcs": "60.00"}, False),
+    ("açık CH_13 etiketi", {"positionId": "p1", "userId": "u1", "pcs": "60.00", "rulesVersion": "CH_13"}, False),
+    ("boş etiket", {"positionId": "p1", "userId": "u1", "pcs": "60.00", "rulesVersion": ""}, False),
+    ("küçük harf sk_1", {"positionId": "p1", "userId": "u1", "pcs": "60.00", "asOf": "2026-11-13T12:00:00.000Z",
+                         "rulesVersion": "sk_1"}, False),
+    ("SK_1 gözcü karesi", {"positionId": "p2", "userId": "u1", "pcs": "-1.46", "asOf": "2026-11-13T12:00:00.000Z",
+                           "rulesVersion": "SK_1"}, True),
+    ("SK_1 asOf'suz", {"positionId": "p2", "userId": "u1", "pcs": "-1.46", "rulesVersion": "SK_1"}, True),
+]
+
+
+def kapi_probu(yasa: dict[str, list[str]]) -> None:
+    try:
+        rts = RTS.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"`RealTimeService.swift` okunamadı: {e}")
+        return
+    yapilar = [blok(rts, i) for i in ("public struct PnlUpdate: Equatable", "private struct PnlUpdateEnvelope: Decodable",
+                                      "private struct PnlUpdatePayload: Decodable")]
+    if not all(yapilar):
+        yasa["V1"].append("`PnlUpdate` / zarf / yük yapısı bulunamadı")
+        return
+    dal = blok(rts, 'case "pnlUpdate":')
+    m = re.search(r"if let env = try\? JSONDecoder\(\)\.decode\(\s*PnlUpdateEnvelope\.self,\s*from: data\s*\)(.*?)\{", dal, re.S)
+    if not m:
+        yasa["K4"].append("`case \"pnlUpdate\"` kare çözümü bulunamadı (kapı okunamaz)")
+        return
+    if "pnlUpdates.send(upd)" not in dal or len(re.findall(r"pnlUpdates\.send\(", rts)) != 1:
+        yasa["K4"].append("SK_1 karesinin yazma yolu (`pnlUpdates.send(upd)`) kapının içinde ve dosyada tek değil")
+    kosul = m.group(1).strip()
+    kaynak = "import Foundation\n\n" + "\n".join(yapilar) + f"""
+
+func yazar(_ data: Data) -> Bool {{
+    if let env = try? JSONDecoder().decode(PnlUpdateEnvelope.self, from: data) {kosul} {{
+        _ = env
+        return true
+    }}
+    return false
+}}
+
+@main
+struct KapiProbu {{
+    static func main() throws {{
+        let kareler = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [[String: Any]]
+        let sonuc = try kareler.map {{ yazar(try JSONSerialization.data(withJSONObject: ["type": "pnlUpdate", "payload": $0])) }}
+        FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: sonuc))
+    }}
+}}
+"""
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="sk-pnl-455-kapi-") as d:
+        (Path(d) / "kapi.swift").write_text(kaynak, encoding="utf-8")
+        (Path(d) / "kareler.json").write_text(json.dumps([k for _, k, _ in KAPI_KARELERI]), encoding="utf-8")
+        try:
+            derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(Path(d) / "kapi.swift"), "-o", str(Path(d) / "kapi")],
+                                   capture_output=True, text=True, env=env, timeout=300)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"kapı probe'u swiftc koşmadı: {e}")
+            return
+        if derle.returncode != 0:
+            hata = [l for l in derle.stderr.splitlines() if "error:" in l] or ["?"]
+            yasa["K4"].append(f"kapı probe'u derlenmedi: {hata[0][-220:]}")
+            return
+        kos = subprocess.run([str(Path(d) / "kapi"), str(Path(d) / "kareler.json")], capture_output=True, text=True, timeout=60)
+    try:
+        cikan = json.loads(kos.stdout)
+    except ValueError:
+        yasa["K4"].append(f"kapı probe'u çıktı vermedi (çıkış {kos.returncode}): {kos.stderr.strip()[-200:]}")
+        return
+    for (ad, _, bek), got in zip(KAPI_KARELERI, cikan):
+        if got != bek:
+            yasa["K4"].append(f"{ad}: satıra {'yazdı' if got else 'yazmadı'} — beklenen {'yazar' if bek else 'YAZMAZ'}")
 
 
 def kos_probe(yasa: dict[str, list[str]]) -> None:
@@ -193,6 +275,7 @@ def main() -> int:
         yasa["V1"].append(f"vektör {len(durumlar)} durum (SK_1 {sk1}, CH_13/eski {ch}) — en az 6 · 2 · 3")
 
     kos_probe(yasa)
+    kapi_probu(yasa)
 
     kirmizi = sum(len(v) for v in yasa.values())
     if kirmizi:
@@ -201,7 +284,7 @@ def main() -> int:
             for b in yasa[y]:
                 print(f"  {y} {b}")
         return 1
-    print(f"✅ klasik_pnl_455: {len(YASALAR)} yasa yeşil (Server {sunucu.name} · vektör {len(durumlar)})")
+    print(f"✅ klasik_pnl_455: {len(YASALAR)} yasa yeşil (Server {sunucu.name} · vektör {len(durumlar)} · kapı {len(KAPI_KARELERI)} kare)")
     return 0
 
 

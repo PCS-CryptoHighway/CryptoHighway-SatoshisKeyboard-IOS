@@ -26,6 +26,7 @@ KURAL = UYG / "ViewModel" / "KlasikPnlKurali.swift"
 VM = UYG / "ViewModel" / "PositionsViewModel.swift"
 POZ = UYG / "Model" / "Position.swift"
 SINYAL = UYG / "ViewModel" / "SignalViewModel.swift"
+RTS = UYG / "Service" / "RealTime" / "RealTimeService.swift"
 SRV_DOSYALAR = ("src/features/leverage/activeMission/activeMission.service.ts",
                 "src/features/leverage/activeMission/activeMission.controller.ts",
                 "src/workers/activeMission.worker.ts", "src/utils/p1xelScore.ts")
@@ -67,6 +68,13 @@ MUTASYON = [
      "  'filledPrice',\n", "  'filledPrice',\n  'settledP1x',\n", "S1"),
     ("M15 Server calculatePnL boyutu değişir", f"srv:{SRV_SKOR}",
      "pos.baseEnergy.times(pos.powerMultiplier).div(pos.deploymentIndex)", "pos.baseEnergy.div(pos.deploymentIndex)", "S1"),
+    # K4 KAPI (DERSLER KARAR 156 a · X185): CH_13 / etiketsiz kare satırı yazmaz, SK_1 yazar — derlenebilir bozmalar.
+    ("M16 kapı kalkar (CH_13 worker karesi satırı yazar)", RTS, '), env.payload.rulesVersion == "SK_1" {', ") {", "K4"),
+    ("M17 kapı yalnız açık CH_13'ü dışlar (etiketsiz kare yazar)", RTS, '), env.payload.rulesVersion == "SK_1" {', '), env.payload.rulesVersion != "CH_13" {', "K4"),
+    ("M18 kapı etiketin varlığına bakar (CH_13 etiketi yazar)", RTS, '), env.payload.rulesVersion == "SK_1" {', "), env.payload.rulesVersion != nil {", "K4"),
+    ("M19 kapı harf büyüklüğünü yok sayar", RTS, '), env.payload.rulesVersion == "SK_1" {', '), env.payload.rulesVersion?.uppercased() == "SK_1" {', "K4"),
+    ("M20 SK_1 karesi yazılmaz (yazma yolu kalkar)", RTS, "                    pnlUpdates.send(upd)\n", "", "K4"),
+    ("M21 yük 1.3 alanını ister (`pnl`; SK_1 karesi düşer)", RTS, "    let pcs: String\n", "    let pnl: String\n    var pcs: String { pnl }\n", "K4"),
     ("K1 kural yorumu değişir (kontrol)", KURAL,
      "//  Nöbet: `tools/numbers/klasik_pnl_455_guard.py`", "//  Nöbet (kontrol): `tools/numbers/klasik_pnl_455_guard.py`", None),
     ("K2 vektör kaynak notu değişir (kontrol)", VEKTOR,

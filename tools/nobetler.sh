@@ -620,6 +620,8 @@ fi
 # 2026-11-13 · orkestra 206fb836 birleştirme: 577 (X189) + X198 + X187 = 579.
 # 2026-11-13 · iOS sk-x197 (orkestra bf459be8, X197 · Onay 279): 575 + lisans_etiket_x197_guard (lisans sayfası köken etiketi uygulamanın dilinde — `bundled` TR «GÖMÜLÜ» + lang="tr" yüklemede; SPM teknik ad ve EN sayfa aynen; betik node'da gerçek etiketlerle; yeni köken türü sözlüksüz 🔴) = 576.
 # 2026-11-13 · orkestra 206fb836 birleştirme: 579 + X197 lisans_etiket_x197_guard = 580.
+# 2026-11-13 · iOS sk-x185-i (orkestra 206fb836, X185 · DERSLER KARAR 156): klasik_pnl_455_guard'a K4 KAPI (`rulesVersion`suz / CH_13 `pnlUpdate` karesi Classic satırını yazmaz, SK_1 yazar — `RealTimeService`in gerçek zarf/yük yapıları + `case "pnlUpdate"` koşulu swiftc'de, 6 Server biçimli kare; mutasyon 23/23) — nöbet sayısı değişmez = 577.
+# 2026-11-13 · orkestra 206fb836 birleştirme: X185-i + X213-i yorum satırları; sayı 580 değişmez.
 NOBET_TABANI=580
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
