@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X151 açık kaynak lisansları (iOS) — mutasyon koşusu. Elle koşulur; NÖBET DEĞİL (koşucu kuyruğu yok).
+"""X151 + X177 açık kaynak lisansları (iOS) — mutasyon koşusu. Elle koşulur; NÖBET DEĞİL (koşucu kuyruğu yok).
 
 Her mutasyon tek çapayı değiştirir; `acik_kaynak_x151_guard` (+ gerektiğinde komşu nöbet) KIRMIZI vermeli.
 Dosya her durumda geri yazılır; sonda mutasyon dosyalarında `git status` temiz olmalı. Çıktı: n/n öldü.
@@ -64,6 +64,20 @@ M = [
     ("M20 pin dosyası izlenmekten çıkar", RES, KF, KF, [G],
      {"hazirla": lambda: git("rm", "-q", "--cached", "--", RES), "beklenen": "izlenmiyor"}),
     ("M21 pin dosyası silinir", RES, None, None, [G], {"beklenen": "yok"}),
+    # X177 akış (A5): üreteç değişince A1 izden her zaman kızarır; `beklenen` A5'in kendi iletisini ister.
+    ("M22 madde işareti tanınmaz", URETEC, 'm = MADDE.match(y.lstrip())\n        son = gruplar', 'm = None\n        son = gruplar', [G], {"beklenen": "A5 fikstür 4"}),
+    ("M23 CRLF normalleşmez", URETEC, 're.sub(r"\\r\\n?", "\\n", t)', 't', [G], {"beklenen": "A5 fikstür 6"}),
+    ("M24 sözcük sınavı kör", URETEC, "    if a != b:\n", "    if False:\n", [G], {"beklenen": "A5 sözcük sınavı kayıp sözcüğü geçirdi"}),
+    ("M25 tablo kuralı kapalı", URETEC, "    if tablo_mu(s):\n", "    if False:\n", [G], {"beklenen": "A5 fikstür 8"}),
+    ("M26 çizgi satırı paragrafı ayırmaz", URETEC, "if CIZGI.match(y) and not MADDE.match(y.lstrip()):", "if False:", [G], {"beklenen": "A5 fikstür 7"}),
+    ("M27 boş satırsız GPL paragrafı ayrılmaz", URETEC, 'and CUMLE_SONU.search(s[k - 1]) and len(son["satirlar"]) > 1', "and False", [G], {"beklenen": "A5 fikstür 9"}),
+    ("M28 iç içe madde üst maddeye yapışır", URETEC, "(k == 0 or BOLUM_SONU.search(s[k - 1]) or ", "(k == 0 or ", [G], {"beklenen": "A5 fikstür 10"}),
+    ("M29 göreli girinti tabanı düşer", URETEC, '        b["g"] -= taban\n', "        pass\n", [G], {"beklenen": "A5 fikstür 1"}),
+    ("M30 karışık girintili blok akar", URETEC, "if len(devam) != 1 or ", "if ", [G], {"beklenen": "A5 fikstür 2"}),
+    ("M31 aynen bloğun ortak girintisi sökülmez", URETEC, '"\\n".join(y[g:] for y in s)', '"\\n".join(s)', [G], {"beklenen": "A5 fikstür 2"}),
+    ("M32 sayfada akan blok satır sonlu (elle/eski akış)", HTML, '<p class="d">TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION</p>', '<p class="d">TERMS AND CONDITIONS FOR USE, REPRODUCTION,\nAND DISTRIBUTION</p>', [G], {"beklenen": "A5 sayfada 1 akan blokta"}),
+    ("M33 sayfa aynen bloğu yeniden kırar (CSS)", HTML, ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto}", ".l pre{margin:0 0 8px}", [G], {"beklenen": "A5 sayfa CSS'i eksik"}),
+    ("M34 Apache §2 madde olmaktan çıkar", HTML, '<div class="m"><span class="i">2.</span><span>Grant of Copyright', '<div class="m"><span class="i">2</span><span>Grant of Copyright', [G], {"beklenen": "A5 Apache §2 asılı girintili madde değil"}),
 ]
 
 

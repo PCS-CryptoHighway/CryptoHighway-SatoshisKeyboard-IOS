@@ -1,4 +1,3 @@
-# X151 acik_kaynak_x151 mutasyon karnesi — python3 tools/i18n/acik_kaynak_x151_mutasyon.py (2026-11-13, X179: taban 1731cd52 + çalışma ağacı; M17–M21 izlenen pin dosyası)
 ÖLDÜ     M1 sayfa baytı elle değişir
 ÖLDÜ     M2 sabit lisans metni değişir
 ÖLDÜ     M3 üreteç değişir (liste bayat)
@@ -20,5 +19,18 @@
 ÖLDÜ     M19 bilinçli yükseltme, üreteç koşulmadı (dizinde)
 ÖLDÜ     M20 pin dosyası izlenmekten çıkar
 ÖLDÜ     M21 pin dosyası silinir
+ÖLDÜ     M22 madde işareti tanınmaz
+ÖLDÜ     M23 CRLF normalleşmez
+ÖLDÜ     M24 sözcük sınavı kör
+ÖLDÜ     M25 tablo kuralı kapalı
+ÖLDÜ     M26 çizgi satırı paragrafı ayırmaz
+ÖLDÜ     M27 boş satırsız GPL paragrafı ayrılmaz
+ÖLDÜ     M28 iç içe madde üst maddeye yapışır
+ÖLDÜ     M29 göreli girinti tabanı düşer
+ÖLDÜ     M30 karışık girintili blok akar
+ÖLDÜ     M31 aynen bloğun ortak girintisi sökülmez
+ÖLDÜ     M32 sayfada akan blok satır sonlu (elle/eski akış)
+ÖLDÜ     M33 sayfa aynen bloğu yeniden kırar (CSS)
+ÖLDÜ     M34 Apache §2 madde olmaktan çıkar
 
-21/21 öldü
+34/34 öldü

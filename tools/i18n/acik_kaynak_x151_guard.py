@@ -13,6 +13,11 @@
      TERMS'ten sonra LICENSES → `.openSourceLicenses`; SKYol → router → `OpenSourceLicensesSheet`.
   A4 SAYFA — sheet başlık + giriş anahtarlarını basar, paketteki `lisanslar.html`i yükler; dış istek
      yok (HTML'de betik/bağlantılı kaynak 0), http(s) sistem tarayıcısına.
+  A5 AKIŞ (X177, RN/web `bloklar` ikizi) — üretecin kuralı fikstürle: düz paragraf ve madde (`2.` · `(a)` ·
+     `ii)` · `-` · `1.1`) asılı girintiyle akar; tablo / karışık girinti / çizgi satırı aynen, ortak girintisi
+     sökülmüş; CRLF akar; boş satırsız GPL paragrafları ayrılır; sözcük kaybı üretimi durdurur. Gönderilen
+     sayfada akan blokta satır sonu 0, Apache §1–§9 madde + (a)–(d) iç içe, asılı girinti ve «aynen kırılmaz»
+     CSS'i yerinde.
 """
 from __future__ import annotations
 import pathlib
@@ -43,6 +48,74 @@ BEKLENEN = {
 # Değerler BEKLENEN'de çivili (mühür); kayıt x151_onayli.txt.
 ONAYSIZ: set = set()
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
+
+
+L_ = " that is long enough to have been wrapped"
+AKIS_FIKSTUR = [
+    (f"Para one line{L_}\nwraps here.", [{"t": "p", "g": 0, "i": 0, "x": f"Para one line{L_} wraps here."}]),
+    (f"   same indent{L_}\n   flows too", [{"t": "p", "g": 0, "i": 0, "x": f"same indent{L_} flows too"}]),
+    (f"  mixed indent first line{L_}\n      indent\n    stays", [{"t": "v", "x": f"mixed indent first line{L_}\n    indent\n  stays"}]),
+    ("- item one\n- item two", [{"t": "m", "g": 0, "m": "-", "x": "item one"}, {"t": "m", "g": 0, "m": "-", "x": "item two"}]),
+    ("   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide license.",
+     [{"t": "m", "g": 0, "m": "2.", "x": "Grant of Copyright License. Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide license."}]),
+    ("   4. Redistribution. You may reproduce and distribute copies, provided\n      that You meet the following conditions:\n\n      (a) You must give any other recipients a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and",
+     [{"t": "m", "g": 0, "m": "4.", "x": "Redistribution. You may reproduce and distribute copies, provided that You meet the following conditions:"},
+      {"t": "m", "g": 3, "m": "(a)", "x": "You must give any other recipients a copy of this License; and"},
+      {"t": "m", "g": 3, "m": "(b)", "x": "You must cause any modified files to carry prominent notices stating that You changed the files; and"}]),
+    (f"CRLF line one{L_}\r\nflows on Windows.\r\n\r\nNext para.", [{"t": "p", "g": 0, "i": 0, "x": f"CRLF line one{L_} flows on Windows."}, {"t": "p", "g": 0, "i": 0, "x": "Next para."}]),
+    ("Above the rule a long line that keeps going on\n----------------------------------------\nLicense for third_party/x:",
+     [{"t": "p", "g": 0, "i": 0, "x": "Above the rule a long line that keeps going on"}, {"t": "v", "c": True, "x": "----------------------------------------"}, {"t": "p", "g": 0, "i": 0, "x": "License for third_party/x:"}]),
+    ("Component name for the table   Version   License   Notes\nfoo                             1.0       MIT       none",
+     [{"t": "v", "x": "Component name for the table   Version   License   Notes\nfoo                             1.0       MIT       none"}]),
+    (f"  First paragraph of a GPL copy starts indented{L_}\nand wraps to column zero here.\n  Second paragraph starts indented again{L_}\nwith no blank line before it.",
+     [{"t": "p", "g": 0, "i": 2, "x": f"First paragraph of a GPL copy starts indented{L_} and wraps to column zero here."},
+      {"t": "p", "g": 0, "i": 2, "x": f"Second paragraph starts indented again{L_} with no blank line before it."}]),
+    ("    b) in the case of each subsequent Contributor:\n        i) changes to the Program, and\n        ii) additions to the Program;",
+     [{"t": "m", "g": 0, "m": "b)", "x": "in the case of each subsequent Contributor:"}, {"t": "m", "g": 4, "m": "i)", "x": "changes to the Program, and"}, {"t": "m", "g": 4, "m": "ii)", "x": "additions to the Program;"}]),
+    ("1.1\t\"Applicable Patent Rights\" mean:  (a) in the case where Apple is the grantor\nof rights, (i) claims of patents that are now or hereafter acquired.",
+     [{"t": "m", "g": 0, "m": "1.1", "x": "\"Applicable Patent Rights\" mean:  (a) in the case where Apple is the grantor of rights, (i) claims of patents that are now or hereafter acquired."}]),
+]
+
+
+def akis_bulgulari() -> list[str]:
+    sys.path.insert(0, str(KOK / "tools" / "lisans"))
+    import uret  # noqa: E402 — üretecin kendi kuralı sınanır
+    out = []
+    for k, (girdi, beklenen) in enumerate(AKIS_FIKSTUR):
+        try:
+            b = uret.sozcuk_denetimi(girdi, uret.bloklar(girdi))
+        except ValueError as e:
+            out.append(f"A5 fikstür {k}: {e}")
+            continue
+        if b != beklenen:
+            out.append(f"A5 fikstür {k}: {b} ≠ {beklenen}")
+    b = uret.bloklar("one two\nthree four")
+    b[0]["x"] = re.sub(r"\sthree", "", b[0]["x"])
+    try:
+        uret.sozcuk_denetimi("one two\nthree four", b)
+        out.append("A5 sözcük sınavı kayıp sözcüğü geçirdi")
+    except ValueError as e:
+        if not str(e).startswith("akış sözcük kaybetti (4 → 3) ilk sapma #2"):
+            out.append(f"A5 sözcük sınavı iletisi: {e}")
+    if HTML.exists():
+        h = HTML.read_text(encoding="utf-8")
+        akan = re.findall(r'<(?:p class="d"|div class="m")[^>]*>([\s\S]*?)</(?:p|div)>', h)
+        if len(akan) < 300:
+            out.append(f"A5 sayfada akan blok {len(akan)} (< 300) — akış uygulanmamış")
+        if any("\n" in x for x in akan):
+            out.append(f"A5 sayfada {sum(1 for x in akan if chr(10) in x)} akan blokta sabit satır sonu")
+        ap = h[h.find('<section id="lisans-Apache-2.0">'):]
+        for n in range(1, 10):
+            if not re.search(rf'<div class="m"><span class="i">{n}\.</span><span>[A-Z]', ap):
+                out.append(f"A5 Apache §{n} asılı girintili madde değil")
+        if not re.search(r'<div class="m" style="margin-left:1\.5em"><span class="i">\(a\)</span>', ap):
+            out.append("A5 Apache (a) iç içe madde değil")
+        for css in (".m{display:flex}.m .i{flex:none;min-width:2em;padding-right:.4em}",
+                    ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto}",
+                    ".l pre.c{white-space:pre;overflow:hidden}"):
+            if css not in h:
+                out.append(f"A5 sayfa CSS'i eksik: {css}")
+    return out
 
 
 def tablo(p):
@@ -95,6 +168,8 @@ def main() -> int:
     if HTML.exists() and re.search(r"<script|<link|<img|<iframe|src=", HTML.read_text(encoding="utf-8"), re.I):
         bulgu.append("A4 lisanslar.html dış kaynak/betik taşıyor")
 
+    bulgu += akis_bulgulari()
+
     for b in bulgu:
         print(f"   {b}")
     if bulgu:
@@ -103,7 +178,7 @@ def main() -> int:
     if olculemedi:
         print("⚪ acik_kaynak_x151: metin + giriş + sayfa 🟢 · pin sürümleri ölçülemedi")
         return 2
-    print("🟢 acik_kaynak_x151: liste güncel · EN/TR + onaysız defter · Classic + SK girişi · sayfa yerel")
+    print("🟢 acik_kaynak_x151: liste güncel · EN/TR + onaysız defter · Classic + SK girişi · sayfa yerel · akış (X177)")
     return 0
 
 

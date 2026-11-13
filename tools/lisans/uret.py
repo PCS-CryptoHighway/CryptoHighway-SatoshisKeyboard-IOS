@@ -220,26 +220,145 @@ def parcala(t):
     return [p for p in cikti if p[0] == "ortak" or p[1].strip()]
 
 
-MADDE = re.compile(r"^\s*([-*•]|\d+[.)]|\([a-z0-9]+\))\s", re.I)
+# ─── Akış (X177; RN/web `bloklar` ile aynı kural) ─────────────────────────────
+# Lisans metni blok dizisine döner; sözcük, noktalama ve sıra aynen kalır — yalnız sabit satır sonları
+# (72–80 sütun) gider, telefonda taraklı satır kalmaz.
+#   {"t": "p", "g", "i", "x"}  düz paragraf akar: g devam satırlarının girintisi, i ilk satırın ondan farkı.
+#   {"t": "m", "g", "m", "x"}  madde (`2.` · `(a)` · `ii)` · `-` · `*` · `1.1`): işaret + gövde asılı girintiyle
+#                              akar; iç içe madde kendi girintisinde (g) ayrı blok.
+#   {"t": "v", "x", "c"?}      aynen: tablo (iç sütun boşluğu), devamı karışık girintili ya da bütün satırları kısa
+#                              (başlık, adres) madde imsiz paragraf — satırları yeniden kırılmaz, gerekirse blok
+#                              kendi içinde yana kayar; ortak girintisi sökülür. `c` çizgi satırı, taşanı kırpılır.
+# Girintiler metnin en sığ akan bloğuna göre görelidir. CRLF → LF; sekme 8 sütuna açılır.
+MADDE = re.compile(r"^([-*•+]|\d+(?:\.\d+)*[.)]|\d+(?:\.\d+)+|\(\d+\)|\(?[a-z]{1,4}\)|[IVX]+\.)\s+(?=\S)")
+CUMLE_SONU = re.compile(r"[.:;!?\"')\]]\s*$")
 CIZGI = re.compile(r"^\s*[-=_*~#]{3,}")
+BOSLUK = re.compile(r"\S( {3,}|\t+)(?=\S)")
+BOLUM_SONU = re.compile(r"([.:;,!?)]|\b(?:and|or))\s*$", re.I)
+KISA = 50
 
 
-def akit(t):
-    """Paragraf akışı (RN `akit` ile aynı): düz paragrafta sabit satır sonu boşluk olur; girintili/maddeli/çizgili paragraf aynen."""
-    parcalar = re.split(r"(\n[ \t]*\n)", t)
+def sutun(x):
+    o = ""
+    for c in x:
+        o += " " * (8 - len(o) % 8) if c == "\t" else c
+    return o
+
+
+def girintisi(x):
+    return len(re.match(r" *", sutun(x)).group(0))
+
+
+def aynen(satirlar):
+    """Aynen blok: satırlar yeniden kırılmaz; ortak girinti sökülür (ortalanmış başlık telefona sığar), hizalar kalır."""
+    s = [sutun(y) for y in satirlar]
+    g = min(len(re.match(r" *", y).group(0)) for y in s)
+    return {"t": "v", "x": "\n".join(y[g:] for y in s)}
+
+
+def tablo_mu(s):
+    """Tablo: bir satırda iki sütun boşluğu ya da iki satırda aynı sütunda biten boşluk (madde işaretinden sonraki sekme sayılmaz)."""
+    bitisler = set()
+    for y in s:
+        m = MADDE.match(y.lstrip())
+        govde = sutun(y)[girintisi(y) + len(m.group(0)):] if m else sutun(y)
+        kayma = len(sutun(y)) - len(govde)
+        bosluklar = list(BOSLUK.finditer(govde))
+        if len(bosluklar) >= 2:
+            return True
+        for b in bosluklar:
+            sutunu = kayma + b.end()
+            if sutunu in bitisler:
+                return True
+            bitisler.add(sutunu)
+    return False
+
+
+def duz_blok(satirlar):
+    g0 = girintisi(satirlar[0])
+    x = " ".join(y.strip() for y in satirlar)
+    if len(satirlar) == 1:
+        return {"t": "p", "g": g0, "i": 0, "x": x}
+    devam = {girintisi(y) for y in satirlar[1:]}
+    if len(devam) != 1 or all(len(sutun(y)) <= KISA for y in satirlar):
+        return aynen(satirlar)
+    g = next(iter(devam))
+    return {"t": "p", "g": g, "i": g0 - g, "x": x}
+
+
+def paragraf_bloklari(s):
+    if not s:
+        return []
+    if tablo_mu(s):
+        return [aynen(s)]
+    gruplar = []
+    for k, y in enumerate(s):
+        m = MADDE.match(y.lstrip())
+        son = gruplar[-1] if gruplar else None
+        if m and (k == 0 or BOLUM_SONU.search(s[k - 1]) or (son and son.get("m") and girintisi(y) <= son["g"])):
+            gruplar.append({"g": girintisi(y), "m": m.group(1), "satirlar": [y.lstrip()[len(m.group(0)):]]})
+        elif son and not son.get("m") and girintisi(y) > girintisi(s[k - 1]) and CUMLE_SONU.search(s[k - 1]) and len(son["satirlar"]) > 1:
+            # Boş satırsız paragraf dizisi (GPL kopyaları): cümle bitip ilk satır içeri girince yeni paragraf.
+            gruplar.append({"satirlar": [y]})
+        elif son:
+            son["satirlar"].append(y)
+        else:
+            gruplar.append({"satirlar": [y]})
+    return [{"t": "m", "g": gr["g"], "m": gr["m"], "x": " ".join(y.strip() for y in gr["satirlar"])} if gr.get("m") else duz_blok(gr["satirlar"]) for gr in gruplar]
+
+
+def bloklar(t):
     cikti = []
-    for p in parcalar:
-        if re.fullmatch(r"\n[ \t]*\n", p):
-            cikti.append(p)
-            continue
-        dolu = [x for x in p.split("\n") if x.strip()]
-        # Tüm satırlar AYNI girintideyse girinti korunur ve satırlar akar; karışık girinti aynen (RN `akit` ile aynı).
-        girintiler = {re.match(r"[ \t]*", x).group(0) for x in dolu}
-        if len(dolu) < 2 or len(girintiler) != 1 or any(MADDE.match(x) or CIZGI.match(x) for x in dolu):
-            cikti.append(p)
-            continue
-        cikti.append(next(iter(girintiler)) + " ".join(x.strip() for x in dolu))
-    return "".join(cikti)
+    for p in re.split(r"\n[ \t]*\n", re.sub(r"\r\n?", "\n", t)):
+        # Çizgi satırı (`-----`, `=====`) kendi bloğudur: paragrafın kalanını aynen tutmaz, kesip ayırır.
+        parca = []
+        for y in (z.rstrip() for z in p.split("\n") if z.strip()):
+            if CIZGI.match(y) and not MADDE.match(y.lstrip()):
+                cikti += paragraf_bloklari(parca) + [{"t": "v", "c": True, "x": y.strip()}]
+                parca = []
+            else:
+                parca.append(y)
+        cikti += paragraf_bloklari(parca)
+    akan = [b for b in cikti if b["t"] != "v"]
+    taban = min(min(b["g"], b["g"] + b.get("i", 0)) for b in akan) if akan else 0
+    for b in akan:
+        b["g"] -= taban
+    return cikti
+
+
+def blok_metni(bl):
+    return "\n\n".join(f'{b["m"]} {b["x"]}' if b["t"] == "m" else b["x"] for b in bl)
+
+
+def sozcuk_denetimi(kaynak, bl):
+    """Sözcük kaybı sınavı: blokların sözcük dizisi kaynağınkiyle aynı değilse üretim durur."""
+    a, b = kaynak.split(), blok_metni(bl).split()
+    if a != b:
+        j = next((i for i, (u, v) in enumerate(zip(a, b)) if u != v), min(len(a), len(b)))
+        raise ValueError(f"akış sözcük kaybetti ({len(a)} → {len(b)}) ilk sapma #{j}: «{' '.join(a[j:j + 6])}» ≠ «{' '.join(b[j:j + 6])}»")
+    return bl
+
+
+def _sayi(n):
+    return f"{n:g}"
+
+
+def blok_html(b):
+    if b["t"] == "v":
+        return f'<pre class="c">{kac(b["x"])}</pre>' if b.get("c") else f'<pre>{kac(b["x"])}</pre>'
+    st = []
+    if b["g"]:
+        st.append(f'margin-left:{_sayi(b["g"] * 0.5)}em')
+    if b["t"] == "p" and b["i"]:
+        st.append(f'text-indent:{_sayi(b["i"] * 0.5)}em')
+    s = f' style="{";".join(st)}"' if st else ""
+    if b["t"] == "p":
+        return f'<p class="d"{s}>{kac(b["x"])}</p>'
+    return f'<div class="m"{s}><span class="i">{kac(b["m"])}</span><span>{kac(b["x"])}</span></div>'
+
+
+def metin_html(t):
+    return "".join(blok_html(b) for b in sozcuk_denetimi(t, bloklar(t)))
 
 
 def sira(ad):
@@ -267,8 +386,8 @@ def html_uret(bilesenler, s):
                 ortak.update(x[1] for x in p)
                 continue
             kullanilan.update(x[1] for x in p if x[0] == "ortak")
-            ic = "".join(f'<a href="#lisans-{kac(x[1])}">{kac(x[1])}</a>\n' if x[0] == "ortak" else kac(akit(x[1])) for x in p).strip()
-            parcalar.append(f"<pre>{ic}</pre>")
+            ic = "".join(f'<p><a href="#lisans-{kac(x[1])}">{kac(x[1])}</a></p>' if x[0] == "ortak" else metin_html(x[1]) for x in p)
+            parcalar.append(f'<div class="l">{ic}</div>')
         for o in sorted(ortak):
             kullanilan.add(o)
             parcalar.append(f'<p><a href="#lisans-{kac(o)}">{kac(o)}</a></p>')
@@ -279,7 +398,7 @@ def html_uret(bilesenler, s):
             ust.append(f'<span class="s">{kac(b["lisans"])}</span>')
         ust.append(f'<span class="t">{TUR[b["tur"]]}</span>')
         satirlar.append(f"<details><summary>{' '.join(ust)}</summary>{''.join(parcalar)}</details>")
-    ekler = [f'<section id="lisans-{kac(k)}"><h2>{kac(k)}</h2><pre>{kac(akit(standart[k]).strip())}</pre></section>' for k in sorted(kullanilan)]
+    ekler = [f'<section id="lisans-{kac(k)}"><h2>{kac(k)}</h2><div class="l">{metin_html(standart[k])}</div></section>' for k in sorted(kullanilan)]
     return ("<!doctype html>\n"
             '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
             "<style>\n"
@@ -289,6 +408,7 @@ def html_uret(bilesenler, s):
             ".ad{font-weight:600;word-break:break-word}.s,.t{color:var(--soluk);margin-left:6px;font-size:12px}.t{text-transform:uppercase;letter-spacing:.04em}\n"
             "pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 -apple-system,system-ui,Roboto,sans-serif;color:var(--soluk);margin:0 0 12px}\n"
             "p{margin:0 0 12px;font-size:12px}a{color:var(--vurgu);word-break:break-all}h2{font-size:15px;margin:28px 0 8px}\n"
+            ".l{margin:0 0 12px;color:var(--soluk);font-size:12px;line-height:1.5}.l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto}.l p,.l .m{margin:0 0 8px;overflow-wrap:anywhere}.l pre.c{white-space:pre;overflow:hidden}.m{display:flex}.m .i{flex:none;min-width:2em;padding-right:.4em}\n"
             "</style></head><body>\n"
             + "\n".join(satirlar) + "\n" + "\n".join(ekler) + "\n</body></html>\n")
 
