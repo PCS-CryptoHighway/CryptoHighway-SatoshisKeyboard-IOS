@@ -12,6 +12,8 @@
 //  `CryptoHighway/Resources/Lisanslar/lisanslar.html`i üretir; `acik_kaynak_x151_guard` bayatlığı
 //  yakalar. Sayfa tek yerel kaynaktır (dış istek yok); renkleri tema rolleri verir. Sayfadaki dış
 //  bağlantı (lisans URL'si) WebView'de değil, sistem tarayıcısında açılır.
+//  X197 (Onay 279): köken etiketi (`bundled`) sayfa tek dilli kalırken yüklemede uygulamanın diline
+//  döner (`LisansSayfasi.etiketBetigi`); HTML, üreteç ve `--dogrula` izi değişmez.
 //
 
 import SwiftUI
@@ -57,7 +59,9 @@ struct OpenSourceLicensesSheet: View {
                     "soluk": Color.rdlSolukIkincil,
                     "cizgi": Color.rdlCizgi,
                     "vurgu": Color.rdlVurgu,
-                ])
+                ], dil: AppLocale.code, etiketler: LisansSayfasi.kokenEtiketleri.reduce(into: [:]) {
+                    $0[$1] = AppLocale.t("legal.openSourceLicenses.kind.\($1)")
+                })
                 .accessibilityIdentifier("lisans.sayfa")
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -70,6 +74,9 @@ struct OpenSourceLicensesSheet: View {
 /// Paketteki `lisanslar.html`; tema renkleri sayfa yüklenmeden CSS değişkenlerine yazılır.
 private struct LisansSayfasi: UIViewRepresentable {
     let renkler: [String: Color]
+    /// Uygulamanın dili (`AppLocale.code`) ve köken etiketlerinin o dildeki karşılığı (X197).
+    var dil: String = "en"
+    var etiketler: [String: String] = [:]
 
     static var sayfa: URL? { Bundle.main.url(forResource: "lisanslar", withExtension: "html") }
 
@@ -82,6 +89,24 @@ private struct LisansSayfasi: UIViewRepresentable {
             return "s.setProperty('--\(ad)','\(css)');"
         }
         return "(function(){var s=document.documentElement.style;\(atamalar.joined())})();"
+    }
+
+    /// Köken etiketleri (X197, Onay 279). Üreteç etiketi kaynak baytıyla yazar (`uret.py › TUR`: `bundled`;
+    /// `SPM` teknik ad, KARAR 121 a·d, sözlükte yok), CSS büyütür. Uygulamanın dilinde karşılığı kaynaktan
+    /// farklı olan etiket yüklemede değişir ve `lang` alır — büyük harf o dilin kuralıyla (KARAR 110 e).
+    /// Karşılık kaynağa eşitse (EN) DOM'a dokunulmaz → EN sayfa bayt bayt aynı. Sözlükte olmayan etiket
+    /// AYNEN kalır; yeni tür `lisans_etiket_x197_guard` E2'de 🔴. Gövde RN `etiketBetigi` ile bayt bayt aynı.
+    static let kokenEtiketleri = ["bundled"]
+    static let etiketGovdesi = #"function f(){var e=document.querySelectorAll('.t');for(var i=0;i<e.length;i++){var k=e[i].textContent;if(Object.prototype.hasOwnProperty.call(m,k)&&m[k]!==k){e[i].textContent=m[k];e[i].setAttribute('lang',d);}}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();"#
+
+    static func etiketBetigi(dil: String, sozluk: [String: String]) -> String {
+        let kod = String(dil.split(separator: "-").first ?? "en")
+        func json<T: Encodable>(_ x: T) -> String {
+            let e = JSONEncoder()
+            e.outputFormatting = [.sortedKeys]
+            return (try? e.encode(x)).flatMap { String(data: $0, encoding: .utf8) } ?? "null"
+        }
+        return "(function(){var d=\(json(kod)),m=\(json(sozluk));" + etiketGovdesi + "})();"
     }
 
     /// Yerel sayfa ve çapaları WebView'de kalır; http(s) sistem tarayıcısına gider; başka şema açılmaz.
@@ -98,6 +123,8 @@ private struct LisansSayfasi: UIViewRepresentable {
         let ayar = WKWebViewConfiguration()
         ayar.userContentController.addUserScript(
             WKUserScript(source: Self.renkBetigi(renkler), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ayar.userContentController.addUserScript(
+            WKUserScript(source: Self.etiketBetigi(dil: dil, sozluk: etiketler), injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: ayar)
         // Saydam değil: arka plan sayfanın kendi `--zemin`i (tema rolü), WebView yüzeyi onu gösterir.
         web.isOpaque = false

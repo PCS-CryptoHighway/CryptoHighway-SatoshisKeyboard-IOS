@@ -1,0 +1,5 @@
+# X197 onaylı satırlar — lisans sayfası köken etiketi. Onay 279 (ONAY-279-ONERI-2026-11-13.md: öneri + bağımsız okuma; orkestra bf459be8 2026-11-13 17:5x, KARAR 16).
+# bundled → GÖMÜLÜ · SPM teknik ad, kalır (KARAR 121 a·d). iOS üreteci notice/font yazmaz (RN: TELİF BİLDİRİMİ · web: yazı tipi).
+# Sütunlar: tablo · anahtar · onay · sha256[:12] değer. Kayıt defteridir; değerler lisans_etiket_x197_guard E4/E5'te çivili.
+CryptoHighway/Localization/en.lproj/Localizable.strings	legal.openSourceLicenses.kind.bundled	onay 279 (EN = üreteç baytı)	4c4164b5039c
+CryptoHighway/Localization/tr.lproj/Localizable.strings	legal.openSourceLicenses.kind.bundled	onay 279	1065d5938b48

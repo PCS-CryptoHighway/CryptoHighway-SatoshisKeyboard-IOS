@@ -4962,6 +4962,7 @@
 "settings.row.disclaimer" = "Disclaimer";
 "settings.row.openSourceLicenses" = "Open Source Licenses";
 "legal.openSourceLicenses.intro" = "This app includes open-source software. Each component's license and copyright notice are listed below.";
+"legal.openSourceLicenses.kind.bundled" = "bundled";
 "settings.row.graphics" = "Graphics & Performance";
 "settings.section.about" = "About";
 "settings.section.account" = "Account & Security";

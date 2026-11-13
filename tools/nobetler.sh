@@ -618,7 +618,9 @@ fi
 # 2026-11-13 · iOS sk-x198-kucukler (orkestra bf459be8, X198): 576 + sk_karne_basilan_renk_x198_guard (Train karnesinin para hücresi rengi BASILAN değerden — P11/P12/P15 ücret · P01 «AVERAGE AT SL» · P08 tasfiye dökümü · P05 çıkış noktası + GREEN/RED; ham işaretli üçlü yok, 13 çapa, 4 geçit) = 577.
 # 2026-11-13 · iOS sk-x198-kucukler (orkestra bf459be8, X187): 577 + checkout_pin_x187_guard (lisans üreteci yalnız pin revision'ındaki checkout'u okur — DerivedData'da ada değil commit'e bakar, `--checkouts` da denetlenir, uyuşmazlıkta 🔴 ve yazmaz; gerçek git depolarıyla 13 vaka) = 578.
 # 2026-11-13 · orkestra 206fb836 birleştirme: 577 (X189) + X198 + X187 = 579.
-NOBET_TABANI=579
+# 2026-11-13 · iOS sk-x197 (orkestra bf459be8, X197 · Onay 279): 575 + lisans_etiket_x197_guard (lisans sayfası köken etiketi uygulamanın dilinde — `bundled` TR «GÖMÜLÜ» + lang="tr" yüklemede; SPM teknik ad ve EN sayfa aynen; betik node'da gerçek etiketlerle; yeni köken türü sözlüksüz 🔴) = 576.
+# 2026-11-13 · orkestra 206fb836 birleştirme: 579 + X197 lisans_etiket_x197_guard = 580.
+NOBET_TABANI=580
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

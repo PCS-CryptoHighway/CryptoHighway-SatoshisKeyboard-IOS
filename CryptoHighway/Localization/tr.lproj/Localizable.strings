@@ -4796,6 +4796,7 @@
 "settings.row.disclaimer" = "Yasal Uyarı";
 "settings.row.openSourceLicenses" = "Açık Kaynak Lisansları";
 "legal.openSourceLicenses.intro" = "Bu uygulama açık kaynak yazılım içerir. Her bileşenin lisansı ve telif hakkı bildirimi aşağıda yer alır.";
+"legal.openSourceLicenses.kind.bundled" = "GÖMÜLÜ";
 "settings.row.graphics" = "Grafik & Performans";
 "settings.section.about" = "Hakkında";
 "settings.section.account" = "Hesap & Güvenlik";
