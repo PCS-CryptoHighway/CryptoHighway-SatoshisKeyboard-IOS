@@ -132,6 +132,12 @@ MUTANTLAR = [
     ("x200-dokunulmaz", EKRAN, "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n", "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n                .allowsHitTesting(etkin == nil)\n", "K"),
     ("x200-kart-sembolu-bos", PARCA, "        if sembol == e { return .secili }\n", "", "D2"),
     ("x200-rozet-anahtar", EKRAN, 'AppLocale.t("sk.train.p18.siradaki", value: "NEXT")', 'AppLocale.t("sk.train.p18.sonraki", value: "NEXT")', "K"),
+    # X211: DELTA · SHARE sabit hane (pilot `pcS(dX*100,0)`).
+    ("x211-hane-1", PARCA, "static let farkHanesi = 0\n", "static let farkHanesi = 1\n", "D2"),
+    ("x211-kapi-aralik", PARCA, "SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)", "SKSayi.yuzde(dX * 100, dil: dil, hane: 0...1)", "D2"),
+    ("x211-kapi-isaretsiz", PARCA, "SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)", "SKSayi.yuzdeIsaretsiz(dX * 100, dil: dil, hane: farkHanesi)", "D2"),
+    ("x211-ekran-eski", PARCA, "fark: SKP18Kapi.farkPayi(o.dX, dil: dil),", "fark: SKSayi.yuzde(o.dX * 100, dil: dil, hane: 0...1),", "K"),
+    ("x211-ekran-yerel-sabit", PARCA, "fark: SKP18Kapi.farkPayi(o.dX, dil: dil),", "fark: SKSayi.yuzde(o.dX * 100, dil: dil, hane: 1),", "K"),
     ("x195-probe-alan-kaydi", PROBE, "    let dakikaMs: Int\n    let birikimli: Double?\n}", "    let dakikaMs: Int\n    let birikimli: Double?\n    var x = 0\n}", "R"),
 ]
 

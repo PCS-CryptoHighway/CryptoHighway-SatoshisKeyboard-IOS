@@ -155,6 +155,16 @@ enum Probe {
         // Çağrı (CAGRI) açılınca seçim kartın sembolüne çekilmez (KARAR 155 b): kapı durum almaz, seçim aynen kalır.
         dogrula(SKP18Kapi.acmaSembolu(secili: E, ilk: B) == E && C(E, B, E, B) == .siradaki, "D2", "cip: çağrı açılınca seçim değişmemeli")
 
+        // X211: DELTA · SHARE sabit hane (pilot P18-T095 `pcS(dX*100,0)`): aynı satırda «−13%» ile «−10.6%» yan yana gelmez.
+        let F = SKP18Kapi.farkPayi
+        for (dX, en, tr) in [(-0.13, "-13%", "-%13"), (-0.106, "-11%", "-%11"), (0.1049, "+10%", "+%10"), (0.142, "+14%", "+%14"),
+                             (0.5189, "+52%", "+%52"), (1.0, "+100%", "+%100"), (0.004, "0%", "%0"), (-0.004, "0%", "%0")] {
+            dogrula(F(dX, .en) == en && F(dX, .tr) == tr, "D2", "farkPayi(\(dX)): EN \(en) · TR \(tr) olmalı (\(F(dX, .en)) · \(F(dX, .tr)))")
+        }
+        let ornek = stride(from: -1.0, through: 1.0, by: 0.0037).map { F($0, .en) + F($0, .tr) }
+        dogrula(!ornek.contains { $0.contains(".") || $0.contains(",") }, "D2", "farkPayi: hiçbir değer ondalık taşımamalı (sabit 0 hane)")
+        dogrula(SKP18Kapi.farkHanesi == 0, "D2", "farkHanesi: pilotun hanesi 0")
+
         print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
         exit(kirmizi == 0 ? 0 : 1)
     }

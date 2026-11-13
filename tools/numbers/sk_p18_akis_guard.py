@@ -14,6 +14,7 @@ Yasalar:
        kart `SKP18Kapi.kartAcilir` ile ve istekten ÖNCE `denenen.insert`; dört okuma `allCases` alt alta, bileşen haptiği
        kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
        çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
+  X211 · DELTA · SHARE sabit hane: D2 `farkPayi` vektörleri EN+TR (gerçek `SKSayi` ile) · K tek kural + `farkHanesi = 0`.
   566 · açılışta yanlış OFFLINE (564 canlı ölçüm): D2 istem sınıfı (`SKTrainIstem.cikmadi`: iptal ≠ ağ hatası) + kart geri
        çekilmesi (2 · 4 · 8 sn, 4 deneme, kalıcı sonuç yinelenmez) · K `istemde` kendi satırında, `ilkDeger` iptali yükseltir,
        kapı görevin kendi anahtarından, istek görevden ayrı, geçici sonuçta pencere yeniden denenir, iptal edilen okuma
@@ -50,6 +51,9 @@ KARNE = TRAIN / "SKP18Karnesi.swift"
 KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 SKKARNE = TRAIN / "SKKarne.swift"
 PROBE = BURASI / "sk_p18_akis_probe.swift"
+# X211: saf kapının `farkPayi`sı gerçek `SKSayi` çekirdeğiyle derlenir (x156 nöbetinin dosya kümesi).
+SAYI = [UYG / y for y in ("SK/Cekirdek/SKSayi.swift", "SK/Cekirdek/SKSanalDolar.swift",
+                          "Extensions&Enums/SymbolFormatting.swift", "Utils/BuyukHarf.swift")]
 DERS_KARTI = TRAIN / "SKDersKarti.swift"
 TABLO = TRAIN / "SKP18PiyasaTablosu.swift"
 STRINGS = {d: UYG / f"Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")}
@@ -121,7 +125,12 @@ def probe(yasa: dict[str, list[str]], saf: str) -> int:
         yasa["V1"].append("probe dosyası yok")
         return 0
     kaynak = PROBE.read_text(encoding="utf-8") + "\n" + saf + "\n"
-    ozet = hashlib.sha256(kaynak.encode()).hexdigest()[:16]
+    try:
+        sayi = "".join(f.read_text(encoding="utf-8") for f in SAYI)
+    except OSError as e:
+        yasa["V1"].append(f"SKSayi çekirdeği okunamadı: {e}")
+        return 0
+    ozet = hashlib.sha256((kaynak + sayi).encode()).hexdigest()[:16]
     onbellek = Path(tempfile.gettempdir()) / f"sk-p18-akis-{ozet}"
     if not onbellek.is_file():
         with tempfile.TemporaryDirectory(prefix="sk-p18-akis-") as d:
@@ -129,7 +138,7 @@ def probe(yasa: dict[str, list[str]], saf: str) -> int:
             kes.write_text(kaynak, encoding="utf-8")
             cikti = Path(d) / "probe"
             try:
-                derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kes), "-o", str(cikti)],
+                derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", *map(str, SAYI), str(kes), "-o", str(cikti)],
                                        capture_output=True, text=True, env=dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR), timeout=600)
             except (OSError, subprocess.TimeoutExpired) as e:
                 yasa["V1"].append(f"swiftc koşmadı: {e}")
@@ -369,6 +378,14 @@ def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> 
                   r"SKSayi\.sayi\(o\.satilan, hane: ([^,]+), dil: dil\)", parca)
     if not m or m.group(1) != m.group(2) or "..." in m.group(1):
         yasa["K"].append("X196 BOUGHT / SOLD iki taraf aynı SABİT hanede değil (`80.06 / 99.1`)")
+    # X211: DELTA · SHARE tek kuraldan (`SKP18Kapi.farkPayi`), hanesi tek SABİT tam sayı (pilot `pcS(dX*100,0)`).
+    if "fark: SKP18Kapi.farkPayi(o.dX, dil: dil)," not in parca:
+        yasa["K"].append("X211 DELTA · SHARE `SKP18Kapi.farkPayi`dan değil (değişken hane: `-13%` / `-10.6%`)")
+    if not re.search(r"static let farkHanesi = 0\n", parca) \
+            or "SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)" not in parca:
+        yasa["K"].append("X211 `farkPayi` sabit `farkHanesi = 0` ile biçimlemiyor (pilot `pcS(dX*100,0)`)")
+    if re.search(r"SKSayi\.yuzde\([^\n]*dX[^\n]*hane: \d+\.\.\.", parca + ekran):
+        yasa["K"].append("X211 fark yüzdesi değişken hanede (`hane: a...b`) biçimleniyor")
     # X200 (KARAR 155): çip her an dokunulur, seçimi tek kural yazar; seçim kartın sembolüne geri çekilmez.
     if "secili = SKP18Kapi.cipDokunusu(dokunulan: s)" not in ekran or "if etkin == nil { secili = s }" in ekran \
             or ".allowsHitTesting(etkin == nil)" in ekran or "SKP18Kapi.cipHali(sembol: s, etkinSym: etkin?.sym" not in ekran:

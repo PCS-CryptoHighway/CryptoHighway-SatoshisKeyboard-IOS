@@ -16,7 +16,7 @@
 
 import SwiftUI
 
-// P18-SAF:BAS — saf kapı (Foundation dışı bağımlılık yok; `sk_p18_akis_guard` D bunu swiftc'de derleyip sınar)
+// P18-SAF:BAS — saf kapı (Foundation + çekirdek `SKSayi` dışında bağımlılık yok; `sk_p18_akis_guard` D bunu swiftc'de derleyip sınar)
 enum SKP18Kapi {
     /// Kapanış sonrası kısa ritmin süresi (pilot `DUE_MS` + kayıt payı; plan «kapanıştan sonraki 30 sn»).
     static let kisaRitimPayiMs = 30_000
@@ -117,6 +117,15 @@ enum SKP18Kapi {
 
     /// Kendiliğinden kartın sembolü: oyuncunun seçimi; yoksa ilk sembol (etkin kart bunu değiştirmez).
     static func acmaSembolu(secili: String?, ilk: String?) -> String? { secili ?? ilk }
+
+    // X211 (564 canlı gözlem b): DELTA · SHARE ölçü satırı SABİT hane — pilot P18-T095 her fark yüzdesini `pcS(dX*100,0)`
+    // ile yazar (:778 · :790 · :811 · :826 · :833); eski `0...1` aynı rolde «−13%» ile «−10.6%»yı yan yana getiriyordu.
+    static let farkHanesi = 0
+
+    /// Fark payı (`dX`, 0…1 kesir) yüzde olarak, işaretli, sabit `farkHanesi` hanede: 0.106 → EN `+11%` · TR `+%11`.
+    static func farkPayi(_ dX: Double, dil: SKParaDili) -> String {
+        SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)
+    }
 }
 // P18-SAF:SON
 
@@ -228,7 +237,7 @@ enum SKP18Sunum {
 
     static func olcuSatirlari(_ o: SKTrainAkisOlcu, dil: SKParaDili) -> OlcuSatirlari {
         OlcuSatirlari(fiyat: (o.pX > 0 ? "+" : "") + SKSayi.sayi(o.pX, hane: 2, dil: dil),
-                      fark: SKSayi.yuzde(o.dX * 100, dil: dil, hane: 0...1),
+                      fark: SKP18Kapi.farkPayi(o.dX, dil: dil),
                       alinanSatilan: SKSayi.sayi(o.alinan, hane: 2, dil: dil) + " / " + SKSayi.sayi(o.satilan, hane: 2, dil: dil),
                       atr: SKSayi.fiyat(o.atr, dil: dil, hane: 2))
     }
