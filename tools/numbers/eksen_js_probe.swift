@@ -28,6 +28,8 @@ cikti["canli"] = canliVakalar.map { L, r -> [String: Any] in
     ["L": L, "r": r, "js": SKEksenJS.bicimleyici(hane: SKEksenJS.hane(sonKapanis: L), dil: .en, gizle: SKEksenJS.Gizle(merkezler: [L], oran: r)),
      "gizli": SKEksenJS.gizliYuvarlaklar(merkez: L, oran: r) ?? [-1]]
 }
+// X208 (4): etiketli çizgi (68.100) + canlı fiyat (68.203,17) birlikte — iki merkez de gizler, iki etiket de görünür.
+cikti["ikiMerkez"] = SKEksenJS.bicimleyici(hane: 2, dil: .en, gizle: SKEksenJS.Gizle(merkezler: [68100, 68203.17], oran: 0.0012))
 cikti["canliYaz"] = [
     SKEksenJS.canliYenidenYazilir(yazili: nil, yeni: 68203.17, oran: 0.0012),
     SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68203.17, oran: 0.0012),

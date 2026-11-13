@@ -61,6 +61,7 @@ MUTASYONLAR = [
     ("X12 çizgi ölçümü her güncellemede", "N6 BAĞ", TC, "if degisti { DispatchQueue.main.async", "if true || degisti { DispatchQueue.main.async"),
     ("X13 aynı küme yine yazılır", "N6 JS", TC, "        return a != b\n", "        return a != b || true\n"),
     ("X14 merkez ızgarası kaba (adım ×10)", "N6 JS", TC, "let us = floor(log10(alt)) - 3", "let us = floor(log10(alt)) - 2"),
+    ("X15 yalnız ilk merkez (çizgi + canlı birlikte)", "N6 JS", TC, "for(var i=0;i<G.length;i++){", "for(var i=0;i<1;i++){"),
     ("M8 setData ekseni kurmaz", "N6 BAĞ", TC,
      "                eksenUygula(hane: SKEksenJS.hane(sonKapanis: son.close), dil: dil)\n",
      "                _ = son\n"),

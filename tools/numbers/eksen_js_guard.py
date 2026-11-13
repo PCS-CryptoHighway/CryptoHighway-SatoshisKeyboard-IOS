@@ -324,6 +324,22 @@ def canli_denetimi(olcum: dict) -> list[str]:
         bos_olmayan += bool(c["g"])
     if bos_olmayan < 6:
         sapma.append(f"N6 JS X208 vakum: yalnız {bos_olmayan} vakada gizlenen sayı var")
+    beklenen2 = [(68100, "68,100.00"), (68203.17, "68,203.17"), (68110, ""), (68040, ""), (68200, ""), (68250, ""),
+                 (68300, "68,300.00"), (67900, "67,900.00")]
+    js2 = "var f=" + olcum.get("ikiMerkez", "null") + ";print(JSON.stringify(" + json.dumps([v for v, _ in beklenen2]) + ".map(function(p){return f(p);})));"
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(js2)
+        yol2 = f.name
+    try:
+        r2 = subprocess.run([str(JSC), yol2], capture_output=True, text=True)
+    finally:
+        os.unlink(yol2)
+    try:
+        for (v, b), c in zip(beklenen2, json.loads(r2.stdout)):
+            if c != b:
+                sapma.append(f"N6 JS X208 çizgi + canlı iki merkez {v}: «{c}» ≠ «{b}»")
+    except json.JSONDecodeError:
+        sapma.append(f"N6 JS X208 iki merkez jsc koşmadı: {(r2.stderr or r2.stdout).strip()[-160:]}")
     if olcum.get("canliYaz") != [True, False, False, True, True, True, True, True]:
         sapma.append(f"N6 JS X208 yeniden yazma kapısı: {olcum.get('canliYaz')} ≠ [nil→yaz, aynı→yazma, küme aynı→yazma, yuvarlak→yaz, küme değişti→yaz, oran bozuk→yaz, yuvarlak canlı→yaz ×2]")
     return sapma
