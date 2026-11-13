@@ -115,7 +115,7 @@ BAYRAKLAR = ("SK_K4_ABLATION", "SK_K4_FC_DUZ", "SK_K4_DUNYA_STRUCT", "SK_K4_SEKM
 # Blok 381: `#if SK_K4_USTCAM_DUZ` izinli koşul DEĞİL (ikiz emekli, Y14).
 IZINLI_KOSUL = {KOSUL, "#if SK_K4_FC_DUZ", "#if SK_K4_DUNYA_STRUCT", "#if SK_K4_SEKME_STRUCT", "#if SK_K4_O7_YAYINSIZ"}
 ATIFLAR = ("SKK4Ablation", "SKK4Sayac", "SKK4Kimlik", "SKK4Ornek", ".k4Kart(", ".k4ActivityIsaret(", "K4DunyaGovdesi", "K4NotrOda", "K4ProListeSekmesi", "k4Dunya(", "k4Notr(")
-TASK_YUVASI = 23
+TASK_YUVASI = 22   # X217: Activity nav bölümünün ölü `.task` yuvası kalktı (23 → 22)
 KART_YUVASI = 9
 
 

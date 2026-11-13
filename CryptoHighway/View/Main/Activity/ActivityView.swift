@@ -619,7 +619,6 @@ private struct ActivityExtrasPnlCard: View {
 
 private struct ActivityExtrasNavSection: View {
     @EnvironmentObject var router: MainFlowRouter
-    @EnvironmentObject var positionsVM: PositionsViewModel
     // W8 (F4.2/6) — hairline'ın komşu-koşulu: DailyChallenge kartı self-gating
     // (challenge nil → kart yok); ayıraç da aynı kaynağa bakar ki kart yokken
     // yan yana anlamsız çizgi kalmasın. Kartın KENDİSİ sarılmaz — fetch
@@ -709,13 +708,10 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.top, normalizeHeight(12))
                 .padding(.bottom, normalizeHeight(24))
         }
-        // Blok 263 — ağ çağrısı ilk kuruluş turundan sonraki tura (`.task`); davranış aynen.
-        .task {
-            #if DEBUG || SK_K4_ABLATION
-            await SKK4Ablation.taskGecik()   // Blok 365 K4 (v) ölçüm anahtarı; varsayılan kapalı
-            #endif
-            positionsVM.refreshPositions(forceRefresh: true)
-        }
+        // X217 — buradaki `.task` (hedefsiz `refreshPositions`) doğduğundan beri ölüydü:
+        // çağrı `guard let status = targetStatus` ile hiçbir şey yüklemiyordu. Kartın
+        // «N OPEN» sayısı ekrandan bağımsız beslenir: WS aboneliği → Server `positionsReady` /
+        // `positionsDirty` → `PositionsViewModel` OPEN + CLOSED (x189 K yasası). Nöbet: x217_hedefsiz_cagri_guard.
     }
 }
 

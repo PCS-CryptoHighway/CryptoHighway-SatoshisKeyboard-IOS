@@ -106,8 +106,8 @@ TASK_YERLERI = {
     "View/Main/Game/CryptoEquipmentView.swift": ["lfaVM.fetchCryptoEquippedItems()"],
     "View/Main/Profile/ProfileSubViews/ItemStageView.swift": ["lfaVM.fetchEquippedItems()", "lfaVM.fetchAvailableItems()",
                                                              "lfaVM.fetchCryptoEquippedItems()", "lfaVM.fetchCryptoAvailableItems()"],
-    "View/Main/Activity/ActivityView.swift": ["lfaVM.fetchEquippedItems()", "pnlStatsVM.getPnlStats()",
-                                              "positionsVM.refreshPositions(forceRefresh: true)"],
+    # X217: hedefsiz `refreshPositions` `.task`ı kalktı (ölüydü; sayı WS `positionsReady` ile beslenir).
+    "View/Main/Activity/ActivityView.swift": ["lfaVM.fetchEquippedItems()", "pnlStatsVM.getPnlStats()"],
     "Components/Signal/LFAButton.swift": ["lfaVM.fetchEquippedItems()"],
     "NewComponents/Activity/CharacterHeroCard.swift": ["signalVM.fetchSignalProgress()", "userVM.getUserItems()"],
     "Components/TrueMind/TrueMindCard.swift": ["vm.fetchIfStale()"],

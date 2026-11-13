@@ -416,7 +416,9 @@ struct Market: View {
                 positionsVM.postHarvestProfits {
                     vm.showHarvestInfo = false
                     vm.timeMachineAnimation = false
-                    positionsVM.refreshPositions(forceRefresh: true)
+                    // X217: liste burada yenilenmez — `postHarvestProfits` başarıda `.gameActionPerformed`
+                    // yayar, `PositionsViewModel` dinleyicisi önbelleği boşaltıp OPEN + CLOSED'ı yeniden
+                    // çeker. Buradaki hedefsiz `refreshPositions` çağrısı hiçbir şey yüklemiyordu.
                     userVM.getUserWallet(forceRefresh: true)
                 }
             }
