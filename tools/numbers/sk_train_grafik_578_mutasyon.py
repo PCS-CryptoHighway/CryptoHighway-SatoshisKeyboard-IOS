@@ -47,6 +47,7 @@ MUTANTLAR = [
      "low: min(sonYeni.low, y.low), close: sonYeni.close,"),
     ("M9 fitil birleşmez", GRA, "high: max(sonYeni.high, y.high),", "high: sonYeni.high,"),
     ("M10 hacim yerelin", GRA, "hacim: max(sonYeni.hacim, y.hacim)", "hacim: y.hacim"),
+    ("M10b hacim yanıtın (RN 573 M52)", GRA, "hacim: max(sonYeni.hacim, y.hacim)", "hacim: sonYeni.hacim"),
     ("M11 eşit açılış da ek sayılır", GRA, "let ek = yerel.filter { $0.acilis > sonYeni.acilis }",
      "let ek = yerel.filter { $0.acilis >= sonYeni.acilis }"),
     ("M12 güncel yanıt da birleşir", GRA, "        guard !ek.isEmpty else { return yeni }\n", ""),

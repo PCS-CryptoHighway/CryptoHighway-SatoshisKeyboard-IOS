@@ -53,6 +53,8 @@ S1 = m(A0 + 900, 101, 108, 96, 104, 9)                 # sunucu (bayat): oluşan
 Y1 = m(A0 + 900, 101, 112, 94, 111, 5)                 # yerel: aynı mum kapanışa dek tiklerle
 Y2 = m(A0 + 1800, 111, 111, 111, 111, 0)               # yerel: canlı tikin açtığı yeni mum
 B1 = m(A0 + 900, 101, 112, 94, 111, 9)                 # birleşik: açılış sunucunun, fitil birleşim, kapanış yerel, hacim büyük
+Y1H = m(A0 + 900, 101, 112, 94, 111, 12)              # yerel hacmi yanıtınkinden büyük (RN 573 vaka 7)
+B1H = m(A0 + 900, 101, 112, 94, 111, 12)              # birleşik: hacim yerelin (büyük olan)
 S1G = m(A0 + 900, 101, 113, 93, 110, 30)               # sunucu (güncel): kapanan mumun kesin değeri
 S2G = m(A0 + 1800, 110, 112, 109, 111.5, 2)
 BIRLESTIR = [
@@ -63,6 +65,7 @@ BIRLESTIR = [
     dict(yerel=[], yeni=[S0, S1], n=40),                   # yerel boş → yanıt
     dict(yerel=[S0, Y2], yeni=[S0, S1], n=40),             # yerelde yanıtın son mumu yok → birleştirme yok, ek var
     dict(yerel=[S0], yeni=[S0, S1G], n=40),                # yanıt yerelden ileri → aynen
+    dict(yerel=[S0, Y1H, Y2], yeni=[S0, S1], n=40),        # hacim: büyük olan (burada yerelinki)
 ]
 BIRLESTIR_BEKLENEN = [
     [S0, S1G, S2G],
@@ -72,6 +75,7 @@ BIRLESTIR_BEKLENEN = [
     [S0, S1],
     [S0, S1, Y2],
     [S0, S1G],
+    [S0, B1H, Y2],
 ]
 # RN 573 tablosu (aynı kural iki istemcide): tik yok → son kapanmış mum · oluşan mum kullanılmaz · tik yeni → tik ·
 # mum yeni → mum · eşit an → tik · hiçbiri → yok.
