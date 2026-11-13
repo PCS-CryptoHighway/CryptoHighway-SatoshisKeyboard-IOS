@@ -1,3 +1,18 @@
+## 2026-11-13 · iOS X216 (+ X203 ölçüm) — P18 «This window» sabit 2 hane; pilot içeriği ve çip deltası Server alanı bekliyor · dal `sk-x216-p18`, taban origin/sk **bc9dd41d** · worktree `IOS-x216` · orkestra 196adbbb · **push yok, iniş orkestranın**
+
+- **Ölçüm (önce):** pilot `P18-T095` canlı (başsız Chrome + geçici profil, gerçek zaman, 120 sn canlı akış; `X216-kare/pilot-{en,tr}-k2-canli.png`) ↔ iOS vitrin `pencere` (`X216-kare/once-{en,tr}-ios-k2.png`):
+  | Yer | Pilot (TR, 22:27) | iOS |
+  |---|---|---|
+  | Çip 2. satır (X203, `:115-117` + `:811`) | `+%15` · `+%21` · `-%6` (her coinin oluşan pencere `dX`, 0 hane; çağrı açık coinde «ÇAĞRI») | yok |
+  | «Bu pencere» (`:127-133` bekleme kartı) | kart: `02:21` sayaç · FİYAT · BİRİM `+0,16` (`sgn(pX,2)`) · FARK · PAY `+%15` (`pcS(dX,0)`) · ALINAN / SATILAN `25,61 / 19,07` (`kvol`) · not · SON PENCERELER | tek satır `−26,91` = oluşan dakikanın ham birikimli alınan − satılan (`olusanSozu`, `hane: 0...2`); sayaç + not PENCERE SÜRÜYOR kartında |
+- **Kök:** P18 planı kare 2'de bekleme kartını almamış; Server `p18Izleme` satırında yalnız `serit` / `olusan` (birikimli = alınan − satılan) var, hacim / alınan / satılan / pencere açılış-kapanışı YOK → `dX`, ALINAN / SATILAN ve çip deltası istemcide hesaplanamaz (`pX` yalnız kapanmış dakikadan yaklaşık olur — pilot oluşan dakikayı da sayar, uydurulmadı). Server elinde hepsi var (`FarkMumu` `hacim` · `takerAlis` · `o` · `c` + oluşan mum `o.olusan`). **Sözleşme değişikliği → DUR** (Server tek yazarlı).
+- **X216 (Server'sız kısım, commit 8398e40e):** `olusanSozu` `hane: 0...2` → saf `SKP18Kapi.olusanMetni`, `olusanHanesi = 2` (aynı ekranda taban birim adedinin yerleşik hanesi: ölçü kartı ALINAN / SATILAN, X196). Fikstür değeri `−26,91` zaten iki ondalıklı → kare değişmez (sonra karesi aynı); fark `−26.9` → `−26.90` probe vektörüyle kanıtlı.
+- **X203:** kod yok — tamamı Server alanına bağlı.
+- **Nöbet** `sk_p18_akis_guard` (yeni dosya yok, taban 580 aynı): probe **110** iddia (X216 7 yeni) · K tek kural + değişken hane yasağı · mutasyon **119/119** (X216 4 yeni).
+- **Kabul:** Debug **BUILD SUCCEEDED** (önce bc9dd41d + sonra) · filo `SK_SUNUCU_WORKTREE=Server` (6bc6186d) `bash tools/nobetler.sh < /dev/null` → **✅ 580 NÖBET, KIRMIZI YOK** · ad taraması 0 · `Package.resolved` temiz.
+- **Deneyim dört başlığı:** animasyon/efekt — değişmedi (yalnız metin hanesi) · ses/haptik — değişmedi · anatomi — sonra karesi önceyle aynı yerleşim; pilot kartı yan yana: pilotta 3 satırlık kart, üründe tek satır (Server dilimi) · oynanış — simde dokunma izni yok → elle oynama **ölçülemedi**; uygulama EN+TR vitrinde açıldı, P18 ekranı çizildi.
+- **Ölçülemedi:** canlı hesapla iOS karesi (vitrin fikstürü) · simde elle dokunuş.
+
 ## 2026-11-13 · iOS küçükler 3 — X217 + X205 (+ X163 yalnız ölçüm) · dal `sk-x217-kucukler` (sk bc9dd41d) · orkestra 196adbbb · **push yok**
 
 - **X217 (822658c6):** iki hedefsiz `refreshPositions(forceRefresh: true)` doğduğundan beri ölüydü — `guard let status = targetStatus` 2025-11-07'den, çağrılar sonra (2025-12 / 2026-02) eklendi. Activity nav bölümündeki `.task` (çağrının tek işi) ve Market hasat sonrası satır kalktı; davranış aynen. Activity «N OPEN» sayısı WS aboneliği → Server `positionsReady`/`positionsDirty` → OPEN + CLOSED (x189 K yasası Server tarafını okur); hasat başarıda `.gameActionPerformed` → `PositionsViewModel` önbelleği boşaltıp OPEN + CLOSED'ı zorla çeker. Yeni nöbet `x217_hedefsiz_cagri_guard` (H1 hedefsiz çağrı yok — çok satırlı, yorum/dize hariç · H2 hasat tazeleme yolu · V1), mutasyon 15/15; tabanda tam iki satırı kırmızı yakar. `k4_ablation` TASK_YUVASI 23 → 22, `ilk_dokunus` Y2 girdisi; k4 39/39 · ilk_dokunus 36/36 · x189 23/23 yeşil.
