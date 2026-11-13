@@ -38,6 +38,8 @@
 //  OFFLINE iken son görülen mumlar SOLUK kalır, üstünde tek satır
 //  "OFFLINE · no live data" (KARAR 24 (c): eksik olan kendi öğesine yazılır).
 //  Düşen yeniden yükleme aynı piyasanın son görülen mumlarını silmez.
+//  Yeniden okunan geçmiş (görünüme dönüş · öne alma) istek sürerken canlı tikin açtığı dakikayı
+//  silmez: noktalar dakika dilimine oturur, yanıt Train'in `gecmisBirlestir`iyle birleşir (X161).
 //
 //  ═══ YAŞ (KARAR 97, Blok 258) ════════════════════════════════════════════
 //  240 karesi: OFFLINE iken grafikte 31,6 saat önceki gerçek eğri ve parlak
@@ -180,14 +182,17 @@ struct SKFiyatGrafigi: View {
         do {
             let token = try await ilkDeger(FirebaseAuthService.shared.getTokenAsync())
             let yanit = try await ilkDeger(MarketService.shared.getChart(symbol: sembol, interval: "1m", bearerToken: token))
-            let yeni: [Candle] = yanit.data.compactMap { nokta in
-                guard nokta.count >= 2 else { return nil }
-                let ts = nokta[0] / 1000.0, fiyat = nokta[1]
-                return Candle(openTime: ts, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
-                              volume: 0, quoteVolume: 0, closeTime: ts, takerBuyQuoteVolume: 0)
-            }
+            // X161: her nokta dakika dilimine oturur (sunucunun 1m kuralı); istek sürerken tikin açtığı dakika aynı dilimle
+            // tanınır.
+            let yeni: [Candle] = SKFiyatGrafikSunum.dilimle(yanit.data).map(Candle.init(sunum:))
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
-            if !yeni.isEmpty || yukluSembol != sembol { yuklenenMumlar = yeni }
+            if yukluSembol != sembol { yuklenenMumlar = yeni }
+            // X161 (578 X148 kuralı, Train'in tek işlevi): istek sürerken canlı tikin açtığı dakika yanıtla silinmez.
+            else if !yeni.isEmpty {
+                yuklenenMumlar = SKTrainGrafikSunum.gecmisBirlestir(yerel: yuklenenMumlar.map(SKTrainGrafikSunum.Mum.init(candle:)),
+                                                                   yeni: yeni.map(SKTrainGrafikSunum.Mum.init(candle:)),
+                                                                   n: SKFiyatGrafikSunum.pencere).map(Candle.init(sunum:))
+            }
             yukluSembol = sembol
             if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
@@ -206,19 +211,20 @@ struct SKFiyatGrafigi: View {
         }
     }
 
-    /// Aynı dakika: son mumun kapanışı; yeni dakika: yeni mum (1m dilimi).
+    /// Aynı dakika dilimi: son mumun kapanışı; yeni dilim: yeni mum (1m). X161: karar Train'in `tik` kuralı (tek kopya).
     private func sonMumuGuncelle(_ fiyat: Double) {
         let simdi = Date().timeIntervalSince1970
         SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)
-        if let son = yuklenenMumlar.last, simdi - son.openTime < 60 {
-            yuklenenMumlar[yuklenenMumlar.count - 1] = Candle(openTime: son.openTime, open: son.open,
-                                              high: max(son.high, fiyat), low: min(son.low, fiyat), close: fiyat,
-                                              volume: 0, quoteVolume: 0, closeTime: simdi, takerBuyQuoteVolume: 0)
-        } else {
-            let bas = floor(simdi / 60) * 60
-            yuklenenMumlar.append(Candle(openTime: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
-                                 volume: 0, quoteVolume: 0, closeTime: simdi, takerBuyQuoteVolume: 0))
-            if yuklenenMumlar.count > 400 { yuklenenMumlar.removeFirst(yuklenenMumlar.count - 400) }
+        switch SKFiyatGrafikSunum.tik(son: yuklenenMumlar.last.map(SKTrainGrafikSunum.Mum.init(candle:)), fiyat: fiyat, simdi: simdi) {
+        case .guncelle(let m):
+            yuklenenMumlar[yuklenenMumlar.count - 1] = Candle(sunum: m)
+        case .yeniMum(let m):
+            yuklenenMumlar.append(Candle(sunum: m))
+            if yuklenenMumlar.count > SKFiyatGrafikSunum.pencere {
+                yuklenenMumlar.removeFirst(yuklenenMumlar.count - SKFiyatGrafikSunum.pencere)
+            }
+        case .yok:
+            break
         }
     }
 
@@ -230,6 +236,55 @@ struct SKFiyatGrafigi: View {
         throw URLError(.cannotParseResponse)
     }
 }
+
+// MARK: - Saf sunum (swiftc fikstürü: `sk_terminal_grafik_x161_guard`)
+
+// TERMINAL-GRAFIK-SAF:BAS
+// ⚠ Bu blok (BAS…SON) YALNIZ Foundation + `SKTrainGrafikSunum` kullanır: nöbet onu Train'in saf bloğuyla birlikte kesip
+// `swiftc` ile derler. Birleştirme ve tik kuralı Train'indir (X161: iki kopya yok).
+enum SKFiyatGrafikSunum {
+    typealias Mum = SKTrainGrafikSunum.Mum
+    /// 1m dilimi (sunucu `binance.service`: aynı dakika slotu son noktayı değiştirir, yeni slot nokta ekler).
+    static let aralikSn: Double = 60
+    /// Grafikte tutulan en çok nokta (tik ekledikçe ve birleştirmede aynı tavan).
+    static let pencere = 400
+
+    /// `GET /market/chart?interval=1m` noktaları (`[ts ms, fiyat]`, sunucunun o dakikadaki SON tiki) → dakika dilimine
+    /// oturmuş mumlar: açılış dilimin başı, kapanış anı tikin gerçek anı. Eskiden açılış tikin kendi anıydı (ör. 12:00:59,6);
+    /// istek sürerken tikin açtığı 12:01 mumu yanıtla siliniyor, sonraki tik `şimdi − açılış < 60` ile 12:00 noktasına
+    /// yazılıyor, 12:01 noktası ~1 dk görünmüyordu (X161). Bozuk nokta (sonlu olmayan, fiyat ≤ 0) düşer; aynı dilimde iki
+    /// nokta (iki yazıcı yarışı) tek muma birleşir, sonraki kapanır.
+    static func dilimle(_ noktalar: [[Double]]) -> [Mum] {
+        var sonuc: [Mum] = []
+        for n in noktalar {
+            guard n.count >= 2, n[0].isFinite, n[1].isFinite, n[0] > 0, n[1] > 0 else { continue }
+            let an = n[0] / 1000, fiyat = n[1]
+            let bas = floor(an / aralikSn) * aralikSn
+            if let son = sonuc.last, son.acilis >= bas {
+                guard son.acilis == bas else { continue }
+                sonuc[sonuc.count - 1] = Mum(acilis: bas, open: son.open, high: max(son.high, fiyat), low: min(son.low, fiyat),
+                                             close: fiyat, hacim: 0, kapanis: an)
+            } else {
+                sonuc.append(Mum(acilis: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat, hacim: 0, kapanis: an))
+            }
+        }
+        return sonuc
+    }
+
+    /// Canlı tik: Train'in `tik` kuralı, 1m dilimiyle. İki Terminal farkı (eski davranış korunur): geçmiş yokken tik ilk
+    /// mumu açar (boş yanıttan sonra grafik tikle çizilir); cihaz saati son mumun açılışından gerideyse tik o muma yazılır
+    /// (saat kayması tiki düşürmez).
+    static func tik(son: Mum?, fiyat: Double, simdi: Double) -> SKTrainGrafikSunum.Tik {
+        guard fiyat.isFinite, fiyat > 0, simdi.isFinite else { return .yok }
+        guard let son else {
+            let bas = floor(simdi / aralikSn) * aralikSn
+            return .yeniMum(Mum(acilis: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
+                                hacim: 0, kapanis: bas + aralikSn - 0.001))
+        }
+        return SKTrainGrafikSunum.tik(son: son, fiyat: fiyat, simdi: max(simdi, son.acilis), aralikSn: aralikSn)
+    }
+}
+// TERMINAL-GRAFIK-SAF:SON
 
 // MARK: - Son gerçek nokta (KARAR 97)
 

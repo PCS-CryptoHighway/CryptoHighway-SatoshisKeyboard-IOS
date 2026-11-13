@@ -605,7 +605,9 @@ fi
 # 2026-11-13 · orkestra ba8dd763 birleştirme: X153 (567) + 578 sk_train_grafik_578_guard (1) = 568.
 # 2026-11-13 · iOS sk-x157 (orkestra ba8dd763, X157): 568 + x157_canli_oncelik_guard (REST/yoklama fiyatı canlı WS fiyatını ezmez — `CanliOncelik.yanitYazar` terminalin 5 sn eşiği swiftc 7 vaka; PriceStore yoklama/ticker WS tazeyken yalnız 24 sa yüzdesi; Pro lastPrice grafik noktası yalnız ilk boyama, ticker yalnız WS bayatken; mutasyon 15/15) = 569.
 # 2026-11-13 · iOS sk-x159 (orkestra ba8dd763, X159): 569 + x159_pozisyon_pnl_guard (`/positions` 30 sn önbellek yanıtı canlı pozisyon PnL'ini ve üst bar uPnL'ini ezmez — `CanliOncelik.secim` swiftc 6 vaka; canlı an WS fiyatı + pnlUpdates; kapanan kayıt atılır; uPnL birleşmiş listeden; mutasyon 11/11) = 570.
-NOBET_TABANI=570
+# 2026-11-13 · iOS sk-x161 (orkestra ba8dd763, X161): 569 + sk_terminal_grafik_x161_guard (Terminal 1m grafiği: yeniden okunan `/market/chart` istek sürerken canlı tikin açtığı dakikayı silmez — noktalar dakika dilimine oturur, aynı piyasada Train'in `gecmisBirlestir`i, tik Train'in `tik` kuralı, dönüştürücü tek kopya; probe 16 vaka; mutasyon 22/22) = 570.
+# 2026-11-13 · orkestra ba8dd763 birleştirme: X159 (570) + X161 sk_terminal_grafik_x161_guard (1) = 571.
+NOBET_TABANI=571
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

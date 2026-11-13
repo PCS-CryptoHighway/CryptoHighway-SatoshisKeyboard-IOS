@@ -411,14 +411,23 @@ struct SKTrainGrafigi: View {
         }
     }
 
-    private static func sunumMumu(_ c: Candle) -> SKTrainGrafikSunum.Mum {
-        SKTrainGrafikSunum.Mum(acilis: c.openTime, open: c.open, high: c.high, low: c.low, close: c.close,
-                               hacim: c.volume, kapanis: c.closeTime)
-    }
+    private static func sunumMumu(_ c: Candle) -> SKTrainGrafikSunum.Mum { SKTrainGrafikSunum.Mum(candle: c) }
 
-    private static func grafikMumu(_ m: SKTrainGrafikSunum.Mum) -> Candle {
-        Candle(openTime: m.acilis, open: m.open, high: m.high, low: m.low, close: m.close,
-               volume: m.hacim, quoteVolume: 0, closeTime: m.kapanis, takerBuyQuoteVolume: 0)
+    private static func grafikMumu(_ m: SKTrainGrafikSunum.Mum) -> Candle { Candle(sunum: m) }
+}
+
+// MARK: - Candle ↔ saf mum (X161: Train ve Terminal `SKFiyatGrafigi` aynı dönüştürücü — tek kopya)
+
+extension SKTrainGrafikSunum.Mum {
+    init(candle c: Candle) {
+        self.init(acilis: c.openTime, open: c.open, high: c.high, low: c.low, close: c.close, hacim: c.volume, kapanis: c.closeTime)
+    }
+}
+
+extension Candle {
+    init(sunum m: SKTrainGrafikSunum.Mum) {
+        self.init(openTime: m.acilis, open: m.open, high: m.high, low: m.low, close: m.close,
+                  volume: m.hacim, quoteVolume: 0, closeTime: m.kapanis, takerBuyQuoteVolume: 0)
     }
 }
 
