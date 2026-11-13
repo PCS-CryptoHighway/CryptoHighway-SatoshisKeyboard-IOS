@@ -24,7 +24,7 @@ MUTANTLAR = [
     ("M3 en yeni ad-uyumlu aday koşulsuz seçilir", "        if not u:\n            return d, []", "        return d, []", "C1"),
     ("M4 revision'sız pin hoş görülür", '        elif not p.get("revizyon"):', "        elif False:", "C4"),
     ("M5 dal HEAD'i çözülmez (rev-parse yok)",
-     '    r = subprocess.run(["git", "-C", d, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True)\n'
+     '    r = subprocess.run(["git", "-C", d, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True, env=git_ortami())\n'
      '    h = r.stdout.strip()\n    return h if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", h) else None',
      "    return None", "C4"),
     ("M6 uyuşmazlıkta üreteç durmaz", "    kok, uyusmaz = checkout_kok(pins)\n    if not kok:",
@@ -32,6 +32,8 @@ MUTANTLAR = [
     ("M7 pin revision'ı okunmaz", '          "revizyon": p["state"].get("revision", "")}', '          "revizyon": ""}', "C4"),
     ("M8 uyumsuzlukta en yeni aday döner", "    return None, (ilk or [])", "    return (sorted(adaylar)[-1][1], []) if adaylar else (None, [])", "C2"),
     ("M9 ağaçta revision'sız pin (yalnız sürüm adı)", '        "revision" : "', '        "revisionX" : "', "C0"),
+    ("M10 checkout_head dış GIT_DIR'i okur (X187-b eski hâli)",
+     '"HEAD"], capture_output=True, text=True, env=git_ortami())', '"HEAD"], capture_output=True, text=True)', "C6"),
     ("KONTROL yorum satırı", 'DD_KOKU = "~/Library/Developer/Xcode/DerivedData"', '# kontrol\nDD_KOKU = "~/Library/Developer/Xcode/DerivedData"', None),
 ]
 

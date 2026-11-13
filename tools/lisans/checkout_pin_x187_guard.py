@@ -16,6 +16,8 @@
                 paketi adlandırır, HTML/kayıt YAZILMAZ.
   C0 AĞAÇ     — bu ağacın izlenen `Package.resolved`'ı üretecin `pinler()`iyle okunur: ≥ 1 pin, her pinin 40 hanelik
                 `revision`ı var (yoksa üreteç o pinde 🔴 verir — gemideki pin sürüm adıyla değil commit'le çözülür).
+  C6 SIZINTI  — dış ortam `GIT_DIR`/`GIT_WORK_TREE` başka bir depoyu gösterirken (pre-push kancası böyle koşar) dal HEAD'i
+                yine checkout'un kendi commit'i, aday seçimi yine pin'e göre (üretecin git çağrıları `GIT_*` olmadan).
   V1 VAKUM    — git, üreteç ya da ağacın `Package.resolved`'ı yoksa YEŞİL DEMEZ (2).
 Koşum: python3 tools/lisans/checkout_pin_x187_guard.py · Mutasyon: `checkout_pin_x187_mutasyon.py`.
 """
@@ -34,7 +36,7 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X187_KOK") or Path(__file__).resolve().parents[2])
 URET = KOK / "tools/lisans/uret.py"
 RESOLVED = KOK / "CryptoHighway.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
-YASALAR = ("C0", "C1", "C2", "C3", "C4", "C5", "V1")
+YASALAR = ("C0", "C1", "C2", "C3", "C4", "C5", "C6", "V1")
 GIT_ORTAM = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
              "GIT_AUTHOR_NAME": "x187", "GIT_AUTHOR_EMAIL": "x187@example.invalid",
              "GIT_COMMITTER_NAME": "x187", "GIT_COMMITTER_EMAIL": "x187@example.invalid"}
@@ -142,6 +144,20 @@ def main() -> int:
                 dal = T / "dal/checkouts"
                 (d1,) = depo(dal / "pkgone", ["MIT v1"], dal=True)
                 esit("C4", "dal HEAD'i rev-parse ile okunur", d1, uret.checkout_head(str(dal / "pkgone")))
+                # C6 · kanca ortamı: GIT_DIR/GIT_WORK_TREE başka bir depoyu gösterir (X187-b, 11-13 iniş kancası).
+                (dis,) = depo(T / "dis", ["dış depo"])
+                once = {k: os.environ.get(k) for k in ("GIT_DIR", "GIT_WORK_TREE")}
+                os.environ["GIT_DIR"] = str(T / "dis" / ".git")
+                os.environ["GIT_WORK_TREE"] = str(T / "dis")
+                try:
+                    esit("C6", "GIT_DIR sızarken dal HEAD'i checkout'un kendisi", d1, uret.checkout_head(str(dal / "pkgone")))
+                    esit("C6", "GIT_DIR sızarken uyumlu --checkouts yine uyumlu", [], uret.pin_uyusmazliklari(str(yeni), p2))
+                finally:
+                    for k, v in once.items():
+                        if v is None:
+                            os.environ.pop(k, None)
+                        else:
+                            os.environ[k] = v
             finally:
                 sys.argv = sys_argv
 
@@ -165,7 +181,7 @@ def main() -> int:
         vakum = any(y == "V1" for y, _ in kirmizi)
         print(f"{'⚪ ÖLÇÜLEMEDİ' if vakum else '🔴'} checkout_pin_x187: {len(kirmizi)} ihlal")
         return 2 if vakum else 1
-    print(f"✅ checkout_pin_x187: {vaka} vaka · C0 ağacın pinleri revision'lı · C1 seçim pinle · C2 uyumsuz → 🔴 · C3 --checkouts denetlenir · C4 revision · C5 üreteç yazmaz")
+    print(f"✅ checkout_pin_x187: {vaka} vaka · C0 ağacın pinleri revision'lı · C1 seçim pinle · C2 uyumsuz → 🔴 · C3 --checkouts denetlenir · C4 revision · C5 üreteç yazmaz · C6 GIT_DIR sızıntısı okumaz")
     return 0
 
 

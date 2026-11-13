@@ -77,8 +77,14 @@ def resolved_yolu():
     return os.path.abspath(p) if os.path.exists(p) else None
 
 
+def git_ortami():
+    """X187-b: git çağrıları dış ortamın `GIT_*` değişkenleri OLMADAN koşar. pre-push kancası `GIT_DIR`'i sızdırır;
+    sızarsa `git -C <klasör>` o klasörü değil dış depoyu okur (checkout HEAD'i yerine iniş ağacının HEAD'i)."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def git(*a):
-    return subprocess.run(["git", "-C", KOK, *a], capture_output=True, text=True)
+    return subprocess.run(["git", "-C", KOK, *a], capture_output=True, text=True, env=git_ortami())
 
 
 def izleme_bulgulari():
@@ -140,7 +146,7 @@ def checkout_head(d):
             return h
     except OSError:
         pass
-    r = subprocess.run(["git", "-C", d, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True)
+    r = subprocess.run(["git", "-C", d, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True, env=git_ortami())
     h = r.stdout.strip()
     return h if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", h) else None
 
