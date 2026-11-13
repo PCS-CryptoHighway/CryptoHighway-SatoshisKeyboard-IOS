@@ -52,6 +52,7 @@ final class DmInboxViewModel: ObservableObject {
             let tasinan = kopya.remove(at: i)
             kopya.insert(tasinan, at: 0)
             threads = kopya
+            canliDamga[m.channel] = sira.sonNo()   // X162: uçuştaki liste bu satırı ezmez
         } else {
             // ⚠ BİLİNMEYEN KANAL: eş adını ve gerçek sayacı BİLMİYORUZ.
             // Uydurma bir satır çizmek yerine sunucuya soruyoruz — pencere
@@ -69,6 +70,11 @@ final class DmInboxViewModel: ObservableObject {
 
     private var sonCekim: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: yalnız EN SON çıkan liste isteği yazar.
+    private var sira = SKYanitSirasi()
+    /// X162: kanal → canlı DM / okundu imi geldiği andaki son istek numarası.
+    /// O ve önceki isteklerin yanıtı o satırı ezmez (canlı sayaç ve sıra kalır).
+    private var canliDamga: [String: Int] = [:]
 
     /// Açık olan DM sohbeti — o kanalın sayacı ARTMAZ.
     /// ⚠ `DirectMessageView` zaten okundu imliyor; gelen kutusu aynı kanalı
@@ -86,6 +92,7 @@ final class DmInboxViewModel: ObservableObject {
 
     func fetch() {
         sonCekim = Date()
+        let n = sira.basla()
         yukleniyor = true
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -94,12 +101,20 @@ final class DmInboxViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] c in
-                self?.yukleniyor = false
+                guard let self, self.sira.yazar("", n) else { return }
+                self.yukleniyor = false
                 // ⚠ HATA SESSİZ DEĞİL AMA GÜRÜLTÜLÜ DE DEĞİL: liste boş kalır,
                 // ekran "henüz mesaj yok" der. Uydurma bir sayı basılmaz.
-                if case .failure = c { self?.threads = [] }
+                if case .failure = c { self.threads = [] }
             } receiveValue: { [weak self] r in
-                self?.threads = r.data
+                guard let self, self.sira.yazar("", n) else { return }
+                // X162: istek çıktıktan SONRA canlı değişen satırlar yerel hâliyle (üstte) kalır.
+                let canli = self.threads.filter {
+                    SKYanitSirasi.canliKalir(canliDamga: self.canliDamga[$0.channel], yanitNo: n)
+                }
+                let canliKanal = Set(canli.map(\.channel))
+                self.threads = canli + r.data.filter { !canliKanal.contains($0.channel) }
+                self.canliDamga = self.canliDamga.filter { $0.value >= n }
             }
             .store(in: &cancellables)
     }
@@ -115,6 +130,7 @@ final class DmInboxViewModel: ObservableObject {
                 sonMesaj: t.sonMesaj, sonMesajAt: t.sonMesajAt, okunmamis: 0
             )
             threads = kopya
+            canliDamga[t.channel] = sira.sonNo()   // X162: uçuştaki liste okundu imini geri almaz
         }
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
