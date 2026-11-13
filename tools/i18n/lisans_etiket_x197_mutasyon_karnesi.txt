@@ -12,8 +12,9 @@
 ÖLDÜ     M12 etiket betiği eklenmez
 ÖLDÜ     M13 betik belge başında koşar (gövde yok, DOMContentLoaded'a kalır ama yer değişir)
 ÖLDÜ     M14 sözlük dilden değil sabit EN'den
+ÖLDÜ     M17 çevrilen etiket bölünebilir (nowrap düşer)
 ÖLDÜ     M15 Swift sarmalayıcısı dil kodunu bölmez (tr-TR)
 ÖLDÜ     M16 Swift sarmalayıcısı sözlüğü kaçışsız yazar
 
-16/16 öldü
+17/17 öldü
 git status (mutasyon dosyaları): temiz
