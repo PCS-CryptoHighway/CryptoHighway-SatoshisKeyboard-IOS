@@ -163,17 +163,18 @@ extension SKSanalDolar {
     // fiyatının TEK biçimleyicisi `fiyat(_:)` — hane `fiyatBasamagi`
     // (KARAR 52 (i)). Nöbet: `sk_likidasyon_kaynak_guard`.
 
-    /// Prototip `priceDigits`: ≥ 1000 → 2 · ≥ 1 → 3 · ≥ 0,01 → 5 · altı 8.
+    /// Prototip `priceDigits`: ≥ 1 → 2 · ≥ 0,01 → 5 · altı 8. KARAR 154 (a): 1–1000 bandı
+    /// 3 → 2 hane (`$80.770` binlik gibi okunuyordu; SOL adımı 0,01).
     public static func fiyatBasamagi(_ fiyat: Double) -> Int {
         let p = abs(fiyat)
         if p >= 1000 { return 2 }
-        if p >= 1 { return 3 }
+        if p >= 1 { return 2 }
         if p >= 0.01 { return 5 }
         return 8
     }
 
-    /// Fiyat: EN `$81,108.11` · `$101.190` · `$0.23257` · TR `$81.108,11` ·
-    /// `$101,190` (prototip `fmtPrice`; hane `fiyatBasamagi`). Eksi `$`dan önce,
+    /// Fiyat: EN `$81,108.11` · `$101.19` · `$0.23257` · TR `$81.108,11` ·
+    /// `$101,19` (prototip `fmtPrice`; hane `fiyatBasamagi`). Eksi `$`dan önce,
     /// ASCII. Tek biçimleyici `SKSayi.fiyat` (K6 · I-K6-1). Sonlu değilse `—`.
     public static func fiyat(_ fiyat: Double, dil: SKParaDili) -> String {
         SKSayi.fiyat(fiyat, dil: dil)

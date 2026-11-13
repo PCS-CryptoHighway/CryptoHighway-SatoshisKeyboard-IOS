@@ -71,7 +71,7 @@ ALT = {"sayi": 11, "fiyat": 6, "yuzde": 5, "dize": 5, "eksen": 5, "kaldirac": 6,
 N2_BOLUMLER = ("kaldirac", "carpan")
 SUPURME_ALT = 4000
 EK_BEKLENEN = {
-    "fiyat(-5,tr)": "-$5,000",
+    "fiyat(-5,tr)": "-$5,00",  # KARAR 154 (a)
     "fiyat(-0.000000001,en)": "$0.00000000",
     "fiyat(nan,en)": "—",
     "yuzdeGovde(2.345,tr)": "2,35",

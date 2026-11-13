@@ -62,7 +62,7 @@ func analysisFormatPnl(_ pct: Double) -> String { analysisFormatPnl(pct, dil: .e
 
 //MARK: Formatted Price
 /// Piyasa fiyatının SAYISI (`$` yok; çağıran koyar): EN `84,409.80` ·
-/// `101.190` · TR `84.409,80` · `101,190`. Hane `fiyatBasamagi` (KARAR 52 i).
+/// `101.19` · TR `84.409,80` · `101,19`. Hane `fiyatBasamagi` (KARAR 52 i).
 /// Sonlu değilse `—` (eski hâli uydurma `0.00` basıyordu).
 func formattedPrice(_ p: Double, dil: SKParaDili) -> String {
     SKSayi.fiyatSayisi(p, dil: dil)

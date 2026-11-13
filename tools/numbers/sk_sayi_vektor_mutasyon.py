@@ -58,6 +58,8 @@ MUTASYONLAR = [
      "        SKSayi.kaldirac(x, dil: dil)\n", '        String(format: "%.1fx", x)\n'),
     ("M13 yerel ayna Server'dan sapar", "A", AYNA,
      '"tr": "1.234.567,891"', '"tr": "1,234,567.891"'),
+    ("M14 KARAR 154 (a): 1–1000 bandı 3 haneye döner", "N1", SD,
+     "        if p >= 1 { return 2 }\n", "        if p >= 1 { return 3 }\n"),
 ]
 
 

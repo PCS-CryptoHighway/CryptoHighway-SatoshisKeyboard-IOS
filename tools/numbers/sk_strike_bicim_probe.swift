@@ -74,7 +74,7 @@ struct StrikeBicimProbe {
         esit(SKStrikeBicim.bps(10, dil: .tr), "%0,1", "dilli bps TR 10 → %0,1")
         esit(SKStrikeBicim.bps(100, dil: .en), "1%", "dilli bps EN 100 → 1%")
         esit(SKUyanisFiyat.metin(84409.83, dil: .tr), "$84.409,83", "uyanış fiyatı TR → $84.409,83")
-        esit(SKUyanisFiyat.metin(-5, dil: .en), "-$5.000", "uyanış fiyatı −5 → -$5.000 (eksi $'dan önce, fiyatBasamagi)")
+        esit(SKUyanisFiyat.metin(-5, dil: .en), "-$5.00", "uyanış fiyatı −5 → -$5.00 (eksi $'dan önce, fiyatBasamagi; KARAR 154 a)")
         esit(SKUyanisFiyat.metin(nil, dil: .tr), "—", "uyanış fiyatı yok → —")
         iddia(!(SKStrikeBicim.yuzde(-1.1, dil: .en) + SKStrikeBicim.yuzde(-1.1, dil: .tr)).contains(eksi),
               "dilli yüzde U+2212 taşımaz")

@@ -68,8 +68,8 @@ public enum SKSayi {
 
     // ═══ FİYAT ═══════════════════════════════════════════════════════════════
 
-    /// Piyasa fiyatının SAYISI (`$` yok): EN `81,108.11` · `101.190` · TR
-    /// `81.108,11` · `101,190`. Hane `SKSanalDolar.fiyatBasamagi` — tek hane
+    /// Piyasa fiyatının SAYISI (`$` yok): EN `81,108.11` · `101.19` · TR
+    /// `81.108,11` · `101,19`. Hane `SKSanalDolar.fiyatBasamagi` — tek hane
     /// tablosu (KARAR 52 i). Server `fiyatSayisi`.
     public static func fiyatSayisi(_ f: Double, dil: SKParaDili) -> String {
         sayi(f, hane: SKSanalDolar.fiyatBasamagi(f), dil: dil)
