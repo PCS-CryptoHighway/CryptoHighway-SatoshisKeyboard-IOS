@@ -40,7 +40,10 @@ MUTANTLAR = [
     ("M7 canlı an yazılmaz", POZ, "            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970, nil) }\n", ""),
     ("M8 pnlUpdates canlı an yazmaz", POZ, "            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)\n", ""),
     ("M9 kapanan kayıt atılmaz", POZ, "            canliPnl = canliPnl.filter { newIds.contains($0.key) }\n", ""),
-    ("M10 eski hâl: uPnL yanıttan", POZ, "let totalPnl = self.openPositions.reduce(0.0)", "let totalPnl = uniquePositions.reduce(0.0)"),
+    # X189: yenileme toplam yaymaz — mutant eski hâli (yanıttan toplam yayını) geri getirir.
+    ("M10 eski hâl: uPnL yanıttan", POZ, "                // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server\n",
+     "                let totalPnl = uniquePositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }\n"
+     "                NotificationCenter.default.post(name: .uPnlUpdated, object: nil, userInfo: [\"totalPnl\": totalPnl])\n"),
 ]
 
 

@@ -134,8 +134,10 @@ def pozisyon(yasa: dict[str, list[str]], t: str) -> None:
         if not re.search(r"canliPnl\s*=\s*canliPnl\.filter\s*\{\s*newIds\.contains\(\$0\.key\)\s*\}", s):
             yasa["P"].append("`setPositions(OPEN)`: kapanmış pozisyonların canlı kaydı atılmıyor")
     f = govde(t, "func refreshPositions(")
-    if f is None or not re.search(r"let\s+totalPnl\s*=\s*self\.openPositions\.reduce", f) or "uniquePositions.reduce" in f:
-        yasa["P"].append("`refreshPositions`: uPnL toplamı yanıttan (birleşmemiş) yayılıyor")
+    # X189 (KARAR 153 K2): REST yenilemesi üst bara HİÇ toplam yaymaz (başlığın tek kaynağı Server) — X159'un «yanıt
+    # anlık görüntüsü üst barı ezmez» kuralının güçlü hâli.
+    if f is None or re.search(r"totalPnl|uPnlUpdated|\.reduce\(", f):
+        yasa["P"].append("`refreshPositions`: üst bara istemci uPnL toplamı yayılıyor (X189: toplam yalnız Server'dan)")
 
 
 def main() -> int:
@@ -152,7 +154,7 @@ def main() -> int:
                 print(f"   · {k} · {h}")
         return 1
     print(f"✅ x159_pozisyon_pnl: D swiftc {len(SECIM)} vaka · P canlı PnL anı (WS fiyatı + pnlUpdates) · yanıt taze canlıyı "
-          "ezmez · kapanan kayıt atılır · uPnL birleşmiş listeden")
+          "ezmez · kapanan kayıt atılır · yenileme üst bara toplam yaymaz (X189)")
     return 0
 
 
