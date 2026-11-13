@@ -15,6 +15,9 @@ Package.resolved git'te İZLENİR (X179): gemideki pinler budur. Varsayılan yal
 referansları + ürün bağları, Package.resolved pinleri, sabit metinler ve bu betik kayıttaki izden saparsa,
 HTML baytı kayıtta değilse 🔴. Ayrıca 🔴: dosya izlenmiyor / `.gitignore` yutuyor / çalışma kopyası
 izlenenden sapmış (Xcode yeniden çözdü → geri al; üreteç koşulmaz).
+Checkout (X187): lisans metni yalnız pinin REVISION'ındaki checkout'tan okunur — her paket klasörünün HEAD'i
+Package.resolved `state.revision` ile aynı olmalı. DerivedData'da adları tutan adaylardan en yeni UYUMLU olan seçilir;
+hiçbiri tutmazsa ya da `--checkouts` başka sürümdeyse 🔴 (yanlış sürümün LICENSE'ı sessizce okunmaz).
 """
 import glob
 import hashlib
@@ -94,7 +97,8 @@ def izleme_bulgulari():
 def pinler(yol):
     d = json.loads(oku(yol))
     return sorted(
-        ({"kimlik": p["identity"], "konum": p["location"], "surum": p["state"].get("version") or p["state"].get("revision", "")[:12]}
+        ({"kimlik": p["identity"], "konum": p["location"], "surum": p["state"].get("version") or p["state"].get("revision", "")[:12],
+          "revizyon": p["state"].get("revision", "")}
          for p in d["pins"]), key=lambda p: p["kimlik"])
 
 
@@ -120,22 +124,66 @@ def girdi_izi():
 
 # ─── Bileşenler ─────────────────────────────────────────────────────────────
 
-def checkout_kok(pins):
+DD_KOKU = "~/Library/Developer/Xcode/DerivedData"
+
+
+def pin_adi(pin):
+    return pin["konum"].rstrip("/").split("/")[-1].removesuffix(".git").lower()
+
+
+def checkout_head(d):
+    """Checkout'un HEAD commit'i (SPM checkout'u ayrık HEAD: `.git/HEAD` 40 hex; değilse `git rev-parse`); yoksa None."""
+    try:
+        with open(os.path.join(d, ".git", "HEAD"), encoding="utf-8") as f:
+            h = f.read().strip()
+        if re.fullmatch(r"[0-9a-f]{40}", h):
+            return h
+    except OSError:
+        pass
+    r = subprocess.run(["git", "-C", d, "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True)
+    h = r.stdout.strip()
+    return h if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", h) else None
+
+
+def pin_uyusmazliklari(kok, pins):
+    """X187: her pinin checkout klasörü Package.resolved'ın REVISION'ında mı (ada değil commit'e bakılır). Boş = uyumlu."""
+    b = []
+    for p in pins:
+        d = checkout_dizini(kok, p)
+        if not d:
+            b.append(f"{p['kimlik']}: checkout yok")
+        elif not p.get("revizyon"):
+            b.append(f"{p['kimlik']}: Package.resolved pininde revision yok")
+        else:
+            h = checkout_head(d)
+            if h != p["revizyon"]:
+                b.append(f"{p['kimlik']}: checkout HEAD {h[:12] if h else 'okunamadı'} ≠ pin {p['revizyon'][:12]} ({p['surum']})")
+    return b
+
+
+def checkout_kok(pins, dd_koku=None):
+    """(kök, bulgular). `--checkouts` verilmişse o klasör; yoksa DerivedData'da adları tutan adaylardan EN YENİ, bütün
+    HEAD'leri pin revision'ında olan. Uyumlu klasör yoksa kök None + uyuşmazlıklar (🔴; yanlış sürüm okunmaz)."""
     if arg("--checkouts"):
-        return arg("--checkouts")
-    gerekli = None
+        k = arg("--checkouts")
+        u = pin_uyusmazliklari(k, pins) if os.path.isdir(k) else [f"{k}: klasör yok"]
+        return (None, [f"--checkouts {k} · {x}" for x in u]) if u else (k, [])
+    gerekli = {pin_adi(p) for p in pins}
     adaylar = []
-    for d in glob.glob(os.path.expanduser("~/Library/Developer/Xcode/DerivedData/*/SourcePackages/checkouts")):
-        adlar = {a.lower() for a in os.listdir(d)}
-        if gerekli is None:
-            gerekli = {p["konum"].rstrip("/").split("/")[-1].removesuffix(".git").lower() for p in pins}
-        if gerekli <= adlar:
+    for d in glob.glob(os.path.join(os.path.expanduser(dd_koku or DD_KOKU), "*/SourcePackages/checkouts")):
+        if gerekli <= {a.lower() for a in os.listdir(d)}:
             adaylar.append((os.path.getmtime(d), d))
-    return max(adaylar)[1] if adaylar else None
+    ilk = None
+    for _, d in sorted(adaylar, reverse=True):
+        u = pin_uyusmazliklari(d, pins)
+        if not u:
+            return d, []
+        ilk = ilk or [f"{d} · {x}" for x in u]
+    return None, (ilk or [])
 
 
 def checkout_dizini(kok, pin):
-    ad = pin["konum"].rstrip("/").split("/")[-1].removesuffix(".git").lower()
+    ad = pin_adi(pin)
     for a in os.listdir(kok):
         if a.lower() == ad:
             return os.path.join(kok, a)
@@ -428,9 +476,11 @@ def uret():
                 print(f"🔴 {h}")
             sys.exit(1)
     pins = pinler(ry)
-    kok = checkout_kok(pins)
+    kok, uyusmaz = checkout_kok(pins)
     if not kok:
-        print("🔴 SPM checkout klasörü bulunamadı (Xcode'da paketleri çöz ya da --checkouts ver)")
+        for h in uyusmaz:
+            print(f"🔴 {h}")
+        print("🔴 pin revision'ındaki SPM checkout klasörü bulunamadı (Xcode'da paketleri çöz ya da --checkouts ver)")
         sys.exit(1)
     spm, hatalar = spm_bilesenleri(pins, kok, s)
     bilinmeyen = sorted(set(s["baglanmayan"]) - {p["kimlik"] for p in pins})

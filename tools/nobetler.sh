@@ -616,6 +616,7 @@ fi
 # 2026-11-13 · orkestra bf459be8 birleştirme: 575 + X165-i x165_pnl_yas_guard = 576.
 # 2026-11-13 · iOS sk-x189 (orkestra bf459be8, X189): 576 + x189_ust_bar_guard (üst bar toplamının TEK kaynağı Server — REST yenilemesinin istemci satır toplamı yayını `.uPnlUpdated` kalktı; başlığı yalnız `basligiYaz()` yazar, Server'ın son `equityUpdate`'inden; açık pozisyon > 0 → 0 düşüşünde silinir, «-»; probe 11 vaka; mutasyon 12/12) = 577.
 # 2026-11-13 · iOS sk-x198-kucukler (orkestra bf459be8, X198): 576 + sk_karne_basilan_renk_x198_guard (Train karnesinin para hücresi rengi BASILAN değerden — P11/P12/P15 ücret · P01 «AVERAGE AT SL» · P08 tasfiye dökümü · P05 çıkış noktası + GREEN/RED; ham işaretli üçlü yok, 13 çapa, 4 geçit) = 577.
+# 2026-11-13 · iOS sk-x198-kucukler (orkestra bf459be8, X187): 577 + checkout_pin_x187_guard (lisans üreteci yalnız pin revision'ındaki checkout'u okur — DerivedData'da ada değil commit'e bakar, `--checkouts` da denetlenir, uyuşmazlıkta 🔴 ve yazmaz; gerçek git depolarıyla 13 vaka) = 578.
 # 2026-11-13 · orkestra 206fb836 birleştirme: 577 (X189) + X198 + X187 = 579.
 NOBET_TABANI=579
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
