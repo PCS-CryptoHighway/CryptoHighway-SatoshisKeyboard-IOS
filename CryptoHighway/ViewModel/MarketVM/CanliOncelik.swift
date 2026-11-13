@@ -22,4 +22,11 @@ enum CanliOncelik {
         guard let an = sonCanliAn else { return true }
         return SKTerminalTazelik.bayat(yasMs: Int(((simdi - an) * 1000).rounded()))
     }
+
+    /// X159: yanıt değeri ile son canlı değer arasında seçim — canlı değer taze iken o kalır, yoksa yanıt.
+    /// (`PositionsViewModel.setPositions`: 30 sn önbellekli `/positions` yanıtı canlı pozisyon PnL'ini ezmez.)
+    static func secim<T>(yanit: T, canli: T?, canliAn: TimeInterval?, simdi: TimeInterval) -> T {
+        guard let canli, !yanitYazar(sonCanliAn: canliAn, simdi: simdi) else { return yanit }
+        return canli
+    }
 }

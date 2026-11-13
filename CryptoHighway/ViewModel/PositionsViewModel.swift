@@ -58,6 +58,9 @@ final class PositionsViewModel: ObservableObject {
     /// `.positionClosed` Notification post edilir (LIQUIDATION/TPSL feedback
     /// bridge). USER closeReason'ları manual close akışı zaten post ediyor.
     private var lastKnownOpenIds: Set<String> = []
+    /// X159: pozisyon başına son CANLI PnL (WS fiyatından istemci hesabı ya da WS `pnlUpdates`) ve anı.
+    /// `/positions` yanıtı (`PositionsRepository` 30 sn önbellek) bu taze iken PnL'i ezmez (`CanliOncelik.secim`).
+    private var canliPnl: [String: (pnl: String, an: TimeInterval)] = [:]
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -129,7 +132,7 @@ final class PositionsViewModel: ObservableObject {
         RealTimeCenter.shared.service.marketPriceUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prices in
-                self?.recalculatePnL(with: prices)
+                self?.recalculatePnL(with: prices, canli: true)
             }
             .store(in: &cancellables)
 
@@ -153,7 +156,8 @@ final class PositionsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    private func recalculatePnL(with prices: [String: Double]) {
+    /// `canli`: fiyat WS'ten (X159: PnL'in anı kaydedilir); depo yolu yoklama yedeği de taşıyabilir.
+    private func recalculatePnL(with prices: [String: Double], canli: Bool = false) {
         guard !openPositions.isEmpty else { return }
         var updated = false
         for i in openPositions.indices {
@@ -167,6 +171,7 @@ final class PositionsViewModel: ObservableObject {
             // (fiyat farkı × teminat × kaldıraç) ile eziliyordu. Yön dalı
             // (`resolveDirection`) kuralın içinde, aynen.
             guard let newPnlStr = KlasikPnlKurali.canliPnl(pos, fiyat: currentPrice) else { continue }
+            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970) }
 
             if openPositions[i].pnlUsd != newPnlStr {
                 openPositions[i].pnlUsd = newPnlStr
@@ -281,9 +286,9 @@ final class PositionsViewModel: ObservableObject {
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
 
-                // Broadcast uPNL on initial load
+                // Broadcast uPNL on initial load — X159: birleşmiş liste (taze canlı PnL korunmuş).
                 if status == "OPEN" {
-                    let totalPnl = uniquePositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
+                    let totalPnl = self.openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
                     NotificationCenter.default.post(
                         name: .uPnlUpdated,
                         object: nil,
@@ -572,6 +577,7 @@ final class PositionsViewModel: ObservableObject {
             var p = openPositions[i]
             p.pnlUsd = pnlString
             openPositions[i] = p
+            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970)
         }
     }
 
@@ -594,7 +600,15 @@ final class PositionsViewModel: ObservableObject {
             let newIds = Set(positions.map { $0.id })
             let removedIds = lastKnownOpenIds.subtracting(newIds)
             lastKnownOpenIds = newIds
-            openPositions = positions
+            // X159: yanıt (30 sn önbellek olabilir) taze canlı PnL'i ezmez; canlı susunca yanıt yedek.
+            canliPnl = canliPnl.filter { newIds.contains($0.key) }
+            let simdi = Date().timeIntervalSince1970
+            openPositions = positions.map { pos in
+                var p = pos
+                let c = canliPnl[pos.id]
+                p.pnlUsd = CanliOncelik.secim(yanit: pos.pnlUsd, canli: c?.pnl, canliAn: c?.an, simdi: simdi)
+                return p
+            }
             if !removedIds.isEmpty {
                 handleAutoClosedPositions(ids: removedIds)
             }
