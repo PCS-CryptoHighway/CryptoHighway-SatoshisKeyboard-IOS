@@ -295,7 +295,8 @@ def main() -> int:
         ("? try await SKPiyasaServisi.ortak.markKlines(sembol: sembol, aralik: aralik, limit: mumSayisi)", "perp mumlar mark ucundan değil"),
         ('+ (kaynak.perp ? "|perp" : "")', "perp/spot yükleme anahtarı ayrı değil"),
         ("if !kaynak.perp { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi) }", "perp tik spot son noktaya yazılıyor"),
-        ("if !kaynak.perp, let son = yeni.last {", "perp mum spot son noktaya yazılıyor"),
+        # 578 (X150): geçmişten «son görülen» `sonGorulen` ile seçilir; perp kapısı aynı (çapa tazelendi).
+        ("if !kaynak.perp {\n                // X150 (KARAR 97", "perp mum spot son noktaya yazılıyor"),
         (".onChange(of: kaynak.canliMark) { _, f in\n                guard kaynak.perp,", "perp canlı tik sunucunun mark'ından değil"),
     ):
         if parca not in grf:

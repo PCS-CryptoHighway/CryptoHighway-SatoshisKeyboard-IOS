@@ -11,7 +11,8 @@ mumuna ve «şimdi»ye çekiyordu («6 sn önce»; gerçek son tik daha eski).
   D  DAVRANIŞ (swiftc probe, `SKTrainGrafigi.swift` TRAIN-GRAFIK-SAF bloğu) — `gecmisBirlestir`: güncel yanıt aynen ·
      bayat yanıtta yanıtın son mumundan YENİ yerel mumlar sona · bayat yanıtın son mumu yerelin aynı mumuyla birleşir
      (kapanış yerelin, fitil birleşim, hacim büyüğü) · pencere `n` · boş yanıt / boş yerel / boşluklu yerel ·
-     `sonGorulen` (RN 573 tablosu): yalnız son KAPANMIŞ mum ya da tik, yeni olan; eşit anda tik; oluşan mum hiç.
+     `sonGorulen` (RN 573 tablosu): yalnız son KAPANMIŞ mum ya da tik, yeni olan; eşit anda tik; oluşan mum hiç;
+     yanıtın SON mumu hiç (bayat önbellekte sınır geçince «kapanmış» görünür, kapanışı önbellek anının fiyatı).
   G  SARMALAYICI — `yukle` aynı anahtarda `gecmisBirlestir`, yalnız anahtar değişince `mumlar = yeni`; «son görülen»
      `sonGorulen(tik:…)` ile; Train'de `min(son.closeTime` 0; yeni aralıkta geçmiş yine yeniden istenir (`uyandirma += 1`).
   K  KAYIT — `SKGrafikSonNokta.yaz` tek yönlü: mevcut kayıttan ESKİ an yazılmaz (canlı tikin gerçek anı + fiyatı
@@ -80,18 +81,21 @@ BIRLESTIR_BEKLENEN = [
 # RN 573 tablosu (aynı kural iki istemcide): tik yok → son kapanmış mum · oluşan mum kullanılmaz · tik yeni → tik ·
 # mum yeni → mum · eşit an → tik · hiçbiri → yok.
 SIMDI = A0 + 1800 + 300                                 # Y2'nin aralığında: S0 ve Y1 kapanmış, Y2 oluşuyor
+# 578 eki: `mumlar` YANITIN mumlarıdır, sonuncusu hiç kaynak değil (önbellek anında oluşuyordu).
 GORULEN = [
     dict(tik=None, mumlar=[S0, Y1, Y2], simdi=SIMDI),                   # tik yok → Y1 (kapanmış), Y2 değil
     dict(tik=None, mumlar=[Y2], simdi=SIMDI),                           # yalnız oluşan mum → yok
     dict(tik=[70.5, SIMDI - 35], mumlar=[S0, Y1, Y2], simdi=SIMDI),     # tik yeni → tik
     dict(tik=[60.0, A0 + 600], mumlar=[S0, Y1, Y2], simdi=SIMDI),       # mum yeni → mum
-    dict(tik=[60.0, A0 + 900 + K], mumlar=[S0, Y1], simdi=SIMDI),       # eşit an → tik
+    dict(tik=[60.0, A0 + K], mumlar=[S0, Y1], simdi=SIMDI),             # eşit an → tik
     dict(tik=None, mumlar=[], simdi=SIMDI),                             # hiçbiri → yok
     dict(tik=[70.5, SIMDI - 35], mumlar=[], simdi=SIMDI),               # mum yok → tik
-    dict(tik=None, mumlar=[S0, Y1], simdi=A0 + 900 + K),                # kapanış anı = şimdi → kapanmış sayılır
+    dict(tik=None, mumlar=[S0, S1, Y2], simdi=A0 + 900 + K),            # kapanış anı = şimdi → kapanmış sayılır
+    dict(tik=None, mumlar=[S0, S1], simdi=SIMDI),                       # bayat yanıt: son mumu «kapanmış» görünür → S0
+    dict(tik=[70.3, A0 + 1500], mumlar=[S0, S1], simdi=SIMDI),          # bayat yanıt sonuncusu tiki ezmez (sim …784/…800)
 ]
-GORULEN_BEKLENEN = [[111, A0 + 900 + K], None, [70.5, SIMDI - 35], [111, A0 + 900 + K], [60.0, A0 + 900 + K], None,
-                    [70.5, SIMDI - 35], [111, A0 + 900 + K]]
+GORULEN_BEKLENEN = [[111, A0 + 900 + K], None, [70.5, SIMDI - 35], [111, A0 + 900 + K], [60.0, A0 + K], None,
+                    [70.5, SIMDI - 35], [104, A0 + 900 + K], [101, A0 + K], [70.3, A0 + 1500]]
 
 
 def yorumsuz(t: str) -> str:
@@ -175,6 +179,8 @@ def sarmalayici(yasa: dict[str, list[str]], grafik: str) -> None:
         yasa["G"].append("`yukle`: aynı anahtarda dolu yanıt `gecmisBirlestir` ile birleşmiyor")
     if len(re.findall(r"\bmumlar\s*=\s*yeni\b", y)) != 1:
         yasa["G"].append("`yukle`: `mumlar = yeni` anahtar dalı dışında da var (bayat yanıt canlı mumu siler)")
+    if not re.search(r"SKTrainGrafikSunum\.sonGorulen\(tik:\s*tik,\s*mumlar:\s*yeni\.map\(", y):
+        yasa["G"].append("`yukle`: «son görülen» YANITIN mumlarından okunmuyor (birleşik dizide tikten açılmış/birleşmiş mum var)")
     if not re.search(r"SKTrainGrafikSunum\.sonGorulen\(tik:\s*tik,", y):
         yasa["G"].append("`yukle`: «son görülen» `sonGorulen(tik:…)` ile seçilmiyor (oluşan mum / tik ezilir)")
     yazimlar = re.findall(r"SKGrafikSonNokta\.ortak\.yaz\(([^\n]*)\)", y)

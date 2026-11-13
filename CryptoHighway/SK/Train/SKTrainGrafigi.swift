@@ -366,8 +366,8 @@ struct SKTrainGrafigi: View {
             yukluAnahtar = anahtar
             // I-P08a: perp mark fiyatı spot «son görülen» kaydına yazılmaz (terminal/katman spot okur; birimler karışmaz).
             if !kaynak.perp {
-                // X150 (KARAR 97 · RN 573 `sonGorulen` eşi): son görülen = anı KESİN bilinen en yeni gerçek gözlem. Geçmişten
-                // yalnız son KAPANMIŞ mum (oluşan mumun kapanışının ne zaman görüldüğü bilinmez); canlı tik yeniyse o kalır.
+                // X150 (KARAR 97 · RN 573 `sonGorulen` eşi): son görülen = anı KESİN bilinen en yeni gerçek gözlem. Yanıttan
+                // yalnız kesin kapanmış mum (yanıtın sonuncusu hiç değil — bayat önbellekte oluşuyordu); canlı tik yeniyse o kalır.
                 let tik = SKGrafikSonNokta.ortak.oku(sembol).map { SKTrainGrafikSunum.Gozlem(fiyat: $0.fiyat, an: $0.an) }
                 if let g = SKTrainGrafikSunum.sonGorulen(tik: tik, mumlar: yeni.map(Self.sunumMumu),
                                                          simdi: Date().timeIntervalSince1970), g != tik {
@@ -525,12 +525,14 @@ enum SKTrainGrafikSunum {
     }
 
     /// X150 (KARAR 97 · RN 573 `sonGorulen` eşi): «son görülen» = anı KESİN bilinen en yeni gerçek gözlem. Kaynak yalnız
-    /// iki: canlı tik (fiyat + anı) ve geçmişin son KAPANMIŞ mumu (kapanış + kapanış anı). OLUŞAN mum (kapanışı
-    /// gelecekte) kaynak değil: önbellek aralığın yarısı kadar eski olabilir, kapanışın ne zaman görüldüğü bilinmez
-    /// (eski `min(kapanış, şimdi)` OFFLINE'da «6 sn önce» diyordu, gerçek son tik daha eskiydi). Yeni olan kazanır,
-    /// eşit anda tik.
+    /// iki: canlı tik (fiyat + anı) ve yanıtın son KAPANMIŞ mumu (kapanış + kapanış anı). OLUŞAN mum (kapanışı
+    /// gelecekte) kaynak değil: kapanışın ne zaman görüldüğü bilinmez (eski `min(kapanış, şimdi)` OFFLINE'da
+    /// «6 sn önce» diyordu, gerçek son tik daha eskiydi). `mumlar` YANITIN mumlarıdır ve SONUNCUSU hiç kaynak değil:
+    /// önbellek anında yanıtın son mumu hep oluşuyordu; bayat yanıtta sınır geçince kapanış anı geçmişe düşer ama
+    /// kapanışı önbellek anının fiyatıdır (578 simi: …760'ın fiyatı …800 diye yazıldı, gerçek son tik …784 ezildi).
+    /// Sondan bir önceki mum önbellek anında da kapanmıştı. Yeni olan kazanır, eşit anda tik.
     static func sonGorulen(tik: Gozlem?, mumlar: [Mum], simdi: Double) -> Gozlem? {
-        let mum = mumlar.last(where: { $0.kapanis <= simdi }).map { Gozlem(fiyat: $0.close, an: $0.kapanis) }
+        let mum = mumlar.dropLast().last(where: { $0.kapanis <= simdi }).map { Gozlem(fiyat: $0.close, an: $0.kapanis) }
         guard let mum else { return tik }
         guard let tik else { return mum }
         return tik.an >= mum.an ? tik : mum
