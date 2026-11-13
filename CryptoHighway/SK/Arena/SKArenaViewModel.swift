@@ -96,6 +96,12 @@ final class SKArenaViewModel {
     @ObservationIgnored private var afisSayaci = 0
     @ObservationIgnored private var okumaUcusta = false
     @ObservationIgnored private var bekleyenOkuma = false
+    /// X162: «ben» · «kuyruk» · «duello» · «kurul» · «lig» yalnız EN SON çıkan
+    /// okumanın yanıtıyla yazılır. `ac`, `matched` karesi, `bitir`, kuyruk düşüşü
+    /// tam okumayı üst üste çıkarır; eşleşmeden ÖNCE çıkmış geç yanıt (`inQueue`)
+    /// canlı düello sürerken kuyruk yoklamasını yeniden kuruyordu. `bitir` düello
+    /// okumalarını geçersiz kılar: `eylem`in geç okuması biten maçı geri getirmez.
+    @ObservationIgnored private var sira = SKYanitSirasi()
     @ObservationIgnored private var vadeIsi: Task<Void, Never>?
     @ObservationIgnored private var kuyrukIsi: Task<Void, Never>?
     @ObservationIgnored private var kalpAtisi = -1
@@ -161,8 +167,11 @@ final class SKArenaViewModel {
             baglanti = .offline
             return
         }
+        let n = sira.basla("ben")
+        let nk = sira.basla("kuyruk")
         do {
             let ben = try await servis.ben()
+            guard sira.yazar("ben", n) else { return }   // X162: arada yeni tam okuma çıktı — o yazar
             derece = ben.rating
             gecmis = ben.history.duels
             piyasa = ben.queue.market
@@ -172,20 +181,23 @@ final class SKArenaViewModel {
             if let id = ben.duelId {
                 kuyruguBirak()
                 if duello?.id != id { await duelloyuOku(id, yeni: true) }
-            } else {
+            } else if sira.yazar("kuyruk", nk) {
                 kuyruguKur(ben.queue.inQueue ? ben.queue : nil)
             }
         } catch {
             // 571 (X133 deseni): iptal edilen görev bir düşüş değil — hâle ve son cevaba dokunmaz (OFFLINE yalan olur).
             if Task.isCancelled { return }
+            guard sira.yazar("ben", n) else { return }
             let h = SKArenaHatasi.sinifla(error)
             kapali = h == .modulKapali
             hesap = h == .hesapGerekli
             baglanti = .offline
             return
         }
-        if let k = try? await servis.kurul() { kurul = k }
-        if let l = try? await servis.lig() { ligCevresi = l }
+        let nkr = sira.basla("kurul")
+        if let k = try? await servis.kurul(), sira.yazar("kurul", nkr) { kurul = k }
+        let nl = sira.basla("lig")
+        if let l = try? await servis.lig(), sira.yazar("lig", nl) { ligCevresi = l }
         #if DEBUG
         probuKur()
         #endif
@@ -210,9 +222,10 @@ final class SKArenaViewModel {
         Task {
             defer { mesgul = false }
             do {
+                let nk = sira.basla("kuyruk")
                 let q = try await istek()
                 sonuc = nil
-                kuyruguKur(q)
+                if sira.yazar("kuyruk", nk) { kuyruguKur(q) }
                 SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6)
             } catch {
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
@@ -231,6 +244,7 @@ final class SKArenaViewModel {
             defer { mesgul = false }
             do {
                 try await servis.kuyruktanCik()
+                sira.basla("kuyruk")   // X162: uçuştaki kuyruk okuması çıkılan sırayı geri getirmez
                 kuyruguKur(nil)
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.5)
             } catch {
@@ -267,8 +281,11 @@ final class SKArenaViewModel {
     }
 
     private func kuyruguOku() async {
+        let n = sira.basla("kuyruk")
         do {
             let q = try await servis.kuyruk()
+            // X162: arada yeni kuyruk okuması/kararı çıktıysa ya da düello başladıysa bu yanıt eskidir.
+            guard sira.yazar("kuyruk", n), duello == nil else { return }
             if q.inQueue {
                 kuyruguKur(q)
             } else {
@@ -281,6 +298,7 @@ final class SKArenaViewModel {
         } catch {
             // 571 (X133 deseni): iptal edilen yoklama bir düşüş değil — uyarıya ve bağlantı hâline dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("kuyruk", n) else { return }
             uyari = SKArenaHatasi.sinifla(error)
             baglantiyiDenetle()
         }
@@ -295,12 +313,15 @@ final class SKArenaViewModel {
     // ── DÜELLO ────────────────────────────────────────────────────────────
 
     private func duelloyuOku(_ id: String, yeni: Bool) async {
+        let n = sira.basla("duello")
         do {
             let d = try await servis.duello(id)
+            guard sira.yazar("duello", n) else { return }
             duelloyuKur(d, yeni: yeni)
         } catch {
             // 571 (X133 deseni): iptal edilen okuma bir düşüş değil — uyarıya ve bağlantı hâline dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("duello", n) else { return }
             uyari = SKArenaHatasi.sinifla(error)
             baglantiyiDenetle()
         }
@@ -347,7 +368,8 @@ final class SKArenaViewModel {
                     tikOku()
                 }
             }
-            guard let taze = try? await servis.duello(d.id), duello?.id == taze.id else { return }
+            let n = sira.basla("duello")
+            guard let taze = try? await servis.duello(d.id), sira.yazar("duello", n), duello?.id == taze.id else { return }
             duelloyuKur(taze, yeni: false)
         }
     }
@@ -372,16 +394,18 @@ final class SKArenaViewModel {
                     let k = try await servis.kapat(p.id)
                     kapandi(k)
                 }
+                let n1 = sira.basla("duello")
                 var guncel = (try? await servis.duello(d.id)) ?? d
-                if guncel.canli { duelloyuKur(guncel, yeni: false) }
+                if guncel.canli, sira.yazar("duello", n1) { duelloyuKur(guncel, yeni: false) }
                 guard e != .kapat, guncel.canli else { return }
                 let nakit = guncel.you.cashUsd.rounded(.down)
                 guard nakit >= 1 else { return }
                 _ = try await servis.ac(mac: guncel.id, pazar: guncel.market,
                                         taraf: e == .long ? "long" : "short", teminat: nakit)
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+                let n2 = sira.basla("duello")
                 guncel = (try? await servis.duello(d.id)) ?? guncel
-                duelloyuKur(guncel, yeni: false)
+                if sira.yazar("duello", n2) { duelloyuKur(guncel, yeni: false) }
             } catch {
                 let h = SKArenaHatasi.sinifla(error)
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
@@ -474,6 +498,7 @@ final class SKArenaViewModel {
 
     private func bitir(_ d: SKArenaDuelloDTO) {
         vadeIsi?.cancel()
+        sira.basla("duello")   // X162: uçuştaki düello okuması biten maçı geri getirmez
         let oncekiAyni = sonuc?.id == d.id
         duello = nil
         bitis = nil

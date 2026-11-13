@@ -22,6 +22,9 @@ final class LiveEventsViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -33,6 +36,7 @@ final class LiveEventsViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("calendar")
         lastFetch = Date()
         isLoading = true
         FirebaseAuthService.shared.getTokenAsync()
@@ -44,10 +48,12 @@ final class LiveEventsViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.isLoading = false
+                guard let self, self.sira.yazar("calendar", n) else { return }
+                self.isLoading = false
             } receiveValue: { [weak self] response in
-                self?.calendar = response.data
-                self?.isLoading = false
+                guard let self, self.sira.yazar("calendar", n) else { return }
+                self.calendar = response.data
+                self.isLoading = false
             }
             .store(in: &cancellables)
     }
@@ -62,6 +68,10 @@ final class LiveEventDetailViewModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
     private var currentCode: String?
+    /// X162: «detay» · «board» yalnız EN SON çıkan okumanın yanıtıyla, o anki etkinlik
+    /// için yazılır. WS canlı sıralaması uçuştaki REST sıralamasını geçersiz kılar:
+    /// istekten SONRA gelen canlı sıralama eski yanıtla ezilmez.
+    private var sira = SKYanitSirasi()
     private var liveSubscribed = false
 
     func load(code: String) {
@@ -82,6 +92,7 @@ final class LiveEventDetailViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] update in
                 guard let self, update.code == self.currentCode else { return }
+                self.sira.basla("board")   // X162: canlı sıralama uçuştaki REST sıralamasından yenidir
                 let mine = update.entries.first(where: { $0.isMe })
                 self.leaderboard = EventLeaderboardData(
                     entries: update.entries,
@@ -92,6 +103,7 @@ final class LiveEventDetailViewModel: ObservableObject {
     }
 
     func loadDetail(code: String) {
+        let n = sira.basla("detay")
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token -> AnyPublisher<EventDetailResponse, Error> in
@@ -101,15 +113,18 @@ final class LiveEventDetailViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.isLoading = false
+                guard let self, self.sira.yazar("detay", n), code == self.currentCode else { return }
+                self.isLoading = false
             } receiveValue: { [weak self] response in
-                self?.detail = response.data
-                self?.isLoading = false
+                guard let self, self.sira.yazar("detay", n), code == self.currentCode else { return }
+                self.detail = response.data
+                self.isLoading = false
             }
             .store(in: &cancellables)
     }
 
     func loadLeaderboard(code: String) {
+        let n = sira.basla("board")
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token -> AnyPublisher<EventLeaderboardResponse, Error> in
@@ -119,7 +134,8 @@ final class LiveEventDetailViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { _ in } receiveValue: { [weak self] response in
-                self?.leaderboard = response.data
+                guard let self, self.sira.yazar("board", n), code == self.currentCode else { return }
+                self.leaderboard = response.data
             }
             .store(in: &cancellables)
     }

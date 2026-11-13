@@ -59,6 +59,10 @@ final class SKDersOynaticiDurumu {
     private(set) var okumaHatasi: SKTrainHatasi?
     /// Sunucuya ulaşmamış tur açılışlarının anahtarı, deneme kapsamı başına (yeniden denemede aynı; N1: eylem başına ayrı).
     @ObservationIgnored private var bekleyenAnahtarlar: [String: String] = [:]
+    /// X162: seferi yalnız EN SON çıkan okuma yazar. Ritim/zamanlayıcı okuması
+    /// `turAc`/`karar` POST'undan ÖNCE çıkıp sonraki okumadan SONRA dönünce sefer
+    /// karar öncesine geri sarılıyordu.
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     init(dersId: String) { self.dersId = dersId }
 
@@ -127,8 +131,11 @@ final class SKDersOynaticiDurumu {
 
     @discardableResult
     private func tazele(_ id: String) async -> Bool {
+        let n = sira.basla("sefer")
         do {
             let yeni = try await SKTrainServisi.ortak.sefer(id)
+            // X162: arada yeni okuma çıktı — o yazar; bu okuma düşüş de sayılmaz.
+            guard sira.yazar("sefer", n) else { return true }
             let bitti = sefer?.durum == .acik && yeni.durum != .acik
             gecisiSoyle(eski: sefer, yeni: yeni)
             // 554 K1 (ölçüldü): reveal yalnız YAPI değişince (tur kapanışı → karne · yeni tur · sefer bitti); saniyelik veri
@@ -147,6 +154,8 @@ final class SKDersOynaticiDurumu {
             okumaHatasi = nil
             return true
         } catch {
+            // X162: arada yeni okuma çıktı — onun sonucu yazar; bu okumanın düşüşü şerit satırı açmaz.
+            guard sira.yazar("sefer", n) else { return false }
             let h = SKTrainHatasi.sinifla(error)
             // 566: görevi iptal edilen okuma bir okuma düşüşü değil — OFFLINE kartı ve şerit satırı açılmaz.
             if h == .istemde { return false }

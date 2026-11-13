@@ -77,6 +77,11 @@ final class SKManipModeli {
 
     @ObservationIgnored private let nabiz = SKPiyasaNabzi()
     @ObservationIgnored private var sonSinyalAni: Date?
+    /// X162: «enstruman» · «board» · «pozisyon» · «secili» yalnız EN SON çıkan
+    /// okumanın yanıtıyla yazılır. `SKPiyasaNabzi` başlangıçları aralar, örtüşmeyi
+    /// önlemez: WS `sk:manip` + 5 sn yedek, alım/satım sonrası `yukleSonrasi` ile
+    /// üst üste biner — işlemden ÖNCE çıkmış okuma `benim`/`defter`i eziyordu.
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     var secili: SKEnstrumanDTO? { enstrumanlar.first { $0.id == seciliId } }
 
@@ -91,8 +96,10 @@ final class SKManipModeli {
 
     func yukle() async {
         // İlk hâl `.yukleniyor`; OFFLINE/KAPALI yeniden denemede satır titremez.
+        let ne = sira.basla("enstruman")
         do {
             let e = try await SKPiyasaServisi.ortak.enstrumanlar()
+            guard sira.yazar("enstruman", ne) else { return }
             enstrumanlar = e.instruments
             if seciliId == nil || !enstrumanlar.contains(where: { $0.id == seciliId }) {
                 seciliId = enstrumanlar.first?.id
@@ -100,12 +107,15 @@ final class SKManipModeli {
             await boardOku()
             // 571: iptal edilen görev pozisyon listesini boşaltmaz (iptal edilen okuma `nil` → `[]` olurdu).
             if Task.isCancelled { return }
-            pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
+            let np = sira.basla("pozisyon")
+            let pz = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
+            if sira.yazar("pozisyon", np) { pozisyonlar = pz }
             durum = enstrumanlar.isEmpty ? .bos : .hazir
             await seciliyiOku()
         } catch {
             // 571 (X133 deseni): ekrandan çıkınca `.task` iptal olur — iptal OFFLINE kartı açmaz; hâle dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("enstruman", ne) else { return }
             durum = SKPiyasaDurumu.hatadan(error)
         }
     }
@@ -120,24 +130,26 @@ final class SKManipModeli {
     /// Seçili enstrümanın beş okuması bir arada (eğri/mum · defter · şerit · balina · benim).
     func seciliyiOku() async {
         guard let id = seciliId else { return }
+        let n = sira.basla("secili")
         let s = SKPiyasaServisi.ortak
         async let d = s.lansmanDetayi(id)
         async let f = s.defter(id)
         async let t = s.serit(id)
         async let w = s.balinalar(id)
         async let m = s.benimDurumum(id)
-        if let d = try? await d, d.id == seciliId { detay = d }
-        if let f = try? await f, f.instrument == seciliId { defter = f }
-        if let t = try? await t, t.instrument == seciliId { serit = t.rows }
-        if let w = try? await w, w.instrument == seciliId { balinalar = w.whales }
-        if let m = try? await m, m.instrument == seciliId { benim = m }
+        if let d = try? await d, d.id == seciliId, sira.yazar("secili", n) { detay = d }
+        if let f = try? await f, f.instrument == seciliId, sira.yazar("secili", n) { defter = f }
+        if let t = try? await t, t.instrument == seciliId, sira.yazar("secili", n) { serit = t.rows }
+        if let w = try? await w, w.instrument == seciliId, sira.yazar("secili", n) { balinalar = w.whales }
+        if let m = try? await m, m.instrument == seciliId, sira.yazar("secili", n) { benim = m }
     }
 
     /// ≤ 4 Hz kenetli tazeleme (WS sinyali ya da 5 sn yedek).
     func yenile() {
         nabiz.iste { [weak self] in
             guard let self else { return }
-            if let e = try? await SKPiyasaServisi.ortak.enstrumanlar() {
+            let ne = sira.basla("enstruman")
+            if let e = try? await SKPiyasaServisi.ortak.enstrumanlar(), sira.yazar("enstruman", ne) {
                 enstrumanlar = e.instruments
                 if durum == .bos, !enstrumanlar.isEmpty { durum = .hazir; seciliId = enstrumanlar.first?.id }
                 if durum == .hazir, enstrumanlar.isEmpty { durum = .bos }
@@ -210,12 +222,16 @@ final class SKManipModeli {
 
     /// Board düşüşü oyuncuya söylenir; 404 OFFLINE'a çevrilmez (Blok 208).
     private func boardOku() async {
+        let n = sira.basla("board")
         do {
-            board = try await SKPiyasaServisi.ortak.board()
+            let b = try await SKPiyasaServisi.ortak.board()
+            guard sira.yazar("board", n) else { return }
+            board = b
             boardDurumu = .hazir
         } catch {
             // 571 (X133 deseni): iptal edilen okuma board kartını OFFLINE'a çevirmez; son board kalır.
             if Task.isCancelled { return }
+            guard sira.yazar("board", n) else { return }
             board = nil
             boardDurumu = SKPiyasaDurumu.hatadan(error)
         }
@@ -223,8 +239,11 @@ final class SKManipModeli {
 
     private func yukleSonrasi() async {
         await boardOku()
-        pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
-        if let e = try? await SKPiyasaServisi.ortak.enstrumanlar() { enstrumanlar = e.instruments }
+        let np = sira.basla("pozisyon")
+        let pz = (try? await SKPiyasaServisi.ortak.pozisyonlar())?.positions ?? []
+        if sira.yazar("pozisyon", np) { pozisyonlar = pz }
+        let ne = sira.basla("enstruman")
+        if let e = try? await SKPiyasaServisi.ortak.enstrumanlar(), sira.yazar("enstruman", ne) { enstrumanlar = e.instruments }
         await seciliyiOku()
     }
 }

@@ -60,7 +60,7 @@ ROSTER: list[tuple[str, str, str, str | None]] = [
     ("Terminal/SKFiyatGrafigi.swift", "private func yukle() async -> IstekGeriCekilme.Sonuc", "if yukluSembol != sembol { yuklenenMumlar = [] }", None),
     ("Train/SKTrainGrafigi.swift", "private func yukle() async -> IstekGeriCekilme.Sonuc", "if yukluAnahtar != anahtar { mumlar = [] }", None),
     ("Ekranlar/Launch/SKTokenLaunchEkrani.swift", "func yukle() async", "durum = SKPiyasaDurumu.hatadan(error)", None),
-    ("Ekranlar/Manipulation/SKManipulationEkrani.swift", "func yukle() async", "pozisyonlar = (try? await SKPiyasaServisi.ortak.pozisyonlar())", None),
+    ("Ekranlar/Manipulation/SKManipulationEkrani.swift", "func yukle() async", "let pz = (try? await SKPiyasaServisi.ortak.pozisyonlar())", None),  # X162b: sıralı okuma (`let pz` → `sira.yazar`)
     ("Ekranlar/Manipulation/SKManipulationEkrani.swift", "func yukle() async", "durum = SKPiyasaDurumu.hatadan(error)", None),
     ("Ekranlar/Manipulation/SKManipulationEkrani.swift", "private func boardOku() async", "board = nil", None),
     ("Paket/SKPaketServisi.swift", "func yukle() async", "durum = .kapali(SKPaketHatasi.sinifla(error))", "durum = onceki"),

@@ -254,7 +254,8 @@ def oturum_ihlalleri(rel: str, satirlar: list[str]) -> list[str]:
     return h
 
 YUTANLAR = [
-    ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift", r"board\s*=\s*try\?\s*await",
+    # X162b: sıralı okuma ara değişkenle yazar (`let b = try await …` → `board = b`); yasak iki biçimde de aynı.
+    ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift", r"(?:board|let\s+b)\s*=\s*try\?\s*await",
      "Manipulation board okuması 404'ü `try?` ile yutuyor"),
     ("SK/KaynakIzi/SKKaynakIziDeposu.swift", r"try\?\s*await\s+Self\.getir",
      "Kaynak İzi okuması HTTP durumunu `try?` ile yutuyor"),

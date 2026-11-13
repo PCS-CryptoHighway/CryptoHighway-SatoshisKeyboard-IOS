@@ -6,7 +6,7 @@ MUTASYON SINAVI — X162 nöbeti gerçekten görüyor mu
 Her mutant bir kuralı bozar ya da ESKİ hâli (17ca8332: `yenilemeSurada` uçuşta kareyi atar · numarasız yazım · `guard
 !isLoading` forceRefresh'i atar · Signal yanıtı WS PnL'sini ezer) geri getirir; `x162_yanit_sirasi_guard` onunla ölmek
 zorundadır (çıkış 1). Davranış mutantı DERLENMELİ («derlenmedi» ile ölen sayılmaz). İki kontrol: bozulmamış kopya
-yeşil · taban 17ca8332'nin dört dosyası kırmızı. Dosyaların GEÇİCİ kopyası bozulur, nöbet `SK_X162_KOK=<kopya>` ile koşar.
+yeşil · taban 17ca8332'nin ilk iniş dosyaları kırmızı · X162b: taban 21609578'in ikinci iniş dosyaları (27) kırmızı. Dosyaların GEÇİCİ kopyası bozulur, nöbet `SK_X162_KOK=<kopya>` ile koşar.
 Depoya YAZILMAZ. (Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
 """
 from __future__ import annotations
@@ -26,6 +26,36 @@ EVT = "CryptoHighway/SK/Servis/SKEventServisi.swift"
 SIG = "CryptoHighway/ViewModel/SignalViewModel.swift"
 LID = "CryptoHighway/ViewModel/LeaderBoardViewModel.swift"
 TABAN = "17ca8332"
+TABAN2 = "21609578"   # X162 iniş 1 (ikinci inişin tabanı)
+IKINCI_INIS = """
+CryptoHighway/Components/Tally/TallyViewModel.swift
+CryptoHighway/SK/Arena/SKArenaViewModel.swift
+CryptoHighway/SK/Coin/SKCoinServisi.swift
+CryptoHighway/SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift
+CryptoHighway/SK/Ekranlar/Manipulation/SKManipulationEkrani.swift
+CryptoHighway/SK/Lfk/SKLfkViewModel.swift
+CryptoHighway/SK/Lsa/SKLsaViewModel.swift
+CryptoHighway/SK/Ors/SKOrsServisi.swift
+CryptoHighway/SK/Servis/SKIlerlemeServisi.swift
+CryptoHighway/SK/Train/SKDersOynatici.swift
+CryptoHighway/ViewModel/CaravanViewModel.swift
+CryptoHighway/ViewModel/DailyChallengeViewModel.swift
+CryptoHighway/ViewModel/DailyReturnViewModel.swift
+CryptoHighway/ViewModel/FightArenaViewModel.swift
+CryptoHighway/ViewModel/FriendsViewModel.swift
+CryptoHighway/ViewModel/HighwayPassViewModel.swift
+CryptoHighway/ViewModel/IdentityClaimViewModel.swift
+CryptoHighway/ViewModel/LiveEventsViewModel.swift
+CryptoHighway/ViewModel/MyOrdersViewModel.swift
+CryptoHighway/ViewModel/OrdersViewModel.swift
+CryptoHighway/ViewModel/PnlStatsViewModel.swift
+CryptoHighway/ViewModel/QuestHomeViewModel.swift
+CryptoHighway/ViewModel/ReforgeTrialViewModel.swift
+CryptoHighway/ViewModel/SignalViewModel.swift
+CryptoHighway/ViewModel/TradeViewModel.swift
+CryptoHighway/ViewModel/UserViewModel.swift
+CryptoHighway/ViewModel/VIPViewModel.swift
+"""
 
 ESKI_KARE_EVT = """    private func kareGeldi() {
         guard acik, !yenilemeSurada else { return }
@@ -115,6 +145,51 @@ MUTANTLAR = [
      [("self.messages = SKYanitSirasi.gecmisBirlestir(\n                    gecmis: Array(liste.reversed()), yerel: self.messages, kimlik: \\.id, an: \\.createdAt)",
        "self.messages = liste.reversed()")]),
     ("M45 sohbet birleştirmesi eski yereli tutar", SIR, [("an($0) > sinir", "true")]),
+    # ── İniş 2 (X162b) · rol taraması (sk-x162-tum mutantları) ──
+    ("M29 Arena kuyruk yanıtı düello sürerken yazar", "CryptoHighway/SK/Arena/SKArenaViewModel.swift",
+     [('guard sira.yazar("kuyruk", n), duello == nil else { return }', 'guard sira.yazar("kuyruk", n) else { return }')]),
+    ("M30 Arena bitir düello okumasını geçersiz kılmaz", "CryptoHighway/SK/Arena/SKArenaViewModel.swift",
+     [('        sira.basla("duello")   // X162: uçuştaki düello okuması biten maçı geri getirmez\n', "")]),
+    ("M31 LSA bitir seansı geri getirir", "CryptoHighway/SK/Lsa/SKLsaViewModel.swift",
+     [('        sira.basla("seans")   // X162: uçuştaki seans okuması biten seansı geri getirmez\n', "")]),
+    ("M33 Friends istek listesi numarasız", "CryptoHighway/ViewModel/FriendsViewModel.swift",
+     [('guard let self, self.sira.yazar("requests", n) else { return }\n            self.requests = output.items',
+       'guard let self else { return }\n            self.requests = output.items')]),
+    ("M36 MyOrders çekilen emir geri gelir", "CryptoHighway/ViewModel/MyOrdersViewModel.swift",
+     [("                self.iptalDamgasi[id] = self.sira.sonNo()\n", "")]),
+    ("M40 GOLD satırı numarasız", "CryptoHighway/ViewModel/UserViewModel.swift",
+     [('if let gold = items.first(where: { $0.itemCode == "GOLD" }), self?.ogeSira.yazar("gold", ng) == true {',
+       'if let gold = items.first(where: { $0.itemCode == "GOLD" }) {')]),
+    ("M41 LiveEvents canlı sıralama REST ile ezilir", "CryptoHighway/ViewModel/LiveEventsViewModel.swift",
+     [('                self.sira.basla("board")   // X162: canlı sıralama uçuştaki REST sıralamasından yenidir\n', "")]),
+    ("M42 Ders oynatıcı eski seferi yazar", "CryptoHighway/SK/Train/SKDersOynatici.swift",
+     [('            guard sira.yazar("sefer", n) else { return true }\n', "")]),
+    ("M43 Coin defter anlık görüntüsü numarasız", "CryptoHighway/SK/Coin/SKCoinServisi.swift",
+     [('if sira.yazar("defter", n) { defterler = yeni }', "defterler = yeni")]),
+    ("M44 Quest eski yanıt yazar", "CryptoHighway/ViewModel/QuestHomeViewModel.swift",
+     [('guard let self, self.sira.yazar("home", n) else { return }', "guard let self else { return }")]),
+    ("M46 Trade eski sayfanın hatası yazılır", "CryptoHighway/ViewModel/TradeViewModel.swift",
+     [('                guard self.sira.yazar("", nesil) else { return }\n                if !isPagination {',
+       '                if !isPagination {')]),
+    ("M47 LFK eşya POST'u eski donanımı geri getirir", "CryptoHighway/SK/Lfk/SKLfkViewModel.swift",
+     [('                let r = try await servis.esyaTak(e.id, tak: tak)\n                sira.basla("esya")   // X162: POST cevabı önceki tam okumanın eşya alanlarından yenidir\n',
+       '                let r = try await servis.esyaTak(e.id, tak: tak)\n')]),
+    # ── İniş 2 (X162b) · yeni probe'lar ve Signal/DailyReturn ──
+    ("M48 eski hâl: Tally çekim sonrası okuma atılır", "CryptoHighway/Components/Tally/TallyViewModel.swift",
+     [("guard !okunuyor || zorla else { return }", "guard !okunuyor else { return }")]),
+    ("M49 eski hâl: Friends kabul sonrası istek tazelemesi atılır", "CryptoHighway/ViewModel/FriendsViewModel.swift",
+     [("guard !isLoadingRequestFirstPage || forceRefresh else { return }", "guard !isLoadingRequestFirstPage else { return }")]),
+    ("M50 eski hâl: MyOrders force atılır", "CryptoHighway/ViewModel/MyOrdersViewModel.swift",
+     [("guard !isLoading || force else { return }", "guard !isLoading else { return }")]),
+    ("M51 Signal canExecute numarasız", "CryptoHighway/ViewModel/SignalViewModel.swift",
+     [('                guard let self, self.pozSira.yazar("canExecute", n) else { return }\n                self.canExecuteData = response.data',
+       '                guard let self else { return }\n                self.canExecuteData = response.data')]),
+    ("M52 Signal ilerleme eski yanıtı handleRoad'a sokar", "CryptoHighway/ViewModel/SignalViewModel.swift",
+     [('                guard let self, self.pozSira.yazar("progress", n) else { return }\n                self.signalProgress = response.data',
+       '                guard let self else { return }\n                self.signalProgress = response.data')]),
+    ("M53 DailyReturn talep uçuştaki okumayı geçersiz kılmaz", "CryptoHighway/ViewModel/DailyReturnViewModel.swift",
+     [('        sira.basla("home")\n        if let serverNow = Self.iso.date(from: r.serverNow) {',
+       '        if let serverNow = Self.iso.date(from: r.serverNow) {')]),
 ]
 
 
@@ -133,7 +208,7 @@ def kopyala(td: Path) -> None:
 
 def main() -> int:
     kotu = 0
-    toplam = len(MUTANTLAR) + 2
+    toplam = len(MUTANTLAR) + 3
     with tempfile.TemporaryDirectory() as t:
         td = Path(t)
         kopyala(td)
@@ -155,6 +230,20 @@ def main() -> int:
                 (td / rel).write_text(a, encoding="utf-8")
         olu = r == 1 and "derlenmedi" not in cikti
         print(f"{'✅' if olu else '🔴'} kontrol (taban {TABAN} ilk inişin {len(ilk_inis)} dosyası) → çıkış {r}")
+        kotu += not olu
+        # X162b: ikinci inişin dosyaları ilk inişin tabanına (21609578) dönünce de kırmızı olmalı.
+        ikinci = [l.split("|")[0].strip() for l in IKINCI_INIS.strip().splitlines()]
+        asillar2 = {rel: (td / rel).read_text(encoding="utf-8") for rel in ikinci}
+        try:
+            for rel in asillar2:
+                g = subprocess.run(["git", "-C", str(KOK), "show", f"{TABAN2}:{rel}"], capture_output=True, text=True, check=True)
+                (td / rel).write_text(g.stdout, encoding="utf-8")
+            r, cikti = kos(td)
+        finally:
+            for rel, a in asillar2.items():
+                (td / rel).write_text(a, encoding="utf-8")
+        olu = r == 1 and "derlenmedi" not in cikti
+        print(f"{'✅' if olu else '🔴'} kontrol (taban {TABAN2} ikinci inişin {len(ikinci)} dosyası) → çıkış {r}")
         kotu += not olu
         for ad, dosya, degisimler in MUTANTLAR:
             p = td / dosya

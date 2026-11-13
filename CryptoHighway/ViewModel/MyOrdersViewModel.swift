@@ -29,6 +29,11 @@ final class MyOrdersViewModel: ObservableObject {
     private var lastFetch: Date?
     /// Defter tazeleme fırtınası yasak — PulseLedger emsali 60 sn.
     private let staleAfter: TimeInterval = 60
+    /// X162: yalnız EN SON çıkan okuma yazar; uçuşta gelen `force` atılmaz.
+    private var sira = SKYanitSirasi()
+    /// X162: geri çekilen emir → çekildiği andaki son istek numarası; o ve önceki
+    /// okumaların yanıtı çekilen emri deftere geri getirmez.
+    private var iptalDamgasi: [String: Int] = [:]
 
     private init() {}
 
@@ -44,7 +49,8 @@ final class MyOrdersViewModel: ObservableObject {
     }
 
     func load(force: Bool = false) {
-        guard !isLoading else { return }
+        guard !isLoading || force else { return }
+        let n = sira.basla()
         isLoading = true
         errorMessage = nil
 
@@ -56,14 +62,16 @@ final class MyOrdersViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("", n) else { return }
                 self.isLoading = false
                 if case .failure(let error) = completion {
                     self.errorMessage = ErrorMapper.toAppError(error).localizedMessage
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else { return }
-                self.orders = resp.data
+                guard let self, self.sira.yazar("", n) else { return }
+                self.orders = resp.data.filter {
+                    !SKYanitSirasi.canliKalir(canliDamga: self.iptalDamgasi[$0.id], yanitNo: n)
+                }
                 self.lastFetch = Date()
                 PulseLedger.shared.setOpenOrders(self.openCount)
             }
@@ -96,6 +104,7 @@ final class MyOrdersViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] _ in
                 guard let self else { return }
+                self.iptalDamgasi[id] = self.sira.sonNo()
                 self.orders.removeAll { $0.id == id }
                 PulseLedger.shared.setOpenOrders(self.openCount)
             }

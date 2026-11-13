@@ -243,6 +243,8 @@ final class SignalViewModel: ObservableObject {
 
     // MARK: - Can Execute Check
     func checkCanExecute() {
+        // X162: `.gameActionPerformed` iki yoldan üst üste okuma çıkarır; yalnız EN SON çıkan yazar.
+        let n = pozSira.basla("canExecute")
         isCanExecuteLoading = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -253,18 +255,22 @@ final class SignalViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                self?.isCanExecuteLoading = false
+                guard let self, self.pozSira.yazar("canExecute", n) else { return }
+                self.isCanExecuteLoading = false
                 if case .failure = completion {
-                    self?.canExecuteData = nil
+                    self.canExecuteData = nil
                 }
             } receiveValue: { [weak self] response in
-                self?.canExecuteData = response.data
+                guard let self, self.pozSira.yazar("canExecute", n) else { return }
+                self.canExecuteData = response.data
             }
             .store(in: &cancellables)
     }
 
     // MARK: - Signal Progress (Streak, XP, Level)
     func fetchSignalProgress(onSuccess: (() -> Void)? = nil) {
+        // X162: yalnız EN SON çıkan okuma yazar — eski ilerleme `handleRoad`a da girmez.
+        let n = pozSira.basla("progress")
         isProgressLoading = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -275,13 +281,15 @@ final class SignalViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                self?.isProgressLoading = false
+                guard let self, self.pozSira.yazar("progress", n) else { return }
+                self.isProgressLoading = false
                 if case .failure = completion {
                     // Silent fail — progress is non-critical
                 }
             } receiveValue: { [weak self] response in
-                self?.signalProgress = response.data
-                self?.handleRoad(response.data)
+                guard let self, self.pozSira.yazar("progress", n) else { return }
+                self.signalProgress = response.data
+                self.handleRoad(response.data)
                 onSuccess?()
             }
             .store(in: &cancellables)

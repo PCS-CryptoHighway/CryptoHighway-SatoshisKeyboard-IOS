@@ -16,18 +16,24 @@ final class IdentityClaimViewModel: ObservableObject {
     @Published private(set) var state: IdentityClaimStateDTO?
     private var lastFetchAt: Date?
     private var fetchInFlight = false
+    /// X162: yalnız EN SON çıkan okuma yazar.
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
     /// 60 sn'den taze veri varsa ağa çıkmaz; force yalnız tören sinyalinde.
     func fetchIfStale(force: Bool = false) {
         if !force, let last = lastFetchAt, Date().timeIntervalSince(last) < 60 { return }
-        guard !fetchInFlight else { return }
+        // X162: tören sinyali (`force`, ad POST'undan sonra) uçuştaki okumayla atılmaz —
+        // yeni okuma çıkar, ad öncesi (`hasNamed == false`) eski yanıt son hâl olmaz.
+        guard !fetchInFlight || force else { return }
+        let n = sira.basla()
         fetchInFlight = true
         Task { @MainActor in
-            defer { fetchInFlight = false }
+            defer { if self.sira.yazar("", n) { fetchInFlight = false } }
             do {
                 let fresh = try await IdentityClaimService.shared.fetchState()
+                guard self.sira.yazar("", n) else { return }
                 self.state = fresh
                 self.lastFetchAt = Date()
             } catch {

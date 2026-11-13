@@ -137,6 +137,11 @@ final class SKCoinServisi {
     private(set) var eldeler: [String: SKCoinEldeki] = [:]
 
     private let client = APIClient()
+    /// X162: «defter» · «elde» · «tarihce» yalnız EN SON çıkan okumanın yanıtıyla
+    /// yazılır. Yoklama döngüsünün çift çift sıralı (yavaş) okuması takas sonrası
+    /// okumayla üst üste biner — takas ÖNCESİ anlık görüntü son hâl oluyordu; takas
+    /// cevabının yerel tarihçe satırını eski tarihçe okuması siliyordu.
+    @ObservationIgnored private var sira = SKYanitSirasi()
     private init() {}
 
     func cift(_ sembol: String) -> SKCoinCifti? { ciftler.first { $0.coinSymbol == sembol } }
@@ -183,6 +188,7 @@ final class SKCoinServisi {
     /// eski değer silinir: bilinmeyen adet "—" yazılır, bayat sayı kalmaz.
     /// Yoklama döngüsüne girmez (açılışta + Kasa takasından sonra).
     func eldeleriTazele() async {
+        let n = sira.basla("elde")
         guard SKM3Istemci.istenebilir, let uid = Auth.auth().currentUser?.uid else { eldeler = [:]; return }
         var yeni: [String: SKCoinEldeki] = [:]
         for c in ciftler {
@@ -195,6 +201,7 @@ final class SKCoinServisi {
             yeni[sembol] = z.data.lazy.compactMap(SKCoinEldeki.init).first ?? .sifir
         }
         if Task.isCancelled { return }
+        guard sira.yazar("elde", n) else { return }
         eldeler = yeni
     }
 
@@ -206,6 +213,7 @@ final class SKCoinServisi {
     func defterleriTazele() async -> IstekGeriCekilme.Sonuc {
         // Adres/oturum yoksa istek yok; döngü seyrelerek bekler (oturum sonra gelebilir).
         guard SKM3Istemci.istenebilir else { return .hata }
+        let n = sira.basla("defter")
         var yeni: [String: SKCoinDefteri] = [:]
         for c in ciftler {
             guard let sembol = c.coinSymbol else { continue }
@@ -215,21 +223,25 @@ final class SKCoinServisi {
         }
         // Döngü zaten bitiyor; dönüş değeri yalnız seyreltme içindir.
         if Task.isCancelled { return .hata }
-        defterler = yeni
+        // X162: arada yeni okuma çıktıysa bu anlık görüntü eskidir — yazmaz (seyreltme sonucu yine döner).
+        if sira.yazar("defter", n) { defterler = yeni }
         return yeni.isEmpty ? .hata : .dolu
     }
 
     func tarihceyiTazele() async {
         guard SKM3Istemci.istenebilir else { kasa = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
+        let n = sira.basla("tarihce")
         do {
             let z: SKKasaTarihcesiZarfi = try await SKM3Istemci.al(
                 "/marketplace/coins/vault/history",
                 sorgu: [URLQueryItem(name: "limit", value: "20")], client: client)
+            guard sira.yazar("tarihce", n) else { return }
             tarihce = z.data.items
             tarihceSonraki = z.data.next
             kasa = .acik
         } catch {
             if Task.isCancelled { return }
+            guard sira.yazar("tarihce", n) else { return }
             let h = SKKasaHatasi.sinifla(error)
             kasa = h == .kapali ? .kapali : (h == .hesapGerekli ? .hesap : .offline)
         }
@@ -237,10 +249,11 @@ final class SKCoinServisi {
 
     func tarihceDevami() async {
         guard let imlec = tarihceSonraki, SKM3Istemci.istenebilir else { return }
+        let nesil = sira.sonNo("tarihce")   // X162: arada tarihçe yeniden okunduysa bu sayfa eklenmez
         if let z: SKKasaTarihcesiZarfi = try? await SKM3Istemci.al(
             "/marketplace/coins/vault/history",
             sorgu: [URLQueryItem(name: "cursor", value: imlec), URLQueryItem(name: "limit", value: "20")],
-            client: client) {
+            client: client), sira.yazar("tarihce", nesil) {
             tarihce += z.data.items.filter { y in !tarihce.contains { $0.id == y.id } }
             tarihceSonraki = z.data.next
         }
@@ -255,6 +268,7 @@ final class SKCoinServisi {
         do {
             let z: SKKasaIslemiZarfi = try await SKM3Istemci.gonder(
                 "/marketplace/coins/vault/trade", govde: istek, client: client)
+            sira.basla("tarihce")   // X162: takas cevabı, uçuştaki tarihçe okumasından yenidir
             if !tarihce.contains(where: { $0.id == z.data.id }) {
                 tarihce.insert(z.data, at: 0)
             }

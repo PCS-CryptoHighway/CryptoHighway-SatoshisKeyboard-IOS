@@ -18,8 +18,13 @@ final class TradeViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var currentCursor: String? = nil
     private let limit: Int = 20
+    /// X162: ilk sayfa numaralı; devam sayfası hangi ilk sayfanın devamıysa o
+    /// nesli taşır. Çekip yenileme `isLoadingMore`a bakmaz — uçuştaki eski 2.
+    /// sayfa yenilenen 1. sayfanın üstüne eklenip imleci eziyordu.
+    private var sira = SKYanitSirasi()
 
     func fetchTrades(isPagination: Bool, onSuccess: (() -> Void)? = nil) {
+        let nesil = isPagination ? sira.sonNo() : sira.basla()
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -36,7 +41,9 @@ final class TradeViewModel: ObservableObject {
                 guard let self else { return }
                 if isPagination {
                     self.isLoadingMore = false
-                } else {
+                }
+                guard self.sira.yazar("", nesil) else { return }
+                if !isPagination {
                     self.isLoadingFirstPage = false
                 }
                 switch completion {
@@ -47,7 +54,7 @@ final class TradeViewModel: ObservableObject {
                     self.errorMessage = appError.localizedDescription
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else { return }
+                guard let self, self.sira.yazar("", nesil) else { return }
                 self.currentCursor = resp.cursor
                 if resp.cursor == nil || resp.cursor?.isEmpty == true
                     || resp.data.count < self.limit

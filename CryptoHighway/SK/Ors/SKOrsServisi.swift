@@ -363,6 +363,9 @@ final class SKOrsServisi {
     /// Cevabı gelmemiş vuruşun kimliği (aynı vuruş yeniden denenirse aynı kimlik).
     @ObservationIgnored private var bekleyenVurus: (anahtar: String, strikeId: String)?
     @ObservationIgnored private let client = APIClient()
+    /// X162: «esya» · «defter» · «tohum» yalnız EN SON çıkan okumanın yanıtıyla yazılır;
+    /// vuruş cevabı uçuştaki defter okumasını geçersiz kılar (yerel defter satırı silinmez).
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -371,9 +374,13 @@ final class SKOrsServisi {
         guard APIConfig.adres != nil else { durum = .offline; return }
         guard Auth.auth().currentUser != nil else { durum = .oturumYok; return }
         if esyalar == nil { durum = .yukleniyor }
+        let n = sira.basla("esya")
+        let nd = sira.basla("defter")
+        let nt = sira.basla("tohum")
         do {
             let e: SKOrsEsyalarDTO = try await istek(Endpoint(path: "/sk/forge/items", method: .GET),
                                                      govde: Optional<EmptyRequestBody>.none)
+            guard sira.yazar("esya", n) else { return }
             esyalar = e
             durum = .hazir
             // Defter ve tohumlar ikinci katmandır: düşerlerse liste boş kalır,
@@ -382,11 +389,12 @@ final class SKOrsServisi {
                                                               govde: Optional<EmptyRequestBody>.none)
             async let t: SKOrsTohumlarDTO? = try? istek(Endpoint(path: "/sk/forge/seeds", method: .GET),
                                                         govde: Optional<EmptyRequestBody>.none)
-            if let d = await d { defter = d }
-            if let t = await t { tohumlar = t }
+            if let d = await d, sira.yazar("defter", nd) { defter = d }
+            if let t = await t, sira.yazar("tohum", nt) { tohumlar = t }
         } catch {
             // 571 (X133 deseni): panel kapanınca `.task` iptal olur — iptal OFFLINE değil; hâle ve son eşyalara dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("esya", n) else { return }
             durum = SKOrsDurumu.sinifla(error)
             #if DEBUG
             print("[skOrs] eşyalar okunamadı: \(durum)")
@@ -415,6 +423,7 @@ final class SKOrsServisi {
                 govde: SKOrsVurusGovdesi(strikeId: strikeId, keyboardId: id, boost: boost, copy: copy))
             bekleyenVurus = nil
             sonSeri = c.streak?.currentStreak
+            sira.basla("defter")   // X162: vuruş cevabı uçuştaki defter okumasından yenidir
             if !defter.contains(where: { $0.id == c.log.id }) { defter.insert(c.log, at: 0) }
             await yukle()
             return .success(c)

@@ -32,9 +32,13 @@ final class TallyViewModel: ObservableObject {
     @Published var sonCekilenSigil: String?
 
     private var iptalKutusu = Set<AnyCancellable>()
+    /// X162: yalnız EN SON çıkan okuma yazar; çekimden sonraki okuma (`zorla`)
+    /// uçuştaki okumayla atılmaz — çekim öncesi defter son hâl olmaz.
+    private var sira = SKYanitSirasi()
 
-    func oku() {
-        guard !okunuyor else { return }
+    func oku(zorla: Bool = false) {
+        guard !okunuyor || zorla else { return }
+        let n = sira.basla()
         okunuyor = true
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -43,7 +47,8 @@ final class TallyViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] tamamlanma in
-                self?.okunuyor = false
+                guard let self, self.sira.yazar("", n) else { return }
+                self.okunuyor = false
                 if case let .failure(hata) = tamamlanma {
                     // Hata YUTULMAZ: defter nil kalır, ekran "cevap vermedi"
                     // der. Sessizce 0 basmak bir yalandır.
@@ -52,7 +57,8 @@ final class TallyViewModel: ObservableObject {
                     #endif
                 }
             } receiveValue: { [weak self] yanit in
-                self?.defter = yanit.data
+                guard let self, self.sira.yazar("", n) else { return }
+                self.defter = yanit.data
             }
             .store(in: &iptalKutusu)
     }
@@ -86,7 +92,7 @@ final class TallyViewModel: ObservableObject {
                         name: .achievementUnlocked,
                         object: TallySeridi.kutlamaYuku(TallyKutlama.kart(dugum)))
                 }
-                self?.oku()
+                self?.oku(zorla: true)
             }
             .store(in: &iptalKutusu)
     }

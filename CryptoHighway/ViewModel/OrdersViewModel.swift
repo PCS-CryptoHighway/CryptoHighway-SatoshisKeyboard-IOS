@@ -19,6 +19,9 @@ final class OrdersViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -30,6 +33,7 @@ final class OrdersViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("standings")
         lastFetch = Date()
         isLoading = true
         FirebaseAuthService.shared.getTokenAsync()
@@ -41,11 +45,13 @@ final class OrdersViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.isLoading = false
+                guard let self, self.sira.yazar("standings", n) else { return }
+                self.isLoading = false
             } receiveValue: { [weak self] response in
-                self?.standings = response.data
-                self?.isLoading = false
-                self?.checkVictory(response.data)
+                guard let self, self.sira.yazar("standings", n) else { return }
+                self.standings = response.data
+                self.isLoading = false
+                self.checkVictory(response.data)
             }
             .store(in: &cancellables)
     }

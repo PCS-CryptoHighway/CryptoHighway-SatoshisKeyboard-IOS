@@ -35,6 +35,9 @@ final class FightArenaViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -47,6 +50,7 @@ final class FightArenaViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("home")
         lastFetch = Date()
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -57,11 +61,13 @@ final class FightArenaViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] sonuc in
+                guard self?.sira.yazar("home", n) == true else { return }
                 // Düşüş oyuncuya söylenir: home yoksa merdiven OFFLINE yazar —
                 // sunucu hesap istediyse hesap cümlesini (Blok 210).
                 if case .failure(let e) = sonuc, self?.home == nil { self?.hesapGerekli = SKM3KokSiniflama.hesapIster(e) }
                 if case .failure = sonuc, self?.home == nil { self?.okunamadi = true }
             } receiveValue: { [weak self] response in
+                guard self?.sira.yazar("home", n) == true else { return }
                 self?.okunamadi = false
                 self?.hesapGerekli = false
                 self?.home = response.data

@@ -192,6 +192,10 @@ final class SKIlerlemeServisi {
     @ObservationIgnored private var denemeGorulen: SKDenemeGorulen?
     @ObservationIgnored private var zamanlayici: Task<Void, Never>?
     @ObservationIgnored private var sonSorulanAnMs: Int64?
+    /// X162: WS deneme dürtüsü, talep, tekrar, zamanlayıcı ve üst bar okumayı üst
+    /// üste çıkarır; yalnız EN SON çıkan çiftin yanıtı yazar ve deneme geçiş
+    /// dedektörüne girer (eski çift sahte/kaçan bir deneme gösterimi doğurmaz).
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -204,6 +208,7 @@ final class SKIlerlemeServisi {
             yol = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
+        let n = sira.basla()
         async let s: SKIlerlemeHali<SKSeriDurumuDTO> = oku("/sk/streak")
         async let y: SKIlerlemeHali<SKYolDurumuDTO> = oku("/sk/path")
         let (sYeni, yYeni) = await (s, y)
@@ -211,6 +216,7 @@ final class SKIlerlemeServisi {
         // — bu bir cevap değil. Seri, yol, deneme dedektörü ve zamanlayıcı olduğu gibi kalır (taze cevabın üstüne
         // OFFLINE yazılmaz; zamanlayıcı düşmez).
         if Task.isCancelled { return }
+        guard sira.yazar("", n) else { return }
         seri = sYeni
         yol = yYeni
         denemeyiIsle(yYeni.veri?.trial)

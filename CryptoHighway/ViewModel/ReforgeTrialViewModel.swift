@@ -24,6 +24,9 @@ final class ReforgeTrialViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
     private init() {}
 
     /// PULSE kaynağı — nokta yalnız gerçek, kullanılmamış hak varken yanar.
@@ -49,6 +52,7 @@ final class ReforgeTrialViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("status")
         lastFetch = Date()
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -61,7 +65,8 @@ final class ReforgeTrialViewModel: ObservableObject {
             .sink { _ in
                 // Sessiz düş — trial kritik yol değil; yüzeyler self-gating.
             } receiveValue: { [weak self] response in
-                self?.status = response.data
+                guard let self, self.sira.yazar("status", n) else { return }
+                self.status = response.data
             }
             .store(in: &cancellables)
     }

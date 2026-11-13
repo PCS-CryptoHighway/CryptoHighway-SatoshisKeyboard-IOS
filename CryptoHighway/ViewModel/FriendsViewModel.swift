@@ -29,10 +29,16 @@ final class FriendsViewModel: ObservableObject {
     @Published var rejectErrorMessage: String?
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: arkadaşlar ve istekler listesinde yalnız EN SON çıkan ilk sayfa isteği
+    /// yazar; uçuş sürerken gelen `forceRefresh` (kabul/ret sonrası `refresh`) atılmaz.
+    /// Önceden atılıyordu: uçuştaki ESKİ istek listesi az önce kabul edilen isteği
+    /// geri getiriyor, yeni arkadaş listede görünmüyordu.
+    private var sira = SKYanitSirasi()
 
     // İlk sayfa
     func loadFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
-        guard !isLoadingFirstPage else { return }
+        guard !isLoadingFirstPage || forceRefresh else { return }
+        let n = sira.basla("friends")
         errorMessage = nil
         isLoadingFirstPage = true
 
@@ -42,14 +48,14 @@ final class FriendsViewModel: ObservableObject {
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] completion in
-            guard let self else { return }
+            guard let self, self.sira.yazar("friends", n) else { return }
             self.isLoadingFirstPage = false
             if case .failure(let err) = completion {
                 let appError = ErrorMapper.toAppError(err)
                 self.errorMessage = appError.localizedMessage
             }
         } receiveValue: { [weak self] output in
-            guard let self else { return }
+            guard let self, self.sira.yazar("friends", n) else { return }
             self.friends = output.items
             self.canLoadMore = (output.nextCursor?.isEmpty == false)
         }
@@ -57,7 +63,8 @@ final class FriendsViewModel: ObservableObject {
     }
 
     func loadRequestFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
-        guard !isLoadingRequestFirstPage else { return }
+        guard !isLoadingRequestFirstPage || forceRefresh else { return }
+        let n = sira.basla("requests")
         requestErrorMessage = nil
         isLoadingRequestFirstPage = true
 
@@ -67,14 +74,14 @@ final class FriendsViewModel: ObservableObject {
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] completion in
-            guard let self else { return }
+            guard let self, self.sira.yazar("requests", n) else { return }
             self.isLoadingRequestFirstPage = false
             if case .failure(let err) = completion {
                 let appError = ErrorMapper.toAppError(err)
                 self.requestErrorMessage = appError.localizedMessage
             }
         } receiveValue: { [weak self] output in
-            guard let self else { return }
+            guard let self, self.sira.yazar("requests", n) else { return }
             self.requests = output.items
             self.canLoadRequestMore = (output.nextCursor?.isEmpty == false)
         }
@@ -85,6 +92,8 @@ final class FriendsViewModel: ObservableObject {
     // Load more
     func loadMore(limit: Int = 20) {
         guard canLoadMore, !isLoadingMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("friends")
         errorMessage = nil
         isLoadingMore = true
 
@@ -93,6 +102,7 @@ final class FriendsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                guard self.sira.yazar("friends", nesil) else { return }
                 if case .failure(let err) = completion {
                     if let repoErr = err
                         as? FriendsRepository.FriendsRepositoryError,
@@ -105,7 +115,7 @@ final class FriendsViewModel: ObservableObject {
                     }
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("friends", nesil) else { return }
                 // Repository zaten merge+dedup yaptı; yine de güvenli kalalım:
                 self.friends = Self.dedup(self.friends + output.items, by: \.id)
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
@@ -115,6 +125,8 @@ final class FriendsViewModel: ObservableObject {
 
     func loadRequestsMore(limit: Int = 20) {
         guard canLoadRequestMore, !isLoadingRequestMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("requests")
         requestErrorMessage = nil
         isLoadingRequestMore = true
 
@@ -123,6 +135,7 @@ final class FriendsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingRequestMore = false
+                guard self.sira.yazar("requests", nesil) else { return }
                 if case .failure(let err) = completion {
                     if let repoErr = err
                         as? FriendsRepository.FriendsRepositoryError,
@@ -135,7 +148,7 @@ final class FriendsViewModel: ObservableObject {
                     }
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("requests", nesil) else { return }
                 self.requests = Self.dedup(
                     self.requests + output.items,
                     by: \.id

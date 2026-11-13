@@ -107,6 +107,8 @@ final class UserViewModel: ObservableObject {
     @Published var reauthError: String? = nil
 
     public var cancellables = Set<AnyCancellable>()
+    /// X162: envanter («items») ve GOLD satırı («gold») yalnız EN SON çıkan okumanın yanıtıyla yazılır.
+    private var ogeSira = SKYanitSirasi()
 
     // MARK: - Wallet refresh debounce + switch-latest
     //
@@ -240,6 +242,11 @@ final class UserViewModel: ObservableObject {
     }
 
     func getUserItems(itemId: String? = nil, forceRefresh: Bool = false) {
+        // X162: 51 çağrı yeri + `refreshAfterAction` + WS `sk:wallet` dürtüsü üst üste
+        // okuma çıkarır; yalnız EN SON çıkan envanter okuması yazar. GOLD satırı da
+        // ancak bu okumadan sonra tek satırlık GOLD okuması çıkmadıysa yazılır.
+        let n = ogeSira.basla("items")
+        let ng = ogeSira.basla("gold")
         isLoading = true
         errorMessage = nil
 
@@ -257,16 +264,17 @@ final class UserViewModel: ObservableObject {
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] completion in
-            guard let self = self else { return }
+            guard let self = self, self.ogeSira.yazar("items", n) else { return }
             self.isLoading = false
             if case .failure(let error) = completion {
                 let appError = ErrorMapper.toAppError(error)
                 self.errorMessage = appError.localizedMessage
             }
         } receiveValue: { [weak self] items in
+            guard self?.ogeSira.yazar("items", n) == true else { return }
             self?.userItems = items
             if itemId == nil { self?.envanterTam = true }
-            if let gold = items.first(where: { $0.itemCode == "GOLD" }) {
+            if let gold = items.first(where: { $0.itemCode == "GOLD" }), self?.ogeSira.yazar("gold", ng) == true {
                 self?.goldItem = gold
             }
         }
@@ -324,6 +332,7 @@ final class UserViewModel: ObservableObject {
             return
         }
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        let n = ogeSira.basla("gold")   // X162: yalnız EN SON çıkan GOLD okuması yazar
         UserRepository.shared.fetchUserItemByCode(userId: userId, itemCode: "GOLD")
             .receive(on: DispatchQueue.main)
             .sink { _ in
@@ -332,6 +341,7 @@ final class UserViewModel: ObservableObject {
             } receiveValue: { [weak self] gold in
                 // Satır yoksa Gold 0'dır (sunucu süzgeci) — eski bakiye ekranda
                 // KALMAZ (23 → 0 düşüşünde "23" kalıyordu).
+                guard self?.ogeSira.yazar("gold", n) == true else { return }
                 self?.goldItem = gold
                 self?.goldYanitlandi = true
             }

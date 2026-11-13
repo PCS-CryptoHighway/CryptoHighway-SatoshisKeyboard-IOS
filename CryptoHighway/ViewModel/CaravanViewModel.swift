@@ -24,11 +24,15 @@ final class CaravanViewModel: ObservableObject {
     @Published var isPurchasing: Bool = false
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: yalnız EN SON çıkan ilk sayfa isteği yazar; alım sonrası `refresh`
+    /// (forceRefresh) uçuştaki okumayla atılmaz. Devam sayfası nesil kapısından geçer.
+    private var sira = SKYanitSirasi()
 
     // İlk sayfa
     func getCurrentCaravanRotation(forceRefresh: Bool = false, limit: Int = 10)
     {
-        guard !isLoading else { return }
+        guard !isLoading || forceRefresh else { return }
+        let n = sira.basla("rotasyon")
         errorMessage = nil
         isLoading = true
 
@@ -38,14 +42,14 @@ final class CaravanViewModel: ObservableObject {
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] completion in
-            guard let self else { return }
+            guard let self, self.sira.yazar("rotasyon", n) else { return }
             self.isLoading = false
             if case .failure(let err) = completion {
                 let appError = ErrorMapper.toAppError(err)
                 self.errorMessage = appError.localizedMessage
             }
         } receiveValue: { [weak self] output in
-            guard let self else { return }
+            guard let self, self.sira.yazar("rotasyon", n) else { return }
             self.items = output.items
             self.nextCursor = output.nextCursor
             self.canLoadMore = (output.nextCursor?.isEmpty == false)
@@ -57,6 +61,8 @@ final class CaravanViewModel: ObservableObject {
     // Sonraki sayfa
     func loadMoreCaravanRotation(limit: Int = 10) {
         guard canLoadMore, !isLoadingMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("rotasyon")
         errorMessage = nil
         isLoadingMore = true
 
@@ -65,6 +71,7 @@ final class CaravanViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                guard self.sira.yazar("rotasyon", nesil) else { return }
                 if case .failure(let err) = completion {
                     if let repoErr = err
                         as? CaravanRepository.CaravanRepositoryError,
@@ -77,7 +84,7 @@ final class CaravanViewModel: ObservableObject {
                     }
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("rotasyon", nesil) else { return }
                 // Repo zaten merge+dedup yaptı; yine de güvenli kalsın:
                 self.items = Self.dedup(self.items + output.items, by: \.id)
                 self.nextCursor = output.nextCursor

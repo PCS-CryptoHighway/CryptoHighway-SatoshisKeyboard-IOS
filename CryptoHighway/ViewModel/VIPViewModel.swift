@@ -21,6 +21,9 @@ final class VIPViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
     private static let lastTierKey = "vip.lastKnownTier"
 
     private init() {}
@@ -33,6 +36,7 @@ final class VIPViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("status")
         lastFetch = Date()
         isLoading = true
         FirebaseAuthService.shared.getTokenAsync()
@@ -44,11 +48,13 @@ final class VIPViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.isLoading = false
+                guard let self, self.sira.yazar("status", n) else { return }
+                self.isLoading = false
             } receiveValue: { [weak self] response in
-                self?.status = response.data
-                self?.isLoading = false
-                self?.detectRankUp(response.data)
+                guard let self, self.sira.yazar("status", n) else { return }
+                self.status = response.data
+                self.isLoading = false
+                self.detectRankUp(response.data)
             }
             .store(in: &cancellables)
     }

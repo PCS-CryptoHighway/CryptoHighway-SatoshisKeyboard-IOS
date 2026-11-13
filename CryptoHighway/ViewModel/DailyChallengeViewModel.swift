@@ -42,8 +42,12 @@ final class DailyChallengeViewModel: ObservableObject {
     }
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     func fetchToday() {
+        let n = sira.basla("today")
         isLoading = true
         errorMessage = nil
 
@@ -55,13 +59,14 @@ final class DailyChallengeViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("today", n) else { return }
                 self.isLoading = false
                 if case .failure(let error) = completion {
                     self.errorMessage = ErrorMapper.toAppError(error).localizedMessage
                 }
             } receiveValue: { [weak self] data in
-                self?.challenge = data
+                guard let self, self.sira.yazar("today", n) else { return }
+                self.challenge = data
             }
             .store(in: &cancellables)
     }
@@ -70,6 +75,7 @@ final class DailyChallengeViewModel: ObservableObject {
     /// Defensively non-blocking — failure stays silent so the view still
     /// shows the modifier card even if status endpoint glitches.
     func fetchStatus() {
+        let n = sira.basla("status")
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -80,7 +86,8 @@ final class DailyChallengeViewModel: ObservableObject {
             .sink { _ in
                 // Silent on failure — modifier card still works without status.
             } receiveValue: { [weak self] s in
-                self?.status = s
+                guard let self, self.sira.yazar("status", n) else { return }
+                self.status = s
             }
             .store(in: &cancellables)
     }

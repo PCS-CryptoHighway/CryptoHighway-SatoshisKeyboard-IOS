@@ -33,8 +33,9 @@ MUTASYONLAR = [
      "async let k = Self.sonuc { try await SKMergeFallServisi.kurul() }",
      "async let k = try? SKMergeFallServisi.kurul()"),
     ("M6 Manipulation board yine try?", "SK/Ekranlar/Manipulation/SKManipulationEkrani.swift",
-     "            board = try await SKPiyasaServisi.ortak.board()\n            boardDurumu = .hazir",
-     "            board = try? await SKPiyasaServisi.ortak.board()\n            boardDurumu = .hazir"),
+     # X162b: okuma sıralandı (`let b = try await …` → `sira.yazar` → `board = b`); mutant aynı `try?` gerilemesi.
+     "            let b = try await SKPiyasaServisi.ortak.board()\n",
+     "            let b = try? await SKPiyasaServisi.ortak.board()\n"),
     ("M7 Kaynak İzi 404'ü OFFLINE sayar", "SK/KaynakIzi/SKKaynakIziDeposu.swift",
      "self?.durum = Self.kapaliMi(error) ? .kapali : .offline", "self?.durum = .offline"),
     ("M7b Kaynak İzi canlı ölçüm 404'ü OFFLINE sayar", "SK/KaynakIzi/SKKaynakIziDeposu.swift",

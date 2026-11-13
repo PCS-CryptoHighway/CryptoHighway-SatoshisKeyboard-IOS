@@ -64,14 +64,20 @@ final class SKLaunchModeli {
 
     @ObservationIgnored private let nabiz = SKPiyasaNabzi()
     @ObservationIgnored private var sonSinyalAni: Date?
+    /// X162: «akis» · «detay» yalnız EN SON çıkan okumanın yanıtıyla yazılır — WS
+    /// `sk:token` + yedek nabız, alım/satım/talep sonrası `yenileHemen` ile üst üste
+    /// biner; işlemden ÖNCE çıkmış okuma çantayı ve akışı geri sarıyordu.
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     var secili: SKLansmanKartiDTO? { akis.first { $0.id == seciliId } }
     var benimkiler: [SKLansmanKartiDTO] { akis.filter(\.mine) }
 
     func yukle() async {
         // İlk hâl `.yukleniyor`; OFFLINE/KAPALI yeniden denemede satır titremez.
+        let na = sira.basla("akis")
         do {
             let a = try await SKPiyasaServisi.ortak.lansmanAkisi()
+            guard sira.yazar("akis", na) else { return }
             akis = a.launches
             pencereMs = a.windowMs
             if seciliId == nil || !akis.contains(where: { $0.id == seciliId }) { seciliId = akis.first?.id }
@@ -80,6 +86,7 @@ final class SKLaunchModeli {
         } catch {
             // 571 (X133 deseni): ekrandan çıkınca `.task` iptal olur — iptal OFFLINE kartı açmaz; hâle dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("akis", na) else { return }
             durum = SKPiyasaDurumu.hatadan(error)
         }
     }
@@ -94,13 +101,15 @@ final class SKLaunchModeli {
 
     func detayOku() async {
         guard let id = seciliId else { return }
-        if let d = try? await SKPiyasaServisi.ortak.lansmanDetayi(id), d.id == seciliId { detay = d }
+        let n = sira.basla("detay")
+        if let d = try? await SKPiyasaServisi.ortak.lansmanDetayi(id), d.id == seciliId, sira.yazar("detay", n) { detay = d }
     }
 
     func yenile() {
         nabiz.iste { [weak self] in
             guard let self else { return }
-            if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi() {
+            let na = sira.basla("akis")
+            if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi(), sira.yazar("akis", na) {
                 akis = a.launches
                 if durum == .bos, !akis.isEmpty { durum = .hazir; seciliId = akis.first?.id }
                 if durum == .hazir, akis.isEmpty { durum = .bos }
@@ -132,8 +141,10 @@ final class SKLaunchModeli {
             hata = nil; hataKaynagi = nil
             ad = ""; ticker = ""
             seciliId = d.id
+            sira.basla("detay")   // X162: POST cevabı önceki detay okumalarından yenidir
             detay = d
-            if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi() { akis = a.launches }
+            let na = sira.basla("akis")
+            if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi(), sira.yazar("akis", na) { akis = a.launches }
             durum = .hazir
             return true
         } catch {
@@ -192,7 +203,8 @@ final class SKLaunchModeli {
     }
 
     private func yenileHemen() async {
-        if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi() { akis = a.launches }
+        let na = sira.basla("akis")
+        if let a = try? await SKPiyasaServisi.ortak.lansmanAkisi(), sira.yazar("akis", na) { akis = a.launches }
         await detayOku()
     }
 }

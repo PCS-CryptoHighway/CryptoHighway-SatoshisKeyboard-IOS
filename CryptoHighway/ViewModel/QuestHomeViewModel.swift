@@ -21,6 +21,9 @@ final class QuestHomeViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -30,6 +33,7 @@ final class QuestHomeViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("home")
         lastFetch = Date()
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -42,7 +46,8 @@ final class QuestHomeViewModel: ObservableObject {
             .sink { _ in
                 // Sessiz düş — görevler kritik yol değil; şerit görünmez kalır.
             } receiveValue: { [weak self] response in
-                self?.home = response.data
+                guard let self, self.sira.yazar("home", n) else { return }
+                self.home = response.data
             }
             .store(in: &cancellables)
     }

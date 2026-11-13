@@ -18,6 +18,9 @@ final class PnlStatsViewModel: ObservableObject {
     @Published var errorMessagePnlAnalysis: String?
     
     private var cancellables = Set<AnyCancellable>()
+    /// X162: `.gameActionPerformed` bir eylemde birkaç kez yayılır ve üst üste
+    /// okuma çıkarır; yalnız EN SON çıkan okumanın yanıtı (ve bitişi) yazar.
+    private var sira = SKYanitSirasi()
 
     init() {
         subscribeToGameActions()
@@ -38,6 +41,7 @@ final class PnlStatsViewModel: ObservableObject {
     }
 
     func getPnlStats(onSuccess: (()->Void)? = nil) {
+        let n = sira.basla("stats")
         isLoading = true
         errorMessage = nil
         
@@ -49,7 +53,7 @@ final class PnlStatsViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("stats", n) else { return }
                 self.isLoading = false
                 switch completion {
                 case .finished:
@@ -59,7 +63,7 @@ final class PnlStatsViewModel: ObservableObject {
                     self.errorMessage = appError.localizedDescription
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else {return}
+                guard let self, self.sira.yazar("stats", n) else { return }
                 self.pnlStats = resp
             }
             .store(in: &cancellables)
@@ -67,6 +71,7 @@ final class PnlStatsViewModel: ObservableObject {
     }
     
     func getPnlAnalysis(onSuccess: (()->Void)? = nil) {
+        let n = sira.basla("analysis")
         isLoadingPnlAnalysis = true
         errorMessagePnlAnalysis = nil
         
@@ -78,7 +83,7 @@ final class PnlStatsViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("analysis", n) else { return }
                 self.isLoadingPnlAnalysis = false
                 switch completion {
                 case .finished:
@@ -88,7 +93,7 @@ final class PnlStatsViewModel: ObservableObject {
                     self.errorMessagePnlAnalysis = appError.localizedDescription
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else { return }
+                guard let self, self.sira.yazar("analysis", n) else { return }
                 self.pnlAnalysis = resp
             }
             .store(in: &cancellables)

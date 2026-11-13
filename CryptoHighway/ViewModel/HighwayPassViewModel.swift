@@ -28,6 +28,9 @@ final class HighwayPassViewModel: ObservableObject {
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
 
     private init() {}
 
@@ -39,6 +42,7 @@ final class HighwayPassViewModel: ObservableObject {
     }
 
     func fetch(showLoading: Bool = true) {
+        let n = sira.basla("home")
         lastFetch = Date()
         if showLoading { isLoading = true }
         FirebaseAuthService.shared.getTokenAsync()
@@ -50,16 +54,18 @@ final class HighwayPassViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                self?.isLoading = false // sessiz düş — yüzey karanlık kalır
+                guard let self, self.sira.yazar("home", n) else { return }
+                self.isLoading = false // sessiz düş — yüzey karanlık kalır
             } receiveValue: { [weak self] response in
-                self?.home = response.data
-                self?.isLoading = false
+                guard let self, self.sira.yazar("home", n) else { return }
+                self.home = response.data
+                self.isLoading = false
                 // SIRA ÖNEMLİ (adversarial-verify): coronation ÖNCE (purchaseAscensionActive
                 // set eder) → tek response hem tier-up hem premium-flip taşırsa checkTierUp'ın
                 // achievement'ı exclusion guard'a takılıp .purchaseAscensionEnded'de replay olur
                 // (çift full-screen kutlama YOK). Tersinde achievement açılıp coronation üstüne binerdi.
-                self?.checkPremiumUnlock(response.data)
-                self?.checkTierUp(response.data)
+                self.checkPremiumUnlock(response.data)
+                self.checkTierUp(response.data)
             }
             .store(in: &cancellables)
     }

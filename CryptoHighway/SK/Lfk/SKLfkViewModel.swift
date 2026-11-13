@@ -103,6 +103,10 @@ final class SKLfkViewModel {
     /// Cevabı gelmeden ağ düşen deneme: aynı eşya + işlem yeniden denenirse AYNI kimlik gider
     /// (sunucu aynı cevabı verir, ikinci bedel yok). Başka her sonuçta bırakılır.
     @ObservationIgnored private var bekleyenDeneme: (anahtar: String, attemptId: String)?
+    /// X162: tam okuma («ben») ve eşya/donanım («esya») yalnız EN SON çıkan
+    /// okumanın yanıtıyla yazılır; `tak`/`demirci` POST cevabı ondan önce çıkmış
+    /// tam okumanın eşya alanlarını geçersiz kılar (takmadan önceki donanım geri gelmez).
+    @ObservationIgnored private var sira = SKYanitSirasi()
 
     // ── LASER ──
     private(set) var faz: SKLaserFaz = .hazir
@@ -167,10 +171,15 @@ final class SKLfkViewModel {
             baglanti = .offline
             return
         }
+        let n = sira.basla("ben")
+        let ne = sira.basla("esya")
         do {
             let ben = try await servis.ben()
-            esyalar = ben.items ?? []
-            donanim = ben.loadout
+            guard sira.yazar("ben", n) else { return }   // X162: arada yeni tam okuma çıktı — o yazar
+            if sira.yazar("esya", ne) {
+                esyalar = ben.items ?? []
+                donanim = ben.loadout
+            }
             yuvaSayisi = ben.slots ?? 3
             kosular = ben.runs ?? []
             kurul = ben.board
@@ -180,6 +189,7 @@ final class SKLfkViewModel {
             hesap = false
             baglanti = .hazir
         } catch {
+            guard sira.yazar("ben", n) else { return }
             let h = SKLfkHatasi.sinifla(error)
             kapali = h == .modulKapali
             hesap = h == .hesapGerekli
@@ -450,6 +460,7 @@ final class SKLfkViewModel {
             defer { esyaIsleniyor = false }
             do {
                 let r = try await servis.esyaTak(e.id, tak: tak)
+                sira.basla("esya")   // X162: POST cevabı önceki tam okumanın eşya alanlarından yenidir
                 donanim = r.loadout
                 esyalar = esyalar.map { $0.id == r.item.id ? r.item : $0 }
                 SKSesCalar.ortak.cal(.click, kazanc: 0.5)
@@ -481,6 +492,7 @@ final class SKLfkViewModel {
                     ? try await servis.arti(e.id, deneme: deneme)
                     : try await servis.reforge(e.id, deneme: deneme)
                 bekleyenDeneme = nil
+                sira.basla("esya")   // X162: POST cevabı önceki tam okumanın eşya alanlarından yenidir
                 esyalar = esyalar.map { $0.id == s.item.id ? s.item : $0 }
                 donanim = donanim.map { $0.id == s.item.id ? s.item : $0 }
                 forgeTohumu = s.seed.hash

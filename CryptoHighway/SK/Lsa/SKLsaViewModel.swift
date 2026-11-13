@@ -98,6 +98,11 @@ final class SKLsaViewModel {
     @ObservationIgnored private var acik = false
     @ObservationIgnored private var afisSayaci = 0
     @ObservationIgnored private var vadeIsi: Task<Void, Never>?
+    /// X162: «ben» · «seans» · «pazarlar» yalnız EN SON çıkan okumanın yanıtıyla
+    /// yazılır. `ac`'ın tam okuması `openFocus` açıkken çıkıp `bitir`den SONRA
+    /// dönünce biten seansı geri kuruyordu (çift sonuç + ses). `bitir` ve POST
+    /// cevapları (`baslat`, `guc`) önceki seans okumalarını geçersiz kılar.
+    @ObservationIgnored private var sira = SKYanitSirasi()
     /// Önizleme bakiyesi (Server `focusResult` `balance`: stake + Σ pnlNet).
     @ObservationIgnored private var onizlemeBakiye: Double = SKLsaSabitleri.stake
     private var sansli = false
@@ -143,17 +148,21 @@ final class SKLsaViewModel {
             baglanti = .offline
             return
         }
+        let n = sira.basla("ben")
+        let ns = sira.basla("seans")
         do {
             let ben = try await servis.ben()
+            guard sira.yazar("ben", n) else { return }   // X162: arada yeni tam okuma çıktı — o yazar
             esyalar = ben.loadout
             kurul = ben.board
             kapali = false
             hesap = false
             baglanti = .hazir
-            if let s = ben.openFocus, s.acik {
+            if let s = ben.openFocus, s.acik, sira.yazar("seans", ns) {
                 seansiKur(s, yeni: seans?.sessionId != s.sessionId)
             }
         } catch {
+            guard sira.yazar("ben", n) else { return }
             let h = SKLsaHatasi.sinifla(error)
             kapali = h == .modulKapali
             hesap = h == .hesapGerekli
@@ -162,7 +171,8 @@ final class SKLsaViewModel {
         }
         // Coin listesi terminalin kendi ucundan; düşerse sunucunun dört piyasası
         // (`odakBaslatSchema` enum'u) yerine boş liste değil, eldeki liste kalır.
-        if let p = try? await servis.pazarlar(), !p.isEmpty { pazarlar = p }
+        let np = sira.basla("pazarlar")
+        if let p = try? await servis.pazarlar(), !p.isEmpty, sira.yazar("pazarlar", np) { pazarlar = p }
         #if DEBUG
         probuKur()
         #endif
@@ -179,6 +189,7 @@ final class SKLsaViewModel {
             defer { mesgul = false }
             do {
                 let s = try await servis.baslat(sureS: sureS, pazar: secilen, anahtar: UUID().uuidString)
+                sira.basla("seans")   // X162: POST cevabı, ondan önce çıkmış her seans okumasından yenidir
                 sonuc = nil
                 seansiKur(s, yeni: true)
                 SKSesCalar.ortak.cal(.wake, kazanc: 0.6)
@@ -237,7 +248,8 @@ final class SKLsaViewModel {
                 if let p = pozisyon {
                     let k = try await servis.kapat(p.id)
                     kapandi(k, pozisyonId: p.id)
-                    if let taze = try? await servis.seans(s.sessionId), taze.acik { seans = taze }
+                    let n1 = sira.basla("seans")
+                    if let taze = try? await servis.seans(s.sessionId), taze.acik, sira.yazar("seans", n1) { seans = taze }
                 }
                 guard e != .kapat, let guncel = seans else { return }
                 let nakit = (guncel.bankrollP1x / 100).rounded(.down)
@@ -246,7 +258,8 @@ final class SKLsaViewModel {
                                             taraf: e == .long ? "long" : "short", teminat: nakit)
                 pozisyon = p
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
-                if let taze = try? await servis.seans(guncel.sessionId), taze.acik { seans = taze }
+                let n2 = sira.basla("seans")
+                if let taze = try? await servis.seans(guncel.sessionId), taze.acik, sira.yazar("seans", n2) { seans = taze }
             } catch {
                 let h = SKLsaHatasi.sinifla(error)
                 if h == .durumDegisti { pozisyon = nil }
@@ -324,7 +337,9 @@ final class SKLsaViewModel {
         Task {
             defer { mesgul = false }
             do {
-                seans = try await servis.guc(s.sessionId, esya: esya.id)
+                let yeni = try await servis.guc(s.sessionId, esya: esya.id)
+                sira.basla("seans")   // X162: POST cevabı önceki seans okumalarından yenidir
+                seans = yeni
                 if esya.active.id == "lucky-strike" { sansli = true }
                 SKSesCalar.ortak.cal(.whoosh, kazanc: 0.55)
                 soyle(SKLsaMetin.gucAdi(esya), renk: .rdlVeri)
@@ -405,6 +420,7 @@ final class SKLsaViewModel {
     /// Seansı okur; bittiyse SONUÇ'a geçer. Dönüş: bitti mi.
     @discardableResult
     private func sonucuOku(_ id: String) async -> Bool {
+        let n = sira.basla("seans")
         do {
             let s = try await servis.seans(id)
             // Sunucu cevap verdi: araya giren bir ağ düşüşü OFFLINE'ı kalıcı bırakmaz.
@@ -412,7 +428,7 @@ final class SKLsaViewModel {
             kapali = false
             hesap = false
             guard !s.acik else {
-                if seans?.sessionId == id { seans = s }
+                if seans?.sessionId == id, sira.yazar("seans", n) { seans = s }
                 return false
             }
             bitir(s)
@@ -429,6 +445,7 @@ final class SKLsaViewModel {
     private func bitir(_ s: SKLsaSeansDTO) {
         guard seans?.sessionId == s.sessionId else { return }
         vadeIsi?.cancel()
+        sira.basla("seans")   // X162: uçuştaki seans okuması biten seansı geri getirmez
         seans = nil
         bitis = nil
         pozisyon = nil
@@ -459,7 +476,8 @@ final class SKLsaViewModel {
         guard let p = pozisyon, let k = try? JSONDecoder().decode(SKKapaliIslemDTO.self, from: veri), k.id == p.id else { return }
         kapandi(k, pozisyonId: p.id)
         guard let s = seans else { return }
-        Task { if let taze = try? await servis.seans(s.sessionId), taze.acik { seans = taze } }
+        let n = sira.basla("seans")
+        Task { if let taze = try? await servis.seans(s.sessionId), taze.acik, sira.yazar("seans", n) { seans = taze } }
     }
 
     // ── Yardımcılar ──────────────────────────────────────────────────────

@@ -16,6 +16,8 @@ biriktirilir (uçuş bitince bir tur daha); istek çıktıktan sonra gelen canl�
      Aynı yolla (`x162_probe_ag.swift` + `x162_probe/*`, kaynak her koşuda depodan okunur): Royale (bitis DONE · ayril
      masa yok) · StoreItems okuma yarısı (filtre B) · Order (force X,Y · iptal Y · sekme F1) · Clash + gerçek modeller
      (eslesme kuyrukta değil · tur 4) · DM kutusu + dünya + DM sohbeti (okunmamış 1 · m1,m2 · m1,m2).
+     İniş 2 (X162b): Tally (çekim sonrası defter d2) · MyOrders (force X,Y · geri çekilen emir gelmez: Y) · Friends
+     (kabul sonrası arkadaşlar f1,r1 · istekler boş).
   A  ARCADE — kare kapısı `kapi.iste()` + biriken tur döngüsü; her alan yazımı (liste ×2 · girisler · tahta · sonuc ·
      acik ×2) kendi numarasıyla; `sec` uçuştaki giriş okumasını geçersiz kılar; `kapat` kapıyı sıfırlar.
   V  EVENT — aynı kapı + liste ×2 · pozisyonlar · sonuclar numaralı; `kapat` kapıyı sıfırlar.
@@ -81,6 +83,13 @@ GERCEK = [
                 ("Service/BackendService/DmThreadsService.swift", {"son": "final class DmThreadsService {"})],
      ["sohbet_stub.swift", "sohbet_probe.swift"],
      {"kutu": {"okunmamis": 1}, "dunya": {"mesajlar": "m1,m2"}, "dm": {"mesajlar": "m1,m2"}}),
+    # İniş 2 (X162b): çekim/kabul/geri çekme sonrası zorla okuma uçuştaki eski okumayla atılmaz ve eski yanıt son hâl olmaz.
+    ("tally", [("Components/Tally/TallyViewModel.swift", {})], ["tally_stub.swift", "tally_probe.swift"],
+     {"cekim": {"defter": "d2", "okunuyor": False}}),
+    ("myorders", [("ViewModel/MyOrdersViewModel.swift", {})], ["myorders_stub.swift", "myorders_probe.swift"],
+     {"force": {"son": "X,Y", "yukleniyor": False}, "iptal": {"son": "Y"}}),
+    ("friends", [("ViewModel/FriendsViewModel.swift", {})], ["friends_stub.swift", "friends_probe.swift"],
+     {"kabul": {"arkadaslar": "f1,r1", "istekler": ""}}),
 ]
 
 SIRA_VAKA = 22
@@ -88,50 +97,118 @@ SIRA_VAKA = 22
 # dosya | fonksiyon | basla sonNo yazar — X162 rol taramasının onardığı her okuma (yorumsuz gövdede sayılır;
 # aynı adlı fonksiyonlar toplanır). Sayı değişirse tablo AYNI commit'te gerekçesiyle güncellenir.
 KAPSAM = """
-    SK/Arena/SKArenaRoyaleViewModel.swift | yenile | 1 0 2
+    Components/Tally/TallyViewModel.swift | oku | 1 0 2
+    SK/Arena/SKArenaRoyaleViewModel.swift | ayril | 2 0 1
     SK/Arena/SKArenaRoyaleViewModel.swift | durumuOku | 1 0 2
+    SK/Arena/SKArenaRoyaleViewModel.swift | eylem | 2 0 2
+    SK/Arena/SKArenaRoyaleViewModel.swift | katil | 1 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | lobiyeDon | 1 0 0
     SK/Arena/SKArenaRoyaleViewModel.swift | royaleyiOku | 1 0 1
     SK/Arena/SKArenaRoyaleViewModel.swift | tikOku | 1 0 1
-    SK/Arena/SKArenaRoyaleViewModel.swift | katil | 1 0 1
-    SK/Arena/SKArenaRoyaleViewModel.swift | ayril | 2 0 1
-    SK/Arena/SKArenaRoyaleViewModel.swift | lobiyeDon | 1 0 0
-    SK/Arena/SKArenaRoyaleViewModel.swift | eylem | 2 0 2
-    SK/Servis/SKArcadeSalonServisi.swift | yenile | 1 0 2
-    SK/Servis/SKArcadeSalonServisi.swift | girisleriOku | 1 0 1
-    SK/Servis/SKArcadeSalonServisi.swift | tahtayiOku | 1 0 1
-    SK/Servis/SKArcadeSalonServisi.swift | sonuclariOku | 1 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | yenile | 1 0 2
+    SK/Arena/SKArenaViewModel.swift | bitir | 1 0 0
+    SK/Arena/SKArenaViewModel.swift | duelloyuOku | 1 0 2
+    SK/Arena/SKArenaViewModel.swift | eylem | 2 0 2
+    SK/Arena/SKArenaViewModel.swift | kuyrugaGir | 1 0 1
+    SK/Arena/SKArenaViewModel.swift | kuyruguOku | 1 0 2
+    SK/Arena/SKArenaViewModel.swift | kuyruktanCik | 1 0 0
+    SK/Arena/SKArenaViewModel.swift | tikOku | 1 0 1
+    SK/Arena/SKArenaViewModel.swift | yenile | 4 0 5
+    SK/Coin/SKCoinServisi.swift | defterleriTazele | 1 0 1
+    SK/Coin/SKCoinServisi.swift | eldeleriTazele | 1 0 1
+    SK/Coin/SKCoinServisi.swift | kasaTakasi | 1 0 0
+    SK/Coin/SKCoinServisi.swift | tarihceDevami | 0 1 1
+    SK/Coin/SKCoinServisi.swift | tarihceyiTazele | 1 0 2
+    SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift | detayOku | 1 0 1
+    SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift | lansmanAc | 2 0 1
+    SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift | yenile | 1 0 1
+    SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift | yenileHemen | 1 0 1
+    SK/Ekranlar/Launch/SKTokenLaunchEkrani.swift | yukle | 1 0 2
+    SK/Ekranlar/Manipulation/SKManipulationEkrani.swift | boardOku | 1 0 2
+    SK/Ekranlar/Manipulation/SKManipulationEkrani.swift | seciliyiOku | 1 0 5
+    SK/Ekranlar/Manipulation/SKManipulationEkrani.swift | yenile | 1 0 1
+    SK/Ekranlar/Manipulation/SKManipulationEkrani.swift | yukle | 2 0 3
+    SK/Ekranlar/Manipulation/SKManipulationEkrani.swift | yukleSonrasi | 2 0 2
+    SK/Lfk/SKLfkViewModel.swift | demirci | 1 0 0
+    SK/Lfk/SKLfkViewModel.swift | tak | 1 0 0
+    SK/Lfk/SKLfkViewModel.swift | yenile | 2 0 3
+    SK/Lsa/SKLsaViewModel.swift | baslat | 1 0 0
+    SK/Lsa/SKLsaViewModel.swift | bitir | 1 0 0
+    SK/Lsa/SKLsaViewModel.swift | eylem | 2 0 2
+    SK/Lsa/SKLsaViewModel.swift | gucKullan | 1 0 0
+    SK/Lsa/SKLsaViewModel.swift | sonucuOku | 1 0 1
+    SK/Lsa/SKLsaViewModel.swift | wsKapanis | 1 0 1
+    SK/Lsa/SKLsaViewModel.swift | yenile | 3 0 4
+    SK/Ors/SKOrsServisi.swift | vur | 1 0 0
+    SK/Ors/SKOrsServisi.swift | yukle | 3 0 4
     SK/Servis/SKArcadeSalonServisi.swift | acikGirisiOku | 1 0 1
-    SK/Servis/SKArcadeSalonServisi.swift | sec | 1 0 0
     SK/Servis/SKArcadeSalonServisi.swift | gir | 1 0 1
-    SK/Servis/SKEventServisi.swift | yenile | 1 0 2
+    SK/Servis/SKArcadeSalonServisi.swift | girisleriOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | sec | 1 0 0
+    SK/Servis/SKArcadeSalonServisi.swift | sonuclariOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | tahtayiOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | yenile | 1 0 2
     SK/Servis/SKEventServisi.swift | pozisyonlariOku | 1 0 1
     SK/Servis/SKEventServisi.swift | sonuclariOku | 1 0 1
+    SK/Servis/SKEventServisi.swift | yenile | 1 0 2
+    SK/Servis/SKIlerlemeServisi.swift | yenile | 1 0 1
+    SK/Train/SKDersOynatici.swift | tazele | 1 0 2
+    ViewModel/CaravanViewModel.swift | getCurrentCaravanRotation | 1 0 2
+    ViewModel/CaravanViewModel.swift | loadMoreCaravanRotation | 0 1 2
     ViewModel/ClashViewModel.swift | durtuGeldi | 1 0 0
-    ViewModel/ClashViewModel.swift | kuyrukDurumu | 1 0 1
-    ViewModel/ClashViewModel.swift | kuyruktanCik | 1 0 0
-    ViewModel/ClashViewModel.swift | fetchView | 1 0 1
     ViewModel/ClashViewModel.swift | fetchAktifMaclar | 2 0 2
     ViewModel/ClashViewModel.swift | fetchLadder | 1 0 1
+    ViewModel/ClashViewModel.swift | fetchView | 1 0 1
+    ViewModel/ClashViewModel.swift | kuyrukDurumu | 1 0 1
+    ViewModel/ClashViewModel.swift | kuyruktanCik | 1 0 0
+    ViewModel/DailyChallengeViewModel.swift | fetchStatus | 1 0 1
+    ViewModel/DailyChallengeViewModel.swift | fetchToday | 1 0 2
+    ViewModel/DailyReturnViewModel.swift | apply | 1 0 0
+    ViewModel/DailyReturnViewModel.swift | fetch | 1 0 1
     ViewModel/DmInboxViewModel.swift | canliMesaj | 0 1 0
     ViewModel/DmInboxViewModel.swift | fetch | 1 0 2
     ViewModel/DmInboxViewModel.swift | markRead | 0 1 0
+    ViewModel/FightArenaViewModel.swift | fetch | 1 0 2
+    ViewModel/FriendsViewModel.swift | loadFirstPage | 1 0 2
+    ViewModel/FriendsViewModel.swift | loadMore | 0 1 2
+    ViewModel/FriendsViewModel.swift | loadRequestFirstPage | 1 0 2
+    ViewModel/FriendsViewModel.swift | loadRequestsMore | 0 1 2
+    ViewModel/HighwayPassViewModel.swift | fetch | 1 0 2
+    ViewModel/IdentityClaimViewModel.swift | fetchIfStale | 1 0 2
     ViewModel/LeaderBoardViewModel.swift | loadFirstPage | 1 0 2
     ViewModel/LeaderBoardViewModel.swift | loadMore | 0 1 2
-    ViewModel/OrderViewModel.swift | refreshOrders | 1 0 2
-    ViewModel/OrderViewModel.swift | loadMoreOrders | 0 1 2
+    ViewModel/LiveEventsViewModel.swift | fetch | 1 0 2
+    ViewModel/LiveEventsViewModel.swift | loadDetail | 1 0 2
+    ViewModel/LiveEventsViewModel.swift | loadLeaderboard | 1 0 1
+    ViewModel/LiveEventsViewModel.swift | subscribeLive | 1 0 0
+    ViewModel/MyOrdersViewModel.swift | cancel | 0 1 0
+    ViewModel/MyOrdersViewModel.swift | load | 1 0 2
     ViewModel/OrderViewModel.swift | cancelOrder | 0 1 0
-    ViewModel/SignalViewModel.swift | fetchSignalPositions | 1 0 2
+    ViewModel/OrderViewModel.swift | loadMoreOrders | 0 1 2
+    ViewModel/OrderViewModel.swift | refreshOrders | 1 0 2
+    ViewModel/OrdersViewModel.swift | fetch | 1 0 2
+    ViewModel/PnlStatsViewModel.swift | getPnlAnalysis | 1 0 2
+    ViewModel/PnlStatsViewModel.swift | getPnlStats | 1 0 2
+    ViewModel/QuestHomeViewModel.swift | fetch | 1 0 1
+    ViewModel/ReforgeTrialViewModel.swift | fetch | 1 0 1
     ViewModel/SignalViewModel.swift | applyPnL | 0 1 0
-    ViewModel/StoreItemsViewModel.swift | loadUserStoreBidsFirstPage | 1 0 2
-    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreBids | 0 1 2
-    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsBidsFirstPage | 1 0 2
-    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItemsBids | 0 1 2
-    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsFirstPage | 1 0 2
-    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItems | 0 1 2
+    ViewModel/SignalViewModel.swift | checkCanExecute | 1 0 2
+    ViewModel/SignalViewModel.swift | fetchSignalPositions | 1 0 2
+    ViewModel/SignalViewModel.swift | fetchSignalProgress | 1 0 2
     ViewModel/StoreItemsViewModel.swift | loadFirstPage | 1 0 2
     ViewModel/StoreItemsViewModel.swift | loadMore | 0 1 2
-    ViewModel/StoreItemsViewModel.swift | loadUserBidsFirstPage | 1 0 2
     ViewModel/StoreItemsViewModel.swift | loadMoreUserBids | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreBids | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItems | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItemsBids | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadUserBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsFirstPage | 1 0 2
+    ViewModel/TradeViewModel.swift | fetchTrades | 1 1 2
+    ViewModel/UserViewModel.swift | fetchGoldItem | 1 0 1
+    ViewModel/UserViewModel.swift | getUserItems | 2 0 3
+    ViewModel/VIPViewModel.swift | fetch | 1 0 2
 """
 
 # dosya → gövdede bulunması zorunlu desenler (G yasası)
@@ -150,6 +227,18 @@ UCUS = {
                                          r"self\.threads = canli \+ r\.data\.filter",
                                          r"threads = kopya\s*canliDamga\[m\.channel\] = sira\.sonNo\(\)",
                                          r"threads = kopya\s*canliDamga\[t\.channel\] = sira\.sonNo\(\)"],
+    "ViewModel/FriendsViewModel.swift": [r"guard !isLoadingFirstPage \|\| forceRefresh else",
+                                         r"guard !isLoadingRequestFirstPage \|\| forceRefresh else"],
+    "ViewModel/CaravanViewModel.swift": [r"guard !isLoading \|\| forceRefresh else"],
+    "ViewModel/MyOrdersViewModel.swift": [r"guard !isLoading \|\| force else",
+                                          r"!SKYanitSirasi\.canliKalir\(canliDamga: self\.iptalDamgasi\[\$0\.id\], yanitNo: n\)",
+                                          r"self\.iptalDamgasi\[id\] = self\.sira\.sonNo\(\)"],
+    "ViewModel/IdentityClaimViewModel.swift": [r"guard !fetchInFlight \|\| force else"],
+    "Components/Tally/TallyViewModel.swift": [r"guard !okunuyor \|\| zorla else", r"self\?\.oku\(zorla: true\)"],
+    "ViewModel/LiveEventsViewModel.swift": [r"update\.code == self\.currentCode else \{ return \}\s*self\.sira\.basla\(\"board\"\)",
+                                            r"self\.sira\.yazar\(\"board\", n\), code == self\.currentCode",
+                                            r"self\.sira\.yazar\(\"detay\", n\), code == self\.currentCode"],
+    "SK/Arena/SKArenaViewModel.swift": [r"guard sira\.yazar\(\"kuyruk\", n\), duello == nil else \{ return \}"],
 }
 SOHBET = ["ViewModel/ChatViewModel.swift", "ViewModel/DirectMessageViewModel.swift"]
 EVENT_BEKLENEN = {"kare": (2, "hazir"), "al": (2, "hazir"), "dusus": (2, "hazir")}
@@ -488,7 +577,7 @@ def main() -> int:
             for h in ll:
                 print(f"   · {k} · {h}")
         return 1
-    print(f"✅ x162_yanit_sirasi: D çekirdek {SIRA_VAKA} vaka · E gerçek SKEventServisi 3 + Royale/Store/Order/Clash/sohbet "
+    print(f"✅ x162_yanit_sirasi: D çekirdek {SIRA_VAKA} vaka · E gerçek SKEventServisi 3 + Royale/Store/Order/Clash/sohbet/Tally/MyOrders/Friends "
           f"{gs} senaryo (geciktirilmiş eski yanıt) · "
           "A Arcade · V Event · S Signal (WS PnL korunur) · L LeaderBoard: yalnız EN SON çıkan istek yazar · "
           f"R `yenilemeSurada` yok · K {ks} okuma tabloda · G uçuşta atılmaz/iptal geri gelmez/canlı dürtü · H sohbet")

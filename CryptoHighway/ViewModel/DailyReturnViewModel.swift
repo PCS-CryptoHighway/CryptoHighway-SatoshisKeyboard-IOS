@@ -55,6 +55,9 @@ final class DailyReturnViewModel: ObservableObject {
     private var pendingPresentationAt: Date = .distantPast
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: talep/olay sonrası `fetch()` uçuştaki `fetchIfStale` okumasıyla üst üste biner;
+    /// yalnız EN SON çıkan okumanın yanıtı yazar (eski yanıt talep öncesi hâli geri getirmez).
+    private var sira = SKYanitSirasi()
     private var lastFetch: Date?
 
     private static let iso: ISO8601DateFormatter = {
@@ -109,6 +112,7 @@ final class DailyReturnViewModel: ObservableObject {
     }
 
     func fetch() {
+        let n = sira.basla("home")
         lastFetch = Date()
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -121,7 +125,7 @@ final class DailyReturnViewModel: ObservableObject {
             .sink { _ in
                 // Sessiz düş — daily return kritik yol değil; yüzeyler görünmez kalır.
             } receiveValue: { [weak self] response in
-                guard let self else { return }
+                guard let self, self.sira.yazar("home", n) else { return }
                 self.home = response.data
                 // BİRİKİM — ilk gözlemde ledger'ı gerçek streak tabanıyla seed et
                 // (claim öncesi; veteran oyuncuya "1. dönüş" göstermemek için).
@@ -269,6 +273,9 @@ final class DailyReturnViewModel: ObservableObject {
 
     /// Claim cevabı otoritedir — home in-place güncellenir (yeniden fetch yok).
     private func apply(claimResult r: DailyReturnClaimResult) {
+        // X162: talep cevabı, ondan önce çıkmış her `fetch`ten yenidir — uçuştaki eski
+        // okuma `toplanabilir`i geri `true` yapmaz.
+        sira.basla("home")
         if let serverNow = Self.iso.date(from: r.serverNow) {
             serverOffset = serverNow.timeIntervalSinceNow
         }
