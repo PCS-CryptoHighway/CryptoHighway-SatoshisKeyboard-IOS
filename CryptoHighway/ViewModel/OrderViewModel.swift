@@ -40,6 +40,15 @@ final class OrderViewModel: ObservableObject {
     private var seenIds = Set<String>()
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: emir listesinde yalnız EN SON çıkan tazeleme yazar. Uçuş sürerken
+    /// gelen `forceRefresh` (emir · TP/SL · hepsini kapat sonrası) ya da başka
+    /// sekmenin (`targetStatus`/`mode`) isteği atılıyordu → POST'tan önceki ya da
+    /// başka sekmenin listesi son hâl oluyordu. Devam sayfası nesil kapısından geçer.
+    private var sira = SKYanitSirasi()
+    private var ucustakiSorgu: String?
+    /// X162: yerelde iptal edilen emir → iptal anındaki son istek numarası. O ve
+    /// önceki isteklerin yanıtı iptal edilen emri listeye geri getirmez.
+    private var iptalDamgasi: [String: Int] = [:]
 
     // MARK: - Create Order
     func createOrder(
@@ -107,9 +116,12 @@ final class OrderViewModel: ObservableObject {
         onSuccess: (() -> Void)? = nil
     ) {
 
-        guard !isRefreshing else {
+        let sorgu = "\(targetStatus ?? "-")|\(mode ?? "-")"
+        guard !isRefreshing || forceRefresh || sorgu != ucustakiSorgu else {
             return
         }
+        ucustakiSorgu = sorgu
+        let n = sira.basla("orders")
 
         getOrderError = nil
         isRefreshing = true
@@ -131,8 +143,9 @@ final class OrderViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("orders", n) else { return }
                 self.isRefreshing = false
+                self.ucustakiSorgu = nil
                 if case .failure(let apiErr) = completion {
                     let appError = ErrorMapper.toAppError(apiErr)
                     self.getOrderError = appError.localizedMessage
@@ -140,11 +153,13 @@ final class OrderViewModel: ObservableObject {
                     onSuccess?()
                 }
             } receiveValue: { [weak self] result in
-                guard let self else { return }
+                guard let self, self.sira.yazar("orders", n) else { return }
 
                 var uniqueOrders: [Order] = []
                 var tempSeenIds = Set<String>()
                 for order in result.orders {
+                    // X162: istek çıktıktan SONRA yerelde iptal edilen emir geri gelmez.
+                    if SKYanitSirasi.canliKalir(canliDamga: self.iptalDamgasi[order.id], yanitNo: n) { continue }
                     if !tempSeenIds.contains(order.id) {
                         tempSeenIds.insert(order.id)
                         uniqueOrders.append(order)
@@ -168,6 +183,8 @@ final class OrderViewModel: ObservableObject {
     ) {
         if isRefreshing { return }
         guard canLoadMore, !isLoadingMore else { return }
+        // X162: bu sayfa hangi tazelemenin devamı — arada yeni tazeleme çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("orders")
         getOrderError = nil
         isLoadingMore = true
 
@@ -190,6 +207,7 @@ final class OrderViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                guard self.sira.yazar("orders", nesil) else { return }
                 if case .failure(let apiErr) = completion {
                     let appError = ErrorMapper.toAppError(apiErr)
                     self.getOrderError = appError.localizedMessage
@@ -197,11 +215,12 @@ final class OrderViewModel: ObservableObject {
                     onSuccess?()
                 }
             } receiveValue: { [weak self] result in
-                guard let self else { return }
+                guard let self, self.sira.yazar("orders", nesil) else { return }
 
                 var uniqueNewOrders: [Order] = []
 
                 for order in result.orders {
+                    if SKYanitSirasi.canliKalir(canliDamga: self.iptalDamgasi[order.id], yanitNo: nesil) { continue }
                     if !self.seenIds.contains(order.id) {
                         self.seenIds.insert(order.id)
                         uniqueNewOrders.append(order)
@@ -223,6 +242,7 @@ final class OrderViewModel: ObservableObject {
         let removedOrder = orders[index]
 
         orders.remove(at: index)
+        iptalDamgasi[id] = sira.sonNo("orders")
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -240,7 +260,8 @@ final class OrderViewModel: ObservableObject {
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
-                    self.orders.insert(removedOrder, at: index)
+                    self.iptalDamgasi[id] = nil
+                    self.orders.insert(removedOrder, at: min(index, self.orders.count))
                     let appError = ErrorMapper.toAppError(error)
                     self.cancelOrderError = appError.localizedMessage
                 }
