@@ -914,6 +914,8 @@ struct CryptoView: View {
                 .animation(.easeInOut(duration: 0.3), value: pnl)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
+                .skPnlYasi(an: realTimeVM.unrealizedPnlAn)
 
             Spacer()
 
@@ -989,6 +991,8 @@ struct CryptoView: View {
                         .foregroundStyle(pnlColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                        // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
+                        .skPnlYasi(an: realTimeVM.unrealizedPnlAn, hiza: .trailing)
                 }
             }
             // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)

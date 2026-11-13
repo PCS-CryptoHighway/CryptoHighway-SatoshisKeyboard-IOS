@@ -33,13 +33,12 @@ MUTANTLAR = [
     # ── P ──
     ("M4 eski hâl: openPositions = positions", POZ,
      "            openPositions = positions.map { pos in\n                var p = pos\n                let c = canliPnl[pos.id]\n"
-     "                p.pnlUsd = CanliOncelik.secim(yanit: pos.pnlUsd, canli: c?.pnl, canliAn: c?.an, simdi: simdi)\n"
-     "                return p\n            }",
-     "            openPositions = positions\n            _ = simdi"),
+     "                p.pnlUsd = CanliOncelik.secim(yanit: pos.pnlUsd, canli: c?.pnl, canliAn: c?.an, simdi: simdi)\n",
+     "            openPositions = positions\n            _ = simdi\n            _ = positions.map { pos in\n                var p = pos\n                let c = canliPnl[pos.id]\n"),
     ("M5 WS yolu canlı işaretlemez", POZ, "self?.recalculatePnL(with: prices, canli: true)", "self?.recalculatePnL(with: prices)"),
     ("M6 depo yolu da canlı", POZ, "                self?.recalculatePnL(with: prices)\n", "                self?.recalculatePnL(with: prices, canli: true)\n"),
-    ("M7 canlı an yazılmaz", POZ, "            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970) }\n", ""),
-    ("M8 pnlUpdates canlı an yazmaz", POZ, "            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970)\n", ""),
+    ("M7 canlı an yazılmaz", POZ, "            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970, nil) }\n", ""),
+    ("M8 pnlUpdates canlı an yazmaz", POZ, "            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)\n", ""),
     ("M9 kapanan kayıt atılmaz", POZ, "            canliPnl = canliPnl.filter { newIds.contains($0.key) }\n", ""),
     ("M10 eski hâl: uPnL yanıttan", POZ, "let totalPnl = self.openPositions.reduce(0.0)", "let totalPnl = uniquePositions.reduce(0.0)"),
 ]

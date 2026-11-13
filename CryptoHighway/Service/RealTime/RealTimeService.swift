@@ -129,11 +129,19 @@ private struct SubscribedPayload: Decodable {
     let topics: [String]
 }
 
-// pnlUpdate { type, payload: { positionId, userId, pnl: "3653.02" } }
+// pnlUpdate { type, payload: { positionId, userId, pcs: "12.34"[, asOf: "…Z", rulesVersion: "SK_1"] } }
+// X165 (KARAR 153 · `X165-S-SOZLESME.md` §1): Server alanı `pcs`'tir — `pnl` HİÇ gönderilmedi; eski
+// çözücü `pnl` istediği için her yayın `try?` ile sessizce düşüyordu (satır WS'den hiç yazılmıyordu).
+// `asOf` = fiyatın anı (tik), add-only; CH_13 eski biçiminde yok.
+// KAPI (orkestra 722479e2, X165-i kapsam kararı): bu yol 1.3 dahil hiç çalışmadı; Classic CH_13 satırını yerel
+// kural yolu (`KlasikPnlKurali`) yazar ve ölçülmeden değişmez. Kare yalnız `rulesVersion == "SK_1"` ise yayılır;
+// etiketsiz (CH_13 worker) kare bugünkü gibi satıra yazmaz. CH_13 canlı yolu ayrı madde (X185).
 public struct PnlUpdate: Equatable {
     public let positionId: String
     public let userId: String
     public let pnl: Decimal
+    /// Fiyatın anı (ISO). `nil` = an bilinmiyor → sayı aynen, yaş satırı yok (K3).
+    public var asOf: String? = nil
 }
 private struct PnlUpdateEnvelope: Decodable {
     let type: String  // "pnlUpdate"
@@ -142,9 +150,11 @@ private struct PnlUpdateEnvelope: Decodable {
 private struct PnlUpdatePayload: Decodable {
     let positionId: String
     let userId: String
-    let pnl: String
+    let pcs: String
+    let asOf: String?
+    let rulesVersion: String?
     var pnlDecimal: Decimal {
-        Decimal(string: pnl, locale: Locale(identifier: "en_US_POSIX")) ?? .zero
+        Decimal(string: pcs, locale: Locale(identifier: "en_US_POSIX")) ?? .zero
     }
 }
 
@@ -156,6 +166,8 @@ public struct EquityUpdate: Equatable {
     public let margin: Decimal
     public let unrealizedPnl: Decimal
     public let projected: Decimal
+    /// X165: SK_1 gözcü yayınının fiyat anı (ISO, add-only); CH_13 worker yayınında yok → K3 yaş yok.
+    public var asOf: String? = nil
 }
 
 private struct EquityUpdateEnvelope: Decodable {
@@ -177,6 +189,7 @@ private struct EquityUpdatePayload: Decodable {
     let baseEnergy: String
     let pendingCraftP1x: String
     let projectedP1x: String
+    let asOf: String?
 
     // String -> Decimal dönüştürücü. Domain tarafında alan adları aynı kalıyor
     // (HeaderUPNL, Wallet, ScoreHeading gibi consumer'lar kırılmasın).
@@ -188,7 +201,8 @@ private struct EquityUpdatePayload: Decodable {
             reserved: Decimal(string: reservedP1x, locale: locale) ?? .zero,
             margin: Decimal(string: baseEnergy, locale: locale) ?? .zero,
             unrealizedPnl: Decimal(string: pendingCraftP1x, locale: locale) ?? .zero,
-            projected: Decimal(string: projectedP1x, locale: locale) ?? .zero
+            projected: Decimal(string: projectedP1x, locale: locale) ?? .zero,
+            asOf: asOf
         )
     }
 }
@@ -1421,11 +1435,12 @@ public final class RealTimeService: NSObject {
                 if let env = try? JSONDecoder().decode(
                     PnlUpdateEnvelope.self,
                     from: data
-                ) {
+                ), env.payload.rulesVersion == "SK_1" {
                     let upd = PnlUpdate(
                         positionId: env.payload.positionId,
                         userId: env.payload.userId,
-                        pnl: env.payload.pnlDecimal
+                        pnl: env.payload.pnlDecimal,
+                        asOf: env.payload.asOf
                     )
                     pnlUpdates.send(upd)
                     var map = latestPnlByPosition.value

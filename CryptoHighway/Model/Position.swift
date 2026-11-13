@@ -51,6 +51,10 @@ struct Position: Decodable, Identifiable {
     /// Harvest ile önceden ödenmiş kâr (P1X, Decimal metni; Blok 455-b, additive).
     /// CH_13 canlı tikinde düşülür (Server `payablePnl`). Eski sunucu → nil.
     var settledP1x: String? = nil
+    /// X165 (KARAR 153): `pnlUsd`'nin fiyat anı (ISO, add-only). SK_1 açık satırda tik ≤ 5 sn ise
+    /// Server yazar; CH_13 satırında ve eski sunucuda yok → sayı aynen, yaş satırı yok (K3).
+    /// Canlı `pnlUpdate` (`applyPnL`) yayının `asOf`'unu buraya yazar.
+    var pnlAsOf: String? = nil
 }
 
 /// TP/SL için sunucunun kabul ettiği aralık. Sayılar sunucudan gelir; istemci

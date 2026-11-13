@@ -31,6 +31,8 @@ struct PositionsCard: View {
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
+    /// X165: `pnlUsd`'nin fiyat anı (ISO); `nil` → yaş katmanı yok.
+    var pnlAsOf: String? = nil
     var entryPrice: String = "114300.01"
     var liquidationPrice: String = "118000"
     var isButtonVisible: Bool = true
@@ -251,6 +253,8 @@ struct PositionsCard: View {
                                     )
                             )
                     }
+                    // X165 K3: satırın PnL'i fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
+                    .skPnlYasi(an: PnlYas.an(pnlAsOf))
 
                     HStack(spacing: normalizeWidth(6)) {
                         SKIzKodu("FK24X5TE")

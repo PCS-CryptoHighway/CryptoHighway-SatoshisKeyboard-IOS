@@ -60,7 +60,8 @@ final class PositionsViewModel: ObservableObject {
     private var lastKnownOpenIds: Set<String> = []
     /// X159: pozisyon başına son CANLI PnL (WS fiyatından istemci hesabı ya da WS `pnlUpdates`) ve anı.
     /// `/positions` yanıtı (`PositionsRepository` 30 sn önbellek) bu taze iken PnL'i ezmez (`CanliOncelik.secim`).
-    private var canliPnl: [String: (pnl: String, an: TimeInterval)] = [:]
+    /// X165: `asOf` = yayının fiyat anı (K3 yaşı); WS fiyatından istemci hesabında (CH_13) yok.
+    private var canliPnl: [String: (pnl: String, an: TimeInterval, asOf: String?)] = [:]
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -171,7 +172,7 @@ final class PositionsViewModel: ObservableObject {
             // (fiyat farkı × teminat × kaldıraç) ile eziliyordu. Yön dalı
             // (`resolveDirection`) kuralın içinde, aynen.
             guard let newPnlStr = KlasikPnlKurali.canliPnl(pos, fiyat: currentPrice) else { continue }
-            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970) }
+            if canli { canliPnl[pos.id] = (newPnlStr, Date().timeIntervalSince1970, nil) }
 
             if openPositions[i].pnlUsd != newPnlStr {
                 openPositions[i].pnlUsd = newPnlStr
@@ -185,9 +186,16 @@ final class PositionsViewModel: ObservableObject {
             NotificationCenter.default.post(
                 name: .uPnlUpdated,
                 object: nil,
-                userInfo: ["totalPnl": totalPnl]
+                userInfo: Self.uPnlBilgisi(totalPnl, openPositions)
             )
         }
+    }
+
+    /// `.uPnlUpdated` yükü: toplam + X165 toplamın yaşı (en eski bilinen satır anı; yoksa anahtar yok).
+    private static func uPnlBilgisi(_ totalPnl: Double, _ satirlar: [Position]) -> [String: Any] {
+        var bilgi: [String: Any] = ["totalPnl": totalPnl]
+        if let an = PnlYas.toplamAn(satirlar.map(\.pnlAsOf)) { bilgi["asOfAn"] = an }
+        return bilgi
     }
 
     // MARK: - Public Accessors
@@ -292,7 +300,7 @@ final class PositionsViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .uPnlUpdated,
                         object: nil,
-                        userInfo: ["totalPnl": totalPnl]
+                        userInfo: Self.uPnlBilgisi(totalPnl, self.openPositions)
                     )
                 }
             }
@@ -576,8 +584,17 @@ final class PositionsViewModel: ObservableObject {
         }) {
             var p = openPositions[i]
             p.pnlUsd = pnlString
+            // X165 (K3): yaş yayının fiyat anından; an yoksa (CH_13 eski biçim) yaş iddia edilmez.
+            p.pnlAsOf = update.asOf
             openPositions[i] = p
-            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970)
+            canliPnl[update.positionId] = (pnlString, Date().timeIntervalSince1970, update.asOf)
+            // X165: üst bar uPnL'inin kaynağı da yayındır (SK_1 satırı istemcide hesaplanmaz; 455).
+            let totalPnl = openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
+            NotificationCenter.default.post(
+                name: .uPnlUpdated,
+                object: nil,
+                userInfo: Self.uPnlBilgisi(totalPnl, openPositions)
+            )
         }
     }
 
@@ -607,6 +624,8 @@ final class PositionsViewModel: ObservableObject {
                 var p = pos
                 let c = canliPnl[pos.id]
                 p.pnlUsd = CanliOncelik.secim(yanit: pos.pnlUsd, canli: c?.pnl, canliAn: c?.an, simdi: simdi)
+                // X165: yaş, seçilen değerin yaşıdır (canlı kaldıysa yayının anı, yanıt yazdıysa `pnlAsOf`).
+                p.pnlAsOf = CanliOncelik.secim(yanit: pos.pnlAsOf, canli: c.map { $0.asOf }, canliAn: c?.an, simdi: simdi)
                 return p
             }
             if !removedIds.isEmpty {

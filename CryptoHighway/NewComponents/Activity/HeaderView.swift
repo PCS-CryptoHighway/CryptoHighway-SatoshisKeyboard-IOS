@@ -787,6 +787,8 @@ struct HeaderUPNL: View {
             .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
         )
         .animation(.default, value: realTimeVM.projectedUsd)
+        // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
+        .skPnlYasi(an: realTimeVM.unrealizedPnlAn, hiza: .center)
     }
 }
 

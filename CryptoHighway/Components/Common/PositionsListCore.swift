@@ -42,6 +42,7 @@ struct PositionsListCore: View {
                     sizeUsd: position.sizeUsd,
                     marginUsd: position.marginUsd,
                     pnlUsd: position.pnlUsd,
+                    pnlAsOf: position.pnlAsOf,
                     entryPrice: position.entryPrice,
                     liquidationPrice: position.liquidationPrice ?? "",
                     isButtonVisible: isButtonVisible,
