@@ -25,8 +25,8 @@ ESKI_UCRET = ('ucret: oynandi ? (sayi({k}["ucretP1x"]).map {{ Hucre(metin: SKSan
 MUTANTLAR = [
     ("M1 P11 ücret ham `fee > 0`", K11, 'ucret: oynandi ? para(sayi(k["ucretP1x"]).map { -$0 }, dil) : bos', ESKI_UCRET.format(k="k"), "B1"),
     ("M2 P12 ücret ham `fee > 0`", K12, 'ucret: oynandi ? para(sayi(z["ucretP1x"]).map { -$0 }, dil) : bos', ESKI_UCRET.format(k="z"), "B1"),
-    ("M3 P15 ücret sabit zarar", K15, "pnl(-$0.ucretP1x, dil)",
-     "Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar($0.ucretP1x), dil: dil), rol: .zarar)", "B2"),
+    ("M3 P15 ücret sabit zarar", K15, "$0.ucretP1x > 0 ? pnl(-$0.ucretP1x, dil) : nil",
+     "$0.ucretP1x > 0 ? Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar($0.ucretP1x), dil: dil), rol: .zarar) : nil", "B2"),
     ("M4 P01 AVERAGE AT SL varken hep zarar", KK, 'degerRengi: KB.renk(k.n("al")))', 'degerRengi: k.n("al") == nil ? .rdlSoluk : .rdlZarar)', "B1"),
     ("M5 P08 kalan bakım sabit zarar", K8, 'rol: kayipRolu(p1x(s["kalanBakimP1x"]))', "rol: .zarar", "B2"),
     ("M6 P08 açılış ücreti sabit zarar", K8, 'rol: kayipRolu(p1x(s["acilisUcretiP1x"]))', "rol: .zarar", "B2"),
