@@ -4136,6 +4136,7 @@
 "sk.cekmece.wallet" = "WALLET";
 "sk.cekmece.world.chat" = "WORLD CHAT";
 "sk.cekmece.daily.quests" = "DAILY QUESTS";
+"sk.cekmece.licenses" = "LICENSES";
 /* bölüm */
 "sk.bolum.keyboard.legend" = "KEYBOARD · LEGEND";
 "sk.bolum.keyboard.workshop" = "KEYBOARD · WORKSHOP";
@@ -4959,6 +4960,8 @@
 "settings.row.changePassword" = "Change Password";
 "settings.row.checkUpdates" = "Check for Updates";
 "settings.row.disclaimer" = "Disclaimer";
+"settings.row.openSourceLicenses" = "Open Source Licenses";
+"legal.openSourceLicenses.intro" = "This app includes open-source software. Each component's license and copyright notice are listed below.";
 "settings.row.graphics" = "Graphics & Performance";
 "settings.section.about" = "About";
 "settings.section.account" = "Account & Security";

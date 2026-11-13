@@ -152,6 +152,7 @@ final class MainFlowRouter: ObservableObject {
         case updatePassword
         case privacyPolicy
         case termsOfUse
+        case openSourceLicenses
         // 🔴 TERMINAL ARTIK BİR EKRAN (2026-09-15). Orta sekme Reader
         //    talimatıyla Streak oldu; Terminal sekmeden çıktı ama KAPISI
         //    kapanmadı — `muhur_envanter_guard` ve `yuzey_an_guard`
@@ -648,6 +649,11 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.termsOfUse)
     }
 
+    func pushOpenSourceLicenses(){
+        triggerNavLoading()
+        activePath.append(.openSourceLicenses)
+    }
+
     func pushTerminalCaravan(){
         triggerNavLoading()
         activePath.append(.terminalCaravan)
@@ -1124,6 +1130,7 @@ final class MainFlowRouter: ObservableObject {
             case .updatePassword: UpdatePasswordView()
             case .privacyPolicy: PrivacyPolicySheet()
             case .termsOfUse: TermsOfUseSheet()
+            case .openSourceLicenses: OpenSourceLicensesSheet()
             case .newTerminal: NewTerminalView()
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()

@@ -280,6 +280,10 @@ extension Settings {
                     SettingsSectionRow(title: AppLocale.t("purchase.legal.terms")) {
                         router.pushTermsOfUse()
                     }
+                    SettingsDivider()
+                    SettingsSectionRow(title: AppLocale.t("settings.row.openSourceLicenses")) {
+                        router.pushOpenSourceLicenses()
+                    }
                 }
 
                 SettingsSectionTitle(title: AppLocale.t("settings.section.about"))

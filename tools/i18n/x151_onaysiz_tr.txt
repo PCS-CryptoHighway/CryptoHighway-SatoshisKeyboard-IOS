@@ -1,0 +1,8 @@
+# ONAYSIZ TR — iOS X151 (2026-11-13, orkestra ba8dd763 «ilerle»; Onay 278 adayı; KARAR 81'in iOS-yerli aynası)
+# Açık kaynak lisansları sayfasının başlığı + tek giriş cümlesi. Evi iOS'tur (uygulamanın kendi yasal
+# alanı; Server i18n'de yok). RN eşi aynı söz (`settingsScreen.legal.licenses` · `openSourceLicenses.intro`).
+# Lisans metinleri İngilizce kalır (çevrilmez, hukuki metin) ve bu defterde değildir.
+# Yazan oturum satırı ÇIKARMAZ (KARAR 23 · 81 c): onay = ayrı oturumun okuyup satırı silmesi + nöbetin
+# (acik_kaynak_x151_guard A2) beklenen kümesini aynı commit'te güncellemesi.
+# Onay 278 (DENETIM-TR-ONAY-278.md, başka göz): 2/2 satır onaylı — başlık ONAY; giriş DÜZELT («telif hakkı bildirimi»; EN «… are listed»)
+# birebir uygulandı → ikisi de çıktı. Defter 0 (dosya kalır; acik_kaynak_x151_guard A2 boş küme, değer BEKLENEN'de). Kayıt x151_onayli.txt.

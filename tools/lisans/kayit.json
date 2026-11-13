@@ -1,0 +1,209 @@
+{
+  "_not": "tools/lisans/uret.py üretir; elle düzenlenmez. `--dogrula` nöbeti bununla karşılaştırır.",
+  "izi": {
+    "pbxPaketleri": "b48a597609e0f81b5b050f92de6d9140ac75b96cd5ebafddbf6d69c0250be717",
+    "pbxUrunleri": "8bd9f910ecc6a3fb3ac7c927c54e928c32e861e4342ad77860d3f9bd40bf853d",
+    "sabit": "3d7381f4d76c2bb4a28009216f121f806854ad435dadac1d3aa2f4583f114c25",
+    "uretec": "e910bd52d83c3039cc58abc879840add56ac5a3c098ae4c48159dafa35af0224"
+  },
+  "pinler": [
+    {
+      "kimlik": "abseil-cpp-binary",
+      "surum": "1.2024072200.0"
+    },
+    {
+      "kimlik": "app-check",
+      "surum": "11.3.2"
+    },
+    {
+      "kimlik": "appauth-ios",
+      "surum": "2.1.0"
+    },
+    {
+      "kimlik": "cocoalumberjack",
+      "surum": "3.9.1"
+    },
+    {
+      "kimlik": "firebase-ios-sdk",
+      "surum": "12.19.2"
+    },
+    {
+      "kimlik": "google-ads-on-device-conversion-ios-sdk",
+      "surum": "3.7.0"
+    },
+    {
+      "kimlik": "googleappmeasurement",
+      "surum": "12.19.2"
+    },
+    {
+      "kimlik": "googledatatransport",
+      "surum": "10.1.1"
+    },
+    {
+      "kimlik": "googlesignin-ios",
+      "surum": "9.2.0"
+    },
+    {
+      "kimlik": "googleutilities",
+      "surum": "8.1.3"
+    },
+    {
+      "kimlik": "grpc-binary",
+      "surum": "1.69.1"
+    },
+    {
+      "kimlik": "gtm-session-fetcher",
+      "surum": "3.5.0"
+    },
+    {
+      "kimlik": "gtmappauth",
+      "surum": "5.0.0"
+    },
+    {
+      "kimlik": "interop-ios-for-google-sdks",
+      "surum": "101.0.0"
+    },
+    {
+      "kimlik": "kingfisher",
+      "surum": "8.12.0"
+    },
+    {
+      "kimlik": "leveldb",
+      "surum": "1.22.5"
+    },
+    {
+      "kimlik": "lightweightchartsios",
+      "surum": "4.0.0"
+    },
+    {
+      "kimlik": "lottie-spm",
+      "surum": "4.6.1"
+    },
+    {
+      "kimlik": "nanopb",
+      "surum": "2.30910.1"
+    },
+    {
+      "kimlik": "promises",
+      "surum": "2.4.1"
+    },
+    {
+      "kimlik": "svgkit",
+      "surum": "3.0.0"
+    },
+    {
+      "kimlik": "swift-log",
+      "surum": "1.15.1"
+    }
+  ],
+  "html": {
+    "yol": "CryptoHighway/Resources/Lisanslar/lisanslar.html",
+    "sha256": "a0c56cfb0043a7396b4a8704f7155925c7532d0dcc38d339e911b04ceac29cf7",
+    "bayt": 71791
+  },
+  "sayim": {
+    "gomulu": 2,
+    "spm": 14,
+    "baglanmayan": 8
+  },
+  "spm": [
+    {
+      "kimlik": "app-check",
+      "ad": "app-check",
+      "surum": "11.3.2",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "appauth-ios",
+      "ad": "AppAuth-iOS",
+      "surum": "2.1.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "firebase-ios-sdk",
+      "ad": "firebase-ios-sdk",
+      "surum": "12.19.2",
+      "lisans": "Apache-2.0",
+      "metinSha": "94eef35b3c02883b5c314bacdcb943aaf2949ee2473bb27465193fa911850d64"
+    },
+    {
+      "kimlik": "googledatatransport",
+      "ad": "GoogleDataTransport",
+      "surum": "10.1.1",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "googlesignin-ios",
+      "ad": "GoogleSignIn-iOS",
+      "surum": "9.2.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "googleutilities",
+      "ad": "GoogleUtilities",
+      "surum": "8.1.3",
+      "lisans": "Apache-2.0 / MIT",
+      "metinSha": "ad6d036b9a78f0e1700d68039c06058033fea063172ce2dc68e382a24b4d1928"
+    },
+    {
+      "kimlik": "gtm-session-fetcher",
+      "ad": "gtm-session-fetcher",
+      "surum": "3.5.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "gtmappauth",
+      "ad": "GTMAppAuth",
+      "surum": "5.0.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "interop-ios-for-google-sdks",
+      "ad": "interop-ios-for-google-sdks",
+      "surum": "101.0.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "kimlik": "kingfisher",
+      "ad": "Kingfisher",
+      "surum": "8.12.0",
+      "lisans": "MIT",
+      "metinSha": "50d6d8aa941156dbce15f74a6ef897a621865c99dd4d5ad2a71b8b28e095bb1e"
+    },
+    {
+      "kimlik": "lightweightchartsios",
+      "ad": "LightweightChartsIOS",
+      "surum": "4.0.0",
+      "lisans": "Apache-2.0",
+      "metinSha": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "kimlik": "lottie-spm",
+      "ad": "lottie-spm",
+      "surum": "4.6.1",
+      "lisans": "Apache-2.0",
+      "metinSha": "50e467ccd29abe82bc89cea6be591d817ac8b2c3262f06ed26c1ebb0bec8f0a2"
+    },
+    {
+      "kimlik": "nanopb",
+      "ad": "nanopb",
+      "surum": "2.30910.1",
+      "lisans": "Zlib",
+      "metinSha": "e2f2fc8fe3faa7dcb09dbe995db48c6ec5c1f72705db915101e4a83fed44f66d"
+    },
+    {
+      "kimlik": "promises",
+      "ad": "promises",
+      "surum": "2.4.1",
+      "lisans": "Apache-2.0",
+      "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ]
+}

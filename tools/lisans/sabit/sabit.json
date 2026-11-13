@@ -1,0 +1,34 @@
+{
+  "_not": "X151 açık kaynak lisansları (iOS) — üretecin elle tutulan TEK girdisi. Paket listesi buradan değil, Package.resolved pinlerinden üretilir (varsayılan: her pin dağıtılır sayılır). Burada yalnız (1) çözülüp uygulamaya BAĞLANMAYAN pinler (gerekçesiyle; ölçüm: TestFlight 2.0 (2016) arşivi, X151 ölçümü 2026-11-13), (2) pinin checkout'unda gelmeyen ya da ikiliye gömülü kodun upstream metni, (3) npm/SPM dışından giren bileşenler durur. Metinler upstream'den sürüm etiketinde bayt bayt indirildi (kaynak alanı).",
+  "baglanmayan": {
+    "svgkit": "paket referansı var, ürün CryptoHighway hedefine bağlı değil (project.pbxproj packageProductDependencies)",
+    "cocoalumberjack": "yalnız SVGKit'in bağımlılığı; SVGKit bağlı değil",
+    "swift-log": "yalnız SVGKit/CocoaLumberjack zinciri; bağlı değil",
+    "abseil-cpp-binary": "firebase-ios-sdk'nın Firestore/Analytics ürünlerinin bağımlılığı; bağlı ürünler (Auth, Core, Storage, Messaging) çekmez — arşivde yok",
+    "grpc-binary": "Firestore bağımlılığı; Firestore bağlı değil — arşivde yok",
+    "leveldb": "Firestore bağımlılığı; bağlı değil — arşivde yok",
+    "googleappmeasurement": "Analytics ürünü; bağlı değil — arşivde yok",
+    "google-ads-on-device-conversion-ios-sdk": "Analytics bağımlılığı; bağlı değil — arşivde yok"
+  },
+  "ekMetin": {
+    "firebase-ios-sdk": [{ "dosya": "CoreOnly/NOTICES", "not": "Firebase'in toplu üçüncü taraf bildirimi" }],
+    "lottie-spm": [
+      { "sabit": "metin/epoxy-ios.txt", "baslik": "EpoxyCore 0.11.0 (embedded in Lottie)", "kaynak": "https://github.com/airbnb/epoxy-ios/blob/0.11.0/LICENSE" },
+      { "sabit": "metin/lrucache.txt", "baslik": "LRUCache 1.0.4 (embedded in Lottie)", "kaynak": "https://github.com/nicklockwood/LRUCache/blob/1.0.4/LICENSE.md" },
+      { "sabit": "metin/zipfoundation.txt", "baslik": "ZIPFoundation 0.9.20 (embedded in Lottie)", "kaynak": "https://github.com/weichsel/ZIPFoundation/blob/0.9.20/LICENSE" }
+    ]
+  },
+  "lisansAdi": {
+    "firebase-ios-sdk": "Apache-2.0", "googlesignin-ios": "Apache-2.0", "kingfisher": "MIT", "lightweightchartsios": "Apache-2.0",
+    "lottie-spm": "Apache-2.0", "appauth-ios": "Apache-2.0", "gtmappauth": "Apache-2.0", "gtm-session-fetcher": "Apache-2.0",
+    "app-check": "Apache-2.0", "googleutilities": "Apache-2.0 / MIT", "googledatatransport": "Apache-2.0", "promises": "Apache-2.0",
+    "nanopb": "Zlib", "interop-ios-for-google-sdks": "Apache-2.0"
+  },
+  "standartMetin": {
+    "Apache-2.0": { "metin": "metin/Apache-2.0.txt", "kaynak": "https://www.apache.org/licenses/LICENSE-2.0.txt" }
+  },
+  "gomulu": [
+    { "ad": "Lightweight Charts", "surum": "4.0.0", "lisans": "Apache-2.0", "metin": ["metin/lightweight-charts-NOTICE.txt"], "kaynak": "https://github.com/tradingview/lightweight-charts/tree/v4.0.0", "nerede": "LightweightChartsIOS paketinin gömdüğü lightweight-charts.standalone.production.js (lisans: paketin LICENSE'ı + bu NOTICE)" },
+    { "ad": "Inter", "surum": "", "lisans": "OFL-1.1", "metin": ["metin/inter-LICENSE.txt"], "kaynak": "https://github.com/rsms/inter/blob/master/LICENSE.txt", "nerede": "CryptoHighway/Fonts/inter/Inter_18pt-*.ttf" }
+  ]
+}

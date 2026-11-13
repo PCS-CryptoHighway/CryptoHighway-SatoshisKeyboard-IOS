@@ -610,7 +610,8 @@ fi
 # 2026-11-13 · iOS sk-x160 (orkestra ba8dd763, X160): 571 + sk_terminal_liste_x160_guard (Terminal pozisyon/işlem listesi uçuştaki canlı olayı ezmez — istek çıkışından sonraki açılış/tetik/kapanış `SKCanliListe` ile yanıtın üstüne yeniden uygulanır; rol yasası: listeyi yerelde değiştiren her işlev olayı deftere yazar; probe 10 vaka; mutasyon 21/21) = 572.
 # 2026-11-13 · iOS sk-x162 (orkestra ba8dd763, X162): 570 + x162_yanit_sirasi_guard (uçuştaki ESKİ yanıt son hâl olmaz — `SKYanitSirasi` yalnız en son çıkan istek yazar, `SKYenilemeKapisi` uçuşta gelen sinyali biriktirir; gerçek SKEventServisi sahte ağla 3 senaryo; Arcade · Event · Signal (WS PnL korunur) · LeaderBoard) = 571.
 # 2026-11-13 · orkestra ba8dd763 birleştirme: X160 (572) + X162 x162_yanit_sirasi_guard (1) = 573.
-NOBET_TABANI=573
+# 2026-11-13 · orkestra 722479e2 birleştirme: 573 + X151 acik_kaynak_x151_guard (açık kaynak lisans sayfası: `lisanslar.html` kayıtla ve üreteçle eşit, Classic Settings + SK çekmece girişi, EN+TR söz; mutasyon 16/16) = 574.
+NOBET_TABANI=574
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

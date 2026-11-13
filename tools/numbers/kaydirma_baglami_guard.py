@@ -54,6 +54,7 @@ SABIT_YUZEYLER = {
     "AccountInfo": "ÖLÇÜLMEDİ — probe rotası yok; kare alınana kadar borç olarak durur.",
     "HistoryDetailView": "ÖLÇÜLMEDİ — parametre ister, probe rotası yok.",
     "StanceChamberView": "ÖLÇÜLMEDİ — probe rotası yok.",
+    "OpenSourceLicensesSheet": "Kaydırıcı ÇOCUKTA: `LisansSayfasi` (WKWebView'un kendi scrollView'u; X151 Lisans151KareOlcum `<dil>-kaydir.png` ölçtü, 2026-11-13).",
 }
 
 

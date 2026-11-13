@@ -101,6 +101,8 @@ enum SKYol: String, CaseIterable, Hashable {
     case chooseLanguage
     case privacyPolicy
     case termsOfUse
+    /// X151 — açık kaynak lisansları (yasal alan; Terms/Privacy'nin yanında).
+    case openSourceLicenses
     case updatePassword
     /// h.53 — CH `Onboarding` sayfaları (eşik yayındayken eşikte çıkmaz).
     case onboarding
@@ -237,6 +239,7 @@ enum SKYol: String, CaseIterable, Hashable {
         case .chooseLanguage:       router.pushChooseLanguage()
         case .privacyPolicy:        router.pushPrivacyPolicy()
         case .termsOfUse:           router.pushTermsOfUse()
+        case .openSourceLicenses:   router.pushOpenSourceLicenses()
         case .updatePassword:       router.pushUpdatePassword()
         case .onboarding:           router.pushOnboarding()
 

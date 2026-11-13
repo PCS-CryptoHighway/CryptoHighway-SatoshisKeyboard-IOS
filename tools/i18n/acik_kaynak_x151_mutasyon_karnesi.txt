@@ -1,0 +1,18 @@
+# X151 acik_kaynak_x151 mutasyon karnesi — python3 tools/i18n/acik_kaynak_x151_mutasyon.py (2026-11-13, taban f6cc6510 + çalışma ağacı)
+ÖLDÜ     M1 sayfa baytı elle değişir
+ÖLDÜ     M2 sabit lisans metni değişir
+ÖLDÜ     M3 üreteç değişir (liste bayat)
+ÖLDÜ     M4 onaylı TR giriş baytı sapar
+ÖLDÜ     M5 EN giriş eski dil bilgisine döner
+ÖLDÜ     M6 onaylı satır onaysız deftere döner
+ÖLDÜ     M7 Classic Ayarlar satırı düşer
+ÖLDÜ     M8 çekmece LICENSES satırı düşer
+ÖLDÜ     M9 SKYol yönlendirmesi düşer
+ÖLDÜ     M10 router sayfayı açmaz
+ÖLDÜ     M11 sheet yerel dosyayı yüklemez
+ÖLDÜ     M12 dış bağlantı WebView'de açılır
+ÖLDÜ     M13 sayfaya dış betik girer
+ÖLDÜ     M14 sheet temaya kör zemine döner
+ÖLDÜ     M15 sheet sabit puntoya döner
+ÖLDÜ     M16 sabit yüzey defter satırı düşer
+16/16 öldü

@@ -3970,6 +3970,7 @@
 "sk.cekmece.wallet" = "CÜZDAN";
 "sk.cekmece.world.chat" = "DÜNYA SOHBETİ";
 "sk.cekmece.daily.quests" = "GÜNLÜK GÖREVLER";
+"sk.cekmece.licenses" = "LİSANSLAR";
 /* bölüm */
 "sk.bolum.keyboard.legend" = "KEYBOARD · LEGEND";
 "sk.bolum.keyboard.workshop" = "KEYBOARD · WORKSHOP";
@@ -4793,6 +4794,8 @@
 "settings.row.changePassword" = "Şifreni Değiştir";
 "settings.row.checkUpdates" = "Güncellemeleri Kontrol Et";
 "settings.row.disclaimer" = "Yasal Uyarı";
+"settings.row.openSourceLicenses" = "Açık Kaynak Lisansları";
+"legal.openSourceLicenses.intro" = "Bu uygulama açık kaynak yazılım içerir. Her bileşenin lisansı ve telif hakkı bildirimi aşağıda yer alır.";
 "settings.row.graphics" = "Grafik & Performans";
 "settings.section.about" = "Hakkında";
 "settings.section.account" = "Hesap & Güvenlik";
