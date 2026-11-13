@@ -64,7 +64,8 @@ enum SKPiyasaDurumu: Equatable {
 // MARK: - Seçim çipi
 
 /// Teminat · alım tutarı · dev buy · vesting çipleri. Seçili = vurgu zemini + kenar. `siradaki` (X200, P18): seçili olmayan
-/// çip vurgu kenarı + üst kenarın ortasında rozet (NEXT / SIRADAKİ) taşır — yerleşim değişmez, çipler hizalı kalır.
+/// çip vurgu kenarı + üst kenarın üstünde ortalı rozet (NEXT / SIRADAKİ) taşır — yerleşim değişmez, çipler hizalı kalır;
+/// rozetin yeri çağıranın üst boşluğundadır (P18 çip sırası `padding(.top)`).
 struct SKSecimCipi: View {
     let metin: String
     let secili: Bool
@@ -89,7 +90,9 @@ struct SKSecimCipi: View {
                 .overlay(alignment: .top) {
                     if let siradaki {
                         SKRozet(metin: siradaki, renk: .rdlVurgu, bicim: .dolgu)
-                            .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+                            // Rozet çipin üst kenarına oturur, çoğu çipin DIŞINDA: coin adını örtmez (X200 kare 1–2; alignmentGuide
+                            // overlay'de uygulanmadı, kare 2 ölçüsü → offset).
+                            .offset(y: -normalizeHeight(12))
                     }
                 }
                 .contentShape(kose)

@@ -246,7 +246,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                 }
             }
         }
-        .padding(.top, normalizeHeight(6))
+        .padding(.top, normalizeHeight(16)) // SIRADAKİ rozetinin yeri; sabit (dokununca yerleşim zıplamaz)
     }
 
     // MARK: - Kip kartı
