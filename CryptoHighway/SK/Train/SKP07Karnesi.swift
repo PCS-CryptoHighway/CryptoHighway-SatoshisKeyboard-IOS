@@ -329,7 +329,7 @@ struct SKP07TurDefteri: View {
     private func pariteKarti(_ p: SKP07KarneSunum.Parite) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: p.sembol).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                Text(verbatim: SKDefterSunum.kisaAd(p.sembol)).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                 if let m = p.makas {
                     Text(verbatim: m).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
@@ -360,7 +360,7 @@ struct SKP07TurDefteri: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     if let tg = p.satirlar.first {
                         HStack {
-                            Text(verbatim: p.sembol).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            Text(verbatim: SKDefterSunum.kisaAd(p.sembol)).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             Spacer(minLength: 0)
                             tg.deger.reduce(Text(verbatim: "")) { $0 + Text(verbatim: $1.metin).foregroundColor(Self.renk($1.rol)) }
                                 .rdlYazi(.satirMetni).monospacedDigit().skTekSatir()

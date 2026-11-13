@@ -605,7 +605,7 @@ struct SKP08PozisyonKutusu: View {
 /// kaydırıcı + CLOSE kilitli; funding anı geçti → bekleme satırı.
 // MÜHÜR 2026-11-02 — SKP08PozisyonSatiri: I-P08a pilot kare 1–3, tek çağıran SKKalipTasfiye
 struct SKP08PozisyonSatiri: View {
-    /// `SYM` sabiti (pilot başlığı `BTCUSDT 25x`).
+    /// `SYM` sabiti (ham `BTCUSDT`); ekranda kısa ad `BTC 25x` (X153 · `SKDefterSunum.kisaAd`).
     let sembol: String
     let g: SKTrainTasfiyeGorunurDurumu
     let ucretEtiketi: String
@@ -639,7 +639,7 @@ struct SKP08PozisyonSatiri: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     SKRozet(metin: SKP08Sunum.yon(g.yon), renk: g.yon == .long ? .rdlVeri : .rdlZarar)
-                    Text(verbatim: [sembol, SKP08Sunum.kaldirac(g.kaldirac, dil: dil)].joined(separator: " "))
+                    Text(verbatim: [SKDefterSunum.kisaAd(sembol), SKP08Sunum.kaldirac(g.kaldirac, dil: dil)].joined(separator: " "))
                         .rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
                     Text(verbatim: AppLocale.t("sk.train.p08.izole", value: "ISOLATED"))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()

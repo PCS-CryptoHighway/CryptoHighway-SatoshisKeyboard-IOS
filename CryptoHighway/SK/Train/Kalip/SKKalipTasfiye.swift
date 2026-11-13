@@ -170,7 +170,7 @@ struct SKKalipTasfiye: SKKalipGorunumu {
         let atr = g?.atr.deger ?? eslesen?.atr
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack {
-                Text(verbatim: String(format: AppLocale.t("sk.train.p08.son", value: "%@ · LAST"), k.sembol))
+                Text(verbatim: String(format: AppLocale.t("sk.train.p08.son", value: "%@ · LAST"), SKDefterSunum.kisaAd(k.sembol)))
                     .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
                 Text(verbatim: son.map { SKSayi.fiyat($0, dil: dil, hane: 2) } ?? "—")

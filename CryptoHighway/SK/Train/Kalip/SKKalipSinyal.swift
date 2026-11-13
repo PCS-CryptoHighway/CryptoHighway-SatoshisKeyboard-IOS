@@ -210,7 +210,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 yonRozeti(t.sinyal.yon)
-                Text(verbatim: t.sinyal.sembol)
+                Text(verbatim: SKDefterSunum.kisaAd(t.sinyal.sembol))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
@@ -270,7 +270,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 if let y = yon(tur) { yonRozeti(y) }
-                Text(verbatim: tur.sembol)
+                Text(verbatim: SKDefterSunum.kisaAd(tur.sembol))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()

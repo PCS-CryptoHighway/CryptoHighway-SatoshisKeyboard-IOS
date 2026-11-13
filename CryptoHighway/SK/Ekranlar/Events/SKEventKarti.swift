@@ -47,7 +47,7 @@ struct SKEventKarti: View {
                 }
 
                 Text(verbatim: String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-                                      piyasa.symbol, SKUyanisFiyat.metin(piyasa.line, dil: AppLocale.paraDili),
+                                      SKDefterSunum.kisaAd(piyasa.symbol), SKUyanisFiyat.metin(piyasa.line, dil: AppLocale.paraDili),
                                       cozum.map { SKM3Istemci.utc($0) } ?? "—"))
                     .rdlYazi(.kartBasligi)
                     .monospacedDigit()
@@ -140,7 +140,7 @@ struct SKEventPozisyonlari: View {
                 VStack(spacing: normalizeHeight(6)) {
                     ForEach(pozisyonlar) { p in
                         VStack(alignment: .leading, spacing: normalize(2)) {
-                            Text(verbatim: p.market.map { baslik($0.symbol, $0.line, $0.resolvesAt) } ?? p.marketId)
+                            Text(verbatim: p.market.map { baslik(SKDefterSunum.kisaAd($0.symbol), $0.line, $0.resolvesAt) } ?? p.marketId)
                                 .rdlYazi(.satirMetni)
                                 .monospacedDigit()
                                 .skTekSatir()
@@ -173,9 +173,9 @@ struct SKEventPozisyonlari: View {
         }
     }
 
-    private func baslik(_ sembol: String, _ cizgi: Double, _ cozum: String) -> String {
+    private func baslik(_ ad: String, _ cizgi: Double, _ cozum: String) -> String {
         String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-               sembol, SKUyanisFiyat.metin(cizgi, dil: AppLocale.paraDili), SKM3Istemci.an(cozum).map { SKM3Istemci.utc($0) } ?? "—")
+               ad, SKUyanisFiyat.metin(cizgi, dil: AppLocale.paraDili), SKM3Istemci.an(cozum).map { SKM3Istemci.utc($0) } ?? "—")
     }
 }
 
@@ -191,7 +191,7 @@ struct SKEventCozulenler: View {
                     ForEach(sonuclar) { s in
                         HStack(spacing: normalizeWidth(6)) {
                             Text(verbatim: String(format: AppLocale.t("sk.events.soru", value: "%@ above %@ at %@ UTC?"),
-                                                  s.symbol, SKUyanisFiyat.metin(s.line, dil: AppLocale.paraDili),
+                                                  SKDefterSunum.kisaAd(s.symbol), SKUyanisFiyat.metin(s.line, dil: AppLocale.paraDili),
                                                   SKM3Istemci.an(s.resolvesAt).map { SKM3Istemci.utc($0) } ?? "—"))
                                 .foregroundStyle(Color.rdlSoluk)
                             Spacer(minLength: 0)

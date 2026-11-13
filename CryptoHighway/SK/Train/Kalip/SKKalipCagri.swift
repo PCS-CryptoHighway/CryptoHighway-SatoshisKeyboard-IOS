@@ -338,7 +338,7 @@ struct SKKalipCagri: SKKalipGorunumu {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(8)) {
                     yonRozeti(t)
-                    Text(verbatim: t.sembol)
+                    Text(verbatim: SKDefterSunum.kisaAd(t.sembol))
                         .rdlYazi(.satir)
                         .foregroundStyle(Color.rdlMetin)
                         .skTekSatir()
@@ -426,7 +426,7 @@ struct SKKalipCagri: SKKalipGorunumu {
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 yonRozeti(t)
-                Text(verbatim: t.sembol)
+                Text(verbatim: SKDefterSunum.kisaAd(t.sembol))
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
