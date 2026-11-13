@@ -10,6 +10,9 @@ Kaynaklar (elle liste YOK):
      arşiv ölçümüyle) çıkar. Lisans metni pinin checkout'undaki LICENSE*/COPYING*/NOTICE* dosyaları
      + `ekMetin` (Firebase NOTICES, Lottie'nin ikiliye gömdüğü EpoxyCore/LRUCache/ZIPFoundation).
   2. `sabit.json › gomulu`: SPM dışından giren kod/font (LWC NOTICE, Inter OFL).
+  3. `sabit.json › uzak` (X205): uygulamaya GÖMÜLMEYEN, çalışma anında sabit commit'le yüklenen içerik (coin
+     ikonları). Sayfaya girmez (dağıtılmıyor); kayda iz için girer. Nöbet: `adres` satırı `nerede` dosyasında
+     birebir geçer — kod commit'i değişip kayıt değişmezse (ya da tersi) 🔴.
 Package.resolved git'te İZLENİR (X179): gemideki pinler budur. Varsayılan yalnız bu ağacın izlenen dosyası
 (başka ağaca geri düşüş yok; `--resolved` elle verilir). Nöbet Xcode koşmaz: project.pbxproj'un paket
 referansları + ürün bağları, Package.resolved pinleri, sabit metinler ve bu betik kayıttaki izden saparsa,
@@ -505,8 +508,9 @@ def uret():
         "izi": girdi_izi(),
         "pinler": [{"kimlik": p["kimlik"], "surum": p["surum"]} for p in pins],
         "html": {"yol": HTML_YOLU, "sha256": sha(sayfa), "bayt": len(sayfa.encode("utf-8"))},
-        "sayim": {"gomulu": len(gomulu), "spm": len(spm), "baglanmayan": len(s["baglanmayan"])},
+        "sayim": {"gomulu": len(gomulu), "spm": len(spm), "baglanmayan": len(s["baglanmayan"]), "uzak": len(s.get("uzak", []))},
         "spm": [{"kimlik": b["kimlik"], "ad": b["ad"], "surum": b["surum"], "lisans": b["lisans"], "metinSha": b["metinSha"]} for b in spm],
+        "uzak": [{k: u[k] for k in ("ad", "surum", "lisans", "commit", "kaynak", "adres", "nerede")} for u in s.get("uzak", [])],
     }
     with open(os.path.join(KOK, KAYIT_YOLU), "w", encoding="utf-8") as f:
         f.write(json.dumps(kayit, ensure_ascii=False, indent=2) + "\n")
@@ -534,6 +538,14 @@ def dogrula():
         if f'<span class="ad">{kac(b["ad"])}</span>' not in metin:
             kirmizi += 1
             satir.append(f"{b['ad']}: kayıtta var, HTML'de yok")
+    for u in kayit.get("uzak", []):
+        yer = os.path.join(KOK, u["nerede"])
+        if not os.path.exists(yer):
+            kirmizi += 1
+            satir.append(f"uzak {u['ad']}: `{u['nerede']}` yok")
+        elif f'"{u["adres"]}' not in oku(yer):
+            kirmizi += 1
+            satir.append(f"uzak {u['ad']}: kayıttaki adres `{u['nerede']}`de geçmiyor (commit kodda değişti, kayıt değişmedi?)")
     ry = os.path.join(KOK, RESOLVED_GORELI)
     izl = izleme_bulgulari()
     kirmizi += len(izl)
@@ -551,7 +563,7 @@ def dogrula():
             yeni = {p["kimlik"]: p["surum"] for p in simdiki}
             fark = sorted(k for k in set(eski) | set(yeni) if eski.get(k) != yeni.get(k))
             satir.append(f"Package.resolved pinleri kayıttan farklı ({', '.join(f'{k} {eski.get(k)}→{yeni.get(k)}' for k in fark)}) — pin değişti → sürüm yükseltme dilimi: üreteci koş + TF notu")
-    ozet = f"{kayit['sayim']['gomulu']} gömülü · {kayit['sayim']['spm']} SPM (bağlanmayan {kayit['sayim']['baglanmayan']})"
+    ozet = f"{kayit['sayim']['gomulu']} gömülü · {kayit['sayim']['spm']} SPM (bağlanmayan {kayit['sayim']['baglanmayan']}) · uzak {kayit['sayim'].get('uzak', 0)}"
     if kirmizi:
         return 1, satir + [ozet]
     if olculemedi:

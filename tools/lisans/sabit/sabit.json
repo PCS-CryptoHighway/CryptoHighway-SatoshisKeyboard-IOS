@@ -30,5 +30,8 @@
   "gomulu": [
     { "ad": "Lightweight Charts", "surum": "4.0.0", "lisans": "Apache-2.0", "metin": ["metin/lightweight-charts-NOTICE.txt"], "kaynak": "https://github.com/tradingview/lightweight-charts/tree/v4.0.0", "nerede": "LightweightChartsIOS paketinin gömdüğü lightweight-charts.standalone.production.js (lisans: paketin LICENSE'ı + bu NOTICE)" },
     { "ad": "Inter", "surum": "", "lisans": "OFL-1.1", "metin": ["metin/inter-LICENSE.txt"], "kaynak": "https://github.com/rsms/inter/blob/master/LICENSE.txt", "nerede": "CryptoHighway/Fonts/inter/Inter_18pt-*.ttf" }
+  ],
+  "uzak": [
+    {"ad": "cryptocurrency-icons", "surum": "0.18.1", "lisans": "CC0-1.0", "commit": "1a63530be6e374711a8554f31b17e4cb92c25fa5", "kaynak": "https://github.com/spothq/cryptocurrency-icons/tree/1a63530be6e374711a8554f31b17e4cb92c25fa5", "adres": "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@1a63530be6e374711a8554f31b17e4cb92c25fa5/32/color", "nerede": "CryptoHighway/Service/CoinIcon/CoinIconService.swift", "not": "X205 · uygulamaya gömülmez; coin ikonları (32 px renkli PNG) çalışma anında jsDelivr'den sabit commit'le yüklenir (Orders/Positions/Trades kartları, ProCoinCard, LongShortSheet, CryptoTickerRow). CC0 atıf istemez; satır iz içindir. Lisans upstream'den okundu (GitHub API, X202 2026-11-13). Commit = upstream master 2026-11-13 (son commit 2022-08-22, 0.18.1); @master ile bayt bayt aynı (btc/eth/sol ölçüldü)."}
   ]
 }

@@ -624,7 +624,8 @@ fi
 # 2026-11-13 · iOS sk-x213-i (orkestra 206fb836, X213 · DERSLER KARAR 157 b, Onay 281): x189_ust_bar_guard'a E ETİKET (gizli başlık toplam hücresi «EQUITY» `header.coin.equity` EN = TR, değer `projectedUsd` aynen, renk nötr; «uPNL» yalnız gerçekleşmemiş PnL gösteren dosyada) + K KAYNAK (X214: açık pozisyon sayısı ekrandan bağımsız — Server varsayılan `activeMissions` aboneliği + `positionsReady`/`positionsDirty` → iOS `refreshPositions(targetStatus: "OPEN")`; hedefsiz ölü çağrılar ⓘ satırında); mutasyon 23/23; `tr_etiket_kopyasi_guard` ISTISNA `header.coin.equity` (Onay 281) — nöbet sayısı değişmez = 579.
 # 2026-11-13 · orkestra 206fb836 birleştirme: X185-i + X213-i yorum satırları; sayı 580 değişmez.
 # 2026-11-13 · iOS sk-x217-kucukler (orkestra 196adbbb, X217): 580 + x217_hedefsiz_cagri_guard (hedefsiz `refreshPositions`/`loadMorePositions` çağrısı yok — `guard let status = targetStatus` ile hiçbir şey yüklemez; çok satırlı çağrı parantez eşlenerek, yorum/dize hariç; hasat → `.gameActionPerformed` → OPEN + CLOSED zorla yolu durur; Activity ölü `.task` yuvası kalktı → k4 TASK_YUVASI 22, ilk_dokunus Y2; mutasyon 15/15) = 581.
-NOBET_TABANI=581
+# 2026-11-13 · iOS sk-x217-kucukler (orkestra 196adbbb, X205): 581 + x205_ikon_pin_guard (uzak CDN/ham GitHub adresi 40 haneli commit'e bağlı — `@master`/`@main`/`@latest`/etiket/sürümsüz 🔴, yorum hariç; CoinIconService adresi = `kayit.json › uzak` satırı (CC0-1.0, commit + kaynak aynı); üreteç `sabit.json › uzak`'ı kayda taşır, `--dogrula` adresi kodda arar, HTML bayt aynı; mutasyon 16/16) = 582.
+NOBET_TABANI=582
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

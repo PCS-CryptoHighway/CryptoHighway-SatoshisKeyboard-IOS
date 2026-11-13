@@ -3,8 +3,8 @@
   "izi": {
     "pbxPaketleri": "b48a597609e0f81b5b050f92de6d9140ac75b96cd5ebafddbf6d69c0250be717",
     "pbxUrunleri": "8bd9f910ecc6a3fb3ac7c927c54e928c32e861e4342ad77860d3f9bd40bf853d",
-    "sabit": "3d7381f4d76c2bb4a28009216f121f806854ad435dadac1d3aa2f4583f114c25",
-    "uretec": "d2d96f63dbec71320a192cff1a46427611ac9754f9ca19c8606772b088ca9bab"
+    "sabit": "b98a40acac3ebc6c0ddc305f8c632dbdb274b5110e4b30f2e8996416185ba558",
+    "uretec": "9278faa844c439e34d11850b0324d7f87b0e6d990986a3ec6c24b874050db65c"
   },
   "pinler": [
     {
@@ -104,7 +104,8 @@
   "sayim": {
     "gomulu": 2,
     "spm": 14,
-    "baglanmayan": 8
+    "baglanmayan": 8,
+    "uzak": 1
   },
   "spm": [
     {
@@ -204,6 +205,17 @@
       "surum": "2.4.1",
       "lisans": "Apache-2.0",
       "metinSha": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "uzak": [
+    {
+      "ad": "cryptocurrency-icons",
+      "surum": "0.18.1",
+      "lisans": "CC0-1.0",
+      "commit": "1a63530be6e374711a8554f31b17e4cb92c25fa5",
+      "kaynak": "https://github.com/spothq/cryptocurrency-icons/tree/1a63530be6e374711a8554f31b17e4cb92c25fa5",
+      "adres": "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@1a63530be6e374711a8554f31b17e4cb92c25fa5/32/color",
+      "nerede": "CryptoHighway/Service/CoinIcon/CoinIconService.swift"
     }
   ]
 }
