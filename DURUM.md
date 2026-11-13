@@ -1,3 +1,13 @@
+## 2026-11-13 · iOS X153 — ham sembol ekranda yok: her yerde kısa coin adı · dal `sk-x153` (sk f6cc6510) · orkestra ba8dd763 · **push yok**
+
+- **Sorun:** X133-b başlığı kısa ada bağladı; başlık olmayan hücreler sunucunun ham sembolünü (`BTCUSDT`) basıyordu.
+- **Onarım (tek kaynak `SKDefterSunum.kisaAd`):** P02 `SKKalipSinyal` teklif şeridi + tur satırı · P03 `SKKalipCagri` iki hücre · tpSlTur iki hücre · P08 `SKKalipTasfiye` «%@ · LAST» + `SKP08PozisyonSatiri` başlığı (`BTC 25x`) · P07 karnesi iki satır · **Events** soru cümlesi üç yerde (kart · son kapanış · çözülenler; tarama satır grep'inin kaçırdığı ikisini nöbet buldu). Yeni TR yok.
+- **Rol taraması (bütün `SK/`):** Terminal (`SKPazarListesi.semboller` = BTC…, `SKTerminalDurumu.sembol`) ve Coin (`coinSymbol`) kısa adla doğar; P05/P06/P10/P14/P18 zaten kısaltıyordu (`temizle` · `tabanSembol` · `kisa`). 578'in dosyalarına (`SKTrainGrafigi` · `SKFiyatGrafigi`) dokunulmadı; oralarda ekran yolu yok (anahtar/görev kimliği).
+- **Nöbet:** `sk_ham_sembol_x153_guard` — K1 her ekran yolunun (`Text(` · `String(format:` · `AppLocale.t(` · `SKCoinMetin.t(` · erişilebilirlik · `metin:` çağrı etiketi) parantez kapsamında sembol değeri kısaltıcıdan geçer ya da gerekçeli 19 kısa kaynaktan biridir (bayat istisna kırmızı); D1 `kisaAd` swiftc 6 vektör; V1 337 dosya · 4055 yol · 47 sembollü · 23 kısaltılmış. Mutasyon **18/18**. `NOBET_TABANI` 566 → 567.
+- **Kanıt:** **TEST BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server` **✅ 567 NÖBET, KIRMIZI YOK** · ad taraması 0.
+- **Kare (SK-547-A klonu SK-x153, hesap A, API 3564):** `X153-kare/062042-en-events.png` 11 soru «BTC above $71,500.00 at 00:00 UTC?» · `062107-tr-events.png` «BTC, 00:00 UTC'de $71.500,00 üstünde mi?»; ekranda `USDT` geçen metin **0** (iki dil).
+- **Ölçülemedi:** Train hücrelerinin simde karesi — hepsi açık sefer ister, hesap A'da yok (orkestra 11-13: test hesabında sefer açılmaz). Kapsam dışı gözlem: Events SOL çizgisi üç haneli («$82,000» TR · «$82.000» EN) binlik gibi okunuyor; sunucu ders metninde «live BTCUSDT trades» sözü (onaylı metin, nöbet dışı).
+
 ## 2026-11-13 · iOS 571b — kapılı görev tutamacı iptalle birlikte sıfırlanır (Arena kuyruk yoklaması) · dal `sk-571b-tutamac` (sk eeedea9d) · orkestra ba8dd763 · **push yok, iniş orkestranın**
 
 - **Sorun (gerçek kodla ölçüldü):** `SKArenaViewModel.kapat` `kuyrukIsi?.cancel()` yapıyor, `kuyrukIsi = nil` yazmıyordu. `kuyruguKur` döngüyü `guard kuyrukIsi == nil` kapısıyla kurar → ekrandan çıkıp dönen, hâlâ sırada olan oyuncunun kuyruk yoklaması bir daha başlamıyordu (eşleşme yalnız WS karesiyle görülürdü). Probe taban ağaçta: kapat → yeniden aç → okuma **13 → 13** (hiç okumadı).
