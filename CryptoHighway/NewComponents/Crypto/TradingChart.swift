@@ -298,6 +298,8 @@ struct TradingChart: UIViewRepresentable {
         /// X102: eksenin şu an gizlediği (çizilen) ve istenen yuvarlak-sayı kuralı.
         var cizilenGizle: SKEksenJS.Gizle = .bos
         var eksenGizle: SKEksenJS.Gizle = .bos
+        /// X208: biçimleyiciye merkez olarak yazılan canlı fiyat (son değer etiketi); `nil` = henüz ölçülmedi.
+        var yazilanCanli: Double?
         /// Kurulumda ölçülen hane; yüklemede eksen bununla kurulur.
         var bekleyenHane: Int = 2
         var cizimHatasi: (() -> Void)?
@@ -356,9 +358,11 @@ struct TradingChart: UIViewRepresentable {
         func fiyatCizgileriniUygula(_ istenen: [SKFiyatCizgisi]) {
             guard let series = anaSeri, isLoaded else { bekleyenCizgiler = istenen; return }
             let istenenKimlikler = Set(istenen.map(\.id))
+            var degisti = false
             for (id, c) in cizgiler where !istenenKimlikler.contains(id) {
                 series.removePriceLine(line: c.cizgi)
                 cizgiler[id] = nil
+                degisti = true
             }
             for spec in istenen {
                 if let mevcut = cizgiler[spec.id] {
@@ -368,9 +372,11 @@ struct TradingChart: UIViewRepresentable {
                 } else {
                     cizgiler[spec.id] = (series.createPriceLine(options: spec.secenekler), spec)
                 }
+                degisti = true
             }
             // X102: ölçek bir sonraki turda oturur; eksen gizlemesi o zaman ölçülür.
-            DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
+            // X208: yalnız çizgi değişince — canlı merkez her grafikte var, her güncellemede iki köprü turu olmasın.
+            if degisti { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }
             olcegiKapsa(istenen.map(\.fiyat))
         }
 
@@ -457,9 +463,12 @@ struct TradingChart: UIViewRepresentable {
 
         /// X102: etiketli fiyat çizgilerinin fiyatları + etiket yüksekliğinin fiyat oranı (ilk çizginin ölçekteki konumundan,
         /// iki köprü çağrısı). Çizgi değişince ve veri yeniden yazılınca; canlı tikte değil (120 Hz kapısı).
+        /// X208: LWC'nin son değer etiketi (canlı fiyat, `lastValueVisible`) de merkezdir — çizgisiz grafikte de ölçülür.
         func eksenGizlemeyiOlc() {
-            let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat)
-            guard let seri = anaSeri, let c = merkezler.min() else { eksenGizleYaz(.bos); return }
+            let canli = yaziliSonMum?.close
+            let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat) + (canli.map { [$0] } ?? [])
+            guard let seri = anaSeri, let c = merkezler.min() else { yazilanCanli = nil; eksenGizleYaz(.bos); return }
+            yazilanCanli = canli
             seri.priceToCoordinate(price: c) { [weak self] y in
                 guard let self, let y else { return }
                 seri.coordinateToPrice(coordinate: y - SKEksenJS.etiketPayi) { [weak self] p2 in
@@ -494,7 +503,8 @@ struct TradingChart: UIViewRepresentable {
             // chart anlık görsel olarak yenilenir.
             chartRef?.timeScale().fitContent()
             olcegiBildir()
-            if !cizgiler.isEmpty { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }
+            // X208: canlı fiyat (son değer etiketi) merkez — çizgisiz grafikte de ölçülür.
+            DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
         }
 
         func updateLast(candle: Candle) {
@@ -505,6 +515,13 @@ struct TradingChart: UIViewRepresentable {
             mumSerisi?.update(bar: Self.mumVerisi(candle))
             cizgiSerisi?.update(bar: LineData(time: .utc(timestamp: candle.openTime + tzOffset), value: candle.close))
             yaziliSonMum = candle
+            // X208: canlı fiyat merkezi yalnız gizlenen yuvarlak sayı kümesi değişince (ya da yeni fiyat yuvarlakken)
+            // yeniden ölçülüp yazılır — her tikte köprü yok.
+            if eksenGizle.oran > 0,
+               SKEksenJS.canliYenidenYazilir(yazili: yazilanCanli, yeni: candle.close, oran: eksenGizle.oran) {
+                yazilanCanli = candle.close
+                DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
+            }
             if let hacim, let hacimSerisi {
                 hacimSerisi.update(bar: HistogramData(time: .utc(timestamp: candle.openTime + tzOffset),
                                                       value: candle.volume,
@@ -641,6 +658,43 @@ enum SKEksenJS {
 
     /// Etiket yüksekliği (pt): fiyat çizgisi etiketi + eksen sayısının yarısı; bu kadar yakın yuvarlak sayı gizlenir.
     static let etiketPayi: Double = 18
+
+    /// X208: biçimleyicinin yuvarlak sayı sınaması (`Number(p.toPrecision(4))===p`) Swift'te; ≤ 4 anlamlı basamak.
+    static func yuvarlakMi(_ p: Double) -> Bool {
+        guard p.isFinite else { return false }
+        return Double(String(format: "%.3e", p)) == p
+    }
+
+    /// X208: `merkez` (canlı fiyat) için biçimleyicinin GİZLEDİĞİ yuvarlak sayılar (`p ≠ merkez`, `|p − merkez| < merkez·oran`),
+    /// küçükten büyüğe. Kümede yer alacak değerler ondalık sabitin ayrıştırılmış hâli (n / 10^k) — LWC'nin yuvarlak tik değeriyle
+    /// aynı `Double`. `nil`: sayılamaz (oran / merkez geçersiz ya da aday çok) → çağıran her değişimde yazar.
+    static func gizliYuvarlaklar(merkez L: Double, oran r: Double) -> [Double]? {
+        guard L > 0, L.isFinite, r > 0, r.isFinite, r < 1 else { return nil }
+        let alt = L * (1 - r), ust = L * (1 + r)
+        let us = floor(log10(alt)) - 3
+        let adim = pow(10, us)
+        let n0 = ceil(alt / adim), n1 = floor(ust / adim)
+        guard n1 >= n0, n1 - n0 <= 4000 else { return n1 < n0 ? [] : nil }
+        var sonuc: [Double] = []
+        var n = n0
+        while n <= n1 {
+            let p = us >= 0 ? n * adim : n / pow(10, -us)
+            if p != L, abs(p - L) < L * r, yuvarlakMi(p) { sonuc.append(p) }
+            n += 1
+        }
+        return sonuc
+    }
+
+    /// X208: canlı fiyat merkezi biçimleyiciye yeniden yazılır mı? Yalnız gizlenen yuvarlak sayı kümesi değişince — her tikte
+    /// değil. Canlı etiket asla boş kalmaz: yeni fiyat yuvarlak ve eski merkezin bandındaysa eski kümede VAR, yeni kümede
+    /// (kendisi hariç) YOK → küme değişti → yazılır (nöbet X208 vektörü 68203,17 → 68200,00).
+    static func canliYenidenYazilir(yazili: Double?, yeni: Double, oran: Double) -> Bool {
+        guard let y = yazili else { return true }
+        if y == yeni { return false }
+        guard let a = gizliYuvarlaklar(merkez: y, oran: oran),
+              let b = gizliYuvarlaklar(merkez: yeni, oran: oran) else { return true }
+        return a != b
+    }
 
     /// Ölçülen oran yukarı yuvarlanır (4 anlamlı basamak): ölçek titreşiminde biçimleyici yeniden yazılmaz.
     static func gizle(merkezler: [Double], c: Double, p2: Double) -> Gizle {

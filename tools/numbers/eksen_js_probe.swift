@@ -21,6 +21,23 @@ cikti["bicim"] = Dictionary(uniqueKeysWithValues: diller.map { ad, dil in (ad, (
 cikti["gizleBos"] = SKEksenJS.bicimleyici(hane: 2, dil: .en, gizle: .bos) == SKEksenJS.bicimleyici(hane: 2, dil: .en)
 cikti["gizle"] = SKEksenJS.bicimleyici(hane: 2, dil: .en, gizle: SKEksenJS.gizle(merkezler: [76338.23, 75358.35, 74800], c: 75358.35, p2: 75600))
 cikti["gizleOran"] = SKEksenJS.gizle(merkezler: [1], c: 100, p2: 101.23456).oran
+// X208: canlı fiyat (LWC son değer etiketi) merkezi — gizlenen yuvarlak sayılar Swift'te sayılır, JS'le nöbette karşılaştırılır.
+let canliVakalar: [(Double, Double)] = [(68200.0, 0.0012), (68203.17, 0.0012), (3000.5, 0.002), (150.37, 0.003),
+                                        (0.5432, 0.004), (9999.5, 0.0015), (100.04, 0.002), (1.0, 0.01)]
+cikti["canli"] = canliVakalar.map { L, r -> [String: Any] in
+    ["L": L, "r": r, "js": SKEksenJS.bicimleyici(hane: SKEksenJS.hane(sonKapanis: L), dil: .en, gizle: SKEksenJS.Gizle(merkezler: [L], oran: r)),
+     "gizli": SKEksenJS.gizliYuvarlaklar(merkez: L, oran: r) ?? [-1]]
+}
+cikti["canliYaz"] = [
+    SKEksenJS.canliYenidenYazilir(yazili: nil, yeni: 68203.17, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68203.17, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68203.55, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68210.00, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68291.31, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68203.55, oran: .nan),
+    SKEksenJS.canliYenidenYazilir(yazili: 68203.17, yeni: 68200.00, oran: 0.0012),
+    SKEksenJS.canliYenidenYazilir(yazili: 150.31, yeni: 150.3, oran: 0.003),
+]
 cikti["yerel"] = Dictionary(uniqueKeysWithValues: diller.map { ($0.0, SKEksenJS.yerel($0.1)) })
 cikti["adim"] = (0...8).map { SKEksenJS.enKucukAdim(hane: $0) }
 cikti["haneBos"] = SKEksenJS.hane(sonKapanis: nil)

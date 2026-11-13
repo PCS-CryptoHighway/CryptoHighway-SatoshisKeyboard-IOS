@@ -287,6 +287,68 @@ def gizle_denetimi(olcum: dict) -> list[str]:
     return sapma
 
 
+def canli_denetimi(olcum: dict) -> list[str]:
+    """X208: LWC'nin son değer etiketi (canlı fiyat) de gizleme merkezidir. Swift'in saydığı gizli yuvarlak sayılar
+    (`gizliYuvarlaklar`) jsc'de biçimleyicinin boş yazdıklarıyla BİREBİR (aday ızgarası Swift'ten bağımsız, ondalık
+    sabitten, 10 kat ince); canlı etiketin kendisi (yuvarlak olsa da) asla boş değil; yeniden yazma kapısı vektörleri."""
+    sapma: list[str] = []
+    vakalar = olcum.get("canli") or []
+    if len(vakalar) < 8:
+        return [f"N6 JS X208 canlı vaka vakum: {len(vakalar)} < 8"]
+    js = ["var V=[];"]
+    for v in vakalar:
+        L, r = v["L"], v["r"]
+        alt, ust = L * (1 - r), L * (1 + r)
+        us = math.floor(math.log10(alt)) - 4  # Swift'ten bir basamak ince
+        n0, n1 = math.ceil(alt / 10 ** us) - 2, math.floor(ust / 10 ** us) + 2
+        js.append("(function(){var f=" + v["js"] + ",g=[];for(var n=" + str(n0) + ";n<=" + str(n1) + ";n++){var p=Number(n+'e" + str(us) + "');"
+                  "if(f(p)==='')g.push(p);}V.push({g:g,l:f(" + repr(L) + ")});})();")
+    js.append("print(JSON.stringify(V));")
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write("".join(js))
+        yol = f.name
+    try:
+        r = subprocess.run([str(JSC), yol], capture_output=True, text=True)
+    finally:
+        os.unlink(yol)
+    try:
+        cikan = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        return [f"N6 JS X208 jsc koşmadı: {(r.stderr or r.stdout).strip()[-160:]}"]
+    bos_olmayan = 0
+    for v, c in zip(vakalar, cikan):
+        if [float(x) for x in v["gizli"]] != [float(x) for x in c["g"]]:
+            sapma.append(f"N6 JS X208 canlı {v['L']} @ {v['r']}: Swift gizli {v['gizli']} ≠ jsc {c['g']}")
+        if not c["l"]:
+            sapma.append(f"N6 JS X208 canlı etiketin kendisi boş: {v['L']}")
+        bos_olmayan += bool(c["g"])
+    if bos_olmayan < 6:
+        sapma.append(f"N6 JS X208 vakum: yalnız {bos_olmayan} vakada gizlenen sayı var")
+    if olcum.get("canliYaz") != [True, False, False, True, True, True, True, True]:
+        sapma.append(f"N6 JS X208 yeniden yazma kapısı: {olcum.get('canliYaz')} ≠ [nil→yaz, aynı→yazma, küme aynı→yazma, yuvarlak→yaz, küme değişti→yaz, oran bozuk→yaz, yuvarlak canlı→yaz ×2]")
+    return sapma
+
+
+def canli_bag_denetimi() -> list[str]:
+    """X208 BAĞ: canlı fiyat merkez listesinde; çizgisiz grafikte de ölçülür; canlı tikte yalnız kapı açılınca."""
+    sapma: list[str] = []
+    t = yorumsuz(TC.read_text(encoding="utf-8"))
+    m = re.search(r"func eksenGizlemeyiOlc\(\) \{(.*?)\n        \}", t, re.S)
+    if not m or "yaziliSonMum?.close" not in m.group(1) or "+ (canli.map" not in m.group(1):
+        sapma.append("N6 BAĞ X208: `eksenGizlemeyiOlc` canlı fiyatı (son değer etiketi) merkez almıyor")
+    m = re.search(r"func setData\(candles: \[Candle\]\) \{(.*?)\n        \}", t, re.S)
+    if not m or not re.search(r"\n\s*DispatchQueue\.main\.async \{ \[weak self\] in self\?\.eksenGizlemeyiOlc\(\) \}", m.group(1)) \
+            or "cizgiler.isEmpty" in m.group(1):
+        sapma.append("N6 BAĞ X208: `setData` gizlemeyi koşulsuz ölçmüyor (çizgisiz grafik)")
+    m = re.search(r"func updateLast\(candle: Candle\) \{(.*?)\n        \}", t, re.S)
+    if not m or "SKEksenJS.canliYenidenYazilir(yazili: yazilanCanli, yeni: candle.close, oran: eksenGizle.oran)" not in m.group(1):
+        sapma.append("N6 BAĞ X208: `updateLast` canlı merkezi kapıdan geçirmiyor")
+    m = re.search(r"func fiyatCizgileriniUygula\(.*?\{(.*?)\n        \}", t, re.S)
+    if not m or "if degisti { DispatchQueue.main.async" not in m.group(1):
+        sapma.append("N6 BAĞ X208: çizgi ölçümü her güncellemede (iki köprü turu × tik)")
+    return sapma
+
+
 def main() -> int:
     if not VEKTOR.is_file():
         print(f"🔴 ÖLÇÜLEMEDİ: vektör aynası yok ({VEKTOR.relative_to(KOK)})")
@@ -324,6 +386,8 @@ def main() -> int:
         return 2
     sapma = karsilastir(tablo, olcum, js, supurme)
     sapma += gizle_denetimi(olcum)
+    sapma += canli_denetimi(olcum)
+    sapma += canli_bag_denetimi()
     bag, cagri = bag_denetimi()
     sapma += bag
     if sapma:
