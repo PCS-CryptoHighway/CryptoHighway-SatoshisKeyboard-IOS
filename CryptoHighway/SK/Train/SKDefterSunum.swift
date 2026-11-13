@@ -235,7 +235,8 @@ enum SKDefterSunum {
         let ders = g.sonuc?["ders"]?.metinDegeri
         if ders == "P05", let mode = g.sonuc?["mode"]?.metinDegeri {
             if mode == "enter", g.durum == .kapandi, let net = g.netP1x {
-                return (net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)
+                // X198: GREEN/RED basılan net'in yönünden (sente sıfır «$0.00» GREEN — pilot `net >= 0`; ham −1 P1X RED değil).
+                return (SKSanalDolar.yon(SKTrainPara.dolar(net)) >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)
                                  : rozet(soz.t("sk.train.p05.kirmizi", "RED"), .zarar), nil)
             }
             if mode == "pass", g.durum == .kapandi {

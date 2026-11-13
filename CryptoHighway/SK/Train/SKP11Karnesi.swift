@@ -137,9 +137,8 @@ enum SKP11KarneSunum {
             brut: oynandi ? para(sayi(k["brutP1x"]), dil) : bos,
             ucretEtiketi: String(format: soz.t("sk.train.etiket.ucret", "FEE · %@"),
                                  ucretOrani.map { SKSayi.bps($0 * 10_000, dil: dil) } ?? "—"),
-            ucret: oynandi ? (sayi(k["ucretP1x"]).map {
-                Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: $0 > 0 ? .zarar : .metin)
-            } ?? bos) : bos,
+            // X198 · ücret −$ değeri: renk BASILAN değerden (`para` → `yonRolu`; sente sıfır «$0.00» soluk, ham `> 0` değil).
+            ucret: oynandi ? para(sayi(k["ucretP1x"]).map { -$0 }, dil) : bos,
             net: oynandi ? para(sayi(k["netP1x"]), dil) : bos,
             ort1m: ortalama(sayi(k["ort1m"]), sayi(k["n1m"]), dil),
             ort15m: ortalama(sayi(k["ort15m"]), sayi(k["n15m"]), dil))

@@ -82,7 +82,8 @@ MUTANTLAR = [
     ("M14 bekleme biten seferde de", K15, "guard seferAcik, k?.cumle == nil else { return nil }", "guard k?.cumle == nil else { return nil }"),
     # ── rol ──
     ("M15 akış on vurgu (539 R)", K15, "case .on: return .veri", "case .on: return .vurgu"),
-    ("M16 ücret rolü metin", K15, "rol: .zarar) : nil } ?? bos", "rol: .metin) : nil } ?? bos"),
+    ("M16 ücret rolü metin", K15, "$0.ucretP1x > 0 ? pnl(-$0.ucretP1x, dil) : nil } ?? bos",
+     "$0.ucretP1x > 0 ? Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar($0.ucretP1x), dil: dil), rol: .metin) : nil } ?? bos"),
     ("M17 BRÜT → NET yön rolsüz", K15, "rol: rol(SKDefterSunum.yonRolu(SKTrainPara.dolar(k.netP1x)))) : nil } ?? bos",
      "rol: .metin) : nil } ?? bos"),
     ("M29 TUTTU yeşil (rol kuralı)", K15, "deger: sayiHucresi(k5?.tuttu, .veri)", "deger: sayiHucresi(k5?.tuttu, .vurgu)"),

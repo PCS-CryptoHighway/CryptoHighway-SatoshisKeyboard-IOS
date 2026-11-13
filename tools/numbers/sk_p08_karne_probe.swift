@@ -66,6 +66,12 @@ struct Probe {
                 ["sure": k.sure, "ozet": k.ozet, "satirlar": k.satirlar.map(satir)] as [String: Any]
             } ?? NSNull()
             c["bilinmeyen_" + d] = SKP08KarneSunum.kapanis(["kapanis": .metin("x")], ucretOrani: fee, soz: soz) == nil
+            // X198: sıfır döküm satırı + eksik alanlı tasfiye (ilk 5 satır = döküm).
+            let sifir: [String: SKHamJSON] = ["kapanis": .metin("tasfiye"), "brutP1x": .sayi(-9000), "cikisUcretiP1x": .sayi(0),
+                                              "kalanBakimP1x": .sayi(0), "teminatP1x": .sayi(9000), "acilisUcretiP1x": .sayi(0)]
+            c["sifirTasfiye_" + d] = SKP08KarneSunum.kapanis(sifir, ucretOrani: fee, soz: soz).map { Array($0.satirlar.prefix(5)).map(satir) } ?? NSNull()
+            c["eksikTasfiye_" + d] = SKP08KarneSunum.kapanis(["kapanis": .metin("tasfiye")], ucretOrani: nil, soz: soz)
+                .map { Array($0.satirlar.prefix(5)).map(satir) } ?? NSNull()
         }
         let veri = try JSONSerialization.data(withJSONObject: c, options: [.sortedKeys])
         FileHandle.standardOutput.write(veri)

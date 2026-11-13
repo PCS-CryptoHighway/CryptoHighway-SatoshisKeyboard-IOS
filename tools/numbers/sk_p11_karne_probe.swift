@@ -72,6 +72,11 @@ struct Probe {
                 c["bozuk"] = cevap(SKP11KarneSunum.kare4(bozuk, hedef: 10, acik: acik, ucretOrani: nil, simdiMs: simdi, soz: soz))
                 c["hedefsiz"] = cevap(SKP11KarneSunum.kare4(["n": .sayi(2), "turlar": .dizi([.nesne(["i": .sayi(1)]), .nesne(["i": .sayi(2)])])],
                                                             hedef: nil, acik: acik, ucretOrani: 0.001, simdiMs: simdi, soz: soz))
+                // X198: kesirli ortalama P1X — basılan «$0.00» soluk, «-$0.01» zarar.
+                let kes = SKP11KarneSunum.kare4(["n": .sayi(1), "ucretP1x": .sayi(0.4), "brutP1x": .sayi(0.3), "netP1x": .sayi(-0.4)],
+                                                hedef: 10, acik: nil, ucretOrani: 0.001, simdiMs: simdi, soz: soz)
+                let kes2 = SKP11KarneSunum.kare4(["n": .sayi(1), "ucretP1x": .sayi(0.6)], hedef: 10, acik: nil, ucretOrani: 0.001, simdiMs: simdi, soz: soz)
+                c["kesirli"] = [hucre(kes.ucret), hucre(kes.brut), hucre(kes.net), hucre(kes2.ucret)]
                 c["devHedef"] = SKP11KarneSunum.kare4(["n": .sayi(0)], hedef: 1_000_000, acik: nil, ucretOrani: 0.001, simdiMs: simdi, soz: soz).defter.count
                 c["sira"] = [
                     SKP11KarneSunum.acikSirasi(n: 4, kapanan: 3, hedef: 10) as Any? ?? NSNull(),

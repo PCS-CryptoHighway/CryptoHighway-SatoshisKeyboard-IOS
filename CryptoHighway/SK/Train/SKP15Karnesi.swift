@@ -94,8 +94,8 @@ enum SKP15KarneSunum {
         let islem = k.map { kk in secimSirasi.contains(where: { s in satir(kk.secim, s).netP1x != nil }) } ?? false
         let ucretEtiketi = String(format: soz.t("sk.train.etiket.ucret", "FEE · %@"),
                                   ucretOrani.map { SKSayi.yuzdeIsaretsiz($0 * 100, dil: dil, hane: 1...2) } ?? "—")
-        let ucret = k.flatMap { $0.ucretP1x > 0 ? Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar($0.ucretP1x), dil: dil),
-                                                       rol: .zarar) : nil } ?? bos
+        // X198 · ücret −$ değeri: renk BASILAN değerden (`pnl` → `yonRolu`; sente sıfır «$0.00» soluk).
+        let ucret = k.flatMap { $0.ucretP1x > 0 ? pnl(-$0.ucretP1x, dil) : nil } ?? bos
         let brutNet = k.flatMap { k in islem ? Hucre(metin: SKSanalDolar.pnl(SKTrainPara.dolar(k.brutP1x), dil: dil) + " → "
                                                        + SKSanalDolar.pnl(SKTrainPara.dolar(k.netP1x), dil: dil),
                                                        rol: rol(SKDefterSunum.yonRolu(SKTrainPara.dolar(k.netP1x)))) : nil } ?? bos

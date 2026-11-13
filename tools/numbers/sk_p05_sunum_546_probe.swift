@@ -85,7 +85,7 @@ struct Probe {
                 .map { [$0.baslik.rawValue, yuvarla($0.fiyat), $0.rol.rawValue, $0.stil] as [Any] }
         }
         c["cikis"] = (g["cikis"] as! [[Any]]).map { v -> String in
-            SKP05Sunum.cikisRolu(mode: v[0] as! String, netP1x: (v[1] as? Double).map { Int($0) }).rawValue
+            SKP05Sunum.cikisRolu(mode: v[0] as! String, netYon: (v[1] as? Double).map { Int($0) }).rawValue
         }
         c["konum"] = (g["konum"] as! [[String: Any]]).map { v -> Any in
             j(SKP05Sunum.mumKonumu(v["t"] as! Double, acilislarMs: v["acilislar"] as! [Double], aralikMs: v["aralik"] as! Double))

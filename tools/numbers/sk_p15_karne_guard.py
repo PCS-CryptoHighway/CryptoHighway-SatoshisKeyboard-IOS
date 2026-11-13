@@ -148,7 +148,8 @@ def kahin(k: dict, acik: bool, en: dict[str, str], oran: float, sebepler: list[s
         secim.append([[en[a], "metin"]] + ([[str(x["n"]), "metin"], para(x["netP1x"]) if x["netP1x"] is not None else BOS] if x["n"] > 0 else [BOS, BOS]))
     islem = any(k["secim"][s]["netP1x"] is not None for s in C)
     fee_et = en["sk.train.etiket.ucret"].replace("%@", f"{oran * 100:g}%")
-    ucret = [para(-k["ucretP1x"])[0], "zarar"] if k["ucretP1x"] > 0 else BOS
+    # X198: rol BASILAN −$ değerden (`para` yön rolü; sente sıfır soluk).
+    ucret = para(-k["ucretP1x"]) if k["ucretP1x"] > 0 else BOS
     bn = [para(k["brutP1x"])[0] + " → " + para(k["netP1x"])[0], para(k["netP1x"])[1]] if islem else BOS
     v = k["void"]
     vh = [str(v["n"]) + (" · " + en["sk.train.p15.ucret"].replace("%@", para(-v["ucretP1x"])[0]) if v["ucretP1x"] > 0 else ""), "soluk"] if v["n"] > 0 else BOS

@@ -76,13 +76,16 @@ enum SKP08KarneSunum {
             // LKQGRXRH: fiyat kaybı + çıkış ücreti + kalan bakım = teminat; açılış ücreti bakiyeden (pilot :279-283).
             satirlar += [
                 Satir(etiket: soz.t("sk.train.p08.karne.fiyatKaybi", "PRICE LOSS"),
-                      deger: p1x(s["brutP1x"]).map { SKSanalDolar.metin(SKTrainPara.dolar($0), dil: dil) } ?? "—", rol: .zarar),
-                Satir(etiket: soz.t("sk.train.p08.karne.cikisUcreti", "EXIT FEE"), deger: ucretli(p1x(s["cikisUcretiP1x"])), rol: .zarar),
+                      deger: p1x(s["brutP1x"]).map { SKSanalDolar.metin(SKTrainPara.dolar($0), dil: dil) } ?? "—",
+                      rol: kayipRolu(p1x(s["brutP1x"]))),
+                Satir(etiket: soz.t("sk.train.p08.karne.cikisUcreti", "EXIT FEE"), deger: ucretli(p1x(s["cikisUcretiP1x"])),
+                      rol: kayipRolu(p1x(s["cikisUcretiP1x"]))),
                 Satir(etiket: soz.t("sk.train.p08.karne.kalanBakim", "MAINTENANCE LEFT"),
-                      deger: p1x(s["kalanBakimP1x"]).map { eksi($0, dil) } ?? "—", rol: .zarar),
+                      deger: p1x(s["kalanBakimP1x"]).map { eksi($0, dil) } ?? "—", rol: kayipRolu(p1x(s["kalanBakimP1x"]))),
                 Satir(etiket: soz.t("sk.train.p08.karne.teminat", "= MARGIN"),
-                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: .zarar),
-                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])), rol: .zarar),
+                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: kayipRolu(p1x(s["teminatP1x"]))),
+                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])),
+                      rol: kayipRolu(p1x(s["acilisUcretiP1x"]))),
             ]
         }
         let yon = metin(s["yon"])
@@ -125,6 +128,13 @@ enum SKP08KarneSunum {
             out.append(Satir(etiket: soz.t("sk.train.p02.seferBitti", "Campaign over"), deger: "", rol: .zarar))
         }
         return out
+    }
+
+    /// X198 · döküm satırının rolü BASILAN değerden (rol kuralı, `SKKarne.renk` / `skParaYonRengi` emsali): değer yok
+    /// («—») ya da sente sıfır («$0.00») → soluk; öteki → zarar. Ham `p1x`in işaretine/varlığına bakılmaz.
+    static func kayipRolu(_ p1x: Int?) -> Rol {
+        guard let p1x, SKSanalDolar.yon(SKTrainPara.dolar(p1x)) != 0 else { return .soluk }
+        return .zarar
     }
 
     /// Pilot `usd(-x)`: kayıp/ücret eksi işaretli (KARAR 52 d, ASCII `-` `$`dan önce); sıfır işaretsiz. İşaret metne eklenir.

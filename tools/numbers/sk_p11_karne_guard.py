@@ -178,8 +178,8 @@ def kahin(k: dict, acik: dict | None, en: dict[str, str], cogul: dict) -> dict:
         return [yuzde(f * 100, 0) + " · " + str(m), "vurgu"] if sayi_mi(f) and sayi_mi(m) and m > 0 else BOS
     ucret = BOS
     if oyn and sayi_mi(k.get("ucretP1x")):
-        u = para(-k["ucretP1x"])
-        ucret = [u[0], "zarar" if k["ucretP1x"] > 0 else "metin"]
+        # X198: rol BASILAN −$ değerden (sente sıfır «$0.00» soluk; ham `ucretP1x > 0` değil).
+        ucret = para(-k["ucretP1x"])
     return {
         "rozet": f"{n} / {HEDEF}" if n is not None else "—",
         "defter": defter,
@@ -279,6 +279,8 @@ def davranis(yasa: dict[str, list[str]], k11: str, en: dict[str, str], cogul: di
     esit("bozuk: n yok → karne satırları «—», FEE etiketi oran yoksa «—»", [BOS, BOS, "FEE · —"], [bz["tp"], bz["net"], bz["ucretEtiketi"]])
     esit("hedefsiz: yalnız gelen satırlar + açık tur (n + 1)", [3, 3], [len(g["hedefsiz"]["defter"]), g["hedefsiz"]["acikSatir"]])
     esit("dev hedef `azamiSatir` (100) ile sınırlı", 100, g["devHedef"])
+    esit("X198 kesirli ücret/brüt/net «$0.00» soluk · bir sent zarar",
+         [["$0.00", "soluk"], ["$0.00", "soluk"], ["$0.00", "soluk"], ["-$0.01", "zarar"]], g["kesirli"])
     esit("acikSirasi: n + 1 · n yoksa kapanan + 1 · hedef doluysa yok · son satır · dev n yok", [5, 4, None, 10, 1], g["sira"])
     esit("gecenSaniye: dev aralık üst sınırda (tuzak yok) · negatif 0 · aşağı yuvarlar", [1_000_000_000, 0, 12], g["sure"])
     return vaka

@@ -56,7 +56,8 @@ MUTANTLAR = [
     ("M16 çubuk büyük olana oranlanmaz", K12, "return min(x / enBuyuk, 1)", "return 1"),
     ("M17 tutma süresi yukarı yuvarlar", K12, "min(max(ms, 0) / 1000, azamiSure)", "min((max(ms, 0) / 1000).rounded(.up), azamiSure)"),
     ("M18 n = 0 iken ayna dolu", K12, "let oynandi = (n ?? 0) > 0", "let oynandi = true"),
-    ("M19 ücret zarar rolünü yitirir", K12, "rol: $0 > 0 ? .zarar : .metin)", "rol: .metin)"),
+    ("M19 ücret zarar rolünü yitirir", K12, 'ucret: oynandi ? para(sayi(z["ucretP1x"]).map { -$0 }, dil) : bos)',
+     'ucret: oynandi ? (sayi(z["ucretP1x"]).map { Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: .metin) } ?? bos) : bos)'),
     ("M20 «n rounds left» tekil sayıyla", K12, "[tam(kalan, dil)], Int(kalan))", "[tam(kalan, dil)], 1)"),
     ("M21 «n rounds» çoğul sayısı sabit", K12, 'soz.cogul("sk.train.p12.turSayisi", [tam(x, soz.dil)], Int(x))', 'soz.cogul("sk.train.p12.turSayisi", [tam(x, soz.dil)], 2)'),
     ("M22 VOID 0 iken dipnot", K12, "        if let v = void, v > 0 {\n            parca", "        if let v = void, v >= 0 {\n            parca"),
@@ -91,6 +92,8 @@ MUTANTLAR = [
     ("M41 kart satırı çizilmez", DK, "if let a = Self.aynaYeriSatiri(kart) {", "if let a = Self.aynaYeriSatiri(kart), false {"),
     ("M42 kart değeri iOS'ta doğan söz", DK, 'AppLocale.t("sk.train.kart.aynaYeri.deger", value: "TRAIN › PROGRESS")', '"TRAIN › PROGRESS"'),
     ("M39 375 fikstürü elle değişir", FX, "enum SKP12GenislikFiksturu {", "enum SKP12GenislikFiksturu { // elle"),
+    ("X198-a ücret rengi ham işaretten («$0.00» zarar)", K12, 'ucret: oynandi ? para(sayi(z["ucretP1x"]).map { -$0 }, dil) : bos)',
+     'ucret: oynandi ? (sayi(z["ucretP1x"]).map { Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: $0 > 0 ? .zarar : .metin) } ?? bos) : bos)'),
 ]
 
 

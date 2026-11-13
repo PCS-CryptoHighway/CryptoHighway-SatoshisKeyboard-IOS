@@ -1668,11 +1668,12 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                    "SKTrainPara.dolar(u)": ".soluk", '(metin: "—"': ".soluk"},
     }
     # Tur başlığı rozeti (Blok 534-d5 Z · 534-d6 Ek): dal → (metin, rol); pilot :635 `up`/`dn`/`soluk` · P01-T024:666 `veri` · :667 `up`/`dn`.
-    ROZET = (('net >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)', 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {'),
+    # X198: GREEN/RED basılan net'in yönünden (`SKSanalDolar.yon`; ham `net >= 0` değil).
+    ROZET = (('SKSanalDolar.yon(SKTrainPara.dolar(net)) >= 0 ? rozet(soz.t("sk.train.p05.yesil", "GREEN"), .veri)', 'if mode == "enter", g.durum == .kapandi, let net = g.netP1x {'),
              # I-P08b d1 (iniş denetimi D1): P08 likidasyonu LIQUIDATED (zarar), kart rozetiyle tek söz.
              ('return (rozet(soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED"), .zarar), nil)',
               'if g.kalip == .tasfiye, g.durum == .kapandi, g.sonuc?["kapanis"]?.metinDegeri == "tasfiye" {'),
-             (': rozet(soz.t("sk.train.p05.kirmizi", "RED"), .zarar), nil)', 'net >= 0 ? rozet('),
+             (': rozet(soz.t("sk.train.p05.kirmizi", "RED"), .zarar), nil)', 'dolar(net)) >= 0 ? rozet('),
              ('rozet(soz.buyukHarf(soz.t("sk.train.p05.biraktin", "let go")), .soluk), nil)', 'if mode == "pass", g.durum == .kapandi {'),
              ('rozet(soz.t("sk.train.p05.kararYok", "NO DECISION"), .soluk), durumRozeti)',
               'if mode == "missed", g.durum == .kacirildiHata || g.durum == .kacirildiGecerli {'),

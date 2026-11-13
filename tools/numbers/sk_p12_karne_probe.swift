@@ -111,6 +111,10 @@ struct Probe {
                 let iki: [String: SKHamJSON] = ["n": .sayi(2), "turlar": .dizi([.nesne(["i": .sayi(1)]), .nesne(["i": .sayi(2)])])]
                 c["hedefsiz"] = cevap(SKP12KarneSunum.ayna(iki, hedef: nil, ucretOrani: 0.001, soz: soz),
                                       SKP12KarneSunum.defter(iki, hedef: nil, acikGirisMs: giris, acikVar: true, simdiMs: simdi, soz: soz))
+                // X198: kesirli ortalama P1X — basılan «$0.00» soluk, «-$0.01» zarar.
+                let kes = SKP12KarneSunum.ayna(["n": .sayi(1), "ucretP1x": .sayi(0.4), "netP1x": .sayi(-0.4)], hedef: 10, ucretOrani: 0.001, soz: soz)
+                let kes2 = SKP12KarneSunum.ayna(["n": .sayi(1), "ucretP1x": .sayi(0.6)], hedef: 10, ucretOrani: 0.001, soz: soz)
+                c["kesirli"] = [hucre(kes.ucret), hucre(kes.net), hucre(kes2.ucret)]
                 c["devHedef"] = SKP12KarneSunum.defter(["n": .sayi(0)], hedef: 1_000_000, acikGirisMs: nil, acikVar: false, simdiMs: simdi, soz: soz).satirlar.count
                 c["girissizAcik"] = SKP12KarneSunum.defter(["n": .sayi(0)], hedef: 10, acikGirisMs: nil, acikVar: true, simdiMs: simdi, soz: soz).satirlar[0].hucreler.map(hucre)
                 c["sira"] = [

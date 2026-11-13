@@ -125,7 +125,7 @@ MUTANTLAR = [
     ("K-sozluk-buyuk-harf-kod", D, "buyukHarf: { $0.buyukHarf(.dil) })", "buyukHarf: { $0.buyukHarf(.kod) })", "olur"),
     ("C1p-dirsiz-satir-duser", DS, "return sol.isEmpty && sag.isEmpty ? [] : [.sutunlar(sol: sol, sag: sag)]",
      "return sol.count < 2 ? [] : [.sutunlar(sol: sol, sag: sag)]", "olur"),
-    ("T-sifir-net-kirmizi", DS, "net >= 0 ? rozet(", "net > 0 ? rozet(", "olur"),
+    ("T-sifir-net-kirmizi", DS, "dolar(net)) >= 0 ? rozet(", "dolar(net)) > 0 ? rozet(", "olur"),  # X198: yön basılan net'ten
     ("T-p01-acik-kilitli-dusuk", DS, 'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .acik {',
      'if g.karar["ders"]?.metinDegeri == "P01", g.durum == .bekliyor {', "olur"),
     # ─── Blok 534-d7 K1: denetçinin d6 View karşı-örnekleri (`DENETIM-INIS-534-d6` §2; hepsi tek taraflı Swift) ───

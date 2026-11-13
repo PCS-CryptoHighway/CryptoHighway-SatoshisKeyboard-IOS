@@ -73,9 +73,14 @@ def kahin(s: dict) -> dict:
     tasfiye = s["kapanis"] == "tasfiye"
     sat = []
     if tasfiye:
-        sat += [["PRICE LOSS", usd(s["brutP1x"]), "zarar", ""], ["EXIT FEE", eksi(s["cikisUcretiP1x"]) + " · 0.1%", "zarar", ""],
-                ["MAINTENANCE LEFT", eksi(s["kalanBakimP1x"]), "zarar", ""], ["= MARGIN", eksi(s["teminatP1x"]), "zarar", ""],
-                ["OPEN FEE", eksi(s["acilisUcretiP1x"]) + " · 0.1%", "zarar", ""]]
+        # X198: rol BASILAN değerden — «$0.00» soluk, öteki zarar.
+        def r(p1x: int) -> str:
+            return "soluk" if p1x == 0 else "zarar"
+        sat += [["PRICE LOSS", usd(s["brutP1x"]), r(s["brutP1x"]), ""],
+                ["EXIT FEE", eksi(s["cikisUcretiP1x"]) + " · 0.1%", r(s["cikisUcretiP1x"]), ""],
+                ["MAINTENANCE LEFT", eksi(s["kalanBakimP1x"]), r(s["kalanBakimP1x"]), ""],
+                ["= MARGIN", eksi(s["teminatP1x"]), r(s["teminatP1x"]), ""],
+                ["OPEN FEE", eksi(s["acilisUcretiP1x"]) + " · 0.1%", r(s["acilisUcretiP1x"]), ""]]
     b = s["basaBas"]
     # Z1: pilot :285 ATR parçası `.veri` (ayrı alan); ekranda değere ` · ` ile eklenir.
     ek = f"{b['atr']:,.2f} ATR" if b["atr"] is not None else ""
@@ -193,6 +198,12 @@ def davranis(yasa: dict[str, list[str]], k8: str, ka: str) -> int:
     esit("eksik alanlar «—» (oran yok, sayı yok)", {"sure": "—", "ozet": "— — · —",
          "satirlar": [["BREAK-EVEN MOVE", "—", "metin", ""], ["ATR AT OPEN · —", "—", "veri", ""]]}, g["eksik_en"])
     esit("bilinmeyen kapanış → nil", True, g["bilinmeyen_en"])
+    # X198 · tasfiye dökümü rolü BASILAN değerden: «$0.00» (kalan bakım/ücret sıfır) soluk · alan yok «—» soluk.
+    esit("X198 sıfır döküm satırı soluk", [["PRICE LOSS", "-$90.00", "zarar", ""], ["EXIT FEE", "$0.00 · 0.1%", "soluk", ""],
+         ["MAINTENANCE LEFT", "$0.00", "soluk", ""], ["= MARGIN", "-$90.00", "zarar", ""], ["OPEN FEE", "$0.00 · 0.1%", "soluk", ""]],
+         g["sifirTasfiye_en"])
+    esit("X198 eksik döküm alanı «—» soluk", [[e, "—", "soluk", ""] for e in ("PRICE LOSS", "EXIT FEE", "MAINTENANCE LEFT", "= MARGIN", "OPEN FEE")],
+         g["eksikTasfiye_en"])
     return vaka
 
 

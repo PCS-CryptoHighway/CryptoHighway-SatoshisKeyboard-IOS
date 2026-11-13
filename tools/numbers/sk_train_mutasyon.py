@@ -433,8 +433,8 @@ MUTANTLAR = [
      'kacirma: nil, sozluk: soz)'),
     ('N1s-Z-p01-renk-takas', DS, 'seviyeRolu(cikis: res) ?? .zarar), nil)',
      'seviyeRolu(cikis: res == "TP" ? "SL" : "TP") ?? .zarar), nil)'),
-    ('N1s-Z-yesil-kirmizi-kapi', DS, 'net >= 0 ? rozet(',
-     'net > 0 ? rozet('),
+    ('N1s-Z-yesil-kirmizi-kapi', DS, 'dolar(net)) >= 0 ? rozet(',  # X198: yön basılan net'ten
+     'dolar(net)) > 0 ? rozet('),
     # C1 · kaçırılan turda yön oku
     ('N1s-C1-ok-ters', DS, 'sol.append(SKDefterParca(metin: ok(dir), rol: .govde))',
      'sol.append(SKDefterParca(metin: ok(-dir), rol: .govde))'),

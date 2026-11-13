@@ -112,7 +112,7 @@ GIRDI = {
         dict(mode="enter", origin=100.0, decP=None, tp=None),
         dict(mode="pass", origin=100.0, decP=None, tp=106.0),
     ],
-    "cikis": [["enter", -500.0], ["enter", 500.0], ["enter", 0.0], ["pass", -500.0], ["missed", None], ["enter", None]],
+    "cikis": [["enter", -1.0], ["enter", 1.0], ["enter", 0.0], ["pass", -1.0], ["missed", None], ["enter", None]],
     "konum": [dict(t=t, acilislar=a, aralik=900.0) for t, a in
               ((450.0, [0.0, 900.0, 1800.0]), (1800.0, [0.0, 900.0, 1800.0]), (2250.0, [0.0, 900.0, 1800.0]),
                (-5.0, [0.0, 900.0, 1800.0]), (3000.0, [0.0, 900.0, 1800.0]), (10.0, []))],
@@ -160,7 +160,8 @@ BEKLENEN = {
         [["bas", 100, "soluk", 1]],
         [["bas", 100, "soluk", 1]],
     ],
-    "cikis": ["zarar", "veri", "veri", "veri", "veri", "veri"],
+    # X198: girilen turda basılan net «$0.00» (yön 0) → soluk (rol kuralı: renk basılan değerden).
+    "cikis": ["zarar", "veri", "soluk", "veri", "veri", "veri"],
     "konum": [0.5, 2.0, 2.5, 0, 3, None],
     # 4xx dilimi (sk_4xx_satiri): 429 → sinirli (dürüst satır; «ulaşılamadı» değil).
     "not": ["mumYok", None, "mumYok", "ulasilamadi", "sinirli"],
@@ -290,6 +291,7 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str, piy: str) -> None:
         "işaret dikeyi amber": "if let xf = x(flagT) { dikey(xf, .rdlAmber) }",
         "karar noktası veri": "if let decP { nokta(xd, y(decP), .rdlVeri) }",
         "çıkış noktası rolü": "nokta(min(xe, w - 2), y(exitP), cikisRolu.renk)",
+        "X198 çıkış yönü BASILAN net'ten": "cikisRolu: SKP05Sunum.cikisRolu(mode: mode, netYon: tur.netP1x.map { SKSanalDolar.yon(SKTrainPara.dolar($0)) }))",
         "5.3 işaret dikeyi amber, sunucunun flagT'si": 'SKTrainDikeyi(id: "p05.isaret", zamanSn: iz.flagT / 1000, aralikSn: sn, rol: .amber)',
         "5.3 karar dikeyi veri + decP noktası": 'SKTrainDikeyi(id: "p05.karar", zamanSn: decT / 1000, aralikSn: sn, rol: .veri, noktaFiyati: iz.decP)',
     }.items():

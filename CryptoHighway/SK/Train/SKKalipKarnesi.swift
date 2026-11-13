@@ -201,7 +201,7 @@ private struct SKP01Karnesi: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.tpOrt", value: "AVERAGE AT TP"),
                              deger: KB.pnl(k.n("aw")), degerRengi: KB.renk(k.n("aw")))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.slOrt", value: "AVERAGE AT SL"),
-                             deger: KB.pnl(k.n("al")), degerRengi: k.n("al") == nil ? .rdlSoluk : .rdlZarar)
+                             deger: KB.pnl(k.n("al")), degerRengi: KB.renk(k.n("al")))  // X198: basılan değerden
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.rrOrt", value: "AVERAGE R:R"), deger: rrMetni)
         }
     }

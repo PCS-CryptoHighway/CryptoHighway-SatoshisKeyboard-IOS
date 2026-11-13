@@ -615,7 +615,9 @@ fi
 # 2026-11-13 · iOS sk-x165-i (orkestra 722479e2, X165-i · KARAR 153 K3): 574 + x165_pnl_yas_guard (SK_1 pozisyon PnL'i ve üst bar uPnL'i canlı ve yaşlı — WS `pnlUpdate` çözücüsü Server alanı `pcs` (eskiden `pnl` → her yayın düşüyordu) + `asOf`, kare yalnız `rulesVersion == "SK_1"` (etiketsiz CH_13 satıra yazmaz, X185); `PnlYas` swiftc 22 vaka: taze düz · > 5 sn soluk + «son görülen · N sn» · an yok sayı aynen; yaş X159 seçimiyle; `applyPnL` yalnız satır (toplam yaymaz, toplamı Server kurar); `rulesVersion` seçimi yok; başlık yaşı «equity yazar, REST siler», 0 açık pozisyonda yaş yok (KARAR 153 Ek 2 ii · B1); kart + Pro ×2 + Wallet ×2 + başlık; mutasyon 38/38) = 575.
 # 2026-11-13 · orkestra bf459be8 birleştirme: 575 + X165-i x165_pnl_yas_guard = 576.
 # 2026-11-13 · iOS sk-x189 (orkestra bf459be8, X189): 576 + x189_ust_bar_guard (üst bar toplamının TEK kaynağı Server — REST yenilemesinin istemci satır toplamı yayını `.uPnlUpdated` kalktı; başlığı yalnız `basligiYaz()` yazar, Server'ın son `equityUpdate`'inden; açık pozisyon > 0 → 0 düşüşünde silinir, «-»; probe 11 vaka; mutasyon 12/12) = 577.
-NOBET_TABANI=577
+# 2026-11-13 · iOS sk-x198-kucukler (orkestra bf459be8, X198): 576 + sk_karne_basilan_renk_x198_guard (Train karnesinin para hücresi rengi BASILAN değerden — P11/P12/P15 ücret · P01 «AVERAGE AT SL» · P08 tasfiye dökümü · P05 çıkış noktası + GREEN/RED; ham işaretli üçlü yok, 13 çapa, 4 geçit) = 577.
+# 2026-11-13 · orkestra 206fb836 birleştirme: 577 (X189) + X198 + X187 = 579.
+NOBET_TABANI=579
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

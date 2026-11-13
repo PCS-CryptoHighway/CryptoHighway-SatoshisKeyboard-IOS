@@ -45,7 +45,8 @@ MUTANTLAR = [
     ("M9 Ü÷R bir hane", K11, "SKSayi.yuzdeIsaretsiz(f * 100, dil: dil, hane: 0)", "SKSayi.yuzdeIsaretsiz(f * 100, dil: dil, hane: 1)"),
     ("M10 STOP üç hane", K11, "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 2) }", "SKSayi.yuzdeIsaretsiz($0, dil: dil, hane: 3) }"),
     ("M11 oynanmayan mum «—» değil", K11, "guard let f, let n, n > 0 else { return bos }", "guard let n else { return bos }\n        let f = f ?? 0"),
-    ("M12 ücret zarar rolünü yitirir", K11, "rol: $0 > 0 ? .zarar : .metin)", "rol: .metin)"),
+    ("M12 ücret zarar rolünü yitirir", K11, 'ucret: oynandi ? para(sayi(k["ucretP1x"]).map { -$0 }, dil) : bos,',
+     'ucret: oynandi ? (sayi(k["ucretP1x"]).map { Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: .metin) } ?? bos) : bos,'),
     ("M13 rozet ayracı", K11, 'tam(x, dil) + " / " + tam(Double($0), dil)', 'tam(x, dil) + "/" + tam(Double($0), dil)'),
     ("M14 «n rounds left» tekil sayıyla", K11, '[tam(kalan, dil)], Int(kalan))', '[tam(kalan, dil)], 1)'),
     ("M15 VOID 0 iken dipnot", K11, "if let v = void, v > 0 {", "if let v = void, v >= 0 {"),
@@ -69,6 +70,10 @@ MUTANTLAR = [
     ("M28 EN ayna Server'dan ayrışır", EN, '"sk.train.p11.tpIsabeti" = "TP HITS";', '"sk.train.p11.tpIsabeti" = "TP HIT";'),
     ("M29 TR anahtar yok", TR, '"sk.train.p11.tpIsabeti" = "TP İSABETİ";\n', ""),
     ("M30 iOS'ta doğan anahtar (A4)", K11, 'AppLocale.t("sk.train.p11.tpIsabeti", value: "TP HITS")', 'AppLocale.t("sk.train.p11.tpIsabet", value: "TP HITS")'),
+    ("X198-a ücret rengi ham işaretten («$0.00» zarar)", K11, 'ucret: oynandi ? para(sayi(k["ucretP1x"]).map { -$0 }, dil) : bos,',
+     'ucret: oynandi ? (sayi(k["ucretP1x"]).map { Hucre(metin: SKSanalDolar.pnl(-SKTrainPara.dolar(ortalama: $0), dil: dil), rol: $0 > 0 ? .zarar : .metin) } ?? bos) : bos,'),
+    ("X198-b para rolü ham işaretten (yön geçidi yok)", K11, "return Hucre(metin: SKSanalDolar.pnl(usd, dil: dil), rol: rol(SKDefterSunum.yonRolu(usd)))",
+     "return Hucre(metin: SKSanalDolar.pnl(usd, dil: dil), rol: usd < 0 ? .zarar : (usd > 0 ? .veri : .soluk))"),
 ]
 
 

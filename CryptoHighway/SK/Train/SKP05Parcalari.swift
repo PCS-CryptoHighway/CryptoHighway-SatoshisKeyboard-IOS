@@ -274,9 +274,12 @@ enum SKP05Sunum {
         return c
     }
 
-    /// Çıkış noktası: girildi ve net < 0 → zarar; öteki → veri (SK'de kâr cyan).
-    static func cikisRolu(mode: String, netP1x: Int?) -> Rol {
-        mode == "enter" && (netP1x ?? 0) < 0 ? .zarar : .veri
+    /// Çıkış noktası (X198 rol kuralı: renk BASILAN net'ten): `netYon` = defterin bastığı net'in yönü
+    /// (`SKSanalDolar.yon`, sente yuvarlanmış; çağıran verir — saf blok Foundation dışı biçimleyici taşımaz).
+    /// Girildi: yön −1 → zarar · 0 («$0.00») → soluk · +1 → veri (SK'de kâr cyan). Bırakıldı/kaçtı ya da net yok → veri.
+    static func cikisRolu(mode: String, netYon: Int?) -> Rol {
+        guard mode == "enter", let netYon else { return .veri }
+        return netYon < 0 ? .zarar : (netYon == 0 ? .soluk : .veri)
     }
 
     /// Pilot `xAt`: zamanın mum birimindeki yeri (0…n). Mum yoksa `nil`; ilk mumdan önce 0, sondan sonra n.
@@ -556,7 +559,7 @@ struct SKP05Tekrar: View {
                                                                     decP: sonuc["decP"]?.sayi, tp: sonuc["tp"]?.sayi),
                                flagT: sonuc["flagT"]?.sayi, decT: sonuc["decT"]?.sayi, decP: sonuc["decP"]?.sayi,
                                exitT: sonuc["exitT"]?.sayi, exitP: sonuc["exitP"]?.sayi,
-                               cikisRolu: SKP05Sunum.cikisRolu(mode: mode, netP1x: tur.netP1x))
+                               cikisRolu: SKP05Sunum.cikisRolu(mode: mode, netYon: tur.netP1x.map { SKSanalDolar.yon(SKTrainPara.dolar($0)) }))
         } else if let tekrarNotu {
             SKYuzeyDurumu(metin: tekrarNotu == .mumYok ? AppLocale.t("sk.m3.piyasa.grafik.bos", value: "NO CANDLES YET")
                                                 : AppLocale.t(tekrarNotu.metinAnahtari), renk: .rdlSoluk)
@@ -756,7 +759,7 @@ struct SKP05Onizleme: View {
                                                                                 tp: d.close + (d.close - origin)),
                                            flagT: f.acilisMs + 899_000, decT: d.acilisMs + 300_000, decP: d.close,
                                            exitT: e.acilisMs + 600_000, exitP: e.close,
-                                           cikisRolu: SKP05Sunum.cikisRolu(mode: "enter", netP1x: e.close >= d.close ? 1 : -1))
+                                           cikisRolu: SKP05Sunum.cikisRolu(mode: "enter", netYon: e.close >= d.close ? 1 : -1))
                             .frame(height: normalizeHeight(140))
                     } else {
                         SKYuzeyDurumu(metin: onizlemeNotu ?? "loading", renk: .rdlSoluk)

@@ -42,7 +42,7 @@ MUTANTLAR = [
     ("M10 limit tavanı yok", PAR, "min(klineTavani, max(1, n))", "max(1, n)"),
     # Çapa 4xx satırından (554, 3326dbe4) sonra: 503 dalı ayrı satır.
     ("M11 503 OFFLINE sayılır", PAR, "            if durum == 503 { return .mumYok }\n", ""),
-    ("M12 çıkış zararı pass'te de", PAR, 'mode == "enter" && (netP1x ?? 0) < 0', "(netP1x ?? 0) < 0"),
+    ("M12 çıkış zararı pass'te de", PAR, 'guard mode == "enter", let netYon else { return .veri }', "guard let netYon else { return .veri }"),
     ("M13 tekrar startTime göndermez", PAR, "limit: istek.limit, baslangicMs: istek.baslangicMs)", "limit: istek.limit)"),
     ("M14 tekrar çıkış sonrası mumu tutar", PAR, "acilisMs <= exitT }", "acilisMs <= exitT + 1e12 }"),
     # ── rozet / tuş tablosu ──
@@ -77,6 +77,8 @@ MUTANTLAR = [
      "            DispatchQueue.main.async { Task { await olc() } }\n", ""),
     ("M31 iz.enIyiP yanlış adla okunur (542-c)", "CryptoHighway/SK/Train/SKTrainModelleri.swift",
      'enIyiP = h["enIyiP"].sayi', 'enIyiP = h["enIyi"].sayi'),
+    ("X198-a çıkış noktası «$0.00» net'te veri (eski kural)", PAR, "return netYon < 0 ? .zarar : (netYon == 0 ? .soluk : .veri)",
+     "return netYon < 0 ? .zarar : .veri"),
 ]
 
 

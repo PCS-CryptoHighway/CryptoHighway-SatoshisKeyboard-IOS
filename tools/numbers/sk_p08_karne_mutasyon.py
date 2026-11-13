@@ -36,12 +36,15 @@ MUTANTLAR = [
     ("M6 süre yukarı yuvarlar (geri sayım biçimi)", K8, "SKM3Bicim.gecen($0 / 1000)", "SKM3Bicim.sure($0 / 1000)"),
     # ── sıra / dal ──
     ("M7 döküm sırası (= MARGIN ↔ OPEN FEE)", K8,
+     # X198: satırların rolü `kayipRolu` (basılan değerden); sıra mutantı aynı.
      '''                Satir(etiket: soz.t("sk.train.p08.karne.teminat", "= MARGIN"),
-                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: .zarar),
-                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])), rol: .zarar),''',
-     '''                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])), rol: .zarar),
+                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: kayipRolu(p1x(s["teminatP1x"]))),
+                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])),
+                      rol: kayipRolu(p1x(s["acilisUcretiP1x"]))),''',
+     '''                Satir(etiket: soz.t("sk.train.p08.karne.acilisUcreti", "OPEN FEE"), deger: ucretli(p1x(s["acilisUcretiP1x"])),
+                      rol: kayipRolu(p1x(s["acilisUcretiP1x"]))),
                 Satir(etiket: soz.t("sk.train.p08.karne.teminat", "= MARGIN"),
-                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: .zarar),'''),
+                      deger: p1x(s["teminatP1x"]).map { eksi($0, dil) } ?? "—", rol: kayipRolu(p1x(s["teminatP1x"]))),'''),
     ("M8 döküm oyuncu kapanışında da", K8, "        if tasfiye {\n            // LKQGRXRH", "        if true {\n            // LKQGRXRH"),
     ("M9 bilinmeyen kapanış kabul", K8, 'guard let tur = metin(s["kapanis"]), tur == "tasfiye" || tur == "oyuncu" else { return nil }',
      'guard let tur = metin(s["kapanis"]) else { return nil }'),
@@ -74,6 +77,9 @@ MUTANTLAR = [
     ("M31 tasfiyede FEE toplamı üçüncü kez (Z2)", KA, '            if tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {\n                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret"',
      '            if true {\n                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret"'),
     ("M28 rozet «tasfiye» anahtarına döner (KARAR 57)", K8, 'soz.t("sk.m3.piyasa.pozisyon.likide", "LIQUIDATED")', 'soz.t("sk.train.p08.karne.tasfiye", "LIQUIDATED")'),
+    ("X198-a kalan bakım satırı sabit zarar («$0.00» kırmızı)", K8, 'rol: kayipRolu(p1x(s["kalanBakimP1x"]))', "rol: .zarar"),
+    ("X198-b döküm rolü ham varlıktan (sıfır zarar)", K8, "guard let p1x, SKSanalDolar.yon(SKTrainPara.dolar(p1x)) != 0 else { return .soluk }",
+     "guard p1x != nil else { return .soluk }"),
 ]
 
 
