@@ -769,18 +769,15 @@ struct HeaderStreakBadge: View {
 struct HeaderUPNL: View {
     @EnvironmentObject var realTimeVM: RealTimeViewModel
 
-    private var pnlColor: Color {
-        if realTimeVM.unrealizedPnl < 0 { return Color.brandRed }
-        if realTimeVM.unrealizedPnl > 0 { return Color.rdlKazancCH }
-        return Color.rdlSolukIkincil
-    }
-
+    // X213 · DERSLER KARAR 157 (b): bu hücre TOPLAMDIR — Server `projectedP1x` (bakiye + Σ teminat + Σ PnL) AYNEN;
+    // etiketi «EQUITY» (`header.coin.equity`, EN = TR, Onay 281), rengi NÖTR (GOLD · USD hücreleri gibi): kâr/zarar
+    // rengi yalnız kâr/zarar sayısında (`renk_rolu`). «uPNL» etiketi yalnız gerçekleşmemiş PnL'i (`pendingCraftP1x`)
+    // gösteren Pro / Wallet / Terminal hücrelerinde kalır. Hücre gizli (`showUPNL`), dokunulmadı.
     var body: some View {
         HeaderCoin(
-            label: AppLocale.t("header.coin.upnl"),
+            label: AppLocale.t("header.coin.equity"),
             value: realTimeVM.projectedUsd == "0"
-                ? "-" : formatToShortNumber(realTimeVM.projectedUsd, dil: AppLocale.paraDili),
-            valueColor: pnlColor
+                ? "-" : formatToShortNumber(realTimeVM.projectedUsd, dil: AppLocale.paraDili)
         )
         .monospacedDigit()
         .contentTransition(

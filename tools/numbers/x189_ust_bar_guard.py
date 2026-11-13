@@ -18,6 +18,10 @@ Kural: istemci toplamaz, seçmez; başlık yalnız Server'ın son `equityUpdate`
      siler, sonra `basligiYaz()`; başlık «"0" → "-"» kuralını korur (1.3 eşi).
   D  DAVRANIŞ (swiftc probe) — `baslikDegeri`: yok → "0" · 0 → "0" · Server metni aynen (6995.12 · -1.22 · 12.5);
      `equitySilinir`: 1→0 ve 7→0 evet · 0→0 · 0→3 · 2→1 · 3→3 hayır.
+  E  ETİKET (X213 · DERSLER KARAR 157 b, Onay 281) — başlık hücresi (`HeaderUPNL`) TOPLAMDIR: etiketi «EQUITY»
+     (`header.coin.equity`, EN = TR), değeri `projectedUsd` aynen, rengi NÖTR (`HeaderCoin` varsayılanı; `valueColor`
+     yok, kâr/zarar rengi yok — `renk_rolu`); «uPNL» etiketi yalnız gerçekleşmemiş PnL'i (`realTimeVM.unrealizedPnl`)
+     gösteren dosyalarda, toplamı (`projectedUsd`) okuyan dosyada asla.
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴/ÖLÇÜLEMEDİ.
 
 Koşum: python3 tools/numbers/x189_ust_bar_guard.py · Mutasyon: `x189_ust_bar_mutasyon.py`.
@@ -39,9 +43,12 @@ TAZELIK = UYG / "SK" / "Cekirdek" / "SKTerminalTazelik.swift"
 RTVM = UYG / "ViewModel" / "RealTimeViewModel.swift"
 POZ = UYG / "ViewModel" / "PositionsViewModel.swift"
 BASLIK = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
+SOZ = {d: UYG / "Localization" / f"{d}.lproj" / "Localizable.strings" for d in ("en", "tr")}
+# «uPNL» etiketinin uygulamadaki biçimleri (Localizable değeri «uPNL…» olan anahtarlar + düz metin).
+UPNL_ETIKETLERI = (r'"header\.coin\.upnl"', r'"pro\.hud\.upnlSim"', r'AppLocale\.t\("uPNL"\)', r'Text\("uPNL"\)')
 PROBE = Path(__file__).resolve().parent / "x189_ust_bar_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-YASALAR = ("T", "Y", "S", "D", "V1")
+YASALAR = ("T", "Y", "S", "D", "E", "V1")
 
 DEGER = [None, "0", "6995.12", "-1.22", "12.50"]
 DEGER_BEKLENEN = ["0", "0", "6995.12", "-1.22", "12.5"]
@@ -145,6 +152,30 @@ def main() -> int:
         u = govde(bas, "struct HeaderUPNL") or ""
         if not re.search(r'realTimeVM\.projectedUsd\s*==\s*"0"\s*\?\s*"-"', u):
             yasa["S"].append("başlık «\"0\" → \"-\"» kuralı (1.3 eşi: pozisyon yokken «-») yok")
+        # E · etiket = değer (KARAR 157 b)
+        if 'AppLocale.t("header.coin.equity")' not in u:
+            yasa["E"].append("başlık toplam hücresinin etiketi «EQUITY» (`header.coin.equity`) değil")
+        if any(re.search(e, u) for e in UPNL_ETIKETLERI):
+            yasa["E"].append("başlık toplam hücresi «uPNL» etiketini taşıyor (toplam ≠ gerçekleşmemiş PnL)")
+        if re.search(r"valueColor\s*:|brandRed|rdlKazanc|rdlZarar|pnlColor", u):
+            yasa["E"].append("başlık toplam hücresinin rengi nötr değil (kâr/zarar rengi yalnız kâr/zarar sayısında — `renk_rolu`)")
+        for d, yol in SOZ.items():
+            try:
+                sz = yol.read_text(encoding="utf-8")
+            except OSError as e:
+                yasa["V1"].append(f"{d} Localizable okunamadı: {e}")
+                continue
+            if len(re.findall(r'^"header\.coin\.equity" = "EQUITY";$', sz, re.M)) != 1:
+                yasa["E"].append(f"{d}: `header.coin.equity` = «EQUITY» tek kez yok (Onay 281: EN = TR)")
+        for dosya in UYG.rglob("*.swift"):
+            s2 = yorumsuz(dosya.read_text(encoding="utf-8", errors="replace"))
+            if not any(re.search(e, s2) for e in UPNL_ETIKETLERI):
+                continue
+            rel = dosya.relative_to(KOK)
+            if "projectedUsd" in s2:
+                yasa["E"].append(f"{rel} «uPNL» etiketi toplamı (`projectedUsd`) okuyan dosyada")
+            if not re.search(r"realTimeVM\.unrealizedPnl\b", s2):
+                yasa["E"].append(f"{rel} «uPNL» etiketi var ama gerçekleşmemiş PnL'i (`realTimeVM.unrealizedPnl`) göstermiyor")
         vaka = davranis(yasa)
     kirmizi = [(y, m) for y in YASALAR for m in yasa[y]]
     if kirmizi:
@@ -153,7 +184,7 @@ def main() -> int:
         vakum = any(y == "V1" for y, _ in kirmizi)
         print(f"{'⚪ ÖLÇÜLEMEDİ' if vakum else '🔴'} x189_ust_bar: {len(kirmizi)} ihlal")
         return 2 if vakum else 1
-    print(f"✅ x189_ust_bar: T tek yazıcı (`basligiYaz` ← Server `sonEquity`) · Y istemci toplamı yok · S sıfıra düşüşte silinir, «-» · D swiftc {vaka} vaka")
+    print(f"✅ x189_ust_bar: T tek yazıcı (`basligiYaz` ← Server `sonEquity`) · Y istemci toplamı yok · S sıfıra düşüşte silinir, «-» · E başlık «EQUITY» nötr, «uPNL» yalnız PnL'de · D swiftc {vaka} vaka")
     return 0
 
 

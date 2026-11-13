@@ -4920,6 +4920,7 @@
 "friends.remove.title" = "Remove friend?";
 "friends.remove.body" = "You'll no longer see this player in your friends list.";
 "header.coin.upnl" = "uPNL";
+"header.coin.equity" = "EQUITY";
 "history.detail.rate" = "Rate";
 "language.option.english" = "English";
 "language.option.turkish" = "Turkish";

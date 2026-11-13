@@ -19,6 +19,10 @@ RTVM = "CryptoHighway/ViewModel/RealTimeViewModel.swift"
 POZ = "CryptoHighway/ViewModel/PositionsViewModel.swift"
 YAS = "CryptoHighway/ViewModel/PnlYas.swift"
 BAS = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
+TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+CUZ = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
 
 MUTANTLAR = [
     ("M1 REST yenilemesi satır toplamını yeniden yayar", POZ, "                // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server\n",
@@ -43,6 +47,20 @@ MUTANTLAR = [
     ("M10 sayı sink'i başlığı yeniden yazmaz", RTVM, "                self.acikPozisyonSayisi = n\n                self.basligiYaz()\n",
      "                self.acikPozisyonSayisi = n\n", "S"),
     ("M11 uPnL satır toplamından", RTVM, "        let pnl = sonEquity?.unrealizedPnl ?? 0\n", "        let pnl = Decimal(0)\n", "T"),
+    # E · X213 / KARAR 157 b — başlık toplam hücresi «EQUITY», nötr; «uPNL» yalnız PnL'de
+    ("M12 başlık etiketi «uPNL»e döner (toplam ≠ PnL)", BAS, 'label: AppLocale.t("header.coin.equity"),',
+     'label: AppLocale.t("header.coin.upnl"),', "E"),
+    ("M13 başlık rengi kâr/zarar rengine döner", BAS,
+     '                ? "-" : formatToShortNumber(realTimeVM.projectedUsd, dil: AppLocale.paraDili)\n        )\n',
+     '                ? "-" : formatToShortNumber(realTimeVM.projectedUsd, dil: AppLocale.paraDili),\n'
+     '            valueColor: realTimeVM.unrealizedPnl < 0 ? Color.brandRed : Color.rdlKazancCH\n        )\n', "E"),
+    ("M14 TR sözü Onay dışı çevrilir", TR, '"header.coin.equity" = "EQUITY";', '"header.coin.equity" = "VARLIK";', "E"),
+    ("M15 EN anahtarı kalkar", EN, '"header.coin.equity" = "EQUITY";\n', "", "E"),
+    ("M16 Pro uPNL şeridi toplamı gösterir", PRO, "    private var uPnlBar: some View {\n        let pnl = realTimeVM.unrealizedPnl\n",
+     "    private var uPnlBar: some View {\n        let pnl = Decimal(string: realTimeVM.projectedUsd) ?? 0\n", "E"),
+    ("M17 PnL göstermeyen ekranda «uPNL» etiketi doğar", "CryptoHighway/Components/Settings/GraphicsSettingsView.swift",
+     "    var body: some View {\n        ZStack {\n            DoctrineAtmosphere(worn: worn)\n",
+     '    var body: some View {\n        let _ = Text("uPNL")\n        ZStack {\n            DoctrineAtmosphere(worn: worn)\n', "E"),
     ("KONTROL yorum satırı", RTVM, "    private func basligiYaz() {\n", "    private func basligiYaz() {\n        // kontrol\n", None),
 ]
 
@@ -58,7 +76,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="sk-x189-mut-") as d:
         kopya = Path(d)
         shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway",
-                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.strings", "*.ttf", "*.otf", "*.lproj"))
+                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.ttf", "*.otf"))   # X213: E `Localizable.strings` okur
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:

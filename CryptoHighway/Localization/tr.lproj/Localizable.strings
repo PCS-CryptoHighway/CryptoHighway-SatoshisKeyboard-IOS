@@ -4754,6 +4754,7 @@
 "friends.remove.title" = "Arkadaş kaldırılsın mı?";
 "friends.remove.body" = "Artık bu oyuncuyu arkadaş listende görmeyeceksin.";
 "header.coin.upnl" = "uPNL";
+"header.coin.equity" = "EQUITY";
 "history.detail.rate" = "Oran";
 "language.option.english" = "İngilizce";
 "language.option.turkish" = "Türkçe";
