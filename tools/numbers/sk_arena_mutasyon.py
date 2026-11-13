@@ -58,7 +58,8 @@ MUTASYONLAR = [
     ("M15", "SK/Arena/SKArenaService.swift", "        let handle: String\n        let elo: Int\n        let league: Lig\n",
      "        let elo: Int\n        let league: Lig\n", "A8", "lig satırı Server'ın `handle`ını okumaz"),
     ("M16", "SK/Arena/SKArenaService.swift", "        let rated: Bool\n", "", "A8", "`you.rated` düşer"),
-    ("M17", "SK/Arena/SKArenaViewModel.swift", "        if let l = try? await servis.lig() { ligCevresi = l }\n", "",
+    # X171 (aynı tür): X162b okumayı sıraladı (`sira.yazar`) — çapa güncel satıra bağlandı.
+    ("M17", "SK/Arena/SKArenaViewModel.swift", '        if let l = try? await servis.lig(), sira.yazar("lig", nl) { ligCevresi = l }\n', "",
      "A8", "lig hiç okunmaz → kart doğmaz"),
     ("M18", "SK/Arena/SKArenaDuelEkrani.swift", "if lig.rows.isEmpty {", "if false {",
      "A8", "komşu yokken kendi satırın da kaybolur"),

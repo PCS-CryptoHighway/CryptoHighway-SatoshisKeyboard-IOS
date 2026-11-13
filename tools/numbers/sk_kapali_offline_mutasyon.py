@@ -27,8 +27,9 @@ MUTASYONLAR = [
     ("M3 Arcade 404'ü kapalı saymaz", "SK/Servis/SKArcadeSalonServisi.swift",
      "kapali = SKArcadeHatasi.sinifla(error) == .modulKapali", "kapali = false"),
     ("M4 MergeFall bitiş satırı ayrımı siler", "SK/MergeFall/SKMergeFallKatmanlari.swift",
-     "oyun.bitisHatasi == .modulKapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin",
-     "SKM3KokDurumu.offline.metin"),
+     # X171: bitiş satırı `bitisHatasiMetni` switch'ine taşındı (4xx-satiri-2); mutant aynı gerileme — 404 → OFFLINE.
+     "        case .modulKapali?: return SKM3KokDurumu.kapali.metin\n        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin",
+     "        case .modulKapali?: return SKM3KokDurumu.offline.metin\n        case .sinirli?: return SKIstekReddiSatiri.sinirliMetin"),
     ("M5 MergeFall okuması yine try?", "SK/MergeFall/SKMergeFallOyunu.swift",
      "async let k = Self.sonuc { try await SKMergeFallServisi.kurul() }",
      "async let k = try? SKMergeFallServisi.kurul()"),
@@ -112,7 +113,9 @@ MUTASYONLAR = [
     ("M32 Terminal yine «Sign in to trade.»", "SK/Terminal/SKTerminalServisi.swift",
      "case .hesapGerekli: return \"sk.paket.hata.hesap\"", "case .hesapGerekli: return \"sk.terminal.hata.hesap\""),
     ("M33 Arena hesap geçersiz kılması düşer", "SK/Arena/SKArenaService.swift",
-     "self == .hesapGerekli ? SKM3KokDurumu.hesap.metin : SKArenaMetin.t(metinAnahtari)", "SKArenaMetin.t(metinAnahtari)"),
+     # X171: geçersiz kılma `metin` switch'ine taşındı (4xx-satiri-2); mutant aynı gerileme — hesap dalı Server'ın iç sözüne düşer.
+     "    var metin: String {\n        switch self {\n        case .hesapGerekli: return SKM3KokDurumu.hesap.metin\n",
+     "    var metin: String {\n        switch self {\n"),
     ("M34 LSA eylem satırı çıplak anahtar okur", "SK/Lsa/SKLsaEkrani.swift",
      "SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)", "SKYuzeyDurumu(metin: SKLsaMetin.t(u.metinAnahtari), renk: .rdlAmber)"),
     # ── Blok 240 (KARAR 93): yerel token yok → hesap, OFFLINE 0 ──
