@@ -456,6 +456,9 @@ struct TradingChart: UIViewRepresentable {
                     cizgiSerisi.applyOptions(options: opts)
                 }
             }
+            #if DEBUG
+            SKEksenKopruOlcumu.yazim += 1
+            #endif
             chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil, gizle: eksenGizle)))
             eksen = (hane, dil)
             cizilenGizle = eksenGizle
@@ -469,6 +472,9 @@ struct TradingChart: UIViewRepresentable {
             let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat) + (canli.map { [$0] } ?? [])
             guard let seri = anaSeri, let c = merkezler.min() else { yazilanCanli = nil; eksenGizleYaz(.bos); return }
             yazilanCanli = canli
+            #if DEBUG
+            SKEksenKopruOlcumu.olcum += 1
+            #endif
             seri.priceToCoordinate(price: c) { [weak self] y in
                 guard let self, let y else { return }
                 seri.coordinateToPrice(coordinate: y - SKEksenJS.etiketPayi) { [weak self] p2 in
@@ -508,6 +514,12 @@ struct TradingChart: UIViewRepresentable {
         }
 
         func updateLast(candle: Candle) {
+            #if DEBUG
+            SKEksenKopruOlcumu.basla()
+            SKEksenKopruOlcumu.tik += 1
+            let t0 = CFAbsoluteTimeGetCurrent()
+            defer { SKEksenKopruOlcumu.sure += CFAbsoluteTimeGetCurrent() - t0 }
+            #endif
             series?.update(bar: AreaData(
                 time: .utc(timestamp: candle.openTime + tzOffset),
                 value: candle.close
@@ -609,6 +621,30 @@ struct TradingChart: UIViewRepresentable {
         }
     }
 }
+
+#if DEBUG
+/// X208 perf (yalnız DEBUG · `-sk_x208_kopru`): dakikada eksen biçimleyici yazımı (`applyOptions(localization)`), gizleme ölçümü
+/// (iki köprü turu) ve canlı tik sayısı; `updateLast`in ana thread süresi. Birleşik günlüğe basar (`log show`).
+enum SKEksenKopruOlcumu {
+    nonisolated(unsafe) static var yazim = 0, olcum = 0, tik = 0
+    nonisolated(unsafe) static var sure: Double = 0
+    nonisolated(unsafe) private static var basladi = false
+    static func basla() {
+        guard !basladi, ProcessInfo.processInfo.arguments.contains("-sk_x208_kopru") else { return }
+        basladi = true
+        Task { @MainActor in
+            while true {
+                let (y, o, k, s) = (yazim, olcum, tik, sure)
+                let t0 = Date()
+                try? await Task.sleep(for: .seconds(60))
+                let dt = Date().timeIntervalSince(t0)
+                NSLog("%@", String(format: "SKX208-KOPRU dk %.0f sn · yazim %d · olcum %d · tik %d · updateLast ana %.3f ms (%%%.4f)",
+                                   dt, yazim - y, olcum - o, tik - k, (sure - s) * 1000, (sure - s) / dt * 100))
+            }
+        }
+    }
+}
+#endif
 
 // MARK: - Eksen biçimleyicisi (K6 · I-K6-3)
 
