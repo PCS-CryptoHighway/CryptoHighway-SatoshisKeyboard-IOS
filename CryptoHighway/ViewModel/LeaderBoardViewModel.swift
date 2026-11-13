@@ -23,6 +23,9 @@ final class LeaderBoardViewModel: ObservableObject {
     private var title: String = "market"  // Default
     private var queries: [String]? = nil
     private var cancellables = Set<AnyCancellable>()
+    /// X162: ilk sayfa sırası — yalnız EN SON çıkan isteğin yanıtı yazar;
+    /// `loadMore` yanıtı da yalnız arada yeni ilk sayfa çıkmadıysa eklenir.
+    private var ilkSira = SKYanitSirasi()
 
     // MARK: - 🥇 ÖDÜL ÖNİZLEMESİ + CANLILIK (2026-08-31, canlı şikâyetle)
 
@@ -111,22 +114,28 @@ final class LeaderBoardViewModel: ObservableObject {
     }
     
     /// İlk sayfa
+    ///
+    /// X162: uçuş sürerken gelen `forceRefresh` («değişti»: canlı sıralama
+    /// sinyali · game action · tahta/dönem değişimi) ATILMAZ — yeni istek çıkar,
+    /// uçuştaki eski yanıt yazmaz. Önceden atılıyordu: tahta değişince önceki
+    /// tahtanın uçuştaki sıralaması yeni filtrenin altında son hâl oluyordu.
     func loadFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
-        guard !isLoadingFirstPage else { return }
+        guard !isLoadingFirstPage || forceRefresh else { return }
+        let n = ilkSira.basla()
         errorMessage = nil
         isLoadingFirstPage = true
         
         LeaderBoardRepository.shared.fetchFirstPage(title: title, limit: limit, queries: queries, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.ilkSira.yazar("", n) else { return }
                 self.isLoadingFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.ilkSira.yazar("", n) else { return }
                 self.items = output.items
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
                 let onceki = self.me
@@ -146,6 +155,8 @@ final class LeaderBoardViewModel: ObservableObject {
     /// Sonraki sayfa
     func loadMore(limit: Int = 20) {
         guard canLoadMore, !isLoadingMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = ilkSira.sonNo()
         errorMessage = nil
         isLoadingMore = true
         
@@ -154,6 +165,7 @@ final class LeaderBoardViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                guard self.ilkSira.yazar("", nesil) else { return }
                 if case .failure(let err) = completion {
                     if let repoErr = err as? LeaderBoardRepository.LeaderBoardRepositoryError,
                        case .noMorePages = repoErr {
@@ -164,7 +176,7 @@ final class LeaderBoardViewModel: ObservableObject {
                     }
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.ilkSira.yazar("", nesil) else { return }
                 // Repo zaten merge+dedup yaptı; yine de güvenli kalalım:
                 self.items = Self.dedup(self.items + output.items, by: \.id)
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)

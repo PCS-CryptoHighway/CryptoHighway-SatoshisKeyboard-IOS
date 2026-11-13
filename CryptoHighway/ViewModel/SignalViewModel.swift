@@ -27,6 +27,11 @@ final class SignalViewModel: ObservableObject {
     @Published var signalPositions: [Position] = []
     @Published var isPositionsLoading: Bool = false
     @Published var positionsError: String?
+    /// X162: pozisyon okumasının sırası — yalnız EN SON çıkan isteğin yanıtı yazar.
+    private var pozSira = SKYanitSirasi()
+    /// X162: WS PnL'si (pozisyon → değer + geldiği andaki son istek numarası).
+    /// İstek çıktıktan SONRA gelen canlı PnL, o isteğin yanıtıyla ezilmez.
+    private var canliPnl: [String: (pnl: String, damga: Int)] = [:]
 
     // Pagination
     private var nextCursor: String? = nil
@@ -118,8 +123,12 @@ final class SignalViewModel: ObservableObject {
     }
 
     // MARK: - Signal Positions
+    /// X162: uçuş sürerken gelen `forceRefresh` («değişti»: game action · çekip
+    /// yenileme) ATILMAZ — yeni istek çıkar, uçuştaki eski yanıt yazmaz. Düz
+    /// çağrı (görünme) uçuştakiyle aynı veriyi ister, yine tek istek.
     func fetchSignalPositions(forceRefresh: Bool = false) {
-        guard !isPositionsLoading else { return }
+        guard !isPositionsLoading || forceRefresh else { return }
+        let n = pozSira.basla()
         isPositionsLoading = true
         positionsError = nil
 
@@ -135,22 +144,35 @@ final class SignalViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.pozSira.yazar("", n) else { return }
                 self.isPositionsLoading = false
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.positionsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] response in
-                self?.signalPositions = response.data
+                guard let self, self.pozSira.yazar("", n) else { return }
+                var liste = response.data
+                for i in liste.indices {
+                    if let c = self.canliPnl[liste[i].id],
+                       SKYanitSirasi.canliKalir(canliDamga: c.damga, yanitNo: n) {
+                        liste[i].pnlUsd = c.pnl
+                    }
+                }
+                let acik = Set(liste.map(\.id))
+                self.canliPnl = self.canliPnl.filter { acik.contains($0.key) }
+                self.signalPositions = liste
             }
             .store(in: &cancellables)
     }
 
     func applyPnL(update: PnlUpdate) {
+        let deger = NSDecimalNumber(decimal: update.pnl).stringValue
+        // X162: damga = şu ana dek çıkmış son istek; o ve öncekilerin yanıtı bu değeri ezmez.
+        canliPnl[update.positionId] = (deger, pozSira.sonNo())
         if let i = signalPositions.firstIndex(where: { $0.id == update.positionId }) {
             var p = signalPositions[i]
-            p.pnlUsd = NSDecimalNumber(decimal: update.pnl).stringValue
+            p.pnlUsd = deger
             signalPositions[i] = p
         }
     }

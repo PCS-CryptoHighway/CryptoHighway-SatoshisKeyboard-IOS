@@ -224,7 +224,10 @@ final class SKArcadeSalonServisi {
     @ObservationIgnored private var acikGirisId: String?
     @ObservationIgnored private var sonSonucId: String?
     @ObservationIgnored private var abonelikler = Set<AnyCancellable>()
-    @ObservationIgnored private var yenilemeSurada = false
+    /// X162: yalnız EN SON çıkan isteğin yanıtı yazar (anahtar = alan ailesi).
+    @ObservationIgnored private var sira = SKYanitSirasi()
+    /// X162: uçuşta gelen `sk:arcade` karesi atılmaz, uçuş bitince bir tur daha.
+    @ObservationIgnored private var kapi = SKYenilemeKapisi()
     @ObservationIgnored private var acik = false
 
     private init() {}
@@ -255,6 +258,7 @@ final class SKArcadeSalonServisi {
         guard acik else { return }
         acik = false
         abonelikler.removeAll()
+        kapi.sifirla()
         RealTimeCenter.shared.unsubscribeSk()
     }
 
@@ -263,6 +267,7 @@ final class SKArcadeSalonServisi {
     /// Tam okuma: havuzlar · kendi turların · board · seçili havuzun sonuçları
     /// ve açık girişi. Sunucu cevap vermezse OFFLINE; boşsa boş.
     func yenile() async {
+        let n = sira.basla("liste")
         guard SKM3Istemci.istenebilir else {
             kapali = false
             hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
@@ -271,6 +276,8 @@ final class SKArcadeSalonServisi {
         }
         do {
             let liste: SKArcadeHavuzListesiDTO = try await SKM3Istemci.al("/sk/arcade/pools", client: client)
+            // X162: arada yeni okuma çıktıysa bu yanıt eskidir — yazmaz, alt okumaları da yenisi yapar.
+            guard sira.yazar("liste", n) else { return }
             havuzlar = liste.pools
             stakes = liste.stakes
             defaultStake = liste.defaultStake
@@ -289,6 +296,7 @@ final class SKArcadeSalonServisi {
             // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
             // (Blok 208); hesap isteyen cevap hesap cümlesini söyler (Blok
             // 210); ağ · 5xx OFFLINE kalır.
+            guard sira.yazar("liste", n) else { return }   // X162: eski isteğin düşüşü yeni hâli ezmez
             kapali = SKArcadeHatasi.sinifla(error) == .modulKapali
             hesap = SKArcadeHatasi.sinifla(error) == .hesapGerekli
             baglanti = .offline
@@ -302,31 +310,36 @@ final class SKArcadeSalonServisi {
     }
 
     private func girisleriOku() async {
+        let n = sira.basla("girisler")
         let l: SKArcadeGirisListesiDTO? = try? await SKM3Istemci.al(
             "/sk/arcade/entries", sorgu: [URLQueryItem(name: "limit", value: "\(Self.turSayisi)")], client: client)
-        if let l {
+        if let l, sira.yazar("girisler", n) {
             girisler = l.entries
             ustUsteKazanc = l.winsInARow
         }
     }
 
     private func tahtayiOku() async {
+        let n = sira.basla("tahta")
         let t: SKArcadeTahtaDTO? = try? await SKM3Istemci.al(
             "/sk/arcade/board", sorgu: [URLQueryItem(name: "window", value: "today")], client: client)
-        if let t { tahta = t }
+        if let t, sira.yazar("tahta", n) { tahta = t }
     }
 
     private func sonuclariOku(_ poolId: String?) async {
         guard let poolId else { return }
+        let n = sira.basla("sonuc:" + poolId)
         let s: SKArcadeSonuclarDTO? = try? await SKM3Istemci.al(
             "/sk/arcade/results",
             sorgu: [URLQueryItem(name: "pool", value: poolId), URLQueryItem(name: "limit", value: "6")],
             client: client)
-        if let s { sonuclar[poolId] = s }
+        if let s, sira.yazar("sonuc:" + poolId, n) { sonuclar[poolId] = s }
     }
 
     /// Seçili havuzda kendi girişin varsa durumu; uzlaştıysa sonuç kartı.
     private func acikGirisiOku() async {
+        // X162: numara her yoldan ÖNCE — erken dönen dal da uçuştaki eski durumu geçersiz kılar.
+        let n = sira.basla("acik")
         guard let havuz = seciliHavuz else { acikGiris = nil; acikGirisId = nil; return }
         // Sunucu `myEntryId`yi yalnız ÇAĞRILAN tur için verir; koşan (kilitli)
         // turdaki girişin kimliği ya elimizde (`acikGirisId`) ya da kendi
@@ -339,7 +352,8 @@ final class SKArcadeSalonServisi {
             acikGirisId = nil
             return
         }
-        guard let d: SKArcadeGirisDurumuDTO = try? await SKM3Istemci.al("/sk/arcade/entry/\(id)", client: client) else { return }
+        guard let d: SKArcadeGirisDurumuDTO = try? await SKM3Istemci.al("/sk/arcade/entry/\(id)", client: client),
+              sira.yazar("acik", n) else { return }
         if d.bitti {
             if sonSonucId != id { sonucaGec(d, id: id) }
             acikGiris = nil
@@ -358,6 +372,8 @@ final class SKArcadeSalonServisi {
         iz = []
         acikGiris = nil
         acikGirisId = nil
+        // X162: önceki havuzun uçuştaki giriş okuması yeni masaya yazmasın.
+        sira.basla("acik")
         uyari = nil
         Task {
             await sonuclariOku(poolId)
@@ -382,7 +398,9 @@ final class SKArcadeSalonServisi {
                 let g: SKArcadeGirisDTO = try await SKM3Istemci.gonder("/sk/arcade/entry", govde: govde, client: client)
                 SKSesCalar.ortak.cal(.click)
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
-                if let d: SKArcadeGirisDurumuDTO = try? await SKM3Istemci.al("/sk/arcade/entry/\(g.id)", client: client) {
+                let n = sira.basla("acik")
+                if let d: SKArcadeGirisDurumuDTO = try? await SKM3Istemci.al("/sk/arcade/entry/\(g.id)", client: client),
+                   sira.yazar("acik", n) {
                     acikGiris = d
                     acikGirisId = g.id
                 }
@@ -402,13 +420,16 @@ final class SKArcadeSalonServisi {
     // ── Yayın ─────────────────────────────────────────────────────────────
 
     /// `sk:arcade {poolId, roundId, status}` — kare bildirimdir; REST'ten
-    /// yeniden okunur. Aynı anda birden çok kare gelirse tek okuma.
+    /// yeniden okunur. Uçuşta gelen kareler ATILMAZ (X162): uçuş bitince tek
+    /// tur daha — yoksa değişiklikten önce çıkmış yanıt son hâl olurdu.
     private func kareGeldi(_ kare: SKYayinKaresi) {
-        guard acik, !yenilemeSurada else { return }
-        yenilemeSurada = true
+        guard acik, kapi.iste() else { return }
         Task {
-            defer { yenilemeSurada = false }
             await yenile()
+            while kapi.bitti() {
+                guard acik else { kapi.sifirla(); return }
+                await yenile()
+            }
         }
     }
 

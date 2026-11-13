@@ -200,7 +200,10 @@ final class SKEventServisi {
 
     @ObservationIgnored private let client = APIClient()
     @ObservationIgnored private var abonelikler = Set<AnyCancellable>()
-    @ObservationIgnored private var yenilemeSurada = false
+    /// X162: yalnız EN SON çıkan isteğin yanıtı yazar (anahtar = alan ailesi).
+    @ObservationIgnored private var sira = SKYanitSirasi()
+    /// X162: uçuşta gelen `sk:event` karesi atılmaz, uçuş bitince bir tur daha.
+    @ObservationIgnored private var kapi = SKYenilemeKapisi()
     @ObservationIgnored private var acik = false
 
     private init() {}
@@ -226,10 +229,12 @@ final class SKEventServisi {
         guard acik else { return }
         acik = false
         abonelikler.removeAll()
+        kapi.sifirla()
         RealTimeCenter.shared.unsubscribeSk()
     }
 
     func yenile() async {
+        let n = sira.basla("liste")
         guard SKM3Istemci.istenebilir else {
             kapali = false
             hesap = SKM3Istemci.oturumsuz   // KARAR 93: yerel oturum yok → hesap, OFFLINE değil
@@ -238,6 +243,8 @@ final class SKEventServisi {
         }
         do {
             let l: SKEventListesiDTO = try await SKM3Istemci.al("/sk/events", client: client)
+            // X162: arada yeni okuma çıktıysa bu yanıt eskidir — yazmaz, alt okumaları da yenisi yapar.
+            guard sira.yazar("liste", n) else { return }
             piyasalar = l.markets
             stakes = l.stakes
             defaultStake = l.defaultStake
@@ -252,6 +259,7 @@ final class SKEventServisi {
             // DEĞİLDİR — sunucu cevap verdi, modül bu sunucuda açık değil
             // (Blok 208); hesap isteyen cevap hesap cümlesini söyler (Blok
             // 210); ağ · 5xx OFFLINE kalır.
+            guard sira.yazar("liste", n) else { return }   // X162: eski isteğin düşüşü yeni hâli ezmez
             kapali = SKEventHatasi.sinifla(error) == .modulKapali
             hesap = SKEventHatasi.sinifla(error) == .hesapGerekli
             baglanti = .offline
@@ -263,15 +271,17 @@ final class SKEventServisi {
     }
 
     private func pozisyonlariOku() async {
+        let n = sira.basla("pozisyonlar")
         let l: SKEventPozisyonListesiDTO? = try? await SKM3Istemci.al(
             "/sk/events/positions", sorgu: [URLQueryItem(name: "limit", value: "\(Self.pozisyonSayisi)")], client: client)
-        if let l { pozisyonlar = l.positions }
+        if let l, sira.yazar("pozisyonlar", n) { pozisyonlar = l.positions }
     }
 
     private func sonuclariOku() async {
+        let n = sira.basla("sonuclar")
         let l: SKEventSonucListesiDTO? = try? await SKM3Istemci.al(
             "/sk/events/results", sorgu: [URLQueryItem(name: "limit", value: "\(Self.sonucSayisi)")], client: client)
-        if let l { sonuclar = l.results }
+        if let l, sira.yazar("sonuclar", n) { sonuclar = l.results }
     }
 
     // ── Seçim · alım ──────────────────────────────────────────────────────
@@ -316,12 +326,17 @@ final class SKEventServisi {
 
     // ── Yayın ─────────────────────────────────────────────────────────────
 
+    /// `sk:event` karesi bildirimdir; REST'ten yeniden okunur. Uçuşta gelen
+    /// kareler ATILMAZ (X162): uçuş bitince tek tur daha — yoksa değişiklikten
+    /// önce çıkmış yanıt son hâl olurdu.
     private func kareGeldi() {
-        guard acik, !yenilemeSurada else { return }
-        yenilemeSurada = true
+        guard acik, kapi.iste() else { return }
         Task {
-            defer { yenilemeSurada = false }
             await yenile()
+            while kapi.bitti() {
+                guard acik else { kapi.sifirla(); return }
+                await yenile()
+            }
         }
     }
 
