@@ -106,6 +106,8 @@ enum HesapKapsami {
         "patronTenurePeakDays", "patronTenureMilestoneShown",
         "vipReignLifetimePoints", "vipReignLastSeen",
         "caravanLedgerSeenPeak",
+        // X210: P18 SIRADAKİ seçimi — hesabın seferine bağlı tek yuva kayıt (`SKP18Kapi.secimAnahtari`).
+        "SKKalipAkis.siradakiSecim",
     ]
 
     /// Ön ekle doğan aileler (sezon kodu · ekran adı · olay kodu · deed adı).

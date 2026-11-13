@@ -124,7 +124,7 @@ struct SKKalipKarnesi: View {
                                   turBoyu: p16TurBoyu, voidSebepleri: p16VoidSebepleri)
         // I-P18b (S-P18-2 · e55c7669): tur karnesi (kare 5) + SURESI_DOLDU rozeti/satırı `SKP18Karnesi.swift`; kart defteri
         // ekranda (`SKKalipAkis`), cümle `SKKarne`de.
-        case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik)
+        case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik, seferId: seferId)
         // I-P17b (P17-PLAN §3): tur + ders karnesi (kare 4–5) `SKP17Karnesi.swift`; bölge defteri `SKDefterSunum.p17Satirlari`,
         // cümle `SKKarne`de (`ders.cumle`).
         case "P17": SKP17Karnesi(karne: karne, bolgeler: p17Bolgeler, seferDurumu: seferDurumu, turVoid: p17TurVoid, gold: odulGold,

@@ -126,8 +126,58 @@ enum SKP18Kapi {
     static func farkPayi(_ dX: Double, dil: SKParaDili) -> String {
         SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)
     }
+
+    // X210 (KARAR 155 b ruhu: oyuncunun seçimi kendiliğinden silinmez · 564 canlı gözlem a): SIRADAKİ seçimi uygulama yeniden
+    // açılınca da sefer sürdükçe korunur. Train'de sefer-yerel kayıt emsali yok → en dar hâli: TEK yuva yerel kayıt
+    // `"<seferId>|<sembol>"`; aynı sefer kapanınca silinir; kayıt yoksa (ya da başka seferinse) bugünkü davranış (`nil`).
+
+    /// Yerel kaydın (UserDefaults) anahtarı.
+    static let secimAnahtari = "SKKalipAkis.siradakiSecim"
+
+    /// Kaydın değeri: seçimin hangi sefere ait olduğu + sembol.
+    static func secimKaydi(seferId: String, sembol: String) -> String { seferId + "|" + sembol }
+
+    private static func ayir(_ kayit: String) -> (sefer: String, sembol: String)? {
+        guard let i = kayit.lastIndex(of: "|") else { return nil }
+        let (s, y) = (String(kayit[..<i]), String(kayit[kayit.index(after: i)...]))
+        return s.isEmpty || y.isEmpty ? nil : (s, y)
+    }
+
+    /// Açılışta geri okunan seçim: yalnız AYNI sefer açıkken ve sembol dersin `SYMS`indense; yoksa `nil` (bugünkü davranış).
+    static func kayitliSecim(_ kayit: String?, seferId: String, seferAcik: Bool, semboller: [String]) -> String? {
+        guard seferAcik, let k = kayit.flatMap(ayir), k.sefer == seferId, semboller.contains(k.sembol) else { return nil }
+        return k.sembol
+    }
+
+    /// Kayıt silinir mi: bu seferin kaydıysa ve sefer artık açık değilse; okunamayan kayıt da temizlenir. Başka seferin
+    /// kaydına dokunulmaz (yeni seçim tek yuvayı zaten ezer).
+    static func secimKaydiSilinir(_ kayit: String?, seferId: String, seferAcik: Bool) -> Bool {
+        guard let kayit else { return false }
+        guard let k = ayir(kayit) else { return true }
+        return !seferAcik && k.sefer == seferId
+    }
 }
 // P18-SAF:SON
+
+/// X210: SIRADAKİ seçiminin tek yuva yerel kaydına (UserDefaults) TEK erişim yeri; kural `SKP18Kapi`. Ekran (`SKKalipAkis`) okur ve
+/// yazar; sefer bitince oyuncu kalıbı değil karneyi gördüğünden silme hem ekranda hem `SKP18Karnesi`nde çağrılır.
+enum SKP18SecimKaydi {
+    static func oku(seferId: String, seferAcik: Bool, semboller: [String]) -> String? {
+        SKP18Kapi.kayitliSecim(UserDefaults.standard.string(forKey: SKP18Kapi.secimAnahtari), seferId: seferId,
+                               seferAcik: seferAcik, semboller: semboller)
+    }
+
+    static func yaz(seferId: String, sembol: String) {
+        UserDefaults.standard.set(SKP18Kapi.secimKaydi(seferId: seferId, sembol: sembol), forKey: SKP18Kapi.secimAnahtari)
+    }
+
+    static func temizle(seferId: String, seferAcik: Bool) {
+        let d = UserDefaults.standard
+        if SKP18Kapi.secimKaydiSilinir(d.string(forKey: SKP18Kapi.secimAnahtari), seferId: seferId, seferAcik: seferAcik) {
+            d.removeObject(forKey: SKP18Kapi.secimAnahtari)
+        }
+    }
+}
 
 enum SKP18Sunum {
 

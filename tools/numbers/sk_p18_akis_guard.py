@@ -15,6 +15,8 @@ Yasalar:
        kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
        çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
   X211 · DELTA · SHARE sabit hane: D2 `farkPayi` vektörleri EN+TR (gerçek `SKSayi` ile) · K tek kural + `farkHanesi = 0`.
+  X210 · SIRADAKİ seçimi kalıcı: D2 `kayitliSecim`/`secimKaydiSilinir` · K ekran init'te kayıttan, seçim yazıldıkça kayda,
+       sefer değişince kayıttan, sefer kapanınca silme (ekran + karne) — kural `SKP18Kapi`, erişim `SKP18SecimKaydi`.
   566 · açılışta yanlış OFFLINE (564 canlı ölçüm): D2 istem sınıfı (`SKTrainIstem.cikmadi`: iptal ≠ ağ hatası) + kart geri
        çekilmesi (2 · 4 · 8 sn, 4 deneme, kalıcı sonuç yinelenmez) · K `istemde` kendi satırında, `ilkDeger` iptali yükseltir,
        kapı görevin kendi anahtarından, istek görevden ayrı, geçici sonuçta pencere yeniden denenir, iptal edilen okuma
@@ -248,7 +250,7 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
     kr = yorumsuz(oku(KARNE, yasa))
     kk2 = yorumsuz(oku(KALIP_KARNE, yasa))
     sk = yorumsuz(oku(SKKARNE, yasa))
-    if 'case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik)' not in kk2 or '"P16", "P18"]' not in kk2:
+    if 'case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik, seferId: seferId)' not in kk2 or '"P16", "P18"]' not in kk2:
         yasa["K"].append("P18 karnesi `SKKalipKarnesi`nde çizilmiyor")
     if "SKTrainAkisKarnesi(.nesne(karne))" not in kr or "t.sureSatiri?.metin([:])" not in kr or 'k?.tur.rozet == "SURESI_DOLDU"' not in kr:
         yasa["K"].append("P18 karnesi sunucunun `{tur, ders}`ini / SURESI_DOLDU rozetini ve süre satırını okumuyor")
@@ -386,6 +388,30 @@ def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> 
         yasa["K"].append("X211 `farkPayi` sabit `farkHanesi = 0` ile biçimlemiyor (pilot `pcS(dX*100,0)`)")
     if re.search(r"SKSayi\.yuzde\([^\n]*dX[^\n]*hane: \d+\.\.\.", parca + ekran):
         yasa["K"].append("X211 fark yüzdesi değişken hanede (`hane: a...b`) biçimleniyor")
+    # X210 (KARAR 155 b ruhu): SIRADAKİ seçimi sefer sürdükçe yeniden açılışta korunur; tek kural `SKP18Kapi`, tek erişim
+    # `SKP18SecimKaydi`; sefer bitince oyuncu karneyi gördüğünden silme karnede de.
+    karne18 = oku(KARNE, yasa)
+    kk = oku(KALIP_KARNE, yasa)
+    if "_secili = State(initialValue: kayitliSecim(seferId: baglam.sefer.id))" not in ekran \
+            or "SKP18SecimKaydi.oku(seferId: seferId, seferAcik: seferAcik, semboller: semboller)" not in ekran:
+        yasa["K"].append("X210 açılışta seçim yerel kayıttan dönmüyor (yeniden açılınca SIRADAKİ sıfırlanır)")
+    if not re.search(r"\.onChange\(of: secili\) \{ _, yeni in\n[^\n]*\n\s*guard let yeni, seferAcik else \{ return \}\n\s*"
+                     r"SKP18SecimKaydi\.yaz\(seferId: baglam\.sefer\.id, sembol: yeni\)", ekran):
+        yasa["K"].append("X210 seçim yazılınca bu seferin kaydına yazılmıyor")
+    if ".task(id: SecimKaydiAnahtari(sefer: baglam.sefer.id, acik: seferAcik))" not in ekran \
+            or "SKP18SecimKaydi.temizle(seferId: baglam.sefer.id, seferAcik: seferAcik)" not in ekran:
+        yasa["K"].append("X210 ekranda sefer kapanınca kayıt silinmiyor")
+    if "if let seferId { SKP18SecimKaydi.temizle(seferId: seferId, seferAcik: seferAcik) }" not in karne18 \
+            or 'case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik, seferId: seferId)' not in kk:
+        yasa["K"].append("X210 karnede sefer bitince kayıt silinmiyor (sefer bitince ekran değil karne görünür)")
+    erisim = parca[parca.find("enum SKP18SecimKaydi"):]
+    if "SKP18Kapi.kayitliSecim(UserDefaults.standard.string(forKey: SKP18Kapi.secimAnahtari)" not in erisim \
+            or "SKP18Kapi.secimKaydi(seferId: seferId, sembol: sembol), forKey: SKP18Kapi.secimAnahtari)" not in erisim \
+            or "if SKP18Kapi.secimKaydiSilinir(d.string(forKey: SKP18Kapi.secimAnahtari), seferId: seferId, seferAcik: seferAcik) {" not in erisim:
+        yasa["K"].append("X210 `SKP18SecimKaydi` kuralı `SKP18Kapi`dan almıyor")
+    if "secili = kayitliSecim(seferId: yeni)" not in ekran or re.search(r"\n\s*secili = nil\n", ekran) \
+            or "UserDefaults" in ekran + karne18 or (parca + ekran + karne18).count("removeObject(forKey: SKP18Kapi.secimAnahtari)") != 1:
+        yasa["K"].append("X210 seçim kendiliğinden siliniyor ya da kayda `SKP18SecimKaydi` dışından dokunuluyor")
     # X200 (KARAR 155): çip her an dokunulur, seçimi tek kural yazar; seçim kartın sembolüne geri çekilmez.
     if "secili = SKP18Kapi.cipDokunusu(dokunulan: s)" not in ekran or "if etkin == nil { secili = s }" in ekran \
             or ".allowsHitTesting(etkin == nil)" in ekran or "SKP18Kapi.cipHali(sembol: s, etkinSym: etkin?.sym" not in ekran:

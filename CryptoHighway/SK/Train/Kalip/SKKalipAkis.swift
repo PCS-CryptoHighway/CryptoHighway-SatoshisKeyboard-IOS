@@ -54,6 +54,8 @@ struct SKKalipAkis: SKKalipGorunumu {
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
+        // X210: uygulama yeniden açıldığında SIRADAKİ seçimi aynı seferin yerel kaydından döner (ilk kendiliğinden karttan önce).
+        _secili = State(initialValue: kayitliSecim(seferId: baglam.sefer.id))
     }
 
     var body: some View {
@@ -92,15 +94,35 @@ struct SKKalipAkis: SKKalipGorunumu {
         .task(id: acmaAnahtari) { [acmaAnahtari] in
             await kendiligindenKart(acmaAnahtari)
         }
-        .onChange(of: baglam.sefer.id) { _, _ in
+        .onChange(of: secili) { _, yeni in
+            // X210: seçim yazıldıkça bu seferin tek yuva kaydına (kendiliğinden silinmez; sefer kapanınca silinir).
+            guard let yeni, seferAcik else { return }
+            SKP18SecimKaydi.yaz(seferId: baglam.sefer.id, sembol: yeni)
+        }
+        .task(id: SecimKaydiAnahtari(sefer: baglam.sefer.id, acik: seferAcik)) {
+            SKP18SecimKaydi.temizle(seferId: baglam.sefer.id, seferAcik: seferAcik)
+        }
+        .onChange(of: baglam.sefer.id) { _, yeni in
             mesgul = false
             kararHatasi = nil
             acmaHatasi = nil
             denenen = []
             denemeler = [:]
             kapananW = nil
-            secili = nil
+            secili = kayitliSecim(seferId: yeni)
         }
+    }
+
+    // MARK: - X210 seçim kaydı
+
+    private struct SecimKaydiAnahtari: Equatable {
+        let sefer: String
+        let acik: Bool
+    }
+
+    /// Bu seferin yerel kaydındaki SIRADAKİ seçimi (tek kural `SKP18Kapi.kayitliSecim`).
+    private func kayitliSecim(seferId: String) -> String? {
+        SKP18SecimKaydi.oku(seferId: seferId, seferAcik: seferAcik, semboller: semboller)
     }
 
     // MARK: - Veri

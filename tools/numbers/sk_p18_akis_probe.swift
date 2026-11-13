@@ -165,6 +165,27 @@ enum Probe {
         dogrula(!ornek.contains { $0.contains(".") || $0.contains(",") }, "D2", "farkPayi: hiçbir değer ondalık taşımamalı (sabit 0 hane)")
         dogrula(SKP18Kapi.farkHanesi == 0, "D2", "farkHanesi: pilotun hanesi 0")
 
+        // X210 (KARAR 155 b ruhu): SIRADAKİ seçimi sefer sürdükçe yeniden açılışta korunur; sefer kapanınca silinir.
+        let SY = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+        let kayit = SKP18Kapi.secimKaydi(seferId: "sf-1", sembol: "ETHUSDT")
+        let KS = SKP18Kapi.kayitliSecim, KSil = SKP18Kapi.secimKaydiSilinir
+        dogrula(KS(kayit, "sf-1", true, SY) == "ETHUSDT", "D2", "secimKaydi: aynı açık seferde yeniden açılışta seçim dönmeli")
+        dogrula(KS(nil, "sf-1", true, SY) == nil, "D2", "secimKaydi: kayıt yoksa bugünkü davranış (nil)")
+        dogrula(KS(kayit, "sf-2", true, SY) == nil, "D2", "secimKaydi: başka seferin kaydı bu sefere taşınmamalı")
+        dogrula(KS(kayit, "sf-1", false, SY) == nil, "D2", "secimKaydi: kapanmış seferde seçim dönmemeli")
+        dogrula(KS(kayit, "sf-1", true, ["BTCUSDT", "SOLUSDT"]) == nil, "D2", "secimKaydi: dersin sembollerinde olmayan seçim dönmemeli")
+        dogrula(KS(kayit, "sf-1", true, []) == nil, "D2", "secimKaydi: semboller bilinmeden seçim dönmemeli")
+        dogrula(KS("bozuk", "sf-1", true, SY) == nil && KS("sf-1|", "sf-1", true, SY) == nil && KS("|ETHUSDT", "", true, SY) == nil, "D2",
+                "secimKaydi: okunamayan kayıt seçim vermemeli")
+        let kayit2 = SKP18Kapi.secimKaydi(seferId: "a|b", sembol: "SOLUSDT")
+        dogrula(KS(kayit2, "a|b", true, SY) == "SOLUSDT", "D2", "secimKaydi: sefer kimliğinde ayraç olsa da sembol sondan ayrılmalı")
+        dogrula(KSil(kayit, "sf-1", false), "D2", "secimKaydiSilinir: bu sefer kapanınca kayıt silinmeli")
+        dogrula(!KSil(kayit, "sf-1", true), "D2", "secimKaydiSilinir: sefer sürerken kayıt kendiliğinden silinmemeli")
+        dogrula(!KSil(kayit, "sf-2", false) && !KSil(kayit, "sf-2", true), "D2", "secimKaydiSilinir: başka seferin kaydına dokunulmamalı")
+        dogrula(!KSil(nil, "sf-1", false), "D2", "secimKaydiSilinir: kayıt yokken silinecek bir şey yok")
+        dogrula(KSil("bozuk", "sf-1", true), "D2", "secimKaydiSilinir: okunamayan kayıt temizlenmeli")
+        dogrula(SKP18Kapi.secimAnahtari == "SKKalipAkis.siradakiSecim", "D2", "secimAnahtari: kayıt anahtarı sabit")
+
         print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
         exit(kirmizi == 0 ? 0 : 1)
     }

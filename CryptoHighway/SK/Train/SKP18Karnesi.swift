@@ -17,6 +17,8 @@ import SwiftUI
 struct SKP18Karnesi: View {
     let karne: [String: SKHamJSON]
     let seferAcik: Bool
+    /// X210: sefer bitince oyuncu kalıbı değil bu karneyi görür → SIRADAKİ seçim kaydı burada da silinir.
+    var seferId: String? = nil
 
     private var k: SKTrainAkisKarnesi? { SKTrainAkisKarnesi(.nesne(karne)) }
 
@@ -40,6 +42,9 @@ struct SKP18Karnesi: View {
                 // Şekil tutmadı: uydurma sayı yok, tek soluk satır.
                 Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             }
+        }
+        .task(id: "\(seferId ?? "")|\(seferAcik)") {
+            if let seferId { SKP18SecimKaydi.temizle(seferId: seferId, seferAcik: seferAcik) }
         }
     }
 
