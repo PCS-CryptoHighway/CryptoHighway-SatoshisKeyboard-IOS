@@ -14,13 +14,19 @@
   E6 DAVRANIŞ — sheet'in betik gövdesi node'da gerçek sayfanın etiketleri üzerinde koşar (sahte DOM;
      gövde ayrışmadan sorgu boş): TR → her `bundled` «GÖMÜLÜ» + lang="tr", SPM ve bilinmeyen tür
      aynen; EN → hiçbir etiket değişmez, lang yazılmaz; ekranda (lang'la büyütülmüş) BILDIRIM/TIPI 0.
+  E7 SWIFT SARMALAYICISI — `kokenEtiketleri` … `etiketBetigi` kaynaktan olduğu gibi çıkarılır, `xcrun swiftc`
+     ile DERLENİR ve koşar: «tr-TR» → d="tr", sözlük JSON'u kaçışlı, gövde aynen, sonuç E6'nın sahte DOM'unda
+     TR «GÖMÜLÜ»@tr; xcrun yoksa ⚪ (derlenmeyen sarmalayıcı kanıt değildir).
 """
 from __future__ import annotations
 import json
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 KOK = pathlib.Path(__file__).resolve().parents[2]
 UYG = KOK / "CryptoHighway"
@@ -64,8 +70,44 @@ def davranis(govde, dil, sozluk, etiketler):
     return json.loads(r.stdout), None
 
 
+def swift_betikleri(sh: str):
+    """→ ((TR betiği, EN betiği), None) ya da (None, neden). Kaynak bayt değiştirilmeden derlenir."""
+    if shutil.which("xcrun") is None:
+        return None, "xcrun yok"
+    a, b = sh.find("    static let kokenEtiketleri"), sh.find("    /// Yerel sayfa ve çapaları WebView'de kalır")
+    if a < 0 or b < a:
+        return None, "kaynakta kokenEtiketleri … etiketBetigi aralığı yok"
+    kod = ("import Foundation\nenum P {\n" + sh[a:b] + "}\n"
+           'print(P.etiketBetigi(dil: "tr-TR", sozluk: ["bundled": "GÖMÜLÜ", "x\\"/": "<\\u{2028}>"]))\n'
+           'print(P.etiketBetigi(dil: "en", sozluk: ["bundled": "bundled"]))\n')
+    dev = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+    with tempfile.TemporaryDirectory(prefix="chw-lisans-etiket-x197-") as d:
+        kaynak, ikili = pathlib.Path(d) / "p.swift", pathlib.Path(d) / "p"
+        kaynak.write_text(kod, encoding="utf-8")
+        r = subprocess.run(["xcrun", "swiftc", str(kaynak), "-o", str(ikili)], capture_output=True, text=True,
+                           env={**os.environ, "DEVELOPER_DIR": dev}, timeout=600)
+        if r.returncode != 0:
+            return None, "DERLENMEDİ: " + (r.stderr or r.stdout)[-600:]
+        k = subprocess.run([str(ikili)], capture_output=True, text=True, timeout=60)
+        satir = k.stdout.rstrip("\n").split("\n")  # U+2028 satır sayılmaz
+        return ((satir[0], satir[1]), None) if k.returncode == 0 and len(satir) == 2 else (None, f"koşmadı: {k.stderr[-300:]}")
+
+
+NODE_TAM = r"""
+const [betik, etiketler] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+const ogeler = etiketler.map((x) => ({ textContent: x, attr: {}, setAttribute(k, v) { this.attr[k] = v; } }));
+let yuklendi = false; const bekleyen = [];
+const document = { readyState: 'loading', querySelectorAll: (q) => (q === '.t' && yuklendi ? ogeler : []),
+  addEventListener: (o, f) => { if (o === 'DOMContentLoaded') bekleyen.push(f); } };
+new Function('document', betik)(document);
+yuklendi = true; bekleyen.forEach((f) => f());
+process.stdout.write(JSON.stringify(ogeler.map((o) => [o.textContent, o.attr.lang || null])));
+"""
+
+
 def main() -> int:
     bulgu: list[str] = []
+    olculemedi: list[str] = []
     m = re.search(r"^TUR = \{([^}]*)\}", URETEC.read_text(encoding="utf-8"), re.M)
     uretec = set(re.findall(r'"\w+":\s*"([^"]+)"', m.group(1))) if m else set()
     if not uretec:
@@ -132,13 +174,33 @@ def main() -> int:
             if [(x[0], x[1]) for x in sonuc_en] != [(x, None) for x in ornek]:
                 bulgu.append("E6 EN sayfada etiket değişti ya da lang yazıldı (EN bayt bayt aynı değil)")
 
+    if g and etiketler:
+        betikler, neden = swift_betikleri(sh)
+        if betikler is None:
+            (olculemedi if neden == "xcrun yok" else bulgu).append(f"E7 Swift sarmalayıcısı: {neden}")
+        else:
+            tr_b, en_b = betikler
+            if not tr_b.startswith('(function(){var d="tr",m={') or not tr_b.endswith(g.group(1) + "})();"):
+                bulgu.append(f"E7 TR betiği biçimi: {tr_b[:120]}…")
+            for b, beklenen in ((tr_b, [("GÖMÜLÜ", "tr") if x == "bundled" else (x, None) for x in etiketler]),
+                                (en_b, [(x, None) for x in etiketler])):
+                r = subprocess.run(["node", "-e", NODE_TAM], input=json.dumps([b, etiketler]), capture_output=True, text=True)
+                if r.returncode != 0:
+                    bulgu.append(f"E7 Swift'in ürettiği betik node'da koşmadı: {r.stderr.strip()[-300:]}")
+                    break
+                if [tuple(x) for x in json.loads(r.stdout)] != beklenen:
+                    bulgu.append("E7 Swift'in ürettiği betik beklenen etiketleri vermedi")
+
     for b in bulgu:
         print(f"   {b}")
     if bulgu:
         print(f"🔴 lisans_etiket_x197: {len(bulgu)} ihlal")
         return 1
+    if olculemedi:
+        print(f"⚪ lisans_etiket_x197: E1–E6 🟢 · {'; '.join(olculemedi)}")
+        return 2
     print(f"🟢 lisans_etiket_x197: etiket {len(etiketler)} ({', '.join(sorted(set(etiketler)))}) · çevrilen {len(sozluk)} · "
-          f"teknik ad {len(TEKNIK_AD & uretec)} · TR {sum(1 for x in etiketler if x in tr)} satır «{', '.join(tr[x] for x in sorted(tr))}» lang=tr · EN aynen")
+          f"teknik ad {len(TEKNIK_AD & uretec)} · TR {sum(1 for x in etiketler if x in tr)} satır «{', '.join(tr[x] for x in sorted(tr))}» lang=tr · EN aynen · Swift sarmalayıcısı derlendi")
     return 0
 
 

@@ -31,6 +31,8 @@ M = [
     ("M12 etiket betiği eklenmez", SH, "        ayar.userContentController.addUserScript(\n            WKUserScript(source: Self.etiketBetigi(dil: dil, sozluk: etiketler), injectionTime: .atDocumentEnd, forMainFrameOnly: true))\n", ""),
     ("M13 betik belge başında koşar (gövde yok, DOMContentLoaded'a kalır ama yer değişir)", SH, "injectionTime: .atDocumentEnd", "injectionTime: .atDocumentStart"),
     ("M14 sözlük dilden değil sabit EN'den", SH, '$0[$1] = AppLocale.t("legal.openSourceLicenses.kind.\\($1)")', '$0[$1] = $1'),
+    ("M15 Swift sarmalayıcısı dil kodunu bölmez (tr-TR)", SH, 'let kod = String(dil.split(separator: "-").first ?? "en")', "let kod = dil"),
+    ("M16 Swift sarmalayıcısı sözlüğü kaçışsız yazar", SH, 'return "(function(){var d=\\(json(kod)),m=\\(json(sozluk));" + etiketGovdesi + "})();"', 'return "(function(){var d=\\(json(kod)),m={\\(sozluk.map { "\\"\\($0.key)\\":\\"\\($0.value)\\"" }.joined(separator: ","))};" + etiketGovdesi + "})();"'),
 ]
 
 
