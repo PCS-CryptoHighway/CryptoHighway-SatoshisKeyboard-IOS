@@ -34,6 +34,15 @@
 - **Kanıt:** Debug **BUILD SUCCEEDED** · `SK_SUNUCU_WORKTREE=Server-565` **✅ 561 NÖBET, KIRMIZI YOK** (ilk koşuda T10 P18 fikstürü yeni zorunlu alanı taşımıyordu → düzeltildi) · `sk_p18_akis` mutasyon **51/51** (X132 2 yeni) · kare `../I-P18b-kare/x132/375-{en,tr}-piyasa.png` (SE 375: %32 · %29 · %9 · %29).
 - **Ölçülemedi:** canlı `/onizleme` ile PAY (P18 `denetimli`).
 
+## 2026-11-13 · iOS X133-b — tur başlığı: kısa coin adı · P18 «3 COINS» · ham BTCUSDT ve «–» yok · dal `sk-x133` (sk c5b8db01) · orkestra ba8dd763 · **push yok**
+
+- **Sorun:** P18 tur başlığı «ROUND 1 / 1 BTCUSDT · –» yazıyordu: Server P18 turu `sembol` = ilk kart, `aralik` = `'-'`; şerit ham sembolü ve yer tutucu aralığı basıyordu.
+- **Onarım (tek kaynak):** `SKDefterSunum.etiket(kalip:sembol:aralik:dil:)` defter ve şerit için tek etiket: kısa ad (`BTCUSDT → BTC`), yalnız okunur aralık (`'-'`/boş düşer), P07 likidite adları «·» ile, P17 aralık yazmaz. `SKTurDurumu`: P18 (`akis`) dersin `SYMS` sabiti 3 coin ise onaylı `sk.train.p16.ucCoin` («3 COINS» · «3 COIN»), değilse ek yok; ikili dalı aynı. `coinSayisi` oynatıcıdan `SYMS`ten.
+- **Rol taraması:** aynı başlık yapısındaki her kalıp `etiket`ten geçer (P02/P04/P07/P16/P17/tpSlTur/tasfiye). Başlık olmayan liste hücrelerinde ham `t.sembol` kalıyor (izleme): `SKKalipSinyal` :213 :273 · `SKKalipCagri` :341 :429 · `SKKalipTpSlTur` :1131 :1214 · `SKKalipTasfiye` :173 · `SKP07Karnesi` :332 :363.
+- **Kanıt:** Debug **BUILD SUCCEEDED** · `sk_p07_karne` etiket 6 vektör, 456 vaka, mutasyon **52/52** (+M47–M51) · `sk_defter_sunum_534` 40 fikstür kısa ada güncellendi, mutasyon 80/80 · `sk_p17_kabul_ret` ve `sk_tf2015_serit_kart` çapaları tek kaynağa taşındı (anlam aynı), mutasyon 95/95 · 12/12 · `sk_p10_tahmin` 44/44 · `sk_4xx_satiri` 76/76 · `sk_train` 384/384 · `SK_SUNUCU_WORKTREE=Server` **✅ 566 NÖBET, KIRMIZI YOK** · ad taraması 0.
+- **Kare (SK-547-A klonu, hesap A, yalıtık API 3564):** `X133b-kare/055718-en-p18.png` «ROUND 1 / 1 · 3 COINS · OPEN» · `055928-tr-p18.png` «TUR 1 / 1 · 3 COIN · AÇIK».
+- **Ölçülemedi:** tek sembollü kalıbın simde başlık karesi — hesap A'da açık tpSlTur seferi yok, başlık yalnız seferde çıkar; sefer açılmadı (onaysız kalıcı hâl). Davranış probe'da: `ETHUSDT · 15m → «ETH · 15DK»`, `SOLUSDT · '' → «SOL»`.
+
 ## 2026-11-13 · iOS X133 — iptal edilen istek kökte OFFLINE değil (566 izi) · dal `sk-x133` (sk 34f879d2) · orkestra ba8dd763 · **push yok**
 
 - **Sorun:** Train kökü `SKM3KokDurumu.init(trainHatasi:)` `default → .offline`; 566'nın yeni `istemde` sınıfı (görevi iptal edilen istek) da oraya düşüyordu. Çağıranlar (kök · ders listesi · yollar · iskelet yoklaması · oynatıcı yüklemesi) iptalde hâli ve son cevabı yazıyordu.
