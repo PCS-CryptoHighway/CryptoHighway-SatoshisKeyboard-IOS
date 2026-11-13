@@ -22,8 +22,8 @@
   R1 TEK YAZAR — `PositionsViewModel.recalculatePnL` `pnlUsd`'yi yalnız
      `KlasikPnlKurali.canliPnl(` sonucuyla yazar; gövdede `* margin * leverage` 0.
   R2 ROL TARAMASI — uygulamada `pnlUsd =` ataması yalnız adlı yerlerde: kural
-     yolu (`recalculatePnL`) + Server WS yayını (`applyPnL`, iki VM). Yeni bir
-     istemci ezmesi 🔴.
+     yolu (`recalculatePnL`) + Server WS yayını (`applyPnL`, iki VM) + X159 seçimi (`setPositions`,
+     yanıt ↔ taze canlı). Yeni bir istemci ezmesi 🔴.
   S1 SERVER ÇAPASI — Server kökünde: worker SK_1 satırını atlar (`rulesVersion:
      'CH_13'`), liste SK_1'i `sk1NetP1x` ile yazar, `payablePnl` = brüt −
      `settledP1x`, `calculatePnL` boyut = `baseEnergy·powerMultiplier/deploymentIndex`,
@@ -63,7 +63,10 @@ SRV_SKOR = "src/utils/p1xelScore.ts"
 
 # R2: `pnlUsd =` atamasının adlı evleri (dosya → izinli fonksiyon imzası).
 ATAMA_EVLERI = {
-    "CryptoHighway/ViewModel/PositionsViewModel.swift": ("private func recalculatePnL(", "func applyPnL(update: PnlUpdate)"),
+    # X159: `setPositions` yanıtla canlı arasında SEÇER (`CanliOncelik.secim`) — yeni sayı üretmez, Server'ın yanıtı ya da
+    # yukarıdaki iki evin taze değeri; `x159_pozisyon_pnl_guard` seçimin kendisini çiviler.
+    "CryptoHighway/ViewModel/PositionsViewModel.swift": ("private func recalculatePnL(", "func applyPnL(update: PnlUpdate)",
+                                                        "private func setPositions("),
     "CryptoHighway/ViewModel/SignalViewModel.swift": ("func applyPnL(update: PnlUpdate)",),
     # Kutlama kartının kendi alanı (kapanmış işlemin Server sayısı) — Position ezmesi değil.
     "CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift": ("    init(\n        pnlUsd: Double,",),
