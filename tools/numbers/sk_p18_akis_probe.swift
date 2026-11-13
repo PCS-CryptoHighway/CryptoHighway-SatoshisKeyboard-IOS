@@ -13,6 +13,12 @@ enum SKTrainAkisKartDurumu: String, CaseIterable {
     case bilinmeyen = "·bilinmeyen·"
 }
 
+/// X195: uygulamanın `SKTrainAkisSeritNoktasi`sı (Decodable, SwiftUI'siz alanlar); nöbetin R yasası alanları birebir sayar.
+struct SKTrainAkisSeritNoktasi: Equatable {
+    let dakikaMs: Int
+    let birikimli: Double?
+}
+
 @main
 enum Probe {
     static var iddia = 0
@@ -104,6 +110,30 @@ enum Probe {
         dogrula(SKP18Kapi.kartDenemeTavani == 4, "D2", "kartGeriCekilme: pencere başına en çok 4 deneme")
         dogrula(G(false, 1) == nil, "D2", "kartGeriCekilme: kalıcı sonuç (kabul · 409) yinelenmez")
         dogrula(G(true, 0) == nil, "D2", "kartGeriCekilme: deneme yapılmadan bekleme yok")
+
+        // X195: kart PENCERE'deyken şerit kartın sembolünün nöbet şeridinden, kartın penceresine süzülür; kapanışta sıçrama yok.
+        let N = { (m: Int, v: Double?) in SKTrainAkisSeritNoktasi(dakikaMs: W + m * 60_000, birikimli: v) }
+        let onceki = [SKTrainAkisSeritNoktasi(dakikaMs: W - 120_000, birikimli: 40), SKTrainAkisSeritNoktasi(dakikaMs: W - 60_000, birikimli: 55)]
+        let pencere = [N(0, 3), N(1, -2.5), N(2, 7)]
+        let olusan = N(3, 9)
+        let S = SKP18Kapi.seritNoktalari
+        dogrula(S(nil, win, onceki + pencere, olusan) == onceki + pencere + [olusan], "D2", "seritNoktalari: kart yokken nöbetin bütün şeridi + oluşan")
+        dogrula(S((W, .PENCERE, []), win, onceki + pencere, olusan) == pencere + [olusan], "D2",
+                "seritNoktalari: PENCERE kartında seri boşken nöbet şeridi pencereye süzülmeli (önceki pencere düşer)")
+        dogrula(!S((W, .PENCERE, []), win, onceki + pencere, olusan).isEmpty, "D2", "seritNoktalari: PENCERE kartında şerit boş kalmamalı")
+        dogrula(S((W, .PENCERE, []), win, onceki + pencere + [N(15, 1)], nil) == pencere, "D2",
+                "seritNoktalari: pencere sonu (W + WIN_MS) dışarıda")
+        dogrula(S((W, .PENCERE, []), nil, onceki + pencere, nil) == pencere, "D2", "seritNoktalari: WIN_MS yokken W'den sonrası")
+        let tamPencere = (0..<15).map { N($0, Double($0) - 4) }
+        dogrula(S((W, .PENCERE, []), win, onceki + tamPencere, nil) == S((W, .KAYIT, tamPencere), win, onceki + tamPencere, nil), "D2",
+                "seritNoktalari: kapanışta kartın kendi serisine sıçramasız (aynı noktalar)")
+        dogrula(S((W, .KAYIT, tamPencere), win, onceki, olusan) == tamPencere, "D2", "seritNoktalari: kaydedilen kart kendi serisini çizer")
+        dogrula(S((W, .KILITLI, []), win, onceki + pencere, olusan).isEmpty, "D2", "seritNoktalari: yalnız PENCERE nöbetten beslenir")
+        dogrula(S((W, .PENCERE, [N(0, 1)]), win, onceki + pencere, olusan) == [N(0, 1)], "D2", "seritNoktalari: kartın serisi geldiyse o")
+        dogrula(SKP18Kapi.buPencereGorunur(etkinDurum: nil) && SKP18Kapi.buPencereGorunur(etkinDurum: .PENCERE), "D2",
+                "buPencereGorunur: kart yokken ve PENCERE iken «This window» görünür")
+        dogrula(!SKTrainAkisKartDurumu.allCases.filter { $0 != .PENCERE }.contains { SKP18Kapi.buPencereGorunur(etkinDurum: $0) }, "D2",
+                "buPencereGorunur: kayıt/çağrı/kilitte gizli")
 
         print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
         exit(kirmizi == 0 ? 0 : 1)

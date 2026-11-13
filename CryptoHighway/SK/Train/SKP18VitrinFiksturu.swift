@@ -751,36 +751,7 @@ enum SKP18VitrinFiksturu {
        "durum": "PENCERE",
        "sonKararMs": null,
        "bant": null,
-       "seri": [
-        {
-         "dakikaMs": 1762470000000,
-         "birikimli": 0
-        },
-        {
-         "dakikaMs": 1762470060000,
-         "birikimli": 12.4
-        },
-        {
-         "dakikaMs": 1762470120000,
-         "birikimli": 30.1
-        },
-        {
-         "dakikaMs": 1762470180000,
-         "birikimli": 41.8
-        },
-        {
-         "dakikaMs": 1762470240000,
-         "birikimli": 38.2
-        },
-        {
-         "dakikaMs": 1762470300000,
-         "birikimli": 55.0
-        },
-        {
-         "dakikaMs": 1762470360000,
-         "birikimli": 71.3
-        }
-       ],
+       "seri": [],
        "deneme": null
       },
       "son": {
@@ -3424,36 +3395,7 @@ enum SKP18VitrinFiksturu {
        "durum": "PENCERE",
        "sonKararMs": null,
        "bant": null,
-       "seri": [
-        {
-         "dakikaMs": 1762470000000,
-         "birikimli": 0
-        },
-        {
-         "dakikaMs": 1762470060000,
-         "birikimli": 12.4
-        },
-        {
-         "dakikaMs": 1762470120000,
-         "birikimli": 30.1
-        },
-        {
-         "dakikaMs": 1762470180000,
-         "birikimli": 41.8
-        },
-        {
-         "dakikaMs": 1762470240000,
-         "birikimli": 38.2
-        },
-        {
-         "dakikaMs": 1762470300000,
-         "birikimli": 55.0
-        },
-        {
-         "dakikaMs": 1762470360000,
-         "birikimli": 71.3
-        }
-       ],
+       "seri": [],
        "deneme": null
       },
       "son": {

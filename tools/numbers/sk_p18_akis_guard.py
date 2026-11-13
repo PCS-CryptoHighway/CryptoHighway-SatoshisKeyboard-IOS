@@ -359,6 +359,23 @@ def istem_566(yasa: dict[str, list[str]], ekran: str, servis: str) -> str:
     return blok
 
 
+def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> None:
+    """X195 · X196 (2026-11-13): PENCERE kartında şerit + «This window» tek kuraldan; BOUGHT / SOLD aynı sabit hanede."""
+    if "SKP18Kapi.seritNoktalari(kart:" not in ekran or re.search(r"if let k = etkin \{ return k\.seri \}", ekran):
+        yasa["K"].append("X195 şerit `SKP18Kapi.seritNoktalari`dan değil (PENCERE kartında şerit boş kalır)")
+    if "if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik" not in ekran or "if etkin == nil, seferAcik" in ekran:
+        yasa["K"].append("X195 «This window» `buPencereGorunur`dan değil (kart PENCERE iken gizlenir)")
+    m = re.search(r"alinanSatilan: SKSayi\.sayi\(o\.alinan, hane: ([^,]+), dil: dil\) \+ \" / \" \+ "
+                  r"SKSayi\.sayi\(o\.satilan, hane: ([^,]+), dil: dil\)", parca)
+    if not m or m.group(1) != m.group(2) or "..." in m.group(1):
+        yasa["K"].append("X196 BOUGHT / SOLD iki taraf aynı SABİT hanede değil (`80.06 / 99.1`)")
+    mm = re.search(r"struct SKTrainAkisSeritNoktasi: Decodable, Equatable \{\s*let dakikaMs: Int\s*let birikimli: Double\?\s*\}",
+                   oku(TRAIN / "SKTrainModelleri.swift", yasa))
+    pm = re.search(r"struct SKTrainAkisSeritNoktasi: Equatable \{\s*let dakikaMs: Int\s*let birikimli: Double\?\s*\}", probe_kod)
+    if not (mm and pm):
+        yasa["R"].append("X195 `SKTrainAkisSeritNoktasi` alanları model ↔ probe birebir değil")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {y: [] for y in YASALAR}
     try:
@@ -390,6 +407,7 @@ def main() -> int:
         yasa["K"].append("AppCoordinator `-sk_p18_vitrin` kancası `#if DEBUG` içinde değil")
     n_anahtar = sozluk(yasa, ekran + "\n" + parca + "\n" + oku(KARNE, yasa))
     sunucu(yasa, kok, probe_kod)
+    x195(yasa, ekran, parca, probe_kod)
     istem = istem_566(yasa, ekran, servis)
     n_iddia = probe(yasa, saf + "\n" + istem)
     kirmizi = sum(len(v) for v in yasa.values())

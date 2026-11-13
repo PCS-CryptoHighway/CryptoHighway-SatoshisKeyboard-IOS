@@ -68,7 +68,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                 SKP18FarkSeridi(noktalar: seritNoktalari(s), bant: etkin?.bant.map { ($0.farkAlt, $0.farkUst) },
                                 eksen: etkin.flatMap { SKP18Kapi.seritEkseni(W: $0.W, winMs: winMs) }, winMs: winMs,
                                 durum: etkin?.durum == .PENCERE ? AppLocale.t("sk.train.p18.doluyor", value: "FILLING") : nil)
-                if etkin == nil, seferAcik, let n = izlemeSatiri(s) {
+                if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik, let n = izlemeSatiri(s) {
                     // Nöbetin oluşan dakikası: Server Y1-a'dan (fd2323ca) beri oluşan mumdan verir; `null` yalnız borsa
                     // deliği, dakika kapanışından sonraki 5 sn ya da bütçe kapalıyken → «—», sessizce düşmez (`sk_p18_akis_guard` K).
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.buPencere", value: "This window"),
@@ -141,11 +141,12 @@ struct SKKalipAkis: SKKalipGorunumu {
     /// Kendiliğinden kartın sembolü (oyuncunun seçimi; yoksa ilk sembol).
     private var acmaSembolu: String? { secili ?? semboller.first }
 
-    /// Şerit: etkin kartın kendi serisi; yoksa nöbetin seçili sembol şeritleri + oluşan dakika.
+    /// Şerit (X195, tek kural `SKP18Kapi.seritNoktalari`): kartın serisi; kart PENCERE'deyken kartın sembolünün nöbet
+    /// şeridi pencereye süzülür; kart yokken nöbetin seçili sembol şeridi + oluşan dakika.
     private func seritNoktalari(_ sembol: String) -> [SKTrainAkisSeritNoktasi] {
-        if let k = etkin { return k.seri }
-        guard let s = izlemeSatiri(sembol) else { return [] }
-        return s.serit + (s.olusan.map { [$0] } ?? [])
+        let s = izlemeSatiri(sembol)
+        return SKP18Kapi.seritNoktalari(kart: etkin.map { ($0.W, $0.durum, $0.seri) }, winMs: winMs,
+                                        serit: s?.serit ?? [], olusan: s?.olusan)
     }
 
     /// Fiyat yatay bandı (kilitten önce, sunucunun `bant.fiyatAlt/Ust`).

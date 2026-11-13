@@ -77,6 +77,24 @@ enum SKP18Kapi {
         guard yinelenir, deneme >= 1, deneme < kartDenemeTavani else { return nil }
         return Double(1 << deneme)
     }
+
+    /// X195: CUM. DELTA şeridinin noktaları. Kart PENCERE'deyken sunucunun `seri`si boştur (`akis.ts` `e.ol` yokken `[]`);
+    /// o zaman kartın sembolünün nöbet şeridi (`serit` + `olusan`) kartın penceresine [W, W + WIN_MS) süzülür. İki seri
+    /// aynı formül (pencere başından birikimli alınan − satılan), kapanışta kartın kendi `seri`sine sıçramasız geçilir.
+    /// Kart yokken nöbetin bütün şeridi; kartın serisi geldiyse o.
+    static func seritNoktalari(kart: (W: Int, durum: SKTrainAkisKartDurumu, seri: [SKTrainAkisSeritNoktasi])?, winMs: Int?,
+                               serit: [SKTrainAkisSeritNoktasi], olusan: SKTrainAkisSeritNoktasi?) -> [SKTrainAkisSeritNoktasi] {
+        let nobet = serit + (olusan.map { [$0] } ?? [])
+        guard let k = kart else { return nobet }
+        guard k.seri.isEmpty, k.durum == .PENCERE else { return k.seri }
+        return nobet.filter { n in n.dakikaMs >= k.W && (winMs.map { n.dakikaMs < k.W + $0 } ?? true) }
+    }
+
+    /// X195: «This window» (oluşan dakika) satırı kart yokken ve kart PENCERE'deyken görünür; kayıt/çağrı/kilitte kartın
+    /// kendi ölçüsü konuşur.
+    static func buPencereGorunur(etkinDurum: SKTrainAkisKartDurumu?) -> Bool {
+        etkinDurum == nil || etkinDurum == .PENCERE
+    }
 }
 // P18-SAF:SON
 
@@ -189,7 +207,7 @@ enum SKP18Sunum {
     static func olcuSatirlari(_ o: SKTrainAkisOlcu, dil: SKParaDili) -> OlcuSatirlari {
         OlcuSatirlari(fiyat: (o.pX > 0 ? "+" : "") + SKSayi.sayi(o.pX, hane: 2, dil: dil),
                       fark: SKSayi.yuzde(o.dX * 100, dil: dil, hane: 0...1),
-                      alinanSatilan: SKSayi.sayi(o.alinan, hane: 0...2, dil: dil) + " / " + SKSayi.sayi(o.satilan, hane: 0...2, dil: dil),
+                      alinanSatilan: SKSayi.sayi(o.alinan, hane: 2, dil: dil) + " / " + SKSayi.sayi(o.satilan, hane: 2, dil: dil),
                       atr: SKSayi.fiyat(o.atr, dil: dil, hane: 2))
     }
 }

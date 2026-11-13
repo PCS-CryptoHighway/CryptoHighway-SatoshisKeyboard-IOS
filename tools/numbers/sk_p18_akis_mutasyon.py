@@ -110,6 +110,18 @@ MUTANTLAR = [
     ("566-tazele-iptal-offline", OYN, "            if h == .istemde { return false }\n", "", "K"),
     ("566-saat-utc", PARCA, "saatDilimi: TimeZone = .current", 'saatDilimi: TimeZone = TimeZone(identifier: "UTC")!', "K"),
     ("566-saat-dilimi-kullanilmaz", PARCA, "        f.timeZone = saatDilimi\n", "        f.timeZone = .gmt\n", "K"),
+    # X195 · X196 (2026-11-13): PENCERE kartında şerit + «This window»; BOUGHT / SOLD aynı sabit hane.
+    ("x195-pencere-seri-bos", PARCA, "guard k.seri.isEmpty, k.durum == .PENCERE else { return k.seri }", "return k.seri", "D2"),
+    ("x195-onceki-pencere-sizar", PARCA, "n.dakikaMs >= k.W && (winMs", "n.dakikaMs >= 0 && (winMs", "D2"),
+    ("x195-pencere-sonu-dahil", PARCA, "n.dakikaMs < k.W + $0", "n.dakikaMs <= k.W + $0", "D2"),
+    ("x195-olusan-duser", PARCA, "let nobet = serit + (olusan.map { [$0] } ?? [])", "let nobet = serit", "D2"),
+    ("x195-her-durum-nobetten", PARCA, "guard k.seri.isEmpty, k.durum == .PENCERE else", "guard k.seri.isEmpty else", "D2"),
+    ("x195-bu-pencere-yalniz-kartsiz", PARCA, "etkinDurum == nil || etkinDurum == .PENCERE", "etkinDurum == nil", "D2"),
+    ("x195-ekran-eski-serit", EKRAN, "        let s = izlemeSatiri(sembol)\n        return SKP18Kapi.seritNoktalari(", "        if let k = etkin { return k.seri }\n        let s = izlemeSatiri(sembol)\n        return SKP18Kapi.seritNoktalari(", "K"),
+    ("x195-ekran-eski-bu-pencere", EKRAN, "if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik", "if etkin == nil, seferAcik", "K"),
+    ("x196-hane-aralik", PARCA, "SKSayi.sayi(o.alinan, hane: 2, dil: dil)", "SKSayi.sayi(o.alinan, hane: 0...2, dil: dil)", "K"),
+    ("x196-hane-farkli", PARCA, "SKSayi.sayi(o.satilan, hane: 2, dil: dil)", "SKSayi.sayi(o.satilan, hane: 1, dil: dil)", "K"),
+    ("x195-probe-alan-kaydi", PROBE, "    let dakikaMs: Int\n    let birikimli: Double?\n}", "    let dakikaMs: Int\n    let birikimli: Double?\n    var x = 0\n}", "R"),
 ]
 
 

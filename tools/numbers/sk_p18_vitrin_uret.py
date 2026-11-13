@@ -106,8 +106,9 @@ def gorunur(hal: str, W: int) -> dict:
     son = {"W": kapanan - WIN, "sym": "BTCUSDT", "secim": "H",
            "ol": {"dX": 0.142, "pX": 0.12, "alinan": 412.8, "satilan": 310.1, "atr": 412.75, "okuma": "A"}, "isabet": False}
     if hal == "pencere" or hal == "cevrimdisi":
+        # X195: Server `akisGorunurDurum` PENCERE kartında `seri: []` verir (`e.ol` kilitte doğar, akis.ts) — şerit nöbetten.
         e = {"sym": "BTCUSDT", "W": W, "durum": "PENCERE", "sonKararMs": None, "bant": None,
-             "seri": serit(W, BTC_SERIT[:7]), "deneme": None}
+             "seri": [], "deneme": None}
         return {"etkinKart": e, "son": son, "kartlar": defter + [kart(W, "BTCUSDT", "PENCERE")], "turYeri": None}
     if hal == "kayit":
         e = {"sym": "SOLUSDT", "W": kapanan, "durum": "KAYIT", "sonKararMs": None, "bant": None,
