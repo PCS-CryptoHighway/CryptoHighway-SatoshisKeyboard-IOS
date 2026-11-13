@@ -61,6 +61,12 @@ final class SKArenaRoyaleViewModel {
     @ObservationIgnored private var afisSayaci = 0
     @ObservationIgnored private var okumaUcusta = false
     @ObservationIgnored private var bekleyenOkuma = false
+    /// X162: «royale» · «durum» · «gecmis» yalnız EN SON çıkan okumanın yanıtıyla
+    /// yazılır. Tik, WS karesi, `eylem`, `katil` aynı royale'yi üst üste okur;
+    /// DONE'dan sonra geç dönen LIVE tik okuması ekranı LIVE'da bırakıyordu
+    /// (lobi döngüsü LIVE'da yoklamaz → takılı). `ayril`/`lobiyeDon` önceki
+    /// okumaları geçersiz kılar: eski yoklama terk edilen koltuğu geri getirmez.
+    @ObservationIgnored private var sira = SKYanitSirasi()
     @ObservationIgnored private var lobiIsi: Task<Void, Never>?
     @ObservationIgnored private var kalpAtisi = -1
 
@@ -133,10 +139,13 @@ final class SKArenaRoyaleViewModel {
             baglanti = .offline
             return
         }
+        let n = sira.basla("gecmis")
         do {
             let ben = try await servis.ben()
+            guard sira.yazar("gecmis", n) else { return }   // X162: arada yeni okuma çıktı — o yazar
             gecmis = ben.history.royales
         } catch {
+            guard sira.yazar("gecmis", n) else { return }
             let h = SKArenaHatasi.sinifla(error)
             kapali = h == .modulKapali
             hesap = h == .hesapGerekli
@@ -150,8 +159,10 @@ final class SKArenaRoyaleViewModel {
     }
 
     private func durumuOku() async {
+        let n = sira.basla("durum")
         do {
             let d = try await servis.royaleDurumu()
+            guard sira.yazar("durum", n) else { return }   // X162: eski yoklama koltuğu geri getirmez
             durum = d
             durumOkundu = Date()
             kapali = false
@@ -166,6 +177,7 @@ final class SKArenaRoyaleViewModel {
         } catch {
             // 571 (X133 deseni): lobi döngüsü durdurulunca uçuştaki okuma iptal olur — bağlantı hâline dokunmaz.
             if Task.isCancelled { return }
+            guard sira.yazar("durum", n) else { return }
             let h = SKArenaHatasi.sinifla(error)
             if h.baglantiHatasi {
                 kapali = h == .modulKapali
@@ -176,7 +188,8 @@ final class SKArenaRoyaleViewModel {
     }
 
     private func royaleyiOku(_ id: String) async {
-        guard let r = try? await servis.royale(id) else { return }
+        let n = sira.basla("royale")
+        guard let r = try? await servis.royale(id), sira.yazar("royale", n) else { return }
         royaleyiKur(r)
     }
 
@@ -243,7 +256,8 @@ final class SKArenaRoyaleViewModel {
                     tikOku()
                 }
             }
-            guard let taze = try? await servis.royale(r.id), royale?.id == taze.id else { return }
+            let n = sira.basla("royale")
+            guard let taze = try? await servis.royale(r.id), sira.yazar("royale", n), royale?.id == taze.id else { return }
             royaleyiKur(taze)
         }
     }
@@ -257,7 +271,9 @@ final class SKArenaRoyaleViewModel {
         Task {
             defer { mesgul = false }
             do {
+                let n = sira.basla("royale")
                 let r = try await servis.royaleKatil()
+                guard sira.yazar("royale", n) else { await durumuOku(); return }
                 royale = nil
                 royaleyiKur(r)
                 SKSesCalar.ortak.cal(.stamp, kazanc: 0.6)
@@ -282,8 +298,10 @@ final class SKArenaRoyaleViewModel {
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.5)
                 odadanCik()
                 royale = nil
+                sira.basla("royale")   // X162: uçuştaki royale okuması terk edilen masayı geri getirmez
                 await durumuOku()
-                if let ben = try? await servis.ben() { gecmis = ben.history.royales }
+                let n = sira.basla("gecmis")
+                if let ben = try? await servis.ben(), sira.yazar("gecmis", n) { gecmis = ben.history.royales }
             } catch {
                 uyari = SKArenaHatasi.sinifla(error)
                 baglantiyiDenetle()
@@ -295,6 +313,7 @@ final class SKArenaRoyaleViewModel {
     func lobiyeDon() {
         odadanCik()
         royale = nil
+        sira.basla("royale")   // X162: uçuştaki royale okuması lobiden sonra yazmaz
         Task { await durumuOku() }
     }
 
@@ -315,16 +334,18 @@ final class SKArenaRoyaleViewModel {
                     let k = try await servis.kapat(p.id)
                     kapandi(k)
                 }
+                let n1 = sira.basla("royale")
                 var guncel = (try? await servis.royale(r.id)) ?? r
-                royaleyiKur(guncel)
+                if sira.yazar("royale", n1) { royaleyiKur(guncel) }
                 guard e != .kapat, guncel.status == "LIVE", let gb = guncel.you, !gb.out else { return }
                 let nakit = gb.cashUsd.rounded(.down)
                 guard nakit >= 1 else { return }
                 _ = try await servis.ac(mac: guncel.id, pazar: guncel.market,
                                         taraf: e == .long ? "long" : "short", teminat: nakit)
                 SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+                let n2 = sira.basla("royale")
                 guncel = (try? await servis.royale(r.id)) ?? guncel
-                royaleyiKur(guncel)
+                if sira.yazar("royale", n2) { royaleyiKur(guncel) }
             } catch {
                 let h = SKArenaHatasi.sinifla(error)
                 SKSesCalar.ortak.cal(.hiss, kazanc: 0.4)
