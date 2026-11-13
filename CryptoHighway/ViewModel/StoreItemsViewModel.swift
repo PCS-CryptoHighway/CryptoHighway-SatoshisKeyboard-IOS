@@ -73,6 +73,11 @@ final class StoreItemsViewModel: ObservableObject {
     @Published var cancelBidError: String? = nil
 
     private var cancellables = Set<AnyCancellable>()
+    /// X162: her liste ailesinde yalnız EN SON çıkan ilk sayfa isteği yazar; uçuş
+    /// sürerken gelen `forceRefresh` (filtre değişimi · alım/teklif sonrası tazeleme)
+    /// atılmaz. Önceden atılıyordu: ESKİ filtrenin uçuştaki sonucu son hâl oluyordu.
+    /// Devam sayfası yalnız arada yeni ilk sayfa çıkmadıysa eklenir.
+    private var sira = SKYanitSirasi()
 
     // MARK: - Helpers
     private func currentKey() -> StoreItemsRepository.QueryKey {
@@ -84,7 +89,8 @@ final class StoreItemsViewModel: ObservableObject {
         forceRefresh: Bool = false,
         limit: Int = 20
     ) {
-        guard !isLoadingUserStoreBidsFirstPage else { return }
+        guard !isLoadingUserStoreBidsFirstPage || forceRefresh else { return }
+        let n = sira.basla("storeBids")
         userStoreBidsError = nil
         isLoadingUserStoreBidsFirstPage = true
 
@@ -102,14 +108,14 @@ final class StoreItemsViewModel: ObservableObject {
             )
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("storeBids", n) else { return }
                 self.isLoadingUserStoreBidsFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.userStoreBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("storeBids", n) else { return }
                 self.userStoreBids = output.items
                 self.canLoadMoreUserStoreBids = (output.nextCursor?.isEmpty == false)
             }
@@ -119,6 +125,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - User Store Bids: Load More
     func loadMoreUserStoreBids(limit: Int = 20) {
         guard canLoadMoreUserStoreBids, !isLoadingUserStoreBidsMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("storeBids")
         userStoreBidsError = nil
         isLoadingUserStoreBidsMore = true
 
@@ -134,13 +142,14 @@ final class StoreItemsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingUserStoreBidsMore = false
+                guard self.sira.yazar("storeBids", nesil) else { return }
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserStoreBids = false
                     let appError = ErrorMapper.toAppError(err)
                     self.userStoreBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("storeBids", nesil) else { return }
                 self.userStoreBids = Self.dedup(self.userStoreBids + output.items, by: \.id)
                 self.canLoadMoreUserStoreBids = (output.nextCursor?.isEmpty == false)
             }
@@ -160,7 +169,8 @@ final class StoreItemsViewModel: ObservableObject {
         forceRefresh: Bool = false,
         limit: Int = 20
     ) {
-        guard !isLoadingUserItemsBidsFirstPage else { return }
+        guard !isLoadingUserItemsBidsFirstPage || forceRefresh else { return }
+        let n = sira.basla("itemsBids")
         userItemsBidsError = nil
         isLoadingUserItemsBidsFirstPage = true
 
@@ -178,14 +188,14 @@ final class StoreItemsViewModel: ObservableObject {
             )
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("itemsBids", n) else { return }
                 self.isLoadingUserItemsBidsFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.userItemsBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("itemsBids", n) else { return }
                 self.userStoreItemsBids = output.items
                 self.canLoadMoreUserItemsBids = (output.nextCursor?.isEmpty == false)
             }
@@ -195,6 +205,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - User Store Items Bids: Load More
     func loadMoreUserStoreItemsBids(limit: Int = 20) {
         guard canLoadMoreUserItemsBids, !isLoadingUserItemsBidsMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("itemsBids")
         userItemsBidsError = nil
         isLoadingUserItemsBidsMore = true
 
@@ -210,13 +222,14 @@ final class StoreItemsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingUserItemsBidsMore = false
+                guard self.sira.yazar("itemsBids", nesil) else { return }
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserItemsBids = false
                     let appError = ErrorMapper.toAppError(err)
                     self.userItemsBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("itemsBids", nesil) else { return }
                 self.userStoreItemsBids = Self.dedup(self.userStoreItemsBids + output.items, by: \.id)
                 self.canLoadMoreUserItemsBids = (output.nextCursor?.isEmpty == false)
             }
@@ -236,7 +249,8 @@ final class StoreItemsViewModel: ObservableObject {
         forceRefresh: Bool = false,
         limit: Int = 20
     ) {
-        guard !isLoadingUserItemsFirstPage else { return }
+        guard !isLoadingUserItemsFirstPage || forceRefresh else { return }
+        let n = sira.basla("userItems")
         userItemsError = nil
         isLoadingUserItemsFirstPage = true
 
@@ -254,14 +268,14 @@ final class StoreItemsViewModel: ObservableObject {
             )
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("userItems", n) else { return }
                 self.isLoadingUserItemsFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.userItemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("userItems", n) else { return }
                 self.userStoreItems = output.items
                 self.canLoadMoreUserItems = (output.nextCursor?.isEmpty == false)
             }
@@ -271,6 +285,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - User Store Items: Load More
     func loadMoreUserStoreItems(limit: Int = 20) {
         guard canLoadMoreUserItems, !isLoadingUserItemsMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("userItems")
         userItemsError = nil
         isLoadingUserItemsMore = true
 
@@ -286,13 +302,14 @@ final class StoreItemsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingUserItemsMore = false
+                guard self.sira.yazar("userItems", nesil) else { return }
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserItems = false
                     let appError = ErrorMapper.toAppError(err)
                     self.userItemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("userItems", nesil) else { return }
                 self.userStoreItems = Self.dedup(self.userStoreItems + output.items, by: \.id)
                 self.canLoadMoreUserItems = (output.nextCursor?.isEmpty == false)
             }
@@ -310,7 +327,8 @@ final class StoreItemsViewModel: ObservableObject {
 
     // MARK: - Store Items: First Page
     func loadFirstPage(forceRefresh: Bool = false, limit: Int = 10) {
-        guard !isLoadingFirstPage else { return }
+        guard !isLoadingFirstPage || forceRefresh else { return }
+        let n = sira.basla("items")
         itemsError = nil
         isLoadingFirstPage = true
 
@@ -319,14 +337,14 @@ final class StoreItemsViewModel: ObservableObject {
             .fetchStoreItemsFirstPage(limit: limit, key: key, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("items", n) else { return }
                 self.isLoadingFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.itemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("items", n) else { return }
                 self.items = output.items
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
             }
@@ -336,6 +354,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - Store Items: Load More
     func loadMore(limit: Int = 10) {
         guard canLoadMore, !isLoadingMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("items")
         itemsError = nil
         isLoadingMore = true
 
@@ -346,6 +366,7 @@ final class StoreItemsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                guard self.sira.yazar("items", nesil) else { return }
                 if case .failure(let err) = completion {
                     // noMorePages dahil
                     self.canLoadMore = false
@@ -353,7 +374,7 @@ final class StoreItemsViewModel: ObservableObject {
                     self.itemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("items", nesil) else { return }
                 // Repo zaten merge + dedup yaptı; yine de güvenli kalalım:
                 self.items = Self.dedup(self.items + output.items, by: \.id)
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
@@ -370,7 +391,8 @@ final class StoreItemsViewModel: ObservableObject {
 
     // MARK: - User Bids: First Page
     func loadUserBidsFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
-        guard !isLoadingBidsFirstPage else { return }
+        guard !isLoadingBidsFirstPage || forceRefresh else { return }
+        let n = sira.basla("bids")
         bidsError = nil
         isLoadingBidsFirstPage = true
 
@@ -384,14 +406,14 @@ final class StoreItemsViewModel: ObservableObject {
             .fetchUserBidsFirstPage(userId: userId, limit: limit, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else { return }
+                guard let self, self.sira.yazar("bids", n) else { return }
                 self.isLoadingBidsFirstPage = false
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.bidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("bids", n) else { return }
                 self.userBids = output.items
                 self.canLoadMoreBids = (output.nextCursor?.isEmpty == false)
             }
@@ -401,6 +423,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - User Bids: Load More
     func loadMoreUserBids(limit: Int = 20) {
         guard canLoadMoreBids, !isLoadingBidsMore else { return }
+        // X162: bu sayfa hangi ilk sayfanın devamı — arada yeni ilk sayfa çıkarsa yanıt eklenmez.
+        let nesil = sira.sonNo("bids")
         bidsError = nil
         isLoadingBidsMore = true
 
@@ -416,13 +440,14 @@ final class StoreItemsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingBidsMore = false
+                guard self.sira.yazar("bids", nesil) else { return }
                 if case .failure(let err) = completion {
                     self.canLoadMoreBids = false
                     let appError = ErrorMapper.toAppError(err)
                     self.bidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
-                guard let self else { return }
+                guard let self, self.sira.yazar("bids", nesil) else { return }
                 self.userBids = Self.dedup(self.userBids + output.items, by: \.id)
                 self.canLoadMoreBids = (output.nextCursor?.isEmpty == false)
             }
