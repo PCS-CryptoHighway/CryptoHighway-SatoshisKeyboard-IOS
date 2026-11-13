@@ -18,6 +18,8 @@
 //  günceller. Tik yeni aralığa düşünce oluşan mum açılır VE geçmiş yeniden
 //  istenir: kapanan mum sunucunun kesin değerine (hacim dahil) oturur.
 //  Oluşan mumun hacmi tikten uydurulmaz: sunucunun son okumasıdır.
+//  Sunucu önbelleği aralığın yarısı kadar eski dönebilir: bayat yanıt canlı
+//  tikin açtığı mumu silmez (`gecmisBirlestir`, Blok 578 · X148).
 //
 //  ═══ DÜRÜSTLÜK (KARAR 97 aynen) ═══════════════════════════════════════════
 //  OFFLINE: son görülen mumlar + hacim + bantlar SOLUK, üstte fiyat + yaş
@@ -355,13 +357,22 @@ struct SKTrainGrafigi: View {
             }
             guard istenen == anahtar else { return .dolu }
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
-            if !yeni.isEmpty || yukluAnahtar != anahtar { mumlar = yeni }
+            if yukluAnahtar != anahtar { mumlar = yeni }
+            // X148 (578): bayat önbellek yanıtı canlı tikin açtığı mumu silmez (`gecmisBirlestir`).
+            else if !yeni.isEmpty {
+                mumlar = SKTrainGrafikSunum.gecmisBirlestir(yerel: mumlar.map(Self.sunumMumu), yeni: yeni.map(Self.sunumMumu),
+                                                            n: mumSayisi).map(Self.grafikMumu)
+            }
             yukluAnahtar = anahtar
             // I-P08a: perp mark fiyatı spot «son görülen» kaydına yazılmaz (terminal/katman spot okur; birimler karışmaz).
-            if !kaynak.perp, let son = yeni.last {
-                // Oluşan mumun kapanış anı gelecekte olabilir → son GÖRÜLEN an şimdi değil, kaynağınki.
-                SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close,
-                                           an: min(son.closeTime, Date().timeIntervalSince1970))
+            if !kaynak.perp {
+                // X150 (KARAR 97 · RN 573 `sonGorulen` eşi): son görülen = anı KESİN bilinen en yeni gerçek gözlem. Geçmişten
+                // yalnız son KAPANMIŞ mum (oluşan mumun kapanışının ne zaman görüldüğü bilinmez); canlı tik yeniyse o kalır.
+                let tik = SKGrafikSonNokta.ortak.oku(sembol).map { SKTrainGrafikSunum.Gozlem(fiyat: $0.fiyat, an: $0.an) }
+                if let g = SKTrainGrafikSunum.sonGorulen(tik: tik, mumlar: yeni.map(Self.sunumMumu),
+                                                         simdi: Date().timeIntervalSince1970), g != tik {
+                    SKGrafikSonNokta.ortak.yaz(sembol, fiyat: g.fiyat, an: g.an)
+                }
             }
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
             return yeni.isEmpty ? .bos : .dolu
@@ -398,6 +409,16 @@ struct SKTrainGrafigi: View {
         case .yok:
             break
         }
+    }
+
+    private static func sunumMumu(_ c: Candle) -> SKTrainGrafikSunum.Mum {
+        SKTrainGrafikSunum.Mum(acilis: c.openTime, open: c.open, high: c.high, low: c.low, close: c.close,
+                               hacim: c.volume, kapanis: c.closeTime)
+    }
+
+    private static func grafikMumu(_ m: SKTrainGrafikSunum.Mum) -> Candle {
+        Candle(openTime: m.acilis, open: m.open, high: m.high, low: m.low, close: m.close,
+               volume: m.hacim, quoteVolume: 0, closeTime: m.kapanis, takerBuyQuoteVolume: 0)
     }
 }
 
@@ -473,6 +494,46 @@ enum SKTrainGrafikSunum {
         let bas = floor(simdi / aralikSn) * aralikSn
         return .yeniMum(Mum(acilis: bas, open: fiyat, high: fiyat, low: fiyat, close: fiyat,
                             hacim: 0, kapanis: bas + aralikSn - 0.001))
+    }
+
+    /// X148 (578 · RN 573 `gecmisBirlestir` eşi): yeniden istenen geçmiş elde olanla birleşir. Server `klines`
+    /// önbelleği aralığın yarısı kadar eski olabilir (`klines.service`: TTL = aralık/2). Canlı tik yeni aralığın mumunu
+    /// açıp geçmişi yeniden isteyince bayat yanıt o mumu siliyordu; sonraki tik mumu yeniden açıp yine istiyordu —
+    /// önbellek düşene dek (15m'de ≤ 7,5 dk) saniyede birkaç istek ve donmuş fiyat (578 simi).
+    /// Kural: yanıtın son mumundan YENİ yerel mumlar (yalnız canlı tikten doğmuş olabilirler) sona eklenir, pencere `n`.
+    /// Yanıt güncelse (yerelde ondan yeni mum yok) aynen alınır — kapanan mum sunucunun kesin değerine oturur.
+    /// Bayat yanıtın son mumu önbellek anında oluşuyordu; yerel aynı mumu kapanışına dek tiklerle gördü → açılış
+    /// yanıtın, fitil iki okumanın birleşimi, kapanış yerelin, hacim büyüğü (kapanış önbellek anına geri sıçramaz).
+    static func gecmisBirlestir(yerel: [Mum], yeni: [Mum], n: Int) -> [Mum] {
+        guard let sonYeni = yeni.last else { return yeni }
+        let ek = yerel.filter { $0.acilis > sonYeni.acilis }
+        guard !ek.isEmpty else { return yeni }
+        var birlesik = yeni
+        if let y = yerel.last(where: { $0.acilis == sonYeni.acilis }) {
+            birlesik[birlesik.count - 1] = Mum(acilis: sonYeni.acilis, open: sonYeni.open, high: max(sonYeni.high, y.high),
+                                              low: min(sonYeni.low, y.low), close: y.close,
+                                              hacim: max(sonYeni.hacim, y.hacim), kapanis: sonYeni.kapanis)
+        }
+        birlesik += ek
+        return birlesik.count > n ? Array(birlesik.suffix(n)) : birlesik
+    }
+
+    /// Fiyat + anı birlikte kesin bir gözlem (RN `Gozlem`).
+    struct Gozlem: Equatable {
+        let fiyat: Double
+        let an: Double
+    }
+
+    /// X150 (KARAR 97 · RN 573 `sonGorulen` eşi): «son görülen» = anı KESİN bilinen en yeni gerçek gözlem. Kaynak yalnız
+    /// iki: canlı tik (fiyat + anı) ve geçmişin son KAPANMIŞ mumu (kapanış + kapanış anı). OLUŞAN mum (kapanışı
+    /// gelecekte) kaynak değil: önbellek aralığın yarısı kadar eski olabilir, kapanışın ne zaman görüldüğü bilinmez
+    /// (eski `min(kapanış, şimdi)` OFFLINE'da «6 sn önce» diyordu, gerçek son tik daha eskiydi). Yeni olan kazanır,
+    /// eşit anda tik.
+    static func sonGorulen(tik: Gozlem?, mumlar: [Mum], simdi: Double) -> Gozlem? {
+        let mum = mumlar.last(where: { $0.kapanis <= simdi }).map { Gozlem(fiyat: $0.close, an: $0.kapanis) }
+        guard let mum else { return tik }
+        guard let tik else { return mum }
+        return tik.an >= mum.an ? tik : mum
     }
 
     /// İki kenarın y'si → üst y + yükseklik (sıra fark etmez; en az 1 pt).

@@ -247,6 +247,9 @@ final class SKGrafikSonNokta {
 
     func yaz(_ sembol: String, fiyat: Double, an: TimeInterval) {
         guard fiyat.isFinite, fiyat > 0, an.isFinite, an > 0 else { return }
+        // X150 (578 · KARAR 97): kayıt yalnız ileri gider. Yeniden istenen geçmiş (Train bayat önbelleği, Terminal
+        // yeniden bağlanış) canlı tikin gerçek anını + fiyatını eski bir okumayla ezmez.
+        if let eski = noktalar[sembol], an < eski.an { return }
         let n = Nokta(fiyat: fiyat, an: an)
         if noktalar[sembol] != n { noktalar[sembol] = n }
     }
