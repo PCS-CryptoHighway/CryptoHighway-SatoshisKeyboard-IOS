@@ -31,6 +31,7 @@ MUTANTLAR = [
      "    kok, uyusmaz = checkout_kok(pins)\n    if not kok and not uyusmaz:", "C5"),
     ("M7 pin revision'ı okunmaz", '          "revizyon": p["state"].get("revision", "")}', '          "revizyon": ""}', "C4"),
     ("M8 uyumsuzlukta en yeni aday döner", "    return None, (ilk or [])", "    return (sorted(adaylar)[-1][1], []) if adaylar else (None, [])", "C2"),
+    ("M9 ağaçta revision'sız pin (yalnız sürüm adı)", '        "revision" : "', '        "revisionX" : "', "C0"),
     ("KONTROL yorum satırı", 'DD_KOKU = "~/Library/Developer/Xcode/DerivedData"', '# kontrol\nDD_KOKU = "~/Library/Developer/Xcode/DerivedData"', None),
 ]
 
@@ -51,12 +52,19 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="sk-x187-mut-") as d:
         kopya = Path(d)
         shutil.copytree(KOK / "tools/lisans", kopya / "tools/lisans", ignore=shutil.ignore_patterns("__pycache__"))
+        rp = "CryptoHighway.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+        (kopya / rp).parent.mkdir(parents=True)
+        shutil.copyfile(KOK / rp, kopya / rp)
         temiz = (KOK / U).read_text(encoding="utf-8")
+        pin_temiz = (kopya / rp).read_text(encoding="utf-8")
         for ad, eski, yeni, beklenen in MUTANTLAR:
-            if temiz.count(eski) != 1:
-                print(f"🔴 {ad}: çapa {temiz.count(eski)} (1 olmalı)")
+            hedef, kaynak = (kopya / rp, pin_temiz) if ad.startswith("M9") else (kopya / U, temiz)
+            (kopya / U).write_text(temiz, encoding="utf-8")
+            (kopya / rp).write_text(pin_temiz, encoding="utf-8")
+            if kaynak.count(eski) < 1 or (kaynak is temiz and kaynak.count(eski) != 1):
+                print(f"🔴 {ad}: çapa {kaynak.count(eski)} (1 olmalı)")
                 continue
-            (kopya / U).write_text(temiz.replace(eski, yeni, 1), encoding="utf-8")
+            hedef.write_text(kaynak.replace(eski, yeni, 1), encoding="utf-8")
             k, c = kos(kopya)
             ok = (k == 0) if beklenen is None else (k != 0 and f"✕ {beklenen} ·" in c)
             tamam += ok

@@ -14,7 +14,9 @@
   C4 REVISION — pinde `state.revision` yoksa bulgu (sürüm adı yetmez) · checkout dalda (ayrık değil) → `rev-parse`.
   C5 UÇTAN UCA — üretecin KOPYASI `--resolved <geçici> --checkouts <uyuşmaz>` ile koşar: çıkış 1, 🔴 satırı uyuşmaz
                 paketi adlandırır, HTML/kayıt YAZILMAZ.
-  V1 VAKUM    — git ya da üreteç yoksa YEŞİL DEMEZ (2).
+  C0 AĞAÇ     — bu ağacın izlenen `Package.resolved`'ı üretecin `pinler()`iyle okunur: ≥ 1 pin, her pinin 40 hanelik
+                `revision`ı var (yoksa üreteç o pinde 🔴 verir — gemideki pin sürüm adıyla değil commit'le çözülür).
+  V1 VAKUM    — git, üreteç ya da ağacın `Package.resolved`'ı yoksa YEŞİL DEMEZ (2).
 Koşum: python3 tools/lisans/checkout_pin_x187_guard.py · Mutasyon: `checkout_pin_x187_mutasyon.py`.
 """
 from __future__ import annotations
@@ -31,7 +33,8 @@ from pathlib import Path
 
 KOK = Path(os.environ.get("SK_X187_KOK") or Path(__file__).resolve().parents[2])
 URET = KOK / "tools/lisans/uret.py"
-YASALAR = ("C1", "C2", "C3", "C4", "C5", "V1")
+RESOLVED = KOK / "CryptoHighway.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+YASALAR = ("C0", "C1", "C2", "C3", "C4", "C5", "V1")
 GIT_ORTAM = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
              "GIT_AUTHOR_NAME": "x187", "GIT_AUTHOR_EMAIL": "x187@example.invalid",
              "GIT_COMMITTER_NAME": "x187", "GIT_COMMITTER_EMAIL": "x187@example.invalid"}
@@ -75,9 +78,13 @@ def main() -> int:
         if beklenen != gercek:
             yasa[y].append(f"{ad}: beklenen {beklenen!r} · gerçek {gercek!r}")
 
-    if not URET.is_file() or not shutil.which("git"):
-        yasa["V1"].append(f"üreteç ({URET}) ya da git yok")
+    if not URET.is_file() or not shutil.which("git") or not RESOLVED.is_file():
+        yasa["V1"].append(f"üreteç ({URET}), git ya da ağacın Package.resolved'ı ({RESOLVED}) yok")
     else:
+        agac = yukle(URET).pinler(str(RESOLVED))
+        esit("C0", "ağacın Package.resolved'ında pin var", True, len(agac) > 0)
+        esit("C0", "ağacın her pini 40 hanelik revision taşır", [],
+             [p["kimlik"] for p in agac if not (len(p.get("revizyon", "")) == 40 and all(c in "0123456789abcdef" for c in p["revizyon"]))])
         with tempfile.TemporaryDirectory(prefix="sk-x187-") as t:
             T = Path(t)
             uret = yukle(URET)
@@ -158,7 +165,7 @@ def main() -> int:
         vakum = any(y == "V1" for y, _ in kirmizi)
         print(f"{'⚪ ÖLÇÜLEMEDİ' if vakum else '🔴'} checkout_pin_x187: {len(kirmizi)} ihlal")
         return 2 if vakum else 1
-    print(f"✅ checkout_pin_x187: {vaka} vaka · C1 seçim pinle · C2 uyumsuz → 🔴 · C3 --checkouts denetlenir · C4 revision · C5 üreteç yazmaz")
+    print(f"✅ checkout_pin_x187: {vaka} vaka · C0 ağacın pinleri revision'lı · C1 seçim pinle · C2 uyumsuz → 🔴 · C3 --checkouts denetlenir · C4 revision · C5 üreteç yazmaz")
     return 0
 
 
