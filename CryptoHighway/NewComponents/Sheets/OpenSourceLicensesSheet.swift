@@ -96,8 +96,9 @@ private struct LisansSayfasi: UIViewRepresentable {
     /// farklı olan etiket yüklemede değişir ve `lang` alır — büyük harf o dilin kuralıyla (KARAR 110 e).
     /// Karşılık kaynağa eşitse (EN) DOM'a dokunulmaz → EN sayfa bayt bayt aynı. Sözlükte olmayan etiket
     /// AYNEN kalır; yeni tür `lisans_etiket_x197_guard` E2'de 🔴. Gövde RN `etiketBetigi` ile bayt bayt aynı.
+    /// Çevrilen etiket bölünmez (`white-space:nowrap`; RN 411 px ölçümü: «TELİF | BİLDİRİMİ» 2 satırda bölünüyordu).
     static let kokenEtiketleri = ["bundled"]
-    static let etiketGovdesi = #"function f(){var e=document.querySelectorAll('.t');for(var i=0;i<e.length;i++){var k=e[i].textContent;if(Object.prototype.hasOwnProperty.call(m,k)&&m[k]!==k){e[i].textContent=m[k];e[i].setAttribute('lang',d);}}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();"#
+    static let etiketGovdesi = #"function f(){var e=document.querySelectorAll('.t');for(var i=0;i<e.length;i++){var k=e[i].textContent;if(Object.prototype.hasOwnProperty.call(m,k)&&m[k]!==k){e[i].textContent=m[k];e[i].setAttribute('lang',d);e[i].style.whiteSpace='nowrap';}}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f();"#
 
     static func etiketBetigi(dil: String, sozluk: [String: String]) -> String {
         let kod = String(dil.split(separator: "-").first ?? "en")

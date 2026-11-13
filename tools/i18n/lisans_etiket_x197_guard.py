@@ -13,7 +13,8 @@
   E5 TR değer Onay 279 baytı; TR büyük harf (noktasız «BILDIRIM» / «TIPI» 0); betik `lang` yazar
   E6 DAVRANIŞ — sheet'in betik gövdesi node'da gerçek sayfanın etiketleri üzerinde koşar (sahte DOM;
      gövde ayrışmadan sorgu boş): TR → her `bundled` «GÖMÜLÜ» + lang="tr", SPM ve bilinmeyen tür
-     aynen; EN → hiçbir etiket değişmez, lang yazılmaz; ekranda (lang'la büyütülmüş) BILDIRIM/TIPI 0.
+     aynen; EN → hiçbir etiket değişmez, lang yazılmaz; ekranda (lang'la büyütülmüş) BILDIRIM/TIPI 0;
+     çevrilen etiket bölünmez (`white-space:nowrap`), öteki etiketin stiline dokunulmaz.
   E7 SWIFT SARMALAYICISI — `kokenEtiketleri` … `etiketBetigi` kaynaktan olduğu gibi çıkarılır, `xcrun swiftc`
      ile DERLENİR ve koşar: «tr-TR» → d="tr", sözlük JSON'u kaçışlı, gövde aynen, sonuç E6'nın sahte DOM'unda
      TR «GÖMÜLÜ»@tr; xcrun yoksa ⚪ (derlenmeyen sarmalayıcı kanıt değildir).
@@ -43,14 +44,14 @@ SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.
 
 NODE = r"""
 const [govde, dil, sozluk, etiketler] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-const ogeler = etiketler.map((x) => ({ textContent: x, attr: {}, setAttribute(k, v) { this.attr[k] = v; } }));
+const ogeler = etiketler.map((x) => ({ textContent: x, attr: {}, style: {}, setAttribute(k, v) { this.attr[k] = v; } }));
 let yuklendi = false; const bekleyen = [];
 const document = { readyState: 'loading', querySelectorAll: (q) => (q === '.t' && yuklendi ? ogeler : []),
   addEventListener: (o, f) => { if (o === 'DOMContentLoaded') bekleyen.push(f); } };
 new Function('document', `(function(){var d=${JSON.stringify(dil)},m=${JSON.stringify(sozluk)};${govde}})();`)(document);
 yuklendi = true; bekleyen.forEach((f) => f());
 process.stdout.write(JSON.stringify(ogeler.map((o) => [o.textContent, o.attr.lang || null,
-  o.textContent.toLocaleUpperCase(o.attr.lang || 'en')])));
+  o.textContent.toLocaleUpperCase(o.attr.lang || 'en'), o.style.whiteSpace || null])));
 """
 
 
@@ -95,13 +96,13 @@ def swift_betikleri(sh: str):
 
 NODE_TAM = r"""
 const [betik, etiketler] = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-const ogeler = etiketler.map((x) => ({ textContent: x, attr: {}, setAttribute(k, v) { this.attr[k] = v; } }));
+const ogeler = etiketler.map((x) => ({ textContent: x, attr: {}, style: {}, setAttribute(k, v) { this.attr[k] = v; } }));
 let yuklendi = false; const bekleyen = [];
 const document = { readyState: 'loading', querySelectorAll: (q) => (q === '.t' && yuklendi ? ogeler : []),
   addEventListener: (o, f) => { if (o === 'DOMContentLoaded') bekleyen.push(f); } };
 new Function('document', betik)(document);
 yuklendi = true; bekleyen.forEach((f) => f());
-process.stdout.write(JSON.stringify(ogeler.map((o) => [o.textContent, o.attr.lang || null])));
+process.stdout.write(JSON.stringify(ogeler.map((o) => [o.textContent, o.attr.lang || null, o.style.whiteSpace || null])));
 """
 
 
@@ -161,17 +162,17 @@ def main() -> int:
         if hata or hata_en:
             bulgu.append(f"E6 betik node'da koşmadı: {hata or hata_en}")
         else:
-            for (kaynak, (yazi, lang, gorunen)) in zip(ornek, sonuc_tr):
+            for (kaynak, (yazi, lang, gorunen, ws)) in zip(ornek, sonuc_tr):
                 if kaynak in tr and tr[kaynak] != kaynak:
-                    if (yazi, lang) != (tr[kaynak], "tr"):
-                        bulgu.append(f"E6 TR «{kaynak}» → «{yazi}» lang={lang} (beklenen «{tr[kaynak]}» lang=tr)")
+                    if (yazi, lang, ws) != (tr[kaynak], "tr", "nowrap"):
+                        bulgu.append(f"E6 TR «{kaynak}» → «{yazi}» lang={lang} white-space={ws} (beklenen «{tr[kaynak]}» lang=tr nowrap)")
                         break
-                elif (yazi, lang) != (kaynak, None):
+                elif (yazi, lang, ws) != (kaynak, None, None):
                     bulgu.append(f"E6 TR sözlükte olmayan «{kaynak}» değişti → «{yazi}» lang={lang}")
                     break
             if any(re.search(r"BILDIRIM|TIPI", x[2]) for x in sonuc_tr):
                 bulgu.append("E6 TR ekranda noktasız BILDIRIM / TIPI")
-            if [(x[0], x[1]) for x in sonuc_en] != [(x, None) for x in ornek]:
+            if [(x[0], x[1], x[3]) for x in sonuc_en] != [(x, None, None) for x in ornek]:
                 bulgu.append("E6 EN sayfada etiket değişti ya da lang yazıldı (EN bayt bayt aynı değil)")
 
     if g and etiketler:
@@ -182,8 +183,8 @@ def main() -> int:
             tr_b, en_b = betikler
             if not tr_b.startswith('(function(){var d="tr",m={') or not tr_b.endswith(g.group(1) + "})();"):
                 bulgu.append(f"E7 TR betiği biçimi: {tr_b[:120]}…")
-            for b, beklenen in ((tr_b, [("GÖMÜLÜ", "tr") if x == "bundled" else (x, None) for x in etiketler]),
-                                (en_b, [(x, None) for x in etiketler])):
+            for b, beklenen in ((tr_b, [("GÖMÜLÜ", "tr", "nowrap") if x == "bundled" else (x, None, None) for x in etiketler]),
+                                (en_b, [(x, None, None) for x in etiketler])):
                 r = subprocess.run(["node", "-e", NODE_TAM], input=json.dumps([b, etiketler]), capture_output=True, text=True)
                 if r.returncode != 0:
                     bulgu.append(f"E7 Swift'in ürettiği betik node'da koşmadı: {r.stderr.strip()[-300:]}")
