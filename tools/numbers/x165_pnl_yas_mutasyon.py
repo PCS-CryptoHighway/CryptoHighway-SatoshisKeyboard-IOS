@@ -30,7 +30,8 @@ CEK = "CryptoHighway/Components/Common/PositionsListCore.swift"
 PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
 WAL = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
 BAS = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
-DOSYALAR = (YAS, TAZ, RTS, POZ, MOD, RTVM, KAT, KART, CEK, PRO, WAL, BAS)
+KOO = "CryptoHighway/Coordinators/AppCoordinator.swift"
+DOSYALAR = (YAS, TAZ, RTS, POZ, MOD, RTVM, KAT, KART, CEK, PRO, WAL, BAS, KOO)
 
 MUTANTLAR = [
     # ── D (derlenir) ──
@@ -63,12 +64,17 @@ MUTANTLAR = [
      "            NotificationCenter.default.post(name: .uPnlUpdated, object: nil, userInfo: [\"totalPnl\": totalPnl])\n"),
     ("M14 REST yolu yaş yüküne döner", POZ, '                        userInfo: ["totalPnl": totalPnl]',
      '                        userInfo: ["totalPnl": totalPnl, "asOfAn": 0.0]'),
-    # ── U ──
-    ("M16 equity yaşı yazmaz", RTVM, "let an = PnlYas.an(update.asOf)", "let an: TimeInterval? = nil"),
-    ("M17 rulesVersion'a göre seçer", RTVM, "let an = PnlYas.an(update.asOf)",
+    # ── U ── («equity yazar, REST siler», KARAR 153 Ek 2 ii · B1)
+    ("M16 equity yaşı yazmaz", RTVM, 'let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: self.acikPozisyonSayisi)', "let an: TimeInterval? = nil"),
+    ("M17 rulesVersion'a göre seçer", RTVM, 'let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: self.acikPozisyonSayisi)',
      'let rulesVersion = update.asOf == nil ? "CH_13" : "SK_1"; let an = rulesVersion == "SK_1" ? PnlYas.an(update.asOf) : nil'),
-    ("M18 satır toplamı da yaş yazar", RTVM, "                    let pnlDecimal = Decimal(totalPnl)\n",
-     "                    let pnlDecimal = Decimal(totalPnl)\n                    self.unrealizedPnlAn = nil\n"),
+    ("M18 REST yaş yazar", RTVM, '                    if self.unrealizedPnlAn != nil { self.unrealizedPnlAn = nil }\n', "                    self.unrealizedPnlAn = Date().timeIntervalSince1970\n"),
+    ("M18b REST anı silmez (B1)", RTVM, '                    if self.unrealizedPnlAn != nil { self.unrealizedPnlAn = nil }\n', ""),
+    ("M18c equity açık pozisyonu yok sayar", RTVM, 'let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: self.acikPozisyonSayisi)', 'let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: 1)'),
+    ("M18d sayı 0'a inince an kalır", RTVM, '                if PnlYas.baslikAni(equityAn: self.unrealizedPnlAn, acikPozisyon: n) == nil, self.unrealizedPnlAn != nil {\n                    self.unrealizedPnlAn = nil\n                }\n', ""),
+    ("M18e pozisyon sayısı bağlanmaz", KOO, '        realTimeVM.baglaAcikPozisyonlar(positionsVM.$openPositions.map(\\.count).eraseToAnyPublisher())\n', ""),
+    ("M18f 0 pozisyonda da yaş (D)", YAS, "acikPozisyon > 0 ? equityAn : nil", "acikPozisyon >= 0 ? equityAn : nil"),
+    ("M18g başlık anı sayıyı yok sayar (D)", YAS, "acikPozisyon > 0 ? equityAn : nil", "equityAn"),
     # ── G ──
     ("M19 kanon dışı soluk oran", KAT, ".opacity(hal.solukMu ? PnlYas.solukGorunurluk : 1)", ".opacity(hal.solukMu ? 0.3 : 1)"),
     ("M20 yaş satırı başka söz", KAT, '"sk.terminal.sonGorulenKisa", saniye', '"sk.terminal.sonGorulen", saniye'),

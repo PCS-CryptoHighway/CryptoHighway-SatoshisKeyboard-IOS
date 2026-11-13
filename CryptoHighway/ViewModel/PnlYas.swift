@@ -62,6 +62,12 @@ enum PnlYas {
         hal(an: an(asOf), simdi: simdi)
     }
 
+    /// Üst bar uPnL'inin anı (KARAR 153 Ek 2 ii · B1): açık pozisyon yokken yaşlanacak canlı değer yoktur → an YOK
+    /// (hangi yol yazarsa yazsın; «0 · son görülen · 57 sn» olmaz). Varken equity'nin `asOf`u.
+    static func baslikAni(equityAn: TimeInterval?, acikPozisyon: Int) -> TimeInterval? {
+        acikPozisyon > 0 ? equityAn : nil
+    }
+
     /// Yaprağın bir sonraki yeniden çizim anı (`SKPnlYasiKatmani` takvimi; sabit 1 sn kadans değil):
     /// an yok → hiç uyanılmaz · taze → yalnız eşiğin aşıldığı ilk an (`an + 5,001 sn`) · soluk → bir sonraki
     /// tam yaş saniyesi (yaş satırı saniye yazar). Yeni yayın `an`ı değiştirir, takvim baştan kurulur.

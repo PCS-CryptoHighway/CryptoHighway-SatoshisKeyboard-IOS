@@ -18,7 +18,10 @@ duruyordu. Kural: istemci yalnız YAZAR ve yaşı söyler (hesaplamaz, 455); `ş
   P  POZİSYON — `applyPnL` YALNIZ satırı yazar (PnL + yaş): `.uPnlUpdated` yaymaz, üst bar toplamına dokunmaz
      (KARAR 153 K2 / KARAR 61: toplamı Server kurar); `setPositions` yaşı seçilen değerle seçer (X159 kuralı);
      `Position.pnlAsOf` add-only; REST yenilemesinin eski `.uPnlUpdated` yükü değişmez (X189).
-  U  ÜST BAR — `RealTimeViewModel.unrealizedPnlAn` YALNIZ equity `asOf`'undan (tek yazıcı); `rulesVersion` seçimi YOK.
+  U  ÜST BAR — «equity yazar, REST siler» (KARAR 153 Ek 2 ii · B1): `unrealizedPnlAn`ı YALNIZ equity `asOf`'u yazar
+     (`PnlYas.baslikAni` ile: açık pozisyon 0 iken an yok); REST `.uPnlUpdated` sink'i başlığa anı bilinmeyen değer
+     yazınca anı SİLER; pozisyon sayısı 0'a inince an silinir; sayı uygulamanın tek `positionsVM`'inden bağlanır;
+     `rulesVersion` seçimi YOK.
   G  GÖRÜNÜM (rol süpürmesi) — katman `PnlYas.hal` + 0.6 + `sk.terminal.sonGorulenKisa` + hareket kanonu
      (`RDLMotion.state`), an yoksa katman yok; Classic kart + liste çekirdeği; Pro'da ve Wallet'ta HER uPnL
      `Text(pnlString)` katmanlı; başlık uPnL parası katmanlı.
@@ -52,6 +55,7 @@ CEKIRDEK = UYG / "Components" / "Common" / "PositionsListCore.swift"
 PRO = UYG / "View" / "Main" / "Terminal" / "CryptoView.swift"
 WALLET = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "Wallet.swift"
 BASLIK = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
+KOORD = UYG / "Coordinators" / "AppCoordinator.swift"
 PROBE = Path(__file__).resolve().parent / "x165_pnl_yas_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -75,6 +79,9 @@ AN_BEKLENEN = [T0, None, T0 + 2.75]
 # Takvim (sabit 1 sn kadans yok — `countdown_kadans`): an yok → hiç · taze → yalnız eşik anı · soluk → sonraki tam saniye.
 UYANIS = [dict(an=None, simdi=T0), dict(an=T0, simdi=T0 + 1), dict(an=T0, simdi=T0 + 5.001), dict(an=T0, simdi=T0 + 6.4)]
 UYANIS_BEKLENEN = [None, T0 + 5.001, T0 + 6, T0 + 7]
+# Başlık anı (B1): açık pozisyon 0 → an yok (equity anı olsa da) · > 0 → equity anı · equity anı yoksa yok.
+BASLIK_AN = [dict(an=T0, acik=0), dict(an=T0, acik=1), dict(an=None, acik=2), dict(an=T0, acik=3), dict(an=None, acik=0)]
+BASLIK_AN_BEKLENEN = [None, T0, None, T0, None]
 
 
 def yorumsuz(t: str) -> str:
@@ -132,7 +139,7 @@ def davranis(yasa: dict[str, list[str]], yas: str, tazelik: str) -> None:
                 return
             cikti.replace(onbellek)
         g = Path(d) / "girdi.json"
-        g.write_text(json.dumps({"hal": HAL, "an": AN, "uyanis": UYANIS}), encoding="utf-8")
+        g.write_text(json.dumps({"hal": HAL, "an": AN, "uyanis": UYANIS, "baslik": BASLIK_AN}), encoding="utf-8")
         k = subprocess.run([str(onbellek), str(g)], capture_output=True, text=True, timeout=120)
     if k.returncode != 0:
         yasa["D"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
@@ -140,7 +147,8 @@ def davranis(yasa: dict[str, list[str]], yas: str, tazelik: str) -> None:
     c = json.loads(k.stdout)
     for ad, cikan, beklenen, kiyas in (("hal", c.get("hal", []), HAL_BEKLENEN, lambda a, b: a == b),
                                        ("an", c.get("an", []), AN_BEKLENEN, esit),
-                                       ("uyanis", c.get("uyanis", []), UYANIS_BEKLENEN, esit)):
+                                       ("uyanis", c.get("uyanis", []), UYANIS_BEKLENEN, esit),
+                                       ("baslik", c.get("baslik", []), BASLIK_AN_BEKLENEN, esit)):
         if len(cikan) != len(beklenen):
             yasa["D"].append(f"{ad}: {len(cikan)} cevap · {len(beklenen)} vaka")
             continue
@@ -182,17 +190,30 @@ def pozisyon(yasa: dict[str, list[str]], t: str, model: str) -> None:
         yasa["P"].append("REST/WS-fiyat yolunun eski `.uPnlUpdated` yayını (2 yer, `[\"totalPnl\": …]`) değişti — X189'a dek aynen kalır")
 
 
-def ust_bar(yasa: dict[str, list[str]], t: str) -> None:
+def ust_bar(yasa: dict[str, list[str]], t: str, koord: str) -> None:
     t = yorumsuz(t)
     if not re.search(r"@Published\s+var\s+unrealizedPnlAn\s*:\s*TimeInterval\?\s*=\s*nil", t):
         yasa["U"].append("`RealTimeViewModel.unrealizedPnlAn` yok")
-    if not re.search(r"equityUpdates[\s\S]*?let\s+an\s*=\s*PnlYas\.an\(update\.asOf\)[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*an", t):
-        yasa["U"].append("equity yolu uPnL yaşını `asOf`'tan yazmıyor")
-    if len(re.findall(r"self\.unrealizedPnlAn\s*=", t)) != 1:
-        yasa["U"].append("uPnL yaşının yazıcısı tek değil (yalnız equity `asOf`'u yazar)")
+    eq = re.search(r"equityUpdates[\s\S]*?\.store\(in:", t)
+    if not eq or not re.search(r"let\s+an\s*=\s*PnlYas\.baslikAni\(equityAn:\s*PnlYas\.an\(update\.asOf\),\s*acikPozisyon:\s*self\.acikPozisyonSayisi\)"
+                               r"[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*an", eq.group(0)):
+        yasa["U"].append("equity yolu uPnL yaşını `PnlYas.baslikAni(asOf, açık pozisyon)`'la yazmıyor")
+    rest = re.search(r"publisher\(for:\s*\.uPnlUpdated\)[\s\S]*?\.store\(in:", t)
+    if not rest or not re.search(r"self\.projectedUsd\s*=\s*projected[\s\S]*?self\.unrealizedPnlAn\s*=\s*nil", rest.group(0)):
+        yasa["U"].append("REST `.uPnlUpdated` sink'i başlığa değer yazıp anı SİLMİYOR (B1: «equity yazar, REST siler»)")
+    elif any(w != "nil" for w in re.findall(r"self\.unrealizedPnlAn\s*=\s*(\w+)", rest.group(0))):
+        yasa["U"].append("REST sink'i uPnL yaşı YAZIYOR (yalnız siler)")
+    bag = govde(t, "func baglaAcikPozisyonlar(")
+    if bag is None or "self.acikPozisyonSayisi = n" not in bag or not re.search(
+            r"PnlYas\.baslikAni\(equityAn:\s*self\.unrealizedPnlAn,\s*acikPozisyon:\s*n\)\s*==\s*nil[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*nil", bag):
+        yasa["U"].append("pozisyon sayısı 0'a inince başlık anı silinmiyor (`baglaAcikPozisyonlar`)")
+    yazicilar = re.findall(r"self\.unrealizedPnlAn\s*=\s*(\w+)", t)
+    if sorted(yazicilar) != ["an", "nil", "nil"]:
+        yasa["U"].append(f"uPnL yaşının yazıcıları {yazicilar} (beklenen: equity `an` + REST `nil` + sayı `nil`)")
+    if not re.search(r"realTimeVM\.baglaAcikPozisyonlar\(positionsVM\.\$openPositions\.map\(\\\.count\)", yorumsuz(koord)):
+        yasa["U"].append("`AppCoordinator` başlığa açık pozisyon sayısını bağlamıyor (tek `positionsVM`)")
     if "rulesVersion" in t:
         yasa["U"].append("`RealTimeViewModel` `rulesVersion`'a göre seçiyor (KARAR 153 Ek: istemci seçmez, toplamaz)")
-
 
 def gorunum(yasa: dict[str, list[str]], katman: str, kart: str, cekirdek: str, pro: str, wallet: str, baslik: str) -> None:
     k = yorumsuz(katman)
@@ -225,7 +246,7 @@ def gorunum(yasa: dict[str, list[str]], katman: str, kart: str, cekirdek: str, p
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in ("D", "R", "P", "U", "G", "V1")}
     yas, tazelik = oku(YAS, yasa), oku(TAZELIK, yasa)
-    rts, poz, model, rtvm = oku(RTS, yasa), oku(POZ, yasa), oku(MODEL, yasa), oku(RTVM, yasa)
+    rts, poz, model, rtvm, koord = oku(RTS, yasa), oku(POZ, yasa), oku(MODEL, yasa), oku(RTVM, yasa), oku(KOORD, yasa)
     katman, kart, cekirdek = oku(KATMAN, yasa), oku(KART, yasa), oku(CEKIRDEK, yasa)
     pro, wallet, baslik = oku(PRO, yasa), oku(WALLET, yasa), oku(BASLIK, yasa)
     if yas and tazelik:
@@ -234,8 +255,8 @@ def main() -> int:
         sozlesme(yasa, rts)
     if poz and model:
         pozisyon(yasa, poz, model)
-    if rtvm:
-        ust_bar(yasa, rtvm)
+    if rtvm and koord:
+        ust_bar(yasa, rtvm, koord)
     if all((katman, kart, cekirdek, pro, wallet, baslik)):
         gorunum(yasa, katman, kart, cekirdek, pro, wallet, baslik)
     if any(yasa.values()):
@@ -244,8 +265,8 @@ def main() -> int:
             for h in l:
                 print(f"   · {k} · {h}")
         return 1
-    print(f"✅ x165_pnl_yas: D swiftc {len(HAL) + len(AN) + len(UYANIS)} vaka · R `pcs` + `asOf` + yalnız SK_1 karesi · P yalnız satır (toplam yaymaz), yaş X159 "
-          "seçimiyle · U yaş yalnız equity asOf, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
+    print(f"✅ x165_pnl_yas: D swiftc {len(HAL) + len(AN) + len(UYANIS) + len(BASLIK_AN)} vaka · R `pcs` + `asOf` + yalnız SK_1 karesi · P yalnız satır (toplam yaymaz), yaş X159 "
+          "seçimiyle · U equity yazar (0 pozisyonda yok), REST siler, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
     return 0
 
 

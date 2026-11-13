@@ -33,8 +33,13 @@ final class RealTimeViewModel: ObservableObject {
     @Published var unrealizedPnl: Decimal = 0
     /// X165 (KARAR 153 K3): `unrealizedPnl`'in fiyat anı (sn). `nil` = an bilinmiyor → sayı aynen, yaş satırı yok.
     /// Kaynak YALNIZ `equityUpdate.asOf` (toplamı Server kurar, KARAR 153 K2). `rulesVersion`'a göre SEÇİLMEZ.
-    /// REST yenilemesinin eski `.uPnlUpdated` yolu bugünkü gibi kalır, yaş yazmaz (iki kaynaklılığı X189).
+    /// KARAR 153 Ek 2 ii (B1): «equity yazar, REST siler» — REST yenilemesinin eski `.uPnlUpdated` yolu başlığa
+    /// anı bilinmeyen değer yazınca an silinir (K3: an yoksa sayı aynen, yaş satırı yok; iki kaynaklılığı X189);
+    /// açık pozisyon 0 iken an hiç yoktur (`PnlYas.baslikAni`).
     @Published var unrealizedPnlAn: TimeInterval? = nil
+    /// Uygulamanın tek `PositionsViewModel`'inin açık pozisyon sayısı (`baglaAcikPozisyonlar`); bilinmiyorken 0 → yaş yok.
+    private var acikPozisyonSayisi = 0
+    private var pozisyonlarBagli = false
 
     // MARK: - Private Properties
 
@@ -42,6 +47,22 @@ final class RealTimeViewModel: ObservableObject {
     private var isListening = false
 
     // MARK: - Public Methods
+
+    /// B1 (KARAR 153 Ek 2 ii): açık pozisyon sayısı. 0 olunca başlığın anı silinir (sıfır pozisyonda yaş yok).
+    func baglaAcikPozisyonlar(_ sayi: AnyPublisher<Int, Never>) {
+        guard !pozisyonlarBagli else { return }   // `startMainFlow` birden çok koşar; tek abonelik
+        pozisyonlarBagli = true
+        sayi.removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] n in
+                guard let self else { return }
+                self.acikPozisyonSayisi = n
+                if PnlYas.baslikAni(equityAn: self.unrealizedPnlAn, acikPozisyon: n) == nil, self.unrealizedPnlAn != nil {
+                    self.unrealizedPnlAn = nil
+                }
+            }
+            .store(in: &cancellables)
+    }
 
     /// Uygulama başlatıldığında bir kere çağrılır.
     /// Socket bağlantısını kurar ve subscription'ları başlatır.
@@ -111,7 +132,7 @@ final class RealTimeViewModel: ObservableObject {
                     HeaterPhaseBridge.setInProfit(unrealizedPnlValue > 0)
                 }
 
-                let an = PnlYas.an(update.asOf)
+                let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: self.acikPozisyonSayisi)
                 if self.unrealizedPnlAn != an { self.unrealizedPnlAn = an }
 
                 let newProjectedString = NSDecimalNumber(decimal: projectedValue).stringValue
@@ -138,6 +159,8 @@ final class RealTimeViewModel: ObservableObject {
                     if self.projectedUsd != projected {
                         self.projectedUsd = projected
                     }
+                    // B1 (KARAR 153 Ek 2 ii): bu değerin anı bilinmiyor → yaş satırı yok (REST siler).
+                    if self.unrealizedPnlAn != nil { self.unrealizedPnlAn = nil }
                 }
             }
             .store(in: &cancellables)

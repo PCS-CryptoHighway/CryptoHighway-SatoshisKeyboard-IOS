@@ -721,6 +721,8 @@ final class AppCoordinator: Coordinator {
         SKSunumKapisi.ortak.yokla()   // M5 · I6-b: sunucu yetki verirse jest bağlanır
         // Real-time subscription'ları başlat (bir kere, app lifecycle boyunca)
         realTimeVM.startListening()
+        // X165 B1: başlık yaşı açık pozisyon sayısını bilir (tek PositionsViewModel; sıfır pozisyonda yaş yok).
+        realTimeVM.baglaAcikPozisyonlar(positionsVM.$openPositions.map(\.count).eraseToAnyPublisher())
         
         let currentLocale = LanguageManager.shared.locale
         let currentLangCode = LanguageManager.shared.currentLanguage
