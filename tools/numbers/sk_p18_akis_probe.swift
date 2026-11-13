@@ -135,6 +135,26 @@ enum Probe {
         dogrula(!SKTrainAkisKartDurumu.allCases.filter { $0 != .PENCERE }.contains { SKP18Kapi.buPencereGorunur(etkinDurum: $0) }, "D2",
                 "buPencereGorunur: kayıt/çağrı/kilitte gizli")
 
+        // X200 (KARAR 155): çip her an dokunulur; seçim sıradaki kartın sembolü; grafik etkin kartta kalır; çağrıda seçim kalır.
+        let (B, E, Sl) = ("BTCUSDT", "ETHUSDT", "SOLUSDT")
+        let C = SKP18Kapi.cipHali
+        let secim = SKP18Kapi.cipDokunusu(dokunulan: E)
+        dogrula(secim == E, "D2", "cip: kart açıkken dokunuş sıradaki sembolü yazmalı")
+        dogrula(SKP18Kapi.grafikSembolu(etkinSym: B, secili: secim, ilk: B) == B, "D2", "cip: kart açıkken dokunuş grafik sembolünü değiştirmemeli")
+        dogrula(SKP18Kapi.acmaSembolu(secili: secim, ilk: B) == E, "D2", "cip: sıradaki kendiliğinden kart seçili sembolde açılmalı")
+        dogrula(SKP18Kapi.acmaSembolu(secili: nil, ilk: B) == B, "D2", "cip: seçim yokken ilk sembol")
+        dogrula(SKP18Kapi.grafikSembolu(etkinSym: nil, secili: secim, ilk: B) == E, "D2", "cip: kart yokken grafik seçili sembolde")
+        dogrula(SKP18Kapi.grafikSembolu(etkinSym: nil, secili: nil, ilk: B) == B, "D2", "cip: kart ve seçim yokken ilk sembol")
+        dogrula(C(B, B, E, B) == .secili && C(E, B, E, B) == .siradaki && C(Sl, B, E, B) == .bos, "D2",
+                "cip: kart açıkken kartın sembolü dolu, farklı seçim SIRADAKİ, öteki boş")
+        dogrula(C(B, B, B, B) == .secili && C(E, B, B, B) == .bos && C(Sl, B, B, B) == .bos, "D2",
+                "cip: seçim kartın sembolüyse SIRADAKİ yok")
+        dogrula(C(E, nil, E, B) == .secili && C(B, nil, E, B) == .bos, "D2", "cip: kart yokken seçili görünüm bugünkü gibi")
+        dogrula(C(B, nil, nil, B) == .secili && C(E, nil, nil, B) == .bos, "D2", "cip: kart ve seçim yokken ilk sembol seçili")
+        dogrula(![B, E, Sl].contains { C($0, B, nil, B) == .siradaki }, "D2", "cip: seçim yokken SIRADAKİ yok")
+        // Çağrı (CAGRI) açılınca seçim kartın sembolüne çekilmez (KARAR 155 b): kapı durum almaz, seçim aynen kalır.
+        dogrula(SKP18Kapi.acmaSembolu(secili: E, ilk: B) == E && C(E, B, E, B) == .siradaki, "D2", "cip: çağrı açılınca seçim değişmemeli")
+
         print("PROBE \(kirmizi == 0 ? "✅" : "🔴") \(iddia) iddia")
         exit(kirmizi == 0 ? 0 : 1)
     }

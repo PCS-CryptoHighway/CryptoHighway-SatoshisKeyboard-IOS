@@ -95,6 +95,28 @@ enum SKP18Kapi {
     static func buPencereGorunur(etkinDurum: SKTrainAkisKartDurumu?) -> Bool {
         etkinDurum == nil || etkinDurum == .PENCERE
     }
+
+    // X200 (KARAR 155 · pilot P18-T095 :956/:564): çip HER AN dokunulur; seçim bir sonraki kendiliğinden kartın sembolüdür.
+    // Grafik, şerit ve «This window» etkin kart varken kartın sembolünde kalır; çağrı açılınca seçim geri çekilmez (KARAR 155 b).
+
+    /// Çipin üç hâli: `secili` dolu (kart varken kartın sembolü; yokken oyuncunun seçimi), `siradaki` çerçeve + NEXT rozeti
+    /// (kart varken oyuncunun seçimi kartınkinden farklı), `bos`.
+    enum CipHali: Equatable { case bos, secili, siradaki }
+
+    static func cipHali(sembol: String, etkinSym: String?, secili: String?, ilk: String?) -> CipHali {
+        guard let e = etkinSym else { return sembol == (secili ?? ilk) ? .secili : .bos }
+        if sembol == e { return .secili }
+        return secili.map { $0 == sembol && $0 != e } == true ? .siradaki : .bos
+    }
+
+    /// Dokunuş seçimi her an yazar (eski kural `etkin == nil` iken yazıyordu: kart her pencere açıldığından hep BTC).
+    static func cipDokunusu(dokunulan: String) -> String { dokunulan }
+
+    /// Grafiğin (ve şerit/«This window»ın) sembolü: etkin kart varken kartınki, yoksa oyuncunun seçimi, o da yoksa ilk sembol.
+    static func grafikSembolu(etkinSym: String?, secili: String?, ilk: String?) -> String? { etkinSym ?? secili ?? ilk }
+
+    /// Kendiliğinden kartın sembolü: oyuncunun seçimi; yoksa ilk sembol (etkin kart bunu değiştirmez).
+    static func acmaSembolu(secili: String?, ilk: String?) -> String? { secili ?? ilk }
 }
 // P18-SAF:SON
 

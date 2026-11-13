@@ -132,14 +132,13 @@ struct SKKalipAkis: SKKalipGorunumu {
 
     private var winMs: Int? { sayiSabiti("WIN_MS").map { Int($0) } }
 
-    /// Etkin kart varken grafik onun sembolündedir; yoksa oyuncunun seçtiği.
+    /// Etkin kart varken grafik onun sembolündedir; yoksa oyuncunun seçtiği (X200, tek kural `SKP18Kapi.grafikSembolu`).
     private var grafikSembolu: String? {
-        if let k = etkin { return k.sym }
-        return secili ?? semboller.first
+        SKP18Kapi.grafikSembolu(etkinSym: etkin?.sym, secili: secili, ilk: semboller.first)
     }
 
-    /// Kendiliğinden kartın sembolü (oyuncunun seçimi; yoksa ilk sembol).
-    private var acmaSembolu: String? { secili ?? semboller.first }
+    /// Kendiliğinden kartın sembolü (oyuncunun seçimi; yoksa ilk sembol) — X200 `SKP18Kapi.acmaSembolu`.
+    private var acmaSembolu: String? { SKP18Kapi.acmaSembolu(secili: secili, ilk: semboller.first) }
 
     /// Şerit (X195, tek kural `SKP18Kapi.seritNoktalari`): kartın serisi; kart PENCERE'deyken kartın sembolünün nöbet
     /// şeridi pencereye süzülür; kart yokken nöbetin seçili sembol şeridi + oluşan dakika.
@@ -235,16 +234,19 @@ struct SKKalipAkis: SKKalipGorunumu {
         }
     }
 
-    /// Sembol çipleri (BTC/ETH/SOL). Etkin kart varken kartın sembolü seçili ve çipler kapalı (tek etkin kart).
+    /// Sembol çipleri (BTC/ETH/SOL) — X200 (KARAR 155): her an dokunulur; dokunuş bir sonraki kendiliğinden kartın sembolünü
+    /// yazar. Etkin kart varken kartın sembolü dolu, oyuncunun farklı seçimi çerçeve + NEXT; grafik kartın sembolünde kalır.
     private var sembolCipleri: some View {
         HStack(spacing: normalizeWidth(8)) {
             ForEach(semboller, id: \.self) { s in
-                SKSecimCipi(metin: SKP18Sunum.kisa(s), secili: s == grafikSembolu) {
-                    if etkin == nil { secili = s }
+                let hal = SKP18Kapi.cipHali(sembol: s, etkinSym: etkin?.sym, secili: secili, ilk: semboller.first)
+                SKSecimCipi(metin: SKP18Sunum.kisa(s), secili: hal == .secili,
+                            siradaki: hal == .siradaki ? AppLocale.t("sk.train.p18.siradaki", value: "NEXT") : nil) {
+                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)
                 }
-                .allowsHitTesting(etkin == nil)
             }
         }
+        .padding(.top, normalizeHeight(6))
     }
 
     // MARK: - Kip kartı

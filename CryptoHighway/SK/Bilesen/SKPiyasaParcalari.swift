@@ -63,10 +63,12 @@ enum SKPiyasaDurumu: Equatable {
 
 // MARK: - Seçim çipi
 
-/// Teminat · alım tutarı · dev buy · vesting çipleri. Seçili = vurgu zemini + kenar.
+/// Teminat · alım tutarı · dev buy · vesting çipleri. Seçili = vurgu zemini + kenar. `siradaki` (X200, P18): seçili olmayan
+/// çip vurgu kenarı + üst kenarın ortasında rozet (NEXT / SIRADAKİ) taşır — yerleşim değişmez, çipler hizalı kalır.
 struct SKSecimCipi: View {
     let metin: String
     let secili: Bool
+    var siradaki: String? = nil
     let sec: () -> Void
 
     var body: some View {
@@ -83,11 +85,18 @@ struct SKSecimCipi: View {
                 .rdlTusIcBoslugu(.dugme, 8)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
-                .overlay(kose.stroke(secili ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: secili ? 2 : 1))
+                .overlay(kose.stroke(secili || siradaki != nil ? Color.rdlVurgu : Color.rdlCizgi, lineWidth: secili ? 2 : siradaki != nil ? 1.5 : 1))
+                .overlay(alignment: .top) {
+                    if let siradaki {
+                        SKRozet(metin: siradaki, renk: .rdlVurgu, bicim: .dolgu)
+                            .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+                    }
+                }
                 .contentShape(kose)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(secili ? .isSelected : [])
+        .accessibilityValue(siradaki ?? "")
     }
 }
 

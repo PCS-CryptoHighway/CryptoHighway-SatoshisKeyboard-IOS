@@ -121,6 +121,17 @@ MUTANTLAR = [
     ("x195-ekran-eski-bu-pencere", EKRAN, "if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik", "if etkin == nil, seferAcik", "K"),
     ("x196-hane-aralik", PARCA, "SKSayi.sayi(o.alinan, hane: 2, dil: dil)", "SKSayi.sayi(o.alinan, hane: 0...2, dil: dil)", "K"),
     ("x196-hane-farkli", PARCA, "SKSayi.sayi(o.satilan, hane: 2, dil: dil)", "SKSayi.sayi(o.satilan, hane: 1, dil: dil)", "K"),
+    # X200 (KARAR 155): çip her an seçer; grafik kartta; seçim kalıcı; SIRADAKİ hâli.
+    ("x200-eski-kosul", EKRAN, "secili = SKP18Kapi.cipDokunusu(dokunulan: s)", "if etkin == nil { secili = SKP18Kapi.cipDokunusu(dokunulan: s) }", "K"),
+    ("x200-geri-cekilir", EKRAN, "secili = SKP18Kapi.cipDokunusu(dokunulan: s)", "secili = SKP18Kapi.cipDokunusu(dokunulan: s); if let k = etkin { secili = k.sym }", "K"),
+    ("x200-grafik-secimde", PARCA, "static func grafikSembolu(etkinSym: String?, secili: String?, ilk: String?) -> String? { etkinSym ?? secili ?? ilk }", "static func grafikSembolu(etkinSym: String?, secili: String?, ilk: String?) -> String? { secili ?? etkinSym ?? ilk }", "D2"),
+    ("x200-acma-kartta", PARCA, "static func acmaSembolu(secili: String?, ilk: String?) -> String? { secili ?? ilk }", "static func acmaSembolu(secili: String?, ilk: String?) -> String? { ilk ?? secili }", "D2"),
+    ("x200-dokunus-yazmaz", PARCA, "static func cipDokunusu(dokunulan: String) -> String { dokunulan }", "static func cipDokunusu(dokunulan: String) -> String { \"BTCUSDT\" }", "D2"),
+    ("x200-siradaki-yok", PARCA, "return secili.map { $0 == sembol && $0 != e } == true ? .siradaki : .bos", "return .bos", "D2"),
+    ("x200-her-cip-siradaki", PARCA, "return secili.map { $0 == sembol && $0 != e } == true ? .siradaki : .bos", "return secili.map { $0 != e } == true ? .siradaki : .bos", "D2"),
+    ("x200-dokunulmaz", EKRAN, "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n", "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n                .allowsHitTesting(etkin == nil)\n", "K"),
+    ("x200-kart-sembolu-bos", PARCA, "        if sembol == e { return .secili }\n", "", "D2"),
+    ("x200-rozet-anahtar", EKRAN, 'AppLocale.t("sk.train.p18.siradaki", value: "NEXT")', 'AppLocale.t("sk.train.p18.sonraki", value: "NEXT")', "K"),
     ("x195-probe-alan-kaydi", PROBE, "    let dakikaMs: Int\n    let birikimli: Double?\n}", "    let dakikaMs: Int\n    let birikimli: Double?\n    var x = 0\n}", "R"),
 ]
 

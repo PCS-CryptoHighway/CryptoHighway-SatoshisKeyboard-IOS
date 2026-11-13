@@ -369,6 +369,21 @@ def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> 
                   r"SKSayi\.sayi\(o\.satilan, hane: ([^,]+), dil: dil\)", parca)
     if not m or m.group(1) != m.group(2) or "..." in m.group(1):
         yasa["K"].append("X196 BOUGHT / SOLD iki taraf aynı SABİT hanede değil (`80.06 / 99.1`)")
+    # X200 (KARAR 155): çip her an dokunulur, seçimi tek kural yazar; seçim kartın sembolüne geri çekilmez.
+    if "secili = SKP18Kapi.cipDokunusu(dokunulan: s)" not in ekran or "if etkin == nil { secili = s }" in ekran \
+            or ".allowsHitTesting(etkin == nil)" in ekran or "SKP18Kapi.cipHali(sembol: s, etkinSym: etkin?.sym" not in ekran:
+        yasa["K"].append("X200 çip kart açıkken seçmiyor ya da `SKP18Kapi.cipHali/cipDokunusu`dan değil (bütün kartlar BTC)")
+    i_cip = ekran.find("private var sembolCipleri")
+    cip_blok = ekran[i_cip:ekran.find("// MARK:", i_cip)] if i_cip >= 0 else ""
+    if not cip_blok or "etkin == nil" in cip_blok or "allowsHitTesting" in cip_blok \
+            or not re.search(r"\{\s*\n\s*secili = SKP18Kapi\.cipDokunusu\(dokunulan: s\)\s*\n\s*\}", cip_blok):
+        yasa["K"].append("X200 çip dokunuşu koşullu ya da kapalı (kart açıkken seçim yazılmaz)")
+    if re.search(r"secili\s*=\s*[^\n]*\.sym\b", ekran):
+        yasa["K"].append("X200 seçim kartın sembolüne geri çekiliyor (KARAR 155 b: kalıcı)")
+    if "SKP18Kapi.grafikSembolu(etkinSym: etkin?.sym" not in ekran or "SKP18Kapi.acmaSembolu(secili: secili" not in ekran:
+        yasa["K"].append("X200 grafik/açma sembolü `SKP18Kapi`dan değil")
+    if 'siradaki: hal == .siradaki ? AppLocale.t("sk.train.p18.siradaki", value: "NEXT") : nil' not in ekran:
+        yasa["K"].append("X200 SIRADAKİ rozeti `sk.train.p18.siradaki`den değil")
     mm = re.search(r"struct SKTrainAkisSeritNoktasi: Decodable, Equatable \{\s*let dakikaMs: Int\s*let birikimli: Double\?\s*\}",
                    oku(TRAIN / "SKTrainModelleri.swift", yasa))
     pm = re.search(r"struct SKTrainAkisSeritNoktasi: Equatable \{\s*let dakikaMs: Int\s*let birikimli: Double\?\s*\}", probe_kod)
