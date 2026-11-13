@@ -16,7 +16,7 @@ xcuserdata/
 
 # Swift Package Manager
 .build/
-Package.resolved
+# Package.resolved IS tracked (X179): the shipped pins are the build's lock; bumping is its own slice.
 
 # CocoaPods
 Pods/

@@ -10,10 +10,11 @@ Kaynaklar (elle liste YOK):
      arşiv ölçümüyle) çıkar. Lisans metni pinin checkout'undaki LICENSE*/COPYING*/NOTICE* dosyaları
      + `ekMetin` (Firebase NOTICES, Lottie'nin ikiliye gömdüğü EpoxyCore/LRUCache/ZIPFoundation).
   2. `sabit.json › gomulu`: SPM dışından giren kod/font (LWC NOTICE, Inter OFL).
-Package.resolved `.gitignore`'dadır: varsayılan önce bu ağacın, yoksa ana `../IOS` ağacının kopyası.
-Nöbet Xcode koşmaz: project.pbxproj'un paket referansları + ürün bağları, (varsa) Package.resolved
-pinleri, sabit metinler ve bu betik kayıttaki izden saparsa, HTML baytı kayıtta değilse 🔴.
-Package.resolved bulunamazsa pin denetimi ⚪ (paket referansı izi yine bakılır).
+Package.resolved git'te İZLENİR (X179): gemideki pinler budur. Varsayılan yalnız bu ağacın izlenen dosyası
+(başka ağaca geri düşüş yok; `--resolved` elle verilir). Nöbet Xcode koşmaz: project.pbxproj'un paket
+referansları + ürün bağları, Package.resolved pinleri, sabit metinler ve bu betik kayıttaki izden saparsa,
+HTML baytı kayıtta değilse 🔴. Ayrıca 🔴: dosya izlenmiyor / `.gitignore` yutuyor / çalışma kopyası
+izlenenden sapmış (Xcode yeniden çözdü → geri al; üreteç koşulmaz).
 """
 import glob
 import hashlib
@@ -21,6 +22,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
@@ -67,10 +69,26 @@ def pbx_paketleri():
 
 
 def resolved_yolu():
-    for p in [arg("--resolved"), os.path.join(KOK, RESOLVED_GORELI), os.path.join(KOK, "..", "IOS", RESOLVED_GORELI)]:
-        if p and os.path.exists(p):
-            return os.path.abspath(p)
-    return None
+    """`--resolved` ya da YALNIZ bu ağacın izlenen dosyası (X179: `../IOS` geri düşüşü kalktı)."""
+    p = arg("--resolved") or os.path.join(KOK, RESOLVED_GORELI)
+    return os.path.abspath(p) if os.path.exists(p) else None
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", KOK, *a], capture_output=True, text=True)
+
+
+def izleme_bulgulari():
+    """Pin dosyası git'te izleniyor, `.gitignore` yutmuyor, çalışma kopyası izlenenden sapmamış."""
+    b = []
+    if git("ls-files", "--error-unmatch", RESOLVED_GORELI).returncode != 0:
+        b.append(f"{RESOLVED_GORELI} git'te izlenmiyor — gemideki pinler commit'lenir (X179)")
+    if git("check-ignore", "-q", "--no-index", RESOLVED_GORELI).returncode == 0:
+        b.append(f"{RESOLVED_GORELI} .gitignore'a takılıyor (git check-ignore) — satırı kaldır")
+    if os.path.exists(os.path.join(KOK, RESOLVED_GORELI)) and git("diff", "--quiet", "--", RESOLVED_GORELI).returncode != 0:
+        b.append("Package.resolved çalışma kopyası izlenenden sapmış (Xcode yeniden çözdü): "
+                 f"git checkout -- {RESOLVED_GORELI} — üreteci KOŞMA. Bilinçli sürüm yükseltmesiyse: git add + üreteç + TF notu")
+    return b
 
 
 def pinler(yol):
@@ -283,6 +301,12 @@ def uret():
     if not ry:
         print("🔴 Package.resolved bulunamadı (--resolved ver)")
         sys.exit(1)
+    if not arg("--resolved"):
+        izl = izleme_bulgulari()
+        if izl:
+            for h in izl:
+                print(f"🔴 {h}")
+            sys.exit(1)
     pins = pinler(ry)
     kok = checkout_kok(pins)
     if not kok:
@@ -334,10 +358,15 @@ def dogrula():
         if f'<span class="ad">{kac(b["ad"])}</span>' not in metin:
             kirmizi += 1
             satir.append(f"{b['ad']}: kayıtta var, HTML'de yok")
-    ry = resolved_yolu()
-    if not ry:
-        olculemedi += 1
-        satir.append("Package.resolved yok (.gitignore) — pin sürümleri ölçülemedi")
+    ry = os.path.join(KOK, RESOLVED_GORELI)
+    izl = izleme_bulgulari()
+    kirmizi += len(izl)
+    satir += izl
+    if not os.path.exists(ry):
+        kirmizi += 1
+        satir.append(f"{RESOLVED_GORELI} yok — izlenen pin dosyası silinmiş")
+    elif izl:
+        pass  # sapma/izleme sorunu önce çözülür; pin farkı üretece itilmez
     else:
         simdiki = [{"kimlik": p["kimlik"], "surum": p["surum"]} for p in pinler(ry)]
         if simdiki != kayit["pinler"]:
@@ -345,7 +374,7 @@ def dogrula():
             eski = {p["kimlik"]: p["surum"] for p in kayit["pinler"]}
             yeni = {p["kimlik"]: p["surum"] for p in simdiki}
             fark = sorted(k for k in set(eski) | set(yeni) if eski.get(k) != yeni.get(k))
-            satir.append(f"Package.resolved pinleri kayıttan farklı ({', '.join(f'{k} {eski.get(k)}→{yeni.get(k)}' for k in fark)}) — üreteci koş")
+            satir.append(f"Package.resolved pinleri kayıttan farklı ({', '.join(f'{k} {eski.get(k)}→{yeni.get(k)}' for k in fark)}) — pin değişti → sürüm yükseltme dilimi: üreteci koş + TF notu")
     ozet = f"{kayit['sayim']['gomulu']} gömülü · {kayit['sayim']['spm']} SPM (bağlanmayan {kayit['sayim']['baglanmayan']})"
     if kirmizi:
         return 1, satir + [ozet]

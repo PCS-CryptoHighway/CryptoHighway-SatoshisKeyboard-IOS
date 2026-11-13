@@ -3,7 +3,10 @@
 
   A1 LİSTE — `python3 tools/lisans/uret.py --dogrula`: SPM paket referansı/ürün bağları, Package.resolved
      pinleri, sabit metinler ve üreteç kayıttaki izden saparsa ya da HTML baytı kayıtta değilse 🔴
-     (liste bayat: yeni bağımlılık lisanssız gemiye binmesin). Package.resolved yoksa pin kısmı ⚪.
+     (liste bayat: yeni bağımlılık lisanssız gemiye binmesin). X179: pinler ağacın İZLENEN Package.resolved'ı
+     (başka ağaca geri düşüş yok); dosya izlenmiyor / `.gitignore` yutuyor / çalışma kopyası izlenenden
+     sapmış (Xcode yeniden çözdü) ise 🔴 ve mesaj «geri al», üretece itmez; izlenen pin kayıttan farklıysa
+     «sürüm yükseltme dilimi: üreteç + TF notu».
   A2 METİN — `settings.row.openSourceLicenses` · `legal.openSourceLicenses.intro` EN + TR tabloda
      beklenen (Onay 278 mühürlü) değerde; onaylı satır `x151_onaysiz_tr.txt`e geri dönmez.
   A3 GİRİŞ — Classic Ayarlar legal kartında Terms'ten sonra satır; SK çekmecesi LOOK · SETTINGS'te

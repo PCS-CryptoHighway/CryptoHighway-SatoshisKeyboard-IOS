@@ -1,4 +1,4 @@
-# X151 acik_kaynak_x151 mutasyon karnesi — python3 tools/i18n/acik_kaynak_x151_mutasyon.py (2026-11-13, taban f6cc6510 + çalışma ağacı)
+# X151 acik_kaynak_x151 mutasyon karnesi — python3 tools/i18n/acik_kaynak_x151_mutasyon.py (2026-11-13, X179: taban 1731cd52 + çalışma ağacı; M17–M21 izlenen pin dosyası)
 ÖLDÜ     M1 sayfa baytı elle değişir
 ÖLDÜ     M2 sabit lisans metni değişir
 ÖLDÜ     M3 üreteç değişir (liste bayat)
@@ -15,4 +15,10 @@
 ÖLDÜ     M14 sheet temaya kör zemine döner
 ÖLDÜ     M15 sheet sabit puntoya döner
 ÖLDÜ     M16 sabit yüzey defter satırı düşer
-16/16 öldü
+ÖLDÜ     M17 .gitignore pin dosyasını yeniden yutar
+ÖLDÜ     M18 Xcode yerelde yeniden çözer (sapma, dizine girmedi)
+ÖLDÜ     M19 bilinçli yükseltme, üreteç koşulmadı (dizinde)
+ÖLDÜ     M20 pin dosyası izlenmekten çıkar
+ÖLDÜ     M21 pin dosyası silinir
+
+21/21 öldü

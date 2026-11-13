@@ -38,6 +38,24 @@ PBX=CryptoHighway.xcodeproj/project.pbxproj
 WORK=${CHW_WORK:-$HOME/Library/Developer/Xcode/DerivedData/chw-tf}
 mkdir -p "$WORK"
 
+# ── 🔴 KAPI P — PAKET PİNLERİ (X179, 2026-11-13) ────────────────────────────
+# KUSUR NEYDİ: Package.resolved `.gitignore`'daydı; her ağaç ilk build'de o günün
+#   en yeni uyumlu sürümlerini çözüyordu (TF 2015 worktree pinleriyle, TF 2016 ana
+#   IOS/ pinleriyle çıktı — firebase 12.19.3 ↔ 12.19.2). Artık dosya İZLENİR:
+#   arşiv yalnız commit'teki pinlerle derlenir. Kirli/izlenmeyen → dur; xcodebuild
+#   `-disableAutomaticPackageResolution` ile koşar (pin dışına çıkamaz, çözemezse
+#   build düşer) ve arşivden sonra dosya yine izlenen baytta olmalı.
+RESOLVED=CryptoHighway.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+pin_kapisi() {
+  git ls-files --error-unmatch "$RESOLVED" >/dev/null 2>&1 || {
+    echo "🔴 $RESOLVED git'te izlenmiyor — arşiv BAŞLATILMADI ($1)"; exit 1; }
+  git diff --quiet HEAD -- "$RESOLVED" || {
+    echo "🔴 Package.resolved kirli (commit'teki pinlerden farklı) — arşiv BAŞLATILMADI ($1)"
+    echo "   Xcode yeniden çözdüyse: git checkout HEAD -- $RESOLVED · bilinçli yükseltme ayrı dilimdir"; exit 1; }
+}
+pin_kapisi "başlangıç"
+PIN_ARGS=(-disableAutomaticPackageResolution)
+
 # ── 🔴 KAPI 0/1 — API ADRESİ: TestFlight ÜRETİME BAĞLANMAZ (2026-09-22) ──────
 #
 # KUSUR NEYDİ (orkestra denetimi M1-B #1): Release'in `SK_API_BASE`i BOŞTU ve
@@ -70,7 +88,7 @@ else
   #   İkisini ayırmak için çıktının SAĞLAM olduğu ayrıca ölçülür (bundle
   #   kimliği satırı): sağlamsa satırsızlık = BOŞ; değilse = OKUNAMADI.
   API_AYARLAR=$(xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Release \
-    -showBuildSettings 2>/dev/null || true)
+    "${PIN_ARGS[@]}" -showBuildSettings 2>/dev/null || true)
   printf '%s\n' "$API_AYARLAR" | grep -qE '^ *PRODUCT_BUNDLE_IDENTIFIER = com\.pcs\.cryptohighway$' || {
     echo "🔴 Release yapılandırması OKUNAMADI (xcodebuild -showBuildSettings)."
     echo "   'Okuyamadım' ile 'boş' aynı şekle sahip olmasın — arşiv BAŞLATILMADI"; exit 1; }
@@ -392,10 +410,12 @@ fi
 ARCHIVE="$WORK/CryptoHighway-$BUILD.xcarchive"
 echo "== 1/3 arşiv (Release) =="
 xcodebuild -scheme CryptoHighway -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${API_ARGS[@]}" "${KESIF_ARGS[@]}" archive 2>&1 \
+  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${PIN_ARGS[@]}" "${API_ARGS[@]}" "${KESIF_ARGS[@]}" archive 2>&1 \
   | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" | grep -v AssetCatalog
 
 [ -d "$ARCHIVE" ] || { echo "🔴 arşiv üretilmedi"; exit 1; }
+pin_kapisi "arşivden sonra"
+echo "   📌 pinler: arşiv commit'teki Package.resolved ile ($(git log -1 --format=%h -- "$RESOLVED"))"
 
 # KAPI 0/1'in İKİNCİ YARISI — arşivin GERÇEKTEN taşıdığı adres. Kapı bir
 #   AYARI ölçtü; oyuncunun telefonuna giden şey ikilinin Info.plist'idir.

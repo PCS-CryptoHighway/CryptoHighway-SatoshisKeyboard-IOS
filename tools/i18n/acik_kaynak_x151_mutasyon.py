@@ -3,6 +3,8 @@
 
 Her mutasyon tek çapayı değiştirir; `acik_kaynak_x151_guard` (+ gerektiğinde komşu nöbet) KIRMIZI vermeli.
 Dosya her durumda geri yazılır; sonda mutasyon dosyalarında `git status` temiz olmalı. Çıktı: n/n öldü.
+X179 (pin dosyası izlenir): M17–M21 git dizinine de dokunur (`git add` / `git rm --cached`) ve sonra
+dosyanın asıl baytını dizine geri ekler. `beklenen` verilmişse çıktıda o söz OLMALI, `yasak` OLMAMALI.
 """
 import os
 import subprocess
@@ -26,6 +28,14 @@ SH = "CryptoHighway/NewComponents/Sheets/OpenSourceLicensesSheet.swift"
 SABIT = "tools/lisans/sabit/metin/lrucache.txt"
 URETEC = "tools/lisans/uret.py"
 KD = "tools/numbers/kaydirma_baglami_guard.py"
+RES = "CryptoHighway.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+GI = ".gitignore"
+KF = '"version" : "8.12.0"'
+GERI_AL = "git checkout -- " + RES
+
+
+def git(*a):
+    subprocess.run(["git", "-C", KOK, *a], capture_output=True, text=True, check=True)
 
 M = [
     ("M1 sayfa baytı elle değişir", HTML, '<span class="ad">Kingfisher</span>', '<span class="ad">Kingfisher2</span>', [G]),
@@ -44,30 +54,52 @@ M = [
     ("M14 sheet temaya kör zemine döner", SH, "Color.rdlZemin.ignoresSafeArea()", "DoctrineAtmosphere()", [TEMA]),
     ("M15 sheet sabit puntoya döner", SH, ".font(.interOlcekli(normalize(24), relativeTo: .title, weight: .bold))", ".font(.inter(normalize(24), weight: .bold))", [TIP]),
     ("M16 sabit yüzey defter satırı düşer", KD, '    "OpenSourceLicensesSheet": ', '    "XOpenSourceLicensesSheet": ', [KAYDIRMA]),
+    # X179 — pin dosyası izlenir; yerel sapma üretece itmez, bilinçli yükseltme itmeli.
+    ("M17 .gitignore pin dosyasını yeniden yutar", GI, "# Swift Package Manager\n.build/\n", "# Swift Package Manager\n.build/\nPackage.resolved\n", [G],
+     {"beklenen": "check-ignore"}),
+    ("M18 Xcode yerelde yeniden çözer (sapma, dizine girmedi)", RES, KF, '"version" : "8.15.0"', [G],
+     {"beklenen": GERI_AL, "yasak": "sürüm yükseltme dilimi"}),
+    ("M19 bilinçli yükseltme, üreteç koşulmadı (dizinde)", RES, KF, '"version" : "8.15.0"', [G],
+     {"hazirla": lambda: git("add", "--", RES), "beklenen": "sürüm yükseltme dilimi", "yasak": GERI_AL}),
+    ("M20 pin dosyası izlenmekten çıkar", RES, KF, KF, [G],
+     {"hazirla": lambda: git("rm", "-q", "--cached", "--", RES), "beklenen": "izlenmiyor"}),
+    ("M21 pin dosyası silinir", RES, None, None, [G], {"beklenen": "yok"}),
 ]
 
 
 def calistir():
     oldu = 0
-    for ad, dosya, eski, yeni, denetciler in M:
+    for ad, dosya, eski, yeni, denetciler, *ek in M:
+        ek = ek[0] if ek else {}
         yol = os.path.join(KOK, dosya)
         with open(yol, encoding="utf-8") as f:
             asil = f.read()
-        if asil.count(eski) != 1:
+        if eski is not None and asil.count(eski) != 1:
             print(f"ÇAPA YOK  {ad} ({dosya}: {asil.count(eski)} isabet)")
             continue
+        cikti = ""
         try:
-            with open(yol, "w", encoding="utf-8") as f:
-                f.write(asil.replace(eski, yeni))
-            kodlar = [subprocess.run(d, cwd=KOK, capture_output=True, text=True).returncode for d in denetciler]
+            if eski is None:
+                os.remove(yol)
+            else:
+                with open(yol, "w", encoding="utf-8") as f:
+                    f.write(asil.replace(eski, yeni))
+            if "hazirla" in ek:
+                ek["hazirla"]()
+            sonuc = [subprocess.run(d, cwd=KOK, capture_output=True, text=True) for d in denetciler]
+            kodlar = [r.returncode for r in sonuc]
+            cikti = "".join(r.stdout for r in sonuc)
         finally:
             with open(yol, "w", encoding="utf-8") as f:
                 f.write(asil)
-        if any(k == 1 for k in kodlar):
+            if dosya == RES:
+                git("add", "--", RES)
+        soz = ("beklenen" not in ek or ek["beklenen"] in cikti) and ("yasak" not in ek or ek["yasak"] not in cikti)
+        if any(k == 1 for k in kodlar) and soz:
             oldu += 1
             print(f"ÖLDÜ     {ad}")
         else:
-            print(f"YAŞADI   {ad} · {kodlar}")
+            print(f"YAŞADI   {ad} · {kodlar} · söz {'✓' if soz else '✗'}")
     print(f"\n{oldu}/{len(M)} öldü")
     return 0 if oldu == len(M) else 1
 
