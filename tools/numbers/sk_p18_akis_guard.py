@@ -14,6 +14,7 @@ Yasalar:
        kart `SKP18Kapi.kartAcilir` ile ve istekten ÖNCE `denenen.insert`; dört okuma `allCases` alt alta, bileşen haptiği
        kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
        çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
+  X216 · «This window» birikimli fark sabit 2 hane: D2 `olusanMetni` vektörleri EN+TR · K tek kural.
   X211 · DELTA · SHARE sabit hane: D2 `farkPayi` vektörleri EN+TR (gerçek `SKSayi` ile) · K tek kural + `farkHanesi = 0`.
   X210 · SIRADAKİ seçimi kalıcı: D2 `kayitliSecim`/`secimKaydiSilinir` · K ekran init'te kayıttan, seçim yazıldıkça kayda,
        sefer değişince kayıttan, sefer kapanınca silme (ekran + karne) — kural `SKP18Kapi`, erişim `SKP18SecimKaydi`.
@@ -380,6 +381,12 @@ def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> 
                   r"SKSayi\.sayi\(o\.satilan, hane: ([^,]+), dil: dil\)", parca)
     if not m or m.group(1) != m.group(2) or "..." in m.group(1):
         yasa["K"].append("X196 BOUGHT / SOLD iki taraf aynı SABİT hanede değil (`80.06 / 99.1`)")
+    # X216: «This window» birikimli fark tek kuraldan (`SKP18Kapi.olusanMetni`), sabit `olusanHanesi = 2` (X196 rolü).
+    if "return SKP18Kapi.olusanMetni(v, dil: dil)" not in parca or not re.search(r"static let olusanHanesi = 2\n", parca) \
+            or "SKSayi.sayi(v, hane: olusanHanesi, dil: dil)" not in parca:
+        yasa["K"].append("X216 «This window» değeri `SKP18Kapi.olusanMetni` sabit 2 haneden değil (`-26.91` / `-26.9`)")
+    if re.search(r"SKSayi\.sayi\(v, hane: \d+\.\.\.", parca):
+        yasa["K"].append("X216 birikimli fark değişken hanede (`hane: a...b`) biçimleniyor")
     # X211: DELTA · SHARE tek kuraldan (`SKP18Kapi.farkPayi`), hanesi tek SABİT tam sayı (pilot `pcS(dX*100,0)`).
     if "fark: SKP18Kapi.farkPayi(o.dX, dil: dil)," not in parca:
         yasa["K"].append("X211 DELTA · SHARE `SKP18Kapi.farkPayi`dan değil (değişken hane: `-13%` / `-10.6%`)")

@@ -165,6 +165,14 @@ enum Probe {
         dogrula(!ornek.contains { $0.contains(".") || $0.contains(",") }, "D2", "farkPayi: hiçbir değer ondalık taşımamalı (sabit 0 hane)")
         dogrula(SKP18Kapi.farkHanesi == 0, "D2", "farkHanesi: pilotun hanesi 0")
 
+        // X216: «This window» birikimli fark sabit 2 hane (ALINAN / SATILAN ile aynı rol, X196).
+        let O = SKP18Kapi.olusanMetni
+        for (v, en, tr) in [(-26.9, "-26.90", "-26,90"), (-26.91, "-26.91", "-26,91"), (26.9, "+26.90", "+26,90"), (0.0, "0.00", "0,00"),
+                            (1234.5, "+1,234.50", "+1.234,50"), (-0.004, "0.00", "0,00")] {
+            dogrula(O(v, .en) == en && O(v, .tr) == tr, "D2", "olusanMetni(\(v)): EN \(en) · TR \(tr) olmalı (\(O(v, .en)) · \(O(v, .tr)))")
+        }
+        dogrula(SKP18Kapi.olusanHanesi == 2, "D2", "olusanHanesi: ALINAN / SATILAN ile aynı sabit 2 hane")
+
         // X210 (KARAR 155 b ruhu): SIRADAKİ seçimi sefer sürdükçe yeniden açılışta korunur; sefer kapanınca silinir.
         let SY = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
         let kayit = SKP18Kapi.secimKaydi(seferId: "sf-1", sembol: "ETHUSDT")

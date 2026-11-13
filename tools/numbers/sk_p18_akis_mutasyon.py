@@ -132,6 +132,11 @@ MUTANTLAR = [
     ("x200-dokunulmaz", EKRAN, "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n", "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n                .allowsHitTesting(etkin == nil)\n", "K"),
     ("x200-kart-sembolu-bos", PARCA, "        if sembol == e { return .secili }\n", "", "D2"),
     ("x200-rozet-anahtar", EKRAN, 'AppLocale.t("sk.train.p18.siradaki", value: "NEXT")', 'AppLocale.t("sk.train.p18.sonraki", value: "NEXT")', "K"),
+    # X216: «This window» birikimli fark sabit 2 hane.
+    ("x216-hane-0", PARCA, "static let olusanHanesi = 2\n", "static let olusanHanesi = 0\n", "D2"),
+    ("x216-aralik", PARCA, "SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "SKSayi.sayi(v, hane: 0...2, dil: dil)", "D2"),
+    ("x216-isaretsiz", PARCA, "        (v > 0 ? \"+\" : \"\") + SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "        SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "D2"),
+    ("x216-ekran-eski", PARCA, "        return SKP18Kapi.olusanMetni(v, dil: dil)", "        return (v > 0 ? \"+\" : \"\") + SKSayi.sayi(v, hane: 0...2, dil: dil)", "K"),
     # X211: DELTA · SHARE sabit hane (pilot `pcS(dX*100,0)`).
     ("x211-hane-1", PARCA, "static let farkHanesi = 0\n", "static let farkHanesi = 1\n", "D2"),
     ("x211-kapi-aralik", PARCA, "SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)", "SKSayi.yuzde(dX * 100, dil: dil, hane: 0...1)", "D2"),

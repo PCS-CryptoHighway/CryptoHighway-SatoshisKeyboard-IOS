@@ -127,6 +127,17 @@ enum SKP18Kapi {
         SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)
     }
 
+    // X216 (X211 raporu bulgusu): «This window» satırının değeri (oluşan dakikanın birikimli alınan − satılan, taban birim)
+    // SABİT hane — aynı ekranda aynı rolün (taban birim adedi) yerleşik hanesi ölçü kartının ALINAN / SATILAN'ı (X196, 2).
+    // Eski `0...2` aynı satırda «−26.91» ile «−26.9»u yan yana getiriyordu. Pilotun içeriği (fiyat birimi · fark payı ·
+    // alınan / satılan) Server'ın oluşan pencere ölçüsünü ister (sözleşmede yok) → ayrı dilim.
+    static let olusanHanesi = 2
+
+    /// Birikimli fark metni: işaretli (pozitif `+`), sabit `olusanHanesi`: −26.9 → EN `-26.90` · TR `-26,90`.
+    static func olusanMetni(_ v: Double, dil: SKParaDili) -> String {
+        (v > 0 ? "+" : "") + SKSayi.sayi(v, hane: olusanHanesi, dil: dil)
+    }
+
     // X210 (KARAR 155 b ruhu: oyuncunun seçimi kendiliğinden silinmez · 564 canlı gözlem a): SIRADAKİ seçimi uygulama yeniden
     // açılınca da sefer sürdükçe korunur. Train'de sefer-yerel kayıt emsali yok → en dar hâli: TEK yuva yerel kayıt
     // `"<seferId>|<sembol>"`; aynı sefer kapanınca silinir; kayıt yoksa (ya da başka seferinse) bugünkü davranış (`nil`).
@@ -274,7 +285,7 @@ enum SKP18Sunum {
     /// Nöbetin oluşan dakikasındaki birikimli fark; Server `olusan` null verdiğinde (ya da delikte) «—».
     static func olusanSozu(_ n: SKTrainAkisSeritNoktasi?, dil: SKParaDili) -> String {
         guard let v = n?.birikimli else { return "—" }
-        return (v > 0 ? "+" : "") + SKSayi.sayi(v, hane: 0...2, dil: dil)
+        return SKP18Kapi.olusanMetni(v, dil: dil)
     }
 
     /// Kilit sonrası ölçü satırları (sunucunun `ol`u).
