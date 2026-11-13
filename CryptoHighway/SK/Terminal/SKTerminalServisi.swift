@@ -437,6 +437,11 @@ final class SKTerminalServisi {
 
     @ObservationIgnored private let client = APIClient()
     @ObservationIgnored private var abonelik = Set<AnyCancellable>()
+    /// X160: canlı olay defteri. Liste isteği uçuştayken görülen açılış/tetik/kapanış (WS ya da kendi isteğimizin
+    /// cevabı) sırayla yazılır; yanıt gelince isteğin çıkışından SONRAKİ olaylar yanıtın üstüne yeniden uygulanır
+    /// (`SKCanliListe`). Server'da sıra/sürüm alanı yok, gerekmiyor: olay idempotent (aynı id iki kez = bir kez).
+    @ObservationIgnored private var olaySirasi = 0
+    @ObservationIgnored private var olaylar: [(sira: Int, olay: SKCanliListe.Olay<SKPozisyonDTO, SKKapaliIslemDTO>)] = []
 
     private init() {
         // WS `positionsDirty` (mevcut kanal, debounce) → tek liste + kayıt yeniden (§4.7).
@@ -487,6 +492,7 @@ final class SKTerminalServisi {
         guard Auth.auth().currentUser != nil else { acik = false; neden = .hesapGerekli; return }
         yukleniyor = true
         defer { yukleniyor = false }
+        let bas = olaySirasi
         do {
             // Açılış: dördü paralel (not §6 ağ satırı).
             async let p: [SKPazarDTO] = istek(Endpoint(path: "/sk/terminal/markets", method: .GET),
@@ -505,8 +511,9 @@ final class SKTerminalServisi {
             let (pz, pl, ts) = try await (p, poz, tr)
             let ka = await k
             pazarlar = pz
-            acikPozisyonlar = pl.open
-            islemler = ts.items
+            // X160: istek uçuştayken görülen canlı olay yanıttan yenidir — yanıt onu ezmez.
+            acikPozisyonlar = SKCanliListe.pozisyonlar(pl.open, olaylar: olaylarSonra(bas), id: \.id)
+            islemler = SKCanliListe.islemler(ts.items, olaylar: olaylarSonra(bas), id: \.id)
             ayMaliyetiUsd = ts.monthCostsUsd
             imzaAnahtari = ka
             acik = true
@@ -534,17 +541,20 @@ final class SKTerminalServisi {
             try await self.istek(Endpoint(path: "/sk/terminal/positions", method: .POST), govde: g)
         }
         if !acikPozisyonlar.contains(where: { $0.id == p.id }) { acikPozisyonlar.insert(p, at: 0) }
+        olayYaz(.acildi(p))
         sonKarne = nil
         return p
     }
 
     func pozisyonlar() async throws -> [SKPozisyonDTO] {
+        let bas = olaySirasi
         let l: SKPozisyonListesiDTO = try await sarili {
             try await self.istek(Endpoint(path: "/sk/terminal/positions", method: .GET),
                                  govde: Optional<EmptyRequestBody>.none)
         }
-        acikPozisyonlar = l.open
-        return l.open
+        // X160: kapanış/açılış bildiriminden ÖNCE çıkmış isteğin yanıtı kapanmış pozisyonu geri getirmez.
+        acikPozisyonlar = SKCanliListe.pozisyonlar(l.open, olaylar: olaylarSonra(bas), id: \.id)
+        return acikPozisyonlar
     }
 
     func tetikler(_ id: String, _ g: SKTetikIstegi) async throws -> SKPozisyonDTO {
@@ -552,6 +562,7 @@ final class SKTerminalServisi {
             try await self.istek(Endpoint(path: "/sk/terminal/positions/\(id)/triggers", method: .PATCH), govde: g)
         }
         if let ix = acikPozisyonlar.firstIndex(where: { $0.id == id }) { acikPozisyonlar[ix] = p }
+        olayYaz(.guncellendi(p))
         return p
     }
 
@@ -564,17 +575,20 @@ final class SKTerminalServisi {
         }
         acikPozisyonlar.removeAll { $0.id == id }
         if !islemler.contains(where: { $0.id == t.id }) { islemler.insert(t, at: 0) }
+        olayYaz(.kapandi(id: id, islem: t))
         return t
     }
 
     func islemler(cursor: String? = nil, limit: Int = 12) async throws -> SKIslemSayfasiDTO {
         var q = [URLQueryItem(name: "limit", value: String(min(limit, 50)))]
         if let cursor { q.append(URLQueryItem(name: "cursor", value: cursor)) }
+        let bas = olaySirasi
         let s: SKIslemSayfasiDTO = try await sarili {
             try await self.istek(Endpoint(path: "/sk/terminal/trades", method: .GET, queryItems: q),
                                  govde: Optional<EmptyRequestBody>.none)
         }
-        if cursor == nil { islemler = s.items; ayMaliyetiUsd = s.monthCostsUsd }
+        // X160: istek uçuştayken kapanan işlem yanıtta yoksa silinmez.
+        if cursor == nil { islemler = SKCanliListe.islemler(s.items, olaylar: olaylarSonra(bas), id: \.id); ayMaliyetiUsd = s.monthCostsUsd }
         return s
     }
 
@@ -653,6 +667,7 @@ final class SKTerminalServisi {
         sonKarne = k
         acikPozisyonlar.removeAll { $0.id == k.id }
         if !islemler.contains(where: { $0.id == k.id }) { islemler.insert(k, at: 0) }
+        olayYaz(.kapandi(id: k.id, islem: k))
     }
 
     /// "Down to the record ›": karne aşaması biter, kayıt satır kartında kalır (§9 D7).
@@ -662,6 +677,7 @@ final class SKTerminalServisi {
     func karneyiKayittanAl(_ id: String) async {
         guard let s = try? await islemler(), let k = s.items.first(where: { $0.id == id }) else {
             acikPozisyonlar.removeAll { $0.id == id }
+            olayYaz(.kapandi(id: id, islem: nil))
             return
         }
         karneGoster(k)
@@ -687,6 +703,20 @@ final class SKTerminalServisi {
         // Manuel kapanış cevabı zaten karneyi koyduysa ikinci kez koyulmaz.
         guard sonKarne?.id != k.id else { return }
         karneGoster(k)
+    }
+
+    // MARK: - X160: canlı olay defteri
+
+    /// Olay sıraya girer; defter en çok `SKCanliListe.defterTavani` olay tutar (bir isteğin uçuşunda bu kadar olay olmaz).
+    private func olayYaz(_ o: SKCanliListe.Olay<SKPozisyonDTO, SKKapaliIslemDTO>) {
+        olaySirasi += 1
+        olaylar.append((olaySirasi, o))
+        if olaylar.count > SKCanliListe.defterTavani { olaylar.removeFirst(olaylar.count - SKCanliListe.defterTavani) }
+    }
+
+    /// İsteğin çıkışından (`bas`) SONRA görülen olaylar, sırasıyla.
+    private func olaylarSonra(_ bas: Int) -> [SKCanliListe.Olay<SKPozisyonDTO, SKKapaliIslemDTO>] {
+        olaylar.filter { $0.sira > bas }.map { $0.olay }
     }
 
     // MARK: - HTTP (SKUyanisStrikeServisi deseni)
@@ -800,3 +830,51 @@ final class SKTerminalServisi {
     }
     #endif
 }
+
+// MARK: - X160 · saf liste birleşimi (swiftc fikstürü: `sk_terminal_liste_x160_guard`)
+
+// TERMINAL-CANLI-LISTE:BAS
+// ⚠ Bu blok (BAS…SON) YALNIZ Swift standart kitaplığını kullanır: nöbet onu kesip `swiftc` ile derler. DTO türü girmez
+// (genel `P`/`T` + kimlik okuyucu).
+/// X160 (X157/X162 ailesi · 578 «yanıt yerel yeniyi ezer» rolü): liste yanıtı, istek UÇUŞTAYKEN görülen canlı olaydan
+/// eskidir. Server kapanışta `positionClosedDetail`i hemen, `positionsDirty`yi 100 ms sonra yollar; kapanıştan önce
+/// çıkmış yavaş bir liste yanıtı dirty tazelemesinden SONRA gelirse kapanmış pozisyonu geri getirip yeni işlemi siliyordu
+/// — bir sonraki olaya dek yapışık. Kural: yanıt alınır, isteğin çıkışından sonraki olaylar sırasıyla üstüne uygulanır.
+/// Olaylar idempotent: yanıt olayı zaten içeriyorsa uygulama bir şey değiştirmez (aynı id iki kez eklenmez).
+enum SKCanliListe {
+    enum Olay<P, T> {
+        /// Açılış cevabı: yanıtta yoksa başa eklenir.
+        case acildi(P)
+        /// Tetik (TP/SL/izleyen) cevabı: yanıttaki eski hâlin yerine geçer.
+        case guncellendi(P)
+        /// Kapanış (WS karnesi · kapanış cevabı · gözcü 409'u): pozisyon düşer, işlem yanıtta yoksa başa eklenir.
+        case kapandi(id: String, islem: T?)
+    }
+
+    /// Defterde tutulan en çok olay.
+    static let defterTavani = 64
+
+    static func pozisyonlar<P, T>(_ yanit: [P], olaylar: [Olay<P, T>], id: (P) -> String) -> [P] {
+        var l = yanit
+        for o in olaylar {
+            switch o {
+            case .acildi(let p):
+                if !l.contains(where: { id($0) == id(p) }) { l.insert(p, at: 0) }
+            case .guncellendi(let p):
+                if let i = l.firstIndex(where: { id($0) == id(p) }) { l[i] = p }
+            case .kapandi(let k, _):
+                l.removeAll { id($0) == k }
+            }
+        }
+        return l
+    }
+
+    static func islemler<P, T>(_ yanit: [T], olaylar: [Olay<P, T>], id: (T) -> String) -> [T] {
+        var l = yanit
+        for o in olaylar {
+            if case .kapandi(_, let t?) = o, !l.contains(where: { id($0) == id(t) }) { l.insert(t, at: 0) }
+        }
+        return l
+    }
+}
+// TERMINAL-CANLI-LISTE:SON

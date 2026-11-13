@@ -607,7 +607,8 @@ fi
 # 2026-11-13 · iOS sk-x159 (orkestra ba8dd763, X159): 569 + x159_pozisyon_pnl_guard (`/positions` 30 sn önbellek yanıtı canlı pozisyon PnL'ini ve üst bar uPnL'ini ezmez — `CanliOncelik.secim` swiftc 6 vaka; canlı an WS fiyatı + pnlUpdates; kapanan kayıt atılır; uPnL birleşmiş listeden; mutasyon 11/11) = 570.
 # 2026-11-13 · iOS sk-x161 (orkestra ba8dd763, X161): 569 + sk_terminal_grafik_x161_guard (Terminal 1m grafiği: yeniden okunan `/market/chart` istek sürerken canlı tikin açtığı dakikayı silmez — noktalar dakika dilimine oturur, aynı piyasada Train'in `gecmisBirlestir`i, tik Train'in `tik` kuralı, dönüştürücü tek kopya; probe 16 vaka; mutasyon 22/22) = 570.
 # 2026-11-13 · orkestra ba8dd763 birleştirme: X159 (570) + X161 sk_terminal_grafik_x161_guard (1) = 571.
-NOBET_TABANI=571
+# 2026-11-13 · iOS sk-x160 (orkestra ba8dd763, X160): 571 + sk_terminal_liste_x160_guard (Terminal pozisyon/işlem listesi uçuştaki canlı olayı ezmez — istek çıkışından sonraki açılış/tetik/kapanış `SKCanliListe` ile yanıtın üstüne yeniden uygulanır; rol yasası: listeyi yerelde değiştiren her işlev olayı deftere yazar; probe 10 vaka; mutasyon 21/21) = 572.
+NOBET_TABANI=572
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
