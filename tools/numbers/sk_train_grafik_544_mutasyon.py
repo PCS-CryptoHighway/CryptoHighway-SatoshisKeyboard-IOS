@@ -89,6 +89,8 @@ MUTANTLAR = [
     ("M38 ilk veri dalı çizgisiz döner (eski)", CH, "            coordinator.lastInterval = interval\n            coordinator.fiyatCizgileriniUygula(fiyatCizgileri)\n            return",
      "            coordinator.lastInterval = interval\n            return"),
     # ── T · H ──
+    ("X212a sembol değişince eski seri kalır", CH, "                if coordinator.yaziliSonMum != nil {\n                    coordinator.setData(candles: [])\n", "                if coordinator.yaziliSonMum != nil {\n                    _ = 0\n"),
+    ("X212b boş dal anahtarı günceller (05-07)", CH, "                    coordinator.lastCandle = nil\n                }\n", "                    coordinator.lastCandle = nil\n                    coordinator.lastSymbol = symbol\n                }\n"),
     ("M31 terminal 15m", TER, 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",', 'TradingChart(candles: mumlar, symbol: sembol, interval: "15m",'),
     ("M32 SKMumDTO hacim aldı", PIY, "    let close: Double\n}\n\n/// `GET /market/klines`", "    let close: Double\n    let volume: Double\n}\n\n/// `GET /market/klines`"),
     ("M33 kline DTO Server'da olmayan alan", PIY, "    let closeTime: Double\n}", "    let closeTime: Double\n    let trades: Double\n}"),

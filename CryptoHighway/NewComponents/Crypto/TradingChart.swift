@@ -239,7 +239,15 @@ struct TradingChart: UIViewRepresentable {
             // 544-d1 (denetim D1 karesi): ilk veri bu daldan geçer ve erken döner; besleme o an
             // OFFLINE ise (tik yok → başka güncelleme yok) TP/ENTRY/SL · RANGE çizgileri hiç
             // basılmıyordu. Çizgiler her dönüşte uygulanır (fark yoksa köprüye yazılmaz).
+            // X212 (P18 canlı 193022: ETH kartında «Loading the chart…» altında bir dakikaya dek BTC mumları + son değer
+            // etiketi): yeni anahtarın verisi yokken ESKİ seri hemen boşaltılır — yükleniyor yazısının altında başka coinin
+            // fiyatı olmaz. `lastSymbol` güncellenmez (05-07 kuralı aynen): veri gelince keyChanged hâlâ doğru → setData.
             guard !candles.isEmpty else {
+                if coordinator.yaziliSonMum != nil {
+                    coordinator.setData(candles: [])
+                    coordinator.lastCount = 0
+                    coordinator.lastCandle = nil
+                }
                 coordinator.fiyatCizgileriniUygula(fiyatCizgileri)
                 return
             }

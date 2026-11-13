@@ -290,6 +290,13 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
     kd = u[u.find("if keyChanged {"):u.find("if candles.count != coordinator.lastCount")]
     if kd.count("coordinator.fiyatCizgileriniUygula(fiyatCizgileri)") != 2:
         yasa["V"].append("TradingChart: ilk veri dalı çizgileri uygulamadan dönüyor (OFFLINE açılışta çizgi yok)")
+    # X212: sembol değişip yeni veri yokken eski seri HEMEN boşaltılır (yükleniyor yazısı altında başka coinin mumu/fiyatı
+    # yok); 05-07 kuralı aynen: boş dalda `lastSymbol` güncellenmez (veri gelince keyChanged → setData, ölçek oturur).
+    bd = kd[kd.find("guard !candles.isEmpty else {"):kd.find("coordinator.setData(candles: candles)")]
+    if not re.search(r"if coordinator\.yaziliSonMum != nil \{\s*coordinator\.setData\(candles: \[\]\)", bd):
+        yasa["V"].append("TradingChart X212: sembol değişince eski seri boşaltılmıyor (yeni veri gelene dek eski coin)")
+    if "lastSymbol" in bd or "lastInterval" in bd:
+        yasa["V"].append("TradingChart X212: boş dal anahtarı güncelliyor (05-07: ölçek eski coinde kalır)")
     if "if hacim != nil { hacimSeridiniKur(" not in ch:
         yasa["V"].append("TradingChart: hacim şeridi koşulsuz kuruluyor")
     for p in sorted(UYG.rglob("*.swift")):
