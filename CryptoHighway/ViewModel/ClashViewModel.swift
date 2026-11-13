@@ -98,6 +98,12 @@ final class ClashViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var yedekTimer: Timer?
     private var izlenenMacId: String?
+    /// X162: «kuyruk» · «mac» · «liste» · «gorunum:<id>» · «merdiven» yalnız EN SON
+    /// çıkan okumanın yanıtıyla yazılır. Dürtü, teslim, yükselt, çekil `fetchView`i
+    /// üst üste çıkarır — eski görünüm turu geri sarıp seçimi siliyordu. WS
+    /// `matched` dürtüsü uçuştaki kuyruk okumasını geçersiz kılar: eşleşmeden ÖNCE
+    /// çıkmış `inQueue:true` yanıtı kuyruğu ve yedek zamanlayıcıyı geri kurmaz.
+    private var sira = SKYanitSirasi()
 
     init() {
         // 🔴 DÜRTÜYE ABONE — ve `reason`a göre DALLANMIYORUZ, hepsinde aynı
@@ -115,6 +121,7 @@ final class ClashViewModel: ObservableObject {
         if c.reason == "matched" {
             eslesenMacId = c.clashId
             kuyrukDurdur()
+            sira.basla("kuyruk")   // X162: canlı «eşleşti», uçuştaki kuyruk okumasından yenidir
             queue = ClashQueueState(inQueue: false, waitedSeconds: nil, points: nil, windowPoints: nil)
             return
         }
@@ -140,9 +147,11 @@ final class ClashViewModel: ObservableObject {
     // MARK: - Kuyruk
 
     func kuyrukDurumu() {
+        let n = sira.basla("kuyruk")
         iste(.kuyruk, { ClashService.shared.queueState(bearerToken: $0) }) { [weak self] q in
-            self?.queue = q
-            self?.yedegiEsitle(inQueue: q.inQueue)
+            guard let self, self.sira.yazar("kuyruk", n) else { return }
+            self.queue = q
+            self.yedegiEsitle(inQueue: q.inQueue)
         }
     }
 
@@ -156,6 +165,7 @@ final class ClashViewModel: ObservableObject {
 
     func kuyruktanCik() {
         kuyrukDurdur()
+        sira.basla("kuyruk")   // X162: uçuştaki kuyruk okuması çıkılan sırayı geri getirmez
         iste(.kuyruk, { ClashService.shared.leaveQueue(bearerToken: $0) }, sessizHata: true) { [weak self] _ in
             self?.queue = ClashQueueState(
                 inQueue: false, waitedSeconds: nil, points: nil, windowPoints: nil)
@@ -200,8 +210,9 @@ final class ClashViewModel: ObservableObject {
     }
 
     func fetchView(id: String) {
+        let n = sira.basla("mac")
         iste(.mac, { ClashService.shared.view(id: id, bearerToken: $0) }) { [weak self] v in
-            guard let self else { return }
+            guard let self, self.sira.yazar("mac", n) else { return }
                     // ⚠ TUR DEĞİŞTİYSE SEÇİM SIFIRLANIR: eski turun seçimi yeni
                     // turda gönderilirse sunucu haklı olarak reddeder ve oyuncu
                     // sebebini anlamaz.
@@ -211,24 +222,29 @@ final class ClashViewModel: ObservableObject {
     }
 
     func fetchAktifMaclar() {
+        let n = sira.basla("liste")
         iste(.liste, { ClashService.shared.list(bearerToken: $0) }, sessizHata: true) { [weak self] liste in
-            guard let self else { return }
+            guard let self, self.sira.yazar("liste", n) else { return }
             self.aktifMaclar = liste
             let idler = Set(liste.map(\.id))
             self.macGorunumleri = self.macGorunumleri.filter { idler.contains($0.key) }
             // "SIRA SENDE" listede yok → maç başına görünüm (sessiz: okunamazsa
             // rozet çizilmez, iddia da edilmez).
             for m in liste {
+                let ng = self.sira.basla("gorunum:" + m.id)
                 self.iste(.liste, { ClashService.shared.view(id: m.id, bearerToken: $0) }, sessizHata: true) { [weak self] v in
-                    self?.macGorunumleri[m.id] = v
+                    guard let self, self.sira.yazar("gorunum:" + m.id, ng) else { return }
+                    self.macGorunumleri[m.id] = v
                 }
             }
         }
     }
 
     func fetchLadder() {
+        let n = sira.basla("merdiven")
         iste(.merdiven, { ClashService.shared.ladder(bearerToken: $0) }, sessizHata: true) { [weak self] r in
-            self?.ladder = r
+            guard let self, self.sira.yazar("merdiven", n) else { return }
+            self.ladder = r
         }
     }
 
