@@ -180,14 +180,8 @@ final class PositionsViewModel: ObservableObject {
             }
         }
         if updated {
+            // X189 (KARAR 153 K2): satır yazılır; üst bar toplamı istemcide kurulmaz (Server `equityUpdate`).
             objectWillChange.send()
-            // Broadcast total uPNL for Top-Navigator indicator
-            let totalPnl = openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
-            NotificationCenter.default.post(
-                name: .uPnlUpdated,
-                object: nil,
-                userInfo: ["totalPnl": totalPnl]
-            )
         }
     }
 
@@ -286,16 +280,8 @@ final class PositionsViewModel: ObservableObject {
                 self.setPositions(uniquePositions, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
-
-                // Broadcast uPNL on initial load — X159: birleşmiş liste (taze canlı PnL korunmuş).
-                if status == "OPEN" {
-                    let totalPnl = self.openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
-                    NotificationCenter.default.post(
-                        name: .uPnlUpdated,
-                        object: nil,
-                        userInfo: ["totalPnl": totalPnl]
-                    )
-                }
+                // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server
+                // toplamı (`RealTimeViewModel` equity yolu); açık pozisyon sayısı `$openPositions`'tan bağlıdır.
             }
             .store(in: &cancellables)
     }

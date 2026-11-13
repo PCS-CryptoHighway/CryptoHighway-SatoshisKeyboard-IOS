@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""X189 ÜST BAR TEK KAYNAK — mutasyon koşusu (2026-11-13) · tools/numbers/x189_ust_bar_guard.py
+
+`CryptoHighway`nin GEÇİCİ kopyası (görsel/dize varlıkları hariç) bozulur; nöbet `SK_X189_KOK=<kopya>` ile koşar ve
+beklenen yasayla KIRMIZI olmalı. KONTROL yeşil kalır. Depoya YAZILMAZ. Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x189_ust_bar_guard.py"
+RTVM = "CryptoHighway/ViewModel/RealTimeViewModel.swift"
+POZ = "CryptoHighway/ViewModel/PositionsViewModel.swift"
+YAS = "CryptoHighway/ViewModel/PnlYas.swift"
+BAS = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
+
+MUTANTLAR = [
+    ("M1 REST yenilemesi satır toplamını yeniden yayar", POZ, "                // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server\n",
+     "                // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server\n"
+     "                let totalPnl = self.openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }\n"
+     "                NotificationCenter.default.post(name: .uPnlUpdated, object: nil, userInfo: [\"totalPnl\": totalPnl])\n", "Y"),
+    ("M2 başlık değeri uPnL'den (anlam kayar)", RTVM, "PnlYas.baslikDegeri(projected: sonEquity?.projected)",
+     "PnlYas.baslikDegeri(projected: sonEquity?.unrealizedPnl)", "T"),
+    ("M3 equity yayını başlığa doğrudan yazar (ikinci yazıcı)", RTVM, "                self.sonEquity = update\n",
+     "                self.sonEquity = update\n                self.projectedUsd = NSDecimalNumber(decimal: update.projected).stringValue\n", "T"),
+    ("M4 sıfıra düşüşte Server toplamı silinmez", RTVM,
+     "                if PnlYas.equitySilinir(onceki: self.acikPozisyonSayisi, simdi: n) { self.sonEquity = nil }\n", "", "S"),
+    ("M5 sıfırda her zaman siler (Activity'de başlık hep «-»)", YAS, "        onceki > 0 && simdi == 0", "        simdi == 0", "D"),
+    ("M6 yokluk «0.00» sayı olur", YAS, 'projected.map { NSDecimalNumber(decimal: $0).stringValue } ?? "0"',
+     'projected.map { NSDecimalNumber(decimal: $0).stringValue } ?? "0.00"', "D"),
+    ("M7 başlık «\"0\" → \"-\"» kuralı kalkar", BAS, 'value: realTimeVM.projectedUsd == "0"\n                ? "-" : formatToShortNumber',
+     'value: false\n                ? "-" : formatToShortNumber', "S"),
+    ("M8 rulesVersion'a göre seçer", RTVM, "        let pnl = sonEquity?.unrealizedPnl ?? 0\n",
+     "        let rulesVersion = sonEquity?.asOf == nil ? \"CH_13\" : \"SK_1\"\n        let pnl = rulesVersion == \"SK_1\" ? (sonEquity?.unrealizedPnl ?? 0) : 0\n", "Y"),
+    ("M9 başka ekran başlığı yazar", BAS, "struct HeaderUPNL: View {\n    @EnvironmentObject var realTimeVM: RealTimeViewModel\n",
+     "struct HeaderUPNL: View {\n    @EnvironmentObject var realTimeVM: RealTimeViewModel\n    func sifirla() { realTimeVM.projectedUsd = \"0\" }\n", "T"),
+    ("M10 sayı sink'i başlığı yeniden yazmaz", RTVM, "                self.acikPozisyonSayisi = n\n                self.basligiYaz()\n",
+     "                self.acikPozisyonSayisi = n\n", "S"),
+    ("M11 uPnL satır toplamından", RTVM, "        let pnl = sonEquity?.unrealizedPnl ?? 0\n", "        let pnl = Decimal(0)\n", "T"),
+    ("KONTROL yorum satırı", RTVM, "    private func basligiYaz() {\n", "    private func basligiYaz() {\n        // kontrol\n", None),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True,
+                       env={**os.environ, "SK_X189_KOK": str(kok)}, timeout=900)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def main() -> int:
+    tamam = 0
+    with tempfile.TemporaryDirectory(prefix="sk-x189-mut-") as d:
+        kopya = Path(d)
+        shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway",
+                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.strings", "*.ttf", "*.otf", "*.lproj"))
+        k, c = kos(kopya)
+        print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
+        if k != 0:
+            print(c)
+            return 1
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            p = kopya / dosya
+            asil = p.read_text(encoding="utf-8")
+            if asil.count(eski) != 1:
+                print(f"🔴 {ad}: çapa {asil.count(eski)} (1 olmalı)")
+                continue
+            p.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+            try:
+                k, c = kos(kopya)
+            finally:
+                p.write_text(asil, encoding="utf-8")
+            ok = (k == 0) if beklenen is None else (k == 1 and f"✕ {beklenen} ·" in c)
+            tamam += ok
+            print(f"{'✅' if ok else '🔴'} {ad:<52} exit={k} (beklenen {'0' if beklenen is None else '1 · ' + beklenen})")
+            if not ok:
+                print("      " + c.replace("\n", "\n      ")[:600])
+    print(f"\n{'✅' if tamam == len(MUTANTLAR) else '🔴'} x189_ust_bar mutasyon {tamam}/{len(MUTANTLAR)}")
+    return 0 if tamam == len(MUTANTLAR) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

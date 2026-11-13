@@ -17,11 +17,11 @@ duruyordu. Kural: istemci yalnız YAZAR ve yaşı söyler (hesaplamaz, 455); `ş
      satıra yazmaz (Classic yerel kural yolu ölçülmeden değişmez; CH_13 canlı yolu X185).
   P  POZİSYON — `applyPnL` YALNIZ satırı yazar (PnL + yaş): `.uPnlUpdated` yaymaz, üst bar toplamına dokunmaz
      (KARAR 153 K2 / KARAR 61: toplamı Server kurar); `setPositions` yaşı seçilen değerle seçer (X159 kuralı);
-     `Position.pnlAsOf` add-only; REST yenilemesinin eski `.uPnlUpdated` yükü değişmez (X189).
-  U  ÜST BAR — «equity yazar, REST siler» (KARAR 153 Ek 2 ii · B1): `unrealizedPnlAn`ı YALNIZ equity `asOf`'u yazar
-     (`PnlYas.baslikAni` ile: açık pozisyon 0 iken an yok); REST `.uPnlUpdated` sink'i başlığa anı bilinmeyen değer
-     yazınca anı SİLER; pozisyon sayısı 0'a inince an silinir; sayı uygulamanın tek `positionsVM`'inden bağlanır;
-     `rulesVersion` seçimi YOK.
+     `Position.pnlAsOf` add-only; X189: istemci satır toplamı yayını (`.uPnlUpdated`) HİÇ yok.
+  U  ÜST BAR — `unrealizedPnlAn`ı YALNIZ başlığın tek yazıcısı `basligiYaz()` yazar, Server'ın son equity `asOf`'undan
+     (`PnlYas.baslikAni` ile: açık pozisyon 0 iken an yok — B1); equity yayını ve pozisyon sayısı ikisi de
+     `basligiYaz()`a gider (X189: REST yolu kalktı, değer ile an aynı yayından); sayı uygulamanın tek `positionsVM`'inden
+     bağlanır; `rulesVersion` seçimi YOK. Değerin tek kaynaklılığı: `x189_ust_bar_guard`.
   G  GÖRÜNÜM (rol süpürmesi) — katman `PnlYas.hal` + 0.6 + `sk.terminal.sonGorulenKisa` + hareket kanonu
      (`RDLMotion.state`), an yoksa katman yok; Classic kart + liste çekirdeği; Pro'da ve Wallet'ta HER uPnL
      `Text(pnlString)` katmanlı; başlık uPnL parası katmanlı.
@@ -186,30 +186,29 @@ def pozisyon(yasa: dict[str, list[str]], t: str, model: str) -> None:
     s = govde(t, "private func setPositions(")
     if s is None or not re.search(r"p\.pnlAsOf\s*=\s*CanliOncelik\.secim\(yanit:\s*pos\.pnlAsOf,\s*canli:\s*c\.map\s*\{\s*\$0\.asOf\s*\},\s*canliAn:\s*c\?\.an", s):
         yasa["P"].append("`setPositions(OPEN)`: yaş, seçilen değerle (X159 kuralı) seçilmiyor")
-    if len(re.findall(r"name:\s*\.uPnlUpdated", t)) != 2 or len(re.findall(r"userInfo:\s*\[\"totalPnl\":\s*totalPnl\]", t)) != 2:
-        yasa["P"].append("REST/WS-fiyat yolunun eski `.uPnlUpdated` yayını (2 yer, `[\"totalPnl\": …]`) değişti — X189'a dek aynen kalır")
+    if re.search(r"uPnlUpdated|\"totalPnl\"", t):
+        yasa["P"].append("istemci satır toplamı yayını (`.uPnlUpdated` / `totalPnl`) geri geldi (X189: başlığın tek kaynağı Server)")
 
 
 def ust_bar(yasa: dict[str, list[str]], t: str, koord: str) -> None:
     t = yorumsuz(t)
     if not re.search(r"@Published\s+var\s+unrealizedPnlAn\s*:\s*TimeInterval\?\s*=\s*nil", t):
         yasa["U"].append("`RealTimeViewModel.unrealizedPnlAn` yok")
+    yaz = govde(t, "private func basligiYaz(")
+    if yaz is None or not re.search(r"let\s+an\s*=\s*PnlYas\.baslikAni\(equityAn:\s*PnlYas\.an\(sonEquity\?\.asOf\),\s*acikPozisyon:\s*n\)"
+                                    r"[\s\S]{0,80}?unrealizedPnlAn\s*=\s*an", yaz) or "let n = acikPozisyonSayisi" not in yaz:
+        yasa["U"].append("başlığın yazıcısı uPnL yaşını `PnlYas.baslikAni(Server asOf, açık pozisyon)`'la yazmıyor")
     eq = re.search(r"equityUpdates[\s\S]*?\.store\(in:", t)
-    if not eq or not re.search(r"let\s+an\s*=\s*PnlYas\.baslikAni\(equityAn:\s*PnlYas\.an\(update\.asOf\),\s*acikPozisyon:\s*self\.acikPozisyonSayisi\)"
-                               r"[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*an", eq.group(0)):
-        yasa["U"].append("equity yolu uPnL yaşını `PnlYas.baslikAni(asOf, açık pozisyon)`'la yazmıyor")
-    rest = re.search(r"publisher\(for:\s*\.uPnlUpdated\)[\s\S]*?\.store\(in:", t)
-    if not rest or not re.search(r"self\.projectedUsd\s*=\s*projected[\s\S]*?self\.unrealizedPnlAn\s*=\s*nil", rest.group(0)):
-        yasa["U"].append("REST `.uPnlUpdated` sink'i başlığa değer yazıp anı SİLMİYOR (B1: «equity yazar, REST siler»)")
-    elif any(w != "nil" for w in re.findall(r"self\.unrealizedPnlAn\s*=\s*(\w+)", rest.group(0))):
-        yasa["U"].append("REST sink'i uPnL yaşı YAZIYOR (yalnız siler)")
+    if not eq or not re.search(r"self\.sonEquity\s*=\s*update\s*self\.basligiYaz\(\)", eq.group(0)):
+        yasa["U"].append("equity yayını başlığın tek yazıcısına (`sonEquity` + `basligiYaz()`) gitmiyor")
+    if "uPnlUpdated" in t:
+        yasa["U"].append("REST `.uPnlUpdated` sink'i geri geldi (X189: başlığın tek kaynağı Server)")
     bag = govde(t, "func baglaAcikPozisyonlar(")
-    if bag is None or "self.acikPozisyonSayisi = n" not in bag or not re.search(
-            r"PnlYas\.baslikAni\(equityAn:\s*self\.unrealizedPnlAn,\s*acikPozisyon:\s*n\)\s*==\s*nil[\s\S]{0,80}?self\.unrealizedPnlAn\s*=\s*nil", bag):
-        yasa["U"].append("pozisyon sayısı 0'a inince başlık anı silinmiyor (`baglaAcikPozisyonlar`)")
-    yazicilar = re.findall(r"self\.unrealizedPnlAn\s*=\s*(\w+)", t)
-    if sorted(yazicilar) != ["an", "nil", "nil"]:
-        yasa["U"].append(f"uPnL yaşının yazıcıları {yazicilar} (beklenen: equity `an` + REST `nil` + sayı `nil`)")
+    if bag is None or not re.search(r"self\.acikPozisyonSayisi\s*=\s*n\s*self\.basligiYaz\(\)", bag):
+        yasa["U"].append("pozisyon sayısı değişince başlık yeniden yazılmıyor (`baglaAcikPozisyonlar` → `basligiYaz()`; 0'da an yok)")
+    yazicilar = re.findall(r"(?:self\.)?\bunrealizedPnlAn\s*=\s*(\w+)", t)
+    if yazicilar != ["an"]:
+        yasa["U"].append(f"uPnL yaşının yazıcıları {yazicilar} (beklenen: yalnız `basligiYaz()` içindeki `an`)")
     if not re.search(r"realTimeVM\.baglaAcikPozisyonlar\(positionsVM\.\$openPositions\.map\(\\\.count\)", yorumsuz(koord)):
         yasa["U"].append("`AppCoordinator` başlığa açık pozisyon sayısını bağlamıyor (tek `positionsVM`)")
     if "rulesVersion" in t:
@@ -266,7 +265,7 @@ def main() -> int:
                 print(f"   · {k} · {h}")
         return 1
     print(f"✅ x165_pnl_yas: D swiftc {len(HAL) + len(AN) + len(UYANIS) + len(BASLIK_AN)} vaka · R `pcs` + `asOf` + yalnız SK_1 karesi · P yalnız satır (toplam yaymaz), yaş X159 "
-          "seçimiyle · U equity yazar (0 pozisyonda yok), REST siler, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
+          "seçimiyle · U tek yazıcı Server `asOf`'u (0 pozisyonda yok), REST toplamı yok, rulesVersion seçimi yok · G kart + Pro ×2 + Wallet ×2 + başlık")
     return 0
 
 

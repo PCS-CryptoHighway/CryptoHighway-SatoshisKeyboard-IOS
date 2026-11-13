@@ -257,7 +257,6 @@ extension Notification.Name {
     #endif
     static let gameActionPerformed = Notification.Name("gameActionPerformed")
     static let barbellToggled = Notification.Name("barbellToggled")
-    static let uPnlUpdated = Notification.Name("uPnlUpdated")
 }
 
 extension AppDelegate {

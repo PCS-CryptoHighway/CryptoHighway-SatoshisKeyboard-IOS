@@ -33,12 +33,15 @@ final class RealTimeViewModel: ObservableObject {
     @Published var unrealizedPnl: Decimal = 0
     /// X165 (KARAR 153 K3): `unrealizedPnl`'in fiyat anı (sn). `nil` = an bilinmiyor → sayı aynen, yaş satırı yok.
     /// Kaynak YALNIZ `equityUpdate.asOf` (toplamı Server kurar, KARAR 153 K2). `rulesVersion`'a göre SEÇİLMEZ.
-    /// KARAR 153 Ek 2 ii (B1): «equity yazar, REST siler» — REST yenilemesinin eski `.uPnlUpdated` yolu başlığa
-    /// anı bilinmeyen değer yazınca an silinir (K3: an yoksa sayı aynen, yaş satırı yok; iki kaynaklılığı X189);
-    /// açık pozisyon 0 iken an hiç yoktur (`PnlYas.baslikAni`).
+    /// KARAR 153 Ek 2 ii (B1): açık pozisyon 0 iken an hiç yoktur (`PnlYas.baslikAni`). X189: başlığı yalnız equity
+    /// yazar (REST satır toplamı yolu kalktı) → an ile değer aynı yayından.
     @Published var unrealizedPnlAn: TimeInterval? = nil
     /// Uygulamanın tek `PositionsViewModel`'inin açık pozisyon sayısı (`baglaAcikPozisyonlar`); bilinmiyorken 0 → yaş yok.
     private var acikPozisyonSayisi = 0
+    /// X189 (KARAR 153 K2 + Ek): Server'ın son `equityUpdate`'i — başlığın TEK kaynağı. Başlık yalnız `basligiYaz()`dan
+    /// yazılır: değer `projectedP1x`, uPnL `pendingCraftP1x`, an `asOf`. Açık pozisyon > 0 → 0 düşüşünde silinir
+    /// (Server yayını keser) → «0» (başlık «-»), uPnL 0, yaşsız.
+    private var sonEquity: EquityUpdate?
     private var pozisyonlarBagli = false
 
     // MARK: - Private Properties
@@ -56,12 +59,27 @@ final class RealTimeViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] n in
                 guard let self else { return }
+                if PnlYas.equitySilinir(onceki: self.acikPozisyonSayisi, simdi: n) { self.sonEquity = nil }
                 self.acikPozisyonSayisi = n
-                if PnlYas.baslikAni(equityAn: self.unrealizedPnlAn, acikPozisyon: n) == nil, self.unrealizedPnlAn != nil {
-                    self.unrealizedPnlAn = nil
-                }
+                self.basligiYaz()
             }
             .store(in: &cancellables)
+    }
+
+    /// X189 · başlığın TEK yazıcısı (KARAR 153 K2): Server toplamı + açık pozisyon sayısı. İstemci satır toplamaz,
+    /// `rulesVersion`'a göre seçmez. Sıfır pozisyona düşüşte `sonEquity` silinir → değer «0», uPnL 0; an yok (B1).
+    private func basligiYaz() {
+        let n = acikPozisyonSayisi
+        let pnl = sonEquity?.unrealizedPnl ?? 0
+        if unrealizedPnl != pnl {
+            unrealizedPnl = pnl
+            // 🔥 THE HEATER — faz KABA: köprü yalnız SIFIR ÇİZGİSİ geçilince yazar.
+            HeaterPhaseBridge.setInProfit(pnl > 0)
+        }
+        let an = PnlYas.baslikAni(equityAn: PnlYas.an(sonEquity?.asOf), acikPozisyon: n)
+        if unrealizedPnlAn != an { unrealizedPnlAn = an }
+        let deger = PnlYas.baslikDegeri(projected: sonEquity?.projected)
+        if projectedUsd != deger { projectedUsd = deger }
     }
 
     /// Uygulama başlatıldığında bir kere çağrılır.
@@ -121,48 +139,12 @@ final class RealTimeViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] update in
                 guard let self = self else { return }
-
-                let projectedValue = update.projected
-                let unrealizedPnlValue = update.unrealizedPnl
-
-                if self.unrealizedPnl != unrealizedPnlValue {
-                    self.unrealizedPnl = unrealizedPnlValue
-                    // 🔥 THE HEATER — faz KABA: uPNL saniyede onlarca kez
-                    // değişir ama köprü yalnız SIFIR ÇİZGİSİ geçilince yazar.
-                    HeaterPhaseBridge.setInProfit(unrealizedPnlValue > 0)
-                }
-
-                let an = PnlYas.baslikAni(equityAn: PnlYas.an(update.asOf), acikPozisyon: self.acikPozisyonSayisi)
-                if self.unrealizedPnlAn != an { self.unrealizedPnlAn = an }
-
-                let newProjectedString = NSDecimalNumber(decimal: projectedValue).stringValue
-                if self.projectedUsd != newProjectedString {
-                    self.projectedUsd = newProjectedString
-                }
+                self.sonEquity = update
+                self.basligiYaz()
             }
             .store(in: &cancellables)
 
-        // 5. Client-side uPNL from PositionsViewModel
-        NotificationCenter.default.publisher(for: .uPnlUpdated)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] notification in
-                guard let self else { return }
-                if let totalPnl = notification.userInfo?["totalPnl"] as? Double {
-                    let pnlDecimal = Decimal(totalPnl)
-                    if self.unrealizedPnl != pnlDecimal {
-                        self.unrealizedPnl = pnlDecimal
-                        // İkinci kaynak (istemci-tarafı uPNL) da AYNI köprüyü
-                        // besler — iki yol, tek gerçek.
-                        HeaterPhaseBridge.setInProfit(pnlDecimal > 0)
-                    }
-                    let projected = String(format: "%.2f", totalPnl)
-                    if self.projectedUsd != projected {
-                        self.projectedUsd = projected
-                    }
-                    // B1 (KARAR 153 Ek 2 ii): bu değerin anı bilinmiyor → yaş satırı yok (REST siler).
-                    if self.unrealizedPnlAn != nil { self.unrealizedPnlAn = nil }
-                }
-            }
-            .store(in: &cancellables)
+        // 5. X189 (KARAR 153 K2): REST yenilemesinin istemci satır toplamı (`.uPnlUpdated`) başlığa YAZMAZ —
+        //    başlık iki anlam (satır PnL toplamı ↔ Server `projectedP1x`) arasında gidip geliyordu. Tek kaynak Server.
     }
 }

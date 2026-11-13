@@ -614,7 +614,8 @@ fi
 # 2026-11-13 · iOS sk-x156 (orkestra 722479e2, X156): 574 + sk_fiyat_farki_x156_guard (fiyat FARKI — uzaklık · aralık genişliği · ATR · değişim — referans fiyatın hanesiyle, `SKSayi.fark`; P04 `$900,000` → `$900,00`) = 575.
 # 2026-11-13 · iOS sk-x165-i (orkestra 722479e2, X165-i · KARAR 153 K3): 574 + x165_pnl_yas_guard (SK_1 pozisyon PnL'i ve üst bar uPnL'i canlı ve yaşlı — WS `pnlUpdate` çözücüsü Server alanı `pcs` (eskiden `pnl` → her yayın düşüyordu) + `asOf`, kare yalnız `rulesVersion == "SK_1"` (etiketsiz CH_13 satıra yazmaz, X185); `PnlYas` swiftc 22 vaka: taze düz · > 5 sn soluk + «son görülen · N sn» · an yok sayı aynen; yaş X159 seçimiyle; `applyPnL` yalnız satır (toplam yaymaz, toplamı Server kurar); `rulesVersion` seçimi yok; başlık yaşı «equity yazar, REST siler», 0 açık pozisyonda yaş yok (KARAR 153 Ek 2 ii · B1); kart + Pro ×2 + Wallet ×2 + başlık; mutasyon 38/38) = 575.
 # 2026-11-13 · orkestra bf459be8 birleştirme: 575 + X165-i x165_pnl_yas_guard = 576.
-NOBET_TABANI=576
+# 2026-11-13 · iOS sk-x189 (orkestra bf459be8, X189): 576 + x189_ust_bar_guard (üst bar toplamının TEK kaynağı Server — REST yenilemesinin istemci satır toplamı yayını `.uPnlUpdated` kalktı; başlığı yalnız `basligiYaz()` yazar, Server'ın son `equityUpdate`'inden; açık pozisyon > 0 → 0 düşüşünde silinir, «-»; probe 11 vaka; mutasyon 12/12) = 577.
+NOBET_TABANI=577
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
