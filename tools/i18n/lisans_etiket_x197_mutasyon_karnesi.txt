@@ -1,0 +1,19 @@
+ÖLDÜ     M1 TR bundled onaylı bayttan sapar
+ÖLDÜ     M2 TR noktasız I (en büyütmesi)
+ÖLDÜ     M3 EN etiket kaynak bayttan sapar
+ÖLDÜ     M4 TR sözlük anahtarı düşer
+ÖLDÜ     M5 yeni köken türü sözlüksüz gelir
+ÖLDÜ     M6 sayfaya elle etiket yazılır
+ÖLDÜ     M7 sheet bundled'ı çevirmez
+ÖLDÜ     M8 betik lang yazmaz
+ÖLDÜ     M9 betik kaynağa eşit değere de dokunur (EN değişir)
+ÖLDÜ     M10 betik sözlükte olmayan etiketi bozar
+ÖLDÜ     M11 betik gövdeyi beklemez
+ÖLDÜ     M12 etiket betiği eklenmez
+ÖLDÜ     M13 betik belge başında koşar (gövde yok, DOMContentLoaded'a kalır ama yer değişir)
+ÖLDÜ     M14 sözlük dilden değil sabit EN'den
+ÖLDÜ     M15 Swift sarmalayıcısı dil kodunu bölmez (tr-TR)
+ÖLDÜ     M16 Swift sarmalayıcısı sözlüğü kaçışsız yazar
+
+16/16 öldü
+git status (mutasyon dosyaları): temiz
