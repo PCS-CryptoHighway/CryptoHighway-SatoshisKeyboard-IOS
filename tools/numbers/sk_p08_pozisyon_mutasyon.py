@@ -71,13 +71,17 @@ MUTANTLAR = [
     ("T5d cihaz saati", PAR, "let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000",
      "let simdiMs = an.date.timeIntervalSince1970 * 1_000"),
     ("T5e saat başı OFFLINE der", SRV, '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor\n', ""),
+    # 578: P14 (S-P14-2a) genel satırın önüne `GOSTERGE_YOK` dalını ekledi — çapa tazelendi, mutant aynı sırayı bozar.
     ("T5f genel OFFLINE önce", SRV,
      '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor\n'
      '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor\n'
+     '        // P14 (S-P14-2a): START anında günlük kapanışlar yetmedi — canlı fiyat VAR, gösterge yok (pilot :560).\n'
+     '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "GOSTERGE_YOK": return .gostergeYok\n'
      '        case (409, "MARKET_OFFLINE"): return .fiyatYok\n',
      '        case (409, "MARKET_OFFLINE"): return .fiyatYok\n'
      '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor\n'
-     '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor\n'),
+     '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "FUNDING_BEKLIYOR": return .fundingBekliyor\n'
+     '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "GOSTERGE_YOK": return .gostergeYok\n'),
     ("T5g saat beklemesi süresiz", KAL, "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false",
      "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))"),
     ("T5h CLOSE meşgul değil", PAR, "                                   yukleniyor: mesgul, bas: kapat)", "                                   bas: kapat)"),
