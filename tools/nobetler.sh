@@ -603,7 +603,8 @@ fi
 # 2026-11-13 · iOS sk-x153 (orkestra ba8dd763, X153): 566 + sk_ham_sembol_x153_guard (ham sembol ekranda yok — her ekran yolundaki sembol değeri `SKDefterSunum.kisaAd`/kısaltıcıdan geçer ya da gerekçeli kısa kaynaktır (19); kapsam satır aşar, dize içi değer sayılır; `kisaAd` swiftc 6 vektör; mutasyon 18/18) = 567.
 # 2026-11-13 · iOS sk-578-grafik (orkestra ba8dd763, Blok 578 · X148 + X150): 566 + sk_train_grafik_578_guard (bayat klines yanıtı canlı tikin açtığı mumu silmez — `gecmisBirlestir` RN 573 tablosu; «son görülen» yalnız yanıtın kesin kapanmış mumu (sonuncusu hiç) ya da tik, eşit anda tik, kayıt tek yönlü; probe 18 vaka; mutasyon 25/25) = 567.
 # 2026-11-13 · orkestra ba8dd763 birleştirme: X153 (567) + 578 sk_train_grafik_578_guard (1) = 568.
-NOBET_TABANI=568
+# 2026-11-13 · iOS sk-x157 (orkestra ba8dd763, X157): 568 + x157_canli_oncelik_guard (REST/yoklama fiyatı canlı WS fiyatını ezmez — `CanliOncelik.yanitYazar` terminalin 5 sn eşiği swiftc 7 vaka; PriceStore yoklama/ticker WS tazeyken yalnız 24 sa yüzdesi; Pro lastPrice grafik noktası yalnız ilk boyama, ticker yalnız WS bayatken; mutasyon 15/15) = 569.
+NOBET_TABANI=569
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

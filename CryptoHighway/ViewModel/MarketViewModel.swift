@@ -202,7 +202,10 @@ final class MarketViewModel: ObservableObject {
                         closeTime: ts, takerBuyQuoteVolume: 0
                     )
                 }
-                if let lastCandle = self.candles.last {
+                // X157: grafiğin son noktası yalnız HİÇ fiyat yokken (ilk boyama) yazar. WS tazeyken canlı fiyatı,
+                // WS sessizken yedeğin (yoklama + 24 sa ticker, aynı kaynak) fiyatını ezip 20 sn'de bir iki kaynak
+                // arasında sıçratıyordu (X157 simi: $69,077 ↔ $68,989).
+                if let lastCandle = self.candles.last, self.lastPrice == 0 {
                     self.lastPrice = lastCandle.close
                     // KARAR 97 (Blok 258): grafiğin son noktası geçmiştir (en çok
                     // 2 saat, sunucu düzeltmesinden önce 31 saate dek) — canlı
@@ -268,7 +271,9 @@ final class MarketViewModel: ObservableObject {
                 // 24h stats'i yeni coin'in alanlarına yazmasın.
                 guard self.symbol == symbol else { return }
                 if let ticker = response.data.first(where: { $0.symbol == symbol }) {
-                    self.lastPrice = ticker.currentPrice
+                    // X157: 24 sa ticker fiyatı CoinGecko'dan (sunucuda 30 sn önbellek) — WS tazeyken yazılmaz;
+                    // 24 sa alanları yine yazılır (WS onları taşımaz).
+                    if PriceStore.shared.yanitYazar(symbol) { self.lastPrice = ticker.currentPrice }
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
                     self.dayChangeBilinen = ticker.priceChangePercentage24h != nil

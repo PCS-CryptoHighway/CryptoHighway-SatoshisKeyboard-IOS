@@ -36,6 +36,9 @@ final class PriceStore: ObservableObject {
     static let shared = PriceStore()
 
     @Published var tickers: [String: TickerData] = [:]
+    /// X157: sembolün son WS tiki (yayın üretmez). Yanıt fiyatı (`applyBatch` · `manualUpdate`) yalnız bu
+    /// bayatsa yazar (`CanliOncelik`); WS tazeyken yoklama yalnız 24 sa yüzdesini tazeler.
+    private(set) var canliAn: [String: TimeInterval] = [:]
 
     /// 🔴 YAYIN SAYACI (2026-08-24, FIX'TEN SONRA anlam değişti) —
     /// Şimdi **`self.tickers = next` atamasının fiili sayısı** — yani gerçek
@@ -95,6 +98,7 @@ final class PriceStore: ObservableObject {
                 // Şimdi tüm hesaplar geçici `next` üzerinde birikir; **son
                 // satır** sözlüğü tek atamayla yeniler ⇒ SwiftUI için 1 yayın.
                 var next = self.tickers  // COW: yalnız gerçekten değiştirilirse ayrılır
+                let simdi = Date().timeIntervalSince1970
                 for (symbol, price) in prices {
                     let upper = symbol.buyukHarf(.kod)
                     let base = upper
@@ -104,6 +108,8 @@ final class PriceStore: ObservableObject {
                     let pct = next[base]?.changePercent ?? 0
                     self.putInto(&next, symbol: base, price: price, pct: pct)
                     self.putInto(&next, symbol: base + "USDT", price: price, pct: pct)
+                    self.canliAn[base] = simdi
+                    self.canliAn[base + "USDT"] = simdi
                 }
                 self.tickers = next        // TEK yayın
                 self.yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()     // gerçek yayın adedi
@@ -154,6 +160,11 @@ final class PriceStore: ObservableObject {
         guard !girdiler.isEmpty else { return }
         var next = tickers
         for g in girdiler {
+            // X157: WS tazeyken yoklama fiyatı yazmaz (CoinGecko, 30 sn önbellek); yalnız 24 sa yüzdesi.
+            if !yanitYazar(g.symbol), next[g.symbol] != nil {
+                next[g.symbol]?.changePercent = g.pct
+                continue
+            }
             putInto(&next, symbol: g.symbol, price: g.price, pct: g.pct)
         }
         tickers = next
@@ -169,8 +180,15 @@ final class PriceStore: ObservableObject {
     }
 
     func manualUpdate(symbol: String, price: Double) {
+        // X157: yanıt fiyatı (24 sa ticker) WS tazeyken yazılmaz.
+        guard yanitYazar(symbol) else { return }
         let currentPct = tickers[symbol]?.changePercent ?? 0
         updatePrice(symbol: symbol, price: price, pct: currentPct)
+    }
+
+    /// X157: REST/yoklama fiyatı bu sembole yazabilir mi (son WS tiki bayat ya da yok).
+    func yanitYazar(_ symbol: String, simdi: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        CanliOncelik.yanitYazar(sonCanliAn: canliAn[symbol], simdi: simdi)
     }
 
     /// 24h ticker listesini toplu uygular — TEK yayın.
