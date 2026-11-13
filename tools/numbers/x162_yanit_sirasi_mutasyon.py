@@ -96,6 +96,25 @@ MUTANTLAR = [
     ("M26 LeaderBoard loadMore kapısı kilitli kalır", LID, [
         ('                self.isLoadingMore = false\n                guard self.ilkSira.yazar("", nesil) else { return }\n',
          '                guard self.ilkSira.yazar("", nesil) else { return }\n                self.isLoadingMore = false\n')]),
+    # ── K/G/H · rol taraması (gerçek dosyalar) ──
+    ("M27 Royale tik okuması numarasız", "CryptoHighway/SK/Arena/SKArenaRoyaleViewModel.swift",
+     [('try? await servis.royale(r.id), sira.yazar("royale", n), royale?.id == taze.id', 'try? await servis.royale(r.id), royale?.id == taze.id')]),
+    ("M28 Royale ayril eski masayı geri getirir", "CryptoHighway/SK/Arena/SKArenaRoyaleViewModel.swift",
+     [('                sira.basla("royale")   // X162: uçuştaki royale okuması terk edilen masayı geri getirmez\n', "")]),
+    ("M32 eski hâl: Store filtre tazelemesi atılır", "CryptoHighway/ViewModel/StoreItemsViewModel.swift",
+     [("guard !isLoadingFirstPage || forceRefresh else { return }", "guard !isLoadingFirstPage else { return }")]),
+    ("M34 Order iptal edilen emir geri gelir", "CryptoHighway/ViewModel/OrderViewModel.swift",
+     [("                    if SKYanitSirasi.canliKalir(canliDamga: self.iptalDamgasi[order.id], yanitNo: n) { continue }\n", "")]),
+    ("M35 eski hâl: Order sekme/force tazelemesi atılır", "CryptoHighway/ViewModel/OrderViewModel.swift",
+     [("guard !isRefreshing || forceRefresh || sorgu != ucustakiSorgu else {", "guard !isRefreshing else {")]),
+    ("M37 Clash matched kuyruk okumasını geçersiz kılmaz", "CryptoHighway/ViewModel/ClashViewModel.swift",
+     [('            sira.basla("kuyruk")   // X162: canlı «eşleşti», uçuştaki kuyruk okumasından yenidir\n', "")]),
+    ("M38 DM listesi canlı satırı ezer", "CryptoHighway/ViewModel/DmInboxViewModel.swift",
+     [("self.threads = canli + r.data.filter { !canliKanal.contains($0.channel) }", "self.threads = r.data")]),
+    ("M39 eski hâl: dünya sohbeti geçmişi canlıyı siler", "CryptoHighway/ViewModel/ChatViewModel.swift",
+     [("self.messages = SKYanitSirasi.gecmisBirlestir(\n                    gecmis: Array(liste.reversed()), yerel: self.messages, kimlik: \\.id, an: \\.createdAt)",
+       "self.messages = liste.reversed()")]),
+    ("M45 sohbet birleştirmesi eski yereli tutar", SIR, [("an($0) > sinir", "true")]),
 ]
 
 
@@ -121,7 +140,11 @@ def main() -> int:
         r, _ = kos(td)
         print(f"{'✅' if r == 0 else '🔴'} kontrol (bozulmamış kopya) → çıkış {r}")
         kotu += r != 0
-        asillar = {rel: (td / rel).read_text(encoding="utf-8") for rel in (ARC, EVT, SIG, LID)}
+        ilk_inis = (ARC, EVT, SIG, LID, "CryptoHighway/SK/Arena/SKArenaRoyaleViewModel.swift",
+                    "CryptoHighway/ViewModel/StoreItemsViewModel.swift", "CryptoHighway/ViewModel/OrderViewModel.swift",
+                    "CryptoHighway/ViewModel/ClashViewModel.swift", "CryptoHighway/ViewModel/DmInboxViewModel.swift",
+                    "CryptoHighway/ViewModel/ChatViewModel.swift", "CryptoHighway/ViewModel/DirectMessageViewModel.swift")
+        asillar = {rel: (td / rel).read_text(encoding="utf-8") for rel in ilk_inis}
         try:
             for rel in asillar:
                 g = subprocess.run(["git", "-C", str(KOK), "show", f"{TABAN}:{rel}"], capture_output=True, text=True, check=True)
@@ -131,7 +154,7 @@ def main() -> int:
             for rel, a in asillar.items():
                 (td / rel).write_text(a, encoding="utf-8")
         olu = r == 1 and "derlenmedi" not in cikti
-        print(f"{'✅' if olu else '🔴'} kontrol (taban {TABAN} dört dosya) → çıkış {r}")
+        print(f"{'✅' if olu else '🔴'} kontrol (taban {TABAN} ilk inişin {len(ilk_inis)} dosyası) → çıkış {r}")
         kotu += not olu
         for ad, dosya, degisimler in MUTANTLAR:
             p = td / dosya

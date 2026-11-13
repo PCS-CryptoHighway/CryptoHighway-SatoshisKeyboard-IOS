@@ -13,12 +13,25 @@ biriktirilir (uçuş bitince bir tur daha); istek çıktıktan sonra gelen canl�
   D  ÇEKİRDEK (swiftc) — `SKYanitSirasi` + `SKYenilemeKapisi` sınavı (`x162_yanit_sirasi_probe.swift`), hepsi tutar.
   E  GERÇEK KOD (swiftc) — `SKEventServisi.swift` sahte ağla (`x162_event_probe*.swift`): kare · al · dusus senaryoları,
      geciktirilmiş eski yanıt son hâl olmaz (entries 2, baglanti hazir). Taban kodda 1 · 1 · offline.
+     Aynı yolla (`x162_probe_ag.swift` + `x162_probe/*`, kaynak her koşuda depodan okunur): Royale (bitis DONE · ayril
+     masa yok) · StoreItems okuma yarısı (filtre B) · Order (force X,Y · iptal Y · sekme F1) · Clash + gerçek modeller
+     (eslesme kuyrukta değil · tur 4) · DM kutusu + dünya + DM sohbeti (okunmamış 1 · m1,m2 · m1,m2).
   A  ARCADE — kare kapısı `kapi.iste()` + biriken tur döngüsü; her alan yazımı (liste ×2 · girisler · tahta · sonuc ·
      acik ×2) kendi numarasıyla; `sec` uçuştaki giriş okumasını geçersiz kılar; `kapat` kapıyı sıfırlar.
   V  EVENT — aynı kapı + liste ×2 · pozisyonlar · sonuclar numaralı; `kapat` kapıyı sıfırlar.
   S  SIGNAL — `forceRefresh` uçuşta atılmaz; iki sink kolu yalnız son numarayla yazar; WS PnL damgası + `canliKalir`.
   L  LEADERBOARD — `forceRefresh` uçuşta atılmaz; ilk sayfa iki kolu son numarayla; `loadMore` nesil kapısı (iki kol).
   R  ROL — `yenilemeSurada` kapısı uygulamada yok (sinyali atan eski desen geri gelmez).
+  K  KAPSAM — X162 rol taramasının onardığı her okuma (Royale · Arena · LSA · LFK · Coin · Launch · Manipulation ·
+     ÖRS · İlerleme · Ders oynatıcı · Clash · DM · Store · Friends · Order · MyOrders · Trade · Caravan · Tally ·
+     PnlStats · Quest · HighwayPass · DailyChallenge · DailyReturn · Reforge · FightArena · Orders · VIP · LiveEvents ·
+     Identity · UserItems/GOLD · Signal ilerleme): fonksiyon başına `basla` / `sonNo` / `yazar` sayısı TABLODA yazılı
+     olana eşit (numarasız yeni yazım yolu ya da düşen kapı = 🔴).
+  G  UÇUŞTA ATILMAZ — `forceRefresh`/`force`/`zorla` kapıları (`guard !yukleniyor || force …`) ve Order'ın sekme
+     sorgusu; iptal edilen emir (Order · MyOrders) eski yanıtla geri gelmez; WS canlı dürtüleri (Clash `matched`,
+     LiveEvents canlı sıralama, DM canlı mesaj/okundu) uçuştaki REST'i geçersiz kılar; Arena kuyruk yanıtı düello
+     sürerken yazmaz.
+  H  SOHBET — dünya ve DM geçmişi `gecmisBirlestir`den geçer (geçmiş uçarken gelen canlı mesaj silinmez).
   V1 VAKUM — kaynaklar okunur, probe'lar derlenir; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x162_yanit_sirasi_guard.py
@@ -47,8 +60,98 @@ SIRA_PROBE = ARAC / "x162_yanit_sirasi_probe.swift"
 EVENT_PROBE = ARAC / "x162_event_probe.swift"
 EVENT_STUB = ARAC / "x162_event_probe_stub.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+PROBE_AG = ARAC / "x162_probe_ag.swift"
+PROBE_DIR = ARAC / "x162_probe"
 
-SIRA_VAKA = 18
+# (ad, [(kaynak, {son: …} | {kes_bas, kes_son})], [probe dosyaları], {senaryo: beklenen alt küme})
+GERCEK = [
+    ("royale", [("SK/Arena/SKArenaRoyaleViewModel.swift", {}),
+                ("SK/Arena/SKArenaService.swift", {"son": "enum SKArenaHatasi: Error, Equatable {"})],
+     ["royale_stub.swift", "royale_probe.swift"], {"bitis": {"durum": "DONE"}, "ayril": {"masa": "-"}}),
+    ("store", [("ViewModel/StoreItemsViewModel.swift", {"kes_bas": "    // MARK: - Mutations\n",
+                                                         "kes_son": "    private static func dedup<"})],
+     ["store_stub.swift", "store_probe.swift"], {"": {"son": "b1", "filtre": "B", "yukleniyor": False}}),
+    ("order", [("ViewModel/OrderViewModel.swift", {})], ["order_stub.swift", "order_probe.swift"],
+     {"force": {"son": "X,Y", "yukleniyor": False}, "iptal": {"son": "Y"}, "sekme": {"son": "F1", "yukleniyor": False}}),
+    ("clash", [("ViewModel/ClashViewModel.swift", {}),
+               ("Service/BackendService/ClashService.swift", {"son": "final class ClashService {"})],
+     ["clash_stub.swift", "clash_probe.swift"], {"eslesme": {"kuyrukta": False, "eslesen": "c1"}, "tur": {"tur": 4}}),
+    ("sohbet", [("ViewModel/DmInboxViewModel.swift", {}), ("ViewModel/ChatViewModel.swift", {}),
+                ("ViewModel/DirectMessageViewModel.swift", {}),
+                ("Service/BackendService/DmThreadsService.swift", {"son": "final class DmThreadsService {"})],
+     ["sohbet_stub.swift", "sohbet_probe.swift"],
+     {"kutu": {"okunmamis": 1}, "dunya": {"mesajlar": "m1,m2"}, "dm": {"mesajlar": "m1,m2"}}),
+]
+
+SIRA_VAKA = 22
+
+# dosya | fonksiyon | basla sonNo yazar — X162 rol taramasının onardığı her okuma (yorumsuz gövdede sayılır;
+# aynı adlı fonksiyonlar toplanır). Sayı değişirse tablo AYNI commit'te gerekçesiyle güncellenir.
+KAPSAM = """
+    SK/Arena/SKArenaRoyaleViewModel.swift | yenile | 1 0 2
+    SK/Arena/SKArenaRoyaleViewModel.swift | durumuOku | 1 0 2
+    SK/Arena/SKArenaRoyaleViewModel.swift | royaleyiOku | 1 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | tikOku | 1 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | katil | 1 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | ayril | 2 0 1
+    SK/Arena/SKArenaRoyaleViewModel.swift | lobiyeDon | 1 0 0
+    SK/Arena/SKArenaRoyaleViewModel.swift | eylem | 2 0 2
+    SK/Servis/SKArcadeSalonServisi.swift | yenile | 1 0 2
+    SK/Servis/SKArcadeSalonServisi.swift | girisleriOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | tahtayiOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | sonuclariOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | acikGirisiOku | 1 0 1
+    SK/Servis/SKArcadeSalonServisi.swift | sec | 1 0 0
+    SK/Servis/SKArcadeSalonServisi.swift | gir | 1 0 1
+    SK/Servis/SKEventServisi.swift | yenile | 1 0 2
+    SK/Servis/SKEventServisi.swift | pozisyonlariOku | 1 0 1
+    SK/Servis/SKEventServisi.swift | sonuclariOku | 1 0 1
+    ViewModel/ClashViewModel.swift | durtuGeldi | 1 0 0
+    ViewModel/ClashViewModel.swift | kuyrukDurumu | 1 0 1
+    ViewModel/ClashViewModel.swift | kuyruktanCik | 1 0 0
+    ViewModel/ClashViewModel.swift | fetchView | 1 0 1
+    ViewModel/ClashViewModel.swift | fetchAktifMaclar | 2 0 2
+    ViewModel/ClashViewModel.swift | fetchLadder | 1 0 1
+    ViewModel/DmInboxViewModel.swift | canliMesaj | 0 1 0
+    ViewModel/DmInboxViewModel.swift | fetch | 1 0 2
+    ViewModel/DmInboxViewModel.swift | markRead | 0 1 0
+    ViewModel/LeaderBoardViewModel.swift | loadFirstPage | 1 0 2
+    ViewModel/LeaderBoardViewModel.swift | loadMore | 0 1 2
+    ViewModel/OrderViewModel.swift | refreshOrders | 1 0 2
+    ViewModel/OrderViewModel.swift | loadMoreOrders | 0 1 2
+    ViewModel/OrderViewModel.swift | cancelOrder | 0 1 0
+    ViewModel/SignalViewModel.swift | fetchSignalPositions | 1 0 2
+    ViewModel/SignalViewModel.swift | applyPnL | 0 1 0
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreBids | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItemsBids | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadUserStoreItemsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserStoreItems | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadMore | 0 1 2
+    ViewModel/StoreItemsViewModel.swift | loadUserBidsFirstPage | 1 0 2
+    ViewModel/StoreItemsViewModel.swift | loadMoreUserBids | 0 1 2
+"""
+
+# dosya → gövdede bulunması zorunlu desenler (G yasası)
+UCUS = {
+    "ViewModel/StoreItemsViewModel.swift": [r"guard !isLoadingUserStoreBidsFirstPage \|\| forceRefresh else",
+                                            r"guard !isLoadingUserItemsBidsFirstPage \|\| forceRefresh else",
+                                            r"guard !isLoadingUserItemsFirstPage \|\| forceRefresh else",
+                                            r"guard !isLoadingFirstPage \|\| forceRefresh else",
+                                            r"guard !isLoadingBidsFirstPage \|\| forceRefresh else"],
+    "ViewModel/OrderViewModel.swift": [r"guard !isRefreshing \|\| forceRefresh \|\| sorgu != ucustakiSorgu else",
+                                       r"if SKYanitSirasi\.canliKalir\(canliDamga: self\.iptalDamgasi\[order\.id\], yanitNo: n\) \{ continue \}",
+                                       r"iptalDamgasi\[id\] = sira\.sonNo\(\"orders\"\)",
+                                       r"self\.iptalDamgasi\[id\] = nil"],
+    "ViewModel/ClashViewModel.swift": [r"kuyrukDurdur\(\)\s*sira\.basla\(\"kuyruk\"\)\s*queue = ClashQueueState"],
+    "ViewModel/DmInboxViewModel.swift": [r"SKYanitSirasi\.canliKalir\(canliDamga: self\.canliDamga\[\$0\.channel\], yanitNo: n\)",
+                                         r"self\.threads = canli \+ r\.data\.filter",
+                                         r"threads = kopya\s*canliDamga\[m\.channel\] = sira\.sonNo\(\)",
+                                         r"threads = kopya\s*canliDamga\[t\.channel\] = sira\.sonNo\(\)"],
+}
+SOHBET = ["ViewModel/ChatViewModel.swift", "ViewModel/DirectMessageViewModel.swift"]
 EVENT_BEKLENEN = {"kare": (2, "hazir"), "al": (2, "hazir"), "dusus": (2, "hazir")}
 
 
@@ -143,6 +246,52 @@ def gercek_event(yasa: dict[str, list[str]]) -> None:
         elif (c.get("entries"), c.get("baglanti")) != (e, bag):
             yasa["E"].append(f"{senaryo}: son hâl entries {c.get('entries')} · {c.get('baglanti')} — beklenen {e} · {bag} "
                              "(geciktirilmiş eski yanıt son hâl oldu)")
+
+
+def gercek_hepsi(yasa: dict[str, list[str]]) -> int:
+    say = 0
+    with tempfile.TemporaryDirectory(prefix="sk-x162-kaynak-") as d:
+        for ad, kaynaklar, problar, senaryolar in GERCEK:
+            yollar = [SIRA, PROBE_AG]
+            for i, (rel, kes) in enumerate(kaynaklar):
+                try:
+                    m = (UYG / rel).read_text(encoding="utf-8")
+                except OSError as e:
+                    yasa["V1"].append(f"{rel} okunamadı: {e}")
+                    break
+                try:
+                    if "son" in kes:
+                        m = m[:m.index(kes["son"])]
+                    if "kes_bas" in kes:
+                        m = m[:m.index(kes["kes_bas"])] + m[m.index(kes["kes_son"]):]
+                except ValueError:
+                    yasa["V1"].append(f"{rel}: kesme çapası yok ({kes})")
+                    break
+                h = Path(d) / f"{ad}-{i}-{Path(rel).name}"
+                h.write_text(m, encoding="utf-8")
+                yollar.append(h)
+            else:
+                yollar += [PROBE_DIR / x for x in problar]
+                b = derle(yasa, f"gercek-{ad}", yollar, "E")
+                if b is None:
+                    continue
+                for sen, bek in senaryolar.items():
+                    try:
+                        k = subprocess.run([str(b), sen], capture_output=True, text=True, timeout=120)
+                    except subprocess.TimeoutExpired:
+                        yasa["E"].append(f"{ad}/{sen}: probe asılı kaldı (120 sn)")
+                        continue
+                    try:
+                        c = json.loads(k.stdout.strip().splitlines()[-1])
+                    except (ValueError, IndexError):
+                        yasa["E"].append(f"{ad}/{sen}: çıktı okunamadı ({k.returncode}) {k.stderr[-160:]}")
+                        continue
+                    yanlis = {x: c.get(x) for x, v in bek.items() if c.get(x) != v}
+                    if "hata" in c or yanlis:
+                        yasa["E"].append(f"{ad}/{sen}: {c.get('hata') or yanlis} — beklenen {bek} "
+                                         "(geciktirilmiş eski yanıt son hâl oldu)")
+                    say += 1
+    return say
 
 
 def kare_kapisi(yasa: list[str], t: str, ad: str) -> None:
@@ -249,6 +398,55 @@ def lider(yasa: dict[str, list[str]], t: str) -> None:
         l.append("`items` numarasız başka bir yoldan yazılıyor")
 
 
+def fonksiyonlar(t: str, ad: str) -> list[str]:
+    out = []
+    for m in re.finditer(rf"\n\s*(?:@\w+\s+)*(?:private |fileprivate |public )?(?:static )?func {re.escape(ad)}\(", t):
+        j = t.find("{", m.end())
+        d = 0
+        for k in range(j, len(t)):
+            if t[k] == "{":
+                d += 1
+            elif t[k] == "}":
+                d -= 1
+                if d == 0:
+                    out.append(t[j:k + 1])
+                    break
+    return out
+
+
+def kapsam(yasa: dict[str, list[str]]) -> int:
+    say = 0
+    onbellek: dict[str, str] = {}
+    for satir in KAPSAM.strip().splitlines():
+        dosya, ad, sayilar = (x.strip() for x in satir.split("|"))
+        b, s, y = (int(x) for x in sayilar.split())
+        if dosya not in onbellek:
+            onbellek[dosya] = yorumsuz(oku(UYG / dosya, yasa))
+        govdeler = fonksiyonlar(onbellek[dosya], ad)
+        if not govdeler:
+            yasa["K"].append(f"{dosya} `{ad}` bulunamadı")
+            continue
+        g = "".join(govdeler)
+        c = (len(re.findall(r"\b\w*[sS]ira\.basla\(", g)), len(re.findall(r"\b\w*[sS]ira\.sonNo\(", g)),
+             len(re.findall(r"\b\w*[sS]ira\.yazar\(", g)))
+        if c != (b, s, y):
+            yasa["K"].append(f"{dosya} `{ad}`: basla/sonNo/yazar {c[0]}/{c[1]}/{c[2]} · tablo {b}/{s}/{y}")
+        say += 1
+    return say
+
+
+def ucus(yasa: dict[str, list[str]]) -> None:
+    for dosya, desenler in UCUS.items():
+        t = yorumsuz(oku(UYG / dosya, yasa))
+        for d in desenler:
+            if not re.search(d, t):
+                yasa["G"].append(f"{dosya}: yok → {d[:90]}")
+    for dosya in SOHBET:
+        t = yorumsuz(oku(UYG / dosya, yasa))
+        if "SKYanitSirasi.gecmisBirlestir(" not in t or re.search(r"self\.messages\s*=\s*liste\.reversed\(\)", t):
+            yasa["H"].append(f"{dosya}: geçmiş yanıtı canlı mesajları siliyor (`gecmisBirlestir` yok)")
+
+
 def rol(yasa: dict[str, list[str]]) -> None:
     for p in sorted(UYG.rglob("*.swift")):
         try:
@@ -261,16 +459,17 @@ def rol(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("D", "E", "A", "V", "S", "L", "R", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("D", "E", "A", "V", "S", "L", "R", "K", "G", "H", "V1")}
     sira = oku(SIRA, yasa)
     a, e, s, l = oku(ARCADE, yasa), oku(EVENT, yasa), oku(SIGNAL, yasa), oku(LIDER, yasa)
-    for p in (SIRA_PROBE, EVENT_PROBE, EVENT_STUB):
+    for p in (SIRA_PROBE, EVENT_PROBE, EVENT_STUB, PROBE_AG, *[PROBE_DIR / x for g in GERCEK for x in g[2]]):
         if not p.is_file():
             yasa["V1"].append(f"{p.name} yok")
     if sira and not yasa["V1"]:
         cekirdek(yasa, sira)
         if e:
             gercek_event(yasa)
+    gs = gercek_hepsi(yasa) if sira and not yasa["V1"] else 0
     if a:
         arcade(yasa, a)
     if e:
@@ -280,15 +479,18 @@ def main() -> int:
     if l:
         lider(yasa, l)
     rol(yasa)
+    ks = kapsam(yasa)
+    ucus(yasa)
     if any(yasa.values()):
         print("🔴 X162 YANIT SIRASI")
         for k, ll in yasa.items():
             for h in ll:
                 print(f"   · {k} · {h}")
         return 1
-    print(f"✅ x162_yanit_sirasi: D çekirdek {SIRA_VAKA} vaka · E gerçek SKEventServisi geciktirilmiş eski yanıt 3 senaryo · "
+    print(f"✅ x162_yanit_sirasi: D çekirdek {SIRA_VAKA} vaka · E gerçek SKEventServisi 3 + Royale/Store/Order/Clash/sohbet "
+          f"{gs} senaryo (geciktirilmiş eski yanıt) · "
           "A Arcade · V Event · S Signal (WS PnL korunur) · L LeaderBoard: yalnız EN SON çıkan istek yazar · "
-          "R `yenilemeSurada` yok")
+          f"R `yenilemeSurada` yok · K {ks} okuma tabloda · G uçuşta atılmaz/iptal geri gelmez/canlı dürtü · H sohbet")
     return 0
 
 

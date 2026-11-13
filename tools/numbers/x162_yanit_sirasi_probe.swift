@@ -35,6 +35,17 @@ struct X162SiraProbe {
         k.sifirla()
         v.append(("sıfırla: kapı açılır, biriken düşer", !k.suruyor && !k.bekleyen && k.iste()))
 
+        // Sohbet geçmişi birleştirme: (id, an)
+        typealias M = (id: String, an: String)
+        let gecmis: [M] = [("a", "2026-11-13T10:00:00Z"), ("b", "2026-11-13T10:01:00Z")]
+        let yerel: [M] = [("x", "2026-11-13T09:59:00Z"), ("b", "2026-11-13T10:01:00Z"), ("c", "2026-11-13T10:02:00Z")]
+        let bir = SKYanitSirasi.gecmisBirlestir(gecmis: gecmis, yerel: yerel, kimlik: { $0.id }, an: { $0.an }).map(\.id)
+        v.append(("geçmiş uçarken gelen canlı mesaj kalır", bir == ["a", "b", "c"]))
+        v.append(("geçmişte olan mesaj iki kez girmez", bir.filter { $0 == "b" }.count == 1))
+        v.append(("geçmişten eski yerel mesaj düşer (geçmiş gerçek)", !bir.contains("x")))
+        let bos = SKYanitSirasi.gecmisBirlestir(gecmis: [M](), yerel: yerel, kimlik: { $0.id }, an: { $0.an }).map(\.id)
+        v.append(("boş geçmiş yerel canlıyı silmez", bos == ["x", "b", "c"]))
+
         let satirlar = v.map { "{\"ad\":\"\($0.0)\",\"tuttu\":\($0.1)}" }
         print("[" + satirlar.joined(separator: ",") + "]")
     }
