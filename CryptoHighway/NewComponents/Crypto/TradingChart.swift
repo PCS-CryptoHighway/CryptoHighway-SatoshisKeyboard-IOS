@@ -1069,5 +1069,5 @@ enum SKOlcekKapsami {
 extension TradingChart.Coordinator: TimeScaleDelegate {
     func didVisibleLogicalRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti() }
     func didVisibleTimeRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: TimeRange?) {}
-    func didReceiveTimeScaleSizeChangeWithParameters(onTimeScale timeScale: TimeScaleApi, parameters: Rectangle?) {}
+    func didReceiveTimeScaleSizeChangeWithParameters(onTimeScale timeScale: TimeScaleApi, parameters: SKLWCDikdortgen?) {}
 }
