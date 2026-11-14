@@ -100,6 +100,7 @@ struct SKPazarKarti: View {
                                 .rdlYazi(.etiket)
                                 .foregroundStyle(Color.rdlSoluk)
                                 .monospacedDigit()
+                                .skTekSatir()
                                 .fixedSize()
                                 .frame(width: 0, alignment: .trailing)
                                 .accessibilityLabel(Text(AppLocale.t("sk.terminal.sonGorulenKisa", (yasMs ?? 0) / 1000)))

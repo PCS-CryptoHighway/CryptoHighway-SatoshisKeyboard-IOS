@@ -57,7 +57,7 @@ MUTANTLAR = [
     ("M11 sarmalayıcı 1m", GRA, "TradingChart(candles: gorunenMumlar, symbol: sembol, interval: aralik,",
      'TradingChart(candles: gorunenMumlar, symbol: sembol, interval: "1m",'),
     ("M12 kapanan mum yeniden okunmaz", GRA, "            // Kapanan mum sunucunun kesin değerine otursun (hacim dahil).\n            uyandirma += 1\n", ""),
-    ("M13 KARAR 97 katmanı kopuk", GRA, "cevrimdisi: $cevrimdisi)", "cevrimdisi: .constant(false))"),
+    ("M13 KARAR 97 katmanı kopuk", GRA, "cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)", "cevrimdisi: .constant(false), sonIslem: $sonIslem)"),
     # ── D · saf davranış ──
     ("M14 dakika 30 sn", GRA, 'case "m": return Double(n) * 60', 'case "m": return Double(n) * 30'),
     ("M15 ay aralığı kabul", GRA, "        default: return nil\n        }\n    }\n\n    /// Server mumu",
@@ -90,7 +90,7 @@ MUTANTLAR = [
      "            coordinator.lastInterval = interval\n            return"),
     # ── T · H ──
     ("X212a sembol değişince eski seri kalır", CH, "                if coordinator.yaziliSonMum != nil {\n                    coordinator.setData(candles: [])\n", "                if coordinator.yaziliSonMum != nil {\n                    _ = 0\n"),
-    ("X212b boş dal anahtarı günceller (05-07)", CH, "                    coordinator.lastCandle = nil\n                }\n", "                    coordinator.lastCandle = nil\n                    coordinator.lastSymbol = symbol\n                }\n"),
+    ("X212b boş dal anahtarı günceller (05-07)", CH, "                    coordinator.eksenBosalt()\n                }\n", "                    coordinator.eksenBosalt()\n                    coordinator.lastSymbol = symbol\n                }\n"),  # X248: dal eksenBosalt ile kapanır
     ("M31 terminal 15m", TER, 'TradingChart(candles: mumlar, symbol: sembol, interval: "1m",', 'TradingChart(candles: mumlar, symbol: sembol, interval: "15m",'),
     ("M32 SKMumDTO hacim aldı", PIY, "    let close: Double\n}\n\n/// `GET /market/klines`", "    let close: Double\n    let volume: Double\n}\n\n/// `GET /market/klines`"),
     ("M33 kline DTO Server'da olmayan alan", PIY, "    let closeTime: Double\n}", "    let closeTime: Double\n    let trades: Double\n}"),
@@ -105,7 +105,7 @@ MUTANTLAR = [
     ("X231 mum geçmişi 300 değil", TER, "aralik: \"1m\", limit: SKFiyatGrafikSunum.mumSayisi)", "aralik: \"1m\", limit: 120)"),
     ("X231 mum dalı hacim şeridi verir", TER, "dusenHex: renk.dusen) : .alan,", "dusenHex: renk.dusen) : .alan, hacim: nil,"),
     ("X231 görünür mum 60 değil", TER, "static let gorunurMum = 60", "static let gorunurMum = 300"),
-    ("X231 mum yolunda fitContent geri", TER, "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil)", "sonMumGorunumu: nil)"),
+    ("X231 mum yolunda fitContent geri", TER, "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil,", "sonMumGorunumu: nil,"),
     ("X231 görünüm her yazımda (zıplama)", CH, "                if !gorunumKuruldu, !candles.isEmpty {", "                if !candles.isEmpty {"),
     ("X231 görünümde de fitContent", CH, "                    gorunumKuruldu = true\n", "                    gorunumKuruldu = true\n                    chartRef?.timeScale().fitContent()\n"),
     ("X231 varsayılan görünüm değişir (alan yolları)", CH, "    var sonMumGorunumu: Int? = nil\n", "    var sonMumGorunumu: Int? = 60\n"),

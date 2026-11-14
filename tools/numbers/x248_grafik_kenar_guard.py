@@ -21,7 +21,7 @@ Kök (TF 2017 elle deneme, `TF-2017-kanit/elle-deneme/RAPOR.md` S1 · S2 · S6 �
      biçimleyiciyi yazar ve `eksen = nil` yapar; `eksenUygula` `eksenBos = false` yapar.
   K1 SESSİZDE YÜKLENİYOR — katman `satir`ı `.sonIslem` dalına yalnız `mumVar` iken girer (mum yoksa yükleme sözü).
   K2 TEK KAYNAK — katman `satir`ı `tik` + `yasMs` alır; `.sonIslem` ve `.cevrimdisi` dallarında önce tik (başlığın sırası),
-     sonra `SKGrafikSonNokta`; başlık (`SKGrafikBasligi`) `.sonIslem`de de önce tik okur.
+     sonra `SKGrafikSonNokta`; başlık (`SKGrafikBasligi`) `.sonIslem`de de önce tik okur; `tikten` yaşı tam saniyeye indirir.
   K3 SOLUK SON DEĞER — `TradingChart.sonDegerSolukHex` var; `SKFiyatGrafigi` ve `SKTrainGrafigi` onu
      `sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil` ile verir; katman `sonIslem`i yalnız değişince
      yazar (`.onChange(of: durum == .sonIslem`); `updateLast` son değer çizgisine yalnız soluk hâlde dokunur.
@@ -243,9 +243,14 @@ def main() -> int:
             yasa["V1"].append(".cevrimdisi dalı yok")
         else:
             d = ci.group(1)
-            a, b = d.find("tik.price"), d.find("SKGrafikSonNokta.ortak.oku")
+            a, b = d.find("SKGrafikSonNokta.tikten(tik, yasMs: yasMs"), d.find("SKGrafikSonNokta.ortak.oku")
             if a < 0 or (b >= 0 and b < a):
                 yasa["K2"].append(".cevrimdisi satırı önce başlığın tikini okumuyor")
+    tk = govde(fg, "static func tikten(")
+    if tk is None:
+        yasa["K2"].append("SKGrafikSonNokta.tikten yok")
+    elif "Double(yasMs / 1000)" not in tk:
+        yasa["K2"].append("tikten yaşı tam saniyeye indirmiyor (başlığın `yasMs / 1000`ü ile ayrı sayı yazılabilir)")
     bs = govde(kk, "struct SKGrafikBasligi")
     if bs is None:
         yasa["V1"].append("SKGrafikBasligi yok")

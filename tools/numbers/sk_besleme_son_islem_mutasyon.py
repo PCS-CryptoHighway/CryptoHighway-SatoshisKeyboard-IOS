@@ -49,8 +49,9 @@ MUTASYONLAR = [
     ("M7 saat akış nabzını yazmıyor", "Y2", "BESLEME",
      "MainActor.assumeIsolated { self?.sonAkisMesaji = simdi }", "MainActor.assumeIsolated { _ = simdi }"),
     ("M8 grafik katmanı sessiz sembolde OFFLINE satırı", "Y3", "GRAFIK",
-     "if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }",
-     "if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }"),
+     # X249: `.sonIslem` dalı yalnız mum varken girilir; grafiğin noktası tikten sonra (başlığın sırası).
+     "if let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }",
+     "if let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }"),
     ("M9 grafik sessiz sembolde solar", "Y3", "GRAFIK",
      ".onChange(of: durum == .cevrimdisi, initial: true)",
      ".onChange(of: durum == .cevrimdisi || durum == .sonIslem, initial: true)"),

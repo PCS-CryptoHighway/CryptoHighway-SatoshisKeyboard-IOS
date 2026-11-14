@@ -113,7 +113,7 @@ def main() -> int:
 
     # Y3 — grafik katmanı
     g = yorumsuz(GRAFIK.read_text(encoding="utf-8"))
-    satir = dal(g, "private func satir(_ durum: SKBeslemeDurumu)", r"\n    \}\n")
+    satir = dal(g, "private func satir(_ durum: SKBeslemeDurumu", r"\n    \}\n")
     son_dal = dal(satir, "if durum == .sonIslem", r"\n        \}\n")
     if not son_dal:
         ihlal.append("Y3 grafik katmanında `.sonIslem` dalı yok (sessiz sembol başka dala düşer)")

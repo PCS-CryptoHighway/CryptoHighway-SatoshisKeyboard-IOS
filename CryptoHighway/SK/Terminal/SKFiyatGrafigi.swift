@@ -374,6 +374,13 @@ final class SKGrafikSonNokta {
 
     func oku(_ sembol: String) -> Nokta? { noktalar[sembol] }
 
+    /// X249 (S8): başlığın okuduğu tik (`SKTerminalBeslemeOkuyucu` fiyat + `yasMs`) → nokta. Yaş TAM saniye: `simdi − k`
+    /// (k tamsayı) farkı kayan noktada kesin → `SKGecenSure.kisa` başlığın `yasMs / 1000`ü ile aynı sayıyı yazar.
+    static func tikten(_ tik: TickerData?, yasMs: Int?, simdi: Date) -> Nokta? {
+        guard let tik, let yasMs, tik.price.isFinite, tik.price > 0 else { return nil }
+        return Nokta(fiyat: tik.price, an: simdi.timeIntervalSince1970 - Double(yasMs / 1000))
+    }
+
     /// "ÇEVRİMDIŞI · son görülen $83.160,00 · 31 sa 05 dk önce" — fiyat + yaş birlikte.
     static func cevrimdisiSatiri(_ n: Nokta, simdi: Date = Date()) -> String {
         AppLocale.t("sk.terminal.grafik.sonGorulen",
@@ -451,13 +458,10 @@ struct SKGrafikCanlilikKatmani: View {
     private func satir(_ durum: SKBeslemeDurumu, tik: TickerData?, yasMs: Int?) -> String? {
         if not == .hesapGerekli { return AppLocale.t(SKTerminalHatasi.hesapGerekli.metinAnahtari) }
         let dil = AppLocale.paraDili
+        let simdi = Date()
         if durum == .cevrimdisi {
-            // KARAR 97: eski mum yaşı söylenmeden durmaz — fiyat + yaş.
-            if mumVar, let tik, let yasMs {
-                return AppLocale.t("sk.terminal.grafik.sonGorulen", SKSanalDolar.fiyat(tik.price, dil: dil),
-                                   SKGecenSure.kisa(Double(yasMs) / 1000, dil: dil))
-            }
-            if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }
+            // KARAR 97: eski mum yaşı söylenmeden durmaz — fiyat + yaş. X249 (S8): önce başlığın tiki, yoksa grafiğin noktası.
+            if mumVar, let n = SKGrafikSonNokta.tikten(tik, yasMs: yasMs, simdi: simdi) ?? SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n, simdi: simdi) }
             return AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data")
         }
         if durum == .sonIslem, mumVar {

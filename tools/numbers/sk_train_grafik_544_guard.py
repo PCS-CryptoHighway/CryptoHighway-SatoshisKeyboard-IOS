@@ -329,7 +329,7 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
         yasa["T"].append("SKFiyatGrafigi: `.mum` geçmişi `/market/klines` 1m ×300 değil ya da `.alan` `/market/chart`ı yitirdi")
     # X231 görünüm: mum yolunda `fitContent` yok — yalnız anahtarın ilk dolu yazımında son 60 mum (+4), sonra kaydırma korunur;
     # `sonMumGorunumu` nil (varsayılan: Classic · Arena · LSA · Pro · Train) her `setData`'da `fitContent`, birebir.
-    if not tc or "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil)" not in tc[0] \
+    if not tc or "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil" not in tc[0] \
             or "static let gorunurMum = 60" not in t:
         yasa["T"].append("SKFiyatGrafigi: `.mum` görünümü son 60 mum değil (300 mum `fitContent`e sıkışır, çizgi gibi okunur)")
     chg = yorumsuz(oku(UYG / "NewComponents/Crypto/TradingChart.swift", yasa))

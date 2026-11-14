@@ -26,9 +26,8 @@ YUKLEME = ("            lightweightCharts.applyOptions(options: LCChartOptions(t
            "                tickMarkFormatter: .javaScript(SKEksenJS.tamEtiket))))\n")
 SON_TIK = ("            if let tik, let yasMs {\n                return AppLocale.t(\"sk.terminal.sonGorulen\", "
            "SKSanalDolar.fiyat(tik.price, dil: dil), yasMs / 1000)\n            }\n")
-CEV_TIK = ("            if mumVar, let tik, let yasMs {\n                return AppLocale.t(\"sk.terminal.grafik.sonGorulen\", "
-           "SKSanalDolar.fiyat(tik.price, dil: dil),\n                                   SKGecenSure.kisa(Double(yasMs) / 1000, dil: dil))\n"
-           "            }\n")
+CEV_TIK = ("SKGrafikSonNokta.tikten(tik, yasMs: yasMs, simdi: simdi) ?? SKGrafikSonNokta.ortak.oku(sembol)",
+           "SKGrafikSonNokta.ortak.oku(sembol)")
 SOLUK = "sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)"
 
 MUTANTLAR = [
@@ -59,7 +58,8 @@ MUTANTLAR = [
     ("M16 sessiz dal mumsuz da girilir", F, "        if durum == .sonIslem, mumVar {", "        if durum == .sonIslem {", "K1"),
     # K2 · tek kaynak
     ("M17 sessiz satır grafiğin noktasını okur", F, SON_TIK, "", "K2"),
-    ("M18 çevrimdışı satır grafiğin noktasını okur", F, CEV_TIK, "", "K2"),
+    ("M18 çevrimdışı satır grafiğin noktasını okur", F, CEV_TIK[0], CEV_TIK[1], "K2"),
+    ("M18b tikten yaşı kesirli yazar", F, "an: simdi.timeIntervalSince1970 - Double(yasMs / 1000))", "an: simdi.timeIntervalSince1970 - Double(yasMs) / 1000)", "K2"),
     ("M19 başlık önce grafiği okur", K, "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"",
      "                        if let n = SKGrafikSonNokta.ortak.oku(sembol) { SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n)) }\n"
      "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"", "K2"),

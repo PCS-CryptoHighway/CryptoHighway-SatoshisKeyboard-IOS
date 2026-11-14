@@ -25,7 +25,8 @@ MUTASYONLAR = [
     ("M2 başlık grafiğin son noktasını okumaz", "CryptoHighway/SK/Terminal/SKTerminalKoku.swift",
      "} else if let n = SKGrafikSonNokta.ortak.oku(sembol) {", "} else if let n = Optional<SKGrafikSonNokta.Nokta>.none {"),
     ("M3 katman yine yalnız «canlı fiyat yok»", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
-     "if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }", ""),
+     # X249: OFFLINE satırı önce başlığın tikinden (`tikten`), yoksa grafiğin noktasından.
+     "if mumVar, let n = SKGrafikSonNokta.tikten(tik, yasMs: yasMs, simdi: simdi) ?? SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n, simdi: simdi) }", ""),
     ("M4 katman satırı yaşı düşürür", "CryptoHighway/SK/Terminal/SKFiyatGrafigi.swift",
      '''        AppLocale.t("sk.terminal.grafik.sonGorulen",
                     SKSanalDolar.fiyat(n.fiyat, dil: AppLocale.paraDili),

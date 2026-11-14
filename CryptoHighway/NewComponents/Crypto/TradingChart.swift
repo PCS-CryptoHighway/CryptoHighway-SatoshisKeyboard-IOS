@@ -210,8 +210,8 @@ struct TradingChart: UIViewRepresentable {
             coordinator.seriTuru = seriTuru
             coordinator.hacim = hacim
             // 544-d1: çizgiler yüklemede basılsın (önce yalnız sonraki bir güncellemede basılıyordu).
-            coordinator.bekleyenCizgiler = fiyatCizgileri
             coordinator.sonDegerSoluk = sonDegerSolukHex
+            coordinator.bekleyenCizgiler = fiyatCizgileri
             return
         }
         // X249 (S9b): yalnız hâl değişince (LAST TRADE ↔ LIVE); fark yoksa köprüye yazılmaz.
