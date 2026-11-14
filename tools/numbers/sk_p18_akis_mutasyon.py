@@ -26,6 +26,7 @@ KARNE = TRAIN / "SKP18Karnesi.swift"
 KALIP_KARNE = TRAIN / "SKKalipKarnesi.swift"
 SKKARNE = TRAIN / "SKKarne.swift"
 PROBE = BURASI / "sk_p18_akis_probe.swift"
+SAYI = KOK / "CryptoHighway" / "SK" / "Cekirdek" / "SKSayi.swift"
 
 # (ad, dosya, eski, yeni, beklenen yasa)
 MUTANTLAR = [
@@ -54,8 +55,6 @@ MUTANTLAR = [
     ("oyn-ritim-yok", OYN, "let r = SKP18Kapi.ritim(durum:", "let r = SKP18Kapi.ritimYok(durum:", "K"),
     ("servis-kart-acik-yok", SERVIS, '        case (409, "KART_ACIK"): return .kartAcik\n', "", "K"),
     ("servis-kullanildi-anahtar", SERVIS, 'case .pencereKullanildi: return ("sk.train.hata.PENCERE_KULLANILDI"', 'case .pencereKullanildi: return ("sk.train.p18.red.pencereKullanildi"', "K"),
-    ("olusan-sessiz-duser", PARCA, 'guard let v = n?.birikimli else { return "—" }', 'guard let v = n?.birikimli else { return "" }', "K"),
-    ("olusan-satiri-yok", EKRAN, "deger: SKP18Sunum.olusanSozu(n.olusan, dil: AppLocale.paraDili))", "deger: \"\")", "K"),
     ("karne-cizilmez", KALIP_KARNE, '        case "P18": SKP18Karnesi(karne: karne, seferAcik: seferAcik, seferId: seferId)\n', "", "K"),
     ("karne-rozet-yok", KARNE, 'if k?.tur.rozet == "SURESI_DOLDU" {', "if false {", "K"),
     ("karne-sure-satiri-yok", KARNE, "if let s = t.sureSatiri?.metin([:]) {", "if let s = Optional<String>.none {", "K"),
@@ -119,8 +118,6 @@ MUTANTLAR = [
     ("x195-bu-pencere-yalniz-kartsiz", PARCA, "etkinDurum == nil || etkinDurum == .PENCERE", "etkinDurum == nil", "D2"),
     ("x195-ekran-eski-serit", EKRAN, "        let s = izlemeSatiri(sembol)\n        return SKP18Kapi.seritNoktalari(", "        if let k = etkin { return k.seri }\n        let s = izlemeSatiri(sembol)\n        return SKP18Kapi.seritNoktalari(", "K"),
     ("x195-ekran-eski-bu-pencere", EKRAN, "if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik", "if etkin == nil, seferAcik", "K"),
-    ("x196-hane-aralik", PARCA, "SKSayi.sayi(o.alinan, hane: 2, dil: dil)", "SKSayi.sayi(o.alinan, hane: 0...2, dil: dil)", "K"),
-    ("x196-hane-farkli", PARCA, "SKSayi.sayi(o.satilan, hane: 2, dil: dil)", "SKSayi.sayi(o.satilan, hane: 1, dil: dil)", "K"),
     # X200 (KARAR 155): çip her an seçer; grafik kartta; seçim kalıcı; SIRADAKİ hâli.
     ("x200-eski-kosul", EKRAN, "secili = SKP18Kapi.cipDokunusu(dokunulan: s)", "if etkin == nil { secili = SKP18Kapi.cipDokunusu(dokunulan: s) }", "K"),
     ("x200-geri-cekilir", EKRAN, "secili = SKP18Kapi.cipDokunusu(dokunulan: s)", "secili = SKP18Kapi.cipDokunusu(dokunulan: s); if let k = etkin { secili = k.sym }", "K"),
@@ -132,11 +129,23 @@ MUTANTLAR = [
     ("x200-dokunulmaz", EKRAN, "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n", "                    secili = SKP18Kapi.cipDokunusu(dokunulan: s)\n                }\n                .allowsHitTesting(etkin == nil)\n", "K"),
     ("x200-kart-sembolu-bos", PARCA, "        if sembol == e { return .secili }\n", "", "D2"),
     ("x200-rozet-anahtar", EKRAN, 'AppLocale.t("sk.train.p18.siradaki", value: "NEXT")', 'AppLocale.t("sk.train.p18.sonraki", value: "NEXT")', "K"),
-    # X216: «This window» birikimli fark sabit 2 hane.
-    ("x216-hane-0", PARCA, "static let olusanHanesi = 2\n", "static let olusanHanesi = 0\n", "D2"),
-    ("x216-aralik", PARCA, "SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "SKSayi.sayi(v, hane: 0...2, dil: dil)", "D2"),
-    ("x216-isaretsiz", PARCA, "        (v > 0 ? \"+\" : \"\") + SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "        SKSayi.sayi(v, hane: olusanHanesi, dil: dil)", "D2"),
-    ("x216-ekran-eski", PARCA, "        return SKP18Kapi.olusanMetni(v, dil: dil)", "        return (v > 0 ? \"+\" : \"\") + SKSayi.sayi(v, hane: 0...2, dil: dil)", "K"),
+    # X224 (KARAR 158): kısa adet + çift · pencere geçerliliği · FİYAT · BİRİM · çip 2. satırı · üç hücre · «This window» üç satır.
+    ("x224-kisa-yarim-yukari", SAYI, "let v = ((n.magnitude / d.bolen) * olcek + 1e-9).rounded(.down) / olcek", "let v = ((n.magnitude / d.bolen) * olcek).rounded() / olcek", "D2"),
+    ("x224-kisa-K-hane-2", SAYI, "        case 1e3...: return (1e3, 1, 1)\n", "        case 1e3...: return (1e3, 2, 1)\n", "D2"),
+    ("x224-kisa-100-sinir", SAYI, "        case 100...: return (1, 0, 0)\n", "", "D2"),
+    ("x224-cift-kucukten", SAYI, "let d = kisaAdetDilimi(max(a.magnitude, b.magnitude))", "let d = kisaAdetDilimi(min(a.magnitude, b.magnitude))", "D2"),
+    ("x224-cift-ayri", PARCA, "        let c = SKSayi.kisaAdetCifti(a, s, dil: dil)\n        return c.0 + \" / \" + c.1", "        return SKSayi.kisaAdet(a, dil: dil) + \" / \" + SKSayi.kisaAdet(s, dil: dil)", "D2"),
+    ("x224-olcu-eski-hane", PARCA, "alinanSatilan: SKP18Kapi.alinanSatilan(o.alinan, o.satilan, dil: dil),", "alinanSatilan: SKSayi.sayi(o.alinan, hane: 2, dil: dil) + \" / \" + SKSayi.sayi(o.satilan, hane: 2, dil: dil),", "K"),
+    ("x224-eski-pencere", PARCA, "static func pencereGecerli(_ W: Int?, simdiW: Int) -> Bool { W != nil && simdiW > 0 && W == simdiW }", "static func pencereGecerli(_ W: Int?, simdiW: Int) -> Bool { W != nil }", "D2"),
+    ("x224-fiyat-birim-aralik", PARCA, "        return (pX > 0 ? \"+\" : \"\") + SKSayi.sayi(pX, hane: 2, dil: dil)", "        return (pX > 0 ? \"+\" : \"\") + SKSayi.sayi(pX, hane: 0...2, dil: dil)", "D2"),
+    ("x224-cagri-yok", PARCA, "        if let c = cagriSym, c == sembol { return .cagri }\n", "", "D2"),
+    ("x224-ucl-yok", EKRAN, "                SKP18Uclusu(atr: izlemeSatiri(s)?.atr, fiyat: canliFiyatlar[SKTerminalBeslemeSaati.temizle(s)],\n                            hacim: gecerliPencere(s)?.hacim)\n", "", "K"),
+    ("x224-hacim-ham", PARCA, "hacim.map { SKSayi.kisaAdet($0, dil: dil) }", "hacim.map { SKSayi.sayi($0, hane: 0...2, dil: dil) }", "K"),
+    ("x224-cip-alti-yok", EKRAN, ",\n                            altSatir: cipAltSozu(s)) {", ") {", "K"),
+    ("x224-cagri-ham-anahtar", EKRAN, 'case .cagri: return AppLocale.t("sk.train.p18.cagri.kisa", value: "CALL")', 'case .cagri: return "CALL"', "K"),
+    ("x224-pencere-uydurulur", EKRAN, 'deger: p.map { SKP18Kapi.farkPayi($0.dX, dil: dil) } ?? "—")', 'deger: SKP18Kapi.farkPayi(p?.dX ?? 0, dil: dil))', "K"),
+    ("x224-satir-sirasi", EKRAN, '            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.fiyat", value: "PRICE · UNITS"),\n                             deger: SKP18Kapi.fiyatBirimi(p?.pX, dil: dil)) { EmptyView() }\n', "", "K"),
+    ("x224-fiyat-canli-degil", EKRAN, "            canliFiyatGuncelle(fiyatlar)\n", "", "K"),
     # X211: DELTA · SHARE sabit hane (pilot `pcS(dX*100,0)`).
     ("x211-hane-1", PARCA, "static let farkHanesi = 0\n", "static let farkHanesi = 1\n", "D2"),
     ("x211-kapi-aralik", PARCA, "SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)", "SKSayi.yuzde(dX * 100, dil: dil, hane: 0...1)", "D2"),

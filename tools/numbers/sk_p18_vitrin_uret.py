@@ -58,6 +58,16 @@ SOL_SERIT = [0, 210.0, 180.5, None, None, 320.4, 410.2, 380.0, 455.1, 490.7, 520
 # (oluşan dakikanın penceresi → `W`); sayılar değişmez. ETH ve SOL `olusan: null` kalır: «—» anı (borsa deliği,
 # kapanıştan sonraki 5 sn, bütçe) aynı karede görünür.
 GERCEK_BTC = json.loads((BURASI / "sk_p18_gercek_btc.json").read_text(encoding="utf-8"))
+# X224 — `pencere` (Server X223 `AkisOlusanPenceresiSemasi`): GERÇEK Binance 1m mumlarından, Server `akisOlusanPenceresi` adımlarıyla
+# (`sk_p18_gercek_pencere.json`, üreticisi `sk_p18_gercek_pencere_cek.py`, kaynak notu içinde). `W` fikstür penceresi; `pX`
+# satırın kendi ATR'siyle (Server da aynı yanıttaki `atr`yi kullanır).
+GERCEK_PENCERE = json.loads((BURASI / "sk_p18_gercek_pencere.json").read_text(encoding="utf-8"))["satirlar"]
+
+
+def pencere(sym: str, W: int, atr: float | None) -> dict:
+    g = GERCEK_PENCERE[sym]
+    return {"W": W, "dX": g["dX"], "pX": (g["sonKapanis"] - g["ilkAcilis"]) / atr if atr else None,
+            "alinan": g["alinan"], "satilan": g["satilan"], "hacim": g["hacim"]}
 
 
 def gercek_btc(W: int) -> dict:
@@ -68,6 +78,7 @@ def gercek_btc(W: int) -> dict:
         "serit": [{"dakikaMs": n["dakikaMs"] + fark, "birikimli": n["birikimli"]} for n in GERCEK_BTC["serit"]],
         "olusan": {"dakikaMs": ol["dakikaMs"] + fark, "birikimli": ol["birikimli"]},
         "hukumler": [],
+        "pencere": pencere("BTCUSDT", W, GERCEK_BTC["atr"]),
     }
 
 
@@ -81,6 +92,7 @@ def izleme(W: int) -> list[dict]:
             "serit": serit(W - WIN, s),
             "olusan": None,  # «—» anı: Server Y1-a'dan beri oluşan mumdan verir; null yalnız delik / 5 sn / bütçe
             "hukumler": [],
+            "pencere": pencere(sym, W, atr),
         })
     return satirlar
 

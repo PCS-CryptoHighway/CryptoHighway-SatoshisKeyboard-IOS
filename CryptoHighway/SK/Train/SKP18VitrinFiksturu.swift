@@ -582,7 +582,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -651,7 +659,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -720,7 +736,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -1088,7 +1112,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -1157,7 +1189,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -1226,7 +1266,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -1658,7 +1706,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -1727,7 +1783,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -1796,7 +1860,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -2230,7 +2302,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -2299,7 +2379,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -2368,7 +2456,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -2728,7 +2824,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -2797,7 +2901,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -2866,7 +2978,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -3226,7 +3346,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -3295,7 +3423,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -3364,7 +3500,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -3880,7 +4024,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -3949,7 +4101,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -4018,7 +4178,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -4531,7 +4699,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -4600,7 +4776,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -4669,7 +4853,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [
@@ -5029,7 +5221,15 @@ enum SKP18VitrinFiksturu {
       "dakikaMs": 1762470300000,
       "birikimli": -26.91093
      },
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.0241921903157587,
+      "pX": -0.6442231064689488,
+      "alinan": 37.23001,
+      "satilan": 39.07601999999999,
+      "hacim": 76.30602999999999
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -5098,7 +5298,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.14360219601317267,
+      "pX": -0.14859813084111387,
+      "alinan": 538.7813,
+      "satilan": 403.4717,
+      "hacim": 942.2529999999999
+     }
     },
     {
      "sembol": "SOLUSDT",
@@ -5167,7 +5375,15 @@ enum SKP18VitrinFiksturu {
       }
      ],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": -0.032685508953844374,
+      "pX": -0.16145833333332713,
+      "alinan": 19650.443000000003,
+      "satilan": 20978.418,
+      "hacim": 40628.861000000004
+     }
     }
    ],
    "turlar": [

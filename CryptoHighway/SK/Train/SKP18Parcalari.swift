@@ -127,15 +127,31 @@ enum SKP18Kapi {
         SKSayi.yuzde(dX * 100, dil: dil, hane: farkHanesi)
     }
 
-    // X216 (X211 raporu bulgusu): «This window» satırının değeri (oluşan dakikanın birikimli alınan − satılan, taban birim)
-    // SABİT hane — aynı ekranda aynı rolün (taban birim adedi) yerleşik hanesi ölçü kartının ALINAN / SATILAN'ı (X196, 2).
-    // Eski `0...2` aynı satırda «−26.91» ile «−26.9»u yan yana getiriyordu. Pilotun içeriği (fiyat birimi · fark payı ·
-    // alınan / satılan) Server'ın oluşan pencere ölçüsünü ister (sözleşmede yok) → ayrı dilim.
-    static let olusanHanesi = 2
+    // X224 (KARAR 158 · pilot P18-T095 kare 2 `:115-134` · `:811`): oluşan pencerenin canlı ölçüsü (Server X223 `pencere`).
 
-    /// Birikimli fark metni: işaretli (pozitif `+`), sabit `olusanHanesi`: −26.9 → EN `-26.90` · TR `-26,90`.
-    static func olusanMetni(_ v: Double, dil: SKParaDili) -> String {
-        (v > 0 ? "+" : "") + SKSayi.sayi(v, hane: olusanHanesi, dil: dil)
+    /// Pencere ölçüsü bu pencerenin mi: sunucunun `pencere.W`si istemcinin bölüştürdüğü şimdiki pencere başına eşit (saat
+    /// kurulmamışsa ya da pencere döndüyse eski ölçü «—»; pilot `liveWin` yalnız şimdiki pencere).
+    static func pencereGecerli(_ W: Int?, simdiW: Int) -> Bool { W != nil && simdiW > 0 && W == simdiW }
+
+    /// FİYAT · BİRİM (`pX`, ATR birimi): işaretli sabit 2 hane (pilot `sgn(pX,2)`; kilit ölçü kartıyla aynı kural); yoksa «—».
+    static func fiyatBirimi(_ pX: Double?, dil: SKParaDili) -> String {
+        guard let pX, pX.isFinite else { return "—" }
+        return (pX > 0 ? "+" : "") + SKSayi.sayi(pX, hane: 2, dil: dil)
+    }
+
+    /// ALINAN / SATILAN (KARAR 158 a): adet kısa biçimi, hane çiftin büyüğünden (`SKSayi.kisaAdetCifti`) — kilit ölçü kartı ve
+    /// «This window» aynı kuraldan.
+    static func alinanSatilan(_ a: Double, _ s: Double, dil: SKParaDili) -> String {
+        let c = SKSayi.kisaAdetCifti(a, s, dil: dil)
+        return c.0 + " / " + c.1
+    }
+
+    /// Çipin 2. satırı (pilot `:811`): çağrısı açık coinde «CALL», yoksa oluşan pencerenin `dX`i, o da yoksa «—».
+    enum CipAlti: Equatable { case cagri, fark(Double), yok }
+
+    static func cipAlti(sembol: String, cagriSym: String?, dX: Double?) -> CipAlti {
+        if let c = cagriSym, c == sembol { return .cagri }
+        return dX.map { .fark($0) } ?? .yok
     }
 
     // X210 (KARAR 155 b ruhu: oyuncunun seçimi kendiliğinden silinmez · 564 canlı gözlem a): SIRADAKİ seçimi uygulama yeniden
@@ -282,12 +298,6 @@ enum SKP18Sunum {
         return AppLocale.t("sk.train.p18.bant", SKSayi.sayi(pFlat, hane: 0...2, dil: dil), SKSayi.sayi(dFlat * 100, hane: 0...1, dil: dil))
     }
 
-    /// Nöbetin oluşan dakikasındaki birikimli fark; Server `olusan` null verdiğinde (ya da delikte) «—».
-    static func olusanSozu(_ n: SKTrainAkisSeritNoktasi?, dil: SKParaDili) -> String {
-        guard let v = n?.birikimli else { return "—" }
-        return SKP18Kapi.olusanMetni(v, dil: dil)
-    }
-
     /// Kilit sonrası ölçü satırları (sunucunun `ol`u).
     struct OlcuSatirlari: Equatable {
         let fiyat: String
@@ -297,10 +307,44 @@ enum SKP18Sunum {
     }
 
     static func olcuSatirlari(_ o: SKTrainAkisOlcu, dil: SKParaDili) -> OlcuSatirlari {
-        OlcuSatirlari(fiyat: (o.pX > 0 ? "+" : "") + SKSayi.sayi(o.pX, hane: 2, dil: dil),
+        OlcuSatirlari(fiyat: SKP18Kapi.fiyatBirimi(o.pX, dil: dil),
                       fark: SKP18Kapi.farkPayi(o.dX, dil: dil),
-                      alinanSatilan: SKSayi.sayi(o.alinan, hane: 2, dil: dil) + " / " + SKSayi.sayi(o.satilan, hane: 2, dil: dil),
+                      alinanSatilan: SKP18Kapi.alinanSatilan(o.alinan, o.satilan, dil: dil),
                       atr: SKSayi.fiyat(o.atr, dil: dil, hane: 2))
+    }
+}
+
+// MARK: - Üçlü (X224 · pilot :118-124)
+
+/// RANGE UNIT (veri) · PRICE · WINDOW VOL. (veri), büyük değer — P16 üçlüsünün görünümü (aynı rol, `SKP16Uclusu`): ATR sunucunun
+/// (fiyat hanesiyle, `SKSayi.fark`), fiyat canlı tik (`SKSanalDolar.fiyat`), hacim oluşan pencerenin (`SKSayi.kisaAdet`); yoksa «—».
+struct SKP18Uclusu: View {
+    let atr: Double?
+    let fiyat: Double?
+    let hacim: Double?
+
+    var body: some View {
+        let dil = AppLocale.paraDili
+        HStack(alignment: .top, spacing: normalizeWidth(6)) {
+            kolon(AppLocale.t("sk.train.p16.aralikBirim", value: "RANGE UNIT"), atr.map { SKSayi.fark($0, referans: fiyat, dil: dil) }, .rdlVeri)
+            kolon(AppLocale.t("sk.train.p15.fiyat", value: "PRICE"), fiyat.map { SKSanalDolar.fiyat($0, dil: dil) }, .rdlMetin)
+            kolon(AppLocale.t("sk.train.p18.pencereHacmi", value: "WINDOW VOL."), hacim.map { SKSayi.kisaAdet($0, dil: dil) }, .rdlVeri)
+        }
+    }
+
+    private func kolon(_ etiket: String, _ deger: String?, _ renk: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+            Text(verbatim: etiket)
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+            Text(verbatim: deger ?? "—")
+                .rdlYazi(.buyukDeger)
+                .monospacedDigit()
+                .foregroundStyle(deger == nil ? Color.rdlSoluk : renk)
+                .skTekSatir()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

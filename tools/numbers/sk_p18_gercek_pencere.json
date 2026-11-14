@@ -1,0 +1,37 @@
+{
+ "_not": "X224 vitrin `pencere` kaynağı: GERÇEK Binance spot 1m kline (data-api.binance.vision), Server p18.okuma.ts akisOlusanPenceresi (X223 c5d9cf2f) adımlarıyla. pX'i üretici fikstürün ATR'siyle hesaplar (Server da aynı yanıttaki atr'yi kullanır). Zamanlar üreticide fikstür penceresine kaydırılır; sayılar değişmez.",
+ "kaynak": {
+  "simdiMs": 1794618890566,
+  "W": 1794618000000,
+  "iso": "2026-11-14T01:14:50Z"
+ },
+ "satirlar": {
+  "BTCUSDT": {
+   "alinan": 37.23001,
+   "satilan": 39.07601999999999,
+   "hacim": 76.30602999999999,
+   "dX": -0.0241921903157587,
+   "ilkAcilis": 68345.01,
+   "sonKapanis": 68230.78,
+   "dakikaSayisi": 15
+  },
+  "ETHUSDT": {
+   "alinan": 538.7813,
+   "satilan": 403.4717,
+   "hacim": 942.2529999999999,
+   "dX": 0.14360219601317267,
+   "ilkAcilis": 1932.12,
+   "sonKapanis": 1928.94,
+   "dakikaSayisi": 15
+  },
+  "SOLUSDT": {
+   "alinan": 19650.443000000003,
+   "satilan": 20978.418,
+   "hacim": 40628.861000000004,
+   "dX": -0.032685508953844374,
+   "ilkAcilis": 77.71,
+   "sonKapanis": 77.4,
+   "dakikaSayisi": 15
+  }
+ }
+}

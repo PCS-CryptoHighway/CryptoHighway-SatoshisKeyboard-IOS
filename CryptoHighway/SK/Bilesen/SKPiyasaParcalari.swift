@@ -70,6 +70,8 @@ struct SKSecimCipi: View {
     let metin: String
     let secili: Bool
     var siradaki: String? = nil
+    /// X224 (P18, pilot `:115-117`): çipin altında ikinci satır (coinin oluşan pencere farkı ya da CALL); yoksa tek satır.
+    var altSatir: String? = nil
     let sec: () -> Void
 
     var body: some View {
@@ -78,11 +80,20 @@ struct SKSecimCipi: View {
             SFXManager.shared.haptic(.light)
             sec()
         } label: {
-            Text(verbatim: metin)
-                .rdlYazi(.dugme)
-                .monospacedDigit()
-                .skTekSatir()
-                .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
+            VStack(spacing: normalizeHeight(2)) {
+                Text(verbatim: metin)
+                    .rdlYazi(.dugme)
+                    .monospacedDigit()
+                    .skTekSatir()
+                    .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
+                if let altSatir {
+                    Text(verbatim: altSatir)
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(altSatir == "—" ? Color.rdlSoluk : Color.rdlMetin)
+                }
+            }
                 .rdlTusIcBoslugu(.dugme, 8)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(secili ? Color.rdlVurgu.opacity(0.15) : Color.rdlGirdi, in: kose)
@@ -99,7 +110,7 @@ struct SKSecimCipi: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(secili ? .isSelected : [])
-        .accessibilityValue(siradaki ?? "")
+        .accessibilityValue([siradaki, altSatir].compactMap { $0 }.joined(separator: ", "))
     }
 }
 

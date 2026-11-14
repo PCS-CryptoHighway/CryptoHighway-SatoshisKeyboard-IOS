@@ -14,7 +14,8 @@ Yasalar:
        kart `SKP18Kapi.kartAcilir` ile ve istekten ÖNCE `denenen.insert`; dört okuma `allCases` alt alta, bileşen haptiği
        kapalı; 409 `WINDOW_CLOSED` tuşların yerinde; geri sayım `sonKararMs`ten; oynatıcı P18 kartında basış/kabul sesi
        çalmaz, seçim tahmin kilidi (`bolgeKilidi` `.akis`), ritim `SKP18Kapi.ritim`; servis iki yeni 409'u tanır.
-  X216 · «This window» birikimli fark sabit 2 hane: D2 `olusanMetni` vektörleri EN+TR · K tek kural.
+  X224 · KARAR 158: D2 `kisaAdet`/`kisaAdetCifti` (EN+TR, gerçek `SKSayi`) · `pencereGecerli` · `fiyatBirimi` · `cipAlti` ·
+       K üç hücre (P16 sözleri) · çip 2. satırı · «This window» üç satır pilot sırasıyla · ALINAN / SATILAN tek kural.
   X211 · DELTA · SHARE sabit hane: D2 `farkPayi` vektörleri EN+TR (gerçek `SKSayi` ile) · K tek kural + `farkHanesi = 0`.
   X210 · SIRADAKİ seçimi kalıcı: D2 `kayitliSecim`/`secimKaydiSilinir` · K ekran init'te kayıttan, seçim yazıldıkça kayda,
        sefer değişince kayıttan, sefer kapanınca silme (ekran + karne) — kural `SKP18Kapi`, erişim `SKP18SecimKaydi`.
@@ -194,9 +195,12 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str, servis: 
         yasa["K"].append("çağrı geri sayımı sunucunun `sonKararMs`inden değil")
     if "SKTrainAkisGorunurDurumu(" not in e or "baglam.sefer.p18Izleme" not in e:
         yasa["K"].append("ekran sunucunun `gorunurDurum` / `p18Izleme`sini okumuyor")
-    ol = islev(p, "static func olusanSozu(")
-    if 'guard let v = n?.birikimli else { return "—" }' not in ol or "SKP18Sunum.olusanSozu(n.olusan" not in e:
-        yasa["K"].append("nöbetin oluşan dakikası (Server `olusan` null) «—» olarak çizilmiyor (sessizce düşüyor)")
+    # X224: «This window» pilot bekleme kartının üç satırı; ölçü yoksa «—» (sessizce düşmez, uydurulmaz).
+    bp = islev(e, "private func buPencereBolumu(")
+    if not bp or "SKP18Kapi.fiyatBirimi(p?.pX, dil: dil)" not in bp or 'p.map { SKP18Kapi.farkPayi($0.dX, dil: dil) } ?? "—"' not in bp \
+            or 'p.map { SKP18Kapi.alinanSatilan($0.alinan, $0.satilan, dil: dil) } ?? "—"' not in bp \
+            or not (bp.find("sk.train.p18.olcu.fiyat") < bp.find("sk.train.p18.olcu.fark") < bp.find("sk.train.p18.olcu.alinanSatilan")):
+        yasa["K"].append("X224 «This window» pilot sırasıyla üç satır (FİYAT · BİRİM · FARK · PAY · ALINAN / SATILAN) ya da «—» değil")
     ta = islev(o, "func turAc(")
     if 'let akisKarti = ders.kart.kalip == .akis && karar["islem"] == .metin("kart")' not in ta:
         yasa["K"].append("oynatıcı P18 kendiliğinden kartını ayırt etmiyor")
@@ -377,16 +381,27 @@ def x195(yasa: dict[str, list[str]], ekran: str, parca: str, probe_kod: str) -> 
         yasa["K"].append("X195 şerit `SKP18Kapi.seritNoktalari`dan değil (PENCERE kartında şerit boş kalır)")
     if "if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik" not in ekran or "if etkin == nil, seferAcik" in ekran:
         yasa["K"].append("X195 «This window» `buPencereGorunur`dan değil (kart PENCERE iken gizlenir)")
-    m = re.search(r"alinanSatilan: SKSayi\.sayi\(o\.alinan, hane: ([^,]+), dil: dil\) \+ \" / \" \+ "
-                  r"SKSayi\.sayi\(o\.satilan, hane: ([^,]+), dil: dil\)", parca)
-    if not m or m.group(1) != m.group(2) or "..." in m.group(1):
-        yasa["K"].append("X196 BOUGHT / SOLD iki taraf aynı SABİT hanede değil (`80.06 / 99.1`)")
-    # X216: «This window» birikimli fark tek kuraldan (`SKP18Kapi.olusanMetni`), sabit `olusanHanesi = 2` (X196 rolü).
-    if "return SKP18Kapi.olusanMetni(v, dil: dil)" not in parca or not re.search(r"static let olusanHanesi = 2\n", parca) \
-            or "SKSayi.sayi(v, hane: olusanHanesi, dil: dil)" not in parca:
-        yasa["K"].append("X216 «This window» değeri `SKP18Kapi.olusanMetni` sabit 2 haneden değil (`-26.91` / `-26.9`)")
-    if re.search(r"SKSayi\.sayi\(v, hane: \d+\.\.\.", parca):
-        yasa["K"].append("X216 birikimli fark değişken hanede (`hane: a...b`) biçimleniyor")
+    # X196 → KARAR 158 (a): ALINAN / SATILAN iki ekranda tek kural — adet kısa biçimi, hane çiftin büyüğünden.
+    if "alinanSatilan: SKP18Kapi.alinanSatilan(o.alinan, o.satilan, dil: dil)," not in parca \
+            or "let c = SKSayi.kisaAdetCifti(a, s, dil: dil)" not in parca:
+        yasa["K"].append("X196/KARAR 158 a: ALINAN / SATILAN `SKSayi.kisaAdetCifti`den değil (çiftte iki hane: `412 / 99,10`)")
+    # X224 (KARAR 158 b, c): üç hücre + çip 2. satırı + canlı fiyat; pencere yalnız şimdiki pencereninse.
+    if 'SKP18Uclusu(atr: izlemeSatiri(s)?.atr, fiyat: canliFiyatlar[SKTerminalBeslemeSaati.temizle(s)],' not in ekran \
+            or "hacim: gecerliPencere(s)?.hacim)" not in ekran:
+        yasa["K"].append("X224 üç hücre (RANGE UNIT · PRICE · WINDOW VOL.) ekranda değil ya da kaynakları yanlış")
+    ucl = parca[parca.find("struct SKP18Uclusu"):parca.find("// MARK: - Fark şeridi")]
+    if 'AppLocale.t("sk.train.p16.aralikBirim"' not in ucl or 'AppLocale.t("sk.train.p15.fiyat"' not in ucl \
+            or 'AppLocale.t("sk.train.p18.pencereHacmi"' not in ucl or "hacim.map { SKSayi.kisaAdet($0, dil: dil) }" not in ucl \
+            or "atr.map { SKSayi.fark($0, referans: fiyat, dil: dil) }" not in ucl:
+        yasa["K"].append("X224 üç hücrenin sözü / biçimi P16 yolundan değil (aralikBirim · p15.fiyat · pencereHacmi · kisaAdet)")
+    if "altSatir: cipAltSozu(s)" not in ekran or 'case .cagri: return AppLocale.t("sk.train.p18.cagri.kisa", value: "CALL")' not in ekran \
+            or "SKP18Kapi.cipAlti(sembol: sembol, cagriSym: cagriSym, dX: gecerliPencere(sembol)?.dX)" not in ekran \
+            or "let cagriSym = etkin?.durum == .CAGRI ? etkin?.sym : nil" not in ekran:
+        yasa["K"].append("X224 çip 2. satırı `SKP18Kapi.cipAlti`dan değil (CALL / dX 0 hane / «—»)")
+    if "guard let p = izlemeSatiri(sembol)?.pencere, SKP18Kapi.pencereGecerli(p.W, simdiW: pencere) else { return nil }" not in ekran:
+        yasa["K"].append("X224 pencere ölçüsü şimdiki pencereye bağlı değil (eski pencere ölçüsü gösterilir)")
+    if "marketPriceUpdates" not in ekran or "canliFiyatGuncelle(fiyatlar)" not in ekran:
+        yasa["K"].append("X224 PRICE canlı tikten değil")
     # X211: DELTA · SHARE tek kuraldan (`SKP18Kapi.farkPayi`), hanesi tek SABİT tam sayı (pilot `pcS(dX*100,0)`).
     if "fark: SKP18Kapi.farkPayi(o.dX, dil: dil)," not in parca:
         yasa["K"].append("X211 DELTA · SHARE `SKP18Kapi.farkPayi`dan değil (değişken hane: `-13%` / `-10.6%`)")

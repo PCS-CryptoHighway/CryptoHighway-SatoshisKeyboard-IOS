@@ -165,13 +165,33 @@ enum Probe {
         dogrula(!ornek.contains { $0.contains(".") || $0.contains(",") }, "D2", "farkPayi: hiçbir değer ondalık taşımamalı (sabit 0 hane)")
         dogrula(SKP18Kapi.farkHanesi == 0, "D2", "farkHanesi: pilotun hanesi 0")
 
-        // X216: «This window» birikimli fark sabit 2 hane (ALINAN / SATILAN ile aynı rol, X196).
-        let O = SKP18Kapi.olusanMetni
-        for (v, en, tr) in [(-26.9, "-26.90", "-26,90"), (-26.91, "-26.91", "-26,91"), (26.9, "+26.90", "+26,90"), (0.0, "0.00", "0,00"),
-                            (1234.5, "+1,234.50", "+1.234,50"), (-0.004, "0.00", "0,00")] {
-            dogrula(O(v, .en) == en && O(v, .tr) == tr, "D2", "olusanMetni(\(v)): EN \(en) · TR \(tr) olmalı (\(O(v, .en)) · \(O(v, .tr)))")
+        // X224 (KARAR 158 a): adet kısa biçimi — tek sayı ve çift (hane çiftin büyüğünden), aşağı yuvarlama; TR harfi U+00A0 ile.
+        let nb = "\u{00A0}"
+        for (n, en, tr) in [(44.68, "44.68", "44,68"), (99.999, "99.99", "99,99"), (412.9, "412", "412"), (999.99, "999", "999"),
+                            (51_234.56, "51.2K", "51,2\(nb)B"), (1_250.0, "1.2K", "1,2\(nb)B"), (999_999.0, "999.9K", "999,9\(nb)B"),
+                            (3_456_789.0, "3.45M", "3,45\(nb)Mn"), (1.2e9, "1.20B", "1,20\(nb)Mr"), (0.0, "0.00", "0,00")] {
+            dogrula(SKSayi.kisaAdet(n, dil: .en) == en && SKSayi.kisaAdet(n, dil: .tr) == tr, "D2",
+                    "kisaAdet(\(n)): EN \(en) · TR \(tr) olmalı (\(SKSayi.kisaAdet(n, dil: .en)) · \(SKSayi.kisaAdet(n, dil: .tr)))")
         }
-        dogrula(SKP18Kapi.olusanHanesi == 2, "D2", "olusanHanesi: ALINAN / SATILAN ile aynı sabit 2 hane")
+        for (a, b, en, tr) in [(25.61, 19.07, "25.61 / 19.07", "25,61 / 19,07"), (412.9, 99.1, "412 / 99", "412 / 99"),
+                               (51_234.56, 48_000.12, "51.2K / 48.0K", "51,2\(nb)B / 48,0\(nb)B"), (1_500.0, 800.0, "1.5K / 0.8K", "1,5\(nb)B / 0,8\(nb)B"),
+                               (0.0, 0.0, "0.00 / 0.00", "0,00 / 0,00")] {
+            dogrula(SKP18Kapi.alinanSatilan(a, b, dil: .en) == en && SKP18Kapi.alinanSatilan(a, b, dil: .tr) == tr, "D2",
+                    "alinanSatilan(\(a), \(b)): EN \(en) · TR \(tr) olmalı (\(SKP18Kapi.alinanSatilan(a, b, dil: .en)))")
+        }
+        dogrula(SKSayi.kisaAdet(.nan, dil: .en) == "—" && SKSayi.kisaAdetCifti(1, .infinity, dil: .en) == ("—", "—"), "D2",
+                "kisaAdet: sonlu olmayan «—»")
+        // X224: pencere ölçüsü yalnız şimdiki pencereninse; FİYAT · BİRİM sabit 2 hane; çip 2. satırı.
+        dogrula(SKP18Kapi.pencereGecerli(W, simdiW: W) && !SKP18Kapi.pencereGecerli(W - win, simdiW: W)
+                && !SKP18Kapi.pencereGecerli(nil, simdiW: W) && !SKP18Kapi.pencereGecerli(W, simdiW: 0), "D2",
+                "pencereGecerli: yalnız şimdiki pencere (eski pencere · ölçü yok · saat kurulmamış → «—»)")
+        for (px, en, tr) in [(0.16 as Double?, "+0.16", "+0,16"), (-0.5, "-0.50", "-0,50"), (0.0, "0.00", "0,00"), (nil, "—", "—")] {
+            dogrula(SKP18Kapi.fiyatBirimi(px, dil: .en) == en && SKP18Kapi.fiyatBirimi(px, dil: .tr) == tr, "D2",
+                    "fiyatBirimi(\(String(describing: px))): EN \(en) · TR \(tr) olmalı")
+        }
+        dogrula(SKP18Kapi.cipAlti(sembol: B, cagriSym: B, dX: 0.15) == .cagri, "D2", "cipAlti: çağrısı açık coinde CALL (dX olsa da)")
+        dogrula(SKP18Kapi.cipAlti(sembol: E, cagriSym: B, dX: 0.21) == .fark(0.21), "D2", "cipAlti: öteki coin kendi dX'i")
+        dogrula(SKP18Kapi.cipAlti(sembol: Sl, cagriSym: nil, dX: nil) == .yok, "D2", "cipAlti: ölçü yoksa «—»")
 
         // X210 (KARAR 155 b ruhu): SIRADAKİ seçimi sefer sürdükçe yeniden açılışta korunur; sefer kapanınca silinir.
         let SY = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]

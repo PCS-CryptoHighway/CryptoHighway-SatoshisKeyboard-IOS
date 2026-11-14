@@ -51,6 +51,8 @@ struct SKKalipAkis: SKKalipGorunumu {
     @State private var secili: String?
     /// İstemcinin bölüştürdüğü şimdiki pencere başı (ms); pencere dönünce açma kapısı yeniden bakar.
     @State private var pencere = 0
+    /// X224: canlı fiyat tiki (grafikle aynı kaynak, `RealTimeCenter`), sembol (temiz ad) başına; tik gelmeden PRICE «—».
+    @State private var canliFiyatlar: [String: Double] = [:]
 
     init(baglam: SKKalipBaglami) {
         self.baglam = baglam
@@ -65,16 +67,16 @@ struct SKKalipAkis: SKKalipGorunumu {
                 sembolCipleri
             }
             if let s = grafikSembolu {
+                // X224 (KARAR 158 b · pilot :118-124): RANGE UNIT · PRICE · WINDOW VOL.
+                SKP18Uclusu(atr: izlemeSatiri(s)?.atr, fiyat: canliFiyatlar[SKTerminalBeslemeSaati.temizle(s)],
+                            hacim: gecerliPencere(s)?.hacim)
                 SKTrainGrafigi(sembol: SKTerminalBeslemeSaati.temizle(s), aralik: "1m", bantlar: fiyatBandi,
                                dikeyler: pencereCizgisi, mumSayisi: 60)
                 SKP18FarkSeridi(noktalar: seritNoktalari(s), bant: etkin?.bant.map { ($0.farkAlt, $0.farkUst) },
                                 eksen: etkin.flatMap { SKP18Kapi.seritEkseni(W: $0.W, winMs: winMs) }, winMs: winMs,
                                 durum: etkin?.durum == .PENCERE ? AppLocale.t("sk.train.p18.doluyor", value: "FILLING") : nil)
-                if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik, let n = izlemeSatiri(s) {
-                    // Nöbetin oluşan dakikası: Server Y1-a'dan (fd2323ca) beri oluşan mumdan verir; `null` yalnız borsa
-                    // deliği, dakika kapanışından sonraki 5 sn ya da bütçe kapalıyken → «—», sessizce düşmez (`sk_p18_akis_guard` K).
-                    SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.buPencere", value: "This window"),
-                                     deger: SKP18Sunum.olusanSozu(n.olusan, dil: AppLocale.paraDili)) { EmptyView() }
+                if SKP18Kapi.buPencereGorunur(etkinDurum: etkin?.durum), seferAcik {
+                    buPencereBolumu(s)
                 }
             }
             if seferAcik {
@@ -91,6 +93,10 @@ struct SKKalipAkis: SKKalipGorunumu {
             SKP18PiyasaTablosu(seferId: baglam.sefer.id, winMs: winMs)
         }
         .task(id: baglam.sefer.id) { await pencereSaati() }
+        .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
+            .throttle(for: .seconds(SKFiyatGrafigi.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
+            canliFiyatGuncelle(fiyatlar)
+        }
         .task(id: acmaAnahtari) { [acmaAnahtari] in
             await kendiligindenKart(acmaAnahtari)
         }
@@ -110,6 +116,52 @@ struct SKKalipAkis: SKKalipGorunumu {
             denemeler = [:]
             kapananW = nil
             secili = kayitliSecim(seferId: yeni)
+        }
+    }
+
+    // MARK: - X224 oluşan pencere (KARAR 158)
+
+    /// Sembolün oluşan pencere ölçüsü — yalnız şimdiki pencereninse (`SKP18Kapi.pencereGecerli`); yoksa nil → «—».
+    private func gecerliPencere(_ sembol: String?) -> SKTrainAkisOlusanPenceresi? {
+        guard let p = izlemeSatiri(sembol)?.pencere, SKP18Kapi.pencereGecerli(p.W, simdiW: pencere) else { return nil }
+        return p
+    }
+
+    /// Çipin 2. satırı (pilot `:811`): çağrısı açık coinde CALL / ÇAĞRI (`sk.train.p18.cagri.kisa`), yoksa `dX` 0 hane, yoksa «—».
+    private func cipAltSozu(_ sembol: String) -> String {
+        let cagriSym = etkin?.durum == .CAGRI ? etkin?.sym : nil
+        switch SKP18Kapi.cipAlti(sembol: sembol, cagriSym: cagriSym, dX: gecerliPencere(sembol)?.dX) {
+        case .cagri: return AppLocale.t("sk.train.p18.cagri.kisa", value: "CALL")
+        case .fark(let dX): return SKP18Kapi.farkPayi(dX, dil: AppLocale.paraDili)
+        case .yok: return "—"
+        }
+    }
+
+    /// «This window» (pilot bekleme kartı `:127-133`, KARAR 158 d): pilot sırasıyla FİYAT · BİRİM · FARK · PAY · ALINAN / SATILAN;
+    /// pencere ölçüsü yoksa her satır «—» (uydurma sayı yok).
+    private func buPencereBolumu(_ sembol: String) -> some View {
+        let dil = AppLocale.paraDili
+        let p = gecerliPencere(sembol)
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            Text(verbatim: AppLocale.t("sk.train.p18.buPencere", value: "This window"))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlMetin)
+                .skTekSatir()
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.fiyat", value: "PRICE · UNITS"),
+                             deger: SKP18Kapi.fiyatBirimi(p?.pX, dil: dil)) { EmptyView() }
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.fark", value: "DELTA · SHARE"),
+                             deger: p.map { SKP18Kapi.farkPayi($0.dX, dil: dil) } ?? "—") { EmptyView() }
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p18.olcu.alinanSatilan", value: "BOUGHT / SOLD"),
+                             deger: p.map { SKP18Kapi.alinanSatilan($0.alinan, $0.satilan, dil: dil) } ?? "—") { EmptyView() }
+        }
+    }
+
+    private func canliFiyatGuncelle(_ fiyatlar: [String: Double]) {
+        for s in semboller {
+            let t = SKTerminalBeslemeSaati.temizle(s)
+            if let f = fiyatlar.first(where: { SKTerminalBeslemeSaati.temizle($0.key) == t })?.value, f > 0, canliFiyatlar[t] != f {
+                canliFiyatlar[t] = f
+            }
         }
     }
 
@@ -263,7 +315,8 @@ struct SKKalipAkis: SKKalipGorunumu {
             ForEach(semboller, id: \.self) { s in
                 let hal = SKP18Kapi.cipHali(sembol: s, etkinSym: etkin?.sym, secili: secili, ilk: semboller.first)
                 SKSecimCipi(metin: SKP18Sunum.kisa(s), secili: hal == .secili,
-                            siradaki: hal == .siradaki ? AppLocale.t("sk.train.p18.siradaki", value: "NEXT") : nil) {
+                            siradaki: hal == .siradaki ? AppLocale.t("sk.train.p18.siradaki", value: "NEXT") : nil,
+                            altSatir: cipAltSozu(s)) {
                     secili = SKP18Kapi.cipDokunusu(dokunulan: s)
                 }
             }

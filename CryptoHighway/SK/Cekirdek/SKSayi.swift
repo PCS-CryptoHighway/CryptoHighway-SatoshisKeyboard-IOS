@@ -152,6 +152,42 @@ public enum SKSayi {
         return dil == .tr ? "%" + govde : govde + "%"
     }
 
+    // ═══ KISA ADET (KARAR 52 f+i · KARAR 158 a) ═══════════════════════════════
+    // Adet (taban birim hacim, alınan / satılan) `$`sız kısa biçim — pilot `CK.kisaAdet(n, {dM: 2, alt: |n| ≥ 100 ? 0 : 2})`:
+    // ≥ 1e12 `T`/`Tn` 2 hane · ≥ 1e9 `B`/`Mr` 2 · ≥ 1e6 `M`/`Mn` 2 · ≥ 1e3 `K`/`B` 1 · 100–999 0 hane · < 100 2 hane; yuvarlama
+    // AŞAĞI (pilot `Math.floor`, yarım-yukarı değil). Harfler `SKParaDili.harfler` (TR U+00A0 + harf). Tek biçimleyici.
+
+    private static func kisaAdetDilimi(_ buyuk: Double) -> (bolen: Double, hane: Int, harf: Int) {
+        switch buyuk {
+        case 1e12...: return (1e12, 2, 4)
+        case 1e9...: return (1e9, 2, 3)
+        case 1e6...: return (1e6, 2, 2)
+        case 1e3...: return (1e3, 1, 1)
+        case 100...: return (1, 0, 0)
+        default: return (1, 2, 0)
+        }
+    }
+
+    private static func kisaAdet(_ n: Double, dilim d: (bolen: Double, hane: Int, harf: Int), dil: SKParaDili) -> String {
+        let olcek = pow(10, Double(d.hane))
+        let v = ((n.magnitude / d.bolen) * olcek + 1e-9).rounded(.down) / olcek
+        return (n < 0 && v > 0 ? "-" : "") + sayi(v, hane: d.hane, dil: dil) + dil.harfler[d.harf]
+    }
+
+    /// Tek adet: 44.68 → `44.68` · 412.9 → `412` · 51 234.56 → EN `51.2K` · TR `51,2 B`. Sonlu değilse `—`.
+    public static func kisaAdet(_ n: Double, dil: SKParaDili) -> String {
+        guard n.isFinite else { return "—" }
+        return kisaAdet(n, dilim: kisaAdetDilimi(n.magnitude), dil: dil)
+    }
+
+    /// Adet ÇİFTİ (KARAR 158 a, KARAR 154 b emsali): hane ve harf çiftin BÜYÜĞÜNDEN — aynı roldeki iki sayı aynı hanede:
+    /// `25,61 / 19,07` · `412 / 99` · `51,2 B / 48,0 B`. Biri sonlu değilse ikisi de `—`.
+    public static func kisaAdetCifti(_ a: Double, _ b: Double, dil: SKParaDili) -> (String, String) {
+        guard a.isFinite, b.isFinite else { return ("—", "—") }
+        let d = kisaAdetDilimi(max(a.magnitude, b.magnitude))
+        return (kisaAdet(a, dilim: d, dil: dil), kisaAdet(b, dilim: d, dil: dil))
+    }
+
     /// `yuzde`nin bastığı değerin yönü (-1 · 0 · +1): `hane`ye yuvarlanmış
     /// yüzdenin işareti. Renk metinle aynı değerden okunur (TF 2009 K3).
     public static func yuzdeYonu(_ p: Double, hane: Int = 2) -> Int {
