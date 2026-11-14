@@ -46,8 +46,9 @@ MUTASYONLAR = [
      "v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))",
      "v.offset(y: -min(o, g.size.height))", 1),
     ("M9c saat şeridi yeniden cam oldu", KABUK,
-     "                LinearGradient(colors: [Color.rdlZemin.opacity(Self.tepe), .clear],",
-     "                Rectangle().fill(.ultraThinMaterial).overlay(LinearGradient(colors: [Color.rdlZemin.opacity(Self.tepe), .clear],", 1),
+     # X258: şerit saat bandını zeminle örter (`dolu`), alt kenarda erir — çapa yeni gradyanın ilk satırı.
+     "                LinearGradient(stops: [.init(color: Color.rdlZemin, location: 0),",
+     "                Rectangle().fill(.ultraThinMaterial).overlay(LinearGradient(stops: [.init(color: Color.rdlZemin, location: 0),", 1),
     ("M10 hareket kanon dışına çıktı (state)", KANAL,
      "withAnimation(RDLMotion.honest(RDLMotion.panel)) { kucul = fark > 0 ? 1 : 0 }",
      "withAnimation(RDLMotion.honest(RDLMotion.state)) { kucul = fark > 0 ? 1 : 0 }", 1),

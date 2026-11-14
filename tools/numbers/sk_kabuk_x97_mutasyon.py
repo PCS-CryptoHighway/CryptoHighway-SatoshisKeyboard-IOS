@@ -28,7 +28,8 @@ ENV = K / "SK/Ekranlar/SKEnvanterKoku.swift"
 UYA = K / "SK/Uyanis/SKUyanisSatirlari.swift"
 
 M = [
-    ("M1 LFA eski alt pay", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi : normalizeHeight(40)", "normalizeHeight(40)"),
+    ("M1 LFA eski alt pay", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? 0 : normalizeHeight(40)", "normalizeHeight(40)"),
+    ("M1b LFA çift pay (X258 öncesi örtü + kabuğun payı)", "G1", LFA, "(skKabukIcinde || skItilenEkran) ? 0 :", "(skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi :"),
     ("M2 itilen LFA unutuldu", "G1", LFA, "(skKabukIcinde || skItilenEkran) ?", "skKabukIcinde ?"),
     ("M3 örtü elle sayı", "G1", ALT, "normalize(yukseklik + altPay + insetUst)", "normalize(57)"),
     ("M4 çip şekli söküldü", "G2", RAY, "                .contentShape(Self.hedefSekli)\n        }\n", "        }\n"),

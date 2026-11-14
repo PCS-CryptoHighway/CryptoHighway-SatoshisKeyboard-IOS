@@ -6,9 +6,10 @@ SK KABUK X97 — X76 defterinin kabuk düzeltmeleri geri gitmesin (2026-11-09)
 Dinamik kanıt (gerçek dokunuş, gerçek sürükleme) `X97-kare/`dedir; bu nöbet o
 kanıtı üreten kod biçimlerini kilitler. Ölçülerin kaynağı DURUM.md X97 bloğu.
 
-  G1  LFA ARAÇ RAYI — SK'de (kök + itilen) alt pay kapsülün örtüsü
-      (`SKAltNavigator.ortuPayi`); Classic `normalizeHeight(40)` aynen. Formül
-      kapsül ölçülerinden gelir (ikinci sayı doğmaz).
+  G1  LFA ARAÇ RAYI — SK'de (kök + itilen) kapsülün örtüsünü (`SKAltNavigator.ortuPayi`)
+      KABUK verir (X258 `SKAltPay`); rayın kendi alt payı SK'de 0 (ikinci kez eklenirse
+      ray 57 pt havada kalır), Classic `normalizeHeight(40)` aynen. Formül kapsül
+      ölçülerinden gelir (ikinci sayı doğmaz).
   G2  RAY HEDEFİ — pil seçeneği ve çip `hedefSekli` taşır; ScrollView satırın
       altına `hedefTasmasi` uzar, dış negatif pay yerleşimi korur; ⓘ aynı kaymada;
       taban `RDLOlcu.dokunmaTabani` üstünden ölçeksiz.
@@ -69,8 +70,8 @@ def main() -> int:
             h.append(f"{etiket} — {not_}")
 
     # G1
-    var("G1 LFA", "lfa", r"\.padding\(\.bottom, \(skKabukIcinde \|\| skItilenEkran\) \? SKAltNavigator\.ortuPayi : normalizeHeight\(40\)\)",
-        "araç rayı SK'de kapsül örtüsü, Classic 40 değil")
+    var("G1 LFA", "lfa", r"\.padding\(\.bottom, \(skKabukIcinde \|\| skItilenEkran\) \? 0 : normalizeHeight\(40\)\)",
+        "araç rayı SK'de 0 (örtüyü kabuk verir, X258), Classic 40 değil")
     var("G1 LFA", "lfa", r"@Environment\(\\\.skItilenEkran\) private var skItilenEkran", "itilen LFA bayrağı okunmuyor")
     var("G1 LFA", "alt", r"static var ortuPayi: CGFloat \{ normalize\(yukseklik \+ altPay \+ insetUst\) \}",  # X107: alt pay güvenli alana göre (`altPay`)
         "`ortuPayi` kapsül ölçülerinden türemiyor")

@@ -106,6 +106,8 @@ struct SKKabuk: ViewModifier {
             .environment(\.skCubukIcerikte, cubukIcerikte)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya))
             .modifier(SKUstCamYuvasi(dunya: dunya, etkinCip: etkinCip, icerikte: cubukIcerikte))
+            // X258: kapsülün payı içeriğe BURADAN verilir (`SKAltPay` başlığı).
+            .modifier(SKAltPay())
             // Alt kapsül BURADA DEĞİL (M1-E · E-2, gezinme "push/pop tek
             // kapsül"): kök ve itilen ekran birer kapsül taşıyınca geçiş
             // karesinde iki canlı cam vardı. Kapsül artık dünyanın
@@ -183,6 +185,8 @@ struct SKItilenKabuk: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) {
                 SKItilenUstCam(dunya: dunya, kayma: kayma)
             }
+            // X258: itilen ekran da kapsülün payını kendi içeriğinde alır.
+            .modifier(SKAltPay())
             // `HeaderView` SK'de çizilmediği için gezinme çubuğunu artık o
             // gizlemiyor; itilen ekranda gizleyen tek satır bu (N7'nin ikizi).
             .toolbar(.hidden, for: .navigationBar)
@@ -213,6 +217,33 @@ struct SKAltKapsul: ViewModifier {
                         .padding(.top, normalize(SKAltNavigator.insetUst))
                         .padding(.bottom, normalize(SKAltNavigator.altPay))
                 }
+            }
+    }
+}
+
+/// Kapsülün içerikteki PAYI — görünmez, dokunuş almaz (X258).
+///
+/// 🔴 SAYFA SONU KAPSÜLÜN ALTINDA KALIYORDU (TF 2017 elle deneme, Reader
+///   2026-11-14 «kusursuz üret»): `SKAltKapsul`ün `safeAreaInset`i
+///   `NavigationStack`e takılı ve o pay yığının İÇİNDEKİ ekranların güvenli
+///   alanına ULAŞMIYOR (ölçüldü: Terminal'de son kart güvenli alan dibinin
+///   16 pt üstünde, yani yalnız sistemin 34 pt'si; Fun Chat'in metin alanı ve
+///   SEND, Ayarlar'ın sürüm satırı, Signal'in son kartı kapsülün ardında).
+///   Kaydırmayan, dibe oturan yüzey bunu elle telafi ediyordu (LFA rayı X97 #1:
+///   `ortuPayi`) — her ekran kendi payını bilemez. Kapsül yerinde kalır
+///   (yığında tek cam, geçişte tek bulanıklık); payı kök ve itilen ekranın
+///   İÇERİĞİ alır. Yükseklik kapsülün örttüğü pay: `SKAltNavigator.ortuPayi`
+///   (61 + 8 − 12 = 57 pt; kapsül üstüyle içerik arasında 8 pt nefes).
+///   Kaydırırken içerik camın altından geçer (tasarım); sayfa sonunda son öğe
+///   kapsülün tamamen üstünde durur.
+struct SKAltPay: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: SKAltNavigator.ortuPayi)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
     }
 }
@@ -388,20 +419,30 @@ private struct SKUstKaymaEfekti: ViewModifier {
 ///   katmanı olarak çiziyordu; çubuk altından geçince saatin altında boş,
 ///   koyu bir blok kalıyordu. Reader'ın Instagram kaydında ölçülen şey
 ///   (`IOS/DURUM.md` tablo, "İçerik ↔ saat şeridi") *yarı saydam koyu
-///   GRADYAN*dır — bulanıklık değil. Burada zemin %55 → 0 gradyanı: saat
-///   okunur kalır, içerik altından görünür, cihazda her karede yeniden
-///   örneklenen ikinci bir arka plan bulanıklığı yoktur. Alfa rolün
-///   parçasıdır (`metin_kademesi_guard` ilkesi): `SKSaatSeridi.tepe`.
+///   GRADYAN*dır — bulanıklık değil. İlk hâl zemin %55 → 0 gradyanıydı
+///   (X258'e dek); cihazda her karede yeniden örneklenen ikinci bir arka
+///   plan bulanıklığı yine yoktur. Oran rolün parçasıdır
+///   (`metin_kademesi_guard` ilkesi): `SKSaatSeridi.dolu`.
+///
+/// 🔴 X258 (TF 2017 elle deneme, Reader 2026-11-14 «kusursuz üret»): %55'lik
+///   gradyan saatin ve çentiğin altında içeriği gösteriyordu — kaydırınca
+///   LONG/SHORT yazısı saat satırının altında yarım okunuyor, yeşil düğme
+///   durum çubuğunda leke bırakıyordu. Şerit hâlâ malzemesiz bir gradyan
+///   (bulanıklık yok, ikinci örnekleme yok) ve yalnız durum çubuğunun
+///   yüksekliğinde; ama saat bandını temanın ZEMİNİYLE örter (`dolu` oranına
+///   dek tam), yalnız alt kenarda erir: içerik saatin altında görünmez, şerit
+///   içeriksiz bir blok olarak da durmaz (saat oradadır).
 private struct SKSaatSeridi: View {
-    /// Gradyanın tepe alfası — Instagram kaydındaki koyu gradyanın ölçüsü
-    /// (bulanıklık videodan ölçülemedi, koyuluk ölçüldü: DURUM tablosu).
-    static let tepe: Double = 0.55
+    /// Zeminin tam örttüğü pay (şerit boyunun oranı) — saat + çentik altı.
+    static let dolu: Double = 0.8
 
     var body: some View {
         Color.clear
             .frame(height: 0)
             .background {
-                LinearGradient(colors: [Color.rdlZemin.opacity(Self.tepe), .clear],
+                LinearGradient(stops: [.init(color: Color.rdlZemin, location: 0),
+                                       .init(color: Color.rdlZemin, location: Self.dolu),
+                                       .init(color: Color.rdlZemin.opacity(0), location: 1)],
                                startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .top)
             }

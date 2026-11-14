@@ -745,7 +745,8 @@ struct LFAPlayView: View {
                     .padding(.top, normalizeHeight(8))
                     // X97 #1 (X76 defter A): SK'nin yüzen kapsülü rayın altını örtüyordu (ray dibi 803,6 ↔
                     // kapsül üstü 795, «BURN COMBO» alt yazısı kesik). Classic aynen (native çubuk).
-                    .padding(.bottom, (skKabukIcinde || skItilenEkran) ? SKAltNavigator.ortuPayi : normalizeHeight(40))
+                    // X258: SK'de kapsülün payını kabuk verir (`SKAltPay` = `ortuPayi`); burada ikinci kez eklenmez.
+                    .padding(.bottom, (skKabukIcinde || skItilenEkran) ? 0 : normalizeHeight(40))
             }
 
             // Slash FX overlay

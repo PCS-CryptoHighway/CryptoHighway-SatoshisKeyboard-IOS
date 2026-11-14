@@ -32,7 +32,15 @@ enum AltSeritAcikligi {
     /// ⚠ `@MainActor`: `normalizeHeight` ana aktöre bağlıdır (ekran ölçüsünü
     ///   okur). Sabit onu SARDIĞI için aynı yalıtımı taşımak zorunda —
     ///   çağıran görünüm gövdeleri zaten ana aktördedir.
-    static var pay: CGFloat { normalizeHeight(96) }
+    ///
+    /// X258 · SK KABUĞUNDA 0: SK'nin kapsül payını artık kabuk verir
+    /// (`SKAltPay`, kök + itilen ekran içeriğinin `safeAreaInset`i —
+    /// `SKAltNavigator.ortuPayi`). Bu sayı SK'de de 96 kalsaydı aynı sayfa
+    /// iki kez pay alır (önce ölçüsü: bu sayıyı kullanan Train ana / Dersler /
+    /// İlerleme dipte kapsülün 58–78 pt üstünde bitiyordu; kabuk payıyla +57
+    /// olurdu — sonra karesi henüz alınmadı). Classic'in yüzen şeridi yer
+    /// ayırmaz; orada 96 aynen.
+    static var pay: CGFloat { SKKabukSecimi.ortak.mod == .sk ? 0 : normalizeHeight(96) }
 }
 
 /// X111 — yüzen sekme kapsülünün altına giren kaydırma içeriği: iOS 26 sistem alt kenar efekti
