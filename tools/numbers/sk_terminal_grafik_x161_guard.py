@@ -71,6 +71,27 @@ DILIMLE = [
     dict(noktalar=[[ms(T0 + 60) + 1_000, 101.0], [ms(T0) + 5_000, 100.0]]),       # sıra dışı → düşer
     dict(noktalar=[]),
 ]
+# KARAR 159 (X231): `/market/klines` satırı [açılış ms, o, h, l, c, hacim, kapanış ms] → Train süzgeci, sıra korunur.
+def satir(a, o, h, l, c, v, k):
+    return [ms(a), o, h, l, c, v, ms(k) - 1]
+
+
+MUMLAR = [
+    dict(satirlar=[satir(T0, 100, 105, 99, 104, 3.5, T0 + 60), satir(T0 + 60, 104, 106, 101, 102, 2.0, T0 + 120)]),  # iki mum
+    dict(satirlar=[satir(T0, 100, 99, 98, 100, 1, T0 + 60)]),                    # yüksek < açılış → düşer (bozuk OHLC)
+    dict(satirlar=[satir(T0, 100, 101, 0, 100, 1, T0 + 60)]),                    # düşük ≤ 0 → düşer
+    dict(satirlar=[satir(T0, 100, 101, 99, 100, -1, T0 + 60)]),                  # negatif hacim → düşer
+    dict(satirlar=[satir(T0 + 60, 100, 101, 99, 100, 1, T0 + 120), satir(T0, 100, 101, 99, 100, 1, T0 + 60)]),  # sırasız → düşer
+    dict(satirlar=[satir(T0, 100, 101, 99, 100, 1, T0 + 60), satir(T0, 100, 102, 99, 101, 1, T0 + 60)]),   # aynı açılış → ilk kalır
+    dict(satirlar=[]),
+]
+MUMLAR_BEKLENEN = [
+    [[T0, 100, 105, 99, 104, 3.5, an(ms(T0 + 60) - 1)], [T0 + 60, 104, 106, 101, 102, 2.0, an(ms(T0 + 120) - 1)]],
+    [], [], [],
+    [[T0 + 60, 100, 101, 99, 100, 1, an(ms(T0 + 120) - 1)]],
+    [[T0, 100, 101, 99, 100, 1, an(ms(T0 + 60) - 1)]],
+    [],
+]
 DILIMLE_BEKLENEN = [
     [mum(T0, 100, 100, 100, 100, an(P1)), mum(T0 + 60, 101, 101, 101, 101, an(P2))],
     [mum(T0, 100, 103, 100, 103, an(ms(T0) + 50_000))],
@@ -183,13 +204,13 @@ def davranis(yasa: dict[str, list[str]], train_saf: str, terminal_saf: str) -> N
                 return
             cikti.replace(onbellek)
         g = Path(d) / "girdi.json"
-        g.write_text(json.dumps({"dilimle": DILIMLE, "tik": TIK, "senaryo": SENARYO}), encoding="utf-8")
+        g.write_text(json.dumps({"dilimle": DILIMLE, "tik": TIK, "senaryo": SENARYO, "mumlar": MUMLAR}), encoding="utf-8")
         k = subprocess.run([str(onbellek), str(g)], capture_output=True, text=True, timeout=120)
     if k.returncode != 0:
         yasa["D"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
         return
     out = json.loads(k.stdout)
-    for ad, bek in (("dilimle", DILIMLE_BEKLENEN), ("tik", TIK_BEKLENEN), ("senaryo", SENARYO_BEKLENEN)):
+    for ad, bek in (("dilimle", DILIMLE_BEKLENEN), ("tik", TIK_BEKLENEN), ("senaryo", SENARYO_BEKLENEN), ("mumlar", MUMLAR_BEKLENEN)):
         cikan = out.get(ad, [])
         if len(cikan) != len(bek):
             yasa["D"].append(f"{ad}: {len(cikan)} cevap · {len(bek)} vaka")
@@ -284,7 +305,7 @@ def main() -> int:
             for h in l:
                 print(f"   · {k} · {h}")
         return 1
-    print(f"✅ sk_terminal_grafik_x161: D swiftc {len(DILIMLE) + len(TIK) + len(SENARYO)} vaka · G yanıt dilimlenir, aynı "
+    print(f"✅ sk_terminal_grafik_x161: D swiftc {len(DILIMLE) + len(TIK) + len(SENARYO) + len(MUMLAR)} vaka · G yanıt dilimlenir, aynı "
           "piyasada Train kuralıyla birleşir, tik Train kuralıyla · T birleştirme + tik + dönüştürücü tek kopya")
     return 0
 

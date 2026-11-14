@@ -67,7 +67,8 @@ struct SKTerminalKoku: View {
                     SKPazarListesi()
                     SKGrafikBasligi(sembol: durum.sembol)
                     SKFiyatGrafigi(sembol: durum.sembol,
-                                   cizgiler: SKTerminalCizgiler.onizleme(durum, pozisyonlar: servis.acikPozisyonlar))
+                                   cizgiler: SKTerminalCizgiler.onizleme(durum, pozisyonlar: servis.acikPozisyonlar),
+                                   kaynak: .mum)
                     SKEmirPaneli(mod: mod)
                     if mod == .ranked { SKKulvarPaneli().id(Self.kulvar) }
                     SKPozisyonPaneli(mod: mod).id(Self.pozisyonlar)

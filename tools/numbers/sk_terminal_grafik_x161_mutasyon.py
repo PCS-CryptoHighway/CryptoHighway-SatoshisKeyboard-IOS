@@ -78,6 +78,9 @@ MUTANTLAR = [
     ("M19 ortak tik: fitil güncellenmez", GRA,
      "            return .guncelle(Mum(acilis: son.acilis, open: son.open, high: max(son.high, fiyat),",
      "            return .guncelle(Mum(acilis: son.acilis, open: son.open, high: son.high,"),
+    # ── D · KARAR 159 (X231): klines satırı süzgeci ──
+    ("X231 sırasız / aynı açılışlı satır düşmez", TER, "            if let son = sonuc.last, m.acilis <= son.acilis { continue }\n", ""),
+    ("X231 bozuk hacim süzülmez", TER, "hacim: r.hacim, kapanisMs: r.kapanisMs) else { continue }", "hacim: abs(r.hacim), kapanisMs: r.kapanisMs) else { continue }"),
 ]
 
 

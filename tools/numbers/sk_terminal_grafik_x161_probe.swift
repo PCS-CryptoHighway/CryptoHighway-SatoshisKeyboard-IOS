@@ -28,6 +28,12 @@ struct Probe {
         c["dilimle"] = (g["dilimle"] as! [[String: Any]]).map { v -> Any in
             SKFiyatGrafikSunum.dilimle(v["noktalar"] as! [[Double]]).map(dizi)
         }
+        // KARAR 159 (X231): `/market/klines` satırları → mumlar (Train süzgeci).
+        c["mumlar"] = (g["mumlar"] as! [[String: Any]]).map { v -> Any in
+            SKFiyatGrafikSunum.mumlar((v["satirlar"] as! [[Double]]).map {
+                (acilisMs: $0[0], open: $0[1], high: $0[2], low: $0[3], close: $0[4], hacim: $0[5], kapanisMs: $0[6])
+            }).map(dizi)
+        }
         c["tik"] = (g["tik"] as! [[String: Any]]).map { v -> Any in
             tikDizi(SKFiyatGrafikSunum.tik(son: (v["son"] as? [Double]).map(mum), fiyat: v["fiyat"] as! Double,
                                            simdi: v["simdi"] as! Double))

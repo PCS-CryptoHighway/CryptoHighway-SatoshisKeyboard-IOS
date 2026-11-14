@@ -8,6 +8,13 @@
 //  `GET /market/chart?symbol=BTC&interval=1m` (Redis tik geçmişi, ≤ 2 saat),
 //  sonra canlı tik `updateLast` ile — **≤ 4 Hz** (250 ms `throttle`, not §6).
 //
+//  ═══ KAYNAK (KARAR 159 · X231) ═════════════════════════════════════════════
+//  `kaynak: .mum` — SK Terminal: gerçek 1 dk MUM, `GET /market/klines` 1m ×300
+//  (Binance spot OHLC, Train'in yolu `SKPiyasaServisi.klines` + süzgeci) + canlı
+//  tikten son mum (yeni dakika → yeni mum). Prototip `PriceChart.tsx` ve web
+//  Terminal'le aynı seri. `kaynak: .alan` (varsayılan) — Arena (Düello ·
+//  Royale) ve LSA: bugünkü AreaSeries + `/market/chart`, birebir (KARAR 159 c).
+//
 //  ═══ FİYAT ÇİZGİLERİ ═════════════════════════════════════════════════════
 //  ENTRY düz · LIQ + TP kesik · SL + TRAIL noktalı (ⓘ terminal.chart ile
 //  aynı). I-b: emir formundaki TP/SL/TRAIL önizlemesi (girildiği an çizilir);
@@ -63,6 +70,15 @@ struct SKFiyatGrafigi: View {
     /// Fiyat ekseni sürüklemesi (`TradingChart.fiyatEkseniOlceklenir`): Terminal ·
     /// Arena · LSA açık (CH 1.3), Train kalıpları `false` (sk-lwc-dikey d1).
     var fiyatEkseniOlceklenir: Bool = true
+    /// KARAR 159: `.mum` yalnız SK Terminal verir; varsayılan `.alan` (Arena · LSA) bugünkü davranış, birebir.
+    var kaynak: Kaynak = .alan
+
+    enum Kaynak: Equatable {
+        /// AreaSeries + `GET /market/chart` (dakikada tek tik noktası) — Arena · LSA.
+        case alan
+        /// Candlestick + `GET /market/klines` 1m ×300 (gerçek OHLC) — SK Terminal.
+        case mum
+    }
 
     /// Son yüklenen piyasanın mumları (`yukluSembol`).
     @State private var yuklenenMumlar: [Candle] = []
@@ -161,12 +177,19 @@ struct SKFiyatGrafigi: View {
             // solukluk — renk zeminle karışır (opak; LWC etiket renginde alfa
             // yok sayılır, ölçüldü 10-15 kare). Hâl yapraktan geçişte gelir
             // (TradingChart TimelineView'e girmez).
+            // KARAR 97: OFFLINE'da seri VE son değer etiketi örtüyle aynı solukluk — renk zeminle karışır (opak; LWC etiket
+            // renginde alfa yok sayılır, ölçüldü 10-15 kare). Hâl yapraktan geçişte gelir (TimelineView'e girmez).
+            // KARAR 159: `.mum` (SK Terminal) Candlestick, renk kuralı Train'in (`SKTrainGrafikSunum.renkler`: yükselen veri ·
+            // düşen zarar; OFFLINE ikisi soluk); `tintHex` yalnız alan serisine uygulanır (mum kipinde alan serisi yok, no-op).
+            let renk = SKTrainGrafikSunum.renkler(cevrimdisi: cevrimdisi, veri: SKTemaHex.veri, zarar: SKTemaHex.zarar,
+                                                  soluk: SKGrafikCanlilikKatmani.solukRenk)
             TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
                          fiyatCizgileri: cizgiler,
                          cizimHatasi: { cizimYok = true },
                          cevirici: cevirici,
-                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir)
+                         fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
+                         seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan)
         } else {
             Color.clear
         }
@@ -180,11 +203,21 @@ struct SKFiyatGrafigi: View {
             return .kalici
         }
         do {
-            let token = try await ilkDeger(FirebaseAuthService.shared.getTokenAsync())
-            let yanit = try await ilkDeger(MarketService.shared.getChart(symbol: sembol, interval: "1m", bearerToken: token))
-            // X161: her nokta dakika dilimine oturur (sunucunun 1m kuralı); istek sürerken tikin açtığı dakika aynı dilimle
-            // tanınır.
-            let yeni: [Candle] = SKFiyatGrafikSunum.dilimle(yanit.data).map(Candle.init(sunum:))
+            let yeni: [Candle]
+            if kaynak == .mum {
+                // X231 (KARAR 159): gerçek 1 dk OHLC — Train'in klines yolu ve mum süzgeci (bozuk / sırasız satır düşer).
+                let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+                yeni = SKFiyatGrafikSunum.mumlar(ham.map {
+                    (acilisMs: $0.openTime, open: $0.open, high: $0.high, low: $0.low, close: $0.close, hacim: $0.volume,
+                     kapanisMs: $0.closeTime)
+                }).map(Candle.init(sunum:))
+            } else {
+                let token = try await ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+                let yanit = try await ilkDeger(MarketService.shared.getChart(symbol: sembol, interval: "1m", bearerToken: token))
+                // X161: her nokta dakika dilimine oturur (sunucunun 1m kuralı); istek sürerken tikin açtığı dakika aynı dilimle
+                // tanınır.
+                yeni = SKFiyatGrafikSunum.dilimle(yanit.data).map(Candle.init(sunum:))
+            }
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
             if yukluSembol != sembol { yuklenenMumlar = yeni }
             // X161 (578 X148 kuralı, Train'in tek işlevi): istek sürerken canlı tikin açtığı dakika yanıtla silinmez.
@@ -194,7 +227,15 @@ struct SKFiyatGrafigi: View {
                                                                    n: SKFiyatGrafikSunum.pencere).map(Candle.init(sunum:))
             }
             yukluSembol = sembol
-            if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }
+            if kaynak == .mum {
+                // X150 (KARAR 97, Train'in kuralı): son görülen = anı KESİN bilinen en yeni gerçek gözlem — yanıttan yalnız kesin
+                // kapanmış mum (oluşan son mum bayat önbellekte olabilir); canlı tik yeniyse o kalır.
+                let tik = SKGrafikSonNokta.ortak.oku(sembol).map { SKTrainGrafikSunum.Gozlem(fiyat: $0.fiyat, an: $0.an) }
+                if let g = SKTrainGrafikSunum.sonGorulen(tik: tik, mumlar: yeni.map(SKTrainGrafikSunum.Mum.init(candle:)),
+                                                         simdi: Date().timeIntervalSince1970), g != tik {
+                    SKGrafikSonNokta.ortak.yaz(sembol, fiyat: g.fiyat, an: g.an)
+                }
+            } else if let son = yeni.last { SKGrafikSonNokta.ortak.yaz(sembol, fiyat: son.close, an: son.closeTime) }
             yuklemeNotu = yeni.isEmpty ? .kaynakYok : nil
             return yeni.isEmpty ? .bos : .dolu
         } catch {
@@ -248,6 +289,22 @@ enum SKFiyatGrafikSunum {
     static let aralikSn: Double = 60
     /// Grafikte tutulan en çok nokta (tik ekledikçe ve birleştirmede aynı tavan).
     static let pencere = 400
+    /// KARAR 159: SK Terminal'in istediği geçmiş — `GET /market/klines` 1m ×300 (web Terminal ve X231 karar notuyla aynı).
+    static let mumSayisi = 300
+
+    /// `/market/klines` satırları → mumlar (KARAR 159): Train'in süzgeci (`SKTrainGrafikSunum.mum`: sonlu olmayan, düşük ≤ 0,
+    /// yüksek < max(açılış, kapanış) … düşer); ms → sn. Sıra korunur; aynı ya da geri açılışlı satır düşer (yarış / sırasız yanıt).
+    static func mumlar(_ satirlar: [(acilisMs: Double, open: Double, high: Double, low: Double, close: Double, hacim: Double,
+                                     kapanisMs: Double)]) -> [Mum] {
+        var sonuc: [Mum] = []
+        for r in satirlar {
+            guard let m = SKTrainGrafikSunum.mum(acilisMs: r.acilisMs, open: r.open, high: r.high, low: r.low, close: r.close,
+                                                 hacim: r.hacim, kapanisMs: r.kapanisMs) else { continue }
+            if let son = sonuc.last, m.acilis <= son.acilis { continue }
+            sonuc.append(m)
+        }
+        return sonuc
+    }
 
     /// `GET /market/chart?interval=1m` noktaları (`[ts ms, fiyat]`, sunucunun o dakikadaki SON tiki) → dakika dilimine
     /// oturmuş mumlar: açılış dilimin başı, kapanış anı tikin gerçek anı. Eskiden açılış tikin kendi anıydı (ör. 12:00:59,6);

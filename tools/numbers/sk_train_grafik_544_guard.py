@@ -21,7 +21,8 @@ ve elle yazılmış tabloya karşı koşar; çağrı/rol/varsayılan yasaları k
      alan serisinin kurulum seçenekleri 10-31 metniyle birebir; pencere kaydı dalı `.alan` dışında (`.mum` · P06 `.cizgi`); Train dışı hiçbir
      `TradingChart(` çağrısı yeni seçenek vermez (CH 1.3 · Terminal · Pro eşliği). 544-d1: her
      `priceScale(priceScaleId:` kimliği `jsDizesi(` ile tırnaklı (paket tırnaksız basar → ReferenceError).
-  T  TERMINAL — `SKFiyatGrafigi.swift` 1m alan grafiği olarak kalır (iki `interval: "1m"`, `seriTuru` yok).
+  T  TERMINAL — KARAR 159 (X231): SK Terminal (`SKTerminalKoku` `kaynak: .mum`) gerçek 1 dk mum: `/market/klines` 1m ×300 +
+     Candlestick; sarmalın varsayılanı `.alan` (Arena · LSA: AreaSeries + `/market/chart` birebir, `kaynak:` vermez).
   H  DTO — `SKMumDTO` (Launch/Manip) alanları değişmedi; `SKKlineMumDTO` alanları Server `Mum`unda VAR.
   S  SUNUCU — `/market/klines` 15m + 5m aralığını tanır, `{ data: cevap }` döner; dört ders dosyası `IV` sabiti taşır.
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴 (bakamadım ≠ ihlal yok).
@@ -304,12 +305,34 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
             continue
         k = yorumsuz(p.read_text(encoding="utf-8"))
         for a in cagrilar(k, "TradingChart"):
+            # KARAR 159 (X231): SK Terminal sarmalının `.mum` kurucusu tek istisna — yalnız `seriTuru: .mum(`, hacim yok.
+            if p == TERMINAL and "seriTuru: kaynak == .mum ? .mum(" in a and not re.search(r"\b(hacim|olcekDegisti):", a):
+                continue
             if re.search(r"\b(seriTuru|hacim|olcekDegisti):", a):
                 yasa["V"].append(f"{p.relative_to(KOK)}: Train dışı `TradingChart(` yeni seçenek veriyor")
 
+    # KARAR 159 (X231): SK Terminal gerçek 1 dk MUM (`kaynak: .mum` → `/market/klines` 1m ×300 + Candlestick); Arena · LSA
+    # sarmalın varsayılanında AreaSeries + `/market/chart` (birebir); Classic 1.3 Terminal ve Pro `TradingChart`ı alan (V).
     t = yorumsuz(oku(TERMINAL, yasa))
-    if len(re.findall(r'interval:\s*"1m"', t)) != 2 or "seriTuru" in t or "SKTrainGrafigi" in t:
-        yasa["T"].append("SKFiyatGrafigi: terminal 1m alan grafiği değil (değişmemeli)")
+    tc = cagrilar(t, "TradingChart")
+    if len(tc) != 1 or "seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan" not in tc[0] \
+            or "tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri" not in tc[0] \
+            or 'interval: "1m"' not in tc[0] or "SKTrainGrafigi" in t:
+        yasa["T"].append("SKFiyatGrafigi: tek kurucu `kaynak`a göre seri seçmiyor (`.mum` Candlestick · `.alan` AreaSeries + tint), 1m")
+    if not re.search(r"var kaynak: Kaynak = \.alan\b", t):
+        yasa["T"].append("SKFiyatGrafigi: varsayılan kaynak `.alan` değil (Arena · LSA alan kalmalı, KARAR 159 c)")
+    yk = t[t.find("private func yukle()"):t.find("private func sonMumuGuncelle(")]
+    if not re.search(r"if kaynak == \.mum \{\s*let ham = try await SKPiyasaServisi\.ortak\.klines\(sembol: sembol, "
+                     r"aralik: \"1m\", limit: SKFiyatGrafikSunum\.mumSayisi\)", yk) \
+            or yk.count("SKPiyasaServisi.ortak.klines(") != 1 or yk.count("MarketService.shared.getChart(") != 1 \
+            or "static let mumSayisi = 300" not in t:
+        yasa["T"].append("SKFiyatGrafigi: `.mum` geçmişi `/market/klines` 1m ×300 değil ya da `.alan` `/market/chart`ı yitirdi")
+    kok = yorumsuz(oku(UYG / "SK/Terminal/SKTerminalKoku.swift", yasa))
+    if len(re.findall(r"SKFiyatGrafigi\(", kok)) != 1 or "kaynak: .mum)" not in kok:
+        yasa["T"].append("SK Terminal grafiği `kaynak: .mum` vermiyor (alan serisi SK Terminal'e döndü)")
+    for yol in ("SK/Arena/SKArenaDuelEkrani.swift", "SK/Arena/SKArenaRoyaleEkrani.swift", "SK/Lsa/SKLsaEkrani.swift"):
+        if "kaynak:" in yorumsuz(oku(UYG / yol, yasa)):
+            yasa["T"].append(f"{yol}: `SKFiyatGrafigi(` kaynak veriyor (Arena · LSA alan + `/market/chart` kalır, KARAR 159 c)")
 
     pi = yorumsuz(oku(PIYASA, yasa))
     m = re.search(r"struct SKMumDTO: Decodable, Equatable \{(.*?)\n\}", pi, re.S)
