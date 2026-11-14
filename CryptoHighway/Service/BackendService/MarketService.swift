@@ -13,6 +13,9 @@ import Combine
 
 struct MarketPricesResponse: Decodable {
     let data: [String: Double]
+    /// X227 (Server X226): coin başına Binance tiki + an + eşik. Tik yok / eşikten eski coin burada YOK.
+    /// Alan yoksa (eski Server) yedek yazılmaz — `data` yedek olarak okunmaz (an taşımaz).
+    let olcum: [String: YedekFiyat.Olcum]?
 }
 
 struct MarketChartResponse: Decodable {

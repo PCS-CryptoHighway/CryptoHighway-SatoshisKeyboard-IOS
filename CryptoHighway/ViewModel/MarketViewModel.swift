@@ -28,6 +28,10 @@ final class MarketViewModel: ObservableObject {
     @Published var day24High: Double = 0
     @Published var day24Low: Double = 0
     @Published var day24Vol: Double = 0
+    /// X227: Pro sembolünün depodaki fiyatı coin eşiği içinde mi (rozet LIVE'ın tek kapısı) ve depoda taze sembol
+    /// var mı (Server akışı yaşıyor). Yalnız DEĞİŞİNCE yayınlanır (1 sn denetim + depo yazımı) — kare başına yayın yok.
+    @Published private(set) var fiyatTaze = false
+    @Published private(set) var akisCanli = false
 
     private var symbol: String = "BTC"
     private var interval: String = "1D"
@@ -44,6 +48,23 @@ final class MarketViewModel: ObservableObject {
     init() {
         listenToLivePrices()
         listenToPriceStore()
+        denetleTazelik()
+    }
+
+    /// X227: tazelik zamanla düşer (yeni yazım gelmese de). `SKTerminalTazelik.denetimMs` (1 sn) kadansında denetlenir;
+    /// bayrak yalnız değişince yazılır.
+    private func denetleTazelik() {
+        PriceStore.shared.tazelikTiki
+            .sink { [weak self] _ in self?.tazelikYaz() }
+            .store(in: &listenerCancellables)
+    }
+
+    private func tazelikYaz() {
+        let simdi = Date().timeIntervalSince1970
+        let t = PriceStore.shared.taze(symbol, simdi: simdi)
+        let a = PriceStore.shared.akisCanli(simdi: simdi)
+        if t != fiyatTaze { fiyatTaze = t }
+        if a != akisCanli { akisCanli = a }
     }
 
     /// 2026-05-02 — PriceStore.$tickers observer. PriceTickService 500ms
@@ -61,6 +82,7 @@ final class MarketViewModel: ObservableObject {
 
                 self.lastPrice = price
                 self.applyTickToCandles(price: price)
+                self.tazelikYaz()
             }
             .store(in: &listenerCancellables)
     }
@@ -271,19 +293,15 @@ final class MarketViewModel: ObservableObject {
                 // 24h stats'i yeni coin'in alanlarına yazmasın.
                 guard self.symbol == symbol else { return }
                 if let ticker = response.data.first(where: { $0.symbol == symbol }) {
-                    // X157: 24 sa ticker fiyatı CoinGecko'dan (sunucuda 30 sn önbellek) — WS tazeyken yazılmaz;
-                    // 24 sa alanları yine yazılır (WS onları taşımaz).
-                    if PriceStore.shared.yanitYazar(symbol) { self.lastPrice = ticker.currentPrice }
+                    // X227 (X163-S2): 24 sa ticker fiyatı (CoinGecko, sunucuda 30 sn önbellek, zaman damgasız) `lastPrice`'a
+                    // ve depoya YAZILMAZ — yedek fiyat Server `/market/prices.olcum`dan (`PriceTickService`). 24 sa alanları
+                    // yine yazılır (WS onları taşımaz).
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
                     self.dayChangeBilinen = ticker.priceChangePercentage24h != nil
                     self.day24High = ticker.high24h ?? 0
                     self.day24Low = ticker.low24h ?? 0
                     self.day24Vol = ticker.totalVolume ?? 0
-                    PriceStore.shared.manualUpdate(
-                        symbol: symbol + "USDT",
-                        price: ticker.currentPrice
-                    )
                 }
             }
             .store(in: &cancellables)

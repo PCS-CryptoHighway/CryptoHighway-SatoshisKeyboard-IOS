@@ -39,6 +39,16 @@ final class PriceStore: ObservableObject {
     /// X157: sembolün son WS tiki (yayın üretmez). Yanıt fiyatı (`applyBatch` · `manualUpdate`) yalnız bu
     /// bayatsa yazar (`CanliOncelik`); WS tazeyken yoklama yalnız 24 sa yüzdesini tazeler.
     private(set) var canliAn: [String: TimeInterval] = [:]
+    /// X227: sembolün depodaki son GERÇEK fiyatının anı (WS: geliş anı · yedek: Server `olcum.asOf`). Rozet tazeliği
+    /// buradan (`taze`); yayın üretmez.
+    private(set) var fiyatAn: [String: TimeInterval] = [:]
+    /// X227: coin başına tazelik eşiği (Server `olcum.tazeMs`; bilinmiyorsa terminalin 5 sn'si).
+    private(set) var esikMs: [String: Int] = [:]
+    /// X227: tazelik denetim saati (`SKTerminalTazelik.denetimMs`, 1 sn) — ağsız; tazelik yeni yazım gelmese de düşer,
+    /// rozet bunu bu tikte görür. Dinleyen bayrağını yalnız değişince yazar (kare başına yayın yok).
+    let tazelikTiki = Timer.publish(every: Double(SKTerminalTazelik.denetimMs) / 1000, on: .main, in: .common)
+        .autoconnect()
+        .share()
 
     /// 🔴 YAYIN SAYACI (2026-08-24, FIX'TEN SONRA anlam değişti) —
     /// Şimdi **`self.tickers = next` atamasının fiili sayısı** — yani gerçek
@@ -110,6 +120,8 @@ final class PriceStore: ObservableObject {
                     self.putInto(&next, symbol: base + "USDT", price: price, pct: pct)
                     self.canliAn[base] = simdi
                     self.canliAn[base + "USDT"] = simdi
+                    self.fiyatAn[base] = simdi
+                    self.fiyatAn[base + "USDT"] = simdi
                 }
                 self.tickers = next        // TEK yayın
                 self.yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()     // gerçek yayın adedi
@@ -156,19 +168,50 @@ final class PriceStore: ObservableObject {
     ///
     /// Çağıran base/USDT ikizlerini KENDİSİ verir (dönüşüm kuralı ona ait);
     /// burada yalnız tek atama ve tek yayın olur.
-    func applyBatch(_ girdiler: [(symbol: String, price: Double, pct: Double)]) {
-        guard !girdiler.isEmpty else { return }
+    ///
+    /// X227 (X163-S2): yedek kaynak artık Server `/market/prices.olcum` (Binance tiki, coin başına an + eşik);
+    /// CoinGecko `/market/tickers` fiyatı depoya yazılmaz. Ölçüm yalnız `YedekFiyat.yazar` iken yazılır: WS bayat,
+    /// ölçüm kendi eşiği içinde, depodakinden yeni. Yazılmayan coin depoda eski anıyla kalır → rozet LIVE değil.
+    func applyYedek(_ olcum: [String: YedekFiyat.Olcum], simdi: TimeInterval = Date().timeIntervalSince1970) {
+        guard !olcum.isEmpty else { return }
         var next = tickers
-        for g in girdiler {
-            // X157: WS tazeyken yoklama fiyatı yazmaz (CoinGecko, 30 sn önbellek); yalnız 24 sa yüzdesi.
-            if !yanitYazar(g.symbol), next[g.symbol] != nil {
-                next[g.symbol]?.changePercent = g.pct
-                continue
+        var yazildi = false
+        for (coin, o) in olcum {
+            let base = coin.buyukHarf(.kod)
+            for sym in [base, base + "USDT"] {
+                esikMs[sym] = o.tazeMs
+                guard YedekFiyat.yazar(o, sonCanliAn: canliAn[sym], sonFiyatAn: fiyatAn[sym], simdi: simdi) else { continue }
+                putInto(&next, symbol: sym, price: o.price, pct: next[sym]?.changePercent ?? 0)
+                fiyatAn[sym] = o.asOf / 1000
+                yazildi = true
             }
-            putInto(&next, symbol: g.symbol, price: g.price, pct: g.pct)
         }
+        guard yazildi else { return }
         tickers = next
         yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
+    }
+
+    /// X227: 24 sa yüzdesi (CoinGecko `/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
+    func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double)]) {
+        var next = tickers
+        var degisti = false
+        for g in girdiler where next[g.symbol] != nil && next[g.symbol]?.changePercent != g.pct {
+            next[g.symbol]?.changePercent = g.pct
+            degisti = true
+        }
+        guard degisti else { return }
+        tickers = next
+        yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
+    }
+
+    /// X227: sembolün depodaki fiyatı coin eşiği içinde mi (rozet LIVE'ın tek kapısı).
+    func taze(_ symbol: String, simdi: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        YedekFiyat.taze(sonFiyatAn: fiyatAn[symbol], esikMs: esikMs[symbol] ?? SKTerminalTazelik.tazeMs, simdi: simdi)
+    }
+
+    /// X227: depoda eşik içinde en az bir sembol var mı (Server fiyat akışı yaşıyor; X135 LAST TRADE ayrımı).
+    func akisCanli(simdi: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        fiyatAn.keys.contains { taze($0, simdi: simdi) }
     }
 
     /// Dış API — TEK atama + TEK yayın (backward-compat).

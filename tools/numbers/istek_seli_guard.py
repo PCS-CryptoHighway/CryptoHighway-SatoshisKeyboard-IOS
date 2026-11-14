@@ -357,9 +357,9 @@ def main() -> int:
     tf = re.search(r"private func tick\(\)\s*\{", tk)
     tick_govde = tk[tf.end():dengeli(tk, tf.end() - 1, "{", "}")] if tf else ""
     kapi = tick_govde.find("sonrakiIzin")
-    istek = tick_govde.find("getTickers(")
+    istek = tick_govde.find("getPrices(")   # X227: yedek fiyat /market/prices (olcum); eskiden getTickers(
     if kapi < 0 or istek < 0 or kapi > istek:
-        kirmizi.append("S4 TİK KAPISI: `tick()` `getTickers(`den önce `sonrakiIzin` kapısından geçmiyor")
+        kirmizi.append("S4 TİK KAPISI: `tick()` `getPrices(`den önce `sonrakiIzin` kapısından geçmiyor")
     if tick_govde.count("basarisiz(") < 2:
         kirmizi.append(f"S4 TİK GERİ ÇEKİLME: hata + boş yanıt `basarisiz(` çağırmıyor ({tick_govde.count('basarisiz(')} < 2)")
     bf = re.search(r"func basarisiz\([^)]*\)\s*\{", tk)

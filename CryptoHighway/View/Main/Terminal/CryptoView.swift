@@ -92,11 +92,18 @@ struct CryptoView: View {
     /// Fiyat akışının dürüst hâli (SK rozeti): adres yok / KEY → OFFLINE;
     /// fiyat geldi → LIVE; yükleniyor → CONNECTING; yoksa OFFLINE (PAXG
     /// akışı Server'da doğana dek burada durur — sahte fiyat yok).
+    /// X227 (X163): soket bağlı olmak tek başına LIVE değildir — eskiden `lastPrice > 0 && soket bağlı` LIVE diyordu,
+    /// Server akışı durunca CoinGecko yedeği / grafiğin son noktası LIVE görünüyordu. Kural `YedekFiyat.rozet`te
+    /// (swiftc'de sınanır): LIVE yalnız depodaki fiyat coin eşiği içinde; sembol sessiz + akış canlı → LAST TRADE.
     private var beslemeDurumu: SKBeslemeDurumu {
-        guard !keyPiyasasi, APIConfig.adres != nil else { return .cevrimdisi }
-        if marketVM.lastPrice > 0 && realTimeVM.isSocketConnected { return .canli }
-        if marketVM.isLoading { return .baglaniyor }
-        return .cevrimdisi
+        switch YedekFiyat.rozet(adresVar: APIConfig.adres != nil, keyPiyasasi: keyPiyasasi,
+                                lastPrice: marketVM.lastPrice, fiyatTaze: marketVM.fiyatTaze,
+                                yukleniyor: marketVM.isLoading, akisCanli: marketVM.akisCanli) {
+        case .canli: return .canli
+        case .baglaniyor: return .baglaniyor
+        case .sonIslem: return .sonIslem
+        case .cevrimdisi: return .cevrimdisi
+        }
     }
 
     /// The Heater — Pro dünyası açık kitabınla SURGE eder. COARSE bucket (per-tick

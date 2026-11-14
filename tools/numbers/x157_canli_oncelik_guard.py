@@ -9,11 +9,13 @@ WS ≤ 1 sn önceyken depo + Pro 5 sn'de bir $69,104.00'a döndü, sapma $47'ye 
 
   D  DAVRANIŞ (swiftc probe) — `CanliOncelik.yanitYazar`: WS tiki yok → yazar · son tik ≤ 5 sn (terminal eşiği
      `SKTerminalTazelik.tazeMs`, sınır dahil taze) → yazmaz · > 5 sn → yazar.
-  P  DEPO — `PriceStore` WS akışı her sembolde `canliAn[base]` + `canliAn[base+"USDT"]` yazar; `applyBatch` WS tazeyken
-     fiyatı yazmaz (yalnız 24 sa yüzdesi); `manualUpdate` WS tazeyken dönmez; `PriceTickService` yalnız `applyBatch`.
-  M  PRO — `MarketViewModel`: grafiğin son noktası `lastPrice`'ı yalnız `lastPrice == 0` iken yazar (yedek kipte iki
-     kaynak arasında 20 sn'lik sıçrama: $69,077 ↔ $68,989); 24 sa ticker fiyatı yalnız `yanitYazar` iken; başka
-     `lastPrice =` yok (WS + depo akışları hariç).
+  P  DEPO — `PriceStore` WS akışı her sembolde `canliAn[base]` + `canliAn[base+"USDT"]` yazar; yedek yazıcı
+     `applyYedek` (X227: Server `/market/prices.olcum`) WS tazeyken yazmaz — kapısı `YedekFiyat.yazar(o, sonCanliAn:
+     canliAn[sym]…)`, yani `CanliOncelik.yanitYazar`; `manualUpdate` WS tazeyken döner; `PriceTickService` depoya
+     yalnız `applyYedek` (fiyat) + `applyYuzdeler` (24 sa yüzdesi) ile yazar.
+  M  PRO — `MarketViewModel`: grafiğin son noktası `lastPrice`'ı yalnız `lastPrice == 0` iken yazar (yedekte iki
+     kaynak arasında 20 sn'lik sıçrama: $69,077 ↔ $68,989); X227: 24 sa ticker (CoinGecko) fiyatı `lastPrice`'a hiç
+     yazılmaz; başka `lastPrice =` yok (WS + depo akışları hariç).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x157_canli_oncelik_guard.py
@@ -115,28 +117,28 @@ def depo(yasa: dict[str, list[str]], t: str, yoklama: str) -> None:
     t = yorumsuz(t)
     if not re.search(r"self\.canliAn\[base\]\s*=\s*simdi\s*\n\s*self\.canliAn\[base \+ \"USDT\"\]\s*=\s*simdi", t):
         yasa["P"].append("WS akışı `canliAn[base]` + `canliAn[base+\"USDT\"]` yazmıyor")
-    b = govde(t, "func applyBatch(")
-    if b is None or not re.search(r"if\s+!yanitYazar\(g\.symbol\)[^{]*\{\s*next\[g\.symbol\]\?\.changePercent\s*=\s*g\.pct\s*continue\s*\}\s*putInto",
+    b = govde(t, "func applyYedek(")
+    if b is None or not re.search(r"guard\s+YedekFiyat\.yazar\(o,\s*sonCanliAn:\s*canliAn\[sym\][^)]*\)\s*else\s*\{\s*continue\s*\}\s*putInto",
                                   b):
-        yasa["P"].append("`applyBatch`: WS tazeyken yoklama fiyatı yine yazılıyor")
+        yasa["P"].append("`applyYedek`: yedek fiyat WS tazeyken (ya da kapısız) yazılıyor")
     m = govde(t, "func manualUpdate(")
     if m is None or not re.search(r"^\s*\{\s*guard\s+yanitYazar\(symbol\)\s+else\s*\{\s*return\s*\}", m):
         yasa["P"].append("`manualUpdate`: WS tazeyken 24 sa ticker fiyatı yazılıyor")
     y = yorumsuz(yoklama)
-    if "store.applyBatch(" not in y or re.search(r"\.(updatePrice|manualUpdate)\(", y):
-        yasa["P"].append("`PriceTickService` depoya `applyBatch` dışında yazıyor (tazelik kapısını atlar)")
+    if "PriceStore.shared.applyYedek(" not in y or re.search(r"\.(updatePrice|manualUpdate|applyBatch|updateWithTickers)\(", y):
+        yasa["P"].append("`PriceTickService` depoya `applyYedek`/`applyYuzdeler` dışında yazıyor (tazelik kapısını atlar)")
 
 
 def pro(yasa: dict[str, list[str]], t: str) -> None:
     t = yorumsuz(t)
     if not re.search(r"if\s+let\s+lastCandle\s*=\s*self\.candles\.last,\s*self\.lastPrice\s*==\s*0\s*\{\s*self\.lastPrice\s*=\s*lastCandle\.close", t):
         yasa["M"].append("`start`: grafiğin son noktası `lastPrice`'ı yalnız fiyat yokken yazmıyor")
-    if not re.search(r"if\s+PriceStore\.shared\.yanitYazar\(symbol\)\s*\{\s*self\.lastPrice\s*=\s*ticker\.currentPrice\s*\}", t):
-        yasa["M"].append("`loadTickerStats`: 24 sa ticker fiyatı WS tazeyken `lastPrice`'ı eziyor")
+    if "ticker.currentPrice" in (govde(t, "private func loadTickerStats(") or "ticker.currentPrice"):
+        yasa["M"].append("`loadTickerStats`: 24 sa ticker (CoinGecko) fiyatı `lastPrice`'a yazılıyor (X227: hiç yazılmaz)")
     atamalar = re.findall(r"self\.lastPrice\s*=(?!=)\s*([^\n]+)", t)
-    beklenen = sorted(["price", "price", "lastCandle.close", "ticker.currentPrice }"])
+    beklenen = sorted(["price", "price", "lastCandle.close"])
     if sorted(a.strip() for a in atamalar) != beklenen:
-        yasa["M"].append(f"`lastPrice` atamaları beklenen dört değil: {atamalar}")
+        yasa["M"].append(f"`lastPrice` atamaları beklenen üç değil: {atamalar}")
 
 
 def main() -> int:
@@ -156,7 +158,7 @@ def main() -> int:
                 print(f"   · {k} · {h}")
         return 1
     print(f"✅ x157_canli_oncelik: D swiftc {len(YAZAR)} vaka (eşik terminalin 5 sn'si) · P depo WS tazeyken yoklama/ticker "
-          "fiyatı yazmaz · M Pro lastPrice: grafik noktası yalnız ilk boyama, ticker yalnız WS bayatken")
+          "fiyatı yazmaz · M Pro lastPrice: grafik noktası yalnız ilk boyama, 24 sa ticker (CoinGecko) fiyatı lastPrice'a hiç (X227)")
     return 0
 
 

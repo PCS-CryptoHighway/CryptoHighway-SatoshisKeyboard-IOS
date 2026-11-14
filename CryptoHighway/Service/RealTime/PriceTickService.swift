@@ -108,16 +108,23 @@ final class PriceTickService {
         pollCancellable = nil
         fetchCancellable?.cancel()
         fetchCancellable = nil
+        yuzdeCancellable?.cancel()
+        yuzdeCancellable = nil
         inFlight = false
     }
 
-    // MARK: - Tick — /market/tickers fetch + PriceStore push
+    // MARK: - Tick — /market/prices.olcum fetch + PriceStore push (X227 · X163-S2)
     //
-    // 2026-05-02 — `/market/prices` defined ama hiçbir code path tarafından
-    // kullanılmıyor (proven endpoint olmayabilir). `/market/tickers`
-    // MarketViewModel.fetchAllTickers tarafından zaten çalıştırılıyor → güvenli
-    // path. Trade-off: payload daha ağır (24h high/low/volume içerir) ama
-    // saliesine 500ms polling için makul (10-15 coin × ~10 field).
+    // Yedek fiyat Server `/market/prices.olcum`: Binance tiki, coin başına an (`asOf`) + eşik (`tazeMs`).
+    // Eskiden `/market/tickers` (CoinGecko, sunucuda 30 sn önbellek, zaman damgasız) idi; X163 ölçümünde sakin
+    // piyasada BTC ortalama $69 geride. Tik yok / eşikten eski coin `olcum`da yoktur → yazılmaz (OFFLINE dürüst).
+    // 24 sa yüzdesi CoinGecko'dan kalır ama seyrek (`yuzdeKadansi` tikte bir, sunucu önbelleğiyle aynı 30 sn)
+    // ve YALNIZ yüzde yazar (`applyYuzdeler`) — CoinGecko fiyatı depoya girmez.
+
+    /// Her `yuzdeKadansi` başarılı tikte bir 24 sa yüzdesi okunur (5 sn × 6 = 30 sn = sunucu `market:tickers` TTL'i).
+    private let yuzdeKadansi = 6
+    private var tikSayaci = 0
+    private var yuzdeCancellable: AnyCancellable?
 
     private func tick() {
         guard !inFlight else { return }  // önceki istek bitmediyse atla
@@ -127,56 +134,58 @@ final class PriceTickService {
         fetchCancellable = FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                MarketService.shared.getTickers(bearerToken: token)
+                MarketService.shared.getPrices(bearerToken: token)
                     .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.inFlight = false
-                // Sessiz fallback — bir sonraki izinli tick yine dener.
+                // Sessiz yedek — bir sonraki izinli tick yine dener.
                 if case .failure(let hata) = completion {
                     var sinirli = false
                     if let api = hata as? APIError, case .server(let status, _) = api { sinirli = status == 429 }
                     self?.basarisiz(sinirli: sinirli)
                 }
             } receiveValue: { [weak self] response in
-                let store = PriceStore.shared
-                guard !response.data.isEmpty else {
-                    self?.basarisiz(sinirli: false)
+                guard let self else { return }
+                // `olcum` boş/yok: Server'da taze tik yok (akış durdu) ya da eski Server → yazılacak gerçek fiyat yok.
+                guard let olcum = response.olcum, !olcum.isEmpty else {
+                    self.basarisiz(sinirli: false)
                     return
                 }
-                self?.ardisikBasarisiz = 0
-                self?.sonrakiIzin = .distantPast
-                // Tek yayınla uygulanacak yığın — döngü boyunca birikir.
-                var yigin: [(symbol: String, price: Double, pct: Double)] = []
-                yigin.reserveCapacity(response.data.count * 2)
+                self.ardisikBasarisiz = 0
+                self.sonrakiIzin = .distantPast
+                PriceStore.shared.applyYedek(olcum)
+                if self.tikSayaci % self.yuzdeKadansi == 0 { self.yuzdeTazele() }
+                self.tikSayaci &+= 1
+            }
+    }
+
+    /// 24 sa yüzdesi — CoinGecko `/market/tickers` (sunucuda 30 sn önbellek). Yalnız `changePercent` yazar.
+    private func yuzdeTazele() {
+        guard yuzdeCancellable == nil else { return }
+        yuzdeCancellable = FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                MarketService.shared.getTickers(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.yuzdeCancellable = nil
+            } receiveValue: { response in
+                var yigin: [(symbol: String, pct: Double)] = []
                 for ticker in response.data {
-                    let price = ticker.currentPrice
-                    guard price > 0 else { continue }
-                    // Backend "BTC" formatında symbol döner (MarketViewModel
-                    // line 190'da +USDT eklenip Ticker24h'a koyuyor). Hem
-                    // "BTC" hem "BTCUSDT" form PriceStore'a yazılır; tüm
-                    // observer'lar (PositionsVM "BTC", MarketVM "BTC",
-                    // legacy USDT-formatted leaf'ler) match eder.
-                    let upper = ticker.symbol.buyukHarf(.kod)
-                    let base = upper
+                    guard let pct = ticker.priceChangePercentage24h else { continue }
+                    let base = ticker.symbol.buyukHarf(.kod)
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")
                         .replacingOccurrences(of: "P1X", with: "")
                     guard !base.isEmpty else { continue }
-                    let pct = ticker.priceChangePercentage24h ?? 0
-                    // 🔴 BATCH (2026-08-24) — eskiden burada iki `updatePrice`
-                    // çağrısı vardı ve her biri AYRI bir `objectWillChange`
-                    // yayınıydı. 10-15 coin ⇒ tek tick'te **20-30 yayın**,
-                    // her biri tam sözlük kopyasıyla, hepsi TEK SENKRON
-                    // BLOKTA. Ve her yayın `PositionsViewModel`in sink'ini
-                    // tetikleyip O(N) sözlük yeniden kurduruyordu ⇒ tick
-                    // başına **O(N²)**. Artık biriktirilip TEK yayınla
-                    // uygulanıyor (`PriceStore.applyBatch`).
-                    yigin.append((base, price, pct))
-                    yigin.append((base + "USDT", price, pct))
+                    yigin.append((base, pct))
+                    yigin.append((base + "USDT", pct))
                 }
-                store.applyBatch(yigin)
+                PriceStore.shared.applyYuzdeler(yigin)
             }
     }
 
