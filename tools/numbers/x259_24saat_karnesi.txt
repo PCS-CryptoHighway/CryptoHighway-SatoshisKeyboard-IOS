@@ -1,0 +1,17 @@
+M0 temiz kopya exit=0  ✅ x259_24saat: D 10 vaka swiftc'de koştu (düşük = min, yüksek = max, canlı yok → aynen) · R CoinValue yalnız `
+✅ M1 düşük canlıya çekilmez → exit=1 (D)    D  vaka 8: çıkan [70000, 65000] · beklenen [65000.0, 65000.0]
+✅ M2 yüksek canlıya çekilmez → exit=1 (D)    D  vaka 8: çıkan [65000, 60000] · beklenen [65000.0, 65000.0]
+✅ M3 canlı yokken uçlar sıfırlanır (uydurma «—») → exit=1 (D)    D  vaka 5: çıkan [0, 0] · beklenen [66482.0, 69507.0]
+✅ M4 veri yokken düşük canlı olur (uydurma) → exit=1 (D)    D  vaka 7: çıkan [70010.5, 70010.5] · beklenen [0.0, 70010.5]
+✅ M5 NaN canlı geçer → exit=1 (D) libc++abi: terminating due to uncaught exception of type NSException
+✅ M6 min/max yer değiştirir → exit=1 (D)    D  vaka 8: çıkan [70000, 65000] · beklenen [65000.0, 65000.0]
+✅ M7 CoinValue ham yüksek yazar → exit=1 (R)    R  CoinValue `formatPrice(aralik24.yuksek)` 0 kez (1 olmalı)
+✅ M8 CoinValue ham düşük yazar → exit=1 (R)    R  CoinValue `formatPrice(aralik24.dusuk)` 0 kez (1 olmalı)
+✅ M9 kurulum canlı yerine değişimi alır → exit=1 (R)    R  CoinValue kurulum argümanları: `dusuk: low24, yuksek: high24, canli: change` (dusuk: low24, yu
+✅ M10 ikinci kurulum (iki yazar) → exit=1 (R)    R  CoinValue `SK24SaatAraligi.goster(` 2 kez (1 olmalı)
+✅ M11 başka dosyada «24h Low» etiketi doğar → exit=1 (R)    R  «24h High/Low» etiketi başka dosyada: ['NewComponents/Crypto/CoinIconView.swift'] (kural oraya
+✅ M12 day24Low başka alandan → exit=1 (K)    K  MarketViewModel `day24Low = 0 * ticker.low24h ?? 0` — yalnız `ticker.low24h ?? 0` olmalı
+✅ M13 saf blok UIKit alır → exit=1 (K)    K  saf blok import: ['Foundation', 'UIKit'] (yalnız Foundation)
+✅ M14 ticker ucu değişir → exit=1 (K)    K  MarketService `getTickers` ucu `/market/tickers` değil
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x259_24saat: D 10 vaka swiftc'de koştu (düşük = min, yüksek = max, canlı yok → aynen) · R CoinValu
+TOPLAM 15/15

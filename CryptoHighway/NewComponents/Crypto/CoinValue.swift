@@ -28,6 +28,8 @@ struct CoinValue: View {
     /// "VIRTUAL $" oldu).
     var besleme: SKBeslemeDurumu? = nil
 
+    /// X259 — gösterilen 24 saat aralığı: CoinGecko uçları canlı tikle birleşik (min/max), uydurma yok.
+    private var aralik24: SK24SaatAraligi.Goruntu { SK24SaatAraligi.goster(dusuk: low24, yuksek: high24, canli: price) }
     private var isPositive: Bool { change >= 0 }
     private var changeColor: Color { isPositive ? Color.rdlKazancCH : Color.rdlZararCH }
 
@@ -153,10 +155,11 @@ struct CoinValue: View {
                         Text(formatVol(vol24))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
-                        Text(formatPrice(high24))
+                        // X259: 24 saatlik uçlar canlı fiyatı dışarıda bırakamaz (`SK24SaatAraligi`).
+                        Text(formatPrice(aralik24.yuksek))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
-                        Text(formatPrice(low24))
+                        Text(formatPrice(aralik24.dusuk))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
                     }
