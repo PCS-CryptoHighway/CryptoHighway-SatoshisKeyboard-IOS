@@ -71,6 +71,11 @@ struct TradingChart: UIViewRepresentable {
     /// (prototip / web LWC varsayılanı ~55 mum, RN `from n-60, to n+4`); sonra kullanıcının kaydırması korunur (yeni mum
     /// gelince zıplamaz). Yalnız SK Terminal verir (`SKFiyatGrafigi` `.mum`).
     var sonMumGorunumu: Int? = nil
+    /// X249 (S9b, TF 2017 elle deneme 11 · 36): sembol sessizken (LAST TRADE, X135) başlıktaki fiyat SOLUK, grafikteki
+    /// son değer etiketi ise canlı gibi parlak kalıyordu — aynı rol, iki renk. Hex verilince LWC'nin kendi etiketi ve
+    /// kesik çizgisi gizlenir, aynı yerde (son yazılan mumun kapanışı) bu renkte etiketli kesik çizgi durur; mumlar SOLMAZ
+    /// (X135: LAST TRADE'de grafik solmaz). `nil` = bugünkü davranış (LWC etiketi). Yalnız DEĞİŞİNCE köprüye yazılır.
+    var sonDegerSolukHex: String? = nil
 
     enum SeriTuru: Equatable {
         case alan
@@ -124,10 +129,15 @@ struct TradingChart: UIViewRepresentable {
             verticalLines: LCGridLineOptions(color: "#1E2030"),
             horizontalLines: LCGridLineOptions(color: "#1E2030")
         )
+        // X248 (S6, TF 2017 elle deneme 04): en üstteki eksen sayısı üst kenarda yarım kesikti («1.918,00»). LWC 4.0'ın
+        // kendi kuralı: `entireTextOnly` açıkken sayının yarı yüksekliği panele sığmıyorsa o sayı hiç çizilmez (gömülü
+        // `lightweight-charts.js` fiyat ekseni `aa()`: `entireTextOnly ? yükseklik/2 : 0` sınırının dışı atlanır). Son değer
+        // etiketi ve fiyat çizgisi etiketleri bu kurala girmez (yalnız eksen sayıları). Bütün `TradingChart`lar: aynı rol.
         options.rightPriceScale = LCPriceScaleOpts(
             autoScale: true,
             mode: .logarithmic,
-            borderVisible: false
+            borderVisible: false,
+            entireTextOnly: true
         )
         // sk-grafik-eksen (kabul 59799879, 10-08): zaman ekseninin UÇ etiketleri
         // kesikti — TR/EN "35:59" (05:35:59'un sağı) ve "05:5" (fiyat ekseninin
@@ -178,6 +188,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.cizimHatasi = cizimHatasi
         context.coordinator.seriTuru = seriTuru
         context.coordinator.sonMumGorunumu = sonMumGorunumu
+        context.coordinator.sonDegerSoluk = sonDegerSolukHex
         context.coordinator.hacim = hacim
         context.coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = context.coordinator
@@ -200,8 +211,11 @@ struct TradingChart: UIViewRepresentable {
             coordinator.hacim = hacim
             // 544-d1: çizgiler yüklemede basılsın (önce yalnız sonraki bir güncellemede basılıyordu).
             coordinator.bekleyenCizgiler = fiyatCizgileri
+            coordinator.sonDegerSoluk = sonDegerSolukHex
             return
         }
+        // X249 (S9b): yalnız hâl değişince (LAST TRADE ↔ LIVE); fark yoksa köprüye yazılmaz.
+        if sonDegerSolukHex != coordinator.sonDegerSoluk { coordinator.sonDegeriUygula(sonDegerSolukHex) }
 
         // Blok 544: mum renkleri (OFFLINE solukluğu) ve hacim ortalaması yalnız
         // DEĞİŞİNCE köprüye yazılır; `.alan` yolunda ikisi de hiç girmez.
@@ -254,6 +268,10 @@ struct TradingChart: UIViewRepresentable {
                     coordinator.setData(candles: [])
                     coordinator.lastCount = 0
                     coordinator.lastCandle = nil
+                    // X248 (S2, TF 2017 elle deneme 03 · 10): LWC boş `setData`da fiyat ölçeğini SIFIRLAMAZ (05-07 notu) —
+                    // mumlar silinse de eksen yeni seri gelene dek ESKİ coinin sayılarını gösteriyordu (ETH yüklenirken
+                    // 67.500,00…). Eksen sayıları da boşalır; ilk dolu `setData` biçimleyiciyi yeniden yazar.
+                    coordinator.eksenBosalt()
                 }
                 coordinator.fiyatCizgileriniUygula(fiyatCizgileri)
                 return
@@ -331,6 +349,13 @@ struct TradingChart: UIViewRepresentable {
         /// 544-d: seriye EN SON yazılan mum (`setData`in sonu · `updateLast`). Yalnız
         /// bu iki yazım yolu günceller — grafikte duranın aynısı, eskisi değil.
         var yaziliSonMum: Candle?
+        /// X248 (S2): eksen sayıları boş biçimleyicide (seri boş, yeni anahtarın verisi bekleniyor).
+        var eksenBos = false
+        /// X249 (S9b): istenen soluk son değer rengi (`TradingChart.sonDegerSolukHex`) · köprüye yazılan · çizgi.
+        var sonDegerSoluk: String?
+        private var uygulananSonDeger: String?
+        private var sonDegerCizgisi: PriceLine?
+        private var sonDegerYazili: (fiyat: Double, hex: String)?
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -363,12 +388,17 @@ struct TradingChart: UIViewRepresentable {
             }
             if hacim != nil { hacimSeridiniKur(lightweightCharts) }
             lastTint = pendingTint
+            // X248 (S1): zaman ekseni etiketi ya TAM görünür ya HİÇ çizilmez. Yüklemede BİR KEZ (kurulum seçeneğine giremez —
+            // yukarıdaki ⚠ WKErrorDomain 5); tik yolunda köprü çağrısı yok.
+            lightweightCharts.applyOptions(options: LCChartOptions(timeScale: LCTimeScaleOpts(
+                tickMarkFormatter: .javaScript(SKEksenJS.tamEtiket))))
             // K6: fiyat biçimleyicisi burada (kurulumda değil — yukarıdaki ⚠).
             eksenUygula(hane: bekleyenHane, dil: dil)
 
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
             lastCandle = pendingCandles.last
+            sonDegeriUygula(sonDegerSoluk)
             fiyatCizgileriniUygula(bekleyenCizgiler)
         }
 
@@ -480,6 +510,63 @@ struct TradingChart: UIViewRepresentable {
             chartRef.applyOptions(options: LCChartOptions(localization: SKEksenJS.yerellestirme(hane: hane, dil: dil, gizle: eksenGizle)))
             eksen = (hane, dil)
             cizilenGizle = eksenGizle
+            eksenBos = false
+        }
+
+        /// X248 (S2): yeni anahtarın verisi yokken eksen sayıları boş yazılır (tek köprü çağrısı, yalnız coin değişince).
+        /// `eksen` unutulur → ilk dolu `setData` (`eksenUygula`) yeni coinin hanesiyle biçimleyiciyi geri yazar; o ana dek
+        /// dil değişimi ve X102 gizleme yazımı da biçimleyiciye dokunmaz (`if let e = eksen`).
+        func eksenBosalt() {
+            guard let chartRef, !eksenBos else { return }
+            #if DEBUG
+            SKEksenKopruOlcumu.yazim += 1
+            #endif
+            chartRef.applyOptions(options: LCChartOptions(localization: LocalizationOptions(
+                locale: SKEksenJS.yerel(dil), priceFormatter: .javaScript(SKEksenJS.bosBicimleyici))))
+            eksen = nil
+            eksenBos = true
+        }
+
+        /// X249 (S9b): soluk son değer hâline geç / çık. Hâl değişince LWC'nin etiketi + kesik çizgisi kapanır ya da açılır
+        /// (seri seçeneği, tek çağrı); etiketli çizgi `sonDegerCizgisiniTasi`de.
+        func sonDegeriUygula(_ hex: String?) {
+            sonDegerSoluk = hex
+            guard isLoaded, anaSeri != nil else { return }
+            if hex != uygulananSonDeger {
+                lwcSonDegeriGoster(hex == nil)
+                uygulananSonDeger = hex
+            }
+            sonDegerCizgisiniTasi()
+        }
+
+        private func lwcSonDegeriGoster(_ goster: Bool) {
+            if let series {
+                var o = AreaSeriesOptions(); o.lastValueVisible = goster; o.priceLineVisible = goster
+                series.applyOptions(options: o)
+            } else if let mumSerisi {
+                var o = CandlestickSeriesOptions(); o.lastValueVisible = goster; o.priceLineVisible = goster
+                mumSerisi.applyOptions(options: o)
+            } else if let cizgiSerisi {
+                var o = LineSeriesOptions(); o.lastValueVisible = goster; o.priceLineVisible = goster
+                cizgiSerisi.applyOptions(options: o)
+            }
+        }
+
+        /// Soluk etiketli çizgi son YAZILAN mumun kapanışında (grafikte duranın aynısı). Yalnız fiyat ya da renk değişince
+        /// köprüye yazılır; LIVE hâlde (`uygulananSonDeger == nil`) hiçbir şey yapmaz — tik yolunda ek köprü çağrısı yok.
+        func sonDegerCizgisiniTasi() {
+            guard let seri = anaSeri else { return }
+            guard let hex = uygulananSonDeger, let f = yaziliSonMum?.close else {
+                if let c = sonDegerCizgisi { seri.removePriceLine(line: c) }
+                sonDegerCizgisi = nil
+                sonDegerYazili = nil
+                return
+            }
+            if let y = sonDegerYazili, y.fiyat == f, y.hex == hex { return }
+            let o = PriceLineOptions(id: "x249.sonDeger", price: f, color: ChartColor(rawValue: hex), lineWidth: .one,
+                                     lineStyle: .dashed, lineVisible: true, axisLabelVisible: true, title: "")
+            if let c = sonDegerCizgisi { c.applyOptions(options: o) } else { sonDegerCizgisi = seri.createPriceLine(options: o) }
+            sonDegerYazili = (f, hex)
         }
 
         /// X102: etiketli fiyat çizgilerinin fiyatları + etiket yüksekliğinin fiyat oranı (ilk çizginin ölçekteki konumundan,
@@ -520,6 +607,7 @@ struct TradingChart: UIViewRepresentable {
                 LineData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
             yaziliSonMum = candles.last
+            if uygulananSonDeger != nil || sonDegerCizgisi != nil { sonDegerCizgisiniTasi() }
             if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
             // sadece "ALL"da fitContent yapılıyordu. Her setData çağrısında
@@ -554,6 +642,8 @@ struct TradingChart: UIViewRepresentable {
             mumSerisi?.update(bar: Self.mumVerisi(candle))
             cizgiSerisi?.update(bar: LineData(time: .utc(timestamp: candle.openTime + tzOffset), value: candle.close))
             yaziliSonMum = candle
+            // X249: yalnız soluk hâldeyken (LIVE'da köprü çağrısı yok).
+            if uygulananSonDeger != nil { sonDegerCizgisiniTasi() }
             // X208: canlı fiyat merkezi yalnız gizlenen yuvarlak sayı kümesi değişince (ya da yeni fiyat yuvarlakken)
             // yeniden ölçülüp yazılır — her tikte köprü yok.
             if eksenGizle.oran > 0,
@@ -780,6 +870,23 @@ extension SKEksenJS {
     static func yerellestirme(hane: Int, dil: SKParaDili, gizle: Gizle = .bos) -> LocalizationOptions {
         LocalizationOptions(locale: yerel(dil), priceFormatter: .javaScript(bicimleyici(hane: hane, dil: dil, gizle: gizle)))
     }
+
+    /// X248 (S1, TF 2017 elle deneme 01 · 04 · 07): zaman ekseninde en soldaki etiket kenarda kesiliyordu («13:00» →
+    /// «3:00»). Kök: LWC 4.0 uç etiketi ölçüp içeri kaydırır ama YALNIZ ilk / son VERİ mumunun yakınında (`marks()`:
+    /// `uu = fixLeftEdge && tik ≤ ilk_indeks + n || fixRightEdge && tik ≥ son_indeks − n`; `J_()` = 0). X231 görünümü
+    /// (`setVisibleLogicalRange(count − 60 …)`) ve her kaydırma ilk mumu ekranın dışına alır → kenardaki etiket ortalanıp
+    /// tuval kenarında kırpılır. Paketin bu davranışı kapatan seçeneği yok, biçimleyici zaman damgasıyla önbelleklenir
+    /// (konuma göre karar veremez). Çözüm çizim anında: ORTALI metin (LWC'de yalnız zaman ekseni etiketleri; filigran
+    /// kullanılmıyor) tuvale 1 pt payla TAM sığmıyorsa hiç çizilmez; LWC'nin içeri kaydırdığı uç etiket sığar, çizilir.
+    /// Sayfa başına bir kez kurulur (bayrak), biçimleyici `null` döner = LWC'nin kendi zaman biçimi (yerel aynen).
+    /// Çağrı başına ek iş: bir `measureText` (yalnız ortalı metinde); zamanlayıcı yok, köprü çağrısı yok.
+    static let tamEtiket = "(function(){var C=CanvasRenderingContext2D.prototype;if(!C.skTamEtiket){var y=C.fillText;"
+        + "C.fillText=function(s,x){if(this.textAlign==='center'){var T=this.getTransform(),k=T.a||1,"
+        + "w=this.measureText(s).width,l=x-w/2+T.e/k,r=x+w/2+T.e/k;if(l<-1||r>this.canvas.width/k+1)return;}"
+        + "return y.apply(this,arguments);};C.skTamEtiket=1;}return function(){return null;};})()"
+
+    /// X248 (S2): seri boşken eksen sayısı yok (eski coinin ölçeği ekranda kalmaz).
+    static let bosBicimleyici = "(function(){return function(){return '';};})()"
 
     static func fiyatBicimi(hane: Int) -> PriceFormat {
         .builtIn(BuiltInPriceFormat(type: .price, precision: Double(hane), minMove: enKucukAdim(hane: hane)))

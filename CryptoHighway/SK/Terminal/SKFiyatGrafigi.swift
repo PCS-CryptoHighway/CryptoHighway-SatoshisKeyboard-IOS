@@ -126,13 +126,15 @@ struct SKFiyatGrafigi: View {
     @State private var cizimYok = false
     /// Besleme OFFLINE mı — katman yaprağı yalnız GEÇİŞTE yazar (KARAR 97 soluk).
     @State private var cevrimdisi = false
+    /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince.
+    @State private var sonIslem = false
 
     var body: some View {
         grafik
             .frame(height: normalize(240))
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
-                                        cevrimdisi: $cevrimdisi)
+                                        cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
             }
             .onAppear {
                 gorunur = true
@@ -190,7 +192,8 @@ struct SKFiyatGrafigi: View {
                          cevirici: cevirici,
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
                          seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan,
-                         sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil)
+                         sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil,
+                         sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
         }
@@ -402,6 +405,8 @@ struct SKGrafikCanlilikKatmani: View {
     let cizimYok: Bool
     /// Grafiğin soluk hâli: yalnız değiştiğinde yazılır (saniyelik okuma burada kalır).
     @Binding var cevrimdisi: Bool
+    /// X249 (S9b): sembol sessiz (LAST TRADE) — son değer etiketi başlıktaki fiyatla aynı rolde soluk; yalnız değişince.
+    var sonIslem: Binding<Bool>? = nil
 
     /// Son görülen veri bu kadar görünür kalır (OFFLINE emsali `SKUyanisRoot` 0.6).
     static let solukGorunurluk = 0.6
@@ -412,12 +417,12 @@ struct SKGrafikCanlilikKatmani: View {
     }
 
     var body: some View {
-        SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, _, _ in
+        SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, tik, yasMs in
             ZStack(alignment: .topLeading) {
                 if durum == .cevrimdisi, mumVar, not != .hesapGerekli {
                     Color.rdlZemin.opacity(1 - Self.solukGorunurluk)
                 }
-                if let satir = satir(durum) {
+                if let satir = satir(durum, tik: tik, yasMs: yasMs) {
                     // Sol üst: mum varken alt köşedeki satır zaman ekseni etiketinin
                     // üstüne biniyordu (ölçüldü 10-02 kare); fiyat ölçeği sağda, sol
                     // üst boş. Zemin kapsülü çizginin üstünde okunur kalsın diye
@@ -433,22 +438,38 @@ struct SKGrafikCanlilikKatmani: View {
             .onChange(of: durum == .cevrimdisi, initial: true) { _, v in
                 if cevrimdisi != v { cevrimdisi = v }
             }
+            .onChange(of: durum == .sonIslem, initial: true) { _, v in
+                if let sonIslem, sonIslem.wrappedValue != v { sonIslem.wrappedValue = v }
+            }
         }
     }
 
-    private func satir(_ durum: SKBeslemeDurumu) -> String? {
+    /// X249 (S8, TF 2017 elle deneme 11 · 12 · 36): başlık «$0,25800 · son görülen 22 sn» derken bu satır «son görülen
+    /// $0,25790 · 1 dk önce» diyordu — başlık deponun tikini (`SKTerminalBeslemeOkuyucu`: fiyat + `yasMs`), satır grafiğin
+    /// kendi son noktasını (`SKGrafikSonNokta`) okuyordu. Tek kaynak: başlığın sırası aynen (KARAR 97) — tik varsa onun
+    /// fiyatı ve yaşı (başlıkla aynı saniye sayısı), yoksa grafiğin son gerçek noktası (başlık da o zaman onu okur).
+    private func satir(_ durum: SKBeslemeDurumu, tik: TickerData?, yasMs: Int?) -> String? {
         if not == .hesapGerekli { return AppLocale.t(SKTerminalHatasi.hesapGerekli.metinAnahtari) }
+        let dil = AppLocale.paraDili
         if durum == .cevrimdisi {
             // KARAR 97: eski mum yaşı söylenmeden durmaz — fiyat + yaş.
+            if mumVar, let tik, let yasMs {
+                return AppLocale.t("sk.terminal.grafik.sonGorulen", SKSanalDolar.fiyat(tik.price, dil: dil),
+                                   SKGecenSure.kisa(Double(yasMs) / 1000, dil: dil))
+            }
             if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.cevrimdisiSatiri(n) }
             return AppLocale.t("sk.terminal.grafik.canliYok", value: "OFFLINE · no live data")
         }
-        if durum == .sonIslem {
+        if durum == .sonIslem, mumVar {
             // X135: bağlantı canlı, bu sembolde işlem yok — OFFLINE sözü yok, grafik
             // solmaz; son işlemin fiyatı + yaşı (rozet "LAST TRADE" der).
-            if mumVar, let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }
+            if let tik, let yasMs {
+                return AppLocale.t("sk.terminal.sonGorulen", SKSanalDolar.fiyat(tik.price, dil: dil), yasMs / 1000)
+            }
+            if let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }
             return nil
         }
+        // X248 (S2): sessiz sembolde mum yokken de yükleme notu / «Grafik yükleniyor…» (ETH ile JUP aynı davranır).
         if cizimYok { return AppLocale.t("sk.terminal.grafik.cizimYok", value: "CHART OFFLINE · live price above") }
         if !mumVar {
             if let not { return AppLocale.t(not.metinAnahtari) }

@@ -124,6 +124,8 @@ struct SKTrainGrafigi: View {
     @State private var grafikHazir = false
     @State private var cizimYok = false
     @State private var cevrimdisi = false
+    /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince; son değer etiketi soluk.
+    @State private var sonIslem = false
     /// Bant katmanı için kendi çeviricisi (çağıran vermediyse).
     @State private var kendiCevirici = SKGrafikCevirici()
     /// Bant kimliği → grafikteki dikey konum (üst y, yükseklik).
@@ -168,7 +170,7 @@ struct SKTrainGrafigi: View {
             }
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !gorunenMumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
-                                        cevrimdisi: $cevrimdisi)
+                                        cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
             }
             .onAppear {
                 gorunur = true
@@ -230,7 +232,8 @@ struct SKTrainGrafigi: View {
                             yuksekHex: renk.yukselen, dusukHex: SKTemaHex.soluk, ortalama: ortalamaHacim,
                             ortalamaHex: cevrimdisi ? renk.yukselen : SKTemaHex.amber,
                             ortalamaBaslik: AppLocale.t("sk.train.etiket.ortalama", value: "AVG")) : nil,
-                         olcekDegisti: bantlar.isEmpty && noktalar.isEmpty && isaretler.isEmpty ? nil : { Task { await bantlariOlc() } })
+                         olcekDegisti: bantlar.isEmpty && noktalar.isEmpty && isaretler.isEmpty ? nil : { Task { await bantlariOlc() } },
+                         sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
         }

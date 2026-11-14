@@ -79,19 +79,32 @@ struct SKPazarKarti: View {
                             .rdlYazi(.kartBasligi)
                             .foregroundStyle(secili ? Color.rdlVurgu : Color.rdlMetin)
                             .skTekSatir()
-                        Text(sonGorulen ? AppLocale.t("sk.terminal.sonGorulenKisa", (yasMs ?? 0) / 1000)
-                                        : ad)
+                        // X249 (S10, TF 2017 elle deneme 10 · 11 · 12): ad tazelik yazısına geçince kayboluyor, çip
+                        // genişleyip şeridi kaydırıyor, sağ kenarda kesik kalıyordu. Ad her hâlde yerinde.
+                        Text(ad)
                             .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)   // etiket rolü soluk (sk_etiket_rengi E1); OFFLINE rengini rozet taşır
-                            .monospacedDigit()
                             .skTekSatir()
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—")
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(d == .canli ? Color.rdlVeri : Color.rdlSoluk)
-                        .skTekSatir()
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(verbatim: d == .canli || sonGorulen ? SKSanalDolar.fiyat(tik?.price ?? .nan, dil: AppLocale.paraDili) : "—")
+                            .rdlYazi(.satirMetni)
+                            .monospacedDigit()
+                            .foregroundStyle(d == .canli ? Color.rdlVeri : Color.rdlSoluk)
+                            .skTekSatir()
+                        if sonGorulen {
+                            // Yaş (başlıkla aynı tik, aynı saniye) soluk fiyatın altında; sıfır genişlikli çerçeve:
+                            // metin sola taşar ama çipin genişliğine GİRMEZ (yerleşim sıçraması yok).
+                            Text(verbatim: SKGecenSure.kisa(Double(yasMs ?? 0) / 1000, dil: AppLocale.paraDili))
+                                .rdlYazi(.etiket)
+                                .foregroundStyle(Color.rdlSoluk)
+                                .monospacedDigit()
+                                .fixedSize()
+                                .frame(width: 0, alignment: .trailing)
+                                .accessibilityLabel(Text(AppLocale.t("sk.terminal.sonGorulenKisa", (yasMs ?? 0) / 1000)))
+                        }
+                    }
                 }
                 .padding(.horizontal, normalize(8))
                 .frame(minWidth: normalize(124), minHeight: 44)
