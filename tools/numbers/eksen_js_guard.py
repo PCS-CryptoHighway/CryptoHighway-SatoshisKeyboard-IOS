@@ -350,7 +350,10 @@ def canli_bag_denetimi() -> list[str]:
     sapma: list[str] = []
     t = yorumsuz(TC.read_text(encoding="utf-8"))
     m = re.search(r"func eksenGizlemeyiOlc\(\) \{(.*?)\n        \}", t, re.S)
-    if not m or "yaziliSonMum?.close" not in m.group(1) or "+ (canli.map" not in m.group(1):
+    # X255: merkez `etiketMerkezi` — canlı uçta son yazılan mum (`yaziliSonMum?.close`), geçmişe kaydırılmışken etiketin
+    # durduğu görünür son mum (x255_grafik_eksen_guard G2 o işlevi ölçer).
+    if not m or ("yaziliSonMum?.close" not in m.group(1) and "let canli = etiketMerkezi" not in m.group(1)) \
+            or "+ (canli.map" not in m.group(1):
         sapma.append("N6 BAĞ X208: `eksenGizlemeyiOlc` canlı fiyatı (son değer etiketi) merkez almıyor")
     m = re.search(r"func setData\(candles: \[Candle\]\) \{(.*?)\n        \}", t, re.S)
     if not m or not re.search(r"\n\s*DispatchQueue\.main\.async \{ \[weak self\] in self\?\.eksenGizlemeyiOlc\(\) \}", m.group(1)) \

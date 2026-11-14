@@ -365,6 +365,16 @@ struct TradingChart: UIViewRepresentable {
         private var zamanOlcegi: TimeScaleApi?
         /// X255: kaydırma ölçümü bekliyor (en çok `SKEksenJS.kaydirmaOlcumAraligi`da bir).
         private var kaydirmaOlcumuBekliyor = false
+        /// X255 (3): LWC son değer etiketi GÖRÜNÜR son mumun kapanışını gösterir (S3: `lastValueData(false)`); geçmişe
+        /// kaydırınca etiket canlı fiyatta değil o mumda durur. X208 gizleme merkezi etiketin durduğu fiyattır.
+        private var kapanislar: [Double] = []
+        /// Görünür aralığın son mum indeksi (`LogicalRange.to`); `nil` = henüz olay yok (canlı uç).
+        private var gorunurSon: Int?
+        /// Etiketin şu an durduğu fiyat: görünür son mum canlı uçtaysa son yazılan mum, değilse o mumun kapanışı.
+        var etiketMerkezi: Double? {
+            guard let i = gorunurSon, !kapanislar.isEmpty, i < kapanislar.count - 1 else { return yaziliSonMum?.close }
+            return kapanislar[max(0, i)]
+        }
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -590,7 +600,8 @@ struct TradingChart: UIViewRepresentable {
         /// X208: LWC'nin son değer etiketi (canlı fiyat, `lastValueVisible`) de merkezdir — çizgisiz grafikte de ölçülür.
         /// X255: görünür aralık değişti → gizleme bandı yeniden ölçülür. Ard arda gelen olaylar tek ölçümde birleşir; son olaydan
         /// sonra en geç `kaydirmaOlcumAraligi` içinde bir ölçüm kesin koşar (durağan hâlde binme kalmaz).
-        func gorunurAralikDegisti() {
+        func gorunurAralikDegisti(_ aralik: LogicalRange? = nil) {
+            if let aralik, aralik.to.isFinite { gorunurSon = Int(aralik.to.rounded(.down)) }
             guard !kaydirmaOlcumuBekliyor else { return }
             kaydirmaOlcumuBekliyor = true
             DispatchQueue.main.asyncAfter(deadline: .now() + SKEksenJS.kaydirmaOlcumAraligi) { [weak self] in
@@ -601,7 +612,7 @@ struct TradingChart: UIViewRepresentable {
         }
 
         func eksenGizlemeyiOlc() {
-            let canli = yaziliSonMum?.close
+            let canli = etiketMerkezi
             let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat) + (canli.map { [$0] } ?? [])
             guard let seri = anaSeri, let c = merkezler.min() else { yazilanCanli = nil; eksenGizleYaz(.bos); return }
             yazilanCanli = canli
@@ -635,6 +646,7 @@ struct TradingChart: UIViewRepresentable {
                 LineData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
             yaziliSonMum = candles.last
+            kapanislar = candles.map(\.close)
             if uygulananSonDeger != nil || sonDegerCizgisi != nil { sonDegerCizgisiniTasi() }
             if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
@@ -670,11 +682,14 @@ struct TradingChart: UIViewRepresentable {
             mumSerisi?.update(bar: Self.mumVerisi(candle))
             cizgiSerisi?.update(bar: LineData(time: .utc(timestamp: candle.openTime + tzOffset), value: candle.close))
             yaziliSonMum = candle
+            if !kapanislar.isEmpty { kapanislar[kapanislar.count - 1] = candle.close }
             // X249: yalnız soluk hâldeyken (LIVE'da köprü çağrısı yok).
             if uygulananSonDeger != nil { sonDegerCizgisiniTasi() }
             // X208: canlı fiyat merkezi yalnız gizlenen yuvarlak sayı kümesi değişince (ya da yeni fiyat yuvarlakken)
             // yeniden ölçülüp yazılır — her tikte köprü yok.
-            if eksenGizle.oran > 0,
+            // X255: geçmişe kaydırılmışken etiket canlı tikte kıpırdamaz (görünür son mumda durur) → canlı merkez yazılmaz.
+            let uctaMi = gorunurSon.map { $0 >= kapanislar.count - 1 } ?? true
+            if uctaMi, eksenGizle.oran > 0,
                SKEksenJS.canliYenidenYazilir(yazili: yazilanCanli, yeni: candle.close, oran: eksenGizle.oran) {
                 yazilanCanli = candle.close
                 DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
@@ -1067,7 +1082,7 @@ enum SKOlcekKapsami {
 // MARK: - X255 görünür aralık temsilcisi
 
 extension TradingChart.Coordinator: TimeScaleDelegate {
-    func didVisibleLogicalRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti() }
+    func didVisibleLogicalRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti(parameters) }
     func didVisibleTimeRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: TimeRange?) {}
     func didReceiveTimeScaleSizeChangeWithParameters(onTimeScale timeScale: TimeScaleApi, parameters: SKLWCDikdortgen?) {}
 }

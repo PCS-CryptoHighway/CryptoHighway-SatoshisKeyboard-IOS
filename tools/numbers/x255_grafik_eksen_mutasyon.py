@@ -38,7 +38,7 @@ MUTANTLAR = [
     ("M9 abone olunmaz", G, "            ts.subscribeVisibleLogicalRangeChange()\n", "", "G1"),
     ("M10 nesne tutulmaz", G, "            zamanOlcegi = ts\n", "", "G1"),
     ("M11 temsilci yok", G, "            ts.delegate = self\n", "", "G1"),
-    ("M12 olay ölçtürmez", G, "onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti() }",
+    ("M12 olay ölçtürmez", G, "onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti(parameters) }",
      "onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) {}", "G1"),
     ("M13 seyreltme yok", G, "            DispatchQueue.main.asyncAfter(deadline: .now() + SKEksenJS.kaydirmaOlcumAraligi) { [weak self] in",
      "            DispatchQueue.main.async { [weak self] in", "G1"),
@@ -46,6 +46,11 @@ MUTANTLAR = [
     ("M15 bekleme kilidi yok", G, "            guard !kaydirmaOlcumuBekliyor else { return }\n", "", "G1"),
     ("M16 ölçmez", G, "                self.kaydirmaOlcumuBekliyor = false\n                self.eksenGizlemeyiOlc()\n",
      "                self.kaydirmaOlcumuBekliyor = false\n", "G1"),
+    # G2 · gizleme merkezi etiketin durduğu yer
+    ("M21 merkez yine canlı fiyat", G, "            let canli = etiketMerkezi\n", "            let canli = yaziliSonMum?.close\n", "G2"),
+    ("M22 görünür son okunmaz", G, "            if let aralik, aralik.to.isFinite { gorunurSon = Int(aralik.to.rounded(.down)) }\n", "", "G2"),
+    ("M23 kaydırılmışken canlı yazar", G, "            if uctaMi, eksenGizle.oran > 0,", "            if eksenGizle.oran > 0,", "G2"),
+    ("M24 son kapanış güncellenmez", G, "            if !kapanislar.isEmpty { kapanislar[kapanislar.count - 1] = candle.close }\n", "", "G2"),
     # P1 · perf
     ("M17 tikte ölçer", G, "            yaziliSonMum = candle\n", "            yaziliSonMum = candle\n            gorunurAralikDegisti()\n", "P1"),
     ("M18 filigrana saat", W, "import SwiftUI\n", "import SwiftUI\nlet x255Saat = Timer.publish(every: 1, on: .main, in: .common)\n", "P1"),

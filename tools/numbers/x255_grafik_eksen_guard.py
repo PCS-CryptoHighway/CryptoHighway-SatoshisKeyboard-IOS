@@ -15,6 +15,8 @@ Kök (TF 2017 yeni aday gezisi, `TF-2017-kanit/elle-deneme-yeni-aday/` 03 · 05 
   G1 GÖRÜNÜR ARALIKTA YENİDEN ÖLÇÜM — yüklemede `timeScale()` temsilcisi koordinatör, `subscribeVisibleLogicalRangeChange`, nesne
      tutulur (`zamanOlcegi`); `didVisibleLogicalRangeChange` → `gorunurAralikDegisti`; o da `asyncAfter` ile seyreltip
      `eksenGizlemeyiOlc` çağırır; aralık 0 < a ≤ 0,1 sn.
+  G2 ETİKETİN DURDUĞU YER — X208 merkezi `etiketMerkezi`: görünür son mum canlı uçta değilse o mumun kapanışı (LWC etiketi
+     `lastValueData(false)` = görünür son mum); `setData` / `updateLast` kapanışları tutar; kaydırılmışken canlı tik merkezi yazmaz.
   P1 PERF — `gorunurAralikDegisti` tik yolundan (`updateLast`, `setData`) çağrılmaz; iki dosyada `Timer` / `TimelineView` yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
@@ -31,7 +33,7 @@ KOK = Path(os.environ.get("SK_X255_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 GRAFIK = UYG / "NewComponents" / "Crypto" / "TradingChart.swift"
 FILIGRAN = UYG / "NewComponents" / "Crypto" / "SimulatedChartWatermark.swift"
-YASALAR = ("A1", "W1", "G1", "P1", "V1")
+YASALAR = ("A1", "W1", "G1", "G2", "P1", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -143,7 +145,7 @@ def main() -> int:
             if parca not in yuk:
                 yasa["G1"].append(aciklama)
     dl = re.search(r"func didVisibleLogicalRangeChange\([^)]*\)\s*\{([^}]*)\}", g)
-    if not dl or "gorunurAralikDegisti()" not in dl.group(1):
+    if not dl or "gorunurAralikDegisti(parameters)" not in dl.group(1):
         yasa["G1"].append("görünür aralık değişimi gizleme bandını yeniden ölçtürmüyor")
     ga = govde(g, "func gorunurAralikDegisti(")
     if ga is None:
@@ -155,6 +157,22 @@ def main() -> int:
             yasa["G1"].append("gorunurAralikDegisti bandı ölçmüyor")
         if not re.search(r"guard !kaydirmaOlcumuBekliyor", ga):
             yasa["G1"].append("bekleyen ölçüm varken yenisi kuruluyor")
+    # G2 · gizleme merkezi etiketin durduğu yer (görünür son mum; S3)
+    olc = govde(g, "func eksenGizlemeyiOlc(")
+    if olc is None or "let canli = etiketMerkezi" not in olc:
+        yasa["G2"].append("X208 gizleme merkezi canlı fiyat — geçmişe kaydırınca etiket görünür son mumda durur, yanlış sayı gizlenir")
+    em = govde(g, "var etiketMerkezi:")
+    if em is None or "kapanislar[max(0, i)]" not in em or "i < kapanislar.count - 1" not in em:
+        yasa["G2"].append("etiketMerkezi görünür son mumun kapanışını vermiyor")
+    if ga is None or "gorunurSon = Int(aralik.to.rounded(.down))" not in ga:
+        yasa["G2"].append("görünür son mum indeksi olaydan okunmuyor")
+    sd, ul2 = govde(g, "func setData("), govde(g, "func updateLast(")
+    if sd is None or "kapanislar = candles.map(\\.close)" not in sd:
+        yasa["G2"].append("setData kapanış dizisini yazmıyor")
+    if ul2 is None or "kapanislar[kapanislar.count - 1] = candle.close" not in ul2:
+        yasa["G2"].append("updateLast son kapanışı güncellemiyor")
+    if ul2 is None or "if uctaMi, eksenGizle.oran > 0," not in ul2:
+        yasa["G2"].append("geçmişe kaydırılmışken canlı tik gizleme merkezini yazıyor")
     a = sayi(g, "kaydirmaOlcumAraligi")
     if a is None:
         yasa["V1"].append("kaydirmaOlcumAraligi yok")
