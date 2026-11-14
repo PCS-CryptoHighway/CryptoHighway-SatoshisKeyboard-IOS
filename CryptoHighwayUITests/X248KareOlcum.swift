@@ -1,0 +1,107 @@
+//
+//  X248KareOlcum.swift
+//  CryptoHighwayUITests
+//
+//  X248 + X249 KARESİ (TF 2017 öncesi onarım), oyuncunun yolundan, EN + TR:
+//   · SK Fun › Terminal: BTC → ETH → JUP geçişi; geçişin hemen ardından (eski coinin
+//     eksen sayıları kalıyor mu, «Grafik yükleniyor…» çıkıyor mu) ve oturduktan sonra
+//     (zaman ekseninin uç etiketleri, fiyat ekseninin üst sayısı).
+//   · JUP sessizken: başlık ↔ grafik «son görülen» sözleri, çipin adı ve genişliği.
+//  Sahne GERÇEK: yerel API'nin `/market/klines` verisi ve WS hâli neyse o. Sahte veri YOK.
+//  Görünmeyen öğe «ölçülemedi» diye günlüğe yazılır.
+//
+//  Kare `TEST_RUNNER_SK_KARE_DIZIN` (runner ortamında `SK_KARE_DIZIN`) dizinine
+//  `<dil>-<ad>.png`; ölçümler `=== X248 …` satırlarında günlükte.
+//
+
+import XCTest
+
+final class X248KareOlcum: XCTestCase {
+
+    private func kaydet(_ ad: String, _ dil: String) {
+        let ss = XCUIScreen.main.screenshot()
+        let ek = XCTAttachment(screenshot: ss)
+        ek.name = "\(dil)-\(ad)"
+        ek.lifetime = .keepAlways
+        add(ek)
+        if let dizin = ProcessInfo.processInfo.environment["SK_KARE_DIZIN"] {
+            try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("\(dil)-\(ad).png"))
+        }
+    }
+
+    private func baslat(_ dil: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil]
+        app.launch()
+        return app
+    }
+
+    private func oge(_ app: XCUIApplication, _ yuklem: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: yuklem)).firstMatch
+    }
+
+    /// Sözün tamamı (ilk eşleşen öğe) ya da «ölçülemedi».
+    private func olc(_ ad: String, _ dil: String, _ e: XCUIElement) {
+        print("=== X248 \(dil) \(ad): \(e.exists ? "«\(e.label)»" : "ölçülemedi (öğe yok)") ===")
+    }
+
+    /// Çipin genişliği (pt) — S10: tazelik yazısına geçince değişmemeli.
+    private func cip(_ ad: String, _ dil: String, _ app: XCUIApplication, _ sembol: String, _ adi: String) {
+        let e = oge(app, "label == '\(adi) \(sembol)'")
+        print("=== X248 \(dil) \(ad): \(e.exists ? "genişlik \(Int(e.frame.width.rounded())) pt · x \(Int(e.frame.minX.rounded()))" : "ölçülemedi (öğe yok)") ===")
+    }
+
+    private func sozler(_ ad: String, _ dil: String, _ app: XCUIApplication) {
+        let onek = dil == "tr" ? "son görülen" : "last seen"
+        let hepsi = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", onek)).allElementsBoundByIndex
+        if hepsi.isEmpty { print("=== X248 \(dil) \(ad): son görülen sözü yok ===") }
+        for (i, e) in hepsi.enumerated() where e.exists {
+            print("=== X248 \(dil) \(ad) [\(i)] y \(Int(e.frame.minY.rounded())): «\(e.label)» ===")
+        }
+    }
+
+    private func sec(_ app: XCUIApplication, _ sembol: String, _ adi: String) -> Bool {
+        let e = oge(app, "label == '\(adi) \(sembol)'")
+        guard e.waitForExistence(timeout: 5) else { return false }
+        e.tap()
+        return true
+    }
+
+    private func kos(_ dil: String) {
+        let app = baslat(dil)
+        // Bağlanma penceresi en çok 8 sn; grafik isteği geri çekilmeyle yeniden dener (Grafik258 ölçümü).
+        Thread.sleep(forTimeInterval: 30)
+        kaydet("btc", dil)
+        print("=== X248 \(dil) eth-secildi: \(sec(app, "ETH", "ETHEREUM")) ===")
+        kaydet("eth-gecis", dil)
+        Thread.sleep(forTimeInterval: 12)
+        kaydet("eth", dil)
+        // S1 · S6: uç etiket saate bağlı (etiket kenara denk gelince) — grafikte küçük yatay kaydırmalarla her zaman
+        // dilimi kenardan geçer; her adımın karesi. Dikey konum 240 pt grafik alanının ortası (başlık kartının altı).
+        let kok = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
+        for i in 1...8 {
+            kok.withOffset(CGVector(dx: 150, dy: 420)).press(forDuration: 0.05,
+                                                              thenDragTo: kok.withOffset(CGVector(dx: 150 + 11, dy: 420)))
+            Thread.sleep(forTimeInterval: 1.2)
+            kaydet("eth-kaydir-\(i)", dil)
+        }
+        cip("jup-cip-once", dil, app, "JUP", "JUPITER")
+        print("=== X248 \(dil) jup-secildi: \(sec(app, "JUP", "JUPITER")) ===")
+        kaydet("jup-gecis", dil)
+        cip("jup-cip-gecis", dil, app, "JUP", "JUPITER")
+        Thread.sleep(forTimeInterval: 12)
+        kaydet("jup", dil)
+        sozler("jup-sozler-12sn", dil, app)
+        cip("jup-cip-12sn", dil, app, "JUP", "JUPITER")
+        olc("rozet-son-islem", dil, oge(app, dil == "tr" ? "label == 'SON İŞLEM'" : "label == 'LAST TRADE'"))
+        Thread.sleep(forTimeInterval: 25)
+        kaydet("jup-sessiz", dil)
+        sozler("jup-sozler-37sn", dil, app)
+        cip("jup-cip-37sn", dil, app, "JUP", "JUPITER")
+        app.terminate()
+    }
+
+    func testX248EN() { kos("en") }
+    func testX248TR() { kos("tr") }
+}
