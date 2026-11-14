@@ -20,6 +20,9 @@ G = "CryptoHighway/NewComponents/Crypto/TradingChart.swift"
 W = "CryptoHighway/NewComponents/Crypto/SimulatedChartWatermark.swift"
 
 MUTANTLAR = [
+    # A1 · tek adım
+    ("M0a log kipe dönüş", G, "            mode: .normal,", "            mode: .logarithmic,", "A1"),
+    ("M0b yler log ara değer", G, "SKTrainGrafikSunum.dogrusalAra(p, lo: lo", "SKTrainGrafikSunum.logAra(p, lo: lo", "A1"),
     # W1 · filigran çizim alanında
     ("M1 fiyat ekseni düşülmez", W, "g.size.width - SimulatedChartWatermark.fiyatEkseniPayi", "g.size.width", "W1"),
     ("M2 saat şeridi düşülmez", W, "g.size.height - SimulatedChartWatermark.zamanEkseniPayi", "g.size.height", "W1"),

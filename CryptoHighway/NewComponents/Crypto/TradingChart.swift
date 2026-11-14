@@ -133,9 +133,14 @@ struct TradingChart: UIViewRepresentable {
         // kendi kuralı: `entireTextOnly` açıkken sayının yarı yüksekliği panele sığmıyorsa o sayı hiç çizilmez (gömülü
         // `lightweight-charts.js` fiyat ekseni `aa()`: `entireTextOnly ? yükseklik/2 : 0` sınırının dışı atlanır). Son değer
         // etiketi ve fiyat çizgisi etiketleri bu kurala girmez (yalnız eksen sayıları). Bütün `TradingChart`lar: aynı rol.
+        // X255 (1, TF 2017 yeni aday 03 · 05 · 06): en alttaki eksen sayısı öteki sayılarla aynı adımda değildi (1.886,00 ·
+        // 0,26050 · 67.200,00). Kök: LWC log kipinde her işaretten sonra adımı kalan aralığa göre yeniden hesaplar (gömülü
+        // `lightweight-charts.js` fiyat ekseni `aa()`: `t.ca()&&(_=this.sa(n*c,o))`) — adım aşağı indikçe küçülür. Kipi
+        // kapatan seçenek yok; doğrusal kipte adım tek ve yuvarlak (web `CandleChart` / `PriceChart` varsayılanıyla aynı).
+        // Log 1.3'ten (b341b2b6) kalmaydı; Train toplu ölçümü (`yler`) doğrusal ara değere geçti.
         options.rightPriceScale = LCPriceScaleOpts(
             autoScale: true,
-            mode: .logarithmic,
+            mode: .normal,
             borderVisible: false,
             entireTextOnly: true
         )
@@ -981,8 +986,8 @@ final class SKGrafikCevirici {
 
     /// Brif 545 · 544 denetimi K1: birden çok fiyatın dikey konumu TOPLU — tik başına bant başına 2 köprü çağrısı
     /// yerine yalnız en düşük ve en yüksek fiyat motordan sorulur (≤ 2 çağrı), aradakiler aynı ölçeğin içinden:
-    /// fiyat ekseni LOGARİTMİK (`rightPriceScale.mode: .logarithmic`, yukarıda) → y, ln(fiyat)'ın doğrusal işlevi
-    /// (`SKTrainGrafikSunum.logAra`). Seri yoksa ya da bir uç ölçülemezse hepsi `nil`. Paket JS'i dışarı açmadığı
+    /// fiyat ekseni DOĞRUSAL (`rightPriceScale.mode: .normal`, yukarıda; X255) → y, fiyatın doğrusal işlevi
+    /// (`SKTrainGrafikSunum.dogrusalAra`). Seri yoksa ya da bir uç ölçülemezse hepsi `nil`. Paket JS'i dışarı açmadığı
     /// için (jsName/evaluate iç) tek `evaluateJavaScript` mümkün değil; sayı sabit 2'ye iner.
     @MainActor
     func yler(_ fiyatlar: [Double]) async -> [CGFloat?] {
@@ -992,7 +997,7 @@ final class SKGrafikCevirici {
         let yHi: CGFloat? = hi == lo ? yLo : await y(hi)
         guard let yHi else { return fiyatlar.map { _ in nil } }
         return fiyatlar.map { p in
-            SKTrainGrafikSunum.logAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi)).map { CGFloat($0) }
+            SKTrainGrafikSunum.dogrusalAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi)).map { CGFloat($0) }
         }
     }
 

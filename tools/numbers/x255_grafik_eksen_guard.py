@@ -7,6 +7,8 @@ Kök (TF 2017 yeni aday gezisi, `TF-2017-kanit/elle-deneme-yeni-aday/` 03 · 05 
   (3) X208 gizleme bandı fiyat cinsinden ölçülüp yalnız veri / çizgi değişince yenileniyordu; kaydırınca ölçek değişir, band
       bayatlar → canlı etiket yakındaki yuvarlak eksen sayısına biniyordu (sürüklemeden 1,2 sn sonra bile).
 
+  A1 TEK ADIM — `makeUIView` sağ fiyat ölçeği `mode: .normal` (LWC log kipinde adım her işaretten sonra yeniden hesaplanır →
+     en alt sayı ayrı adımda); dosyada `.logarithmic` yok; Train `yler` doğrusal ara değeri (`dogrusalAra`) kullanır.
   W1 FİLİGRAN ÇİZİM ALANINDA — `simulatedChartWatermark` örtüsü `GeometryReader` ile genişlikten `fiyatEkseniPayi`, yükseklikten
      `zamanEkseniPayi` düşer, bloğu o alana `.frame(width: w, height: h)` + `.clipped()` ile koyar; paylar ≥ 80 / ≥ 28 pt;
      her satır `.minimumScaleFactor`; blok genişliği alanın `genislikOrani` (≤ 0,8) kadarı.
@@ -29,7 +31,7 @@ KOK = Path(os.environ.get("SK_X255_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 GRAFIK = UYG / "NewComponents" / "Crypto" / "TradingChart.swift"
 FILIGRAN = UYG / "NewComponents" / "Crypto" / "SimulatedChartWatermark.swift"
-YASALAR = ("W1", "G1", "P1", "V1")
+YASALAR = ("A1", "W1", "G1", "P1", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -87,6 +89,19 @@ def main() -> int:
     except OSError as e:
         yasa["V1"].append(f"okunamadı: {e}")
         return rapor(yasa)
+
+    # A1
+    mk = govde(g, "func makeUIView(")
+    ol = re.search(r"options\.rightPriceScale = LCPriceScaleOpts\((.*?)\)\n", mk or "", re.S)
+    if not ol:
+        yasa["V1"].append("makeUIView rightPriceScale çıpası yok")
+    elif not re.search(r"mode:\s*\.normal\b", ol.group(1)):
+        yasa["A1"].append("fiyat ölçeği doğrusal değil (log kipinde en alt eksen sayısı ayrı adımda)")
+    if re.search(r"\.logarithmic\b", g):
+        yasa["A1"].append("TradingChart'ta log kip kaldı")
+    yl = govde(g, "func yler(")
+    if yl is None or "SKTrainGrafikSunum.dogrusalAra(" not in yl:
+        yasa["A1"].append("Train `yler` doğrusal ara değer kullanmıyor (ölçek doğrusal, ara değer log kalırsa bantlar kayar)")
 
     # W1
     mod = govde(f, "func simulatedChartWatermark(")

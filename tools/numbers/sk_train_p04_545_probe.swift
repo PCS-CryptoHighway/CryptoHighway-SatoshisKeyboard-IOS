@@ -174,16 +174,16 @@ struct Probe {
             bak(r == e, "D10 değme mumu \(t) → \(String(describing: r)) ≠ \(String(describing: e))")
         }
 
-        // D11 · K1 toplu ölçüm: log ölçekte iki uçtan ara değer = motorun kendi y'si (fikstür ölçeğinde birebir).
+        // D11 · K1 toplu ölçüm: doğrusal ölçekte (X255) iki uçtan ara değer = motorun kendi y'si (fikstür ölçeğinde birebir).
         let (lo, hi, yLo, yHi) = (60000.0, 66000.0, 230.0, 12.0)
-        func motor(_ f: Double) -> Double { yLo + (log(f) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo) }
+        func motor(_ f: Double) -> Double { yLo + (f - lo) / (hi - lo) * (yHi - yLo) }
         for f in [60000.0, 61234.5, 63000, 65999.99, 66000, 58000, 70000] {
-            let r = SKTrainGrafikSunum.logAra(f, lo: lo, yLo: yLo, hi: hi, yHi: yHi)
-            bak(r != nil && abs(r! - motor(f)) < 1e-9, "D11 logAra \(f) → \(String(describing: r)) ≠ \(motor(f))")
+            let r = SKTrainGrafikSunum.dogrusalAra(f, lo: lo, yLo: yLo, hi: hi, yHi: yHi)
+            bak(r != nil && abs(r! - motor(f)) < 1e-9, "D11 dogrusalAra \(f) → \(String(describing: r)) ≠ \(motor(f))")
         }
-        bak(SKTrainGrafikSunum.logAra(100, lo: 100, yLo: 5, hi: 100, yHi: 5) == 5, "D11 tek uç (lo = hi) y'si değil")
-        bak(SKTrainGrafikSunum.logAra(0, lo: lo, yLo: yLo, hi: hi, yHi: yHi) == nil, "D11 sıfır fiyat ara değer aldı")
-        bak(SKTrainGrafikSunum.logAra(61000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)! > SKTrainGrafikSunum.logAra(65000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)!,
+        bak(SKTrainGrafikSunum.dogrusalAra(100, lo: 100, yLo: 5, hi: 100, yHi: 5) == 5, "D11 tek uç (lo = hi) y'si değil")
+        bak(SKTrainGrafikSunum.dogrusalAra(0, lo: lo, yLo: yLo, hi: hi, yHi: yHi) == nil, "D11 sıfır fiyat ara değer aldı")
+        bak(SKTrainGrafikSunum.dogrusalAra(61000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)! > SKTrainGrafikSunum.dogrusalAra(65000, lo: lo, yLo: yLo, hi: hi, yHi: yHi)!,
             "D11 yüksek fiyat aşağıda (y yönü ters)")
         // D12 · ekran dışı yön (pilot `up=bot<pad` · `dn=top>H-pad`).
         let ed: [(Double, Double, SKTrainGrafikSunum.Yon?)] = [(-30, 20, .ust), (-30, 30, .ust), (-30, 31, nil), (240, 10, .alt), (239, 10, nil), (100, 10, nil)]

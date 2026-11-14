@@ -572,12 +572,12 @@ enum SKTrainGrafikSunum {
         return nil
     }
 
-    /// Brif 545 · K1 toplu ölçüm: logaritmik fiyat ekseninde y, ln(fiyat)'ın doğrusal işlevidir → iki ölçülmüş uçtan
+    /// Brif 545 · K1 toplu ölçüm: doğrusal fiyat ekseninde (X255) y, fiyatın doğrusal işlevidir → iki ölçülmüş uçtan
     /// (lo, yLo) · (hi, yHi) aradaki her fiyatın y'si. Uçlar aynıysa yLo; geçersiz fiyat `nil`.
-    static func logAra(_ p: Double, lo: Double, yLo: Double, hi: Double, yHi: Double) -> Double? {
+    static func dogrusalAra(_ p: Double, lo: Double, yLo: Double, hi: Double, yHi: Double) -> Double? {
         guard p.isFinite, p > 0, lo > 0, hi > 0, yLo.isFinite, yHi.isFinite else { return nil }
         guard hi != lo else { return p == lo ? yLo : nil }
-        return yLo + (log(p) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo)
+        return yLo + (p - lo) / (hi - lo) * (yHi - yLo)
     }
 
     /// Mum renkleri: yükselen veri · düşen zarar; OFFLINE ikisi de soluk (KARAR 97).
