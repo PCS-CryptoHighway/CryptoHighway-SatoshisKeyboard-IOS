@@ -397,6 +397,8 @@ DTO_ESLEMESI = {
     (S_SEMA, "AkisHukmuSemasi"): "SKTrainAkisHukmu",
     (S_SEMA, "AkisKesikSemasi"): "SKTrainAkisKesik",
     (S_SEMA, "P18IzlemeSatiriSemasi"): "SKTrainP18IzlemeSatiri",
+    # X223 · X224 ayna: oluşan pencerenin canlı ölçüsü (`p18Izleme[].pencere`).
+    (S_SEMA, "AkisOlusanPenceresiSemasi"): "SKTrainAkisOlusanPenceresi",
     (S_SEMA, "AkisOlcuSemasi"): "SKTrainAkisOlcu",
     (S_SEMA, "AkisBantSemasi"): "SKTrainAkisBant",
     (S_SEMA, "AkisEtkinKartSemasi"): "SKTrainAkisEtkinKart",

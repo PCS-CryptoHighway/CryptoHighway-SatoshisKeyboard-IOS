@@ -1,5 +1,5 @@
 {
- "_not": "I-P18a-1 · P18 sözleşme fikstürü — Server S-P18-1m (27ef9b23) şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p18_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir. · S-P18-2 e55c7669: karne {tur, ders, puan} (tur SURESI_DOLDU rozet + sureSatiri; ders sefer). · X132 (Server 9f11538f): önizleme `piyasaPayi` (okuma ÷ hükümlü pencere, KESİK paydada değil; dolu: B 1 + D 1 → H 0 · A 0 · D 0,5 · B 0,5).",
+ "_not": "I-P18a-1 · P18 sözleşme fikstürü — Server S-P18-1m (27ef9b23) şemalarının biçiminde elle yazıldı (Zod'dan geçtiği sk_p18_sozlesme_zod.ts ile kanıtlanır). Sayılar şemanın sınırlarını sınar, piyasa iddiası değildir. · S-P18-2 e55c7669: karne {tur, ders, puan} (tur SURESI_DOLDU rozet + sureSatiri; ders sefer). · X132 (Server 9f11538f): önizleme `piyasaPayi` (okuma ÷ hükümlü pencere, KESİK paydada değil; dolu: B 1 + D 1 → H 0 · A 0 · D 0,5 · B 0,5). · X223 (Server c5d9cf2f) · X224 ayna: `p18Izleme[].pencere` dolu (alınan 25,61 · satılan 19,07 · hacim 44,68 · dX 0,1464 · pX 0,16) + null; alan yok vakası probe'da satır içi (X223 öncesi Server).",
  "kart": [
   {
    "ad": "dolu",
@@ -68,7 +68,15 @@
        "sym": "BTCUSDT",
        "kesik": true
       }
-     ]
+     ],
+     "pencere": {
+      "W": 1762470000000,
+      "dX": 0.1464,
+      "pX": 0.16,
+      "alinan": 25.61,
+      "satilan": 19.07,
+      "hacim": 44.68
+     }
     },
     {
      "sembol": "ETHUSDT",
@@ -76,7 +84,8 @@
      "mumlar": [],
      "serit": [],
      "olusan": null,
-     "hukumler": []
+     "hukumler": [],
+     "pencere": null
     }
    ]
   },

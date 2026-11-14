@@ -617,6 +617,11 @@ MUTANTLAR = [
     ('P18-T10-okuma-adi-uydurulur', T + "SKTrainModelleri.swift", 'case .H: return "sk.train.p18.okuma.H"', 'case .H: return "sk.train.p18.okumaKisa.H"'),
     ('P18-T10-istek-W-sizar', T + "SKTrainModelleri.swift", 'return ["islem": .metin("kart"), "sym": .metin(sym)]', 'return ["islem": .metin("kart"), "sym": .metin(sym), "W": .sayi(0)]'),
     ('P18-T10-sembol-kapisi-yok', T + "SKTrainModelleri.swift", '        guard (2...20).contains(sym.count), sym.allSatisfy({ ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) else { return nil }\n', ''),
+    # X223 · X224 ayna: `p18Izleme[].pencere` (T9 DTO alan alan · T10 P18 probe: dolu/null/alan yok/pX null/eksik alt alan).
+    ('X224-T9-pencere-yok', T + "SKTrainModelleri.swift", '    let pencere: SKTrainAkisOlusanPenceresi?\n', ''),
+    ('X224-T10-pencere-zorunlu', T + "SKTrainModelleri.swift", '    let pencere: SKTrainAkisOlusanPenceresi?\n', '    let pencere: SKTrainAkisOlusanPenceresi\n'),
+    ('X224-T9-hacim-yok', T + "SKTrainModelleri.swift", '    let satilan: Double\n    let hacim: Double\n', '    let satilan: Double\n'),
+    ('X224-T10-pX-zorunlu', T + "SKTrainModelleri.swift", '    let dX: Double\n    let pX: Double?\n    let alinan', '    let dX: Double\n    let pX: Double\n    let alinan'),
     # X58 N2 · eşzamanlı istek (400 INVALID_DECISION + neden ESZAMANLI): kendi vakası, öteki çözümlerden önce; P04 · P17 · P18
     # `dersle`den aynen geçer (T10 P09 probe fikstürü `eszamanli`, Server'ın gerçek gövdesi); kendi satırı; karar reddi değil.
     ('X58-eszamanli-genele-duser', T + "SKTrainServisi.swift", '        case (400, "INVALID_DECISION") where ayrinti(mesaj, "neden") == "ESZAMANLI": return .eszamanli\n', ''),

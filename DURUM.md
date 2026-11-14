@@ -1,3 +1,11 @@
+## 2026-11-14 · iOS X224 adım 0 — Server X223 `p18Izleme[].pencere` sözleşme aynası (görünüm değişmez) · dal `sk-x224-ayna`, taban origin/sk **3870710f** · worktree `IOS-x224` · orkestra 196adbbb · **push yok, iniş orkestranın** (ikili zincir: Server `sk-x223-p18-pencere` c5d9cf2f → bu dal)
+
+- **DTO:** `SKTrainP18IzlemeSatiri.pencere: SKTrainAkisOlusanPenceresi?` (isteğe bağlı çözülür) · yeni `SKTrainAkisOlusanPenceresi {W, dX, pX?, alinan, satilan, hacim}` = Server `AkisOlusanPenceresiSemasi` (strict; `pX` nullable, KARAR 158 `hacim`). Ekrana bağlanmadı (adım 1).
+- **Nöbet:** `sk_train_guard` T9 eşlemesi `AkisOlusanPenceresiSemasi` → `SKTrainAkisOlusanPenceresi` · T10 P18 fikstürü (`sk_p18_t9_fikstur.json`) `izleme.dolu`: satır 0 `pencere` dolu (alınan 25,61 · satılan 19,07 · hacim 44,68 · dX 0,1464 · pX 0,16), satır 1 `null` · probe (`sk_p18_t9_probe.swift`) +4 iddia: dolu birebir + null → nil · **alan yok (X223 öncesi Server) → satır çözülür, pencere nil** · `pX` null → nil · eksik alt alan uydurulmaz (çözüm düşer). Mutasyon `sk_train_mutasyon.py` +4 (`X224-T9-pencere-yok` · `X224-T10-pencere-zorunlu` · `X224-T9-hacim-yok` · `X224-T10-pX-zorunlu`); yalnız yeni dördü + kontrol koşuldu (`SK_SUNUCU_WORKTREE=Server-x223`): **5/5** (tam train mutasyonu ~130 × 55–90 sn, koşulmadı).
+- **Kabul:** Debug **BUILD SUCCEEDED** · `Package.resolved` temiz · ad taraması 0.
+  - Filo `SK_SUNUCU_WORKTREE=Server-x223` (c5d9cf2f) → **✅ 582 NÖBET, KIRMIZI YOK** (T9 121 DTO · T10 P18 probe dahil).
+  - Filo `SK_SUNUCU_WORKTREE=Server` (ana, f71f2932; alanı taşımıyor) → **🔴 1/582 `sk_train_guard`** — beklenen: T9 `fazla ['pencere']` + `AkisOlusanPenceresiSemasi okunamadı` · T10 Server Zod (strict) fikstürdeki `pencere`yi tanımıyor. Uygulamanın eski Server'la davranışı bozulmaz: alan yoksa çözüm düşmez (probe «alan yok» iddiası, iki Server'da da aynı Swift çözümü).
+
 ## 2026-11-13 · iOS X216 (+ X203 ölçüm) — P18 «This window» sabit 2 hane; pilot içeriği ve çip deltası Server alanı bekliyor · dal `sk-x216-p18`, taban origin/sk **bc9dd41d** · worktree `IOS-x216` · orkestra 196adbbb · **push yok, iniş orkestranın**
 
 - **Ölçüm (önce):** pilot `P18-T095` canlı (başsız Chrome + geçici profil, gerçek zaman, 120 sn canlı akış; `X216-kare/pilot-{en,tr}-k2-canli.png`) ↔ iOS vitrin `pencere` (`X216-kare/once-{en,tr}-ios-k2.png`):

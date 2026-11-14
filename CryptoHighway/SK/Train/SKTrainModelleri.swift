@@ -3187,6 +3187,21 @@ struct SKTrainP18IzlemeSatiri: Decodable, Equatable {
     let serit: [SKTrainAkisSeritNoktasi]
     let olusan: SKTrainAkisSeritNoktasi?
     let hukumler: [SKTrainAkisHukumSatiri]
+    /// X223 · oluşan pencerenin canlı ölçüsü (`AkisOlusanPenceresiSemasi`). İsteğe bağlı çözülür: alanı taşımayan Server'da
+    /// (X223 öncesi) `nil` — satır düşmez. X224 ayna adımı: alan henüz ekrana bağlı değil.
+    let pencere: SKTrainAkisOlusanPenceresi?
+}
+
+/// X223 `AkisOlusanPenceresiSemasi` — oluşan pencere [W, şimdi] (oluşan dakika DAHİL; pilot `liveWin`): `dX` = (alınan − satılan)
+/// ÷ hacim (hacim 0 → 0) · `pX` = (son kapanış − ilk açılış) ÷ ATR (ATR okunamazsa `nil`) · alınan / satılan / hacim taban birim
+/// (`hacim` = alınan + satılan, KARAR 158). Sayılar sunucuda (KARAR 146); hüküm değildir.
+struct SKTrainAkisOlusanPenceresi: Decodable, Equatable {
+    let W: Int
+    let dX: Double
+    let pX: Double?
+    let alinan: Double
+    let satilan: Double
+    let hacim: Double
 }
 
 /// `AkisOlcuSemasi` — kilit sonrası ölçü (sunucu hesaplar, KARAR 146): `dX` · `pX` · alınan / satılan (taban birim) · ATR · okuma.

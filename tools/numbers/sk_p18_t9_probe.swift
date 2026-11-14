@@ -101,7 +101,25 @@ struct P18T9Probe {
             iddia(d[0].hukumler == [.hukum(.init(W: W - 900000, sym: "BTCUSDT", okuma: .A, dX: -0.31, pX: 0.12)),
                                     .kesik(.init(W: W - 1800000, sym: "BTCUSDT", kesik: true))],
                   "izleme: hüküm / kesik birliği ikisini ayırır")
+            // X223 · X224 ayna: oluşan pencerenin canlı ölçüsü (dolu birebir · null → nil).
+            iddia(d[0].pencere == SKTrainAkisOlusanPenceresi(W: W, dX: 0.1464, pX: 0.16, alinan: 25.61, satilan: 19.07, hacim: 44.68)
+                  && d[1].pencere == nil, "izleme: pencere dolu birebir (W · dX · pX · alınan · satılan · hacim) · null → nil")
         }
+        // X224 ayna: X223 öncesi Server `pencere` alanını hiç taşımaz → satır düşmez, `pencere` nil (eski Server davranışı korunur).
+        let eski: [String: Any] = ["sembol": "ETHUSDT", "atr": 20.5, "mumlar": [Any](), "serit": [Any](), "olusan": NSNull(), "hukumler": [Any]()]
+        let eskiSatir = coz([eski], [SKTrainP18IzlemeSatiri].self)
+        iddia(eskiSatir?.count == 1 && eskiSatir?[0].pencere == nil && eskiSatir?[0].atr == 20.5,
+              "izleme: pencere alanı yok (X223 öncesi Server) → satır çözülür, pencere nil")
+        // ATR okunamazsa `pX` null (Server şeması `.nullable()`): pencere düşmez, pX nil.
+        var pxNull = eski
+        pxNull["pencere"] = ["W": W, "dX": -0.25, "pX": NSNull(), "alinan": 3.0, "satilan": 5.0, "hacim": 8.0] as [String: Any]
+        let pxSatir = coz([pxNull], [SKTrainP18IzlemeSatiri].self)
+        iddia(pxSatir?[0].pencere == SKTrainAkisOlusanPenceresi(W: W, dX: -0.25, pX: nil, alinan: 3, satilan: 5, hacim: 8),
+              "izleme: pencere pX null → nil, öteki alanlar birebir")
+        // Eksik alt alan (ör. `hacim` yok) sessizce sıfırlanmaz: pencere çözülemez → satır çözülmez (sözleşme kırığı görünür).
+        var eksik = eski
+        eksik["pencere"] = ["W": W, "dX": 0.1, "pX": 0.2, "alinan": 1.0, "satilan": 0.8] as [String: Any]
+        iddia(coz([eksik], [SKTrainP18IzlemeSatiri].self) == nil, "izleme: pencere alt alanı eksikse uydurulmaz (çözüm düşer)")
 
         // ── görünür durum ──
         let gd = vakalar(f, "gorunurDurum")
