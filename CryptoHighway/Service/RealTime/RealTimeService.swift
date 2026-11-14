@@ -1146,6 +1146,10 @@ public final class RealTimeService: NSObject {
         kuyrukOnKosulu()
         // X67 — TEK KAPI: devredilmiş oturumda hiçbir yol (ekran · ağ gözcüsü · ön plan · geri çekilme) soket açmaz.
         guard !oturumDevredildi else { return }
+        #if DEBUG
+        // X233 — ölçüm anahtarı (`-sk_ws_kapali`): istemci soketi açılmaz, Server akışı ve REST yedeği sürer.
+        guard !SKWSKapatmaAnahtari.acik else { return }
+        #endif
         guard NetworkMonitor.shared.isConnected else {
             return
         }
