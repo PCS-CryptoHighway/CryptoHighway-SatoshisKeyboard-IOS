@@ -237,6 +237,15 @@ extension Signal {
                     ReaderLoadingView()
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(24))
+                } else if signalVM.signalYok {
+                    // X251 · «gerçekten yok» (üçüncü hâl): sunucunun dürüst 404'ü.
+                    // Hata kutusu DEĞİL — kırmızı ikon, «BİLİNMİYOR», RE-READ yok.
+                    // Söz mevcut anahtar «No signals yet» / «Henüz sinyal yok» (yeni söz yok).
+                    EmptyListView(
+                        title: AppLocale.t("No signals yet"),
+                        subtitle: ""
+                    )
+                    .padding(.top, normalizeHeight(12))
                 } else {
                     EmptyListView(
                         title: ZeroLaw.unknown,
@@ -346,7 +355,8 @@ extension Signal {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(12))
 
-                TrendChart(trendValue: signalVM.signalData?.trendValue ?? 0)
+                // X251: veri yokken 0 UYDURULMAZ — iğne/dolgu çizilmez (nil).
+                TrendChart(trendValue: signalVM.signalData?.trendValue)
             }
             .padding(.vertical, normalizeHeight(16))
             .background(

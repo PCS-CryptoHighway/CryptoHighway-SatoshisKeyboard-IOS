@@ -22,6 +22,17 @@ final class SignalViewModel: ObservableObject {
     @Published var signalData: SignalData?
     @Published var signalError: String?
     @Published var isSignalLoading: Bool = false
+    /// X251 · ÜÇÜNCÜ HÂL «gerçekten yok»: sunucu `/intel/current` için gerçek
+    /// sinyal yokken BİLEREK 404 döner (Server `mission.service.ts` X111 «dürüst
+    /// boş hâl»). Bu bir okuma hatası değildir; `signalError` boş kalır, ekran
+    /// hata kutusu yerine «Henüz sinyal yok» der. Ağ yok / 5xx eski hata dalında.
+    @Published var signalYok: Bool = false
+
+    /// X251 saf karar: yalnız sunucunun 404'ü «sinyal yok»tur; başka her şey hatadır.
+    static func sinyalYokMu(_ error: Error) -> Bool {
+        if case APIError.server(status: 404, message: _) = error { return true }
+        return false
+    }
 
     // Signal Positions
     @Published var signalPositions: [Position] = []
@@ -115,10 +126,18 @@ final class SignalViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                 case .failure(let error):
+                    if Self.sinyalYokMu(error) {
+                        // X251: «gerçekten yok» — eski sinyal ekranda kalmaz, hata yazılmaz.
+                        self.signalData = nil
+                        self.signalYok = true
+                        return
+                    }
+                    self.signalYok = false
                     let appError = ErrorMapper.toAppError(error)
                     self.signalError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] resp in
+                self?.signalYok = false
                 self?.signalData = resp
             }
             .store(in: &cancellables)

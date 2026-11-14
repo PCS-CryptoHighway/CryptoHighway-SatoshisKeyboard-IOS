@@ -8,16 +8,19 @@
 import SwiftUI
 
 struct TrendChart: View {
-    var trendValue: Double = 0.5
+    /// `nil` = veri yok (X251): dolgu çizilmez, 0 değeri uydurulmaz.
+    var trendValue: Double? = 0.5
     var body: some View {
         ZStack(alignment: .center) {
             Image("signalArrow")
-            CenterZeroBar(
-                width: normalizeWidth(321),
-                height: normalizeHeight(3),
-                amount: abs(trendValue),
-                direction: trendValue >= 0 ? .right : .left
-            )
+            if let trendValue {
+                CenterZeroBar(
+                    width: normalizeWidth(321),
+                    height: normalizeHeight(3),
+                    amount: abs(trendValue),
+                    direction: trendValue >= 0 ? .right : .left
+                )
+            }
             HStack(spacing: normalizeWidth(64)){
                 // Eksen sayıları oyuncunun diliyle (EN `0.5` · TR `0,5`); sabit
                 // TR literali EN'de de virgül basıyordu. Probabilities ile tek biçim.

@@ -18,6 +18,17 @@ struct Probabilities: View {
         if mtpi > -0.5 { return "signal.macro.moderatelyNegative" }
         return "signal.macro.negative"
     }
+
+    /// X251 · veri yokken sayı/hüküm UYDURULMAZ: değer `nil` ise «—».
+    static let veriYok = "—"
+    static func makroHukmu(_ mtpi: Double?) -> String {
+        guard let mtpi else { return veriYok }
+        return AppLocale.t(macroVerdictKey(mtpi))
+    }
+    static func endeksMetni(_ deger: Double?) -> String {
+        guard let deger else { return veriYok }
+        return formattedPrice(deger, dil: AppLocale.paraDili)
+    }
     var body: some View {
         HStack {
             VStack {
@@ -41,7 +52,8 @@ struct Probabilities: View {
                 // Eşikler UYDURULMADI: kartın KENDİ ekranda yazdığı ölçek
                 // çizgileri kullanıldı (1.0 / 0.5 / 0 / -0.5 / -1.0) ve işaret
                 // barın renk kuralıyla birebir aynı.
-                Text(LocalizedStringKey(Self.macroVerdictKey(signalVM.signalData?.mtpiValue ?? 0)))
+                // X251: veri yokken hüküm YOK — «Nötr» 0'dan türeyen bir iddiaydı; «—».
+                Text(verbatim: Self.makroHukmu(signalVM.signalData?.mtpiValue))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
@@ -146,7 +158,7 @@ struct Probabilities: View {
                         Text("MTPI")
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
-                        Text("\(formattedPrice(mtpi, dil: AppLocale.paraDili))")
+                        Text(verbatim: Self.endeksMetni(signalVM.signalData?.mtpiValue))
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 mtpi > 0
@@ -198,7 +210,7 @@ struct Probabilities: View {
                         Text("LTPI")
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(Color.rdlMetin)
-                        Text("\(formattedPrice(ltpi, dil: AppLocale.paraDili))")
+                        Text(verbatim: Self.endeksMetni(signalVM.signalData?.ltpiValue))
                             .font(.inter(normalize(9), weight: .bold))
                             .foregroundStyle(
                                 ltpi > 0

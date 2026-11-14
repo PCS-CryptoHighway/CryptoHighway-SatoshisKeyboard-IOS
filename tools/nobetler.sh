@@ -634,7 +634,9 @@ fi
 # 2026-11-14 · orkestra 9624ef27 birleştirme: 587 + X259 x259_24saat_guard = 588.
 # 2026-11-15 · iOS sk-x260-dil (orkestra 9624ef27, X260 · TF 2017 öncesi): 588 + x260_bildirim_konu_etiketi_guard (bildirim satırı sunucunun ham konu kodunu `SYSTEM`/`TRADE` basmaz — `NotificationType.satirEtiketi` Ayarlar › Bildirimler konu anahtarlarıyla, uygulama dilinde büyük harf: EN TRADE aynen, TR İŞLEM; mutasyon 7/7) = 589.
 # 2026-11-15 · iOS sk-x260-dil (orkestra b194c933, X260-B · TF 2017 öncesi): 589 + x260b_kabuk_soz_guard (çekmece başlığı dünya adını pil adıyla tekrarlamaz — M0 «FUN»; TR bölüm «MAĞAZA» aynı roldeki «Mağaza» dayanağıyla; kapalı-durum cümlesi onaylı etiketin sözlerini taşır, «henüz»/«yet» yok; Server sk-x260-soz aynası; mutasyon 12/12) = 590.
-NOBET_TABANI=590
+# 2026-11-14 · iOS sk-x258-alt-bosluk (orkestra 9624ef27, X251 · TF 2017 öncesi): 586 + x251_sinyal_yok_guard («sinyal yok» hata değildir — sunucunun `/intel/current` 404'ü `SignalViewModel.signalYok` üçüncü hâli, hata kutusu yerine mevcut söz «No signals yet» / «Henüz sinyal yok», kırmızı ikon / BİLİNMİYOR / RE-READ yok; ağ yok / 5xx eski hata kutusunda; veri yokken MTPI · LTPI · makro hüküm «—», trend dolgusu çizilmez — 0 / «Nötr» uydurulmaz; mutasyon 26/26) = 587.
+# 2026-11-15 · orkestra b194c933 birleştirme: 590 + x251_sinyal_yok_guard + x258_alt_bosluk_guard = 592.
+NOBET_TABANI=592
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
