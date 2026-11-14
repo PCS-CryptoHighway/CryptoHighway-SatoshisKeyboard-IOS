@@ -267,7 +267,8 @@ final class MarketViewModel: ObservableObject {
                         symbol: ticker.symbol + "USDT",
                         priceChange: String(ticker.priceChange24h ?? 0),
                         priceChangePercent: String(ticker.priceChangePercentage24h ?? 0),
-                        lastPrice: String(ticker.currentPrice),
+                        // X232: CoinGecko fiyatı listeye taşınmaz — satır fiyatı depodan (WS / `/market/prices.olcum`), tazeyken.
+                        lastPrice: "",
                         highPrice: String(ticker.high24h ?? 0),
                         lowPrice: String(ticker.low24h ?? 0),
                         volume: String(ticker.totalVolume ?? 0),

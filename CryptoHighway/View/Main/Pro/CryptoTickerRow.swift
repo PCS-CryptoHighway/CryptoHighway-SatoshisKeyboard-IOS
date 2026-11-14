@@ -1,7 +1,25 @@
 import SwiftUI
 
+/// Pro arama / coin listesi satırı (`ProSearchView` `.signal` · `ProView.CoinSelectSheet`; ikisi de bugün ölü yüzey).
+///
+/// X232 (2026-11-14): fiyat eskiden `ticker.lastPrice`tı — `MarketViewModel.fetchAllTickers`in `String(currentPrice)`ı,
+/// yani CoinGecko `coins/markets` (sunucuda 30 sn önbellek, zaman damgası yok; X232 ölçümü BTC $50–60 geride), biçimsiz
+/// ve canlı etiketi olmadan. Artık fiyat depodan (`PriceStore`: WS ya da X227 yedeği `/market/prices.olcum`) ve yalnız
+/// depodaki fiyat coin eşiği içindeyken basılır; değilse «—» (erişilebilirlik OFFLINE). 24 sa yüzdesi ve hacim
+/// CoinGecko'dan kalır — canlı fiyat değil (X163 §4). Nöbet: `x232_pro_liste_fiyat_guard`.
 struct CryptoTickerRow: View {
     let ticker: Ticker24h
+
+    @ObservedObject private var depo = PriceStore.shared
+    /// Tazelik saati (`PriceStore.tazelikTiki`, 1 sn): yeni yazım gelmese de eşik geçince fiyat «—»ye düşer.
+    @State private var simdi = Date().timeIntervalSince1970
+
+    /// Depodaki fiyat, yalnız coin eşiği içindeyse (X227 `YedekFiyat.taze`); değilse nil → «—».
+    private var canliFiyat: Double? {
+        guard let f = depo.tickers[ticker.symbol]?.price, f > 0,
+              depo.taze(ticker.symbol, simdi: simdi) else { return nil }
+        return f
+    }
 
     private var baseSymbol: String {
         ticker.symbol.hasSuffix("USDT")
@@ -30,9 +48,17 @@ struct CryptoTickerRow: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text(ticker.lastPrice)
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin)
+                Group {
+                    if let f = canliFiyat {
+                        Text(verbatim: SKSayi.fiyat(f, dil: AppLocale.paraDili))
+                            .foregroundStyle(Color.rdlMetin)
+                    } else {
+                        Text(verbatim: "—")
+                            .foregroundStyle(Color.rdlSoluk)
+                            .accessibilityLabel(Text(AppLocale.t("sk.rozet.cevrimdisi")))
+                    }
+                }
+                .font(.inter(normalize(14), weight: .bold))
                 Text(verbatim: SKSayi.yuzde(Double(ticker.priceChangePercent) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(isPositive ? Color.green : Color.red)
@@ -44,5 +70,6 @@ struct CryptoTickerRow: View {
                 .fill(Color.rdlDerinlik)   // opak satır paneli (E-1 kuralı)
                 .stroke(Color.rdlCizgi, lineWidth: 1)
         )
+        .onReceive(depo.tazelikTiki) { simdi = $0.timeIntervalSince1970 }
     }
 }

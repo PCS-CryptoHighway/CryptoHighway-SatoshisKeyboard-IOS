@@ -1,3 +1,13 @@
+//
+//  ProSearchView.swift
+//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (ProSearchView, 2026-11-14 · X232) — bu görünüm hiçbir yerden açılmaz: `ProSearchView(`
+//  çağrısı sıfır, rota yok (Pro kapısı 75ecea78'de geri alındı; canlı Pro `CryptoView`). Silinmez (kural 7).
+//  CANLANDIRMA ŞARTLARI: (1) GEREK-0159 — beyan (`TradingDisclaimerFooter`) burada kaydırılan içeriğin sonunda;
+//  Reader'ın Pro ailesi «sayfanın sonuna» kararı (2026-09-15, `compliance_metin_guard` READER_KARARI) bu dosyaya
+//  genişletilmeli ya da beyan `safeAreaInset`e alınmalı. (2) `.signal` satırı (`CryptoTickerRow`) fiyatı yalnız depodan
+//  ve tazeyken basar (X232, `x232_pro_liste_fiyat_guard`); `.item`/`.store` dalları ayrıca denetlenmeli.
+//
+
 import SwiftUI
 
 struct ProSearchView: View {
@@ -74,6 +84,7 @@ struct ProSearchView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
+          VStack(spacing: 0) {
             LazyVStack(spacing: normalizeHeight(8)) {
                 switch router.selectedTerminalTab {
                 case .item:
@@ -117,6 +128,12 @@ struct ProSearchView: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
             .padding(.bottom, normalizeHeight(16))
+
+            // X232 (GEREK-0137): satır artık biçimli canlı fiyat basıyor → fiyat yüzeyi işaretli. ProView'daki AYNI beyan,
+            // sayfanın sonunda (Reader 2026-09-15 yeri). Yüzey ölü (çağıran / rota yok, 75ecea78); dirilirse borçsuz doğar.
+            TradingDisclaimerFooter()
+                .padding(.bottom, normalizeHeight(16))
+          }
         }
         .background(DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")))
         .searchable(text: $searchText, placement: .automatic, prompt: prompt)
