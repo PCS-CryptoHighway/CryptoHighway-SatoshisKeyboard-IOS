@@ -137,10 +137,12 @@ struct TradingChart: UIViewRepresentable {
         // 0,26050 · 67.200,00). Kök: LWC log kipinde her işaretten sonra adımı kalan aralığa göre yeniden hesaplar (gömülü
         // `lightweight-charts.js` fiyat ekseni `aa()`: `t.ca()&&(_=this.sa(n*c,o))`) — adım aşağı indikçe küçülür. Kipi
         // kapatan seçenek yok; doğrusal kipte adım tek ve yuvarlak (web `CandleChart` / `PriceChart` varsayılanıyla aynı).
-        // Log 1.3'ten (b341b2b6) kalmaydı; Train toplu ölçümü (`yler`) doğrusal ara değere geçti.
+        // Log 1.3'ten (b341b2b6) kalmaydı; Train toplu ölçümü (`yler`) kipe göre ara değer seçer.
+        // Orkestra kararı (9624ef27): TEK istisna Pro «Tümü» (`ALL`) — yıllara yayılan aralıkta log anlam taşır, 1.3 davranışı
+        // korunur; orada adımların eşit olmaması log eksenin doğasıdır. Aralık değişince kip `olcegiUygula` ile bir kez yazılır.
         options.rightPriceScale = LCPriceScaleOpts(
             autoScale: true,
-            mode: .normal,
+            mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal,
             borderVisible: false,
             entireTextOnly: true
         )
@@ -194,6 +196,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.seriTuru = seriTuru
         context.coordinator.sonMumGorunumu = sonMumGorunumu
         context.coordinator.sonDegerSoluk = sonDegerSolukHex
+        context.coordinator.olcekLog = SKEksenJS.logaritmikMi(aralik: interval)
         context.coordinator.hacim = hacim
         context.coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = context.coordinator
@@ -219,6 +222,8 @@ struct TradingChart: UIViewRepresentable {
             coordinator.bekleyenCizgiler = fiyatCizgileri
             return
         }
+        // X255: Pro «Tümü» ↔ öteki süreler — ölçek kipi yalnız DEĞİŞİNCE (aralık seçimi), tikte değil.
+        coordinator.olcegiUygula(SKEksenJS.logaritmikMi(aralik: interval))
         // X249 (S9b): yalnız hâl değişince (LAST TRADE ↔ LIVE); fark yoksa köprüye yazılmaz.
         if sonDegerSolukHex != coordinator.sonDegerSoluk { coordinator.sonDegeriUygula(sonDegerSolukHex) }
 
@@ -365,6 +370,8 @@ struct TradingChart: UIViewRepresentable {
         private var zamanOlcegi: TimeScaleApi?
         /// X255: kaydırma ölçümü bekliyor (en çok `SKEksenJS.kaydirmaOlcumAraligi`da bir).
         private var kaydirmaOlcumuBekliyor = false
+        /// X255: köprüye yazılan fiyat ölçeği kipi (`true` = log, yalnız Pro «Tümü»).
+        var olcekLog = false
         /// X255 (3): LWC son değer etiketi GÖRÜNÜR son mumun kapanışını gösterir (S3: `lastValueData(false)`); geçmişe
         /// kaydırınca etiket canlı fiyatta değil o mumda durur. X208 gizleme merkezi etiketin durduğu fiyattır.
         private var kapanislar: [Double] = []
@@ -426,6 +433,7 @@ struct TradingChart: UIViewRepresentable {
             ts.delegate = self
             ts.subscribeVisibleLogicalRangeChange()
             zamanOlcegi = ts
+            olcegiUygula(SKEksenJS.logaritmikMi(aralik: currentInterval))
         }
 
         /// Kimliğe göre fark: yeni → ekle · giden → sil · değişen → `applyOptions`.
@@ -600,6 +608,13 @@ struct TradingChart: UIViewRepresentable {
         /// X208: LWC'nin son değer etiketi (canlı fiyat, `lastValueVisible`) de merkezdir — çizgisiz grafikte de ölçülür.
         /// X255: görünür aralık değişti → gizleme bandı yeniden ölçülür. Ard arda gelen olaylar tek ölçümde birleşir; son olaydan
         /// sonra en geç `kaydirmaOlcumAraligi` içinde bir ölçüm kesin koşar (durağan hâlde binme kalmaz).
+        /// X255: ölçek kipi farklıysa bir kez yazılır (yüklemeden önce istenen, yüklemede uygulanır).
+        func olcegiUygula(_ log: Bool) {
+            guard isLoaded, let chartRef, log != olcekLog else { return }
+            olcekLog = log
+            chartRef.applyOptions(options: LCChartOptions(rightPriceScale: LCPriceScaleOpts(mode: log ? .logarithmic : .normal)))
+        }
+
         func gorunurAralikDegisti(_ aralik: LogicalRange? = nil) {
             if let aralik, aralik.to.isFinite { gorunurSon = Int(aralik.to.rounded(.down)) }
             guard !kaydirmaOlcumuBekliyor else { return }
@@ -932,6 +947,9 @@ extension SKEksenJS {
     /// 20 ölçüm (her biri 2 köprü çağrısı), durunca son ölçüm en geç 50 ms sonra.
     static let kaydirmaOlcumAraligi: Double = 0.05
 
+    /// X255 (orkestra kararı): fiyat ölçeği yalnız Pro «Tümü»de (`ALL`) logaritmik; öteki her aralık doğrusal.
+    static func logaritmikMi(aralik: String) -> Bool { aralik == "ALL" }
+
     /// X248 (S2): seri boşken eksen sayısı yok (eski coinin ölçeği ekranda kalmaz).
     static let bosBicimleyici = "(function(){return function(){return '';};})()"
 
@@ -1012,7 +1030,10 @@ final class SKGrafikCevirici {
         let yHi: CGFloat? = hi == lo ? yLo : await y(hi)
         guard let yHi else { return fiyatlar.map { _ in nil } }
         return fiyatlar.map { p in
-            SKTrainGrafikSunum.dogrusalAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi)).map { CGFloat($0) }
+            // X255: ölçek kipine göre (log yalnız Pro «Tümü»; Train hep doğrusal).
+            (coordinator?.olcekLog == true
+                ? SKTrainGrafikSunum.logAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi))
+                : SKTrainGrafikSunum.dogrusalAra(p, lo: lo, yLo: Double(yLo), hi: hi, yHi: Double(yHi))).map { CGFloat($0) }
         }
     }
 

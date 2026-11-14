@@ -21,8 +21,12 @@ W = "CryptoHighway/NewComponents/Crypto/SimulatedChartWatermark.swift"
 
 MUTANTLAR = [
     # A1 · tek adım
-    ("M0a log kipe dönüş", G, "            mode: .normal,", "            mode: .logarithmic,", "A1"),
-    ("M0b yler log ara değer", G, "SKTrainGrafikSunum.dogrusalAra(p, lo: lo", "SKTrainGrafikSunum.logAra(p, lo: lo", "A1"),
+    ("M0a log kipe dönüş", G, "            mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal,", "            mode: .logarithmic,", "A1"),
+    ("M0c «Tümü» de doğrusal", G, 'static func logaritmikMi(aralik: String) -> Bool { aralik == "ALL" }', 'static func logaritmikMi(aralik: String) -> Bool { false }', "A1"),
+    ("M0d her süre log", G, 'static func logaritmikMi(aralik: String) -> Bool { aralik == "ALL" }', 'static func logaritmikMi(aralik: String) -> Bool { true }', "A1"),
+    ("M0e aralık değişimi kipe ulaşmaz", G, "        coordinator.olcegiUygula(SKEksenJS.logaritmikMi(aralik: interval))\n", "", "A1"),
+    ("M0f her güncellemede yazar", G, "            guard isLoaded, let chartRef, log != olcekLog else { return }", "            guard isLoaded, let chartRef else { return }", "A1"),
+    ("M0b yler kipe bakmaz", G, "            (coordinator?.olcekLog == true", "            (false", "A1"),
     # W1 · filigran çizim alanında
     ("M1 fiyat ekseni düşülmez", W, "g.size.width - SimulatedChartWatermark.fiyatEkseniPayi", "g.size.width", "W1"),
     ("M2 saat şeridi düşülmez", W, "g.size.height - SimulatedChartWatermark.zamanEkseniPayi", "g.size.height", "W1"),

@@ -97,13 +97,20 @@ def main() -> int:
     ol = re.search(r"options\.rightPriceScale = LCPriceScaleOpts\((.*?)\)\n", mk or "", re.S)
     if not ol:
         yasa["V1"].append("makeUIView rightPriceScale çıpası yok")
-    elif not re.search(r"mode:\s*\.normal\b", ol.group(1)):
-        yasa["A1"].append("fiyat ölçeği doğrusal değil (log kipinde en alt eksen sayısı ayrı adımda)")
-    if re.search(r"\.logarithmic\b", g):
-        yasa["A1"].append("TradingChart'ta log kip kaldı")
+    elif "mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal" not in ol.group(1):
+        yasa["A1"].append("fiyat ölçeği kipi aralıktan değil (doğrusal varsayılan + yalnız «Tümü» log)")
+    lm = re.search(r"static func logaritmikMi\(aralik: String\) -> Bool \{ (.*?) \}", g)
+    if not lm or lm.group(1).strip() != 'aralik == "ALL"':
+        yasa["A1"].append("log kip yalnız Pro «Tümü» (`ALL`) değil — öteki süreler doğrusal kalmalı, «Tümü» log kalmalı (1.3)")
+    ou = govde(g, "func olcegiUygula(")
+    if ou is None or "log != olcekLog" not in ou or "rightPriceScale: LCPriceScaleOpts(mode: log ? .logarithmic : .normal)" not in ou:
+        yasa["A1"].append("aralık değişince kip yalnız farkta bir kez yazılmıyor")
+    uu = govde(g, "func updateUIView(")
+    if uu is None or "coordinator.olcegiUygula(SKEksenJS.logaritmikMi(aralik: interval))" not in uu:
+        yasa["A1"].append("aralık değişimi ölçek kipine ulaşmıyor («Tümü»ne geçince log olmaz)")
     yl = govde(g, "func yler(")
-    if yl is None or "SKTrainGrafikSunum.dogrusalAra(" not in yl:
-        yasa["A1"].append("Train `yler` doğrusal ara değer kullanmıyor (ölçek doğrusal, ara değer log kalırsa bantlar kayar)")
+    if yl is None or "SKTrainGrafikSunum.dogrusalAra(" not in yl or "coordinator?.olcekLog == true" not in yl:
+        yasa["A1"].append("Train `yler` ara değeri ölçek kipine göre seçmiyor (kip ile ara değer ayrışırsa bantlar kayar)")
 
     # W1
     mod = govde(f, "func simulatedChartWatermark(")

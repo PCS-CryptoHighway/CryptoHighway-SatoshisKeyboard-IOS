@@ -99,8 +99,8 @@ MUTASYONLAR = [
      "            eksen = (hane, dil)\n"
      "            chartRef.applyOptions(options: LCChartOptions(handleScale: .enabled(true)))\n"),
     ("M15 L4 autoScale: false", "L4 OTOMATİK", GRAFIK,
-     "            autoScale: true,\n            mode: .normal,",
-     "            autoScale: false,\n            mode: .normal,"),
+     "            autoScale: true,\n            mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal,",
+     "            autoScale: false,\n            mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal,"),
     ("M16 L5 başka dosyada autoScale kapatan", "L5 REPO ÇAPI", CRYPTO, CRYPTO_CAPA,
      CRYPTO_CAPA + "import LightweightCharts\n"
      "private func _olcekKapat(_ c: LightweightCharts) { c.priceScale(priceScaleId: \"right\").applyOptions(options: PriceScaleOptions(autoScale: false)) }\n"),

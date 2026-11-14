@@ -574,6 +574,13 @@ enum SKTrainGrafikSunum {
 
     /// Brif 545 · K1 toplu ölçüm: doğrusal fiyat ekseninde (X255) y, fiyatın doğrusal işlevidir → iki ölçülmüş uçtan
     /// (lo, yLo) · (hi, yHi) aradaki her fiyatın y'si. Uçlar aynıysa yLo; geçersiz fiyat `nil`.
+    /// X255: log ölçekte (yalnız Pro «Tümü») y, ln(fiyat)'ın doğrusal işlevidir. Uçlar aynıysa yLo; geçersiz fiyat `nil`.
+    static func logAra(_ p: Double, lo: Double, yLo: Double, hi: Double, yHi: Double) -> Double? {
+        guard p.isFinite, p > 0, lo > 0, hi > 0, yLo.isFinite, yHi.isFinite else { return nil }
+        guard hi != lo else { return p == lo ? yLo : nil }
+        return yLo + (log(p) - log(lo)) / (log(hi) - log(lo)) * (yHi - yLo)
+    }
+
     static func dogrusalAra(_ p: Double, lo: Double, yLo: Double, hi: Double, yHi: Double) -> Double? {
         guard p.isFinite, p > 0, lo > 0, hi > 0, yLo.isFinite, yHi.isFinite else { return nil }
         guard hi != lo else { return p == lo ? yLo : nil }

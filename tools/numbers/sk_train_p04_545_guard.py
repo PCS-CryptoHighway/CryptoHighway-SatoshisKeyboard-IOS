@@ -188,7 +188,7 @@ def caginan(yasa: dict[str, list[str]]) -> None:
     yl = duz(D534.blok(D534.yorumsuz(oku(CHART, yasa)), "    func yler("))
     if "SKTrainGrafikSunum.dogrusalAra(" not in yl or yl.count("await y(") != 2:
         yasa["C"].append("`yler` iki uç ölçümü + doğrusal ara değer değil")
-    if "mode: .normal," not in ch:
+    if "mode: SKEksenJS.logaritmikMi(aralik: interval) ? .logarithmic : .normal," not in ch:
         yasa["C"].append("fiyat ekseni doğrusal değil (X255) — `yler` doğrusal ara değeri geçersiz")
     if "func x(zamanSn: TimeInterval) async -> CGFloat?" not in ch or "timeToCoordinate(time: .utc(timestamp: zamanSn + tzOffset))" not in ch:
         yasa["C"].append("`x(zamanSn:)` imzası/tzOffset (546 ile ortak imza) değil")
