@@ -77,12 +77,15 @@ final class X248KareOlcum: XCTestCase {
         kaydet("eth-gecis", dil)
         Thread.sleep(forTimeInterval: 12)
         kaydet("eth", dil)
-        // S1 · S6: uç etiket saate bağlı (etiket kenara denk gelince) — grafikte küçük yatay kaydırmalarla her zaman
-        // dilimi kenardan geçer; her adımın karesi. Dikey konum 240 pt grafik alanının ortası (başlık kartının altı).
+        // S1 · S6: uç etiket saate bağlı (etiket kenara denk gelince) — grafikte yatay kaydırmalarla zaman dilimi kenardan
+        // geçer; her adımın karesi. 40 pt ≈ 11 mum; 30 dk'lık etiket aralığı ≈ 108 pt → 8 adımın kalanları ≤ 16 pt
+        // aralıklı, kenar bölgesine en az bir kez düşer. Yavaş sürükleme + sonda bekleme: atalet kaydırması yok.
+        // Dikey konum 240 pt grafik alanının ortası (başlık kartının altı; 11 pt'lik ilk deneme grafiği oynatmadı).
         let kok = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
         for i in 1...8 {
-            kok.withOffset(CGVector(dx: 150, dy: 420)).press(forDuration: 0.05,
-                                                              thenDragTo: kok.withOffset(CGVector(dx: 150 + 11, dy: 420)))
+            kok.withOffset(CGVector(dx: 120, dy: 420)).press(forDuration: 0.1,
+                                                              thenDragTo: kok.withOffset(CGVector(dx: 160, dy: 420)),
+                                                              withVelocity: .slow, thenHoldForDuration: 0.3)
             Thread.sleep(forTimeInterval: 1.2)
             kaydet("eth-kaydir-\(i)", dil)
         }
