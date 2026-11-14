@@ -92,14 +92,16 @@ struct ProCoinCard: View {
                             // Roll — contentTransition animasyonsuz değişimde
                             // ÇALIŞMAZ; 500ms tick'te rakamlar artık yuvarlanır.
                             .animation(RDLMotion.honest(RDLMotion.reveal), value: price)
-                            // Tek-atış tick glow — yön renginde ışır, söner.
-                            .shadow(color: tickColor.opacity(0.45 * tickFlash), radius: normalize(4))
+                            .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                            // Tek-atış tick glow — yön renginde ışır, söner (X256: `SKTikIsiltisi`, sabit gölge + opaklık).
+                            .skTikIsiltisi(tickColor, guc: 0.45, yaricap: normalize(4), flash: tickFlash)
 
                         Text(changeText)
                             .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
                             .foregroundStyle(changeColor)
                             .contentTransition(.numericText())
                             .animation(RDLMotion.honest(RDLMotion.reveal), value: dayChangePct)
+                            .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
                     }
                 }
 

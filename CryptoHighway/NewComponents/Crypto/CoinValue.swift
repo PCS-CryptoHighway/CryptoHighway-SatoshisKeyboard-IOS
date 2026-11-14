@@ -52,12 +52,13 @@ struct CoinValue: View {
                         .fill(tickColor)
                         .frame(width: normalize(6), height: normalize(6))
                         .opacity(0.32 + 0.68 * tickFlash)
-                        .shadow(color: tickColor.opacity(0.7 * tickFlash), radius: normalize(4))
+                        // X256: ışıltı sabit gölge + opaklık (`SKTikIsiltisi`); renkli gölge her kareyi yeniden çizdiriyordu.
+                        .skTikIsiltisi(tickColor, guc: 0.7, yaricap: normalize(4), flash: tickFlash)
 
                     Text("$")
                         .font(.inter(normalize(32), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
-                        .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
+                        .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)
 
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
                     // 🔴 AÇIKÇA İŞARETLİ OLMAK OKUNABİLİR OLMAKTIR (2026-09-15 · 21.237)
@@ -105,8 +106,9 @@ struct CoinValue: View {
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.3), value: price)
-                    // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır.
-                    .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
+                    .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                    // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır (X256: `SKTikIsiltisi`).
+                    .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)
 
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
@@ -116,6 +118,7 @@ struct CoinValue: View {
                         .foregroundStyle(changeColor)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
+                        .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
 
                     Text(changePct == 0 ? "—%" : SKSayi.yuzde(changePct, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .medium))
@@ -128,6 +131,7 @@ struct CoinValue: View {
                         )
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: changePct)
+                        .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
                 }
             }
 

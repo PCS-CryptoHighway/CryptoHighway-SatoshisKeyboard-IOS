@@ -1,0 +1,15 @@
+M0 temiz kopya exit=0  ✅ x256_pro_perf: G tik ışıltısı sabit gölge + opaklık (CoinValue 3 · ProCoinCard 1 · TerminalMerchantsCard 1; 
+✅ M1 CoinValue fiyat ışıltısı renkli gölgeye döner → exit=1 (G)    G  NewComponents/Crypto/CoinValue.swift: tik ile değişen renkli gölge `.shadow(color: tickColor.o
+✅ M2 ProCoinCard ışıltısı renkli gölgeye döner → exit=1 (G)    G  NewComponents/Crypto/ProCoinCard.swift: tik ile değişen renkli gölge `.shadow(color: tickColor
+✅ M3 Merchants kartı ışıltısı renkli gölgeye döner → exit=1 (G)    G  NewComponents/Terminal/TerminalMerchantsCard.swift: tik ile değişen renkli gölge `.shadow(colo
+✅ M4 SKTikIsiltisi gölge alfasını flash ile çarpar → exit=1 (G)    G  SKTikIsiltisi: gölge alfası flash ile çarpılıyor (her kare yeniden çizim)
+✅ M5 başka ekranda tikle değişen renkli gölge doğar → exit=1 (G)    G  NewComponents/Crypto/CoinIconView.swift: tik ile değişen renkli gölge `.shadow(color: Color.br
+✅ M6 ortam ilk turda kurulur → exit=1 (T)    T  CryptoView:171 ortam `if zeminHazir` dalında değil
+✅ M7 defter ilk turda kurulur → exit=1 (T)    T  CryptoView defter `Section` `if altHazir` içinde değil
+✅ M8 zemin bayrağı aynı turda açılır → exit=1 (T)    T  CryptoView `zeminHazir` bir sonraki turda açılmıyor (`DispatchQueue.main.async { zeminHazir = 
+✅ M9 görsel ana thread'de çözülür → exit=1 (D)    D  CoinIconView `.backgroundDecode()` yok (görsel ana thread'de çözülür)
+✅ M10 ölçüm iskelesi repoya sızar → exit=1 (İ)    İ  Coordinators/AppCoordinator.swift: ölçüm iskelesi `-sk_x256_sekme` repoda
+✅ M11 CoinValue fiyat rakamı kart katmanına döner → exit=1 (K)    K  CoinValue.swift:67 tik rakamı kendi katmanında değil
+✅ M12 ProCoinCard değişim rakamı kart katmanına döner → exit=1 (K)    K  ProCoinCard.swift:76 tik rakamı kendi katmanında değil
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x256_pro_perf: G tik ışıltısı sabit gölge + opaklık (CoinValue 3 · ProCoinCard 1 · TerminalMerchan
+TOPLAM 13/13

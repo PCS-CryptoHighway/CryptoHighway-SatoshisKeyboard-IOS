@@ -257,8 +257,9 @@ struct TerminalMerchantsCard: View {
                     // Roll animasyonu — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ; canlı fiyat artık yuvarlanır.
                     .animation(RDLMotion.honest(.easeOut(duration: 0.3)), value: lastPrice)
-                    // Tek-atış tick glow — yön renginde ışır, söner.
-                    .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
+                    .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                    // Tek-atış tick glow — yön renginde ışır, söner (X256 rol kuralı: `SKTikIsiltisi`, sabit gölge + opaklık).
+                    .skTikIsiltisi(tickColor, guc: 0.5, yaricap: normalize(5), flash: tickFlash)
             }
 
             Text(verbatim: SKSayi.yuzde(Double(pair.priceChange24h) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; çözülemeyen değer — (KARAR 52 i)

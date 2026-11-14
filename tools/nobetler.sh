@@ -637,7 +637,9 @@ fi
 # 2026-11-14 · iOS sk-x258-alt-bosluk (orkestra 9624ef27, X251 · TF 2017 öncesi): 586 + x251_sinyal_yok_guard («sinyal yok» hata değildir — sunucunun `/intel/current` 404'ü `SignalViewModel.signalYok` üçüncü hâli, hata kutusu yerine mevcut söz «No signals yet» / «Henüz sinyal yok», kırmızı ikon / BİLİNMİYOR / RE-READ yok; ağ yok / 5xx eski hata kutusunda; veri yokken MTPI · LTPI · makro hüküm «—», trend dolgusu çizilmez — 0 / «Nötr» uydurulmaz; mutasyon 26/26) = 587.
 # 2026-11-14 · iOS sk-x258-alt-bosluk (orkestra 9624ef27, X258 · TF 2017 öncesi): 587 + x258_alt_bosluk_guard (sayfa sonu kapsülün üstünde — kapsülün payı yığının inset'inden içeriğe ulaşmıyordu; `SKAltPay` dünya kökü + itilen ekran içeriğinde `ortuPayi` kadar görünmez pay, başka takılma yok; `AltSeritAcikligi.pay` SK'de 0 / Classic 96, hiçbir alt pay `ortuPayi` eklemez (çift pay yok); saat şeridi malzemesiz gradyan, saat bandını zeminle örter (`dolu` 0,8), alt kenarda erir; mutasyon 18/18) = 588.
 # 2026-11-15 · orkestra b194c933 birleştirme: 590 + x251_sinyal_yok_guard + x258_alt_bosluk_guard = 592.
-NOBET_TABANI=592
+# 2026-11-14 · iOS sk-x256-pro-perf (orkestra 9624ef27, X256 · TF 2017 öncesi, ARA DURUM): 588 + x256_pro_perf_guard (Pro tik ışıltısı sabit gölge + opaklık `SKTikIsiltisi`, renkli flash gölgesi 0 · yuvarlanan rakam kendi katmanında `skKendiKatmani` 3·2·1 · Pro ağacı üç tur `zeminHazir`/`altHazir`/`proGrafikHazir` · `CoinIconView` arka planda çözer · ölçüm iskelesi `-sk_x256_sekme` repoda yok) = 588.
+# 2026-11-15 · orkestra b194c933 birleştirme: 592 + x256_pro_perf_guard = 593.
+NOBET_TABANI=593
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

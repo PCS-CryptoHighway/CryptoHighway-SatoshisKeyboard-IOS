@@ -22,6 +22,8 @@ struct CoinIconView: View {
                 )
             )
             .scaleFactor(UIScreen.main.scale)
+            // X256 — görsel ana thread dışında çözülür (Pro ilk açılış izinde `UIImage.init(data:)` ana thread'deydi).
+            .backgroundDecode()
             .cacheOriginalImage()
             .resizable()
             .scaledToFit()

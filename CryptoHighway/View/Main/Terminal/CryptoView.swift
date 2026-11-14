@@ -62,6 +62,13 @@ struct CryptoView: View {
     /// korunur (interval/coin dokunuşunda web görünümü sökülmez).
     /// 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y6).
     @State private var proGrafikHazir = false
+    /// X256 (TF 2017 öncesi) — Pro'nun süreçteki İLK açılışı tek turda kuruluyordu: 3/3 koşuda 371–386 ms
+    /// Microhang (`TF-2017-kanit/akicilik-0ffbf1a5/OLCUM.md`). Ağaç üç tura bölünür (263 Ö1 `proGrafikHazir`
+    /// emsali, aynı bayrak deseni): tur 1 başlık + fiyat + aksiyonlar (düz taban), tur 2 yaşayan ortam
+    /// (`zeminHazir`), tur 3 defter sekmesi (`altHazir`). Görünüm aynı; yalnız ilk 2 kare düz taban / boş defter.
+    /// Bayraklar bir kez `true` olur, geri dönmez (kaplama, dal değil).
+    @State private var zeminHazir = false
+    @State private var altHazir = false
     // X60-C (548 çapraz #5) — İLK GÖRÜNÜŞ ÖLÇÜLERİ. SE'de sekme şeridi açılışta yüzen alt barın
     // altında kalıyordu. Grafik boyu artık sabit değil: "sayfa tepedeyken sekme şeridi alt barın
     // üstünde biter" kuralından türer. Ölçüler YALNIZ sayfa tepedeyken (dinlenmede) güncellenir:
@@ -264,8 +271,15 @@ struct CryptoView: View {
             Color.rdlDerinlik
                 .ignoresSafeArea()
             #else
-            FocusChamberEnvironment(phase: heaterPhase)
-                .ignoresSafeArea()
+            // X256 — ortam bir sonraki turda (`zeminHazir`); ilk kare nötr odanın kendi taban rengi.
+            if zeminHazir {
+                FocusChamberEnvironment(phase: heaterPhase)
+                    .ignoresSafeArea()
+            } else {
+                Color.rdlDerinlik
+                    .ignoresSafeArea()
+                    .onAppear { DispatchQueue.main.async { zeminHazir = true } }
+            }
             #endif
             // X60-C #5 — ekranın ALT KENARI (global): görünümün alt kenarı + alt güvenli alan.
             // `ignoresSafeArea` bu ZStack'te ölçü kabını büyütmedi (402 pt'de ölçüldü: 62 + 34 pt eksik);
@@ -485,9 +499,12 @@ struct CryptoView: View {
                             .padding(.horizontal, normalizeWidth(16))
 
                         MarketProvenanceLine()
+                            // X256 — defter sekmesi (pozisyon / emir / geçmiş listeleri) ortamdan sonraki turda (`altHazir`).
+                            .onAppear { if !altHazir { DispatchQueue.main.async { altHazir = true } } }
 
                         Color.clear.frame(height: 0).id("listAnchor")
 
+                        if altHazir {
                         ///Sticky section
                         Section {
                             #if SK_K4_SEKME_STRUCT
@@ -592,6 +609,7 @@ struct CryptoView: View {
                                 .background { DoctrineBarTint() }
                                 .coachmarkAnchor("pro.tabs")
                         }
+                        }   // X256 `altHazir`
 
                         // Görsel tur 2 (HIGH) — buradaki 44 pt boşluk, o gün
                         // ALTTA SABİT duran disclaimer bandının payıydı. Bant
