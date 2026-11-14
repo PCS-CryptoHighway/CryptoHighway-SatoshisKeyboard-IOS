@@ -89,6 +89,14 @@ final class X248KareOlcum: XCTestCase {
             Thread.sleep(forTimeInterval: 1.2)
             kaydet("eth-kaydir-\(i)", dil)
         }
+        // X255 S4: iki parmakla büyütme (grafiğin web görünümü; LWC `handleScale.pinch` varsayılanı).
+        let web = app.webViews.firstMatch
+        print("=== X248 \(dil) web-gorunumu: \(web.exists) ===")
+        if web.exists {
+            web.pinch(withScale: 2.5, velocity: 1.5)
+            Thread.sleep(forTimeInterval: 1.5)
+            kaydet("eth-buyutme", dil)
+        }
         cip("jup-cip-once", dil, app, "JUP", "JUPITER")
         print("=== X248 \(dil) jup-secildi: \(sec(app, "JUP", "JUPITER")) ===")
         kaydet("jup-gecis", dil)
@@ -102,6 +110,21 @@ final class X248KareOlcum: XCTestCase {
         kaydet("jup-sessiz", dil)
         sozler("jup-sozler-37sn", dil, app)
         cip("jup-cip-37sn", dil, app, "JUP", "JUPITER")
+        // X255 (1 · 2 · 3): Pro sekmesinin grafiği (Classic `CryptoView`): eksen adımı, filigran, kaydırırken canlı etiket.
+        let pro = oge(app, "label == 'Pro'")
+        print("=== X248 \(dil) pro-sekmesi: \(pro.exists) ===")
+        if pro.exists {
+            pro.tap()
+            Thread.sleep(forTimeInterval: 15)
+            kaydet("pro", dil)
+            for i in 1...4 {
+                kok.withOffset(CGVector(dx: 120, dy: 520)).press(forDuration: 0.1,
+                                                                  thenDragTo: kok.withOffset(CGVector(dx: 160, dy: 520)),
+                                                                  withVelocity: .slow, thenHoldForDuration: 0.3)
+                Thread.sleep(forTimeInterval: 1.2)
+                kaydet("pro-kaydir-\(i)", dil)
+            }
+        }
         app.terminate()
     }
 
