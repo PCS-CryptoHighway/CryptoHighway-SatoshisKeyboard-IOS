@@ -43,29 +43,51 @@
 
 import SwiftUI
 
+/// X255 (2, TF 2017 yeni aday 06): çapraz filigran grafiğin TAMAMINA ortalanıyordu; döndürülmüş yazı sağdaki fiyat ekseni
+/// sütununa taşıp «68.000,00»ın üstüne biniyordu. Filigran yalnız ÇİZİM ALANINDA: sağda fiyat ekseni, altta saat şeridi
+/// payı ayrılır, yazı o alana sığacak kadar küçülür (döndürülmüş kutusu dahil), artanı kırpılır — eksen sayısına, fiyat
+/// etiketine, saat etiketine değmez. Paylar LWC eksenlerinin en genişinden (fiyat ekseni ≈ 10 haneli etiket + iç boşluk;
+/// saat şeridi ≈ yazı + iç boşluk), ekran ölçeğine bağlı değil (LWC yazısı ölçeklenmez).
+enum SimulatedChartWatermark {
+    static let fiyatEkseniPayi: CGFloat = 96
+    static let zamanEkseniPayi: CGFloat = 32
+    /// Döndürülmüş blok çizim alanı genişliğinin en çok bu oranında (−16°: kutu ≈ 0,96 g + 0,28 y).
+    static let genislikOrani: CGFloat = 0.78
+}
+
 extension View {
-    /// Grafiğin üzerine kalıcı "SIMULATED" filigranı bindirir.
-    /// Metinler [K]/[Ç] yasasına uygun: "SIMULATED" kanonik EN,
-    /// alt satırlar anahtarlı (`pro.sim.*`).
     func simulatedChartWatermark() -> some View {
-        overlay(alignment: .center) {
-            // İşlem SİMÜLE; veri CANLI/gerçek (Binance real-time).
-            // "SIMULATED FROM LIVE MARKET DATA" — gerçek borsa değil
-            // (ban-proof) ama fiyatlar anlık/gerçek (otantik deneyim).
-            VStack(spacing: normalizeHeight(2)) {
-                Text(AppLocale.t("sim.badge"))
-                    .font(.system(size: normalize(40), weight: .black, design: .rounded))
-                    .tracking(3)
-                Text(AppLocale.t("pro.sim.fromLiveData"))
-                    .font(.system(size: normalize(12), weight: .bold, design: .rounded))
-                    .tracking(2)
-                // Z-08 — Aşama-5 konum cümlesi filigranın üçüncü satırı.
-                Text(AppLocale.t("pro.sim.positioning"))
-                    .font(.system(size: normalize(10), weight: .bold, design: .rounded))
-                    .tracking(1.5)
+        overlay(alignment: .topLeading) {
+            GeometryReader { g in
+                let w = max(0, g.size.width - SimulatedChartWatermark.fiyatEkseniPayi)
+                let h = max(0, g.size.height - SimulatedChartWatermark.zamanEkseniPayi)
+                // İşlem SİMÜLE; veri CANLI/gerçek (Binance real-time).
+                // "SIMULATED FROM LIVE MARKET DATA" — gerçek borsa değil
+                // (ban-proof) ama fiyatlar anlık/gerçek (otantik deneyim).
+                VStack(spacing: normalizeHeight(2)) {
+                    Text(AppLocale.t("sim.badge"))
+                        .font(.system(size: normalize(40), weight: .black, design: .rounded))
+                        .tracking(3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.3)
+                    Text(AppLocale.t("pro.sim.fromLiveData"))
+                        .font(.system(size: normalize(12), weight: .bold, design: .rounded))
+                        .tracking(2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.3)
+                    // Z-08 — Aşama-5 konum cümlesi filigranın üçüncü satırı.
+                    Text(AppLocale.t("pro.sim.positioning"))
+                        .font(.system(size: normalize(10), weight: .bold, design: .rounded))
+                        .tracking(1.5)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.3)
+                }
+                .frame(maxWidth: w * SimulatedChartWatermark.genislikOrani)
+                .foregroundStyle(Color.rdlMetin.opacity(0.08))
+                .rotationEffect(.degrees(-16))
+                .frame(width: w, height: h)
+                .clipped()
             }
-            .foregroundStyle(Color.rdlMetin.opacity(0.08))
-            .rotationEffect(.degrees(-16))
             .allowsHitTesting(false)
         }
     }

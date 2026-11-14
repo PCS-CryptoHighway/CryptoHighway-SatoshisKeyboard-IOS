@@ -356,6 +356,10 @@ struct TradingChart: UIViewRepresentable {
         private var uygulananSonDeger: String?
         private var sonDegerCizgisi: PriceLine?
         private var sonDegerYazili: (fiyat: Double, hex: String)?
+        /// X255 (3, X254): görünür aralık aboneliği — `timeScale()` her çağrıda yeni nesne kurar, temsilci burada tutulur.
+        private var zamanOlcegi: TimeScaleApi?
+        /// X255: kaydırma ölçümü bekliyor (en çok `SKEksenJS.kaydirmaOlcumAraligi`da bir).
+        private var kaydirmaOlcumuBekliyor = false
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
@@ -400,6 +404,13 @@ struct TradingChart: UIViewRepresentable {
             lastCandle = pendingCandles.last
             sonDegeriUygula(sonDegerSoluk)
             fiyatCizgileriniUygula(bekleyenCizgiler)
+            // X255 (3, X254): kaydırınca ölçek değişir, X208'in fiyat cinsinden gizleme bandı bayatlıyordu (X248 kareleri:
+            // sürükleme bittikten 1,2 sn sonra «1.905,57» ↔ «1.906,00» üst üste). Görünür aralık değişince band yeniden ölçülür.
+            // Olay yalnız kaydırma / yakınlaştırma / yeni dakika mumunda gelir (tikte değil); ölçüm seyreltilir.
+            let ts = lightweightCharts.timeScale()
+            ts.delegate = self
+            ts.subscribeVisibleLogicalRangeChange()
+            zamanOlcegi = ts
         }
 
         /// Kimliğe göre fark: yeni → ekle · giden → sil · değişen → `applyOptions`.
@@ -572,6 +583,18 @@ struct TradingChart: UIViewRepresentable {
         /// X102: etiketli fiyat çizgilerinin fiyatları + etiket yüksekliğinin fiyat oranı (ilk çizginin ölçekteki konumundan,
         /// iki köprü çağrısı). Çizgi değişince ve veri yeniden yazılınca; canlı tikte değil (120 Hz kapısı).
         /// X208: LWC'nin son değer etiketi (canlı fiyat, `lastValueVisible`) de merkezdir — çizgisiz grafikte de ölçülür.
+        /// X255: görünür aralık değişti → gizleme bandı yeniden ölçülür. Ard arda gelen olaylar tek ölçümde birleşir; son olaydan
+        /// sonra en geç `kaydirmaOlcumAraligi` içinde bir ölçüm kesin koşar (durağan hâlde binme kalmaz).
+        func gorunurAralikDegisti() {
+            guard !kaydirmaOlcumuBekliyor else { return }
+            kaydirmaOlcumuBekliyor = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + SKEksenJS.kaydirmaOlcumAraligi) { [weak self] in
+                guard let self else { return }
+                self.kaydirmaOlcumuBekliyor = false
+                self.eksenGizlemeyiOlc()
+            }
+        }
+
         func eksenGizlemeyiOlc() {
             let canli = yaziliSonMum?.close
             let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat) + (canli.map { [$0] } ?? [])
@@ -885,6 +908,10 @@ extension SKEksenJS {
         + "w=this.measureText(s).width,l=x-w/2+T.e/k,r=x+w/2+T.e/k;if(l<-1||r>this.canvas.width/k+1)return;}"
         + "return y.apply(this,arguments);};C.skTamEtiket=1;}return function(){return null;};})()"
 
+    /// X255 (3): kaydırma sırasında gizleme bandı ölçümünün en sık aralığı (sn). 50 ms ≈ 6 kare: sürüklerken saniyede en çok
+    /// 20 ölçüm (her biri 2 köprü çağrısı), durunca son ölçüm en geç 50 ms sonra.
+    static let kaydirmaOlcumAraligi: Double = 0.05
+
     /// X248 (S2): seri boşken eksen sayısı yok (eski coinin ölçeği ekranda kalmaz).
     static let bosBicimleyici = "(function(){return function(){return '';};})()"
 
@@ -1031,3 +1058,11 @@ enum SKOlcekKapsami {
     }
 }
 // OLCEK-KAPSAM-SAF:SON
+
+// MARK: - X255 görünür aralık temsilcisi
+
+extension TradingChart.Coordinator: TimeScaleDelegate {
+    func didVisibleLogicalRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: LogicalRange?) { gorunurAralikDegisti() }
+    func didVisibleTimeRangeChange(onTimeScale timeScale: TimeScaleApi, parameters: TimeRange?) {}
+    func didReceiveTimeScaleSizeChangeWithParameters(onTimeScale timeScale: TimeScaleApi, parameters: Rectangle?) {}
+}
