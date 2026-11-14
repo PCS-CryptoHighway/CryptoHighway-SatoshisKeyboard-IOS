@@ -327,6 +327,24 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
             or yk.count("SKPiyasaServisi.ortak.klines(") != 1 or yk.count("MarketService.shared.getChart(") != 1 \
             or "static let mumSayisi = 300" not in t:
         yasa["T"].append("SKFiyatGrafigi: `.mum` geçmişi `/market/klines` 1m ×300 değil ya da `.alan` `/market/chart`ı yitirdi")
+    # X231 görünüm: mum yolunda `fitContent` yok — yalnız anahtarın ilk dolu yazımında son 60 mum (+4), sonra kaydırma korunur;
+    # `sonMumGorunumu` nil (varsayılan: Classic · Arena · LSA · Pro · Train) her `setData`'da `fitContent`, birebir.
+    if not tc or "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil)" not in tc[0] \
+            or "static let gorunurMum = 60" not in t:
+        yasa["T"].append("SKFiyatGrafigi: `.mum` görünümü son 60 mum değil (300 mum `fitContent`e sıkışır, çizgi gibi okunur)")
+    chg = yorumsuz(oku(UYG / "NewComponents/Crypto/TradingChart.swift", yasa))
+    sd = chg[chg.find("func setData(candles: [Candle])"):chg.find("func updateLast(candle: Candle)")]
+    if "var sonMumGorunumu: Int? = nil" not in chg \
+            or not re.search(r"if let n = sonMumGorunumu \{\s*if !gorunumKuruldu, !candles\.isEmpty \{\s*let c = Double\(candles\.count\)\s*"
+                             r"chartRef\?\.timeScale\(\)\.setVisibleLogicalRange\(range: FromToRange\(from: c - Double\(n\), to: c \+ 4\)\)\s*"
+                             r"gorunumKuruldu = true\s*\}\s*\} else \{\s*chartRef\?\.timeScale\(\)\.fitContent\(\)\s*\}", sd) \
+            or sd.count("fitContent()") != 1 or "coordinator.gorunumKuruldu = false" not in chg:
+        yasa["T"].append("TradingChart: görünüm kuralı bozuk (mum yolunda `fitContent` / her yazımda zıplama / varsayılan `fitContent` değil)")
+    for a in [a for p2 in sorted(UYG.rglob("*.swift")) if p2 != TERMINAL and "Arsiv" not in p2.parts
+              for a in cagrilar(yorumsuz(p2.read_text(encoding="utf-8")), "TradingChart")]:
+        if "sonMumGorunumu:" in a:
+            yasa["T"].append("SK Terminal dışı `TradingChart(` `sonMumGorunumu` veriyor (alan / Train görünümü değişmez)")
+            break
     kok = yorumsuz(oku(UYG / "SK/Terminal/SKTerminalKoku.swift", yasa))
     if len(re.findall(r"SKFiyatGrafigi\(", kok)) != 1 or "kaynak: .mum)" not in kok:
         yasa["T"].append("SK Terminal grafiği `kaynak: .mum` vermiyor (alan serisi SK Terminal'e döndü)")

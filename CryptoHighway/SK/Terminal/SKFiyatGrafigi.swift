@@ -189,7 +189,8 @@ struct SKFiyatGrafigi: View {
                          cizimHatasi: { cizimYok = true },
                          cevirici: cevirici,
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
-                         seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan)
+                         seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan,
+                         sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil)
         } else {
             Color.clear
         }
@@ -291,6 +292,8 @@ enum SKFiyatGrafikSunum {
     static let pencere = 400
     /// KARAR 159: SK Terminal'in istediği geçmiş — `GET /market/klines` 1m ×300 (web Terminal ve X231 karar notuyla aynı).
     static let mumSayisi = 300
+    /// X231: ilk açılışta görünen son mum sayısı (prototip / web LWC varsayılanı ~55, RN 60); geri kaydırılır, 300'ün tamamı orada.
+    static let gorunurMum = 60
 
     /// `/market/klines` satırları → mumlar (KARAR 159): Train'in süzgeci (`SKTrainGrafikSunum.mum`: sonlu olmayan, düşük ≤ 0,
     /// yüksek < max(açılış, kapanış) … düşer); ms → sn. Sıra korunur; aynı ya da geri açılışlı satır düşer (yarış / sırasız yanıt).

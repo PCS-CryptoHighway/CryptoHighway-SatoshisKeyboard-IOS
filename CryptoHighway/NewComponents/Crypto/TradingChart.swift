@@ -66,6 +66,11 @@ struct TradingChart: UIViewRepresentable {
     /// (setData · son mum) sonra bir kez çağrılır — çağıran fiyat→y'yi yeniden
     /// sorar. `nil` = çağrı yok (bugünkü davranış).
     var olcekDegisti: (() -> Void)? = nil
+    /// X231 (KARAR 159): görünür pencere. `nil` = her `setData`'da `fitContent` (bugünkü davranış: Classic · Arena · LSA ·
+    /// Pro · Train). `n` = yalnız anahtar (sembol / aralık) değişip ilk dolu veri yazılınca bir kez son `n` mum + 4 boşluk
+    /// (prototip / web LWC varsayılanı ~55 mum, RN `from n-60, to n+4`); sonra kullanıcının kaydırması korunur (yeni mum
+    /// gelince zıplamaz). Yalnız SK Terminal verir (`SKFiyatGrafigi` `.mum`).
+    var sonMumGorunumu: Int? = nil
 
     enum SeriTuru: Equatable {
         case alan
@@ -172,6 +177,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.bekleyenHane = hane
         context.coordinator.cizimHatasi = cizimHatasi
         context.coordinator.seriTuru = seriTuru
+        context.coordinator.sonMumGorunumu = sonMumGorunumu
         context.coordinator.hacim = hacim
         context.coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = context.coordinator
@@ -228,6 +234,7 @@ struct TradingChart: UIViewRepresentable {
 
         let keyChanged = symbol != coordinator.lastSymbol || interval != coordinator.lastInterval
         if keyChanged {
+            coordinator.gorunumKuruldu = false
             // 2026-05-07 — Coin geçişinde candles henüz fetch edilmediyse
             // (boş array) Lightweight Charts setData([]) çağrısında price
             // scale'i RESET ETMİYOR; eski coin'in Y-axis range'i korunuyor
@@ -288,6 +295,9 @@ struct TradingChart: UIViewRepresentable {
         var seriTuru: SeriTuru = .alan
         var hacim: Hacim?
         var olcekDegisti: (() -> Void)?
+        /// X231: `TradingChart.sonMumGorunumu`; `gorunumKuruldu` anahtar değişince sıfırlanır.
+        var sonMumGorunumu: Int?
+        var gorunumKuruldu = false
         var lastFirstOpen: Double?
         /// Fiyat çizgilerinin, çeviricinin ve eksen biçiminin oturduğu seri.
         var anaSeri: (any SeriesApi)? { series ?? mumSerisi ?? cizgiSerisi }
@@ -515,7 +525,16 @@ struct TradingChart: UIViewRepresentable {
             // sadece "ALL"da fitContent yapılıyordu. Her setData çağrısında
             // zoom yeni veriye uyarlanır → kullanıcı interval seçer seçmez
             // chart anlık görsel olarak yenilenir.
-            chartRef?.timeScale().fitContent()
+            if let n = sonMumGorunumu {
+                // X231: yalnız anahtarın ilk dolu yazımında son n mum; sonraki yazımlar (yeni mum · pencere kaydı) kaydırmaya dokunmaz.
+                if !gorunumKuruldu, !candles.isEmpty {
+                    let c = Double(candles.count)
+                    chartRef?.timeScale().setVisibleLogicalRange(range: FromToRange(from: c - Double(n), to: c + 4))
+                    gorunumKuruldu = true
+                }
+            } else {
+                chartRef?.timeScale().fitContent()
+            }
             olcegiBildir()
             // X208: canlı fiyat (son değer etiketi) merkez — çizgisiz grafikte de ölçülür.
             DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
