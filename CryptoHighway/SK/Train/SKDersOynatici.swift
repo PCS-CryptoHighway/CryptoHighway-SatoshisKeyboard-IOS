@@ -220,6 +220,8 @@ final class SKDersOynaticiDurumu {
             // P18 okuma seçimi tahmin kilidi (P04 rolü, `tradeOpen` bir kez); kendiliğinden kart sessiz.
             // I-P17a: P17 bölge kilidi P04 kilidiyle aynı rol (tek ses profili; plan §3 kabul I-P17a).
             if !akisKarti { kabulSesi(oncekiDolum: 0, tur, bolgeKilidi: ders.kart.kalip == .bolge || ders.kart.kalip == .kabulRet || ders.kart.kalip == .akis) }
+            // X281: basışın cevabı (açılan tur) şeride HEMEN yazılır; şerit `GET /sefer`i beklemez, okuma arkadan tamamlar.
+            acilanTuruYaz(tur, seferId: s.id)
             await tazele(s.id)
             return nil
         } catch {
@@ -230,6 +232,20 @@ final class SKDersOynaticiDurumu {
             hataSesi(h)
             return h
         }
+    }
+
+    /// X281 (TF 2017 öncesi): «SONRAKİ TUR / TURU OYNA» basışından sonra şerit eski turun BİTTİ hâlinde, `POST` cevabından
+    /// sonra bir de `GET /sefer` dönene dek kalıyordu. `POST /sefer/:id/tur` cevabı açılan turun kendisidir (sunucunun
+    /// DTO'su, uydurma yok) → seferin listesine hemen eklenir (`seferAc`ın cevabı doğrudan yazması emsali). Bitmiş tur
+    /// eklenmez (kazanç / kayıp sesi `tazele`nin kıyasında çalar, `gecisiSoyle`); tur listede varsa okuma yazar. Uçuştaki
+    /// eski okumalar düşer (X162 sırası): eklenen turu karar öncesi bir okuma geri saramaz.
+    private func acilanTuruYaz(_ tur: SKTrainTurDTO, seferId: String) {
+        guard let s = sefer, s.id == seferId, s.durum == .acik,
+              let liste = SKAcilanTur.ekle(s.turlar, yeni: tur, bitti: tur.durum.bittiMi) else { return }
+        sira.basla("sefer")
+        let guncel = s.turlarla(liste)
+        // Yeni tur = yapı değişimi (554: reveal yalnız yapı değişince) → okumanın yeni tur reveal'iyle aynı an.
+        RDLMotion.akici(RDLMotion.reveal) { sefer = guncel }
     }
 
     /// Bekleyen anahtarın kapsamı: gövdenin `islem`i; P18'de o eylemin kartı (`SKP18Kapi.idemKapsami`, sunucunun görünür durumundan).
@@ -323,6 +339,17 @@ final class SKDersOynaticiDurumu {
         }
     }
 }
+
+// ACILAN-TUR-SAF:BAS
+/// X281 saf kural (yalnız stdlib; nöbet `swiftc` ile koşar): basışın açtığı tur listeye eklenir mi.
+/// `nil` = dokunma (tur bitmiş → ses ve karne okumadan gelir · tur zaten listede → okuma yazar).
+enum SKAcilanTur {
+    static func ekle<T: Identifiable>(_ turlar: [T], yeni: T, bitti: Bool) -> [T]? {
+        guard !bitti, !turlar.contains(where: { $0.id == yeni.id }) else { return nil }
+        return turlar + [yeni]
+    }
+}
+// ACILAN-TUR-SAF:SON
 
 // MARK: - Ekran
 

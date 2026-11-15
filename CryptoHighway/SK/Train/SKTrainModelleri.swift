@@ -377,6 +377,17 @@ struct SKTrainSeferDTO: Decodable, Equatable, Identifiable {
     let odul: SKTrainOdulDTO?
 }
 
+extension SKTrainSeferDTO {
+    /// X281: aynı sefer, yalnız tur listesi farklı (basışın açtığı tur `GET /sefer`ten önce eklenir,
+    /// `SKDersOynaticiDurumu.acilanTuruYaz`). Üye kurucusu: sefere alan eklenince derleyici burayı ister.
+    func turlarla(_ yeniTurlar: [SKTrainTurDTO]) -> SKTrainSeferDTO {
+        SKTrainSeferDTO(id: id, dersId: dersId, durum: durum, baslangicP1x: baslangicP1x, bakiyeP1x: bakiyeP1x,
+                        hedefTur: hedefTur, bitenTur: bitenTur, acildi: acildi, bitti: bitti, turlar: yeniTurlar,
+                        karne: karne, araKarne: araKarne, siradakiTur: siradakiTur, p05Olcer: p05Olcer,
+                        p03Izleme: p03Izleme, p15Izleme: p15Izleme, p16Izleme: p16Izleme, p18Izleme: p18Izleme, odul: odul)
+    }
+}
+
 /// `P05OlcerSatiriSemasi` (Server 542 `kalip/tp-sl-tur.ts`) — tip ve çözüm; çizim 546'da.
 struct SKTrainP05OlcerSatiri: Decodable, Equatable {
     let sembol: String
