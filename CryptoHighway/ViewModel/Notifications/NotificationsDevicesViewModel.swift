@@ -6,6 +6,7 @@
 //
 
 import Combine
+import FirebaseAuth
 import Foundation
 import UIKit
 import UserNotifications
@@ -38,6 +39,37 @@ final class NotificationsDevicesViewModel: ObservableObject {
     @Published var registeredDevice: NotificationsDeviceData? = nil
 
     private var cancellables = Set<AnyCancellable>()
+
+    /// X314: bu süreçte sunucuya yazılan son cihaz kaydının anahtarı (`CihazKaydiKapisi.anahtar`).
+    private(set) static var sonYazilanKayit: String?
+
+    /// X314 — FCM token geldi (`AppDelegate.messaging(_:didReceiveRegistrationToken:)`).
+    /// Kök göründüğünde APNs token henüz yoksa FCM token vermez ve kayıt düşer; token
+    /// gelince kayıt BİR KEZ yeniden denenir. İzin mantığı `requestPermissionAndRegister`
+    /// ile aynı (yalnız izinli durumlar; izin istenmez); oturum yoksa ya da aynı hesap +
+    /// token + dil bu süreçte zaten yazıldıysa istek atılmaz. Yol: `registerCurrentDevice`.
+    func fcmTokenGeldi(_ fcmToken: String) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let izinli: Bool
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral: izinli = true
+            default: izinli = false
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                let anahtar = CihazKaydiKapisi.anahtar(
+                    uid: FirebaseAuthService.shared.currentUser?.uid,
+                    fcmToken: fcmToken,
+                    dil: AppLocale.pushLocale()
+                )
+                guard CihazKaydiKapisi.yenidenDene(
+                    anahtar: anahtar, sonYazilan: Self.sonYazilanKayit,
+                    izinli: izinli, kayitSuruyor: self.isRegistering
+                ) else { return }
+                self.registerCurrentDevice()
+            }
+        }
+    }
 
     init() {
         // Bkz. `shared` başlığı — `nil` kontrolü hem "hiç kaydedilmedi" hem
@@ -151,6 +183,8 @@ final class NotificationsDevicesViewModel: ObservableObject {
                 timezone: timezone,
                 appVersion: appVersion
             )
+            // X314: yazılan kaydın anahtarı (hesap · token · dil) — token gelişindeki tekrar denemesi bunu okur.
+            .map { ($0, CihazKaydiKapisi.anahtar(uid: authService.currentUser?.uid, fcmToken: fcmToken, dil: locale)) }
         }
         .receive(on: DispatchQueue.main) // Sonuç zaten main thread'e düşüyor, burası doğru.
         .sink { [weak self] completion in
@@ -159,7 +193,8 @@ final class NotificationsDevicesViewModel: ObservableObject {
             if case .failure(let error) = completion {
                 self.errorMessage = error.localizedDescription
             }
-        } receiveValue: { [weak self] response in
+        } receiveValue: { [weak self] (response, yazilanAnahtar) in
+            Self.sonYazilanKayit = yazilanAnahtar
             self?.registeredDevice = response.data
             // 🔴 KALICI SAKLA (2026-08-21): eskiden kimlik yalnız BU VM'in
             // belleğindeydi ve uygulama kapanınca kayboluyordu. Çıkışta cihaz
@@ -201,6 +236,7 @@ final class NotificationsDevicesViewModel: ObservableObject {
         // Kimliği HEMEN düş: istek başarısız olsa bile bu cihaz artık bu
         // hesabın kaydı sayılmaz; sonraki giriş yeniden kaydeder.
         defaults.removeObject(forKey: kayitliCihazIdKey)
+        sonYazilanKayit = nil // X314: çıkıştan sonraki girişte token gelişi yeniden kaydedebilsin
 
         var abone: AnyCancellable?
         abone = FirebaseAuthService.shared.getTokenAsync()

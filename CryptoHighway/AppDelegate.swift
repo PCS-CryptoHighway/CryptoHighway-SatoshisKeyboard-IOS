@@ -149,7 +149,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         _ messaging: Messaging,
         didReceiveRegistrationToken fcmToken: String?
     ) {
-        // FCM token received
+        // X314: kök göründüğünde APNs token henüz yoksa kayıt düşüyordu (FCM token vermez) ve
+        // bu kanca boş olduğu için o oturumda cihaz hiç kaydolmuyordu. Token gelince kayıt bir
+        // kez yeniden denenir; kapı (oturum · izin · aynı kayıt) `CihazKaydiKapisi`nde.
+        guard let fcmToken, !fcmToken.isEmpty else { return }
+        DispatchQueue.main.async {
+            NotificationsDevicesViewModel.shared?.fcmTokenGeldi(fcmToken)
+        }
     }
 
     // Uygulama AÇIKKEN bildirim gelince burası çalışır
