@@ -36,6 +36,29 @@ enum NotificationType: String, CaseIterable, Identifiable {
         }
     }
     
+    /// X260 (TF 2017 öncesi): bildirim satırının konu etiketi. Satır ham
+    /// sunucu konusunu (`SYSTEM` · `TRADE`) basıyordu — TR ekranda İngilizce
+    /// kalıyordu. Ayarlar › Bildirimler konu anahtarları, uygulama dilinde büyük
+    /// harfle: EN `TRADE` aynen, TR `İŞLEM`. Tanınmayan konu ham kalır (kod).
+    static func satirEtiketi(_ konu: String) -> String {
+        guard let tur = NotificationType(rawValue: konu.buyukHarf(.kod)) else {
+            return konu.buyukHarf(.kod)
+        }
+        // Anahtar çözümü açık yazılır (Ayarlar › Bildirimler konu satırlarının anahtarları);
+        // ham `title` literali büyük harf bağlamına girmez (`tr_buyuk_ad` K2).
+        let metin: String
+        switch tur {
+        case .all:         return konu.buyukHarf(.kod)   // sunucu konusu değil, yalnız sekme
+        case .marketPlace: metin = AppLocale.t("settings.notif.topic.marketplace")
+        case .trade:       metin = AppLocale.t("settings.notif.topic.trade")
+        case .social:      metin = AppLocale.t("settings.notif.topic.social")
+        case .system:      metin = AppLocale.t("settings.notif.topic.system")
+        case .marketing:   metin = AppLocale.t("settings.notif.topic.marketing")
+        case .signal:      metin = AppLocale.t("notif.topic.signal")
+        }
+        return metin.buyukHarf(.dil)
+    }
+
     var iconName: String {
             switch self {
             case .all: return ""

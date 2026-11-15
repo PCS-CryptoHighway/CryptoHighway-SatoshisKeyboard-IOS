@@ -232,7 +232,7 @@ struct Notifications: View {
                                     ) ?? .system
                                 NotificationsItem(
                                     imageName: notificationType.iconName,
-                                    notificationName: item.topic,
+                                    notificationName: NotificationType.satirEtiketi(item.topic),
                                     sentAt: item.sentAt,
                                     title: item.title,
                                     description: item.body,
