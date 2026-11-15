@@ -213,7 +213,10 @@ struct SKEmirPaneli: View {
         // X262 · KARAR 160 (e): basış önce formun tarafını yazar (pilot `patch({ side })`, `OrderPanel.tsx:86`) —
         // açılış reddedilse de kotasyon bu tarafa döner.
         durum.secilenYon = yon
-        guard !durum.mesgul, let m = durum.marj, m > 0 else { return }
+        guard !durum.mesgul else { return }
+        // X262 · S1: teminat boş / 0 iken basış SESSİZ kalmaz (pilot `OrderPanel.tsx:96-99` «Enter a margin first»;
+        // Onay 284 web baytı). Tuşun görünümü değişmez (tuş = onay, M1D §2.6).
+        guard let m = durum.marj, m > 0 else { durum.durum(.teminatYok); return }
         odak = nil
         durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
         durum.mesgulYap(true)

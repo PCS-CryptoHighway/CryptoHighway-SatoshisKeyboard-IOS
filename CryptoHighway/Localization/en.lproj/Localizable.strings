@@ -4260,6 +4260,7 @@
 "sk.terminal.hata.kaynak" = "No live source yet.";
 "sk.terminal.hata.yok" = "That position is gone.";
 "sk.terminal.hata.ag" = "Could not reach the server.";
+"sk.terminal.hata.teminat" = "Enter a margin first";
 "sk.terminal.markets" = "MARKETS";
 "sk.terminal.yeniPozisyon" = "NEW POSITION · %@ · %@";
 "sk.terminal.taraf" = "SIDE";

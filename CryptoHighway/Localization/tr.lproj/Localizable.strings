@@ -4094,6 +4094,7 @@
 "sk.terminal.hata.kaynak" = "Henüz canlı kaynak yok.";
 "sk.terminal.hata.yok" = "O pozisyon artık yok.";
 "sk.terminal.hata.ag" = "Sunucuya ulaşılamadı.";
+"sk.terminal.hata.teminat" = "Önce teminat gir";
 "sk.terminal.markets" = "PİYASALAR";
 "sk.terminal.yeniPozisyon" = "YENİ POZİSYON · %@ · %@";
 "sk.terminal.taraf" = "TARAF";

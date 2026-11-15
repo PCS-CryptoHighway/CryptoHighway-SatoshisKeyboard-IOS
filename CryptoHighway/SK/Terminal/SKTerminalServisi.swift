@@ -340,6 +340,8 @@ enum SKTerminalHatasi: Error, Equatable {
     /// diyordu). 5xx · ağ · çözümleme `ulasilamadi`da kalır.
     case istekReddi
     case ulasilamadi              // ağ, çözümleme, 5xx, bilinmeyen
+    /// X262 · KARAR 160 (e) · Onay 284: istemci reddi — teminat boş / 0 iken LONG/SHORT basıldı (sunucuya gidilmez).
+    case teminatYok
 
     /// X97 #10: Signal Board · Live Flow kendi sayfası da olur; orada «terminal açık değil» konuyu
     /// yanlış söyler (X76 kare). Modül kapalı satırı kök ailesinin onaylı cümlesi, öteki hâller aynen.
@@ -370,6 +372,7 @@ enum SKTerminalHatasi: Error, Equatable {
         case .sinirli: return "errors.backend.rateLimited"
         case .istekReddi: return "errors.http.badRequest"
         case .ulasilamadi: return "sk.terminal.hata.ag"
+        case .teminatYok: return "sk.terminal.hata.teminat"   // Onay 284: web `order.enterMargin` baytı
         }
     }
 
