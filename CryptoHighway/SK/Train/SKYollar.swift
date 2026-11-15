@@ -206,8 +206,9 @@ private struct SKYolCubugu: View {
 
     var body: some View {
         let oran = yayindaki > 0 ? min(1, Double(biten) / Double(yayindaki)) : 0
+        // İz = girdi zemini (M0 `bg-panel-2` = `--in`; B29 · X289), çizgi değil.
         Capsule()
-            .fill(Color.rdlCizgi)
+            .fill(Color.rdlGirdi)
             .overlay {
                 Capsule()
                     .fill(Color.rdlAmber)

@@ -227,8 +227,10 @@ struct SKTrainKoku: View {
                     .foregroundStyle(Color.rdlSoluk)
             }
             // M0 `bar`: oran yalnız çubuğun geometrisi (biten / yayındaki).
+            // İz = girdi zemini (M0 `bg-panel-2` = `--in`; B29 · X289): çizgi
+            // rengiyle 0/3 dolu gibi okunuyordu. Emsal `SKStreakKoku` ilerleme izi.
             Rectangle()
-                .fill(Color.rdlCizgi)
+                .fill(Color.rdlGirdi)
                 .frame(height: normalizeHeight(3))
                 .overlay(alignment: .leading) {
                     Rectangle()

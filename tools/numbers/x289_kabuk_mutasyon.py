@@ -21,6 +21,9 @@ KAB = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
 DUN = "CryptoHighway/SK/Kabuk/SKDunya.swift"
 RAYS = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 NAV = "CryptoHighway/SK/Kabuk/SKAltNavigator.swift"
+TKOK = "CryptoHighway/SK/Train/SKTrainKoku.swift"
+YOL = "CryptoHighway/SK/Train/SKYollar.swift"
+STRK = "CryptoHighway/SK/Ekranlar/SKStreakKoku.swift"
 CAM = ("        Capsule()\n            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))\n"
        "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n")
 
@@ -73,7 +76,19 @@ MUTANTLAR = [
     ("M27 kapsül camsız", NAV, "        .background { cam }\n", "", "K"),
     ("M28 malzeme kalın", NAV, "            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))",
      "            .fill(.regularMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))", "K"),
+    # I — Train ilerleme izi (B29)
+    ("M30 Train kökü izi çizgi (eski hâl)", TKOK, "            Rectangle()\n                .fill(Color.rdlGirdi)",
+     "            Rectangle()\n                .fill(Color.rdlCizgi)", "I"),
+    ("M31 yollar izi çizgi (eski hâl)", YOL, "        Capsule()\n            .fill(Color.rdlGirdi)",
+     "        Capsule()\n            .fill(Color.rdlCizgi)", "I"),
+    ("M32 iz kalınlaşır", YOL, "            .frame(height: normalize(3))\n            .clipShape(Capsule())",
+     "            .frame(height: normalize(4))\n            .clipShape(Capsule())", "I"),
+    ("M33 dolgu amber değil", TKOK, "                        .fill(Color.rdlAmber)\n                        .scaleEffect(x: y.yayindaki",
+     "                        .fill(Color.rdlVurgu)\n                        .scaleEffect(x: y.yayindaki", "I"),
+    ("M34 başka ekranda çizgi renkli iz (aynı rol)", STRK, "                    Capsule().fill(Color.rdlGirdi)\n",
+     "                    Capsule().fill(Color.rdlCizgi)\n", "I"),
     # V1
+    ("M35 yol çubuğu yok", YOL, "private struct SKYolCubugu: View {", "private struct SKYolSeridi: View {", "V1"),
     ("M29 cam görünümü yok", NAV, "private var cam: some View {", "private var camEski: some View {", "V1"),
     ("M21 çip tablosu yok", KAB, "var skItilenCipi: String? {", "var skItilenCipiEski: String? {", "V1"),
     ("M9 rozet görünümü yok", UST, "private var zilRozeti: some View {", "private var zilSayaci: some View {", "V1"),

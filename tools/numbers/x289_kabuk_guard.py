@@ -25,6 +25,13 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      ve `#available(iOS 26` yok (Liquid Glass alttan geçen parlak öğenin rengini alıp yazısını kırıyordu). Kapsül
      `.background { cam }` ile çizilir; ölçü ve küçülme aynen (`kucukOran` 0,84, ölçek `1 − (1 − kucukOran)·kucul`,
      çapa merkez). Yeni renk yok: camda yalnız `rdlCam` / `rdlCizgi`.
+  I  TRAIN İLERLEME İZİ GİRDİ ZEMİNİ (B29) — PATHS ilerleme çubuğunun izi `Color.rdlGirdi` (M0 `bg-panel-2` =
+     `--in`, girdi zemini; emsal `SKStreakKoku` ilerleme izi), `rdlCizgi` değil (çizgi rengiyle 0/3 dolu gibi
+     okunuyordu). İki yer, aynı rol: `SKTrainKoku` yol satırı (`Rectangle`) ve `SKYollar.SKYolCubugu` (`Capsule`).
+     Dolgu `rdlAmber` + `scaleEffect(x: oran, anchor: .leading)` ve 3 pt boy aynen. Aynı rol tarama: `SK/` altında
+     dolgusu `scaleEffect(x:` / genişlik × oran olan hiçbir iz `rdlCizgi` ile boyanmaz — İSTİSNA ders kalıplarının
+     kendi çubukları (`DERS_KALIPLARI`): kaynakları M0 değil pilot (P12 `kayip-aynasi.html:26` `.ayna .cubuk` izi
+     `--line` %60; P09 pencere çubuğu), dosyaları bu işin değil; X289 raporunda yazılı.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -43,7 +50,11 @@ KABUK = UYG / "SK" / "Kabuk" / "SKKabuk.swift"
 DUNYA = UYG / "SK" / "Kabuk" / "SKDunya.swift"
 RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
 NAV = UYG / "SK" / "Kabuk" / "SKAltNavigator.swift"
-YASALAR = ("Z", "C", "K", "V1")
+TKOK = UYG / "SK" / "Train" / "SKTrainKoku.swift"
+YOLLAR = UYG / "SK" / "Train" / "SKYollar.swift"
+YASALAR = ("Z", "C", "K", "I", "V1")
+# Ders kalıbı çubukları: pilot kaynaklı (M0 `bar` rolü değil) — I taramasının dışında, gerekçe künyede.
+DERS_KALIPLARI = {"SKP09Parcalari.swift", "SKP12Karnesi.swift"}
 
 # Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
 CIP_TABLOSU = {
@@ -224,11 +235,41 @@ def kapsul(yasa: dict) -> None:
         yasa["K"].append("küçülme değişti (×0,84, çapa merkez)")
 
 
+def iz(yasa: dict) -> None:
+    tk, yl = oku(TKOK, yasa), oku(YOLLAR, yasa)
+    if tk:
+        if not re.search(r"Rectangle\(\)\s*\.fill\(Color\.rdlGirdi\)\s*\.frame\(height: normalizeHeight\(3\)\)\s*"
+                         r"\.overlay\(alignment: \.leading\)\s*\{\s*Rectangle\(\)\s*\.fill\(Color\.rdlAmber\)\s*"
+                         r"\.scaleEffect\(x: y\.yayindaki > 0", tk):
+            yasa["I"].append("SKTrainKoku yol satırının izi girdi zemini değil (ya da 3 pt / amber dolgu değişti)")
+    if yl:
+        g = govde(yl, "private struct SKYolCubugu: View")
+        if g is None:
+            yasa["V1"].append("`SKYolCubugu` bulunamadı")
+        elif not re.search(r"Capsule\(\)\s*\.fill\(Color\.rdlGirdi\)\s*\.overlay\s*\{\s*Capsule\(\)\s*"
+                           r"\.fill\(Color\.rdlAmber\)\s*\.scaleEffect\(x: oran, y: 1, anchor: \.leading\)\s*\}\s*"
+                           r"\.frame\(height: normalize\(3\)\)", g[1]):
+            yasa["I"].append("SKYolCubugu izi girdi zemini değil (ya da 3 pt / amber dolgu değişti)")
+    # aynı rol: SK altında çizgi rengiyle boyanmış ilerleme izi yok
+    sk = UYG / "SK"
+    if sk.is_dir():
+        for p in sorted(sk.rglob("*.swift")):
+            if p.name in DERS_KALIPLARI:
+                continue
+            t = yorumsuz(p.read_text(encoding="utf-8", errors="replace"))
+            for m in re.finditer(r"\.fill\(Color\.rdlCizgi\)", t):
+                pencere = t[m.end():m.end() + 400]
+                if re.search(r"scaleEffect\(x:|\.size\.width \*|width: max\(0, geo", pencere):
+                    satir = t[:m.start()].count("\n") + 1
+                    yasa["I"].append(f"{p.relative_to(KOK)}:{satir} ilerleme izi çizgi rengiyle (dolu okunur)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
     cip(yasa)
     kapsul(yasa)
+    iz(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -241,7 +282,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini")
     return 0
 
 
