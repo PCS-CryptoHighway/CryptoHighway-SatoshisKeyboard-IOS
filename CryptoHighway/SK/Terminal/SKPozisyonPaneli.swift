@@ -449,8 +449,8 @@ struct SKKapanisKarnesi: View {
         VStack(alignment: .leading, spacing: normalize(8)) {
             if let h = tetikHaberi {
                 // Kartın kendi tek satırı (`SKPozisyonKarti` bandıyla aynı rol `SKYuzeyDurumu`); ton prototipin
-                // tostu gibi: tasfiye ya da zarar `rdlZarar`, kâr `rdlVeri`.
-                SKYuzeyDurumu(metin: h, renk: likidasyon || kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri, sarar: true)
+                // tostu gibi: tasfiye `rdlZarar`, değilse netin para yönü rengi (`skParaYonRengi`, karnenin neti ile aynı).
+                SKYuzeyDurumu(metin: h, renk: likidasyon ? .rdlZarar : skParaYonRengi(kayit.pnlNetUsd), sarar: true)
                     .monospacedDigit()
             }
             HStack(alignment: .top, spacing: normalize(8)) {

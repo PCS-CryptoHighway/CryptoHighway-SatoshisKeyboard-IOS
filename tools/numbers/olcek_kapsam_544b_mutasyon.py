@@ -51,8 +51,8 @@ MUTANTLAR = [
     ("M17 saf blok paket türü", CH, "enum SKOlcekKapsami {\n", "enum SKOlcekKapsami {\n    typealias K = SeriesApi\n"),
     # ── S5 · pazar (d1, denetim K1) ──
     ("M19 form çizgisi her pazarda (eski)", TKOK, "        guard d.formSembolu == d.sembol else { return c }\n", ""),
-    ("M20 TP yazımı pazarı not etmez", TDUR, 'var tpMetni = "" { didSet { formSembolu = sembol } }', 'var tpMetni = ""'),
-    ("M21 SL yazımı pazarı not etmez", TDUR, 'var slMetni = "" { didSet { formSembolu = sembol } }', 'var slMetni = ""'),
+    ("M20 TP yazımı pazarı not etmez", TDUR, 'var tpMetni = "" { didSet { formSembolu = sembol; if tpMetni != oldValue { bant.girdiDegisti() } } }', 'var tpMetni = "" { didSet { if tpMetni != oldValue { bant.girdiDegisti() } } }'),
+    ("M21 SL yazımı pazarı not etmez", TDUR, 'var slMetni = "" { didSet { formSembolu = sembol; if slMetni != oldValue { bant.girdiDegisti() } } }', 'var slMetni = "" { didSet { if slMetni != oldValue { bant.girdiDegisti() } } }'),
     # ── S6 · pazar mumu (d1, K1 karesi) ──
     ("M22 mumlar her pazarda (eski)", TER, "private var mumlar: [Candle] { yukluSembol == sembol ? yuklenenMumlar : [] }",
      "private var mumlar: [Candle] { yuklenenMumlar }"),

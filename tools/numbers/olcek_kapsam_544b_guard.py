@@ -248,7 +248,8 @@ def pazar(yasa: dict[str, list[str]]) -> None:
         return
     dur = bosluksuz(yorumsuz(TDUR.read_text(encoding="utf-8")))
     for alan in ("tpMetni", "slMetni"):
-        if f'var{alan}=""{{didSet{{formSembolu=sembol}}}}' not in dur:
+        # X286 · B108: aynı didSet açılış reddi bandını da siler (`; if … bant.girdiDegisti()`); ilk ifade formSembolu kalır.
+        if not re.search(r'var' + alan + r'=""\{didSet\{formSembolu=sembol(\}\}|;)', dur):
             yasa["S5"].append(f"SKTerminalDurumu.{alan} yazılınca formSembolu = sembol değil")
     if "private(set)varformSembolu=" not in dur:
         yasa["S5"].append("SKTerminalDurumu.formSembolu yok (ya da dışarıdan yazılabilir)")
