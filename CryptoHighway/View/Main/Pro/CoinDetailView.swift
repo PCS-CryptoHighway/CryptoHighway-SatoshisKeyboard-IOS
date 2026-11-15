@@ -75,11 +75,13 @@ struct CoinDetailView: View {
                                 )
                                 .padding(.horizontal, normalizeWidth(16))
 
+                                // X272 (KARAR 97): açılışta canlı tik uygulanana dek son değer etiketi soluk.
                                 TradingChart(
                                     candles: marketVM.candles,
                                     symbol: wsSymbol,
                                     interval: selectedInterval,
-                                    dil: AppLocale.paraDili
+                                    dil: AppLocale.paraDili,
+                                    sonDegerSolukHex: marketVM.canliTikUygulandi ? nil : SKGrafikCanlilikKatmani.solukRenk
                                 )
                                 .frame(height: normalizeHeight(260))
                                 // Apple 3.1.5(a) — bu yüzey Yüzey-14 ile

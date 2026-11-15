@@ -263,14 +263,20 @@ def main() -> int:
     # K3
     if not re.search(r"var sonDegerSolukHex: String\? = nil", g):
         yasa["K3"].append("TradingChart.sonDegerSolukHex yok")
-    if not re.search(r"sonDegerSolukHex: sonIslem && !cevrimdisi \? SKGrafikCanlilikKatmani\.solukRenk : nil", fg):
+    # X272: Terminal de Train'in saf kuralını çağırır (sessiz hâl · açılışta canlı tik yokluğu; perp yok).
+    if "sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n" \
+       "                                                                            perp: false, canliMark: nil,\n" \
+       "                                                                            canliTikUygulandi: canliTikUygulandi)\n" \
+       "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)" not in fg:
         yasa["K3"].append("SKFiyatGrafigi soluk son değer rengini sessiz hâlden vermiyor")
     # X267 (KARAR 97): Train'de sessiz hâl + perp kaynakta canlı mark yokken (P08 pozisyonsuz, önbellekli mark mumu) soluk.
     if "sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n" \
-       "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)\n" \
+       "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark,\n" \
+       "                                                                            canliTikUygulandi: canliTikUygulandi)\n" \
        "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)" not in tr:
         yasa["K3"].append("SKTrainGrafigi soluk son değer rengini sessiz hâlden / perp canlı yokluğundan vermiyor (X267)")
-    if "        guard !cevrimdisi else { return false }\n        return sonIslem || (perp && canliMark == nil)\n" not in tr:
+    if "        guard !cevrimdisi else { return false }\n" \
+       "        return sonIslem || !canliTikUygulandi || (perp && canliMark == nil)\n" not in tr:
         yasa["K3"].append("SKTrainGrafigi perp canlı mark yokken son değeri canlı renkte bırakıyor (X267)")
     for ad, s in (("SKFiyatGrafigi", fg), ("SKTrainGrafigi", tr)):
         if "sonIslem: $sonIslem" not in s:

@@ -128,6 +128,9 @@ struct SKFiyatGrafigi: View {
     @State private var cevrimdisi = false
     /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince.
     @State private var sonIslem = false
+    /// X272 (KARAR 97): bu açılışta (piyasanın ilk yüklemesi · görünür + önde oluş) grafiğe canlı tik uygulandı mı. Açılışta
+    /// son mum sunucu yanıtının kapanışıdır (yaşı bilinmez); ilk tike dek son değer etiketi soluk (Train'in kuralı).
+    @State private var canliTikUygulandi = false
 
     var body: some View {
         grafik
@@ -154,6 +157,8 @@ struct SKFiyatGrafigi: View {
                     getir: { await yukle() },
                     uyu: { try await Task.sleep(for: .seconds($0)) })
             }
+            // X272: görünmezken / arkadayken tik uygulanmaz — geri gelişte açılış yeniden sayılır (etiket ilk tike dek soluk).
+            .onChange(of: etkin) { _, e in if e, canliTikUygulandi { canliTikUygulandi = false } }
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { s in
@@ -193,7 +198,10 @@ struct SKFiyatGrafigi: View {
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
                          seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan,
                          sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil,
-                         sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)
+                         sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,
+                                                                            perp: false, canliMark: nil,
+                                                                            canliTikUygulandi: canliTikUygulandi)
+                             ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
         }
@@ -223,6 +231,8 @@ struct SKFiyatGrafigi: View {
                 yeni = SKFiyatGrafikSunum.dilimle(yanit.data).map(Candle.init(sunum:))
             }
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
+            // X272: piyasanın ilk yüklemesi yeni açılıştır — son mum yanıtın, etiket ilk canlı tike dek soluk.
+            if yukluSembol != sembol, canliTikUygulandi { canliTikUygulandi = false }
             if yukluSembol != sembol { yuklenenMumlar = yeni }
             // X161 (578 X148 kuralı, Train'in tek işlevi): istek sürerken canlı tikin açtığı dakika yanıtla silinmez.
             else if !yeni.isEmpty {
@@ -260,7 +270,10 @@ struct SKFiyatGrafigi: View {
     private func sonMumuGuncelle(_ fiyat: Double) {
         let simdi = Date().timeIntervalSince1970
         SKGrafikSonNokta.ortak.yaz(sembol, fiyat: fiyat, an: simdi)
-        switch SKFiyatGrafikSunum.tik(son: yuklenenMumlar.last.map(SKTrainGrafikSunum.Mum.init(candle:)), fiyat: fiyat, simdi: simdi) {
+        let karar = SKFiyatGrafikSunum.tik(son: yuklenenMumlar.last.map(SKTrainGrafikSunum.Mum.init(candle:)), fiyat: fiyat, simdi: simdi)
+        // X272: son mum artık canlı tikten — son değer etiketi veri renginde.
+        if karar != .yok, !canliTikUygulandi { canliTikUygulandi = true }
+        switch karar {
         case .guncelle(let m):
             yuklenenMumlar[yuklenenMumlar.count - 1] = Candle(sunum: m)
         case .yeniMum(let m):

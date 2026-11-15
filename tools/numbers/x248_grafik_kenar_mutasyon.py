@@ -29,6 +29,11 @@ SON_TIK = ("            if let tik, let yasMs {\n                return AppLocal
 CEV_TIK = ("SKGrafikSonNokta.tikten(tik, yasMs: yasMs, simdi: simdi) ?? SKGrafikSonNokta.ortak.oku(sembol)",
            "SKGrafikSonNokta.ortak.oku(sembol)")
 SOLUK = "sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)"
+# X272: Terminal de Train'in saf kuralını çağırır.
+F_SOLUK = ("sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n"
+           "                                                                            perp: false, canliMark: nil,\n"
+           "                                                                            canliTikUygulandi: canliTikUygulandi)\n"
+           "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)")
 
 MUTANTLAR = [
     # E1 · fiyat ekseni tam etiket
@@ -64,11 +69,13 @@ MUTANTLAR = [
      "                        if let n = SKGrafikSonNokta.ortak.oku(sembol) { SKYuzeyDurumu(metin: SKGrafikSonNokta.baslikSatiri(n)) }\n"
      "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"", "K2"),
     # K3 · soluk son değer
-    ("M20 Terminal soluk renk vermez", F, SOLUK, "sonDegerSolukHex: nil)", "K3"),
+    ("M20 Terminal soluk renk vermez", F, F_SOLUK, "sonDegerSolukHex: nil)", "K3"),
     # X267
-    ("M20b Train perp canlısız canlı renk", T, "        return sonIslem || (perp && canliMark == nil)\n", "        return sonIslem\n", "K3"),
+    ("M20b Train perp canlısız canlı renk", T, "        return sonIslem || !canliTikUygulandi || (perp && canliMark == nil)\n",
+     "        return sonIslem || !canliTikUygulandi\n", "K3"),
     ("M20c Train eski sessiz-yalnız çağrı", T, "sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n"
-     "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)\n"
+     "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark,\n"
+     "                                                                            canliTikUygulandi: canliTikUygulandi)\n"
      "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)", SOLUK, "K3"),
     ("M21 Train sessiz bağı yok", T, ", sonIslem: $sonIslem)", ")", "K3"),
     ("M22 katman her tikte yazar", F, "            .onChange(of: durum == .sonIslem, initial: true) { _, v in\n",

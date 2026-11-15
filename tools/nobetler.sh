@@ -647,7 +647,8 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 595 + x262_terminal_akis_guard = 596.
 # 2026-11-15 · iOS sk-x258-alt-bosluk (orkestra b194c933, X265 · TF 2017 öncesi): 588 + x265_yapiskan_cubuk_guard (yapışkan LFA kartlı itilen sayfada çubuk içerikte — `Screen.skCubukIcerikte` tablosu Streak · LFAGame · LFA Laser · Tutorials · LeaderBoard(LFA); `SKItilenKabuk(cubukIcerikte:)` saat şeridini bindirir, çubuk inset'i yalnız içerikte değilken, içerik tek kez; `LFAYapiskanIcerik` kartı `LazyVStack` sabitlenen başlığı, çubuk bölümden önce; LeaderBoard çubuğu sabit; çıplak kart kalıntısı yok; kök ray çipi de aynı tablodan (`SKRayKoku.cubukIcerikte`, `skEtkinCip` kökte yazılır, itilende nil); ray seçili çipi görünür doğar (`ScrollViewReader` + `scrollTo(anchor: nil)`); mutasyon 27/27) = 589.
 # 2026-11-15 · orkestra b194c933 birleştirme: 596 + x265 nöbeti = 597.
-NOBET_TABANI=597
+# 2026-11-15 · iOS sk-x272-etiket-tahta (orkestra b194c933, X272 · TF 2017 ara doğrulama Q8): 597 + x272_etiket_acilis_guard (grafik açılışında canlı tik uygulanana dek son değer etiketi SOLUK — KARAR 97, X267 emsali; Pro `CryptoView` + coin ayrıntısı `CoinDetailView` `MarketViewModel.canliTikUygulandi` (yükleme düşürür, ilk tik kaldırır) · SK Terminal / Arena / LSA `SKFiyatGrafigi` ve Train `SKTrainGrafigi` ilk yüklemede + görünür olunca düşürür, tik kaldırır · saf `sonDegerSoluk` swiftc 32 vaka · her `TradingChart(` çağrısı `sonDegerSolukHex:` verir · yeni zamanlayıcı yok; mutasyon 28/28) = 598.
+NOBET_TABANI=598
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

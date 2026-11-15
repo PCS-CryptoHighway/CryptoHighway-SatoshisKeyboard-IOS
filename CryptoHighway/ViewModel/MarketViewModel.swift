@@ -32,6 +32,11 @@ final class MarketViewModel: ObservableObject {
     /// var mı (Server akışı yaşıyor). Yalnız DEĞİŞİNCE yayınlanır (1 sn denetim + depo yazımı) — kare başına yayın yok.
     @Published private(set) var fiyatTaze = false
     @Published private(set) var akisCanli = false
+    /// X272 (KARAR 97, X267 emsali): grafiğe bu yüklemede (son `candles` yazımı) canlı tik uygulandı mı. Yanıtın son noktası
+    /// sunucu geçmişidir (yaşı bilinmez); başlık canlı fiyatı söylerken grafiğin son değer etiketi o eski kapanışı parlak
+    /// yazıyordu (1G 64.312,21 ↔ 64.376,41). `false` iken `TradingChart` son değeri SOLUK yazar; ilk tik uygulanınca veri
+    /// renginde. Yalnız değişince yayınlanır (yükleme + ilk tik); yeni zamanlayıcı / yoklama yok.
+    @Published private(set) var canliTikUygulandi = false
 
     private var symbol: String = "BTC"
     private var interval: String = "1D"
@@ -126,6 +131,8 @@ final class MarketViewModel: ObservableObject {
             return
         }
         let last = self.candles[lastIndex]
+        // X272: son mum artık canlı tikten (yeni slot ya da son mumun kapanışı aşağıda yazılır).
+        if !canliTikUygulandi { canliTikUygulandi = true }
 
         if candleAware {
             let currentSlot = floor(now / slotSize)
@@ -193,6 +200,8 @@ final class MarketViewModel: ObservableObject {
         // coin fiyatıyla overwrite ediyor (BTC 78000 → ETH 2324 → chart
         // Y-eksen 50–200000 logarithmic flicker).
         self.candles = []
+        // X272: yeni yükleme — gelen geçmişin son noktası canlı değil, ilk tike dek etiket soluk.
+        if canliTikUygulandi { canliTikUygulandi = false }
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -213,6 +222,8 @@ final class MarketViewModel: ObservableObject {
                 // Yanlış symbol'e ait candles array atanmasın diye self.symbol
                 // değişti mi kontrol et.
                 guard self.symbol == cleanSymbol else { return }
+                // X272: yanıt son mumu ezer (kapanışı sunucu geçmişi) → etiket ilk canlı tike dek soluk.
+                if self.canliTikUygulandi { self.canliTikUygulandi = false }
                 // [[timestamp, price], ...] → Candle array
                 self.candles = response.data.map { point in
                     let ts = point[0] / 1000.0

@@ -126,6 +126,9 @@ struct SKTrainGrafigi: View {
     @State private var cevrimdisi = false
     /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince; son değer etiketi soluk.
     @State private var sonIslem = false
+    /// X272 (KARAR 97): bu açılışta (anahtarın ilk yüklemesi · görünür + önde oluş) grafiğe canlı tik uygulandı mı. Açılışta
+    /// son mumun kapanışı sunucu yanıtıdır (önbellek, yaşı bilinmez); ilk tike dek son değer etiketi soluk.
+    @State private var canliTikUygulandi = false
     /// Bant katmanı için kendi çeviricisi (çağıran vermediyse).
     @State private var kendiCevirici = SKGrafikCevirici()
     /// Bant kimliği → grafikteki dikey konum (üst y, yükseklik).
@@ -190,6 +193,8 @@ struct SKTrainGrafigi: View {
                     getir: { await yukle() },
                     uyu: { try await Task.sleep(for: .seconds($0)) })
             }
+            // X272: görünmezken / arkadayken tik uygulanmaz — geri gelişte açılış yeniden sayılır (etiket ilk tike dek soluk).
+            .onChange(of: etkin) { _, e in if e, canliTikUygulandi { canliTikUygulandi = false } }
             .onChange(of: bantlar) { _, _ in Task { await bantlariOlc() } }
             .onChange(of: noktalar) { _, _ in Task { await bantlariOlc() } }
             .onChange(of: isaretler) { _, _ in Task { await bantlariOlc() } }
@@ -234,7 +239,8 @@ struct SKTrainGrafigi: View {
                             ortalamaBaslik: AppLocale.t("sk.train.etiket.ortalama", value: "AVG")) : nil,
                          olcekDegisti: bantlar.isEmpty && noktalar.isEmpty && isaretler.isEmpty ? nil : { Task { await bantlariOlc() } },
                          sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,
-                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)
+                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark,
+                                                                            canliTikUygulandi: canliTikUygulandi)
                              ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
@@ -362,6 +368,8 @@ struct SKTrainGrafigi: View {
             }
             guard istenen == anahtar else { return .dolu }
             // Boş yanıt aynı piyasanın son görülen mumlarını silmez (soluk durur).
+            // X272: anahtarın ilk yüklemesi yeni açılıştır — son mum yanıtın, etiket ilk canlı tike dek soluk.
+            if yukluAnahtar != anahtar, canliTikUygulandi { canliTikUygulandi = false }
             if yukluAnahtar != anahtar { mumlar = yeni }
             // X148 (578): bayat önbellek yanıtı canlı tikin açtığı mumu silmez (`gecmisBirlestir`).
             else if !yeni.isEmpty {
@@ -401,7 +409,10 @@ struct SKTrainGrafigi: View {
             SKTrainGrafikSunum.Mum(acilis: $0.openTime, open: $0.open, high: $0.high, low: $0.low, close: $0.close,
                                    hacim: $0.volume, kapanis: $0.closeTime)
         }
-        switch SKTrainGrafikSunum.tik(son: son, fiyat: fiyat, simdi: simdi, aralikSn: aralikSn) {
+        let karar = SKTrainGrafikSunum.tik(son: son, fiyat: fiyat, simdi: simdi, aralikSn: aralikSn)
+        // X272: son mum artık canlı tikten — son değer etiketi veri renginde.
+        if karar != .yok, !canliTikUygulandi { canliTikUygulandi = true }
+        switch karar {
         case .guncelle(let m):
             mumlar[mumlar.count - 1] = Candle(openTime: m.acilis, open: m.open, high: m.high, low: m.low, close: m.close,
                                               volume: m.hacim, quoteVolume: 0, closeTime: m.kapanis, takerBuyQuoteVolume: 0)
@@ -593,9 +604,12 @@ enum SKTrainGrafikSunum {
     /// yoksa: P08 pozisyon yokken mumlar sunucunun önbellekli `/market/mark-klines` yanıtı (Redis TTL aralığın yarısı —
     /// 1 sa'te 30 dk), oluşan mumun kapanışı yaşı bilinmeyen eski sayı; başlıktaki «SON» gibi soluk yazılır, canlı gibi
     /// değil. Canlı mark gelince (pozisyon açık, 1 sn) etiket veri renginde. OFFLINE'da bütün seri zaten soluk.
-    static func sonDegerSoluk(sonIslem: Bool, cevrimdisi: Bool, perp: Bool, canliMark: Double?) -> Bool {
+    /// X272: bu açılışta grafiğe henüz canlı tik uygulanmadıysa da soluk — açılışta son mum sunucu yanıtının (önbellek)
+    /// kapanışıdır; ilk tik uygulanınca veri renginde. Train ve SK Terminal (`SKFiyatGrafigi`) aynı kural.
+    static func sonDegerSoluk(sonIslem: Bool, cevrimdisi: Bool, perp: Bool, canliMark: Double?,
+                              canliTikUygulandi: Bool) -> Bool {
         guard !cevrimdisi else { return false }
-        return sonIslem || (perp && canliMark == nil)
+        return sonIslem || !canliTikUygulandi || (perp && canliMark == nil)
     }
 
     /// Mum renkleri: yükselen veri · düşen zarar; OFFLINE ikisi de soluk (KARAR 97).

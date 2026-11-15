@@ -216,12 +216,14 @@ struct CryptoView: View {
     /// (`proGrafikHazir` notu). Çağrı argümanları aynen.
     @ViewBuilder private var proGrafik: some View {
         if proGrafikHazir {
+            // X272 (KARAR 97): açılışta grafiğe canlı tik uygulanana dek son değer etiketi soluk (sunucu geçmişinin kapanışı).
             TradingChart(
                 candles: marketVM.candles,
                 symbol: symbol,
                 interval: selectedInterval,
                 dil: AppLocale.paraDili,
-                tintHex: chartTintHex
+                tintHex: chartTintHex,
+                sonDegerSolukHex: marketVM.canliTikUygulandi ? nil : SKGrafikCanlilikKatmani.solukRenk
             )
         } else {
             Color.clear
