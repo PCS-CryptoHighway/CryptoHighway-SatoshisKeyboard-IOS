@@ -24,7 +24,8 @@ Yüzde de aynı sınıftaydı: -0,001 → "-0.00%", 0 → "+0.00%" (Server
                    `yuzdeYonu`ndan alır.
   R4 · PnL ÇİFTİ — (dil-rol dilimi, TF 2009 K3 kalıntısı: kart gri "+$0,00"
                    altına kırmızı "-0.12%" basıyordu). Tutar, işaret ve
-                   yüzde TUTARIN yuvarlanmış değerinden:
+                   yüzde TUTARIN yuvarlanmış değerinden — KARAR 160 c · X262:
+                   yüzde artık kendi değerinden (tutar sıfırda sıfırlanmaz):
                    R4a uygulamada `SKSanalDolar.isaretli(` yalnız
                        `SKSanalDolar.swift`te (yüzeyler `pnl` okur: sıfırda
                        işaretsiz) · `pnl` gövdesi `yon(` okur;
@@ -33,7 +34,9 @@ Yüzde de aynı sınıftaydı: -0,001 → "-0.00%", 0 → "+0.00%" (Server
                        `pnlYuzdesi(`; bilinen çift yüzeyleri (CIFT_YUZEYLERI)
                        en az o kadar `pnlYuzdesi` taşır;
                    R4c derlenmiş probe: vektörler + 40.000 değerde tutar
-                       işareti = yön ve sıfır tutarın yüzdesi `0.00%`.
+                       işareti = yön ve yanındaki yüzde = yüzdenin kendi
+                       biçimi (KARAR 160 c · X262: tutar $0,00 olsa da
+                       yüzde sıfırlanmaz; önce «sıfır tutarın yüzdesi 0.00%»).
 VAKUM: dosyalar yoksa ya da swiftc yoksa YEŞİL DEMEZ (2).
 Mutasyon: `python3 tools/numbers/sk_pnl_renk_mutasyon.py`.
 """
@@ -74,10 +77,10 @@ BEKLENEN = {
     "isaretli(-0.004,tr)": "+$0,00",
     "yuzde(-0.001)": "0.00%", "yuzde(0)": "0.00%", "yuzde(-0.12)": "-0.12%", "yuzde(0.12)": "+0.12%",
     "yuzde(-0.001,tr)": "%0,00", "yuzde(-0.12,tr)": "-%0,12", "yuzde(0.12,tr)": "+%0,12",
-    "yuzde(pnlYuzdesi(-0.12,-0.004),tr)": "%0,00",
+    "yuzde(pnlYuzdesi(-0.12,-0.004),tr)": "-%0,12",   # KARAR 160 c · X262: yüzde kendi değerinden
     "yuzdeYonu(-0.004)": 0, "yuzdeYonu(-0.006)": -1,
     "pnl(-0.004,tr)": "$0,00", "pnl(0.004,en)": "$0.00", "pnl(0.75,en)": "+$0.75", "pnl(-0.75,tr)": "-$0,75",
-    "yuzde(pnlYuzdesi(-0.12,-0.004))": "0.00%", "yuzde(pnlYuzdesi(-0.12,-0.01))": "-0.12%",
+    "yuzde(pnlYuzdesi(-0.12,-0.004))": "-0.12%", "yuzde(pnlYuzdesi(-0.12,-0.01))": "-0.12%",   # KARAR 160 c · X262
 }
 
 
@@ -180,8 +183,12 @@ def main() -> int:
             kirmizi.append(f"R4b ÇİFT: {goreli} `pnlYuzdesi` {n} < {alt}")
 
     dolar = yorumsuz(DOLAR.read_text(encoding="utf-8"))
-    if "yon(" not in govde(dolar, "public static func pnl(") or "yon(" not in govde(dolar, "public static func pnlYuzdesi("):
-        kirmizi.append("R4a GEÇİT: `pnl`/`pnlYuzdesi` tutarın yuvarlanmış yönünü (`yon`) okumuyor")
+    if "yon(" not in govde(dolar, "public static func pnl("):
+        kirmizi.append("R4a GEÇİT: `pnl` tutarın yuvarlanmış yönünü (`yon`) okumuyor")
+    # KARAR 160 c · X262: `pnlYuzdesi` yüzdeyi tutardan SIFIRLAMAZ (TF 2009 K3'ün fazlası geri alındı).
+    py = govde(dolar, "public static func pnlYuzdesi(")
+    if not py or "yon(" in py or "? 0" in py or "return pct" not in py:
+        kirmizi.append("R4a GEÇİT: `pnlYuzdesi` yüzdeyi kendi değerinden döndürmüyor (KARAR 160 c · X262)")
     parca = yorumsuz(PARCALAR.read_text(encoding="utf-8"))
     if "SKSanalDolar.yon(" not in govde(parca, "func skParaYonRengi("):
         kirmizi.append("R3 GEÇİT: `skParaYonRengi` `SKSanalDolar.yon` okumuyor")

@@ -123,11 +123,13 @@ public enum SKSanalDolar {
         SKSayi.yuzdeYonu(pct)
     }
 
-    // ═══ PnL ÇİFTİ (TF 2009 K3 kalıntısı, dil-rol dilimi) ════════════════════
-    // Kart -0,004 $'ı gri "+$0,00" yazıp altına kırmızı "-0.12%" basıyordu:
-    // tutar, işaret ve yüzde üç ayrı değerden okunuyordu. PnL rolünde üçü de
-    // TUTARIN cent'e yuvarlanmış değerinden: sıfırın işareti yok (yüzde
-    // kuralı gibi), tutar $0.00 ise yanındaki yüzde de 0. `isaretli` kural
+    // ═══ PnL ÇİFTİ (TF 2009 K3 · KARAR 160 c · X262) ═════════════════════════
+    // TF 2009 K3: kart -0,004 $'ı gri "+$0,00" yazıyordu → tutarın işareti ve
+    // rengi tutarın cent'e yuvarlanmış değerinden (sıfırın işareti yok, renk
+    // nötr) — bu kural KALIR. K3'ün fazlası (tutar $0.00 ise yüzde 0) geri
+    // alındı: KARAR 160 (c) ekran gerçek değeri gizlemez; yüzdenin değeri,
+    // işareti ve rengi YÜZDENİN KENDİ iki haneye yuvarlanmış değerinden
+    // (pilot `PositionPanel.tsx:64-66` «$0.00 · −0.40%»). `isaretli` kural
     // dosyasının vektörü olarak kalır (sıfırda `+`); PnL yüzeyleri `pnl` okur.
     // Nöbet: `sk_pnl_renk_guard` R4.
 
@@ -136,10 +138,13 @@ public enum SKSanalDolar {
         yon(usd) == 0 ? metin(usd, dil: dil) : isaretli(usd, dil: dil)
     }
 
-    /// PnL tutarının yanındaki yüzde: tutar cent'e sıfır yuvarlanıyorsa 0
-    /// (aynı kartta "$0.00" ile "-0.12%" birlikte basılmaz).
+    /// PnL tutarının yanındaki yüzde: KENDİ değeri (KARAR 160 c · X262). Tutar cent'e
+    /// sıfır yuvarlansa da yüzde sıfırlanmaz ("$0.00 · -0.40%"); işaret ve renk
+    /// `yuzde` / `skYuzdeYonRengi` ile yüzdenin iki haneye yuvarlanmış değerinden.
+    /// `tutar` imzada kalır: PnL çiftinin tek kapısı (çağıranlar tek yerden çözülür).
     public static func pnlYuzdesi(_ pct: Double, tutar usd: Double) -> Double {
-        yon(usd) == 0 ? 0 : pct
+        _ = usd
+        return pct
     }
 
     /// |usd| → cent (yarım sıfırdan uzağa; Server `Math.round(Math.abs(p1x))`).

@@ -54,8 +54,11 @@ MUTASYONLAR = [
      "SKStrikeBicim.yuzde(pct, dil: AppLocale.paraDili)"),
     ("M12 pnl sıfırda + basar", "R4c", DOLAR,
      "yon(usd) == 0 ? metin(usd, dil: dil) : isaretli(usd, dil: dil)", "isaretli(usd, dil: dil)"),
-    ("M13 pnlYuzdesi tutarı okumaz", "R4a", DOLAR,
-     "yon(usd) == 0 ? 0 : pct", "pct"),
+    # KARAR 160 c · X262: yön tersine — pnlYuzdesi tutar sıfırda yüzdeyi SIFIRLARSA kırmızı.
+    ("M13 pnlYuzdesi tutar sıfırda yüzdeyi sıfırlar (TF 2009 K3 fazlası geri)", "R4a", DOLAR,
+     "        _ = usd\n        return pct", "        return yon(usd) == 0 ? 0 : pct"),
+    ("M13b pnlYuzdesi yüzdeyi yarıya indirir (davranış)", "R4c", DOLAR,
+     "        _ = usd\n        return pct", "        _ = usd\n        return pct / 2"),
 ]
 
 

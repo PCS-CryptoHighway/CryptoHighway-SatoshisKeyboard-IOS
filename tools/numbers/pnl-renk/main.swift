@@ -46,11 +46,12 @@ for i in 0..<40_000 {
     let sifirMetin = !m.contains(where: { "123456789".contains($0) })
     let paraBeklenen = sifirMetin ? 0 : (m.hasPrefix("-") ? -1 : 1)
     if paraBeklenen != y { paraUyusmaz += 1; if ornek.count < 5 { ornek.append("para \(v) → \(m) yon \(y)") } }
-    // R4: PnL tutarı sıfırda işaretsiz, işaret = yon; yanındaki yüzde tutar sıfırsa sıfır.
+    // R4: PnL tutarı sıfırda işaretsiz, işaret = yon; yanındaki yüzde KENDİ değeri (KARAR 160 c · X262):
+    // tutar sıfıra yuvarlansa da yüzde yüzdenin kendi biçimi (`yuzde(v*37)`).
     let pm = SKSanalDolar.pnl(v, dil: .tr)
     let pmBeklenen = pm.hasPrefix("-") ? -1 : (pm.hasPrefix("+") ? 1 : 0)
     let cy = SKSanalDolar.yuzde(SKSanalDolar.pnlYuzdesi(v * 37, tutar: v), dil: .tr)
-    if pmBeklenen != y || (y == 0 && cy != "%0,00") {
+    if pmBeklenen != y || cy != SKSanalDolar.yuzde(v * 37, dil: .tr) {
         ciftUyusmaz += 1; if ornek.count < 5 { ornek.append("cift \(v) → \(pm) \(cy) yon \(y)") }
     }
     let p = SKSanalDolar.yuzde(v, dil: i % 2 == 0 ? .en : .tr)
