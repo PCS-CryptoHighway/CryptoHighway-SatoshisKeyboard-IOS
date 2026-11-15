@@ -171,7 +171,7 @@ struct SKTrainKoku: View {
             }
             // Kilit koşulu sunucunun dilli tek cümlesi (KARAR 61 "Not yet:"); "LOCKED" yok.
             if let k = d.kosul {
-                SKYuzeyDurumu(metin: k)
+                SKYuzeyDurumu(metin: k, sarar: true)
             }
             // I-P09c d1 (D1): tanınmayan kalıpta derse götüren tuş yok.
             // I-P09c d2: tanınmayan kalıpta tuş görünür ama KAPALI, sözü «uygulamayı güncelle» (Onay 217).
@@ -237,7 +237,7 @@ struct SKTrainKoku: View {
                 }
                 .clipped()
             if y.kilitli, let k = y.kosul {
-                SKYuzeyDurumu(metin: k)
+                SKYuzeyDurumu(metin: k, sarar: true)
             }
         }
         .contentShape(Rectangle())
@@ -362,7 +362,7 @@ struct SKTrainKoku: View {
                             Text(verbatim: "›").rdlYazi(.eylem).foregroundStyle(Color.rdlSoluk)
                         }
                         if !u.acik, let k = u.kosul {
-                            SKYuzeyDurumu(metin: k)
+                            SKYuzeyDurumu(metin: k, sarar: true)
                         }
                     }
                     .contentShape(Rectangle())

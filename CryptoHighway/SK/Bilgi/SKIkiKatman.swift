@@ -399,12 +399,20 @@ struct SKYuzeyDurumu: View {
     let metin: String
     var dilAnahtari: String?
     var renk: Color = .rdlSoluk
+    /// `true` → cümle SARILIR (aynı rol, aynı punto ve renk). Sunucunun kilit koşulu gibi uzunluğu bilinmeyen
+    /// cümleler için (X261, TF 2017 EN turu S-6: PATHS ipucu «… in Know the loss before y…» diye kesiliyordu —
+    /// metin kısalmaz, yerleşim açılır). Kısa durum satırları tek satır sözleşmesinde kalır (varsayılan).
+    var sarar = false
 
     var body: some View {
-        Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
+        let yazi = Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
             .rdlYazi(.satirMetni)
             .foregroundStyle(renk)
-            .skTekSatir()
+        if sarar {
+            yazi.fixedSize(horizontal: false, vertical: true)
+        } else {
+            yazi.skTekSatir()
+        }
     }
 }
 

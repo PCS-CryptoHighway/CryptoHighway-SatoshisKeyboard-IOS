@@ -141,7 +141,7 @@ struct SKYollar: View {
             } else if u.acik {
                 SKYuzeyDurumu(metin: "OPEN", dilAnahtari: "sk.train.durum.acik", renk: .rdlAmber)
             } else if let kosul = u.kosul {
-                SKYuzeyDurumu(metin: kosul)
+                SKYuzeyDurumu(metin: kosul, sarar: true)
             }
         }
     }

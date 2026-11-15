@@ -32,7 +32,7 @@ struct SKDersKarti: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 if kart.oyuncuDurumu == .kilitli {
-                    SKYuzeyDurumu(metin: kart.kosul ?? AppLocale.t("sk.train.hata.LESSON_LOCKED", value: "Not yet: the condition is written above."))
+                    SKYuzeyDurumu(metin: kart.kosul ?? AppLocale.t("sk.train.hata.LESSON_LOCKED", value: "Not yet: the condition is written above."), sarar: true)
                 } else {
                     altSatir
                     // KARAR 139: biten seferin ertesi UTC günü — açılış saati sunucunun.
