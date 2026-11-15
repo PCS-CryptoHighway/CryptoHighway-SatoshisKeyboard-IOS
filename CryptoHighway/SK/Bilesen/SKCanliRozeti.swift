@@ -37,6 +37,9 @@ struct SKCanliRozeti: View {
     var nabizAnahtari = "sk.terminal.canli"
     /// Nabız periyodu — varsayılan M0 2 sn; Train ekranı pilotun 1,4 sn'si (`trainNabizPeriyodu`, 547-b).
     var periyot = SKCanliRozeti.nabizPeriyodu
+    /// X287 (KARAR 161 c): şerit rozetinde çevrimdışı coin sayısı — OFFLINE rozetinin AYNI görünümü, söz «N OFFLINE»
+    /// (web `feed.offlineCount` baytı). `nil` = tek beslemenin rozeti (bugünkü söz).
+    var cevrimdisiSayisi: Int? = nil
 
     /// LIVE noktası (6 pt). `body`nin ÜSTÜNDE durur: `kap_zemini_guard` bir
     /// `RoundedRectangle`dan sonraki ilk `.fill(`i kart malzemesi sayar.
@@ -82,7 +85,8 @@ struct SKCanliRozeti: View {
                 .frame(height: RDLOlcu.rozetYuksekligi)
                 .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlCizgi, lineWidth: 1))
         case .cevrimdisi:
-            Text(AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
+            Text(cevrimdisiSayisi.map { AppLocale.t("sk.rozet.cevrimdisiSayisi", SKSayi.sayi(Double($0), hane: 0, dil: AppLocale.paraDili)) }
+                 ?? AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"))
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlAmber)

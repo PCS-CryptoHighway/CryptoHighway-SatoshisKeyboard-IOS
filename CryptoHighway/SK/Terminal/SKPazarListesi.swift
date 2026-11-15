@@ -9,6 +9,14 @@
 //  (`min-w-[124px]`): sembol 12 kalın · ad 10 soluk · fiyat 12 tabular `rdlVeri`.
 //  Seçili kart: vurgu çerçevesi + vurgu %10 zemin (M0 `border-amber bg-amber/10`).
 //
+//  ═══ ROZET (KARAR 161 c · X287 · X253) ═════════════════════════════════════
+//  Başlıktaki rozet ŞERİDİN bütününü anlatır (pilot `MarketList.tsx:35-42` · web
+//  `MarketList.tsx:45-53`): bir coin çevrimdışıysa sayısıyla («1 ÇEVRİMDIŞI», web
+//  `feed.offlineCount` baytı), dördü canlı ya da sessizse CANLI (sessiz coin canlı
+//  akıştadır, OFFLINE sayılmaz), değilse BAĞLANIYOR. Seçili coinin tazeliği kendi
+//  çipinde (soluk fiyat + yaş) ve grafik başlığının rozetinde durur — eskiden rozet
+//  seçili coini okuyordu, seçili coin iki rozetle anlatılıyor, şerit hiçbiriyle.
+//
 //  ═══ YAPRAK KURALI ═══════════════════════════════════════════════════════
 //  Her kart KENDİ sembolünün fiyatını `SKTerminalBeslemeOkuyucu` ile okur;
 //  şerit ve kök `PriceStore` okumaz. Piyasa listesi sunucudan
@@ -33,9 +41,8 @@ struct SKPazarListesi: View {
             HStack(spacing: normalize(6)) {
                 SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.markets", value: "MARKETS"), bilgi: "terminal.markets")
                 Spacer(minLength: 0)
-                SKTerminalBeslemeOkuyucu(sembol: durum.sembol) { d, _, _ in
-                    SKCanliRozeti(durum: d)
-                }
+                // X287 (KARAR 161 c): rozet dört coinin hâlinden (seçili coin değil).
+                SKPazarSeritRozeti(semboller: Self.semboller)
                 SKBilgiDugmesi(kimlik: "terminal.feed")
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -119,3 +126,40 @@ struct SKPazarKarti: View {
         .accessibilityAddTraits(secili ? .isSelected : [])
     }
 }
+
+/// X287 (KARAR 161 c · X253): PİYASALAR rozeti — dört coinin hâli tek rozette (`SKTerminalSeritOkuyucu`: kartlarla AYNI
+/// hesap ve kadans). Yaprak: şerit ve kök `PriceStore` okumaz; eski seçili-coin okuyucusunun yerini alır (zamanlayıcı
+/// sayısı aynı).
+struct SKPazarSeritRozeti: View {
+    let semboller: [String]
+
+    var body: some View {
+        SKTerminalSeritOkuyucu(semboller: semboller) { durumlar in
+            switch SKSeritRozeti.hal(durumlar) {
+            case .canli: SKCanliRozeti(durum: .canli)
+            case .baglaniyor: SKCanliRozeti(durum: .baglaniyor)
+            case .cevrimdisi(let n): SKCanliRozeti(durum: .cevrimdisi, cevrimdisiSayisi: n)
+            }
+        }
+    }
+}
+
+// SERIT-ROZETI-SAF:BAS
+// ⚠ Bu blok (BAS…SON) yalnız `SKBeslemeDurumu` adını kullanır: nöbet onu kesip `swiftc` ile derler (`x287_serit_rozeti_guard`).
+/// Şeridin rozeti (web `MarketList.tsx:45-53` kuralı, birebir): çevrimdışı coin varsa sayısı; yoksa hepsi canlı ya da sessizse
+/// (LAST TRADE canlı akıştadır) CANLI; değilse (en az biri bağlanıyor) BAĞLANIYOR. Boş liste canlı sayılmaz.
+enum SKSeritRozeti {
+    enum Hal: Equatable {
+        case canli
+        case baglaniyor
+        case cevrimdisi(Int)
+    }
+
+    static func hal(_ durumlar: [SKBeslemeDurumu]) -> Hal {
+        let cevrimdisi = durumlar.filter { $0 == .cevrimdisi }.count
+        if cevrimdisi > 0 { return .cevrimdisi(cevrimdisi) }
+        let canli = durumlar.filter { $0 == .canli || $0 == .sonIslem }.count
+        return !durumlar.isEmpty && canli == durumlar.count ? .canli : .baglaniyor
+    }
+}
+// SERIT-ROZETI-SAF:SON

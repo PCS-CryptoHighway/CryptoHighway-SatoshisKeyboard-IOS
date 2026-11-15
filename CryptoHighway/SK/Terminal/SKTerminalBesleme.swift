@@ -172,6 +172,42 @@ struct SKTerminalBeslemeOkuyucu<Icerik: View>: View {
     }
 }
 
+/// X287 (KARAR 161 c · X253): birden çok sembolün hâli tek okumada — `SKTerminalBeslemeOkuyucu` ile AYNI girdiler
+/// (`SKTerminalBesleme.durum`: adres · soket · tik · son tik yaşı · akış yaşı · bağlanma süresi) ve AYNI kadans
+/// (`SKTerminalTazelik.denetimMs`). PİYASALAR şerit rozeti okur; eski seçili-coin okuyucusunun yerini alır.
+struct SKTerminalSeritOkuyucu<Icerik: View>: View {
+    let semboller: [String]
+    let icerik: ([SKBeslemeDurumu]) -> Icerik
+
+    @ObservedObject private var fiyatlar = PriceStore.shared
+    @State private var soket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
+
+    init(semboller: [String], @ViewBuilder icerik: @escaping ([SKBeslemeDurumu]) -> Icerik) {
+        self.semboller = semboller
+        self.icerik = icerik
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: Double(SKTerminalTazelik.denetimMs) / 1000)) { _ in
+            let simdi = CACurrentMediaTime()
+            let saat = SKTerminalBeslemeSaati.ortak
+            let durumlar = semboller.map { s -> SKBeslemeDurumu in
+                let temiz = SKTerminalBeslemeSaati.temizle(s)
+                let tik = fiyatlar.tickers[temiz] ?? fiyatlar.tickers[temiz + "USDT"]
+                return SKTerminalBesleme.durum(
+                    adresVar: APIConfig.adres != nil, soket: soket, tikVar: tik != nil,
+                    sonTikYasiMs: saat.yasMs(temiz, simdi: simdi),
+                    akisYasiMs: saat.akisYasiMs(simdi: simdi),
+                    baglanmaSuresiMs: saat.baglanmaSuresiMs(simdi: simdi))
+            }
+            icerik(durumlar)
+        }
+        .onReceive(RealTimeCenter.shared.service.statePublisher
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)) { soket = $0 }
+    }
+}
+
 #if DEBUG
 /// E2E 09-28 **C4 — yalnız ölçüm, düzeltme yok.** Denetimde kart bir kez $84,304.00
 /// gösterdi; sunucu tikleri o aralıkta 84.390'ın altına inmemişti. Yeniden
