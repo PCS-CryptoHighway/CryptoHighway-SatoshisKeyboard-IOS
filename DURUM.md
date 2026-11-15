@@ -1,3 +1,8 @@
+## 2026-11-15 gece · iOS X304 · X305 · X306 — Pro + Signal (TF 2017 son doğrulama kusurları) · dal `sk-x304-pro-signal`, taban origin/sk **9497a97e** · worktree `IOS-x287` · orkestra 6fcba1c4 (Ajan B) · **push yok, iniş orkestranın**
+
+- **X306 · Pro 24 sa değişim (6c4abf74):** kök `MarketViewModel.loadTickerStats` — `dayChange`/`dayChangePct` CoinGecko `/market/tickers` kaydından `start` başına bir kez yazılıyordu, fiyat Binance tikinden akıyordu (1.3 `ch-repos/CryptoHighwayIOS` aynı kod). Kareler `tr/50` · `52` · `59`: üç fiyat, aynı −$1.118,67. Onarım: referans = aynı kaydın `currentPrice − priceChange24h` (`MarketTicker.gun24Referans`, saf `SK24SaatDegisim`), iki canlı fiyat yazarı + ticker gelişi `degisimiCanliyaBagla()`; referans/canlı yoksa ticker sayıları aynen; sembol değişince referans sıfır. CoinGecko fiyatı `lastPrice`'a girmez (x157 · x227 yeşil). Nöbet `x306_24saat_degisim_guard` (D 11 vaka swiftc · R · K), mutasyon 17/17; NOBET_TABANI 611 → 612. Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **612, kırmızı yok**; Debug + TEST BUILD SUCCEEDED; `Package.resolved` temiz.
+- **X304 · X305:** teyit hesap kilidi diliminde (23:45 sonrası) — sürüyor.
+
 ## 2026-11-15 gece · iOS X300 · X301 · X302 — TF 2017 son doğrulamanın kusurları (Ajan A) · dal `sk-x300-kabuk-train`, taban origin/sk **9497a97e** · worktree `IOS-x289` · orkestra 6fcba1c4 · **push yok, iniş orkestranın**
 
 | Kalem | Commit | Kök → onarım | Kanıt |
