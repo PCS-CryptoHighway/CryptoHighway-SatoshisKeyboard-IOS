@@ -19,6 +19,7 @@ GRA = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
 BOL = "CryptoHighway/Components/Market/MarketChartSection.swift"
 PIY = "CryptoHighway/View/Main/Market/Market.swift"
 SKR = "CryptoHighway/Components/Silkroad/ScoreHeading.swift"
+HSP = "CryptoHighway/View/Main/Profile/ProfileSubViews/AccountInfo.swift"
 
 MUTANTLAR = [
     ("M1 grafik yine çeker", GRA, "                    isLiveFollowing = true\n",
@@ -35,6 +36,13 @@ MUTANTLAR = [
     ("M8 skor başlığı üst paysız", SKR, "        .padding(.top, normalizeHeight(8))\n", "", "P3"),
     ("M9 skor başlığı alt paysız", SKR, "        .padding(.bottom, normalizeHeight(8))\n", "", "P3"),
     ("M10 üst pay 2", SKR, "        .padding(.top, normalizeHeight(8))\n", "        .padding(.top, normalizeHeight(2))\n", "P3"),
+    ("M11 İsim Rengi kartsız", HSP, "                        .padding(normalizeWidth(12))\n                        .background(\n                            RoundedRectangle(cornerRadius: normalize(8))\n                                .foregroundStyle(Color.rdlGirdi)\n                        )\n                        .contentShape(Rectangle())",
+     "                        .padding(.vertical, normalizeHeight(8))\n                        .contentShape(Rectangle())", "P4"),
+    ("M12 İsim Rengi kenara yapışık", HSP, "                    .buttonStyle(LFAPressStyle())\n                    .padding(.horizontal, normalizeWidth(16))\n                    .padding(.top, normalizeHeight(12))\n                }\n",
+     "                    .buttonStyle(LFAPressStyle())\n                }\n", "P4"),
+    ("M13 davet kartsız", HSP, "                    .padding(normalizeWidth(12))\n                    .background(\n                        RoundedRectangle(cornerRadius: normalize(8))\n                            .foregroundStyle(Color.rdlGirdi)\n                    )\n                }\n                .buttonStyle(LFAPressStyle())\n                .padding(.horizontal, normalizeWidth(16))\n                .padding(.top, normalizeHeight(12))\n                .simultaneousGesture(",
+     "                    .padding(.vertical, normalizeHeight(8))\n                }\n                .buttonStyle(LFAPressStyle())\n                .simultaneousGesture(", "P4"),
+    ("M14 hesap satırı çapası yok", HSP, "disclaimerVM.presentDisclaimerAgain()", "disclaimerVM.presentDisclaimerYeniden()", "V1"),
     ("M7 grafik tipi yok", GRA, "struct PriceLineChart: View {", "struct PriceLineChartEski: View {", "V1"),
 ]
 

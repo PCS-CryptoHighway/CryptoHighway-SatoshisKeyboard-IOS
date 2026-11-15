@@ -12,6 +12,9 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 
      Zeminsiz alt bant kayan sekmeler ve Kapat düğmeleriyle üst üste biniyordu.
   P3 SKOR BAŞLIĞI PAYI (G23) — `ScoreHeading` dış yığını üstte de altta da `normalizeHeight(8)` pay alır; «● 1» hapı
      ve GOLD / $ kutusu `Header` çizgisine yapışık değil. Bileşen tek: Profil · Piyasa · HighwayStores · MineRift.
+  P4 HESAP SATIRLARI KARTLI (G24) — `AccountInfo`te İsim Rengi · Arkadaşını çağır · Yasal Uyarı · Çıkış yap satırlarının
+     dördü de aynı kart kalıbında: iç pay `.padding(normalizeWidth(12))`, zemin `rdlGirdi`, dış pay
+     `.padding(.horizontal, normalizeWidth(16))`; kartsız `.padding(.vertical, normalizeHeight(8))` satırı yok.
   V1 ÖLÇÜLEMEDİ — dosya ya da çapa yoksa (yeşil sayılmaz, çıkış 2).
 
 Kök: `SK_X310_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -29,6 +32,13 @@ GRAFIK = APP / "Components/CryptoMarket/CandleStickGraph.swift"
 BOLUM = APP / "Components/Market/MarketChartSection.swift"
 PIYASA = APP / "View/Main/Market/Market.swift"
 SKOR = APP / "Components/Silkroad/ScoreHeading.swift"
+HESAP = APP / "View/Main/Profile/ProfileSubViews/AccountInfo.swift"
+HESAP_SATIRLARI = [
+    ("İsim Rengi", "namecolor.row.title"),
+    ("Arkadaşını çağır", "ShareLink("),
+    ("Yasal Uyarı", "disclaimerVM.presentDisclaimerAgain()"),
+    ("Çıkış yap", "aktifSheet = .accountSwitch"),
+]
 
 
 def yorumsuz(s: str) -> str:
@@ -63,7 +73,7 @@ def oku(p: Path, yasa: dict) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "P3": [], "V1": []}
+    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "P3": [], "P4": [], "V1": []}
 
     # P1 — tek çekici
     g = oku(GRAFIK, yasa)
@@ -114,6 +124,29 @@ def main() -> int:
                 if f".padding(.{kenar}, normalizeHeight(8))" not in g3:
                     yasa["P3"].append(f"`ScoreHeading` dış yığınında `.padding(.{kenar}, normalizeHeight(8))` yok — kutular çizgiye yapışır")
 
+    # P4 — hesap satırları kartlı
+    h = oku(HESAP, yasa)
+    if h:
+        yerler = []
+        for ad, capa in HESAP_SATIRLARI:
+            i = h.find(capa)
+            if i < 0:
+                yasa["V1"].append(f"Hesap satırı çapası yok: {ad} (`{capa}`)")
+            yerler.append(i)
+        if all(i >= 0 for i in yerler):
+            if yerler != sorted(yerler):
+                yasa["V1"].append("Hesap satırlarının sırası beklenenden farklı — ölçüm kayar")
+            else:
+                son = h.find(".listenToLiveEquity", yerler[-1])   # satır kendi `Spacer()`ını taşır; sayfa sonu bu
+                sinirlar = yerler[1:] + [son if son > 0 else len(h)]
+                for (ad, _), bas, bit in zip(HESAP_SATIRLARI, yerler, sinirlar):
+                    parca = h[bas:bit]
+                    for isaret in (".padding(normalizeWidth(12))", "Color.rdlGirdi", ".padding(.horizontal, normalizeWidth(16))"):
+                        if isaret not in parca:
+                            yasa["P4"].append(f"«{ad}» satırında `{isaret}` yok — kart kalıbı dışında")
+                    if ".padding(.vertical, normalizeHeight(8))" in parca:
+                        yasa["P4"].append(f"«{ad}» satırı kartsız dikey payla (`.padding(.vertical, normalizeHeight(8))`)")
+
     print("X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ")
     for k in yasa:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -125,7 +158,7 @@ def main() -> int:
     if yasa["V1"]:
         print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
         return 2
-    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık")
+    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık, hesap satırları kartlı")
     return 0
 
 

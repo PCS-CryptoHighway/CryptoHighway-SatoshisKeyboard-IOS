@@ -226,10 +226,18 @@ struct AccountInfo: View {
                                 .font(.system(size: normalize(11), weight: .bold))
                                 .foregroundStyle(Color.rdlSolukIkincil)
                         }
-                        .padding(.vertical, normalizeHeight(8))
+                        // X310 · G24 — kart kalıbı: altındaki «Yasal Uyarı» / «Çıkış yap» ile
+                        // aynı iç pay, zemin ve dış pay (simge ve ok ekran kenarına yapışıktı).
+                        .padding(normalizeWidth(12))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(Color.rdlGirdi)
+                        )
                         .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
                     }
                     .buttonStyle(LFAPressStyle())
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(12))
                 }
 
                 // F11.7 (2026-09-04) — KOLTUK PAYLAŞIMI. Uygulama içi ön kayıt
@@ -264,9 +272,16 @@ struct AccountInfo: View {
                             .font(.system(size: normalize(11), weight: .bold))
                             .foregroundStyle(Color.rdlSolukIkincil)
                     }
-                    .padding(.vertical, normalizeHeight(8))
+                    // X310 · G24 — aynı kart kalıbı (İsim Rengi · Yasal Uyarı · Çıkış yap).
+                    .padding(normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(Color.rdlGirdi)
+                    )
                 }
                 .buttonStyle(LFAPressStyle())
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
                 .simultaneousGesture(
                     TapGesture().onEnded {
                         SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
