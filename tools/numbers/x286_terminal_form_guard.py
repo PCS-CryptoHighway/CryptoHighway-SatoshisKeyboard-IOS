@@ -16,12 +16,17 @@ Her yasa bir kusurun geri dönmesini yakalar.
       `SKTahtaSatiriBicim.klavye` = «{ad} · {kaldıraç}» (`SKKlavyeMerdiveni.kaldiracYazisi`), yeni söz yok.
   I · SK·AI çip satırında ⓘ ortalı (B18): `agent.reading` ⓘ çiple aynı boy çerçevede
       (`.frame(minHeight: RDLOlcu.dokunmaTabani)`, çip `minHeight: 44`); paylaşılan `SKAkisDuzeni` aynen.
+  D · Toplam maliyet dipnotu (KARAR 161 b · B93-a eksiltme · Onay 286): kotasyon listesinin dibinde
+      `terminal.order.jupiterCompare`; EN/TR bayt web `order.jupiterCompare`ın AYNI ({{cost}} → %@);
+      tutar `SKKotasyonToplami.acipKapama` = açılış maliyetleri + kapanış ücreti (probe; 2 hane SKSanalDolar).
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -40,6 +45,14 @@ TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
 AJAN = SK / "Terminal/SKAjanPaneli.swift"
 AKIS = SK / "KaynakIzi/SKIzKodu.swift"
 RDL_OLCU = KOK / "CryptoHighway/Extensions&Enums/RDLOlcu.swift"
+EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+WEB = [KOK.parent / "CryptoHighwayApp-inis-tmp/src/i18n", KOK.parent / "CryptoHighwayApp/src/i18n"]
+# Onay 286 · web `CryptoHighwayApp-inis-tmp` 6148e2e `terminalScreen.json` › `order.jupiterCompare` (yer tutucu `{{cost}}`).
+ONAY286 = {
+    "en": "On an on-chain perps exchange this position would cost about {{cost}} to open and close, plus borrow. In-game parameters.",
+    "tr": "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık {{cost}} tutardı, artı ödünç. Oyun içi parametreler.",
+}
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -75,6 +88,8 @@ PROBE = r'''
 import Foundation
 __BANT__
 __TAHTA__
+public enum SKKademe: String { case standard, paragon }
+__KOTASYON__
 enum H: Equatable { case tetik, ag }
 var hata = 0
 func bak(_ ad: String, _ a: H?, _ b: H?) { if a != b { print("🔴 \(ad): \(String(describing: a)) ≠ \(String(describing: b))"); hata += 1 } }
@@ -98,6 +113,15 @@ do {
     let e = try JSONDecoder().decode(SKTahtaPozisyonuDTO.self, from: Data(eski.utf8))
     if e.leverage != nil || e.keyboard != nil { print("🔴 T eski gövde: \(e)"); hata += 1 }
 } catch { print("🔴 T çözme hatası: \(error)"); hata += 1 }
+func kotasyon(_ ek: String) throws -> SKKotasyonDTO {
+    let g = #"{"size":50,"qty":0.000776,"entryPrice":64433.4,"openFee":0.05,"impactFee":0.0000001,"slippageUsd":0.0049995,"closeFee":0.05,"borrowPerHour":0.0006,"collateral":49.95,"liqPrice":0.0,"openCosts":0.0549996,"leverage":1"#
+    return try JSONDecoder().decode(SKKotasyonDTO.self, from: Data((g + ek + "}").utf8))
+}
+func yakin(_ ad: String, _ a: Double, _ b: Double) { if abs(a - b) > 1e-12 { print("🔴 \(ad): \(a) ≠ \(b)"); hata += 1 } }
+do {
+    let k = try kotasyon("")
+    yakin("D dipnot açılış maliyetleri + kapanış ücreti", SKKotasyonToplami.acipKapama(k), 0.0549996 + 0.05)
+} catch { print("🔴 D/S kotasyon çözülmedi: \(error)"); hata += 1 }
 print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 '''
 
@@ -105,7 +129,13 @@ print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 def probe(kirmizi: list[str]) -> bool | None:
     durum = DURUM.read_text(encoding="utf-8")
     bant = govde(durum, "enum SKBantKaynagi") + "\n" + govde(durum, "struct SKTekSatirBant")
-    tahta = govde(SERVIS.read_text(encoding="utf-8"), "struct SKTahtaPozisyonuDTO")
+    srv = SERVIS.read_text(encoding="utf-8")
+    tahta = govde(srv, "struct SKTahtaPozisyonuDTO")
+    kot = "\n".join(govde(srv, imza) for imza in ("struct SKBataryaDTO", "struct SKKlavyeOzetiDTO",
+                                                  "struct SKKotasyonDTO", "enum SKKotasyonToplami"))
+    if "enum SKKotasyonToplami" not in kot or "struct SKKotasyonDTO" not in kot:
+        kirmizi.append("D PROBE: `SKKotasyonDTO` / `SKKotasyonToplami` kesilemedi")
+        return False
     if "struct SKTahtaPozisyonuDTO" not in tahta:
         kirmizi.append("T PROBE: `SKTahtaPozisyonuDTO` kesilemedi")
         return False
@@ -117,7 +147,7 @@ def probe(kirmizi: list[str]) -> bool | None:
         return None
     with tempfile.TemporaryDirectory() as td:
         kaynak = Path(td) / "p.swift"
-        kaynak.write_text(PROBE.replace("__BANT__", bant).replace("__TAHTA__", tahta), encoding="utf-8")
+        kaynak.write_text(PROBE.replace("__BANT__", bant).replace("__TAHTA__", tahta).replace("__KOTASYON__", kot), encoding="utf-8")
         cikti = Path(td) / "p"
         d = subprocess.run([sc, str(kaynak), "-o", str(cikti)], capture_output=True, text=True,
                            env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=300)
@@ -134,7 +164,7 @@ def probe(kirmizi: list[str]) -> bool | None:
 
 
 def main() -> int:
-    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA, AJAN, AKIS, RDL_OLCU):
+    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA, AJAN, AKIS, RDL_OLCU, EN, TR):
         if not p.is_file():
             print(f"🔴 VAKUM: {p} yok")
             return 2
@@ -217,6 +247,31 @@ def main() -> int:
     if "minHeight: 44" not in govde(yorumsuz(EMIR.read_text(encoding="utf-8")), "struct SKYuzdeCipi"):
         k.append("I ÖLÇÜ: `SKYuzdeCipi` boyu 44 değil — ⓘ çerçevesi çipten ayrıştı")
 
+    # D · toplam maliyet dipnotu (KARAR 161 b)
+    liste = govde(emir, "struct SKKotasyonListesi")
+    i_d, i_b = liste.find('"terminal.order.jupiterCompare"'), liste.find('"sk.terminal.k.battery"')
+    if i_d < 0:
+        k.append("D EKSİLTME: kotasyon listesinde «toplam maliyet» dipnotu yok (prototip + web var)")
+    elif i_d < i_b:
+        k.append("D YER: dipnot listenin dibinde değil (web: Battery satırından sonra)")
+    if "SKKotasyonToplami.acipKapama(k)" not in liste:
+        k.append("D TUTAR: dipnotun tutarı `SKKotasyonToplami.acipKapama` değil")
+    if not re.search(r'SKYuzeyDurumu\(metin:\s*AppLocale\.t\("terminal\.order\.jupiterCompare"', liste):
+        k.append("D ROL: dipnot formun öteki dipnotunun rolünde (`SKYuzeyDurumu`) değil")
+    for dil, yol in (("en", EN), ("tr", TR)):
+        satir = re.findall(r'^"terminal\.order\.jupiterCompare" = "(.*)";$', yol.read_text(encoding="utf-8"), re.M)
+        beklenen = ONAY286[dil].replace("{{cost}}", "%@")
+        if satir != [beklenen]:
+            k.append(f"D SÖZ {dil.upper()}: `terminal.order.jupiterCompare` = {satir!r}, Onay 286 baytı {beklenen!r}")
+        for w in WEB:
+            f = w / dil / "terminalScreen.json"
+            if f.is_file():
+                webv = json.loads(f.read_text(encoding="utf-8")).get("order.jupiterCompare")
+                if webv != ONAY286[dil]:
+                    k.append(f"D WEB {dil.upper()}: {f.parent.parent.parent.parent.name} `order.jupiterCompare` = {webv!r} — "
+                             "Onay 286 baytı değişti, iOS'u yeniden eşle")
+                break
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -229,7 +284,8 @@ def main() -> int:
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
           f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
           f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde) · "
-          f"SK·AI ⓘ çip boyunda ortalı")
+          f"SK·AI ⓘ çip boyunda ortalı · toplam maliyet dipnotu Onay 286 baytı "
+          + " ".join(f"{d.upper()} {hashlib.sha256(v.encode()).hexdigest()[:12]}" for d, v in ONAY286.items()))
     return 0
 
 

@@ -20,6 +20,8 @@ YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
 SERVIS = SK / "Terminal/SKTerminalServisi.swift"
 TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
 AJAN = SK / "Terminal/SKAjanPaneli.swift"
+EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
 MUTASYONLAR = [
@@ -50,6 +52,15 @@ MUTASYONLAR = [
      "        let parca = [p.keyboard?.name,", "        let parca = [Optional(\"Standard\"),"),
     ("I1 ⓘ yine satırın tepesinde", "I ORTA", AJAN,
      "                .frame(minHeight: RDLOlcu.dokunmaTabani)\n        }\n    }", "        }\n    }"),
+    ("D1 dipnot yine yok", "D EKSİLTME", EMIR,
+     'SKYuzeyDurumu(metin: AppLocale.t("terminal.order.jupiterCompare", d(SKKotasyonToplami.acipKapama(k))), sarar: true)',
+     'SKYuzeyDurumu(metin: d(SKKotasyonToplami.acipKapama(k)), sarar: true)'),
+    ("D2 dipnot kapanış ücretini unutur (davranış)", "D dipnot açılış maliyetleri + kapanış ücreti", SERVIS,
+     "        k.openCosts + k.closeFee\n", "        k.openCosts\n"),
+    ("D3 TR söz web baytından kayar", "D SÖZ TR", TR,
+     "yaklaşık %@ tutardı, artı ödünç.", "yaklaşık %@ tutar, artı ödünç."),
+    ("D4 EN söz web baytından kayar", "D SÖZ EN", EN,
+     "would cost about %@ to open and close", "would cost %@ to open and close"),
 ]
 
 

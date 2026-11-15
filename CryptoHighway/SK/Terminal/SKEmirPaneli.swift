@@ -278,6 +278,14 @@ struct SKKotasyonListesi: View {
                                  mod == .ranked ? "\(b.gold) gold · \(b.h2o) H2O" : "\(b.gold) gold"
                              } ?? "—",
                              bilgi: mod == .ranked ? "craft.battery" : "terminal.battery")
+            // X286 · KARAR 161 (b) (B93-a eksiltme): «toplam maliyet» dipnotu listenin dibinde — prototip
+            // `OrderPanel.tsx:262-264`, web `order.jupiterCompare` (onaylı bayt, aynen). Rol: formun öteki
+            // dipnotu (`terminal.order.optional`) — `SKYuzeyDurumu`; cümle uzun, sarılır. Kotasyon yoksa yok (web gibi).
+            if let k {
+                SKYuzeyDurumu(metin: AppLocale.t("terminal.order.jupiterCompare", d(SKKotasyonToplami.acipKapama(k))), sarar: true)
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }

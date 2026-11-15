@@ -102,6 +102,15 @@ struct SKKotasyonDTO: Decodable, Equatable {
     var keyboard: SKKlavyeOzetiDTO? = nil
 }
 
+/// X286 · KARAR 161 (b): kotasyonun dipnotu — saf (nöbet probe'u derler). Prototip `OrderPanel.tsx:262-264`,
+/// web `order.jupiterCompare`: «açıp kapatmak yaklaşık {openCosts + closeFee}».
+enum SKKotasyonToplami {
+    /// Açıp kapama tahmini: açılış maliyetleri (ücret + fiyat etkisi + giriş kayması) + kapanış ücreti.
+    static func acipKapama(_ k: SKKotasyonDTO) -> Double {
+        k.openCosts + k.closeFee
+    }
+}
+
 struct SKUcretAnlikDTO: Decodable, Equatable {
     let openFeeBps: Double
     let closeFeeBps: Double

@@ -4303,6 +4303,8 @@
 "terminal.perHour" = "%@ / sa";
 /* Blok 201: emir paneli dipnotu — web terminalScreen:order.optional (TRAILING STOP altı, ⓘ terminal.orders). */
 "terminal.order.optional" = "Zarar durdur, kâr al ve izleyen stop isteğe bağlıdır";
+/* X286 · KARAR 161 (b) · Onay 286: kotasyon listesinin dipnotu — web terminalScreen:order.jupiterCompare baytı aynen ({{cost}} → %@). */
+"terminal.order.jupiterCompare" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı ödünç. Oyun içi parametreler.";
 "sk.terminal.poz.size" = "büyüklük";
 "sk.terminal.poz.guncelle" = "EMİRLERİ GÜNCELLE";
 "sk.terminal.poz.kapat" = "KAPAT";
