@@ -253,11 +253,17 @@ extension SKTrainDersTuru {
 /// ayrı yazılınca açık seferde kart «START/BAŞLAT», kök «CONTINUE/DEVAM» diyordu → tek kaynak. Sözler katalogdan
 /// (yeni söz yok): `daily.return.cta.continue` · `sk.train.eylem.basla` · `sk.train.etiket.sefer` · `sk.train.durum.*`.
 extension SKTrainOyuncuDurumu {
-    /// Giriş tuşu: süren sefer → CONTINUE/DEVAM; öteki her hâl → START/BAŞLAT.
+    /// Giriş tuşu: süren sefer → CONTINUE/DEVAM · biten ders → SCORECARD → / KARNE → · öteki her hâl → START/BAŞLAT.
+    /// Onay 285 (a) · TF 2017 S15: bitmiş kartta «START» sefer başlatmıyordu — oynatıcı son biten seferin karnesini açar
+    /// (`SKSonSefer` `.bitti → .sonBitenSefer`; yeni sefer oynatıcıda ayrı tuş, KARAR 139). Söz katalogdaki onaylı P14
+    /// baytı (`sk.train.p14.kosu.karneOk`, anahtar eklenmez; Onay 285 NOT-4: P14 değiştirirse `eylem.karne` olarak ayrılır).
+    /// Kök (Bugünün Dersi) aynı kaynaktan okur; sunucu köke `bitti` ders vermez (NOT-2).
     var girisTusu: String {
-        self == .devam
-            ? AppLocale.t("daily.return.cta.continue", value: "CONTINUE")
-            : AppLocale.t("sk.train.eylem.basla", value: "START")
+        switch self {
+        case .devam: return AppLocale.t("daily.return.cta.continue", value: "CONTINUE")
+        case .bitti: return AppLocale.t("sk.train.p14.kosu.karneOk", value: "SCORECARD →")
+        case .acik, .kilitli, .bilinmeyen: return AppLocale.t("sk.train.eylem.basla", value: "START")
+        }
     }
 
     /// Durum sözü; `kilitli`nin sözü koşul satırıdır (`nil`).

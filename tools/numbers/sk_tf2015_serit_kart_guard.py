@@ -115,10 +115,13 @@ def main() -> int:
         h.append("K durum sözü kart ile kökte tek kaynaktan değil")
     ext = re.search(r"extension SKTrainOyuncuDurumu \{(.*?)\n\}\n", kart, re.S)
     eg = ext.group(1) if ext else ""
-    if 'self == .devam\n            ? AppLocale.t("daily.return.cta.continue", value: "CONTINUE")' not in eg:
+    if 'case .devam: return AppLocale.t("daily.return.cta.continue", value: "CONTINUE")' not in eg:
         h.append("K süren seferde giriş tuşu CONTINUE/DEVAM değil")
+    # Onay 285 (a) · S15: biten ders kartı son seferin karnesini açar → onaylı «SCORECARD → / KARNE →» (START değil).
+    if 'case .bitti: return AppLocale.t("sk.train.p14.kosu.karneOk", value: "SCORECARD →")' not in eg:
+        h.append("K biten derste giriş tuşu SCORECARD → / KARNE → değil (Onay 285 a)")
     for ad, metin in (("SKDersKarti", kart.replace(eg, "")), ("SKTrainKoku", kok)):
-        if re.search(r'"sk\.train\.eylem\.basla"|"daily\.return\.cta\.continue"', metin):
+        if re.search(r'"sk\.train\.eylem\.basla"|"daily\.return\.cta\.continue"|"sk\.train\.p14\.kosu\.karneOk"', metin):
             h.append(f"K {ad}: giriş tuşu sözü ortak kaynağın dışında elle yazılmış")
 
     if h:
