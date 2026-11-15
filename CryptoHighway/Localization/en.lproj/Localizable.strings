@@ -3276,7 +3276,7 @@
 "consent.marketing.accept" = "I agree";
 "consent.marketing.withdraw" = "You can withdraw at any time from this screen. Withdrawal takes effect immediately.";
 "consent.marketing.saving" = "SAVING…";
-"settings.graphics.preset.performance" = "PERFORMANCE";
+"settings.graphics.preset.performance" = "Performance";
 "settings.graphics.preset.sub.performance" = "120 held, not just requested — battery is the trade";
 "settings.graphics.preset.d.performance.1" = "Holds the 120 Hz request while you play — not only during transitions";
 "settings.graphics.preset.d.performance.2" = "Glow off — removes a separate GPU render pass";

@@ -18,6 +18,10 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       (MINERIFT) ve `SKBtcFallHubKarti.dovuluyor` (MERGEFALL). İkisi de yazıyı ROLDEN alır: glif `.callout.weight(.medium)`,
       ad `.rdlYazi(.satir)` + `.skTekSatir()`, alt satır `.rdlYazi(.bilgi)`; gövdede `.font(.system(size:` / `.font(.inter(`
       yok (`tur2/66`: «MINERIFT» 13 pt mono, «MERGEFALL» rol — aynı rol iki boy).
+  G26 KALİTE ÖN AYARI ADLARI TEK KASA — `settings.graphics.preset.<ad>` (alt satır `sub.` ve madde `d.` hariç) EN + TR
+      değerlerinin HEPSİ kardeş kasasında (küçük harf taşır; ALL-CAPS yok). Kasa rolde yaşar, dizede değil (`RDLYazi`
+      «KASA NEDEN ROLE BAĞLI»): «PERFORMANS» dizede büyük yazılmıştı, kardeşleri «Düşük Güç · Dengeli · Orta» (`tur2/82`).
+      Ön ayar sayısı `EffectsSettings` `case .<ad>:  return AppLocale.t("settings.graphics.preset.<ad>")` ile aynı.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X311_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -37,7 +41,9 @@ ESYA = UYG / "Components" / "Inventory" / "InventoryPageItem.swift"
 TACIR = UYG / "Components" / "Silkroad" / "OpenMerchant.swift"
 OYUNLAR = UYG / "View" / "Main" / "Games" / "GamesHubView.swift"
 BTCFALL = UYG / "SK" / "BtcFall" / "SKBtcFallHubKarti.swift"
-YASALAR = ("G19", "G16", "G22", "V1")
+EFEKT = UYG / "Utils" / "EffectsSettings.swift"
+DILLER = {d: UYG / "Localization" / f"{d}.lproj" / "Localizable.strings" for d in ("en", "tr")}
+YASALAR = ("G19", "G16", "G22", "G26", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -156,11 +162,34 @@ def g22(yasa: dict) -> None:
             yasa["G22"].append(f"{ad}: alt satır `.bilgi` rolünde değil")
 
 
+def g26(yasa: dict) -> None:
+    ef = oku(EFEKT, yasa)
+    adlar = re.findall(r'case \.(\w+):\s+return AppLocale\.t\("settings\.graphics\.preset\.(\w+)"\)', ef)
+    adlar = [b for a, b in adlar if a == b]
+    if len(adlar) < 6:
+        yasa["V1"].append(f"EffectsSettings ön ayar adları {len(adlar)} (≥ 6 beklenir)")
+        return
+    for dil, p in DILLER.items():
+        try:
+            t = p.read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"{p.relative_to(KOK)} okunamadı: {e}")
+            continue
+        for ad in adlar:
+            m = re.findall(r'^"settings\.graphics\.preset\.' + ad + r'" = "(.*)";$', t, re.M)
+            if len(m) != 1:
+                yasa["V1"].append(f"{dil}: `settings.graphics.preset.{ad}` {len(m)} kez")
+                continue
+            if not any(c.islower() for c in m[0]):
+                yasa["G26"].append(f"{dil}: ön ayar adı «{m[0]}» ALL-CAPS — kardeşleri cümle kasasında")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     g19(yasa)
     g16(yasa)
     g22(yasa)
+    g26(yasa)
     print("X311 CLASSIC KÜÇÜKLER (TF 2017 gezdirme turu 2)")
     for k in YASALAR:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -172,7 +201,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez · kilitli modül kartı tek rol")
+    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez · kilitli modül kartı tek rol · ön ayar adları tek kasa")
     return 0
 
 

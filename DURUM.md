@@ -4,9 +4,10 @@
 |---|---|---|---|
 | G19 yapışkan LFA kartı | ONARILDI (kare bekliyor) | `LFAPairSelectCard.swift` `LFAModeStickyHeader` 12 pt üst + 16 pt yan payı saydam; yapışınca içerik kartın üstünden görünüyordu | b04de9cc |
 | G16 eşya açıklaması | ONARILDI (kare bekliyor) | `InventoryPageItem.swift` açıklama `lineLimit(2)`; aynı rol `OpenMerchant.itemSummary` `lineLimit(2)` | 2c1f19a1 |
-| G22 Oyunlar kart başlığı | ONARILDI (kare bekliyor) | `GamesHubView.forgingCard` sabit punto (13 mono · 11 Inter), ikizi `SKBtcFallHubKarti.dovuluyor` rolden (`.satir` · `.bilgi`); ad farkı söz işi, değişmedi: prototip görünen ad «Merge Fall» (31 · `MergeFall` 16 kod adı), 1.3 iOS «MergeFall», Server enum `MERGEFALL`, SK çekmece «MERGE FALL», hub «MERGEFALL» | (bu commit) |
+| G22 Oyunlar kart başlığı | ONARILDI (kare bekliyor) | `GamesHubView.forgingCard` sabit punto (13 mono · 11 Inter), ikizi `SKBtcFallHubKarti.dovuluyor` rolden (`.satir` · `.bilgi`); ad farkı söz işi, değişmedi: prototip görünen ad «Merge Fall» (31 · `MergeFall` 16 kod adı), 1.3 iOS «MergeFall», Server enum `MERGEFALL`, SK çekmece «MERGE FALL», hub «MERGEFALL» | 5d3d22ba |
+| G26 Görüntü «PERFORMANS» | ONARILDI (kare bekliyor) | kasa dizedeydi: `settings.graphics.preset.performance` EN «PERFORMANCE» / TR «PERFORMANS», kardeşler cümle kasası (stil kasa vermiyor) → «Performance» / «Performans» | (bu commit) |
 
-- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 22/22 (G19 · G16 · G22); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
+- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 27/27 (G19 · G16 · G22 · G26); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
 - **Sıradaki:** G4 · G7 · G26 · G28, sonra build + filo + kareler.
 
 ## 2026-11-15 · iOS X310 — TF 2017 tur 2 yerleşim (G25 · G23 · G24 · G13 · G14) · dal `sk-x310-piyasa-profil`, taban origin/sk **9497a97e** · worktree `IOS-x292` · orkestra 6fcba1c4 · Ajan C1

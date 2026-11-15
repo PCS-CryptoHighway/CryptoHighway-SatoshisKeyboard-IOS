@@ -63,12 +63,23 @@ MUTANTLAR = [
      "                .font(.callout.weight(.medium))\n", "                .font(.system(size: normalize(16), weight: .medium))\n", "G22"),
     ("M18 kilitli kart yok", "CryptoHighway/View/Main/Games/GamesHubView.swift",
      "private func forgingCard(", "private func forgingCardEski(", "V1"),
+    # G26
+    ("M19 TR PERFORMANS geri", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"settings.graphics.preset.performance" = "Performans";', '"settings.graphics.preset.performance" = "PERFORMANS";', "G26"),
+    ("M20 EN PERFORMANCE geri", "CryptoHighway/Localization/en.lproj/Localizable.strings",
+     '"settings.graphics.preset.performance" = "Performance";', '"settings.graphics.preset.performance" = "PERFORMANCE";', "G26"),
+    ("M21 kardeş büyür (Dengeli)", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"settings.graphics.preset.balanced" = "Dengeli";', '"settings.graphics.preset.balanced" = "DENGELİ";', "G26"),
+    ("M22 ön ayar adı kayıp", "CryptoHighway/Localization/en.lproj/Localizable.strings",
+     '"settings.graphics.preset.performance" = "Performance";', '', "V1"),
     # V1
     ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
     ("M9 emsal yok", PRO, ".background { DoctrineBarTint() }", ".background { Color.clear }", "V1"),
 ]
 
 KONTROLLER = [
+    ("K4 alt satırdaki vurgu serbest", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     '"settings.graphics.preset.sub.performance" = "120 SABİT tutulur', '"settings.graphics.preset.sub.performance" = "120 SABİT TUTULUR'),
     ("K3 canlı modül kartı serbest", "CryptoHighway/View/Main/Games/GamesHubView.swift",
      "                Text(AppLocale.t(\"rift.subtitle\"))\n                    .font(.inter(normalize(12), weight: .medium))\n",
      "                Text(AppLocale.t(\"rift.subtitle\"))\n                    .font(.inter(normalize(13), weight: .medium))\n"),
