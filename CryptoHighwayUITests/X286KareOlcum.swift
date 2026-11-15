@@ -216,11 +216,19 @@ final class X286KareOlcum: XCTestCase {
         bekle(0.8)
         olc(app, dil, "1-ret-girdi-sonrasi", ["wrong side", "yanlış tarafında"])
 
-        // 2 · kotasyon listesinin dibi (kayma + dipnot)
-        bekle(2)
+        // 2 · kotasyon listesinin dibi (kayma + dipnot) — teminat $5000: giriş kayması ≈ $0,50, çıkış da sayılıyorsa ≈ $1,00
+        //     (yalnız kotasyon; bu teminatla basılmaz)
+        _ = formYaz(app, 0, "5000")
+        bekle(3)
         _ = goster(app, .any, ["to open and close", "açıp kapatmak"], adim: 6)
         olc(app, dil, "2-kotasyon", ["Slippage (est.)", "Kayma (tahmini)", "to open and close", "açıp kapatmak"])
         kaydet("dipnot", dil)
+
+        // 5 · B18 SK·AI çip satırı (pozisyon açmadan önce: kilit penceresine sığsın)
+        basaDon(app)
+        _ = goster(app, .button, ["HELP"], adim: 12)
+        kaydet("b18-ajan", dil)
+        _ = formYaz(app, 0, "10")
 
         // 3 · LONG $10 aç → yeniden aç: başlık = yuva · tahta ayrıntısı
         if !longBas(app) { print("=== X286 \(dil) LONG (aç) ölçülemedi ===") }
@@ -234,7 +242,20 @@ final class X286KareOlcum: XCTestCase {
         _ = goster(app, .any, ["EQUIPPED KEYBOARD", "KUŞANILAN KLAVYE"], adim: 10)
         kaydet("b99a-yuva", dil)
         basaDon(app)
-        if guvenliDokun(app, .button, ["↑ BTC", "↓ BTC"], adim: 16) {
+        var satirBulundu = false
+        let boy = app.windows.firstMatch.frame.height
+        for _ in 0..<24 {   // tahta uzun işlem kaydının altında: tam kaydırmayla inilir (X262 emsali)
+            let q = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "↓ BTC", "↑ BTC"))
+            if q.count > 0, q.element(boundBy: 0).isHittable {
+                let e = q.element(boundBy: 0)
+                for _ in 0..<4 where e.frame.maxY > boy * 0.6 { kucukKaydir(app, yukari: true); bekle(0.4) }
+                e.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+                satirBulundu = true
+                break
+            }
+            app.swipeUp(velocity: .fast); bekle(0.3)
+        }
+        if satirBulundu {
             bekle(1.2)
             olc(app, dil, "3-tahta", ["Keyboard", "1.0x", "1,0x", "entry $", "giriş $"])
             kaydet("b89-tahta", dil)
@@ -252,7 +273,7 @@ final class X286KareOlcum: XCTestCase {
         print("=== X286 \(dil) 4-trail kuruldu: \(kuruldu) ===")
         var duyuldu = false
         if kuruldu {
-            for _ in 0..<40 {
+            for _ in 0..<30 {
                 bekle(2)
                 let q = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "trailing stop · ", "izleyen stop · "))
                 if q.count > 0 { duyuldu = true; break }
@@ -262,15 +283,8 @@ final class X286KareOlcum: XCTestCase {
         if duyuldu {
             _ = goster(app, .any, ["trailing stop · ", "izleyen stop · "], adim: 6)
             kaydet("tetik-haber", dil)
-        } else { print("=== X286 \(dil) tetik kapanışı 80 sn'de gelmedi — ölçülemedi ===") }
+        } else { print("=== X286 \(dil) tetik kapanışı 60 sn'de gelmedi — ölçülemedi ===") }
         _ = kapatVarsa(app, dil, "tetik-sonrasi")
-
-        // 5 · B18 SK·AI çip satırı
-        basaDon(app)
-        _ = goster(app, .button, ["HELP"], adim: 12)
-        kaydet("b18-ajan", dil)
-
-        _ = kapatVarsa(app, dil, "son")
         app.terminate()
     }
 
