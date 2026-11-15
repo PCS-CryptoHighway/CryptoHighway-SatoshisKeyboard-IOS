@@ -4150,7 +4150,7 @@
 "sk.bolum.signal.signals" = "SIGNAL · SIGNALS";
 "sk.bolum.social" = "SOCIAL";
 "sk.bolum.store" = "STORE";
-"sk.bolum.terminal.fun" = "FUN · FUN";
+"sk.bolum.terminal.fun" = "FUN";
 "sk.bolum.terminal.ranked" = "FUN · RANKED";
 "sk.bolum.train.dojo" = "TRAIN · DŌJŌ";
 "sk.bolum.train.lessons" = "TRAIN · LESSONS";
@@ -4247,7 +4247,7 @@
 "sk.terminal.grafik.cizimYok" = "CHART OFFLINE · live price above";
 "sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
-"sk.terminal.kapali" = "The terminal is not open on this server yet.";
+"sk.terminal.kapali" = "The terminal is not open on this server.";
 "sk.terminal.hata.fiyat" = "Feed offline · nothing opened";
 "sk.terminal.hata.acik" = "This keyboard already holds an open position.";
 "sk.terminal.hata.bakiye" = "Not enough virtual dollars.";

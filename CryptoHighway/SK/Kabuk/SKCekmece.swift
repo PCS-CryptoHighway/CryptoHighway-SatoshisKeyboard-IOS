@@ -315,8 +315,14 @@ private struct SKCekmeceGovdesi: View, Equatable {
     /// Pro'nun rayı coin'e göre DEĞİŞMEZ (tek liste, 26 çip); üç kez
     /// listelemek not defterini üç kat yanlış gösterirdi.
     private func baslikMetni(_ dunya: SKDunya, _ secenek: SKPilSecenegi) -> String {
-        dunya == .pro ? "PRO · CRYPTOHIGHWAY"
-                      : dunya.etiket(mod: .fun) + " · " + secenek.etiket   // büyütme `.rdlYazi(.etiket)` textCase'inde (#19)
+        if dunya == .pro { return "PRO · CRYPTOHIGHWAY" }
+        // X260-B: M0 çekmecesi (`ch-sk-m0.html` drawerHtml) sol dünyada dünya
+        // adını pil adıyla tekrarlamaz — «FUN · FUN» değil «FUN»; «FUN · RANKED»
+        // M0 başlığının kendisi. Öteki dünyalar aynen.
+        let dunyaAdi = dunya.etiket(mod: .fun)
+        return dunyaAdi.buyukHarf(.kod) == secenek.etiket.buyukHarf(.kod)   // "Fun" ↔ "FUN": kod adı karşılaştırması
+            ? secenek.etiket
+            : dunyaAdi + " · " + secenek.etiket   // büyütme `.rdlYazi(.etiket)` textCase'inde (#19)
     }
 
     @ViewBuilder

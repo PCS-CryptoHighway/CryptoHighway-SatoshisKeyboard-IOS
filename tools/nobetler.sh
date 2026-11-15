@@ -633,7 +633,8 @@ fi
 # 2026-11-14 · iOS sk-x256-pro-perf (orkestra 9624ef27, X259 · TF 2017 öncesi): 586 + x259_24saat_guard (Pro 24 saat uçları canlı fiyatla çelişmez — gösterilen düşük = min(CoinGecko, canlı), yüksek = max; veri yoksa «—», canlı yoksa aynen; saf `SK24SaatAraligi` swiftc 10 vaka · `CoinValue` yalnız `aralik24` yazar, kurulum tek ve `price` ile · `day24High/Low` ← `/market/tickers` `high24h/low24h`) = 587.
 # 2026-11-14 · orkestra 9624ef27 birleştirme: 587 + X259 x259_24saat_guard = 588.
 # 2026-11-15 · iOS sk-x260-dil (orkestra 9624ef27, X260 · TF 2017 öncesi): 588 + x260_bildirim_konu_etiketi_guard (bildirim satırı sunucunun ham konu kodunu `SYSTEM`/`TRADE` basmaz — `NotificationType.satirEtiketi` Ayarlar › Bildirimler konu anahtarlarıyla, uygulama dilinde büyük harf: EN TRADE aynen, TR İŞLEM; mutasyon 7/7) = 589.
-NOBET_TABANI=589
+# 2026-11-15 · iOS sk-x260-dil (orkestra b194c933, X260-B · TF 2017 öncesi): 589 + x260b_kabuk_soz_guard (çekmece başlığı dünya adını pil adıyla tekrarlamaz — M0 «FUN»; TR bölüm «MAĞAZA» aynı roldeki «Mağaza» dayanağıyla; kapalı-durum cümlesi onaylı etiketin sözlerini taşır, «henüz»/«yet» yok; Server sk-x260-soz aynası; mutasyon 12/12) = 590.
+NOBET_TABANI=590
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
