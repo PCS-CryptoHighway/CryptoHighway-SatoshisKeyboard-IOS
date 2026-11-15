@@ -679,7 +679,9 @@ fi
 # 2026-11-16 · orkestra 6fcba1c4 birleştirme: 616 + x310_piyasa_profil_guard = 617.
 # 2026-11-15 · iOS sk-x311-classic-kucukler (orkestra 6fcba1c4, X311 · TF 2017 gezdirme turu 2 · Ajan C2): 611 + x311_classic_kucukler_guard (G19 yapışık LFA kartı zeminli — `LFAYapiskanIcerik` başlığı yapışıkken Pro şeridinin `DoctrineBarTint` zeminini alır, dinlenmede almaz; yapışıklık ölçümle `icerikUst < kartAlt - 1`, ölçüler gözlenmeyen kutuda, `@State` yalnız durum değişince; x265 C4 başlık değiştiricilerine izin verir · G16 eşya açıklaması kesilmez — `InventoryPageItem` + `OpenMerchant` `lineLimit` yok, dikeyde serbest · G22 kilitli modül kartı tek rol — `GamesHubView.forgingCard` = `SKBtcFallHubKarti.dovuluyor`: glif `.callout`, ad `.satir`, alt satır `.bilgi`, sabit punto yok · G26 kalite ön ayarı adları EN + TR tek kasa, ALL-CAPS yok · G28 başarım sayacı envanter + cüzdan okunmadan «—» (ilerleme şart değil: hatada sessiz), tüketilen her girdi `girdiImzasi` ile yeniden hesaplatır, ekran + Profil özeti okunmamış envanter / cüzdanı ister; mutasyon 47/47) = 612.
 # 2026-11-16 · orkestra 6fcba1c4 birleştirme: 617 + x311_classic_kucukler_guard = 618.
-NOBET_TABANI=618
+# 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 · TF 2017 gezdirme turu 2): 611 + x313_kabuk_train_guard (U Train ücret tutarı değer sütununda — iki satıra bölünmüş çağrı da taranır, TP/SL kurulum formu ×2 + P12 dolum, G27) = 612.
+# 2026-11-16 · orkestra 6fcba1c4 birleştirme: 618 + x313_kabuk_train_guard = 619.
+NOBET_TABANI=619
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

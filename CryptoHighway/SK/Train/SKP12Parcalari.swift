@@ -187,8 +187,8 @@ struct SKP12Bileti: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p12.buyukluk", value: "SIZE"), deger: dolum?.adetMetni ?? "—")
             tutmaSatiri(g?.girisMs)
             if let d = dolum {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKSanalDolar.metin(Double(d.ucretP1x) / 100,
-                                                                                                  dil: AppLocale.paraDili)), deger: "")
+                // X313 G27 (aynı rol): dolum ücreti DEĞER sütununda (X261 S18 `SKUcretSatiri`).
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(d.ucretP1x), degerRengi: SKUcretSatiri.renk(d.ucretP1x))
             }
             HStack(spacing: normalizeWidth(8)) {
                 Text(verbatim: AppLocale.t("sk.train.p12.canliSonuc", value: "LIVE RESULT · NET"))

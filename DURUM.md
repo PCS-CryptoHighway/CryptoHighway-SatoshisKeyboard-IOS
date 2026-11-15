@@ -1,3 +1,12 @@
+## 2026-11-15 · iOS X313 — TF 2017 gezdirme turu 2 (G27 · G1 · G18 · G2 · G21 · G31 · G29 · G3 · P14) · dal `sk-x313-kabuk-train-2`, taban origin/sk **9497a97e** · worktree `IOS-x260` · orkestra 6fcba1c4 (Ajan K) · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök | Kanıt |
+|---|---|---|---|
+| G27 · ders kurulum formu ücreti | ONARILDI | `SKKalipTpSlTur.swift:551-554` (Blok 534-c) iki çıkış ücreti tutarı etikette, `deger: ""` — x261 U yasası çağrıyı tek satırda taradığı için kaçmıştı | `x313_kabuk_train_guard` U (çok satırlı çağrı) · aynı rol: `SKP12Parcalari.swift:190` P12 dolum ücreti |
+
+- **Nöbet:** yeni `x313_kabuk_train_guard` + `x313_kabuk_train_mutasyon.py`; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 …) = 612.`).
+- **Sıradaki:** G1 alt sekme şeridi.
+
 ## 2026-11-15 · iOS X311 — Classic küçükleri (TF 2017 gezdirme turu 2 · Ajan C2) · dal `sk-x311-classic-kucukler`, taban 9497a97e
 
 | Kalem | Hüküm | Kök | Commit |

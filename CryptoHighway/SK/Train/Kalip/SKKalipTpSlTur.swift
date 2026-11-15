@@ -548,10 +548,11 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                                          deger: SKSanalDolar.fiyat(p.tp, dil: dil) + " · " + Self.pnl(p.hedefNetP1x, dil),
                                          degerRengi: SKTrainRolSunum.renk(.tp))
                         // Blok 534-c · iki olası çıkışın ücreti (giriş + çıkış dolumu, sunucunun) + plan.
-                        SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretSlP1x))
-                                         + " · " + AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"), deger: "")
-                        SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretTpP1x))
-                                         + " · " + AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"), deger: "")
+                        // X313 G27: tutar DEĞER sütununda (X261 S18 `SKUcretSatiri`), etikette yalnız «ÜCRET · <çıkış>».
+                        SKKotasyonSatiri(etiket: SKUcretSatiri.etiket() + " · " + AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"),
+                                         deger: SKUcretSatiri.deger(p.ucretSlP1x), degerRengi: SKUcretSatiri.renk(p.ucretSlP1x))
+                        SKKotasyonSatiri(etiket: SKUcretSatiri.etiket() + " · " + AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
+                                         deger: SKUcretSatiri.deger(p.ucretTpP1x), degerRengi: SKUcretSatiri.renk(p.ucretTpP1x))
                         SKTrainPlanSatirlari(rrBrut: p.rrBrut, rrNet: p.rrNet,
                                              basaBas: (p.basaBas.d, p.basaBas.p, p.basaBas.x))
                     }
@@ -1352,11 +1353,6 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
     /// ATR katı — EN "1.25x ATR" · TR "1,25x ATR" (KARAR 62 kat biçimi).
     private static func katMetni(_ k: Double) -> String {
         SKSayi.carpan(k, dil: AppLocale.paraDili) + " ATR"
-    }
-
-    /// Defter sayısı cent'tir; `SKSanalDolar` $ alır (o dosyanın kuralı: "÷100 çağıranda").
-    private static func dolar(_ sent: Int) -> String {
-        SKSanalDolar.metin(Double(sent) / 100, dil: AppLocale.paraDili)
     }
 
     private static func pnl(_ sent: Int, _ dil: SKParaDili) -> String {
