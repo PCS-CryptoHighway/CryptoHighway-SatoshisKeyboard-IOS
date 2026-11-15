@@ -280,16 +280,25 @@ struct LFAYapiskanIcerik<Icerik: View>: View {
     @Environment(\.skCubukIcerikte) private var cubukIcerikte
     @Environment(\.skSeciliDunya) private var dunya
     @Environment(\.skEtkinCip) private var etkinCip
-    /// X311 · G19 — kartın alt kenarı ve içeriğin üst kenarı (global). Kart
-    /// yapışıkken içerik kartın ALTINA kayar (`icerikUst < kartAlt`).
-    @State private var kartAlt: CGFloat = 0
-    @State private var icerikUst: CGFloat = 0
+    /// X311 · G19 — kartın alt kenarı + içeriğin üst kenarı (global). Referans kutuda
+    /// durur: kaydırmada her kare yazılır ama yazımı görünümü GEÇERSİZ KILMAZ.
+    @State private var olcu = LFAYapiskanOlcu()
+    /// X311 · G19 (orkestra düzeltmesi) — görünümü yalnız yapışık DURUMU değişince
+    /// tazeler: kaydırma boyunca en çok iki yazım (yapıştı / bıraktı), her karede değil.
+    @State private var yapisikMi = false
 
     /// X311 · G19 — kart sabitlenmiş mi: içerik kartın altına girmişse.
     /// Dinlenmede içerik kartın hemen altından başlar (eşit), yapışıkken
-    /// yukarı kayıp kartın arkasına girer.
+    /// kart aşağı kayar, alt kenarı içeriğin başını geçer.
     static func yapisik(kartAlt: CGFloat, icerikUst: CGFloat) -> Bool {
         icerikUst < kartAlt - 1
+    }
+
+    /// İki ölçüden biri değişince durum yeniden hesaplanır (sıra bağımsız: kareyi son
+    /// yazan ikisinin de tazesini görür); `@State`e YALNIZ durum değişince yazılır.
+    private func durumuTazele() {
+        let y = Self.yapisik(kartAlt: olcu.kartAlt, icerikUst: olcu.icerikUst)
+        if y != yapisikMi { yapisikMi = y }
     }
 
     var body: some View {
@@ -300,9 +309,10 @@ struct LFAYapiskanIcerik<Icerik: View>: View {
                 SKCamCubuk(dunya: dunya, etkinCip: etkinCip)
             }
             Section {
-                // İçeriğin üst işareti (0 pt; sayfaların içeriği çok çocuklu olabilir).
+                // İçeriğin üst işareti (0 pt, yığın aralığı 0: yer kaplamaz; sayfaların
+                // içeriği çok çocuklu olabilir). Kutuya yazar, `@State`e değil.
                 Color.clear.frame(height: 0)
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { olcu.icerikUst = $0; durumuTazele() }
                 icerik()
             } header: {
                 // X311 · G19 (`tur2/39`, `56`): başlığın 12 pt üst payı ve yan payları
@@ -311,15 +321,22 @@ struct LFAYapiskanIcerik<Icerik: View>: View {
                 // sabitlenen şeridiyle aynı zemini alır (`CryptoView` `DoctrineBarTint`);
                 // dinlenmede zemin yok, sayfa atmosferi aynen.
                 LFAModeStickyHeader(currentMode: mod)
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { kartAlt = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { olcu.kartAlt = $0; durumuTazele() }
                     .background {
-                        if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst) {
+                        if yapisikMi {
                             DoctrineBarTint()
                         }
                     }
             }
         }
     }
+}
+
+/// X311 · G19 — `LFAYapiskanIcerik` ölçü kutusu: `ObservableObject` DEĞİL; yazımı
+/// gövdeyi yeniden kurmaz (ilk değer ∞: ölçülmeden yapışık sayılmaz).
+final class LFAYapiskanOlcu {
+    var kartAlt: CGFloat = 0
+    var icerikUst: CGFloat = .infinity
 }
 
 // MARK: - LFAModeSelectSheet

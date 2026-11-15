@@ -9,7 +9,9 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       içerik kartın ÜSTÜNDEN görünüyordu (`tur2/39`, `56`). Yapışıkken başlık Pro kökünün sabitlenen şeridinin zeminini
       alır (`CryptoView` `.background { DoctrineBarTint() }`); dinlenmede zemin yok. Yapışıklık ölçümle:
       `static func yapisik(kartAlt:icerikUst:)` = `icerikUst < kartAlt - 1`; başlık `maxY` → `kartAlt`, bölümün İLK
-      çocuğu 0 pt işaret `minY` → `icerikUst`; zemin `if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst)`.
+      çocuğu 0 pt işaret `minY` → `icerikUst`. Orkestra düzeltmesi: ölçüler referans kutuda (`LFAYapiskanOlcu`, gözlenmeyen
+      sınıf; yazımı gövdeyi kurmaz), `@State` yalnız `olcu` + `yapisikMi`; `durumuTazele` durumu yalnız DEĞİŞİNCE yazar
+      (kaydırma boyunca en çok iki yazım); zemin `if yapisikMi`. Yığın aralığı 0: işaret dinlenmede yer kaplamaz.
   G16 EŞYA AÇIKLAMASI KESİLMEZ — envanter satırı (`InventoryPageItem`, Envanter + Pazara Koy listesi) ve eşya özeti
       (`OpenMerchant.itemSummary`): `Text(description)` / `Text(item.description)` `lineLimit` almaz, dikeyde
       `fixedSize(horizontal: false, vertical: true)` — Klavye açıklaması «Parago…» ile kesiliyordu (`tur2/48`); satırın
@@ -115,27 +117,43 @@ def g19(yasa: dict) -> None:
     if not kart:
         return
     g = govde(kart, "struct LFAYapiskanIcerik<")
-    if g is None:
-        yasa["V1"].append("`LFAYapiskanIcerik` bulunamadı")
+    k = govde(kart, "final class LFAYapiskanOlcu")
+    if g is None or k is None:
+        yasa["V1"].append("`LFAYapiskanIcerik` / `LFAYapiskanOlcu` bulunamadı")
         return
     if not re.search(r"static func yapisik\(kartAlt: CGFloat, icerikUst: CGFloat\) -> Bool \{\s*icerikUst < kartAlt - 1\s*\}", g):
         yasa["G19"].append("yapışıklık ölçüsü `icerikUst < kartAlt - 1` değil")
-    s = govde(g, "Section {")
-    if s is None:
+    # Kaydırma başına yazım: ölçüler kutuda (görünümü geçersiz kılmaz), `@State` yalnız durum.
+    if re.search(r"final class LFAYapiskanOlcu\s*:", kart) or "@Published" in k:
+        yasa["G19"].append("ölçü kutusu gözlenen tip (ObservableObject / @Published) — her kare gövdeyi kurar")
+    if not re.search(r"var kartAlt: CGFloat = 0\s*var icerikUst: CGFloat = \.infinity", k):
+        yasa["G19"].append("ölçü kutusu `kartAlt = 0` · `icerikUst = .infinity` (ölçülmeden yapışık değil) taşımıyor")
+    durumlar = re.findall(r"@State private var (\w+)", g)
+    if sorted(durumlar) != ["olcu", "yapisikMi"]:
+        yasa["G19"].append(f"`@State` yalnız `olcu` (kutu) + `yapisikMi` olmalı, bulunan: {durumlar}")
+    t = govde(g, "private func durumuTazele()")
+    if t is None or not re.search(r"let y = Self\.yapisik\(kartAlt: olcu\.kartAlt, icerikUst: olcu\.icerikUst\)\s*"
+                                  r"if y != yapisikMi \{ yapisikMi = y \}\s*\}$", t):
+        yasa["G19"].append("`durumuTazele` durumu yalnız DEĞİŞİNCE yazmıyor (`if y != yapisikMi { yapisikMi = y }`)")
+    if len(re.findall(r"(?<!var )\byapisikMi = ", g)) != 1:
+        yasa["G19"].append("`yapisikMi`e `durumuTazele` dışında yazım var (kaydırma başına yazım)")
+    s_ = govde(g, "Section {")
+    if s_ is None:
         yasa["V1"].append("`Section {` bulunamadı")
         return
     if not re.search(r"\{\s*Color\.clear\.frame\(height: 0\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.minY \} "
-                     r"action: \{ icerikUst = \$0 \}\s*icerik\(\)\s*\}", s):
-        yasa["G19"].append("bölümün ilk çocuğu içeriğin üst işareti (0 pt, `minY` → `icerikUst`) değil")
+                     r"action: \{ olcu\.icerikUst = \$0; durumuTazele\(\) \}\s*icerik\(\)\s*\}", s_):
+        yasa["G19"].append("bölümün ilk çocuğu içeriğin üst işareti (0 pt, `minY` → kutu + `durumuTazele`) değil")
+    if "LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders])" not in g:
+        yasa["G19"].append("yığın aralığı 0 değil — 0 pt işaret dinlenmede içerik başlangıcını kaydırır")
     h = re.search(r"header:\s*\{(.*)\}\s*\}\s*\}\s*\}\s*$", g, re.S)
     if not h:
         yasa["V1"].append("bölüm başlığı bulunamadı")
         return
-    b = h.group(1)
     if not re.search(r"^\s*LFAModeStickyHeader\(currentMode: mod\)\s*"
-                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.maxY \} action: \{ kartAlt = \$0 \}\s*"
-                     r"\.background \{\s*if Self\.yapisik\(kartAlt: kartAlt, icerikUst: icerikUst\) \{\s*DoctrineBarTint\(\)\s*\}\s*\}\s*$", b):
-        yasa["G19"].append("yapışık kart başlığı `kartAlt` ölçüp yapışıkken `DoctrineBarTint` zemini almıyor (ya da dinlenmede de alıyor)")
+                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.maxY \} action: \{ olcu\.kartAlt = \$0; durumuTazele\(\) \}\s*"
+                     r"\.background \{\s*if yapisikMi \{\s*DoctrineBarTint\(\)\s*\}\s*\}\s*$", h.group(1)):
+        yasa["G19"].append("yapışık kart başlığı `kartAlt`ı kutuya ölçüp yalnız yapışıkken `DoctrineBarTint` zemini almıyor")
     if pro and ".background { DoctrineBarTint() }" not in pro:
         yasa["V1"].append("emsal (Pro sabitlenen şeridi `DoctrineBarTint`) bulunamadı")
 

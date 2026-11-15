@@ -2,7 +2,7 @@
 
 | Kalem | Hüküm | Kök | Commit |
 |---|---|---|---|
-| G19 yapışkan LFA kartı | ONARILDI (kare `g19-tr-streak-yapisik`) | `LFAPairSelectCard.swift` `LFAModeStickyHeader` 12 pt üst + 16 pt yan payı saydam; yapışınca içerik kartın üstünden görünüyordu | b04de9cc |
+| G19 yapışkan LFA kartı | ONARILDI (kare `g19-tr-streak-yapisik` · orkestra düzeltmesi: `@State` yalnız durum değişince, dinlenme 9497a97e ile piksel eşit — tek fark geri sayım rakamları) | `LFAPairSelectCard.swift` `LFAModeStickyHeader` 12 pt üst + 16 pt yan payı saydam; yapışınca içerik kartın üstünden görünüyordu | b04de9cc |
 | G16 eşya açıklaması | ONARILDI (kare `g16-tr-envanter-klavye`) | `InventoryPageItem.swift` açıklama `lineLimit(2)`; aynı rol `OpenMerchant.itemSummary` `lineLimit(2)` | 2c1f19a1 |
 | G22 Oyunlar kart başlığı | ONARILDI (kare `g22-tr-oyunlar`) | `GamesHubView.forgingCard` sabit punto (13 mono · 11 Inter), ikizi `SKBtcFallHubKarti.dovuluyor` rolden (`.satir` · `.bilgi`); ad farkı söz işi, değişmedi: prototip görünen ad «Merge Fall» (31 · `MergeFall` 16 kod adı), 1.3 iOS «MergeFall», Server enum `MERGEFALL`, SK çekmece «MERGE FALL», hub «MERGEFALL» | 5d3d22ba |
 | G26 Görüntü «PERFORMANS» | ONARILDI (kare `g26-en-graphics-performance`; TR karesi ölçülemedi) | kasa dizedeydi: `settings.graphics.preset.performance` EN «PERFORMANCE» / TR «PERFORMANS», kardeşler cümle kasası (stil kasa vermiyor) → «Performance» / «Performans» | 82e0cbce |
@@ -10,7 +10,7 @@
 | G4 True Mind «Streak Geçmişi» | DURDU | `SignalHistorySection.swift:23` `.kartBasligi` — X276 `x276_yazi_rolu_guard` Y4 bunu kardeşten (Signal kart başlıkları) okuyup çiviledi, mutasyon M12 `.bolum`u İHLAL sayar; True Mind'da (Activity gömülü) kardeşler `ActivitySectionLabel` `.bolum` → rol kararı çatışması | — |
 | G7 İlerleme «341 sa 21 dk» | DURDU | `SKGecenSure.kisa` (tek kapı) KARAR 97 / Blok 383 ile gün kademesini bilerek kaldırdı (üç platform `yas_parite_383_guard`); gün yazan var olan biçimleyici bu rolde yok → biçim kararı | — |
 
-- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 41/41 (G19 · G16 · G22 · G26 · G28); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
+- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 47/47 (G19 · G16 · G22 · G26 · G28); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
 - **Build:** Debug `BUILD SUCCEEDED` (9e81c128) · `Package.resolved` temiz. **Filo:** 612 nöbet, kırmızı yok (9e81c128 öncesi c7a058c2 ve sonrası aynı).
 - **Kareler:** `TF-2017-kanit/x311-kare/sonra/` (SK-ork-2017, Debug x258 kurulu bırakıldı). Ölçülemedi: G26 TR karesi, LFA Teçhizatı yapışık karesi (Streak + Tutorials aynı sarmalayıcı).
 - **Yan bulgu:** `SignalViewModel.fetchSignalProgress` hatada sessiz; bu ortamda Achievements'ta ilerleme gelmiyor (combat / streak satırları «HEDEF N» ilerlemesiz).
