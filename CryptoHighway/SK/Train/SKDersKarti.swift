@@ -114,8 +114,8 @@ struct SKDersKarti: View {
     ///    (`%3$#@n@`, üçüncü argüman tur sayısı).
     ///  · Tur başına (`turSuresi`, P07 likidite · K1): `ONE ROUND ~1 MIN` / `BİR TUR ~1 DK` — Server `train:kart.birTur`
     ///    (çoğul değil; p1 = `yaklasikDk`). Mum yok → «— CANDLES» basılmaz.
-    ///  · Koşulla biten (`bitis`, P08 tasfiye · S-P08 S2): `ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE` — Server
-    ///    `train:kart.bitis.pozisyon` (ayna); ilk dal.
+    ///  · Koşulla biten (`bitis`, P08 tasfiye · S-P08 S2): `ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE` / `KALDIRAÇ
+    ///    DEĞİŞTİRİP KAPATINCA BİTER` (Onay 285 b: 46 harflik yuvaya küçülmeden) — Server `train:kart.bitis.pozisyon` (ayna); ilk dal.
     ///  · Okuma kalıbı (`okuma`, P09 rejim · §4 S4): `3 READS · EACH SCORED ~4H AFTER YOU LOCK` / `3 OKUMA · KİLİTTEN ~4 SA
     ///    SONRA PUANLANIR` — Server `train:kart.okuma_one/_other` (ayna stringsdict `%3$#@n@`, üçüncü argüman okuma sayısı).
     ///    Mum × tur yok → «— CANDLES» / «1 × 15M» basılmaz.
@@ -150,7 +150,7 @@ struct SKDersKarti: View {
         // S-P08 · §4 S2 (P08): sefer koşulla biter — mum/tur yok, «— CANDLES» basılmaz; tanınmayan `bitis` satırsız.
         if let b = kart.bitis {
             return b == "pozisyon"
-                ? AppLocale.t("sk.train.kart.bitis.pozisyon", value: "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE") : nil
+                ? AppLocale.t("sk.train.kart.bitis.pozisyon", value: "ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE") : nil
         }
         // S-P09 · §4 S4 (P09): sefer okumayla biter — satır okuma sayısı ve puanlama penceresi, mum/tur değil.
         if let o = kart.okuma {

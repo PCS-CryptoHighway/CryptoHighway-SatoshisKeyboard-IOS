@@ -5485,7 +5485,7 @@
 "sk.train.kart.yayma.4h" = "%@ SLICES · 1 EVERY 4 HOURS";
 "sk.train.likidite.olay.dolum" = "Your exits filled from the live book. Round score %1$@/%2$@.";
 "sk.train.kart.birTur" = "ONE ROUND ~%@ MIN";
-"sk.train.kart.bitis.pozisyon" = "ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE";
+"sk.train.kart.bitis.pozisyon" = "ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE";
 "sk.train.tasfiye.tasfiyeEdiliyor" = "LIQUIDATING…";
 "sk.train.tasfiye.fundingBekliyor" = "Funding record is pending.";
 "sk.train.tasfiye.saatOturuyor" = "The hourly candle is settling. Opening in a few seconds.";

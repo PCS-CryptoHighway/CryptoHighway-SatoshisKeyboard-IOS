@@ -172,7 +172,7 @@ MUTANTLAR = [
     ("T10e funding satırı eksik", MOD, "    let kaynak: String\n\n    init?(_ h: SKHamJSON) {\n        guard let a = h[\"anMs\"]", "\n    init?(_ h: SKHamJSON) {\n        guard let a = h[\"anMs\"]"),
     ("T10f kart bitis yok", MOD, "    let bitis: String?\n", ""),
     ("T10g kart bitis sonra", "CryptoHighway/SK/Train/SKDersKarti.swift",
-     "        if let b = kart.bitis {\n            return b == \"pozisyon\"\n                ? AppLocale.t(\"sk.train.kart.bitis.pozisyon\", value: \"ENDS WHEN YOU CLOSE A POSITION AFTER A LEVERAGE CHANGE\") : nil\n        }\n",
+     "        if let b = kart.bitis {\n            return b == \"pozisyon\"\n                ? AppLocale.t(\"sk.train.kart.bitis.pozisyon\", value: \"ENDS WHEN YOU CLOSE AFTER A LEVERAGE CHANGE\") : nil\n        }\n",
      ""),
     # ── T11 · ⓘ ikinci katman (I-P08c) ──
     ("T11a YENİ POZİSYON ⓘ yok", PAR, "                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"

@@ -5320,7 +5320,7 @@
 "sk.train.kart.yayma.4h" = "%@ PARÇA · 4 SAATTE 1";
 "sk.train.likidite.olay.dolum" = "Çıkışların canlı emir defterinden doldu. Tur puanı %1$@/%2$@.";
 "sk.train.kart.birTur" = "BİR TUR ~%@ DK";
-"sk.train.kart.bitis.pozisyon" = "KALDIRAÇ DEĞİŞTİRDİĞİN BİR POZİSYONU KAPATINCA BİTER";
+"sk.train.kart.bitis.pozisyon" = "KALDIRAÇ DEĞİŞTİRİP KAPATINCA BİTER";
 "sk.train.tasfiye.tasfiyeEdiliyor" = "LİKİDE EDİLİYOR…";
 "sk.train.tasfiye.fundingBekliyor" = "Fonlama kaydı bekleniyor.";
 "sk.train.tasfiye.saatOturuyor" = "Saatlik mum oturuyor. Birkaç saniye içinde açılır.";
