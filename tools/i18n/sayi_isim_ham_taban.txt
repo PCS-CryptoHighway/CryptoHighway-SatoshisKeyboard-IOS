@@ -1,10 +1,8 @@
 # sayi_isim_ham_guard tabanı — dosya|isabet|sınıf|gerekçe (2026-11-01, DÜZELT-dar d1). Yeni satır yalnız sınıf + gerekçeyle; eriyen satır silinir (S2).
 BalanceDeltaWatcher.swift|\(pretty) GOLD|birim|GOLD kanonik para birimi adı, TR'de de GOLD (strings_doctor §(b) kanonik ad)
-CaravanTopupsViewModel.swift|\(item.amount) Gold|birim|Gold kanonik para birimi adı
 ClashMatchView.swift|\(s) RP|birim|RP kanonik puan birimi (Text(verbatim:))
 ClashMatchView.swift|\(v.stake) RP|birim|RP kanonik puan birimi (Text(verbatim:))
 DailyReturnSceneHost.swift|\(slot.gold) GOLD|birim|GOLD/Gold kanonik para birimi adı
-DailyReturnSceneHost.swift|\(t.deltaGold) Gold|birim|GOLD/Gold kanonik para birimi adı
 FightBoutView.swift|\(result.rewardGold) GOLD|birim|GOLD kanonik para birimi adı
 ForgeAnimationOverlay.swift|\(TrueScale.exact(cost.goldAmount, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
 FounderOfferViewModel.swift|\(goldText) Gold|birim|Gold kanonik para birimi adı
@@ -15,7 +13,7 @@ HeaderView.swift|\(s) DETAIL|kod|«\(s) DETAIL» .kod dönüşü, ekrana basılm
 HighwayPassView.swift|\(hxpNumber(progress.xpForNextTier)) HXP|birim|HXP kanonik puan birimi (Text(verbatim:))
 LiveEventDetailView.swift|\(TrueScale.exact(gold, dil: AppLocale.paraDili)) Gold|birim|Gold kanonik para birimi adı
 PackRevealHost.swift|\(formatGold($0)) GOLD|birim|GOLD kanonik para birimi adı
-PnlAnalysisView.swift|\(TrueScale.exactAmount(analysis.data.balance.goldValue, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
+PnlAnalysisView.swift|\(TrueScale.exactAmount(b.goldValue, dil: AppLocale.paraDili)) GOLD|birim|GOLD kanonik para birimi adı
 ProbeDefaultsSeed.swift|\(CoachmarkScreen.allCases.count) tur|debug|çok satırlı print devamı (probe günlüğü)
 PurchaseScreen.swift|\(formattedFounderGold(pack.gold)) Gold|birim|Gold/GOLD kanonik para birimi adı
 PurchaseScreen.swift|\(formattedGoldAmount(pack.amount)) GOLD|birim|Gold/GOLD kanonik para birimi adı

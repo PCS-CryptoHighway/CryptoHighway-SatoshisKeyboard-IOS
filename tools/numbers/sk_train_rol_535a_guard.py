@@ -243,8 +243,9 @@ def seviye(yasa: dict[str, list[str]]) -> None:
         for m in re.finditer(r"SKKotasyonSatiri\(", t):
             cagri = dengeli(t, m.end() - 1)
             for anahtar, ad in (('"sk.terminal.tp"', "tp"), ('"sk.terminal.sl"', "sl"), ('"sk.m3.piyasa.grafik.giris"', "giris")):
-                if anahtar not in cagri.split("deger:")[0] or re.search(r'deger:\s*""\s*\)', cagri):
-                    continue  # ücret satırı (`deger: ""`) seviye değeri taşımaz
+                etiket = cagri.split("deger:")[0]
+                if anahtar not in etiket or re.search(r'deger:\s*""\s*\)', cagri) or "SKUcretSatiri.etiket(" in etiket:
+                    continue  # ücret satırı seviye değeri taşımaz (X313 G27: tutar değer sütununda, `SKUcretSatiri`)
                 sayac[ad] += 1
                 if f"SKTrainRolSunum.renk(.{ad})" not in cagri:
                     yasa["V"].append(f"{p.name}: {ad.upper()} kotasyon rengi tablodan değil: {' '.join(cagri.split())[:110]}")
