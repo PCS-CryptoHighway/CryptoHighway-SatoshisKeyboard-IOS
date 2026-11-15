@@ -114,7 +114,17 @@ final class X287KareOlcum: XCTestCase {
         iz("geri geldi \(Self.saat()) · gizli \(g + 1) sn")
         // Son mumlar okunsun: grafiği iki parmakla büyüt (LWC `handleScale.pinch`); otomatik ölçek görünen mumlara oturur.
         let web = app.webViews.firstMatch
-        if web.waitForExistence(timeout: 2) { web.pinch(withScale: 4, velocity: 2) } else { iz("ölçülemedi: grafik web görünümü yok") }
+        if web.waitForExistence(timeout: 2) {
+            web.pinch(withScale: 4, velocity: 2)
+            // Büyütme ortadan olur: en yeni mumlara (sağ kenar) sürükle; LWC son mumdan öteye kaymaz.
+            let f = web.frame
+            let kok = app.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<5 {
+                kok.withOffset(CGVector(dx: f.maxX - 60, dy: f.midY)).press(forDuration: 0.05,
+                    thenDragTo: kok.withOffset(CGVector(dx: f.minX + 30, dy: f.midY)), withVelocity: .fast, thenHoldForDuration: 0)
+                usleep(300_000)
+            }
+        } else { iz("ölçülemedi: grafik web görünümü yok") }
         for (i, sn) in [1, 4, 10, 20, 30, 45].enumerated() {
             let once = i == 0 ? 0 : [1, 4, 10, 20, 30, 45][i - 1]
             sleep(UInt32(sn - once))
