@@ -195,12 +195,13 @@ struct SKEmirPaneli: View {
                                                                     margin: m, mode: mod.rawValue))
                 guard !Task.isCancelled else { return }
                 durum.kotasyonGeldi(k, anahtar: anahtar)
-                durum.durum(nil)
+                // X286 · B108: tazeleme YALNIZ kendi bandını siler — açılış reddi (geçersiz tetik …) kalır.
+                durum.kotasyonBandiniSil()
             } catch {
                 // 571 (X133 deseni): her marj tuşu `.task(id:)`i yeniler — iptal edilen kotasyon bandı «ulaşılamadı» yapmaz.
                 guard !Task.isCancelled else { return }
                 durum.kotasyonDustu()
-                durum.hataGoster(error)
+                durum.hataGoster(error, kaynak: .kotasyon)
                 return
             }
             try? await Task.sleep(for: .milliseconds(Self.kotasyonTazelemeMs))
@@ -216,11 +217,11 @@ struct SKEmirPaneli: View {
         guard !durum.mesgul else { return }
         // X262 · S1: teminat boş / 0 iken basış SESSİZ kalmaz (pilot `OrderPanel.tsx:96-99` «Enter a margin first»;
         // Onay 284 web baytı). Tuşun görünümü değişmez (tuş = onay, M1D §2.6).
-        guard let m = durum.marj, m > 0 else { durum.durum(.teminatYok); return }
+        guard let m = durum.marj, m > 0 else { durum.durum(.teminatYok, kaynak: .acilis); return }
         odak = nil
         durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
         durum.mesgulYap(true)
-        durum.durum(nil)
+        durum.durum(nil, kaynak: .acilis)   // yeni basış eski bandı siler (kaynağı ne olursa olsun)
         let istek = SKAcilisIstegi(marketId: durum.sembol, side: yon.rawValue, margin: m, mode: mod.rawValue,
                                    tp: durum.tp, sl: durum.sl, trailPct: durum.trailPct,
                                    clientKey: UUID().uuidString)
@@ -234,7 +235,7 @@ struct SKEmirPaneli: View {
                 // C11: teminat + gold değişti — çubuk ve klavye yuvası aynı anda tazelensin.
                 userVM.refreshAfterAction()
             } catch {
-                durum.hataGoster(error)
+                durum.hataGoster(error, kaynak: .acilis)
             }
             durum.mesgulYap(false)
         }

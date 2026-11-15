@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — x286_terminal_form_guard.py (X286, 2026-11-15)
+
+Her mutasyon KENDİ yasasını kırmalıdır; kaynak her mutasyondan sonra baytı
+baytına geri konur (SHA). Mutasyon YORUMA yazılmaz.
+⚠ Nöbet DEĞİLDİR (kaynağı yazar); keşif deseni bilerek taşınmaz.
+"""
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+SK = KOK / "CryptoHighway/SK"
+EMIR = SK / "Terminal/SKEmirPaneli.swift"
+DURUM = SK / "Terminal/SKTerminalDurumu.swift"
+NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
+
+MUTASYONLAR = [
+    ("R1 tazeleme yine bandı koşulsuz siler", "R TAZELEME", EMIR,
+     "                durum.kotasyonBandiniSil()\n", "                durum.durum(nil, kaynak: .kotasyon)\n"),
+    ("R2 açılış reddi kotasyon kaynaklı", "R KAYNAK", EMIR,
+     "durum.hataGoster(error, kaynak: .acilis)", "durum.hataGoster(error, kaynak: .kotasyon)"),
+    ("R3 tazeleme açılış reddini de siler (davranış)", "R açılış reddi kotasyon tazelemesinde silindi", DURUM,
+     "        if kaynak == .kotasyon { yaz(nil, kaynak: .kotasyon) }", "        yaz(nil, kaynak: .kotasyon)"),
+    ("R4 TP değişince ret kalır", "R GİRDİ", DURUM,
+     "formSembolu = sembol; if tpMetni != oldValue { bant.girdiDegisti() }", "formSembolu = sembol"),
+    ("R5 girdi kotasyon bandını da siler (davranış)", "R kotasyon bandı girdiyle silindi", DURUM,
+     "        if kaynak == .acilis { yaz(nil, kaynak: .acilis) }", "        yaz(nil, kaynak: .acilis)"),
+    ("R6 pazar değişince ret kalır", "R GİRDİ", DURUM,
+     "        sonKotasyon = nil\n        bant.girdiDegisti()\n", "        sonKotasyon = nil\n"),
+]
+
+
+def kos():
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=KOK, timeout=600)
+    return r.returncode, r.stdout
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    rc, cikti = kos()
+    if rc != 0:
+        print("🔴 KONTROL: nöbet mutasyonsuz ağaçta yeşil değil —\n" + cikti)
+        return 1
+    tutulan = 0
+    for ad, yasa, dosya, eski, yeni in MUTASYONLAR:
+        once = dosya.read_bytes()
+        ozet = sha(dosya)
+        metin = once.decode("utf-8")
+        if metin.count(eski) != 1:
+            print("🔴 %s → çapa %d kez (tek olmalı)" % (ad, metin.count(eski)))
+            continue
+        dosya.write_text(metin.replace(eski, yeni), encoding="utf-8")
+        try:
+            rc, cikti = kos()
+        finally:
+            dosya.write_bytes(once)
+        if sha(dosya) != ozet:
+            print("🔴 %s → geri yükleme baytı tutmadı" % ad)
+            return 1
+        if rc == 1 and yasa in cikti:
+            tutulan += 1
+            print("✅ %s → KIRMIZI (%s)" % (ad, yasa))
+        else:
+            print("🔴 %s → nöbet «%s»i YAKALAMADI (rc=%d)\n%s" % (ad, yasa, rc, cikti))
+    rc, _ = kos()
+    print("── %d/%d mutasyon kırmızı · geri yüklemede nöbet %s" % (tutulan, len(MUTASYONLAR), "YEŞİL" if rc == 0 else "KIRMIZI"))
+    return 0 if tutulan == len(MUTASYONLAR) and rc == 0 else 1
+
+
+# Keşif deseni bilerek tek parça yazılmaz (kaynağı yazan betik nöbet değildir;
+# emsal `tools/numbers/x262_terminal_akis_mutasyon.py`). Elle koşum: python3 tools/numbers/x286_terminal_form_mutasyon.py
+if __name__ == "__main__":
+    _kod = main()
+    sys.exit(_kod)

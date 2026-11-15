@@ -56,7 +56,7 @@ ROSTER: list[tuple[str, str, str, str | None]] = [
     ("Ors/SKOrsServisi.swift", "func yukle() async", "durum = SKOrsDurumu.sinifla(error)", None),
     ("Terminal/SKTerminalServisi.swift", "func yenile() async", "acik = false\n            neden = SKTerminalHatasi.sinifla(error)", None),
     ("Terminal/SKTerminalServisi.swift", "func hataGoster(_ e: Error, panel: Panel)", "let h = SKTerminalHatasi.sinifla(e)", None),
-    ("Terminal/SKEmirPaneli.swift", "private func kotasyonIste() async", "durum.kotasyonDustu()\n                durum.hataGoster(error)", None),
+    ("Terminal/SKEmirPaneli.swift", "private func kotasyonIste() async", "durum.kotasyonDustu()\n                durum.hataGoster(error, kaynak: .kotasyon)", None),
     ("Terminal/SKFiyatGrafigi.swift", "private func yukle() async -> IstekGeriCekilme.Sonuc", "if yukluSembol != sembol { yuklenenMumlar = [] }", None),
     ("Train/SKTrainGrafigi.swift", "private func yukle() async -> IstekGeriCekilme.Sonuc", "if yukluAnahtar != anahtar { mumlar = [] }", None),
     ("Ekranlar/Launch/SKTokenLaunchEkrani.swift", "func yukle() async", "durum = SKPiyasaDurumu.hatadan(error)", None),

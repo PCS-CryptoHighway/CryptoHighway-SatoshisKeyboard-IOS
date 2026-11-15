@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""X286 TERMİNAL FORM NÖBETİ — TF 2017 pozisyon akışı 2 kusurları + KARAR 161 (2026-11-15)
+
+Kanıt: `TF-2017-kanit/pozisyon-akisi-2/AYRISTIRMA-B92-B108.md` (B108 · B99-a · B89 · B93-a · B104),
+`TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` § B18 ve DERSLER KARAR 161 (a)(b)(d).
+Her yasa bir kusurun geri dönmesini yakalar.
+
+  R · Ret bandının kaynağı (B108): kotasyon döngüsü bandı koşulsuz silmez (`durum.durum(nil` yok),
+      yalnız `kotasyonBandiniSil()`; döngünün hatası `.kotasyon`, açılışın reddi `.acilis` kaynaklı;
+      formun her girdisi (teminat · TP · SL · TRAIL · taraf · pazar) açılış reddini siler. Davranış
+      `SKTekSatirBant` swiftc probe'unda (açılış reddi kotasyon tazelemesinde KALIR).
+  V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
+
+`SK_X286_KOK=<kök>` ile depo başka kökten okunur.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X286_KOK") or Path(__file__).resolve().parents[2])
+SK = KOK / "CryptoHighway/SK"
+EMIR = SK / "Terminal/SKEmirPaneli.swift"
+DURUM = SK / "Terminal/SKTerminalDurumu.swift"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+
+def yorumsuz(t: str) -> str:
+    t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+    return re.sub(r"//[^\n]*", "", t)
+
+
+def govde(t: str, imza: str) -> str:
+    i = t.find(imza)
+    if i < 0:
+        return ""
+    j = t.find("{", i)
+    d = 0
+    for k in range(j, len(t)):
+        d += t[k] == "{"
+        d -= t[k] == "}"
+        if d == 0:
+            return t[i:k + 1]
+    return ""
+
+
+def swiftc() -> str | None:
+    s = shutil.which("swiftc")
+    if s:
+        return s
+    p = subprocess.run(["xcrun", "-f", "swiftc"], capture_output=True, text=True,
+                       env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=60)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+PROBE = r'''
+import Foundation
+__BANT__
+enum H: Equatable { case tetik, ag }
+var hata = 0
+func bak(_ ad: String, _ a: H?, _ b: H?) { if a != b { print("🔴 \(ad): \(String(describing: a)) ≠ \(String(describing: b))"); hata += 1 } }
+var b = SKTekSatirBant<H>()
+b.yaz(.tetik, kaynak: .acilis); b.kotasyonGeldi()
+bak("R açılış reddi kotasyon tazelemesinde silindi", b.satir, .tetik)
+b.girdiDegisti()
+bak("R açılış reddi girdi değişince kalıyor", b.satir, nil)
+b.yaz(.ag, kaynak: .kotasyon); b.girdiDegisti()
+bak("R kotasyon bandı girdiyle silindi", b.satir, .ag)
+b.kotasyonGeldi()
+bak("R kotasyon bandı başarılı kotasyonda kalıyor", b.satir, nil)
+b.yaz(.tetik, kaynak: .acilis); b.yaz(nil, kaynak: .acilis)
+bak("R yeni basış bandı silmiyor", b.satir, nil)
+if b.kaynak != nil { print("🔴 R boş bandın kaynağı kaldı"); hata += 1 }
+print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
+'''
+
+
+def probe(kirmizi: list[str]) -> bool | None:
+    durum = DURUM.read_text(encoding="utf-8")
+    bant = govde(durum, "enum SKBantKaynagi") + "\n" + govde(durum, "struct SKTekSatirBant")
+    if "struct SKTekSatirBant" not in bant or "enum SKBantKaynagi" not in bant:
+        kirmizi.append("R PROBE: `SKBantKaynagi` / `SKTekSatirBant` kesilemedi")
+        return False
+    sc = swiftc()
+    if not sc:
+        return None
+    with tempfile.TemporaryDirectory() as td:
+        kaynak = Path(td) / "p.swift"
+        kaynak.write_text(PROBE.replace("__BANT__", bant), encoding="utf-8")
+        cikti = Path(td) / "p"
+        d = subprocess.run([sc, str(kaynak), "-o", str(cikti)], capture_output=True, text=True,
+                           env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=300)
+        if d.returncode != 0:
+            kirmizi.append("PROBE derlenmedi: " + (d.stderr.strip().splitlines() or [""])[-1][:200])
+            return False
+        r = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
+    if "PROBE_OK" not in r.stdout:
+        kirmizi.extend(s.strip("🔴 ").strip() for s in r.stdout.splitlines() if s.startswith("🔴"))
+        if not any(s.startswith("🔴") for s in r.stdout.splitlines()):
+            kirmizi.append("PROBE: çıktı yok " + r.stderr[-200:])
+        return False
+    return True
+
+
+def main() -> int:
+    for p in (EMIR, DURUM):
+        if not p.is_file():
+            print(f"🔴 VAKUM: {p} yok")
+            return 2
+    k: list[str] = []
+    emir = yorumsuz(EMIR.read_text(encoding="utf-8"))
+    durum = yorumsuz(DURUM.read_text(encoding="utf-8"))
+
+    # R · ret bandının kaynağı (B108)
+    kot = govde(emir, "private func kotasyonIste()")
+    ac = govde(emir, "private func ac(_ yon: SKYon)")
+    if not kot or not ac:
+        k.append("R: `kotasyonIste()` / `ac(_:)` bulunamadı")
+    else:
+        if re.search(r"\.durum\(\s*nil", kot):
+            k.append("R TAZELEME: kotasyon döngüsü bandı koşulsuz siliyor (B108: açılış reddi 0–5 sn yaşar)")
+        if "durum.kotasyonBandiniSil()" not in kot:
+            k.append("R TAZELEME: başarılı kotasyon `kotasyonBandiniSil()` çağırmıyor (kotasyon bandı hiç düşmez)")
+        if "durum.hataGoster(error, kaynak: .kotasyon)" not in kot:
+            k.append("R KAYNAK: kotasyon döngüsünün hatası `.kotasyon` kaynaklı yazılmıyor")
+        if "durum.hataGoster(error, kaynak: .acilis)" not in ac:
+            k.append("R KAYNAK: açılışın reddi `.acilis` kaynaklı yazılmıyor (tazeleme onu siler)")
+        if "durum.durum(.teminatYok, kaynak: .acilis)" not in ac:
+            k.append("R KAYNAK: «Önce teminat gir» `.acilis` kaynaklı değil")
+        if "durum.durum(nil, kaynak: .acilis)" not in ac:
+            k.append("R BASIŞ: yeni basış eski bandı silmiyor")
+        if re.search(r"kaynak:\s*\.kotasyon", ac):
+            k.append("R KAYNAK: açılış yolunda `.kotasyon` kaynaklı yazım var")
+    for alan in ("marjMetni", "tpMetni", "slMetni", "trailMetni", "secilenYon"):
+        m = re.search(r"var\s+" + alan + r"\b[^\n]*didSet\s*\{([^\n]*)", durum)
+        if not m or "bant.girdiDegisti()" not in m.group(1):
+            k.append(f"R GİRDİ: `{alan}` değişince açılış reddi silinmiyor (`bant.girdiDegisti()`)")
+    if "bant.girdiDegisti()" not in govde(durum, "private func pazarDegisti()"):
+        k.append("R GİRDİ: pazar değişince açılış reddi silinmiyor")
+    if re.search(r"durumSatiri\s*=", durum):
+        k.append("R TEK KAPI: `durumSatiri` doğrudan yazılıyor (kaynak kaybolur; yalnız `bant.yaz`)")
+    for p in sorted((SK / "Terminal").glob("*.swift")):
+        if p.name == "SKEmirPaneli.swift":
+            continue
+        if re.search(r"SKTerminalDurumu\.ortak\.(durum|hataGoster)\(|\bdurum\.(durum|hataGoster)\(",
+                     yorumsuz(p.read_text(encoding="utf-8"))):
+            k.append(f"R TEK YAZAR: {p.name} emir formunun bandını yazıyor (kaynak kuralı yalnız formda ölçülü)")
+
+    p = probe(k)
+    if p is None:
+        print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
+        return 2
+    if k:
+        for s in k:
+            print(f"🔴 {s}")
+        return 1
+    vektor = PROBE.count('bak("')
+    print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
+          f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -35,7 +35,7 @@ MUTASYONLAR = [
     ("M5 SK·AI önerisi tarafı seçmez", "Q AJAN", DURUM,
      "var onerilenYon: SKYon? { didSet { if let y = onerilenYon { secilenYon = y } } }", "var onerilenYon: SKYon?"),
     ("M6 boş teminat yine sessiz", "M SESSİZ", EMIR,
-     "else { durum.durum(.teminatYok); return }", "else { return }"),
+     "else { durum.durum(.teminatYok, kaynak: .acilis); return }", "else { return }"),
     ("M7 EN söz Onay 284 baytından kayar", "M SÖZ EN", EN,
      '"sk.terminal.hata.teminat" = "Enter a margin first";', '"sk.terminal.hata.teminat" = "Enter margin first";'),
     ("M8 başa baş ham değer", "B KARNE", POZ,

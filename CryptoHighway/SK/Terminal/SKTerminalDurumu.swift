@@ -28,10 +28,11 @@ final class SKTerminalDurumu {
     /// listesi · tahta kopyası · SK·AI ön dolumu) bu tek kapıdan geçer.
     var sembol = "BTC" { didSet { if sembol != oldValue { pazarDegisti() } } }
     /// Emir formu — metin olarak (girdi alanları), sayı `marj`/`tp`/`sl`/`trailPct`.
-    var marjMetni = ""
-    var tpMetni = "" { didSet { formSembolu = sembol } }
-    var slMetni = "" { didSet { formSembolu = sembol } }
-    var trailMetni = ""
+    /// X286 · B108: girdinin değişmesi açılış reddinin bandını siler (`bant.girdiDegisti`).
+    var marjMetni = "" { didSet { if marjMetni != oldValue { bant.girdiDegisti() } } }
+    var tpMetni = "" { didSet { formSembolu = sembol; if tpMetni != oldValue { bant.girdiDegisti() } } }
+    var slMetni = "" { didSet { formSembolu = sembol; if slMetni != oldValue { bant.girdiDegisti() } } }
+    var trailMetni = "" { didSet { if trailMetni != oldValue { bant.girdiDegisti() } } }
     /// 544-b d1 (denetim K1): form TP/SL'nin YAZILDIĞI pazar. Önizleme çizgisi yalnız bu
     /// pazarda çizilir — yoksa eski pazarın fiyatı yeni grafiğin otomatik ölçeğini ezer
     /// (BTC TP'si ETH grafiğinde mumları düz çizgiye indirir). Ajanın sırası fark etmez.
@@ -46,8 +47,12 @@ final class SKTerminalDurumu {
     private(set) var klavye: SKKlavyeOzetiDTO?
     /// Açılış isteği yolda (ikinci basış yutulur, §2.6).
     private(set) var mesgul = false
-    /// Tek satır dürüst durum (409 vb.); `nil` = satır yok.
-    private(set) var durumSatiri: SKTerminalHatasi?
+    /// Tek satır dürüst durum (409 vb.); `nil` = satır yok. Kaynağıyla birlikte `bant`ta tutulur.
+    var durumSatiri: SKTerminalHatasi? { bant.satir }
+    /// X286 · B108 (TF 2017 pozisyon akışı 2): bant KAYNAĞINI bilir. 5 sn'lik kotasyon tazelemesi
+    /// yalnız kotasyonun kendi bandını siler; açılış reddi (geçersiz tetik · sanal dolar · batarya ·
+    /// pozisyon açık · teminat yok) yeni basışa ya da girdinin değişmesine dek kalır.
+    private(set) var bant = SKTekSatirBant<SKTerminalHatasi>()
     /// SK·AI'ın formda işaretlediği taraf ("Order ready: LONG SOL $250"):
     /// formun tarafını seçer (`secilenYon`), basmaz (I-d; ajan tetiği çekmez).
     /// Pilot `fill` formun `side`ını da yazar (`terminalStore.ts:38`).
@@ -56,7 +61,7 @@ final class SKTerminalDurumu {
     /// `form.side`, `OrderPanel.tsx:76,86`; varsayılan `long`, `terminalStore.ts:27`).
     /// Kotasyon bu tarafla istenir (SHORT'a basan oyuncu formda SHORT'un likidasyonunu
     /// görür) ve tuş SEÇİLİ görünümüyle vurgulanır. Pazar değişince KALIR (pilot korur).
-    var secilenYon: SKYon = .long
+    var secilenYon: SKYon = .long { didSet { if secilenYon != oldValue { bant.girdiDegisti() } } }
     /// SK·AI "close" dedi: CLOSE tuşu KURULU (8 s nabız, I-c kartı okur).
     /// Kurulan tuşa yine oyuncu basar.
     private(set) var kapatKuruluAni: Date?
@@ -89,15 +94,19 @@ final class SKTerminalDurumu {
     private func pazarDegisti() {
         tpMetni = ""; slMetni = ""; trailMetni = ""
         sonKotasyon = nil
+        bant.girdiDegisti()
     }
 
     func mesgulYap(_ v: Bool) { mesgul = v }
     func kapatKur() { kapatKuruluAni = Date() }
     func kapatKurulumuDus() { kapatKuruluAni = nil }
-    func durum(_ h: SKTerminalHatasi?) { durumSatiri = h }
+    /// Bandı yazar ya da (`nil`) siler; `kaynak` kimin yazdığını söyler (X286 · B108).
+    func durum(_ h: SKTerminalHatasi?, kaynak: SKBantKaynagi) { bant.yaz(h, kaynak: kaynak) }
     /// Düşüşün TEK sesi: hata sınıflanır ve `SKYuzeyDurumu` tek satırında
     /// oyuncuya okunur (`yutan_dusus_guard` bu huniyi konuşan dal sayar).
-    func hataGoster(_ e: Error) { durumSatiri = SKTerminalHatasi.sinifla(e) }
+    func hataGoster(_ e: Error, kaynak: SKBantKaynagi) { bant.yaz(SKTerminalHatasi.sinifla(e), kaynak: kaynak) }
+    /// Başarılı kotasyon tazelemesi: yalnız KOTASYONUN bandını siler (açılış reddi kalır).
+    func kotasyonBandiniSil() { bant.kotasyonGeldi() }
 
     /// Girdi alanına UYGULAMANIN yazdığı sayı (dil-rol K7): ondalık ayraç
     /// seçili dilden (TR `2,99` · EN `2.99`), binlik yok — klavye TR'de virgül
@@ -129,6 +138,36 @@ final class SKTerminalDurumu {
         }
         guard let d = Double(temiz), d.isFinite, d >= 0 else { return nil }
         return d
+    }
+}
+
+/// X286 · B108: tek satır bandı kim yazdı.
+enum SKBantKaynagi: Equatable, Sendable {
+    /// `POST /quote` döngüsü (ulaşılamadı · Ranked kapalı …): bir sonraki başarılı kotasyon siler.
+    case kotasyon
+    /// LONG / SHORT basışının reddi: yeni basış ya da girdinin değişmesi siler, kotasyon döngüsü DEĞİL.
+    case acilis
+}
+
+/// X286 · B108: kaynağını bilen tek satır bant — saf (nöbet probe'u derler). Önce kotasyon döngüsü her
+/// başarılı tazelemede (5 sn) bandı koşulsuz siliyordu: açılış reddi 0–5 sn arası rastgele bir süre yaşıyordu.
+struct SKTekSatirBant<Satir: Equatable>: Equatable {
+    private(set) var satir: Satir?
+    private(set) var kaynak: SKBantKaynagi?
+
+    mutating func yaz(_ s: Satir?, kaynak k: SKBantKaynagi) {
+        satir = s
+        kaynak = s == nil ? nil : k
+    }
+
+    /// Başarılı kotasyon: yalnız kotasyonun yazdığı bant düşer.
+    mutating func kotasyonGeldi() {
+        if kaynak == .kotasyon { yaz(nil, kaynak: .kotasyon) }
+    }
+
+    /// Formun girdisi (teminat · TP · SL · TRAIL · taraf · pazar) değişti: açılış reddi artık eski girdinin.
+    mutating func girdiDegisti() {
+        if kaynak == .acilis { yaz(nil, kaynak: .acilis) }
     }
 }
 

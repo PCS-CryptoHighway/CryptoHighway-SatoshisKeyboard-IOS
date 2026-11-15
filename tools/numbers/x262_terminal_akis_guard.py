@@ -168,7 +168,7 @@ def main() -> int:
         if i_yaz < 0 or (i_guard >= 0 and i_yaz > i_guard):
             k.append("Q BASIŞ: `ac(_:)` tarafı guard'lardan ÖNCE yazmıyor (pilot `patch({ side })` önce)")
         # M · teminat boş
-        if not re.search(r"guard\s+let\s+m\s*=\s*durum\.marj\s*,\s*m\s*>\s*0\s+else\s*\{\s*durum\.durum\(\.teminatYok\)\s*;?\s*return", ac):
+        if not re.search(r"guard\s+let\s+m\s*=\s*durum\.marj\s*,\s*m\s*>\s*0\s+else\s*\{\s*durum\.durum\(\.teminatYok,\s*kaynak:\s*\.acilis\)\s*;?\s*return", ac):
             k.append("M SESSİZ: teminat boş / 0 iken `ac(_:)` `.teminatYok` bandı yazmadan dönüyor (S1)")
         if re.search(r"guard[^\n{]*durum\.marj[^\n{]*else\s*\{\s*return\s*\}", ac):
             k.append("M SESSİZ: teminat guard'ı sessiz `return` taşıyor")

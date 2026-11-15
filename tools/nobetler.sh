@@ -656,7 +656,9 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 601 + x276_yazi_rolu_guard = 602.
 # 2026-11-15 · iOS sk-x277-ayarlar-perf (X277 · TF 2017 öncesi): 598 + x277_ayarlar_perf_guard (Ayarlar sayfasının ilk açılışı tek turda kurulmaz — ölçüm 224 / 233 ms sakin yük, 250 / 251 ms Instruments Microhang; `Settings` içeriği kademeli `kademe` 0→2, atlama `SKBosta` (gerçek uyku): 0 zemin + başlık · 1 görünen kartlar (rozet · kullanıcı · Mode · Look · General) · 2 kıvrımın altı (3 Toggle · Visuals · Account · Legal · About · sürüm); eksiltme yok: 8 başlık · 7 kart · 10 satır · 3 anahtar; ölçüm iskelesi repoda yok; mutasyon 21/21) = 599.
 # 2026-11-15 · orkestra b194c933 birleştirme: 602 + x277_ayarlar_perf_guard = 603.
-NOBET_TABANI=603
+# 2026-11-15 · iOS sk-x286-terminal-form (orkestra b194c933, X286 · TF 2017 öncesi pozisyon akışı 2 · KARAR 161): 598 + x286_terminal_form_guard (emir formunun ret bandı kaynağını bilir — kotasyon tazelemesi yalnız kendi bandını siler, açılış reddi yeni basışa / girdiye dek kalır, B108) = 599.
+# 2026-11-15 · orkestra b194c933 birleştirme: 603 + x286_terminal_form_guard = 604.
+NOBET_TABANI=604
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
