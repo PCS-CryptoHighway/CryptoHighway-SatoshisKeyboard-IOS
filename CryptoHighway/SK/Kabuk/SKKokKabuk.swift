@@ -711,6 +711,15 @@ private struct SKDunyaSekmesi: View {
         // kaydırma kaynağı yalnız dünyanın kökünde, itilen ekranda gizli
         // kalan bir navigatör geri çağrılamazdı.
         .onChange(of: yol.wrappedValue.count) { _, _ in NavigatorKuculmesi.skKabuk.sifirla() }
+        // X319 · Y3 (TF 2017 son doğrulama): dünya İÇİNDE çip değişince kökte YENİ sayfa açılır ve
+        // tepeden başlar (plan §0.3 Chrome: çubuk + ray içeriğin başıdır). Kayma dünya başına
+        // (`SKUstKayma.icin`) ve yalnız DİKEY kaydırma yazar; kaydırılmış sayfadan kaymayan bir
+        // sayfaya (EVENTS, MASTERCLASS) geçilince eski ofset kalıyor, çubuk + ray + şerit hiç
+        // dönmüyordu. Çip değişimi o dünyanın kaymasını ve kapsülü tepeye döndürür.
+        .onChange(of: durum.rayCipi[dunya]) { _, _ in
+            SKUstKayma.icin(dunya).yaz(0)
+            NavigatorKuculmesi.skKabuk.sifirla()
+        }
     }
 
     private var yol: Binding<[MainFlowRouter.Screen]> {
