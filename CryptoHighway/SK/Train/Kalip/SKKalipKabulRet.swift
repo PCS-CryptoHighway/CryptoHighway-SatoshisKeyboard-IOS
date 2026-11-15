@@ -205,11 +205,16 @@ struct SKKalipKabulRet: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         let atr = SKP17Sunum.atrBaslik(gorunurAtr: gorunur?.atr, onizlemeAtr: onizleme?.atr)
         return HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-            Text(verbatim: cevrimdisi ? "—" : (canliFiyat.map { SKSanalDolar.fiyat($0, dil: dil) } ?? "—"))
-                .rdlYazi(.buyukDeger)
-                .monospacedDigit()
-                .foregroundStyle(cevrimdisi ? Color.rdlSoluk : Color.rdlVeri)
-                .skTekSatir()
+            // X287 (KARAR 161 f · B113): tur yokken grafiğin son değer etiketiyle AYNI tik; canlı tik yokken sunucunun değeri.
+            // Çizim katmanının canlı çizgisi (`canliY`) sunucunun `canliFiyat`ında kalır.
+            SKTrainEtiketOkuyucu(sembol: sembol.map(SKTerminalBeslemeSaati.temizle), acik: surenTur == nil) { etiket in
+                let f = SKTrainGrafikSunum.baslikFiyati(etiket: etiket, sunucu: canliFiyat)
+                Text(verbatim: cevrimdisi ? "—" : (f.map { SKSanalDolar.fiyat($0, dil: dil) } ?? "—"))
+                    .rdlYazi(.buyukDeger)
+                    .monospacedDigit()
+                    .foregroundStyle(cevrimdisi ? Color.rdlSoluk : Color.rdlVeri)
+                    .skTekSatir()
+            }
             Spacer(minLength: normalizeWidth(8))
             // Pilot `'$'+f0(atrNow)` (:540): tam dolar, hane 0 (P09 ATR satırıyla aynı biçim).
             Text(AppLocale.t("sk.train.p17.atrBaslik", atr.map { SKSayi.fiyat($0, dil: dil, hane: 0) } ?? "—"))

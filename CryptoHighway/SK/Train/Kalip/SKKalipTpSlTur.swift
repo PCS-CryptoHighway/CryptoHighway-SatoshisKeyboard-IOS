@@ -467,16 +467,22 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                               onizleme: onizleme)
     }
 
-    /// 1.4 · büyük canlı fiyat (pilot `.big.ekran` :85): sunucunun son taze fiyatı — süren turda `canli.fiyat`,
-    /// tur öncesi önizlemenin `canli.fiyat`ı. Taze fiyat yoksa «—» soluk (OFFLINE uydurma sayı yok).
+    /// 1.4 · büyük canlı fiyat (pilot `.big.ekran` :85): süren turda sunucunun `canli.fiyat`ı; tur yokken grafiğin son
+    /// değer etiketiyle AYNI tik (KARAR 161 f · X287 · B113: pilotta tek `S.price`; önizleme 5 sn'de bir, etiket 0,25 sn'de
+    /// bir okunuyordu, fark $0,01–$8,77). Canlı tik yokken (ilk tike dek / akış kesikken) önizlemenin `canli.fiyat`ı.
+    /// GİRİŞ çizgisi ve önizlemenin öteki alanları sunucunun (hangi fiyatın giriş olduğuna sunucu karar verir).
+    /// Taze fiyat yoksa «—» soluk (OFFLINE uydurma sayı yok).
     private var p01CanliFiyat: some View {
-        let f = surenTur.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.canli?.fiyat }
+        let sunucu = surenTur.flatMap { SKTrainTpSlGorunurDurumu($0.gorunurDurum)?.canli?.fiyat }
             ?? (surenTur == nil ? onizleme?.canli?.fiyat ?? p12Onizleme?.canli?.fiyat : nil)
-        return Text(verbatim: f.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—")
-            .rdlYazi(.buyukDeger)
-            .monospacedDigit()
-            .foregroundStyle(f == nil ? Color.rdlSoluk : Color.rdlMetin)
-            .skTekSatir()
+        return SKTrainEtiketOkuyucu(sembol: grafikSembolu.map(SKTerminalBeslemeSaati.temizle), acik: surenTur == nil) { etiket in
+            let f = SKTrainGrafikSunum.baslikFiyati(etiket: etiket, sunucu: sunucu)
+            Text(verbatim: f.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—")
+                .rdlYazi(.buyukDeger)
+                .monospacedDigit()
+                .foregroundStyle(f == nil ? Color.rdlSoluk : Color.rdlMetin)
+                .skTekSatir()
+        }
     }
 
     /// Orkestra eki (543 K2) · pilot P01-T024:188-189 · :721-722: cümle gelmeden önce bekleyen `.karakter` satırı

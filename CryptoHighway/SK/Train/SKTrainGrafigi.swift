@@ -164,6 +164,11 @@ struct SKTrainGrafigi: View {
     /// değilse mum YOK: `TradingChart`ın kendi «boş mumla geçişte setData atla» kuralı (2026-05-07) devreye girer.
     /// Sembolü sabit derslerde (P01/P02/P04/P05) ilk yüklemeden sonra hep `mumlar` — birebir.
     private var gorunenMumlar: [Candle] { SKTrainSembolGecisi.mumlar(mumlar, yukluAnahtar: yukluAnahtar, anahtar: anahtar) }
+    /// X287 (KARAR 161 f): son değer etiketinin canlı değeri (yoksa `nil`) — kalıp başlığı `SKTrainGrafikEtiketi`nden okur.
+    private var canliEtiketDegeri: Double? {
+        SKTrainGrafikSunum.canliEtiket(son: gorunenMumlar.last?.close, canliTikUygulandi: canliTikUygulandi,
+                                       cevrimdisi: cevrimdisi, perp: kaynak.perp)
+    }
 
     var body: some View {
         grafik
@@ -185,6 +190,10 @@ struct SKTrainGrafigi: View {
                 if !grafikHazir { DispatchQueue.main.async { grafikHazir = true } }
             }
             .onDisappear { gorunur = false }
+            // X287 (KARAR 161 f · B113): etiketin canlı değeri kalıp başlığına (yaprak okur); ekrandan çıkınca düşer. Perp
+            // grafiği (mark) yazmaz — başlık spot son işlemi söyler, aynı sembolün spot kaydını ezmez.
+            .onChange(of: canliEtiketDegeri, initial: true) { _, f in if !kaynak.perp { SKTrainGrafikEtiketi.ortak.yaz(sembol, f) } }
+            .onDisappear { if !kaynak.perp { SKTrainGrafikEtiketi.ortak.yaz(sembol, nil) } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
                 onde = false
             }
@@ -458,6 +467,37 @@ struct SKTrainGrafigi: View {
     private static func grafikMumu(_ m: SKTrainGrafikSunum.Mum) -> Candle { Candle(sunum: m) }
 }
 
+// MARK: - Son değer etiketi → kalıp başlığı (X287 · KARAR 161 f)
+
+/// Train grafiğinin son değer etiketinin CANLI değeri, sembol başına (`SKTrainGrafikSunum.canliEtiket`). Uydurma yok: yalnız
+/// grafiğin kendi son mumunun kapanışı (= etiket) yazılır; canlı tik yokken / OFFLINE / ekran dışında `nil`.
+@MainActor
+@Observable
+final class SKTrainGrafikEtiketi {
+    static let ortak = SKTrainGrafikEtiketi()
+    private(set) var degerler: [String: Double] = [:]
+    private init() {}
+
+    func yaz(_ sembol: String, _ fiyat: Double?) {
+        let k = SKTerminalBeslemeSaati.temizle(sembol)
+        if degerler[k] != fiyat { degerler[k] = fiyat }
+    }
+
+    func oku(_ sembol: String) -> Double? { degerler[SKTerminalBeslemeSaati.temizle(sembol)] }
+}
+
+/// Kalıp başlığının yaprağı: etiketin canlı değerini YALNIZ burada okur (0,25 sn'lik yazım kalıbın gövdesini çizdirmez).
+/// `acik == false` (tur sürüyor) → `nil`: başlık sunucunun turunu söyler (KARAR 161 f yalnız tur yokken).
+struct SKTrainEtiketOkuyucu<Icerik: View>: View {
+    let sembol: String?
+    let acik: Bool
+    @ViewBuilder let icerik: (Double?) -> Icerik
+
+    var body: some View {
+        icerik(acik ? sembol.flatMap { SKTrainGrafikEtiketi.ortak.oku($0) } : nil)
+    }
+}
+
 // MARK: - Candle ↔ saf mum (X161: Train ve Terminal `SKFiyatGrafigi` aynı dönüştürücü — tek kopya)
 
 extension SKTrainGrafikSunum.Mum {
@@ -594,6 +634,21 @@ enum SKTrainGrafikSunum {
     static func duzeltmeKarsilandi(_ d: Duzeltme?, yanitAcilislari: [Double]) -> Bool {
         guard let d else { return false }
         return yanitAcilislari.contains(d.mum)
+    }
+
+    /// X287 (KARAR 161 f · B113): grafiğin son değer etiketinin CANLI değeri. Kalıp başlığı tur yokken bunu yazar — ekranda
+    /// tek canlı fiyat (pilot P01 `S.price` tek kaynak). Yalnız bu açılışta canlı tik uygulandıysa (X272: etiket veri
+    /// renginde) ve besleme OFFLINE değilse; perp kaynakta (mark) hiç. Değilse `nil`: başlık sunucunun değerine döner.
+    static func canliEtiket(son: Double?, canliTikUygulandi: Bool, cevrimdisi: Bool, perp: Bool) -> Double? {
+        guard canliTikUygulandi, !cevrimdisi, !perp, let son, son.isFinite, son > 0 else { return nil }
+        return son
+    }
+
+    /// Kalıp başlığının büyük fiyatı: grafiğin canlı etiketi, o yoksa sunucunun değeri (ilk tike dek / akış kesikken bugünkü
+    /// hâl). Hesap yok: iki gerçek gözlemden biri seçilir (§3.11 «istemci hesaplamaz»).
+    static func baslikFiyati(etiket: Double?, sunucu: Double?) -> Double? {
+        if let etiket, etiket.isFinite, etiket > 0 { return etiket }
+        return sunucu
     }
 
     /// Fiyat + anı birlikte kesin bir gözlem (RN `Gozlem`).
