@@ -343,16 +343,18 @@ def main() -> int:
     for parca, neden in (
         # KARAR 97 Ek 1 · X252: rozet ekrandaki sayının hâli; pozisyon yokken spot akışa düşmez (`nil` yok), anlık görüntü
         # «SON İŞLEM» (canlı değil), önizleme şeridin okuduğu aynı eşleşen önizleme.
-        (".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon,\n"
+        (".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon, okumaDustu: baglam.okumaHatasi != nil,\n"
          "                                          eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },\n"
          "                                          onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir: SKTrainServisi.istenebilir))",
          "kalıp canlı durumu ekrandaki sayıdan bildirilmiyor (X252)"),
         ("                      onizlemeOkunamadi: Bool, istenebilir: Bool) -> SKBeslemeDurumu {\n"
-         "        if let g { return g.canliVar ? .canli : .cevrimdisi }\n"
+         "        if let g { return g.canliVar && !okumaDustu ? .canli : .cevrimdisi }\n"
          "        if eslesen?.canli != nil { return .sonIslem }\n"
          "        if eslesen != nil || onizlemeOkunamadi || !istenebilir { return .cevrimdisi }\n"
          "        return .baglaniyor\n    }", "rozet pozisyon yokken ekrandaki sayıyı anlatmıyor (X252 · D1)"),
         ("let son = g == nil ? eslesen?.canli?.sonIslem : canliSon", "şerit eşleşmeyen önizlemeden okuyor (D1)"),
+        ("let canliSon = g.flatMap { $0.canliVar && baglam.okumaHatasi == nil ? $0.sonIslem : nil }",
+         "okuma düşünce şeritteki son değer canlı renkte (X252)"),
         ("let atr = g?.atr.deger ?? eslesen?.atr", "şerit ATR'si eşleşmeyen önizlemeden (D1)"),
         ("foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri)", "önizleme anlık görüntüsü canlı renkte (D1)"),
         ("serit(k, g: g, eslesen: eslesenOnizleme(k))", "şerit eşleşen önizlemeyle beslenmiyor (D1)"),

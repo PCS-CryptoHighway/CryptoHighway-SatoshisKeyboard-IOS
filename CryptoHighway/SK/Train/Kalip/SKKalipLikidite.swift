@@ -60,7 +60,19 @@ struct SKKalipLikidite: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             onde = true
         }
-        .preference(key: SKKalipCanliDurumu.self, value: defterDurumu)
+        .preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)
+    }
+
+    /// KARAR 97 Ek 1 · X252: rozet EKRANDAKİ defterin hâlini söyler. Önizleme yalnız tahmin aşamasında akar
+    /// (`YENILEME_TUR_MS`) → defterin kendi canlı / çevrimdışı hâli; ilk cevaptan önce «bağlanıyor». Kilit isteği
+    /// başlayınca ve sonrasında (dolum bekleniyor) defter ekranda bilerek DONAR (d2 B1, silinmez) → «SON İŞLEM»
+    /// (nabızsız), «CANLI» değil. Defter ekranda yoksa (tur başı · NEXT ROUND · VOID) kalıp söz söylemez: önceki turun
+    /// «CANLI»sı taşınmaz, rozet beslemenin bağlantı hâlini okur (ekranda fiyat yok).
+    private var rozetDurumu: SKBeslemeDurumu? {
+        guard let t = baglam.tur, t.durum == .bekliyor || t.durum == .acik,
+              let g = SKTrainLikiditeGorunurDurumu(t.gorunurDurum) else { return nil }
+        if t.durum == .bekliyor && g.asama == .tahmin && kilitAniMs == nil { return defterDurumu ?? .baglaniyor }
+        return defterDurumu == .canli && onizleme != nil ? .sonIslem : defterDurumu
     }
 
     @ViewBuilder
@@ -169,10 +181,12 @@ struct SKKalipLikidite: SKKalipGorunumu {
             // yeni turun OFFLINE kapısını açık saymasın.
             tahminler = SKP07TahminHafizasi.oku(tur: tur.id)
             onizleme = nil
+            defterDurumu = nil  // X252: yeni turun defteri gelene dek eski turun hâli rozette kalmaz
         }
         .onChange(of: tur.id) { _, yeni in
             tahminler = SKP07TahminHafizasi.oku(tur: yeni)
             onizleme = nil
+            defterDurumu = nil
             kararHatasi = nil
         }
     }

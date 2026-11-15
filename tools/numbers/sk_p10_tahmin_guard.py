@@ -130,6 +130,11 @@ def kablo(h: list[str]) -> None:
         (parca, "min: -sinir, max: sinir, adim: 1", "sürgü sınırı `adimSiniri`ne bağlı değil (K7)"),
         (kalip, "onizlemeSunucuHatasi = SKP09Saf.sunucuHatasi(durum: st)", "önizleme HTTP durumu tek sınıflandırıcıdan değil (K8)"),
         (kalip, "Text(verbatim: s.metin)", "önizleme sunucu satırı sınıfın kendi sözünden değil (K8)"),
+        # KARAR 97 Ek 1 · X252: çift fiyatı önizlemenin anlık görüntüsü (gün sınırında bir kez) → rozet «SON İŞLEM», «CANLI» değil.
+        (kalip, ".preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)", "rozet çift fiyatının hâlini bildirmiyor (X252)"),
+        (kalip, "        if cevrimdisi { return .cevrimdisi }\n        guard let a, let b, a != b else { return nil }\n"
+                "        return fiyatlar[a] != nil || fiyatlar[b] != nil ? .sonIslem : .baglaniyor\n",
+         "anlık görüntü çift fiyatının üstünde rozet CANLI (X252)"),
     ]
     for kaynak, cipa, not_ in gerek:
         if cipa not in kaynak:

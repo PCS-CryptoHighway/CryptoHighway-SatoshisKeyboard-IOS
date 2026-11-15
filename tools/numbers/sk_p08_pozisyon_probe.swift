@@ -180,10 +180,12 @@ struct P08PozisyonProbe {
         // KARAR 97 Ek 1 · X252: rozet ekrandaki sayının hâli; hiçbir hâlde `nil` (spot akışa düşüş) yok.
         func rz(_ g: SKTrainTasfiyeGorunurDurumu?, _ e: SKTrainTasfiyeOnizlemesi.Acilis?, hata: Bool = false,
                 istenir: Bool = true) -> SKBeslemeDurumu {
-            SKP08Saf.canli(pozisyon: g, eslesen: e, onizlemeOkunamadi: hata, istenebilir: istenir)
+            SKP08Saf.canli(pozisyon: g, okumaDustu: false, eslesen: e, onizlemeOkunamadi: hata, istenebilir: istenir)
         }
         bak("D12 pozisyon canlı", rz(c, nil) == .canli && rz(c, ao, hata: true, istenir: false) == .canli)
         bak("D12 pozisyon OFFLINE", rz(o, a) == .cevrimdisi)
+        bak("D12 pozisyonda okuma düştü = OFFLINE", SKP08Saf.canli(pozisyon: c, okumaDustu: true, eslesen: a,
+                                                                   onizlemeOkunamadi: false, istenebilir: true) == .cevrimdisi)
         bak("D12 pozisyon yokken anlık görüntü = SON İŞLEM (canlı değil)", a.canli != nil && rz(nil, a) == .sonIslem
             && rz(nil, a, hata: true) == .sonIslem)
         bak("D12 önizleme perp canlısız = OFFLINE", ao.canli == nil && rz(nil, ao) == .cevrimdisi)

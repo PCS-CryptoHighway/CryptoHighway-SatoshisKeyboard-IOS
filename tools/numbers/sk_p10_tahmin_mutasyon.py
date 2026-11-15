@@ -89,6 +89,11 @@ MUTANTLAR = [
     ("M43 dokunulmadan «0» der", "K", P, "erisimEtiketi: etiket, erisimDegeri: deger,", 'erisimEtiketi: etiket, erisimDegeri: String(adim ?? 0),'),
     ("M44 değer ekrandakinden ayrı biçim", "K", P, "let deger = SKP10Sunum.r(adim.map { Double($0) * step }, dil: dil)",
      "let deger = adim.map { String(Double($0) * step) } ?? \"—\""),
+    # KARAR 97 Ek 1 · X252
+    ("M45 anlık görüntü CANLI der", "K", K, "fiyatlar[a] != nil || fiyatlar[b] != nil ? .sonIslem : .baglaniyor",
+     "fiyatlar[a] != nil || fiyatlar[b] != nil ? .canli : .baglaniyor"),
+    ("M46 rozet spot akışa düşer", "K", K, ".preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)",
+     ".preference(key: SKKalipCanliDurumu.self, value: cevrimdisi ? .cevrimdisi : nil)"),
 ]
 
 

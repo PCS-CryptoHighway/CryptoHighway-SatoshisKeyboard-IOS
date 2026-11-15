@@ -99,7 +99,7 @@ struct SKKalipTasfiye: SKKalipGorunumu {
         }
         // KARAR 97 Ek 1 · X252: rozet şeritteki sayının hâli (eşleşen önizleme = şeridin okuduğu aynı kaynak).
         .preference(key: SKKalipCanliDurumu.self,
-                    value: SKP08Saf.canli(pozisyon: pozisyon,
+                    value: SKP08Saf.canli(pozisyon: pozisyon, okumaDustu: baglam.okumaHatasi != nil,
                                           eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },
                                           onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir: SKTrainServisi.istenebilir))
     }
@@ -168,7 +168,8 @@ struct SKKalipTasfiye: SKKalipGorunumu {
     private func serit(_ k: SKTasfiyeKurulumu, g: SKTrainTasfiyeGorunurDurumu?,
                        eslesen: SKTrainTasfiyeOnizlemesi.Acilis?) -> some View {
         let dil = AppLocale.paraDili
-        let canliSon = g.flatMap { $0.canliVar ? $0.sonIslem : nil }
+        // X252: okuma düştüyse son değer canlı renkte basılmaz (satır ve rozetle aynı kapı).
+        let canliSon = g.flatMap { $0.canliVar && baglam.okumaHatasi == nil ? $0.sonIslem : nil }
         let son = g == nil ? eslesen?.canli?.sonIslem : canliSon
         let atr = g?.atr.deger ?? eslesen?.atr
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {

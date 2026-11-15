@@ -203,7 +203,14 @@ def main() -> int:
         ("if hata == .pencereKapali { return }\n                onizleme = nil", "409 defteri siliyor / OFFLINE diyor (d2 B1 · d1 Z2)"),
         ("etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)) {", "önizleme kilit isteği sürerken sürüyor (d2 B1)"),
         # d2 B4: üst canlı rozeti P07'de önizlemenin defter durumunu okur (KARAR 97).
-        (".preference(key: SKKalipCanliDurumu.self, value: defterDurumu)", "kalıp canlı durumu oynatıcıya bildirilmiyor (d2 B4)"),
+        (".preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)", "kalıp canlı durumu oynatıcıya bildirilmiyor (d2 B4)"),
+        # KARAR 97 Ek 1 · X252: rozet ekrandaki defterin hâli — donmuş defter «SON İŞLEM», defter yokken eski «CANLI» yok.
+        ("        if t.durum == .bekliyor && g.asama == .tahmin && kilitAniMs == nil { return defterDurumu ?? .baglaniyor }\n"
+         "        return defterDurumu == .canli && onizleme != nil ? .sonIslem : defterDurumu\n",
+         "kilitten sonra donmuş defterin üstünde rozet CANLI (X252)"),
+        ("              let g = SKTrainLikiditeGorunurDurumu(t.gorunurDurum) else { return nil }\n        if t.durum == .bekliyor",
+         "defter ekranda yokken rozet eski turun hâlini taşıyor (X252)"),
+        ("            onizleme = nil\n            defterDurumu = nil  // X252", "yeni turda eski defter hâli rozette kalıyor (X252)"),
         ("sira: o.pariteler.map(\\.sembol)) ? .canli : .cevrimdisi", "defter durumu önizlemeden değil (d2 B4)"),
         ("                onizleme = nil\n                defterDurumu = .cevrimdisi\n", "önizleme hatasında rozet OFFLINE değil (d2 B4)"),
         ("            tahminler = SKP07TahminHafizasi.oku(tur: tur.id)\n            onizleme = nil\n", "yeni turda eski önizleme kalıyor (d1 Z1)"),

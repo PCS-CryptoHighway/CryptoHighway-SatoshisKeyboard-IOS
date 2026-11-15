@@ -121,6 +121,8 @@ MUTANTLAR = [
     # KARAR 97 Ek 1 · X252
     ("X252a rozet şeritten ayrı önizleme", KAL, "eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },",
      "eslesen: onizleme,"),
+    ("X252e pozisyonda okuma düşüşü yutulur", PAR, "g.canliVar && !okumaDustu ? .canli", "g.canliVar ? .canli"),
+    ("X252f şerit okuma düşüşünde canlı renk", KAL, "$0.canliVar && baglam.okumaHatasi == nil ? $0.sonIslem : nil", "$0.canliVar ? $0.sonIslem : nil"),
     ("X252b okuma hatası yutulur", KAL, "onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir:", "onizlemeOkunamadi: false, istenebilir:"),
     # ── iniş d1 ──
     ("D1a rozet önizlemeden canlı", PAR, "        if eslesen?.canli != nil { return .sonIslem }\n",

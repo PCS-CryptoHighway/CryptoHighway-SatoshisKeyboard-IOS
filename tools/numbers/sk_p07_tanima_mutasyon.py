@@ -107,7 +107,12 @@ MUTANTLAR = [
     ("B2c TR EN biçimi", PAR, "        guard dil == .en else { return tam }\n", ""),
     ("B4a rozet kalıbı okumaz", "CryptoHighway/SK/Train/SKDersOynatici.swift", "SKCanliRozeti(durum: kalipCanli ?? d,", "SKCanliRozeti(durum: d,"),
     ("B4b defter yokken canlı", PAR, "        !sira.isEmpty && sira.allSatisfy { defterVar.contains($0) }", "        !sira.isEmpty"),
-    ("B4c kalıp bildirmez", KAL, "        .preference(key: SKKalipCanliDurumu.self, value: defterDurumu)\n", ""),
+    ("B4c kalıp bildirmez", KAL, "        .preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)\n", ""),
+    # KARAR 97 Ek 1 · X252
+    ("X252g donmuş defter CANLI", KAL, "defterDurumu == .canli && onizleme != nil ? .sonIslem : defterDurumu", "defterDurumu"),
+    ("X252h defter yokken eski hâl", KAL, "              let g = SKTrainLikiditeGorunurDurumu(t.gorunurDurum) else { return nil }\n",
+     "              let g = SKTrainLikiditeGorunurDurumu(t.gorunurDurum) else { return defterDurumu }\n"),
+    ("X252i yeni turda eski hâl", KAL, "            onizleme = nil\n            defterDurumu = nil  // X252", "            onizleme = nil\n            // X252"),
     # ── bağlama (S-P07 · D2: sunucu yerleşimi) ──
     ("P2a çizgi istemcide yerleşir (log)", PAR, "let b = SKP07Saf.yer(x: n.x, y: n.y, genislik: w, yukseklik: h)",
      "let b = SKP07Saf.yer(x: log10(n.x + 1), y: n.y, genislik: w, yukseklik: h)"),

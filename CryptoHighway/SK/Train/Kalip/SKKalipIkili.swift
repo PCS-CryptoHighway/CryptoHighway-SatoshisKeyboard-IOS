@@ -87,7 +87,17 @@ struct SKKalipIkili: SKKalipGorunumu {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             onde = true
         }
-        .preference(key: SKKalipCanliDurumu.self, value: cevrimdisi ? .cevrimdisi : nil)
+        .preference(key: SKKalipCanliDurumu.self, value: rozetDurumu)
+    }
+
+    /// KARAR 97 Ek 1 · X252: rozet EKRANDAKİ çift fiyatının hâlini söyler. Çift fiyatı yalnız önizlemeden yazılır ve
+    /// önizleme pencerenin gün sınırında bir kez yeniden sorulur (saatlerce aynı sayı) — spot akışı bu satırı beslemez →
+    /// sayı ekrandaysa «SON İŞLEM» (nabızsız), «CANLI» değil · OFFLINE önce · çift seçili, sayı yolda → «bağlanıyor» ·
+    /// çift seçilmemiş (ekranda fiyat yok) → kalıp söz söylemez, rozet beslemenin bağlantı hâlini okur.
+    private var rozetDurumu: SKBeslemeDurumu? {
+        if cevrimdisi { return .cevrimdisi }
+        guard let a, let b, a != b else { return nil }
+        return fiyatlar[a] != nil || fiyatlar[b] != nil ? .sonIslem : .baglaniyor
     }
 
     private func icerik(step: Double, nmax: Int, ivms: Double) -> some View {
