@@ -115,6 +115,17 @@ struct SKEmirPaneli: View {
         }
     }
 
+    // ── Kapalı form (X261 S11) ───────────────────────────────────────────
+
+    /// Terminal BU SUNUCUDA kapalı (bayrak 404) ya da hesap yok: LONG/SHORT basılamaz,
+    /// formun geri kalanı da doldurulamaz. Önce %10 çipi teminata sayı yazıyordu,
+    /// LONG tepkisizdi (TF 2017 elle deneme kare 17). `ulasilamadi` (sunucu o an
+    /// yok) BURADA DEĞİL: yazılan teminat servis açılınca kotasyon alır (`.task(id:)`).
+    /// Görünüm `SKAksiyonTusu` KAPALI TUŞ kuralı: %40 opak, basılmaz (M0 `opacity-40`).
+    var formKapali: Bool {
+        servis.acik == false && (servis.neden == .modulKapali || servis.neden == .hesapGerekli)
+    }
+
     // ── MARGIN ───────────────────────────────────────────────────────────
 
     /// Sanal $ bakiyesi (h.34: 100 P1X = 1 $; ad görünmez).
@@ -126,12 +137,13 @@ struct SKEmirPaneli: View {
         VStack(alignment: .leading, spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.marjin", value: "MARGIN"), bilgi: "terminal.margin")
             SKGirdiAlani(metin: Binding(get: { durum.marjMetni }, set: { durum.marjMetni = $0 }),
-                         yerTutucu: "0", ek: AppLocale.t("sim.badge"))   // marj oyun parası: VIRTUAL $ / SANAL $ (h.34)
+                         yerTutucu: "0", ek: AppLocale.t("sim.badge"), acik: !formKapali)   // marj oyun parası: VIRTUAL $ / SANAL $ (h.34)
                 .focused($odak, equals: .marj)
             HStack(spacing: normalize(6)) {
                 ForEach([0.10, 0.25, 0.50, 1.0], id: \.self) { oran in
                     SKYuzdeCipi(etiket: oran == 1 ? AppLocale.t("sk.terminal.max", value: "MAX")
-                                                 : SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0)) {   // EN 10% · TR %10 (KARAR 52 i)
+                                                 : SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili, hane: 0...0),
+                                acik: !formKapali) {   // EN 10% · TR %10 (KARAR 52 i)
                         guard let b = bakiyeUsd else { return }
                         durum.marjMetni = SKTerminalDurumu.girdiMetni((b * oran * 100).rounded(.down) / 100, hane: 2, dil: AppLocale.paraDili)
                     }
@@ -148,19 +160,19 @@ struct SKEmirPaneli: View {
                 VStack(alignment: .leading, spacing: normalize(4)) {
                     SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"))
                     SKGirdiAlani(metin: Binding(get: { durum.tpMetni }, set: { durum.tpMetni = $0 }),
-                                 yerTutucu: AppLocale.t("sk.terminal.fiyat", value: "price"))
+                                 yerTutucu: AppLocale.t("sk.terminal.fiyat", value: "price"), acik: !formKapali)
                         .focused($odak, equals: .tp)
                 }
                 VStack(alignment: .leading, spacing: normalize(4)) {
                     SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.sl", value: "STOP-LOSS"))
                     SKGirdiAlani(metin: Binding(get: { durum.slMetni }, set: { durum.slMetni = $0 }),
-                                 yerTutucu: AppLocale.t("sk.terminal.fiyat", value: "price"))
+                                 yerTutucu: AppLocale.t("sk.terminal.fiyat", value: "price"), acik: !formKapali)
                         .focused($odak, equals: .sl)
                 }
             }
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.trail", value: "TRAILING STOP"))
             SKGirdiAlani(metin: Binding(get: { durum.trailMetni }, set: { durum.trailMetni = $0 }),
-                         yerTutucu: AppLocale.t("sk.terminal.mesafe", value: "distance"), ek: "%")
+                         yerTutucu: AppLocale.t("sk.terminal.mesafe", value: "distance"), ek: "%", acik: !formKapali)
                 .focused($odak, equals: .trail)
             // Web `OrderPanel` `order.optional` (Blok 201): dipnot TRAILING STOP alanının
             // altında, maliyetlerden önce; ⓘ terminal.orders etikette değil burada.
@@ -270,6 +282,8 @@ struct SKGirdiAlani: View {
     @Binding var metin: String
     let yerTutucu: String
     var ek: String? = nil
+    /// `false` → KAPALI TUŞ kuralı (`SKAksiyonTusu`): %40 opak, yazılamaz (X261 S11).
+    var acik = true
 
     var body: some View {
         HStack(spacing: normalize(6)) {
@@ -291,6 +305,9 @@ struct SKGirdiAlani: View {
         .frame(minHeight: 44)
         .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
         .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+        .disabled(!acik)
+        .compositingGroup()
+        .opacity(acik ? 1 : 0.4)
     }
 }
 
@@ -299,6 +316,8 @@ struct SKYuzdeCipi: View {
     let etiket: String
     /// `true`: genişliği metni kadar (SK·AI çipleri, taslak `flex-wrap`); `false`: satırı eşit böler.
     var sikisik = false
+    /// `false` → KAPALI TUŞ kuralı (`SKAksiyonTusu`): %40 opak, basılmaz (X261 S11).
+    var acik = true
     let sec: () -> Void
 
     var body: some View {
@@ -317,5 +336,8 @@ struct SKYuzdeCipi: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(!acik)
+        .compositingGroup()
+        .opacity(acik ? 1 : 0.4)
     }
 }
