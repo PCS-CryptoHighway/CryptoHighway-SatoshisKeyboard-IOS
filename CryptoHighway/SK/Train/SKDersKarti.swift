@@ -94,9 +94,11 @@ struct SKDersKarti: View {
     }
 
     /// Bitti → BİTTİ · süren sefer → AÇIK · açık ders → rozet yok (START yeter).
+    /// X261 S15 (TF 2017 elle deneme kare 20): ikisi AYNI rol (dersin durum rozeti) → aynı çerçeveli biçim; renk
+    /// durumu söyler (süren sefer vurgu + nokta, biten soluk). Önce BİTTİ çerçevesiz düz griydi.
     private var durumRozeti: SKRozet? {
         switch kart.oyuncuDurumu {
-        case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"), renk: .rdlSoluk, bicim: .ciplak)
+        case .bitti: return SKRozet(metin: AppLocale.t("sk.train.durum.bitti", value: "DONE"), renk: .rdlSoluk, bicim: .cerceve)
         case .devam: return SKRozet(metin: SKTrainOyuncuDurumu.devam.durumSozu ?? "—", renk: .rdlVurgu, bicim: .cerceve, nokta: true)
         case .acik, .kilitli, .bilinmeyen: return nil
         }
