@@ -52,7 +52,7 @@ M = [
     ("M12 dış bağlantı WebView'de açılır", SH, "if let s = url.scheme?.lowercased(), s == \"http\" || s == \"https\" { ac(url) }\n        return .cancel", "return .allow", [G]),
     ("M13 sayfaya dış betik girer", HTML, "</body></html>", "<script src=\"https://x.example/a.js\"></script></body></html>", [G]),
     ("M14 sheet temaya kör zemine döner", SH, "Color.rdlZemin.ignoresSafeArea()", "DoctrineAtmosphere()", [TEMA]),
-    ("M15 sheet sabit puntoya döner", SH, ".font(.interOlcekli(normalize(24), relativeTo: .title, weight: .bold))", ".font(.inter(normalize(24), weight: .bold))", [TIP]),
+    ("M15 sheet sabit puntoya döner", SH, ".font(.rdlBaslik(normalize(24), relativeTo: .title))", ".font(.inter(normalize(24), weight: .bold))", [TIP]),
     ("M16 sabit yüzey defter satırı düşer", KD, '    "OpenSourceLicensesSheet": ', '    "XOpenSourceLicensesSheet": ', [KAYDIRMA]),
     # X179 — pin dosyası izlenir; yerel sapma üretece itmez, bilinçli yükseltme itmeli.
     ("M17 .gitignore pin dosyasını yeniden yutar", GI, "# Swift Package Manager\n.build/\n", "# Swift Package Manager\n.build/\nPackage.resolved\n", [G],
