@@ -12,6 +12,11 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
       AYNI görünümdür, çekmeceden seçilen çip `onAppear` koşmadan gelir. Seçili çip her
       değişimde en az kaydırmayla görünür (`onChange(of: etkinCip)` → `scrollTo(_, anchor: nil)`);
       x265 C7'nin `onAppear`ı itilen sayfa için yerinde kalır.
+  H · İngilizce kalan söz + TR büyütme (G18, kare 55 «DAİLY STREAK»): TR tablosunda
+      `IngilizceSozler` sözünü (küçük i'li) taşıyan anahtar, `.textCase` yolunda (`appBuyukHarf` ·
+      `.textCase(.uppercase)` · kasalı `rdlYazi` rolü) çizilmez — o yol metne erişmez, i → İ olur.
+      `.buyukHarf(.dil)` kelime düzeyinde yerelsiz büyütür. `tr_buyuk_ad_guard` K1 yalnız EN
+      değerinde de geçen sözü yargılıyordu (EN «day streak» ↔ TR «Daily Streak» kaçtı).
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
 
 `SK_X313_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -73,11 +78,39 @@ def main() -> int:
     yasa("R", ray.count("SKRaySatiri(") <= 1 and len(re.findall(r"SKRaySatiri\(dunya:", "".join(p.read_text(encoding="utf-8") for p in (CH / "SK/Kabuk").glob("*.swift")))) == 1,
          "ray tek yerden kurulmuyor (rol taraması: ikinci ray kaymayı taşımayabilir)")
 
+    # ── H · İngilizce kalan söz + TR büyütme (G18) ────────────────────────
+    bh = oku("Utils/BuyukHarf.swift")
+    blok = bh[bh.find("enum IngilizceSozler"):bh.find("static let kume")]
+    soz = {s.lower() for s in re.findall(r'"([^"]+)"', blok) if "i" in s.lower()}
+    yasa("V", len(soz) >= 30, f"IngilizceSozler i'li söz {len(soz)} < 30")
+    tr: dict[str, str] = {}
+    for p in sorted((CH / "Localization/tr.lproj").glob("*.strings")):
+        for m in re.finditer(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', p.read_text(encoding="utf-8"), re.M):
+            tr[m.group(1)] = m.group(2)
+    def kelimeler(v: str) -> list[str]:
+        return [w for w in re.findall(r"[A-Za-z]+", v)
+                if "i" in w and (w.lower() in soz or (w.lower().endswith("s") and w.lower()[:-1] in soz))]
+    aday = {k: kelimeler(v) for k, v in tr.items() if kelimeler(v)}
+    yasa("V", len(aday) >= 100, f"İngilizce sözlü TR anahtarı {len(aday)} < 100")
+    rol = re.compile(r"\.appBuyukHarf\(|\.textCase\(\.uppercase\)|\.rdlYazi\(\.(bolum|satir|eylem|etiket|rozet|dugme|tus|istem)\b")
+    kullanim, buyuyen = 0, []
+    for p in sorted(CH.rglob("*.swift")):
+        ls = p.read_text(encoding="utf-8", errors="ignore").splitlines()
+        for i, s in enumerate(ls):
+            for k in sorted(set(re.findall(r'"([^"\\]+)"', s)) & aday.keys()):
+                kullanim += 1
+                if rol.search("\n".join(ls[i:i + 6])) and "buyukHarf(." not in s:
+                    buyuyen.append(f"{p.relative_to(CH)}:{i + 1} {k} ← {' '.join(aday[k])}")
+    yasa("V", kullanim >= 120, f"İngilizce sözlü anahtar kullanımı {kullanim} < 120")
+    yasa("H", not buyuyen, "TR'de İngilizce söz textCase ile büyüyor (i → İ): " + ", ".join(buyuyen))
+    sh = oku("View/Main/Streak/StreakHubView.swift")
+    yasa("H", '"streak.hero.sub.start").buyukHarf(.dil))' in sh, "Streak hero alt başlığı `.buyukHarf(.dil)` ile değil (G18)")
+
     if hata:
         print("\n".join(hata))
         print(f"🔴 x313_kabuk_train: {len(hata)} ihlal")
         return 1
-    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi")
+    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım")
     return 0
 
 

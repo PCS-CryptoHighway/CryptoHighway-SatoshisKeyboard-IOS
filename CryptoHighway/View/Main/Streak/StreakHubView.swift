@@ -367,11 +367,13 @@ struct StreakHubView: View {
             // OKUNMADIYSA alt başlık, faz ve yarın satırı ÇİZİLMEZ: üçü de
             // seriden türer ("never active" / "start" birer sıfır iddiasıdır).
             if let streak = okunan {
-                Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))
+                // X313 G18: `.appBuyukHarf()` (textCase) metne erişmez; TR'de İngilizce kalan
+                // «Daily Streak» (KARAR 60) «DAİLY» oluyordu (`tur2/55`). `.buyukHarf(.dil)` sözü
+                // yerelsiz (`IngilizceSozler`), Türkçe kardeşini («zincir burada başlıyor») TR kuralıyla büyütür.
+                Text(verbatim: AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start").buyukHarf(.dil))
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(StreakPalette.textMuted)
                     .tracking(2)
-                    .appBuyukHarf()
 
                 activityStateLabel
                     .padding(.top, normalizeHeight(8))

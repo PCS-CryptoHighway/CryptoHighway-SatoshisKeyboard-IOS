@@ -17,6 +17,7 @@ NOBET = KOK / "tools/numbers/x313_kabuk_train_guard.py"
 TPSL = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 P12 = "CryptoHighway/SK/Train/SKP12Parcalari.swift"
 RAY = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
+STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 
 MUTANTLAR = [
     ("M1 G27 SL ücreti yine etikette (iki satıra bölünmüş)", TPSL,
@@ -28,6 +29,10 @@ MUTANTLAR = [
      'SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(d.ucretP1x)),\n                                 deger: "")', "U"),
     ("M4 G1 çip değişiminde ray kaymaz", RAY, ".onChange(of: etkinCip) { _, yeni in\n            if let yeni { ray.scrollTo(yeni, anchor: nil) }\n        }", "", "R"),
     ("M5 G1 değişimde ray başa döner", RAY, "if let yeni { ray.scrollTo(yeni, anchor: nil) }", "if let yeni { _ = yeni; ray.scrollTo(\"pil\", anchor: .leading) }", "R"),
+    ("M6 G18 hero alt başlığı yine textCase", STREAK,
+     'Text(verbatim: AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start").buyukHarf(.dil))\n                    .font(.inter(normalize(13), weight: .semibold))\n                    .foregroundStyle(StreakPalette.textMuted)\n                    .tracking(2)',
+     'Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))\n                    .font(.inter(normalize(13), weight: .semibold))\n                    .foregroundStyle(StreakPalette.textMuted)\n                    .tracking(2)\n                    .appBuyukHarf()', "H"),
+    ("M7 G18 başka ekranda İngilizce söz rdlYazi kasasıyla", RAY, "    // ── Pil ──", "    private var x313Mutant: some View { Text(AppLocale.t(\"streak.hero.sub.days\")).rdlYazi(.etiket) }\n\n    // ── Pil ──", "H"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),
 ]
 

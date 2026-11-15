@@ -4,9 +4,10 @@
 |---|---|---|---|
 | G27 · ders kurulum formu ücreti | ONARILDI | `SKKalipTpSlTur.swift:551-554` (Blok 534-c) iki çıkış ücreti tutarı etikette, `deger: ""` — x261 U yasası çağrıyı tek satırda taradığı için kaçmıştı | `x313_kabuk_train_guard` U (çok satırlı çağrı) · aynı rol: `SKP12Parcalari.swift:190` P12 dolum ücreti |
 | G1 · ray seçili çipi | ONARILDI | `SKRaySatiri.swift:160-163` kaydırma yalnız `onAppear`'da; dünya kökünde ray yaşar, çekmeceden seçilen çip (`rayCipi`) değişince kaymıyordu. REHBERLER / İLERLEME itilen sayfa (yeni ray → `onAppear`) olduğu için doğruydu | `x313` R · `onChange(of: etkinCip)` aynı en az kaydırma; ray tek kurucu (`SKKabuk.swift:398`) → beş dünyanın hepsi |
+| G18 · DAİLY STREAK | ONARILDI | `StreakHubView.swift:370` `appBuyukHarf()` (textCase metne erişmez) TR «Daily Streak»i TR yereliyle büyütüyordu; `tr_buyuk_ad_guard` K1 yalnız EN'de de geçen sözü yargıladığı için kaçtı | `x313` H · `.buyukHarf(.dil)` (`IngilizceSozler`) · rol taraması: 140 İngilizce sözlü TR anahtarı, 152 kullanım → başka isabet 0 |
 
 - **Nöbet:** yeni `x313_kabuk_train_guard` + `x313_kabuk_train_mutasyon.py`; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 …) = 612.`).
-- **Sıradaki:** G18 DAILY STREAK.
+- **Sıradaki:** G2 Patikalar kilit koşulu.
 
 ## 2026-11-15 · iOS X311 — Classic küçükleri (TF 2017 gezdirme turu 2 · Ajan C2) · dal `sk-x311-classic-kucukler`, taban 9497a97e
 
