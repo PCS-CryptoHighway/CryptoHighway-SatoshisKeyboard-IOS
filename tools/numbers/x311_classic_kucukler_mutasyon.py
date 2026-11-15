@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""X311 CLASSIC KÜÇÜKLER — mutasyon koşusu (2026-11-15) · tools/numbers/x311_classic_kucukler_guard.py
+
+`CryptoHighway` Swift + `.strings` dosyalarının GEÇİCİ kopyası bozulur; nöbet `SK_X311_KOK=<kopya>` ile koşar ve
+beklenen yasayla KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı — çıktıda o yasa 🔴/⚪ basılmalı. KONTROL'ler yeşil kalır.
+Depoya YAZILMAZ. Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x311_classic_kucukler_guard.py"
+KRT = "CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift"
+PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+
+MUTANTLAR = [
+    # G19
+    ("M1 zemin her an (dinlenmede de)", KRT,
+     "                        if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst) {\n                            DoctrineBarTint()\n                        }",
+     "                        DoctrineBarTint()", "G19"),
+    ("M2 zemin yok (eski hâl)", KRT,
+     "                    .background {\n                        if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst) {\n                            DoctrineBarTint()\n                        }\n                    }\n",
+     "", "G19"),
+    ("M3 yeni renk uydurulur", KRT, "                            DoctrineBarTint()\n", "                            Color.black\n", "G19"),
+    ("M4 yapışıklık ters", KRT, "        icerikUst < kartAlt - 1\n", "        icerikUst > kartAlt - 1\n", "G19"),
+    ("M5 içerik işareti yok", KRT,
+     "                Color.clear.frame(height: 0)\n                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }\n",
+     "", "G19"),
+    ("M6 kart alt kenarı ölçülmez", KRT,
+     "                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { kartAlt = $0 }\n",
+     "", "G19"),
+    ("M7 işaret içerikten sonra", KRT,
+     "                Color.clear.frame(height: 0)\n                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }\n                icerik()\n",
+     "                icerik()\n                Color.clear.frame(height: 0)\n                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }\n",
+     "G19"),
+    # V1
+    ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
+    ("M9 emsal yok", PRO, ".background { DoctrineBarTint() }", ".background { Color.clear }", "V1"),
+]
+
+KONTROLLER = [
+    ("K1 yorumda zemin", KRT, "    @State private var kartAlt: CGFloat = 0\n",
+     "    @State private var kartAlt: CGFloat = 0\n    // eski: .background { DoctrineBarTint() }\n"),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_X311_KOK=str(kok))
+    r = subprocess.run([sys.executable, str(NOBET)], env=env, capture_output=True, text=True, timeout=300)
+    return r.returncode, r.stdout
+
+
+def kopya(hedef: Path) -> None:
+    for desen in ("*.swift", "*.strings"):
+        for p in (KOK / "CryptoHighway").rglob(desen):
+            q = hedef / p.relative_to(KOK)
+            q.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, q)
+
+
+def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
+    p = kok / dosya
+    s = p.read_text(encoding="utf-8")
+    if s.count(eski) != 1:
+        return False
+    p.write_text(s.replace(eski, yeni), encoding="utf-8")
+    return True
+
+
+def main() -> int:
+    ok, toplam = 0, len(MUTANTLAR) + len(KONTROLLER) + 1
+    with tempfile.TemporaryDirectory(prefix="x311-mut-") as t:
+        temiz = Path(t) / "temiz"
+        kopya(temiz)
+        rc, _ = kos(temiz)
+        print(f"  {'✓' if rc == 0 else '✕'} K0 temiz kopya yeşil (rc={rc})", flush=True)
+        ok += rc == 0
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, out = kos(d)
+            istenen = 2 if beklenen == "V1" else 1
+            isaret = ("⚪ " if beklenen == "V1" else "🔴 ") + beklenen
+            tuttu = rc == istenen and isaret in out
+            print(f"  {'✓' if tuttu else '✕'} {ad} → {beklenen} (rc={rc}, beklenen {istenen})", flush=True)
+            ok += tuttu
+            shutil.rmtree(d, ignore_errors=True)
+        for ad, dosya, eski, yeni in KONTROLLER:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, _ = kos(d)
+            print(f"  {'✓' if rc == 0 else '✕'} {ad} yeşil kalır (rc={rc})", flush=True)
+            ok += rc == 0
+            shutil.rmtree(d, ignore_errors=True)
+    print(f"X311 mutasyon: {ok}/{toplam}")
+    return 0 if ok == toplam else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,3 +1,12 @@
+## 2026-11-15 · iOS X311 — Classic küçükleri (TF 2017 gezdirme turu 2 · Ajan C2) · dal `sk-x311-classic-kucukler`, taban 9497a97e
+
+| Kalem | Hüküm | Kök | Commit |
+|---|---|---|---|
+| G19 yapışkan LFA kartı | ONARILDI (kare bekliyor) | `LFAPairSelectCard.swift` `LFAModeStickyHeader` 12 pt üst + 16 pt yan payı saydam; yapışınca içerik kartın üstünden görünüyordu | (bu commit) |
+
+- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 11/11; x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
+- **Sıradaki:** G4 · G7 · G16 · G22 · G26 · G28, sonra build + filo + kareler.
+
 ## 2026-11-15 · iOS X310 — TF 2017 tur 2 yerleşim (G25 · G23 · G24 · G13 · G14) · dal `sk-x310-piyasa-profil`, taban origin/sk **9497a97e** · worktree `IOS-x292` · orkestra 6fcba1c4 · Ajan C1
 
 | Kalem | Hüküm | Commit | Kök · onarım |

@@ -182,7 +182,8 @@ def main() -> int:
                 yasa["C4"].append("içerikte modda çubuk çizilmiyor")
             elif s_ < 0 or c.start() > s_:
                 yasa["C4"].append("çubuk bölümden sonra (kartın altında kalır)")
-            if not re.search(r"header:\s*\{\s*LFAModeStickyHeader\(currentMode:\s*mod\)\s*\}", t):
+            # X311 · G19: başlık yapışıkken zemin alır (`x311_classic_kucukler_guard` G19) — kart aynı, değiştiriciler serbest.
+            if not re.search(r"header:\s*\{\s*LFAModeStickyHeader\(currentMode:\s*mod\)", t):
                 yasa["C4"].append("bölüm başlığı yapışkan kart değil")
 
     # C6 — kök çipi

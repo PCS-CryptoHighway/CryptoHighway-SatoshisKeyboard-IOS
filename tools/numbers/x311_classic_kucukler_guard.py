@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""X311 CLASSIC KÜÇÜKLER — TF 2017 gezdirme turu 2 (2026-11-15) · mutasyon: x311_classic_kucukler_mutasyon.py
+
+Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `tur2/`), brif
+`BRIF-ONARIM-TUR3-2017-2026-11-15.md` › Ajan C2.
+
+  G19 YAPIŞKAN KART ZEMİNİ — `LFAYapiskanIcerik` (Streak · LFA Teçhizatı · LFA Laser · Tutorials; X265 sarmalayıcısı):
+      `LFAModeStickyHeader`in 12 pt üst payı ve 16 pt yan payları saydamdı; kart saat şeridinin altına yapışınca kayan
+      içerik kartın ÜSTÜNDEN görünüyordu (`tur2/39`, `56`). Yapışıkken başlık Pro kökünün sabitlenen şeridinin zeminini
+      alır (`CryptoView` `.background { DoctrineBarTint() }`); dinlenmede zemin yok. Yapışıklık ölçümle:
+      `static func yapisik(kartAlt:icerikUst:)` = `icerikUst < kartAlt - 1`; başlık `maxY` → `kartAlt`, bölümün İLK
+      çocuğu 0 pt işaret `minY` → `icerikUst`; zemin `if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst)`.
+  V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
+
+Kök: `SK_X311_KOK` (mutasyon kopyası) yoksa depo kökü.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X311_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+KART = UYG / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
+PRO = UYG / "View" / "Main" / "Terminal" / "CryptoView.swift"
+YASALAR = ("G19", "V1")
+
+
+def yorumsuz(s: str) -> str:
+    out, i, n, dize = [], 0, len(s), False
+    while i < n:
+        c = s[i]
+        if dize:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(s[i + 1]); i += 2; continue
+            if c in '"\n':
+                dize = False
+            i += 1
+        elif c == '"':
+            dize = True; out.append(c); i += 1
+        elif s.startswith("//", i):
+            j = s.find("\n", i); j = n if j < 0 else j
+            out.append(" " * (j - i)); i = j
+        elif s.startswith("/*", i):
+            j = s.find("*/", i + 2); j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", s[i:j])); i = j
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
+def govde(t: str, imza: str, bas: int = 0) -> str | None:
+    i = t.find(imza, bas)
+    if i < 0:
+        return None
+    j = t.find("{", i)
+    d = 0
+    for k in range(j, len(t)):
+        if t[k] == "{":
+            d += 1
+        elif t[k] == "}":
+            d -= 1
+            if d == 0:
+                return t[j:k + 1]
+    return None
+
+
+def oku(p: Path, yasa: dict) -> str:
+    try:
+        return yorumsuz(p.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"{p.relative_to(KOK)} okunamadı: {e}")
+        return ""
+
+
+def g19(yasa: dict) -> None:
+    kart, pro = oku(KART, yasa), oku(PRO, yasa)
+    if not kart:
+        return
+    g = govde(kart, "struct LFAYapiskanIcerik<")
+    if g is None:
+        yasa["V1"].append("`LFAYapiskanIcerik` bulunamadı")
+        return
+    if not re.search(r"static func yapisik\(kartAlt: CGFloat, icerikUst: CGFloat\) -> Bool \{\s*icerikUst < kartAlt - 1\s*\}", g):
+        yasa["G19"].append("yapışıklık ölçüsü `icerikUst < kartAlt - 1` değil")
+    s = govde(g, "Section {")
+    if s is None:
+        yasa["V1"].append("`Section {` bulunamadı")
+        return
+    if not re.search(r"\{\s*Color\.clear\.frame\(height: 0\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.minY \} "
+                     r"action: \{ icerikUst = \$0 \}\s*icerik\(\)\s*\}", s):
+        yasa["G19"].append("bölümün ilk çocuğu içeriğin üst işareti (0 pt, `minY` → `icerikUst`) değil")
+    h = re.search(r"header:\s*\{(.*)\}\s*\}\s*\}\s*\}\s*$", g, re.S)
+    if not h:
+        yasa["V1"].append("bölüm başlığı bulunamadı")
+        return
+    b = h.group(1)
+    if not re.search(r"^\s*LFAModeStickyHeader\(currentMode: mod\)\s*"
+                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.maxY \} action: \{ kartAlt = \$0 \}\s*"
+                     r"\.background \{\s*if Self\.yapisik\(kartAlt: kartAlt, icerikUst: icerikUst\) \{\s*DoctrineBarTint\(\)\s*\}\s*\}\s*$", b):
+        yasa["G19"].append("yapışık kart başlığı `kartAlt` ölçüp yapışıkken `DoctrineBarTint` zemini almıyor (ya da dinlenmede de alıyor)")
+    if pro and ".background { DoctrineBarTint() }" not in pro:
+        yasa["V1"].append("emsal (Pro sabitlenen şeridi `DoctrineBarTint`) bulunamadı")
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
+    g19(yasa)
+    print("X311 CLASSIC KÜÇÜKLER (TF 2017 gezdirme turu 2)")
+    for k in YASALAR:
+        print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
+        for b in yasa[k]:
+            print(f"      · {b}")
+    if yasa["V1"]:
+        print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
+        return 2
+    if any(yasa[k] for k in YASALAR):
+        print("🔴 KIRMIZI")
+        return 1
+    print("✅ yeşil · yapışık LFA kartı zeminli")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

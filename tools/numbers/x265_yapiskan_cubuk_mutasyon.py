@@ -50,8 +50,8 @@ MUTANTLAR = [
     # C4
     ("M11 kart sabitlenmez", KRT, "LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders])", "LazyVStack(spacing: 0)", "C4"),
     ("M12 çubuk kartın altında", KRT,
-     "            if cubukIcerikte {\n                // Dünya kökünde rayın seçili çipi; itilen ekranda `nil` (çipsiz ray,\n                // `SKItilenUstCam` ile aynı) — `skEtkinCip`i kabuk yazar.\n                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            }\n            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }",
-     "            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }\n            if cubukIcerikte {\n                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            }", "C4"),
+     "            if cubukIcerikte {\n                // Dünya kökünde rayın seçili çipi; itilen ekranda `nil` (çipsiz ray,\n                // `SKItilenUstCam` ile aynı) — `skEtkinCip`i kabuk yazar.\n                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            }\n            Section {",
+     "            Section {\n                if cubukIcerikte {\n                    SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n                }", "C4"),
     ("M13 içerikte modda çubuk yok", KRT, "                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n", "", "C4"),
     ("M13b çubuk çipsiz (kökte seçili çip kaybolur)", KRT, "SKCamCubuk(dunya: dunya, etkinCip: etkinCip)",
      "SKCamCubuk(dunya: dunya, etkinCip: nil)", "C4"),

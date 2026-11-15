@@ -677,7 +677,9 @@ fi
 # 2026-11-16 · orkestra 6fcba1c4 birleştirme: 614 + x308_classic_rozet_guard + x314_cihaz_kaydi_guard = 616.
 # 2026-11-15 · iOS sk-x310-piyasa-profil (orkestra 6fcba1c4, X310 · TF 2017 tur 2 G25 G23 G24 G14): 611 + x310_piyasa_profil_guard (P1 Piyasa grafiğinde tek mum çekici `MarketChartSection` — `PriceLineChart` `marketVM.start` çağırmaz; ikisi birden çekince sonsuz döngü, saniyede ~20 `/market/chart` + 429, bitmeyen çark · P2 Piyasa beyan şeridi kaydırmanın dışında (GEREK-0159) ve zeminli `rdlDerinlik` — zeminsiz şerit sekmeler ve Kapat düğmeleriyle üst üste biniyordu · P3 `ScoreHeading` üstte de 8 pay, hap ve GOLD / $ kutusu başlık çizgisine yapışmaz (Profil · Piyasa · HighwayStores · MineRift) · P4 Hesap'ta İsim Rengi · Arkadaşını çağır · Yasal Uyarı · Çıkış yap aynı kart kalıbı (iç 12, `rdlGirdi`, dış 16) · P5 mağaza segmentinde tek işaret hap, alt çizgi yok (emsal `DoctrineSegmentedControl`), tek atış bloom korunur ve hapın ışığıdır (`tabBloom` gölgesi, iki tetik, `RDLMotion.arrive`, `repeatForever` yok); mutasyon 26/26) = 612.
 # 2026-11-16 · orkestra 6fcba1c4 birleştirme: 616 + x310_piyasa_profil_guard = 617.
-NOBET_TABANI=617
+# 2026-11-15 · iOS sk-x311-classic-kucukler (orkestra 6fcba1c4, X311 · TF 2017 gezdirme turu 2 · Ajan C2): 611 + x311_classic_kucukler_guard (G19 yapışık LFA kartı zeminli — `LFAYapiskanIcerik` başlığı yapışıkken Pro şeridinin `DoctrineBarTint` zeminini alır, dinlenmede almaz; yapışıklık ölçümle `icerikUst < kartAlt - 1`; x265 C4 başlık değiştiricilerine izin verir) = 612.
+# 2026-11-16 · orkestra 6fcba1c4 birleştirme: 617 + x311_classic_kucukler_guard = 618.
+NOBET_TABANI=618
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
