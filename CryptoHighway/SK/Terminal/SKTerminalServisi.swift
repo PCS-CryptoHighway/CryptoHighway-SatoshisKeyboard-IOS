@@ -242,6 +242,21 @@ struct SKTahtaSatiriDTO: Decodable, Equatable, Identifiable {
     let pnlPct: Double
     let marketId: String?
     let rank: Int
+    /// X262 (TF 2017 eksiltme): sunucu `tahtaCanli` tarafı ve açık pozisyonu da yollar
+    /// (`terminal.rules.ts:150-168`); iOS çözmüyordu → satır hep «↑», ayrıntı yalnız piyasa adı.
+    /// Eski sunucu alanı yollamazsa `nil` (satır bugünkü hâline düşer).
+    var side: String? = nil
+    var position: SKTahtaPozisyonuDTO? = nil
+
+    private enum CodingKeys: String, CodingKey { case id, handle, pnlPct, marketId, rank, side, position }
+}
+
+/// Tahtadaki oyuncunun açık pozisyonu (sunucu `TahtaCanli.position`): pilot ayrıntı satırı
+/// `LONG BTC · entry $X · 3m · +0.40%` (`BoardPanel.tsx:128`). `pnlPct` taze fiyat yoksa `nil`.
+struct SKTahtaPozisyonuDTO: Decodable, Equatable {
+    let entryPrice: Double
+    let ageMs: Double
+    let pnlPct: Double?
 }
 
 struct SKTahtaDTO: Decodable, Equatable {

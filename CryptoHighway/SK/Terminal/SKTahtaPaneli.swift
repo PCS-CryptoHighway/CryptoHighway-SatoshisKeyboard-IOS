@@ -94,8 +94,14 @@ struct SKTahtaPaneli: View {
     /// Satır ayrıntısı: FOLLOW (not yet) · COPY (formu doldurur).
     private func ayrinti(_ satir: SKTahtaSatiriDTO) -> some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
-            SKYuzeyDurumu(metin: satir.marketId.map { AppLocale.t("sk.terminal.tahta.tutuyor", $0) }
-                          ?? AppLocale.t("sk.terminal.tahta.pozisyonYok", value: "No open position right now."))
+            // X262: pilot `BoardPanel.tsx:128` — taraf · piyasa · giriş · yaş · PnL%, taraf renginde; uygulamanın
+            // MEVCUT sözleri (`sk.terminal.long/short`, `sk.terminal.poz.entry`) ve yaş biçimi (`SKGecenSure`).
+            if let ozet = SKTahtaSatiriBicim.pozisyon(satir, dil: AppLocale.paraDili) {
+                SKYuzeyDurumu(metin: ozet, renk: SKTahtaSatiriBicim.short(satir) ? .rdlZarar : .rdlVeri, sarar: true)
+            } else {
+                SKYuzeyDurumu(metin: satir.marketId.map { AppLocale.t("sk.terminal.tahta.tutuyor", $0) }
+                              ?? AppLocale.t("sk.terminal.tahta.pozisyonYok", value: "No open position right now."))
+            }
             HStack(spacing: normalize(6)) {
                 SKYuzdeCipi(etiket: AppLocale.t("sk.terminal.tahta.takip", value: "FOLLOW"), sikisik: true) {
                     takipHenuz = true   // M3 sosyal servis: tek satır dürüst
@@ -114,7 +120,8 @@ struct SKTahtaPaneli: View {
         .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: normalize(4)))
     }
 
-    /// Copy = piyasa forma iner; taraf sunucudan gelmiyorsa yalnız piyasa.
+    /// Copy = piyasa VE taraf forma iner (pilot `fillForm({ marketId, side })`, `BoardPanel.tsx:103`);
+    /// taraf sunucudan gelmiyorsa yalnız piyasa. X262: taraf artık çözülüyor → formun tarafı (`secilenYon`).
     /// Kaldıraç oyuncunun klavyesi; SK·AI bunu söyler (`AGENT_SAYS.copied`).
     private func kopyala(_ satir: SKTahtaSatiriDTO) {
         guard let m = satir.marketId else {
@@ -122,6 +129,7 @@ struct SKTahtaPaneli: View {
             return
         }
         durum.sembol = m
+        if let y = satir.side.flatMap(SKYon.init(rawValue:)) { durum.secilenYon = y }
         SKSesCalar.ortak.cal(.thock, kazanc: 0.6)
         ajan.ajanDer(AppLocale.t("sk.ajan.kopyalandi", satir.handle, m))
     }
@@ -149,9 +157,11 @@ private struct SKTahtaSatiri: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: satir.marketId.map { "↑ " + $0 } ?? AppLocale.t("sk.terminal.tahta.flat", value: "flat"))
+                // X262: ok ve renk TARAFTAN (pilot `BoardPanel.tsx:191-193` ↑ data · ↓ ember); önce hep «↑» veri rengi.
+                Text(verbatim: satir.marketId.map { (SKTahtaSatiriBicim.short(satir) ? "↓ " : "↑ ") + $0 }
+                     ?? AppLocale.t("sk.terminal.tahta.flat", value: "flat"))
                     .rdlYazi(.rozet)
-                    .foregroundStyle(satir.marketId == nil ? Color.rdlSoluk : Color.rdlVeri)
+                    .foregroundStyle(satir.marketId == nil ? Color.rdlSoluk : (SKTahtaSatiriBicim.short(satir) ? Color.rdlZarar : Color.rdlVeri))
                     .skTekSatir()
                 Text(verbatim: SKSanalDolar.yuzde(satir.pnlPct, dil: AppLocale.paraDili))
                     .rdlYazi(.satirMetni).monospacedDigit()
@@ -171,5 +181,23 @@ private struct SKTahtaSatiri: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(acik ? .isSelected : [])
+    }
+}
+
+// MARK: - Satır biçimi (X262, saf)
+
+/// Tahta satırının pozisyon özeti — saf (nöbet probe'u derler). Sözler uygulamada var olanlar.
+enum SKTahtaSatiriBicim {
+    static func short(_ s: SKTahtaSatiriDTO) -> Bool { s.side == "short" }
+
+    /// `LONG BTC · entry $64,480.12 · 3m · +0.40%` (TR `LONG BTC · giriş $64.480,12 · 3 dk · +%0,40`).
+    /// Taraf ya da pozisyon yoksa `nil` (çağıran «Holding BTC right now.» cümlesine düşer).
+    static func pozisyon(_ s: SKTahtaSatiriDTO, dil: SKParaDili) -> String? {
+        guard let m = s.marketId, let p = s.position, let taraf = s.side, taraf == "long" || taraf == "short" else { return nil }
+        var parca = [AppLocale.t(taraf == "long" ? "sk.terminal.long" : "sk.terminal.short") + " " + m,
+                     AppLocale.t("sk.terminal.poz.entry", value: "entry") + " " + SKSanalDolar.fiyat(p.entryPrice, dil: dil),
+                     SKGecenSure.kisa(p.ageMs / 1000, dil: dil)]
+        if let pct = p.pnlPct { parca.append(SKSanalDolar.yuzde(pct, dil: dil)) }
+        return parca.joined(separator: " · ")
     }
 }
