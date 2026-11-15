@@ -1,3 +1,22 @@
+## 2026-11-15 · iOS X265 — yapışkan LFA kartlı sayfada 90 pt boş bant · dal `sk-x258-alt-bosluk` (X258'in üstünde), taban origin/sk **0ffbf1a5** · worktree `IOS-x258` · orkestra b194c933 · **push yok · HAZIR**
+
+- **Kök (ölçüldü, karede görüldü):** `LFAModeStickyHeader` sabitlenen başlık; SK çubuğu `safeAreaInset` iken kart çubuğun payının altında sabitlenir, içerik onun ÜSTÜNDEN akar → kaydırınca saat bandı ile kart arasında ≈90 pt boş/akan bant. İki giriş yolu var: itilen rota (`skRotaHedefleri` → `SKItilenKabuk`) ve **kök ray çipi** (`SKRayKoku.icerik`, `SKKokKabuk.skKabugu`). İlk onarım (dd7ffc38) yalnız itileni kapsıyordu; kare çipten açılan sayfada kartı hâlâ ~90 pt aşağıda gösterdi → kök yolu bulundu.
+- **Onarım (Pro `cubukIcerikte` emsalinin genellemesi):** `MainFlowRouter.Screen.skCubukIcerikte` tek tablo (Streak · LFA Teçhizatı/`lfaCoreSettings` · LFA Laser · Tutorials · LeaderBoard yalnız `.lfa` bağlamı). **dd7ffc38** itilen: `SKItilenKabuk(cubukIcerikte:)` saat şeridini bindirir, çubuk inset'i yalnız içerikte değilken, içerik tek kez (blok 381). `LFAYapiskanIcerik`: çubuk içeriğin ilk çocuğu, kart `LazyVStack(pinnedViews: .sectionHeaders)` başlığı. **7aac51fd** kök: `SKRayKoku.cubukIcerikte(dunya:pilDegeri:cip:)` çipin hedef ekranını aynı tablodan okur; `skEtkinCip` ortamı kökte yazılır, `SKItilenKabuk`ta `nil` (kökün çipi yığına sızmaz). **6022d63a** gerileme onarımı: içerikteki çubuk her sayfayla yeniden doğduğu için ray başa dönüyordu (TR Tutorials'ta seçili REHBERLER ekran dışı, kare `x265-sonra/tr-train-tutorials-ust`) → `ScrollViewReader` + `.id(cip.id)` + `onAppear scrollTo(etkinCip, anchor: nil)` (en az kaydırma; ilk çipteyken ray oynamaz). x97 G2 bitişikliği korundu.
+- **Kareler (`X258-kare/x265-{once,sonra,sonra2}/<dil>-<sayfa>-{ust,orta,dip}.png`, ölçüm `X258KareOlcum` `kart:` satırı = kartın üst kenarı + kartın üstünde görünen öğe):**
+
+| Sayfa | Önce (EN, taban) | Sonra (TR 07:20 · EN/TR sonra2) |
+|---|---|---|
+| Pro › Streak | kart y167, üstünde 9 öğe akıyor (boş bant) | kart y87 = saat bandının hemen altı; üstteki 4 öğe saat şeridinin erimesinde (y2–51) |
+| Dojo › LFA Teçhizatı | kart y167 · dipte «PLAY» kapsül altında | kart y87 · üstünde 0 · kapsül altında 0 |
+| Train › Tutorials | kart y167 | kısa sayfa, kaydırmaz; çubuk + kart doğal yerinde |
+| Dojo › LFA Laser | kart y167, üstünde 21 öğe | kısa sayfa, yarım kayar; kart y100 |
+| LeaderBoard (LFA bağlamı) | **ölçülemedi** (UI testi bu bağlama ulaşmıyor) | **ölçülemedi** — nöbet C1/C3 kapsar |
+| İtilen rota varyantları | kare yok | **ölçülemedi** karede — nöbet C2/C4 kapsar |
+
+- **Gerileme taraması (X258 listesinin tamamı, 33 sayfa: 29'u g1–g6 EN + 4 X265 sayfası EN ve TR; ayrıca 6 sayfa TR tekrarı gtr1–2 → 43 ölçüm; dd-x258b = 6022d63a build, `X258-kare/sonra3`):** hepsinde **kapsül altında etkileşimli 0 · metin 0**. `train-dojo-lfa` (LFA Core, lintel kartlı oyun sayfası, kaydırmaz) kart y167 doğal — kapsam dışı değil, kasıtlı (C5).
+- **Nöbet** `x265_yapiskan_cubuk_guard` (C1–C7 · V1) onarımda ✅; mutasyon **27/27**. Komşu nöbetler yeşil: sk_chrome, sk_train, sk_ajan_gorev, k4_ablation, kabuk_kimlik, x258, sk_kabuk_x97, sk_ray_37, sk_kabuk_sozlesme, sk_sinyal_seridi_550. Filo `SK_SUNUCU_WORKTREE=Server-ayna-2465` **✅ 589 · kırmızı 0**. Debug build (TEST BUILD SUCCEEDED), Package.resolved temiz.
+- **Açık:** «Henüz sinyal yok» gerekçe satırı boş — Onay turunda.
+
 ## 2026-11-15 · iOS X262 — SK Terminal pozisyon akışı onarımları (TF 2017 öncesi, Reader 11-14 «kusursuz üret») · dal `sk-x262-terminal-akis`, taban `sk-x261-gorunum` **1858329d** (ilk taban f12b4ea2; X261 ilerleyince rebase, yalnız `X261KareOlcum.swift` geldi; rebase sonrası build + filo 590 yeniden ✅) · worktree `IOS-x262` · orkestra b194c933 · **push yok, iniş orkestranın (X261 → X262)**
 
 - **Karar:** DERSLER KARAR 160 (c)(d)(e) + Onay 284; ölçüm `TF-2017-kanit/pozisyon-akisi/AYRISTIRMA-S1-S8.md` (S1 · S3 · S4 · S6 · S8).
