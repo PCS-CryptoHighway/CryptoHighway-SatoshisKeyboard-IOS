@@ -31,6 +31,7 @@ TRS = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 MTAB = "CryptoHighway/View/MainTabView.swift"
 KKAT = "CryptoHighway/SK/Kabuk/SKKokKatmani.swift"
 ONY = "tools/i18n/x289_onayli.txt"
+AVM = "CryptoHighway/ViewModel/AchievementsViewModel.swift"
 CAM = ("        Capsule()\n            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))\n"
        "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n")
 
@@ -113,7 +114,17 @@ MUTANTLAR = [
     ("M44 TR ikinci satır düşer", TRS, '"Barbell KAPALI\\nTüm Pozisyonlar Kapandı"', '"Barbell KAPALI"', "B"),
     ("M45 EN anahtarı yok", ENS, '"signal.barbell.toast.on" = "Barbell Activated";\n', "", "B"),
     ("M46 onay satırı düşer", ONY, "signal.barbell.toast.off\tonay 286\t3008a526a7c8\n", "", "B"),
+    # A — Master başarım sözü (Onay 286 3a 3b)
+    ("M48 EN yine «core Masters» (eski hâl)", ENS, '"ach.collector_master_3.desc" = "Hold 3 different Master items.";',
+     '"ach.collector_master_3.desc" = "Hold all 3 core Masters (APS / Omegatsu / Fire).";', "A"),
+    ("M49 TR yine «kuşan» (eski hâl)", TRS, '"ach.collector_master_1.desc" = "1 Master eşya tut.";',
+     '"ach.collector_master_1.desc" = "1 Master eşya kuşan.";', "A"),
+    ("M50 TR yazanın düzeltilmemiş baytı", TRS, '"3 farklı Master eşya tut."', '"3 Master eşya tut."', "A"),
+    ("M51 TR onay satırı düşer", ONY, "ach.collector_master_3.desc\tonay 286\tbc4a61d47f75\n", "", "A"),
+    ("M52 koşul değişir (söz yalan olur)", AVM, "                unlocked: masterCount >= 3\n", "                unlocked: masterCount >= 4\n", "A"),
     # V1
+    ("M53 koşul ölçülemez", AVM, 'let masterCount = userVM.userItems.filter { $0.itemCode.hasSuffix("_MASTER") }.count',
+     'let masterCount = userVM.userItems.filter { $0.itemCode.contains("MASTER") }.count', "V1"),
     ("M47 Barbell işlevi yok", KKAT, "private func barbellGeldi(", "private func barbellGeldiEski(", "V1"),
     ("M40 endeks işlevi yok", PROB, "static func endeksMetni(_ deger: Double?) -> String {",
      "static func endeksYazisi(_ deger: Double?) -> String {", "V1"),

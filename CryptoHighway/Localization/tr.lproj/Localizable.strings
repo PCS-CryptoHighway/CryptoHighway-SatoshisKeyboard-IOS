@@ -2232,9 +2232,9 @@
 "ach.wealth_gold_1k.title" = "Caravan Master";
 "ach.wealth_gold_1k.desc" = "1.000 Gold tut.";
 "ach.collector_master_1.title" = "Apprentice";
-"ach.collector_master_1.desc" = "1 Master eşya kuşan.";
+"ach.collector_master_1.desc" = "1 Master eşya tut.";
 "ach.collector_master_3.title" = "Master Collector";
-"ach.collector_master_3.desc" = "Üç çekirdek Master'ın hepsini tut (APS / Omegatsu / Fire).";
+"ach.collector_master_3.desc" = "3 farklı Master eşya tut.";
 "ach.collector_100.title" = "Hoarder";
 "ach.collector_100.desc" = "Envanterde toplam 100 eşya biriktir.";
 "ach.ui.eyebrow" = "BAŞARILAR";

@@ -2291,9 +2291,9 @@
 "ach.wealth_gold_1k.title" = "Caravan Master";
 "ach.wealth_gold_1k.desc" = "Hold 1,000 Gold.";
 "ach.collector_master_1.title" = "Apprentice";
-"ach.collector_master_1.desc" = "Equip 1 Master item.";
+"ach.collector_master_1.desc" = "Hold 1 Master item.";
 "ach.collector_master_3.title" = "Master Collector";
-"ach.collector_master_3.desc" = "Hold all 3 core Masters (APS / Omegatsu / Fire).";
+"ach.collector_master_3.desc" = "Hold 3 different Master items.";
 "ach.collector_100.title" = "Hoarder";
 "ach.collector_100.desc" = "Accumulate 100 total items in inventory.";
 "ach.ui.eyebrow" = "ACHIEVEMENTS";

@@ -42,6 +42,11 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      `77175c46ea05` · `3008a526a7c8`); iki çağrı yeri (`MainTabView.handleBarbellToggled` · `SKKokKatmani.barbellGeldi`)
      `AppLocale.t(…)` okur, Swift'te İngilizce sabit («Barbell Activated» / «All Positions Closed») yok; TR satırları
      `tools/i18n/x289_onayli.txt`te «onay 286 · sha» ile, canlı bayt sha'dan sapmaz.
+  A  MASTER BAŞARIM SÖZÜ KOŞULA HİZALI (Onay 286 (3a)(3b), KARAR 161 «karara bağlanmayanlar» B45) — koşul
+     `AchievementsViewModel.recompute`: `masterCount` = `_MASTER` sonekli eşya sayısı, `>= 1` / `>= 3` (herhangi üç
+     farklı Master; «üç çekirdek» değil, «kuşan» değil). Söz koşula hizalanır, kod DEĞİŞMEZ: EN «Hold 1 Master
+     item.» `e6c367aa8869` · «Hold 3 different Master items.» `9ebb61484ccc`, TR «1 Master eşya tut.» `f473b13d4eb8`
+     · «3 farklı Master eşya tut.» `bc4a61d47f75`; TR satırları `x289_onayli.txt`te «onay 286 · sha».
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -63,7 +68,7 @@ RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
 NAV = UYG / "SK" / "Kabuk" / "SKAltNavigator.swift"
 TKOK = UYG / "SK" / "Train" / "SKTrainKoku.swift"
 YOLLAR = UYG / "SK" / "Train" / "SKYollar.swift"
-YASALAR = ("Z", "C", "K", "I", "E", "B", "V1")
+YASALAR = ("Z", "C", "K", "I", "E", "B", "A", "V1")
 # Ders kalıbı çubukları: pilot kaynaklı (M0 `bar` rolü değil) — I taramasının dışında, gerekçe künyede.
 PROB = UYG / "Components" / "Signal" / "Probabilities.swift"
 SHEET = UYG / "NewComponents" / "Sheets" / "ApplySignalSheet.swift"
@@ -78,6 +83,11 @@ ONAY286 = {
     "en": {"signal.barbell.toast.on": "123fa7cbd3c8", "signal.barbell.toast.off": "30aa34928fca"},
     "tr": {"signal.barbell.toast.on": "77175c46ea05", "signal.barbell.toast.off": "3008a526a7c8"},
 }
+ONAY286_BASARIM = {
+    "en": {"ach.collector_master_1.desc": "e6c367aa8869", "ach.collector_master_3.desc": "9ebb61484ccc"},
+    "tr": {"ach.collector_master_1.desc": "f473b13d4eb8", "ach.collector_master_3.desc": "bc4a61d47f75"},
+}
+BASARIM_VM = UYG / "ViewModel" / "AchievementsViewModel.swift"
 DERS_KALIPLARI = {"SKP09Parcalari.swift", "SKP12Karnesi.swift"}
 
 # Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
@@ -341,20 +351,37 @@ def onayli_oku() -> dict[str, list[str]]:
     return d
 
 
-def barbell(yasa: dict) -> None:
+def onay_baytlari(yasa: dict, harf: str, tablolar: dict) -> None:
     sozluk = {dl: strings_oku(LOC / f"{dl}.lproj" / "Localizable.strings", yasa) for dl in ("en", "tr")}
     if not ONAYLI.is_file():
         yasa["V1"].append("tools/i18n/x289_onayli.txt yok")
     onayli = onayli_oku()
-    for dl, tablo in ONAY286.items():
+    for dl, tablo in tablolar.items():
         for k, sha in tablo.items():
             v = sozluk[dl].get(k)
             if v is None:
-                yasa["B"].append(f"{dl}: `{k}` yok")
+                yasa[harf].append(f"{dl}: `{k}` yok")
             elif sha12(v) != sha:
-                yasa["B"].append(f"{dl}: `{k}` Onay 286 baytı değil ({sha12(v)} ≠ {sha})")
+                yasa[harf].append(f"{dl}: `{k}` Onay 286 baytı değil ({sha12(v)} ≠ {sha})")
             if dl == "tr" and onayli.get(k) != ["onay 286", sha]:
-                yasa["B"].append(f"x289_onayli.txt: `{k}` «onay 286 · {sha}» satırı yok / bozuk")
+                yasa[harf].append(f"x289_onayli.txt: `{k}` «onay 286 · {sha}» satırı yok / bozuk")
+
+
+def basarim(yasa: dict) -> None:
+    onay_baytlari(yasa, "A", ONAY286_BASARIM)
+    t = oku(BASARIM_VM, yasa)
+    if not t:
+        return
+    if 'let masterCount = userVM.userItems.filter { $0.itemCode.hasSuffix("_MASTER") }.count' not in t:
+        yasa["V1"].append("başarım koşulu (`masterCount`, `_MASTER` soneki) bulunamadı — söz neye hizalı ölçülemez")
+    for no, esik in (("1", "1"), ("3", "3")):
+        if not re.search(r'id:\s*"collector-master-%s".*?description:\s*AppLocale\.t\("ach\.collector_master_%s\.desc"\)'
+                         r'.*?unlocked:\s*masterCount\s*>=\s*%s\b' % (no, no, esik), t, re.S):
+            yasa["A"].append(f"collector-master-{no}: koşul `masterCount >= {esik}` / söz anahtarı değişti (söz koşula hizalıydı)")
+
+
+def barbell(yasa: dict) -> None:
+    onay_baytlari(yasa, "B", ONAY286)
     for p, imza in ((MAINTAB, "private func handleBarbellToggled("), (KOKKAT, "private func barbellGeldi(")):
         t = oku(p, yasa)
         if not t:
@@ -379,6 +406,7 @@ def main() -> int:
     iz(yasa)
     endeks(yasa)
     barbell(yasa)
+    basarim(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -391,7 +419,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini · MTPI / LTPI 2 haneli endeks · Barbell bildirimi uygulama dilinde")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini · MTPI / LTPI 2 haneli endeks · Barbell bildirimi uygulama dilinde · Master başarım sözü koşula hizalı")
     return 0
 
 
