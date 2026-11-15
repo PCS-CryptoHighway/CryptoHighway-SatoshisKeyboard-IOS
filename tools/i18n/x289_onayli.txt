@@ -1,0 +1,5 @@
+# X289 onaylı satırlar — Onay 286 (DENETIM-TR-ONAY-286.md › «Kesin baytlar»): (1a) (1b) Barbell bildirimi (X284).
+# Sütunlar: tablo · anahtar · onay · sha256[:12] TR. Ters kural: canlı TR bayt sha'dan saparsa ya da satır düşerse 🔴
+# (tools/numbers/x289_kabuk_guard.py B / A).
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.barbell.toast.on	onay 286	77175c46ea05
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.barbell.toast.off	onay 286	3008a526a7c8

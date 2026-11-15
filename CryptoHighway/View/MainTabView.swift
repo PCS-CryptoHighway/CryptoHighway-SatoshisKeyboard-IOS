@@ -1235,9 +1235,10 @@ struct MainTabView: View {
 
     private func handleBarbellToggled(_ notification: Notification) {
         if let activated = notification.userInfo?["activated"] as? Bool {
+            // X284 · Onay 286 (1a)(1b): bildirim uygulama dilinde (TR'de İngilizce kalıyordu).
             let text = activated
-                ? "Barbell Activated"
-                : "Barbell Deactivated\nAll Positions Closed"
+                ? AppLocale.t("signal.barbell.toast.on")
+                : AppLocale.t("signal.barbell.toast.off")
             let icon = activated
                 ? "bolt.shield.fill"
                 : "xmark.shield.fill"

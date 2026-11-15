@@ -334,7 +334,8 @@ private struct SKBildirimTostuHost: View {
 
     private func barbellGeldi(_ n: Notification) {
         guard let acik = n.userInfo?["activated"] as? Bool else { return }
-        let metin = acik ? "Barbell Activated" : "Barbell Deactivated\nAll Positions Closed"
+        // X284 · Onay 286 (1a)(1b): bildirim uygulama dilinde (Classic `handleBarbellToggled` ile aynı anahtarlar).
+        let metin = acik ? AppLocale.t("signal.barbell.toast.on") : AppLocale.t("signal.barbell.toast.off")
         let i = acik ? "bolt.shield.fill" : "xmark.shield.fill"
         let r: Color = acik ? Color.brandCyan : Color.rdlZararCH
         if tostVar {

@@ -4911,6 +4911,8 @@
 "market.leverage.noKeyboard" = "KLAVYE YOK";
 "signal.barbell.riskOn" = "%10 piyasa riski aktif";
 "signal.barbell.riskOff" = "Piyasa riski kapalı";
+"signal.barbell.toast.on" = "Barbell AÇIK";
+"signal.barbell.toast.off" = "Barbell KAPALI\nTüm Pozisyonlar Kapandı";
 "orderHub.week.solo" = "NÖBETİN · BU HAFTA";
 "orderHub.week.vanguard" = "VANGUARD · BU HAFTA";
 "coin.desc.less" = "Daha Az Göster";

@@ -37,12 +37,18 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      `SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)` (eski: `formattedPrice` → 5 / 8 hane), veri yokken «—»
      (X251) aynen; `ApplySignalSheet` aynı çağrı (eski `String(format: "%.2f")` yerelsizdi, TR'de nokta). İki dosyada
      yalnız sayı çağrısı; `Probabilities`ta `formattedPrice(` yok.
+  B  BARBELL BİLDİRİMİ UYGULAMA DİLİNDE (X284 · Onay 286 (1a)(1b)) — iki Classic anahtar `signal.barbell.toast.on`
+     / `.off` EN + TR, baytlar Onay 286'nın kesin baytı (sha256[:12]: EN `123fa7cbd3c8` · `30aa34928fca`, TR
+     `77175c46ea05` · `3008a526a7c8`); iki çağrı yeri (`MainTabView.handleBarbellToggled` · `SKKokKatmani.barbellGeldi`)
+     `AppLocale.t(…)` okur, Swift'te İngilizce sabit («Barbell Activated» / «All Positions Closed») yok; TR satırları
+     `tools/i18n/x289_onayli.txt`te «onay 286 · sha» ile, canlı bayt sha'dan sapmaz.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
@@ -57,12 +63,21 @@ RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
 NAV = UYG / "SK" / "Kabuk" / "SKAltNavigator.swift"
 TKOK = UYG / "SK" / "Train" / "SKTrainKoku.swift"
 YOLLAR = UYG / "SK" / "Train" / "SKYollar.swift"
-YASALAR = ("Z", "C", "K", "I", "E", "V1")
+YASALAR = ("Z", "C", "K", "I", "E", "B", "V1")
 # Ders kalıbı çubukları: pilot kaynaklı (M0 `bar` rolü değil) — I taramasının dışında, gerekçe künyede.
 PROB = UYG / "Components" / "Signal" / "Probabilities.swift"
 SHEET = UYG / "NewComponents" / "Sheets" / "ApplySignalSheet.swift"
 SAYI = UYG / "SK" / "Cekirdek" / "SKSayi.swift"
 ENDEKS = "SKSayi.sayi({}, hane: 2, dil: AppLocale.paraDili)"
+LOC = UYG / "Localization"
+MAINTAB = UYG / "View" / "MainTabView.swift"
+KOKKAT = UYG / "SK" / "Kabuk" / "SKKokKatmani.swift"
+ONAYLI = KOK / "tools" / "i18n" / "x289_onayli.txt"
+# Onay 286 kesin baytları (sha256[:12]) — dil → anahtar → sha
+ONAY286 = {
+    "en": {"signal.barbell.toast.on": "123fa7cbd3c8", "signal.barbell.toast.off": "30aa34928fca"},
+    "tr": {"signal.barbell.toast.on": "77175c46ea05", "signal.barbell.toast.off": "3008a526a7c8"},
+}
 DERS_KALIPLARI = {"SKP09Parcalari.swift", "SKP12Karnesi.swift"}
 
 # Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
@@ -296,6 +311,66 @@ def endeks(yasa: dict) -> None:
             yasa["E"].append("ApplySignalSheet yerelsiz `%.2f` (TR'de nokta)")
 
 
+def strings_oku(p: Path, yasa: dict) -> dict[str, str]:
+    """`.strings` → {anahtar: değer} (kaçışlar çözülür: \\n \\" \\\\)."""
+    try:
+        t = p.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"{p.relative_to(KOK)} okunamadı: {e}")
+        return {}
+    d = {}
+    for m in re.finditer(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)";', t, re.M):
+        v = re.sub(r'\\(.)', lambda x: {"n": "\n", "t": "\t"}.get(x.group(1), x.group(1)), m.group(2))
+        d[m.group(1)] = v
+    return d
+
+
+def sha12(v: str) -> str:
+    return hashlib.sha256(v.encode("utf-8")).hexdigest()[:12]
+
+
+def onayli_oku() -> dict[str, list[str]]:
+    d = {}
+    if ONAYLI.is_file():
+        for sat in ONAYLI.read_text(encoding="utf-8").splitlines():
+            if sat.startswith("#") or not sat.strip():
+                continue
+            c = sat.split("\t")
+            if len(c) == 4:
+                d[c[1]] = [c[2], c[3]]
+    return d
+
+
+def barbell(yasa: dict) -> None:
+    sozluk = {dl: strings_oku(LOC / f"{dl}.lproj" / "Localizable.strings", yasa) for dl in ("en", "tr")}
+    if not ONAYLI.is_file():
+        yasa["V1"].append("tools/i18n/x289_onayli.txt yok")
+    onayli = onayli_oku()
+    for dl, tablo in ONAY286.items():
+        for k, sha in tablo.items():
+            v = sozluk[dl].get(k)
+            if v is None:
+                yasa["B"].append(f"{dl}: `{k}` yok")
+            elif sha12(v) != sha:
+                yasa["B"].append(f"{dl}: `{k}` Onay 286 baytı değil ({sha12(v)} ≠ {sha})")
+            if dl == "tr" and onayli.get(k) != ["onay 286", sha]:
+                yasa["B"].append(f"x289_onayli.txt: `{k}` «onay 286 · {sha}» satırı yok / bozuk")
+    for p, imza in ((MAINTAB, "private func handleBarbellToggled("), (KOKKAT, "private func barbellGeldi(")):
+        t = oku(p, yasa)
+        if not t:
+            continue
+        g = govde(t, imza)
+        if g is None:
+            yasa["V1"].append(f"{p.name}: `{imza}` bulunamadı")
+            continue
+        if 'AppLocale.t("signal.barbell.toast.on")' not in g[1] or 'AppLocale.t("signal.barbell.toast.off")' not in g[1]:
+            yasa["B"].append(f"{p.name}: Barbell bildirimi anahtardan okunmuyor")
+    for p in sorted(UYG.rglob("*.swift")) if UYG.is_dir() else []:
+        t = yorumsuz(p.read_text(encoding="utf-8", errors="replace"))
+        if "Barbell Activated" in t or "All Positions Closed" in t:
+            yasa["B"].append(f"{p.relative_to(KOK)}: İngilizce Barbell bildirimi sabit dize olarak kaldı")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
@@ -303,6 +378,7 @@ def main() -> int:
     kapsul(yasa)
     iz(yasa)
     endeks(yasa)
+    barbell(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -315,7 +391,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini · MTPI / LTPI 2 haneli endeks")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini · MTPI / LTPI 2 haneli endeks · Barbell bildirimi uygulama dilinde")
     return 0
 
 

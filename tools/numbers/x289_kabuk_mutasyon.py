@@ -26,6 +26,11 @@ YOL = "CryptoHighway/SK/Train/SKYollar.swift"
 STRK = "CryptoHighway/SK/Ekranlar/SKStreakKoku.swift"
 PROB = "CryptoHighway/Components/Signal/Probabilities.swift"
 SHEET = "CryptoHighway/NewComponents/Sheets/ApplySignalSheet.swift"
+ENS = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TRS = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+MTAB = "CryptoHighway/View/MainTabView.swift"
+KKAT = "CryptoHighway/SK/Kabuk/SKKokKatmani.swift"
+ONY = "tools/i18n/x289_onayli.txt"
 CAM = ("        Capsule()\n            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))\n"
        "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n")
 
@@ -98,7 +103,18 @@ MUTANTLAR = [
      "let deger = deger ?? 0", "E"),
     ("M39 sayfa yine yerelsiz %.2f (eski hâl)", SHEET, "Text(verbatim: SKSayi.sayi(value, hane: 2, dil: AppLocale.paraDili))",
      'Text(String(format: "%.2f", value))', "E"),
+    # B — Barbell bildirimi (X284 · Onay 286)
+    ("M41 SK yine İngilizce sabit (eski hâl)", KKAT,
+     'let metin = acik ? AppLocale.t("signal.barbell.toast.on") : AppLocale.t("signal.barbell.toast.off")',
+     'let metin = acik ? "Barbell Activated" : "Barbell Deactivated\\nAll Positions Closed"', "B"),
+    ("M42 Classic yine İngilizce sabit (eski hâl)", MTAB, '                : AppLocale.t("signal.barbell.toast.off")',
+     '                : "Barbell Deactivated\\nAll Positions Closed"', "B"),
+    ("M43 TR baytı onaydan sapar", TRS, '"signal.barbell.toast.on" = "Barbell AÇIK";', '"signal.barbell.toast.on" = "Barbell Açık";', "B"),
+    ("M44 TR ikinci satır düşer", TRS, '"Barbell KAPALI\\nTüm Pozisyonlar Kapandı"', '"Barbell KAPALI"', "B"),
+    ("M45 EN anahtarı yok", ENS, '"signal.barbell.toast.on" = "Barbell Activated";\n', "", "B"),
+    ("M46 onay satırı düşer", ONY, "signal.barbell.toast.off\tonay 286\t3008a526a7c8\n", "", "B"),
     # V1
+    ("M47 Barbell işlevi yok", KKAT, "private func barbellGeldi(", "private func barbellGeldiEski(", "V1"),
     ("M40 endeks işlevi yok", PROB, "static func endeksMetni(_ deger: Double?) -> String {",
      "static func endeksYazisi(_ deger: Double?) -> String {", "V1"),
     ("M35 yol çubuğu yok", YOL, "private struct SKYolCubugu: View {", "private struct SKYolSeridi: View {", "V1"),
@@ -120,7 +136,9 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def kopya(hedef: Path) -> None:
-    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+    ekler = [KOK / "CryptoHighway/Localization" / f"{d}.lproj/Localizable.strings" for d in ("en", "tr")]
+    ekler.append(KOK / "tools/i18n/x289_onayli.txt")
+    for p in list((KOK / "CryptoHighway").rglob("*.swift")) + ekler:
         q = hedef / p.relative_to(KOK)
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)
