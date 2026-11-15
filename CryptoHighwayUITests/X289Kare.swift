@@ -203,7 +203,12 @@ final class X289Kare: XCTestCase {
         // Kısa sürükleme (< ~0,1) kaydırmıyordu (ölçüldü: LONG y597'de kaldı); adım 0,1, bant 130 pt.
         while !(tus.exists && tus.frame.midY > h - 150 && tus.frame.midY < h - 20) && n < 20 {
             let yukari = !(tus.exists && tus.frame.midY < h - 150)
-            kaydir(app, yukari: yukari, adim: 0.10); usleep(700_000); n += 1
+            // Ekranın ortası ders grafiğine düşüyor (grafik sürüklemeyi yutar, ölçüldü): sürükleme alt formdan başlar.
+            let w = app.windows.firstMatch
+            let bas: CGFloat = yukari ? 0.86 : 0.30
+            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: bas))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: bas + (yukari ? -0.10 : 0.10))))
+            usleep(700_000); n += 1
         }
         iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
         kaydet(ad)
