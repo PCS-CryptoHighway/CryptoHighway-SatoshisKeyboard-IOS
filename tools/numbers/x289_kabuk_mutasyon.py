@@ -51,7 +51,7 @@ MUTANTLAR = [
     # C — çipten itilen ekran çipini taşır (KARAR 161 g)
     ("M10 ders çipsiz (bugünkü hâl)", KAB, '        case .skTrainDers: return "LESSONS"\n', "", "C"),
     ("M11 yollar hep PATHS (ustalık çıpası unutulur)", KAB,
-     'return cipa == SKYollar.ustalikCipasi ? "MASTERCLASS" : "PATHS"', 'return "PATHS"', "C"),
+     '        case .skTrainYollar(let cipa) where cipa == SKYollar.ustalikCipasi: return "MASTERCLASS"\n', "", "C"),
     ("M12 Arena çipsiz", KAB, '        case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"\n', "", "C"),
     ("M13 çekmeceden itilen de çip alır", KAB, "        default: return nil\n", '        default: return "TRAIN"\n', "C"),
     ("M14 ders listesine (çekmece) çip", KAB, '        case .skTrainDers: return "LESSONS"\n',

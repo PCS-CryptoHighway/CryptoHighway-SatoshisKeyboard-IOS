@@ -181,7 +181,8 @@ def cip(yasa: dict) -> None:
     t = g[1]
     if not re.search(r'case\s+\.skTrainDers:\s*return\s+"LESSONS"', t):
         yasa["C"].append("ders oynatıcısı LESSONS çipini taşımıyor")
-    if not re.search(r'case\s+\.skTrainYollar\(let cipa\):\s*return\s+cipa\s*==\s*SKYollar\.ustalikCipasi\s*\?\s*"MASTERCLASS"\s*:\s*"PATHS"', t):
+    if not (re.search(r'case\s+\.skTrainYollar\(let cipa\)\s+where\s+cipa\s*==\s*SKYollar\.ustalikCipasi:\s*return\s+"MASTERCLASS"', t)
+            and re.search(r'case\s+\.skTrainYollar:\s*return\s+"PATHS"', t)):
         yasa["C"].append("yollar sayfası PATHS (ustalık çıpasıyla MASTERCLASS) çipini taşımıyor")
     if not re.search(r'case\s+\.skArenaDuelKoku,\s*\.skArenaRoyaleKoku:\s*return\s+"PVP"', t):
         yasa["C"].append("Arena düello / royale PVP çipini taşımıyor (PVP sayfasının sekmesi iter)")

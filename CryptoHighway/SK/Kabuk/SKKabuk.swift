@@ -557,7 +557,8 @@ extension MainFlowRouter.Screen {
     var skItilenCipi: String? {
         switch self {
         case .skTrainDers: return "LESSONS"
-        case .skTrainYollar(let cipa): return cipa == SKYollar.ustalikCipasi ? "MASTERCLASS" : "PATHS"
+        case .skTrainYollar(let cipa) where cipa == SKYollar.ustalikCipasi: return "MASTERCLASS"
+        case .skTrainYollar: return "PATHS"
         case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"
         default: return nil
         }
