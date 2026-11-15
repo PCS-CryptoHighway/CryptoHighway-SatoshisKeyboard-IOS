@@ -465,7 +465,8 @@ struct SKKapanisKarnesi: View {
             VStack(spacing: normalize(4)) {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.brut", value: "Gross"), deger: SKSanalDolar.pnl(kayit.gross, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.ucret", value: "Costs"),
-                                 deger: "-" + SKSanalDolar.metin(kayit.costs.total, dil: AppLocale.paraDili), bilgi: "terminal.costs")
+                                 // X262: maliyet eksi tutardır ama sıfırın işareti yoktur — elle «-» «−$0,00» basıyordu.
+                                 deger: SKSanalDolar.pnl(-abs(kayit.costs.total), dil: AppLocale.paraDili), bilgi: "terminal.costs")
                 if likidasyon {
                     // KARAR 3 dipnotu: çıkış ücreti kaybedilen teminattan, görünür.
                     SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.kapanisUcreti", value: "Close fee · from lost collateral"),
