@@ -1,3 +1,18 @@
+## 2026-11-15 · iOS X310 — TF 2017 tur 2 yerleşim (G25 · G23 · G24 · G13 · G14) · dal `sk-x310-piyasa-profil`, taban origin/sk **9497a97e** · worktree `IOS-x292` · orkestra 6fcba1c4 · Ajan C1
+
+| Kalem | Hüküm | Commit | Kök · onarım |
+|---|---|---|---|
+| G25 Piyasa çark | ONARILDI | b80bb441 | `CandleStickGraph.swift` `PriceLineChart.task` da `marketVM.start` çağırıyordu; `MarketChartSection` de çekiyor. `start` mumları boşaltır → bölüm çarka döner → grafik sökülür → cevapla yeniden doğar → yine `start`: sunucu günlüğü (`api-orkestra-1115-1858.log`) 23:08:33–23:09:01 ve 23:18:20– saniyede ~20 `GET /market/chart?…1s`, sonra 429. Onarım: tek çekici `MarketChartSection`; grafik yalnız kendi durumunu sıfırlar. ProView de aynı bileşen (aynı rol, aynı onarım). |
+| G25 Piyasa binme | ONARILDI | 2e987170 | `Market.swift` beyan şeridi (`safeAreaInset`) zeminsizdi; kayan sekmeler / Kapat düğmeleri altından görünüyordu. Şerit yerinde (dirilişin 4. şartı + GEREK-0159), zemin `rdlDerinlik` (yapışık sekme başlığıyla aynı). İlk deneme (b80bb441'de beyanı sayfa sonuna almak) `compliance_metin_guard --strict` GEREK-0159'u kırdı; Market Reader 09-15 muafiyet listesinde yok → geri alındı. |
+| G23 hap + GOLD/$ | ONARILDI | c92060fc | `ScoreHeading` üst paysızdı (1.3'te de); dış yığına `.padding(.top, 8)` (alt payla aynı). Bileşen tek: Profil · Piyasa · HighwayStores · MineRift. |
+| G24 Hesap satırları | ONARILDI | 445d7875 | `AccountInfo.swift` İsim Rengi + Arkadaşını çağır yalnız `.padding(.vertical, 8)`; Yasal Uyarı / Çıkış yap kart kalıbı (iç 12, `rdlGirdi` 8 köşe, dış 16 / üst 12) iki satıra da. |
+| G13 Paketler + Sefer başlığı | KUSUR DEĞİL | — | Paketler başlığı M0 `sk/frags.json › packs` ile birebir (kartsız göz + h1 + açıklama, `px-3` = 12). Sefer başlığı kardeşleri Av Defteri (`63`, ✓ sayıldı) ve Sınanma Defteri ile aynı gramer (`SeferView.ekranBasligi`, PROOF SHELF emsali). Kalıp değişikliği = biçim kararı. |
+| G14 Mağaza segmenti | ONARILDI | f6d0abdb | `PurchaseScreen.purchaseTabBar` seçiliye hap + alt çizgi bloom'u çiziyordu; alt çizgi (ve `tabBloom` sürücüsü) kalktı, emsal `DoctrineSegmentedControl` yalnız hap. «$4.99» = StoreKit `Product.displayPrice` (mağaza biçimi, `PurchaseScreen.swift:2511`) → KUSUR DEĞİL. |
+
+- **Nöbet:** yeni `x310_piyasa_profil_guard` (P1 · P2 · P3 · P4 · P5 · V1), mutasyon `x310_piyasa_profil_mutasyon.py` **21/21**; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x310-piyasa-profil (orkestra 6fcba1c4, X310 …) = 612.`).
+- **Filo:** f6d0abdb'de 612 / 1 kırmızı `compliance_metin_guard --strict` (yukarıdaki geri alma; 2e987170'te rc 0).
+- **Sıradaki:** Debug build · filo HEAD · «sonra» kareleri `TF-2017-kanit/x310-kare/sonra/` (SK-ork-2017, hesap kilidi).
+
 ## 2026-11-15 · iOS X314 — cihaz kaydı yarışı · aynı dal `sk-x308-classic-rozet` · orkestra 6fcba1c4 (Ajan S) · **push yok**
 - **Kök:** kök göründüğünde `registerCurrentDevice` APNs token'ından önce koşarsa FCM token vermez (FCM 12.19.2 «APNS device token not set … Declining»), `AppDelegate.messaging(_:didReceiveRegistrationToken:)` boştu → o oturumda cihaz kaydı yok (21:14:51 TR açılışı, `TF-2017-kanit/x303-kare/x303-1a-sim-gunlugu.txt`).
 - **Onarım (77bb1b9a + 4d84b6a7):** token gelince `NotificationsDevicesViewModel.fcmTokenGeldi` → saf `CihazKaydiKapisi` (oturum · izin kümesi `requestPermissionAndRegister` ile aynı, izin istenmez · `sonYazilanKayit` = hesap|token|dil) → mevcut `registerCurrentDevice`; `registerCurrentDevice` aynı anahtar bu süreçte yazıldıysa ikinci isteği atmaz (`istekGerekli`); anahtar yalnız başarıda, çıkışta sıfır. Yeni uç / Server değişikliği yok.
