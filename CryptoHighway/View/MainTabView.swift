@@ -179,7 +179,7 @@ struct MainTabView: View {
     /// Activity'ye iner, LFACore zaten oradadir — topla-sonra-oyna dongusu
     /// kendini kapatir.
     private var activityPulseText: String? {
-        if activityPulseCount > 0 { return "\(min(activityPulseCount, 9))" }
+        if activityPulseCount > 0 { return RozetSayisi.metin(activityPulseCount, tavan: 9) }
         return streakAtRisk ? "!" : nil
     }
     var selectedColorScheme: ColorScheme? {

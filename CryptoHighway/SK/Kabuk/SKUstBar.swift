@@ -475,7 +475,7 @@ struct SKUstBar: View {
                 .skAyakIzi(24)   // M0 zil: h-4 w-4 px-1
                 .overlay(alignment: .topTrailing) {
                     if depo.ozet.okunmamis > 0 {
-                        Text("\(min(depo.ozet.okunmamis, 99))")
+                        Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))
                             .rdlYazi(.rozet)
                             .skTekSatir()
                             .monospacedDigit()

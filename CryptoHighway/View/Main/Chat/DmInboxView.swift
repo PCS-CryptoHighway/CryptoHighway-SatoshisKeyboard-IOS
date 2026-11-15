@@ -89,7 +89,7 @@ struct DmInboxView: View {
                 Spacer()
                 if t.okunmamis > 0 {
                     // ⚠ SAYI UYDURULMAZ: sunucunun saydığı okunmamış.
-                    Text(verbatim: "\(min(t.okunmamis, 99))")
+                    Text(verbatim: RozetSayisi.metin(t.okunmamis, tavan: 99))
                         .font(.inter(normalize(10), weight: .semibold).monospacedDigit())
                         .foregroundStyle(Color.inkOnGold)   // M1-E: kör turuncu dolgu (colorPrimary2) üstü kör mürekkep
                         .padding(.horizontal, normalizeWidth(6))

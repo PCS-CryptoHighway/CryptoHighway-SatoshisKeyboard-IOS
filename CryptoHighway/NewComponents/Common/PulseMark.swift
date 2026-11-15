@@ -9,10 +9,17 @@
 //     bilgi/katilim (kazanilmamis) = brandRed nokta, parilti yok
 //     ("altin yalniz kazanilana" — TimeWindowLabel kanonu; amber pencere
 //     diline dokunulmaz).
-//   • Satis yuzeyine KONMAZ; sayi 9'da doyar (9pt mono mikro-etiket).
+//   • Satis yuzeyine KONMAZ; sayi 9'da doyar, «9+» (9pt mono mikro-etiket; X261 `RozetSayisi`).
 //
 
 import SwiftUI
+
+/// Rozet sayısının tavanı (X261, TF 2017 elle deneme: zil «62», çekmecenin BİLDİRİMLER satırı «9» — ikisi AYNI sayıyı
+/// okuyordu, işaret 9'da «+» olmadan doyduğu için 62'ye «9» diyordu: uydurma sayı). Tavanı aşan sayı «9+» / «99+»
+/// yazılır; tavan rozetin boyuna bağlı kalır (mikro işaret 9, zil / DM 99). Bütün sayaç rozetleri bu tek yoldan.
+enum RozetSayisi {
+    static func metin(_ n: Int, tavan: Int) -> String { n > tavan ? "\(tavan)+" : "\(n)" }
+}
 
 struct PulseMark: View {
     enum Kind {
@@ -33,7 +40,7 @@ struct PulseMark: View {
     var body: some View {
         Group {
             if count > 1 {
-                Text("\(min(count, 9))")
+                Text(verbatim: RozetSayisi.metin(count, tavan: 9))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(kind == .claim ? Color.inkOnGold : Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4))
