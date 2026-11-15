@@ -20,6 +20,7 @@ BOL = "CryptoHighway/Components/Market/MarketChartSection.swift"
 PIY = "CryptoHighway/View/Main/Market/Market.swift"
 SKR = "CryptoHighway/Components/Silkroad/ScoreHeading.swift"
 HSP = "CryptoHighway/View/Main/Profile/ProfileSubViews/AccountInfo.swift"
+MAG = "CryptoHighway/View/Main/Purchase/PurchaseScreen.swift"
 
 MUTANTLAR = [
     ("M1 grafik yine çeker", GRA, "                    isLiveFollowing = true\n",
@@ -43,6 +44,12 @@ MUTANTLAR = [
     ("M13 davet kartsız", HSP, "                    .padding(normalizeWidth(12))\n                    .background(\n                        RoundedRectangle(cornerRadius: normalize(8))\n                            .foregroundStyle(Color.rdlGirdi)\n                    )\n                }\n                .buttonStyle(LFAPressStyle())\n                .padding(.horizontal, normalizeWidth(16))\n                .padding(.top, normalizeHeight(12))\n                .simultaneousGesture(",
      "                    .padding(.vertical, normalizeHeight(8))\n                }\n                .buttonStyle(LFAPressStyle())\n                .simultaneousGesture(", "P4"),
     ("M14 hesap satırı çapası yok", HSP, "disclaimerVM.presentDisclaimerAgain()", "disclaimerVM.presentDisclaimerYeniden()", "V1"),
+    ("M15 alt çizgi geri", MAG, "                        // X310 · G14 —",
+     "                        .overlay(alignment: .bottom) { if selectedTab == tab { Capsule().frame(height: 2) } }\n                        // X310 · G14 —", "P5"),
+    ("M16 hap yok", MAG, "                                    .fill(Color.brandCyan.opacity(0.25))", "                                    .fill(Color.clear)", "P5"),
+    ("M17 bloom sürücüsü geri", MAG, "    @State private var entryReveal: CGFloat = 0\n",
+     "    @State private var entryReveal: CGFloat = 0\n    @State private var tabBloom: CGFloat = 0\n", "P5"),
+    ("M18 sekme çubuğu adı değişir", MAG, "private var purchaseTabBar: some View", "private var magazaSekmeleri: some View", "V1"),
     ("M7 grafik tipi yok", GRA, "struct PriceLineChart: View {", "struct PriceLineChartEski: View {", "V1"),
 ]
 

@@ -15,6 +15,9 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 
   P4 HESAP SATIRLARI KARTLI (G24) — `AccountInfo`te İsim Rengi · Arkadaşını çağır · Yasal Uyarı · Çıkış yap satırlarının
      dördü de aynı kart kalıbında: iç pay `.padding(normalizeWidth(12))`, zemin `rdlGirdi`, dış pay
      `.padding(.horizontal, normalizeWidth(16))`; kartsız `.padding(.vertical, normalizeHeight(8))` satırı yok.
+  P5 MAĞAZA SEGMENTİ TEK İŞARET (G14) — `PurchaseScreen.purchaseTabBar` seçili segmenti yalnız hapla işaretler
+     (`Capsule()` + `brandCyan.opacity(0.25)`); alt çizgi bindirmesi (`.overlay(alignment: .bottom)`) ve onun
+     sürücüsü `tabBloom` yok. Emsal `DoctrineSegmentedControl` (Pro): yalnız hap.
   V1 ÖLÇÜLEMEDİ — dosya ya da çapa yoksa (yeşil sayılmaz, çıkış 2).
 
 Kök: `SK_X310_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -33,6 +36,7 @@ BOLUM = APP / "Components/Market/MarketChartSection.swift"
 PIYASA = APP / "View/Main/Market/Market.swift"
 SKOR = APP / "Components/Silkroad/ScoreHeading.swift"
 HESAP = APP / "View/Main/Profile/ProfileSubViews/AccountInfo.swift"
+MAGAZA = APP / "View/Main/Purchase/PurchaseScreen.swift"
 HESAP_SATIRLARI = [
     ("İsim Rengi", "namecolor.row.title"),
     ("Arkadaşını çağır", "ShareLink("),
@@ -73,7 +77,7 @@ def oku(p: Path, yasa: dict) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "P3": [], "P4": [], "V1": []}
+    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "P3": [], "P4": [], "P5": [], "V1": []}
 
     # P1 — tek çekici
     g = oku(GRAFIK, yasa)
@@ -147,6 +151,20 @@ def main() -> int:
                     if ".padding(.vertical, normalizeHeight(8))" in parca:
                         yasa["P4"].append(f"«{ad}» satırı kartsız dikey payla (`.padding(.vertical, normalizeHeight(8))`)")
 
+    # P5 — mağaza segmenti tek işaret
+    mg = oku(MAGAZA, yasa)
+    if mg:
+        tb = govde(mg, "private var purchaseTabBar: some View")
+        if tb is None:
+            yasa["V1"].append("`purchaseTabBar` bulunamadı")
+        else:
+            if "Capsule()" not in tb or "Color.brandCyan.opacity(0.25)" not in tb:
+                yasa["P5"].append("seçili segmentin hapı yok (`Capsule()` + `brandCyan.opacity(0.25)`)")
+            if ".overlay(alignment: .bottom)" in tb:
+                yasa["P5"].append("seçili segmentte alt çizgi bindirmesi var — hap + çizgi iki işaret")
+        if "tabBloom" in mg:
+            yasa["P5"].append("`tabBloom` sürücüsü duruyor — alt çizgi bloom'u geri gelmiş")
+
     print("X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ")
     for k in yasa:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -158,7 +176,7 @@ def main() -> int:
     if yasa["V1"]:
         print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
         return 2
-    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık, hesap satırları kartlı")
+    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık, hesap satırları kartlı, mağaza segmenti tek işaret")
     return 0
 
 

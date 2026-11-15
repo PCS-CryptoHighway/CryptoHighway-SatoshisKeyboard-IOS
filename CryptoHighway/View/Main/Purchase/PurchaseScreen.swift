@@ -128,8 +128,6 @@ struct PurchaseScreen: View {
     private var wornAccent: Color? { IdentitySet(rawValue: identityLineRaw)?.accent }
     /// Girişte tek-atış "senin mağazan" glow sürücüsü (PREMIUM sparkles). repeatForever YOK.
     @State private var entryReveal: CGFloat = 0
-    /// Seçili sekme tek-atış accent bloom sürücüsü (Main-Navigator "senin ışığı" deseni).
-    @State private var tabBloom: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -540,22 +538,9 @@ struct PurchaseScreen: View {
                                     .fill(Color.brandCyan.opacity(0.25))
                             }
                         }
-                        // Main-Navigator "senin" ışığı: seçili + kuşanılmış underline bloom.
-                        // Overlay → layout kaymaz; kuşanılmamışsa hiç çizilmez (nötr korunur).
-                        .overlay(alignment: .bottom) {
-                            // F2.1 (2026-08-12): `wornAccent != nil` şartı kalktı —
-                            // çizilen kapsül zaten `brandCyan`, doktrin rengi DEĞİL.
-                            if selectedTab == tab {
-                                Capsule()
-                                    .fill(Color.brandCyan)
-                                    .frame(width: normalizeWidth(20), height: normalizeHeight(2.5))
-                                    .scaleEffect(x: 1 + 0.35 * tabBloom, anchor: .center)
-                                    .opacity(0.85 + 0.15 * tabBloom)
-                                    .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3 + 7 * tabBloom))
-                                    .offset(y: normalizeHeight(2))
-                                    .allowsHitTesting(false)
-                            }
-                        }
+                        // X310 · G14 — seçili segmentin TEK işareti hap. Hapın altındaki alt çizgi
+                        // (bloom) kalktı: iki işaret üst üste biniyor, çizgi segment kenarına taşıyordu
+                        // (TF 2017 tur 2 · 45 · 85). Emsal `DoctrineSegmentedControl` (Pro): yalnız hap.
                 }
             }
         }
@@ -567,13 +552,8 @@ struct PurchaseScreen: View {
             AnalyticsManager.shared.track(
                 "store_tab_view", props: ["tab": newTab.rawValue.lowercased()]
             )
-            triggerTabBloom()
         }
         .onAppear {
-            // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
-            // (MLBB lobide main-hero'n parlar). Kuşanılmamışsa no-op.
-            triggerTabBloom()
-
             // 🔴 PARA KARARI EKRANDA (2026-08-17) — auto-present tören inmez.
             // Bulgu `karne/probe/store.png` ile ÖLÇÜLDÜ: set-tamamlama töreni
             // tam bu ekranın üstünde duruyordu, metinler üst üste binmişti.
@@ -589,14 +569,6 @@ struct PurchaseScreen: View {
         }
     }
 
-    /// Tek-atış bloom (sekme seçimi + giriş). repeatForever YOK; 1'e snap →
-    /// 0'a easeOut decay. F2.1 (2026-08-12): eski `guard wornAccent != nil`
-    /// kalktı — bloom `brandCyan` çiziyor, doktrin accent'i değil; kapı yalnız
-    /// ödememiş oyuncunun mağazasını sessizleştiriyordu.
-    private func triggerTabBloom() {
-        tabBloom = 1
-        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tabBloom = 0 }
-    }
 }
 
 // MARK: - Subscriptions Content
