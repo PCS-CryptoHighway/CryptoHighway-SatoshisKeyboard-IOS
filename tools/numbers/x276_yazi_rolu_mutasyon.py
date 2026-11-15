@@ -32,6 +32,9 @@ MUTANTLAR = [
      "Text(\"0\")\n                                .font(.system(size: normalize(9), weight: .bold))", "Y1"),
     ("M3 sıralama sayfası ölçekli Inter", LDB, "Text(AppLocale.t(\"signal.leaderboard.empty\"))\n                        .rdlYazi(.satirMetni)",
      "Text(AppLocale.t(\"signal.leaderboard.empty\"))\n                        .font(.interOlcekli(14, relativeTo: .body))", "Y1"),
+    ("M4b boş hâl bileşeni Inter", "CryptoHighway/Components/CryptoMarket/Positions/EmptyListView.swift",
+     "            Text(subtitle)\n                .rdlYazi(.satirMetni)",
+     "            Text(subtitle)\n                .font(.inter(normalize(13), weight: .regular))", "Y1"),
     ("M4 Signal'den açılan sayfa Inter", APP, "Text(AppLocale.t(\"Review Signal\"))\n                .rdlYazi(.kartBasligi)",
      "Text(AppLocale.t(\"Review Signal\"))\n                .font(.inter(normalize(24), weight: .bold))", "Y1"),
     # Y2

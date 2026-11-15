@@ -45,13 +45,14 @@ struct EmptyListView: View {
                         height: normalizeWidth(16)
                     )
 
+                // X276: boş hâl yazısı rolden (kardeş `SKYuzeyDurumu`); Signal «Henüz sinyal yok» bu bileşenden.
                 Text(title)
-                    .font(.inter(normalize(16), weight: .semibold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
             }
 
             Text(subtitle)
-                .font(.inter(normalize(13), weight: .regular))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
@@ -97,7 +98,7 @@ struct EmptyListView: View {
                         .rdlYazi(.satir)
                         .foregroundStyle(worn.accent.opacity(0.85))
                     Text(worn.doctrineLine)
-                        .font(.inter(normalize(11), weight: .regular))
+                        .rdlYazi(.mantra)
                         .italic()
                         .foregroundStyle(worn.accent.opacity(0.45))
                         .multilineTextAlignment(.center)

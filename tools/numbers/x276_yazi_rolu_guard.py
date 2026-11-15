@@ -7,7 +7,8 @@ temadan: Default/Highway mono). Fun Chat'in SEND'i alanla aynı kutuda düz Inte
 `SKAksiyonTusu` birincil tuş — aynı rol, iki görünüm (plan §0.3 rol kuralları: aynı rol = aynı görünüm).
 
   Y1 SIGNAL AİLESİ — Signal ekranı (`Signal.swift`), bileşenleri (`Components/Signal/*`) ve Signal'den açılan sayfa
-     (`ApplySignalSheet`, sıralama sayfası bileşenlerde): `.font(.inter(` / `.font(.interOlcekli(` YOK; `.font(.system(`
+     (`ApplySignalSheet`, sıralama sayfası bileşenlerde) ve «sinyal yok» kutusunun ortak boş hâl bileşeni
+     (`EmptyListView`, 30 çağrı yeri): `.font(.inter(` / `.font(.interOlcekli(` YOK; `.font(.system(`
      yalnız SF Symbol glifinde (`Image(systemName:` üç satır içinde) ya da açık `design: .monospaced` ile.
   Y2 SOHBET AİLESİ — dünya sohbeti parçaları (`WorldChatParcalari`, SK FUN CHAT paneli + tam ekran) ve DM ekranı:
      aynı kural.
@@ -40,6 +41,7 @@ UYG = KOK / "CryptoHighway"
 SIGNAL = UYG / "View" / "Main" / "Signal" / "Signal.swift"
 BILESEN = UYG / "Components" / "Signal"
 UYGULA = UYG / "NewComponents" / "Sheets" / "ApplySignalSheet.swift"
+BOS = UYG / "Components" / "CryptoMarket" / "Positions" / "EmptyListView.swift"
 DUNYA = UYG / "View" / "Main" / "Chat" / "WorldChatParcalari.swift"
 DM = UYG / "View" / "Main" / "Chat" / "DirectMessageView.swift"
 YASALAR = ("Y1", "Y2", "Y3", "Y4", "Y5", "V1")
@@ -99,7 +101,7 @@ def main() -> int:
     bilesenler = sorted(BILESEN.glob("*.swift")) if BILESEN.is_dir() else []
     if not bilesenler:
         yasa["V1"].append(f"{BILESEN.relative_to(KOK)} boş ya da yok")
-    metinler = {SIGNAL: sig, UYGULA: uyg}
+    metinler = {SIGNAL: sig, UYGULA: uyg, BOS: oku(BOS, yasa)}
     for p in bilesenler:
         metinler[p] = oku(p, yasa)
     for p, t in metinler.items():
