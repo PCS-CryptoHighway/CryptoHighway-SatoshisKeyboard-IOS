@@ -12,6 +12,14 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      `.overlay(alignment: .topTrailing)` 44'lük kutudan sonra takılmaz (sohbet tuşunun M0'da rozeti yok).
      Geometri (çıkarım): çubuk 48 · 44 kutu tepesi 2 · 24 kutu tepesi 12 · rozet tepesi 12 − 2 = 10 pt İÇERİDE
      (eski: 2 − 5 = −3, çubuğun 3 pt dışında).
+  C  ÇİPTEN İTİLEN EKRAN ÇİPİNİ TAŞIR (KARAR 161 g · B58) — `MainFlowRouter.Screen.skItilenCipi` tek tablo:
+     `skTrainDers` → LESSONS (M0 `'train-lessons': {chip: 'LESSONS'}`: ders kartı LESSONS ekranının parçası) ·
+     `skTrainYollar` → PATHS, ustalık çıpasıyla MASTERCLASS (`SKYol.trainUstalik` aynı ekranı çıpayla iter) ·
+     `skArenaDuelKoku` / `skArenaRoyaleKoku` → PVP (PVP sayfasının sekmesi iter, `SKArenaOrtak.sekmeTusu`;
+     M0 `'arena'` / `'royale'` `chip: 'PVP'`); başkası `nil` (çekmeceden itilen ekranın rayı çipsiz, X265). Her ad
+     rayın gerçek `SKCip.ad`ı ve o çip ekranın kendi yoluna gider. `SKItilenKabuk` → `SKItilenUstCam` →
+     `SKCamCubuk(etkinCip:)` zinciri çipi taşır (inset çubukta `nil` sabiti yok). Çipe basış değişmedi:
+     `SKRaySatiri.cipGit` içeride açılan çipte `cipSec` + `popToRoot` (M0 `rails.js` çip sayfayı yerinde açar).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -26,7 +34,18 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X289_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 USTBAR = UYG / "SK" / "Kabuk" / "SKUstBar.swift"
-YASALAR = ("Z", "V1")
+KABUK = UYG / "SK" / "Kabuk" / "SKKabuk.swift"
+DUNYA = UYG / "SK" / "Kabuk" / "SKDunya.swift"
+RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
+YASALAR = ("Z", "C", "V1")
+
+# Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
+CIP_TABLOSU = {
+    "LESSONS": "trainDersler",
+    "PATHS": "trainYollar",
+    "MASTERCLASS": "trainUstalik",
+    "PVP": "arenaDuel",
+}
 
 
 def yorumsuz(s: str) -> str:
@@ -124,9 +143,58 @@ def zil(yasa: dict) -> None:
                 yasa["Z"].append(f"SKUstBar.swift:{satir} köşe rozeti 44'lük dokunma kutusuna bağlı (aynı rol)")
 
 
+def cip(yasa: dict) -> None:
+    k, d, r = oku(KABUK, yasa), oku(DUNYA, yasa), oku(RAYS, yasa)
+    if not (k and d and r):
+        return
+    e = k.find("extension MainFlowRouter.Screen")
+    g = govde(k, "var skItilenCipi: String? {", e) if e >= 0 else None
+    if g is None:
+        yasa["V1"].append("`Screen.skItilenCipi` bulunamadı")
+        return
+    t = g[1]
+    if not re.search(r'case\s+\.skTrainDers:\s*return\s+"LESSONS"', t):
+        yasa["C"].append("ders oynatıcısı LESSONS çipini taşımıyor")
+    if not re.search(r'case\s+\.skTrainYollar\(let cipa\):\s*return\s+cipa\s*==\s*SKYollar\.ustalikCipasi\s*\?\s*"MASTERCLASS"\s*:\s*"PATHS"', t):
+        yasa["C"].append("yollar sayfası PATHS (ustalık çıpasıyla MASTERCLASS) çipini taşımıyor")
+    if not re.search(r'case\s+\.skArenaDuelKoku,\s*\.skArenaRoyaleKoku:\s*return\s+"PVP"', t):
+        yasa["C"].append("Arena düello / royale PVP çipini taşımıyor (PVP sayfasının sekmesi iter)")
+    if not re.search(r"default:\s*return\s+nil", t):
+        yasa["C"].append("tablonun varsayılanı nil değil (çekmeceden itilen ekran çip kazanır)")
+    adlar = set(re.findall(r'"([A-Z ]+)"', t))
+    if adlar - set(CIP_TABLOSU):
+        yasa["C"].append(f"tabloda ölçülmemiş çip: {sorted(adlar - set(CIP_TABLOSU))}")
+    if re.search(r"case\s+\.skDersListesi|case\s+\.skTrainIlerleme", t):
+        yasa["C"].append("tablo ölçülmemiş Train ekranına çip veriyor")
+    for ad, yol in CIP_TABLOSU.items():
+        if not re.search(r'\.init\(ad:\s*"%s",\s*hedef:\s*\.yol\(\.%s\)\)' % (re.escape(ad), yol), d):
+            yasa["C"].append(f"«{ad}» rayda `.yol(.{yol})` çipi değil — vurgu hiçbir çiple eşleşmez")
+    ik = govde(k, "struct SKItilenKabuk: ViewModifier")
+    if ik is None:
+        yasa["V1"].append("`SKItilenKabuk` bulunamadı")
+    else:
+        if not re.search(r"var\s+etkinCip:\s*String\?\s*=\s*nil", ik[1]):
+            yasa["C"].append("`SKItilenKabuk.etkinCip` (varsayılan nil) yok")
+        if "SKItilenUstCam(dunya: dunya, kayma: kayma, etkinCip: etkinCip)" not in ik[1]:
+            yasa["C"].append("inset çubuk itilen ekranın çipini almıyor")
+    uc = govde(k, "private struct SKItilenUstCam: View")
+    if uc is None:
+        yasa["V1"].append("`SKItilenUstCam` bulunamadı")
+    elif "SKCamCubuk(dunya: dunya, etkinCip: etkinCip)" not in uc[1] or "etkinCip: nil" in uc[1]:
+        yasa["C"].append("`SKItilenUstCam` rayı çipsiz sabitliyor (`etkinCip: nil`)")
+    if not re.search(r"\.modifier\(SKItilenKabuk\(dunya: dunya, cubukIcerikte: ekran\.skCubukIcerikte,\s*etkinCip: ekran\.skItilenCipi\)\)", k):
+        yasa["C"].append("`skRotaHedefleri` çipi tablodan geçirmiyor")
+    cg = govde(r, "private func cipGit(_ cip: SKCip) {")
+    if cg is None:
+        yasa["V1"].append("`SKRaySatiri.cipGit` bulunamadı")
+    elif not re.search(r"if SKRayKoku\.icindeAcilir\(yol\) \{\s*durum\.cipSec\(dunya, cip\.ad\)\s*SKRayKoku\.secildi\(yol, router: router\)\s*router\.popToRoot\(\)", cg[1]):
+        yasa["C"].append("çipe basış değişti (içeride açılan çip köke dönüp seçilmeli)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
+    cip(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -139,7 +207,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde)")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz")
     return 0
 
 

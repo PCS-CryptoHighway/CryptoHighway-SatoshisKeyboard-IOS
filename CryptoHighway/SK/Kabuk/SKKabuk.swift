@@ -179,13 +179,22 @@ struct SKItilenKabuk: ViewModifier {
     /// olur ve çubuk gidince saat şeridinin altına yapışır; kabuk yalnız saat
     /// şeridini bindirir. Hangi ekran: `MainFlowRouter.Screen.skCubukIcerikte`.
     var cubukIcerikte = false
+    /// KARAR 161 (g) · X289 (B58): ÇİPTEN itilen ekran çipini taşır — ders
+    /// oynatıcısında LESSONS, yollar sayfasında PATHS seçili (M0
+    /// `ch-sk-m0.html:1852` `'train-lessons': {chip: 'LESSONS'}`: ders kartı
+    /// LESSONS ekranının parçası; `M0/build/parts/chrome.js:22` `railHtml`
+    /// ekranın `chip`ini vurgular). Tek tablo: `Screen.skItilenCipi`.
+    /// Çekmeceden itilen ekranın rayı çipsiz kalır (`nil`, X265 kuralı).
+    /// Çipe basış değişmedi (`SKRaySatiri.cipGit`: köke döner, çipi açar).
+    var etkinCip: String? = nil
     @StateObject private var kayma = SKUstKayma()
 
     func body(content: Content) -> some View {
         content
             .environment(\.skCubukIcerikte, cubukIcerikte)
-            // Kökün seçili çipi yığına sızmasın: itilen ekranın rayı çipsiz.
-            .environment(\.skEtkinCip, nil)
+            // Kökün seçili çipi yığına sızmasın: itilen ekranın çipi KENDİ
+            // tablosundan (KARAR 161 g · X289), çekmeceden itilende `nil`.
+            .environment(\.skEtkinCip, etkinCip)
             // EKRAN ZEMİNİ (X95): itilen ekranın arkası boştur; zeminsiz bir
             // CH ekranı (Day Ledger, Proving, Sefer…) pencerenin siyahını
             // gösteriyordu ve tema değişince tek o kalıyordu. Kendi zeminini
@@ -201,7 +210,7 @@ struct SKItilenKabuk: ViewModifier {
                 if cubukIcerikte { SKSaatSeridi() }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
-                if !cubukIcerikte { SKItilenUstCam(dunya: dunya, kayma: kayma) }
+                if !cubukIcerikte { SKItilenUstCam(dunya: dunya, kayma: kayma, etkinCip: etkinCip) }
             }
             // X258: itilen ekran da kapsülün payını kendi içeriğinde alır.
             .modifier(SKAltPay())
@@ -362,13 +371,15 @@ private struct SKUstCam: View {
 }
 
 /// İtilen ekranın camı: aynı çubuk + ray, kayma bu ekranın kanalından
-/// (`SKItilenKabuk`), ray çipsiz (çekmeceden açılan ekranın çipi yok).
+/// (`SKItilenKabuk`). Ray çipi ekranın tablosundan (KARAR 161 g ·
+/// `Screen.skItilenCipi`); çekmeceden açılan ekranın çipi yok (`nil`).
 private struct SKItilenUstCam: View {
     let dunya: SKDunya
     let kayma: SKUstKayma
+    let etkinCip: String?
 
     var body: some View {
-        SKCamCubuk(dunya: dunya, etkinCip: nil)
+        SKCamCubuk(dunya: dunya, etkinCip: etkinCip)
             .modifier(SKUstKaymaEfekti(kayma: kayma))
             .overlay(alignment: .top) { SKSaatSeridi() }
     }
@@ -484,7 +495,8 @@ extension EnvironmentValues {
         set { self[SKItilenEkranKey.self] = newValue }
     }
     /// X265 · içerikte çizilen çubuğun SEÇİLİ ÇİPİ: dünya kökünde rayın seçili çipi
-    /// (`SKKabuk.etkinCip`), itilen ekranda `nil` (çekmeceden açılanın çipi yok).
+    /// (`SKKabuk.etkinCip`), itilen ekranda ekranın çipi (`Screen.skItilenCipi`,
+    /// KARAR 161 g) — çekmeceden açılanınki `nil`.
     var skEtkinCip: String? {
         get { self[SKEtkinCipKey.self] }
         set { self[SKEtkinCipKey.self] = newValue }
@@ -513,7 +525,8 @@ extension View {
             router.destinationView(for: ekran)
                 // İtilen ekran SK chrome'unu giyer: A8 bayrağı + cam üst
                 // çubuk + ray (M1-E · E-2). Kapsül yığının inset'i, burada değil.
-                .modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte))
+                .modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte,
+                                        etkinCip: ekran.skItilenCipi))
         }
     }
 }
@@ -529,6 +542,24 @@ extension MainFlowRouter.Screen {
         case .streakHub, .lfaCoreSettings, .lfaLaser, .tutorials: return true
         case .leaderBoard(let context): return context == .lfa
         default: return false
+        }
+    }
+
+    /// KARAR 161 (g) · X289 (B58): ÇİPTEN itilen ekranın ray çipi — tek tablo.
+    /// Ders oynatıcısı LESSONS çipinin kartından itilir (M0: ders kartı LESSONS
+    /// ekranının parçası, `'train-lessons': {chip: 'LESSONS'}`); yollar sayfası
+    /// PATHS, ustalık çıpasıyla MASTERCLASS (`SKYol.trainUstalik`, aynı ekran);
+    /// Arena DÜELLO / ROYALE PVP çipinin sayfasındaki sekmeden itilir (M0
+    /// `'arena'`, `'royale'`: `chip: 'PVP'`). Adlar rayın `SKCip.ad`ı; ray o
+    /// pilde bu çipi taşımıyorsa vurgu yoktur. Başkası `nil`: çekmeceden
+    /// itilen ekranın rayı çipsiz (X265). Nöbet: `x289_kabuk_guard` C ·
+    /// `x265_yapiskan_cubuk_guard` C6.
+    var skItilenCipi: String? {
+        switch self {
+        case .skTrainDers: return "LESSONS"
+        case .skTrainYollar(let cipa): return cipa == SKYollar.ustalikCipasi ? "MASTERCLASS" : "PATHS"
+        case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"
+        default: return nil
         }
     }
 }

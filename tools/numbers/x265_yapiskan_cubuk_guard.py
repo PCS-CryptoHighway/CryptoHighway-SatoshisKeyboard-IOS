@@ -22,7 +22,9 @@ genelleşir — çubuk kaydırma kabının ilk çocuğu, kart sabitlenen bölüm
      EQUIPMENT / LFA LASER; `X258-kare/x265-sonra/*-orta`: çubuk inset kalınca kart çubuğun eski yerine yapışıyor,
      içerik kartın üstünden akıyordu). `SKRayKoku.cubukIcerikte` çip → yol → `ekranlar[yol]?.skCubukIcerikte`
      (tek tablo); `SKKokKabuk` kökün `cubukIcerikte`sine `|| SKRayKoku.cubukIcerikte(…)` ekler; `SKKabuk` seçili
-     çipi ortama yazar (`skEtkinCip`), `SKItilenKabuk` `nil` yazar (kökün çipi yığına sızmaz).
+     çipi ortama yazar (`skEtkinCip`). KARAR 161 g · X289: `SKItilenKabuk` kökün çipini DEĞİL kendi `etkinCip`ini
+     yazar (varsayılan `nil` = çekmeceden itilen, çipsiz ray); `skRotaHedefleri` onu tek tablodan geçirir
+     (`Screen.skItilenCipi`: ders → LESSONS, yollar → PATHS; ayrıntı `x289_kabuk_guard` C).
   C7 SEÇİLİ ÇİP GÖRÜNÜR — içerikteki çubuk sayfayla yeni doğar; ray ilk görünüşte seçili çipe en az kaydırır
      (`ScrollViewReader` · çip `.id(cip.id)` · `onAppear` `scrollTo(etkinCip, anchor: nil)`), yoksa ray başa döner
      ve seçili çip ekran dışında kalır (`x265-sonra/tr-train-tutorials-ust`).
@@ -137,7 +139,7 @@ def main() -> int:
                 yasa["C2"].append("içerikte modda saat şeridi bindirilmiyor")
             if not re.search(r"\.safeAreaInset\(edge: \.top, spacing: 0\)\s*\{\s*if !cubukIcerikte \{ SKItilenUstCam\(", t):
                 yasa["C2"].append("çubuk inset'i `if !cubukIcerikte` dalında değil (içerikte modda iki çubuk / Blok 381)")
-        if ".modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte))" not in kabuk:
+        if not re.search(r"\.modifier\(SKItilenKabuk\(dunya: dunya, cubukIcerikte: ekran\.skCubukIcerikte\b", kabuk):
             yasa["C2"].append("`skRotaHedefleri` tabloyu itilen kabuğa geçirmiyor")
 
     # C3 — sayfalar
@@ -203,9 +205,13 @@ def main() -> int:
         g = govde(kabuk, "struct SKKabuk: ViewModifier")
         if g is None or ".environment(\\.skEtkinCip, etkinCip)" not in g[1]:
             yasa["C6"].append("kök kabuk seçili çipi ortama yazmıyor (`skEtkinCip`)")
+        # KARAR 161 g · X289: itilen kabuk kökün çipini değil KENDİ çipini yazar; varsayılan nil (çekmece).
         g = govde(kabuk, "struct SKItilenKabuk: ViewModifier")
-        if g is None or ".environment(\\.skEtkinCip, nil)" not in g[1]:
-            yasa["C6"].append("itilen kabuk kökün çipini sıfırlamıyor (`skEtkinCip` nil)")
+        if g is None or ".environment(\\.skEtkinCip, etkinCip)" not in g[1] \
+                or not re.search(r"var\s+etkinCip:\s*String\?\s*=\s*nil", g[1]):
+            yasa["C6"].append("itilen kabuk kendi çipini (`etkinCip`, varsayılan nil) ortama yazmıyor — kökün çipi sızar")
+        if not re.search(r"\.modifier\(SKItilenKabuk\([^)]*etkinCip:\s*ekran\.skItilenCipi\)\)", kabuk):
+            yasa["C6"].append("`skRotaHedefleri` itilen ekranın çipini tablodan (`skItilenCipi`) geçirmiyor")
 
     # C7 — seçili çip görünür doğar
     rays = oku(RAYS, yasa)

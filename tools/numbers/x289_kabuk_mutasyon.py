@@ -17,6 +17,9 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x289_kabuk_guard.py"
 UST = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
+KAB = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
+DUN = "CryptoHighway/SK/Kabuk/SKDunya.swift"
+RAYS = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 
 MUTANTLAR = [
     # Z — zil rozeti
@@ -37,7 +40,27 @@ MUTANTLAR = [
      "                .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1\n                .overlay(alignment: .topTrailing) { Circle().frame(width: 4, height: 4) }\n", "Z"),
     ("M7 okunmamış yokken rozet", UST, "if depo.ozet.okunmamis > 0 {", "if depo.ozet.okunmamis >= 0 {", "Z"),
     ("M8 rozet zile takılmaz", UST, "                .overlay(alignment: .topTrailing) { zilRozeti }\n", "", "Z"),
+    # C — çipten itilen ekran çipini taşır (KARAR 161 g)
+    ("M10 ders çipsiz (bugünkü hâl)", KAB, '        case .skTrainDers: return "LESSONS"\n', "", "C"),
+    ("M11 yollar hep PATHS (ustalık çıpası unutulur)", KAB,
+     'return cipa == SKYollar.ustalikCipasi ? "MASTERCLASS" : "PATHS"', 'return "PATHS"', "C"),
+    ("M12 Arena çipsiz", KAB, '        case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"\n', "", "C"),
+    ("M13 çekmeceden itilen de çip alır", KAB, "        default: return nil\n", '        default: return "TRAIN"\n', "C"),
+    ("M14 ders listesine (çekmece) çip", KAB, '        case .skTrainDers: return "LESSONS"\n',
+     '        case .skTrainDers: return "LESSONS"\n        case .skDersListesi: return "LESSONS"\n', "C"),
+    ("M15 inset çubuk çipsiz sabit", KAB, "        SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            .modifier(SKUstKaymaEfekti(kayma: kayma))",
+     "        SKCamCubuk(dunya: dunya, etkinCip: nil)\n            .modifier(SKUstKaymaEfekti(kayma: kayma))", "C"),
+    ("M16 kabuk çipi inset'e geçirmez", KAB, "SKItilenUstCam(dunya: dunya, kayma: kayma, etkinCip: etkinCip)",
+     "SKItilenUstCam(dunya: dunya, kayma: kayma, etkinCip: nil)", "C"),
+    ("M17 rota çipi geçirmez", KAB, ",\n                                        etkinCip: ekran.skItilenCipi))", "))", "C"),
+    ("M18 rayda çip adı değişir", DUN, '.init(ad: "PATHS",       hedef: .yol(.trainYollar)),',
+     '.init(ad: "YOLLAR",      hedef: .yol(.trainYollar)),', "C"),
+    ("M19 çipe basış köke dönmez", RAYS, "                SKRayKoku.secildi(yol, router: router)\n                router.popToRoot()\n",
+     "                SKRayKoku.secildi(yol, router: router)\n", "C"),
+    ("M20 varsayılan çip kökün çipi", KAB, "    var etkinCip: String? = nil\n    @StateObject private var kayma = SKUstKayma()",
+     "    var etkinCip: String? = \"TRAIN\"\n    @StateObject private var kayma = SKUstKayma()", "C"),
     # V1
+    ("M21 çip tablosu yok", KAB, "var skItilenCipi: String? {", "var skItilenCipiEski: String? {", "V1"),
     ("M9 rozet görünümü yok", UST, "private var zilRozeti: some View {", "private var zilSayaci: some View {", "V1"),
 ]
 
