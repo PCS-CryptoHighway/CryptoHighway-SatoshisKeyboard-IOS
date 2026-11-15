@@ -170,18 +170,30 @@ final class X252RozetKare: XCTestCase {
         app.terminate()
     }
 
-    func testP04() {
+    func testP04() { spotDersi("p04", tr ? "Bölge çiz" : "Draw zones") }
+    func testP01() { spotDersi("p01", tr ? "Çıkışlarını seç" : "Pick your exits") }
+
+    /// Ekranı spot akışı besleyen ders: rozet «CANLI» kalır; grafik (spot tik) + dersin çizgileri / bölgeleri (X255-b).
+    private func spotDersi(_ ad: String, _ baslik: String) {
         let app = baslat()
-        guard dersAc(app, tr ? "Bölge çiz" : "Draw zones") else { kaydet("p04-olculemedi"); iz("ölçülemedi: P04 açılmadı"); return }
+        guard dersAc(app, baslik) else { kaydet("\(ad)-olculemedi"); iz("ölçülemedi: \(ad) açılmadı"); return }
+        // Sefer ilk dokunuşta açılmadıysa (başlangıç ekranı duruyorsa) bir kez daha.
+        let bas = dugme(app, ["START", "BAŞLAT"])
+        if bas.exists && bas.isHittable { iz("\(ad) START yeniden"); bas.tap(); sleep(8) }
         basa(app)
-        kaydet("p04-acilis")
-        oku(app, "p04-acilis")
+        kaydet("\(ad)-acilis")
+        oku(app, "\(ad)-acilis")
         sleep(10)
-        kaydet("p04-10sn")
-        oku(app, "p04-10sn")
-        kaydir(app, adim: 0.45)
+        oku(app, "\(ad)-10sn")
+        let g = app.webViews.firstMatch
+        var n = 0
+        while !(g.exists && g.frame.minY > 0 && g.frame.minY < app.windows.firstMatch.frame.height * 0.4) && n < 12 {
+            kaydir(app, adim: 0.2); usleep(700_000); n += 1
+        }
+        iz("\(ad) grafik: " + (g.exists ? "y\(Int(g.frame.minY)) h\(Int(g.frame.height))" : "ölçülemedi (web görünümü yok)"))
         sleep(2)
-        kaydet("p04-grafik")
+        kaydet("\(ad)-grafik")
+        oku(app, "\(ad)-grafik", sinir: 2000)
         app.terminate()
     }
 
