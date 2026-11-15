@@ -135,6 +135,10 @@ struct ScoreHeading: View, Equatable {
         // liste (Profil) bu kenarda kırpılır ve satırlar efsanenin tam altından geçip üst üste biniyordu.
         // Alt pay kırpma çizgisini efsanenin altına indirir; satır kendi şeridinde temiz okunur.
         .padding(.bottom, normalizeHeight(8))
+        // X310 · G23 — üst kenar da kendi payını alır: «● 1» hapı ve GOLD / $ kutusu `Header`ın
+        // çizgisine yapışıktı (kutunun üst kenarı çizginin hemen altında; TF 2017 tur 2 · 68 · 77).
+        // Alt payla aynı ölçü; bileşen tek, dört ekran (Profil · Piyasa · HighwayStores · MineRift) birlikte.
+        .padding(.top, normalizeHeight(8))
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }

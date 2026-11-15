@@ -18,6 +18,7 @@ NOBET = KOK / "tools/numbers/x310_piyasa_profil_guard.py"
 GRA = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
 BOL = "CryptoHighway/Components/Market/MarketChartSection.swift"
 PIY = "CryptoHighway/View/Main/Market/Market.swift"
+SKR = "CryptoHighway/Components/Silkroad/ScoreHeading.swift"
 
 MUTANTLAR = [
     ("M1 grafik yine çeker", GRA, "                    isLiveFollowing = true\n",
@@ -31,6 +32,9 @@ MUTANTLAR = [
      "                Section(header: stickyHeader) {\n                    listContent\n                    Spacer()\n                }\n",
      "                TradingDisclaimerFooter()\n                Section(header: stickyHeader) {\n                    listContent\n                    Spacer()\n                }\n", "P2"),
     ("M6 beyan yok", PIY, "                TradingDisclaimerFooter()\n                    .padding(.top, normalizeHeight(8))\n", "                EmptyView()\n                    .padding(.top, normalizeHeight(8))\n", "P2"),
+    ("M8 skor başlığı üst paysız", SKR, "        .padding(.top, normalizeHeight(8))\n", "", "P3"),
+    ("M9 skor başlığı alt paysız", SKR, "        .padding(.bottom, normalizeHeight(8))\n", "", "P3"),
+    ("M10 üst pay 2", SKR, "        .padding(.top, normalizeHeight(8))\n", "        .padding(.top, normalizeHeight(2))\n", "P3"),
     ("M7 grafik tipi yok", GRA, "struct PriceLineChart: View {", "struct PriceLineChartEski: View {", "V1"),
 ]
 

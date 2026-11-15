@@ -10,6 +10,8 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 
   P2 BEYAN SAYFA SONUNDA (G25) — `Market.swift`te `safeAreaInset` yok; `TradingDisclaimerFooter()` `mainScrollView`
      içinde, `Section(header: stickyHeader)`ten SONRA (Reader 2026-09-15 kararı; öteki işlem yüzeyleriyle aynı rol).
      Zeminsiz alt bant kayan sekmeler ve Kapat düğmeleriyle üst üste biniyordu.
+  P3 SKOR BAŞLIĞI PAYI (G23) — `ScoreHeading` dış yığını üstte de altta da `normalizeHeight(8)` pay alır; «● 1» hapı
+     ve GOLD / $ kutusu `Header` çizgisine yapışık değil. Bileşen tek: Profil · Piyasa · HighwayStores · MineRift.
   V1 ÖLÇÜLEMEDİ — dosya ya da çapa yoksa (yeşil sayılmaz, çıkış 2).
 
 Kök: `SK_X310_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -26,6 +28,7 @@ APP = KOK / "CryptoHighway"
 GRAFIK = APP / "Components/CryptoMarket/CandleStickGraph.swift"
 BOLUM = APP / "Components/Market/MarketChartSection.swift"
 PIYASA = APP / "View/Main/Market/Market.swift"
+SKOR = APP / "Components/Silkroad/ScoreHeading.swift"
 
 
 def yorumsuz(s: str) -> str:
@@ -60,7 +63,7 @@ def oku(p: Path, yasa: dict) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "V1": []}
+    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "P3": [], "V1": []}
 
     # P1 — tek çekici
     g = oku(GRAFIK, yasa)
@@ -100,6 +103,17 @@ def main() -> int:
         if m.count("TradingDisclaimerFooter()") != 1:
             yasa["P2"].append(f"`TradingDisclaimerFooter()` {m.count('TradingDisclaimerFooter()')} kez (tek beyan)")
 
+    # P3 — skor başlığı payı
+    sh = oku(SKOR, yasa)
+    if sh:
+        g3 = govde(sh, "var body: some View")
+        if g3 is None:
+            yasa["V1"].append("`ScoreHeading.body` bulunamadı")
+        else:
+            for kenar in ("top", "bottom"):
+                if f".padding(.{kenar}, normalizeHeight(8))" not in g3:
+                    yasa["P3"].append(f"`ScoreHeading` dış yığınında `.padding(.{kenar}, normalizeHeight(8))` yok — kutular çizgiye yapışır")
+
     print("X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ")
     for k in yasa:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -111,7 +125,7 @@ def main() -> int:
     if yasa["V1"]:
         print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
         return 2
-    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda")
+    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık")
     return 0
 
 
