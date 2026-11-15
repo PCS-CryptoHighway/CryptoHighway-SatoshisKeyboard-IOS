@@ -25,6 +25,10 @@ VITRIN = "CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swi
 KARAVAN = "CryptoHighway/NewComponents/Terminal/CaravanSection.swift"
 TOPUP = "CryptoHighway/ViewModel/CaravanTopupsViewModel.swift"
 ZERO = "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
+PNL = "CryptoHighway/View/Main/Activity/PnlAnalysisView.swift"
+ENL = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+P06 = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
+P14 = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYaymaP14.swift"
 
 MUTANTLAR = [
     ("M1 G27 SL ücreti yine etikette (iki satıra bölünmüş)", TPSL,
@@ -47,6 +51,12 @@ MUTANTLAR = [
     ("M12 G21 karavan teklif tutarı ayraçsız", KARAVAN, 'formattedQuantity(best.amount, dil: AppLocale.paraDili)', '"\\(best.amount)"', "N"),
     ("M13 G21 yükleme alt satırı ayraçsız", TOPUP, '"+" + formattedQuantity(item.amount, dil: AppLocale.paraDili) + " Gold"', '"+\\(item.amount) Gold"', "N"),
     ("M14 G21 HEDEF ayraçsız", ZERO, "let n = formattedQuantity(target, dil: AppLocale.paraDili)", "let n = target", "N"),
+    ("M15 G31 fiyat yokken 0 GOLD", PNL, "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight", "if false { return ZeroLaw.unknownTight", "G"),
+    ("M16 G31 süzgeçsiz gold", PNL, "description: Self.goldKarsiligi(analysis.data.balance)", 'description: "\\(analysis.data.balance.goldValue) GOLD"', "G"),
+    ("M17 G29 EN SICIL geri", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "SICIL";', "E"),
+    ("M18 G29 EN satır Türkçe harfli", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "PROOF SHELF";\n"sk.cekmece.x313" = "KAZANIM SİCİLİ";', "E"),
+    ("M19 P14 P06 bağlanırken OFFLINE", P06, 'if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }\n', "", "B"),
+    ("M20 P14 bağlanırken OFFLINE", P14, 'if durum == .baglaniyor && !onizlemeHatali { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }\n', "", "B"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),
 ]
 
@@ -62,7 +72,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="sk-x313-mut-") as d:
         kopya = Path(d)
         shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway",
-                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.ttf", "*.otf", "*.mp3", "*.wav", "*.m4a", "*.mp4"))
+                        ignore=shutil.ignore_patterns("*.xcassets", "*.png", "*.json", "*.ttf", "*.otf", "*.mp3", "*.wav", "*.m4a", "*.mp4"))  # .strings kopyada kalır (H · E)
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:

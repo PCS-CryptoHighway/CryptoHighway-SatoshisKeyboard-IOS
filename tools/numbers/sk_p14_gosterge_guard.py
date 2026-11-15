@@ -105,6 +105,11 @@ DAGITIM = ("        // P14-PLAN §3 ders 9 (KARAR 149): kip YALNIZ sabitlerden �
            "        if let p14 = SKP14Kurulumu(baglam.ders.sabitler) {\n"
            "            SKKalipZamanaYaymaP14(baglam: baglam, kurulum: p14)\n"
            "        } else if let k = SKYaymaKurulumu(baglam.ders.sabitler) {\n")
+# X313 P14 (TF 2017 gezdirme 2 · X302 emsali): P06 kilit sebebinin BAĞLANIYOR satırı — taban özetinden önce
+# çıkarılan TEK ek (DAGITIM gibi); geri kalan P06 dalı yine 4c15a766 ile bayt bayt aynı.
+X313_EK = ("        // X313 P14 (X302 emsali, plan § 0.3): besleme bağlanma süresi içindeyse (`SKTerminalTazelik.baglanmaMs`,\n"
+           "        // süre dolunca okuyucu `.cevrimdisi` verir) BAĞLANIYOR — OFFLINE yalnız bağlantı gerçekten yokken.\n"
+           "        if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t(\"sk.rozet.baglaniyor\", value: \"CONNECTING\") }\n")
 # `git show ca16dc15:CryptoHighway/SK/Train/SKP06Parcalari.swift | shasum -a 256`
 P06PAR_TABAN_OZET = "fc1ab71827648c0af1e480c6f26880c7c845ebfead26d3f1320abfbb7ebf689d"
 BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,\n"
@@ -231,7 +236,7 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
     if yay.count(DAGITIM) != 1:
         yasa["G3"].append("gövde P14 kipini önce sormuyor ya da P14 kendi görünümüne gitmiyor")
         return
-    taban = yay.replace(DAGITIM, DAGITIMSIZ, 1)
+    taban = yay.replace(DAGITIM, DAGITIMSIZ, 1).replace(X313_EK, "", 1)
     if hashlib.sha256(taban.encode("utf-8")).hexdigest() != P06_TABAN_OZET:
         yasa["G3"].append("dağıtım satırları dışında SKKalipZamanaYayma.swift değişmiş — P06 dalı bayt bayt aynı değil")
 

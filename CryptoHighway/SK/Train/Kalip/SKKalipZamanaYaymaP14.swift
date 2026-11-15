@@ -240,6 +240,8 @@ struct SKP14KurulumYuzeyi: View {
     private func kilitSebebi(_ durum: SKBeslemeDurumu, o: SKTrainP14OnizlemeDTO?) -> String? {
         // I-P14b: pilot :548-549 P14 sözleri (S-P14-2d) — P06'nın «Both plans are running.» / «START waits.» değil.
         if suruyor { return AppLocale.t("sk.train.p14.kur.aktif", value: "A campaign is live. See the next screen.") }
+        // X313 P14 (X302 emsali): besleme bağlanma süresi içindeyse BAĞLANIYOR; süre dolunca okuyucu `.cevrimdisi` → OFFLINE.
+        if durum == .baglaniyor && !onizlemeHatali { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }
         if durum != .canli || onizlemeHatali || (o.map { ($0.canli[plan.sembol] ?? nil) == nil } ?? false) {
             return AppLocale.t("sk.train.p14.kur.cevrimdisi", value: "OFFLINE: no live price, START is locked.")
         }

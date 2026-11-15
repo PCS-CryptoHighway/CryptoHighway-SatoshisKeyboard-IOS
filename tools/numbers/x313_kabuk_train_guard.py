@@ -25,6 +25,12 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
       String yolunda (`"\\(n)"` — `Text(String)` gruplamaz) ayraçsız basılmaz; `formattedQuantity(_, dil:)`
       (TR «19.278», EN «19,278»). Taranan kalıplar: «n/hedef» ilerleme · «nx» adet · «+n Gold» ·
       `ZeroLaw.toTarget`. LocalizedStringKey yolu (`Text("\\(n)x")`) cihaz yereliyle gruplar, bu yasanın dışı.
+  G · PNL gold karşılığı (G31, kare 90): `goldValue` bakiyenin GOLD karşılığıdır (Server `balanceValue / goldPrice`);
+      fiyat yokken sunucu 0 gönderir. Bakiye sıfır değilken 0 ölçüm değildir → «—» (`ZeroLaw.unknownTight`).
+  E · EN çekmece / ray adı (G29, kare en-09): EN tablosunda `sk.cekmece.*` · `sk.bolum.*` · `sk.cip.*` değeri Türkçe
+      kalmaz (TR harfi yok, TR değerinin ASCII katlaması değil); `sk.cekmece.sicil` sayfanın EN başlığıdır (`sicil.title`).
+  B · Bağlanırken OFFLINE yok (P14, X302 emsali): P06 (`SKKalipZamanaYayma`) ve P14 (`SKKalipZamanaYaymaP14`) kilit
+      sebebi besleme `.baglaniyor` iken (bağlanma süresi içinde) `sk.rozet.baglaniyor`, OFFLINE satırından ÖNCE.
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
 
 `SK_X313_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -152,11 +158,48 @@ def main() -> int:
     yasa("N", 'AppLocale.t("caravan.static.goldBest.line", formattedQuantity(best.amount, dil: AppLocale.paraDili))' in oku("NewComponents/Terminal/CaravanSection.swift"),
          "Karavan teklif kartı «25000 GOLD» ayraçsız")
 
+    # ── G · PNL gold karşılığı (G31) ──────────────────────────────────────
+    pnl = oku("View/Main/Activity/PnlAnalysisView.swift")
+    yasa("V", "PnlInfoCard(" in pnl, "PnlAnalysisView okunamadı")
+    yasa("G", "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight" in pnl and "Self.goldKarsiligi(analysis.data.balance)" in pnl,
+         "PNL bakiyesinin gold karşılığı fiyat yokken «0 GOLD» uyduruyor")
+    yasa("G", "balance.goldValue" not in pnl, "gold karşılığı süzgeçsiz basılıyor (`balance.goldValue`)")
+
+    # ── E · EN çekmece / ray adı (G29) ────────────────────────────────────
+    def tablo(dil: str) -> dict[str, str]:
+        r: dict[str, str] = {}
+        for p in sorted((CH / f"Localization/{dil}.lproj").glob("*.strings")):
+            for m in re.finditer(r'^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)";', p.read_text(encoding="utf-8"), re.M):
+                r[m.group(1)] = m.group(2)
+        return r
+    en = tablo("en")
+    katla = str.maketrans("İıŞşĞğÜüÖöÇç", "IiSsGgUuOoCc")
+    adlar = [k for k in en if k.startswith(("sk.cekmece.", "sk.bolum.", "sk.cip."))]
+    yasa("V", len(adlar) >= 80, f"EN çekmece/ray anahtarı {len(adlar)} < 80")
+    turkce = [f"{k}={en[k]}" for k in adlar
+              if re.search(r"[İıŞşĞğÜüÖöÇç]", en[k]) or (tr.get(k, en[k]) != en[k] and en[k].upper() == tr.get(k, "").translate(katla).upper())]
+    yasa("E", not turkce, "EN çekmece/ray adı Türkçe kalmış: " + ", ".join(turkce))
+    yasa("E", en.get("sk.cekmece.sicil") == en.get("sicil.title") == "PROOF SHELF", "EN çekmece SICIL satırı sayfanın EN başlığı değil")
+
+    # ── B · Bağlanırken OFFLINE yok (P14) ─────────────────────────────────
+    for rel, bag, off in (("SK/Train/Kalip/SKKalipZamanaYayma.swift",
+                           'if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.rozet.baglaniyor"',
+                           '"sk.train.yayma.cevrimdisi"'),
+                          ("SK/Train/Kalip/SKKalipZamanaYaymaP14.swift",
+                           'if durum == .baglaniyor && !onizlemeHatali { return AppLocale.t("sk.rozet.baglaniyor"',
+                           '"sk.train.p14.kur.cevrimdisi"')):
+        k = oku(rel)
+        f = k[k.find("private func kilitSebebi("):]
+        f = f[:f.find("\n    }\n")]
+        yasa("V", bool(f), f"{rel}: kilitSebebi bulunamadı")
+        i, j = f.find(bag), f.find(off)
+        yasa("B", i >= 0 and j >= 0 and i < j, f"{rel}: bağlanırken kilit sebebi OFFLINE diyor (X302 kuralı)")
+
     if hata:
         print("\n".join(hata))
         print(f"🔴 x313_kabuk_train: {len(hata)} ihlal")
         return 1
-    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım · K koşul {koşulYeri} yer · N ayraç {n_tarandi} satır")
+    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım · K koşul {koşulYeri} yer · N ayraç {n_tarandi} satır · G PNL gold · E {len(adlar)} EN ad · B bağlanıyor ×2")
     return 0
 
 
