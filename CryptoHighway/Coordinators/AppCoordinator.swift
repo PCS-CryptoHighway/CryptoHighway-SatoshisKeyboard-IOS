@@ -535,6 +535,18 @@ final class AppCoordinator: Coordinator {
     /// oynamaz. `celebrationsOn` kapalıysa tören yok (eski davranış).
     private var uyanisPenceresi: UIWindow?
 
+    /// X279 · DEBUG kare kapısı `-sk_yol itemTerminal` açılışı Item Terminal'e götürür (`SKKokKabuk.yolArgumaniyla`);
+    /// 11-10 ölçümünün (`XIT-OLCUM-550.md`) yolu budur. RELEASE'te argüman okunmaz: her zaman `false`.
+    private static var yolArgumaniItemTerminal: Bool {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let ix = a.firstIndex(of: "-sk_yol"), ix + 1 < a.count {
+            return SKYol(rawValue: a[ix + 1]) == .itemTerminal
+        }
+        #endif
+        return false
+    }
+
     private func uyanisiKapidaBaslat() {
         guard uyanisPenceresi == nil, !AwakeningGate.hasAwakenedThisLaunch,
               EffectsSettings.celebrationsOn, let sahne = window?.windowScene else { return }
@@ -728,6 +740,8 @@ final class AppCoordinator: Coordinator {
         let currentLangCode = LanguageManager.shared.currentLanguage
 
         let router = MainFlowRouter()
+        // X279 · açılışın hedefi Item Terminal mi — `classicTerminalIstegi` aşağıda sıfırlanmadan ÖNCE yakalanır.
+        let hedefItemTerminal = classicTerminalIstegi || Self.yolArgumaniItemTerminal
         if classicTerminalIstegi {
             classicTerminalIstegi = false
             router.navigateToTerminal(.signal)
@@ -795,7 +809,13 @@ final class AppCoordinator: Coordinator {
         // Item Terminal perdesi (orkestra kararı 2026-11-10): uyanış töreni kapı açılınca başlar,
         // kabuk perdenin ALTINDA kurulur. Ölçüldü: tören eskiden Terminal göründükten sonra
         // başlıyordu (kapı → Terminal 2,1 sn bekleme + 4,5 sn tören). Tören, video ve süreler aynen.
-        if !uyanisAcik { uyanisiKapidaBaslat() }
+        // 🔴 X279 (orkestra hükmü 2026-11-15, `TF-2017-kanit/hukum-x279-acilis-alinti.md`): YALNIZ açılışın
+        //   hedefi Item Terminal iken. İlk hâl koşulsuzdu: tören HER açılışta kapıda oynuyor, oyuncu
+        //   4 sn video + ≈ 5,5 sn alıntı bekliyordu. Resmi 1.3'te, M0'da ve prototipte açılışta alıntı
+        //   yok; tören Item Terminal'e İLK girişte oynar (`NewTerminalView` › `AwakeningHost`, açılış
+        //   başına bir kez — `AwakeningGate`). Öteki açılışlarda o yol aynen çalışır; tören, metin ve
+        //   süre değişmedi.
+        if !uyanisAcik, hedefItemTerminal { uyanisiKapidaBaslat() }
         UIView.transition(
             with: window,
             duration: 0.35,

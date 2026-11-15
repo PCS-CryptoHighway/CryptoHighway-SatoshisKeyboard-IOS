@@ -1,0 +1,17 @@
+M0 temiz kopya exit=0  ✅ X279 açılış alıntısı: kapıda 1 çağrı, 1 koşul (`hedefItemTerminal`) · Item Terminal'de 1 `AwakeningHost` · t
+✅ M1 tören yine her açılışta kapıda oynar → exit=1 (K) 🔴 X279 H: `hedefItemTerminal` `startMainFlow`da tanım + kapı dışında da geçiyor ya da eksik
+✅ M2 koşul tersine döner → exit=1 (K) 🔴 X279 K: kapıdaki tören `if !uyanisAcik, hedefItemTerminal { uyanisiKapidaBaslat() }` koşulunda değ
+✅ M3 kapıda ikinci, koşulsuz çağrı doğar → exit=1 (K) 🔴 X279 K: `uyanisiKapidaBaslat()` çağrısı 2 (yalnız `startMainFlow`da 1 olmalı)
+✅ M4 hedef istek sıfırlandıktan SONRA okunur → exit=1 (H) 🔴 X279 H: `hedefItemTerminal`, `classicTerminalIstegi = false` sıfırlamasından önce yakalanmıyor
+✅ M5 hedef her zaman doğru sayılır → exit=1 (H) 🔴 X279 H: `hedefItemTerminal = classicTerminalIstegi || Self.yolArgumaniItemTerminal` yok
+✅ M6 kare argümanı Release'te de okunur → exit=1 (H) 🔴 X279 H: `yolArgumaniItemTerminal` DEBUG içinde `-sk_yol` + `.itemTerminal` okuyup Release'te `fals
+✅ M7 argüman her yolu Item Terminal sayar → exit=1 (H) 🔴 X279 H: `yolArgumaniItemTerminal` DEBUG içinde `-sk_yol` + `.itemTerminal` okuyup Release'te `fals
+✅ M8 Item Terminal'den tören sökülür (eksiltme) → exit=1 (T) 🔴 X279 T: `NewTerminalView`da `.overlay(AwakeningHost())` 0 kez (1 olmalı)
+✅ M9 tören her Terminal girişinde oynar → exit=1 (T) 🔴 X279 T: `AwakeningHost.onAppear` açılış başına bir kez kapısıyla (`AwakeningGate` + `celebrationsO
+✅ M10 kapı penceresi bayrağı kaldırmaz (tören iki kez) → exit=1 (T) 🔴 X279 T: kapı penceresi `AwakeningGate` bayrağını okuyup kaldırmıyor (tören iki kez oynar)
+✅ M11 tören süresi kısalır → exit=1 (T) 🔴 X279 T: tören süresi `0.55 + harf × adım + 1.1` değil
+✅ M12 atlama düğmesi kalkar → exit=1 (T) 🔴 X279 T: törenin atlama düğmesi yok
+✅ M13 çekmece satırı Item Terminal'i açmaz → exit=1 (Y) 🔴 X279 Y: `SKYol.itemTerminal` `router.navigateToTerminal(.item)` yürütmüyor
+✅ M14 SK'de Item Terminal itilmez → exit=1 (Y) 🔴 X279 Y: SK'de `navigateToTerminal` `.newTerminal` itmiyor
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ X279 açılış alıntısı: kapıda 1 çağrı, 1 koşul (`hedefItemTerminal`) · Item Terminal'de 1 `Awakenin
+TOPLAM 15/15

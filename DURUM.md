@@ -1,3 +1,28 @@
+## 2026-11-15 · iOS X279 — açılıştaki alıntı töreni kapıda yalnız açılış hedefi Item Terminal iken · dal `sk-x279-acilis-alinti` (taban ac8469a4) · push yok
+
+- **Hüküm:** `TF-2017-kanit/hukum-x279-acilis-alinti.md` (orkestra b194c933, 2026-11-15). `12a237e0` (11-11) uyanış törenini kapıya taşıdı ama koşul koymadı: `startMainFlow` içindeki `if !uyanisAcik { uyanisiKapidaBaslat() }` HER açılışta koşuyordu → 4 sn video + ≈ 5,5 sn alıntı. Resmi 1.3'te, M0'da ve prototipte açılışta alıntı yok.
+- **Onarım (`AppCoordinator.swift`):** `let hedefItemTerminal = classicTerminalIstegi || Self.yolArgumaniItemTerminal` (istek sıfırlanmadan ÖNCE yakalanır; argüman `-sk_yol itemTerminal` yalnız DEBUG) · `if !uyanisAcik, hedefItemTerminal { uyanisiKapidaBaslat() }`. Öteki açılışlar: video → kabuk; tören Item Terminal'e İLK girişte `NewTerminalView` › `AwakeningHost` ile oynar (`AwakeningGate`: açılış başına bir kez). Tören, metin, süre formülü, atlama düğmesi, «harfler geçen süreden» AYNEN (eksiltme yok).
+- **Süre — önce / sonra (Debug sim SK-x256, geçici `XIT279` baskıları `AppCoordinator.start` anından sn; iskele commit'te yok; ham veri `X256-kare/x279/once` · `sonra`):**
+
+  | Yol | | Kapı (video) | Geçiş bitti | Perde sonu | **Kabuk dokunuş alır** |
+  |---|---|---|---|---|---|
+  | Varsayılan TR (3 koşu) | önce | 4,33–4,36 | 5,21–5,41 | 10,12 · 10,22 · 10,51 | **10,12–10,51** |
+  | | sonra | 4,33–4,41 | 5,19 · 5,22 · 5,39 | perde yok | **5,19–5,39** |
+  | Varsayılan EN | önce | 4,34 | 5,27 | 10,03 | **10,03** |
+  | | sonra | 4,36 | 5,27 | perde yok | **5,27** |
+  | Item Terminal TR / EN (`-sk_yol itemTerminal`) | önce | 4,38 / 4,35 | 5,37 / 5,21 | 10,23 / 10,03 | **10,23 / 10,03** |
+  | | sonra | 4,33 / 4,36 | 5,22 / 5,25 | 10,13 / 10,25 | **10,13 / 10,25** (aynı) |
+
+  Yük (1 dk): önce 36–62 · sonra 40–185. «Dokunuş alır»: önce = perde penceresinin kalktığı an (tam ekran atlama düğmesi dokunuşu yutar); sonra = kök geçişinin bittiği an (UIKit geçiş süresince dokunuş vermez). Varsayılan açılış ≈ 4,8–5,1 sn kısaldı; Item Terminal yolu değişmedi.
+- **Tören Item Terminal'de (sonra, `-sk_x279_iki_giris` geçici iskelesi: çekmece satırının çağırdığı `SKYol.itemTerminal.yurut` iki kez):** ilk giriş 8,36 sn → `AwakeningHost` töreni başlattı (8,52; karelerde alıntı harf harf); çıkış 16,36; ikinci giriş 18,36 → ekran göründü (18,42), tören YOK. Önce'de ilk girişte de tören yoktu (kapıda oynamıştı).
+- **Kareler (ekran kaydından, TR + EN):** `X256-kare/x279/once/montaj-*.png` (video → perde + alıntı → kabuk) · `sonra/montaj-1-varsayilan-tr.png` · `montaj-2-varsayilan-en.png` (video → kabuk, alıntı yok) · `sonra/montaj-3-itemterminal-tr.png` · `montaj-4-itemterminal-en.png` (perde + alıntı → Item Terminal, bugünkü gibi) · `sonra/montaj-6-iki-giris-tr.png` (ilk girişte tören, ikincide yok).
+- **X270 hükmünün kanıtı (kademeli kuruluş inmedi; gerekçe `sk-x270-acilis-perf` dalının DURUM'u):** varsayılan açılışta kapı çevresi 0,1 sn aralıklı kareler `sonra/montaj-1-varsayilan-tr-kapi-0.1sn.png`: 1 sn boyunca videonun durmuş son karesi («CryptoHighway · Powered by PCs») → geçiş → kabuk; siyah kare yok. Ana thread bloğu (ilk kabuk kuruluşu): Instruments Hang **645 · 628 ms** (2 koşu, yük 25–26; `X256-kare/x279/iz/`), prob 777 · 722 · 673 · 635 ms (yük 40–120); önce (ac8469a4) prob 876 · 716 · 728 · 659 ms (yük 36–62). Blok, durmuş video karesinin altında.
+- **Bulgu (X279'un açığa çıkardığı eski kusur; onarımı bir sonraki commit'te):** kök geçişinde kabuk düz erimeyle gelmiyor, ≈ 0,2 sn boyunca sol üst köşeden büyüyerek geliyor (`sonra/montaj-1-gecis-60hz.png` · `montaj-2-gecis-en.png`). Kök `UIView.transition` animasyon bloğunun içinde yazıldığı için yeni kökün ilk yerleşimi de anime oluyor. 12a237e0'dan beri perde bunu örtüyordu.
+- **Gözlem (dokunulmadı):** SK kabuğunda Item Terminal'e ilk girişteki tören ekranı örter ama alt kapsül görünür kalır (`AwakeningHost` itilen ekranın bindirmesi, kapsül yığının inset'i) — `montaj-6-iki-giris-tr.png` 12–15. sn.
+- **X256 kazanımı (X279'lu build, tek koşu, yük 40):** Pro'nun ilk açılışı Hangs tablosunda satır yok, en uzun kesintisiz koşu 108 ms; Pro açıkken ana thread 42 ms/s (X256: 38 / 45).
+- **Nöbet:** `x279_acilis_alinti_guard` (K kapı · H hedef · T tören · Y yol · V1), mutasyon 15/15 (`x279_acilis_alinti_karnesi.txt`); `NOBET_TABANI` 598 → 599.
+- **Ölçülmedi:** Release · gerçek cihaz · uyanış → Classic Terminal yolu (`classicTerminalIstegi`; yalnız kod + nöbet) · soğuk açılış (sim kapat / aç).
+
 ## 2026-11-15 · iOS X275 — Train tur sayacı: şerit oyuncunun İÇİNDE olduğu turu söyler; P07 karne numarası aynı kuraldan · dal `sk-x273-train`, taban origin/sk **7cc1994b** · worktree `IOS-x273` · orkestra b194c933 · **push yok · HAZIR 9bd08d06**
 
 - **Kök (ölçüldü, kareler 54–57 `TF-2017-kanit/ara-dogrulama-9e5a3dcf/`):** şerit `n = biten + ACIK tur` sayıyordu (539 D2; BEKLİYOR bilerek dışarıda). BEKLİYOR açılan turda (P07 tahmin, P05 işaret …) şerit önceki turun numarasını, yanındaki rozet süren turun BEKLİYOR'unu yazıyordu: «TUR 1 / 3 · BEKLİYOR» = 2. tur; P07'de sayı kilitte 2'ye zıplıyordu. P07 karnesi `tur.sira` okuyordu (Server `sira = max + 1`, VOID de sıra harcar).
