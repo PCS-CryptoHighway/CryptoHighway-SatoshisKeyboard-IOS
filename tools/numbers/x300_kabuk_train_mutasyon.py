@@ -23,6 +23,9 @@ PIT = "CryptoHighway/Components/Profile/ProfileItem.swift"
 TNB = "CryptoHighway/NewComponents/Common/TopNavigatorBar.swift"
 CIC = "CryptoHighway/SK/Kabuk/SKCekmeceIcerigi.swift"
 URET = "tools/lisans/uret.py"
+KAL = "CryptoHighway/SK/Train/Kalip/SKKalipLikidite.swift"
+PAR = "CryptoHighway/SK/Train/SKP07Parcalari.swift"
+STR = [f"CryptoHighway/Localization/{d}.lproj/Localizable.strings" for d in ("en", "tr")]
 HTML = "CryptoHighway/Resources/Lisanslar/lisanslar.html"
 NW = ".s,.t{color:var(--soluk);margin-left:6px;font-size:12px;white-space:nowrap}"
 ESKI = ".s,.t{color:var(--soluk);margin-left:6px;font-size:12px}"
@@ -57,6 +60,24 @@ MUTANTLAR = [
     ("M13 sınıfsız etiket satırı", HTML, '<span class="t">SPM</span></summary><p><a href="#lisans-Apache-2.0">Apache-2.0</a></p></details>\n<details><summary><span class="ad">AppAuth-iOS</span>',
      '<span>SPM</span></summary><p><a href="#lisans-Apache-2.0">Apache-2.0</a></p></details>\n<details><summary><span class="ad">AppAuth-iOS</span>', "L"),
     ("M14 uzun ad kelime ortasından", HTML, ".ad{font-weight:600;word-break:break-word}", ".ad{font-weight:600;word-break:break-all}", "L"),
+    # P — P07 tur açılışı BAĞLANIYOR
+    ("M15 bağlanıyor kuralı yok (eski hâl)", PAR,
+     "        if baglaniyor && !sira.isEmpty && sira.contains(where: { !defterVar.contains($0) }) { return .baglaniyor }\n", "", "P"),
+    ("M16 bağlanırken yine OFFLINE döner", PAR, "{ !defterVar.contains($0) }) { return .baglaniyor }",
+     "{ !defterVar.contains($0) }) { return .cevrimdisi }", "P"),
+    ("M17 merdiven bağlanma hâlini yok sayar", PAR, "if noktalar == nil && baglaniyor {", "if noktalar == nil && false {", "P"),
+    ("M18 kalıp hep bağlı sayar", KAL, "let baglaniyor = tahminAsamasi && onizleme == nil && defterDurumu == nil\n",
+     "let baglaniyor = false\n", "P"),
+    ("M19 sebep bağlanırken boş", KAL,
+     ': bekleme == .baglaniyor ? AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") : nil,', ": nil,", "P"),
+    ("M20 bağlanma sınırı yok (asılı BAĞLANIYOR)", KAL,
+     "        let baglanmaSiniri = Task { @MainActor in\n            try? await Task.sleep(for: .milliseconds(SKTerminalTazelik.baglanmaMs))\n"
+     "            if !Task.isCancelled, defterDurumu == nil { defterDurumu = .cevrimdisi }\n        }\n        defer { baglanmaSiniri.cancel() }\n",
+     "", "P"),
+    ("M21 istek atılamıyorken bağlanıyor kalır", KAL, "            if defterDurumu == nil { defterDurumu = .cevrimdisi }\n            return\n",
+     "            return\n", "P"),
+    ("M22 sütunlar bağlanma hâlini almaz", KAL, "acik: tahminAsamasi && !mesgul, baglaniyor: baglaniyor) { b in",
+     "acik: tahminAsamasi && !mesgul) { b in", "P"),
 ]
 
 KONTROLLER = [
@@ -73,7 +94,7 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def kopya(hedef: Path) -> None:
-    for p in list((KOK / "CryptoHighway").rglob("*.swift")) + [KOK / URET, KOK / HTML]:
+    for p in list((KOK / "CryptoHighway").rglob("*.swift")) + [KOK / URET, KOK / HTML] + [KOK / x for x in STR]:
         q = hedef / p.relative_to(KOK)
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)

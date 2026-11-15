@@ -18,6 +18,13 @@ Her kalem kendi harfiyle:
      olarak alt satıra iner; uzun ad (`.ad`) kelime sınırından kırılır (`word-break:break-word` aynen). Üreteç
      (`tools/lisans/uret.py`) ve gemideki `lisanslar.html` aynı kuralı taşır; her satırın (`<summary>`) etiketleri
      yalnız bu üç sınıftan (sınıfsız etiket yok — bütün satırlar aynı kural).
+  P  TRAIN P07 TUR AÇILIŞI BAĞLANIYOR, ÇEVRİMDIŞI DEĞİL (X302, `tr/69` k-05 k-06) — kök: `SKKalipLikidite` önizlemenin
+     ilk cevabından önce `onizleme == nil` ile «defter yok»u ayırmıyordu → üç sütun (`SKDefterMerdiveni`) ve kilit
+     sebebi ilk ≈ 1–2 sn «ÇEVRİMDIŞI». Şimdi: tahmin aşamasında `onizleme == nil && defterDurumu == nil` = bağlanıyor
+     → sütunlar ve sebep `sk.rozet.baglaniyor` (PİYASALAR rozetinin onaylı sözü, soluk; yeni söz yok); ilk cevap
+     PİYASALAR'ın bağlanma sınırı `SKTerminalTazelik.baglanmaMs` içinde gelmezse ya da istek atılamıyorsa
+     `defterDurumu = .cevrimdisi` → OFFLINE (dürüst). Cevap defter vermezse / hata → OFFLINE aynen (KARAR 97).
+     Saf kural `SKP07Saf.bekleme(…, baglaniyor:)` swiftc ile 6 vakada koşar. Aynı rol: defter sütunu yalnız P07'de.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X300_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -26,7 +33,9 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(os.environ.get("SK_X300_KOK") or Path(__file__).resolve().parents[2])
@@ -37,10 +46,15 @@ UVM = "CryptoHighway/ViewModel/UserViewModel.swift"
 AVA = "CryptoHighway/Components/Common/Avatar.swift"
 PIT = "CryptoHighway/Components/Profile/ProfileItem.swift"
 CIC = "CryptoHighway/SK/Kabuk/SKCekmeceIcerigi.swift"
+KAL = "CryptoHighway/SK/Train/Kalip/SKKalipLikidite.swift"
+PAR = "CryptoHighway/SK/Train/SKP07Parcalari.swift"
+ENS = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TRS = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 URET = "tools/lisans/uret.py"
 HTML = "CryptoHighway/Resources/Lisanslar/lisanslar.html"
 
-YASALAR = ["Z", "L", "V1"]
+YASALAR = ["Z", "L", "P", "V1"]
 TAVAN = "tavan: RozetSayisi.bildirimTavani"
 
 
@@ -134,10 +148,80 @@ def lisans(yasa: dict) -> None:
             l.append(f"lisans satırında bu kuralın dışında etiket: {yabanci}")
 
 
+PROBE = """
+func bak(_ ad: String, _ ok: Bool) { print(ok ? "OK \\(ad)" : "FAIL \\(ad)") }
+let S = ["A", "B", "C"]; let M = [0.01, 0.1]; let tam = ["A": 0.01, "B": 0.1, "C": 0.01]
+bak("baglaniyor defter yok", SKP07Saf.bekleme(sira: S, tahminler: [:], defterVar: [], merdiven: M, baglaniyor: true) == .baglaniyor)
+bak("baglaniyor bir defter eksik", SKP07Saf.bekleme(sira: S, tahminler: tam, defterVar: ["A", "B"], merdiven: M, baglaniyor: true) == .baglaniyor)
+bak("sure doldu defter yok OFFLINE", SKP07Saf.bekleme(sira: S, tahminler: [:], defterVar: [], merdiven: M, baglaniyor: false) == .cevrimdisi)
+bak("varsayilan OFFLINE", SKP07Saf.bekleme(sira: S, tahminler: [:], defterVar: [], merdiven: M) == .cevrimdisi)
+bak("baglaniyor ama defterler var eksik tahmin", SKP07Saf.bekleme(sira: S, tahminler: [:], defterVar: Set(S), merdiven: M, baglaniyor: true) == .eksikTahmin)
+bak("bos sira OFFLINE", SKP07Saf.bekleme(sira: [], tahminler: [:], defterVar: [], merdiven: M, baglaniyor: true) == .cevrimdisi)
+"""
+
+
+def p07(yasa: dict) -> None:
+    p = yasa["P"]
+    par, kal = oku(yasa, PAR), oku(yasa, KAL)
+    if not par or not kal:
+        return
+    m = re.search(r"// P07-SAF:BAS\n(.*?)// P07-SAF:SON", par, re.S)
+    if not m:
+        yasa["V1"].append("P07-SAF kesiti bulunamadı")
+    else:
+        with tempfile.TemporaryDirectory(prefix="x300-p07-") as t:
+            src = Path(t) / "main.swift"
+            src.write_text("import Foundation\n" + m.group(1) + PROBE, encoding="utf-8")
+            env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+            try:
+                d = subprocess.run(["xcrun", "swiftc", str(src), "-o", str(Path(t) / "p")], env=env,
+                                   capture_output=True, text=True, timeout=300)
+                if d.returncode != 0:
+                    yasa["V1"].append("P07-SAF swiftc derlenmedi: " + d.stderr.strip().splitlines()[-1][:200]
+                                      if d.stderr.strip() else "P07-SAF swiftc derlenmedi")
+                else:
+                    k = subprocess.run([str(Path(t) / "p")], capture_output=True, text=True, timeout=60)
+                    satir = k.stdout.splitlines()
+                    if len([x for x in satir if x.startswith("OK ")]) != 6:
+                        p.extend(f"saf kural: {x}" for x in satir if not x.startswith("OK ")) or p.append("saf kural koşmadı")
+            except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+                yasa["V1"].append(f"swiftc koşulamadı: {e}")
+    if "        case baglaniyor\n" not in par:
+        p.append("`SKP07Saf.Bekleme.baglaniyor` yok")
+    if ("        if baglaniyor && !sira.isEmpty && sira.contains(where: { !defterVar.contains($0) }) { return .baglaniyor }\n"
+            "        if sira.isEmpty || sira.contains(where: { !defterVar.contains($0) }) { return .cevrimdisi }") not in par:
+        p.append("bekleme: bağlanıyor kuralı OFFLINE kuralının hemen önünde değil")
+    if ("if noktalar == nil && baglaniyor {\n                    Text(verbatim: AppLocale.t(\"sk.rozet.baglaniyor\", value: \"CONNECTING\"))\n"
+            "                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk)") not in par:
+        p.append("merdiven bağlanırken BAĞLANIYOR (soluk, `sk.rozet.baglaniyor`) demiyor")
+    if "} : nil, baglaniyor: baglaniyor)" not in par:
+        p.append("tahmin sütunu bağlanma hâlini merdivene geçirmiyor")
+    if "let baglaniyor = tahminAsamasi && onizleme == nil && defterDurumu == nil\n" not in kal:
+        p.append("kalıp bağlanma hâlini ilk önizleme cevabından türetmiyor")
+    if "merdiven: g.merdiven,\n                                       baglaniyor: baglaniyor)" not in kal:
+        p.append("kilit kapısı bağlanma hâlini almıyor")
+    if "acik: tahminAsamasi && !mesgul, baglaniyor: baglaniyor) { b in" not in kal:
+        p.append("sütunlar bağlanma hâlini almıyor")
+    if ': bekleme == .baglaniyor ? AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") : nil,' not in kal:
+        p.append("kilit sebebi bağlanırken BAĞLANIYOR demiyor")
+    if not re.search(r"let baglanmaSiniri = Task \{ @MainActor in\s*try\? await Task\.sleep\(for: \.milliseconds\("
+                     r"SKTerminalTazelik\.baglanmaMs\)\)\s*if !Task\.isCancelled, defterDurumu == nil \{ defterDurumu = "
+                     r"\.cevrimdisi \}\s*\}\s*defer \{ baglanmaSiniri\.cancel\(\) \}", kal):
+        p.append("bağlanma sınırı yok — ilk cevap hiç gelmezse BAĞLANIYOR'da asılı kalır")
+    if not re.search(r"guard baglam\.sefer\.durum == \.acik, SKTrainServisi\.istenebilir else \{\s*"
+                     r"if defterDurumu == nil \{ defterDurumu = \.cevrimdisi \}\s*return\s*\}", kal):
+        p.append("istek atılamıyorken defter OFFLINE'a düşmüyor")
+    for yol in (ENS, TRS):
+        t = oku(yasa, yol)
+        if t and not re.search(r'^"sk\.rozet\.baglaniyor" = "[^"]+";', t, re.M):
+            p.append(f"{yol}: `sk.rozet.baglaniyor` yok (onaylı söz)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
     lisans(yasa)
+    p07(yasa)
 
     print("X300 KABUK + TRAIN ONARIMLARI")
     for k in YASALAR:
@@ -150,7 +234,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil ile çekmece aynı sayı, 9'dan büyükse «9+»; sayı açılışta okunur, köprü tek yerden · lisans etiketi bölünmez")
+    print("✅ yeşil · zil ile çekmece aynı sayı, 9'dan büyükse «9+»; sayı açılışta okunur, köprü tek yerden · lisans etiketi bölünmez · P07 tur açılışı BAĞLANIYOR, süre dolarsa ÇEVRİMDIŞI")
     return 0
 
 

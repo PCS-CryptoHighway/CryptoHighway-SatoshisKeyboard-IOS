@@ -22,6 +22,8 @@ enum SKP07Saf {
     /// Kilit düğmesinin neden beklediği. Sıra pilotla aynı: OFFLINE (KARAR 97) önce, eksik tahmin sonra.
     enum Bekleme: Equatable {
         case cevrimdisi
+        /// X302: tur açıldı, önizlemenin İLK cevabı henüz gelmedi (bağlanma süresi içinde) — defter «yok» değil.
+        case baglaniyor
         case eksikTahmin
     }
 
@@ -75,8 +77,11 @@ enum SKP07Saf {
     }
 
     /// LOCK açık mı; değilse neden. Sütunlar `sira`dan; bir paritenin defteri yoksa OFFLINE (KARAR 97).
+    /// X302 (TF 2017 `tr/69` k-05/k-06): `baglaniyor` = ilk önizleme cevabından önce, bağlanma süresi içinde → eksik
+    /// defter BAĞLANIYOR (PİYASALAR rozetinin kuralı); cevap defter vermezse ya da süre dolarsa OFFLINE.
     static func bekleme(sira: [String], tahminler: [String: Double], defterVar: Set<String>,
-                        merdiven: [Double]) -> Bekleme? {
+                        merdiven: [Double], baglaniyor: Bool = false) -> Bekleme? {
+        if baglaniyor && !sira.isEmpty && sira.contains(where: { !defterVar.contains($0) }) { return .baglaniyor }
         if sira.isEmpty || sira.contains(where: { !defterVar.contains($0) }) { return .cevrimdisi }
         if sira.contains(where: { s in tahminler[s].map { !merdiven.contains($0) } ?? true }) { return .eksikTahmin }
         return nil
@@ -143,6 +148,8 @@ struct SKDefterMerdiveni: View {
     let olcek: SKTrainLikiditeOnizlemeDTO.Olcek?
     var tahmin: Double? = nil
     var dokun: ((Double) -> Void)? = nil
+    /// X302: ilk önizleme cevabı bekleniyor → «BAĞLANIYOR» (soluk, `SKCanliRozeti.baglaniyor` dili); OFFLINE değil.
+    var baglaniyor = false
 
     static var yukseklik: CGFloat { normalizeHeight(86) }
     /// Alt pay: ızgara etiketleri bu şeritte (pilot `pad = 12`).
@@ -182,7 +189,11 @@ struct SKDefterMerdiveni: View {
                                    with: .color(.rdlAmber), lineWidth: 2)
                     }
                 }
-                if noktalar == nil {
+                if noktalar == nil && baglaniyor {
+                    Text(verbatim: AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING"))
+                        .rdlYazi(.rozet).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        .padding(normalize(4))
+                } else if noktalar == nil {
                     Text(verbatim: AppLocale.t("sk.train.p07.cevrimdisiKisa", value: "OFFLINE"))
                         .rdlYazi(.rozet).foregroundStyle(Color.rdlAmber).skTekSatir()
                         .padding(normalize(4))
@@ -224,6 +235,8 @@ struct SKTahminSutunu: View {
     let merdiven: [Double]
     let tahmin: Double?
     let acik: Bool
+    /// X302: ilk önizleme cevabı bekleniyor (merdiven BAĞLANIYOR der).
+    var baglaniyor = false
     let sec: (Double) -> Void
 
     private var defterVar: Bool { parite?.defter != nil }
@@ -244,7 +257,7 @@ struct SKTahminSutunu: View {
             SKDefterMerdiveni(noktalar: parite?.defter?.cizgi, olcek: olcek, tahmin: tahmin,
                               dokun: degisebilir ? { b in
                                   if merdiven.contains(b) { sec(b) }
-                              } : nil)
+                              } : nil, baglaniyor: baglaniyor)
             Text(verbatim: AppLocale.t("sk.train.p07.tahmin", value: "GUESS"))
                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
             adimTusu("▲", yon: 1)

@@ -124,7 +124,11 @@ struct SKKalipLikidite: SKKalipGorunumu {
         // Kilit sonrası tahminler SUNUCUNUN (`gorunurDurum.tahminler`); öncesi oyuncunun yerel seçimi.
         let gosterilen = tahminAsamasi ? tahminler : (g.tahminler ?? [:])
         let defterVar = Set((onizleme?.pariteler ?? []).filter { $0.defter != nil }.map(\.sembol))
-        let bekleme = SKP07Saf.bekleme(sira: g.sira, tahminler: gosterilen, defterVar: defterVar, merdiven: g.merdiven)
+        // X302: önizlemenin ilk cevabı gelene dek (ya da `onizlemeDongusu`nun bağlanma sınırı dolana dek) defter
+        // «henüz gelmedi» — sütunlar ve sebep satırı BAĞLANIYOR der, OFFLINE değil (plan § 0.3 · KARAR 97).
+        let baglaniyor = tahminAsamasi && onizleme == nil && defterDurumu == nil
+        let bekleme = SKP07Saf.bekleme(sira: g.sira, tahminler: gosterilen, defterVar: defterVar, merdiven: g.merdiven,
+                                       baglaniyor: baglaniyor)
         let dil = AppLocale.paraDili
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslik(k)
@@ -132,7 +136,7 @@ struct SKKalipLikidite: SKKalipGorunumu {
                 ForEach(g.sira, id: \.self) { s in
                     SKTahminSutunu(sembol: s, parite: onizleme?.pariteler.first { $0.sembol == s },
                                    olcek: onizleme?.olcek, merdiven: g.merdiven,
-                                   tahmin: gosterilen[s], acik: tahminAsamasi && !mesgul) { b in
+                                   tahmin: gosterilen[s], acik: tahminAsamasi && !mesgul, baglaniyor: baglaniyor) { b in
                         tahminler[s] = b
                         SKP07TahminHafizasi.yaz(tur: tur.id, tahminler)
                     }
@@ -154,7 +158,8 @@ struct SKKalipLikidite: SKKalipGorunumu {
                                         : AppLocale.t("sk.train.p07.kilitle", value: "LOCK & SELL"),
                                     acik: bekleme == nil && !mesgul,
                                     sebep: bekleme == .cevrimdisi
-                                        ? AppLocale.t("sk.train.p07.cevrimdisi", value: "OFFLINE: no live book, LOCK & SELL waits.") : nil,
+                                        ? AppLocale.t("sk.train.p07.cevrimdisi", value: "OFFLINE: no live book, LOCK & SELL waits.")
+                                        : bekleme == .baglaniyor ? AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") : nil,
                                     yukleniyor: mesgul) {
                     Task { await kilitle(tur, g: g) }
                 }
@@ -215,7 +220,18 @@ struct SKKalipLikidite: SKKalipGorunumu {
     /// Tahmin önizlemesi: `YENILEME_TUR_MS`'de bir; hata sürdükçe `IstekGeriCekilme` ile seyrelir (429 tek tik bekler);
     /// kalıcı hata (sefer kapalı · modül kapalı · hesap yok · önizleme yok) → biter. Kilitte durur (anahtar değişir).
     private func onizlemeDongusu(_ k: SKLikiditeKurulumu, tur: SKTrainTurDTO, etkin: Bool) async {
-        guard etkin, baglam.sefer.durum == .acik, SKTrainServisi.istenebilir else { return }
+        guard etkin else { return }
+        // X302: istek hiç atılamıyorsa defter BAĞLANIYOR'da asılı kalmaz — dürüstçe OFFLINE.
+        guard baglam.sefer.durum == .acik, SKTrainServisi.istenebilir else {
+            if defterDurumu == nil { defterDurumu = .cevrimdisi }
+            return
+        }
+        // X302: ilk cevap PİYASALAR'ın bağlanma sınırı (`SKTerminalTazelik.baglanmaMs`) içinde gelmezse OFFLINE.
+        let baglanmaSiniri = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(SKTerminalTazelik.baglanmaMs))
+            if !Task.isCancelled, defterDurumu == nil { defterDurumu = .cevrimdisi }
+        }
+        defer { baglanmaSiniri.cancel() }
         var deneme = 0
         while !Task.isCancelled {
             do {
