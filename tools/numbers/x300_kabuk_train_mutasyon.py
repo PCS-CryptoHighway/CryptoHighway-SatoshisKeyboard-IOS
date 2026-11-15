@@ -22,6 +22,10 @@ AVA = "CryptoHighway/Components/Common/Avatar.swift"
 PIT = "CryptoHighway/Components/Profile/ProfileItem.swift"
 TNB = "CryptoHighway/NewComponents/Common/TopNavigatorBar.swift"
 CIC = "CryptoHighway/SK/Kabuk/SKCekmeceIcerigi.swift"
+URET = "tools/lisans/uret.py"
+HTML = "CryptoHighway/Resources/Lisanslar/lisanslar.html"
+NW = ".s,.t{color:var(--soluk);margin-left:6px;font-size:12px;white-space:nowrap}"
+ESKI = ".s,.t{color:var(--soluk);margin-left:6px;font-size:12px}"
 T = "tavan: RozetSayisi.bildirimTavani"
 
 MUTANTLAR = [
@@ -47,6 +51,12 @@ MUTANTLAR = [
      "PulseMark(count: min(pulse.total, 9), kind: kind)", "Z"),
     ("M10 çekmece satırı köprüyü okumaz", CIC, "        case .yol(.notifications):  return .anahtar(.unreadNotices)\n",
      "", "Z"),
+    # L — lisans etiketi bölünmez
+    ("M11 sayfada etiket bölünür (eski hâl)", HTML, NW, ESKI, "L"),
+    ("M12 üreteç kuralı unutur (sonraki üretim kırar)", URET, NW, ESKI, "L"),
+    ("M13 sınıfsız etiket satırı", HTML, '<span class="t">SPM</span></summary><p><a href="#lisans-Apache-2.0">Apache-2.0</a></p></details>\n<details><summary><span class="ad">AppAuth-iOS</span>',
+     '<span>SPM</span></summary><p><a href="#lisans-Apache-2.0">Apache-2.0</a></p></details>\n<details><summary><span class="ad">AppAuth-iOS</span>', "L"),
+    ("M14 uzun ad kelime ortasından", HTML, ".ad{font-weight:600;word-break:break-word}", ".ad{font-weight:600;word-break:break-all}", "L"),
 ]
 
 KONTROLLER = [
@@ -63,7 +73,7 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def kopya(hedef: Path) -> None:
-    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+    for p in list((KOK / "CryptoHighway").rglob("*.swift")) + [KOK / URET, KOK / HTML]:
         q = hedef / p.relative_to(KOK)
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)

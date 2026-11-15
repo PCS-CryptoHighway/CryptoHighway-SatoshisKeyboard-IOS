@@ -459,13 +459,15 @@ def html_uret(bilesenler, s):
     # X261 S20/S21 (TF 2017 elle deneme kare 31-32): gövde ailesi `--aile` (uygulama temanın gövde ailesini yükleme
     # öncesi yazar; yoksa sistem sans — bugünkü hâl). Lisansın AYNEN blokları (`.l pre`: Apache başlığı gibi boşlukla
     # ortalanmış satırlar) eş aralıklı: orantılı yazıda «Apache License» içeride, adres solda düzensiz duruyordu.
+    # X300 · X301 (B35 kalanı, TF 2017 son doğrulama `tr/39`): `.s` / `.t` etiketleri (sürüm · lisans · tür)
+    # BÖLÜNMEZ — WebKit tirede kırıyordu («Apache-» / «2.0 SPM»); etiket bütün olarak alt satıra iner.
     return ("<!doctype html>\n"
             '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
             "<style>\n"
             ":root{--zemin:#0b0c10;--metin:#ecedf1;--soluk:#9096a3;--cizgi:rgba(255,255,255,.08);--vurgu:#f5b70a}\n"
             "html{background:var(--zemin)}body{margin:0;padding:0 0 40px;background:var(--zemin);color:var(--metin);font:14px/1.45 var(--aile,-apple-system,system-ui,Roboto,sans-serif);-webkit-text-size-adjust:100%}\n"
             "details{border-bottom:1px solid var(--cizgi)}summary{list-style:none;padding:12px 0;cursor:pointer}summary::-webkit-details-marker{display:none}\n"
-            ".ad{font-weight:600;word-break:break-word}.s,.t{color:var(--soluk);margin-left:6px;font-size:12px}.t{text-transform:uppercase;letter-spacing:.04em}\n"
+            ".ad{font-weight:600;word-break:break-word}.s,.t{color:var(--soluk);margin-left:6px;font-size:12px;white-space:nowrap}.t{text-transform:uppercase;letter-spacing:.04em}\n"
             "pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 var(--aile,-apple-system,system-ui,Roboto,sans-serif);color:var(--soluk);margin:0 0 12px}\n"
             "p{margin:0 0 12px;font-size:12px}a{color:var(--vurgu);word-break:break-all}h2{font-size:15px;margin:28px 0 8px}\n"
             ".l{margin:0 0 12px;color:var(--soluk);font-size:12px;line-height:1.5}.l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto;font-family:ui-monospace,Menlo,monospace}.l p,.l .m{margin:0 0 8px;overflow-wrap:anywhere}.l pre.c{white-space:pre;overflow:hidden}.m{display:flex}.m .i{flex:none;min-width:2em;padding-right:.4em}\n"

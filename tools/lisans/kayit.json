@@ -4,7 +4,7 @@
     "pbxPaketleri": "b48a597609e0f81b5b050f92de6d9140ac75b96cd5ebafddbf6d69c0250be717",
     "pbxUrunleri": "8bd9f910ecc6a3fb3ac7c927c54e928c32e861e4342ad77860d3f9bd40bf853d",
     "sabit": "b98a40acac3ebc6c0ddc305f8c632dbdb274b5110e4b30f2e8996416185ba558",
-    "uretec": "868d14242cef303c4edd6df1d0263e85db1676be6402830d631b80b03cfb3771"
+    "uretec": "8de263fe275c588b2e1c1c033b907a965558efcd2aa7d40ceb5e5058fdad05fd"
   },
   "pinler": [
     {
@@ -98,8 +98,8 @@
   ],
   "html": {
     "yol": "CryptoHighway/Resources/Lisanslar/lisanslar.html",
-    "sha256": "975edff3ff302e26f8d82275d8a03ebf22a326a230d2cae7b8e3f6b20b12755e",
-    "bayt": 86569
+    "sha256": "fcf55223c89de0ea050adc2783bbd620115780f30ab82c8cc634d6d1c0543ec2",
+    "bayt": 86588
   },
   "sayim": {
     "gomulu": 2,

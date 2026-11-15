@@ -13,6 +13,11 @@ Her kalem kendi harfiyle:
      `tr/34` 21:28). Kök 3: «tümünü oku» / «tümünü sil» sıfırı köprüye gitmiyordu → iki rozet ayrışıyordu; köprü artık
      `unreadNotificationCount.didSet`te, kodda başka `setUnreadNotices(` çağrısı yok. Aynı rol: hiçbir yerde
      `PulseMark(count: min(` (59'a «9» der) yok.
+  L  LİSANS ETİKETİ BÖLÜNMEZ (X301 · B35 kalanı, `tr/39`) — lisans sayfasında sürüm / lisans / tür etiketleri
+     (`.s`, `.t`) `white-space:nowrap`: WebKit «Apache-2.0»yı tirede kırıyordu («Apache-» / «2.0 SPM»). Etiket bütün
+     olarak alt satıra iner; uzun ad (`.ad`) kelime sınırından kırılır (`word-break:break-word` aynen). Üreteç
+     (`tools/lisans/uret.py`) ve gemideki `lisanslar.html` aynı kuralı taşır; her satırın (`<summary>`) etiketleri
+     yalnız bu üç sınıftan (sınıfsız etiket yok — bütün satırlar aynı kural).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X300_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -32,8 +37,10 @@ UVM = "CryptoHighway/ViewModel/UserViewModel.swift"
 AVA = "CryptoHighway/Components/Common/Avatar.swift"
 PIT = "CryptoHighway/Components/Profile/ProfileItem.swift"
 CIC = "CryptoHighway/SK/Kabuk/SKCekmeceIcerigi.swift"
+URET = "tools/lisans/uret.py"
+HTML = "CryptoHighway/Resources/Lisanslar/lisanslar.html"
 
-YASALAR = ["Z", "V1"]
+YASALAR = ["Z", "L", "V1"]
 TAVAN = "tavan: RozetSayisi.bildirimTavani"
 
 
@@ -108,9 +115,29 @@ def zil(yasa: dict) -> None:
         z.append("çekmecenin BİLDİRİMLER satırı okunmamış köprüsünü okumuyor")
 
 
+def lisans(yasa: dict) -> None:
+    l = yasa["L"]
+    kural = ".s,.t{color:var(--soluk);margin-left:6px;font-size:12px;white-space:nowrap}"
+    for yol in (URET, HTML):
+        t = oku(yasa, yol)
+        if t and kural not in t:
+            l.append(f"{yol}: `.s,.t` etiketleri bölünebilir (`white-space:nowrap` yok) — «Apache-» / «2.0» kırılır")
+    t = oku(yasa, HTML)
+    if t:
+        if ".ad{font-weight:600;word-break:break-word}" not in t:
+            l.append("uzun ad kelime sınırından kırılmıyor (`.ad` `word-break:break-word`)")
+        ozet = re.findall(r"<summary>(.*?)</summary>", t)
+        if not ozet:
+            yasa["V1"].append("lisanslar.html'de satır (<summary>) yok")
+        yabanci = sorted({c for s in ozet for c in re.findall(r'<span(?: class="([^"]*)")?>', s)} - {"ad", "s", "t"})
+        if yabanci:
+            l.append(f"lisans satırında bu kuralın dışında etiket: {yabanci}")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
+    lisans(yasa)
 
     print("X300 KABUK + TRAIN ONARIMLARI")
     for k in YASALAR:
@@ -123,7 +150,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil ile çekmece aynı sayı, 9'dan büyükse «9+»; sayı açılışta okunur, köprü tek yerden")
+    print("✅ yeşil · zil ile çekmece aynı sayı, 9'dan büyükse «9+»; sayı açılışta okunur, köprü tek yerden · lisans etiketi bölünmez")
     return 0
 
 
