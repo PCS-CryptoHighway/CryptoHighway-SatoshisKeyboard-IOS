@@ -17,6 +17,10 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
       `.textCase(.uppercase)` · kasalı `rdlYazi` rolü) çizilmez — o yol metne erişmez, i → İ olur.
       `.buyukHarf(.dil)` kelime düzeyinde yerelsiz büyütür. `tr_buyuk_ad_guard` K1 yalnız EN
       değerinde de geçen sözü yargılıyordu (EN «day streak» ↔ TR «Daily Streak» kaçtı).
+  K · Kilit koşulu (G2, kareler 17 · en-02): PATHS sayfasının satırında koşul `durumMetni` ile
+      çiziliyordu; x261 K yasası yalnız `metin: k|kosul|kart.kosul` adlarını tarıyordu. Bu yasa
+      sunucunun `.kosul` alanını okuyan her `SKYuzeyDurumu` yolunu (doğrudan ya da hesaplanan
+      özellikle) sarar kipinde ister.
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
 
 `SK_X313_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -106,11 +110,29 @@ def main() -> int:
     sh = oku("View/Main/Streak/StreakHubView.swift")
     yasa("H", '"streak.hero.sub.start").buyukHarf(.dil))' in sh, "Streak hero alt başlığı `.buyukHarf(.dil)` ile değil (G18)")
 
+    # ── K · Kilit koşulu sarılır (G2) ─────────────────────────────────────
+    kesik, koşulYeri = [], 0
+    for p in train:
+        tt = p.read_text(encoding="utf-8")
+        # sunucunun koşulunu döndüren hesaplanan özellikler (`private var x: String { … .kosul … }`)
+        turetilen = {m.group(1) for m in re.finditer(r"var (\w+): String \{[^}]*\.kosul\b", tt)}
+        for n, s in enumerate(tt.splitlines(), 1):
+            m = re.search(r"SKYuzeyDurumu\(metin: ([\w.]+)", s)
+            if not m:
+                continue
+            ad = m.group(1)
+            if ad in ("k", "kosul", "kart.kosul") or ad in turetilen:
+                koşulYeri += 1
+                if "sarar: true" not in s and "sarar: yol.kilitli" not in s:
+                    kesik.append(f"{p.relative_to(CH)}:{n} ({ad})")
+    yasa("V", koşulYeri >= 6, f"kilit koşulu yeri {koşulYeri} < 6 (x261'in 5'i + PATHS satırı)")
+    yasa("K", not kesik, "kilit koşulu tek satırda kesiliyor: " + ", ".join(kesik))
+
     if hata:
         print("\n".join(hata))
         print(f"🔴 x313_kabuk_train: {len(hata)} ihlal")
         return 1
-    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım")
+    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım · K koşul {koşulYeri} yer")
     return 0
 
 

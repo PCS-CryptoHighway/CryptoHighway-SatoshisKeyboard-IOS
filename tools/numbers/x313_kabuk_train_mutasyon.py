@@ -18,6 +18,8 @@ TPSL = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 P12 = "CryptoHighway/SK/Train/SKP12Parcalari.swift"
 RAY = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
+YOL = "CryptoHighway/SK/Train/SKYollar.swift"
+KOKU = "CryptoHighway/SK/Train/SKTrainKoku.swift"
 
 MUTANTLAR = [
     ("M1 G27 SL ücreti yine etikette (iki satıra bölünmüş)", TPSL,
@@ -33,6 +35,8 @@ MUTANTLAR = [
      'Text(verbatim: AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start").buyukHarf(.dil))\n                    .font(.inter(normalize(13), weight: .semibold))\n                    .foregroundStyle(StreakPalette.textMuted)\n                    .tracking(2)',
      'Text(AppLocale.t(streak > 0 ? "streak.hero.sub.days" : "streak.hero.sub.start"))\n                    .font(.inter(normalize(13), weight: .semibold))\n                    .foregroundStyle(StreakPalette.textMuted)\n                    .tracking(2)\n                    .appBuyukHarf()', "H"),
     ("M7 G18 başka ekranda İngilizce söz rdlYazi kasasıyla", RAY, "    // ── Pil ──", "    private var x313Mutant: some View { Text(AppLocale.t(\"streak.hero.sub.days\")).rdlYazi(.etiket) }\n\n    // ── Pil ──", "H"),
+    ("M8 G2 PATHS satırı koşulu yine tek satır", YOL, ", sarar: yol.kilitli)", ")", "K"),
+    ("M9 G2 Train kökü koşulu tek satır", KOKU, "            if y.kilitli, let k = y.kosul {\n                SKYuzeyDurumu(metin: k, sarar: true)", "            if y.kilitli, let k = y.kosul {\n                SKYuzeyDurumu(metin: k)", "K"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),
 ]
 

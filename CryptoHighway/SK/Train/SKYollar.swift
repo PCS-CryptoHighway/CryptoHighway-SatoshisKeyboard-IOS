@@ -149,7 +149,7 @@ struct SKYollar: View {
 
 // MARK: - Merdiven satırı
 
-/// M0 `train-paths` satırı: sıra · ad · tek satır durum · çubuk · `biten/yayindaki`.
+/// M0 `train-paths` satırı: sıra · ad · durum (kilit koşulu sarılır, X313 G2) · çubuk · `biten/yayindaki`.
 private struct SKYolSatiri: View {
     let yol: SKTrainYolDTO
 
@@ -166,7 +166,8 @@ private struct SKYolSatiri: View {
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(yol.kilitli ? Color.rdlSoluk : .rdlMetin)
                     .skTekSatir()
-                SKYuzeyDurumu(metin: durumMetni, renk: yol.kilitli ? .rdlSoluk : .rdlAmber)
+                // X313 G2: kilitliyken sunucunun koşul cümlesi sarılır, «…» ile kesilmez (X261 K · Train kökü emsali).
+                SKYuzeyDurumu(metin: durumMetni, renk: yol.kilitli ? .rdlSoluk : .rdlAmber, sarar: yol.kilitli)
                 SKYolCubugu(biten: yol.biten, yayindaki: yol.yayindaki)
             }
             Spacer(minLength: 0)
