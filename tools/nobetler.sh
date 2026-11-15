@@ -643,7 +643,9 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 593 + x269_pozisyon_olcek_guard = 594.
 # 2026-11-15 · iOS sk-x261-gorunum (orkestra 9624ef27, X261 · TF 2017 öncesi elle deneme): 588 + x261_gorunum_guard (kapalı terminalde % çipleri ve dört girdi LONG/SHORT ile kapanır · başarım töreni tek opak panelde · ders kartında BİTTİ çerçeveli rozet · Train ücret tutarı değer sütununda, etikette oran (12 yer, pilot P01-T024) · «—» anlamsal renk taşımaz · lisans sayfası temanın ailesiyle, AYNEN bloklar eş aralıklı · kilit koşulu sarılır (5 yer) · sayaç rozeti 9+ / 99+; mutasyon 26/26) = 589.
 # 2026-11-15 · orkestra b194c933 birleştirme: 594 + x261 nöbeti = 595.
-NOBET_TABANI=595
+# 2026-11-15 · iOS sk-x262-terminal-akis (orkestra b194c933, X262 · TF 2017 öncesi pozisyon akışı · KARAR 160 c d e + Onay 284): 589 + x262_terminal_akis_guard (kotasyon son basılan taraftan + SEÇİLİ vurgu · boş teminat bantta «Enter a margin first / Önce teminat gir» · karnede başa baş ham fiyat ekseninde, SHORT eksi · «Ücretler» sıfırda işaretsiz · tahta satırı taraf oku/rengi + giriş · yaş · PnL% · kopya tarafı forma; mutasyon 16/16; (c) yüzde sk_pnl_renk_guard R4, mutasyon 14/14) = 590.
+# 2026-11-15 · orkestra b194c933 birleştirme: 595 + x262_terminal_akis_guard = 596.
+NOBET_TABANI=596
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
