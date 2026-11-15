@@ -94,7 +94,7 @@ private struct ReactionButton: View {
                     .font(.system(size: normalize(16)))
                     .foregroundStyle(Color.rdlMetin)
                 Text("\(count)")
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.satirMetni).bold()
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
                     .skTekSatir()

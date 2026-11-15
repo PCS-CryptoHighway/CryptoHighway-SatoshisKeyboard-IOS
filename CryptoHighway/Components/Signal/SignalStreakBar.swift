@@ -88,11 +88,11 @@ struct SignalStreakBar: View {
                                         sonAktifISO: progress.lastActiveDate)
         return HStack(spacing: normalizeWidth(4)) {
             Text(s > 0 ? "\(s)" : ZeroLaw.dayOneParcalari.ust)
-                .font(.inter(normalize(14), weight: .bold))
+                .rdlYazi(.satirMetni).bold()
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
             Text(s > 0 ? AppLocale.t("signal.streak.day") : ZeroLaw.dayOneParcalari.alt)
-                .font(.inter(normalize(10), weight: .regular))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
                 .skTekSatir()
         }
@@ -112,11 +112,11 @@ struct SignalStreakBar: View {
                 .fill(levelColor)
                 .frame(width: normalizeWidth(8), height: normalizeWidth(8))
             Text("Lv.\(progress.signalLevel)")
-                .font(.inter(normalize(12), weight: .bold))
+                .rdlYazi(.satirMetni).bold()
                 .foregroundStyle(levelColor)
                 .contentTransition(.numericText())
             Text(levelName)
-                .font(.inter(normalize(10), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
         }
         .padding(.horizontal, normalizeWidth(8))
@@ -131,7 +131,7 @@ struct SignalStreakBar: View {
                 .foregroundStyle(Color.brandAmber.opacity(0.9))
             // ZERO LAW — birikim sayacı "0 XP" basmaz.
             Text(progress.signalXp > 0 ? "\(progress.signalXp) XP" : "\(ZeroLaw.notYet) XP")
-                .font(.inter(normalize(11), weight: .semibold))
+                .rdlYazi(.satirMetni).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Color.rdlMetin.opacity(0.7))

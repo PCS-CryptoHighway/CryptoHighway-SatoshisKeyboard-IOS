@@ -46,12 +46,12 @@ struct ApplySignalSheet: View {
         VStack(spacing: 0) {
             // Header
             Text(AppLocale.t("Review Signal"))
-                .font(.inter(normalize(24), weight: .bold))
+                .rdlYazi(.kartBasligi)
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(24))
 
             Text(AppLocale.t("Adjust allocations. Total must equal 100%."))
-                .font(.inter(normalize(12), weight: .regular))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
@@ -60,11 +60,11 @@ struct ApplySignalSheet: View {
             // Total allocation indicator
             HStack {
                 Text(AppLocale.t("Total:"))
-                    .font(.inter(normalize(13), weight: .semibold))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 Spacer()
                 Text(verbatim: SKSayi.bps(Double(Int(totalAllocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))   // EN 100% · TR %100
-                    .font(.inter(normalize(16), weight: .black))
+                    .rdlYazi(.buyukDeger)
                     .foregroundStyle(isValid ? Color.rdlVurgu : Color.rdlZararCH)
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -99,10 +99,10 @@ struct ApplySignalSheet: View {
                 ], id: \.0) { label, value in
                     VStack(spacing: normalizeHeight(4)) {
                         Text(label)
-                            .font(.inter(normalize(10), weight: .regular))
+                            .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)
                         Text(String(format: "%.2f", value))
-                            .font(.inter(normalize(13), weight: .bold))
+                            .rdlYazi(.satirMetni).bold()
                             .foregroundStyle(
                                 value > 0 ? Color.rdlVurgu : value < 0 ? Color.brandRed : Color.rdlMetin
                             )
@@ -122,7 +122,7 @@ struct ApplySignalSheet: View {
 
             // Apple 3.1.5(a) — simüle ticaret işareti (signal execute pozisyon açar).
             Text(AppLocale.t("sim.notice.positions"))
-                .font(.inter(normalize(10), weight: .regular))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
@@ -154,8 +154,8 @@ struct ApplySignalSheet: View {
                         SFXManager.shared.haptic(.selectionChange)
                         resetAllocations()
                     } label: {
-                        Text(AppLocale.t("Reset to Signal Default"))
-                            .font(.inter(normalize(12), weight: .semibold))
+                        Text(AppLocale.t("signal.apply.resetDefault"))
+                            .rdlYazi(.dugme)
                             .foregroundStyle(Color.rdlSoluk)
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -171,7 +171,7 @@ struct ApplySignalSheet: View {
                             .font(.system(size: 14))
                             .foregroundStyle(Color.rdlSolukIkincil)
                         Text(AppLocale.t("Cancel"))
-                            .font(.inter(normalize(13), weight: .semibold))
+                            .rdlYazi(.dugme)
                             .foregroundStyle(Color.rdlSoluk)
                     }
                 }
@@ -209,7 +209,7 @@ private struct AssetAllocationRow: View {
                 HStack(spacing: normalizeWidth(8)) {
                     CoinIcon(symbol: symbol, size: 28)
                     Text(symbol.buyukHarf(.kod))
-                        .font(.inter(normalize(14), weight: .bold))
+                        .rdlYazi(.kartBasligi)
                         .foregroundStyle(Color.rdlMetin)
                 }
 
@@ -217,7 +217,7 @@ private struct AssetAllocationRow: View {
 
                 // Percentage display
                 Text(verbatim: SKSayi.bps(Double(Int(allocation)) * 100, dil: AppLocale.paraDili, hane: 0...0))
-                    .font(.inter(normalize(16), weight: .black))
+                    .rdlYazi(.buyukDeger)
                     .foregroundStyle(Color.rdlVurgu)
                     .frame(width: normalizeWidth(50), alignment: .trailing)
             }
@@ -234,7 +234,7 @@ private struct AssetAllocationRow: View {
             if Int(allocation) != Int(defaultPercentage) {
                 HStack {
                     Text(String(format: AppLocale.t("signal.streakDefault"), Int(defaultPercentage)))
-                        .font(.inter(normalize(10), weight: .medium))
+                        .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()
                     Button {
@@ -242,7 +242,7 @@ private struct AssetAllocationRow: View {
                         allocation = defaultPercentage
                     } label: {
                         Text(AppLocale.t("Reset"))
-                            .font(.inter(normalize(10), weight: .bold))
+                            .rdlYazi(.dugme)
                             .foregroundStyle(Color.rdlVurgu.opacity(0.6))
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
@@ -277,7 +277,7 @@ private struct CoinIcon: View {
                 .fill(Color.rdlMetin.opacity(0.1))
                 .overlay(
                     Text(String(symbol.prefix(1)).buyukHarf(.kod))
-                        .font(.inter(normalize(size * 0.5), weight: .bold))
+                        .font(.rdlAile(TemaYonetici.yazi.baslik, normalize(size * 0.5), weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 )
         }

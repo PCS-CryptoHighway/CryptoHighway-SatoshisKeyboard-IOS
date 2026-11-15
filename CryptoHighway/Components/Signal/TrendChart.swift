@@ -32,7 +32,7 @@ struct TrendChart: View {
                 Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
                    
             }
-            .font(.inter(normalize(9), weight: .bold))
+            .rdlYazi(.etiket)
             .foregroundStyle(Color.rdlMetin.opacity(0.6))
             .padding(.top, normalizeHeight(40))
         }

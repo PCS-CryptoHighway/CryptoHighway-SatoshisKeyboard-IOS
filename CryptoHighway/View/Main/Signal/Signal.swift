@@ -308,7 +308,7 @@ extension Signal {
                 // "Pozisyonun yok" ≠ "yükleyemedik".
                 VStack(spacing: normalizeHeight(8)) {
                     Text(AppLocale.t("signal.positions.loadFail"))
-                        .font(.inter(normalize(14), weight: .semibold))
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlZararCH)
                         .multilineTextAlignment(.center)
                     // 🔴 HATA EKRANINDA KURTARMA TUŞU ÇIPLAKTI (2026-09-15)
@@ -329,12 +329,12 @@ extension Signal {
                 .padding(.vertical, normalizeHeight(16))
             } else if !signalVM.isPositionsLoading {
                 Text(LocalizedStringKey("signal.empty.title"))
-                    .font(.inter(normalize(20), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(16))
 
                 Text(LocalizedStringKey("signal.empty.reason"))
-                    .font(.inter(normalize(14), weight: .regular))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(16))
                     .padding(.bottom, normalizeHeight(16))
@@ -344,12 +344,12 @@ extension Signal {
 
             VStack(spacing: 0) {
                 Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.currentMarket) } ?? AppLocale.t("signal.currentMarket"))   // TR Güncel Piyasa · değer dile göre (BOĞA/AYI/NÖTR)
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(8))
 
                 Text(verbatim: signalVM.signalData.map { SignalEgilim.etiket($0.marketTrend) } ?? "—")   // veri yokken trend UYDURULMAZ ("No Trend" bir iddiaydı) · değer dile göre (YÜKSELİŞ/DÜŞÜŞ/YATAY)
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.buyukDeger)
                     .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(20))
 

@@ -27,7 +27,7 @@ struct TruePositionCard: View {
             // Header
             HStack(spacing: normalizeWidth(16)) {
                 Text(AppLocale.t("signal.truePosition"))
-                    .font(.inter(normalize(16), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
 
                 Spacer()
@@ -49,7 +49,7 @@ struct TruePositionCard: View {
                                 .foregroundStyle(Color.rdlVurguUstuMetin.opacity(0.5))
                         }
                         Text("Execute")
-                            .font(.inter(normalize(16), weight: .medium))
+                            .rdlYazi(.dugme)
                             .foregroundStyle(isExecuteBlocked ? Color.rdlVurguUstuMetin.opacity(0.5) : Color.rdlVurguUstuMetin)
                         if !isExecuteBlocked {
                             // X127-1: ▶ varlığı #000000 PDF — yazıyla aynı rol; şablon olarak `rdlVurguUstuMetin` (Pro'da aynı siyah).
@@ -75,7 +75,7 @@ struct TruePositionCard: View {
 
                 if executeCount > 0 {
                     Text("\(executeCount)")
-                        .font(.inter(normalize(10), weight: .bold))
+                        .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
                         .contentTransition(.numericText())
                 }
@@ -91,11 +91,11 @@ struct TruePositionCard: View {
                 ForEach(rows) { row in
                     GridRow {
                         Text(row.percentage)
-                            .font(.inter(normalize(11), weight: .bold))
+                            .rdlYazi(.satirMetni).bold()
                             .foregroundStyle(Color.rdlMetin)
 
                         Text(row.label)
-                            .font(.inter(normalize(11), weight: .bold))
+                            .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlVurgu)
                     }
                 }
@@ -112,7 +112,7 @@ struct TruePositionCard: View {
                     .resizable()
                     .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 Text(description)
-                    .font(.inter(normalize(11), weight: .bold))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 Spacer()
             }

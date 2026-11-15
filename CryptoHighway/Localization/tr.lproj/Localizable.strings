@@ -571,7 +571,7 @@
 "RefineMaster is exempt from this check" = "Refine Master kendi kapısından muaftır.";
 "RefineMaster required" = "Refine Master gerekli";
 "Reset" = "Sıfırla";
-"Reset to Signal Default" = "Sinyal Varsayılanına Sıfırla";
+"signal.apply.resetDefault" = "Sinyal Varsayılanına Sıfırla";
 "Restore Purchases" = "Satın Alımları Geri Yükle";
 "Review Signal" = "Sinyali İncele";
 "SCORE" = "PUAN";

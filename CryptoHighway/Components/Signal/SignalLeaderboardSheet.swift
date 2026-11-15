@@ -18,8 +18,9 @@ struct SignalLeaderboardSheet: View {
     @State private var selectedTab: LeaderboardTab = .streak
 
     enum LeaderboardTab: String, CaseIterable {
-        case streak = "Streak"
-        case execute = "Executions"
+        // X276: sekme `rozet` rolüyle büyür; TR karşılığı yok → ad BÜYÜK saklanır (tr_buyuk_ad, «EXECUTİONS» olmasın).
+        case streak = "STREAK"
+        case execute = "EXECUTIONS"
     }
 
     var body: some View {
@@ -30,7 +31,7 @@ struct SignalLeaderboardSheet: View {
                 // Header
                 HStack {
                     Text(AppLocale.t("signal.leaderboard.title"))
-                        .font(.inter(normalize(16), weight: .bold))
+                        .rdlYazi(.kartBasligi)
                         .foregroundStyle(Color.rdlMetin)
                     Spacer()
                     // his:[YOK] — sheet kapatma (xmark).
@@ -79,7 +80,7 @@ struct SignalLeaderboardSheet: View {
                     }
                 } label: {
                     Text(tab.rawValue)
-                        .font(.inter(normalize(14), weight: selectedTab == tab ? .bold : .medium))
+                        .rdlYazi(.rozet)
                         .foregroundStyle(selectedTab == tab ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
@@ -103,15 +104,15 @@ struct SignalLeaderboardSheet: View {
     private var columnHeaders: some View {
         HStack {
             Text("Rank")
-                .font(.inter(normalize(11), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
             Text("User")
-                .font(.inter(normalize(11), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.leading, normalizeWidth(40))
             Spacer()
             Text(selectedTab == .streak ? "Days" : "Count")
-                .font(.inter(normalize(11), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -130,7 +131,7 @@ struct SignalLeaderboardSheet: View {
                 if entries.isEmpty {
                     Spacer()
                     Text(AppLocale.t("signal.leaderboard.empty"))
-                        .font(.inter(normalize(14), weight: .medium))
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSolukIkincil)
                     Spacer()
                 } else {
@@ -162,7 +163,7 @@ struct SignalLeaderboardSheet: View {
                     .frame(width: normalizeWidth(28), height: normalizeWidth(28))
                 if entry.rank > 3 {
                     Text("\(entry.rank)")
-                        .font(.inter(normalize(14), weight: .bold))
+                        .rdlYazi(.satirMetni).bold()
                         .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 }
             }
@@ -173,7 +174,7 @@ struct SignalLeaderboardSheet: View {
 
             // Username
             Text(entry.username)
-                .font(.inter(normalize(14), weight: .semibold))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .padding(.leading, normalizeWidth(8))
@@ -184,7 +185,7 @@ struct SignalLeaderboardSheet: View {
             // ZERO LAW (Doktrin 2. Kural) — Days/Count sütunu bir EFOR
             // sayacıdır; sıfır satır "0" değil kelime basar.
             Text(entry.value > 0 ? "\(entry.value)" : ZeroLaw.notYet)
-                .font(.inter(normalize(entry.value > 0 ? 15 : 11), weight: .semibold))
+                .rdlYazi(.satirMetni).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isCurrentUser ? selfAccent : Color.rdlVurgu)
@@ -219,12 +220,12 @@ struct SignalLeaderboardSheet: View {
 
                     HStack(spacing: normalizeWidth(6)) {
                         Text("You")
-                            .font(.inter(normalize(11), weight: .medium))
+                            .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)
 
                         // ZERO LAW — sıralanmamışta "#0" değil mühür dili.
                         Text(ZeroLaw.rank(userRank.rank))
-                            .font(.inter(normalize(13), weight: .bold))
+                            .rdlYazi(.satirMetni).bold()
                             .foregroundStyle(selfAccent)
                             .accessibilityLabel(ZeroLaw.rankVoice(userRank.rank))
                             .contentTransition(.numericText())

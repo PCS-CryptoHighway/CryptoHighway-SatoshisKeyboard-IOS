@@ -37,12 +37,12 @@ struct BarbellToggleCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(AppLocale.t("signal.barbell.mode"))
-                        .font(.inter(normalize(14), weight: .bold))
+                        .rdlYazi(.kartBasligi)
                         .foregroundStyle(Color.rdlMetin)
 
                     // Cüzdan henüz yoksa "—": bilinmiyor, kapalı DEĞİL.
                     Text(barbellDurumu.map { AppLocale.t($0 ? "signal.barbell.riskOn" : "signal.barbell.riskOff") } ?? "—")
-                        .font(.inter(normalize(11), weight: .medium))
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(barbellDurumu == nil ? Color.rdlSoluk : Color.brandCyan)
                 }
 
@@ -80,7 +80,7 @@ struct BarbellToggleCard: View {
                         .font(.system(size: normalize(24), weight: .semibold))
                         .foregroundStyle(feedbackColor)
                     Text(text)
-                        .font(.inter(normalize(13), weight: .bold))
+                        .rdlYazi(.kartBasligi)
                         .foregroundStyle(Color.rdlMetin)
                         .multilineTextAlignment(.center)
                 }

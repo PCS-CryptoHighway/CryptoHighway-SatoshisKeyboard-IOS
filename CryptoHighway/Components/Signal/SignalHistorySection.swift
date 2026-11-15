@@ -20,7 +20,7 @@ struct SignalHistorySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(AppLocale.t("signal.streakHistory"))
-                .font(.inter(normalize(16), weight: .bold))
+                .rdlYazi(.kartBasligi)
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
 
@@ -60,7 +60,7 @@ struct SignalHistorySection: View {
     private var hataState: some View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("signal.history.loadFail"))
-                .font(.inter(normalize(14), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlZararCH)
                 .multilineTextAlignment(.center)
             // 🔴 ÜÇÜNCÜ NÜSHA (2026-09-15 · hüküm 21.234 · ikiz ekran kuralı)
@@ -111,13 +111,13 @@ struct SignalHistorySection: View {
                 .padding(.bottom, normalizeHeight(2))
 
             Text(AppLocale.t("signal.history.empty"))
-                .font(.inter(normalize(14), weight: .bold))
+                .rdlYazi(.kartBasligi)
                 .foregroundStyle(Color.rdlMetin.opacity(0.75))
 
             // SEBEP — "boş" bir olgu; oyuncunun bilmediği ŞART bu satırdadır.
             // Sahte kıtlık ya da zahmetsizlik dili YOK: yalnızca mekanik.
             Text(AppLocale.t("signal.history.empty.body"))
-                .font(.inter(normalize(12), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -132,7 +132,7 @@ struct SignalHistorySection: View {
                         Image(systemName: "arrow.right.circle.fill")
                             .font(.system(size: normalize(11), weight: .semibold))
                         Text(AppLocale.t("signal.history.empty.cta"))
-                            .font(.inter(normalize(11), weight: .black))
+                            .rdlYazi(.dugme)
                             .skHarfAraligi(1)
                             .skTekSatir()
                     }
@@ -181,7 +181,7 @@ private struct SignalHistoryCard: View {
             // Top row: assets + status badge
             HStack {
                 Text(card.assetsSummary)
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
 
@@ -196,7 +196,7 @@ private struct SignalHistoryCard: View {
                     dateLabel(title: AppLocale.t("signal.history.entry"), value: formatDate(entry))
                 }
                 if let exit = card.officialExitAt ?? card.exitAt {
-                    dateLabel(title: "Exit", value: formatDate(exit))
+                    dateLabel(title: "EXIT", value: formatDate(exit))   // X276: `etiket` rolü büyütür; TR karşılığı yok → ad BÜYÜK saklanır (tr_buyuk_ad, «EXİT» olmasın)
                 }
                 Spacer()
             }
@@ -222,7 +222,7 @@ private struct SignalHistoryCard: View {
     // MARK: - Subviews
     private var statusBadge: some View {
         Text(card.statusLabel)
-            .font(.inter(normalize(10), weight: .bold))
+            .rdlYazi(.rozet)
             .foregroundStyle(card.isOpen ? .cyan : Color.rdlSoluk)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
@@ -236,10 +236,10 @@ private struct SignalHistoryCard: View {
     private func dateLabel(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.inter(normalize(10), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSolukIkincil)
             Text(value)
-                .font(.inter(normalize(12), weight: .semibold))
+                .rdlYazi(.satirMetni).bold()
                 .foregroundStyle(Color.rdlMetin.opacity(0.7))
         }
     }
@@ -247,10 +247,10 @@ private struct SignalHistoryCard: View {
     private func pnlLabel(title: String, value: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.inter(normalize(10), weight: .medium))
+                .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSolukIkincil)
             Text(verbatim: SKSayi.yuzde(value, dil: AppLocale.paraDili, hane: 2))   // EN +1.25% · TR +%1,25
-                .font(.inter(normalize(14), weight: .bold))
+                .rdlYazi(.buyukDeger)
                 .foregroundStyle(value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH)
                 .contentTransition(.numericText())
         }

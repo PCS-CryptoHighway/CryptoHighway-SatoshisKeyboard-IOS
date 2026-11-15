@@ -627,7 +627,7 @@
 "RefineMaster is exempt from this check" = "RefineMaster is exempt from this check";
 "RefineMaster required" = "RefineMaster required";
 "Reset" = "Reset";
-"Reset to Signal Default" = "Reset to Signal Default";
+"signal.apply.resetDefault" = "Reset to Signal Default";
 "Restore Purchases" = "Restore Purchases";
 "Review Signal" = "Review Signal";
 "SCORE" = "SCORE";

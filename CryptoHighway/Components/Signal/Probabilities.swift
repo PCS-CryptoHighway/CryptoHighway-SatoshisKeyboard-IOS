@@ -33,7 +33,7 @@ struct Probabilities: View {
         HStack {
             VStack {
                 Text("Macro\nEnvironment")
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
@@ -54,7 +54,7 @@ struct Probabilities: View {
                 // barın renk kuralıyla birebir aynı.
                 // X251: veri yokken hüküm YOK — «Nötr» 0'dan türeyen bir iddiaydı; «—».
                 Text(verbatim: Self.makroHukmu(signalVM.signalData?.mtpiValue))
-                    .font(.inter(normalize(10), weight: .bold))
+                    .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
 
@@ -70,15 +70,15 @@ struct Probabilities: View {
                     HStack {
                         VStack(spacing: normalizeHeight(12)){
                             Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
-                                .font(.inter(normalize(9), weight: .bold))
+                                .rdlYazi(.etiket)
                             Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
-                                .font(.inter(normalize(9), weight: .bold))
+                                .rdlYazi(.etiket)
                             Text("0")
-                                .font(.inter(normalize(9), weight: .bold))
+                                .rdlYazi(.etiket)
                             Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
-                                .font(.inter(normalize(9), weight: .bold))
+                                .rdlYazi(.etiket)
                             Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
-                                .font(.inter(normalize(9), weight: .bold))
+                                .rdlYazi(.etiket)
                         }
                         
                         Spacer()
@@ -131,11 +131,11 @@ struct Probabilities: View {
             )
             VStack {
                 Text("Medium")
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("signal.trendProbability"))
-                    .font(.inter(normalize(10), weight: .bold))
+                    .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                 Rectangle()
@@ -156,10 +156,10 @@ struct Probabilities: View {
                     )
                     VStack {
                         Text("MTPI")
-                            .font(.inter(normalize(13), weight: .bold))
+                            .rdlYazi(.kartBasligi)
                             .foregroundStyle(Color.rdlMetin)
                         Text(verbatim: Self.endeksMetni(signalVM.signalData?.mtpiValue))
-                            .font(.inter(normalize(9), weight: .bold))
+                            .rdlYazi(.satirMetni).bold().skTekSatir()
                             .foregroundStyle(
                                 mtpi > 0
                                     ? Color.rdlKazancCH
@@ -183,11 +183,11 @@ struct Probabilities: View {
 
             VStack {
                 Text(AppLocale.t("signal.horizon.long"))   // LTPI ufku; işlem yönü "Long" değil
-                    .font(.inter(normalize(14), weight: .bold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("signal.trendProbability"))
-                    .font(.inter(normalize(10), weight: .bold))
+                    .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                 Rectangle()
@@ -208,10 +208,10 @@ struct Probabilities: View {
                     )
                     VStack {
                         Text("LTPI")
-                            .font(.inter(normalize(13), weight: .bold))
+                            .rdlYazi(.kartBasligi)
                             .foregroundStyle(Color.rdlMetin)
                         Text(verbatim: Self.endeksMetni(signalVM.signalData?.ltpiValue))
-                            .font(.inter(normalize(9), weight: .bold))
+                            .rdlYazi(.satirMetni).bold().skTekSatir()
                             .foregroundStyle(
                                 ltpi > 0
                                     ? Color.rdlKazancCH
