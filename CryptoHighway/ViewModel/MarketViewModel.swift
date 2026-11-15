@@ -25,6 +25,9 @@ final class MarketViewModel: ObservableObject {
     /// `0`ı hem "değişmedi" hem "bilinmiyor" demekti; Pro BTC satırı ticker
     /// gelmeden `+0.00%` basıyordu (uydurma sıfır). Bilinmiyorsa `—`.
     @Published var dayChangeBilinen = false
+    /// X306: 24 saat önceki fiyat (aynı `/market/tickers` kaydından: `currentPrice − priceChange24h`). Varken
+    /// `dayChange`/`dayChangePct` her canlı tikte ondan türer (`SK24SaatDegisim`); yokken ticker sayıları aynen.
+    private var gun24Referans: Double?
     @Published var day24High: Double = 0
     @Published var day24Low: Double = 0
     @Published var day24Vol: Double = 0
@@ -86,6 +89,7 @@ final class MarketViewModel: ObservableObject {
                 guard price > 0, price != self.lastPrice else { return }
 
                 self.lastPrice = price
+                self.degisimiCanliyaBagla()
                 self.applyTickToCandles(price: price)
                 self.tazelikYaz()
             }
@@ -107,6 +111,7 @@ final class MarketViewModel: ObservableObject {
                 guard price > 0, price != self.lastPrice else { return }
 
                 self.lastPrice = price
+                self.degisimiCanliyaBagla()
                 self.applyTickToCandles(price: price)
             }
             .store(in: &listenerCancellables)
@@ -188,7 +193,7 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
-        if self.symbol != cleanSymbol { self.dayChangeBilinen = false }
+        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil }
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
@@ -290,6 +295,13 @@ final class MarketViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// X306: 24 sa değişim canlı fiyatla aynı anda değişir (referans aynı ticker kaydından; yoksa ticker sayıları aynen).
+    private func degisimiCanliyaBagla() {
+        let g = SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, gelenDegisim: dayChange, gelenYuzde: dayChangePct)
+        if g.degisim != dayChange { dayChange = g.degisim }
+        if g.yuzde != dayChangePct { dayChangePct = g.yuzde }
+    }
+
     private func loadTickerStats(for symbol: String) {
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -311,6 +323,8 @@ final class MarketViewModel: ObservableObject {
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
                     self.dayChangeBilinen = ticker.priceChangePercentage24h != nil
+                    self.gun24Referans = ticker.gun24Referans
+                    self.degisimiCanliyaBagla()
                     self.day24High = ticker.high24h ?? 0
                     self.day24Low = ticker.low24h ?? 0
                     self.day24Vol = ticker.totalVolume ?? 0

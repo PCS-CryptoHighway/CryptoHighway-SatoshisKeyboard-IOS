@@ -40,6 +40,10 @@ struct MarketTicker: Decodable, Identifiable {
     let priceChangePercentage7d: Double?
     let totalVolume: Double?
     let marketCap: Double?
+
+    /// X306: 24 saat önceki fiyat (CoinGecko tanımı `currentPrice − priceChange24h`). Yalnız 24 sa değişimin referansı;
+    /// fiyat olarak `lastPrice`'a / depoya yazılmaz (X227).
+    var gun24Referans: Double? { SK24SaatDegisim.referans(anlik: currentPrice, degisim: priceChange24h) }
 }
 
 struct MarketCoinInfoResponse: Decodable {
