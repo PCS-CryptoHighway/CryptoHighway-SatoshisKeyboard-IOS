@@ -130,6 +130,9 @@ struct AchievementsTeaserCard: View {
         .buttonStyle(LFAPressStyle())
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
+            // X311 · G28 aynı rol: okunmamış kaynak istenir (ekranla aynı kural).
+            if !userVM.envanterTam { userVM.getUserItems() }
+            if userVM.wallet == nil { userVM.getUserWallet() }
         }
         // Denetim fix (build 206) — async veri gelince yeniden hesapla (soğuk
         // açılışta sayaç 0 kalmasın; recompute idempotent).

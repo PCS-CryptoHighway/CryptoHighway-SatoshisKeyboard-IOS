@@ -84,6 +84,8 @@ MUTANTLAR = [
     ("M29 özet okunmadan → N", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", '                        Text(!vm.veriHazir\n                             ? "\\(ZeroLaw.unknownTight) / \\(vm.totalCount)"\n                             : vm.totalUnlocked > 0', "                        Text(vm.totalUnlocked > 0", "G28"),
     ("M30 çubuk okunmadan dolar", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", "ProgressView(value: vm.veriHazir && vm.totalCount > 0", "ProgressView(value: vm.totalCount > 0", "G28"),
     ("M31 özet çubuğu okunmadan dolar", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", "        guard vm.veriHazir, vm.totalCount > 0 else { return 0 }\n", "        guard vm.totalCount > 0 else { return 0 }\n", "G28"),
+    ("M33 ekran envanteri istemez", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", "            if !userVM.envanterTam { userVM.getUserItems() }\n", "", "G28"),
+    ("M34 özet cüzdanı istemez", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", "            if userVM.wallet == nil { userVM.getUserWallet() }\n", "", "G28"),
     ("M32 imza yok", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "static func girdiImzasi(userVM: UserViewModel, signalVM: SignalViewModel) -> String {", "static func girdiImzasiEski(userVM: UserViewModel, signalVM: SignalViewModel) -> String {", "V1"),
     # V1
     ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),

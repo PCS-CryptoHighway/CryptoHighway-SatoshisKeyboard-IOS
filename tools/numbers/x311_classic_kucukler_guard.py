@@ -30,6 +30,9 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       (b) `girdiImzasi(userVM:signalVM:)` ilerleme (longestStreak · longestChainCount · bestPeakAps) · envanterTam ·
           cüzdan p1xBalance · eşya sayısı + adet + seviye toplamını taşır; Achievements ekranı ve Profil özet kartı
           `.onChange(of: AchievementsViewModel.girdiImzasi(` ile `recompute` eder.
+      (d) İki ekran da okunmamış kaynağı İSTER (`if !userVM.envanterTam { userVM.getUserItems() }` ·
+          `if userVM.wallet == nil { userVM.getUserWallet() }`, ilerlemenin var olan kuralıyla aynı) — ölçüldü: SK çipinden
+          açılışta ikisi okunmamış kalıyor, sayaç dakikalarca «—».
       (c) Okunmadan sayı yerine `ZeroLaw.unknownTight` («—»): ekran `!vm.veriHazir ? ZeroLaw.unknownTight`, özet kartı
           `!vm.veriHazir ? "\(ZeroLaw.unknownTight) / \(vm.totalCount)"`; ilerleme çubukları `veriHazir`a bağlı.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
@@ -217,6 +220,9 @@ def g28(yasa: dict) -> None:
     for ad, t in (("AchievementsView", ek), ("AchievementsTeaserCard", oz)):
         if not re.search(tetik, t):
             yasa["G28"].append(f"{ad}: girdi imzası değişince `recompute` yok")
+    for ad, t in (("AchievementsView", ek), ("AchievementsTeaserCard", oz)):
+        if "if !userVM.envanterTam { userVM.getUserItems() }" not in t or "if userVM.wallet == nil { userVM.getUserWallet() }" not in t:
+            yasa["G28"].append(f"{ad}: okunmamış envanter / cüzdan istenmiyor (sayaç «—»da kalır)")
     if not re.search(r"!vm\.veriHazir \? ZeroLaw\.unknownTight\s*: vm\.totalUnlocked > 0 \? \"\\\(vm\.totalUnlocked\)\" : ZeroLaw\.notYet", ek):
         yasa["G28"].append("AchievementsView: okunmadan «—» değil (sıfır iddiası «NOT YET»)")
     if "ProgressView(value: vm.veriHazir && vm.totalCount > 0" not in ek:

@@ -96,6 +96,10 @@ struct AchievementsView: View {
             //    Boş veriyle "kilitli" çizmek, oyuncunun KAZANDIĞI rozeti
             //    kilitli göstermektir.
             if signalVM.signalProgress == nil { signalVM.fetchSignalProgress() }
+            // X311 · G28: sayacın iki kaynağı da aynı kuralla — okunmamışsa istenir
+            // (ölçüldü: SK çipinden açılışta envanter / cüzdan okunmamış kalıyor, sayaç «—»).
+            if !userVM.envanterTam { userVM.getUserItems() }
+            if userVM.wallet == nil { userVM.getUserWallet() }
             guard !entered else { return }
             withAnimation(RDLMotion.honest(RDLMotion.arrive)) { entered = true }
         }
