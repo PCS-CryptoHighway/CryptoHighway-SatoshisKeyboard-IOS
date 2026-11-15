@@ -257,6 +257,16 @@ struct SKTahtaPozisyonuDTO: Decodable, Equatable {
     let entryPrice: Double
     let ageMs: Double
     let pnlPct: Double?
+    /// X286 · B89 (eksiltme): sunucu oyuncunun klavyesini de yollar (`TahtaPozisyonu.leverage` +
+    /// `keyboard {tier, plus, name}`, `terminal.rules.ts:157-166`); pilot ayrıntının ilk satırı
+    /// «{ad} · {kaldıraç}» (`BoardPanel.tsx:122-126`). Eski sunucu yollamazsa `nil` (satır yazılmaz).
+    var leverage: Double? = nil
+    var keyboard: Klavye? = nil
+
+    /// Ad sunucunun `displayName`i (kart başlığındaki klavye adıyla aynı rol); istemci uydurmaz.
+    struct Klavye: Decodable, Equatable {
+        let name: String
+    }
 }
 
 struct SKTahtaDTO: Decodable, Equatable {

@@ -94,6 +94,12 @@ struct SKTahtaPaneli: View {
     /// Satır ayrıntısı: FOLLOW (not yet) · COPY (formu doldurur).
     private func ayrinti(_ satir: SKTahtaSatiriDTO) -> some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
+            // X286 · B89: pilot `BoardPanel.tsx:122-126` ilk satırı — oyuncunun klavyesi «{ad} · {kaldıraç}»
+            // (ad sunucunun, kaldıraç `SKKlavyeMerdiveni.kaldiracYazisi`); yeni söz yok. Sunucu yollamazsa satır yok.
+            if let klavye = SKTahtaSatiriBicim.klavye(satir, dil: AppLocale.paraDili) {
+                SKYuzeyDurumu(metin: klavye, sarar: true)
+                    .monospacedDigit()
+            }
             // X262: pilot `BoardPanel.tsx:128` — taraf · piyasa · giriş · yaş · PnL%, taraf renginde; uygulamanın
             // MEVCUT sözleri (`sk.terminal.long/short`, `sk.terminal.poz.entry`) ve yaş biçimi (`SKGecenSure`).
             if let ozet = SKTahtaSatiriBicim.pozisyon(satir, dil: AppLocale.paraDili) {
@@ -189,6 +195,15 @@ private struct SKTahtaSatiri: View {
 /// Tahta satırının pozisyon özeti — saf (nöbet probe'u derler). Sözler uygulamada var olanlar.
 enum SKTahtaSatiriBicim {
     static func short(_ s: SKTahtaSatiriDTO) -> Bool { s.side == "short" }
+
+    /// X286 · B89: `Satoshi's Keyboard Standard +0 · 1.0x` (TR `… · 1,0x`). Ad ya da kaldıraç yoksa
+    /// yalnız olan; ikisi de yoksa `nil`.
+    static func klavye(_ s: SKTahtaSatiriDTO, dil: SKParaDili) -> String? {
+        guard let p = s.position else { return nil }
+        let parca = [p.keyboard?.name, p.leverage.map { SKKlavyeMerdiveni.kaldiracYazisi($0, dil: dil) }]
+            .compactMap { $0 }.filter { !$0.isEmpty }
+        return parca.isEmpty ? nil : parca.joined(separator: " · ")
+    }
 
     /// `LONG BTC · entry $64,480.12 · 3m · +0.40%` (TR `LONG BTC · giriş $64.480,12 · 3 dk · +%0,40`).
     /// Taraf ya da pozisyon yoksa `nil` (çağıran «Holding BTC right now.» cümlesine düşer).

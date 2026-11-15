@@ -17,6 +17,8 @@ SK = KOK / "CryptoHighway/SK"
 EMIR = SK / "Terminal/SKEmirPaneli.swift"
 DURUM = SK / "Terminal/SKTerminalDurumu.swift"
 YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
+SERVIS = SK / "Terminal/SKTerminalServisi.swift"
+TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
 MUTASYONLAR = [
@@ -38,6 +40,13 @@ MUTASYONLAR = [
      "        kaldirac ?? Self.sk1Pozisyonu(acikPozisyonlar)?.leverage\n", "        kaldirac\n"),
     ("K3 yuvanın kademesi ayrı kaynaktan", "K KADEME", YUVA,
      "SKAjan.kademe(kaldirac: kaldirac)", "SKAjan.kademe(kaldirac: durum.kaldirac)"),
+    ("T1 DTO kaldıracı çözmez (davranış)", "T yeni gövdede klavye çözülmedi", SERVIS,
+     "    var leverage: Double? = nil\n    var keyboard: Klavye? = nil\n", "    var leverage: Double? { nil }\n    var keyboard: Klavye? = nil\n"),
+    ("T2 ayrıntı klavye satırını basmaz", "T AYRINTI", TAHTA,
+     "            if let klavye = SKTahtaSatiriBicim.klavye(satir, dil: AppLocale.paraDili) {",
+     "            if let klavye = Optional<String>.none {"),
+    ("T3 ad istemcide uydurulur", "T BİÇİM", TAHTA,
+     "        let parca = [p.keyboard?.name,", "        let parca = [Optional(\"Standard\"),"),
 ]
 
 

@@ -11,6 +11,9 @@ Her yasa bir kusurun geri dönmesini yakalar.
       `SKTekSatirBant` swiftc probe'unda (açılış reddi kotasyon tazelemesinde KALIR).
   K · Kaldıraç tek kaynak (B99-a): NEW POSITION başlığı ve EQUIPPED KEYBOARD yuvası (değer + sanatın
       kademesi) `SKTerminalDurumu.kusanilanKaldirac` okur — kotasyon, yoksa açık SK_1 pozisyonu.
+  T · Tahta ayrıntısında klavye (B89, eksiltme): `SKTahtaPozisyonuDTO` sunucunun `leverage` +
+      `keyboard.name` alanlarını çözer (probe: yeni ve ESKİ gövde); ayrıntının ilk satırı
+      `SKTahtaSatiriBicim.klavye` = «{ad} · {kaldıraç}» (`SKKlavyeMerdiveni.kaldiracYazisi`), yeni söz yok.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
@@ -30,6 +33,8 @@ SK = KOK / "CryptoHighway/SK"
 EMIR = SK / "Terminal/SKEmirPaneli.swift"
 DURUM = SK / "Terminal/SKTerminalDurumu.swift"
 YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
+SERVIS = SK / "Terminal/SKTerminalServisi.swift"
+TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -64,6 +69,7 @@ def swiftc() -> str | None:
 PROBE = r'''
 import Foundation
 __BANT__
+__TAHTA__
 enum H: Equatable { case tetik, ag }
 var hata = 0
 func bak(_ ad: String, _ a: H?, _ b: H?) { if a != b { print("🔴 \(ad): \(String(describing: a)) ≠ \(String(describing: b))"); hata += 1 } }
@@ -79,6 +85,14 @@ bak("R kotasyon bandı başarılı kotasyonda kalıyor", b.satir, nil)
 b.yaz(.tetik, kaynak: .acilis); b.yaz(nil, kaynak: .acilis)
 bak("R yeni basış bandı silmiyor", b.satir, nil)
 if b.kaynak != nil { print("🔴 R boş bandın kaynağı kaldı"); hata += 1 }
+let yeni = #"{"entryPrice":64480.12,"leverage":2.5,"keyboard":{"tier":"paragon","plus":3,"name":"Satoshi's Keyboard Paragon +3"},"openedAt":"2026-11-15T00:00:00Z","ageMs":185000,"pnlPct":-0.4}"#
+let eski = #"{"entryPrice":1900.5,"ageMs":1000,"pnlPct":null}"#
+do {
+    let y = try JSONDecoder().decode(SKTahtaPozisyonuDTO.self, from: Data(yeni.utf8))
+    if y.leverage != 2.5 || y.keyboard?.name != "Satoshi's Keyboard Paragon +3" { print("🔴 T yeni gövdede klavye çözülmedi: \(y)"); hata += 1 }
+    let e = try JSONDecoder().decode(SKTahtaPozisyonuDTO.self, from: Data(eski.utf8))
+    if e.leverage != nil || e.keyboard != nil { print("🔴 T eski gövde: \(e)"); hata += 1 }
+} catch { print("🔴 T çözme hatası: \(error)"); hata += 1 }
 print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 '''
 
@@ -86,6 +100,10 @@ print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 def probe(kirmizi: list[str]) -> bool | None:
     durum = DURUM.read_text(encoding="utf-8")
     bant = govde(durum, "enum SKBantKaynagi") + "\n" + govde(durum, "struct SKTekSatirBant")
+    tahta = govde(SERVIS.read_text(encoding="utf-8"), "struct SKTahtaPozisyonuDTO")
+    if "struct SKTahtaPozisyonuDTO" not in tahta:
+        kirmizi.append("T PROBE: `SKTahtaPozisyonuDTO` kesilemedi")
+        return False
     if "struct SKTekSatirBant" not in bant or "enum SKBantKaynagi" not in bant:
         kirmizi.append("R PROBE: `SKBantKaynagi` / `SKTekSatirBant` kesilemedi")
         return False
@@ -94,7 +112,7 @@ def probe(kirmizi: list[str]) -> bool | None:
         return None
     with tempfile.TemporaryDirectory() as td:
         kaynak = Path(td) / "p.swift"
-        kaynak.write_text(PROBE.replace("__BANT__", bant), encoding="utf-8")
+        kaynak.write_text(PROBE.replace("__BANT__", bant).replace("__TAHTA__", tahta), encoding="utf-8")
         cikti = Path(td) / "p"
         d = subprocess.run([sc, str(kaynak), "-o", str(cikti)], capture_output=True, text=True,
                            env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=300)
@@ -111,7 +129,7 @@ def probe(kirmizi: list[str]) -> bool | None:
 
 
 def main() -> int:
-    for p in (EMIR, DURUM, YUVA):
+    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA):
         if not p.is_file():
             print(f"🔴 VAKUM: {p} yok")
             return 2
@@ -168,6 +186,20 @@ def main() -> int:
     if not re.search(r"func\s+kusanilanKaldirac\([^)]*\)\s*->\s*Double\?\s*\{\s*kaldirac\s*\?\?\s*Self\.sk1Pozisyonu\(acikPozisyonlar\)\?\.leverage\s*\}", durum):
         k.append("K SIRA: `kusanilanKaldirac` önce kotasyon, sonra açık SK_1 pozisyonu okumuyor")
 
+    # T · tahta ayrıntısında klavye (B89)
+    tahta = yorumsuz(TAHTA.read_text(encoding="utf-8"))
+    bicim = govde(tahta, "static func klavye(")
+    if "p.keyboard?.name" not in bicim or "SKKlavyeMerdiveni.kaldiracYazisi(" not in bicim:
+        k.append("T BİÇİM: `SKTahtaSatiriBicim.klavye` sunucunun adı + `kaldiracYazisi` değil")
+    if re.search(r'AppLocale\.t\(', bicim):
+        k.append("T SÖZ: klavye satırına söz eklenmiş (pilot satırında sabit söz yok; önek Onay ister)")
+    ayr = govde(tahta, "private func ayrinti(")
+    i_k, i_p = ayr.find("SKTahtaSatiriBicim.klavye(satir"), ayr.find("SKTahtaSatiriBicim.pozisyon(satir")
+    if i_k < 0:
+        k.append("T AYRINTI: ayrıntı klavye satırını basmıyor (eksiltme)")
+    elif i_p >= 0 and i_k > i_p:
+        k.append("T SIRA: klavye satırı ayrıntının ilk satırı değil (pilot `BoardPanel.tsx:122`)")
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -179,7 +211,7 @@ def main() -> int:
     vektor = PROBE.count('bak("')
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
           f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
-          f"başlık = yuva kaldıracı (tek kaynak)")
+          f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde)")
     return 0
 
 
