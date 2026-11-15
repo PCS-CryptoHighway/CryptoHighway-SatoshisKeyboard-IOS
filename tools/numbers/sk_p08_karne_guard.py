@@ -215,7 +215,7 @@ def kablo(yasa: dict[str, list[str]], k8: str, kk: str, ka: str) -> None:
         yasa["K"].append("SKKalipKarnesi.varMi P08 taşımıyor (karne bölümü çizilmez)")
     if not re.search(r'if tur\.kalip == \.tasfiye \{\s*SKP08SonKapanis\(tur: tur, ucretOrani: ders\?\.sabitler\["FEE"\]\?\.deger\.sayi\)', kak):
         yasa["K"].append("SKKarne tur bölümünde `tur.kalip == .tasfiye` → SKP08SonKapanis (ders FEE) yok")
-    if not re.search(r'if tur\.sonuc\?\["kapanis"\]\?\.metinDegeri != "tasfiye" \{\s*SKKarneSatiri\(etiket: String\(format: AppLocale\.t\("sk\.train\.etiket\.ucret"', kak):
+    if not re.search(r'if tur\.sonuc\?\["kapanis"\]\?\.metinDegeri != "tasfiye" \{\s*SKKarneSatiri\(etiket: SKUcretSatiri\.etiket\(oran: ucretOrani\)', kak):   # X261 S18 çapası
         yasa["K"].append("tasfiyede genel FEE toplamı gizlenmiyor (kartın EXIT/OPEN FEE'sinin altında üçüncü ücret satırı, d1 Z2)")
     k8g = k8k[k8k.find("struct SKP08SonKapanis"):]
     if "+ Text(verbatim: ek).foregroundColor(Self.renk(.veri)))" not in k8g:

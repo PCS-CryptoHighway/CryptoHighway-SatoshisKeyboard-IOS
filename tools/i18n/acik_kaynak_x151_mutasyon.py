@@ -76,7 +76,7 @@ M = [
     ("M30 karışık girintili blok akar", URETEC, "if len(devam) != 1 or ", "if ", [G], {"beklenen": "A5 fikstür 2"}),
     ("M31 aynen bloğun ortak girintisi sökülmez", URETEC, '"\\n".join(y[g:] for y in s)', '"\\n".join(s)', [G], {"beklenen": "A5 fikstür 2"}),
     ("M32 sayfada akan blok satır sonlu (elle/eski akış)", HTML, '<p class="d">TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION</p>', '<p class="d">TERMS AND CONDITIONS FOR USE, REPRODUCTION,\nAND DISTRIBUTION</p>', [G], {"beklenen": "A5 sayfada 1 akan blokta"}),
-    ("M33 sayfa aynen bloğu yeniden kırar (CSS)", HTML, ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto}", ".l pre{margin:0 0 8px}", [G], {"beklenen": "A5 sayfa CSS'i eksik"}),
+    ("M33 sayfa aynen bloğu yeniden kırar (CSS)", HTML, ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto;font-family:ui-monospace,Menlo,monospace}", ".l pre{margin:0 0 8px}", [G], {"beklenen": "A5 sayfa CSS'i eksik"}),
     ("M34 Apache §2 madde olmaktan çıkar", HTML, '<div class="m"><span class="i">2.</span><span>Grant of Copyright', '<div class="m"><span class="i">2</span><span>Grant of Copyright', [G], {"beklenen": "A5 Apache §2 asılı girintili madde değil"}),
 ]
 

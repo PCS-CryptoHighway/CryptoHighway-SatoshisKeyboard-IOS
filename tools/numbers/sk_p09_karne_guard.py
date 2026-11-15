@@ -318,7 +318,7 @@ def iki_dal(yasa: dict[str, list[str]], karne: str, oyn: str) -> None:
         yasa["K"].append(f"SKKarne: bayrak kullanımı `!rejim` {ka.count('!rejim')} (3) · `rejim ? nil :` {ka.count('rejim ? nil :')} (1) değil")
     if 'rozet: rejim ? nil : SKRozet(metin: AppLocale.t("sk.rozet.sanal", value: "VIRTUAL $"), renk: .rdlSoluk, bicim: .ciplak)) {' not in ka:
         yasa["K"].append("SKKarne: rejimde VIRTUAL $ rozeti çiziliyor (d1 Z9) ya da öteki derslerin rozeti değişti")
-    if not re.search(r"if !rejim \{\s*SKTurSonucu\(tur: tur, net: net\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
+    if not re.search(r"if !rejim \{\s*SKTurSonucu\(tur: tur, net: net, ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi\)\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: rejimde brüt/ücret/net gizlenmiyor ya da öteki derslerin SKTurSonucu yolu değişti")
     if not re.search(r"odulGold: sefer\.odul\?\.gold,\s*seferAcik: sefer\.durum == \.acik,\s*ucretOrani: ders\?\.sabitler\[\"FEE\"\]\?\.deger\.sayi, sablonlar: ders\?\.sonucCumleleri \?\? \[:\](?:,\s*hedefTur: sefer\.hedefTur, bitenTur: sefer\.bitenTur, p11Acik: p11Acik(?:,\s*p15VoidSebepleri: p15VoidSebepleri(?:,\s*seferId: sefer\.id, p16TurYeri: p16TurYeri,\s*p16TurBoyu: p16TurBoyu, p16VoidSebepleri: p16VoidSebepleri)?)?)?\)\s*(?:\.p17Baglami\([^)]*\)\s*)?.*?if !rejim \{\s*Rectangle\(\)\.fill\(Color\.rdlCizgi\)\.frame\(height: 1\)\s*\}", ka):
         yasa["K"].append("SKKarne: kalıp karnesine gold geçmiyor ya da öteki derslerin karne çizgisi değişti")

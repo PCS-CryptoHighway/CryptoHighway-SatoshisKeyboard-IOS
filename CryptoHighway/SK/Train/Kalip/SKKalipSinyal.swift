@@ -301,7 +301,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                                  deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? giris.fiyat,
                                  degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adetMetni)
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(giris.ucretP1x), degerRengi: SKUcretSatiri.renk(giris.ucretP1x))
             }
             if g?.giris != nil {
                 SKTrainCanliSonucSatirlari(acik: g?.canli?.acik)
@@ -473,7 +473,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.tp", value: "TAKE-PROFIT"),
                              deger: SKSanalDolar.fiyat(s.tp, dil: AppLocale.paraDili) + " · " + Self.pnl(s.hedefNetP1x, dil),
                              degerRengi: SKTrainRolSunum.renk(.tp))
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(s.stopUcretP1x)), deger: "")
+            SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(s.stopUcretP1x), degerRengi: SKUcretSatiri.renk(s.stopUcretP1x))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil),
                              deger: SKSayi.sayi(s.adet, hane: 5, dil: dil) + " · " + Self.kat(s.kaldiracKati, dil))
         }

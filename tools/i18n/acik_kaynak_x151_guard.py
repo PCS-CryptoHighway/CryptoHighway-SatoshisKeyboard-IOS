@@ -111,7 +111,7 @@ def akis_bulgulari() -> list[str]:
         if not re.search(r'<div class="m" style="margin-left:1\.5em"><span class="i">\(a\)</span>', ap):
             out.append("A5 Apache (a) iç içe madde değil")
         for css in (".m{display:flex}.m .i{flex:none;min-width:2em;padding-right:.4em}",
-                    ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto}",
+                    ".l pre{margin:0 0 8px;white-space:pre;word-break:normal;overflow-x:auto;font-family:ui-monospace,Menlo,monospace}",
                     ".l pre.c{white-space:pre;overflow:hidden}"):
             if css not in h:
                 out.append(f"A5 sayfa CSS'i eksik: {css}")

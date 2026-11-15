@@ -1484,7 +1484,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             return False
         tum = {a for v in tablo.values() for a in v}
         for anahtar, gerek in tablo.items():
-            cs = [c for c in satir_cagrilari(k) if f'"{anahtar}"' in c]
+            # X261 S18: «@» önekli anahtar tırnaksız çağrı izidir (ücret satırı etiketi `SKUcretSatiri.etiket(` tek yoldan).
+            iz = anahtar[1:] if anahtar.startswith("@") else f'"{anahtar}"'
+            cs = [c for c in satir_cagrilari(k) if iz in c]
             if not cs or not all(all(g in c for g in gerek) and not any(o in c for o in tum - set(gerek)) for c in cs):
                 return False
         return True
@@ -1767,10 +1769,10 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                         and re.search(r"delay:\s*ort\(e\.map\(\(x\) => sayi\(x\.delayS\)\)\)", tpsl_ts))
     for ad, kosul in (
         ("CANLI SONUÇ etiket↔alan", eslesir(yapi("SKTrainCanliSonucSatirlari"), {
-            "sk.train.etiket.brut": ("a.brutP1x",), "sk.train.etiket.ucret": ("a.ucretP1x",), "sk.train.etiket.net": ("a.netP1x",)})),
+            "sk.train.etiket.brut": ("a.brutP1x",), "@SKUcretSatiri.etiket(": ("a.ucretP1x",), "sk.train.etiket.net": ("a.netP1x",)})),
         ("GİRİŞ GECİKMESİ etiket↔alan + kovalama amber", eslesir(gecikme, {
             "sk.train.p05.stopIsarette": ("s.stopIsaretteAtr",), "sk.train.p05.stopSimdi": ("s.stopATR",),
-            "sk.train.p05.riskSimdi": ("s.riskP1x",), "sk.train.etiket.ucret": ("s.ucretP1x",)})
+            "sk.train.p05.riskSimdi": ("s.riskP1x",), "@SKUcretSatiri.etiket(": ("s.ucretP1x",)})
             and ".foregroundStyle(s.chase ? Color.rdlAmber : Color.rdlMetin)" in gecikme
             and "degerRengi: s.chase ? .rdlAmber : .rdlMetin" in gecikme),
         ("P04 canlı etiket↔alan + birim", eslesir(bol_canli, {

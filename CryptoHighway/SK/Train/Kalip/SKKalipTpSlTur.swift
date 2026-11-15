@@ -650,7 +650,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                              deger: p.map { SKSanalDolar.fiyat($0.sl, dil: dil) + " · " + Self.pnl($0.stopNetP1x, dil) } ?? "—",
                              degerRengi: p.map { SKTrainPara.renk($0.stopNetP1x) } ?? .rdlSoluk)
             if let p {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(p.ucretSlP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(p.ucretSlP1x), degerRengi: SKUcretSatiri.renk(p.ucretSlP1x))
             }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p11.esik", value: "NET TP NEEDS STOP ≥"),
                              deger: o?.esik.map { e in
@@ -701,7 +701,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                              deger: g?.plan.map { Self.pnl($0.stopNetP1x, dil) } ?? "—",
                              degerRengi: g?.plan.map { SKTrainPara.renk($0.stopNetP1x) } ?? .rdlSoluk)
             if let d = t.dolumlar.first {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(d.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(d.ucretP1x), degerRengi: SKUcretSatiri.renk(d.ucretP1x))
             }
             SKYuzeyDurumu(metin: AppLocale.t("sk.train.p11.kilitli"),
                           renk: .rdlSoluk)
@@ -1245,7 +1245,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                                  deger: Double(giris.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? giris.fiyat,
                                  degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: giris.adetMetni)
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", Self.dolar(giris.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(giris.ucretP1x), degerRengi: SKUcretSatiri.renk(giris.ucretP1x))
             }
             // Blok 534-c · kilitli plan + son taze fiyatla CANLI SONUÇ (taze fiyat yoksa OFFLINE).
             if let g = SKTrainTpSlGorunurDurumu(t.gorunurDurum) {

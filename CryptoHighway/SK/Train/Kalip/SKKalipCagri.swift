@@ -442,7 +442,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                                  deger: Double(d.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? d.fiyat,
                                  degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: d.adetMetni)
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(d.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(d.ucretP1x), degerRengi: SKUcretSatiri.renk(d.ucretP1x))
             }
             if let ok = g.dogrulandi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.sart", value: "CLOSE + VOLUME"),
