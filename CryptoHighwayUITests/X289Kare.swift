@@ -94,17 +94,23 @@ final class X289Kare: XCTestCase {
         var app = baslat(["-sk_dunya", "train", "-sk_pil", "train:lessons"])
         zil(app, "train-kok")
         kaydet("train-kok")
-        // Ders içi: kökteki «Bugünün dersi» kartının tuşu (`pushSkTrainDers`).
-        let devam = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "START", "BAŞLAT", "DEVAM ET"]))
-            .allElementsBoundByIndex.filter { $0.exists && $0.isHittable }.min(by: { $0.frame.minY < $1.frame.minY })
-        if let devam {
-            iz("ders tuşu «\(devam.label)»")
+        // Ders içi: kökteki «Bugünün dersi» tuşu LESSONS listesini açar; listedeki ilk kartın tuşu oynatıcıyı iter
+        // (`pushSkTrainDers`, ders kartı LESSONS çipinin parçası).
+        var acildi = false
+        for adim in 1...2 {
+            let devam = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "START", "BAŞLAT", "DEVAM ET"]))
+                .allElementsBoundByIndex.filter { $0.exists && $0.isHittable }.min(by: { $0.frame.minY < $1.frame.minY })
+            guard let devam else { break }
+            iz("ders tuşu \(adim) «\(devam.label)» y\(Int(devam.frame.minY))")
             devam.tap()
             sleep(8)
+            acildi = adim == 2
+        }
+        if acildi {
             ray(app, "ders", Self.trainRay)
             kaydet("ders-ici")
         } else {
-            iz("ölçülemedi: ders tuşu yok"); kaydet("ders-olculemedi")
+            iz("ölçülemedi: ders oynatıcısı açılmadı"); kaydet("ders-olculemedi")
         }
         app.terminate()
 
@@ -124,8 +130,8 @@ final class X289Kare: XCTestCase {
         app = baslat(["-sk_dunya", "signal"])
         let mtpi = app.staticTexts["MTPI"]
         var n = 0
-        while !(mtpi.exists && mtpi.frame.minY > 100 && mtpi.frame.maxY < app.windows.firstMatch.frame.height * 0.7) && n < 8 {
-            kaydir(app, adim: 0.2); usleep(600_000); n += 1
+        while !(mtpi.exists && mtpi.frame.minY > 150 && mtpi.frame.maxY < app.windows.firstMatch.frame.height * 0.55) && n < 10 {
+            kaydir(app, adim: 0.15); usleep(600_000); n += 1
         }
         metinler(app, "sinyal", iceren: ["MTPI", "LTPI"])
         kaydet("sinyal-mtpi")
@@ -139,10 +145,14 @@ final class X289Kare: XCTestCase {
             for adim in ["1", "2"] {
                 anahtar.tap()
                 usleep(900_000)
+                // Kapatmanın onayı («açık pozisyonları kapatır»): pozisyon yok, onaylanır.
+                let onay = app.buttons.matching(NSPredicate(format: "label IN %@", ["Devam et", "Continue"])).firstMatch
+                if onay.exists && onay.isHittable { iz("barbell-\(adim) onay «\(onay.label)»"); onay.tap(); usleep(700_000) }
                 metinler(app, "barbell-\(adim)", iceren: ["Barbell"])
                 kaydet("barbell-\(adim)")
-                sleep(4)
+                sleep(5)
             }
+            iz("barbell anahtarı sonda: \(String(describing: anahtar.value))")
         } else {
             iz("ölçülemedi: Barbell anahtarı yok ya da açık pozisyon var (kapatmak pozisyonları kapatır)")
         }
@@ -150,19 +160,54 @@ final class X289Kare: XCTestCase {
 
         // 5 · Pro › ACHIEVEMENTS: Master satırları.
         app = baslat(["-sk_dunya", "pro", "-sk_yol", "achievements"])
-        let m = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Master")).firstMatch
+        let m = app.staticTexts.matching(NSPredicate(format: "label == %@", "Master Collector")).firstMatch
         n = 0
-        while !(m.exists && m.frame.minY > 150 && m.frame.maxY < app.windows.firstMatch.frame.height * 0.6) && n < 14 {
+        while !(m.exists && m.frame.minY > 150 && m.frame.maxY < app.windows.firstMatch.frame.height * 0.5) && n < 18 {
             kaydir(app, adim: 0.25); usleep(600_000); n += 1
         }
         metinler(app, "basarim", iceren: ["Master"])
         kaydet("basarim-master")
+        // Kartın açıklaması ayrıntı sayfasında: Apprentice (collector-master-1) · Master Collector (collector-master-3).
+        for (ad, baslik) in [("basarim-master1", "Apprentice"), ("basarim-master3", "Master Collector")] {
+            let kart = app.staticTexts.matching(NSPredicate(format: "label == %@", baslik)).firstMatch
+            var k = 0
+            while !(kart.exists && kart.isHittable && kart.frame.maxY < app.windows.firstMatch.frame.height * 0.8) && k < 10 {
+                kaydir(app, adim: 0.15); usleep(500_000); k += 1
+            }
+            guard kart.exists && kart.isHittable else { iz("ölçülemedi: «\(baslik)» kartı yok"); continue }
+            kart.tap()
+            sleep(2)
+            metinler(app, ad, iceren: ["Master"])
+            kaydet(ad)
+            // Sayfayı kapat (aşağı çek) — kapanmazsa sonraki kart yine ölçülür.
+            let w = app.windows.firstMatch
+            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            sleep(2)
+        }
         app.terminate()
     }
 
+    /// EN turu: yalnız Fun › Terminal kapsül karesi (beş sekme TR'de).
+    func testC() { terminalKapsulu() }
+
     func testB() {
-        // Fun › Terminal: teminat %25 → yeşil «LONG … AÇ» çubuğu kapsülün altından geçerken.
-        var app = baslat(["-sk_dunya", "terminal"])
+        terminalKapsulu()
+        // Beş sekme: kaydırma ortası + sayfa sonu.
+        let app = baslat(["-sk_dunya", "terminal"])
+        for (ad, sekmeAdi) in [("fun", "Fun"), ("train", "Train"), ("keyboard", "Keyboard"), ("signal", "Signal"), ("pro", "Pro")] {
+            if let s = sekme(app, sekmeAdi) { s.tap(); sleep(3) } else { iz("ölçülemedi: \(sekmeAdi) sekmesi yok") }
+            kaydir(app, adim: 0.35); usleep(800_000)
+            kaydet("kapsul-\(ad)-orta")
+            sona(app)
+            kaydet("kapsul-\(ad)-son")
+        }
+        app.terminate()
+    }
+
+    /// Fun › Terminal: teminat %25 → yeşil «LONG … AÇ» çubuğu kapsülün altından geçerken.
+    private func terminalKapsulu() {
+        let app = baslat(["-sk_dunya", "terminal"])
         let yuzde = app.buttons.matching(NSPredicate(format: "label IN %@", ["%25", "25%"])).firstMatch
         var n = 0
         while !(yuzde.exists && yuzde.isHittable) && n < 8 { kaydir(app, adim: 0.2); usleep(600_000); n += 1 }
@@ -176,17 +221,6 @@ final class X289Kare: XCTestCase {
         }
         iz("terminal aç çubuğu: " + (ac.exists ? "«\(ac.label)» y\(Int(ac.frame.minY))–\(Int(ac.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
         kaydet("kapsul-terminal-ac")
-        app.terminate()
-
-        // Beş sekme: kaydırma ortası + sayfa sonu.
-        app = baslat(["-sk_dunya", "terminal"])
-        for (ad, sekmeAdi) in [("fun", "Fun"), ("train", "Train"), ("keyboard", "Keyboard"), ("signal", "Signal"), ("pro", "Pro")] {
-            if let s = sekme(app, sekmeAdi) { s.tap(); sleep(3) } else { iz("ölçülemedi: \(sekmeAdi) sekmesi yok") }
-            kaydir(app, adim: 0.35); usleep(800_000)
-            kaydet("kapsul-\(ad)-orta")
-            sona(app)
-            kaydet("kapsul-\(ad)-son")
-        }
         app.terminate()
     }
 }
