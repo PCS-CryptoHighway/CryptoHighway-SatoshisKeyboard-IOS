@@ -38,14 +38,14 @@ MUTANTLAR = [
      "        if case APIError.server(status: 404, message: _) = error { return true }\n        if case APIError.server(status: 500, message: _) = error { return true }\n", "Y1"),
     # Y2 · sunum
     ("M8 sinyal yok dalı yok", EK, "                } else if signalVM.signalYok {", "                } else if false {", "Y2"),
-    ("M9 sinyal yok dalı hata kırmızısı", EK, "                        subtitle: \"\"\n                    )",
-     "                        subtitle: \"\",\n                        isError: true\n                    )", "Y2"),
+    ("M9 sinyal yok dalı hata kırmızısı", EK, "                        action: { onOpenMarket() }\n                    )",
+     "                        action: { onOpenMarket() },\n                        isError: true\n                    )", "Y2"),
     ("M10 sinyal yok dalı BİLİNMİYOR", EK, "                        title: AppLocale.t(\"No signals yet\"),",
      "                        title: ZeroLaw.unknown,", "Y2"),
     ("M11 uydurma söz", EK, "                        title: AppLocale.t(\"No signals yet\"),",
      "                        title: AppLocale.t(\"signal.none.today\"),", "Y2"),
-    ("M12 sinyal yok dalı RE-READ", EK, "                        subtitle: \"\"\n                    )",
-     "                        subtitle: \"\",\n                        retry: { signalVM.getCurrentSignal(forceRefresh: true) }\n                    )", "Y2"),
+    ("M12 sinyal yok dalı RE-READ", EK, "                        subtitle: \"\",\n",
+     "                        subtitle: \"\",\n                        retry: { signalVM.getCurrentSignal(forceRefresh: true) },\n", "Y2"),
     # Y3 · söz mevcut
     ("M13 TR söz yok", TR_S, "\"No signals yet\" = \"Henüz sinyal yok\";\n", "", "Y3"),
     ("M14 EN söz yok", EN_S, "\"No signals yet\" = \"No signals yet\";\n", "", "Y3"),

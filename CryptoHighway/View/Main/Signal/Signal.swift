@@ -241,9 +241,13 @@ extension Signal {
                     // X251 · «gerçekten yok» (üçüncü hâl): sunucunun dürüst 404'ü.
                     // Hata kutusu DEĞİL — kırmızı ikon, «BİLİNMİYOR», RE-READ yok.
                     // Söz mevcut anahtar «No signals yet» / «Henüz sinyal yok» (yeni söz yok).
+                    // Kapı (boş durum altın standardı): mevcut «BACK TO THE TERMINAL» / «TERMİNALE DÖN»,
+                    // varış ekranın kendi `onOpenMarket`i (pozisyonun evi Terminal).
                     EmptyListView(
                         title: AppLocale.t("No signals yet"),
-                        subtitle: ""
+                        subtitle: "",
+                        actionTitle: AppLocale.t("pnl.analysis.cta.terminal"),
+                        action: { onOpenMarket() }
                     )
                     .padding(.top, normalizeHeight(12))
                 } else {

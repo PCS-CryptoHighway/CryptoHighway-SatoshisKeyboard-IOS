@@ -20,6 +20,7 @@ KAB = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
 SER = "CryptoHighway/Components/Common/AltSeritAcikligi.swift"
 LFA = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 KOKF = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
+AYR = "CryptoHighway/View/Main/Settings/Settings.swift"
 
 KOK_TAK = "            // X258: kapsülün payı içeriğe BURADAN verilir (`SKAltPay` başlığı).\n            .modifier(SKAltPay())\n"
 IT_TAK = "            // X258: itilen ekran da kapsülün payını kendi içeriğinde alır.\n            .modifier(SKAltPay())\n"
@@ -48,6 +49,11 @@ MUTANTLAR = [
     ("M12 dolu tam (sert kenar)", KAB, "static let dolu: Double = 0.8", "static let dolu: Double = 1.0", "B4"),
     ("M13 şerit cam", KAB, "            .background {\n                LinearGradient(stops:",
      "            .background {\n                Rectangle().fill(.ultraThinMaterial)\n                LinearGradient(stops:", "B4"),
+    # B5
+    ("M16 Ayarlar kabı yine padding", AYR, "            .contentMargins(.top, normalizeHeight(20), for: .scrollContent)\n",
+     "            .padding(.top, normalizeHeight(20))\n", "B5"),
+    ("M17 Ayarlar payı ikisi birden", AYR, "            .contentMargins(.top, normalizeHeight(20), for: .scrollContent)\n",
+     "            .contentMargins(.top, normalizeHeight(20), for: .scrollContent)\n            .padding(.top, normalizeHeight(4))\n", "B5"),
     # V1
     ("M14 SKAltPay yok", KAB, "struct SKAltPay: ViewModifier {", "struct SKAltPayEski: ViewModifier {", "V1"),
     ("M15 kabuk dosyası yok", KAB, None, None, "V1"),

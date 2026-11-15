@@ -15,6 +15,9 @@ kaydırınca LONG/SHORT yazısı saatin altında yarım okunuyor, yeşil düğme
      Classic 96 aynen); hiçbir `.padding(.bottom, …)` `SKAltNavigator.ortuPayi` eklemez (LFA rayı x97 G1'de 0).
   B4 SAAT BANDI — `SKSaatSeridi` malzemesiz gradyan; zemin (`Color.rdlZemin`, saydamlıksız) 0'dan `Self.dolu`ya dek tam,
      1'de saydam; `dolu` 0,7 ≤ x < 1 (saat + çentik altı örtülü, alt kenar erir); eski `%55` tepe yok.
+  B5 AYARLAR ÜST BANDI — `Settings` kaydırma kabının üst 20 pt'si içeriğin payı (`.contentMargins(.top, …,
+     for: .scrollContent)`); kaba `.padding(.top, …)` yok (ScrollView güvenli alan kenarından ayrılınca SK'de üst çubuk
+     kayıp gidince ≈160 pt boş koyu bant kalıyordu — EN-TURU S-1).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X258_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -30,7 +33,8 @@ KOK = Path(os.environ.get("SK_X258_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 KABUK = UYG / "SK" / "Kabuk" / "SKKabuk.swift"
 SERIT = UYG / "Components" / "Common" / "AltSeritAcikligi.swift"
-YASALAR = ("B1", "B2", "B3", "B4", "V1")
+AYAR = UYG / "View" / "Main" / "Settings" / "Settings.swift"
+YASALAR = ("B1", "B2", "B3", "B4", "B5", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -84,7 +88,7 @@ def oku(p: Path, yasa: dict) -> str:
 
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
-    kabuk, serit = oku(KABUK, yasa), oku(SERIT, yasa)
+    kabuk, serit, ayar = oku(KABUK, yasa), oku(SERIT, yasa), oku(AYAR, yasa)
 
     # B1 — pay kabukta
     if kabuk:
@@ -156,6 +160,18 @@ def main() -> int:
                 yasa["B4"].append(f"`dolu` {m.group(1)} (0,7 ≤ x < 1 beklenir: saat bandı örtülü, alt kenar erir)")
             if "opacity(Self.tepe)" in s:
                 yasa["B4"].append("eski %55 tepe gradyanı geri geldi")
+
+    # B5 — Ayarlar üst bandı
+    if ayar:
+        g = govde(ayar, "private func settingsContent() -> some View")
+        if g is None:
+            yasa["V1"].append("`Settings.settingsContent` bulunamadı")
+        else:
+            kap = g[g.rfind("\n            }\n", 0, g.rfind(".padding(.horizontal")):]
+            if ".contentMargins(.top, normalizeHeight(20), for: .scrollContent)" not in kap:
+                yasa["B5"].append("Ayarlar kaydırma kabının üst payı `contentMargins` değil")
+            if re.search(r"^            \.padding\(\.top,", kap, re.M):
+                yasa["B5"].append("Ayarlar kaydırma kabına `.padding(.top, …)` (üst boş bant geri gelir)")
 
     print("X258 SAYFA SONU KAPSÜLÜN ÜSTÜNDE · SAAT BANDI ÖRTÜLÜ")
     for k in YASALAR:

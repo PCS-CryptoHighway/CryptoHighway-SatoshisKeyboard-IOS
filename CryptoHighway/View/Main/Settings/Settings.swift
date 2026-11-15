@@ -355,7 +355,11 @@ extension Settings {
                 .padding(.top, normalizeHeight(24))
                 .padding(.bottom, normalizeHeight(12))
             }
-            .padding(.top, normalizeHeight(20))
+            // X258: üst 20 pt İÇERİĞİN payı (`contentMargins`), kabın değil. `.padding(.top)`
+            // ScrollView'u güvenli alanın kenarından ayırıyordu: SK'de üst çubuk içerikle kayıp
+            // gidince yerinde ≈160 pt boş koyu bant kalıyordu (TF 2017 EN-TURU S-1, kare
+            // `X258-kare/once/en-pro-settings-orta.png`). İlk görünüş aynı: içerik yine 20 pt aşağıda başlar.
+            .contentMargins(.top, normalizeHeight(20), for: .scrollContent)
         }
         .padding(.horizontal, normalizeWidth(20))
     }
