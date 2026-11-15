@@ -168,6 +168,7 @@ final class NotificationsDevicesViewModel: ObservableObject {
             ?? "1.0"
 
         let authService = FirebaseAuthService.shared
+        let sonYazilan = Self.sonYazilanKayit // X314: ana kuyrukta okunur
 
         Publishers.Zip(
             authService.getTokenAsync(),
@@ -175,16 +176,22 @@ final class NotificationsDevicesViewModel: ObservableObject {
         )
         // Combine akışında delay ve retry eklemiştik (önceki konuşmadan), burası aynen kalabilir.
         // Eğer o kodu sildiysen tekrar eklemeni öneririm.
-        .flatMap { bearerToken, fcmToken in
-            NotificationsDevicesService.shared.createDeviceToken(
+        .flatMap { bearerToken, fcmToken -> AnyPublisher<(NotificationsDevicesResponse, String?), Error> in
+            // X314: yazılan kaydın anahtarı (hesap · token · dil). Bu süreçte aynısı zaten
+            // yazıldıysa ikinci istek atılmaz (token gelişi ile kök görünüşü aynı açılışta yarışır).
+            let anahtar = CihazKaydiKapisi.anahtar(uid: authService.currentUser?.uid, fcmToken: fcmToken, dil: locale)
+            guard CihazKaydiKapisi.istekGerekli(anahtar: anahtar, sonYazilan: sonYazilan) else {
+                return Empty().eraseToAnyPublisher()
+            }
+            return NotificationsDevicesService.shared.createDeviceToken(
                 bearerToken: bearerToken,
                 fcmToken: fcmToken,
                 locale: locale,
                 timezone: timezone,
                 appVersion: appVersion
             )
-            // X314: yazılan kaydın anahtarı (hesap · token · dil) — token gelişindeki tekrar denemesi bunu okur.
-            .map { ($0, CihazKaydiKapisi.anahtar(uid: authService.currentUser?.uid, fcmToken: fcmToken, dil: locale)) }
+            .map { ($0, anahtar) }
+            .eraseToAnyPublisher()
         }
         .receive(on: DispatchQueue.main) // Sonuç zaten main thread'e düşüyor, burası doğru.
         .sink { [weak self] completion in

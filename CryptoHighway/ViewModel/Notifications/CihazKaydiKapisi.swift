@@ -33,4 +33,11 @@ enum CihazKaydiKapisi {
         guard let anahtar, izinli, !kayitSuruyor else { return false }
         return anahtar != sonYazilan
     }
+
+    /// `registerCurrentDevice` isteği atsın mı: aynı anahtar bu süreçte yazıldıysa hayır.
+    /// Anahtar kurulamıyorsa (oturum / token yok) bugünkü davranış: istek atılır, sonucu sunucu söyler.
+    static func istekGerekli(anahtar: String?, sonYazilan: String?) -> Bool {
+        guard let anahtar else { return true }
+        return anahtar != sonYazilan
+    }
 }

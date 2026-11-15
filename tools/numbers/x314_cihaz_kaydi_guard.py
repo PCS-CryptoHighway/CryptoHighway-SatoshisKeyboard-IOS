@@ -16,6 +16,8 @@ Kök: kök göründüğünde `registerCurrentDevice` APNs token'ından önce ko�
       (`sonYazilanKayit` · `isRegistering`); yol mevcut `registerCurrentDevice()`.
   Y · Yazılan anahtar: `registerCurrentDevice` başarıda `sonYazilanKayit`ı isteğin kendi
       token + diliyle yazar; çıkışta (`cikistaCihazIptalEtBestEffort`) sıfırlanır.
+  D · Açılışta token gelişi ile kök görünüşü yarışır: `registerCurrentDevice` aynı anahtar yazıldıysa
+      istek atmaz (`istekGerekli`; anahtarsızsa bugünkü gibi atar).
   U · Yeni uç / sözleşme yok: `createDeviceToken(` VM'de tek çağrı.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok.
 
@@ -54,11 +56,16 @@ PROBE = r'''
         s.append("bostoken=" + y(CihazKaydiKapisi.anahtar(uid: "u1", fcmToken: "", dil: "tr-TR"), nil))
         s.append("izinsiz=" + y(a, nil, false))
         s.append("suruyor=" + y(a, nil, true, true))
+        func g(_ k: String?, _ son: String?) -> String { CihazKaydiKapisi.istekGerekli(anahtar: k, sonYazilan: son) ? "1" : "0" }
+        s.append("istek_ilk=" + g(a, nil))
+        s.append("istek_ayni=" + g(a, a))
+        s.append("istek_dil=" + g(CihazKaydiKapisi.anahtar(uid: "u1", fcmToken: "tok", dil: "en-US"), a))
+        s.append("istek_anahtarsiz=" + g(nil, a))
         print(s.joined(separator: " "))
     }
 }
 '''
-BEKLENEN = ("gecikme=1 ayni=0 dil=1 token=1 hesap=1 oturumyok=0 bosuid=0 bostoken=0 izinsiz=0 suruyor=0")
+BEKLENEN = ("gecikme=1 ayni=0 dil=1 token=1 hesap=1 oturumyok=0 bosuid=0 bostoken=0 izinsiz=0 suruyor=0 istek_ilk=1 istek_ayni=0 istek_dil=1 istek_anahtarsiz=1")
 
 
 def yorumsuz(t: str) -> str:
@@ -137,8 +144,12 @@ def main() -> int:
             ihlal.append("K · yol mevcut `registerCurrentDevice()` (tek çağrı) değil")
 
     kayit = govde(vm, "func registerCurrentDevice()")
-    if not re.search(r"\.map \{ \(\$0, CihazKaydiKapisi\.anahtar\(uid: authService\.currentUser\?\.uid, fcmToken: fcmToken, dil: locale\)\) \}", kayit):
+    if not re.search(r"let anahtar = CihazKaydiKapisi\.anahtar\(uid: authService\.currentUser\?\.uid, fcmToken: fcmToken, dil: locale\)", kayit) \
+            or ".map { ($0, anahtar) }" not in kayit:
         ihlal.append("Y · istek kendi token + diliyle anahtar taşımıyor")
+    if "let sonYazilan = Self.sonYazilanKayit" not in kayit or not re.search(
+            r"guard CihazKaydiKapisi\.istekGerekli\(anahtar: anahtar, sonYazilan: sonYazilan\) else \{\s*return Empty\(\)\.eraseToAnyPublisher\(\)\s*\}", kayit):
+        ihlal.append("D · aynı hesap + token + dil yazıldıysa `registerCurrentDevice` ikinci isteği atıyor (açılış yarışı çift kayıt)")
     if not re.search(r"receiveValue: \{ \[weak self\] \(response, yazilanAnahtar\) in\s*Self\.sonYazilanKayit = yazilanAnahtar", kayit):
         ihlal.append("Y · başarıda `sonYazilanKayit` yazılmıyor")
     if re.search(r"sonYazilanKayit\s*=", fn or ""):
@@ -155,7 +166,7 @@ def main() -> int:
         for s in ihlal:
             print("   " + s)
         return 1
-    print("🟢 x314_cihaz_kaydi_guard — P (10 vektör) · T · K · Y · U")
+    print("🟢 x314_cihaz_kaydi_guard — P (14 vektör) · T · K · Y · D · U")
     return 0
 
 
