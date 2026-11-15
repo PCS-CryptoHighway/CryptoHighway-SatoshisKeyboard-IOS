@@ -25,7 +25,8 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
   G28 BAŞARIM SAYACI OKUNMADAN SAYI YOK, OKUNUNCA HER GİRDİYLE — EN Achievements «NOT YET / 22 unlocked», TR aynı hesapta
       «4 / 22 açıldı» (`tur2/en-05`). EN dizesi doğru (`%@ / %@ unlocked`); kök: tetikler tüketilen girdilerin yalnız
       üçünü izliyordu, sayaç okunmamış veride «sıfır» (ZeroLaw.notYet) diyordu.
-      (a) `AchievementsViewModel.veriHazir` = `AchievementVeriKapisi.hazir(...)` (`recompute`te `veriHazir = hasData`).
+      (a) `AchievementsViewModel.veriHazir` = envanter + cüzdan okundu (`veriHazir = envanterOkundu && cuzdanOkundu`);
+          ilerleme şart değil — `fetchSignalProgress` hatada sessiz, ölçüldü: ilerleme gelmeyince sayaç hep «—» kalıyordu.
       (b) `girdiImzasi(userVM:signalVM:)` ilerleme (longestStreak · longestChainCount · bestPeakAps) · envanterTam ·
           cüzdan p1xBalance · eşya sayısı + adet + seviye toplamını taşır; Achievements ekranı ve Profil özet kartı
           `.onChange(of: AchievementsViewModel.girdiImzasi(` ile `recompute` eder.
@@ -201,8 +202,9 @@ def g28(yasa: dict) -> None:
     if not (vm and ek and oz):
         return
     if "@Published private(set) var veriHazir = false" not in vm or not re.search(
-            r"let hasData = AchievementVeriKapisi\.hazir\([^)]*\)\s*veriHazir = hasData", vm):
-        yasa["G28"].append("`veriHazir` üç kaynak kapısından (`hasData`) yazılmıyor")
+            r"let envanterOkundu = userVM\.envanterTam\s*let cuzdanOkundu = userVM\.wallet != nil", vm) \
+            or not re.search(r"^\s*veriHazir = envanterOkundu && cuzdanOkundu\s*$", vm, re.M):
+        yasa["G28"].append("`veriHazir` okunmuş envanter + cüzdandan yazılmıyor")
     g = govde(vm, "static func girdiImzasi(userVM: UserViewModel, signalVM: SignalViewModel) -> String {")
     if g is None:
         yasa["V1"].append("`girdiImzasi` bulunamadı")

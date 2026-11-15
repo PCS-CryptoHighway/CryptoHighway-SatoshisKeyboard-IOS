@@ -33,9 +33,13 @@ enum AchievementVeriKapisi {
 @MainActor
 final class AchievementsViewModel: ObservableObject {
     @Published private(set) var achievements: [Achievement] = []
-    /// X311 · G28 — üç kaynak (ilerleme · envanter · cüzdan) okundu mu
-    /// (`AchievementVeriKapisi.hazir`). Okunmadan sayaç «HENÜZ DEĞİL / NOT YET»
-    /// (sıfır iddiası) değil `ZeroLaw.unknownTight` («—») basar.
+    /// X311 · G28 — sayacın sayısı okunmuş envanter + cüzdandan mı geliyor.
+    /// Okunmadan sayaç «HENÜZ DEĞİL / NOT YET» (sıfır iddiası) değil
+    /// `ZeroLaw.unknownTight` («—») basar. Tören kapısının üçüncü kaynağı
+    /// (ilerleme) burada ŞART DEĞİL: `fetchSignalProgress` hatada sessiz kalır
+    /// ve ölçüldü (x311-kare/sonra/g28-tr-basarilar-tire-*): ilerleme hiç
+    /// gelmeyince sayaç sonsuza dek «—» kalıyordu; ilerlemeye bağlı başarımlar
+    /// zaten kendi satırında ilerlemesiz («HEDEF N», `okunduysa`) görünür.
     @Published private(set) var veriHazir = false
 
     /// X311 · G28 — `recompute`un TÜKETTİĞİ her girdinin imzası. EN Achievements
@@ -386,7 +390,7 @@ final class AchievementsViewModel: ObservableObject {
             envanter: userVM.envanterTam,
             cuzdan: userVM.wallet != nil
         )
-        veriHazir = hasData
+        veriHazir = envanterOkundu && cuzdanOkundu
         let achievementFired = detectAndFireUnlocks(achievements, hasData: hasData) > 0
 
         // FIRST MARKS — Brawl Stars Masteries→Records erken-rekor katmanı.

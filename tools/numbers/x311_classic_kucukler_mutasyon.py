@@ -73,7 +73,9 @@ MUTANTLAR = [
     ("M22 ön ayar adı kayıp", "CryptoHighway/Localization/en.lproj/Localizable.strings",
      '"settings.graphics.preset.performance" = "Performance";', '', "V1"),
     # G28
-    ("M23 hazır bayrağı yazılmaz", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        veriHazir = hasData\n", "", "G28"),
+    ("M23 hazır bayrağı yazılmaz", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        veriHazir = envanterOkundu && cuzdanOkundu\n", "", "G28"),
+    ("M23b hazır bayrağı ilerlemeyi de bekler (hep «—»)", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        veriHazir = envanterOkundu && cuzdanOkundu\n", "        veriHazir = hasData\n", "G28"),
+    ("M23c hazır bayrağı cüzdanı beklemez", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        veriHazir = envanterOkundu && cuzdanOkundu\n", "        veriHazir = envanterOkundu\n", "G28"),
     ("M24 imza cüzdanı unutur", "CryptoHighway/ViewModel/AchievementsViewModel.swift", '                userVM.wallet?.p1xBalance ?? "-",\n', "", "G28"),
     ("M25 imza adedi unutur", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        let adet = userVM.userItems.reduce(0) { $0 + $1.availableQuantity }\n", "        let adet = 0\n", "G28"),
     ("M26 ekran imzayı izlemez", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", ".onChange(of: AchievementsViewModel.girdiImzasi(userVM: userVM, signalVM: signalVM))", ".onChange(of: userVM.userItems.count + 0)", "G28"),
