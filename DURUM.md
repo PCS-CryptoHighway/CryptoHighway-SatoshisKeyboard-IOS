@@ -14,7 +14,10 @@
 
 - **Nöbet:** yeni `x313_kabuk_train_guard` + `x313_kabuk_train_mutasyon.py`; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 …) = 612.`).
 - **Komşu nöbetler:** `sk_train_rol_535a` V ücret satırını `SKUcretSatiri.etiket(` ile de tanır (G27) · `sayi_isim_ham_taban.txt` eriyen 2 satır silindi, PNL satırı yeni metinle (G21 · G31) · `sk_p14_gosterge` G3 `X313_EK`.
-- **Sıradaki:** filo + «sonra» kareleri.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **612 nöbet, kırmızı 0** (f915e4b2) · Debug `BUILD SUCCEEDED` (d63ddd48) · `Package.resolved` temiz.
+- **Sonra kareleri** (`TF-2017-kanit/x313-kare/sonra/`, SK-ork-2017, TR, kendi Debug build'i): `tr-g1-etkinlikler` (ETKİNLİKLER çipi tam) · `tr-g1-true-mind` (TRUE MIND çipi görünür) · `tr-g2-patikalar` (koşul 3 satır, kesik yok; G3 2/2 hâlâ görünür) · `tr-g18-streak` («DAILY STREAK») · `tr-g1-g21-basarilar-ust` (BAŞARILAR çipi görünür) · `tr-g21-basarilar-dip` («7.805/1.000.000») · `tr-g31-pnl` («— GOLD») · `tr-g21-karavan` («25.000 GOLD»). `x313-kare/tr-g18-streak-YABANCI-BUILD.png`: ikinci oturumda simülatörde başka ajanın build'i kuruluydu (yeniden kurmadan açıldı) → geçersiz, yeniden çekildi.
+- **Ölçülemedi:** G27 formu (TP/SL kurulum dersine ulaşılamadı) · P14 BAĞLANIYOR (geçici hâl) · Vitrin kartı · EN kareleri (PATHS, çekmece).
+- **Sıradaki:** iniş (orkestra). G3 kural kararı · G29 Server kataloğu.
 
 ## 2026-11-15 · iOS X311 — Classic küçükleri (TF 2017 gezdirme turu 2 · Ajan C2) · dal `sk-x311-classic-kucukler`, taban 9497a97e
 
