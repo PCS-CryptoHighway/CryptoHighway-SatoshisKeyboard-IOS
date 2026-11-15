@@ -2,7 +2,8 @@
 - **Kök:** Server tek defterde (h.30) Classic satırına `mode: "classic"` yollar (`Server terminal.service.ts:166` `modAdi`); `SKModRozeti.ad` tanımadığı ham değeri `varsayilan` (.fun) moduna düşürüyordu → Fun › İŞLEM KAYDI'nda «FUN» (son doğrulama RAPOR.md:126).
 - **Onarım (11bbfcec):** `SKModRozeti.ad(_ ham:)` tek girdili — `SKMod` tanınırsa kendi adı (R5), `classic` → var olan `sk.kabuk.classic` («CLASSIC», EN = TR, yeni söz yok), başka ham değer «—» (KARAR 149). Çağıranlar: `SKIslemGecmisi.swift:88` + `SKPozisyonPaneli.swift:122`. `SKMod`'a vaka eklenmedi.
 - **Nöbet:** `tools/numbers/x308_classic_rozet_guard.py` (M · C · S · K) · mutasyon 10/10 · `NOBET_TABANI` 611 → 612.
-- **Sıradaki:** Debug build · filo · TR + EN önce / sonra karesi (`TF-2017-kanit/x308-kare/`; kilit 23:45 sonrası).
+- **Kanıt:** Debug `BUILD SUCCEEDED` (dd-x286, 22:57; Package.resolved temiz) · filo `612 NÖBET, KIRMIZI YOK` (SK_SUNUCU_WORKTREE=Server-inis-tmp, 132 sn) · kareler `TF-2017-kanit/x308-kare/{once,sonra}/` TR + EN: aynı iki Pro Classic satırı (64.539,78 → 64.527,56) önce «FUN», sonra «CLASSIC»; gerçek Fun satırı «FUN» kalır. Kareler `SK-ork-2017`'de (araç yalnız orada izinli); oraya bu dalın Debug build'i kuruldu — aday 9497a97e yeniden kurulmalı (orkestra). Kilit 23:28:05–23:30:19.
+- **Sıradaki:** iniş (orkestra). Push yok.
 
 ## 2026-11-15 gece · iOS X304 · X305 · X306 — Pro + Signal (TF 2017 son doğrulama kusurları) · dal `sk-x304-pro-signal`, taban origin/sk **9497a97e** · worktree `IOS-x287` · orkestra 6fcba1c4 (Ajan B) · **push yok, iniş orkestranın**
 
