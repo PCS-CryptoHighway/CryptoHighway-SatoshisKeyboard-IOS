@@ -8,7 +8,7 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      `.padding(normalize(4))`, M0 `px-1 py-1` + `h-4 w-4`), 44'lük dokunma kutusuna değil; kaydırma M0'ınki
      (`-right-0.5 -top-0.5` = 2 pt: `.offset(x: normalizeWidth(2), y: -normalize(2))`). Rozet `.overlay` zincirde
      44'lük `.frame`den ÖNCE; 44 hedef + `contentShape` + `skAyakIzi(24)` arkasından aynen (`ustbar_sigma_guard` S1).
-     «9+»/«99+» (X261) aynen: `RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99)`. Aynı rol: çubuktaki HİÇBİR
+     «9+» (X261 · X300 B62: zil ile çekmece aynı tavan): `RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani)`. Aynı rol: çubuktaki HİÇBİR
      `.overlay(alignment: .topTrailing)` 44'lük kutudan sonra takılmaz (sohbet tuşunun M0'da rozeti yok).
      Geometri (çıkarım): çubuk 48 · 44 kutu tepesi 2 · 24 kutu tepesi 12 · rozet tepesi 12 − 2 = 10 pt İÇERİDE
      (eski: 2 − 5 = −3, çubuğun 3 pt dışında).
@@ -180,8 +180,8 @@ def zil(yasa: dict) -> None:
         yasa["Z"].append("rozette eski / ikinci kaydırma kaldı")
     if not re.search(re.escape(HEDEF44) + r"\s*\.contentShape\(Rectangle\(\)\)\s*\.skAyakIzi\(24\)", z[f:]):
         yasa["Z"].append("44 hedef + `contentShape` + `skAyakIzi(24)` zinciri bozuldu (HIG 44, M0 ayak izi)")
-    if "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))" not in rz:
-        yasa["Z"].append("zil sayısı X261 tavanıyla (`RozetSayisi.metin(…, tavan: 99)`) yazılmıyor")
+    if "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))" not in rz:
+        yasa["Z"].append("zil sayısı X261 / X300 tavanıyla (`RozetSayisi.metin(…, tavan: RozetSayisi.bildirimTavani)`) yazılmıyor")
     if "if depo.ozet.okunmamis > 0 {" not in rz:
         yasa["Z"].append("okunmamış yokken de rozet çiziliyor")
     # aynı rol: çubuğun hiçbir köşe rozeti 44'lük kutudan sonra takılmaz

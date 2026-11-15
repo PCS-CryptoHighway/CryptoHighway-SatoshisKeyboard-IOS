@@ -47,7 +47,7 @@ MUTANTLAR = [
     ("M4 44 hedef düşer", UST,
      "                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)\n                .contentShape(Rectangle())\n                .skAyakIzi(24)   // M0 zil",
      "                .contentShape(Rectangle())\n                .skAyakIzi(24)   // M0 zil", "Z"),
-    ("M5 zil sayısı tavansız", UST, "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))",
+    ("M5 zil sayısı tavansız", UST, "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))",
      'Text(verbatim: "\\(depo.ozet.okunmamis)")', "Z"),
     ("M6 sohbet tuşuna 44 kutuda rozet", UST,
      "                .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1\n",

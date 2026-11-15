@@ -341,7 +341,7 @@ private struct NavPulseSlot: View {
     @ObservedObject private var pulse = PulseLedger.shared
     var body: some View {
         if let kind = pulse.rootKind {
-            PulseMark(count: min(pulse.total, 9), kind: kind)
+            PulseMark(count: pulse.total, kind: kind)   // X300: «9+» PulseMark'ta; min(…, 9) 59'a «9» diyordu
         }
     }
 }

@@ -56,7 +56,7 @@ MUTANTLAR = [
     ("M22 sarma kipi tek satıra döner", IKI, "yazi.fixedSize(horizontal: false, vertical: true)", "yazi.skTekSatir()", "K"),
     ("M23 PATHS koşulu yine kesilir", YOL, "SKYuzeyDurumu(metin: kosul, sarar: true)", "SKYuzeyDurumu(metin: kosul)", "K"),
     ("M24 rozet tavanı «+»sız", PULSE, 'n > tavan ? "\\(tavan)+" : "\\(n)"', 'n > tavan ? "\\(tavan)" : "\\(n)"', "S"),
-    ("M25 zil yine min(n, 99)", UST, "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))", 'Text("\\(min(depo.ozet.okunmamis, 99))")', "S"),
+    ("M25 zil yine min(n, 99)", UST, "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))", 'Text("\\(min(depo.ozet.okunmamis, 99))")', "S"),
     ("KONTROL yorum satırı", EMIR, "    // ── Kapalı form (X261 S11)", "    // kontrol\n    // ── Kapalı form (X261 S11)", None),
 ]
 

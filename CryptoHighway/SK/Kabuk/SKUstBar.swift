@@ -134,6 +134,9 @@ struct SKUstBarKoprusu: ViewModifier {
                 if SKUstBarDeposu.ortak.acilistaTazelenir() {
                     userVM.getUserWallet(forceRefresh: true)
                     userVM.fetchGoldItem(forceRefresh: true)
+                    // X300 · B62: zil (ve çekmecenin BİLDİRİMLER işareti, aynı köprü) açılışta OKUNUR — eskiden yalnız
+                    // bildirim ekranı / tost / tekrar basış okuyordu: taze açılışta rozet hiç yoktu (`tr/59b`).
+                    userVM.getUnreadNotificationCount()
                     // dil-rol K10: seri de açılışta okunur — tek biçim baştan.
                     signalVM.fetchSignalProgress()
                     // H2O: paket ekranının `/sk/wallet` okuması (tek istemci).
@@ -489,7 +492,7 @@ struct SKUstBar: View {
     @ViewBuilder
     private var zilRozeti: some View {
         if depo.ozet.okunmamis > 0 {
-            Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))
+            Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .monospacedDigit()

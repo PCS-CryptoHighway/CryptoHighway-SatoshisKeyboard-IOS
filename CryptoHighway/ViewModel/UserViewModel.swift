@@ -102,7 +102,11 @@ final class UserViewModel: ObservableObject {
         return userItems.first(where: { $0.itemCode == kod })?.availableQuantity ?? 0
     }
     @Published var notificationsItems: [NotificationsData] = []
-    @Published var unreadNotificationCount: Int = 0
+    /// X300 · B62: zil ile çekmecenin BİLDİRİMLER işareti TEK sayıdan okur — her yazım (sunucu sayısı · «tümünü oku» /
+    /// «tümünü sil» sıfırı) defter köprüsüne de gider; eskiden sıfırlar köprüye gitmiyor, iki rozet ayrışıyordu.
+    @Published var unreadNotificationCount: Int = 0 {
+        didSet { PulseLedger.shared.setUnreadNotices(unreadNotificationCount) }
+    }
     @Published var showReauthAlert: Bool = false
     @Published var reauthError: String? = nil
 
@@ -422,9 +426,8 @@ final class UserViewModel: ObservableObject {
                     // fetch unread count failed
                 }
             } receiveValue: { [weak self] count in
+                // C-10 — defter yaprağına köprü (Notifications satırı rozeti) `unreadNotificationCount.didSet`te (X300).
                 self?.unreadNotificationCount = count
-                // C-10 — defter yapragina kopru (Notifications satiri rozeti).
-                PulseLedger.shared.setUnreadNotices(count)
             }
             .store(in: &cancellables)
     }

@@ -91,7 +91,7 @@ struct ProfileItem: View {
             }
 
             if badgeCount > 0 {
-                Text("\(badgeCount)")
+                Text(verbatim: RozetSayisi.metin(badgeCount, tavan: RozetSayisi.bildirimTavani))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(Color.rdlMetin)
                     // X60-F C3: rozet sabit çerçeve — satır yüksekliğini o belirlemez.

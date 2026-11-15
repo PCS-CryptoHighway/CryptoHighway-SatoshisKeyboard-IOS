@@ -18,6 +18,9 @@ import SwiftUI
 /// okuyordu, işaret 9'da «+» olmadan doyduğu için 62'ye «9» diyordu: uydurma sayı). Tavanı aşan sayı «9+» / «99+»
 /// yazılır; tavan rozetin boyuna bağlı kalır (mikro işaret 9, zil / DM 99). Bütün sayaç rozetleri bu tek yoldan.
 enum RozetSayisi {
+    /// X300 · B62 (TF 2017 son doğrulama: zil «59», çekmecenin BİLDİRİMLER satırı «9+» — aynı sayı iki metin): okunmamış
+    /// bildirim sayısını taşıyan HER rozet (zil · çekmece işareti · Classic avatar / profil satırı) bu tavanla yazar.
+    static let bildirimTavani = 9
     static func metin(_ n: Int, tavan: Int) -> String { n > tavan ? "\(tavan)+" : "\(n)" }
 }
 
@@ -40,7 +43,7 @@ struct PulseMark: View {
     var body: some View {
         Group {
             if count > 1 {
-                Text(verbatim: RozetSayisi.metin(count, tavan: 9))
+                Text(verbatim: RozetSayisi.metin(count, tavan: RozetSayisi.bildirimTavani))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(kind == .claim ? Color.inkOnGold : Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4))
