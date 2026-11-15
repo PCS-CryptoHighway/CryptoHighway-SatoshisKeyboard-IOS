@@ -202,7 +202,7 @@ final class X289Kare: XCTestCase {
         var n = 0
         while !(tus.exists && tus.frame.midY > h - 110 && tus.frame.midY < h - 30) && n < 30 {
             let yukari = !(tus.exists && tus.frame.midY < h - 110)
-            kaydir(app, yukari: yukari, adim: tus.exists ? 0.04 : 0.12); usleep(500_000); n += 1
+            kaydir(app, yukari: yukari, adim: tus.exists ? 0.07 : 0.12); usleep(600_000); n += 1
         }
         iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
         kaydet(ad)
@@ -224,11 +224,12 @@ final class X289Kare: XCTestCase {
             kaydir(app, adim: 0.15); usleep(500_000); n += 1
         }
         let tuslar = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "START", "BAŞLAT", "DEVAM ET"]))
-            .allElementsBoundByIndex.filter { kart.exists && $0.exists && $0.isHittable && $0.frame.minY > kart.frame.minY }
+            .allElementsBoundByIndex.filter { kart.exists && $0.exists && $0.frame.minY > kart.frame.minY }
         guard let t = tuslar.min(by: { $0.frame.minY < $1.frame.minY }) else {
             iz("ölçülemedi: likidasyon dersi açılmadı"); kaydet("kapsul-ders-olculemedi"); app.terminate(); return
         }
-        t.tap()
+        iz("ders tuşu «\(t.label)» y\(Int(t.frame.minY)) · kart y\(Int(kart.frame.minY))")
+        t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         sleep(8)
         let ac = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ OR label BEGINSWITH %@", " AÇ", "OPEN ")).firstMatch
         kapsulBandina(app, ac, "kapsul-ders-ac")
