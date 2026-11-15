@@ -14,6 +14,10 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       (`OpenMerchant.itemSummary`): `Text(description)` / `Text(item.description)` `lineLimit` almaz, dikeyde
       `fixedSize(horizontal: false, vertical: true)` — Klavye açıklaması «Parago…» ile kesiliyordu (`tur2/48`); satırın
       açıklamayı okutan başka yeri yok. (Pazar listesi `ItemView` tek satır özet: tam metin `BuyItemSheet`te — ayrı rol.)
+  G22 KİLİTLİ MODÜL KARTI TEK ROL — Oyun Modülleri'nde «DÖVÜLÜYOR» kartı iki yerde çizilir: `GamesHubView.forgingCard`
+      (MINERIFT) ve `SKBtcFallHubKarti.dovuluyor` (MERGEFALL). İkisi de yazıyı ROLDEN alır: glif `.callout.weight(.medium)`,
+      ad `.rdlYazi(.satir)` + `.skTekSatir()`, alt satır `.rdlYazi(.bilgi)`; gövdede `.font(.system(size:` / `.font(.inter(`
+      yok (`tur2/66`: «MINERIFT» 13 pt mono, «MERGEFALL» rol — aynı rol iki boy).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X311_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -31,7 +35,9 @@ KART = UYG / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
 PRO = UYG / "View" / "Main" / "Terminal" / "CryptoView.swift"
 ESYA = UYG / "Components" / "Inventory" / "InventoryPageItem.swift"
 TACIR = UYG / "Components" / "Silkroad" / "OpenMerchant.swift"
-YASALAR = ("G19", "G16", "V1")
+OYUNLAR = UYG / "View" / "Main" / "Games" / "GamesHubView.swift"
+BTCFALL = UYG / "SK" / "BtcFall" / "SKBtcFallHubKarti.swift"
+YASALAR = ("G19", "G16", "G22", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -130,10 +136,31 @@ def g16(yasa: dict) -> None:
             yasa["G16"].append(f"{ad}: eşya açıklaması dikeyde serbest değil (`fixedSize(horizontal: false, vertical: true)`)")
 
 
+def g22(yasa: dict) -> None:
+    for p, imza in ((OYUNLAR, "private func forgingCard("), (BTCFALL, "private var dovuluyor: some View {")):
+        t = oku(p, yasa)
+        if not t:
+            continue
+        ad = p.relative_to(KOK)
+        g = govde(t, imza)
+        if g is None:
+            yasa["V1"].append(f"{ad}: `{imza}` bulunamadı")
+            continue
+        if re.search(r"\.font\(\.(?:system\(size:|inter\()", g):
+            yasa["G22"].append(f"{ad}: kilitli modül kartında sabit punto (`.font(.system(size:` / `.font(.inter(`)")
+        if not re.search(r"Image\(systemName: icon\)\s*\.font\(\.callout\.weight\(\.medium\)\)", g):
+            yasa["G22"].append(f"{ad}: glif `.callout.weight(.medium)` değil")
+        if not re.search(r"Text\(verbatim: title\)\s*\.rdlYazi\(\.satir\)\s*\.foregroundStyle\(Color\.rdlSolukIkincil\)\s*\.skTekSatir\(\)", g):
+            yasa["G22"].append(f"{ad}: modül adı `.satir` rolünde tek satır değil")
+        if not re.search(r"Text\(verbatim: subtitle\)\s*\.rdlYazi\(\.bilgi\)", g):
+            yasa["G22"].append(f"{ad}: alt satır `.bilgi` rolünde değil")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     g19(yasa)
     g16(yasa)
+    g22(yasa)
     print("X311 CLASSIC KÜÇÜKLER (TF 2017 gezdirme turu 2)")
     for k in YASALAR:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -145,7 +172,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez")
+    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez · kilitli modül kartı tek rol")
     return 0
 
 

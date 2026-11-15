@@ -247,18 +247,22 @@ struct GamesHubView: View {
 
     private func forgingCard(title: String, subtitle: String, icon: String) -> some View {
         HStack(spacing: normalizeWidth(12)) {
+            // X311 · G22 (`tur2/66`): kilitli modül kartı TEK rol — MERGEFALL'ın
+            // kartı (`SKBtcFallHubKarti.dovuluyor`) rolden çizer, bu kart sabit
+            // puntoyla (13 mono · 11 Inter) çiziyordu; iki kart başlığı iki boyda
+            // görünüyordu. Yazı rolden: ad `.satir`, alt satır `.bilgi`, glif `.callout`.
             Image(systemName: icon)
-                .font(.system(size: normalize(16), weight: .medium))
+                .font(.callout.weight(.medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .frame(width: normalize(36), height: normalize(36))
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                Text(verbatim: title)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)
-                    .tracking(2)
-                Text(subtitle)
-                    .font(.inter(normalize(11), weight: .medium))
+                    .skTekSatir()
+                Text(verbatim: subtitle)
+                    .rdlYazi(.bilgi)
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
 

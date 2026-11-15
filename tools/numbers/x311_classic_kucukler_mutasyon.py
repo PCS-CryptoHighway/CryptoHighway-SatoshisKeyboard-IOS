@@ -49,12 +49,29 @@ MUTANTLAR = [
     ("M12 eşya özeti tek satır", TCR, "                    .foregroundStyle(Color.rdlSolukIkincil)\n                    .fixedSize(horizontal: false, vertical: true)\n            }",
      "                    .foregroundStyle(Color.rdlSolukIkincil)\n                    .fixedSize(horizontal: false, vertical: true)\n                    .lineLimit(1)\n            }", "G16"),
     ("M13 açıklama çağrısı yok", ESY, "                Text(description)\n", "                Text(verbatim: description)\n", "V1"),
+    # G22
+    ("M14 MINERIFT eski 13 pt mono", "CryptoHighway/View/Main/Games/GamesHubView.swift",
+     "                Text(verbatim: title)\n                    .rdlYazi(.satir)\n",
+     "                Text(verbatim: title)\n                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))\n", "G22"),
+    ("M15 alt satır Inter", "CryptoHighway/View/Main/Games/GamesHubView.swift",
+     "                Text(verbatim: subtitle)\n                    .rdlYazi(.bilgi)\n",
+     "                Text(verbatim: subtitle)\n                    .rdlYazi(.satirMetni)\n", "G22"),
+    ("M16 MERGEFALL kartı rol değiştirir", "CryptoHighway/SK/BtcFall/SKBtcFallHubKarti.swift",
+     "                Text(verbatim: title)\n                    .rdlYazi(.satir)\n",
+     "                Text(verbatim: title)\n                    .rdlYazi(.sonucDegeri)\n", "G22"),
+    ("M17 glif sabit punto", "CryptoHighway/View/Main/Games/GamesHubView.swift",
+     "                .font(.callout.weight(.medium))\n", "                .font(.system(size: normalize(16), weight: .medium))\n", "G22"),
+    ("M18 kilitli kart yok", "CryptoHighway/View/Main/Games/GamesHubView.swift",
+     "private func forgingCard(", "private func forgingCardEski(", "V1"),
     # V1
     ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
     ("M9 emsal yok", PRO, ".background { DoctrineBarTint() }", ".background { Color.clear }", "V1"),
 ]
 
 KONTROLLER = [
+    ("K3 canlı modül kartı serbest", "CryptoHighway/View/Main/Games/GamesHubView.swift",
+     "                Text(AppLocale.t(\"rift.subtitle\"))\n                    .font(.inter(normalize(12), weight: .medium))\n",
+     "                Text(AppLocale.t(\"rift.subtitle\"))\n                    .font(.inter(normalize(13), weight: .medium))\n"),
     ("K2 pazar satırı ayrı rol", "CryptoHighway/Components/Silkroad/ItemView.swift",
      "                        .foregroundStyle(Color.rdlSolukIkincil)\n                        .lineLimit(1)\n",
      "                        .foregroundStyle(Color.rdlSolukIkincil)\n                        .lineLimit(2)\n"),
