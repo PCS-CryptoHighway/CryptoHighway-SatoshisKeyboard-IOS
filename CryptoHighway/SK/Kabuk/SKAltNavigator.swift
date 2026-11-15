@@ -28,8 +28,13 @@
 //  yükseklik 61 pt · yanlardan 22 pt · alt kenardan 22 pt. Aynı yer, aynı boy;
 //  değişen yalnız küçülebilmesi. M0 `.tabbar.five` (62 · 10 · 20) aynı şeklin
 //  taslağıydı; ölçü native'ten alındı çünkü Reader onu gördü.
-//  Cam: iOS 26 `glassEffect` (Liquid Glass); altında `.ultraThinMaterial` +
-//  `rdlCam`. Seçili tuş: `.tb.sel` (M0) — tint rengi + %13 zemin. Yazı satır
+//  Cam: HER iOS sürümünde SK camı — `.ultraThinMaterial` + `rdlCam` zemin +
+//  `rdlCizgi` çerçeve (DERSLER KARAR 161 h, 2026-11-15 · X289; M0 `.tabbar`
+//  panel %78 + bulanıklık, plan §0.3 Chrome cam tanımı, üst camla aynı rol).
+//  Eski iOS 26 `glassEffect` (Liquid Glass) dalı kalktı: alttan geçen parlak
+//  öğenin rengini alıp yazısını kırıyordu («LONG 25X AÇ» kapsülü yeşile
+//  boyuyordu, `TF-2017-kanit/elle-deneme/27`). Ölçü native'ten alındı,
+//  malzeme değil; tek satırla geri alınır. Seçili tuş: `.tb.sel` (M0) — tint rengi + %13 zemin. Yazı satır
 //  metni rolü (gövde 12 px, cümle düzeni — dünya adları büyütülmez), ikon
 //  `.title3` (semantik 20 pt).
 //
@@ -236,15 +241,11 @@ struct SKAltNavigator: View {
         return SKKabukMetin.t("kabuk.rozet.seri")
     }
 
-    @ViewBuilder
+    /// SK camı her sürümde (KARAR 161 h · X289): Liquid Glass dalı yok.
     private var cam: some View {
-        if #available(iOS 26.0, *) {
-            Capsule().fill(.clear).glassEffect(.regular, in: Capsule())
-        } else {
-            Capsule()
-                .fill(.ultraThinMaterial)
-                .overlay(Capsule().fill(Color.rdlCam))
-                .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))
-        }
+        Capsule()
+            .fill(.ultraThinMaterial)
+            .overlay(Capsule().fill(Color.rdlCam))
+            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))
     }
 }

@@ -20,6 +20,11 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      rayın gerçek `SKCip.ad`ı ve o çip ekranın kendi yoluna gider. `SKItilenKabuk` → `SKItilenUstCam` →
      `SKCamCubuk(etkinCip:)` zinciri çipi taşır (inset çubukta `nil` sabiti yok). Çipe basış değişmedi:
      `SKRaySatiri.cipGit` içeride açılan çipte `cipSec` + `popToRoot` (M0 `rails.js` çip sayfayı yerinde açar).
+  K  ALT KAPSÜLÜN CAMI HER SÜRÜMDE SK CAMI (KARAR 161 h · B32) — `SKAltNavigator.cam`: `Capsule()`
+     `.fill(.ultraThinMaterial)` + `rdlCam` örtüsü + `rdlCizgi` 1 pt çerçeve, sürüm dalı yok; dosyada `glassEffect`
+     ve `#available(iOS 26` yok (Liquid Glass alttan geçen parlak öğenin rengini alıp yazısını kırıyordu). Kapsül
+     `.background { cam }` ile çizilir; ölçü ve küçülme aynen (`kucukOran` 0,84, ölçek `1 − (1 − kucukOran)·kucul`,
+     çapa merkez). Yeni renk yok: camda yalnız `rdlCam` / `rdlCizgi`.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -37,7 +42,8 @@ USTBAR = UYG / "SK" / "Kabuk" / "SKUstBar.swift"
 KABUK = UYG / "SK" / "Kabuk" / "SKKabuk.swift"
 DUNYA = UYG / "SK" / "Kabuk" / "SKDunya.swift"
 RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
-YASALAR = ("Z", "C", "V1")
+NAV = UYG / "SK" / "Kabuk" / "SKAltNavigator.swift"
+YASALAR = ("Z", "C", "K", "V1")
 
 # Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
 CIP_TABLOSU = {
@@ -191,10 +197,38 @@ def cip(yasa: dict) -> None:
         yasa["C"].append("çipe basış değişti (içeride açılan çip köke dönüp seçilmeli)")
 
 
+def kapsul(yasa: dict) -> None:
+    t = oku(NAV, yasa)
+    if not t:
+        return
+    g = govde(t, "private var cam: some View {")
+    if g is None:
+        yasa["V1"].append("`SKAltNavigator.cam` bulunamadı")
+        return
+    c = g[1]
+    if "glassEffect" in t or "#available(iOS 26" in t:
+        yasa["K"].append("kapsülde Liquid Glass / iOS 26 dalı var — cam alttaki öğenin rengini alır (KARAR 161 h)")
+    if not re.search(r"Capsule\(\)\s*\.fill\(\.ultraThinMaterial\)\s*"
+                     r"\.overlay\(Capsule\(\)\.fill\(Color\.rdlCam\)\)\s*"
+                     r"\.overlay\(Capsule\(\)\.strokeBorder\(Color\.rdlCizgi, lineWidth: 1\)\)", c):
+        yasa["K"].append("cam SK camı değil (`ultraThinMaterial` + `rdlCam` + `rdlCizgi` 1 pt)")
+    renkler = set(re.findall(r"Color\.(\w+)", c))
+    if renkler - {"rdlCam", "rdlCizgi"}:
+        yasa["K"].append(f"camda yeni renk: {sorted(renkler - {'rdlCam', 'rdlCizgi'})}")
+    if re.search(r"\bif\b|#if", c):
+        yasa["K"].append("camda dal var (her sürümde aynı cam)")
+    if ".background { cam }" not in t:
+        yasa["K"].append("kapsül camı `.background { cam }` ile çizilmiyor")
+    if "static let kucukOran: CGFloat = 0.84" not in t \
+            or ".scaleEffect(1 - (1 - Self.kucukOran) * kuculme.kucul, anchor: .center)" not in t:
+        yasa["K"].append("küçülme değişti (×0,84, çapa merkez)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
     cip(yasa)
+    kapsul(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -207,7 +241,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı")
     return 0
 
 

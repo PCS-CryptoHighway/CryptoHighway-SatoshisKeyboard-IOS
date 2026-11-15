@@ -20,6 +20,9 @@ UST = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
 KAB = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
 DUN = "CryptoHighway/SK/Kabuk/SKDunya.swift"
 RAYS = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
+NAV = "CryptoHighway/SK/Kabuk/SKAltNavigator.swift"
+CAM = ("        Capsule()\n            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))\n"
+       "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n")
 
 MUTANTLAR = [
     # Z — zil rozeti
@@ -59,7 +62,19 @@ MUTANTLAR = [
      "                SKRayKoku.secildi(yol, router: router)\n", "C"),
     ("M20 varsayılan çip kökün çipi", KAB, "    var etkinCip: String? = nil\n    @StateObject private var kayma = SKUstKayma()",
      "    var etkinCip: String? = \"TRAIN\"\n    @StateObject private var kayma = SKUstKayma()", "C"),
+    # K — kapsül camı (KARAR 161 h)
+    ("M22 Liquid Glass geri gelir (eski hâl)", NAV, CAM,
+     "        if #available(iOS 26.0, *) {\n            Capsule().fill(.clear).glassEffect(.regular, in: Capsule())\n        } else {\n"
+     + CAM + "        }\n", "K"),
+    ("M23 cam örtüsüz", NAV, "            .overlay(Capsule().fill(Color.rdlCam))\n", "", "K"),
+    ("M24 cam çerçevesiz", NAV, "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n", "", "K"),
+    ("M25 camda yeni renk", NAV, ".overlay(Capsule().fill(Color.rdlCam))", ".overlay(Capsule().fill(Color.rdlPanel))", "K"),
+    ("M26 küçülme değişir", NAV, "static let kucukOran: CGFloat = 0.84", "static let kucukOran: CGFloat = 0.9", "K"),
+    ("M27 kapsül camsız", NAV, "        .background { cam }\n", "", "K"),
+    ("M28 malzeme kalın", NAV, "            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))",
+     "            .fill(.regularMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))", "K"),
     # V1
+    ("M29 cam görünümü yok", NAV, "private var cam: some View {", "private var camEski: some View {", "V1"),
     ("M21 çip tablosu yok", KAB, "var skItilenCipi: String? {", "var skItilenCipiEski: String? {", "V1"),
     ("M9 rozet görünümü yok", UST, "private var zilRozeti: some View {", "private var zilSayaci: some View {", "V1"),
 ]
