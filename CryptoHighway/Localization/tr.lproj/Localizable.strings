@@ -4122,6 +4122,7 @@
 
 /* ── M1-D I-d · SK·AI · akış · tahta · kulvar · sohbet (2026-09-27) ── */
 "sk.rozet.oyunIci" = "OYUN İÇİ";
+"sk.rozet.cevrimdisiSayisi" = "%@ ÇEVRİMDIŞI";
 "sk.zaman.simdi" = "şimdi";
 "sk.terminal.akis.baslik" = "PERPS · CANLI AKIŞ";
 "sk.terminal.akis.likidasyon" = "10 dk'da likide olan · long %@ · short %@";
@@ -4575,6 +4576,7 @@
 "sk.terminal.hata.kendiKlavye" = "Ranked için kendi klavyeni kuşanman gerekir";
 "sk.terminal.hata.hesapBagla" = "Oynamaya devam edebilirsin. Toplamak için hesabını Apple ya da Google ile bağla.";
 "sk.terminal.hata.macModu" = "Maç pozisyonları maçın kendi kurallarıyla koşar · Ranked'de açılmaz";
+"sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı ödünç. Oyun içi parametreler.";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";

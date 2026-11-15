@@ -4288,6 +4288,7 @@
 
 /* ── M1-D I-d · SK·AI · akış · tahta · kulvar · sohbet (2026-09-27) ── */
 "sk.rozet.oyunIci" = "IN-GAME";
+"sk.rozet.cevrimdisiSayisi" = "%@ OFFLINE";
 "sk.zaman.simdi" = "now";
 "sk.terminal.akis.baslik" = "PERPS · LIVE FLOW";
 "sk.terminal.akis.likidasyon" = "Liquidated in 10 min · longs %@ · shorts %@";
@@ -4741,6 +4742,7 @@
 "sk.terminal.hata.kendiKlavye" = "Ranked needs your own keyboard equipped";
 "sk.terminal.hata.hesapBagla" = "You can keep playing. Connect your account with Apple or Google to collect.";
 "sk.terminal.hata.macModu" = "Match positions run on the match's own rules · they don't open in Ranked";
+"sk.terminal.k.toplamDipnot" = "On an on-chain perps exchange this position would cost about %@ to open and close, plus borrow. In-game parameters.";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Reading the official catalog…";
 "sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
