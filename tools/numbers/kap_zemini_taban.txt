@@ -5,4 +5,5 @@
 #   dosyalarında sürüyor. Yeni malzeme yok, ad çifti var; göç bittikçe düşer ve yeniden kilitlenir.
 #   (X127-3'ün --yaz'ı bu satırları silmişti; X95 T5'te geri kondu, kilit değeri değişmedi.)
 # DÜŞÜŞ 135 → 131 (X95 T3 + X127, 2026-11-12) · 131 → 128 (X95 T5, 2026-11-12): ad çiftleri rol adına döndü.
-128 213
+# SIKILMA 213 → 215 (X283 + Onay 285 b ölçeri, 2026-11-15): `SKDersKartiOlcumu` (yalnız DEBUG) kartı kanonik `SKYuzeyKarti` ile çizer (+2 kanonik çağrı, yeni malzeme yok). `--yaz` tarihçeyi sildi; satırlar geri kondu.
+128 215

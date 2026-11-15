@@ -485,13 +485,17 @@ struct SKDersOynatici: View {
     // ── 1. Ders kartı ────────────────────────────────────────────────────
 
     private func dersKarti(_ ders: SKTrainDersDetayDTO) -> some View {
-        SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id),
-                     rozet: SKRozet(metin: ders.kart.tur.metin, renk: .rdlAmber, bicim: .cerceve)) {
+        // X283: ders kartıyla aynı rol — tür rozeti başlık satırında değil, vaatin altında kendi satırında (`SKDersKarti`).
+        SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id)) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: ders.kart.vaat)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
+                HStack(spacing: normalizeWidth(8)) {
+                    SKRozet(metin: ders.kart.tur.metin, renk: .rdlAmber, bicim: .cerceve)
+                    Spacer(minLength: 0)
+                }
                 if let sure = SKDersKarti.sureMetni(ders.kart) {
                     Text(verbatim: sure)
                         .rdlYazi(.etiket)

@@ -128,6 +128,10 @@ struct SKDersListesi: View {
             dersler = d
             if secili == nil { tumSayisi = d.count }
             durum = d.isEmpty ? .bos : .acik
+            #if DEBUG
+            // X283 + Onay 285 (b): `-sk_ders_olcum` sığma ölçümü (gerçek kartlar, yalnız HEPSİ listesinde, bir kez).
+            if secili == nil { SKDersKartiOlcumu.olcBirKez(d) }
+            #endif
         } catch {
             if Task.isCancelled { return }
             dersler = []

@@ -25,12 +25,19 @@ struct SKDersKarti: View {
     let ac: () -> Void
 
     var body: some View {
-        SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, rozet: turRozeti) {
+        // X283 (Onay 285 NOT-7): tür rozeti başlık satırında DEĞİL — başlığın yanında EN başlıklar %79–98'e küçülüyor,
+        // aynı roldeki başlıklar farklı boyda çiziliyordu (ölçüm `SKDersKartiOlcumu`). M0 `train-lessons` kartında başlık
+        // satırı yalnız başlık + ⓘ; Train kökü «Bugünün dersi» kartı rozeti vaatin altında kendi satırında çizer → aynısı.
+        SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: kart.vaat)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
+                HStack(spacing: normalizeWidth(8)) {
+                    turRozeti
+                    Spacer(minLength: 0)
+                }
                 if kart.oyuncuDurumu == .kilitli {
                     SKYuzeyDurumu(metin: kart.kosul ?? AppLocale.t("sk.train.hata.LESSON_LOCKED", value: "Not yet: the condition is written above."), sarar: true)
                 } else {
