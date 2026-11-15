@@ -90,7 +90,8 @@ enum SKP07KarneSunum {
         let cogul: (_ anahtar: String, _ metin: String, _ n: Int) -> String
     }
 
-    /// Kapanan turun defteri. `sembol` = turun gösterim sırası (`BTCUSDT,QUICKUSDT,ATOMUSDT`); `seferPuanlari` seferin
+    /// Kapanan turun defteri. `sira` = karne tur numarası (X275: `SKTrainRolSunum.karneTurNo`, şeritle aynı kural;
+    /// `tur.sira` değil — VOID sıra harcar). `sembol` = turun gösterim sırası (`BTCUSDT,QUICKUSDT,ATOMUSDT`); `seferPuanlari` seferin
     /// kapanan turlarının sunucu puanları (sırasıyla); `kaymaTaban` dersin `KAYMA_TABAN`ı, `kilitSn` `KILIT_SN`,
     /// `merdiven` `MERDIVEN` basamakları (iz ölçeği), `hedefTur` seferin turu. Sonuç parite taşımıyorsa `nil`.
     static func tur(_ s: [String: SKHamJSON], sira: Int, sembol: String, hedefTur: Int?, seferPuanlari: [Double],
@@ -296,7 +297,9 @@ struct SKP07TurDefteri: View {
 
     var body: some View {
         if let s = tur.sonuc, let d = SKP07KarneSunum.tur(
-            s, sira: tur.sira, sembol: tur.sembol, hedefTur: sefer.hedefTur,
+            s, sira: SKTrainRolSunum.karneTurNo(kapananSiralar: sefer.turlar.filter { $0.durum == .kapandi }.map(\.sira),
+                                                sira: tur.sira, hedefTur: sefer.hedefTur),
+            sembol: tur.sembol, hedefTur: sefer.hedefTur,
             seferPuanlari: sefer.turlar.filter { $0.durum == .kapandi }.sorted { $0.sira < $1.sira }.compactMap { $0.sonuc?["puan"]?.sayi },
             kaymaTaban: sabitler["KAYMA_TABAN"]?.deger.sayi, kilitSn: sabitler["KILIT_SN"]?.deger.sayi,
             merdiven: SKP07KarneSunum.merdiven(sabitler["MERDIVEN"]?.deger), saatDilimi: .current, soz: .uygulama) {

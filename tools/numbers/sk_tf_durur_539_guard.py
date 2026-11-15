@@ -12,10 +12,14 @@
 
 ═══ YASALAR ═══════════════════════════════════════════════════════════════
   D  DAVRANIŞ (swiftc probe) — `SKTrainRolSunum.turSirasi` elle yazılmış tabloyla birebir (kabul vakası 3 biten + 3 kaçırılan
-     + 0 açık / hedef 5 → 3; açık tur +1; hedefte durur; hedefsiz); `SKDefterSunum.seviyeRolu(cikis:)` TP amber · SL zarar ·
+     + 0 süren / hedef 5 → 3; süren tur +1; hedefte durur; hedefsiz). X275 · orkestra b194c933 11-15: süren tur sayılır
+     (AÇIK ya da BEKLİYOR), üst sınır toplam — P05 5 biten + 1 bekleyen → 5 / 5 · P07 1 biten + 1 bekleyen → 2 / 3;
+     `karneTurNo` (P07 karnesi) aynı kuraldan: VOID sıra harcamaz, VOID'den sonra karne = şerit; `SKDefterSunum.seviyeRolu(cikis:)` TP amber · SL zarar ·
      başka/küçük harf nil; seviye tablosu giris veri · tp amber · sl zarar.
-  C  SAYAÇ ÇAĞIRANI — `SKTurDurumu.sayac` P03 dışı dalı TAM `turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter
-     { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)`; sayaçta `.sira` yok; P03 `cagriYeri` dalı yerinde.
+  C  SAYAÇ ÇAĞIRANI — `SKTurDurumu.sayac` P03 dışı dalı TAM `turSirasi(bitenTur: sefer.bitenTur, sureVar: sefer.turlar.contains
+     { $0.durum == .acik || $0.durum == .bekliyor }, hedefTur: sefer.hedefTur)` (X275 · orkestra b194c933 11-15: süren tur
+     sayılır, üst sınır toplam); sayaçta `.sira` yok; P03 `cagriYeri` dalı yerinde · P07 karnesi (`SKP07TurDefteri`) numarayı
+     `karneTurNo(kapananSiralar: KAPANDI turların sırası, sira: tur.sira, hedefTur:)`dan alır, `sira: tur.sira` geçmez.
   R  ROL TEKLİĞİ — Train'de `"TP" ?` / `"SL" ?` üçlü rol seçimi 0; SKDefterSunum'da `.vurgu` yalnız `durumRolu` (açık tur);
      `seviyeRolu(cikis:)` gövdesi `SKTrainRolSunum.seviyeRolu(.tp/.sl)`; P01 rozet + sütun + P02 neden onu çağırır;
      Kalıplarda `pnlRengi` 0 (TP/SL satırı rol rengi; 535-a V yasası satırları sayar).
@@ -43,6 +47,7 @@ KALIP = TRAIN / "Kalip"
 SAF = TRAIN / "SKTrainRolSunum.swift"
 SUNUM = TRAIN / "SKDefterSunum.swift"
 SERIT = TRAIN / "SKTurDurumu.swift"
+P07K = TRAIN / "SKP07Karnesi.swift"
 SINYAL = KALIP / "SKKalipSinyal.swift"
 PROBE = Path(__file__).resolve().parent / "sk_tf_durur_539_probe.swift"
 INTER = UYG / "Fonts/inter/Inter_18pt-Bold.ttf"
@@ -51,9 +56,19 @@ DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 YASALAR = ("D", "C", "R", "K", "V1")
 
 # ── D: beklenen tablo (ELLE) ─────────────────────────────────────────────────────────────────────
-# [bitenTur, açık (ACIK) tur, hedefTur]
-SAYAC = [[3, 0, 5], [3, 1, 5], [0, 1, 5], [0, 0, 5], [5, 0, 5], [5, 1, 5], [4, 2, 5], [7, 1, None], [0, 0, None], [-1, 0, 5]]
-SAYAC_BEKLENEN = [3, 4, 1, 0, 5, 5, 5, 8, 0, 0]
+# [bitenTur, süren tur (0/1 — AÇIK ya da BEKLİYOR; X275), hedefTur]
+# [5, 1, 5] = P05 5 biten + 1 bekleyen → «TUR 5 / 5» (539 «TUR 6 / 5» geri gelmez) · [1, 1, 3] = P07 1 biten + 1 bekleyen → «TUR 2 / 3».
+SAYAC = [[3, 0, 5], [3, 1, 5], [0, 1, 5], [0, 0, 5], [5, 0, 5], [5, 1, 5], [4, 2, 5], [7, 1, None], [0, 0, None], [-1, 0, 5],
+         [1, 1, 3], [2, 0, 3], [2, 1, 3], [1, 0, 3]]
+SAYAC_BEKLENEN = [3, 4, 1, 0, 5, 5, 5, 8, 0, 0, 2, 2, 3, 1]
+# X275 · karne: [KAPANDI turların sırası, kapanan turun sırası, hedefTur] → karne numarası (VOID sıra harcamaz).
+# Senaryo P07: sıra 1 KAPANDI · 2 VOID · 3 KAPANDI → karne 2 (eski `tur.sira` 3 derdi); şerit o anda SAYAC [2, 0, 3] → 2 (AYNI);
+# sonraki tur BEKLİYOR → şerit [2, 1, 3] → 3.
+KARNE = [[[1, 3], 3, 3], [[1, 2, 3], 3, 3], [[1], 1, 3], [[1, 3], 1, 3], [[1, 2, 4, 5, 6, 7], 7, 5], [[2, 5], 5, None]]
+KARNE_BEKLENEN = [2, 3, 1, 1, 5, 2]
+# Şerit = karne eşitliği, aynı tur (elle eşlenmiş çiftler: SAYAC indisi, KARNE indisi): VOID'den sonra [2, 0, 3] ↔ [[1, 3], 3, 3];
+# VOID'siz ilk dolum [1, 0, 3] ↔ [[1], 1, 3].
+ESIT = [(11, 0), (13, 2)]
 CIKIS = ["TP", "SL", "SURE", "TIME", "tp", ""]
 CIKIS_BEKLENEN = ["amber", "zarar", "-", "-", "-", "-"]
 SEVIYE_BEKLENEN = {"giris": "veri", "tp": "amber", "sl": "zarar"}
@@ -149,13 +164,19 @@ def probe(yasa: dict[str, list[str]], olcu: list[dict]) -> list[float] | None:
                 return None
             cikti.replace(onbellek)
         g = Path(d) / "girdi.json"
-        g.write_text(json.dumps({"sayac": SAYAC, "cikis": CIKIS, "olcu": olcu}), encoding="utf-8")
+        g.write_text(json.dumps({"sayac": SAYAC, "karne": KARNE, "cikis": CIKIS, "olcu": olcu}), encoding="utf-8")
         k = subprocess.run([str(onbellek), str(g)], capture_output=True, text=True, timeout=120)
     if k.returncode != 0:
         yasa["D"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
         return None
     out = json.loads(k.stdout)
-    for ad, cikan, bek, girdi in (("sayac", out["sayac"], SAYAC_BEKLENEN, SAYAC), ("cikis", out["cikis"], CIKIS_BEKLENEN, CIKIS)):
+    if len(out.get("karne", [])) != len(KARNE):
+        yasa["D"].append(f"karne çıktısı {len(out.get('karne', []))} ≠ {len(KARNE)}")
+    for i, j in ESIT:
+        if i < len(out["sayac"]) and j < len(out.get("karne", [])) and out["sayac"][i] != out["karne"][j]:
+            yasa["D"].append(f"VOID'den sonra şerit {out['sayac'][i]} ≠ karne {out['karne'][j]} (aynı tur)")
+    for ad, cikan, bek, girdi in (("sayac", out["sayac"], SAYAC_BEKLENEN, SAYAC), ("karne", out.get("karne", []), KARNE_BEKLENEN, KARNE),
+                                  ("cikis", out["cikis"], CIKIS_BEKLENEN, CIKIS)):
         for i, (c, b) in enumerate(zip(cikan, bek)):
             if c != b:
                 yasa["D"].append(f"{ad} {girdi[i]!r}: çıkan {c!r} · beklenen {b!r}")
@@ -171,14 +192,24 @@ def sayac(yasa: dict[str, list[str]]) -> None:
     if not b:
         yasa["V1"].append("SKTurDurumu: `sayac` yok")
         return
-    if "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)" not in b:
-        yasa["C"].append("sayaç P03 dışı dalı `SKTrainRolSunum.turSirasi(bitenTur:acikTur: ACIK tur sayısı, hedefTur:)` değil")
+    if "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, sureVar: sefer.turlar.contains { $0.durum == .acik || $0.durum == .bekliyor }, hedefTur: sefer.hedefTur)" not in b:
+        yasa["C"].append("sayaç P03 dışı dalı `SKTrainRolSunum.turSirasi(bitenTur:sureVar: AÇIK ya da BEKLİYOR tur var mı, hedefTur:)` değil (X275)")
     if re.search(r"\.sira\b", b):
         yasa["C"].append("sayaç `.sira` okuyor (kaçırılan turları sayar)")
     if not re.search(r"if let cagri = cagriYeri \{\s*n = cagri\.map \{ \"\\\(\$0\.yer\)\" \} \?\? \"—\"", b):
         yasa["C"].append("P03 sayaç dalı (`cagriYeri`) yerinde değil")
     if len(re.findall(r"turSirasi\(", serit)) != 1:
         yasa["C"].append("SKTurDurumu'nda `turSirasi(` tam bir kez olmalı")
+    # X275: P07 karnesi numarayı şeritle aynı kuraldan alır (VOID sıra harcamaz).
+    k7 = yorumsuz(oku(P07K, yasa))
+    gor = k7[k7.find("struct SKP07TurDefteri"):] if "struct SKP07TurDefteri" in k7 else ""
+    if not gor:
+        yasa["V1"].append("SKP07Karnesi: `SKP07TurDefteri` yok")
+        return
+    if not re.search(r"sira: SKTrainRolSunum\.karneTurNo\(kapananSiralar: sefer\.turlar\.filter \{ \$0\.durum == \.kapandi \}\.map\(\\\.sira\),\s*sira: tur\.sira, hedefTur: sefer\.hedefTur\)", gor):
+        yasa["C"].append("P07 karnesi numarayı `karneTurNo(kapananSiralar: KAPANDI sıraları, sira: tur.sira, hedefTur:)`dan almıyor (X275)")
+    if re.search(r"sira: tur\.sira, sembol:", gor):
+        yasa["C"].append("P07 karnesi `sira: tur.sira` geçiyor (VOID sıra harcar — X275)")
 
 
 # ── R ────────────────────────────────────────────────────────────────────────────────────────────
@@ -279,7 +310,7 @@ def main() -> int:
             for s in v:
                 print(f"  {k} {s}")
         return 2 if vakum else 1
-    print(f"✅ sk_tf_durur_539_guard — 4 yasa · sayaç {len(SAYAC)} · çıkış {len(CIKIS)} · kesme 375 pt: etiket ≤ {en_genis['etiket']:.1f}/{ICERIK:.0f} · "
+    print(f"✅ sk_tf_durur_539_guard — 4 yasa · sayaç {len(SAYAC)} · karne {len(KARNE)} · çıkış {len(CIKIS)} · kesme 375 pt: etiket ≤ {en_genis['etiket']:.1f}/{ICERIK:.0f} · "
           f"çip ≤ {en_genis['cip']:.1f}/{SUTUN:.1f}")
     return 0
 

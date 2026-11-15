@@ -1,5 +1,6 @@
 // sk_tf_durur_539_probe — `sk_tf_durur_539_guard`ın derlediği sınav (Blok 539). Nöbet değildir.
-// Girdi (argv[1]): JSON { "sayac": [[bitenTur, acikTur, hedefTur|null]], "cikis": [String],
+// Girdi (argv[1]): JSON { "sayac": [[bitenTur, süren (0/1), hedefTur|null]], "karne": [[[kapanan sira], sira, hedefTur|null]],
+//                         "cikis": [String],
 //                         "olcu": [{"metin": String, "punto": Double, "aralik": Double, "aile": "sfMono"|"inter", "font": String?}] }
 // Çıktı: JSON — saf katmanın gerçek cevabı + CoreText genişlikleri. Karşılaştırma nöbette (beklenen tablo elle).
 
@@ -13,7 +14,11 @@ struct Probe {
         let girdi = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [String: Any]
         var cikti: [String: Any] = [:]
         cikti["sayac"] = (girdi["sayac"] as! [[Any]]).map { s -> Int in
-            SKTrainRolSunum.turSirasi(bitenTur: s[0] as! Int, acikTur: s[1] as! Int, hedefTur: s[2] as? Int)
+            SKTrainRolSunum.turSirasi(bitenTur: s[0] as! Int, sureVar: (s[1] as! Int) != 0, hedefTur: s[2] as? Int)
+        }
+        // X275: karne numarası şeritle aynı kuraldan (VOID sıra harcamaz).
+        cikti["karne"] = (girdi["karne"] as? [[Any]] ?? []).map { k -> Int in
+            SKTrainRolSunum.karneTurNo(kapananSiralar: k[0] as! [Int], sira: k[1] as! Int, hedefTur: k[2] as? Int)
         }
         cikti["cikis"] = (girdi["cikis"] as! [String]).map { SKDefterSunum.seviyeRolu(cikis: $0)?.rawValue ?? "-" }
         cikti["seviye"] = Dictionary(uniqueKeysWithValues: SKTrainRolSunum.Seviye.allCases.map { ($0.rawValue, SKTrainRolSunum.seviyeRolu($0).rawValue) })

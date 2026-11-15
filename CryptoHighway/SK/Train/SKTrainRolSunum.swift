@@ -104,13 +104,19 @@ enum SKTrainRolSunum {
 
     // MARK: 7 · Tur sayacı
 
-    /// `TUR n / hedef`in n'i. `acikTur`: seferin ACIK turları (BEKLIYOR değil — karar yok). Server aynı
-    /// sefere `bitenTur + açık + bekleyen ≥ hedefTur` iken tur açmaz (`tur.service` CAMPAIGN_CLOSED); yine de
-    /// sayaç hedefin ötesini yazmaz.
-    static func turSirasi(bitenTur: Int, acikTur: Int, hedefTur: Int?) -> Int {
-        let n = max(0, bitenTur) + max(0, acikTur)
+    /// `TUR n / hedef`in n'i: oyuncunun İÇİNDE olduğu tur. X275 · orkestra b194c933 11-15: süren tur sayılır
+    /// (AÇIK ya da BEKLİYOR fark etmez; P07 tahmin turu ve P05 işaret turu BEKLİYOR açılır), üst sınır toplam.
+    /// Kaçırılan / VOID sayılmaz (Server `bitenTur` yalnız KAPANDI'da artar); hedef aşılmaz (539 D2 «TUR 6 / 5»).
+    static func turSirasi(bitenTur: Int, sureVar: Bool, hedefTur: Int?) -> Int {
+        let n = max(0, bitenTur) + (sureVar ? 1 : 0)
         guard let hedefTur else { return n }
         return min(n, hedefTur)
+    }
+
+    /// X275: kapanan turun karne numarası şeritle AYNI kuraldan (`turSirasi`): o tura kadar (dahil) KAPANDI tur sayısı.
+    /// `tur.sira` DEĞİL — Server `sira = max + 1`, VOID de sıra harcar (P11 emsali `SKP11Karnesi.swift`).
+    static func karneTurNo(kapananSiralar: [Int], sira: Int, hedefTur: Int?) -> Int {
+        turSirasi(bitenTur: kapananSiralar.filter { $0 <= sira }.count, sureVar: false, hedefTur: hedefTur)
     }
 
     // MARK: 6 · tp-sl-tur çizgileri

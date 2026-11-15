@@ -210,8 +210,8 @@ struct SKTurDurumu: View {
 
     /// `TUR n / hedef` — hedef yoksa (sefer kalıpla biter, KARAR 39) `TUR n`.
     /// P03 (`cagri`) sayacı sunucunun yerinden (`cagriYeri`); öbür kalıplar `SKTrainRolSunum.turSirasi`
-    /// (rol 7: biten + açık tur, kaçırılan sayılmaz). `tur.sira` sayaç DEĞİLDİR — kaçırılan turları da
-    /// sayar (TF 2013 kabulü D2: P05 «TUR 6 / 5»).
+    /// (rol 7: biten + süren tur — AÇIK ya da BEKLİYOR, X275 — kaçırılan sayılmaz, üst sınır hedef). `tur.sira` sayaç
+    /// DEĞİLDİR — kaçırılan turları da sayar (TF 2013 kabulü D2: P05 «TUR 6 / 5»).
     private var sayac: String {
         // TF 2015 T1: ikili turda sayaç kartıyla tek kaynak (`SKP10Saf.seritSayaci`: sunucunun `sayac.olculen / boyu`).
         if kalip == .ikili {
@@ -225,7 +225,7 @@ struct SKTurDurumu: View {
         } else {
             // TF 2015 T5: hiç tur başlamadıysa sayı yok — dürüst boş «—» (pilot: gerçek tur yoksa kare «—»; P08'de tur
             // pozisyonla açılır, sefer açılınca «ROUND 0» yazıyordu). İlk tur açılınca sayaç 1'den sayar.
-            let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)
+            let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, sureVar: sefer.turlar.contains { $0.durum == .acik || $0.durum == .bekliyor }, hedefTur: sefer.hedefTur)
             n = s == 0 ? "—" : "\(s)"
         }
         if let hedef = sefer.hedefTur {

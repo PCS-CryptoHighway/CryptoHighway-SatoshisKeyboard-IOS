@@ -7,6 +7,8 @@ Her mutant bir düzeltmeyi bozar ya da ESKİ hâli (70166247) geri getirir; dör
 `sk_defter_sunum_534_guard` · `sk_train_rol_535a_guard` · `sk_train_guard`) EN AZ BİRİyle ölmek zorundadır (çıkış 1).
 Kaynak ağacın GEÇİCİ kopyası (`sk_train_mutasyon.kopya`) bozulur, nöbetler `SK_TRAIN_KOK=<kopya>` ile koşar. Depoya
 YAZILMAZ. (Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.)
+X275 · orkestra b194c933 11-15: süren tur sayılır (AÇIK ya da BEKLİYOR), üst sınır toplam — M14–M19 karara göre çevrildi
+(M15 artık ESKİ 539 hâlini geri getirir); M24–M28 P07 karne numarasının şeritle aynı kuraldan gelişini bozar.
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ NOBETLER = [KOK / "tools/numbers" / n for n in ("sk_tf_durur_539_guard.py", "sk_
 T = "CryptoHighway/SK/Train/"
 SAF, GOR, SUN, DEF = T + "SKTrainRolSunum.swift", T + "SKTrainRolGorunumu.swift", T + "SKDefterSunum.swift", T + "SKDefter.swift"
 SER, SIN, TPS = T + "SKTurDurumu.swift", T + "Kalip/SKKalipSinyal.swift", T + "Kalip/SKKalipTpSlTur.swift"
+P07K = T + "SKP07Karnesi.swift"
 HEX = "CryptoHighway/SK/Terminal/SKTerminalDurumu.swift"
 
 MUTANTLAR = [
@@ -55,17 +58,28 @@ MUTANTLAR = [
     ("M13 P01/P05 önizleme SL K/Z rengi", TPS,
      "deger: SKSanalDolar.fiyat(p.sl, dil: dil) + \" · \" + Self.pnl(p.stopNetP1x, dil),\n                                         degerRengi: SKTrainRolSunum.renk(.sl))",
      "deger: SKSanalDolar.fiyat(p.sl, dil: dil) + \" · \" + Self.pnl(p.stopNetP1x, dil),\n                                         degerRengi: .rdlZarar)"),
-    # ── D2 · sayaç ──
+    # ── D2 · sayaç (X275 · orkestra b194c933 11-15: süren tur sayılır, üst sınır toplam) ──
     ("M14 sayaç tur.sira (eski)", SER,
-     "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, acikTur: sefer.turlar.filter { $0.durum == .acik }.count, hedefTur: sefer.hedefTur)",
+     "let s = SKTrainRolSunum.turSirasi(bitenTur: sefer.bitenTur, sureVar: sefer.turlar.contains { $0.durum == .acik || $0.durum == .bekliyor }, hedefTur: sefer.hedefTur)",
      "let s = tur?.sira ?? sefer.bitenTur"),
-    ("M15 sayaç bekleyeni de sayar", SER, "sefer.turlar.filter { $0.durum == .acik }.count",
-     "sefer.turlar.filter { $0.durum == .acik || $0.durum == .bekliyor }.count"),
-    ("M16 sayaç tüm turlar", SER, "sefer.turlar.filter { $0.durum == .acik }.count", "sefer.turlar.count"),
+    ("M15 sayaç bekleyeni saymaz (eski 539)", SER, "sureVar: sefer.turlar.contains { $0.durum == .acik || $0.durum == .bekliyor }",
+     "sureVar: sefer.turlar.contains { $0.durum == .acik }"),
+    ("M16 sayaç her tur süren", SER, "sureVar: sefer.turlar.contains { $0.durum == .acik || $0.durum == .bekliyor }",
+     "sureVar: !sefer.turlar.isEmpty"),
     ("M17 turSirasi hedefi aşar", SAF, "        return min(n, hedefTur)\n", "        return n\n"),
-    ("M18 turSirasi açığı saymaz", SAF, "let n = max(0, bitenTur) + max(0, acikTur)", "let n = max(0, bitenTur)"),
-    ("M19 turSirasi eksi biten", SAF, "let n = max(0, bitenTur) + max(0, acikTur)", "let n = bitenTur + max(0, acikTur)"),
+    ("M18 turSirasi süreni saymaz", SAF, "let n = max(0, bitenTur) + (sureVar ? 1 : 0)", "let n = max(0, bitenTur)"),
+    ("M19 turSirasi eksi biten", SAF, "let n = max(0, bitenTur) + (sureVar ? 1 : 0)", "let n = bitenTur + (sureVar ? 1 : 0)"),
     ("M20 P03 dalı da turSirasi", SER, "if let cagri = cagriYeri {", "if let cagri = Optional<SKTrainTurYeri?>.none {"),
+    # ── X275 · P07 karnesi numarası şeritle aynı kuraldan (VOID sıra harcamaz) ──
+    ("M24 P07 karne tur.sira (eski)", P07K,
+     "s, sira: SKTrainRolSunum.karneTurNo(kapananSiralar: sefer.turlar.filter { $0.durum == .kapandi }.map(\\.sira),\n"
+     "                                                sira: tur.sira, hedefTur: sefer.hedefTur),\n            sembol:",
+     "s, sira: tur.sira,\n            sembol:"),
+    ("M25 P07 karne VOID'i sayar", P07K, "kapananSiralar: sefer.turlar.filter { $0.durum == .kapandi }.map(\\.sira)",
+     "kapananSiralar: sefer.turlar.map(\\.sira)"),
+    ("M26 karneTurNo sonraki turları da sayar", SAF, "kapananSiralar.filter { $0 <= sira }.count", "kapananSiralar.count"),
+    ("M27 karneTurNo süren sayar", SAF, "sureVar: false, hedefTur: hedefTur)", "sureVar: true, hedefTur: hedefTur)"),
+    ("M28 karneTurNo hedefsiz", SAF, "sureVar: false, hedefTur: hedefTur)", "sureVar: false, hedefTur: nil)"),
     # ── D5 · kesme satırı ──
     ("M21 çipler etiketle tek satır (eski)", SIN,
      "                if t.kesmeSecenekleri.isEmpty, t.kesme == \"close\" {\n                    SKRozet(metin: kapanis)\n                }\n",
