@@ -1,3 +1,22 @@
+## 2026-11-15 · iOS X275 — Train tur sayacı: şerit oyuncunun İÇİNDE olduğu turu söyler; P07 karne numarası aynı kuraldan · dal `sk-x273-train`, taban origin/sk **7cc1994b** · worktree `IOS-x273` · orkestra b194c933 · **push yok · HAZIR 9bd08d06**
+
+- **Kök (ölçüldü, kareler 54–57 `TF-2017-kanit/ara-dogrulama-9e5a3dcf/`):** şerit `n = biten + ACIK tur` sayıyordu (539 D2; BEKLİYOR bilerek dışarıda). BEKLİYOR açılan turda (P07 tahmin, P05 işaret …) şerit önceki turun numarasını, yanındaki rozet süren turun BEKLİYOR'unu yazıyordu: «TUR 1 / 3 · BEKLİYOR» = 2. tur; P07'de sayı kilitte 2'ye zıplıyordu. P07 karnesi `tur.sira` okuyordu (Server `sira = max + 1`, VOID de sıra harcar).
+- **Karar (orkestra b194c933 11-15):** `n = biten + (süren tur varsa 1; AÇIK ya da BEKLİYOR)`, üst sınır toplam; karne numarası aynı kuraldan (P11 emsali). Yeni söz yok, Server değişmedi.
+- **Onarım 9bd08d06:** `SKTrainRolSunum.turSirasi(bitenTur:sureVar:hedefTur:)` + `karneTurNo(kapananSiralar:sira:hedefTur:)` (o tura kadar KAPANDI sayısı → `turSirasi`); `SKTurDurumu.sayac` `sureVar: contains { .acik || .bekliyor }`; `SKP07TurDefteri` `sira: karneTurNo(…)`.
+
+| Ders (kalıp) | Tur açılışı | Önce | Şimdi |
+|---|---|---|---|
+| P07 likidite | BEKLİYOR (tahmin) | «TUR 1 / 3 · BEKLİYOR», kilitte 2 · VOID sonrası karne «Tur 3» | «TUR 2 / 3 · BEKLİYOR» baştan · karne «Tur 2» = şerit |
+| P05 tp-sl-tur | BEKLİYOR (işaret) | 3 biten + bekleyen → «TUR 3 / 5» | «TUR 4 / 5» · 5 + 1 → «TUR 5 / 5» (6 / 5 yok) |
+| P02 sinyal-seferi · P15 sikisma | BEKLİYOR | biten | biten + 1 (üst sınır hedef) |
+| P16 itki (hedef yok) | BEKLİYOR | «TUR n» | «TUR n + 1» |
+| P01 · P11 · P12 (tp-sl-tur) · P08 · P04 · P06 · P09 · P14 · P17 · P18 | AÇIK | biten + açık | aynı (tek süren tur) |
+| P03 cagri · P10 ikili | kendi sayacı | — | dokunulmadı |
+
+- **Not:** aynı anda iki süren tur olursa eski sayaç ikisini de ekliyordu, yeni yalnız 1 (karar «süren tur varsa 1»).
+- **Nöbet / kanıt:** `sk_tf_durur_539_guard` C yasası + D tablosu karara göre (sayaç 14 vaka: [5,1,5] → 5 · [1,1,3] → 2 · karne 6 vaka: VOID'li [[1,3],3,3] → 2 = şerit [2,0,3] → 2) ✅; mutasyon **29/29** (M14–M19 çevrildi, M24–M28 yeni). Komşular ✅: sk_p07_karne · sk_p07_tanima · sk_train · sk_defter_sunum_534 · sk_train_rol_535a · sk_tf2015_serit_kart · sk_p11_karne · sk_p12_karne. Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 597 · kırmızı 0**. Debug build BUILD SUCCEEDED (`dd-x273`), Package.resolved temiz.
+- **Kare bekleyen (simülatör koşulmadı):** P07 tahmin aşamasında şerit «TUR 2 / 3 · BEKLİYOR» + karne «Tur 1»; dolumdan sonra «TUR 2 / 3 · BİTTİ» + karne «Tur 2»; P05 işaret bekleyişinde şerit.
+
 ## 2026-11-15 · iOS X274 — Fun tahtasında satır ile ayrıntı farklı yüzde (TF 2017 ara doğrulama Q11, kare 74) · dal `sk-x272-etiket-tahta` · orkestra b194c933 · **kod değişmedi — BİLEREK**
 
 - **Ölçüm:** satır yüzdesi `SKTahtaPaneli.swift:166` `satir.pnlPct` ← Server `terminal.service.ts:1017` **bugün kapanan Fun işlemlerinin gün PnL'i ÷ teminat** (sıralama ölçüsü; `:1018` buna göre sıralar). Ayrıntı yüzdesi `SKTahtaPaneli.swift:200` `position.pnlPct` ← Server `terminal.rules.ts:165` `markPosition(pos, fiyat, now).pnlPct` = **şu an açık pozisyonun kâr-zararı**. İki ayrı ölçü, iki kopya değil (kare 74: oyuncu gün içinde iki işlem kapatmıştı → −%0,29 gün; açık LONG −%0,21).
