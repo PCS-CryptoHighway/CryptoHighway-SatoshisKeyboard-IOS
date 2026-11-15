@@ -19,6 +19,7 @@ DURUM = SK / "Terminal/SKTerminalDurumu.swift"
 YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
 SERVIS = SK / "Terminal/SKTerminalServisi.swift"
 TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
+AJAN = SK / "Terminal/SKAjanPaneli.swift"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
 MUTASYONLAR = [
@@ -47,6 +48,8 @@ MUTASYONLAR = [
      "            if let klavye = Optional<String>.none {"),
     ("T3 ad istemcide uydurulur", "T BİÇİM", TAHTA,
      "        let parca = [p.keyboard?.name,", "        let parca = [Optional(\"Standard\"),"),
+    ("I1 ⓘ yine satırın tepesinde", "I ORTA", AJAN,
+     "                .frame(minHeight: RDLOlcu.dokunmaTabani)\n        }\n    }", "        }\n    }"),
 ]
 
 

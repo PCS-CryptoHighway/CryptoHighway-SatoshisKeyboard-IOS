@@ -167,7 +167,11 @@ struct SKAjanPaneli: View {
                     gonder(cip.komut(durum.sembol.lowercased()))
                 }
             }
+            // X286 · B18: `SKAkisDuzeni` her öğeyi satırın tepesine koyar (paylaşılan düzen, Kaynak İzi ve Kulvar da
+            // kullanır — dokunulmaz). M0 SK·AI kesiti `items-center`: ⓘ çiple AYNI boy çerçevede (`SKYuzdeCipi`
+            // `minHeight: 44`), glif çerçevenin ortasında. HELP'in alt satıra sarması BİLEREK (M0 `flex-wrap`).
             SKBilgiDugmesi(kimlik: "agent.reading")
+                .frame(minHeight: RDLOlcu.dokunmaTabani)
         }
     }
 

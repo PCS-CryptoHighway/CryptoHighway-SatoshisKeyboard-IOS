@@ -14,6 +14,8 @@ Her yasa bir kusurun geri dönmesini yakalar.
   T · Tahta ayrıntısında klavye (B89, eksiltme): `SKTahtaPozisyonuDTO` sunucunun `leverage` +
       `keyboard.name` alanlarını çözer (probe: yeni ve ESKİ gövde); ayrıntının ilk satırı
       `SKTahtaSatiriBicim.klavye` = «{ad} · {kaldıraç}» (`SKKlavyeMerdiveni.kaldiracYazisi`), yeni söz yok.
+  I · SK·AI çip satırında ⓘ ortalı (B18): `agent.reading` ⓘ çiple aynı boy çerçevede
+      (`.frame(minHeight: RDLOlcu.dokunmaTabani)`, çip `minHeight: 44`); paylaşılan `SKAkisDuzeni` aynen.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
@@ -35,6 +37,9 @@ DURUM = SK / "Terminal/SKTerminalDurumu.swift"
 YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
 SERVIS = SK / "Terminal/SKTerminalServisi.swift"
 TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
+AJAN = SK / "Terminal/SKAjanPaneli.swift"
+AKIS = SK / "KaynakIzi/SKIzKodu.swift"
+RDL_OLCU = KOK / "CryptoHighway/Extensions&Enums/RDLOlcu.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -129,7 +134,7 @@ def probe(kirmizi: list[str]) -> bool | None:
 
 
 def main() -> int:
-    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA):
+    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA, AJAN, AKIS, RDL_OLCU):
         if not p.is_file():
             print(f"🔴 VAKUM: {p} yok")
             return 2
@@ -200,6 +205,18 @@ def main() -> int:
     elif i_p >= 0 and i_k > i_p:
         k.append("T SIRA: klavye satırı ayrıntının ilk satırı değil (pilot `BoardPanel.tsx:122`)")
 
+    # I · SK·AI ⓘ ortalı (B18)
+    ajan = yorumsuz(AJAN.read_text(encoding="utf-8"))
+    cip = govde(ajan, "private var cipler: some View")
+    if not re.search(r'SKBilgiDugmesi\(kimlik:\s*"agent\.reading"\)\s*\.frame\(minHeight:\s*RDLOlcu\.dokunmaTabani\)', cip):
+        k.append("I ORTA: SK·AI ⓘ çiple aynı boy çerçevede değil — satırın tepesinde durur (M0 `items-center`)")
+    if "SKAkisSatiri(" not in cip:
+        k.append("I SARMA: SK·AI çipleri akış satırında değil (M0 `flex-wrap`, sarma BİLEREK)")
+    if not re.search(r"static\s+let\s+dokunmaTabani\s*:\s*CGFloat\s*=\s*44\b", RDL_OLCU.read_text(encoding="utf-8")):
+        k.append("I ÖLÇÜ: `RDLOlcu.dokunmaTabani` 44 değil (çip `minHeight: 44` ile eşit olmalı)")
+    if "minHeight: 44" not in govde(yorumsuz(EMIR.read_text(encoding="utf-8")), "struct SKYuzdeCipi"):
+        k.append("I ÖLÇÜ: `SKYuzdeCipi` boyu 44 değil — ⓘ çerçevesi çipten ayrıştı")
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -211,7 +228,8 @@ def main() -> int:
     vektor = PROBE.count('bak("')
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
           f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
-          f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde)")
+          f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde) · "
+          f"SK·AI ⓘ çip boyunda ortalı")
     return 0
 
 
