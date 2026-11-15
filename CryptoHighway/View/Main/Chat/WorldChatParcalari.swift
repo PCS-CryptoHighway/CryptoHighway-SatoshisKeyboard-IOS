@@ -27,11 +27,11 @@ struct WorldChatMesajSatiri: View {
             // ⚠ Ad SUNUCUDAN gelir; gelmiyorsa kimliğin ilk 8 hanesi.
             // Uydurma takma ad ÜRETİLMEZ — olmayan bir kişi gösterirdi.
             Text(verbatim: mesaj.senderId == benimId ? "•" : mesaj.displayName)
-                .font(.inter(normalize(9), weight: .semibold))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSolukIkincil)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: mesaj.body)
-                .font(.inter(normalize(13), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -57,54 +57,50 @@ struct WorldChatYazmaSeridi: View {
             if !vm.bagli {
                 // DÜRÜST BAĞLANTI HÂLİ: gönder tuşu NEDEN kapalı — sayı uydurulmaz, durum söylenir.
                 Text(AppLocale.t("chat.offline"))
-                    .font(.inter(normalize(11), weight: .medium))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
             if let hata = vm.gonderimHatasi {
                 Text(hata)
-                    .font(.inter(normalize(11), weight: .medium))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlZararCH)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
-                    .font(.inter(normalize(11), weight: .medium))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlAmberCH)
             }
 
-            HStack(spacing: normalizeWidth(8)) {
-                TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
-                    .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin)
-                    .focused(yaziyor)
-                    .lineLimit(1...3)
-                    .onChange(of: vm.taslak) { _, yeni in
-                        // Sunucu sınırı 300 — oyuncu 301. karakteri yazıp
-                        // GÖNDERDİKTEN sonra öğrenmemeli. Kural yine sunucuda.
-                        if yeni.count > ChatViewModel.azamiUzunluk {
-                            vm.taslak = String(yeni.prefix(ChatViewModel.azamiUzunluk))
+            // X276 (EN-TURU S-5): SEND, SK·AI kartının gönder tuşuyla AYNI ROL — aynı bileşen
+            // (`SKAksiyonTusu` birincil · `rdlVeri` · 44 pt), aynı alan kutusu (`SKAjanPaneli.girdiSatiri`).
+            // Eskiden alanla aynı kutuda düz sistem yazısı amber metindi. Basış haptiği tuşun kendisinde.
+            HStack(spacing: normalize(8)) {
+                HStack(spacing: 0) {
+                    TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlMetin)
+                        .focused(yaziyor)
+                        .lineLimit(1...3)
+                        .onChange(of: vm.taslak) { _, yeni in
+                            // Sunucu sınırı 300 — oyuncu 301. karakteri yazıp
+                            // GÖNDERDİKTEN sonra öğrenmemeli. Kural yine sunucuda.
+                            if yeni.count > ChatViewModel.azamiUzunluk {
+                                vm.taslak = String(yeni.prefix(ChatViewModel.azamiUzunluk))
+                            }
                         }
-                    }
-
-                Button {
-                    hapticFeedback()
-                    vm.gonder()
-                } label: {
-                    Text(AppLocale.t("chat.send"))
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(
-                            vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? Color.rdlSolukIkincil : Color.rdlAmberCH
-                        )
                 }
-                .buttonStyle(LFAPressStyle())
-                .disabled(vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty || !vm.bagli)
+                .padding(.horizontal, normalize(8))
+                .padding(.vertical, normalizeHeight(8))
+                .frame(minHeight: 44)
+                .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+                .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+                SKAksiyonTusu(etiket: AppLocale.t("chat.send"), renk: .rdlVeri,
+                              bicim: .birincil, boy: .esnek(asgariYukseklik: 44),
+                              acik: !vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty && vm.bagli) {
+                    vm.gonder()
+                }
+                .fixedSize(horizontal: true, vertical: false)
             }
-            .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(8))
-            .background(
-                RoundedRectangle(cornerRadius: normalizeWidth(8))
-                    .fill(Color.rdlGirdi)
-            )
         }
     }
 }
@@ -118,7 +114,7 @@ struct WorldChatModerasyonSayfasi: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: mesaj.body)
-                .font(.inter(normalize(13), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -143,7 +139,7 @@ struct WorldChatModerasyonSayfasi: View {
             )
 
             Text(AppLocale.t("chat.moderation.note"))
-                .font(.inter(normalize(10), weight: .regular))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }

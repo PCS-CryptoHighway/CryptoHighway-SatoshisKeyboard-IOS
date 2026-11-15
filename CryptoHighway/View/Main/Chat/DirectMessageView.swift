@@ -63,14 +63,14 @@ struct DirectMessageView: View {
                 // KİMİNLE konuşulduğu her zaman görünür — yanlış sohbete
                 // yazmak sessiz bir hatadır.
                 Text(verbatim: "@\(vm.peerUsername)")
-                    .font(.inter(normalize(14), weight: .semibold))
+                    .rdlYazi(.kartBasligi)
                     .foregroundStyle(Color.rdlMetin)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
 
                 Text(AppLocale.t("chat.moderation.note"))
-                    .font(.inter(normalize(10), weight: .regular))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(16))
@@ -81,7 +81,7 @@ struct DirectMessageView: View {
                     // mesaj kabul edilmez. Sessizce boş göstermek "kimse yazmamış"
                     // derdi — oysa daha BAĞLANMADIK.
                     Text(AppLocale.t("dm.connecting"))
-                        .font(.inter(normalize(11), weight: .medium))
+                        .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.top, normalizeHeight(6))
                 }
@@ -141,11 +141,11 @@ struct DirectMessageView: View {
         let benim = m.senderId == benimId
         return VStack(alignment: benim ? .trailing : .leading, spacing: normalizeHeight(2)) {
             Text(verbatim: benim ? AppLocale.t("dm.you") : vm.peerUsername)
-                .font(.inter(normalize(9), weight: .semibold))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSolukIkincil)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: m.body)
-                .font(.inter(normalize(13), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -163,56 +163,48 @@ struct DirectMessageView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             if let hata = vm.gonderimHatasi {
                 Text(hata)
-                    .font(.inter(normalize(11), weight: .medium))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlZararCH)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
-                    .font(.inter(normalize(11), weight: .medium))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlAmberCH)
             }
 
-            HStack(spacing: normalizeWidth(8)) {
-                TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
-                    .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color.rdlMetin)
-                    .focused($yaziyor)
-                    .lineLimit(1...3)
-                    .onChange(of: vm.taslak) { _, yeni in
-                        if yeni.count > DirectMessageViewModel.azamiUzunluk {
-                            vm.taslak = String(yeni.prefix(DirectMessageViewModel.azamiUzunluk))
+            // X276 (EN-TURU S-5): SEND = SK·AI gönder tuşu rolü (`SKAksiyonTusu` birincil · `rdlVeri` · 44 pt),
+            // alan kutusu `SKAjanPaneli.girdiSatiri` ile aynı. Dünya sohbeti (`WorldChatYazmaSeridi`) de böyle.
+            HStack(spacing: normalize(8)) {
+                HStack(spacing: 0) {
+                    TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlMetin)
+                        .focused($yaziyor)
+                        .lineLimit(1...3)
+                        .onChange(of: vm.taslak) { _, yeni in
+                            if yeni.count > DirectMessageViewModel.azamiUzunluk {
+                                vm.taslak = String(yeni.prefix(DirectMessageViewModel.azamiUzunluk))
+                            }
                         }
-                    }
-
-                Button {
-                    hapticFeedback()
-                    vm.gonder()
-                } label: {
-                    Text(AppLocale.t("chat.send"))
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(
-                            vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? Color.rdlSolukIkincil : Color.rdlAmberCH
-                        )
                 }
-                .buttonStyle(LFAPressStyle())
-                .disabled(
-                    vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
-                        || vm.kanalAnahtari == nil
-                )
+                .padding(.horizontal, normalize(8))
+                .padding(.vertical, normalizeHeight(8))
+                .frame(minHeight: 44)
+                .background(Color.rdlGirdi, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+                .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+                SKAksiyonTusu(etiket: AppLocale.t("chat.send"), renk: .rdlVeri,
+                              bicim: .birincil, boy: .esnek(asgariYukseklik: 44),
+                              acik: !vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty && vm.kanalAnahtari != nil) {
+                    vm.gonder()
+                }
+                .fixedSize(horizontal: true, vertical: false)
             }
-            .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(8))
-            .background(
-                RoundedRectangle(cornerRadius: normalizeWidth(8))
-                    .fill(Color.rdlGirdi)
-            )
 
             // ⚠ SESSİZ KAPI OLMAZ: buton kapalıysa oyuncu NEDEN kapalı
             // olduğunu okumalı (`olu_tap_guard`).
             if vm.kanalAnahtari == nil {
                 Text(AppLocale.t("dm.connecting"))
-                    .font(.inter(normalize(10), weight: .regular))
+                    .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
@@ -223,7 +215,7 @@ struct DirectMessageView: View {
     private func moderasyonSayfasi(_ m: ChatMessage) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: m.body)
-                .font(.inter(normalize(13), weight: .medium))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -250,7 +242,7 @@ struct DirectMessageView: View {
             )
 
             Text(AppLocale.t("chat.moderation.note"))
-                .font(.inter(normalize(10), weight: .regular))
+                .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .fixedSize(horizontal: false, vertical: true)
         }
