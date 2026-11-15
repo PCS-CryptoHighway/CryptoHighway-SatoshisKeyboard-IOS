@@ -1,3 +1,13 @@
+## 2026-11-15 gece · iOS X300 · X301 · X302 — TF 2017 son doğrulamanın kusurları (Ajan A) · dal `sk-x300-kabuk-train`, taban origin/sk **9497a97e** · worktree `IOS-x289` · orkestra 6fcba1c4 · **push yok, iniş orkestranın**
+
+| Kalem | Commit | Kök → onarım | Kanıt |
+|---|---|---|---|
+| X300 · B62 zil = çekmece | b6122a3f | (1) X261 zile 99, çekmece işaretine 9 tavanı verdi → 59'da «59» / «9+». Tek tavan `RozetSayisi.bildirimTavani` = 9; zil · çekmece `PulseMark` · Classic `Avatar` · `ProfileItem` aynı çağrı. (2) Sayı açılışta okunmuyordu (`SKUstBarKoprusu` açılış tazelemesi $ · gold · seri · H2O) → taze açılışta rozet yok (`tr/59b`, `tr/34`): açılışa `getUnreadNotificationCount()`. (3) «Tümünü oku / sil» sıfırı köprüye gitmiyordu → köprü `unreadNotificationCount.didSet`. (4) `TopNavigatorBar` `PulseMark(count: min(total, 9))` 59'a «9» diyordu. Not: rapordaki «çekmece BİLDİRİMLER satırında sayı yok» karesi (`tr/36`) GÖRÜNÜM · AYARLAR altındaki **bildirim ayarları** satırı; okunmamış işareti Pro bölümündeki BİLDİRİMLER satırında. | `x300_kabuk_train_guard` Z · mutasyon 25/25 · x289 Z / x261 M25 çapaları yeni tavanla (55/55 · 26/26) |
+| X301 · B35 lisans etiketi | 5ec47add | WebKit `.s/.t` etiketini tirede kırıyordu («Apache-» / «2.0 SPM»): üreteçte `white-space:nowrap`, sayfa yeniden üretildi (`uret.py --dogrula` 🟢). | L · mutasyon |
+| X302 · P07 tur açılışı | 4bc69198 | İlk önizleme cevabından önce `onizleme == nil` «defter yok» sayılıyordu → üç sütun + kilit sebebi ÇEVRİMDIŞI. Şimdi ilk cevaba dek BAĞLANIYOR (`sk.rozet.baglaniyor`, yeni söz yok); `SKTerminalTazelik.baglanmaMs` (8 sn) dolar ya da istek atılamazsa ÇEVRİMDIŞI. Defter sütunu yalnız P07'de. | P · swiftc 6 vaka · `sk_p07_tanima` yeşil |
+
+Nöbet: +1 (`x300_kabuk_train_guard`), NOBET_TABANI 611 → 612; filo «612 NÖBET, KIRMIZI YOK» (22:50). Debug BUILD SUCCEEDED (dd-x289). `sk_p07_tanima` mutasyon 65/65. Kareler `TF-2017-kanit/x300-kare/{once,sonra}/`. Yan bulgu (dokunulmadı): P14 `SKKalipZamanaYayma.kilitSebebi` `durum != .canli` iken (BAĞLANIYOR dahil) «OFFLINE» der — aynı kural adayı, orkestraya.
+
 ## 2026-11-15 · iOS X289 — kabuk küçük onarımları (B63 · KARAR 161 g h · B29 · B43) + Barbell bildirimi TR (X284) + Master başarım sözü (Onay 286) · dal `sk-x289-kabuk`, taban origin/sk **ac8469a4** · worktree `IOS-x289` · orkestra b194c933 · **push yok, iniş orkestranın**
 
 | Kalem | Commit | Ne değişti | Kanıt |
