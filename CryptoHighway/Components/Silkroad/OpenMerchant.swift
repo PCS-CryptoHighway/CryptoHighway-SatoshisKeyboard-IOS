@@ -154,10 +154,11 @@ struct OpenMerchant: View {
                     .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(Color.rdlMetin)
 
+                // X311 · G16 aynı rol: eşya özetinin açıklaması kesilmez (tek okunduğu yer).
                 Text(item.description)
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.rdlSolukIkincil)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
         }

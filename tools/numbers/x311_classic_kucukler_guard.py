@@ -10,6 +10,10 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       alır (`CryptoView` `.background { DoctrineBarTint() }`); dinlenmede zemin yok. Yapışıklık ölçümle:
       `static func yapisik(kartAlt:icerikUst:)` = `icerikUst < kartAlt - 1`; başlık `maxY` → `kartAlt`, bölümün İLK
       çocuğu 0 pt işaret `minY` → `icerikUst`; zemin `if Self.yapisik(kartAlt: kartAlt, icerikUst: icerikUst)`.
+  G16 EŞYA AÇIKLAMASI KESİLMEZ — envanter satırı (`InventoryPageItem`, Envanter + Pazara Koy listesi) ve eşya özeti
+      (`OpenMerchant.itemSummary`): `Text(description)` / `Text(item.description)` `lineLimit` almaz, dikeyde
+      `fixedSize(horizontal: false, vertical: true)` — Klavye açıklaması «Parago…» ile kesiliyordu (`tur2/48`); satırın
+      açıklamayı okutan başka yeri yok. (Pazar listesi `ItemView` tek satır özet: tam metin `BuyItemSheet`te — ayrı rol.)
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X311_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -25,7 +29,9 @@ KOK = Path(os.environ.get("SK_X311_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 KART = UYG / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
 PRO = UYG / "View" / "Main" / "Terminal" / "CryptoView.swift"
-YASALAR = ("G19", "V1")
+ESYA = UYG / "Components" / "Inventory" / "InventoryPageItem.swift"
+TACIR = UYG / "Components" / "Silkroad" / "OpenMerchant.swift"
+YASALAR = ("G19", "G16", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -106,9 +112,28 @@ def g19(yasa: dict) -> None:
         yasa["V1"].append("emsal (Pro sabitlenen şeridi `DoctrineBarTint`) bulunamadı")
 
 
+def g16(yasa: dict) -> None:
+    for p, ac in ((ESYA, "Text(description)"), (TACIR, "Text(item.description)")):
+        t = oku(p, yasa)
+        if not t:
+            continue
+        ad = p.relative_to(KOK)
+        # Zincir: çağrıdan sonra `.` ile başlayan ardışık satırlar.
+        m = list(re.finditer(re.escape(ac) + r"[ \t]*\n((?:[ \t]*\..*\n)*)", t))
+        if len(m) != 1:
+            yasa["V1"].append(f"{ad}: `{ac}` {len(m)} kez (1 beklenir)")
+            continue
+        zincir = m[0].group(1)
+        if "lineLimit(" in zincir:
+            yasa["G16"].append(f"{ad}: eşya açıklaması `lineLimit` ile kesiliyor")
+        if "fixedSize(horizontal: false, vertical: true)" not in zincir:
+            yasa["G16"].append(f"{ad}: eşya açıklaması dikeyde serbest değil (`fixedSize(horizontal: false, vertical: true)`)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     g19(yasa)
+    g16(yasa)
     print("X311 CLASSIC KÜÇÜKLER (TF 2017 gezdirme turu 2)")
     for k in YASALAR:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -120,7 +145,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · yapışık LFA kartı zeminli")
+    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez")
     return 0
 
 

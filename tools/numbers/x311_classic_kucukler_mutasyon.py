@@ -18,6 +18,8 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x311_classic_kucukler_guard.py"
 KRT = "CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift"
 PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+ESY = "CryptoHighway/Components/Inventory/InventoryPageItem.swift"
+TCR = "CryptoHighway/Components/Silkroad/OpenMerchant.swift"
 
 MUTANTLAR = [
     # G19
@@ -39,12 +41,23 @@ MUTANTLAR = [
      "                Color.clear.frame(height: 0)\n                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }\n                icerik()\n",
      "                icerik()\n                Color.clear.frame(height: 0)\n                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { icerikUst = $0 }\n",
      "G19"),
+    # G16
+    ("M10 envanter yine iki satır", ESY, "                    .foregroundStyle(Color.rdlMetin.opacity(0.6))\n                    .fixedSize(horizontal: false, vertical: true)\n",
+     "                    .foregroundStyle(Color.rdlMetin.opacity(0.6))\n                    .lineLimit(2)\n", "G16"),
+    ("M11 envanter kısıtsız ama kırpılır", ESY, "                    .foregroundStyle(Color.rdlMetin.opacity(0.6))\n                    .fixedSize(horizontal: false, vertical: true)\n",
+     "                    .foregroundStyle(Color.rdlMetin.opacity(0.6))\n", "G16"),
+    ("M12 eşya özeti tek satır", TCR, "                    .foregroundStyle(Color.rdlSolukIkincil)\n                    .fixedSize(horizontal: false, vertical: true)\n            }",
+     "                    .foregroundStyle(Color.rdlSolukIkincil)\n                    .fixedSize(horizontal: false, vertical: true)\n                    .lineLimit(1)\n            }", "G16"),
+    ("M13 açıklama çağrısı yok", ESY, "                Text(description)\n", "                Text(verbatim: description)\n", "V1"),
     # V1
     ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
     ("M9 emsal yok", PRO, ".background { DoctrineBarTint() }", ".background { Color.clear }", "V1"),
 ]
 
 KONTROLLER = [
+    ("K2 pazar satırı ayrı rol", "CryptoHighway/Components/Silkroad/ItemView.swift",
+     "                        .foregroundStyle(Color.rdlSolukIkincil)\n                        .lineLimit(1)\n",
+     "                        .foregroundStyle(Color.rdlSolukIkincil)\n                        .lineLimit(2)\n"),
     ("K1 yorumda zemin", KRT, "    @State private var kartAlt: CGFloat = 0\n",
      "    @State private var kartAlt: CGFloat = 0\n    // eski: .background { DoctrineBarTint() }\n"),
 ]

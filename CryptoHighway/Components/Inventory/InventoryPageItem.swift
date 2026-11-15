@@ -118,10 +118,12 @@ struct InventoryPageItem: View {
                     }
                 }
 
+                // X311 · G16 (`tur2/48`): açıklama kesilmez — Klavye'nin kaldıraç
+                // kademeleri «Parago…» ile kesiliyordu; satırın başka okunduğu yer yok.
                 Text(description)
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.rdlMetin.opacity(0.6))
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // K5 (Adım 5) — KÖKEN SATIRI: "+N"in anlamı değil KAYNAĞI
                 // söylenir (restatement öğretmez; eksik bilgi sayının nereden
