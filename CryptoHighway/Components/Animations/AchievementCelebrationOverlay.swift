@@ -464,28 +464,7 @@ private struct AchievementCelebrationOverlay: View {
                     // pass'i hak etmeyen yere koymam).
                     // `allowsHitTesting(false)`: bugün metne dokunmak HİÇBİR
                     // ŞEY yapmıyor (perde ALTTA), zemin o davranışı korur.
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.vertical, normalizeHeight(16))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(16))
-                            .fill(Color.rdlDerinlik)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: normalize(16))
-                                    .stroke(
-                                        LinearGradient(
-                                            colors: [
-                                                Color(hex: payload.categoryColor).opacity(0.55),
-                                                Color(hex: payload.categoryColor).opacity(0.08),
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        ),
-                                        lineWidth: 0.7
-                                    )
-                            )
-                            .allowsHitTesting(false)
-                    )
-                    .padding(.horizontal, normalizeWidth(24))
+                    // X261 S23: plaka buradan törenin TAMAMINA taşındı (aşağıda, VStack sonu).
                     .transition(.opacity.combined(with: .offset(y: 12)))
                 }
 
@@ -544,6 +523,37 @@ private struct AchievementCelebrationOverlay: View {
                     .padding(.top, normalizeHeight(8))
                     .opacity(showText ? 1 : 0)
             }
+            // 🔴 X261 S23 (2026-11-15, TF 2017 elle deneme kare 34) — TEK OPAK PANEL.
+            // ÖLÇÜLEN KUSUR: 08-17 plakası yalnız başlık/ad/açıklamanın altındaydı;
+            // CONTINUE kapsülü, «Yeniden dene — şimdi bile.» satırı, plaka ile kapsül
+            // arasındaki boşluk ve rozet alanı 0,55 örtünün üstünde çıplak kaldı →
+            // Activity'nin «Açık pozisyon yok» · «Güncel Piyasa» · «BİLİNMİYOR» yazıları
+            // törenin yazılarıyla iç içe okunuyordu. Rol emsali `SKYeniKabukKarti`:
+            // 0,55 örtü + ÜSTÜNDE tek opak panel; törenin her parçası panelin içinde.
+            // Rozetin ölçüsü, zamanlaması, sesi AYNEN — yalnız zemin büyüdü; halka/ışın
+            // panelin kenarından taşabilir (kırpma yok, `clipShape` konmaz).
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .fill(Color.rdlDerinlik)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        Color(hex: payload.categoryColor).opacity(0.55),
+                                        Color(hex: payload.categoryColor).opacity(0.08),
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 0.7
+                            )
+                    )
+                    .allowsHitTesting(false)
+            )
+            .padding(.horizontal, normalizeWidth(24))
             // VStack badge/text alanına tap-to-dismiss. CONTINUE button bounds
             // içinde Button hit-test'i kazanır (SwiftUI gesture priority),
             // dışında VStack onTapGesture yakalar. İki yol da onDismiss().
