@@ -1,3 +1,15 @@
+## 2026-11-16 · iOS X319 · X320 — TF 2017 son doğrulama (Y8 · Y3 · Y4) · dal `sk-x319-kabuk-sekme`, taban origin/sk **7629847f** · worktree `IOS-x289` · orkestra 6fcba1c4 (Ajan N) · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök | Kanıt |
+|---|---|---|---|
+| X319 · Y8 Signal alt sekmesi dokunuşu yutuyor | KUSUR DEĞİL (bu hâlde yeniden üretilemedi) · kod yok | Kodda Signal'e özel kapı / bayrak / örtü yok (`SKAltNavigator.tus` beş tuş için aynı; `SKKokKabuk.secim`). XCUITest ağacında tuş `hittable`, noktayı örten öğe yok | XCUITest öğe dokunuşu + 4 koordinat (merkez, ikon, ±25 pt) TR 5/5 · EN 5/5 (iki ayrı build: aday kaynağı ve onarımlı) · araç EN (onarımlı build): 0 sn → 1 ıskaladı (açılıştan ~10 sn sonra, ilk kare), 1 kesin geçti, 1 belirsiz (önceki Fun dokunuşu karesiz) · 0,15 sn 1/1 geçti · 0,3 sn denenmedi (kilit süresi) · kareler `TF-2017-kanit/x319-kare/{tani,sonra}/` |
+| X320 · Y3 üst çubuk + şerit gelmiyor | ONARILDI | `SKKokKabuk.swift` `SKDunyaSekmesi`: üst çubuk kayması dünya başına (`SKUstKayma.icin`) ve yalnız dikey kaydırma yazar; çip değişince kaymayan sayfa (EVENTS, MASTERCLASS) eski ofseti hiç düzeltmiyordu | `.onChange(of: durum.rayCipi[dunya])` → kayma 0 + kapsül tam boy · `x320_cip_kayma_guard` + mutasyon 10/10 · XCUITest kaydır → Train → çekmece › EVENTS: menü + zil `hittable` TR/EN, kare `sonra/tani-*-y3-3-sonra.png` |
+| Y4 · şerit mod anahtarı solda kırpık | ÖLÇÜLDÜ, onarılmadı | ayrı kök (rayın yatay kaydırma konumu, `SKRaySatiri`), X320 ile ilgisi yok | `sonra/tani-en-y3-3-sonra.png`: EVENTS seçili, «FUN» anahtarı solda yarım |
+
+Filo 620/0 (`nobetler.sh` NOBET_TABANI 620) · Debug BUILD SUCCEEDED · Package.resolved temiz · aday `CryptoHighway-7629847f.app` SK-ork-2017ye geri kuruldu.
+
+Sıradaki: orkestra inişi; Y4 ayrı kalem (ray seçili çip kaydırma çapası).
+
 ## 2026-11-15 · iOS X313 — TF 2017 gezdirme turu 2 (G27 · G1 · G18 · G2 · G21 · G31 · G29 · G3 · P14) · dal `sk-x313-kabuk-train-2`, taban origin/sk **9497a97e** · worktree `IOS-x260` · orkestra 6fcba1c4 (Ajan K) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök | Kanıt |
