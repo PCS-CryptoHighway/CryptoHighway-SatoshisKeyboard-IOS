@@ -22,6 +22,7 @@ TUCCAR = "CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift"
 PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
 IKON = "CryptoHighway/NewComponents/Crypto/CoinIconView.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
+BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 
 MUTANTLAR = [
     ("M1 CoinValue fiyat ışıltısı renkli gölgeye döner", DEGER,
@@ -38,7 +39,8 @@ MUTANTLAR = [
     ("M6 ortam ilk turda kurulur", PRO, "            if zeminHazir {\n                FocusChamberEnvironment(phase: heaterPhase)",
      "            if true {\n                FocusChamberEnvironment(phase: heaterPhase)", "T"),
     ("M7 defter ilk turda kurulur", PRO, "                        if altHazir {\n", "                        if true || altHazir {\n", "T"),
-    ("M8 zemin bayrağı aynı turda açılır", PRO, "DispatchQueue.main.async { zeminHazir = true }", "zeminHazir = true", "T"),
+    ("M8 kademe atlaması uyku beklemeyen async'e döner", PRO, "        SKBosta.calistir {\n            kademe += 1",
+     "        DispatchQueue.main.async {\n            kademe += 1", "T"),
     ("M9 görsel ana thread'de çözülür", IKON, "            .backgroundDecode()\n", "", "D"),
     ("M10 ölçüm iskelesi repoya sızar", KOORD, "        let router = MainFlowRouter()\n",
      "        let router = MainFlowRouter()\n        _ = ProcessInfo.processInfo.arguments.contains(\"-sk_x256_sekme\")\n", "İ"),
@@ -48,6 +50,16 @@ MUTANTLAR = [
     ("M12 ProCoinCard değişim rakamı kart katmanına döner", KART,
      "                            .animation(RDLMotion.honest(RDLMotion.reveal), value: dayChangePct)\n                            .skKendiKatmani()",
      "                            .animation(RDLMotion.honest(RDLMotion.reveal), value: dayChangePct)", "K"),
+    ("M13 fiyat kartı ilk turda kurulur", PRO, "                        if kademe >= 1 {   // X256 kademe 1 — fiyat kartı",
+     "                        if true {   // X256 kademe 1 — fiyat kartı", "T"),
+    ("M14 fiyat kartı tembel yığına geri döner", PRO,
+     "                    VStack(spacing: 0) {\n\n                        Color.clear.frame(height: 1).id(\"top\")",
+     "                    LazyVStack(spacing: 0) {\n\n                        Color.clear.frame(height: 1).id(\"top\")", "L"),
+    ("M15 SKBosta uykuyu beklemeden koşar", BOSTA, "            } else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUyku {",
+     "            } else {", "T"),
+    ("M16 ortam ilk içerik kademesinde açılır", PRO, "if kademe == 3 { zeminHazir = true }", "if kademe == 1 { zeminHazir = true }", "T"),
+    ("M17 beyan defterden önce çizilir", PRO, "                    if altHazir {\n                    TradingDisclaimerFooter()",
+     "                    if true {\n                    TradingDisclaimerFooter()", "T"),
     ("KONTROL yorum satırı", ISILTI, "struct SKTikIsiltisi: ViewModifier {\n", "struct SKTikIsiltisi: ViewModifier {\n    // kontrol\n", None),
 ]
 

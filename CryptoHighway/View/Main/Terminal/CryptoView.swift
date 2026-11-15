@@ -63,12 +63,30 @@ struct CryptoView: View {
     /// 🔒 Nöbet: tools/perf/ilk_dokunus_guard.py (Y6).
     @State private var proGrafikHazir = false
     /// X256 (TF 2017 öncesi) — Pro'nun süreçteki İLK açılışı tek turda kuruluyordu: 3/3 koşuda 371–386 ms
-    /// Microhang (`TF-2017-kanit/akicilik-0ffbf1a5/OLCUM.md`). Ağaç üç tura bölünür (263 Ö1 `proGrafikHazir`
-    /// emsali, aynı bayrak deseni): tur 1 başlık + fiyat + aksiyonlar (düz taban), tur 2 yaşayan ortam
-    /// (`zeminHazir`), tur 3 defter sekmesi (`altHazir`). Görünüm aynı; yalnız ilk 2 kare düz taban / boş defter.
-    /// Bayraklar bir kez `true` olur, geri dönmez (kaplama, dal değil).
+    /// Microhang (`TF-2017-kanit/akicilik-0ffbf1a5/OLCUM.md`). Ağaç KADEMELİ kurulur (263 Ö1 `proGrafikHazir`
+    /// emsali, aynı bayrak deseni) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 kabuk (düz taban) · 1 çubuk + başlık + coin kartı + fiyat kartı · 2 aksiyonlar + şeritler ·
+    ///   3 yaşayan ortam (`zeminHazir`) · 4 defter sekmesi + beyan (`altHazir`).
+    /// ÖLÇÜLDÜ (`X256-kare/deney3…7`): `DispatchQueue.main.async` atlamalı üç tur ARDIŞIK koşuyordu — kesintisiz
+    /// meşgul aralık 375–445 ms (Instruments'ın saydığı takılma). İçerik ilk turdayken o tur 255–335 ms;
+    /// yalnız kabukken 103–127 ms. Ürün ölçümü (`X256-kare/sonra3`): en uzun kesintisiz aralık 151–165 ms,
+    /// Instruments Hangs tablosunda Pro açılışında satır yok (2/2 koşu). Görünüm aynı; yalnız ilk ≈ 0,15 sn
+    /// düz taban. Sayaç ve bayraklar bir kez ilerler, geri dönmez (kaplama, dal değil).
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
     @State private var zeminHazir = false
     @State private var altHazir = false
+    private static let sonKademe = 4
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            if kademe == 3 { zeminHazir = true }
+            if kademe == Self.sonKademe { altHazir = true }
+            kademeIlerlet()
+        }
+    }
     // X60-C (548 çapraz #5) — İLK GÖRÜNÜŞ ÖLÇÜLERİ. SE'de sekme şeridi açılışta yüzen alt barın
     // altında kalıyordu. Grafik boyu artık sabit değil: "sayfa tepedeyken sekme şeridi alt barın
     // üstünde biter" kuralından türer. Ölçüler YALNIZ sayfa tepedeyken (dinlenmede) güncellenir:
@@ -271,14 +289,13 @@ struct CryptoView: View {
             Color.rdlDerinlik
                 .ignoresSafeArea()
             #else
-            // X256 — ortam bir sonraki turda (`zeminHazir`); ilk kare nötr odanın kendi taban rengi.
+            // X256 — ortam 3. kademede (`zeminHazir`, `kademeIlerlet`); o ana dek nötr odanın kendi taban rengi.
             if zeminHazir {
                 FocusChamberEnvironment(phase: heaterPhase)
                     .ignoresSafeArea()
             } else {
                 Color.rdlDerinlik
                     .ignoresSafeArea()
-                    .onAppear { DispatchQueue.main.async { zeminHazir = true } }
             }
             #endif
             // X60-C #5 — ekranın ALT KENARI (global): görünümün alt kenarı + alt güvenli alan.
@@ -311,6 +328,7 @@ struct CryptoView: View {
                     //   `"top"` işareti de bu yüzden 1 pt.
                     Color.clear.frame(height: 1).id(Self.sayfaTepesi)
 
+                    if kademe >= 1 {   // X256 kademe 1 — çubuk + başlık + coin kartı
                     // Çubuk + ray içeriğin başı (#9): `SKKabuk` bu kökte inset
                     // koymaz; şerit çubukla birlikte kayar, saatin altına yapışır.
                     if skCubukIcerikte {
@@ -362,10 +380,19 @@ struct CryptoView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(12))
                     .coachmarkAnchor("pro.coin")
+                    }   // X256 kademe 1
 
-                    LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    // X256 — fiyat kartı, aksiyonlar ve şeritler TEMBEL YIĞININ DIŞINDA (düz `VStack`).
+                    // ÖLÇÜLDÜ (`X256-kare/deney6`, katman sayacı): kart `LazyVStack` satırıyken, ekranda
+                    // herhangi bir rakam yuvarlandığı her karede (coin kartındaki dahil) satırın doğrudan
+                    // yaprakları yeni sürüm alıyordu — kartın 371×389 pt gradyan kenarı 12 sn'de 482 kez
+                    // yazılımla yeniden boyandı (≈ 4,4 ms/boyama, 193 ms/s). Aynı içerik düz yığında: 0 boyama.
+                    // Tembel yığın yalnız sabitlenen (pinned) defter başlığı için kalır; sıra ve aralıklar aynı.
+                    VStack(spacing: 0) {
 
                         Color.clear.frame(height: 1).id("top")
+
+                        if kademe >= 1 {   // X256 kademe 1 — fiyat kartı
 
                         // 2026-05-04 — Terminal value-card pattern parite.
                         // CoinValue + uPnlBar + TimeSelect + TradingChart
@@ -452,6 +479,9 @@ struct CryptoView: View {
                         .padding(.top, normalizeHeight(4))
                         .id("proChart")
                         .coachmarkAnchor("pro.chart")
+                        }   // X256 kademe 1
+
+                        if kademe >= 2 {   // X256 kademe 2 — aksiyonlar + şeritler
 
                         // 2026-05-03 — 3-zone ProActionPanel:
                         //  Sol  A    → Short (attack, red)
@@ -499,11 +529,13 @@ struct CryptoView: View {
                             .padding(.horizontal, normalizeWidth(16))
 
                         MarketProvenanceLine()
-                            // X256 — defter sekmesi (pozisyon / emir / geçmiş listeleri) ortamdan sonraki turda (`altHazir`).
-                            .onAppear { if !altHazir { DispatchQueue.main.async { altHazir = true } } }
+                        }   // X256 kademe 2
 
+                        // X256 — tembel yığın: yalnız sabitlenen defter başlığı (yukarıdaki not).
+                        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                         Color.clear.frame(height: 0).id("listAnchor")
 
+                        // X256 — defter sekmesi (pozisyon / emir / geçmiş listeleri) son kademede (`altHazir`).
                         if altHazir {
                         ///Sticky section
                         Section {
@@ -610,6 +642,7 @@ struct CryptoView: View {
                                 .coachmarkAnchor("pro.tabs")
                         }
                         }   // X256 `altHazir`
+                        }   // LazyVStack (defter)
 
                         // Görsel tur 2 (HIGH) — buradaki 44 pt boşluk, o gün
                         // ALTTA SABİT duran disclaimer bandının payıydı. Bant
@@ -624,9 +657,12 @@ struct CryptoView: View {
                     //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
                     //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
                     //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
+                    // X256 — beyan defterle birlikte (son kademe): önce gelirse defter açılınca aşağı sıçrar.
+                    if altHazir {
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
+                    }
                 }
                 // 2026-05-02 — Eski safeAreaInset(.bottom) LONG/SHORT bloğu
                 // kaldırıldı. Buton'lar ScrollView içinde TradingChart
@@ -688,6 +724,8 @@ struct CryptoView: View {
                     // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
                     // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
                     router.proSelectedCoin = selectedCoin
+                    // X256 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
+                    if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
 
                     // 2026-05-05 — DailyChallenge tap'i bizden ÖNCE armed
                     // edilmişse (router.proPendingMarketOffer set edildi sonra
