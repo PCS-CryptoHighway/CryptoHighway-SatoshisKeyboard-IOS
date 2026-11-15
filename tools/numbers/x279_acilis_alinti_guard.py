@@ -20,6 +20,10 @@ oyuncu 4 sn video + ≈ 5,5 sn alıntı bekliyordu. Resmi 1.3'te, M0'da ve proto
      `Button { finish(skipped: true) }`, harfler geçen süreden (`yanan(ctx.date)`).
   Y  YOL — `SKYol.itemTerminal` `router.navigateToTerminal(.item)` yürütür ve SK'de bu `.newTerminal` iter: törenin
      Item Terminal'e ilk girişte oynayacağı yol yerinde.
+  G  GEÇİŞ — kabuk kökü `startMainFlow`da yalnız cross-dissolve ile gelir: `UIView.transition(with: window, duration: 0.35,
+     options: .transitionCrossDissolve, animations: {` içinde kök `UIView.performWithoutAnimation { window.rootViewController =
+     hosting }` ile yazılır. Ölçüm (`X256-kare/x279/sonra/montaj-1-gecis-60hz.png`): çıplak atama yeni kökün ilk yerleşimini de
+     anime ediyordu — kabuk ≈ 0,2 sn sol üst köşeden büyüyerek geliyordu; perde kalkınca (X279) varsayılan açılışta göz önünde.
   V1 VAKUM — kaynaklar okunur; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x279_acilis_alinti_guard.py · Mutasyon: `x279_acilis_alinti_mutasyon.py` (SK_X279_KOK=<kopya>).
@@ -38,7 +42,7 @@ PERDE = UYG / "NewComponents" / "Pulse" / "LivingGlassLayer.swift"
 TERMINAL = UYG / "View" / "Main" / "Terminal" / "NewTerminalView.swift"
 YOL = UYG / "SK" / "Kabuk" / "SKYol.swift"
 ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
-SAYAC: dict[str, int] = {"cagri": 0, "host": 0, "kapi": 0}   # yeşil satırın ölçülmüş nicelikleri
+SAYAC: dict[str, int] = {"cagri": 0, "host": 0, "kapi": 0, "gecis": 0}   # yeşil satırın ölçülmüş nicelikleri
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -74,7 +78,7 @@ def islev(s: str, imza: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("K", "H", "T", "Y", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("K", "H", "T", "Y", "G", "V1")}
     koord = yorumsuz(oku(KOORD, yasa))
     perde = yorumsuz(oku(PERDE, yasa))
     terminal = yorumsuz(oku(TERMINAL, yasa))
@@ -137,6 +141,15 @@ def main() -> int:
     if "if activePath.last != .newTerminal { activePath.append(.newTerminal) }" not in nav:
         yasa["Y"].append("SK'de `navigateToTerminal` `.newTerminal` itmiyor")
 
+    # ── G · geçiş ─────────────────────────────────────────────────────────
+    SAYAC["gecis"] = len(re.findall(
+        r"UIView\.transition\(\s*with: window,\s*duration: 0\.35,\s*options: \.transitionCrossDissolve,\s*animations: \{\s*"
+        r"UIView\.performWithoutAnimation \{\s*window\.rootViewController = hosting\s*\}\s*\},", smf))
+    if SAYAC["gecis"] != 1:
+        yasa["G"].append("kabuk kökü `UIView.transition(… .transitionCrossDissolve …)` içinde `UIView.performWithoutAnimation { … }` ile yazılmıyor")
+    if smf.count("window.rootViewController = hosting") != 1:
+        yasa["G"].append(f"`startMainFlow`da kök ataması {smf.count('window.rootViewController = hosting')} kez (1 olmalı)")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         for k, v in kirmizi.items():
@@ -144,7 +157,8 @@ def main() -> int:
                 print(f"🔴 X279 {k}: {m}")
         return 1
     print(f"✅ X279 açılış alıntısı: kapıda {SAYAC['cagri']} çağrı, {SAYAC['kapi']} koşul (`hedefItemTerminal`) · "
-          f"Item Terminal'de {SAYAC['host']} `AwakeningHost` · tören süresi ve metni aynen")
+          f"Item Terminal'de {SAYAC['host']} `AwakeningHost` · tören süresi ve metni aynen · "
+          f"kök geçişi {SAYAC['gecis']} yerde yalnız cross-dissolve")
     return 0
 
 

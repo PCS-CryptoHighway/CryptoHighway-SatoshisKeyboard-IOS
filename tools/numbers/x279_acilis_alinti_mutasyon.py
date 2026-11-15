@@ -49,6 +49,12 @@ MUTANTLAR = [
      "        case .itemTerminal:   router.skPushActivity()", "Y"),
     ("M14 SK'de Item Terminal itilmez", ROUTER, "            if activePath.last != .newTerminal { activePath.append(.newTerminal) }\n            return",
      "            return", "Y"),
+    ("M15 kök yine animasyon bloğunda çıplak yazılır (köşeden büyüme)", KOORD,
+     "                UIView.performWithoutAnimation {\n                    window.rootViewController = hosting  // Direkt hosting controller\n                }\n",
+     "                window.rootViewController = hosting  // Direkt hosting controller\n", "G"),
+    ("M16 geçiş cross-dissolve olmaktan çıkar", KOORD,
+     "            duration: 0.35,\n            options: .transitionCrossDissolve,\n            animations: {\n                // X279 · kök",
+     "            duration: 0.35,\n            options: .transitionFlipFromLeft,\n            animations: {\n                // X279 · kök", "G"),
     ("KONTROL yorum satırı", KOORD, "    private func checkAndNavigate() {\n", "    private func checkAndNavigate() {\n        // kontrol\n", None),
 ]
 

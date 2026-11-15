@@ -821,7 +821,13 @@ final class AppCoordinator: Coordinator {
             duration: 0.35,
             options: .transitionCrossDissolve,
             animations: {
-                window.rootViewController = hosting  // Direkt hosting controller
+                // X279 · kök, geçişin animasyon bağlamının DIŞINDA yazılır: yalnız cross-dissolve kalır.
+                // Ölçüldü (`X256-kare/x279/sonra/montaj-1-gecis-60hz.png`): blok içindeki çıplak atama
+                // yeni kökün ilk yerleşimini de anime ediyordu — kabuk ≈ 0,2 sn boyunca sol üst köşeden
+                // büyüyerek geliyordu. Perde kalkınca (X279) bu, varsayılan açılışta göz önünde.
+                UIView.performWithoutAnimation {
+                    window.rootViewController = hosting  // Direkt hosting controller
+                }
             },
             completion: nil
         )

@@ -13,5 +13,7 @@ M0 temiz kopya exit=0  ✅ X279 açılış alıntısı: kapıda 1 çağrı, 1 ko
 ✅ M12 atlama düğmesi kalkar → exit=1 (T) 🔴 X279 T: törenin atlama düğmesi yok
 ✅ M13 çekmece satırı Item Terminal'i açmaz → exit=1 (Y) 🔴 X279 Y: `SKYol.itemTerminal` `router.navigateToTerminal(.item)` yürütmüyor
 ✅ M14 SK'de Item Terminal itilmez → exit=1 (Y) 🔴 X279 Y: SK'de `navigateToTerminal` `.newTerminal` itmiyor
+✅ M15 kök yine animasyon bloğunda çıplak yazılır (köşeden büyüme) → exit=1 (G) 🔴 X279 G: kabuk kökü `UIView.transition(… .transitionCrossDissolve …)` içinde `UIView.performWithout
+✅ M16 geçiş cross-dissolve olmaktan çıkar → exit=1 (G) 🔴 X279 G: kabuk kökü `UIView.transition(… .transitionCrossDissolve …)` içinde `UIView.performWithout
 ✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ X279 açılış alıntısı: kapıda 1 çağrı, 1 koşul (`hedefItemTerminal`) · Item Terminal'de 1 `Awakenin
-TOPLAM 15/15
+TOPLAM 17/17
