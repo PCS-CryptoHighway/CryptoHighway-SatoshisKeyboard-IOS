@@ -230,10 +230,13 @@ enum SKTerminalCizgiler {
         // 544-b d1: form çizgisi yalnız yazıldığı pazarda (`SKTerminalDurumu.formSembolu`).
         guard d.formSembolu == d.sembol else { return c }
         if let tp = d.tp, tp > 0 {
-            c.append(SKFiyatCizgisi(id: "form.tp", fiyat: tp, renkHex: SKTemaHex.amber, stil: .kesik, baslik: "TP"))
+            // X287: TP long'da fiyatın üstü, short'ta altı (sunucu `tetikSorunu`); yanlış taraftaki önizleme ölçeği açmaz.
+            c.append(SKFiyatCizgisi(id: "form.tp", fiyat: tp, renkHex: SKTemaHex.amber, stil: .kesik, baslik: "TP",
+                                    gecerliTaraf: d.secilenYon == .long ? .ustunde : .altinda))
         }
         if let sl = d.sl, sl > 0 {
-            c.append(SKFiyatCizgisi(id: "form.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL"))
+            c.append(SKFiyatCizgisi(id: "form.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL",
+                                    gecerliTaraf: d.secilenYon == .long ? .altinda : .ustunde))
         }
         return c
     }

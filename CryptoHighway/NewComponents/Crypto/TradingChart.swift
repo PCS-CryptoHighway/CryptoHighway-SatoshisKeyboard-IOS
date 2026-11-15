@@ -1076,6 +1076,12 @@ struct SKFiyatCizgisi: Equatable {
     /// Aralık dışındaki çizgi prototipteki gibi GİZLİ kalır (LWC: y bölme dışı → çizgi kırpılır, etiket yalnız
     /// kenara yarım taşıyorsa yaslanır). Train çizgileri ve emir formu önizlemesi 544-b'deki gibi kapsanır.
     var olcegeGirer = true
+    /// X287 (TF 2017 B108 karesi): emir formu önizlemesinin GEÇERLİ tarafı — sunucu `terminal.rules.ts` `tetikSorunu`
+    /// (TP long'da fiyatın ÜSTÜ, short'ta ALTI; SL tersi). Yanlış taraftaki önizleme (sunucunun reddedeceği değer, ör.
+    /// LONG'da TP «1») ölçeğe GİRMEZ: pozisyon çizgisi gibi çizilir, aralık dışındaysa kırpılır (prototip
+    /// `createPriceLine`); 1 dolara uzanan ölçek mumları düz çizgiye ezmez. Karar `SKFiyatGrafigi` içinde, canlı fiyata
+    /// göre (`SKFiyatGrafikSunum.olcegeGirer`). `nil` = kural yok (bugünkü davranış: Train · pozisyon · Arena · LSA).
+    var gecerliTaraf: SKFiyatGrafikSunum.Taraf? = nil
 
     var secenekler: PriceLineOptions {
         PriceLineOptions(id: id, price: fiyat, color: ChartColor(rawValue: renkHex), lineWidth: .one,

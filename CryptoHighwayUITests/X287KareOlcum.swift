@@ -150,6 +150,37 @@ final class X287KareOlcum: XCTestCase {
         app.terminate()
     }
 
+    /// B108 karesi (X287 kalem 4): LONG formunda kâr al «1» (yanlış taraf) — grafik ölçeği. Form alanı belge sırasıyla
+    /// (teminat 0 · kâr al 1); klavye «Done» ile kapanır; grafik + form üst yarıda.
+    func testOnizlemeOlcek() {
+        let app = baslat()
+        sleep(14)
+        kaydet("b108-0-bos")
+        let boy = app.windows.firstMatch.frame.height
+        guard app.textFields.count > 1 else { kaydet("b108-alan-yok"); iz("ölçülemedi: form alanı yok"); app.terminate(); return }
+        let tp = app.textFields.element(boundBy: 1)
+        var n = 0
+        while !(tp.isHittable && tp.frame.maxY < boy * 0.65) && n < 12 { kaydir(app, adim: 0.15); usleep(400_000); n += 1 }
+        tp.tap()
+        usleep(400_000)
+        tp.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "1")
+        let bitti = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "DONE", "TAMAM", "Bitti", "BİTTİ"])).firstMatch
+        if bitti.exists { bitti.tap() }
+        sleep(2)
+        // Grafik başlığı görünene dek yukarı (grafik + yanlış taraf yazısı + form aynı karede).
+        let web = app.webViews.firstMatch
+        var k = 0
+        while web.exists && web.frame.minY < 120 && k < 8 { kaydir(app, yukari: false, adim: 0.10); usleep(400_000); k += 1 }
+        sleep(6)
+        iz("b108 kâr al: «\(tp.value as? String ?? "?")» · grafik y \(Int(web.frame.minY))")
+        kaydet("b108-1-tp1-8sn")
+        tp.tap()
+        usleep(400_000)
+        tp.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12))
+        if bitti.exists { bitti.tap() }
+        app.terminate()
+    }
+
     func testP01() {
         let app = baslat()
         // Alt sekme: etiket rozet taşıyabilir («Train, 4») → en alttaki eşleşen öğe (X267 emsali).

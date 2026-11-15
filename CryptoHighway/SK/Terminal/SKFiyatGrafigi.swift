@@ -210,7 +210,7 @@ struct SKFiyatGrafigi: View {
                                                   soluk: SKGrafikCanlilikKatmani.solukRenk)
             TradingChart(candles: mumlar, symbol: sembol, interval: "1m", dil: AppLocale.paraDili,
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
-                         fiyatCizgileri: cizgiler,
+                         fiyatCizgileri: olcekliCizgiler,
                          cizimHatasi: { cizimYok = true },
                          cevirici: cevirici,
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
@@ -222,6 +222,17 @@ struct SKFiyatGrafigi: View {
                              ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
+        }
+    }
+
+    /// X287 (B108 karesi): yanlış taraftaki form önizlemesi ölçeği açmaz — canlı fiyat = grafiğin son mumunun kapanışı
+    /// (canlı tik). Geçerli çizgiler ve kuralsız çizgiler bayraklarıyla AYNEN.
+    private var olcekliCizgiler: [SKFiyatCizgisi] {
+        let canli = mumlar.last?.close
+        return cizgiler.map { c in
+            var k = c
+            k.olcegeGirer = SKFiyatGrafikSunum.olcegeGirer(fiyat: c.fiyat, bayrak: c.olcegeGirer, taraf: c.gecerliTaraf, canli: canli)
+            return k
         }
     }
 
@@ -338,6 +349,21 @@ enum SKFiyatGrafikSunum {
     static let mumSayisi = 300
     /// X231: ilk açılışta görünen son mum sayısı (prototip / web LWC varsayılanı ~55, RN 60); geri kaydırılır, 300'ün tamamı orada.
     static let gorunurMum = 60
+
+    /// X287: emir formu önizlemesinin geçerli tarafı, canlı fiyata göre.
+    enum Taraf: Equatable {
+        case ustunde
+        case altinda
+    }
+
+    /// Çizgi ölçeğe girer mi (X287 · B108 karesi). Kuralı olmayan çizgi bugünkü bayrağıyla; kurallı önizleme yalnız canlı
+    /// fiyatın DOĞRU tarafındaysa (sunucu `tetikSorunu`: TP long'da `tp > fiyat`, short'ta `tp < fiyat`; SL tersi; ≤ 0
+    /// geçersiz). Canlı fiyat bilinmiyorsa bayrak (mum yokken ölçek de yok). Bayrağı `false` olan çizgi hiç açılmaz (X269).
+    static func olcegeGirer(fiyat: Double, bayrak: Bool, taraf: Taraf?, canli: Double?) -> Bool {
+        guard bayrak, let taraf, let canli, canli.isFinite, canli > 0 else { return bayrak }
+        guard fiyat.isFinite, fiyat > 0 else { return false }
+        return taraf == .ustunde ? fiyat > canli : fiyat < canli
+    }
 
     /// `/market/klines` satırları → mumlar (KARAR 159): Train'in süzgeci (`SKTrainGrafikSunum.mum`: sonlu olmayan, düşük ≤ 0,
     /// yüksek < max(açılış, kapanış) … düşer); ms → sn. Sıra korunur; aynı ya da geri açılışlı satır düşer (yarış / sırasız yanıt).
