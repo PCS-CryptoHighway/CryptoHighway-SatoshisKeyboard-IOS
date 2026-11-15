@@ -245,7 +245,7 @@ extension Signal {
                     // varış ekranın kendi `onOpenMarket`i (pozisyonun evi Terminal).
                     EmptyListView(
                         title: AppLocale.t("No signals yet"),
-                        subtitle: "",
+                        subtitle: AppLocale.t("signal.current.empty.reason"),
                         actionTitle: AppLocale.t("pnl.analysis.cta.terminal"),
                         action: { onOpenMarket() }
                     )

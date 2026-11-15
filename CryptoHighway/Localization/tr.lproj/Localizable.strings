@@ -962,6 +962,7 @@
 "signal.history.empty.cta" = "GÜNCEL SİNYALİ İNCELE";
 "signal.history.loadFail" = "Sinyal geçmişin yüklenemedi.";
 "signal.current.unread" = "Güncel sinyal okunamadı.";
+"signal.current.empty.reason" = "Sinyal yayımlanınca burada görünür.";
 "signal.status.open" = "AÇIK";
 "signal.status.closed" = "KAPANDI";
 "signal.positions.loadFail" = "Pozisyonların yüklenemedi.";
@@ -1402,7 +1403,7 @@
 "friends.add.placeholder" = "kullanıcı adı";
 "friends.add.title" = "OYUNCU EKLE";
 "signal.empty.title" = "Açık pozisyon yok";
-"signal.empty.reason" = "Terminal'de açtığın pozisyonlar burada görünür.";
+"signal.empty.reason" = "Uyguladığın sinyalin pozisyonları burada görünür.";
 "purchase.fault.action.restore" = "Satın alımları geri yükle";
 "purchase.fault.action.link" = "Hesabımı bağla";
 "auth.signin.fault.title" = "Giriş başarısız";
@@ -1757,7 +1758,7 @@
 "wallet.barbell.what.title" = "Barbell Strategy nedir?";
 "wallet.barbell.what.body" = "Barbell Strategy kaynaklarını iki havuza böler: güvenli havuz (%90) ve hamle havuzu (%10). Tüm Sanal $ bakiyeni tek hamlede riske atmanı engeller.";
 "wallet.barbell.how.title" = "Nasıl çalışır?";
-"wallet.barbell.how.body" = "Barbell AÇIKKEN Crypto Market'te toplam Sanal $ bakiyenin en fazla %10'u ile pozisyon açarsın; %90 korunur. KAPALIYKEN Crypto Market devre dışıdır ve Sanal $ yalnız Streak sinyallerini izler.";
+"wallet.barbell.how.body" = "Barbell Strategy AÇIKKEN Crypto Market'te toplam Sanal $ bakiyenin en fazla %10'u ile pozisyon açarsın; %90 korunur. KAPALIYKEN Crypto Market devre dışıdır ve Sanal $ yalnız Streak sinyallerini izler.";
 "wallet.barbell.benefits.title" = "Kazandırdıkları";
 "wallet.barbell.benefits.body" = "• Sanal $ bakiyeni büyük kayıplardan korur\n• Kaynak yönetimini öğretir\n• Hangi hamlenin değdiğini düşündürür\n• Güvenlik ile fırsatı dengeler";
 "wallet.barbell.why.title" = "Neden önemli";
@@ -4864,7 +4865,7 @@
 "signal.truePosition" = "Gerçek Pozisyon";
 "signal.leaderboard.title" = "Streak Liderlik Tablosu";
 "signal.leaderboard.empty" = "Henüz veri yok";
-"signal.barbell.mode" = "Barbell Modu";
+"signal.barbell.mode" = "Barbell Strategy";
 "signal.barbell.offConfirm" = "Barbell'i kapatmak tüm açık pozisyonları kapatır. Devam?";
 "tab.lfaPlay" = "LFA Oyna";
 "auth.dob" = "Doğum Tarihi";
@@ -4888,7 +4889,7 @@
 "lfa.mode.coreSub" = "Dokun, kombo yığ, Omegatsu salıver";
 "notifications.readAll" = "Tümünü Oku";
 "notifications.preferences" = "Bildirim tercihleri";
-"wallet.barbellStrategy" = "Barbell Stratejisi";
+"wallet.barbellStrategy" = "Barbell Strategy";
 "account.info.virtualOnly" = "Sadece sanal para birimleri, gerçek para yok, deterministik Reforge yolu";
 "account.signOutDelete.title" = "Çıkış yap / Hesabı sil";
 "account.signOutDelete.body" = "Oturumu bitir veya hesabını kalıcı olarak sil.";

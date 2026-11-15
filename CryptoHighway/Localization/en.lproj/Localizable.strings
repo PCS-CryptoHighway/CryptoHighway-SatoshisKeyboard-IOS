@@ -944,10 +944,11 @@
 "notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
 "notif.topic.signal" = "Signal";
 "signal.history.empty" = "No signal history yet";
-"signal.history.empty.body" = "A signal you apply lands here after it closes, with the official result beside yours.";
+"signal.history.empty.body" = "A signal you execute lands here after it closes, with the official result beside yours.";
 "signal.history.empty.cta" = "REVIEW CURRENT SIGNAL";
 "signal.history.loadFail" = "Couldn't load your signal history.";
 "signal.current.unread" = "Couldn't read the current signal.";
+"signal.current.empty.reason" = "A signal appears here once it is published.";
 "signal.status.open" = "OPEN";
 "signal.status.closed" = "CLOSED";
 "signal.positions.loadFail" = "Couldn't load your positions.";
@@ -1403,7 +1404,7 @@
 "friends.add.placeholder" = "username";
 "friends.add.title" = "ADD A PLAYER";
 "signal.empty.title" = "No open positions";
-"signal.empty.reason" = "Positions you open in the Terminal show up here.";
+"signal.empty.reason" = "Positions from a signal you execute show up here.";
 "purchase.fault.action.restore" = "Restore purchases";
 "purchase.fault.action.link" = "Link my account";
 "auth.signin.fault.title" = "Login Failed";
@@ -5030,7 +5031,7 @@
 "signal.truePosition" = "True Position";
 "signal.leaderboard.title" = "Streak Leaderboard";
 "signal.leaderboard.empty" = "No data yet";
-"signal.barbell.mode" = "Barbell Mode";
+"signal.barbell.mode" = "Barbell Strategy";
 "signal.barbell.offConfirm" = "Turning off Barbell will close all open positions. Continue?";
 "tab.lfaPlay" = "LFA Play";
 "auth.dob" = "Date of Birth";

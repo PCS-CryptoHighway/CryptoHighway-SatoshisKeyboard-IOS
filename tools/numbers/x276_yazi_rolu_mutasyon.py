@@ -59,6 +59,15 @@ MUTANTLAR = [
      "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
     ("M15 DM alanı rolsüz", DM, "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.satirMetni)",
      "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.kartBasligi)", "Y4"),
+    # Y5
+    ("M17 TR sebep satırı sapar", "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+     "\"signal.current.empty.reason\" = \"Sinyal yayımlanınca burada görünür.\";",
+     "\"signal.current.empty.reason\" = \"Sinyal yayınlanınca burada görünür.\";", "Y5"),
+    ("M18 rehber balonu eski ad", "CryptoHighway/Components/Tutorial/CoachmarkEngine.swift",
+     "\"wallet.barbell\": (\"Barbell Strategy\",", "\"wallet.barbell\": (\"Barbell Stratejisi\",", "Y5"),
+    ("M19 sinyal yok alt satırı boş", SIG, "subtitle: AppLocale.t(\"signal.current.empty.reason\"),", "subtitle: \"\",", "Y5"),
+    ("M20 EN Barbell Mode geri", "CryptoHighway/Localization/en.lproj/Localizable.strings",
+     "\"signal.barbell.mode\" = \"Barbell Strategy\";", "\"signal.barbell.mode\" = \"Barbell Mode\";", "Y5"),
     # V1
     ("M16 sohbet parçaları yok", DUN, None, None, "V1"),
 ]
@@ -78,7 +87,8 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def kopya(hedef: Path) -> None:
-    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+    kaynaklar = list((KOK / "CryptoHighway").rglob("*.swift")) + list((KOK / "CryptoHighway/Localization").rglob("*.strings"))
+    for p in kaynaklar + [KOK / "tools/i18n/x276_onayli.txt"]:
         q = hedef / p.relative_to(KOK)
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)

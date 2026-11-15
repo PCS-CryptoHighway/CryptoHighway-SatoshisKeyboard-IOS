@@ -133,6 +133,11 @@ ISTISNA = {
     # iOS Blok 534-e: pilot P01-T024:101 `data-tr="R:R · NET"` — terim satırı (oran + «NET», Türkçede de NET);
     # Onay 159 ONAY, Server `sk-train-etiket` TERIM_AYNI aynı istisna.
     "sk.train.p01.rrNet": "R:R · NET terim satırı; pilot TR baytı aynı, Onay 159 (Server TERIM_AYNI)",
+    # iOS X276 (Onay 285 (e), DENETIM-TR-ONAY-285.md «KARAR: DÜZELTEREK KABUL»): «Barbell Strategy» çevrilmez ad — Signal kartı
+    # başlığı ile cüzdan başlığı iki dilde aynı bayt (`ba79001dce49`); `tools/i18n/x276_onayli.txt`. `kanonik_ad_guard`
+    # listesine eklenmedi (orkestra: ölü iki satırla çelişir, ayrı karar).
+    "signal.barbell.mode": "«Barbell Strategy» çevrilmez ad, Onay 285 (e-1); EN = TR",
+    "wallet.barbellStrategy": "«Barbell Strategy» çevrilmez ad, Onay 285 (e-2); EN = TR",
     "sk.train.etiket.netKisa": "kısa NET sütunu; pilot P05-T030:689 `T('NET','NET')`, Türkçede de NET (Server TERIM_AYNI)",
     # I-P09a-1 (P09-PLAN §3 Onay listesi · KARAR 57 terim ailesi «OKUMA · KUTU · PENCERE · TREND · YATAY …»): TREND
     # Türkçede de TREND (karşıtı YATAY çevrilir); pilot P09-T012 `T('TREND','TREND')`, Onay 210 ✅. Yalnız bu üç P09 satırı;

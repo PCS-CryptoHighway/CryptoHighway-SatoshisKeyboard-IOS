@@ -17,12 +17,18 @@ temadan: Default/Highway mono). Fun Chat'in SEND'i alanla aynı kutuda düz Inte
   Y4 ROL ÇİVİLERİ — rolü kardeşten okunan yerler kayıp gitmesin: boş hâl başlığı `kartBasligi` · sebebi `satirMetni`
      (`SKYuzeyDurumu` emsali) · «Streak History» `kartBasligi` · «Trend Probability Indicator» `etiket` (iki ufuk) ·
      boş geçmiş kapısı `dugme` · sohbet alanları `satirMetni` (`SKAjanPaneli.girdiSatiri` emsali).
+  Y5 ONAY 285 BAYTLARI — `tools/i18n/x276_onayli.txt`teki her satırın canlı baytı sha256[:12] ile birebir (Signal «sinyal
+     yok» sebebi `signal.current.empty.reason` · `signal.empty.reason` · `signal.history.empty.body` EN · «Barbell
+     Strategy» çevrilmez ad: `signal.barbell.mode` · TR `wallet.barbellStrategy` · TR `wallet.barbell.how.body` ·
+     rehber balonu başlığı `CoachmarkText.tr["wallet.barbell"]`); «sinyal yok» kutusunun alt satırı anahtara bağlı
+     (`subtitle: AppLocale.t("signal.current.empty.reason")`, boş dize değil).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X276_KOK` (mutasyon kopyası) yoksa depo kökü.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
@@ -35,7 +41,8 @@ BILESEN = UYG / "Components" / "Signal"
 UYGULA = UYG / "NewComponents" / "Sheets" / "ApplySignalSheet.swift"
 DUNYA = UYG / "View" / "Main" / "Chat" / "WorldChatParcalari.swift"
 DM = UYG / "View" / "Main" / "Chat" / "DirectMessageView.swift"
-YASALAR = ("Y1", "Y2", "Y3", "Y4", "V1")
+YASALAR = ("Y1", "Y2", "Y3", "Y4", "Y5", "V1")
+ONAYLI = KOK / "tools" / "i18n" / "x276_onayli.txt"
 
 
 def yorumsuz(s: str) -> str:
@@ -142,6 +149,47 @@ def main() -> int:
             continue
         if len(re.findall(desen, t)) != adet:
             yasa["Y4"].append(f"{p.relative_to(KOK)}: {ne}")
+
+    # Y5 — Onay 285 baytları
+    try:
+        satirlar = [l.split("\t") for l in ONAYLI.read_text(encoding="utf-8").splitlines()
+                    if l.strip() and not l.startswith("#")]
+    except OSError as e:
+        satirlar = []
+        yasa["V1"].append(f"{ONAYLI.relative_to(KOK)} okunamadı: {e}")
+    if ONAYLI.exists() and len(satirlar) != 10:
+        yasa["Y5"].append(f"onay kaydı 10 satır değil ({len(satirlar)})")
+    tablolar: dict[str, dict[str, str]] = {}
+    for sat in satirlar:
+        if len(sat) != 4:
+            yasa["Y5"].append(f"bozuk satır: {sat}")
+            continue
+        kaynak, anahtar, _, sha = sat
+        p = KOK / kaynak
+        try:
+            ham = p.read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"{kaynak} okunamadı: {e}")
+            continue
+        if kaynak.endswith(".strings"):
+            if kaynak not in tablolar:
+                tablolar[kaynak] = {m.group(1): m.group(2) for m in re.finditer(
+                    r'^"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)";', ham, re.M)}
+            deger = tablolar[kaynak].get(anahtar)
+            if deger is None:
+                yasa["Y5"].append(f"{kaynak}: `{anahtar}` yok")
+                continue
+            deger = deger.replace('\\"', '"').replace("\\n", "\n")
+        else:
+            m = re.search(r'"' + re.escape(anahtar) + r'": \("((?:[^"\\]|\\.)*)",', ham)
+            if not m:
+                yasa["Y5"].append(f"{kaynak}: `{anahtar}` başlığı bulunamadı")
+                continue
+            deger = m.group(1)
+        if hashlib.sha256(deger.encode()).hexdigest()[:12] != sha:
+            yasa["Y5"].append(f"{kaynak} `{anahtar}` onaylı bayttan saptı («{deger[:40]}»)")
+    if sig and 'subtitle: AppLocale.t("signal.current.empty.reason")' not in sig:
+        yasa["Y5"].append("«sinyal yok» kutusunun alt satırı `signal.current.empty.reason`a bağlı değil")
 
     print("X276 SIGNAL VE SOHBET YAZISI ROLDEN")
     for k in YASALAR:

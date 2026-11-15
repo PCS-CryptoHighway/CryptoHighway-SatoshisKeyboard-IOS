@@ -44,8 +44,8 @@ MUTANTLAR = [
      "                        title: ZeroLaw.unknown,", "Y2"),
     ("M11 uydurma söz", EK, "                        title: AppLocale.t(\"No signals yet\"),",
      "                        title: AppLocale.t(\"signal.none.today\"),", "Y2"),
-    ("M12 sinyal yok dalı RE-READ", EK, "                        subtitle: \"\",\n",
-     "                        subtitle: \"\",\n                        retry: { signalVM.getCurrentSignal(forceRefresh: true) },\n", "Y2"),
+    ("M12 sinyal yok dalı RE-READ", EK, "                        subtitle: AppLocale.t(\"signal.current.empty.reason\"),\n",
+     "                        subtitle: AppLocale.t(\"signal.current.empty.reason\"),\n                        retry: { signalVM.getCurrentSignal(forceRefresh: true) },\n", "Y2"),
     # Y3 · söz mevcut
     ("M13 TR söz yok", TR_S, "\"No signals yet\" = \"Henüz sinyal yok\";\n", "", "Y3"),
     ("M14 EN söz yok", EN_S, "\"No signals yet\" = \"No signals yet\";\n", "", "Y3"),

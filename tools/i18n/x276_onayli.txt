@@ -1,0 +1,14 @@
+# X276 onaylı satırlar — Signal «sinyal yok» sebebi · Activity boş pozisyon sebebi · «Barbell Strategy» çevrilmez ad. Onay 285
+# (DENETIM-TR-ONAY-285.md, KARAR: DÜZELTEREK KABUL): (c) KABUL · (d) TR KABUL, EN DÜZELT · (d-ek) EN DÜZELT · (e-1…4) KABUL/DÜZELT; (e-5) ölü iki
+# anahtar bayt değişmez. Sütunlar: kaynak · anahtar · onay · sha256[:12]. Ters kural: canlı bayt sha'dan saparsa 🔴
+# (tools/numbers/x276_yazi_rolu_guard.py Y5).
+CryptoHighway/Localization/en.lproj/Localizable.strings	signal.current.empty.reason	onay 285	c034b4600609
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.current.empty.reason	onay 285	028ddb52a77d
+CryptoHighway/Localization/en.lproj/Localizable.strings	signal.empty.reason	onay 285	70f8f558465d
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.empty.reason	onay 285	4b9d8a0e8fd4
+CryptoHighway/Localization/en.lproj/Localizable.strings	signal.history.empty.body	onay 285	83f558e189a4
+CryptoHighway/Localization/en.lproj/Localizable.strings	signal.barbell.mode	onay 285	ba79001dce49
+CryptoHighway/Localization/tr.lproj/Localizable.strings	signal.barbell.mode	onay 285	ba79001dce49
+CryptoHighway/Localization/tr.lproj/Localizable.strings	wallet.barbellStrategy	onay 285	ba79001dce49
+CryptoHighway/Localization/tr.lproj/Localizable.strings	wallet.barbell.how.body	onay 285	01d1eb515d28
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift	wallet.barbell	onay 285	ba79001dce49
