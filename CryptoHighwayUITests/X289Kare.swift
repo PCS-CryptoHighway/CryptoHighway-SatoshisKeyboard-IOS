@@ -175,24 +175,7 @@ final class X289Kare: XCTestCase {
         }
         metinler(app, "basarim", iceren: ["Master"])
         kaydet("basarim-master")
-        // Kartın açıklaması ayrıntı sayfasında: Apprentice (collector-master-1) · Master Collector (collector-master-3).
-        for (ad, baslik) in [("basarim-master1", "Apprentice"), ("basarim-master3", "Master Collector")] {
-            let kart = app.staticTexts.matching(NSPredicate(format: "label == %@", baslik)).firstMatch
-            var k = 0
-            while !(kart.exists && kart.isHittable && kart.frame.maxY < app.windows.firstMatch.frame.height * 0.8) && k < 10 {
-                kaydir(app, adim: 0.15); usleep(500_000); k += 1
-            }
-            guard kart.exists && kart.isHittable else { iz("ölçülemedi: «\(baslik)» kartı yok"); continue }
-            kart.tap()
-            sleep(2)
-            metinler(app, ad, iceren: ["Master"])
-            kaydet(ad)
-            // Sayfayı kapat (aşağı çek) — kapanmazsa sonraki kart yine ölçülür.
-            let w = app.windows.firstMatch
-            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-            sleep(2)
-        }
+        // Açıklama listede yok: yalnız açılış töreninde (`AchievementsViewModel` → `AchievementCelebrationOverlay`).
         app.terminate()
     }
 
@@ -200,7 +183,6 @@ final class X289Kare: XCTestCase {
     func testC() { terminalKapsulu() }
 
     func testB() {
-        terminalKapsulu()
         // Beş sekme: kaydırma ortası + sayfa sonu.
         let app = baslat(["-sk_dunya", "terminal"])
         for (ad, sekmeAdi) in [("fun", "Fun"), ("train", "Train"), ("keyboard", "Keyboard"), ("signal", "Signal"), ("pro", "Pro")] {
