@@ -11,7 +11,11 @@
 
 - **Nöbet:** yeni `x310_piyasa_profil_guard` (P1 · P2 · P3 · P4 · P5 · V1), mutasyon `x310_piyasa_profil_mutasyon.py` **21/21**; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x310-piyasa-profil (orkestra 6fcba1c4, X310 …) = 612.`).
 - **Filo:** f6d0abdb'de 612 / 1 kırmızı `compliance_metin_guard --strict` (yukarıdaki geri alma; 2e987170'te rc 0).
-- **Sıradaki:** Debug build · filo HEAD · «sonra» kareleri `TF-2017-kanit/x310-kare/sonra/` (SK-ork-2017, hesap kilidi).
+- **Build:** Debug `BUILD SUCCEEDED` (2e987170, dd `~/sk-data/dd-x292`), `Package.resolved` temiz. **Filo HEAD:** 612 nöbet, kırmızı yok.
+- **Kareler** `TF-2017-kanit/x310-kare/sonra/` (SK-ork-2017, kilit 23:57:37–23:59:27): `tr-g25-g23-piyasa` (grafik dolu; açılıştan sonra sunucuda 1 `/market/chart`, 429 yok; şerit zeminli; hap + GOLD/$ çizgiden ayrık) · `en-g25-market` (aynı, 1 istek) · `tr-g23-profil` (itme geçişinin ortasında çekildi; hap + kutu çizgiden ayrık okunuyor) · `tr-g24-hesap` (dört satır kartlı) · `tr-g14-magaza-paketler` (yalnız hap; fiyat StoreKit «$4.99»).
+- **Olay:** 23:48 kilit alınamadığı hâlde (sahip x287) betik zinciri SK-ork-2017'de uygulamayı ~25 sn açtı (Debug kuruldu, kare silindi); hemen kapatıldı. Sonra kilit atomik `mkdir` + `sahip` denetimiyle alındı.
+- **Ölçülemedi:** Piyasa listesi doluyken şeridin altından kaydırma karesi (hesapta açık pozisyon / liste satırı ekranda yoktu).
+- **Sıradaki:** iniş (orkestra). Öneri: Market beyanı da Reader 09-15 «sayfa sonu» kararına alınacaksa `compliance_metin_guard` READER_KARARI listesine Market eklenmeli — bu Reader / orkestra kararı.
 
 ## 2026-11-15 · iOS X314 — cihaz kaydı yarışı · aynı dal `sk-x308-classic-rozet` · orkestra 6fcba1c4 (Ajan S) · **push yok**
 - **Kök:** kök göründüğünde `registerCurrentDevice` APNs token'ından önce koşarsa FCM token vermez (FCM 12.19.2 «APNS device token not set … Declining»), `AppDelegate.messaging(_:didReceiveRegistrationToken:)` boştu → o oturumda cihaz kaydı yok (21:14:51 TR açılışı, `TF-2017-kanit/x303-kare/x303-1a-sim-gunlugu.txt`).
