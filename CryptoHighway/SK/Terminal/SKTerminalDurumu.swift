@@ -49,8 +49,14 @@ final class SKTerminalDurumu {
     /// Tek satır dürüst durum (409 vb.); `nil` = satır yok.
     private(set) var durumSatiri: SKTerminalHatasi?
     /// SK·AI'ın formda işaretlediği taraf ("Order ready: LONG SOL $250"):
-    /// yalnız tuşu SEÇİLİ gösterir, basmaz (I-d; ajan tetiği çekmez).
-    var onerilenYon: SKYon?
+    /// formun tarafını seçer (`secilenYon`), basmaz (I-d; ajan tetiği çekmez).
+    /// Pilot `fill` formun `side`ını da yazar (`terminalStore.ts:38`).
+    var onerilenYon: SKYon? { didSet { if let y = onerilenYon { secilenYon = y } } }
+    /// X262 · KARAR 160 (e) (TF 2017 S4): formun tarafı = SON BASILAN taraf (pilot
+    /// `form.side`, `OrderPanel.tsx:76,86`; varsayılan `long`, `terminalStore.ts:27`).
+    /// Kotasyon bu tarafla istenir (SHORT'a basan oyuncu formda SHORT'un likidasyonunu
+    /// görür) ve tuş SEÇİLİ görünümüyle vurgulanır. Pazar değişince KALIR (pilot korur).
+    var secilenYon: SKYon = .long
     /// SK·AI "close" dedi: CLOSE tuşu KURULU (8 s nabız, I-c kartı okur).
     /// Kurulan tuşa yine oyuncu basar.
     private(set) var kapatKuruluAni: Date?
@@ -63,7 +69,8 @@ final class SKTerminalDurumu {
     var trailPct: Double? { Self.sayi(trailMetni) }
 
     /// Kotasyonu geçersiz kılan girdilerin anahtarı (`.task(id:)` bunu izler).
-    var kotasyonAnahtari: String { "\(sembol)|\(marjMetni)" }
+    /// X262: taraf da anahtardadır — taraf değişince yeni kotasyon (pilot `quoteCosts(market, form.side, …)`).
+    var kotasyonAnahtari: String { "\(sembol)|\(marjMetni)|\(secilenYon.rawValue)" }
 
     func kotasyonGeldi(_ k: SKKotasyonDTO, anahtar: String) {
         sonKotasyon = k

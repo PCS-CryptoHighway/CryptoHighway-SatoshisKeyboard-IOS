@@ -90,13 +90,13 @@ struct SKEmirPaneli: View {
                     SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.long", value: "LONG"),
                                   ikon: .yanda("arrow.up"), renk: .rdlVeri,
                                   bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik,
-                                  secili: acik && durum.onerilenYon == .long) {
+                                  secili: acik && durum.secilenYon == .long) {
                         ac(.long)
                     }
                     SKAksiyonTusu(etiket: AppLocale.t("sk.terminal.short", value: "SHORT"),
                                   ikon: .yanda("arrow.down"), renk: .rdlZarar,
                                   bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: acik,
-                                  secili: acik && durum.onerilenYon == .short) {
+                                  secili: acik && durum.secilenYon == .short) {
                         ac(.short)
                     }
                 }
@@ -191,7 +191,7 @@ struct SKEmirPaneli: View {
         try? await Task.sleep(for: .milliseconds(Self.kotasyonGecikmesiMs))
         while !Task.isCancelled {
             do {
-                let k = try await servis.kotasyon(SKKotasyonIstegi(marketId: durum.sembol, side: SKYon.long.rawValue,
+                let k = try await servis.kotasyon(SKKotasyonIstegi(marketId: durum.sembol, side: durum.secilenYon.rawValue,
                                                                     margin: m, mode: mod.rawValue))
                 guard !Task.isCancelled else { return }
                 durum.kotasyonGeldi(k, anahtar: anahtar)
@@ -210,6 +210,9 @@ struct SKEmirPaneli: View {
     // ── Açılış ───────────────────────────────────────────────────────────
 
     private func ac(_ yon: SKYon) {
+        // X262 · KARAR 160 (e): basış önce formun tarafını yazar (pilot `patch({ side })`, `OrderPanel.tsx:86`) —
+        // açılış reddedilse de kotasyon bu tarafa döner.
+        durum.secilenYon = yon
         guard !durum.mesgul, let m = durum.marj, m > 0 else { return }
         odak = nil
         durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
