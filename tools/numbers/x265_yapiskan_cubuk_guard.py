@@ -23,6 +23,9 @@ genelleşir — çubuk kaydırma kabının ilk çocuğu, kart sabitlenen bölüm
      içerik kartın üstünden akıyordu). `SKRayKoku.cubukIcerikte` çip → yol → `ekranlar[yol]?.skCubukIcerikte`
      (tek tablo); `SKKokKabuk` kökün `cubukIcerikte`sine `|| SKRayKoku.cubukIcerikte(…)` ekler; `SKKabuk` seçili
      çipi ortama yazar (`skEtkinCip`), `SKItilenKabuk` `nil` yazar (kökün çipi yığına sızmaz).
+  C7 SEÇİLİ ÇİP GÖRÜNÜR — içerikteki çubuk sayfayla yeni doğar; ray ilk görünüşte seçili çipe en az kaydırır
+     (`ScrollViewReader` · çip `.id(cip.id)` · `onAppear` `scrollTo(etkinCip, anchor: nil)`), yoksa ray başa döner
+     ve seçili çip ekran dışında kalır (`x265-sonra/tr-train-tutorials-ust`).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X265_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -47,8 +50,9 @@ SAYFALAR = {
 LIDER = UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift"
 RAY = UYG / "SK" / "Ekranlar" / "SKRayKoku.swift"
 KOKK = UYG / "SK" / "Kabuk" / "SKKokKabuk.swift"
+RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
 OYUN = UYG / "View" / "Main" / "Game" / "LFAPlayView.swift"
-YASALAR = ("C1", "C2", "C3", "C4", "C5", "C6", "V1")
+YASALAR = ("C1", "C2", "C3", "C4", "C5", "C6", "C7", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -202,6 +206,22 @@ def main() -> int:
         g = govde(kabuk, "struct SKItilenKabuk: ViewModifier")
         if g is None or ".environment(\\.skEtkinCip, nil)" not in g[1]:
             yasa["C6"].append("itilen kabuk kökün çipini sıfırlamıyor (`skEtkinCip` nil)")
+
+    # C7 — seçili çip görünür doğar
+    rays = oku(RAYS, yasa)
+    if rays:
+        g = govde(rays, "struct SKRaySatiri: View")
+        b = govde(g[1], "var body: some View {") if g else None
+        if b is None:
+            yasa["V1"].append("`SKRaySatiri.body` bulunamadı")
+        else:
+            t = b[1]
+            if not re.search(r"ScrollViewReader\s*\{\s*ray\s+in\s*ScrollView\(\.horizontal", t):
+                yasa["C7"].append("ray `ScrollViewReader` içinde değil")
+            if not re.search(r"cipDugmesi\(cip\)\s*\.id\(cip\.id\)", t):
+                yasa["C7"].append("çip düğmesi kimlik (`.id(cip.id)`) taşımıyor — `scrollTo` hedef bulamaz")
+            if not re.search(r"\.onAppear\s*\{\s*if let etkinCip \{ ray\.scrollTo\(etkinCip, anchor: nil\) \}\s*\}", t):
+                yasa["C7"].append("ray ilk görünüşte seçili çipe en az kaydırmıyor (`scrollTo(etkinCip, anchor: nil)`)")
 
     # C5 — kalıntı yok
     if UYG.is_dir():

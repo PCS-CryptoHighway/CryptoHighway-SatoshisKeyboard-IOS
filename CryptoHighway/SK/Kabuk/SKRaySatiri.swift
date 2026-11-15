@@ -137,6 +137,12 @@ struct SKRaySatiri: View {
     private var pilim: SKPil { dunya.pil(proCoin: durum.proCoin) }
 
     var body: some View {
+        // X265 · SEÇİLİ ÇİP GÖRÜNÜR DOĞAR: içerikte çizilen çubuk (yapışkan LFA kartlı
+        // çip sayfası) sayfayla birlikte YENİ doğar; ray kaydırması başa dönüyor, seçili
+        // çip (Train › REHBERLER) ekran dışında kalıyordu (`X258-kare/x265-sonra/
+        // tr-train-tutorials-ust`). İlk görünüşte seçili çipe EN AZ kaydırma (`anchor:
+        // nil`): çip zaten görünüyorsa ray kımıldamaz, kök ilk çiple aynı yerde açılır.
+        ScrollViewReader { ray in
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: normalizeWidth(2)) {
                 pil
@@ -144,6 +150,7 @@ struct SKRaySatiri: View {
                 ayrac
                 ForEach(dunya.ray(pilDegeri)) { cip in
                     cipDugmesi(cip)
+                        .id(cip.id)
                 }
             }
             .padding(.horizontal, normalizeWidth(12))
@@ -151,6 +158,10 @@ struct SKRaySatiri: View {
             .padding(.bottom, Self.hedefTasmasi)
         }
         .padding(.bottom, -Self.hedefTasmasi)
+        .onAppear {
+            if let etkinCip { ray.scrollTo(etkinCip, anchor: nil) }
+        }
+        }
         .overlay(alignment: .top) {
             Rectangle()
                 .fill(Color.rdlCizgi)

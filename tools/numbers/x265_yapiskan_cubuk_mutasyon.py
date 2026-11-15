@@ -24,6 +24,7 @@ LID = "CryptoHighway/View/Main/LeaderBoard/LeaderBoard.swift"
 OYN = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 RAY = "CryptoHighway/SK/Ekranlar/SKRayKoku.swift"
 KOKK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
+RAYS = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 
 MUTANTLAR = [
     # C1
@@ -60,6 +61,10 @@ MUTANTLAR = [
     ("M18 çip tablosu koşulsuz true", RAY, "        return ekran.skCubukIcerikte\n", "        return true\n", "C6"),
     ("M19 kök çipi ortama yazmaz", KAB, "            .environment(\\.skEtkinCip, etkinCip)\n", "", "C6"),
     ("M20 itilen ekrana kökün çipi sızar", KAB, "            .environment(\\.skEtkinCip, nil)\n", "", "C6"),
+    # C7
+    ("M21 ray seçili çipe kaymaz", RAYS, "            if let etkinCip { ray.scrollTo(etkinCip, anchor: nil) }\n", "", "C7"),
+    ("M22 çip kimliksiz", RAYS, "                    cipDugmesi(cip)\n                        .id(cip.id)\n", "                    cipDugmesi(cip)\n", "C7"),
+    ("M23 çip ortaya kayar (kök ilk çipte oynar)", RAYS, "ray.scrollTo(etkinCip, anchor: nil)", "ray.scrollTo(etkinCip, anchor: .center)", "C7"),
     # C5
     ("M14 başka sayfada çıplak kart", OYN, "LFAModeStickyHeader(currentMode: .core, chrome: .lintel)",
      "LFAModeStickyHeader(currentMode: .core)", "C5"),
