@@ -1,0 +1,13 @@
+M0 temiz kopya exit=0  ✅ X293 tören penceresi: SK'de Item Terminal ilk girişi 1 çağrıyla ayrı pencerede (`.normal + 1`, kapıyla aynı)
+✅ M1 SK'de pencere yolu sökülür (kapsül yine görünür) → exit=1 (P1) 🔴 X293 P1: `AwakeningPenceresi.ac()` uygulamada 0 kez çağrılıyor (yalnız `AwakeningHost`ta 1 olmalı)
+✅ M2 pencere yolu Classic'e uygulanır → exit=1 (P1) 🔴 X293 P1: `AwakeningHost.onAppear` SK kabuğunda bayraktan sonra, `show = true`dan önce `if SKKabukS
+✅ M3 pencere yolu bayraktan önce (tören iki kez) → exit=1 (P1) 🔴 X293 P1: `AwakeningPenceresi.ac()` uygulamada 2 kez çağrılıyor (yalnız `AwakeningHost`ta 1 olmalı)
+✅ M4 ikinci çağrı doğar → exit=1 (P1) 🔴 X293 P1: `AwakeningPenceresi.ac()` uygulamada 2 kez çağrılıyor (yalnız `AwakeningHost`ta 1 olmalı)
+✅ M5 perde ana pencerenin altında → exit=1 (P2) 🔴 X293 P2: perde ana pencerenin ÜSTÜNDE değil (`windowLevel = .normal + 1`)
+✅ M6 perde bitince kalkmaz → exit=1 (P2) 🔴 X293 P2: perde kökü `AwakeningOverlay(bitti:)` değil ya da bitişte pencere gizlenip bırakılmıyor
+✅ M7 perde tutulmaz (hemen düşer) → exit=1 (P2) 🔴 X293 P2: perde tutulmuyor (hemen düşer)
+✅ M8 iki perde koruması kalkar → exit=1 (P2) 🔴 X293 P2: iki perde açılabilir (`pencere == nil` koruması yok)
+✅ M9 kapı penceresi seviyesi ayrışır → exit=1 (P2) 🔴 X293 P2: kapı penceresi (`uyanisiKapidaBaslat`) `.normal + 1` değil — iki perde aynı seviyede deği
+✅ M10 Classic bindirmesi sökülür → exit=1 (P3) 🔴 X293 P3: `AwakeningHost` gövdesi `ZStack { if show { AwakeningOverlay() } }` bindirmesini korumuyo
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ X293 tören penceresi: SK'de Item Terminal ilk girişi 1 çağrıyla ayrı pencerede (`.normal + 1`, kap
+TOPLAM 11/11

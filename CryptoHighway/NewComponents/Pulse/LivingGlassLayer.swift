@@ -266,7 +266,41 @@ struct AwakeningHost: View {
                   EffectsSettings.celebrationsOn
             else { return }
             AwakeningGate.hasAwakenedThisLaunch = true
+            // X293 · SK kabuğunda tören yığının ÜSTÜNDE çizilir: alt kapsül (SKAltNavigator) itilen ekranın
+            // bindirmesinin üstünde durur ve tören sırasında görünür kalıyordu (`X256-kare/x279/sonra/
+            // montaj-6-iki-giris-tr.png` 12–15. sn). Kapıdaki perdenin yolu (ayrı pencere, `.normal + 1`)
+            // ilk girişte de kullanılır. Classic'te bugünkü bindirme aynen.
+            if SKKabukSecimi.ortak.mod == .sk, AwakeningPenceresi.ac() { return }
             show = true
         }
+    }
+}
+
+/// X293 · Item Terminal'e ilk girişteki uyanış perdesi — SK kabuğunda ana pencerenin ÜSTÜNDE, kendi kökünde
+/// (`AppCoordinator.uyanisiKapidaBaslat`'ın kapı penceresiyle aynı yol: `windowLevel = .normal + 1`, saydam zemin).
+/// Tören, metin, süre, atlama, ses ve «açılış başına bir kez» `AwakeningOverlay` + `AwakeningGate`'te — aynen.
+@MainActor
+enum AwakeningPenceresi {
+    private static var pencere: UIWindow?
+
+    /// Perdeyi açar; sahne bulunamazsa `false` (çağıran bugünkü bindirmeye döner — tören kaybolmaz).
+    static func ac() -> Bool {
+        guard pencere == nil,
+              let sahne = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })
+        else { return false }
+        let perde = UIWindow(windowScene: sahne)
+        perde.windowLevel = .normal + 1
+        perde.backgroundColor = .clear
+        let kok = UIHostingController(rootView: AwakeningOverlay(bitti: {
+            pencere?.isHidden = true
+            pencere = nil
+        }))
+        kok.view.backgroundColor = .clear
+        perde.rootViewController = kok
+        perde.isHidden = false
+        pencere = perde
+        return true
     }
 }

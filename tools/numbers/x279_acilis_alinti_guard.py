@@ -117,7 +117,9 @@ def main() -> int:
         yasa["T"].append(f"`NewTerminalView`da `.overlay(AwakeningHost())` {SAYAC['host']} kez (1 olmalı)")
     host = islev(perde, "struct AwakeningHost: View")
     if not re.search(r"\.onAppear \{\s*guard !AwakeningGate\.hasAwakenedThisLaunch,\s*EffectsSettings\.celebrationsOn\s*else \{ return \}\s*"
-                     r"AwakeningGate\.hasAwakenedThisLaunch = true\s*show = true\s*\}", host):
+                     r"AwakeningGate\.hasAwakenedThisLaunch = true\s*"
+                     r"(?:if SKKabukSecimi\.ortak\.mod == \.sk, AwakeningPenceresi\.ac\(\) \{ return \}\s*)?"   # X293: SK'de pencere yolu
+                     r"show = true\s*\}", host):
         yasa["T"].append("`AwakeningHost.onAppear` açılış başına bir kez kapısıyla (`AwakeningGate` + `celebrationsOn`) `show = true` demiyor")
     if "if show { AwakeningOverlay() }" not in host:
         yasa["T"].append("`AwakeningHost` `if show { AwakeningOverlay() }` çizmiyor")

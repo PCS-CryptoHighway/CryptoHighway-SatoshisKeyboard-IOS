@@ -659,6 +659,7 @@ fi
 # 2026-11-15 · iOS sk-x286-terminal-form (orkestra b194c933, X286 · TF 2017 öncesi pozisyon akışı 2 · KARAR 161): 598 + x286_terminal_form_guard (emir formunun ret bandı kaynağını bilir — kotasyon tazelemesi yalnız kendi bandını siler, açılış reddi yeni basışa / girdiye dek kalır, B108) = 599.
 # 2026-11-15 · orkestra b194c933 birleştirme: 603 + x286_terminal_form_guard = 604.
 # 2026-11-15 · iOS sk-x292-kok-gecis (orkestra b194c933, X292 · TF 2017 öncesi): 599 + x292_kok_gecis_guard (kök değişimi yalnız cross-dissolve: her `UIView.transition` animasyon bloğunda `rootViewController =` yalnız `UIView.performWithoutAnimation` içinde — giriş akışı · zorla güncelleme · çevrimdışı perde · geri yükleme · ana akış, köşeden büyüme yok; mutasyon 10/10) = 600.
+# 2026-11-15 · iOS sk-x292-kok-gecis (orkestra b194c933, X293 · TF 2017 öncesi): 600 + x293_toren_pencere_guard (SK kabuğunda Item Terminal'e ilk girişteki uyanış töreni yığının ÜSTÜNDE: `AwakeningHost.onAppear` bayraktan sonra `if SKKabukSecimi.ortak.mod == .sk, AwakeningPenceresi.ac() { return }` — ayrı pencere `windowLevel = .normal + 1`, kapı penceresiyle aynı; alt kapsül tören sırasında örtülür; Classic'te bindirme aynen; x279 T yasası bu satırı kabul eder; mutasyon 11/11) = 601.
 # 2026-11-15 · orkestra b194c933 birleştirme: 604 + x292_kok_gecis_guard + x293_toren_pencere_guard = 606.
 NOBET_TABANI=606
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
