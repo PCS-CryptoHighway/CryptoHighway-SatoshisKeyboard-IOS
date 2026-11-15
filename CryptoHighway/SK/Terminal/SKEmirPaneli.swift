@@ -280,10 +280,11 @@ struct SKKotasyonListesi: View {
                              } ?? "—",
                              bilgi: mod == .ranked ? "craft.battery" : "terminal.battery")
             // X286 · KARAR 161 (b) (B93-a eksiltme): «toplam maliyet» dipnotu listenin dibinde — prototip
-            // `OrderPanel.tsx:262-264`, web `order.jupiterCompare` (onaylı bayt, aynen). Rol: formun öteki
-            // dipnotu (`terminal.order.optional`) — `SKYuzeyDurumu`; cümle uzun, sarılır. Kotasyon yoksa yok (web gibi).
+            // `OrderPanel.tsx:262-264`, web `order.jupiterCompare`. Söz Server kataloğunun `sk.terminal.k.toplamDipnot`u
+            // (Onay 286 A1, aynalı). Rol: formun öteki dipnotu (`terminal.order.optional`) — `SKYuzeyDurumu`; cümle
+            // uzun, sarılır. Kotasyon yoksa yok (web gibi).
             if let k {
-                SKYuzeyDurumu(metin: AppLocale.t("terminal.order.jupiterCompare", d(SKKotasyonToplami.acipKapama(k))), sarar: true)
+                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.k.toplamDipnot", d(SKKotasyonToplami.acipKapama(k))), sarar: true)
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

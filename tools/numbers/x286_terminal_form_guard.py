@@ -16,8 +16,9 @@ Her yasa bir kusurun geri dönmesini yakalar.
       `SKTahtaSatiriBicim.klavye` = «{ad} · {kaldıraç}» (`SKKlavyeMerdiveni.kaldiracYazisi`), yeni söz yok.
   I · SK·AI çip satırında ⓘ ortalı (B18): `agent.reading` ⓘ çiple aynı boy çerçevede
       (`.frame(minHeight: RDLOlcu.dokunmaTabani)`, çip `minHeight: 44`); paylaşılan `SKAkisDuzeni` aynen.
-  D · Toplam maliyet dipnotu (KARAR 161 b · B93-a eksiltme · Onay 286): kotasyon listesinin dibinde
-      `terminal.order.jupiterCompare`; EN/TR bayt web `order.jupiterCompare`ın AYNI ({{cost}} → %@);
+  D · Toplam maliyet dipnotu (KARAR 161 b · B93-a eksiltme · Onay 286 A1): kotasyon listesinin dibinde
+      `sk.terminal.k.toplamDipnot` (Server kataloğundan aynalı; iOS'ta elle doğan anahtar yok); EN/TR bayt web
+      `order.jupiterCompare`ın AYNI ({{cost}} → %@);
       tutar `SKKotasyonToplami.acipKapama` = açılış maliyetleri + kapanış ücreti (probe; 2 hane SKSanalDolar).
   S · Kayma satırı çıkışı da söyler (KARAR 161 a): «Kayma (tahmini)» = `SKKotasyonToplami.kayma` (giriş +
       `exitSlippageUsd`), dipnot toplamı da çıkışı içerir; alan YOKSA bugünkü davranış aynen (probe: iki hâl).
@@ -285,20 +286,23 @@ def main() -> int:
 
     # D · toplam maliyet dipnotu (KARAR 161 b)
     liste = govde(emir, "struct SKKotasyonListesi")
-    i_d, i_b = liste.find('"terminal.order.jupiterCompare"'), liste.find('"sk.terminal.k.battery"')
+    i_d, i_b = liste.find('"sk.terminal.k.toplamDipnot"'), liste.find('"sk.terminal.k.battery"')
     if i_d < 0:
         k.append("D EKSİLTME: kotasyon listesinde «toplam maliyet» dipnotu yok (prototip + web var)")
     elif i_d < i_b:
         k.append("D YER: dipnot listenin dibinde değil (web: Battery satırından sonra)")
     if "SKKotasyonToplami.acipKapama(k)" not in liste:
         k.append("D TUTAR: dipnotun tutarı `SKKotasyonToplami.acipKapama` değil")
-    if not re.search(r'SKYuzeyDurumu\(metin:\s*AppLocale\.t\("terminal\.order\.jupiterCompare"', liste):
+    if not re.search(r'SKYuzeyDurumu\(metin:\s*AppLocale\.t\("sk\.terminal\.k\.toplamDipnot"', liste):
         k.append("D ROL: dipnot formun öteki dipnotunun rolünde (`SKYuzeyDurumu`) değil")
     for dil, yol in (("en", EN), ("tr", TR)):
-        satir = re.findall(r'^"terminal\.order\.jupiterCompare" = "(.*)";$', yol.read_text(encoding="utf-8"), re.M)
+        metin = yol.read_text(encoding="utf-8")
+        satir = re.findall(r'^"sk\.terminal\.k\.toplamDipnot" = "(.*)";$', metin, re.M)
         beklenen = ONAY286[dil].replace("{{cost}}", "%@")
         if satir != [beklenen]:
-            k.append(f"D SÖZ {dil.upper()}: `terminal.order.jupiterCompare` = {satir!r}, Onay 286 baytı {beklenen!r}")
+            k.append(f"D SÖZ {dil.upper()}: `sk.terminal.k.toplamDipnot` = {satir!r}, Onay 286 baytı {beklenen!r}")
+        if "jupiterCompare" in metin:
+            k.append(f"D AYNA {dil.upper()}: iOS'ta elle doğmuş dipnot anahtarı kaldı (söz Server kataloğundan aynalanır)")
         for w in WEB:
             f = w / dil / "terminalScreen.json"
             if f.is_file():

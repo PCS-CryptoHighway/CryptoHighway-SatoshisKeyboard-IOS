@@ -54,7 +54,7 @@ MUTASYONLAR = [
     ("I1 ⓘ yine satırın tepesinde", "I ORTA", AJAN,
      "                .frame(minHeight: RDLOlcu.dokunmaTabani)\n        }\n    }", "        }\n    }"),
     ("D1 dipnot yine yok", "D EKSİLTME", EMIR,
-     'SKYuzeyDurumu(metin: AppLocale.t("terminal.order.jupiterCompare", d(SKKotasyonToplami.acipKapama(k))), sarar: true)',
+     'SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.k.toplamDipnot", d(SKKotasyonToplami.acipKapama(k))), sarar: true)',
      'SKYuzeyDurumu(metin: d(SKKotasyonToplami.acipKapama(k)), sarar: true)'),
     ("D2 dipnot kapanış ücretini unutur (davranış)", "D dipnot açılış maliyetleri + kapanış ücreti", SERVIS,
      "        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)\n", "        k.openCosts + (k.exitSlippageUsd ?? 0)\n"),
