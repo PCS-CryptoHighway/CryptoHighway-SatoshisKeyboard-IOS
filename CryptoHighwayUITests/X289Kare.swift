@@ -199,20 +199,24 @@ final class X289Kare: XCTestCase {
     /// küçük adımlarla kaydırır.
     private func kapsulBandina(_ app: XCUIApplication, _ tus: XCUIElement, _ ad: String) {
         let h = app.windows.firstMatch.frame.height
+        let w = app.windows.firstMatch
+        // Tuş görünene dek yukarı kaydır.
         var n = 0
-        // Kısa sürükleme (< ~0,1) kaydırmıyordu (ölçüldü: LONG y597'de kaldı); adım 0,1, bant 130 pt.
-        // Bant = kapsülün kendisi (alttan 25–95 pt); ilk sonra koşusunda 150'lik bant tuşu kapsülün hemen üstünde bıraktı.
-        while !(tus.exists && tus.frame.midY > h - 95 && tus.frame.midY < h - 25) && n < 24 {
-            let yukari = !(tus.exists && tus.frame.midY < h - 95)
-            let yakin = tus.exists && abs(tus.frame.midY - (h - 60)) < 220
-            // Ekranın ortası ders grafiğine düşüyor (grafik sürüklemeyi yutar, ölçüldü): sürükleme alt formdan başlar.
-            let w = app.windows.firstMatch
-            let bas: CGFloat = yukari ? 0.86 : 0.30
+        while !(tus.exists && tus.frame.midY < h + 400) && n < 8 { kaydir(app, adim: 0.3); usleep(600_000); n += 1 }
+        // Sürükleme yavaş ve sonda tutulur (ivme yok): tuşun merkezini kapsülün ortasına (alttan 60 pt) taşıyacak kadar.
+        // Hızlı adımlar ivmeyle bandın iki yanında salınıyordu (ölçüldü); ekranın ortası ders grafiğine düşüyordu.
+        for _ in 0..<6 {
+            guard tus.exists else { break }
+            let d = tus.frame.midY - (h - 60)
+            if abs(d) < 25 { break }
+            let dy = max(-0.5, min(0.5, d / h))
+            let bas: CGFloat = d > 0 ? 0.86 : 0.30
             w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: bas))
-                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: bas + (yukari ? -1 : 1) * (yakin ? 0.06 : 0.10))))
-            usleep(700_000); n += 1
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: bas - dy)),
+                       withVelocity: .slow, thenHoldForDuration: 0.4)
+            usleep(800_000)
         }
-        iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
+        iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)), kapsül bandı alttan 25–95)" : "ölçülemedi (yok)"))
         kaydet(ad)
     }
 
