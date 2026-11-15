@@ -470,25 +470,34 @@ struct SKUstBar: View {
                 .scaledToFit()
                 .frame(width: normalize(16), height: normalize(16))
                 .foregroundStyle(Color.rdlSoluk)
+                .padding(normalize(4))   // M0 glif kutusu 24 (B63 · `zilRozeti`)
+                .overlay(alignment: .topTrailing) { zilRozeti }
                 .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)
                 .contentShape(Rectangle())
                 .skAyakIzi(24)   // M0 zil: h-4 w-4 px-1
-                .overlay(alignment: .topTrailing) {
-                    if depo.ozet.okunmamis > 0 {
-                        Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))
-                            .rdlYazi(.rozet)
-                            .skTekSatir()
-                            .monospacedDigit()
-                            .foregroundStyle(Color.inkOnAccent)
-                            .rdlTusIcBoslugu(.rozet, 4)
-                            .background(Capsule().fill(Color.brandRed))
-                            .offset(x: normalizeWidth(6), y: -normalize(5))
-                    }
-                }
         }
         .buttonStyle(.plain)
         .fixedSize()
         .accessibilityLabel(AppLocale.t("sk.bar.notifications", value: "Notifications"))
+    }
+
+    /// Zilin okunmamış rozeti — B63 · X289: M0'ın 24'lük GLİF kutusuna bağlı
+    /// (`px-1 py-1` + `h-4 w-4`; rozet `-right-0.5 -top-0.5` = 2 pt dışarı).
+    /// Eski hâl 44'lük dokunma kutusuna bağlıydı ve −5 kaydırılıyordu: rozetin
+    /// tepesi 48'lik çubuğun ≈ 3 pt dışına, saat bandına taşıyordu. Şimdi
+    /// tepesi çubuğun 10 pt içinde; 44 hedef ve «9+»/«99+» (X261) aynen.
+    @ViewBuilder
+    private var zilRozeti: some View {
+        if depo.ozet.okunmamis > 0 {
+            Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .monospacedDigit()
+                .foregroundStyle(Color.inkOnAccent)
+                .rdlTusIcBoslugu(.rozet, 4)
+                .background(Capsule().fill(Color.brandRed))
+                .offset(x: normalizeWidth(2), y: -normalize(2))
+        }
     }
 
     private func simgeDugmesi(_ sembol: String, etiket: String,

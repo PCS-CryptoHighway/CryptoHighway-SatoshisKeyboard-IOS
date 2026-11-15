@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""X289 KABUK KÜÇÜK ONARIMLARI — mutasyon koşusu (2026-11-15) · tools/numbers/x289_kabuk_guard.py
+
+`CryptoHighway` Swift dosyalarının GEÇİCİ kopyası bozulur; nöbet `SK_X289_KOK=<kopya>` ile koşar ve beklenen yasayla
+KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı — çıktıda o yasa 🔴/⚪ basılmalı. KONTROL'ler yeşil kalır. Depoya YAZILMAZ.
+Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x289_kabuk_guard.py"
+UST = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
+
+MUTANTLAR = [
+    # Z — zil rozeti
+    ("M1 rozet glif kutusunda değil", UST,
+     "                .padding(normalize(4))   // M0 glif kutusu 24 (B63 · `zilRozeti`)\n", "", "Z"),
+    ("M2 rozet yine 44 kutuda (eski sıra)", UST,
+     "                .overlay(alignment: .topTrailing) { zilRozeti }\n                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)\n",
+     "                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)\n                .overlay(alignment: .topTrailing) { zilRozeti }\n", "Z"),
+    ("M3 rozet −5 kaydırılır", UST, ".offset(x: normalizeWidth(2), y: -normalize(2))",
+     ".offset(x: normalizeWidth(6), y: -normalize(5))", "Z"),
+    ("M4 44 hedef düşer", UST,
+     "                .frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)\n                .contentShape(Rectangle())\n                .skAyakIzi(24)   // M0 zil",
+     "                .contentShape(Rectangle())\n                .skAyakIzi(24)   // M0 zil", "Z"),
+    ("M5 zil sayısı tavansız", UST, "Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: 99))",
+     'Text(verbatim: "\\(depo.ozet.okunmamis)")', "Z"),
+    ("M6 sohbet tuşuna 44 kutuda rozet", UST,
+     "                .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1\n",
+     "                .skAyakIzi(24)   // M0 sohbet: h-4 w-4 px-1\n                .overlay(alignment: .topTrailing) { Circle().frame(width: 4, height: 4) }\n", "Z"),
+    ("M7 okunmamış yokken rozet", UST, "if depo.ozet.okunmamis > 0 {", "if depo.ozet.okunmamis >= 0 {", "Z"),
+    ("M8 rozet zile takılmaz", UST, "                .overlay(alignment: .topTrailing) { zilRozeti }\n", "", "Z"),
+    # V1
+    ("M9 rozet görünümü yok", UST, "private var zilRozeti: some View {", "private var zilSayaci: some View {", "V1"),
+]
+
+KONTROLLER = [
+    ("K1 yorumda eski kaydırma", UST, "                .contentShape(Rectangle())\n                .skAyakIzi(24)   // M0 zil",
+     "                .contentShape(Rectangle())\n                // eski: .offset(x: normalizeWidth(6), y: -normalize(5))\n                .skAyakIzi(24)   // M0 zil"),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_X289_KOK=str(kok))
+    r = subprocess.run([sys.executable, str(NOBET)], env=env, capture_output=True, text=True, timeout=300)
+    return r.returncode, r.stdout
+
+
+def kopya(hedef: Path) -> None:
+    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+        q = hedef / p.relative_to(KOK)
+        q.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, q)
+
+
+def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
+    p = kok / dosya
+    s = p.read_text(encoding="utf-8")
+    if s.count(eski) != 1:
+        return False
+    p.write_text(s.replace(eski, yeni), encoding="utf-8")
+    return True
+
+
+def main() -> int:
+    ok, toplam = 0, len(MUTANTLAR) + len(KONTROLLER) + 1
+    with tempfile.TemporaryDirectory(prefix="x289-mut-") as t:
+        temiz = Path(t) / "temiz"
+        kopya(temiz)
+        rc, _ = kos(temiz)
+        print(f"  {'✓' if rc == 0 else '✕'} K0 temiz kopya yeşil (rc={rc})", flush=True)
+        ok += rc == 0
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, out = kos(d)
+            istenen = 2 if beklenen == "V1" else 1
+            isaret = ("⚪ " if beklenen == "V1" else "🔴 ") + beklenen
+            tuttu = rc == istenen and isaret in out
+            print(f"  {'✓' if tuttu else '✕'} {ad} → {beklenen} (rc={rc}, beklenen {istenen})", flush=True)
+            ok += tuttu
+            shutil.rmtree(d, ignore_errors=True)
+        for ad, dosya, eski, yeni in KONTROLLER:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, _ = kos(d)
+            print(f"  {'✓' if rc == 0 else '✕'} {ad} yeşil kalır (rc={rc})", flush=True)
+            ok += rc == 0
+            shutil.rmtree(d, ignore_errors=True)
+    print(f"X289 mutasyon: {ok}/{toplam}")
+    return 0 if ok == toplam else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
