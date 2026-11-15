@@ -44,7 +44,8 @@ final class X289Kare: XCTestCase {
 
     private func kaydir(_ app: XCUIApplication, yukari: Bool = true, adim: CGFloat = 0.30) {
         let w = app.windows.firstMatch
-        let x = 4 / max(1, w.frame.width)
+        // Orta sütun: sol kenar (x 4) sistemin geri jestine düşüyor, sayfa kaymıyordu (ilk koşu ölçüldü).
+        let x: CGFloat = 0.5
         let bas: CGFloat = yukari ? 0.70 : 0.25
         w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: bas))
             .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: bas + (yukari ? -adim : adim))))
@@ -85,6 +86,15 @@ final class X289Kare: XCTestCase {
                 .filter { $0.exists }
             iz("\(ad) «\(s)»: " + (l.isEmpty ? "yok" : l.prefix(6).map { "«\($0.label)» y\(Int($0.frame.minY))" }.joined(separator: " ")))
         }
+    }
+
+    private func barbellDokun(_ app: XCUIApplication, _ anahtar: XCUIElement, _ ad: String) {
+        iz("\(ad) önce değer \(String(describing: anahtar.value))")
+        anahtar.tap()
+        usleep(900_000)
+        // Kapatmanın onayı («açık pozisyonları kapatır»): pozisyon yok, onaylanır.
+        let onay = app.buttons.matching(NSPredicate(format: "label IN %@", ["Devam et", "Continue"])).firstMatch
+        if onay.exists && onay.isHittable { iz("\(ad) onay «\(onay.label)»"); onay.tap(); usleep(600_000) }
     }
 
     private static let trainRay = ["TRAIN", "LESSONS", "DERSLER", "PATHS", "PATİKALAR", "MASTERCLASS", "USTALIK"]
@@ -142,16 +152,14 @@ final class X289Kare: XCTestCase {
         let acik = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", tr ? "Açık pozisyon yok" : "No open positions")).firstMatch.exists
         iz("barbell anahtarı: " + (anahtar.exists ? "değer \(String(describing: anahtar.value)) · pozisyon yok sözü \(acik)" : "ölçülemedi (yok)"))
         if anahtar.exists && anahtar.isHittable && acik {
+            // Bildirim kısa ömürlü: karede okunur (ağaç sorgusu kaybolan öğede testi düşürüyordu).
             for adim in ["1", "2"] {
-                anahtar.tap()
-                usleep(900_000)
-                // Kapatmanın onayı («açık pozisyonları kapatır»): pozisyon yok, onaylanır.
-                let onay = app.buttons.matching(NSPredicate(format: "label IN %@", ["Devam et", "Continue"])).firstMatch
-                if onay.exists && onay.isHittable { iz("barbell-\(adim) onay «\(onay.label)»"); onay.tap(); usleep(700_000) }
-                metinler(app, "barbell-\(adim)", iceren: ["Barbell"])
+                barbellDokun(app, anahtar, "barbell-\(adim)")
                 kaydet("barbell-\(adim)")
                 sleep(5)
             }
+            // Test hesabının hâli başta AÇIK'tı (ilk ölçüm): sonda yine AÇIK.
+            if (anahtar.value as? String) != "1" { barbellDokun(app, anahtar, "barbell-geri"); sleep(5) }
             iz("barbell anahtarı sonda: \(String(describing: anahtar.value))")
         } else {
             iz("ölçülemedi: Barbell anahtarı yok ya da açık pozisyon var (kapatmak pozisyonları kapatır)")
@@ -205,22 +213,43 @@ final class X289Kare: XCTestCase {
         app.terminate()
     }
 
-    /// Fun › Terminal: teminat %25 → yeşil «LONG … AÇ» çubuğu kapsülün altından geçerken.
-    private func terminalKapsulu() {
-        let app = baslat(["-sk_dunya", "terminal"])
-        let yuzde = app.buttons.matching(NSPredicate(format: "label IN %@", ["%25", "25%"])).firstMatch
-        var n = 0
-        while !(yuzde.exists && yuzde.isHittable) && n < 8 { kaydir(app, adim: 0.2); usleep(600_000); n += 1 }
-        if yuzde.exists && yuzde.isHittable { yuzde.tap(); sleep(2) } else { iz("ölçülemedi: %25 tuşu yok") }
+    /// Kapsülün altından renkli tuş geçerken (KARAR 161 h kanıtı): öğe kapsül bandına (alttan 30–110 pt) gelene dek
+    /// küçük adımlarla kaydırır.
+    private func kapsulBandina(_ app: XCUIApplication, _ tus: XCUIElement, _ ad: String) {
         let h = app.windows.firstMatch.frame.height
-        let ac = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND (label CONTAINS %@ OR label CONTAINS %@)", "LONG", "AÇ", "OPEN")).firstMatch
-        n = 0
-        while !(ac.exists && ac.frame.midY > h - 110 && ac.frame.midY < h - 30) && n < 30 {
-            let yukari = !(ac.exists && ac.frame.midY < h - 110)
-            kaydir(app, yukari: yukari, adim: ac.exists ? 0.05 : 0.12); usleep(500_000); n += 1
+        var n = 0
+        while !(tus.exists && tus.frame.midY > h - 110 && tus.frame.midY < h - 30) && n < 30 {
+            let yukari = !(tus.exists && tus.frame.midY < h - 110)
+            kaydir(app, yukari: yukari, adim: tus.exists ? 0.04 : 0.12); usleep(500_000); n += 1
         }
-        iz("terminal aç çubuğu: " + (ac.exists ? "«\(ac.label)» y\(Int(ac.frame.minY))–\(Int(ac.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
-        kaydet("kapsul-terminal-ac")
+        iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
+        kaydet(ad)
+    }
+
+    /// (1) Fun › Terminal: ↑ LONG tuşu (rdlVeri) kapsülün altında. (2) Bulgunun kendi ekranı (elle-deneme/27): likidasyon
+    /// dersinde yeşil «LONG … AÇ» çubuğu kapsülün altında.
+    private func terminalKapsulu() {
+        var app = baslat(["-sk_dunya", "terminal"])
+        let long = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", "LONG", " LONG")).firstMatch
+        kapsulBandina(app, long, "kapsul-terminal-long")
+        app.terminate()
+
+        app = baslat(["-sk_dunya", "train", "-sk_pil", "train:lessons", "-sk_yol", "trainDersler"])
+        let baslik = tr ? "Likidasyon çizgini vaktinde oku" : "Read your liquidation line in time"
+        let kart = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", baslik)).firstMatch
+        var n = 0
+        while !(kart.exists && kart.frame.minY > 150 && kart.frame.maxY < app.windows.firstMatch.frame.height * 0.6) && n < 10 {
+            kaydir(app, adim: 0.15); usleep(500_000); n += 1
+        }
+        let tuslar = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "START", "BAŞLAT", "DEVAM ET"]))
+            .allElementsBoundByIndex.filter { kart.exists && $0.exists && $0.isHittable && $0.frame.minY > kart.frame.minY }
+        guard let t = tuslar.min(by: { $0.frame.minY < $1.frame.minY }) else {
+            iz("ölçülemedi: likidasyon dersi açılmadı"); kaydet("kapsul-ders-olculemedi"); app.terminate(); return
+        }
+        t.tap()
+        sleep(8)
+        let ac = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ OR label BEGINSWITH %@", " AÇ", "OPEN ")).firstMatch
+        kapsulBandina(app, ac, "kapsul-ders-ac")
         app.terminate()
     }
 }
