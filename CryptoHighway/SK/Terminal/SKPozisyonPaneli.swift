@@ -474,7 +474,7 @@ struct SKKapanisKarnesi: View {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.net", value: "Net"), deger: SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili),
                                  degerRengi: skParaYonRengi(kayit.pnlNetUsd))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.basaBas", value: "Break-even move"),
-                                 deger: SKSanalDolar.yuzde(kayit.breakEvenMovePct, dil: AppLocale.paraDili))
+                                 deger: SKSanalDolar.yuzde(SKKarneEkseni.basaBas(kayit.breakEvenMovePct, long: long), dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.hareket", value: "Price move"), deger: SKSanalDolar.yuzde(kayit.movePct, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.odeme", value: "Paid out"), deger: SKSanalDolar.metin(kayit.payoutUsd, dil: AppLocale.paraDili))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.karne.referans", value: "Reference"),
@@ -544,5 +544,17 @@ enum SKIslemSebebi {
 enum SKModRozeti {
     static func ad(_ ham: String, varsayilan: SKMod) -> String {
         (SKMod(rawValue: ham) ?? varsayilan).tusAdi.buyukHarf(.kod)
+    }
+}
+
+// MARK: - Karne ekseni (X262 · KARAR 160 d)
+
+/// «Başa baş hareketi» «Fiyat hareketi» ile AYNI eksende okunur: ham fiyat yönü. Sunucu
+/// `breakEvenMovePct`yi işaretsiz yollar (`costs.total / size`); LONG'da fiyatın yükselmesi
+/// gerekir (+), SHORT'ta düşmesi (−). «Fiyat hareketi» sunucunun mark → mark değeridir, değişmez.
+enum SKKarneEkseni {
+    static func basaBas(_ pct: Double, long: Bool) -> Double {
+        guard pct.isFinite else { return pct }
+        return long ? abs(pct) : -abs(pct)
     }
 }
