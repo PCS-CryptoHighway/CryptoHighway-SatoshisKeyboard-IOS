@@ -15,9 +15,10 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 
   P4 HESAP SATIRLARI KARTLI (G24) — `AccountInfo`te İsim Rengi · Arkadaşını çağır · Yasal Uyarı · Çıkış yap satırlarının
      dördü de aynı kart kalıbında: iç pay `.padding(normalizeWidth(12))`, zemin `rdlGirdi`, dış pay
      `.padding(.horizontal, normalizeWidth(16))`; kartsız `.padding(.vertical, normalizeHeight(8))` satırı yok.
-  P5 MAĞAZA SEGMENTİ TEK İŞARET (G14) — `PurchaseScreen.purchaseTabBar` seçili segmenti yalnız hapla işaretler
-     (`Capsule()` + `brandCyan.opacity(0.25)`); alt çizgi bindirmesi (`.overlay(alignment: .bottom)`) ve onun
-     sürücüsü `tabBloom` yok. Emsal `DoctrineSegmentedControl` (Pro): yalnız hap.
+  P5 MAĞAZA SEGMENTİ TEK İŞARET, EFEKT KORUNUR (G14) — `PurchaseScreen.purchaseTabBar` seçili segmenti yalnız hapla
+     işaretler (`Capsule()` + `brandCyan.opacity(0.25)`); alt çizgi bindirmesi (`.overlay(alignment: .bottom)`) yok.
+     Eksiltme yasak: tek atış bloom HAPIN ışığı olarak yaşar — hapta `tabBloom`a bağlı gölge, `triggerTabBloom()`
+     iki yerden (sekme değişimi + `onAppear`), hareket `RDLMotion.honest(RDLMotion.arrive)`, `repeatForever` yok.
   V1 ÖLÇÜLEMEDİ — dosya ya da çapa yoksa (yeşil sayılmaz, çıkış 2).
 
 Kök: `SK_X310_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -162,8 +163,20 @@ def main() -> int:
                 yasa["P5"].append("seçili segmentin hapı yok (`Capsule()` + `brandCyan.opacity(0.25)`)")
             if ".overlay(alignment: .bottom)" in tb:
                 yasa["P5"].append("seçili segmentte alt çizgi bindirmesi var — hap + çizgi iki işaret")
-        if "tabBloom" in mg:
-            yasa["P5"].append("`tabBloom` sürücüsü duruyor — alt çizgi bloom'u geri gelmiş")
+            if not re.search(r"\.shadow\(color:[^\n]*tabBloom", tb):
+                yasa["P5"].append("hapta `tabBloom`a bağlı ışık (gölge) yok — bloom efekti silinmiş")
+            if tb.count("triggerTabBloom()") < 2:
+                yasa["P5"].append(f"`triggerTabBloom()` {tb.count('triggerTabBloom()')} yerden — sekme değişimi + giriş, iki tetik olmalı")
+        if "@State private var tabBloom: CGFloat = 0" not in mg:
+            yasa["P5"].append("`tabBloom` sürücüsü yok (durağanda 0 olmalı)")
+        tf = govde(mg, "private func triggerTabBloom()")
+        if tf is None:
+            yasa["P5"].append("`triggerTabBloom()` yok — bloom efekti silinmiş")
+        else:
+            if "RDLMotion.honest(RDLMotion.arrive)" not in tf or "tabBloom = 1" not in tf:
+                yasa["P5"].append("`triggerTabBloom()` tek atış değil (`tabBloom = 1` → `RDLMotion.honest(RDLMotion.arrive)` ile 0)")
+            if "repeatForever" in tf:
+                yasa["P5"].append("bloom `repeatForever` — tek atış olmalı")
 
     print("X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ")
     for k in yasa:
@@ -176,7 +189,7 @@ def main() -> int:
     if yasa["V1"]:
         print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
         return 2
-    print("✅ yeşil · tek mum çekici, beyan şeridi zeminli, skor başlığı çizgiden ayrık, hesap satırları kartlı, mağaza segmenti tek işaret")
+    print("✅ yeşil · tek mum çekici, beyan şeridi zeminli, skor başlığı çizgiden ayrık, hesap satırları kartlı, mağaza segmenti tek işaret, bloom hapta")
     return 0
 
 

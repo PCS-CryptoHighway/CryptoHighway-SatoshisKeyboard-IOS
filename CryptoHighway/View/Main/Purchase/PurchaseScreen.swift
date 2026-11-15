@@ -128,6 +128,9 @@ struct PurchaseScreen: View {
     private var wornAccent: Color? { IdentitySet(rawValue: identityLineRaw)?.accent }
     /// Girişte tek-atış "senin mağazan" glow sürücüsü (PREMIUM sparkles). repeatForever YOK.
     @State private var entryReveal: CGFloat = 0
+    /// Seçili sekme tek-atış accent bloom sürücüsü (Main-Navigator "senin ışığı" deseni).
+    /// X310 · G14: ışık artık seçili HAPIN kendisinde (ayrı alt çizgi yok); durağanda 0.
+    @State private var tabBloom: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -536,11 +539,16 @@ struct PurchaseScreen: View {
                                 Capsule()
                                     // Nötr: Color.brand.opacity(0.25) (mevcut), kuşanılmışsa accent tint.
                                     .fill(Color.brandCyan.opacity(0.25))
+                                    // "Senin" ışığı (bloom) HAPIN ışığı: tek atış yükselir ve söner;
+                                    // durağanda (`tabBloom` 0) görünmez — yerleşim kaymaz, ek şekil yok.
+                                    .shadow(color: Color.brandCyan.glowShadow().opacity(tabBloom),
+                                            radius: normalize(3 + 7 * tabBloom))
                             }
                         }
                         // X310 · G14 — seçili segmentin TEK işareti hap. Hapın altındaki alt çizgi
-                        // (bloom) kalktı: iki işaret üst üste biniyor, çizgi segment kenarına taşıyordu
+                        // kalktı: iki işaret üst üste biniyor, çizgi segment kenarına taşıyordu
                         // (TF 2017 tur 2 · 45 · 85). Emsal `DoctrineSegmentedControl` (Pro): yalnız hap.
+                        // Bloom efekti korunur, hapa taşındı (orkestra 6fcba1c4 düzeltmesi).
                 }
             }
         }
@@ -552,8 +560,13 @@ struct PurchaseScreen: View {
             AnalyticsManager.shared.track(
                 "store_tab_view", props: ["tab": newTab.rawValue.lowercased()]
             )
+            triggerTabBloom()
         }
         .onAppear {
+            // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
+            // (MLBB lobide main-hero'n parlar).
+            triggerTabBloom()
+
             // 🔴 PARA KARARI EKRANDA (2026-08-17) — auto-present tören inmez.
             // Bulgu `karne/probe/store.png` ile ÖLÇÜLDÜ: set-tamamlama töreni
             // tam bu ekranın üstünde duruyordu, metinler üst üste binmişti.
@@ -567,6 +580,15 @@ struct PurchaseScreen: View {
             // `IdentityClaimCeremonyHost`teki set/clear deseniyle aynı.
             CelebrationExclusion.moneySurfaceActive = false
         }
+    }
+
+    /// Tek-atış bloom (sekme seçimi + giriş). repeatForever YOK; 1'e snap →
+    /// 0'a easeOut decay. F2.1 (2026-08-12): eski `guard wornAccent != nil`
+    /// kalktı — bloom `brandCyan` çiziyor, doktrin accent'i değil; kapı yalnız
+    /// ödememiş oyuncunun mağazasını sessizleştiriyordu.
+    private func triggerTabBloom() {
+        tabBloom = 1
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tabBloom = 0 }
     }
 
 }
