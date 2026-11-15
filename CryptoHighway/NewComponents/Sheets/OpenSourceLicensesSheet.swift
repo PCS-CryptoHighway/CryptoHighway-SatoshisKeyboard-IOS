@@ -37,12 +37,12 @@ struct OpenSourceLicensesSheet: View {
 
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     Text(AppLocale.t("settings.row.openSourceLicenses"))
-                        .font(.interOlcekli(normalize(24), relativeTo: .title, weight: .bold))
+                        .font(.rdlBaslik(normalize(24), relativeTo: .title))   // X261 S20: temanın başlık ailesi (önce sabit Inter)
                         .foregroundStyle(Color.rdlMetin)
                         .accessibilityIdentifier("lisans.baslik")
 
                     Text(AppLocale.t("legal.openSourceLicenses.intro"))
-                        .font(.interOlcekli(normalize(13), relativeTo: .footnote))
+                        .font(.rdlGovde(normalize(13), relativeTo: .footnote))   // X261 S20: temanın gövde ailesi
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("lisans.giris")
@@ -59,7 +59,7 @@ struct OpenSourceLicensesSheet: View {
                     "soluk": Color.rdlSolukIkincil,
                     "cizgi": Color.rdlCizgi,
                     "vurgu": Color.rdlVurgu,
-                ], dil: AppLocale.code, etiketler: LisansSayfasi.kokenEtiketleri.reduce(into: [:]) {
+                ], aile: TemaYonetici.yazi.govde, dil: AppLocale.code, etiketler: LisansSayfasi.kokenEtiketleri.reduce(into: [:]) {
                     $0[$1] = AppLocale.t("legal.openSourceLicenses.kind.\($1)")
                 })
                 .accessibilityIdentifier("lisans.sayfa")
@@ -74,6 +74,8 @@ struct OpenSourceLicensesSheet: View {
 /// Paketteki `lisanslar.html`; tema renkleri sayfa yüklenmeden CSS değişkenlerine yazılır.
 private struct LisansSayfasi: UIViewRepresentable {
     let renkler: [String: Color]
+    /// Temanın gövde ailesi (X261 S20): sayfa `--aile` ile uygulamanın geri kalanıyla aynı yazıyla çizilir.
+    var aile: SKYaziAilesi = .sistem
     /// Uygulamanın dili (`AppLocale.code`) ve köken etiketlerinin o dildeki karşılığı (X197).
     var dil: String = "en"
     var etiketler: [String: String] = [:]
@@ -89,6 +91,18 @@ private struct LisansSayfasi: UIViewRepresentable {
             return "s.setProperty('--\(ad)','\(css)');"
         }
         return "(function(){var s=document.documentElement.style;\(atamalar.joined())})();"
+    }
+
+    /// `--aile` ataması (X261 S20). WebView uygulamanın paketlediği Inter'i görmez → Inter adı önde, sistem sans geride;
+    /// SF Mono `ui-monospace` ile sistemden gelir. Sayfanın kendi geri dönüşü (`var(--aile, sistem sans)`) bugünkü hâl.
+    static func aileBetigi(_ aile: SKYaziAilesi) -> String {
+        let css: String
+        switch aile {
+        case .sfMono: css = "ui-monospace,Menlo,monospace"
+        case .inter:  css = "Inter,-apple-system,system-ui,sans-serif"
+        case .sistem: css = "-apple-system,system-ui,sans-serif"
+        }
+        return "document.documentElement.style.setProperty('--aile','\(css)');"
     }
 
     /// Köken etiketleri (X197, Onay 279). Üreteç etiketi kaynak baytıyla yazar (`uret.py › TUR`: `bundled`;
@@ -124,6 +138,8 @@ private struct LisansSayfasi: UIViewRepresentable {
         let ayar = WKWebViewConfiguration()
         ayar.userContentController.addUserScript(
             WKUserScript(source: Self.renkBetigi(renkler), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ayar.userContentController.addUserScript(
+            WKUserScript(source: Self.aileBetigi(aile), injectionTime: .atDocumentStart, forMainFrameOnly: true))
         ayar.userContentController.addUserScript(
             WKUserScript(source: Self.etiketBetigi(dil: dil, sozluk: etiketler), injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: ayar)
