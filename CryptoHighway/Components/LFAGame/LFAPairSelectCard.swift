@@ -279,12 +279,14 @@ struct LFAYapiskanIcerik<Icerik: View>: View {
     @ViewBuilder let icerik: () -> Icerik
     @Environment(\.skCubukIcerikte) private var cubukIcerikte
     @Environment(\.skSeciliDunya) private var dunya
+    @Environment(\.skEtkinCip) private var etkinCip
 
     var body: some View {
         LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
             if cubukIcerikte {
-                // Ray çipsiz: itilen ekranın çipi yok (`SKItilenUstCam` ile aynı).
-                SKCamCubuk(dunya: dunya, etkinCip: nil)
+                // Dünya kökünde rayın seçili çipi; itilen ekranda `nil` (çipsiz ray,
+                // `SKItilenUstCam` ile aynı) — `skEtkinCip`i kabuk yazar.
+                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)
             }
             Section {
                 icerik()

@@ -104,6 +104,7 @@ struct SKKabuk: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.skCubukIcerikte, cubukIcerikte)
+            .environment(\.skEtkinCip, etkinCip)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya))
             .modifier(SKUstCamYuvasi(dunya: dunya, etkinCip: etkinCip, icerikte: cubukIcerikte))
             // X258: kapsülün payı içeriğe BURADAN verilir (`SKAltPay` başlığı).
@@ -183,6 +184,8 @@ struct SKItilenKabuk: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.skCubukIcerikte, cubukIcerikte)
+            // Kökün seçili çipi yığına sızmasın: itilen ekranın rayı çipsiz.
+            .environment(\.skEtkinCip, nil)
             // EKRAN ZEMİNİ (X95): itilen ekranın arkası boştur; zeminsiz bir
             // CH ekranı (Day Ledger, Proving, Sefer…) pencerenin siyahını
             // gösteriyordu ve tema değişince tek o kalıyordu. Kendi zeminini
@@ -467,6 +470,7 @@ private struct SKSaatSeridi: View {
 
 private struct SKCubukIcerikteKey: EnvironmentKey { static let defaultValue = false }
 private struct SKItilenEkranKey: EnvironmentKey { static let defaultValue = false }
+private struct SKEtkinCipKey: EnvironmentKey { static let defaultValue: String? = nil }
 
 extension EnvironmentValues {
     /// Kök çubuğu içeriğinde çizer (`SKKabuk.cubukIcerikte`; Pro, #9).
@@ -478,6 +482,12 @@ extension EnvironmentValues {
     var skItilenEkran: Bool {
         get { self[SKItilenEkranKey.self] }
         set { self[SKItilenEkranKey.self] = newValue }
+    }
+    /// X265 · içerikte çizilen çubuğun SEÇİLİ ÇİPİ: dünya kökünde rayın seçili çipi
+    /// (`SKKabuk.etkinCip`), itilen ekranda `nil` (çekmeceden açılanın çipi yok).
+    var skEtkinCip: String? {
+        get { self[SKEtkinCipKey.self] }
+        set { self[SKEtkinCipKey.self] = newValue }
     }
 }
 

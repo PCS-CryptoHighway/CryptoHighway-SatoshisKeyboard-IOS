@@ -14,9 +14,15 @@ genelleşir — çubuk kaydırma kabının ilk çocuğu, kart sabitlenen bölüm
      `ScrollView` gövdesinde çizer (kabın üstünde çıplak `LFAModeStickyHeader` yok); LeaderBoard (liste kendi
      kabında kayar) çubuğu `if skCubukIcerikte { SKCamCubuk(…) }` ile sabit çizer.
   C4 GENELLEME — `LFAYapiskanIcerik`: `LazyVStack(…, pinnedViews: [.sectionHeaders])`, `if cubukIcerikte`
-     `SKCamCubuk(dunya: dunya, etkinCip: nil)` bölümden ÖNCE, bölüm başlığı `LFAModeStickyHeader(currentMode: mod)`.
+     `SKCamCubuk(dunya: dunya, etkinCip: etkinCip)` bölümden ÖNCE (çip ortamdan, `skEtkinCip`), bölüm başlığı
+     `LFAModeStickyHeader(currentMode: mod)`.
   C5 KALINTI YOK — `LFAYapiskanIcerik` dışında çıplak `LFAModeStickyHeader(currentMode:` yalnız LFA Play'de
      (`.core, chrome: .lintel` — kaydırmayan oyun sahnesi, çubuk kaymaz) ve LeaderBoard'da (`.rank`, çubuk sabit).
+  C6 KÖK ÇİPİ — aynı sayfalar dünya kökünde ÇİP olarak da açılır (Pro › STREAK, Train › TUTORIALS / LFA
+     EQUIPMENT / LFA LASER; `X258-kare/x265-sonra/*-orta`: çubuk inset kalınca kart çubuğun eski yerine yapışıyor,
+     içerik kartın üstünden akıyordu). `SKRayKoku.cubukIcerikte` çip → yol → `ekranlar[yol]?.skCubukIcerikte`
+     (tek tablo); `SKKokKabuk` kökün `cubukIcerikte`sine `|| SKRayKoku.cubukIcerikte(…)` ekler; `SKKabuk` seçili
+     çipi ortama yazar (`skEtkinCip`), `SKItilenKabuk` `nil` yazar (kökün çipi yığına sızmaz).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X265_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -39,8 +45,10 @@ SAYFALAR = {
     "information": UYG / "View" / "Main" / "Tutorials" / "TutorialHubView.swift",
 }
 LIDER = UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift"
+RAY = UYG / "SK" / "Ekranlar" / "SKRayKoku.swift"
+KOKK = UYG / "SK" / "Kabuk" / "SKKokKabuk.swift"
 OYUN = UYG / "View" / "Main" / "Game" / "LFAPlayView.swift"
-YASALAR = ("C1", "C2", "C3", "C4", "C5", "V1")
+YASALAR = ("C1", "C2", "C3", "C4", "C5", "C6", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -160,7 +168,9 @@ def main() -> int:
             t = g[1]
             if "LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders])" not in t:
                 yasa["C4"].append("kart sabitlenen bölüm başlığı değil (`pinnedViews: [.sectionHeaders]`)")
-            c = re.search(r"if\s+cubukIcerikte\s*\{\s*SKCamCubuk\(dunya:\s*dunya,\s*etkinCip:\s*nil\)\s*\}", t)
+            c = re.search(r"if\s+cubukIcerikte\s*\{\s*SKCamCubuk\(dunya:\s*dunya,\s*etkinCip:\s*etkinCip\)\s*\}", t)
+            if not re.search(r"@Environment\(\\\.skEtkinCip\)\s+private\s+var\s+etkinCip", t):
+                yasa["C4"].append("çubuğun seçili çipi ortamdan (`skEtkinCip`) okunmuyor")
             s_ = t.find("Section {")
             if not c:
                 yasa["C4"].append("içerikte modda çubuk çizilmiyor")
@@ -168,6 +178,30 @@ def main() -> int:
                 yasa["C4"].append("çubuk bölümden sonra (kartın altında kalır)")
             if not re.search(r"header:\s*\{\s*LFAModeStickyHeader\(currentMode:\s*mod\)\s*\}", t):
                 yasa["C4"].append("bölüm başlığı yapışkan kart değil")
+
+    # C6 — kök çipi
+    ray, kokk = oku(RAY, yasa), oku(KOKK, yasa)
+    if ray:
+        g = govde(ray, "static func cubukIcerikte(dunya: SKDunya, pilDegeri: String, cip: String?) -> Bool {")
+        if g is None:
+            yasa["V1"].append("`SKRayKoku.cubukIcerikte` bulunamadı")
+        else:
+            t = g[1]
+            if "let ekran = ekranlar[yol]" not in t or not re.search(r"return\s+ekran\.skCubukIcerikte", t):
+                yasa["C6"].append("`SKRayKoku.cubukIcerikte` çipi ekran tablosundan (`skCubukIcerikte`) okumuyor")
+            if re.search(r"return\s+true", t):
+                yasa["C6"].append("`SKRayKoku.cubukIcerikte` koşulsuz true dönüyor")
+    if kokk:
+        if not re.search(r"cubukIcerikte:\s*\(dunya == \.pro && durum\.rayCipi\[\.pro\] == nil\)\s*\|\|\s*"
+                         r"SKRayKoku\.cubukIcerikte\(dunya:\s*dunya,\s*pilDegeri:\s*pilDegeri,\s*cip:\s*durum\.rayCipi\[dunya\]\)", kokk):
+            yasa["C6"].append("`SKKokKabuk` kök çipinin yapışkan kartını saymıyor (`|| SKRayKoku.cubukIcerikte(…)`)")
+    if kabuk:
+        g = govde(kabuk, "struct SKKabuk: ViewModifier")
+        if g is None or ".environment(\\.skEtkinCip, etkinCip)" not in g[1]:
+            yasa["C6"].append("kök kabuk seçili çipi ortama yazmıyor (`skEtkinCip`)")
+        g = govde(kabuk, "struct SKItilenKabuk: ViewModifier")
+        if g is None or ".environment(\\.skEtkinCip, nil)" not in g[1]:
+            yasa["C6"].append("itilen kabuk kökün çipini sıfırlamıyor (`skEtkinCip` nil)")
 
     # C5 — kalıntı yok
     if UYG.is_dir():
@@ -194,7 +228,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · 5 ekran tabloda, çubuk içerikte / sabit, kart sabitlenen başlık, kalıntı yok")
+    print("✅ yeşil · 5 ekran tabloda, kök çipi de sayılır, çubuk içerikte / sabit, kart sabitlenen başlık, kalıntı yok")
     return 0
 
 

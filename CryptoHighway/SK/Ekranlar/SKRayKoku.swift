@@ -158,6 +158,19 @@ enum SKRayKoku {
         }
     }
 
+    /// X265 · seçili çip dünya içinde yapışkan LFA kartlı bir sayfa açıyorsa çubuk
+    /// İÇERİKTE çizilir (`MainFlowRouter.Screen.skCubukIcerikte`, itilen ekranla aynı
+    /// tablo). Ölçülen kök: Pro › STREAK, Train › TUTORIALS / LFA EQUIPMENT / LFA
+    /// LASER çipleri kökte açılır; çubuk inset kalınca kart çubuğun eski yerine
+    /// yapışıyor, içerik kartın ÜSTÜNDEN akıyordu (`X258-kare/x265-sonra/*-orta`).
+    static func cubukIcerikte(dunya: SKDunya, pilDegeri: String, cip: String?) -> Bool {
+        guard let cip,
+              let hedef = dunya.ray(pilDegeri).first(where: { $0.ad == cip })?.hedef,
+              case .yol(let yol) = hedef,
+              let ekran = ekranlar[yol] else { return false }
+        return ekran.skCubukIcerikte
+    }
+
     /// Tablo. `nil` = bu yol itilir (çekmece varışı).
     /// ⚠ Kaynaklar ayrık: bir yol hem M3/M4 kökü hem CH ekranı olamaz — DEBUG'da yakalanır.
     @MainActor

@@ -214,6 +214,28 @@ final class X258KareOlcum: XCTestCase {
         yaz("\(ad) dip: navUst \(Int(nav.minY)) · enAltOge \(Int(enAlt)) · pay \(Int(nav.minY - enAlt)) · kapsül altında etkileşimli \(alttaE.count) [\(ad3(alttaE))] · metin \(alttaM.count) [\(ad3(alttaM))]")
     }
 
+    /// X265 · kaydırılmış hâlde yapışkan LFA kartı: kart başlığının («LFA …») üst kenarı ve kartın ÜSTÜNDE
+    /// görünen içerik öğesi sayısı. Kart saat şeridinin altına yapışınca `kartUst` ≈ saat bandı ve üstünde 0
+    /// öğe; çubuk inset kalınca kart çubuğun eski yerine yapışır, içerik kartın üstünden akar (öğe > 0).
+    private func kartOlcumu(_ app: XCUIApplication, _ ad: String) {
+        let hepsi = agac(app)
+        let H = app.frame.height
+        let gorunur: (XCUIElementSnapshot) -> Bool = { e in
+            e.frame.height > 0.5 && e.frame.width > 0.5 && e.frame.minY >= 0 && e.frame.maxY <= H
+        }
+        let kartlar = hepsi.filter { $0.elementType == .staticText && $0.label.hasPrefix("LFA ") && gorunur($0) }
+        guard let kart = kartlar.min(by: { $0.frame.minY < $1.frame.minY }) else {
+            yaz("\(ad) kart: yok")
+            return
+        }
+        let ust = hepsi.filter {
+            gorunur($0) && $0.frame.maxY < kart.frame.minY - 4 && $0.frame.minY > 0
+                && (Self.etkilesimli.contains($0.elementType) || Self.metin.contains($0.elementType))
+        }
+        let ad3 = ust.prefix(4).map { "«\($0.label.prefix(24))» y\(Int($0.frame.minY))" }.joined(separator: ", ")
+        yaz("\(ad) kart: «\(kart.label.prefix(24))» kartUst \(Int(kart.frame.minY)) · kart üstünde öğe \(ust.count) [\(ad3)]")
+    }
+
     // MARK: Tur
 
     private func sayfa(_ app: XCUIApplication, _ s: Sayfa) {
@@ -239,6 +261,7 @@ final class X258KareOlcum: XCTestCase {
         for _ in 0..<2 { surukle(app, 0.5, 0.7, 0.5, 0.45) }
         Thread.sleep(forTimeInterval: 1.2)
         kaydet("\(s.ad)-orta")
+        kartOlcumu(app, s.ad)
         for _ in 0..<9 { surukle(app, 0.5, 0.8, 0.5, 0.2) }
         Thread.sleep(forTimeInterval: 2.5)
         kaydet("\(s.ad)-dip")

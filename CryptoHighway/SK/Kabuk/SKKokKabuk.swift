@@ -692,9 +692,12 @@ private struct SKDunyaSekmesi: View {
                 .skRotaHedefleri(router: router, dunya: dunya)
                 .enableFullSwipeBack()
                 // Pro'nun kendi kökü (`CryptoView`) çubuğu içeriğinde çizer (#9);
-                // dünya içinde açılan çipler ve öteki dünyalar inset'te.
+                // X265: yapışkan LFA kartlı sayfa açan çip de (`SKRayKoku.cubukIcerikte`).
+                // Öteki çipler ve dünyalar inset'te.
                 .skKabugu(dunya, etkinCip: durum.rayCipi[dunya] ?? dunya.ray(pilDegeri).first?.ad,
-                          cubukIcerikte: dunya == .pro && durum.rayCipi[.pro] == nil)
+                          cubukIcerikte: (dunya == .pro && durum.rayCipi[.pro] == nil)
+                              || SKRayKoku.cubukIcerikte(dunya: dunya, pilDegeri: pilDegeri,
+                                                         cip: durum.rayCipi[dunya]))
         }
         // Alt kapsül YIĞININ inset'i — kök ve itilen ekranlar aynı payı alır,
         // geçiş karesinde tek cam (M1-E · E-2; gezinme "push/pop tek kapsül").

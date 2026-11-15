@@ -22,6 +22,8 @@ STR = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 TUT = "CryptoHighway/View/Main/Tutorials/TutorialHubView.swift"
 LID = "CryptoHighway/View/Main/LeaderBoard/LeaderBoard.swift"
 OYN = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
+RAY = "CryptoHighway/SK/Ekranlar/SKRayKoku.swift"
+KOKK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 
 MUTANTLAR = [
     # C1
@@ -32,8 +34,8 @@ MUTANTLAR = [
     ("M3 tablo her ekranı sayar", KAB, "        default: return false\n        }\n    }\n}",
      "        default: return true\n        }\n    }\n}", "C1"),
     # C2
-    ("M4 kabuk ortama yazmaz", KAB, "            .environment(\\.skCubukIcerikte, cubukIcerikte)\n            // EKRAN ZEMİNİ (X95)",
-     "            // EKRAN ZEMİNİ (X95)", "C2"),
+    ("M4 kabuk ortama yazmaz", KAB, "            .environment(\\.skCubukIcerikte, cubukIcerikte)\n            // Kökün seçili çipi yığına sızmasın",
+     "            // Kökün seçili çipi yığına sızmasın", "C2"),
     ("M5 içerikte modda iki çubuk", KAB, "                if !cubukIcerikte { SKItilenUstCam(dunya: dunya, kayma: kayma) }",
      "                SKItilenUstCam(dunya: dunya, kayma: kayma)", "C2"),
     ("M6 saat şeridi bindirilmez", KAB, "            .overlay(alignment: .top) {\n                if cubukIcerikte { SKSaatSeridi() }\n            }\n", "", "C2"),
@@ -47,14 +49,24 @@ MUTANTLAR = [
     # C4
     ("M11 kart sabitlenmez", KRT, "LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders])", "LazyVStack(spacing: 0)", "C4"),
     ("M12 çubuk kartın altında", KRT,
-     "            if cubukIcerikte {\n                // Ray çipsiz: itilen ekranın çipi yok (`SKItilenUstCam` ile aynı).\n                SKCamCubuk(dunya: dunya, etkinCip: nil)\n            }\n            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }",
-     "            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }\n            if cubukIcerikte {\n                SKCamCubuk(dunya: dunya, etkinCip: nil)\n            }", "C4"),
-    ("M13 içerikte modda çubuk yok", KRT, "                SKCamCubuk(dunya: dunya, etkinCip: nil)\n", "", "C4"),
+     "            if cubukIcerikte {\n                // Dünya kökünde rayın seçili çipi; itilen ekranda `nil` (çipsiz ray,\n                // `SKItilenUstCam` ile aynı) — `skEtkinCip`i kabuk yazar.\n                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            }\n            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }",
+     "            Section {\n                icerik()\n            } header: {\n                LFAModeStickyHeader(currentMode: mod)\n            }\n            if cubukIcerikte {\n                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n            }", "C4"),
+    ("M13 içerikte modda çubuk yok", KRT, "                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n", "", "C4"),
+    ("M13b çubuk çipsiz (kökte seçili çip kaybolur)", KRT, "SKCamCubuk(dunya: dunya, etkinCip: etkinCip)",
+     "SKCamCubuk(dunya: dunya, etkinCip: nil)", "C4"),
+    # C6
+    ("M17 kök çipi saymaz", KOKK, "\n                              || SKRayKoku.cubukIcerikte(dunya: dunya, pilDegeri: pilDegeri,\n                                                         cip: durum.rayCipi[dunya]))",
+     ")", "C6"),
+    ("M18 çip tablosu koşulsuz true", RAY, "        return ekran.skCubukIcerikte\n", "        return true\n", "C6"),
+    ("M19 kök çipi ortama yazmaz", KAB, "            .environment(\\.skEtkinCip, etkinCip)\n", "", "C6"),
+    ("M20 itilen ekrana kökün çipi sızar", KAB, "            .environment(\\.skEtkinCip, nil)\n", "", "C6"),
     # C5
     ("M14 başka sayfada çıplak kart", OYN, "LFAModeStickyHeader(currentMode: .core, chrome: .lintel)",
      "LFAModeStickyHeader(currentMode: .core)", "C5"),
     # V1
     ("M15 genelleme yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
+    ("M16b çip işlevi yok", RAY, "static func cubukIcerikte(dunya: SKDunya, pilDegeri: String, cip: String?) -> Bool {",
+     "static func cubukIcerikteEski(dunya: SKDunya, pilDegeri: String, cip: String?) -> Bool {", "V1"),
     ("M16 tablo yok", KAB, "    var skCubukIcerikte: Bool {\n        switch self {", "    var skCubukIcerikteEski: Bool {\n        switch self {", "V1"),
 ]
 
