@@ -63,14 +63,11 @@ struct Market: View {
                         mainScrollView(proxy: proxy)
                     }
                     .frame(maxHeight: .infinity)
-                    // 🔴 COMPLIANCE ŞERİDİ KAYDIRMANIN DIŞINDA — dirilişin
-                    //    4. şartı (dosya başındaki mühür kaydı).
-                    //    `safeAreaInset` şeridi kaydırma alanının ALTINA sabitler
-                    //    ve içerik onun ALTINDA kalmaz; oyuncu listeyi nereye
-                    //    kaydırırsa kaydırsın metin EKRANDA KALIR.
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        TradingDisclaimerFooter()
-                    }
+                    // X310 · G25 — beyan artık SAYFANIN SONUNDA (aşağıda
+                    // `mainScrollView`). Eski `safeAreaInset` şeridi zeminsizdi:
+                    // kayan içerik (Pozisyonlar / Emirler / İşlemler sekmeleri ve
+                    // Short · Long · Tümünü Kapat) metnin ALTINDAN görünüp üst üste
+                    // biniyordu (TF 2017 tur 2 · 77 · en-10).
 
                     MarketBottomControls(
                         selectedSymbol: vm.selectedSymbol,
@@ -262,14 +259,22 @@ struct Market: View {
                 // kaydırmayan oyuncuya HİÇ görünmez. Görünmeyen bir disclaimer,
                 // olmayan bir disclaimer'dır."*
                 //
-                // Emsal de yazılıydı: `PnlAnalysisView` 2026-08-12'de aynı kusuru
-                // `.safeAreaInset(edge: .bottom)` ile kapattı. Şerit oraya taşındı
-                // — `ScrollViewReader`ın DIŞINA, kalıcı alt bant olarak.
+                // O gün şerit `.safeAreaInset(edge: .bottom)` ile kalıcı alt
+                // banda taşınmıştı; Reader kararı (2026-09-15) beyanı bütün
+                // işlem yüzeylerinde SAYFANIN SONUNA aldı ve zeminsiz bant
+                // içerikle üst üste biniyordu → X310 · G25: listenin altında.
 
                 Section(header: stickyHeader) {
                     listContent
                     Spacer()
                 }
+
+                // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15),
+                //    ProView · CryptoView · ActivityView · PnlAnalysisView ile
+                //    aynı rol ve aynı paylar (X310 · G25).
+                TradingDisclaimerFooter()
+                    .padding(.top, normalizeHeight(8))
+                    .padding(.bottom, normalizeHeight(16))
             }
         }
         .refreshable {

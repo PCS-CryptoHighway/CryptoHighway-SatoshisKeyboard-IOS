@@ -199,10 +199,12 @@ struct PriceLineChart: View {
                     isInspecting = false
                     isLiveFollowing = true
 
-                    marketVM.start(
-                        symbol: symbol,
-                        interval: interval
-                    )
+                    // X310 · G25 — mum çekmenin TEK sahibi `MarketChartSection`.
+                    // Burada da `marketVM.start` vardı: `start` mumları boşaltır →
+                    // bölüm çarka döner, bu grafik söküldü → cevap gelince grafik
+                    // yeniden doğar → `.task` yine `start` → sonsuz döngü (sunucu
+                    // günlüğü 23:08 · 23:18: saniyede ~20 `/market/chart`, sonra
+                    // 429; ekranda hiç bitmeyen çark).
 
                     domainEnd = latest
                     domainStart = initialStart

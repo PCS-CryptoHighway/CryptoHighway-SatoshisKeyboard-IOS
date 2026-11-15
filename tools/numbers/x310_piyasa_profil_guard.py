@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ (2026-11-15, TF 2017 tur 2) · mutasyon: x310_piyasa_profil_mutasyon.py
+
+Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 · G14; G13 kusur değil, kodsuz).
+
+  P1 TEK ÇEKİCİ (G25) — `PriceLineChart` (`CandleStickGraph.swift`) mum ÇEKMEZ: gövdesinde `marketVM.start(` yok.
+     Çekmenin tek sahibi `MarketChartSection` (`.task(id:)` → `startFetching()` → `marketVM.start(`). İkisi birden
+     çekince `start` mumları boşaltıyor → bölüm çarka dönüyor → grafik sökülüp yeniden doğuyor → yine `start`:
+     sunucu günlüğünde saniyede ~20 `/market/chart` + 429, ekranda bitmeyen çark.
+  P2 BEYAN SAYFA SONUNDA (G25) — `Market.swift`te `safeAreaInset` yok; `TradingDisclaimerFooter()` `mainScrollView`
+     içinde, `Section(header: stickyHeader)`ten SONRA (Reader 2026-09-15 kararı; öteki işlem yüzeyleriyle aynı rol).
+     Zeminsiz alt bant kayan sekmeler ve Kapat düğmeleriyle üst üste biniyordu.
+  V1 ÖLÇÜLEMEDİ — dosya ya da çapa yoksa (yeşil sayılmaz, çıkış 2).
+
+Kök: `SK_X310_KOK` (mutasyon kopyası) yoksa depo kökü.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X310_KOK") or Path(__file__).resolve().parents[2])
+APP = KOK / "CryptoHighway"
+GRAFIK = APP / "Components/CryptoMarket/CandleStickGraph.swift"
+BOLUM = APP / "Components/Market/MarketChartSection.swift"
+PIYASA = APP / "View/Main/Market/Market.swift"
+
+
+def yorumsuz(s: str) -> str:
+    """Satır yorumlarını atar (dizgi içindeki `//` için kaba ama yeterli: bu dosyalarda URL yok)."""
+    return "\n".join(re.sub(r"//.*$", "", l) for l in s.splitlines())
+
+
+def govde(t: str, imza: str) -> str | None:
+    """`imza`dan sonraki ilk `{` ile eşleşen `}` arası; yoksa None."""
+    i = t.find(imza)
+    if i < 0:
+        return None
+    j = t.find("{", i)
+    if j < 0:
+        return None
+    derin = 0
+    for k in range(j, len(t)):
+        if t[k] == "{":
+            derin += 1
+        elif t[k] == "}":
+            derin -= 1
+            if derin == 0:
+                return t[j:k + 1]
+    return None
+
+
+def oku(p: Path, yasa: dict) -> str:
+    if not p.is_file():
+        yasa["V1"].append(f"dosya yok: {p.relative_to(KOK)}")
+        return ""
+    return yorumsuz(p.read_text(encoding="utf-8"))
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"P1": [], "P2": [], "V1": []}
+
+    # P1 — tek çekici
+    g = oku(GRAFIK, yasa)
+    if g:
+        pl = govde(g, "struct PriceLineChart: View")
+        if pl is None:
+            yasa["V1"].append("`struct PriceLineChart: View` bulunamadı")
+        elif "marketVM.start(" in pl or "marketVM.stop(" in pl:
+            yasa["P1"].append("`PriceLineChart` mum çekiyor (`marketVM.start/stop`) — çekmenin tek sahibi `MarketChartSection`")
+    b = oku(BOLUM, yasa)
+    if b:
+        if ".task(id:" not in b or "startFetching()" not in b:
+            yasa["P1"].append("`MarketChartSection` `.task(id:)` ile `startFetching()` çağırmıyor — çekici kalmadı")
+        sf = govde(b, "private func startFetching()")
+        if sf is None:
+            yasa["V1"].append("`startFetching()` bulunamadı")
+        elif "marketVM.start(" not in sf:
+            yasa["P1"].append("`startFetching()` `marketVM.start(` çağırmıyor")
+
+    # P2 — beyan sayfa sonunda
+    m = oku(PIYASA, yasa)
+    if m:
+        if "safeAreaInset" in m:
+            yasa["P2"].append("`Market.swift` `safeAreaInset` taşıyor — zeminsiz alt bant içerikle üst üste biner")
+        ms = govde(m, "private func mainScrollView(")
+        if ms is None:
+            yasa["V1"].append("`mainScrollView(` bulunamadı")
+        else:
+            s = ms.find("Section(header: stickyHeader)")
+            f = ms.find("TradingDisclaimerFooter()")
+            if s < 0:
+                yasa["V1"].append("`Section(header: stickyHeader)` bulunamadı")
+            elif f < 0:
+                yasa["P2"].append("`TradingDisclaimerFooter()` `mainScrollView` içinde değil")
+            elif f < s:
+                yasa["P2"].append("beyan listeden ÖNCE — sayfanın sonunda olmalı")
+        if m.count("TradingDisclaimerFooter()") != 1:
+            yasa["P2"].append(f"`TradingDisclaimerFooter()` {m.count('TradingDisclaimerFooter()')} kez (tek beyan)")
+
+    print("X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ")
+    for k in yasa:
+        print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
+        for b_ in yasa[k]:
+            print(f"      · {b_}")
+    if any(yasa[k] for k in yasa if k != "V1"):
+        print("🔴 KIRMIZI")
+        return 1
+    if yasa["V1"]:
+        print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
+        return 2
+    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

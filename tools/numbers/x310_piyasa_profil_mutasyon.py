@@ -1,0 +1,101 @@
+"""X310 PİYASA · PROFİL · HESAP · MAĞAZA YERLEŞİMİ — mutasyon koşusu (2026-11-15) · tools/numbers/x310_piyasa_profil_guard.py
+
+`CryptoHighway` Swift dosyalarının GEÇİCİ kopyası bozulur; nöbet `SK_X310_KOK=<kopya>` ile koşar ve beklenen yasayla
+KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı — çıktıda o yasa 🔴/⚪ basılmalı. KONTROL'ler yeşil kalır. Depoya YAZILMAZ.
+Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x310_piyasa_profil_guard.py"
+GRA = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
+BOL = "CryptoHighway/Components/Market/MarketChartSection.swift"
+PIY = "CryptoHighway/View/Main/Market/Market.swift"
+
+MUTANTLAR = [
+    ("M1 grafik yine çeker", GRA, "                    isLiveFollowing = true\n",
+     "                    isLiveFollowing = true\n                    marketVM.start(symbol: symbol, interval: interval)\n", "P1"),
+    ("M2 bölüm çekmez", BOL, "        .task(id: \"\\(selectedSymbol)|\\(selectedTime)\") {\n            startFetching()\n        }\n", "", "P1"),
+    ("M3 startFetching boş", BOL, "        marketVM.start(\n            symbol: \"\\(selectedSymbol)USDT\",",
+     "        _ = (\n            \"\\(selectedSymbol)USDT\",", "P1"),
+    ("M4 alt bant geri", PIY, "                    .frame(maxHeight: .infinity)\n",
+     "                    .frame(maxHeight: .infinity)\n                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 1) }\n", "P2"),
+    ("M5 beyan listeden önce", PIY,
+     "                Section(header: stickyHeader) {\n                    listContent\n                    Spacer()\n                }\n",
+     "                TradingDisclaimerFooter()\n                Section(header: stickyHeader) {\n                    listContent\n                    Spacer()\n                }\n", "P2"),
+    ("M6 beyan yok", PIY, "                TradingDisclaimerFooter()\n                    .padding(.top, normalizeHeight(8))\n", "                EmptyView()\n                    .padding(.top, normalizeHeight(8))\n", "P2"),
+    ("M7 grafik tipi yok", GRA, "struct PriceLineChart: View {", "struct PriceLineChartEski: View {", "V1"),
+]
+
+KONTROLLER = [
+    ("K1 yorumda start", GRA, "                    isLiveFollowing = true\n",
+     "                    isLiveFollowing = true\n                    // marketVM.start(symbol: symbol, interval: interval)\n"),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_X310_KOK=str(kok))
+    r = subprocess.run([sys.executable, str(NOBET)], env=env, capture_output=True, text=True, timeout=300)
+    return r.returncode, r.stdout
+
+
+def kopya(hedef: Path) -> None:
+    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+        q = hedef / p.relative_to(KOK)
+        q.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, q)
+
+
+def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
+    p = kok / dosya
+    s = p.read_text(encoding="utf-8")
+    if s.count(eski) != 1:
+        return False
+    p.write_text(s.replace(eski, yeni), encoding="utf-8")
+    return True
+
+
+def main() -> int:
+    ok, toplam = 0, len(MUTANTLAR) + len(KONTROLLER) + 1
+    with tempfile.TemporaryDirectory(prefix="x310-mut-") as t:
+        temiz = Path(t) / "temiz"
+        kopya(temiz)
+        rc, _ = kos(temiz)
+        print(f"  {'✓' if rc == 0 else '✕'} K0 temiz kopya yeşil (rc={rc})", flush=True)
+        ok += rc == 0
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, out = kos(d)
+            istenen = 2 if beklenen == "V1" else 1
+            isaret = ("⚪ " if beklenen == "V1" else "🔴 ") + beklenen
+            tuttu = rc == istenen and isaret in out
+            print(f"  {'✓' if tuttu else '✕'} {ad} → {beklenen} (rc={rc}, beklenen {istenen})", flush=True)
+            ok += tuttu
+            shutil.rmtree(d, ignore_errors=True)
+        for ad, dosya, eski, yeni in KONTROLLER:
+            d = Path(t) / ad.split()[0]
+            shutil.copytree(temiz, d)
+            if not bozul(d, dosya, eski, yeni):
+                print(f"  ✕ {ad}: çapa bulunamadı", flush=True)
+                continue
+            rc, _ = kos(d)
+            print(f"  {'✓' if rc == 0 else '✕'} {ad} yeşil kalır (rc={rc})", flush=True)
+            ok += rc == 0
+            shutil.rmtree(d, ignore_errors=True)
+    print(f"X310 mutasyon: {ok}/{toplam}")
+    return 0 if ok == toplam else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
