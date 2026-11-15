@@ -65,6 +65,11 @@ MUTANTLAR = [
      "                        if tik != nil, let yasMs {\n                            SKYuzeyDurumu(metin: AppLocale.t(\"sk.terminal.sonGorulenKisa\"", "K2"),
     # K3 · soluk son değer
     ("M20 Terminal soluk renk vermez", F, SOLUK, "sonDegerSolukHex: nil)", "K3"),
+    # X267
+    ("M20b Train perp canlısız canlı renk", T, "        return sonIslem || (perp && canliMark == nil)\n", "        return sonIslem\n", "K3"),
+    ("M20c Train eski sessiz-yalnız çağrı", T, "sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n"
+     "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)\n"
+     "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)", SOLUK, "K3"),
     ("M21 Train sessiz bağı yok", T, ", sonIslem: $sonIslem)", ")", "K3"),
     ("M22 katman her tikte yazar", F, "            .onChange(of: durum == .sonIslem, initial: true) { _, v in\n",
      "            .onChange(of: tik?.price, initial: true) { _, _ in let v = durum == .sonIslem\n", "K3"),

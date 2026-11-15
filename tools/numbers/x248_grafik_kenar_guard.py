@@ -263,9 +263,16 @@ def main() -> int:
     # K3
     if not re.search(r"var sonDegerSolukHex: String\? = nil", g):
         yasa["K3"].append("TradingChart.sonDegerSolukHex yok")
+    if not re.search(r"sonDegerSolukHex: sonIslem && !cevrimdisi \? SKGrafikCanlilikKatmani\.solukRenk : nil", fg):
+        yasa["K3"].append("SKFiyatGrafigi soluk son değer rengini sessiz hâlden vermiyor")
+    # X267 (KARAR 97): Train'de sessiz hâl + perp kaynakta canlı mark yokken (P08 pozisyonsuz, önbellekli mark mumu) soluk.
+    if "sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,\n" \
+       "                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)\n" \
+       "                             ? SKGrafikCanlilikKatmani.solukRenk : nil)" not in tr:
+        yasa["K3"].append("SKTrainGrafigi soluk son değer rengini sessiz hâlden / perp canlı yokluğundan vermiyor (X267)")
+    if "        guard !cevrimdisi else { return false }\n        return sonIslem || (perp && canliMark == nil)\n" not in tr:
+        yasa["K3"].append("SKTrainGrafigi perp canlı mark yokken son değeri canlı renkte bırakıyor (X267)")
     for ad, s in (("SKFiyatGrafigi", fg), ("SKTrainGrafigi", tr)):
-        if not re.search(r"sonDegerSolukHex: sonIslem && !cevrimdisi \? SKGrafikCanlilikKatmani\.solukRenk : nil", s):
-            yasa["K3"].append(f"{ad} soluk son değer rengini sessiz hâlden vermiyor")
         if "sonIslem: $sonIslem" not in s:
             yasa["K3"].append(f"{ad} katmana sonIslem bağı vermiyor")
     if not re.search(r"\.onChange\(of: durum == \.sonIslem, initial: true\)", fg):

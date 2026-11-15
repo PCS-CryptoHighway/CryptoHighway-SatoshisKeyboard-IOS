@@ -233,7 +233,9 @@ struct SKTrainGrafigi: View {
                             ortalamaHex: cevrimdisi ? renk.yukselen : SKTemaHex.amber,
                             ortalamaBaslik: AppLocale.t("sk.train.etiket.ortalama", value: "AVG")) : nil,
                          olcekDegisti: bantlar.isEmpty && noktalar.isEmpty && isaretler.isEmpty ? nil : { Task { await bantlariOlc() } },
-                         sonDegerSolukHex: sonIslem && !cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : nil)
+                         sonDegerSolukHex: SKTrainGrafikSunum.sonDegerSoluk(sonIslem: sonIslem, cevrimdisi: cevrimdisi,
+                                                                            perp: kaynak.perp, canliMark: kaynak.canliMark)
+                             ? SKGrafikCanlilikKatmani.solukRenk : nil)
         } else {
             Color.clear
         }
@@ -585,6 +587,15 @@ enum SKTrainGrafikSunum {
         guard p.isFinite, p > 0, lo > 0, hi > 0, yLo.isFinite, yHi.isFinite else { return nil }
         guard hi != lo else { return p == lo ? yLo : nil }
         return yLo + (p - lo) / (hi - lo) * (yHi - yLo)
+    }
+
+    /// X267 (KARAR 97): son değer etiketi soluk mu. Sembol sessizse (LAST TRADE, X249) ya da perp kaynakta canlı mark
+    /// yoksa: P08 pozisyon yokken mumlar sunucunun önbellekli `/market/mark-klines` yanıtı (Redis TTL aralığın yarısı —
+    /// 1 sa'te 30 dk), oluşan mumun kapanışı yaşı bilinmeyen eski sayı; başlıktaki «SON» gibi soluk yazılır, canlı gibi
+    /// değil. Canlı mark gelince (pozisyon açık, 1 sn) etiket veri renginde. OFFLINE'da bütün seri zaten soluk.
+    static func sonDegerSoluk(sonIslem: Bool, cevrimdisi: Bool, perp: Bool, canliMark: Double?) -> Bool {
+        guard !cevrimdisi else { return false }
+        return sonIslem || (perp && canliMark == nil)
     }
 
     /// Mum renkleri: yükselen veri · düşen zarar; OFFLINE ikisi de soluk (KARAR 97).

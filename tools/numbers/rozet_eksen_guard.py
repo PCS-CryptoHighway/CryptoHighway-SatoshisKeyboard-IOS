@@ -184,6 +184,11 @@ def main() -> int:
             if bayrak not in govde:
                 hata.append(f"R3 EKSEN — TradingChart zaman ölçeğinde `{bayrak}` yok "
                             "(LWC uç etiketi ölçüp içeri almaz → kesik)")
+        # X267 (KARAR 97): eksen genişleyince görünür zaman aralığı korunur; yoksa son çubuk sağdan taşar ve son değer
+        # etiketi eski bir kapanışı canlı fiyat gibi yazar (Pro «Tümü/All» 75.776,38 ↔ 64.317,50).
+        if "lockVisibleTimeRangeOnResize: true" not in govde:
+            hata.append("R3 EKSEN — TradingChart zaman ölçeğinde `lockVisibleTimeRangeOnResize: true` yok "
+                        "(eksen genişleyince son çubuk taşar, etiket eski kapanışı yazar — X267)")
 
     if toplam < ASGARI_KAPSUL:
         print(f"🔴 VAKUM — kapsamda {toplam} kapsül yazısı (< {ASGARI_KAPSUL}); "

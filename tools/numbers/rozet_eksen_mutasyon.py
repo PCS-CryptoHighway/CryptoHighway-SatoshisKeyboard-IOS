@@ -54,6 +54,9 @@ MUTASYONLAR = [
     ("M6 R3 fixLeftEdge false", "R3 EKSEN", GRAFIK,
      "LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,",
      "LCTimeScaleOpts(fixLeftEdge: false, fixRightEdge: true,"),
+    ("M7 R3 zaman aralığı kilidi kalktı (X267)", "R3 EKSEN", GRAFIK,
+     "fixRightEdge: true, lockVisibleTimeRangeOnResize: true,",
+     "fixRightEdge: true,"),
 ]
 
 

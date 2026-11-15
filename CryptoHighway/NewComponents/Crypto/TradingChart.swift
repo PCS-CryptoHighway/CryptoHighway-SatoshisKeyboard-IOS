@@ -154,7 +154,11 @@ struct TradingChart: UIViewRepresentable {
         // && ilk_bar_yakını || fixRightEdge && son_bar_yakını`). İki bayrak o
         // ölçümü açar; ek olarak kaydırma ilk/son mumda durur (`fitContent`
         // zaten tüm veriyi gösterir). `rozet_eksen_guard` R3 bu iki bayrağı ölçer.
-        options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true,
+        // X267 (KARAR 97): `fitContent` sonrası fiyat ekseni genişleyince (Pro «Tümü/All» log ekseni «100.000,00») çizim alanı
+        // daralıyordu; `fixLeftEdge` sol kenarı tuttuğu için son çubuklar sağdan taşıyor, LWC son değer etiketini SON GÖRÜNÜR
+        // çubuğun eski kapanışıyla yazıyordu (75.776,38 ↔ canlı 64.317,50; TR + EN, 18/18 kare). Yeniden boyutta görünür ZAMAN
+        // aralığı korunur → son çubuk görünür kalır, etiket canlı fiyatı söyler.
+        options.timeScale = LCTimeScaleOpts(fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true,
                                             borderVisible: false, timeVisible: true)
         // sk-lwc-dikey (KUYRUK başı, TF 2013 öncesi, 10-30): fiyat ekseninin
         // üstünde DİKEY sürükleme ölçeği açar ve öyle bırakır (SK-lwc Train P01
