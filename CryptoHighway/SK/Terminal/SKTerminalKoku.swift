@@ -212,10 +212,10 @@ enum SKTerminalCizgiler {
     @MainActor static func onizleme(_ d: SKTerminalDurumu, pozisyonlar: [SKPozisyonDTO] = []) -> [SKFiyatCizgisi] {
         var c: [SKFiyatCizgisi] = []
         for p in pozisyonlar where p.rulesVersion == "SK_1" && p.marketId == d.sembol {
-            c.append(SKFiyatCizgisi(id: "poz.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")))
-            c.append(SKFiyatCizgisi(id: "poz.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ")))
-            if let tp = p.tp { c.append(SKFiyatCizgisi(id: "poz.tp", fiyat: tp, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP")) }
-            if let sl = p.sl { c.append(SKFiyatCizgisi(id: "poz.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL")) }
+            c.append(SKFiyatCizgisi(id: "poz.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"), olcegeGirer: false))
+            c.append(SKFiyatCizgisi(id: "poz.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ"), olcegeGirer: false))
+            if let tp = p.tp { c.append(SKFiyatCizgisi(id: "poz.tp", fiyat: tp, renkHex: SKTemaHex.veri, stil: .kesik, baslik: "TP", olcegeGirer: false)) }
+            if let sl = p.sl { c.append(SKFiyatCizgisi(id: "poz.sl", fiyat: sl, renkHex: SKTemaHex.zarar, stil: .noktali, baslik: "SL", olcegeGirer: false)) }
             let cekirdek = SKAcikPozisyon(
                 yon: SKYon(rawValue: p.side) ?? .long, marj: p.marginUsd, buyukluk: p.sizeUsd, miktar: p.qty,
                 girisFiyati: p.entryPrice, teminat: p.collateralUsd, acilisMs: 0,
@@ -223,7 +223,7 @@ enum SKTerminalCizgiler {
                 kaymaBps: p.feeSnapshot.slippageBps, tp: p.tp, sl: p.sl, trailPct: p.trailPct,
                 trailCapasi: p.trailAnchor ?? p.entryPrice)
             if let t = SKPerpsKotasyon.trailDurusFiyati(cekirdek) {
-                c.append(SKFiyatCizgisi(id: "poz.trail", fiyat: t, renkHex: SKTemaHex.soluk, stil: .noktali, baslik: "TRAIL"))
+                c.append(SKFiyatCizgisi(id: "poz.trail", fiyat: t, renkHex: SKTemaHex.soluk, stil: .noktali, baslik: "TRAIL", olcegeGirer: false))
             }
             return c   // klavye başına tek açık pozisyon; form önizlemesi açıkken çizilmez
         }

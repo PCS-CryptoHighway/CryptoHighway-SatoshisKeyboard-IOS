@@ -13,7 +13,8 @@ Gömülü LWC 4.0'ın otomatik ölçeği yalnız seri verisinden hesaplanır; fi
   K2 ÖZDEŞ — geçerli çizgi yoksa metin özdeş işlevdir ve sonuç tabanla birebir (null dahil).
   K3 BOŞ TABAN — taban `null` ya da `priceRange` yok → aynen döner (görünür veri yokken uydurma ölçek yok).
   K4 GEÇERSİZ FİYAT — 0, eksi, NaN, ±∞ çizgi aralığa girmez (log ölçek).
-  S1 ÇAĞRI — `fiyatCizgileriniUygula` farkı uyguladıktan sonra `olcegiKapsa(istenen.map(\\.fiyat))` der.
+  S1 ÇAĞRI — `fiyatCizgileriniUygula` farkı uyguladıktan sonra `olcegiKapsa(istenen.filter(\\.olcegeGirer).map(\\.fiyat))`
+     der (X269: açık pozisyon çizgileri ölçeğe girmez, prototip `PriceChart.tsx`; yasası `x269_pozisyon_olcek_guard`).
   S2 BUGÜNKÜ ÖLÇEK — çizgi hiç olmadıysa sağlayıcı KURULMAZ; aynı metin yeniden yazılmaz; ölçek değişince
      bant katmanı haber alır (`olcegiBildir()`); alan ve mum serisinin ikisi de kapsanır.
   S3 KÖPRÜSÜZ — sağlayıcı `.javaScript(` ile (`.closure` her ölçek hesabında `prompt` köprüsü kurar → main
@@ -212,8 +213,8 @@ def kaynak(yasa: dict[str, list[str]], t: str) -> None:
         yasa["S1"].append("fiyatCizgileriniUygula yok")
     else:
         g = bosluksuz(uygula)
-        if not g.endswith("olcegiKapsa(istenen.map(\\.fiyat))}"):
-            yasa["S1"].append("fiyatCizgileriniUygula farkın SONUNDA olcegiKapsa(istenen.map(\\.fiyat)) demiyor")
+        if not g.endswith("olcegiKapsa(istenen.filter(\\.olcegeGirer).map(\\.fiyat))}"):
+            yasa["S1"].append("fiyatCizgileriniUygula farkın SONUNDA olcegiKapsa(istenen.filter(\\.olcegeGirer).map(\\.fiyat)) demiyor")
     kapsa = govde(k, "func olcegiKapsa(")
     if not kapsa:
         yasa["S2"].append("olcegiKapsa yok")

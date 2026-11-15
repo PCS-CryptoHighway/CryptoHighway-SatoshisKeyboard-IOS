@@ -639,7 +639,9 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 590 + x251_sinyal_yok_guard + x258_alt_bosluk_guard = 592.
 # 2026-11-14 · iOS sk-x256-pro-perf (orkestra 9624ef27, X256 · TF 2017 öncesi; 11-15 kademe + tembel yığın yasaları eklendi, sayı aynı): 588 + x256_pro_perf_guard (Pro tik ışıltısı sabit gölge + opaklık `SKTikIsiltisi`, renkli flash gölgesi 0 · yuvarlanan rakam kendi katmanında `skKendiKatmani` 3·2·1 · Pro ağacı kademeli `kademe` 0→4, atlama `SKBosta` (gerçek uyku), `zeminHazir`/`altHazir`/`proGrafikHazir` · fiyat kartı + aksiyonlar `LazyVStack` dışında · `CoinIconView` arka planda çözer · ölçüm iskelesi `-sk_x256_sekme` repoda yok) = 589.
 # 2026-11-15 · orkestra b194c933 birleştirme: 592 + x256_pro_perf_guard = 593.
-NOBET_TABANI=593
+# 2026-11-15 · iOS sk-x269-grafik-olcek (orkestra b194c933, X269 · TF 2017 öncesi): 592 + x269_pozisyon_olcek_guard (açık pozisyon çizgileri — ENTRY · LIQ · TP · SL · TRAIL; Terminal · Arena Düello / Royale · LSA — otomatik ölçeğe girmez, prototip `PriceChart.tsx` / LWC ölçeği yalnız mumlar; 1,0× LIQ mumları düz çizgiye ezmez; aralık dışı çizgi gizli, aralık içindeki çizilir; Train ve form önizlemesi 544-b kapsamında; mutasyon 14/14) = 593.
+# 2026-11-15 · orkestra b194c933 birleştirme: 593 + x269_pozisyon_olcek_guard = 594.
+NOBET_TABANI=594
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -463,7 +463,8 @@ struct TradingChart: UIViewRepresentable {
             // X102: ölçek bir sonraki turda oturur; eksen gizlemesi o zaman ölçülür.
             // X208: yalnız çizgi değişince — canlı merkez her grafikte var, her güncellemede iki köprü turu olmasın.
             if degisti { DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() } }
-            olcegiKapsa(istenen.map(\.fiyat))
+            // X269: pozisyon çizgisi (`olcegeGirer == false`) ölçeği zorlamaz; çizgi yukarıda yine çizilir.
+            olcegiKapsa(istenen.filter(\.olcegeGirer).map(\.fiyat))
         }
 
         /// 544-b: LWC'nin otomatik ölçeği fiyat çizgilerini KAPSAMAZ (gömülü paket: `Pl` yalnız seri
@@ -1064,6 +1065,12 @@ struct SKFiyatCizgisi: Equatable {
     let baslik: String
     /// Sağ eksen fiyat etiketi. Dar aralıkta üst üste binen çizgiler etiketsiz çizilebilir (P17 bant alt kenarı); varsayılan açık.
     var eksenEtiketi = true
+    /// X269: çizgi otomatik ölçeğe (544-b kapsaması) girer mi. Açık POZİSYON çizgileri (ENTRY · LIQ · TP · SL ·
+    /// TRAIL — Terminal · Arena Düello / Royale · LSA) `false`: prototip `PriceChart.tsx` `createPriceLine`ı ölçeğe
+    /// katmaz (LWC ölçeği yalnız mumların düşük/yüksek'i); 1,0× LIQ ölçeği açıp mumları düz çizgiye ezmesin.
+    /// Aralık dışındaki çizgi prototipteki gibi GİZLİ kalır (LWC: y bölme dışı → çizgi kırpılır, etiket yalnız
+    /// kenara yarım taşıyorsa yaslanır). Train çizgileri ve emir formu önizlemesi 544-b'deki gibi kapsanır.
+    var olcegeGirer = true
 
     var secenekler: PriceLineOptions {
         PriceLineOptions(id: id, price: fiyat, color: ChartColor(rawValue: renkHex), lineWidth: .one,

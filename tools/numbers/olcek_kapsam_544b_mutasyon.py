@@ -38,7 +38,7 @@ MUTANTLAR = [
     ("M9 çizgisiz metin özdeş değil", CH, "        guard let aralik else { return ozdes }\n",
      '        guard let aralik else { return "function(b){var r=b();return r;}" }\n'),
     # ── S · kaynak ──
-    ("M10 çağrı yok (eski)", CH, "            olcegiKapsa(istenen.map(\\.fiyat))\n", ""),
+    ("M10 çağrı yok (eski)", CH, "            olcegiKapsa(istenen.filter(\\.olcegeGirer).map(\\.fiyat))\n", ""),
     ("M11 çizgisiz grafikte sağlayıcı kurulur", CH, "            if aralik == nil && olcekBetigi == nil { return }\n", ""),
     ("M12 aynı metin yeniden yazılır", CH, "            guard betik != olcekBetigi else { return }\n", ""),
     ("M13 bant katmanı haber almaz", CH, "            if let son = yaziliSonMum { sonMumuYenidenYaz(son) }\n            olcegiBildir()\n",

@@ -273,8 +273,8 @@ private struct SKArenaDuelloKarti: View {
     private func cizgiler(_ d: SKArenaDuelloDTO) -> [SKFiyatCizgisi] {
         guard let p = d.you.position else { return [] }
         return [
-            SKFiyatCizgisi(id: "arena.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY")),
-            SKFiyatCizgisi(id: "arena.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ")),
+            SKFiyatCizgisi(id: "arena.entry", fiyat: p.entryPrice, renkHex: SKTemaHex.amber, stil: .duz, baslik: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"), olcegeGirer: false),
+            SKFiyatCizgisi(id: "arena.liq", fiyat: p.liqPrice, renkHex: SKTemaHex.zarar, stil: .kesik, baslik: AppLocale.t("sk.m3.piyasa.grafik.liq", value: "LIQ"), olcegeGirer: false),
         ]
     }
 
