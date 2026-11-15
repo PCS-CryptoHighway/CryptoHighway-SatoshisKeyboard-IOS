@@ -162,6 +162,16 @@ private enum KB {
     static func ucret(_ p1x: Double?) -> String {
         AppLocale.t("sk.train.etiket.ucret", p1x.map(SKTrainPara.metin(ortalama:)) ?? "—")
     }
+    /// X261 S18: ücret tutarı DEĞER sütununda (pilot P01-T024 kare 4 `<dd class="dn">`), etikette değil — `SKUcretSatiri`.
+    static func ucretDegeri(_ p1x: Double?) -> String {
+        guard let p1x else { return "—" }
+        let m = SKTrainPara.metin(ortalama: p1x)
+        return SKSanalDolar.yon(SKTrainPara.dolar(ortalama: p1x)) == 0 ? m : "-" + m
+    }
+    static func ucretRengi(_ p1x: Double?) -> Color {
+        guard let p1x, SKSanalDolar.yon(SKTrainPara.dolar(ortalama: p1x)) != 0 else { return .rdlSoluk }
+        return .rdlZarar
+    }
 }
 
 /// Bölüm başlığı (pilot `kart-bas`, düz metin): satır rolü, karne kartının içinde.
@@ -190,7 +200,8 @@ private struct SKP01Karnesi: View {
                              deger: n > 0 ? KB.sayi(k.n("w")) + " / " + KB.sayi(n) : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
                              deger: n > 0 ? KB.pnl(k.n("brutP1x")) : "—", degerRengi: KB.renk(k.n("brutP1x")))
-            SKKotasyonSatiri(etiket: KB.ucret(n > 0 ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: KB.ucretDegeri(n > 0 ? k.n("ucretP1x") : nil),
+                             degerRengi: KB.ucretRengi(n > 0 ? k.n("ucretP1x") : nil))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.basaBasOrt", value: "BREAK-EVEN · AVG"),
                              deger: be.flatMap(Self.basaBas) ?? "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p01.basaBasAtr", value: "BREAK-EVEN · ATR"),
@@ -238,7 +249,8 @@ private struct SKP05Karnesi: View {
                              deger: n > 0 ? KB.atr(k.n("stop")) : "—")
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brutKisa", value: "GROSS"),
                              deger: n > 0 ? KB.pnl(k.n("brutP1x")) : "—", degerRengi: KB.renk(k.n("brutP1x")))
-            SKKotasyonSatiri(etiket: KB.ucret(n > 0 ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: KB.ucretDegeri(n > 0 ? k.n("ucretP1x") : nil),
+                             degerRengi: KB.ucretRengi(n > 0 ? k.n("ucretP1x") : nil))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.netKisa", value: "NET"),
                              deger: n > 0 ? KB.pnl(k.n("netP1x")) : "—", degerRengi: KB.renk(k.n("netP1x")))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.basaBasOrt", value: "BREAK-EVEN · AVG"),
@@ -342,7 +354,8 @@ private struct SKP03Karnesi: View {
             ForEach(Self.secimler) { c in
                 satir(c.ad(), s[c.id]?.nesneDegeri ?? [:])
             }
-            SKKotasyonSatiri(etiket: KB.ucret(islem ? k.n("ucretP1x") : nil), deger: "")
+            SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: KB.ucretDegeri(islem ? k.n("ucretP1x") : nil),
+                             degerRengi: KB.ucretRengi(islem ? k.n("ucretP1x") : nil))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.brutNet", value: "GROSS → NET"),
                              deger: islem ? KB.pnl(k.n("brutP1x")) + " → " + KB.pnl(k.n("netP1x")) : "—",
                              degerRengi: islem ? KB.renk(k.n("netP1x")) : .rdlSoluk)

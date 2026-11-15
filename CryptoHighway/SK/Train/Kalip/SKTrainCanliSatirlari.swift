@@ -41,7 +41,7 @@ struct SKTrainCanliSonucSatirlari: View {
             if let a = acik {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.brut", value: "GROSS RESULT"),
                                  deger: SKTrainPara.pnl(a.brutP1x), degerRengi: SKTrainPara.renk(a.brutP1x))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(a.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(a.ucretP1x), degerRengi: SKUcretSatiri.renk(a.ucretP1x))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.net", value: "NET RESULT"),
                                  deger: SKTrainPara.pnl(a.netP1x), degerRengi: SKTrainPara.renk(a.netP1x))
                 if let r = a.R {
@@ -111,7 +111,7 @@ struct SKTrainGirisGecikmesiSatirlari: View {
                                  degerRengi: s.chase ? .rdlAmber : .rdlMetin)
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p05.riskSimdi", value: "AT RISK NOW"),
                                  deger: SKTrainPara.metin(s.riskP1x))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(s.ucretP1x)), deger: "")
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(s.ucretP1x), degerRengi: SKUcretSatiri.renk(s.ucretP1x))
             } else {
                 SKTrainCanliYok()
             }

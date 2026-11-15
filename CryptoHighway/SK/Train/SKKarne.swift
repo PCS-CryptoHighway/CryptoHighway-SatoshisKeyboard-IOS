@@ -116,7 +116,7 @@ struct SKKarne: View {
                     }
                     // I-P09b (orkestra onayı): P09 rejimde dolum, ücret ve para yok (plan §0) — brüt/ücret/net satırı çizilmez.
                     if !rejim {
-                        SKTurSonucu(tur: tur, net: net)
+                        SKTurSonucu(tur: tur, net: net, ucretOrani: ders?.sabitler["FEE"]?.deger.sayi)
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
                     }
                 }
@@ -254,6 +254,8 @@ struct SKKarne: View {
 struct SKTurSonucu: View {
     let tur: SKTrainTurDTO
     let net: Int
+    /// Dersin `FEE` sabiti (0.001 → «%0,1»); pilot etiketi «ÜCRET · %0,1». Yoksa etiket «ÜCRET».
+    var ucretOrani: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -264,8 +266,7 @@ struct SKTurSonucu: View {
             }
             // I-P08b d1 (Z2): P08 tasfiyesinde ücretler kartın EXIT FEE · OPEN FEE satırlarında — toplam üçüncü kez yazılmaz.
             if tur.sonuc?["kapanis"]?.metinDegeri != "tasfiye" {
-                SKKarneSatiri(etiket: String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"), SKTrainPara.metin(tur.ucretP1x)),
-                              deger: nil, renk: .rdlSoluk)
+                SKKarneSatiri(etiket: SKUcretSatiri.etiket(oran: ucretOrani), deger: SKUcretSatiri.deger(tur.ucretP1x), renk: SKUcretSatiri.renk(tur.ucretP1x))
             }
             if let funding = tur.sonuc?["funding"]?.nesneDegeri, let fNet = funding.p1x("netP1x") {
                 SKKarneSatiri(etiket: SKFundingSatiri.etiket, deger: SKTrainPara.pnl(fNet), renk: SKTrainPara.renk(fNet))
@@ -274,6 +275,20 @@ struct SKTurSonucu: View {
                           deger: SKTrainPara.pnl(net), renk: SKTrainPara.renk(net), buyuk: true)
         }
     }
+}
+
+/// Brüt → ÜCRET → net sırasının ücret satırı (X261 S18, TF 2017 elle deneme kare 26). Önce tutar ETİKETİN içindeydi
+/// («ÜCRET · $2,50», değer sütunu boş) — aynı karnede öteki satırların değeri sağda. Rol emsali P08 karnesi
+/// (`SKP08KarneSunum.kapanis`) ve pilot `P01-T024` kare 4 (`<dt>FEE · 0.1%</dt><dd class="dn">`): etikette ORAN, tutar
+/// değer sütununda «−$2,50», zarar rengi (sıfırsa soluk). Oran bilinmiyorsa etiket «ÜCRET» (`sk.train.p12.ucret`;
+/// yeni söz yok). Karne · kalıp karnesi (P01/P05/P03) · canlı sonuç · P05 canlı satırı bu TEK yoldan.
+enum SKUcretSatiri {
+    static func etiket(oran: Double? = nil) -> String {
+        guard let oran else { return AppLocale.t("sk.train.p12.ucret", value: "FEE") }
+        return String(format: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@"), SKSayi.bps(oran * 10_000, dil: AppLocale.paraDili))
+    }
+    static func deger(_ p1x: Int) -> String { SKP08KarneSunum.eksi(p1x, AppLocale.paraDili) }
+    static func renk(_ p1x: Int) -> Color { SKP08KarneSunum.kayipRolu(p1x) == .zarar ? .rdlZarar : .rdlSoluk }
 }
 
 /// Etiket solda, değer sağda; tek satır sözleşmesi.
