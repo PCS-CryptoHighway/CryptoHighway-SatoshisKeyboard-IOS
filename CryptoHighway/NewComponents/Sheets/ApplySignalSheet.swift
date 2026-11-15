@@ -101,7 +101,7 @@ struct ApplySignalSheet: View {
                         Text(label)
                             .rdlYazi(.etiket)
                             .foregroundStyle(Color.rdlSoluk)
-                        Text(String(format: "%.2f", value))
+                        Text(verbatim: SKSayi.sayi(value, hane: 2, dil: AppLocale.paraDili))   // B43 · X289: Probabilities ile aynı endeks biçimi
                             .rdlYazi(.satirMetni).bold()
                             .foregroundStyle(
                                 value > 0 ? Color.rdlVurgu : value < 0 ? Color.brandRed : Color.rdlMetin

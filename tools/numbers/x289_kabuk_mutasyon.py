@@ -24,6 +24,8 @@ NAV = "CryptoHighway/SK/Kabuk/SKAltNavigator.swift"
 TKOK = "CryptoHighway/SK/Train/SKTrainKoku.swift"
 YOL = "CryptoHighway/SK/Train/SKYollar.swift"
 STRK = "CryptoHighway/SK/Ekranlar/SKStreakKoku.swift"
+PROB = "CryptoHighway/Components/Signal/Probabilities.swift"
+SHEET = "CryptoHighway/NewComponents/Sheets/ApplySignalSheet.swift"
 CAM = ("        Capsule()\n            .fill(.ultraThinMaterial)\n            .overlay(Capsule().fill(Color.rdlCam))\n"
        "            .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))\n")
 
@@ -87,7 +89,18 @@ MUTANTLAR = [
      "                        .fill(Color.rdlVurgu)\n                        .scaleEffect(x: y.yayindaki", "I"),
     ("M34 başka ekranda çizgi renkli iz (aynı rol)", STRK, "                    Capsule().fill(Color.rdlGirdi)\n",
      "                    Capsule().fill(Color.rdlCizgi)\n", "I"),
+    # E — MTPI / LTPI endeks biçimi (B43)
+    ("M36 endeks yine fiyat biçimi (eski hâl)", PROB, "return SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)",
+     "return formattedPrice(deger, dil: AppLocale.paraDili)", "E"),
+    ("M37 endeks 4 hane", PROB, "return SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)",
+     "return SKSayi.sayi(deger, hane: 4, dil: AppLocale.paraDili)", "E"),
+    ("M38 veri yokken 0 uydurulur", PROB, "guard let deger else { return veriYok }",
+     "let deger = deger ?? 0", "E"),
+    ("M39 sayfa yine yerelsiz %.2f (eski hâl)", SHEET, "Text(verbatim: SKSayi.sayi(value, hane: 2, dil: AppLocale.paraDili))",
+     'Text(String(format: "%.2f", value))', "E"),
     # V1
+    ("M40 endeks işlevi yok", PROB, "static func endeksMetni(_ deger: Double?) -> String {",
+     "static func endeksYazisi(_ deger: Double?) -> String {", "V1"),
     ("M35 yol çubuğu yok", YOL, "private struct SKYolCubugu: View {", "private struct SKYolSeridi: View {", "V1"),
     ("M29 cam görünümü yok", NAV, "private var cam: some View {", "private var camEski: some View {", "V1"),
     ("M21 çip tablosu yok", KAB, "var skItilenCipi: String? {", "var skItilenCipiEski: String? {", "V1"),

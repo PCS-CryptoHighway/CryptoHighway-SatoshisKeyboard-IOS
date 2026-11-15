@@ -27,7 +27,7 @@ struct Probabilities: View {
     }
     static func endeksMetni(_ deger: Double?) -> String {
         guard let deger else { return veriYok }
-        return formattedPrice(deger, dil: AppLocale.paraDili)
+        return SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)   // B43 · X289: endeks ±1,00, fiyat değil
     }
     var body: some View {
         HStack {

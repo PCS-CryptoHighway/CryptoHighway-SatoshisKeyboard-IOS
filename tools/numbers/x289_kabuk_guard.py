@@ -32,6 +32,11 @@ Kökler: `TF-2017-kanit/AYRISTIRMA-SAHIPSIZ-KABUK-TRAIN-2026-11-15.md` (B63 · B
      dolgusu `scaleEffect(x:` / genişlik × oran olan hiçbir iz `rdlCizgi` ile boyanmaz — İSTİSNA ders kalıplarının
      kendi çubukları (`DERS_KALIPLARI`): kaynakları M0 değil pilot (P12 `kayip-aynasi.html:26` `.ayna .cubuk` izi
      `--line` %60; P09 pencere çubuğu), dosyaları bu işin değil; X289 raporunda yazılı.
+  E  MTPI / LTPI ENDEKS BİÇİMİ (B43) — endeks fiyat değil: Server ölçeği [−1, +1] (`intel-panel.dogrula.ts`,
+     panel `step="0.01"`), RN `toFixed(2)`. `Probabilities.endeksMetni` veri varken
+     `SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)` (eski: `formattedPrice` → 5 / 8 hane), veri yokken «—»
+     (X251) aynen; `ApplySignalSheet` aynı çağrı (eski `String(format: "%.2f")` yerelsizdi, TR'de nokta). İki dosyada
+     yalnız sayı çağrısı; `Probabilities`ta `formattedPrice(` yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X289_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -52,8 +57,12 @@ RAYS = UYG / "SK" / "Kabuk" / "SKRaySatiri.swift"
 NAV = UYG / "SK" / "Kabuk" / "SKAltNavigator.swift"
 TKOK = UYG / "SK" / "Train" / "SKTrainKoku.swift"
 YOLLAR = UYG / "SK" / "Train" / "SKYollar.swift"
-YASALAR = ("Z", "C", "K", "I", "V1")
+YASALAR = ("Z", "C", "K", "I", "E", "V1")
 # Ders kalıbı çubukları: pilot kaynaklı (M0 `bar` rolü değil) — I taramasının dışında, gerekçe künyede.
+PROB = UYG / "Components" / "Signal" / "Probabilities.swift"
+SHEET = UYG / "NewComponents" / "Sheets" / "ApplySignalSheet.swift"
+SAYI = UYG / "SK" / "Cekirdek" / "SKSayi.swift"
+ENDEKS = "SKSayi.sayi({}, hane: 2, dil: AppLocale.paraDili)"
 DERS_KALIPLARI = {"SKP09Parcalari.swift", "SKP12Karnesi.swift"}
 
 # Tablonun beklenen satırları: ekran deseni → (çip adı, rayın o çipe giden yolu)
@@ -264,12 +273,35 @@ def iz(yasa: dict) -> None:
                     yasa["I"].append(f"{p.relative_to(KOK)}:{satir} ilerleme izi çizgi rengiyle (dolu okunur)")
 
 
+def endeks(yasa: dict) -> None:
+    pr, sh, sy = oku(PROB, yasa), oku(SHEET, yasa), oku(SAYI, yasa)
+    if sy and "public static func sayi(_ n: Double, hane: Int, dil: SKParaDili) -> String {" not in sy:
+        yasa["V1"].append("`SKSayi.sayi(_:hane:dil:)` sabit hane biçimleyicisi bulunamadı")
+    if pr:
+        g = govde(pr, "static func endeksMetni(_ deger: Double?) -> String {")
+        if g is None:
+            yasa["V1"].append("`Probabilities.endeksMetni` bulunamadı")
+        else:
+            if not re.search(r"guard let deger else \{ return veriYok \}", g[1]):
+                yasa["E"].append("veri yokken «—» (X251) dönmüyor")
+            if "return " + ENDEKS.format("deger") not in g[1]:
+                yasa["E"].append("MTPI / LTPI endeks biçimiyle (2 hane, yerel) yazılmıyor")
+        if "formattedPrice(" in pr:
+            yasa["E"].append("Probabilities endeksi fiyat biçimleyicisiyle yazıyor (5 / 8 hane)")
+    if sh:
+        if "Text(verbatim: " + ENDEKS.format("value") + ")" not in sh:
+            yasa["E"].append("ApplySignalSheet MTPI / LTPI aynı endeks biçimiyle yazılmıyor")
+        if re.search(r'String\(format:\s*"%\.2f",\s*value\)', sh):
+            yasa["E"].append("ApplySignalSheet yerelsiz `%.2f` (TR'de nokta)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     zil(yasa)
     cip(yasa)
     kapsul(yasa)
     iz(yasa)
+    endeks(yasa)
 
     print("X289 KABUK KÜÇÜK ONARIMLARI")
     for k in YASALAR:
@@ -282,7 +314,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini")
+    print("✅ yeşil · zil rozeti M0 glif kutusunda (çubuğun içinde) · çipten itilen ekran çipini taşır, çekmeceden itilen çipsiz · kapsül camı her sürümde SK camı · Train ilerleme izi girdi zemini · MTPI / LTPI 2 haneli endeks")
     return 0
 
 
