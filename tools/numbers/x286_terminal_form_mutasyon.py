@@ -16,6 +16,7 @@ KOK = Path(__file__).resolve().parents[2]
 SK = KOK / "CryptoHighway/SK"
 EMIR = SK / "Terminal/SKEmirPaneli.swift"
 DURUM = SK / "Terminal/SKTerminalDurumu.swift"
+YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
 MUTASYONLAR = [
@@ -31,6 +32,12 @@ MUTASYONLAR = [
      "        if kaynak == .acilis { yaz(nil, kaynak: .acilis) }", "        yaz(nil, kaynak: .acilis)"),
     ("R6 pazar değişince ret kalır", "R GİRDİ", DURUM,
      "        sonKotasyon = nil\n        bant.girdiDegisti()\n", "        sonKotasyon = nil\n"),
+    ("K1 başlık yine yalnız kotasyondan", "K BAŞLIK", EMIR,
+     "RDLCarpanliMetin(durum.kusanilanKaldirac(servis.acikPozisyonlar).map", "RDLCarpanliMetin(durum.kaldirac.map"),
+    ("K2 kaynak pozisyona düşmez", "K SIRA", DURUM,
+     "        kaldirac ?? Self.sk1Pozisyonu(acikPozisyonlar)?.leverage\n", "        kaldirac\n"),
+    ("K3 yuvanın kademesi ayrı kaynaktan", "K KADEME", YUVA,
+     "SKAjan.kademe(kaldirac: kaldirac)", "SKAjan.kademe(kaldirac: durum.kaldirac)"),
 ]
 
 

@@ -21,7 +21,7 @@ MUTASYONLAR = [
     ("M1 yardımcı x'i büyük bırakır", "K1", KASA, 'length: 1), with: "x")', 'length: 1), with: "X")'),
     ("M2 yardımcı rol kasasını kapatmaz", "K2", KASA, "RDLKasa.buyut(metin)).appBuyukHarf(nil)", "RDLKasa.buyut(metin)).appBuyukHarf(.uppercase)"),
     ("M3 emir paneli rozeti Text'e döner", "K3", U / "SK/Terminal/SKEmirPaneli.swift",
-     "            RDLCarpanliMetin(durum.kaldirac.map", "            Text(verbatim: durum.kaldirac.map"),
+     "            RDLCarpanliMetin(durum.kusanilanKaldirac(servis.acikPozisyonlar).map", "            Text(verbatim: durum.kusanilanKaldirac(servis.acikPozisyonlar).map"),
     ("M4 SKRozet bileşeni Text'e döner", "K3", U / "SK/Bilesen/SKRozet.swift",
      "            RDLCarpanliMetin(metin)\n", "            Text(metin)\n"),
     ("M5 kademe bandı üreticiyle Text'e döner", "K4", U / "SK/Ors/SKKademeMerdiveni.swift",

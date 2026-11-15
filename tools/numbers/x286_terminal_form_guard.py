@@ -9,6 +9,8 @@ Her yasa bir kusurun geri dönmesini yakalar.
       yalnız `kotasyonBandiniSil()`; döngünün hatası `.kotasyon`, açılışın reddi `.acilis` kaynaklı;
       formun her girdisi (teminat · TP · SL · TRAIL · taraf · pazar) açılış reddini siler. Davranış
       `SKTekSatirBant` swiftc probe'unda (açılış reddi kotasyon tazelemesinde KALIR).
+  K · Kaldıraç tek kaynak (B99-a): NEW POSITION başlığı ve EQUIPPED KEYBOARD yuvası (değer + sanatın
+      kademesi) `SKTerminalDurumu.kusanilanKaldirac` okur — kotasyon, yoksa açık SK_1 pozisyonu.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
@@ -27,6 +29,7 @@ KOK = Path(os.environ.get("SK_X286_KOK") or Path(__file__).resolve().parents[2])
 SK = KOK / "CryptoHighway/SK"
 EMIR = SK / "Terminal/SKEmirPaneli.swift"
 DURUM = SK / "Terminal/SKTerminalDurumu.swift"
+YUVA = SK / "Terminal/SKKlavyeYuvasi.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 
@@ -108,7 +111,7 @@ def probe(kirmizi: list[str]) -> bool | None:
 
 
 def main() -> int:
-    for p in (EMIR, DURUM):
+    for p in (EMIR, DURUM, YUVA):
         if not p.is_file():
             print(f"🔴 VAKUM: {p} yok")
             return 2
@@ -151,6 +154,20 @@ def main() -> int:
                      yorumsuz(p.read_text(encoding="utf-8"))):
             k.append(f"R TEK YAZAR: {p.name} emir formunun bandını yazıyor (kaynak kuralı yalnız formda ölçülü)")
 
+    # K · kaldıraç tek kaynak (B99-a)
+    yuva = yorumsuz(YUVA.read_text(encoding="utf-8"))
+    tek = "durum.kusanilanKaldirac(servis.acikPozisyonlar)"
+    if tek not in govde(emir, "private var baslik"):
+        k.append("K BAŞLIK: NEW POSITION kaldıracı yuvayla aynı kaynaktan değil (açık pozisyonda başlık «—», yuva «1,0x»)")
+    if re.search(r"durum\.kaldirac\b", emir) or re.search(r"durum\.kaldirac\b", yuva):
+        k.append("K İKİ KAYNAK: başlık ya da yuva `durum.kaldirac`ı doğrudan okuyor")
+    if not re.search(r"private\s+var\s+kaldirac\s*:\s*Double\?\s*\{\s*" + re.escape(tek) + r"\s*\}", yuva):
+        k.append("K YUVA: yuvanın kaldıracı `kusanilanKaldirac` değil")
+    if "SKAjan.kademe(kaldirac: kaldirac)" not in yuva:
+        k.append("K KADEME: yuvanın sanat kademesi değerle aynı kaldıraçtan değil")
+    if not re.search(r"func\s+kusanilanKaldirac\([^)]*\)\s*->\s*Double\?\s*\{\s*kaldirac\s*\?\?\s*Self\.sk1Pozisyonu\(acikPozisyonlar\)\?\.leverage\s*\}", durum):
+        k.append("K SIRA: `kusanilanKaldirac` önce kotasyon, sonra açık SK_1 pozisyonu okumuyor")
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -161,7 +178,8 @@ def main() -> int:
         return 1
     vektor = PROBE.count('bak("')
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
-          f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör)")
+          f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
+          f"başlık = yuva kaldıracı (tek kaynak)")
     return 0
 
 

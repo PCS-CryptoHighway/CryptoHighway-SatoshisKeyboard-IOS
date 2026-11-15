@@ -60,7 +60,7 @@ SABIT_X = re.compile(r'(?:\)|(?<![A-Za-z\d%])\d+)X"')
 # K3 · 2026-10-08 taraması (kayıt: DURUM I-K6-7). (dosya, satırda geçen çapa,
 # ardından 4 satır içinde aranan bağlam ya da None)
 KAYIT = [
-    ("SK/Terminal/SKEmirPaneli.swift", "RDLCarpanliMetin(durum.kaldirac.map", None),
+    ("SK/Terminal/SKEmirPaneli.swift", "RDLCarpanliMetin(durum.kusanilanKaldirac(servis.acikPozisyonlar).map", None),
     ("SK/Uyanis/SKUyanisStrikeSahnesi.swift", 'RDLCarpanliMetin(SKUyanisMetin.t("uyanis.strike.deneme") + " " + SKStrikeBicim.kaldirac(', None),
     ("SK/Uyanis/SKUyanisStrikeSahnesi.swift", 'RDLCarpanliMetin(SKUyanisMetin.t("uyanis.strike.deneme"))', None),
     ("SK/Uyanis/SKUyanisStrikeSahnesi.swift", "RDLCarpanliMetin(akis.kombo >= 3", None),

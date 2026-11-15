@@ -69,7 +69,7 @@ struct SKEmirPaneli: View {
         HStack(spacing: normalize(6)) {
             SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.yeniPozisyon", mod.tusAdi.buyukHarf(.kod), durum.sembol))
             Spacer(minLength: 0)
-            RDLCarpanliMetin(durum.kaldirac.map { SKKlavyeMerdiveni.kaldiracYazisi($0, dil: AppLocale.paraDili) } ?? "—")   // `1,0x`: kasa x'i büyütmez
+            RDLCarpanliMetin(durum.kusanilanKaldirac(servis.acikPozisyonlar).map { SKKlavyeMerdiveni.kaldiracYazisi($0, dil: AppLocale.paraDili) } ?? "—")   // `1,0x`: kasa x'i büyütmez · X286 B99-a: yuvayla tek kaynak
                 .rdlYazi(.rozet)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)

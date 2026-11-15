@@ -86,6 +86,19 @@ final class SKTerminalDurumu {
 
     func kotasyonDustu() { sonKotasyon = nil }
 
+    /// X286 · B99-a: kuşanılı klavyenin kaldıracı — NEW POSITION başlığı ve EQUIPPED KEYBOARD yuvası
+    /// AYNI rol, TEK kaynak: önce sunucu kotasyonunun kaldıracı, yoksa açık SK_1 pozisyonunun
+    /// (`PositionDTO.leverage`, sunucunun). İkisi de yoksa `nil` → «—» (uydurma yok, B99 BİLEREK).
+    /// Önce başlık yalnız kotasyonu okuyordu: açık pozisyonla açılan uygulamada başlık «—», yuva «1,0x».
+    func kusanilanKaldirac(_ acikPozisyonlar: [SKPozisyonDTO]) -> Double? {
+        kaldirac ?? Self.sk1Pozisyonu(acikPozisyonlar)?.leverage
+    }
+
+    /// Bu kural setinin (SK_1) açık pozisyonu; CH_13 satırı klavyeyi anlatmaz.
+    nonisolated static func sk1Pozisyonu(_ acikPozisyonlar: [SKPozisyonDTO]) -> SKPozisyonDTO? {
+        acikPozisyonlar.first { $0.rulesVersion == "SK_1" }
+    }
+
     /// Terminal-pazar (KUYRUK, 544-b karesi: ETH formunda BTC'nin 77932 TP/SL'si). Pilot
     /// `terminalStore.setMarket` gibi: pazara bağlı alanlar boşalır — TP · SL mutlak fiyattır,
     /// TRAIL pilotla birlikte gider; eski pazarın kotasyonu (giriş · likidasyon fiyatı) yeni

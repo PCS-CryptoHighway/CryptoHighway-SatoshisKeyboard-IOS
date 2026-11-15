@@ -42,15 +42,16 @@ struct SKKlavyeYuvasi: View {
     /// `KeyboardDock.tsx` `displayName(equipped)`; RN `SkKlavyeYuvasi` aynı sıra.
     private var ozet: SKKlavyeOzetiDTO? { durum.klavye ?? pozisyon?.keyboard }
     private var kademe: SKKademe {
-        ozet?.kademe ?? SKAjan.kademe(kaldirac: durum.kaldirac ?? servis.acikPozisyonlar.first?.leverage) ?? .standard
+        ozet?.kademe ?? SKAjan.kademe(kaldirac: kaldirac) ?? .standard
     }
     /// Ad YALNIZ özetten (Paragon +30 "+30" okunur). Özet yoksa — kotasyon
     /// teminat yazılınca gelir, terminali kapalı sunucu hiç vermez — "—":
     /// kaldıraç hücresiyle aynı dürüst boşluk; bant adı + "+0" uydurmadır.
     private var ad: String { ozet?.name ?? "—" }
     private var sanatKademesi: SKKlavyeKademesi { SKKlavyeKademesi(rawValue: kademe.rawValue) ?? .standard }
-    private var pozisyon: SKPozisyonDTO? { servis.acikPozisyonlar.first { $0.rulesVersion == "SK_1" } }
-    private var kaldirac: Double? { durum.kaldirac ?? pozisyon?.leverage }
+    private var pozisyon: SKPozisyonDTO? { SKTerminalDurumu.sk1Pozisyonu(servis.acikPozisyonlar) }
+    /// X286 · B99-a: NEW POSITION başlığıyla TEK kaynak (`SKTerminalDurumu.kusanilanKaldirac`).
+    private var kaldirac: Double? { durum.kusanilanKaldirac(servis.acikPozisyonlar) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
