@@ -633,8 +633,13 @@ struct TradingChart: UIViewRepresentable {
 
         func eksenGizlemeyiOlc() {
             let canli = etiketMerkezi
-            let merkezler = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec.fiyat) + (canli.map { [$0] } ?? [])
-            guard let seri = anaSeri, let c = merkezler.min() else { yazilanCanli = nil; eksenGizleYaz(.bos); return }
+            let etiketli = cizgiler.values.filter { $0.spec.eksenEtiketi }.map(\.spec)
+            let merkezler = etiketli.map(\.fiyat) + (canli.map { [$0] } ?? [])
+            // X269: oran ölçeğe giren merkezde ölçülür — ölçek dışı pozisyon çizgisi (1,0× LIQ $189, giriş $64k)
+            // en düşük merkez olunca 20 pt ≈ fiyatın %15'i çıkıyor, görünür bütün eksen sayıları gizleniyordu.
+            let c0 = SKOlcekKapsami.olcumMerkezi(olcekte: [canli].compactMap { $0 } + etiketli.filter(\.olcegeGirer).map(\.fiyat),
+                                                 olcekDisi: etiketli.filter { !$0.olcegeGirer }.map(\.fiyat))
+            guard let seri = anaSeri, let c = c0 else { yazilanCanli = nil; eksenGizleYaz(.bos); return }
             yazilanCanli = canli
             #if DEBUG
             SKEksenKopruOlcumu.olcum += 1
@@ -1092,6 +1097,14 @@ enum SKOlcekKapsami {
         let gecerli = fiyatlar.filter { $0.isFinite && $0 > 0 }
         guard let alt = gecerli.min(), let ust = gecerli.max() else { return nil }
         return (alt, ust)
+    }
+
+    /// X269: eksen gizleme oranının ölçüldüğü fiyat (`eksenGizlemeyiOlc`). Ölçeğe giren merkezlerin (canlı fiyat +
+    /// `olcegeGirer` çizgiler) en küçüğü; yalnız ölçek dışı çizgi varsa onların en küçüğü; geçerli fiyat yoksa `nil`.
+    /// Ölçek dışı çizgi ekran dışında olabilir (1,0× LIQ): oranı onda ölçmek görünür sayıları toptan gizler.
+    static func olcumMerkezi(olcekte: [Double], olcekDisi: [Double]) -> Double? {
+        let gecerli: ([Double]) -> [Double] = { $0.filter { $0.isFinite && $0 > 0 } }
+        return gecerli(olcekte).min() ?? gecerli(olcekDisi).min()
     }
 
     /// Tabanı değiştirmeyen işlev (çizgiler kalkınca).

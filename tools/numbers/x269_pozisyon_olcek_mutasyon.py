@@ -48,6 +48,11 @@ def main():
         "M12 P4 pozisyon çizgisi kayboldu": s(LSA, 'id: "lsa.entry"', 'id: "lsa.giris"'),
         "M13 P5 Train çizgisi ölçekten çıktı": s(P02, "stil: .kesik, baslik: AppLocale.t($0.2))", "stil: .kesik, baslik: AppLocale.t($0.2), olcegeGirer: false)"),
         "M14 P5 form TP ölçekten çıktı": s(TERM, 'stil: .kesik, baslik: "TP"))\n', 'stil: .kesik, baslik: "TP", olcegeGirer: false))\n'),
+        "M15 P6 oran en düşük merkezde (eski)": c("guard let seri = anaSeri, let c = c0 else", "guard let seri = anaSeri, let c = merkezler.min() else"),
+        "M16 P6 ölçek dışı merkez karışır": c("return gecerli(olcekte).min() ?? gecerli(olcekDisi).min()", "return (gecerli(olcekte) + gecerli(olcekDisi)).min()"),
+        "M17 P6 sonsuz fiyat merkez olur": c("{ $0.filter { $0.isFinite && $0 > 0 } }", "{ $0.filter { $0 > 0 } }"),
+        "M18 P6 ölçek dışı yedek düştü": c("return gecerli(olcekte).min() ?? gecerli(olcekDisi).min()", "return gecerli(olcekte).min()"),
+        "M19 P6 çağrı ölçek dışını ölçekte sayar": c("olcekte: [canli].compactMap { $0 } + etiketli.filter(\\.olcegeGirer).map(\\.fiyat)", "olcekte: [canli].compactMap { $0 } + etiketli.map(\\.fiyat)"),
     }
     yakalanan = 0
     for ad, (m_ch, m_sk) in mutantlar.items():
@@ -55,6 +60,8 @@ def main():
             print(f"  ⚪ {ad}: KURULAMADI")
             continue
         bulgu, _, _ = g.denetle(m_ch, m_sk)
+        if m_ch != ch:
+            bulgu += g.saf_kos(m_ch)[0]
         if bulgu:
             yakalanan += 1
             print(f"  ✅ {ad}")

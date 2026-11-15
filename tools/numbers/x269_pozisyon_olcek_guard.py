@@ -18,11 +18,18 @@ taşıyorsa yaslanır (`_fixLabelOverlap`), tamamen dışarıdaysa görünmez. B
      `SKFiyatCizgisi(…)` çağrısı `olcegeGirer: false` der; beklenen 11 kimliğin hepsi bulunur.
   P5 BAŞKASI KAPSANIR — Train çizgileri ve emir formu önizlemesi (`form.tp` / `form.sl`) `olcegeGirer:
      false` DEMEZ (544-b: P02 TP 1,5 ATR, P03 RANGE LOW, form TP/SL ekran dışı kalmasın).
+  P6 EKSEN SAYILARI — `eksenGizlemeyiOlc` gizleme oranını `SKOlcekKapsami.olcumMerkezi`nde ölçer: ölçeğe
+     giren merkezlerin (canlı + `olcegeGirer`) en küçüğü; ölçek dışı çizgi yalnız başka merkez yoksa. Önce
+     en düşük merkez ($189 LIQ) seçiliyordu → 20 pt ≈ fiyatın %15'i → görünür bütün eksen sayıları gizli.
+     Saf blok (OLCEK-KAPSAM-SAF) `swiftc` ile derlenir, 6 vaka koşulur.
   V  VAKUM — `SKFiyatCizgisi(` çağrısı ≥ 30 (taranan kök `CryptoHighway/SK`).
 """
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH = os.path.join(KOK, "CryptoHighway/NewComponents/Crypto/TradingChart.swift")
@@ -75,6 +82,52 @@ def cagrilar(t):
     return sonuc
 
 
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+# (olcekte, olcekDisi, beklenen) — Swift kaynak metni; nil = geçerli merkez yok.
+VAKALAR = [
+    ("[64800]", "[189, 64790]", "64800.0"),            # 1,0× LONG: LIQ ölçek dışı, oran canlıda
+    ("[64800, 65100]", "[]", "64800.0"),               # Train / form çizgileri: en küçük (544-b, X102 gibi)
+    ("[]", "[189, 64790]", "189.0"),                   # canlı yok, yalnız pozisyon çizgisi: eski davranış
+    ("[.nan, 0, -1]", "[]", "nil"),                    # geçersiz fiyat merkez olmaz
+    ("[.infinity]", "[5]", "5.0"),
+    ("[]", "[]", "nil"),
+]
+
+
+def saf_kos(ch):
+    """OLCEK-KAPSAM-SAF bloğunu swiftc ile derleyip `olcumMerkezi` vakalarını koşar → (bulgular, ölçülebildi)."""
+    b, e = ch.find("// OLCEK-KAPSAM-SAF:BAS"), ch.find("// OLCEK-KAPSAM-SAF:SON")
+    if b < 0 or e < 0:
+        return ["P6 · OLCEK-KAPSAM-SAF bloğu yok"], True
+    swiftc = shutil.which("swiftc")
+    if not swiftc:
+        p = subprocess.run(["xcrun", "-f", "swiftc"], capture_output=True, text=True, timeout=60,
+                           env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
+        swiftc = p.stdout.strip() if p.returncode == 0 else None
+    if not swiftc:
+        return ["P6 · swiftc bulunamadı — ölçülemedi"], False
+    ana = "\n".join(f'print(SKOlcekKapsami.olcumMerkezi(olcekte: {a}, olcekDisi: {d}).map {{ "\\($0)" }} ?? "nil")'
+                     for a, d, _ in VAKALAR)
+    with tempfile.TemporaryDirectory() as t:
+        kaynak, cikti = os.path.join(t, "main.swift"), os.path.join(t, "probe")
+        with open(kaynak, "w", encoding="utf-8") as f:
+            f.write(ch[b:e] + "\n" + ana + "\n")
+        try:
+            d = subprocess.run([swiftc, kaynak, "-o", cikti], capture_output=True, text=True, timeout=240,
+                               env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
+            if d.returncode != 0:
+                return ["P6 · saf blok derlenmedi: " + (d.stderr.strip().splitlines() or ["?"])[0][:160]], True
+            r = subprocess.run([cikti], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            return ["P6 · swiftc / probe süre aştı — ölçülemedi"], False
+    satir = r.stdout.split()
+    k = []
+    for (a, d, bek), gor in zip(VAKALAR, satir + ["?"] * len(VAKALAR)):
+        if gor != bek:
+            k.append(f"P6 · olcumMerkezi(olcekte: {a}, olcekDisi: {d}) = {gor} (beklenen {bek})")
+    return k, True
+
+
 def denetle(ch, sk):
     k = []
     yapi = govde(ch, "struct SKFiyatCizgisi")
@@ -103,6 +156,11 @@ def denetle(ch, sk):
                     k.append(f"P4 · {yol} {kimlik} pozisyon çizgisi ölçeğe giriyor (olcegeGirer: false yok)")
             elif hayir:
                 k.append(f"P5 · {yol} {kimlik} ölçekten çıkarılmış — yalnız pozisyon çizgileri çıkar (544-b)")
+    olc = govde(ch, "func eksenGizlemeyiOlc(") or ""
+    if "SKOlcekKapsami.olcumMerkezi(olcekte: [canli].compactMap { $0 } + etiketli.filter(\\.olcegeGirer).map(\\.fiyat)" not in olc \
+            or "olcekDisi: etiketli.filter { !$0.olcegeGirer }.map(\\.fiyat))" not in olc \
+            or "let c = c0 else" not in olc or "merkezler.min()" in olc:
+        k.append("P6 · eksenGizlemeyiOlc oranı ölçeğe giren merkezde ölçmüyor — ekran dışı LIQ eksen sayılarını gizler")
     eksik = BEKLENEN - bulunan
     if eksik:
         k.append(f"P4 · pozisyon çizgisi bulunamadı: {', '.join(sorted(eksik))}")
@@ -110,7 +168,10 @@ def denetle(ch, sk):
 
 
 def main():
-    k, toplam, poz = denetle(oku(CH), kaynaklar())
+    ch = oku(CH)
+    k, toplam, poz = denetle(ch, kaynaklar())
+    saf, olculdu = saf_kos(ch)
+    k += saf
     if toplam < 30:
         k.append(f"V · SKFiyatCizgisi çağrısı {toplam} < 30 (dedektör kör)")
     if k:
@@ -118,7 +179,7 @@ def main():
             print("  · " + x)
         print(f"🔴 X269 POZİSYON ÇİZGİSİ ÖLÇEĞİ — {len(k)} bulgu")
         return 1
-    print(f"✅ X269 POZİSYON ÇİZGİSİ ÖLÇEĞİ — {poz} pozisyon çizgisi ölçek dışı · {toplam - poz} öteki çizgi 544-b kapsamında · hepsi çizilir")
+    print(f"✅ X269 POZİSYON ÇİZGİSİ ÖLÇEĞİ — {poz} pozisyon çizgisi ölçek dışı · {toplam - poz} öteki çizgi 544-b kapsamında · hepsi çizilir · eksen oranı ölçekte (swiftc {len(VAKALAR)} vaka)")
     return 0
 
 
