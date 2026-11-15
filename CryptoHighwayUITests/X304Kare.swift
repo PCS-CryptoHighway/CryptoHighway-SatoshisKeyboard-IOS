@@ -107,8 +107,11 @@ final class X304Kare: XCTestCase {
             let cip = app.buttons.matching(NSPredicate(format: "label == %@", ad)).firstMatch
             guard cip.exists else { iz("kenar «\(ad)» ölçülemedi (yok)"); continue }
             let f = cip.frame
-            iz("kenar «\(ad)» çerçeve \(f) · dokunuş x\(f.minX - 4) y\(f.midY)")
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX - 4, dy: f.midY)).tap()
+            // Aynı mutlak nokta her iki build'de: yazının 4 pt solu. Onarımsız çerçeve = yazı (≈ 12 pt yüksek); onarımlı
+            // çerçeve çizilen çip (6 pt yatay kenar boşluğu dahil, 16 pt yüksek) → yazının solu = minX + 6.
+            let yaziSol = f.minX + (f.height > 14 ? 6 : 0)
+            iz("kenar «\(ad)» çerçeve \(f) · dokunuş x\(yaziSol - 4) y\(f.midY)")
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: yaziSol - 4, dy: f.midY)).tap()
             sleep(3)
             kaydet("kenar-\(ad)")
         }

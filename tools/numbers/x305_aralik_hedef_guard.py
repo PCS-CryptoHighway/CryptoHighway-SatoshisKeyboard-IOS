@@ -75,9 +75,11 @@ def r2(yasa: dict[str, list[str]], sayfa: str) -> None:
         yasa["R2"].append("IntervalsSheet `.contentShape` `.background` ile `.onTapGesture` arasında değil")
 
 
-def r3(yasa: dict[str, list[str]]) -> None:
+def r3(yasa: dict[str, list[str]]) -> int:
     baskalari = []
+    n = 0
     for p in UYG.rglob("*.swift"):
+        n += 1
         if p in IZINLI or "Test" in p.parts:
             continue
         t = yorumsuz(p.read_text(encoding="utf-8", errors="ignore"))
@@ -85,6 +87,9 @@ def r3(yasa: dict[str, list[str]]) -> None:
             baskalari.append(str(p.relative_to(UYG)))
     if baskalari:
         yasa["R3"].append(f"aralık çipi çizen başka dosya: {baskalari} (dokunma kuralı oraya da gerekir)")
+    if n == 0:
+        yasa["V1"].append("taranan Swift dosyası 0")
+    return n
 
 
 def main() -> int:
@@ -95,7 +100,7 @@ def main() -> int:
         r1(yasa, tus)
     if sayfa:
         r2(yasa, sayfa)
-    r3(yasa)
+    n = r3(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 x305_aralik_hedef:")
@@ -103,8 +108,8 @@ def main() -> int:
             for s in v:
                 print(f"   {k}  {s}")
         return 1
-    print("✅ x305_aralik_hedef: R1 TimeButtons çipi zemin şekliyle dokunulur (kenar boşluğu dahil) · "
-          "R2 IntervalsSheet çipinin içi dokunulur · R3 başka aralık çipi çizen dosya yok")
+    print(f"✅ x305_aralik_hedef: 2 çip yüzeyi denetlendi — R1 TimeButtons çipi zemin şekliyle dokunulur (kenar boşluğu dahil) · "
+          f"R2 IntervalsSheet çipinin içi dokunulur · R3 {n} Swift dosyası tarandı, başka aralık çipi çizen 0")
     return 0
 
 
