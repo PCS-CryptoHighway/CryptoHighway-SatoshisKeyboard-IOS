@@ -34,7 +34,7 @@ final class X286KareOlcum: XCTestCase {
 
     private func ilk(_ app: XCUIApplication, _ tur: XCUIElement.ElementType, _ parca: [String]) -> XCUIElement? {
         for p in parca {
-            let tam = ["CLOSE", "KAPAT", "LONG", "SHORT", "FUN"].contains(p)
+            let tam = ["CLOSE", "KAPAT", "FUN"].contains(p)
             let q = app.descendants(matching: tur).matching(NSPredicate(format: tam ? "label == %@" : "label CONTAINS %@", p))
             for i in 0..<min(q.count, 12) where q.element(boundBy: i).exists && q.element(boundBy: i).isHittable {
                 return q.element(boundBy: i)
@@ -131,6 +131,53 @@ final class X286KareOlcum: XCTestCase {
         return nil
     }
 
+    /// Formun `sira`ncı metin alanı (belge sırası: teminat 0 · TP 1 · SL 2 · TRAIL 3): baştan küçük adımla üst %65'e getirilir.
+    private func formAlani(_ app: XCUIApplication, _ sira: Int) -> XCUIElement? {
+        basaDon(app)
+        let boy = app.windows.firstMatch.frame.height
+        let alanlar = (0..<min(app.textFields.count, 8)).map { i -> String in
+            let e = app.textFields.element(boundBy: i)
+            return "[\(i) ph=\(e.placeholderValue ?? "-") lbl=\(e.label) y=\(Int(e.frame.minY))]"
+        }.joined(separator: " ")
+        print("=== X286 metin alanları: \(alanlar) ===")
+        guard app.textFields.count > sira else { return nil }
+        let e = app.textFields.element(boundBy: sira)
+        for _ in 0..<12 {
+            if e.isHittable && e.frame.maxY < boy * 0.65 && e.frame.minY > 90 { return e }
+            kucukKaydir(app, yukari: e.frame.minY > 90)
+            bekle(0.4)
+        }
+        return nil
+    }
+
+    private func formYaz(_ app: XCUIApplication, _ sira: Int, _ metin: String) -> Bool {
+        guard let a = formAlani(app, sira) else { print("=== X286 form alanı \(sira) ölçülemedi ==="); return false }
+        a.tap()
+        bekle(0.4)
+        a.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + metin)
+        bekle(0.4)
+        klavyeKapat(app)
+        return true
+    }
+
+    /// Formun LONG tuşu: baştan aranır (kayık sayfada alt kartlara inmesin).
+    private func longBas(_ app: XCUIApplication) -> Bool {
+        basaDon(app)
+        let boy = app.windows.firstMatch.frame.height
+        let q = app.buttons.matching(NSPredicate(format: "label == %@", "LONG"))
+        guard q.count > 0 else { return false }
+        let e = q.element(boundBy: 0)
+        for _ in 0..<10 {
+            if e.isHittable && e.frame.maxY < boy * 0.65 && e.frame.minY > 90 {
+                e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                return true
+            }
+            kucukKaydir(app, yukari: e.frame.minY > 90)
+            bekle(0.4)
+        }
+        return false
+    }
+
     private func yaz(_ app: XCUIApplication, _ yerTutucu: [String], _ metin: String) -> Bool {
         guard let a = alan(app, yerTutucu) else { print("=== X286 alan \(yerTutucu) ölçülemedi ==="); return false }
         a.tap()
@@ -156,18 +203,16 @@ final class X286KareOlcum: XCTestCase {
         if kapatVarsa(app, dil, "temizlik") { bekle(1) }
 
         // 1 · B108 — ret bandı tazelemeden sonra
-        basaDon(app)
-        _ = yaz(app, ["0"], "10")
-        _ = yaz(app, ["price", "fiyat"], "1")
-        _ = goster(app, .button, ["LONG"], adim: 4)
-        if !guvenliDokun(app, .button, ["LONG"], adim: 4) { print("=== X286 \(dil) LONG (ret) ölçülemedi ===") }
+        _ = formYaz(app, 0, "10")
+        _ = formYaz(app, 1, "1")
+        if !longBas(app) { print("=== X286 \(dil) LONG (ret) ölçülemedi ===") }
         bekle(1.5)
         olc(app, dil, "1-ret-1.5sn", ["wrong side", "yanlış tarafında"])
         kaydet("b108-ret-1sn", dil)
         bekle(6.5)   // kotasyon tazelemesi 5 sn: en az bir tur geçti
         olc(app, dil, "1-ret-8sn", ["wrong side", "yanlış tarafında"])
         kaydet("b108-ret-8sn", dil)
-        _ = yaz(app, ["price", "fiyat"], "")
+        _ = formYaz(app, 1, "")
         bekle(0.8)
         olc(app, dil, "1-ret-girdi-sonrasi", ["wrong side", "yanlış tarafında"])
 
@@ -178,9 +223,7 @@ final class X286KareOlcum: XCTestCase {
         kaydet("dipnot", dil)
 
         // 3 · LONG $10 aç → yeniden aç: başlık = yuva · tahta ayrıntısı
-        basaDon(app)
-        _ = goster(app, .button, ["LONG"], adim: 4)
-        if !guvenliDokun(app, .button, ["LONG"], adim: 4) { print("=== X286 \(dil) LONG (aç) ölçülemedi ===") }
+        if !longBas(app) { print("=== X286 \(dil) LONG (aç) ölçülemedi ===") }
         bekle(4)
         app.terminate()
         app = baslat(dil)
@@ -188,10 +231,10 @@ final class X286KareOlcum: XCTestCase {
         _ = goster(app, .any, ["NEW POSITION", "YENİ POZİSYON"], adim: 4)
         olc(app, dil, "3-baslik", ["NEW POSITION", "YENİ POZİSYON", "1.0x", "1,0x"])
         kaydet("b99a-baslik", dil)
-        _ = goster(app, .any, ["EQUIPPED KEYBOARD", "KUŞANILAN KLAVYE"], adim: 16)
+        _ = goster(app, .any, ["EQUIPPED KEYBOARD", "KUŞANILAN KLAVYE"], adim: 10)
         kaydet("b99a-yuva", dil)
         basaDon(app)
-        if guvenliDokun(app, .button, ["↑ BTC", "↓ BTC"], adim: 30) {
+        if guvenliDokun(app, .button, ["↑ BTC", "↓ BTC"], adim: 16) {
             bekle(1.2)
             olc(app, dil, "3-tahta", ["Keyboard", "1.0x", "1,0x", "entry $", "giriş $"])
             kaydet("b89-tahta", dil)
@@ -200,7 +243,7 @@ final class X286KareOlcum: XCTestCase {
         // 4 · (7) TRAIL %0,01 → gözcü kapanışı
         basaDon(app)
         var kuruldu = false
-        if let t = alan(app, ["%"]) {
+        if let t = formAlani(app, 6) {   // açık kartın TRAIL % alanı (form 0–3 · kart TP 4 · SL 5 · TRAIL 6)
             t.tap(); bekle(0.4)
             t.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + (dil == "tr" ? "0,01" : "0.01"))
             klavyeKapat(app)
@@ -209,7 +252,7 @@ final class X286KareOlcum: XCTestCase {
         print("=== X286 \(dil) 4-trail kuruldu: \(kuruldu) ===")
         var duyuldu = false
         if kuruldu {
-            for _ in 0..<50 {
+            for _ in 0..<40 {
                 bekle(2)
                 let q = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "trailing stop · ", "izleyen stop · "))
                 if q.count > 0 { duyuldu = true; break }
@@ -219,12 +262,12 @@ final class X286KareOlcum: XCTestCase {
         if duyuldu {
             _ = goster(app, .any, ["trailing stop · ", "izleyen stop · "], adim: 6)
             kaydet("tetik-haber", dil)
-        } else { print("=== X286 \(dil) tetik kapanışı 100 sn'de gelmedi — ölçülemedi ===") }
+        } else { print("=== X286 \(dil) tetik kapanışı 80 sn'de gelmedi — ölçülemedi ===") }
         _ = kapatVarsa(app, dil, "tetik-sonrasi")
 
         // 5 · B18 SK·AI çip satırı
         basaDon(app)
-        _ = goster(app, .button, ["HELP"], adim: 20)
+        _ = goster(app, .button, ["HELP"], adim: 12)
         kaydet("b18-ajan", dil)
 
         _ = kapatVarsa(app, dil, "son")
