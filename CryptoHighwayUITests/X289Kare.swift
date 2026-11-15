@@ -200,9 +200,10 @@ final class X289Kare: XCTestCase {
     private func kapsulBandina(_ app: XCUIApplication, _ tus: XCUIElement, _ ad: String) {
         let h = app.windows.firstMatch.frame.height
         var n = 0
-        while !(tus.exists && tus.frame.midY > h - 110 && tus.frame.midY < h - 30) && n < 30 {
-            let yukari = !(tus.exists && tus.frame.midY < h - 110)
-            kaydir(app, yukari: yukari, adim: tus.exists ? 0.07 : 0.12); usleep(600_000); n += 1
+        // Kısa sürükleme (< ~0,1) kaydırmıyordu (ölçüldü: LONG y597'de kaldı); adım 0,1, bant 130 pt.
+        while !(tus.exists && tus.frame.midY > h - 150 && tus.frame.midY < h - 20) && n < 20 {
+            let yukari = !(tus.exists && tus.frame.midY < h - 150)
+            kaydir(app, yukari: yukari, adim: 0.10); usleep(700_000); n += 1
         }
         iz("\(ad) tuş: " + (tus.exists ? "«\(tus.label)» y\(Int(tus.frame.minY))–\(Int(tus.frame.maxY)) (pencere \(Int(h)))" : "ölçülemedi (yok)"))
         kaydet(ad)
