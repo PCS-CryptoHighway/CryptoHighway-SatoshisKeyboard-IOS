@@ -41,6 +41,29 @@ struct Settings: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
+    /// X277 (TF 2017 öncesi) — sayfanın süreçteki İLK açılışı tek turda kuruluyordu: 5 ölçümde 224–251 ms
+    /// kesintisiz ana thread koşusu, ikisinde Instruments Microhang satırı (250 / 251 ms;
+    /// `TF-2017-kanit/X277-ayarlar/OLCUM.md`). Pay tek bir görünümde değil: itme + ağaç kuruluşu (ilk kez
+    /// görülen tipler) + bütün sayfanın yerleşimi + CA commit aynı turdaydı. İçerik KADEMELİ kurulur (X256
+    /// `CryptoView` emsali) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 zemin (atmosfer + yıldız bandı) + başlık · 1 ekranın görünen kartları (rozet · kullanıcı · Mode ·
+    ///   Look · General) · 2 kıvrımın altı (Feedback · Visuals · Account · Legal · About · sürüm satırı).
+    /// Ürün ölçümü (`sonra/`, 3 koşu, yük 320–780): en uzun kesintisiz koşu 113–125 ms (itme turu), kademeler
+    /// 21–96 ms; Hangs tablosunda satır yok. Dinlenmiş kare aynı (TR + EN piksel karşılaştırması); yalnız ilk
+    /// ≈ 0,06–0,10 sn sayfa zeminle gelir. Sayaç bir kez ilerler, geri dönmez (alt sayfadan dönüşte yeniden başlamaz).
+    /// 🔒 Nöbet: tools/numbers/x277_ayarlar_perf_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 2
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
+
     var body: some View {
         ZStack {
             DoctrineAtmosphere(worn: worn)
@@ -69,6 +92,8 @@ struct Settings: View {
             AppVersionSheet()
         }
         .pageTitle(AppLocale.t("page.settings"))
+        // X277 — kademeli kuruluş bir kez başlar (alt sayfadan her dönüşte değil).
+        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }
     }
 }
 
@@ -93,7 +118,8 @@ extension Settings {
                 //    yapıyordu. Katların TAMAMI içeriğin başına indi — sıra, geometri
                 //    ve davranış aynı; yalnız artık kımıldıyorlar (VIP'te olduğu gibi).
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-            
+
+                if kademe >= 1 {   // X277 kademe 1 — ekranın görünen kartları
                 if !upgradeBadgeDismissed {
                     UpgradeBadge(
                         onUpgrade: { router.pushPurchase(tab: .subscriptions) },
@@ -160,7 +186,9 @@ extension Settings {
                         router.pushChooseLanguage()
                     }
                 }
+                }   // X277 kademe 1
 
+                if kademe >= 2 {   // X277 kademe 2 — kıvrımın altı
                 // Audio + Haptic — billionaire-app courtesy.
                 // Bound to SFXManager preferences via @AppStorage.
                 SettingsSectionTitle(title: AppLocale.t("settings.section.feedback"))
@@ -354,6 +382,7 @@ extension Settings {
                 .frame(maxWidth: .infinity)
                 .padding(.top, normalizeHeight(24))
                 .padding(.bottom, normalizeHeight(12))
+                }   // X277 kademe 2
             }
             // X258: üst 20 pt İÇERİĞİN payı (`contentMargins`), kabın değil. `.padding(.top)`
             // ScrollView'u güvenli alanın kenarından ayırıyordu: SK'de üst çubuk içerikle kayıp

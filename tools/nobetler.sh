@@ -654,7 +654,9 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 599 + x281_acilan_tur_guard + x283_ders_basligi_guard = 601.
 # 2026-11-15 · iOS sk-x276-yazi-tipi (orkestra b194c933, X276 · TF 2017 öncesi): 598 + x276_yazi_rolu_guard (Signal ekranı + bileşenleri + Signal'den açılan sayfa ve iki sohbet yazıyı rolden alır — `.font(.inter` / glifsiz `.font(.system` yok; SEND = SK·AI'nin `SKAksiyonTusu` birincil · rdlVeri · 44 tuşu; boş hâl başlığı/sebebi, Streak History, Trend Probability, boş geçmiş kapısı, sohbet alanı rol çivileri; Onay 285 baytları `tools/i18n/x276_onayli.txt` sha256[:12] ile birebir — «sinyal yok» sebebi, Activity boş pozisyon sebebi, «Barbell Strategy» çevrilmez ad; Current Market ekseni gövde rolünde tek satır; mutasyon 25/25) = 599.
 # 2026-11-15 · orkestra b194c933 birleştirme: 601 + x276_yazi_rolu_guard = 602.
-NOBET_TABANI=602
+# 2026-11-15 · iOS sk-x277-ayarlar-perf (X277 · TF 2017 öncesi): 598 + x277_ayarlar_perf_guard (Ayarlar sayfasının ilk açılışı tek turda kurulmaz — ölçüm 224 / 233 ms sakin yük, 250 / 251 ms Instruments Microhang; `Settings` içeriği kademeli `kademe` 0→2, atlama `SKBosta` (gerçek uyku): 0 zemin + başlık · 1 görünen kartlar (rozet · kullanıcı · Mode · Look · General) · 2 kıvrımın altı (3 Toggle · Visuals · Account · Legal · About · sürüm); eksiltme yok: 8 başlık · 7 kart · 10 satır · 3 anahtar; ölçüm iskelesi repoda yok; mutasyon 21/21) = 599.
+# 2026-11-15 · orkestra b194c933 birleştirme: 602 + x277_ayarlar_perf_guard = 603.
+NOBET_TABANI=603
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
