@@ -42,9 +42,18 @@ struct SKKotasyonSatiri<Ek: View>: View {
             Text(verbatim: deger)
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
-                .foregroundStyle(degerRengi)
+                .foregroundStyle(Self.gorunenRenk(deger: deger, renk: degerRengi))
                 .skTekSatir()
         }
+    }
+
+    /// X261 (TF 2017 EN turu S-2): BOŞ DEĞER «—» anlamsal renk taşımaz. Kotasyon gelmeden
+    /// «Liquidation —» kırmızı, öteki sekiz «—» beyazdı — rol kuralı: aynı rol (boş hücre)
+    /// aynı görünüm. Kırmızı / yeşil / amber / vurgu DEĞERİN anlamıdır; değer yokken
+    /// anlam da yok → gövde rengi. Soluk gibi anlamsız tonlar çağıranın kararıdır, kalır.
+    static func gorunenRenk(deger: String, renk: Color) -> Color {
+        guard deger == "—", [Color.rdlZarar, .rdlVeri, .rdlAmber, .rdlVurgu].contains(renk) else { return renk }
+        return .rdlMetin
     }
 }
 
