@@ -119,7 +119,7 @@ struct SKPozisyonKarti: View {
 
     private var long: Bool { pozisyon.side == "long" }
     /// FUN / RANKED rozeti — `yazi_rolu` R5: yerele SABİT büyütme (ASCII mod adı; Türkçe i→I tuzağı yok).
-    private var modAdi: String { SKModRozeti.ad(pozisyon.mode, varsayilan: mod) }
+    private var modAdi: String { SKModRozeti.ad(pozisyon.mode) }
     private var odenen: Double { pozisyon.costsSoFar.open + pozisyon.costsSoFar.impact + pozisyon.costsSoFar.slipEntry }
 
     var body: some View {
@@ -575,9 +575,14 @@ enum SKIslemSebebi {
 /// Mod rozeti metni ("FUN" · "RANKED"): ASCII ad, yerele sabit büyütme
 /// (`yazi_rolu` R5 — `String.uppercased()` Türkçede i → I; burada yerel
 /// `en_US_POSIX`e mühürlü, emsal `SKKlavyeSanati.kapakYazisi`).
+/// X308: Server Pro Classic satırını tek defterde `classic` yollar (h.30) — rozet var olan
+/// `sk.kabuk.classic` («CLASSIC») sözüyle; eskiden tanınmayan her ham değer FUN'a düşüyordu.
+/// Başka tanınmayan ham değer «—» (plan § 0.3 yeni ham değer kuralı, KARAR 149); `SKMod`'a vaka eklenmez.
 enum SKModRozeti {
-    static func ad(_ ham: String, varsayilan: SKMod) -> String {
-        (SKMod(rawValue: ham) ?? varsayilan).tusAdi.buyukHarf(.kod)
+    static func ad(_ ham: String) -> String {
+        if let m = SKMod(rawValue: ham) { return m.tusAdi.buyukHarf(.kod) }
+        if ham == "classic" { return AppLocale.t("sk.kabuk.classic") }
+        return "—"
     }
 }
 

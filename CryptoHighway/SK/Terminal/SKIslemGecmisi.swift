@@ -85,7 +85,7 @@ struct SKIslemSatirKarti: View {
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
-                Text(verbatim: SKModRozeti.ad(kayit.mode, varsayilan: .fun))
+                Text(verbatim: SKModRozeti.ad(kayit.mode))
                     .rdlYazi(.rozet)
                     .foregroundStyle(Color.rdlSoluk)
                     .rdlTusIcBoslugu(.rozet, 6)
