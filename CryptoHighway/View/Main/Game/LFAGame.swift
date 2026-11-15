@@ -38,9 +38,10 @@ struct LFAGame: View {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
-                LFAModeStickyHeader(currentMode: .equipment)
 
                 ScrollView(showsIndicators: false) {
+                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
+                    LFAYapiskanIcerik(mod: .equipment) {
                     // 2026-05-04 — StarfieldBackdrop kaldırıldı. Backdrop'un
                     // 280pt LinearGradient (#020617→#0A1128→#020617) bg'si
                     // sayfanın `colorTabBar` zeminiyle tonal kontrast yapıp
@@ -136,6 +137,7 @@ struct LFAGame: View {
                         Spacer().frame(height: normalizeHeight(40))
                     }
                     .padding(.horizontal, normalizeWidth(20))
+                    }
                 }
 
                 // ⛓️ ÇIPLAK ZİNCİR SATIRI (2026-09-12 · 21.17) — yemin

@@ -5,6 +5,9 @@ struct LeaderBoard: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    /// X265: SK itilen ekranında (LFA bağlamı) çubuk içerikte — kabuk inset koymaz.
+    @Environment(\.skCubukIcerikte) private var skCubukIcerikte
+    @Environment(\.skSeciliDunya) private var skSeciliDunya
     let context: PageContext
 
     // UI state
@@ -77,6 +80,12 @@ struct LeaderBoard: View {
 
                 VStack(spacing: 0) {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                    // X265: liste kendi kabında (`LeaderBoardListView`) kayar, üst bölüm sabit; çubuk
+                    // inset olsaydı liste kayınca gider, yerinde boş bant kalırdı. Çubuk burada, sabit.
+                    if skCubukIcerikte {
+                        SKCamCubuk(dunya: skSeciliDunya, etkinCip: nil)
+                    }
 
                     // 2026-05-04 — LFA pages cross-page sticky pair-card.
                     // Sadece LFA context'inde göster (cryptoMarket leaderboard

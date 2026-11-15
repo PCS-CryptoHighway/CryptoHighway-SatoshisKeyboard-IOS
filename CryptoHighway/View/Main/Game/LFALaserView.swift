@@ -33,12 +33,13 @@ struct LFALaserView: View {
 
             VStack(spacing: 0) {
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
-                LFAModeStickyHeader(currentMode: .laser)
 
                 // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
                 // sarmalayan ZStack(.top) kaldırıldı. Sayfa tek tonlu
                 // colorTabBar zemin + sticky pair + ScrollView { content }.
                 ScrollView(showsIndicators: false) {
+                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
+                    LFAYapiskanIcerik(mod: .laser) {
                     VStack(spacing: normalizeHeight(48)) {
                         heroSection
                             .padding(.top, normalizeHeight(40))
@@ -53,6 +54,7 @@ struct LFALaserView: View {
                     //    39 sayfanın 32'si 16pt; bu sayfaya girince bütün
                     //    içerik 8pt içeri kayıyordu.
                     .padding(.horizontal, normalizeWidth(16))
+                    }
                 }
             } // VStack
         }

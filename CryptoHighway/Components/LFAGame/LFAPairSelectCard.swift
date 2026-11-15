@@ -261,6 +261,40 @@ struct LFAModeStickyHeader: View {
     }
 }
 
+// MARK: - LFAYapiskanIcerik (X265)
+//
+// Yapışkan kartı KAYDIRMA KABININ İÇİNE alır: kart `LazyVStack`in sabitlenen
+// bölüm başlığıdır (Pro kökünün şeridiyle aynı mekanizma, gezinme #9). SK'de
+// itilen ekran çubuğu içerikte çizerken (`skCubukIcerikte`, kabuk
+// `SKItilenKabuk(cubukIcerikte:)`) çubuk + ray kabın İLK çocuğudur: içerikle
+// kayıp gider, kart saat şeridinin altına yapışır — boş bant kalmaz.
+// Classic'te ve SK dışında çubuk çizilmez; kart yine kabın tepesinde sabit
+// durur (eski hâlle aynı yer: kabın hemen üstü ↔ kabın tepesi).
+//
+// Kullanım (kaydırma kabının gövdesi):
+//   ScrollView { LFAYapiskanIcerik(mod: .hub) { …sayfa içeriği… } }
+//
+struct LFAYapiskanIcerik<Icerik: View>: View {
+    let mod: LFAMode
+    @ViewBuilder let icerik: () -> Icerik
+    @Environment(\.skCubukIcerikte) private var cubukIcerikte
+    @Environment(\.skSeciliDunya) private var dunya
+
+    var body: some View {
+        LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+            if cubukIcerikte {
+                // Ray çipsiz: itilen ekranın çipi yok (`SKItilenUstCam` ile aynı).
+                SKCamCubuk(dunya: dunya, etkinCip: nil)
+            }
+            Section {
+                icerik()
+            } header: {
+                LFAModeStickyHeader(currentMode: mod)
+            }
+        }
+    }
+}
+
 // MARK: - LFAModeSelectSheet
 
 struct LFAModeSelectSheet: View {

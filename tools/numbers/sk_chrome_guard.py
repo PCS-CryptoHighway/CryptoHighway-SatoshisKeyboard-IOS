@@ -170,7 +170,7 @@ def main() -> int:
     # ayrı kapsül taşımaz (geçişte tek cam).
     if kok.count(".modifier(SKAltKapsul())") != 1 or ".modifier(SKAltKapsul())" in kabuk:
         hata.append("Y3 `SKAltKapsul` yığında tek yerde (NavigationStack) değil")
-    if ".modifier(SKItilenKabuk(dunya: dunya))" not in kabuk \
+    if ".modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte))" not in kabuk \
             or ".environment(\\.skKabukIcinde, true)" not in govde(kabuk, "SKItilenKabuk"):
         hata.append("Y3 itilen ekran SK chrome'unu giymiyor (`SKItilenKabuk` + `skKabukIcinde`)")
 

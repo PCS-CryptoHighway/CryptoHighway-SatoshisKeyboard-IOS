@@ -36,7 +36,7 @@ MUTASYONLAR = [
     ("M7 kapsül yığından düştü (kök ve itilen ekranlar payını kaybeder)", KOKF,
      "        .modifier(SKAltKapsul())\n", "", 1),
     ("M7b itilen ekran SK chrome'unu giymiyor (HeaderView geri gelir)", KABUK,
-     "                .modifier(SKItilenKabuk(dunya: dunya))", "", 1),
+     "                .modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte))", "", 1),  # X265: itilen kabuk `cubukIcerikte` taşır
     ("M8 kök şema bildirmiyor", KOKF,
      "        .preferredColorScheme(TemaYonetici.ortak.tema.renkSemasi)\n", "", 1),
     ("M9 üst çubuk soluyor", KABUK,

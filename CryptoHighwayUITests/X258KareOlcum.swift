@@ -30,7 +30,13 @@ final class X258KareOlcum: XCTestCase {
         var mod = false
     }
 
-    private static let hepsi: [Sayfa] = parcaA + parcaB
+    private static let hepsi: [Sayfa] = parcaA + parcaB + parcaX265
+
+    /// X265: yapışkan LFA kartlı itilen sayfalar (Dōjō pili üstünden).
+    private static let parcaX265: [Sayfa] = [
+        .init(ad: "dojo-equipment", dunya: 1, cip: ["LFA EQUIPMENT", "LFA TEÇHİZATI"], mod: true),
+        .init(ad: "dojo-laser", dunya: 1, cip: ["LFA LASER"], mod: true),
+    ]
 
     private static let parcaA: [Sayfa] = [
         .init(ad: "fun-terminal", dunya: 0),

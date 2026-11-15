@@ -645,7 +645,9 @@ fi
 # 2026-11-15 · orkestra b194c933 birleştirme: 594 + x261 nöbeti = 595.
 # 2026-11-15 · iOS sk-x262-terminal-akis (orkestra b194c933, X262 · TF 2017 öncesi pozisyon akışı · KARAR 160 c d e + Onay 284): 589 + x262_terminal_akis_guard (kotasyon son basılan taraftan + SEÇİLİ vurgu · boş teminat bantta «Enter a margin first / Önce teminat gir» · karnede başa baş ham fiyat ekseninde, SHORT eksi · «Ücretler» sıfırda işaretsiz · tahta satırı taraf oku/rengi + giriş · yaş · PnL% · kopya tarafı forma; mutasyon 16/16; (c) yüzde sk_pnl_renk_guard R4, mutasyon 14/14) = 590.
 # 2026-11-15 · orkestra b194c933 birleştirme: 595 + x262_terminal_akis_guard = 596.
-NOBET_TABANI=596
+# 2026-11-15 · iOS sk-x258-alt-bosluk (orkestra b194c933, X265 · TF 2017 öncesi): 588 + x265_yapiskan_cubuk_guard (yapışkan LFA kartlı itilen sayfada çubuk içerikte — `Screen.skCubukIcerikte` tablosu Streak · LFAGame · LFA Laser · Tutorials · LeaderBoard(LFA); `SKItilenKabuk(cubukIcerikte:)` saat şeridini bindirir, çubuk inset'i yalnız içerikte değilken, içerik tek kez; `LFAYapiskanIcerik` kartı `LazyVStack` sabitlenen başlığı, çubuk bölümden önce; LeaderBoard çubuğu sabit; çıplak kart kalıntısı yok; mutasyon 18/18) = 589.
+# 2026-11-15 · orkestra b194c933 birleştirme: 596 + x265 nöbeti = 597.
+NOBET_TABANI=597
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

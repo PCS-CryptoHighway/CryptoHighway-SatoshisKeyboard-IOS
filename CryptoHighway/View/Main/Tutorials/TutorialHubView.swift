@@ -70,7 +70,9 @@ struct TutorialHubView: View {
 
             VStack(spacing: 0) {
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
-                LFAModeStickyHeader(currentMode: .information)
+                ScrollView(showsIndicators: false) {
+                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
+                    LFAYapiskanIcerik(mod: .information) {
 
                 // Header
                 HStack(spacing: normalizeWidth(8)) {
@@ -103,7 +105,6 @@ struct TutorialHubView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(2))
 
-                ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(entries) { entry in
                             Button {
@@ -118,6 +119,7 @@ struct TutorialHubView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
                     .padding(.bottom, normalizeHeight(40))
+                    }
                 }
             }
         }

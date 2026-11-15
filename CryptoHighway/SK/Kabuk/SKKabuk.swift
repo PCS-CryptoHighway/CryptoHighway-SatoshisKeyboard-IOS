@@ -169,10 +169,20 @@ private struct SKUstCamYuvasi: ViewModifier {
 ///   Her itilen ekran kendi `SKUstKayma` örneğini taşır, popta gider.
 struct SKItilenKabuk: ViewModifier {
     let dunya: SKDunya
+    /// X265 · çubuk İÇERİKTE (kökteki `SKKabuk.cubukIcerikte`in itilen ekrandaki
+    /// karşılığı, gezinme #9 emsali): yapışkan LFA kartı taşıyan ekranda çubuk
+    /// inset olsaydı içerikle kayıp gidince yerinde ≈90 pt boş bant kalıyordu
+    /// (kart kaydırma kabının üstünde sabit, kap yukarı genişleyemez —
+    /// `X258-kare/sonra/en-pro-streak-orta.png`). Ekran çubuğu kaydırma kabının
+    /// ilk çocuğu olarak çizer (`LFAYapiskanIcerik`), kart sabitlenen başlık
+    /// olur ve çubuk gidince saat şeridinin altına yapışır; kabuk yalnız saat
+    /// şeridini bindirir. Hangi ekran: `MainFlowRouter.Screen.skCubukIcerikte`.
+    var cubukIcerikte = false
     @StateObject private var kayma = SKUstKayma()
 
     func body(content: Content) -> some View {
         content
+            .environment(\.skCubukIcerikte, cubukIcerikte)
             // EKRAN ZEMİNİ (X95): itilen ekranın arkası boştur; zeminsiz bir
             // CH ekranı (Day Ledger, Proving, Sefer…) pencerenin siyahını
             // gösteriyordu ve tema değişince tek o kalıyordu. Kendi zeminini
@@ -182,8 +192,13 @@ struct SKItilenKabuk: ViewModifier {
             .environment(\.skKabukIcinde, true)
             .environment(\.skItilenEkran, true)
             .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma))
+            // X265: `content` TEK kez çizilir; dal yalnız bindirme/inset kapanışında
+            // (Blok 381 · `SKUstCamYuvasi` ile aynı kural, kimlik değişmez).
+            .overlay(alignment: .top) {
+                if cubukIcerikte { SKSaatSeridi() }
+            }
             .safeAreaInset(edge: .top, spacing: 0) {
-                SKItilenUstCam(dunya: dunya, kayma: kayma)
+                if !cubukIcerikte { SKItilenUstCam(dunya: dunya, kayma: kayma) }
             }
             // X258: itilen ekran da kapsülün payını kendi içeriğinde alır.
             .modifier(SKAltPay())
@@ -488,7 +503,22 @@ extension View {
             router.destinationView(for: ekran)
                 // İtilen ekran SK chrome'unu giyer: A8 bayrağı + cam üst
                 // çubuk + ray (M1-E · E-2). Kapsül yığının inset'i, burada değil.
-                .modifier(SKItilenKabuk(dunya: dunya))
+                .modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte))
+        }
+    }
+}
+
+extension MainFlowRouter.Screen {
+    /// X265 · SK'de çubuğu İÇERİKTE çizen itilen ekranlar: yapışkan
+    /// `LFAModeStickyHeader` taşıyan kaydırmalı sayfalar (kart `LFAYapiskanIcerik`
+    /// ile kaydırma kabının sabitlenen başlığıdır). Tek tablo; bir ekran buraya
+    /// girip içeriğinde `LFAYapiskanIcerik` çizmezse çubuğu hiç görünmez —
+    /// `x265_yapiskan_cubuk_guard` ikisini birlikte ölçer.
+    var skCubukIcerikte: Bool {
+        switch self {
+        case .streakHub, .lfaCoreSettings, .lfaLaser, .tutorials: return true
+        case .leaderBoard(let context): return context == .lfa
+        default: return false
         }
     }
 }

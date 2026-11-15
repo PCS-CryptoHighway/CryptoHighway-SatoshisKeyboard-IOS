@@ -78,12 +78,13 @@ struct StreakHubView: View {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .streak)
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
-                LFAModeStickyHeader(currentMode: .hub)
 
                 // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
                 // sarmalayan ZStack(.top) kaldırıldı.
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
+                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
+                    LFAYapiskanIcerik(mod: .hub) {
                     VStack(spacing: normalizeHeight(20)) {
                         // Page header — HUD title + info button
                         streakPageHeader
@@ -126,6 +127,7 @@ struct StreakHubView: View {
                             .id("streak.son")   // X60b: sayfa sonu (`-sk_streak_kaydir streak.son`)
                     }
                     .padding(.horizontal, normalizeWidth(16))
+                    }
                 }
                 .refreshable {
                     triggerSyncedRefresh()
