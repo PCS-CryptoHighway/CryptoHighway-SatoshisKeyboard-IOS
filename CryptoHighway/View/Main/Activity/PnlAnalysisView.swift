@@ -12,6 +12,15 @@ struct PnlAnalysisView: View {
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
     @EnvironmentObject var authVM: AuthViewModel
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
+    /// X313 G31 (`tur2/90`): `goldValue` bakiyenin GOLD KARŞILIĞIDIR (Server `p1xelScore.service.ts`
+    /// `balanceValue / goldPrice`), oyuncunun gold'u değil. GOLD/P1X paritesinin fiyatı yokken (ya da okuma
+    /// düşünce) sunucu 0 gönderir: bakiye sıfır değilken 0 bir ölçüm değildir → var olan «—» kalıbı
+    /// (`ZeroLaw.unknownTight`); bakiye gerçekten 0 ise söylenmiş sıfır dürüsttür.
+    static func goldKarsiligi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String {
+        if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight + " GOLD" }
+        return "\(TrueScale.exactAmount(b.goldValue, dil: AppLocale.paraDili)) GOLD"
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
@@ -60,8 +69,7 @@ struct PnlAnalysisView: View {
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.balance"),
                             value: P1XSymbol.dolar(Double(analysis.data.balance.value), dil: AppLocale.paraDili),
-                            description:
-                                "\(TrueScale.exactAmount(analysis.data.balance.goldValue, dil: AppLocale.paraDili)) GOLD"
+                            description: Self.goldKarsiligi(analysis.data.balance)
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.total"),
