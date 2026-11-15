@@ -19,6 +19,8 @@ Her yasa bir kusurun geri dönmesini yakalar.
   D · Toplam maliyet dipnotu (KARAR 161 b · B93-a eksiltme · Onay 286): kotasyon listesinin dibinde
       `terminal.order.jupiterCompare`; EN/TR bayt web `order.jupiterCompare`ın AYNI ({{cost}} → %@);
       tutar `SKKotasyonToplami.acipKapama` = açılış maliyetleri + kapanış ücreti (probe; 2 hane SKSanalDolar).
+  S · Kayma satırı çıkışı da söyler (KARAR 161 a): «Kayma (tahmini)» = `SKKotasyonToplami.kayma` (giriş +
+      `exitSlippageUsd`), dipnot toplamı da çıkışı içerir; alan YOKSA bugünkü davranış aynen (probe: iki hâl).
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
@@ -121,6 +123,11 @@ func yakin(_ ad: String, _ a: Double, _ b: Double) { if abs(a - b) > 1e-12 { pri
 do {
     let k = try kotasyon("")
     yakin("D dipnot açılış maliyetleri + kapanış ücreti", SKKotasyonToplami.acipKapama(k), 0.0549996 + 0.05)
+    yakin("S alan yokken kayma yalnız giriş", SKKotasyonToplami.kayma(k), 0.0049995)
+    if k.exitSlippageUsd != nil { print("🔴 S alan yokken exitSlippageUsd dolu"); hata += 1 }
+    let c = try kotasyon(#","exitSlippageUsd":0.0050047"#)
+    yakin("S kayma giriş + çıkış", SKKotasyonToplami.kayma(c), 0.0049995 + 0.0050047)
+    yakin("S dipnot çıkış kaymasını içerir", SKKotasyonToplami.acipKapama(c), 0.0549996 + 0.05 + 0.0050047)
 } catch { print("🔴 D/S kotasyon çözülmedi: \(error)"); hata += 1 }
 print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 '''
@@ -209,6 +216,7 @@ def main() -> int:
 
     # K · kaldıraç tek kaynak (B99-a)
     yuva = yorumsuz(YUVA.read_text(encoding="utf-8"))
+    servis_y = yorumsuz(SERVIS.read_text(encoding="utf-8"))
     tek = "durum.kusanilanKaldirac(servis.acikPozisyonlar)"
     if tek not in govde(emir, "private var baslik"):
         k.append("K BAŞLIK: NEW POSITION kaldıracı yuvayla aynı kaynaktan değil (açık pozisyonda başlık «—», yuva «1,0x»)")
@@ -272,6 +280,14 @@ def main() -> int:
                              "Onay 286 baytı değişti, iOS'u yeniden eşle")
                 break
 
+    # S · kayma satırı giriş + çıkış (KARAR 161 a)
+    if not re.search(r'"sk\.terminal\.k\.slippage"[^\n]*deger:\s*d\(k\.map\(SKKotasyonToplami\.kayma\)\)', liste):
+        k.append("S SATIR: «Kayma (tahmini)» giriş + çıkış tahmini değil (`SKKotasyonToplami.kayma`)")
+    if re.search(r"k\?\.slippageUsd", liste):
+        k.append("S SATIR: kotasyon listesi ham giriş kaymasını basıyor")
+    if not re.search(r"var\s+exitSlippageUsd\s*:\s*Double\?\s*=\s*nil", govde(servis_y, "struct SKKotasyonDTO")):
+        k.append("S DTO: `exitSlippageUsd` isteğe bağlı çözülmüyor (eski sunucu gövdesi kırılır)")
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -284,7 +300,7 @@ def main() -> int:
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
           f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
           f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde) · "
-          f"SK·AI ⓘ çip boyunda ortalı · toplam maliyet dipnotu Onay 286 baytı "
+          f"SK·AI ⓘ çip boyunda ortalı · kayma giriş + çıkış (alanlı / alansız) · toplam maliyet dipnotu Onay 286 baytı "
           + " ".join(f"{d.upper()} {hashlib.sha256(v.encode()).hexdigest()[:12]}" for d, v in ONAY286.items()))
     return 0
 

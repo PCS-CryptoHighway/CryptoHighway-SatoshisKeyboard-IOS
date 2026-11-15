@@ -56,11 +56,19 @@ MUTASYONLAR = [
      'SKYuzeyDurumu(metin: AppLocale.t("terminal.order.jupiterCompare", d(SKKotasyonToplami.acipKapama(k))), sarar: true)',
      'SKYuzeyDurumu(metin: d(SKKotasyonToplami.acipKapama(k)), sarar: true)'),
     ("D2 dipnot kapanış ücretini unutur (davranış)", "D dipnot açılış maliyetleri + kapanış ücreti", SERVIS,
-     "        k.openCosts + k.closeFee\n", "        k.openCosts\n"),
+     "        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)\n", "        k.openCosts + (k.exitSlippageUsd ?? 0)\n"),
     ("D3 TR söz web baytından kayar", "D SÖZ TR", TR,
      "yaklaşık %@ tutardı, artı ödünç.", "yaklaşık %@ tutar, artı ödünç."),
     ("D4 EN söz web baytından kayar", "D SÖZ EN", EN,
      "would cost about %@ to open and close", "would cost %@ to open and close"),
+    ("S1 satır yine yalnız giriş", "S SATIR", EMIR,
+     "deger: d(k.map(SKKotasyonToplami.kayma)))", "deger: d(k?.slippageUsd))"),
+    ("S2 kayma çıkışı eklemez (davranış)", "S kayma giriş + çıkış", SERVIS,
+     "        k.slippageUsd + (k.exitSlippageUsd ?? 0)\n", "        k.slippageUsd\n"),
+    ("S3 dipnot çıkışı eklemez (davranış)", "S dipnot çıkış kaymasını içerir", SERVIS,
+     "        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)\n", "        k.openCosts + k.closeFee\n"),
+    ("S4 alan zorunlu (eski gövde kırılır)", "S DTO", SERVIS,
+     "    var exitSlippageUsd: Double? = nil\n", "    var exitSlippageUsd: Double = 0\n"),
 ]
 
 

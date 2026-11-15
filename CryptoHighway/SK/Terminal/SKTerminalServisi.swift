@@ -100,14 +100,24 @@ struct SKKotasyonDTO: Decodable, Equatable {
     /// Eski sunucu yollamaz → nil. `var` + varsayılan: üye-üye kurucu alanı
     /// vermeden kurar, çözücü yine okur.
     var keyboard: SKKlavyeOzetiDTO? = nil
+    /// X286 · KARAR 161 (a): bu kotasyonla açılan pozisyon şimdiki mark'ta kapansaydı yazılacak ÇIKIŞ kayması
+    /// (Server X288, yalnız ekleme). «Her maliyet açmadan önce gösterilir» (`perps.rules.ts:16`). Eski sunucu
+    /// yollamaz → `nil`: satır ve dipnot bugünkü hâliyle (yalnız giriş kayması) basar.
+    var exitSlippageUsd: Double? = nil
 }
 
-/// X286 · KARAR 161 (b): kotasyonun dipnotu — saf (nöbet probe'u derler). Prototip `OrderPanel.tsx:262-264`,
-/// web `order.jupiterCompare`: «açıp kapatmak yaklaşık {openCosts + closeFee}».
+/// X286 · KARAR 161 (a)(b): kotasyonun kayma satırı ve dipnotu — saf (nöbet probe'u derler). Prototip
+/// `OrderPanel.tsx:262-264`, web `order.jupiterCompare`: «açıp kapatmak yaklaşık {openCosts + closeFee}».
 enum SKKotasyonToplami {
-    /// Açıp kapama tahmini: açılış maliyetleri (ücret + fiyat etkisi + giriş kayması) + kapanış ücreti.
+    /// «Kayma (tahmini)»: giriş + çıkış kayması (KARAR 161 a). Çıkış alanı yoksa yalnız giriş (bugünkü hâl).
+    static func kayma(_ k: SKKotasyonDTO) -> Double {
+        k.slippageUsd + (k.exitSlippageUsd ?? 0)
+    }
+
+    /// Açıp kapama tahmini: açılış maliyetleri (ücret + fiyat etkisi + giriş kayması) + kapanış ücreti
+    /// + çıkış kayması tahmini (KARAR 161 b, alan geldiyse).
     static func acipKapama(_ k: SKKotasyonDTO) -> Double {
-        k.openCosts + k.closeFee
+        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)
     }
 }
 

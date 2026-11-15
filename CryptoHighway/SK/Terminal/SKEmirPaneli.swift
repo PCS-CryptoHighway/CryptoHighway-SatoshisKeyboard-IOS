@@ -263,7 +263,8 @@ struct SKKotasyonListesi: View {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.openFee", value: "Open fee"), deger: d(k?.openFee),
                              bilgi: "terminal.costs") { SKIzKodu("UCGHJ635") }
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.impact", value: "Price impact"), deger: d(k?.impactFee))
-            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.slippage", value: "Slippage (est.)"), deger: d(k?.slippageUsd))
+            // X286 · KARAR 161 (a): giriş + çıkış kayması tahmini (her satır yine 2 hane, KARAR 52 e).
+            SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.slippage", value: "Slippage (est.)"), deger: d(k.map(SKKotasyonToplami.kayma)))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.closeFee", value: "Close fee (est.)"), deger: d(k?.closeFee))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.borrow", value: "Borrow"),
                              deger: k.map { AppLocale.t("terminal.perHour", SKSanalDolar.metin($0.borrowPerHour, dil: AppLocale.paraDili)) } ?? "—", bilgi: "terminal.costs")
