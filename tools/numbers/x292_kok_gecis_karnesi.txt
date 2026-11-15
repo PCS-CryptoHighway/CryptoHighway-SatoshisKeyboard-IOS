@@ -1,0 +1,12 @@
+M0 temiz kopya exit=0  ✅ X292 kök geçişi: 6 `UIView.transition` tarandı, kök yazan 5 geçişin hepsi `performWithoutAnimation` içinde ·
+✅ M1 zorla güncelleme kökü yine çıplak (köşeden büyür) → exit=1 (G1) 🔴 X292 G2: zorla güncelleme: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UI
+✅ M2 çevrimdışı perde kökü yine çıplak → exit=1 (G1) 🔴 X292 G2: çevrimdışı perde: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UI
+✅ M3 geri yükleme kökü yine çıplak → exit=1 (G1) 🔴 X292 G2: geri yükleme: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UIView
+✅ M4 giriş akışı kökü yine çıplak → exit=1 (G1) 🔴 X292 G2: giriş akışı: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UIView.
+✅ M5 ana akış kökü yine çıplak (X279-b geri alınır) → exit=1 (G1) 🔴 X292 G2: ana akış: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UIView.per
+✅ M6 geri yükleme geçişi flip olur → exit=1 (G2) 🔴 X292 G2: geri yükleme: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UIView
+✅ M7 zorla güncelleme geçişi kısalır → exit=1 (G2) 🔴 X292 G2: zorla güncelleme: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UI
+✅ M8 yeni dosyada yeni çıplak kök geçişi doğar → exit=1 (G1) 🔴 X292 G1: CryptoHighway/SceneDelegate.swift:73 — `UIView.transition` animasyon bloğunda 1 çıplak `r
+✅ M9 sarmalayıcı adı bozulur (sarılmamış sayılmalı) → exit=1 (G1) 🔴 X292 G2: geri yükleme: kök `UIView.transition(… 0.35 · .transitionCrossDissolve …)` içinde `UIView
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ X292 kök geçişi: 6 `UIView.transition` tarandı, kök yazan 5 geçişin hepsi `performWithoutAnimation
+TOPLAM 10/10

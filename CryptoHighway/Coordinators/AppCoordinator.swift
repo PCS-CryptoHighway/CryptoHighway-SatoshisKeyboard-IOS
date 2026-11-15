@@ -303,7 +303,10 @@ final class AppCoordinator: Coordinator {
             duration: 0.35,
             options: .transitionCrossDissolve,
             animations: {
-                window.rootViewController = hosting
+                // X292 · aynı onarım (X279-b): kök animasyon bağlamının DIŞINDA yazılır — yalnız cross-dissolve, köşeden büyüme yok.
+                UIView.performWithoutAnimation {
+                    window.rootViewController = hosting
+                }
             },
             completion: nil
         )
@@ -409,7 +412,10 @@ final class AppCoordinator: Coordinator {
             duration: 0.35,
             options: .transitionCrossDissolve,
             animations: {
-                window.rootViewController = hosting
+                // X292 · aynı onarım (X279-b): kök animasyon bağlamının DIŞINDA yazılır — yalnız cross-dissolve, köşeden büyüme yok.
+                UIView.performWithoutAnimation {
+                    window.rootViewController = hosting
+                }
             },
             completion: nil
         )
@@ -427,7 +433,10 @@ final class AppCoordinator: Coordinator {
             duration: 0.35,
             options: .transitionCrossDissolve,
             animations: {
-                window.rootViewController = savedVC
+                // X292 · aynı onarım (X279-b): kök animasyon bağlamının DIŞINDA yazılır — yalnız cross-dissolve, köşeden büyüme yok.
+                UIView.performWithoutAnimation {
+                    window.rootViewController = savedVC
+                }
             },
             completion: { [weak self] _ in
                 self?.savedViewController = nil
@@ -712,7 +721,10 @@ final class AppCoordinator: Coordinator {
             duration: 0.35,
             options: .transitionCrossDissolve,
             animations: {
-                window.rootViewController = hosting
+                // X292 · aynı onarım (X279-b): kök animasyon bağlamının DIŞINDA yazılır — yalnız cross-dissolve, köşeden büyüme yok.
+                UIView.performWithoutAnimation {
+                    window.rootViewController = hosting
+                }
             },
             completion: nil
         )
