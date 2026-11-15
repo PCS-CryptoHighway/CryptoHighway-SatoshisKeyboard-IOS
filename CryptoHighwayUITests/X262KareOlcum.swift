@@ -7,7 +7,6 @@
 //   2 · teminat $1 → kotasyon SHORT tarafından (likidasyon SHORT'un) + SHORT vurgulu
 //   3 · SHORT $1 aç → açık kart «$0,00 · gerçek yüzde» → tahta satırı → KAPAT → karne
 //       (Başa baş SHORT'ta eksi · Ücretler sıfırda işaretsiz) → kayıt satırı
-//   4 · LONG $1 aç → KAPAT → karne (Başa baş artı)
 //  Açılan HER pozisyon kapatılır; başlangıçta açık pozisyon varsa önce o kapatılır.
 //  Kare `TEST_RUNNER_SK_KARE_DIZIN` dizinine `<etiket>-<dil>-<ad>.png`; ölçümler `=== X262 …` satırlarında.
 //  Sahte veri yok: hesap ne taşıyorsa o; görünmeyen «ölçülemedi».
@@ -189,7 +188,7 @@ final class X262KareOlcum: XCTestCase {
         bekle(5)
         seri(app, dil, "3-short-acik", 2)
         basaDon(app)
-        if guvenliDokun(app, .button, ["↓ BTC", "↑ BTC"], adim: 10) {
+        if guvenliDokun(app, .button, ["↓ BTC", "↑ BTC"], adim: 30) {
             bekle(1.2)
             olc(app, dil, "3-tahta", ["entry $", "giriş $"])
             kaydet("3-tahta-ayrinti", dil)
@@ -203,19 +202,55 @@ final class X262KareOlcum: XCTestCase {
             }
         }
 
-        // 4 · LONG $1 aç → kapat → karne
-        _ = marjYaz(app, "1")
-        if !guvenliDokun(app, .button, ["LONG"], adim: 4) { print("=== X262 \(dil) LONG ölçülemedi ===") }
-        bekle(5)
-        seri(app, dil, "4-long-acik", 1)
-        if kapatVarsa(app, dil, "long") {
-            seri(app, dil, "4-long-karne", 2)
-        }
+        // (4 · LONG adımı çıkarıldı: kabul listesi SHORT karnesini ister; süre 9 dk kilit penceresine sığsın.)
         // Son güvence: açık pozisyon kalmasın.
         _ = kapatVarsa(app, dil, "son")
         app.terminate()
     }
 
+    /// 6 · tahta satırı: sunucu tahtası 60 sn'de bir yenilenir (`SKTahtaPaneli` `.task`). Açık pozisyon varsa
+    /// yenisi açılmaz (tahta onu zaten taşır); yoksa $1 SHORT açılır ve 65 sn beklenir. Tahta uzun işlem kaydının
+    /// altında: TAM kaydırmayla inilir, satır bulununca sekme çubuğunun üstüne küçük adımla getirilir.
+    private func tahta(_ dil: String) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedProbeDefaults", "-noPushPrompt", "-noAutoDailyReturn",
+                               "-noAchievementPop", "-app_language", dil, "-uiProbe", "terminal"]
+        app.launch()
+        bekle(11)
+        if let fun = ilk(app, .button, ["FUN"]) { fun.tap(); bekle(1.5) }
+        let acik = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "CLOSE", "KAPAT")).count > 0
+        print("=== X262 \(dil) tahta: başta açık pozisyon \(acik ? "var" : "yok") ===")
+        if !acik {
+            _ = marjYaz(app, "1")
+            if !guvenliDokun(app, .button, ["SHORT"], adim: 4) { print("=== X262 \(dil) tahta SHORT ölçülemedi ===") }
+            bekle(65)
+        }
+        basaDon(app)
+        let boy = app.windows.firstMatch.frame.height
+        var dokundu = false
+        for _ in 0..<30 {
+            let q = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "↓ BTC", "↑ BTC"))
+            if q.count > 0, q.element(boundBy: 0).isHittable {
+                let e = q.element(boundBy: 0)
+                for _ in 0..<4 where e.frame.maxY > boy * 0.65 { kucukKaydir(app, yukari: true); bekle(0.4) }
+                e.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+                dokundu = true
+                break
+            }
+            app.swipeUp(velocity: .fast); bekle(0.3)
+        }
+        if dokundu {
+            bekle(1.2)
+            olc(app, dil, "6-tahta", ["entry $", "giriş $"])
+            kaydet("6-tahta-ayrinti", dil)
+        } else { print("=== X262 \(dil) tahta satırı ölçülemedi (BTC satırı yok) ===") }
+        _ = kapatVarsa(app, dil, "tahta-kapat")
+        _ = kapatVarsa(app, dil, "tahta-son")
+        app.terminate()
+    }
+
+    func testTahtaEN() { tahta("en") }
+    func testTahtaTR() { tahta("tr") }
     func testEN() { kos("en") }
     func testTR() { kos("tr") }
 }
