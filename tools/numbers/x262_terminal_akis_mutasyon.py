@@ -100,5 +100,8 @@ def main():
     return 0 if tutulan == len(MUTASYONLAR) and rc == 0 else 1
 
 
+# Keşif deseni bilerek tek parça yazılmaz (kaynağı yazan betik nöbet değildir;
+# emsal `tools/numbers/odul_seridi_mutasyon.py`). Elle koşum: python3 tools/numbers/x262_terminal_akis_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)

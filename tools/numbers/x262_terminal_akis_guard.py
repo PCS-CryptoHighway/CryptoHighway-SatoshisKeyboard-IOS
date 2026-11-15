@@ -231,9 +231,12 @@ def main() -> int:
         for s in k:
             print(f"🔴 {s}")
         return 1
-    print("✅ X262 TERMİNAL AKIŞ: kotasyon son basılan taraftan + vurgu · boş teminat bantta (Onay 284 baytı) · "
-          "başa baş ham fiyat ekseninde (6 vektör) · sıfırın elle işareti yok · tahta satırı taraf + giriş · yaş · PnL% "
-          "(3 gövde çözüldü)")
+    terminal = len(list((SK / "Terminal").glob("*.swift")))
+    vektor = PROBE.count('bak("') + PROBE.count(".isNaN")
+    govdeler = PROBE.count("d.decode(SKTahtaSatiriDTO.self")
+    print(f"✅ X262 TERMİNAL AKIŞ: kotasyon son basılan taraftan + vurgu · boş teminat bantta (Onay 284, {len(ONAY284)} dil) · "
+          f"başa baş ham fiyat ekseninde ({vektor} vektör) · {terminal} Terminal dosyasında elle işaret yok · "
+          f"tahta satırı taraf + giriş · yaş · PnL% ({govdeler} gövde çözüldü)")
     return 0
 
 
