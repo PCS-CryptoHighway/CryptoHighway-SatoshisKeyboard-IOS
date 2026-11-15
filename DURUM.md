@@ -13,6 +13,7 @@
 | LeaderBoard (LFA bağlamı) | **ölçülemedi** (UI testi bu bağlama ulaşmıyor) | **ölçülemedi** — nöbet C1/C3 kapsar |
 | İtilen rota varyantları | kare yok | **ölçülemedi** karede — nöbet C2/C4 kapsar |
 
+- **Raylı son kare (6022d63a, `x265-sonra2`, EN 09:54 + TR 10:03):** EN ve TR aynı — Streak kart y87, Teçhizat y87 üstünde 0, Laser y100, Tutorials y167 kısa sayfa; dört sayfada kapsül altında 0. Ray seçili çipi gösteriyor (`tr-train-tutorials-ust` REHBERLER, `en-dojo-laser-ust` LFA LASER).
 - **Gerileme taraması (X258 listesinin tamamı, 33 sayfa: 29'u g1–g6 EN + 4 X265 sayfası EN ve TR; ayrıca 6 sayfa TR tekrarı gtr1–2 → 43 ölçüm; dd-x258b = 6022d63a build, `X258-kare/sonra3`):** hepsinde **kapsül altında etkileşimli 0 · metin 0**. `train-dojo-lfa` (LFA Core, lintel kartlı oyun sayfası, kaydırmaz) kart y167 doğal — kapsam dışı değil, kasıtlı (C5).
 - **Nöbet** `x265_yapiskan_cubuk_guard` (C1–C7 · V1) onarımda ✅; mutasyon **27/27**. Komşu nöbetler yeşil: sk_chrome, sk_train, sk_ajan_gorev, k4_ablation, kabuk_kimlik, x258, sk_kabuk_x97, sk_ray_37, sk_kabuk_sozlesme, sk_sinyal_seridi_550. Filo `SK_SUNUCU_WORKTREE=Server-ayna-2465` **✅ 589 · kırmızı 0**. Debug build (TEST BUILD SUCCEEDED), Package.resolved temiz.
 - **Açık:** «Henüz sinyal yok» gerekçe satırı boş — Onay turunda.
