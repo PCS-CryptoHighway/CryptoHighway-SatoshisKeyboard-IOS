@@ -1,3 +1,19 @@
+## 2026-11-15 · iOS X272 — grafik açılışında son değer etiketi eski kapanışı parlak yazmaz (KARAR 97, X267 emsali; TF 2017 ara doğrulama Q8) · dal `sk-x272-etiket-tahta`, taban origin/sk **7cc1994b** · worktree `IOS-x272` · orkestra b194c933 · **push yok, iniş orkestranın**
+
+- **Kök (ölçüldü, kod):** Pro açılışta `MarketViewModel.swift:217` (taban) sunucu geçmişini `candles`a aynen yazar — son nokta yaşı bilinmeyen eski kapanış; başlık `lastPrice` zaten canlı, tik son mumu yalnız fiyat DEĞİŞİNCE ezer (`:81` / `:102` `price != self.lastPrice`). `CryptoView.swift:219` ve `CoinDetailView.swift:78` `TradingChart`a `sonDegerSolukHex` vermiyordu → LWC etiketi ilk tike dek eski kapanışta, parlak (kare 33 · 36: 64.312,21 ↔ 64.376,41; 64.330,01 ↔ 64.465,63). SK Terminal (`SKFiyatGrafigi.swift:226`) ve Train (`SKTrainGrafigi.swift:365`) aynı sınıf: ilk yüklemede son mum yanıtın (önbellek) kapanışı, etiket ilk tike dek veri renginde.
+- **Onarım (mevcut X249 soluk etiket düzeneği, yeni söz / zamanlayıcı / yoklama yok):** `MarketViewModel.canliTikUygulandi` — `start` ve yanıt yazımı düşürür, `applyTickToCandles` kaldırır; Pro + coin ayrıntısı `sonDegerSolukHex: canliTikUygulandi ? nil : solukRenk`. SK: `@State canliTikUygulandi` — anahtarın / piyasanın ilk yüklemesinde ve görünür + önde olunca (`onChange(of: etkin)`) düşer, tik kararı `.yok` değilse kalkar; `SKTrainGrafikSunum.sonDegerSoluk(… canliTikUygulandi:)` (Terminal da aynı saf kuralı çağırır, `perp: false`). OFFLINE'da kural değişmedi (seri zaten soluk).
+
+| `TradingChart` yüzeyi | Önce | Sonra |
+|---|---|---|
+| Pro (`CryptoView`, SK + Classic aynı görünüm) | ilk tike dek eski kapanış parlak | ilk tike dek soluk |
+| Pro coin ayrıntısı (`CoinDetailView`) | aynı | ilk tike dek soluk |
+| SK Terminal + Arena + LSA (`SKFiyatGrafigi`) | yalnız LAST TRADE'de soluk; açılışta yanıtın kapanışı parlak | + açılışta ilk tike dek soluk |
+| Train spot (`SKTrainGrafigi .spot`) | yalnız LAST TRADE'de soluk | + açılışta ilk tike dek soluk |
+| Train perp (P08) | LAST TRADE / canlı mark yokken soluk (X267) | aynı + ilk mark tikine dek soluk |
+
+- **Nöbet** `x272_etiket_acilis_guard` (A1 model · A2 Pro çağrıları · R1 her `TradingChart(` `sonDegerSolukHex:` verir · B1 SK sarmalayıcıları · S1 swiftc 32 vaka · P1 · V1), mutasyon **28/28**. `x248_grafik_kenar_guard` K3 çapaları yeni çağrıya uyarlandı, mutasyon **36/36**. **NOBET_TABANI 597 → 598.** Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 598 NÖBET, KIRMIZI YOK**. Debug **BUILD SUCCEEDED** (`~/sk-data/dd-x272`, `Package.resolved` temiz) · ad taraması 0.
+- **Ölçülemedi:** kare (simülatör bu işte yasak — orkestra alacak: Pro 1G + «Tümü» açılış +0,1…2 sn, SK Terminal açılışı, Train spot ders açılışı; EN + TR). Perf ölçülmedi (yayın yalnız yükleme + ilk tik).
+
 ## 2026-11-15 · iOS X261 — TF 2017 öncesi elle deneme: küçük görünüm / mantık kusurları · dal `sk-x261-gorunum`, taban origin/sk **2c25d598** · worktree `IOS-x261` · orkestra 9624ef27 · **push yok, iniş orkestranın**
 
 - **Sınıflama (a kusur → onarıldı · b bilerek → dokunulmadı · c ürün kararı → öneri):**
