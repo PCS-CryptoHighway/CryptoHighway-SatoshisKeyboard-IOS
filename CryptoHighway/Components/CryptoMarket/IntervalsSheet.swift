@@ -50,6 +50,8 @@ struct IntervalsSheet: View {
                                     .stroke(lineWidth: normalize(1))
                                     .foregroundStyle(isSelected ? Color.rdlAmberCH : Color.rdlMetin)
                             )
+                            // X305 (TF 2017, aynı rol: aralık çipi): zemin yalnız çerçeve çizgisi — içi dokunulmazdı.
+                            .contentShape(RoundedRectangle(cornerRadius: normalize(8)))
                             .onTapGesture {
                                 hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                                 if isSelected {

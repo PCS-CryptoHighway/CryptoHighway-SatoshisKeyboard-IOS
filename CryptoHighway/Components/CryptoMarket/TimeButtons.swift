@@ -91,6 +91,9 @@ struct TimeButtons: View {
                                     RoundedRectangle(cornerRadius: normalize(6))
                                         .foregroundStyle(selectedTime == time ? accent.opacity(0.14) : .clear)
                                 )
+                                // X305 (TF 2017): seçili olmayan çipin zemini `.clear` — dokunulamaz; dokunma alanı yalnız
+                                // yazının kutusuydu (EN «All» 11,7 × 12,3 pt, XCUITest ağacı). Çizilen çipin tamamı dokunulur.
+                                .contentShape(RoundedRectangle(cornerRadius: normalize(6)))
                                 .foregroundStyle(selectedTime == time ? accent : Color.rdlSolukIkincil)
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
