@@ -24,6 +24,8 @@ K/Z SUNUCUNUN sayısıdır (KARAR 61). Kurallar:
                  `.spot` (altı ders birebir); perp kaynakta spot WS tiki uygulanmaz, spot «son nokta»ya yazılmaz.
   T8 SÖZLÜK    — kullanılan `sk.train.p08.*` anahtarları EN+TR'de, EN değeri koddaki varsayılanla aynı; blok Onay 208.
   T9 ROZET     — üst canlı rozeti P08'de sunucunun perp alanlarından (`SKKalipCanliDurumu`).
+                 KARAR 97 Ek 1 · X252: rozet EKRANDAKİ sayıyı anlatır — pozisyon yokken anlık görüntü «SON İŞLEM»
+                 (nabızsız), önizleme yolda «bağlanıyor», okunamadı / perp canlısız «çevrimdışı»; spot akışa düşüş yok.
   T10 BAĞ      — DTO alanları Server S-P08 Zod'uyla birebir: `TasfiyeGorunurDurumSemasi` (+ iç atr · esikAtr · funding ·
                  FundingSatiri) ve `TasfiyeOnizlemeDtoSemasi` iki dalı (kalip/dal ayıracı hariç); ders kartı `bitis`
                  (`KART_BITISLERI`) → `sk.train.kart.bitis.pozisyon` ilk dal; 409 `neden` adları Server'da.
@@ -60,6 +62,7 @@ SRV = UYG / "SK/Train/SKTrainServisi.swift"
 GRF = UYG / "SK/Train/SKTrainGrafigi.swift"
 PYS = UYG / "SK/Servis/SKPiyasaServisi.swift"
 HAM = UYG / "SK/Ekranlar/SKM3KokYoklamasi.swift"
+BES = UYG / "SK/Uyanis/SKUyanisRoot.swift"
 EN = UYG / "Localization/en.lproj/Localizable.strings"
 TR = UYG / "Localization/tr.lproj/Localizable.strings"
 ENV = KOK / "tools/numbers/istek_seli_envanter.tsv"
@@ -100,13 +103,18 @@ def probe() -> tuple[bool | None, str]:
     m_ek = re.search(r"// MARK: - SKHamJSON · Train ekleri.*", mod, re.S)
     m_saf = re.search(r"// P08-SAF:BAS\n(.*?)// P08-SAF:SON", par, re.S)
     m_ham = re.search(r"\nenum SKHamJSON: Decodable \{.*?\n\}\n", HAM.read_text(encoding="utf-8"), re.S)
-    if not (m_mod and m_ek and m_saf and m_ham and PROBE.is_file() and FIKSTUR.is_file()):
-        return False, "kesit bulunamadı (P08 modelleri · SKHamJSON ekleri · P08-SAF · SKHamJSON · probe · fikstür)"
+    # KARAR 97 Ek 1 · X252: `SKP08Saf.canli` rozet hâlini `SKBeslemeDurumu` olarak döner. Enum'un gövdesi uygulama
+    # bağımlı (PriceStore · RealTimeCenter) → kesite yalnız GERÇEK vaka satırları alınır (ilk `static func`a dek).
+    m_bes = re.search(r"\nenum SKBeslemeDurumu: Equatable \{\n(.*?)\n    static func", BES.read_text(encoding="utf-8"), re.S)
+    vakalar = re.findall(r"^    case (\w+)$", m_bes.group(1), re.M) if m_bes else []
+    bes = "enum SKBeslemeDurumu: Equatable {\n" + "".join(f"    case {v}\n" for v in vakalar) + "}\n"
+    if not (m_mod and m_ek and m_saf and m_ham and PROBE.is_file() and FIKSTUR.is_file()) or len(vakalar) < 4:
+        return False, "kesit bulunamadı (P08 modelleri · SKHamJSON ekleri · P08-SAF · SKHamJSON · SKBeslemeDurumu · probe · fikstür)"
     env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
     with tempfile.TemporaryDirectory(prefix="sk-p08-") as d:
         kesit = Path(d) / "Kesit.swift"
         kesit.write_text("import Foundation\n" + m_ham.group(0) + "\n" + m_ek.group(0) + "\n" + m_mod.group(0) + "\n"
-                         + m_saf.group(1), encoding="utf-8")
+                         + bes + "\n" + m_saf.group(1), encoding="utf-8")
         cikti = Path(d) / "probe"
         try:
             derle = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(kesit), str(PROBE), "-o", str(cikti)],
@@ -333,8 +341,17 @@ def main() -> int:
 
     # T9 · canlı rozet + şerit (iniş d1 D1 · KARAR 97): pozisyon yokken önizleme anlık görüntüsü canlı sayılmaz
     for parca, neden in (
-        (".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon).map", "kalıp canlı durumu (perp) bildirilmiyor"),
-        ("static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar\n    }", "rozet pozisyon yokken önizlemeden canlı diyor (D1)"),
+        # KARAR 97 Ek 1 · X252: rozet ekrandaki sayının hâli; pozisyon yokken spot akışa düşmez (`nil` yok), anlık görüntü
+        # «SON İŞLEM» (canlı değil), önizleme şeridin okuduğu aynı eşleşen önizleme.
+        (".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon,\n"
+         "                                          eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },\n"
+         "                                          onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir: SKTrainServisi.istenebilir))",
+         "kalıp canlı durumu ekrandaki sayıdan bildirilmiyor (X252)"),
+        ("                      onizlemeOkunamadi: Bool, istenebilir: Bool) -> SKBeslemeDurumu {\n"
+         "        if let g { return g.canliVar ? .canli : .cevrimdisi }\n"
+         "        if eslesen?.canli != nil { return .sonIslem }\n"
+         "        if eslesen != nil || onizlemeOkunamadi || !istenebilir { return .cevrimdisi }\n"
+         "        return .baglaniyor\n    }", "rozet pozisyon yokken ekrandaki sayıyı anlatmıyor (X252 · D1)"),
         ("let son = g == nil ? eslesen?.canli?.sonIslem : canliSon", "şerit eşleşmeyen önizlemeden okuyor (D1)"),
         ("let atr = g?.atr.deger ?? eslesen?.atr", "şerit ATR'si eşleşmeyen önizlemeden (D1)"),
         ("foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri)", "önizleme anlık görüntüsü canlı renkte (D1)"),

@@ -177,10 +177,19 @@ struct P08PozisyonProbe {
         bak("D11 kapat gövdesi", SKP08Saf.kapatGovdesi == ["islem": .metin("kapat")])
 
         // D12 · canlı rozet
-        bak("D12 pozisyon canlı", SKP08Saf.canli(pozisyon: c) == true)
-        bak("D12 pozisyon OFFLINE", SKP08Saf.canli(pozisyon: o) == false)
-        // İniş d1 D1: pozisyon yokken önizleme anlık görüntüsü rozete söz söyletmez (KARAR 97).
-        bak("D12 pozisyon yokken söz yok", SKP08Saf.canli(pozisyon: nil) == nil)
+        // KARAR 97 Ek 1 · X252: rozet ekrandaki sayının hâli; hiçbir hâlde `nil` (spot akışa düşüş) yok.
+        func rz(_ g: SKTrainTasfiyeGorunurDurumu?, _ e: SKTrainTasfiyeOnizlemesi.Acilis?, hata: Bool = false,
+                istenir: Bool = true) -> SKBeslemeDurumu {
+            SKP08Saf.canli(pozisyon: g, eslesen: e, onizlemeOkunamadi: hata, istenebilir: istenir)
+        }
+        bak("D12 pozisyon canlı", rz(c, nil) == .canli && rz(c, ao, hata: true, istenir: false) == .canli)
+        bak("D12 pozisyon OFFLINE", rz(o, a) == .cevrimdisi)
+        bak("D12 pozisyon yokken anlık görüntü = SON İŞLEM (canlı değil)", a.canli != nil && rz(nil, a) == .sonIslem
+            && rz(nil, a, hata: true) == .sonIslem)
+        bak("D12 önizleme perp canlısız = OFFLINE", ao.canli == nil && rz(nil, ao) == .cevrimdisi)
+        bak("D12 önizleme okunamadı = OFFLINE", rz(nil, nil, hata: true) == .cevrimdisi)
+        bak("D12 istenemez = OFFLINE", rz(nil, nil, istenir: false) == .cevrimdisi)
+        bak("D12 önizleme yolda = bağlanıyor", rz(nil, nil) == .baglaniyor)
 
         // D13 · ritim sabitleri
         bak("D13 ≤ 4/sn", SKP08Saf.kaydiriciOnizlemeSn >= 0.25)

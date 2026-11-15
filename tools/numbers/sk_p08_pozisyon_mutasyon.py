@@ -116,11 +116,19 @@ MUTANTLAR = [
     ("T8e ayna anahtarı yok", EN, '"sk.train.tasfiye.uyari" = "Liquidation is under one hourly range away.";\n', ""),
     ("T8c Onay notu yok", TR, "TR Onay 208 ✅", "TR onay ✅"),
     # ── T9 rozet ──
-    ("T9a rozet bildirilmez", KAL, ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon).map",
-     ".preference(key: SKKalipCanliDurumu.self,\n                    value: Optional<Bool>.none.map"),
+    ("T9a rozet bildirilmez", KAL, ".preference(key: SKKalipCanliDurumu.self,\n                    value: SKP08Saf.canli(pozisyon: pozisyon,",
+     ".preference(key: SKKalipCanliDurumu.self,\n                    value: Optional<SKBeslemeDurumu>.none ?? SKP08Saf.canli(pozisyon: pozisyon,"),
+    # KARAR 97 Ek 1 · X252
+    ("X252a rozet şeritten ayrı önizleme", KAL, "eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },",
+     "eslesen: onizleme,"),
+    ("X252b okuma hatası yutulur", KAL, "onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir:", "onizlemeOkunamadi: false, istenebilir:"),
     # ── iniş d1 ──
-    ("D1a rozet önizlemeden canlı", PAR, "    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar\n    }",
-     "    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {\n        g?.canliVar ?? true\n    }"),
+    ("D1a rozet önizlemeden canlı", PAR, "        if eslesen?.canli != nil { return .sonIslem }\n",
+     "        if eslesen?.canli != nil { return .canli }\n"),
+    ("X252c çevrimdışı bağlanıyor sayılır", PAR, "        if eslesen != nil || onizlemeOkunamadi || !istenebilir { return .cevrimdisi }\n",
+     "        if eslesen != nil || !istenebilir { return .cevrimdisi }\n"),
+    ("X252d perp canlısız önizleme bağlanıyor", PAR, "        if eslesen != nil || onizlemeOkunamadi || !istenebilir { return .cevrimdisi }\n",
+     "        if onizlemeOkunamadi || !istenebilir { return .cevrimdisi }\n"),
     ("D1b şerit eşleşmeyen önizleme", KAL, "let son = g == nil ? eslesen?.canli?.sonIslem : canliSon", "let son = g == nil ? onizleme?.canli?.sonIslem : canliSon"),
     ("D1c anlık görüntü canlı renkte", KAL, "foregroundStyle(canliSon == nil ? Color.rdlSoluk : Color.rdlVeri)", "foregroundStyle(son == nil ? Color.rdlSoluk : Color.rdlVeri)"),
     ("Z1a çözülemeyen durumda kutu", KAL, "(535a H).\n                    SKKalipIskeleti()\n", "(535a H).\n                    kutu(k, karar: karar)\n"),

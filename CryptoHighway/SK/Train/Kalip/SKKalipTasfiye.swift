@@ -97,8 +97,11 @@ struct SKKalipTasfiye: SKKalipGorunumu {
             // §3 ders 5: arka plandan dönünce yeniden okunur (K/Z · mesafe · funding).
             baglam.yenidenSor()
         }
+        // KARAR 97 Ek 1 · X252: rozet şeritteki sayının hâli (eşleşen önizleme = şeridin okuduğu aynı kaynak).
         .preference(key: SKKalipCanliDurumu.self,
-                    value: SKP08Saf.canli(pozisyon: pozisyon).map { $0 ? .canli : .cevrimdisi })
+                    value: SKP08Saf.canli(pozisyon: pozisyon,
+                                          eslesen: SKTasfiyeKurulumu(baglam.ders.sabitler).flatMap { eslesenOnizleme($0) },
+                                          onizlemeOkunamadi: onizlemeHatasi != nil, istenebilir: SKTrainServisi.istenebilir))
     }
 
     @ViewBuilder

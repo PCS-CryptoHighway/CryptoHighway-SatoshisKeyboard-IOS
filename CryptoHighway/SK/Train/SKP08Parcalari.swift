@@ -142,11 +142,19 @@ enum SKP08Saf {
 
     static var kapatGovdesi: [String: SKHamJSON] { ["islem": .metin("kapat")] }
 
-    /// Üst canlı rozeti (`SKKalipCanliDurumu`): P08 WS spot fiyatı kullanmaz — açık pozisyonda canlılık sunucunun
-    /// 1 sn tazelenen perp alanlarından. İniş d1 D1 (KARAR 97): pozisyon yokken söz YOK (`nil`) — açılış önizlemesi
-    /// yalnız seçim değişince alınan anlık görüntüdür, «CANLI» diyemez; rozet varsayılan beslemeyi okur (P07 d2 B4 kuralı).
-    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?) -> Bool? {
-        g?.canliVar
+    /// Üst canlı rozeti (`SKKalipCanliDurumu`). KARAR 97 Ek 1 · X252: rozet EKRANDAKİ sayının hâlini söyler, başka bir
+    /// akışı değil. P08 WS spot fiyatı kullanmaz; Terminal'in spot akışı bu ekrandaki hiçbir sayıyı beslemez → dönüş hiçbir
+    /// hâlde `nil` değil (eskiden pozisyon yokken `nil` → rozet spot BTC'yi okuyup duran fiyatın üstünde «CANLI» diyordu, S13).
+    ///   · Pozisyon açıkken: sunucunun 1 sn tazelenen perp alanları → canlı / çevrimdışı (değişmedi).
+    ///   · Pozisyon yokken şeritteki «SON» = şimdiki seçimle eşleşen açılış önizlemesinin anlık görüntüsü (İniş d1 D1:
+    ///     yalnız seçim değişince okunur, soluk). Sayı ekrandaysa «SON İŞLEM» (`.sonIslem`, nabız yok) · önizleme geldi
+    ///     ama perp canlı yok, okunamadı ya da istenemez → çevrimdışı · henüz gelmedi → bağlanıyor.
+    static func canli(pozisyon g: SKTrainTasfiyeGorunurDurumu?, eslesen: SKTrainTasfiyeOnizlemesi.Acilis?,
+                      onizlemeOkunamadi: Bool, istenebilir: Bool) -> SKBeslemeDurumu {
+        if let g { return g.canliVar ? .canli : .cevrimdisi }
+        if eslesen?.canli != nil { return .sonIslem }
+        if eslesen != nil || onizlemeOkunamadi || !istenebilir { return .cevrimdisi }
+        return .baglaniyor
     }
 }
 // P08-SAF:SON

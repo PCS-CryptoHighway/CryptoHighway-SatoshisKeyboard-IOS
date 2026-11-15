@@ -194,8 +194,10 @@ enum SKBeslemeDurumu: Equatable {
     /// ama BU sembolde son işlem tazelik eşiğinden eski (SOL'de 5 sn'lik doğal
     /// sessizlik). Bağlantı kopmadı ⇒ OFFLINE DEĞİL (canlı dil, KARAR 52); fiyat da
     /// taze değil ⇒ LIVE değil, para yolu kapalı kalır (sunucu aynı 5 sn'de 409).
-    /// Rozet onaylı "LAST TRADE" (`terminal.price.lastKnown`). Yalnız terminal
-    /// okuması (`SKTerminalBesleme.durum`) üretir; uyanış (`hesapla`) üretmez.
+    /// Rozet onaylı "LAST TRADE" (`terminal.price.lastKnown`). Terminal okuması
+    /// (`SKTerminalBesleme.durum`) ve KARAR 97 Ek 1 · X252 ile Train kalıbının
+    /// kendi bildirimi (`SKKalipCanliDurumu`: ekrandaki fiyat tek seferlik okuma,
+    /// ör. P08 pozisyon yokken `SKP08Saf.canli`) üretir; uyanış (`hesapla`) üretmez.
     case sonIslem
 
     /// `sonMesajYasiMs`: son BTC mesajından bu yana geçen süre (`nil` = bu
