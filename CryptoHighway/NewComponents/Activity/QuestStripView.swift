@@ -307,7 +307,7 @@ struct QuestStripView: View {
                     // ZERO LAW — 28pt halkanın içine kelime sığmaz; ileri bakan
                     // sıkı biçim ("TO 5") hedefi korur, sıfır glifini basmaz.
                     Text(quest.progress > 0
-                         ? "\(quest.progress)/\(quest.target)"
+                         ? "\(formattedQuantity(quest.progress, dil: AppLocale.paraDili))/\(formattedQuantity(quest.target, dil: AppLocale.paraDili))"
                          : ZeroLaw.toTarget(quest.target))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.rdlMetin.opacity(0.7))

@@ -212,7 +212,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                                     // (÷100, h.34; P1X adı görünmez), Gold adıyla.
                                     title: crown?.title ?? (isGold ? AppLocale.t("topup.secured.gold")
                                                                    : AppLocale.t("topup.secured.other", P1XSymbol.kisaAd(item.currency).buyukHarf(.kod))),
-                                    subtitle: crown?.subtitle ?? (isGold ? "+\(item.amount) Gold"
+                                    subtitle: crown?.subtitle ?? (isGold ? "+" + formattedQuantity(item.amount, dil: AppLocale.paraDili) + " Gold"
                                                                          : "+" + P1XSymbol.tutar(item.amount, birim: item.currency, dil: AppLocale.paraDili)),
                                     accentHex: isGold ? Color.brandAmberBrightHex : Color.tierProHex,
                                     rank: rank,

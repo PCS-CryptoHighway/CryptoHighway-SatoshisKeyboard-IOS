@@ -777,7 +777,7 @@ private struct HighwayPassProximityNudge: View {
     private func premiumRewardName(_ tiers: [SeasonTierDTO]?, at tier: Int) -> String? {
         guard let t = tiers?.first(where: { $0.tier == tier && $0.track == "PREMIUM" }),
               !t.claimed else { return nil }
-        if t.deltaGold > 0 { return "+\(t.deltaGold) Gold" }
+        if t.deltaGold > 0 { return "+" + formattedQuantity(t.deltaGold, dil: AppLocale.paraDili) + " Gold" }
         if let label = t.label, !label.isEmpty { return label }
         return nil
     }

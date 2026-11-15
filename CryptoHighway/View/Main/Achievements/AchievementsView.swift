@@ -233,7 +233,7 @@ struct AchievementsView: View {
         } label: {
             let isActive = selectedCategory == nil
             // ZERO LAW — çip sayacı sıfırken ileri bakan sıkı biçim ("TO 42").
-            Text("\(AppLocale.t("ach.ui.all"))  ·  \(vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)/\(vm.totalCount)" : ZeroLaw.toTarget(vm.totalCount))")
+            Text("\(AppLocale.t("ach.ui.all"))  ·  \(vm.totalUnlocked > 0 ? "\(formattedQuantity(vm.totalUnlocked, dil: AppLocale.paraDili))/\(formattedQuantity(vm.totalCount, dil: AppLocale.paraDili))" : ZeroLaw.toTarget(vm.totalCount))")
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                 .foregroundStyle(isActive ? Color.rdlZemin : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
@@ -259,7 +259,7 @@ struct AchievementsView: View {
                 // ZERO LAW — kategori çipi "Combat · 0/6" yerine "Combat · TO 6".
                 let catUnlocked = vm.unlockedCount(for: cat)
                 let catTotal = vm.totalCount(for: cat)
-                Text("\(cat.displayName)  ·  \(catUnlocked > 0 ? "\(catUnlocked)/\(catTotal)" : ZeroLaw.toTarget(catTotal))")
+                Text("\(cat.displayName)  ·  \(catUnlocked > 0 ? "\(formattedQuantity(catUnlocked, dil: AppLocale.paraDili))/\(formattedQuantity(catTotal, dil: AppLocale.paraDili))" : ZeroLaw.toTarget(catTotal))")
                     .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                     .skTekSatir()
             }
@@ -363,7 +363,7 @@ struct AchievementsView: View {
                 // Dokunulmamış rozet hedefini gösterir: "TO 10".
                 // OKUNAMAZ (2026-10-08) — kaynak okunmadıysa (nil) "—": "TO 10 /
                 // Not started" okunmamış oyuncuya söylenmez.
-                Text(ach.progress.map { $0 > 0 ? "\($0)/\(ach.threshold)" : ZeroLaw.toTarget(ach.threshold) }
+                Text(ach.progress.map { $0 > 0 ? "\(formattedQuantity($0, dil: AppLocale.paraDili))/\(formattedQuantity(ach.threshold, dil: AppLocale.paraDili))" : ZeroLaw.toTarget(ach.threshold) }
                      ?? ZeroLaw.unknownTight)
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .lineLimit(1)

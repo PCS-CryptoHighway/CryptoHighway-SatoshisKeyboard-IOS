@@ -167,7 +167,11 @@ enum ZeroLaw {
     /// Kesir (X/N) yüzeylerinde pay sıfırken kullanılan İLERİ BAKAN biçim:
     /// "TO 42" = hedefe doğru. Yokluk işareti DEĞİL; hedefi korur, sıfır
     /// glifini basmaz. Halka/çip/grid gibi dar yerlerde NOT YET'in yerine.
-    static func toTarget(_ target: Int) -> String { dil("TO \(target)", "HEDEF \(target)") }
+    /// X313 G21: hedef uygulamanın binlik ayracıyla (`formattedQuantity`; «HEDEF 1.000.000», ayraçsız «1000000» değil).
+    static func toTarget(_ target: Int) -> String {
+        let n = formattedQuantity(target, dil: AppLocale.paraDili)
+        return dil("TO \(n)", "HEDEF \(n)")
+    }
 
     // MARK: - Sayaç → metin
 

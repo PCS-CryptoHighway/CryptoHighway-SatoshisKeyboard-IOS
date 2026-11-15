@@ -162,7 +162,7 @@ struct AchievementsTeaserCard: View {
     /// biçim (ZERO LAW "TO 10"), değilse "n/N".
     private static func ilerlemeMetni(_ a: Achievement) -> String {
         guard let p = a.progress else { return ZeroLaw.unknownTight }
-        return p > 0 ? "\(p)/\(a.threshold)" : ZeroLaw.toTarget(a.threshold)
+        return p > 0 ? "\(formattedQuantity(p, dil: AppLocale.paraDili))/\(formattedQuantity(a.threshold, dil: AppLocale.paraDili))" : ZeroLaw.toTarget(a.threshold)
     }
 
     /// Closest-to-unlock locked achievement — drives "Next" hint.

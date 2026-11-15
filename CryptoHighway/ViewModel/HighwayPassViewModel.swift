@@ -230,7 +230,7 @@ final class HighwayPassViewModel: ObservableObject {
                     self.celebrate(
                         title: String(format: AppLocale.t("pass.claim.one"), tier),
                         detail: gold > 0
-                            ? String(format: AppLocale.t("pass.claim.gold"), "\(gold)")
+                            ? String(format: AppLocale.t("pass.claim.gold"), formattedQuantity(gold, dil: AppLocale.paraDili))
                             : AppLocale.t("pass.claim.plain"),
                         track: track,
                         milestone: isMax,

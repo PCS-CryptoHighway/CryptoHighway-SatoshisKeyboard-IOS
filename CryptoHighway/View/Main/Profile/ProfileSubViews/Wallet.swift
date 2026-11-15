@@ -1057,7 +1057,7 @@ struct Wallet: View {
             Spacer()
 
             // ZERO LAW — tükenmiş item satırı "x0" basmaz.
-            Text(quantity > 0 ? "\(quantity)x" : ZeroLaw.notYet)
+            Text(quantity > 0 ? formattedQuantity(quantity, dil: AppLocale.paraDili) + "x" : ZeroLaw.notYet)
                 .font(.inter(normalize(quantity > 0 ? 14 : 11), weight: .semibold))
                 .foregroundStyle(Color.rdlMetin)
         }

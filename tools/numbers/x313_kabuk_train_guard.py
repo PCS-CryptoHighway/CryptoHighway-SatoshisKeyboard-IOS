@@ -21,6 +21,10 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
       çiziliyordu; x261 K yasası yalnız `metin: k|kosul|kart.kosul` adlarını tarıyordu. Bu yasa
       sunucunun `.kosul` alanını okuyan her `SKYuzeyDurumu` yolunu (doğrudan ya da hesaplanan
       özellikle) sarar kipinde ister.
+  N · Binlik ayraç (G21, kareler 59 · 71 · 75): oyuncunun gördüğü adet / ilerleme / gold tutarı
+      String yolunda (`"\\(n)"` — `Text(String)` gruplamaz) ayraçsız basılmaz; `formattedQuantity(_, dil:)`
+      (TR «19.278», EN «19,278»). Taranan kalıplar: «n/hedef» ilerleme · «nx» adet · «+n Gold» ·
+      `ZeroLaw.toTarget`. LocalizedStringKey yolu (`Text("\\(n)x")`) cihaz yereliyle gruplar, bu yasanın dışı.
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
 
 `SK_X313_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -128,11 +132,31 @@ def main() -> int:
     yasa("V", koşulYeri >= 6, f"kilit koşulu yeri {koşulYeri} < 6 (x261'in 5'i + PATHS satırı)")
     yasa("K", not kesik, "kilit koşulu tek satırda kesiliyor: " + ", ".join(kesik))
 
+    # ── N · Binlik ayraç (G21) ────────────────────────────────────────────
+    ilerleme = re.compile(r'"\\\(\$?[\w.]+\)/\\\([\w.]*(threshold|target|total|Total|Count)\)"')
+    adet = re.compile(r'\? "\\\([\w.]*(quantity|Quantity)\)x"')
+    gold = re.compile(r'"\+\\\([\w.]*(amount|Gold|gold)\) Gold"')
+    ayracsiz, n_tarandi = [], 0
+    for p in sorted(CH.rglob("*.swift")):
+        for i, s in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if "formattedQuantity(" in s or s.lstrip().startswith("//"):
+                n_tarandi += "formattedQuantity(" in s
+                continue
+            if ilerleme.search(s) or adet.search(s) or gold.search(s):
+                ayracsiz.append(f"{p.relative_to(CH)}:{i}")
+    yasa("N", not ayracsiz, "sayı String yolunda ayraçsız: " + ", ".join(ayracsiz))
+    yasa("V", n_tarandi >= 15, f"formattedQuantity kullanan satır {n_tarandi} < 15")
+    zl = oku("Extensions&Enums/ZeroLaw.swift")
+    m = re.search(r"static func toTarget\(_ target: Int\) -> String \{(.*?)\n    \}", zl, re.S)
+    yasa("N", bool(m) and "formattedQuantity(target, dil: AppLocale.paraDili)" in m.group(1), "ZeroLaw.toTarget hedefi ayraçsız basıyor («HEDEF 1000000»)")
+    yasa("N", 'AppLocale.t("caravan.static.goldBest.line", formattedQuantity(best.amount, dil: AppLocale.paraDili))' in oku("NewComponents/Terminal/CaravanSection.swift"),
+         "Karavan teklif kartı «25000 GOLD» ayraçsız")
+
     if hata:
         print("\n".join(hata))
         print(f"🔴 x313_kabuk_train: {len(hata)} ihlal")
         return 1
-    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım · K koşul {koşulYeri} yer")
+    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi · H {len(aday)} sözlü anahtar, {kullanim} kullanım · K koşul {koşulYeri} yer · N ayraç {n_tarandi} satır")
     return 0
 
 

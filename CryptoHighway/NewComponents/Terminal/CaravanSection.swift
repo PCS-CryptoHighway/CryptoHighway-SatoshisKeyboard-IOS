@@ -459,7 +459,7 @@ struct CaravanSection: View {
                 icon: "dollarsign.circle.fill",
                 accent: Color.brandGold,
                 title: AppLocale.t("caravan.static.goldBest.title"),
-                line: AppLocale.t("caravan.static.goldBest.line", "\(best.amount)"),
+                line: AppLocale.t("caravan.static.goldBest.line", formattedQuantity(best.amount, dil: AppLocale.paraDili)),
                 price: caravanTopupsVM.getLocalizedPrice(for: best),
                 analyticsKey: "gold_best_rate"
             ) {

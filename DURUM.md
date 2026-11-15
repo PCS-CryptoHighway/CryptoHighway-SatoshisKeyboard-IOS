@@ -6,9 +6,10 @@
 | G1 · ray seçili çipi | ONARILDI | `SKRaySatiri.swift:160-163` kaydırma yalnız `onAppear`'da; dünya kökünde ray yaşar, çekmeceden seçilen çip (`rayCipi`) değişince kaymıyordu. REHBERLER / İLERLEME itilen sayfa (yeni ray → `onAppear`) olduğu için doğruydu | `x313` R · `onChange(of: etkinCip)` aynı en az kaydırma; ray tek kurucu (`SKKabuk.swift:398`) → beş dünyanın hepsi |
 | G18 · DAİLY STREAK | ONARILDI | `StreakHubView.swift:370` `appBuyukHarf()` (textCase metne erişmez) TR «Daily Streak»i TR yereliyle büyütüyordu; `tr_buyuk_ad_guard` K1 yalnız EN'de de geçen sözü yargıladığı için kaçtı | `x313` H · `.buyukHarf(.dil)` (`IngilizceSozler`) · rol taraması: 140 İngilizce sözlü TR anahtarı, 152 kullanım → başka isabet 0 |
 | G2 · PATHS kilit koşulu | ONARILDI | `SKYollar.swift:166` koşul `durumMetni` ile tek satır `SKYuzeyDurumu`; x261 K yasası yalnız `k`/`kosul`/`kart.kosul` adlarını tarıyordu | `x313` K (hesaplanan özellik de taranır) · `sarar: yol.kilitli` · koşul yeri 6/6 sarılır (Train kökü ×3, ders kartı, MASTERCLASS, PATHS); ders oynatıcı START sebebi zaten 2 satır |
+| G21 · ayraçsız sayılar | ONARILDI | `Text(String)` gruplamaz: `AchievementsView.swift:354` «7805/1000000» · `ShowcaseManagement.swift:505` «19278x» · `CaravanSection.swift:462` «25000 GOLD» (Envanter `Text("\(n)x")` LocalizedStringKey yolu gruplar → fark buradan) | `x313` N · `formattedQuantity(_, dil:)` 17 yer: Başarılar ×3 + vitrin kartı + görev halkası · `ZeroLaw.toTarget` («HEDEF 1.000.000», bütün çağıranlar) · Vitrin · eşya sahnesi · Cüzdan · Karavan teklifi + yükleme alt satırı · Forge adedi · Pass ödülü · Daily Return · isim hakkı ücreti · Strike gold · Debug `BUILD SUCCEEDED` |
 
 - **Nöbet:** yeni `x313_kabuk_train_guard` + `x313_kabuk_train_mutasyon.py`; NOBET_TABANI 611 → **612** (`nobetler.sh` satırı `# 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 …) = 612.`).
-- **Sıradaki:** G21 ayraçsız sayılar.
+- **Sıradaki:** G31 PNL gold · G29 EN SICIL · P14 · G3 (DUR).
 
 ## 2026-11-15 · iOS X311 — Classic küçükleri (TF 2017 gezdirme turu 2 · Ajan C2) · dal `sk-x311-classic-kucukler`, taban 9497a97e
 

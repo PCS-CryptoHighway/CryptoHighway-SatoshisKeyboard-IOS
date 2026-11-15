@@ -33,7 +33,7 @@ struct IdentityClaimSheet: View {
     private var isFirstNaming: Bool { claimVM.state?.hasNamed != true }
     private var renameCostText: String {
         guard let cost = claimVM.state?.renameCost, cost.amount > 0 else { return "" }
-        return "\(cost.amount) \(cost.currency)"
+        return formattedQuantity(cost.amount, dil: AppLocale.paraDili) + " \(cost.currency)"
     }
 
     var body: some View {

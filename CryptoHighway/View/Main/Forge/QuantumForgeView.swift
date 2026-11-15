@@ -1420,7 +1420,7 @@ struct QuantumForgeView: View {
                 Text(item.displayName)
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
-                (Text(LocalizedStringKey("forge.qty")) + Text(verbatim: " \(item.availableQuantity)"))
+                (Text(LocalizedStringKey("forge.qty")) + Text(verbatim: " " + formattedQuantity(item.availableQuantity, dil: AppLocale.paraDili)))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }

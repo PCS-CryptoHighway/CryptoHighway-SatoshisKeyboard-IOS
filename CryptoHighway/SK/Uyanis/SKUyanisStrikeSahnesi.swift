@@ -296,7 +296,7 @@ struct SKUyanisStrikeSonucKarti: View {
 
             HStack(spacing: normalize(12)) {
                 if sonuc.gold > 0 {
-                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.sonuc.gold"), "\(sonuc.gold)"))
+                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.sonuc.gold"), formattedQuantity(sonuc.gold, dil: AppLocale.paraDili)))
                         .rdlYazi(.rozet)
                         .skTekSatir()
                         .foregroundStyle(Color.rdlVurgu)

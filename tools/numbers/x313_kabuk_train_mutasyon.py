@@ -20,6 +20,11 @@ RAY = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 YOL = "CryptoHighway/SK/Train/SKYollar.swift"
 KOKU = "CryptoHighway/SK/Train/SKTrainKoku.swift"
+BASARI = "CryptoHighway/View/Main/Achievements/AchievementsView.swift"
+VITRIN = "CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift"
+KARAVAN = "CryptoHighway/NewComponents/Terminal/CaravanSection.swift"
+TOPUP = "CryptoHighway/ViewModel/CaravanTopupsViewModel.swift"
+ZERO = "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
 
 MUTANTLAR = [
     ("M1 G27 SL ücreti yine etikette (iki satıra bölünmüş)", TPSL,
@@ -37,6 +42,11 @@ MUTANTLAR = [
     ("M7 G18 başka ekranda İngilizce söz rdlYazi kasasıyla", RAY, "    // ── Pil ──", "    private var x313Mutant: some View { Text(AppLocale.t(\"streak.hero.sub.days\")).rdlYazi(.etiket) }\n\n    // ── Pil ──", "H"),
     ("M8 G2 PATHS satırı koşulu yine tek satır", YOL, ", sarar: yol.kilitli)", ")", "K"),
     ("M9 G2 Train kökü koşulu tek satır", KOKU, "            if y.kilitli, let k = y.kosul {\n                SKYuzeyDurumu(metin: k, sarar: true)", "            if y.kilitli, let k = y.kosul {\n                SKYuzeyDurumu(metin: k)", "K"),
+    ("M10 G21 başarım ilerlemesi ayraçsız", BASARI, '"\\(formattedQuantity($0, dil: AppLocale.paraDili))/\\(formattedQuantity(ach.threshold, dil: AppLocale.paraDili))"', '"\\($0)/\\(ach.threshold)"', "N"),
+    ("M11 G21 vitrin adedi ayraçsız", VITRIN, 'item.quantity > 0 ? formattedQuantity(item.quantity, dil: AppLocale.paraDili) + "x"', 'item.quantity > 0 ? "\\(item.quantity)x"', "N"),
+    ("M12 G21 karavan teklif tutarı ayraçsız", KARAVAN, 'formattedQuantity(best.amount, dil: AppLocale.paraDili)', '"\\(best.amount)"', "N"),
+    ("M13 G21 yükleme alt satırı ayraçsız", TOPUP, '"+" + formattedQuantity(item.amount, dil: AppLocale.paraDili) + " Gold"', '"+\\(item.amount) Gold"', "N"),
+    ("M14 G21 HEDEF ayraçsız", ZERO, "let n = formattedQuantity(target, dil: AppLocale.paraDili)", "let n = target", "N"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),
 ]
 
