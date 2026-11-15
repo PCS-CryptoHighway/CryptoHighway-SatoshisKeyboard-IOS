@@ -131,6 +131,10 @@ struct SKFiyatGrafigi: View {
     /// X272 (KARAR 97): bu açılışta (piyasanın ilk yüklemesi · görünür + önde oluş) grafiğe canlı tik uygulandı mı. Açılışta
     /// son mum sunucu yanıtının kapanışıdır (yaşı bilinmez); ilk tike dek son değer etiketi soluk (Train'in kuralı).
     @State private var canliTikUygulandi = false
+    /// X287 (B102): beslemenin kesintisiz başladığı an (görünür + önde oluş · soketin yeniden bağlanışı), sn — Train'in kuralı.
+    @State private var etkinlesme: Double = 0
+    /// X287 (B102): bekleyen düzeltme okuması (`SKTrainGrafikSunum.boslukDuzeltmesi`; yanıt o mumu taşıyınca düşer).
+    @State private var duzeltme: SKTrainGrafikSunum.Duzeltme?
 
     var body: some View {
         grafik
@@ -159,6 +163,18 @@ struct SKFiyatGrafigi: View {
             }
             // X272: görünmezken / arkadayken tik uygulanmaz — geri gelişte açılış yeniden sayılır (etiket ilk tike dek soluk).
             .onChange(of: etkin) { _, e in if e, canliTikUygulandi { canliTikUygulandi = false } }
+            // X287 (B102 · TF 2017 AD 09-10): grafik ekran dışındayken tik uygulanmaz; geri gelişte ilk tikin açtığı mumun
+            // açılışı o tiktir (64.520 ↔ gerçek ≈ 64.45, ≈ 25 sn sonra yetişti). Boşluk burada biter.
+            .onChange(of: etkin) { _, e in if e { etkinlesme = Date().timeIntervalSince1970 } }
+            // X287 (B102): boşluktan sonra açılan mumun TEK düzeltme okuması — `klines` önbelleği (aralık / 2) dolunca, görünürken.
+            .task(id: duzeltme) {
+                guard let d = duzeltme else { return }
+                let bekle = d.an - Date().timeIntervalSince1970
+                if bekle > 0 { try? await Task.sleep(for: .seconds(bekle)) }
+                guard !Task.isCancelled, duzeltme == d else { return }
+                duzeltme = nil
+                if etkin { uyandirma += 1 }
+            }
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { s in
@@ -168,6 +184,8 @@ struct SKFiyatGrafigi: View {
                 sonSoket = s
                 // C5: sunucu döndü — boş grafik hemen yeniden ister (geri çekilmeyi beklemez).
                 if baglandi, etkin, mumlar.isEmpty, yuklemeNotu != .hesapGerekli { uyandirma += 1 }
+                // X287 (B102): soket koptuysa tikler gelmedi — boşluk yeniden bağlanışta biter.
+                if baglandi { etkinlesme = Date().timeIntervalSince1970 }
             }
             .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
                 .throttle(for: .seconds(Self.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
@@ -240,6 +258,10 @@ struct SKFiyatGrafigi: View {
                                                                    yeni: yeni.map(SKTrainGrafikSunum.Mum.init(candle:)),
                                                                    n: SKFiyatGrafikSunum.pencere).map(Candle.init(sunum:))
             }
+            // X287 (B102): yeni piyasanın düzeltmesi yok; yanıt bekleyen mumu taşıyorsa gerçek açılış geldi, okuma düşer.
+            if yukluSembol != sembol || SKTrainGrafikSunum.duzeltmeKarsilandi(duzeltme, yanitAcilislari: yeni.map(\.openTime)) {
+                duzeltme = nil
+            }
             yukluSembol = sembol
             if kaynak == .mum {
                 // X150 (KARAR 97, Train'in kuralı): son görülen = anı KESİN bilinen en yeni gerçek gözlem — yanıttan yalnız kesin
@@ -280,6 +302,12 @@ struct SKFiyatGrafigi: View {
             yuklenenMumlar.append(Candle(sunum: m))
             if yuklenenMumlar.count > SKFiyatGrafikSunum.pencere {
                 yuklenenMumlar.removeFirst(yuklenenMumlar.count - SKFiyatGrafikSunum.pencere)
+            }
+            // X287 (B102): `.mum` (gerçek OHLC) dilimi boşlukta başladıysa açılış ilk görülen tiktir — tek düzeltme okuması.
+            // `.alan` (Arena · LSA) çizgi serisidir: açılış çizilmez, ek istek yok.
+            if kaynak == .mum, let d = SKTrainGrafikSunum.boslukDuzeltmesi(yeniMum: m.acilis, etkinlesme: etkinlesme,
+                                                                          aralikSn: SKFiyatGrafikSunum.aralikSn) {
+                duzeltme = d
             }
         case .yok:
             break

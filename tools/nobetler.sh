@@ -661,7 +661,9 @@ fi
 # 2026-11-15 · iOS sk-x292-kok-gecis (orkestra b194c933, X292 · TF 2017 öncesi): 599 + x292_kok_gecis_guard (kök değişimi yalnız cross-dissolve: her `UIView.transition` animasyon bloğunda `rootViewController =` yalnız `UIView.performWithoutAnimation` içinde — giriş akışı · zorla güncelleme · çevrimdışı perde · geri yükleme · ana akış, köşeden büyüme yok; mutasyon 10/10) = 600.
 # 2026-11-15 · iOS sk-x292-kok-gecis (orkestra b194c933, X293 · TF 2017 öncesi): 600 + x293_toren_pencere_guard (SK kabuğunda Item Terminal'e ilk girişteki uyanış töreni yığının ÜSTÜNDE: `AwakeningHost.onAppear` bayraktan sonra `if SKKabukSecimi.ortak.mod == .sk, AwakeningPenceresi.ac() { return }` — ayrı pencere `windowLevel = .normal + 1`, kapı penceresiyle aynı; alt kapsül tören sırasında örtülür; Classic'te bindirme aynen; x279 T yasası bu satırı kabul eder; mutasyon 11/11) = 601.
 # 2026-11-15 · orkestra b194c933 birleştirme: 604 + x292_kok_gecis_guard + x293_toren_pencere_guard = 606.
-NOBET_TABANI=606
+# 2026-11-15 · iOS sk-x287-grafik-rozet (orkestra b194c933, X287 · TF 2017 öncesi): 604 + x287_grafik_bosluk_guard (B102: grafik ekran dışında / arkada / soket kopukken tik uygulanmaz; beslemenin kesintisiz başladığı andan (`etkinlesme`: görünür + önde · soket bağlanışı) ÖNCE başlamış dilimde tikle açılan mumun açılışı ilk görülen tiktir → dilimin başı + aralık/2 + 1 sn'de TEK düzeltme okuması (`klines` önbelleği TTL = aralık/2), yanıt mumu taşıyınca düşer; SK Terminal `.mum` + Train aynı saf kural `SKTrainGrafikSunum.boslukDuzeltmesi`, swiftc 15 vaka B102 senaryosuyla; X267 kilidi + X272 bayrağı korunur; yeni zamanlayıcı / döngü yok; mutasyon 25/25) = 605.
+# 2026-11-15 · orkestra b194c933 birleştirme: 606 + x287_grafik_bosluk + x287_tek_canli_fiyat + x287_onizleme_olcek + x287_serit_rozeti = 610.
+NOBET_TABANI=610
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

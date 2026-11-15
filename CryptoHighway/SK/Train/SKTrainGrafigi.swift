@@ -129,6 +129,11 @@ struct SKTrainGrafigi: View {
     /// X272 (KARAR 97): bu açılışta (anahtarın ilk yüklemesi · görünür + önde oluş) grafiğe canlı tik uygulandı mı. Açılışta
     /// son mumun kapanışı sunucu yanıtıdır (önbellek, yaşı bilinmez); ilk tike dek son değer etiketi soluk.
     @State private var canliTikUygulandi = false
+    /// X287 (B102): beslemenin kesintisiz başladığı an (görünür + önde oluş · soketin yeniden bağlanışı), sn. Bundan önce
+    /// başlamış dilimde tikle açılan mumun açılışı ilk görülen tiktir → tek düzeltme okuması (`boslukDuzeltmesi`).
+    @State private var etkinlesme: Double = 0
+    /// X287 (B102): bekleyen düzeltme okuması (yanıt o mumu taşıyınca düşer).
+    @State private var duzeltme: SKTrainGrafikSunum.Duzeltme?
     /// Bant katmanı için kendi çeviricisi (çağıran vermediyse).
     @State private var kendiCevirici = SKGrafikCevirici()
     /// Bant kimliği → grafikteki dikey konum (üst y, yükseklik).
@@ -195,6 +200,17 @@ struct SKTrainGrafigi: View {
             }
             // X272: görünmezken / arkadayken tik uygulanmaz — geri gelişte açılış yeniden sayılır (etiket ilk tike dek soluk).
             .onChange(of: etkin) { _, e in if e, canliTikUygulandi { canliTikUygulandi = false } }
+            // X287 (B102): boşluk burada biter — bundan önce başlamış dilimde açılan mum düzeltme okuması ister.
+            .onChange(of: etkin) { _, e in if e { etkinlesme = Date().timeIntervalSince1970 } }
+            // X287 (B102): boşluktan sonra açılan mumun TEK düzeltme okuması — önbellek (aralık / 2) dolunca, görünürken.
+            .task(id: duzeltme) {
+                guard let d = duzeltme else { return }
+                let bekle = d.an - Date().timeIntervalSince1970
+                if bekle > 0 { try? await Task.sleep(for: .seconds(bekle)) }
+                guard !Task.isCancelled, duzeltme == d else { return }
+                duzeltme = nil
+                if etkin { uyandirma += 1 }
+            }
             .onChange(of: bantlar) { _, _ in Task { await bantlariOlc() } }
             .onChange(of: noktalar) { _, _ in Task { await bantlariOlc() } }
             .onChange(of: isaretler) { _, _ in Task { await bantlariOlc() } }
@@ -208,6 +224,8 @@ struct SKTrainGrafigi: View {
                 let baglandi = s == .connected
                 sonSoket = s
                 if baglandi, etkin, mumlar.isEmpty, yuklemeNotu != .hesapGerekli { uyandirma += 1 }
+                // X287 (B102): soket koptuysa tikler gelmedi — boşluk yeniden bağlanışta biter.
+                if baglandi { etkinlesme = Date().timeIntervalSince1970 }
             }
             .onReceive(RealTimeCenter.shared.service.marketPriceUpdates
                 .throttle(for: .seconds(SKFiyatGrafigi.tikAraligi), scheduler: DispatchQueue.main, latest: true)) { fiyatlar in
@@ -376,6 +394,10 @@ struct SKTrainGrafigi: View {
                 mumlar = SKTrainGrafikSunum.gecmisBirlestir(yerel: mumlar.map(Self.sunumMumu), yeni: yeni.map(Self.sunumMumu),
                                                             n: mumSayisi).map(Self.grafikMumu)
             }
+            // X287 (B102): yeni anahtarın düzeltmesi yok; yanıt bekleyen mumu taşıyorsa gerçek açılış geldi, okuma düşer.
+            if yukluAnahtar != anahtar || SKTrainGrafikSunum.duzeltmeKarsilandi(duzeltme, yanitAcilislari: yeni.map(\.openTime)) {
+                duzeltme = nil
+            }
             yukluAnahtar = anahtar
             // I-P08a: perp mark fiyatı spot «son görülen» kaydına yazılmaz (terminal/katman spot okur; birimler karışmaz).
             if !kaynak.perp {
@@ -422,6 +444,10 @@ struct SKTrainGrafigi: View {
             if mumlar.count > mumSayisi { mumlar.removeFirst(mumlar.count - mumSayisi) }
             // Kapanan mum sunucunun kesin değerine otursun (hacim dahil).
             uyandirma += 1
+            // X287 (B102): dilim boşlukta başladıysa açılış ilk görülen tiktir — önbellek dolunca tek düzeltme okuması.
+            if let d = SKTrainGrafikSunum.boslukDuzeltmesi(yeniMum: m.acilis, etkinlesme: etkinlesme, aralikSn: aralikSn) {
+                duzeltme = d
+            }
         case .yok:
             break
         }
@@ -541,6 +567,33 @@ enum SKTrainGrafikSunum {
         }
         birlesik += ek
         return birlesik.count > n ? Array(birlesik.suffix(n)) : birlesik
+    }
+
+    /// X287 (B102 · KARAR 97): boşluktan sonra açılan mumun TEK düzeltme okuması. Grafik ekran dışında / arkadayken ya da
+    /// soket kopukken canlı tik uygulanmaz; geri gelişte ilk tik yeni dilimde mum açarsa açılışı dilimin gerçek açılışı
+    /// değil, ilk GÖRÜLEN tiktir (TF 2017 B102: kırmızı mum 64.520 açılışlı, gerçeği ≈ 64.45; ≈ 25 sn sonra yetişti).
+    /// Geri gelişin yeniden okuması o dilimi içermeyebilir: Server `klines` / `mark-klines` önbelleği aralığın yarısı kadar
+    /// eskidir (`klines.service` TTL = aralık / 2). Kural: mum, beslemenin kesintisiz başladığı andan (`etkinlesme`:
+    /// görünür + önde oluş · soketin yeniden bağlanışı) ÖNCE başlamış bir dilimde açıldıysa dilimin başı + aralık / 2 + 1 sn'de
+    /// tek yeniden okuma — o andaki yanıt dilimi kesin içerir, gerçek OHLC yanlış açılışı düzeltir (`gecmisBirlestir`:
+    /// yanıt o mumu taşıyınca mum yanıtındır). Dilim etkinleşmeden SONRA başladıysa → `nil`: açılış dilimin ilk tikidir,
+    /// ek istek yok. Uydurma mum yok: düzeltme sunucunun gerçek mumudur.
+    struct Duzeltme: Equatable {
+        /// Düzeltilecek mumun açılışı (sn).
+        let mum: Double
+        /// Yeniden okumanın anı (sn).
+        let an: Double
+    }
+
+    static func boslukDuzeltmesi(yeniMum acilis: Double, etkinlesme: Double, aralikSn: Double) -> Duzeltme? {
+        guard acilis.isFinite, etkinlesme.isFinite, aralikSn.isFinite, aralikSn > 0, acilis < etkinlesme else { return nil }
+        return Duzeltme(mum: acilis, an: acilis + aralikSn / 2 + 1)
+    }
+
+    /// Yanıt bekleyen düzeltmenin mumunu taşıyor mu (taşıyorsa okuma düşer: gerçek açılış geldi).
+    static func duzeltmeKarsilandi(_ d: Duzeltme?, yanitAcilislari: [Double]) -> Bool {
+        guard let d else { return false }
+        return yanitAcilislari.contains(d.mum)
     }
 
     /// Fiyat + anı birlikte kesin bir gözlem (RN `Gozlem`).
