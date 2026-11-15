@@ -16,6 +16,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x313_kabuk_train_guard.py"
 TPSL = "CryptoHighway/SK/Train/Kalip/SKKalipTpSlTur.swift"
 P12 = "CryptoHighway/SK/Train/SKP12Parcalari.swift"
+RAY = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 
 MUTANTLAR = [
     ("M1 G27 SL ücreti yine etikette (iki satıra bölünmüş)", TPSL,
@@ -25,6 +26,8 @@ MUTANTLAR = [
     ("M3 P12 dolum ücreti etikette", P12,
      "SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(d.ucretP1x), degerRengi: SKUcretSatiri.renk(d.ucretP1x))",
      'SKKotasyonSatiri(etiket: AppLocale.t("sk.train.etiket.ucret", SKTrainPara.metin(d.ucretP1x)),\n                                 deger: "")', "U"),
+    ("M4 G1 çip değişiminde ray kaymaz", RAY, ".onChange(of: etkinCip) { _, yeni in\n            if let yeni { ray.scrollTo(yeni, anchor: nil) }\n        }", "", "R"),
+    ("M5 G1 değişimde ray başa döner", RAY, "if let yeni { ray.scrollTo(yeni, anchor: nil) }", "if let yeni { _ = yeni; ray.scrollTo(\"pil\", anchor: .leading) }", "R"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),
 ]
 

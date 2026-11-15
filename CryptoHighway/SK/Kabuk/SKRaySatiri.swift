@@ -161,6 +161,13 @@ struct SKRaySatiri: View {
         .onAppear {
             if let etkinCip { ray.scrollTo(etkinCip, anchor: nil) }
         }
+        // X313 G1 · KÖK RAYI YAŞAR, ÇİPİ DEĞİŞİR: dünya kökünde ray aynı görünümdür;
+        // çekmeceden (FUN › ETKİNLİKLER, TRAIN › TRUE MIND …) seçilen çip `onAppear`
+        // koşmadan gelir ve kenarda kırpık / ekran dışında kalıyordu (`tur2/13`, `20c`,
+        // `57`, `58`, `64`). Seçili çip her değişimde aynı en az kaydırmayla görünür.
+        .onChange(of: etkinCip) { _, yeni in
+            if let yeni { ray.scrollTo(yeni, anchor: nil) }
+        }
         }
         .overlay(alignment: .top) {
             Rectangle()

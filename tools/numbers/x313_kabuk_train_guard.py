@@ -8,6 +8,10 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
       (X261 S18 `SKUcretSatiri`). x261 U yasası tek satırlık çağrıyı tarıyordu; iki satıra
       bölünmüş `SKKotasyonSatiri(etiket: …etiket.ucret…\\n … deger: "")` kaçıyordu. Bu yasa
       her `SKKotasyonSatiri(` çağrısını `deger:`e dek okur.
+  R · Ray seçili çipi (G1, kareler 13 · 19 · 20c · 40 · 57 · 58 · 60 · 64): dünya kökünde ray
+      AYNI görünümdür, çekmeceden seçilen çip `onAppear` koşmadan gelir. Seçili çip her
+      değişimde en az kaydırmayla görünür (`onChange(of: etkinCip)` → `scrollTo(_, anchor: nil)`);
+      x265 C7'nin `onAppear`ı itilen sayfa için yerinde kalır.
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
 
 `SK_X313_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -60,11 +64,20 @@ def main() -> int:
     yasa("U", "deger: SKUcretSatiri.deger(p.ucretSlP1x)" in tpsl and "deger: SKUcretSatiri.deger(p.ucretTpP1x)" in tpsl,
          "TP/SL kurulum formunun iki çıkış ücreti değer sütununda değil (G27)")
 
+    # ── R · Ray seçili çipi (G1) ──────────────────────────────────────────
+    ray = oku("SK/Kabuk/SKRaySatiri.swift")
+    yasa("V", "struct SKRaySatiri: View" in ray, "SKRaySatiri okunamadı")
+    yasa("R", re.search(r"\.onChange\(of: etkinCip\) \{ _, (\w+) in\s*if let \1 \{ ray\.scrollTo\(\1, anchor: nil\) \}\s*\}", ray) is not None,
+         "ray çip değişiminde seçili çipe kaymıyor (çekmeceden seçilen çip kırpık kalır)")
+    yasa("R", "ray.scrollTo(etkinCip, anchor: nil)" in ray, "ray ilk görünüşte seçili çipe kaymıyor (x265 C7)")
+    yasa("R", ray.count("SKRaySatiri(") <= 1 and len(re.findall(r"SKRaySatiri\(dunya:", "".join(p.read_text(encoding="utf-8") for p in (CH / "SK/Kabuk").glob("*.swift")))) == 1,
+         "ray tek yerden kurulmuyor (rol taraması: ikinci ray kaymayı taşımayabilir)")
+
     if hata:
         print("\n".join(hata))
         print(f"🔴 x313_kabuk_train: {len(hata)} ihlal")
         return 1
-    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı)")
+    print(f"✅ x313_kabuk_train: U ücret {ucretli} satır ({cagri} çağrı) · R ray çipi")
     return 0
 
 
