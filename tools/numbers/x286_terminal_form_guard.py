@@ -21,6 +21,10 @@ Her yasa bir kusurun geri dönmesini yakalar.
       tutar `SKKotasyonToplami.acipKapama` = açılış maliyetleri + kapanış ücreti (probe; 2 hane SKSanalDolar).
   S · Kayma satırı çıkışı da söyler (KARAR 161 a): «Kayma (tahmini)» = `SKKotasyonToplami.kayma` (giriş +
       `exitSlippageUsd`), dipnot toplamı da çıkışı içerir; alan YOKSA bugünkü davranış aynen (probe: iki hâl).
+  H · Tetik kapanışı duyulur (KARAR 161 d · B104): gözcü kapanışı (WS ya da 409 → kayıt; manuel `kapat`
+      cevabı DEĞİL) ses çalar — tasfiye `clang`, net ≥ 0 `chime`, net < 0 `hiss` (probe 9 vaka), yalnız tetik
+      sebeplerinde, kayıt başına bir kez, ses ayarı `SFXManager.sfxEnabled`; karne kendi tek satırını yalnız var
+      olan etiketlerden dizer (sebep · coin yön · net). Push eklenmez.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
 `SK_X286_KOK=<kök>` ile depo başka kökten okunur.
@@ -51,6 +55,8 @@ EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 WEB = [KOK.parent / "CryptoHighwayApp-inis-tmp/src/i18n", KOK.parent / "CryptoHighwayApp/src/i18n"]
 # Onay 286 · web `CryptoHighwayApp-inis-tmp` 6148e2e `terminalScreen.json` › `order.jupiterCompare` (yer tutucu `{{cost}}`).
+POZ = SK / "Terminal/SKPozisyonPaneli.swift"
+SESCALAR = SK / "Klavye/SKSesCalar.swift"
 ONAY286 = {
     "en": "On an on-chain perps exchange this position would cost about {{cost}} to open and close, plus borrow. In-game parameters.",
     "tr": "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık {{cost}} tutardı, artı ödünç. Oyun içi parametreler.",
@@ -92,6 +98,8 @@ __BANT__
 __TAHTA__
 public enum SKKademe: String { case standard, paragon }
 __KOTASYON__
+enum SKSes { case chime, hiss, clang, tick }
+__TETIK__
 enum H: Equatable { case tetik, ag }
 var hata = 0
 func bak(_ ad: String, _ a: H?, _ b: H?) { if a != b { print("🔴 \(ad): \(String(describing: a)) ≠ \(String(describing: b))"); hata += 1 } }
@@ -129,6 +137,21 @@ do {
     yakin("S kayma giriş + çıkış", SKKotasyonToplami.kayma(c), 0.0049995 + 0.0050047)
     yakin("S dipnot çıkış kaymasını içerir", SKKotasyonToplami.acipKapama(c), 0.0549996 + 0.05 + 0.0050047)
 } catch { print("🔴 D/S kotasyon çözülmedi: \(error)"); hata += 1 }
+func ses(_ ad: String, _ sebep: String, _ net: Double, _ beklenen: SKSes?, _ kazanc: Float? = nil, _ perde: Double? = nil) {
+    let s = SKTetikKapanisi.ses(sebep: sebep, net: net)
+    if s?.ses != beklenen || (kazanc != nil && s?.kazanc != kazanc) || s?.perde != perde {
+        print("🔴 H \(ad): \(String(describing: s))"); hata += 1
+    }
+}
+ses("zarar durdur zararda hiss", "stop-loss", -0.05, .hiss, 0.45)
+ses("kâr al kârda chime", "take-profit", 0.12, .chime, 0.45)
+ses("izleyen stop başa başta chime", "trailing-stop", 0, .chime)
+ses("izleyen stop zararda hiss", "trailing-stop", -1.2, .hiss)
+ses("zarar durdur kârda chime", "stop-loss", 0.3, .chime)
+ses("tasfiye clang", "liquidation", -50, .clang, 0.5, 0.8)
+ses("manuel kapanış sessiz", "manual", -0.05, nil)
+ses("deneme bitti sessiz", "trial-ended", 1, nil)
+ses("bilinmeyen sebep sessiz", "timeout", 1, nil)
 print(hata == 0 ? "PROBE_OK" : "PROBE_KIRMIZI \(hata)")
 '''
 
@@ -140,6 +163,11 @@ def probe(kirmizi: list[str]) -> bool | None:
     tahta = govde(srv, "struct SKTahtaPozisyonuDTO")
     kot = "\n".join(govde(srv, imza) for imza in ("struct SKBataryaDTO", "struct SKKlavyeOzetiDTO",
                                                   "struct SKKotasyonDTO", "enum SKKotasyonToplami"))
+    poz_h = POZ.read_text(encoding="utf-8")
+    tetik = govde(poz_h, "enum SKKapanisSebebi") + "\n" + govde(poz_h, "enum SKTetikKapanisi")
+    if "enum SKTetikKapanisi" not in tetik:
+        kirmizi.append("H PROBE: `SKTetikKapanisi` kesilemedi")
+        return False
     if "enum SKKotasyonToplami" not in kot or "struct SKKotasyonDTO" not in kot:
         kirmizi.append("D PROBE: `SKKotasyonDTO` / `SKKotasyonToplami` kesilemedi")
         return False
@@ -154,7 +182,7 @@ def probe(kirmizi: list[str]) -> bool | None:
         return None
     with tempfile.TemporaryDirectory() as td:
         kaynak = Path(td) / "p.swift"
-        kaynak.write_text(PROBE.replace("__BANT__", bant).replace("__TAHTA__", tahta).replace("__KOTASYON__", kot), encoding="utf-8")
+        kaynak.write_text(PROBE.replace("__BANT__", bant).replace("__TAHTA__", tahta).replace("__KOTASYON__", kot).replace("__TETIK__", tetik), encoding="utf-8")
         cikti = Path(td) / "p"
         d = subprocess.run([sc, str(kaynak), "-o", str(cikti)], capture_output=True, text=True,
                            env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR}, timeout=300)
@@ -171,7 +199,7 @@ def probe(kirmizi: list[str]) -> bool | None:
 
 
 def main() -> int:
-    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA, AJAN, AKIS, RDL_OLCU, EN, TR):
+    for p in (EMIR, DURUM, YUVA, SERVIS, TAHTA, AJAN, AKIS, RDL_OLCU, EN, TR, POZ, SESCALAR):
         if not p.is_file():
             print(f"🔴 VAKUM: {p} yok")
             return 2
@@ -288,6 +316,38 @@ def main() -> int:
     if not re.search(r"var\s+exitSlippageUsd\s*:\s*Double\?\s*=\s*nil", govde(servis_y, "struct SKKotasyonDTO")):
         k.append("S DTO: `exitSlippageUsd` isteğe bağlı çözülmüyor (eski sunucu gövdesi kırılır)")
 
+    # H · tetik kapanışı duyulur (KARAR 161 d)
+    poz = yorumsuz(POZ.read_text(encoding="utf-8"))
+    ws = govde(servis_y, "private func wsKapanis(")
+    if not re.search(r"karneGoster\(k\)\s*tetikKapanisiniDuyur\(k\)", ws):
+        k.append("H WS: gözcünün WS kapanışı duyurulmuyor (B104: ne ses ne satır)")
+    if "tetikKapanisiniDuyur(k)" not in govde(servis_y, "func karneyiKayittanAl("):
+        k.append("H 409: gözcü önce kapatınca (409 → kayıt) kapanış duyurulmuyor")
+    if "tetikKapanisiniDuyur" in govde(servis_y, "func kapat(") or "tetikKapanisiniDuyur" in govde(poz, "private func kapat()"):
+        k.append("H MANUEL: oyuncunun kendi CLOSE cevabı tetik haberi gibi duyuruluyor")
+    duy = govde(servis_y, "private func tetikKapanisiniDuyur(")
+    if "SKTetikKapanisi.ses(sebep: k.reason, net: k.pnlNetUsd)" not in duy or "SKSesCalar.ortak.cal(s.ses" not in duy:
+        k.append("H SES: duyuru sesi `SKTetikKapanisi.ses` + `SKSesCalar` değil")
+    if "tetikHaberiId != k.id" not in duy:
+        k.append("H BİR KEZ: aynı kayıt iki yoldan gelince ses iki kez çalar")
+    if "guard SFXManager.shared.sfxEnabled" not in govde(yorumsuz(SESCALAR.read_text(encoding="utf-8")), "func cal("):
+        k.append("H AYAR: `SKSesCalar.cal` ses ayarını okumuyor (ses kapalıyken çalar)")
+    haber = govde(poz, "private var tetikHaberi: String?")
+    if "servis.tetikHaberiId == kayit.id" not in haber:
+        k.append("H SATIR: karnenin haberi gözcü kaydına bağlı değil (manuel kapanış da haber basar)")
+    for parca, ad in (("SKIslemSebebi.metin(kayit.reason)", "sebep etiketi"), ("kayit.marketId", "coin"),
+                      ('"sk.terminal.long"', "yön"), ("SKSanalDolar.pnl(kayit.pnlNetUsd", "net tutar")):
+        if parca not in haber:
+            k.append(f"H SATIR: haber {ad} taşımıyor ({parca})")
+    anahtarlar = set(re.findall(r'AppLocale\.t\("([^"]+)"', haber))
+    if anahtarlar - {"sk.terminal.long", "sk.terminal.short"}:
+        k.append(f"H SÖZ: haber yeni söz kullanıyor {sorted(anahtarlar)} (yalnız var olan etiketler)")
+    if not re.search(r"if\s+let\s+h\s*=\s*tetikHaberi\s*\{\s*SKYuzeyDurumu\(metin:\s*h", govde(poz, "struct SKKapanisKarnesi")):
+        k.append("H SATIR: karne haberi kendi tek satırında (`SKYuzeyDurumu`) basmıyor")
+    for p in sorted((SK / "Terminal").glob("*.swift")):
+        if re.search(r"UNUserNotificationCenter|UNMutableNotificationContent", yorumsuz(p.read_text(encoding="utf-8"))):
+            k.append(f"H PUSH: {p.name} bildirim kuruyor (SK push politikası «üç an»)")
+
     p = probe(k)
     if p is None:
         print("🔴 VAKUM: swiftc bulunamadı (DEVELOPER_DIR?) — R davranışı ÖLÇÜLEMEDİ")
@@ -300,7 +360,7 @@ def main() -> int:
     print(f"✅ X286 TERMİNAL FORM: ret bandı kaynağını bilir — tazeleme yalnız kotasyon bandını siler, "
           f"açılış reddi basışa / girdiye dek kalır ({vektor} vektör) · "
           f"başlık = yuva kaldıracı (tek kaynak) · tahta ayrıntısı «ad · kaldıraç» (yeni + eski gövde) · "
-          f"SK·AI ⓘ çip boyunda ortalı · kayma giriş + çıkış (alanlı / alansız) · toplam maliyet dipnotu Onay 286 baytı "
+          f"SK·AI ⓘ çip boyunda ortalı · tetik kapanışı ses + tek satır (9 vaka, push yok) · kayma giriş + çıkış (alanlı / alansız) · toplam maliyet dipnotu Onay 286 baytı "
           + " ".join(f"{d.upper()} {hashlib.sha256(v.encode()).hexdigest()[:12]}" for d, v in ONAY286.items()))
     return 0
 

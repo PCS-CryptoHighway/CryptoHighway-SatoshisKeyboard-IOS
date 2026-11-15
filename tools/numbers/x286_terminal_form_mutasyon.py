@@ -21,6 +21,7 @@ SERVIS = SK / "Terminal/SKTerminalServisi.swift"
 TAHTA = SK / "Terminal/SKTahtaPaneli.swift"
 AJAN = SK / "Terminal/SKAjanPaneli.swift"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+POZ = SK / "Terminal/SKPozisyonPaneli.swift"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
@@ -69,6 +70,21 @@ MUTASYONLAR = [
      "        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)\n", "        k.openCosts + k.closeFee\n"),
     ("S4 alan zorunlu (eski gövde kırılır)", "S DTO", SERVIS,
      "    var exitSlippageUsd: Double? = nil\n", "    var exitSlippageUsd: Double = 0\n"),
+    ("H1 WS kapanışı yine sessiz", "H WS", SERVIS,
+     "        karneGoster(k)\n        tetikKapanisiniDuyur(k)\n    }", "        karneGoster(k)\n    }"),
+    ("H2 tasfiye hafif sesle (davranış)", "H tasfiye clang", POZ,
+     "return (.clang, 0.5, 0.8)", "return (.hiss, 0.45, nil)"),
+    ("H3 zararda da chime (davranış)", "H zarar durdur zararda hiss", POZ,
+     "return (net >= 0 ? .chime : .hiss, 0.45, nil)", "return (.chime, 0.45, nil)"),
+    ("H4 manuel kapanış da duyurulur (davranış)", "H manuel kapanış sessiz", POZ,
+     "        guard tetikMi(sebep) else { return nil }\n", ""),
+    ("H5 iki yoldan iki ses", "H BİR KEZ", SERVIS,
+     ", tetikHaberiId != k.id else { return }", " else { return }"),
+    ("H6 haber yeni söz uydurur", "H SÖZ", POZ,
+     "        return [SKIslemSebebi.metin(kayit.reason),", '        return [AppLocale.t("sk.terminal.tetik.haber"), SKIslemSebebi.metin(kayit.reason),'),
+    ("H7 karne haberi her kapanışta", "H SATIR", POZ,
+     "        guard servis.tetikHaberiId == kayit.id, SKTetikKapanisi.tetikMi(kayit.reason) else { return nil }",
+     "        guard SKTetikKapanisi.tetikMi(kayit.reason) else { return nil }"),
 ]
 
 

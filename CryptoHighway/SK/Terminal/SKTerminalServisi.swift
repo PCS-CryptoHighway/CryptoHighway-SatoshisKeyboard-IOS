@@ -479,6 +479,9 @@ final class SKTerminalServisi {
     /// I-c: kapanan kaydın KARNE aşaması (KARAR 10 · §9 D6/D7) — pozisyon
     /// kartının yerinde durur, "Down to the record ›" ile satır kartına iner.
     private(set) var sonKarne: SKKapaliIslemDTO?
+    /// X286 · KARAR 161 (d): gözcünün kapattığı (kâr al · zarar durdur · izleyen stop · tasfiye) son kaydın id'si.
+    /// Karne bu kayıttaysa kendi tek satır haberini basar (`SKKapanisKarnesi`); ses bir kez çalar.
+    private(set) var tetikHaberiId: String?
     /// I-c: Verify sonuçları (kayıt id → geçerli/geçersiz); denenmemiş = yok.
     private(set) var dogrulamalar: [String: SKIslemDogrulama.Sonuc] = [:]
 
@@ -728,6 +731,17 @@ final class SKTerminalServisi {
             return
         }
         karneGoster(k)
+        tetikKapanisiniDuyur(k)   // gözcü oyuncunun basışından önce kapattı: kapanış onun
+    }
+
+    /// X286 · KARAR 161 (d): gözcü kapanışı uygulama içinde duyulur (prototip `store/engine.ts:31-50`
+    /// `closeWithFeedback`): ses + karnede tek satır. Yalnız tetik sebepleri (`SKTetikKapanisi.tetikMi`); manuel
+    /// kapanış (`reason == manual`, kendi `kapat` cevabı) duyurulmaz — CLOSE tuşu kendi sesini çalar. Aynı kayıt
+    /// iki yoldan gelirse (WS + 409 → kayıt) bir kez. Push YOK: SK'nin push politikası «üç an» (`ajan.bildirim.ts:8-13`).
+    private func tetikKapanisiniDuyur(_ k: SKKapaliIslemDTO) {
+        guard let s = SKTetikKapanisi.ses(sebep: k.reason, net: k.pnlNetUsd), tetikHaberiId != k.id else { return }
+        tetikHaberiId = k.id
+        SKSesCalar.ortak.cal(s.ses, kazanc: s.kazanc, perde: s.perde)   // ses ayarı kapalıysa `cal` çalmaz
     }
 
     /// Verify: yerel Ed25519 (`SKIslemDogrulama`); imzasız kayıtta denenmez.
@@ -750,6 +764,7 @@ final class SKTerminalServisi {
         // Manuel kapanış cevabı zaten karneyi koyduysa ikinci kez koyulmaz.
         guard sonKarne?.id != k.id else { return }
         karneGoster(k)
+        tetikKapanisiniDuyur(k)
     }
 
     // MARK: - X160: canlı olay defteri

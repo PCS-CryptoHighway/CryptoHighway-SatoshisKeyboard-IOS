@@ -413,6 +413,16 @@ struct SKKapanisKarnesi: View {
     private var likidasyon: Bool { kayit.reason == "liquidation" }
     private var long: Bool { kayit.side == "long" }
 
+    /// X286 · KARAR 161 (d): gözcünün kapattığı kaydın tek satır haberi — YALNIZ var olan etiketlerden
+    /// (sebep `sk.terminal.sebep.*` · coin · yön `sk.terminal.long/short` · net `SKSanalDolar.pnl`); yeni söz yok.
+    /// Prototip tostu: «Stop-loss hit · BTC LONG» / «−$0.05 after costs», ton zarar ya da kâr.
+    private var tetikHaberi: String? {
+        guard servis.tetikHaberiId == kayit.id, SKTetikKapanisi.tetikMi(kayit.reason) else { return nil }
+        return [SKIslemSebebi.metin(kayit.reason),
+                kayit.marketId + " " + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short"),
+                SKSanalDolar.pnl(kayit.pnlNetUsd, dil: AppLocale.paraDili)].joined(separator: " · ")
+    }
+
     // ── Kapanış karnesinin son satırı (K11) ───────────────────────────────
 
     private var siradaSatiri: some View {
@@ -437,6 +447,12 @@ struct SKKapanisKarnesi: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
+            if let h = tetikHaberi {
+                // Kartın kendi tek satırı (`SKPozisyonKarti` bandıyla aynı rol `SKYuzeyDurumu`); ton prototipin
+                // tostu gibi: tasfiye ya da zarar `rdlZarar`, kâr `rdlVeri`.
+                SKYuzeyDurumu(metin: h, renk: likidasyon || kayit.pnlNetUsd < 0 ? .rdlZarar : .rdlVeri, sarar: true)
+                    .monospacedDigit()
+            }
             HStack(alignment: .top, spacing: normalize(8)) {
                 VStack(alignment: .leading, spacing: normalize(4)) {
                     Text(verbatim: (long ? "↑ " : "↓ ") + AppLocale.t(long ? "sk.terminal.long" : "sk.terminal.short")
@@ -527,6 +543,23 @@ enum SKKapanisSebebi: String, CaseIterable {
         case .trialEnded: return "sk.terminal.sebep.trialEnded"
         case .legendLost: return "sk.terminal.sebep.legendLost"
         }
+    }
+}
+
+/// X286 · KARAR 161 (d): gözcü kapanışının sesi — saf (nöbet probe'u derler). Prototip `store/engine.ts:44-45`:
+/// tasfiye `clang` (kazanç 0,5 · perde 0,8), değilse net ≥ 0 `chime`, net < 0 `hiss` (kazanç 0,45). Uygulamanın
+/// MEVCUT sentez sesleri (`SKSes`); `nil` = tetik kapanışı değil (manuel · deneme bitti · klavye kaybı).
+enum SKTetikKapanisi {
+    static let tetikSebepleri: Set<SKKapanisSebebi> = [.takeProfit, .stopLoss, .trailingStop, .liquidation]
+
+    static func tetikMi(_ sebep: String) -> Bool {
+        SKKapanisSebebi(rawValue: sebep).map(tetikSebepleri.contains) ?? false
+    }
+
+    static func ses(sebep: String, net: Double) -> (ses: SKSes, kazanc: Float, perde: Double?)? {
+        guard tetikMi(sebep) else { return nil }
+        if sebep == SKKapanisSebebi.liquidation.rawValue { return (.clang, 0.5, 0.8) }
+        return (net >= 0 ? .chime : .hiss, 0.45, nil)
     }
 }
 
