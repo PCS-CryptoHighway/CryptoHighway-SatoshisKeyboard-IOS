@@ -72,6 +72,17 @@ MUTANTLAR = [
      '"settings.graphics.preset.balanced" = "Dengeli";', '"settings.graphics.preset.balanced" = "DENGELİ";', "G26"),
     ("M22 ön ayar adı kayıp", "CryptoHighway/Localization/en.lproj/Localizable.strings",
      '"settings.graphics.preset.performance" = "Performance";', '', "V1"),
+    # G28
+    ("M23 hazır bayrağı yazılmaz", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        veriHazir = hasData\n", "", "G28"),
+    ("M24 imza cüzdanı unutur", "CryptoHighway/ViewModel/AchievementsViewModel.swift", '                userVM.wallet?.p1xBalance ?? "-",\n', "", "G28"),
+    ("M25 imza adedi unutur", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "        let adet = userVM.userItems.reduce(0) { $0 + $1.availableQuantity }\n", "        let adet = 0\n", "G28"),
+    ("M26 ekran imzayı izlemez", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", ".onChange(of: AchievementsViewModel.girdiImzasi(userVM: userVM, signalVM: signalVM))", ".onChange(of: userVM.userItems.count + 0)", "G28"),
+    ("M27 özet kartı imzayı izlemez", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", ".onChange(of: AchievementsViewModel.girdiImzasi(userVM: userVM, signalVM: signalVM))", ".onChange(of: userVM.userItems.count + 0)", "G28"),
+    ("M28 okunmadan NOT YET (eski)", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", "                        !vm.veriHazir ? ZeroLaw.unknownTight\n                            : vm.totalUnlocked > 0", "                        vm.totalUnlocked > 0", "G28"),
+    ("M29 özet okunmadan → N", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", '                        Text(!vm.veriHazir\n                             ? "\\(ZeroLaw.unknownTight) / \\(vm.totalCount)"\n                             : vm.totalUnlocked > 0', "                        Text(vm.totalUnlocked > 0", "G28"),
+    ("M30 çubuk okunmadan dolar", "CryptoHighway/View/Main/Achievements/AchievementsView.swift", "ProgressView(value: vm.veriHazir && vm.totalCount > 0", "ProgressView(value: vm.totalCount > 0", "G28"),
+    ("M31 özet çubuğu okunmadan dolar", "CryptoHighway/Components/Profile/AchievementsTeaserCard.swift", "        guard vm.veriHazir, vm.totalCount > 0 else { return 0 }\n", "        guard vm.totalCount > 0 else { return 0 }\n", "G28"),
+    ("M32 imza yok", "CryptoHighway/ViewModel/AchievementsViewModel.swift", "static func girdiImzasi(userVM: UserViewModel, signalVM: SignalViewModel) -> String {", "static func girdiImzasiEski(userVM: UserViewModel, signalVM: SignalViewModel) -> String {", "V1"),
     # V1
     ("M8 sarmalayıcı yok", KRT, "struct LFAYapiskanIcerik<Icerik: View>: View {", "struct LFAYapiskanIcerikEski<Icerik: View>: View {", "V1"),
     ("M9 emsal yok", PRO, ".background { DoctrineBarTint() }", ".background { Color.clear }", "V1"),

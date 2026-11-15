@@ -5,10 +5,13 @@
 | G19 yapışkan LFA kartı | ONARILDI (kare bekliyor) | `LFAPairSelectCard.swift` `LFAModeStickyHeader` 12 pt üst + 16 pt yan payı saydam; yapışınca içerik kartın üstünden görünüyordu | b04de9cc |
 | G16 eşya açıklaması | ONARILDI (kare bekliyor) | `InventoryPageItem.swift` açıklama `lineLimit(2)`; aynı rol `OpenMerchant.itemSummary` `lineLimit(2)` | 2c1f19a1 |
 | G22 Oyunlar kart başlığı | ONARILDI (kare bekliyor) | `GamesHubView.forgingCard` sabit punto (13 mono · 11 Inter), ikizi `SKBtcFallHubKarti.dovuluyor` rolden (`.satir` · `.bilgi`); ad farkı söz işi, değişmedi: prototip görünen ad «Merge Fall» (31 · `MergeFall` 16 kod adı), 1.3 iOS «MergeFall», Server enum `MERGEFALL`, SK çekmece «MERGE FALL», hub «MERGEFALL» | 5d3d22ba |
-| G26 Görüntü «PERFORMANS» | ONARILDI (kare bekliyor) | kasa dizedeydi: `settings.graphics.preset.performance` EN «PERFORMANCE» / TR «PERFORMANS», kardeşler cümle kasası (stil kasa vermiyor) → «Performance» / «Performans» | (bu commit) |
+| G26 Görüntü «PERFORMANS» | ONARILDI (kare bekliyor) | kasa dizedeydi: `settings.graphics.preset.performance` EN «PERFORMANCE» / TR «PERFORMANS», kardeşler cümle kasası (stil kasa vermiyor) → «Performance» / «Performans» | 82e0cbce |
+| G28 EN Achievements «NOT YET / 22» | ONARILDI (kare bekliyor) | EN dizesi doğru; `AchievementsView` tetikleri tüketilen girdilerin yalnız 3'ünü izliyordu (envanterTam · cüzdan · bestPeakAps · adet / seviye yok) ve okunmamış veride ZeroLaw.notYet (sıfır iddiası) basıyordu → `veriHazir` + `girdiImzasi`; okunmadan «—»; aynı rol Profil `AchievementsTeaserCard` | (bu commit) |
+| G4 True Mind «Streak Geçmişi» | DURDU | `SignalHistorySection.swift:23` `.kartBasligi` — X276 `x276_yazi_rolu_guard` Y4 bunu kardeşten (Signal kart başlıkları) okuyup çiviledi, mutasyon M12 `.bolum`u İHLAL sayar; True Mind'da (Activity gömülü) kardeşler `ActivitySectionLabel` `.bolum` → rol kararı çatışması | — |
+| G7 İlerleme «341 sa 21 dk» | DURDU | `SKGecenSure.kisa` (tek kapı) KARAR 97 / Blok 383 ile gün kademesini bilerek kaldırdı (üç platform `yas_parite_383_guard`); gün yazan var olan biçimleyici bu rolde yok → biçim kararı | — |
 
-- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 27/27 (G19 · G16 · G22 · G26); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
-- **Sıradaki:** G4 · G7 · G26 · G28, sonra build + filo + kareler.
+- **Nöbet:** yeni `x311_classic_kucukler_guard` (G19 · V1), mutasyon 37/37 (G19 · G16 · G22 · G26 · G28); x265 C4 başlık değiştiricilerine izin verir (x265 mutasyon 28/28). NOBET_TABANI 611 → **612**.
+- **Sıradaki:** build + filo + «sonra» kareleri; G4 · G7 orkestranın kararında.
 
 ## 2026-11-15 · iOS X310 — TF 2017 tur 2 yerleşim (G25 · G23 · G24 · G13 · G14) · dal `sk-x310-piyasa-profil`, taban origin/sk **9497a97e** · worktree `IOS-x292` · orkestra 6fcba1c4 · Ajan C1
 

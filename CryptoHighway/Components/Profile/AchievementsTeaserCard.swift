@@ -60,7 +60,10 @@ struct AchievementsTeaserCard: View {
                         Spacer()
                         // ZERO LAW (Doktrin 2. Kural) — "0 / 42" yerine hedefe
                         // bakan sıkı biçim; sahte ilerleme uydurulmaz.
-                        Text(vm.totalUnlocked > 0
+                        // X311 · G28 aynı rol: kaynaklar okunmadan «— / N».
+                        Text(!vm.veriHazir
+                             ? "\(ZeroLaw.unknownTight) / \(vm.totalCount)"
+                             : vm.totalUnlocked > 0
                              ? "\(vm.totalUnlocked) / \(vm.totalCount)"
                              : ZeroLaw.toTarget(vm.totalCount))
                             .foregroundStyle(accent)
@@ -136,10 +139,14 @@ struct AchievementsTeaserCard: View {
         .onChange(of: userVM.userItems.count) { _, _ in
             vm.recompute(userVM: userVM, signalVM: signalVM)
         }
+        // X311 · G28: tüketilen HER girdi (`AchievementsViewModel.girdiImzasi`).
+        .onChange(of: AchievementsViewModel.girdiImzasi(userVM: userVM, signalVM: signalVM)) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
     }
 
     private var progress: Double {
-        guard vm.totalCount > 0 else { return 0 }
+        guard vm.veriHazir, vm.totalCount > 0 else { return 0 }
         return Double(vm.totalUnlocked) / Double(vm.totalCount)
     }
 

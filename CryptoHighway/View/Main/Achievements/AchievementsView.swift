@@ -124,6 +124,10 @@ struct AchievementsView: View {
         .onChange(of: userVM.userItems.count) { _, _ in
             vm.recompute(userVM: userVM, signalVM: signalVM)
         }
+        // X311 · G28: tüketilen HER girdi (envanter tamamlandı · cüzdan · APS · adet / seviye).
+        .onChange(of: AchievementsViewModel.girdiImzasi(userVM: userVM, signalVM: signalVM)) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
         .pageTitle(AppLocale.t("page.achievements"))
     }
 
@@ -183,14 +187,18 @@ struct AchievementsView: View {
             // ZERO LAW (Doktrin 2. Kural) — sınav duvarının tepesi yeni
             // oyuncuda "0 / 42 unlocked" diyordu. Sayaç kımıldamadıysa rakam
             // değil kelime; hedef korunur, sahte ilerleme uydurulmaz.
+            // X311 · G28: üç kaynak okunmadan sayı yok — «—» (sıfır iddiası değil).
             Text(String(format: AppLocale.t("ach.ui.unlocked"),
-                        vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)" : ZeroLaw.notYet,
+                        !vm.veriHazir ? ZeroLaw.unknownTight
+                            : vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)" : ZeroLaw.notYet,
                         "\(vm.totalCount)"))
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
-                .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: AppLocale.t("a11y.noun.achievementsUnlocked")))
+                .accessibilityLabel(vm.veriHazir
+                    ? ZeroLaw.countVoice(vm.totalUnlocked, label: AppLocale.t("a11y.noun.achievementsUnlocked"))
+                    : ZeroLaw.unknown)
 
-            ProgressView(value: vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
+            ProgressView(value: vm.veriHazir && vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
                 .tint(Color.brandPurple)
                 .frame(maxWidth: normalizeWidth(220))
                 .padding(.top, normalizeHeight(4))

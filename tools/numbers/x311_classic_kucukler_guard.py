@@ -22,6 +22,15 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (Ajan G; kareler `t
       değerlerinin HEPSİ kardeş kasasında (küçük harf taşır; ALL-CAPS yok). Kasa rolde yaşar, dizede değil (`RDLYazi`
       «KASA NEDEN ROLE BAĞLI»): «PERFORMANS» dizede büyük yazılmıştı, kardeşleri «Düşük Güç · Dengeli · Orta» (`tur2/82`).
       Ön ayar sayısı `EffectsSettings` `case .<ad>:  return AppLocale.t("settings.graphics.preset.<ad>")` ile aynı.
+  G28 BAŞARIM SAYACI OKUNMADAN SAYI YOK, OKUNUNCA HER GİRDİYLE — EN Achievements «NOT YET / 22 unlocked», TR aynı hesapta
+      «4 / 22 açıldı» (`tur2/en-05`). EN dizesi doğru (`%@ / %@ unlocked`); kök: tetikler tüketilen girdilerin yalnız
+      üçünü izliyordu, sayaç okunmamış veride «sıfır» (ZeroLaw.notYet) diyordu.
+      (a) `AchievementsViewModel.veriHazir` = `AchievementVeriKapisi.hazir(...)` (`recompute`te `veriHazir = hasData`).
+      (b) `girdiImzasi(userVM:signalVM:)` ilerleme (longestStreak · longestChainCount · bestPeakAps) · envanterTam ·
+          cüzdan p1xBalance · eşya sayısı + adet + seviye toplamını taşır; Achievements ekranı ve Profil özet kartı
+          `.onChange(of: AchievementsViewModel.girdiImzasi(` ile `recompute` eder.
+      (c) Okunmadan sayı yerine `ZeroLaw.unknownTight` («—»): ekran `!vm.veriHazir ? ZeroLaw.unknownTight`, özet kartı
+          `!vm.veriHazir ? "\(ZeroLaw.unknownTight) / \(vm.totalCount)"`; ilerleme çubukları `veriHazir`a bağlı.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X311_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -43,7 +52,10 @@ OYUNLAR = UYG / "View" / "Main" / "Games" / "GamesHubView.swift"
 BTCFALL = UYG / "SK" / "BtcFall" / "SKBtcFallHubKarti.swift"
 EFEKT = UYG / "Utils" / "EffectsSettings.swift"
 DILLER = {d: UYG / "Localization" / f"{d}.lproj" / "Localizable.strings" for d in ("en", "tr")}
-YASALAR = ("G19", "G16", "G22", "G26", "V1")
+BVM = UYG / "ViewModel" / "AchievementsViewModel.swift"
+BEKRAN = UYG / "View" / "Main" / "Achievements" / "AchievementsView.swift"
+BOZET = UYG / "Components" / "Profile" / "AchievementsTeaserCard.swift"
+YASALAR = ("G19", "G16", "G22", "G26", "G28", "V1")
 
 
 def yorumsuz(s: str) -> str:
@@ -184,12 +196,42 @@ def g26(yasa: dict) -> None:
                 yasa["G26"].append(f"{dil}: ön ayar adı «{m[0]}» ALL-CAPS — kardeşleri cümle kasasında")
 
 
+def g28(yasa: dict) -> None:
+    vm, ek, oz = oku(BVM, yasa), oku(BEKRAN, yasa), oku(BOZET, yasa)
+    if not (vm and ek and oz):
+        return
+    if "@Published private(set) var veriHazir = false" not in vm or not re.search(
+            r"let hasData = AchievementVeriKapisi\.hazir\([^)]*\)\s*veriHazir = hasData", vm):
+        yasa["G28"].append("`veriHazir` üç kaynak kapısından (`hasData`) yazılmıyor")
+    g = govde(vm, "static func girdiImzasi(userVM: UserViewModel, signalVM: SignalViewModel) -> String {")
+    if g is None:
+        yasa["V1"].append("`girdiImzasi` bulunamadı")
+    else:
+        for parca in ("longestStreak", "longestChainCount", "bestPeakAps", "envanterTam", "p1xBalance",
+                      "userItems.count", "availableQuantity", "level"):
+            if parca not in g:
+                yasa["G28"].append(f"girdi imzası `{parca}` taşımıyor (recompute onu tüketiyor)")
+    tetik = r"\.onChange\(of: AchievementsViewModel\.girdiImzasi\(userVM: userVM, signalVM: signalVM\)\) \{ _, _ in\s*vm\.recompute\(userVM: userVM, signalVM: signalVM\)"
+    for ad, t in (("AchievementsView", ek), ("AchievementsTeaserCard", oz)):
+        if not re.search(tetik, t):
+            yasa["G28"].append(f"{ad}: girdi imzası değişince `recompute` yok")
+    if not re.search(r"!vm\.veriHazir \? ZeroLaw\.unknownTight\s*: vm\.totalUnlocked > 0 \? \"\\\(vm\.totalUnlocked\)\" : ZeroLaw\.notYet", ek):
+        yasa["G28"].append("AchievementsView: okunmadan «—» değil (sıfır iddiası «NOT YET»)")
+    if "ProgressView(value: vm.veriHazir && vm.totalCount > 0" not in ek:
+        yasa["G28"].append("AchievementsView: ilerleme çubuğu okunmamış veride dolu olabilir")
+    if not re.search(r"Text\(!vm\.veriHazir\s*\? \"\\\(ZeroLaw\.unknownTight\) / \\\(vm\.totalCount\)\"", oz):
+        yasa["G28"].append("AchievementsTeaserCard: okunmadan «— / N» değil")
+    if "guard vm.veriHazir, vm.totalCount > 0 else { return 0 }" not in oz:
+        yasa["G28"].append("AchievementsTeaserCard: ilerleme okunmamış veride dolu olabilir")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     g19(yasa)
     g16(yasa)
     g22(yasa)
     g26(yasa)
+    g28(yasa)
     print("X311 CLASSIC KÜÇÜKLER (TF 2017 gezdirme turu 2)")
     for k in YASALAR:
         print(f"  {'✅' if not yasa[k] else ('⚪' if k == 'V1' else '🔴')} {k}")
@@ -201,7 +243,7 @@ def main() -> int:
     if any(yasa[k] for k in YASALAR):
         print("🔴 KIRMIZI")
         return 1
-    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez · kilitli modül kartı tek rol · ön ayar adları tek kasa")
+    print("✅ yeşil · yapışık LFA kartı zeminli · eşya açıklaması kesilmez · kilitli modül kartı tek rol · ön ayar adları tek kasa · başarım sayacı okunmadan «—»")
     return 0
 
 

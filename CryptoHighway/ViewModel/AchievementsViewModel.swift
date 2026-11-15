@@ -33,6 +33,25 @@ enum AchievementVeriKapisi {
 @MainActor
 final class AchievementsViewModel: ObservableObject {
     @Published private(set) var achievements: [Achievement] = []
+    /// X311 · G28 — üç kaynak (ilerleme · envanter · cüzdan) okundu mu
+    /// (`AchievementVeriKapisi.hazir`). Okunmadan sayaç «HENÜZ DEĞİL / NOT YET»
+    /// (sıfır iddiası) değil `ZeroLaw.unknownTight` («—») basar.
+    @Published private(set) var veriHazir = false
+
+    /// X311 · G28 — `recompute`un TÜKETTİĞİ her girdinin imzası. EN Achievements
+    /// aynı hesapta «NOT YET / 22» gösterdi, TR «4 / 22» (`tur2/en-05`): tetikler
+    /// yalnız `longestStreak` · `longestChainCount` · `userItems.count`'u izliyordu;
+    /// envanterin tamamlanması, cüzdan, `bestPeakAps`, adet ve seviye değişimi
+    /// sayacı yeniden hesaplatmıyordu. Görünüm bu imzayı izler.
+    static func girdiImzasi(userVM: UserViewModel, signalVM: SignalViewModel) -> String {
+        let p = signalVM.signalProgress
+        let adet = userVM.userItems.reduce(0) { $0 + $1.availableQuantity }
+        let seviye = userVM.userItems.reduce(0) { $0 + $1.level }
+        return [p == nil ? "-" : "\(p?.longestStreak ?? 0).\(p?.longestChainCount ?? 0).\(p?.bestPeakAps ?? 0)",
+                userVM.envanterTam ? "E" : "-",
+                userVM.wallet?.p1xBalance ?? "-",
+                "\(userVM.userItems.count).\(adet).\(seviye)"].joined(separator: "|")
+    }
 
     /// @AppStorage-backed flag prefix tracking which achievements have
     /// already fired their unlock celebration. Prevents repeated dopamine
@@ -367,6 +386,7 @@ final class AchievementsViewModel: ObservableObject {
             envanter: userVM.envanterTam,
             cuzdan: userVM.wallet != nil
         )
+        veriHazir = hasData
         let achievementFired = detectAndFireUnlocks(achievements, hasData: hasData) > 0
 
         // FIRST MARKS — Brawl Stars Masteries→Records erken-rekor katmanı.
