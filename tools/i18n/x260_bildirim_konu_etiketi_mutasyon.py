@@ -50,5 +50,8 @@ def main():
     return 0 if yakalanan == len(mutantlar) else 1
 
 
+# Mutasyon betiği nöbet değildir: kuyruk keşif desenini taşımaz (nobetler.sh emsali odul_seridi).
+# Elle koşum:  python3 tools/i18n/x260_bildirim_konu_etiketi_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)
