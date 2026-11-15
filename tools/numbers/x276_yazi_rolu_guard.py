@@ -16,7 +16,8 @@ temadan: Default/Highway mono). Fun Chat'in SEND'i alanla aynı kutuda düz Inte
      `Text(AppLocale.t("chat.send"))` yok.
   Y4 ROL ÇİVİLERİ — rolü kardeşten okunan yerler kayıp gitmesin: boş hâl başlığı `kartBasligi` · sebebi `satirMetni`
      (`SKYuzeyDurumu` emsali) · «Streak History» `kartBasligi` · «Trend Probability Indicator» `etiket` (iki ufuk) ·
-     boş geçmiş kapısı `dugme` · sohbet alanları `satirMetni` (`SKAjanPaneli.girdiSatiri` emsali).
+     boş geçmiş kapısı `dugme` · sohbet alanları `satirMetni` (`SKAjanPaneli.girdiSatiri` emsali) · Current Market
+     ekseni sayıları gövde rolünde tek satır (`satirMetni` + `skTekSatir`; sayılar gövde ailesi, §0.3).
   Y5 ONAY 285 BAYTLARI — `tools/i18n/x276_onayli.txt`teki her satırın canlı baytı sha256[:12] ile birebir (Signal «sinyal
      yok» sebebi `signal.current.empty.reason` · `signal.empty.reason` · `signal.history.empty.body` EN · «Barbell
      Strategy» çevrilmez ad: `signal.barbell.mode` · TR `wallet.barbellStrategy` · TR `wallet.barbell.how.body` ·
@@ -137,6 +138,9 @@ def main() -> int:
         (BILESEN / "Probabilities.swift", metinler.get(BILESEN / "Probabilities.swift", ""),
          r'Text\(AppLocale\.t\("signal\.trendProbability"\)\)\s*\.rdlYazi\(\.etiket\)', 2,
          "«Trend Probability Indicator» iki ufukta `etiket` değil"),
+        (BILESEN / "TrendChart.swift", metinler.get(BILESEN / "TrendChart.swift", ""),
+         r'\}\s*\.rdlYazi\(\.satirMetni\)\s*\.skTekSatir\(\)', 1,
+         "Current Market ekseni gövde rolünde tek satır değil (etiket aralığı «-1.0»ı kırar)"),
         (DUNYA, dunya, r'TextField\(AppLocale\.t\("chat\.placeholder"\)[^\n]*\n\s*\.rdlYazi\(\.satirMetni\)', 1,
          "dünya sohbeti alanı `satirMetni` değil"),
         (DM, dm, r'TextField\(AppLocale\.t\("chat\.placeholder"\)[^\n]*\n\s*\.rdlYazi\(\.satirMetni\)', 1,

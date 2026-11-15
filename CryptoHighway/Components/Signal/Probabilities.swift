@@ -70,15 +70,15 @@ struct Probabilities: View {
                     HStack {
                         VStack(spacing: normalizeHeight(12)){
                             Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
-                                .rdlYazi(.etiket)
+                                .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
-                                .rdlYazi(.etiket)
+                                .rdlYazi(.satirMetni).skTekSatir()
                             Text("0")
-                                .rdlYazi(.etiket)
+                                .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
-                                .rdlYazi(.etiket)
+                                .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
-                                .rdlYazi(.etiket)
+                                .rdlYazi(.satirMetni).skTekSatir()
                         }
                         
                         Spacer()

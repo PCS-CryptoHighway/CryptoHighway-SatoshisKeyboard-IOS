@@ -32,7 +32,9 @@ struct TrendChart: View {
                 Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
                    
             }
-            .rdlYazi(.etiket)
+            // X276: sayılar GÖVDE ailesindedir (§0.3); etiket rolünün 2,2 pt aralığı «-1.0»ı iki satıra kırıyordu.
+            .rdlYazi(.satirMetni)
+            .skTekSatir()
             .foregroundStyle(Color.rdlMetin.opacity(0.6))
             .padding(.top, normalizeHeight(40))
         }
