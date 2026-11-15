@@ -1,3 +1,28 @@
+## 2026-11-15 · iOS X292 + X293 — kök geçişleri köşeden büyümez · Item Terminal ilk giriş töreni SK kapsülünü de örter · dal `sk-x292-kok-gecis` (taban 43d0868f) · push yok
+
+- **X292 (`6df9b34b`, `AppCoordinator.swift`):** X279-b'nin onarımı (kök `UIView.performWithoutAnimation { … }` içinde, geçişte yalnız cross-dissolve) aynı kalıbın öteki dört yerine uygulandı. `grep -n "rootViewController = "` tablosu:
+
+  | Yer | İşlev | Önce | Sonra |
+  |---|---|---|---|
+  | giriş akışı | `startAuthFlow` | `UIView.transition` içinde çıplak | `performWithoutAnimation` |
+  | zorla güncelleme | `showForceUpdateGate` | çıplak | `performWithoutAnimation` |
+  | çevrimdışı perde | `showNoInternetView` | çıplak | `performWithoutAnimation` |
+  | geri yükleme | `restorePreviousView` | çıplak (`savedVC`) | `performWithoutAnimation` |
+  | ana akış | `startMainFlow` | X279-b'de onarıldı | aynen |
+  | DEBUG vitrinleri · splash · `SKSunumPenceresi` · `FPSCounterHUD` · `SKOrsPaneli` · `uyanisiKapidaBaslat` | — | `UIView.transition` dışında düz atama | dokunulmadı |
+  | `SceneDelegate.reloadApp` | — | kök geçişten ÖNCE, `animations: nil` | dokunulmadı |
+
+  Süre 0,35 sn ve seçenek aynen. Nöbet `x292_kok_gecis_guard` (G1: uygulamadaki her `UIView.transition` animasyon bloğunda çıplak `rootViewController =` yasak · G2: beş geçiş 0,35 sn cross-dissolve + sarılı kök · V1), mutasyon 10/10 (`x292_kok_gecis_karnesi.txt`).
+- **X292 kare (zorla güncelleme, `-minVersionProbe 99.0.0`, ekran kaydından 30 kare/sn şerit; `TF-2017-kanit/x292-kare/`):** önce `once/montaj-zorla-{tr,en}-gecis-60hz.png` — duvar 5,10–5,33 sn sol üst köşeden büyüyor (TR + EN). Sonra `sonra/montaj-zorla-{tr,en}-gecis-60hz.png` — tüm ekranda düz erime, köşeden büyüme yok. Genel şeritler `montaj-zorla-*-genel.png`, son kareler `zorla-*-son.png`.
+- **X292 ölçülemedi:** giriş akışı (çıkış yapılmış hesap gerekir; test hesabından çıkış yapılmadı, yeni kullanıcı açılmadı) · çevrimdışı perde ve geri yükleme (ağsız simülatör gerekir). Üçü yalnız nöbetle (G1 + G2, mutantlar M2–M4) kanıtlı.
+- **X293 (`930adad8`, `LivingGlassLayer.swift`):** SK kabuğunda `AwakeningHost.onAppear`, bayrağı kaldırdıktan sonra `if SKKabukSecimi.ortak.mod == .sk, AwakeningPenceresi.ac() { return }` der: tören kapıdaki perdenin yolundan (ayrı `UIWindow`, `windowLevel = .normal + 1`, saydam zemin) oynar; bitince pencere gizlenip bırakılır. Sahne bulunamazsa bugünkü bindirmeye döner. Tören, metin, süre, atlama, ses ve `AwakeningGate` aynen; Classic'te `if show { AwakeningOverlay() }` bindirmesi aynen. Nöbet `x293_toren_pencere_guard` (P1 pencere yolu · P2 perde · P3 Classic · V1), mutasyon 11/11; `x279_acilis_alinti_guard` T yasası yeni SK satırını kabul eder (mutasyon 17/17, M9 çapası güncellendi).
+- **X293 kare (geçici `-sk_x292_iki_giris` iskelesi, commit'te YOK: kabuk kurulunca 3 sn sonra `router.navigateToTerminal(.item)` — çekmece satırının `SKYol.itemTerminal.yurut`'unun çağırdığı kod —, 13 sn'de `pop`, 16 sn'de yeniden):** `once/montaj-toren-sk-{tr,en}.png` 12–16 sn: alıntı siyah perdede, üst çubuk ve alt kapsül görünür. `sonra/montaj-toren-sk-{tr,en}.png` 12–15 sn: perde tüm ekranı örtüyor (yalnız sistem durum çubuğu), 16 sn'de erirken Item Terminal + kapsül geri geliyor; ikinci giriş (22–25 sn) tören yok. Tek kareler `*/toren-sk-{tr,en}-{7,10,12,16,23}s.png`.
+- **Classic (ölçüldü, değişmedi):** `-sk_kabuk classic` ile `once/` ve `sonra/montaj-toren-classic-{tr,en}.png` aynı: tören sırasında native sekme çubuğu (LFA · Activity · Pro) görünür. 1.3'te (`ch-repos/CryptoHighwayIOS` › `origin/inis/gorsel-1`) tören aynı `.overlay(AwakeningHost())` ile native TabView içindeki itilen ekranda — kodda aynı yapı; 1.3 çalıştırılmadı (ölçülmedi, yalnız kod).
+- **Kapı yolu:** `-sk_yol itemTerminal` açılışı dokunulmadı (`uyanisiKapidaBaslat`); `x279_acilis_alinti_guard` yeşil (K · H · T · Y · G).
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` 601 nöbet, 1 kırmızı `sk_i18n_ayna_guard` — `sk.train.kart.bitis.pozisyon` iOS ↔ `Server-inis-tmp` metni farklı (X280'in anahtarı, Server aynası bayat); bu dalda `.strings`/`.json` değişmedi (`git diff 43d0868f --stat -- '*.strings' '*.json'` boş), yani taban kaynaklı. Debug `BUILD SUCCEEDED` (dd-x292). `NOBET_TABANI` 599 → 601.
+- **Ölçülmedi:** Release · gerçek cihaz (ses + haptik simülatörde kapalı, `#if !targetEnvironment(simulator)`) · VoiceOver'ın ayrı pencerede odak alması.
+- **Sıradaki:** orkestra inişi (iki commit ayrı inebilir; birleştirmede `NOBET_TABANI` öteki dalların eklemeleriyle toplanır).
+
 ## 2026-11-15 · iOS X286 — SK Terminal emir formu · pozisyon kartı · tahta · SK·AI onarımları (TF 2017 pozisyon akışı 2 · KARAR 161 a b d e) · dal `sk-x286-terminal-form`, taban origin/sk **ac8469a4** · worktree `IOS-x286` · orkestra b194c933 · **push yok**
 
 | Kalem | Ne değişti | Kanıt |
