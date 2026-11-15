@@ -1,3 +1,22 @@
+## 2026-11-15 · iOS X286 — SK Terminal emir formu · pozisyon kartı · tahta · SK·AI onarımları (TF 2017 pozisyon akışı 2 · KARAR 161 a b d e) · dal `sk-x286-terminal-form`, taban origin/sk **ac8469a4** · worktree `IOS-x286` · orkestra b194c933 · **push yok**
+
+| Kalem | Ne değişti | Kanıt |
+|---|---|---|
+| B108 ret bandı | Bant kaynağını bilir (`SKTekSatirBant` + `SKBantKaynagi`): 5 sn'lik kotasyon tazelemesi yalnız kendi bandını siler; açılış reddi yeni basışa ya da girdi değişimine (teminat · TP · SL · TRAIL · taraf · pazar) dek kalır. Pozisyon kartının bandı yerel durum, döngü silmiyor (tarandı) | kare `sonra-{tr,en}-b108-ret-8sn`: «Bu tetik fiyatın yanlış tarafında.» 8. sn'de duruyor, TP silinince gidiyor |
+| B99-a | Başlık + yuva (değer ve sanat kademesi) tek kaynak `SKTerminalDurumu.kusanilanKaldirac` (kotasyon, yoksa açık SK_1 pozisyonu) | `sonra-*-b99a-baslik`: açık pozisyon + boş teminatta başlık «1,0x» = yuva |
+| B89 | `SKTahtaPozisyonuDTO` `leverage` + `keyboard.name`; ayrıntının ilk satırı «{ad} · {kaldıraç}» | `sonra-*-b89-tahta`: «Satoshi's Keyboard Standard +0 · 1,0x» |
+| B18 | SK·AI ⓘ çip boyunda (`minHeight: RDLOlcu.dokunmaTabani`), satırda ortalı; HELP sarması bilerek | `once/b18-ajan-tr` ⓘ tepede → `sonra-*-b18-ajan` ortalı |
+| (b) dipnot | Kotasyon listesinin dibinde `sk.terminal.k.toplamDipnot` (Server kataloğundan aynalı, web `order.jupiterCompare` baytı) | `sonra-*-dipnot`: $5000 kotasyonda «$11,00» |
+| (a) kayma | «Kayma (tahmini)» = giriş + `exitSlippageUsd` (isteğe bağlı; alan yoksa bugünkü hâl), dipnot toplamı da içerir | canlı Server ae9579d1: $5000'de satır $1,00 (0,50 + 0,50), dipnot $11,00 = 5 + 0,5 + 5 + 0,5 |
+| (d) tetik haberi | Gözcü kapanışı (WS + 409 → kayıt; manuel cevap değil): tasfiye `clang`, net ≥ 0 `chime`, < 0 `hiss`, kayıt başına bir kez; karnede tek satır «sebep · coin yön · net» (yalnız mevcut etiketler). Push yok | `sonra-*-tetik-haber`: TRAIL %0,01 → «izleyen stop · BTC LONG · -$0,03» / «trailing stop · BTC LONG · -$0.02». Ses kulakla doğrulanmadı |
+| (e) ayna | ⓘ `terminal.position` nasıl[3] + i18n aynası Server-x288 `sk-x288c-soz` 3ea678a7'den | `ayna.py --i18n --dogrula` fark 0 |
+
+- **Nöbet:** yeni `x286_terminal_form_guard` (R · K · T · I · D · S · H, swiftc probe'ları), mutasyon **28/28**; filo **599** kırmızı 0 (`SK_SUNUCU_WORKTREE=Server-x288`). Uyarlanan çapalar: x262 (M6) · sk_iptal_571 · carpan_kasa · olcek_kapsam_544b (S5, 33/33).
+- **Kare testi:** `CryptoHighwayUITests/X286KareOlcum` (bir dil = bir kilit penceresi; açtığı her $10 pozisyon kapanır).
+- **Ölçülemedi:** önce kareleri yalnız B18 ve yuva (taban ac8469a4, `-sk_terminal_probe long-acik`); B108 / dipnot / tetik önce hâli ayrıştırma karelerinden (`ara-dogrulama-9e5a3dcf` 26-27). Sesin kulağa gelişi.
+- **Gezerken görülen (sahibi X287, `SKFiyatGrafigi`):** formdaki geçersiz TP (1) önizleme çizgisi grafiğin otomatik ölçeğini çekiyor, mumlar düz çizgiye iniyor (`sonra-tr-b108-ret-8sn`).
+- **Sıradaki:** iniş orkestrada (Server-x288 dalıyla ikili).
+
 ## 2026-11-15 · iOS X277 — Ayarlar sayfasının açılışındaki takılma (224–251 ms tek tur) · **ÖLÇÜLDÜ, KÖK BULUNDU, ONARILDI** · dal `sk-x277-ayarlar-perf`, taban origin/sk **ac8469a4** · worktree `IOS-x277` · dd `~/sk-data/dd-x277` · sim `SK-ork-2017` · **push yok, iniş orkestranın**
 
 | Ölçü (Debug sim, `xctrace` Time Profiler + Hangs, `--attach`, a11y sorgusu yok) | ÖNCE (ac8469a4, 5 ölçüm) | SONRA (3 koşu) |
