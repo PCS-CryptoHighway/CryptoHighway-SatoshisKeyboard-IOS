@@ -7,9 +7,9 @@ Kaynak: `TF-2017-kanit/son-dogrulama-9497a97e/RAPOR-TUR2.md` (G25 · G23 · G24 
      Çekmenin tek sahibi `MarketChartSection` (`.task(id:)` → `startFetching()` → `marketVM.start(`). İkisi birden
      çekince `start` mumları boşaltıyor → bölüm çarka dönüyor → grafik sökülüp yeniden doğuyor → yine `start`:
      sunucu günlüğünde saniyede ~20 `/market/chart` + 429, ekranda bitmeyen çark.
-  P2 BEYAN SAYFA SONUNDA (G25) — `Market.swift`te `safeAreaInset` yok; `TradingDisclaimerFooter()` `mainScrollView`
-     içinde, `Section(header: stickyHeader)`ten SONRA (Reader 2026-09-15 kararı; öteki işlem yüzeyleriyle aynı rol).
-     Zeminsiz alt bant kayan sekmeler ve Kapat düğmeleriyle üst üste biniyordu.
+  P2 BEYAN ŞERİDİ ZEMİNLİ (G25) — `Market.swift`te beyan kaydırmanın DIŞINDA kalır (`.safeAreaInset(edge: .bottom`,
+     dirilişin 4. şartı + GEREK-0159) ve şerit ZEMİN taşır (`.background(Color.rdlDerinlik)`, yapışık sekme başlığıyla
+     aynı). Zeminsiz şerit kayan sekmeler ve Kapat düğmeleriyle üst üste biniyordu. Beyan tek, kaydırma içinde değil.
   P3 SKOR BAŞLIĞI PAYI (G23) — `ScoreHeading` dış yığını üstte de altta da `normalizeHeight(8)` pay alır; «● 1» hapı
      ve GOLD / $ kutusu `Header` çizgisine yapışık değil. Bileşen tek: Profil · Piyasa · HighwayStores · MineRift.
   P4 HESAP SATIRLARI KARTLI (G24) — `AccountInfo`te İsim Rengi · Arkadaşını çağır · Yasal Uyarı · Çıkış yap satırlarının
@@ -97,23 +97,23 @@ def main() -> int:
         elif "marketVM.start(" not in sf:
             yasa["P1"].append("`startFetching()` `marketVM.start(` çağırmıyor")
 
-    # P2 — beyan sayfa sonunda
+    # P2 — beyan şeridi zeminli, kaydırmanın dışında
     m = oku(PIYASA, yasa)
     if m:
-        if "safeAreaInset" in m:
-            yasa["P2"].append("`Market.swift` `safeAreaInset` taşıyor — zeminsiz alt bant içerikle üst üste biner")
+        k = m.find(".safeAreaInset(edge: .bottom")
+        if k < 0:
+            yasa["P2"].append("`Market.swift` beyanı `safeAreaInset(edge: .bottom)` şeridinde değil — kaydırmanın dışında olmalı")
+        else:
+            sa = govde(m, ".safeAreaInset(edge: .bottom") or ""
+            if "TradingDisclaimerFooter()" not in sa:
+                yasa["P2"].append("alt şerit beyanı taşımıyor")
+            elif ".background(Color.rdlDerinlik)" not in sa:
+                yasa["P2"].append("beyan şeridi zeminsiz — kayan içerik metnin altından görünüp üst üste biner")
         ms = govde(m, "private func mainScrollView(")
         if ms is None:
             yasa["V1"].append("`mainScrollView(` bulunamadı")
-        else:
-            s = ms.find("Section(header: stickyHeader)")
-            f = ms.find("TradingDisclaimerFooter()")
-            if s < 0:
-                yasa["V1"].append("`Section(header: stickyHeader)` bulunamadı")
-            elif f < 0:
-                yasa["P2"].append("`TradingDisclaimerFooter()` `mainScrollView` içinde değil")
-            elif f < s:
-                yasa["P2"].append("beyan listeden ÖNCE — sayfanın sonunda olmalı")
+        elif "TradingDisclaimerFooter()" in ms:
+            yasa["P2"].append("beyan kaydırma içinde (GEREK-0159)")
         if m.count("TradingDisclaimerFooter()") != 1:
             yasa["P2"].append(f"`TradingDisclaimerFooter()` {m.count('TradingDisclaimerFooter()')} kez (tek beyan)")
 
@@ -176,7 +176,7 @@ def main() -> int:
     if yasa["V1"]:
         print("⚪ ÖLÇÜLEMEDİ — yeşil sayılmaz")
         return 2
-    print("✅ yeşil · tek mum çekici, beyan sayfa sonunda, skor başlığı çizgiden ayrık, hesap satırları kartlı, mağaza segmenti tek işaret")
+    print("✅ yeşil · tek mum çekici, beyan şeridi zeminli, skor başlığı çizgiden ayrık, hesap satırları kartlı, mağaza segmenti tek işaret")
     return 0
 
 
