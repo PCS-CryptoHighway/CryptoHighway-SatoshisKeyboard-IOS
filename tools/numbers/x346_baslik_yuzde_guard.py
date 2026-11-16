@@ -309,7 +309,7 @@ def main() -> int:
     ci = govde(statkart, "private func changeItem(label: String, value: Double?")   # X358: + `bekleyenSes` (Onay 291)
     if not ci or '?? "—"' not in ci or "?? Color.rdlSoluk" not in ci:
         yasa["S"].append("`CoinStatsCard.changeItem` nil'i «—» soluk basmıyor")
-    if "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:
+    if "change24h: isItemContext ? nil : (marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h)" not in detay:   # X358 tur 13 § 7
         yasa["S"].append("CoinDetail 24 sa yüzdesi `dayChangePctBilinen` kapısından değil")
     if "private func yonRengi(_ deger: Double?) -> Color { deger.map { $0 < 0 ? Color.rdlZararCH : Color.rdlKazancCH } ?? Color.rdlSoluk }" not in deger \
             or "private var yuzdeRengi: Color { yonRengi(changePct) }" not in deger \
