@@ -6,14 +6,23 @@
 //  API, oyuncunun yolundan. Perde SÜRESİ bu testten okunmaz: koşu sırasında `simctl io recordVideo` kaydı alınır,
 //  kareler `TF-2017-kanit/x348-kare/betik/` ile sayılır; test yalnız adımları yürütür ve her adıma duvar saatiyle
 //  «=== X348 …» satırı basar (kayıttaki perde kümeleri bu satırlarla eşlenir). Perf YOK.
-//    · testA_AyniSatir    — SK: TABLOLAR üstteyken çekmece › TABLOLAR (yığın boşalır + aynı hedef aynı turda itilir).
-//    · testB_Cift         — SK: çekmece › GİZLİLİK ve bir ders kartına ÇİFT dokunuş → geri kaydırmalarla kopya sayımı.
-//    · testC_Clash        — Clash lobisi: açılıştan sonra kuyruğa giriş tuşunun açık / kapalı zaman çizgisi.
-//    · testD_SinyalKapisi — SK: itilen Signal'in «TERMİNALE DÖN» kapısı (`navigateToTerminal(.signal)`: dünya geçişi).
-//  Derin bağlantılı adımlar (Classic sekme geçişi, Item Terminal üstteyken `terminal`) bu testte DEĞİL:
-//  `XCUIApplication.open(_:)` uygulamayı yeniden başlatıyor (ölçüldü: her bağlantıda açılış ekranı); o adımlar
-//  `TF-2017-kanit/x348-kare/betik/dal.sh` ile `simctl openurl` üstünden koşar.
-//  `TEST_RUNNER_SK_KARE_DIZIN` kare klasörü.
+//    · testA_AyniSatir        — SK: TABLOLAR üstteyken çekmece › TABLOLAR (yığın boşalır + aynı hedef aynı turda itilir).
+//    · testB_Cift             — SK: çekmece › GİZLİLİK'e ÇİFT dokunuş → geri kaydırmalarla kopya sayımı.
+//    · testB2_CiftUstBar      — SK: üst çubuğun 🔥 çipine ve zile ÇİFT dokunuş (çubuk itilen ekranda da durur).
+//    · testB3_CiftDers        — SK: Train › DERSLER listesi › ders kartının «DEVAM» tuşuna ÇİFT dokunuş.
+//    · testB4_AyniTus         — SK: Streak üstteyken üst çubuğun 🔥 çipine yeniden dokunuş (2 sn arayla) → kopya sayımı.
+//    · testC_Clash            — Clash lobisi: açılış anı (tuşun açık / kapalı hâli kayıttan okunur).
+//    · testD_SinyalKapisi     — SK: itilen Signal'in «TERMİNALE DÖN» kapısı (`navigateToTerminal(.signal)`: dünya geçişi).
+//    · testE_BaglantiClassic  — Classic: derin bağlantılar (Activity sekmesindeyken `activity` · itilen üç ekran ·
+//                               Item Terminal üstteyken `terminal`).
+//    · testF_BaglantiSK       — SK: Item Terminal üstteyken `terminal`.
+//    · testZ_KuruKosu         — uygulamayı AÇMADAN yardımcıların sınaması (hesap kilidi gerekmez).
+//  Derin bağlantıyı test GÖNDERMEZ (`XCUIApplication.open(_:)` uygulamayı yeniden başlatıyor: ölçüldü, her bağlantıda
+//  açılış ekranı): `betik/kos.sh` `simctl openurl` ile gönderir, test sistemin «Open in “CryptoHighway”?» sorusunu
+//  yanıtlar. Eşgüdüm dosyayla: test `hazir-<ad>` yazar, betik bağlantıları sırayla yollar ve `bitti-<ad>` yazar.
+//  Öğe arama TEK erişilebilirlik görüntüsünden (`snapshot()`) yapılır, dokunuş koordinatla: kök ağaç büyük, öğe
+//  sorgusu saniyeler sürüyor (ölçüldü: çekmece satırı aramasının 10 turu 88 sn).
+//  `TEST_RUNNER_SK_KARE_DIZIN` kare + eşgüdüm klasörü.
 //
 
 import XCTest
@@ -21,153 +30,194 @@ import XCTest
 final class X348Perde: XCTestCase {
 
     private var env: [String: String] { ProcessInfo.processInfo.environment.filter { !$0.value.isEmpty } }
+    private var dizin: String { env["SK_KARE_DIZIN"] ?? NSTemporaryDirectory() }
+    private let tahta = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     private func an() -> String { String(format: "%.3f", Date().timeIntervalSince1970) }
     private func iz(_ s: String) { print("=== X348 \(an()) \(s) ===") }
 
     private func kaydet(_ ad: String) {
         let ss = XCUIScreen.main.screenshot()
-        let ek = XCTAttachment(screenshot: ss)
-        ek.name = "x348-\(ad)"
-        ek.lifetime = .keepAlways
-        add(ek)
         iz("kare \(ad)")
-        guard let dizin = env["SK_KARE_DIZIN"] else { return }
         try? ss.pngRepresentation.write(to: URL(fileURLWithPath: dizin).appendingPathComponent("x348-\(ad).png"))
     }
 
+    /// Önceki koşudan kalmış sistem sorusu varsa kapat (dokunuşları yutar).
+    private func soruyuKapat() {
+        let iptal = tahta.buttons["Cancel"]
+        if iptal.exists { iptal.tap(); iz("kalan sistem sorusu kapatıldı"); usleep(500_000) }
+    }
+
     private func baslat(kabuk: String, _ ek: [String] = []) -> XCUIApplication {
+        soruyuKapat()
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", kabuk,
                                "-app_language", "tr"] + ek
         app.launch()
-        sleep(6)
+        sleep(7)
         iz("başladı kabuk=\(kabuk) \(ek)")
         return app
     }
 
-    /// Görünen metinlerin ilk 14'ü (hangi ekrandayız).
-    private func neredeyim(_ app: XCUIApplication, _ ad: String) {
-        let metin = app.staticTexts.allElementsBoundByIndex.prefix(60)
-            .filter { !$0.label.isEmpty && $0.frame.minY > 40 && $0.frame.minY < 700 }.prefix(14).map { String($0.label.prefix(26)) }
-        iz("\(ad) · metin \(Array(metin))")
+    // MARK: - Tek görüntüden arama + koordinatla dokunuş
+
+    private func gez(_ kok: XCUIElement, _ is: (XCUIElementSnapshot) -> Void) {
+        guard let s = try? kok.snapshot() else { iz("görüntü alınamadı"); return }
+        var yigin: [XCUIElementSnapshot] = [s]
+        while let e = yigin.popLast() { `is`(e); yigin.append(contentsOf: e.children.reversed()) }
     }
 
-    /// SK çekmecesini aç, satırı bul (kaydırarak). Bulunursa satır döner; çekmece AÇIK kalır.
-    private func cekmecedeBul(_ app: XCUIApplication, _ ad: String) -> XCUIElement? {
-        let menu = app.buttons["Menü"].firstMatch
-        guard menu.waitForExistence(timeout: 4) else { iz("menü düğmesi ölçülemedi (yok)"); return nil }
-        menu.tap(); sleep(2)
-        let genislik = app.windows.firstMatch.frame.width
-        func bul() -> XCUIElement? {
-            app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", ad, ad + ",")).allElementsBoundByIndex
-                .first(where: { $0.exists && $0.isHittable && $0.frame.minY > 150 && $0.frame.maxX < genislik * 0.85 })
+    /// Etiketi `uygun` olan ilk öğenin çerçevesi (belge sırasıyla), `yer` süzgecinden geçen.
+    private func cerceve(_ kok: XCUIElement, yer: (CGRect) -> Bool = { _ in true }, _ uygun: @escaping (String) -> Bool) -> CGRect? {
+        var bulunan: CGRect?
+        gez(kok) { e in
+            if bulunan == nil, !e.label.isEmpty, uygun(e.label), e.frame.width > 1, yer(e.frame) { bulunan = e.frame }
         }
-        var satir = bul()
+        return bulunan
+    }
+
+    private func nokta(_ kok: XCUIElement, _ p: CGPoint) -> XCUICoordinate {
+        kok.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: p.x, dy: p.y))
+    }
+
+    private func orta(_ r: CGRect) -> CGPoint { CGPoint(x: r.midX, y: r.midY) }
+
+    /// Görünen etiketlerin ilk 16'sı (hangi ekrandayız), tek görüntüden.
+    private func neredeyim(_ app: XCUIApplication, _ ad: String) {
+        var metin: [String] = []
+        gez(app) { e in
+            if e.elementType == .staticText, !e.label.isEmpty, e.frame.minY > 40, e.frame.minY < 760, metin.count < 16 {
+                metin.append(String(e.label.prefix(24)))
+            }
+        }
+        iz("\(ad) · metin \(metin)")
+    }
+
+    /// SK çekmecesini aç, satırı görünür yere kaydır; satırın orta noktası döner. Çekmece AÇIK kalır.
+    /// Çekmece gövdesi tembel değil: satırın çerçevesi ekran dışındayken de görüntüde durur → gereken kaydırma
+    /// sayısı TEK görüntüden hesaplanır, kaydırmalar aramasız yapılır, sonda bir doğrulama görüntüsü alınır.
+    private func cekmecedeBul(_ app: XCUIApplication, _ ad: String) -> XCUICoordinate? {
+        let ekran = app.frame
+        guard let menu = cerceve(app, { $0 == "Menü" }) else { iz("menü düğmesi ölçülemedi (yok)"); return nil }
+        nokta(app, orta(menu)).tap()
+        usleep(1_200_000)
+        let satirMi: (String) -> Bool = { $0 == ad || $0.hasPrefix(ad + ",") }
+        let cekmecede: (CGRect) -> Bool = { $0.width > 150 && $0.maxX < ekran.width * 0.9 && $0.minX < ekran.width * 0.5 }
+        let x = ekran.width * 0.3
         var n = 0
-        while satir == nil && n < 10 {
-            let w = app.windows.firstMatch
-            w.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.75))
-                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.40)))
-            usleep(700_000); n += 1
-            satir = bul()
+        while n < 4 {
+            guard let r = cerceve(app, yer: cekmecede, satirMi) else { break }
+            if r.midY > 170 && r.midY < ekran.height - 130 {
+                iz("satır «\(ad)» çerçeve \(r) · \(n) tur")
+                return nokta(app, orta(r))
+            }
+            var kalan = r.midY - ekran.height * 0.5
+            while abs(kalan) > 30 {
+                let adim = max(-560, min(560, kalan))
+                let y0 = adim > 0 ? ekran.height * 0.84 : ekran.height * 0.22
+                nokta(app, CGPoint(x: x, y: y0)).press(forDuration: 0.05, thenDragTo: nokta(app, CGPoint(x: x, y: y0 - adim)))
+                kalan -= adim
+            }
+            usleep(400_000); n += 1
         }
-        if let satir { iz("satır «\(ad)» çerçeve \(satir.frame) · \(n) kaydırma") } else {
-            let adlar = app.buttons.allElementsBoundByIndex.prefix(140).map(\.label).filter { !$0.isEmpty }
-            iz("satır «\(ad)» ölçülemedi (yok / dokunulamaz) · düğmeler \(adlar)")
-        }
-        return satir
+        iz("satır «\(ad)» ölçülemedi (çekmecede bulunamadı / yerine gelmedi)")
+        kaydet("satir-yok-\(ad)")
+        return nil
     }
 
     /// Soldan sağa tam kaydırma = bir ekran geri (`FullSwipeBack`).
     private func geri(_ app: XCUIApplication) {
-        let w = app.windows.firstMatch
-        w.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.55))
-            .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.55)))
+        let e = app.frame
+        nokta(app, CGPoint(x: e.width * 0.08, y: e.height * 0.55))
+            .press(forDuration: 0.05, thenDragTo: nokta(app, CGPoint(x: e.width * 0.92, y: e.height * 0.55)))
         sleep(2)
-    }
-
-    private func dunyaTusu(_ app: XCUIApplication, _ ad: String) {
-        let h = app.windows.firstMatch.frame.height
-        let tus = app.buttons.matching(NSPredicate(format: "label == %@", ad)).allElementsBoundByIndex.first(where: { $0.frame.minY > h - 160 })
-            ?? app.staticTexts.matching(NSPredicate(format: "label == %@", ad)).allElementsBoundByIndex.first(where: { $0.frame.minY > h - 160 })
-        guard let tus else { iz("dünya tuşu «\(ad)» ölçülemedi (yok)"); return }
-        tus.tap(); sleep(2)
-        iz("dünya «\(ad)»")
     }
 
     // MARK: - 1 · aynı ekran üstteyken aynı çekmece satırı (SK)
 
     func testA_AyniSatir() {
         let app = baslat(kabuk: "sk")
-        iz("ADIM c0 çekmece › TABLOLAR: itme (kontrol)")
-        if let s = cekmecedeBul(app, "TABLOLAR") { iz("dokunuş c0"); s.tap(); sleep(3) }
-        kaydet("dal-c0-tablolar")
-        iz("ADIM c1 TABLOLAR üstteyken çekmece › TABLOLAR")
-        if let s = cekmecedeBul(app, "TABLOLAR") { iz("dokunuş c1"); s.tap(); sleep(3) }
-        kaydet("dal-c1-tablolar")
-        iz("ADIM c2 yinele")
-        if let s = cekmecedeBul(app, "TABLOLAR") { iz("dokunuş c2"); s.tap(); sleep(3) }
+        for (i, ad) in ["c0 çekmece › TABLOLAR: itme (kontrol)", "c1 TABLOLAR üstteyken çekmece › TABLOLAR"].enumerated() {
+            iz("ADIM \(ad)")
+            if let k = cekmecedeBul(app, "TABLOLAR") { iz("dokunuş c\(i)"); k.tap(); iz("dokunuş c\(i) bitti"); sleep(3) }
+            kaydet("dal-c\(i)-tablolar")
+        }
         iz("BİTTİ aynı satır")
     }
 
     // MARK: - 2 · çift itme (SK)
 
     func testB_Cift() {
-        let app = baslat(kabuk: "sk")
+        let app = baslat(kabuk: "sk", ["-sk_pil", "train:lessons"])
         // GİZLİLİK: sahipsiz çekmece satırı → `yol.yurut` → `pushPrivacyPolicy` (kendi koruması yok).
-        if let s = cekmecedeBul(app, "GİZLİLİK") {
+        if let k = cekmecedeBul(app, "GİZLİLİK") {
             iz("ADIM g çift dokunuş GİZLİLİK")
-            s.doubleTap(); sleep(3)
+            k.doubleTap(); iz("çift dokunuş bitti"); sleep(3)
             kaydet("cift-gizlilik-0")
-            neredeyim(app, "gizlilik-0")
-            geri(app); kaydet("cift-gizlilik-1-geri"); neredeyim(app, "gizlilik-1 (bir geri)")
-            geri(app); kaydet("cift-gizlilik-2-geri"); neredeyim(app, "gizlilik-2 (iki geri)")
+            geri(app); kaydet("cift-gizlilik-1-geri")
+            geri(app); kaydet("cift-gizlilik-2-geri")
         }
-        // Ders kartı: Train › DERSLER › ilk kartın tuşu (`pushSkTrainDers`, kendi koruması var).
-        dunyaTusu(app, "Train")
-        let pil = app.buttons.matching(NSPredicate(format: "label == %@", "DERSLER")).allElementsBoundByIndex
-        iz("DERSLER adayları \(pil.map { "\($0.label)@\(Int($0.frame.minY))" })")
-        for p in pil where p.isHittable { p.tap(); sleep(2) }
-        let kart = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@",
-                                                    "BAŞLA", "DEVAM", "TEKRAR")).allElementsBoundByIndex.first(where: { $0.isHittable })
-        if let kart {
-            iz("ADIM d çift dokunuş ders kartı «\(kart.label)» \(kart.frame)")
-            kart.doubleTap(); sleep(4)
-            kaydet("cift-ders-0")
-            neredeyim(app, "ders-0")
-            geri(app); kaydet("cift-ders-1-geri"); neredeyim(app, "ders-1 (bir geri)")
-            geri(app); kaydet("cift-ders-2-geri"); neredeyim(app, "ders-2 (iki geri)")
-        } else {
-            kaydet("cift-ders-yok")
-            let adlar = app.buttons.allElementsBoundByIndex.prefix(80).map(\.label).filter { !$0.isEmpty }
-            iz("ders kartı ölçülemedi (tuş yok) · düğmeler \(adlar)")
+        iz("BİTTİ çift çekmece")
+    }
+
+    /// Koordinata çift dokunuş → kare; bir geri → kare; iki geri → kare.
+    private func ciftVeGeri(_ app: XCUIApplication, _ r: CGRect, _ ad: String) {
+        iz("ADIM çift dokunuş \(ad) \(r)")
+        nokta(app, orta(r)).doubleTap(); iz("çift dokunuş bitti \(ad)"); sleep(3)
+        kaydet("cift-\(ad)-0")
+        geri(app); kaydet("cift-\(ad)-1-geri")
+        geri(app); kaydet("cift-\(ad)-2-geri")
+    }
+
+    /// SK üst çubuğu itilen ekranda da durur: 🔥 çipi (`pushSkStreak`) ve zil (`pushNotificationsScreen`) kendi
+    /// korumasını taşımaz, ikinci dokunuş aynı tuşa düşer.
+    func testB2_CiftUstBar() {
+        let app = baslat(kabuk: "sk")
+        if let s = cerceve(app, yer: { $0.minY < 120 }, { $0.hasSuffix("Streak") && $0.contains("günlük") }) { ciftVeGeri(app, s, "streak") }
+        else { neredeyim(app, "streak çipi ölçülemedi (yok)") }
+        if let z = cerceve(app, yer: { $0.minY < 120 }, { $0 == "Bildirimler" }) { ciftVeGeri(app, z, "zil") }
+        else { neredeyim(app, "zil ölçülemedi (yok)") }
+        iz("BİTTİ çift üst bar")
+    }
+
+    /// Ders kartı: Train › DERSLER listesi (pil DERSLER ile açılır) › ikinci kartın «DEVAM» tuşu (`pushSkTrainDers`,
+    /// kendi koruması var). Tuş erişilebilirlik görüntüsünde kendi çerçevesiyle çıkmıyor (üç denemede etiket araması
+    /// başka öğeye düştü) → karedeki yerine koordinatla dokunulur (402 × 874 pt'de ≈ 337, 348).
+    func testB3_CiftDers() {
+        let app = baslat(kabuk: "sk", ["-sk_pil", "train:lessons"])
+        let ekran = app.frame
+        if let t = cerceve(app, yer: { $0.minY > ekran.height - 160 }, { $0 == "Train" }) { nokta(app, orta(t)).tap(); sleep(3) }
+        kaydet("cift-ders-liste")
+        let tus = CGRect(x: ekran.width * 0.84 - 20, y: ekran.height * 0.398 - 15, width: 40, height: 30)
+        ciftVeGeri(app, tus, "ders")
+        iz("BİTTİ çift ders")
+    }
+
+    /// Aynı ekran üstteyken aynı TUŞ (çekmecesiz): üst çubuğun 🔥 çipi → Streak; 2 sn sonra yine 🔥 (geçiş bitmiş,
+    /// çip itilen ekranda da duruyor). `pushSkStreak` kendi korumasını taşımaz: ikinci dokunuş ikinci kopyayı iter mi.
+    func testB4_AyniTus() {
+        let app = baslat(kabuk: "sk")
+        guard let s = cerceve(app, yer: { $0.minY < 120 }, { $0.hasSuffix("Streak") && $0.contains("günlük") }) else {
+            neredeyim(app, "streak çipi ölçülemedi (yok)"); return
         }
-        iz("BİTTİ çift")
+        iz("ADIM t0 🔥 (itme)"); nokta(app, orta(s)).tap(); sleep(2)
+        iz("ADIM t1 Streak üstteyken yine 🔥"); nokta(app, orta(s)).tap(); iz("dokunuş t1 bitti"); sleep(2)
+        kaydet("aynitus-0")
+        geri(app); kaydet("aynitus-1-geri")
+        geri(app); kaydet("aynitus-2-geri")
+        iz("BİTTİ aynı tuş")
     }
 
     // MARK: - 3 · Clash lobisi
 
     func testC_Clash() {
-        let app = baslat(kabuk: "sk")
-        guard let s = cekmecedeBul(app, "CLASH") else { kaydet("clash-satir-yok"); return }
-        iz("ADIM clash dokunuş")
-        s.tap()
-        let t0 = Date()
-        var son = ""
-        var n = 0
-        while Date().timeIntervalSince(t0) < 6 {
-            let tus = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@ OR label == %@",
-                                                       "KUYRUĞA GİR", "GİRİLİYOR…", "KUYRUKTAN ÇIK")).firstMatch
-            let hal = tus.exists ? "\(tus.label) açık=\(tus.isEnabled)" : "tuş yok"
-            if hal != son {
-                iz("clash t+\(Int(Date().timeIntervalSince(t0) * 1000)) ms · \(hal)")
-                son = hal
-                if n < 4 { kaydet("clash-\(n)"); n += 1 }
-            }
-            usleep(40_000)
+        // `-sk_yol clash`: kök kurulunca 1,5 sn sonra lobi itilir (çekmece › CLASH'in çağırdığı `yurut`); açılış anı kayıtta.
+        let app = baslat(kabuk: "sk", ["-sk_yol", "clash"])
+        var hal = "tuş yok"
+        gez(app) { e in
+            if ["KUYRUĞA GİR", "GİRİLİYOR…", "KUYRUKTAN ÇIK"].contains(e.label) { hal = "\(e.label) tür=\(e.elementType.rawValue) açık=\(e.isEnabled)" }
         }
-        neredeyim(app, "clash son")
+        iz("clash · \(hal)")
         kaydet("clash-son")
         iz("BİTTİ clash")
     }
@@ -178,15 +228,75 @@ final class X348Perde: XCTestCase {
         let app = baslat(kabuk: "sk", ["-sk_yol", "signal"])
         sleep(2)
         kaydet("dal-a0-signal")
-        let kapi = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "TERMİNALE DÖN")).firstMatch
-        if kapi.exists && kapi.isHittable {
-            iz("ADIM a1 «TERMİNALE DÖN» (dünya geçişi, itme YOK) dokunuş")
-            kapi.tap(); sleep(3)
+        if let k = cerceve(app, { $0.uppercased(with: Locale(identifier: "tr")).contains("TERMİNALE DÖN") }) {
+            iz("ADIM a1 «TERMİNALE DÖN» (dünya geçişi, itme YOK) dokunuş \(k)")
+            nokta(app, orta(k)).tap(); sleep(3)
             kaydet("dal-a1-signal-dunya")
             neredeyim(app, "a1 sonrası")
         } else {
             neredeyim(app, "a1 «TERMİNALE DÖN» kapısı ölçülemedi (ekranda yok)")
         }
         iz("BİTTİ sinyal kapısı")
+    }
+
+    // MARK: - 5 · derin bağlantılar (betik yollar, test sistem sorusunu yanıtlar)
+
+    /// `hazir-<ad>` yaz; `bitti-<ad>` görünene dek (en çok `ust` sn) sistem sorusunun `tus`una dokun.
+    private func sorulariYanitla(_ ad: String, tus: String, ust: TimeInterval) {
+        let hazir = URL(fileURLWithPath: dizin).appendingPathComponent("hazir-\(ad)")
+        let bitti = URL(fileURLWithPath: dizin).appendingPathComponent("bitti-\(ad)")
+        try? FileManager.default.removeItem(at: bitti)
+        try? Data().write(to: hazir)
+        iz("hazır \(ad)")
+        let t0 = Date()
+        var n = 0
+        while Date().timeIntervalSince(t0) < ust, !FileManager.default.fileExists(atPath: bitti.path) {
+            let b = tahta.buttons[tus]
+            if b.exists {
+                b.tap(); n += 1
+                iz("soru \(n) «\(tus)» dokunuldu")
+                usleep(600_000)
+            } else { usleep(60_000) }
+        }
+        try? FileManager.default.removeItem(at: hazir)
+        iz("sorular bitti \(ad): \(n) yanıt")
+    }
+
+    func testE_BaglantiClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("classic", tus: "Open", ust: 60)
+        kaydet("classic-son"); neredeyim(app, "classic son")
+        iz("BİTTİ bağlantı classic")
+    }
+
+    func testF_BaglantiSK() {
+        let app = baslat(kabuk: "sk")
+        sorulariYanitla("sk", tus: "Open", ust: 40)
+        kaydet("sk-son"); neredeyim(app, "sk son")
+        iz("BİTTİ bağlantı sk")
+    }
+
+    // MARK: - Kuru koşu: uygulama AÇILMAZ (hesap kilidi gerekmez)
+
+    func testZ_KuruKosu() {
+        soruyuKapat()
+        // (1) sistem sorusu eşgüdümü: betik bağlantı yollar, test «Cancel»a dokunur (uygulama açılmaz).
+        sorulariYanitla("kuru", tus: "Cancel", ust: 25)
+        // (2) tek görüntüden arama + koordinatla dokunuş: Ayarlar › General.
+        let ayar = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        ayar.launch(); sleep(2)
+        if let g = cerceve(ayar, { $0 == "General" }) {
+            iz("General çerçeve \(g)")
+            nokta(ayar, orta(g)).tap(); sleep(2)
+            iz("About \(cerceve(ayar, { $0 == "About" }) != nil ? "bulundu" : "yok")")
+            let e = ayar.frame
+            nokta(ayar, CGPoint(x: e.width * 0.08, y: e.height * 0.55))
+                .press(forDuration: 0.05, thenDragTo: nokta(ayar, CGPoint(x: e.width * 0.92, y: e.height * 0.55)))
+            sleep(1)
+            iz("geri sonrası General \(cerceve(ayar, { $0 == "General" }) != nil ? "bulundu" : "yok")")
+        } else { iz("General yok") }
+        neredeyim(ayar, "ayarlar")
+        ayar.terminate()
+        iz("BİTTİ kuru")
     }
 }

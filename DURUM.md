@@ -1,3 +1,22 @@
+## 2026-11-16 · iOS X348 — bekleme perdesinin kalanı + çift itme + Clash lobisi (denetim tur 7 madde 4, Ajan D) · dal `sk-x348-perde-kalan`, taban origin/sk **0be0d890** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · klon `SK-x258` · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök / onarım | Kanıt |
+|---|---|---|---|
+| 1 · itmeden süre kuran dallar | KUSUR → ONARILDI | Süreyi düşüren tek şey hedefin görünmesiydi; süre kurulup hedef doğmayınca perde kurulmuş ekranı 450 ms örtüyordu: `pushActivity` (Classic sekme geçişi) · `navigateToTerminal` (SK `.signal` dünya geçişi · Item Terminal zaten üstte, SK + Classic) · aynı ekran üstteyken aynı çekmece satırı (`raydaAc`: yığın boşalır + aynı hedef aynı turda itilir). Kök tek yerde, `Routing/MainFlowRouter.swift`: beş yığın `didSet` gözcülü, yönlendirici tur başı görüntüsünü tutar, süreyi kuran turun SONUNDA hiçbir yığının ucuna yeni ekran gelmediyse o turda kurulan süre düşer (`turSonu` · `itmeMi`). `push…` gövdeleri aynen | `2e972970` · ölçüm aşağıda |
+| 2 · çift itme | Hızlı çift dokunuş iki kopya AÇMIYOR (ölçüldü); aynı tuşa geçişten sonra dokunuş AÇIYORDU → ONARILDI | Çift itme yasası `activePath` yazıcısında (tek yer): üstteki ekranın aynısı üstüne itilmez — korumasız 78 işlev dahil 94'ü | `2e972970` · `kare/ayni-tus-*.png` |
+| 3 · Clash lobisi «GİR» | KUSUR (kodla) → ONARILDI · cihazda ölçülemedi | `ClashLobbyView.kuyrukKarti` `vm.queue == nil` iken de açık tuş çiziyordu → `.disabled(vm.yukleniyor \|\| kuyrukBilinmiyor)` (aynı tuşun kapalı görünümü, yeni söz yok; lobi hatası tuşu açar: çıkmaz yok) | `5316f7e5` · nöbet yasa L |
+| 4 · Classic'te itilen üç ekran | KUSUR DEĞİL (ölçüldü) | Signal · Item Terminal · Friends aday build'inde de 0 kare (X345'in tablo sinyali Classic bağlamasından geçiyor). Classic'in kusuru itmeyen dallardaydı → kalem 1'le kapandı. `MainTabView.swift`e dokunulmadı | `OLCUM.md` § 2 |
+
+- **Ölçüm (klon `SK-x258`, kare kare kayıt; aday `d8753b1a9d72` → dal `0c736f8385ea`; `TF-2017-kanit/x348-kare/OLCUM.md`):** Classic `activity` 375 · 440 · 479 ms → **0 kare** · Classic Item Terminal üstteyken `terminal` 442 → **0** · SK aynı 417 · 491 → **0** · SK Signal «TERMİNALE DÖN» (dünya geçişi) 505 → **0** · TABLOLAR üstteyken çekmece › TABLOLAR 358 → **0**. Kontrol itmeleri (Classic signals · terminal · friends; SK terminal · TABLOLAR) 0 → 0.
+- **Çift dokunuş (XCUITest `doubleTap()`):** çekmece › GİZLİLİK · üst çubuk 🔥 · zil → iki build'de de 1 kopya. Neden: çekmece gövdesi `if acik { … }` (ilk dokunuş `acik = false` yazar, gövde ağaçtan çıkar); sayfa / üst çubuk tuşunda ikinci dokunuş itme geçişinin içine düşer (UIKit geçiş boyunca dokunuş vermez: bizim güvencemiz değil). **Streak üstteyken 2 sn sonra yine 🔥: aday 2 kopya → dal 1 kopya.** Ders kartı: ölçülemedi (dört denemede dokunuş tuşa düşürülemedi); kodda `pushSkTrainDers` kendi koruması + yeni kapı.
+- **Clash:** lobi test hesabında açık; yerel sunucuda kuyruk cevabı itme geçişi bitmeden geliyor, «bilinmiyor» penceresi karede görülemedi (ölçülemedi) → nöbet + mutasyon.
+- **Perdeyi gerçekten isteyen ekran: 0** (`extendLoading` çağıran yok); perde, `extendLoading` ve başlık sinyali yerinde. Görünüm, geçiş, içerik aynı.
+- **Nöbet:** YENİ `x348_perde_itme_guard` (G gözcü · T tur sonu yasası · K kuruluş tek · C çift itme kapısı + yönlendirici dışından yığına ekleme 🔴 · L lobi tuşu), mutasyon **32 / 32**; `x345_hazir_sinyali_guard` `ITMESIZ` listesi envanter (mutasyon 28 / 28); x279 17/17 · x333 71/71 · probe_262 11/11 · sk_rota 7/7. NOBET_TABANI 646 → **647**. Debug `BUILD SUCCEEDED` · filo **647 / 0** · Package.resolved temiz.
+- **Görünen fark:** korumasız 78 işlevde yutulan ikinci dokunuş dokunuş sesini çıkarır (ses `triggerNavLoading`de, kapı ondan sonra); kendi koruması olan 14 işlev sessiz.
+- **Görülen, onarılmayan:** Item Terminal'e ilk itmede ≈ 4,6 sn kara zeminde alıntı (X279 açılış alıntısı; iki build'de aynı) · `-sk_pil train:lessons` ile Train kökü kimi açılışta liste, kimi açılışta özet · `XCUIApplication.open(_:)` uygulamayı yeniden başlatıyor (ölçüm tuzağı).
+- **Cihaz:** paylaşımlı `SK-ork-2017`ye dokunulmadı (aday `d8753b1a9d72` duruyor); koşular klonda, hesap kilidiyle 7 pencere (her biri < 6 dk, aralar ≥ 5 dk), sonda uygulama + klon kapalı, kilit bırakıldı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X358 üçüncü tur — denetim tur 13 «Delta» kalanları · dal `sk-x358-piyasa-kalan` (a910c326'nın üstüne) · **push yok**
 
 | # | Yapılan · commit |
