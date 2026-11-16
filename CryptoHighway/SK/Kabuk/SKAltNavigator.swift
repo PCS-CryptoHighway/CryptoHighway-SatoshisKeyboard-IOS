@@ -116,6 +116,9 @@ struct SKAltNavigator: View {
     /// 373 → 313 pt (0,839), ikon 22 → 18,5 pt (0,84), ikon aralığı 284 → 238,5
     /// (0,84); yükseklik 57 → 49 (0,86). Tek oran: 0,84, çapa merkez.
     static let kucukOran: CGFloat = 0.84
+    /// Kapsülün yanlardaki iç payı (hücreler bu payın içinde dizilir). X336: uç
+    /// hücrelerin dokunma şekli bu payı da kapsar — dokunuş kapsülün iç kenarına dek.
+    static let icPay: CGFloat = 4
     /// `safeAreaInset(edge: .bottom)` içinde: üstte 8 pt nefes, altta −12 pt
     /// (kapsül güvenli alanın 12 pt içine sarkar ⇒ native'in 22 pt'si:
     /// 34 − 12). Güvenli alanı olmayan cihazda sarkma ekran dışına düşmez:
@@ -144,7 +147,7 @@ struct SKAltNavigator: View {
                 tus(d)
             }
         }
-        .padding(.horizontal, normalizeWidth(4))
+        .padding(.horizontal, normalizeWidth(Self.icPay))
         .frame(height: normalize(Self.yukseklik))
         .background { cam }
         .padding(.horizontal, normalizeWidth(Self.yanKenar))
@@ -197,6 +200,16 @@ struct SKAltNavigator: View {
                     Capsule().fill(tint.opacity(0.13))
                 }
             }
+            // X336 · dokunma hücresi kapsülün dilimidir. `.plain` düğme yalnız
+            // ÇİZİLEN içerikte (ikon + ad, seçiliyse hap) dokunuş alıyordu:
+            // `maxWidth: .infinity` yerleşimi genişletir, dokunma şeklini değil;
+            // hücrenin geri kalanı camın üstündeydi ve dokunuş camda yutuluyordu
+            // (küçükken Fun'ın 22 pt solu ölü, RAPOR-AKIS N4). Hap ÖNCE çizilir
+            // (boyu aynen), sonra hücre kapsülün tam boyunu alır ve şekli
+            // dikdörtgendir; uç hücrede kapsülün iç payı da eklenir. Ölçek
+            // çizimi ve dokunuşu birlikte küçültür: iki hâlde aynı dilim.
+            .frame(maxHeight: .infinity)
+            .contentShape(Self.hucreSekli(d))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(secili ? [.isSelected] : [])
@@ -241,11 +254,31 @@ struct SKAltNavigator: View {
         return SKKabukMetin.t("kabuk.rozet.seri")
     }
 
+    /// X336 · hücrenin dokunma şekli: ilk dünya (Fun) solda, son dünya (Pro)
+    /// sağda kapsülün iç payı kadar dışa uzanır; aradaki hücreler kendi dilimi
+    /// (HStack aralığı 0 — hücreler arasında ölü bant yok).
+    @MainActor static func hucreSekli(_ d: SKDunya) -> SKKapsulHucreSekli {
+        let pay = normalizeWidth(Self.icPay)
+        return SKKapsulHucreSekli(sol: d == SKDunya.allCases.first ? pay : 0,
+                                  sag: d == SKDunya.allCases.last ? pay : 0)
+    }
+
     /// SK camı her sürümde (KARAR 161 h · X289): Liquid Glass dalı yok.
     private var cam: some View {
         Capsule()
             .fill(.ultraThinMaterial)
             .overlay(Capsule().fill(Color.rdlCam))
             .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))
+    }
+}
+
+/// X336 · kapsül hücresinin dokunma şekli: hücrenin dikdörtgeni, uçta kapsülün
+/// iç payı kadar dışa genişler. Yalnız dokunuş; hiçbir şey çizmez.
+struct SKKapsulHucreSekli: Shape {
+    var sol: CGFloat = 0
+    var sag: CGFloat = 0
+
+    func path(in r: CGRect) -> Path {
+        Path(CGRect(x: r.minX - sol, y: r.minY, width: r.width + sol + sag, height: r.height))
     }
 }
