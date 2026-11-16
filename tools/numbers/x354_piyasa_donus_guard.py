@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — X354 · X355 · X357: Piyasa'nın akış doğrulaması bulguları (TF 2017 doğrulama 0be0d890 · Y1 · Y2 · Y4, 2026-11-16)
+
+Ölçüm `TF-2017-kanit/son-dogrulama-0be0d890/RAPOR-AKIS.md`; kanıt `TF-2017-kanit/x354-kare/`.
+
+  S  SAHİPLİ KESME (X354 · Y1) — Fun › Piyasa açıkken Pro'ya gidip dönünce grafik çarkta kalıyordu, `/market/chart` hiç
+     gitmiyordu (3 / 3). Mumlar ortaktır (`MarketViewModel`, Pro ↔ Piyasa ↔ CoinDetail): dönüşte Piyasa'nın bölümü
+     `.task(id:)`la yeniden `start` diyor, Pro'nun `onDisappear` → `stop`u ertelenmiş bir `Task`ta `cancellables`ı
+     siliyordu — o YENİ istek kesiliyor, `isLoading` havada kalıyordu. Şart: `private var grafikSahibi: String?`;
+     `start(…, sahip: String? = nil)` sayacı artırdıktan sonra `grafikSahibi = sahip` yazar (istekten önce);
+     `func stop(sahip: String? = nil)` `nonisolated` DEĞİL, `Task` açmaz, ilk iş `if let sahip, grafikSahibi != sahip
+     { return }`, sonra `cancellables.removeAll()` ve kesilen isteğin bekleme bayrakları (`isLoading` ·
+     `isLoadingTickers` — ikincisi havada kalınca `fetchAllTickers` kapısı bir daha açılmıyordu) iner;
+     `grafigiDevret` sahibi bırakır (`grafikSahibi = nil`).
+  C  ÇAĞRILAR — uygulamada her `marketVM.stop(` bir `sahip:` dizesi verir; o dosyanın her `marketVM.start(`ı AYNI
+     sahibi verir; iki dosya aynı sahip dizesini paylaşmaz (birinin kesmesi ötekinin isteğini kesmesin). Sahipsiz
+     `start` (Piyasa `MarketChartSection`) hiçbir sahipli `stop` ile kesilmez.
+  K  KLAVYE HÂLİ (X355 · Y2) — soğuk açılışta Pro'ya girmeden Fun › Piyasa «KLAVYE YOK · İŞLEM İÇİN KUŞAN» diyordu:
+     kaynağı `lfaVM.badgeSlots` (crypto yuvası 3) ve onu yalnız Pro'nun `MarketProvenanceLine`ı istiyordu.
+     `MarketBottomControls` `.task`ında `if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }`.
+     Aynı rol: yuva hâlini OKUYAN her dosya (`isKeyboardEquipped` · `cryptoKeyboardLevel` · `keyboardLeverage` ·
+     `badgeSlot(forSlot:` · `badgeSlots` · `badgeSlotsHali`) ya kendisi ister ya da onu kuran HER dosya ister
+     (kendisi ya da kurduğu bir isteyen bileşen). Yeni okuyucu kendiliğinden denetime girer.
+  E  EKSEN SÖZÜ (X357 · Y4) — 7GÜN ekseni «21:34 · 07:10 · 16:46» yazıyordu (tarih yok). `labelFormat` ayrı bir aralık
+     listesiydi, pencere listesiyle (`defaultWindowSeconds`) ayrışmıştı. Şart: `labelFormat` pencereden türer
+     (`switch` yok); `MarketIntervals.bilinen`in her aralığı için görünen 5 işaret (`fixedTicks`un 6.sı sağ uçta kırpılır) o biçimde AYRI söz basar
+     ve pencere 1 günden uzunsa söz tarih taşır (saat biçimi değil). Biçimler: saat = saat + dakika · gün = gün + ay ·
+     ay = ay + yıl. Eksen etiketi ve inceleme notu `xLabelFormat = labelFormat(for: interval)`ı okur.
+  V1 VAKUM — kaynaklar okunur; okunamayan = 🔴.
+
+Koşum: python3 tools/numbers/x354_piyasa_donus_guard.py · Mutasyon: `x354_piyasa_donus_mutasyon.py` (SK_X354_KOK=<kopya>).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X354_KOK") or Path(__file__).resolve().parents[2])
+APP = KOK / "CryptoHighway"
+VM = APP / "ViewModel" / "MarketViewModel.swift"
+KONTROL = APP / "Components" / "Market" / "MarketBottomControls.swift"
+GRAFIK = APP / "Components" / "CryptoMarket" / "CandleStickGraph.swift"
+ARALIK = APP / "Extensions&Enums" / "MarketIntervals.swift"
+LFAVM = "ViewModel/LFAViewModel.swift"
+ISTEK = "lfaVM.fetchAllBadgeSlots()"
+OKUR = re.compile(r"lfaVM\.(?:isKeyboardEquipped|cryptoKeyboardLevel|keyboardLeverage|badgeSlot\(forSlot|badgeSlots\b|badgeSlotsHali)")
+
+
+def oku(p: Path, yasa: dict[str, list[str]]) -> str:
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"okunamadı: {p.name} ({e})")
+        return ""
+
+
+def kod(metin: str) -> str:
+    """`//` yorumlarını ve dize dışı satır sonu yorumlarını atar (dizeler kalır)."""
+    out = []
+    for l in metin.splitlines():
+        if l.strip().startswith("//"):
+            continue
+        i = l.find(" //")
+        if i >= 0 and l[:i].count('"') % 2 == 0:
+            l = l[:i]
+        out.append(l)
+    return "\n".join(out)
+
+
+def govde(t: str, imza: str) -> str:
+    i = t.find(imza)
+    if i < 0:
+        return ""
+    j = t.find("{", i + len(imza) - 1 if imza.endswith("{") else i)
+    if j < 0:
+        return ""
+    d = 0
+    for k in range(j, len(t)):
+        if t[k] == "{":
+            d += 1
+        elif t[k] == "}":
+            d -= 1
+            if d == 0:
+                return t[j:k + 1]
+    return ""
+
+
+def cagrilar(t: str, ad: str) -> list[str]:
+    """`marketVM.<ad>(` çağrılarının argüman metinleri (parantez dengeli)."""
+    out = []
+    for m in re.finditer(r"marketVM\." + ad + r"\(", t):
+        d, k = 1, m.end()
+        while k < len(t) and d:
+            d += {"(": 1, ")": -1}.get(t[k], 0)
+            k += 1
+        out.append(t[m.end():k - 1])
+    return out
+
+
+def sahiplik(yasa: dict[str, list[str]], v: str) -> None:
+    if not v:
+        return
+    if "    private var grafikSahibi: String?\n" not in v:
+        yasa["S"].append("`private var grafikSahibi: String?` yok (son isteğin sahibi bilinmiyor)")
+    st = govde(v, "    func start(")
+    if not st:
+        yasa["V1"].append("`start(` gövdesi bulunamadı")
+    else:
+        if not re.search(r"func start\([^)]*sahip: String\? = nil\s*\)", v):
+            yasa["S"].append("`start` `sahip: String? = nil` almıyor")
+        a, s, g = st.find("grafikIstekNo += 1"), st.find("grafikSahibi = sahip"), st.find("getChart(")
+        if a < 0 or s < 0 or g < 0 or not (a < s < g):
+            yasa["S"].append("`start` sahibi sayaçtan sonra, istekten önce yazmıyor (`grafikSahibi = sahip`)")
+    if "nonisolated func stop" in v:
+        yasa["S"].append("`stop` hâlâ `nonisolated` (ertelenmiş kesme görünen ekranın isteğini siler)")
+    sp = govde(v, "    func stop(sahip: String? = nil)")
+    if not sp:
+        yasa["S"].append("`func stop(sahip: String? = nil)` yok")
+    else:
+        if "Task" in sp or "DispatchQueue" in sp:
+            yasa["S"].append("`stop` kesmeyi erteliyor (`Task` / `DispatchQueue`): o arada atılan istek de kesilir")
+        k, r = sp.find("if let sahip, grafikSahibi != sahip { return }"), sp.find("cancellables.removeAll()")
+        if k < 0 or r < 0 or k > r:
+            yasa["S"].append("`stop` sahibi kesmeden ÖNCE denetlemiyor (`if let sahip, grafikSahibi != sahip { return }`)")
+        for bayrak in ("if isLoading { isLoading = false }", "if isLoadingTickers { isLoadingTickers = false }"):
+            b = sp.find(bayrak)
+            if b < 0 or (r >= 0 and b < r):
+                yasa["S"].append(f"`stop` kesilen isteğin bayrağını indirmiyor (`{bayrak}` kesmeden sonra)")
+    dv = govde(v, "    func grafigiDevret()")
+    if not dv or "grafikSahibi = nil" not in dv:
+        yasa["S"].append("`grafigiDevret` sahibi bırakmıyor (önceki sahibin `stop`u devredilen hâli bozar)")
+    if v.count("grafikSahibi =") != 2:
+        yasa["S"].append(f"`grafikSahibi` {v.count('grafikSahibi =')} yerde yazılıyor (2 olmalı: `start` · `grafigiDevret`)")
+
+
+def cagri_denetimi(yasa: dict[str, list[str]], dosyalar: list[tuple[str, str]]) -> tuple[int, int]:
+    sahip_dosya: dict[str, str] = {}
+    n_stop = n_start = 0
+    for rel, t in dosyalar:
+        stops, starts = cagrilar(t, "stop"), cagrilar(t, "start")
+        if not stops:
+            for a in starts:
+                n_start += 1
+                if "sahip:" in a:
+                    m = re.search(r'sahip:\s*"([^"]+)"', a)
+                    if m:
+                        sahip_dosya.setdefault(m.group(1), rel)
+            continue
+        sahipler = set()
+        for a in stops:
+            n_stop += 1
+            m = re.fullmatch(r'\s*sahip:\s*"([^"]+)"\s*', a)
+            if not m:
+                yasa["C"].append(f"{rel}: `marketVM.stop({a.strip()})` sahip dizesi vermiyor")
+                continue
+            sahipler.add(m.group(1))
+        if len(sahipler) > 1:
+            yasa["C"].append(f"{rel}: birden çok sahip ({', '.join(sorted(sahipler))})")
+        if not sahipler:
+            continue
+        s = next(iter(sahipler))
+        for a in starts:
+            n_start += 1
+            if not re.search(r'sahip:\s*"' + re.escape(s) + r'"', a):
+                yasa["C"].append(f"{rel}: `marketVM.start(` `sahip: \"{s}\"` vermiyor (kendi `stop`u kendi isteğini kesemez)")
+        if s in sahip_dosya and sahip_dosya[s] != rel:
+            yasa["C"].append(f"sahip \"{s}\" iki dosyada: {sahip_dosya[s]} · {rel}")
+        sahip_dosya.setdefault(s, rel)
+    if n_stop == 0:
+        yasa["V1"].append("hiç `marketVM.stop(` bulunamadı (tarama boş)")
+    return n_stop, n_start
+
+
+def sunumsuz(t: str) -> str:
+    """`.sheet(…) { … }` / `.fullScreenCover(…) { … }` bloklarını atar: sunumda kurulan bileşen ekranın açılışında istemez."""
+    for anahtar in (".sheet(", ".fullScreenCover("):
+        while True:
+            i = t.find(anahtar)
+            if i < 0:
+                break
+            k, d = i + len(anahtar), 1
+            while k < len(t) and d:
+                d += {"(": 1, ")": -1}.get(t[k], 0)
+                k += 1
+            j = k
+            while j < len(t) and t[j] in " \t\n":
+                j += 1
+            if j < len(t) and t[j] == "{":
+                d, j = 1, j + 1
+                while j < len(t) and d:
+                    d += {"{": 1, "}": -1}.get(t[j], 0)
+                    j += 1
+                k = j
+            t = t[:i] + t[k:]
+    return t
+
+
+def acilista_ister(t: str) -> bool:
+    """Yuva hâlini ekranın açılışında (`.task {` ya da `.onAppear {` gövdesinde) istiyor mu (çek-yenile sayılmaz)."""
+    for m in re.finditer(r"\.(?:task|onAppear) \{", t):
+        if ISTEK in govde(t[m.start():], "{"):
+            return True
+    return False
+
+
+def klavye(yasa: dict[str, list[str]], kontrol: str, dosyalar: list[tuple[str, str]]) -> int:
+    if kontrol and not re.search(r"\.task \{\s*if lfaVM\.badgeSlots\.isEmpty \{ lfaVM\.fetchAllBadgeSlots\(\) \}\s*\}", kontrol):
+        yasa["K"].append("MarketBottomControls yuva hâlini istemiyor (soğuk açılışta Pro'ya girmeden «KLAVYE YOK»)")
+    tip_dosya: dict[str, str] = {}
+    for rel, t in dosyalar:
+        for m in re.finditer(r"\bstruct (\w+)\s*:\s*View\b", t):
+            tip_dosya.setdefault(m.group(1), rel)
+    isteyen = {rel for rel, t in dosyalar if acilista_ister(t)}
+    isteyen_tipler = {tp for tp, r in tip_dosya.items() if r in isteyen}
+
+    def karsilar(rel: str, t: str) -> bool:
+        if rel in isteyen:
+            return True
+        ts = sunumsuz(t)
+        return any(re.search(r"\b" + tp + r"\(", ts) for tp in isteyen_tipler if tip_dosya.get(tp) != rel)
+
+    okuyucu = 0
+    for rel, t in dosyalar:
+        if rel == LFAVM or not OKUR.search(t):
+            continue
+        okuyucu += 1
+        if karsilar(rel, t):
+            continue
+        tipler = [tp for tp, r in tip_dosya.items() if r == rel]
+        kuranlar = [(r2, t2) for r2, t2 in dosyalar if r2 != rel and any(re.search(r"\b" + tp + r"\(", t2) for tp in tipler)]
+        if not kuranlar:
+            yasa["K"].append(f"{rel}: yuva hâlini okuyor, açılışta istemiyor ve onu kuran dosya yok")
+        for r2, t2 in kuranlar:
+            if not karsilar(r2, t2):
+                yasa["K"].append(f"{rel}: {r2} onu kuruyor ama ekranın açılışında yuva hâlini kimse istemiyor "
+                                 "(soğuk açılışta bilinmeyen «yok» olur)")
+    if okuyucu == 0:
+        yasa["V1"].append("yuva hâli okuyucusu bulunamadı (tarama boş)")
+    return okuyucu
+
+
+def saniye(ifade: str) -> int:
+    n = 1
+    for p in ifade.split("*"):
+        n *= int(p.strip())
+    return n
+
+
+def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
+    if not g or not aralik:
+        return 0
+    pg = govde(g, "private func defaultWindowSeconds(for interval: String) -> TimeInterval")
+    pencere = {m.group(1): saniye(m.group(2)) for m in re.finditer(r'case "(\w+)": return ([\d\s*]+?)\s*(?:\n|$)', pg)}
+    dm = re.search(r"default: return ([\d\s*]+?)\s*\n", pg)
+    varsayilan = saniye(dm.group(1)) if dm else None
+    lf = govde(g, "private func labelFormat(for interval: String) -> Date.FormatStyle")
+    if not pencere or varsayilan is None or not lf:
+        yasa["V1"].append("pencere ya da eksen biçimi işlevi okunamadı")
+        return 0
+    if "switch" in lf or "let pencere = defaultWindowSeconds(for: interval)" not in lf or lf.count("interval") != 1:
+        yasa["E"].append("eksen biçimi pencereden türemiyor (ayrı aralık listesi pencereyle ayrışır)")
+    esikler = [(saniye(m.group(1)), m.group(2)) for m in re.finditer(r"if pencere <= ([\d\s*]+?) \{ return \.(\w+) \}", lf)]
+    son = re.search(r"\n\s*return \.(\w+)\s*\n\s*\}\s*$", lf)
+    if lf.count("return ") != len(esikler) + 1:
+        yasa["E"].append("eksen biçiminde eşik dışı dal var (pencere kuralını aşan özel aralık)")
+    if not son:
+        yasa["E"].append("eksen biçiminin son dalı yok")
+        return 0
+    bicimler = {"HHmm24": ("hour", "minute"), "ddMMM": ("day", "month"), "MMMYYYY": ("month", "year")}
+    for ad, alan in bicimler.items():
+        m = re.search(r"fileprivate static var " + ad + r": Date\.FormatStyle \{\s*([^}]*)\}", g)
+        if not m or any("." + a + "(" not in m.group(1) for a in alan):
+            yasa["E"].append(f"`{ad}` biçimi {' + '.join(alan)} değil")
+    py = {"HHmm24": "%H:%M", "ddMMM": "%d %b", "MMMYYYY": "%b %Y"}
+
+    def bicim(sn: int) -> str:
+        for esik, ad in esikler:
+            if sn <= esik:
+                return ad
+        return son.group(1)
+
+    tick = re.search(r"static let tick: \[String\] = \[([^\]]*)\]", aralik)
+    uzun = re.search(r"static let uzun: \[String\] = \[([^\]]*)\]", aralik)
+    if not tick or not uzun:
+        yasa["V1"].append("`MarketIntervals.tick` / `uzun` okunamadı")
+        return 0
+    bilinen = re.findall(r'"(\w+)"', tick.group(1) + "," + uzun.group(1))
+    son_an = dt.datetime(2026, 11, 16, 21, 34)
+    for a in bilinen:
+        sn = pencere.get(a, varsayilan)
+        ad = bicim(sn)
+        if ad not in py:
+            yasa["E"].append(f"{a}: bilinmeyen biçim `{ad}`")
+            continue
+        adim = sn / 5
+        etiket = [(son_an - dt.timedelta(seconds=sn) + dt.timedelta(seconds=adim * i)).strftime(py[ad]) for i in range(6)]
+        # Sağ uçtaki 6. işaret (pencerenin sonu = son mum) eksende kırpılır: cihazda 5 söz görünür (`tr/3-piyasa-7gun`).
+        if len(set(etiket[:5])) != 5:
+            yasa["E"].append(f"{a} (pencere {sn} sn): görünen 5 işaret {len(set(etiket[:5]))} ayrı söz basıyor ({' · '.join(etiket[:5])})")
+        if sn > 24 * 60 * 60 and ad == "HHmm24":
+            yasa["E"].append(f"{a} (pencere {sn // 86400} gün): eksen tarihsiz, yalnız saat ({' · '.join(etiket)})")
+    if "let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)" not in g or "AxisValueLabel { Text(d, format: xLabelFormat) }" not in g:
+        yasa["E"].append("eksen etiketi `labelFormat(for: interval)`ı okumuyor")
+    return len(bilinen)
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"S": [], "C": [], "K": [], "E": [], "V1": []}
+    v = kod(oku(VM, yasa))
+    kontrol = kod(oku(KONTROL, yasa))
+    g = kod(oku(GRAFIK, yasa))
+    aralik = kod(oku(ARALIK, yasa))
+    dosyalar: list[tuple[str, str]] = []
+    if APP.is_dir():
+        for p in sorted(APP.rglob("*.swift")):
+            try:
+                dosyalar.append((p.relative_to(APP).as_posix(), kod(p.read_text(encoding="utf-8"))))
+            except OSError as e:
+                yasa["V1"].append(f"okunamadı: {p.name} ({e})")
+    if len(dosyalar) < 500:
+        yasa["V1"].append(f"yalnız {len(dosyalar)} Swift dosyası (tarama eksik)")
+    sahiplik(yasa, v)
+    n_stop, n_start = cagri_denetimi(yasa, dosyalar)
+    okuyucu = klavye(yasa, kontrol, dosyalar)
+    n_aralik = eksen(yasa, g, aralik)
+    kirmizi = {k: x for k, x in yasa.items() if x}
+    if kirmizi:
+        print("🔴 x354_piyasa_donus:")
+        for k, x in kirmizi.items():
+            for s in x:
+                print(f"   {k}  {s}")
+        return 1
+    print(f"✅ x354_piyasa_donus: S kesme sahipli, aynı turda, bayraklar iner, devir sahibi bırakır · "
+          f"C {n_stop} `stop` · {n_start} `start` sahibiyle tutarlı · K yuva hâli {okuyucu} okuyucu, hepsi isteyen ekranda "
+          f"(Piyasa dahil) · E {n_aralik} aralık: eksen pencereden, 5 görünen işaret ayrı söz, 1 günden uzunda tarihli · "
+          f"{len(dosyalar)} Swift dosyası")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
