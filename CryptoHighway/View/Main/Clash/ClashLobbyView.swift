@@ -116,7 +116,12 @@ struct ClashLobbyView: View {
                     textColor: Color.rdlAmberCH,
                     action: { hapticFeedback(); vm.kuyrugaGir() }
                 )
-                .disabled(vm.yukleniyor)
+                // X348 — KUYRUK DURUMU OKUNMADAN «GİR» BASILMAZ. `vm.queue` ilk `kuyrukDurumu()`
+                // cevabına dek `nil`dir ve bu dal o sırada da çizilir: sırada OLAN oyuncu ilk yarım
+                // saniyede ikinci kez kuyruğa girebiliyordu. Bilinmeyen hâl = kapalı tuş (aynı tuşun
+                // `yukleniyor` deseni; yeni söz yok). Lobide bir okuma DÜŞTÜYSE (hata ekranda yazar) tuş
+                // açılır: ekran çıkmaza girmez, sunucu gerçeği cevabında söyler.
+                .disabled(vm.yukleniyor || kuyrukBilinmiyor)
             }
             // HATA YERİNDE (Kasa `durumSatiri` emsali): JOIN/LEAVE reddi basılan
             // tuşun hemen altında söylenir — lobinin dibinde, 20 satırlık
@@ -129,6 +134,11 @@ struct ClashLobbyView: View {
             RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.rdlGirdi)
         )
     }
+
+    /// Kuyruk durumu henüz okunmadı: cevap da yok, hata da. Hata defteri TEK kayıt tutar (son düşen
+    /// kaynak öncekini örter), bu yüzden kaynak ayrılmaz: herhangi bir lobi hatası tuşu açar — kuyruk
+    /// okuması düşüp üstüne başka bir okuma düşerse tuş kapalı KALMASIN. Nöbet: `x348_perde_itme_guard` yasa L.
+    private var kuyrukBilinmiyor: Bool { vm.queue == nil && vm.hata == nil }
 
     private var aktifMaclarBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
