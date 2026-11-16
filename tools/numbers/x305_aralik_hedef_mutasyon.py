@@ -22,8 +22,8 @@ SEKIL6 = "                                .contentShape(RoundedRectangle(cornerR
 MUTANTLAR = [
     ("M1 eski hâl: TimeButtons dokunma şekli yok", TUS, SEKIL6, "", "R1"),
     ("M2 dokunma şekli yalnız yazıya (kenar boşluğundan önce)", TUS,
-     "                            Text(displayLabel(for: time))\n",
-     "                            Text(displayLabel(for: time))\n" + SEKIL6, "R1"),
+     "                                    Self.cipYazisi(Text(displayLabel(for: time)), secili: selectedTime == time)\n",
+     "                                    Self.cipYazisi(Text(displayLabel(for: time)), secili: selectedTime == time)\n" + SEKIL6, "R1"),
     ("M3 şekil yorumda kalır", TUS, SEKIL6, "                                // .contentShape(RoundedRectangle(cornerRadius: normalize(6)))\n", "R1"),
     ("M4 zemin köşesi şekilden ayrılır", TUS, "                                            RoundedRectangle(cornerRadius: normalize(6))\n                                                .foregroundStyle(selectedTime",
      "                                            RoundedRectangle(cornerRadius: normalize(10))\n                                                .foregroundStyle(selectedTime", "R1"),

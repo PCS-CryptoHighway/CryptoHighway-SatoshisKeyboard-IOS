@@ -105,10 +105,14 @@ struct TimeButtons: View {
         return min(max(0, enAz), enCok)
     }
 
+    /// Çip yazısı — çizilen çip ve gizli ölçü satırı AYNI yazıyı kullanır (ölçü = çizim).
+    private static func cipYazisi(_ yazi: Text, secili: Bool) -> Text {
+        yazi.font(.inter(normalize(11), weight: secili ? .semibold : .regular))
+    }
+
     var body: some View {
         // Ölçü satırı (görünmez, erişilebilirlikte yok): yerleşimin boyu çizilen çipin boyudur.
-        Text(verbatim: "1D")
-            .font(.inter(normalize(11), weight: .semibold))
+        Self.cipYazisi(Text(verbatim: "1D"), secili: true)
             .padding(.vertical, normalizeHeight(2))
             .hidden()
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cipBoyu = $0 }
@@ -124,8 +128,7 @@ struct TimeButtons: View {
                                     selectedTime = time
                                     onAnyTap()
                                 } label: {
-                                    Text(displayLabel(for: time))
-                                        .font(.inter(normalize(11), weight: selectedTime == time ? .semibold : .regular))
+                                    Self.cipYazisi(Text(displayLabel(for: time)), secili: selectedTime == time)
                                         .padding(.vertical, normalizeHeight(2))
                                         .padding(.horizontal, normalizeWidth(6))
                                         .background(
@@ -145,6 +148,8 @@ struct TimeButtons: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
+                                // K163 kanıtı: seçili çip VoiceOver'da «seçili» duyurulur; XCUITest kenar dokunuşunu bundan okur.
+                                .accessibilityAddTraits(selectedTime == time ? .isSelected : [])
                             }
                         }
                     }

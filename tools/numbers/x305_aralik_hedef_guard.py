@@ -65,10 +65,10 @@ def yorumsuz(t: str) -> str:
 
 def r1(yasa: dict[str, list[str]], tus: str) -> None:
     t = yorumsuz(tus)
-    i = t.find("Text(displayLabel(for: time))")
+    i = t.find("cipYazisi(Text(displayLabel(for: time))")
     j = t.find(".buttonStyle(", i)
     if i < 0 or j < 0:
-        yasa["R1"].append("TimeButtons çip etiketi (`Text(displayLabel(for: time))` … `.buttonStyle(`) bulunamadı")
+        yasa["R1"].append("TimeButtons çip etiketi (`cipYazisi(Text(displayLabel(for: time))` … `.buttonStyle(`) bulunamadı")
         return
     zincir = t[i:j]
     arka = zincir.find(".background(")
@@ -96,7 +96,7 @@ def r2(yasa: dict[str, list[str]], sayfa: str) -> None:
 
 def r4(yasa: dict[str, list[str]], tus: str) -> None:
     t = yorumsuz(tus)
-    i = t.find("Text(displayLabel(for: time))")
+    i = t.find("cipYazisi(Text(displayLabel(for: time))")
     j = t.find(".buttonStyle(", i)
     zincir = t[i:j] if i >= 0 and j > 0 else ""
     sekil6 = zincir.find(".contentShape(RoundedRectangle(cornerRadius: normalize(6)))")
