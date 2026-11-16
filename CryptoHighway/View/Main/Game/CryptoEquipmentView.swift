@@ -112,7 +112,7 @@ struct CryptoEquipmentView: View {
                 .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .confirmationDialog(
-            "Slot \(selectedSlot ?? 1)",
+            AppLocale.t("equip.slot.label", selectedSlot ?? 1),   // Onay 287 G11 (6a)
             isPresented: $showActionSheet,
             titleVisibility: .visible
         ) {
@@ -235,7 +235,7 @@ struct CryptoEquipmentView: View {
                                 .foregroundStyle(Self.textMuted.opacity(0.5))
                         )
 
-                    Text("Slot \(slot)")
+                    Text(AppLocale.t("equip.slot.label", slot))
                         .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                         .foregroundStyle(Self.textMuted.opacity(0.6))
                     // Standing etiket — Klavye sözleşmesi coachmark'a gömülü

@@ -1726,6 +1726,8 @@
 "lfa.tutorial.universe" = "LFA EVRENİ";
 "lfa.mode.tagline" = "Odaklan. Zincirle. Yeniden.";
 "equip.slots.title" = "TEÇHİZAT YUVALARI";
+// Onay 287 G11 (6a): yuva satırı + kuşanma diyaloğu başlığı (3 ekran × 2; slot: Int → %lld)
+"equip.slot.label" = "Yuva %lld";
 "item.relic.record" = "RELIC KAYDI";
 "showcase.threeSlot" = "3 Yuvalı Vitrin";
 "subs.foundingSupporter" = "KURUCU DESTEKÇİ";

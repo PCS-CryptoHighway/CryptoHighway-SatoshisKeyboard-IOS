@@ -23,7 +23,12 @@ HS = "CryptoHighway/Components/Signal/SignalHistorySection.swift"
 KOPYALANAN = [
     "CryptoHighway/Localization",
     "CryptoHighway/Components/Signal",
+    "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift",
+    "CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift",
+    "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift",
 ]
+EQ = "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift"
+CEV = "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift"
 
 MUTANTLAR = [
     ("M1 Rank eski «Derece»", TRL, '"Rank" = "Sıralama";', '"Rank" = "Derece";', "B"),
@@ -39,6 +44,11 @@ MUTANTLAR = [
     ("M8 EXECUTIONS tablodan okunmaz", LB, 'case .execute: return AppLocale.t("signal.leaderboard.tab.executions")',
      "case .execute: return rawValue", "K"),
     ("M9 EXIT literali geri gelir", HS, 'dateLabel(title: AppLocale.t("signal.history.exit")', 'dateLabel(title: "EXIT"', "K"),
+    ("M10 yuva satırı eski literal", EQ, 'Text(AppLocale.t("equip.slot.label", slot))', 'Text("Slot \\(slot)")', "K"),
+    ("M11 diyalog başlığı eski literal", CEV, 'AppLocale.t("equip.slot.label", selectedSlot ?? 1),', '"Slot \\(selectedSlot ?? 1)",', "K"),
+    ("M12 TR yuva «Slot»", TRL, '"equip.slot.label" = "Yuva %lld";', '"equip.slot.label" = "Slot %lld";', "B"),
+    ("M13 başlık LFA OYNA (yazanın RET baytı)", "CryptoHighway/Localization/tr.lproj/Loadout.strings",
+     '"loadout.title" = "OYNA NE YÜKLÜYOR";', '"loadout.title" = "LFA OYNA NE YÜKLÜYOR";', "B"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

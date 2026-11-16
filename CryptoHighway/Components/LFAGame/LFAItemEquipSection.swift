@@ -107,7 +107,7 @@ struct LFAItemEquipSection: View {
                 .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .confirmationDialog(
-            "Slot \(selectedSlot ?? 1)",
+            AppLocale.t("equip.slot.label", selectedSlot ?? 1),   // Onay 287 G11 (6a)
             isPresented: $showActionSheet,
             titleVisibility: .visible
         ) {
@@ -246,7 +246,7 @@ struct LFAItemEquipSection: View {
                                 .foregroundStyle(Color.rdlSolukIkincil)
                         )
 
-                    Text("Slot \(slot)")
+                    Text(AppLocale.t("equip.slot.label", slot))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.rdlSolukIkincil)
                     // Standing etiket (derin-okuma OPEN kalemi) — boş slot

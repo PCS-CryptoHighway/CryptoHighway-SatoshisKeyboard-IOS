@@ -1765,6 +1765,8 @@
 "lfa.tutorial.universe" = "LFA UNIVERSE";
 "lfa.mode.tagline" = "Focus. Chain. Again.";
 "equip.slots.title" = "EQUIPMENT SLOTS";
+// Onay 287 G11 (6a): slot row + equip dialog title (3 screens × 2; slot: Int → %lld)
+"equip.slot.label" = "Slot %lld";
 "item.relic.record" = "RELIC RECORD";
 "showcase.threeSlot" = "3-Slot Display";
 "subs.foundingSupporter" = "FOUNDING SUPPORTER";

@@ -34,6 +34,8 @@ BAYTLAR = [
     ("X298 3c", "Localizable", "signal.leaderboard.tab.executions", "EXECUTIONS", "UYGULANAN", "e09a723fe0d4"),
     ("X298 3d", "Localizable", "signal.history.exit", "Exit", "Çıkış", "246e2d6478ed"),
     ("X298 3f", "Localizable", "Rank", "Rank", "Sıralama", "544ecff7c397"),
+    ("G11 6a", "Localizable", "equip.slot.label", "Slot %lld", "Yuva %lld", "6664779a4487"),
+    ("G11 6b", "Loadout", "loadout.title", "WHAT PLAY LOADS", "OYNA NE YÜKLÜYOR", "3faa6e86501f"),
 ]
 
 SIG = UYG / "Components" / "Signal"
@@ -47,6 +49,14 @@ KOD = [
     ("X298 3c", SIG / "SignalLeaderboardSheet.swift", "Text(tab.baslik)", None),
     ("X298 3d", SIG / "SignalHistorySection.swift", 'dateLabel(title: AppLocale.t("signal.history.exit")',
      'dateLabel(title: "EXIT"'),
+] + [
+    (f"G11 6a", UYG / yol, 'Text(AppLocale.t("equip.slot.label", slot))', '"Slot \\(')
+    for yol in ("Components/LFAGame/LFAItemEquipSection.swift", "Components/LFAGame/CryptoMarketEquipSection.swift",
+                "View/Main/Game/CryptoEquipmentView.swift")
+] + [
+    (f"G11 6a", UYG / yol, 'AppLocale.t("equip.slot.label", selectedSlot ?? 1),', None)
+    for yol in ("Components/LFAGame/LFAItemEquipSection.swift", "Components/LFAGame/CryptoMarketEquipSection.swift",
+                "View/Main/Game/CryptoEquipmentView.swift")
 ]
 
 
