@@ -164,7 +164,7 @@ WEB_362: dict[str, tuple[str, str]] = {
     'STREAK_DAILY_REWARD': ('Daily Streak reward', 'Daily Streak ödülü'),
     'QUEST_REWARD': ('Daily Quests reward', 'Günlük Görevler ödülü'),
     'GENERIC_REWARD': ('Reward', 'Ödül'),
-    'IAP_GRANT': ('Store purchase', 'Store alımı'),
+    'IAP_GRANT': ('Store purchase', 'Mağaza alımı'),   # Onay 289 (4) c1f1b8276cbc
     'LFA_ULTIMATE_GOLD': ('LFA Gold bonus', 'LFA Gold bonusu'),
     'AD_REWARD': ('Ad reward', 'Reklam ödülü'),
     'MINIGAME_REWARD': ('Game reward', 'Oyun ödülü'),
@@ -233,7 +233,7 @@ ONAY63: dict[str, str] = {
     "uyanis.cuzdan.hareket.STREAK_DAILY_REWARD": "Daily Streak ödülü",
     "uyanis.cuzdan.hareket.QUEST_REWARD": "Günlük Görevler ödülü",
     "uyanis.cuzdan.hareket.GENERIC_REWARD": "Ödül",
-    "uyanis.cuzdan.hareket.IAP_GRANT": "Store alımı",
+    "uyanis.cuzdan.hareket.IAP_GRANT": "Mağaza alımı",
     "uyanis.cuzdan.hareket.LFA_HARVEST": "Laser Verimi",
     "uyanis.cuzdan.hareket.LFA_ULTIMATE_GOLD": "LFA Gold bonusu",
     "uyanis.cuzdan.hareket.AD_REWARD": "Reklam ödülü",
