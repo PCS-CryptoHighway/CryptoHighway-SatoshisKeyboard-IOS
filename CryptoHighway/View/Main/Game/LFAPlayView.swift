@@ -34,6 +34,27 @@ struct LFAPlayView: View {
     @EnvironmentObject var coachmark: TutorialCoordinator
 
 
+    /// X333 (TF 2017 öncesi) — Train sekmesinin (pil DÖJÖ) süreçteki İLK açılışı tek turda kuruluyordu:
+    /// Instruments Microhang 2 / 2, 274–301 ms (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md`). Ablation
+    /// (`TF-2017-kanit/x333-hiz/OLCUM.md`): Train dünyasının ilk kuruluşu ≈ 135 ms + sahnenin ağacı ≈ 140 ms aynı
+    /// turdaydı. Sahne KADEMELİ kurulur (X256 `CryptoView` emsali; atlama `SKBosta`: ana thread GERÇEKTEN boşa düşer):
+    ///   0 nötr odanın taban rengi · 1 sahnenin tamamı (`sahne`: yaşayan oda + dokunma yüzeyi + lento + hero + ray).
+    /// Varış sıralaması (önce ışık · sonra sen · sonra araçların), nefesler, tören ve ölçüm `sahne`nin KENDİ
+    /// `.onAppear`ında: sahne kurulunca aynen koşar — dokunma yüzeyi, vuruş yolu ve mekanik aynı. Sayaç bir kez
+    /// ilerler, geri dönmez (sekmeye dönüşte sahne doğrudan kurulur).
+    /// 🔒 Nöbet: tools/numbers/x333_lfa_acilis_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 1
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
+
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
     @State private var showTutorial = false
@@ -513,6 +534,24 @@ struct LFAPlayView: View {
     private let omegatsuPhaseSeconds: Double = 3.7
 
     var body: some View {
+        ZStack {
+            if kademe >= 1 {   // X333 kademe 1 — sahnenin tamamı
+                sahne
+            } else {
+                // X333 kademe 0 — nötr odanın taban rengi (`CryptoView` X256 ile aynı taban).
+                Color.rdlDerinlik
+                    .ignoresSafeArea()
+            }   // X333 kademe 1
+        }
+        // Taban karesinde de: yatay sekme kaydırması kapalı, sistem gezinme çubuğu gizli (`sahne` ile aynı).
+        .preference(key: DisableTabSwipeKey.self, value: true)
+        .toolbar(.hidden, for: .navigationBar)
+        // X333 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
+        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }
+    }
+
+    /// Sahnenin tamamı ve bütün yaşam döngüsü (X333: gövdeden buraya, AYNEN).
+    private var sahne: some View {
         ZStack {
             // LFA KALBİ görsel şölen (Ryu-skin): kuşandığın doktrin TÜM oyun
             // ortamını dramatik bir dünyaya çevirir (Still Dōjō / Storm / Forge).

@@ -1,4 +1,4 @@
-M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 1 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + her
+M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 2 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + her
 ✅ T1 kap + hero ilk turda kurulur → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
 ✅ T2 FOOTING + STATS hero ile aynı turda → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
 ✅ T3 kıvrımın altı STATS ile aynı turda → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
@@ -21,8 +21,20 @@ M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 1 sayfa kademeli · T LFA Teçhizat�
 ✅ T19 çıplak zincir satırı düşer (eksiltme) → exit=1 (T)    E  LFAGame `BareChainSatiri(` 0 kez (1 olmalı)
 ✅ T20 FOOTING şeridi düşer (eksiltme) → exit=1 (T)    E  LFAGame `FootingSerit(alan: .lfa)` 0 kez (1 olmalı)
 ✅ T21 kademe koşulu başka biçime döner → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
+✅ C1 sahne ilk turda kurulur → exit=1 (C)    C  LFAPlayView `if kademe >= 1 {` bloğu `body` içinde değil
+✅ C2 kademe atlaması uyku beklemeyen async'e döner → exit=1 (C)    C  LFAPlayView `kademeIlerlet` gövdesi `kademe += 1` + `kademeIlerlet()` değil
+✅ C3 kuruluş her görünüşte yeniden başlar → exit=1 (C)    C  LFAPlayView kademeli kuruluş bir kez başlamıyor (`.onAppear { if !kademeBasladi … }` 0 kez · `
+✅ C4 son kademe 0'a iner (sahne hiç gelmez) → exit=1 (C)    C  LFAPlayView `sonKademe = 1` yok (`private static let sonKademe = 1`)
+✅ C5 taban rengi kalkar → exit=1 (C)    C  LFAPlayView kademe 0 taban rengi yok (`Color.rdlDerinlik`)
+✅ C6 varış sıralaması gövdeye taşınır (sahne kurulmadan koşar) → exit=1 (C)    C  LFAPlayView `floorLit = true` 2 yerde (yalnız `sahne`nin `.onAppear`ında, 1 olmalı)
+✅ C7 yaşayan oda taban karesine sızar → exit=1 (C)    E  LFAPlayView `FocusChamberEnvironment(` 2 kez (1 olmalı)
+✅ C8 kademe 1 bloğuna sahne dışı parça girer → exit=1 (C)    E  LFAPlayView `LFASlashOverlay()` 2 kez (1 olmalı)
+✅ C9 taban karesinde sekme kaydırması açık kalır → exit=1 (C)    C  LFAPlayView `body` `DisableTabSwipeKey.self, value: true` taşımıyor (taban karesinde de geçerl
+✅ C10 oturum ölçümü düşer (eksiltme) → exit=1 (C)    E  LFAPlayView `FunnelTelemetry.shared.lfaSessionStart()` 0 kez (1 olmalı)
+✅ C11 sayaç her görünüşte sıfırlanır → exit=1 (C)    C  LFAPlayView kademeli kuruluş bir kez başlamıyor (`.onAppear { if !kademeBasladi … }` 0 kez · `
+✅ C12 son kademede durma koşulu kalkar → exit=1 (C)    C  LFAPlayView `kademeIlerlet` son kademede durmuyor (`guard kademe < Self.sonKademe else { retur
 ✅ B1 SKBosta uykuyu beklemeden koşar → exit=1 (B)    B  SKBosta: uyku eşiği yok (`} else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUy`)
 ✅ B2 SKBosta işi iki kez koşabilir → exit=1 (B)    B  SKBosta: tek koşu yok (`guard !kutu.bitti else { return }`)
 ✅ İ1 ölçüm iskelesi repoya sızar → exit=1 (İ)    İ  Coordinators/AppCoordinator.swift: ölçüm iskelesi (`-x333` / `enum X333`) repoda
-✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x333_lfa_acilis: 1 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan 
-TOPLAM 26/26
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x333_lfa_acilis: 2 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan 
+TOPLAM 38/38

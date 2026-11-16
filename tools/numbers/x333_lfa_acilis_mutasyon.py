@@ -16,6 +16,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x333_lfa_acilis_guard.py"
 TEC = "CryptoHighway/View/Main/Game/LFAGame.swift"
+CORE = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
 
@@ -28,6 +29,7 @@ T_K1 = "                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı 
 T_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — FOOTING + STATS\n"
 T_K3 = "                        if kademe >= 3 {   // X333 kademe 3 — kıvrımın altı\n"
 T_ZEMIN = '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n\n                // Header'
+C_K1 = "            if kademe >= 1 {   // X333 kademe 1 — sahnenin tamamı\n                sahne\n"
 
 
 # ── T · LFA Teçhizatı ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -59,6 +61,28 @@ MUTANT_T = [
     ("T21 kademe koşulu başka biçime döner", TEC, T_K2, "                        if kademe > 1 {   // X333 kademe 2 — FOOTING + STATS\n", "T"),
 ]
 
+# ── C · LFA Core ─────────────────────────────────────────────────────────────────────────────────────────────────────
+MUTANT_C = [
+    ("C1 sahne ilk turda kurulur", CORE, C_K1, "            if true {   // X333 kademe 1 — sahnenin tamamı\n                sahne\n", "C"),
+    ("C2 kademe atlaması uyku beklemeyen async'e döner", CORE, ATLA, ATLA_ASYNC, "C"),
+    ("C3 kuruluş her görünüşte yeniden başlar", CORE, BASLA, "        .onAppear { kademeIlerlet() }\n", "C"),
+    ("C4 son kademe 0'a iner (sahne hiç gelmez)", CORE, "    private static let sonKademe = 1\n", "    private static let sonKademe = 0\n", "C"),
+    ("C5 taban rengi kalkar", CORE, "                Color.rdlDerinlik\n                    .ignoresSafeArea()\n            }   // X333 kademe 1\n",
+     "                EmptyView()\n            }   // X333 kademe 1\n", "C"),
+    ("C6 varış sıralaması gövdeye taşınır (sahne kurulmadan koşar)", CORE, BASLA,
+     BASLA + "        .onAppear { withAnimation { floorLit = true } }\n", "C"),
+    ("C7 yaşayan oda taban karesine sızar", CORE, "                Color.rdlDerinlik\n                    .ignoresSafeArea()\n            }   // X333 kademe 1\n",
+     "                FocusChamberEnvironment(phase: lfaPhase)\n                Color.rdlDerinlik\n                    .ignoresSafeArea()\n            }   // X333 kademe 1\n", "C"),
+    ("C8 kademe 1 bloğuna sahne dışı parça girer", CORE, C_K1, C_K1 + "                LFASlashOverlay()\n", "C"),
+    ("C9 taban karesinde sekme kaydırması açık kalır", CORE,
+     "        // Taban karesinde de: yatay sekme kaydırması kapalı, sistem gezinme çubuğu gizli (`sahne` ile aynı).\n        .preference(key: DisableTabSwipeKey.self, value: true)\n        .toolbar(.hidden, for: .navigationBar)\n        // X333",
+     "        .toolbar(.hidden, for: .navigationBar)\n        // X333", "C"),
+    ("C10 oturum ölçümü düşer (eksiltme)", CORE, "            FunnelTelemetry.shared.lfaSessionStart()\n", "", "C"),
+    ("C11 sayaç her görünüşte sıfırlanır", CORE, BASLA,
+     "        .onAppear { kademe = 0; if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }\n", "C"),
+    ("C12 son kademede durma koşulu kalkar", CORE, DUR, "", "C"),
+]
+
 # ── B · İ · kontrol ──────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_ORTAK = [
     ("B1 SKBosta uykuyu beklemeden koşar", BOSTA, "            } else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUyku {",
@@ -69,7 +93,7 @@ MUTANT_ORTAK = [
     ("KONTROL yorum satırı", TEC, "    private static let sonKademe = 3\n", "    private static let sonKademe = 3\n    // kontrol\n", None),
 ]
 
-MUTANTLAR = MUTANT_T + MUTANT_ORTAK
+MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_ORTAK
 
 
 def kos(kok: Path) -> tuple[int, str]:
