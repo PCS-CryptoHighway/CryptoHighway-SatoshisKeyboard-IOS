@@ -21,6 +21,8 @@ KART = "CryptoHighway/Components/CryptoMarket/TradesCard.swift"
 KOPRU = "CryptoHighway/Components/Proving/ProvingDususKopru.swift"
 DEFTER = "CryptoHighway/Components/Proving/ProvingLedgerView.swift"
 RH_KAYNAK = "CryptoHighway/Components/RecordHall/RecordHallKaynak.swift"
+RH_VIEW = "CryptoHighway/Components/RecordHall/RecordHallView.swift"
+RH_EN = "CryptoHighway/Localization/en.lproj/RecordHall.strings"
 
 MUTANTLAR = [
     ("M1 kapanış yalnız tik (dolum okunmaz)", MODEL,
@@ -52,6 +54,13 @@ MUTANTLAR = [
     ("M15 sınıflandırılmamış yeni okuma", DEFTER, "fiyat(satir.closePrice),",
      "fiyat(satir.closePrice), fiyat(vm.sonPozisyon?.closePrice),", "K"),
     ("M16 tablodaki okuma kaybolur", RH_KAYNAK, "closePrice: fiyat(p.closePrice),", "closePrice: nil,", "K"),
+    ("M17 RecordHall tiki dolumla ezilir", RH_KAYNAK, "closePrice: fiyat(p.closePrice),",
+     "closePrice: fiyat(p.kapanisFiyati),", "R"),
+    ("M18 RecordHall görünümü başka alan basar", RH_VIEW, 'alan("recordhall.file.closingTick", sayi(dosya.closePrice))',
+     'alan("recordhall.file.closingTick", sayi(dosya.entry))', "R"),
+    ("M19 ikinci satır (dolum) eklenir", RH_VIEW, 'alan("recordhall.file.closingTick", sayi(dosya.closePrice))',
+     'alan("recordhall.file.closingTick", sayi(dosya.closePrice))\n            alan("recordhall.file.closingTick", sayi(dosya.entry))', "R"),
+    ("M20 tik sözü değişir", RH_EN, '"THE TICK THAT CLOSED IT";', '"CLOSED AT";', "R"),
     ("KONTROL yorum satırı", MODEL, "    var exitPrice: KapanisDolumu? = nil\n",
      "    var exitPrice: KapanisDolumu? = nil\n    // kontrol\n", None),
 ]
@@ -68,7 +77,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="sk-k162-mut-") as d:
         kopya = Path(d)
         # Nöbet K3 bütün uygulama kaynağını tarar → yalnız `.swift` dosyaları kopyalanır (varlıklar değil).
-        for f in (KOK / "CryptoHighway").rglob("*.swift"):
+        for f in [*(KOK / "CryptoHighway").rglob("*.swift"), *(KOK / "CryptoHighway/Localization").rglob("RecordHall.strings")]:
             hedef = kopya / f.relative_to(KOK)
             hedef.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, hedef)

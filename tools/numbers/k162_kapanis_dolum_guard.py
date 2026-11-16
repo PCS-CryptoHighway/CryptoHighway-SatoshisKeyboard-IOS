@@ -21,6 +21,10 @@ CLOSED IT» mark'ta kalır (d).
      dolum, yoksa tik. (K3) ROL HARİTASI: uygulamadaki her `<alıcı>.closePrice` okuması sınıflandırılmış tabloda
      (`ROL_HARITASI`: kapanış rolü → dolum · tik rolü → kalır · okuyan yok); tabloda olmayan yeni okuma = 🔴
      (önce sınıflandır). Tablodaki bir okuma kaybolursa ⓘ değil 🔴 (tablo bayatlar).
+  R  RECORDHALL TİKİ (karar d) — «THE TICK THAT CLOSED IT» mark'ta kalır: `RecordHallKaynak` dosyaya `fiyat(p.closePrice)`
+     yazar, `RecordHallView` `recordhall.file.closingTick` alanına `dosya.closePrice` basar; RecordHall* kodunda
+     `kapanisFiyati` / `exitPrice` YOK (yanlışlıkla dolum okumasın); söz EN «THE TICK THAT CLOSED IT» · TR «KAPATAN TICK»
+     (`RecordHall.strings` + `RecordHallMetin` yedeği) değişmez; ikinci satır yok (alan tek kez).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/k162_kapanis_dolum_guard.py · Mutasyon: `k162_kapanis_dolum_mutasyon.py` (SK_K162_KOK=<kopya>).
@@ -45,6 +49,10 @@ KOPRU = UYG / "Components" / "Proving" / "ProvingDususKopru.swift"
 BUYUK = UYG / "Utils" / "BuyukHarf.swift"
 LISTE = UYG / "Components" / "CryptoMarket" / "TradesList.swift"
 KART = UYG / "Components" / "CryptoMarket" / "TradesCard.swift"
+RH = UYG / "Components" / "RecordHall"
+RH_SOZ = [(UYG / "Localization" / "en.lproj" / "RecordHall.strings", '"recordhall.file.closingTick" = "THE TICK THAT CLOSED IT";'),
+          (UYG / "Localization" / "tr.lproj" / "RecordHall.strings", '"recordhall.file.closingTick" = "KAPATAN TICK";'),
+          (RH / "RecordHallMetin.swift", '"recordhall.file.closingTick": "THE TICK THAT CLOSED IT",')]
 PROBE = Path(__file__).resolve().parent / "k162_kapanis_dolum_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -241,12 +249,39 @@ def kapanis_yuzeyleri(yasa: dict[str, list[str]]) -> int:
     return len(bulunan)
 
 
+def recordhall(yasa: dict[str, list[str]]) -> int:
+    kaynak = yorumsuz(oku(RH / "RecordHallKaynak.swift", yasa))
+    gorunum = yorumsuz(oku(RH / "RecordHallView.swift", yasa))
+    if kaynak and "closePrice: fiyat(p.closePrice)," not in kaynak:
+        yasa["R"].append("`RecordHallKaynak` dosyaya kapanış TİKİNİ (`fiyat(p.closePrice)`) yazmıyor")
+    if gorunum:
+        n = len(re.findall(r'"recordhall\.file\.closingTick"', gorunum))
+        if 'alan("recordhall.file.closingTick", sayi(dosya.closePrice))' not in gorunum:
+            yasa["R"].append("`RecordHallView` «THE TICK THAT CLOSED IT» alanına `dosya.closePrice` basmıyor")
+        if n != 1:
+            yasa["R"].append(f"`recordhall.file.closingTick` alanı {n} kez (tek satır; ikinci satır yok — karar d)")
+    n_dosya = 0
+    for f in sorted(RH.glob("RecordHall*.swift")):
+        n_dosya += 1
+        m = re.search(r"\b(kapanisFiyati|exitPrice|KapanisDolumu)\b", yorumsuz(oku(f, yasa)))
+        if m:
+            yasa["R"].append(f"{f.name} `{m.group(1)}` okuyor — RecordHall tiki dolumla ezilir (karar d)")
+    if n_dosya == 0:
+        yasa["V1"].append("RecordHall dosyası bulunamadı")
+    for f, satir_ in RH_SOZ:
+        metin = oku(f, yasa)
+        if metin and satir_ not in metin:
+            yasa["R"].append(f"{f.parent.name}/{f.name}: tik sözü değişmiş (beklenen `{satir_}`)")
+    return n_dosya
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"D": [], "K": [], "V1": []}
+    yasa: dict[str, list[str]] = {"D": [], "K": [], "R": [], "V1": []}
     kaynaklar = [(ad, oku(p, yasa)) for ad, p in
                  (("a.swift", MODEL), ("b.swift", RECKONING), ("c.swift", KOPRU), ("d.swift", BUYUK))]
     n, nk = cozumleme(yasa, kaynaklar) if all(m for _, m in kaynaklar) else (0, 0)
     nr = kapanis_yuzeyleri(yasa)
+    nh = recordhall(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 k162_kapanis_dolum:")
@@ -256,7 +291,8 @@ def main() -> int:
         return 1
     print(f"✅ k162_kapanis_dolum: D {n} çözümleme vakası (alanlı metin/sayı → dolum · alansız/null/bozuk → closePrice, "
           f"satır düşmez, ham tik aynen) · K Classic kart (Entry / Close · Filled at · ENGRAVE) + köprü {nk} vaka "
-          f"(Proving closed at + Reckoning) dolum · rol haritası {nr} okuma sınıflı")
+          f"(Proving closed at + Reckoning) dolum · rol haritası {nr} okuma sınıflı · R RecordHall tiki mark'ta ({nh} dosya, "
+          f"dolum okuması 0, söz EN + TR aynen)")
     return 0
 
 
