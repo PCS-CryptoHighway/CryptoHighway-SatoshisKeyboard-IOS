@@ -1,3 +1,18 @@
+## 2026-11-17 · iOS X358 ikinci tur — denetim tur 13 (ŞARTLI) kalemleri · dal `sk-x358-piyasa-kalan` (297a4205'in üstüne) · **push yok**
+
+| # | Kök | Yapılan · commit |
+|---|---|---|
+| 1 dönüşte yoklama | yoklamayı yalnız `start` açıyordu; Piyasa'nın tek `start`ı tembel listedeki grafik bölümünde | `SKYoklamaGorunurlugu` + `ekranGorunur("piyasa")` · `0ebd0c5e` |
+| 7 eşya «24sa» | `CoinDetailView.swift:110` başka coinin yüzdesi | eşya bağlamında `nil` · `2dcd7227` (+ `d3068cca`) |
+| 7 etiket | `CoinStatsCard.swift:25` kalıcı «—»ya «bekleniyor» | `degisim24Bekleniyor: !isItemContext` · `d07f33b1` |
+| 2 PnL sırası | `RealTimeService.swift:936-946` iki sıçrama | tek yazıcı + sahipli bırakma (`SKPnlAbonelikSahibi`) · `80b47712` |
+| 4 emir | LIMIT de kapalı + konuşmuyor; Piyasa tuşları doğrudan yolluyor | kapı yalnız MARKET'te + «BAĞLANIYOR…» satırı, Piyasa Short / Long da · `abaf713c` |
+| 5 renk | ham `pnl` rengi, «$0.00» kırmızı | `SKSanalDolar.yon` (4 yer) · `ee0ce4b7` |
+| 8 yeniden istek | tek atış | `IstekGeriCekilme` ile yeniden, uçuşta yok, kalıcıda durur, düşmüşken soluk · `6bb18489` `2f3d7507` |
+| 10 nöbet | U iki sıçramayı, P madde 1'i, S madde 7'yi görmüyordu; `/* */` çapayı geçiriyordu | x358 genişledi (swiftc U · V), `kod()` blok yorum siler |
+
+DURAN: `CoinStatsCard` «5m / 1h / 6h» TR (aynı satırdaki «24sa» küçük harf; çip kalıbı büyük harf «5DK · 1SA · 6SA») — öneri raporda. Cihaz: madde 1'in ön koşulu bu hesapta kurulamadı (liste boş).
+
 ## 2026-11-17 · iOS X358 · X359 · X360 + yüzde denetimi kalanları (denetim tur 10 delta · tur 11 · Onay 291 kalem 2, Ajan N) · dal `sk-x358-piyasa-kalan`, taban **738a9258** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · **push yok, iniş orkestranın**
 
 Kanıt `TF-2017-kanit/x358-kare/` (`OLCUM.md` · `sonra/`). Nöbet `x358_piyasa_kalan_guard` (K · P · U · B swiftc · F · W · E swiftc · S), mutasyon **36/36**; NOBET_TABANI 649 → **650**; filo **650 / 0**; Debug `BUILD SUCCEEDED` (uç dylib `079d1e83ac4b`).
