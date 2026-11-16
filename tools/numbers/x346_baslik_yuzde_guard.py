@@ -306,7 +306,7 @@ def main() -> int:
             yasa["S"].append(f"`CoinStatsViewModel.{alan}`a 0 yazılıyor (kaynağı yok → nil)")
         if not re.search(rf"let {alan}: Double\?\s*$", statkart, re.M):
             yasa["S"].append(f"`CoinStatsCard.{alan}` `Double?` değil")
-    ci = govde(statkart, "private func changeItem(label: String, value: Double?)")
+    ci = govde(statkart, "private func changeItem(label: String, value: Double?")   # X358: + `bekleyenSes` (Onay 291)
     if not ci or '?? "—"' not in ci or "?? Color.rdlSoluk" not in ci:
         yasa["S"].append("`CoinStatsCard.changeItem` nil'i «—» soluk basmıyor")
     if "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:

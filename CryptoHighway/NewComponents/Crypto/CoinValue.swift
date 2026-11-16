@@ -131,7 +131,7 @@ struct CoinValue: View {
                         // Onay 291 NOT-10: tutar ve yüzde birlikte bilinmezken tek öğe, tek etiket (yüzdenin etiketi söyler).
                         .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)
 
-                    Text(yuzdeMetni)
+                    Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(yuzdeRengi)
                         .padding(.vertical, normalizeHeight(2))
