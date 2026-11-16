@@ -43,14 +43,15 @@ final class X335Kare: XCTestCase {
     }
 
     private func sekme(_ app: XCUIApplication, _ i: Int) -> XCUIElement {
-        // Sözler henüz çevrilmedi (söz kuralı: onay bekliyor) — iki dilde de bu etiketler.
-        app.buttons.matching(NSPredicate(format: "label == %@", i == 0 ? "Favorites" : "New")).firstMatch
+        // Onay 290: «Favoriler · Tümü» / «Favorites · All».
+        let ad = i == 0 ? (tr ? "Favoriler" : "Favorites") : (tr ? "Tümü" : "All")
+        return app.buttons.matching(NSPredicate(format: "label == %@", ad)).firstMatch
     }
 
     private func listeyiYaz(_ app: XCUIApplication, _ ad: String) {
         let coins = ["BTC", "ETH", "SOL"].filter { satir(app, $0).exists }
-        let yukleniyor = app.staticTexts["Loading markets..."].exists
-        iz("\(ad): satırlar \(coins) · «Loading markets...» \(yukleniyor ? "VAR" : "yok")")
+        let yukleniyor = app.staticTexts[tr ? "Piyasalar yükleniyor…" : "Loading markets…"].exists
+        iz("\(ad): satırlar \(coins) · yükleniyor sözü \(yukleniyor ? "VAR" : "yok")")
     }
 
     private func aramayiAc(_ app: XCUIApplication) -> Bool {
@@ -65,6 +66,52 @@ final class X335Kare: XCTestCase {
         let q = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '%' OR label == '—'"))
         let hepsi = q.allElementsBoundByIndex.prefix(20).map { "«\($0.label)» y=\(Int($0.frame.midY))" }
         iz("\(ad) \(Date().timeIntervalSince1970): \(hepsi)")
+    }
+
+    /// Onay 290: iki sekme adı · «Tümü» dolu · eşleşmeyen arama iki sekmede «Eşleşen yok!».
+    func testSoz290() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
+                               "-app_language", dil, "-uiProbe", "market"]
+        app.launch()
+        sleep(8)
+        guard aramayiAc(app) else { kaydet("hata-arama-yok"); app.terminate(); return }
+        sekme(app, 1).tap()
+        sleep(2)
+        listeyiYaz(app, "Tümü/All")
+        iz("sekmeler: \(sekme(app, 0).exists ? sekme(app, 0).label : "YOK") · \(sekme(app, 1).exists ? sekme(app, 1).label : "YOK")")
+        kaydet("s1-tumu")
+        // Favoriler'in «favori var, eşleşen yok» dalı için ETH geçici yıldızlanır; sonda geri alınır.
+        let eth = satir(app, "ETH")
+        if eth.exists { dokun(app, CGPoint(x: eth.frame.minX - 20, y: eth.frame.midY)) }
+        sleep(2)
+        let alan = app.textFields.firstMatch
+        guard alan.waitForExistence(timeout: 3) else { iz("arama kutusu yok"); app.terminate(); return }
+        alan.tap()
+        alan.typeText("zzq\n")   // Return klavyeyi kapatır; açık klavyede sekmeye ilk dokunuş yalnız odağı alıyordu
+        sleep(1)
+        let eslesme = tr ? "Eşleşen yok!" : "Nothing matches!"
+        iz("Tümü/All arama zzq: «\(eslesme)» \(app.staticTexts[eslesme].exists ? "VAR" : "yok")")
+        kaydet("s2-tumu-eslesmez")
+        sekme(app, 0).tap()
+        sleep(2)
+        iz("seçili sekme: \(sekme(app, 0).isSelected ? "Favoriler" : "?") · Favoriler satırları \(["BTC", "ETH", "SOL"].filter { satir(app, $0).exists })")
+        let favYok = tr ? "Henüz favori yok!" : "No favorites yet!"
+        iz("Favoriler arama zzq: «\(eslesme)» \(app.staticTexts[eslesme].exists ? "VAR" : "yok") · «\(favYok)» \(app.staticTexts[favYok].exists ? "VAR" : "yok")")
+        kaydet("s3-favori-eslesmez")
+        alan.tap()
+        alan.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        sleep(1)
+        iz("arama silindi, Favoriler: \(["BTC", "ETH", "SOL"].filter { satir(app, $0).exists })")
+        sekme(app, 1).tap()
+        sleep(1)
+        let e2 = satir(app, "ETH")
+        if e2.exists { dokun(app, CGPoint(x: e2.frame.minX - 20, y: e2.frame.midY)) }
+        sleep(2)
+        sekme(app, 0).tap()
+        sleep(1)
+        iz("geri alma sonrası Favoriler: \(["BTC", "ETH", "SOL"].filter { satir(app, $0).exists })")
+        app.terminate()
     }
 
     func testYuzde() {
