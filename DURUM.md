@@ -8,7 +8,10 @@
 
 Aynı rolde güncellenen mutasyon çapaları: x97 (29/29), x265 (28/28), sk_ray_37 (15/15; Y2 iki çerçeve). sk_kabuk_sozlesme 83/86 tabanla aynı (B3 · G18 · G19 dokunmadığım dosyalarda). Filo 622 nöbet: yesil_kapsami düzeltildi (48d930c9), vakum kapısı tekrar koşuda 5 = 5.
 
-Sıradaki: EN kareleri + Debug build satırı; orkestra inişi.
+EN (XCUITest, aynı build): Fun › EVENTS, Train › MASTERCLASS, Keyboard › INVENTORY → KEYBOARD, çekmece › EVENTS: mod kabı tam, seçili çip sağ pay 12,3 pt · SK WALLET → «WALLET» cüzdan, SK INVENTORY → Envanter · kareler `TF-2017-kanit/x321-kare/k/en/`. G19 yalnız TR çekildi (kusur TR'de raporlandı; kalıp dil bağımsız).
+Filo **622/0** (`nobetler.sh` NOBET_TABANI 622) · Debug `BUILD SUCCEEDED` (generic iOS Simulator) · Package.resolved temiz · hesap kilidi 3 pencere (≤ 4,3 dk) · klon SK-x289 kapatıldı.
+
+Sıradaki: orkestra inişi.
 
 ## 2026-11-16 · iOS X321 Ajan T2 — KARAR 164 (c) + X309 iOS dilimi (KARAR 166 · I1–I3) · dal `sk-x321-train-basarim` (Ajan T'nin ucu **e1766e12** üstüne) · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
 
