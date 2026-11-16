@@ -1,3 +1,19 @@
+## 2026-11-16 · iOS X344 — Pro ilk açılışta üst çubuk + ray kırpışması (Ajan P4) · dal `sk-x344-pro-cubuk`, taban `origin/sk` **79c36e7e** · worktree `IOS-x260` · dd `~/sk-data/dd-x260` · **push yok, iniş orkestranın**
+
+| Kalem | Commit | Nöbet | Kanıt (`TF-2017-kanit/x344-kare/`) |
+|---|---|---|---|
+| X344 Pro'nun süreçteki ilk açılışında SK üst çubuğu + ray (Classic'te üst şerit) ilk karede | e0e61b06 | YENİ `x344_chrome_kademe_guard` P · R · V1 (mut. 21/21) · `x256_pro_perf_guard` T güncellendi (mut. 18/18) | `OLCUM.md` · `kayit/*.mp4` · `kare/{once,sonra,classic}-*.png` · `hiz/*` |
+
+- **Ölçülen (aday 79c36e7e, kare kare ekran kaydı, 3 ayrı süreç):** çubuk + ray 5 · 3 · 6 kare (167–175 ms) YOK; Classic'te üst şerit 8 kare (131 ms) YOK.
+- **Kök:** `View/Main/Terminal/CryptoView.swift:348-352` (aday) — X256'nın kademeli kuruluşu `SKCamCubuk`u (Classic `HeaderView`, `:362-370`) ilk `if kademe >= 1 {` bloğuna koymuştu; Pro kökünde çubuk + ray içeriğin başıdır, kabuk inset çizmez.
+- **Onarım:** chrome kademe bloklarının dışında (0. kademe); başlık + coin kartı + fiyat kartı (1) · aksiyonlar (2) · ortam (3) · defter (4) aynen.
+- **Sonra:** çubuksuz kare 0 (SK ilk açılış × 3 · coin döngüsü BTC → ETH → SOL → BTC · Classic × 2).
+- **Hız (A / B sırayla, `xctrace --launch` + araçla dokunuş, yük 380–1269):** Pro açılışında Hangs satırı aday 0 / 3 · onarım 0 / 3. Bedel: çubuk artık sekme turunda kuruluyor — sekme turu 116–119 → **169–204 ms**, 1. kademe turu 123–125 → 42–66 ms. **Ağır yükte (yük 1019–1475, başkasının derlemesi) onarımın ilk üç izi: Hangs satırı 3 / 3, 260–323 ms** (aday o yükte ölçülmedi). Pay ince; daha fazlası yalnız kabuktan gelir (`SK/Kabuk/**`: Pro kökünü dokunuştan önce boşta kurmak — dosya bu dalın değil, kod yazılmadı).
+- **Aynı kalıp:** kademeli 6 yüzeyde (`CryptoView` · `Settings` · X332 `Market` · X333 `LFAGame` · `StreakHubView` · `LFAPlayView`) chrome kademe bloğunda olan yalnız `CryptoView` idi (X333'ün ikisi `c0829229` ile kapanmıştı). Nöbetin R yasası 50 chrome çağrısını tarar.
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dylib `65b33683158e`); filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **634 nöbet, kırmızı yok**. NOBET_TABANI 633 → **634** (+1, `nobetler.sh` yorum öneki `# 2026-11-16 · iOS sk-x344-pro-cubuk`; X331 · X333 dalları da 634 yazıyor → inişte toplanır). Hesap kilidi dört dilim (hepsi ≤ 6 dk), her dilim sonunda aday geri kuruldu (sha `6d9c1adc077b`).
+- **Ölçülmeyen:** Classic'te hız izi · EN dil (söz değişmedi) · ağır yükte adayın sekme turu.
+- **Sıradaki:** iniş (orkestra). Birleşirken `x256_pro_perf_guard` T yasası bu dalın biçimini bekler (1. kademe bloğunda `SKCamCubuk` YOK).
+
 ## 2026-11-16 · iOS X340 kalanı — LFAPlayView ×3 (Ajan B3) · dal `sk-x340-sayi-sayac` (B2 ucu d4e0953b üstüne) · **push yok, iniş orkestranın**
 
 - **Ne:** `View/Main/Game/LFAPlayView.swift` koç / ritüel satırlarının üç rakamı (`fireSurpassRitual` peakStr + prevStr · sensei «Last time the chain reached …» peakStr) cihaz yerelinden (`NumberFormatter.localizedString(…, .decimal)`) `formattedQuantity(_, dil: AppLocale.paraDili)`'ye. Söz (`i18n:[K]` EN koç havuzu) aynen; EN çıktı bayt aynı («1,234»), TR «1.234». Yalnız o üç ifade değişti; `origin/sk` (e07dcd97) hâline yama temiz uygulanır (değişen bölgeler 34 · 513 satırları, 2000+ bölgesi aynı).
