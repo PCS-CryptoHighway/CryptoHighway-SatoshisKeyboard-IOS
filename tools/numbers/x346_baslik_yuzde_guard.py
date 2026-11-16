@@ -383,7 +383,7 @@ def main() -> int:
     if len(re.findall(r"(?<![.\w])(?:self\.)?unrealizedPnlBilinen\s*=(?!=)", gercek_zaman)) != 2:
         yasa["M"].append("`unrealizedPnlBilinen` yazarı tek değil (yalnız `basligiYaz`)")
     if pro_ekran.count("let bilinen = realTimeVM.unrealizedPnlBilinen") != 2 or pro_ekran.count('let pnlString = !bilinen ? "—"') != 2 \
-            or pro_ekran.count("let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk :") != 2:
+            or pro_ekran.count("let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk :") != 2:   # X358 tur 13 § 5: gösterilen yön
         yasa["M"].append("Pro uPnL çubuğu / realize sayfası Server toplamı gelmeden «—» soluk basmıyor («$0,00»)")
     yuzde_sifir = 0
     for rel, s in tum:

@@ -142,7 +142,7 @@ MUTANTLAR = [
      '"\\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))",', "M"),
     ("M62 uPnL kapısı hep açık", GERCEK_ZAMAN, "let bilinen = sonEquity != nil\n", "let bilinen = true\n", "M"),
     ("M63 uPnL çubuğu kapıyı okumaz", PRO_EKRAN, 'let pnlString = !bilinen ? "—"\n            : (pnl > 0', 'let pnlString = false ? "—"\n            : (pnl > 0', "M"),
-    ("M64 uPnL «—» yön renginde", PRO_EKRAN, "let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk :", "let pnlColor: Color = pnl == 0 ? Color.rdlSoluk :", "M"),
+    ("M64 uPnL «—» yön renginde", PRO_EKRAN, "let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk :", "let pnlColor: Color = yon == 0 ? Color.rdlSoluk :", "M"),
     ("M65 ikinci uPnL kapı yazarı", GERCEK_ZAMAN, "        let pnl = sonEquity?.unrealizedPnl ?? 0\n", "        let pnl = sonEquity?.unrealizedPnl ?? 0\n        unrealizedPnlBilinen = true\n", "M"),
     ("KONTROL yorum satırı", DEGISIM, "    /// X346 (KARAR 163 c+d): gösterilen yüzde GERÇEK mi",
      "    /// X346 · kontrol (KARAR 163 c+d): gösterilen yüzde GERÇEK mi", None),

@@ -759,11 +759,13 @@ struct Wallet: View {
 
     private var cryptoMarketCard: some View {
         let pnl = realTimeVM.unrealizedPnl
-        let isPositive = pnl >= 0
+        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
+        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
+        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
         // X358 (denetim tur 10 delta 5 · X352 kapısı, Pro uPnL çubuğunun aynısı): Server toplamı gelmediyse «—» soluk;
         // eskiden bilinmeyen 0 «$0,00» basılıyordu. Gerçek 0 «$0,00» kalır.
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
         let hasPositions = !positionsVM.openPositions.isEmpty
 
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -887,10 +889,12 @@ struct Wallet: View {
 
     private var cryptoMarketRealizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
-        let isPositive = pnl >= 0
+        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
+        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
+        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
         // X358: kartla aynı kapı — Server toplamı gelmediyse «—» soluk (Pro realize sayfasının kalıbı).
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
         let pnlString = !bilinen ? "—"

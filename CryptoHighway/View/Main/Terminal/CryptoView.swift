@@ -1005,13 +1005,15 @@ struct CryptoView: View {
 
     private var uPnlBar: some View {
         let pnl = realTimeVM.unrealizedPnl
-        let isPositive = pnl >= 0
+        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
+        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
+        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
         // Kâr = kuşanılan doktrinin accent'i (statik renk kaynağı); zarar/nötr kanonik.
         // Kuşansız (worn=nil) → .colorPrimary1 ile birebir eski nötr hal (sıfır regresyon).
         let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
         // X352: Server toplamı henüz gelmediyse «—» soluk (eskiden bilinmeyen 0 «$0,00» basılıyordu).
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? (wornAccent ?? Color.rdlKazancCH) : Color.rdlZararCH)
+        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? (wornAccent ?? Color.rdlKazancCH) : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): uPNL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
         let pnlString = !bilinen ? "—"
@@ -1066,10 +1068,12 @@ struct CryptoView: View {
 
     private var realizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
-        let isPositive = pnl >= 0
+        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
+        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
+        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
         // X352: Server toplamı henüz gelmediyse «—» soluk (uPnL çubuğuyla aynı kapı).
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
         let pnlString = !bilinen ? "—"

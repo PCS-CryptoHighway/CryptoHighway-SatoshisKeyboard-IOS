@@ -359,8 +359,12 @@ def main() -> int:
             n_w += 1
             son = s.find("\n    }\n", m.start())
             g = s[m.start():son if son > 0 else len(s)]
-            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or "!bilinen || pnl == 0" not in g:
+            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or "!bilinen || yon == 0" not in g:
                 yasa["W"].append(f"{rel}: uPnL basan gövde Server toplamı gelmeden «$0,00» basıyor (`unrealizedPnlBilinen` kapısı yok)")
+            # tur 13 § 5: renk GÖSTERİLEN tutarın yönünden (küçük zarar «$0.00» → nötr), ham `pnl`den değil.
+            if "let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)" not in g \
+                    or re.search(r"pnl\s*[<>=]=?\s*0\s*\?", g.split("let pnlString")[0]):
+                yasa["W"].append(f"{rel}: uPnL rengi ham tutardan (yuvarlanmış «$0.00» yön renginde kalır)")
     if n_w < 4:
         yasa["W"].append(f"uPnL okuyucusu {n_w} (en az 4: Pro çubuğu + realize, cüzdan kartı + realize)")
 

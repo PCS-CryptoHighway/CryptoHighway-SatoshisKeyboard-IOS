@@ -74,8 +74,10 @@ MUTANTLAR = [
     # W — uPnL
     ("M20 cüzdan kartı bilinmeyeni «$0,00» basar (tur 10 delta 5)", CUZDAN, '                let pnlString = !bilinen ? "—"\n                    : (pnl > 0',
      "                let pnlString = (pnl > 0", "W"),
-    ("M21 Pro realize sayfası rengi kapısız", PRO, "        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)",
-     "        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
+    ("M21 Pro realize sayfası rengi kapısız", PRO, "        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)",
+     "        let pnlColor: Color = yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
+    ("M42 cüzdan rengi ham tutardan («$0.00» kırmızı, tur 13 § 5)", CUZDAN, "!bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ?",
+     "!bilinen || pnl == 0 ? Color.rdlMetin.opacity(0.5) : (pnl >= 0 ?", "W"),
     # E — eksen
     ("M22 saat döngüsü sabit değil (12 saatlik bölge «09:34», swiftc)", EKSEN, "        c.hourCycle = .zeroToTwentyThree\n", "", "E"),
     ("M23 gün + ay yerelsiz (cihaz dili, swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))", "Date.FormatStyle.dateTime.day().month(.abbreviated)", "E"),
