@@ -305,7 +305,7 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
         yasa["L"].append("`depodanYuzdeAl` kapısı (açılış yok · kendi ticker'ı yok · sonlu · değişmiş) ya da yazımı bozuk")
     if satir and "depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent" not in satir:
         yasa["L"].append("CryptoTickerRow açılış varken depodaki (canlıdan türeyen) yüzdeyi basmıyor")
-    if detay and "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:
+    if detay and "change24h: isItemContext ? nil : (marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h)" not in detay:
         yasa["L"].append("CoinDetail istatistik kartı açılış varken başlıkla aynı 24 sa'yi basmıyor")
 
 

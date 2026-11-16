@@ -107,7 +107,9 @@ struct CoinDetailView: View {
                                                 change1h: statsVM.change1h,
                                                 change6h: statsVM.change6h,
                                                 // K163 (c): Binance açılışı varken başlıkla aynı sayı; yoksa CoinGecko (d).
-                                                change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h,
+                                                // X358 tur 13 § 7: eşya bağlamında `marketVM` BAŞKA coinin (Pro / Piyasa
+                                                // sembolü) modelidir ve `statsVM` hiç yüklenmez → değer yok, «—».
+                                                change24h: isItemContext ? nil : (marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h),
                                                 vol5m: statsVM.vol5m,
                                                 netVol: statsVM.netVol,
                                                 buyRatio: statsVM.buyRatio,
