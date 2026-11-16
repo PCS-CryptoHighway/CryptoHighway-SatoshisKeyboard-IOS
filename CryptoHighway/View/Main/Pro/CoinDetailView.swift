@@ -113,7 +113,8 @@ struct CoinDetailView: View {
                                                 vol5m: statsVM.vol5m,
                                                 netVol: statsVM.netVol,
                                                 buyRatio: statsVM.buyRatio,
-                                                travers24h: statsVM.travers24h
+                                                travers24h: statsVM.travers24h,
+                                                degisim24Bekleniyor: !isItemContext   // Onay 291: kalıcı «—» etiket almaz
                                             )
 
                                             Rectangle()

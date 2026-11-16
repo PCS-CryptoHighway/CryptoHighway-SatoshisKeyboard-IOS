@@ -357,8 +357,12 @@ def main() -> int:
     if "yuzdeBekleniyor: !isItemContext" not in cd:
         yasa["S"].append("CoinDetail eşya bağlamının kalıcı «—%»sı etiket alıyor ya da coin bağlamı almıyor")
     cs = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinStatsCard.swift"), "")
-    if len(re.findall(r"bekleyenSes: true", cs)) != 1 or 'changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: true)' not in cs:
-        yasa["S"].append("CoinStatsCard etiketi yalnız «24sa»ya vermiyor (5m · 1h · 6h kaynaksız)")
+    if re.search(r"bekleyenSes: true", cs) or len(re.findall(r"bekleyenSes: degisim24Bekleniyor", cs)) != 1 \
+            or 'changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor)' not in cs \
+            or "    var degisim24Bekleniyor: Bool = false\n" not in cs:
+        yasa["S"].append("CoinStatsCard etiketi yalnız «24sa»ya ve yalnız çağıran geçici dediğinde vermiyor (5m · 1h · 6h kaynaksız)")
+    if "degisim24Bekleniyor: !isItemContext" not in cd or "change24h: isItemContext ? nil :" not in cd:
+        yasa["S"].append("CoinDetail eşya bağlamında «24sa» kalıcı «—»ya etiket veriyor ya da başka coinin yüzdesini basıyor (tur 13 § 7)")
 
     n = yurut(ham["saf24"] + "\n" + ham["eksen"], ym.group(1), ym.group(2), yasa)
     return bitir(yasa, n)

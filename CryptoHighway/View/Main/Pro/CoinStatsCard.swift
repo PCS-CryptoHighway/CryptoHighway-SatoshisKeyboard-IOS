@@ -11,6 +11,9 @@ struct CoinStatsCard: View {
     let netVol: Double?
     let buyRatio: Double?   // 0.0 – 1.0
     let travers24h: Int?
+    /// Onay 291 kalem 2 — «24sa» «—»su GEÇİCİ mi (coin bağlamı: değer okunacak). Eşya bağlamında kaynak yok (kalıcı):
+    /// `false`, etiket yok (denetim tur 13 § 7). Çağıran bilir.
+    var degisim24Bekleniyor: Bool = false
 
     private var sellRatio: Double? { buyRatio.map { 1.0 - $0 } }
 
@@ -22,7 +25,7 @@ struct CoinStatsCard: View {
                 changeItem(label: "1h",  value: change1h)
                 changeItem(label: "6h",  value: change6h)
                 // Onay 291 kalem 2: yalnız «24sa» geçici (değer okunacak); 5m · 1h · 6h kaynaksız, etiket ALMAZ.
-                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: true)
+                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor)
             }
 
             // MARK: Vol row
