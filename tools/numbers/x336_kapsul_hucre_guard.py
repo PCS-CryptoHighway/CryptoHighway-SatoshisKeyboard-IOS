@@ -11,10 +11,14 @@ Onarım görünümü ve küçülme hareketini DEĞİŞTİRMEZ (KARAR 163 emsali:
 
   H  HÜCRE ŞEKLİ — `tus(_:)` etiketinin zinciri seçili hap `.background`ından SONRA `.frame(maxHeight: .infinity)` +
      `.contentShape(Self.hucreSekli(d))` ile kapanır (hap eski boyunda kalır; hücre kapsülün tam boyunu alır).
-     `SKKapsulHucreSekli.path(in:)` hücrenin dikdörtgenidir, uçta `sol` / `sag` kadar dışa genişler.
+     `SKKapsulHucreSekli.path(in:)` kapsülün bandıdır (hücre ortası ± `yari`), uçta `sol` / `sag` kadar dışa genişler.
   U  UÇLAR KAPSÜLÜN İÇ KENARINA DEK — `hucreSekli`: ilk dünya (`SKDunya.allCases.first`) `sol`, son dünya (`.last`)
      `sag` = `normalizeWidth(Self.icPay)`; öteki hücreler 0. HStack'in yan payı AYNI sabit
      (`.padding(.horizontal, normalizeWidth(Self.icPay))`), `icPay` 4; hücreler arası boşluk yok (`HStack(spacing: 0)`).
+  K  KÖŞELER KAPSÜLÜN İÇİNDE (DENETIM-TUR6 A-3) — uç hücrenin şekli kapsülün yarım dairesiyle kesilir:
+     `solR` / `sagR` = `yari` (yalnız o uçta), `UnevenRoundedRectangle(…, style: .circular).path(in: bant)`;
+     `yari` = `normalize(Self.yukseklik) / 2` (çizilen `Capsule()` yarıçapı). Dikdörtgen şekil köşelerin dışındaki
+     içeriğin dokunuşunu Fun / Pro'ya çalıyordu (üst kenarda ≈ 30 pt).
   G  GÖRÜNÜM VE HAREKET AYNEN — `kucukOran` 0,84 · `.scaleEffect(1 - (1 - Self.kucukOran) * kuculme.kucul, anchor:
      .center)` · `.frame(height: normalize(Self.yukseklik))` · `.background { cam }` · hücre `.frame(maxWidth: .infinity,
      minHeight: 44)` + `.padding(.vertical, normalize(4))` · hap `Capsule().fill(tint.opacity(0.13))` ·
@@ -57,7 +61,7 @@ def govde(t: str, bas: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"H": [], "U": [], "G": [], "V1": []}
+    yasa: dict[str, list[str]] = {"H": [], "U": [], "K": [], "G": [], "V1": []}
     try:
         t = kodsuz(NAV.read_text(encoding="utf-8"))
     except OSError as e:
@@ -93,9 +97,22 @@ def main() -> int:
                          "arka planından SONRA — öncesindeki çerçeve hapı kapsül boyuna şişirir)")
     if tus.count(".contentShape(") != 1:
         yasa["H"].append(f"`tus` içinde {tus.count('.contentShape(')} dokunma şekli (1 beklenir: hücre)")
-    if not re.search(r"Path\(CGRect\(x:\s*r\.minX\s*-\s*sol,\s*y:\s*r\.minY,\s*width:\s*r\.width\s*\+\s*sol\s*\+\s*sag,"
-                     r"\s*height:\s*r\.height\)\)", sekil):
-        yasa["H"].append("`SKKapsulHucreSekli.path` hücrenin dikdörtgeni + uç payı değil")
+    if not re.search(r"let\s+bant\s*=\s*CGRect\(x:\s*r\.minX\s*-\s*sol,\s*y:\s*r\.midY\s*-\s*yari,\s*width:\s*r\.width"
+                     r"\s*\+\s*sol\s*\+\s*sag,\s*height:\s*2\s*\*\s*yari\)", sekil):
+        yasa["H"].append("`SKKapsulHucreSekli.path` kapsülün bandı (hücre ortası ± `yari`) + uç payı değil")
+
+    # K — köşeler: uç hücrenin şekli kapsülün yarım dairesiyle kesilir (DENETIM-TUR6 A-3).
+    if not re.search(r"let\s+solR:\s*CGFloat\s*=\s*sol\s*>\s*0\s*\?\s*yari\s*:\s*0", sekil):
+        yasa["K"].append("sol uçta köşe yarıçapı `yari` değil (Fun'ın şekli kapsülün sol köşelerinin DIŞINI alır)")
+    if not re.search(r"let\s+sagR:\s*CGFloat\s*=\s*sag\s*>\s*0\s*\?\s*yari\s*:\s*0", sekil):
+        yasa["K"].append("sağ uçta köşe yarıçapı `yari` değil (Pro'nun şekli kapsülün sağ köşelerinin DIŞINI alır)")
+    if not re.search(r"UnevenRoundedRectangle\(topLeadingRadius:\s*solR,\s*bottomLeadingRadius:\s*solR,\s*"
+                     r"bottomTrailingRadius:\s*sagR,\s*topTrailingRadius:\s*sagR,\s*style:\s*\.circular\)\.path\(in:\s*bant\)", sekil):
+        yasa["K"].append("şekil `UnevenRoundedRectangle(solR · solR · sagR · sagR, .circular).path(in: bant)` değil")
+    if not re.search(r"yari:\s*normalize\(Self\.yukseklik\)\s*/\s*2\b", hucre):
+        yasa["K"].append("`hucreSekli` `yari`yı kapsülün yarı boyundan (`normalize(Self.yukseklik) / 2`) okumuyor")
+    if "Path(CGRect(" in sekil or re.search(r"return\s+Path\(", sekil) or not re.search(r"return\s+UnevenRoundedRectangle\(", sekil):
+        yasa["K"].append("şekil köşesiz bir `Path` döndürüyor (dikdörtgen kapsülün köşe dışını alır)")
 
     # U — uçlar kapsülün iç kenarına dek, tek sabit.
     if not re.search(r"static let icPay:\s*CGFloat\s*=\s*4\b", t):
@@ -144,7 +161,7 @@ def rapor(yasa: dict[str, list[str]], hucre_sayisi: int = 0) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x336_kapsul_hucre: H {hucre_sayisi} hücre = kapsülün dilimi (tam boy + dokunma şekli, hap aynen) · U uçlar "
-          f"iç kenara dek (icPay 4 tek kaynak, aralık 0) · G görünüm / ×0,84 küçülme {GORUNUM_CIPASI} çıpa aynen")
+          f"iç kenara dek (icPay 4 tek kaynak, aralık 0) · K uç köşeler kapsülün yarım dairesiyle kesik · G görünüm / ×0,84 küçülme {GORUNUM_CIPASI} çıpa aynen")
     return 0
 
 

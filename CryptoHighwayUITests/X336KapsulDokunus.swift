@@ -5,7 +5,8 @@
 //  X336 · alt kapsülün dokunma alanı (TF 2017 öncesi). Akış doğrulaması (`RAPOR-AKIS.md` N4): kapsül küçükken Fun
 //  simgesinin ≈ 22 pt solu (x 61) dokunuş almıyordu, simgenin ortası (x 83) alıyordu.
 //  Ölçüm KOORDİNAT dokunuşudur (öğe sorgusu değil): beş hücre × iki hâl (tam · küçük) × nokta (orta · sol · sağ · üst ·
-//  alt; Fun'ın solu ve Pro'nun sağı kapsülün iç kenarından 3 pt içeride; Fun'da raporun noktası «x61» de). Sonuç
+//  alt; Fun'ın solu ve Pro'nun sağı kapsülün iç kenarından 3 pt içeride; Fun'da raporun noktası «x61» de) + dört
+//  köşenin DIŞI (kapsül kutusunun köşesinden 4 pt içeride, yarım dairenin dışında: sekme DEĞİŞMEZ beklenir). Sonuç
 //  dokunuştan sonra seçili sekmedir (navigatörün tek anlık görüntüsünde `isSelected`). Geometri tam hâlde ölçülür:
 //  kapsül = navigatörün kutusu (x = normalizeWidth(22) ⇒ birim), iç pay 4 birim, beş eşit hücre (kodun yerleşimi);
 //  küçük hâl ×0,84 merkez çapalı (ağacın küçük hâldeki kutusu da yazılır). Başlangıç sekmesi Signal (hedef Signal iken Train);
@@ -133,10 +134,20 @@ final class X336KapsulDokunus: XCTestCase {
         var hal: Bool? = true         // küçük hâlde mi (bilinen)
         let haller: [Bool] = env["SK_HAL"] == "tam" ? [false] : env["SK_HAL"] == "kucuk" ? [true] : [false, true]
         for kucuk in haller {
-            for i in 0..<5 {
-                let hedef = Self.adlar[i]
-                let baslangic = hedef == "Signal" ? 1 : 3
-                for (ad, p0) in noktalar(g, i) {
+            // Beş hücrenin noktaları, sonra dört köşenin DIŞI (DENETIM-TUR6 A-3): kapsülün yarım dairesinin dışında,
+            // eski dikdörtgen şeklin içinde; beklenen: sekme DEĞİŞMEZ (başlangıç Signal kalır).
+            var denemeler: [(hedef: String, ad: String, p0: CGPoint)] = []
+            for i in 0..<5 { for (ad, p0) in noktalar(g, i) { denemeler.append((Self.adlar[i], ad, p0)) } }
+            let k = g.kapsul
+            for (ad, p0) in [("köşe-dışı sol-üst", CGPoint(x: k.minX + 4, y: k.minY + 4)),
+                             ("köşe-dışı sol-alt", CGPoint(x: k.minX + 4, y: k.maxY - 4)),
+                             ("köşe-dışı sağ-üst", CGPoint(x: k.maxX - 4, y: k.minY + 4)),
+                             ("köşe-dışı sağ-alt", CGPoint(x: k.maxX - 4, y: k.maxY - 4))] {
+                denemeler.append(("Signal", ad, p0))
+            }
+            do {
+                for (hedef, ad, p0) in denemeler {
+                let baslangic = hedef == "Signal" && !ad.hasPrefix("köşe") ? 1 : 3
                     let satir = "\(kucuk ? "küçük" : "tam") · \(hedef) · \(ad)"
                     if Date().timeIntervalSince(bas) > butce { satirlar.append("\(satir) → ölçülemedi (bütçe)"); continue }
                     // Başlangıç durumunu kur: başlangıç sekmesi + hâl.

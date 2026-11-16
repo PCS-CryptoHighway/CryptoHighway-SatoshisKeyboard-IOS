@@ -256,11 +256,15 @@ struct SKAltNavigator: View {
 
     /// X336 · hücrenin dokunma şekli: ilk dünya (Fun) solda, son dünya (Pro)
     /// sağda kapsülün iç payı kadar dışa uzanır; aradaki hücreler kendi dilimi
-    /// (HStack aralığı 0 — hücreler arasında ölü bant yok).
+    /// (HStack aralığı 0 — hücreler arasında ölü bant yok). Uçlar kapsülün
+    /// yarım daireleriyle kesilir (`yari` = kapsülün yarı boyu): dokunma alanı
+    /// kapsülün İÇİNDE kalır, köşelerin dışındaki içerik kendi dokunuşunu alır
+    /// (DENETIM-TUR6 A-3).
     @MainActor static func hucreSekli(_ d: SKDunya) -> SKKapsulHucreSekli {
         let pay = normalizeWidth(Self.icPay)
         return SKKapsulHucreSekli(sol: d == SKDunya.allCases.first ? pay : 0,
-                                  sag: d == SKDunya.allCases.last ? pay : 0)
+                                  sag: d == SKDunya.allCases.last ? pay : 0,
+                                  yari: normalize(Self.yukseklik) / 2)
     }
 
     /// SK camı her sürümde (KARAR 161 h · X289): Liquid Glass dalı yok.
@@ -272,13 +276,21 @@ struct SKAltNavigator: View {
     }
 }
 
-/// X336 · kapsül hücresinin dokunma şekli: hücrenin dikdörtgeni, uçta kapsülün
-/// iç payı kadar dışa genişler. Yalnız dokunuş; hiçbir şey çizmez.
+/// X336 · kapsül hücresinin dokunma şekli: kapsülün hücreye düşen dilimi.
+/// Dikey olarak kapsülün bandı (hücrenin ortası ± `yari`), uçta kapsülün iç
+/// payı kadar dışa genişler ve o uçta kapsülün yarım dairesiyle kesilir
+/// (çizilen `Capsule()` ile aynı yarıçap). Yalnız dokunuş; hiçbir şey çizmez.
 struct SKKapsulHucreSekli: Shape {
     var sol: CGFloat = 0
     var sag: CGFloat = 0
+    var yari: CGFloat = 0
 
     func path(in r: CGRect) -> Path {
-        Path(CGRect(x: r.minX - sol, y: r.minY, width: r.width + sol + sag, height: r.height))
+        let bant = CGRect(x: r.minX - sol, y: r.midY - yari, width: r.width + sol + sag, height: 2 * yari)
+        let solR: CGFloat = sol > 0 ? yari : 0
+        let sagR: CGFloat = sag > 0 ? yari : 0
+        return UnevenRoundedRectangle(topLeadingRadius: solR, bottomLeadingRadius: solR,
+                                      bottomTrailingRadius: sagR, topTrailingRadius: sagR,
+                                      style: .circular).path(in: bant)
     }
 }
