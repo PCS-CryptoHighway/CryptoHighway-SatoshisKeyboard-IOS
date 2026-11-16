@@ -1,0 +1,23 @@
+M0 temiz kopya exit=0  ✅ x344_chrome_kademe: P Pro üst çubuğu + ray 0. kademede (SK `SKCamCubuk` · Classic `HeaderView`: kademe blokl
+✅ M1 çubuk + ray 1. kademeye geri döner (aday 79c36e7e'nin hâli) → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:371 `HeaderView(` kademeli blokta (`if kademe >= 1`) — üst
+✅ M2 yalnız SK çubuğu kademe bloğuna sarılır → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:359 `SKCamCubuk(` kademeli blokta (`if kademe >= 1`) — üst
+✅ M3 Classic üst şeridi kademe bloğuna sarılır → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:371 `HeaderView(` kademeli blokta (`if kademe >= 1`) — üst
+✅ M4 çubuk ortam bayrağına bağlanır (3. kademe) → exit=1 (P)    P  CryptoView:359 `SKCamCubuk` kademe / hazır bayrağına bağlı blokta (`if zeminHazir`) — chrome 0
+✅ M5 çubuk defter bayrağına bağlanır (son kademe) → exit=1 (P)    P  CryptoView:359 `SKCamCubuk` kademe / hazır bayrağına bağlı blokta (`if altHazir`) — chrome 0. 
+✅ M6 çubuk grafik bayrağına bağlanır → exit=1 (P)    P  CryptoView:359 `SKCamCubuk` kademe / hazır bayrağına bağlı blokta (`if proGrafikHazir`) — chro
+✅ M7 çubuk kademe eşiği başka yazımla (`kademe > 0`) → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:359 `SKCamCubuk(` kademeli blokta (`if kademe > 0`) — üst 
+✅ M8 çubuk koşulun içine çekilir (`if skCubukIcerikte, kademe >= 1`) → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:358 `SKCamCubuk(` kademeli blokta (`if skCubukIcerikte, ka
+✅ M9 çubuk Pro kökünden silinir → exit=1 (P)    P  CryptoView `SKCamCubuk(dunya: .pro, etkinCip: "PRO")` 0 kez (1 olmalı)
+✅ M10 çubuk içeriğin ALTINA iner (ilk kademe bloğundan sonra) → exit=1 (P)    P  CryptoView:405 `SKCamCubuk` ilk `if kademe >= 1 {` bloğundan sonra (chrome içeriğin başıdır)
+✅ M11 çubuk tepe işaretinin önüne geçer → exit=1 (P)    P  CryptoView:350 `SKCamCubuk` tepe işaretinden önce (işaret ilk çocuk kalır)
+✅ M12 çubuk dalı koşulsuz çizilir (kabuk inset'iyle çift çubuk) → exit=1 (P)    P  CryptoView:358 `SKCamCubuk` `if skCubukIcerikte {` dalında değil
+✅ M13 başlık + coin kartı 0. kademeye çekilir (X256'nın kazanımı gider) → exit=1 (P)    P  CryptoView ilk `if kademe >= 1 {` bloğu başlık (`sk.pro.baslik`) + `ProCoinCard(` taşımıyor (i
+✅ M14 ikinci bir Pro çubuğu kademe bloğunda doğar → exit=1 (P)    R  View/Main/Terminal/CryptoView.swift:380 `SKCamCubuk(` kademeli blokta (`if kademe >= 1`) — üst
+✅ M15 rol: Ayarlar'ın üst şeridi kademe bloğuna girer → exit=1 (R)    R  View/Main/Settings/Settings.swift:121 `HeaderView(` kademeli blokta (`if kademe >= 1`) — üst ç
+✅ M16 rol: Ayarlar'ın kıvrım altı bloğunda SK çubuğu doğar → exit=1 (R)    R  View/Main/Settings/Settings.swift:192 `SKCamCubuk(` kademeli blokta (`if kademe >= 2`) — üst ç
+✅ M17 rol: sıralama sayfasının çubuğu kademeye bağlanır → exit=1 (R)    R  View/Main/LeaderBoard/LeaderBoard.swift:88 `SKCamCubuk(` kademeli blokta (`if kademe >= 1`) — 
+✅ M18 rol: yapışkan içerik kabı (çubuk + ray + kart) kademeye bağlanır → exit=1 (R)    R  View/Main/Game/LFALaserView.swift:43 `LFAYapiskanIcerik(` kademeli blokta (`if kademe >= 1`) —
+✅ M19 rol: ray satırı tek başına kademeli blokta → exit=1 (R)    R  View/Main/Settings/Settings.swift:123 `SKRaySatiri(` kademeli blokta (`if kademe >= 1`) — üst 
+✅ KONTROL yorum satırı (kademe bloğunun içinde çubuğu ANAN yorum) → exit=0 (kontrol) ✅ x344_chrome_kademe: P Pro üst çubuğu + ray 0. kademede (SK `SKCamCubuk` · Classic `HeaderView`: ka
+✅ KONTROL dize içinde ayraç + çubuk adı → exit=0 (kontrol) ✅ x344_chrome_kademe: P Pro üst çubuğu + ray 0. kademede (SK `SKCamCubuk` · Classic `HeaderView`: ka
+TOPLAM 21/21

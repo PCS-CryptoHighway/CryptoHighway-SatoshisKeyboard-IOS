@@ -65,8 +65,11 @@ struct CryptoView: View {
     /// X256 (TF 2017 öncesi) — Pro'nun süreçteki İLK açılışı tek turda kuruluyordu: 3/3 koşuda 371–386 ms
     /// Microhang (`TF-2017-kanit/akicilik-0ffbf1a5/OLCUM.md`). Ağaç KADEMELİ kurulur (263 Ö1 `proGrafikHazir`
     /// emsali, aynı bayrak deseni) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
-    ///   0 kabuk (düz taban) · 1 çubuk + başlık + coin kartı + fiyat kartı · 2 aksiyonlar + şeritler ·
-    ///   3 yaşayan ortam (`zeminHazir`) · 4 defter sekmesi + beyan (`altHazir`).
+    ///   0 kabuk (düz taban) + üst çubuk + ray (SK `SKCamCubuk` · Classic `HeaderView`) · 1 başlık + coin kartı +
+    ///   fiyat kartı · 2 aksiyonlar + şeritler · 3 yaşayan ortam (`zeminHazir`) · 4 defter sekmesi + beyan (`altHazir`).
+    /// X344 — chrome (üst çubuk + ray) kademelenmez: çubuk 1. kademedeyken Pro'nun süreçteki ilk açılışında çubuk +
+    /// ray 3–6 kare (108–165 ms) YOK çiziliyordu (`TF-2017-kanit/x344-kare/OLCUM.md`; X333 `LFAGame` · `StreakHubView`
+    /// emsali). Kademelenen yalnız İÇERİK.
     /// ÖLÇÜLDÜ (`X256-kare/deney3…7`): `DispatchQueue.main.async` atlamalı üç tur ARDIŞIK koşuyordu — kesintisiz
     /// meşgul aralık 375–445 ms (Instruments'ın saydığı takılma). İçerik ilk turdayken o tur 255–335 ms;
     /// yalnız kabukken 103–127 ms. Ürün ölçümü (`X256-kare/sonra3`): en uzun kesintisiz aralık 151–165 ms,
@@ -345,7 +348,10 @@ struct CryptoView: View {
                     //   `"top"` işareti de bu yüzden 1 pt.
                     Color.clear.frame(height: 1).id(Self.sayfaTepesi)
 
-                    if kademe >= 1 {   // X256 kademe 1 — çubuk + başlık + coin kartı
+                    // X344 — CHROME 0. KADEMEDE (X256'nın kademe bloklarının DIŞINDA): SK'de üst çubuk + ray bu
+                    // kökte içeriğin başıdır (kabuk inset koymaz), Classic'te üst şerit `HeaderView`. İkisi de
+                    // 1. kademedeyken Pro'nun süreçteki ilk açılışında çubuk + ray 3–6 kare (108–165 ms) YOK
+                    // çiziliyordu (kare kare kayıt: `TF-2017-kanit/x344-kare/OLCUM.md`). Kademelenen yalnız içerik.
                     // Çubuk + ray içeriğin başı (#9): `SKKabuk` bu kökte inset
                     // koymaz; şerit çubukla birlikte kayar, saatin altına yapışır.
                     if skCubukIcerikte {
@@ -368,7 +374,10 @@ struct CryptoView: View {
                             // kalır (sekme basışı oraya kayar); başlık bu payı geri alır. Şerit kaydırmayla
                             // kaymaya devam eder (Reader 2026-09-15 «top navigatör kayınca kaysın»).
                             .padding(.top, -Self.tepeIsaretiPayi)
-                    } else {
+                    }
+
+                    if kademe >= 1 {   // X256 kademe 1 — başlık + coin kartı
+                    if skKabukIcinde {
                         // SK ekran başı (plan §0.3 KARAR "MARKET OPS · BLOCKCHAIN";
                         // #17 20 px ekran başı kademesi). Classic başlığı
                         // `HeaderView`in zincirinde kalır.

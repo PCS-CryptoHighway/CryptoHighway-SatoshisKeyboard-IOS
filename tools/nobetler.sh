@@ -725,7 +725,9 @@ fi
 # 2026-11-16 · iOS sk-x340-sayi-sayac (Ajan B2 · X341 a ikinci onarım): 635 + x341_sayac_kadans_guard (YENİ YASA: metnin çözünürlüğü ≥ kadans adımı, tablo düzleştirilemez — saniye hanesi yalnız takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk), öncesinde `TimeWindow.sayac` → `.ledger`; S swiftc 270.003 örnek + takvim 11·60·60 / 1·10·10 / 1·1·1 + hiza · T metin yolu · K kalan borç 7 (SK/Kabuk ×2 · bayt çivili P06 ×5) · P donmuş `.periodic` 0; mutasyon 18/18) = 636.
 # 2026-11-16 · iOS sk-x340-sayi-sayac (Ajan B3 · X340 kalanı): nöbet eklenmedi — x340_sayi_ayrac_guard LFAPlayView ×3 izni kapandı (sk-x333 indi, origin/sk e07dcd97; koç satırlarının rakamı `formattedQuantity(_, dil: AppLocale.paraDili)`, EN bayt aynı), Ç 8 → 11 çivi, izin 0; mutasyon 9/9) = 636.
 # 2026-11-16 · orkestra c0875356 birleştirme: 640 + X340 x340_sayi_ayrac_guard + X341 x341_sayac_kadans_guard + onay290_soz_guard = 643.
-NOBET_TABANI=643
+# 2026-11-16 · iOS sk-x344-pro-cubuk (X344 · TF 2017 öncesi · Ajan P4): 633 + x344_chrome_kademe_guard (Pro sekmesinin süreçteki ilk açılışında SK üst çubuğu + ray ilk karede — ölçüm kare kare ekran kaydı, aday 79c36e7e: 5 · 3 · 6 kare (167–175 ms) çubuk + ray YOK; kök: X256'nın kademeli kuruluşu `SKCamCubuk`u (Classic'te `HeaderView`i) 1. kademeye koymuştu; chrome kademe bloklarının dışında, tepe işaretinden sonra, içerikten önce — başlık + coin kartı 1. kademede kalır · R rol: uygulamada hiçbir chrome çağrısı (`SKCamCubuk` · `SKUstBar` · `SKRaySatiri` · `HeaderView` · `LFAYapiskanIcerik`) `kademe`ye bağlı blokta değil; `x256_pro_perf_guard` T yasası buna göre güncellendi (18/18); mutasyon 21/21) = 634.
+# 2026-11-16 · orkestra c0875356 birleştirme: 643 + X344 x344_chrome_kademe_guard = 644.
+NOBET_TABANI=644
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

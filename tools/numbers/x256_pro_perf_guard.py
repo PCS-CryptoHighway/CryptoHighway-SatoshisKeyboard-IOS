@@ -19,8 +19,8 @@ tik ≤ 4 Hz, sönme 0,45 sn → hiç bitmiyordu.
      (`X256-kare/deney3…7`, probe): `DispatchQueue.main.async` atlamalı turlar ardışık koşuyordu → kesintisiz meşgul aralık
      375–445 ms; içerik ilk turdayken o tur 255–335 ms, yalnız kabukken 103–122 ms. Yasa: `@State private var kademe = 0`;
      `kademeIlerlet()` atlamayı `SKBosta.calistir {` ile yapar (`async` değil) ve `zeminHazir` (3) / `altHazir` (son) bayraklarını
-     YALNIZ orada, birer kez açar; `if kademe >= 1 {` iki blok (çubuk + coin kartı · fiyat kartı), `if kademe >= 2 {` aksiyonlar +
-     şeritler; `FocusChamberEnvironment(phase:` yalnız `if zeminHazir` dalında, yer tutucu `Color.rdlDerinlik`; defter `Section`
+     YALNIZ orada, birer kez açar; `if kademe >= 1 {` iki blok (başlık + coin kartı · fiyat kartı), `if kademe >= 2 {` aksiyonlar +
+     şeritler (X344: üst çubuk + ray kademe bloklarının DIŞINDA, 0. kademede — `x344_chrome_kademe_guard`); `FocusChamberEnvironment(phase:` yalnız `if zeminHazir` dalında, yer tutucu `Color.rdlDerinlik`; defter `Section`
      ve beyan `if altHazir` içinde; kuruluş `kademeBasladi` ile bir kez başlar. `SKBosta`: run loop `beforeWaiting`/`afterWaiting`
      gözcüsü, uyku ≥ `enAzUyku`, en geç `enGec`. `proGrafikHazir` (263 Ö1) aynen.
   L  TEMBEL YIĞIN — fiyat kartı, aksiyonlar ve şeritler `LazyVStack`in DIŞINDA. Ölçüm (`X256-kare/deney6`, katman sayacı): kart
@@ -171,8 +171,9 @@ def tur(yasa: dict[str, list[str]], pro: str, bosta: str) -> None:
     k1 = bloklar(t, "if kademe >= 1 {")
     k2 = bloklar(t, "if kademe >= 2 {")
     SAYAC["kademe"] = len(k1) + len(k2)
-    if len(k1) != 2 or "SKCamCubuk(" not in k1[0] or "ProCoinCard(" not in k1[0] or "CoinValue(" not in k1[1]:
-        yasa["T"].append("CryptoView `if kademe >= 1 {` iki blok değil ya da içerik yerinde değil (1: SKCamCubuk + ProCoinCard · 2: CoinValue)")
+    # X344 — üst çubuk + ray (`SKCamCubuk` · Classic `HeaderView`) kademelenmez; yeri `x344_chrome_kademe_guard`da ölçülür.
+    if len(k1) != 2 or "ProCoinCard(" not in k1[0] or "SKCamCubuk(" in k1[0] or "CoinValue(" not in k1[1]:
+        yasa["T"].append("CryptoView `if kademe >= 1 {` iki blok değil ya da içerik yerinde değil (1: ProCoinCard, SKCamCubuk YOK · 2: CoinValue)")
     if len(k2) != 1 or "aksiyonPaneli" not in k2[0] or "MarketProvenanceLine()" not in k2[0] or "KeyNetworkSerit(" not in k2[0]:
         yasa["T"].append("CryptoView `if kademe >= 2 {` bloğu aksiyonlar + şeritleri taşımıyor")
     satirlar = t.splitlines()
