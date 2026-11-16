@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X347b ikinci tur — kademe adı kasası · sabit rakam · bilinmeyen bitişte takvim yok (Ajan C2) · dal `sk-x347b-sayac-bicim` (829fab77 üstüne) · worktree `IOS-x292` · **push yok, iniş orkestranın**
+
+| Madde | Kök | Yapılan | Commit | Ölçüm |
+|---|---|---|---|---|
+| 1 · «ANCİENT» | Deneme çipinin kademe adı (İngilizce kalan ad, KARAR 57) rozet rolünün TR kasasından geçiyordu (`RDLYazi` kasa yereli = uygulama dili) | `SKUstBar`: `Text(verbatim: kademeAdi(...).buyukHarf(.kod))` (emsal `SKOrsTarif.swift:193`); Türkçe sözler («DENEME BİTİYOR») Türkçe kasada kalır | 81659c35 | Tarama: kademe / klavye adı basan her `Text` (nöbet K, ≥ 8 satır): büyük harf rolünde `.buyukHarf` taşımayan tek yer çipti; öteki yerler `.satirMetni` · `.kartBasligi` · `.ekranDegeri` (kasa yok) ya da zaten `.buyukHarf(.kod)` (`SKDenemeToreni:460` · `SKOrsTarif:193` · `SKOrsVurusu:97` · `SKOrsKlavyeSecici:184`) |
+| 2 · orantılı rakam | Inter temasında sayaç rakamları orantılı: çip yuvası saniyeden saniyeye oynuyordu | `.monospacedDigit()` (uygulamanın var olan kalıbı, ör. `SKTurMasasi.swift:74`): çip (yuva + içerik), Founder teklif satırı, P05 kilitli tuş sayacı, HighwayPass sezon satırı | 81659c35 | `son-tur/cip-olcum-tnum.txt`: son 300 sn'de yuva oynaması TR Inter 2,50 → **0** pt, EN Inter 7,50 → **0** pt, mono 0 → 0; ölçek her yerde 1,0. Tarama: 42 sayaç satırının 4'ü sabit genişliksizdi (nöbet M) |
+| 3 · bilinmeyen bitiş | `CountdownSchedule(deadline: nil)` = 1 Hz: `sonKararMs` yokken P16 / P03, saati gelmemiş Arcade / Events / Royale ve her `.countdown(secondsLeft: nil)` tek «—» için saniyede bir çiziliyordu | Çekirdek: bitiş bilinmiyorsa takvim tek kare çizer, durur (bitiş öğrenilince gövde yeniden koşar). Bilerek saniyelik bitişsiz takvim yalnız `saniyelik: true` ile: Arena «waited» · P01 · P03 bekleme · P07 (sunucu ekseni) · P11 · P12 × 2 | 0685c687 | x341 S2e `[]` · S2i `[1, 1, 1]` · S2j `[1, 60]`; nöbet B (7 yer, gerekçeli tablo) |
+| 4 · nöbet | x347 M · K · B yasaları; x341 S2e/i/j; P07 / P01 çapaları | | 2f0ad943 | mutasyon x347 **76/76** · x341 **27/27** · sk_p07_tanima **65/65** · sk_p01_sunum_547 **38/38** |
+
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dd-x292) · filo **649 nöbet, kırmızı yok** · **NOBET_TABANI 649** (değişmedi).
+- **Cihaz:** kilit 01:46:22–01:46:42; Pro yeni açılışta BTC (ETH seçimi oturumluktu, kalıcı değil; `son-tur/pro-coin-btc-014641.png`); aday `f6a50c348444` kurulu, uygulama kapalı, kilit bırakıldı.
+- **Kalan:** `sk_train_rol_535a` A9 · A15 · H2 tabanda kırmızı (`SKDersOynatici.swift`, sayaç dışı) · çip / Itki kartı yeni hâlin cihaz karesi ölçülemedi (hesapta deneme ve canlı çağrı yok).
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X347b — geri sayım biçimi (Onay 291 B + B1) · deneme çipi yuvası · delta 7 yaprakları (Ajan C2, X347 son tur) · dal `sk-x347b-sayac-bicim`, taban origin/sk **738a9258** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
 
 Dayanak: `DENETIM-TR-ONAY-291.md` («Kesin baytlar» + «Uygulama», birebir) · `DENETIM-TUR9-X347-2026-11-16.md` › Delta 2 · 4 · 6 · 7. Kanıt `TF-2017-kanit/x347-kare/son-tur/`.
