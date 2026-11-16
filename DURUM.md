@@ -3,10 +3,10 @@
 | Kalem | Hüküm | Kök | Kanıt |
 |---|---|---|---|
 | Y2 · Piyasa beyan şeridi saat etiketlerini örtüyor | ONARILDI (kod) · kare bekliyor | `Market.swift` şerit `safeAreaInset` + opak zemin (X310 G25, doğru); grafik sabit 250 pt (`MarketChartSection`) kaydırma penceresinden uzun → dibi açılışta şeridin altında | `4a0fd0ec` · `x321_piyasa_serit_guard` + mutasyon 12/12 |
-| Y7 · ilk REINFORCE «Short» açıyor | ONARILDI (kod) · XCUITest sayımı bekliyor | `CryptoView.swift` `tradeIsShort` (ilk değer `true`) gövdede okunmuyordu, yalnız sayfa kapanışında → gövde izlemiyor, sayfa önceki kapanışla (Short) sunuluyor | `55b326a1` · `x321_emir_yonu_guard` + mutasyon 9/9 |
+| Y7 · ilk REINFORCE «Short» açıyor | ONARILDI | `CryptoView.swift:819` `tradeIsShort` (ilk değer `true`) gövdede okunmuyordu, yalnız sayfa kapanışında → gövde izlemiyor, sayfa çoğu kez canlı fiyat tikinin tazelediği, bazen bayat (Short) kapanışla sunuluyor (zamanlamaya bağlı) | `55b326a1` · `x321_emir_yonu_guard` + mutasyon 9/9 · XCUITest taze açılış: ÖNCE (taban build) ilk REINFORCE 1/7 SHORT (`x321-kare/p-tani/once-tr-y7-4-ilk-reinforce.png`), SONRA 10/10 LONG + ikinci basış ATTACK 10/10 SHORT (`x321-kare/p/sonra-tr-y7-1-*.png`) |
 | Y1 · 1GÜN → Tümü grafik 1 günde kalıyor | ONARILDI (kod) · ölçüm bekliyor | `MarketViewModel.start` istek kimliği / iptal yok, koruma yalnız sembol; sunucu günlüğü 00:44:19 ALL 1 ms, 1D 267 ms aynı saniye → geç gelen 1D yanıtı Tümü'yü eziyor | `612de357` · `x321_grafik_istek_guard` + mutasyon 10/10 |
 
-NOBET_TABANI 620 → 623 (+3). Sıradaki: build, filo, XCUITest (Y7 önce/sonra sayımı, Y1 ≥ 20 geçiş, Y2 kare TR + EN).
+NOBET_TABANI 620 → 623 (+3) · Debug TEST BUILD SUCCEEDED · filo 623/0 (`0b424bf7` sonrası). Sıradaki: Y1 ≥ 20 geçiş + Y2 kare TR.
 
 ## 2026-11-16 · iOS Onay 288 · 287 · 289 + X294 iOS — söz dilimi (Ajan D) · dal `sk-onay-287-288-soz`, taban origin/sk **686d1c18** · worktree `IOS-x286` · Server eşi `Server-x260` `sk-onay-287-288-icerik` · **push yok, iniş orkestranın**
 
