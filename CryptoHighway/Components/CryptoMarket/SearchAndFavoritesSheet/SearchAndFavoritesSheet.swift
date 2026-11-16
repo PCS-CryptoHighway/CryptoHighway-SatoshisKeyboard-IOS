@@ -137,6 +137,8 @@ struct SearchAndFavoritesSheet: View {
         .onAppear {
             symbolSearchVM.loadIfNeeded()
             favoritesVM.refreshFavorites(forceRefresh: true)
+            // X338: satırların 24 sa yüzdesi depodan; yoklama (Pro / açık pozisyon) kapalıyken depo onu hiç okumuyordu.
+            PriceTickService.shared.yuzdeleriOku()
             // SİLİNDİ: pricesVM.startTracking
         }
         .onChange(of: searchText) { _, q in
@@ -176,7 +178,8 @@ struct FavoritesRowContainer: View {
     
     var body: some View {
         let data = store.tickers[backendSymbol]
-        let pnlString = data != nil ? formattedPnl(data!.changePercent, dil: AppLocale.paraDili) : nil
+        // X338: yüzde bilinmiyorsa (depoda yok ya da henüz okunmadı) «—» — eskiden bilinmeyen 0 «%0,00» basılıyordu.
+        let pnlString = data?.changePercent.map { formattedPnl($0, dil: AppLocale.paraDili) } ?? "—"
         
         FavoritesRow(
             isFavorite: isFavorite,

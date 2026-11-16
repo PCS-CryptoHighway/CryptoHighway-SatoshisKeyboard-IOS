@@ -161,6 +161,13 @@ final class PriceTickService {
             }
     }
 
+    /// X338 (2026-11-16): yoklama kapalıyken de (Pro görünmüyor, açık pozisyon yok) 24 sa yüzdesini gösteren yüzey
+    /// (Piyasa arama sayfası) açılışta bir kez okutur. Yoklama yalnız Pro / açık pozisyonda koşar; Fun › Piyasa'da depo
+    /// yüzdesi hiç okunmuyordu → arama satırı «%0,00» (başlık kendi `/market/tickers` okumasıyla «+%2,29»).
+    func yuzdeleriOku() {
+        yuzdeTazele()
+    }
+
     /// 24 sa yüzdesi — CoinGecko `/market/tickers` (sunucuda 30 sn önbellek). Yalnız `changePercent` yazar.
     /// K163 (c): aynı okumada Binance 24 sa açılışı (`open24h` + `open24hAt`) da depoya gider — her okumada tazelenir.
     private func yuzdeTazele() {

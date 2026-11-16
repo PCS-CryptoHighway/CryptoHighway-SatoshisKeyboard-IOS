@@ -73,7 +73,8 @@ struct FavoritesRow<PriceContent: View>: View {
                     Text(pnl)
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(
-                            pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen
+                            // X338: bilinmeyen yüzde «—» soluk (CryptoTickerRow'un bilinmeyen fiyat kalıbı), yeşil değil.
+                            pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)
                         )
                         .contentTransition(.numericText())
                 }

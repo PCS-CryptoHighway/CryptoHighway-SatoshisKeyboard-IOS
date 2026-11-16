@@ -13,7 +13,9 @@ import SwiftUI
 
 struct TickerData: Equatable {
     var price: Double
-    var changePercent: Double
+    /// X338 (2026-11-16): 24 sa yüzdesi BİLİNMİYORSA `nil` — eskiden `?? 0` ile 0 yazılıyordu ve arama satırı «%0,00»
+    /// basıyordu (aynı anda Piyasa başlığı ETH «+%2,29»). Bilinmeyen sayı 0 diye yazılmaz; gösteren «—» basar.
+    var changePercent: Double?
     var direction: PriceDirection = .neutral
 }
 
@@ -120,7 +122,7 @@ final class PriceStore: ObservableObject {
                         .replacingOccurrences(of: "USD", with: "")
                     guard !base.isEmpty, price > 0 else { continue }
                     for sym in [base, base + "USDT"] {
-                        self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent ?? 0))
+                        self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent))
                     }
                     self.canliAn[base] = simdi
                     self.canliAn[base + "USDT"] = simdi
@@ -139,7 +141,7 @@ final class PriceStore: ObservableObject {
     /// aynı yön mantığını paylaşsın (drift yasağı).
     private func putInto(
         _ dict: inout [String: TickerData],
-        symbol: String, price: Double, pct: Double
+        symbol: String, price: Double, pct: Double?
     ) {
         let old = dict[symbol]
         var newDirection: PriceDirection = .neutral
@@ -185,7 +187,7 @@ final class PriceStore: ObservableObject {
             for sym in [base, base + "USDT"] {
                 esikMs[sym] = o.tazeMs
                 guard YedekFiyat.yazar(o, sonCanliAn: canliAn[sym], sonFiyatAn: fiyatAn[sym], simdi: simdi) else { continue }
-                putInto(&next, symbol: sym, price: o.price, pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent ?? 0))
+                putInto(&next, symbol: sym, price: o.price, pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent))
                 fiyatAn[sym] = o.asOf / 1000
                 yazildi = true
             }
@@ -196,8 +198,13 @@ final class PriceStore: ObservableObject {
     }
 
     /// K163 (c): 24 sa yüzdesi — Binance açılışı varsa canlı fiyattan (`SK24SaatDegisim.yuzde`), yoksa gelen yüzde aynen.
-    private func yuzde24(_ sym: String, fiyat: Double, eski: Double) -> Double {
-        SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: eski)
+    /// X338: yüzde hiç bilinmiyorsa (`eski == nil`) yalnız Binance açılışından türer; açılış da yoksa `nil` kalır (0 değil).
+    private func yuzde24(_ sym: String, fiyat: Double, eski: Double?) -> Double? {
+        guard let eski else {
+            let turetilen = SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: .nan)
+            return turetilen.isFinite ? turetilen : nil
+        }
+        return SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: eski)
     }
 
     /// X227: 24 sa yüzdesi (`/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
@@ -234,7 +241,7 @@ final class PriceStore: ObservableObject {
     }
 
     /// Dış API — TEK atama + TEK yayın (backward-compat).
-    func updatePrice(symbol: String, price: Double, pct: Double) {
+    func updatePrice(symbol: String, price: Double, pct: Double?) {
         var next = tickers
         putInto(&next, symbol: symbol, price: price, pct: pct)
         tickers = next
@@ -244,7 +251,7 @@ final class PriceStore: ObservableObject {
     func manualUpdate(symbol: String, price: Double) {
         // X157: yanıt fiyatı (24 sa ticker) WS tazeyken yazılmaz.
         guard yanitYazar(symbol) else { return }
-        let currentPct = tickers[symbol]?.changePercent ?? 0
+        let currentPct = tickers[symbol]?.changePercent   // X338: bilinmiyorsa nil kalır
         updatePrice(symbol: symbol, price: price, pct: currentPct)
     }
 

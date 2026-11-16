@@ -223,9 +223,9 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
         if "SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: eski)" not in govde(depo, "private func yuzde24("):
             yasa["L"].append("`yuzde24` açılıştan türetmiyor")
         b = govde(depo, "private func listenToBackendPrices()")
-        if "pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent ?? 0)" not in b:
+        if "pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent)" not in b:
             yasa["L"].append("listenToBackendPrices canlı fiyatla yüzdeyi açılıştan türetmiyor (liste eski yüzdede kalır)")
-        if "pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent ?? 0)" not in govde(depo, "func applyYedek("):
+        if "pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent)" not in govde(depo, "func applyYedek("):
             yasa["L"].append("applyYedek yedek fiyatla yüzdeyi açılıştan türetmiyor")
     p = govde(mvm, "private func listenToPriceStore()")
     if not re.search(r"if let acilis = PriceStore\.shared\.gun24Acilis\[self\.symbol\], acilis != self\.gun24Referans \{\s*"
