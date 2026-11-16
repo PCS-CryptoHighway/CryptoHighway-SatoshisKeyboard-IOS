@@ -13,19 +13,26 @@ Microhang; ana thread o aralığın %92–100'ünde koşuyor. Aralığın içind
 Onarım X256 (`CryptoView`) · X277 (`Settings`) emsali: içerik kademeli kurulur, kademeler arasında ana thread GERÇEKTEN
 boşa düşer; mumlar grafik bölümü kurulmadan devredilir (bölüm bekleme hâlinde doğar, grafik bir kez kurulur).
 
-  K  KADEME — `Market`: `@State private var kademe = 0` · `private static let sonKademe = 2` · `kademeIlerlet()` atlamayı
+  K  KADEME — `Market`: `@State private var kademe = 0` · `private static let sonKademe = 3` · `kademeIlerlet()` atlamayı
      `SKBosta.calistir {` ile yapar (`DispatchQueue.main.async` değil), `guard kademe < Self.sonKademe` ile durur; sayaç
      YALNIZ orada artar; kuruluş `handleOnAppear` içinde `kademeBasladi` ile bir kez başlar. `body` içinde tam bir
-     `if kademe >= 1 {` bloğu (kaydırma `ScrollViewReader` → `mainScrollView` · beyan `TradingDisclaimerFooter()` ·
-     `MarketBottomControls(`), `else` dalı yalnız yer tutucu (`Color.clear.frame(maxHeight: .infinity)`: başlık + skor
-     tepede kalır); tam iki `if kademe >= 2 {` bloğu: `body`de vuruş katmanı (`MarketAttackOverlay(`), `mainScrollView`
-     içinde defter (`listContent`). Kademe 0 (blokların dışı): `DoctrineAtmosphere(` · `Header(` · `ScoreHeading()`;
-     kaydırma / emir kontrolleri / vuruş katmanı taşımaz. `mainScrollView(` yalnız kademe 1 bloğundan çağrılır.
-  D  DEVİR — `kademeIlerlet` 1. kademeyi açmadan HEMEN ÖNCE, aynı işlemde mumları devreder
-     (`if kademe == 0, hasAppeared { marketVM.grafigiDevret() }` → `kademe += 1`). `MarketViewModel.grafigiDevret()`:
+     `if kademe >= 1 {` bloğu (yalnız `ScoreHeading()`), tam bir `if kademe >= 2 {` bloğu (kaydırma `ScrollViewReader` →
+     `mainScrollView` · beyan `TradingDisclaimerFooter()` · `MarketBottomControls(`), onun `else` dalı yalnız yer tutucu
+     (`Color.clear.frame(maxHeight: .infinity)`: başlık + skor tepede kalır); tam iki `if kademe >= 3 {` bloğu: `body`de
+     vuruş katmanı (`MarketAttackOverlay(`), `mainScrollView` içinde defter (`listContent`). Kademe 0 (blokların dışı):
+     `DoctrineAtmosphere(` · `Header(`; skor / kaydırma / emir kontrolleri / vuruş katmanı taşımaz. `mainScrollView(`
+     yalnız kademe 2 bloğundan çağrılır. `body` ve `mainScrollView` içinde başka biçimde kademe koşulu yok.
+  D  DEVİR — `kademeIlerlet` grafik bölümünün kademesini açmadan HEMEN ÖNCE, aynı işlemde mumları devreder
+     (`if kademe == 1, hasAppeared { marketVM.grafigiDevret() }` → `kademe += 1`: grafik bölümü 2. kademede). `MarketViewModel.grafigiDevret()`:
      önceki isteğin yanıtını düşürür (`grafikIstekNo += 1`), yükleniyor + hatasız + mumsuz hâle geçer; istek ATMAZ
      (`getChart` / `start(` / `loadTickerStats` yok — isteği bölümün `.task`ı atar), sembol / aralık yazmaz.
      `MarketChartSection` isteği hâlâ kendi `.task`ında atar (`startFetching()`).
+  V  İLK VERİ — ekran görününce atılan istekler (`positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")`
+     boşsa · `favoritesVM.refreshFavorites()`) tek yerde: `ilkVeriyiIste()`. İlk açılışta SON kademeyle atılır
+     (`kademeIlerlet`: `if kademe == Self.sonKademe, hasAppeared { ilkVeriyiIste() }`), sonraki görünüşlerde hemen
+     (`handleOnAppear`: `hasAppeared = true` ardından `if kademe >= Self.sonKademe { ilkVeriyiIste() }`). Ölçüm
+     (`sonra/` c2 · c3): istekler itme turundayken yayınları kabuğu ve alttaki ekranları yeniden hesaplatıyor, itme turu
+     207–234 ms sürüyordu. İstek DÜŞMEZ: 0,5 sn sonraki kapalı pozisyon + emir istekleri `handleOnAppear`da aynen.
   H  HAZIR SİNYALİ — `handleOnAppear` ilk satırda `router.dismissNavLoading()` çağırır (`hasAppeared` kapısından önce):
      öteki itilen ekranların `.pageTitle` ile verdiği sinyal (`PageTitleModifier`). Yoksa 120 ms'lik perde süresi kuruluş
      turu bitince dolmuş olur; yükleme perdesi (`ReaderLoadingView` + `MatrixRainView`) aynı kesintisiz aralıkta kurulur
@@ -64,8 +71,8 @@ BEKLENEN = {   # E · bütün dosyada (yorumsuz) geçiş sayısı
     "TradesList(mode:": 1, "UnderlineSegmentedPicker(": 1, "TimeMachineAnimation {": 1,
     "closeButton(direction: .short": 1, "closeButton(direction: .long": 1, "closeButton(direction: nil": 1, ".sheet(": 7,
 }
-K1_ICERIK = ("ScrollViewReader { proxy in", "mainScrollView(proxy: proxy)", "TradingDisclaimerFooter()", "MarketBottomControls(")
-AGIR = ("ScrollViewReader", "mainScrollView(", "TradingDisclaimerFooter()", "MarketBottomControls(", "MarketAttackOverlay(",
+K2_ICERIK = ("ScrollViewReader { proxy in", "mainScrollView(proxy: proxy)", "TradingDisclaimerFooter()", "MarketBottomControls(")
+AGIR = ("ScoreHeading()", "ScrollViewReader", "mainScrollView(", "TradingDisclaimerFooter()", "MarketBottomControls(", "MarketAttackOverlay(",
         "MarketChartSection(", "TimeButtons(", "FavoritesCoinsAndSearch(", "listContent")
 
 
@@ -128,7 +135,7 @@ def kademe(yasa: dict[str, list[str]], piyasa: str) -> None:
     t = kodsuz(piyasa)
     for parca, ad in (("@State private var kademe = 0", "`kademe` sayacı"),
                       ("@State private var kademeBasladi = false", "`kademeBasladi` bayrağı"),
-                      ("private static let sonKademe = 2", "`sonKademe = 2`")):
+                      ("private static let sonKademe = 3", "`sonKademe = 3`")):
         if parca not in t:
             yasa["K"].append(f"Market {ad} yok (`{parca}`)")
     g = govde(t, "private func kademeIlerlet()", yasa, "Market `kademeIlerlet`")
@@ -139,11 +146,15 @@ def kademe(yasa: dict[str, list[str]], piyasa: str) -> None:
             yasa["K"].append("Market `kademeIlerlet` içinde uyku beklemeyen atlama (`DispatchQueue.main.async` / `Task`)")
         if "guard kademe < Self.sonKademe else { return }" not in g:
             yasa["K"].append("Market `kademeIlerlet` son kademede durmuyor (`guard kademe < Self.sonKademe else { return }`)")
-        if not re.search(r"kademe \+= 1\s*kademeIlerlet\(\)\s*\}", g):
+        gy = yorumsuz(g)
+        if not re.search(r"kademe \+= 1\s*(?:if [^\n]*\n\s*)?kademeIlerlet\(\)\s*\}", gy):
             yasa["K"].append("Market `kademeIlerlet` gövdesi `kademe += 1` + `kademeIlerlet()` ile bitmiyor")
-        if not re.search(r"SKBosta\.calistir \{\s*if kademe == 0, hasAppeared \{ marketVM\.grafigiDevret\(\) \}\s*kademe \+= 1", g):
-            yasa["D"].append("Market mumları 1. kademeden hemen önce, aynı işlemde devretmiyor "
-                             "(`if kademe == 0, hasAppeared { marketVM.grafigiDevret() }` → `kademe += 1`)")
+        if not re.search(r"SKBosta\.calistir \{\s*if kademe == 1, hasAppeared \{ marketVM\.grafigiDevret\(\) \}\s*kademe \+= 1", gy):
+            yasa["D"].append("Market mumları grafik bölümünün kademesinden (2) hemen önce, aynı işlemde devretmiyor "
+                             "(`if kademe == 1, hasAppeared { marketVM.grafigiDevret() }` → `kademe += 1`)")
+        if not re.search(r"kademe \+= 1\s*if kademe == Self\.sonKademe, hasAppeared \{ ilkVeriyiIste\(\) \}\s*kademeIlerlet\(\)", gy):
+            yasa["V"].append("Market ilk açılışın isteklerini son kademeyle atmıyor "
+                             "(`kademe += 1` → `if kademe == Self.sonKademe, hasAppeared { ilkVeriyiIste() }`)")
     n_artis = len(re.findall(r"\bkademe\s*\+=", t))
     n_atama = len(re.findall(r"\bkademe\s*=[^=]", t))   # yalnız `@State private var kademe = 0`
     if n_artis != 1 or n_atama != 1:
@@ -161,58 +172,74 @@ def kademe(yasa: dict[str, list[str]], piyasa: str) -> None:
         if sinyal < 0 or kapi < 0 or sinyal > kapi or t.count("router.dismissNavLoading()") != 1:
             yasa["H"].append("Market `handleOnAppear` hazır sinyali vermiyor (`router.dismissNavLoading()` bir kez, `hasAppeared` "
                              "kapısından önce) — perde hazır ekranın üstüne açılır")
+        acy = yorumsuz(ac)
+        if not re.search(r"hasAppeared = true\s*if kademe >= Self\.sonKademe \{ ilkVeriyiIste\(\) \}", acy):
+            yasa["V"].append("Market `handleOnAppear` sonraki görünüşlerde istekleri hemen atmıyor "
+                             "(`hasAppeared = true` → `if kademe >= Self.sonKademe { ilkVeriyiIste() }`)")
+        if 'targetStatus: "OPEN"' in acy or "favoritesVM.refreshFavorites()" in acy:
+            yasa["V"].append("Market `handleOnAppear` açık pozisyon / favori isteğini doğrudan atıyor (itme turunda yayın)")
+        if 'targetStatus: "CLOSED"' not in acy or 'targetStatus: "PENDING"' not in acy or "Task.sleep(nanoseconds: 500_000_000)" not in acy:
+            yasa["V"].append("Market `handleOnAppear` 0,5 sn sonraki kapalı pozisyon + emir isteklerini taşımıyor (istek düştü)")
+    iv = govde(t, "private func ilkVeriyiIste()", yasa, "Market `ilkVeriyiIste`")
+    if iv:
+        if not re.search(r'if positionsVM\.openPositions\.isEmpty \{\s*positionsVM\.refreshPositions\(targetStatus: "OPEN", mode: "MARKET"\)\s*\}'
+                         r"\s*favoritesVM\.refreshFavorites\(\)", yorumsuz(iv)):
+            yasa["V"].append("Market `ilkVeriyiIste` açık pozisyon (boşsa) + favori isteğini taşımıyor")
+    if t.count("ilkVeriyiIste()") != 3:
+        yasa["V"].append(f"Market `ilkVeriyiIste()` {t.count('ilkVeriyiIste()')} kez (tanım + kademe + dönüş = 3 olmalı)")
     if not re.search(r"\.onAppear\(perform: handleOnAppear\)", t):
         yasa["K"].append("Market `.onAppear(perform: handleOnAppear)` yok (kademe hiç başlamaz)")
     b = govde(t, "var body: some View", yasa, "Market `body`")
     kay = govde(t, "private func mainScrollView(proxy: ScrollViewProxy) -> some View", yasa, "Market `mainScrollView`")
     if not b or not kay:
         return
-    if re.search(r"if\s+kademe\s*(?:>=\s*0|>\s*-|<|==\s*[1-9]|!=)", t) or re.search(r"if\s+(?:true|false)\s*\{\s*//\s*X332", piyasa):
-        yasa["K"].append("Market kademe koşulu `if kademe >= 1 {` / `if kademe >= 2 {` dışında bir biçimde")
-    b1 = bloklar(b, "if kademe >= 1 {")
-    if len(bloklar(t, "if kademe >= 1 {")) != 1 or len(b1) != 1:
-        yasa["K"].append(f"Market `if kademe >= 1 {{` bloğu tam bir tane ve `body` içinde değil ({len(bloklar(t, 'if kademe >= 1 {'))} · {len(b1)})")
+    kosullar = re.findall(r"if\s+kademe\b[^{\n]*\{", b + kay)
+    if sorted(kosullar) != ["if kademe >= 1 {", "if kademe >= 2 {", "if kademe >= 3 {", "if kademe >= 3 {"] \
+            or re.search(r"if\s+(?:true|false)\s*\{\s*//\s*X332", piyasa):
+        yasa["K"].append(f"Market `body` / `mainScrollView` kademe koşulları `>= 1` · `>= 2` · `>= 3` ×2 değil ({', '.join(kosullar) or 'yok'})")
         return
-    g1 = b[b1[0][0]:b1[0][1]]
-    for p in K1_ICERIK:
-        if p not in g1:
-            yasa["K"].append(f"Market kademe 1 bloğu `{p}` taşımıyor")
-    if "kademe >= 2" in g1:
-        yasa["K"].append("Market kademe 2 bloğu kademe 1 bloğunun içinde (`body`)")
-    kalan = b[b1[0][1] + 1:]
+    b1, b2, b3 = bloklar(b, "if kademe >= 1 {"), bloklar(b, "if kademe >= 2 {"), bloklar(b, "if kademe >= 3 {")
+    k3 = bloklar(kay, "if kademe >= 3 {")
+    if len(b1) != 1 or len(b2) != 1 or len(b3) != 1 or len(k3) != 1:
+        yasa["K"].append(f"Market kademe blokları yerinde değil (`body`: 1→{len(b1)} · 2→{len(b2)} · 3→{len(b3)}; `mainScrollView`: 3→{len(k3)})")
+        return
+    if not (b1[0][1] < b2[0][0] < b2[0][1] < b3[0][0]):
+        yasa["K"].append("Market `body` kademe blokları sırayla ve ayrı değil (1 · 2 · 3; iç içe ya da ters sıra)")
+        return
+    if yorumsuz(b[b1[0][0]:b1[0][1]]).strip() != "ScoreHeading()":
+        yasa["K"].append("Market kademe 1 bloğu yalnız `ScoreHeading()` değil")
+    g2 = b[b2[0][0]:b2[0][1]]
+    for p in K2_ICERIK:
+        if p not in g2:
+            yasa["K"].append(f"Market kademe 2 bloğu `{p}` taşımıyor")
+    kalan = b[b2[0][1] + 1:]
     m = re.match(r"\s*else \{", kalan)
     if not m:
-        yasa["K"].append("Market kademe 1 bloğunun `else` yer tutucusu yok (kademe 0'da başlık + skor ekranın ortasına düşer)")
-        else_son = b1[0][1]
+        yasa["K"].append("Market kademe 2 bloğunun `else` yer tutucusu yok (kademe 0–1'de başlık + skor ekranın ortasına düşer)")
+        else_son = b2[0][1]
     else:
         e0, e1 = blok_araligi(kalan, 0)
         if yorumsuz(kalan[e0:e1]).strip() != "Color.clear.frame(maxHeight: .infinity)":
-            yasa["K"].append("Market kademe 0 yer tutucusu `Color.clear.frame(maxHeight: .infinity)` değil (içerik taşıyor ya da boy vermiyor)")
-        else_son = b1[0][1] + 1 + e1
-    b2 = bloklar(b, "if kademe >= 2 {")
-    k2 = bloklar(kay, "if kademe >= 2 {")
-    if len(bloklar(t, "if kademe >= 2 {")) != 2 or len(b2) != 1 or len(k2) != 1:
-        yasa["K"].append(f"Market `if kademe >= 2 {{` blokları `body`de bir + `mainScrollView`da bir değil "
-                         f"(toplam {len(bloklar(t, 'if kademe >= 2 {'))} · body {len(b2)} · kaydırma {len(k2)})")
-        return
-    if "MarketAttackOverlay(" not in b[b2[0][0]:b2[0][1]]:
-        yasa["K"].append("Market vuruş katmanı (`MarketAttackOverlay(`) kademe 2 bloğunda değil")
-    gk2 = yorumsuz(kay[k2[0][0]:k2[0][1]])
-    if not re.fullmatch(r"\s*listContent\s*Spacer\(\)\s*", gk2):
-        yasa["K"].append("Market defter (`listContent` + `Spacer()`) `mainScrollView`daki kademe 2 bloğunun tamamı değil")
-    if "listContent" in kay[:k2[0][0]] + kay[k2[0][1]:]:
-        yasa["K"].append("Market `listContent` kademe 2 bloğunun dışında da çağrılıyor (defter 1. kademede kurulur)")
-    if "Section(header: stickyHeader" not in kay[:k2[0][0]]:
-        yasa["K"].append("Market sekme başlığı (`Section(header: stickyHeader`) kademe 2 bloğunu sarmıyor")
-    disari = b[:b1[0][0]] + b[else_son:b2[0][0]] + b[b2[0][1]:]
+            yasa["K"].append("Market kademe 0–1 yer tutucusu `Color.clear.frame(maxHeight: .infinity)` değil (içerik taşıyor ya da boy vermiyor)")
+        else_son = b2[0][1] + 1 + e1
+    if "MarketAttackOverlay(" not in b[b3[0][0]:b3[0][1]]:
+        yasa["K"].append("Market vuruş katmanı (`MarketAttackOverlay(`) kademe 3 bloğunda değil")
+    gk3 = yorumsuz(kay[k3[0][0]:k3[0][1]])
+    if not re.fullmatch(r"\s*listContent\s*Spacer\(\)\s*", gk3):
+        yasa["K"].append("Market defter (`listContent` + `Spacer()`) `mainScrollView`daki kademe 3 bloğunun tamamı değil")
+    if "listContent" in kay[:k3[0][0]] + kay[k3[0][1]:]:
+        yasa["K"].append("Market `listContent` kademe 3 bloğunun dışında da çağrılıyor (defter erken kurulur)")
+    if "Section(header: stickyHeader" not in kay[:k3[0][0]]:
+        yasa["K"].append("Market sekme başlığı (`Section(header: stickyHeader`) kademe 3 bloğunu sarmıyor")
+    disari = b[:b1[0][0]] + b[b1[0][1]:b2[0][0]] + b[else_son:b3[0][0]] + b[b3[0][1]:]
     for p in AGIR:
         if p in disari:
             yasa["K"].append(f"Market kademe 0 (blokların dışı) `{p}` taşıyor — içerik ilk turda kurulur")
-    for p in ("DoctrineAtmosphere(", "Header(pageName:", "ScoreHeading()"):
+    for p in ("DoctrineAtmosphere(", "Header(pageName:"):
         if p not in disari:
-            yasa["K"].append(f"Market `{p}` kademe 0'da değil (zemin + başlık + skor ilk turda gelmeli)")
+            yasa["K"].append(f"Market `{p}` kademe 0'da değil (zemin + başlık ilk turda gelmeli)")
     if t.count("mainScrollView(") != 2:
-        yasa["K"].append(f"Market `mainScrollView(` {t.count('mainScrollView(')} kez (tanım + kademe 1'deki tek çağrı = 2 olmalı)")
+        yasa["K"].append(f"Market `mainScrollView(` {t.count('mainScrollView(')} kez (tanım + kademe 2'deki tek çağrı = 2 olmalı)")
     if "MarketChartSection(" not in kay:
         yasa["D"].append("Market grafik bölümü `mainScrollView` içinde değil (devirden önce kurulabilir)")
 
@@ -285,7 +312,7 @@ def iskele(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"K": [], "D": [], "H": [], "E": [], "B": [], "İ": [], "V1": []}
+    yasa: dict[str, list[str]] = {"K": [], "D": [], "V": [], "H": [], "E": [], "B": [], "İ": [], "V1": []}
     piyasa = oku(PIYASA, yasa)
     kademe(yasa, piyasa)
     devir(yasa, oku(VM, yasa), oku(BOLUM, yasa))
@@ -300,9 +327,9 @@ def main() -> int:
             for s in v:
                 print(f"   {k}  {s}")
         return 1
-    print(f"✅ x332_piyasa_acilis: K Piyasa içeriği kademeli (kademe 0→2, atlama SKBosta: gerçek uyku; 0 zemin + başlık + skor · "
-          f"1 kaydırma + beyan + emir kontrolleri · 2 defter + vuruş katmanı) · D mumlar 1. kademeyle aynı işlemde devredilir "
-          f"(istek atmaz; bölüm kendi `.task`ında ister) · H hazır sinyali (`dismissNavLoading`, perde hazır ekranı örtmez) · "
+    print(f"✅ x332_piyasa_acilis: K Piyasa içeriği kademeli (kademe 0→3, atlama SKBosta: gerçek uyku; 0 zemin + başlık · 1 skor · "
+          f"2 kaydırma + beyan + emir kontrolleri · 3 defter + vuruş katmanı) · D mumlar grafik kademesiyle aynı işlemde devredilir "
+          f"(istek atmaz; bölüm kendi `.task`ında ister) · V ilk açılışın istekleri son kademeyle (dönüşte hemen; düşen istek yok) · H hazır sinyali (`dismissNavLoading`, perde hazır ekranı örtmez) · "
           f"E eksiltme yok ({SAYAC['parca']} parça birer kez · 3 kapatma düğmesi · {SAYAC['sheet']} sheet) · B SKBosta uyku gözcüsü · "
           f"İ ölçüm iskelesi repoda yok ({SAYAC['swift']} Swift dosyası tarandı)")
     return 0

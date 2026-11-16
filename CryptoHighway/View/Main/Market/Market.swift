@@ -39,23 +39,35 @@ struct Market: View {
     /// (Pro) ortak `MarketViewModel`de kalan mumlarıyla bir Swift Charts grafiği kuruyor (67–70 ms), bölümün kendi
     /// `.task`ı aynı turda o mumları silip grafiği söküyordu. İçerik KADEMELİ kurulur (X256 `CryptoView` · X277
     /// `Settings` emsali) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
-    ///   0 zemin + başlık + skor · 1 kaydırma (aralık · coin · grafik · sekme başlığı) + beyan şeridi + emir
-    ///   kontrolleri · 2 kıvrımın altı (pozisyon / emir / işlem listesi) + vuruş katmanı.
-    /// Mumlar 1. kademeyle AYNI işlemde devredilir (`grafigiDevret`): bölüm bekleme hâlinde doğar, grafik bir kez
-    /// (kendi isteğinin verisiyle) kurulur. Sayaç bir kez ilerler, geri dönmez (alt sayfadan dönüşte yeniden başlamaz).
+    ///   0 zemin + başlık · 1 skor · 2 kaydırma (aralık · coin · grafik · sekme başlığı) + beyan şeridi + emir
+    ///   kontrolleri · 3 kıvrımın altı (pozisyon / emir / işlem listesi) + vuruş katmanı + ilk açılışın istekleri.
+    /// Mumlar grafik bölümünün kademesiyle AYNI işlemde devredilir (`grafigiDevret`): bölüm bekleme hâlinde doğar,
+    /// grafik bir kez (kendi isteğinin verisiyle) kurulur. Skor ve istekler ayrı kademede: ikisinin de yayınları
+    /// (`UserViewModel` · `PositionsViewModel` · `FavoritesViewModel`) kabuğu ve ALTTAKİ ekranları da yeniden
+    /// hesaplatır — ilk ölçümde (`sonra/` c2 · c3) itme turunun 207–234 ms'sinin ≈ 100 ms'si buydu.
+    /// Sayaç bir kez ilerler, geri dönmez (alt sayfadan dönüşte yeniden başlamaz).
     /// 🔒 Nöbet: tools/numbers/x332_piyasa_acilis_guard.py.
     @State private var kademe = 0
     @State private var kademeBasladi = false
-    private static let sonKademe = 2
+    private static let sonKademe = 3
     /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
     private func kademeIlerlet() {
         guard kademe < Self.sonKademe else { return }
         SKBosta.calistir {
             // Devir yalnız ekran hâlâ açıkken: kapanmış ekranda bölüm kurulmaz, isteği atacak kimse kalmaz.
-            if kademe == 0, hasAppeared { marketVM.grafigiDevret() }
+            if kademe == 1, hasAppeared { marketVM.grafigiDevret() }
             kademe += 1
+            if kademe == Self.sonKademe, hasAppeared { ilkVeriyiIste() }
             kademeIlerlet()
         }
+    }
+    /// Ekran görününce atılan istekler (açık pozisyonlar + favoriler). İlk açılışta son kademeyle (`kademeIlerlet`),
+    /// sonraki görünüşlerde (alt sayfadan dönüş) hemen (`handleOnAppear`).
+    private func ilkVeriyiIste() {
+        if positionsVM.openPositions.isEmpty {
+            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
+        }
+        favoritesVM.refreshFavorites()
     }
     /// X321 · Y2 — kaydırma penceresinin görünen boyu (alt beyan şeridi hariç) ve grafik bölümünün içerikteki tepesi.
     /// Grafik açılışta pencereye sığar: saat etiketleri şeridin altında kalmaz (bkz. `piyasaGrafikBoyu`).
@@ -86,9 +98,11 @@ struct Market: View {
                         router.pushProfile(context: .terminal)
                     }
 
+                    if kademe >= 1 {   // X332 kademe 1 — skor
                     ScoreHeading()
+                    }   // X332 kademe 1
 
-                    if kademe >= 1 {   // X332 kademe 1 — kaydırma + beyan şeridi + emir kontrolleri
+                    if kademe >= 2 {   // X332 kademe 2 — kaydırma + beyan şeridi + emir kontrolleri
                     ScrollViewReader { proxy in
                         mainScrollView(proxy: proxy)
                     }
@@ -136,9 +150,9 @@ struct Market: View {
                     .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))
                     .animation(RDLMotion.honest(RDLMotion.reveal), value: keyboard.height)
                     } else {
-                        // X332 kademe 0 — başlık + skor yerinde (tepede) kalır; kalan alan boş zemin.
+                        // X332 kademe 0–1 — başlık (+ skor) yerinde, tepede kalır; kalan alan boş zemin.
                         Color.clear.frame(maxHeight: .infinity)
-                    }   // X332 kademe 1
+                    }   // X332 kademe 2
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom)
                 .onChange(of: vm.orderSelection) { _, newSel in
@@ -150,14 +164,14 @@ struct Market: View {
                 }
 
                 // Attack Overlay Logic
-                if kademe >= 2 {   // X332 kademe 2 — vuruş katmanı (tetiklenene dek görünmez; emir kontrolleri 1. kademede)
+                if kademe >= 3 {   // X332 kademe 3 — vuruş katmanı (tetiklenene dek görünmez; emir kontrolleri 2. kademede)
                 MarketAttackOverlay(
                     triggerID: vm.attackTriggerID,
                     type: vm.attackType,
                     leverage: Int(vm.value)
                 )
                 .zIndex(999)
-                }   // X332 kademe 2
+                }   // X332 kademe 3
 
                 if vm.timeMachineAnimation {
                     TimeMachineAnimation {
@@ -330,10 +344,10 @@ struct Market: View {
 
                 Section(header: stickyHeader
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 }) {
-                    if kademe >= 2 {   // X332 kademe 2 — kıvrımın altı (açılışta beyan şeridinin altında başlar)
+                    if kademe >= 3 {   // X332 kademe 3 — kıvrımın altı (açılışta beyan şeridinin altında başlar)
                     listContent
                     Spacer()
-                    }   // X332 kademe 2
+                    }   // X332 kademe 3
                 }
 
             }
@@ -553,10 +567,8 @@ extension Market {
         if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
         guard !hasAppeared else { return }
         hasAppeared = true
-        if positionsVM.openPositions.isEmpty {
-            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
-        }
-        favoritesVM.refreshFavorites()
+        // X332 — ilk açılışta istekler son kademeyle atılır (`kademeIlerlet`); kademeler bittiyse (dönüş) hemen.
+        if kademe >= Self.sonKademe { ilkVeriyiIste() }
 
         // DÜZELTME 5: Task'leri biraz daha kontrollü başlatalım
         Task {
