@@ -26,8 +26,18 @@ struct LeverageLimitMarket: View {
 
     var onSliderTouch: () -> Void = {}
 
+    /// X358 (denetim tur 11 § 4) — yuva hâli BİLİNİYOR mu. Önbellek boşken (istek uçuyor ya da düştü) klavyenin var mı
+    /// yok mu olduğu bilinmez: «KLAVYE YOK · İŞLEM İÇİN KUŞAN» bilinmeyeni «yok» diye gösteriyordu. Aynı kural emir
+    /// sayfasında (`LongShortSheet.keyboardMissing`) ve kaynak satırında (`MarketProvenanceLine`): önbellek boşken «yok» yok.
+    private var klavyeHaliBilinen: Bool { !lfaVM.badgeSlots.isEmpty }
+
+    /// X358 — bilinmeyen hâlin sözü: isteğin nedeni (`badgeSlotsHali`: OFFLINE · kapalı · hesap …) ya da yoldaysa
+    /// «BAĞLANIYOR…» (`SKM3KokDurumu.soruluyor`). Yuva kartı ve anahtar şeridiyle aynı kalıp (`SKYuzeyDurumu`); yeni söz yok.
+    private var klavyeBilinmeyenMetni: String { (lfaVM.badgeSlotsHali ?? .soruluyor).metin }
+
     private var keyboardAccent: Color {
-        lfaVM.isKeyboardEquipped ? Color.brandCyan : Color.rdlZararCH
+        guard klavyeHaliBilinen else { return Color.rdlSoluk }   // X358: bilinmeyen hâl yön rengi almaz
+        return lfaVM.isKeyboardEquipped ? Color.brandCyan : Color.rdlZararCH
     }
 
     var body: some View {
@@ -149,13 +159,21 @@ struct LeverageLimitMarket: View {
                     .fill(keyboardAccent)
                     .frame(width: normalize(5), height: normalize(5))
 
-                Text(AppLocale.t(lfaVM.isKeyboardEquipped ? "market.leverage.keyboard" : "market.leverage.noKeyboard"))
-                    .foregroundStyle(keyboardAccent)
-                    .rdlYazi(.bolum)
+                if klavyeHaliBilinen {
+                    Text(AppLocale.t(lfaVM.isKeyboardEquipped ? "market.leverage.keyboard" : "market.leverage.noKeyboard"))
+                        .foregroundStyle(keyboardAccent)
+                        .rdlYazi(.bolum)
+                } else {
+                    // X358: bilinmeyen hâl «yok» değil — nedeni ya da «BAĞLANIYOR…» (yuva kartının kalıbı).
+                    SKYuzeyDurumu(metin: klavyeBilinmeyenMetni)
+                }
 
                 Spacer()
 
-                if lfaVM.isKeyboardEquipped, let level = lfaVM.cryptoKeyboardLevel {
+                if !klavyeHaliBilinen {
+                    // X358: kaldıraç da kuşan çağrısı da bilinmiyor — sağ uç boş.
+                    EmptyView()
+                } else if lfaVM.isKeyboardEquipped, let level = lfaVM.cryptoKeyboardLevel {
                     HStack(spacing: normalizeWidth(8)) {
                         Text("+\(level)")
                             .foregroundStyle(keyboardAccent.opacity(0.85))

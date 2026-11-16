@@ -32,6 +32,12 @@ struct MarketBottomControls: View {
     // Z-05 — equip rotası için (kökte enjekte, yeni kaynak değil).
     @EnvironmentObject var router: MainFlowRouter
 
+    /// X358 — klavye GERÇEKTEN yok: yuva hâli geldi ve crypto yuvasında klavye yok (`LongShortSheet.keyboardMissing` kuralı).
+    /// Önbellek boşken bilinmiyor; «yok» denmez.
+    private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }
+    /// X358 — yuva hâli henüz bilinmiyor (önbellek boş); nedeni `LeverageLimitMarket`in klavye satırı söyler.
+    private var klavyeBilinmiyor: Bool { lfaVM.badgeSlots.isEmpty }
+
     var body: some View {
         VStack(spacing: 0) {
             CoinAction(text: selectedSymbol, pnl: pnl)
@@ -43,14 +49,17 @@ struct MarketBottomControls: View {
                 action: onHarvestAction,
                 longAction: onCreateLong
             )
-            .disabled(isLoading || !lfaVM.isKeyboardEquipped)
-            .opacity(!lfaVM.isKeyboardEquipped ? 0.4 : 1.0)
+            // X358 (denetim tur 11 § 4): yuva hâli bilinmezken (önbellek boş: istek uçuyor ya da düştü) tuşlar emir
+            // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);
+            // nedeni üstteki klavye satırı söyler. «Soluk + KLAVYEYİ KUŞAN» yalnız klavyenin GERÇEKTEN olmadığı hâlde.
+            .disabled(isLoading || klavyeYok || klavyeBilinmiyor)
+            .opacity(klavyeYok ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
 
             // Z-05 — sessiz `disabled + opacity 0.4` çıkmazdı: oyuncu NEDEN
             // basamadığını ve NEREDE düzelteceğini görmüyordu. Sebep + rota
             // (emsal: LongShortSheet.goToEquipScreen — aynı varış).
-            if !lfaVM.isKeyboardEquipped {
+            if klavyeYok {
                 Button {
                     hapticFeedback()
                     router.pushCryptoEquipment()
