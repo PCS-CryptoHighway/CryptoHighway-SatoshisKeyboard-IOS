@@ -37,6 +37,14 @@ alt şerit).
      basışta ve itilen sayfada çubuk + ray bir-iki kare yok çiziliyordu (kayıt `TF-2017-kanit/x333-hiz/OLCUM.md` § 7).
      `ScrollView(` + `LFAYapiskanIcerik(mod: …)` kademe bloklarının DIŞINDA ve kademe 1 içerik bloğundan ÖNCE; kademe 1
      içerik bloğu `LFAYapiskanIcerik` kapanışının İÇİNDE (kademelenen yalnız içerik, chrome değil).
+  H  HAZIR SİNYALİ (denetim 2026-11-16; Piyasa'nın X332 yasası H ile aynı rol) — yönlendirici her itmede 120 ms'lik perde
+     süresi kurar, hedef ekran `.onAppear`da `router.dismissNavLoading()` ile iptal eder (`PageTitleModifier`). Başlığı
+     ELLE yazan (`router.pageTitle = …`) ekran sinyali de elle verir; yoksa perde (`ReaderLoadingView`) kurulmuş ekranı
+     450 ms örter (kayıt `OLCUM.md` § 8). `StreakHubView` · `DailyChallengeView`: sinyal başlık yazımıyla AYNI
+     `.onAppear` bloğunda, tam bir kez. `LFAPlayView`: sinyal `body`de (taban karesiyle aynı turda), `sahne`de DEĞİL —
+     sahnenin `.onAppear`ı bir tur sonra koşar. Rol taraması: `router.pageTitle =` yazan her Swift dosyası
+     `dismissNavLoading` da çağırır; açık istisna `ActivityView.swift` (X331'in dosyası; sinyal gelince istisna 🔴 olur,
+     satırı silinir). Yönlendiricinin sözleşmesi yerinde (`dismissNavLoading` süreyi iptal eder + açık perdeyi kapatır).
   E  EKSİLTME YOK — üç sayfanın parçaları yerinde ve birer kez (sayım aşağıda `BEKLENEN`): kademe bir parça düşürerek
      "hızlanamaz".
   B  BOŞA DÜŞME — `SKBosta`: run loop `beforeWaiting` / `afterWaiting` gözcüsü, uyku ≥ `enAzUyku` (5 ms), en geç `enGec`,
@@ -58,7 +66,12 @@ UYG = KOK / "CryptoHighway"
 TEC = UYG / "View" / "Main" / "Game" / "LFAGame.swift"
 CORE = UYG / "View" / "Main" / "Game" / "LFAPlayView.swift"
 STREAK = UYG / "View" / "Main" / "Streak" / "StreakHubView.swift"
+GUNLUK = UYG / "View" / "Main" / "DailyChallenge" / "DailyChallengeView.swift"
 YAPISKAN = UYG / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
+ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
+BASLIK = UYG / "Components" / "Common" / "PageTitleModifier.swift"
+# H · başlığı elle yazıp hazır sinyali vermeyen, sahibi başka dal olan ekranlar (kendiliğinden kapanır: sinyal gelince 🔴).
+H_ISTISNA = {"View/Main/Activity/ActivityView.swift"}
 BOSTA = UYG / "Components" / "Common" / "SKBosta.swift"
 SAYAC: dict[str, int] = {"swift": 0}
 
@@ -359,6 +372,63 @@ def streak(yasa: dict[str, list[str]], kaynak: str) -> None:
             yasa["E"].append(f"StreakHubView `{p}` {t.count(p)} kez ({n} olmalı)")
 
 
+def onappear_bloklari(t: str) -> list[str]:
+    return [t[a:z] for a, z in bloklar(t, ".onAppear {")]
+
+
+def hazir(yasa: dict[str, list[str]], streak_k: str, core_k: str, gunluk_k: str, router_k: str, baslik_k: str) -> None:
+    """H — başlığı elle yazan itilen ekran hazır sinyalini de elle verir."""
+    SINYAL = "router.dismissNavLoading()"
+    for ad, kaynak, baslik in (("StreakHubView", streak_k, 'router.pageTitle = AppLocale.t("lfa.hub.name")'),
+                               ("DailyChallengeView", gunluk_k, 'router.pageTitle = AppLocale.t("page.dailyChallenge")')):
+        if not kaynak:
+            continue
+        t = kodsuz(kaynak)
+        if t.count(SINYAL) != 1:
+            yasa["H"].append(f"{ad} `{SINYAL}` {t.count(SINYAL)} kez (1 olmalı) — itilen sayfayı perde örter")
+            continue
+        ayni = [b for b in onappear_bloklari(t) if SINYAL in b and baslik in b]
+        if len(ayni) != 1:
+            yasa["H"].append(f"{ad} hazır sinyali başlık yazımıyla (`{baslik}`) aynı `.onAppear` bloğunda değil")
+        govde = tek_blok(t, "var body: some View")
+        if govde and any(a <= t.find(SINYAL) - govde[0] < z for n in (1, 2, 3)
+                         for a, z in bloklar(t[govde[0]:govde[1]], f"if kademe >= {n} {{")):
+            yasa["H"].append(f"{ad} hazır sinyali bir kademe bloğunun içinde (ilk turda verilmez)")
+    if core_k:
+        t = kodsuz(core_k)
+        govde, sahne = tek_blok(t, "var body: some View"), tek_blok(t, "private var sahne: some View")
+        if t.count(SINYAL) != 1 or not govde or not sahne:
+            yasa["H"].append(f"LFAPlayView `{SINYAL}` {t.count(SINYAL)} kez (1 olmalı) — itilen sahneyi perde örter")
+        else:
+            if ".onAppear { router.dismissNavLoading() }" not in t[govde[0]:govde[1]]:
+                yasa["H"].append("LFAPlayView hazır sinyali `body`de değil (`.onAppear { router.dismissNavLoading() }`) — "
+                                 "`sahne`nin `.onAppear`ı bir tur sonra koşar")
+            if SINYAL in t[sahne[0]:sahne[1]]:
+                yasa["H"].append("LFAPlayView hazır sinyali `sahne`de (taban karesinin turunda verilmez)")
+    if router_k:
+        t = kodsuz(router_k)
+        d = tek_blok(t, "func dismissNavLoading()")
+        if d is None or "curtainArmedSession = nil" not in t[d[0]:d[1]] or "isLoadingDestination = false" not in t[d[0]:d[1]]:
+            yasa["H"].append("MainFlowRouter `dismissNavLoading` perde süresini iptal etmiyor / açık perdeyi kapatmıyor (sözleşme değişti)")
+        tr = tek_blok(t, "func triggerNavLoading(durationMs: Int = 450)")
+        if tr is None or "curtainArmedSession = mySession" not in t[tr[0]:tr[1]] or ".milliseconds(120)" not in t[tr[0]:tr[1]]:
+            yasa["H"].append("MainFlowRouter `triggerNavLoading` 120 ms'lik perde süresini kurmuyor (sözleşme değişti)")
+    if baslik_k and "router.dismissNavLoading()" not in kodsuz(baslik_k):
+        yasa["H"].append("PageTitleModifier hazır sinyali vermiyor (rolün emsali değişti)")
+    # Rol taraması — başlığı elle yazan her dosya sinyali de verir.
+    for p in sorted(UYG.rglob("*.swift")):
+        g = p.relative_to(UYG).as_posix()
+        m = kodsuz(p.read_text(encoding="utf-8", errors="ignore"))
+        if not re.search(r"router\.pageTitle\s*=[^=]", m):
+            continue
+        var = "dismissNavLoading" in m
+        if g in H_ISTISNA:
+            if var:
+                yasa["H"].append(f"{g}: açık istisna KAPANDI (sinyal artık veriliyor) — `H_ISTISNA` satırını sil")
+        elif not var:
+            yasa["H"].append(f"{g}: `router.pageTitle =` yazıyor, hazır sinyali (`dismissNavLoading`) vermiyor")
+
+
 def bosta(yasa: dict[str, list[str]], kaynak: str) -> None:
     if not kaynak:
         return
@@ -383,12 +453,13 @@ def iskele(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"T": [], "C": [], "S": [], "Ç": [], "E": [], "B": [], "İ": [], "V1": []}
+    yasa: dict[str, list[str]] = {"T": [], "C": [], "S": [], "Ç": [], "H": [], "E": [], "B": [], "İ": [], "V1": []}
     tec_k, core_k, streak_k = oku(TEC, yasa), oku(CORE, yasa), oku(STREAK, yasa)
     techizat(yasa, tec_k)
     core(yasa, core_k)
     streak(yasa, streak_k)
     yapiskan(yasa["Ç"], oku(YAPISKAN, yasa))
+    hazir(yasa, streak_k, core_k, oku(GUNLUK, yasa), oku(ROUTER, yasa), oku(BASLIK, yasa))
     bosta(yasa, oku(BOSTA, yasa))
     iskele(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
@@ -405,9 +476,11 @@ def main() -> int:
         "S Streak kademeli (0 zemin + başlık + kap + yapışkan kart · 1 başlık + hero + gün sınırı + karolar · 2 düşüş "
         "oranı ve altı; doktrin çizgisi başlık kurulunca)",
         "Ç SK üst çubuğu + ray 0. kademede (kap kademe bloklarının dışında; kademelenen yalnız içerik)",
+        "H hazır sinyali (Streak · LFA Core · Günlük Görev; başlığı elle yazan her ekran, açık istisna "
+        f"{len(H_ISTISNA)})",
         "atlama SKBosta (gerçek uyku)", "E eksiltme yok", "B SKBosta uyku gözcüsü",
     ]
-    print(f"✅ x333_lfa_acilis: {len(parcalar) - 4} sayfa kademeli · " + " · ".join(parcalar)
+    print(f"✅ x333_lfa_acilis: {len(parcalar) - 5} sayfa kademeli · " + " · ".join(parcalar)
           + f" · İ ölçüm iskelesi repoda yok ({SAYAC['swift']} Swift dosyası tarandı)")
     return 0
 

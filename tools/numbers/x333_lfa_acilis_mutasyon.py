@@ -20,7 +20,11 @@ CORE = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
+GUNLUK = "CryptoHighway/View/Main/DailyChallenge/DailyChallengeView.swift"
 YAPISKAN = "CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift"
+ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
+BASLIK = "CryptoHighway/Components/Common/PageTitleModifier.swift"
+ACTIVITY = "CryptoHighway/View/Main/Activity/ActivityView.swift"
 
 BASLA = "        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }\n"
 ATLA = "        SKBosta.calistir {\n            kademe += 1"
@@ -36,6 +40,8 @@ S_KAP = ("                ScrollViewReader { proxy in\n"
          "                ScrollView(showsIndicators: false) {\n"
          "                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.\n"
          "                    LFAYapiskanIcerik(mod: .hub) {\n")
+SINYAL = "            router.dismissNavLoading()\n"
+SINYAL_CORE = "        .onAppear { router.dismissNavLoading() }\n"
 T_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — FOOTING + STATS\n"
 T_K3 = "                        if kademe >= 3 {   // X333 kademe 3 — kıvrımın altı\n"
 T_ZEMIN = '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n\n                // Header'
@@ -133,6 +139,28 @@ MUTANT_CUBUK = [
     ("Ç7 Teçhizat: ikinci bir kap kademe 1'de kurulur", TEC, T_K1, T_K1 + "                    ScrollView(.horizontal) { EmptyView() }\n", "Ç"),
 ]
 
+# ── H · hazır sinyali ────────────────────────────────────────────────────────────────────────────────────────────────
+MUTANT_HAZIR = [
+    ("H1 Streak hazır sinyali düşer (perde itilen sayfayı örter)", STREAK, SINYAL + "            triggerSyncedRefresh()\n", "            triggerSyncedRefresh()\n", "H"),
+    ("H2 Streak sinyali başlık yazımından ayrı `.onAppear`a taşınır", STREAK,
+     [(SINYAL + "            triggerSyncedRefresh()\n", "            triggerSyncedRefresh()\n"),
+      ("        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in\n            if !showing { coachmark.startIfNeeded(.streak) }",
+       "        .onAppear {\n" + SINYAL + "        }\n        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in\n            if !showing { coachmark.startIfNeeded(.streak) }")], None, "H"),
+    ("H3 LFA Core hazır sinyali düşer", CORE, SINYAL_CORE, "", "H"),
+    ("H4 LFA Core sinyali sahneye iner (bir tur geç)", CORE,
+     [(SINYAL_CORE, ""), ("            router.pageTitle = \"LFA Play\"\n", "            router.pageTitle = \"LFA Play\"\n" + SINYAL)], None, "H"),
+    ("H5 Günlük Görev hazır sinyali düşer", GUNLUK, SINYAL + "            vm.fetchToday()\n", "            vm.fetchToday()\n", "H"),
+    ("H6 yönlendirici perde süresini iptal etmez", ROUTER, "    func dismissNavLoading() {\n        curtainArmedSession = nil\n",
+     "    func dismissNavLoading() {\n", "H"),
+    ("H7 yeni bir ekran başlığı elle yazar, sinyal vermez", TEC, '        .pageTitle(AppLocale.t("page.lfaEquipment"))\n',
+     '        .onAppear { router.pageTitle = AppLocale.t("page.lfaEquipment") }\n', "H"),
+    ("H8 açık istisna kapanır (Activity sinyal verir) ama listede kalır", ACTIVITY, '            router.pageTitle = "ACTIVITY"\n',
+     '            router.pageTitle = "ACTIVITY"\n' + SINYAL, "H"),
+    ("H9 başlık değiştiricisi sinyali bırakır (rolün emsali)", BASLIK, "            router.dismissNavLoading()\n", "", "H"),
+    ("H10 Streak sinyali iki kez", STREAK, SINYAL + "            triggerSyncedRefresh()\n", SINYAL + SINYAL + "            triggerSyncedRefresh()\n", "H"),
+    ("H11 yönlendirici perde süresini kurmaz", ROUTER, "        curtainArmedSession = mySession\n", "", "H"),
+]
+
 # ── B · İ · kontrol ──────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_ORTAK = [
     ("B1 SKBosta uykuyu beklemeden koşar", BOSTA, "            } else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUyku {",
@@ -143,7 +171,7 @@ MUTANT_ORTAK = [
     ("KONTROL yorum satırı", TEC, "    private static let sonKademe = 3\n", "    private static let sonKademe = 3\n    // kontrol\n", None),
 ]
 
-MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_S + MUTANT_CUBUK + MUTANT_ORTAK
+MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_S + MUTANT_CUBUK + MUTANT_HAZIR + MUTANT_ORTAK
 
 
 def kos(kok: Path) -> tuple[int, str]:

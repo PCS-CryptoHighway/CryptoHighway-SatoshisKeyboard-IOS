@@ -55,8 +55,19 @@ M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 3 sayfa kademeli · T LFA Teçhizat�
 ✅ Ç5 yapışkan kap çubuğu çizmez → exit=1 (Ç)    Ç  LFAYapiskanIcerik `SKCamCubuk(dunya: dunya, etkinCip: etkinCip)` 0 kez (1 olmalı) — çubuk / ya
 ✅ Ç6 yapışkan kap çubuğu koşulsuz çizer (Classic'te çift çubuk) → exit=1 (Ç)    Ç  LFAYapiskanIcerik `if cubukIcerikte {` 0 kez (1 olmalı) — çubuk / yapışkan kart kabın içinde d
 ✅ Ç7 Teçhizat: ikinci bir kap kademe 1'de kurulur → exit=1 (Ç)    Ç  LFAGame `ScrollView(` gövdede 2 kez (1 olmalı)
+✅ H1 Streak hazır sinyali düşer (perde itilen sayfayı örter) → exit=1 (H)    H  View/Main/Streak/StreakHubView.swift: `router.pageTitle =` yazıyor, hazır sinyali (`dismissNav
+✅ H2 Streak sinyali başlık yazımından ayrı `.onAppear`a taşınır → exit=1 (H)    H  StreakHubView hazır sinyali başlık yazımıyla (`router.pageTitle = AppLocale.t("lfa.hub.name")`
+✅ H3 LFA Core hazır sinyali düşer → exit=1 (H)    H  View/Main/Game/LFAPlayView.swift: `router.pageTitle =` yazıyor, hazır sinyali (`dismissNavLoad
+✅ H4 LFA Core sinyali sahneye iner (bir tur geç) → exit=1 (H)    H  LFAPlayView hazır sinyali `sahne`de (taban karesinin turunda verilmez)
+✅ H5 Günlük Görev hazır sinyali düşer → exit=1 (H)    H  View/Main/DailyChallenge/DailyChallengeView.swift: `router.pageTitle =` yazıyor, hazır sinyali
+✅ H6 yönlendirici perde süresini iptal etmez → exit=1 (H)    H  MainFlowRouter `dismissNavLoading` perde süresini iptal etmiyor / açık perdeyi kapatmıyor (söz
+✅ H7 yeni bir ekran başlığı elle yazar, sinyal vermez → exit=1 (H)    H  View/Main/Game/LFAGame.swift: `router.pageTitle =` yazıyor, hazır sinyali (`dismissNavLoading`
+✅ H8 açık istisna kapanır (Activity sinyal verir) ama listede kalır → exit=1 (H)    H  View/Main/Activity/ActivityView.swift: açık istisna KAPANDI (sinyal artık veriliyor) — `H_ISTI
+✅ H9 başlık değiştiricisi sinyali bırakır (rolün emsali) → exit=1 (H)    H  Components/Common/PageTitleModifier.swift: `router.pageTitle =` yazıyor, hazır sinyali (`dismi
+✅ H10 Streak sinyali iki kez → exit=1 (H)    H  StreakHubView `router.dismissNavLoading()` 2 kez (1 olmalı) — itilen sayfayı perde örter
+✅ H11 yönlendirici perde süresini kurmaz → exit=1 (H)    H  MainFlowRouter `triggerNavLoading` 120 ms'lik perde süresini kurmuyor (sözleşme değişti)
 ✅ B1 SKBosta uykuyu beklemeden koşar → exit=1 (B)    B  SKBosta: uyku eşiği yok (`} else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUy`)
 ✅ B2 SKBosta işi iki kez koşabilir → exit=1 (B)    B  SKBosta: tek koşu yok (`guard !kutu.bitti else { return }`)
 ✅ İ1 ölçüm iskelesi repoya sızar → exit=1 (İ)    İ  Coordinators/AppCoordinator.swift: ölçüm iskelesi (`-x333` / `enum X333`) repoda
 ✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x333_lfa_acilis: 3 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık + kap + yapışkan ka
-TOPLAM 60/60
+TOPLAM 71/71

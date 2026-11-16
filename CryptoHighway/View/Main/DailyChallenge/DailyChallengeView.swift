@@ -101,6 +101,10 @@ struct DailyChallengeView: View {
             }
         }
         .onAppear {
+            // X333 — HAZIR SİNYALİ (yönlendiricinin perde sözleşmesi, `MainFlowRouter.triggerNavLoading`): itilen öteki
+            // ekranlar bunu `.pageTitle` ile verir (`PageTitleModifier`); bu sayfa başlığı elle yazdığı için vermiyordu →
+            // 120 ms'lik süre doluyor, yükleme perdesi kurulmuş sayfayı örtüyordu (`TF-2017-kanit/x333-hiz/OLCUM.md` § 8).
+            router.dismissNavLoading()
             vm.fetchToday()
             vm.fetchStatus()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.

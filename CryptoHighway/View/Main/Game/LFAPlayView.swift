@@ -546,6 +546,12 @@ struct LFAPlayView: View {
         // Taban karesinde de: yatay sekme kaydırması kapalı, sistem gezinme çubuğu gizli (`sahne` ile aynı).
         .preference(key: DisableTabSwipeKey.self, value: true)
         .toolbar(.hidden, for: .navigationBar)
+        // X333 — HAZIR SİNYALİ (yönlendiricinin perde sözleşmesi, `MainFlowRouter.triggerNavLoading`): itilen öteki
+        // ekranlar bunu `.pageTitle` ile verir (`PageTitleModifier`); bu sayfa başlığı elle yazdığı için vermiyordu →
+        // sayfa İTİLDİĞİNDE 120 ms'lik süre doluyor, yükleme perdesi kurulmuş sahneyi örtüyordu (kayıt:
+        // `TF-2017-kanit/x333-hiz/OLCUM.md` § 8). Sinyal KÖKTE (taban karesiyle aynı turda): `sahne`nin
+        // `.onAppear`ı bir tur sonra koşar, ilk tur 120 ms'yi aşarsa perde bir kare yanıp sönerdi.
+        .onAppear { router.dismissNavLoading() }
         // X333 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
         .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }
     }
