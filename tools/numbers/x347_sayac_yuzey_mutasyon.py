@@ -81,7 +81,7 @@ MUTANTLAR = [
     ("M42 durağan satır biçimi kendi seçer (OrderHub)", SIPARIS, "bicim: (Int) -> String = TimeWindow.uzak", "bicim: (Int) -> String = TimeWindow.ledger", "G"),
     # D · çip yuvası
     ("M43 çip yuvasız (uzak biçimde büyür)", USTBAR, "SKDenemeKurali.sayacYuvasi(d.kalanMs)", "SKDenemeKurali.sayacMetni(d.kalanMs)", "D"),
-    ("M44 yuva metni basamaksız (yalnız minimumScaleFactor)", USTBAR, "                    SKYuvaMetni {\n", "                    Group {\n", "D"),
+    ("M44 yuva görünür çizilir (çip iki metin basar, genişlik yuvadan gelmez)", USTBAR, "            .hidden()\n            .overlay {\n", "            .overlay {\n", "D"),
     ("M45 yuva basamakları atadan gelen ölçeği ezer", USTBAR, "icerik().environment(\\.skYaziOlcegi, olcek * b[2])", "icerik().environment(\\.skYaziOlcegi, b[2])", "D"),
     ("M15 tur şeridi sayacı takvimsiz", TUR, "TimelineView(.countdown(deadline: bitis)) { ctx in", "SKZamanKabi(bitis) { ctx in", "G"),
     # L · tek satır

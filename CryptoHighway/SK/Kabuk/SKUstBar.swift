@@ -387,17 +387,15 @@ struct SKUstBar: View {
             // alt basamağına / kaymaya itiyordu (her yeni oyuncuda 25 dk). Görünen metin yuvanın üstüne çizilir ve
             // şeridin kendi basamaklarıyla (`SKYuvaMetni`: punto + aralık birlikte, tabana dek) yuvaya sığar; çip eski
             // genişliğinde kalır, 5 dk eşiğinde de oynamaz. Kısa biçimde («24 dk») metin yuvaya eşittir, ölçek 1.
-            (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
-                .rdlYazi(.rozet)
-                .skTekSatir()
-                .hidden()
-                .overlay {
-                    SKYuvaMetni {
-                        (baslik + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)
-                            .rdlYazi(.rozet)
-                            .skTekSatir()
-                    }
-                }
+            SKYuvaMetni {
+                (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+            } icerik: {
+                (baslik + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+            }
                 .foregroundStyle(d.bitiyor ? Color.rdlKor : Color.rdlAmber)
                 .opacity(d.bitiyor && (d.kalanMs / 1000) % 2 == 0 ? 0.55 : 1)
                 .rdlTusIcBoslugu(.rozet, 4)
@@ -604,22 +602,27 @@ struct SKDokunmaSekli: Shape {
 
 // MARK: - Yuvaya sığan metin (X347)
 
-/// Sabit genişlikli bir yuvanın (gizli ölçü metni) üstüne çizilen metin: şeridin basamaklarını (`SKMetinSozlesmesi
-/// .seritBasamaklari`, 1 → 0,76) atadan gelen ölçeğe GÖRE dener — `rdlYazi` puntoyu ve harf aralığını birlikte
-/// küçültür (`minimumScaleFactor` aralığı küçültmez; tek başına yetmez). Hiçbiri sığmazsa taban basamak çizilir ve
-/// içeriğin tek satır sözleşmesi gerisini taşır. `SKSigmaMerdiveni`nin yuva içi karşılığı (o, ölçeği mutlak kurar).
-private struct SKYuvaMetni<Icerik: View>: View {
+/// Sabit genişlikli bir yuva (gizli ölçü metni `yuva`) ve üstüne çizilen metin (`icerik`): şeridin basamaklarını
+/// (`SKMetinSozlesmesi.seritBasamaklari`, 1 → 0,76) atadan gelen ölçeğe GÖRE dener — `rdlYazi` puntoyu ve harf aralığını
+/// birlikte küçültür (`minimumScaleFactor` aralığı küçültmez; tek başına yetmez). Hiçbiri sığmazsa taban basamak çizilir
+/// ve içeriğin tek satır sözleşmesi gerisini taşır. `SKSigmaMerdiveni`nin yuva içi karşılığı (o, ölçeği mutlak kurar).
+private struct SKYuvaMetni<Yuva: View, Icerik: View>: View {
     @Environment(\.skYaziOlcegi) private var olcek
+    @ViewBuilder let yuva: () -> Yuva
     @ViewBuilder let icerik: () -> Icerik
 
     var body: some View {
         let b = SKMetinSozlesmesi.seritBasamaklari
-        ViewThatFits(in: .horizontal) {
-            icerik().environment(\.skYaziOlcegi, olcek * b[0])
-            icerik().environment(\.skYaziOlcegi, olcek * b[1])
-            icerik().environment(\.skYaziOlcegi, olcek * b[2])
-            icerik().environment(\.skYaziOlcegi, olcek * b[3])
-            icerik().environment(\.skYaziOlcegi, olcek * b[3])
-        }
+        yuva()
+            .hidden()
+            .overlay {
+                ViewThatFits(in: .horizontal) {
+                    icerik().environment(\.skYaziOlcegi, olcek * b[0])
+                    icerik().environment(\.skYaziOlcegi, olcek * b[1])
+                    icerik().environment(\.skYaziOlcegi, olcek * b[2])
+                    icerik().environment(\.skYaziOlcegi, olcek * b[3])
+                    icerik().environment(\.skYaziOlcegi, olcek * b[3])
+                }
+            }
     }
 }

@@ -326,11 +326,12 @@ def main() -> int:
     yasa("D", tor.count("saatMetni(") == 2 and "saatMetni(kalanMs)" in blok(tor, "static func sayacYuvasi("),
          f"sinema `saatMetni`yi doğrudan basıyor ({tor.count('saatMetni(')} çağrı; yalnız `sayacMetni`nin yakın dalı + çipin yuva ölçüsü)")
     # Çip YUVASI: genişlik `m:ss` hâlinden (gizli ölçü), görünen metin yuvanın üstünde basamaklarla sığar — iki biçimde de eski genişlik.
-    yuva = re.search(r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacYuvasi\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*(?:\.textCase\(nil\)\s*)?\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)\s*'
-                     r'\.hidden\(\)\s*\.overlay \{\s*SKYuvaMetni \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacMetni\(d\.kalanMs\) \+ " · "\) \+ kademe\)', ub)
+    yuva = re.search(r'SKYuvaMetni \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacYuvasi\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*(?:\.textCase\(nil\)\s*)?'
+                     r'\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)\s*\} icerik: \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacMetni\(d\.kalanMs\) \+ " · "\) \+ kademe\)', ub)
     yasa("D", bool(yuva), "deneme çipi yuvasız: uzak biçimde çip büyür, üst şeridi küçültür / kaydırır (`sayacYuvasi` gizli ölçü + `SKYuvaMetni`)")
     ym = blok(ub, "private struct SKYuvaMetni")
-    yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym,
+    yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym
+         and bool(re.search(r"yuva\(\)\s*\.hidden\(\)\s*\.overlay \{", ym)),
          "`SKYuvaMetni` şerit basamaklarını atadan gelen ölçeğe göre denemiyor (punto + aralık birlikte)")
     m = re.search(r"TimelineView\(\.countdown\(deadline: bitisAni\)\) \{ _ in\s*let kalan = kalanMs\s*Text\(String\(format: AppLocale\.t\(\"sk\.deneme\.acilim\.kalan\"\), SKDenemeKurali\.sayacMetni\(kalan\)\)\)", tor)
     yasa("D", bool(m), "sinemanın kalan süre satırı takvimli değil (durağan okuma donar)")
