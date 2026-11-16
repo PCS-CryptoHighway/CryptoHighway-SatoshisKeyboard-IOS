@@ -1,3 +1,20 @@
+## 2026-11-17 · iOS X358 · X359 · X360 + yüzde denetimi kalanları (denetim tur 10 delta · tur 11 · Onay 291 kalem 2, Ajan N) · dal `sk-x358-piyasa-kalan`, taban **738a9258** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · **push yok, iniş orkestranın**
+
+Kanıt `TF-2017-kanit/x358-kare/` (`OLCUM.md` · `sonra/`). Nöbet `x358_piyasa_kalan_guard` (K · P · U · B swiftc · F · W · E swiftc · S), mutasyon **36/36**; NOBET_TABANI 649 → **650**; filo **650 / 0**; Debug `BUILD SUCCEEDED` (uç dylib `079d1e83ac4b`).
+
+| Madde | Kök (taban 738a9258) | Yapılan · commit | Kanıt |
+|---|---|---|---|
+| 1 X358 klavye | `LeverageLimitMarket.swift:151` + `MarketBottomControls.swift:46-53` önbellek boşken «KLAVYE YOK» | bilinmeyen = neden / «BAĞLANIYOR…» (`SKYuzeyDurumu`, yuva kartının kalıbı), tuşlar kapalı ama soluk değil, kuşan bağlantısı yalnız bilinen «yok»ta · `d6b5810f` | ölçülemedi (istek 20 ms) · K + M1–M7 |
+| 2 Piyasa yoklaması | `Market.swift:595-605` `stop` yok | `stop(sahip: "piyasa")`, bölüm sahibi iletir · `e46f5b3a` (+ `d4232d22`) | Train'de 80 sn `/market` yok · Pro ↔ Fun × 5 grafik dolu |
+| 3 X359 | `Market.swift:602-604` `Task.detached` | eşzamanlı temizlik · `b7445e7d` | 2 / 2 geçişte satır PnL akıyor; pozisyon kapalı |
+| 4 120 sn tek sayı | `MarketViewModel.swift:111-126` başlık `cgReferans`a | başlık depodaki yüzdeyi okur (saf `acilisBirakilinca`) · `73cde9af` | swiftc B 5 vaka · x306 L 54/54 |
+| 5 emir fiyatı | `LongShortSheet.swift:242-275` | `.disabled(!fiyatBilinen)` · `e15da83b` | F · sunucu: MARKET fiyatı sunucuda ya da 503, LIMIT > 0 |
+| 6 cüzdan uPnL | `Wallet.swift:761,885` | `unrealizedPnlBilinen` kapısı · `2db44690` | W |
+| 7 X360 eksen | `CandleStickGraph.swift:619` yerelsiz + `Text(_:format:)` cihaz yereliyle eziyor | `SKGrafikEksenBicimi` (TradingChart kalıbı: 24 saat + uygulama dili) + hazır metin · `9f6001b5` · `a1f6b3da` | EN/TR US bölgesinde 24 saat, «Kas» |
+| 8 «—» sesli etiketi | — | `market.change24h.waiting.a11y` Onay baytları, 6 + 1 geçici yüzey · `86281d39` · `b4d18ef3` | S (sha) |
+
+Açık / DURAN: Piyasa Short / Long fiyat kapısı (öneri aşağıda raporda) · açılış hiç bilinmezken ≈ 0,1 puan ayrışma · Pro uPnL «$0.00» kırmızı (yuvarlama). Sıradaki: orkestra inişi.
+
 ## 2026-11-16 · iOS X354 · X355 · X357 — Piyasa akış doğrulaması bulguları (TF 2017 doğrulama 0be0d890 Y1 · Y2 · Y4, Ajan M) · dal `sk-x354-piyasa-donus`, taban **4377d0db** (origin/sk 0be0d890 + X350–X353) · worktree `IOS-x260` · dd `~/sk-data/dd-x260` · **push yok, iniş orkestranın**
 
 Kanıt `TF-2017-kanit/x354-kare/` (`OLCUM.md`: ikiye bölme + aynı tür tabloları · `bisect/` · `sonra/` · `kayit/`). İkiye bölme: X354 ve X355 sabahki adayda (`79c36e7e`) da VAR → bugünkü inişlerden önce; X357 de eskiden beri.
