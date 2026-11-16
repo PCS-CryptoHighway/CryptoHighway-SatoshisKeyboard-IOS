@@ -65,7 +65,7 @@ MUTANTLAR = [
     ("M20b rota itilen çipi geçirmez", KAB, ",\n                                        etkinCip: ekran.skItilenCipi))", "))", "C6"),
     # C7
     ("M21 ray seçili çipe kaymaz", RAYS, "            if let etkinCip { ray.scrollTo(etkinCip, anchor: nil) }\n", "", "C7"),
-    ("M22 çip kimliksiz", RAYS, "                    cipDugmesi(cip)\n                        .id(cip.id)\n", "                    cipDugmesi(cip)\n", "C7"),
+    ("M22 çip kimliksiz", RAYS, "                        cipDugmesi(cip)\n                            .id(cip.id)\n", "                        cipDugmesi(cip)\n", "C7"),  # X321 Y4: çipler pil bloğundan ayrı yığında (girinti +4)
     ("M23 çip ortaya kayar (kök ilk çipte oynar)", RAYS, "ray.scrollTo(etkinCip, anchor: nil)", "ray.scrollTo(etkinCip, anchor: .center)", "C7"),
     # C5
     ("M14 başka sayfada çıplak kart", OYN, "LFAModeStickyHeader(currentMode: .core, chrome: .lintel)",

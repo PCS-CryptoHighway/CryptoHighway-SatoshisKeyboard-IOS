@@ -142,22 +142,39 @@ struct SKRaySatiri: View {
         // çip (Train › REHBERLER) ekran dışında kalıyordu (`X258-kare/x265-sonra/
         // tr-train-tutorials-ust`). İlk görünüşte seçili çipe EN AZ kaydırma (`anchor:
         // nil`): çip zaten görünüyorsa ray kımıldamaz, kök ilk çiple aynı yerde açılır.
-        ScrollViewReader { ray in
-        ScrollView(.horizontal, showsIndicators: false) {
+        //
+        // X321 · Y4 · MOD ANAHTARI SABİT, ÇİP KENARDAN PAYLI (`son-dogrulama-7629847f/tr/
+        // 17a4`, `17b2`, `25-keyboard-ust`): pil + ⓘ + ayraç çiplerle AYNI kaydırma kabındaydı;
+        // sağdaki çipe en az kaydırma pili sola itip yarım bırakıyordu (Keyboard'da hiç
+        // görünmüyordu), çip de kabın kenarına yapışıp hapın köşesi kesik kalıyordu. Pil
+        // bloğu kabın DIŞINDA sabit durur (her sayfada tam), kaydırma yalnız çiplerde;
+        // çip payı kabın içerik kenar payıdır (`contentMargins`), en az kaydırma onu
+        // gözetir. Dinlenmede yerleşim aynı: ayraç → ilk çip 4 + 2, son çip → kenar 12.
+        HStack(spacing: 0) {
             HStack(spacing: normalizeWidth(2)) {
                 pil
                 bilgiDugmesi
                 ayrac
-                ForEach(dunya.ray(pilDegeri)) { cip in
-                    cipDugmesi(cip)
-                        .id(cip.id)
-                }
             }
-            .padding(.horizontal, normalizeWidth(12))
+            .padding(.leading, normalizeWidth(12))
             .frame(height: Self.satirBoyu)
             .padding(.bottom, Self.hedefTasmasi)
-        }
-        .padding(.bottom, -Self.hedefTasmasi)
+            .padding(.bottom, -Self.hedefTasmasi)
+            .fixedSize(horizontal: true, vertical: false)
+            ScrollViewReader { ray in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: normalizeWidth(2)) {
+                    ForEach(dunya.ray(pilDegeri)) { cip in
+                        cipDugmesi(cip)
+                            .id(cip.id)
+                    }
+                }
+                .frame(height: Self.satirBoyu)
+                .padding(.bottom, Self.hedefTasmasi)
+            }
+            .padding(.bottom, -Self.hedefTasmasi)
+            .contentMargins(.leading, normalizeWidth(2), for: .scrollContent)
+            .contentMargins(.trailing, normalizeWidth(12), for: .scrollContent)
         .onAppear {
             if let etkinCip { ray.scrollTo(etkinCip, anchor: nil) }
         }
@@ -168,6 +185,7 @@ struct SKRaySatiri: View {
         .onChange(of: etkinCip) { _, yeni in
             if let yeni { ray.scrollTo(yeni, anchor: nil) }
         }
+            }
         }
         .overlay(alignment: .top) {
             Rectangle()

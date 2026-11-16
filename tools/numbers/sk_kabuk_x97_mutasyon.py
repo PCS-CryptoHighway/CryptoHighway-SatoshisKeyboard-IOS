@@ -33,8 +33,8 @@ M = [
     ("M2 itilen LFA unutuldu", "G1", LFA, "(skKabukIcinde || skItilenEkran) ?", "skKabukIcinde ?"),
     ("M3 örtü elle sayı", "G1", ALT, "normalize(yukseklik + altPay + insetUst)", "normalize(57)"),
     ("M4 çip şekli söküldü", "G2", RAY, "                .contentShape(Self.hedefSekli)\n        }\n", "        }\n"),
-    ("M5 kap uzamıyor", "G2", RAY, "            .padding(.bottom, Self.hedefTasmasi)\n", ""),
-    ("M6 yerleşim büyüdü", "G2", RAY, "        .padding(.bottom, -Self.hedefTasmasi)\n", ""),
+    ("M5 kap uzamıyor", "G2", RAY, "                .padding(.bottom, Self.hedefTasmasi)\n            }\n", "            }\n"),  # X321 Y4: kaydırma kabı (pil bloğu ayrı)
+    ("M6 yerleşim büyüdü", "G2", RAY, "            }\n            .padding(.bottom, -Self.hedefTasmasi)\n", "            }\n"),
     ("M7 ray ⓘ kaymasız", "G2", RAY, ", dokunmaKaymasi: Self.hedefTasmasi / 2", ""),
     ("M8 ray tabanı ölçekli", "G2", RAY, "{ RDLOlcu.dokunmaTabani + cubukTasmasi }", "{ normalize(44) + cubukTasmasi }"),
     ("M9 ikon tuşu ölçekli", "G3", BAR, ".frame(width: RDLOlcu.dokunmaTabani, height: RDLOlcu.dokunmaTabani)\n                    .contentShape(Rectangle())\n                    .skAyakIzi(20)", ".frame(width: normalize(44), height: normalize(44))\n                    .contentShape(Rectangle())\n                    .skAyakIzi(20)"),

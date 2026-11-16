@@ -47,8 +47,9 @@ def main() -> int:
         h.append(f"Y1 ray yüksekliği {m.group(1)} ≠ 37 (M0, X114-Ö1)")
     if not re.search(r"satirBoyu: CGFloat \{ RDLOlcu\.rayYuksekligi \}", r):
         h.append("Y2 `satirBoyu` `RDLOlcu.rayYuksekligi`ten okunmuyor")
-    if not re.search(r"\.frame\(height: Self\.satirBoyu\)", r):
-        h.append("Y2 ray satırı `.frame(height: Self.satirBoyu)` taşımıyor")
+    # X321 Y4: satır iki parça — sabit pil bloğu + kayan çipler; ikisi de aynı boyda (2 çerçeve).
+    if len(re.findall(r"\.frame\(height: Self\.satirBoyu\)", r)) != 2:
+        h.append("Y2 ray satırı (pil bloğu + çip yığını) `.frame(height: Self.satirBoyu)` taşımıyor (2 bekleniyor)")
     olcekli = re.findall(r"\bnormalize(?:Height)?\(", r)
     if olcekli:
         h.append(f"Y3 SKRaySatiri'de {len(olcekli)} ölçekli çağrı (`normalize(`/`normalizeHeight(`) — ray ölçeksiz olmalı")
