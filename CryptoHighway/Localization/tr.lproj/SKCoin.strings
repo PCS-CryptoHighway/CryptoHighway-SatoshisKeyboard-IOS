@@ -59,6 +59,8 @@
 /* CARAVAN · OFFICIAL alımı — onay · adet · makbuz (h.50). */
 "caravan.resmi.adet" = "ADET";
 "caravan.resmi.toplam" = "TOPLAM";
+"caravan.resmi.hat.ekipman" = "TEÇHİZAT";
+"caravan.resmi.hat.doktrin" = "DOKTRİN";
 "caravan.resmi.azami" = "Bir alımda en çok %dx.";
 "caravan.resmi.onay.baslik" = "%1$@ %2$dx alınsın mı?";
 "caravan.resmi.onay.mesaj" = "%2$@ gold'undan %1$@ gold.";

@@ -69,6 +69,8 @@ enum SKCoinMetin {
         "coin.kasa.hata.ag": "Could not reach the server; try again, you won't pay twice.",
         "caravan.resmi.adet": "QUANTITY",
         "caravan.resmi.toplam": "TOTAL",
+        "caravan.resmi.hat.ekipman": "EQUIPMENT",
+        "caravan.resmi.hat.doktrin": "DOCTRINE",
         "caravan.resmi.azami": "Up to %dx per purchase.",
         "caravan.resmi.onay.baslik": "Buy %1$@ %2$dx?",
         "caravan.resmi.onay.mesaj": "%1$@ gold from your %2$@ gold.",

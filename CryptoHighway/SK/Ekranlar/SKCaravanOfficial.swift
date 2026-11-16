@@ -280,7 +280,7 @@ struct SKCaravanOfficialListesi: View {
                           dilAnahtari: "sk.caravan.official.yukleniyor")
                 .padding(.top, normalize(24))
         case .cevrimdisi:
-            SKYuzeyKarti(baslik: Self.rozet, rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
+            SKYuzeyKarti(baslik: Self.rozet, rozet: SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlAmber)) {
                 SKYuzeyDurumu(metin: "The official store needs the game server.",
                               dilAnahtari: "sk.caravan.official.cevrimdisi")
             }
@@ -345,9 +345,19 @@ struct SKCaravanOfficialListesi: View {
         return SKCoinMetin.t("caravan.resmi.onay.baslik", n.satir.name, n.adet)
     }
 
+    /// Onay 290 (2) · X339: sunucunun raf kodu (`ResmiHat` = `EQUIPMENT` | `DOCTRINE`, sözleşme; değişmez)
+    /// rozette oyuncunun dilinde (TR «TEÇHİZAT» · «DOKTRİN»); bilinmeyen kodda ham değer (uydurulmaz).
+    static func hatRozeti(_ line: String) -> String {
+        switch line {
+        case "EQUIPMENT": return SKCoinMetin.t("caravan.resmi.hat.ekipman")
+        case "DOCTRINE": return SKCoinMetin.t("caravan.resmi.hat.doktrin")
+        default: return line
+        }
+    }
+
     private func satirKarti(_ satir: SKResmiVitrinSatiri, azami: Int) -> some View {
         let adet = min(max(1, adetler[satir.itemCode] ?? 1), azami)
-        return SKYuzeyKarti(baslik: satir.name, rozet: SKRozet(metin: satir.line, renk: .rdlSoluk), yogun: true) {
+        return SKYuzeyKarti(baslik: satir.name, rozet: SKRozet(metin: Self.hatRozeti(satir.line), renk: .rdlSoluk), yogun: true) {
             VStack(alignment: .leading, spacing: normalize(8)) {
                 HStack(spacing: normalize(8)) {
                     SKParaCipi(deger: TrueScale.exact(satir.priceGold, dil: AppLocale.paraDili), birim: .gold, renk: .rdlMetin)

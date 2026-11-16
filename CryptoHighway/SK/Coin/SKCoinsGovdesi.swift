@@ -131,7 +131,7 @@ struct SKCoinsGovdesi: View {
                 }
             } else {
                 SKYuzeyKarti(baslik: "COINS", dilAnahtari: "sk.terminal.pil.coins",
-                             rozet: SKRozet(metin: "OFFLINE", renk: .rdlAmber)) {
+                             rozet: SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlAmber)) {
                     SKYuzeyDurumu(metin: SKCoinMetin.t("coin.cevrimdisi"))
                 }
             }
