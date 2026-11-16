@@ -240,7 +240,7 @@ def acilista_ister(t: str) -> bool:
 
 
 def klavye(yasa: dict[str, list[str]], kontrol: str, dosyalar: list[tuple[str, str]]) -> int:
-    if kontrol and not re.search(r"\.task \{\s*if lfaVM\.badgeSlots\.isEmpty \{ lfaVM\.fetchAllBadgeSlots\(\) \}\s*\}", kontrol):
+    if kontrol and not re.search(r"\.task \{\s*if lfaVM\.badgeSlots\.isEmpty \{ lfaVM\.fetchAllBadgeSlots\(\) \}", kontrol):
         yasa["K"].append("MarketBottomControls yuva hâlini istemiyor (soğuk açılışta Pro'ya girmeden «KLAVYE YOK»)")
     tip_dosya: dict[str, str] = {}
     for rel, t in dosyalar:

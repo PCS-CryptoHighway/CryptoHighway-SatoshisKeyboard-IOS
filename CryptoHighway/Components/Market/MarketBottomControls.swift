@@ -40,6 +40,9 @@ struct MarketBottomControls: View {
     private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }
     /// X358 — yuva hâli henüz bilinmiyor (önbellek boş); nedeni `LeverageLimitMarket`in klavye satırı söyler.
     private var klavyeBilinmiyor: Bool { lfaVM.badgeSlots.isEmpty }
+    /// X358 tur 13 § 8 — yuva isteği DÜŞTÜ (önbellek boş + nedeni var): tuşlar soluk (kapalı ve nedeni klavye satırında);
+    /// istek uçarken soluk değil (emir yüklenirkenki kalıp).
+    private var klavyeHatali: Bool { lfaVM.badgeSlots.isEmpty && lfaVM.badgeSlotsHali != nil }
     /// X358 tur 13 § 4 — MARKET kipi (`selection != 0`; 0 = Limit, `MarketScreenViewModel.isLimitOrder`) ve fiyat yok.
     private var fiyatBekleniyor: Bool { selection != 0 && !fiyatBilinen }
 
@@ -58,7 +61,7 @@ struct MarketBottomControls: View {
             // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);
             // nedeni üstteki klavye satırı söyler. «Soluk + KLAVYEYİ KUŞAN» yalnız klavyenin GERÇEKTEN olmadığı hâlde.
             .disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)
-            .opacity(klavyeYok ? 0.4 : 1.0)
+            .opacity(klavyeYok || klavyeHatali ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
 
             // X358 tur 13 § 4 — fiyat beklenirken kapalı tuş nedenini söyler (var olan «istek yolda» sözü, yeni söz yok).
@@ -105,6 +108,18 @@ struct MarketBottomControls: View {
         // atış, yalnız önbellek boşken; `.task` kuruluş turundan sonraki tura.
         .task {
             if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }
+            // X358 tur 13 § 8 — düşen istek ekran görünürken geri çekilerek yeniden istenir (2 → … → 60 sn, uçan istek
+            // varken hiç; `SKYenidenDeneme`). `.task` ekranla iptal olur; önbellek dolunca döngü biter.
+            var bekle = SKYenidenDeneme.ilkSn
+            while !Task.isCancelled, lfaVM.badgeSlots.isEmpty {
+                try? await Task.sleep(nanoseconds: bekle * 1_000_000_000)
+                guard !Task.isCancelled else { return }
+                if SKYenidenDeneme.istenir(onbellekBos: lfaVM.badgeSlots.isEmpty, hataVar: lfaVM.badgeSlotsHali != nil,
+                                           ucuyor: lfaVM.isBadgeSlotsLoading) {
+                    lfaVM.fetchAllBadgeSlots()
+                    bekle = SKYenidenDeneme.sonraki(bekle)
+                }
+            }
         }
     }
 }

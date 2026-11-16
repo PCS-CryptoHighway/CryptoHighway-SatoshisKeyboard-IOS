@@ -32,7 +32,7 @@ STOP_YENI = ("    func stop(sahip: String? = nil) {\n" + SAHIP_DENETIM + "      
              "        if isLoading { isLoading = false }\n        if isLoadingTickers { isLoadingTickers = false }\n    }\n")
 STOP_ESKI = ("    nonisolated func stop(sahip: String? = nil) {\n        Task { @MainActor [weak self] in\n"
              "            self?.isStarted = false\n            self?.cancellables.removeAll()\n        }\n    }\n")
-ISTE = "        .task {\n            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }\n        }\n"
+ISTE = "            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }\n"   # X358 tur 13 § 8: .task'ta yeniden deneme döngüsü de var
 ESKI_ETIKET = """private func labelFormat(for interval: String) -> Date.FormatStyle {
     switch interval {
     case "1s", "1m", "3m", "5m", "30m": return .HHmm24

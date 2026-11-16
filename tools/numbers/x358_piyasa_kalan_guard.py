@@ -33,6 +33,16 @@ Kaynak: `DENETIM-TUR10-X350-2026-11-16.md` (delta 1 · 2 · 4 · 5) + `DENETIM-T
      Geçici yüzeyler (Piyasa başlığı · arama satırı · Pro başlık kartı · liste satırı yüzdesi · CoinValue coin bağlamı ·
      `CoinStatsCard` «24sa») etiketi doğru kapıyla alır; kalıcı yüzeyler almaz (CoinValue eşya bağlamı `false`, CoinStatsCard
      yalnız 24 sa çağrısı). Tutar + yüzde birlikte bilinmezken tek etiket.
+  TUR 13 (denetim `DENETIM-TUR13-X358-2026-11-17.md`) ekleri:
+  P+V  yoklama grafik isteğinden AYRI görünürlük bayrağına bağlı (Piyasa `onAppear` / `onDisappear`); `SKYoklamaGorunurlugu`
+       swiftc V1–V4 (alt sayfadan dönüşte grafik start etmeden açık).
+  U    PnL aboneliği tek yazıcı + tek kuyruk sıçraması; boşaltma yalnız son yazandan (`SKPnlAbonelikSahibi` swiftc U1–U4);
+       uygulamada sahipsiz `updatePnlPositions([])` yok.
+  R    düşen yuva isteği geri çekilerek yeniden istenir, düşmüşken tuşlar soluk (`SKYenidenDeneme` swiftc R1–R3).
+  F    emir kapısı yalnız MARKET'te ve konuşur; Piyasa Short / Long MARKET'te fiyat bilinmezken kapalı + neden.
+  W    uPnL rengi gösterilen tutarın yönünden (`SKSanalDolar.yon`).
+  S    eşya bağlamı «24sa»: değer `nil`, etiket yok.
+  `kod()` `/* … */` blok yorumlarını da atar.
   V1 VAKUM — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X358_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -61,6 +71,7 @@ F = {
     "emir": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
     "eksen": "NewComponents/Crypto/SKGrafikEksenBicimi.swift",
     "pnlsahip": "Service/RealTime/SKPnlAbonelikSahibi.swift",
+    "deneme": "Components/Market/SKYenidenDeneme.swift",
     "rts": "Service/RealTime/RealTimeService.swift",
     "liste": "Components/CryptoMarket/Positions/PositionsList.swift",
     "grafik": "NewComponents/Crypto/TradingChart.swift",
@@ -100,6 +111,18 @@ vaka("U", 3, "sahipsiz yazım (Sinyal) sahipliği bırakır: kimsenin boşaltmas
 var ps4 = SKPnlAbonelikSahibi()
 ps4.abone("pro")
 vaka("U", 4, "aynı sahip iki kez bırakamaz", ps4.birakabilir("pro") && !ps4.birakabilir("pro"))
+
+// ── R · yeniden deneme ──
+var rb = SKYenidenDeneme.ilkSn, rs: [UInt64] = []
+for _ in 0..<7 { rs.append(rb); rb = SKYenidenDeneme.sonraki(rb) }
+vaka("R", 1, "bekleme geri çekilir, tavanda durur (\(rs))", rs == [2, 4, 8, 16, 32, 60, 60])
+vaka("R", 2, "yalnız düşmüş + boş + uçuşsuz hâlde istenir",
+     SKYenidenDeneme.istenir(onbellekBos: true, hataVar: true, ucuyor: false)
+        && !SKYenidenDeneme.istenir(onbellekBos: true, hataVar: true, ucuyor: true)
+        && !SKYenidenDeneme.istenir(onbellekBos: true, hataVar: false, ucuyor: false)
+        && !SKYenidenDeneme.istenir(onbellekBos: false, hataVar: true, ucuyor: false))
+let dk = (0..<200).reduce((t: UInt64(0), n: 0, b: SKYenidenDeneme.ilkSn)) { a, _ in a.t >= 600 ? a : (a.t + a.b, a.n + 1, SKYenidenDeneme.sonraki(a.b)) }
+vaka("R", 3, "10 dakikada en çok \(dk.n) istek (fırtına yok, ≤ 15)", dk.n <= 15)
 
 // ── V · yoklama görünürlüğü ──
 var gv = SKYoklamaGorunurlugu()
@@ -245,7 +268,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
     for x in satir:
         if x.startswith("FAIL "):
             yasa[x[5]].append(x[5:])
-    for h, n in (("B", 5), ("E", 6), ("U", 4), ("V", 4)):
+    for h, n in (("B", 5), ("E", 6), ("U", 4), ("V", 4), ("R", 3)):
         gelen = len([x for x in satir if x[3:4] == h or x[5:6] == h])
         if gelen != n:
             yasa[h].append(f"{h} vakaları eksik ({gelen}/{n})")
@@ -253,7 +276,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "V", "B", "F", "W", "E", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "V", "R", "B", "F", "W", "E", "S", "V1")}
     ham = {k: oku(v, yasa) for k, v in F.items()}
     t = {k: (v if k in ("en", "tr", "saf24", "eksen") else kod(v)) for k, v in ham.items()}
     dosyalar: list[tuple[str, str]] = []
@@ -278,13 +301,23 @@ def main() -> int:
     if "guard klavyeHaliBilinen else { return Color.rdlSoluk }" not in govde(L, "private var keyboardAccent: Color"):
         yasa["K"].append("bilinmeyen hâl yön rengi alıyor (zarar kırmızısı «yok» der)")
     if "private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }" not in C \
-            or ".opacity(klavyeYok ? 0.4 : 1.0)" not in C or not re.search(r"if klavyeYok \{[^}]*router\.pushCryptoEquipment\(\)", C, re.S):
+            or ".opacity(klavyeYok || klavyeHatali ? 0.4 : 1.0)" not in C or not re.search(r"if klavyeYok \{[^}]*router\.pushCryptoEquipment\(\)", C, re.S):
         yasa["K"].append("MarketBottomControls soluklaştırma / kuşan bağlantısı bilinen «yok»a (`klavyeYok`) bağlı değil")
     for anahtar in ('"market.leverage.noKeyboard"', '"trade.leverage.equipToTrade"', '"trade.keyboard.equip"'):
         for rel, s in dosyalar:
             for m in re.finditer(re.escape(anahtar), s):
                 if not kapili(s, m.start(), ("klavyeHaliBilinen", "klavyeYok", "keyboardMissing")):
                     yasa["K"].append(f"{rel}: {anahtar} bilinen kapısı (`klavyeHaliBilinen` / `klavyeYok` / `keyboardMissing`) dışında basılıyor")
+    # tur 13 § 8: düşen yuva isteği geri çekilerek yeniden istenir; düşmüşken tuşlar soluk.
+    if "private var klavyeHatali: Bool { lfaVM.badgeSlots.isEmpty && lfaVM.badgeSlotsHali != nil }" not in C \
+            or ".opacity(klavyeYok || klavyeHatali ? 0.4 : 1.0)" not in C:
+        yasa["K"].append("yuva isteği düşmüşken tuşlar parlak (sessiz ölü tuş, tur 13 § 8)")
+    gt = next((C[m.start():] for m in re.finditer(r"\.task \{", C)), "")
+    gt = govde(gt, "{") if gt else ""
+    if not re.search(r"while !Task\.isCancelled, lfaVM\.badgeSlots\.isEmpty \{\s*try\? await Task\.sleep\(nanoseconds: bekle \* 1_000_000_000\)", gt) \
+            or "SKYenidenDeneme.istenir(onbellekBos: lfaVM.badgeSlots.isEmpty, hataVar: lfaVM.badgeSlotsHali != nil," not in gt \
+            or "bekle = SKYenidenDeneme.sonraki(bekle)" not in gt or "var bekle = SKYenidenDeneme.ilkSn" not in gt:
+        yasa["K"].append("düşen yuva isteği geri çekilmeli yeniden istenmiyor (ya da bekleme / uçuş kapısı yok)")
     if 'private var keyboardMissing: Bool {\n        !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped' not in t["emir"]:
         yasa["K"].append("LongShortSheet `keyboardMissing` önbellek boşken «yok» diyor")
 
@@ -425,7 +458,7 @@ def main() -> int:
     if "degisim24Bekleniyor: !isItemContext" not in cd or "change24h: isItemContext ? nil :" not in cd:
         yasa["S"].append("CoinDetail eşya bağlamında «24sa» kalıcı «—»ya etiket veriyor ya da başka coinin yüzdesini basıyor (tur 13 § 7)")
 
-    n = yurut(ham["saf24"] + "\n" + ham["eksen"] + "\n" + ham["pnlsahip"], ym.group(1), ym.group(2), yasa)
+    n = yurut(ham["saf24"] + "\n" + ham["eksen"] + "\n" + ham["pnlsahip"] + "\n" + ham["deneme"], ym.group(1), ym.group(2), yasa)
     return bitir(yasa, n)
 
 
