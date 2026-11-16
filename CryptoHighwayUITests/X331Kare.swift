@@ -13,6 +13,7 @@
 //                            UYARILAR · KONSEY).
 //    · testSonRotalar      — denetim (DENETIM-TUR5 § 1 · madde 4): hedef dünya açılmış → başka dünya → çekmece ›
 //                            DERSLER · USTALIK DERSİ · İLERLEME · SİNYAL PANOSU · MANİPÜLASYON · CANLI AKIŞ.
+//    · testAyniSekme       — ikinci denetim: aynı sekmede aynı satır sayfayı yeniden kurmaz (yerinde kalır).
 //    · testKaydirma        — madde 1: DERSLER açık + aşağı kaydırılmış → Fun → çekmece › DERSLER: sayfa tepeden mi.
 //    · testTrueMind        — madde 2: Train açılmış → Fun → çekmece › TRUE MIND: Activity karta kayıyor mu.
 //    · testTablolar        — madde 3: Train'den çekmece › TABLOLAR (Fun yığınına itilen satır): veri geliyor mu.
@@ -157,6 +158,20 @@ final class X331Kare: XCTestCase {
         dunyaTusu(app, "Fun")
         cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "kaydirma-donus")
         ustOlc(app, "kaydirma-donus")
+        app.terminate()
+    }
+
+    /// İkinci denetim (DENETIM-TUR6 § A-1): AYNI sekmede DERSLER kaydırılmışken çekmece › DERSLER — sayfa yerinde
+    /// kalır (yeniden kurulmaz; taban davranışı), menü ve metin konumları değişmez.
+    func testAyniSekme() {
+        let app = baslat(["-sk_dunya", "terminal"])
+        dunyaTusu(app, "Train")
+        cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "ayni-ilk")
+        kaydirAsagi(app, 2)
+        ustOlc(app, "ayni-asagida")
+        kaydet("ayni-asagida")
+        cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "ayni-donus")
+        ustOlc(app, "ayni-donus")
         app.terminate()
     }
 

@@ -268,12 +268,15 @@ final class SKKabukDurumu: ObservableObject {
     /// sekmenin gösterilişi sayfaya son olarak `onAppear` verir, görev yeniden koşar.
     func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter) {
         let acikCip = rayCipi[dunya]
+        // X331 ikinci denetim (DENETIM-TUR6 § A-1): yeniden kurulum yalnız BAŞKA sekmeden gelince. Aynı dünyada aynı
+        // satır tabandaki gibi hiçbir şey yapmaz (görünen sayfanın yerel durumu — LASER koşusu, düello odası — silinmez).
+        let baskaSekme = router.activeTab != dunya.yigin
         if let pil, dunya != .pro { sec(dunya, pil) }
         let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pilDegeri(dunya, proCoin: router.proSelectedCoin))
         let ac: () -> Void = { [weak self] in
             if let cip {
-                // X331 denetim: aynı çip zaten açıksa sayfa yeniden kurulur (tepeden; kayma sıfırlanır).
-                if acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }
+                // X331 denetim: başka sekmeden gelinip aynı çip zaten açıksa sayfa yeniden kurulur (tepeden; kayma sıfırlanır).
+                if baskaSekme, acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }
                 self?.cipSec(dunya, cip.ad)
                 SKRayKoku.secildi(yol, router: router)
             } else {

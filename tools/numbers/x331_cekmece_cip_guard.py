@@ -24,7 +24,8 @@ Yalnız İTME (`yol.yurut`, çip yok) sekme değişimini bekler: doğru yığın
   A  AYNI ÇİP TEPEDEN (denetim DENETIM-TUR5 § 1, `:274-280`) — hedef dünyada aynı çip zaten açıkken çekmeceden
      seçilince `rayCipi` aynı değere döner, yayın birleşir: sayfa kaydırılmış yerde kalıyor, X320 sıfırlaması
      koşmuyordu (cihazda: menü y = -80). `raydaAc` önceki çipi `sec`ten ÖNCE okur, aynıysa `cipAcilisi[dunya]`
-     sayacını artırır; `SKDunyaSekmesi` kökü `.id(durum.cipAcilisi[dunya, default: 0])` ile kurar ve sayaç
+     sayacını YALNIZ başka sekmeden gelince (`baskaSekme`, DENETIM-TUR6 § A-1) artırır — aynı dünyada aynı
+     satır taban gibi hiçbir şey yapmaz (LASER koşusu / düello odası silinmez); `SKDunyaSekmesi` kökü `.id(durum.cipAcilisi[dunya, default: 0])` ile kurar ve sayaç
      değişince `SKUstKayma.icin(dunya).yaz(0)` + `NavigatorKuculmesi.skKabuk.sifirla()` koşar.
   R  ROL — `SKCekmeceIcerigi.sahip` dünya satırını kendi dünyası + piliyle döndürür; çekmecenin dünya bölümleri
      rayları okur (`dunya.ray(secenek.anahtar)`); dünya içi açılan çipler (`SKRayKoku.icerideAcilanlar`: M3 · M4 ·
@@ -129,8 +130,15 @@ def main() -> int:
         i_oku, i_sec = ray.find("let acikCip = rayCipi[dunya]"), ray.find("if let pil, dunya != .pro { sec(dunya, pil) }")
         if i_oku < 0 or i_sec < 0 or i_oku > i_sec:
             yasa["A"].append("`raydaAc` açık çipi `sec`ten (çipi düşürür) ÖNCE okumuyor")
-        if "if acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }" not in ray:
-            yasa["A"].append("aynı çip yeniden seçilince `cipAcilisi[dunya]` artmıyor (sayfa kaydırılmış yerde kalır)")
+        artis = re.findall(r"if (.*?)\{ self\?\.cipAcilisi\[dunya, default: 0\] \+= 1 \}", ray)
+        if not artis:
+            yasa["A"].append("başka sekmeden aynı çip seçilince `cipAcilisi[dunya]` artmıyor (sayfa kaydırılmış yerde kalır)")
+        elif len(artis) != 1 or artis[0].strip() != "baskaSekme, acikCip == cip.ad":
+            yasa["A"].append(f"`cipAcilisi` artışı yalnız «başka sekme + aynı çip» koşulunda değil (`{artis}`) — aynı "
+                             "dünyada aynı satır sayfanın yerel durumunu silmemeli (DENETIM-TUR6 § A-1)")
+        i_bs = ray.find("let baskaSekme = router.activeTab != dunya.yigin")
+        if i_bs < 0 or i_bs > ray.find("let ac: () -> Void"):
+            yasa["A"].append("`baskaSekme` açılış kapanışından ÖNCE `router.activeTab != dunya.yigin` ile okunmuyor")
     if metin["durum"] and "@Published private(set) var cipAcilisi: [SKDunya: Int] = [:]" not in metin["durum"]:
         yasa["A"].append("`cipAcilisi` yayınlanan sayaç değil")
     sek = metin["kokkabuk"]
