@@ -689,6 +689,8 @@ private struct SKDunyaSekmesi: View {
             // Kökte ya dünyanın kendi kökü ya da dünya İÇİNDE açılan ray çipi
             // (M3 · I4-A `SKRayKoku`); ray seçili çipi gösterir.
             SKRayKoku.icerik(dunya: dunya, pilDegeri: pilDegeri, cip: durum.rayCipi[dunya])
+                // X331 denetim: çekmeceden aynı çip yeniden seçilince sayfa tepeden yeniden kurulur.
+                .id(durum.cipAcilisi[dunya, default: 0])
                 .skRotaHedefleri(router: router, dunya: dunya)
                 .enableFullSwipeBack()
                 // Pro'nun kendi kökü (`CryptoView`) çubuğu içeriğinde çizer (#9);
@@ -717,6 +719,11 @@ private struct SKDunyaSekmesi: View {
         // sayfaya (EVENTS, MASTERCLASS) geçilince eski ofset kalıyor, çubuk + ray + şerit hiç
         // dönmüyordu. Çip değişimi o dünyanın kaymasını ve kapsülü tepeye döndürür.
         .onChange(of: durum.rayCipi[dunya]) { _, _ in
+            SKUstKayma.icin(dunya).yaz(0)
+            NavigatorKuculmesi.skKabuk.sifirla()
+        }
+        // X331 denetim: aynı çip çekmeceden yeniden seçildi (`rayCipi` değişmedi) — aynı sıfırlama.
+        .onChange(of: durum.cipAcilisi[dunya]) { _, _ in
             SKUstKayma.icin(dunya).yaz(0)
             NavigatorKuculmesi.skKabuk.sifirla()
         }

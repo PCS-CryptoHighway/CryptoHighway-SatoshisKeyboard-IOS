@@ -21,6 +21,11 @@ Yalnız İTME (`yol.yurut`, çip yok) sekme değişimini bekler: doğru yığın
      `ac()` eşzamanlı; `bekleyenAcilisiKos` kapanışı eşzamanlı koşar.
   K  KAPI — çekmecenin `.yol` satırı sahip dünyası varsa `durum.raydaAc(` ile açılır; `SKKokKabuk` `dunyaIstegi`
      onChange'i sekmeyi seçer, sonra `bekleyenAcilisiKos()`.
+  A  AYNI ÇİP TEPEDEN (denetim DENETIM-TUR5 § 1, `:274-280`) — hedef dünyada aynı çip zaten açıkken çekmeceden
+     seçilince `rayCipi` aynı değere döner, yayın birleşir: sayfa kaydırılmış yerde kalıyor, X320 sıfırlaması
+     koşmuyordu (cihazda: menü y = -80). `raydaAc` önceki çipi `sec`ten ÖNCE okur, aynıysa `cipAcilisi[dunya]`
+     sayacını artırır; `SKDunyaSekmesi` kökü `.id(durum.cipAcilisi[dunya, default: 0])` ile kurar ve sayaç
+     değişince `SKUstKayma.icin(dunya).yaz(0)` + `NavigatorKuculmesi.skKabuk.sifirla()` koşar.
   R  ROL — `SKCekmeceIcerigi.sahip` dünya satırını kendi dünyası + piliyle döndürür; çekmecenin dünya bölümleri
      rayları okur (`dunya.ray(secenek.anahtar)`); dünya içi açılan çipler (`SKRayKoku.icerideAcilanlar`: M3 · M4 ·
      kabuk 2 · Train · CH ekran tablosu) sayılır ve HER BİRİ bu tek yoldan açılır. Sayı raporlanır.
@@ -78,7 +83,7 @@ def kume(metin: str, ad: str) -> set[str]:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"C": [], "I": [], "K": [], "R": [], "V1": []}
+    yasa: dict[str, list[str]] = {"C": [], "I": [], "K": [], "A": [], "R": [], "V1": []}
     metin: dict[str, str] = {}
     for ad, yol in DOSYALAR.items():
         try:
@@ -119,6 +124,26 @@ def main() -> int:
             yasa["I"].append("aynı dünyada açılış eşzamanlı değil (`else { bekleyenAcilis = nil; ac() }` yok)")
         if "if let pil, dunya != .pro { sec(dunya, pil) }" not in ray:
             yasa["I"].append("pil seçimi çipten önce yazılmıyor")
+    # A · aynı çip tepeden
+    if ray:
+        i_oku, i_sec = ray.find("let acikCip = rayCipi[dunya]"), ray.find("if let pil, dunya != .pro { sec(dunya, pil) }")
+        if i_oku < 0 or i_sec < 0 or i_oku > i_sec:
+            yasa["A"].append("`raydaAc` açık çipi `sec`ten (çipi düşürür) ÖNCE okumuyor")
+        if "if acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }" not in ray:
+            yasa["A"].append("aynı çip yeniden seçilince `cipAcilisi[dunya]` artmıyor (sayfa kaydırılmış yerde kalır)")
+    if metin["durum"] and "@Published private(set) var cipAcilisi: [SKDunya: Int] = [:]" not in metin["durum"]:
+        yasa["A"].append("`cipAcilisi` yayınlanan sayaç değil")
+    sek = metin["kokkabuk"]
+    if sek:
+        i_ic = sek.find("SKRayKoku.icerik(dunya: dunya, pilDegeri: pilDegeri, cip: durum.rayCipi[dunya])")
+        i_id = sek.find(".id(durum.cipAcilisi[dunya, default: 0])", i_ic if i_ic >= 0 else 0)
+        i_rh = sek.find(".skRotaHedefleri(router: router, dunya: dunya)", i_ic if i_ic >= 0 else 0)
+        if i_ic < 0 or i_id < 0 or i_rh < 0 or not (i_ic < i_id < i_rh):
+            yasa["A"].append("`SKDunyaSekmesi` kökü `cipAcilisi` kimliğiyle kurulmuyor")
+        sif = blok(sek, ".onChange(of: durum.cipAcilisi[dunya]) { _, _ in")
+        if "SKUstKayma.icin(dunya).yaz(0)" not in sif or "NavigatorKuculmesi.skKabuk.sifirla()" not in sif:
+            yasa["A"].append("`cipAcilisi` değişince kayma + kapsül sıfırlanmıyor (X320 kuralı)")
+
     kos = govde(metin["durum"], "func bekleyenAcilisiKos()")
     if metin["durum"] and (not kos or "ac?()" not in kos or re.search(r"DispatchQueue|Task\s*\{|asyncAfter", kos)):
         yasa["I"].append("`bekleyenAcilisiKos` bekleyen açılışı eşzamanlı koşmuyor")
@@ -173,7 +198,7 @@ def main() -> int:
     if kirmizi:
         print(f"🔴 x331_cekmece_cip: {kirmizi} ihlal")
         return 1
-    print(f"🟢 x331_cekmece_cip: C I K R V1 yeşil · {sayi} satır tek yoldan (raydaAc), çip sekme isteğinden önce")
+    print(f"🟢 x331_cekmece_cip: C I K A R V1 yeşil · {sayi} satır tek yoldan (raydaAc), çip sekme isteğinden önce")
     return 0
 
 

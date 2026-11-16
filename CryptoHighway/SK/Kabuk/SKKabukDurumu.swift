@@ -112,6 +112,12 @@ final class SKKabukDurumu: ObservableObject {
     /// açıldığını `SKRayKoku` söyler; burada yalnız seçim yaşar.
     @Published private(set) var rayCipi: [SKDunya: String] = [:]
 
+    /// X331 denetim (DENETIM-TUR5 § 1): çekmeceden AYNI çip yeniden seçildi — sayaç artar, dünyanın kökü
+    /// yeniden kurulur (`SKDunyaSekmesi` `.id`) ve X320'nin kayma sıfırlaması koşar. `rayCipi` aynı değere
+    /// dönünce yayın birleşir, sayfa kaydırılmış yerde kalıyordu (çubuk + şerit gizli); tabanda (79c36e7e)
+    /// çip bir tur `nil` kaldığı için sayfa tepeden kurulurdu. Kural: çekmeceden seçilen sayfa tepeden açılır.
+    @Published private(set) var cipAcilisi: [SKDunya: Int] = [:]
+
     /// Pro'nun COIN'i — TEK kaynak (M1-E · E-2, notu §2.2: "coin seçimi üç
     /// yerde" → ray pili, ProCoinCard, tekrar basış hepsi buradan okur).
     /// `CryptoView` kendi `selectedCoin`ini buraya AYNALAR (Classic'te de
@@ -261,10 +267,13 @@ final class SKKabukDurumu: ObservableObject {
     /// sınırda ÇEVRİMDIŞI; sunucu ayaktaydı). Çip sekme gizliyken seçilince
     /// sekmenin gösterilişi sayfaya son olarak `onAppear` verir, görev yeniden koşar.
     func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter) {
+        let acikCip = rayCipi[dunya]
         if let pil, dunya != .pro { sec(dunya, pil) }
         let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pilDegeri(dunya, proCoin: router.proSelectedCoin))
         let ac: () -> Void = { [weak self] in
             if let cip {
+                // X331 denetim: aynı çip zaten açıksa sayfa yeniden kurulur (tepeden; kayma sıfırlanır).
+                if acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }
                 self?.cipSec(dunya, cip.ad)
                 SKRayKoku.secildi(yol, router: router)
             } else {
