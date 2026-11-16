@@ -18,6 +18,10 @@ NOBET = KOK / "tools/numbers/x306_24saat_degisim_guard.py"
 SAF = "CryptoHighway/NewComponents/Crypto/SK24SaatDegisim.swift"
 MVM = "CryptoHighway/ViewModel/MarketViewModel.swift"
 SERVIS = "CryptoHighway/Service/BackendService/MarketService.swift"
+DEPO = "CryptoHighway/ViewModel/MarketVM/PriceStore.swift"
+YOKLAMA = "CryptoHighway/Service/RealTime/PriceTickService.swift"
+SATIR = "CryptoHighway/View/Main/Pro/CryptoTickerRow.swift"
+DETAY = "CryptoHighway/View/Main/Pro/CoinDetailView.swift"
 
 MUTANTLAR = [
     ("M1 referans işareti ters (anlık + değişim)", SAF, "let r = anlik - degisim", "let r = anlik + degisim", "D"),
@@ -32,10 +36,33 @@ MUTANTLAR = [
      "                self.lastPrice = price\n                self.applyTickToCandles(price: price)\n            }", "R"),
     ("M9 referans yüksek uçtan", MVM, "self.gun24Referans = ticker.gun24Referans",
      "self.gun24Referans = SK24SaatDegisim.referans(anlik: ticker.high24h ?? 0, degisim: ticker.priceChange24h)", "R"),
-    ("M16 ticker referansı yüksek uçtan", SERVIS, "SK24SaatDegisim.referans(anlik: currentPrice, degisim: priceChange24h)",
-     "SK24SaatDegisim.referans(anlik: high24h ?? 0, degisim: priceChange24h)", "K"),
+    ("M16 ticker referansı yüksek uçtan", SERVIS, "anlik: currentPrice, degisim: priceChange24h) }",
+     "anlik: high24h ?? 0, degisim: priceChange24h) }", "K"),
+    # K163 (c)+(d)
+    ("M17 açılış yok sayılır (CoinGecko kalır)", SAF, "binanceAcilis(acilis, acilisAn) ?? referans(anlik: anlik, degisim: degisim)",
+     "referans(anlik: anlik, degisim: degisim)", "B"),
+    ("M18 yarım alan kabul edilir", SAF, "guard let acilis, let acilisAn, acilis.isFinite, acilis > 0, acilisAn.isFinite, acilisAn > 0 else",
+     "guard let acilis, acilis.isFinite, acilis > 0 else", "B"),
+    ("M19 sıfır açılış geçer", SAF, "acilis.isFinite, acilis > 0, acilisAn", "acilis.isFinite, acilisAn", "B"),
+    ("M20 liste başka formülle (Pro ile bit farkı)", SAF,
+     "goster(referans: referans, canli: canli, gelenDegisim: 0, gelenYuzde: gelenYuzde).yuzde",
+     "(referans.map { canli > 0 ? (canli / $0 - 1) * 100 : gelenYuzde } ?? gelenYuzde)", "B"),
+    ("M21 alan zorunlu (eski Server çözülmez)", SERVIS, "    let open24h: Double?\n", "    let open24h: Double\n", "B"),
+    ("M22 açılış depoya gitmez", YOKLAMA, "yigin.append((base, pct, ticker.binanceAcilis))", "yigin.append((base, pct, nil))", "L"),
+    ("M23 açılış yalnız depodaki sembole yazılır", DEPO,
+     "            if gun24Acilis[g.symbol] != g.acilis {\n                gun24Acilis[g.symbol] = g.acilis\n                degisti = true\n            }\n            guard let eski = next[g.symbol] else { continue }\n",
+     "            guard let eski = next[g.symbol] else { continue }\n            if gun24Acilis[g.symbol] != g.acilis {\n                gun24Acilis[g.symbol] = g.acilis\n                degisti = true\n            }\n", "L"),
+    ("M24 liste CoinGecko yüzdesini basar (eski hâl)", DEPO,
+     "SK24SaatDegisim.yuzde(referans: g.acilis, canli: eski.price, gelenYuzde: g.pct)", "g.pct", "L"),
+    ("M25 WS tiki yüzdeyi tazelemez", DEPO, "pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent ?? 0)",
+     "pct: next[sym]?.changePercent ?? 0", "L"),
+    ("M26 yedek fiyat yüzdeyi tazelemez", DEPO, "pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent ?? 0)",
+     "pct: next[sym]?.changePercent ?? 0", "L"),
+    ("M27 Pro referansı kaymaz", MVM, "                    self.gun24Referans = acilis\n", "", "L"),
+    ("M28 Pro coin listesi CoinGecko", SATIR, "if depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent { return p }\n", "", "L"),
+    ("M29 CoinDetail kartı CoinGecko", DETAY, "change24h: marketVM.gun24Binance ? marketVM.dayChangePct : statsVM.change24h", "change24h: statsVM.change24h", "L"),
     ("M10 ticker gelince bağlanmaz", MVM, "                    self.degisimiCanliyaBagla()\n                    self.day24High", "                    self.day24High", "R"),
-    ("M11 sembol değişince referans kalır", MVM, "self.dayChangeBilinen = false; self.gun24Referans = nil }", "self.dayChangeBilinen = false }", "R"),
+    ("M11 sembol değişince referans kalır", MVM, "self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance", "self.dayChangeBilinen = false; self.gun24Binance", "R"),
     ("M12 bağlayıcı ticker fiyatını kullanır", MVM, "canli: lastPrice, gelenDegisim", "canli: day24High, gelenDegisim", "R"),
     ("M13 başka bir yazar dayChange'i sıfırlar", MVM, "        if canliTikUygulandi { canliTikUygulandi = false }\n",
      "        if canliTikUygulandi { canliTikUygulandi = false }\n        self.dayChange = 0\n", "R"),

@@ -44,6 +44,10 @@ final class PriceStore: ObservableObject {
     private(set) var fiyatAn: [String: TimeInterval] = [:]
     /// X227: coin başına tazelik eşiği (Server `olcum.tazeMs`; bilinmiyorsa terminalin 5 sn'si).
     private(set) var esikMs: [String: Int] = [:]
+    /// K163 (c): sembolün Binance 24 sa açılışı (`/market/tickers` `open24h`; her okumada tazelenir, alan yoksa silinir).
+    /// Varken listedeki yüzde canlı fiyattan türer (`SK24SaatDegisim.yuzde` — Pro başlığıyla aynı formül); yokken CoinGecko
+    /// yüzdesi aynen (d). Yayın üretmez.
+    private(set) var gun24Acilis: [String: Double] = [:]
     /// X227: tazelik denetim saati (`SKTerminalTazelik.denetimMs`, 1 sn) — ağsız; tazelik yeni yazım gelmese de düşer,
     /// rozet bunu bu tikte görür. Dinleyen bayrağını yalnız değişince yazar (kare başına yayın yok).
     let tazelikTiki = Timer.publish(every: Double(SKTerminalTazelik.denetimMs) / 1000, on: .main, in: .common)
@@ -115,9 +119,9 @@ final class PriceStore: ObservableObject {
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")
                     guard !base.isEmpty, price > 0 else { continue }
-                    let pct = next[base]?.changePercent ?? 0
-                    self.putInto(&next, symbol: base, price: price, pct: pct)
-                    self.putInto(&next, symbol: base + "USDT", price: price, pct: pct)
+                    for sym in [base, base + "USDT"] {
+                        self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent ?? 0))
+                    }
                     self.canliAn[base] = simdi
                     self.canliAn[base + "USDT"] = simdi
                     self.fiyatAn[base] = simdi
@@ -181,7 +185,7 @@ final class PriceStore: ObservableObject {
             for sym in [base, base + "USDT"] {
                 esikMs[sym] = o.tazeMs
                 guard YedekFiyat.yazar(o, sonCanliAn: canliAn[sym], sonFiyatAn: fiyatAn[sym], simdi: simdi) else { continue }
-                putInto(&next, symbol: sym, price: o.price, pct: next[sym]?.changePercent ?? 0)
+                putInto(&next, symbol: sym, price: o.price, pct: yuzde24(sym, fiyat: o.price, eski: next[sym]?.changePercent ?? 0))
                 fiyatAn[sym] = o.asOf / 1000
                 yazildi = true
             }
@@ -191,13 +195,28 @@ final class PriceStore: ObservableObject {
         yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
     }
 
-    /// X227: 24 sa yüzdesi (CoinGecko `/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
-    func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double)]) {
+    /// K163 (c): 24 sa yüzdesi — Binance açılışı varsa canlı fiyattan (`SK24SaatDegisim.yuzde`), yoksa gelen yüzde aynen.
+    private func yuzde24(_ sym: String, fiyat: Double, eski: Double) -> Double {
+        SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: eski)
+    }
+
+    /// X227: 24 sa yüzdesi (`/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
+    /// K163 (c)+(d): Binance açılışı (`acilis`) her okumada tazelenir; varsa yüzde depodaki canlı fiyattan türer, yoksa
+    /// açılış silinir ve CoinGecko yüzdesi aynen. Açılış değişince de yayın (Pro başlığı referansı buradan okur).
+    func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double, acilis: Double?)]) {
         var next = tickers
         var degisti = false
-        for g in girdiler where next[g.symbol] != nil && next[g.symbol]?.changePercent != g.pct {
-            next[g.symbol]?.changePercent = g.pct
-            degisti = true
+        for g in girdiler {
+            if gun24Acilis[g.symbol] != g.acilis {
+                gun24Acilis[g.symbol] = g.acilis
+                degisti = true
+            }
+            guard let eski = next[g.symbol] else { continue }
+            let pct = SK24SaatDegisim.yuzde(referans: g.acilis, canli: eski.price, gelenYuzde: g.pct)
+            if eski.changePercent != pct {
+                next[g.symbol]?.changePercent = pct
+                degisti = true
+            }
         }
         guard degisti else { return }
         tickers = next

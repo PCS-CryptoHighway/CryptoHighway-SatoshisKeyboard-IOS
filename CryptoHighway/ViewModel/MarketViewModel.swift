@@ -28,6 +28,8 @@ final class MarketViewModel: ObservableObject {
     /// X306: 24 saat önceki fiyat (aynı `/market/tickers` kaydından: `currentPrice − priceChange24h`). Varken
     /// `dayChange`/`dayChangePct` her canlı tikte ondan türer (`SK24SaatDegisim`); yokken ticker sayıları aynen.
     private var gun24Referans: Double?
+    /// K163 (c): referans Binance açılışından mı (`open24h`) — CoinDetail istatistik kartının 24 sa'si de o zaman aynı sayıyı basar.
+    @Published private(set) var gun24Binance = false
     @Published var day24High: Double = 0
     @Published var day24Low: Double = 0
     @Published var day24Vol: Double = 0
@@ -89,6 +91,13 @@ final class MarketViewModel: ObservableObject {
             .sink { [weak self] tickers in
                 guard let self, !self.symbol.isEmpty else { return }
                 guard let data = tickers[self.symbol] else { return }
+                // K163 (c): Binance açılışı her `/market/tickers` okumasında depoda tazelenir (`PriceTickService`) →
+                // referans pencereyle kayar. Depoda yoksa referans `loadTickerStats`taki hâlinde kalır (d).
+                if let acilis = PriceStore.shared.gun24Acilis[self.symbol], acilis != self.gun24Referans {
+                    self.gun24Referans = acilis
+                    if !self.gun24Binance { self.gun24Binance = true }
+                    self.degisimiCanliyaBagla()
+                }
                 let price = data.price
                 guard price > 0, price != self.lastPrice else { return }
 
@@ -197,7 +206,7 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
-        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil }
+        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance = false }
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
@@ -333,6 +342,7 @@ final class MarketViewModel: ObservableObject {
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
                     self.dayChangeBilinen = ticker.priceChangePercentage24h != nil
+                    self.gun24Binance = ticker.binanceAcilis != nil
                     self.gun24Referans = ticker.gun24Referans
                     self.degisimiCanliyaBagla()
                     self.day24High = ticker.high24h ?? 0

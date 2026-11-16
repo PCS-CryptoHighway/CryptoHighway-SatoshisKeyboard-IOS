@@ -15,6 +15,13 @@
 //  kurulamıyorsa (değişim yok, anlık ≤ 0, referans ≤ 0, NaN, ∞) ya da canlı fiyat yoksa gelen sayılar aynen.
 //  Saf blok: Foundation dışında bağımlılık yok (swiftc probe).
 //
+//  ═══ K163 (c)+(d) · REFERANS FİYATIN KAYNAĞINDAN (DERSLER KARAR 163, 2026-11-16) ═══════════════════════════
+//  Canlı fiyat Binance'ten gelir; referans da oradan ve kayan pencereyle gelir: Server `/market/tickers` EKLEME alanları
+//  `open24h` (Binance `ticker/24hr` `openPrice`) + `open24hAt` (pencerenin başı, ms) — ikisi birlikte var ya da yok.
+//  Varsa referans = `open24h` (her okumada tazelenir → pencere kayar); Piyasa listesi de yüzdeyi aynı formülle
+//  (`yuzde`, canlı ÷ open24h − 1) türetir → Pro başlığıyla AYNI sayı. Yoksa (Binance'te olmayan coin, eski Server,
+//  Binance hatası) bugünkü hâl aynen: CoinGecko türetmesi (X306) ve listede CoinGecko yüzdesi.
+//
 //  Nöbet: tools/numbers/x306_24saat_degisim_guard.py (D davranış · R rol · K kaynak).
 //
 
@@ -31,6 +38,22 @@ enum SK24SaatDegisim {
         guard let degisim, degisim.isFinite, anlik.isFinite, anlik > 0 else { return nil }
         let r = anlik - degisim
         return r.isFinite && r > 0 ? r : nil
+    }
+
+    /// K163 (c): Binance 24 sa açılışı — `open24h` + `open24hAt` ikisi birlikte ve geçerliyse açılış, değilse `nil`.
+    static func binanceAcilis(_ acilis: Double?, _ acilisAn: Double?) -> Double? {
+        guard let acilis, let acilisAn, acilis.isFinite, acilis > 0, acilisAn.isFinite, acilisAn > 0 else { return nil }
+        return acilis
+    }
+
+    /// K163 (c)+(d): 24 sa referansı — Binance açılışı varsa o, yoksa CoinGecko kaydından (X306, bugünkü hâl).
+    static func referans(acilis: Double?, acilisAn: Double?, anlik: Double, degisim: Double?) -> Double? {
+        binanceAcilis(acilis, acilisAn) ?? referans(anlik: anlik, degisim: degisim)
+    }
+
+    /// K163 (c): liste yüzdesi — `goster` ile AYNI formül (Pro başlığıyla aynı sayı); referans ya da canlı yoksa gelen aynen.
+    static func yuzde(referans: Double?, canli: Double, gelenYuzde: Double) -> Double {
+        goster(referans: referans, canli: canli, gelenDegisim: 0, gelenYuzde: gelenYuzde).yuzde
     }
 
     /// Gösterilen değişim: referans + canlı fiyat varsa canlıdan türetilir, yoksa gelen sayılar aynen.

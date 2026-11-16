@@ -162,6 +162,7 @@ final class PriceTickService {
     }
 
     /// 24 sa yüzdesi — CoinGecko `/market/tickers` (sunucuda 30 sn önbellek). Yalnız `changePercent` yazar.
+    /// K163 (c): aynı okumada Binance 24 sa açılışı (`open24h` + `open24hAt`) da depoya gider — her okumada tazelenir.
     private func yuzdeTazele() {
         guard yuzdeCancellable == nil else { return }
         yuzdeCancellable = FirebaseAuthService.shared.getTokenAsync()
@@ -174,7 +175,7 @@ final class PriceTickService {
             .sink { [weak self] _ in
                 self?.yuzdeCancellable = nil
             } receiveValue: { response in
-                var yigin: [(symbol: String, pct: Double)] = []
+                var yigin: [(symbol: String, pct: Double, acilis: Double?)] = []
                 for ticker in response.data {
                     guard let pct = ticker.priceChangePercentage24h else { continue }
                     let base = ticker.symbol.buyukHarf(.kod)
@@ -182,8 +183,8 @@ final class PriceTickService {
                         .replacingOccurrences(of: "USD", with: "")
                         .replacingOccurrences(of: "P1X", with: "")
                     guard !base.isEmpty else { continue }
-                    yigin.append((base, pct))
-                    yigin.append((base + "USDT", pct))
+                    yigin.append((base, pct, ticker.binanceAcilis))
+                    yigin.append((base + "USDT", pct, ticker.binanceAcilis))
                 }
                 PriceStore.shared.applyYuzdeler(yigin)
             }

@@ -27,8 +27,14 @@ struct CryptoTickerRow: View {
             : ticker.symbol
     }
 
+    /// K163 (c): Binance açılışı depoda varken yüzde depodan (canlı ÷ open24h − 1, Pro başlığıyla aynı); yoksa CoinGecko (d).
+    private var yuzde24: Double {
+        if depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent { return p }
+        return Double(ticker.priceChangePercent) ?? .nan
+    }
+
     private var isPositive: Bool {
-        !(ticker.priceChangePercent.hasPrefix("-"))
+        !(yuzde24 < 0)
     }
 
     var body: some View {
@@ -59,7 +65,7 @@ struct CryptoTickerRow: View {
                     }
                 }
                 .font(.inter(normalize(14), weight: .bold))
-                Text(verbatim: SKSayi.yuzde(Double(ticker.priceChangePercent) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
+                Text(verbatim: SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(isPositive ? Color.green : Color.red)
             }

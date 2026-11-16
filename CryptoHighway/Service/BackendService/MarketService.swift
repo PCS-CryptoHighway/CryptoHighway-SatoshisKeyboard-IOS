@@ -40,10 +40,16 @@ struct MarketTicker: Decodable, Identifiable {
     let priceChangePercentage7d: Double?
     let totalVolume: Double?
     let marketCap: Double?
+    /// K163 (c) · Server EKLEME alanları (Binance `ticker/24hr`): kayan 24 saat penceresinin açılışı + başı (ms). İkisi
+    /// birlikte var ya da yok; coin Binance akışında yoksa / Binance okunamadıysa / eski Server'da YOK (d).
+    let open24h: Double?
+    let open24hAt: Double?
 
-    /// X306: 24 saat önceki fiyat (CoinGecko tanımı `currentPrice − priceChange24h`). Yalnız 24 sa değişimin referansı;
-    /// fiyat olarak `lastPrice`'a / depoya yazılmaz (X227).
-    var gun24Referans: Double? { SK24SaatDegisim.referans(anlik: currentPrice, degisim: priceChange24h) }
+    /// K163 (c): Binance açılışı (ikisi birlikte ve geçerliyse), yoksa `nil` → liste bugünkü yüzdede kalır.
+    var binanceAcilis: Double? { SK24SaatDegisim.binanceAcilis(open24h, open24hAt) }
+    /// X306 · K163: 24 saat önceki fiyat — Binance açılışı varsa o, yoksa CoinGecko tanımı (`currentPrice − priceChange24h`).
+    /// Yalnız 24 sa değişimin referansı; fiyat olarak `lastPrice`'a / depoya yazılmaz (X227).
+    var gun24Referans: Double? { SK24SaatDegisim.referans(acilis: open24h, acilisAn: open24hAt, anlik: currentPrice, degisim: priceChange24h) }
 }
 
 struct MarketCoinInfoResponse: Decodable {
