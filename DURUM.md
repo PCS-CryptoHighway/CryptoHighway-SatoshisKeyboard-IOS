@@ -1,3 +1,13 @@
+## 2026-11-16 · iOS X321 Ajan T — TF 2017 son doğrulama (Y5 · X317 · X296) · dal `sk-x321-train-basarim`, taban origin/sk **686d1c18** · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök | Commit |
+|---|---|---|---|
+| Y5 · Patikalar BAĞLANIYOR'da | ONARILDI (kod) · kare bekliyor | Günlük 11-16 01:15: ilk girişte `GET /sk/train/yollar` YOK, ikinci girişte 2×200; `/sk/path` 404 Patikalar'ın ucu değil (üst çubuk REHBER + Streak). `SKTrainVeri.yukle` hâli `.soruluyor`dan yalnız cevapla çıkarıyordu (`istemde` → `.soruluyor`, X133). Yeniden üretim 2/2 temiz (Fun → çekmece PATİKALAR; REHBERLER → çekmece PATİKALAR: ikisinde de yollar 200, kart doldu) | 990af156 |
+| X317 · `fetchSignalProgress` | sürüyor | — | — |
+| X296 · ders listesi konumu | sürüyor | — | — |
+
+Sıradaki: X296 kodu + nöbet; X317 ölçüm yazımı; kareler (SK-ork-2017, hesap kilidi).
+
 ## 2026-11-16 · iOS X319 · X320 — TF 2017 son doğrulama (Y8 · Y3 · Y4) · dal `sk-x319-kabuk-sekme`, taban origin/sk **7629847f** · worktree `IOS-x289` · orkestra 6fcba1c4 (Ajan N) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök | Kanıt |
