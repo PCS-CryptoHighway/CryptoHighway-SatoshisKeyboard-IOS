@@ -41,6 +41,11 @@ struct FounderCountdownLabel: View {
                         )
                         .font(.system(size: normalize(compact ? 10 : 11), weight: .black, design: .monospaced))
                         .tracking(1)
+                        // X347: uzak biçim («23 sa 59 dk KALDI») saat:dakika:saniyeden uzun — satır kırılmaz
+                        // (tek satır sözleşmesi); VoiceOver kısaltmayı değil süreyi okur.
+                        .skTekSatir()
+                        .accessibilityLabel(AppLocale.t(compact ? "founder.left" : "founder.endsIn",
+                                                        FounderOfferViewModel.countdownSesli(remaining)))
                     }
                     .foregroundStyle(Color.brandAmber)
                 } else {
@@ -96,6 +101,9 @@ struct RailOfferCountdownLabel: View {
                                 .font(.system(size: normalize(8), weight: .bold))
                             Text(String(format: AppLocale.t("founder.timeLeft"), FounderOfferViewModel.countdownText(remaining)))
                                 .rdlYazi(.satir)
+                                .skTekSatir()   // X347: kardeş leaf ile aynı sözleşme
+                                .accessibilityLabel(String(format: AppLocale.t("founder.timeLeft"),
+                                                           FounderOfferViewModel.countdownSesli(remaining)))
                         }
                         .foregroundStyle(Color.brandAmber)
                     }

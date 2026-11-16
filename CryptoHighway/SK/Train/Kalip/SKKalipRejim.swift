@@ -184,6 +184,7 @@ struct SKKalipRejim: SKKalipGorunumu {
                 TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in
                     Text(verbatim: SKP09Sunum.kalan(hedef, simdi: SKTrainZaman.simdi(t.date)))
                         .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlAmber).skTekSatir()
+                        .accessibilityLabel(SKP09Sunum.kalanSesli(hedef, simdi: SKTrainZaman.simdi(t.date)))   // X347: VoiceOver kısaltmasız süre
                 }
             }
         } else {

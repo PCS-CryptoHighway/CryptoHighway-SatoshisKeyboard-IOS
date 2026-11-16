@@ -468,6 +468,7 @@ struct DailyChallengeView: View {
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
+                        .accessibilityLabel(vm.resetCountdownSesli ?? AppLocale.t("daily.card.syncing"))   // X347: VoiceOver kısaltmasız süre
                 }
             }
             Spacer()

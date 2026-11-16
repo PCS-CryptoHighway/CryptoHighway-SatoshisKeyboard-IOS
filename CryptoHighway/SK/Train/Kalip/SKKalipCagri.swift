@@ -353,6 +353,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                         .monospacedDigit()
                         .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                         .skTekSatir()
+                        .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                 }
                 // Brif 549 · 3.1: pilot `.sayac` (P03-T014:24-25) — amber, kalan ÷ dersin `CALL_S`'i. Rengi yalnız çubuk;
                 // eşik rengi yukarıdaki metinde aynen (535-a tek eşik).

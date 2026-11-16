@@ -632,6 +632,7 @@ struct SKKalipKabulRet: SKKalipGorunumu {
                     .monospacedDigit()
                     .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(SKTrainZaman.simdi(an.date))))
                     .skTekSatir()
+                    .accessibilityLabel(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalanSesli(bitis, simdi: SKTrainZaman.simdi(an.date))))   // X347: VoiceOver kısaltmasız süre
             }
         }
     }

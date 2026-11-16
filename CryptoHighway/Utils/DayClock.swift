@@ -87,6 +87,11 @@ enum DayClock {
         TimeWindow.sayac(Int(timeUntilReset(from: now)))
     }
 
+    /// `countdownText`in VoiceOver karşılığı (X347): aynı saniye, kısaltmasız («7 saat 3 dakika»).
+    static func countdownSesli(from now: Date = Date()) -> String {
+        TimeWindow.sesli(Int(timeUntilReset(from: now)))
+    }
+
     /// Kesime bir saatten az mı kaldı — "son pencere" vurgusu için.
     /// Uydurma aciliyet değil: gerçek ve ölçülebilir bir eşik.
     static func isFinalHour(from now: Date = Date()) -> Bool {

@@ -239,6 +239,8 @@ private struct FounderPeakCardView: View {
                 Text(AppLocale.t("founder.left", FounderOfferViewModel.countdownText(remaining)))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .tracking(1)
+                    .skTekSatir()   // X347: «23 sa 59 dk KALDI» kırılmaz
+                    .accessibilityLabel(AppLocale.t("founder.left", FounderOfferViewModel.countdownSesli(remaining)))
             }
             .foregroundStyle(Color.brandAmber)
             .onChange(of: remaining <= 0) { _, expired in

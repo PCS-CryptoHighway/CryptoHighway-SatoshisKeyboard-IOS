@@ -124,6 +124,7 @@ struct SKLfkKurulKarti: View {
                     Text(SKLfkBicim.f("lsa.board.leader", kurul.rows.first.map { SKLfkBicim.tam($0.score, dil: AppLocale.paraDili) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        .accessibilityLabel(SKLfkBicim.f("lsa.board.leader", kurul.rows.first.map { SKLfkBicim.tam($0.score, dil: AppLocale.paraDili) } ?? "—", SKM3Bicim.kalanSesli(kesim, simdi: b.date)))   // X347: VoiceOver kısaltmasız süre
                 }
             }
         }

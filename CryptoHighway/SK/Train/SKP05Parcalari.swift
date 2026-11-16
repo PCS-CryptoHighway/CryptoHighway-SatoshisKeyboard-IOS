@@ -380,6 +380,7 @@ struct SKP05KilitliTus: View {
                 let renk = SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date))
                 kilit(AppLocale.t(anahtar, SKM3Bicim.kalan(bitis, simdi: an.date)), renk: renk)
                     .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
+                    .accessibilityLabel(AppLocale.t(anahtar, SKM3Bicim.kalanSesli(bitis, simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
             }
         } else {
             kilit(AppLocale.t(anahtar, "—"))

@@ -66,6 +66,7 @@ struct SKTurMasasi: View {
                                 .monospacedDigit()
                                 .skTekSatir()
                                 .foregroundStyle(kalanKilit <= 5 ? Color.rdlZarar : Color.rdlVurgu)
+                                .accessibilityLabel(SKM3Bicim.kalanSesli(kilit, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                         }
                     }
 
@@ -192,6 +193,7 @@ struct SKTurMasasi: View {
                     .monospacedDigit()
                     .skTekSatir()
                     .foregroundStyle(Color.rdlSoluk)
+                    .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(SKM3Istemci.an(g.closeAt), simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
                 Spacer(minLength: 0)
                 Text(kazanan == nil
                      ? AppLocale.t("sk.arcade.duz", value: "Level with the lock")

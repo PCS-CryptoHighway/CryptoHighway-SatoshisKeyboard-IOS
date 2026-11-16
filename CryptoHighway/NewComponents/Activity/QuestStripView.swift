@@ -47,8 +47,12 @@ struct QuestStripView: View {
                 Text(DayClock.countdownText(from: context.date))
                     .monospacedDigit()
                     .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .accessibilityLabel(DayClock.countdownSesli(from: context.date))
             }
             .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+            // X347: «SONRAKİ 23 sa 59 dk» iki satıra kırılmaz (etiket + sayaç tek satır sözleşmesi).
+            .skTekSatir()
             // Son saatte amber vurgu — sahte aciliyet DEĞİL, takvimin kendisi
             // (baskı dili yok: pano herkese aynı saatte açılır).
             .foregroundStyle(sonSaat ? Color.brandAmber.opacity(0.8)

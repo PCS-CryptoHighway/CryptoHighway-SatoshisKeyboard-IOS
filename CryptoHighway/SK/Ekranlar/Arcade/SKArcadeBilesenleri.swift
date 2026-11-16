@@ -211,6 +211,7 @@ struct SKHavuzKarti: View {
                             .monospacedDigit()
                             .skTekSatir()
                             .foregroundStyle(Color.rdlSoluk)
+                            .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"), SKM3Bicim.kalanSesli(kilit, simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
                     }
                     SKHavuzCubugu(up: havuz.pools.up, down: havuz.pools.down)
                     HStack(spacing: normalizeWidth(4)) {

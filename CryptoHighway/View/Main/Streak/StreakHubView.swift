@@ -723,6 +723,8 @@ struct StreakHubView: View {
                 Text(DayClock.countdownText(from: context.date))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .monospacedDigit()
+                    .skTekSatir()   // X347: «23 sa 59 dk» kırılmaz
+                    .accessibilityLabel(DayClock.countdownSesli(from: context.date))   // X347: VoiceOver kısaltmasız süre
             }
             .foregroundStyle(final ? Color.brandAmber.opacity(0.95) : StreakPalette.textMuted)
             .padding(.horizontal, normalizeWidth(12))

@@ -188,6 +188,7 @@ struct SKStreakKoku: View {
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
                         .foregroundStyle(Color.brandAmber)
+                        .accessibilityLabel(SKIlerlemeMetin.t("ilerleme.cumle.koru", DayClock.localResetClock(now: baglam.date), DayClock.countdownSesli(from: baglam.date)))   // X347: VoiceOver kısaltmasız süre
                 }
             }
         }

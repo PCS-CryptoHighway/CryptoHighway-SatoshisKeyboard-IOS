@@ -143,6 +143,11 @@ final class FounderOfferViewModel: ObservableObject {
         TimeWindow.sayac(Int(remaining))
     }
 
+    /// `countdownText`in VoiceOver karşılığı (X347): aynı saniye, kısaltmasız («23 saat 59 dakika»).
+    static func countdownSesli(_ remaining: TimeInterval) -> String {
+        TimeWindow.sesli(Int(remaining))
+    }
+
     /// Apple purchase → backend PACK doğrulaması → finish → cüzdan tazele.
     func buy(onSuccess: (() -> Void)? = nil) {
         guard let pack = offer?.pack, !isPurchasing else { return }

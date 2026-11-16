@@ -518,6 +518,7 @@ struct DailyReturnSceneView: View {
                     .padding(.vertical, normalizeHeight(6))
                     .background(Capsule().fill(Color.white.opacity(0.06)))
                     .skTekSatir()
+                    .accessibilityLabel(vm.countdownSesli(now: context.date))   // X347: VoiceOver kısaltmasız süre
             }
 
             // MONEY IN — günlük habit → GÖRÜNÜR pass momentum köprüsü. Leaf: Highway

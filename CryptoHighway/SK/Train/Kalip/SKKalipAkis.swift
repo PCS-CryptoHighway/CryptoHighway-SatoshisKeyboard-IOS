@@ -398,6 +398,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                             .monospacedDigit()
                             .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                             .skTekSatir()
+                            .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                     }
                 }
                 switch k.durum {

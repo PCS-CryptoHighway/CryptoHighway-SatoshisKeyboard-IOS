@@ -41,6 +41,7 @@ struct SKEventKarti: View {
                             .monospacedDigit()
                             .skTekSatir()
                             .foregroundStyle(Color.rdlSoluk)
+                            .accessibilityLabel(String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(kilit, simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
                     } else {
                         SKRozet(metin: AppLocale.t("sk.events.kilitli", value: "LOCKED"), renk: .rdlVurgu, bicim: .cerceve)
                     }

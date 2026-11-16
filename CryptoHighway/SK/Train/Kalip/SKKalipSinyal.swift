@@ -225,6 +225,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                         .monospacedDigit()
                         .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                         .skTekSatir()
+                        .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: an.date))   // X347: VoiceOver kısaltmasız süre
                 }
             }
             if let c = t.canli {
@@ -285,6 +286,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                             .monospacedDigit()
                             .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                             .skTekSatir()
+                            .accessibilityLabel(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalanSesli(bitis, simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
                     }
                 }
             }
@@ -353,6 +355,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                         .monospacedDigit()
                         .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: siradaki.timeIntervalSince(an.date)))
                         .skTekSatir()
+                        .accessibilityLabel(SKM3Bicim.kalanSesli(siradaki, simdi: an.date))   // X347: VoiceOver kısaltmasız süre
                 }
             }
         }

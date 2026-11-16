@@ -167,4 +167,11 @@ final class DailyChallengeViewModel: ObservableObject {
         guard let secs = TimeWindow.secondsRemaining(iso: challenge.resetsAt) else { return nil }
         return TimeWindow.sayac(secs)
     }
+
+    /// VoiceOver text of `resetCountdown` (X347): same seconds, no abbreviations.
+    var resetCountdownSesli: String? {
+        guard let challenge = challenge else { return nil }
+        guard let secs = TimeWindow.secondsRemaining(iso: challenge.resetsAt) else { return nil }
+        return TimeWindow.sesli(secs)
+    }
 }

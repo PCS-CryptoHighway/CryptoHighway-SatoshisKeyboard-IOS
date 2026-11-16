@@ -288,6 +288,7 @@ private struct SKTurGeriSayimi: View {
                 .monospacedDigit()
                 .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                 .skTekSatir()
+                .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: SKTrainZaman.simdi(ctx.date)))   // X347: VoiceOver kısaltmasız süre
                 .onChange(of: kalan <= 0) { _, sifir in
                     guard sifir, !bildirildi else { return }
                     bildirildi = true

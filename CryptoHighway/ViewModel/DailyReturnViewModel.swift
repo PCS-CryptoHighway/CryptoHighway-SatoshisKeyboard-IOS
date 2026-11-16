@@ -452,4 +452,10 @@ final class DailyReturnViewModel: ObservableObject {
         guard let s = secondsUntilNextClaim(now: now) else { return "" }
         return TimeWindow.sayac(Int(s))
     }
+
+    /// `countdownText`in VoiceOver karşılığı (X347): aynı saniye, kısaltmasız.
+    func countdownSesli(now: Date = Date()) -> String {
+        guard let s = secondsUntilNextClaim(now: now) else { return "" }
+        return TimeWindow.sesli(Int(s))
+    }
 }
