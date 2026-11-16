@@ -238,7 +238,7 @@ private struct FounderPeakCardView: View {
                     .font(.system(size: normalize(10), weight: .bold))
                 Text(AppLocale.t("founder.left", FounderOfferViewModel.countdownText(remaining)))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .skHarfAraligi(1)   // `.tracking` ile aynı çizim; tek satır ölçeri görür (X25)
                     .skTekSatir()   // X347: «23 sa 59 dk KALDI» kırılmaz
                     .accessibilityLabel(AppLocale.t("founder.left", FounderOfferViewModel.countdownSesli(remaining)))
             }

@@ -40,7 +40,7 @@ struct FounderCountdownLabel: View {
                                 : AppLocale.t("founder.endsIn", FounderOfferViewModel.countdownText(remaining))
                         )
                         .font(.system(size: normalize(compact ? 10 : 11), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .skHarfAraligi(1)   // `.tracking` ile aynı çizim; tek satır ölçeri görür (X25)
                         // X347: uzak biçim («23 sa 59 dk KALDI») saat:dakika:saniyeden uzun — satır kırılmaz
                         // (tek satır sözleşmesi); VoiceOver kısaltmayı değil süreyi okur.
                         .skTekSatir()

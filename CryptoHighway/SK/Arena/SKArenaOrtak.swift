@@ -79,7 +79,7 @@ struct SKArenaBaslik: View {
                     let kalan = Self.kesimeKalan(an.date)
                     Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayim(kalan)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                        .accessibilityLabel(SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayimSesli(kalan)))
+                        .accessibilityLabel(String(format: SKArenaMetin.t("arena.board.cutoff"), SKM3Bicim.geriSayimSesli(kalan)))
                 }
             } else {
                 Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)

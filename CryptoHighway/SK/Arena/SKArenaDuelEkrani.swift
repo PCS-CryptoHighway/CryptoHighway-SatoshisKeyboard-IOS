@@ -168,7 +168,7 @@ private struct SKArenaKuyrukKarti: View {
                     if let son = SKM3Istemci.an(q?.expiresAt) {
                         Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayim(son.timeIntervalSince(ctx.date))))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            .accessibilityLabel(SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayimSesli(son.timeIntervalSince(ctx.date))))
+                            .accessibilityLabel(String(format: SKArenaMetin.t("arena.queue.expires"), SKM3Bicim.geriSayimSesli(son.timeIntervalSince(ctx.date))))
                     }
                     Text(SKArenaMetin.t("arena.queue.honest"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()

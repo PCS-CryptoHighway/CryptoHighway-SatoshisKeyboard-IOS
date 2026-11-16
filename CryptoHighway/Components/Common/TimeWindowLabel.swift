@@ -212,7 +212,7 @@ struct TimeWindowLabel: View {
             }
             Text(text)
                 .font(.system(size: normalize(fontSize), weight: .black, design: .monospaced))
-                .tracking(fontSize <= 9 ? 0.5 : 1)
+                .skHarfAraligi(fontSize <= 9 ? 0.5 : 1)   // `.tracking` ile aynı çizim; tek satır ölçeri görür (X25)
                 .skTekSatir()   // X347: sayaç satırı kırılmaz (tek satır sözleşmesi)
         }
         .foregroundStyle(accent)
