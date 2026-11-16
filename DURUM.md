@@ -1,3 +1,46 @@
+## 2026-11-16 · iOS X347 + X341 ekleri — geri sayımların açık yüzeyleri (Ajan C) · dal `sk-x347-sayac-yuzeyleri`, taban origin/sk **0be0d890** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
+
+**Dayanak:** bağımsız denetim tur 7 madde 6 + «X347» (`DENETIM-TUR7-DALLARI-2026-11-16.md`). Kadans tablosu 60 / 10 / 1 AYNEN (GEREK-1947); anayasa / kapı defterlerine dokunulmadı.
+
+| # | Kalem | Hüküm | Kök → onarım | Commit |
+|---|---|---|---|---|
+| 1 | Deneme çipi | KUSUR → kapandı | `SKUstBar.swift:382` `saatMetni` («24:50») 10 sn'lik takvimde (`:351`) → `SKDenemeKurali.sayacMetni` (`SKDenemeToreni.swift`, saf dosyanın dışında): uzakken «0 sa 24 dk», son 5 dk «4:59». **Aynı rol, sayılmamıştı:** açılım sinemasının «… kaldı» satırı takvimsizdi (donuyordu) → takvimli | e877f7c8 |
+| 2 | Sinyal şeridi | KUSUR → kapandı | `SKSinyalSeridi.swift:128` saf blok `SKM3Bicim.sure` basıyordu → biçim çağırandan (`bicim:`), görünüm `SKM3Bicim.geriSayim` verir; saf blok Foundation'la kesilmeye devam eder | e877f7c8 |
+| 3 | Train P14 × 2 · P08 | KUSUR → kapandı | `SKP14Kosu.swift:62-63` · `SKP08Parcalari.swift:754` `SKIkiPlanSunum.sure` (5 dk – 1 sa bandı DD:SS, takvim 10 sn) → `SKM3Bicim.geriSayim`. G8 yeşil | e877f7c8 |
+| 3b | **Train P06** | KUSUR · **DURDU** | `SKKalipZamanaYayma.swift:92,95`: çağıran dosya da bayt çivili (`sk_p14_gosterge_guard` **G3** `P06_TABAN_OZET`; çağrılan G8). Dokunulmadı; aşağıda iki seçenek | — |
+| 4 | Arena | KUSUR × 2 → kapandı | `SKArenaOrtak.swift:75` gövdede `Date()` bir kez → `TimelineView(.countdown)`. «waited»: kuyruk 10 dk (`Server/src/features/sk-arena/mac.rules.ts:42`), kart takvimi `expiresAt`'e bağlı → ilk 5 dk 10 sn adım, «0:10 → 0:20»; kendi saniyelik yaprağına alındı (`deadline: nil`) | e877f7c8 |
+| 5 | `ledger` «0 sa» öneki · 5 dk'da genişlik | DOĞRULANDI · **DURDU (biçim kararı)** | Biçim artık TEK satırda: `TimeWindow.uzak` (`TimeWindowLabel.swift`), kapı yalnız `TimeWindow.sayac`. Öneki ve eşikteki boy değişimini kaldırmak yeni biçim = karar; aşağıda ölçüm + öneri | e877f7c8 |
+| 6 | İki satıra kırılabilen yerler | KUSUR (4) + aynı rol 2 → kapandı · tur masası KUSUR DEĞİL | Dört yer + `StreakHubView.swift:723` + paylaşılan `TimeWindowLabel` satırı tek satır sözleşmesi (`skTekSatir` / `lineLimit(1)`). `SKTurMasasi.swift:64` zaten tek satır; sağ sütunun genişliğini etiket belirler (CoreText: etiket 170–184 pt, sayaç 71–101 pt) → sayaç komşuyu küçültemez. Tek satır alan üç yazıda elle `.tracking` → `skHarfAraligi` (aynı çizim; `x25_olcer_aralik_guard` A3) | b0591e82 · a3d49e5f |
+| 7 | VoiceOver | KUSUR → kapandı (P06 hariç) | `TimeWindow.sesli`: sistem `DateComponentsFormatter` (uygulama dili, görünenle aynı çözünürlük): «7 saat 3 dakika» · «7 hours, 3 minutes». Yeni söz yok. Sayaç metni basan 42 satırın 40'ı etiketli | e877f7c8 · b0591e82 · a3d49e5f |
+
+**Sayım (uygulamadaki bütün geri sayım yüzeyleri, 51):**
+
+| Grup | Yüzey | Çözünürlük ≥ kadans |
+|---|---|---|
+| X341'de kapanan (takvimli) | 32 | ✓ |
+| X341 KALAN 5: çip · şerit · P14 · P08 · **P06** | 5 | 4 kapandı · **1 açık (P06)** |
+| X347'de bulunan: deneme sineması · Arena kurul kesimi (ikisi takvimsizdi) · Arena «waited» | 3 | 3 kapandı |
+| Durağan uzak pencere (`.ledger`, takvimsiz, hep dakika): HighwayPass × 2 · LiveEventCalendar × 2 · LiveEventDetail · OrderHub | 6 | kusur değil (saniye basmaz); sesli etiket eklendi |
+| Çekirdek dışı, 1 Hz ya da besleme tikli: VerifyEmail · ForgotPasswordVerify · FightBout · Arena halkası × 2 | 5 | kusur değil (metin = tik); dokunulmadı |
+
+Toplam kusurlu 40 → **39 kapalı, 1 açık (P06)**. VoiceOver: sayaç metni basan 42 satırın 40'ı etiketli (2 = P06). Tek satır: 42 satırın 37'si sözleşmeli, 5 gerekçeli muaf (cümle × 2 · düğme etiketi · durağan başlık · paylaşılan satır ayrıca çivili).
+
+**DURAN 1 · P06 görünümü (öneri ≠ KARAR).** Ölçüm (kaynak): `SKIkiPlanSunum.sure` 1 sa üstünde «23:59» (saat:dakika, saniyesiz — dürüst), 5 dk – 1 sa bandında «59:50» (dakika:saniye) + takvim 10 sn → onar onar atlar; 1 sa / 4 sa / 1 gün aralıklı seferde sayaç her saatin 55 dakikasını bu bantta geçirir. İki dosya da bayt çivili (G3 · G8, «P06 yayında»).
+- **A (öneri):** P06 da ortak biçime (`SKM3Bicim.geriSayim`): «23 sa 59 dk» · «0 sa 59 dk» · son 5 dk «4:59». Dayanak: rol kuralı (Train'in 17 sayaç yüzeyinin 16'sı artık bu biçimde; aynı rol iki biçim kalmaz). Bedel: P06 pilot görünümü değişir; G3 tabanı X313 emsaliyle (çıkarılabilir ek blok) güncellenir. İki satır + nöbet.
+- **B:** pilot biçimi («23:59» · «59:59») kalır, P06 takvimi 1 saatin altında saniyelik olur. Dayanak: pilot paritesi. Bedel: kadans tablosuna yüzey istisnası (55 dk × saniyelik boyama), yine G3 açılır.
+
+**DURAN 2 · «0 sa» öneki + eşikte boy değişimi (öneri ≠ KARAR).** Ölçüm: 1 saatin altında her sayaç «0 sa 14 dk» basar; eşikte SS:DD:SS ailesi «0 sa 5 dk» → «00:05:00» (9 → 8 karakter), D:SS ailesi «0 sa 5 dk» → «5:00» (9 → 4 karakter; 14 pt kalın SF Mono'da ≈ 83 → 37 pt), bir kez. Rakam yazı tipi rolü (mono / `monospacedDigit`) her yüzeyde aynen; saniye akarken genişlik oynamaz. Deneme çipi TR'de 169 → 207 pt (ilk 25 dk; üst çubuk şeridi merdivenden / kaymadan geçer), EN 161 → 169 pt.
+- **Öneri:** 1 saatin altında önek düşsün: «14 dk» · «14m» (var olan birim kalıbı `SureBirimi.dakika`, KARAR 58 d). Tek satır: `TimeWindow.uzak` → `secs < 3600 ? SureBirimi.dakika(max(0, secs) / 60) : ledger(secs)`. Çip TR'de eski boyundan kısa olur («DENEME 24 DK · PARAGON»), eşikteki boy farkı 9 → 5 karaktere iner. Nöbetlerde yalnız çivili diziler (S2 – S4 · S3es) güncellenir.
+- Eşikte sabit genişlik (yuva) yerleşim kararıdır: kısa turlarda («0:45») boş alan bırakır; yazılmadı.
+
+- **Nöbet:** YENİ `x347_sayac_yuzey_guard` (S swiftc 7 sınav · D · R · P · A · G · L · E · V; mutasyon 32/32) · `x341_sayac_kadans_guard` güncellendi (U uzak biçim + kapı tek yerde · K 7 → 2 · kapanan borç geri gelmez; mutasyon 24/24) · `sk_p08_pozisyon_guard` T2 muafiyeti yeni ifadeye · `sk_sinyal_seridi_550_mutasyon` M1 / M2 çapaları. `countdown_kadans_guard` · `sk_p14_gosterge_guard` (G3 · G8) · `anayasa_kapi_kaydi_guard` yeşil. Öteki mutasyon betiklerinde bayat çapa 0 (42 dosya tarandı).
+- **NOBET_TABANI** 646 → **647** (yorum öneki `# 2026-11-16 · iOS sk-x347-sayac-yuzeyleri`).
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dylib `11ce22735356`) + `** TEST BUILD SUCCEEDED **` · filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **647 nöbet, kırmızı yok** (4a54d068) · pinler temiz · `TF-2017-kanit/x347-kare/`: `swiftc-dizileri.txt` (çip 6 dk 9 sn'den: «0 sa 6 dk» → «0 sa 5 dk» → «5:00» → «4:59») · `coretext-olcum.txt` · **cihaz** (`SK-ork-2017`, 402 pt; dosya adında UTC saat): Activity › Günlük Operasyon hapı TR `tr-activity-gunluk-op-hap-1-1850-34utc.png` «5 sa 9 dk» → `…-hap-2-1851-56utc.png` «5 sa 8 dk» (82 sn arayla; dakika döndü, saniye hanesi yok; gerçek kalan 5:09:26 → 5:08:04; hap tek satır) · EN `en-activity-daily-op-pill-1852-35utc.png` «5h 7m» · **375 pt** `p14-375/` (klon `SK-x292`, `P14Genislik375Olcum` testTR + testEN geçti, `kesik=0`): P14 kare 3 «SIRADAKİ ADIM 23 sa 59 dk» en uzun metinle tek satır, mini + SE + 402 başvuru karesi.
+- **Ölçülemedi:** 5 dk eşiği geçişinin cihaz kaydı (ulaşılan sayaçların hiçbiri eşiğe yakın değildi: Günlük Operasyon 5 sa uzakta, P05 turu 120 dk; kilit dilimi ≤ 6 dk) — kanıt swiftc dizisi · deneme çipi cihazda (test hesabında deneme yok, çip «REHBER») · sinyal şeridi · P08 · Arena ve Arcade tur masası (bu sunucuda kapalı) · Founder etiketleri ve görev şeridinin kadans satırı (taranan Activity bölümünde görünmedi; ayrıca aranmadı) · dört `lineLimit` yerinin 375 pt cihaz karesi (izinli simülatör 402 pt; 375 pt yalnız P14 düzeneğinde; CoreText ölçümü `coretext-olcum.txt`) · VoiceOver cihazda dinlenmedi (etiket metinleri swiftc sınavı S5 / S6'da).
+- **Görülen, onarılmayan:** BÜYÜK harf rollerinde (deneme çipi `.rozet`, ray teklifi `.satir`) uzak biçim «0 SA 24 DK» · «0H 24M» basılır (rolün `textCase`i; X341'den beri ray teklifinde de böyle) · Arena halkası (`SKArenaOrtak.swift:198`) besleme tikiyle yenilenir, besleme durunca sayaç da durur (ölçülmedi) · Arcade / Events ekranı tek takvimi en yakın kilide bağlar, o kilit geçince sunucu yeni kilidi verene dek 60 sn adım (ölçülmedi) · `SKArenaDuelEkrani` «waited» `SKM3Bicim.sure` (yukarı yuvarlar; geçen süre kuralı `gecen`, aşağı) — bir saniyelik fark, dokunulmadı.
+- **Cihaz:** hesap kilidi tek dilim 21:49:09–21:54:35 (5 dk 26 sn); bırakmadan önce aday 0be0d890 geri kuruldu (dylib `d8753b1a9d72`), uygulama kapalı, klon `SK-x292` kapatıldı.
+- **Sıradaki:** iniş (orkestra). Karar bekleyen: P06 (A / B) · «0 sa» öneki.
+
 ## 2026-11-16 · iOS X346 — Piyasa başlığının 24 sa yüzdesi bilinmezken 0 değil (denetim tur 6 § B-2, Ajan Z) · dal `sk-x346-baslik-yuzde`, taban origin/sk **e07dcd97** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · klon `SK-x287` · **push yok, iniş orkestranın**
 
 - **Kök:** `Market.swift:127` başlığa `formattedPnl(marketVM.dayChangePct, …)` veriyordu; `dayChangePct`in 0'ı hem «değişmedi» hem «bilinmiyor». «Bilinmiyor»u taşıyan `dayChangeBilinen` (Pro başlığı `ProCoinCard` okuyor, `CryptoView.swift:391`) Piyasa'da okunmuyordu; `CoinAction.swift:21` her metni yeşil / kırmızı boyuyordu → `/market/tickers` gelene dek ya da düşünce yeşil «%0,00».
