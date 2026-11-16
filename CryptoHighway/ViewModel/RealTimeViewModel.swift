@@ -36,6 +36,10 @@ final class RealTimeViewModel: ObservableObject {
     /// KARAR 153 Ek 2 ii (B1): açık pozisyon 0 iken an hiç yoktur (`PnlYas.baslikAni`). X189: başlığı yalnız equity
     /// yazar (REST satır toplamı yolu kalktı) → an ile değer aynı yayından.
     @Published var unrealizedPnlAn: TimeInterval? = nil
+    /// X352: Server toplamı GELDİ mi. `unrealizedPnl`in 0'ı hem «kâr 0» hem «toplam henüz gelmedi» demekti: açık pozisyonla
+    /// açılışta ilk `equityUpdate`e dek (Server ≤ 2 sn'de bir yayınlar + WS bağlanması) uPnL «$0,00» basılıyordu. Yalnız
+    /// toplam gelince / silinince değişir (kare başına yayın yok); okuyan `false` iken «—» basar.
+    @Published private(set) var unrealizedPnlBilinen = false
     /// Uygulamanın tek `PositionsViewModel`'inin açık pozisyon sayısı (`baglaAcikPozisyonlar`); bilinmiyorken 0 → yaş yok.
     private var acikPozisyonSayisi = 0
     /// X189 (KARAR 153 K2 + Ek): Server'ın son `equityUpdate`'i — başlığın TEK kaynağı. Başlık yalnız `basligiYaz()`dan
@@ -70,6 +74,8 @@ final class RealTimeViewModel: ObservableObject {
     /// `rulesVersion`'a göre seçmez. Sıfır pozisyona düşüşte `sonEquity` silinir → değer «0», uPnL 0; an yok (B1).
     private func basligiYaz() {
         let n = acikPozisyonSayisi
+        let bilinen = sonEquity != nil
+        if unrealizedPnlBilinen != bilinen { unrealizedPnlBilinen = bilinen }
         let pnl = sonEquity?.unrealizedPnl ?? 0
         if unrealizedPnl != pnl {
             unrealizedPnl = pnl

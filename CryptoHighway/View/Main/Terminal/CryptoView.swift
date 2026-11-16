@@ -1004,11 +1004,14 @@ struct CryptoView: View {
         // Kâr = kuşanılan doktrinin accent'i (statik renk kaynağı); zarar/nötr kanonik.
         // Kuşansız (worn=nil) → .colorPrimary1 ile birebir eski nötr hal (sıfır regresyon).
         let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
-        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? (wornAccent ?? Color.rdlKazancCH) : Color.rdlZararCH)
+        // X352: Server toplamı henüz gelmediyse «—» soluk (eskiden bilinmeyen 0 «$0,00» basılıyordu).
+        let bilinen = realTimeVM.unrealizedPnlBilinen
+        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? (wornAccent ?? Color.rdlKazancCH) : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): uPNL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
-        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
-                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
+        let pnlString = !bilinen ? "—"
+            : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                       : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
 
         return HStack(spacing: normalizeWidth(8)) {
             Text(AppLocale.t("pro.hud.upnlSim"))
@@ -1059,11 +1062,14 @@ struct CryptoView: View {
     private var realizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        // X352: Server toplamı henüz gelmediyse «—» soluk (uPnL çubuğuyla aynı kapı).
+        let bilinen = realTimeVM.unrealizedPnlBilinen
+        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
-        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
-                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
+        let pnlString = !bilinen ? "—"
+            : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                       : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {

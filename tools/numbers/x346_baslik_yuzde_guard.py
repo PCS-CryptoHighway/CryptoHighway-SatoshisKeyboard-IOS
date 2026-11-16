@@ -33,6 +33,9 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
   M  X352 AYNI KALIP (11-16 sayıldı) — Manipülasyon kartı 5 dk değişimi ayrıntı gelene dek «—» soluk · bilet kapanış / açık
      kârı · TP/SL oda yüzdesi · Pro liste hacmi · `LivePriceText` (Piyasa başlığı + arama satırı fiyatı) bilinmeyeni «—»
      basar · uygulamada yüzde biçimleyicisine (`oranYuzde` · `…yuzde…(` · `formattedPnl`) `?? 0` giren satır yok.
+     İkinci süpürme (denetim tur 10 § 6 · § 8): emir sayfası fiyat satırları + limit yer tutucusu fiyat yokken «—»
+     (`marketVM.lastPrice > 0 ?` kapısı; uygulamada kapısız `formattedPrice(marketVM.lastPrice` yalnız çizilmeyen
+     `MarketBottomControls.currentPrice` argümanında) · uPnL Server toplamı gelmeden «—» (`unrealizedPnlBilinen`).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X346_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -62,6 +65,10 @@ MANIP = UYG / "SK/Ekranlar/Manipulation/SKManipPiyasaKarti.swift"
 BILET = UYG / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
 TPSL = UYG / "Components/CryptoMarket/TpSlPosition.swift"
 CANLI_FIYAT = UYG / "Components/Common/LivePriceText.swift"
+EMIR = UYG / "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+LIMIT = UYG / "Components/CryptoMarket/LeverageLimitMarket.swift"
+GERCEK_ZAMAN = UYG / "ViewModel/RealTimeViewModel.swift"
+PRO_EKRAN = UYG / "View/Main/Terminal/CryptoView.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 PROBE = """
@@ -155,6 +162,10 @@ def main() -> int:
     bilet = kodsuz(oku(BILET, yasa))
     tpsl = kodsuz(oku(TPSL, yasa))
     canli_fiyat = kodsuz(oku(CANLI_FIYAT, yasa))
+    emir = kodsuz(oku(EMIR, yasa))
+    limit = kodsuz(oku(LIMIT, yasa))
+    gercek_zaman = kodsuz(oku(GERCEK_ZAMAN, yasa))
+    pro_ekran = kodsuz(oku(PRO_EKRAN, yasa))
     if yasa["V1"]:
         print("🔴 x346_baslik_yuzde:")
         for s in yasa["V1"]:
@@ -351,6 +362,29 @@ def main() -> int:
     if "if let price = data?.price, price > 0 {" not in lb or 'Text(verbatim: "—")' not in lb or "price ?? 0" in lb \
             or ".foregroundStyle(Color.rdlSoluk)" not in lb:
         yasa["M"].append("`LivePriceText` depoda fiyat yokken «—» soluk basmıyor (`?? 0` «$0,00»)")
+    # İkinci süpürme — fiyat yokken «$0.00» / toplam gelmeden «$0,00»
+    if emir.count('Text(marketVM.lastPrice > 0 ? "$\\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))" : "—")') != 2:
+        yasa["M"].append("emir sayfası (`LongShortSheet`) iki fiyat satırını fiyat yokken «—» basmıyor («$0.00»)")
+    if 'marketVM.lastPrice > 0 ? formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili) : "—",' not in limit:
+        yasa["M"].append("limit yer tutucusu (`LeverageLimitMarket`) fiyat yokken «—» basmıyor («0.00»)")
+    kapisiz = 0
+    for rel, s in tum:
+        for satir_ in s.split("\n"):
+            if "formattedPrice(marketVM.lastPrice" not in satir_ or "marketVM.lastPrice > 0 ?" in satir_:
+                continue
+            # tek izinli: çizilmeyen argüman (`MarketBottomControls.currentPrice` gövdede okunmuyor; başlık fiyatı `LivePriceText`)
+            if rel == "View/Main/Market/Market.swift" and satir_.strip() == "currentPrice: formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili),":
+                continue
+            kapisiz += 1
+            yasa["M"].append(f"{rel}: kapısız `formattedPrice(marketVM.lastPrice` (fiyat yokken «0.00» basar)")
+    if not re.search(r"@Published private\(set\) var unrealizedPnlBilinen = false\s*$", gercek_zaman, re.M) \
+            or "let bilinen = sonEquity != nil\n        if unrealizedPnlBilinen != bilinen { unrealizedPnlBilinen = bilinen }" not in govde(gercek_zaman, "private func basligiYaz()"):
+        yasa["M"].append("`RealTimeViewModel.unrealizedPnlBilinen` Server toplamının varlığından (yalnız değişince) yazılmıyor")
+    if len(re.findall(r"(?<![.\w])(?:self\.)?unrealizedPnlBilinen\s*=(?!=)", gercek_zaman)) != 2:
+        yasa["M"].append("`unrealizedPnlBilinen` yazarı tek değil (yalnız `basligiYaz`)")
+    if pro_ekran.count("let bilinen = realTimeVM.unrealizedPnlBilinen") != 2 or pro_ekran.count('let pnlString = !bilinen ? "—"') != 2 \
+            or pro_ekran.count("let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk :") != 2:
+        yasa["M"].append("Pro uPnL çubuğu / realize sayfası Server toplamı gelmeden «—» soluk basmıyor («$0,00»)")
     yuzde_sifir = 0
     for rel, s in tum:
         for m in re.finditer(r"\b(?:\w*[yY]uzde\w*|formattedPnl)\((?:[^()\n]|\([^()\n]*\))*\?\?\s*0(?:\.0)?\b", s):
@@ -372,7 +406,7 @@ def main() -> int:
           f"S `?? 0` {sifir}, Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk · "
           f"Z X353 sembol değişimi fiyatı + referansı bırakır, `lastPrice` 4 yazar, CoinValue {cv} çağrı kapılı · "
           f"K X351 dört kaynaksız alan «—» · "
-          f"M X352 Manipülasyon · bilet · TP/SL · Pro hacim · LivePriceText, yüzdeye `?? 0` {yuzde_sifir}")
+          f"M X352 Manipülasyon · bilet · TP/SL · Pro hacim · LivePriceText, yüzdeye `?? 0` {yuzde_sifir} · emir sayfası + limit + uPnL «—», kapısız fiyat {kapisiz}")
     return 0
 
 

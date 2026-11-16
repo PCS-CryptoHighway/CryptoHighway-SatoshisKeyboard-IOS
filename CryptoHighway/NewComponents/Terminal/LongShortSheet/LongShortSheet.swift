@@ -639,7 +639,8 @@ struct LongShortSheet: View {
 
                 // 2026-05-04 — Coin info row her zaman market price gösterir
                 // (referans). Limit fiyat girişi ayrı bir card'da (limitPriceCard).
-                Text("$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))")
+                // X352: fiyat henüz yoksa «—» (eskiden 0 «$0.00» basılıyordu; gerçek fiyat 0 olmaz).
+                Text(marketVM.lastPrice > 0 ? "$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))" : "—")
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
@@ -786,7 +787,8 @@ struct LongShortSheet: View {
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 Spacer()
-                Text("$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))")
+                // X352: fiyat henüz yoksa «—» (eskiden 0 «$0.00» basılıyordu; gerçek fiyat 0 olmaz).
+                Text(marketVM.lastPrice > 0 ? "$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))" : "—")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
             }

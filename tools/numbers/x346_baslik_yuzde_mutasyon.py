@@ -31,6 +31,9 @@ MANIP = "CryptoHighway/SK/Ekranlar/Manipulation/SKManipPiyasaKarti.swift"
 BILET = "CryptoHighway/SK/Ekranlar/Manipulation/SKManipBileti.swift"
 TPSL = "CryptoHighway/Components/CryptoMarket/TpSlPosition.swift"
 CANLI_FIYAT = "CryptoHighway/Components/Common/LivePriceText.swift"
+EMIR = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+LIMIT = "CryptoHighway/Components/CryptoMarket/LeverageLimitMarket.swift"
+GERCEK_ZAMAN = "CryptoHighway/ViewModel/RealTimeViewModel.swift"
 YENI_OKUYUCU = "CryptoHighway/Components/CryptoMarket/X346MutantBaslik.swift"
 
 OKUYUCU = '''import SwiftUI
@@ -132,6 +135,14 @@ MUTANTLAR = [
     ("M56 Pro liste hacmine 0 yazılır", MVM, 'quoteVolume: ticker.totalVolume.map { String($0) } ?? ""', "quoteVolume: String(ticker.totalVolume ?? 0)", "M"),
     ("M57 canlı fiyat «$0,00» basar", CANLI_FIYAT, "if let price = data?.price, price > 0 {", "let price = data?.price ?? 0\n        if price >= 0 {", "M"),
     ("M58 yeni yüzde ?? 0 okuyucusu", None, None, OKUYUCU_SIFIR, "M"),
+    ("M60 emir sayfası fiyat satırı «$0.00»", EMIR, 'Text(marketVM.lastPrice > 0 ? "$\\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))" : "—")',
+     'Text("$\\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))")', "M"),
+    ("M61 limit yer tutucusu «0.00»", LIMIT, 'marketVM.lastPrice > 0 ? formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili) : "—",',
+     '"\\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))",', "M"),
+    ("M62 uPnL kapısı hep açık", GERCEK_ZAMAN, "let bilinen = sonEquity != nil\n", "let bilinen = true\n", "M"),
+    ("M63 uPnL çubuğu kapıyı okumaz", PRO_EKRAN, 'let pnlString = !bilinen ? "—"\n            : (pnl > 0', 'let pnlString = false ? "—"\n            : (pnl > 0', "M"),
+    ("M64 uPnL «—» yön renginde", PRO_EKRAN, "let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk :", "let pnlColor: Color = pnl == 0 ? Color.rdlSoluk :", "M"),
+    ("M65 ikinci uPnL kapı yazarı", GERCEK_ZAMAN, "        let pnl = sonEquity?.unrealizedPnl ?? 0\n", "        let pnl = sonEquity?.unrealizedPnl ?? 0\n        unrealizedPnlBilinen = true\n", "M"),
     ("KONTROL yorum satırı", DEGISIM, "    /// X346 (KARAR 163 c+d): gösterilen yüzde GERÇEK mi",
      "    /// X346 · kontrol (KARAR 163 c+d): gösterilen yüzde GERÇEK mi", None),
 ]
