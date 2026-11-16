@@ -816,10 +816,14 @@ struct CryptoView: View {
                         handleRefresh(isForced: true)
                         userVM.getUserWallet(forceRefresh: true)
                     }
-                ) {
-                    LongShortSheet(coinName: piyasa, isShort: tradeIsShort)
+                ) { [yon = tradeIsShort] in
+                    // X321 · Y7 (TF 2017 son doğrulama, `tr/07a`) — açılıştan sonraki İLK REINFORCE «Short» açıyordu:
+                    // `tradeIsShort` gövdede okunmuyordu (yalnız bu kapanışta), gövde onu izlemiyordu ve sayfa
+                    // önceki gövdenin kapanışıyla — ilk değer `true` = Short — sunuluyordu. Yakalama listesi (`yon`) değeri
+                    // gövde turunda okur: gövde yönü izler, sayfa basılan tuşun yönüyle doğar (ATTACK → Short aynen).
+                    LongShortSheet(coinName: piyasa, isShort: yon)
                         .x60GenislikProbu()
-                        .id(tradeIsShort)
+                        .id(yon)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
                 }
