@@ -696,6 +696,7 @@ fi
 # 2026-11-16 · iOS sk-x321-pro-piyasa (orkestra 4fd91f86, X321 · TF 2017 son doğrulama Y2 · Ajan P): 620 + x321_piyasa_serit_guard (Piyasa grafiği açılışta kaydırma penceresine sığar — X310'un opak beyan şeridi saat etiketlerinin alt yarısını örtüyordu) = 621.
 # 2026-11-16 · iOS sk-x321-pro-piyasa (X321 · Y7 · Ajan P): 621 + x321_emir_yonu_guard (Pro emir sayfası basılan tuşun yönüyle doğar — açılıştan sonraki ilk REINFORCE «Short» açıyordu, yön gövdede izlenmiyordu) = 622.
 # 2026-11-16 · iOS sk-x321-pro-piyasa (X321 · Y1 · Ajan P): 622 + x321_grafik_istek_guard (grafik yalnız son seçimin yanıtını uygular — 1GÜN'den hemen Tümü'ye geçince geç gelen 1D yanıtı Tümü'nün mumlarını eziyordu) = 623.
+# 2026-11-16 · iOS sk-x321-pro-piyasa (X321 · K yan bulgusu · Ajan P2): 623 + x321_pro_serit_bant_guard (Pro sekme şeridi saat bandının altına yapışınca üstünden kayan liste görünmez — şeridin zemini yalnız kendi çerçevesindeydi, bandın saydam alt %20'sinde «Boyut» görünüyordu; K'nın G19 kalıbı: yapışıkken zemin ekran tepesine uzar, durum yalnız değişince yazılır; mutasyon 10/10. K163 (a)+(b) x305 · (c)+(d) x306 mevcut nöbetlerde genişledi, sayı değişmez) = 624.
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 628 + x321_piyasa_serit_guard + x321_emir_yonu_guard + x321_grafik_istek_guard + x321_pro_serit_bant_guard = 632.
 NOBET_TABANI=632
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then

@@ -96,6 +96,13 @@ struct CryptoView: View {
     @State private var x60GrafikUst: CGFloat = 0
     @State private var x60GrafikAlt: CGFloat = 0
     @State private var x60SeritAlt: CGFloat = 0
+    /// X321 · P2 ölçümü (K'nın G19 yan bulgusu, `TF-2017-kanit/x321-kare/p2/sonra-tr-serit-03.png`): sekme şeridi saat
+    /// bandının ALTINA yapışır; bandın alt %20'si saydamlaşan saat şerididir (`SKSaatSeridi.dolu` 0,8) → kayan liste
+    /// («Boyut», kart kenarı) şeridin ÜSTÜNDEN o şeritte görünüyordu. K'nın kalıbı (x311 + 934ddf5e, LFA yapışkan kartı):
+    /// yapışıkken şeridin zemini alt kenarından ekranın tepesine uzar. Ölçüler kutuda (yazımı gövdeyi kurmaz); `@State`e
+    /// yalnız yapışık DURUMU değişince yazılır (kaydırmada her karede değil).
+    @State private var seritOlcu = ProSeritOlcu()
+    @State private var seritYapisik = false
     @State private var x60AksiyonAlt: CGFloat = 0
     @State private var x60EkranAlt: CGFloat = 0
 
@@ -277,6 +284,14 @@ struct CryptoView: View {
         let altPay = hedefAlt - x60GrafikAlt
         let sigan = barUstu - x60GrafikUst - altPay
         return min(taban, max(normalizeHeight(140), sigan.rounded(.down)))
+    }
+
+    /// X321 · P2 — sekme şeridi yapışık mı: liste şeridin altına girmişse (dinlenmede liste şeridin hemen altından başlar).
+    static func seritYapisikMi(seritAlt: CGFloat, icerikUst: CGFloat) -> Bool { icerikUst < seritAlt - 1 }
+
+    private func seritDurumuTazele() {
+        let y = Self.seritYapisikMi(seritAlt: seritOlcu.seritAlt, icerikUst: seritOlcu.icerikUst)
+        if y != seritYapisik { seritYapisik = y }
     }
 
     var body: some View {
@@ -544,6 +559,9 @@ struct CryptoView: View {
                         if altHazir {
                         ///Sticky section
                         Section {
+                            // X321 · P2: listenin üst işareti (0 pt, yer kaplamaz) — yapışık ölçüsü kutuya yazar.
+                            Color.clear.frame(height: 0)
+                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { seritOlcu.icerikUst = $0; seritDurumuTazele() }
                             #if SK_K4_SEKME_STRUCT
                             // Blok 365 · K4 (iii) ÖLÇÜM: sekme `Group/switch` ayrı struct (gövde tipi
                             // 9 dalı taşımaz). Release'te derlenmez; kopya dosya sonunda (nöbet Y6).
@@ -638,12 +656,21 @@ struct CryptoView: View {
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.top, normalizeHeight(8))
                                 .padding(.bottom, normalizeWidth(8))
+                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { seritOlcu.seritAlt = $0; seritDurumuTazele() }
                                 // Sticky sekme şeridi — sayfa atmosferinin koyu tonuyla
                                 // KAYNAŞAN düz doktrin rengi (DoctrineBarTint). Material
                                 // koyu temada açık-gri "ucuz" bant yapıyordu; tam-atmosfer
                                 // ise ince şeritte glow-leke. Bu düz koyu ton görünmez
                                 // olur → sadece pill + seçili chip premium eleman kalır.
                                 .background { DoctrineBarTint() }
+                                // X321 · P2: yapışıkken zemin şeridin alt kenarından ekranın tepesine uzar (saat bandının
+                                // saydam alt şeridinin arkası dolu); dinlenmede yalnız şeridin kendi çerçevesi (yukarıdaki).
+                                .background(alignment: .bottom) {
+                                    if seritYapisik {
+                                        DoctrineBarTint()
+                                            .frame(height: max(0, seritOlcu.seritAlt))
+                                    }
+                                }
                                 .coachmarkAnchor("pro.tabs")
                         }
                         }   // X256 `altHazir`
@@ -1484,4 +1511,11 @@ private struct X60TepeOkuyucu: ViewModifier {
             content
         }
     }
+}
+
+/// X321 · P2 — Pro sekme şeridinin ölçü kutusu: `ObservableObject` DEĞİL; yazımı gövdeyi yeniden kurmaz
+/// (ilk değer ∞: ölçülmeden yapışık sayılmaz).
+final class ProSeritOlcu {
+    var seritAlt: CGFloat = 0
+    var icerikUst: CGFloat = .infinity
 }
