@@ -1,3 +1,11 @@
+## 2026-11-16 · iOS X338 — arama satırının 24 sa yüzdesi bilinmezken 0 değil · aynı dal `sk-x335-piyasa-arama` (orkestra c0875356, Ajan N) · **push yok**
+
+- **Kök:** başlık yüzdesini kendi `/market/tickers` okumasından alır (`MarketViewModel.loadTickerStats`, yasak dosya, okundu); satır `PriceStore.tickers[..].changePercent` okur (`SearchAndFavoritesSheet.swift` `FavoritesRowContainer`). Depoya yüzdeyi yalnız `PriceTickService.yuzdeTazele` yazar ve o yalnız yoklamada koşar (`reconcile`: Pro görünür ya da açık pozisyon) → Fun › Piyasa'da hiç okunmuyordu; okunmamış yüzde `?? 0` ile 0 yazılıyordu (`PriceStore.swift:123` WS · `:188` `applyYedek` · `:247` `manualUpdate`).
+- **Onarım** (`989fac4e`): `TickerData.changePercent: Double?`; `yuzde24` bilinmeyende yalnız Binance açılışından türetir, yoksa nil; `PriceTickService.yuzdeleriOku()` arama sayfası açılışında bir kez okutur (başlıkla aynı kayıt + aynı formül, KARAR 163 c+d); bilinmeyen satır «—» soluk (`CryptoTickerRow`'un kalıbı). Yeni söz yok.
+- **Sayım:** `changePercent ?? 0` 3 yer (hepsi `PriceStore`) → 0. Depo yüzdesini okuyan 2 dosya: arama satırı (onarıldı) · `CryptoTickerRow` (yalnız açılış varken okur, tuzak yok). Fiyat okumalarında `?? 0` yok (`price > 0` kapılı ya da opsiyonel).
+- **Kanıt:** YENİ `x338_yuzde_bilinmez_guard` (mutasyon 12/12) · `x306` L çapaları `?? 0`suz (mutasyon 30/30) · NOBET_TABANI 634 → **635** · TEST BUILD SUCCEEDED · filo 635/0.
+- **Kare** `TF-2017-kanit/x338-kare/sonra/` (XCUITest `X335Kare.testYuzde`, klon SK-x287, kilit 18:25:42–18:26:45): Piyasa başlığı BTC «-%0,76» (`sonra-tr-7-baslik-yuzde`); 8,5 sn sonra aynı a11y anında arama satırı BTC «-%0,78» = başlık «-%0,78»; satırlar gerçek yüzdeli (`sonra-tr-8-satir-yuzde`: -%0,79 · -%0,15 · -%1,55). «—» hâli ekranda ölçülemedi (yüzde 2 sn içinde geldi), nöbetle kanıtlı.
+
 ## 2026-11-16 · iOS X335 — Piyasa araması «New» sekmesi (TF 2017 akış doğrulaması N2 + N3) · dal `sk-x335-piyasa-arama`, taban origin/sk **79c36e7e** · worktree `IOS-x287` · orkestra c0875356 (Ajan N) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök / onarım | Kanıt |
