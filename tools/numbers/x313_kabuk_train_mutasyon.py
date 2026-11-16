@@ -53,8 +53,8 @@ MUTANTLAR = [
     ("M14 G21 HEDEF ayraçsız", ZERO, "let n = formattedQuantity(target, dil: AppLocale.paraDili)", "let n = target", "N"),
     ("M15 G31 fiyat yokken 0 GOLD", PNL, "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight", "if false { return ZeroLaw.unknownTight", "G"),
     ("M16 G31 süzgeçsiz gold", PNL, "description: Self.goldKarsiligi(analysis.data.balance)", 'description: "\\(analysis.data.balance.goldValue) GOLD"', "G"),
-    ("M17 G29 istisna bayat kalmaz", ENL, '"sk.cekmece.sicil" = "SICIL";', '"sk.cekmece.sicil" = "PROOF SHELF";', "E"),
-    ("M18 G29 EN satır Türkçe harfli", ENL, '"sk.cekmece.sicil" = "SICIL";', '"sk.cekmece.sicil" = "SICIL";\n"sk.cekmece.x313" = "KAZANIM SİCİLİ";', "E"),
+    ("M18 G29 EN satır Türkçe harfli", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "PROOF SHELF";\n"sk.cekmece.x313" = "KAZANIM SİCİLİ";', "E"),
+    ("M17 G29 EN satır TR'nin ASCII katlamasına döner", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "SICIL";', "E"),  # Onay 287 (9)
     ("M19 P14 P06 bağlanırken OFFLINE", P06, 'if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }\n', "", "B"),
     ("M20 P14 bağlanırken OFFLINE", P14, 'if durum == .baglaniyor && !onizlemeHatali { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }\n', "", "B"),
     ("KONTROL yorum satırı", TPSL, "                        // X313 G27:", "                        // kontrol\n                        // X313 G27:", None),

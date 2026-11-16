@@ -29,7 +29,9 @@ KOPYALANAN = [
     "tools/i18n/kanonik_ad_guard.py",
     "CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift",
     "CryptoHighway/Components/Inventory/InventoryPageItem.swift",
+    "CryptoHighway/SK/Bilgi/icerik-tr/terminal.icerik.tr.json",
 ]
+INFO = "CryptoHighway/SK/Bilgi/icerik-tr/terminal.icerik.tr.json"
 INV = "CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift"
 IPI = "CryptoHighway/Components/Inventory/InventoryPageItem.swift"
 EQ = "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift"
@@ -65,6 +67,10 @@ MUTANTLAR = [
     ("M20 TABAN parçası kayar", TRL, '"item.level.base" = "TABAN";', '"item.level.base" = "BAZ";', "B"),
     ("M21 Streak Geçmişi kart başlığına döner", HS, 'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.bolum)',
      'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.kartBasligi)', "K"),
+    ("M22 sütun başlığı yazanın RET baytı «MALİYET»", TRL, "· MALİYETLER · PNL", "· MALİYET · PNL", "B"),
+    ("M23 Borrow eski «Ödünç»", TRL, '"sk.terminal.k.borrow" = "Borçlanma";', '"sk.terminal.k.borrow" = "Ödünç";', "B"),
+    ("M24 EN çekmece «SICIL»a döner", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "SICIL";', "B"),
+    ("M25 ⓘ eski «Ücretler satırı»", INFO, "kayma Maliyetler satırındadır", "kayma Ücretler satırındadır", "B"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

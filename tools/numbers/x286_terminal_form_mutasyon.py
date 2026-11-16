@@ -59,7 +59,7 @@ MUTASYONLAR = [
     ("D2 dipnot kapanış ücretini unutur (davranış)", "D dipnot açılış maliyetleri + kapanış ücreti", SERVIS,
      "        k.openCosts + k.closeFee + (k.exitSlippageUsd ?? 0)\n", "        k.openCosts + (k.exitSlippageUsd ?? 0)\n"),
     ("D3 TR söz web baytından kayar", "D SÖZ TR", TR,
-     "yaklaşık %@ tutardı, artı ödünç.", "yaklaşık %@ tutar, artı ödünç."),
+     "yaklaşık %@ tutardı, artı borçlanma.", "yaklaşık %@ tutar, artı borçlanma."),  # Onay 287 (2c)
     ("D4 EN söz web baytından kayar", "D SÖZ EN", EN,
      "would cost about %@ to open and close", "would cost %@ to open and close"),
     ("S1 satır yine yalnız giriş", "S SATIR", EMIR,

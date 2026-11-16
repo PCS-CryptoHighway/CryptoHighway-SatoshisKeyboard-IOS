@@ -28,8 +28,8 @@ Her yasa bir kusurun geri dönmesini yakalar; rol kuralı gereği aynı roldeki 
   G · PNL gold karşılığı (G31, kare 90): `goldValue` bakiyenin GOLD karşılığıdır (Server `balanceValue / goldPrice`);
       fiyat yokken sunucu 0 gönderir. Bakiye sıfır değilken 0 ölçüm değildir → «—» (`ZeroLaw.unknownTight`).
   E · EN çekmece / ray adı (G29, kare en-09): EN tablosunda `sk.cekmece.*` · `sk.bolum.*` · `sk.cip.*` değeri Türkçe
-      kalmaz (TR harfi yok, TR değerinin ASCII katlaması değil). `sk.cekmece.sicil` («SICIL») Server aynası: G29 DURDU,
-      kendiliğinden kapanan istisna.
+      kalmaz (TR harfi yok, TR değerinin ASCII katlaması değil). `sk.cekmece.sicil` Server aynasıyla «PROOF SHELF»
+      (Onay 287 (9)); kendiliğinden kapanan istisna kapandı, `bekleyen` boş.
   B · Bağlanırken OFFLINE yok (P14, X302 emsali): P06 (`SKKalipZamanaYayma`) ve P14 (`SKKalipZamanaYaymaP14`) kilit
       sebebi besleme `.baglaniyor` iken (bağlanma süresi içinde) `sk.rozet.baglaniyor`, OFFLINE satırından ÖNCE.
   V · Vakum: dosyalar okunur, sayılar asgarinin altına düşmez (bakamadım ≠ ihlal yok).
@@ -181,7 +181,7 @@ def main() -> int:
               if re.search(r"[İıŞşĞğÜüÖöÇç]", en[k]) or (tr.get(k, en[k]) != en[k] and en[k].upper() == tr.get(k, "").translate(katla).upper())]
     # G29 DURDU (Server kataloğu): `sk.cekmece.*` Server i18n aynasıdır (`sk_i18n_ayna_guard`); EN «SICIL» Server'da
     # değişir, sonra `ayna.py --i18n`. Kendiliğinden kapanan istisna: değer düzelince istisna BAYAT olur → kırmızı.
-    bekleyen = {"sk.cekmece.sicil"}
+    bekleyen: set[str] = set()   # Onay 287 (9): «SICIL» → «PROOF SHELF» aynayla indi, istisna kapandı
     for k in sorted(bekleyen):
         yasa("E", any(s.startswith(k + "=") for s in turkce), f"istisna bayat: {k} artık Türkçe değil — `bekleyen`den sil")
     turkce = [s for s in turkce if s.split("=")[0] not in bekleyen]

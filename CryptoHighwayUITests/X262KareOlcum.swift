@@ -6,7 +6,7 @@
 //   1 · FUN seçili, teminat boş → SHORT'a bas (bant «Enter a margin first» / «Önce teminat gir»)
 //   2 · teminat $1 → kotasyon SHORT tarafından (likidasyon SHORT'un) + SHORT vurgulu
 //   3 · SHORT $1 aç → açık kart «$0,00 · gerçek yüzde» → tahta satırı → KAPAT → karne
-//       (Başa baş SHORT'ta eksi · Ücretler sıfırda işaretsiz) → kayıt satırı
+//       (Başa baş SHORT'ta eksi · Maliyetler sıfırda işaretsiz) → kayıt satırı
 //  Açılan HER pozisyon kapatılır; başlangıçta açık pozisyon varsa önce o kapatılır.
 //  Kare `TEST_RUNNER_SK_KARE_DIZIN` dizinine `<etiket>-<dil>-<ad>.png`; ölçümler `=== X262 …` satırlarında.
 //  Sahte veri yok: hesap ne taşıyorsa o; görünmeyen «ölçülemedi».
@@ -194,7 +194,7 @@ final class X262KareOlcum: XCTestCase {
             kaydet("3-tahta-ayrinti", dil)
         } else { print("=== X262 \(dil) tahta satırı ölçülemedi (BTC satırı yok) ===") }
         if kapatVarsa(app, dil, "short") {
-            olc(app, dil, "3-short-karne", ["Break-even move", "Başa baş hareketi", "Costs", "Ücretler"])
+            olc(app, dil, "3-short-karne", ["Break-even move", "Başa baş hareketi", "Costs", "Maliyetler"])   // Onay 287 (1a)
             seri(app, dil, "3-short-karne", 4)
             if guvenliDokun(app, .button, ["Down to the record", "Kayda in"], adim: 6) {
                 bekle(2)

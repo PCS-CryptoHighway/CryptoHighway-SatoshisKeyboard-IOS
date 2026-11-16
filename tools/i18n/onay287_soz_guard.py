@@ -41,7 +41,25 @@ BAYTLAR = [
     ("G15 8b", "Localizable", "item.unforged", "NOT REFORGED", "REFORGE EDİLMEMİŞ", "8b426af8145f"),
     ("G15 8b", "Localizable", "item.level.base", "BASE", "TABAN", "de26497298ef"),
     ("G15 8c", "Localizable", "item.reforged.count", "REFORGED %dx", "REFORGE EDİLDİ %dx", "8a937883df2b"),
+    # Ayna satırları — evi Server `src/content/sk/i18n/{en,tr}/<grup>.json`; iOS `ayna.py --i18n` ile çeker
+    ("X295 1a", "Localizable", "sk.terminal.karne.ucret", "Costs", "Maliyetler", "5f1b714a4b43"),
+    ("X295 1b", "Localizable", "sk.terminal.poz.odenen", "costs paid", "ödenen maliyet", "a58b7e51f028"),
+    ("X295 1c", "Localizable", "sk.terminal.kayit.ayMaliyeti", "This month you paid %@ in costs.", "Bu ay %@ maliyet ödedin.", "ad93ab8a2454"),
+    ("X295 1d", "Localizable", "sk.terminal.kayit.sutunlar", "TRADE · ENTRY → EXIT · COSTS · PNL · SIGNATURE",
+     "İŞLEM · GİRİŞ → ÇIKIŞ · MALİYETLER · PNL · İMZA", "7fd4e3e296d3"),
+    ("X295 1e", "Localizable", "sk.terminal.kayit.maliyet", "costs %@", "maliyet %@", "47050c46918a"),
+    ("X295 2a", "Localizable", "sk.terminal.k.borrow", "Borrow", "Borçlanma", "0f4b4f6b5ce7"),
+    ("X295 2b", "Localizable", "sk.terminal.poz.odunc", "borrow so far", "borçlanma", "9529a8a17edd"),
+    ("X295 2c", "Localizable", "sk.terminal.k.toplamDipnot",
+     "On an on-chain perps exchange this position would cost about %@ to open and close, plus borrow. In-game parameters.",
+     "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.",
+     "bf8501c45da6"),
+    ("G13 7a", "Localizable", "sk.paket.magaza", "Store bundles", "Mağaza paketleri", "fe0b13e11916"),
+    ("G29 9", "Localizable", "sk.cekmece.sicil", "PROOF SHELF", "SİCİL", "7b3e9b46f322"),
 ]
+# (1f) ⓘ cümlesi — iOS aynası `SK/Bilgi/icerik-tr/terminal.icerik.tr.json` › terminal.position › nasil[3]
+INFO_TR = UYG / "SK" / "Bilgi" / "icerik-tr" / "terminal.icerik.tr.json"
+INFO_SHA = "0f5c5e8edf96"
 
 SIG = UYG / "Components" / "Signal"
 # (kalem, dosya, bulunmalı, bulunmamalı) — yorum satırları sökülerek bakılır
@@ -140,6 +158,18 @@ def main() -> int:
     birlesik = tr.get("item.unforged", "") + " · " + tr.get("item.level.base", "")
     if sha(birlesik) != "121a318cdf50":
         yasa["B"].append(f"G15 8b künye birleşimi «{birlesik}» ({sha(birlesik)}) ≠ 121a318cdf50")
+
+    # X295 (1f): ⓘ «Maliyetler satırı» cümlesi karne satırıyla aynı sözü anar (KARAR 58 b)
+    import json
+    try:
+        bilgi = json.loads(INFO_TR.read_text(encoding="utf-8"))
+        nasil = bilgi.get("sayfalar", {}).get("terminal.position", {}).get("nasil", [])
+        if len(nasil) != 4:
+            yasa["V1"].append(f"X295 1f terminal.position.nasil {len(nasil)} öğe (4 beklenir)")
+        elif sha(nasil[3]) != INFO_SHA:
+            yasa["B"].append(f"X295 1f terminal.position.nasil[3] sha {sha(nasil[3])} ≠ {INFO_SHA}")
+    except (OSError, ValueError) as e:
+        yasa["V1"].append(f"okunamadı: {INFO_TR.name} ({e})")
 
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:

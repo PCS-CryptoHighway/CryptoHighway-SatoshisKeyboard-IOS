@@ -4120,7 +4120,7 @@
 "sk.terminal.k.impact" = "Fiyat etkisi";
 "sk.terminal.k.slippage" = "Kayma (tahmini)";
 "sk.terminal.k.closeFee" = "Kapanış ücreti (tahmini)";
-"sk.terminal.k.borrow" = "Ödünç";
+"sk.terminal.k.borrow" = "Borçlanma";
 "sk.terminal.k.liq" = "Likidasyon";
 "sk.terminal.k.networkFee" = "Ağ ücreti";
 "sk.terminal.k.battery" = "Batarya";
@@ -4301,8 +4301,8 @@
 "sk.terminal.poz.entry" = "giriş";
 "sk.terminal.poz.mark" = "mark";
 "sk.terminal.poz.liq" = "lik";
-"sk.terminal.poz.odenen" = "ödenen ücret";
-"sk.terminal.poz.odunc" = "ödünç";
+"sk.terminal.poz.odenen" = "ödenen maliyet";
+"sk.terminal.poz.odunc" = "borçlanma";
 "sk.terminal.poz.trail" = "izleyen stop";
 "sk.terminal.poz.trailPct" = "TRAIL %";
 /* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
@@ -4316,7 +4316,7 @@
 "sk.terminal.poz.cevrimdisi" = "Akış çevrimdışı · fiyat dönene dek pozisyon donuk";
 "sk.terminal.poz.classic" = "Classic pozisyonu · Classic görünümünde yönetilir";
 "sk.terminal.karne.brut" = "Brüt";
-"sk.terminal.karne.ucret" = "Ücretler";
+"sk.terminal.karne.ucret" = "Maliyetler";
 "sk.terminal.karne.kapanisUcreti" = "Kapanış ücreti · kaybedilen teminattan";
 "sk.terminal.karne.net" = "Net";
 "sk.terminal.karne.basaBas" = "Başa baş hareketi";
@@ -4333,11 +4333,11 @@
 "sk.terminal.sebep.trialEnded" = "deneme bitti";
 "sk.terminal.sebep.legendLost" = "klavye kaybedildi";
 "sk.terminal.kayit.baslik" = "İMZALI İŞLEM KAYDI";
-"sk.terminal.kayit.ayMaliyeti" = "Bu ay %@ ücret ödedin.";
+"sk.terminal.kayit.ayMaliyeti" = "Bu ay %@ maliyet ödedin.";
 "sk.terminal.kayit.bos" = "Kapanan işlemler burada görünür; her biri fiyatı ve zamanıyla imzalı.";
-"sk.terminal.kayit.sutunlar" = "İŞLEM · GİRİŞ → ÇIKIŞ · ÜCRET · PNL · İMZA";
+"sk.terminal.kayit.sutunlar" = "İŞLEM · GİRİŞ → ÇIKIŞ · MALİYETLER · PNL · İMZA";
 "sk.terminal.kayit.bekliyor" = "Kayıt yükleniyor…";
-"sk.terminal.kayit.maliyet" = "ücret %@";
+"sk.terminal.kayit.maliyet" = "maliyet %@";
 "sk.terminal.kayit.imzasiz" = "imzasız";
 "sk.terminal.kayit.dogrula" = "Doğrula";
 "sk.terminal.kayit.dogrula.a11y" = "Bu işlemin imzasını doğrula";
@@ -4579,7 +4579,7 @@
 "sk.terminal.hata.kendiKlavye" = "Ranked için kendi klavyeni kuşanman gerekir";
 "sk.terminal.hata.hesapBagla" = "Oynamaya devam edebilirsin. Toplamak için hesabını Apple ya da Google ile bağla.";
 "sk.terminal.hata.macModu" = "Maç pozisyonları maçın kendi kurallarıyla koşar · Ranked'de açılmaz";
-"sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı ödünç. Oyun içi parametreler.";
+"sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";
@@ -4693,7 +4693,7 @@
 "sk.paket.defterBos" = "Açılışların atışı ve nonce'uyla burada görünür.";
 "sk.paket.satildi" = "geri satıldı";
 "sk.paket.kozmetik" = "Kozmetik";
-"sk.paket.magaza" = "Store paketleri";
+"sk.paket.magaza" = "Mağaza paketleri";
 "sk.paket.onay.baslik" = "Bu paketi açalım mı?";
 "sk.paket.onay.ac" = "Aç";
 "sk.paket.onay.fiyat" = "Fiyat";

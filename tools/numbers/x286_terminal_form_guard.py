@@ -60,7 +60,7 @@ POZ = SK / "Terminal/SKPozisyonPaneli.swift"
 SESCALAR = SK / "Klavye/SKSesCalar.swift"
 ONAY286 = {
     "en": "On an on-chain perps exchange this position would cost about {{cost}} to open and close, plus borrow. In-game parameters.",
-    "tr": "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık {{cost}} tutardı, artı ödünç. Oyun içi parametreler.",
+    "tr": "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık {{cost}} tutardı, artı borçlanma. Oyun içi parametreler.",   # Onay 287 (2c) 8dd2db2d6a75
 }
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
