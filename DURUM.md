@@ -1,3 +1,26 @@
+## 2026-11-16 · iOS X333 — denetim tur 5'in şartları (Ajan L2) · dal `sk-x333-lfa-acilis`, L'nin ucu **4793ff87** üstüne (taban 79c36e7e) · worktree `IOS-x289` · dd `~/sk-data/dd-x289` · **push yok, iniş orkestranın**
+
+Kaynak `DENETIM-TUR5-DALLARI-2026-11-16.md` § 2 · § 3. Ölçüm, kayıt, kare, iz: `TF-2017-kanit/x333-hiz/OLCUM.md` § 7–11 + `TF-2017-kanit/x333-hiz/l2/`.
+
+| Madde | Ölçülen (önce) | Kök | Commit | Sonra |
+|---|---|---|---|---|
+| 1 · Üst çubuk + ray kırpışması | Kare kare ekran kaydı: Train › LFA EQUIPMENT çipi 1 kare · 40 ms ve 2 kare · 30 ms, Pro › STREAK çipi 3 kare · 84 ms çubuk + ray + yapışkan kart YOK; aday 79c36e7e'de 0 kare | `LFAGame.swift:75` · `StreakHubView.swift:105`: kaydırma kabı 1. kademedeydi, SK çubuğu o kabın içinde (`LFAPairSelectCard.swift:308-311`) | c0829229 | 0 kare: Teçhizat çipi × 2 · Streak çipi · itilen LFA Teçhizatı · itilen Streak · itilen LFA Core · LFA Core ilk açılış |
+| 2 · Hazır sinyali | İtilen Streak'te yükleme perdesi 405 ms (aday 491 ms), itilen LFA Core'da 430 ms, itilen Daily Challenge'da 660 ms (aday) kurulmuş ekranı örtüyor | `StreakHubView.swift:203` · `LFAPlayView.swift:909` · `DailyChallengeView.swift:107` başlığı elle yazıyor, `dismissNavLoading()` çağırmıyordu | 5604b405 | Üçünde perde yok |
+| 3 · Hız | — | — | — | Dokunuşsuz kapı (klon, 3'er iz): Hangs 0 / 3 · 0 / 3 · 0 / 3. Dokunuşla (`SK-ork-2017`): Teçhizat yok × 4 + 1 Microhang 287 ms (yüklü iz) · Streak 0 / 3 · Core 0 / 3 |
+| 4 · LFA Core sekme dönüşü | — (kusur üretilmedi) | — | — | 5 / 5 dönüşte ışık · hero · ray yerinde, vuruş çalışıyor; çekmece › DŌJŌ yolu 1 / 1 |
+
+- **Onarım 1:** `ScrollView` + `LFAYapiskanIcerik` (çubuk + ray + yapışkan kart) kademe bloklarının dışında; kademelenen yalnız içerik. `LFAGame` kademe 1 iki blok (hero · alt şerit). Eksiltme yok.
+- **Onarım 2:** üç ekran kök `.onAppear`da `router.dismissNavLoading()` çağırır (Piyasa'nın 99af4ef4'ü ile aynı sözleşme); LFA Core'da çağrı `body`de. `Market.swift`'e dokunulmadı.
+- **Hızın bedeli (dürüst sayı):** çubuk 0. kademeye dönünce o turun kesintisiz koşusu uzadı — kapı yöntemi: Teçhizat 66–100 → 94–118 ms · Core 70–82 → 89–123 ms · Streak 97–105 → 162–171 ms (içinde Debug'a özgü 57–61 ms'lik `SKRayEkrani` tip taraması); dokunuşla: Teçhizat 103–122 → 105–148 ms (yüklü izde 172) · Streak 80–128 → 123–129 ms (yüklü 224) · Core 71 → 82–123 ms. Hangs satırı 17 izin 16'sında yok; tek satır a3 (Teçhizat, 287 ms): o izde makine yükü 899 (olağan 400–630), açılış takılması 798 ms (öteki izlerde 515–573), Pro'nun kendi açılışı da 284 ms Microhang. Olağan yükte Teçhizat 4 / 4 + 3 / 3 satırsız.
+- **Kanıt:** `x333_lfa_acilis_guard` + yasa Ç (çubuk 0. kademede) + yasa H (hazır sinyali, rol taraması, açık istisna 1), mutasyon 71/71 (`x333_lfa_acilis_karnesi.txt`) · NOBET_TABANI **634** (yeni nöbet yok, yasa eklendi) · filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **634 nöbet, kırmızı 0** (5604b405) · Debug `BUILD SUCCEEDED` (dylib sha1 `dae1537d077a` = ölçülen build) · Package.resolved temiz.
+- **Dosyam olmayan, dokunulmayan bulgular (orkestraya):**
+  1. Pro sekmesinin süreçteki ilk açılışında çubuk + ray + içerik 108–165 ms yok — adayda da (140 ms). Kök aynı kalıp: `View/Main/Terminal/CryptoView.swift:348-352` (X256: çubuk `if kademe >= 1` içinde).
+  2. Hazır sinyali vermeyen başka itilen ekranlar: `View/Main/Activity/ActivityView.swift:396` (başlığı elle yazıyor; X331'in dosyası; nöbette açık istisna) + hiç başlık yazmayan 27 hedef (`LFALaserView` · `TutorialHubView` · `Signal` · `ClashLobbyView` · `ClashMatchView` · `RiftView` · `KazanimSiciliView` · `TerminalCaravanView` · `Onboarding` · üç hukuk sayfası · 15 SK sayfası; perdeleri ölçülmedi, statik sayım). Tek yerden kapanır: `Routing/MainFlowRouter.swift:1053` `destinationView(for:)` `Group`una bir `.onAppear { dismissNavLoading() }` — öneri, kod yazılmadı.
+  3. Kalan pay kabukta: dünya değişimi tek başına 100–135 ms (`SK/Kabuk/**`), çekmece satırının turu (`raydaAc`) 39–74 ms.
+- **Ölçülemeyen:** ikinci STREAK çipi basışı (ray kaydı, dokunuş ıskaladı; build başına 1 basış) · EN dil · gerçek cihaz (ölçümler Debug simülatör).
+- **Cihaz:** hesap kilidi beş dilim (≤ 6 dk, aralar ≥ 5 dk); her dilim sonunda `SK-ork-2017`'ye aday 79c36e7e geri kuruldu (sha `6d9c1adc077b`), uygulama kapalı; klon `SK-x289` kapalı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS X333 — LFA Teçhizatı · LFA Core · Streak açılış takılması (Ajan L) · dal `sk-x333-lfa-acilis`, taban **79c36e7e** · worktree `IOS-x289` · dd `~/sk-data/dd-x289` · klon `SK-x289` · **push yok, iniş orkestranın**
 
 | Ekran | Kök (taban, dosya:satır) | Commit | Kademeler (atlama `SKBosta`) |
