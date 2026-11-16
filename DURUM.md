@@ -6,7 +6,7 @@
 |---|---|---|
 | Geri alma | d9a7549f | `git revert ac47e230` (x341 nöbeti + mutasyonu da gitti; NOBET_TABANI 636 → 635) |
 | P09 ayrı kusur | 56716671 | `.periodic(by: interval)` kurulumda bir kez okunur → SPACE sayacı son saniyeleri atlardı; `SKKalipRejim` + `SKP09Parcalari` READ satırı `CountdownSchedule` |
-| Onarım | bu commit | Tablo AYNEN. **Metin kadansın çözünürlüğünü basar:** saniye hanesi yalnız takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk); öncesinde `TimeWindow.sayac` → uygulamanın uzak pencere biçimi `TimeWindow.ledger` («9 sa 22 dk» · «9h 22m»). **Hiza:** kaba / orta kadansta tik, dakikanın döndüğü ana oturur (ilk adım kısalır, sonra 60 / 10) |
+| Onarım | 3071b9f7 | Tablo AYNEN. **Metin kadansın çözünürlüğünü basar:** saniye hanesi yalnız takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk); öncesinde `TimeWindow.sayac` → uygulamanın uzak pencere biçimi `TimeWindow.ledger` («9 sa 22 dk» · «9h 22m»). **Hiza:** kaba / orta kadansta tik, dakikanın döndüğü ana oturur (ilk adım kısalır, sonra 60 / 10) |
 
 **Ölçüm 1 · var olan biçim.** Uzak pencere için uygulamada iki kalıp var: (A) `TimeWindow.ledger` «2 sa 11 dk» — 6 yer (HighwayPass ×2 · LiveEventCalendar ×2 · LiveEventDetail · OrderHub), `TimeWindow.Format`'ın kendi tanımıyla «dakika çözünürlüğü», KARAR 58 (d) birimleri; (B) `SKIkiPlanSunum.sure` «23:59» (1 sa üstünde saniyesiz saat:dakika) — Train P06 / P14 / P08. **Seçilen: A.** Gerekçe: B iki haneli alanı hem saat:dakika hem dakika:saniye okutur («0:22» = 22 sn mi 22 dk mı; Günlük Operasyon'da «08:10» yanında «UTC 00:00» saat gibi okunur); A birim taşır, yanlış okunamaz ve her biçim ailesine (SS:DD:SS · D:SS · «sa dk sn») uyar → tek rol, tek biçim. **Öneri ≠ KARAR:** B istenirse değişiklik tek yer (`TimeWindow.sayac` + `SKM3Bicim.geriSayim`'in uzak dalı).
 
@@ -27,6 +27,10 @@ Takvim dışı aynı rol: `SKArenaOrtak` «cutoff in» (durağan satır) da `ger
 
 - **Nöbet:** `x341_sayac_kadans_guard` yeniden yazıldı — YASA «metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez»: S swiftc (270.003 örnek + takvim 11·60·60·60 / 1·10·10 / 1·1·1 + hiza, TR + EN metin dizisi) · T metin yolu · K kalan borç · P donmuş `.periodic` 0; mutasyon 18/18. `sk_train_guard` R2 + N1-s (5): Train'de doğrudan `sure(` çağıran kalmadı (`SKTurDurumu` `kalan(`). `countdown_kadans_guard` yeşil; `anayasa_kapi_kaydi_guard` yeşil.
 - **NOBET_TABANI** 636 (635 + yeni `x341_sayac_kadans_guard`).
+- **Kare** (`TF-2017-kanit/x341-kare/`, `SK-ork-2017`, dal build'i dylib `7ffa04397a30`; dosya adında UTC saat): Günlük Operasyon TR `tr-gunluk-op-1-1656-05utc.png` «7 sa 3 dk» → `tr-gunluk-op-2-1703-40utc.png` «6 sa 56 dk»; EN `en-gunluk-op-1-1704-40utc.png` «6h 55m» → `en-gunluk-op-2-1705-53utc.png` «6h 54m» (73 sn arayla; dakika döndü, saniye hanesi yok; her kare gerçek kalanla aynı dakika: 17:05:53 UTC → 6 sa 54 dk 07 sn). Aynı çekirdek, Streak sayfası TR `tr-streak-1…3` «7 sa 4 dk» → «7 sa 3 dk» → «7 sa 2 dk» (16:55:40 · 16:56:12 · 16:57:24 UTC).
+- **Ölçülemedi (cihaz):** yakın (≤ 5 dk) sayaçta saniyenin aktığı kayıt — Arcade bu sunucuda kapalı (`tr-arcade-bu-sunucuda-kapali.png`), Günlük Operasyon'a 7 sa var, Train tur sayacı oynamadan açılmıyor. Kanıt swiftc dizisi `swiftc-sinir-gecisi.txt`: «0 sa 5 dk» → «00:05:00» → «00:04:59» → «00:04:58» (adımlar 10 · 9 · 1 · 1), nöbet S3'te çivili.
+- **Cihaz:** hesap kilidi iki dilim (19:54:04–19:57:40 · 20:02:49–20:06:03), her dilim sonunda aday 79c36e7e geri kuruldu (dylib `6d9c1adc077b`), uygulama kapatıldı.
+- **Sıradaki:** iniş (orkestra). Karar bekleyen: uzak biçim A (`ledger`) ↔ B («08:10»); `ledger`'da «0 sa» öneki / dakika dolgusu; KALAN 5 yüzey (Kabuk sahibi + P06 bayt çivisi).
 
 ## 2026-11-16 · iOS X340 + X341 a + Onay 290 (2)(3b)(4) (Ajan B) · dal `sk-x340-sayi-sayac`, taban **79c36e7e** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
 
