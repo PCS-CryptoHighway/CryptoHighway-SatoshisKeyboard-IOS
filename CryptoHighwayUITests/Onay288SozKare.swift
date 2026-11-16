@@ -65,7 +65,9 @@ final class Onay288SozKare: XCTestCase {
     }
 
     func testOnay288SozKare() {
-        for dil in ["tr", "en"] {
+        // Hesap kilidi ≤ 6 dk: dil başına ayrı koşu (`TEST_RUNNER_SK_KARE_DIL=tr|en`); yoksa ikisi.
+        let diller = ProcessInfo.processInfo.environment["SK_KARE_DIL"].map { [$0] } ?? ["tr", "en"]
+        for dil in diller {
             // 288 G22 · Oyunlar kartı (kapalı hâl «DÖVÜLÜYOR»; açık hâl yalnız modül açık hesapta)
             ekran(dil, "gameshub", ["BTC FALL", "MERGEFALL"], kaydir: 2)
             // 288 G17 yan · ÜÇ ORDER
