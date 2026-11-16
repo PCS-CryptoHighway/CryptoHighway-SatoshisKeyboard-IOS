@@ -54,6 +54,8 @@ KOD = [
     ("X298 3c", SIG / "SignalLeaderboardSheet.swift", "Text(tab.baslik)", None),
     ("X298 3d", SIG / "SignalHistorySection.swift", 'dateLabel(title: AppLocale.t("signal.history.exit")',
      'dateLabel(title: "EXIT"'),
+    ("G4 10", SIG / "SignalHistorySection.swift", 'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.bolum)',
+     'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.kartBasligi)'),
     ("G15 8a", UYG / "View/Main/Profile/ProfileSubViews/Inventory.swift",
      'Text(filter == .all ? AppLocale.t("All") : filter.rawValue)', None),
     ("G15 8b-8c", UYG / "Components/Inventory/InventoryPageItem.swift",

@@ -54,8 +54,8 @@ MUTANTLAR = [
      "Text(LocalizedStringKey(\"signal.empty.title\"))\n                    .rdlYazi(.satirMetni)", "Y4"),
     ("M11 boş sebep başlık", SIG, "Text(LocalizedStringKey(\"signal.empty.reason\"))\n                    .rdlYazi(.satirMetni)",
      "Text(LocalizedStringKey(\"signal.empty.reason\"))\n                    .rdlYazi(.kartBasligi)", "Y4"),
-    ("M12 Streak History bölüm", HIS, "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.kartBasligi)",
-     "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.bolum)", "Y4"),
+    ("M12 Streak History kart başlığına döner", HIS, "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.bolum)",
+     "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.kartBasligi)", "Y4"),  # Onay 287 G4
     ("M13 boş geçmiş kapısı eylem", HIS, "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.dugme)",
      "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.eylem)", "Y4"),
     ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",

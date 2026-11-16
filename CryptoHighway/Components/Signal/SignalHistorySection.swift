@@ -19,8 +19,9 @@ struct SignalHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            // Onay 287 G4 (10): kartların ÜSTÜNDE listeyi adlandırır → bölüm başlığı (kart dışı).
             Text(AppLocale.t("signal.streakHistory"))
-                .rdlYazi(.kartBasligi)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.rdlMetin)
                 .padding(.top, normalizeHeight(20))
 

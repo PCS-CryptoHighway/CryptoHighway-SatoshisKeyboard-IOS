@@ -63,6 +63,8 @@ MUTANTLAR = [
      'String(format: "REFORGED %dx", info.displayLevel ?? 0)', "K"),
     ("M19 TR büyük X (KARAR 62 c)", TRL, '"item.reforged.count" = "REFORGE EDİLDİ %dx";', '"item.reforged.count" = "REFORGE EDİLDİ %dX";', "B"),
     ("M20 TABAN parçası kayar", TRL, '"item.level.base" = "TABAN";', '"item.level.base" = "BAZ";', "B"),
+    ("M21 Streak Geçmişi kart başlığına döner", HS, 'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.bolum)',
+     'Text(AppLocale.t("signal.streakHistory"))\n                .rdlYazi(.kartBasligi)', "K"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

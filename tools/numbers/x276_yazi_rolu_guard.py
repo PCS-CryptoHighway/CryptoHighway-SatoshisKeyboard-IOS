@@ -16,7 +16,7 @@ temadan: Default/Highway mono). Fun Chat'in SEND'i alanla aynı kutuda düz Inte
      AppLocale.t("chat.send"), renk: .rdlVeri,` + `bicim: .birincil, boy: .esnek(asgariYukseklik: 44)`; çıplak
      `Text(AppLocale.t("chat.send"))` yok.
   Y4 ROL ÇİVİLERİ — rolü kardeşten okunan yerler kayıp gitmesin: boş hâl başlığı `kartBasligi` · sebebi `satirMetni`
-     (`SKYuzeyDurumu` emsali) · «Streak History» `kartBasligi` · «Trend Probability Indicator» `etiket` (iki ufuk) ·
+     (`SKYuzeyDurumu` emsali) · «Streak History» `bolum` (kartların üstünde, kart dışı; Onay 287 G4) · «Trend Probability Indicator» `etiket` (iki ufuk) ·
      boş geçmiş kapısı `dugme` · sohbet alanları `satirMetni` (`SKAjanPaneli.girdiSatiri` emsali) · Current Market
      ekseni sayıları gövde rolünde tek satır (`satirMetni` + `skTekSatir`; sayılar gövde ailesi, §0.3).
   Y5 ONAY 285 BAYTLARI — `tools/i18n/x276_onayli.txt`teki her satırın canlı baytı sha256[:12] ile birebir (Signal «sinyal
@@ -132,8 +132,8 @@ def main() -> int:
         (SIGNAL, sig, r'Text\(LocalizedStringKey\("signal\.empty\.reason"\)\)\s*\.rdlYazi\(\.satirMetni\)', 1,
          "boş hâl sebebi `satirMetni` değil"),
         (BILESEN / "SignalHistorySection.swift", metinler.get(BILESEN / "SignalHistorySection.swift", ""),
-         r'Text\(AppLocale\.t\("signal\.streakHistory"\)\)\s*\.rdlYazi\(\.kartBasligi\)', 1,
-         "«Streak History» `kartBasligi` değil"),
+         r'Text\(AppLocale\.t\("signal\.streakHistory"\)\)\s*\.rdlYazi\(\.bolum\)', 1,
+         "«Streak History» `bolum` değil (kartların üstünde bölüm başlığı, Onay 287 G4)"),
         (BILESEN / "SignalHistorySection.swift", metinler.get(BILESEN / "SignalHistorySection.swift", ""),
          r'Text\(AppLocale\.t\("signal\.history\.empty\.cta"\)\)\s*\.rdlYazi\(\.dugme\)', 1,
          "boş geçmiş kapısı `dugme` değil"),
