@@ -687,7 +687,9 @@ fi
 # 2026-11-16 · iOS sk-x321-kabuk (orkestra 4fd91f86, X321 · TF 2017 son doğrulama Y4 · Ajan K): 620 + x321_ray_mod_guard (rayın mod anahtarı — pil + ⓘ + ayraç — kaydırma kabının dışında sabit, her sayfada tam; seçili çipin payı kabın `contentMargins`i: en az kaydırma çipi kenardan 12 pt içeride tutar; sk_ray_37 Y2 iki satır çerçevesi, x97/x265/sk_ray_37 mutasyon çapaları yeni girintiye) = 621.
 # 2026-11-16 · iOS sk-x321-kabuk (orkestra 4fd91f86, X321 · TF 2017 son doğrulama G19 kalanı · Ajan K): 621 + x321_yapiskan_bant_guard (yapışık LFA kartının `DoctrineBarTint` zemini kartın alt kenarından ekranın tepesine uzar — saat şeridinin saydam alt %20'sinden kayan içerik görünmez; Streak · LFA Teçhizatı · LFA Laser · Tutorials tek kalıp, yeni @State yok; x311 G19 yeni zemin biçimini kabul eder) = 622.
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 622 + x321_ray_mod_guard + x321_yapiskan_bant_guard = 624.
-NOBET_TABANI=624
+# 2026-11-16 · iOS sk-k162-kapanis-dolum (orkestra 4fd91f86, KARAR 162 · Ajan C): 620 + k162_kapanis_dolum_guard (D `Position.exitPrice` ekleme alanı toleranslı çözülür — metin / sayı → dolum, eksik / null / bozuk / ≤ 0 → nil, satır düşmez; `kapanisFiyati` = dolum, yoksa `closePrice`; swiftc 12 vaka; mutasyon 9/9) = 621.
+# 2026-11-16 · orkestra 4fd91f86 birleştirme: 624 + k162_kapanis_dolum_guard = 625.
+NOBET_TABANI=625
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

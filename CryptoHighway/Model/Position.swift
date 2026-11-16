@@ -55,6 +55,44 @@ struct Position: Decodable, Identifiable {
     /// Server yazar; CH_13 satırında ve eski sunucuda yok → sayı aynen, yaş satırı yok (K3).
     /// Canlı `pnlUpdate` (`applyPnL`) yayının `asOf`'unu buraya yazar.
     var pnlAsOf: String? = nil
+    /// KARAR 162 (b): kapanışın DOLUMU (`/active-intel` Classic cevabına ekleme alanı; SK kapanış
+    /// cevabındaki adla aynı, Server `satirdanKapanis`). `closePrice` mark tikidir ve anlamı değişmez.
+    /// Çözümleme toleranslı (`KapanisDolumu`): metin ya da sayı okunur, eksik / null / bozuk = nil —
+    /// alan yüzünden satır düşmez. Okuyucu doğrudan bunu değil `kapanisFiyati`nı okur.
+    var exitPrice: KapanisDolumu? = nil
+
+    /// KARAR 162 (a) + (c): «kapanış» rolündeki TEK sayı — dolum; alan yoksa (SK_1 olmayan eski satır,
+    /// ya da alanı henüz taşımayan sunucu) `closePrice` (eski formül kaymasızdır, iki sayı eşittir).
+    /// Classic «Entry / Close» · «Filled at» · ENGRAVE · Proving «closed at» · Reckoning bunu okur.
+    /// RecordHall «THE TICK THAT CLOSED IT» bunu OKUMAZ: rolü seni alan tiktir, `closePrice` (karar d).
+    var kapanisFiyati: String? { exitPrice?.metin ?? closePrice }
+}
+
+/// KARAR 162 (b) — `Position.exitPrice`'ın toleranslı çözücüsü. Sunucu dolumu metin (`"118000.5"`)
+/// ya da sayı (`118000.5`) gönderebilir; ikisi de aynı metne iner (sayı `Decimal` olarak okunur:
+/// `Double` kuruşu sessizce kırpar). Boş, sayı olmayan, sıfır / negatif ya da başka türde değer
+/// `metin = nil` verir ve HİÇ hata atmaz: bir ekleme alanı yüzünden bütün liste düşmemeli
+/// (ios_sozlesme_guard'ın kapattığı `keyNotFound` ailesi). null ya da eksik anahtar → `exitPrice == nil`.
+struct KapanisDolumu: Decodable, Equatable {
+    let metin: String?
+
+    init(metin: String?) { self.metin = metin }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let s = try? c.decode(String.self) {
+            let t = s.trimmingCharacters(in: .whitespaces)
+            if let d = Decimal(string: t, locale: Locale(identifier: "en_US_POSIX")), d > 0, Double(t) != nil {
+                metin = t
+            } else {
+                metin = nil
+            }
+        } else if let d = try? c.decode(Decimal.self), d > 0, d.isFinite {
+            metin = NSDecimalNumber(decimal: d).stringValue
+        } else {
+            metin = nil
+        }
+    }
 }
 
 /// TP/SL için sunucunun kabul ettiği aralık. Sayılar sunucudan gelir; istemci
