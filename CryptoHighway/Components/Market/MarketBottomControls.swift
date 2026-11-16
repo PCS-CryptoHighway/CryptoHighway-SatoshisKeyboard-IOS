@@ -79,5 +79,12 @@ struct MarketBottomControls: View {
             .padding(.bottom, normalizeHeight(20))
         }
         .background(Color.rdlDerinlik)
+        // X355 (TF 2017 doğrulama 0be0d890 · Y2) — klavye hâlinin kaynağı `lfaVM.badgeSlots` (crypto yuvası 3) ve onu
+        // yalnız Pro'nun `MarketProvenanceLine`ı istiyordu: soğuk açılışta Pro'ya girmeden Fun › Piyasa «KLAVYE YOK»
+        // diyor, Short · Long kilitli kalıyordu. Aynı emsal (`MarketProvenanceLine` · `LongShortSheet`): yaprakta, tek
+        // atış, yalnız önbellek boşken; `.task` kuruluş turundan sonraki tura.
+        .task {
+            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }
+        }
     }
 }
