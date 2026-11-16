@@ -22,6 +22,9 @@ KONTROL = "CryptoHighway/Components/Market/MarketBottomControls.swift"
 SERIT = "CryptoHighway/NewComponents/Terminal/MarketProvenanceLine.swift"
 GRAFIK = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
 YENI = "CryptoHighway/Components/Market/X354YeniOkuyucu.swift"
+EKSEN = "CryptoHighway/NewComponents/Crypto/SKGrafikEksenBicimi.swift"
+MARKET = "CryptoHighway/View/Main/Market/Market.swift"
+BOLUM = "CryptoHighway/Components/Market/MarketChartSection.swift"
 
 SAHIP_DENETIM = "        if let sahip, grafikSahibi != sahip { return }\n"
 KES = "        cancellables.removeAll()\n"
@@ -81,7 +84,14 @@ MUTANTLAR = [
     ("M19 saat eşiği 7 güne çıkar (7GÜN tarihsiz)", GRAFIK, "    if pencere <= 24 * 60 * 60 { return .HHmm24 }", "    if pencere <= 7 * 24 * 60 * 60 { return .HHmm24 }", "E"),
     ("M20 gün eşiği 6 güne iner (7GÜN «Kas 2026» yineler)", GRAFIK, "    if pencere <= 90 * 24 * 60 * 60 { return .ddMMM }", "    if pencere <= 6 * 24 * 60 * 60 { return .ddMMM }", "E"),
     ("M21 1AY ayrı dal (altı işarette aynı ay)", GRAFIK, YENI_ETIKET_BAS, YENI_ETIKET_BAS + "    if interval == \"1M\" { return .MMMYYYY }\n", "E"),
-    ("M22 gün biçimi saat basar", GRAFIK, "        .dateTime.day().month(.abbreviated)", "        .dateTime.hour().minute()", "E"),
+    ("M22 gün biçimi saat basar", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))",
+     "Date.FormatStyle.dateTime.hour().minute().locale(yerel(kimlik))", "E"),
+    ("M24 X360: saat biçimi uygulama dili yerine cihaz bölgesi", GRAFIK, "        SKGrafikEksenBicimi.saat(SKEksenJS.yerel(AppLocale.paraDili))",
+     "        .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)", "E"),
+    # C — X358 · tur 10 delta 2: Piyasa kendi sahibiyle keser
+    ("M25 Piyasa bölümü sahipsiz kurulur (stop kendi isteğini bulamaz)", MARKET, '                    sahip: "piyasa"   // X354', "                    // X354", "C"),
+    ("M26 bölüm sahibi start'a iletmez", BOLUM, "            forceRefresh: true,\n            sahip: sahip\n", "            forceRefresh: true\n", "C"),
+    ("M27 Piyasa bölümü Pro'nun adını alır (iki dosya tek sahip)", MARKET, '                    sahip: "piyasa"   // X354', '                    sahip: "pro"   // X354', "C"),
     ("M23 eksen sabit saat biçimi okur", GRAFIK, "AxisValueLabel { Text(d, format: xLabelFormat) }", "AxisValueLabel { Text(d, format: .HHmm24) }", "E"),
     # KONTROL
     ("KONTROL kesmede yorum satırı", VM, SAHIP_DENETIM, SAHIP_DENETIM + "        // kontrol\n", None),

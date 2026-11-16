@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — X358 · X359 · X360 + yüzde denetimi kalanları (TF 2017 yükleme şartı, 2026-11-17) · mutasyon: x358_piyasa_kalan_mutasyon.py
+
+Kaynak: `DENETIM-TUR10-X350-2026-11-16.md` (delta 1 · 2 · 4 · 5) + `DENETIM-TUR11-X354-2026-11-16.md` (§ 4 · 5 · 6) +
+`DENETIM-TR-ONAY-291.md` kalem 2. Kanıt `TF-2017-kanit/x358-kare/`.
+
+  K  KLAVYE HÂLİ (X358) — yuva isteği uçarken / düşünce Fun › Piyasa «KLAVYE YOK · İŞLEM İÇİN KUŞAN» + soluk tuşlar +
+     «KLAVYEYİ KUŞAN» diyordu. Bilinmeyen «yok» değildir: `LeverageLimitMarket` `klavyeHaliBilinen` (`!badgeSlots.isEmpty`)
+     kapısıyla «KLAVYE / KLAVYE YOK» yalnız bilinen dalda, bilinmeyende `SKYuzeyDurumu(metin: (badgeSlotsHali ?? .soruluyor)
+     .metin)` (yuva kartının kalıbı); vurgu rengi soluk; «İŞLEM İÇİN KUŞAN» bilinen dalda. `MarketBottomControls`
+     soluklaştırma + kuşan bağlantısı `klavyeYok` (`!badgeSlots.isEmpty && !isKeyboardEquipped`). Aynı rol: uygulamada
+     «yok» sözlerini (`market.leverage.noKeyboard` · `trade.leverage.equipToTrade` · `trade.keyboard.equip`) basan her dosya
+     önbellek boşken basmaz (bilinen kapısı dosyada).
+  P  PİYASA SAHİBİ (tur 10 delta 2) — Piyasa kapanınca `stop` yoktu, açılış yaşı yoklaması oyunlarda sürüyordu.
+     `Market.handleOnDisappear` `marketVM.stop(sahip: "piyasa")`; `MarketChartSection` `sahip`i `start`a iletir; Piyasa
+     bölümü `sahip: "piyasa"` ile kurar (çıplak `stop()` Pro'nun isteğini keserdi — X354).
+  U  PnL ABONELİĞİ (X359) — `Market` temizliği `Task.detached` ile erteleniyordu; yeni ekranın aboneliği de ertelenmiş,
+     sıra yok. Uygulamada hiçbir `updatePnlPositions([])` `Task` / `DispatchQueue` içinde ertelenmez.
+  B  BIRAKILAN AÇILIŞ (tur 10 delta 1, swiftc) — 120 sn'de satır son CoinGecko yüzdesine, başlık kendi yaşlanan CoinGecko
+     referansına düşüyordu (iki sayı). `SK24SaatDegisim.acilisBirakilinca` KOŞAR: başlık = depodaki yüzde (satırın sayısı),
+     referans yok, depoda yoksa bilinmiyor; NaN elenir. Model onu uygular, `cgReferans`a düşmez.
+  F  EMİR FİYATI (tur 10 delta 4) — `LongShortSheet` fiyat «—» iken gönderiyordu. Gönder tuşu `.disabled(!fiyatBilinen)`,
+     `fiyatBilinen` = `marketVM.lastPrice > 0` (aynı sayfanın «—» kapısı).
+  W  CÜZDAN uPnL (tur 10 delta 5) — `realTimeVM.unrealizedPnl` okuyup basan her gövde `unrealizedPnlBilinen` kapısıyla
+     «—» basar (Pro çubuğu + realize · cüzdan kartı + realize). Gerçek 0 «$0,00» kalır.
+  E  EKSEN (X360, swiftc) — `SKGrafikEksenBicimi` KOŞAR: «tr-TR» / «en-US» (`SKEksenJS.yerel`in kimlikleri, dosyadan okunur)
+     21:34 → «21:34», 09:05 → «09:05» (24 saat, AM / PM yok); gün + ay TR «16 Kas» · EN «Nov 16»; ay + yıl «Kas 2026» /
+     «Nov 2026». Kontrol: yerelsiz eski biçim 12 saatlik bölgede (en_US) «09:34» basar (kusur bu ortamda üretilebiliyor).
+  S  SES ETİKETİ (Onay 291 kalem 2) — `market.change24h.waiting.a11y` EN `Waiting for 24h change` (df33ff8d1a87) · TR
+     `24 saatlik değişim bekleniyor` (d288cfafbf48), `market.price.stale.a11y`nin yanında; anahtar yalnız `sk24SaatSesi`te.
+     Geçici yüzeyler (Piyasa başlığı · arama satırı · Pro başlık kartı · liste satırı yüzdesi · CoinValue coin bağlamı ·
+     `CoinStatsCard` «24sa») etiketi doğru kapıyla alır; kalıcı yüzeyler almaz (CoinValue eşya bağlamı `false`, CoinStatsCard
+     yalnız 24 sa çağrısı). Tutar + yüzde birlikte bilinmezken tek etiket.
+  V1 VAKUM — dosyalar okunur, swiftc koşar; değilse 🔴.
+
+Kök: `SK_X358_KOK` (mutasyon kopyası) yoksa depo kökü.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X358_KOK") or Path(__file__).resolve().parents[2])
+APP = KOK / "CryptoHighway"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+F = {
+    "limit": "Components/CryptoMarket/LeverageLimitMarket.swift",
+    "kontrol": "Components/Market/MarketBottomControls.swift",
+    "market": "View/Main/Market/Market.swift",
+    "bolum": "Components/Market/MarketChartSection.swift",
+    "mvm": "ViewModel/MarketViewModel.swift",
+    "saf24": "NewComponents/Crypto/SK24SaatDegisim.swift",
+    "emir": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
+    "eksen": "NewComponents/Crypto/SKGrafikEksenBicimi.swift",
+    "grafik": "NewComponents/Crypto/TradingChart.swift",
+    "ses": "Components/CryptoMarket/SK24SaatSesEtiketi.swift",
+    "en": "Localization/en.lproj/Localizable.strings",
+    "tr": "Localization/tr.lproj/Localizable.strings",
+}
+
+PROBE = r"""
+func vaka(_ h: String, _ n: Int, _ ad: String, _ ok: Bool) { print(ok ? "OK \(h)\(n) \(ad)" : "FAIL \(h)\(n) \(ad)") }
+func yakin(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
+
+// ── B · bırakılan açılış ────────────────────────────────────────────────────
+let b1 = SK24SaatDegisim.acilisBirakilinca(canli: 1815.39, depoYuzdesi: -0.46)
+vaka("B", 1, "başlık = depodaki yüzde (satırın sayısı), referans yok",
+     b1.referans == nil && !b1.binance && b1.depodanYuzde == -0.46 && b1.bilinen && yakin(b1.goruntu.yuzde, -0.46))
+let eskiCg = SK24SaatDegisim.goster(referans: 1830.0, canli: 1815.39, gelenDegisim: 0, gelenYuzde: 0).yuzde
+vaka("B", 2, "eski yol (başlığın yaşlanan CoinGecko referansı ÷ canlı) satırdan AYRI sayı verirdi; yeni yol satırla aynı",
+     !yakin(eskiCg, -0.46) && yakin(b1.goruntu.yuzde, -0.46))
+let b3 = SK24SaatDegisim.acilisBirakilinca(canli: 1815.39, depoYuzdesi: nil)
+vaka("B", 3, "depoda yüzde yok → bilinmiyor («—»), referans yok", b3.depodanYuzde == nil && !b3.bilinen && b3.referans == nil && b3.goruntu.yuzde == 0)
+let b4 = SK24SaatDegisim.acilisBirakilinca(canli: 1815.39, depoYuzdesi: .nan)
+vaka("B", 4, "NaN depo yüzdesi alınmaz", b4.depodanYuzde == nil && !b4.bilinen)
+let b5 = SK24SaatDegisim.acilisBirakilinca(canli: 0, depoYuzdesi: 1.94)
+vaka("B", 5, "canlı fiyat yokken de depo yüzdesi aynen (türetme yok)", b5.bilinen && yakin(b5.goruntu.yuzde, 1.94) && b5.referans == nil)
+
+// ── E · eksen ───────────────────────────────────────────────────────────────
+var tk = Calendar(identifier: .gregorian); tk.timeZone = TimeZone.current
+let aksam = tk.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: 21, minute: 34))!
+let sabah = tk.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: 9, minute: 5))!
+let TR = "__TR__", EN = "__EN__"
+for (i, k) in [TR, EN].enumerated() {
+    let a = aksam.formatted(SKGrafikEksenBicimi.saat(k)), s = sabah.formatted(SKGrafikEksenBicimi.saat(k))
+    vaka("E", 1 + i, "\(k) saat 24 saatlik, AM/PM yok (\(a) · \(s))", a == "21:34" && s == "09:05")
+}
+vaka("E", 3, "gün + ay uygulama dilinde (TR \(aksam.formatted(SKGrafikEksenBicimi.gunAy(TR))) · EN \(aksam.formatted(SKGrafikEksenBicimi.gunAy(EN))))",
+     aksam.formatted(SKGrafikEksenBicimi.gunAy(TR)) == "16 Kas" && aksam.formatted(SKGrafikEksenBicimi.gunAy(EN)) == "Nov 16")
+vaka("E", 4, "ay + yıl uygulama dilinde (\(aksam.formatted(SKGrafikEksenBicimi.ayYil(TR))) · \(aksam.formatted(SKGrafikEksenBicimi.ayYil(EN))))",
+     aksam.formatted(SKGrafikEksenBicimi.ayYil(TR)) == "Kas 2026" && aksam.formatted(SKGrafikEksenBicimi.ayYil(EN)) == "Nov 2026")
+let eski = aksam.formatted(Date.FormatStyle.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "en_US")))
+vaka("E", 5, "kontrol: yerelsiz eski biçim 12 saatlik bölgede «\(eski)» basar (kusur bu ortamda üretilebiliyor)", eski == "09:34")
+"""
+
+
+def oku(rel: str, yasa: dict[str, list[str]]) -> str:
+    try:
+        return (APP / rel).read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"okunamadı: {rel} ({e})")
+        return ""
+
+
+def kod(metin: str) -> str:
+    out = []
+    for l in metin.splitlines():
+        if l.strip().startswith("//"):
+            continue
+        i = l.find(" //")
+        if i >= 0 and l[:i].count('"') % 2 == 0:
+            l = l[:i]
+        out.append(l)
+    return "\n".join(out)
+
+
+def govde(t: str, imza: str) -> str:
+    i = t.find(imza)
+    if i < 0:
+        return ""
+    j = t.find("{", i)
+    if j < 0:
+        return ""
+    d = 0
+    for k in range(j, len(t)):
+        if t[k] == "{":
+            d += 1
+        elif t[k] == "}":
+            d -= 1
+            if d == 0:
+                return t[j:k + 1]
+    return ""
+
+
+def _acan(t: str, kapanan: int) -> int:
+    """`kapanan` konumundaki `}`ın açan `{`ı."""
+    d = 0
+    for k in range(kapanan, -1, -1):
+        if t[k] == "}":
+            d += 1
+        elif t[k] == "{":
+            d -= 1
+            if d == 0:
+                return k
+    return -1
+
+
+def blok_icinde(t: str, konum: int, bas: str) -> bool:
+    """`konum`u saran bloklardan birinin açılış satırı (bir `if … else` zincirinde zincirin önceki dallarının satırları
+    dahil) `bas`ı içeriyor mu."""
+    d = 0
+    for k in range(konum - 1, -1, -1):
+        c = t[k]
+        if c == "}":
+            d += 1
+        elif c == "{":
+            if d:
+                d -= 1
+                continue
+            bas_i = t.rfind("\n", 0, k) + 1
+            satir = t[bas_i:k + 1]
+            while True:
+                if bas in satir:
+                    return True
+                if not satir.lstrip().startswith("} else"):
+                    break
+                ac = _acan(t, bas_i + satir.index("}"))
+                if ac < 0:
+                    break
+                bas_i = t.rfind("\n", 0, ac) + 1
+                satir = t[bas_i:ac + 1]
+    return False
+
+
+def kapili(t: str, konum: int, kapilar: tuple[str, ...]) -> bool:
+    """Söz bir kapının içinde mi; değilse onu saran `var X: some View` yalnız kapıların içinde mi kullanılıyor (tek sıçrama)."""
+    if any(blok_icinde(t, konum, k) for k in kapilar):
+        return True
+    for m in re.finditer(r"(?:private )?var (\w+): some View \{", t):
+        g = govde(t, m.group(0))
+        if g and m.end() - 1 <= konum < m.end() - 1 + len(g):
+            kullanim = [u.start() for u in re.finditer(r"\b" + m.group(1) + r"\b", t) if u.start() != m.start() + m.group(0).find(m.group(1))]
+            return bool(kullanim) and all(any(blok_icinde(t, u, k) for k in kapilar) for u in kullanim)
+    return False
+
+
+def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
+    with tempfile.TemporaryDirectory(prefix="x358-") as t:
+        src = Path(t) / "main.swift"
+        src.write_text(kaynaklar + "\n" + PROBE.replace("__TR__", tr).replace("__EN__", en), encoding="utf-8")
+        env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+        try:
+            d = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", str(src), "-o", str(Path(t) / "p")], env=env,
+                               capture_output=True, text=True, timeout=300)
+            if d.returncode != 0:
+                hata = [x for x in d.stderr.splitlines() if "error:" in x][:1] or d.stderr.strip().splitlines()[-1:]
+                yasa["B"].append(f"saf kaynaklar + probe derlenmedi: {hata[0][-220:] if hata else ''}")
+                return 0
+            k = subprocess.run([str(Path(t) / "p")], capture_output=True, text=True, timeout=60)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşulamadı: {e}")
+            return 0
+    if k.returncode != 0:
+        yasa["B"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
+        return 0
+    satir = k.stdout.splitlines()
+    for x in satir:
+        if x.startswith("FAIL "):
+            yasa[x[5]].append(x[5:])
+    for h, n in (("B", 5), ("E", 5)):
+        gelen = len([x for x in satir if x[3:4] == h or x[5:6] == h])
+        if gelen != n:
+            yasa[h].append(f"{h} vakaları eksik ({gelen}/{n})")
+    return len([x for x in satir if x.startswith("OK ")])
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "B", "F", "W", "E", "S", "V1")}
+    ham = {k: oku(v, yasa) for k, v in F.items()}
+    t = {k: (v if k in ("en", "tr", "saf24", "eksen") else kod(v)) for k, v in ham.items()}
+    dosyalar: list[tuple[str, str]] = []
+    if APP.is_dir():
+        for p in sorted(APP.rglob("*.swift")):
+            try:
+                dosyalar.append((p.relative_to(APP).as_posix(), kod(p.read_text(encoding="utf-8"))))
+            except OSError as e:
+                yasa["V1"].append(f"okunamadı: {p.name} ({e})")
+    if len(dosyalar) < 500:
+        yasa["V1"].append(f"yalnız {len(dosyalar)} Swift dosyası (tarama eksik)")
+    if yasa["V1"]:
+        return bitir(yasa, 0)
+
+    # K — klavye hâli
+    L, C = t["limit"], t["kontrol"]
+    if "private var klavyeHaliBilinen: Bool { !lfaVM.badgeSlots.isEmpty }" not in L:
+        yasa["K"].append("LeverageLimitMarket bilinen kapısı (`klavyeHaliBilinen = !badgeSlots.isEmpty`) yok")
+    if "private var klavyeBilinmeyenMetni: String { (lfaVM.badgeSlotsHali ?? .soruluyor).metin }" not in L \
+            or "SKYuzeyDurumu(metin: klavyeBilinmeyenMetni)" not in L:
+        yasa["K"].append("bilinmeyen hâl nedenini / «BAĞLANIYOR…»yu `SKYuzeyDurumu` ile söylemiyor")
+    if "guard klavyeHaliBilinen else { return Color.rdlSoluk }" not in govde(L, "private var keyboardAccent: Color"):
+        yasa["K"].append("bilinmeyen hâl yön rengi alıyor (zarar kırmızısı «yok» der)")
+    if "private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }" not in C \
+            or ".opacity(klavyeYok ? 0.4 : 1.0)" not in C or not re.search(r"if klavyeYok \{[^}]*router\.pushCryptoEquipment\(\)", C, re.S):
+        yasa["K"].append("MarketBottomControls soluklaştırma / kuşan bağlantısı bilinen «yok»a (`klavyeYok`) bağlı değil")
+    for anahtar in ('"market.leverage.noKeyboard"', '"trade.leverage.equipToTrade"', '"trade.keyboard.equip"'):
+        for rel, s in dosyalar:
+            for m in re.finditer(re.escape(anahtar), s):
+                if not kapili(s, m.start(), ("klavyeHaliBilinen", "klavyeYok", "keyboardMissing")):
+                    yasa["K"].append(f"{rel}: {anahtar} bilinen kapısı (`klavyeHaliBilinen` / `klavyeYok` / `keyboardMissing`) dışında basılıyor")
+    if 'private var keyboardMissing: Bool {\n        !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped' not in t["emir"]:
+        yasa["K"].append("LongShortSheet `keyboardMissing` önbellek boşken «yok» diyor")
+
+    # P — Piyasa sahibi
+    od = govde(t["market"], "private func handleOnDisappear()")
+    if 'marketVM.stop(sahip: "piyasa")' not in od:
+        yasa["P"].append("Market.handleOnDisappear kendi grafik işini kesmiyor (`marketVM.stop(sahip: \"piyasa\")`)")
+    if "marketVM.stop()" in t["market"]:
+        yasa["P"].append("Market çıplak `stop()` çağırıyor (Pro devrindeki isteği keser)")
+    if not re.search(r'MarketChartSection\([^)]*sahip: "piyasa"', t["market"], re.S):
+        yasa["P"].append("Piyasa grafik bölümünü `sahip: \"piyasa\"` ile kurmuyor (kesme kendi isteğini bulamaz)")
+    if "    var sahip: String? = nil\n" not in t["bolum"] or not re.search(r"sahip: sahip\s*\)", govde(t["bolum"], "private func startFetching()")):
+        yasa["P"].append("MarketChartSection sahibi `start`a iletmiyor")
+
+    # U — PnL temizliği eşzamanlı
+    if "RealTimeCenter.shared.service.updatePnlPositions([])" not in od:
+        yasa["U"].append("Market.handleOnDisappear PnL aboneliğini temizlemiyor")
+    for rel, s in dosyalar:
+        for m in re.finditer(r"updatePnlPositions\(\[\]\)", s):
+            if blok_icinde(s, m.start(), "Task") or blok_icinde(s, m.start(), "DispatchQueue"):
+                yasa["U"].append(f"{rel}: `updatePnlPositions([])` ertelenmiş (`Task` / `DispatchQueue`): yeni ekranın aboneliğini boşaltabilir")
+
+    # B — bırakılan açılış (bağ)
+    bb = govde(t["mvm"], "private func bayatAcilisiBirak()")
+    if "let b = SK24SaatDegisim.acilisBirakilinca(canli: lastPrice, depoYuzdesi: PriceStore.shared.tickers[symbol]?.changePercent)" not in bb \
+            or "gun24Referans = b.referans" not in bb or "depodanYuzde = b.depodanYuzde" not in bb or "cgReferans" in bb:
+        yasa["B"].append("bayatAcilisiBirak saf `acilisBirakilinca`yı uygulamıyor ya da kendi CoinGecko referansına düşüyor")
+    if "sembolGecisi(depoFiyati: canli, depoAcilisi: nil, depoYuzdesi: depoYuzdesi)" not in govde(t["saf24"], "static func acilisBirakilinca("):
+        yasa["B"].append("`acilisBirakilinca` açılışsız geçiş kuralını (yalnız depo yüzdesi) kullanmıyor")
+
+    # F — emir fiyatı
+    E_ = t["emir"]
+    if "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }" not in E_:
+        yasa["F"].append("LongShortSheet `fiyatBilinen` (`marketVM.lastPrice > 0`) yok")
+    i, j = E_.find("CustomButton(\n                title: orderVM.isLoadingCreate"), E_.find("// MARK: Numpad") if "// MARK: Numpad" in E_ else E_.find("TerminalNumpad(")
+    if not (0 <= i < E_.find(".disabled(!fiyatBilinen)", max(i, 0)) < j):
+        yasa["F"].append("gönder tuşu fiyat bilinmezken kapalı değil (`.disabled(!fiyatBilinen)` emir tuşunun zincirinde yok)")
+
+    # W — uPnL okuyucuları
+    n_w = 0
+    for rel, s in dosyalar:
+        for m in re.finditer(r"let pnl = realTimeVM\.unrealizedPnl\n", s):
+            n_w += 1
+            son = s.find("\n    }\n", m.start())
+            g = s[m.start():son if son > 0 else len(s)]
+            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or "!bilinen || pnl == 0" not in g:
+                yasa["W"].append(f"{rel}: uPnL basan gövde Server toplamı gelmeden «$0,00» basıyor (`unrealizedPnlBilinen` kapısı yok)")
+    if n_w < 4:
+        yasa["W"].append(f"uPnL okuyucusu {n_w} (en az 4: Pro çubuğu + realize, cüzdan kartı + realize)")
+
+    # E — eksen (bağ + kimlikler)
+    ym = re.search(r'static func yerel\(_ dil: SKParaDili\) -> String \{ dil == \.tr \? "([\w-]+)" : "([\w-]+)" \}', ham["grafik"])
+    if not ym:
+        yasa["V1"].append("`SKEksenJS.yerel` kimlikleri TradingChart'ta okunamadı")
+        return bitir(yasa, 0)
+    if "c.hourCycle = .zeroToTwentyThree" not in govde(t["eksen"], "static func yerel(_ kimlik: String) -> Locale"):
+        yasa["E"].append("eksen yereli saat döngüsünü 0–23'e sabitlemiyor")
+
+    # S — ses etiketi
+    bayt = {"en": ("Waiting for 24h change", "df33ff8d1a87"), "tr": ("24 saatlik değişim bekleniyor", "d288cfafbf48")}
+    for dil, (deger, sha) in bayt.items():
+        m = re.search(r'^"market\.price\.stale\.a11y" = "[^"]*";\n"market\.change24h\.waiting\.a11y" = "([^"]*)";$', t[dil], re.M)
+        if not m:
+            yasa["S"].append(f"{dil}: `market.change24h.waiting.a11y` `market.price.stale.a11y`nin yanında değil")
+        elif m.group(1) != deger or hashlib.sha256(m.group(1).encode()).hexdigest()[:12] != sha:
+            yasa["S"].append(f"{dil}: bayt Onay 291 ile aynı değil ({m.group(1)!r})")
+    anahtar_dosya = [rel for rel, s in dosyalar if "market.change24h.waiting.a11y" in s]
+    if anahtar_dosya != [F["ses"]]:
+        yasa["S"].append(f"anahtar yalnız `sk24SaatSesi`te olmalı: {anahtar_dosya}")
+    if 'accessibilityLabel(bekleniyor ? Text(AppLocale.t("market.change24h.waiting.a11y")) : Text(verbatim: gorunen))' not in t["ses"]:
+        yasa["S"].append("`sk24SaatSesi` bilinen değeri görünen baytla okumuyor / bekleyen hâlde anahtarı vermiyor")
+    beklenen = {
+        "Components/CryptoMarket/CoinAction.swift": ['.sk24SaatSesi(pnl, bekleniyor: pnl == "—")'],
+        "Components/CryptoMarket/FavoritesCoins.swift": ['.sk24SaatSesi(pnl, bekleniyor: pnl == "—")'],
+        "NewComponents/Crypto/ProCoinCard.swift": [".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)"],
+        "View/Main/Pro/CryptoTickerRow.swift": [".sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)"],
+        "NewComponents/Crypto/CoinValue.swift": [".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor)"],
+        "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(metin, bekleniyor: value == nil)"],
+    }
+    cagri = {rel: re.findall(r"\.sk24SaatSesi\([^\n]*\)", s) for rel, s in dosyalar}
+    cagri = {k: v for k, v in cagri.items() if v}
+    if sorted(cagri) != sorted(beklenen):
+        yasa["S"].append(f"etiketli yüzeyler {sorted(cagri)} — beklenen {sorted(beklenen)} (yeni yüzey: önce geçici mi kalıcı mı)")
+    for rel, ls in beklenen.items():
+        for l in ls:
+            if l not in "\n".join(cagri.get(rel, [])):
+                yasa["S"].append(f"{rel}: `{l}` yok (yanlış kapı)")
+    cv = next((s for r, s in dosyalar if r == "NewComponents/Crypto/CoinValue.swift"), "")
+    if ".accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)" not in cv or "    var yuzdeBekleniyor: Bool = false\n" not in cv:
+        yasa["S"].append("CoinValue tutar + yüzde birlikte bilinmezken tek etiket değil / geçici bilgisi çağırandan gelmiyor")
+    cd = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinDetailView.swift"), "")
+    if "yuzdeBekleniyor: !isItemContext" not in cd:
+        yasa["S"].append("CoinDetail eşya bağlamının kalıcı «—%»sı etiket alıyor ya da coin bağlamı almıyor")
+    cs = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinStatsCard.swift"), "")
+    if len(re.findall(r"bekleyenSes: true", cs)) != 1 or 'changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: true)' not in cs:
+        yasa["S"].append("CoinStatsCard etiketi yalnız «24sa»ya vermiyor (5m · 1h · 6h kaynaksız)")
+
+    n = yurut(ham["saf24"] + "\n" + ham["eksen"], ym.group(1), ym.group(2), yasa)
+    return bitir(yasa, n)
+
+
+def bitir(yasa: dict[str, list[str]], n: int) -> int:
+    kirmizi = {k: v for k, v in yasa.items() if v}
+    if kirmizi:
+        print("🔴 x358_piyasa_kalan:")
+        for k, v in kirmizi.items():
+            for s in v:
+                print(f"   {k}  {s}")
+        return 1
+    print(f"✅ x358_piyasa_kalan: K bilinmeyen klavye «yok» değil · P Piyasa kendi işini keser · U PnL temizliği eşzamanlı · "
+          f"B+E swiftc {n} vaka (bırakılan açılış = satırın sayısı · eksen 24 saat, uygulama dili) · F fiyat «—» iken gönderim yok · "
+          "W uPnL «—» · S geçici «—» sesli etiketi Onay 291 baytlarıyla")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

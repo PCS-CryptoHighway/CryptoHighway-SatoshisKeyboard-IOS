@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""X358 · X359 · X360 + yüzde denetimi kalanları — mutasyon koşusu (2026-11-17) · tools/numbers/x358_piyasa_kalan_guard.py
+
+Nöbetin okuduğu Swift ağacının GEÇİCİ kopyası bozulur; nöbet `SK_X358_KOK=<kopya>` ile koşar ve beklenen yasayla KIRMIZI
+olmalı. B / E mutantlarının bir kısmı SAF kaynağı bozar: kırmızı swiftc altında KOŞAN vakadan gelir. KONTROL yeşil kalır.
+Depoya YAZILMAZ. Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x358_piyasa_kalan_guard.py"
+A = "CryptoHighway/"
+LIMIT = A + "Components/CryptoMarket/LeverageLimitMarket.swift"
+KONTROL = A + "Components/Market/MarketBottomControls.swift"
+EMIR = A + "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+MARKET = A + "View/Main/Market/Market.swift"
+BOLUM = A + "Components/Market/MarketChartSection.swift"
+LISTE = A + "Components/CryptoMarket/Positions/PositionsList.swift"
+SAF = A + "NewComponents/Crypto/SK24SaatDegisim.swift"
+MVM = A + "ViewModel/MarketViewModel.swift"
+CUZDAN = A + "View/Main/Profile/ProfileSubViews/Wallet.swift"
+PRO = A + "View/Main/Terminal/CryptoView.swift"
+EKSEN = A + "NewComponents/Crypto/SKGrafikEksenBicimi.swift"
+GRAFIK = A + "NewComponents/Crypto/TradingChart.swift"
+EN = A + "Localization/en.lproj/Localizable.strings"
+TR = A + "Localization/tr.lproj/Localizable.strings"
+SES = A + "Components/CryptoMarket/SK24SaatSesEtiketi.swift"
+
+MUTANTLAR = [
+    # K — klavye hâli
+    ("M1 önbellek boşken de «bilinen» (X358 kusuru)", LIMIT, "private var klavyeHaliBilinen: Bool { !lfaVM.badgeSlots.isEmpty }",
+     "private var klavyeHaliBilinen: Bool { true }", "K"),
+    ("M2 bilinmeyen hâl zarar kırmızısında", LIMIT, "        guard klavyeHaliBilinen else { return Color.rdlSoluk }   // X358: bilinmeyen hâl yön rengi almaz\n", "", "K"),
+    ("M3 bilinmeyen hâl «KLAVYE YOK» der", LIMIT, "SKYuzeyDurumu(metin: klavyeBilinmeyenMetni)", 'Text(AppLocale.t("market.leverage.noKeyboard"))', "K"),
+    ("M4 bilinmeyen hâlde tuşlar soluk", KONTROL, ".opacity(klavyeYok ? 0.4 : 1.0)", ".opacity(!lfaVM.isKeyboardEquipped ? 0.4 : 1.0)", "K"),
+    ("M5 kuşan bağlantısı bilinmeyende görünür", KONTROL, "            if klavyeYok {\n", "            if !lfaVM.isKeyboardEquipped {\n", "K"),
+    ("M6 «yok» önbellek boşken de doğru", KONTROL, "private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }",
+     "private var klavyeYok: Bool { !lfaVM.isKeyboardEquipped }", "K"),
+    ("M7 emir sayfası önbellek boşken «klavye yok» kartı", EMIR, "        !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped\n    }\n",
+     "        !lfaVM.isKeyboardEquipped\n    }\n", "K"),
+    # P — Piyasa sahibi
+    ("M8 Piyasa kapanınca kesmez (tur 10 delta 2)", MARKET, '        marketVM.stop(sahip: "piyasa")\n', "", "P"),
+    ("M9 Piyasa çıplak stop (Pro isteğini keser)", MARKET, 'marketVM.stop(sahip: "piyasa")', "marketVM.stop()", "P"),
+    ("M10 Piyasa bölümü sahipsiz kurulur", MARKET, '                    sahip: "piyasa"   // X354', "                    // X354", "P"),
+    ("M11 bölüm sahibi iletmez", BOLUM, "            forceRefresh: true,\n            sahip: sahip\n", "            forceRefresh: true\n", "P"),
+    # U — PnL temizliği
+    ("M12 Piyasa temizliği yeniden ertelenir (X359)", MARKET, "        RealTimeCenter.shared.service.updatePnlPositions([])\n    }",
+     "        Task.detached {\n            RealTimeCenter.shared.service.updatePnlPositions([])\n        }\n    }", "U"),
+    ("M13 liste temizliği ertelenir", LISTE, "                isActive = false\n                RealTimeCenter.shared.service.updatePnlPositions([])\n",
+     "                isActive = false\n                DispatchQueue.main.async {\n                    RealTimeCenter.shared.service.updatePnlPositions([])\n                }\n", "U"),
+    # B — bırakılan açılış
+    ("M14 bırakınca referans canlı fiyattan (swiftc)", SAF, "sembolGecisi(depoFiyati: canli, depoAcilisi: nil, depoYuzdesi: depoYuzdesi)",
+     "sembolGecisi(depoFiyati: canli, depoAcilisi: canli, depoYuzdesi: depoYuzdesi)", "B"),
+    ("M15 bırakınca depo yüzdesi süzülmez (NaN)", SAF, "        sembolGecisi(depoFiyati: canli, depoAcilisi: nil, depoYuzdesi: depoYuzdesi)\n",
+     "        SembolGecisi(fiyat: canli, referans: nil, depodanYuzde: depoYuzdesi)\n", "B"),
+    ("M16 başlık kendi yaşlanan CoinGecko referansına düşer (tur 10 delta 1)", MVM, "        gun24Referans = b.referans\n", "        gun24Referans = cgReferans\n", "B"),
+    ("M17 başlık depodaki yüzdeyi okumaz", MVM, "acilisBirakilinca(canli: lastPrice, depoYuzdesi: PriceStore.shared.tickers[symbol]?.changePercent)",
+     "acilisBirakilinca(canli: lastPrice, depoYuzdesi: nil)", "B"),
+    # F — emir fiyatı
+    ("M18 fiyat «—» iken gönderilir (tur 10 delta 4)", EMIR, "            .disabled(!fiyatBilinen)\n", "", "F"),
+    ("M19 fiyat kapısı hep açık", EMIR, "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }", "private var fiyatBilinen: Bool { true }", "F"),
+    # W — uPnL
+    ("M20 cüzdan kartı bilinmeyeni «$0,00» basar (tur 10 delta 5)", CUZDAN, '                let pnlString = !bilinen ? "—"\n                    : (pnl > 0',
+     "                let pnlString = (pnl > 0", "W"),
+    ("M21 Pro realize sayfası rengi kapısız", PRO, "        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)",
+     "        let pnlColor: Color = pnl == 0 ? Color.rdlSoluk : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
+    # E — eksen
+    ("M22 saat döngüsü sabit değil (12 saatlik bölge «09:34», swiftc)", EKSEN, "        c.hourCycle = .zeroToTwentyThree\n", "", "E"),
+    ("M23 gün + ay yerelsiz (cihaz dili, swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))", "Date.FormatStyle.dateTime.day().month(.abbreviated)", "E"),
+    ("M24 eksen kimliği TradingChart'tan ayrışır (en-GB «16 Nov», swiftc)", GRAFIK, 'dil == .tr ? "tr-TR" : "en-US"', 'dil == .tr ? "tr-TR" : "en-GB"', "E"),
+    # S — ses etiketi
+    ("M25 EN baytı Onay dışı", EN, '"market.change24h.waiting.a11y" = "Waiting for 24h change";', '"market.change24h.waiting.a11y" = "Waiting for the 24h change";', "S"),
+    ("M26 TR baytı Onay dışı", TR, '"market.change24h.waiting.a11y" = "24 saatlik değişim bekleniyor";', '"market.change24h.waiting.a11y" = "24 sa değişim bekleniyor";', "S"),
+    ("M27 eşya bağlamı (kalıcı) etiket alır", A + "View/Main/Pro/CoinDetailView.swift", "yuzdeBekleniyor: !isItemContext", "yuzdeBekleniyor: true", "S"),
+    ("M28 CoinStatsCard 5m (kaynaksız) etiket alır", A + "View/Main/Pro/CoinStatsCard.swift", 'changeItem(label: "5m",  value: change5m)',
+     'changeItem(label: "5m",  value: change5m, bekleyenSes: true)', "S"),
+    ("M29 tutar + yüzde iki etiket", A + "NewComponents/Crypto/CoinValue.swift", "                        .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)\n", "", "S"),
+    ("M30 Pro başlık kartı etiketi yanlış kapı", A + "NewComponents/Crypto/ProCoinCard.swift", ".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)",
+     ".sk24SaatSesi(changeText, bekleniyor: false)", "S"),
+    ("M31 yardımcı bekleyen hâlde anahtarı vermez", SES, 'bekleniyor ? Text(AppLocale.t("market.change24h.waiting.a11y")) : Text(verbatim: gorunen)',
+     'Text(verbatim: gorunen)', "S"),
+    ("M32 liste satırı yüzdesi etiketsiz", A + "View/Main/Pro/CryptoTickerRow.swift",
+     "                    .sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)\n", "", "S"),
+    ("KONTROL yorum satırı", SAF, "// MARK: - X358 · bırakılan açılış", "// MARK: - X358 · bırakılan açılış (kontrol)", None),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_X358_KOK=str(kok))
+    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env, timeout=600)
+    return p.returncode, p.stdout.strip()
+
+
+def secili(dizin: str, adlar: list[str]) -> list[str]:
+    return [a for a in adlar if not os.path.isdir(os.path.join(dizin, a)) and not a.endswith((".swift", ".strings"))]
+
+
+def main() -> int:
+    tamam = 0
+    with tempfile.TemporaryDirectory(prefix="sk-x358-mut-") as d:
+        kopya = Path(d)
+        shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway", ignore=secili)
+        k, c = kos(kopya)
+        print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
+        if k != 0:
+            print(c)
+            return 1
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            p = kopya / dosya
+            t = p.read_text(encoding="utf-8")
+            if eski not in t:
+                print(f"🔴 {ad}: çapa yok ({dosya})")
+                continue
+            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            k, c = kos(kopya)
+            p.write_text(t, encoding="utf-8")
+            son = c.splitlines()[-1][:100] if c else ""
+            ok = (k == 0) if beklenen is None else (k != 0 and any(l.strip().startswith(beklenen + " ") for l in c.splitlines()))
+            tamam += ok
+            print(f"{'✅' if ok else '🔴'} {ad} → exit={k} {('(' + beklenen + ')') if beklenen else '(kontrol)'} {son}")
+    print(f"TOPLAM {tamam}/{len(MUTANTLAR)}")
+    return 0 if tamam == len(MUTANTLAR) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
