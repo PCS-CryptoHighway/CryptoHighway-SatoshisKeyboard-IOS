@@ -159,7 +159,8 @@ MUTANTLAR = [
     ("M55 yerinde istek şeridin hissini atlar (titreşimsiz)", MAGAZA, "        hapticFeedback()\n        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n",
      "        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n", "M"),
     ("M56 SK Item Terminal üstteyken ses düşmez", ROUTER, "            if activePath.last == .newTerminal { itmeYutuldu() }   // zaten üstte: itme yok, ses düşer\n", "", "S"),
-    ("M54 ekranda hiç düşmez", MAGAZA, "            ekranda = false\n", "", "M"),
+    ("M54 Mağaza görünürlüğü hiç düşmez", MAGAZA, "            gorunurluk -= 1\n", "", "M"),
+    ("M71 Mağaza görünürlüğü yeniden bayrak (sırasız çiftte yutar)", MAGAZA, "            gorunurluk -= 1\n", "            gorunurluk = 0\n", "M"),
     # ── orkestra D2 devamı: Liderlik Tablosu yerinde · görünmeyen yığın ──
     ("M57 Liderlik üstteyken aynı rota yine yutulur (ba461545 hâli)", ROUTER,
      "        if activePath.last == .leaderBoard(context: context) { yerindeIste(.leaderBoard(context: context)); return }\n", "", "M"),
@@ -171,7 +172,8 @@ MUTANTLAR = [
     ("M61 başa dönüş filtreyi uygulamaz (liste eski tahtada kalır)", LIDER,
      "            cryptoIconVisibility = false\n        }\n        applyFilters()\n", "            cryptoIconVisibility = false\n        }\n", "M"),
     ("M62 giriş modülü ilkModul'den okunmaz (iki kaynak)", LIDER, "            module = Self.ilkModul(context)\n", "            module = .lfa\n", "M"),
-    ("M63 Liderlik ekranda hiç düşmez", LIDER, "                ekranda = false\n", "", "M"),
+    ("M63 Liderlik görünürlüğü hiç düşmez", LIDER, "                gorunurluk -= 1\n", "", "M"),
+    ("M72 Liderlik görünürlüğü yeniden bayrak", LIDER, "    private var ekranda: Bool { gorunurluk > 0 }\n", "    @State private var ekranda = true\n", "M"),
     ("M64 VERİ: görünmeyen yığına itme yine itme sayılır (perde 450 ms, ba461545 hâli)", ROUTER,
      "$0.key == activeTab && Self.itmeMi(", "Self.itmeMi(", "T"),
     ("M65 YÜRÜTME: görünmeyen yığına itme perde açar (metin dışı: koşum yakalar)", ROUTER,
@@ -187,6 +189,12 @@ MUTANTLAR = [
      "        if activePath.last != .newTerminal { activePath.append(.newTerminal) }\n    }\n", "    }\n", "V"),
     ("M68 başka bir push adı verilmiş yığına yazar (pushSettings proPath'e)", ROUTER,
      "        triggerNavLoading()\n        activePath.append(.settings)\n", "        triggerNavLoading()\n        proPath.append(.settings)\n", "V"),
+    # ── delta denetimi: sekme değiştiren dalın sesi · sanal saat ──
+    ("M69 Classic sekme geçişi sesi düşer (b796325c hâli)", ROUTER,
+     "        if selectedBottomTab != .main || activeTab != .main { dokunusSesi() }\n", "", "S"),
+    ("M70 sekme geçişi sesi koşulsuz (Activity kökünde çift ses)", ROUTER,
+     "        if selectedBottomTab != .main || activeTab != .main { dokunusSesi() }\n",
+     "        if true || selectedBottomTab != .main { dokunusSesi() }\n        bekleyenSes = true\n", "S"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]
 

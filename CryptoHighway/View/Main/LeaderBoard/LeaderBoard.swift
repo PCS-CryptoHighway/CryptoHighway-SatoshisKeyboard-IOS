@@ -19,8 +19,10 @@ struct LeaderBoard: View {
     // "Hall of Fame" girişte bir kez yaşar — trophy glow + başlık draw-in
     // (WR sezon-crest lobisi damarı; sosyal-kanıt yüzeyi). repeatForever YOK.
     @State private var hallIn = false
-    /// X348 · D2 — bu kopya ekranda mı (yerinde «başa dön» isteğine yalnız görünen kopya yanıtlar).
-    @State private var ekranda = false
+    /// X348 · D2 — bu kopya ekranda mı (yerinde «başa dön» isteğine yalnız görünen kopya yanıtlar). SAYAÇ, bayrak değil:
+    /// `onAppear` / `onDisappear` sırasız gelse de toplam doğru kalır.
+    @State private var gorunurluk = 0
+    private var ekranda: Bool { gorunurluk > 0 }
 
     /// Filtre değişti ⇒ EKRANIN TAMAMI yeni tahtaya taşınır.
     ///
@@ -246,7 +248,7 @@ struct LeaderBoard: View {
                 basaDon()
             }
             .onAppear {
-                ekranda = true
+                gorunurluk += 1
                 setupInitialState()
                 // Tek-atış giriş — trophy glow + başlık tracking draw-in.
                 withAnimation(RDLMotion.honest(.easeOut(duration: 0.55).delay(0.05))) { hallIn = true }
@@ -276,7 +278,7 @@ struct LeaderBoard: View {
             // bu deponun kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır
             // ([[feedback_animation_lifecycle]]).
             .onDisappear {
-                ekranda = false
+                gorunurluk -= 1
                 leaderBoardVM.stopLiveRefresh()
             }
             .listenToLiveEquity(using: userVM)

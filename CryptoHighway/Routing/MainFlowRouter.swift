@@ -580,6 +580,10 @@ final class MainFlowRouter: ObservableObject {
         // X348: bu dal İTMEZ (sekme geçişi) — dokunuş sesi + kare hızı talebi kalır, kurulan perde
         // süresini «TUR SONU YASASI» düşürür (önce: perde Activity kökünün üstünde 450 ms).
         triggerNavLoading()
+        // X348 · D2 (delta denetimi madde 3) — sekmeyi DEĞİŞTİREN dal sesini kendi çalar: geçiş bir sonraki turda,
+        // tur sonu yalnız görünmeyen yığının değiştiğini görüp sesi düşürürdü (taban: ses vardı). Activity'de zaten
+        // kökteyken (sekme aynı) karar tur sonunun: görünen yığın boşalıyorsa ses o yazımda çalar.
+        if selectedBottomTab != .main || activeTab != .main { dokunusSesi() }
         mainPath.removeAll()
         DispatchQueue.main.async {
             self.selectedBottomTab = .main

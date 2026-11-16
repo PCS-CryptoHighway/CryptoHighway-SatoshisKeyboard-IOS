@@ -85,8 +85,10 @@ struct PurchaseScreen: View {
     @State private var vipCardAppeared = false
     /// Apple alımı tamamlamadan döndüğünde üstte beliren dürüst not.
     @State private var tamamlanmadiNotu = false
-    /// X348 · D2 — bu kopya ekranda mı (yerinde sekme isteğine yalnız görünen kopya yanıtlar).
-    @State private var ekranda = false
+    /// X348 · D2 — bu kopya ekranda mı (yerinde sekme isteğine yalnız görünen kopya yanıtlar). SAYAÇ, bayrak değil:
+    /// `onAppear` / `onDisappear` sırasız gelse de (yeni görünüm önce, eskinin kaybolması sonra) toplam doğru kalır.
+    @State private var gorunurluk = 0
+    private var ekranda: Bool { gorunurluk > 0 }
 
     // MARK: - TEK SUNUM YUVASI (PK-teknik-03)
     //
@@ -580,7 +582,7 @@ struct PurchaseScreen: View {
             sekmeyiSec(sekme)
         }
         .onAppear {
-            ekranda = true
+            gorunurluk += 1
             // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
             // (MLBB lobide main-hero'n parlar).
             triggerTabBloom()
@@ -593,7 +595,7 @@ struct PurchaseScreen: View {
             CelebrationExclusion.moneySurfaceActive = true
         }
         .onDisappear {
-            ekranda = false
+            gorunurluk -= 1
             // ÇİFTİN İKİNCİ YARISI — bu satır olmadan bayrak asılı kalır ve
             // TÜM auto-present törenler sessizce ölür. `modalSheetActive`in
             // `IdentityClaimCeremonyHost`teki set/clear deseniyle aynı.

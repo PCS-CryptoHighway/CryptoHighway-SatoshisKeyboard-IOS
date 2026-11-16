@@ -113,11 +113,32 @@ AG = [
 ]
 
 # Koşum: yönlendiricinin kesilen parçaları `{PARCALAR}` yerine girer. Yalnız dış bağımlılıklar taklit edilir
-# (ses, kare hızı, UserDefaults, ekran tipi); perde / tur sonu / ağ / kapı kodu kaynaktan AYNEN gelir.
+# (ses, kare hızı, UserDefaults, ekran tipi, kabuk seçimi); perde / tur sonu / ağ / kapı / ses kodu kaynaktan AYNEN gelir.
+# SANAL SAAT (delta denetimi madde 2): kaynağın zamanlayıcıları (`DispatchQueue.main.async` / `asyncAfter`, `DispatchTime`,
+# `Task.sleep` sönüşü) kesitte sanal saate eşlenir (`sanal`). Olaylar (zaman, sıra) düzeninde koşar: ana kuyruğun
+# sırası (gecikmesiz blok, gecikmeli bloktan önce; aynı anda FIFO) korunur, makinenin yükü sonucu DEĞİŞTİRMEZ.
 KOSUM = r"""
 import Foundation
 import Combine
 
+enum Saat {
+    static var simdi = 0
+    static var sira = 0
+    static var kuyruk: [(Int, Int, () -> Void)] = []
+    static func anda(_ ms: Int, _ f: @escaping () -> Void) { sira += 1; kuyruk.append((max(ms, simdi), sira, f)) }
+    static func sonraMs(_ ms: Int, _ f: @escaping () -> Void) { anda(simdi + ms, f) }
+    static func kos(kadar son: Int) {
+        while let i = kuyruk.indices.min(by: { (kuyruk[$0].0, kuyruk[$0].1) < (kuyruk[$1].0, kuyruk[$1].1) }), kuyruk[i].0 <= son {
+            let o = kuyruk.remove(at: i); simdi = o.0; o.2()
+        }
+        simdi = max(simdi, son)
+    }
+}
+final class SahteGorev {
+    var iptal = false
+    init(ns: Int, _ f: @escaping () -> Void) { Saat.sonraMs(ns / 1_000_000) { [self] in if !iptal { f() } } }
+    func cancel() { iptal = true }
+}
 enum BottomTab: Hashable { case activity, lfa, main, pro, streak }
 enum FrameRatePump { static func iste(_ s: Double) {} }
 final class SFXManager {
@@ -127,12 +148,14 @@ final class SFXManager {
     var sayac = 0
     func play(_ s: Ses, haptic: Haptik) { sayac += 1 }
 }
+final class SKKabukSecimi { static let ortak = SKKabukSecimi(); enum Mod { case sk, classic }; var mod: Mod = .classic }
 
 @MainActor
 final class MainFlowRouter: ObservableObject {
-    enum Screen: Hashable { case a, b, c }
+    enum Screen: Hashable { case a, b, c, activity }
     final class UserDefaults { static let standard = UserDefaults(); func set(_ v: Any?, forKey: String) {} }
     var activeTab: BottomTab = .main
+    var selectedBottomTab: BottomTab = .main
 {PARCALAR}
     // ── koşum kancaları (yönlendiricinin `push…` kalıbı: süre kur + it) ──
     func it(_ e: Screen) { triggerNavLoading(); activePath.append(e) }
@@ -142,7 +165,7 @@ final class MainFlowRouter: ObservableObject {
     var perde: Bool { isLoadingDestination }
     var boy: Int { activePath.count }
     func geri() { activePath.removeLast() }
-    /// Classic `navigateToTerminal` kalıbı: Pro sekmesindeyken görünmeyen yığına (`streakPath`) itme.
+    /// Görünmeyen yığına itme kalıbı: Pro sekmesindeyken `streakPath`e (yönlendiricide artık yok; yasa V'nin yürütmesi).
     func gorunmeyeneIt(_ e: Screen) { activeTab = .pro; triggerNavLoading(); streakPath.append(e) }
     static var ses: Int { SFXManager.shared.sayac }
 }
@@ -154,8 +177,8 @@ struct Kosum {
     }
 
     @MainActor static func kos() {
-        // ── S · ses yasası (sırayla; tur sonu ana kuyrukta koşsun diye arada kuyruk döndürülür) ──
-        func dondur() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        // ── S · ses yasası (sırayla; `dondur` o ana dek sıradaki bütün blokları koşar: tur sonu dahil) ──
+        func dondur() { Saat.kos(kadar: Saat.simdi) }
         func sv(_ ad: String, _ ok: Bool) { print((ok ? "OK " : "FAIL ") + ad) }
         let s = MainFlowRouter()
         var n = MainFlowRouter.ses
@@ -180,15 +203,25 @@ struct Kosum {
         n = MainFlowRouter.ses
         g.gorunmeyeneIt(.a); dondur()
         sv("S6 görünmeyen yığına itme: ekranda bir şey olmadı, ses yok", MainFlowRouter.ses == n)
+        // S7 · delta denetimi madde 3: Classic, Pro sekmesinde, Activity yığını dolu → `pushActivity` sekmeyi değiştirir
+        let h = MainFlowRouter()
+        h.mainPath = [.a]; h.activeTab = .pro; h.selectedBottomTab = .pro; dondur()
+        n = MainFlowRouter.ses
+        h.pushActivity()
+        let s7 = MainFlowRouter.ses
+        dondur()
+        sv("S7 Classic sekme değiştiren pushActivity (Activity yığını dolu): ses dokunuş anında bir kez",
+           s7 == n + 1 && MainFlowRouter.ses == n + 1 && h.activeTab == .main && h.mainPath.isEmpty)
+        // S8 · Classic, Activity kökündeyken pushActivity: tabandaki gibi tur sonunda bir ses (çift yok)
+        let k = MainFlowRouter()
+        n = MainFlowRouter.ses
+        k.pushActivity(); dondur()
+        sv("S8 Classic Activity kökünde pushActivity: tek ses (tabandaki gibi)", MainFlowRouter.ses == n + 1)
 
-        let t0 = DispatchTime.now()
+        let t0 = Saat.simdi
         var sonuc: [(String, Bool)] = []
-        func an(_ ms: Int, _ f: @escaping @MainActor () -> Void) {
-            DispatchQueue.main.asyncAfter(deadline: t0 + .milliseconds(ms)) { MainActor.assumeIsolated { f() } }
-        }
-        func bak(_ ms: Int, _ ad: String, _ f: @escaping @MainActor () -> Bool) {
-            an(ms) { sonuc.append((ad, f())) }
-        }
+        func an(_ ms: Int, _ f: @escaping () -> Void) { Saat.anda(t0 + ms, f) }
+        func bak(_ ms: Int, _ ad: String, _ f: @escaping () -> Bool) { an(ms) { sonuc.append((ad, f())) } }
         // Y1 · geç görünen gerçek itme (perde açık) + itmesiz kuruluş (derin bağlantı / zaman uyumsuz dönüş)
         let r1 = MainFlowRouter()
         an(0) { r1.it(.a) }
@@ -241,20 +274,41 @@ struct Kosum {
         an(0) { r9.it(.c) }
         bak(300, "Y9 sinyalsiz itme perdeyi açar") { r9.perde }
         bak(1100, "Y9 sinyalsiz itmenin perdesi 570 ms'de kapanır") { !r9.perde }
-        // Y10 · görünmeyen yığına itme (Classic Pro sekmesinde Item Terminal): hedef görünmez → perde açılmaz
+        // Y10 · görünmeyen yığına itme: hedef görünmez → perde açılmaz
         let r10 = MainFlowRouter()
         an(0) { r10.gorunmeyeneIt(.a) }
         bak(300, "Y10 görünmeyen yığına itme perde açmaz (300 ms)") { !r10.perde }
         bak(700, "Y10 görünmeyen yığına itme perde açmaz (700 ms)") { !r10.perde }
-        an(3800) { CFRunLoopStop(CFRunLoopGetMain()) }
-        CFRunLoopRun()
+        Saat.kos(kadar: t0 + 3800)
         for (ad, ok) in sonuc { print((ok ? "OK " : "FAIL ") + ad) }
         print("VAKA \(sonuc.count)")
     }
 }
 """
 Y_VAKA = 19
-S_VAKA = 6
+S_VAKA = 8
+
+# Kaynağın zamanlayıcıları → sanal saat (sıra korunur; eşlenemeyen zamanlayıcı kalırsa 🔴).
+SANAL = [
+    (r"Task<Void, Never>\?", "SahteGorev?"),
+    (r"Task \{ @MainActor in\s*\n\s*try\? await Task\.sleep\(nanoseconds: (.+?)\)\s*\n\s*guard !Task\.isCancelled else \{ return \}",
+     r"SahteGorev(ns: Int(\1)) { [self] in"),
+    (r"DispatchQueue\.main\.asyncAfter\(deadline: \.now\(\) \+ \.milliseconds\(([^)]+)\)\)", r"Saat.sonraMs(\1)"),
+    (r"DispatchTime\.now\(\) \+ \.milliseconds\(([^)]+)\)", r"Saat.simdi + (\1)"),
+    (r"DispatchQueue\.main\.asyncAfter\(deadline: (\w+)\)", r"Saat.anda(\1)"),
+    (r"DispatchQueue\.main\.async\b", "Saat.sonraMs(0)"),
+    (r"DispatchTime\?", "Int?"),
+]
+
+
+def sanal(govde_: str, yasa: dict[str, list[str]]) -> str:
+    for a, b in SANAL:
+        govde_ = re.sub(a, b, govde_)
+    kalan = re.findall(r"DispatchQueue|DispatchTime|\bTask\b", kodsuz(govde_))
+    if kalan:
+        yasa["V1"].append(f"Y: kesitte sanal saate eşlenemeyen zamanlayıcı kaldı ({sorted(set(kalan))}) — `SANAL` eşlemesini genişlet")
+        return ""
+    return govde_
 
 
 def kodsuz(s: str) -> str:
@@ -313,6 +367,13 @@ def kesit(ham: str, yasa: dict[str, list[str]]) -> str:
             yasa["V1"].append(f"Y: `{bas.strip()}` kesilemedi")
             return ""
         parca.append(ham[k:e + 1])
+    for bas in ("    func skPushActivity()", "    private func stripActivityFromAllStacks()", "    func pushActivity()"):
+        k = ham.find(bas)
+        _, e = blok(ham, k) if k >= 0 else (-1, -1)
+        if e < 0:
+            yasa["V1"].append(f"Y: `{bas.strip()}` kesilemedi")
+            return ""
+        parca.append(ham[k:e + 1])
     i = ham.find("    func triggerNavLoading(")
     k = ham.find("    func hedefGorundu()")
     _, e = blok(ham, k) if k >= 0 else (-1, -1)
@@ -325,6 +386,7 @@ def kesit(ham: str, yasa: dict[str, list[str]]) -> str:
 
 def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
     govdeler = kesit(ham, yasa)
+    govdeler = sanal(govdeler, yasa) if govdeler else ""
     if not govdeler:
         return 0
     with tempfile.TemporaryDirectory(prefix="x348-perde-") as d:
@@ -354,7 +416,7 @@ def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
         elif x.startswith("FAIL S"):
             yasa["S"].append("yürütme: " + x[5:])
     if len(ok) + len([x for x in satir if x.startswith("FAIL Y")]) != Y_VAKA:
-        yasa["Y"].append(f"yürütme vakaları eksik ({len(ok)}/{Y_VAKA}; zamanlayıcı koşmadı)")
+        yasa["Y"].append(f"yürütme vakaları eksik ({len(ok)}/{Y_VAKA})")
     if len(sok) + len([x for x in satir if x.startswith("FAIL S")]) != S_VAKA:
         yasa["S"].append(f"ses vakaları eksik ({len(sok)}/{S_VAKA})")
     return len(ok) + len(sok)
@@ -516,6 +578,12 @@ def main() -> int:
         yasa["S"].append("`triggerNavLoading` sesi kendisi çalıyor / sıraya koymuyor (ses itmeden ÖNCE: yutulan dokunuş ses verir)")
     if len(re.findall(r"\bbekleyenSes\s*=\s*true\b", r)) != 1:
         yasa["S"].append("`bekleyenSes = true` `triggerNavLoading` dışında da yazılıyor")
+    pa = govde(r, "func pushActivity()")
+    i_t, i_s, i_r = (pa.find(x) for x in ("triggerNavLoading()", "if selectedBottomTab != .main || activeTab != .main { dokunusSesi() }",
+                                           "mainPath.removeAll()"))
+    if min(i_t, i_s, i_r) < 0 or not i_t < i_s < i_r:
+        yasa["S"].append("Classic `pushActivity` sekmeyi değiştirirken sesi kendi çalmıyor (tetikten sonra, boşaltmadan önce) — "
+                         "tur sonu yalnız görünmeyen yığın değişimini görür, ses düşer (delta denetimi madde 3)")
     nt = govde(r, "func navigateToTerminal(")
     if nt.count("if activePath.last == .newTerminal { itmeYutuldu() }") != 2:
         yasa["S"].append("`navigateToTerminal` (SK + Classic) Item Terminal zaten üstteyken sesi düşürmüyor")
@@ -559,13 +627,15 @@ def main() -> int:
                          "aynıysa sessiz; değiştiyse titreşim + durum hareketi + filtre)")
     if "module = Self.ilkModul(context)" not in govde(lider, "private func setupInitialState()"):
         yasa["M"].append("`LeaderBoard` girişteki modülü `ilkModul`den okumuyor (başa dönüş ile giriş iki kaynak)")
-    if not re.search(r"\.onAppear \{\s*ekranda = true", lider) or not re.search(r"\.onDisappear \{\s*ekranda = false", lider):
-        yasa["M"].append("`LeaderBoard` `ekranda`yı `onAppear` / `onDisappear`de yazmıyor (görünmeyen kopya da yanıtlar)")
+
     if satirlar(govde(magaza, "private func sekmeyiSec(_ tab: PurchaseTab)")) != SEKME_SEC \
             or not re.search(r"Button \{\s*sekmeyiSec\(tab\)\s*\}", magaza):
         yasa["M"].append("Mağaza'nın sekme geçişi tek yoldan değil (`sekmeyiSec`: şerit dokunuşu ve yerinde istek aynı his + hareket)")
-    if not re.search(r"\.onAppear \{\s*ekranda = true", magaza) or not re.search(r"\.onDisappear \{\s*ekranda = false", magaza):
-        yasa["M"].append("`PurchaseScreen` `ekranda`yı `onAppear` / `onDisappear`de yazmıyor (görünmeyen kopya da yanıtlar)")
+    for ad_, kaynak in (("PurchaseScreen", magaza), ("LeaderBoard", lider)):
+        if not re.search(r"\.onAppear \{\s*gorunurluk \+= 1", kaynak) or not re.search(r"\.onDisappear \{\s*gorunurluk -= 1", kaynak) \
+                or "private var ekranda: Bool { gorunurluk > 0 }" not in kaynak or re.search(r"\bekranda\s*=(?!=)", kaynak):
+            yasa["M"].append(f"`{ad_}` görünürlüğü SAYAÇLA tutmuyor (`onAppear` +1 · `onDisappear` −1 · `ekranda` = sayaç > 0): "
+                             "bayrakta sırasız çift isteği yutar ya da görünmeyen kopya yanıtlar")
 
     # ── L · Clash lobisi ─────────────────────────────────────────────────────────────────────────────────
     giris = [m.start() for m in re.finditer(r"vm\.kuyrugaGir\(\)", lobi)]
