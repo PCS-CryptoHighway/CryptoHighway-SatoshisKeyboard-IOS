@@ -60,6 +60,29 @@ final class X335Kare: XCTestCase {
         return sekme(app, 1).waitForExistence(timeout: 5)
     }
 
+    /// X338: Piyasa başlığındaki 24 sa yüzdesi ile arama satırındaki yüzde (aynı coin, BTC) ≤ 5 sn arayla.
+    private func yuzdeleriYaz(_ app: XCUIApplication, _ ad: String) {
+        let q = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '%' OR label == '—'"))
+        let hepsi = q.allElementsBoundByIndex.prefix(20).map { "«\($0.label)» y=\(Int($0.frame.midY))" }
+        iz("\(ad) \(Date().timeIntervalSince1970): \(hepsi)")
+    }
+
+    func testYuzde() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
+                               "-app_language", dil, "-uiProbe", "market"]
+        app.launch()
+        sleep(10)
+        yuzdeleriYaz(app, "başlık")
+        kaydet("7-baslik-yuzde")
+        guard aramayiAc(app) else { kaydet("hata-arama-yok"); app.terminate(); return }
+        sekme(app, 1).tap()
+        sleep(2)
+        yuzdeleriYaz(app, "satır")
+        kaydet("8-satir-yuzde")
+        app.terminate()
+    }
+
     func testArama() {
         let app = XCUIApplication()
         app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
