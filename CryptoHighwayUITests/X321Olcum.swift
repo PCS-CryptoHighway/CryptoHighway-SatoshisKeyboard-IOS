@@ -159,8 +159,14 @@ final class X321Olcum: XCTestCase {
         let buyuk = app.descendants(matching: .any).allElementsBoundByIndex.prefix(400)
             .filter { $0.frame.width > 250 && (120...320).contains($0.frame.height) }
         for e in buyuk.prefix(8) { iz("Y2 büyük öğe \(e.elementType.rawValue) «\(e.label.prefix(40))» \(e.frame)") }
-        kaydir(app, yukari: true, adim: 0.18)
+        // Kaydırma penceresinin İÇİNDEN (sol kenar, grafiğin sürükleme alanı dışı): 0,58 → 0,40.
+        let w = app.windows.firstMatch
+        let x = 6 / max(1, w.frame.width)
+        w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.58))
+            .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.40)))
         sleep(2)
+        let sekme = app.buttons.matching(NSPredicate(format: "label == %@", tr ? "Pozisyonlar" : "Positions")).firstMatch
+        iz("Y2 kaydırılmış sekme: " + (sekme.exists ? "\(sekme.frame)" : "ölçülemedi (yok)"))
         kaydet("y2-piyasa-kaydirilmis")
         app.terminate()
     }
