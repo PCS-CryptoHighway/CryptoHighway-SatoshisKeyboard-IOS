@@ -1,3 +1,68 @@
+## 2026-11-16 · iOS X350 · X351 · X352 · X353 — Piyasa / Pro yüzdelerinin kalan dört kusuru (TF 2017 yükleme şartı, Ajan Y) · dal `sk-x350-yuzde-tek-sayi`, taban origin/sk **0be0d890** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · klon `SK-x287` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
+
+Kanıt klasörü `TF-2017-kanit/x350-kare/` (kök `kok-kaniti.txt` · yakalanan yanıtlar `yanit/` · izler `sonra/iz-*.txt` · kayıtlar `kayit/` · betikler `betik/`). Server yalnız okundu (`Server/` b460f9b7).
+
+| Kalem | Hüküm | Kök (dosya:satır, taban 0be0d890) | Onarım · commit | Kanıt |
+|---|---|---|---|---|
+| **X353** sembol değişimi | KUSUR (kod yolu açık; cihazda doğrulama ajanı ADAY'da gördü: SOL kartı altında ETH'nin fiyatı + «+%2.455,90», `once/once-x353-pro-coin-dongusu-aday-0be0d890.png`) | `MarketViewModel.swift:215` sembol değişince `lastPrice` bırakılmıyor → yeni coinin referansı (`:369`) ilk tikten önce gelirse `:340` ESKİ fiyat ÷ YENİ referans, `:343` «bilinen» der; depoda fiyatı olmayan coinde kalıcı (grafik de yalnız `lastPrice == 0` iken yazar, `:271`) | `semboleGec` (yeni, yalnız sembol değişiminde): ticker bayrakları + 24 sa sayıları + 24 sa uçları / hacim + FİYAT bırakılır; yeni coinin fiyatı ve Binance açılışı depoda varsa hemen onlar (başlık = satır ilk karede), yoksa 0 / nil → «—». `ProCoinCard` metin + renk tek kapı (`yuzdeBilinen`); bilinen tam 0 beş yüzeyde tek davranış; `CoinValue` `Double?` + tutar kapısı `dayChangeTutarBilinen` · `7ed6d8f4` | x346 **Z** + **P** (swiftc vaka 8–9: eski fiyat ÷ yeni referans = «bilinen» + > %3000) · coin değişimi × 5, Piyasa + Pro (`sonra/iz-coin-degisimi.txt`): Piyasa 78 okuma en büyük |yüzde| 0,46 · Pro kart yüzdeleri −0,65 … −0,17 · ekran kaydı `kayit/o2-coin.mp4` KARE KARE (OCR, `kayit/o2-coin-kare-kare-ozet.txt`): Piyasa penceresi 677 kare / saçma 0 · Pro penceresi 12.268 kare / 1 işaret = fiyatın yanlış okunması (kareyle doğrulandı) · ilk geçişin kareleri `sonra/sonra-tr-{piyasa,pro}-gecis1-kare-kare.png` (BTC sayıları → ETH sayıları; arada yalnız var olan rakam yuvarlanması) |
+| **X350** başlık ≠ arama satırı | KUSUR · kök KANITLANDI (X353 ile aynı kök DEĞİL) | Server `acilis24.ts:31,86-95,106-107` Binance açılışını en çok 1,5 sn bekler, geç kalan okumada `open24h` YOK (yakalandı: 2,03 sn'lik yanıtta 0 / 4, sonrakinde 4 / 4; bugünkü günlükte okumaların %44'ü ≥ 1,5 sn). İstemci iki ayrı kural: `PriceStore.swift:217-218` alansız okumada açılışı SİLER (satır CoinGecko yüzdesine döner) · `MarketViewModel.swift:101` başlık son Binance referansında KALIR. X346 izindeki dört okuma günlükle birebir (`kok-kaniti.txt` § 4) | Depo açılışı yalnız GELİNCE yazar (alansız okuma silmez) · `loadTickerStats` yanıtta açılış yoksa depodakini okur, okuduğunu depoya yazar · açılışı HİÇ bilinmeyen coin için tek yeniden okuma (2 sn, zincirlemez) · başlığın yüzdesi yokken depodaki yüzde (satırın sayısı) · `7ed6d8f4` | x306 **R / L** · `sonra/iz-teksayi.txt`: TR A ✓ · TR B ✓ · EN A ✓ · EN B ✓ (fark 0,00 puan, ≤ 1,9 sn); B turlarının sayfa okuması sunucuda 2205 ms ve 1923 ms (alansız) — eskiden ayrışan an (`o1-teksayi-sunucu-gunlugu.txt`) · kareler `sonra/sonra-{tr,en}-{A,B}-*.png` |
+| **X351** `CoinStatsCard` | KUSUR | `CoinStatsViewModel.swift:18-21` dört alan hiç yazılmıyor, varsayılanlar (0 · 0 · 0.5 · 0) kartta sayı gibi basılıyor (`CoinStatsCard.swift:32,42,51,63,75`) | Dördü `Double?` / `Int?`, kart «—» soluk, oran çubuğu boş + soluk · `3d490d45` | x346 **K** · önce (aday, TR + EN) `once/once-{tr,en}-istatistik-karti.png` «$0 · $0 · 50,0% Buy · 50,0% Sell · 0» → sonra `sonra/sonra-{tr,en}-istatistik-karti.png` «— · — · — Buy · — Sell · —» |
+| **X352** Manipülasyon 5 dk + aynı kalıp | KUSUR | `SKManipPiyasaKarti.swift:52-53` `detay?.change5m ?? 0` | «—» soluk + aynı türden 5 yüzey (aşağıdaki sayım) · `ff6d360f` | x346 **M** · cihazda ÖLÇÜLEMEDİ: test sunucusunda Manipülasyon «BU SUNUCUDA AÇIK DEĞİL» (`son-dogrulama-0be0d890/tr/1a-manipulasyon-signaldan.png`); mutasyon M50–M57 |
+
+**X351 — kartın alanları** (sunucu `/market/tickers` alanları 11-16 ölçüldü: `currentPrice · high24h · low24h · priceChange24h · priceChangePercentage24h/1h/7d · totalVolume · marketCap · open24h · open24hAt`):
+
+| Alan | Kaynak | Bilinmeyince (önce → sonra) |
+|---|---|---|
+| 5m | yok | «—» soluk (X346) |
+| 1h | `priceChangePercentage1h` (CoinGecko) | «—» soluk (X346) |
+| 6h | yok | «—» soluk (X346) |
+| 24sa | Binance açılışı varken başlığın sayısı, yoksa CoinGecko yüzdesi | «—» soluk (X346) |
+| 5dk Hacim | **yok** (yalnız 24 sa toplam hacim var) | yeşil «$0» → «—» soluk |
+| Net Hacim | **yok** | yeşil «$0» → «—» soluk |
+| Alış oranı | **yok** | yarı dolu yeşil «50,0% Buy» → boş çubuk «— Buy» soluk |
+| Satış oranı | **yok** (1 − alış) | yarı dolu kırmızı «50,0% Sell» → boş çubuk «— Sell» soluk |
+| 24sa Travers | **yok** | «0» → «—» soluk |
+
+**X352 — sayım** (`?? 0` uygulamada 461 satır; biçimleyiciye ya da piyasa alanına girenler tek tek okundu):
+
+| Yer | Ne basıyordu | Hüküm |
+|---|---|---|
+| `SKManipPiyasaKarti.swift:52` 5 dk değişim | «0%» | KAPANDI («—» soluk) |
+| `SKManipBileti.swift:117` kapanış kârı · `:151` açık kâr | «$0.00» | KAPANDI |
+| `TpSlPosition.swift:148` TP/SL oda yüzdesi | «%0,0000» | KAPANDI |
+| `MarketViewModel.swift:330-331` → `CryptoTickerRow.swift:49` Pro liste hacmi | «Vol 0» | KAPANDI («Vol —») |
+| `LivePriceText.swift:48` Piyasa başlığı + arama satırı fiyatı | «$0,00» | KAPANDI («—» soluk) |
+| `MarketViewModel` 24 sa yüksek / düşük / hacim (sembol değişince eski coininki kalıyordu) | eski coinin sayısı | KAPANDI (X353 `semboleGec`) |
+| `MarketViewModel.swift` `dayChange` / `dayChangePct` `?? 0` | — | kapılı (`dayChangeTutarBilinen` · `dayChangePctBilinen`) |
+| `MarketViewModel.swift` `day24High/Low/Vol` `?? 0` | — | `CoinValue` 0'ı «—» basar (gerçek değer 0 olmaz) |
+| `MarketViewModel.fetchAllTickers` `priceChange` · `highPrice` · `lowPrice` `?? 0` | — | okunmuyor (ölü alan) |
+| `SKManipulationEkrani.swift:94-95` | — | karşılaştırma, basılmaz |
+| `SKUyanisStrikeSahnesi.swift:148,157` | — | `canli ?` kapısı |
+| `SKPazarListesi.swift:106,113` · `SKCoinsGovdesi.swift:209` yaş | — | `yasMs != nil` kapısı |
+| `ProView.swift:148` · `SKProListeVitrini.swift:22` · `ProSearchView.swift:29` | — | sıralama anahtarı |
+| `SKArenaOrtak.swift:129` | — | metni `SKArenaBicim.yuzde` nil'i kendi basar; `p` yalnız renk / çubuk (başka ajanın dosyası) |
+| `SKLfkSayfasi.swift:285,287` puan / gold · `SKMergeFallEkrani.swift:86-98,275,286` | 0 | ONARILMADI: oyun sonucu / HUD (başka tür; 0 gerçek başlangıç olabilir, sunucu sözleşmesi ölçülmedi) |
+| `PositionsViewModel.swift:627` · `PositionsList.swift:33` · `RealTimeViewModel.swift:73` · `RealTimeService.swift:1682` kâr çözümü | 0 | ONARILMADI: pozisyon dosyaları kapsam dışı — kuyruk adayı (çözülemeyen kâr 0 basılır) |
+| `LongShortSheet.swift:673,735` · `NewTerminalView.swift:732` | 0 | kullanıcının kendi girdisi (boş girdi) |
+| `SK/Train/**` karneleri (`SKP09…P12`) | — | başka ajanın dosyaları; hane / payda, okunmadı |
+
+**Bilinen tam 0 — tek davranış (dayanak: KARAR 163 «liste = Piyasa başlığı = Pro başlığı» + var olan arama satırı `FavoritesCoins.swift:77` + K6 «sıfır işaretsiz»):** işaretsiz sayı, eksi olmayan yönün renginde. Önce: arama satırı · Piyasa başlığı · istatistik kartı böyle; Pro başlığı soluk; `CoinValue` «—». Sonra beşi aynı.
+
+**Nöbet:** yeni nöbet yok, NOBET_TABANI **646** (değişmedi). x346 P · Y · Z · K · M (swiftc 9 vaka; mutasyon **59/59**) · x306 R / L (mutasyon **46/46**) · x338 okuyucu sınıfı (mutasyon **12/12**) · filo **646 / 0** · `TEST BUILD SUCCEEDED` + `BUILD SUCCEEDED`. Ara commit'ler nöbet + mutasyonla tek tek yeşil (41/41 · 50/50 · 59/59); ayrı ayrı DERLENMEDİ (yalnız uç derlendi).
+
+**Cihaz:** yalnız klon `SK-x287` (XCUITest `X350Kare` + `simctl` ekran kaydı); `SK-ork-2017`'ye DOKUNULMADI (kurulum yok → aday yerinde). Kilit üç dilim: 21:28:56–21:32:51 (235 sn) · 22:19:02–22:24:22 (320 sn) · 22:41:00–22:42:16 (76 sn); bırakıldı, klon kapalı. Piyasa coin testi favori şeridi için ETH'yi yıldızladı ve geri aldı (başlangıç ["BTC"] = bitiş ["BTC"]). Testin ilk koşusunda Pro özet satırı ondalık virgülü böldü («en büyük |yüzde| 0.00»): iz satırları doğru, özet izden yeniden hesaplandı, ayrıştırma `d5cf4b7c`'de düzeltildi (düzeltilmiş hâliyle yeniden KOŞULMADI).
+
+**DURAN / açık kalanlar:**
+- **VoiceOver «—» etiketi (X353 eki):** tabloda bu rolde söz yok (`sk.rozet.cevrimdisi` = «ÇEVRİMDIŞI» bayat fiyatın sözü; en yakın kalıp `a11y.measure.zero` «%@ henüz ölçülmedi» profil ölçülerinin). Yeni söz gerekir → DURULDU. Öneri: TR «24 saatlik değişim bilinmiyor» · EN «24h change unavailable» (başlık + arama satırı + istatistik kartı + `LivePriceText` «—»si aynı anahtar ailesi).
+- **Dar fark (a) akış sessizken satır «—» / başlık sayı:** kapatılmadı. Depo yüzdeyi yalnız fiyatı olan sembole yazar (`PriceStore.applyYuzdeler` `guard let eski`, X227 «olmayan sembol açılmaz»); kapatmak depoya fiyatsız yüzde alanı + başlıkta «canlı» ile grafik son noktasının ayrılmasını ister (iki kural çatışıyor: «gerçek veri eksiltme» ↔ «tek sayı»). Hâl yalnız Server fiyat akışı o coini o oturumda hiç vermemişken `/market/tickers` cevap veriyorsa.
+- **Dar fark (c) Binance açılışı HİÇ yokken başlık CoinGecko türetmesi / satır CoinGecko yüzdesi:** KARAR 163 (d) «bugünkü hâl»; dokunulmadı. Bugün dört coinin dördü Binance'te (yanıtta 4 / 4).
+- **Server (kod yazılmadı):** `acilis24.ts` önbellek dolunca alanı düşürüyor; son bilinen açılışı verip arka planda yenilemek alansız okumayı kökten kaldırır. İstemci açılışı süresiz tutuyor (başlığın eski kuralı): Binance REST uzun süre düşerse pencere kaymaz — sınır sayısı KARAR ister.
+- **Gözlem:** `CoinStatsCard` oran etiketi «50,0% Buy» TR'de sonek yüzde + İngilizce «Buy / Sell» (artık yalnız kaynak gelince görünür) · `CoinDetailView` eşya bağlamında `pairSnapshot.priceChange24h` tutar gibi basılıyor, `SelectPairSheet.swift:333` aynı alanı yüzde basıyor (birim ölçülmedi) · `PriceTickService.yuzdeTazele` CoinGecko yüzdesi olmayan coinin Binance açılışını da atlıyor.
+
+**Dokunulan, listede adı geçmeyen dosyalar (kök oradaydı):** `ViewModel/MarketVM/PriceStore.swift` (X350 kökü, 3 satır) · `Service/RealTime/PriceTickService.swift` (tek yeniden okuma) · `View/Main/Terminal/CryptoView.swift` (Pro `CoinValue` çağrısı, 2 satır) · `Components/Common/LivePriceText.swift` (X352 sayımı) · `SK/Ekranlar/Manipulation/SKManipBileti.swift` · nöbet `x338`.
+
+**Sıradaki:** iniş orkestranın. Kuyruk adayları: VoiceOver sözü · dar fark (a) · Server stale-while-revalidate · pozisyon kârı `?? 0`.
+
 ## 2026-11-16 · iOS X347 dördüncü tur — «aynı türden her yer» (Ajan C) · dal `sk-x347-sayac-yuzeyleri` (uç bd93ba97 üstüne) · worktree `IOS-x292` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
 
 Üçüncü tur raporunun «kalan» satırları kapandı (rol kuralı: tek örnek değil, aynı türden her yer).
