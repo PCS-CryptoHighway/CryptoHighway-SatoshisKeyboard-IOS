@@ -1616,15 +1616,15 @@
 
 // ── C9 erimesi D4 (2026-08-14): LFA yüzeyleri + SEALED oyun modülleri ──
 // [K] — F3.1, çevrilmeden anahtarlanır (kazanılmış/doktrin sesi tek dilde):
-//   lfa.mantra.line1/line2 (Reader mantrası "STOP COUNTING / JUST ATTACK") ·
 //   fight.bout.firstRule (1. Kural'ın dojo formu "IT HURTS MORE.") ·
 //   LFA LASER · FIGHT ARENA (modül adları).
 "lfa.laser.title" = "LFA LASER";
 "lfa.laser.yieldTitle" = "Laser Verimi";
 "lfa.laser.claim" = "LASER VERİMİNİ TOPLA";
 "lfa.dojo.ritualTitle" = "◇  DŌJŌ  ◇";
-"lfa.mantra.line1" = "STOP COUNTING";
-"lfa.mantra.line2" = "JUST ATTACK";
+// Onay 288 G10 F6: lfa.mantra.line1/2 TR (KARAR 132 d; taban mantra `lfa.mantra.base`ın ikizi).
+"lfa.mantra.line1" = "SAYMAYI BIRAK";
+"lfa.mantra.line2" = "SADECE SALDIR";
 "games.hub.title" = "OYUN MODÜLLERİ";
 "games.hub.subtitle" = "Disiplinin antrenman alanı tek değil.";
 "games.hub.fightArena" = "FIGHT ARENA";

@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — Onay 288 · iOS söz dilimi (G10 özdeyişler · G17 Orders · G22 Oyunlar kartı), 2026-11-16
+
+Kaynak: `DENETIM-TR-ONAY-288.md` «Kesin baytlar / kurallar» + «Uygulama». Baytları bağımsız okur yazdı;
+bu nöbet onları sha256[:12] ile çiviler (bayt kayarsa kırmızı) ve uygulama kurallarını sınar.
+
+  B  BAYT — her anahtarın TR (ve değişmeyen EN) değeri okurun kesin baytı; sha256(UTF-8)[:12] tabloyla aynı.
+  K  KAYIT — [K] kaydı baytla tutarlı: çevrilen anahtar mühür / muafiyet listesinde kalmaz, mühürlenen anahtar
+     satır başı `/* [K] */` taşır (`tools/ortak/kaynak.py` `muhurlu_anahtarlar`).
+  V1 VAKUM — kaynaklar okunur; okunamayan dosya / bulunamayan anahtar = 🔴.
+
+Koşum: python3 tools/i18n/onay288_soz_guard.py · Mutasyon: `onay288_soz_mutasyon.py` (SK_ONAY288_KOK=<kopya>).
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from kaynak import strings_kayitlari  # noqa: E402
+
+KOK = Path(os.environ.get("SK_ONAY288_KOK") or Path(__file__).resolve().parents[2])
+LOC = KOK / "CryptoHighway" / "Localization"
+
+# (tablo, anahtar, EN kesin, TR kesin, TR sha256[:12]) — DENETIM-TR-ONAY-288 «Kesin baytlar»
+BAYTLAR = [
+    ("Localizable", "lfa.mantra.line1", "STOP COUNTING", "SAYMAYI BIRAK", "f6c52b4190df"),
+    ("Localizable", "lfa.mantra.line2", "JUST ATTACK", "SADECE SALDIR", "491da1aea635"),
+]
+
+
+def sha(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
+
+
+def oku(p: Path, yasa: dict[str, list[str]]) -> str:
+    try:
+        return p.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"okunamadı: {p.relative_to(KOK) if p.is_relative_to(KOK) else p} ({e})")
+        return ""
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"B": [], "K": [], "V1": []}
+    tablolar: dict[tuple[str, str], dict] = {}
+    metinler: dict[tuple[str, str], str] = {}
+
+    def tablo(dil: str, ad: str) -> dict:
+        if (dil, ad) not in tablolar:
+            m = oku(LOC / f"{dil}.lproj" / f"{ad}.strings", yasa)
+            metinler[(dil, ad)] = m
+            tablolar[(dil, ad)] = strings_kayitlari(m) if m else {}
+        return tablolar[(dil, ad)]
+
+    # ── B · baytlar ──────────────────────────────────────────────────────
+    for ad, anahtar, en_k, tr_k, tr_sha in BAYTLAR:
+        if sha(tr_k) != tr_sha:
+            yasa["B"].append(f"{anahtar}: nöbetin kendi TR sabiti tablo sha'sını tutmuyor ({sha(tr_k)} ≠ {tr_sha})")
+        en, tr = tablo("en", ad), tablo("tr", ad)
+        if anahtar not in en or anahtar not in tr:
+            yasa["V1"].append(f"{ad}.strings: `{anahtar}` EN/TR tablosunda yok")
+            continue
+        if en[anahtar] != en_k:
+            yasa["B"].append(f"{ad}/{anahtar}: EN «{en[anahtar]}» ≠ kesin «{en_k}» (EN değişmez)")
+        if tr[anahtar] != tr_k:
+            yasa["B"].append(f"{ad}/{anahtar}: TR «{tr[anahtar]}» ({sha(tr[anahtar])}) ≠ kesin «{tr_k}» ({tr_sha})")
+
+    # ── K · G10 lfa.mantra.line1/2: [K] yorumundan ve kopya muafiyetinden çıktı ──
+    tr_loc = metinler.get(("tr", "Localizable"), "")
+    blok = re.search(r"// \[K\] — F3\.1, çevrilmeden anahtarlanır.*?\n(?://.*\n)*", tr_loc)
+    if not blok:
+        yasa["V1"].append("tr Localizable: C9 D4 `[K] — F3.1` yorum bloğu bulunamadı")
+    elif "lfa.mantra.line" in blok.group(0):
+        yasa["K"].append("tr Localizable: `[K] — F3.1` yorumu hâlâ lfa.mantra.line1/2'yi çevrilmez sayıyor")
+    kopya = oku(KOK / "tools" / "i18n" / "tr_etiket_kopyasi_guard.py", yasa)
+    if kopya and re.search(r'^\s*"lfa\.mantra\.line[12]"\s*:', kopya, flags=re.M):
+        yasa["K"].append("tr_etiket_kopyasi_guard ISTISNA: lfa.mantra.line1/2 bayat muafiyet olarak duruyor")
+
+    kirmizi = {k: v for k, v in yasa.items() if v}
+    if kirmizi:
+        print("🔴 onay288_soz:")
+        for k, v in kirmizi.items():
+            for s in v:
+                print(f"   {k}  {s}")
+        return 1
+    print(f"✅ onay288_soz: B {len(BAYTLAR)} anahtar kesin baytta (TR sha tabloyla aynı, EN değişmedi) · "
+          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

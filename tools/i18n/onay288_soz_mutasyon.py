@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""ONAY 288 SÖZ DİLİMİ — mutasyon koşusu (2026-11-16) · tools/i18n/onay288_soz_guard.py
+
+Nöbetin okuduğu dosyaların GEÇİCİ kopyası bozulur; nöbet `SK_ONAY288_KOK=<kopya>` ile koşar ve beklenen yasayla
+KIRMIZI olmalı. KONTROL yeşil kalır. Depoya YAZILMAZ. Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/i18n/onay288_soz_guard.py"
+TRL = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+ENL = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+KOPYA_G = "tools/i18n/tr_etiket_kopyasi_guard.py"
+
+KOPYALANAN = [
+    "CryptoHighway/Localization",
+    KOPYA_G,
+]
+
+MUTANTLAR = [
+    ("M1 line1 eski EN baytına döner", TRL, '"lfa.mantra.line1" = "SAYMAYI BIRAK";', '"lfa.mantra.line1" = "STOP COUNTING";', "B"),
+    ("M2 line2 yaklaşık söz", TRL, '"lfa.mantra.line2" = "SADECE SALDIR";', '"lfa.mantra.line2" = "SADECE SALDIR!";', "B"),
+    ("M3 line1 küçük harf ı/i kayması", TRL, '"lfa.mantra.line1" = "SAYMAYI BIRAK";', '"lfa.mantra.line1" = "SAYMAYI BİRAK";', "B"),
+    ("M4 EN line2 değişir", ENL, '"lfa.mantra.line2" = "JUST ATTACK";', '"lfa.mantra.line2" = "ATTACK";', "B"),
+    ("M5 line1 kaydı silinir", TRL, '"lfa.mantra.line1" = "SAYMAYI BIRAK";\n', "", "V1"),
+    ("M6 [K] yorumu line1/2'yi yeniden anar", TRL,
+     "//   fight.bout.firstRule (1. Kural'ın",
+     "//   lfa.mantra.line1/line2 (Reader mantrası) ·\n//   fight.bout.firstRule (1. Kural'ın", "K"),
+    ("M7 kopya muafiyeti geri gelir", KOPYA_G, "ISTISNA = {\n",
+     'ISTISNA = {\n    "lfa.mantra.line1": "bayat",\n', "K"),
+    ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
+]
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_ONAY288_KOK=str(kok))
+    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env, timeout=300)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def main() -> int:
+    tamam = 0
+    with tempfile.TemporaryDirectory(prefix="sk-onay288-mut-") as d:
+        kopya = Path(d)
+        for g in KOPYALANAN:
+            k = KOK / g
+            h = kopya / g
+            h.parent.mkdir(parents=True, exist_ok=True)
+            if k.is_dir():
+                shutil.copytree(k, h)
+            else:
+                shutil.copy2(k, h)
+        k, c = kos(kopya)
+        print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
+        if k != 0:
+            print(c)
+            return 1
+        for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            p = kopya / dosya
+            t = p.read_text(encoding="utf-8")
+            if eski not in t:
+                print(f"🔴 {ad}: çapa yok ({dosya})")
+                continue
+            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            k, c = kos(kopya)
+            p.write_text(t, encoding="utf-8")
+            son = c.splitlines()[-1][:100] if c else ""
+            if beklenen is None:
+                ok = k == 0
+            else:
+                ok = k != 0 and any(l.strip().startswith(beklenen + " ") for l in c.splitlines())
+            tamam += ok
+            print(f"{'✅' if ok else '🔴'} {ad} → exit={k} {('(' + beklenen + ')') if beklenen else '(kontrol)'} {son}")
+    print(f"TOPLAM {tamam}/{len(MUTANTLAR)}")
+    return 0 if tamam == len(MUTANTLAR) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
