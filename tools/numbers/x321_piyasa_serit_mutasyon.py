@@ -21,8 +21,8 @@ P = "CryptoHighway/View/Main/Pro/ProView.swift"
 G = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
 
 MUTANTLAR = [
-    ("M1 eski hâl: Piyasa boy vermez", M, "selectedTime: vm.selectedTime,\n                    yukseklik: piyasaGrafikBoyu\n",
-     "selectedTime: vm.selectedTime\n", "S1"),
+    ("M1 eski hâl: Piyasa boy vermez", M, "selectedTime: vm.selectedTime,\n                    yukseklik: piyasaGrafikBoyu,\n",
+     "selectedTime: vm.selectedTime,\n", "S1"),
     ("M2 üst pay düşülmez", M, "piyasaGrafikTepesi - normalizeHeight(6)", "piyasaGrafikTepesi", "S1"),
     ("M3 alt sınır kalkar", M, "max(normalizeHeight(180), sigan)", "sigan", "S1"),
     ("M4 şerit iki kez düşülür (11-16 ölçülen hata)", M, "{ $0.size.height } action: { h in",

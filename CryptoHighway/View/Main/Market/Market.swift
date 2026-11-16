@@ -325,7 +325,8 @@ struct Market: View {
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime,
                     yukseklik: piyasaGrafikBoyu,
-                    sahip: "piyasa"   // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
+                    // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
+                    sahip: "piyasa"
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.icerikAlani)).minY } action: { y in
                     piyasaGrafikTepesi = y

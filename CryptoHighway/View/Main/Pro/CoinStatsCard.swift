@@ -103,16 +103,11 @@ struct CoinStatsCard: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
             // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz.
             let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"
-            if bekleyenSes {
-                Text(metin)
-                    .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(color)
-                    .sk24SaatSesi(metin, bekleniyor: value == nil)
-            } else {
-                Text(metin)
-                    .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(color)
-            }
+            Text(metin)
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(color)
+                // Onay 291 kalem 2: bekleyen etiket yalnız «24sa» çağrısında (`bekleyenSes`); öteki alanlarda etiket = görünen bayt.
+                .sk24SaatSesi(metin, bekleniyor: bekleyenSes && value == nil)
         }
     }
 

@@ -62,7 +62,7 @@ def main() -> int:
     gr = kod(oku(GRAFIK, yasa))
     if m:
         if not re.search(r"MarketChartSection\(\s*selectedSymbol: vm\.selectedSymbol,\s*selectedTime: vm\.selectedTime,\s*"
-                         r"yukseklik: piyasaGrafikBoyu\s*\)", m):
+                         r"yukseklik: piyasaGrafikBoyu\s*(?:,\s*sahip: \"piyasa\"\s*)?\)", m):   # X358: + Piyasa'nın grafik sahibi
             yasa["S1"].append("Piyasa grafiği `yukseklik: piyasaGrafikBoyu` almıyor (sabit 250 pencereden uzun)")
         if "let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu" not in m:
             yasa["S1"].append("`sigan` pencere − grafik tepesi − üst pay − sekme başlığı değil")
