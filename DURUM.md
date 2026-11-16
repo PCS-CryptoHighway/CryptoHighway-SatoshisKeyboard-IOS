@@ -1,3 +1,32 @@
+## 2026-11-16 · iOS Onay 288 · 287 · 289 + X294 iOS — söz dilimi (Ajan D) · dal `sk-onay-287-288-soz`, taban origin/sk **686d1c18** · worktree `IOS-x286` · Server eşi `Server-x260` `sk-onay-287-288-icerik` · **push yok, iniş orkestranın**
+
+Baytları bağımsız okur yazdı (`DENETIM-TR-ONAY-288.md` · `-287.md` · `-289.md`); her bayt sha256[:12] ile tabloyla eşleşti ve üç nöbetle çivili: `onay288_soz_guard` (mut. 30/30) · `onay287_soz_guard` (26/26) · `onay289_soz_guard` (19/19, swiftc çözümleme sınavı dahil). NOBET_TABANI 620 → 623.
+
+| Onay · kalem | Commit | Not |
+|---|---|---|
+| 288 G10 `lfa.mantra.line1/2` SAYMAYI BIRAK / SADECE SALDIR | 4ccca26a | [K] yorumundan + kopya muafiyetinden çıktı |
+| 288 G10 `footing.mantra.wrote` BUNU SEN YAZDIN. | 914807cb | canlı + .pending + JSON + mutasyon m15; durus karnesi 22/22 |
+| 288 G10 dört mühür `/* [K] */` | 229be912 · c83f907a · f87e8421 | iki Sicil nöbetinin kendi ayrıştırıcısı satır başı mührü okuyacak şekilde düzeldi |
+| 288 G10 koç havuzu `i18n:[K]` (3 dizi) | 6301b8d8 | tablodaki üç satır (:263 · :273 · :316) |
+| 288 G17 `orders.threeOrders` ÜÇ ORDER | 230fe9f8 | |
+| 288 G22 Oyunlar kartı BTC FALL, açık hâlde ad tek | fc23e1e4 | |
+| 288 G12 + G17 ayna CARAVAN · KAZANIM DOLABI | 8618d724 | Server 3a2d1e8a + 7b927c71 anlık görüntüsünden |
+| 288 G12 `"Caravan"` | — | çağıran bulunamadı (statik); bayt değişmedi (KARAR 132 b: silme listesi) |
+| 287 X298 Gün · Adet · UYGULANAN · Çıkış · Sıralama | 8f682629 | noktalı anahtar (C4 mandalı 579 kalsın) |
+| 287 G11 Yuva %lld + OYNA NE YÜKLÜYOR | 161798d2 | 6 çağrı yeri `equip.slot.label` (cümle anahtarı C4/C20'yi +1 yapıyordu) |
+| 287 G13 Mağaza + `Store` KANONIK'ten çıktı (taban 6→5) | 5535f9da | |
+| 287 G15 Tümü + künye (8b)(8c) | 3859f0a8 | C14 65→64 kilitlendi |
+| 287 G4 Streak Geçmişi `.bolum` | 7bcca1a8 | x276 Y4 + M12 ters |
+| 287 ayna (1a–1e)(1f)(2a–2c)(7a)(9) | 0922f837 | x313 istisnası kapandı; x286 ONAY286 tr = yeni web baytı |
+| 287 G6 «LFA Bilgileri» | **DURDU** | `LFAPairSelectCard.swift`'i Ajan K değiştirdi (IOS-x289, X321) |
+| 289 (1a) Caravan · (4) Mağaza alımı · (1c) harita · (3c) ⓘ Bedel: | bc33ff63 · 1b9313f0 · de6533fb | |
+| 289 (2) + X294 Barbell Hâlâ AÇIK (cevaptan) | 6fe89064 | alanlar isteğe bağlı; eski Server = bugünkü davranış |
+
+**Filo** (`SK_SUNUCU_WORKTREE=Server-x260`, de6533fb): 623 nöbetten **1 kırmızı** `x286_terminal_form_guard` «D WEB TR» — beklenen: web `CryptoHighwayApp-inis-tmp` `terminalScreen.json` › `order.jupiterCompare` hâlâ «artı ödünç» (Onay 287 NOT-3; web dipnotu aynı pencerede değişmeli, web bu dilimin işi değil). Öteki 622 yeşil.
+**Build / kare:** sistem yükü 300–900 arası; Debug build-for-testing koşusu ve XCUITest «sonra» kareleri (`TF-2017-kanit/onay288-kare/`, `CryptoHighwayUITests/Onay288SozKare.swift`) sonucu aşağıdaki satırda.
+**RN aynası (bu dilimin işi değil):** 288 · `src/sk/lfa/oyun/dil/tr.json:19-20` + `__tests__/dil.test.tsx:34` · `src/sk/kabuk/dil/tr.json:50, :84` · `src/sk/ekranlar/lonca/dil/tr.json:122` — 287 · `src/sk/terminal/dil/tr.json` :39 :58 :59 :68 :69 :103 :104 · `src/sk/paket/dil/tr.json:42` · `src/sk/kabuk/dil/en.json:116` — 289 · `src/sk/uyanis/dil/tr.json:128` · `src/sk/cuzdan/dil/tr.json:55` · ⓘ `manip.icerik.tr.json:71`.
+**Sıradaki:** 287 G6 (K indikten sonra) · `FightStance.swift:40-41` yorumu (288 yan bulgu 1; dosya bu dilimin listesinde değildi) · `"Caravan"` = «Karavan» ölü anahtarı Reader silme listesine · web dipnotu (x286 D WEB TR).
+
 ## 2026-11-16 · iOS KARAR 162 — kapanış fiyatı her yüzeyde DOLUM (iOS kısmı) · dal `sk-k162-kapanis-dolum`, taban origin/sk **686d1c18** · worktree `IOS-x287` · orkestra 4fd91f86 (Ajan C) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Commit | Kanıt |
