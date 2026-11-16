@@ -1193,8 +1193,8 @@ final class MainFlowRouter: ObservableObject {
         // Terminal sekme DEĞİL: mevcut yığına PUSH edilir. Eskiden
         // `.main`e geçiyordu ve orta sekme Streak olunca bu satır sessizce
         // YANLIŞ EKRANI açardı (yan menü "Item-Terminal" → Streak).
-        // X348: aşağıdaki dalların üçü İTMEZ (SK `.signal` dünya geçişi; `.newTerminal` zaten üstteyken
-        // SK + Classic) — o turda kurulan perde süresini «TUR SONU YASASI» düşürür.
+        // X348: aşağıdaki dallardan ikisi İTMEZ (SK `.signal` dünya geçişi; `.newTerminal` zaten üstteyken) —
+        // o turda kurulan perde süresini «TUR SONU YASASI» düşürür.
         terminalDeeplink = tab
         triggerNavLoading()
         // 🔴 SK: GÖRÜNEN DÜNYANIN YIĞINI (2026-09-22, denetim #22). Aşağıdaki
@@ -1202,7 +1202,7 @@ final class MainFlowRouter: ObservableObject {
         //   dünyasındaki ITEM TERMINAL çipi Item Terminal'i görünmeyen Train
         //   yığınına itiyordu: ekran değişmiyor, Train'de beklenmedik bir
         //   ekran birikiyordu. SK kökü `activeTab`i görünen dünyaya eşitler
-        //   (#42), yani `activePath` görünen yığındır. Classic dalı değişmedi.
+        //   (#42), yani `activePath` görünen yığındır. Classic de artık aynı (aşağıda, X348 · D2).
         if SKKabukSecimi.ortak.mod == .sk {
             // Streak/Signal sekmesi SK'de Item Terminal'in içinde DEĞİL (M1-E ·
             // E-2, notu §2.3): aynı görünüm iki yerde çizilmez; Signal'in evi
@@ -1216,12 +1216,13 @@ final class MainFlowRouter: ObservableObject {
             if activePath.last != .newTerminal { activePath.append(.newTerminal) }
             return
         }
-        // Aktif yığına push — Signal (iniş) ya da Streak, hangisi öndeyse.
-        if selectedBottomTab == .main {
-            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) } else { itmeYutuldu() }
-        } else {
-            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) } else { itmeYutuldu() }
-        }
+        // 🔴 CLASSIC DA GÖRÜNEN YIĞINA (X348 · D2 · orkestra, 2026-11-17). Eski kural «`.main` değilse
+        //   `streakPath`» idi (2026-09-15, sekme yeniden dizilişi): Pro sekmesinde yan menü › Item Terminal ve
+        //   `/terminal` bağlantısı Item Terminal'i görünmeyen Streak yığınına itiyordu — oyuncu dokunuyor, ekran
+        //   değişmiyordu (SK'deki denetim #22'nin Classic ikizi). Görünen yığın `activePath`tir (`activeTab`,
+        //   iki-alan deseni); yönlendiricide adı verilmiş yığına İTEN satır kalmadı (nöbet yasa V).
+        if activePath.last == .newTerminal { itmeYutuldu() }   // zaten üstte: itme yok, ses düşer
+        if activePath.last != .newTerminal { activePath.append(.newTerminal) }
     }
 
     // MARK: - View Builder

@@ -45,7 +45,10 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
      yazıcı; süre kurulmaz, ikinci kopya yok); ekran isteği yalnız EKRANDAYKEN (`ekranda`: `onAppear` /
      `onDisappear`) ve yalnız kendi rotasıysa tüketir, sıfırlar, hâl farklıysa kendi hareketiyle döner; aynıysa sessiz.
   V  GÖRÜNMEYEN YIĞIN (orkestra D2 devamı) — `turSonu` itmeyi ve sesi yalnız GÖRÜNEN yığında (`activeTab`) sayar:
-     görünmeyen yığına itmenin hedefi görünmez, hazır sinyali doğmaz → süre düşer (perde açılmaz), ses düşer.
+     görünmeyen yığına itmenin hedefi görünmez, hazır sinyali doğmaz → süre düşer (perde açılmaz), ses düşer. VE
+     yönlendiricide adı verilmiş bir yığına (`mainPath` · `streakPath` · …) İTEN satır yok: her itme `activePath`ten
+     (görünen yığın). Classic `navigateToTerminal` Pro sekmesinde Item Terminal'i görünmeyen `streakPath`e itiyordu
+     (oyuncu dokunuyor, ekran değişmiyordu); iki kabukta da «zaten üstte» satırı sesi düşürür.
   L  CLASH LOBİSİ — kuyruk durumu okunmadan «GİR» basılmaz: `vm.kuyrugaGir()` çağıran tuş
      `.disabled(vm.yukleniyor || kuyrukBilinmiyor)` taşır; `kuyrukBilinmiyor` = `vm.queue == nil && vm.hata == nil`
      (cevap da hata da yok; herhangi bir lobi hatası tuşu açar: çıkmaz yok).
@@ -358,7 +361,7 @@ def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "S", "M", "L", "Y", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "S", "M", "V", "L", "Y", "V1")}
     try:
         ham = ROUTER.read_text(encoding="utf-8")
         r = kodsuz(ham)
@@ -513,8 +516,14 @@ def main() -> int:
         yasa["S"].append("`triggerNavLoading` sesi kendisi çalıyor / sıraya koymuyor (ses itmeden ÖNCE: yutulan dokunuş ses verir)")
     if len(re.findall(r"\bbekleyenSes\s*=\s*true\b", r)) != 1:
         yasa["S"].append("`bekleyenSes = true` `triggerNavLoading` dışında da yazılıyor")
-    if "if activePath.last == .newTerminal { itmeYutuldu() }" not in govde(r, "func navigateToTerminal("):
-        yasa["S"].append("SK `navigateToTerminal` Item Terminal zaten üstteyken sesi düşürmüyor")
+    nt = govde(r, "func navigateToTerminal(")
+    if nt.count("if activePath.last == .newTerminal { itmeYutuldu() }") != 2:
+        yasa["S"].append("`navigateToTerminal` (SK + Classic) Item Terminal zaten üstteyken sesi düşürmüyor")
+    if nt.count("if activePath.last != .newTerminal { activePath.append(.newTerminal) }") != 2:
+        yasa["V"].append("`navigateToTerminal` iki kabukta da Item Terminal'i GÖRÜNEN yığına (`activePath`) itmiyor")
+    for satir in r.split("\n"):
+        if re.search(r"\b(?:main|streak|lfa|activity|pro)Path\s*(?:\.append\(|\.insert\(|\+=|=\s*\[\s*\.)", satir):
+            yasa["V"].append(f"yönlendirici adı verilmiş yığına itiyor (görünmeyen yığın olabilir; `activePath`ten geç): `{satir.strip()[:90]}`")
     if satirlar(govde(r, "private func itmeYutuldu()")) != ["bekleyenSes = false"]:
         yasa["S"].append("`itmeYutuldu` sıradaki sesi düşürmüyor")
     for satir in r.split("\n"):
