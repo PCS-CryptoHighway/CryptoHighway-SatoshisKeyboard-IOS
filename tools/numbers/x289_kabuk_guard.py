@@ -271,10 +271,12 @@ def kapsul(yasa: dict) -> None:
 
 
 def iz(yasa: dict) -> None:
+    # KARAR 164 (c) (X321 Ajan T2, 2026-11-16): dolgu açık yolda amber, kilitli yolda satırın kilit rengi
+    # (`rdlSoluk`); ayrıntı yasası `x321_train_basarim_guard` K. Burada iz / kalınlık / açık renk çivili kalır.
     tk, yl = oku(TKOK, yasa), oku(YOLLAR, yasa)
     if tk:
         if not re.search(r"Rectangle\(\)\s*\.fill\(Color\.rdlGirdi\)\s*\.frame\(height: normalizeHeight\(3\)\)\s*"
-                         r"\.overlay\(alignment: \.leading\)\s*\{\s*Rectangle\(\)\s*\.fill\(Color\.rdlAmber\)\s*"
+                         r"\.overlay\(alignment: \.leading\)\s*\{\s*Rectangle\(\)\s*\.fill\(y\.kilitli \? Color\.rdlSoluk : Color\.rdlAmber\)\s*"
                          r"\.scaleEffect\(x: y\.yayindaki > 0", tk):
             yasa["I"].append("SKTrainKoku yol satırının izi girdi zemini değil (ya da 3 pt / amber dolgu değişti)")
     if yl:
@@ -282,7 +284,7 @@ def iz(yasa: dict) -> None:
         if g is None:
             yasa["V1"].append("`SKYolCubugu` bulunamadı")
         elif not re.search(r"Capsule\(\)\s*\.fill\(Color\.rdlGirdi\)\s*\.overlay\s*\{\s*Capsule\(\)\s*"
-                           r"\.fill\(Color\.rdlAmber\)\s*\.scaleEffect\(x: oran, y: 1, anchor: \.leading\)\s*\}\s*"
+                           r"\.fill\(kilitli \? Color\.rdlSoluk : \.rdlAmber\)\s*\.scaleEffect\(x: oran, y: 1, anchor: \.leading\)\s*\}\s*"
                            r"\.frame\(height: normalize\(3\)\)", g[1]):
             yasa["I"].append("SKYolCubugu izi girdi zemini değil (ya da 3 pt / amber dolgu değişti)")
     # aynı rol: SK altında çizgi rengiyle boyanmış ilerleme izi yok

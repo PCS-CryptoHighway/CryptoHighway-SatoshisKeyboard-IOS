@@ -91,8 +91,8 @@ MUTANTLAR = [
      "        Capsule()\n            .fill(Color.rdlCizgi)", "I"),
     ("M32 iz kalınlaşır", YOL, "            .frame(height: normalize(3))\n            .clipShape(Capsule())",
      "            .frame(height: normalize(4))\n            .clipShape(Capsule())", "I"),
-    ("M33 dolgu amber değil", TKOK, "                        .fill(Color.rdlAmber)\n                        .scaleEffect(x: y.yayindaki",
-     "                        .fill(Color.rdlVurgu)\n                        .scaleEffect(x: y.yayindaki", "I"),
+    ("M33 dolgu amber değil", TKOK, "                        .fill(y.kilitli ? Color.rdlSoluk : Color.rdlAmber)\n                        .scaleEffect(x: y.yayindaki",
+     "                        .fill(y.kilitli ? Color.rdlSoluk : Color.rdlVurgu)\n                        .scaleEffect(x: y.yayindaki", "I"),
     ("M34 başka ekranda çizgi renkli iz (aynı rol)", STRK, "                    Capsule().fill(Color.rdlGirdi)\n",
      "                    Capsule().fill(Color.rdlCizgi)\n", "I"),
     # E — MTPI / LTPI endeks biçimi (B43)
