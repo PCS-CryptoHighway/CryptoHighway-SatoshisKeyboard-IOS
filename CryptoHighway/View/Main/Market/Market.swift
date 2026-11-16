@@ -324,7 +324,8 @@ struct Market: View {
                 MarketChartSection(
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime,
-                    yukseklik: piyasaGrafikBoyu
+                    yukseklik: piyasaGrafikBoyu,
+                    sahip: "piyasa"   // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.icerikAlani)).minY } action: { y in
                     piyasaGrafikTepesi = y
@@ -593,6 +594,10 @@ extension Market {
     }
 
     private func handleOnDisappear() {
+        // Denetim tur 10 delta 2: Piyasa kapanınca `stop` çağrılmıyordu, `isStarted` açık kalıyordu → açılış yaşı
+        // yoklaması (≈ 2 `/market/tickers` / 65 sn) oyun ekranlarında da sürüyordu. Çıplak `stop()` sahipsiz keser:
+        // Pro'ya geçişte Pro'nun yeni grafik isteğini de keserdi (X354). Sahipli kesme yalnız son istek Piyasa'nınsa keser.
+        marketVM.stop(sahip: "piyasa")
         hasAppeared = false
         isLimitFocused = false
         isCoinFocused = false

@@ -14,6 +14,9 @@ struct MarketChartSection: View {
     /// X321 · Y2 — çağıran kaydırma penceresine sığan boyu verebilir (Piyasa: beyan şeridinin üstünde biter).
     /// `nil` = tasarım boyu (ProView aynen).
     var yukseklik: CGFloat? = nil
+    /// X354 sahiplik yolu (denetim tur 10 delta 2) — grafik isteğinin sahibi. Fun › Piyasa `"piyasa"` verir ve ekrandan
+    /// çıkarken yalnız KENDİ isteğini keser (`Market.handleOnDisappear` → `stop(sahip: "piyasa")`); `nil` = sahipsiz.
+    var sahip: String? = nil
 
     private var boy: CGFloat { yukseklik ?? normalizeHeight(250) }
 
@@ -78,7 +81,8 @@ struct MarketChartSection: View {
         marketVM.start(
             symbol: "\(selectedSymbol)USDT",
             interval: selectedTime,
-            forceRefresh: true
+            forceRefresh: true,
+            sahip: sahip
         )
     }
 }

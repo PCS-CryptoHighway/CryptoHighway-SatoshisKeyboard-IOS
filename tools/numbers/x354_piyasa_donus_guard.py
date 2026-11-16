@@ -16,7 +16,8 @@ NÖBET — X354 · X355 · X357: Piyasa'nın akış doğrulaması bulguları (TF
      `grafigiDevret` sahibi bırakır (`grafikSahibi = nil`).
   C  ÇAĞRILAR — uygulamada her `marketVM.stop(` bir `sahip:` dizesi verir; o dosyanın her `marketVM.start(`ı AYNI
      sahibi verir; iki dosya aynı sahip dizesini paylaşmaz (birinin kesmesi ötekinin isteğini kesmesin). Sahipsiz
-     `start` (Piyasa `MarketChartSection`) hiçbir sahipli `stop` ile kesilmez.
+     `start` hiçbir sahipli `stop` ile kesilmez. X358 (tur 10 delta 2): isteği dosyanın kurduğu `MarketChartSection`
+     atıyorsa (Fun › Piyasa `"piyasa"`) kurulum aynı `sahip:` dizesini verir ve bölümün `start`ı `sahip: sahip` iletir.
   K  KLAVYE HÂLİ (X355 · Y2) — soğuk açılışta Pro'ya girmeden Fun › Piyasa «KLAVYE YOK · İŞLEM İÇİN KUŞAN» diyordu:
      kaynağı `lfaVM.badgeSlots` (crypto yuvası 3) ve onu yalnız Pro'nun `MarketProvenanceLine`ı istiyordu.
      `MarketBottomControls` `.task`ında `if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }`.
@@ -138,9 +139,30 @@ def sahiplik(yasa: dict[str, list[str]], v: str) -> None:
         yasa["S"].append(f"`grafikSahibi` {v.count('grafikSahibi =')} yerde yazılıyor (2 olmalı: `start` · `grafigiDevret`)")
 
 
+def bolum_cagrilari(t: str) -> list[str]:
+    """`MarketChartSection(` kurulumlarının argüman metinleri (tanımın kendisi hariç)."""
+    out = []
+    for m in re.finditer(r"(?<!struct )\bMarketChartSection\(", t):
+        d, k = 1, m.end()
+        while k < len(t) and d:
+            d += {"(": 1, ")": -1}.get(t[k], 0)
+            k += 1
+        out.append(t[m.end():k - 1])
+    return out
+
+
 def cagri_denetimi(yasa: dict[str, list[str]], dosyalar: list[tuple[str, str]]) -> tuple[int, int]:
+    global bolum_iletir
     sahip_dosya: dict[str, str] = {}
     n_stop = n_start = 0
+    bolum = next((t for rel, t in dosyalar if rel.endswith("Components/Market/MarketChartSection.swift")), "")
+    bolum_iletir = bool(bolum) and "    var sahip: String? = nil\n" in bolum and any(
+        re.search(r"\bsahip:\s*sahip\b", a) for a in cagrilar(bolum, "start"))
+    for rel, t in dosyalar:
+        for b in bolum_cagrilari(t):
+            m = re.search(r'\bsahip:\s*"([^"]+)"', b)
+            if m and sahip_dosya.setdefault(m.group(1), rel) != rel:
+                yasa["C"].append(f"sahip \"{m.group(1)}\" iki dosyada: {sahip_dosya[m.group(1)]} · {rel}")
     for rel, t in dosyalar:
         stops, starts = cagrilar(t, "stop"), cagrilar(t, "start")
         if not stops:
@@ -168,6 +190,15 @@ def cagri_denetimi(yasa: dict[str, list[str]], dosyalar: list[tuple[str, str]]) 
             n_start += 1
             if not re.search(r'sahip:\s*"' + re.escape(s) + r'"', a):
                 yasa["C"].append(f"{rel}: `marketVM.start(` `sahip: \"{s}\"` vermiyor (kendi `stop`u kendi isteğini kesemez)")
+        # X358 · tur 10 delta 2: isteği dosyanın kurduğu grafik bölümü atıyorsa (Piyasa) bölüm AYNI sahibi alır ve
+        # bölümün `start`ı onu iletir — yoksa `stop` hiç kesmez (isStarted açık kalır) ya da sahipsiz keser.
+        bolumler = bolum_cagrilari(t)
+        if not starts:
+            if not bolumler or any(not re.search(r'\bsahip:\s*"' + re.escape(s) + r'"', b) for b in bolumler):
+                yasa["C"].append(f"{rel}: `stop(sahip: \"{s}\")` var ama dosyada ne `marketVM.start(` ne `sahip: \"{s}\"` alan "
+                                 "`MarketChartSection(` var (kesme kendi isteğini bulamaz)")
+            elif not bolum_iletir:
+                yasa["C"].append("MarketChartSection `start`ı kendi `sahip`ini iletmiyor (`sahip: sahip`)")
         if s in sahip_dosya and sahip_dosya[s] != rel:
             yasa["C"].append(f"sahip \"{s}\" iki dosyada: {sahip_dosya[s]} · {rel}")
         sahip_dosya.setdefault(s, rel)
