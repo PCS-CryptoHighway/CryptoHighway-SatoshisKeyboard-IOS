@@ -49,8 +49,9 @@ struct SKManipPiyasaKarti: View {
                         .skTekSatir()
                         HStack(spacing: normalizeWidth(4)) {
                             Text(SKPiyasaMetin.t("sk.m3.piyasa.grafik.5dk", "5M")).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            Text(verbatim: SKPiyasaBicim.oranYuzde(detay?.change5m ?? 0, dil: AppLocale.paraDili)).rdlYazi(.satirMetni).monospacedDigit()
-                                .foregroundStyle(skPiyasaOranRengi(detay?.change5m ?? 0))
+                            // X352: ayrıntı gelene dek 5 dk değişimi BİLİNMİYOR → «—» soluk (eskiden `?? 0` «0%» basıyordu).
+                            Text(verbatim: detay.map { SKPiyasaBicim.oranYuzde($0.change5m, dil: AppLocale.paraDili) } ?? "—").rdlYazi(.satirMetni).monospacedDigit()
+                                .foregroundStyle(detay.map { skPiyasaOranRengi($0.change5m) } ?? Color.rdlSoluk)
                         }
                         .skTekSatir()
                     }

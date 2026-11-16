@@ -145,7 +145,8 @@ struct TpSlPosition: View {
     }
 
     private func roomText(_ band: TpSlBand) -> String {
-        let pct = band.stopLossRoomPct ?? 0
+        // X352: oda yüzdesi gelmediyse «—» (eskiden `?? 0` «%0,0000» basıyordu).
+        guard let pct = band.stopLossRoomPct else { return "—" }
         // K6 (I-K6-9): işaretsiz oda yüzdesi, dilli — EN `0.25%` · TR `%0,25`.
         return SKSayi.yuzdeIsaretsiz(pct, dil: AppLocale.paraDili, hane: pct < 0.01 ? 4 : 2)
     }

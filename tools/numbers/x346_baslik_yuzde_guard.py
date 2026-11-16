@@ -30,6 +30,9 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
      beş yüzeyde tek davranış: işaretsiz sayı, eksi olmayan yönün renginde (KARAR 163 + arama satırı `FavoritesRow`).
   K  X351 İSTATİSTİK KARTI — `CoinStatsViewModel` hacim · net hacim · alış oranı · işlem adedi `Double?` / `Int?`, varsayılansız
      ve literal yazarsız (kaynakları yok); `CoinStatsCard` dördünü `nil`de «—» soluk basar, oran çubuğu boş + soluk.
+  M  X352 AYNI KALIP (11-16 sayıldı) — Manipülasyon kartı 5 dk değişimi ayrıntı gelene dek «—» soluk · bilet kapanış / açık
+     kârı · TP/SL oda yüzdesi · Pro liste hacmi · `LivePriceText` (Piyasa başlığı + arama satırı fiyatı) bilinmeyeni «—»
+     basar · uygulamada yüzde biçimleyicisine (`oranYuzde` · `…yuzde…(` · `formattedPnl`) `?? 0` giren satır yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X346_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -55,6 +58,10 @@ STATKART = UYG / "View/Main/Pro/CoinStatsCard.swift"
 DETAY = UYG / "View/Main/Pro/CoinDetailView.swift"
 SATIR = UYG / "View/Main/Pro/CryptoTickerRow.swift"
 DEGER = UYG / "NewComponents/Crypto/CoinValue.swift"
+MANIP = UYG / "SK/Ekranlar/Manipulation/SKManipPiyasaKarti.swift"
+BILET = UYG / "SK/Ekranlar/Manipulation/SKManipBileti.swift"
+TPSL = UYG / "Components/CryptoMarket/TpSlPosition.swift"
+CANLI_FIYAT = UYG / "Components/Common/LivePriceText.swift"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
 PROBE = """
@@ -133,7 +140,7 @@ def yurut(degisim: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "Z": [], "K": [], "V1": []}
+    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "Z": [], "K": [], "M": [], "V1": []}
     market = kodsuz(oku(MARKET, yasa))
     eylem = kodsuz(oku(EYLEM, yasa))
     kart = kodsuz(oku(KART, yasa))
@@ -144,6 +151,10 @@ def main() -> int:
     detay = kodsuz(oku(DETAY, yasa))
     satir = kodsuz(oku(SATIR, yasa))
     deger = kodsuz(oku(DEGER, yasa))
+    manip = kodsuz(oku(MANIP, yasa))
+    bilet = kodsuz(oku(BILET, yasa))
+    tpsl = kodsuz(oku(TPSL, yasa))
+    canli_fiyat = kodsuz(oku(CANLI_FIYAT, yasa))
     if yasa["V1"]:
         print("🔴 x346_baslik_yuzde:")
         for s in yasa["V1"]:
@@ -314,6 +325,38 @@ def main() -> int:
             or '+ "% " } ?? "— ") + (isBuy ? "Buy" : "Sell")' not in rb or "CGFloat(ratio ?? 0)" not in rb:
         yasa["K"].append("`CoinStatsCard.ratioBar` bilinmeyen oranı «—» · boş çubuk · soluk çizmiyor")
 
+    # M — X352 aynı kalıp: bilinmeyeni 0 yazan yüzde / sayı
+    if 'Text(verbatim: detay.map { SKPiyasaBicim.oranYuzde($0.change5m, dil: AppLocale.paraDili) } ?? "—")' not in manip \
+            or ".foregroundStyle(detay.map { skPiyasaOranRengi($0.change5m) } ?? Color.rdlSoluk)" not in manip:
+        yasa["M"].append("Manipülasyon kartı 5 dk değişimini ayrıntı gelene dek «—» soluk basmıyor (`?? 0` «0%»)")
+    for s, ne in (('Text(verbatim: p.pnlUsd.map { SKStrikeBicim.isaretliDolar($0, dil: AppLocale.paraDili) } ?? "—")', "kapanış kârı"),
+                  (".foregroundStyle(p.pnlUsd.map { skPiyasaRengi($0) } ?? Color.rdlSoluk)", "kapanış kârı rengi"),
+                  ('Text(verbatim: pnl.map { SKStrikeBicim.isaretliDolar($0, dil: AppLocale.paraDili) } ?? "—")', "açık kâr"),
+                  (".foregroundStyle(pnl.map { skPiyasaRengi($0) } ?? Color.rdlSoluk)", "açık kâr rengi")):
+        if s not in bilet:
+            yasa["M"].append(f"Manipülasyon bileti {ne}: bilinmeyeni «—» soluk basmıyor")
+    if re.search(r"(?:pnlUsd|unrealizedUsd)\s*\?\?\s*0", bilet):
+        yasa["M"].append("Manipülasyon bileti bilinmeyen kârı `?? 0` ile sıfır basıyor")
+    if 'guard let pct = band.stopLossRoomPct else { return "—" }' not in govde(tpsl, "private func roomText(_ band: TpSlBand) -> String"):
+        yasa["M"].append("TP/SL oda yüzdesi bilinmezken «—» basmıyor (`?? 0`)")
+    if 'ticker.quoteVolume.isEmpty ? "—" : formatToShortNumber(ticker.quoteVolume, dil: AppLocale.paraDili)' not in satir:
+        yasa["M"].append("`CryptoTickerRow` bilinmeyen hacmi «—» basmıyor")
+    fa = govde(mvm, "func fetchAllTickers()")
+    if 'quoteVolume: ticker.totalVolume.map { String($0) } ?? ""' not in fa or "totalVolume ?? 0" in fa:
+        yasa["M"].append("Pro coin listesi bilinmeyen hacmi \"\" değil 0 yazıyor")
+    lb = govde(canli_fiyat, "var body: some View")
+    if "if let price = data?.price, price > 0 {" not in lb or 'Text(verbatim: "—")' not in lb or "price ?? 0" in lb \
+            or ".foregroundStyle(Color.rdlSoluk)" not in lb:
+        yasa["M"].append("`LivePriceText` depoda fiyat yokken «—» soluk basmıyor (`?? 0` «$0,00»)")
+    yuzde_sifir = 0
+    for rel, s in tum:
+        for m in re.finditer(r"\b(?:\w*[yY]uzde\w*|formattedPnl)\((?:[^()\n]|\([^()\n]*\))*\?\?\s*0(?:\.0)?\b", s):
+            # tek izinli: gerçekleşmiş kârın yüzdesi `canli ?` kapısının içinde (Uyanış sahnesi; tutar değil oran girdisi)
+            if rel == "SK/Uyanis/SKUyanisStrikeSahnesi.swift" and m.group(0) == "pnlYuzdesi(ham, tutar: c?.pnlNet ?? 0":
+                continue
+            yuzde_sifir += 1
+            yasa["M"].append(f"{rel}: yüzde biçimleyicisine `?? 0` giriyor: `{m.group(0)[:70]}`")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 x346_baslik_yuzde:")
@@ -325,7 +368,8 @@ def main() -> int:
           f"P ProCoinCard {cagri} çağrı kapıyı verir, kart metni + rengi tek kapıdan · Y bilinen swiftc {vaka} vaka, yazar bağlayıcı · "
           f"S `?? 0` {sifir}, Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk · "
           f"Z X353 sembol değişimi fiyatı + referansı bırakır, `lastPrice` 4 yazar, CoinValue {cv} çağrı kapılı · "
-          f"K X351 dört kaynaksız alan «—»")
+          f"K X351 dört kaynaksız alan «—» · "
+          f"M X352 Manipülasyon · bilet · TP/SL · Pro hacim · LivePriceText, yüzdeye `?? 0` {yuzde_sifir}")
     return 0
 
 

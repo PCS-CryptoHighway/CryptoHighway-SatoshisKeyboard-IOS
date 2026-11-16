@@ -375,8 +375,9 @@ final class MarketViewModel: ObservableObject {
                         lastPrice: "",
                         highPrice: String(ticker.high24h ?? 0),
                         lowPrice: String(ticker.low24h ?? 0),
-                        volume: String(ticker.totalVolume ?? 0),
-                        quoteVolume: String(ticker.totalVolume ?? 0)
+                        // X352: bilinmeyen hacim "0" değil "" (→ `CryptoTickerRow` «—»; sıralamada sona düşer).
+                        volume: ticker.totalVolume.map { String($0) } ?? "",
+                        quoteVolume: ticker.totalVolume.map { String($0) } ?? ""
                     )
                 }
             }

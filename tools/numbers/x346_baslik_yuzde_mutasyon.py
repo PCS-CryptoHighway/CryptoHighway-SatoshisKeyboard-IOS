@@ -27,12 +27,23 @@ DETAY = "CryptoHighway/View/Main/Pro/CoinDetailView.swift"
 SATIR = "CryptoHighway/View/Main/Pro/CryptoTickerRow.swift"
 DEGER = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
 PRO_EKRAN = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+MANIP = "CryptoHighway/SK/Ekranlar/Manipulation/SKManipPiyasaKarti.swift"
+BILET = "CryptoHighway/SK/Ekranlar/Manipulation/SKManipBileti.swift"
+TPSL = "CryptoHighway/Components/CryptoMarket/TpSlPosition.swift"
+CANLI_FIYAT = "CryptoHighway/Components/Common/LivePriceText.swift"
 YENI_OKUYUCU = "CryptoHighway/Components/CryptoMarket/X346MutantBaslik.swift"
 
 OKUYUCU = '''import SwiftUI
 struct X346MutantBaslik: View {
     @EnvironmentObject var marketVM: MarketViewModel
     var body: some View { Text(formattedPnl(marketVM.dayChangePct, dil: AppLocale.paraDili)) }
+}
+'''
+
+OKUYUCU_SIFIR = '''import SwiftUI
+struct X352MutantYuzde: View {
+    let oran: Double?
+    var body: some View { Text(verbatim: SKPiyasaBicim.oranYuzde(oran ?? 0, dil: AppLocale.paraDili)) }
 }
 '''
 
@@ -108,6 +119,18 @@ MUTANTLAR = [
      "    private func changeColor(_ value: Double?) -> Color {\n        value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk",
      "    private func changeColor(_ value: Double?) -> Color {\n        (value ?? 0) >= 0 ? Color.rdlKazancCH : Color.rdlZararCH", "K"),
     ("M49 kart tipi Int", STATKART, "    let travers24h: Int?\n", "    let travers24h: Int\n", "K"),
+    # X352 — M: aynı kalıp
+    ("M50 Manipülasyon 5 dk «0%» (eski kusur)", MANIP, 'detay.map { SKPiyasaBicim.oranYuzde($0.change5m, dil: AppLocale.paraDili) } ?? "—"',
+     "SKPiyasaBicim.oranYuzde(detay?.change5m ?? 0, dil: AppLocale.paraDili)", "M"),
+    ("M51 Manipülasyon 5 dk rengi sıfırdan", MANIP, "detay.map { skPiyasaOranRengi($0.change5m) } ?? Color.rdlSoluk", "skPiyasaOranRengi(detay?.change5m ?? 0)", "M"),
+    ("M52 bilet kapanış kârı sıfır basar", BILET, 'p.pnlUsd.map { SKStrikeBicim.isaretliDolar($0, dil: AppLocale.paraDili) } ?? "—"',
+     "SKStrikeBicim.isaretliDolar(p.pnlUsd ?? 0, dil: AppLocale.paraDili)", "M"),
+    ("M53 bilet açık kârı sıfır basar", BILET, "let pnl = p.unrealizedUsd   //", "let pnl: Double? = p.unrealizedUsd ?? 0   //", "M"),
+    ("M54 TP/SL odası sıfır basar", TPSL, 'guard let pct = band.stopLossRoomPct else { return "—" }', "let pct = band.stopLossRoomPct ?? 0", "M"),
+    ("M55 Pro liste hacmi «0» basar", SATIR, 'ticker.quoteVolume.isEmpty ? "—" : formatToShortNumber(', "formatToShortNumber(", "M"),
+    ("M56 Pro liste hacmine 0 yazılır", MVM, 'quoteVolume: ticker.totalVolume.map { String($0) } ?? ""', "quoteVolume: String(ticker.totalVolume ?? 0)", "M"),
+    ("M57 canlı fiyat «$0,00» basar", CANLI_FIYAT, "if let price = data?.price, price > 0 {", "let price = data?.price ?? 0\n        if price >= 0 {", "M"),
+    ("M58 yeni yüzde ?? 0 okuyucusu", None, None, OKUYUCU_SIFIR, "M"),
     ("KONTROL yorum satırı", DEGISIM, "    /// X346 (KARAR 163 c+d): gösterilen yüzde GERÇEK mi",
      "    /// X346 · kontrol (KARAR 163 c+d): gösterilen yüzde GERÇEK mi", None),
 ]

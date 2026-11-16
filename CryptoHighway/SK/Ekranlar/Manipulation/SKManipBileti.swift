@@ -114,8 +114,9 @@ struct SKManipPozisyonlarKarti: View {
                                  + " " + SKPiyasaBicim.ticker(model.enstrumanlar.first { $0.id == p.instrument }?.ticker ?? ""))
                                 .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                             Spacer(minLength: normalizeWidth(6))
-                            Text(verbatim: SKStrikeBicim.isaretliDolar(p.pnlUsd ?? 0, dil: AppLocale.paraDili))
-                                .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPiyasaRengi(p.pnlUsd ?? 0)).skTekSatir()
+                            // X352: kapanış kârı gelmediyse «—» soluk (eskiden `?? 0` «$0.00» basıyordu).
+                            Text(verbatim: p.pnlUsd.map { SKStrikeBicim.isaretliDolar($0, dil: AppLocale.paraDili) } ?? "—")
+                                .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(p.pnlUsd.map { skPiyasaRengi($0) } ?? Color.rdlSoluk).skTekSatir()
                         }
                     }
                 }
@@ -147,7 +148,7 @@ private struct SKManipPozisyonSatiri: View {
     let kapat: () -> Void
 
     var body: some View {
-        let pnl = p.unrealizedUsd ?? 0
+        let pnl = p.unrealizedUsd   // X352: gelmediyse `nil` → «—» soluk (eskiden `?? 0` «$0.00» basıyordu)
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(verbatim: (p.side == "long" ? SKPiyasaMetin.t("sk.m3.piyasa.bilet.long", "LONG") : SKPiyasaMetin.t("sk.m3.piyasa.bilet.short", "SHORT")) + " " + SKPiyasaBicim.ticker(ticker))
@@ -155,8 +156,8 @@ private struct SKManipPozisyonSatiri: View {
                 RDLCarpanliMetin(SKSayi.kaldirac(p.leverage, dil: AppLocale.paraDili) + " · " + SKStrikeBicim.dolar(p.marginUsd, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 Spacer(minLength: 0)
-                Text(verbatim: SKStrikeBicim.isaretliDolar(pnl, dil: AppLocale.paraDili))
-                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(skPiyasaRengi(pnl)).skTekSatir()
+                Text(verbatim: pnl.map { SKStrikeBicim.isaretliDolar($0, dil: AppLocale.paraDili) } ?? "—")
+                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(pnl.map { skPiyasaRengi($0) } ?? Color.rdlSoluk).skTekSatir()
             }
             // Kaldıracın geldiği klavye — terminal pozisyon kartıyla aynı rol
             // (Server Blok 73 `keyboard`; yoksa ad yok, uydurulmaz).

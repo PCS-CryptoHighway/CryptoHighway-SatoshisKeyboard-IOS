@@ -45,14 +45,21 @@ struct LivePriceText: View {
 
     var body: some View {
         let data = store.tickers[normalizedSymbol]
-        let price = data?.price ?? 0
         let direction = data?.direction ?? .neutral
 
-        Text("$\(formattedPrice(price, dil: AppLocale.paraDili))")
-            .font(font)
-            .foregroundStyle(forcedColor ?? color(for: direction))
-            //            .id(price)
-            .transition(.opacity.animation(.easeInOut(duration: 0.2)))
+        // X352: depoda fiyat yoksa «—» soluk (eskiden `?? 0` ile «$0,00» basılıyordu: Piyasa başlığı + arama satırı;
+        // `CryptoTickerRow`un bilinmeyen fiyat kalıbı). Bilinen fiyatın çizimi aynı.
+        if let price = data?.price, price > 0 {
+            Text("$\(formattedPrice(price, dil: AppLocale.paraDili))")
+                .font(font)
+                .foregroundStyle(forcedColor ?? color(for: direction))
+                //            .id(price)
+                .transition(.opacity.animation(.easeInOut(duration: 0.2)))
+        } else {
+            Text(verbatim: "—")
+                .font(font)
+                .foregroundStyle(Color.rdlSoluk)
+        }
     }
 
     private func color(for direction: PriceDirection) -> Color {
