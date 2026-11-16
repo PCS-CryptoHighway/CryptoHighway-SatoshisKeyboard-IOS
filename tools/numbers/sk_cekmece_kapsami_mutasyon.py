@@ -74,7 +74,7 @@ MUTASYONLAR = [
      "            if false, let sahip = SKCekmeceIcerigi.sahip(satir) {\n"),
     ("K19 MORE · SK sahipsiz kalır", "C10", "cek",
      "        if skFazlasi.contains(where: { $0.ad == satir.ad }) { return (skFazlasiDunyasi, nil) }\n", ""),
-    ("K20 raydaAc dünya değişimini beklemez", "C10", "kd",
+    ("K20 raydaAc itmede dünya değişimini beklemez", "C10", "kd",
      "            bekleyenAcilis = ac\n", ""),
     ("K21 rayda içeride açılan çip dünya içinde seçilmez", "C10", "kd",
      "                self?.cipSec(dunya, cip.ad)\n", ""),

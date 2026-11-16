@@ -700,7 +700,8 @@ fi
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 628 + x321_piyasa_serit_guard + x321_emir_yonu_guard + x321_grafik_istek_guard + x321_pro_serit_bant_guard = 632.
 # 2026-11-16 · iOS sk-kucukler-2017 (orkestra 4fd91f86, TF 2017 öncesi küçükler · Ajan U): 628 + x328_dil_satiri_guard (Ayarlar › Language satırı BÜTÜNÜYLE dokunulur — bayrak ve ad ölüydü, yalnız sağdaki daire alıyordu; `ChooseLanguageItem` satırın tamamı tek `Button { sec() } label: { satir }` (`satir` = bayrak · ad · açıklama · işaret · ayraç + `.contentShape(Rectangle())`, `ScaleButtonStyle` merdiveni, VoiceOver seçili hâli), daire artık yalnız işaret, tek eylem `sec()` (ses + `action()`), görünüm ve söz aynı · R seçim işareti (checkGreen ↔ Circle) uygulamada 1 yer, etiketi yalnız işaret olan Button 🔴; mutasyon 11/11) = 629.
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 632 + x328_dil_satiri_guard = 633.
-NOBET_TABANI=633
+# 2026-11-16 · iOS sk-x331-dersler-cekmece (orkestra c0875356, X331 · TF 2017 doğrulama 79c36e7e · Ajan T3): 633 + x331_cekmece_cip_guard (çekmeceden BAŞKA dünyanın dünya içi çipi sekme isteğinden ÖNCE seçilir — daha önce açılmış Train'e (pil DŌJŌ) Fun'dan çekmece › DERSLER: sayfa sekmeyle aynı işlemde eklenince SwiftUI `onAppear` → `onDisappear` gönderiyor, ikinci `onAppear` yok, `.task` iptal kalıyor; `GET /sk/train/dersler` gitmiyor, kart BAĞLANIYOR → sınırda sahte ÇEVRİMDIŞI; `SKKabukDurumu.raydaAc` çipi `bekleyenAcilis`e koymaz, `ac()` eşzamanlı, yalnız itme sekmeyi bekler; rol 51 çekmece satırı tek yoldan; mutasyon 14/14) = 634.
+NOBET_TABANI=634
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

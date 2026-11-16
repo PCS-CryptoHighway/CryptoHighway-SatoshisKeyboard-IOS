@@ -247,9 +247,19 @@ final class SKKabukDurumu: ObservableObject {
     /// `SKCekmeceIcerigi.sahip`ten (tek eşleme). Önce o dünyanın köküne (pil
     /// seçilir, açık çip düşer, yığın boşalır); sonra çip o rayda içeride
     /// açılıyorsa DÜNYA İÇİNDE seçilir (`SKRaySatiri.cipGit` ile aynı yol),
-    /// değilse ekran O DÜNYANIN yığınına itilir. Dünya başkaysa açılış, kabuk
-    /// isteği aldıktan sonra (`SKKokKabuk` → `bekleyenAcilisiKos`) koşar:
+    /// değilse ekran O DÜNYANIN yığınına itilir. Dünya başkaysa yalnız İTME
+    /// kabuk isteği aldıktan sonra (`SKKokKabuk` → `bekleyenAcilisiKos`) koşar:
     /// itme ancak sekme değiştikten sonra doğru yığına düşer.
+    ///
+    /// X331 (TF 2017 doğrulama 79c36e7e): dünya İÇİ çip bekletilmez, dünya
+    /// isteğinden ÖNCE seçilir (`dunyaKokuneGit`in pil + kök yazımı gibi). Ölçüm
+    /// (`TF-2017-kanit/x331-kare/teshis/ziyaret-log.txt`): daha önce açılmış bir
+    /// dünyanın sekmesi, çipin sayfası AYNI işlemde eklenirken yeniden gösterilince
+    /// SwiftUI sayfaya önce `onAppear` sonra `onDisappear` gönderiyor ve bir daha
+    /// `onAppear` göndermiyor — sayfa ekranda kalırken `.task`ı iptal ediliyordu
+    /// (çekmece › DERSLER: `GET /sk/train/dersler` hiç gitmedi, kart BAĞLANIYOR →
+    /// sınırda ÇEVRİMDIŞI; sunucu ayaktaydı). Çip sekme gizliyken seçilince
+    /// sekmenin gösterilişi sayfaya son olarak `onAppear` verir, görev yeniden koşar.
     func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter) {
         if let pil, dunya != .pro { sec(dunya, pil) }
         let cip = SKRayKoku.cip(yol, dunya: dunya, pilDegeri: pilDegeri(dunya, proCoin: router.proSelectedCoin))
@@ -264,7 +274,14 @@ final class SKKabukDurumu: ObservableObject {
         cipSec(dunya, nil)
         router.skYiginiBosalt(dunya.yigin)
         if router.activeTab != dunya.yigin {
-            bekleyenAcilis = ac
+            if cip != nil {
+                // X331: dünya içi çip ŞİMDİ (sekme gizliyken) — bekletilirse sayfanın görevi iptal kalır.
+                bekleyenAcilis = nil
+                ac()
+            } else {
+                // İtme sekme değişince (doğru yığın).
+                bekleyenAcilis = ac
+            }
             dunyaIste(dunya)
         } else {
             bekleyenAcilis = nil

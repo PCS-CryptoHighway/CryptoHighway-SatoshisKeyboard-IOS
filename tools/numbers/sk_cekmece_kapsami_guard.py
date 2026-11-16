@@ -53,7 +53,11 @@ kapı kuruldu.
        (dünya satırı → kendi dünyası + pil · MORE · SK → `.terminal`, M0
        `rows('left',MORE_SK)`); TEK KURAL `raydaAc`: rayda içeride açılan çip
        dünya içinde seçilir, değilse O dünyanın yığınına itilir; dünya
-       değişirken açılış bekler ve kabuk isteği aldıktan sonra koşar.
+       değişirken İTME bekler ve kabuk isteği aldıktan sonra koşar. X331
+       (2026-11-16): dünya içi ÇİP beklemez, dünya isteğinden önce seçilir —
+       sekmeyle aynı işlemde eklenen sayfanın `.task`ı iptal kalıyordu
+       (çekmece › DERSLER: `GET /sk/train/dersler` gitmedi, sahte ÇEVRİMDIŞI);
+       ayrıntı `x331_cekmece_cip_guard`.
 
 ═══ VAKUM ════════════════════════════════════════════════════════════════════
 Yorumlar sökülür (`sk_kabuk_sozlesme_guard.kodu_ayikla`, kendi sınavıyla).
@@ -219,7 +223,8 @@ def kabuk2_yasalari(ayikla, dunya: str, cekmece: str, hata: list[str]) -> int:
                       ("self?.cipSec(dunya,cip.ad)", "rayda içeride açılan çipi dünya içinde seçmiyor"),
                       ("yol.yurut(router)", "raysız ekranı itmiyor"),
                       ("router.skYiginiBosalt(dunya.yigin)", "sahip dünyanın yığınını boşaltmıyor"),
-                      ("bekleyenAcilis=acdunyaIste(dunya)", "dünya değişirken açılışı bekletmiyor"),
+                      ("ifcip!=nil{bekleyenAcilis=nilac()}else{bekleyenAcilis=ac}dunyaIste(dunya)",
+                       "dünya değişirken itmeyi bekletmiyor ya da dünya içi çipi şimdi seçmiyor (X331)"),
                       ("ifletpil,dunya!=.pro{sec(dunya,pil)}", "pil tarafını seçmiyor")):
         if parca not in ra:
             hata.append(f"C10 · `raydaAc` {ne}")
