@@ -11,6 +11,11 @@
 //    · testDerslerTaze     — taze açılış, Train hiç açılmamış: Fun'dan ve DŌJŌ'dan → DERSLER.
 //    · testRolZiyaret      — aynı kalıp: ziyaret edilmiş dünyaya çekmeceden dünya içi çip (PATİKALAR · ETKİNLİKLER ·
 //                            UYARILAR · KONSEY).
+//    · testSonRotalar      — denetim (DENETIM-TUR5 § 1 · madde 4): hedef dünya açılmış → başka dünya → çekmece ›
+//                            DERSLER · USTALIK DERSİ · İLERLEME · SİNYAL PANOSU · MANİPÜLASYON · CANLI AKIŞ.
+//    · testKaydirma        — madde 1: DERSLER açık + aşağı kaydırılmış → Fun → çekmece › DERSLER: sayfa tepeden mi.
+//    · testTrueMind        — madde 2: Train açılmış → Fun → çekmece › TRUE MIND: Activity karta kayıyor mu.
+//    · testTablolar        — madde 3: Train'den çekmece › TABLOLAR (Fun yığınına itilen satır): veri geliyor mu.
 //  `TEST_RUNNER_SK_DIL` en|tr · `TEST_RUNNER_SK_KARE_DIZIN`. Perf YOK.
 //
 
@@ -98,6 +103,81 @@ final class X331Kare: XCTestCase {
         sleep(7)
         durumOlc(app, kare + "-9sn")
         kaydet(kare)
+    }
+
+    private func an() -> String { String(format: "%.3f", Date().timeIntervalSince1970) }
+
+    /// Üst bölgenin çerçeveleri: menü düğmesi (üst çubuk görünür mü) + y > 150'deki ilk 10 metin.
+    private func ustOlc(_ app: XCUIApplication, _ ad: String) {
+        let menu = app.buttons[tr ? "Menü" : "Menu"].firstMatch
+        let m = menu.exists ? "\(Int(menu.frame.minY))" : "yok"
+        let metin = app.staticTexts.allElementsBoundByIndex.prefix(60)
+            .filter { !$0.label.isEmpty && $0.frame.minY > 150 && $0.frame.minY < 900 }
+            .prefix(10).map { "\($0.label.prefix(28))@\(Int($0.frame.minY))" }
+        iz("\(ad) menü.y=\(m) · \(Array(metin))")
+    }
+
+    private func kaydirAsagi(_ app: XCUIApplication, _ kez: Int) {
+        let w = app.windows.firstMatch
+        for _ in 0..<kez {
+            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+            sleep(1)
+        }
+    }
+
+    /// Madde 4: hedef dünya açılmış → başka dünya → çekmece satırı (dokunuş anı `t=` sunucu günlüğüyle eşlenir).
+    func testSonRotalar() {
+        let vakalar: [([String], String, String, String)] = [
+            (["Train", "Fun"], "DERSLER", "LESSONS", "son-dersler"),
+            (["Train", "Fun"], "USTALIK DERSİ", "MASTERCLASS", "son-ustalik"),
+            (["Train", "Fun"], "İLERLEME", "PROGRESS", "son-ilerleme"),
+            (["Signal", "Fun"], "SİNYAL PANOSU", "SIGNAL BOARD", "son-sinyal-panosu"),
+            (["Train"], "MANİPÜLASYON", "MANIPULATION", "son-manipulasyon"),
+            (["Signal", "Fun"], "CANLI AKIŞ", "LIVE FLOW", "son-canli-akis"),
+        ]
+        let yalniz = env["SK_X331_VAKA"]
+        for (dunyalar, trAd, enAd, kare) in vakalar where yalniz == nil || kare.contains(yalniz!) {
+            let app = baslat(["-sk_dunya", "terminal"])
+            for d in dunyalar { dunyaTusu(app, d) }
+            iz("\(kare) dokunuş t=\(an())")
+            cekmeceSatiri(app, tr ? trAd : enAd, kare)
+            app.terminate()
+        }
+    }
+
+    /// Madde 1: DERSLER açık ve aşağı kaydırılmış → Fun → çekmece › DERSLER.
+    func testKaydirma() {
+        let app = baslat(["-sk_dunya", "terminal"])
+        dunyaTusu(app, "Train")
+        cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "kaydirma-ilk")
+        kaydirAsagi(app, 2)
+        ustOlc(app, "kaydirma-asagida")
+        kaydet("kaydirma-asagida")
+        dunyaTusu(app, "Fun")
+        cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "kaydirma-donus")
+        ustOlc(app, "kaydirma-donus")
+        app.terminate()
+    }
+
+    /// Madde 2: Train açılmış → Fun → çekmece › TRUE MIND (Train · DERSLER bölümündeki satır).
+    func testTrueMind() {
+        let app = baslat(["-sk_dunya", "terminal"])
+        dunyaTusu(app, "Train")
+        dunyaTusu(app, "Fun")
+        cekmeceSatiri(app, "TRUE MIND", "truemind")
+        ustOlc(app, "truemind")
+        app.terminate()
+    }
+
+    /// Madde 3: Train'den çekmece › TABLOLAR (MORE · SK, Fun yığınına itilir).
+    func testTablolar() {
+        let app = baslat(["-sk_dunya", "terminal"])
+        dunyaTusu(app, "Train")
+        iz("tablolar dokunuş t=\(an())")
+        cekmeceSatiri(app, tr ? "TABLOLAR" : "BOARDS", "tablolar")
+        ustOlc(app, "tablolar")
+        app.terminate()
     }
 
     /// Kusurun yolu (s8): Train (DŌJŌ) → Keyboard → Signal → Pro → Fun → çekmece › DERSLER.
