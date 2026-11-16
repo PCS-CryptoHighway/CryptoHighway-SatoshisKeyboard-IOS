@@ -65,6 +65,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let window = self.window else { return }
 
+            // X309 I1 (KARAR 166): tekil depolar dil değişiminden sağ çıkar; zil listesi
+            // 10 dk önbellekli ve sunucu onu isteğin dilinde verir (`Accept-Language`).
+            // Önbellek kökten ÖNCE düşer: yeni kök ilk okuyuşta yeni dille yeniden ister.
+            // (Depo kuyrukları seri: `async` silme, sonraki `sync` okumadan önce koşar.)
+            UserRepository.shared.invalidateAll()
+
             // AppCoordinator'ı yeniden başlatarak tüm ekranları sıfırla
             // Bu işlem, yeni dili (UserDefaults'tan alarak) yükleyecektir.
             self.startAppCoordinator(window: window)
