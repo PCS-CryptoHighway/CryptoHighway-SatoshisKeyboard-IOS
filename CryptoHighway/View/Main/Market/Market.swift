@@ -33,6 +33,30 @@ struct Market: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var hasAppeared: Bool = false
+    /// X332 (TF 2017 · doğrulama 79c36e7e) — Piyasa'nın süreçteki İLK açılışı tek turda kuruluyordu: 4/4 koşuda
+    /// 315–396 ms Microhang (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md`; iz dökümü `TF-2017-kanit/x332-hiz/OLCUM.md`).
+    /// O kesintisiz aralıkta: itme + bütün ağacın kuruluşu + yerleşim + CA commit; ayrıca grafik bölümü ÖNCEKİ ekranın
+    /// (Pro) ortak `MarketViewModel`de kalan mumlarıyla bir Swift Charts grafiği kuruyor (67–70 ms), bölümün kendi
+    /// `.task`ı aynı turda o mumları silip grafiği söküyordu. İçerik KADEMELİ kurulur (X256 `CryptoView` · X277
+    /// `Settings` emsali) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 zemin + başlık + skor · 1 kaydırma (aralık · coin · grafik · sekme başlığı) + beyan şeridi + emir
+    ///   kontrolleri · 2 kıvrımın altı (pozisyon / emir / işlem listesi) + vuruş katmanı.
+    /// Mumlar 1. kademeyle AYNI işlemde devredilir (`grafigiDevret`): bölüm bekleme hâlinde doğar, grafik bir kez
+    /// (kendi isteğinin verisiyle) kurulur. Sayaç bir kez ilerler, geri dönmez (alt sayfadan dönüşte yeniden başlamaz).
+    /// 🔒 Nöbet: tools/numbers/x332_piyasa_acilis_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 2
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            // Devir yalnız ekran hâlâ açıkken: kapanmış ekranda bölüm kurulmaz, isteği atacak kimse kalmaz.
+            if kademe == 0, hasAppeared { marketVM.grafigiDevret() }
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
     /// X321 · Y2 — kaydırma penceresinin görünen boyu (alt beyan şeridi hariç) ve grafik bölümünün içerikteki tepesi.
     /// Grafik açılışta pencereye sığar: saat etiketleri şeridin altında kalmaz (bkz. `piyasaGrafikBoyu`).
     @State private var piyasaPencereBoyu: CGFloat = 0
@@ -64,6 +88,7 @@ struct Market: View {
 
                     ScoreHeading()
 
+                    if kademe >= 1 {   // X332 kademe 1 — kaydırma + beyan şeridi + emir kontrolleri
                     ScrollViewReader { proxy in
                         mainScrollView(proxy: proxy)
                     }
@@ -110,6 +135,10 @@ struct Market: View {
                     .layoutPriority(1)
                     .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))
                     .animation(RDLMotion.honest(RDLMotion.reveal), value: keyboard.height)
+                    } else {
+                        // X332 kademe 0 — başlık + skor yerinde (tepede) kalır; kalan alan boş zemin.
+                        Color.clear.frame(maxHeight: .infinity)
+                    }   // X332 kademe 1
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom)
                 .onChange(of: vm.orderSelection) { _, newSel in
@@ -121,12 +150,14 @@ struct Market: View {
                 }
 
                 // Attack Overlay Logic
+                if kademe >= 2 {   // X332 kademe 2 — vuruş katmanı (tetiklenene dek görünmez; emir kontrolleri 1. kademede)
                 MarketAttackOverlay(
                     triggerID: vm.attackTriggerID,
                     type: vm.attackType,
                     leverage: Int(vm.value)
                 )
                 .zIndex(999)
+                }   // X332 kademe 2
 
                 if vm.timeMachineAnimation {
                     TimeMachineAnimation {
@@ -299,8 +330,10 @@ struct Market: View {
 
                 Section(header: stickyHeader
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 }) {
+                    if kademe >= 2 {   // X332 kademe 2 — kıvrımın altı (açılışta beyan şeridinin altında başlar)
                     listContent
                     Spacer()
+                    }   // X332 kademe 2
                 }
 
             }
@@ -511,6 +544,8 @@ extension Market {
 
     // Lifecycle Handlers
     private func handleOnAppear() {
+        // X332 — kademeli kuruluş bir kez başlar (alt sayfadan her dönüşte değil).
+        if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
         guard !hasAppeared else { return }
         hasAppeared = true
         if positionsVM.openPositions.isEmpty {

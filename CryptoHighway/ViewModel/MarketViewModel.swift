@@ -276,6 +276,20 @@ final class MarketViewModel: ObservableObject {
         loadTickerStats(for: cleanSymbol)
     }
 
+    /// X332 — ekran devri. Mumlar ortaktır (Pro ↔ Piyasa aynı `MarketViewModel`): Piyasa açılırken burada önceki
+    /// ekranın mumları durur ve Piyasa'nın grafik bölümü ilk işinde (`MarketChartSection.task` → `start`) onları siler.
+    /// Bölüm o mumlarla KURULURSA bir grafik (Swift Charts, ilk çizim 67–70 ms — `TF-2017-kanit/x332-hiz/OLCUM.md`)
+    /// çizilip aynı turda sökülür. Devralan ekran bölümü kurmadan hemen önce bunu çağırır: hâl `start`ın ilk
+    /// satırlarının aynısıdır (yükleniyor · hata yok · mum yok · önceki isteğin yanıtı düşer); isteği yine bölümün
+    /// `start`ı atar. Yeni istek atmaz, sembol / aralık yazmaz; yalnız değişen alan yayınlanır.
+    func grafigiDevret() {
+        grafikIstekNo += 1
+        if !isLoading { isLoading = true }
+        if lastError != nil { lastError = nil }
+        if !candles.isEmpty { candles = [] }
+        if canliTikUygulandi { canliTikUygulandi = false }
+    }
+
     nonisolated func stop() {
         Task { @MainActor [weak self] in
             self?.isStarted = false
