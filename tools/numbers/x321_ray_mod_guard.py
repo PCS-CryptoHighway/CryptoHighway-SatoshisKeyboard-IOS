@@ -92,8 +92,10 @@ def main() -> int:
             for s in v:
                 print(f"   {k}  {s}")
         return 1
-    print("✅ x321_ray_mod: S pil · ⓘ · ayraç kaydırma kabının dışında, sabit · P çip payı kabın içerik kenar payı "
-          "(2 · 12) · D pil bloğu 44 dokunma kalıbında · 1 dosya okundu")
+    sabit = sum(1 for ad in ("pil", "bilgiDugmesi", "ayrac") if re.search(rf"^\s*{ad}\s*$", govde[:govde.find("ScrollViewReader")], re.M))
+    paylar = re.findall(r"\.contentMargins\(\.(leading|trailing), normalizeWidth\((\d+)\)", govde)
+    print(f"✅ x321_ray_mod: S {sabit}/3 öğe (pil · ⓘ · ayraç) kaydırma kabının dışında, sabit · P çip payı kabın içerik "
+          f"kenar payı ({' · '.join(f'{k} {v}' for k, v in paylar)}) · D pil bloğu 44 dokunma kalıbında · 1 dosya okundu")
     return 0
 
 
