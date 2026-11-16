@@ -73,11 +73,11 @@ MUTANTLAR = [
     ("M24 EN çekmece «SICIL»a döner", ENL, '"sk.cekmece.sicil" = "PROOF SHELF";', '"sk.cekmece.sicil" = "SICIL";', "B"),
     ("M25 ⓘ eski «Ücretler satırı»", INFO, "kayma Maliyetler satırındadır", "kayma Ücretler satırındadır", "B"),
     ("M26 G6 çıplak literale döner", "CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift",
-     'case .information: return AppLocale.t("LFA Information")', 'case .information: return "LFA Information"', "K"),
-    ("M27 G6 TR EN kopyası", TRL, '"LFA Information" = "LFA Bilgileri";', '"LFA Information" = "LFA Information";', "B"),
-    ("M28 G6 TR «LFA Bilgisi»", TRL, '"LFA Information" = "LFA Bilgileri";', '"LFA Information" = "LFA Bilgisi";', "B"),
-    ("M29 G6 EN kayar", ENL, '"LFA Information" = "LFA Information";', '"LFA Information" = "LFA Info";', "B"),
-    ("M30 G6 TR kaydı silinir", TRL, '"LFA Information" = "LFA Bilgileri";\n', "", "V1"),
+     'case .information: return AppLocale.t("lfa.mode.title.information")', 'case .information: return "LFA Information"', "K"),
+    ("M27 G6 TR EN kopyası", TRL, '"lfa.mode.title.information" = "LFA Bilgileri";', '"lfa.mode.title.information" = "LFA Information";', "B"),
+    ("M28 G6 TR «LFA Bilgisi»", TRL, '"lfa.mode.title.information" = "LFA Bilgileri";', '"lfa.mode.title.information" = "LFA Bilgisi";', "B"),
+    ("M29 G6 EN kayar", ENL, '"lfa.mode.title.information" = "LFA Information";', '"lfa.mode.title.information" = "LFA Info";', "B"),
+    ("M30 G6 TR kaydı silinir", TRL, '"lfa.mode.title.information" = "LFA Bilgileri";\n', "", "V1"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

@@ -37,7 +37,8 @@ enum LFAMode: String, CaseIterable, Identifiable {
     // literalin AYNI cümle-anahtarı: literal onu kullanıyordu, başka anahtara
     // geçmek onu yetim bırakır (`strings_doctor` C20 ARTAMAZ). Information
     // Onay 287 G6 ile anahtardan (TR «LFA Bilgileri», sıradan başlık; EN aynı
-    // bayt; Equipment kalıbı). Core · Rank'ın anahtarı yok: literal kalır.
+    // bayt): noktalı anahtar — yeni cümle-anahtar C4 cırcırını kırar (G11
+    // emsali). Core · Rank'ın anahtarı yok: literal kalır.
     var title: String {
         switch self {
         case .core:        return "LFA Core"
@@ -45,7 +46,7 @@ enum LFAMode: String, CaseIterable, Identifiable {
         case .laser:       return AppLocale.t("LFA Laser")
         case .equipment:   return AppLocale.t("LFA Equipment")
         case .rank:        return "LFA Rank"
-        case .information: return AppLocale.t("LFA Information")
+        case .information: return AppLocale.t("lfa.mode.title.information")
         }
     }
 

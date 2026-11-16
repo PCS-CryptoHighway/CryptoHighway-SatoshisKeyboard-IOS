@@ -1886,7 +1886,7 @@
 "Fight-Arena" = "Fight-Arena";
 "LFA Hub" = "LFA Hub";
 "LFA Laser" = "LFA Laser";
-"LFA Information" = "LFA Bilgileri";
+"lfa.mode.title.information" = "LFA Bilgileri";
 "Leaderboards" = "Liderlik Tabloları";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";

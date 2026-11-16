@@ -41,7 +41,7 @@ BAYTLAR = [
     ("G15 8b", "Localizable", "item.unforged", "NOT REFORGED", "REFORGE EDİLMEMİŞ", "8b426af8145f"),
     ("G15 8b", "Localizable", "item.level.base", "BASE", "TABAN", "de26497298ef"),
     ("G15 8c", "Localizable", "item.reforged.count", "REFORGED %dx", "REFORGE EDİLDİ %dx", "8a937883df2b"),
-    ("G6 4", "Localizable", "LFA Information", "LFA Information", "LFA Bilgileri", "242d5a92af86"),
+    ("G6 4", "Localizable", "lfa.mode.title.information", "LFA Information", "LFA Bilgileri", "242d5a92af86"),
     # Ayna satırları — evi Server `src/content/sk/i18n/{en,tr}/<grup>.json`; iOS `ayna.py --i18n` ile çeker
     ("X295 1a", "Localizable", "sk.terminal.karne.ucret", "Costs", "Maliyetler", "5f1b714a4b43"),
     ("X295 1b", "Localizable", "sk.terminal.poz.odenen", "costs paid", "ödenen maliyet", "a58b7e51f028"),
@@ -83,7 +83,7 @@ KOD = [
      ': AppLocale.t("item.unforged") + " · " + AppLocale.t("item.level.base")', '"NOT REFORGED · BASE"'),
     # G6: mod adı (Rehberler yapışkan çubuğu + Mod Seç) tablodan; eski çıplak literal geri gelmez
     ("G6 4", UYG / "Components/LFAGame/LFAPairSelectCard.swift",
-     'case .information: return AppLocale.t("LFA Information")', 'case .information: return "LFA Information"'),
+     'case .information: return AppLocale.t("lfa.mode.title.information")', 'case .information: return "LFA Information"'),
 ] + [
     (f"G11 6a", UYG / yol, 'Text(AppLocale.t("equip.slot.label", slot))', '"Slot \\(')
     for yol in ("Components/LFAGame/LFAItemEquipSection.swift", "Components/LFAGame/CryptoMarketEquipSection.swift",
