@@ -18,6 +18,7 @@ NOBET = KOK / "tools/numbers/x348_perde_itme_guard.py"
 ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 LOBI = "CryptoHighway/View/Main/Clash/ClashLobbyView.swift"
 MAGAZA = "CryptoHighway/View/Main/Purchase/PurchaseScreen.swift"
+LIDER = "CryptoHighway/View/Main/LeaderBoard/LeaderBoard.swift"
 YENI = "CryptoHighway/SK/Kabuk/X348Mutant.swift"
 
 KAPI = "            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { itmeYutuldu(); return }\n"
@@ -151,23 +152,31 @@ MUTANTLAR = [
      "    private func itmeYutuldu() {\n        _ = bekleyenSes\n", "S"),
     # ── D2 · denetim tur 12 madde 1: Mağaza üstteyken sekme yerinde ──
     ("M48 Mağaza üstteyken aynı rota yine yutulur (fde5818c hâli)", ROUTER,
-     "        if case .purchase = activePath.last {\n            magazaIstekSirasi += 1\n"
-     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n            return\n        }\n",
-     "", "M"),
+     "        if case .purchase = activePath.last { yerindeIste(.purchase(tab: tab)); return }\n", "", "M"),
     ("M49 Mağaza üstteyken yine ikinci kopya itilir (taban hâli: istek yazılır, dönülmez)", ROUTER,
-     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n            return\n",
-     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n", "M"),
+     "{ yerindeIste(.purchase(tab: tab)); return }", "{ yerindeIste(.purchase(tab: tab)) }", "M"),
     ("M50 istek sırasız (tüketilmeyen eski istek yenisini yutar)", ROUTER,
-     "struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab; let sira: Int }",
-     "struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab }", "M"),
-    ("M51 Mağaza isteği tüketmez", MAGAZA, "            router.magazaSekmeIstegi = nil\n", "", "M"),
-    ("M52 görünmeyen kopya da yanıtlar", MAGAZA, "            guard let istek, ekranda else { return }\n",
-     "            guard let istek else { return }\n", "M"),
-    ("M53 aynı sekmede de titreşir", MAGAZA, "            guard selectedTab != istek.sekme else { return }\n", "", "M"),
+     "struct YerindeIstek: Equatable { let ekran: Screen; let sira: Int }", "struct YerindeIstek: Equatable { let ekran: Screen }", "M"),
+    ("M51 Mağaza isteği tüketmez", MAGAZA, "            router.yerindeIstek = nil\n", "", "M"),
+    ("M52 görünmeyen kopya da yanıtlar", MAGAZA, "            guard let istek, ekranda, case let .purchase(sekme) = istek.ekran else { return }\n",
+     "            guard let istek, case let .purchase(sekme) = istek.ekran else { return }\n", "M"),
+    ("M53 aynı sekmede de titreşir", MAGAZA, "            guard selectedTab != sekme else { return }\n", "", "M"),
     ("M55 yerinde istek şeridin hissini atlar (titreşimsiz)", MAGAZA, "        hapticFeedback()\n        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n",
      "        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n", "M"),
     ("M56 SK Item Terminal üstteyken ses düşmez", ROUTER, "            if activePath.last == .newTerminal { itmeYutuldu() }   // zaten üstte: itme yok, ses düşer\n", "", "S"),
     ("M54 ekranda hiç düşmez", MAGAZA, "            ekranda = false\n", "", "M"),
+    # ── orkestra D2 devamı: Liderlik Tablosu yerinde · görünmeyen yığın ──
+    ("M57 Liderlik üstteyken aynı rota yine yutulur (ba461545 hâli)", ROUTER,
+     "        if activePath.last == .leaderBoard(context: context) { yerindeIste(.leaderBoard(context: context)); return }\n", "", "M"),
+    ("M58 Liderlik isteği başka bağlamın tahtasını da sıfırlar", LIDER,
+     "                guard let istek, ekranda, istek.ekran == .leaderBoard(context: context) else { return }\n",
+     "                guard let istek, ekranda else { return }\n", "M"),
+    ("M59 Liderlik isteği tüketmez", LIDER, "                router.yerindeIstek = nil\n", "", "M"),
+    ("M60 başa dönüş dönemi bırakır", LIDER, "            period = .daily\n", "", "M"),
+    ("M61 başa dönüş filtreyi uygulamaz (liste eski tahtada kalır)", LIDER,
+     "            cryptoIconVisibility = false\n        }\n        applyFilters()\n", "            cryptoIconVisibility = false\n        }\n", "M"),
+    ("M62 giriş modülü ilkModul'den okunmaz (iki kaynak)", LIDER, "            module = Self.ilkModul(context)\n", "            module = .lfa\n", "M"),
+    ("M63 Liderlik ekranda hiç düşmez", LIDER, "                ekranda = false\n", "", "M"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]
 

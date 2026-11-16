@@ -32,11 +32,18 @@ final class MainFlowRouter: ObservableObject {
     @Published var activeTab: BottomTab = .main
     @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
-    /// X348 · D2 — Mağaza üstteyken gelen Mağaza rotasının sekmesi; görünen `PurchaseScreen` yerinde seçer, sıfırlar.
-    /// Her istek kendi sırasını taşır: tüketilmeden kalan eski istek aynı sekmenin yeni isteğini yutamaz.
-    struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab; let sira: Int }
-    @Published var magazaSekmeIstegi: MagazaSekmeIstegi? = nil
-    private var magazaIstekSirasi = 0
+    /// X348 · D2 — YERİNDE İSTEK (`terminalDeeplink` kalıbının genel hâli): iç durumu rota değerinden tohumlanan bir
+    /// ekran üstteyken aynı rota gelince ikinci kopya itilmez; ekran isteği görür, YERİNDE istenen hâle döner
+    /// (Mağaza › istenen sekme · Liderlik Tablosu › girişteki dönem + modül), sıfırlar. Yalnız görünen kopya yanıtlar.
+    /// Her istek kendi sırasını taşır: tüketilmeden kalan eski istek aynı rotanın yeni isteğini yutamaz.
+    struct YerindeIstek: Equatable { let ekran: Screen; let sira: Int }
+    @Published var yerindeIstek: YerindeIstek? = nil
+    private var yerindeIstekSirasi = 0
+
+    private func yerindeIste(_ ekran: Screen) {
+        yerindeIstekSirasi += 1
+        yerindeIstek = YerindeIstek(ekran: ekran, sira: yerindeIstekSirasi)
+    }
     /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
     /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
     /// yüklüyse hemen (değilse yüklenince) o pair'i seçer ve temizler.
@@ -710,6 +717,10 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func pushLeaderBoard(context: PageContext) {
+        // X348 · D2 — aynı bağlamın tahtası üstteyse ikinci kopya itilmez; tahta YERİNDE girişteki dönem + modüle döner
+        // (`yerindeIstek`). Kapı aynı rotayı yutuyordu: dönem / modül değişmişken başlığın çevrimiçi sayacı · yan menü ›
+        // Liderlik hiçbir şey yapmıyordu (taban: yeni kopya, girişteki hâlinde). Başka bağlam = başka ekran: itilir.
+        if activePath.last == .leaderBoard(context: context) { yerindeIste(.leaderBoard(context: context)); return }
         triggerNavLoading()
         activePath.append(.leaderBoard(context: context))
     }
@@ -993,14 +1004,10 @@ final class MainFlowRouter: ObservableObject {
 
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         // X348 · D2 (denetim tur 12 madde 1) — Mağaza zaten üstteyse ikinci kopya itilmez; istenen sekme YERİNDE
-        // seçilir (`magazaSekmeIstegi`, `terminalDeeplink` kalıbı; Mağaza'nın kendi sekme geçişi + titreşimi).
+        // seçilir (`yerindeIstek`, `terminalDeeplink` kalıbı; Mağaza'nın kendi sekme geçişi + titreşimi).
         // Çift itme kapısı aynı rota değerini yutuyordu: Mağaza içinde sekme değişmişken yan menü › Store /
         // `/store` hiçbir şey yapmıyordu (taban: ikinci kopya, istenen sekmede).
-        if case .purchase = activePath.last {
-            magazaIstekSirasi += 1
-            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)
-            return
-        }
+        if case .purchase = activePath.last { yerindeIste(.purchase(tab: tab)); return }
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
     }

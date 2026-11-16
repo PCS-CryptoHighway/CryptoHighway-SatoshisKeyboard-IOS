@@ -573,11 +573,11 @@ struct PurchaseScreen: View {
         // ikinci kopya itmez (çift itme yasası); istenen sekme BURADA, yerinde seçilir — `terminalDeeplink`
         // kalıbı. Sekme şeridindeki dokunuşla aynı his ve hareket; sekme zaten o ise hiçbir şey olmaz (sessiz).
         // Yalnız görünen kopya yanıtlar (başka sekmenin canlı yığınındaki Mağaza değil).
-        .onChange(of: router.magazaSekmeIstegi) { _, istek in
-            guard let istek, ekranda else { return }
-            router.magazaSekmeIstegi = nil
-            guard selectedTab != istek.sekme else { return }
-            sekmeyiSec(istek.sekme)
+        .onChange(of: router.yerindeIstek) { _, istek in
+            guard let istek, ekranda, case let .purchase(sekme) = istek.ekran else { return }
+            router.yerindeIstek = nil
+            guard selectedTab != sekme else { return }
+            sekmeyiSec(sekme)
         }
         .onAppear {
             ekranda = true

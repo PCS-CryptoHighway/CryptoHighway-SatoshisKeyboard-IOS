@@ -19,6 +19,8 @@ struct LeaderBoard: View {
     // "Hall of Fame" girişte bir kez yaşar — trophy glow + başlık draw-in
     // (WR sezon-crest lobisi damarı; sosyal-kanıt yüzeyi). repeatForever YOK.
     @State private var hallIn = false
+    /// X348 · D2 — bu kopya ekranda mı (yerinde «başa dön» isteğine yalnız görünen kopya yanıtlar).
+    @State private var ekranda = false
 
     /// Filtre değişti ⇒ EKRANIN TAMAMI yeni tahtaya taşınır.
     ///
@@ -61,15 +63,35 @@ struct LeaderBoard: View {
             // .cryptoMarket context: Pro tab post-launch.
             // default: LFA-only launch'ta tek active leaderboard `.lfa` (plan §16);
             // trading-pair `.market` post-launch açılınca buraya geri döner.
-            switch context {
-            case .lfa:           module = .lfa
-            case .cryptoMarket:  module = .market
-            default:             module = .lfa
-            }
+            module = Self.ilkModul(context)
 
             didBootstrap = true
             applyFilters()
         }
+    }
+
+    /// Girişteki modül — `setupInitialState` ve yerinde «başa dön» aynı kaynaktan okur.
+    private static func ilkModul(_ context: PageContext) -> LBModule {
+        switch context {
+        case .lfa:           return .lfa
+        case .cryptoMarket:  return .market
+        default:             return .lfa
+        }
+    }
+
+    /// X348 · D2 — aynı bağlamın tahtası üstteyken aynı rota: tahta YERİNDE girişteki hâline döner (taban bunu yeni
+    /// bir kopyayla yapıyordu; çift itme kapısından sonra hiçbir şey olmuyordu). Zaten girişteki hâldeyse sessiz.
+    private func basaDon() {
+        let modul = Self.ilkModul(context)
+        guard period != .daily || module != modul || !silkroadIconVisibility || cryptoIconVisibility else { return }
+        hapticFeedback()
+        withAnimation(RDLMotion.honest(RDLMotion.state)) {
+            period = .daily
+            module = modul
+            silkroadIconVisibility = true
+            cryptoIconVisibility = false
+        }
+        applyFilters()
     }
 
     var body: some View {
@@ -218,7 +240,13 @@ struct LeaderBoard: View {
                 }
             }
             .ignoresSafeArea(edges: .bottom)
+            .onChange(of: router.yerindeIstek) { _, istek in
+                guard let istek, ekranda, istek.ekran == .leaderBoard(context: context) else { return }
+                router.yerindeIstek = nil
+                basaDon()
+            }
             .onAppear {
+                ekranda = true
                 setupInitialState()
                 // Tek-atış giriş — trophy glow + başlık tracking draw-in.
                 withAnimation(RDLMotion.honest(.easeOut(duration: 0.55).delay(0.05))) { hallIn = true }
@@ -247,7 +275,10 @@ struct LeaderBoard: View {
             // ⚠ TIMER EKRAN KAPANINCA SÖKÜLÜR. Arka planda dönen bir tazeleme,
             // bu deponun kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır
             // ([[feedback_animation_lifecycle]]).
-            .onDisappear { leaderBoardVM.stopLiveRefresh() }
+            .onDisappear {
+                ekranda = false
+                leaderBoardVM.stopLiveRefresh()
+            }
             .listenToLiveEquity(using: userVM)
             .pageTitle(AppLocale.t("page.leaderboard"))
     }
