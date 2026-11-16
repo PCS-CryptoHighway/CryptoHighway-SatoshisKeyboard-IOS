@@ -16,6 +16,10 @@ BAĞLANIYOR der. Kural (X302 emsali, plan § 0.3): ilk cevaba dek BAĞLANIYOR; P
   R  ROL — `.init(trainHatasi: error)` ile kök hâli yazan HER Train dosyası (beş kök: Train kökü · LESSONS ·
      oynatıcı · PATHS/MASTERCLASS + PROGRESS (`SKTrainVeri`) · iskelet yoklaması) sınırı kurar, OFFLINE'ı yalnız hâl
      `.soruluyor` iken yazar ve sınırı yalnız hâl `.soruluyor`dan çıkınca iptal eder (iptal edilen görevde SÜRER).
+  D  X296 «DEVAM» → liste o derse kayar (TF 2017 öncesi; `X280-kare/once/tr-x283-once-liste-TF2017-04`: «DEVAM»ın dersi
+     4. sırada ekran dışında). Kökün BUGÜNÜN DERSİ tuşu `SKDersListesi.devamDersi = d.id` yazıp LESSONS çipini açar;
+     liste yalnız HEPSİ cevabında okur, siler, ders listedeyse `scrollTo(…, anchor: .top)`; kart `.id(kart.id)`; sıra
+     sunucunun (`ForEach(dersler)`, yeniden dizme yok); yeni söz / kart yok.
   O  ÖNKOŞUL — Patikalar'ın tek kaynağı `GET /sk/train/yollar` (`SKTrainServisi.ortak.yollar()`), `/sk/path` değil.
   V1 VAKUM — kaynaklar okunur, swiftc koşar; okunamayan / derlenmeyen = 🔴/ÖLÇÜLEMEDİ.
 
@@ -113,7 +117,7 @@ def sinir_vakalari(isk: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"Y": [], "R": [], "O": [], "V1": []}
+    yasa: dict[str, list[str]] = {"Y": [], "R": [], "D": [], "O": [], "V1": []}
     metin = {ad: oku(TRAIN / ad, yasa) for ad in KOKLER}
     vaka = sinir_vakalari(metin["SKTrainIskelet.swift"], yasa) if metin["SKTrainIskelet.swift"] else 0
 
@@ -146,6 +150,25 @@ def main() -> int:
         if i_kur >= 0 and i_iptal >= 0 and not defer_bicimi and i_cik >= 0 and i_iptal < i_cik:
             yasa["R"].append(f"{ad}: sınır iptal denetiminden ÖNCE iptal ediliyor (iptal edilen görevde sınır sürmeli)")
 
+    # D · X296 «DEVAM» → liste o derse kayar
+    kok, lis = metin["SKTrainKoku.swift"], metin["SKDersListesi.swift"]
+    if kok and "                    SKDersListesi.devamDersi = d.id\n                    cipeGit(.trainDersler)\n" not in kok:
+        yasa["D"].append("kökün «DEVAM»ı dersin kimliğini yazmadan LESSONS'ı açıyor")
+    if kok and kok.count("SKDersListesi.devamDersi = ") != 1:
+        yasa["D"].append("`SKDersListesi.devamDersi` kökte tek yerden yazılmıyor")
+    if lis:
+        if "    @MainActor static var devamDersi: String?\n" not in lis:
+            yasa["D"].append("`SKDersListesi.devamDersi` (tek atış kimlik) yok")
+        if ("            if secili == nil, let hedef = Self.devamDersi {\n                Self.devamDersi = nil\n"
+                "                if d.contains(where: { $0.id == hedef }) { kaydirHedefi = hedef }\n            }\n") not in lis:
+            yasa["D"].append("liste «DEVAM»ın dersini yalnız HEPSİ cevabında, bir kez ve listedeyse okumuyor")
+        if ".onChange(of: kaydirHedefi) { _, hedef in" not in lis or "kaydirici.scrollTo(hedef, anchor: .top)" not in lis:
+            yasa["D"].append("liste hedef derse kaymıyor (`scrollTo(hedef, anchor: .top)`)")
+        if "SKDersKarti(kart: kart) { router.pushSkTrainDers(id: kart.id) }\n                                .id(kart.id)" not in lis:
+            yasa["D"].append("ders kartı kimliği (`.id(kart.id)`) yok — kayma hedefi bulunmaz")
+        if "ForEach(dersler) { kart in" not in lis or re.search(r"dersler\.sort|ForEach\(dersler\.", lis):
+            yasa["D"].append("liste sırası sunucunun değil (istemci yeniden diziyor)")
+
     # O · Patikalar'ın kaynağı
     y = metin["SKYollar.swift"]
     if y and "SKTrainVeri(getir: { try await SKTrainServisi.ortak.yollar() }" not in y:
@@ -161,7 +184,8 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x321_train_basarim: Y bağlanma sınırı swiftc {vaka} vaka (cevap yok → OFFLINE · cevap/hâl kalır · erken düşmez) · "
-          f"R {len(KOKLER)} Train kökü sınırlı, iptalde sürer (rol taraması {len(yazanlar)} dosya) · O Patikalar = /sk/train/yollar")
+          f"R {len(KOKLER)} Train kökü sınırlı, iptalde sürer (rol taraması {len(yazanlar)} dosya) · "
+          f"D «DEVAM» → liste o derse kayar (tek atış, sıra sunucunun) · O Patikalar = /sk/train/yollar")
     return 0
 
 

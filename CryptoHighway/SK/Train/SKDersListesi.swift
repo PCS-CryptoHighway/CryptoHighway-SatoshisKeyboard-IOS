@@ -35,6 +35,14 @@ struct SKDersListesi: View {
     @State private var yol: String?
     /// HEPSİ çipinin sayısı — süzgeçsiz son cevabın uzunluğu (sayım, hesap değil).
     @State private var tumSayisi: Int?
+    /// X296: «DEVAM»dan gelinen dersin kartı — liste ilk cevapta ona kayar (tek atış).
+    @State private var kaydirHedefi: String?
+
+    /// X296 (TF 2017 öncesi): Train kökündeki BUGÜNÜN DERSİ kartının «DEVAM»ı LESSONS çipini açar; o ders listede
+    /// 4. sırada ekran dışında kalabiliyordu (`X280-kare/once/tr-x283-once-liste-TF2017-04`). Kök tuşa basınca dersin
+    /// kimliğini buraya yazar; liste ilk HEPSİ cevabında okur, siler ve ders listedeyse o karta kayar. Yeni söz, yeni
+    /// kart yok; sıra sunucunun (istemci listeyi yeniden dizmez); `SKDersKarti` içeriğine dokunulmaz.
+    @MainActor static var devamDersi: String?
 
     var body: some View {
         if kabukIcinde {
@@ -45,19 +53,27 @@ struct SKDersListesi: View {
     }
 
     private var kaydirma: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                baslikKarti
-                if durum == .acik {
-                    ForEach(dersler) { kart in
-                        SKDersKarti(kart: kart) { router.pushSkTrainDers(id: kart.id) }
+        ScrollViewReader { kaydirici in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    baslikKarti
+                    if durum == .acik {
+                        ForEach(dersler) { kart in
+                            SKDersKarti(kart: kart) { router.pushSkTrainDers(id: kart.id) }
+                                .id(kart.id)
+                        }
                     }
+                    // Tek satır durum rolü — kökle (`SKTrainKoku`) aynı rol, aynı görünüm (TI-K rol süpürmesi).
+                    SKYuzeyDurumu(metin: "Education · VIRTUAL $ · not investment advice", dilAnahtari: "sk.train.kok.apple")
                 }
-                // Tek satır durum rolü — kökle (`SKTrainKoku`) aynı rol, aynı görünüm (TI-K rol süpürmesi).
-                SKYuzeyDurumu(metin: "Education · VIRTUAL $ · not investment advice", dilAnahtari: "sk.train.kok.apple")
+                .padding(normalize(12))
+                .padding(.bottom, AltSeritAcikligi.pay)
             }
-            .padding(normalize(12))
-            .padding(.bottom, AltSeritAcikligi.pay)
+            // X296: «DEVAM»dan gelinen ders görünür olur (`SKYollar` ustalık çıpası emsali).
+            .onChange(of: kaydirHedefi) { _, hedef in
+                guard let hedef else { return }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { kaydirici.scrollTo(hedef, anchor: .top) }
+            }
         }
         .skM3KokZemini()
         .task(id: yol) { await yukle() }
@@ -131,6 +147,11 @@ struct SKDersListesi: View {
             dersler = d
             if secili == nil { tumSayisi = d.count }
             durum = d.isEmpty ? .bos : .acik
+            // X296: «DEVAM»ın dersi — yalnız HEPSİ listesinde, bir kez; ders listede yoksa kayma yok.
+            if secili == nil, let hedef = Self.devamDersi {
+                Self.devamDersi = nil
+                if d.contains(where: { $0.id == hedef }) { kaydirHedefi = hedef }
+            }
             #if DEBUG
             // X283 + Onay 285 (b): `-sk_ders_olcum` sığma ölçümü (gerçek kartlar, yalnız HEPSİ listesinde, bir kez).
             if secili == nil { SKDersKartiOlcumu.olcBirKez(d) }

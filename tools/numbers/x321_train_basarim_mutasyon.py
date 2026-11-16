@@ -39,6 +39,13 @@ MUTANTLAR = [
      "        let s = await sonuc()\n        if durum != .soruluyor { sinir.cancel() }\n        // X133", "R"),
     ("O1 Patikalar başka uçtan", YOL, "SKTrainVeri(getir: { try await SKTrainServisi.ortak.yollar() }",
      "SKTrainVeri(getir: { try await SKTrainServisi.ortak.ilerlemeYollari() }", "O"),
+    ("D1 DEVAM dersi yazmaz (eski hâl)", KOKU, "                    SKDersListesi.devamDersi = d.id\n", "", "D"),
+    ("D2 liste kimliği hiç silmez", LIS, "                Self.devamDersi = nil\n", "", "D"),
+    ("D3 listede olmayan derse kayar", LIS, "if d.contains(where: { $0.id == hedef }) { kaydirHedefi = hedef }", "kaydirHedefi = hedef", "D"),
+    ("D4 süzgeçli listede de okur", LIS, "if secili == nil, let hedef = Self.devamDersi {", "if let hedef = Self.devamDersi {", "D"),
+    ("D5 kayma yok", LIS, "kaydirici.scrollTo(hedef, anchor: .top)", "_ = kaydirici", "D"),
+    ("D6 kart kimliksiz", LIS, "\n                                .id(kart.id)", "", "D"),
+    ("D7 istemci listeyi dizer", LIS, "ForEach(dersler) { kart in", "ForEach(dersler.sorted { $0.id < $1.id }) { kart in", "D"),
     ("KONTROL yorum satırı", YOL, "        let s = await sonuc()\n        // X133",
      "        let s = await sonuc()\n        // kontrol\n        // X133", None),
 ]

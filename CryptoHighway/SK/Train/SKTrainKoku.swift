@@ -182,6 +182,8 @@ struct SKTrainKoku: View {
                 SKAksiyonTusu(etiket: d.kalip.oynanirMi ? d.oyuncuDurumu.girisTusu : SKTrainDurumSozu.guncelle,
                               renk: .rdlAmber, bicim: .birincil,
                               boy: .esnek(asgariYukseklik: normalizeHeight(44)), acik: d.kalip.oynanirMi) {
+                    // X296: liste bu derse kayar (`SKDersListesi.devamDersi`, tek atış).
+                    SKDersListesi.devamDersi = d.id
                     cipeGit(.trainDersler)
                 }
             }
