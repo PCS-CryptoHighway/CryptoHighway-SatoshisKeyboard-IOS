@@ -56,12 +56,23 @@ final class X321Olcum: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", r ? "Reinforce —" : "Attack —")).firstMatch
     }
 
-    /// Sayfanın gönderim tuşu (etiket.long / etiket.short), örtülmemiş olanı.
+    /// Öğe ekranda mı — `isHittable` geçişteki öğede test hatası fırlatır; çerçeveden okunur.
+    private func gorunur(_ app: XCUIApplication, _ e: XCUIElement) -> Bool {
+        guard e.exists else { return false }
+        let f = e.frame, h = app.windows.firstMatch.frame.height
+        return !f.isEmpty && f.minY >= 0 && f.maxY <= h
+    }
+
+    /// Sayfanın gönderim tuşu (etiket.long / etiket.short). Sayfa tuş takımıyla tanınır (MAX); ikisi birden görünürse ölçülemedi.
     private func sayfaYonu(_ app: XCUIApplication) -> String {
-        for _ in 0..<16 {
-            for ad in ["LONG", "SHORT"] {
-                let q = app.buttons.matching(NSPredicate(format: "label == %@", ad)).allElementsBoundByIndex
-                if q.contains(where: { $0.exists && $0.isHittable }) { return ad }
+        let max = app.buttons.matching(NSPredicate(format: "label == %@", "MAX")).firstMatch
+        for _ in 0..<20 {
+            if gorunur(app, max) {
+                let bulunan = ["LONG", "SHORT"].filter { ad in
+                    app.buttons.matching(NSPredicate(format: "label == %@", ad)).allElementsBoundByIndex.contains { gorunur(app, $0) }
+                }
+                if bulunan.count == 1 { return bulunan[0] }
+                if bulunan.count == 2 { return "ölçülemedi (ikisi)" }
             }
             usleep(250_000)
         }
@@ -79,16 +90,16 @@ final class X321Olcum: XCTestCase {
     private func bas(_ app: XCUIApplication, _ r: Bool, _ n: Int, _ sira: String) -> String {
         let t = tus(app, r)
         var k = 0
-        while !(t.exists && t.isHittable && t.isEnabled) && k < 12 {
+        while !(gorunur(app, t) && t.isEnabled) && k < 12 {
             if t.exists && t.frame.minY > app.windows.firstMatch.frame.height * 0.8 { kaydir(app, yukari: true, adim: 0.15) }
             sleep(1); k += 1
         }
-        guard t.exists && t.isHittable else { iz("Y7 \(n) \(sira) \(r ? "REINFORCE" : "ATTACK") → ölçülemedi (tuş yok)"); return "ölçülemedi" }
+        guard gorunur(app, t) else { iz("Y7 \(n) \(sira) \(r ? "REINFORCE" : "ATTACK") → ölçülemedi (tuş yok)"); return "ölçülemedi" }
         t.tap()
         let y = sayfaYonu(app)
         let beklenen = r ? "LONG" : "SHORT"
-        iz("Y7 \(n) \(sira) \(r ? "REINFORCE" : "ATTACK") → \(y) \(y == beklenen ? "DOĞRU" : (y == "ölçülemedi" ? "" : "YANLIŞ"))")
-        if n == 1 { kaydet("y7-\(n)-\(sira)-\(r ? "reinforce" : "attack")") }
+        iz("Y7 \(n) \(sira) \(r ? "REINFORCE" : "ATTACK") → \(y) \(y == beklenen ? "DOĞRU" : (y.hasPrefix("ölçülemedi") ? "" : "YANLIŞ"))")
+        if n == 1 || (y != beklenen && !y.hasPrefix("ölçülemedi")) { kaydet("y7-\(n)-\(sira)-\(r ? "reinforce" : "attack")") }
         sayfaKapat(app)
         return y
     }
@@ -103,7 +114,7 @@ final class X321Olcum: XCTestCase {
             let rIlk = ilk == "r" || (ilk == "s" && n % 2 == 1)
             for (sira, r) in [("ilk", rIlk), ("ikinci", !rIlk)] {
                 let y = bas(app, r, n, sira)
-                if y == "ölçülemedi" { olcul += 1 } else if y == (r ? "LONG" : "SHORT") { dogru += 1 } else { yanlis += 1 }
+                if y.hasPrefix("ölçülemedi") { olcul += 1 } else if y == (r ? "LONG" : "SHORT") { dogru += 1 } else { yanlis += 1 }
             }
             app.terminate()
         }

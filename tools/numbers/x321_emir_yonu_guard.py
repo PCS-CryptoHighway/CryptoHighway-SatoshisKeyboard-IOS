@@ -88,8 +88,11 @@ def main() -> int:
             for x in v:
                 print(f"   {k}  {x}")
         return 1
-    print("✅ x321_emir_yonu: S emir sayfası yönü gövde turunda yakalar (`[yon = tradeIsShort]`, `isShort: yon`, `.id(yon)`) · "
-          "aynı rolde başka sunum yok · O REINFORCE=false / ATTACK=true sunumdan önce, sayfa ilk değerden · 2 dosya okundu")
+    sunum = len(re.findall(r"\.(?:sheet|fullScreenCover)\(", c))
+    okunan = sum(1 for x in (c, s) if x)
+    print(f"✅ x321_emir_yonu: S emir sayfası yönü gövde turunda yakalar (`[yon = tradeIsShort]`, `isShort: yon`, `.id(yon)`) · "
+          f"{sunum} sunumdan başkası `tradeIsShort` okumuyor · O REINFORCE=false / ATTACK=true sunumdan önce, sayfa ilk "
+          f"değerden · {okunan} dosya okundu")
     return 0
 
 

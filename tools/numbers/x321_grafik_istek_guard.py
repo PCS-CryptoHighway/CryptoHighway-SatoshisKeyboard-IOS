@@ -87,8 +87,10 @@ def main() -> int:
             for s in x:
                 print(f"   {k}  {s}")
         return 1
-    print("✅ x321_grafik_istek: S istek kimliği (sayaç → istekten önce yakalanır → bitiş ve mum yazımı kimliğe bakar, tek "
-          "istek) · O Pro çipi + Piyasa `.task(id:)` yeniden çeker, sembol koruması durur · 3 dosya okundu")
+    okunan = sum(1 for x in (v, c, b) if x)
+    kimlik = v.count("grafikIstekNo == istekNo")
+    print(f"✅ x321_grafik_istek: S istek kimliği (sayaç → istekten önce yakalanır → {kimlik} kimlik kapısı: bitiş + mum "
+          f"yazımı, tek istek) · O Pro çipi + Piyasa `.task(id:)` yeniden çeker, sembol koruması durur · {okunan} dosya okundu")
     return 0
 
 

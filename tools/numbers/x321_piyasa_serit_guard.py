@@ -95,8 +95,10 @@ def main() -> int:
             for s in v:
                 print(f"   {k}  {s}")
         return 1
-    print("✅ x321_piyasa_serit: S1 Piyasa grafiği pencereye sığar (şerit payı düşülür, klavyede donar, içerik koordinatı) · "
-          "S2 bölüm boyu tek kaynak, 4/4 hâl · O şerit zeminli + ProView tasarım boyu · 3 dosya okundu")
+    okunan = sum(1 for x in (m, b, p) if x)
+    print(f"✅ x321_piyasa_serit: S1 Piyasa grafiği pencereye sığar (şerit payı düşülür, klavyede donar, içerik koordinatı) · "
+          f"S2 bölüm boyu tek kaynak, {b.count('.frame(height: boy)')}/4 hâl · O şerit zeminli + ProView tasarım boyu · "
+          f"{okunan} dosya okundu")
     return 0
 
 
