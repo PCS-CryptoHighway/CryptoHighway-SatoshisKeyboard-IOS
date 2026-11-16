@@ -376,7 +376,7 @@ struct SKP05KilitliTus: View {
     private func sayacli(_ ms: Double?, anahtar: String) -> some View {
         if let ms {
             let bitis = Date(timeIntervalSince1970: ms / 1000)
-            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                 let renk = SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date))
                 kilit(AppLocale.t(anahtar, SKM3Bicim.kalan(bitis, simdi: an.date)), renk: renk)
                     .monospacedDigit()   // X347b: tuş etiketindeki sayaç rakamı sabit genişlik

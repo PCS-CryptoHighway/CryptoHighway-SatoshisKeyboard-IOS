@@ -1145,7 +1145,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                         .rdlYazi(.etiket)
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
-                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                             .rdlYazi(.buyukDeger)
                             .monospacedDigit()
@@ -1198,7 +1198,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
             SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"))
             Spacer(minLength: 0)
             if let siradaki = SKM3Istemci.an(baglam.sefer.siradakiTur) {
-                TimelineView(CountdownSchedule(deadline: siradaki)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: siradaki)) { an in
                     Text(verbatim: SKM3Bicim.kalan(siradaki, simdi: an.date))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()
@@ -1227,7 +1227,7 @@ struct SKKalipTpSlTur: SKKalipGorunumu {
                 Spacer(minLength: 0)
                 // P05 pozisyon/bırak: süre sonu sunucunun `bitisMs`i (P01'de null → yok).
                 if let bitis = Self.an(SKTrainTpSlGorunurDurumu(t.gorunurDurum)?.bitisMs) {
-                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                             .rdlYazi(.satirMetni)
                             .monospacedDigit()

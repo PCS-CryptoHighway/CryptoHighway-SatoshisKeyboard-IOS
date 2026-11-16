@@ -68,7 +68,7 @@ struct SKTurMasasi: View {
                                 .skTekSatir()
                                 .foregroundStyle(Color.rdlSoluk)
                             // X347: sayaç kendi yaprağında — saniyede yalnız bu metin boyanır (masa ve sayfa kurulmaz).
-                            TimelineView(.countdown(deadline: kilit)) { an in
+                            SKSayacTakvimi(.countdown(deadline: kilit)) { an in
                                 Text(verbatim: SKM3Bicim.kalan(kilit, simdi: an.date))
                                     .rdlYazi(.kartBasligi)
                                     .monospacedDigit()
@@ -197,7 +197,7 @@ struct SKTurMasasi: View {
                       + (g.multiple.map { " " + SKM3Bicim.kat($0, dil: AppLocale.paraDili) } ?? ""), .rdlMetin, .trailing)
             }
             HStack(spacing: normalizeWidth(6)) {
-                TimelineView(.countdown(deadline: SKM3Istemci.an(g.closeAt))) { an in
+                SKSayacTakvimi(.countdown(deadline: SKM3Istemci.an(g.closeAt))) { an in
                     Text(verbatim: String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"),
                                           SKM3Bicim.kalan(SKM3Istemci.an(g.closeAt), simdi: an.date)))
                         .rdlYazi(.satirMetni)

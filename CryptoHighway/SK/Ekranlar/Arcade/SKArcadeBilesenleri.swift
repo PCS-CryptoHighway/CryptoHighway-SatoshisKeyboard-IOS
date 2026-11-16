@@ -18,7 +18,7 @@
 //
 //  ═══ KARE KADANSI ═════════════════════════════════════════════════════════
 //  Geri sayım YAPRAKTA (X347): havuz kartının «locks …» metni kendi
-//  `TimelineView(.countdown(deadline:))` takviminde; kart gövdesi saniyede bir
+//  `SKSayacTakvimi(.countdown(deadline:))` takviminde; kart gövdesi saniyede bir
 //  kurulmaz (eskiden `simdi` ekranın tek takviminden gelir, bütün ızgara her tikte kurulurdu).
 //  Jackpot töreni `TorenVurusu` — tek atış, `repeatForever` yok.
 //
@@ -205,7 +205,7 @@ struct SKHavuzKarti: View {
                             .skTekSatir()
                             .foregroundStyle(Color.rdlMetin)
                         Spacer(minLength: 0)
-                        TimelineView(.countdown(deadline: kilit)) { an in
+                        SKSayacTakvimi(.countdown(deadline: kilit)) { an in
                             Text(verbatim: String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"),
                                                   SKM3Bicim.kalan(kilit, simdi: an.date)))
                                 .rdlYazi(.satirMetni)

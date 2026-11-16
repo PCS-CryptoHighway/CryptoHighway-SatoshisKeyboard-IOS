@@ -35,7 +35,7 @@ struct SKEventKarti: View {
                     Spacer(minLength: 0)
                     if piyasa.acik {
                         // X347: sayaç kendi yaprağında — saniyede yalnız bu metin boyanır (kart ve sayfa kurulmaz).
-                        TimelineView(.countdown(deadline: kilit)) { an in
+                        SKSayacTakvimi(.countdown(deadline: kilit)) { an in
                             Text(verbatim: String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"),
                                                   SKM3Bicim.kalan(kilit, simdi: an.date)))
                                 .rdlYazi(.satirMetni)

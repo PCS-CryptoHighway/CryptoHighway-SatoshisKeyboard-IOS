@@ -180,7 +180,7 @@ struct TimeWindowLabel: View {
         // gövde zaten yeniden koşar, takvim de tazelenir). Alt eşik korunur:
         // son 5 dakikada saniyelik, yani son saniyeler ATLAMAZ ve `onExpire`
         // en fazla 1 sn'de ateşlenir.
-        TimelineView(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) })) { ctx in
+        SKSayacTakvimi(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) })) { ctx in
             if let secs = remaining(ctx.date) {
                 if secs > 0 {
                     row(text: composed(TimeWindow.sayac(secs, yakin: format)))

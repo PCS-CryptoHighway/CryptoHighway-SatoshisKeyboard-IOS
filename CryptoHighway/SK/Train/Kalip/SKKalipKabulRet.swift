@@ -626,7 +626,7 @@ struct SKKalipKabulRet: SKKalipGorunumu {
     @ViewBuilder
     private func kalanSure(_ bitis: Date?) -> some View {
         if let bitis {
-            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                 Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(an.date))))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()

@@ -230,7 +230,7 @@ struct SKP14KosuYuzeyi: View {
                 sayacIcerigi(SKP14KosuSaf.sayac(siradakiAdimMs: g.siradakiAdimMs, planBitisMs: g.planBitisMs, turBitisMs: g.turBitisMs,
                                                 simdiMs: simdiMs), sembol: sembol, canliVar: canliVar, dil: dil)
             } else {
-                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(hedef) / 1_000))) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(hedef) / 1_000))) { an in
                     // P06 d1 D1: «şimdi» SUNUCU saatinde.
                     let simdi = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
                     sayacIcerigi(SKP14KosuSaf.sayac(siradakiAdimMs: g.siradakiAdimMs, planBitisMs: g.planBitisMs,
@@ -280,7 +280,7 @@ struct SKP14KosuYuzeyi: View {
         if let simdiMs {
             dolumSatirMetni(simdiMs: simdiMs, canliVar: canliVar, dil: dil)
         } else if let an = g.cevrimdisiSatirMs {
-            TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000))) { t in
+            SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000))) { t in
                 // P06 d1 D1: «şimdi» SUNUCU saatinde.
                 dolumSatirMetni(simdiMs: SKTrainZaman.simdi(t.date).timeIntervalSince1970 * 1_000, canliVar: canliVar, dil: dil)
             }

@@ -83,7 +83,7 @@ private struct SKLsaKurulKarti: View {
                         pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
                 }
                 // Kadans kalan süreden (`CountdownCadence`): uzakken dakikalık, sonda saniyelik.
-                TimelineView(.countdown(deadline: kesim)) { b in
+                SKSayacTakvimi(.countdown(deadline: kesim)) { b in
                     Text(SKLsaMetin.f("lsa.board.leader", kurul.rows.first.map { SKLsaMetin.tam($0.score, dil: AppLocale.paraDili) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()

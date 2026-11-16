@@ -89,9 +89,11 @@ enum CountdownCadence {
 
     /// Bir sonraki tike kalan süre — `interval` üstüne ÜÇ dürüstlük kuralı:
     ///
-    /// 1. `nil` (kalan BİLİNMİYOR: veri henüz gelmedi / ISO çözülemedi) →
-    ///    saniyelik. Bilinmeyeni "bol zaman var" saymak, veri düştüğü anda
-    ///    ekranı bir dakika SYNCING'te dondururdu; bilinmeyen ACELEDİR.
+    /// 1. `nil` → saniyelik adım; bunu yalnız bilerek saniyelik bitişsiz takvim
+    ///    (`CountdownSchedule(deadline: nil, saniyelik: true)`: geçen süre) okur.
+    ///    Bitişi BİLİNMEYEN geri sayım takvimi tek kare çizer (X347b; «—» için
+    ///    1 Hz yok) ve bilinmeyen → bilinen geçişinde `SKSayacTakvimi` kimlik
+    ///    değiştirip yeniden kurulur: veri gelince SYNCING'te donma yok.
     /// 2. Eşik ATLANMAZ: adım, bir sonraki eşiğe kalan süreden büyük olamaz.
     ///    Yoksa 3.660sn'de atılan 60sn'lik adım 3.600 eşiğini 60sn geç görür
     ///    ve "son saat" vurgusu geç yanar.
@@ -166,5 +168,26 @@ extension TimelineSchedule where Self == CountdownSchedule {
     /// `asOf` ölçümün alındığı an — bitişe çevirmek için.
     static func countdown(secondsLeft: TimeInterval?, asOf: Date = Date()) -> CountdownSchedule {
         CountdownSchedule(deadline: secondsLeft.map { asOf.addingTimeInterval($0) })
+    }
+}
+
+/// GERİ SAYIM YAPRAĞI — TEK KAPI (X347b · denetim tur 14). Bütün `CountdownSchedule` yaprakları bunu kurar
+/// (`TimelineView(CountdownSchedule…)` doğrudan yazılmaz). Bitişi bilinmeyen takvim tek kare çizip durur; SwiftUI aynı
+/// kimlikteki `TimelineView`in takvimini sonradan yeniden istemeyebilir (`by:` bir kez okunur — dosya başı; durmuş doğan
+/// takvim «yeniden akmadı» — `SKUyanisSatirlari.swift`). Kimlik bitişin BİLİNİP BİLİNMEMESİNE bağlı: bilinmeyen → bilinen
+/// (ve tersi) geçişinde takvim yeniden kurulur, sayaç donmaz. Bilinen bir bitişin değişmesi kimliği değiştirmez (yaprağın
+/// hâli korunur; kadans bir sonraki tikte yeni bitişten okunur).
+struct SKSayacTakvimi<Icerik: View>: View {
+    let takvim: CountdownSchedule
+    let icerik: (TimelineViewDefaultContext) -> Icerik
+
+    init(_ takvim: CountdownSchedule, @ViewBuilder content: @escaping (TimelineViewDefaultContext) -> Icerik) {
+        self.takvim = takvim
+        self.icerik = content
+    }
+
+    var body: some View {
+        TimelineView(takvim) { icerik($0) }
+            .id(takvim.deadline == nil)
     }
 }

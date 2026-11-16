@@ -393,7 +393,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                     .skTekSatir()
                 Spacer(minLength: normalizeWidth(8))
                 if let bitis {
-                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                         let simdi = SKTrainZaman.simdi(an.date)
                         let kalan = bitis.timeIntervalSince(simdi)
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
@@ -428,7 +428,7 @@ struct SKKalipAkis: SKKalipGorunumu {
     private func cagriGovdesi(_ k: SKTrainAkisEtkinKart, bitis: Date?) -> some View {
         govdeMetni(SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), renk: .rdlMetin)
         if let bitis {
-            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                 SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: bitis.timeIntervalSince(SKTrainZaman.simdi(an.date)), cagriSn: sayiSabiti("CALL_S")),
                               rol: .amber, boyut: .ince)
             }

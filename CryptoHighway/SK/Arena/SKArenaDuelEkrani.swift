@@ -159,7 +159,7 @@ private struct SKArenaKuyrukKarti: View {
                     // X347: «waited» GEÇEN süredir ve saniye basar; kartın geri sayım takviminde (kuyruk 10 dk:
                     // ilk 5 dakikada 10 sn'lik tik) onar onar atlıyordu. Kendi saniyelik yaprağında (bitişsiz
                     // takvim = geçen süre sayaçlarının kuralı); kartın geri kalanı takvimsiz (X347b).
-                    TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                         sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(vm.beklenen(an.date))))
                     }
                     sutun(SKArenaMetin.t("arena.queue.window"),
@@ -167,7 +167,7 @@ private struct SKArenaKuyrukKarti: View {
                     sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
                 }
                 if let son = SKM3Istemci.an(q?.expiresAt) {
-                    TimelineView(.countdown(deadline: son)) { ctx in
+                    SKSayacTakvimi(.countdown(deadline: son)) { ctx in
                         Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayim(son.timeIntervalSince(ctx.date))))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                             .accessibilityLabel(String(format: SKArenaMetin.t("arena.queue.expires"), SKM3Bicim.geriSayimSesli(son.timeIntervalSince(ctx.date))))

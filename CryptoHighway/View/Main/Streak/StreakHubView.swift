@@ -710,7 +710,7 @@ struct StreakHubView: View {
     /// KIRPILDIĞI için (CountdownCadence.step) "son saat" amber vurgusu geç
     /// değil TAM zamanında yanar; son 5 dakikada tik yine saniyeliktir.
     private var dayBoundaryLine: some View {
-        TimelineView(.countdown(deadline: DayClock.nextResetUTC())) { context in
+        SKSayacTakvimi(.countdown(deadline: DayClock.nextResetUTC())) { context in
             let final = DayClock.isFinalHour(from: context.date)
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "clock")

@@ -219,7 +219,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
-                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                     Text(verbatim: SKM3Bicim.kalan(bitis, simdi: an.date))
                         .rdlYazi(.buyukDeger)
                         .monospacedDigit()
@@ -279,7 +279,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
                 // Süre sonu sunucunun `giris.bitisMs`i; istemci saat toplamaz.
                 if let ms = g?.giris?.bitisMs {
                     let bitis = Date(timeIntervalSince1970: ms / 1000)
-                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                         // Geri sayım bir DEĞERDİR → Train'in tek eşiği (`SKTrainRolSunum`, ≤ 60 sn amber, üstü metin).
                         Text(AppLocale.t("sk.train.p04.kalanSure", SKM3Bicim.kalan(bitis, simdi: an.date)))
                             .rdlYazi(.satirMetni)
@@ -349,7 +349,7 @@ struct SKKalipSinyal: SKKalipGorunumu {
             SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"))
             Spacer(minLength: 0)
             if let siradaki = SKM3Istemci.an(baglam.sefer.siradakiTur) {
-                TimelineView(CountdownSchedule(deadline: siradaki)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: siradaki)) { an in
                     Text(verbatim: SKM3Bicim.kalan(siradaki, simdi: an.date))
                         .rdlYazi(.satirMetni)
                         .monospacedDigit()

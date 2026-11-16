@@ -189,7 +189,7 @@ struct SKSinyalSeridi: View {
         VStack(spacing: 0) {
             Color.clear.frame(height: 0)
             if let t = depo.teklif, let b = depo.bitis {
-                TimelineView(CountdownSchedule(deadline: b)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: b)) { an in
                     let kalan = b.timeIntervalSince(an.date)
                     if SKSinyalSeridiSunum.gorunur(t, kalan: kalan, ondekiDers: ondekiDers),
                        let m = SKSinyalSeridiSunum.metin(t, kalan: kalan, bicim: SKM3Bicim.geriSayim,

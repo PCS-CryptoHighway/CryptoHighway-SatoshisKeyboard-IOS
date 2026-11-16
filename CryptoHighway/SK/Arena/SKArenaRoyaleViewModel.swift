@@ -376,7 +376,7 @@ final class SKArenaRoyaleViewModel {
         return max(0, d.next.startsInMs / 1_000 - simdi.timeIntervalSince(okundu))
     }
 
-    /// Geri sayımın bittiği an (kadans takvimi için; bilinmiyorsa nil → saniyelik).
+    /// Geri sayımın bittiği an (kadans takvimi için; bilinmiyorsa nil → takvim tek kare, bilinince `SKSayacTakvimi` yeniden kurar).
     var baslangicAni: Date? { baslangicaKalan(Date()).map { Date().addingTimeInterval($0) } }
 
     /// Son 10 saniyenin kalp atışı: başlangıçtan önce (oturduysan) ve tehlikedeyken elenmeden önce.

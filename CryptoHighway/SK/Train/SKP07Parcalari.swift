@@ -306,7 +306,7 @@ struct SKP07SayacOrtusu: View {
     var body: some View {
         // d1 D1 (P06 D1 dersi): `CountdownSchedule` bitişi CİHAZ saatinde ister, `hedefMs` sunucu anı → bitiş verilmez,
         // saniyelik kadans (P01 emsali; örtü birkaç sn yaşar). Gösterilen değer sunucu saatiyle.
-        TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
+        SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
             let evre = SKP07Saf.sayacEvresi(kalanMs: hedefMs - SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000)
             VStack(spacing: normalizeHeight(6)) {
                 switch evre {

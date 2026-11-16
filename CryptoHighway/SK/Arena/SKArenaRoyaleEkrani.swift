@@ -77,7 +77,7 @@ private struct SKArenaLobiKarti: View {
             VStack(spacing: normalizeHeight(8)) {
                     Text(SKArenaMetin.t(seated ? "arena.royale.yoursStarts" : "arena.royale.nextStarts"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    TimelineView(.countdown(deadline: vm.baslangicAni)) { ctx in
+                    SKSayacTakvimi(.countdown(deadline: vm.baslangicAni)) { ctx in
                     let kalan = vm.baslangicaKalan(ctx.date)
                     Text(verbatim: kalan.map { SKM3Bicim.geriSayim($0) } ?? "—")
                         .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()

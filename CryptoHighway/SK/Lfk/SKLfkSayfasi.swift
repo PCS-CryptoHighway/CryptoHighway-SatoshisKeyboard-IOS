@@ -120,7 +120,7 @@ struct SKLfkKurulKarti: View {
                     Date(timeIntervalSince1970: Double(SKKesimTakvimi.sonrakiKesim(
                         pencereBasi: Int($0.timeIntervalSince1970 * 1000))) / 1000)
                 }
-                TimelineView(.countdown(deadline: kesim)) { b in
+                SKSayacTakvimi(.countdown(deadline: kesim)) { b in
                     Text(SKLfkBicim.f("lsa.board.leader", kurul.rows.first.map { SKLfkBicim.tam($0.score, dil: AppLocale.paraDili) } ?? "—",
                                       SKM3Bicim.kalan(kesim, simdi: b.date)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()

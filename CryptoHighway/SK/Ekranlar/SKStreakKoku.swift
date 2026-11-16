@@ -180,7 +180,7 @@ struct SKStreakKoku: View {
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.brandAmber)
             case .koru:
-                TimelineView(.countdown(deadline: DayClock.nextResetUTC())) { baglam in
+                SKSayacTakvimi(.countdown(deadline: DayClock.nextResetUTC())) { baglam in
                     Text(verbatim: SKIlerlemeMetin.t(
                         "ilerleme.cumle.koru",
                         DayClock.localResetClock(now: baglam.date),

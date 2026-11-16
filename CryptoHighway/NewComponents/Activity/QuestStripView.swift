@@ -37,7 +37,7 @@ struct QuestStripView: View {
     /// (Activity scroll bütçesi — kardeş `DailyChallengeActivityCard`ın kayıtlı
     /// dersi).
     private var kadansSatiri: some View {
-        TimelineView(.countdown(deadline: DayClock.nextResetUTC())) { context in
+        SKSayacTakvimi(.countdown(deadline: DayClock.nextResetUTC())) { context in
             let sonSaat = DayClock.isFinalHour(from: context.date)
             HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "clock")

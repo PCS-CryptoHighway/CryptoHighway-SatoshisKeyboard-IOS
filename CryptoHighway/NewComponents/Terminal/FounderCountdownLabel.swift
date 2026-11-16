@@ -28,7 +28,7 @@ struct FounderCountdownLabel: View {
         // karar değişmeden. Kadans artık kalan süreden türer (CountdownCadence):
         // uzakta dakikalık, son 5 dakikada saniyelik. onExpire dalı AYNEN —
         // sıfıra 1sn'lik adımlarla inilir, bitiş en fazla 1 sn'de görülür.
-        TimelineView(.countdown(secondsLeft: founderVM.remainingSeconds())) { ctx in
+        SKSayacTakvimi(.countdown(secondsLeft: founderVM.remainingSeconds())) { ctx in
             if let remaining = founderVM.remainingSeconds(now: ctx.date) {
                 if remaining > 0 {
                     HStack(spacing: normalizeWidth(4)) {
@@ -92,7 +92,7 @@ struct RailOfferCountdownLabel: View {
         // zaten çizilmiyor; çizildiği aralıkta bile 47 saat boyunca saniyelik
         // uyanmanın karşılığı yoktu. `endsAt` nil ise kalan da nil → bu leaf
         // parent tarafından zaten kurulmaz.
-        TimelineView(.countdown(secondsLeft: offersVM.remainingSeconds(endsAt: endsAt))) { ctx in
+        SKSayacTakvimi(.countdown(secondsLeft: offersVM.remainingSeconds(endsAt: endsAt))) { ctx in
             if let remaining = offersVM.remainingSeconds(endsAt: endsAt, now: ctx.date) {
                 if remaining > 0 {
                     if remaining < visibleWindow {

@@ -231,7 +231,7 @@ private struct FounderPeakCardView: View {
         // dakikada saniyelik olduğu için aşağıdaki `remaining <= 0` dalı
         // (peakVM.dismiss) en fazla 1 sn gecikmeyle ateşlenir — bitiş
         // davranışı AYNEN korunur.
-        TimelineView(.countdown(secondsLeft: founderVM.remainingSeconds())) { context in
+        SKSayacTakvimi(.countdown(secondsLeft: founderVM.remainingSeconds())) { context in
             let remaining = founderVM.remainingSeconds(now: context.date) ?? 0
             HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "hourglass")

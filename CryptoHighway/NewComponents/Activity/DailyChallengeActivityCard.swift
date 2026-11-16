@@ -196,7 +196,7 @@ struct DailyChallengeActivityCard: View {
             // hiçbir fark üretmiyordu — "19:23:45"→"19:23:44" için saatte 3.600
             // render. Artık uzakken dakikalık, 5dk–1sa arası 10sn, son 5 dakikada
             // saniyelik. Metin ve tören AYNEN; değişen yalnız uyanma sıklığı.
-            TimelineView(.countdown(deadline: resetDeadline)) { _ in
+            SKSayacTakvimi(.countdown(deadline: resetDeadline)) { _ in
                 // ZERO LAW — "—" bir yokluk işareti; saat henüz çözülmediyse
                 // durumu söyle. (Bu bir efor sayacı değil, yükleme hâlidir.)
                 Text(vm.resetCountdown ?? AppLocale.t("daily.card.syncing"))   // iOS Blok 163: önce sabit EN

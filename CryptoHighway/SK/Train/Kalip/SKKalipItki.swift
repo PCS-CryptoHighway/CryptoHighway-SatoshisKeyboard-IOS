@@ -231,7 +231,7 @@ struct SKKalipItki: SKKalipGorunumu {
                     .skTekSatir()
                 Spacer(minLength: normalizeWidth(8))
                 if canli {
-                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                         let simdi = SKTrainZaman.simdi(an.date)
                         let kalan = bitis?.timeIntervalSince(simdi)
                         // `sonKararMs` yoksa «—»; varsa 0:00'da durur (535-a geri sayım rolü).
@@ -253,7 +253,7 @@ struct SKKalipItki: SKKalipGorunumu {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if canli {
-                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                     let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))
                     SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: kalan, cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi),
                                   rol: .amber, boyut: .ince)

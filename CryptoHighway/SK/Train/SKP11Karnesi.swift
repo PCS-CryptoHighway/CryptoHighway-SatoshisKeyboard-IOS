@@ -288,7 +288,7 @@ struct SKP11Karnesi: View {
                 govde(simdiMs: sabitSimdiMs)
             } else if acik?.girisMs != nil {
                 // Süren turun süresi saniyede bir (P01 tuşu emsali; kadans tek yardımcıdan, `countdown_kadans` K1).
-                TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                     govde(simdiMs: SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1000)
                 }
             } else {

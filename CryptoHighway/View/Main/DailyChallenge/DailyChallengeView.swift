@@ -460,7 +460,7 @@ struct DailyChallengeView: View {
                 // KADANS (PK-teknik-21): reset saatler ötedeyken saniyelik
                 // uyanmanın karşılığı yoktu; kadans kalan süreden türer,
                 // son 5 dakikada yine saniyelik (hiçbir saniye atlanmaz).
-                TimelineView(.countdown(deadline: resetDeadline)) { _ in
+                SKSayacTakvimi(.countdown(deadline: resetDeadline)) { _ in
                     // ZERO LAW — saat çözülene kadar "—" değil durum.
                     Text(vm.resetCountdown ?? AppLocale.t("daily.card.syncing"))   // iOS Blok 171: önce sabit EN (kart ikizi 163)
                         .font(.system(size: normalize(20), weight: .black, design: .monospaced))

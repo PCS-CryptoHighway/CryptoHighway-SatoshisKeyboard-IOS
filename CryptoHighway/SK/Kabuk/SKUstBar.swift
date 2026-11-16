@@ -350,7 +350,7 @@ struct SKUstBar: View {
                     // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn;
                     // metin o kadansın çözünürlüğünü basar (X347: 10 sn'lik tikte saniye yok).
                     // Bitiş anı cihaz eksenine sunucu farkıyla çevrilir.
-                    TimelineView(.countdown(deadline: denemeBitisi(trial))) { _ in
+                    SKSayacTakvimi(.countdown(deadline: denemeBitisi(trial))) { _ in
                         denemeCipi(trial)
                     }
                 } else {

@@ -279,7 +279,7 @@ private struct SKDenemeAcilimSinemasi: View {
                     // X347: satır durağan bir okumaydı (sinema açık kaldıkça saniyesi donuyordu). Kalan süre artık
                     // takvimle akar ve kadansın çözünürlüğünü basar (`SKDenemeKurali.sayacMetni`): uzakken dakika,
                     // son 5 dakikada (replay'in tamamı) saniye.
-                    TimelineView(.countdown(deadline: bitisAni)) { _ in
+                    SKSayacTakvimi(.countdown(deadline: bitisAni)) { _ in
                         let kalan = kalanMs
                         Text(String(format: AppLocale.t("sk.deneme.acilim.kalan"), SKDenemeKurali.sayacMetni(kalan)))
                             .rdlYazi(.satirMetni)

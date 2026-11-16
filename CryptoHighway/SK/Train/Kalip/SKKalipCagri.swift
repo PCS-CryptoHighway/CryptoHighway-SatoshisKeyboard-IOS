@@ -346,7 +346,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
-                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                     let simdi = SKTrainZaman.simdi(an.date)
                     let kalan = bitis?.timeIntervalSince(simdi)
                     // `sonKararMs` yoksa "—" (kapandı denmez); varsa 0:00'da durur.
@@ -360,7 +360,7 @@ struct SKKalipCagri: SKKalipGorunumu {
             }
             // Brif 549 · 3.1: pilot `.sayac` (P03-T014:24-25) — amber, kalan ÷ dersin `CALL_S`'i. Rengi yalnız çubuk;
             // eşik rengi yukarıdaki metinde aynen (535-a tek eşik).
-            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+            SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in
                 let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))
                 SKOlcekCubugu(oran: SKP03Sunum.sayacOrani(kalanSn: kalan,
                                                           cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi),

@@ -16,7 +16,7 @@
 //
 //  ═══ SAAT YAPRAKTA (X347) ═════════════════════════════════════════════════
 //  Ekranın KÖKÜNDE takvim yok: her geri sayım kendi yaprağında
-//  (`TimelineView(.countdown(deadline:))` yalnız sayaç `Text`ini sarar; havuz
+//  (`SKSayacTakvimi(.countdown(deadline:))` yalnız sayaç `Text`ini sarar; havuz
 //  kartı, tur masası). Eskiden bütün içerik tek takvimin kapanışındaydı: bir
 //  sayaç son 5 dakikasındayken (1 dk'lık havuzla hep) tur masası + 16 kart +
 //  listeler saniyede bir yeniden kuruluyordu. Şimdi saniyede yalnız sayaç

@@ -12,7 +12,7 @@
 //  · Durum sözleri `sk.train.durum.*` (ayna; elle yazılmaz). KAPANDI'nın
 //    sözü BİTTİ/DONE'dur (katalogda ayrı "closed" yok — aynı rolde ikinci söz
 //    doğmaz).
-//  · Geri sayım `TimelineView(.countdown)` (`CountdownCadence`: sona
+//  · Geri sayım `SKSayacTakvimi(.countdown)` (`CountdownCadence`: sona
 //    yaklaştıkça saniyelik) YALNIZ bu satırda; şerit
 //    görünmüyorsa saat de yok (120 Hz bütçesi, plan §3.3).
 //  · Saat `SKSaat` (duvar saati): uygulamada `GET /sk/time` hizalaması bugün
@@ -281,7 +281,7 @@ private struct SKTurGeriSayimi: View {
 
     var body: some View {
         // Kadans kalan süreden (`CountdownCadence`): uzakken seyrek, sonda saniyelik.
-        TimelineView(.countdown(deadline: bitis)) { ctx in
+        SKSayacTakvimi(.countdown(deadline: bitis)) { ctx in
             let kalan = bitis.timeIntervalSince(SKTrainZaman.simdi(ctx.date))
             Text(verbatim: SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(ctx.date)))
                 .rdlYazi(.satirMetni)

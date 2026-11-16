@@ -303,7 +303,7 @@ struct SKP01Tusu: View {
     var body: some View {
         if case .acik(let n, let girisMs?) = tus {
             // Kadans tek yardımcıdan (`countdown_kadans` K1): bitiş yok → saniyelik.
-            TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
+            SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                 let saniye = TimeInterval(SKP01Sunum.gecenSaniye(girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000))
                 tusGorunumu(Self.acikMetni(n, SKM3Bicim.gecen(saniye)))
             }
