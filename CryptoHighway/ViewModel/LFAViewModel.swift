@@ -381,10 +381,15 @@ final class LFAViewModel: ObservableObject {
     @Published var isBadgeSlotsLoading: Bool = false
     #endif
 
+    /// X358 tur 13 § 8 — yuva isteği uçuyor mu (yayınsız; Piyasa'nın yeniden deneme döngüsü okur, çizim değil). K4 ölçüm
+    /// bayrağı `isBadgeSlotsLoading` ablation'da yayınsızlaşır; davranış onu okumaz.
+    private(set) var badgeSlotsUcuyor = false
+
     func fetchAllBadgeSlots() {
         // KARAR 93 (b): yerel oturum yok → hesap hâli; istek atılmaz.
         guard !LFARozetHali.oturumsuz else { badgeSlotsHali = .hesap; return }
         isBadgeSlotsLoading = true
+        badgeSlotsUcuyor = true
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -395,6 +400,7 @@ final class LFAViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isBadgeSlotsLoading = false
+                self?.badgeSlotsUcuyor = false
                 if case .failure(let hata) = completion {
                     self?.badgeSlotsHali = LFARozetHali.hatadan(hata)
                 }

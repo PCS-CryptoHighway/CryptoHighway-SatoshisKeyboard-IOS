@@ -108,18 +108,21 @@ struct MarketBottomControls: View {
         // atış, yalnız önbellek boşken; `.task` kuruluş turundan sonraki tura.
         .task {
             if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }
-            // X358 tur 13 § 8 — düşen istek ekran görünürken geri çekilerek yeniden istenir (2 → … → 60 sn, uçan istek
-            // varken hiç; `SKYenidenDeneme`). `.task` ekranla iptal olur; önbellek dolunca döngü biter.
-            var bekle = SKYenidenDeneme.ilkSn
+            // X358 tur 13 § 8 — düşen istek ekran görünürken GERİ ÇEKİLEREK yeniden istenir: uygulamanın tek yoklama
+            // politikası `IstekGeriCekilme` (taban 1 sn · ×2 · tavan 30 sn · sarsıntı; iki formül yok). Uçan istek varken
+            // istenmez; kalıcı hâlde (hesap yok · modül kapalı) döngü biter. `.task` ekranla iptal olur, önbellek dolunca biter.
+            var deneme = 1
             while !Task.isCancelled, lfaVM.badgeSlots.isEmpty {
-                try? await Task.sleep(nanoseconds: bekle * 1_000_000_000)
+                let bekle = IstekGeriCekilme.gecikme(deneme: deneme, sinirli: false, rastgele: Double.random(in: 0...1))
+                try? await Task.sleep(nanoseconds: UInt64(bekle * 1_000_000_000))
                 guard !Task.isCancelled else { return }
-                if SKYenidenDeneme.istenir(onbellekBos: lfaVM.badgeSlots.isEmpty, hataVar: lfaVM.badgeSlotsHali != nil,
-                                           ucuyor: lfaVM.isBadgeSlotsLoading) {
+                if lfaVM.badgeSlotsHali == .hesap || lfaVM.badgeSlotsHali == .kapali { return }
+                if lfaVM.badgeSlotsHali != nil, !lfaVM.badgeSlotsUcuyor {
                     lfaVM.fetchAllBadgeSlots()
-                    bekle = SKYenidenDeneme.sonraki(bekle)
+                    deneme += 1
                 }
             }
+        }
         }
     }
 }
