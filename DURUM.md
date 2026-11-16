@@ -1,3 +1,17 @@
+## 2026-11-16 · iOS X345 — hazır sinyali hedef tablosunda (Ajan R) · dal `sk-x345-hazir-sinyali`, taban origin/sk **79c36e7e** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök / onarım | Kanıt |
+|---|---|---|---|
+| İtilen ekranın üstünde bekleme perdesi | KUSUR → ONARILDI | Sinyalin tek evi `.pageTitle` idi (`PageTitleModifier.swift:33`): başlığı kendi çizen / başlıksız / başlığı yalnız Classic'te yazan SK sayfası (`SKItilenKabuk` `skKabukIcinde`i açar, `SKKabuk.swift:204`) sinyal vermiyordu. Kök `Routing/MainFlowRouter.swift` `destinationView(for:)`: `Group`a `.onAppear` + `.onChange(of: screen)` → yeni `hedefGorundu()` (perde kapalıyken `@Published` yazmaz; `extendLoading` perdesine dokunmaz). Ekran dosyalarına dokunulmadı | `c224b046` · `x345_hazir_sinyali_guard` + mutasyon 28/28 · `TF-2017-kanit/x345-kare/OLCUM.md` |
+
+- **Sayım (79c36e7e):** tabloda 94 hedef · sinyal her kabukta 49 · yalnız Classic'te 23 · hiç yok 22 → SK kabuğunda sinyalsiz **45**, Classic'te 22. Muaf 0 (perdeyi bilerek isteyen = `extendLoading` çağıran: 0; her hedef beklemeyi kendi yüzeyinde çiziyor).
+- **Ölçüm (`SK-ork-2017`, kare kare kayıt, aday `6d9c1adc077b` → dal `574f84eba285`):** Activity 483 · Signal 412 · LFA Laser 440 · Tutorials 494 · ders oynatıcı 421 · Gizlilik 368 · Şartlar 482 · Lisanslar 447 · LFK 439 · Tablolar 486 · Davet & Hediye 428 ms → hepsi **0 kare**; kontrol Ayarlar 0 → 0. Yerinde değişim (LFK üstündeyken Tablolar / Davet / Merge Fall) ilk onarımda 445 ms kaldı → `.onChange(of: screen)` ile 0.
+- **Görünen fark:** Activity'nin sinyal kartı kendi yükleme kutusunu ≈ 150 ms gösteriyor (önce tam ekran perdenin altındaydı; dünya-içi ACTIVITY çipinde bugün de böyle). Geçiş ve içerik aynı (`kare/*-once-sonra.png`).
+- **Açık istisna (nöbette `ITMESIZ`, ölçülemedi):** süreyi kurup itmeyen dallar — `pushActivity` Classic sekme geçişi · `navigateToTerminal` SK `.signal` dünya geçişi + `.newTerminal` zaten üstteyken. Ayrıca aynı ekran üstteyken aynı çekmece satırı (yığın boşalır, aynı hedef itilir, görünüm değişmez) perdeyi yine açar: önce de böyle, ölçülmedi.
+- **İniş notu:** `Market` (99af4ef4) · Streak / LFA Core / Günlük Görev (5604b405) tek tek sinyalleriyle çakışmaz (çift sinyal: nöbet yasa S). `x333_lfa_acilis_guard` `H_ISTISNA` (ActivityView) aynen kalır: dosyaya dokunulmadı.
+- **Kanıt:** Debug `BUILD SUCCEEDED` · filo 634 / 0 · NOBET_TABANI 633 → **634** · Package.resolved temiz. Hesap kilidi 19:17:38–19:22:29 · 19:30:35–19:35:30 · 19:46:06–19:50:05 (her biri ≤ 6 dk); her bırakışta aday geri kuruldu (sha `6d9c1adc077b`), Train pili DÖJÖ'ye geri alındı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS X344 — Pro ilk açılışta üst çubuk + ray kırpışması (Ajan P4) · dal `sk-x344-pro-cubuk`, taban `origin/sk` **79c36e7e** · worktree `IOS-x260` · dd `~/sk-data/dd-x260` · **push yok, iniş orkestranın**
 
 | Kalem | Commit | Nöbet | Kanıt (`TF-2017-kanit/x344-kare/`) |
