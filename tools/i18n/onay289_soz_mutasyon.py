@@ -26,6 +26,7 @@ KOPYALANAN = [
     "CryptoHighway/ViewModel/UserViewModel.swift",
     "CryptoHighway/View/MainTabView.swift",
     "CryptoHighway/SK/Kabuk/SKKokKatmani.swift",
+    "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json",
 ]
 WS = "CryptoHighway/Service/BackendService/WalletService.swift"
 UV = "CryptoHighway/ViewModel/UserViewModel.swift"
@@ -53,6 +54,8 @@ MUTANTLAR = [
     ("M14 SK çözümleyiciyi atlar", KK, "BarbellBildirimi.cozumle(n.userInfo)", '(n.userInfo?["x"] as? (metin: String, acik: Bool))', "K"),
     ("M15 çözümleme sayımı bozulur", WS, "var acikKalanSayisi: Int { stillOpen?.count ?? 0 }", "var acikKalanSayisi: Int { 0 }", "K"),
     ("M16 sayım dar değişir (D yakalar)", WS, "    struct StillOpenRow: Decodable {\n        let symbol: String?", "    struct StillOpenRow: Decodable {\n        let symbol: String", "D"),
+    ("M17 (1c) eski «kervanını»", "CryptoHighway/Localization/tr.lproj/Harita.strings", "Terminal Caravan'ı açar", "Terminal kervanını açar", "B"),
+    ("M18 (3c) ⓘ eski «Maliyet:»", "CryptoHighway/SK/Bilgi/icerik-tr/manip.icerik.tr.json", '"Bedel: 1x kaldıraç', '"Maliyet: 1x kaldıraç', "B"),
     ("KONTROL yorum satırı", WS, "/// Açık kalan satır;", "/// Açık kalan satır (kontrol);", None),
 ]
 

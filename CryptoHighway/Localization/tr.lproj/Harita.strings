@@ -2,7 +2,7 @@
    Gerekçe EN tablosunda. Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır
    (nöbet Y8 paritesi). Kanal metinleri sunucudan gelir (`adTr` / `satirTr`).
    [K] adlar çevrilmez: Laser Focus Again · Terminal · Highway Pass ·
-   Quantum Reforge. */
+   Quantum Reforge · Caravan (Onay 289 (1c), KARAR 165). */
 "harita.title" = "HARİTA";
 "harita.subtitle" = "Her parça yolunu söyler. Burada hiçbir şey saklı değil.";
 "harita.count.held" = "%@ / %@ ELDE";
@@ -19,9 +19,9 @@
 "harita.failed.cta" = "HARİTAYI YENİDEN OKU";
 "harita.a11y.opens.LFA" = "Laser Focus Again'i açar";
 "harita.a11y.opens.LEADERBOARD" = "Liderlik tablosunu açar";
-"harita.a11y.opens.TERMINAL" = "Terminal kervanını açar";
+"harita.a11y.opens.TERMINAL" = "Terminal Caravan'ı açar";
 "harita.a11y.opens.SUBSCRIPTION" = "Abonelikleri açar";
-"harita.a11y.opens.STORE" = "Terminal kervanının nakit rafını açar";
+"harita.a11y.opens.STORE" = "Terminal Caravan'ın nakit rafını açar";
 "harita.a11y.opens.QUESTS" = "Günlük görevi açar";
 "harita.a11y.opens.SEASON" = "Highway Pass'i açar";
 "harita.a11y.opens.EVENTS" = "Canlı etkinlikleri açar";

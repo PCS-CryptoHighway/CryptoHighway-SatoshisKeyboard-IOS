@@ -44,7 +44,14 @@ BAYTLAR = [
     ("1b", "Localizable", "trade.success.toCaravan", "TO THE CARAVAN", "KERVANA", "ce14b779704e"),
     ("2a", "Localizable", "signal.barbell.toast.held", "Barbell Still ON", "Barbell Hâlâ AÇIK", "397c54eb2b7c"),
     ("4", "SKUyanis", "uyanis.cuzdan.hareket.IAP_GRANT", "Store purchase", "Mağaza alımı", "c1f1b8276cbc"),
+    # (1c) iOS aynası elle (üreteç yok); Server `envanter-haritasi.icerik.ts` + YASA-13 aynı bayta bağlı
+    ("1c-T", "Harita", "harita.a11y.opens.TERMINAL", "Opens the Terminal caravan", "Terminal Caravan'ı açar", "35888f127b06"),
+    ("1c-S", "Harita", "harita.a11y.opens.STORE", "Opens the Terminal caravan's cash shelf",
+     "Terminal Caravan'ın nakit rafını açar", "36fca14d3776"),
 ]
+# (3c) ⓘ aynası — `SK/Bilgi/icerik-tr/manip.icerik.tr.json` › manip.position › nasil[0]
+MANIP_TR = UYG / "SK" / "Bilgi" / "icerik-tr" / "manip.icerik.tr.json"
+MANIP_SHA = "2a6e66bb7361"
 # (2) ekranda: (dil, n) → sha256[:12]
 EKRAN = {("en", 1): "59d428401738", ("en", 2): "9481b7af8a5b", ("tr", 1): "b9350feafd3b", ("tr", 2): "f45b21e63df7"}
 HELD_REASON = "signal.barbell.toast.heldReason"
@@ -222,6 +229,16 @@ def main() -> int:
                     k = subprocess.run([str(cikti)], capture_output=True, text=True, timeout=60)
                     if not k.stdout.strip().startswith("TAMAM"):
                         yasa["D"].append(f"çözümleme: {k.stdout.strip()[:200]}")
+
+    import json
+    try:
+        nasil = json.loads(MANIP_TR.read_text(encoding="utf-8")).get("sayfalar", {}).get("manip.position", {}).get("nasil", [])
+        if not nasil:
+            yasa["V1"].append("(3c) manip.position.nasil okunamadı")
+        elif sha(nasil[0]) != MANIP_SHA:
+            yasa["B"].append(f"(3c) manip.position.nasil[0] sha {sha(nasil[0])} ≠ {MANIP_SHA} («Bedel:»)")
+    except (OSError, ValueError) as e:
+        yasa["V1"].append(f"okunamadı: {MANIP_TR.name} ({e})")
 
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
