@@ -69,7 +69,16 @@ struct SearchAndFavoritesSheet: View {
                         }
                         let backendCoins = filteredFavCoins.map { toBackend($0) }
 
-                        if allFavCoins.isEmpty {
+                        // X335 (2026-11-16) — boş liste üç ayrı hâldir: istek sürüyor (çark, «New»
+                        // sekmesinin yükleme kalıbı) · istek düştü (hatanın kendi yerelleşmiş sözü) ·
+                        // gerçekten favori yok. Önceden üçü de «Henüz favori yok!» diyordu.
+                        if allFavCoins.isEmpty && favoritesVM.isLoading {
+                            ProgressView()
+                                .padding(.top, normalizeHeight(24))
+                        } else if allFavCoins.isEmpty, let hata = favoritesVM.errorMessage {
+                            EmptySearch(text: hata)
+                                .padding(.top, normalizeHeight(24))
+                        } else if allFavCoins.isEmpty {
                             EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
                                 .padding(.top, normalizeHeight(24))
                         } else if backendCoins.isEmpty {

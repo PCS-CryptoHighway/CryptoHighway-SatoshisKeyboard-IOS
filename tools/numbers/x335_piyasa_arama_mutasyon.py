@@ -40,6 +40,9 @@ MUTANTLAR = [
     ("M7 «New» başka listeyi okur", SAYFA, "isSearchEmpty ? symbolSearchVM.topCoins : symbolSearchVM.results",
      "isSearchEmpty ? symbolSearchVM.allSymbols : symbolSearchVM.results", "K"),
     ("M8 sınıflanmamış yeni okuyucu", None, None, OKUYUCU, "R"),
+    ("M9 Favoriler yüklenirken «favori yok» der", SAYFA, "if allFavCoins.isEmpty && favoritesVM.isLoading {",
+     "if allFavCoins.isEmpty && favoritesVM.isLoading && false {", "F"),
+    ("M10 Favoriler hatayı yutar", SAYFA, "EmptySearch(text: hata)", "EmptySearch(text: AppLocale.t(\"market.empty.noFavorites\"))", "F"),
     ("KONTROL yorum satırı", VM, "    // Desteklenen semboller", "    // Desteklenen semboller · kontrol", None),
 ]
 

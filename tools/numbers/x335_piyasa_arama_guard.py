@@ -14,6 +14,9 @@ günlükteki `GET /market/tickers` fiyat deposunun). Onarım: `loadIfNeeded` ayn
   R  ROL TARAMASI — VM'de `topCoins`u yazan her fonksiyon VM içinden çağrılır (çağrısız yazıcı = bu kusurun biçimi);
      `symbolSearchVM.` okuyan canlı dosya yalnız arama sayfası (11-16 ölçüldü: 1 dosya, 5 okuma; `CryptoMarket.swift`
      çağrısı yorum). Sınıflanmamış yeni okuyucu 🔴.
+  F  FAVORİLER BOŞ HÂLİ DÜRÜST — «Favorites» sekmesinde liste boşken sıra: `favoritesVM.isLoading` → `ProgressView()`
+     (çark; «New»in yükleme kalıbı) · `favoritesVM.errorMessage` → hatanın kendi yerelleşmiş sözü · ancak sonra
+     `market.empty.noFavorites`. Önceden istek sürerken ve düşmüşken de «Henüz favori yok!» yazıyordu. Yeni söz yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; okunamayan / derlenmeyen = 🔴.
 
 Kök: `SK_X335_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -119,7 +122,7 @@ def yurut(vm: str, model: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"Y": [], "K": [], "R": [], "V1": []}
+    yasa: dict[str, list[str]] = {"Y": [], "K": [], "R": [], "F": [], "V1": []}
     vm_ham = oku(VM, yasa)
     model = oku(MODEL, yasa)
     sayfa = kodsuz(oku(SAYFA, yasa))
@@ -152,6 +155,16 @@ def main() -> int:
     if not re.search(r"let displayList = isSearchEmpty \? symbolSearchVM\.topCoins : symbolSearchVM\.results", sayfa):
         yasa["K"].append("«New» sekmesi arama boşken `symbolSearchVM.topCoins`u okumuyor (köprü değişti, nöbeti güncelle)")
 
+    fav = govde(sayfa, "if searchSelection == 0")
+    zincir = re.search(r"if allFavCoins\.isEmpty && favoritesVM\.isLoading \{\s*ProgressView\(\)"
+                       r".*?\} else if allFavCoins\.isEmpty, let hata = favoritesVM\.errorMessage \{\s*EmptySearch\(text: hata\)"
+                       r".*?\} else if allFavCoins\.isEmpty \{\s*EmptySearch\(text: AppLocale\.t\(\"market\.empty\.noFavorites\"\)\)",
+                       fav, re.S)
+    if not fav:
+        yasa["V1"].append("«Favorites» dalı (`if searchSelection == 0`) bulunamadı")
+    elif not zincir:
+        yasa["F"].append("«Favorites» boş hâli yükleniyor → çark · hata → hata sözü · yok → noFavorites sırasında değil")
+
     okuma = 0
     for p in sorted(UYG.rglob("*.swift")):
         try:
@@ -176,7 +189,8 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x335_piyasa_arama: Y swiftc {vaka} vaka (loadIfNeeded → topCoins dolu = results, bayrak inik, arama) · "
-          f"K onAppear yükler, «New» topCoins okur · R topCoins yazıcısı loadIfNeeded'den, {okuma} okuma 1 dosyada")
+          f"K onAppear yükler, «New» topCoins okur · R topCoins yazıcısı loadIfNeeded'den, {okuma} okuma 1 dosyada · "
+          f"F Favoriler boş hâli yükleniyor / hata / yok ayrı")
     return 0
 
 
