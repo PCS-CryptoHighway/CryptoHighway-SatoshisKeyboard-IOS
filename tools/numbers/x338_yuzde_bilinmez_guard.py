@@ -42,8 +42,8 @@ OKUYUCU_ONAYLI = {
     "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift",
     "View/Main/Pro/CryptoTickerRow.swift",
     # X350 (b) — başlık, kendi yüzdesi ve Binance açılışı yokken depodaki yüzdeyi (arama satırının sayısı) alır. Bilinmeyen
-    # (nil) hâli sınıflandı: yalnız `depodanYuzdeAl(_ yuzde: Double?)`e akar; o `let yuzde` kapısıyla nil'de hiçbir şey
-    # yazmaz (başlık «—» kalır). Aşağıda çapalı.
+    # (nil) hâli sınıflandı: yalnız `depodanYuzdeAl(_ yuzde: Double?)`e ve sembol değişiminde saf
+    # `SK24SaatDegisim.sembolGecisi(… depoYuzdesi:)`e akar; ikisi de nil'de hiçbir şey yazmaz (başlık «—» kalır). Aşağıda çapalı.
     "ViewModel/MarketViewModel.swift",
 }
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
@@ -194,8 +194,9 @@ def main() -> int:
         mvm = ""
         yasa["V1"].append(f"okunamadı: MarketViewModel.swift ({e})")
     if mvm:
-        if len(re.findall(r"\.changePercent\b", mvm)) != len(re.findall(r"depodanYuzdeAl\([^()\n]*\.changePercent\)", mvm)):
-            yasa["S"].append("ViewModel/MarketViewModel.swift: depo yüzdesi `depodanYuzdeAl(…)` dışında okunuyor (nil hâli sınıfsız)")
+        sinifli = len(re.findall(r"depodanYuzdeAl\([^()\n]*\.changePercent\)", mvm)) + len(re.findall(r"depoYuzdesi: [^()\n]*\.changePercent\)", mvm))
+        if len(re.findall(r"\.changePercent\b", mvm)) != sinifli:
+            yasa["S"].append("ViewModel/MarketViewModel.swift: depo yüzdesi `depodanYuzdeAl(…)` / `sembolGecisi(… depoYuzdesi:)` dışında okunuyor (nil hâli sınıfsız)")
         da = govde(mvm, "private func depodanYuzdeAl(_ yuzde: Double?) -> Bool")
         if not re.search(r"guard [^\n]*\blet yuzde, yuzde\.isFinite[^\n]* else \{ return false \}", da):
             yasa["S"].append("`MarketViewModel.depodanYuzdeAl` nil / sonsuz yüzdede yazmadan dönmüyor")

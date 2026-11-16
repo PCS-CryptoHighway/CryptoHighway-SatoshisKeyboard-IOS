@@ -229,21 +229,24 @@ def main() -> int:
         yasa["Z"].append("start(): sembol değişince `semboleGec(cleanSymbol)` sembol yazılmadan önce çağrılmıyor")
     sg = govde(mvm, "private func semboleGec(")
     for s, ne in (("tickerYuzdeGeldi = false", "ticker yüzde bayrağı kalır"), ("tickerTutarGeldi = false", "ticker tutar bayrağı kalır"),
-                  ("depodanYuzde = nil", "depodan alınan yüzde kalır"),
-                  ("if dayChange != 0 { dayChange = 0 }", "eski coinin tutarı kalır"), ("if dayChangePct != 0 { dayChangePct = 0 }", "eski coinin yüzdesi kalır"),
+                  ("depodanYuzde = g.depodanYuzde", "depodan alınan yüzde kalır"), ("cgReferans = nil", "eski coinin CoinGecko referansı kalır"),
+                  ("if dayChange != 0 { dayChange = 0 }", "eski coinin tutarı kalır"),
+                  ("if dayChangePct != (g.depodanYuzde ?? 0) { dayChangePct = g.depodanYuzde ?? 0 }", "eski coinin yüzdesi kalır"),
                   ("if day24High != 0 { day24High = 0 }", "eski coinin 24 sa yükseği kalır"), ("if day24Low != 0 { day24Low = 0 }", "eski coinin 24 sa düşüğü kalır"),
                   ("if day24Vol != 0 { day24Vol = 0 }", "eski coinin 24 sa hacmi kalır"),
-                  ("let depoFiyati = depo.tickers[yeni]?.price ?? 0", "yeni coinin depodaki fiyatı okunmuyor"),
-                  ("let yeniFiyat = depoFiyati.isFinite && depoFiyati > 0 ? depoFiyati : 0", "depoda fiyat yokken 0'a çekilmiyor"),
-                  ("if lastPrice != yeniFiyat { lastPrice = yeniFiyat }", "ESKİ COİNİN FİYATI KALIR (yüzde eski fiyat ÷ yeni referanstan türer)"),
-                  ("gun24Referans = depo.gun24Acilis[yeni]", "eski coinin referansı kalır")):
+                  # Yeni hâl SAF işlevden (davranışı `x350_acilis_yasi_guard` swiftc altında koşar); girdisi yalnız yeni coinin depo kaydı.
+                  ("let g = SK24SaatDegisim.sembolGecisi(depoFiyati: depo.tickers[yeni]?.price, depoAcilisi: depo.gun24Acilis[yeni],",
+                   "yeni hâl saf `sembolGecisi`nden (yalnız yeni coinin depo kaydıyla) hesaplanmıyor"),
+                  ("depoYuzdesi: depo.tickers[yeni]?.changePercent)", "depodaki yüzde saf işleve verilmiyor"),
+                  ("if lastPrice != g.fiyat { lastPrice = g.fiyat }", "ESKİ COİNİN FİYATI KALIR (yüzde eski fiyat ÷ yeni referanstan türer)"),
+                  ("gun24Referans = g.referans", "eski coinin referansı kalır")):
         if s not in sg:
             yasa["Z"].append(f"semboleGec: `{s}` yok — {ne}")
-    if not (0 <= sg.find("if lastPrice != yeniFiyat { lastPrice = yeniFiyat }") < sg.rfind("degisimiCanliyaBagla()")) \
-            or not (0 <= sg.find("gun24Referans = depo.gun24Acilis[yeni]") < sg.rfind("degisimiCanliyaBagla()")):
+    if not (0 <= sg.find("if lastPrice != g.fiyat { lastPrice = g.fiyat }") < sg.rfind("degisimiCanliyaBagla()")) \
+            or not (0 <= sg.find("gun24Referans = g.referans") < sg.rfind("degisimiCanliyaBagla()")):
         yasa["Z"].append("semboleGec: fiyat + referans çekildikten SONRA `degisimiCanliyaBagla()` çağrılmıyor (kapı eski hâlde kalır)")
     fy = sorted(re.sub(r"\s+", "", y) for y in re.findall(r"(?<![.\w])(?:self\.)?lastPrice\s*=(?!=)\s*([^\n;}]+)", mvm))
-    if fy != ["lastCandle.close", "price", "price", "yeniFiyat"]:
+    if fy != ["g.fiyat", "lastCandle.close", "price", "price"]:
         yasa["Z"].append(f"`lastPrice` yazarları {fy} — yalnız iki tik yazarı + grafiğin ilk boyaması + `semboleGec`")
     if "SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerTutarGeldi) ? dayChange : nil" \
             not in govde(mvm, "var dayChangeTutarBilinen: Double?"):

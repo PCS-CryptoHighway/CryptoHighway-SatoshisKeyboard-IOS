@@ -46,10 +46,16 @@ final class PriceStore: ObservableObject {
     private(set) var fiyatAn: [String: TimeInterval] = [:]
     /// X227: coin başına tazelik eşiği (Server `olcum.tazeMs`; bilinmiyorsa terminalin 5 sn'si).
     private(set) var esikMs: [String: Int] = [:]
-    /// K163 (c): sembolün Binance 24 sa açılışı (`/market/tickers` `open24h`; her okumada tazelenir, alan yoksa silinir).
-    /// Varken listedeki yüzde canlı fiyattan türer (`SK24SaatDegisim.yuzde` — Pro başlığıyla aynı formül); yokken CoinGecko
-    /// yüzdesi aynen (d). Yayın üretmez.
-    private(set) var gun24Acilis: [String: Double] = [:]
+    /// K163 (c): sembolün Binance 24 sa açılışı (`/market/tickers` `open24h` + `open24hAt`). Varken listedeki yüzde canlı
+    /// fiyattan türer (`SK24SaatDegisim.yuzde` — Pro başlığıyla aynı formül); yokken CoinGecko yüzdesi aynen (d).
+    /// X350: defter (`SK24SaatAcilisDefteri`, saf) — alansız okuma kaydı SİLMEZ, ama kayıt YAŞLANIR: sunucunun bir tazeleme
+    /// turundan (60 sn) eskiyse alansız yanıt yeniden okutur, iki turdan (120 sn) eskiyse bırakılır (`acilisYasiniDenetle`).
+    /// Yayın üretmez.
+    private(set) var acilisDefteri = SK24SaatAcilisDefteri()
+    /// Sembol → açılış fiyatı (yalnız yaş sınırını aşmamış kayıtlar). Sözlük defterin kendi alanıdır: kopya üretmez.
+    var gun24Acilis: [String: Double] { acilisDefteri.fiyatlar }
+    /// X350: sembolün son GELEN (CoinGecko) 24 sa yüzdesi — açılış bırakılınca listenin döneceği sayı. Yayın üretmez.
+    private var sonGelenYuzde: [String: Double] = [:]
     /// X227: tazelik denetim saati (`SKTerminalTazelik.denetimMs`, 1 sn) — ağsız; tazelik yeni yazım gelmese de düşer,
     /// rozet bunu bu tikte görür. Dinleyen bayrağını yalnız değişince yazar (kare başına yayın yok).
     let tazelikTiki = Timer.publish(every: Double(SKTerminalTazelik.denetimMs) / 1000, on: .main, in: .common)
@@ -208,23 +214,20 @@ final class PriceStore: ObservableObject {
     }
 
     /// X227: 24 sa yüzdesi (`/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
-    /// K163 (c)+(d): Binance açılışı (`acilis`) her okumada tazelenir; varsa yüzde depodaki canlı fiyattan türer.
-    /// Açılış değişince de yayın (Pro başlığı referansı buradan okur).
-    /// X350: okumada açılış YOKSA bilinen son açılış KALIR (silinmez). Server `/market/tickers`ta Binance'i en çok 1,5 sn
-    /// bekler ve geç kalan okumada `open24h` alanını hiç koymaz (`acilis24.ts` yokluk kuralı; 60 sn'lik önbellek her
-    /// dolduğunda — 11-16 21:0x yakalandı: 2,07 sn süren yanıtta 0 / 4, 1 ms sonraki yanıtta 4 / 4). Eskiden o tek okuma
-    /// açılışı siliyor, arama satırı CoinGecko yüzdesine dönüyordu; başlık son Binance referansında kalıyordu
-    /// (`MarketViewModel.listenToPriceStore` yalnız `if let acilis`) → aynı coin, iki yüzde (satır «+0.42%», başlık
-    /// «+0.56%»). Artık ikisi aynı kuralı okur: açılış bir kez bilindiyse yeni açılış gelene dek o. Hiç açılışı olmayan
-    /// coin (Binance'te yok / eski Server) bugünkü hâlde kalır: CoinGecko yüzdesi aynen (d).
-    func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double, acilis: Double?)]) {
+    /// K163 (c)+(d): Binance açılışı (`acilis` + `acilisAn` = `open24h` + `open24hAt`) her okumada tazelenir; varsa yüzde
+    /// depodaki canlı fiyattan türer. Açılış değişince de yayın (Pro başlığı referansı buradan okur).
+    /// X350: okumada açılış YOKSA bilinen kayıt KALIR (silinmez) — Server Binance'i en çok 1,5 sn bekler, geç kalan okumada
+    /// alanı koymaz (`acilis24.ts`; 11-16 yakalandı: 2,03 sn'lik yanıtta 0 / 4, sonrakinde 4 / 4). Eskiden o tek okuma
+    /// açılışı siliyor, arama satırı CoinGecko yüzdesine dönüyor, başlık Binance referansında kalıyordu (satır «+0.42%»,
+    /// başlık «+0.56%»). Ama kayıt SÜRESİZ tutulmaz: yaşı defterde sayılır, sınırı aşan kayıt her okumada ve
+    /// `acilisYasiniDenetle`de bırakılır (denetim tur 10 § 1). Hiç açılışı olmayan coin bugünkü hâlde: CoinGecko yüzdesi (d).
+    func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double, acilis: Double?, acilisAn: Double?)],
+                       simdi: TimeInterval = Date().timeIntervalSince1970) {
         var next = tickers
-        var degisti = false
+        var degisti = yaslananlariBirak(simdi: simdi, next: &next)
         for g in girdiler {
-            if let acilis = g.acilis, gun24Acilis[g.symbol] != acilis {
-                gun24Acilis[g.symbol] = acilis
-                degisti = true
-            }
+            sonGelenYuzde[g.symbol] = g.pct
+            if acilisDefteri.yaz(g.symbol, acilis: g.acilis, pencereBasi: g.acilisAn, simdi: simdi) { degisti = true }
             guard let eski = next[g.symbol] else { continue }
             let pct = SK24SaatDegisim.yuzde(referans: gun24Acilis[g.symbol], canli: eski.price, gelenYuzde: g.pct)
             if eski.changePercent != pct {
@@ -235,6 +238,31 @@ final class PriceStore: ObservableObject {
         guard degisti else { return }
         tickers = next
         yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
+    }
+
+    /// X350 — yaşı sınırı aşan açılışları bırakır; o sembollerin yüzdesi son gelen CoinGecko yüzdesine döner (K163 d).
+    /// Bir şey bırakıldıysa `true` (çağıran yayınlar: başlık referansı depodan okur, açılışın gittiğini görmeli).
+    private func yaslananlariBirak(simdi: TimeInterval, next: inout [String: TickerData]) -> Bool {
+        let giden = acilisDefteri.yaslananlariBirak(simdi: simdi)
+        for sembol in giden where next[sembol] != nil { next[sembol]?.changePercent = sonGelenYuzde[sembol] }
+        return !giden.isEmpty
+    }
+
+    /// X350 — açılışların yaş denetimi. 1 sn kadansında, yalnız bir piyasa ekranı açıkken çağrılır (`PriceTickService
+    /// .acilislariYokla`); fiyat tikinde DEĞİL. Yalnız bir kayıt bırakıldıysa yayınlar. Dönen: defter okuma istiyor mu
+    /// (bir tazeleme turundan eski kayıt ya da bırakılıp dönmemiş sembol).
+    func acilisYasiniDenetle(simdi: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        var next = tickers
+        if yaslananlariBirak(simdi: simdi, next: &next) {
+            tickers = next
+            yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
+        }
+        return acilisDefteri.okumaIster(simdi: simdi)
+    }
+
+    /// X350 — alansız yanıt bu sembol için yeniden okutur mu (açılış hiç yok ya da bir tazeleme turundan eski).
+    func acilisTazelenmeli(_ symbol: String, simdi: TimeInterval = Date().timeIntervalSince1970) -> Bool {
+        acilisDefteri.tazelenmeli(symbol, simdi: simdi)
     }
 
     /// X227: sembolün depodaki fiyatı coin eşiği içinde mi (rozet LIVE'ın tek kapısı).

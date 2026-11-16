@@ -43,6 +43,9 @@ final class MarketViewModel: ObservableObject {
     /// X306: 24 saat önceki fiyat (aynı `/market/tickers` kaydından: `currentPrice − priceChange24h`). Varken
     /// `dayChange`/`dayChangePct` her canlı tikte ondan türer (`SK24SaatDegisim`); yokken ticker sayıları aynen.
     private var gun24Referans: Double?
+    /// X350: başlığın kendi son ticker kaydından CoinGecko referansı (`currentPrice − priceChange24h`). Depo yaşlanan Binance
+    /// açılışını bırakınca başlık buna döner (K163 d); sembol değişince `nil`.
+    private var cgReferans: Double?
     /// K163 (c): referans Binance açılışından mı (`open24h`) — CoinDetail istatistik kartının 24 sa'si de o zaman aynı sayıyı basar.
     @Published private(set) var gun24Binance = false
     @Published var day24High: Double = 0
@@ -84,8 +87,37 @@ final class MarketViewModel: ObservableObject {
     /// bayrak yalnız değişince yazılır.
     private func denetleTazelik() {
         PriceStore.shared.tazelikTiki
-            .sink { [weak self] _ in self?.tazelikYaz() }
+            .sink { [weak self] _ in
+                self?.tazelikYaz()
+                self?.acilisYasiniYokla()
+            }
             .store(in: &listenerCancellables)
+    }
+
+    /// X350 — açılışın yaşı (1 sn kadansı; fiyat tikinde DEĞİL, yalnız ekran açıkken). Depo sınırı aşan kaydı bırakır ve
+    /// gerekirse okutur (`PriceTickService.acilislariYokla`); bıraktıysa başlık da aynı anda bırakır.
+    private func acilisYasiniYokla() {
+        guard isStarted else { return }
+        PriceTickService.shared.acilislariYokla()
+        bayatAcilisiBirak()
+    }
+
+    /// X350 — depo, yaşı sınırı aşan Binance açılışını bıraktıysa başlık da bırakır: iki yüzey BİRLİKTE CoinGecko'ya
+    /// (KARAR 163 d). Başlığın kendi CoinGecko kaydı varsa referans o olur (X306 türetmesi); yoksa türeyen sayı referanssız
+    /// kalamaz → kendi sayıları bırakılır, depodaki yüzde (arama satırının sayısı) alınır ya da «—».
+    private func bayatAcilisiBirak() {
+        guard gun24Binance, PriceStore.shared.gun24Acilis[symbol] == nil else { return }
+        gun24Binance = false
+        gun24Referans = cgReferans
+        if cgReferans == nil {
+            tickerYuzdeGeldi = false
+            tickerTutarGeldi = false
+            depodanYuzde = nil
+            if dayChange != 0 { dayChange = 0 }
+            if dayChangePct != 0 { dayChangePct = 0 }
+            _ = depodanYuzdeAl(PriceStore.shared.tickers[symbol]?.changePercent)
+        }
+        degisimiCanliyaBagla()
     }
 
     private func tazelikYaz() {
@@ -107,11 +139,15 @@ final class MarketViewModel: ObservableObject {
                 guard let self, !self.symbol.isEmpty else { return }
                 guard let data = tickers[self.symbol] else { return }
                 // K163 (c): Binance açılışı her `/market/tickers` okumasında depoda tazelenir (`PriceTickService`) →
-                // referans pencereyle kayar. Depoda yoksa referans `loadTickerStats`taki hâlinde kalır (d).
-                if let acilis = PriceStore.shared.gun24Acilis[self.symbol], acilis != self.gun24Referans {
-                    self.gun24Referans = acilis
-                    if !self.gun24Binance { self.gun24Binance = true }
-                    self.degisimiCanliyaBagla()
+                // referans pencereyle kayar. X350: depo yaşlanan açılışı bıraktıysa başlık da bırakır (tek okuma, iki dal).
+                if let acilis = PriceStore.shared.gun24Acilis[self.symbol] {
+                    if acilis != self.gun24Referans {
+                        self.gun24Referans = acilis
+                        if !self.gun24Binance { self.gun24Binance = true }
+                        self.degisimiCanliyaBagla()
+                    }
+                } else if self.gun24Binance {
+                    self.bayatAcilisiBirak()
                 }
                 // X350 (b): başlığın kendi yüzdesi ve Binance açılışı yokken depodaki yüzde (arama satırının sayısı) aynen.
                 if self.depodanYuzdeAl(data.changePercent) { self.degisimiCanliyaBagla() }
@@ -223,6 +259,8 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
+        // X350: ekran açılırken depodaki açılışların yaşı denetlenir (ekran kapalıyken yaşlanan kayıt kullanılmaz).
+        PriceTickService.shared.acilislariYokla()
         // X346 + X353: sembol değişince önceki coin'in hiçbir sayısı (24 sa alanları VE fiyat) yeni coin'in altında kalmaz.
         if self.symbol != cleanSymbol { self.semboleGec(cleanSymbol) }
         self.symbol = cleanSymbol
@@ -303,21 +341,22 @@ final class MarketViewModel: ObservableObject {
     /// Yalnız sembol değişiminde koşar; değişmeyen alan yayınlanmaz, yeni `@Published` yok.
     private func semboleGec(_ yeni: String) {
         let depo = PriceStore.shared
+        // Yeni hâl SAF işlevden (`SK24SaatDegisim.sembolGecisi`): girdisi yalnız yeni coinin depodaki kaydıdır — eski coinin
+        // fiyatı / referansı imzada yok, sızamaz. Nöbet aynı işlevi swiftc altında koşar (`x350_acilis_yasi_guard`).
+        let g = SK24SaatDegisim.sembolGecisi(depoFiyati: depo.tickers[yeni]?.price, depoAcilisi: depo.gun24Acilis[yeni],
+                                             depoYuzdesi: depo.tickers[yeni]?.changePercent)
         tickerYuzdeGeldi = false
         tickerTutarGeldi = false
-        depodanYuzde = nil
+        cgReferans = nil
+        depodanYuzde = g.depodanYuzde
         if dayChange != 0 { dayChange = 0 }
-        if dayChangePct != 0 { dayChangePct = 0 }
+        if dayChangePct != (g.depodanYuzde ?? 0) { dayChangePct = g.depodanYuzde ?? 0 }
         if day24High != 0 { day24High = 0 }
         if day24Low != 0 { day24Low = 0 }
         if day24Vol != 0 { day24Vol = 0 }
-        let depoFiyati = depo.tickers[yeni]?.price ?? 0
-        let yeniFiyat = depoFiyati.isFinite && depoFiyati > 0 ? depoFiyati : 0
-        if lastPrice != yeniFiyat { lastPrice = yeniFiyat }
-        gun24Referans = depo.gun24Acilis[yeni]
-        let binance = gun24Referans != nil
-        if gun24Binance != binance { gun24Binance = binance }
-        _ = depodanYuzdeAl(depo.tickers[yeni]?.changePercent)
+        if lastPrice != g.fiyat { lastPrice = g.fiyat }
+        gun24Referans = g.referans
+        if gun24Binance != g.binance { gun24Binance = g.binance }
         degisimiCanliyaBagla()
     }
 
@@ -420,14 +459,20 @@ final class MarketViewModel: ObservableObject {
                     // `acilis24.ts`) depodaki son Binance açılışı geçerlidir: başlık ve arama satırı AYNI referansı okur.
                     // O da yoksa CoinGecko türetmesi (K163 d).
                     // Başlığın okuduğu yüzde + açılış depoya da yazılır (arama satırı aynı kaydı okur; fiyat yazılmaz — X227).
+                    // Alansız yanıt, kaydı tazelenmesi gereken (hiç yok ya da bir tazeleme turundan eski) coin için bir kez daha okutur.
+                    let tazelenmeli = ticker.binanceAcilis == nil && PriceStore.shared.acilisTazelenmeli(symbol)
                     if let pct = ticker.priceChangePercentage24h {
-                        PriceStore.shared.applyYuzdeler([(symbol, pct, ticker.binanceAcilis), (symbol + "USDT", pct, ticker.binanceAcilis)])
+                        PriceStore.shared.applyYuzdeler([(symbol, pct, ticker.binanceAcilis, ticker.open24hAt),
+                                                         (symbol + "USDT", pct, ticker.binanceAcilis, ticker.open24hAt)])
                     }
-                    let binanceAcilis = ticker.binanceAcilis ?? PriceStore.shared.gun24Acilis[symbol]
-                    if binanceAcilis == nil { PriceTickService.shared.acilisIcinYenidenOku() }   // açılış hiç bilinmiyor: bir kez daha
+                    if tazelenmeli { PriceTickService.shared.acilisIcinYenidenOku() }
+                    // Başlığın Binance referansı YALNIZ depodan (tek kaynak: taze yazıldı ya da yaş sınırı içinde tutuluyor);
+                    // depoda yoksa CoinGecko türetmesi (K163 d). Depo kaydı bırakınca başlık da bırakır (`bayatAcilisiBirak`).
+                    let binanceAcilis = PriceStore.shared.gun24Acilis[symbol]
                     let binance = binanceAcilis != nil
                     if self.gun24Binance != binance { self.gun24Binance = binance }
-                    self.gun24Referans = binanceAcilis ?? ticker.gun24Referans
+                    self.cgReferans = ticker.cgReferans
+                    self.gun24Referans = binanceAcilis ?? self.cgReferans
                     self.degisimiCanliyaBagla()
                     self.day24High = ticker.high24h ?? 0
                     self.day24Low = ticker.low24h ?? 0

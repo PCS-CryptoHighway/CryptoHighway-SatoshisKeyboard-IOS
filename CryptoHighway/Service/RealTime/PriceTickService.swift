@@ -110,6 +110,7 @@ final class PriceTickService {
         fetchCancellable = nil
         yuzdeCancellable?.cancel()
         yuzdeCancellable = nil
+        buOkumaYeniden = false   // X350: kesilen yeniden okumanın bayrağı kalmasın (sıradaki okuma yeniden deneyebilsin)
         inFlight = false
     }
 
@@ -168,15 +169,30 @@ final class PriceTickService {
         yuzdeTazele()
     }
 
-    /// X350 (KARAR 163: liste = başlık, tek sayı) — Binance açılışı HİÇ bilinmeyen coin kaldıysa bir kez daha okunur.
+    /// X350 (KARAR 163: liste = başlık, tek sayı) — alansız yanıt, açılışı TAZELENMESİ GEREKEN coin varsa bir kez daha okutur.
     /// Server `/market/tickers`ta Binance'i en çok 1,5 sn bekler; geç kalan okumada `open24h` alanını koymaz, isteği arka
     /// planda bitirir ve «sonraki okuma alır» (`acilis24.ts` yokluk kuralı). Sonraki okuma yoksa (Fun › Piyasa: yoklama
     /// kapalı) liste CoinGecko yüzdesinde, başlık CoinGecko türetmesinde kalıyordu → aynı coin, iki sayı.
+    /// «Tazelenmesi gereken» = açılışı hiç bilinmeyen YA DA kaydı sunucunun bir tazeleme turundan (60 sn) eski olan coin
+    /// (`SK24SaatAcilisDefteri.tazelenmeli`): taze kaydı olan coin için alansız yanıt yeniden okutmaz.
     /// Tek deneme: yeniden okuma da açılışsız dönerse durur (istek seli yok); sıradaki olağan okuma yine bir kez dener.
-    /// Açılışı bir kez bilinen coin için koşmaz (`PriceStore.applyYuzdeler` bilinen açılışı tutar).
     private let acilisYenidenOkumaSn: TimeInterval = 2
     private var acilisYenidenOkumaBekliyor = false
     private var buOkumaYeniden = false
+    /// X350 — son `/market/tickers` yüzde okumasının başladığı an (yaş yoklaması bunu sıklık kapısı olarak okur).
+    private var sonYuzdeOkumaAn: TimeInterval = 0
+
+    /// X350 — açılışların yaş yoklaması. Piyasa ekranı açıkken 1 sn kadansında çağrılır (`MarketViewModel`; fiyat tikinde
+    /// DEĞİL). Depo sınırı (iki tazeleme turu) aşan kaydı bırakır; defter okuma istiyorsa (bir turdan eski kayıt ya da
+    /// bırakılıp dönmemiş sembol) VE son okumadan beri yoklamanın kendi yüzde kadansı (`yuzdeKadansi` × `interval` = 30 sn)
+    /// geçtiyse bir okuma başlatır. Yoklama kapalıyken (Fun › Piyasa) pencereyi kaydıran tek yol budur; Pro'da olağan
+    /// okuma zaten 30 sn'de bir koştuğu için burası çoğunlukla sessiz kalır. Uçan / bekleyen okuma varken başlatmaz.
+    func acilislariYokla(simdi: TimeInterval = Date().timeIntervalSince1970) {
+        guard PriceStore.shared.acilisYasiniDenetle(simdi: simdi) else { return }
+        guard yuzdeCancellable == nil, !acilisYenidenOkumaBekliyor,
+              simdi - sonYuzdeOkumaAn >= Double(yuzdeKadansi) * interval else { return }
+        yuzdeTazele()
+    }
 
     func acilisIcinYenidenOku() {
         guard !acilisYenidenOkumaBekliyor else { return }
@@ -194,6 +210,7 @@ final class PriceTickService {
     /// K163 (c): aynı okumada Binance 24 sa açılışı (`open24h` + `open24hAt`) da depoya gider — her okumada tazelenir.
     private func yuzdeTazele() {
         guard yuzdeCancellable == nil else { return }
+        sonYuzdeOkumaAn = Date().timeIntervalSince1970
         yuzdeCancellable = FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -205,8 +222,9 @@ final class PriceTickService {
                 self?.yuzdeCancellable = nil
                 self?.buOkumaYeniden = false
             } receiveValue: { [weak self] response in
-                var yigin: [(symbol: String, pct: Double, acilis: Double?)] = []
+                var yigin: [(symbol: String, pct: Double, acilis: Double?, acilisAn: Double?)] = []
                 var acilisEksik = false
+                let simdi = Date().timeIntervalSince1970
                 for ticker in response.data {
                     guard let pct = ticker.priceChangePercentage24h else { continue }
                     let base = ticker.symbol.buyukHarf(.kod)
@@ -214,12 +232,12 @@ final class PriceTickService {
                         .replacingOccurrences(of: "USD", with: "")
                         .replacingOccurrences(of: "P1X", with: "")
                     guard !base.isEmpty else { continue }
-                    yigin.append((base, pct, ticker.binanceAcilis))
-                    yigin.append((base + "USDT", pct, ticker.binanceAcilis))
-                    if ticker.binanceAcilis == nil, PriceStore.shared.gun24Acilis[base] == nil { acilisEksik = true }
+                    yigin.append((base, pct, ticker.binanceAcilis, ticker.open24hAt))
+                    yigin.append((base + "USDT", pct, ticker.binanceAcilis, ticker.open24hAt))
+                    if ticker.binanceAcilis == nil, PriceStore.shared.acilisTazelenmeli(base, simdi: simdi) { acilisEksik = true }
                 }
-                PriceStore.shared.applyYuzdeler(yigin)
-                // X350: açılışı hiç bilinmeyen coin kaldı → bir kez daha oku (yeniden okumanın kendisi zincirlemez).
+                PriceStore.shared.applyYuzdeler(yigin, simdi: simdi)
+                // X350: açılışı tazelenmesi gereken coin kaldı → bir kez daha oku (yeniden okumanın kendisi zincirlemez).
                 if acilisEksik, self?.buOkumaYeniden == false { self?.acilisIcinYenidenOku() }
             }
     }

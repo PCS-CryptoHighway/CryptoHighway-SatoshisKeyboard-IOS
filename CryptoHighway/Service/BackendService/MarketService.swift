@@ -47,6 +47,9 @@ struct MarketTicker: Decodable, Identifiable {
 
     /// K163 (c): Binance açılışı (ikisi birlikte ve geçerliyse), yoksa `nil` → liste bugünkü yüzdede kalır.
     var binanceAcilis: Double? { SK24SaatDegisim.binanceAcilis(open24h, open24hAt) }
+    /// X350: CoinGecko referansı tek başına (`currentPrice − priceChange24h`) — Binance açılışı depoda yaşlanıp bırakılınca
+    /// başlığın döneceği referans (K163 d). Fiyat olarak `lastPrice`'a / depoya yazılmaz (X227).
+    var cgReferans: Double? { SK24SaatDegisim.referans(anlik: currentPrice, degisim: priceChange24h) }
     /// X306 · K163: 24 saat önceki fiyat — Binance açılışı varsa o, yoksa CoinGecko tanımı (`currentPrice − priceChange24h`).
     /// Yalnız 24 sa değişimin referansı; fiyat olarak `lastPrice`'a / depoya yazılmaz (X227).
     var gun24Referans: Double? { SK24SaatDegisim.referans(acilis: open24h, acilisAn: open24hAt, anlik: currentPrice, degisim: priceChange24h) }
