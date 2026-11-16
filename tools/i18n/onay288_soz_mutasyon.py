@@ -19,9 +19,15 @@ TRL = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 ENL = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 KOPYA_G = "tools/i18n/tr_etiket_kopyasi_guard.py"
 
+TRF = "CryptoHighway/Localization/tr.lproj/Footing.strings"
+PEND = "ContentPacks/durus-hafizasi/Footing.tr.strings.pending"
+ICER = "ContentPacks/durus-hafizasi/durus-hafizasi-icerik.json"
+DMUT = "tools/numbers/durus_hafizasi_mutasyon.py"
+
 KOPYALANAN = [
     "CryptoHighway/Localization",
     KOPYA_G,
+    PEND, ICER, DMUT,
 ]
 
 MUTANTLAR = [
@@ -35,6 +41,13 @@ MUTANTLAR = [
      "//   lfa.mantra.line1/line2 (Reader mantrası) ·\n//   fight.bout.firstRule (1. Kural'ın", "K"),
     ("M7 kopya muafiyeti geri gelir", KOPYA_G, "ISTISNA = {\n",
      'ISTISNA = {\n    "lfa.mantra.line1": "bayat",\n', "K"),
+    ("M8 wrote eski EN baytına döner", TRF, '"footing.mantra.wrote" = "BUNU SEN YAZDIN.";', '"footing.mantra.wrote" = "YOU WROTE THIS.";', "B"),
+    ("M9 paket canlı tablodan ayrışır", PEND, '"footing.mantra.wrote" = "BUNU SEN YAZDIN.";', '"footing.mantra.wrote" = "YOU WROTE THIS.";', "K"),
+    ("M10 wrote mantralar_K'ye geri girer", ICER, '"mantralar_K": [\n',
+     '"mantralar_K": [\n      {"anahtar": "footing.mantra.wrote", "EN": "YOU WROTE THIS.", "not": "x"},\n', "K"),
+    ("M11 wrote cevrilenler'den düşer", ICER, '      "footing.mantra.wrote",\n', "", "K"),
+    ("M12 m15 onaylı baytı ihlal sayar", DMUT, "'\"footing.mantra.remembers\" = \"BİR DİZİLİM HATIRLAR. KALDIRMAZ.\";'",
+     "'\"footing.mantra.wrote\" = \"BUNU SEN YAZDIN.\";'", "K"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 

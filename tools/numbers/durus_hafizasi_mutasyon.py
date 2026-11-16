@@ -171,8 +171,10 @@ def m14_sakinlestirme():
 
 def m15_K_cevrilir():
     """Y12 — [K] mantra TR'de çevrilir."""
-    metin_degistir(TR, '"footing.mantra.wrote" = "YOU WROTE THIS.";',
-                       '"footing.mantra.wrote" = "BUNU SEN YAZDIN.";')
+    # Onay 288 G10 F6 (2026-11-16): `footing.mantra.wrote` artık TR geri bildirim
+    # («BUNU SEN YAZDIN.», `mantralar_K` dışında) — mutasyon kalan bir [K] satırını çevirir.
+    metin_degistir(TR, '"footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";',
+                       '"footing.mantra.remembers" = "BİR DİZİLİM HATIRLAR. KALDIRMAZ.";')
 
 
 def m16_hareket_sevk():

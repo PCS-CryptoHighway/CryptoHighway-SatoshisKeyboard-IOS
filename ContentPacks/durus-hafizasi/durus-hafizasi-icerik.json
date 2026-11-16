@@ -142,11 +142,6 @@
     "aciklama": "Anahtarlar `Footing.en.strings.pending` / `Footing.tr.strings.pending` ile BİREBİR. [K] = çevrilmez (doktrin damgası / mantra).",
     "mantralar_K": [
       {
-        "anahtar": "footing.mantra.wrote",
-        "EN": "YOU WROTE THIS.",
-        "not": "Anti-AutoDeploy tezi tek cümlede. Oyun senin yerine yazmadı."
-      },
-      {
         "anahtar": "footing.mantra.remembers",
         "EN": "A FOOTING REMEMBERS. IT DOES NOT LIFT.",
         "not": "Çarpan-yok yasası tek cümlede. 'Lift' = kaldırmak/yükseltmek."
@@ -163,6 +158,7 @@
       }
     ],
     "cevrilenler": [
+      "footing.mantra.wrote",
       "footing.title",
       "footing.empty.title",
       "footing.empty.body",

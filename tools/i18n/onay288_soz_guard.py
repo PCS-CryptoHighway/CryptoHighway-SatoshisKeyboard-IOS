@@ -31,7 +31,10 @@ LOC = KOK / "CryptoHighway" / "Localization"
 BAYTLAR = [
     ("Localizable", "lfa.mantra.line1", "STOP COUNTING", "SAYMAYI BIRAK", "f6c52b4190df"),
     ("Localizable", "lfa.mantra.line2", "JUST ATTACK", "SADECE SALDIR", "491da1aea635"),
+    ("Footing", "footing.mantra.wrote", "YOU WROTE THIS.", "BUNU SEN YAZDIN.", "cb9a5caec7cf"),
 ]
+PAKET = KOK / "ContentPacks" / "durus-hafizasi"
+DURUS_MUT = KOK / "tools" / "numbers" / "durus_hafizasi_mutasyon.py"
 
 
 def sha(s: str) -> str:
@@ -82,6 +85,25 @@ def main() -> int:
     if kopya and re.search(r'^\s*"lfa\.mantra\.line[12]"\s*:', kopya, flags=re.M):
         yasa["K"].append("tr_etiket_kopyasi_guard ISTISNA: lfa.mantra.line1/2 bayat muafiyet olarak duruyor")
 
+    # ── K · G10 footing.mantra.wrote: canlı tablo = paket; [K] listesinden çıktı (NOT-1) ──
+    import json
+    paket_tr = strings_kayitlari(oku(PAKET / "Footing.tr.strings.pending", yasa))
+    if paket_tr and paket_tr.get("footing.mantra.wrote") != "BUNU SEN YAZDIN.":
+        yasa["K"].append(f"Footing.tr.strings.pending: wrote «{paket_tr.get('footing.mantra.wrote')}» ≠ canlı tablo baytı")
+    icerik = oku(PAKET / "durus-hafizasi-icerik.json", yasa)
+    if icerik:
+        try:
+            m = json.loads(icerik).get("metinler", {})
+            if any(x.get("anahtar") == "footing.mantra.wrote" for x in m.get("mantralar_K", [])):
+                yasa["K"].append("durus-hafizasi-icerik.json: footing.mantra.wrote hâlâ `mantralar_K`de (Y12 TR'yi kırmızı sayar)")
+            if "footing.mantra.wrote" not in m.get("cevrilenler", []):
+                yasa["K"].append("durus-hafizasi-icerik.json: footing.mantra.wrote `cevrilenler`de değil")
+        except ValueError as e:
+            yasa["V1"].append(f"durus-hafizasi-icerik.json ayrıştırılamadı ({e})")
+    mut = oku(DURUS_MUT, yasa)
+    if mut and '"footing.mantra.wrote" = "BUNU SEN YAZDIN.";' in mut:
+        yasa["K"].append("durus_hafizasi_mutasyon m15 hâlâ onaylı TR baytını «ihlal» diye yazıyor (mutasyon yeşil kalır)")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 onay288_soz:")
@@ -90,7 +112,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ onay288_soz: B {len(BAYTLAR)} anahtar kesin baytta (TR sha tabloyla aynı, EN değişmedi) · "
-          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil")
+          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında")
     return 0
 
 

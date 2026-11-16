@@ -16,8 +16,11 @@
 "footing.title" = "DİZİLİMLERİN";
 "footing.subtitle" = "Altı parça, kendi elinle yazılmış.";
 
+/* ── Yazma geri bildirimi — TR (Onay 288 G10 F6: mantra satırında değil
+ *    `sonuc` satırında çizilir → eylem geri bildirimi, [K] değil) ──────── */
+"footing.mantra.wrote" = "BUNU SEN YAZDIN.";
+
 /* ── Mantralar [K] — EN ile AYNEN aynı ───────────────────────────────── */
-"footing.mantra.wrote" = "YOU WROTE THIS.";
 "footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
 "footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
 "footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
