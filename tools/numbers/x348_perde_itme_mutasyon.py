@@ -164,6 +164,9 @@ MUTANTLAR = [
     ("M52 görünmeyen kopya da yanıtlar", MAGAZA, "            guard let istek, ekranda else { return }\n",
      "            guard let istek else { return }\n", "M"),
     ("M53 aynı sekmede de titreşir", MAGAZA, "            guard selectedTab != istek.sekme else { return }\n", "", "M"),
+    ("M55 yerinde istek şeridin hissini atlar (titreşimsiz)", MAGAZA, "        hapticFeedback()\n        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n",
+     "        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {\n            selectedTab = tab\n", "M"),
+    ("M56 SK Item Terminal üstteyken ses düşmez", ROUTER, "            if activePath.last == .newTerminal { itmeYutuldu() }   // zaten üstte: itme yok, ses düşer\n", "", "S"),
     ("M54 ekranda hiç düşmez", MAGAZA, "            ekranda = false\n", "", "M"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]

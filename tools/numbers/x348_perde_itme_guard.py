@@ -74,11 +74,10 @@ MAGAZA_ISTEK = """        .onChange(of: router.magazaSekmeIstegi) { _, istek in
             guard let istek, ekranda else { return }
             router.magazaSekmeIstegi = nil
             guard selectedTab != istek.sekme else { return }
-            hapticFeedback()
-            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
-                selectedTab = istek.sekme
-            }
+            sekmeyiSec(istek.sekme)
         }"""
+SEKME_SEC = ["hapticFeedback()", "withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {",
+             "selectedTab = tab", "}"]
 LOBI = UYG / "View" / "Main" / "Clash" / "ClashLobbyView.swift"
 
 # Yığın → sekme (yönlendiricinin `activePath` eşlemesiyle aynı).
@@ -486,6 +485,8 @@ def main() -> int:
         yasa["S"].append("`triggerNavLoading` sesi kendisi çalıyor / sıraya koymuyor (ses itmeden ÖNCE: yutulan dokunuş ses verir)")
     if len(re.findall(r"\bbekleyenSes\s*=\s*true\b", r)) != 1:
         yasa["S"].append("`bekleyenSes = true` `triggerNavLoading` dışında da yazılıyor")
+    if "if activePath.last == .newTerminal { itmeYutuldu() }" not in govde(r, "func navigateToTerminal("):
+        yasa["S"].append("SK `navigateToTerminal` Item Terminal zaten üstteyken sesi düşürmüyor")
     if satirlar(govde(r, "private func itmeYutuldu()")) != ["bekleyenSes = false"]:
         yasa["S"].append("`itmeYutuldu` sıradaki sesi düşürmüyor")
     for satir in r.split("\n"):
@@ -508,6 +509,9 @@ def main() -> int:
     if MAGAZA_ISTEK not in magaza:
         yasa["M"].append("`PurchaseScreen` Mağaza isteğini yerinde tüketmiyor (`.onChange(of: router.magazaSekmeIstegi)`: "
                          "yalnız ekrandayken · sıfırla · farklı sekmede şeridin titreşimi + hareketi)")
+    if satirlar(govde(magaza, "private func sekmeyiSec(_ tab: PurchaseTab)")) != SEKME_SEC \
+            or not re.search(r"Button \{\s*sekmeyiSec\(tab\)\s*\}", magaza):
+        yasa["M"].append("Mağaza'nın sekme geçişi tek yoldan değil (`sekmeyiSec`: şerit dokunuşu ve yerinde istek aynı his + hareket)")
     if not re.search(r"\.onAppear \{\s*ekranda = true", magaza) or not re.search(r"\.onDisappear \{\s*ekranda = false", magaza):
         yasa["M"].append("`PurchaseScreen` `ekranda`yı `onAppear` / `onDisappear`de yazmıyor (görünmeyen kopya da yanıtlar)")
 

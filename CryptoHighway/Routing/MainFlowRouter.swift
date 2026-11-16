@@ -1200,7 +1200,8 @@ final class MainFlowRouter: ObservableObject {
                 SKKabukDurumu.ortak.dunyaIste(.signal)
                 return
             }
-            activePath.append(.newTerminal)   // zaten üstteyse çift itme kapısı yutar (ses de düşer)
+            if activePath.last == .newTerminal { itmeYutuldu() }   // zaten üstte: itme yok, ses düşer
+            if activePath.last != .newTerminal { activePath.append(.newTerminal) }
             return
         }
         // Aktif yığına push — Signal (iniş) ya da Streak, hangisi öndeyse.

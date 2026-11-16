@@ -519,14 +519,19 @@ struct PurchaseScreen: View {
         .buttonStyle(ScaleButtonStyle())
     }
 
+    /// Sekme geçişinin TEK yolu: şeritteki dokunuş ve yerinde Mağaza isteği (X348 · D2) aynı his + hareket.
+    private func sekmeyiSec(_ tab: PurchaseTab) {
+        hapticFeedback()
+        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
+            selectedTab = tab
+        }
+    }
+
     private var purchaseTabBar: some View {
         HStack(spacing: 0) {
             ForEach(PurchaseTab.allCases, id: \.self) { tab in
                 Button {
-                    hapticFeedback()
-                    withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
-                        selectedTab = tab
-                    }
+                    sekmeyiSec(tab)
                 } label: {
                     Text(tab.displayName)
                         .font(.inter(normalize(12), weight: .semibold))
@@ -572,10 +577,7 @@ struct PurchaseScreen: View {
             guard let istek, ekranda else { return }
             router.magazaSekmeIstegi = nil
             guard selectedTab != istek.sekme else { return }
-            hapticFeedback()
-            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
-                selectedTab = istek.sekme
-            }
+            sekmeyiSec(istek.sekme)
         }
         .onAppear {
             ekranda = true
