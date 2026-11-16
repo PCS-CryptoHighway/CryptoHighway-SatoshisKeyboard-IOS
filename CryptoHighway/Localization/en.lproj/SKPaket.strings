@@ -8,9 +8,9 @@
 /* Server sk-paket/paket.service.ts:249 `keysKapali()` öneki (409 PACK_CURRENCY_CLOSED). */
 "paket.hata.keysKapali" = "KEYS can't open packs yet.";
 /* Server sk-forge/engel.rules.ts:128 `keysKaynakSatiri(true)`. */
-"paket.keys.kaynak.kazanilir" = "KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought.";
+"paket.keys.kaynak.kazanilir" = "KEYS are earned only from Ranked ranking at the daily cutoff; they can't be bought.";
 /* Server sk-forge/engel.rules.ts:132 `keysKaynakSatiri(false)`. */
-"paket.keys.kaynak.kazanilmaz" = "Craft ranking doesn't pay KEYS yet; KEYS can't be bought.";
+"paket.keys.kaynak.kazanilmaz" = "Ranked ranking doesn't pay KEYS yet; KEYS can't be bought.";
 /* Server sk-paket/paket.service.ts:254 (409 GIFT_PACK_USED). */
 "paket.hata.hediyeKullanildi" = "The gift pack is already open.";
 /* Server sk-paket/paket.service.ts:291 (400 GIFT_PACK_COSMETIC_ONLY). */

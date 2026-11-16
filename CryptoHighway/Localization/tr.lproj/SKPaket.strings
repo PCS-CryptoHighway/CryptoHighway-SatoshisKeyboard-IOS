@@ -7,9 +7,9 @@
 /* Server sk-paket/paket.service.ts:249 TR öneki. */
 "paket.hata.keysKapali" = "KEYS ile henüz paket açılamaz.";
 /* Server sk-forge/engel.rules.ts:129. */
-"paket.keys.kaynak.kazanilir" = "KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz.";
+"paket.keys.kaynak.kazanilir" = "KEYS yalnız Ranked sıralamasından, günlük kesimde kazanılır; satın alınamaz.";
 /* Server sk-forge/engel.rules.ts:133. */
-"paket.keys.kaynak.kazanilmaz" = "Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.";
+"paket.keys.kaynak.kazanilmaz" = "Ranked sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.";
 /* YENİ TR. */
 "paket.hata.hediyeKullanildi" = "Hediye paketi zaten açıldı.";
 /* YENİ TR — ⓘ TR `packs.gift.nedir` terimiyle ("kozmetik paketi"). */

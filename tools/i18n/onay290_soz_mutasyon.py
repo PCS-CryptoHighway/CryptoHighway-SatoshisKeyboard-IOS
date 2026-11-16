@@ -19,6 +19,9 @@ COINS = "CryptoHighway/SK/Coin/SKCoinsGovdesi.swift"
 COIN_EN = "CryptoHighway/Localization/en.lproj/SKCoin.strings"
 COIN_TR = "CryptoHighway/Localization/tr.lproj/SKCoin.strings"
 COIN_YEDEK = "CryptoHighway/SK/Coin/SKCoinMetin.swift"
+PAKET_EN = "CryptoHighway/Localization/en.lproj/SKPaket.strings"
+PAKET_TR = "CryptoHighway/Localization/tr.lproj/SKPaket.strings"
+PAKET_METIN = "CryptoHighway/SK/Paket/SKPaketMetin.swift"
 
 MUTANTLAR = [
     ("M1 (2) rozet yine ham raf kodu", CARAVAN, "SKRozet(metin: Self.hatRozeti(satir.line)", "SKRozet(metin: satir.line", "C"),
@@ -28,6 +31,11 @@ MUTANTLAR = [
     ("M5 (2) EN yedek tablodan ayrıştı", COIN_YEDEK, '"caravan.resmi.hat.doktrin": "DOCTRINE",', '"caravan.resmi.hat.doktrin": "Doctrine",', "B"),
     ("M6 (2) yan bulgu: OFFLINE yine literal (Caravan)", CARAVAN, 'SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlAmber)', 'SKRozet(metin: "OFFLINE", renk: .rdlAmber)', "C"),
     ("M7 (2) aynı rol: OFFLINE literal (COINS)", COINS, 'SKRozet(metin: AppLocale.t("sk.rozet.cevrimdisi", value: "OFFLINE"), renk: .rdlAmber)', 'SKRozet(metin: "OFFLINE", renk: .rdlAmber)', "C"),
+    ("M8 (3b) TR yine Craft", PAKET_TR, '"KEYS yalnız Ranked sıralamasından', '"KEYS yalnız Craft sıralamasından', "B"),
+    ("M9 (3b) EN yedek yine Craft (tablo doğru)", PAKET_METIN, '"Ranked ranking doesn\'t pay KEYS yet; KEYS can\'t be bought."', '"Craft ranking doesn\'t pay KEYS yet; KEYS can\'t be bought."', "P"),
+    ("M10 (3b) EN «leaderboards» (NOT-7 B, yeni söz)", PAKET_EN, '"KEYS are earned only from Ranked ranking', '"KEYS are earned only from Ranked\'s leaderboards', "B"),
+    ("M11 (3b) hata birleşimi boşluksuz", PAKET_METIN, 't("paket.hata.keysKapali") + " " + keysKaynak(kazanilir: false)', 't("paket.hata.keysKapali") + keysKaynak(kazanilir: false)', "P"),
+    ("M12 (3b) başka SKPaket satırında Play", PAKET_TR, '"paket.hata.keysKapali" = "KEYS ile henüz paket açılamaz.";', '"paket.hata.keysKapali" = "KEYS ile henüz Play paketi açılamaz.";', "P"),
     ("KONTROL yorum satırı", CARAVAN, "    static func hatRozeti(_ line: String) -> String {", "    // kontrol\n    static func hatRozeti(_ line: String) -> String {", None),
 ]
 

@@ -11,6 +11,9 @@ Kaynak: `DENETIM-TR-ONAY-290.md` «Kesin baytlar» + «Uygulama» (2) · (3b) ·
      basmaz — `SKCaravanOfficial.hatRozeti` iki kodu `SKCoin` anahtarına eşler, bilinmeyen kodda ham değer;
      kart rozeti `hatRozeti(satir.line)`. Yan bulgu (NOT-11 (5)): `SK/**`'da «OFFLINE» rozeti anahtarsız
      literal değil — var olan `sk.rozet.cevrimdisi` (TR «ÇEVRİMDIŞI»).
+  P  PAKET (3b · X341 b iOS yarısı): KEYS kaynak cümlesinde mod adı «Ranked» (plan § 0.3: Play/Craft → Fun/Ranked);
+     `SKPaket` tablolarında «Craft» / «Play» 0; paket hatası ekranda `paket.hata.keysKapali` + boşluk + (3b-2)
+     birleşik baytı (okurun «ekranda» sha'sı, iki dil) ve birleştiren kod yerinde.
   V  VAKUM — kaynaklar okunur; okunamayan = 🔴 (bakamadım ≠ temiz).
 
 Koşum: python3 tools/i18n/onay290_soz_guard.py · Mutasyon: `onay290_soz_mutasyon.py` (SK_ONAY290_KOK=<kopya>).
@@ -34,7 +37,12 @@ LOC = UYG / "Localization"
 BAYTLAR = [
     ("2-E", "SKCoin", "caravan.resmi.hat.ekipman", "9c1bc9516ab0", "b1182bda74c7", "SK/Coin/SKCoinMetin.swift"),
     ("2-D", "SKCoin", "caravan.resmi.hat.doktrin", "8282ffeb8bb2", "38812f4880c4", "SK/Coin/SKCoinMetin.swift"),
+    ("3b-1", "SKPaket", "paket.keys.kaynak.kazanilir", "dfa015ab47c1", "2f49a626e402", "SK/Paket/SKPaketMetin.swift"),
+    ("3b-2", "SKPaket", "paket.keys.kaynak.kazanilmaz", "e4699dc24eec", "68a64968134e", "SK/Paket/SKPaketMetin.swift"),
 ]
+# (3b) ekranda: keysKapali + " " + kazanilmaz
+EKRAN_3B = {"en": "8b72c61e307d", "tr": "c8d066a6436a"}
+PAKET_METIN = UYG / "SK" / "Paket" / "SKPaketMetin.swift"
 
 CARAVAN = UYG / "SK" / "Ekranlar" / "SKCaravanOfficial.swift"
 
@@ -49,7 +57,7 @@ def kod(src: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"B": [], "C": [], "V": []}
+    yasa: dict[str, list[str]] = {"B": [], "C": [], "P": [], "V": []}
 
     def oku(p: Path) -> str:
         try:
@@ -112,6 +120,24 @@ def main() -> int:
     if tablo("tr", "Localizable").get("sk.rozet.cevrimdisi") != "ÇEVRİMDIŞI":
         yasa["C"].append("sk.rozet.cevrimdisi TR «ÇEVRİMDIŞI» değil")
 
+    # ── P · KEYS kaynak cümlesi (3b) ─────────────────────────────────────
+    for dil, beklenen in EKRAN_3B.items():
+        tb = tablo(dil, "SKPaket")
+        if not tb:
+            yasa["V"].append(f"{dil} SKPaket tablosu boş")
+            continue
+        for a, d in tb.items():
+            if re.search(r"\b(Craft|Play)\b", d):
+                yasa["P"].append(f"{dil} SKPaket {a}: eski mod adı «{d}»")
+        ekran = tb.get("paket.hata.keysKapali", "") + " " + tb.get("paket.keys.kaynak.kazanilmaz", "")
+        if sha(ekran) != beklenen:
+            yasa["P"].append(f"{dil} paket hatası ekranda «{ekran}» sha {sha(ekran)} ≠ {beklenen}")
+    pm = kod(oku(PAKET_METIN))
+    if 't("paket.hata.keysKapali") + " " + keysKaynak(kazanilir: false)' not in pm:
+        yasa["P"].append("paket hatası birleşimi (keysKapali + boşluk + kazanilmaz) yerinde değil")
+    if re.search(r'"paket\.[^"]+":\s*"[^"]*\b(Craft|Play)\b', pm):
+        yasa["P"].append("SKPaketMetin EN yedekte eski mod adı")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         for k, v in kirmizi.items():
@@ -119,7 +145,7 @@ def main() -> int:
                 print(f"{k} {s}")
         print(f"🔴 onay290_soz: {sum(len(v) for v in kirmizi.values())} ihlal")
         return 1
-    print(f"✅ onay290_soz: B {len(BAYTLAR)} kesin bayt (EN+TR+yedek) · C rozet EQUIPMENT/DOCTRINE → TEÇHİZAT/DOKTRİN, OFFLINE literali 0 ({len(sk_dosya)} SK dosyası)")
+    print(f"✅ onay290_soz: B {len(BAYTLAR)} kesin bayt (EN+TR+yedek) · C rozet EQUIPMENT/DOCTRINE → TEÇHİZAT/DOKTRİN, OFFLINE literali 0 ({len(sk_dosya)} SK dosyası) · P KEYS «Ranked» + ekranda 2 dil")
     return 0
 
 
