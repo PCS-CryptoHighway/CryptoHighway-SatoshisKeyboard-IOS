@@ -1,12 +1,17 @@
 ## 2026-11-16 · iOS X321 Ajan T — TF 2017 son doğrulama (Y5 · X317 · X296) · dal `sk-x321-train-basarim`, taban origin/sk **686d1c18** · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
 
-| Kalem | Hüküm | Kök | Commit |
+| Kalem | Hüküm | Kök | Commit · nöbet · kare |
 |---|---|---|---|
-| Y5 · Patikalar BAĞLANIYOR'da | ONARILDI (kod) · kare bekliyor | Günlük 11-16 01:15: ilk girişte `GET /sk/train/yollar` YOK, ikinci girişte 2×200; `/sk/path` 404 Patikalar'ın ucu değil (üst çubuk REHBER + Streak). `SKTrainVeri.yukle` hâli `.soruluyor`dan yalnız cevapla çıkarıyordu (`istemde` → `.soruluyor`, X133). Yeniden üretim 2/2 temiz (Fun → çekmece PATİKALAR; REHBERLER → çekmece PATİKALAR: ikisinde de yollar 200, kart doldu) | 990af156 |
-| X317 · `fetchSignalProgress` | sürüyor | — | — |
-| X296 · ders listesi konumu | sürüyor | — | — |
+| Y5 · Patikalar BAĞLANIYOR'da | ONARILDI | Günlük 11-16 01:15: ilk girişte `GET /sk/train/yollar` YOK, ikinci girişte 2×200; `/sk/path` 404 Patikalar'ın ucu değil (üst çubuk REHBER + Streak; bayrak bu hesapta kapalı). `SKYollar.swift` `SKTrainVeri.yukle`: hâl `.soruluyor`dan yalnız cevapla çıkıyordu (`istemde` → `.soruluyor`, X133) → görünüm ekranda kalırsa sonsuza dek BAĞLANIYOR. Onarım `SKTrainBaglanmaSiniri` (X302 emsali): `baglanmaMs` dolar, hâl hâlâ `.soruluyor`sa OFFLINE. Aynı rol 5 kök (Train kökü · LESSONS · oynatıcı · PATHS/PROGRESS · iskelet) | 990af156 · `x321_train_basarim` Y R O · `t/y5-tr-patikalar-cekmece-ilk-giris` |
+| X317 · `fetchSignalProgress` | KUSUR DEĞİL (bu ortamda) · kod yok | Uç açık: `/intel/progress` 11-15 634×200 + 1×429 (23:19:05), 11-16 171×200, hata günlüğünde 0. Simülatörde ilerleme geliyor (Streak EN UZUN 2 · REKORA 2; teşhis izinde hata 0). İlerleme okunmazsa başarım satırları zaten «—» (`AchievementsViewModel.okunduysa` → `ZeroLaw.unknownTight`, `okunamaz_sifir_guard`); başarım koşulu değişmedi. Görülebilen tek düşüş 429 | — · `t/x317-tr-streak-ilerleme-geldi` · `t/x317-tr-basarilar-ust` |
+| X296 · ders listesi konumu | ONARILDI | `SKTrainKoku.swift` BUGÜNÜN DERSİ «DEVAM» yalnız LESSONS'ı açıyordu; liste en üstten başlıyordu. Kök `SKDersListesi.devamDersi = d.id` yazar, liste ilk HEPSİ cevabında okur, siler, ders listedeyse `scrollTo(.top)` | 962e749f · `x321_train_basarim` D · `t/x296-tr-kok-bugunun-dersi` → `t/x296-tr-devam-liste-derse-kaydi` |
 
-Sıradaki: X296 kodu + nöbet; X317 ölçüm yazımı; kareler (SK-ork-2017, hesap kilidi).
+- **Nöbet:** yeni `x321_train_basarim_guard` (+ `x321_train_basarim_mutasyon.py` 18/18; swiftc 4 vaka); NOBET_TABANI 620 → **621**.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **621 nöbet, kırmızı 0** (962e749f) · Debug `BUILD SUCCEEDED` · `Package.resolved` temiz.
+- **Kareler** `TF-2017-kanit/x321-kare/t/` (SK-ork-2017, TR, kendi Debug build'i 962e749f).
+- **Ölçülemedi:** Y5'in asılı kalma anı yeniden üretilemedi (3/3 temiz giriş) → OFFLINE'a düşüş karesi yok, swiftc vakasıyla kanıtlı · Achievements ızgara satırlarının karesi (yalnız üst ve Streak ilerlemesi) · EN kareleri.
+- **Olay:** 04:16 kilit `mkdir` başarısızken (K tutuyordu) kurulum yanlışlıkla koştu; K'nin `dd-x289` build'i hemen geri kuruldu ve açıldı (04:16:39). Ayrıca kare sırasında Pro coini ETH → BTC kaydı ve «Tümünü Kapat» sayfası açılıp ONAYSIZ kapatıldı (açık pozisyon 0, POST yok).
+- **Sıradaki:** iniş (orkestra).
 
 ## 2026-11-16 · iOS X319 · X320 — TF 2017 son doğrulama (Y8 · Y3 · Y4) · dal `sk-x319-kabuk-sekme`, taban origin/sk **7629847f** · worktree `IOS-x289` · orkestra 6fcba1c4 (Ajan N) · **push yok, iniş orkestranın**
 
