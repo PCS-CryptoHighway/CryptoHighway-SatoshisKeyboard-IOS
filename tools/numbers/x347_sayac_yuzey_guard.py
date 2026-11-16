@@ -26,6 +26,10 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       bir yeniden kuruluyordu; boş listede bile saniyede bir uyanıyordu. Her sayaç kendi `TimelineView(.countdown(
       deadline:))` yaprağında; kök ve kartlar saat parametresi (`simdi`) taşımaz; tur masasının son 5 saniye vurgusu iki
       anlık `.explicit` takviminde. Çok bitişli takvim (`otekiler` · `.countdown(deadlines:)`) yok.
+      Aynı kalıp, aynı yol (4. tur): Arena Royale lobi kartı ve Train P08 pozisyon kartı — sayaç metni yaprakta; P08'in
+      zamana bağlı öteki çizimi (funding anı geçti → «bekleniyor») iki anlık `.explicit` takviminde.
+  N · Yuvarlanan sayaç rakamı kendi katmanında (X256 emsali): `.contentTransition(.numericText())` taşıyan sayaç satırı
+      `.skKendiKatmani()` de taşır (yoksa satırın tamamı her animasyon karesinde yeniden boyanır).
   G · Sayacın KENDİ takvimi: sayaç metni basan her satır bir GERİ SAYIM takviminin (`TimelineView(.countdown(…))` /
       `TimelineView(CountdownSchedule(…))`) kapanış bloğunun içindedir — ya da satırın işlevi o blokta çağrılır (tek
       sekme: `sayacIcerigi` · `denemeCipi` · `serit` …). Dosyada herhangi bir `TimelineView(` yetmez. Bilerek durağan
@@ -378,6 +382,16 @@ def main() -> int:
     tm = kodlar.get("SK/Ekranlar/Arcade/SKTurMasasi.swift", "")
     yasa("C", "TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in" in tm and "kilit.map { [$0.addingTimeInterval(-5), $0] } ?? [.distantFuture]" in tm,
          "tur masasının son 5 saniye vurgusu iki anlık takvimde değil (kart saniyede bir kurulur ya da vurgu hiç dönmez)")
+    ry = kodlar.get("SK/Arena/SKArenaRoyaleEkrani.swift", "")
+    yasa("C", bool(re.search(r"TimelineView\(\.countdown\(deadline: vm\.baslangicAni\)\) \{ ctx in\s*let kalan = vm\.baslangicaKalan\(ctx\.date\)\s*Text\(verbatim: kalan\.map", ry))
+         and ry.count("TimelineView(.countdown(deadline: vm.baslangicAni))") == 1,
+         "Arena Royale lobi kartı: sayaç yaprakta değil (bütün kart takvim kapanışında, son 5 dakikada saniyede bir kurulur)")
+    yasa("C", "TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in" in p08
+         and "return [an, an.addingTimeInterval(1)]" in blok(p08, "private static func fundingAnlari("),
+         "P08 pozisyon kartı sayaç takviminin kapanışında (ara hâl için iki anlık `.explicit` takvim yeter)")
+    yasa("C", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: Date\(timeIntervalSince1970: g\.funding\.sonrakiMs / 1_000\)\)\) \{ an in\s*"
+                             r"let simdiMs = SKTrainZaman\.simdi\(an\.date\)\.timeIntervalSince1970 \* 1_000\s*Text\(verbatim: String\(format: AppLocale\.t\(\"sk\.train\.p08\.fundingSonraki\"", p08)),
+         "P08 funding sayacı yaprakta değil (`fundingSatiri` içinde, yalnız sayaç metnini saran geri sayım takvimi)")
     for rel, t in kodlar.items():
         yasa("C", "enYakinKilit" not in t and "sayacAnlari" not in t, f"{rel}: ekran başına tek takvim kaynağı geri geldi (`enYakinKilit` / `sayacAnlari`)")
 
@@ -398,6 +412,9 @@ def main() -> int:
             if not takvimde(t, L, i):
                 yasa("G", rel in DURAGAN, f"{yer}: sayaç metni kendi geri sayım takviminin içinde değil (`TimelineView(.countdown…)` kapanışı)")
             z = zincir(L, i)
+            # N
+            if ".contentTransition(.numericText())" in z:
+                yasa("N", ".skKendiKatmani()" in z, f"{yer}: yuvarlanan sayaç rakamı kendi katmanında değil (`.skKendiKatmani()`; X256)")
             # L
             muaf = next((g for (d, parca), g in L_MUAF.items() if d == rel and parca in s), None)
             if muaf is None:
@@ -431,7 +448,7 @@ def main() -> int:
         print(f"🔴 x347_sayac_yuzey: {len(hata_l)} ihlal")
         return 1
     print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN) · "
-          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · C sayaç yaprakta · G kendi takvimi (durağan {len(DURAGAN_SATIR)} dosya çivili) · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
+          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · C sayaç yaprakta (Arcade · Events · Royale · P08) · N yuvarlanan rakam kendi katmanında · G kendi takvimi (durağan {len(DURAGAN_SATIR)} dosya çivili) · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
           f"{satir_sayisi} sayaç satırı")
     return 0
 

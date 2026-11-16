@@ -47,6 +47,7 @@ struct QuestStripView: View {
                 Text(DayClock.countdownText(from: context.date))
                     .monospacedDigit()
                     .contentTransition(.numericText())
+                    .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında
                     .lineLimit(1)
                     .accessibilityLabel(DayClock.countdownSesli(from: context.date))
             }

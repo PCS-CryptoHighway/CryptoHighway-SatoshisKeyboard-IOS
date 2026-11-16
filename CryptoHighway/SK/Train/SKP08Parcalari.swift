@@ -639,9 +639,10 @@ struct SKP08PozisyonSatiri: View {
         let dil = AppLocale.paraDili
         let m = canliVar ? g.mesafe : nil
         let renk = canliVar ? SKP08Sunum.renk(g.bant) : Color.rdlSoluk
-        // 554 K1: takvim funding anına göre (P06 d1 D1 emsali) — uzakken dakikada, son 5 dk'da saniyede bir; sabit saniyelik
-        // takvim bütün satırı her saniye yeniden kuruyordu. Sayaç metni (`SKM3Bicim.geriSayim`, X347) kadansın çözünürlüğünü basar.
-        TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in
+        // X347 (554 K1'in devamı): kartın zamana bağlı TEK çizimi ara hâldir (funding anı geçti → «bekleniyor»); o an için
+        // iki anlık takvim yeter. Sayaç metni kendi yaprağında (`fundingSatiri`, funding anına sayan `CountdownSchedule`):
+        // eskiden bütün kart (kaydırıcı, mesafe, tuşlar) sayaç takviminin kapanışındaydı, son 5 dakikada saniyede bir kurulurdu.
+        TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in
             let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
             let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
             let kilitli = mesgul || ara == .tasfiyeEdiliyor
@@ -691,7 +692,7 @@ struct SKP08PozisyonSatiri: View {
                 SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,
                                     centikler: [g.esikAtr.uyari, g.esikAtr.veri])
                 durumSatiri(ara: ara)
-                fundingSatiri(simdiMs: simdiMs, ara: ara, dil: dil)
+                fundingSatiri(ara: ara, dil: dil)
                 HStack {
                     Text(verbatim: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"))
                         .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
@@ -738,9 +739,17 @@ struct SKP08PozisyonSatiri: View {
         }
     }
 
+    /// Kartın yeniden kurulacağı anlar (cihaz ekseninde): sunucunun funding anı ve bir saniye sonrası (ara hâl `>=` ile
+    /// döner; ikinci an kayan nokta payı). Sunucu farkı düşülür — takvim cihaz saatiyle çalışır.
+    private static func fundingAnlari(_ sonrakiMs: Double) -> [Date] {
+        let simdi = Date()
+        let an = Date(timeIntervalSince1970: sonrakiMs / 1_000).addingTimeInterval(-SKTrainZaman.simdi(simdi).timeIntervalSince(simdi))
+        return [an, an.addingTimeInterval(1)]
+    }
+
     /// FONLAMA net + sıradaki an (sunucu saati); an geçtiyse kayıt beklenir (sessiz donma yok).
     @ViewBuilder
-    private func fundingSatiri(simdiMs: Double, ara: SKP08Saf.AraHal?, dil: SKParaDili) -> some View {
+    private func fundingSatiri(ara: SKP08Saf.AraHal?, dil: SKParaDili) -> some View {
         let net = SKTrainPara.dolar(g.funding.netP1x)
         HStack {
             Text(verbatim: AppLocale.t("sk.train.etiket.funding", value: "FUNDING"))
@@ -751,13 +760,16 @@ struct SKP08PozisyonSatiri: View {
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber).skTekSatir()
             } else {
                 // X347: sayaç kadansın çözünürlüğünde, tek kapıdan (`SKM3Bicim.geriSayim`): uzakken «7 sa 3 dk», son 5
-                // dakikada saniye. 5 dk – 1 sa bandında «59:50» onar onar atlıyordu (takvim 10 sn).
+                // dakikada saniye. 5 dk – 1 sa bandında «59:50» onar onar atlıyordu (takvim 10 sn). Kendi yaprağında.
+                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in
+                let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
                                       SKSanalDolar.pnl(net, dil: dil), SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skParaYonRengi(net)).skTekSatir()
                     .accessibilityLabel(String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
                                                SKSanalDolar.pnl(net, dil: dil),
                                                SKM3Bicim.geriSayimSesli((g.funding.sonrakiMs - simdiMs) / 1_000)))
+                }
             }
         }
     }

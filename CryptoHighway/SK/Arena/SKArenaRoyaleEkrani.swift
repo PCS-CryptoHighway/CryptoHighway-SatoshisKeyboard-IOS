@@ -72,16 +72,19 @@ private struct SKArenaLobiKarti: View {
         let azami = vm.durum?.next.seatsMax ?? SKArenaSabitleri.royaleOyuncu
         let koltuklar = seated ? (vm.royale?.seats ?? []) : []
         SKYuzeyKarti(baslik: SKArenaMetin.f("arena.royale.title", piyasa, azami), bilgi: "arena.royale") {
-            TimelineView(.countdown(deadline: vm.baslangicAni)) { ctx in
-                let kalan = vm.baslangicaKalan(ctx.date)
-                VStack(spacing: normalizeHeight(8)) {
+            // X347: sayaç kendi yaprağında — eskiden bütün kart (koltuk ızgarası, tuşlar, kurallar) takvim kapanışındaydı
+            // ve son 5 dakikada saniyede bir yeniden kuruluyordu. Şimdi saniyede yalnız sayaç metni boyanır.
+            VStack(spacing: normalizeHeight(8)) {
                     Text(SKArenaMetin.t(seated ? "arena.royale.yoursStarts" : "arena.royale.nextStarts"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                    TimelineView(.countdown(deadline: vm.baslangicAni)) { ctx in
+                    let kalan = vm.baslangicaKalan(ctx.date)
                     Text(verbatim: kalan.map { SKM3Bicim.geriSayim($0) } ?? "—")
                         .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(seated && (kalan ?? 99) <= 10 ? Color.rdlZarar : Color.rdlVurgu)
                         .onChange(of: Int((kalan ?? 0).rounded(.up))) { _, sn in if seated { vm.saniye(sn) } }
                         .accessibilityLabel(kalan.map { SKM3Bicim.geriSayimSesli($0) } ?? "—")
+                    }
                     Text(verbatim: SKArenaMetin.cogul("arena.royale.seats", koltuk, azami))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKArenaKoltukIzgarasi(koltuklar: koltuklar, sayi: koltuk, azami: azami)
@@ -102,9 +105,8 @@ private struct SKArenaLobiKarti: View {
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Text(SKArenaMetin.t("arena.royale.rules.cancel"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                }
-                .frame(maxWidth: .infinity)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 }

@@ -468,6 +468,7 @@ struct DailyChallengeView: View {
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
+                        .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında
                         .accessibilityLabel(vm.resetCountdownSesli ?? AppLocale.t("daily.card.syncing"))   // X347: VoiceOver kısaltmasız süre
                 }
             }

@@ -33,6 +33,8 @@ MASA = C + "SK/Ekranlar/Arcade/SKTurMasasi.swift"
 SERI = C + "View/Main/Streak/StreakHubView.swift"
 TUR = C + "SK/Train/SKTurDurumu.swift"
 ARCADE_KOK = C + "SK/Ekranlar/Arcade/SKArcadeKoku.swift"
+ROYALE = C + "SK/Arena/SKArenaRoyaleEkrani.swift"
+GUNLUK_SAYFA = C + "View/Main/DailyChallenge/DailyChallengeView.swift"
 EVENTS_KOK = C + "SK/Ekranlar/Events/SKEventsKoku.swift"
 EVENT_KARTI = C + "SK/Ekranlar/Events/SKEventKarti.swift"
 BILESEN = C + "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
@@ -69,6 +71,17 @@ MUTANTLAR = [
     ("M35 event kartı saatini dışarıdan alır", EVENT_KARTI, "    let servis: SKEventServisi\n", "    let servis: SKEventServisi\n    let simdi: Date\n", "C"),
     ("M36 tur masası vurgusu takvimsiz", MASA, "            TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in\n", "            SKZamanKabi(kilit) { vurgu in\n", "C"),
     ("M37 çekirdeğe çok bitişli takvim geri gelir", KADANS, "    let deadline: Date?\n\n    func entries(", "    let deadline: Date?\n    var otekiler: [Date] = []\n\n    func entries(", "C"),
+    ("M46 Royale lobi kartı yine takvim kapanışında (yaprak yalnız metni sarmaz)", ROYALE, "                    let kalan = vm.baslangicaKalan(ctx.date)\n                    Text(verbatim: kalan.map",
+     "                    let kalan = vm.baslangicaKalan(ctx.date)\n                    SKArenaKoltukIzgarasi(koltuklar: [], sayi: 0, azami: 0)\n                    Text(verbatim: kalan.map", "C"),
+    ("M47 P08 kartı yine sayaç takviminin kapanışında", P08, "        TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in\n",
+     "        TimelineView(CountdownSchedule(deadline: nil)) { an in\n", "C"),
+    ("M48 P08 funding sayacı yapraksız (takvimsiz metin)", P08, "                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in\n",
+     "                SKZamanKabi(g.funding.sonrakiMs) { an in\n", "G"),
+    ("M49 P08 kartının ikinci (pay) anı düşer", P08, "        return [an, an.addingTimeInterval(1)]\n", "        return [an]\n", "C"),
+    # N · yuvarlanan rakam kendi katmanında
+    ("M50 görev şeridi sayacı kendi katmanında değil", GOREV, "                    .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında\n", "", "N"),
+    ("M51 Günlük Operasyon hapı kendi katmanında değil", GUNLUK, "                    .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında\n", "", "N"),
+    ("M52 Günlük Operasyon sayfası sayacı kendi katmanında değil", GUNLUK_SAYFA, "                        .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında\n", "", "N"),
     # G · sayacın kendi takvimi
     ("M38 tur masası sayacı geri sayım takviminde değil (periyodik)", MASA, "                            TimelineView(.countdown(deadline: kilit)) { an in\n",
      "                            TimelineView(.periodic(from: .now, by: 10)) { an in\n", "G"),

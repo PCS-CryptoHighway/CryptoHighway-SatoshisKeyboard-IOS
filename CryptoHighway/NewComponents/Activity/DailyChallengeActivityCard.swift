@@ -203,6 +203,7 @@ struct DailyChallengeActivityCard: View {
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
+                    .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında
                     .skTekSatir()   // X347: hap içinde «23 sa 59 dk» iki satıra kırılmaz
                     .accessibilityLabel(vm.resetCountdownSesli ?? AppLocale.t("daily.card.syncing"))   // X347: VoiceOver kısaltmasız süre
             }

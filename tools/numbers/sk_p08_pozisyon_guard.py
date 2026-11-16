@@ -79,7 +79,9 @@ SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|k
 # X347: sayaç metni tek kapıdan (`SKM3Bicim.geriSayim` + VoiceOver `geriSayimSesli`, sn) — muaf ifade ms farkının sn'ye çevrimi.
 T2_MUAF = ("(g.funding.sonrakiMs - simdiMs) / 1_000",
            # 554 K1: sayaç TAKVİMİ funding anından (ms → Date; P06 `sayac.hedefMs / 1_000` emsali) — yerleşim, para değil.
-           "CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))")
+           "CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))",
+           # X347: kartın iki anlık takvimi (funding anı, cihaz ekseninde) — yerleşim, para değil.
+           "Date(timeIntervalSince1970: sonrakiMs / 1_000)")
 
 
 # T11 — `MMR` sabiti ⓘ formülüne yalnız bu satırlarla taşınır (okuma + iki çağrı); başka `mmr` T2'de kırmızı.
