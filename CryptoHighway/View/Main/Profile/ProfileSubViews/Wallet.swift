@@ -760,7 +760,10 @@ struct Wallet: View {
     private var cryptoMarketCard: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        // X358 (denetim tur 10 delta 5 · X352 kapısı, Pro uPnL çubuğunun aynısı): Server toplamı gelmediyse «—» soluk;
+        // eskiden bilinmeyen 0 «$0,00» basılıyordu. Gerçek 0 «$0,00» kalır.
+        let bilinen = realTimeVM.unrealizedPnlBilinen
+        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
         let hasPositions = !positionsVM.openPositions.isEmpty
 
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -806,8 +809,9 @@ struct Wallet: View {
             if hasPositions {
                 // dalga-8 (h.34 + KARAR 52): uPNL P1X'tir → sanal $ (÷100).
                 // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
-                let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
-                                        : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
+                let pnlString = !bilinen ? "—"
+                    : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                               : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text("uPNL")
@@ -884,11 +888,14 @@ struct Wallet: View {
     private var cryptoMarketRealizeSheet: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
+        // X358: kartla aynı kapı — Server toplamı gelmediyse «—» soluk (Pro realize sayfasının kalıbı).
+        let bilinen = realTimeVM.unrealizedPnlBilinen
+        let pnlColor: Color = !bilinen || pnl == 0 ? Color.rdlMetin.opacity(0.5) : (isPositive ? Color.rdlKazancCH : Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
-        let pnlString = pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
-                                : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili)
+        let pnlString = !bilinen ? "—"
+            : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                       : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {
