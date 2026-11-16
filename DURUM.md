@@ -1,3 +1,23 @@
+## 2026-11-16 · iOS X347 dördüncü tur — «aynı türden her yer» (Ajan C) · dal `sk-x347-sayac-yuzeyleri` (uç bd93ba97 üstüne) · worktree `IOS-x292` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
+
+Üçüncü tur raporunun «kalan» satırları kapandı (rol kuralı: tek örnek değil, aynı türden her yer).
+
+| Madde | Hüküm | Yapılan | Commit |
+|---|---|---|---|
+| 1 · `SKArenaRoyaleEkrani.swift:75` | AYNI KUSUR → kapandı | Bütün lobi kartı (koltuk ızgarası, tuşlar, kurallar) sayaç takviminin kapanışındaydı; takvim artık yalnız sayaç metnini sarar | 9f0dfeec |
+| 1 · `SKP08Parcalari.swift:644` | AYNI KUSUR → kapandı | Bütün pozisyon kartı funding sayacının takvimindeydi. Kartın zamana bağlı tek çizimi (funding anı geçti → «bekleniyor») iki anlık `.explicit` takvimde (an cihaz ekseninde + 1 sn pay); «sıradakine …» metni `fundingSatiri` içinde kendi `CountdownSchedule` yaprağında. Söz, ara hâl kuralı, sunucu saati aynen | 9f0dfeec |
+| 2 · `numericText` üç satır | kapandı | `DailyChallengeActivityCard.swift:205` (Günlük Operasyon hapı) · `QuestStripView.swift:49` (görev şeridi) · `DailyChallengeView.swift:470` (Günlük Operasyon sayfası): `.skKendiKatmani()` (X256 emsali) | 9f0dfeec |
+| 3 · Founder + ray teklifi yuvaları | TAŞMA YOK · yuva gerekmez | `TF-2017-kanit/x347-kare/founder-ray-butce.txt` (CoreText; oran 375 = 393 = 402'de aynı; örnek fiyat çipleriyle): Founder kompakt sütunu 197–212 pt, en uzun TR satır 136 pt (pay ≥ +61) · tam etiket ve zirve kartı sığar · ray teklifi kartı yatay kayan rayda içerik boyunda (`CaravanSection.swift:358`): TR'de kart 19,7 pt genişler, hiçbir metin kesilmez. Yuva uygulanmadı (9 pt → 6,8 pt'e küçültürdü). Bu satırların penceresi saatler sürer: «0 sa» kararı en uzun metni değiştirmez | — (ölçüm) |
+| 4 · nöbet | genişledi | `x347_sayac_yuzey_guard`: yasa C Royale + P08'i kapsar; yeni yasa N (yuvarlanan sayaç rakamı kendi katmanında); mutantlar M46–M53. `sk_p08_pozisyon_guard` T2 muafiyeti (cihaz eksenindeki an) | 9f0dfeec |
+
+- **Nöbet / mutasyon:** `x347_sayac_yuzey_guard` 53/53 · `x341_sayac_kadans_guard` 25/25 · `sk_p08_pozisyon_guard` 112/112 (ilk koşuda T5d çapası iki kez eşleşti → yaprak satırı ayrıştırıldı, 38cb090d). **NOBET_TABANI 647** (değişmedi).
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dylib `0ca52e1843bd`) · filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **647 nöbet, kırmızı yok** (38cb090d) · pinler temiz.
+- **«14 dk» yaması:** `14dk-hazir-fark.patch` yeni uçta `git apply --check` temiz (uygulanmadı).
+- **Ölçülemedi (cihaz):** Royale ve P08 kartlarının boyama / ms ölçümü (Arena bu sunucuda kapalı; P08 pozisyonu açılmadı) · Founder ve ray teklifi karesi (hesapta pencere yok). Kanıt kaynak + nöbet + CoreText.
+- **Gerçekten kalan:** «0 sa» öneki kararı (ürün sahibinde) · 5 dk eşiği geçişinin ve P06 seferinin cihaz karesi (ulaşılamadı) · `QuestStripView.swift:46` etiketinde çıplak `.tracking(1)` (etiket sayaç değil; satırın tek satır sözleşmesi kapta, `x25_olcer_aralik_guard` yeşil) · `DailyChallengeView.swift:233,260,307` sayaç olmayan üç `numericText` (kapsam dışı: geri sayım değil).
+- **Cihaz:** bu turda kullanılmadı; aday `d8753b1a9d72` `SK-ork-2017`'de duruyor.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS X347 üçüncü tur — bağımsız denetim tur 9 şartları (Ajan C) · dal `sk-x347-sayac-yuzeyleri` (uç a44dd2a5 üstüne) · worktree `IOS-x292` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
 
 Dayanak: `DENETIM-TUR9-X347-2026-11-16.md` (hüküm ŞARTLI; dört şart + yama + karar kaydı). Aşağıdaki iki X347 bloğunun devamı; c000a832'nin çok bitişli takvimi bu turda kaldırıldı (yerine yaprak sayaç).
