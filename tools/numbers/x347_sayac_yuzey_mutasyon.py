@@ -77,6 +77,8 @@ MUTANTLAR = [
      "        TimelineView(CountdownSchedule(deadline: nil)) { an in\n", "C"),
     ("M48 P08 funding sayacı yapraksız (takvimsiz metin)", P08, "                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in\n",
      "                SKZamanKabi(g.funding.sonrakiMs) { an in\n", "G"),
+    ("M53 P08 funding sayacı cihaz saatiyle", P08, "                let simdiMs: Double = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000",
+     "                let simdiMs: Double = an.date.timeIntervalSince1970 * 1_000", "C"),
     ("M49 P08 kartının ikinci (pay) anı düşer", P08, "        return [an, an.addingTimeInterval(1)]\n", "        return [an]\n", "C"),
     # N · yuvarlanan rakam kendi katmanında
     ("M50 görev şeridi sayacı kendi katmanında değil", GOREV, "                    .skKendiKatmani()   // X347 (X256 emsali): yuvarlanan sayaç rakamı kendi katmanında\n", "", "N"),

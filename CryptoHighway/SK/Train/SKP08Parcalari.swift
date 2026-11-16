@@ -762,7 +762,7 @@ struct SKP08PozisyonSatiri: View {
                 // X347: sayaç kadansın çözünürlüğünde, tek kapıdan (`SKM3Bicim.geriSayim`): uzakken «7 sa 3 dk», son 5
                 // dakikada saniye. 5 dk – 1 sa bandında «59:50» onar onar atlıyordu (takvim 10 sn). Kendi yaprağında.
                 TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in
-                let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
+                let simdiMs: Double = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000   // sayaç da SUNUCU saatinde
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
                                       SKSanalDolar.pnl(net, dil: dil), SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skParaYonRengi(net)).skTekSatir()

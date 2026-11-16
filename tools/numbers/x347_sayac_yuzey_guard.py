@@ -390,7 +390,7 @@ def main() -> int:
          and "return [an, an.addingTimeInterval(1)]" in blok(p08, "private static func fundingAnlari("),
          "P08 pozisyon kartı sayaç takviminin kapanışında (ara hâl için iki anlık `.explicit` takvim yeter)")
     yasa("C", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: Date\(timeIntervalSince1970: g\.funding\.sonrakiMs / 1_000\)\)\) \{ an in\s*"
-                             r"let simdiMs = SKTrainZaman\.simdi\(an\.date\)\.timeIntervalSince1970 \* 1_000\s*Text\(verbatim: String\(format: AppLocale\.t\(\"sk\.train\.p08\.fundingSonraki\"", p08)),
+                             r"let simdiMs: Double = SKTrainZaman\.simdi\(an\.date\)\.timeIntervalSince1970 \* 1_000\s*Text\(verbatim: String\(format: AppLocale\.t\(\"sk\.train\.p08\.fundingSonraki\"", p08)),
          "P08 funding sayacı yaprakta değil (`fundingSatiri` içinde, yalnız sayaç metnini saran geri sayım takvimi)")
     for rel, t in kodlar.items():
         yasa("C", "enYakinKilit" not in t and "sayacAnlari" not in t, f"{rel}: ekran başına tek takvim kaynağı geri geldi (`enYakinKilit` / `sayacAnlari`)")
