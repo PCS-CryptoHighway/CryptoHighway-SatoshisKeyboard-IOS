@@ -43,6 +43,8 @@ MUTANTLAR = [
     ("M9 Favoriler yüklenirken «favori yok» der", SAYFA, "if allFavCoins.isEmpty && favoritesVM.isLoading {",
      "if allFavCoins.isEmpty && favoritesVM.isLoading && false {", "F"),
     ("M10 Favoriler hatayı yutar", SAYFA, "EmptySearch(text: hata)", "EmptySearch(text: AppLocale.t(\"market.empty.noFavorites\"))", "F"),
+    ("M11 Favoriler yüklenirken boş hâl çizer", SAYFA, "favoritesVM.isLoading {\n                            yuklemeCarki",
+     "favoritesVM.isLoading {\n                            EmptySearch(text: \"\")", "F"),
     ("KONTROL yorum satırı", VM, "    // Desteklenen semboller", "    // Desteklenen semboller · kontrol", None),
 ]
 

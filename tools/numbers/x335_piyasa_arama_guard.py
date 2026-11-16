@@ -14,8 +14,8 @@ günlükteki `GET /market/tickers` fiyat deposunun). Onarım: `loadIfNeeded` ayn
   R  ROL TARAMASI — VM'de `topCoins`u yazan her fonksiyon VM içinden çağrılır (çağrısız yazıcı = bu kusurun biçimi);
      `symbolSearchVM.` okuyan canlı dosya yalnız arama sayfası (11-16 ölçüldü: 1 dosya, 5 okuma; `CryptoMarket.swift`
      çağrısı yorum). Sınıflanmamış yeni okuyucu 🔴.
-  F  FAVORİLER BOŞ HÂLİ DÜRÜST — «Favorites» sekmesinde liste boşken sıra: `favoritesVM.isLoading` → `ProgressView()`
-     (çark; «New»in yükleme kalıbı) · `favoritesVM.errorMessage` → hatanın kendi yerelleşmiş sözü · ancak sonra
+  F  FAVORİLER BOŞ HÂLİ DÜRÜST — «Favorites» sekmesinde liste boşken sıra: `favoritesVM.isLoading` → `yuklemeCarki`
+     (sayfanın tek çarkı, «New» ile ortak; `tek_yukleme_dili` yeni çark istemez) · `favoritesVM.errorMessage` → hatanın kendi yerelleşmiş sözü · ancak sonra
      `market.empty.noFavorites`. Önceden istek sürerken ve düşmüşken de «Henüz favori yok!» yazıyordu. Yeni söz yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; okunamayan / derlenmeyen = 🔴.
 
@@ -156,7 +156,7 @@ def main() -> int:
         yasa["K"].append("«New» sekmesi arama boşken `symbolSearchVM.topCoins`u okumuyor (köprü değişti, nöbeti güncelle)")
 
     fav = govde(sayfa, "if searchSelection == 0")
-    zincir = re.search(r"if allFavCoins\.isEmpty && favoritesVM\.isLoading \{\s*ProgressView\(\)"
+    zincir = re.search(r"if allFavCoins\.isEmpty && favoritesVM\.isLoading \{\s*yuklemeCarki\b"
                        r".*?\} else if allFavCoins\.isEmpty, let hata = favoritesVM\.errorMessage \{\s*EmptySearch\(text: hata\)"
                        r".*?\} else if allFavCoins\.isEmpty \{\s*EmptySearch\(text: AppLocale\.t\(\"market\.empty\.noFavorites\"\)\)",
                        fav, re.S)

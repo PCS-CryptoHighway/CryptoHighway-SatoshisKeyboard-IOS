@@ -73,8 +73,7 @@ struct SearchAndFavoritesSheet: View {
                         // sekmesinin yükleme kalıbı) · istek düştü (hatanın kendi yerelleşmiş sözü) ·
                         // gerçekten favori yok. Önceden üçü de «Henüz favori yok!» diyordu.
                         if allFavCoins.isEmpty && favoritesVM.isLoading {
-                            ProgressView()
-                                .padding(.top, normalizeHeight(24))
+                            yuklemeCarki
                         } else if allFavCoins.isEmpty, let hata = favoritesVM.errorMessage {
                             EmptySearch(text: hata)
                                 .padding(.top, normalizeHeight(24))
@@ -105,8 +104,7 @@ struct SearchAndFavoritesSheet: View {
                         let displayList = isSearchEmpty ? symbolSearchVM.topCoins : symbolSearchVM.results
                         
                         if symbolSearchVM.isLoadingTopCoins && isSearchEmpty {
-                           ProgressView()
-                                .padding(.top, normalizeHeight(24))
+                            yuklemeCarki
                         } else if displayList.isEmpty {
                             EmptySearch(text: isSearchEmpty ? "Loading markets..." : "No results!")
                                 .padding(.top, normalizeHeight(24))
@@ -147,6 +145,12 @@ struct SearchAndFavoritesSheet: View {
         }
         // SİLİNDİ: .onChange(of: favoritesVM.favorites) logicleri
         .presentationDetents([.height(normalizeHeight(635))])
+    }
+
+    /// X335 — sayfanın TEK yükleme çarkı; iki sekme de bunu çizer (`tek_yukleme_dili`: yeni ad-hoc çark yok).
+    private var yuklemeCarki: some View {
+        ProgressView()
+            .padding(.top, normalizeHeight(24))
     }
 
     private func matches(_ query: String, coin: String) -> Bool {
