@@ -53,8 +53,8 @@ MUTANTLAR = [
     ("M16 P09 SPACE sayacı yine kurulumda donan kadans", REJIM,
      "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in",
      "TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (hedef / 1_000) - Date().timeIntervalSince1970))) { t in", "P"),
-    ("M17 kalan borç büyür (yeni saniyeli sayaç)", YAYMA, "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)",
-     "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs) + SKIkiPlanSunum.sure(0)", "K"),
+    ("M17 P06 sayacı yine P06 biçimi (kapanan borç)", YAYMA, "Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)",
+     "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)", "K"),
     # X347 — kapanan borç geri gelmez; uzak biçim ve kapı tek yerde.
     ("M18 P08 funding sayacı yine P06 biçimi (kapanan borç)", P08, "SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))",
      "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))", "K"),

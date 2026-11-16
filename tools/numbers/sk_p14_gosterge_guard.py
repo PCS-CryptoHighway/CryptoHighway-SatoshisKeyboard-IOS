@@ -12,7 +12,8 @@ sabitlerden kurar: P14 sabitleri P06'nın kurulum anahtarlarını taşırsa P06'
   G2 ESKİ BUILD — `SKYaymaKurulumu` (P06) `PARCALAR` + `KUR_MUM_IV` + `KUR_MUM_N`i ZORUNLU okur ve P14 kümesi üçünü
      de taşımaz → eski build `nil` → `SKKalipIskeleti()` (dürüst boş); iskelet dalı gövdede.
   G3 DAĞITIM + P06 DİFF 0 — gövde önce `SKP14Kurulumu` sorar, P14 kendi görünümüne gider; eklenen dağıtım satırları
-     çıkarılınca `SKKalipZamanaYayma.swift` taban `4c15a766` ile BAYT BAYT aynı (P06 yayında).
+     çıkarılınca `SKKalipZamanaYayma.swift` taban `4c15a766` ile BAYT BAYT aynı (P06 yayında). İki adlı istisna:
+     X313 (kilit sebebinin BAĞLANIYOR satırı) · X347 (sayaç ortak geri sayım biçiminde + VoiceOver etiketi).
   G4 RENK YARGISIZ (plan S7) — gösterge rengi UCUZ `veri`, öteki `soluk`; P14 dosyalarında `rdlZarar` / amber yok.
   G5 SUNUCUDAN (T1) — istemci puan/pay hesaplamaz: P14 dosyalarında `HIZ_EGRISI` · `YETIS_KAT` · `GOSTERGE_PENCERE` ·
      `MIN_DOLUM` yalnız kip kümesinde anılır (okunmaz); `log(` / `exp(` / `sqrt(` yok; ibre sunucunun `puan`ından.
@@ -110,6 +111,24 @@ DAGITIM = ("        // P14-PLAN §3 ders 9 (KARAR 149): kip YALNIZ sabitlerden �
 X313_EK = ("        // X313 P14 (X302 emsali, plan § 0.3): besleme bağlanma süresi içindeyse (`SKTerminalTazelik.baglanmaMs`,\n"
            "        // süre dolunca okuyucu `.cevrimdisi` verir) BAĞLANIYOR — OFFLINE yalnız bağlantı gerçekten yokken.\n"
            "        if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t(\"sk.rozet.baglaniyor\", value: \"CONNECTING\") }\n")
+# X347 (TF 2017, bağımsız denetim tur 7 madde 6 · orkestra KARAR 2026-11-16, plan § 0.3 rol kuralı «aynı rol = aynı görünüm»):
+# P06 koşusunun SAYACI uygulamanın ortak canlı geri sayım biçimini basar (`SKM3Bicim.geriSayim`: uzakken «23 sa 59 dk»,
+# son 5 dakikada «4:59») — eski `SKIkiPlanSunum.sure` 5 dk – 1 sa bandında dakika:saniye basıp 10 sn'lik takvimde onar
+# onar atlıyordu. Çivi P06 DALININ GERİ KALANINI korur (ders içeriği, sözler, tablo, grafik, kilit sebepleri): taban
+# özetinden önce yalnız bu İKİ ifade eski hâline çevrilir ve sayacın VoiceOver etiketi (TEK ek) çıkarılır; başka her
+# bayt 4c15a766 ile aynı kalmalı. İki yeni ifade de tam BİRER kez bulunmalı (sayaç eski biçime dönemez).
+X347_SAYAC = (
+    ("                        Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)\n",
+     "                        Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)\n"),
+    ("                             : SKM3Bicim.geriSayim(kalanMs / 1_000))\n",
+     "                             : SKIkiPlanSunum.sure(kalanMs))\n"),
+)
+X347_EK = ("                            // X347 (plan § 0.3 rol kuralı): sayaç uygulamanın ortak canlı geri sayım biçiminde (`SKM3Bicim.geriSayim`,\n"
+           "                            // kadansın çözünürlüğü); VoiceOver kısaltmayı değil süreyi okur, sayaç bitince görünen sözü.\n"
+           "                            .accessibilityLabel(kalanMs > 0 ? SKM3Bicim.geriSayimSesli(kalanMs / 1_000)\n"
+           "                                                : g.siradakiParcaMs != nil ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\", value: \"WAITING FOR PRICE\")\n"
+           "                                                : g.turBitisMs == nil ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\", value: \"ENDING…\")\n"
+           "                                                : SKM3Bicim.geriSayimSesli(0))\n")
 # `git show ca16dc15:CryptoHighway/SK/Train/SKP06Parcalari.swift | shasum -a 256`
 P06PAR_TABAN_OZET = "fc1ab71827648c0af1e480c6f26880c7c845ebfead26d3f1320abfbb7ebf689d"
 BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,\n"
@@ -237,6 +256,12 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
         yasa["G3"].append("gövde P14 kipini önce sormuyor ya da P14 kendi görünümüne gitmiyor")
         return
     taban = yay.replace(DAGITIM, DAGITIMSIZ, 1).replace(X313_EK, "", 1)
+    # X347: sayaç ortak biçimde (iki ifade birer kez) + VoiceOver etiketi; ikisi geri alınınca P06 tabanı.
+    if any(yay.count(yeni) != 1 for yeni, _ in X347_SAYAC) or yay.count(X347_EK) != 1 or "SKIkiPlanSunum.sure(" in yay:
+        yasa["G3"].append("P06 sayacı ortak geri sayım biçiminde değil (`SKM3Bicim.geriSayim` × 2 + VoiceOver etiketi; X347)")
+    for yeni, eski in X347_SAYAC:
+        taban = taban.replace(yeni, eski, 1)
+    taban = taban.replace(X347_EK, "", 1)
     if hashlib.sha256(taban.encode("utf-8")).hexdigest() != P06_TABAN_OZET:
         yasa["G3"].append("dağıtım satırları dışında SKKalipZamanaYayma.swift değişmiş — P06 dalı bayt bayt aynı değil")
 

@@ -218,7 +218,7 @@ def main() -> int:
     # d3: 0'da parça bekleniyorsa FİYAT BEKLENİYOR, sefer bitişinde (parça kalmadı) tur kapanana dek BİTİYOR.
     if (": g.siradakiParcaMs != nil ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\"" not in kal
             or ": g.turBitisMs == nil ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\"" not in kal
-            or "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)" not in kal):
+            or "Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)" not in kal):  # X347: ortak geri sayım biçimi
         y["Y9"].append("sayaç 0'da: parça beklemesi / sefer bitişi ayrımı yok (d3 D1)")
     if "let simdi = SKIkiPlanKarneSunum.eksi($0.ucret.now, dil), parcali = SKIkiPlanKarneSunum.eksi($0.ucret.spread, dil)" not in kal:
         y["Y4"].append("kurulum ücreti işaretli değil (d3 Z2)")

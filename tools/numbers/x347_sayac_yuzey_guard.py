@@ -17,14 +17,15 @@ satırdır, VoiceOver'a kısaltmasız okunur.
   D · Deneme: üst çubuk çipi ve açılım sineması `SKDenemeKurali.sayacMetni` (tek kapı); `saatMetni(` yalnız onun
       yakın dalında; sinema satırı takvimli (`TimelineView(.countdown(deadline: bitisAni))`).
   R · Sinyal şeridi: biçim çağrısı saf bloğun DIŞINDA — görünüm `bicim: SKM3Bicim.geriSayim` verir.
-  P · Train P14 × 2 · P08: `SKM3Bicim.geriSayim` (bayt çivili `SKIkiPlanSunum.sure` çağrısı 0).
+  P · Train P14 × 2 · P08 · P06 × 2: `SKM3Bicim.geriSayim` (`SKIkiPlanSunum.sure` çağrısı uygulamada 0; P06'nın bayt
+      çivisi `sk_p14_gosterge_guard` G3'te adlı X347 istisnasıyla, orkestra KARAR'ı — plan § 0.3 rol kuralı).
   A · Arena: kurul kesimi takvimli (gövdede `Date()` ile bir kez okunan durağan satır yok); «waited» kendi saniyelik
       yaprağında (`CountdownSchedule(deadline: nil)`).
   G · Takvimsiz sayaç yok: sayaç metni basan her dosyada `TimelineView(` var — ya da saati ebeveyn takviminden alır
       (`EBEVEYN`, ebeveyni denetlenir) ya da bilerek durağandır (`DURAGAN`).
   L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
   E · VoiceOver: sayaç metni basan her `Text` zincirinde `[Ss]esli` okuyan `accessibilityLabel` / `Value`
-      (borç `E_BORC`: bayt çivili P06; sayı yalnız azalır).
+      (borç `E_BORC` boş: 42 / 42).
   V · Vakum: Swift ≥ 400, sayaç metni basan satır ≥ 38, swiftc koştu.
 
 `SK_X347_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -79,7 +80,7 @@ L_MUAF = {
     (ETIKET, "TimeWindow.sayac("): "paylaşılan satır: `Text` `row(text:)`te — aşağıda ayrıca çivili",
 }
 # E · VoiceOver borcu (dosya → sayaç satırı adedi). Sayı yalnız azalır.
-E_BORC = {YAYMA: 2}  # P06: dosya `sk_p14_gosterge_guard` G3 ile bayt çivili (görünüm kararı bekliyor)
+E_BORC: dict[str, int] = {}  # P06 da etiketli (X347 · G3'ün adlı istisnası)
 
 SINAV = r'''
 import Foundation
@@ -266,6 +267,11 @@ def main() -> int:
     yasa("P", p14.count("SKM3Bicim.geriSayim(ms / 1_000))") == 2, f"P14 sayacı `SKM3Bicim.geriSayim(ms / 1_000)` × 2 değil ({p14.count('SKM3Bicim.geriSayim(ms / 1_000))')})")
     yasa("P", "SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))" in p08, "P08 funding sayacı `SKM3Bicim.geriSayim` basmıyor")
     yasa("P", "SKIkiPlanSunum.sure(" not in p14 and "SKIkiPlanSunum.sure(" not in p08, "P14 / P08 bayt çivili P06 biçimini (`SKIkiPlanSunum.sure`) çağırıyor")
+    yay = kodlar.get(YAYMA, "")
+    yasa("P", yay.count("SKM3Bicim.geriSayim(kalanMs / 1_000)") == 2, f"P06 sayacı `SKM3Bicim.geriSayim(kalanMs / 1_000)` × 2 değil ({yay.count('SKM3Bicim.geriSayim(kalanMs / 1_000)')})")
+    for rel, t in kodlar.items():
+        if rel != "SK/Train/SKP06Parcalari.swift" and "SKIkiPlanSunum.sure(" in t:
+            yasa("P", False, f"{rel}: `SKIkiPlanSunum.sure(` — 5 dk – 1 sa bandında saniye basan P06 biçimi (canlı sayaç `SKM3Bicim.geriSayim`)")
 
     # A · Arena.
     ao, ad = kodlar.get(ARENA_ORTAK, ""), kodlar.get(ARENA_DUEL, "")
@@ -324,7 +330,7 @@ def main() -> int:
         print(f"🔴 x347_sayac_yuzey: {len(hata_l)} ihlal")
         return 1
     print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN) · "
-          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 · A arena · G takvimsiz 0 · L tek satır · E sesli (borç {sum(E_BORC.values())}, P06) · "
+          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · G takvimsiz 0 · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
           f"{satir_sayisi} sayaç satırı")
     return 0
 

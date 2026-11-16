@@ -89,12 +89,18 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                         // d3: sayaç 0'a varınca — sıradaki parça bekleniyorsa (`siradakiParcaMs` dolu, worker henüz almadı)
                         // pilot :495 «WAITING FOR PRICE»; sefer bitişine sayarken (parça kalmadı) sunucu turu kapatana dek
                         // (`turBitisMs == nil`) «ENDING…» (sayaç başlığı CAMPAIGN ENDS IN ile tek söz). 00:00'da donmaz.
-                        Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)
+                        Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)
                              : g.siradakiParcaMs != nil ? AppLocale.t("sk.train.ikiplan.fiyatBekleniyor", value: "WAITING FOR PRICE")
                              : g.turBitisMs == nil ? AppLocale.t("sk.train.ikiplan.kapaniyor", value: "ENDING…")
-                             : SKIkiPlanSunum.sure(kalanMs))
+                             : SKM3Bicim.geriSayim(kalanMs / 1_000))
                             .rdlYazi(.buyukDeger).monospacedDigit()
                             .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()
+                            // X347 (plan § 0.3 rol kuralı): sayaç uygulamanın ortak canlı geri sayım biçiminde (`SKM3Bicim.geriSayim`,
+                            // kadansın çözünürlüğü); VoiceOver kısaltmayı değil süreyi okur, sayaç bitince görünen sözü.
+                            .accessibilityLabel(kalanMs > 0 ? SKM3Bicim.geriSayimSesli(kalanMs / 1_000)
+                                                : g.siradakiParcaMs != nil ? AppLocale.t("sk.train.ikiplan.fiyatBekleniyor", value: "WAITING FOR PRICE")
+                                                : g.turBitisMs == nil ? AppLocale.t("sk.train.ikiplan.kapaniyor", value: "ENDING…")
+                                                : SKM3Bicim.geriSayimSesli(0))
                     }
                 }
                 Spacer(minLength: normalizeWidth(8))

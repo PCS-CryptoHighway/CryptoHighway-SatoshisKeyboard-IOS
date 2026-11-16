@@ -23,11 +23,9 @@ YASA: metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez.
       `TimeWindow.sayac(secs, yakin: format)` · `DayClock.countdownText` `TimeWindow.sayac(` ·
       `SKM3Bicim.kalan` → `geriSayim` (`saniyeBasilir` + `TimeWindow.ledger`) · `SKP09Sunum.kalan` aynı kapı.
       Takvimli dosyada doğrudan `SKM3Bicim.sure(` yalnız izin tablosunda (`SURE_IZIN`, izin yalnız azalır).
-  K · KALAN (dürüst borç, sayı yalnız azalır): saniye basan son sayaç — P06 zamana-yayma koşusu
-      (`SKKalipZamanaYayma.swift` `SKIkiPlanSunum.sure` × 2; dosya ve `SKP06Parcalari.swift` `sk_p14_gosterge_guard`
-      G3 · G8 ile BAYT ÇİVİLİ, 1 sa üstünde zaten saniyesiz; 5 dk – 1 sa bandı açık, görünüm kararı bekliyor).
-      X347 (2026-11-16) öteki beşini kapattı: sinyal şeridi · deneme çipi · P14 × 2 · P08. Sayı artarsa 🔴;
-      azalırsa izin bayat 🔴 (tablo güncellenir).
+  K · KALAN borç 0 (X347, 2026-11-16): sinyal şeridi · deneme çipi · P14 × 2 · P08 ve — orkestra KARAR'ı ile (plan § 0.3
+      rol kuralı; `sk_p14_gosterge_guard` G3'ün adlı X347 istisnası) — P06 zamana-yayma koşusu kapandı. Kapanan borç geri
+      gelmez (`KAPANAN`: o dosyalarda saniye basan çağrı 0). Yeni borç eklenirse tablo `KALAN`; sayı artarsa 🔴.
   U · UZAK BİÇİM TEK YERDE (X347): `TimeWindow.uzak` tek satır (`ledger(secs)`); kapı (`saniyeBasilir ? yakın : uzak`)
       yalnız `TimeWindow.sayac`ta — `saniyeBasilir(` çekirdek dışında 0, `TimeWindow.ledger(` çekirdek dışında yalnız
       durağan (takvimsiz) satır izninde. Biçim kararı değişirse tek satır değişir.
@@ -60,15 +58,14 @@ SURE_IZIN = {
     "SK/Arena/SKArenaDuelEkrani.swift": 1,  # GEÇEN süre («waited»), geri sayım değil — kendi saniyelik yaprağında (X347)
 }
 # KALAN borç: (dosya, çağrı) → adet. Sayı yalnız azalır.
-KALAN = {
-    ("SK/Train/Kalip/SKKalipZamanaYayma.swift", "SKIkiPlanSunum.sure("): 2,
-}
+KALAN: dict[tuple[str, str], int] = {}
 # X347: kapanan borç geri gelmez — (dosya, çağrı) bu dosyalarda 0 kalır.
 KAPANAN = (
     ("SK/Kabuk/SKSinyalSeridi.swift", "SKM3Bicim.sure("),
     ("SK/Kabuk/SKUstBar.swift", "SKDenemeKurali.saatMetni("),
     ("SK/Train/SKP14Kosu.swift", "SKIkiPlanSunum.sure("),
     ("SK/Train/SKP08Parcalari.swift", "SKIkiPlanSunum.sure("),
+    ("SK/Train/Kalip/SKKalipZamanaYayma.swift", "SKIkiPlanSunum.sure("),
 )
 # U · `TimeWindow.ledger(` çekirdek (`TimeWindowLabel.swift`) dışında: yalnız DURAĞAN (takvimsiz) satır. (dosya → adet)
 LEDGER_IZIN = {
@@ -284,7 +281,7 @@ def main() -> int:
         print(f"🔴 x341_sayac_kadans: {len(hata_l)} ihlal")
         return 1
     print(f"✅ x341_sayac_kadans: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (birim ≥ adım 270.003 örnek · tablo 60/10/1 · hiza) · "
-          f"T metin yolu · U uzak biçim tek yerde · K kalan {sum(KALAN.values())} (P06, bayt çivili) · P donmuş 0 · {yuzey} geri sayım yüzeyi")
+          f"T metin yolu · U uzak biçim tek yerde · K kalan {sum(KALAN.values())} · kapanan {len(KAPANAN)} geri gelmez · P donmuş 0 · {yuzey} geri sayım yüzeyi")
     return 0
 
 

@@ -47,6 +47,13 @@ MUTANTLAR = [
      "        if let k"),
     ("M9 P06 dalında bayt değişti", YAY, 'value: "SLICE %1$@ / %2$@"', 'value: "SLICE %1$@ of %2$@"'),
     ("M10 P06 önizleme ritmi değişti", YAY, "static let onizlemeAraligi: TimeInterval = 15", "static let onizlemeAraligi: TimeInterval = 10"),
+    # X347: sayaç ortak geri sayım biçiminde — adlı istisna dar kalır (yalnız iki ifade + VoiceOver etiketi).
+    ("M10b P06 sayacı eski biçime döner (5 dk – 1 sa bandında donan saniye)", YAY, "Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)",
+     "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)"),
+    ("M10c P06 sayacının VoiceOver etiketi söküldü", YAY, "                            .accessibilityLabel(kalanMs > 0 ? SKM3Bicim.geriSayimSesli(kalanMs / 1_000)\n",
+     "                            .accessibilityLabel(kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)\n"),
+    ("M10d X347 istisnasının yanında başka bayt değişti (sayaç rengi)", YAY, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()",
+     ".foregroundStyle(Color.rdlAmber).skTekSatir()"),
     # ── G4 · renk ──
     ("M11 pahalı zarar rengi (pilot kırmızısı)", PAR, "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : .rdlSoluk }",
      "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : b == .pahali ? .rdlZarar : .rdlSoluk }"),
