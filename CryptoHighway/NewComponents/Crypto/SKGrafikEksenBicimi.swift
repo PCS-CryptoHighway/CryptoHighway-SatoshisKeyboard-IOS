@@ -14,6 +14,9 @@
 //  saatlik «21:34»; ay adı TR «Kas» / EN «Nov». Bu dosya aynı kalıbı Swift'te kurar: aynı yerel kimliği alır, saat
 //  döngüsünü 0–23'e sabitler (cihazın 12 / 24 saat ayarı ve bölgesi biçimi değiştirmez).
 //
+//  ⚠ ÇİZİM: SwiftUI `Text(tarih, format:)` biçimin yerelini ORTAMIN yereliyle (cihaz bölgesi) ezer — cihazda ölçüldü
+//  (en_US bölgesinde 00:18 «12:18»). Çağıran hazır metin basar: `Text(verbatim: bicim.format(tarih))`.
+//
 //  Saf blok: Foundation dışında bağımlılık yok (nöbet `x358_piyasa_kalan_guard` swiftc altında KOŞAR).
 //
 
@@ -35,6 +38,11 @@ enum SKGrafikEksenBicimi {
     /// Gün + kısa ay adı (TR «16 Kas» · EN «Nov 16»).
     static func gunAy(_ kimlik: String) -> Date.FormatStyle {
         Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))
+    }
+
+    /// İnceleme notunun tarihi: gün + iki haneli ay + yıl (TR «16.11.2026» · EN «11/16/2026»).
+    static func notTarihi(_ kimlik: String) -> Date.FormatStyle {
+        Date.FormatStyle.dateTime.day().month(.twoDigits).year().locale(yerel(kimlik))
     }
 
     /// Kısa ay adı + yıl (TR «Kas 2026» · EN «Nov 2026»).

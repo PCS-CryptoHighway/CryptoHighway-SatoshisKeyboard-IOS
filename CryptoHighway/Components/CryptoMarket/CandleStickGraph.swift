@@ -133,7 +133,7 @@ struct PriceLineChart: View {
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
                         if let d: Date = v.as(Date.self) {
-                            AxisValueLabel { Text(d, format: xLabelFormat) }
+                            AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }   // X360: hazır metin — `Text(_:format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer
                                 .foregroundStyle(Color.rdlMetin)
                         }
                     }
@@ -323,7 +323,8 @@ private func inspectContent(
         .foregroundStyle(Color.rdlAmberCH)
         .annotation(position: annPos, alignment: annotationAlignment) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025
+                // X360: uygulama dilinde (TR «16.11.2026» · EN «11/16/2026»); hazır metin, ortamın yereli ezmez.
+                Text(verbatim: SKGrafikEksenBicimi.notTarihi(SKEksenJS.yerel(AppLocale.paraDili)).format(h.day))
                     .font(.caption).bold()
                 Text(formattedPrice(h.close, dil: AppLocale.paraDili))  // close
                     .font(.caption)

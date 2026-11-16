@@ -98,6 +98,8 @@ vaka("E", 3, "gün + ay uygulama dilinde (TR \(aksam.formatted(SKGrafikEksenBici
 vaka("E", 4, "ay + yıl uygulama dilinde (\(aksam.formatted(SKGrafikEksenBicimi.ayYil(TR))) · \(aksam.formatted(SKGrafikEksenBicimi.ayYil(EN))))",
      aksam.formatted(SKGrafikEksenBicimi.ayYil(TR)) == "Kas 2026" && aksam.formatted(SKGrafikEksenBicimi.ayYil(EN)) == "Nov 2026")
 let eski = aksam.formatted(Date.FormatStyle.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Locale(identifier: "en_US")))
+vaka("E", 6, "inceleme notu tarihi uygulama dilinde (\(SKGrafikEksenBicimi.notTarihi(TR).format(aksam)) · \(SKGrafikEksenBicimi.notTarihi(EN).format(aksam)))",
+     SKGrafikEksenBicimi.notTarihi(TR).format(aksam) == "16.11.2026" && SKGrafikEksenBicimi.notTarihi(EN).format(aksam) == "11/16/2026")
 vaka("E", 5, "kontrol: yerelsiz eski biçim 12 saatlik bölgede «\(eski)» basar (kusur bu ortamda üretilebiliyor)", eski == "09:34")
 """
 
@@ -215,7 +217,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
     for x in satir:
         if x.startswith("FAIL "):
             yasa[x[5]].append(x[5:])
-    for h, n in (("B", 5), ("E", 5)):
+    for h, n in (("B", 5), ("E", 6)):
         gelen = len([x for x in satir if x[3:4] == h or x[5:6] == h])
         if gelen != n:
             yasa[h].append(f"{h} vakaları eksik ({gelen}/{n})")
@@ -312,6 +314,12 @@ def main() -> int:
         return bitir(yasa, 0)
     if "c.hourCycle = .zeroToTwentyThree" not in govde(t["eksen"], "static func yerel(_ kimlik: String) -> Locale"):
         yasa["E"].append("eksen yereli saat döngüsünü 0–23'e sabitlemiyor")
+    # Cihazda ölçüldü: SwiftUI `Text(tarih, format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer (en_US'de 00:18 «12:18»).
+    gk = next((s for r, s in dosyalar if r == "Components/CryptoMarket/CandleStickGraph.swift"), "")
+    if re.search(r"Text\([^,()\n]+, format: [^)\n]*(?:xLabelFormat|\.dateTime|HHmm24|ddMMM|MMMYYYY)", gk) \
+            or "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }" not in gk \
+            or "Text(verbatim: SKGrafikEksenBicimi.notTarihi(SKEksenJS.yerel(AppLocale.paraDili)).format(h.day))" not in gk:
+        yasa["E"].append("grafik tarihi `Text(_:format:)` ile basılıyor (ortamın cihaz yereli biçimi ezer) — hazır metin olmalı")
 
     # S — ses etiketi
     bayt = {"en": ("Waiting for 24h change", "df33ff8d1a87"), "tr": ("24 saatlik değişim bekleniyor", "d288cfafbf48")}
@@ -332,7 +340,7 @@ def main() -> int:
         "NewComponents/Crypto/ProCoinCard.swift": [".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)"],
         "View/Main/Pro/CryptoTickerRow.swift": [".sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)"],
         "NewComponents/Crypto/CoinValue.swift": [".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor)"],
-        "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(metin, bekleniyor: value == nil)"],
+        "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(metin, bekleniyor: bekleyenSes && value == nil)"],
     }
     cagri = {rel: re.findall(r"\.sk24SaatSesi\([^\n]*\)", s) for rel, s in dosyalar}
     cagri = {k: v for k, v in cagri.items() if v}

@@ -89,10 +89,11 @@ MUTANTLAR = [
     ("M24 X360: saat biçimi uygulama dili yerine cihaz bölgesi", GRAFIK, "        SKGrafikEksenBicimi.saat(SKEksenJS.yerel(AppLocale.paraDili))",
      "        .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)", "E"),
     # C — X358 · tur 10 delta 2: Piyasa kendi sahibiyle keser
-    ("M25 Piyasa bölümü sahipsiz kurulur (stop kendi isteğini bulamaz)", MARKET, '                    sahip: "piyasa"   // X354', "                    // X354", "C"),
+    ("M25 Piyasa bölümü sahipsiz kurulur (stop kendi isteğini bulamaz)", MARKET,
+     ',\n                    // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)\n                    sahip: "piyasa"\n', "\n", "C"),
     ("M26 bölüm sahibi start'a iletmez", BOLUM, "            forceRefresh: true,\n            sahip: sahip\n", "            forceRefresh: true\n", "C"),
-    ("M27 Piyasa bölümü Pro'nun adını alır (iki dosya tek sahip)", MARKET, '                    sahip: "piyasa"   // X354', '                    sahip: "pro"   // X354', "C"),
-    ("M23 eksen sabit saat biçimi okur", GRAFIK, "AxisValueLabel { Text(d, format: xLabelFormat) }", "AxisValueLabel { Text(d, format: .HHmm24) }", "E"),
+    ("M27 Piyasa bölümü Pro'nun adını alır (iki dosya tek sahip)", MARKET, '                    sahip: "piyasa"\n                )', '                    sahip: "pro"\n                )', "C"),
+    ("M23 eksen sabit saat biçimi okur", GRAFIK, "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "AxisValueLabel { Text(verbatim: Date.FormatStyle.HHmm24.format(d)) }", "E"),
     # KONTROL
     ("KONTROL kesmede yorum satırı", VM, SAHIP_DENETIM, SAHIP_DENETIM + "        // kontrol\n", None),
     ("KONTROL Pro sahibi her yerde yeniden adlanır", PRO, None, ("\"pro\"", "\"proKok\""), None),

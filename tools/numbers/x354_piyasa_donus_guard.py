@@ -339,7 +339,7 @@ def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
             yasa["E"].append(f"{a} (pencere {sn} sn): görünen 5 işaret {len(set(etiket[:5]))} ayrı söz basıyor ({' · '.join(etiket[:5])})")
         if sn > 24 * 60 * 60 and ad == "HHmm24":
             yasa["E"].append(f"{a} (pencere {sn // 86400} gün): eksen tarihsiz, yalnız saat ({' · '.join(etiket)})")
-    if "let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)" not in g or "AxisValueLabel { Text(d, format: xLabelFormat) }" not in g:
+    if "let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)" not in g or "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }" not in g:
         yasa["E"].append("eksen etiketi `labelFormat(for: interval)`ı okumuyor")
     return len(bilinen)
 

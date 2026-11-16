@@ -48,7 +48,7 @@ MUTANTLAR = [
     # P — Piyasa sahibi
     ("M8 Piyasa kapanınca kesmez (tur 10 delta 2)", MARKET, '        marketVM.stop(sahip: "piyasa")\n', "", "P"),
     ("M9 Piyasa çıplak stop (Pro isteğini keser)", MARKET, 'marketVM.stop(sahip: "piyasa")', "marketVM.stop()", "P"),
-    ("M10 Piyasa bölümü sahipsiz kurulur", MARKET, '                    sahip: "piyasa"   // X354', "                    // X354", "P"),
+    ("M10 Piyasa bölümü sahipsiz kurulur", MARKET, ',\n                    // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)\n                    sahip: "piyasa"\n', "\n", "P"),
     ("M11 bölüm sahibi iletmez", BOLUM, "            forceRefresh: true,\n            sahip: sahip\n", "            forceRefresh: true\n", "P"),
     # U — PnL temizliği
     ("M12 Piyasa temizliği yeniden ertelenir (X359)", MARKET, "        RealTimeCenter.shared.service.updatePnlPositions([])\n    }",
@@ -75,6 +75,13 @@ MUTANTLAR = [
     ("M22 saat döngüsü sabit değil (12 saatlik bölge «09:34», swiftc)", EKSEN, "        c.hourCycle = .zeroToTwentyThree\n", "", "E"),
     ("M23 gün + ay yerelsiz (cihaz dili, swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))", "Date.FormatStyle.dateTime.day().month(.abbreviated)", "E"),
     ("M24 eksen kimliği TradingChart'tan ayrışır (en-GB «16 Nov», swiftc)", GRAFIK, 'dil == .tr ? "tr-TR" : "en-US"', 'dil == .tr ? "tr-TR" : "en-GB"', "E"),
+    ("M33 eksen etiketi Text(_:format:) (cihaz yereli ezer — cihazda ölçüldü)", A + "Components/CryptoMarket/CandleStickGraph.swift",
+     "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "AxisValueLabel { Text(d, format: xLabelFormat) }", "E"),
+    ("M34 inceleme notu cihaz biçiminde", A + "Components/CryptoMarket/CandleStickGraph.swift",
+     "Text(verbatim: SKGrafikEksenBicimi.notTarihi(SKEksenJS.yerel(AppLocale.paraDili)).format(h.day))",
+     "Text(h.day, format: .dateTime.day().month(.twoDigits).year())", "E"),
+    ("M35 not tarihi yerelsiz (swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.twoDigits).year().locale(yerel(kimlik))",
+     "Date.FormatStyle.dateTime.day().month(.twoDigits).year()", "E"),
     # S — ses etiketi
     ("M25 EN baytı Onay dışı", EN, '"market.change24h.waiting.a11y" = "Waiting for 24h change";', '"market.change24h.waiting.a11y" = "Waiting for the 24h change";', "S"),
     ("M26 TR baytı Onay dışı", TR, '"market.change24h.waiting.a11y" = "24 saatlik değişim bekleniyor";', '"market.change24h.waiting.a11y" = "24 sa değişim bekleniyor";', "S"),
