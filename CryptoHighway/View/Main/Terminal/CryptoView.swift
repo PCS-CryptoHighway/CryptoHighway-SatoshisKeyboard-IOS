@@ -440,8 +440,8 @@ struct CryptoView: View {
                             } else {
                             CoinValue(
                                 price: marketVM.lastPrice,
-                                change: marketVM.dayChange,
-                                changePct: marketVM.dayChangePct,
+                                change: marketVM.dayChangeTutarBilinen,       // X353: bilinmeyen 0 değil `nil` («—» soluk)
+                                changePct: marketVM.dayChangePctBilinen,
                                 high24: marketVM.day24High,
                                 low24: marketVM.day24Low,
                                 vol24: marketVM.day24Vol,

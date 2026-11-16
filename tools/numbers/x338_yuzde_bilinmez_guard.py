@@ -41,6 +41,10 @@ SATIR = UYG / "Components" / "CryptoMarket" / "FavoritesCoins.swift"
 OKUYUCU_ONAYLI = {
     "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift",
     "View/Main/Pro/CryptoTickerRow.swift",
+    # X350 (b) — başlık, kendi yüzdesi ve Binance açılışı yokken depodaki yüzdeyi (arama satırının sayısı) alır. Bilinmeyen
+    # (nil) hâli sınıflandı: yalnız `depodanYuzdeAl(_ yuzde: Double?)`e akar; o `let yuzde` kapısıyla nil'de hiçbir şey
+    # yazmaz (başlık «—» kalır). Aşağıda çapalı.
+    "ViewModel/MarketViewModel.swift",
 }
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
@@ -183,6 +187,18 @@ def main() -> int:
                 yasa["S"].append(f"{rel}: depo yüzdesini okuyor — bilinmeyen (nil) hâli ölçülüp sınıflanmadı")
     if okuyucu == 0:
         yasa["V1"].append("rol taraması depo yüzdesi okuyucusunu hiç bulmadı")
+    # X350 (b): MarketViewModel'in depo yüzdesi okumaları YALNIZ `depodanYuzdeAl(…)`in argümanıdır; işlev nil'de yazmaz.
+    try:
+        mvm = kodsuz((UYG / "ViewModel/MarketViewModel.swift").read_text(encoding="utf-8"))
+    except OSError as e:
+        mvm = ""
+        yasa["V1"].append(f"okunamadı: MarketViewModel.swift ({e})")
+    if mvm:
+        if len(re.findall(r"\.changePercent\b", mvm)) != len(re.findall(r"depodanYuzdeAl\([^()\n]*\.changePercent\)", mvm)):
+            yasa["S"].append("ViewModel/MarketViewModel.swift: depo yüzdesi `depodanYuzdeAl(…)` dışında okunuyor (nil hâli sınıfsız)")
+        da = govde(mvm, "private func depodanYuzdeAl(_ yuzde: Double?) -> Bool")
+        if not re.search(r"guard [^\n]*\blet yuzde, yuzde\.isFinite[^\n]* else \{ return false \}", da):
+            yasa["S"].append("`MarketViewModel.depodanYuzdeAl` nil / sonsuz yüzdede yazmadan dönmüyor")
 
     if "PriceTickService.shared.yuzdeleriOku()" not in govde(sayfa, ".onAppear"):
         yasa["K"].append("arama sayfası açılışta `PriceTickService.shared.yuzdeleriOku()`i çağırmıyor")

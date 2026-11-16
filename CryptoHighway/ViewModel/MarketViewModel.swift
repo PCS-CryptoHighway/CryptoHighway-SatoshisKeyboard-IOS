@@ -28,8 +28,18 @@ final class MarketViewModel: ObservableObject {
     /// X346: sunucu kaydı yüzdeyi verdi mi (`loadTickerStats`). `dayChangeBilinen` = bu ya da referans + canlıdan türeme
     /// (`SK24SaatDegisim.bilinen`) — depodaki Binance açılışıyla türeyen yüzde de gerçektir (arama satırıyla tek sayı).
     private var tickerYuzdeGeldi = false
+    /// X353: sunucu kaydı TUTARI verdi mi. Yüzdeyle aynı kural, ayrı alan: `dayChange`in 0'ı da «bilinmiyor» olabilir
+    /// (yüzde depodan alınmışken tutar yoktur) — `CoinValue` tutarı `dayChangeTutarBilinen` kapısından okur.
+    private var tickerTutarGeldi = false
+    /// X350 (b): başlığın kendi yüzdesi yokken (isteği sürüyor / düştü) ve Binance açılışı da yokken depodan alınan yüzde =
+    /// arama satırının bastığı sayı (`PriceStore.tickers[…].changePercent`). Kendi yanıtı ya da açılış gelince `nil`.
+    private var depodanYuzde: Double?
     /// X346 (KARAR 163 c+d): okuyucuların tek kapısı — bilinmiyorsa `nil` (başlık / istatistik kartı «—», renksiz).
     var dayChangePctBilinen: Double? { dayChangeBilinen ? dayChangePct : nil }
+    /// X353: tutarın kapısı — referans + canlıdan türüyorsa ya da sunucu tutarı verdiyse sayı, değilse `nil` («—» soluk).
+    var dayChangeTutarBilinen: Double? {
+        SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerTutarGeldi) ? dayChange : nil
+    }
     /// X306: 24 saat önceki fiyat (aynı `/market/tickers` kaydından: `currentPrice − priceChange24h`). Varken
     /// `dayChange`/`dayChangePct` her canlı tikte ondan türer (`SK24SaatDegisim`); yokken ticker sayıları aynen.
     private var gun24Referans: Double?
@@ -103,6 +113,8 @@ final class MarketViewModel: ObservableObject {
                     if !self.gun24Binance { self.gun24Binance = true }
                     self.degisimiCanliyaBagla()
                 }
+                // X350 (b): başlığın kendi yüzdesi ve Binance açılışı yokken depodaki yüzde (arama satırının sayısı) aynen.
+                if self.depodanYuzdeAl(data.changePercent) { self.degisimiCanliyaBagla() }
                 let price = data.price
                 guard price > 0, price != self.lastPrice else { return }
 
@@ -211,8 +223,8 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
-        // X346: sembol değişince önceki coin'in 24 sa sayıları yeni coin'in altında kalmaz (bilinmiyor = 0 + «—»).
-        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance = false; self.tickerYuzdeGeldi = false; self.dayChange = 0; self.dayChangePct = 0 }
+        // X346 + X353: sembol değişince önceki coin'in hiçbir sayısı (24 sa alanları VE fiyat) yeni coin'in altında kalmaz.
+        if self.symbol != cleanSymbol { self.semboleGec(cleanSymbol) }
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
@@ -282,6 +294,42 @@ final class MarketViewModel: ObservableObject {
         loadTickerStats(for: cleanSymbol)
     }
 
+    /// X353 (4. denetim şartı, X346'nın devamı) — sembol değişimi. `lastPrice` eski coinde kalınca yeni coinin ticker yanıtı
+    /// (referans) ilk fiyat tikinden önce gelirse yüzde ESKİ fiyat ÷ YENİ referanstan türüyor ve «bilinen» sayılıyordu
+    /// (BTC → ETH binlerce yüzde, ETH → BTC ≈ −%96); depoda fiyatı olmayan coinde kalıcıydı (grafiğin son noktası da yalnız
+    /// `lastPrice == 0` iken yazar). Artık önceki coinin 24 sa sayıları, ticker bayrakları, 24 sa uçları / hacmi ve FİYATI
+    /// birlikte bırakılır. Yeni coinin fiyatı ve Binance açılışı depoda varsa (arama satırının okuduğu kayıt) hemen onlar
+    /// alınır — başlık satırla aynı sayıyı ilk karede basar (KARAR 163: tek sayı); yoksa 0 / `nil` → «—».
+    /// Yalnız sembol değişiminde koşar; değişmeyen alan yayınlanmaz, yeni `@Published` yok.
+    private func semboleGec(_ yeni: String) {
+        let depo = PriceStore.shared
+        tickerYuzdeGeldi = false
+        tickerTutarGeldi = false
+        depodanYuzde = nil
+        if dayChange != 0 { dayChange = 0 }
+        if dayChangePct != 0 { dayChangePct = 0 }
+        if day24High != 0 { day24High = 0 }
+        if day24Low != 0 { day24Low = 0 }
+        if day24Vol != 0 { day24Vol = 0 }
+        let depoFiyati = depo.tickers[yeni]?.price ?? 0
+        let yeniFiyat = depoFiyati.isFinite && depoFiyati > 0 ? depoFiyati : 0
+        if lastPrice != yeniFiyat { lastPrice = yeniFiyat }
+        gun24Referans = depo.gun24Acilis[yeni]
+        let binance = gun24Referans != nil
+        if gun24Binance != binance { gun24Binance = binance }
+        _ = depodanYuzdeAl(depo.tickers[yeni]?.changePercent)
+        degisimiCanliyaBagla()
+    }
+
+    /// X350 (b) — başlığın kendi yüzdesi yokken depodaki yüzdeyi «gelen yüzde» olarak alır; değiştiyse `true` (çağıran bağlar).
+    /// Binance açılışı varken çağrılmaz sayılır (yüzde referanstan türer); başlığın kendi ticker yanıtı gelince o yazar.
+    private func depodanYuzdeAl(_ yuzde: Double?) -> Bool {
+        guard gun24Referans == nil, !tickerYuzdeGeldi, let yuzde, yuzde.isFinite, yuzde != depodanYuzde else { return false }
+        depodanYuzde = yuzde
+        if dayChangePct != yuzde { dayChangePct = yuzde }
+        return true
+    }
+
     /// X332 — ekran devri. Mumlar ortaktır (Pro ↔ Piyasa aynı `MarketViewModel`): Piyasa açılırken burada önceki
     /// ekranın mumları durur ve Piyasa'nın grafik bölümü ilk işinde (`MarketChartSection.task` → `start`) onları siler.
     /// Bölüm o mumlarla KURULURSA bir grafik (Swift Charts, ilk çizim 67–70 ms — `TF-2017-kanit/x332-hiz/OLCUM.md`)
@@ -340,7 +388,7 @@ final class MarketViewModel: ObservableObject {
         let g = SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, gelenDegisim: dayChange, gelenYuzde: dayChangePct)
         if g.degisim != dayChange { dayChange = g.degisim }
         if g.yuzde != dayChangePct { dayChangePct = g.yuzde }
-        let bilinen = SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerYuzdeGeldi)
+        let bilinen = SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerYuzdeGeldi || depodanYuzde != nil)
         if bilinen != dayChangeBilinen { dayChangeBilinen = bilinen }
     }
 
@@ -365,8 +413,20 @@ final class MarketViewModel: ObservableObject {
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
                     self.tickerYuzdeGeldi = ticker.priceChangePercentage24h != nil   // X346: `dayChangeBilinen`ı `degisimiCanliyaBagla` yazar
-                    self.gun24Binance = ticker.binanceAcilis != nil
-                    self.gun24Referans = ticker.gun24Referans
+                    self.tickerTutarGeldi = ticker.priceChange24h != nil
+                    self.depodanYuzde = nil
+                    // X350: bu yanıtta `open24h` yoksa (Server Binance'i en çok 1,5 sn bekler; geç kalan okumada alan YOK —
+                    // `acilis24.ts`) depodaki son Binance açılışı geçerlidir: başlık ve arama satırı AYNI referansı okur.
+                    // O da yoksa CoinGecko türetmesi (K163 d).
+                    // Başlığın okuduğu yüzde + açılış depoya da yazılır (arama satırı aynı kaydı okur; fiyat yazılmaz — X227).
+                    if let pct = ticker.priceChangePercentage24h {
+                        PriceStore.shared.applyYuzdeler([(symbol, pct, ticker.binanceAcilis), (symbol + "USDT", pct, ticker.binanceAcilis)])
+                    }
+                    let binanceAcilis = ticker.binanceAcilis ?? PriceStore.shared.gun24Acilis[symbol]
+                    if binanceAcilis == nil { PriceTickService.shared.acilisIcinYenidenOku() }   // açılış hiç bilinmiyor: bir kez daha
+                    let binance = binanceAcilis != nil
+                    if self.gun24Binance != binance { self.gun24Binance = binance }
+                    self.gun24Referans = binanceAcilis ?? ticker.gun24Referans
                     self.degisimiCanliyaBagla()
                     self.day24High = ticker.high24h ?? 0
                     self.day24Low = ticker.low24h ?? 0

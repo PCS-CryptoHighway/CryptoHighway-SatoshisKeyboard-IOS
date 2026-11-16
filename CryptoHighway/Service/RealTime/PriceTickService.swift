@@ -168,6 +168,28 @@ final class PriceTickService {
         yuzdeTazele()
     }
 
+    /// X350 (KARAR 163: liste = başlık, tek sayı) — Binance açılışı HİÇ bilinmeyen coin kaldıysa bir kez daha okunur.
+    /// Server `/market/tickers`ta Binance'i en çok 1,5 sn bekler; geç kalan okumada `open24h` alanını koymaz, isteği arka
+    /// planda bitirir ve «sonraki okuma alır» (`acilis24.ts` yokluk kuralı). Sonraki okuma yoksa (Fun › Piyasa: yoklama
+    /// kapalı) liste CoinGecko yüzdesinde, başlık CoinGecko türetmesinde kalıyordu → aynı coin, iki sayı.
+    /// Tek deneme: yeniden okuma da açılışsız dönerse durur (istek seli yok); sıradaki olağan okuma yine bir kez dener.
+    /// Açılışı bir kez bilinen coin için koşmaz (`PriceStore.applyYuzdeler` bilinen açılışı tutar).
+    private let acilisYenidenOkumaSn: TimeInterval = 2
+    private var acilisYenidenOkumaBekliyor = false
+    private var buOkumaYeniden = false
+
+    func acilisIcinYenidenOku() {
+        guard !acilisYenidenOkumaBekliyor else { return }
+        acilisYenidenOkumaBekliyor = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + acilisYenidenOkumaSn) { [weak self] in
+            guard let self else { return }
+            self.acilisYenidenOkumaBekliyor = false
+            guard self.yuzdeCancellable == nil else { return }   // başka bir okuma uçuyor: kararı o verir
+            self.buOkumaYeniden = true
+            self.yuzdeTazele()
+        }
+    }
+
     /// 24 sa yüzdesi — CoinGecko `/market/tickers` (sunucuda 30 sn önbellek). Yalnız `changePercent` yazar.
     /// K163 (c): aynı okumada Binance 24 sa açılışı (`open24h` + `open24hAt`) da depoya gider — her okumada tazelenir.
     private func yuzdeTazele() {
@@ -181,8 +203,10 @@ final class PriceTickService {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.yuzdeCancellable = nil
-            } receiveValue: { response in
+                self?.buOkumaYeniden = false
+            } receiveValue: { [weak self] response in
                 var yigin: [(symbol: String, pct: Double, acilis: Double?)] = []
+                var acilisEksik = false
                 for ticker in response.data {
                     guard let pct = ticker.priceChangePercentage24h else { continue }
                     let base = ticker.symbol.buyukHarf(.kod)
@@ -192,8 +216,11 @@ final class PriceTickService {
                     guard !base.isEmpty else { continue }
                     yigin.append((base, pct, ticker.binanceAcilis))
                     yigin.append((base + "USDT", pct, ticker.binanceAcilis))
+                    if ticker.binanceAcilis == nil, PriceStore.shared.gun24Acilis[base] == nil { acilisEksik = true }
                 }
                 PriceStore.shared.applyYuzdeler(yigin)
+                // X350: açılışı hiç bilinmeyen coin kaldı → bir kez daha oku (yeniden okumanın kendisi zincirlemez).
+                if acilisEksik, self?.buOkumaYeniden == false { self?.acilisIcinYenidenOku() }
             }
     }
 

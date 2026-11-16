@@ -19,6 +19,15 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
      listesi bilinmeyeni "" yazar, satır `.nan`ı soluk çizer · `CoinStatsViewModel` dört yüzdesi `Double?` (5m / 6h
      kaynağı yok → nil) · `CoinStatsCard` nil'i «—» soluk basar · CoinDetail 24 sa `dayChangePctBilinen` · `CoinValue`
      «—» / «—%»yı yön renginde değil soluk çizer.
+  Z  X353 SEMBOL DEĞİŞİMİ (4. denetim şartı) — `start()` sembol değişince `semboleGec(cleanSymbol)`i sembolü yazmadan ÖNCE
+     çağırır; `semboleGec` ticker bayraklarını, 24 sa sayılarını / uçlarını / hacmi VE FİYATI bırakır: `lastPrice` yeni
+     coinin depodaki fiyatına (yoksa 0), referans depodaki açılışına (yoksa nil) çekilir, sonra bağlar. Eskiden `lastPrice`
+     eski coinde kalıyor, yeni coinin referansı ilk tikten önce gelince yüzde ESKİ fiyat ÷ YENİ referanstan türüyordu
+     (BTC → ETH binlerce yüzde; swiftc vaka 8–9 bunu sayıyla gösterir). `lastPrice` yazarları yalnız iki tik yazarı +
+     grafiğin ilk boyaması + `semboleGec`. Tutarın kapısı `dayChangeTutarBilinen` (`tickerTutarGeldi`); `CoinValue` tutarı
+     ve yüzdeyi `Double?` alır, her çağıran kapıları verir (uygulamada `changePct: marketVM.dayChangePct` yok).
+     `ProCoinCard` metni DE rengi DE tek kapıdan (`yuzdeBilinen` = `degisimBilinen && price > 0`) okur; bilinen tam 0
+     beş yüzeyde tek davranış: işaretsiz sayı, eksi olmayan yönün renginde (KARAR 163 + arama satırı `FavoritesRow`).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X346_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -55,6 +64,12 @@ vaka(4, "referans var, canlı yok → bilinmiyor", SK24SaatDegisim.bilinen(refer
 vaka(5, "geçersiz referans (0) → bilinmiyor", SK24SaatDegisim.bilinen(referans: 0, canli: 2000, gelenYuzdeVar: false), false)
 vaka(6, "canlı NaN → bilinmiyor", SK24SaatDegisim.bilinen(referans: 1955, canli: .nan, gelenYuzdeVar: false), false)
 vaka(7, "referans ∞ → bilinmiyor", SK24SaatDegisim.bilinen(referans: .infinity, canli: 2000, gelenYuzdeVar: false), false)
+// X353 — kusurun sayısı: eski coinin fiyatı (BTC) yeni coinin referansıyla (ETH) «bilinen» sayılır ve saçma yüzde türer;
+// fiyat 0'a çekilince (depoda yeni coin yok) bilinmiyor. Saf işlev bunu ayıramaz → `semboleGec` fiyatı bırakmak ZORUNDA.
+vaka(8, "X353 eski fiyat ÷ yeni referans: saf işlev «bilinen» der + binlerce yüzde",
+     SK24SaatDegisim.bilinen(referans: 1811.8, canli: 64901, gelenYuzdeVar: false)
+        && SK24SaatDegisim.goster(referans: 1811.8, canli: 64901, gelenDegisim: 0, gelenYuzde: 0).yuzde > 3000, true)
+vaka(9, "X353 fiyat bırakılınca (0) bilinmiyor", SK24SaatDegisim.bilinen(referans: 1811.8, canli: 0, gelenYuzdeVar: false), false)
 """
 
 
@@ -110,13 +125,13 @@ def yurut(degisim: str, yasa: dict[str, list[str]]) -> int:
             return 0
     satir = k.stdout.splitlines()
     ok = [x for x in satir if x.startswith("OK ")]
-    if len(ok) != 7:
-        yasa["Y"].extend([x for x in satir if not x.startswith("OK ")] or [f"vakalar eksik ({len(ok)}/7)"])
+    if len(ok) != 9:
+        yasa["Y"].extend([x for x in satir if not x.startswith("OK ")] or [f"vakalar eksik ({len(ok)}/9)"])
     return len(ok)
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "V1": []}
+    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "Z": [], "V1": []}
     market = kodsuz(oku(MARKET, yasa))
     eylem = kodsuz(oku(EYLEM, yasa))
     kart = kodsuz(oku(KART, yasa))
@@ -171,22 +186,73 @@ def main() -> int:
         yasa["V1"].append("`ProCoinCard(` çağrısı bulunamadı")
     if not re.search(r"var dayChangePctBilinen: Double\? \{ dayChangeBilinen \? dayChangePct : nil \}", mvm):
         yasa["P"].append("`dayChangePctBilinen` = `dayChangeBilinen ? dayChangePct : nil` değil")
+    # X353 (denetim tur 8 § 8 «en zayıf: P»): kartın kapıyı OKUDUĞU satırlar — metin de renk de tek kapıdan.
+    if "private var yuzdeBilinen: Bool { degisimBilinen && price > 0 }" not in kart:
+        yasa["P"].append("`ProCoinCard.yuzdeBilinen` = `degisimBilinen && price > 0` değil (kartın tek kapısı)")
+    if 'guard yuzdeBilinen else { return "—" }' not in govde(kart, "private var changeText: String"):
+        yasa["P"].append("`ProCoinCard.changeText` kapıyı okumuyor (bilinmeyen yüzde sayı basılır)")
+    kr = govde(kart, "private var changeColor: Color")
+    if "guard yuzdeBilinen else { return .rdlSoluk }" not in kr:
+        yasa["P"].append("`ProCoinCard.changeColor` kapıyı okumuyor («—» yön renginde kalır)")
+    if "return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan" not in kr or "dayChangePct > 0" in kr:
+        yasa["P"].append("`ProCoinCard.changeColor` bilinen tam 0'ı ayrı çiziyor (tek davranış: eksi olmayan yönün rengi)")
+    if kart.count(".foregroundStyle(changeColor)") != 1 or kart.count("Text(changeText)") != 1:
+        yasa["P"].append("`ProCoinCard` yüzde metni `changeText` + `changeColor`dan çizilmiyor")
 
     # Y — bilinen kuralı + yazarlar
     vaka = yurut(degisim, yasa)
     b = govde(mvm, "private func degisimiCanliyaBagla()")
-    if "let bilinen = SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerYuzdeGeldi)" not in b \
+    if "let bilinen = SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerYuzdeGeldi || depodanYuzde != nil)" not in b \
             or "if bilinen != dayChangeBilinen { dayChangeBilinen = bilinen }" not in b:
         yasa["Y"].append("`degisimiCanliyaBagla` `dayChangeBilinen`ı `SK24SaatDegisim.bilinen(…)`den yazmıyor")
     yaz = sorted(re.sub(r"\s+", "", y) for y in re.findall(r"(?<!var )(?<![.\w])(?:self\.)?dayChangeBilinen\s*=(?!=)\s*([^\n;}]+)", mvm))
-    if yaz != ["bilinen", "false"]:
-        yasa["Y"].append(f"`dayChangeBilinen` yazarları {yaz} — yalnız ['bilinen', 'false'] (sembol değişimi + bağlayıcı)")
+    if yaz != ["bilinen"]:
+        yasa["Y"].append(f"`dayChangeBilinen` yazarları {yaz} — yalnız ['bilinen'] (bağlayıcı; sembol değişimi de onu çağırır)")
     t = govde(mvm, "private func loadTickerStats(")
     if not re.search(r"self\.tickerYuzdeGeldi = ticker\.priceChangePercentage24h != nil\s*\n", t):
         yasa["Y"].append("`loadTickerStats` `tickerYuzdeGeldi = ticker.priceChangePercentage24h != nil` yazmıyor")
-    st = re.search(r"if self\.symbol != cleanSymbol \{[^\n]*", govde(mvm, "func start("))
-    if not st or "self.tickerYuzdeGeldi = false" not in st.group(0) or "self.dayChangeBilinen = false" not in st.group(0):
-        yasa["Y"].append("start(): sembol değişince `dayChangeBilinen` + `tickerYuzdeGeldi` sıfırlanmıyor")
+    # Z — X353 sembol değişimi
+    if not re.search(r"if self\.symbol != cleanSymbol \{ self\.semboleGec\(cleanSymbol\) \}\n\s*self\.symbol = cleanSymbol\n", govde(mvm, "func start(")):
+        yasa["Z"].append("start(): sembol değişince `semboleGec(cleanSymbol)` sembol yazılmadan önce çağrılmıyor")
+    sg = govde(mvm, "private func semboleGec(")
+    for s, ne in (("tickerYuzdeGeldi = false", "ticker yüzde bayrağı kalır"), ("tickerTutarGeldi = false", "ticker tutar bayrağı kalır"),
+                  ("depodanYuzde = nil", "depodan alınan yüzde kalır"),
+                  ("if dayChange != 0 { dayChange = 0 }", "eski coinin tutarı kalır"), ("if dayChangePct != 0 { dayChangePct = 0 }", "eski coinin yüzdesi kalır"),
+                  ("if day24High != 0 { day24High = 0 }", "eski coinin 24 sa yükseği kalır"), ("if day24Low != 0 { day24Low = 0 }", "eski coinin 24 sa düşüğü kalır"),
+                  ("if day24Vol != 0 { day24Vol = 0 }", "eski coinin 24 sa hacmi kalır"),
+                  ("let depoFiyati = depo.tickers[yeni]?.price ?? 0", "yeni coinin depodaki fiyatı okunmuyor"),
+                  ("let yeniFiyat = depoFiyati.isFinite && depoFiyati > 0 ? depoFiyati : 0", "depoda fiyat yokken 0'a çekilmiyor"),
+                  ("if lastPrice != yeniFiyat { lastPrice = yeniFiyat }", "ESKİ COİNİN FİYATI KALIR (yüzde eski fiyat ÷ yeni referanstan türer)"),
+                  ("gun24Referans = depo.gun24Acilis[yeni]", "eski coinin referansı kalır")):
+        if s not in sg:
+            yasa["Z"].append(f"semboleGec: `{s}` yok — {ne}")
+    if not (0 <= sg.find("if lastPrice != yeniFiyat { lastPrice = yeniFiyat }") < sg.rfind("degisimiCanliyaBagla()")) \
+            or not (0 <= sg.find("gun24Referans = depo.gun24Acilis[yeni]") < sg.rfind("degisimiCanliyaBagla()")):
+        yasa["Z"].append("semboleGec: fiyat + referans çekildikten SONRA `degisimiCanliyaBagla()` çağrılmıyor (kapı eski hâlde kalır)")
+    fy = sorted(re.sub(r"\s+", "", y) for y in re.findall(r"(?<![.\w])(?:self\.)?lastPrice\s*=(?!=)\s*([^\n;}]+)", mvm))
+    if fy != ["lastCandle.close", "price", "price", "yeniFiyat"]:
+        yasa["Z"].append(f"`lastPrice` yazarları {fy} — yalnız iki tik yazarı + grafiğin ilk boyaması + `semboleGec`")
+    if "SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerTutarGeldi) ? dayChange : nil" \
+            not in govde(mvm, "var dayChangeTutarBilinen: Double?"):
+        yasa["Z"].append("`dayChangeTutarBilinen` tutarı kapıdan (`tickerTutarGeldi`) vermiyor")
+    if not re.search(r"self\.tickerTutarGeldi = ticker\.priceChange24h != nil\s*\n", t):
+        yasa["Z"].append("`loadTickerStats` `tickerTutarGeldi = ticker.priceChange24h != nil` yazmıyor")
+    if not re.search(r"^\s*let change: Double\?\s*$", deger, re.M) or not re.search(r"^\s*let changePct: Double\?\s*$", deger, re.M):
+        yasa["Z"].append("`CoinValue.change` / `changePct` `Double?` değil (0 = bilinmiyor karışır)")
+    if 'Text(change.map { change in (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } ?? "—")' not in deger \
+            or 'Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")' not in deger:
+        yasa["Z"].append("`CoinValue` bilinmeyen tutarı «—» / yüzdeyi «—%» basmıyor ya da bilinen 0'ı sayı basmıyor")
+    cv = 0
+    for rel, s in tum:
+        if re.search(r"\bchangePct:\s*(?:\w+\s*\?\s*[\w.]+\s*:\s*)?marketVM\.dayChangePct\b", s) or re.search(r"\bchange:\s*(?:\w+\s*\?\s*[\w.]+\s*:\s*)?marketVM\.dayChange\b", s):
+            yasa["Z"].append(f"{rel}: `CoinValue`ye kapısız `marketVM.dayChange` / `dayChangePct` veriliyor")
+        for m in re.finditer(r"\bCoinValue\(\s*\n?\s*price:\s*(?:\w+\s*\?\s*\w+\s*:\s*)?marketVM\.lastPrice", s):
+            cv += 1
+            arg = s[m.start():m.start() + 700]
+            if "marketVM.dayChangeTutarBilinen" not in arg or "marketVM.dayChangePctBilinen" not in arg:
+                yasa["Z"].append(f"{rel}: `CoinValue(` tutarı / yüzdeyi kapıdan (`dayChangeTutarBilinen` · `dayChangePctBilinen`) vermiyor")
+    if cv != 2:
+        yasa["V1"].append(f"`CoinValue(price: … marketVM.lastPrice` çağrısı {cv} (2 beklenir: Pro + CoinDetail)")
 
     # S — aynı rol: bilinmeyen 0'a düşmez
     # Tek izinli: `MarketViewModel.loadTickerStats` `dayChangePct`i (Double, bilinmiyorsa 0) yazar — okuyucular onu YALNIZ
@@ -218,8 +284,9 @@ def main() -> int:
         yasa["S"].append("`CoinStatsCard.changeItem` nil'i «—» soluk basmıyor")
     if "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:
         yasa["S"].append("CoinDetail 24 sa yüzdesi `dayChangePctBilinen` kapısından değil")
-    if "private var yuzdeRengi: Color { changePct == 0 ? Color.rdlSoluk : changeColor }" not in deger \
-            or "private var tutarRengi: Color { change == 0 ? Color.rdlSoluk : changeColor }" not in deger \
+    if "private func yonRengi(_ deger: Double?) -> Color { deger.map { $0 < 0 ? Color.rdlZararCH : Color.rdlKazancCH } ?? Color.rdlSoluk }" not in deger \
+            or "private var yuzdeRengi: Color { yonRengi(changePct) }" not in deger \
+            or "private var tutarRengi: Color { yonRengi(change) }" not in deger \
             or ".foregroundStyle(yuzdeRengi)" not in deger or ".foregroundStyle(tutarRengi)" not in deger \
             or ".foregroundStyle(yuzdeRengi.opacity(0.1))" not in deger:
         yasa["S"].append("`CoinValue` «—» / «—%»yı yön renginde çiziyor (soluk değil)")
@@ -232,8 +299,9 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x346_baslik_yuzde: B Piyasa başlığı kapılı, kapısız `formattedPnl(dayChangePct` {ham}, «—» soluk · "
-          f"P ProCoinCard {cagri} çağrı kapıyı verir · Y bilinen swiftc {vaka} vaka, yazarlar bağlayıcı + sembol · "
-          f"S `?? 0` {sifir}, Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk")
+          f"P ProCoinCard {cagri} çağrı kapıyı verir, kart metni + rengi tek kapıdan · Y bilinen swiftc {vaka} vaka, yazar bağlayıcı · "
+          f"S `?? 0` {sifir}, Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk · "
+          f"Z X353 sembol değişimi fiyatı + referansı bırakır, `lastPrice` 4 yazar, CoinValue {cv} çağrı kapılı")
     return 0
 
 

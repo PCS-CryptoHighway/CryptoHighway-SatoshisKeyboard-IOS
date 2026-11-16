@@ -28,6 +28,13 @@ gösterilen değişim = canlı − referans, yüzde = değişim / referans × 10
      `SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], …)`; Pro başlığı (`listenToPriceStore`) referansı
      `PriceStore.shared.gun24Acilis[self.symbol]`tan tazeler ve bağlar; Pro coin listesi (`CryptoTickerRow`) ve CoinDetail
      istatistik kartı (`gun24Binance`) açılış varken aynı sayıyı basar.
+  X350 (2026-11-16, KARAR 163 «tek sayı»; kök `TF-2017-kanit/x350-kare/kok-kaniti.txt`): Server açılışı en çok 1,5 sn bekler,
+     geç kalan `/market/tickers` okumasında `open24h` YOK. L artık şunu çiviler: `applyYuzdeler` açılışı yalnız GELİNCE yazar
+     (okumada yoksa bilinen son açılış KALIR — eskiden siliyor, satır CoinGecko yüzdesine dönüyor, başlık Binance
+     referansında kalıyordu) ve yüzdeyi KALAN açılıştan türetir · `loadTickerStats` yanıtta açılış yoksa depodakini okur,
+     kendi okuduğunu depoya yazar, açılış hiç bilinmiyorsa `acilisIcinYenidenOku()` ister · `yuzdeTazele` açılışı hiç
+     bilinmeyen coin kalınca TEK yeniden okuma ister (yeniden okuma zincirlemez; bekleyen varken ikincisi kurulmaz) ·
+     başlığın kendi yüzdesi ve açılışı yokken depodaki yüzde (arama satırının sayısı) alınır (`depodanYuzdeAl`).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴/ÖLÇÜLEMEDİ.
 
 Koşum: python3 tools/numbers/x306_24saat_degisim_guard.py · Mutasyon: `x306_24saat_degisim_mutasyon.py` (SK_X306_KOK=<kopya>).
@@ -213,13 +220,37 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
         for s in ("yigin.append((base, pct, ticker.binanceAcilis))", 'yigin.append((base + "USDT", pct, ticker.binanceAcilis))'):
             if s not in g:
                 yasa["L"].append(f"PriceTickService.yuzdeTazele `{s}` yok — açılış her okumada depoya gitmez")
+        # X350 — açılışı hiç bilinmeyen coin kaldıysa TEK yeniden okuma
+        for s, ne in (("if ticker.binanceAcilis == nil, PriceStore.shared.gun24Acilis[base] == nil { acilisEksik = true }",
+                       "açılışı hiç bilinmeyen coini saymıyor"),
+                      ("if acilisEksik, self?.buOkumaYeniden == false { self?.acilisIcinYenidenOku() }",
+                       "açılış eksikken yeniden okuma istemiyor ya da yeniden okuma zincirliyor"),
+                      ("self?.buOkumaYeniden = false", "okuma bitince yeniden okuma bayrağını bırakmıyor")):
+            if s not in g:
+                yasa["L"].append(f"PriceTickService.yuzdeTazele {ne} (`{s}` yok)")
+        if g.find("PriceStore.shared.applyYuzdeler(yigin)") > g.find("if acilisEksik, self?.buOkumaYeniden == false") >= 0:
+            yasa["L"].append("PriceTickService.yuzdeTazele yeniden okumayı depoya yazmadan önce istiyor")
+        y = govde(yokla, "func acilisIcinYenidenOku()")
+        for s, ne in (("guard !acilisYenidenOkumaBekliyor else { return }", "bekleyen yeniden okuma varken ikincisini kuruyor (istek seli)"),
+                      ("asyncAfter(deadline: .now() + acilisYenidenOkumaSn)", "yeniden okumayı `acilisYenidenOkumaSn` sonra kurmuyor"),
+                      ("self.acilisYenidenOkumaBekliyor = false", "bekleme bayrağını bırakmıyor (bir kez dener, sonra hiç)"),
+                      ("guard self.yuzdeCancellable == nil else { return }", "uçan okuma varken bayrağı yazıyor"),
+                      ("self.buOkumaYeniden = true\n            self.yuzdeTazele()", "yeniden okumayı işaretleyip koşmuyor")):
+            if s not in y:
+                yasa["L"].append(f"PriceTickService.acilisIcinYenidenOku {ne}")
+        if not re.search(r"private let acilisYenidenOkumaSn: TimeInterval = \d+(?:\.\d+)?\s*\n", yokla):
+            yasa["L"].append("`acilisYenidenOkumaSn` sabiti yok")
     if depo:
         a = govde(depo, "func applyYuzdeler(")
-        i, j = a.find("gun24Acilis[g.symbol] = g.acilis"), a.find("guard let eski = next[g.symbol] else { continue }")
+        # X350: açılış yalnız GELİNCE yazılır (sembol depoda yokken de); okumada yoksa bilinen son açılış kalır.
+        i = a.find("if let acilis = g.acilis, gun24Acilis[g.symbol] != acilis {\n                gun24Acilis[g.symbol] = acilis\n")
+        j = a.find("guard let eski = next[g.symbol] else { continue }")
         if not (0 <= i < j):
-            yasa["L"].append("applyYuzdeler açılışı her girdide (sembol depoda yokken de, yoksa silerek) yazmıyor")
-        if "SK24SaatDegisim.yuzde(referans: g.acilis, canli: eski.price, gelenYuzde: g.pct)" not in a:
-            yasa["L"].append("applyYuzdeler yüzdeyi `SK24SaatDegisim.yuzde(referans: g.acilis, canli: eski.price, gelenYuzde: g.pct)` ile türetmiyor")
+            yasa["L"].append("applyYuzdeler açılışı her girdide (sembol depoda yokken de) GELİNCE yazmıyor")
+        if re.search(r"gun24Acilis\[g\.symbol\]\s*=\s*(?:g\.acilis|nil)\b", a) or "removeValue" in a:
+            yasa["L"].append("applyYuzdeler açılışsız okumada bilinen açılışı siliyor (X350: satır CoinGecko'ya döner, başlık Binance'te kalır)")
+        if "SK24SaatDegisim.yuzde(referans: gun24Acilis[g.symbol], canli: eski.price, gelenYuzde: g.pct)" not in a:
+            yasa["L"].append("applyYuzdeler yüzdeyi KALAN açılıştan `SK24SaatDegisim.yuzde(referans: gun24Acilis[g.symbol], canli: eski.price, gelenYuzde: g.pct)` ile türetmiyor")
         if "SK24SaatDegisim.yuzde(referans: gun24Acilis[sym], canli: fiyat, gelenYuzde: eski)" not in govde(depo, "private func yuzde24("):
             yasa["L"].append("`yuzde24` açılıştan türetmiyor")
         b = govde(depo, "private func listenToBackendPrices()")
@@ -231,8 +262,26 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
     if not re.search(r"if let acilis = PriceStore\.shared\.gun24Acilis\[self\.symbol\], acilis != self\.gun24Referans \{\s*"
                      r"self\.gun24Referans = acilis\s*if !self\.gun24Binance \{ self\.gun24Binance = true \}\s*self\.degisimiCanliyaBagla\(\)", p):
         yasa["L"].append("listenToPriceStore Pro referansını depodaki açılıştan tazeleyip bağlamıyor (pencere kaymaz)")
-    if "self.gun24Binance = ticker.binanceAcilis != nil" not in govde(mvm, "private func loadTickerStats("):
+    lt = govde(mvm, "private func loadTickerStats(")
+    if "let binance = binanceAcilis != nil\n                    if self.gun24Binance != binance { self.gun24Binance = binance }" not in lt:
         yasa["L"].append("loadTickerStats `gun24Binance` kaynağını yazmıyor")
+    # X350 — başlık ve arama satırı AYNI açılışı okur
+    yaz = "PriceStore.shared.applyYuzdeler([(symbol, pct, ticker.binanceAcilis), (symbol + \"USDT\", pct, ticker.binanceAcilis)])"
+    al = "let binanceAcilis = ticker.binanceAcilis ?? PriceStore.shared.gun24Acilis[symbol]"
+    if not (0 <= lt.find(yaz) < lt.find(al)):
+        yasa["L"].append("loadTickerStats okuduğu yüzde + açılışı depoya (açılışı okumadan önce) yazmıyor — satır başlığın referansını görmez")
+    if al not in lt:
+        yasa["L"].append("loadTickerStats yanıtta açılış yokken depodaki açılışı okumuyor (başlık CoinGecko'ya, satır Binance'e)")
+    if "if binanceAcilis == nil { PriceTickService.shared.acilisIcinYenidenOku() }" not in lt:
+        yasa["L"].append("loadTickerStats açılış hiç bilinmiyorken yeniden okuma istemiyor")
+    if "self.depodanYuzde = nil" not in lt:
+        yasa["L"].append("loadTickerStats kendi yanıtı gelince depodan alınan yüzdeyi bırakmıyor")
+    if "if self.depodanYuzdeAl(data.changePercent) { self.degisimiCanliyaBagla() }" not in p:
+        yasa["L"].append("listenToPriceStore başlığın yüzdesi yokken depodaki yüzdeyi (arama satırının sayısı) almıyor")
+    da = govde(mvm, "private func depodanYuzdeAl(")
+    if "guard gun24Referans == nil, !tickerYuzdeGeldi, let yuzde, yuzde.isFinite, yuzde != depodanYuzde else { return false }" not in da \
+            or "depodanYuzde = yuzde" not in da or "if dayChangePct != yuzde { dayChangePct = yuzde }" not in da:
+        yasa["L"].append("`depodanYuzdeAl` kapısı (açılış yok · kendi ticker'ı yok · sonlu · değişmiş) ya da yazımı bozuk")
     if satir and "depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent" not in satir:
         yasa["L"].append("CryptoTickerRow açılış varken depodaki (canlıdan türeyen) yüzdeyi basmıyor")
     if detay and "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:
@@ -258,29 +307,34 @@ def rol(yasa: dict[str, list[str]], mvm: str) -> None:
             yasa["R"].append(f"`{f}`: `self.lastPrice = price`ın ardından `degisimiCanliyaBagla()` yok (tutar fiyatla yürümez)")
     t = govde(mvm, "private func loadTickerStats(")
     ref = re.findall(r"self\.gun24Referans\s*=\s*([^\n]+)", t)
-    if [re.sub(r"\s+", "", r) for r in ref] != ["ticker.gun24Referans"]:
-        yasa["R"].append(f"loadTickerStats referans ataması: {ref} (tek ve `ticker.gun24Referans` olmalı)")
+    if [re.sub(r"\s+", "", r) for r in ref] != ["binanceAcilis??ticker.gun24Referans"]:
+        yasa["R"].append(f"loadTickerStats referans ataması: {ref} (tek ve `binanceAcilis ?? ticker.gun24Referans` olmalı)")
     if not re.search(r"self\.gun24Referans\s*=[^\n]+\n\s*self\.degisimiCanliyaBagla\(\)", t):
         yasa["R"].append("loadTickerStats referansı kurduktan sonra `degisimiCanliyaBagla()` çağırmıyor")
     tum_ref = re.findall(r"(?:self\.)?gun24Referans\s*=(?!=)\s*([^\n;}]+)", mvm)
-    if sorted(re.sub(r"\s+", "", r) for r in tum_ref) != sorted(["ticker.gun24Referans", "nil", "acilis"]):
-        yasa["R"].append(f"`gun24Referans` yazarları: {tum_ref} (ticker + depodaki Binance açılışı + sembol değişiminde nil olmalı)")
+    if sorted(re.sub(r"\s+", "", r) for r in tum_ref) != sorted(["binanceAcilis??ticker.gun24Referans", "depo.gun24Acilis[yeni]", "acilis"]):
+        yasa["R"].append(f"`gun24Referans` yazarları: {tum_ref} (ticker + depodaki Binance açılışı + sembol değişiminde yeni coinin depodaki açılışı olmalı)")
     st = govde(mvm, "func start(")
-    if not re.search(r"if self\.symbol != cleanSymbol \{[^}\n]*self\.gun24Referans = nil", st):
-        yasa["R"].append("start(): sembol değişince `gun24Referans = nil` yok (eski coinin referansı yeni coine)")
+    sg = govde(mvm, "private func semboleGec(")
+    # X353: sembol değişimi tek işlevde (`semboleGec`); start() onu `self.symbol` yazılmadan ÖNCE çağırır.
+    if not re.search(r"if self\.symbol != cleanSymbol \{ self\.semboleGec\(cleanSymbol\) \}\n\s*self\.symbol = cleanSymbol\n", st):
+        yasa["R"].append("start(): sembol değişince `semboleGec(cleanSymbol)` (sembol yazılmadan önce) çağrılmıyor")
+    if "gun24Referans = depo.gun24Acilis[yeni]" not in sg:
+        yasa["R"].append("semboleGec: referans yeni coinin depodaki açılışına (yoksa nil) çekilmiyor (eski coinin referansı yeni coine)")
     b = govde(mvm, "private func degisimiCanliyaBagla()")
     if "SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, gelenDegisim: dayChange, gelenYuzde: dayChangePct)" not in b:
         yasa["R"].append("degisimiCanliyaBagla `SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, …)` kullanmıyor")
-    # X346: sembol değişince sıfırlama (bilinmiyor = 0 + «—»; eski coin'in sayısı yeni coin'in altında kalmaz) YALNIZ
-    # `if self.symbol != cleanSymbol {` satırında izinli; satırdan çıkarılıp öteki yazarlar sayılır.
-    sifirla = "; self.dayChange = 0; self.dayChangePct = 0 }"
-    m_sat = re.search(r"if self\.symbol != cleanSymbol \{[^\n]*", st)
-    if not m_sat or sifirla not in m_sat.group(0):
-        yasa["R"].append("start(): sembol değişince `dayChange = 0; dayChangePct = 0` yok (eski coinin 24 sa'si yeni coinde)")
-    mvm_y = mvm.replace(m_sat.group(0), m_sat.group(0).replace(sifirla, " }")) if m_sat else mvm
+    # X346 + X353: sembol değişince sıfırlama (bilinmiyor = 0 + «—»; eski coin'in sayısı yeni coin'in altında kalmaz) YALNIZ
+    # `semboleGec` gövdesinde izinli; gövde çıkarılıp öteki yazarlar sayılır. X350 (b): `dayChangePct = yuzde` yalnız
+    # `depodanYuzdeAl`de (depodaki yüzde = arama satırının sayısı).
+    for s in ("if dayChange != 0 { dayChange = 0 }", "if dayChangePct != 0 { dayChangePct = 0 }"):
+        if s not in sg:
+            yasa["R"].append(f"semboleGec: `{s}` yok (eski coinin 24 sa'si yeni coinde)")
+    mvm_y = mvm.replace(sg, "") if sg else mvm
     for alan in ("dayChange", "dayChangePct"):
         yazarlar = re.findall(rf"(?:self\.)?\b{alan}\s*=(?!=)\s*([^\n}}]+)", mvm_y)
-        izinli = {"dayChange": {"ticker.priceChange24h??0", "g.degisim"}, "dayChangePct": {"ticker.priceChangePercentage24h??0", "g.yuzde"}}[alan]
+        izinli = {"dayChange": {"ticker.priceChange24h??0", "g.degisim"},
+                  "dayChangePct": {"ticker.priceChangePercentage24h??0", "g.yuzde", "yuzde"}}[alan]
         gercek = {re.sub(r"\s+", "", y) for y in yazarlar if not y.strip().startswith("Double")}
         if gercek != izinli:
             yasa["R"].append(f"`{alan}` yazarları {sorted(gercek)} — yalnız {sorted(izinli)}")
@@ -324,8 +378,9 @@ def main() -> int:
         return 1
     print(f"✅ x306_24saat_degisim: D {len(VAKA)} vaka swiftc'de koştu (değişim = canlı − (anlık − 24 sa değişim), referans/canlı yoksa aynen) · "
           f"B K163 {len(K163)} JSON vakası (alanlı → referans open24h, Pro = liste bit eşit; alansız / yarım → bugünkü hâl) · "
-          "R iki fiyat yazarı + ticker bağlayıcıyı çağırır, referans ticker'dan ya da depodaki açılıştan, sembol değişiminde sıfır · "
-          "L açılış her okumada depoya, liste yüzdesi canlıdan türer · K saf blok yalnız Foundation, MarketTicker iki isteğe bağlı alan")
+          "R iki fiyat yazarı + ticker bağlayıcıyı çağırır, referans ticker'dan ya da depodaki açılıştan, sembol değişiminde `semboleGec` · "
+          "L açılış GELİNCE depoya (açılışsız okuma silmez, X350), başlık = satır aynı açılış, tek yeniden okuma, liste yüzdesi canlıdan türer · "
+          "K saf blok yalnız Foundation, MarketTicker iki isteğe bağlı alan")
     return 0
 
 

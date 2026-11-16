@@ -18,17 +18,22 @@ struct ProCoinCard: View {
     let degisimBilinen: Bool
     var action: () -> Void = {}
 
+    /// X353: kartın TEK kapısı — metin de renk de bunu okur. Yüzde bilinmiyorsa ya da fiyat yoksa «—» ve SOLUK
+    /// (eskiden fiyat 0 + yüzde ≠ 0 iken «—» yön renginde kalıyordu: renk kapıyı okumuyordu).
+    private var yuzdeBilinen: Bool { degisimBilinen && price > 0 }
+
     private var changeColor: Color {
-        if dayChangePct > 0 { return Color.brandCyan }
-        if dayChangePct < 0 { return Color.brandRed.opacity(0.85) }
-        return .rdlSoluk
+        guard yuzdeBilinen else { return .rdlSoluk }
+        // X353 (KARAR 163: liste = Piyasa başlığı = Pro başlığı): bilinen tam 0 bir SAYIDIR — işaretsiz, eksi olmayan
+        // yönün renginde (arama satırı `FavoritesRow`, Piyasa başlığı `CoinAction`, istatistik kartı ile tek davranış).
+        return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan
     }
 
     private var changeText: String {
         // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz (`0.00%`).
         // Değer bilinmiyorsa (ticker gelmedi / fiyat yok) `—`: eski `+0.00%`
         // gelmemiş veriyi "değişmedi" diye okutuyordu.
-        guard degisimBilinen, price > 0 else { return "—" }
+        guard yuzdeBilinen else { return "—" }
         return SKSayi.yuzde(dayChangePct, dil: AppLocale.paraDili)
     }
 

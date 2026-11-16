@@ -24,7 +24,8 @@ struct CoinDetailView: View {
 
     // MARK: - Item snapshot values
     private var itemPrice:    Double { Double(marketplaceVM.pairSnapshot?.lastPrice     ?? "") ?? 0 }
-    private var itemChange:   Double { Double(marketplaceVM.pairSnapshot?.priceChange24h ?? "") ?? 0 }
+    /// X353: `nil` = bilinmiyor (kayıt yok / sayı değil) → `CoinValue` «—»; 0 yazılmaz.
+    private var itemChange:   Double? { Double(marketplaceVM.pairSnapshot?.priceChange24h ?? "") }
     private var itemHigh24:   Double { Double(marketplaceVM.pairSnapshot?.high24h        ?? "") ?? 0 }
     private var itemLow24:    Double { Double(marketplaceVM.pairSnapshot?.low24h         ?? "") ?? 0 }
     private var itemVol24:    Double { Double(marketplaceVM.pairSnapshot?.volume24h      ?? "") ?? 0 }
@@ -59,8 +60,8 @@ struct CoinDetailView: View {
 
                             CoinValue(
                                 price:     isItemContext ? itemPrice  : marketVM.lastPrice,
-                                change:    isItemContext ? itemChange  : marketVM.dayChange,
-                                changePct: isItemContext ? 0           : marketVM.dayChangePct,
+                                change:    isItemContext ? itemChange  : marketVM.dayChangeTutarBilinen,
+                                changePct: isItemContext ? nil         : marketVM.dayChangePctBilinen,
                                 high24:    isItemContext ? itemHigh24  : marketVM.day24High,
                                 low24:     isItemContext ? itemLow24   : marketVM.day24Low,
                                 vol24:     isItemContext ? itemVol24   : marketVM.day24Vol

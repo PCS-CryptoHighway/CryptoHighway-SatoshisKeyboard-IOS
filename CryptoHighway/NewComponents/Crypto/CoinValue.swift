@@ -18,8 +18,10 @@ import SwiftUI
 
 struct CoinValue: View {
     let price: Double
-    let change: Double
-    let changePct: Double
+    /// X353: `nil` = bilinmiyor → «—» / «—%» soluk. Bilinen tam 0 bir SAYIDIR (işaretsiz, eksi olmayan yönün renginde:
+    /// arama satırı ve Piyasa başlığıyla tek davranış). Eskiden `0` hem «değişmedi» hem «bilinmiyor»du.
+    let change: Double?
+    let changePct: Double?
     let high24: Double
     let low24: Double
     let vol24: Double
@@ -30,11 +32,10 @@ struct CoinValue: View {
 
     /// X259 — gösterilen 24 saat aralığı: CoinGecko uçları canlı tikle birleşik (min/max), uydurma yok.
     private var aralik24: SK24SaatAraligi.Goruntu { SK24SaatAraligi.goster(dusuk: low24, yuksek: high24, canli: price) }
-    private var isPositive: Bool { change >= 0 }
-    private var changeColor: Color { isPositive ? Color.rdlKazancCH : Color.rdlZararCH }
-    /// X346: «—» (sıfır = bilinmiyor; sembol değişince ve ticker gelene dek `MarketViewModel` 0 tutar) yön rengi almaz.
-    private var tutarRengi: Color { change == 0 ? Color.rdlSoluk : changeColor }
-    private var yuzdeRengi: Color { changePct == 0 ? Color.rdlSoluk : changeColor }
+    /// X346 + X353: «—» (bilinmiyor = `nil`) yön rengi almaz; bilinen sayı kendi işaretinin renginde.
+    private func yonRengi(_ deger: Double?) -> Color { deger.map { $0 < 0 ? Color.rdlZararCH : Color.rdlKazancCH } ?? Color.rdlSoluk }
+    private var tutarRengi: Color { yonRengi(change) }
+    private var yuzdeRengi: Color { yonRengi(changePct) }
 
     // Live Pulse — her fiyat tick'inde yön rengiyle atan canlı nabız (yeşil↑ /
     // kırmızı↓). Piyasa "nefes alır"; canlı market verisi göstergesi (SIMULATED
@@ -116,14 +117,14 @@ struct CoinValue: View {
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
                     // işareti basan '$-' bitti).
-                    Text(change == 0 ? "—" : (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili))
+                    Text(change.map { change in (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } ?? "—")
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(tutarRengi)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
 
-                    Text(changePct == 0 ? "—%" : SKSayi.yuzde(changePct, dil: AppLocale.paraDili))
+                    Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(yuzdeRengi)
                         .padding(.vertical, normalizeHeight(2))

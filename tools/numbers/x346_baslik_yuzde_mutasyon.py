@@ -26,6 +26,7 @@ STATKART = "CryptoHighway/View/Main/Pro/CoinStatsCard.swift"
 DETAY = "CryptoHighway/View/Main/Pro/CoinDetailView.swift"
 SATIR = "CryptoHighway/View/Main/Pro/CryptoTickerRow.swift"
 DEGER = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
+PRO_EKRAN = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
 YENI_OKUYUCU = "CryptoHighway/Components/CryptoMarket/X346MutantBaslik.swift"
 
 OKUYUCU = '''import SwiftUI
@@ -55,7 +56,7 @@ MUTANTLAR = [
     ("M12 bağlayıcı kapıyı yazmaz", MVM, "        if bilinen != dayChangeBilinen { dayChangeBilinen = bilinen }\n", "", "Y"),
     ("M13 ticker kapıyı doğrudan true yazar", MVM,
      "self.tickerYuzdeGeldi = ticker.priceChangePercentage24h != nil", "self.dayChangeBilinen = true", "Y"),
-    ("M14 sembol değişince ticker bayrağı kalır", MVM, "; self.tickerYuzdeGeldi = false", "", "Y"),
+    ("M14 sembol değişince ticker bayrağı kalır", MVM, "        tickerYuzdeGeldi = false\n        tickerTutarGeldi = false\n", "        tickerTutarGeldi = false\n", "Z"),
     ("M15 Pro liste bilinmeyeni \"0\" yazar", MVM, 'ticker.priceChangePercentage24h.map { String($0) } ?? "",',
      "String(ticker.priceChangePercentage24h ?? 0),", "S"),
     ("M16 Pro liste satırı .nan'ı yeşil çizer", SATIR,
@@ -64,12 +65,35 @@ MUTANTLAR = [
      "self.change1h = ticker.priceChangePercentage1h ?? 0\n", "S"),
     ("M18 istatistik 6 sa 0 yazar", STATVM, "self.change6h = nil", "self.change6h = 0", "S"),
     ("M19 istatistik tipi Double", STATVM, "@Published var change24h: Double?\n", "@Published var change24h: Double = 0\n", "S"),
-    ("M20 kart nil'i sıfır basar", STATKART, '?? "—")', "?? SKSayi.yuzde(0, dil: AppLocale.paraDili))", "S"),
+    ("M20 kart nil'i sıfır basar", STATKART, 'Text(value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—")',
+     "Text(value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? SKSayi.yuzde(0, dil: AppLocale.paraDili))", "S"),
     ("M21 CoinDetail kapısız", DETAY, "marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h",
      "marketVM.gun24Binance ? marketVM.dayChangePct : statsVM.change24h", "S"),
-    ("M22 CoinValue «—%» yön renginde", DEGER, ".foregroundStyle(yuzdeRengi)\n", ".foregroundStyle(changeColor)\n", "S"),
+    ("M22 CoinValue «—%» yön renginde", DEGER, ".foregroundStyle(yuzdeRengi)\n", ".foregroundStyle(Color.rdlKazancCH)\n", "S"),
     ("M23 ikinci kapısız ?? 0 yazarı", MVM, "self.day24High = ticker.high24h ?? 0",
      "self.day24High = ticker.high24h ?? 0; self.dayChangePct = ticker.priceChangePercentage24h ?? 0", "S"),
+    # X353 — P: kartın kapıyı okuduğu satırlar
+    ("M24 Pro kartı rengi kapıyı okumaz (fiyat 0 iken «—» yön renginde)", KART, "        guard yuzdeBilinen else { return .rdlSoluk }\n", "", "P"),
+    ("M25 Pro kartı kapısı fiyata bakmaz", KART, "{ degisimBilinen && price > 0 }", "{ degisimBilinen }", "P"),
+    ("M26 Pro kartı metni kapısız", KART, 'guard yuzdeBilinen else { return "—" }', 'guard price > 0 else { return "—" }', "P"),
+    ("M27 bilinen tam 0 soluk (ayrı davranış)", KART, "return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan",
+     "if dayChangePct > 0 { return Color.brandCyan }; return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.rdlSoluk", "P"),
+    # X353 — Z: sembol değişimi
+    ("M28 fiyat eski coinde kalır (X353 kusuru)", MVM, "        if lastPrice != yeniFiyat { lastPrice = yeniFiyat }\n", "", "Z"),
+    ("M29 depoda yokken eski fiyat kalır", MVM, "let depoFiyati = depo.tickers[yeni]?.price ?? 0", "let depoFiyati = depo.tickers[yeni]?.price ?? lastPrice", "Z"),
+    ("M30 start semboleGec çağırmaz", MVM, "        if self.symbol != cleanSymbol { self.semboleGec(cleanSymbol) }\n", "", "Z"),
+    ("M31 fiyat çekilir ama bağlanmaz", MVM, "        _ = depodanYuzdeAl(depo.tickers[yeni]?.changePercent)\n        degisimiCanliyaBagla()\n",
+     "        _ = depodanYuzdeAl(depo.tickers[yeni]?.changePercent)\n", "Z"),
+    ("M32 eski coinin 24 sa yükseği kalır", MVM, "        if day24High != 0 { day24High = 0 }\n", "", "Z"),
+    ("M33 eski coinin referansı kalır", MVM, "        gun24Referans = depo.gun24Acilis[yeni]\n", "", "Z"),
+    ("M34 yeni fiyat yazarı (ticker fiyatı)", MVM, "self.day24Vol = ticker.totalVolume ?? 0", "self.day24Vol = ticker.totalVolume ?? 0; self.lastPrice = ticker.currentPrice", "Z"),
+    ("M35 tutar kapısı hep açık", MVM, "gelenYuzdeVar: tickerTutarGeldi) ? dayChange : nil", "gelenYuzdeVar: true) ? dayChange : nil", "Z"),
+    ("M36 ticker tutar bayrağı yazılmaz", MVM, "                    self.tickerTutarGeldi = ticker.priceChange24h != nil\n", "", "Z"),
+    ("M37 CoinValue 0 = «—%» (eski karışıklık)", DEGER, 'Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")',
+     'Text(changePct == 0 ? "—%" : SKSayi.yuzde(changePct!, dil: AppLocale.paraDili))', "Z"),
+    ("M38 CoinValue tipi Double", DEGER, "    let changePct: Double?\n", "    let changePct: Double\n", "Z"),
+    ("M39 Pro CoinValue yüzdesi kapısız", PRO_EKRAN, "changePct: marketVM.dayChangePctBilinen,", "changePct: marketVM.dayChangePct,", "Z"),
+    ("M40 CoinDetail tutarı kapısız", DETAY, ": marketVM.dayChangeTutarBilinen,", ": marketVM.dayChange,", "Z"),
     ("KONTROL yorum satırı", DEGISIM, "    /// X346 (KARAR 163 c+d): gösterilen yüzde GERÇEK mi",
      "    /// X346 · kontrol (KARAR 163 c+d): gösterilen yüzde GERÇEK mi", None),
 ]

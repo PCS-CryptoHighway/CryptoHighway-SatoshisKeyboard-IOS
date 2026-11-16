@@ -208,18 +208,25 @@ final class PriceStore: ObservableObject {
     }
 
     /// X227: 24 sa yüzdesi (`/market/tickers`) — YALNIZ yüzde; fiyat yazılmaz, olmayan sembol açılmaz.
-    /// K163 (c)+(d): Binance açılışı (`acilis`) her okumada tazelenir; varsa yüzde depodaki canlı fiyattan türer, yoksa
-    /// açılış silinir ve CoinGecko yüzdesi aynen. Açılış değişince de yayın (Pro başlığı referansı buradan okur).
+    /// K163 (c)+(d): Binance açılışı (`acilis`) her okumada tazelenir; varsa yüzde depodaki canlı fiyattan türer.
+    /// Açılış değişince de yayın (Pro başlığı referansı buradan okur).
+    /// X350: okumada açılış YOKSA bilinen son açılış KALIR (silinmez). Server `/market/tickers`ta Binance'i en çok 1,5 sn
+    /// bekler ve geç kalan okumada `open24h` alanını hiç koymaz (`acilis24.ts` yokluk kuralı; 60 sn'lik önbellek her
+    /// dolduğunda — 11-16 21:0x yakalandı: 2,07 sn süren yanıtta 0 / 4, 1 ms sonraki yanıtta 4 / 4). Eskiden o tek okuma
+    /// açılışı siliyor, arama satırı CoinGecko yüzdesine dönüyordu; başlık son Binance referansında kalıyordu
+    /// (`MarketViewModel.listenToPriceStore` yalnız `if let acilis`) → aynı coin, iki yüzde (satır «+0.42%», başlık
+    /// «+0.56%»). Artık ikisi aynı kuralı okur: açılış bir kez bilindiyse yeni açılış gelene dek o. Hiç açılışı olmayan
+    /// coin (Binance'te yok / eski Server) bugünkü hâlde kalır: CoinGecko yüzdesi aynen (d).
     func applyYuzdeler(_ girdiler: [(symbol: String, pct: Double, acilis: Double?)]) {
         var next = tickers
         var degisti = false
         for g in girdiler {
-            if gun24Acilis[g.symbol] != g.acilis {
-                gun24Acilis[g.symbol] = g.acilis
+            if let acilis = g.acilis, gun24Acilis[g.symbol] != acilis {
+                gun24Acilis[g.symbol] = acilis
                 degisti = true
             }
             guard let eski = next[g.symbol] else { continue }
-            let pct = SK24SaatDegisim.yuzde(referans: g.acilis, canli: eski.price, gelenYuzde: g.pct)
+            let pct = SK24SaatDegisim.yuzde(referans: gun24Acilis[g.symbol], canli: eski.price, gelenYuzde: g.pct)
             if eski.changePercent != pct {
                 next[g.symbol]?.changePercent = pct
                 degisti = true
