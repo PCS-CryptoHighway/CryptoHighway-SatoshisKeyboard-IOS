@@ -1,3 +1,15 @@
+## 2026-11-16 · iOS X331 — çekmeceden başka dünyanın dünya içi çipi (DERSLER sahte ÇEVRİMDIŞI) · dal `sk-x331-dersler-cekmece`, taban origin/sk **79c36e7e** · worktree `IOS-x260` · orkestra c0875356 (Ajan T3) · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök / onarım | Kanıt |
+|---|---|---|---|
+| X331 çekmece › DERSLER liste istemiyor, sınırda sahte ÇEVRİMDIŞI | ONARILDI (3ccbf234) | Koşul pil değil: hedef dünya o açılışta bir kez açılmış + çekmece başka sekmeden. `SKKabukDurumu.raydaAc` dünya içi çipi `bekleyenAcilis`e koyuyordu; `SKKokKabuk` (`onChange(of: durum.dunyaIstegi)`) onu sekme değişimiyle AYNI işlemde koşuyordu; yeniden gösterilen sekme o işlemde eklenen sayfaya `onAppear` → `onDisappear` gönderiyor, ikinci `onAppear` yok → `.task` iptal, sayfa ekranda. Onarım: dünya içi çip dünya isteğinden ÖNCE seçilir (sekme gizliyken); yalnız itme sekmeyi bekler | `TF-2017-kanit/x331-kare/teshis/ziyaret-log.txt` (appear→disappear→`istemde`) · sunucu `sunucu-0931-kip0.txt` (/tme/home + /sk/train/home, /dersler YOK = s8 imzası) · `once/` `sonra/` TR kareleri |
+| Aynı rol | ONARILDI | 51 çekmece satırı aynı yol (`x331_cekmece_cip_guard` R). Cihazda önce→sonra: PATİKALAR ÇEVRİMDIŞI → liste · UYARILAR / KONSEY BAĞLANIYOR'da asılı → dürüst «BU SUNUCUDA AÇIK DEĞİL» · ETKİNLİKLER iki hâlde de dürüst | `teshis/rol-test.txt` |
+
+- Nöbet: YENİ `x331_cekmece_cip_guard` C I K R V1 (mut. 14/14); `sk_cekmece_kapsami` C10 yeni yasaya (mut. 21/21). NOBET_TABANI 633 → **634** (+1, `nobetler.sh` yorum öneki `# 2026-11-16 · iOS sk-x331-dersler-cekmece`). Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` 634/0. Debug `TEST BUILD SUCCEEDED`.
+- «Sonra» kareleri, onarımla aynı mantığı koşan TEMP anahtarlı build'den (kip 1 = `ac()` dünya isteğinden önce); son build cihazda koşmadı (bütçe alarmı). Cihaz: yalnız kendi klonum `SK-x260` + hesap kilidi; `SK-ork-2017`'ye dokunulmadı.
+- Kalan (ölçülemedi): USTALIK DERSİ · İLERLEME · SİNYAL PANOSU · MANİPÜLASYON · CANLI AKIŞ karesi (yalnız nöbetle: aynı `raydaAc` yolu) · EN karesi.
+- Sıradaki: iniş (orkestra); kalan kareler orkestranın doğrulama turunda.
+
 ## 2026-11-16 · iOS TF 2017 öncesi küçükler (Ajan U) · dal `sk-kucukler-2017`, taban birleşik uç **15444a18** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · klon `SK-x258` · **push yok, iniş orkestranın**
 
 | Kalem | Commit | Nöbet | Kare (`TF-2017-kanit/kucukler-2017-kare/sonra/`) |
