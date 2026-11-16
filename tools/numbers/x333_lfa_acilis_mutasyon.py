@@ -17,6 +17,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x333_lfa_acilis_guard.py"
 TEC = "CryptoHighway/View/Main/Game/LFAGame.swift"
 CORE = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
+STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
 
@@ -30,7 +31,8 @@ T_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — FOOTING 
 T_K3 = "                        if kademe >= 3 {   // X333 kademe 3 — kıvrımın altı\n"
 T_ZEMIN = '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n\n                // Header'
 C_K1 = "            if kademe >= 1 {   // X333 kademe 1 — sahnenin tamamı\n                sahne\n"
-
+S_K1 = "                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar\n"
+S_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — düşüş oranı kartı ve altı\n"
 
 # ── T · LFA Teçhizatı ────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_T = [
@@ -83,6 +85,29 @@ MUTANT_C = [
     ("C12 son kademede durma koşulu kalkar", CORE, DUR, "", "C"),
 ]
 
+# ── S · Streak ───────────────────────────────────────────────────────────────────────────────────────────────────────
+MUTANT_S = [
+    ("S1 kap + hero ilk turda kurulur", STREAK, S_K1,
+     "                if true {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar\n", "S"),
+    ("S2 düşüş oranı ve altı hero ile aynı turda", STREAK, S_K2, "                        if kademe >= 1 {   // X333 kademe 2 — düşüş oranı kartı ve altı\n", "S"),
+    ("S3 kademe atlaması uyku beklemeyen async'e döner", STREAK, ATLA, ATLA_ASYNC, "S"),
+    ("S4 kuruluş her görünüşte yeniden başlar", STREAK, BASLA, "        .onAppear { kademeIlerlet() }\n", "S"),
+    ("S5 son kademe 1'e iner (kıvrımın altı hiç gelmez)", STREAK, "    private static let sonKademe = 2\n", "    private static let sonKademe = 1\n", "S"),
+    ("S6 doktrin çizgisi kökte açılır (başlık kurulmadan)", STREAK, "            triggerSyncedRefresh()\n            // Plan §59",
+     "            triggerSyncedRefresh()\n            chromeRevealed = true\n            // Plan §59", "S"),
+    ("S7 rozet merdiveni kademe 1'e çıkar", STREAK, "                        chainsAndBonusRow\n\n" + S_K2,
+     "                        chainsAndBonusRow\n\n                        streakFramesShowcase\n\n" + S_K2, "S"),
+    ("S8 kademe 0 yer tutanı kalkar (başlık ortaya düşer)", STREAK, "                    Spacer(minLength: 0)\n", "", "S"),
+    ("S9 PLAY çapası düşer (eksiltme)", STREAK, '                            .coachmarkAnchor("streak.play")\n', "", "E"),
+    ("S10 sayfa sonu çapası düşer (eksiltme)", STREAK, '                            .id("streak.son")', "", "E"),
+    ("S11 son kademede durma koşulu kalkar", STREAK, DUR, "", "S"),
+    ("S12 başlık kademe 1'e iner (Classic üst çubuğu gecikir)", STREAK,
+     '                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "", replay: .streak)\n', "", "S"),
+    ("S13 zemin kademe 1'e ertelenir", STREAK,
+     '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n                // X60',
+     '            if kademe >= 1 { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }\n\n            VStack(spacing: 0) {\n                // X60', "S"),
+]
+
 # ── B · İ · kontrol ──────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_ORTAK = [
     ("B1 SKBosta uykuyu beklemeden koşar", BOSTA, "            } else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUyku {",
@@ -93,7 +118,7 @@ MUTANT_ORTAK = [
     ("KONTROL yorum satırı", TEC, "    private static let sonKademe = 3\n", "    private static let sonKademe = 3\n    // kontrol\n", None),
 ]
 
-MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_ORTAK
+MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_S + MUTANT_ORTAK
 
 
 def kos(kok: Path) -> tuple[int, str]:

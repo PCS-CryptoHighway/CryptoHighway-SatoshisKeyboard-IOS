@@ -55,6 +55,27 @@ struct StreakHubView: View {
     // Streak sayıları/mekaniği/gesture'ı HİÇ değişmez; yalnız görsel chrome.
     @State private var chromeRevealed: Bool = false
 
+    /// X333 (TF 2017 öncesi) — sayfanın süreçteki İLK açılışı tek turda kuruluyordu: Instruments Microhang 1 / 3,
+    /// 254 ms; öteki iki koşuda en uzun blok 401–467 ms (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md`).
+    /// İçerik KADEMELİ kurulur (X256 `CryptoView` · X277 `Settings` emsali) ve kademeler arasında ana thread
+    /// GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 zemin (atmosfer) + başlık · 1 kaydırma kabı + yapışkan kart + sayfa başlığı + hero + gün sınırı +
+    ///   zincir karoları · 2 düşüş oranı kartı ve altı (rozet merdiveni · istatistik · nasıl · PLAY).
+    /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri
+    /// dönmez (sekmeye dönüşte yeniden başlamaz).
+    /// 🔒 Nöbet: tools/numbers/x333_lfa_acilis_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 2
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
+
     // Ryu Etkisi — kuşanılan doktrin LFA ritüelinin kalbinde konuşur:
     // streak halosu doktrin renginde yanar, kilometre taşı geçişi doktrin
     // sesiyle mühürlenir, felsefe satırı hero'nun altında durur. @AppStorage
@@ -81,6 +102,7 @@ struct StreakHubView: View {
 
                 // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
                 // sarmalayan ZStack(.top) kaldırıldı.
+                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
@@ -89,6 +111,18 @@ struct StreakHubView: View {
                         // Page header — HUD title + info button
                         streakPageHeader
                             .padding(.top, normalizeHeight(8))
+                            // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
+                            // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
+                            // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
+                            // X333: tetik başlık KURULUNCA (1. kademe); kök `.onAppear`ında başlık henüz
+                            // yoktu — sonradan gelen çizgi açılmış doğar, açılış hareketi eksilirdi.
+                            .onAppear {
+                                if worn != nil && !chromeRevealed {
+                                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) {
+                                        chromeRevealed = true
+                                    }
+                                }
+                            }
 
                         streakHero
                             .padding(.top, normalizeHeight(8))
@@ -108,6 +142,7 @@ struct StreakHubView: View {
 
                         chainsAndBonusRow
 
+                        if kademe >= 2 {   // X333 kademe 2 — düşüş oranı kartı ve altı
                         dropAnalysisCard
                             .id("streak.drop")
                             .coachmarkAnchor("streak.drop")
@@ -122,6 +157,7 @@ struct StreakHubView: View {
                             .padding(.top, normalizeHeight(8))
                             .id("streak.play")
                             .coachmarkAnchor("streak.play")
+                        }   // X333 kademe 2
 
                         Spacer(minLength: normalizeHeight(40))
                             .id("streak.son")   // X60b: sayfa sonu (`-sk_streak_kaydir streak.son`)
@@ -152,21 +188,19 @@ struct StreakHubView: View {
                     }
                 }
                 }
+                } else {
+                    // X333 kademe 0 — başlık tepede kalır; içerik gelene dek yer boş (zemin atmosfer).
+                    Spacer(minLength: 0)
+                }   // X333 kademe 1
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        // X333 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
+        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }
         .onAppear {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
             router.pageTitle = AppLocale.t("lfa.hub.name")
-            // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
-            // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
-            // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
-            if worn != nil && !chromeRevealed {
-                withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) {
-                    chromeRevealed = true
-                }
-            }
             if !disclaimerVM.showFirstLaunchModal {
                 coachmark.startIfNeeded(.streak)
             }

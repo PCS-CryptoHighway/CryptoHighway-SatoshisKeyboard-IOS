@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-NÖBET — X333: LFA Teçhizatı · LFA Core sayfalarının ilk açılışı tek turda kurulmaz (TF 2017 öncesi, 2026-11-16)
+NÖBET — X333: LFA Teçhizatı · LFA Core · Streak sayfalarının ilk açılışı tek turda kurulmaz (TF 2017 öncesi, 2026-11-16)
 
 Ölçüm (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md` + `TF-2017-kanit/x333-hiz/OLCUM.md`; Debug sim, xctrace Time
 Profiler + Hangs, a11y sorgusu yok): LFA Teçhizatı açılışı Microhang 3 / 3 (266–317 ms) · LFA Core ilk açılışı 2 / 2
@@ -10,7 +10,7 @@ bütün yerleşim + CA commit), onu açan dünya / çip değişimiyle AYNI turda
 (ablation: sayfa boşken aynı tur 100–135 ms, sayfa doluyken 275–302 ms). Onarım X256 (`CryptoView`) · X277 (`Settings`)
 emsali: içerik kademeli kurulur, kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`).
 
-Her sayfa için ortak yasa (K; Streak ayrı commit'te aynı yasayla eklenir): `@State private var kademe = 0` · `@State private var kademeBasladi = false` ·
+Her sayfa için ortak yasa (K): `@State private var kademe = 0` · `@State private var kademeBasladi = false` ·
 `private static let sonKademe = N` · `kademeIlerlet()` atlamayı `SKBosta.calistir {` ile yapar (`DispatchQueue.main.async`
 değil), `guard kademe < Self.sonKademe` ile durur; sayaç YALNIZ orada artar; kuruluş `kademeBasladi` ile bir kez başlar;
 kademe koşulu yalnız `if kademe >= N {` biçiminde ve her N için tam bir blok.
@@ -25,10 +25,14 @@ kademe koşulu yalnız `if kademe >= N {` biçiminde ve her N için tam bir blok
      sahnenin parçaları (`FocusChamberEnvironment(` · `MultiTouchTapView(` · lento · `gameArea` · `scoreBubble` ·
      `actionButtons` · `LFASlashOverlay()`) ve yaşam döngüsü (varış sıralaması `floorLit` / `heroSettled` / `railIn` ·
      `lfaSessionStart()` · `.onDisappear`) `sahne`nin içinde, `body`de değil: sahne kurulunca aynen koşar.
-  E  EKSİLTME YOK — iki sayfanın parçaları yerinde ve birer kez (sayım aşağıda `BEKLENEN`): kademe bir parça düşürerek
+  S  STREAK — `StreakHubView` (N = 2): kademe 0 zemin + başlık; kademe 1 bloğu kaydırma kabı + yapışkan kart + sayfa
+     başlığı + hero + gün sınırı + zincir karoları; içinde kademe 2 bloğu (düşüş oranı kartı · rozet merdiveni ·
+     istatistik · nasıl · PLAY). Doktrin çizgisinin açılışı başlık kurulunca tetiklenir: `chromeRevealed = true` tam bir
+     kez ve kademe 1 bloğunun içinde.
+  E  EKSİLTME YOK — üç sayfanın parçaları yerinde ve birer kez (sayım aşağıda `BEKLENEN`): kademe bir parça düşürerek
      "hızlanamaz".
   B  BOŞA DÜŞME — `SKBosta`: run loop `beforeWaiting` / `afterWaiting` gözcüsü, uyku ≥ `enAzUyku` (5 ms), en geç `enGec`,
-     iş tam bir kez (X256 · X277 ile ortak yardımcı; bu iki sayfanın kademesi de ona dayanır).
+     iş tam bir kez (X256 · X277 ile ortak yardımcı; bu üç sayfanın kademesi de ona dayanır).
   İ  İSKELE — ölçüm iskelesi (`-x333` argümanı, `enum X333`) hiçbir Swift dosyasında yok.
   V1 VAKUM — kaynaklar okunur, gövdeler bulunur; okunamayan / bulunamayan = 🔴.
 
@@ -45,6 +49,7 @@ KOK = Path(os.environ.get("SK_X333_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 TEC = UYG / "View" / "Main" / "Game" / "LFAGame.swift"
 CORE = UYG / "View" / "Main" / "Game" / "LFAPlayView.swift"
+STREAK = UYG / "View" / "Main" / "Streak" / "StreakHubView.swift"
 BOSTA = UYG / "Components" / "Common" / "SKBosta.swift"
 SAYAC: dict[str, int] = {"swift": 0}
 
@@ -58,6 +63,10 @@ BEKLENEN_C = {
     "FocusChamberEnvironment(": 1, "MultiTouchTapView(": 1, "LFAModeStickyHeader(currentMode: .core": 1,
     "LFASlashOverlay()": 1, "FunnelTelemetry.shared.lfaSessionStart()": 1,
 }
+BEKLENEN_S = {
+    "DoctrineAtmosphere(": 1, "HeaderView(": 1, "LFAYapiskanIcerik(mod: .hub)": 1, 'coachmarkAnchor("streak.hero")': 1,
+    'coachmarkAnchor("streak.drop")': 1, 'coachmarkAnchor("streak.play")': 1, '.id("streak.son")': 1,
+}
 T_K1 = ("ScrollView(", "LFAYapiskanIcerik(mod: .equipment)", "heroSection", "BareChainSatiri(", "router.pushInventory()",
         "router.pushLFAPlay()")
 T_K2 = ("FootingSerit(alan: .lfa)", "statsHeader", "LFAScoreView(", "mrBox", ".onAppear { mrNabziBaslat() }")
@@ -67,6 +76,11 @@ T_AGIR = ("ScrollView(", "LFAYapiskanIcerik(", "heroSection", "FootingSerit(", "
 C_SAHNE = ("FocusChamberEnvironment(", "MultiTouchTapView(", "LFAModeStickyHeader(currentMode: .core", "gameArea",
            "scoreBubble", "actionButtons", "LFASlashOverlay()", "floorLit = true", "heroSettled = true", "railIn = true",
            "FunnelTelemetry.shared.lfaSessionStart()", ".onDisappear {", "lfaVM.getLfaItems")
+S_K1 = ("ScrollViewReader", "LFAYapiskanIcerik(mod: .hub)", "streakPageHeader", "streakHero", "dayBoundaryLine",
+        "chainsAndBonusRow", "chromeRevealed = true")
+S_K2 = ("dropAnalysisCard", "streakFramesShowcase", "statsRow", "howToCard", "playButton")
+S_AGIR = ("ScrollView", "LFAYapiskanIcerik(", "streakPageHeader", "streakHero", "dayBoundaryLine", "chainsAndBonusRow",
+          "dropAnalysisCard", "streakFramesShowcase", "statsRow", "howToCard", "playButton")
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -250,6 +264,49 @@ def core(yasa: dict[str, list[str]], kaynak: str) -> None:
             yasa["E"].append(f"LFAPlayView `{p}` {t.count(p)} kez ({n} olmalı)")
 
 
+def streak(yasa: dict[str, list[str]], kaynak: str) -> None:
+    if not kaynak:
+        return
+    t = kodsuz(kaynak)
+    ortak(yasa["S"], "StreakHubView", t, 2)
+    govde = tek_blok(t, "var body: some View")
+    if govde is None:
+        yasa["V1"].append("StreakHubView `body` gövdesi bulunamadı")
+        return
+    g = t[govde[0]:govde[1]]
+    b1, b2 = (tek_blok(g, f"if kademe >= {n} {{") for n in (1, 2))
+    if not (b1 and b2):
+        yasa["S"].append("StreakHubView iki kademe bloğu `body` içinde değil")
+        return
+    if not (b1[0] < b2[0] and b2[1] < b1[1]):
+        yasa["S"].append("StreakHubView kademe sırası bozuk (2, 1'in içinde olmalı)")
+    g2 = g[b2[0]:b2[1]]
+    yalniz1 = g[b1[0]:b2[0]] + g[b2[1]:b1[1]]
+    for p in S_K1:
+        if p not in yalniz1:
+            yasa["S"].append(f"StreakHubView kademe 1 (2'nin dışı) `{p}` taşımıyor")
+    for p in S_K2:
+        if p not in g2:
+            yasa["S"].append(f"StreakHubView kademe 2 bloğu `{p}` taşımıyor")
+        if p in yalniz1:
+            yasa["S"].append(f"StreakHubView kıvrım çizgisi ve altı (`{p}`) kademe 1'e taşınmış")
+    disari = g[:b1[0]] + g[b1[1]:]
+    for p in S_AGIR:
+        if p in disari:
+            yasa["S"].append(f"StreakHubView kademe 0 (blokların dışı) `{p}` taşıyor — içerik ilk turda kurulur")
+    for p in ("DoctrineAtmosphere(", "HeaderView("):
+        if p not in g[:b1[0]]:
+            yasa["S"].append(f"StreakHubView kademe 0 `{p}` taşımıyor (zemin + başlık ilk turda, kademe 1 bloğundan önce)")
+    if "Spacer(minLength: 0)" not in g[b1[1]:]:
+        yasa["S"].append("StreakHubView kademe 0 yer tutanı (`Spacer(minLength: 0)`) yok — başlık tepede kalmaz")
+    if t.count("chromeRevealed = true") != 1:
+        yasa["S"].append(f"StreakHubView `chromeRevealed = true` {t.count('chromeRevealed = true')} yerde "
+                         "(yalnız başlığın `.onAppear`ında, 1 olmalı)")
+    for p, n in BEKLENEN_S.items():
+        if t.count(p) != n:
+            yasa["E"].append(f"StreakHubView `{p}` {t.count(p)} kez ({n} olmalı)")
+
+
 def bosta(yasa: dict[str, list[str]], kaynak: str) -> None:
     if not kaynak:
         return
@@ -274,9 +331,10 @@ def iskele(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"T": [], "C": [], "E": [], "B": [], "İ": [], "V1": []}
+    yasa: dict[str, list[str]] = {"T": [], "C": [], "S": [], "E": [], "B": [], "İ": [], "V1": []}
     techizat(yasa, oku(TEC, yasa))
     core(yasa, oku(CORE, yasa))
+    streak(yasa, oku(STREAK, yasa))
     bosta(yasa, oku(BOSTA, yasa))
     iskele(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
@@ -290,6 +348,8 @@ def main() -> int:
         "T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + hero + alt şerit · 2 FOOTING + STATS · "
         "3 zincir sahnesi + EQUIPMENT + BADGE; STATS nabzı kart kurulunca)",
         "C LFA Core kademeli (0 taban rengi · 1 sahnenin tamamı; varış sıralaması sahnenin kendi `.onAppear`ında)",
+        "S Streak kademeli (0 zemin + başlık · 1 başlık + hero + gün sınırı + karolar · 2 düşüş oranı ve altı; doktrin "
+        "çizgisi başlık kurulunca)",
         "atlama SKBosta (gerçek uyku)", "E eksiltme yok", "B SKBosta uyku gözcüsü",
     ]
     print(f"✅ x333_lfa_acilis: {len(parcalar) - 3} sayfa kademeli · " + " · ".join(parcalar)

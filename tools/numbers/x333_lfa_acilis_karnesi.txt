@@ -1,4 +1,4 @@
-M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 2 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + her
+M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 3 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + her
 ✅ T1 kap + hero ilk turda kurulur → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
 ✅ T2 FOOTING + STATS hero ile aynı turda → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
 ✅ T3 kıvrımın altı STATS ile aynı turda → exit=1 (T)    T  LFAGame üç kademe bloğu `body` içinde değil
@@ -33,8 +33,21 @@ M0 temiz kopya exit=0  ✅ x333_lfa_acilis: 2 sayfa kademeli · T LFA Teçhizat�
 ✅ C10 oturum ölçümü düşer (eksiltme) → exit=1 (C)    E  LFAPlayView `FunnelTelemetry.shared.lfaSessionStart()` 0 kez (1 olmalı)
 ✅ C11 sayaç her görünüşte sıfırlanır → exit=1 (C)    C  LFAPlayView kademeli kuruluş bir kez başlamıyor (`.onAppear { if !kademeBasladi … }` 0 kez · `
 ✅ C12 son kademede durma koşulu kalkar → exit=1 (C)    C  LFAPlayView `kademeIlerlet` son kademede durmuyor (`guard kademe < Self.sonKademe else { retur
+✅ S1 kap + hero ilk turda kurulur → exit=1 (S)    S  StreakHubView iki kademe bloğu `body` içinde değil
+✅ S2 düşüş oranı ve altı hero ile aynı turda → exit=1 (S)    S  StreakHubView iki kademe bloğu `body` içinde değil
+✅ S3 kademe atlaması uyku beklemeyen async'e döner → exit=1 (S)    S  StreakHubView `kademeIlerlet` gövdesi `kademe += 1` + `kademeIlerlet()` değil
+✅ S4 kuruluş her görünüşte yeniden başlar → exit=1 (S)    S  StreakHubView kademeli kuruluş bir kez başlamıyor (`.onAppear { if !kademeBasladi … }` 0 kez ·
+✅ S5 son kademe 1'e iner (kıvrımın altı hiç gelmez) → exit=1 (S)    S  StreakHubView `sonKademe = 2` yok (`private static let sonKademe = 2`)
+✅ S6 doktrin çizgisi kökte açılır (başlık kurulmadan) → exit=1 (S)    S  StreakHubView `chromeRevealed = true` 2 yerde (yalnız başlığın `.onAppear`ında, 1 olmalı)
+✅ S7 rozet merdiveni kademe 1'e çıkar → exit=1 (S)    S  StreakHubView kıvrım çizgisi ve altı (`streakFramesShowcase`) kademe 1'e taşınmış
+✅ S8 kademe 0 yer tutanı kalkar (başlık ortaya düşer) → exit=1 (S)    S  StreakHubView kademe 0 yer tutanı (`Spacer(minLength: 0)`) yok — başlık tepede kalmaz
+✅ S9 PLAY çapası düşer (eksiltme) → exit=1 (E)    E  StreakHubView `coachmarkAnchor("streak.play")` 0 kez (1 olmalı)
+✅ S10 sayfa sonu çapası düşer (eksiltme) → exit=1 (E)    E  StreakHubView `.id("streak.son")` 0 kez (1 olmalı)
+✅ S11 son kademede durma koşulu kalkar → exit=1 (S)    S  StreakHubView `kademeIlerlet` son kademede durmuyor (`guard kademe < Self.sonKademe else { ret
+✅ S12 başlık kademe 1'e iner (Classic üst çubuğu gecikir) → exit=1 (S)    E  StreakHubView `HeaderView(` 0 kez (1 olmalı)
+✅ S13 zemin kademe 1'e ertelenir → exit=1 (S)    S  StreakHubView iki kademe bloğu `body` içinde değil
 ✅ B1 SKBosta uykuyu beklemeden koşar → exit=1 (B)    B  SKBosta: uyku eşiği yok (`} else if kutu.uykuBasi > 0, simdi - kutu.uykuBasi >= enAzUy`)
 ✅ B2 SKBosta işi iki kez koşabilir → exit=1 (B)    B  SKBosta: tek koşu yok (`guard !kutu.bitti else { return }`)
 ✅ İ1 ölçüm iskelesi repoya sızar → exit=1 (İ)    İ  Coordinators/AppCoordinator.swift: ölçüm iskelesi (`-x333` / `enum X333`) repoda
-✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x333_lfa_acilis: 2 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan 
-TOPLAM 38/38
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x333_lfa_acilis: 3 sayfa kademeli · T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan 
+TOPLAM 51/51
