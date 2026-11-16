@@ -338,7 +338,9 @@ struct SKP09OkumaSatiri: View {
                 if kayitBekleniyor {
                     Text(verbatim: "—").rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                 } else {
-                    TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (okuma.winStart / 1_000) - Date().timeIntervalSince1970))) { t in
+                    // X341: kurulumda donan `.periodic(by:)` yerine takvim — «STARTS» → «k/n» geçişi pencere açılırken
+                    // (eşik kırpması) olur; pencere açıldıktan sonra saniyede bir uyanılmaz (süre dolunca kaba kadans).
+                    TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: okuma.winStart / 1_000))) { t in
                         Text(verbatim: okuma.k < 1 && t.date.timeIntervalSince1970 * 1_000 < okuma.winStart
                              ? String(format: AppLocale.t("sk.train.p09.basliyor", value: "STARTS %@"), SKP09Sunum.saat(okuma.winStart))
                              : "\(okuma.k)/\(okuma.pencereMum) · " + SKP09Sunum.konum(okuma.konum, dil: dil))

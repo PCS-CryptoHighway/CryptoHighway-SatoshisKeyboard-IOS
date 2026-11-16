@@ -178,7 +178,10 @@ struct SKKalipRejim: SKKalipGorunumu {
                 Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
             }
             if case .kapi(.SPACE, _, let hedef?) = s {
-                TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (hedef / 1_000) - Date().timeIntervalSince1970))) { t in
+                // X341: `.periodic(by:)` kadansı kurulumda BİR KEZ okunuyordu — 20 dk kala kurulan sayaç son 5 dakikada da
+                // 10 sn'de bir tiklar, son saniyeleri atlardı (`CountdownCadence` başlığındaki «by: DONDURUR» dersi). Takvim
+                // her tikte kalan süreden yeniden hesaplar: uzakken seyrek, sonda saniyelik.
+                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in
                     Text(verbatim: SKP09Sunum.kalan(hedef, simdi: SKTrainZaman.simdi(t.date)))
                         .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlAmber).skTekSatir()
                 }
