@@ -112,6 +112,23 @@ extension SK24SaatDegisim {
     }
 }
 
+// MARK: - X358 tur 13 delta D1 · Piyasa'ya dönüşte sembol (saf; `MarketViewModel.start` + `Market.handleOnAppear` uygular)
+
+/// Ortak piyasa modelinin sembolü. Pro sembolü değiştirir; Fun › Piyasa aşağı kaydırılmışken (grafik bölümü tembel listede
+/// görünmüyor, `.task` koşmaz) Pro'dan dönülünce model Pro'nun coininde kalıyordu: Piyasa başlığı Pro coininin yüzdesini
+/// (ve limit alanı fiyatını) Piyasa coininin ADIYLA basıyordu. Dönüşte sembol farklıysa Piyasa kendi sembolüyle `start` der.
+enum SKPiyasaSembolu {
+    /// `BTCUSDT` / `BTCUSD` / `BTCP1X` → `BTC` (modelin tek temizleme kuralı).
+    static func temiz(_ s: String) -> String {
+        s.replacingOccurrences(of: "USDT", with: "")
+            .replacingOccurrences(of: "USD", with: "")
+            .replacingOccurrences(of: "P1X", with: "")
+    }
+
+    /// Dönüşte model yeniden başlatılmalı mı: modelin sembolü ekranınkinden farklı.
+    static func donusteBaslar(model: String, ekran: String) -> Bool { temiz(model) != temiz(ekran) }
+}
+
 // MARK: - X358 tur 13 § 1 · yoklamanın görünürlüğü (saf; `MarketViewModel` tutar, nöbet AYNEN koşar)
 
 /// Açılış yaşı yoklamasının GÖRÜNÜRLÜK bayrağı — grafik isteğinden AYRI. Fun › Piyasa'nın grafik bölümü tembel listede

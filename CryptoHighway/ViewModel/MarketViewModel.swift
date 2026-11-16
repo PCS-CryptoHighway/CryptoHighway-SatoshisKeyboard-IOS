@@ -63,6 +63,8 @@ final class MarketViewModel: ObservableObject {
     @Published private(set) var canliTikUygulandi = false
 
     private var symbol: String = "BTC"
+    /// X358 tur 13 delta D1 — modelin şu anki sembolü (salt okunur; Piyasa dönüşte kendi sembolüyle karşılaştırır).
+    var sembol: String { symbol }
     private var interval: String = "1D"
     private var isStarted = false
     /// X321 · Y1 (TF 2017 son doğrulama, `tr/04b`) — grafik isteğinin sırası. Yalnız SON `start`ın yanıtı uygulanır:
@@ -269,11 +271,8 @@ final class MarketViewModel: ObservableObject {
         forceRefresh: Bool = false,
         sahip: String? = nil
     ) {
-        // BTCUSDT → BTC
-        let cleanSymbol = symbol
-            .replacingOccurrences(of: "USDT", with: "")
-            .replacingOccurrences(of: "USD", with: "")
-            .replacingOccurrences(of: "P1X", with: "")
+        // BTCUSDT → BTC (X358 tur 13 delta: tek kural `SKPiyasaSembolu.temiz`, Piyasa'nın dönüş denetimi de onu okur)
+        let cleanSymbol = SKPiyasaSembolu.temiz(symbol)
 
         // X350: ekran açılırken depodaki açılışların yaşı denetlenir (ekran kapalıyken yaşlanan kayıt kullanılmaz).
         PriceTickService.shared.acilislariYokla()

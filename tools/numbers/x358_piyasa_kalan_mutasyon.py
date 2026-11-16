@@ -63,6 +63,12 @@ MUTANTLAR = [
      'changeItem(label: AppLocale.t("coin.stats.change1h"), value: change1h)', 'changeItem(label: "1h", value: change1h)', "S"),
     ("M59 TR etiket büyük harf (rol kuralı)", A + "Localization/tr.lproj/Localizable.strings", '"coin.stats.change6h" = "6sa";', '"coin.stats.change6h" = "6SA";', "S"),
     ("M60 arka planda da yeniden ister (tur 13 delta § 4)", KONTROL, "                guard UIApplication.shared.applicationState == .active else { continue }\n", "", "K"),
+    ("M61 dönüşte sembol denetimi yok (tur 13 delta D1)", MARKET, "        if kademeBasladi, SKPiyasaSembolu.donusteBaslar(", "        if false, SKPiyasaSembolu.donusteBaslar(", "P"),
+    ("M62 dönüşte Pro sembolüyle başlar", MARKET, 'marketVM.start(symbol: "\\(vm.selectedSymbol)USDT", interval: vm.selectedTime, sahip: "piyasa")',
+     'marketVM.start(symbol: "\\(marketVM.sembol)USDT", interval: vm.selectedTime, sahip: "piyasa")', "P"),
+    ("M63 sembol karşılaştırması eksiz değil (swiftc)", SAF, "static func donusteBaslar(model: String, ekran: String) -> Bool { temiz(model) != temiz(ekran) }",
+     "static func donusteBaslar(model: String, ekran: String) -> Bool { model != ekran }", "D"),
+    ("M64 her zaman yeniden başlar (gereksiz istek, swiftc)", SAF, "{ temiz(model) != temiz(ekran) }", "{ true }", "D"),
     # P — Piyasa sahibi
     ("M8 Piyasa kapanınca kesmez (tur 10 delta 2)", MARKET, '        marketVM.stop(sahip: "piyasa")\n', "", "P"),
     ("M9 Piyasa çıplak stop (Pro isteğini keser)", MARKET, 'marketVM.stop(sahip: "piyasa")', "marketVM.stop()", "P"),

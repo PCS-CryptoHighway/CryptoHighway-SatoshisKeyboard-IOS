@@ -569,6 +569,12 @@ extension Market {
         // 120 ms'lik perde süresi kuruluş turu bitince dolmuş oluyor, yükleme perdesi (`ReaderLoadingView` +
         // `MatrixRainView`) aynı kesintisiz aralıkta kuruluyordu (izde ≈ 100–130 ms) ve hazır ekranı 450 ms örtüyordu.
         router.dismissNavLoading()
+        // X358 tur 13 delta D1 — dönüşte (ilk açılışta değil) model başka coindeyse (Pro sembolü değiştirdi) Piyasa kendi
+        // sembolüyle başlatır: grafik bölümü tembel listede görünmüyorsa `.task`ı koşmaz, başlık Pro coininin yüzdesini
+        // Piyasa coininin adıyla basardı. Grafik görünürse bölümün `start`ı da gelir; yanıtı yalnız son istek yazar (X321).
+        if kademeBasladi, SKPiyasaSembolu.donusteBaslar(model: marketVM.sembol, ekran: vm.selectedSymbol) {
+            marketVM.start(symbol: "\(vm.selectedSymbol)USDT", interval: vm.selectedTime, sahip: "piyasa")
+        }
         // X332 — kademeli kuruluş bir kez başlar (alt sayfadan her dönüşte değil).
         if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
         guard !hasAppeared else { return }

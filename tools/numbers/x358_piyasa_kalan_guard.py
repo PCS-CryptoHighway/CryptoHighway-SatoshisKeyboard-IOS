@@ -112,6 +112,13 @@ var ps4 = SKPnlAbonelikSahibi()
 ps4.abone("pro")
 vaka("U", 4, "aynı sahip iki kez bırakamaz", ps4.birakabilir("pro") && !ps4.birakabilir("pro"))
 
+// ── D · Piyasa'ya dönüşte sembol (tur 13 delta D1) ──
+vaka("D", 1, "Piyasa ETH, Pro BTC'ye çekti → dönüşte başlar", SKPiyasaSembolu.donusteBaslar(model: "BTC", ekran: "ETH"))
+vaka("D", 2, "aynı coin → başlamaz (gereksiz istek yok)", !SKPiyasaSembolu.donusteBaslar(model: "ETH", ekran: "ETH"))
+vaka("D", 3, "ek farkı sayılmaz (ETHUSDT = ETH, PAXGUSD = PAXG)",
+     !SKPiyasaSembolu.donusteBaslar(model: "ETHUSDT", ekran: "ETH") && !SKPiyasaSembolu.donusteBaslar(model: "PAXG", ekran: "PAXGUSD"))
+vaka("D", 4, "temizleme modelin eski kuralıyla aynı", SKPiyasaSembolu.temiz("BTCUSDT") == "BTC" && SKPiyasaSembolu.temiz("SOLP1X") == "SOL")
+
 // ── V · yoklama görünürlüğü ──
 var gv = SKYoklamaGorunurlugu()
 vaka("V", 1, "Piyasa görünür → açık", gv.yaz("piyasa", gorunur: true) && gv.acik)
@@ -256,7 +263,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
     for x in satir:
         if x.startswith("FAIL "):
             yasa[x[5]].append(x[5:])
-    for h, n in (("B", 5), ("E", 6), ("U", 4), ("V", 4)):
+    for h, n in (("B", 5), ("E", 6), ("U", 4), ("V", 4), ("D", 4)):
         gelen = len([x for x in satir if x[3:4] == h or x[5:6] == h])
         if gelen != n:
             yasa[h].append(f"{h} vakaları eksik ({gelen}/{n})")
@@ -264,7 +271,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "V", "R", "B", "F", "W", "E", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "V", "D", "R", "B", "F", "W", "E", "S", "V1")}
     ham = {k: oku(v, yasa) for k, v in F.items()}
     t = {k: (v if k in ("en", "tr", "saf24", "eksen") else kod(v)) for k, v in ham.items()}
     dosyalar: list[tuple[str, str]] = []
@@ -332,6 +339,13 @@ def main() -> int:
     oa = govde(t["market"], "private func handleOnAppear()")
     if 'marketVM.ekranGorunur("piyasa", true)' not in oa or 'marketVM.ekranGorunur("piyasa", false)' not in od:
         yasa["P"].append("Piyasa açılış yaşı yoklamasını ekran görünürlüğüne bağlamıyor (dönüşte grafik görünmezse yüzde bayat)")
+    # tur 13 delta D1: dönüşte model başka coindeyse Piyasa kendi sembolüyle başlatır (tek temizleme kuralı).
+    if not re.search(r'if kademeBasladi, SKPiyasaSembolu\.donusteBaslar\(model: marketVM\.sembol, ekran: vm\.selectedSymbol\) \{\s*'
+                     r'marketVM\.start\(symbol: "\\\(vm\.selectedSymbol\)USDT", interval: vm\.selectedTime, sahip: "piyasa"\)', oa) \
+            or oa.find("SKPiyasaSembolu.donusteBaslar") > oa.find("if !kademeBasladi { kademeBasladi = true"):
+        yasa["P"].append("Piyasa dönüşte modelin sembolünü denetleyip kendi sembolüyle başlatmıyor (başlık başka coinin sayısını basar)")
+    if "let cleanSymbol = SKPiyasaSembolu.temiz(symbol)" not in govde(t["mvm"], "func start(") or "var sembol: String { symbol }" not in t["mvm"]:
+        yasa["P"].append("model sembolü tek kuraldan (`SKPiyasaSembolu.temiz`) temizlemiyor / dışarı vermiyor")
     ay = govde(t["mvm"], "private func acilisYasiniYokla()")
     if "guard isStarted || yoklamaGorunurlugu.acik else { return }" not in ay \
             or "if yoklamaGorunurlugu.yaz(ekran, gorunur: gorunur), gorunur { acilisYasiniYokla() }" not in govde(t["mvm"], "func ekranGorunur("):
