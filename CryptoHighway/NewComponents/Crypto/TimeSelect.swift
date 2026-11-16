@@ -24,9 +24,11 @@ struct TimeSelect: View {
     ///   Reader'ın 2026-05-03 direktifi olan BEŞ SEKMELİ set korunuyor.
     @State private var selectedIntervals: Set<String> =
         Set(MarketIntervals.bilinen.filter { ["1s", "1m", "1D", "7D", "ALL"].contains($0) })
+    /// K163 (b): satırın üstündeki / altındaki boş alan (çağıran ekranın yerleşimi) — dokunma hücresi oraya taşar.
+    var komsuPayi: AralikKomsuPayi = .yok
     var body: some View {
         HStack {
-            TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime)
+            TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime, komsuPayi: komsuPayi)
             Spacer()
             // KAYNAK İZİ — beş aralık ve "1s"in gerçek dilimi (30 sn).
             // ⚠ Satır TEK kod taşır: üç kodla "All" → "Al", TR "Tümü" → "Tü"

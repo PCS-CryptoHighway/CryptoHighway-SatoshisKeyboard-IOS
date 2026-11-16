@@ -70,8 +70,10 @@ struct CoinDetailView: View {
                             .padding(.bottom, normalizeHeight(16))
 
                             if !isItemContext {
+                                // K163 (b): üstte `CoinValue`nin 16 pt alt boşluğu, altta grafiğin 12 pt üst boşluğu.
                                 TimeSelect(
-                                    selectedTime: $selectedInterval
+                                    selectedTime: $selectedInterval,
+                                    komsuPayi: AralikKomsuPayi(ust: normalizeHeight(16), alt: normalizeHeight(12))
                                 )
                                 .padding(.horizontal, normalizeWidth(16))
 

@@ -435,8 +435,11 @@ struct CryptoView: View {
                                     .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                             }
 
+                            // K163 (b): üstte fiyat kartı / uPnL çubuğu, altta grafik (sıfır mesafeli sürükleme) — ikisi de
+                            // yığının 8 pt aralığında; boşluk 44 pt hücreye yetmez → satır yükselir, hücre komşuya taşmaz.
                             TimeSelect(
-                                selectedTime: $selectedInterval
+                                selectedTime: $selectedInterval,
+                                komsuPayi: AralikKomsuPayi(ust: normalizeHeight(8), alt: normalizeHeight(8))
                             )
 
                             proGrafik

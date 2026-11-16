@@ -34,11 +34,23 @@ enum GrafikAraligiEtiketi {
 }
 // GRAFIK-ARALIGI-ETIKETI-SAF:SON
 
+/// K163 (a)+(b) · çipin ÇEVRESİNDEKİ BOŞ alan (pt), çağıran ekran kendi yerleşiminden yazar (üstteki ve alttaki komşuya
+/// kadar olan aralık). Görünmez dokunma hücresi (44 × 44) yalnız bu boşluğa taşar, komşunun dokunuşunu çalmaz; boşluk
+/// yetmezse o ekranda satır yükselir (en az `dokunmaTabani − ust − alt`). Çevresi bilinmeyen yer (`.yok`): taşma yok,
+/// satır hücrenin boyunu alır.
+struct AralikKomsuPayi: Equatable {
+    var ust: CGFloat
+    var alt: CGFloat
+    static let yok = AralikKomsuPayi(ust: 0, alt: 0)
+}
+
 struct TimeButtons: View {
     @Binding var intervals: Set<String>
     @Binding var selectedTime: String
     var moreAction: (() -> Void)? = nil
     var onAnyTap: () -> Void = {}
+    /// K163 (b): çipin üstündeki / altındaki boş alan — hücre oraya taşar, ötesine geçmez.
+    var komsuPayi: AralikKomsuPayi = .yok
 
     // Doktrin-accent: seçili zaman chip'i kuşanılan doktrinin rengine bürünür.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
@@ -72,37 +84,77 @@ struct TimeButtons: View {
         return order.filter { chosen.contains($0) }
     }
 
-    var body: some View {
-        HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                    ForEach(visible, id: \.self) { time in
-                        // B · SEÇİM — zaman aralığı.
-                        Button {
-                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
-                            selectedTime = time
-                            onAnyTap()
-                        } label: {
-                            Text(displayLabel(for: time))
-                                .font(.inter(normalize(11), weight: selectedTime == time ? .semibold : .regular))
-                                .padding(.vertical, normalizeHeight(2))
-                                .padding(.horizontal, normalizeWidth(6))
-                                .background(
-                                    RoundedRectangle(cornerRadius: normalize(6))
-                                        .foregroundStyle(selectedTime == time ? accent.opacity(0.14) : .clear)
-                                )
-                                // X305 (TF 2017): seçili olmayan çipin zemini `.clear` — dokunulamaz; dokunma alanı yalnız
-                                // yazının kutusuydu (EN «All» 11,7 × 12,3 pt, XCUITest ağacı). Çizilen çipin tamamı dokunulur.
-                                .contentShape(RoundedRectangle(cornerRadius: normalize(6)))
-                                .foregroundStyle(selectedTime == time ? accent : Color.rdlSolukIkincil)
-                        }
-                        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
-                    }
-                }
-            }
+    // ═══ K163 (a)+(b) · DOKUNMA HÜCRESİ (DERSLER KARAR 163, 2026-11-16) ═══════════════════════════════════════
+    // Çizilen çip AYNI (yazı, iç boşluk, zemin, renk; X305 şekli); her çipin dokunma hücresi ≥ 44 × 44 pt, ölçeksiz
+    // (`RDLOlcu.dokunmaTabani`; emsal X60-550 `ProfileHeader.swift`: görünüm aynı, alan büyür). Yerleşim çizilen çipin
+    // boyunu korur (gizli ölçü satırı); hücre satırı onun üstüne biner ve `komsuPayi` boşluğuna taşar. Yatay kaydırma
+    // (`ScrollView`) kendi sınırı dışındaki dokunuşu almadığı için kaydırmanın KENDİSİ 44 pt boydadır. İlk çipin
+    // hücresi sola taşar (`ilkTasma`): çizilen ilk çip eski yerinde kalır.
+    private var hucre: CGFloat { RDLOlcu.dokunmaTabani }
+    /// Çizilen çipin ölçülen boyu (gizli ölçü satırından; ölçülene dek 0).
+    @State private var cipBoyu: CGFloat = 0
+    /// İlk çipin hücresinin çizilen çipin solundaki taşması.
+    @State private var ilkTasma: CGFloat = 0
+    /// Satırın yerleşim boyu: çip boyu, boşluk yetmezse hücreye yetecek kadar yüksek.
+    private var satirBoyu: CGFloat { max(cipBoyu, hucre - komsuPayi.ust - komsuPayi.alt) }
+    /// Hücre merkezinin çip merkezine göre dikey kayması (+ aşağı): en az kayma, üst ve alt boşluk içinde.
+    private var kayma: CGFloat {
+        let h = satirBoyu
+        let enAz = hucre / 2 - h / 2 - komsuPayi.ust
+        let enCok = h / 2 + komsuPayi.alt - hucre / 2
+        return min(max(0, enAz), enCok)
+    }
 
-            Spacer()
-        }
+    var body: some View {
+        // Ölçü satırı (görünmez, erişilebilirlikte yok): yerleşimin boyu çizilen çipin boyudur.
+        Text(verbatim: "1D")
+            .font(.inter(normalize(11), weight: .semibold))
+            .padding(.vertical, normalizeHeight(2))
+            .hidden()
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cipBoyu = $0 }
+            .frame(maxWidth: .infinity, minHeight: satirBoyu)
+            .overlay {
+                HStack(spacing: 0) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 0) {
+                            ForEach(Array(visible.enumerated()), id: \.element) { sira, time in
+                                // B · SEÇİM — zaman aralığı.
+                                Button {
+                                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                                    selectedTime = time
+                                    onAnyTap()
+                                } label: {
+                                    Text(displayLabel(for: time))
+                                        .font(.inter(normalize(11), weight: selectedTime == time ? .semibold : .regular))
+                                        .padding(.vertical, normalizeHeight(2))
+                                        .padding(.horizontal, normalizeWidth(6))
+                                        .background(
+                                            RoundedRectangle(cornerRadius: normalize(6))
+                                                .foregroundStyle(selectedTime == time ? accent.opacity(0.14) : .clear)
+                                        )
+                                        // X305 (TF 2017): seçili olmayan çipin zemini `.clear` — dokunulamaz; dokunma alanı yalnız
+                                        // yazının kutusuydu (EN «All» 11,7 × 12,3 pt, XCUITest ağacı). Çizilen çipin tamamı dokunulur.
+                                        .contentShape(RoundedRectangle(cornerRadius: normalize(6)))
+                                        .foregroundStyle(selectedTime == time ? accent : Color.rdlSolukIkincil)
+                                        .onGeometryChange(for: CGFloat.self) { max(0, (RDLOlcu.dokunmaTabani - $0.size.width) / 2) } action: {
+                                            if sira == 0 { ilkTasma = $0 }
+                                        }
+                                        // K163: çizilen çip satırın ortasında kalır; hücre (44 × 44) onun çevresinde.
+                                        .offset(y: -kayma)
+                                        .frame(minWidth: RDLOlcu.dokunmaTabani, minHeight: RDLOlcu.dokunmaTabani)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
+                            }
+                        }
+                    }
+                    .frame(height: RDLOlcu.dokunmaTabani)
+                    .padding(.leading, -ilkTasma)
+
+                    Spacer()
+                }
+                .padding(kayma > 0 ? .top : .bottom, 2 * abs(kayma))
+            }
     }
 }
 

@@ -26,6 +26,8 @@ struct IntervalsSheet: View {
         GridItem(.flexible(), spacing: normalizeWidth(16))
     ]
 //    var goToIntervals: () -> Void = {}
+    /// K163 (a): çipin dikey hücre taşması — çizilen boy `normalizeWidth(40)`, hücre en az `RDLOlcu.dokunmaTabani`.
+    @MainActor private static var hucreTasmasi: CGFloat { max(0, (RDLOlcu.dokunmaTabani - normalizeWidth(40)) / 2) }
     var body: some View {
         ZStack{
             Color.rdlGirdi
@@ -52,6 +54,11 @@ struct IntervalsSheet: View {
                             )
                             // X305 (TF 2017, aynı rol: aralık çipi): zemin yalnız çerçeve çizgisi — içi dokunulmazdı.
                             .contentShape(RoundedRectangle(cornerRadius: normalize(8)))
+                            // K163 (a): çizilen çip aynı (72 × 40 ölçekli; 375 genişlikte 40 pt); dokunma hücresi ≥ 44 × 44
+                            // ölçeksiz — dikey taşma satır aralığının (16) içinde kalır, yerleşim oynamaz.
+                            .padding(.vertical, Self.hucreTasmasi)
+                            .contentShape(Rectangle())
+                            .padding(.vertical, -Self.hucreTasmasi)
                             .onTapGesture {
                                 hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                                 if isSelected {

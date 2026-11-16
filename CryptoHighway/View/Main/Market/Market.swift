@@ -258,10 +258,12 @@ struct Market: View {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Color.clear.frame(height: 1).id("top")
 
+                // K163 (b): üstte 32 pt boş (kaydırmanın tepesi), altta 6 pt sonra coin düğmeleri — hücre yukarı kayar.
                 TimeButtons(
                     intervals: $vm.selectedIntervals,
                     selectedTime: $vm.selectedTime,
-                    moreAction: { vm.showIntervals = true }
+                    moreAction: { vm.showIntervals = true },
+                    komsuPayi: AralikKomsuPayi(ust: normalizeHeight(32), alt: normalizeHeight(6))
                 )
                 .padding(.leading, normalizeWidth(16))
                 .padding(.top, normalizeHeight(32))

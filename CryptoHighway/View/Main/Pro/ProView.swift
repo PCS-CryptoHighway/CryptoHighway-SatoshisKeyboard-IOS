@@ -70,7 +70,9 @@ struct ProView: View {
                     .padding(.top, normalizeHeight(12))
 
                     // 2) Time interval seçici
-                    TimeSelect(selectedTime: $selectedInterval)
+                    // K163 (b): üstte 12 pt (coin kartı), altta grafik bölümünün 8 pt üst boşluğu.
+                    TimeSelect(selectedTime: $selectedInterval,
+                               komsuPayi: AralikKomsuPayi(ust: normalizeHeight(12), alt: normalizeHeight(8)))
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 
