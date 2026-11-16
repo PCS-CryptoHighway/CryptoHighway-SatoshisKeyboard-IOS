@@ -38,8 +38,9 @@ enum FightStance: String, CaseIterable, Identifiable {
     }
 
     /// Duruş felsefesi — Stance Chamber'da tek satır.
-    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: doktrin sesi (K4 kardeşi). Ayrıca FightArena
-    // mühürlü (flag kapalı) — açılana dek bu satırların yüzeyi de yoktur.
+    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: doktrin sesi (K4 kardeşi). Yüzeyi AÇIK: arena
+    // (FIGHTARENA_ENABLED) kapalıyken de Duruş Odası (`StanceChamberView`, çekmece ME · ACCOUNT ›
+    // STANCE CHAMBER) bu satırları TR oyuncuya EN basar (Onay 288 yan bulgu 1).
     var doctrine: String {
         switch self {
         case .ronin: return "No banner yet. Every master began here."
