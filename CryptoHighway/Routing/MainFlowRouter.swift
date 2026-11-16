@@ -4,13 +4,15 @@ import SwiftUI
 @MainActor
 final class MainFlowRouter: ObservableObject {
     // MARK: - Properties
-    @Published var activityPath: [Screen] = []
-    @Published var lfaPath: [Screen] = []
+    // X348 — beş yığının HER yazımı `yiginYazildi`ya düşer (tur başı görüntüsü; aşağıda «TUR SONU YASASI»).
+    @Published var activityPath: [Screen] = [] { didSet { yiginYazildi(.activity, eski: oldValue) } }
+    @Published var lfaPath: [Screen] = [] { didSet { yiginYazildi(.lfa, eski: oldValue) } }
     @Published var mainPath: [Screen] = [] {
         // Blok 262 (DEBUG-only, yalnız `-uiProbe` koşusunda): 253'te probe'un
         // ittiği ekran kareye varmadan kayboldu. Yığın KISALIRSA kim kısalttı
         // görünsün — kusur tahminle değil çağrı yığınıyla okunur.
         didSet {
+            yiginYazildi(.main, eski: oldValue)
             #if DEBUG
             if mainPath.count < oldValue.count, Self.probeKosusu {
                 print("[uiProbe] mainPath " + String(oldValue.count) + " → " + String(mainPath.count)
@@ -22,8 +24,8 @@ final class MainFlowRouter: ObservableObject {
     #if DEBUG
     private static let probeKosusu = ProcessInfo.processInfo.arguments.contains("-uiProbe")
     #endif
-    @Published var proPath: [Screen] = []
-    @Published var streakPath: [Screen] = []
+    @Published var proPath: [Screen] = [] { didSet { yiginYazildi(.pro, eski: oldValue) } }
+    @Published var streakPath: [Screen] = [] { didSet { yiginYazildi(.streak, eski: oldValue) } }
     /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
     /// landing Terminal (.main) — "oyunun merkezi terminal". Önceki default
     /// `.streak` (LFA hub) ikinci tab olarak kalmaya devam.
@@ -97,6 +99,11 @@ final class MainFlowRouter: ObservableObject {
             }
         }
         set {
+            // X348 — ÇİFT İTME YASASI (tek yer): üstteki ekranın AYNISI üstüne itilmez. Bütün `push…`
+            // işlevleri yığına buradan yazar (`activePath.append(…)`); hızlı çift dokunuş ve «aynı
+            // ekran üstteyken aynı satır» ikinci kopyayı buradan geçiremez. Yutulan itmenin kurduğu
+            // perde süresini «TUR SONU YASASI» düşürür (itme olmadı).
+            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }
             switch activeTab {
             case .activity: activityPath = newValue
             case .lfa: lfaPath = newValue
@@ -305,10 +312,70 @@ final class MainFlowRouter: ObservableObject {
         // Ses/haptik ANINDA kalır — dokunuşa cevap hissi perdeye bağlı değil.
         SFXManager.shared.play(.tap, haptic: .light)
         curtainArmedSession = mySession
+        // X348 — süre İTMEYE bağlıdır: bu turda görünür bir itme olmazsa tur sonunda düşer.
+        buTurKurulanSure = mySession
+        turSonunuKur()
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
             guard let self, self.curtainArmedSession == mySession else { return }
             self.showCurtainNow(durationMs: durationMs, session: mySession)
         }
+    }
+
+    // MARK: - X348 · TUR SONU YASASI — perde süresi itmesiz kurulu kalmaz
+    //
+    // KUSUR (ölçüm `TF-2017-kanit/x348-kare/OLCUM.md`): süreyi düşüren tek şey hedefin görünmesidir
+    // (`hedefGorundu` / `dismissNavLoading`). Süre kurulup görünecek hedef DOĞMAYINCA 120 ms sonra perde
+    // kurulmuş ekranın üstünde açılıp 450 ms duruyordu. Üç yol, tek kök:
+    //   · itmeyen dal — `pushActivity` (Classic: sekme geçişi) · `navigateToTerminal` (SK `.signal`:
+    //     dünya geçişi; `.newTerminal` zaten üstteyken);
+    //   · yerinde yeniden itme — yığın boşaltılıp AYNI turda aynı hedef itilir (çekmece satırı,
+    //     `SKKabukDurumu.raydaAc`): yığın tur sonunda tur başındakiyle aynıdır, görünüm değişmez;
+    //   · yutulan çift itme (yukarıda `activePath` kapısı).
+    // KÖK burada kapanır, dal dal değil: süreyi kuran turun SONUNDA yönlendirici bakar — bu turda
+    // hiçbir yığının ucuna yeni ekran gelmediyse o turda kurulan süre düşer. Yeni bir itmesiz dal
+    // yazılsa da perde açamaz. Gerçek itmede süre kurulu kalır, hedef göründüğü turda düşürür (X345).
+    // Nöbet: `x348_perde_itme_guard`.
+
+    /// Bu turda yazılan yığınların tur BAŞINDAKİ hâli (ilk yazımda alınır, tur sonunda boşalır).
+    private var turBasiYiginlari: [BottomTab: [Screen]] = [:]
+    private var turSonuKurulu = false
+    /// Bu turda kurulan perde süresinin oturumu (yalnız o düşürülür; önceki turun süresine dokunulmaz).
+    private var buTurKurulanSure: Int?
+
+    private func yiginYazildi(_ sekme: BottomTab, eski: [Screen]) {
+        if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }
+        turSonunuKur()
+    }
+
+    /// Ana kuyruğun sonuna TEK blok: süreyi kuran / yığına yazan turun bütün eşzamanlı işi bittikten
+    /// sonra koşar; 120 ms'lik perde bloğu aynı kuyruğa daha geç girer, yani hep bundan sonra.
+    private func turSonunuKur() {
+        guard !turSonuKurulu else { return }
+        turSonuKurulu = true
+        DispatchQueue.main.async { [weak self] in self?.turSonu() }
+    }
+
+    private func turSonu() {
+        turSonuKurulu = false
+        let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }
+        turBasiYiginlari.removeAll()
+        let kurulan = buTurKurulanSure
+        buTurKurulanSure = nil
+        guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }
+        curtainArmedSession = nil
+    }
+
+    /// İTME = yığının ucunda, tur başında AYNI derinlikte durmayan bir ekran var. Boşalma, geri dönüş
+    /// (uç zaten o derinlikteydi) ve boşalt + aynı hedefi yeniden it (yığın değişmedi) itme DEĞİLDİR.
+    static func itmeMi(eski: [Screen], yeni: [Screen]) -> Bool {
+        guard let uc = yeni.last else { return false }
+        return !(yeni.count <= eski.count && eski[yeni.count - 1] == uc)
+    }
+
+    /// ÇİFT İTME = `yeni`, `eski`nin ucuna ucundaki ekranın aynısını eklemiş hâlidir.
+    static func ustuneAyniEkran(eski: [Screen], yeni: [Screen]) -> Bool {
+        guard let uc = eski.last, yeni.count == eski.count + 1, yeni.last == uc else { return false }
+        return yeni.dropLast().elementsEqual(eski)
     }
 
     /// Perdeyi GERÇEKTEN aç (grace penceresi doldu ya da destination bilerek
@@ -448,6 +515,8 @@ final class MainFlowRouter: ObservableObject {
         //    Kapı doğru öttü: iki kalıcı ambiyans üst üste, Reader'ın
         //    "ekstra background" dediği kusurun kod tarafındaki hâlidir.
         stripActivityFromAllStacks()
+        // X348: bu dal İTMEZ (sekme geçişi) — dokunuş sesi + kare hızı talebi kalır, kurulan perde
+        // süresini «TUR SONU YASASI» düşürür (önce: perde Activity kökünün üstünde 450 ms).
         triggerNavLoading()
         mainPath.removeAll()
         DispatchQueue.main.async {
@@ -1053,6 +1122,8 @@ final class MainFlowRouter: ObservableObject {
         // Terminal sekme DEĞİL: mevcut yığına PUSH edilir. Eskiden
         // `.main`e geçiyordu ve orta sekme Streak olunca bu satır sessizce
         // YANLIŞ EKRANI açardı (yan menü "Item-Terminal" → Streak).
+        // X348: aşağıdaki dalların üçü İTMEZ (SK `.signal` dünya geçişi; `.newTerminal` zaten üstteyken
+        // SK + Classic) — o turda kurulan perde süresini «TUR SONU YASASI» düşürür.
         terminalDeeplink = tab
         triggerNavLoading()
         // 🔴 SK: GÖRÜNEN DÜNYANIN YIĞINI (2026-09-22, denetim #22). Aşağıdaki

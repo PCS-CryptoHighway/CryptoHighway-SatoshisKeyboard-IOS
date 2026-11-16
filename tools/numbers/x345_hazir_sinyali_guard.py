@@ -27,8 +27,9 @@ ROL: «itilen her hedef hazır sinyali verir ya da listede gerekçesiyle muaftı
      dosyalar sınıflı (`CAGIRANLAR`), yenisi sınıflanmadan 🔴.
   A  KURAN — perde süresini yalnız `MainFlowRouter` kurar (`triggerNavLoading(` başka dosyada yok); kuran her
      fonksiyon ardından KOŞULSUZ bir yığına iter (`…Path.append(`). İtmeyen dalı olan fonksiyonlar `ITMESIZ`
-     listesinde gerekçesiyle durur (açık istisna: ölçülemedi); liste dışı itmesiz kuruluş 🔴, listedeki fonksiyon
-     koşulsuz itmeye dönerse satırı silinir (🔴 ile hatırlatır).
+     listesinde gerekçesiyle durur (X345'te açık istisnaydı; X348 ölçtü ve kökte kapattı: itmesiz turda kurulan
+     süre tur sonunda düşer, `x348_perde_itme_guard` yasa T — liste artık ENVANTERDİR); liste dışı itmesiz kuruluş
+     🔴, listedeki fonksiyon koşulsuz itmeye dönerse satırı silinir (🔴 ile hatırlatır).
   M  MUAF — perdeyi BİLEREK isteyen hedef `extendLoading`i kendi çağırır; çağıran her dosya `MUAF`ta gerekçesiyle
      durur (bugün 0 çağrı, liste boş: 11-16 sayımında gerçekten perde bekleyen hedef çıkmadı — her hedef kendi
      yüzeyinde BAĞLANIYOR / boş hâl çiziyor). Listede olmayan çağrı 🔴; listede olup çağırmayan satır 🔴.
@@ -61,8 +62,10 @@ CAGIRANLAR = {
     "SK/Kabuk/SKIsitmaPrototipi.swift": "DEBUG ısıtma ölçümü: pencere dışı ağaç; sinyal boşta hâlde ilk satırda döner",
 }
 
-# Perde süresini kurup HER dalda itmeyen fonksiyonlar (açık istisna; X345'te ÖLÇÜLEMEDİ: test hesabında Signal
-# bayrağı kapalı, cihaz SK kabuğunda). Fonksiyon → gerekçe.
+# Perde süresini kurup HER dalda itmeyen fonksiyonlar. X345'te açık istisnaydı (ölçülemedi); X348 ölçtü
+# (`TF-2017-kanit/x348-kare/OLCUM.md`) ve KÖKTE kapattı: itmesiz turda kurulan süre tur sonunda düşer
+# (`x348_perde_itme_guard` yasa T), perde açılmaz. Liste envanterdir: dokunuş sesi + kare hızı talebi için süreyi
+# kuran ama itmeyen dal bilerek yazılır. Fonksiyon → gerekçe.
 ITMESIZ = {
     "pushActivity": "Classic'te Activity sekmedir: yığın boşalır + sekme değişir, itme yok (SK dalı `skPushActivity`e gider, iter)",
     "navigateToTerminal": "SK'de `.signal` dünya değişimidir; `.newTerminal` zaten üstteyse yeniden itilmez (Classic + SK)",
@@ -268,10 +271,10 @@ def main() -> int:
     if kuran < 80:
         yasa["V1"].append(f"perde süresini kuran {kuran} fonksiyon bulundu (11-16: 94) — ayrıştırma bozuk")
     for ad in sorted(itmesiz_bulunan - set(ITMESIZ)):
-        yasa["A"].append(f"`{ad}`: perde süresini kuruyor ama her dalda itmiyor — süre dolunca perde kurulmuş ekranı örter; "
-                         "it, süreyi düşür ya da `ITMESIZ`e gerekçesiyle yaz")
+        yasa["A"].append(f"`{ad}`: perde süresini kuruyor ama her dalda itmiyor — it ya da `ITMESIZ`e gerekçesiyle yaz "
+                         "(perdeyi `x348_perde_itme_guard` yasa T tutar; envanter sessizce büyümez)")
     for ad in sorted(set(ITMESIZ) - itmesiz_bulunan):
-        yasa["A"].append(f"`{ad}`: açık istisna KAPANDI (artık koşulsuz itiyor / süre kurmuyor) — `ITMESIZ` satırını sil")
+        yasa["A"].append(f"`{ad}`: artık koşulsuz itiyor / süre kurmuyor — `ITMESIZ` satırını sil")
 
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
@@ -281,7 +284,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x345_hazir_sinyali: K {hedef_sayisi} hedef tek `Group`ta, sinyal tabloda · S çift sinyal yayınsız · "
-          f"B {baglama} bağlama + {len(cagiran)} çağıran sınıflı · A {kuran} kuran, itmesiz açık istisna {len(ITMESIZ)} · "
+          f"B {baglama} bağlama + {len(cagiran)} çağıran sınıflı · A {kuran} kuran, itmesiz dal {len(ITMESIZ)} (X348 yasa T) · "
           f"M muaf {len(MUAF)}")
     return 0
 
