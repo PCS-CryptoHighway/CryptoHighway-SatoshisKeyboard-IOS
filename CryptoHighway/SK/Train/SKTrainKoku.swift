@@ -234,12 +234,13 @@ struct SKTrainKoku: View {
             // M0 `bar`: oran yalnız çubuğun geometrisi (biten / yayındaki).
             // İz = girdi zemini (M0 `bg-panel-2` = `--in`; B29 · X289): çizgi
             // rengiyle 0/3 dolu gibi okunuyordu. Emsal `SKStreakKoku` ilerleme izi.
+            // KARAR 164 (c): kilitli yolda dolgu gerçek sayıyla kalır, rengi adın kilit rengine iner.
             Rectangle()
                 .fill(Color.rdlGirdi)
                 .frame(height: normalizeHeight(3))
                 .overlay(alignment: .leading) {
                     Rectangle()
-                        .fill(Color.rdlAmber)
+                        .fill(y.kilitli ? Color.rdlSoluk : Color.rdlAmber)
                         .scaleEffect(x: y.yayindaki > 0 ? CGFloat(y.biten) / CGFloat(y.yayindaki) : 0, y: 1, anchor: .leading)
                 }
                 .clipped()

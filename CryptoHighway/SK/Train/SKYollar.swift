@@ -168,7 +168,7 @@ private struct SKYolSatiri: View {
                     .skTekSatir()
                 // X313 G2: kilitliyken sunucunun koşul cümlesi sarılır, «…» ile kesilmez (X261 K · Train kökü emsali).
                 SKYuzeyDurumu(metin: durumMetni, renk: yol.kilitli ? .rdlSoluk : .rdlAmber, sarar: yol.kilitli)
-                SKYolCubugu(biten: yol.biten, yayindaki: yol.yayindaki)
+                SKYolCubugu(biten: yol.biten, yayindaki: yol.yayindaki, kilitli: yol.kilitli)
             }
             Spacer(minLength: 0)
             if let rozet = yol.rozet {
@@ -201,9 +201,13 @@ private struct SKYolSatiri: View {
 
 /// İnce ilerleme çubuğu — iki sunucu sayısının oranı (M0 `bar`). Geometri
 /// okunmaz: dolgu `scaleEffect` ile ölçeklenir (liste içinde ucuz).
+/// KARAR 164 (c): kilitli yolda çubuk GERÇEK sayıyı gösterir (biten ders gizlenmez),
+/// dolgu satırın kilit rengine (sıra + ad ile aynı `rdlSoluk`) iner; açık yolda amber.
+/// Kilidi istemci hesaplamaz: yalnız sunucunun `kilitli` alanı çizilir (KARAR 164 (d)).
 private struct SKYolCubugu: View {
     let biten: Int
     let yayindaki: Int
+    let kilitli: Bool
 
     var body: some View {
         let oran = yayindaki > 0 ? min(1, Double(biten) / Double(yayindaki)) : 0
@@ -212,7 +216,7 @@ private struct SKYolCubugu: View {
             .fill(Color.rdlGirdi)
             .overlay {
                 Capsule()
-                    .fill(Color.rdlAmber)
+                    .fill(kilitli ? Color.rdlSoluk : .rdlAmber)
                     .scaleEffect(x: oran, y: 1, anchor: .leading)
             }
             .frame(height: normalize(3))

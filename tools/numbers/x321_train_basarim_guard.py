@@ -20,6 +20,10 @@ BAĞLANIYOR der. Kural (X302 emsali, plan § 0.3): ilk cevaba dek BAĞLANIYOR; P
      4. sırada ekran dışında). Kökün BUGÜNÜN DERSİ tuşu `SKDersListesi.devamDersi = d.id` yazıp LESSONS çipini açar;
      liste yalnız HEPSİ cevabında okur, siler, ders listedeyse `scrollTo(…, anchor: .top)`; kart `.id(kart.id)`; sıra
      sunucunun (`ForEach(dersler)`, yeniden dizme yok); yeni söz / kart yok.
+  K  KARAR 164 (c) — yol ilerleme çubuğu (rol: Train'de `biten / yayindaki` oranını `scaleEffect(x:` ile çizen HER çubuk —
+     PATHS satırı `SKYolCubugu` + Train kökü PATHS kartı): kilitli yolda dolgu GERÇEK sayıyla kalır (oran kilide
+     bakmaz), rengi satırın kilit rengine (`rdlSoluk`, sıra + ad ile aynı belirteç) iner, açıkta amber; kilit yalnız
+     sunucunun `kilitli` alanından okunur (istemci hesaplamaz); `biten/yayindaki` sayısı ve koşul cümlesi durur.
   O  ÖNKOŞUL — Patikalar'ın tek kaynağı `GET /sk/train/yollar` (`SKTrainServisi.ortak.yollar()`), `/sk/path` değil.
   V1 VAKUM — kaynaklar okunur, swiftc koşar; okunamayan / derlenmeyen = 🔴/ÖLÇÜLEMEDİ.
 
@@ -117,7 +121,7 @@ def sinir_vakalari(isk: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"Y": [], "R": [], "D": [], "O": [], "V1": []}
+    yasa: dict[str, list[str]] = {"Y": [], "R": [], "D": [], "K": [], "O": [], "V1": []}
     metin = {ad: oku(TRAIN / ad, yasa) for ad in KOKLER}
     vaka = sinir_vakalari(metin["SKTrainIskelet.swift"], yasa) if metin["SKTrainIskelet.swift"] else 0
 
@@ -169,8 +173,46 @@ def main() -> int:
         if "ForEach(dersler) { kart in" not in lis or re.search(r"dersler\.sort|ForEach\(dersler\.", lis):
             yasa["D"].append("liste sırası sunucunun değil (istemci yeniden diziyor)")
 
-    # O · Patikalar'ın kaynağı
+    # K · KARAR 164 (c): kilitli yolda çubuk gerçek sayı + kilit rengi (rol taraması)
+    cubuk = 0
     y = metin["SKYollar.swift"]
+    try:
+        train_dosyalari = sorted(TRAIN.glob("*.swift"))
+    except OSError as e:
+        train_dosyalari = []
+        yasa["V1"].append(f"Train klasörü okunamadı (K): {e}")
+    for p in train_dosyalari:
+        try:
+            s = p.read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"okunamadı (K): {p.name} ({e})")
+            continue
+        for m in re.finditer(r"\.fill\(([^\n]*)\)\n\s*\.scaleEffect\(x: ([^\n]*)\n", s):
+            dolgu, olcek = m.group(1), m.group(2)
+            yol_cubugu = "biten" in olcek or (olcek.startswith("oran") and "biten" in s[max(0, m.start() - 600):m.start()])
+            if not yol_cubugu:
+                continue
+            cubuk += 1
+            satir = s.count("\n", 0, m.start()) + 1
+            if not re.fullmatch(r"(?:yol\.|y\.)?kilitli \? Color\.rdlSoluk : (?:Color)?\.rdlAmber", dolgu.strip()):
+                yasa["K"].append(f"{p.name}:{satir} yol çubuğu dolgusu `{dolgu.strip()}` — kilitliyken `rdlSoluk`, açıkken amber olmalı")
+            if "kilitli" in olcek:
+                yasa["K"].append(f"{p.name}:{satir} çubuğun oranı kilide bakıyor (biten ders gizlenir)")
+        if "let oran =" in s and re.search(r"let oran = [^\n]*kilitli", s):
+            yasa["K"].append(f"{p.name}: `oran` kilide bakıyor (biten ders gizlenir)")
+    if cubuk < 2:
+        yasa["V1"].append(f"yol çubuğu rol taraması {cubuk} çubuk buldu (≥ 2 beklenir: PATHS satırı + Train kökü)")
+    if y:
+        if "SKYolCubugu(biten: yol.biten, yayindaki: yol.yayindaki, kilitli: yol.kilitli)" not in y:
+            yasa["K"].append("`SKYolCubugu` kilidi sunucunun `yol.kilitli` alanından almıyor")
+        if 'Text("\\(yol.biten)/\\(yol.yayindaki)")' not in y:
+            yasa["K"].append("PATHS satırı `biten/yayindaki` sayısını koşulsuz basmıyor")
+        if "if yol.kilitli { return yol.kosul ?? SKM3KokDurumu.bos.metin }" not in y:
+            yasa["K"].append("kilitli satırda sunucunun koşul cümlesi durmuyor")
+    if kok and "if y.kilitli, let k = y.kosul {" not in kok:
+        yasa["K"].append("Train kökü PATHS kartında kilitli yolun koşul cümlesi durmuyor")
+
+    # O · Patikalar'ın kaynağı
     if y and "SKTrainVeri(getir: { try await SKTrainServisi.ortak.yollar() }" not in y:
         yasa["O"].append("Patikalar'ın kaynağı `SKTrainServisi.ortak.yollar()` değil")
     if y and re.search(r'"/sk/path', y):
@@ -185,7 +227,8 @@ def main() -> int:
         return 1
     print(f"✅ x321_train_basarim: Y bağlanma sınırı swiftc {vaka} vaka (cevap yok → OFFLINE · cevap/hâl kalır · erken düşmez) · "
           f"R {len(KOKLER)} Train kökü sınırlı, iptalde sürer (rol taraması {len(yazanlar)} dosya) · "
-          f"D «DEVAM» → liste o derse kayar (tek atış, sıra sunucunun) · O Patikalar = /sk/train/yollar")
+          f"D «DEVAM» → liste o derse kayar (tek atış, sıra sunucunun) · "
+          f"K {cubuk} yol çubuğu kilitliyken gerçek sayı + kilit rengi (K164 c) · O Patikalar = /sk/train/yollar")
     return 0
 
 
