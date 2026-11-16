@@ -18,20 +18,29 @@ NOBET = KOK / "tools/numbers/x321_piyasa_serit_guard.py"
 M = "CryptoHighway/View/Main/Market/Market.swift"
 B = "CryptoHighway/Components/Market/MarketChartSection.swift"
 P = "CryptoHighway/View/Main/Pro/ProView.swift"
+G = "CryptoHighway/Components/CryptoMarket/CandleStickGraph.swift"
 
 MUTANTLAR = [
     ("M1 eski hâl: Piyasa boy vermez", M, "selectedTime: vm.selectedTime,\n                    yukseklik: piyasaGrafikBoyu\n",
      "selectedTime: vm.selectedTime\n", "S1"),
     ("M2 üst pay düşülmez", M, "piyasaGrafikTepesi - normalizeHeight(6)", "piyasaGrafikTepesi", "S1"),
     ("M3 alt sınır kalkar", M, "max(normalizeHeight(180), sigan)", "sigan", "S1"),
-    ("M4 şerit payı düşülmez", M, "$0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom",
-     "$0.size.height", "S1"),
+    ("M4 şerit iki kez düşülür (11-16 ölçülen hata)", M, "{ $0.size.height } action: { h in",
+     "{ $0.size.height - $0.safeAreaInsets.bottom } action: { h in", "S1"),
+    ("M15 sekme başlığı düşülmez", M, "normalizeHeight(6) - piyasaSekmeBoyu", "normalizeHeight(6)", "S1"),
+    ("M16 sekme boyu ölçülmez", M, "\n                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 })",
+     ")", "S1"),
     ("M5 klavyede donmaz", M, "            guard keyboard.height == 0 else { return }\n", "", "S1"),
     ("M6 tepe kaydırma koordinatında", M, "$0.frame(in: .named(Self.icerikAlani)).minY", "$0.frame(in: .scrollView).minY", "S1"),
     ("M7 koordinat kaydırmanın dışında", M, "            }\n            .coordinateSpace(.named(Self.icerikAlani))\n        }\n",
      "            }\n        }\n        .coordinateSpace(.named(Self.icerikAlani))\n", "S1"),
     ("M8 bir hâl sabit 250", B, "Color.clear.frame(height: boy)", "Color.clear.frame(height: normalizeHeight(250))", "S2"),
     ("M9 bölüm boyu parametreyi yok sayar", B, "yukseklik ?? normalizeHeight(250)", "normalizeHeight(250)", "S2"),
+    ("M12 çizim bölümün boyunu almaz", B, "interval: selectedTime,\n                    yukseklik: yukseklik\n",
+     "interval: selectedTime\n", "S2"),
+    ("M13 çizim sabit 260 (eski hâl)", G, ".frame(width: normalizeWidth(360), height: cizimBoyu)",
+     ".frame(width: normalizeWidth(360), height: normalizeHeight(260))", "S2"),
+    ("M14 çizim boyu parametreyi yok sayar", G, "yukseklik ?? normalizeHeight(260)", "normalizeHeight(260)", "S2"),
     ("M10 şerit zemini sökülür", M, "                            .background(Color.rdlDerinlik)\n", "", "O"),
     ("M11 ProView de küçülür", P, "MarketChartSection(", "MarketChartSection(yukseklik: 1, ", "O"),
     ("KONTROL yorum satırı", M, "    private var piyasaGrafikBoyu: CGFloat {\n",
@@ -49,7 +58,7 @@ def main() -> int:
     tamam = 0
     with tempfile.TemporaryDirectory(prefix="sk-x321p-mut-") as d:
         kopya = Path(d)
-        for f in (M, B, P):
+        for f in (M, B, P, G):
             (kopya / f).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(KOK / f, kopya / f)
         k, c = kos(kopya)

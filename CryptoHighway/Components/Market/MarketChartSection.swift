@@ -61,7 +61,8 @@ struct MarketChartSection: View {
             } else {
                 PriceLineChart(
                     symbol: "\(selectedSymbol)USDT",
-                    interval: selectedTime
+                    interval: selectedTime,
+                    yukseklik: yukseklik
                 )
                 .frame(height: boy)
             }

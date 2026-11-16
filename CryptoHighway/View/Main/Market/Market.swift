@@ -37,6 +37,7 @@ struct Market: View {
     /// Grafik açılışta pencereye sığar: saat etiketleri şeridin altında kalmaz (bkz. `piyasaGrafikBoyu`).
     @State private var piyasaPencereBoyu: CGFloat = 0
     @State private var piyasaGrafikTepesi: CGFloat = 0
+    @State private var piyasaSekmeBoyu: CGFloat = 0
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
 
@@ -242,12 +243,13 @@ struct Market: View {
     /// X321 · Y2 (TF 2017 son doğrulama, `tr/10-piyasa`) — X310 beyan şeridine opak zemin verdi; grafiğin 250 pt'si
     /// pencereden uzun kalınca saat etiketlerinin alt yarısı şeridin ALTINDA kalıyordu. Grafik açılışta pencereye
     /// sığacak boyu alır (şerit kendi yerinde, etiketler tam); en çok tasarım boyu (250), en az 180 —
-    /// altında eski hâl (kaydırınca görünür). Ölçü yokken (ilk kare) tasarım boyu.
+    /// altında eski hâl (kaydırınca görünür). Ölçü yokken (ilk kare) tasarım boyu. Yapışkan sekme başlığı da
+    /// pencerede kalır: açılışta şeridin altında yarım kalan içerik yok.
     private static let icerikAlani = "piyasa.icerik"
     private var piyasaGrafikBoyu: CGFloat {
         let tasarim = normalizeHeight(250)
         guard piyasaPencereBoyu > 0 else { return tasarim }
-        let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6)
+        let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu
         return min(tasarim, max(normalizeHeight(180), sigan))
     }
 
@@ -293,7 +295,8 @@ struct Market: View {
                 // `.safeAreaInset(edge: .bottom)` ile kapattı. Şerit oraya taşındı
                 // — `ScrollViewReader`ın DIŞINA, kalıcı alt bant olarak.
 
-                Section(header: stickyHeader) {
+                Section(header: stickyHeader
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 }) {
                     listContent
                     Spacer()
                 }
@@ -301,9 +304,10 @@ struct Market: View {
             }
             .coordinateSpace(.named(Self.icerikAlani))
         }
-        // X321 · Y2 — pencere boyu şerit (safeAreaInset) düşülerek okunur; klavye açıkken donar (grafik
-        // klavyeyle zıplamasın).
-        .onGeometryChange(for: CGFloat.self) { $0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom } action: { h in
+        // X321 · Y2 — pencere boyu kaydırmanın kendi çerçevesi: şerit (safeAreaInset) zaten DIŞINDA (11-16 ölçüldü:
+        // çerçeve 241→546 pt, şerit 545,6'da). `safeAreaInsets.bottom` de şeridi bildiriyor — ikinci kez düşmek grafiği
+        // asgariye sıkıştırıyordu. Klavye açıkken donar (grafik klavyeyle zıplamasın).
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
             guard keyboard.height == 0 else { return }
             piyasaPencereBoyu = h
         }

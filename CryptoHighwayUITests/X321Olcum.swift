@@ -149,6 +149,16 @@ final class X321Olcum: XCTestCase {
         let app = baslat(["-uiProbe", "market"])
         sleep(12)
         kaydet("y2-piyasa")
+        // Yerleşim ölçümü (kareyle birlikte): şerit, sekme başlığı, çipler ve büyük öğelerin çerçeveleri.
+        for (ad, q) in [("serit", app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", tr ? "Canlı fiyatlar" : "Live prices"))),
+                        ("sekme", app.buttons.matching(NSPredicate(format: "label == %@", tr ? "Pozisyonlar" : "Positions"))),
+                        ("cip", app.buttons.matching(NSPredicate(format: "label == %@", tr ? "Süre" : "Time")))] {
+            let e = q.firstMatch
+            iz("Y2 \(ad): " + (e.exists ? "\(e.frame)" : "ölçülemedi (yok)"))
+        }
+        let buyuk = app.descendants(matching: .any).allElementsBoundByIndex.prefix(400)
+            .filter { $0.frame.width > 250 && (120...320).contains($0.frame.height) }
+        for e in buyuk.prefix(8) { iz("Y2 büyük öğe \(e.elementType.rawValue) «\(e.label.prefix(40))» \(e.frame)") }
         kaydir(app, yukari: true, adim: 0.18)
         sleep(2)
         kaydet("y2-piyasa-kaydirilmis")

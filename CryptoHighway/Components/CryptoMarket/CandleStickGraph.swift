@@ -6,6 +6,11 @@ import SwiftUI
 struct PriceLineChart: View {
     let symbol: String
     let interval: String
+    /// X321 · Y2 — çizim boyu çağıranın çerçevesine eşit olabilir (Piyasa: pencereye sığan boy). `nil` = 260 (ProView aynen).
+    /// Sabit 260 Piyasa'nın 250'lik çerçevesinden taşıyordu; küçülen çerçevede eksen etiketleri sonraki içeriğin altında kalırdı.
+    var yukseklik: CGFloat? = nil
+
+    private var cizimBoyu: CGFloat { yukseklik ?? normalizeHeight(260) }
 
     @EnvironmentObject private var marketVM: MarketViewModel
 
@@ -82,7 +87,7 @@ struct PriceLineChart: View {
                     .fill(Color.rdlKart)
                     .frame(
                         width: normalizeWidth(360),
-                        height: normalizeHeight(260)
+                        height: cizimBoyu
                     )
             } else {
                 Chart {
@@ -183,7 +188,7 @@ struct PriceLineChart: View {
                         .padding(8)
                     }
                 }
-                .frame(width: normalizeWidth(360), height: normalizeHeight(260))
+                .frame(width: normalizeWidth(360), height: cizimBoyu)
                 .onChange(of: marketVM.candles.count) { _, _ in
                     guard isLiveFollowing, let last = items.last?.day else {
                         return
