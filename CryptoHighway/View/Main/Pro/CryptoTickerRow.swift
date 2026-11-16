@@ -67,7 +67,8 @@ struct CryptoTickerRow: View {
                 .font(.inter(normalize(14), weight: .bold))
                 Text(verbatim: SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(isPositive ? Color.green : Color.red)
+                    // X346: bilinmeyen yüzde (.nan → «—») soluk, yeşil değil (aynı satırın bilinmeyen fiyat kalıbı).
+                    .foregroundStyle(yuzde24.isFinite ? (isPositive ? Color.green : Color.red) : Color.rdlSoluk)
             }
         }
         .padding(normalize(12))

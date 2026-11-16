@@ -729,7 +729,9 @@ fi
 # 2026-11-16 · orkestra c0875356 birleştirme: 643 + X344 x344_chrome_kademe_guard = 644.
 # 2026-11-16 · iOS sk-x345-hazir-sinyali (X345 · TF 2017 öncesi · Ajan R): 633 + x345_hazir_sinyali_guard (hazır sinyali hedef tablosunda — yönlendirici her itmede 120 ms'lik perde süresi kurar, sinyalin tek evi `.pageTitle` idi: başlığı kendi çizen, başlıksız ve başlığı yalnız Classic'te yazan SK sayfaları (`SKItilenKabuk` `skKabukIcinde`i açar) sinyal vermiyor, perde kurulmuş ekranı örtüyordu (SK kabuğunda 94 hedefin 45'i; kayıtta 11 hedef 368–494 ms); `destinationView(for:)` `Group`u `.onAppear { hedefGorundu() }` + `.onChange(of: screen)` (yığın boşaltılıp aynı turda yeniden itilince ekran yerinde değişir) taşır: 94 hedefin hepsi tek yerden, yeni hedef tabloya girince kendiliğinden · `hedefGorundu` perde kapalıyken `@Published` yazmaz (çift sinyal yayınsız), `extendLoading` perdesine dokunmaz · tabloyu atlayan bağlama / yönlendirici dışı kuruluş / sınıflanmamış çağıran 🔴 · itmesiz kuran 2 fonksiyon açık istisna (ölçülemedi) · perdeyi bilerek isteyen hedef `MUAF`ta gerekçesiyle (bugün 0); mutasyon 28/28) = 634.
 # 2026-11-16 · orkestra c0875356 birleştirme: 644 + X345 x345_hazir_sinyali_guard = 645.
-NOBET_TABANI=645
+# 2026-11-16 · iOS sk-x346-baslik-yuzde (orkestra, X346 · denetim tur 6 § B-2 · Ajan Z): 640 + x346_baslik_yuzde_guard (Piyasa başlığı 24 sa yüzdesini bilinmezken yeşil «%0,00» basıyordu, arama satırı «—» — başlık `dayChangePct`i kapısız okuyordu · B başlık `dayChangePctBilinen` kapısından, `CoinAction` «—» soluk · P `ProCoinCard.degisimBilinen` varsayılansız · Y `SK24SaatDegisim.bilinen` swiftc 7 vaka, yazarlar bağlayıcı + sembol · S aynı rol 6 yer: Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk; x306 L / R çapaları kapıyla) = 641.
+# 2026-11-16 · orkestra 72a5b3d9 birleştirme: 645 + X346 x346_baslik_yuzde_guard = 646.
+NOBET_TABANI=646
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

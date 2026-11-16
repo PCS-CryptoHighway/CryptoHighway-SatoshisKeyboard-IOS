@@ -10,6 +10,10 @@ import SwiftUI
 struct CoinAction: View {
     let text: String
     let pnl: String
+    /// X346: bilinmeyen yüzde «—» soluk (`FavoritesRow` · `ProCoinCard` kalıbı); yeşil / kırmızı yön almaz.
+    private var pnlRengi: Color {
+        pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)
+    }
     var body: some View {
         VStack {
             HStack{
@@ -20,13 +24,13 @@ struct CoinAction: View {
                 
                 Text(pnl)
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)
+                    .foregroundStyle(pnlRengi)
                     .contentTransition(.numericText())
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(pnl.hasPrefix("-") ? Color.brandRed.opacity(0.15) : Color.brandGreen.opacity(0.15))
+                            .foregroundStyle(pnlRengi.opacity(0.15))
                     )
                 
                 Spacer()

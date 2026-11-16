@@ -124,7 +124,8 @@ struct Market: View {
 
                     MarketBottomControls(
                         selectedSymbol: vm.selectedSymbol,
-                        pnl: formattedPnl(marketVM.dayChangePct, dil: AppLocale.paraDili),
+                        // X346 (KARAR 163 c+d): Pro başlığıyla aynı kapı — yüzde bilinmiyorsa «—» (CoinAction renksiz çizer).
+                        pnl: marketVM.dayChangePctBilinen.map { formattedPnl($0, dil: AppLocale.paraDili) } ?? "—",
                         currentPrice: formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili),
                         value: $vm.value,
                         limitInput: $vm.limitInput,

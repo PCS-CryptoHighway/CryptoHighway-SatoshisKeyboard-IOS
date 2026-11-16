@@ -25,6 +25,11 @@ final class MarketViewModel: ObservableObject {
     /// `0`ı hem "değişmedi" hem "bilinmiyor" demekti; Pro BTC satırı ticker
     /// gelmeden `+0.00%` basıyordu (uydurma sıfır). Bilinmiyorsa `—`.
     @Published var dayChangeBilinen = false
+    /// X346: sunucu kaydı yüzdeyi verdi mi (`loadTickerStats`). `dayChangeBilinen` = bu ya da referans + canlıdan türeme
+    /// (`SK24SaatDegisim.bilinen`) — depodaki Binance açılışıyla türeyen yüzde de gerçektir (arama satırıyla tek sayı).
+    private var tickerYuzdeGeldi = false
+    /// X346 (KARAR 163 c+d): okuyucuların tek kapısı — bilinmiyorsa `nil` (başlık / istatistik kartı «—», renksiz).
+    var dayChangePctBilinen: Double? { dayChangeBilinen ? dayChangePct : nil }
     /// X306: 24 saat önceki fiyat (aynı `/market/tickers` kaydından: `currentPrice − priceChange24h`). Varken
     /// `dayChange`/`dayChangePct` her canlı tikte ondan türer (`SK24SaatDegisim`); yokken ticker sayıları aynen.
     private var gun24Referans: Double?
@@ -206,7 +211,8 @@ final class MarketViewModel: ObservableObject {
             .replacingOccurrences(of: "USD", with: "")
             .replacingOccurrences(of: "P1X", with: "")
 
-        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance = false }
+        // X346: sembol değişince önceki coin'in 24 sa sayıları yeni coin'in altında kalmaz (bilinmiyor = 0 + «—»).
+        if self.symbol != cleanSymbol { self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance = false; self.tickerYuzdeGeldi = false; self.dayChange = 0; self.dayChangePct = 0 }
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
@@ -315,7 +321,8 @@ final class MarketViewModel: ObservableObject {
                     Ticker24h(
                         symbol: ticker.symbol + "USDT",
                         priceChange: String(ticker.priceChange24h ?? 0),
-                        priceChangePercent: String(ticker.priceChangePercentage24h ?? 0),
+                        // X346: bilinmeyen yüzde "0" değil "" (→ `CryptoTickerRow` .nan → «—», renksiz).
+                        priceChangePercent: ticker.priceChangePercentage24h.map { String($0) } ?? "",
                         // X232: CoinGecko fiyatı listeye taşınmaz — satır fiyatı depodan (WS / `/market/prices.olcum`), tazeyken.
                         lastPrice: "",
                         highPrice: String(ticker.high24h ?? 0),
@@ -333,6 +340,8 @@ final class MarketViewModel: ObservableObject {
         let g = SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, gelenDegisim: dayChange, gelenYuzde: dayChangePct)
         if g.degisim != dayChange { dayChange = g.degisim }
         if g.yuzde != dayChangePct { dayChangePct = g.yuzde }
+        let bilinen = SK24SaatDegisim.bilinen(referans: gun24Referans, canli: lastPrice, gelenYuzdeVar: tickerYuzdeGeldi)
+        if bilinen != dayChangeBilinen { dayChangeBilinen = bilinen }
     }
 
     private func loadTickerStats(for symbol: String) {
@@ -355,7 +364,7 @@ final class MarketViewModel: ObservableObject {
                     // yine yazılır (WS onları taşımaz).
                     self.dayChange = ticker.priceChange24h ?? 0
                     self.dayChangePct = ticker.priceChangePercentage24h ?? 0
-                    self.dayChangeBilinen = ticker.priceChangePercentage24h != nil
+                    self.tickerYuzdeGeldi = ticker.priceChangePercentage24h != nil   // X346: `dayChangeBilinen`ı `degisimiCanliyaBagla` yazar
                     self.gun24Binance = ticker.binanceAcilis != nil
                     self.gun24Referans = ticker.gun24Referans
                     self.degisimiCanliyaBagla()

@@ -61,6 +61,7 @@ struct ProView: View {
                         symbol: selectedSymbol,
                         price: marketVM.lastPrice,
                         dayChangePct: marketVM.dayChangePct,
+                        degisimBilinen: marketVM.dayChangeBilinen,   // X346: varsayılan `true` bilinmeyeni 0 basardı
                         action: {
                             hapticFeedback()
                             showCoinSelectSheet = true

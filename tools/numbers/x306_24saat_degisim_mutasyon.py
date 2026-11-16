@@ -60,7 +60,7 @@ MUTANTLAR = [
      "pct: next[sym]?.changePercent", "L"),
     ("M27 Pro referansı kaymaz", MVM, "                    self.gun24Referans = acilis\n", "", "L"),
     ("M28 Pro coin listesi CoinGecko", SATIR, "if depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent { return p }\n", "", "L"),
-    ("M29 CoinDetail kartı CoinGecko", DETAY, "change24h: marketVM.gun24Binance ? marketVM.dayChangePct : statsVM.change24h", "change24h: statsVM.change24h", "L"),
+    ("M29 CoinDetail kartı CoinGecko", DETAY, "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h", "change24h: statsVM.change24h", "L"),
     ("M10 ticker gelince bağlanmaz", MVM, "                    self.degisimiCanliyaBagla()\n                    self.day24High", "                    self.day24High", "R"),
     ("M11 sembol değişince referans kalır", MVM, "self.dayChangeBilinen = false; self.gun24Referans = nil; self.gun24Binance", "self.dayChangeBilinen = false; self.gun24Binance", "R"),
     ("M12 bağlayıcı ticker fiyatını kullanır", MVM, "canli: lastPrice, gelenDegisim", "canli: day24High, gelenDegisim", "R"),

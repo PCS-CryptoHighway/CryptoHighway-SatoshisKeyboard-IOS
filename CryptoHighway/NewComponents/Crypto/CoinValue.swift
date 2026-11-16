@@ -32,6 +32,9 @@ struct CoinValue: View {
     private var aralik24: SK24SaatAraligi.Goruntu { SK24SaatAraligi.goster(dusuk: low24, yuksek: high24, canli: price) }
     private var isPositive: Bool { change >= 0 }
     private var changeColor: Color { isPositive ? Color.rdlKazancCH : Color.rdlZararCH }
+    /// X346: «—» (sıfır = bilinmiyor; sembol değişince ve ticker gelene dek `MarketViewModel` 0 tutar) yön rengi almaz.
+    private var tutarRengi: Color { change == 0 ? Color.rdlSoluk : changeColor }
+    private var yuzdeRengi: Color { changePct == 0 ? Color.rdlSoluk : changeColor }
 
     // Live Pulse — her fiyat tick'inde yön rengiyle atan canlı nabız (yeşil↑ /
     // kırmızı↓). Piyasa "nefes alır"; canlı market verisi göstergesi (SIMULATED
@@ -115,19 +118,19 @@ struct CoinValue: View {
                     // işareti basan '$-' bitti).
                     Text(change == 0 ? "—" : (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .regular))
-                        .foregroundStyle(changeColor)
+                        .foregroundStyle(tutarRengi)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
 
                     Text(changePct == 0 ? "—%" : SKSayi.yuzde(changePct, dil: AppLocale.paraDili))
                         .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(changeColor)
+                        .foregroundStyle(yuzdeRengi)
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(4))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(changeColor.opacity(0.1))
+                                .foregroundStyle(yuzdeRengi.opacity(0.1))
                         )
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: changePct)

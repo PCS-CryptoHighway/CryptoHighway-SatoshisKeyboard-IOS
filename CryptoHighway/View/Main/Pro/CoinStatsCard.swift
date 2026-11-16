@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct CoinStatsCard: View {
-    let change5m: Double
-    let change1h: Double
-    let change6h: Double
-    let change24h: Double
+    /// X346: yüzdeler `Double?` — `nil` = bilinmiyor (sunucu vermedi / istek düştü) → «—» soluk; 0 diye yeşil basılmaz.
+    let change5m: Double?
+    let change1h: Double?
+    let change6h: Double?
+    let change24h: Double?
     let vol5m: Double
     let netVol: Double
     let buyRatio: Double   // 0.0 – 1.0
@@ -92,14 +93,14 @@ struct CoinStatsCard: View {
     // MARK: - Helpers
 
     @ViewBuilder
-    private func changeItem(label: String, value: Double) -> some View {
-        let color: Color = value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH
+    private func changeItem(label: String, value: Double?) -> some View {
+        let color: Color = value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(Color.rdlSolukIkincil)
             // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz.
-            Text(SKSayi.yuzde(value, dil: AppLocale.paraDili))
+            Text(value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—")
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(color)
         }

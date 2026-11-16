@@ -235,7 +235,7 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
         yasa["L"].append("loadTickerStats `gun24Binance` kaynağını yazmıyor")
     if satir and "depo.gun24Acilis[ticker.symbol] != nil, let p = depo.tickers[ticker.symbol]?.changePercent" not in satir:
         yasa["L"].append("CryptoTickerRow açılış varken depodaki (canlıdan türeyen) yüzdeyi basmıyor")
-    if detay and "change24h: marketVM.gun24Binance ? marketVM.dayChangePct : statsVM.change24h" not in detay:
+    if detay and "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h" not in detay:
         yasa["L"].append("CoinDetail istatistik kartı açılış varken başlıkla aynı 24 sa'yi basmıyor")
 
 
@@ -271,8 +271,15 @@ def rol(yasa: dict[str, list[str]], mvm: str) -> None:
     b = govde(mvm, "private func degisimiCanliyaBagla()")
     if "SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, gelenDegisim: dayChange, gelenYuzde: dayChangePct)" not in b:
         yasa["R"].append("degisimiCanliyaBagla `SK24SaatDegisim.goster(referans: gun24Referans, canli: lastPrice, …)` kullanmıyor")
+    # X346: sembol değişince sıfırlama (bilinmiyor = 0 + «—»; eski coin'in sayısı yeni coin'in altında kalmaz) YALNIZ
+    # `if self.symbol != cleanSymbol {` satırında izinli; satırdan çıkarılıp öteki yazarlar sayılır.
+    sifirla = "; self.dayChange = 0; self.dayChangePct = 0 }"
+    m_sat = re.search(r"if self\.symbol != cleanSymbol \{[^\n]*", st)
+    if not m_sat or sifirla not in m_sat.group(0):
+        yasa["R"].append("start(): sembol değişince `dayChange = 0; dayChangePct = 0` yok (eski coinin 24 sa'si yeni coinde)")
+    mvm_y = mvm.replace(m_sat.group(0), m_sat.group(0).replace(sifirla, " }")) if m_sat else mvm
     for alan in ("dayChange", "dayChangePct"):
-        yazarlar = re.findall(rf"(?:self\.)?\b{alan}\s*=(?!=)\s*([^\n}}]+)", mvm)
+        yazarlar = re.findall(rf"(?:self\.)?\b{alan}\s*=(?!=)\s*([^\n}}]+)", mvm_y)
         izinli = {"dayChange": {"ticker.priceChange24h??0", "g.degisim"}, "dayChangePct": {"ticker.priceChangePercentage24h??0", "g.yuzde"}}[alan]
         gercek = {re.sub(r"\s+", "", y) for y in yazarlar if not y.strip().startswith("Double")}
         if gercek != izinli:

@@ -56,6 +56,13 @@ enum SK24SaatDegisim {
         goster(referans: referans, canli: canli, gelenDegisim: 0, gelenYuzde: gelenYuzde).yuzde
     }
 
+    /// X346 (KARAR 163 c+d): gösterilen yüzde GERÇEK mi — referans + canlı fiyattan türüyorsa (`goster`ın türetme kapısı)
+    /// ya da sunucu yüzdeyi verdiyse evet; ikisi de yoksa ekrandaki `0` «bilinmiyor»dur → başlık «—», renksiz.
+    static func bilinen(referans: Double?, canli: Double, gelenYuzdeVar: Bool) -> Bool {
+        if let referans, referans.isFinite, referans > 0, canli.isFinite, canli > 0 { return true }
+        return gelenYuzdeVar
+    }
+
     /// Gösterilen değişim: referans + canlı fiyat varsa canlıdan türetilir, yoksa gelen sayılar aynen.
     static func goster(referans: Double?, canli: Double, gelenDegisim: Double, gelenYuzde: Double) -> Goruntu {
         guard let referans, referans.isFinite, referans > 0, canli.isFinite, canli > 0 else {

@@ -14,7 +14,8 @@ struct ProCoinCard: View {
     let price: Double
     let dayChangePct: Double
     /// Yüzde sunucudan geldi mi; gelmediyse `—` (uydurma `0.00%` yok).
-    var degisimBilinen: Bool = true
+    /// X346: varsayılan YOK — her çağıran kapıyı açıkça verir (varsayılan `true` ProView'da bilinmeyeni 0 basıyordu).
+    let degisimBilinen: Bool
     var action: () -> Void = {}
 
     private var changeColor: Color {

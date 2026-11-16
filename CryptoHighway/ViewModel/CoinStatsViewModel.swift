@@ -10,10 +10,11 @@ import Combine
 
 @MainActor
 final class CoinStatsViewModel: ObservableObject {
-    @Published var change5m: Double = 0
-    @Published var change1h: Double = 0
-    @Published var change6h: Double = 0
-    @Published var change24h: Double = 0
+    /// X346: `nil` = bilinmiyor (sunucu vermedi / istek düştü / 5m · 6h kaynağı yok) — kart «—» basar, 0 değil.
+    @Published var change5m: Double?
+    @Published var change1h: Double?
+    @Published var change6h: Double?
+    @Published var change24h: Double?
     @Published var vol5m: Double = 0
     @Published var netVol: Double = 0
     @Published var buyRatio: Double = 0.5
@@ -41,13 +42,13 @@ final class CoinStatsViewModel: ObservableObject {
             } receiveValue: { [weak self] response in
                 guard let self else { return }
                 if let ticker = response.data.first(where: { $0.symbol == cleanSymbol }) {
-                    self.change1h = ticker.priceChangePercentage1h ?? 0
-                    self.change24h = ticker.priceChangePercentage24h ?? 0
+                    self.change1h = ticker.priceChangePercentage1h
+                    self.change24h = ticker.priceChangePercentage24h
                     // Hüküm süpürmesi (ZeroLaw): 6h/5m sunucudan GELMİYOR —
                     // 24h/4 ve 1h/12 türetimi uydurma sayıydı. Kaynağı olmayan
-                    // sayı basılmaz; kart sıfırda "—" gösterir.
-                    self.change6h = 0
-                    self.change5m = 0
+                    // sayı basılmaz; kart «—» gösterir (X346: önceden 0 yazılıyor, kart yeşil «0.00%» basıyordu).
+                    self.change6h = nil
+                    self.change5m = nil
                     self.vol5m = 0
                 }
             }
