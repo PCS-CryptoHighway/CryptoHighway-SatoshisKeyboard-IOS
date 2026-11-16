@@ -1276,15 +1276,11 @@ struct LFAOmegatsuResultHost: View {
         return Double(cleaned)
     }
 
-    /// SCORE format — thousand separator, no decimals. Locale fixed to
-    /// en_US_POSIX so the comma separator is consistent regardless of
-    /// device locale (rest of the modal copy is English).
+    /// SCORE format — thousand separator, no decimals, in the app language
+    /// (EN «12,345» · TR «12.345»). X340: the modal copy is localized now; the
+    /// fixed en_US_POSIX formatter printed a comma on the TR screen.
     private func formatScoreNumber(_ v: Double) -> String {
-        let n = Int(v.rounded())
-        let nf = NumberFormatter()
-        nf.numberStyle = .decimal
-        nf.locale = Locale(identifier: "en_US_POSIX")
-        return nf.string(from: NSNumber(value: n)) ?? "\(n)"
+        formattedQuantity(Int(v.rounded()), dil: AppLocale.paraDili)
     }
 
     /// PEAK APS format — plain integer. Backend sends small values (single

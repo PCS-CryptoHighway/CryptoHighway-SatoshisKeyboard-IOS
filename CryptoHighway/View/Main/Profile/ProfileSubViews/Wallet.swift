@@ -159,20 +159,12 @@ struct Wallet: View {
         return nf.string(from: NSNumber(value: Double(value) / 100.0)) ?? SKSayi.bps(Double(value) * 100, dil: AppLocale.paraDili, hane: 0...0)
     }
 
-    // Görsel tur 2026-08 — item sayısı ekrandaki diğer bakiyelerle AYNI
-    // gruplamayı kullanır (formattedPrice = en_US virgül gruplaması),
-    // ondalıksız. "1596732" ham basımı tek ayraçsız sayıydı.
-    private static let countFormatter: NumberFormatter = {
-        let nf = NumberFormatter()
-        nf.locale = Locale(identifier: "en_US")
-        nf.numberStyle = .decimal
-        nf.usesGroupingSeparator = true
-        nf.maximumFractionDigits = 0
-        return nf
-    }()
-
+    // Görsel tur 2026-08 — "1596732" ham basımı tek ayraçsız sayıydı.
+    // X340 (TF 2017 söz doğrulaması, kare `soz/tr/s25-cuzdan-kutular`): sabit
+    // en_US biçimleyici TR'de «43,222 Eşya» basıyordu (Envanter «43.222», aynı
+    // sayfada para «$97,94»). Adet tek rolden: `formattedQuantity(_, dil:)`.
     private var itemCountLabel: String {
-        let n = Self.countFormatter.string(from: NSNumber(value: totalItemCount)) ?? "\(totalItemCount)"
+        let n = formattedQuantity(totalItemCount, dil: AppLocale.paraDili)
         // "Items" Localizable'da mevcut ("Eşyalar") — interpolasyon localization'ı
         // atlıyordu, TR ekranda EN kelime sızdırıyordu.
         return AppLocale.plural("wallet.itemCount", n, totalItemCount)

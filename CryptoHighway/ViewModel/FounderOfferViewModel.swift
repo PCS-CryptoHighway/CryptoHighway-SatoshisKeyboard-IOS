@@ -124,9 +124,8 @@ final class FounderOfferViewModel: ObservableObject {
     static func contentsLine(_ pack: FounderPackDTO) -> String {
         var parts: [String] = []
         if pack.gold > 0 {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            let goldText = formatter.string(from: NSNumber(value: pack.gold)) ?? "\(pack.gold)"
+            // X340: ayraç uygulama dilinden; yerelsiz biçimleyici cihaz yerelini izliyordu.
+            let goldText = formattedQuantity(pack.gold, dil: AppLocale.paraDili)
             parts.append("\(goldText) Gold")
         }
         for item in pack.items {

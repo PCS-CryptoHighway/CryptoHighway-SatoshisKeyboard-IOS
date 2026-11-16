@@ -2760,10 +2760,10 @@ private struct PacksContent: View {
         }
     }
 
+    /// X340: ayraç uygulama dilinden (`formattedQuantity`); yerelsiz biçimleyici
+    /// cihaz yerelini izliyordu (TR süreçte en_US cihazda «5,000»).
     private func formattedFounderGold(_ gold: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        return formatter.string(from: NSNumber(value: gold)) ?? "\(gold)"
+        formattedQuantity(gold, dil: AppLocale.paraDili)
     }
 
     // KARAR 105 (Blok 296): `prettyFounderItemName` (kod → `split("_")

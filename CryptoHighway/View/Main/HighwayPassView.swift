@@ -974,12 +974,10 @@ struct HighwayPassView: View {
         return t.isEmpty ? raw : t
     }
 
-    /// HXP sayacı EN-kanonik gruplama ("1,000") — yüzeyin tüm copy'si EN.
+    /// HXP sayacı gruplu: EN «1,000» · TR «1.000». X340: yüzey artık iki dilli
+    /// (`pass.*` anahtarları); sabit en_US biçimleyici TR'de virgül basıyordu.
     private func hxpNumber(_ n: Int) -> String {
-        let nf = NumberFormatter()
-        nf.locale = Locale(identifier: "en_US")
-        nf.numberStyle = .decimal
-        return nf.string(from: NSNumber(value: n)) ?? "\(n)"
+        formattedQuantity(n, dil: AppLocale.paraDili)
     }
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)

@@ -265,12 +265,10 @@ struct FullPathCostView: View {
     // MARK: - Formatlayıcılar
 
     /// GOLD — tam sayı, binlik ayraçlı (kanıt niteliği: yuvarlama yok).
-    /// Locale en_US_POSIX — modal dili İngilizce, ayraç cihazdan bağımsız.
+    /// X340: modal artık iki dilli; ayraç uygulama dilinden (EN «1,000» · TR «1.000»),
+    /// sabit en_US_POSIX TR'de virgül basıyordu.
     private func exactNumber(_ v: Int) -> String {
-        let nf = NumberFormatter()
-        nf.numberStyle = .decimal
-        nf.locale = Locale(identifier: "en_US_POSIX")
-        return nf.string(from: NSNumber(value: v)) ?? "\(v)"
+        formattedQuantity(v, dil: AppLocale.paraDili)
     }
 
     // dalga-8: yerel `compactNumber` (yarım-YUKARI `%.1f`, P1X) kalktı → P1X

@@ -697,8 +697,8 @@ private struct CaravanLedgerLine: View {
     }
 
     private var recognition: some View {
-        let peakStr = NumberFormatter.localizedString(
-            from: NSNumber(value: peakCombo), number: .decimal)
+        // X340: ayraç uygulama dilinden; `localizedString` cihaz yerelini izliyordu.
+        let peakStr = formattedQuantity(peakCombo, dil: AppLocale.paraDili)
         return VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             // Birincil tanıma — unvan + gerçek zirve (+ varsa gün sayısı).
             (
@@ -720,8 +720,7 @@ private struct CaravanLedgerLine: View {
 
             // BİRİKİM payoff — yalnız geçen ziyaretten bu yana zirve arttıysa.
             if climb > 0 {
-                let climbStr = NumberFormatter.localizedString(
-                    from: NSNumber(value: climb), number: .decimal)
+                let climbStr = formattedQuantity(climb, dil: AppLocale.paraDili)
                 (
                     Text(AppLocale.t("caravan.ledger.notes.prefix"))
                         .foregroundColor(Color.rdlSolukIkincil)

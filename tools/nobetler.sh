@@ -718,7 +718,9 @@ fi
 # 2026-11-16 · orkestra c0875356 birleştirme: 639 + X337 x337_cuzdan_cent_guard = 640.
 # 2026-11-16 · iOS sk-x337-gozlemler (ikinci denetim A-4 · Ajan G): x337_cuzdan_cent_guard genişledi, sayı değişmez — C6 yedek emir tavanı (sunucu `marketAvailableP1x` yollamadığında `marketAvailableBalance` ⌊bakiye × %10⌋ tam P1X, pay hesabının tek yeri `tamP1xPayi`; eski `× 0.1` 9.795 P1X'te çipte $9,80, Cüzdan şeridinde $9,79 basıyordu; sunucu alanı önce, Barbell kapalıyken bakiye) + D2 dedektörü; swiftc 160 senaryo; mutasyon 14/14) = 634.
 # 2026-11-16 · orkestra c0875356 birleştirme: 640 (X337 çip eki; yeni nöbet yok).
-NOBET_TABANI=640
+# 2026-11-16 · iOS sk-x340-sayi-sayac (TF 2017 söz doğrulaması Y2 · Ajan B, X340): 633 + x340_sayi_ayrac_guard (oyuncunun gördüğü gruplu adet ayracı uygulama dilinden — Cüzdan «43,222 Eşya» TR'de sabit en_US biçimleyiciydi; aynı kalıp 7 dosya 8 yer: sabit en_US/en_US_POSIX · yerelsiz .decimal · NumberFormatter.localizedString → `formattedQuantity(_, dil: AppLocale.paraDili)`; izin LFAPlayView ×3 (sk-x333 iniyor); mutasyon 8/8) = 634.
+# 2026-11-16 · orkestra c0875356 birleştirme: 640 + X340 x340_sayi_ayrac_guard + X341 x341_sayac_kadans_guard + onay290_soz_guard = 643.
+NOBET_TABANI=643
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
