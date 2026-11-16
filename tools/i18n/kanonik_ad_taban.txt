@@ -1,4 +1,4 @@
-6
+5
 # F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
 #
 # 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
@@ -30,3 +30,5 @@
 #   karar103_guard K2). Sayı değişmez: 6 = Orders ×5 · Store (7 «İşlem» satırı ihlal değil).
 # 2026-10-16 · MANDAL 6 kalır (iOS Blok 345). KARAR 103 a/b: 'Trade' kanonik listeden çıktı
 #   (TR'de «İşlem»); `page.trade` «İşlem» ihlal sayılmaz. Kalan 6 = Orders ×5 · Store.
+# 2026-11-16 · MANDAL 6 → 5 (iOS Onay 287 G13 · NOT-9): 'Store' kanonik ad değil rol sözü (KARAR 132 a · X260B hükmü 2 ·
+#   mühürlü ⓘ «mağaza paketleri»); listeden çıktı, `page.store` «Mağaza» ihlal değil. Kalan 5 = Orders ×5.

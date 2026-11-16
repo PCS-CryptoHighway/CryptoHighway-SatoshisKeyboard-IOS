@@ -70,7 +70,7 @@ MUTASYONLAR = [
     ("M3 KEYBOARDS", TR, '"sk.ors.secici.klavyeler" = "KLAVYELER";', '"sk.ors.secici.klavyeler" = "KEYBOARDS";'),
     ("M5 TR anahtar silindi", TR, '"sk.ors.secici.trial" = "Deneme · reforge edilemez";\n', ''),
     # iOS Blok 345: KARAR 103 a/b ile 'Trade' listeden çıktı → çapa yeni ilk satır (17 ad; budanınca 12 < 15).
-    ("M8 kanonik liste budandı", KANON, "KANONIK = [\n    'Streak', 'Core', 'Store', 'Quantum', 'LFA',\n",
+    ("M8 kanonik liste budandı", KANON, "KANONIK = [\n    'Streak', 'Core', 'Quantum', 'LFA',\n",
      "KANONIK = [\n"),
     ("M9 karar satırı susturuldu", NOBET, "            if t is None or t != e:\n", "            if t is None:\n"),
     ("M11 tutmayan ayna istisnası bayat", NOBET, "AYNA_ISTISNASI: dict = {}",

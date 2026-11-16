@@ -26,6 +26,7 @@ KOPYALANAN = [
     "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift",
     "CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift",
     "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift",
+    "tools/i18n/kanonik_ad_guard.py",
 ]
 EQ = "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift"
 CEV = "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift"
@@ -49,6 +50,9 @@ MUTANTLAR = [
     ("M12 TR yuva «Slot»", TRL, '"equip.slot.label" = "Yuva %lld";', '"equip.slot.label" = "Slot %lld";', "B"),
     ("M13 başlık LFA OYNA (yazanın RET baytı)", "CryptoHighway/Localization/tr.lproj/Loadout.strings",
      '"loadout.title" = "OYNA NE YÜKLÜYOR";', '"loadout.title" = "LFA OYNA NE YÜKLÜYOR";', "B"),
+    ("M14 page.store EN kopyası", TRL, '"page.store" = "Mağaza";', '"page.store" = "Store";', "B"),
+    ("M15 Store kanonik listeye döner", "tools/i18n/kanonik_ad_guard.py", "    'Streak', 'Core', 'Quantum', 'LFA',\n",
+     "    'Streak', 'Core', 'Store', 'Quantum', 'LFA',\n", "K"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

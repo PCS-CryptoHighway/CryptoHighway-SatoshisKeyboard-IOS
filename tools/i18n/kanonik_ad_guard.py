@@ -79,7 +79,7 @@ EK_TABLOLAR = [
 # (KARAR 103 e). 'Trade' bu listeden çıktı — `page.trade` «İşlem» artık ihlal değil KURAL
 # (59 n · 57 d emsali); tersini `rol_sozu_319_guard` (çapa) denetler.
 KANONIK = [
-    'Streak', 'Core', 'Store', 'Quantum', 'LFA',
+    'Streak', 'Core', 'Quantum', 'LFA',
     'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
     'Forge', 'CODEX',
     # Doktrin karakterleri — karar [66], 2026-08-23

@@ -36,6 +36,7 @@ BAYTLAR = [
     ("X298 3f", "Localizable", "Rank", "Rank", "Sıralama", "544ecff7c397"),
     ("G11 6a", "Localizable", "equip.slot.label", "Slot %lld", "Yuva %lld", "6664779a4487"),
     ("G11 6b", "Loadout", "loadout.title", "WHAT PLAY LOADS", "OYNA NE YÜKLÜYOR", "3faa6e86501f"),
+    ("G13 7b", "Localizable", "page.store", "Store", "Mağaza", "df1dd45cbb81"),
 ]
 
 SIG = UYG / "Components" / "Signal"
@@ -109,6 +110,18 @@ def main() -> int:
             yasa["K"].append(f"{kalem} {p.name}: `{var}` yok")
         if yok and yok in t:
             yasa["K"].append(f"{kalem} {p.name}: eski yol `{yok}` duruyor")
+
+    # G13 şartı (NOT-9): «Store» rol sözü — kanonik ad listesinde kalırsa «Mağaza» ihlal sayılır
+    import re
+    try:
+        kanon = (KOK / "tools" / "i18n" / "kanonik_ad_guard.py").read_text(encoding="utf-8")
+        m = re.search(r"^KANONIK = \[(.*?)^\]", kanon, flags=re.S | re.M)
+        if not m:
+            yasa["V1"].append("kanonik_ad_guard: `KANONIK = [` listesi bulunamadı")
+        elif re.search(r"'Store'", m.group(1)):
+            yasa["K"].append("G13 kanonik_ad_guard KANONIK hâlâ 'Store' taşıyor (Onay 287 NOT-9: rol sözü)")
+    except OSError as e:
+        yasa["V1"].append(f"okunamadı: kanonik_ad_guard.py ({e})")
 
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
