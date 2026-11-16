@@ -372,9 +372,11 @@ def main() -> int:
     if not re.search(r'if marketFiyatBekleniyor \{\s*SKYuzeyDurumu\(metin: AppLocale\.t\("sk\.m3\.durum\.soruluyor"', E_):
         yasa["F"].append("LongShortSheet kapalı tuş nedenini söylemiyor (T16)")
     Cb = t["kontrol"]
+    AB_ = next((s for r, s in dosyalar if r == "Components/CryptoMarket/ActionButton.swift"), "")
     if "private var fiyatBekleniyor: Bool { selection != 0 && !fiyatBilinen }" not in Cb \
-            or ".disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)" not in Cb \
-            or not re.search(r'if fiyatBekleniyor \{\s*SKYuzeyDurumu\(metin: AppLocale\.t\("sk\.m3\.durum\.soruluyor"', Cb) \
+            or "yonKapali: fiyatBekleniyor" not in Cb or "fiyatBekleniyor)" in Cb.split("yonKapali: fiyatBekleniyor")[1] \
+            or not re.search(r'if yonKapali \{\s*SKYuzeyDurumu\(metin: AppLocale\.t\("sk\.m3\.durum\.soruluyor"', AB_) \
+            or AB_.count(".disabled(yonKapali)") != 2 or len(re.findall(r"action\(\)\s*\} label: \{\s*Text\(\"Action\"\)[^}]*\}\s*\.disabled", AB_)) \
             or "fiyatBilinen: marketVM.lastPrice > 0," not in t["market"]:
         yasa["F"].append("Piyasa Short / Long MARKET emrini fiyat bilinmezken doğrudan yolluyor ya da nedenini söylemiyor (tur 13 § 4)")
     i, j = E_.find("CustomButton(\n                title: orderVM.isLoadingCreate"), E_.find("// MARK: Numpad") if "// MARK: Numpad" in E_ else E_.find("TerminalNumpad(")

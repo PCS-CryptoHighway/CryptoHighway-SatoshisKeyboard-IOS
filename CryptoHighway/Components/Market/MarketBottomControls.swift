@@ -55,20 +55,15 @@ struct MarketBottomControls: View {
             ActionButton(
                 shortAction: onCreateShort,
                 action: onHarvestAction,
-                longAction: onCreateLong
+                longAction: onCreateLong,
+                yonKapali: fiyatBekleniyor   // X358 tur 13 delta: fiyat kapısı yalnız Short / Long; Harvest fiyat istemez
             )
             // X358 (denetim tur 11 § 4): yuva hâli bilinmezken (önbellek boş: istek uçuyor ya da düştü) tuşlar emir
             // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);
             // nedeni üstteki klavye satırı söyler. «Soluk + KLAVYEYİ KUŞAN» yalnız klavyenin GERÇEKTEN olmadığı hâlde.
-            .disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)
+            .disabled(isLoading || klavyeYok || klavyeBilinmiyor)
             .opacity(klavyeYok || klavyeHatali ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
-
-            // X358 tur 13 § 4 — fiyat beklenirken kapalı tuş nedenini söyler (var olan «istek yolda» sözü, yeni söz yok).
-            if fiyatBekleniyor {
-                SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…"))
-                    .padding(.top, normalizeHeight(8))
-            }
 
             // Z-05 — sessiz `disabled + opacity 0.4` çıkmazdı: oyuncu NEDEN
             // basamadığını ve NEREDE düzelteceğini görmüyordu. Sebep + rota

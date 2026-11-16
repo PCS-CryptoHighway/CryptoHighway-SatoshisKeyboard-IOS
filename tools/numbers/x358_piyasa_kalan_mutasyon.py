@@ -81,8 +81,11 @@ MUTANTLAR = [
     ("M18 fiyat «—» iken gönderilir (tur 10 delta 4)", EMIR, "            .disabled(marketFiyatBekleniyor)\n", "", "F"),
     ("M38 LIMIT de kapanır (tur 13 § 4)", EMIR, "selectedOrderType == .market && !fiyatBilinen", "!fiyatBilinen", "F"),
     ("M39 kapalı tuş konuşmaz", EMIR, "            if marketFiyatBekleniyor {\n", "            if false {\n", "F"),
-    ("M40 Piyasa Short / Long fiyatsız MARKET yollar", KONTROL, ".disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)",
-     ".disabled(isLoading || klavyeYok || klavyeBilinmiyor)", "F"),
+    ("M40 Piyasa Short / Long fiyatsız MARKET yollar", KONTROL, "yonKapali: fiyatBekleniyor", "yonKapali: false", "F"),
+    ("M56 fiyat kapısı Harvest'i de kapatır (tur 13 delta § 3)", KONTROL, ".disabled(isLoading || klavyeYok || klavyeBilinmiyor)",
+     ".disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)", "F"),
+    ("M57 Long kapısız", A + "Components/CryptoMarket/ActionButton.swift", "                        .frame(maxWidth: .infinity, alignment: .trailing)\n                }\n                .disabled(yonKapali)\n",
+     "                        .frame(maxWidth: .infinity, alignment: .trailing)\n                }\n", "F"),
     ("M41 Piyasa fiyat kapısı beslenmez", MARKET, "fiyatBilinen: marketVM.lastPrice > 0,", "fiyatBilinen: true,", "F"),
     ("M19 fiyat kapısı hep açık", EMIR, "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }", "private var fiyatBilinen: Bool { true }", "F"),
     # W — uPnL

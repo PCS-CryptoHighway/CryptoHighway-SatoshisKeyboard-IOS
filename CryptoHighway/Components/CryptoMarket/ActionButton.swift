@@ -4,8 +4,12 @@ struct ActionButton: View {
     var shortAction: () -> Void = {}
     var action: () -> Void = {}
     var longAction: () -> Void = {}
-    
+    /// X358 tur 13 delta § 3 — yalnız yön tuşlarının (Short · Long) kapısı: emir fiyatı bekleniyor. Ortadaki Aksiyon
+    /// (Harvest) fiyat istemez, açık kalır. Nedeni çağıranın satırında («BAĞLANIYOR…», `MarketBottomControls`).
+    var yonKapali: Bool = false
+
     var body: some View {
+        VStack(spacing: 0) {
         ZStack {
             HStack(spacing: 0) {
                 Color.rdlZararCH
@@ -33,6 +37,7 @@ struct ActionButton: View {
                     Text("Short")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .disabled(yonKapali)
                 
                 Button {
                     //Action Button
@@ -51,6 +56,7 @@ struct ActionButton: View {
                     Text("Long")
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
+                .disabled(yonKapali)
             }
             // Görsel basılma üçüne birden: `.buttonStyle` KAPSAYICIYA
             // uygulandığında SwiftUI environment üzerinden içerideki tüm
@@ -65,6 +71,13 @@ struct ActionButton: View {
         .frame(height: normalizeHeight(36))
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .padding(.horizontal, normalizeWidth(16))
+
+        // X358 tur 13 § 4 + delta — kapalı yön tuşları nedenini söyler (var olan «istek yolda» sözü, yeni söz yok).
+        if yonKapali {
+            SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…"))
+                .padding(.top, normalizeHeight(8))
+        }
+        }
     }
 }
 
