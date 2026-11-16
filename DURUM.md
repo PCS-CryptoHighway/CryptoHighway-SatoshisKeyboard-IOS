@@ -1,3 +1,21 @@
+## 2026-11-16 · iOS KARAR 162 — kapanış fiyatı her yüzeyde DOLUM (iOS kısmı) · dal `sk-k162-kapanis-dolum`, taban origin/sk **686d1c18** · worktree `IOS-x287` · orkestra 4fd91f86 (Ajan C) · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Commit | Kanıt |
+|---|---|---|---|
+| 1 · `Position.exitPrice` | YAPILDI | e91f5f5b | `var exitPrice: KapanisDolumu?` toleranslı (metin / sayı → metin; eksik / null / boş / bozuk / ≤ 0 / başka tür → nil, satır düşmez) + `kapanisFiyati` = dolum, yoksa `closePrice`. `k162_kapanis_dolum_guard` D: swiftc 12 alanlı / alansız JSON vakası |
+| 2 · kapanış rolü → dolum | YAPILDI | 65d7a259 | `TradesList` → `position.kapanisFiyati` (Classic «Entry / Close» + «Filled at» + ENGRAVE «KAPANIŞ»); `ProvingDususKopru` → `p.kapanisFiyati` (Proving «closed at» + Reckoning `ReckoningRow.closePrice` = gerçekleşen kapanış). K: kart + köprü çivisi, swiftc 5 köprü vakası, ROL HARİTASI (her `<alıcı>.closePrice` okuması sınıflı, yenisi 🔴) |
+| 3 · RecordHall tik | DEĞİŞMEDİ (çivilendi) | c868948e | R: `fiyat(p.closePrice)` → `dosya.closePrice`, RecordHall*'da `kapanisFiyati`/`exitPrice` yok, tek satır, söz EN «THE TICK THAT CLOSED IT» / TR «KAPATAN TICK» aynen |
+| 4 · `/active-intel` sözleşmesi | YAPILDI (iOS yanı) | d06ec403 | S: Server `INTERNAL_FIELDS` `closePrice` / `exitPrice` silmez; `result.exitPrice` yok → «BEKLİYOR» (yeşil; bugün Server-inis-tmp), varsa «BAĞLI». `ios_sozlesme_guard` opsiyonel alanı yargılamaz (değişiklik gerekmedi) |
+| kare | önceki hâlle aynı | b69d2cfb | XCUITest `K162Kare` (SK-x287 klonu, hesap kilidi altında): `TF-2017-kanit/k162-kare/sonra/xcui-{tr,en}-1-gecmis.png` — sunucu alanı taşımadığı için kart `closePrice` basar (TR «$65.195,34 / $65.176,01», EN «$65,195.34 / $65,176.01»); dolum farkı D/K testinde |
+
+- **closePrice sınıflandırması:** kapanış rolü → dolum: `TradesList:34`→kart (`TradesCard` 101 · 204-206 · 316), `ProvingDususKopru:46` (→ `ProvingLedgerView:341`, `ReckoningCore:160,174`). Tik → kalır: `RecordHallKaynak:91`, `RecordHallView:222`, `RecordHallReading`, Arcade tur kapanışı (`SKUyanisArcadeSahnesi:407`, `SKTurMasasi:272`, `SKArcadeSalonServisi:97,137`, `SKUyanisArcadeServisi:90`). Okuyan yok → kalır: `SKPiyasaServisi:314` (`SKManipPozisyonDTO`). Model: `Position.swift:37` (ham tik, değişmez).
+- **Nöbet:** yeni `k162_kapanis_dolum_guard` (+ `_mutasyon.py` 23/23, `_probe.swift`); NOBET_TABANI 620 → **621** (`nobetler.sh` satırı `# 2026-11-16 · iOS sk-k162-kapanis-dolum (orkestra 4fd91f86, KARAR 162 · Ajan C): 620 + k162_kapanis_dolum_guard … = 621.`).
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **621 nöbet, kırmızı 0** (b69d2cfb) · Debug `BUILD SUCCEEDED` + `TEST BUILD SUCCEEDED` · `Package.resolved` temiz.
+- **İniş sırası:** serbest. iOS önce → bugünkü sayı (`closePrice`); Server önce → eski iOS alanı yok sayar. Server dalı inince S «BAĞLI» basar; kare o zaman dolumu gösterir (gerçek bir SK_1 Classic kapanışında).
+- **Yan bulgu (kapsam dışı, dokunulmadı):** kapanmış 1x Long BTC kartında «Liq. Price $198,63 / $198,71» — iki koşuda farklı, 65 bin $'lık girişte anlamsız; likidasyon satırı kapanmış pozisyonda canlı bant hesabından geliyor olabilir (Server `sanitizeMission` → `computeTpSlBand`). Ölçülmedi.
+
+Sıradaki: orkestra inişi (Server `exitPrice` dalıyla aynı dalga); RN `TradeBody.tsx:98` parite kuyruğunda.
+
 ## 2026-11-16 · iOS X321 Ajan K — TF 2017 son doğrulama (Y4 · Y6 · G19 kalanı) · dal `sk-x321-kabuk`, taban origin/sk **686d1c18** · worktree `IOS-x289` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök | Kanıt |
