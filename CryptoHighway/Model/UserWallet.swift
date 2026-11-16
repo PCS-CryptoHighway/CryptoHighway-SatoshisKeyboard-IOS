@@ -223,7 +223,17 @@ struct UserWallet: Decodable, Identifiable {
     /// çip) 1 cent fazla. Nöbet: `tools/numbers/x337_cuzdan_cent_guard.py`.
     var marketPoolAllocationDecimal: Decimal {
         guard isBarbellActive else { return 0 }
-        let yuzde = min(max(dagitimYuzdesi("MARKET") ?? 10, 0), 100)
+        let yuzde = min(max(dagitimYuzdesi("MARKET") ?? Self.sunucuPazarYuzdesi, 0), 100)
+        return tamP1xPayi(yuzde: yuzde)
+    }
+
+    /// Sunucunun Barbell payı: `memoryCore.strategy.ts` `BARBELL_RISK_PERCENT = 0.10` (tabloya bakmaz).
+    private static let sunucuPazarYuzdesi = 10
+
+    /// Bakiyenin yüzde payı, TAM P1X'e AŞAĞI — pay hesabının ve yuvarlamasının TEK yeri (X337).
+    /// Şerit (`marketPoolAllocationDecimal`) ve sunucu alanı yokken emir tavanı
+    /// (`marketAvailableBalance`) aynı sayıyı buradan alır; sunucunun `getMaxMarketRisk`i de `.floor()`.
+    private func tamP1xPayi(yuzde: Int) -> Decimal {
         var ham = totalBalanceDecimal * Decimal(yuzde) / 100
         var sonuc = Decimal()
         NSDecimalRound(&sonuc, &ham, 0, .down)
@@ -260,7 +270,10 @@ struct UserWallet: Decodable, Identifiable {
                 let available = max(balance - reserved, 0)
                 if available > 0 { return available }
             }
-            return totalBalanceDouble * 0.1
+            // X337 (ikinci denetim A-4): sunucu alanı yokken tavan sunucunun kuralıyla AYNI sayı — bakiyenin
+            // %10'u, tam P1X'e aşağı. `× 0.1` yarım centi taşıyordu: 9.795 P1X'te emir çipi $9,80, Cüzdan
+            // şeridi $9,79 (aynı rol, iki sayı). Pay sunucunun sabiti; tabloyu şerit okur (birleştirilmez).
+            return NSDecimalNumber(decimal: tamP1xPayi(yuzde: Self.sunucuPazarYuzdesi)).doubleValue
         }
         return totalBalanceDouble
     }

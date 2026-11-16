@@ -716,6 +716,8 @@ fi
 # 2026-11-16 · orkestra c0875356 birleştirme: 638 + X336 x336_kapsul_hucre_guard = 639.
 # 2026-11-16 · iOS sk-x337-gozlemler (orkestra c0875356, X337 · TF 2017 akış doğrulaması · Ajan G): 633 + x337_cuzdan_cent_guard (Cüzdan şeritleri tam cent — bakiye $97,95 iken ReaderSignals $88,16 + CryptoMarket $9,80 = $97,96 ve CryptoMarket emir sayfasındaki tavandan 1 cent fazlaydı; `marketPoolAllocationDecimal` payı tam P1X'e aşağı yuvarlar (sunucunun `getMaxMarketRisk` `.floor()`ı), ReaderSignals tümleyen; kapanış sayfasının «CryptoMarket Bakiyesi» satırı şeritle aynı kaynak `pazarGosterim`; swiftc 144 senaryo + eski gövde dedektörü; mutasyon 9/9) = 634.
 # 2026-11-16 · orkestra c0875356 birleştirme: 639 + X337 x337_cuzdan_cent_guard = 640.
+# 2026-11-16 · iOS sk-x337-gozlemler (ikinci denetim A-4 · Ajan G): x337_cuzdan_cent_guard genişledi, sayı değişmez — C6 yedek emir tavanı (sunucu `marketAvailableP1x` yollamadığında `marketAvailableBalance` ⌊bakiye × %10⌋ tam P1X, pay hesabının tek yeri `tamP1xPayi`; eski `× 0.1` 9.795 P1X'te çipte $9,80, Cüzdan şeridinde $9,79 basıyordu; sunucu alanı önce, Barbell kapalıyken bakiye) + D2 dedektörü; swiftc 160 senaryo; mutasyon 14/14) = 634.
+# 2026-11-16 · orkestra c0875356 birleştirme: 640 (X337 çip eki; yeni nöbet yok).
 NOBET_TABANI=640
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

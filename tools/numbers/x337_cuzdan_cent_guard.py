@@ -14,9 +14,14 @@ basılıyordu. Kapanış sayfasının «CryptoMarket Bakiyesi» satırı aynı h
   C4 EKRAN      — cent'e basılan üç sayı toplanır: cent(sinyal) + cent(pazar) = cent(bakiye)
                   (`SKSanalDolar.mutlakSent`: yarım, sıfırdan uzağa).
   C5 KAPALI     — Barbell kapalıyken pazar 0, sinyal bakiyenin tamamı.
+  C6 YEDEK TAVAN — ikinci denetim A-4: sunucu `marketAvailableP1x` yollamadığında emir sayfasının çipi ve MAKS'ı
+                  (`marketAvailableBalance`) ⌊bakiye × %10⌋ tam P1X'tir (sunucunun sabit payı, tabloya bakmaz);
+                  tohum tabloda Cüzdan şeridiyle AYNI sayı (9.795 P1X: ikisi de 979; eski `× 0.1` çipte 979,5 →
+                  $9,80, şeritte $9,79). Sunucu alanı varsa o okunur; Barbell kapalıyken bakiyenin tamamı.
   G1 TEK KAYNAK — `Wallet.swift` havuz boyunu yalnız `pazarGosterim`den basar; görünümde Double
                   `marketPoolAllocation` okuması yok; kapanış sayfasının satırı `pazarGosterim`.
   D1 DEDEKTÖR   — eski gövde (iki ondalık) aynı sınavda C1 + C4'ü kırar; kırmazsa nöbet kördür.
+  D2 DEDEKTÖR   — eski yedek tavan (`totalBalanceDouble * 0.1`) aynı sınavda C6'yı (9795 P1X) kırar.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse ⚪ (çıkış 2).
 
 Kök: `SK_X337_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -43,11 +48,14 @@ BAKIYELER = ["0", "1", "5", "9", "10", "15", "999", "1000", "1005", "7805", "979
 # (ad, barbell, MARKET yüzdesi ya da None = sunucu tohumu → %10)
 TABLOLAR = [("tohum", True, None), ("m10", True, 10), ("m25", True, 25), ("m30", True, 30), ("m50", True, 50),
             ("m70", True, 70), ("m99", True, 99), ("kapali", False, 30), ("kapaliTohum", False, None)]
+# C6: sunucunun söylediği tavan (açık marj düşülmüş) birinci sırada kalır.
+SUNUCU_TAVANI = "60"
+SUNUCU_SENARYOSU = "sunucu"
 
 HARNESS = r"""
 import Foundation
 
-func kur(_ toplam: String, _ barbell: Bool, _ market: Int?) -> UserWallet {
+func kur(_ toplam: String, _ barbell: Bool, _ market: Int?, _ sunucu: String?) -> UserWallet {
     let satirlar: [(String, Int)] = market.map { [("MAIN", 100 - $0), ("ACTIVITY", 0), ("TERMINAL", 0), ("MARKET", $0)] }
         ?? [("MAIN", 100), ("ACTIVITY", 0), ("TERMINAL", 0), ("MARKET", 0)]
     let d = satirlar.enumerated().map { i, x in
@@ -57,7 +65,7 @@ func kur(_ toplam: String, _ barbell: Bool, _ market: Int?) -> UserWallet {
         id: "w", userId: "u", mode: "CROSS", distributionType: "MANUAL",
         strategyMode: barbell ? "BARBELL" : "MISSION_FOLLOW",
         createdAt: "", updatedAt: "", poolBalances: [], distributions: d,
-        p1xBalance: toplam, p1xReserved: "0", marketAvailableP1x: nil
+        p1xBalance: toplam, p1xReserved: "0", marketAvailableP1x: sunucu
     )
 }
 
@@ -66,27 +74,30 @@ func yaz(_ d: Decimal) -> String { NSDecimalNumber(decimal: d).stringValue }
 let girdi = CommandLine.arguments.dropFirst()
 for satir in girdi {
     let p = satir.split(separator: "|").map(String.init)
-    let w = kur(p[1], p[2] == "1", p[3] == "-" ? nil : Int(p[3]))
-    print("SENARYO|\(p[0])|\(p[1])|\(yaz(w.totalBalanceDecimal))|\(yaz(w.marketPoolAllocationDecimal))|\(yaz(w.signalPoolAllocationDecimal))")
+    let w = kur(p[1], p[2] == "1", p[3] == "-" ? nil : Int(p[3]), p[4] == "-" ? nil : p[4])
+    print("SENARYO|\(p[0])|\(p[1])|\(yaz(w.totalBalanceDecimal))|\(yaz(w.marketPoolAllocationDecimal))|\(yaz(w.signalPoolAllocationDecimal))|\(String(format: "%.4f", w.marketAvailableBalance))")
 }
 """
 
 ESKI_GOVDE = "NSDecimalRound(&sonuc, &ham, 2, .down)"
 YENI_GOVDE_RE = re.compile(r"NSDecimalRound\(&sonuc, &ham, \d+, \.\w+\)")
+ESKI_TAVAN = "return totalBalanceDouble * 0.1"
+YENI_TAVAN = "return NSDecimalNumber(decimal: tamP1xPayi(yuzde: Self.sunucuPazarYuzdesi)).doubleValue"
 
 
 class Olculemedi(Exception):
     pass
 
 
-def kos(model: str, etiket: str) -> list[tuple[str, str, bool, int | None, Decimal, Decimal, Decimal]]:
+def kos(model: str, etiket: str) -> list[tuple[str, str, bool, int | None, Decimal, Decimal, Decimal, Decimal]]:
     swiftc = shutil.which("swiftc")
     if not swiftc:
         raise Olculemedi("swiftc yok")
     girdiler = []
     for b in BAKIYELER:
         for ad, barbell, yuzde in TABLOLAR:
-            girdiler.append(f"{ad}|{b}|{'1' if barbell else '0'}|{'-' if yuzde is None else yuzde}")
+            girdiler.append(f"{ad}|{b}|{'1' if barbell else '0'}|{'-' if yuzde is None else yuzde}|-")
+        girdiler.append(f"{SUNUCU_SENARYOSU}|{b}|1|-|{SUNUCU_TAVANI}")
     with tempfile.TemporaryDirectory(prefix="sk-x337-") as tmp:
         yol = Path(tmp)
         (yol / "UserWallet.swift").write_text(model, encoding="utf-8")
@@ -101,12 +112,13 @@ def kos(model: str, etiket: str) -> list[tuple[str, str, bool, int | None, Decim
             raise Olculemedi(f"[{etiket}] koşum düştü:\n" + (k.stderr or "")[-2000:])
     sonuc = []
     tablo = {ad: (barbell, yuzde) for ad, barbell, yuzde in TABLOLAR}
+    tablo[SUNUCU_SENARYOSU] = (True, None)
     for s in k.stdout.splitlines():
         if not s.startswith("SENARYO|"):
             continue
-        _, ad, girdi, toplam, pazar, sinyal = s.split("|")
+        _, ad, girdi, toplam, pazar, sinyal, tavan = s.split("|")
         barbell, yuzde = tablo[ad]
-        sonuc.append((ad, girdi, barbell, yuzde, Decimal(toplam), Decimal(pazar), Decimal(sinyal)))
+        sonuc.append((ad, girdi, barbell, yuzde, Decimal(toplam), Decimal(pazar), Decimal(sinyal), Decimal(tavan)))
     if len(sonuc) != len(girdiler):
         raise Olculemedi(f"[{etiket}] {len(girdiler)} senaryo bekleniyordu, {len(sonuc)} okundu")
     return sonuc
@@ -119,11 +131,17 @@ def cent(p1x: Decimal) -> int:
 
 def yasalar(olcum) -> list[str]:
     ihlal: list[str] = []
-    for ad, girdi, barbell, yuzde, toplam, pazar, sinyal in olcum:
+    for ad, girdi, barbell, yuzde, toplam, pazar, sinyal, tavan in olcum:
         yer = f"[{ad} · {girdi} P1X]"
         if toplam != Decimal(girdi):
             ihlal.append(f"V1 {yer}: bakiye {toplam} okundu")
             continue
+        # C6: sunucu alanı → o; Barbell kapalı → bakiye; değilse sunucunun sabit %10'u, tam P1X'e aşağı.
+        sunucu_tavani = (toplam * 10 / 100).to_integral_value(rounding=ROUND_FLOOR)
+        beklenen_tavan = Decimal(SUNUCU_TAVANI) if ad == SUNUCU_SENARYOSU else (sunucu_tavani if barbell else toplam)
+        if tavan != beklenen_tavan:
+            ihlal.append(f"C6 {yer}: emir tavanı (`marketAvailableBalance`) {tavan}, beklenen {beklenen_tavan}"
+                         + (f" — Cüzdan şeridi {pazar}" if barbell and ad in ("tohum", "m10") else ""))
         if not barbell:
             if pazar != 0 or sinyal != toplam:
                 ihlal.append(f"C5 {yer}: Barbell kapalı, pazar {pazar} · sinyal {sinyal}")
@@ -182,6 +200,18 @@ def main() -> int:
         print("🔴 x337_cuzdan_cent: 1 ihlal")
         return 1
 
+    # D2: çapa varsa eski yedek tavanla sınav; çapa yoksa (gövde değişmiş) C6 gerçek kodda konuşur.
+    if YENI_TAVAN in model:
+        try:
+            eski_tavan = yasalar(kos(model.replace(YENI_TAVAN, ESKI_TAVAN, 1), "dedektör-tavan"))
+        except Olculemedi as e:
+            print(f"⚪ x337_cuzdan_cent: ÖLÇÜLEMEDİ — {e}")
+            return 2
+        if not any(i.startswith("C6 ") and "9795" in i for i in eski_tavan):
+            print("D2 DEDEKTÖR KÖR: eski yedek tavan (`× 0.1`) C6'yı (9795 P1X) kırmadı")
+            print("🔴 x337_cuzdan_cent: 1 ihlal")
+            return 1
+
     ihlal = yasalar(gercek) + gorunum_yasasi(gorunum)
     if ihlal:
         for i in ihlal[:40]:
@@ -190,7 +220,7 @@ def main() -> int:
         return 1
     ornek = next(o for o in gercek if o[0] == "tohum" and o[1] == "9795")
     print(f"✅ x337_cuzdan_cent: {len(gercek)} senaryo (swiftc) · 9795 P1X → CryptoMarket {ornek[5]} + ReaderSignals {ornek[6]} "
-          f"= {ornek[5] + ornek[6]} · dedektör eski gövdede {len(sinav)} ihlal · görünüm tek kaynak")
+          f"= {ornek[5] + ornek[6]} · yedek emir tavanı {ornek[7].normalize():f} · dedektör eski gövdede {len(sinav)} ihlal · görünüm tek kaynak")
     return 0
 
 
