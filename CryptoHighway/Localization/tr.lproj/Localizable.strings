@@ -1496,7 +1496,7 @@
 "orders.crest.empty" = "İlk armanı almak için bir Convergence kazan";
 "orders.youAreOneOf" = "SEN ŞUNLARDAN BİRİSİN";
 "orders.firstToStand" = "Nöbeti sen tutuyorsun — ilk ayakta duran";
-"orders.threeOrders" = "ÜÇ TARİKAT";
+"orders.threeOrders" = "ÜÇ ORDER";
 "orders.joinRequirement" = "Bir Order'a katılmak için doktrin kazan.";
 "orders.sealed.title" = "Mühürlü.";
 "orders.belong" = "Doktrinine ait ol. Birlikte yüksel.";

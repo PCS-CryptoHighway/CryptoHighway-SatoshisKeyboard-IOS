@@ -64,6 +64,8 @@ MUTANTLAR = [
      KMARK + "\n    private let coachHardPrompts", "K"),
     ("M20 Active havuzunun adı değişir (kör kapı)", LFA, "private let coachActivePrompts: [String] = [",
      "private let coachActivePromptsV2: [String] = [", "V1"),
+    ("M21 threeOrders eski «tarikat» baytı", TRL, '"orders.threeOrders" = "ÜÇ ORDER";', '"orders.threeOrders" = "ÜÇ TARİKAT";', "B"),
+    ("M22 threeOrders TR yereliyle büyütülmüş ad", TRL, '"orders.threeOrders" = "ÜÇ ORDER";', '"orders.threeOrders" = "ÜÇ ORDERİ";', "B"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 

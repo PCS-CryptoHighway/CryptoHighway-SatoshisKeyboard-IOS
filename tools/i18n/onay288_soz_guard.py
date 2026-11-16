@@ -32,6 +32,7 @@ BAYTLAR = [
     ("Localizable", "lfa.mantra.line1", "STOP COUNTING", "SAYMAYI BIRAK", "f6c52b4190df"),
     ("Localizable", "lfa.mantra.line2", "JUST ATTACK", "SADECE SALDIR", "491da1aea635"),
     ("Footing", "footing.mantra.wrote", "YOU WROTE THIS.", "BUNU SEN YAZDIN.", "cb9a5caec7cf"),
+    ("Localizable", "orders.threeOrders", "THE THREE ORDERS", "ÜÇ ORDER", "53d4543e771d"),
 ]
 # G10 F6 mühürler (bayt 0): satır başı `/* [K] */`, EN + TR tablo — KARAR 132 c, NOT-3
 MUHURLER = [
