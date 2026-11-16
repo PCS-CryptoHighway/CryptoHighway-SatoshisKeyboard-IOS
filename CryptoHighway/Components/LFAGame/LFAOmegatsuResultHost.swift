@@ -1280,7 +1280,8 @@ struct LFAOmegatsuResultHost: View {
     /// (EN «12,345» · TR «12.345»). X340: the modal copy is localized now; the
     /// fixed en_US_POSIX formatter printed a comma on the TR screen.
     private func formatScoreNumber(_ v: Double) -> String {
-        formattedQuantity(Int(v.rounded()), dil: AppLocale.paraDili)
+        let n = Int(v.rounded())
+        return formattedQuantity(n, dil: AppLocale.paraDili)
     }
 
     /// PEAK APS format — plain integer. Backend sends small values (single

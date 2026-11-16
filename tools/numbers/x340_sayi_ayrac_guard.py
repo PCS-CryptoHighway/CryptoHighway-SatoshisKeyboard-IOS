@@ -39,7 +39,7 @@ IZIN = {"View/Main/Game/LFAPlayView.swift": 3}   # A3 ×3 — sk-x333 iniyor; in
 CIVI = [
     ("View/Main/Profile/ProfileSubViews/Wallet.swift", "let n = formattedQuantity(totalItemCount, dil: AppLocale.paraDili)"),
     ("View/Main/HighwayPassView.swift", "formattedQuantity(n, dil: AppLocale.paraDili)"),
-    ("Components/LFAGame/LFAOmegatsuResultHost.swift", "formattedQuantity(Int(v.rounded()), dil: AppLocale.paraDili)"),
+    ("Components/LFAGame/LFAOmegatsuResultHost.swift", "        return formattedQuantity(n, dil: AppLocale.paraDili)\n    }\n\n    /// PEAK APS"),
     ("View/Main/Forge/FullPathCostView.swift", "formattedQuantity(v, dil: AppLocale.paraDili)"),
     ("View/Main/Purchase/PurchaseScreen.swift", "formattedQuantity(gold, dil: AppLocale.paraDili)"),
     ("ViewModel/FounderOfferViewModel.swift", "let goldText = formattedQuantity(pack.gold, dil: AppLocale.paraDili)"),
