@@ -130,12 +130,6 @@ enum SKM3Bicim {
         sure(saniye.rounded(.down))
     }
 
-    /// Kalan süre — bitiş anı yoksa "—" (bilinmeyen sayı uydurulmaz).
-    static func kalan(_ bitis: Date?, simdi: Date) -> String {
-        guard let bitis else { return "—" }
-        return sure(bitis.timeIntervalSince(simdi))
-    }
-
     /// Ödeme katı (KARAR 62 c): sonda ASCII `x`, iki hane — EN `1.47x` · TR
     /// `1,47x`. Tek biçimleyici `SKSayi.carpan` (K6 · I-K6-5). Kat yoksa "—".
     static func kat(_ x: Double?, dil: SKParaDili) -> String {
@@ -145,4 +139,24 @@ enum SKM3Bicim {
 
     /// Tur süresi etiketi: 60 000 → "1", 300 000 → "5", 900 000 → "15".
     static func dakika(_ ms: Int) -> String { "\(max(1, Int((Double(ms) / 60_000).rounded())))" }
+}
+
+// MARK: - Canlı geri sayım metni (X341)
+
+/// `SKM3Bicim` gövdesinin dışında: gövde nöbet sınavlarına tek başına kesilir (Foundation); bu iki işlev kadans
+/// takvimini (`CountdownCadence`) ve uzak pencere biçimini (`TimeWindow.ledger`) okur.
+extension SKM3Bicim {
+    /// CANLI geri sayım metni — kadansın çözünürlüğünde. Takvim saniyelikken (`CountdownCadence.saniyeBasilir`,
+    /// kalan ≤ 5 dk) `sure` ("4:01"); öncesinde dakika çözünürlüklü `TimeWindow.ledger` ("1 sa 48 dk"): 10 ya da
+    /// 60 sn'de bir tazelenen satırda saniye hanesi basılmaz. Yuvarlama `sure` ile aynı (yukarı).
+    static func geriSayim(_ saniye: TimeInterval) -> String {
+        let tam = Int(max(0, saniye).rounded(.up))
+        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.ledger(tam)
+    }
+
+    /// Kalan süre — bitiş anı yoksa "—" (bilinmeyen sayı uydurulmaz). Canlı geri sayım: `geriSayim`.
+    static func kalan(_ bitis: Date?, simdi: Date) -> String {
+        guard let bitis else { return "—" }
+        return geriSayim(bitis.timeIntervalSince(simdi))
+    }
 }

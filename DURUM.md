@@ -1,3 +1,33 @@
+## 2026-11-16 · iOS X341 a — geri alma + kurala uygun onarım (Ajan B2) · dal `sk-x340-sayi-sayac` (Ajan B'nin ucu 4a001292 üstüne) · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
+
+**Hüküm (bağımsız denetim):** ac47e230 İNEMEZ — varsayılan çözünürlük 1 sn, 60 / 10 / 1 kadans tablosunu `.ledger` dışındaki her çağrıda öldürüyordu; anayasa GEREK-1947 (`Yedek/plans-aynasi/piksel/anayasa.json:29224`, kapsam DailyChallenge sayaçları) ve envanter PK-teknik-21 (`Yedek/plans-aynasi/piksel-plani-2026-08-19.json:2428`) ile çelişir. Defter notu: anayasa / kapı defterlerine dokunulmadı; kimlik nöbet dosyasında değil `CountdownCadence.swift` başlığında.
+
+| Adım | Commit | Ne |
+|---|---|---|
+| Geri alma | d9a7549f | `git revert ac47e230` (x341 nöbeti + mutasyonu da gitti; NOBET_TABANI 636 → 635) |
+| P09 ayrı kusur | 56716671 | `.periodic(by: interval)` kurulumda bir kez okunur → SPACE sayacı son saniyeleri atlardı; `SKKalipRejim` + `SKP09Parcalari` READ satırı `CountdownSchedule` |
+| Onarım | bu commit | Tablo AYNEN. **Metin kadansın çözünürlüğünü basar:** saniye hanesi yalnız takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk); öncesinde `TimeWindow.sayac` → uygulamanın uzak pencere biçimi `TimeWindow.ledger` («9 sa 22 dk» · «9h 22m»). **Hiza:** kaba / orta kadansta tik, dakikanın döndüğü ana oturur (ilk adım kısalır, sonra 60 / 10) |
+
+**Ölçüm 1 · var olan biçim.** Uzak pencere için uygulamada iki kalıp var: (A) `TimeWindow.ledger` «2 sa 11 dk» — 6 yer (HighwayPass ×2 · LiveEventCalendar ×2 · LiveEventDetail · OrderHub), `TimeWindow.Format`'ın kendi tanımıyla «dakika çözünürlüğü», KARAR 58 (d) birimleri; (B) `SKIkiPlanSunum.sure` «23:59» (1 sa üstünde saniyesiz saat:dakika) — Train P06 / P14 / P08. **Seçilen: A.** Gerekçe: B iki haneli alanı hem saat:dakika hem dakika:saniye okutur («0:22» = 22 sn mi 22 dk mı; Günlük Operasyon'da «08:10» yanında «UTC 00:00» saat gibi okunur); A birim taşır, yanlış okunamaz ve her biçim ailesine (SS:DD:SS · D:SS · «sa dk sn») uyar → tek rol, tek biçim. **Öneri ≠ KARAR:** B istenirse değişiklik tek yer (`TimeWindow.sayac` + `SKM3Bicim.geriSayim`'in uzak dalı).
+
+**Ölçüm 2 · 37 takvimli geri sayım** (36 + takvime alınan P09 READ satırı; 6 «geçen süre» takvimi `deadline: nil`, hep 1 sn, kapsam dışı):
+
+| Aile | Yüzey | Önce | Şimdi |
+|---|---|---|---|
+| SS:DD:SS (`TimeWindow.clock` · `DayClock.countdownText`) | DailyChallengeView · DailyChallengeActivityCard · DailyReturnSceneHost · FounderCountdownLabel ×2 · FounderPeakCardHost · QuestStripView · StreakHubView · SKStreakKoku = 9 | saniye basıyordu | onarıldı (`TimeWindow.sayac`) |
+| «sa dk sn» (`TimeWindowLabel .hms`) | HighwayPass sezon kapanışı = 1 | saniye basıyordu | onarıldı |
+| D:SS / S:DD:SS (`SKM3Bicim.kalan` · `sure`) | LFK · LSA · Arcade · Events · Arena Duel (kuyruk sonu) · Arena Royale · Train: SKTurDurumu · P05 · KalipSinyal ×3 · KabulRet · Itki · TpSlTur ×3 · Cagri · Akis · Bolge = 19 | saniye basıyordu | onarıldı (`SKM3Bicim.geriSayim`) |
+| DD:SS (`SKP09Sunum.kalan`) | P09 SPACE kapısı = 1 | saniye basıyordu | onarıldı |
+| saniyesiz | P09 READ satırı · P14 dolum satırı = 2 | saniye basmıyordu | etkilenmez |
+| **KALAN** | `SK/Kabuk/SKSinyalSeridi` (D:SS) · `SK/Kabuk/SKUstBar` deneme çipi (d:ss, 5 – 30 dk bandı) · `SKIkiPlanSunum.sure` ×3 yüzey (ZamanaYayma · P14 · P08: 1 sa üstü zaten saniyesiz, 5 dk – 1 sa bandı DD:SS) = 5 | saniye basıyor | **açık** — Kabuk bu dalın değil; `SKP06Parcalari.swift` `sk_p14_gosterge_guard` G8 ile bayt çivili. Nöbet K tablosunda sayılı (7 çağrı, yalnız azalır) |
+
+Takvim dışı aynı rol: `SKArenaOrtak` «cutoff in» (durağan satır) da `geriSayim` → uzakken saniyesiz. Arena Duel «waited» (geçen süre) geri sayım kadansında tikliyor: kuyruk süresi sunucuda, ölçülemedi.
+
+**Ölçüm 3 · sınır geçişi** (swiftc, nöbet S3): 1 sa eşiğinde biçim aynı («1 sa 0 dk» → «0 sa 59 dk»); 5 dk eşiğinde biçim BİR KEZ değişir: «0 sa 6 dk» → «0 sa 5 dk» → «00:05:00» → «00:04:59». Rakam yazı tipi her yüzeyde aynen (mono / `monospacedDigit`). Genişlik sabit DEĞİL: `ledger` dakikayı doldurmaz (10 → 9 dk'da bir karakter). «0 sa» öneki ve dolgusuz dakika `ledger`'ın var olan davranışı; değiştirmek yeni biçim = söz onayı.
+
+- **Nöbet:** `x341_sayac_kadans_guard` yeniden yazıldı — YASA «metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez»: S swiftc (270.003 örnek + takvim 11·60·60·60 / 1·10·10 / 1·1·1 + hiza, TR + EN metin dizisi) · T metin yolu · K kalan borç · P donmuş `.periodic` 0; mutasyon 18/18. `sk_train_guard` R2 + N1-s (5): Train'de doğrudan `sure(` çağıran kalmadı (`SKTurDurumu` `kalan(`). `countdown_kadans_guard` yeşil; `anayasa_kapi_kaydi_guard` yeşil.
+- **NOBET_TABANI** 636 (635 + yeni `x341_sayac_kadans_guard`).
+
 ## 2026-11-16 · iOS X340 + X341 a + Onay 290 (2)(3b)(4) (Ajan B) · dal `sk-x340-sayi-sayac`, taban **79c36e7e** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
 
 | Kalem | Commit | Nöbet | Kare (`TF-2017-kanit/x340-kare/sonra/`) |

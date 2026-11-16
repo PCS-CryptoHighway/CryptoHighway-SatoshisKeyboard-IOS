@@ -162,7 +162,7 @@ private struct SKArenaKuyrukKarti: View {
                         sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
                     }
                     if let son = SKM3Istemci.an(q?.expiresAt) {
-                        Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.sure(son.timeIntervalSince(ctx.date))))
+                        Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayim(son.timeIntervalSince(ctx.date))))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     }
                     Text(SKArenaMetin.t("arena.queue.honest"))

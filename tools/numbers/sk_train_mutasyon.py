@@ -384,7 +384,7 @@ MUTANTLAR = [
      ('turSuresiMs: ders.sabitler["FLAG_MS"]', 'kararSuresiMs: ders.sabitler["ROUND_MS"]')),
     ("N1s-A4-geri-sayim-yuvarlama", SI, "let s = max(0, Int(saniye.rounded(.up)))",
      "let s = max(0, Int(saniye.rounded(.toNearestOrAwayFromZero)))"),
-    ("N1s-A5-geri-sayim-gecen", TD, "Text(verbatim: SKM3Bicim.sure(kalan))", "Text(verbatim: SKM3Bicim.gecen(kalan))"),
+    ("N1s-A5-geri-sayim-gecen", TD, "Text(verbatim: SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(ctx.date)))", "Text(verbatim: SKM3Bicim.gecen(kalan))"),
     ('N1s-A6-p02-risk-renk', DS, 'SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .govde',
      'SKDefterParca(metin: Self.yuzde(SKSayi.sayi(riskYuzde, hane: 1, dil: dil), dil: dil), rol: .amber'),
     ('N1s-A7-p02-atr-hane', DS, '"ATR $" + SKSayi.sayi(atr, hane: 0, dil: dil), rol: .veri, sayisal: true),\n            ], sag: [\n                SKDefterParca(metin: neden',

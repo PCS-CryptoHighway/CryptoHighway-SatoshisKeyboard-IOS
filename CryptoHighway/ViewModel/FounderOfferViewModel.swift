@@ -137,9 +137,10 @@ final class FounderOfferViewModel: ObservableObject {
         return parts.joined(separator: " + ")
     }
 
-    /// Kalan pencere: 71:59:59 formatı (saat toplam — aciliyet okunur).
+    /// Kalan pencere — kadansın çözünürlüğünde (X341, `TimeWindow.sayac`): son 5
+    /// dakikada 00:04:59 (saniyelik tik), öncesinde dakika çözünürlüklü `.ledger`.
     static func countdownText(_ remaining: TimeInterval) -> String {
-        TimeWindow.clock(Int(remaining))
+        TimeWindow.sayac(Int(remaining))
     }
 
     /// Apple purchase → backend PACK doğrulaması → finish → cüzdan tazele.

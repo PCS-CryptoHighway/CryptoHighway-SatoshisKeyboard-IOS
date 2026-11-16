@@ -450,6 +450,6 @@ final class DailyReturnViewModel: ObservableObject {
 
     func countdownText(now: Date = Date()) -> String {
         guard let s = secondsUntilNextClaim(now: now) else { return "" }
-        return TimeWindow.clock(Int(s))
+        return TimeWindow.sayac(Int(s))
     }
 }

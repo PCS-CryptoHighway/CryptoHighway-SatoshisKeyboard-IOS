@@ -79,11 +79,12 @@ enum DayClock {
         return f.string(from: nextResetUTC(after: now))
     }
 
-    /// "01:15:42" — geri sayım. Saniyede bir güncellenir (1 Hz); 120Hz bütçesine
-    /// etkisi yoktur ve `repeatForever` KULLANMAZ.
+    /// Geri sayım metni — kadansın çözünürlüğünde (X341, `TimeWindow.sayac`): son 5
+    /// dakikada "00:04:59" (takvim saniyelik), öncesinde dakika çözünürlüklü
+    /// `.ledger` ("9 sa 22 dk"). Çağıranlar `CountdownSchedule` ile tiklar;
+    /// `repeatForever` KULLANMAZ.
     static func countdownText(from now: Date = Date()) -> String {
-        let total = Int(timeUntilReset(from: now))
-        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
+        TimeWindow.sayac(Int(timeUntilReset(from: now)))
     }
 
     /// Kesime bir saatten az mı kaldı — "son pencere" vurgusu için.

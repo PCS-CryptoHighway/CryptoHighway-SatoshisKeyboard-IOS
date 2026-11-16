@@ -283,7 +283,7 @@ private struct SKTurGeriSayimi: View {
         // Kadans kalan süreden (`CountdownCadence`): uzakken seyrek, sonda saniyelik.
         TimelineView(.countdown(deadline: bitis)) { ctx in
             let kalan = bitis.timeIntervalSince(SKTrainZaman.simdi(ctx.date))
-            Text(verbatim: SKM3Bicim.sure(kalan))
+            Text(verbatim: SKM3Bicim.kalan(bitis, simdi: SKTrainZaman.simdi(ctx.date)))
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))

@@ -11,6 +11,8 @@
 //     P7 dersi: kart gövdeleri statik). repeatForever YOK.
 //   • Tik KADANSI kalan süreden türer (CountdownCadence, PK-teknik-21):
 //     >1sa dakikalık · 5dk–1sa 10sn · son 5dk saniyelik. Sabit 1Hz değil.
+//   • METİN kadansın çözünürlüğünü basar (X341, `TimeWindow.sayac`): saniye
+//     hanesi yalnız son 5 dakikada; öncesinde `.ledger` (dakika çözünürlüğü).
 //   • Süre dolunca onExpire BİR KEZ; expiredText yoksa görünmez olur.
 //  Görsel imza (RDL): hourglass + monospaced-black + tracking + accent
 //  (varsayılan brandAmber; brandGold DEĞİL — altın yalnız kazanılana).
@@ -84,6 +86,20 @@ enum TimeWindow {
     }
 }
 
+/// Gövdenin dışında: `enum TimeWindow` nöbet sınavlarına tek başına kesilir
+/// (Foundation); bu işlev kadans takvimini (`CountdownCadence`) okur.
+extension TimeWindow {
+    /// CANLI geri sayım metni — kadansın çözünürlüğünde (X341). Takvim
+    /// saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk) yüzeyin kendi
+    /// saniyeli biçimi (`yakin`); öncesinde dakika çözünürlüklü `.ledger` — uzak
+    /// pencerenin uygulamadaki var olan biçimi (HighwayPass «SEASON ENDS IN»,
+    /// LiveEvent «Ends in», OrderHub «CLOSES IN»). 10 ya da 60 sn'de bir tazelenen
+    /// ekranda saniye hanesi basılmaz; basılan her hane canlıdır.
+    static func sayac(_ secs: Int, yakin: Format = .clock) -> String {
+        CountdownCadence.saniyeBasilir(kalan: TimeInterval(max(0, secs))) ? text(secs, format: yakin) : ledger(secs)
+    }
+}
+
 /// Kanonik canlı kalan-süre satırı (1Hz leaf). Parent yalnız GERÇEK pencere
 /// varken mount eder (isFinalWindow / endsAt≠nil disiplini) — bu view sahte
 /// aciliyet üretemez çünkü kendi verisi yoktur; `remaining` closure'ı her
@@ -113,7 +129,7 @@ struct TimeWindowLabel: View {
         TimelineView(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) })) { ctx in
             if let secs = remaining(ctx.date) {
                 if secs > 0 {
-                    row(text: composed(TimeWindow.text(secs, format: format)))
+                    row(text: composed(TimeWindow.sayac(secs, yakin: format)))
                 } else {
                     Group {
                         if let expiredText {

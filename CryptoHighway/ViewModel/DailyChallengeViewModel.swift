@@ -158,11 +158,13 @@ final class DailyChallengeViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    /// Time until next UTC midnight as `HH:mm:ss`. Drives the countdown
-    /// label in DailyChallengeView. Returns nil if no challenge fetched.
+    /// Time until next UTC midnight. Drives the countdown label in
+    /// DailyChallengeView. Returns nil if no challenge fetched. X341: the text
+    /// prints the cadence's resolution (`TimeWindow.sayac`) — `HH:mm:ss` only in
+    /// the last 5 minutes, minute-resolution `.ledger` before that.
     var resetCountdown: String? {
         guard let challenge = challenge else { return nil }
         guard let secs = TimeWindow.secondsRemaining(iso: challenge.resetsAt) else { return nil }
-        return TimeWindow.clock(secs)
+        return TimeWindow.sayac(secs)
     }
 }

@@ -1746,7 +1746,8 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
             ("SKDefterSunum.swift", "sureS.map(SKM3Bicim.gecen)", "s"), ("SKDefterSunum.swift", "SKM3Bicim.gecen(delayS)", "s"),
             ("SKKalipKarnesi.swift", 'k.n("delay").map(SKM3Bicim.gecen)', "s"),
             ("Kalip/SKTrainCanliSatirlari.swift", "SKM3Bicim.gecen(s.delayS)", "s"),
-            ("SKTurDurumu.swift", "SKM3Bicim.sure(kalan)", "kalan"),
+            # X341: sıradaki tura geri sayım `SKM3Bicim.kalan(` okur (kadansın çözünürlüğünde canlı geri sayım; gövdesi
+            # `geriSayim` → `sure`, yukarı). Train'de geri sayım için doğrudan `sure(` çağrısı kalmadı (aşağıda çivili).
             # Brif 549: P03 bekleme süresi — sunucunun ms anlarından (karar anı / sonKararMs / sefer açılışı) geçen.
             ("SKP03Parcalari.swift", "SKM3Bicim.gecen(max(0, simdiMs - b) / 1000)", "ms"),
             # Brif 547: P01 tuşunun geçen süresi — sn, saf katman ms farkını çevirir (`SKP01Sunum.gecenSaniye`, aşağı).
@@ -1875,10 +1876,12 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
                 ('"R:R "', ("SKSayi.sayi(rrG, hane: 2, dil: dil)",)), ('"ATR $"', ("SKSayi.sayi(atr, hane: 0, dil: dil)",))))
             and t_kapsar('"stopATR": 1.23, "pastATR": 0.67') and t_kapsar('"atr": 57.891') and t_kapsar('"atr": 123.4')),
         # Blok 534-d4 · R2: geçen süre pilot `mmss` gibi aşağı (P05-T030:355 · P01-T024:396 `Math.floor`); Train'de
-        # yukarı yuvarlayan `sure` yalnız geri sayımda (`SKTurDurumu`). 534-d6: oynatıcı ms'yi ham geçer, `gecen` saf katmanda.
+        # yukarı yuvarlayan `sure` yalnız geri sayımda. 534-d6: oynatıcı ms'yi ham geçer, `gecen` saf katmanda.
+        # X341: geri sayımlar `SKM3Bicim.kalan(` okur (kadansın çözünürlüğü; gövde `geriSayim` → `sure`) — Train'de
+        # doğrudan `sure(` çağıran dosya kalmadı (`SKTurDurumu` da `kalan(`; N1-s (5) çiviler).
         ("R2 geçen süre aşağı · `sure` yalnız geri sayım",
             re.search(r"static func gecen\(_ saniye: TimeInterval\) -> String \{\s*sure\(saniye\.rounded\(\.down\)\)\s*\}", istemci_k)
-            and {p.name for p, k in kodlar.items() if "SKM3Bicim.sure(" in k or "SKM3Bicim.sure)" in k} == {"SKTurDurumu.swift"}
+            and {p.name for p, k in kodlar.items() if "SKM3Bicim.sure(" in k or "SKM3Bicim.sure)" in k} == set()
             and all("SKM3Bicim.gecen" in kodlar.get(p, "") for p in (TRAIN / "SKDefterSunum.swift", TRAIN / "SKKalipKarnesi.swift",
                     TRAIN / "SKKarne.swift", TRAIN / "Kalip/SKTrainCanliSatirlari.swift"))
             and "SKM3Bicim" not in kodlar.get(TRAIN / "SKDefter.swift", "") and "SKM3Bicim" not in oynatici_k
@@ -1928,7 +1931,11 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("N1-s (5) ms→sn tablosu TAM (her süre biçimi çağrısı · birim · Server kanıtı)",
             birim_kaniti and sure_envanteri() == sorted((d, bosluksuz(c)) for d, c, _ in SURE)
             and all(("/1000" in bosluksuz(c)) == (b == "ms") for _, c, b in SURE)
-            and [c for _, c, b in SURE if b == "kalan"] == ["SKM3Bicim.sure(kalan)"]),
+            and [c for _, c, b in SURE if b == "kalan"] == []
+            and any(yol.name == "SKTurDurumu.swift" and "SKM3Bicim.kalan(bitis,simdi:SKTrainZaman.simdi(ctx.date))" in bosluksuz(kod)
+                    for yol, kod in kodlar.items())
+            and re.search(r"static func geriSayim\(_ saniye: TimeInterval\) -> String \{\s*let tam = Int\(max\(0, saniye\)\.rounded\(\.up\)\)", istemci_k)
+            and re.search(r"static func kalan\(_ bitis: Date\?, simdi: Date\) -> String \{\s*guard let bitis else \{ return \"—\" \}\s*return geriSayim\(bitis\.timeIntervalSince\(simdi\)\)", istemci_k)),
     ):
         if not kosul:
             h.append(f"T19 ALAN EŞLEME: {ad} yok")

@@ -72,7 +72,7 @@ struct SKArenaBaslik: View {
                     Text(verbatim: SKArenaMetin.f("arena.board.unranked", SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
-                Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.sure(Self.kesimeKalan(Date()))))
+                Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayim(Self.kesimeKalan(Date()))))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
             } else {
                 Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)

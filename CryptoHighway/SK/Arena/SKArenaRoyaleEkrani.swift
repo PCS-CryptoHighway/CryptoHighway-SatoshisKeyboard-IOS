@@ -77,7 +77,7 @@ private struct SKArenaLobiKarti: View {
                 VStack(spacing: normalizeHeight(8)) {
                     Text(SKArenaMetin.t(seated ? "arena.royale.yoursStarts" : "arena.royale.nextStarts"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    Text(verbatim: kalan.map { SKM3Bicim.sure($0) } ?? "—")
+                    Text(verbatim: kalan.map { SKM3Bicim.geriSayim($0) } ?? "—")
                         .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(seated && (kalan ?? 99) <= 10 ? Color.rdlZarar : Color.rdlVurgu)
                         .onChange(of: Int((kalan ?? 0).rounded(.up))) { _, sn in if seated { vm.saniye(sn) } }

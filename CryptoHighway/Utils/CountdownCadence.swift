@@ -38,6 +38,22 @@
 //  sonraki eşiğe kırpılır, böylece 1sa/5dk geçişleri (ve onlara bağlı
 //  "son saat" vurgusu — DayClock.isFinalHour) TAM zamanında olur.
 //
+//  ═══ X341 (TF 2017 söz doğrulaması, 2026-11-16) — METNİN ÇÖZÜNÜRLÜĞÜ ═══════
+//  Yukarıdaki "tikin ürettiği fark yok" öncülü SANİYE basan metinde yanlıştı:
+//  Günlük Operasyon «SONRAKİ ROTASYON 09:22:10» 14 sn arayla iki karede aynıydı
+//  (kare `soz/tr/s26` · `s27`) — saniye hanesi 60 sn donup 60 atlıyordu.
+//  Kusurun kökü kadans değil METİN: metin kadanstan İNCE çözünürlük basıyordu.
+//  Tablo (60 / 10 / 1 · 3600 / 300) AYNEN kalır (GEREK-1947: reset uzaktayken
+//  koşulsuz 1 Hz yok). Değişen iki şey:
+//   • METİN kadansın çözünürlüğünü basar: saniye hanesi yalnız takvim saniyelikken
+//     (`saniyeBasilir`, kalan ≤ 5 dk) görünür; öncesinde metin dakika
+//     çözünürlüklüdür (`TimeWindow.sayac` → uygulamanın uzak pencere biçimi
+//     `TimeWindow.ledger` «9 sa 22 dk»). Ekranda basılan hiçbir hane donmaz.
+//   • HİZA: kaba / orta kadansta tik, metnin DEĞİŞTİĞİ ana oturur (kalan sürenin
+//     kadans katının 1 sn ötesi). Böylece dakika hanesi kendi dakikasında döner
+//     ve aynı ana sayan iki yüzey aynı dakikayı gösterir. İlk adım kısalır,
+//     sonrakiler tablodaki kadansın kendisidir — uyanma sayısı artmaz.
+//
 
 import SwiftUI
 
@@ -59,7 +75,19 @@ enum CountdownCadence {
         return fine
     }
 
-    /// Bir sonraki tike kalan süre — `interval` üstüne İKİ dürüstlük kuralı:
+    /// HİZA payı (sn): kaba / orta kadansta tik, kalan sürenin kadans katından bu
+    /// kadar SONRAYA oturur — kalanı tam saniyeye kırpan çağıran da (ör.
+    /// `TimeWindowLabel`) o tikte yeni dakikayı okur.
+    static let hiza: TimeInterval = 1
+
+    /// METNİN ÇÖZÜNÜRLÜĞÜ (X341): saniye hanesi yalnız takvim saniyelikken basılır.
+    /// Kalan süre orta / kaba kadanstayken (> 5 dk) metin dakika çözünürlüklüdür —
+    /// 10 ya da 60 sn'de bir tazelenen ekranda saniye hanesi donmuş görünürdü.
+    static func saniyeBasilir(kalan: TimeInterval) -> Bool {
+        interval(remaining: kalan) <= fine
+    }
+
+    /// Bir sonraki tike kalan süre — `interval` üstüne ÜÇ dürüstlük kuralı:
     ///
     /// 1. `nil` (kalan BİLİNMİYOR: veri henüz gelmedi / ISO çözülemedi) →
     ///    saniyelik. Bilinmeyeni "bol zaman var" saymak, veri düştüğü anda
@@ -67,6 +95,10 @@ enum CountdownCadence {
     /// 2. Eşik ATLANMAZ: adım, bir sonraki eşiğe kalan süreden büyük olamaz.
     ///    Yoksa 3.660sn'de atılan 60sn'lik adım 3.600 eşiğini 60sn geç görür
     ///    ve "son saat" vurgusu geç yanar.
+    /// 3. HİZA (X341): kaba / orta kadansta adım, kalan süreyi kadansın katının
+    ///    `hiza` sn ötesine oturtur (9 sa 22 dk 10 sn kala ilk adım 11 sn, sonra
+    ///    60, 60 …): dakika metni kendi dakikasında döner. Adım tablodaki kadansı
+    ///    AŞMAZ; yalnız ilk adım kısalır.
     ///
     /// Süre dolduysa (<= 0) metin artık DEĞİŞEMEZ; saniyelik uyanmaya devam
     /// etmek saf israftır — kaba kadansa düşülür (bitişi zaten sıfıra inen
@@ -75,13 +107,11 @@ enum CountdownCadence {
         guard let remaining else { return fine }
         guard remaining > 0 else { return coarse }
         let base = interval(remaining: remaining)
-        if remaining > coarseThreshold {
-            return min(base, max(fine, remaining - coarseThreshold))
-        }
-        if remaining > mediumThreshold {
-            return min(base, max(fine, remaining - mediumThreshold))
-        }
-        return base
+        guard base > fine else { return base }
+        var adim = remaining.truncatingRemainder(dividingBy: base) + hiza
+        if adim > base { adim -= base }
+        let esik = remaining > coarseThreshold ? coarseThreshold : mediumThreshold
+        return max(fine, min(adim, remaining - esik))
     }
 }
 
