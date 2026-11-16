@@ -272,10 +272,14 @@ def liste(yasa: dict[str, list[str]], mvm: str, servis: str) -> None:
     if not re.search(r"\} else if self\.gun24Binance \{\s*self\.bayatAcilisiBirak\(\)", p):
         yasa["L"].append("listenToPriceStore depo açılışı bırakınca başlığın Binance referansını bırakmıyor (başlık bayat referansta kalır)")
     bb = govde(mvm, "private func bayatAcilisiBirak()")
-    for s in ("guard gun24Binance, PriceStore.shared.gun24Acilis[symbol] == nil else { return }", "gun24Binance = false", "gun24Referans = cgReferans",
-              "_ = depodanYuzdeAl(PriceStore.shared.tickers[symbol]?.changePercent)"):
+    # X358 (tur 10 delta 1): bırakınca başlık satırın kaydını (depodaki yüzde) okur — kendi yaşlanan CoinGecko referansını değil.
+    for s in ("guard gun24Binance, PriceStore.shared.gun24Acilis[symbol] == nil else { return }", "gun24Binance = false",
+              "let b = SK24SaatDegisim.acilisBirakilinca(canli: lastPrice, depoYuzdesi: PriceStore.shared.tickers[symbol]?.changePercent)",
+              "gun24Referans = b.referans", "depodanYuzde = b.depodanYuzde", "tickerYuzdeGeldi = false"):
         if s not in bb:
             yasa["L"].append(f"bayatAcilisiBirak: `{s}` yok (başlık bırakılan açılışla türetmeyi sürdürür)")
+    if "cgReferans" in bb:
+        yasa["L"].append("bayatAcilisiBirak başlığın kendi CoinGecko referansına düşüyor (son `start`tan beri yaşlanır; satırla iki sayı)")
     if not bb.rstrip().endswith("degisimiCanliyaBagla()"):
         yasa["L"].append("bayatAcilisiBirak referansı bıraktıktan sonra bağlamıyor")
     lt = govde(mvm, "private func loadTickerStats(")
@@ -329,8 +333,8 @@ def rol(yasa: dict[str, list[str]], mvm: str) -> None:
     if not re.search(r"self\.gun24Referans\s*=[^\n]+\n\s*self\.degisimiCanliyaBagla\(\)", t):
         yasa["R"].append("loadTickerStats referansı kurduktan sonra `degisimiCanliyaBagla()` çağırmıyor")
     tum_ref = re.findall(r"(?:self\.)?gun24Referans\s*=(?!=)\s*([^\n;}]+)", mvm)
-    if sorted(re.sub(r"\s+", "", r) for r in tum_ref) != sorted(["binanceAcilis??self.cgReferans", "g.referans", "acilis", "cgReferans"]):
-        yasa["R"].append(f"`gun24Referans` yazarları: {tum_ref} (ticker + depodaki Binance açılışı + sembol geçişi + bırakılan açılışta CoinGecko referansı olmalı)")
+    if sorted(re.sub(r"\s+", "", r) for r in tum_ref) != sorted(["binanceAcilis??self.cgReferans", "g.referans", "acilis", "b.referans"]):
+        yasa["R"].append(f"`gun24Referans` yazarları: {tum_ref} (ticker + depodaki Binance açılışı + sembol geçişi + bırakılan açılışın saf hâli olmalı)")
     st = govde(mvm, "func start(")
     sg = govde(mvm, "private func semboleGec(")
     # X353: sembol değişimi tek işlevde (`semboleGec`); start() onu `self.symbol` yazılmadan ÖNCE çağırır.

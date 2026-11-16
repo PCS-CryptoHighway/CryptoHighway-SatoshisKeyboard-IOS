@@ -100,6 +100,18 @@ extension SK24SaatDegisim {
     }
 }
 
+// MARK: - X358 · bırakılan açılış (saf; `MarketViewModel.bayatAcilisiBirak` uygular, nöbet AYNEN koşar)
+
+extension SK24SaatDegisim {
+    /// Depo yaşlanan Binance açılışını bırakınca (X350, 120 sn) başlığın YENİ girdileri. Satır o an depodaki yüzdeyi basar
+    /// (son gelen CoinGecko yüzdesi); başlık da yalnız o kaydı okur → referans yok, yüzde depodan, depoda yoksa bilinmiyor.
+    /// Başlığın kendi son CoinGecko referansı imzada yok: son `start`tan beri yaşlanır, satırla iki sayı verirdi (denetim
+    /// tur 10 delta 1; KARAR 163: liste = Piyasa başlığı = Pro başlığı).
+    static func acilisBirakilinca(canli: Double, depoYuzdesi: Double?) -> SembolGecisi {
+        sembolGecisi(depoFiyati: canli, depoAcilisi: nil, depoYuzdesi: depoYuzdesi)
+    }
+}
+
 // MARK: - X350 · açılışın yaşı (saf; `PriceStore` bu defteri tutar, nöbet AYNEN koşar)
 
 /// Depodaki Binance 24 sa açılışlarının defteri.
