@@ -20,6 +20,39 @@ struct LFAGame: View {
     @State private var showInfoSheet = false
     @State private var showPassiveSheet = false
 
+    /// X333 (TF 2017 öncesi) — sayfanın süreçteki İLK açılışı tek turda kuruluyordu: Instruments Microhang 3 / 3,
+    /// 266–317 ms (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md`). Pay tek bir görünümde değil (ablation,
+    /// `TF-2017-kanit/x333-hiz/OLCUM.md`): Train dünyasının ilk kuruluşu ≈ 100–135 ms + bu sayfanın ağacı ≈ 290 ms
+    /// (kıvrımın altı dahil: içerik tembel yığının TEK çocuğu) aynı turdaydı. İçerik KADEMELİ kurulur (X256
+    /// `CryptoView` · X277 `Settings` emsali) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 zemin (atmosfer) + başlık · 1 kaydırma kabı + yapışkan kart + hero + alt şerit (çıplak zincir · köprü ·
+    ///   PLAY) · 2 FOOTING + STATS · 3 kıvrımın altı (zincir sahnesi · EQUIPMENT · BADGE).
+    /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1–0,2 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri
+    /// dönmez (sekmeye dönüşte yeniden başlamaz).
+    /// 🔒 Nöbet: tools/numbers/x333_lfa_acilis_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 3
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
+
+    /// STATS kartının nabzı (lazer çizgisi + MR çizgisi). X333: kart 2. kademede kurulur; nabız kart
+    /// KURULDUKTAN sonra başlar — kart yokken `true` yazılırsa sonradan gelen kart değeri hazır bulur ve
+    /// döngü ona bağlanmaz (hareket eksilirdi). İlk açılışta kartın `.onAppear`ı, sekmeye dönüşte (kart
+    /// zaten kurulu) kökün `.onAppear`ı çağırır.
+    private func mrNabziBaslat() {
+        guard kademe >= 2 else { return }
+        withAnimation(RDLMotion.honest(.easeInOut(duration: 2).repeatForever(autoreverses: true))) {
+            mrPulse = true
+        }
+    }
+
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı:
     // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
     // monospaced HUD typography + accent solid PLAY button.
@@ -39,6 +72,7 @@ struct LFAGame: View {
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
 
+                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + hero + alt şerit
                 ScrollView(showsIndicators: false) {
                     // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
                     LFAYapiskanIcerik(mod: .equipment) {
@@ -54,6 +88,7 @@ struct LFAGame: View {
                         heroSection
                             .padding(.top, normalizeHeight(20))
 
+                        if kademe >= 2 {   // X333 kademe 2 — FOOTING + STATS
                         // THE FOOTING — oyuncunun kendi yazdığı dizilim.
                         // Sayfanın TEPESİNDE: dizilim kuşanmadan ÖNCE
                         // hatırlanır; aşağıda dursaydı oyuncu altı yuvayı
@@ -97,7 +132,11 @@ struct LFAGame: View {
                                 }
                             }
                         }
+                        // X333 — nabız kart kurulunca başlar (`mrNabziBaslat`).
+                        .onAppear { mrNabziBaslat() }
+                        }   // X333 kademe 2
 
+                        if kademe >= 3 {   // X333 kademe 3 — kıvrımın altı
                         // 🔴 SAYFANIN GEOMETRİSİ BOZUKTU (2026-09-15 · indeks:21.210)
                         //    Reader: *"sadece VIP membership sayfasında görsel
                         //    authenticity hâkim ... en azından ANATOMİK olarak
@@ -133,6 +172,7 @@ struct LFAGame: View {
                                 badgePassiveSection(badgeSlot)
                             }
                         }
+                        }   // X333 kademe 3
 
                         Spacer().frame(height: normalizeHeight(40))
                     }
@@ -223,13 +263,17 @@ struct LFAGame: View {
                 }
                 .padding(.horizontal, normalizeWidth(20))
                 .padding(.bottom, normalizeHeight(32))
+                } else {
+                    // X333 kademe 0 — başlık tepede kalır; içerik gelene dek yer boş (zemin atmosfer).
+                    Spacer(minLength: 0)
+                }   // X333 kademe 1
             }
         }
-        .onAppear {
-            withAnimation(RDLMotion.honest(.easeInOut(duration: 2).repeatForever(autoreverses: true))) {
-                mrPulse = true
-            }
-        }
+        // X333 — sekmeye DÖNÜŞTE (kart zaten kurulu) nabız buradan yeniden başlar; ilk açılışta kart
+        // 2. kademede gelir ve kendi `.onAppear`ında başlatır (`mrNabziBaslat` kart yokken koşmaz).
+        .onAppear { mrNabziBaslat() }
+        // X333 — kademeli kuruluş bir kez başlar (sekmeye her dönüşte değil).
+        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }
         // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
         // sıra ve koşul aynen (LFAEquipmentSection ile aynı rol).
         .task {
