@@ -3027,6 +3027,9 @@
    ⚠ TR yüzde işareti sayıdan ÖNCE: "Streak varsayılanı: %50". */
 "market.err.closeNotLedgered" = "Kapatma deftere ulaşmadı — pozisyonun olduğu gibi duruyor. Tekrar dene.";
 "market.empty.noFavorites" = "Henüz favori yok!";
+"market.tab.favorites" = "Favoriler";
+"market.empty.noMatch" = "Eşleşen yok!";
+"market.search.loading" = "Piyasalar yükleniyor…";
 "market.leverage.simulatedStats" = "İstatistikler oyun içidir, eğlence amaçlıdır";
 "market.leverage.liveVirtual" = "Bu oyun canlı piyasa verisi ve sanal parayla oynanır";
 "signal.streakPnl" = "Streak PnL";

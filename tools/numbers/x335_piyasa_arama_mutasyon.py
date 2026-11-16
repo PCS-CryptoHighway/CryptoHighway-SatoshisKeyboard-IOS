@@ -17,6 +17,8 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x335_piyasa_arama_guard.py"
 VM = "CryptoHighway/ViewModel/SymbolSearchViewModel.swift"
 SAYFA = "CryptoHighway/Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift"
+TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 YENI_OKUYUCU = "CryptoHighway/Components/CryptoMarket/X335MutantOkuyucu.swift"
 
 OKUYUCU = '''import SwiftUI
@@ -45,6 +47,17 @@ MUTANTLAR = [
     ("M10 Favoriler hatayı yutar", SAYFA, "EmptySearch(text: hata)", "EmptySearch(text: AppLocale.t(\"market.empty.noFavorites\"))", "F"),
     ("M11 Favoriler yüklenirken boş hâl çizer", SAYFA, "favoritesVM.isLoading {\n                            yuklemeCarki",
      "favoritesVM.isLoading {\n                            EmptySearch(text: \"\")", "F"),
+    ("M12 sekme «New» geri döner", SAYFA, 'items: ["market.tab.favorites", "All"]', 'items: ["market.tab.favorites", "New"]', "S"),
+    ("M13 eşleşmeyen favori araması «favori yok» der", SAYFA,
+     '                            EmptySearch(text: AppLocale.t("market.empty.noMatch"))\n                                .padding(.top, normalizeHeight(24))\n                        } else {\n                            LazyVStack(spacing: normalizeHeight(8)) {\n                                ForEach(backendCoins',
+     '                            EmptySearch(text: AppLocale.t("market.empty.noFavorites"))\n                                .padding(.top, normalizeHeight(24))\n                        } else {\n                            LazyVStack(spacing: normalizeHeight(8)) {\n                                ForEach(backendCoins', "S"),
+    ("M14 «All» boş hâli literale döner", SAYFA,
+     'EmptySearch(text: isSearchEmpty ? AppLocale.t("market.search.loading") : AppLocale.t("market.empty.noMatch"))',
+     'EmptySearch(text: isSearchEmpty ? "Loading markets..." : "No results!")', "S"),
+    ("M15 TR eşleşme baytı kayar", TR, '"market.empty.noMatch" = "Eşleşen yok!";', '"market.empty.noMatch" = "Eşleşen Yok!";', "S"),
+    ("M16 EN yükleme ASCII üç nokta", EN, '"market.search.loading" = "Loading markets\u2026";', '"market.search.loading" = "Loading markets...";', "S"),
+    ("M17 TR favoriler anahtarı düşer", TR, '"market.tab.favorites" = "Favoriler";\n', '', "S"),
+    ("M18 sekme literal «Favorites»e döner", SAYFA, 'items: ["market.tab.favorites", "All"]', 'items: ["Favorites", "All"]', "S"),
     ("KONTROL yorum satırı", VM, "    // Desteklenen semboller", "    // Desteklenen semboller · kontrol", None),
 ]
 
@@ -55,15 +68,15 @@ def kos(kok: Path) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
-def yalniz_swift(dizin: str, adlar: list[str]) -> list[str]:
-    return [a for a in adlar if not os.path.isdir(os.path.join(dizin, a)) and not a.endswith(".swift")]
+def yalniz_kaynak(dizin: str, adlar: list[str]) -> list[str]:
+    return [a for a in adlar if not os.path.isdir(os.path.join(dizin, a)) and not a.endswith((".swift", ".strings"))]
 
 
 def main() -> int:
     tamam = 0
     with tempfile.TemporaryDirectory(prefix="sk-x335-mut-") as d:
         kopya = Path(d)
-        shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway", ignore=yalniz_swift)
+        shutil.copytree(KOK / "CryptoHighway", kopya / "CryptoHighway", ignore=yalniz_kaynak)
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:

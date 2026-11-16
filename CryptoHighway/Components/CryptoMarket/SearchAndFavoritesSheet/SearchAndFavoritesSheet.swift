@@ -38,9 +38,12 @@ struct SearchAndFavoritesSheet: View {
                     .padding(.horizontal, normalizeWidth(16))
 
                 // Segmented
+                // Onay 290 (1a)+(1b): «Favorites / Favoriler» · «All / Tümü». Seçici `LocalizedStringKey` ile arar;
+                // ilk sekme noktalı anahtar (`strings_doctor` C4 cümle-anahtar mandalı 579; emsal `lfa.mode.title.information`),
+                // ikincisi var olan `"All"` anahtarı. Bayt okurunki.
                 ScrollableUnderlinePicker(
                     selection: $searchSelection,
-                    items: ["Favorites", "New"]
+                    items: ["market.tab.favorites", "All"]
                 )
                 .padding(.top, normalizeHeight(16))
 
@@ -69,7 +72,7 @@ struct SearchAndFavoritesSheet: View {
                         }
                         let backendCoins = filteredFavCoins.map { toBackend($0) }
 
-                        // X335 (2026-11-16) — boş liste üç ayrı hâldir: istek sürüyor (çark, «New»
+                        // X335 (2026-11-16) — boş liste üç ayrı hâldir: istek sürüyor (çark, «All»
                         // sekmesinin yükleme kalıbı) · istek düştü (hatanın kendi yerelleşmiş sözü) ·
                         // gerçekten favori yok. Önceden üçü de «Henüz favori yok!» diyordu.
                         if allFavCoins.isEmpty && favoritesVM.isLoading {
@@ -81,7 +84,8 @@ struct SearchAndFavoritesSheet: View {
                             EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
                                 .padding(.top, normalizeHeight(24))
                         } else if backendCoins.isEmpty {
-                            EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
+                            // Onay 290 (1c): favori var, arama eşleşmedi — «Henüz favori yok!» yalnız gerçekten favori yokken.
+                            EmptySearch(text: AppLocale.t("market.empty.noMatch"))
                                 .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(8)) {
@@ -106,7 +110,8 @@ struct SearchAndFavoritesSheet: View {
                         if symbolSearchVM.isLoadingTopCoins && isSearchEmpty {
                             yuklemeCarki
                         } else if displayList.isEmpty {
-                            EmptySearch(text: isSearchEmpty ? "Loading markets..." : "No results!")
+                            // Onay 290 (1c)+(1d): iki söz tablodan (`EmptySearch` `Text(String)` yerelleştirmez).
+                            EmptySearch(text: isSearchEmpty ? AppLocale.t("market.search.loading") : AppLocale.t("market.empty.noMatch"))
                                 .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(8)) {

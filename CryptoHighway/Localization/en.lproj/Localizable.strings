@@ -3085,6 +3085,9 @@
    ⚠ TR yüzde işareti sayıdan ÖNCE: "Streak varsayılanı: %50". */
 "market.err.closeNotLedgered" = "The close didn't reach the ledger — your position stands, untouched. Try again.";
 "market.empty.noFavorites" = "No favorites yet!";
+"market.tab.favorites" = "Favorites";
+"market.empty.noMatch" = "Nothing matches!";
+"market.search.loading" = "Loading markets…";
 "market.leverage.simulatedStats" = "Statistics are in-game, for entertainment purposes";
 "market.leverage.liveVirtual" = "This is a game on live market data with virtual money";
 "signal.streakPnl" = "Streak PnL";
