@@ -46,17 +46,20 @@ final class SKTrainKokDurumu {
 
     func yokla() async {
         guard SKTrainServisi.istenebilir else { home = nil; durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
+        // Y5: ilk cevap bağlanma sınırında gelmezse OFFLINE (`SKTrainBaglanmaSiniri`) — kök BAĞLANIYOR'da asılı kalmaz.
+        let sinir = SKTrainBaglanmaSiniri.kur({ [weak self] in self?.durum == .soruluyor }, { [weak self] in self?.durum = .offline })
         do {
             let h = try await SKTrainServisi.ortak.home()
             home = h
             durum = (h.bugununDersi != nil || !h.yollar.isEmpty) ? .acik : .bos
         } catch {
-            // X133: iptal edilen görev bir düşüş değil — hâle ve son cevaba dokunmaz (görünüm dönünce yeniden sorar).
+            // X133: iptal edilen görev bir düşüş değil — hâle ve son cevaba dokunmaz (görünüm dönünce yeniden sorar); sınır SÜRER.
             if Task.isCancelled { return }
             // Hata yutulmaz, tipli hâle iner; bayat cevap kalmaz.
             home = nil
             durum = .init(trainHatasi: error)
         }
+        if durum != .soruluyor { sinir.cancel() }
     }
 }
 

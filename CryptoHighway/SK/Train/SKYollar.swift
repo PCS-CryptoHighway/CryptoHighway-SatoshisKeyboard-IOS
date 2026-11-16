@@ -246,6 +246,9 @@ final class SKTrainVeri<Deger> {
             durum = SKM3Istemci.oturumsuz ? .hesap : .offline
             return
         }
+        // Y5: ilk cevap bağlanma sınırında gelmezse OFFLINE (`SKTrainBaglanmaSiniri`) — kart BAĞLANIYOR'da asılı kalmaz.
+        // İptalde sınır SÜRER (görünüm dönmezse); cevap hâli yazınca iptal edilir.
+        let sinir = SKTrainBaglanmaSiniri.kur({ [weak self] in self?.durum == .soruluyor }, { [weak self] in self?.durum = .offline })
         let s = await sonuc()
         // X133: iptal edilen görev bir düşüş değil — değere ve hâle dokunmaz (`SKDersListesi` emsali).
         if Task.isCancelled { return }
@@ -257,6 +260,7 @@ final class SKTrainVeri<Deger> {
             deger = nil
             durum = h
         }
+        if durum != .soruluyor { sinir.cancel() }
     }
 
     private enum Sonuc {

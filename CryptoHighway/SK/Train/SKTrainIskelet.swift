@@ -28,6 +28,26 @@
 
 import SwiftUI
 
+/// Y5 (TF 2017 son doğrulama, 2026-11-16) — Train kökünün «BAĞLANIYOR»u bir ÇIKIŞ taşır (X302 emsali, plan § 0.3).
+/// Ölçüm: Patikalar çekmeceden ilk girişte ≥ 5 sn BAĞLANIYOR'da kaldı ve sunucu günlüğünde o girişte
+/// `GET /sk/train/yollar` HİÇ yok (ikinci girişte 200). Kök hâli `.soruluyor`dan yalnız bir cevapla çıkıyordu:
+/// istek cihazda durunca (`istemde`, X133) hâl `.soruluyor` kalır ve «görünüm dönünce yeniden sorar» varsayılır —
+/// görünüm ekranda kalırsa kart sonsuza dek BAĞLANIYOR der. Artık ilk cevap PİYASALAR'ın bağlanma sınırı
+/// (`SKTerminalTazelik.baglanmaMs`) içinde gelmezse hâl OFFLINE olur; gelen her cevap hâli yine yazar.
+/// Sınır yalnız hâl hâlâ `.soruluyor` iken düşer; cevaptan sonra iptal edilir. Yeni söz yok, döngü yok.
+// TRAIN-BAGLANMA-SINIRI:BAS — saf (yalnız Swift eşzamanlılığı; `x321_train_basarim_guard` Y bunu swiftc'de koşar)
+@MainActor
+enum SKTrainBaglanmaSiniri {
+    static func kur(_ halaSoruluyor: @escaping @MainActor () -> Bool,
+                    _ cevrimdisi: @escaping @MainActor () -> Void) -> Task<Void, Never> {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(SKTerminalTazelik.baglanmaMs))
+            if !Task.isCancelled, halaSoruluyor() { cevrimdisi() }
+        }
+    }
+}
+// TRAIN-BAGLANMA-SINIRI:SON
+
 /// Bir Train kökünün gerçek durumu — açılışta bir kez sorulur, döngü yok.
 @MainActor
 @Observable
@@ -42,10 +62,13 @@ final class SKTrainYoklamasi {
 
     func yokla() async {
         guard SKTrainServisi.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
+        let sinir = SKTrainBaglanmaSiniri.kur({ [weak self] in self?.durum == .soruluyor }, { [weak self] in self?.durum = .offline })
         let s = await sonuc()
         // X133: görevi iptal edilen yoklama bir şey öğrenmedi — hâle dokunmaz (görünüm dönünce `.task` yeniden sorar).
+        // Y5: sınır SÜRER — görünüm dönmezse kök BAĞLANIYOR'da asılı kalmaz.
         if Task.isCancelled { return }
         durum = s
+        if durum != .soruluyor { sinir.cancel() }
     }
 
     /// Hata yutulmaz: her düşüş tipli bir hâle iner (`yutan_dusus_guard` ④).

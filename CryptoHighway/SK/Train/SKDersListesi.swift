@@ -120,6 +120,9 @@ struct SKDersListesi: View {
     private func yukle() async {
         guard SKTrainServisi.istenebilir else { durum = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
         let secili = yol
+        // Y5: ilk cevap bağlanma sınırında gelmezse OFFLINE (`SKTrainBaglanmaSiniri`) — liste BAĞLANIYOR'da asılı kalmaz.
+        let sinir = SKTrainBaglanmaSiniri.kur({ durum == .soruluyor }, { durum = .offline })
+        defer { if durum != .soruluyor { sinir.cancel() } }
         async let liste = SKTrainServisi.ortak.dersler(yol: secili)
         async let yolCevabi = try? SKTrainServisi.ortak.yollar()
         do {

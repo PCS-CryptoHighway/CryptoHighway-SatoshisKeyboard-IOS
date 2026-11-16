@@ -682,7 +682,8 @@ fi
 # 2026-11-15 · iOS sk-x313-kabuk-train-2 (orkestra 6fcba1c4, X313 · TF 2017 gezdirme turu 2): 611 + x313_kabuk_train_guard (U Train ücret tutarı değer sütununda — iki satıra bölünmüş çağrı da taranır, TP/SL kurulum formu ×2 + P12 dolum, G27) = 612.
 # 2026-11-16 · orkestra 6fcba1c4 birleştirme: 618 + x313_kabuk_train_guard = 619.
 # 2026-11-16 · iOS sk-x319-kabuk-sekme (orkestra 6fcba1c4, X320 · TF 2017 son doğrulama Y3 · Ajan N): 619 + x320_cip_kayma_guard (dünya içinde çip değişince o dünyanın üst çubuk kayması 0 ve kapsül tam boy — kaydırılmış sayfadan kaymayan EVENTS / MASTERCLASS sayfasına geçince çubuk + ray + şerit hiç gelmiyordu) = 620.
-NOBET_TABANI=620
+# 2026-11-16 · iOS sk-x321-train-basarim (orkestra 4fd91f86, X321 Ajan T · TF 2017 son doğrulama Y5): 620 + x321_train_basarim_guard (Train kökleri BAĞLANIYOR'da asılı kalmaz — Patikalar çekmeceden ilk girişte ≥ 5 sn BAĞLANIYOR, o girişte `GET /sk/train/yollar` günlükte yok (`/sk/path` 404 Patikalar'ın ucu değil); kök hâli `.soruluyor`dan yalnız cevapla çıkıyordu, `istemde` (X133) görünüm ekranda kalırsa sonsuza dek BAĞLANIYOR; `SKTrainBaglanmaSiniri` X302 emsali: `SKTerminalTazelik.baglanmaMs` dolar ve hâl hâlâ `.soruluyor`sa OFFLINE, cevap hâli yazınca iptal, iptal edilen görevde sürer; beş Train kökü (kök · LESSONS · oynatıcı · PATHS/PROGRESS `SKTrainVeri` · iskelet yoklaması) rol taramalı; swiftc 4 vaka; mutasyon 11/11) = 621.
+NOBET_TABANI=621
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

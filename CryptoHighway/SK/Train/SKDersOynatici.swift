@@ -70,6 +70,9 @@ final class SKDersOynaticiDurumu {
 
     func yukle() async {
         guard SKTrainServisi.istenebilir else { yukleme = SKM3Istemci.oturumsuz ? .hesap : .offline; return }
+        // Y5: ilk cevap bağlanma sınırında gelmezse OFFLINE (`SKTrainBaglanmaSiniri`) — oynatıcı BAĞLANIYOR'da asılı kalmaz.
+        let sinir = SKTrainBaglanmaSiniri.kur({ [weak self] in self?.yukleme == .soruluyor }, { [weak self] in self?.yukleme = .offline })
+        defer { if yukleme != .soruluyor { sinir.cancel() } }
         do {
             let d = try await SKTrainServisi.ortak.ders(dersId)
             ders = d
