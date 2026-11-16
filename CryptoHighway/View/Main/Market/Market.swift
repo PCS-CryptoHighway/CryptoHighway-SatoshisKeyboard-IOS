@@ -33,6 +33,10 @@ struct Market: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var hasAppeared: Bool = false
+    /// X321 · Y2 — kaydırma penceresinin görünen boyu (alt beyan şeridi hariç) ve grafik bölümünün içerikteki tepesi.
+    /// Grafik açılışta pencereye sığar: saat etiketleri şeridin altında kalmaz (bkz. `piyasaGrafikBoyu`).
+    @State private var piyasaPencereBoyu: CGFloat = 0
+    @State private var piyasaGrafikTepesi: CGFloat = 0
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
 
@@ -234,6 +238,19 @@ struct Market: View {
     }
 
     // MARK: - Subviews
+
+    /// X321 · Y2 (TF 2017 son doğrulama, `tr/10-piyasa`) — X310 beyan şeridine opak zemin verdi; grafiğin 250 pt'si
+    /// pencereden uzun kalınca saat etiketlerinin alt yarısı şeridin ALTINDA kalıyordu. Grafik açılışta pencereye
+    /// sığacak boyu alır (şerit kendi yerinde, etiketler tam); en çok tasarım boyu (250), en az 180 —
+    /// altında eski hâl (kaydırınca görünür). Ölçü yokken (ilk kare) tasarım boyu.
+    private static let icerikAlani = "piyasa.icerik"
+    private var piyasaGrafikBoyu: CGFloat {
+        let tasarim = normalizeHeight(250)
+        guard piyasaPencereBoyu > 0 else { return tasarim }
+        let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6)
+        return min(tasarim, max(normalizeHeight(180), sigan))
+    }
+
     private func mainScrollView(proxy: ScrollViewProxy) -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -256,8 +273,12 @@ struct Market: View {
 
                 MarketChartSection(
                     selectedSymbol: vm.selectedSymbol,
-                    selectedTime: vm.selectedTime
+                    selectedTime: vm.selectedTime,
+                    yukseklik: piyasaGrafikBoyu
                 )
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.icerikAlani)).minY } action: { y in
+                    piyasaGrafikTepesi = y
+                }
                 .padding(.bottom, normalizeHeight(0))
 
                 // 🔴 FOOTER BURADAN ÇIKARILDI (2026-09-14, dirilişin 4. şartı).
@@ -278,6 +299,13 @@ struct Market: View {
                 }
 
             }
+            .coordinateSpace(.named(Self.icerikAlani))
+        }
+        // X321 · Y2 — pencere boyu şerit (safeAreaInset) düşülerek okunur; klavye açıkken donar (grafik
+        // klavyeyle zıplamasın).
+        .onGeometryChange(for: CGFloat.self) { $0.size.height - $0.safeAreaInsets.top - $0.safeAreaInsets.bottom } action: { h in
+            guard keyboard.height == 0 else { return }
+            piyasaPencereBoyu = h
         }
         .refreshable {
             await handlePullToRefresh()

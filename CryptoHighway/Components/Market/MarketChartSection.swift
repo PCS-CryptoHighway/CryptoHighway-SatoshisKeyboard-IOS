@@ -11,6 +11,11 @@ struct MarketChartSection: View {
     @EnvironmentObject var marketVM: MarketViewModel
     let selectedSymbol: String
     let selectedTime: String
+    /// X321 · Y2 — çağıran kaydırma penceresine sığan boyu verebilir (Piyasa: beyan şeridinin üstünde biter).
+    /// `nil` = tasarım boyu (ProView aynen).
+    var yukseklik: CGFloat? = nil
+
+    private var boy: CGFloat { yukseklik ?? normalizeHeight(250) }
 
     var body: some View {
         Group {
@@ -19,7 +24,7 @@ struct MarketChartSection: View {
                     message: error,
                     onRetry: { startFetching() }
                 )
-                .frame(height: normalizeHeight(250))
+                .frame(height: boy)
             } else if marketVM.isLoading && marketVM.candles.isEmpty {
                 // ⚠ KANAL ŞARTI (`grafik_hali_guard`): bekleme dalı MUMUN KENDİ
                 //   kanalını test etmeli. Yalnız `isLoading` bakan bir dal,
@@ -29,7 +34,7 @@ struct MarketChartSection: View {
                 //   olurken oyuncuya çark değil GRAFİK gösterilir; grafiği
                 //   söküp çark koymak bilgi KAYBIDIR.
                 ZStack {
-                    Color.clear.frame(height: normalizeHeight(250))
+                    Color.clear.frame(height: boy)
                     ProgressView()
                         .tint(Color.rdlKazancCH)
                 }
@@ -52,13 +57,13 @@ struct MarketChartSection: View {
                     message: AppLocale.t("chart.empty.noData"),
                     onRetry: { startFetching() }
                 )
-                .frame(height: normalizeHeight(250))
+                .frame(height: boy)
             } else {
                 PriceLineChart(
                     symbol: "\(selectedSymbol)USDT",
                     interval: selectedTime
                 )
-                .frame(height: normalizeHeight(250))
+                .frame(height: boy)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
