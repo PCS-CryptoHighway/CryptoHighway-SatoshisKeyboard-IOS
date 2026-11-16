@@ -614,15 +614,18 @@ private func priceFractionDigits(min: Double, max: Double) -> Int {
     return 2
 }
 
+/// X360 (denetim tur 11 § 5) — biçimler uygulama dilinde ve saat 24 saatlik; aynı rolün öteki ekseni `TradingChart`ın
+/// kalıbı (LWC `hour12: false` + `SKEksenJS.yerel`). Eskiden yerelsizdi: 12 saatlik cihaz bölgesinde 21:34 «09:34» (AM / PM
+/// yok), ay adı cihaz bölgesine göre. Biçimin kendisi saf dosyada (`SKGrafikEksenBicimi`; nöbet swiftc altında koşar).
 extension Date.FormatStyle {
     fileprivate static var HHmm24: Date.FormatStyle {
-        .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
+        SKGrafikEksenBicimi.saat(SKEksenJS.yerel(AppLocale.paraDili))
     }
     fileprivate static var ddMMM: Date.FormatStyle {
-        .dateTime.day().month(.abbreviated)
+        SKGrafikEksenBicimi.gunAy(SKEksenJS.yerel(AppLocale.paraDili))
     }
     fileprivate static var MMMYYYY: Date.FormatStyle {
-        .dateTime.month(.abbreviated).year()
+        SKGrafikEksenBicimi.ayYil(SKEksenJS.yerel(AppLocale.paraDili))
     }
 }
 

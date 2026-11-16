@@ -302,11 +302,15 @@ def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
     if not son:
         yasa["E"].append("eksen biçiminin son dalı yok")
         return 0
-    bicimler = {"HHmm24": ("hour", "minute"), "ddMMM": ("day", "month"), "MMMYYYY": ("month", "year")}
-    for ad, alan in bicimler.items():
+    # X360: biçimlerin alanları saf dosyada (`SKGrafikEksenBicimi`, uygulama dili + 24 saat; x358 nöbeti swiftc'de koşar).
+    bicimler = {"HHmm24": ("saat", ("hour", "minute")), "ddMMM": ("gunAy", ("day", "month")), "MMMYYYY": ("ayYil", ("month", "year"))}
+    saf = kod(oku(APP / "NewComponents" / "Crypto" / "SKGrafikEksenBicimi.swift", {"V1": []}))
+    for ad, (isim, alan) in bicimler.items():
         m = re.search(r"fileprivate static var " + ad + r": Date\.FormatStyle \{\s*([^}]*)\}", g)
-        if not m or any("." + a + "(" not in m.group(1) for a in alan):
-            yasa["E"].append(f"`{ad}` biçimi {' + '.join(alan)} değil")
+        sg = govde(saf, f"static func {isim}(_ kimlik: String) -> Date.FormatStyle")
+        if not m or f"SKGrafikEksenBicimi.{isim}(SKEksenJS.yerel(AppLocale.paraDili))" not in m.group(1) \
+                or any("." + a + "(" not in sg for a in alan):
+            yasa["E"].append(f"`{ad}` biçimi uygulama dilinde {' + '.join(alan)} değil")
     py = {"HHmm24": "%H:%M", "ddMMM": "%d %b", "MMMYYYY": "%b %Y"}
 
     def bicim(sn: int) -> str:
