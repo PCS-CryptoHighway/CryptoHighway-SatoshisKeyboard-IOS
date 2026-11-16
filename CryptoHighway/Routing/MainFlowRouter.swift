@@ -104,8 +104,9 @@ final class MainFlowRouter: ObservableObject {
             // X348 — ÇİFT İTME YASASI (tek yer): üstteki ekranın AYNISI üstüne itilmez. Bütün `push…`
             // işlevleri yığına buradan yazar (`activePath.append(…)`); hızlı çift dokunuş ve «aynı
             // ekran üstteyken aynı satır» ikinci kopyayı buradan geçiremez. Yutulan itmenin kurduğu
-            // perde süresini «TUR SONU YASASI» düşürür (itme olmadı).
-            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }
+            // perde süresini «TUR SONU YASASI» düşürür (itme olmadı); dokunuş sesini `itmeYutuldu` düşürür
+            // («bastım, ses geldi, bir şey olmadı» yok — «SES YASASI»).
+            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { itmeYutuldu(); return }
             switch activeTab {
             case .activity: activityPath = newValue
             case .lfa: lfaPath = newValue
@@ -311,8 +312,9 @@ final class MainFlowRouter: ObservableObject {
         loadingDismissTask?.cancel()
         loadingSession += 1
         let mySession = loadingSession
-        // Ses/haptik ANINDA kalır — dokunuşa cevap hissi perdeye bağlı değil.
-        SFXManager.shared.play(.tap, haptic: .light)
+        // Ses/haptik perdeye bağlı değil, İTMEYE bağlı (X348 · «SES YASASI» aşağıda): burada sıraya girer,
+        // yığın gerçekten değiştiği AN (aynı senkron çağrıda, eskisiyle aynı anda) çalar; yutulan itmede düşer.
+        bekleyenSes = true
         curtainArmedSession = mySession
         // X348 — süre İTMEYE bağlıdır: bu turda görünür bir itme olmazsa tur sonunda düşer.
         buTurKurulanSure = mySession
@@ -344,8 +346,33 @@ final class MainFlowRouter: ObservableObject {
     /// Bu turda kurulan perde süresinin oturumu (yalnız o düşürülür; önceki turun süresine dokunulmaz).
     private var buTurKurulanSure: Int?
 
+    // MARK: - X348 · D2 · SES YASASI — dokunuş sesi + titreşim yalnız gezinme GERÇEKTEN olunca
+    //
+    // KUSUR (denetim tur 12 madde 7): ses `triggerNavLoading`in ilk işiydi, çift itme kapısından ÖNCE; kendi
+    // koruması olmayan 78 işlevde yutulan dokunuş ses + titreşim veriyor, ekranda hiçbir şey olmuyordu (kendi
+    // koruması olan 14'ü sessiz: kodun «standart deseni» önce koruma, sonra kuruluş). 78 gövde aynen kalır;
+    // kök burada kapanır: ses sıraya girer ve
+    //   · yığın GERÇEKTEN değiştiği an çalar (`yiginYazildi`, yazımın kendisi; itme · geri · boşaltma) —
+    //     gerçek itmede eskisiyle aynı senkron çağrıda, aynı ses, aynı titreşim (eksiltme yok);
+    //   · çift itme kapısı yutunca ya da hedef zaten üstteyken (`navigateToTerminal`) DÜŞER (`itmeYutuldu`);
+    //   · yığına yazmayan ama görünür gezinme (sekme / dünya geçişi) için tur sonunda çalar (`turSonu`).
+    // Nöbet: `x348_perde_itme_guard` yasa S + yürütme vakaları.
+    private var bekleyenSes = false
+
+    private func dokunusSesi() {
+        guard bekleyenSes else { return }
+        bekleyenSes = false
+        SFXManager.shared.play(.tap, haptic: .light)
+    }
+
+    /// İtme olmadı (üstteki ekranın aynısı): sıradaki dokunuş sesi düşer.
+    private func itmeYutuldu() {
+        bekleyenSes = false
+    }
+
     private func yiginYazildi(_ sekme: BottomTab, eski: [Screen]) {
         if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }
+        if eski != activePathFor(sekme) { dokunusSesi() }
         turSonunuKur()
     }
 
@@ -361,6 +388,7 @@ final class MainFlowRouter: ObservableObject {
         turSonuKurulu = false
         let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }
         turBasiYiginlari.removeAll()
+        dokunusSesi()
         let kurulan = buTurKurulanSure
         buTurKurulanSure = nil
         // Perde AÇIKKEN süre düşmez (D2 · denetim tur 12 madde 2): `triggerNavLoading` açık perdenin sönüş
@@ -1158,14 +1186,14 @@ final class MainFlowRouter: ObservableObject {
                 SKKabukDurumu.ortak.dunyaIste(.signal)
                 return
             }
-            if activePath.last != .newTerminal { activePath.append(.newTerminal) }
+            activePath.append(.newTerminal)   // zaten üstteyse çift itme kapısı yutar (ses de düşer)
             return
         }
         // Aktif yığına push — Signal (iniş) ya da Streak, hangisi öndeyse.
         if selectedBottomTab == .main {
-            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) }
+            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) } else { itmeYutuldu() }
         } else {
-            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) }
+            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) } else { itmeYutuldu() }
         }
     }
 

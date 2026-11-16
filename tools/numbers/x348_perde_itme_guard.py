@@ -41,6 +41,13 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
   L  CLASH LOBİSİ — kuyruk durumu okunmadan «GİR» basılmaz: `vm.kuyrugaGir()` çağıran tuş
      `.disabled(vm.yukleniyor || kuyrukBilinmiyor)` taşır; `kuyrukBilinmiyor` = `vm.queue == nil && vm.hata == nil`
      (cevap da hata da yok; herhangi bir lobi hatası tuşu açar: çıkmaz yok).
+  S  SES YASASI (D2 · denetim tur 12 madde 7) — dokunuş sesi + titreşim yalnız gezinme GERÇEKTEN olunca:
+     `SFXManager.shared.play(.tap, haptic: .light)` yönlendiricide TEK yerde (`dokunusSesi`, `guard bekleyenSes`
+     ardından); `triggerNavLoading` yalnız `bekleyenSes = true` yazar (sesi kendisi çalmaz); ses yığın gerçekten
+     değiştiği yazımda (`yiginYazildi`: `eski != activePathFor(sekme)`) ve yığına yazmayan görünür gezinmede tur
+     sonunda çalar; çift itme kapısı (`{ itmeYutuldu(); return }`) ve kendi korumalı «zaten üstte» satırları
+     (`if xPath.last != .e { xPath.append(.e) } else { itmeYutuldu() }`) sesi düşürür. Yürütme: gerçek itme
+     aynı senkron çağrıda 1 ses · yutulan itme 0 · itmesiz gezinme tur sonunda 1 · sessiz geri dönüş 0.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X348_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -61,7 +68,8 @@ LOBI = UYG / "View" / "Main" / "Clash" / "ClashLobbyView.swift"
 
 # Yığın → sekme (yönlendiricinin `activePath` eşlemesiyle aynı).
 YIGINLAR = {"activityPath": "activity", "lfaPath": "lfa", "mainPath": "main", "proPath": "pro", "streakPath": "streak"}
-KAPI = "if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }"
+KAPI = "if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { itmeYutuldu(); return }"
+SES = "SFXManager.shared.play(.tap, haptic: .light)"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 AG = [
     "let capMs = max(durationMs + 1000, 1500)",
@@ -103,6 +111,8 @@ final class MainFlowRouter: ObservableObject {
     func eskiHata() { loadingDismissTask?.cancel(); loadingSession += 1 }
     var perde: Bool { isLoadingDestination }
     var boy: Int { activePath.count }
+    func geri() { activePath.removeLast() }
+    static var ses: Int { SFXManager.shared.sayac }
 }
 
 @main
@@ -112,6 +122,29 @@ struct Kosum {
     }
 
     @MainActor static func kos() {
+        // ── S · ses yasası (sırayla; tur sonu ana kuyrukta koşsun diye arada kuyruk döndürülür) ──
+        func dondur() { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        func sv(_ ad: String, _ ok: Bool) { print((ok ? "OK " : "FAIL ") + ad) }
+        let s = MainFlowRouter()
+        var n = MainFlowRouter.ses
+        s.it(.a)
+        sv("S1 gerçek itme: ses AYNI senkron çağrıda bir kez", MainFlowRouter.ses == n + 1)
+        dondur(); n = MainFlowRouter.ses
+        s.it(.a); dondur()
+        sv("S2 yutulan aynı-hedef itmesi: ses YOK, tek kopya", MainFlowRouter.ses == n && s.boy == 1)
+        n = MainFlowRouter.ses
+        s.itmesiz()
+        let senkron = MainFlowRouter.ses
+        dondur()
+        sv("S3 yığına yazmayan gezinme (sekme / dünya geçişi): ses tur sonunda bir kez", senkron == n && MainFlowRouter.ses == n + 1)
+        n = MainFlowRouter.ses
+        s.geri(); dondur()
+        sv("S4 tetiksiz geri dönüş: ses yok (sıraya girmemiş ses çalmaz)", MainFlowRouter.ses == n && s.boy == 0)
+        n = MainFlowRouter.ses
+        s.it(.b); s.it(.c)
+        sv("S5 çok adımlı itme: her gerçek itme kendi sesini çalar", MainFlowRouter.ses == n + 2 && s.boy == 2)
+        dondur()
+
         let t0 = DispatchTime.now()
         var sonuc: [(String, Bool)] = []
         func an(_ ms: Int, _ f: @escaping @MainActor () -> Void) {
@@ -180,6 +213,7 @@ struct Kosum {
 }
 """
 Y_VAKA = 17
+S_VAKA = 5
 
 
 def kodsuz(s: str) -> str:
@@ -272,16 +306,21 @@ def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
         return 0
     satir = k.stdout.splitlines()
     ok = [x for x in satir if x.startswith("OK Y")]
+    sok = [x for x in satir if x.startswith("OK S")]
     for x in satir:
         if x.startswith("FAIL Y"):
             yasa["Y"].append(x[5:])
+        elif x.startswith("FAIL S"):
+            yasa["S"].append("yürütme: " + x[5:])
     if len(ok) + len([x for x in satir if x.startswith("FAIL Y")]) != Y_VAKA:
         yasa["Y"].append(f"yürütme vakaları eksik ({len(ok)}/{Y_VAKA}; zamanlayıcı koşmadı)")
-    return len(ok)
+    if len(sok) + len([x for x in satir if x.startswith("FAIL S")]) != S_VAKA:
+        yasa["S"].append(f"ses vakaları eksik ({len(sok)}/{S_VAKA})")
+    return len(ok) + len(sok)
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "L", "Y", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "S", "L", "Y", "V1")}
     try:
         ham = ROUTER.read_text(encoding="utf-8")
         r = kodsuz(ham)
@@ -308,8 +347,10 @@ def main() -> int:
             yasa["G"].append(f"`{ad}` gözcüsüz: `didSet {{ yiginYazildi(.{sekme}, eski: oldValue) }}` yok "
                              "(o yığına yazım tur sonu yasasının dışında kalır)")
     yy = satirlar(govde(r, "private func yiginYazildi(_ sekme: BottomTab, eski: [Screen])"))
-    if yy != ["if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }", "turSonunuKur()"]:
-        yasa["G"].append("`yiginYazildi` gövdesi değişti (tur başı görüntüsü İLK yazımda alınır + tur sonu kurulur)")
+    if yy != ["if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }",
+              "if eski != activePathFor(sekme) { dokunusSesi() }", "turSonunuKur()"]:
+        yasa["G"].append("`yiginYazildi` gövdesi değişti (tur başı görüntüsü İLK yazımda alınır · yığın değiştiyse sıradaki "
+                         "dokunuş sesi çalar · tur sonu kurulur)")
 
     # ── T · tur sonu yasası ──────────────────────────────────────────────────────────────────────────────
     tn = govde(r, "func triggerNavLoading(")
@@ -331,6 +372,7 @@ def main() -> int:
         "turSonuKurulu = false",
         "let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }",
         "turBasiYiginlari.removeAll()",
+        "dokunusSesi()",
         "let kurulan = buTurKurulanSure",
         "buTurKurulanSure = nil",
         "guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }",
@@ -418,6 +460,23 @@ def main() -> int:
     if taranan < 500:
         yasa["V1"].append(f"uygulama taraması {taranan} dosya okudu — kök yanlış")
 
+    # ── S · ses yasası ───────────────────────────────────────────────────────────────────────────────────
+    if r.count(SES) != 1:
+        yasa["S"].append(f"`{SES}` yönlendiricide {r.count(SES)} yerde (tek yer: `dokunusSesi`)")
+    ds = satirlar(govde(r, "private func dokunusSesi()"))
+    if ds != ["guard bekleyenSes else { return }", "bekleyenSes = false", SES]:
+        yasa["S"].append("`dokunusSesi` gövdesi değişti (yalnız sıradaki ses çalar, bir kez)")
+    if SES in tn or "bekleyenSes = true" not in tn:
+        yasa["S"].append("`triggerNavLoading` sesi kendisi çalıyor / sıraya koymuyor (ses itmeden ÖNCE: yutulan dokunuş ses verir)")
+    if len(re.findall(r"\bbekleyenSes\s*=\s*true\b", r)) != 1:
+        yasa["S"].append("`bekleyenSes = true` `triggerNavLoading` dışında da yazılıyor")
+    if satirlar(govde(r, "private func itmeYutuldu()")) != ["bekleyenSes = false"]:
+        yasa["S"].append("`itmeYutuldu` sıradaki sesi düşürmüyor")
+    for satir in r.split("\n"):
+        m = re.search(r"\bif\s+(\w+Path)\.last\s*!=\s*(\.\w+)\s*\{\s*\1\.append\(\2\)\s*\}(.*)$", satir)
+        if m and m.group(1) != "activePath" and not re.match(r"\s*else\s*\{\s*itmeYutuldu\(\)\s*\}\s*$", m.group(3)):
+            yasa["S"].append(f"kendi korumalı «zaten üstte» satırı sesi düşürmüyor (`else {{ itmeYutuldu() }}` yok): `{satir.strip()[:90]}`")
+
     # ── L · Clash lobisi ─────────────────────────────────────────────────────────────────────────────────
     giris = [m.start() for m in re.finditer(r"vm\.kuyrugaGir\(\)", lobi)]
     if len(giris) != 1:
@@ -445,7 +504,8 @@ def main() -> int:
         return 1
     print(f"✅ x348_perde_itme: G {len(YIGINLAR)} yığın gözcülü · T süre itmesiz turda düşer · K kuruluş tek · "
           f"C çift itme kapısı `activePath`te, {ekleyen} ekleme kapıdan / korumalı, dışarıdan 0 ({taranan} dosya) · "
-          f"A ağ son tarihe bağlı · Y {y_ok}/{Y_VAKA} vaka swiftc altında koştu (perde hiçbir yolda açık kalmaz) · "
+          f"A ağ son tarihe bağlı · S ses yalnız gezinmede · Y {y_ok}/{Y_VAKA + S_VAKA} vaka swiftc altında koştu "
+          "(perde hiçbir yolda açık kalmaz) · "
           "L lobi tuşu kuyruk okunmadan kapalı")
     return 0
 

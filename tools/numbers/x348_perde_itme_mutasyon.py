@@ -19,7 +19,7 @@ ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 LOBI = "CryptoHighway/View/Main/Clash/ClashLobbyView.swift"
 YENI = "CryptoHighway/SK/Kabuk/X348Mutant.swift"
 
-KAPI = "            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }\n"
+KAPI = "            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { itmeYutuldu(); return }\n"
 KUR = "        buTurKurulanSure = mySession\n        turSonunuKur()\n"
 TUR_SONU_KAPI = "        guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }\n"
 TUR_SONU = TUR_SONU_KAPI + "        curtainArmedSession = nil\n    }\n"
@@ -70,8 +70,8 @@ MUTANTLAR = [
     ("M5 tur başı görüntüsü her yazımda ezilir", ROUTER,
      "        if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }\n", "        turBasiYiginlari[sekme] = eski\n", "G"),
     ("M6 yığın yazımı tur sonunu kurmaz", ROUTER,
-     "        if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }\n        turSonunuKur()\n",
-     "        if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }\n", "G"),
+     "        if eski != activePathFor(sekme) { dokunusSesi() }\n        turSonunuKur()\n",
+     "        if eski != activePathFor(sekme) { dokunusSesi() }\n", "G"),
     ("M7 süre kurulur, tur sonu kurulmaz (itmesiz dal perdeyi açar)", ROUTER, KUR, "        buTurKurulanSure = mySession\n", "T"),
     ("M8 süre kurulur, tur işareti yazılmaz", ROUTER, KUR, "        turSonunuKur()\n", "T"),
     ("M9 tur sonu 120 ms'lik bloktan SONRA kurulur", ROUTER,
@@ -110,7 +110,8 @@ MUTANTLAR = [
     ("M24 yönlendirici kapıyı atlayarak ekler (pushWallet mainPath'e)", ROUTER,
      "        triggerNavLoading()\n        activePath.append(.wallet)\n", "        triggerNavLoading()\n        mainPath.append(.wallet)\n", "C"),
     ("M25 Classic Item Terminal koruması düşer", ROUTER,
-     "            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) }\n", "            mainPath.append(.newTerminal)\n", "C"),
+     "            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) } else { itmeYutuldu() }\n",
+     "            mainPath.append(.newTerminal)\n", "C"),
     ("M26 yığına yönlendiricinin dışından eklenir", None, None, DIS_EKLEYEN, "C"),
     ("M27 yığın yönlendiricinin dışından atanır", None, None, DIS_ATAYAN, "C"),
     ("M28 lobi tuşu kuyruk okunmadan açık (eski hâl)", LOBI, TUS, "                .disabled(vm.yukleniyor)\n", "L"),
@@ -132,6 +133,21 @@ MUTANTLAR = [
      SONUS.replace("1_000_000", "10_000_000"), "Y"),
     ("M40 YÜRÜTME: perde 120 değil 1200 ms sonra açılır (metin yasası görmez)", ROUTER,
      "deadline: .now() + .milliseconds(120)", "deadline: .now() + .milliseconds(1200)", "Y"),
+    # ── D2 · denetim tur 12 madde 7: yutulan dokunuşta ses yok ──
+    ("M41 ses yeniden kapıdan ÖNCE çalar (fde5818c hâli)", ROUTER, "        bekleyenSes = true\n",
+     "        SFXManager.shared.play(.tap, haptic: .light)\n", "S"),
+    ("M42 çift itme kapısı sesi düşürmez", ROUTER, KAPI, KAPI.replace("{ itmeYutuldu(); return }", "{ return }"), "S"),
+    ("M43 yığın değişince ses çalmaz (yalnız tur sonunda: gecikir)", ROUTER,
+     "        if eski != activePathFor(sekme) { dokunusSesi() }\n", "", "S"),
+    ("M44 Classic «zaten üstte» satırı sesi düşürmez", ROUTER,
+     "            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) } else { itmeYutuldu() }\n",
+     "            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) }\n", "S"),
+    ("M45 tur sonu yedek sesi çalmaz (sekme / dünya geçişi sessiz kalır)", ROUTER,
+     "        turBasiYiginlari.removeAll()\n        dokunusSesi()\n", "        turBasiYiginlari.removeAll()\n", "S"),
+    ("M46 çalan ses sırayı boşaltmaz (ikinci ses)", ROUTER,
+     "        guard bekleyenSes else { return }\n        bekleyenSes = false\n", "        guard bekleyenSes else { return }\n", "S"),
+    ("M47 itmeYutuldu sesi düşürmez", ROUTER, "    private func itmeYutuldu() {\n        bekleyenSes = false\n",
+     "    private func itmeYutuldu() {\n        _ = bekleyenSes\n", "S"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]
 
