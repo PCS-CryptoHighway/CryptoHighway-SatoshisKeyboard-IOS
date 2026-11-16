@@ -23,6 +23,9 @@ DEFTER = "CryptoHighway/Components/Proving/ProvingLedgerView.swift"
 RH_KAYNAK = "CryptoHighway/Components/RecordHall/RecordHallKaynak.swift"
 RH_VIEW = "CryptoHighway/Components/RecordHall/RecordHallView.swift"
 RH_EN = "CryptoHighway/Localization/en.lproj/RecordHall.strings"
+SRV = "srv/src/features/leverage/activeMission/activeMission.controller.ts"
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from sunucu_kok import ortak_kok  # noqa: E402 — nöbetle aynı kök (SK_SUNUCU_WORKTREE / CHW_SERVER)
 
 MUTANTLAR = [
     ("M1 kapanış yalnız tik (dolum okunmaz)", MODEL,
@@ -61,13 +64,18 @@ MUTANTLAR = [
     ("M19 ikinci satır (dolum) eklenir", RH_VIEW, 'alan("recordhall.file.closingTick", sayi(dosya.closePrice))',
      'alan("recordhall.file.closingTick", sayi(dosya.closePrice))\n            alan("recordhall.file.closingTick", sayi(dosya.entry))', "R"),
     ("M20 tik sözü değişir", RH_EN, '"THE TICK THAT CLOSED IT";', '"CLOSED AT";', "R"),
+    ("M21 Server closePrice'ı siler (geri düşüş kırılır)", SRV, "  'filledPrice',\n", "  'filledPrice',\n  'closePrice',\n", "S"),
+    ("M22 Server exitPrice'ı siler", SRV, "  'filledPrice',\n", "  'filledPrice',\n  \"exitPrice\",\n", "S"),
+    ("KONTROL Server alanı iner → BAĞLI, yeşil", SRV, "  // Strip internal fields\n",
+     "  result.exitPrice = result.closeFill ?? null;\n  // Strip internal fields\n", None),
     ("KONTROL yorum satırı", MODEL, "    var exitPrice: KapanisDolumu? = nil\n",
      "    var exitPrice: KapanisDolumu? = nil\n    // kontrol\n", None),
 ]
 
 
 def kos(kok: Path) -> tuple[int, str]:
-    env = dict(os.environ, SK_K162_KOK=str(kok))
+    env = dict(os.environ, SK_K162_KOK=str(kok), CHW_SERVER=str(kok / "srv"))
+    env.pop("SK_SUNUCU_WORKTREE", None)
     p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, env=env, timeout=900)
     return p.returncode, (p.stdout + p.stderr).strip()
 
@@ -81,6 +89,9 @@ def main() -> int:
             hedef = kopya / f.relative_to(KOK)
             hedef.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, hedef)
+        srv = kopya / SRV
+        srv.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ortak_kok("ev") / SRV.removeprefix("srv/"), srv)
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:
@@ -97,7 +108,7 @@ def main() -> int:
             p.write_text(t, encoding="utf-8")
             son = c.splitlines()[-1][:100] if c else ""
             if beklenen is None:
-                ok = k == 0
+                ok = k == 0 and ("BAĞLI" not in ad or "Server alanı BAĞLI" in c)
             else:
                 ok = k != 0 and any(l.strip().startswith(beklenen + " ") for l in c.splitlines())
             tamam += ok

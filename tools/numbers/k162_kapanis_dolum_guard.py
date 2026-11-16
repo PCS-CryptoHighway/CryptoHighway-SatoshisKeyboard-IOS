@@ -25,6 +25,13 @@ CLOSED IT» mark'ta kalır (d).
      yazar, `RecordHallView` `recordhall.file.closingTick` alanına `dosya.closePrice` basar; RecordHall* kodunda
      `kapanisFiyati` / `exitPrice` YOK (yanlışlıkla dolum okumasın); söz EN «THE TICK THAT CLOSED IT» · TR «KAPATAN TICK»
      (`RecordHall.strings` + `RecordHallMetin` yedeği) değişmez; ikinci satır yok (alan tek kez).
+  S  SÖZLEŞME (`/active-intel` Classic satırı, sunucu kökü `sunucu_kok` kapısından: `SK_SUNUCU_WORKTREE` / `CHW_SERVER`)
+     — (S1) `activeMission.controller.ts` `INTERNAL_FIELDS` ne `closePrice`'ı (geri düşüş, karar c) ne `exitPrice`'ı
+     (dolum, karar b) teldan siler. (S2) DURUM: `sanitizeMission` `result.exitPrice`'ı yazıyorsa «BAĞLI», yazmıyorsa
+     «BEKLİYOR» — ikisi de YEŞİL: alan yokken istemci `closePrice` basar (bugünkü sayı), alan inince dolum basar;
+     iOS tarafında alan isteğe bağlıdır (`ios_sozlesme_guard` opsiyonel alanı yargılamaz; çözülme D yasasında).
+     İniş sırası serbesttir: önce iOS → bugünkü sayı; önce Server → eski iOS alanı yok sayar (Swift bilinmeyen anahtarı
+     atlar). Kontrolcü dosyası okunamazsa 🔴 (ölçülemedi).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/k162_kapanis_dolum_guard.py · Mutasyon: `k162_kapanis_dolum_mutasyon.py` (SK_K162_KOK=<kopya>).
@@ -50,6 +57,7 @@ BUYUK = UYG / "Utils" / "BuyukHarf.swift"
 LISTE = UYG / "Components" / "CryptoMarket" / "TradesList.swift"
 KART = UYG / "Components" / "CryptoMarket" / "TradesCard.swift"
 RH = UYG / "Components" / "RecordHall"
+SRV_KONTROLCU = Path("src/features/leverage/activeMission/activeMission.controller.ts")
 RH_SOZ = [(UYG / "Localization" / "en.lproj" / "RecordHall.strings", '"recordhall.file.closingTick" = "THE TICK THAT CLOSED IT";'),
           (UYG / "Localization" / "tr.lproj" / "RecordHall.strings", '"recordhall.file.closingTick" = "KAPATAN TICK";'),
           (RH / "RecordHallMetin.swift", '"recordhall.file.closingTick": "THE TICK THAT CLOSED IT",')]
@@ -275,13 +283,38 @@ def recordhall(yasa: dict[str, list[str]]) -> int:
     return n_dosya
 
 
+def sozlesme(yasa: dict[str, list[str]]) -> str:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+    from sunucu_kok import ortak_kok  # noqa: E402 — sunucu kökü tek kapıdan (iOS-KOPRU-18)
+    kok = ortak_kok("ev")
+    f = kok / SRV_KONTROLCU
+    try:
+        ham = f.read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"Server kontrolcüsü okunamadı ({kok.name}/{SRV_KONTROLCU}): {e} — ölçülemedi")
+        return "ÖLÇÜLEMEDİ"
+    kod = yorumsuz(ham)
+    m = re.search(r"const INTERNAL_FIELDS = \[(.*?)\]", kod, flags=re.S)
+    if not m:
+        yasa["S"].append("`INTERNAL_FIELDS` bulunamadı (silinen alan listesi ölçülemedi)")
+    else:
+        for ad in ("closePrice", "exitPrice"):
+            if re.search(r"['\"]" + ad + r"['\"]", m.group(1)):
+                yasa["S"].append(f"`INTERNAL_FIELDS` `{ad}`'ı teldan siliyor — "
+                                 + ("geri düşüş (karar c) kırılır" if ad == "closePrice" else "dolum (karar b) istemciye inmez"))
+    if "sanitizeMission" not in kod:
+        yasa["S"].append("`sanitizeMission` bulunamadı (Classic satırının tel biçimi ölçülemedi)")
+    return "BAĞLI" if re.search(r"\bresult\.exitPrice\s*=", kod) else "BEKLİYOR"
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"D": [], "K": [], "R": [], "V1": []}
+    yasa: dict[str, list[str]] = {"D": [], "K": [], "R": [], "S": [], "V1": []}
     kaynaklar = [(ad, oku(p, yasa)) for ad, p in
                  (("a.swift", MODEL), ("b.swift", RECKONING), ("c.swift", KOPRU), ("d.swift", BUYUK))]
     n, nk = cozumleme(yasa, kaynaklar) if all(m for _, m in kaynaklar) else (0, 0)
     nr = kapanis_yuzeyleri(yasa)
     nh = recordhall(yasa)
+    durum = sozlesme(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 k162_kapanis_dolum:")
@@ -292,7 +325,8 @@ def main() -> int:
     print(f"✅ k162_kapanis_dolum: D {n} çözümleme vakası (alanlı metin/sayı → dolum · alansız/null/bozuk → closePrice, "
           f"satır düşmez, ham tik aynen) · K Classic kart (Entry / Close · Filled at · ENGRAVE) + köprü {nk} vaka "
           f"(Proving closed at + Reckoning) dolum · rol haritası {nr} okuma sınıflı · R RecordHall tiki mark'ta ({nh} dosya, "
-          f"dolum okuması 0, söz EN + TR aynen)")
+          f"dolum okuması 0, söz EN + TR aynen) · S `/active-intel` `closePrice` + `exitPrice` silinmez, Server alanı {durum}"
+          + (" (istemci bugün `closePrice` basar)" if durum == "BEKLİYOR" else ""))
     return 0
 
 
