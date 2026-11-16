@@ -382,15 +382,21 @@ struct SKUstBar: View {
             let baslik = Text(d.bitiyor ? AppLocale.t("sk.bar.trial.ends", value: "TRIAL ENDS")
                                         : AppLocale.t("sk.bar.trial", value: "TRIAL"))
             let kademe = Text(SKOrsMetin.kademeAdi(d.tier))
-            // X347 · YUVA: çipin genişliği saatin `m:ss` hâlinden (gizli ölçü metni). Uzak biçim TR'de 5 karakter uzun
-            // («0 SA 24 DK» ↔ «24:59»): çip `.fixedSize()` taşıdığı için 169 → 207 pt büyüyor, üst şeridi merdivenin bir
-            // alt basamağına / kaymaya itiyordu (her yeni oyuncuda 25 dk). Görünen metin yuvanın üstüne çizilir ve
-            // şeridin kendi basamaklarıyla (`SKYuvaMetni`: punto + aralık birlikte, tabana dek) yuvaya sığar; çip eski
-            // genişliğinde kalır, 5 dk eşiğinde de oynamaz. Kısa biçimde («24 dk») metin yuvaya eşittir, ölçek 1.
+            // X347 · YUVA: çipin genişliği iki biçimin GENİŞ olanından (gizli ölçü metinleri): saatin `m:ss` hâli
+            // («24:59») ve uzak biçim («24 DK» · «24M»; Onay 291 B, rozet rolünde büyük harf). Çip `.fixedSize()` taşır:
+            // yuvasız uzun biçim çipi büyütüp üst şeridi merdivenin bir alt basamağına / kaymaya iterdi. Görünen metin
+            // yuvanın üstüne çizilir ve şeridin kendi basamaklarıyla (`SKYuvaMetni`: punto + aralık birlikte) sığar.
+            // Mono temada iki biçim eşit genişlikte; Inter temasında uzak biçim 0,9 pt geniş — yuva onu da kapsar,
+            // metin ölçek 1'de kalır (kardeş çiplerle aynı boy), 5 dk eşiğinde çip oynamaz (Onay 291 NOT-4).
             SKYuvaMetni {
-                (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
-                    .rdlYazi(.rozet)
-                    .skTekSatir()
+                ZStack {
+                    (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                    (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)
+                        .rdlYazi(.rozet)
+                        .skTekSatir()
+                }
             } icerik: {
                 (baslik + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)
                     .rdlYazi(.rozet)

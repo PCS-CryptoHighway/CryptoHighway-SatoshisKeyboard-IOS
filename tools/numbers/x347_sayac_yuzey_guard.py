@@ -12,8 +12,12 @@ satırdır, VoiceOver'a kısaltmasız okunur.
   S · Saf sınav (swiftc; gerçek `CountdownCadence.swift` + `TimeWindow` + `SureBirimi` + `SKM3Bicim.sure` / `geriSayim` +
       `SKDenemeGorunumu.swift` + `SKDenemeKurali.sayacMetni` + `SKP09Sunum.kalan`): kalan 0 … 90.000 sn (üç kesirle) —
       adım > 1 sn iken ÜÇ yüzey metni de `TimeWindow.uzak` (saniyesiz), kalan ≤ 5 dk iken yüzeyin saniyeli biçimi.
-      Deneme çipi 6 dk 9 sn'den aşağı: «0 sa 6 dk» → «0 sa 5 dk» → «5:00» → «4:59». Sesli metin görünenle AYNI
+      Deneme çipi 6 dk 9 sn'den aşağı: «6 dk» → «5 dk» → «5:00» → «4:59». Sesli metin görünenle AYNI
       çözünürlükte: uzakken saniye söylenmez, dakika içinde değişmez; TR + EN örnekleri.
+      BİÇİM (Onay 291, `DENETIM-TR-ONAY-291.md` «Kesin baytlar»; S7 – S9 sınır dizileri TR + EN birebir): ≥ 1 gün
+      «6 gün 23 sa» · 1 sa – 1 gün «7 sa 3 dk» · 5 dk – 1 sa «14 dk» («0 sa» öneki yok) · ≤ 5 dk yüzeyin saniyeli
+      ailesi (D:SS «4:59» · saat «00:04:59» · P09 «04:59» · `.hms` «4 dk 59 sn», 1 dakikanın altında «59 sn») ·
+      durağan satırın son 59 saniyesi «0 dk».
   D · Deneme: üst çubuk çipi ve açılım sineması `SKDenemeKurali.sayacMetni` (tek kapı); `saatMetni(` yalnız onun
       yakın dalında; sinema satırı takvimli (`TimelineView(.countdown(deadline: bitisAni))`).
   R · Sinyal şeridi: biçim çağrısı saf bloğun DIŞINDA — görünüm `bicim: SKM3Bicim.geriSayim` verir.
@@ -169,15 +173,47 @@ print("S6tr", [TimeWindow.sesli(7 * 3600 + 3 * 60 + 20), TimeWindow.sesli(840), 
 AppLocale.paraDili = .en
 print("S6en", [TimeWindow.sesli(7 * 3600 + 3 * 60 + 20), TimeWindow.sesli(840), TimeWindow.sesli(299), TimeWindow.sesli(93_600),
                TimeWindow.sesli(200, duragan: true), SKM3Bicim.geriSayimSesli(299.2), SKDenemeKurali.sayacSesli(1_440_500)].joined(separator: " | "))
+// S7 – S9 · Onay 291 sınır dizileri (`DENETIM-TR-ONAY-291.md` «Sınır dizileri», birebir), TR + EN.
+func dizi(_ a: [String]) -> String { a.joined(separator: " → ") }
+for (dil, ek) in [(SKParaDili.tr, "tr"), (.en, "en")] {
+    AppLocale.paraDili = dil
+    // S7g 1 gün · S7s 1 saat (uzak biçim; 3 539 sn = 58 dk)
+    print("S7g" + ek, dizi([86_400, 86_399].map { TimeWindow.uzak($0) }))
+    print("S7s" + ek, dizi([3_660, 3_600, 3_599, 3_539].map { TimeWindow.uzak($0) }))
+    // S7d 5 dk · D:SS ailesi (`SKM3Bicim.geriSayim`) ve deneme çipi (aynı dizi) · S7c saat ailesi · S7p P09
+    print("S7d" + ek, dizi([360, 359, 301, 300, 299, 1].map { SKM3Bicim.geriSayim(TimeInterval($0)) }))
+    print("S7t" + ek, dizi([360, 359, 301, 300, 299, 1].map { SKDenemeKurali.sayacMetni(Int64($0) * 1_000) }))
+    print("S7c" + ek, dizi([360, 301, 300, 299, 298].map { TimeWindow.sayac($0, yakin: .clock) }))
+    print("S7p" + ek, dizi([301, 300, 299].map { SKP09Sunum.kalan((1_000_000 + Double($0)) * 1_000, simdi: t0) }))
+    // S8 `.hms` ailesi: 5 dk eşiği → 1 dk sınırı → son saniye; ≥ 1 sa hâli değişmez («1 sa 05 dk 09 sn»).
+    print("S8" + ek, dizi([360, 301, 300, 299, 245, 60, 59, 9, 1].map { TimeWindow.sayac($0, yakin: .hms) }))
+    print("S8b" + ek, TimeWindow.text(3_909, format: .hms))
+    // S9 durağan satırlar (takvimsiz, `uzak`): 5 dk altı dakikayla, son 59 saniye «0 dk» · S9y yüzeyler: 14 dk · 24 dk
+    print("S9" + ek, dizi([299, 60, 59, 0].map { TimeWindow.uzak($0) }))
+    print("S9y" + ek, dizi([TimeWindow.uzak(14 * 60 + 59), SKDenemeKurali.sayacMetni(1_499_000)]))
+}
+AppLocale.paraDili = .tr
 '''
 BEKLENEN = {
     "S1": "0 ",
-    "S2": "0 sa 6 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 5:00 | 4:59 | 4:58",
-    "S3": "0 sa 25 dk | 0 sa 24 dk | 0 sa 24 dk | 0 sa 24 dk",
-    "S4": "0 sa 59 dk|0 sa 5 dk|5:00|0:01",
+    "S2": "6 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5:00 | 4:59 | 4:58",
+    "S3": "25 dk | 24 dk | 24 dk | 24 dk",
+    "S4": "59 dk|5 dk|5:00|0:01",
     "S5": "0 ",
     "S6tr": "7 saat 3 dakika | 14 dakika | 4 dakika 59 saniye | 1 gün 2 saat | 3 dakika | 5 dakika | 24 dakika",
     "S6en": "7 hours, 3 minutes | 14 minutes | 4 minutes, 59 seconds | 1 day, 2 hours | 3 minutes | 5 minutes | 24 minutes",
+    # Onay 291 — kesin baytlar (TR · EN).
+    "S7gtr": "1 gün 0 sa → 23 sa 59 dk", "S7gen": "1d 0h → 23h 59m",
+    "S7str": "1 sa 1 dk → 1 sa 0 dk → 59 dk → 58 dk", "S7sen": "1h 1m → 1h 0m → 59m → 58m",
+    "S7dtr": "6 dk → 5 dk → 5 dk → 5:00 → 4:59 → 0:01", "S7den": "6m → 5m → 5m → 5:00 → 4:59 → 0:01",
+    "S7ttr": "6 dk → 5 dk → 5 dk → 5:00 → 4:59 → 0:01", "S7ten": "6m → 5m → 5m → 5:00 → 4:59 → 0:01",
+    "S7ctr": "6 dk → 5 dk → 00:05:00 → 00:04:59 → 00:04:58", "S7cen": "6m → 5m → 00:05:00 → 00:04:59 → 00:04:58",
+    "S7ptr": "5 dk → 05:00 → 04:59", "S7pen": "5m → 05:00 → 04:59",
+    "S8tr": "6 dk → 5 dk → 5 dk 00 sn → 4 dk 59 sn → 4 dk 05 sn → 1 dk 00 sn → 59 sn → 9 sn → 1 sn",
+    "S8en": "6m → 5m → 5m 00s → 4m 59s → 4m 05s → 1m 00s → 59s → 9s → 1s",
+    "S8btr": "1 sa 05 dk 09 sn", "S8ben": "1h 05m 09s",
+    "S9tr": "4 dk → 1 dk → 0 dk → 0 dk", "S9en": "4m → 1m → 0m → 0m",
+    "S9ytr": "14 dk → 24 dk", "S9yen": "14m → 24m",
 }
 
 
@@ -330,9 +366,15 @@ def main() -> int:
     yasa("D", tor.count("saatMetni(") == 2 and "saatMetni(kalanMs)" in blok(tor, "static func sayacYuvasi("),
          f"sinema `saatMetni`yi doğrudan basıyor ({tor.count('saatMetni(')} çağrı; yalnız `sayacMetni`nin yakın dalı + çipin yuva ölçüsü)")
     # Çip YUVASI: genişlik `m:ss` hâlinden (gizli ölçü), görünen metin yuvanın üstünde basamaklarla sığar — iki biçimde de eski genişlik.
-    yuva = re.search(r'SKYuvaMetni \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacYuvasi\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*(?:\.textCase\(nil\)\s*)?'
-                     r'\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)\s*\} icerik: \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacMetni\(d\.kalanMs\) \+ " · "\) \+ kademe\)', ub)
-    yasa("D", bool(yuva), "deneme çipi yuvasız: uzak biçimde çip büyür, üst şeridi küçültür / kaydırır (`sayacYuvasi` gizli ölçü + `SKYuvaMetni`)")
+    # Onay 291 NOT-4: yuva İKİ biçimin geniş olanı (`m:ss` + uzak biçim; Inter'de uzak biçim 0,9 pt geniş) · B1: rolün büyük
+    # harfi korunur (çipte `.textCase(nil)` yok).
+    _yz = r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.{}\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)'
+    yuva = re.search(r'SKYuvaMetni \{\s*ZStack \{\s*' + _yz.format("sayacYuvasi") + r'\s*' + _yz.format("sayacUzakYuvasi") + r'\s*\}\s*\} icerik: \{\s*'
+                     + _yz.format("sayacMetni"), ub)
+    yasa("D", bool(yuva), "deneme çipi yuvası iki biçimin geniş olanı değil (`sayacYuvasi` m:ss + `sayacUzakYuvasi` uzak biçim, gizli ölçü + `SKYuvaMetni`)")
+    yasa("D", "TimeWindow.uzak(sayacSaniyesi(kalanMs))" in bosluksuz(blok(tor, "static func sayacUzakYuvasi(")),
+         "`sayacUzakYuvasi` uzak biçimi (`TimeWindow.uzak`) ölçmüyor")
+    yasa("D", ".textCase(nil)" not in blok(ub, "private func denemeCipi("), "deneme çipi rozet rolünün büyük harfini kapatıyor (Onay 291 B1: «DENEME 24 DK · PARAGON»)")
     ym = blok(ub, "private struct SKYuvaMetni")
     yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym
          and bool(re.search(r"yuva\(\)\s*\.hidden\(\)\s*\.overlay \{", ym)),

@@ -26,7 +26,8 @@ YASA: metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez.
   K · KALAN borç 0 (X347, 2026-11-16): sinyal şeridi · deneme çipi · P14 × 2 · P08 ve — orkestra KARAR'ı ile (plan § 0.3
       rol kuralı; `sk_p14_gosterge_guard` G3'ün adlı X347 istisnası) — P06 zamana-yayma koşusu kapandı. Kapanan borç geri
       gelmez (`KAPANAN`: o dosyalarda saniye basan çağrı 0). Yeni borç eklenirse tablo `KALAN`; sayı artarsa 🔴.
-  U · UZAK BİÇİM TEK YERDE (X347): `TimeWindow.uzak` tek satır (`ledger(secs)`); kapı (`saniyeBasilir ? yakın : uzak`)
+  U · UZAK BİÇİM TEK YERDE (X347 · Onay 291 B): `TimeWindow.uzak` tek satır (1 saatin altında `SureBirimi.dakika`
+      «14 dk», üstünde `ledger(secs)`); kapı (`saniyeBasilir ? yakın : uzak`)
       yalnız `TimeWindow.sayac`ta — `saniyeBasilir(` çekirdek dışında 0, `TimeWindow.ledger` çekirdek dışında 0 (durağan
       uzak pencere satırları da `uzak` okur). Biçim kararı değişirse tek satır değişir.
   P · Donmuş kadans: `.periodic(… by: CountdownCadence.interval(…))` kurulumda BİR KEZ okunur → hiçbir yerde yok.
@@ -137,7 +138,7 @@ BEKLENEN = {
     "S2a": "[11, 60, 60, 60]", "S2b": "[1, 10, 10]", "S2c": "[1, 1, 1]", "S2d": "[30, 1, 10]",
     "S2e": "[1, 1, 1]", "S2f": "[60, 60, 60]", "S2g": "[60, 60, 60]", "S2h": "[10, 10, 10, 10]",
     "S3tr": "9 sa 22 dk | 9 sa 21 dk | 9 sa 20 dk | 9 sa 19 dk",
-    "S3es": "0 sa 6 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 0 sa 5 dk | 00:05:00 | 00:04:59 | 00:04:58",
+    "S3es": "6 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 00:05:00 | 00:04:59 | 00:04:58",
     "S3en": "9h 22m | 9h 21m | 9h 20m | 9h 19m",
     "S4": "true false false true",
 }
@@ -232,7 +233,7 @@ def main() -> int:
     yasa("T", "staticfuncsayac(_secs:Int,yakin:Format=.clock)->String{sayac(secs){text($0,format:yakin)}}" in bosluksuz(et),
          "`TimeWindow.sayac(_:yakin: Format)` tek kapıdan geçmiyor")
     # U · uzak biçim tek satır; kapı ve `.ledger` çekirdek dışına sızmaz.
-    yasa("U", bosluksuz(et).count("staticfuncuzak(_secs:Int)->String{ledger(secs)}") == 1, "`TimeWindow.uzak` tek satır değil (`ledger(secs)`)")
+    yasa("U", bosluksuz(et).count("staticfuncuzak(_secs:Int)->String{secs<3_600?SureBirimi.dakika(max(0,secs)/60):ledger(secs)}") == 1, "`TimeWindow.uzak` tek satır değil (1 sa altı dakika, üstü `ledger`)")
     for rel, t in kodlar.items():
         if rel not in (KADANS, ETIKET) and (n := t.count("saniyeBasilir(")):
             yasa("U", False, f"{rel}: `saniyeBasilir(` {n} kez — kapı yalnız `TimeWindow.sayac`ta")

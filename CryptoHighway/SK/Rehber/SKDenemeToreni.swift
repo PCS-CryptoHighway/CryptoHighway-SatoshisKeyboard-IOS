@@ -122,7 +122,7 @@ struct SKDenemeToreni: View {
 /// takvimini (`CountdownCadence`) ve uzak biçimi (`TimeWindow.uzak`) okur. Üst çubuk çipi ve açılım sineması okur.
 extension SKDenemeKurali {
     /// CANLI deneme saati — kadansın çözünürlüğünde, tek kapıdan (`TimeWindow.sayac`). Takvim saniyelikken (kalan
-    /// ≤ 5 dk) `saatMetni` («4:59»); öncesinde dakika çözünürlüklü uzak biçim («0 sa 24 dk»): çip 10 sn'de bir
+    /// ≤ 5 dk) `saatMetni` («4:59»); öncesinde dakika çözünürlüklü uzak biçim («24 dk» · «24m»): çip 10 sn'de bir
     /// tazelenirken saniye hanesi onar onar atlıyordu (ilk 25 dakika). Yuvarlama `saatMetni` ile aynı (yukarı).
     static func sayacMetni(_ kalanMs: Int64) -> String {
         TimeWindow.sayac(sayacSaniyesi(kalanMs)) { _ in saatMetni(kalanMs) }
@@ -133,10 +133,16 @@ extension SKDenemeKurali {
         TimeWindow.sesli(sayacSaniyesi(kalanMs))
     }
 
-    /// Üst çubuk çipinin YUVA metni (X347): çip, saatin `m:ss` hâlinin genişliğinde durur — uzak biçim («0 sa 24 dk»)
-    /// daha uzun olduğunda çip büyümez, metin yuvaya sığar (tek satır sözleşmesi). Yalnız ölçü için; ekrana basılmaz.
+    /// Üst çubuk çipinin YUVA metinleri (X347 · Onay 291 NOT-4): çip, İKİ biçimin geniş olanında durur — saatin `m:ss`
+    /// hâli («24:59») ve uzak biçim («24 dk» · «24m»). Mono temada ikisi eşit; Inter temasında uzak biçim 0,9 pt geniş:
+    /// yalnız `m:ss` yuvası metni bir basamak küçültürdü (rozet rolü kardeş çiplerden küçük). İkisi her saniye ölçülür
+    /// (son 5 dakikada da): 5 dk eşiğinde yuva oynamaz. Yalnız ölçü için; ekrana basılmaz.
     static func sayacYuvasi(_ kalanMs: Int64) -> String {
         saatMetni(kalanMs)
+    }
+
+    static func sayacUzakYuvasi(_ kalanMs: Int64) -> String {
+        TimeWindow.uzak(sayacSaniyesi(kalanMs))
     }
 
     private static func sayacSaniyesi(_ kalanMs: Int64) -> Int {

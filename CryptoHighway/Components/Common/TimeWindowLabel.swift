@@ -26,7 +26,7 @@ enum TimeWindow {
     /// Metin formatları — mevcut yüzeylerin birebir çıktıları.
     enum Format {
         case ledger   // "2d 6h" / "2h 11m"   (takvim/başlık — dakika çözünürlüğü)
-        case hms      // "47h 59m 59s"        (kapanış penceresi)
+        case hms      // "4m 59s" / "59s"     (kapanış penceresi; sıfır öncü birim basılmaz)
         case clock    // "71:59:59"           (pill'ler; saat 24'ü aşabilir)
     }
 
@@ -77,9 +77,12 @@ enum TimeWindow {
 
     static func hms(_ secs: Int) -> String {
         let s = max(0, secs)
-        // KARAR 58 (d): EN `1h 05m 09s` · TR `1 sa 05 dk 09 sn`
-        return SureBirimi.saat(s / 3600) + " " + SureBirimi.dakika(String(format: "%02d", (s % 3600) / 60))
-            + " " + SureBirimi.saniye(String(format: "%02d", s % 60))
+        // KARAR 58 (d): EN `1h 05m 09s` · TR `1 sa 05 dk 09 sn`. Onay 291: sıfır öncü birim düşer; öncü birim
+        // dolgusuz, ardındakiler iki haneli — «4 dk 59 sn» · «4m 59s», 1 dakikanın altında «59 sn» · «59s».
+        if s < 60 { return SureBirimi.saniye(s) }
+        let sn = SureBirimi.saniye(String(format: "%02d", s % 60))
+        if s < 3600 { return SureBirimi.dakika(s / 60) + " " + sn }
+        return SureBirimi.saat(s / 3600) + " " + SureBirimi.dakika(String(format: "%02d", (s % 3600) / 60)) + " " + sn
     }
 
     static func clock(_ secs: Int) -> String {
@@ -93,10 +96,11 @@ enum TimeWindow {
 extension TimeWindow {
     /// UZAK geri sayım biçimi — TEK YER (X347). Takvim saniyelik DEĞİLKEN (kalan
     /// > 5 dk) her canlı geri sayım bunu basar: uygulamanın var olan uzak pencere
-    /// kalıbı `.ledger` («7 sa 3 dk» · «7h 3m»; 1 saatin altında «0 sa 14 dk»).
+    /// kalıbı `.ledger` («7 sa 3 dk» · «7h 3m»); 1 saatin altında yalnız dakika («14 dk» · «14m», `SureBirimi.dakika`;
+    /// Onay 291 B — «0 sa» öneki basılmaz, aşağı kırpar: durağan satırın son 59 saniyesi «0 dk»).
     /// Biçim kararı değişirse YALNIZ bu satır değişir; yüzeyler dokunulmaz. Durağan (takvimsiz) uzak pencere
     /// satırları da (sezon / etkinlik / haftalık kapanış) bunu okur: canlı sayaçla aynı rol, aynı biçim.
-    static func uzak(_ secs: Int) -> String { ledger(secs) }
+    static func uzak(_ secs: Int) -> String { secs < 3_600 ? SureBirimi.dakika(max(0, secs) / 60) : ledger(secs) }
 
     /// TEK KAPI (X341 · X347) — canlı geri sayım metni kadansın çözünürlüğünde.
     /// Takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk)

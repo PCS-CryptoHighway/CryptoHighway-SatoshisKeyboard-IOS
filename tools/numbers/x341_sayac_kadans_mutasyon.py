@@ -61,7 +61,7 @@ MUTANTLAR = [
      "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))", "K"),
     ("M19 deneme çipi yine m:ss (kapanan borç)", USTBAR, "SKDenemeKurali.sayacMetni(d.kalanMs)", "SKDenemeKurali.saatMetni(d.kalanMs)", "K"),
     ("M20 uzak biçim ikinci yerde (kapı `ledger`ı doğrudan basar)", ETIKET, "? yakin(secs) : uzak(secs)", "? yakin(secs) : ledger(secs)", "T"),
-    ("M21 uzak biçim tek satır değil", ETIKET, "static func uzak(_ secs: Int) -> String { ledger(secs) }",
+    ("M21 uzak biçim tek satır değil", ETIKET, "static func uzak(_ secs: Int) -> String { secs < 3_600 ? SureBirimi.dakika(max(0, secs) / 60) : ledger(secs) }",
      "static func uzak(_ secs: Int) -> String { hms(secs) }", "U"),
     ("M22 kapı ikinci yerde (geriSayim kendi dalını kurar)", ISTEMCI, "        return TimeWindow.sayac(tam) { _ in sure(saniye) }",
      "        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.uzak(tam)", "U"),

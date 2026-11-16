@@ -122,7 +122,19 @@ MUTANTLAR = [
     ("M29 P09 SPACE sayacı hep saniyeli", P09, "        TimeWindow.sayac(kalanSaniye(hedefMs, simdi: simdi)) { String(format: \"%02d:%02d\", $0 / 60, $0 % 60) }\n",
      "        { (s: Int) in String(format: \"%02d:%02d\", s / 60, s % 60) }(kalanSaniye(hedefMs, simdi: simdi))\n", "S"),
     ("M30 geriSayim hep saniyeli", ISTEMCI, "        return TimeWindow.sayac(tam) { _ in sure(saniye) }\n", "        _ = tam\n        return sure(saniye)\n", "S"),
-    ("M31 uzak biçim saniye basar", ETIKET, "    static func uzak(_ secs: Int) -> String { ledger(secs) }\n", "    static func uzak(_ secs: Int) -> String { hms(secs) }\n", "S"),
+    ("M31 uzak biçim saniye basar", ETIKET, "    static func uzak(_ secs: Int) -> String { secs < 3_600 ? SureBirimi.dakika(max(0, secs) / 60) : ledger(secs) }\n", "    static func uzak(_ secs: Int) -> String { hms(secs) }\n", "S"),
+    # Onay 291 — biçim (S7 – S9) ve deneme çipi yuvası (D)
+    ("M54 `.hms` sıfır saat geri gelir («0 sa 04 dk 59 sn»)", ETIKET, '        if s < 3600 { return SureBirimi.dakika(s / 60) + " " + sn }\n', "", "S"),
+    ("M55 `.hms` 1 dk altında «0 dk 59 sn»", ETIKET, "        if s < 60 { return SureBirimi.saniye(s) }\n", "", "S"),
+    ("M56 `.hms` öncü dakika dolgulu («04 dk 59 sn»)", ETIKET, 'return SureBirimi.dakika(s / 60) + " " + sn', 'return SureBirimi.dakika(String(format: "%02d", s / 60)) + " " + sn', "S"),
+    ("M57 uzak biçimde «0 sa» öneki geri gelir (RET A)", ETIKET, "{ secs < 3_600 ? SureBirimi.dakika(max(0, secs) / 60) : ledger(secs) }", "{ ledger(secs) }", "S"),
+    ("M58 1 saat sınırı kayar («60 dk»)", ETIKET, "{ secs < 3_600 ? SureBirimi.dakika(", "{ secs <= 3_600 ? SureBirimi.dakika(", "S"),
+    ("M59 uzak biçim yukarı yuvarlar (durağan «0 dk» yok)", ETIKET, "SureBirimi.dakika(max(0, secs) / 60)", "SureBirimi.dakika((max(0, secs) + 59) / 60)", "S"),
+    ("M60 çip yuvası yalnız m:ss (Inter'de 0,9 pt dar)", USTBAR, '                    (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)\n'
+     "                        .rdlYazi(.rozet)\n                        .skTekSatir()\n", "", "D"),
+    ("M61 çipte birim küçük harf (RET B2 «DENEME 24 dk»)", USTBAR, 'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n',
+     'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n                    .textCase(nil)\n', "D"),
+    ("M62 uzak yuva m:ss ölçer", TOREN, "        TimeWindow.uzak(sayacSaniyesi(kalanMs))\n", "        saatMetni(kalanMs)\n", "D"),
     ("KONTROL yorum satırı", ISTEMCI, "enum SKM3Bicim {", "// kontrol\nenum SKM3Bicim {", None),
 ]
 
