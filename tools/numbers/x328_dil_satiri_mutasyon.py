@@ -38,19 +38,29 @@ struct X328MutantSecim: View {
 }
 '''
 
+ESKI_DAIRE_ONCE = """                        Spacer()
+
+                        if isSelected {"""
+ESKI_DAIRE_SONRA = """                        Spacer()
+
+                        Button { sec() } label: { Circle().frame(width: 24, height: 24) }
+
+                        if isSelected {"""
+
 MUTANTLAR = [
-    ("M1 satır dokunuşu sökülür", DIL, "        .contentShape(Rectangle())\n        .onTapGesture { sec() }\n", "", "S"),
-    ("M2 yalnız contentShape kalır", DIL, "        .onTapGesture { sec() }\n", "", "S"),
-    ("M3 satır ayrı eylem (sessiz action)", DIL, ".onTapGesture { sec() }", ".onTapGesture { action() }", "E"),
-    ("M4 daire eski çift eylem", DIL, "                    Button {\n                        sec()\n                    } label: {",
-     "                    Button {\n                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)\n"
-     "                        action()\n                    } label: {", "E"),
-    ("M5 sec() sesi düşer", DIL, "        SFXManager.shared.playEnhanced(.success, haptic: .successPop)\n        action()\n    }",
+    ("M1 contentShape düşer (Spacer boşluğu ölü)", DIL, "            .contentShape(Rectangle())\n", "", "S"),
+    ("M2 satır onTapGesture'a döner", DIL, "            .contentShape(Rectangle())\n        }\n        .buttonStyle(ScaleButtonStyle())",
+     "            .contentShape(Rectangle())\n            .onTapGesture { sec() }\n        }\n        .buttonStyle(ScaleButtonStyle())", "S"),
+    ("M3 satır sessiz action çağırır", DIL, "        Button {\n            sec()\n        } label: {",
+     "        Button {\n            action()\n        } label: {", "E"),
+    ("M4 sec() sesi düşer", DIL, "        SFXManager.shared.playEnhanced(.success, haptic: .successPop)\n        action()\n    }",
      "        action()\n    }", "E"),
-    ("M6 contentShape düşer (Spacer boşluğu ölü)", DIL, "        .contentShape(Rectangle())\n        .onTapGesture", "        .onTapGesture", "S"),
-    ("M7 English satırı bileşensiz", DIL, "                    ChooseLanguageItem(\n                        flagName: \"en-flag\"",
+    ("M5 merdiven stili düşer", DIL, "        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven\n", "        .buttonStyle(.plain)\n", "S"),
+    ("M6 VoiceOver seçili hâli düşer", DIL, "        .accessibilityAddTraits(isSelected ? .isSelected : [])\n", "", "S"),
+    ("M7 ikinci (iç) düğme doğar", DIL, ESKI_DAIRE_ONCE, ESKI_DAIRE_SONRA, "S"),
+    ("M8 English satırı bileşensiz", DIL, "                    ChooseLanguageItem(\n                        flagName: \"en-flag\"",
      "                    ChooseLanguageItemEski(\n                        flagName: \"en-flag\"", "R"),
-    ("M8 yeni radyo kalıbı satırsız doğar", None, None, RADYO, "R"),
+    ("M9 yeni radyo kalıbı satırsız doğar", None, None, RADYO, "R"),
     ("KONTROL yorum satırı", DIL, "    /// Satırın tek seçim eylemi", "    /// Satırın tek seçim eylemi · kontrol", None),
 ]
 

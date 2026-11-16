@@ -70,14 +70,16 @@ final class X321T2Kare: XCTestCase {
     }
 
     /// Dil satırında dokunmayı yalnız sağdaki daire / onay düğmesi alıyordu (`ChooseLanguageItem`; 4. koşu ölçüldü:
-    /// metne dokunuş hiçbir şey yapmıyordu). X328'den beri bütün satır dokunulur (`Kucukler2017Kare.testX328`); bu
-    /// yardımcı daireye dokunmayı sürdürür (o da satırın parçası). Daire, satır adının hizasında pencerenin sağ kenarında.
+    /// metne dokunuş hiçbir şey yapmıyordu). X328'den beri bütün satır tek düğme (`Kucukler2017Kare.testX328`; ağaçta etiketi
+    /// «Türkçe, …»); bu yardımcı daireye dokunmayı sürdürür (o da satırın parçası). Daire, satır adının hizasında pencerenin sağ kenarında.
     private func dilSec(_ app: XCUIApplication, _ hedef: String, _ ad: String) -> Bool {
         let adi = hedef == "tr" ? "Türkçe" : "English"
-        let m = app.staticTexts.matching(NSPredicate(format: "label == %@", adi)).allElementsBoundByIndex.filter { $0.exists }
+        let m = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", adi, adi + ",")).allElementsBoundByIndex
+            .filter { $0.exists }
         guard let e = m.min(by: { $0.frame.minY < $1.frame.minY }) else { iz("\(ad): ölçülemedi (satır yok: \(adi))"); return false }
         let w = app.windows.firstMatch
-        let nokta = CGVector(dx: w.frame.maxX - 30, dy: e.frame.midY + 8)
+        let nokta = CGVector(dx: w.frame.maxX - 30, dy: e.elementType == .button ? e.frame.minY + 20 : e.frame.midY + 8)
         iz("\(ad): «\(adi)» y\(Int(e.frame.minY)) → daire x\(Int(nokta.dx)) y\(Int(nokta.dy)) \(Self.saat())")
         w.coordinate(withNormalizedOffset: .zero).withOffset(nokta).tap()
         return true

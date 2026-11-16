@@ -86,11 +86,29 @@ final class Kucukler2017Kare: XCTestCase {
         return nil
     }
 
-    /// Satırın ADI (aynı metin açıklamada da geçebilir: en üstteki satır adıdır).
-    private func satirAdi(_ app: XCUIApplication, _ hedef: String) -> XCUIElement? {
+    /// Dil satırı: X328'den beri satır tek düğme (erişilebilirlik ağacında etiketi «Türkçe, …»); eski ağaçta ad metni.
+    /// Aynı ad açıklamada da geçebilir: en üstteki öğe satırdır.
+    private func satir(_ app: XCUIApplication, _ hedef: String) -> XCUIElement? {
         let adi = hedef == "tr" ? "Türkçe" : "English"
-        return app.staticTexts.matching(NSPredicate(format: "label == %@", adi)).allElementsBoundByIndex
-            .filter { $0.exists }.min(by: { $0.frame.minY < $1.frame.minY })
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", adi, adi + ","))
+            .allElementsBoundByIndex.filter { $0.exists }.min(by: { $0.frame.minY < $1.frame.minY })
+    }
+
+    /// Satırdaki bir noktaya pencere koordinatıyla dokunur: `ad` → dil adının üstü (bayrak 40 + pay 20 sağında),
+    /// `bayrak` → bayrağın ortası. Öğe düğmeyse çerçeve satırın kendisi; metinse çerçeve adın kendisi.
+    private func satiraDokun(_ app: XCUIApplication, _ e: XCUIElement, _ yer: String) {
+        let f = e.frame
+        let dugme = e.elementType == .button
+        let nokta: CGVector
+        if yer == "ad" {
+            nokta = dugme ? CGVector(dx: f.minX + 80, dy: f.minY + 12) : CGVector(dx: f.midX, dy: f.midY)
+        } else {
+            nokta = dugme ? CGVector(dx: f.minX + 20, dy: f.minY + 20) : CGVector(dx: f.minX - 35, dy: f.midY + 6)
+        }
+        iz("\(yer) dokunuşu «\(e.label)» tür \(dugme ? "düğme" : "metin") çerçeve x\(Int(f.minX))–\(Int(f.maxX)) "
+            + "y\(Int(f.minY))–\(Int(f.maxY)) → x\(Int(nokta.dx)) y\(Int(nokta.dy)) \(Self.saat())")
+        app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(nokta).tap()
     }
 
     func testX328() {
@@ -102,11 +120,9 @@ final class Kucukler2017Kare: XCTestCase {
         iz("başlangıç dili \(ilk) (sayfa başlığından)")
         kaydet("x328-1-\(ilk)-dil-sayfasi")
 
-        // 1) Satırın ADINA dokun (metnin ortası: sağdaki dairenin çok solunda).
-        guard let e = satirAdi(app, ikinci) else { XCTFail("satır adı yok"); app.terminate(); return }
-        let w = app.windows.firstMatch
-        iz("ada dokunuş «\(e.label)» x\(Int(e.frame.midX)) y\(Int(e.frame.midY)) · pencere genişliği \(Int(w.frame.width)) \(Self.saat())")
-        e.tap()
+        // 1) Satırın ADINA dokun (sağdaki dairenin çok solunda).
+        guard let e = satir(app, ikinci) else { XCTFail("satır yok"); app.terminate(); return }
+        satiraDokun(app, e, "ad")
         sleep(6)
         app.terminate()
         app = baslat(["-sk_yol", "chooseLanguage"])
@@ -116,10 +132,8 @@ final class Kucukler2017Kare: XCTestCase {
         XCTAssertEqual(sonra, ikinci, "satırın adına dokunuş dili seçmedi")
 
         // 2) Başlangıç dilinin BAYRAĞINA dokun (satırın sol ucu, adın solunda) → geri kurulur.
-        if let a = satirAdi(app, ilk) {
-            let bayrak = a.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: -35, dy: 6))
-            iz("bayrağa dokunuş (ad x\(Int(a.frame.minX)) solu) \(Self.saat())")
-            bayrak.tap()
+        if let a = satir(app, ilk) {
+            satiraDokun(app, a, "bayrak")
             sleep(6)
         }
         app.terminate()
@@ -128,10 +142,11 @@ final class Kucukler2017Kare: XCTestCase {
         iz("bayrak dokunuşu sonrası dil \(son ?? "ölçülemedi") (beklenen \(ilk))")
         kaydet("x328-3-\(ilk)-bayrak-dokunus-sonrasi")
         XCTAssertEqual(son, ilk, "bayrağa dokunuş dili geri kurmadı")
-        if son != ilk, let a = satirAdi(app, ilk) {
+        if son != ilk, let a = satir(app, ilk) {
             // Güvenlik ağı: başlangıç dili her koşulda geri kurulur (sağdaki daire, eski tek yol).
             let w2 = app.windows.firstMatch
-            w2.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: w2.frame.maxX - 30, dy: a.frame.midY + 8)).tap()
+            let y = a.elementType == .button ? a.frame.minY + 20 : a.frame.midY + 8
+            w2.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: w2.frame.maxX - 30, dy: y)).tap()
             sleep(6)
             iz("güvenlik ağı: daire ile \(ilk) geri kuruldu")
         }

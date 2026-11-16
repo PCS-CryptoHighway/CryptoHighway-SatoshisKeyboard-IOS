@@ -61,36 +61,39 @@ struct ChooseLanguageItem: View {
     var isSelected: Bool = false
     var action: () -> Void = {}
 
-    /// Satırın tek seçim eylemi: daire düğmesi de satırın kendisi de bunu çağırır.
+    /// Satırın tek seçim eylemi (ses + var olan `action`).
     private func sec() {
         SFXManager.shared.playEnhanced(.success, haptic: .successPop)
         action()
     }
 
+    // X328 (TF 2017): dokunuşu yalnız sağdaki daire alıyordu; bayrak ve ad ölüydü. Bütün satır TEK
+    // düğme (görünüm aynı; daire artık düğme değil, satırın seçim işareti): VoiceOver satırı düğme
+    // + seçili olarak okur, basıda satır merdivenin basamağıyla sıkışır.
     var body: some View {
-        HStack(alignment: .top) {
-            Image(flagName)
-                .resizable()
-                .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+        Button {
+            sec()
+        } label: {
+            HStack(alignment: .top) {
+                Image(flagName)
+                    .resizable()
+                    .frame(width: normalizeWidth(40), height: normalizeWidth(40))
 
-            VStack {
-                HStack {
-                    VStack(alignment: .leading) {
-                        Text(title)
-                            .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin)
+                VStack {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(title)
+                                .font(.inter(normalize(16), weight: .medium))
+                                .foregroundStyle(Color.rdlMetin)
 
-                        Text(description)
-                            .font(.inter(normalize(13), weight: .regular))
-                            .foregroundStyle(Color.griNotr)
-                    }
-                    .padding(.leading, normalizeWidth(20))
+                            Text(description)
+                                .font(.inter(normalize(13), weight: .regular))
+                                .foregroundStyle(Color.griNotr)
+                        }
+                        .padding(.leading, normalizeWidth(20))
 
-                    Spacer()
+                        Spacer()
 
-                    Button {
-                        sec()
-                    } label: {
                         if isSelected {
                             Image("checkGreen")
                                 .resizable()
@@ -107,19 +110,17 @@ struct ChooseLanguageItem: View {
                                 .foregroundStyle(Color.rdlMetin.opacity(0.1))
                         }
                     }
-                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
+
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(Color.rdlMetin.opacity(0.1))
+                        .padding(.vertical, normalizeHeight(20))
                 }
 
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
-                    .padding(.vertical, normalizeHeight(20))
             }
-
+            .contentShape(Rectangle())
         }
-        // X328 (TF 2017): dokunuşu yalnız sağdaki daire alıyordu; bayrak ve ad ölüydü. Bütün satır
-        // dokunulur (görünüm aynı): daire kendi düğmesi olarak önce yakalar, öteki her nokta aynı eylem.
-        .contentShape(Rectangle())
-        .onTapGesture { sec() }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
