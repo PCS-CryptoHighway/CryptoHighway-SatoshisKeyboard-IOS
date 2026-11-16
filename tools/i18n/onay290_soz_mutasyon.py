@@ -22,6 +22,9 @@ COIN_YEDEK = "CryptoHighway/SK/Coin/SKCoinMetin.swift"
 PAKET_EN = "CryptoHighway/Localization/en.lproj/SKPaket.strings"
 PAKET_TR = "CryptoHighway/Localization/tr.lproj/SKPaket.strings"
 PAKET_METIN = "CryptoHighway/SK/Paket/SKPaketMetin.swift"
+EMIR = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+LOC_TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+LOC_EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 
 MUTANTLAR = [
     ("M1 (2) rozet yine ham raf kodu", CARAVAN, "SKRozet(metin: Self.hatRozeti(satir.line)", "SKRozet(metin: satir.line", "C"),
@@ -36,6 +39,12 @@ MUTANTLAR = [
     ("M10 (3b) EN «leaderboards» (NOT-7 B, yeni söz)", PAKET_EN, '"KEYS are earned only from Ranked ranking', '"KEYS are earned only from Ranked\'s leaderboards', "B"),
     ("M11 (3b) hata birleşimi boşluksuz", PAKET_METIN, 't("paket.hata.keysKapali") + " " + keysKaynak(kazanilir: false)', 't("paket.hata.keysKapali") + keysKaynak(kazanilir: false)', "P"),
     ("M12 (3b) başka SKPaket satırında Play", PAKET_TR, '"paket.hata.keysKapali" = "KEYS ile henüz paket açılamaz.";', '"paket.hata.keysKapali" = "KEYS ile henüz Play paketi açılamaz.";', "P"),
+    ("M13 (4) etiket değerden önce", EMIR, 'AppLocale.t("trade.sheet.free", P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili))',
+     'AppLocale.t("Available") + " " + P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili)', "E"),
+    ("M14 (4) «—» yanında etiket", EMIR, "} ?? ZeroLaw.unknownTight\n", "} ?? AppLocale.t(\"trade.sheet.free\", ZeroLaw.unknownTight)\n", "E"),
+    ("M15 (4) VoiceOver etiketi düştü", EMIR, "                    .accessibilityLabel(serbestMetni)\n", "", "E"),
+    ("M16 (4) TR «Kullanılabilir» (NOT-9 B)", LOC_TR, '"trade.sheet.free" = "%@ serbest";', '"trade.sheet.free" = "Kullanılabilir %@";', "B"),
+    ("M17 (4) EN SKCoin kardeşinden ayrıştı", LOC_EN, '"trade.sheet.free" = "%@ free";', '"trade.sheet.free" = "%@ free to trade";', "E"),
     ("KONTROL yorum satırı", CARAVAN, "    static func hatRozeti(_ line: String) -> String {", "    // kontrol\n    static func hatRozeti(_ line: String) -> String {", None),
 ]
 

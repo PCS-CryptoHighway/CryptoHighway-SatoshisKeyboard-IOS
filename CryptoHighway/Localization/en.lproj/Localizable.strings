@@ -1869,6 +1869,7 @@
 "trade.numpad.wholeBody" = "Amounts here are whole units — no decimals.";
 "trade.amount.zeroTitle" = "Amount is zero";
 "trade.amount.zeroBody" = "Set a size with the pad first.";
+"trade.sheet.free" = "%@ free";
 "trade.success.toCaravan" = "TO THE CARAVAN";
 
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */

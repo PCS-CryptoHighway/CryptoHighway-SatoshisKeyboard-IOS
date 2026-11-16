@@ -1826,6 +1826,7 @@
 "trade.numpad.wholeBody" = "Buradaki miktarlar tam birimdir — ondalık yok.";
 "trade.amount.zeroTitle" = "Miktar sıfır";
 "trade.amount.zeroBody" = "Önce pedden bir miktar gir.";
+"trade.sheet.free" = "%@ serbest";
 "trade.success.toCaravan" = "KERVANA";
 
 /* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */

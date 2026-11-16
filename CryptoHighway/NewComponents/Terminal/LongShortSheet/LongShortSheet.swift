@@ -686,13 +686,19 @@ struct LongShortSheet: View {
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
                 // Kullanılabilir bakiye P1X → sanal $ (÷100, h.34).
-                // Cüzdan okunmadıysa "—" (okunamaz rolü; MAX kapısı ayrı, yukarıda).
-                Text(userVM.wallet.map { P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili) }
-                     ?? ZeroLaw.unknownTight)
+                // Cüzdan okunmadıysa "—" (okunamaz rolü; MAX kapısı ayrı, yukarıda) ve etiket ÇİZİLMEZ.
+                // Onay 290 (4) · X337 a: değer + etiket aynı satırda, değerden sonra («$9.79 free» ·
+                // «$9,79 serbest»; `coin.elde.kullanilabilir` ile aynı söz, emsal `SKCoinsGovdesi`);
+                // VoiceOver aynı metni okur.
+                let serbestMetni = userVM.wallet.map {
+                    AppLocale.t("trade.sheet.free", P1XSymbol.dolar($0.marketAvailableBalance, dil: AppLocale.paraDili))
+                } ?? ZeroLaw.unknownTight
+                Text(serbestMetni)
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .accessibilityLabel(serbestMetni)
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

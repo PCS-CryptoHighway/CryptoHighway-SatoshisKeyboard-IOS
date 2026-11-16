@@ -14,6 +14,9 @@ Kaynak: `DENETIM-TR-ONAY-290.md` «Kesin baytlar» + «Uygulama» (2) · (3b) ·
   P  PAKET (3b · X341 b iOS yarısı): KEYS kaynak cümlesinde mod adı «Ranked» (plan § 0.3: Play/Craft → Fun/Ranked);
      `SKPaket` tablolarında «Craft» / «Play» 0; paket hatası ekranda `paket.hata.keysKapali` + boşluk + (3b-2)
      birleşik baytı (okurun «ekranda» sha'sı, iki dil) ve birleştiren kod yerinde.
+  E  EMİR ÇİPİ (4 · X337 a): Pro emir sayfasının cüzdan çipi değer + etiket aynı satırda, değerden sonra
+     (`trade.sheet.free` «%@ free» / «%@ serbest», bayt `SKCoin` `coin.elde.kullanilabilir` ile aynı); aynı
+     metin `accessibilityLabel`; cüzdan okunmadıysa «—» tek başına (etiket çizilmez).
   V  VAKUM — kaynaklar okunur; okunamayan = 🔴 (bakamadım ≠ temiz).
 
 Koşum: python3 tools/i18n/onay290_soz_guard.py · Mutasyon: `onay290_soz_mutasyon.py` (SK_ONAY290_KOK=<kopya>).
@@ -39,7 +42,9 @@ BAYTLAR = [
     ("2-D", "SKCoin", "caravan.resmi.hat.doktrin", "8282ffeb8bb2", "38812f4880c4", "SK/Coin/SKCoinMetin.swift"),
     ("3b-1", "SKPaket", "paket.keys.kaynak.kazanilir", "dfa015ab47c1", "2f49a626e402", "SK/Paket/SKPaketMetin.swift"),
     ("3b-2", "SKPaket", "paket.keys.kaynak.kazanilmaz", "e4699dc24eec", "68a64968134e", "SK/Paket/SKPaketMetin.swift"),
+    ("4", "Localizable", "trade.sheet.free", "adb17cb5999e", "2d35fca1aa16", None),
 ]
+EMIR = UYG / "NewComponents" / "Terminal" / "LongShortSheet" / "LongShortSheet.swift"
 # (3b) ekranda: keysKapali + " " + kazanilmaz
 EKRAN_3B = {"en": "8b72c61e307d", "tr": "c8d066a6436a"}
 PAKET_METIN = UYG / "SK" / "Paket" / "SKPaketMetin.swift"
@@ -57,7 +62,7 @@ def kod(src: str) -> str:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"B": [], "C": [], "P": [], "V": []}
+    yasa: dict[str, list[str]] = {"B": [], "C": [], "P": [], "E": [], "V": []}
 
     def oku(p: Path) -> str:
         try:
@@ -138,6 +143,22 @@ def main() -> int:
     if re.search(r'"paket\.[^"]+":\s*"[^"]*\b(Craft|Play)\b', pm):
         yasa["P"].append("SKPaketMetin EN yedekte eski mod adı")
 
+    # ── E · emir sayfası cüzdan çipi (4) ─────────────────────────────────
+    for dil in ("en", "tr"):
+        a, b = tablo(dil, "Localizable").get("trade.sheet.free"), tablo(dil, "SKCoin").get("coin.elde.kullanilabilir")
+        if a is None or a != b:
+            yasa["E"].append(f"{dil} trade.sheet.free «{a}» ≠ SKCoin coin.elde.kullanilabilir «{b}» (aynı rol, aynı söz)")
+    e = kod(oku(EMIR))
+    m = re.search(r"let serbestMetni = userVM\.wallet\.map \{(.*?)\} \?\? ZeroLaw\.unknownTight", e, re.S)
+    if not m:
+        yasa["E"].append("cüzdan çipi `serbestMetni` (wallet varsa etiketli, yoksa «—» tek başına) yok")
+    elif not re.search(r'AppLocale\.t\("trade\.sheet\.free",\s*P1XSymbol\.dolar\(\$0\.marketAvailableBalance', m.group(1)):
+        yasa["E"].append("cüzdan çipi değeri `trade.sheet.free` kalıbına (değerden sonra etiket) girmiyor")
+    if "Text(serbestMetni)" not in e or ".accessibilityLabel(serbestMetni)" not in e:
+        yasa["E"].append("çip metni / VoiceOver etiketi `serbestMetni` değil")
+    if re.search(r"Text\(userVM\.wallet\.map \{ P1XSymbol\.dolar\(\$0\.marketAvailableBalance", e):
+        yasa["E"].append("etiketsiz eski çip geri döndü")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         for k, v in kirmizi.items():
@@ -145,7 +166,7 @@ def main() -> int:
                 print(f"{k} {s}")
         print(f"🔴 onay290_soz: {sum(len(v) for v in kirmizi.values())} ihlal")
         return 1
-    print(f"✅ onay290_soz: B {len(BAYTLAR)} kesin bayt (EN+TR+yedek) · C rozet EQUIPMENT/DOCTRINE → TEÇHİZAT/DOKTRİN, OFFLINE literali 0 ({len(sk_dosya)} SK dosyası) · P KEYS «Ranked» + ekranda 2 dil")
+    print(f"✅ onay290_soz: B {len(BAYTLAR)} kesin bayt (EN+TR+yedek) · C rozet EQUIPMENT/DOCTRINE → TEÇHİZAT/DOKTRİN, OFFLINE literali 0 ({len(sk_dosya)} SK dosyası) · P KEYS «Ranked» + ekranda 2 dil · E çip «%@ free / %@ serbest» + VoiceOver")
     return 0
 
 
