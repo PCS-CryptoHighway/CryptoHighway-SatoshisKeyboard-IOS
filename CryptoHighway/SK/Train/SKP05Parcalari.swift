@@ -379,6 +379,7 @@ struct SKP05KilitliTus: View {
             TimelineView(CountdownSchedule(deadline: bitis)) { an in
                 let renk = SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date))
                 kilit(AppLocale.t(anahtar, SKM3Bicim.kalan(bitis, simdi: an.date)), renk: renk)
+                    .monospacedDigit()   // X347b: tuş etiketindeki sayaç rakamı sabit genişlik
                     .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: bitis.timeIntervalSince(an.date)))
                     .accessibilityLabel(AppLocale.t(anahtar, SKM3Bicim.kalanSesli(bitis, simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
             }

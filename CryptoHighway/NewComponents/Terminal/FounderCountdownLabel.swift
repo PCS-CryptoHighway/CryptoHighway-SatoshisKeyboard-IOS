@@ -101,6 +101,7 @@ struct RailOfferCountdownLabel: View {
                                 .font(.system(size: normalize(8), weight: .bold))
                             Text(String(format: AppLocale.t("founder.timeLeft"), FounderOfferViewModel.countdownText(remaining)))
                                 .rdlYazi(.satir)
+                                .monospacedDigit()   // X347b: sayaç rakamı sabit genişlik (kardeş leaf mono)
                                 .skTekSatir()   // X347: kardeş leaf ile aynı sözleşme
                                 .accessibilityLabel(String(format: AppLocale.t("founder.timeLeft"),
                                                            FounderOfferViewModel.countdownSesli(remaining)))

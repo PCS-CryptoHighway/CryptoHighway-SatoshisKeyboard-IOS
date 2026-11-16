@@ -945,6 +945,7 @@ struct HighwayPassView: View {
             Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.uzak(secs)))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
+                .monospacedDigit()   // X347b: sayaç rakamı sabit genişlik
                 .accessibilityLabel(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.sesli(secs, duragan: true)))   // X347
         }
     }

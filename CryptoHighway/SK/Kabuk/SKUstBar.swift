@@ -381,7 +381,8 @@ struct SKUstBar: View {
         if let d = SKDenemeKurali.cip(trial, simdiMs: simdi) {
             let baslik = Text(d.bitiyor ? AppLocale.t("sk.bar.trial.ends", value: "TRIAL ENDS")
                                         : AppLocale.t("sk.bar.trial", value: "TRIAL"))
-            let kademe = Text(SKOrsMetin.kademeAdi(d.tier))
+            // Kademe adı İngilizce kalır (KARAR 57): yerelsiz büyür, rolün TR kasası «ANCİENT» yapmasın (emsal `SKOrsTarif.swift:193`).
+            let kademe = Text(verbatim: SKOrsMetin.kademeAdi(d.tier).buyukHarf(.kod))
             // X347 · YUVA: çipin genişliği iki biçimin GENİŞ olanından (gizli ölçü metinleri): saatin `m:ss` hâli
             // («24:59») ve uzak biçim («24 DK» · «24M»; Onay 291 B, rozet rolünde büyük harf). Çip `.fixedSize()` taşır:
             // yuvasız uzun biçim çipi büyütüp üst şeridi merdivenin bir alt basamağına / kaymaya iterdi. Görünen metin
@@ -392,14 +393,17 @@ struct SKUstBar: View {
                 ZStack {
                     (baslik + Text(verbatim: " " + SKDenemeKurali.sayacYuvasi(d.kalanMs) + " · ") + kademe)
                         .rdlYazi(.rozet)
+                        .monospacedDigit()
                         .skTekSatir()
                     (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)
                         .rdlYazi(.rozet)
+                        .monospacedDigit()
                         .skTekSatir()
                 }
             } icerik: {
                 (baslik + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)
                     .rdlYazi(.rozet)
+                    .monospacedDigit()   // X347b: rakamlar sabit genişlik — Inter'de m:ss saniyeden saniyeye oynamaz
                     .skTekSatir()
             }
                 .foregroundStyle(d.bitiyor ? Color.rdlKor : Color.rdlAmber)
