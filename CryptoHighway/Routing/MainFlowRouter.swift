@@ -358,6 +358,39 @@ final class MainFlowRouter: ObservableObject {
         isLoadingDestination = false
     }
 
+    /// X345 — HAZIR SİNYALİNİN KÖKÜ: itilen hedefin KENDİSİ göründü.
+    ///
+    /// Sinyalin tek evi `PageTitleModifier` idi, yani sinyal BAŞLIĞA bağlıydı:
+    /// başlığı kendi çizen (Piyasa · Streak · LFA Core · Günlük Görev ·
+    /// Activity), hiç başlık yazmayan (LFA Laser · Tutorials · Signal · …) ve
+    /// başlığı yalnız Classic'te yazan SK sayfaları (`if kabukIcinde { … } else
+    /// { ….pageTitle(…) }`; `SKItilenKabuk` itilen ekranda `skKabukIcinde`i
+    /// açar) sinyal vermiyordu → 120 ms dolunca perde KURULMUŞ ekranın üstünde
+    /// açılıp 450 ms duruyordu (ölçüm: `TF-2017-kanit/x345-kare/OLCUM.md`).
+    /// Sinyal artık hedef tablosunun kendisinde (`destinationView(for:)`):
+    /// tabloya giren her hedef, başlığı olsun olmasın, göründüğü turda verir.
+    ///
+    /// ÇİFT SİNYAL ZARARSIZ (başlıklı ekran `dismissNavLoading`i de çağırır;
+    /// sıra fark etmez):
+    ///   · önce `dismissNavLoading` → kurulu süre düşmüş → burası ilk satırda döner;
+    ///   · önce burası → süre düşer (düz alan, yayın yok), perde kapalıysa
+    ///     `@Published` alana YAZMAZ → başlıklı ekranın bugünkü tek yayınına
+    ///     ikincisini eklemez; ardından `dismissNavLoading` bugünkü işini yapar.
+    /// Perde itmeden açılmışsa `dismissNavLoading` ile aynı sonu yazar.
+    ///
+    /// ⚠ BİLEREK AÇILAN PERDEYE DOKUNMAZ: `extendLoading` kurulu süreyi düşürür
+    ///   (`curtainArmedSession = nil`), yani ilk satır o perdeyi tanır ve
+    ///   bırakır — hedef `extendLoading`i kendi `.onAppear`ında çağırsa da, bu
+    ///   sinyal ondan önce de sonra da koşsa perde açık kalır.
+    /// Nöbet: `x345_hazir_sinyali_guard`.
+    func hedefGorundu() {
+        guard curtainArmedSession != nil else { return }
+        curtainArmedSession = nil
+        guard isLoadingDestination else { return }
+        loadingDismissTask?.cancel()
+        isLoadingDestination = false
+    }
+
     // MARK: - Navigation Actions
     func pushProfile(context: PageContext) {
         if activePath.last == .profile(context: context) {
@@ -1199,6 +1232,14 @@ final class MainFlowRouter: ObservableObject {
             case .skTrainIlerleme: SKTrainIlerleme()
             }
         }
+        // X345 — HAZIR SİNYALİ, HEDEF TABLOSUNUN KENDİSİNDE (`hedefGorundu`): yukarıdaki her dal aynı
+        // `Group`un içindedir, sinyali göründüğü turda verir. Yeni hedef bu `switch`e girer, sinyali
+        // kendiliğinden taşır; `Group`un dışına hedef çizilmez (nöbet `x345_hazir_sinyali_guard`).
+        .onAppear { [weak self] in self?.hedefGorundu() }
+        // Yığın boşaltılıp AYNI turda yeniden itilince (çekmece › DİĞER · SK satırı: `SKKabukDurumu.raydaAc`
+        // → `skYiginiBosalt` + itme) gezinme yığını üstteki ekranı YERİNDE değiştirir: bu `Group` yeniden
+        // görünmez, yalnız `screen` değişir (ölçüldü: LFK üstündeyken MERGE FALL → perde 445 ms).
+        .onChange(of: screen) { [weak self] _, _ in self?.hedefGorundu() }
         .navigationBarBackButtonHidden()
         // X111 (548 X109) — ROL: yüzen sekme kapsülünün altına giren kaydırma içeriği her itilen
         // ekranda aynı yumuşar (boş durum yazıları kapsülün camının ardında keskin okunuyordu).
