@@ -308,6 +308,19 @@ final class X348Perde: XCTestCase {
         iz("BİTTİ d2c")
     }
 
+    /// D2 son tur: Classic Pro sekmesinden Item Terminal (`terminal` bağlantısı = yan menü › Item Terminal'in çağrısı)
+    /// GÖRÜNEN yığına itilir: tören ekranı → dokununca geçilir → Item Terminal; bir geri → Pro kökü.
+    func testG4_ProdanItemTerminalClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("d2d", tus: "Open", ust: 40)
+        kaydet("d2d-1-toren"); neredeyim(app, "d2d-1 itmeden 1,5 sn sonra")
+        let e = app.frame
+        iz("ADIM d2d-2 törene dokunuş"); nokta(app, CGPoint(x: e.width * 0.5, y: e.height * 0.5)).press(forDuration: 0.15); sleep(3)
+        kaydet("d2d-2-item-terminal"); neredeyim(app, "d2d-2 tören sonrası")
+        geri(app); kaydet("d2d-3-bir-geri"); neredeyim(app, "d2d-3 bir geri sonrası")
+        iz("BİTTİ d2d")
+    }
+
     // MARK: - 8 · D2 devamı · Liderlik Tablosu üstteyken aynı rota: girişteki hâle yerinde (Classic)
 
     /// `-uiProbe leaderboard` → Liderlik (`.lfa`) → «Haftalık» → yan menü (başlık satırı) › Account-Management ›
