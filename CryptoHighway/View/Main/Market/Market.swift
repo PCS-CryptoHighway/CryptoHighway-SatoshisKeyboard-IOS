@@ -604,9 +604,11 @@ extension Market {
         vm.showIntervals = false
         vm.searchFavorite = false
 
-        Task.detached {
-            RealTimeCenter.shared.service.updatePnlPositions([])
-        }
+        // X359 (denetim tur 11 § 6) — temizlik AYNI turda kuyruğa girer. Eskiden `Task.detached` ile erteleniyordu; yeni
+        // ekranın aboneliği de ertelenmiş (`RealTimeTrackingModifier.onAppear` → `Task { @MainActor }`) ve iki iş
+        // arasında sıra yoktu: temizlik sonra varırsa Pro'nun satır PnL aboneliği boş listeye düşüyordu (pozisyon listesi
+        // değişene dek). Eşzamanlı çağrı yeni ekranın `Task`ından önce `workQueue`ya girer (X354'ün kesme kuralı).
+        RealTimeCenter.shared.service.updatePnlPositions([])
     }
 
     private func handleCloseAllButton() {
