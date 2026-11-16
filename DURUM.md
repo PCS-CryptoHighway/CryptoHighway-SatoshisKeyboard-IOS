@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X348 · D2 — denetim tur 12 şartı (perde kilidi · yutulan dokunuşta ses · Mağaza) · dal `sk-x348-perde-kalan` (uç fde5818c üstüne) · worktree `IOS-x258` · **push yok, iniş orkestranın**
+
+| Kalem | Kök | Onarım | Commit | Kanıt |
+|---|---|---|---|---|
+| 1 · perde kilitli kalabiliyor (ŞART) | `Routing/MainFlowRouter.swift` `triggerNavLoading` açık perdenin sönüş görevini iptal edip oturumu artırıyordu; ağ oturuma bağlıydı (düşüyordu); `turSonu` süreyi düşürünce 120 ms bloğu kapanışı kurmuyordu → perde (tam ekran dokunuş yutar) sonsuza dek | (a) `turSonu` perde AÇIKKEN süreyi düşürmez (120 ms bloğu kapanışı tabandaki gibi kurar, geç hedef yine kapatır) · (b) **emniyet ağı yasası**: ağ son tarihe bağlı (`emniyetSonu`), daha geç ağ yoksa her durumda kapatır | `93896009` · `d099d425` | cihaz: uçta perde 8386 ms → uygulama kapatılana dek, D2'de 765 / 700 ms (`TF-2017-kanit/x348-kare/d2/OLCUM-D2.md` § 1) · nöbet Y fde5818c kaynağında Y1–Y4 kırmızı |
+| 2 · yutulan dokunuşta ses | ses `triggerNavLoading`in ilk işiydi, çift itme kapısından ÖNCE (78 korumasız işlev) | ses sıraya girer: yığın gerçekten değiştiği yazımda (aynı senkron çağrı) çalar, kapı / «zaten üstte» satırı düşürür, yığına yazmayan gezinmede tur sonunda çalar; 78 gövde aynen | `1f927566` | nöbet yasa S + swiftc S1–S5 · cihazda ses ölçülemedi |
+| 3 · Mağaza'da kaybolan davranış | kapı aynı rota değerini yutuyordu (taban: ikinci kopya, istenen sekmede) | `pushPurchase` Mağaza üstteyken sıralı sekme isteği yazar (`magazaSekmeIstegi`, `terminalDeeplink` kalıbı), görünen `PurchaseScreen` yerinde seçer (şeridin titreşimi + hareketi; aynı sekmede sessiz) | `2c4aa7d4` · `d099d425` | cihaz: uçta Gold'da kalıyor → D2'de aynı kopyada ilk sekme, bir geri → kök · tarama tablosu `OLCUM-D2.md` § 3 |
+| 4 · eksiltme yok | — | görünüm / geçiş / içerik aynı | — | uçta yeniden ölçüm: k1 k2 k5 k7 b1 b2 a1 c1 perde **0 kare**; Streak üstteyken yine 🔥 → **1 kopya** (`OLCUM-D2.md` § 4) |
+
+- **Nöbet:** `x348_perde_itme_guard` genişledi (yeni dosya yok): T güncel · A emniyet ağı · S ses · M Mağaza · Y perde çekirdeği kaynaktan kesilip swiftc altında GERÇEK ana kuyruk + MainActor zamanlayıcılarıyla koşar (22 vaka, ≈ 5 sn). Mutasyon **57 / 57** (fde5818c hâli üç ayrı mutant olarak kırmızı); x279 17 / 17. NOBET_TABANI **647** (değişmedi). Debug `TEST BUILD SUCCEEDED` (dylib `e5b5f5d5b97e`; cihaz kanıtı `2beb496c9589` + son build'de § 1 · § 3 yeniden) · Package.resolved temiz. `d099d425`: filonun yakaladığı iki yan etki (x279 Item Terminal satırı çapası · rdl ham animasyon 344 > 343 → tek `sekmeyiSec`).
+- **Görülen, onarılmayan:** `leaderBoard(context:)` aynı sınıf (bağlamdan ilk `onAppear`da tohumlanan modül; dosya bu dalın değil) · Classic `navigateToTerminal` görünmeyen yığına itince perde 450 ms açılıyor (tabandan kalan, denetim madde 3; D2 senaryosu bunu kullanır) · `raydaAc` aynı satırda ses çalar (çekmece kapanışı görünür tepki) · Classic `activity` Activity kökündeyken tur sonunda ses çalar (yan menü kapanışı).
+- **Cihaz:** `SK-ork-2017`ye dokunulmadı. Klon `SK-x258`, kilit üç pencere (≤ 4 dk, ara ≥ 5 dk), sonunda uygulama + klon kapalı, kilit bırakıldı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS X348 — bekleme perdesinin kalanı + çift itme + Clash lobisi (denetim tur 7 madde 4, Ajan D) · dal `sk-x348-perde-kalan`, taban origin/sk **0be0d890** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · klon `SK-x258` · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök / onarım | Kanıt |

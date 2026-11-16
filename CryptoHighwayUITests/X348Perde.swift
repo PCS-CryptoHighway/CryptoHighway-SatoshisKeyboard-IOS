@@ -16,6 +16,8 @@
 //    · testE_BaglantiClassic  — Classic: derin bağlantılar (Activity sekmesindeyken `activity` · itilen üç ekran ·
 //                               Item Terminal üstteyken `terminal`).
 //    · testF_BaglantiSK       — SK: Item Terminal üstteyken `terminal`.
+//    · testG1/G2_Perde…Classic — D2: perde AÇIKKEN yutulan / itmesiz kuruluş (görünmeyen yığına itme + ikinci bağlantı).
+//    · testH_MagazaSekmesiClassic — D2: Mağaza üstteyken (sekme değişmiş) yine `store` → istenen sekme yerinde.
 //    · testZ_KuruKosu         — uygulamayı AÇMADAN yardımcıların sınaması (hesap kilidi gerekmez).
 //  Derin bağlantıyı test GÖNDERMEZ (`XCUIApplication.open(_:)` uygulamayı yeniden başlatıyor: ölçüldü, her bağlantıda
 //  açılış ekranı): `betik/kos.sh` `simctl openurl` ile gönderir, test sistemin «Open in “CryptoHighway”?» sorusunu
@@ -274,6 +276,45 @@ final class X348Perde: XCTestCase {
         sorulariYanitla("sk", tus: "Open", ust: 40)
         kaydet("sk-son"); neredeyim(app, "sk son")
         iz("BİTTİ bağlantı sk")
+    }
+
+    // MARK: - 6 · D2 (denetim tur 12) · perde açıkken itmesiz / yutulan kuruluş — Classic
+
+    /// Classic Pro sekmesinde `terminal` bağlantısı Item Terminal'i GÖRÜNMEYEN yığına iter (`navigateToTerminal`:
+    /// `selectedBottomTab != .main` → `streakPath`): hedef görünmez, hazır sinyali doğmaz → perde 120 ms'de AÇILIR.
+    /// Perde açıkken betik ikinci bağlantıyı yollar: `d2a` yutulan aynı hedef (`terminal`, Item Terminal zaten üstte)
+    /// · `d2b` itmesiz kuruluş (`activity`: yığın boşalır + sekme geçişi). Uçta (fde5818c) perde kilitli kalıyordu
+    /// (tam ekran dokunuş yutar); onarımda kapanır. Süre kayıttan sayılır; test yalnız sistem sorusunu yanıtlar.
+    func testG1_PerdeYutulanClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("d2a", tus: "Open", ust: 50)
+        kaydet("d2a-son"); neredeyim(app, "d2a son")
+        iz("BİTTİ d2a")
+    }
+
+    func testG2_PerdeItmesizClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("d2b", tus: "Open", ust: 50)
+        kaydet("d2b-son"); neredeyim(app, "d2b son")
+        iz("BİTTİ d2b")
+    }
+
+    // MARK: - 7 · D2 · Mağaza üstteyken Mağaza rotası: istenen sekme yerinde (Classic)
+
+    /// Betik `store` yollar (Mağaza, ilk sekme) → test «Gold» sekmesine dokunur → betik yine `store` yollar. Taban:
+    /// ikinci kopya itilirdi (ilk sekmede); uç: hiçbir şey olmuyordu (Gold'da kalır); onarım: aynı kopyada ilk sekme.
+    func testH_MagazaSekmesiClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("magaza1", tus: "Open", ust: 30)
+        kaydet("magaza-0-acildi")
+        if let g = cerceve(app, { $0 == "Gold" }) {
+            iz("ADIM m1 Gold sekmesi \(g)"); nokta(app, orta(g)).tap(); sleep(2)
+        } else { neredeyim(app, "Gold sekmesi ölçülemedi (yok)") }
+        kaydet("magaza-1-gold")
+        sorulariYanitla("magaza2", tus: "Open", ust: 30)
+        kaydet("magaza-2-yine-store"); neredeyim(app, "m2 yine store sonrası")
+        geri(app); kaydet("magaza-3-bir-geri"); neredeyim(app, "m3 bir geri sonrası")
+        iz("BİTTİ mağaza")
     }
 
     // MARK: - Kuru koşu: uygulama AÇILMAZ (hesap kilidi gerekmez)
