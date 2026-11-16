@@ -94,7 +94,8 @@ extension TimeWindow {
     /// UZAK geri sayım biçimi — TEK YER (X347). Takvim saniyelik DEĞİLKEN (kalan
     /// > 5 dk) her canlı geri sayım bunu basar: uygulamanın var olan uzak pencere
     /// kalıbı `.ledger` («7 sa 3 dk» · «7h 3m»; 1 saatin altında «0 sa 14 dk»).
-    /// Biçim kararı değişirse YALNIZ bu satır değişir; yüzeyler dokunulmaz.
+    /// Biçim kararı değişirse YALNIZ bu satır değişir; yüzeyler dokunulmaz. Durağan (takvimsiz) uzak pencere
+    /// satırları da (sezon / etkinlik / haftalık kapanış) bunu okur: canlı sayaçla aynı rol, aynı biçim.
     static func uzak(_ secs: Int) -> String { ledger(secs) }
 
     /// TEK KAPI (X341 · X347) — canlı geri sayım metni kadansın çözünürlüğünde.

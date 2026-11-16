@@ -20,7 +20,6 @@ import SwiftUI
 struct SKEventKarti: View {
     let piyasa: SKEventPiyasaDTO
     let servis: SKEventServisi
-    let simdi: Date
 
     var body: some View {
         let secim = servis.secim
@@ -35,13 +34,16 @@ struct SKEventKarti: View {
                                    dilAnahtari: "sk.events.kategori", bilgi: "events.contract")
                     Spacer(minLength: 0)
                     if piyasa.acik {
-                        Text(verbatim: String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"),
-                                              SKM3Bicim.kalan(kilit, simdi: simdi)))
-                            .rdlYazi(.satirMetni)
-                            .monospacedDigit()
-                            .skTekSatir()
-                            .foregroundStyle(Color.rdlSoluk)
-                            .accessibilityLabel(String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(kilit, simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
+                        // X347: sayaç kendi yaprağında — saniyede yalnız bu metin boyanır (kart ve sayfa kurulmaz).
+                        TimelineView(.countdown(deadline: kilit)) { an in
+                            Text(verbatim: String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"),
+                                                  SKM3Bicim.kalan(kilit, simdi: an.date)))
+                                .rdlYazi(.satirMetni)
+                                .monospacedDigit()
+                                .skTekSatir()
+                                .foregroundStyle(Color.rdlSoluk)
+                                .accessibilityLabel(String(format: AppLocale.t("sk.events.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(kilit, simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
+                        }
                     } else {
                         SKRozet(metin: AppLocale.t("sk.events.kilitli", value: "LOCKED"), renk: .rdlVurgu, bicim: .cerceve)
                     }

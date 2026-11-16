@@ -310,7 +310,7 @@ struct OrderHubView: View {
     /// (hafta Pzt→Pzt, UTC — settlement rollover'ı bu sınırda). "CLOSES IN 2d 6h".
     /// Parse edilemez / geçmiş sınır → nil (statik "This week" fallback, uydurma
     /// deadline yok). Render-anında hesaplanır (gün-uzaklıkta 1Hz timer israfı yok).
-    private func convergenceCloseText(weekKey: String?, bicim: (Int) -> String = TimeWindow.ledger) -> String? {
+    private func convergenceCloseText(weekKey: String?, bicim: (Int) -> String = TimeWindow.uzak) -> String? {
         guard let weekKey, let close = convergenceCloseDate(weekKey: weekKey) else { return nil }
         let secs = Int(close.timeIntervalSinceNow)
         guard secs > 0 else { return nil }

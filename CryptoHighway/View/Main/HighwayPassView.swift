@@ -942,7 +942,7 @@ struct HighwayPassView: View {
     private func seasonEndsRow(_ endsAt: String) -> some View {
         if let secs = remainingSeconds(endsAt), secs > 0 {
             // Görsel tur 2026-08 (tur 3) — mono eyebrow satırı EN-kanonik (verbatim).
-            Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs)))
+            Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.uzak(secs)))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
                 .accessibilityLabel(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.sesli(secs, duragan: true)))   // X347
@@ -998,8 +998,8 @@ struct HighwayPassView: View {
         return secs > 0 && secs <= 48 * 3600
     }
 
-    /// `bicim`: görünen metin `TimeWindow.ledger`; VoiceOver etiketi aynı kalıbı `TimeWindow.sesli` ile kurar (X347).
-    private func remainingText(_ iso: String, bicim: (Int) -> String = TimeWindow.ledger) -> String {
+    /// `bicim`: görünen metin `TimeWindow.uzak`; VoiceOver etiketi aynı kalıbı `TimeWindow.sesli` ile kurar (X347).
+    private func remainingText(_ iso: String, bicim: (Int) -> String = TimeWindow.uzak) -> String {
         guard let secs = remainingSeconds(iso) else { return "" }
         if secs <= 0 { return AppLocale.t("pass.seasonEnded") }
         return String(format: AppLocale.t("pass.endsIn"), bicim(secs))

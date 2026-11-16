@@ -639,7 +639,7 @@ struct LiveEventDetailView: View {
         )
     }
 
-    private func headerTiming(_ detail: EventDetailData, bicim: (Int) -> String = TimeWindow.ledger) -> String {
+    private func headerTiming(_ detail: EventDetailData, bicim: (Int) -> String = TimeWindow.uzak) -> String {
         let target = detail.status == "SCHEDULED" ? detail.startsAt : detail.endsAt
         guard let secs = TimeWindow.secondsRemaining(iso: target) else { return "" }
         // SETTLING dürüstlüğü: süre bitti + hâlâ ACTIVE → skorlar mühürleniyor.

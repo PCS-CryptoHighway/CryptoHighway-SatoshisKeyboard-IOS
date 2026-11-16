@@ -17,8 +17,9 @@
 //  (ⓘ `arcade.feed` tasarım işaretli kalır — S4-A).
 //
 //  ═══ KARE KADANSI ═════════════════════════════════════════════════════════
-//  Hiçbir bileşenin KENDİ saati yok: `simdi` ekranın tek
-//  `TimelineView(.countdown(deadline:))` takviminden gelir (notu §6).
+//  Geri sayım YAPRAKTA (X347): havuz kartının «locks …» metni kendi
+//  `TimelineView(.countdown(deadline:))` takviminde; kart gövdesi saniyede bir
+//  kurulmaz (eskiden `simdi` ekranın tek takviminden gelir, bütün ızgara her tikte kurulurdu).
 //  Jackpot töreni `TorenVurusu` — tek atış, `repeatForever` yok.
 //
 
@@ -176,7 +177,6 @@ struct SKHavuzKarti: View {
     let fiyat: Double?
     let sonuclar: SKArcadeSonuclarDTO?
     let secili: Bool
-    let simdi: Date
     let sec: () -> Void
 
     var body: some View {
@@ -205,13 +205,15 @@ struct SKHavuzKarti: View {
                             .skTekSatir()
                             .foregroundStyle(Color.rdlMetin)
                         Spacer(minLength: 0)
-                        Text(verbatim: String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"),
-                                              SKM3Bicim.kalan(kilit, simdi: simdi)))
-                            .rdlYazi(.satirMetni)
-                            .monospacedDigit()
-                            .skTekSatir()
-                            .foregroundStyle(Color.rdlSoluk)
-                            .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"), SKM3Bicim.kalanSesli(kilit, simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
+                        TimelineView(.countdown(deadline: kilit)) { an in
+                            Text(verbatim: String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"),
+                                                  SKM3Bicim.kalan(kilit, simdi: an.date)))
+                                .rdlYazi(.satirMetni)
+                                .monospacedDigit()
+                                .skTekSatir()
+                                .foregroundStyle(Color.rdlSoluk)
+                                .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kilit", value: "locks %@"), SKM3Bicim.kalanSesli(kilit, simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
+                        }
                     }
                     SKHavuzCubugu(up: havuz.pools.up, down: havuz.pools.down)
                     HStack(spacing: normalizeWidth(4)) {

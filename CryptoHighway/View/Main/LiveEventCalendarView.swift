@@ -323,7 +323,7 @@ struct LiveEventCalendarView: View {
     ///    başlıkları Türkçe, zamanı İngilizce okuyordu.
     ///    ⚠ Cümle PARÇA PARÇA birleştirilmiyor: "Ends" + "in …" iki dilde
     ///      aynı sıraya gelmez (TR'de "… sonra biter"). Kalıp TEK anahtarda.
-    private func countdownText(_ event: EventSummaryDTO, bicim: (Int) -> String = TimeWindow.ledger) -> String {
+    private func countdownText(_ event: EventSummaryDTO, bicim: (Int) -> String = TimeWindow.uzak) -> String {
         if event.status == "ACTIVE" {
             guard let kalan = TimeWindow.secondsRemaining(iso: event.endsAt) else {
                 return AppLocale.t("events.cal.ended")

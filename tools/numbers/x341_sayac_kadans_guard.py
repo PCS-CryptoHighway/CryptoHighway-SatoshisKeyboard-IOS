@@ -27,8 +27,8 @@ YASA: metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez.
       rol kuralı; `sk_p14_gosterge_guard` G3'ün adlı X347 istisnası) — P06 zamana-yayma koşusu kapandı. Kapanan borç geri
       gelmez (`KAPANAN`: o dosyalarda saniye basan çağrı 0). Yeni borç eklenirse tablo `KALAN`; sayı artarsa 🔴.
   U · UZAK BİÇİM TEK YERDE (X347): `TimeWindow.uzak` tek satır (`ledger(secs)`); kapı (`saniyeBasilir ? yakın : uzak`)
-      yalnız `TimeWindow.sayac`ta — `saniyeBasilir(` çekirdek dışında 0, `TimeWindow.ledger(` çekirdek dışında yalnız
-      durağan (takvimsiz) satır izninde. Biçim kararı değişirse tek satır değişir.
+      yalnız `TimeWindow.sayac`ta — `saniyeBasilir(` çekirdek dışında 0, `TimeWindow.ledger` çekirdek dışında 0 (durağan
+      uzak pencere satırları da `uzak` okur). Biçim kararı değişirse tek satır değişir.
   P · Donmuş kadans: `.periodic(… by: CountdownCadence.interval(…))` kurulumda BİR KEZ okunur → hiçbir yerde yok.
   V · Vakum: Swift ≥ 400, `.countdown(` / `CountdownSchedule(` kullanan yüzey ≥ 40, swiftc koştu.
 
@@ -67,10 +67,9 @@ KAPANAN = (
     ("SK/Train/SKP08Parcalari.swift", "SKIkiPlanSunum.sure("),
     ("SK/Train/Kalip/SKKalipZamanaYayma.swift", "SKIkiPlanSunum.sure("),
 )
-# U · `TimeWindow.ledger(` çekirdek (`TimeWindowLabel.swift`) dışında: yalnız DURAĞAN (takvimsiz) satır. (dosya → adet)
-LEDGER_IZIN = {
-    "View/Main/HighwayPassView.swift": 1,  # «SEASON ENDS IN 2d 4h» başlık satırı: takvimsiz, hep dakika çözünürlüklü
-}
+# U · `TimeWindow.ledger` çekirdek (`TimeWindowLabel.swift`) dışında HİÇ yok (çağrı ya da varsayılan argüman; denetim tur 9):
+# durağan uzak pencere satırları da `TimeWindow.uzak` okur — biçim kararı tek satırda. (dosya → adet; boş)
+LEDGER_IZIN: dict[str, int] = {}
 
 SINAV = r'''
 import SwiftUI
@@ -238,8 +237,8 @@ def main() -> int:
         if rel not in (KADANS, ETIKET) and (n := t.count("saniyeBasilir(")):
             yasa("U", False, f"{rel}: `saniyeBasilir(` {n} kez — kapı yalnız `TimeWindow.sayac`ta")
         if rel != ETIKET:
-            n = t.count("TimeWindow.ledger(")
-            yasa("U", n == LEDGER_IZIN.get(rel, 0), f"{rel}: `TimeWindow.ledger(` {n} ≠ izin {LEDGER_IZIN.get(rel, 0)} (canlı sayaç `TimeWindow.sayac` / `uzak` okur)")
+            n = len(re.findall(r"TimeWindow\.ledger\b", t))
+            yasa("U", n == LEDGER_IZIN.get(rel, 0), f"{rel}: `TimeWindow.ledger` {n} ≠ izin {LEDGER_IZIN.get(rel, 0)} (sayaç ve durağan satır `TimeWindow.sayac` / `uzak` okur)")
     gs = blok(kodlar.get(GUNSAATI, ""), "static func countdownText(")
     yasa("T", "TimeWindow.sayac(" in gs and "%02d" not in gs, "`DayClock.countdownText` çekirdekten geçmiyor")
     ist = kodlar.get(ISTEMCI, "")

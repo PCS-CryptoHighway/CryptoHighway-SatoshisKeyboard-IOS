@@ -133,6 +133,12 @@ extension SKDenemeKurali {
         TimeWindow.sesli(sayacSaniyesi(kalanMs))
     }
 
+    /// Üst çubuk çipinin YUVA metni (X347): çip, saatin `m:ss` hâlinin genişliğinde durur — uzak biçim («0 sa 24 dk»)
+    /// daha uzun olduğunda çip büyümez, metin yuvaya sığar (tek satır sözleşmesi). Yalnız ölçü için; ekrana basılmaz.
+    static func sayacYuvasi(_ kalanMs: Int64) -> String {
+        saatMetni(kalanMs)
+    }
+
     private static func sayacSaniyesi(_ kalanMs: Int64) -> Int {
         Int(max(0, (kalanMs + 999) / 1000))
     }

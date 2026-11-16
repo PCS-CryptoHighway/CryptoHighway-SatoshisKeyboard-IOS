@@ -14,11 +14,14 @@
 //  durum (I4-K iskeletinin hâli, aynı dize). HAZIR → ekran. Boş hâller
 //  kartların kendi içinde ("EMPTY · …"). Sahte tur, sahte kalabalık YOK.
 //
-//  ═══ TEK SAAT ═════════════════════════════════════════════════════════════
-//  Geri sayım ekran başına TEK `TimelineView(.countdown(deadline:))` — en
-//  yakın kilit anı; havuz kartları ve masa `simdi`yi okur, kendi saatleri
-//  yok (notu §6; `surekli_kare_guard` tabanı artmaz). Yenileme WS
-//  `sk:arcade` karesiyle (REST'ten yeniden okuma), yoklama YOK.
+//  ═══ SAAT YAPRAKTA (X347) ═════════════════════════════════════════════════
+//  Ekranın KÖKÜNDE takvim yok: her geri sayım kendi yaprağında
+//  (`TimelineView(.countdown(deadline:))` yalnız sayaç `Text`ini sarar; havuz
+//  kartı, tur masası). Eskiden bütün içerik tek takvimin kapanışındaydı: bir
+//  sayaç son 5 dakikasındayken (1 dk'lık havuzla hep) tur masası + 16 kart +
+//  listeler saniyede bir yeniden kuruluyordu. Şimdi saniyede yalnız sayaç
+//  metni boyanır; sayfa veri değişince kurulur. Yenileme WS `sk:arcade`
+//  karesiyle (REST'ten yeniden okuma), yoklama YOK.
 //
 
 import SwiftUI
@@ -36,9 +39,7 @@ struct SKArcadeKoku: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikKarti
                 if servis.baglanti == .hazir {
-                    TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in
-                        icerik(simdi: baglam.date)
-                    }
+                    icerik
                 }
             }
             .padding(normalize(12))
@@ -106,7 +107,7 @@ struct SKArcadeKoku: View {
     // ── İçerik ───────────────────────────────────────────────────────────
 
     @ViewBuilder
-    private func icerik(simdi: Date) -> some View {
+    private var icerik: some View {
         if let sonuc = servis.sonSonuc {
             SKArcadeSonucKarti(sonuc: sonuc,
                                havuzAdi: servis.havuzlar.first { $0.id == sonuc.poolId }?.name) {
@@ -114,7 +115,7 @@ struct SKArcadeKoku: View {
             }
         }
 
-        SKTurMasasi(servis: servis, simdi: simdi)
+        SKTurMasasi(servis: servis)
 
         let gorunen = servis.havuzlar.filter { filtre == nil || $0.roundMs == filtre }
         if gorunen.isEmpty {
@@ -126,8 +127,7 @@ struct SKArcadeKoku: View {
                     SKHavuzKarti(havuz: havuz,
                                  fiyat: servis.fiyatlar[havuz.market],
                                  sonuclar: servis.sonuclar[havuz.id],
-                                 secili: havuz.id == servis.seciliHavuz?.id,
-                                 simdi: simdi) { servis.sec(havuz.id) }
+                                 secili: havuz.id == servis.seciliHavuz?.id) { servis.sec(havuz.id) }
                 }
             }
         }

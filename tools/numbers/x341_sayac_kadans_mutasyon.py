@@ -27,6 +27,7 @@ P09 = "CryptoHighway/SK/Train/SKP09Parcalari.swift"
 P08 = "CryptoHighway/SK/Train/SKP08Parcalari.swift"
 YAYMA = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
 USTBAR = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
+TAKVIM_GORUNUMU = "CryptoHighway/View/Main/LiveEventCalendarView.swift"
 
 MUTANTLAR = [
     ("M1 metin her zaman saniye basar (kök geri)", KADANS, "        interval(remaining: kalan) <= fine\n", "        true\n", "S"),
@@ -64,6 +65,7 @@ MUTANTLAR = [
      "static func uzak(_ secs: Int) -> String { hms(secs) }", "U"),
     ("M22 kapı ikinci yerde (geriSayim kendi dalını kurar)", ISTEMCI, "        return TimeWindow.sayac(tam) { _ in sure(saniye) }",
      "        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.uzak(tam)", "U"),
+    ("M24 durağan satır biçimi kendi seçer (varsayılan `.ledger`)", TAKVIM_GORUNUMU, "bicim: (Int) -> String = TimeWindow.uzak", "bicim: (Int) -> String = TimeWindow.ledger", "U"),
     ("M23 canlı sayaç `.ledger`ı doğrudan basar", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { TimeWindow.ledger(Int($0)) }", "U"),
     ("KONTROL yorum satırı", KADANS, "enum CountdownCadence {", "// kontrol\nenum CountdownCadence {", None),
 ]

@@ -34,7 +34,10 @@ SERI = C + "View/Main/Streak/StreakHubView.swift"
 TUR = C + "SK/Train/SKTurDurumu.swift"
 ARCADE_KOK = C + "SK/Ekranlar/Arcade/SKArcadeKoku.swift"
 EVENTS_KOK = C + "SK/Ekranlar/Events/SKEventsKoku.swift"
-ARCADE_SERVIS = C + "SK/Servis/SKArcadeSalonServisi.swift"
+EVENT_KARTI = C + "SK/Ekranlar/Events/SKEventKarti.swift"
+BILESEN = C + "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
+TAKVIM_GORUNUMU = C + "View/Main/LiveEventCalendarView.swift"
+SIPARIS = C + "View/Main/OrderHubView.swift"
 KADANS = C + "Utils/CountdownCadence.swift"
 
 MUTANTLAR = [
@@ -59,15 +62,27 @@ MUTANTLAR = [
     ("M12 kurul kesimi yine takvimsiz", ARENA_ORTAK, "                    let kalan = Self.kesimeKalan(an.date)\n", "                    let kalan = Self.kesimeKalan(Date())\n", "A"),
     ("M13 «waited» yine kartın geri sayım takviminde", ARENA_DUEL, "TimelineView(CountdownSchedule(deadline: nil)) { an in\n", "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { an in\n", "A"),
     # G · takvimsiz sayaç
-    ("M14 Arcade kökünün takvimi düşer (bileşenler ebeveynsiz)", ARCADE_KOK, "TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in", "SKZamanKabi(servis.sayacAnlari) { baglam in", "G"),
-    # C · tek takvim, çok sayaç
-    ("M33 takvim yalnız ilk bitişe bakar (en yakın kilit geçince 60 sn adım)", KADANS, "            let hedef = otekiler.isEmpty ? deadline : (otekiler.filter { $0 > next }.min() ?? deadline)\n",
-     "            let hedef = deadline\n            _ = otekiler\n", "S"),
-    ("M34 takvim geçmiş bitişi de sayar", KADANS, "otekiler.filter { $0 > next }.min()", "otekiler.min()", "S"),
-    ("M35 Events kökü tek bitişe bağlı", EVENTS_KOK, "TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in",
-     "TimelineView(.countdown(deadline: servis.sayacAnlari.min())) { baglam in", "C"),
-    ("M36 Arcade listesi kilitli girişin kapanışını taşımaz", ARCADE_SERVIS, " + [acikGiris.flatMap { SKM3Istemci.an($0.closeAt) }].compactMap { $0 }", "", "C"),
-    ("M37 `.countdown(deadlines:)` yalnız en yakını verir", KADANS, "CountdownSchedule(deadline: deadlines.min(), otekiler: deadlines)", "CountdownSchedule(deadline: deadlines.min())", "C"),
+    # C · sayaç yaprakta (denetim tur 9)
+    ("M14 Arcade kökü yine tek takvim (bütün içerik her tikte kurulur)", ARCADE_KOK, "                    icerik\n", "                    TimelineView(.countdown(deadline: nil)) { _ in icerik }\n", "C"),
+    ("M33 Events kökü yine tek takvim", EVENTS_KOK, "                    icerik\n", "                    TimelineView(.periodic(from: .now, by: 1)) { _ in icerik }\n", "C"),
+    ("M34 havuz kartının sayacı takvimsiz (yaprak söküldü)", BILESEN, "                        TimelineView(.countdown(deadline: kilit)) { an in\n", "                        SKZamanKabi(kilit) { an in\n", "G"),
+    ("M35 event kartı saatini dışarıdan alır", EVENT_KARTI, "    let servis: SKEventServisi\n", "    let servis: SKEventServisi\n    let simdi: Date\n", "C"),
+    ("M36 tur masası vurgusu takvimsiz", MASA, "            TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in\n", "            SKZamanKabi(kilit) { vurgu in\n", "C"),
+    ("M37 çekirdeğe çok bitişli takvim geri gelir", KADANS, "    let deadline: Date?\n\n    func entries(", "    let deadline: Date?\n    var otekiler: [Date] = []\n\n    func entries(", "C"),
+    # G · sayacın kendi takvimi
+    ("M38 tur masası sayacı geri sayım takviminde değil (periyodik)", MASA, "                            TimelineView(.countdown(deadline: kilit)) { an in\n",
+     "                            TimelineView(.periodic(from: .now, by: 10)) { an in\n", "G"),
+    ("M39 P14 sayacının takvimi düşer (işlev takvim dışında çağrılır)", P14, "                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(hedef) / 1_000))) { an in\n",
+     "                SKZamanKabi(hedef) { an in\n", "G"),
+    ("M40 dosyada başka bir takvim varken sayaç takvimsiz (Arena kesimi)", ARENA_ORTAK, "                TimelineView(.countdown(deadline: Date().addingTimeInterval(Self.kesimeKalan(Date())))) { an in\n",
+     "                TimelineView(.animation(paused: true)) { an in\n", "G"),
+    # Durağan uzak pencere satırları
+    ("M41 durağan satırın sesli etiketi söküldü (LiveEventCalendar)", TAKVIM_GORUNUMU, "                        .accessibilityLabel(countdownText(event, bicim: { TimeWindow.sesli($0, duragan: true) }))   // X347\n", "", "E"),
+    ("M42 durağan satır biçimi kendi seçer (OrderHub)", SIPARIS, "bicim: (Int) -> String = TimeWindow.uzak", "bicim: (Int) -> String = TimeWindow.ledger", "G"),
+    # D · çip yuvası
+    ("M43 çip yuvasız (uzak biçimde büyür)", USTBAR, "SKDenemeKurali.sayacYuvasi(d.kalanMs)", "SKDenemeKurali.sayacMetni(d.kalanMs)", "D"),
+    ("M44 yuva metni basamaksız (yalnız minimumScaleFactor)", USTBAR, "                    SKYuvaMetni {\n", "                    Group {\n", "D"),
+    ("M45 yuva basamakları atadan gelen ölçeği ezer", USTBAR, "icerik().environment(\\.skYaziOlcegi, olcek * b[2])", "icerik().environment(\\.skYaziOlcegi, b[2])", "D"),
     ("M15 tur şeridi sayacı takvimsiz", TUR, "TimelineView(.countdown(deadline: bitis)) { ctx in", "SKZamanKabi(bitis) { ctx in", "G"),
     # L · tek satır
     ("M16 Founder etiketi iki satıra kırılabilir", KURUCU, "                        .skTekSatir()\n                        .accessibilityLabel(AppLocale.t(compact", "                        .accessibilityLabel(AppLocale.t(compact", "L"),
@@ -78,7 +93,7 @@ MUTANTLAR = [
     ("M20 seri sayfası sayacı iki satıra kırılabilir", SERI, "                    .skTekSatir()   // X347: «23 sa 59 dk» kırılmaz\n", "", "L"),
     ("M21 paylaşılan sayaç satırı tek satır değil", ETIKET, "                .skTekSatir()   // X347: sayaç satırı kırılmaz (tek satır sözleşmesi)\n", "", "L"),
     # E · VoiceOver
-    ("M22 tur masası sayacı kısaltmayı okutur", MASA, "                                .accessibilityLabel(SKM3Bicim.kalanSesli(kilit, simdi: simdi))", "                                .accessibilityHidden(false)", "E"),
+    ("M22 tur masası sayacı kısaltmayı okutur", MASA, "                                    .accessibilityLabel(SKM3Bicim.kalanSesli(kilit, simdi: an.date))", "                                    .accessibilityHidden(false)", "E"),
     ("M23 paylaşılan satır kısaltmayı okutur", ETIKET, "                        .accessibilityLabel(composed(TimeWindow.sesli(secs)))\n", "", "E"),
     ("M24 deneme çipi süreyi söylemez", USTBAR, "                .accessibilityValue(SKDenemeKurali.sayacSesli(d.kalanMs))\n", "", "E"),
     ("M25 Founder etiketi görünen kısaltmayı okutur", KURUCU, "FounderOfferViewModel.countdownSesli(remaining)))\n                    }\n                    .foregroundStyle(Color.brandAmber)\n                } else {",

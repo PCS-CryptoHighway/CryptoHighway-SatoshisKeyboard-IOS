@@ -20,12 +20,18 @@ import SwiftUI
 
 struct SKTurMasasi: View {
     let servis: SKArcadeSalonServisi
-    let simdi: Date
+
+    /// Kartın zamana bağlı TEK çizimi son 5 saniyenin vurgusudur (çerçeve): iki an yeter — kilitten 5 sn önce
+    /// ve kilit anı. Sayaç metni kendi yaprağında akar (X347); kart saniyede bir kurulmaz.
+    private static func vurguAnlari(_ kilit: Date?) -> [Date] {
+        kilit.map { [$0.addingTimeInterval(-5), $0] } ?? [.distantFuture]
+    }
 
     var body: some View {
         if let havuz = servis.seciliHavuz {
             let kilit = SKM3Istemci.an(havuz.round.lockAt)
-            let kalanKilit = kilit.map { $0.timeIntervalSince(simdi) } ?? .infinity
+            TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in
+            let kalanKilit = kilit.map { $0.timeIntervalSince(max(vurgu.date, Date())) } ?? .infinity
             let acik = servis.acikGiris
             let girdi = acik != nil
             let h = havuz.pools
@@ -61,12 +67,15 @@ struct SKTurMasasi: View {
                                 .rdlYazi(.etiket)
                                 .skTekSatir()
                                 .foregroundStyle(Color.rdlSoluk)
-                            Text(verbatim: SKM3Bicim.kalan(kilit, simdi: simdi))
-                                .rdlYazi(.kartBasligi)
-                                .monospacedDigit()
-                                .skTekSatir()
-                                .foregroundStyle(kalanKilit <= 5 ? Color.rdlZarar : Color.rdlVurgu)
-                                .accessibilityLabel(SKM3Bicim.kalanSesli(kilit, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
+                            // X347: sayaç kendi yaprağında — saniyede yalnız bu metin boyanır (masa ve sayfa kurulmaz).
+                            TimelineView(.countdown(deadline: kilit)) { an in
+                                Text(verbatim: SKM3Bicim.kalan(kilit, simdi: an.date))
+                                    .rdlYazi(.kartBasligi)
+                                    .monospacedDigit()
+                                    .skTekSatir()
+                                    .foregroundStyle((kilit.map { $0.timeIntervalSince(an.date) } ?? .infinity) <= 5 ? Color.rdlZarar : Color.rdlVurgu)
+                                    .accessibilityLabel(SKM3Bicim.kalanSesli(kilit, simdi: an.date))   // X347: VoiceOver kısaltmasız süre
+                            }
                         }
                     }
 
@@ -155,6 +164,7 @@ struct SKTurMasasi: View {
                     }
                 }
             }
+            }   // TimelineView(.explicit): son 5 saniyenin vurgusu
         }
     }
 
@@ -187,13 +197,15 @@ struct SKTurMasasi: View {
                       + (g.multiple.map { " " + SKM3Bicim.kat($0, dil: AppLocale.paraDili) } ?? ""), .rdlMetin, .trailing)
             }
             HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"),
-                                      SKM3Bicim.kalan(SKM3Istemci.an(g.closeAt), simdi: simdi)))
-                    .rdlYazi(.satirMetni)
-                    .monospacedDigit()
-                    .skTekSatir()
-                    .foregroundStyle(Color.rdlSoluk)
-                    .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(SKM3Istemci.an(g.closeAt), simdi: simdi)))   // X347: VoiceOver kısaltmasız süre
+                TimelineView(.countdown(deadline: SKM3Istemci.an(g.closeAt))) { an in
+                    Text(verbatim: String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"),
+                                          SKM3Bicim.kalan(SKM3Istemci.an(g.closeAt), simdi: an.date)))
+                        .rdlYazi(.satirMetni)
+                        .monospacedDigit()
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .accessibilityLabel(String(format: AppLocale.t("sk.arcade.kapanis", value: "closes in %@"), SKM3Bicim.kalanSesli(SKM3Istemci.an(g.closeAt), simdi: an.date)))   // X347: VoiceOver kısaltmasız süre
+                }
                 Spacer(minLength: 0)
                 Text(kazanan == nil
                      ? AppLocale.t("sk.arcade.duz", value: "Level with the lock")

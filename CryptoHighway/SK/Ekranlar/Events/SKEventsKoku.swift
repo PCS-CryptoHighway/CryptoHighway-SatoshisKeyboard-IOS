@@ -28,9 +28,9 @@ struct SKEventsKoku: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikKarti
                 if servis.baglanti == .hazir {
-                    TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in
-                        icerik(simdi: baglam.date)
-                    }
+                    // X347: kökte takvim yok — her kartın geri sayımı kendi yaprağında (`SKEventKarti`); sayfa saniyede
+                    // bir yeniden kurulmaz, piyasa yokken hiç uyanmaz.
+                    icerik
                 }
             }
             .padding(normalize(12))
@@ -70,13 +70,13 @@ struct SKEventsKoku: View {
     }
 
     @ViewBuilder
-    private func icerik(simdi: Date) -> some View {
+    private var icerik: some View {
         let acik = servis.acikPiyasalar
         if acik.isEmpty {
             SKYuzeyKarti { SKYuzeyDurumu(metin: "EMPTY · NO MARKETS TODAY", dilAnahtari: "sk.events.piyasa.bos") }
         } else {
             ForEach(acik) { p in
-                SKEventKarti(piyasa: p, servis: servis, simdi: simdi)
+                SKEventKarti(piyasa: p, servis: servis)
             }
         }
         SKEventPozisyonlari(pozisyonlar: servis.pozisyonlar)

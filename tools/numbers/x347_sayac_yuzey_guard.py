@@ -21,12 +21,15 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       çivisi `sk_p14_gosterge_guard` G3'te adlı X347 istisnasıyla, orkestra KARAR'ı — plan § 0.3 rol kuralı).
   A · Arena: kurul kesimi takvimli (gövdede `Date()` ile bir kez okunan durağan satır yok); «waited» kendi saniyelik
       yaprağında (`CountdownSchedule(deadline: nil)`).
-  C · Tek takvim, çok sayaç (Arcade · Events): ekranın tek takvimi BÜTÜN bitişleri alır (`.countdown(deadlines:
-      servis.sayacAnlari)`); adım en yakın GELECEK bitişten — en yakın kilit geçince takvim dakikalık adıma düşmez
-      (swiftc S7: bitişler 0,5 sn + 200 sn → adımlar 1 · 1 · 1; tek bitişle 1 · 60 · 60). Arcade listesi kilitli
-      girişin kapanışını («closes in») da taşır.
-  G · Takvimsiz sayaç yok: sayaç metni basan her dosyada `TimelineView(` var — ya da saati ebeveyn takviminden alır
-      (`EBEVEYN`, ebeveyni denetlenir) ya da bilerek durağandır (`DURAGAN`).
+  C · Sayaç YAPRAKTA (Arcade · Events; denetim tur 9): ekranın kökünde takvim YOK — bütün içerik tek takvimin
+      kapanışındayken bir sayaç son 5 dakikasına girince (1 dk'lık havuzla hep) tur masası + ızgara + listeler saniyede
+      bir yeniden kuruluyordu; boş listede bile saniyede bir uyanıyordu. Her sayaç kendi `TimelineView(.countdown(
+      deadline:))` yaprağında; kök ve kartlar saat parametresi (`simdi`) taşımaz; tur masasının son 5 saniye vurgusu iki
+      anlık `.explicit` takviminde. Çok bitişli takvim (`otekiler` · `.countdown(deadlines:)`) yok.
+  G · Sayacın KENDİ takvimi: sayaç metni basan her satır bir GERİ SAYIM takviminin (`TimelineView(.countdown(…))` /
+      `TimelineView(CountdownSchedule(…))`) kapanış bloğunun içindedir — ya da satırın işlevi o blokta çağrılır (tek
+      sekme: `sayacIcerigi` · `denemeCipi` · `serit` …). Dosyada herhangi bir `TimelineView(` yetmez. Bilerek durağan
+      satırlar `DURAGAN`da, gerekçeli; onların biçimi (`TimeWindow.uzak`) ve sesli etiketi `DURAGAN_SATIR`da çivili.
   L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
   E · VoiceOver: sayaç metni basan her `Text` zincirinde `[Ss]esli` okuyan `accessibilityLabel` / `Value`
       (borç `E_BORC` boş: 42 / 42).
@@ -64,23 +67,42 @@ ARENA_DUEL = "SK/Arena/SKArenaDuelEkrani.swift"
 # Sayaç metni basan çağrı (görünüm dosyalarında).
 CAGRI = re.compile(r"SKM3Bicim\.(?:kalan|geriSayim)\(|DayClock\.countdownText\(|FounderOfferViewModel\.countdownText\(|vm\.countdownText\(|"
                    r"vm\.resetCountdown\b(?!Sesli)|SKP09Sunum\.kalan\(|SKDenemeKurali\.sayacMetni\(|TimeWindow\.sayac\(|SKIkiPlanSunum\.sure\(|"
-                   r"TimeWindow\.ledger\(|Text\(verbatim: m\.kalan\)|Text\(verbatim: m\.deger\)\.rdlYazi\(\.buyukDeger\)")
+                   r"TimeWindow\.(?:ledger|uzak)\(|Text\(verbatim: m\.kalan\)|Text\(verbatim: m\.deger\)\.rdlYazi\(\.buyukDeger\)")
 # Biçimin TANIMLANDIĞI dosyalar (görünüm değil): taranmaz.
 TANIM = {ISTEMCI, "Utils/DayClock.swift", P09, DENEME_SAF}
-# G · saati ebeveyn takviminden alan bileşen → ebeveyn dosya (orada `TimelineView(.countdown(` aranır).
-EBEVEYN = {
-    "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift": "SK/Ekranlar/Arcade/SKArcadeKoku.swift",
-    "SK/Ekranlar/Arcade/SKTurMasasi.swift": "SK/Ekranlar/Arcade/SKArcadeKoku.swift",
-    "SK/Ekranlar/Events/SKEventKarti.swift": "SK/Ekranlar/Events/SKEventsKoku.swift",
+# G · bilerek durağan (takvimsiz) uzak pencere satırı → gerekçe. Hep dakika çözünürlüklü `TimeWindow.uzak`, saniye basmaz.
+DURAGAN = {
+    "View/Main/HighwayPassView.swift": "sezon bitişi başlık satırı; canlı kapanış aynı sayfada `TimeWindowLabel`da (takvimli)",
 }
-# G · bilerek durağan (takvimsiz) uzak pencere satırı: hep dakika çözünürlüklü `.ledger`, saniye basmaz.
-DURAGAN = {"View/Main/HighwayPassView.swift"}
+# Durağan uzak pencere satırları (dosya → bulunması gereken ifadeler): biçim tek yerden (`TimeWindow.uzak`), sesli etiket yerinde.
+_D = "{ TimeWindow.sesli($0, duragan: true) }"
+DURAGAN_SATIR = {
+    "View/Main/HighwayPassView.swift": (
+        'Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.uzak(secs)))',
+        '.accessibilityLabel(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.sesli(secs, duragan: true)))',
+        "private func remainingText(_ iso: String, bicim: (Int) -> String = TimeWindow.uzak) -> String {",
+        f".accessibilityLabel(remainingText(season.endsAt, bicim: {_D}))"),
+    "View/Main/LiveEventCalendarView.swift": (
+        "private func countdownText(_ event: EventSummaryDTO, bicim: (Int) -> String = TimeWindow.uzak) -> String {",
+        'AppLocale.t("events.cal.endsIn", bicim(kalan))', 'AppLocale.t("events.cal.startsIn", bicim(kalan))',
+        f".accessibilityLabel(countdownText(event, bicim: {_D}))"),
+    "View/Main/LiveEventDetailView.swift": (
+        "private func headerTiming(_ detail: EventDetailData, bicim: (Int) -> String = TimeWindow.uzak) -> String {",
+        "return prefix + bicim(secs)", f".accessibilityLabel(headerTiming(detail, bicim: {_D}))"),
+    "View/Main/OrderHubView.swift": (
+        "private func convergenceCloseText(weekKey: String?, bicim: (Int) -> String = TimeWindow.uzak) -> String? {",
+        'AppLocale.t("orders.hub.closesIn", bicim(secs))',
+        f".accessibilityLabel(convergenceCloseText(weekKey: weekKey, bicim: {_D}) ?? closes)"),
+}
+# C · kökünde takvim olmayan ekranlar ve saat parametresi taşımayan bileşenleri.
+YAPRAK_KOK = ("SK/Ekranlar/Arcade/SKArcadeKoku.swift", "SK/Ekranlar/Events/SKEventsKoku.swift")
+YAPRAK_BILESEN = ("SK/Ekranlar/Arcade/SKTurMasasi.swift", "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift", "SK/Ekranlar/Events/SKEventKarti.swift")
 # L · tek satır sözleşmesi dışı (dosya, satır parçası) → gerekçe.
 L_MUAF = {
     ("SK/Ekranlar/SKStreakKoku.swift", "DayClock.countdownText("): "tam cümle; kart saran metin (`fixedSize(vertical:)`)",
     (TOREN, "SKDenemeKurali.sayacMetni("): "sinema cümlesi («Yalnız Fun modülleri · … kaldı»), ortalı saran metin",
     ("SK/Train/SKP05Parcalari.swift", "SKM3Bicim.kalan("): "düğme etiketi; tek satır `SKAksiyonTusu`nun kendi sözleşmesi",
-    ("View/Main/HighwayPassView.swift", "TimeWindow.ledger("): "durağan başlık satırı; biçimi X341 / X347 ile değişmedi",
+    ("View/Main/HighwayPassView.swift", "TimeWindow.uzak("): "durağan başlık satırı; biçimi X341 / X347 ile değişmedi",
     (ETIKET, "TimeWindow.sayac("): "paylaşılan satır: `Text` `row(text:)`te — aşağıda ayrıca çivili",
 }
 # E · VoiceOver borcu (dosya → sayaç satırı adedi). Sayı yalnız azalır.
@@ -137,17 +159,6 @@ for dil in [SKParaDili.tr, .en] {
     }
 }
 print("S5", ihlal, ilk)
-// S7 — tek takvim, çok sayaç: en yakın bitiş geçince adım sıradaki GELECEK bitişten.
-func adimlar(_ takvim: CountdownSchedule, n: Int = 3) -> [Int] {
-    let it = takvim.entries(from: t0, mode: .normal)
-    var once = it.next()!, cikti: [Int] = []
-    for _ in 0..<n { let x = it.next()!; cikti.append(Int(x.timeIntervalSince(once).rounded())); once = x }
-    return cikti
-}
-print("S7", adimlar(.countdown(deadlines: [t0.addingTimeInterval(0.5), t0.addingTimeInterval(200)])),
-      adimlar(CountdownSchedule(deadline: t0.addingTimeInterval(0.5))),
-      adimlar(.countdown(deadlines: [])), adimlar(.countdown(deadlines: [t0.addingTimeInterval(-5), t0.addingTimeInterval(-1)])),
-      adimlar(.countdown(deadlines: [t0.addingTimeInterval(9 * 3600 + 22 * 60 + 10)]), n: 2))
 AppLocale.paraDili = .tr
 print("S6tr", [TimeWindow.sesli(7 * 3600 + 3 * 60 + 20), TimeWindow.sesli(840), TimeWindow.sesli(299), TimeWindow.sesli(93_600),
                TimeWindow.sesli(200, duragan: true), SKM3Bicim.geriSayimSesli(299.2), SKDenemeKurali.sayacSesli(1_440_500)].joined(separator: " | "))
@@ -161,7 +172,6 @@ BEKLENEN = {
     "S3": "0 sa 25 dk | 0 sa 24 dk | 0 sa 24 dk | 0 sa 24 dk",
     "S4": "0 sa 59 dk|0 sa 5 dk|5:00|0:01",
     "S5": "0 ",
-    "S7": "[1, 1, 1] [1, 60, 60] [1, 1, 1] [60, 60, 60] [11, 60]",
     "S6tr": "7 saat 3 dakika | 14 dakika | 4 dakika 59 saniye | 1 gün 2 saat | 3 dakika | 5 dakika | 24 dakika",
     "S6en": "7 hours, 3 minutes | 14 minutes | 4 minutes, 59 seconds | 1 day, 2 hours | 3 minutes | 5 minutes | 24 minutes",
 }
@@ -235,6 +245,53 @@ def swiftc_sinav(yasa, kodlar: dict[str, str]) -> bool:
         return True
 
 
+def takvim_bloklari(t: str) -> list[tuple[int, int]]:
+    """Dosyadaki GERİ SAYIM takvimlerinin kapanış blokları: (başlangıç, bitiş) karakter aralığı."""
+    cikti = []
+    for m in re.finditer(r"TimelineView\((?=\.countdown\(|CountdownSchedule\()", t):
+        d, k = 0, m.end() - 1
+        while k < len(t):
+            if t[k] == "(":
+                d += 1
+            elif t[k] == ")":
+                d -= 1
+                if d == 0:
+                    break
+            k += 1
+        j = k + 1
+        while j < len(t) and t[j] in " \n":
+            j += 1
+        if j >= len(t) or t[j] != "{":
+            continue
+        d = 0
+        for e in range(j, len(t)):
+            if t[e] == "{":
+                d += 1
+            elif t[e] == "}":
+                d -= 1
+                if d == 0:
+                    cikti.append((j, e))
+                    break
+    return cikti
+
+
+def takvimde(t: str, satirlar: list[str], i: int) -> bool:
+    """Satır bir geri sayım takviminin kapanışında mı — doğrudan ya da saran işlevi o kapanışta çağrılıyorsa (tek sekme)."""
+    bloklar = takvim_bloklari(t)
+    konum = sum(len(x) + 1 for x in satirlar[:i])
+    if any(a <= konum <= b for a, b in bloklar):
+        return True
+    girinti = len(satirlar[i]) - len(satirlar[i].lstrip())
+    for j in range(i - 1, -1, -1):
+        s = satirlar[j]
+        m = re.match(r"\s*(?:@\w+\s+)*(?:private |fileprivate |static )*(?:func (\w+)\(|var (\w+): some View)", s)
+        if m and len(s) - len(s.lstrip()) < girinti:
+            ad = m.group(1) or m.group(2)
+            desen = re.compile(r"\b" + re.escape(ad) + (r"\(" if m.group(1) else r"\b"))
+            return any(desen.search(t[a:b]) for a, b in bloklar)
+    return False
+
+
 def zincir(satirlar: list[str], i: int) -> str:
     """Sayaç çağrısının `Text` zinciri: çağrı satırından ilk `}` ile başlayan satıra dek (en çok 18 satır)."""
     pen = []
@@ -266,7 +323,15 @@ def main() -> int:
     yasa("D", "TimeWindow.sayac(sayacSaniyesi(kalanMs)){_insaatMetni(kalanMs)}" in bosluksuz(blok(tor, "static func sayacMetni(")),
          "`SKDenemeKurali.sayacMetni` tek kapıdan (`TimeWindow.sayac`) geçmiyor")
     yasa("D", "Int(max(0,(kalanMs+999)/1000))" in bosluksuz(blok(tor, "private static func sayacSaniyesi(")), "deneme saniyesi `saatMetni` gibi yukarı yuvarlanmıyor")
-    yasa("D", tor.count("saatMetni(") == 1, f"sinema `saatMetni`yi doğrudan basıyor ({tor.count('saatMetni(')} çağrı; yalnız `sayacMetni`nin yakın dalı)")
+    yasa("D", tor.count("saatMetni(") == 2 and "saatMetni(kalanMs)" in blok(tor, "static func sayacYuvasi("),
+         f"sinema `saatMetni`yi doğrudan basıyor ({tor.count('saatMetni(')} çağrı; yalnız `sayacMetni`nin yakın dalı + çipin yuva ölçüsü)")
+    # Çip YUVASI: genişlik `m:ss` hâlinden (gizli ölçü), görünen metin yuvanın üstünde basamaklarla sığar — iki biçimde de eski genişlik.
+    yuva = re.search(r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacYuvasi\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*(?:\.textCase\(nil\)\s*)?\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)\s*'
+                     r'\.hidden\(\)\s*\.overlay \{\s*SKYuvaMetni \{\s*\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.sayacMetni\(d\.kalanMs\) \+ " · "\) \+ kademe\)', ub)
+    yasa("D", bool(yuva), "deneme çipi yuvasız: uzak biçimde çip büyür, üst şeridi küçültür / kaydırır (`sayacYuvasi` gizli ölçü + `SKYuvaMetni`)")
+    ym = blok(ub, "private struct SKYuvaMetni")
+    yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym,
+         "`SKYuvaMetni` şerit basamaklarını atadan gelen ölçeğe göre denemiyor (punto + aralık birlikte)")
     m = re.search(r"TimelineView\(\.countdown\(deadline: bitisAni\)\) \{ _ in\s*let kalan = kalanMs\s*Text\(String\(format: AppLocale\.t\(\"sk\.deneme\.acilim\.kalan\"\), SKDenemeKurali\.sayacMetni\(kalan\)\)\)", tor)
     yasa("D", bool(m), "sinemanın kalan süre satırı takvimli değil (durağan okuma donar)")
 
@@ -298,17 +363,22 @@ def main() -> int:
          "«waited» kendi saniyelik yaprağında değil (geri sayım kadansında onar onar atlar)")
     yasa("A", "vm.beklenen(ctx.date)" not in ad, "«waited» kartın geri sayım takviminden okunuyor")
 
-    # C · tek takvim, çok sayaç.
+    # C · sayaç yaprakta: kökte takvim yok, bileşen saat parametresi taşımaz, çok bitişli takvim yok.
     kd = kodlar.get(KADANS, "")
-    yasa("C", "let hedef = otekiler.isEmpty ? deadline : (otekiler.filter { $0 > next }.min() ?? deadline)" in kd,
-         "takvim adımı en yakın GELECEK bitişten hesaplanmıyor (`CountdownSchedule.otekiler`)")
-    yasa("C", "CountdownSchedule(deadline:deadlines.min(),otekiler:deadlines)" in bosluksuz(blok(kd, "static func countdown(deadlines:")),
-         "`.countdown(deadlines:)` bütün bitişleri takvime vermiyor")
-    for kok, servis, gerek in (("SK/Ekranlar/Arcade/SKArcadeKoku.swift", "SK/Servis/SKArcadeSalonServisi.swift", ("$0.round.lockAt", "$0.closeAt")),
-                               ("SK/Ekranlar/Events/SKEventsKoku.swift", "SK/Servis/SKEventServisi.swift", ("$0.lockAt", "$0.resolvesAt"))):
-        yasa("C", "TimelineView(.countdown(deadlines: servis.sayacAnlari))" in kodlar.get(kok, ""), f"{kok}: ekran takvimi tek bitişe bağlı (`.countdown(deadlines: servis.sayacAnlari)` değil)")
-        sa = blok(kodlar.get(servis, ""), "var sayacAnlari: [Date]")
-        yasa("C", bool(sa) and all(g in sa for g in gerek) and ".min()" not in sa, f"{servis}: `sayacAnlari` ekrandaki bütün bitişleri taşımıyor ({' · '.join(gerek)})")
+    yasa("C", "otekiler" not in kd and "deadlines:" not in kd, "çekirdekte çok bitişli takvim (`otekiler` / `.countdown(deadlines:)`) — tek takvim bütün sayfayı kurdurur")
+    for rel in YAPRAK_KOK:
+        t = kodlar.get(rel, "")
+        yasa("C", "TimelineView(" not in t, f"{rel}: ekranın kökünde takvim — bütün içerik her tikte yeniden kurulur (sayaç kart başına yaprak olmalı)")
+        yasa("C", "private var icerik: some View {" in t and "simdi" not in t, f"{rel}: içerik saat parametresi taşıyor (`simdi`)")
+    for rel in YAPRAK_BILESEN:
+        t = kodlar.get(rel, "")
+        yasa("C", "let simdi: Date" not in t and "simdi: simdi" not in t, f"{rel}: bileşen saatini dışarıdan alıyor (`simdi`) — sayaç kendi yaprağında değil")
+        yasa("C", "TimelineView(.countdown(deadline:" in t, f"{rel}: sayaç yaprağı (`TimelineView(.countdown(deadline:))`) yok")
+    tm = kodlar.get("SK/Ekranlar/Arcade/SKTurMasasi.swift", "")
+    yasa("C", "TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in" in tm and "kilit.map { [$0.addingTimeInterval(-5), $0] } ?? [.distantFuture]" in tm,
+         "tur masasının son 5 saniye vurgusu iki anlık takvimde değil (kart saniyede bir kurulur ya da vurgu hiç dönmez)")
+    for rel, t in kodlar.items():
+        yasa("C", "enYakinKilit" not in t and "sayacAnlari" not in t, f"{rel}: ekran başına tek takvim kaynağı geri geldi (`enYakinKilit` / `sayacAnlari`)")
 
     # G · L · E — sayaç metni basan her satır.
     satir_sayisi, e_borc = 0, {}
@@ -323,12 +393,9 @@ def main() -> int:
                 continue  # tanım gövdesi (ör. `SKDenemeKurali.sayacMetni`)
             satir_sayisi += 1
             yer = f"{rel}:{i + 1}"
-            # G
-            if "TimelineView(" not in t:
-                if rel in EBEVEYN:
-                    yasa("G", "TimelineView(.countdown(deadlines:" in kodlar.get(EBEVEYN[rel], ""), f"{yer}: ebeveyn {EBEVEYN[rel]} takvimli değil")
-                else:
-                    yasa("G", rel in DURAGAN, f"{yer}: sayaç metni takvimsiz (dosyada `TimelineView` yok)")
+            # G · satır bir geri sayım takviminin kapanışında (ya da işlevi orada çağrılıyor).
+            if not takvimde(t, L, i):
+                yasa("G", rel in DURAGAN, f"{yer}: sayaç metni kendi geri sayım takviminin içinde değil (`TimelineView(.countdown…)` kapanışı)")
             z = zincir(L, i)
             # L
             muaf = next((g for (d, parca), g in L_MUAF.items() if d == rel and parca in s), None)
@@ -336,12 +403,17 @@ def main() -> int:
                 yasa("L", ".skTekSatir()" in z or ".lineLimit(1)" in z, f"{yer}: sayaç metni tek satır sözleşmesi taşımıyor (iki satıra kırılabilir)")
             # E
             sesli = bool(re.search(r"\.accessibility(?:Label|Value)\([^\n]*(?:\n[^\n]*){0,3}?[Ss]esli", z))
+            if rel == USTBAR and "SKDenemeKurali.sayacMetni(" in s:
+                sesli = True  # çipin metni yuva kaplamasında; etiket + değer çipin dışında, aşağıda ayrıca çivili
             if not sesli:
                 e_borc[rel] = e_borc.get(rel, 0) + 1
     for rel, n in sorted(e_borc.items()):
         yasa("E", n <= E_BORC.get(rel, 0), f"{rel}: {n} sayaç satırı VoiceOver'a kısaltmayı okutuyor (`sesli` etiketi yok)")
     for rel, izin in E_BORC.items():
         yasa("E", e_borc.get(rel, 0) == izin, f"borç bayat: {rel} izin {izin}, bulunan {e_borc.get(rel, 0)} (tabloyu düşür)")
+    for rel, gerekler in DURAGAN_SATIR.items():
+        for g in gerekler:
+            yasa("E" if "accessibilityLabel" in g else "G", g in kodlar.get(rel, ""), f"{rel}: durağan uzak pencere satırı çivisinden çıktı — `{g[:70]}`")
     for (rel, parca) in L_MUAF:
         yasa("L", parca in kodlar.get(rel, ""), f"muafiyet bayat: {rel} `{parca}` yok")
     # Paylaşılan satır (`TimeWindowLabel.row`): tek satır + sesli etiket.
@@ -357,8 +429,8 @@ def main() -> int:
         print("\n".join(hata_l))
         print(f"🔴 x347_sayac_yuzey: {len(hata_l)} ihlal")
         return 1
-    print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN · çok bitişli takvim) · "
-          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · C tek takvim çok sayaç · G takvimsiz 0 · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
+    print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN) · "
+          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · C sayaç yaprakta · G kendi takvimi (durağan {len(DURAGAN_SATIR)} dosya çivili) · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
           f"{satir_sayisi} sayaç satırı")
     return 0
 
