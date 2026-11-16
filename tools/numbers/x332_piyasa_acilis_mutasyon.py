@@ -18,6 +18,7 @@ NOBET = KOK / "tools/numbers/x332_piyasa_acilis_guard.py"
 M = "CryptoHighway/View/Main/Market/Market.swift"
 VM = "CryptoHighway/ViewModel/MarketViewModel.swift"
 BOLUM = "CryptoHighway/Components/Market/MarketChartSection.swift"
+ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
 
@@ -26,6 +27,7 @@ K2_VURUS = "                if kademe >= 2 {   // X332 kademe 2 — vuruş katma
 K2_DEFTER = "                    if kademe >= 2 {   // X332 kademe 2 — kıvrımın altı (açılışta beyan şeridinin altında başlar)\n"
 BASLA = "        if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }\n"
 DEVIR = "            if kademe == 0, hasAppeared { marketVM.grafigiDevret() }\n"
+SINYAL = "        router.dismissNavLoading()\n"
 YER = "                        Color.clear.frame(maxHeight: .infinity)\n"
 
 MUTANTLAR = [
@@ -59,6 +61,10 @@ MUTANTLAR = [
      "        if !isLoading { isLoading = true }\n        loadTickerStats(for: symbol)\n", "D"),
     ("M23 bölüm isteği atmaz", BOLUM, "        .task(id: \"\\(selectedSymbol)|\\(selectedTime)\") {\n            startFetching()\n        }\n", "", "D"),
     ("M24 `start` mumları silmez (devrin dayanağı)", VM, "        self.candles = []\n", "", "D"),
+    ("M25 hazır sinyali düşer (perde hazır ekranı örter)", M, SINYAL, "", "H"),
+    ("M26 hazır sinyali `hasAppeared` kapısının arkasına düşer", M, SINYAL, "", "H"),
+    ("M27 yönlendirici perde süresini iptal etmez", ROUTER, "    func dismissNavLoading() {\n        curtainArmedSession = nil\n",
+     "    func dismissNavLoading() {\n", "H"),
     ("M28 beyan şeridi düşer (eksiltme)", M, "                        TradingDisclaimerFooter()\n", "                        EmptyView()\n", "E"),
     ("M29 «Tümünü Kapat» düğmesi düşer (eksiltme)", M, "            closeButton(direction: nil, text: AppLocale.t(\"market.close.all\"))\n", "", "E"),
     ("M30 kaldıraç uyarısı sayfası düşer (eksiltme)", M, "            .sheet(isPresented: $vm.showLeverageWarning) {", "            .background {", "E"),
@@ -70,6 +76,8 @@ MUTANTLAR = [
      "        let router = MainFlowRouter()\n        _ = ProcessInfo.processInfo.arguments.contains(\"-sk_x332_piyasa\")\n", "İ"),
     ("KONTROL yorum satırı", M, "    private static let sonKademe = 2\n", "    private static let sonKademe = 2\n    // kontrol\n", None),
 ]
+# M26: sinyal kapının arkasına taşınır (silme + ekleme iki adım; aşağıda özel işlenir).
+M26_EKLE = ("        guard !hasAppeared else { return }\n", "        guard !hasAppeared else { return }\n" + SINYAL)
 
 
 def kos(kok: Path) -> tuple[int, str]:
@@ -95,7 +103,13 @@ def main() -> int:
             if eski not in t:
                 print(f"🔴 {ad}: çapa yok ({dosya})")
                 continue
-            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            m = t.replace(eski, yeni, 1)
+            if ad.startswith("M26 "):
+                if M26_EKLE[0] not in m:
+                    print(f"🔴 {ad}: çapa yok ({dosya})")
+                    continue
+                m = m.replace(M26_EKLE[0], M26_EKLE[1], 1)
+            p.write_text(m, encoding="utf-8")
             k, c = kos(kopya)
             p.write_text(t, encoding="utf-8")
             son = c.splitlines()[-1][:100] if c else ""

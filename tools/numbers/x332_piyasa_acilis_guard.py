@@ -26,6 +26,11 @@ boşa düşer; mumlar grafik bölümü kurulmadan devredilir (bölüm bekleme h�
      önceki isteğin yanıtını düşürür (`grafikIstekNo += 1`), yükleniyor + hatasız + mumsuz hâle geçer; istek ATMAZ
      (`getChart` / `start(` / `loadTickerStats` yok — isteği bölümün `.task`ı atar), sembol / aralık yazmaz.
      `MarketChartSection` isteği hâlâ kendi `.task`ında atar (`startFetching()`).
+  H  HAZIR SİNYALİ — `handleOnAppear` ilk satırda `router.dismissNavLoading()` çağırır (`hasAppeared` kapısından önce):
+     öteki itilen ekranların `.pageTitle` ile verdiği sinyal (`PageTitleModifier`). Yoksa 120 ms'lik perde süresi kuruluş
+     turu bitince dolmuş olur; yükleme perdesi (`ReaderLoadingView` + `MatrixRainView`) aynı kesintisiz aralıkta kurulur
+     (izde ≈ 100–130 ms) ve hazır ekranı 450 ms örter. Yönlendiricinin sözleşmesi yerinde (`dismissNavLoading` perde
+     süresini iptal eder).
   E  EKSİLTME YOK — ekranın bütün parçaları yerinde (birer kez): başlık · skor · aralık çipleri · coin seçici · grafik
      bölümü · beyan şeridi · emir kontrolleri · vuruş katmanı · üç liste · sekme seçici · zaman makinesi; 3 kapatma
      düğmesi; 7 `.sheet(`. Kademe bir parça düşürerek "hızlanamaz".
@@ -48,6 +53,7 @@ UYG = KOK / "CryptoHighway"
 PIYASA = UYG / "View" / "Main" / "Market" / "Market.swift"
 VM = UYG / "ViewModel" / "MarketViewModel.swift"
 BOLUM = UYG / "Components" / "Market" / "MarketChartSection.swift"
+ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
 BOSTA = UYG / "Components" / "Common" / "SKBosta.swift"
 SAYAC: dict[str, int] = {"swift": 0, "parca": 0, "sheet": 0}
 
@@ -151,6 +157,10 @@ def kademe(yasa: dict[str, list[str]], piyasa: str) -> None:
         if ac.count(basla) != 1 or t.count(basla) != 1 or t.count("kademeIlerlet()") != 3 or kapi < 0 or ac.find(basla) > kapi:
             yasa["K"].append(f"Market kademeli kuruluş `handleOnAppear`da bir kez başlamıyor (`{basla}` {t.count(basla)} kez · "
                              f"`kademeIlerlet()` {t.count('kademeIlerlet()')} kez; 1 ve 3 olmalı, `hasAppeared` kapısından önce)")
+        sinyal = ac.find("router.dismissNavLoading()")
+        if sinyal < 0 or kapi < 0 or sinyal > kapi or t.count("router.dismissNavLoading()") != 1:
+            yasa["H"].append("Market `handleOnAppear` hazır sinyali vermiyor (`router.dismissNavLoading()` bir kez, `hasAppeared` "
+                             "kapısından önce) — perde hazır ekranın üstüne açılır")
     if not re.search(r"\.onAppear\(perform: handleOnAppear\)", t):
         yasa["K"].append("Market `.onAppear(perform: handleOnAppear)` yok (kademe hiç başlamaz)")
     b = govde(t, "var body: some View", yasa, "Market `body`")
@@ -231,6 +241,15 @@ def devir(yasa: dict[str, list[str]], vm: str, bolum: str) -> None:
             yasa["D"].append("MarketChartSection isteği kendi `.task`ında atmıyor (devirden sonra grafiği dolduracak kimse yok)")
 
 
+def hazir(yasa: dict[str, list[str]], router: str) -> None:
+    if not router:
+        return
+    t = kodsuz(router)
+    g = govde(t, "func dismissNavLoading()", yasa, "MainFlowRouter `dismissNavLoading`")
+    if g and ("curtainArmedSession = nil" not in g or "isLoadingDestination = false" not in g):
+        yasa["H"].append("MainFlowRouter `dismissNavLoading` perde süresini iptal etmiyor / açık perdeyi kapatmıyor (sözleşme değişti)")
+
+
 def eksiltme(yasa: dict[str, list[str]], piyasa: str) -> None:
     if not piyasa:
         return
@@ -266,10 +285,11 @@ def iskele(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"K": [], "D": [], "E": [], "B": [], "İ": [], "V1": []}
+    yasa: dict[str, list[str]] = {"K": [], "D": [], "H": [], "E": [], "B": [], "İ": [], "V1": []}
     piyasa = oku(PIYASA, yasa)
     kademe(yasa, piyasa)
     devir(yasa, oku(VM, yasa), oku(BOLUM, yasa))
+    hazir(yasa, oku(ROUTER, yasa))
     eksiltme(yasa, piyasa)
     bosta(yasa, oku(BOSTA, yasa))
     iskele(yasa)
@@ -282,7 +302,7 @@ def main() -> int:
         return 1
     print(f"✅ x332_piyasa_acilis: K Piyasa içeriği kademeli (kademe 0→2, atlama SKBosta: gerçek uyku; 0 zemin + başlık + skor · "
           f"1 kaydırma + beyan + emir kontrolleri · 2 defter + vuruş katmanı) · D mumlar 1. kademeyle aynı işlemde devredilir "
-          f"(istek atmaz; bölüm kendi `.task`ında ister) · "
+          f"(istek atmaz; bölüm kendi `.task`ında ister) · H hazır sinyali (`dismissNavLoading`, perde hazır ekranı örtmez) · "
           f"E eksiltme yok ({SAYAC['parca']} parça birer kez · 3 kapatma düğmesi · {SAYAC['sheet']} sheet) · B SKBosta uyku gözcüsü · "
           f"İ ölçüm iskelesi repoda yok ({SAYAC['swift']} Swift dosyası tarandı)")
     return 0

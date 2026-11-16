@@ -544,6 +544,11 @@ extension Market {
 
     // Lifecycle Handlers
     private func handleOnAppear() {
+        // X332 — HAZIR SİNYALİ (yönlendiricinin perde sözleşmesi, `MainFlowRouter.triggerNavLoading`): itilen öteki
+        // ekranlar bunu `.pageTitle` ile verir (`PageTitleModifier`); Piyasa kendi başlığını çizdiği için vermiyordu.
+        // 120 ms'lik perde süresi kuruluş turu bitince dolmuş oluyor, yükleme perdesi (`ReaderLoadingView` +
+        // `MatrixRainView`) aynı kesintisiz aralıkta kuruluyordu (izde ≈ 100–130 ms) ve hazır ekranı 450 ms örtüyordu.
+        router.dismissNavLoading()
         // X332 — kademeli kuruluş bir kez başlar (alt sayfadan her dönüşte değil).
         if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
         guard !hasAppeared else { return }
