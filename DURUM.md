@@ -1,3 +1,16 @@
+## 2026-11-16 · iOS X340 + X341 a + Onay 290 (2)(3b)(4) (Ajan B) · dal `sk-x340-sayi-sayac`, taban **79c36e7e** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
+
+| Kalem | Commit | Nöbet | Kare (`TF-2017-kanit/x340-kare/sonra/`) |
+|---|---|---|---|
+| X340 binlik ayraç uygulama dilinden (kök `Wallet.swift:170-180` sabit en_US; aynı kalıp 7 dosya 8 yer) | f4fcc485 · 2634fe43 · 04fe337e | YENİ `x340_sayi_ayrac_guard` (mut. 8/8) | `x340-cuzdan-esya-tr.png` «43.221 Eşya» |
+| X341 a geri sayım saniyesi donmaz (kök `CountdownCadence.swift` step: >1 sa 60 sn; çözünürlük 1 sn) | ac47e230 · 2634fe43 | YENİ `x341_sayac_kadans_guard` (swiftc 8 vaka, mut. 8/8) | `x341-gunluk-op-1…4.png` 08:10:11 → 08:10:05 (6,5 sn) |
+| Onay 290 (2) Caravan rozeti TEÇHİZAT / DOKTRİN + OFFLINE literal ×2 → `sk.rozet.cevrimdisi` | 157d0053 | YENİ `onay290_soz_guard` B + C | `onay290-2-caravan-techizat-tr.png` · `-equipment-en.png` (DOKTRİN ekranda ölçülmedi: liste sonunda) |
+| Onay 290 (3b) KEYS cümlesi Ranked (iOS yarısı) | 97ce45c0 | `onay290_soz_guard` P | ölçülemedi: test hesabında paketler kapalı («Paketler bu sunucuda henüz açık değil.») |
+| Onay 290 (4) emir çipi «%@ free / %@ serbest» + VoiceOver | a2b4c219 | `onay290_soz_guard` E (mut. 18/18) | `onay290-4-emir-cip-{tr,en}.png` «$9,79 serbest» · «$9.79 free» |
+
+- **Kanıt:** Debug `BUILD SUCCEEDED` (a2b4c219); filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` 636 nöbet, kırmızı 0. NOBET_TABANI 633 → 636. İzin: `LFAPlayView.swift` ×3 `localizedString` (sk-x333 iniyor; dokunulmadı). Kareler `SK-ork-2017`'de, hesap kilidi üç dilim (≤ 2 dk), her dilim sonunda aday 79c36e7e geri kuruldu (dylib `6d9c1adc077b`).
+- **Sıradaki:** iniş (orkestra); (3b) Server yarısıyla aynı pencerede.
+
 ## 2026-11-16 · iOS X337 — iki turdur kuyruğa girmemiş altı gözlem: ölçüm + hüküm (Ajan G) · dal `sk-x337-gozlemler`, taban origin/sk **79c36e7e** · worktree `IOS-x286` · dd `~/sk-data/dd-x286` · orkestra c0875356 · **push yok, iniş orkestranın**
 
 Kaynak `TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-AKIS.md` satır 96–103 + notlar. Kanıt klasörü `TF-2017-kanit/x337-kare/`. Server yalnız okundu (`Server/` 6f9ee702).
