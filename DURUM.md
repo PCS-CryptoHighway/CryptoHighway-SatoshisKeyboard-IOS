@@ -1,3 +1,14 @@
+## 2026-11-17 · iOS X358 üçüncü tur — denetim tur 13 «Delta» kalanları · dal `sk-x358-piyasa-kalan` (a910c326'nın üstüne) · **push yok**
+
+| # | Yapılan · commit |
+|---|---|
+| D1 yanlış coin | Piyasa dönüşte (ilk açılış değil) model başka coindeyse kendi sembolüyle `start(sahip: "piyasa")`; tek temizleme kuralı `SKPiyasaSembolu` · `0d7f15c2` |
+| Harvest | fiyat kapısı yalnız Short / Long (`ActionButton.yonKapali`, neden satırı bileşende) · `8d5d64b4` |
+| aralık etiketi | HÜKÜM C: TR «5dk · 1sa · 6sa», EN aynen, «24sa» baytı aynı; anahtarlar `coin.stats.change5m/1h/6h` · `881145f5` |
+| arka plan | yuva isteği yeniden denemesi uygulama ön plandayken · `9cc78d37` |
+
+Nöbet x358 (D swiftc + P · F · K · S genişledi; mutasyon 65/65), x354 C bölüm sahibini her durumda denetler (29/29); NOBET_TABANI 650; filo 650 / 0; Debug BUILD SUCCEEDED (dylib `01dfb4543783`). D1'in kaydırmalı ön koşulu bu hesapta kurulamadı (liste boş): kanıt swiftc D1–D4 + mutasyon M61–M64. Aralık etiketi karesi ölçülemedi (CoinDetail yolu kilit diliminde bulunamadı; baytlar nöbet S'de).
+
 ## 2026-11-17 · iOS X358 ikinci tur — denetim tur 13 (ŞARTLI) kalemleri · dal `sk-x358-piyasa-kalan` (297a4205'in üstüne) · **push yok**
 
 | # | Kök | Yapılan · commit |

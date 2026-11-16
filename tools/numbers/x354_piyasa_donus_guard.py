@@ -193,12 +193,14 @@ def cagri_denetimi(yasa: dict[str, list[str]], dosyalar: list[tuple[str, str]]) 
         # X358 · tur 10 delta 2: isteği dosyanın kurduğu grafik bölümü atıyorsa (Piyasa) bölüm AYNI sahibi alır ve
         # bölümün `start`ı onu iletir — yoksa `stop` hiç kesmez (isStarted açık kalır) ya da sahipsiz keser.
         bolumler = bolum_cagrilari(t)
-        if not starts:
-            if not bolumler or any(not re.search(r'\bsahip:\s*"' + re.escape(s) + r'"', b) for b in bolumler):
-                yasa["C"].append(f"{rel}: `stop(sahip: \"{s}\")` var ama dosyada ne `marketVM.start(` ne `sahip: \"{s}\"` alan "
-                                 "`MarketChartSection(` var (kesme kendi isteğini bulamaz)")
-            elif not bolum_iletir:
-                yasa["C"].append("MarketChartSection `start`ı kendi `sahip`ini iletmiyor (`sahip: sahip`)")
+        if not starts and not bolumler:
+            yasa["C"].append(f"{rel}: `stop(sahip: \"{s}\")` var ama dosyada ne `marketVM.start(` ne `MarketChartSection(` var "
+                             "(kesme kendi isteğini bulamaz)")
+        # X358 tur 13 delta: dosya hem kendisi başlatıp hem bölüm kursa da bölüm aynı sahibi alır ve iletir.
+        if any(not re.search(r'\bsahip:\s*"' + re.escape(s) + r'"', b) for b in bolumler):
+            yasa["C"].append(f"{rel}: `MarketChartSection(` `sahip: \"{s}\"` almıyor (kesme bölümün isteğini bulamaz)")
+        elif bolumler and not bolum_iletir:
+            yasa["C"].append("MarketChartSection `start`ı kendi `sahip`ini iletmiyor (`sahip: sahip`)")
         if s in sahip_dosya and sahip_dosya[s] != rel:
             yasa["C"].append(f"sahip \"{s}\" iki dosyada: {sahip_dosya[s]} · {rel}")
         sahip_dosya.setdefault(s, rel)
