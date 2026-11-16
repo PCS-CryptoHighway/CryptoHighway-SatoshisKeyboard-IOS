@@ -1,3 +1,15 @@
+## 2026-11-16 · iOS X321 Ajan K — TF 2017 son doğrulama (Y4 · Y6 · G19 kalanı) · dal `sk-x321-kabuk`, taban origin/sk **686d1c18** · worktree `IOS-x289` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Kök | Kanıt |
+|---|---|---|---|
+| Y4 · ray mod anahtarı yarım, seçili çip kenarda kesik | ONARILDI (a1f7b937) | `SKRaySatiri.swift` body: pil + ⓘ + ayraç çiplerle aynı yatay `ScrollView`daydı; X265/X313 en az kaydırması pili sola itiyordu, çip payı içerik `padding`i olduğu için en az kaydırma çipi kenara yapıştırıyordu | pil bloğu kabın dışında sabit, çip payı `contentMargins` 2 / 12 · `x321_ray_mod_guard` + mutasyon 11/11 · XCUITest TR: Fun › ETKİNLİKLER, Train › USTALIK DERSİ, Keyboard › ENVANTER → KEYBOARD, çekmece › ETKİNLİKLER: mod kabı x 11–137 tam, seçili çip sağ pay 12,3 pt · kareler `TF-2017-kanit/x321-kare/k/tr/xcui-tr-ray-*` |
+| Y6 · çekmece › SK CÜZDANI → Envanter | KUSUR DEĞİL (yeniden üretilemedi) · kod yok | rota `SKCekmeceIcerigi:65` `.yol(.wallet)` → `raydaAc` (Fun rayında cüzdan çipi yok) → `pushWallet` → `Wallet()`; kapı yok (`SKDunya.kapi` .wallet nil), bayrağa bağlı değil. Cüzdan ekranı kodda VAR (`Wallet.swift`) | XCUITest TR: SK CÜZDANI (y 825) → «CÜZDAN» başlığı, Sanal $ cüzdan; SK ENVANTERİ (y 868, son satır) → Envanter · `xcui-tr-cekmece-sk-cuzdan.png` |
+| G19 kalanı · yapışık kartın üstünde kayan içerik | ONARILDI (934ddf5e) | `LFAPairSelectCard.swift` `LFAYapiskanIcerik`: x311 zemini başlığın çerçevesinde bitiyordu; başlık saat bandının altına yapışır, `SKSaatSeridi` alt %20'si saydam | yapışıkken zemin `kartAlt` boyunda tepeye uzar (yeni @State yok) · `x321_yapiskan_bant_guard` + mutasyon 10/10 · x311 47/47 · 4 sayfa tek kalıp (Streak · LFA Teçhizatı · LFA Laser · Tutorials) · kareler `xcui-tr-yapiskan-*` |
+
+Aynı rolde güncellenen mutasyon çapaları: x97 (29/29), x265 (28/28), sk_ray_37 (15/15; Y2 iki çerçeve). sk_kabuk_sozlesme 83/86 tabanla aynı (B3 · G18 · G19 dokunmadığım dosyalarda). Filo 622 nöbet: yesil_kapsami düzeltildi (48d930c9), vakum kapısı tekrar koşuda 5 = 5.
+
+Sıradaki: EN kareleri + Debug build satırı; orkestra inişi.
+
 ## 2026-11-16 · iOS X321 Ajan T2 — KARAR 164 (c) + X309 iOS dilimi (KARAR 166 · I1–I3) · dal `sk-x321-train-basarim` (Ajan T'nin ucu **e1766e12** üstüne) · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Ne yapıldı | Commit · nöbet · kanıt |
