@@ -203,12 +203,19 @@ enum SKP09Sunum {
         }
     }
 
-    /// Geri sayım (sunucunun anına, `TimelineView` tiki; istek yok) — kadansın çözünürlüğünde (X341): takvim
-    /// saniyelikken (kalan ≤ 5 dk) «mm:ss», öncesinde dakika çözünürlüklü `TimeWindow.ledger`.
+    /// Geri sayım (sunucunun anına, `TimelineView` tiki; istek yok) — kadansın çözünürlüğünde, tek kapıdan
+    /// (`TimeWindow.sayac`, X341 · X347): takvim saniyelikken (kalan ≤ 5 dk) «mm:ss», öncesinde `TimeWindow.uzak`.
     static func kalan(_ hedefMs: Double, simdi: Date) -> String {
-        let s = max(0, Int(((hedefMs / 1_000) - simdi.timeIntervalSince1970).rounded(.up)))
-        guard CountdownCadence.saniyeBasilir(kalan: TimeInterval(s)) else { return TimeWindow.ledger(s) }
-        return String(format: "%02d:%02d", s / 60, s % 60)
+        TimeWindow.sayac(kalanSaniye(hedefMs, simdi: simdi)) { String(format: "%02d:%02d", $0 / 60, $0 % 60) }
+    }
+
+    /// `kalan`ın VoiceOver karşılığı (X347): aynı saniye, kısaltmasız.
+    static func kalanSesli(_ hedefMs: Double, simdi: Date) -> String {
+        TimeWindow.sesli(kalanSaniye(hedefMs, simdi: simdi))
+    }
+
+    private static func kalanSaniye(_ hedefMs: Double, simdi: Date) -> Int {
+        max(0, Int(((hedefMs / 1_000) - simdi.timeIntervalSince1970).rounded(.up)))
     }
 }
 

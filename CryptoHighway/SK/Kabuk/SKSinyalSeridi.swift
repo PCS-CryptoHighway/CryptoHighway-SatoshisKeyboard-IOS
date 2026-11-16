@@ -61,7 +61,8 @@
 //
 //  ═══ HESAP YOK (§3.11) ═══════════════════════════════════════════════════
 //  Kalan süre sunucunun `kalanMs`'idir; istemci yalnız saniyeyi metne çevirir
-//  (`SKM3Bicim.sure`, Train'in geri sayım biçimi). Saf karar
+//  (`SKM3Bicim.geriSayim`, Train'in canlı geri sayım biçimi: kadansın
+//  çözünürlüğünde — X347; son 5 dakikada `SKM3Bicim.sure`). Saf karar
 //  `SKSinyalSeridiSunum`da (SwiftUI'siz; nöbet swiftc'de keser ve sınar).
 //
 
@@ -124,8 +125,11 @@ enum SKSinyalSeridiSunum {
     }
 
     /// Kalan süre metni — yukarı yuvarlanır (0,4 sn → "0:01"); biten pencere `nil` (şerit kalkar, "0:00" çizilmez).
-    static func kalan(_ saniye: TimeInterval) -> String? {
-        saniye > 0 ? SKM3Bicim.sure(saniye) : nil
+    /// `bicim` çağıranındır (X347): şerit `SKM3Bicim.geriSayim` verir — kadansın çözünürlüğü (uzakken dakika, son
+    /// 5 dakikada saniye). Varsayılan `SKM3Bicim.sure` bu bloğu yalnız Foundation'la kesen nöbet sınavı içindir
+    /// (kadans takvimi bloğun dışında yaşar).
+    static func kalan(_ saniye: TimeInterval, bicim: (TimeInterval) -> String = SKM3Bicim.sure) -> String? {
+        saniye > 0 ? bicim(saniye) : nil
     }
 
     /// Şerit çizilir mi: teklif var · pencere açık · o dersin oynatıcısı önde DEĞİL (pilot kare 3).
@@ -135,8 +139,9 @@ enum SKSinyalSeridiSunum {
     }
 
     /// Rozet + kalan metni. `t`: (anahtar, varsayılan) → katalog metni (uygulamada `AppLocale.t`).
-    static func metin(_ teklif: Teklif, kalan saniye: TimeInterval, t: (String, String) -> String) -> Metin? {
-        guard let k = kalan(saniye) else { return nil }
+    static func metin(_ teklif: Teklif, kalan saniye: TimeInterval, bicim: (TimeInterval) -> String = SKM3Bicim.sure,
+                      t: (String, String) -> String) -> Metin? {
+        guard let k = kalan(saniye, bicim: bicim) else { return nil }
         // I-P09c d1 (D2): tanınmayan yön «—».
         let yon: String
         switch teklif.yon {
@@ -187,7 +192,8 @@ struct SKSinyalSeridi: View {
                 TimelineView(CountdownSchedule(deadline: b)) { an in
                     let kalan = b.timeIntervalSince(an.date)
                     if SKSinyalSeridiSunum.gorunur(t, kalan: kalan, ondekiDers: ondekiDers),
-                       let m = SKSinyalSeridiSunum.metin(t, kalan: kalan, t: { AppLocale.t($0, value: $1) }) {
+                       let m = SKSinyalSeridiSunum.metin(t, kalan: kalan, bicim: SKM3Bicim.geriSayim,
+                                                         t: { AppLocale.t($0, value: $1) }) {
                         serit(t, m, kalan: kalan)
                             .padding(.horizontal, normalizeWidth(12))
                             .transition(.opacity)
@@ -230,6 +236,9 @@ struct SKSinyalSeridi: View {
                     .monospacedDigit()
                     .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalan))
                     .skTekSatir()
+                    // X347: VoiceOver kısaltmayı değil süreyi okur («7 dakika kaldı»).
+                    .accessibilityLabel(String(format: AppLocale.t("sk.train.p02.serit.kalan", value: "%@ left"),
+                                               SKM3Bicim.geriSayimSesli(kalan)))
             }
             .padding(.horizontal, RDLOlcu.yogunKartIcBosluk)
             .padding(.vertical, normalize(4))

@@ -76,7 +76,8 @@ SUNUCU_SAYILARI = (r"(?:tasfiyeFiyati|giris|adet|markAcilis|markFiyat|sonIslem|k
                    r"olcekAtr|olcek|markPrice|mark|oran|fiyat|deger|teminat|yuzde|atr|mesafe|sonrakiMs|uyari|veri)")
 # İniş d1 Z5 · AÇIK MUAFİYET (yerleşim/biçim, para hesabı değil): funding geri sayımı = sunucunun anı − sunucu saati
 # (plan «sunucu saati»). Tarama bu tam ifadeyi atlar; başka her aritmetik kırmızı.
-T2_MUAF = ("SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",
+# X347: sayaç metni tek kapıdan (`SKM3Bicim.geriSayim` + VoiceOver `geriSayimSesli`, sn) — muaf ifade ms farkının sn'ye çevrimi.
+T2_MUAF = ("(g.funding.sonrakiMs - simdiMs) / 1_000",
            # 554 K1: sayaç TAKVİMİ funding anından (ms → Date; P06 `sayac.hedefMs / 1_000` emsali) — yerleşim, para değil.
            "CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))")
 

@@ -335,7 +335,8 @@ struct SKUstBar: View {
     }
 
     /// Tek çip, hep aynı yerde (web AppBar): sunucu denemesi koşarken deneme
-    /// saati `TRIAL m:ss · <kademe>` (son 30 sn `TRIAL ENDS` + nabız), öteki her
+    /// saati `TRIAL m:ss · <kademe>` (son 30 sn `TRIAL ENDS` + nabız; 5 dakikadan
+    /// uzakken saat dakika çözünürlüklü, X347 `SKDenemeKurali.sayacMetni`), öteki her
     /// hâlde bugünkü GUIDE. Kaynak yalnız `GET /sk/path › trial`; null / 404 /
     /// OFFLINE → GUIDE (Blok 267 · T3). Saat oyun saatidir (sunucu farkı).
     private var rehberCipi: some View {
@@ -346,7 +347,8 @@ struct SKUstBar: View {
             Group {
                 if let trial = SKIlerlemeServisi.ortak.yol.veri?.trial {
                     // Saat yalnız sunucu bir deneme cevapladıyken koşar. Kadans tek
-                    // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn.
+                    // kaynaktan (`CountdownCadence`): son 5 dk saniyelik, öncesi 10 sn;
+                    // metin o kadansın çözünürlüğünü basar (X347: 10 sn'lik tikte saniye yok).
                     // Bitiş anı cihaz eksenine sunucu farkıyla çevrilir.
                     TimelineView(.countdown(deadline: denemeBitisi(trial))) { _ in
                         denemeCipi(trial)
@@ -379,7 +381,7 @@ struct SKUstBar: View {
         if let d = SKDenemeKurali.cip(trial, simdiMs: simdi) {
             (Text(d.bitiyor ? AppLocale.t("sk.bar.trial.ends", value: "TRIAL ENDS")
                             : AppLocale.t("sk.bar.trial", value: "TRIAL"))
-                + Text(verbatim: " " + SKDenemeKurali.saatMetni(d.kalanMs) + " · ")
+                + Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ")
                 + Text(SKOrsMetin.kademeAdi(d.tier)))
                 .rdlYazi(.rozet)
                 .skTekSatir()
@@ -392,6 +394,8 @@ struct SKUstBar: View {
                         .stroke(d.bitiyor ? Color.rdlKor : Color.rdlAmber, lineWidth: 1)
                 )
                 .accessibilityLabel(AppLocale.t("sk.bar.trial.aria", value: "Your first 30 minutes"))
+                // X347: VoiceOver kalan süreyi de söyler (etiket aynen; süre değer olarak, kısaltmasız).
+                .accessibilityValue(SKDenemeKurali.sayacSesli(d.kalanMs))
         } else {
             rehberYazisi
         }

@@ -59,8 +59,10 @@ enum SKP14KosuSunum {
         let bekle = canliVar ? AppLocale.t("sk.train.ikiplan.fiyatBekleniyor", value: "WAITING FOR PRICE")
                              : AppLocale.t("sk.train.p14.kosu.cevrimdisiBekliyor", value: "OFFLINE · WAITING")
         switch s {
-        case .siradaki(let ms): return (AppLocale.t("sk.train.p14.kosu.siradaki", value: "NEXT STEP IN"), SKIkiPlanSunum.sure(ms))
-        case .bitis(let ms): return (AppLocale.t("sk.train.ikiplan.bitiseKalan", value: "CAMPAIGN ENDS IN"), SKIkiPlanSunum.sure(ms))
+        // X347: sayaç kadansın çözünürlüğünde, tek kapıdan (`SKM3Bicim.geriSayim`): uzakken «23 sa 59 dk», son 5 dakikada
+        // saniye. 5 dk – 1 sa bandında «59:50» onar onar atlıyordu (takvim 10 sn).
+        case .siradaki(let ms): return (AppLocale.t("sk.train.p14.kosu.siradaki", value: "NEXT STEP IN"), SKM3Bicim.geriSayim(ms / 1_000))
+        case .bitis(let ms): return (AppLocale.t("sk.train.ikiplan.bitiseKalan", value: "CAMPAIGN ENDS IN"), SKM3Bicim.geriSayim(ms / 1_000))
         case .adimAni: return (AppLocale.t("sk.train.p14.kosu.adimAni", value: "STEP DUE"), bekle)
         case .bitisAni: return (AppLocale.t("sk.train.p14.kosu.bitisAni", value: "END DUE"), bekle)
         case .tamam: return (AppLocale.t("sk.train.p14.kosu.seferTamam", value: "CAMPAIGN COMPLETE"),
@@ -254,6 +256,8 @@ struct SKP14KosuYuzeyi: View {
                     Text(verbatim: m.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
                     Text(verbatim: m.deger).rdlYazi(.buyukDeger).monospacedDigit()
                         .foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanSn)).skTekSatir()
+                        // X347: sayarken VoiceOver kısaltmayı değil süreyi okur; öteki evrelerde görünen söz.
+                        .accessibilityLabel(kalanSn > 0 ? SKM3Bicim.geriSayimSesli(kalanSn) : m.deger)
                 }
                 Spacer(minLength: normalizeWidth(8))
                 VStack(alignment: .trailing, spacing: normalizeHeight(4)) {

@@ -176,6 +176,7 @@ struct LiveEventDetailView: View {
                 Text(headerTiming(detail))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.bolum)
+                    .accessibilityLabel(headerTiming(detail, bicim: { TimeWindow.sesli($0, duragan: true) }))   // X347
             }
             .padding(.horizontal, normalizeWidth(16))
             // Sahne girişi — tek-atış hero reveal (fade + hafif ölçek). repeatForever YOK.
@@ -638,12 +639,12 @@ struct LiveEventDetailView: View {
         )
     }
 
-    private func headerTiming(_ detail: EventDetailData) -> String {
+    private func headerTiming(_ detail: EventDetailData, bicim: (Int) -> String = TimeWindow.ledger) -> String {
         let target = detail.status == "SCHEDULED" ? detail.startsAt : detail.endsAt
         guard let secs = TimeWindow.secondsRemaining(iso: target) else { return "" }
         // SETTLING dürüstlüğü: süre bitti + hâlâ ACTIVE → skorlar mühürleniyor.
         if secs <= 0 { return detail.status == "ACTIVE" ? "Settling…" : "Ended" }
         let prefix = detail.status == "SCHEDULED" ? "Starts in " : "Ends in "
-        return prefix + TimeWindow.ledger(secs)
+        return prefix + bicim(secs)
     }
 }

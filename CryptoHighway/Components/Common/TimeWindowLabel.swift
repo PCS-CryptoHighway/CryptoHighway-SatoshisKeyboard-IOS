@@ -12,7 +12,9 @@
 //   • Tik KADANSI kalan süreden türer (CountdownCadence, PK-teknik-21):
 //     >1sa dakikalık · 5dk–1sa 10sn · son 5dk saniyelik. Sabit 1Hz değil.
 //   • METİN kadansın çözünürlüğünü basar (X341, `TimeWindow.sayac`): saniye
-//     hanesi yalnız son 5 dakikada; öncesinde `.ledger` (dakika çözünürlüğü).
+//     hanesi yalnız son 5 dakikada; öncesinde `TimeWindow.uzak` (dakika
+//     çözünürlüğü; biçimin tek yeri, X347).
+//   • VoiceOver görünen kısaltmayı değil `TimeWindow.sesli`yi okur (X347).
 //   • Süre dolunca onExpire BİR KEZ; expiredText yoksa görünmez olur.
 //  Görsel imza (RDL): hourglass + monospaced-black + tracking + accent
 //  (varsayılan brandAmber; brandGold DEĞİL — altın yalnız kazanılana).
@@ -87,17 +89,64 @@ enum TimeWindow {
 }
 
 /// Gövdenin dışında: `enum TimeWindow` nöbet sınavlarına tek başına kesilir
-/// (Foundation); bu işlev kadans takvimini (`CountdownCadence`) okur.
+/// (Foundation); bu işlevler kadans takvimini (`CountdownCadence`) okur.
 extension TimeWindow {
-    /// CANLI geri sayım metni — kadansın çözünürlüğünde (X341). Takvim
-    /// saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk) yüzeyin kendi
-    /// saniyeli biçimi (`yakin`); öncesinde dakika çözünürlüklü `.ledger` — uzak
-    /// pencerenin uygulamadaki var olan biçimi (HighwayPass «SEASON ENDS IN»,
-    /// LiveEvent «Ends in», OrderHub «CLOSES IN»). 10 ya da 60 sn'de bir tazelenen
-    /// ekranda saniye hanesi basılmaz; basılan her hane canlıdır.
-    static func sayac(_ secs: Int, yakin: Format = .clock) -> String {
-        CountdownCadence.saniyeBasilir(kalan: TimeInterval(max(0, secs))) ? text(secs, format: yakin) : ledger(secs)
+    /// UZAK geri sayım biçimi — TEK YER (X347). Takvim saniyelik DEĞİLKEN (kalan
+    /// > 5 dk) her canlı geri sayım bunu basar: uygulamanın var olan uzak pencere
+    /// kalıbı `.ledger` («7 sa 3 dk» · «7h 3m»; 1 saatin altında «0 sa 14 dk»).
+    /// Biçim kararı değişirse YALNIZ bu satır değişir; yüzeyler dokunulmaz.
+    static func uzak(_ secs: Int) -> String { ledger(secs) }
+
+    /// TEK KAPI (X341 · X347) — canlı geri sayım metni kadansın çözünürlüğünde.
+    /// Takvim saniyelikken (`CountdownCadence.saniyeBasilir`, kalan ≤ 5 dk)
+    /// yüzeyin kendi saniyeli metni (`yakin`); öncesinde `uzak`. 10 ya da 60 sn'de
+    /// bir tazelenen ekranda saniye hanesi basılmaz; basılan her hane canlıdır.
+    static func sayac(_ secs: Int, yakin: (Int) -> String) -> String {
+        CountdownCadence.saniyeBasilir(kalan: TimeInterval(max(0, secs))) ? yakin(secs) : uzak(secs)
     }
+
+    /// Aynı kapı, yakın biçim `TimeWindow.Format`tan (SS:DD:SS · «sa dk sn»).
+    static func sayac(_ secs: Int, yakin: Format = .clock) -> String {
+        sayac(secs) { text($0, format: yakin) }
+    }
+
+    /// VOICEOVER metni (X347) — görünen sayaçla AYNI çözünürlükte, kısaltmasız:
+    /// «7 sa 3 dk» → «7 saat 3 dakika» · «7h 3m» → «7 hours, 3 minutes»; son 5
+    /// dakikada dakika + saniye. Söz tablosuna anahtar eklenmez: birim adlarını
+    /// sistem biçimleyicisi (`DateComponentsFormatter`, uygulama dilinde) verir.
+    /// `duragan`: takvimsiz, yalnız `.ledger` basan uzak pencere satırları (sezon / etkinlik
+    /// / haftalık kapanış) — görünen metin son 5 dakikada da dakika çözünürlüklüdür.
+    static func sesli(_ secs: Int, duragan: Bool = false) -> String {
+        let s = max(0, secs)
+        let dil = AppLocale.paraDili == .tr ? "tr" : "en"
+        if !duragan, CountdownCadence.saniyeBasilir(kalan: TimeInterval(s)) {
+            return sesliBicim[dil + "-yakin"]?.string(from: TimeInterval(s)) ?? uzak(s)
+        }
+        // Görünen metin aşağı kırpar (dakika / saat); söylenen de aynı sayıyı söyler.
+        let gun = s >= 86_400
+        let birim = gun ? 3_600 : 60
+        return sesliBicim[dil + (gun ? "-gun" : "-saat")]?.string(from: TimeInterval(s / birim * birim)) ?? uzak(s)
+    }
+
+    /// Altı biçimleyici (dil × yakın / saat / gün) BİR KEZ kurulur: `sesli` her
+    /// tikte gövdeden çağrılır, tik başına biçimleyici kurulmaz.
+    private static let sesliBicim: [String: DateComponentsFormatter] = {
+        var tablo: [String: DateComponentsFormatter] = [:]
+        for dil in ["tr", "en"] {
+            let kipler: [(String, NSCalendar.Unit)] = [("-yakin", [.minute, .second]), ("-saat", [.hour, .minute]), ("-gun", [.day, .hour])]
+            for (kip, birimler) in kipler {
+                let f = DateComponentsFormatter()
+                var takvim = Calendar(identifier: .gregorian)
+                takvim.locale = Locale(identifier: dil)
+                f.calendar = takvim
+                f.unitsStyle = .full
+                f.zeroFormattingBehavior = .dropAll
+                f.allowedUnits = birimler
+                tablo[dil + kip] = f
+            }
+        }
+        return tablo
+    }()
 }
 
 /// Kanonik canlı kalan-süre satırı (1Hz leaf). Parent yalnız GERÇEK pencere
@@ -130,6 +179,9 @@ struct TimeWindowLabel: View {
             if let secs = remaining(ctx.date) {
                 if secs > 0 {
                     row(text: composed(TimeWindow.sayac(secs, yakin: format)))
+                        // X347: VoiceOver kısaltmayı («2 sa 11 dk») değil süreyi okur; kum saati süs.
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(composed(TimeWindow.sesli(secs)))
                 } else {
                     Group {
                         if let expiredText {
@@ -161,6 +213,7 @@ struct TimeWindowLabel: View {
             Text(text)
                 .font(.system(size: normalize(fontSize), weight: .black, design: .monospaced))
                 .tracking(fontSize <= 9 ? 0.5 : 1)
+                .skTekSatir()   // X347: sayaç satırı kırılmaz (tek satır sözleşmesi)
         }
         .foregroundStyle(accent)
     }

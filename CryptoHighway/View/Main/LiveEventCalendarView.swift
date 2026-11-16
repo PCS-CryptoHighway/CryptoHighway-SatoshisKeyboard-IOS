@@ -191,6 +191,7 @@ struct LiveEventCalendarView: View {
                     Text(countdownText(event))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.rdlSolukIkincil)
+                        .accessibilityLabel(countdownText(event, bicim: { TimeWindow.sesli($0, duragan: true) }))   // X347
                     if event.enrolled {
                         HStack(spacing: 2) {
                             Image(systemName: "checkmark.seal.fill")
@@ -322,14 +323,14 @@ struct LiveEventCalendarView: View {
     ///    başlıkları Türkçe, zamanı İngilizce okuyordu.
     ///    ⚠ Cümle PARÇA PARÇA birleştirilmiyor: "Ends" + "in …" iki dilde
     ///      aynı sıraya gelmez (TR'de "… sonra biter"). Kalıp TEK anahtarda.
-    private func countdownText(_ event: EventSummaryDTO) -> String {
+    private func countdownText(_ event: EventSummaryDTO, bicim: (Int) -> String = TimeWindow.ledger) -> String {
         if event.status == "ACTIVE" {
             guard let kalan = TimeWindow.secondsRemaining(iso: event.endsAt) else {
                 return AppLocale.t("events.cal.ended")
             }
             return kalan <= 0
                 ? AppLocale.t("events.cal.endsNow")
-                : AppLocale.t("events.cal.endsIn", TimeWindow.ledger(kalan))
+                : AppLocale.t("events.cal.endsIn", bicim(kalan))
         }
         if event.status == "SCHEDULED" {
             guard let kalan = TimeWindow.secondsRemaining(iso: event.startsAt) else {
@@ -337,7 +338,7 @@ struct LiveEventCalendarView: View {
             }
             return kalan <= 0
                 ? AppLocale.t("events.cal.startsNow")
-                : AppLocale.t("events.cal.startsIn", TimeWindow.ledger(kalan))
+                : AppLocale.t("events.cal.startsIn", bicim(kalan))
         }
         // 🔴 "Ended" TEK BAŞINA AYIRT ETMİYORDU: RECENT rafında üç satır da
         //    aynı adı ve aynı tek kelimeyi taşıyordu (haftalık tekrar eden

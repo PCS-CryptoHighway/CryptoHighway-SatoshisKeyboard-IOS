@@ -25,6 +25,8 @@ ROYALE = "CryptoHighway/SK/Arena/SKArenaRoyaleEkrani.swift"
 REJIM = "CryptoHighway/SK/Train/Kalip/SKKalipRejim.swift"
 P09 = "CryptoHighway/SK/Train/SKP09Parcalari.swift"
 P08 = "CryptoHighway/SK/Train/SKP08Parcalari.swift"
+YAYMA = "CryptoHighway/SK/Train/Kalip/SKKalipZamanaYayma.swift"
+USTBAR = "CryptoHighway/SK/Kabuk/SKUstBar.swift"
 
 MUTANTLAR = [
     ("M1 metin her zaman saniye basar (kök geri)", KADANS, "        interval(remaining: kalan) <= fine\n", "        true\n", "S"),
@@ -35,7 +37,7 @@ MUTANTLAR = [
     ("M4 hiza yok: dakika metni tikte dönmez", KADANS, "var adim = remaining.truncatingRemainder(dividingBy: base) + hiza",
      "var adim = base", "S"),
     ("M5 eşik kırpması düşer", KADANS, "        return max(fine, min(adim, remaining - esik))", "        return max(fine, adim)", "S"),
-    ("M6 TimeWindow.sayac hep saniyeli", ETIKET, "? text(secs, format: yakin) : ledger(secs)", "? text(secs, format: yakin) : text(secs, format: yakin)", "T"),
+    ("M6 TimeWindow.sayac hep saniyeli", ETIKET, "? yakin(secs) : uzak(secs)", "? yakin(secs) : yakin(secs)", "T"),
     ("M7 TimeWindowLabel satırı çekirdeği atlar", ETIKET, "row(text: composed(TimeWindow.sayac(secs, yakin: format)))",
      "row(text: composed(TimeWindow.text(secs, format: format)))", "T"),
     ("M8 Günlük Operasyon metni yine SS:DD:SS", GUNLUK_VM, "        return TimeWindow.sayac(secs)\n", "        return TimeWindow.clock(secs)\n", "T"),
@@ -44,14 +46,25 @@ MUTANTLAR = [
     ("M11 DayClock kendi saniyeli biçimi", GUNSAATI, "        TimeWindow.sayac(Int(timeUntilReset(from: now)))\n",
      "        let total = Int(timeUntilReset(from: now))\n        return String(format: \"%02d:%02d:%02d\", total / 3600, (total % 3600) / 60, total % 60)\n", "T"),
     ("M12 SKM3Bicim.kalan doğrudan sure", ISTEMCI, "        return geriSayim(bitis.timeIntervalSince(simdi))", "        return sure(bitis.timeIntervalSince(simdi))", "T"),
-    ("M13 SKM3Bicim.geriSayim hep saniyeli", ISTEMCI, "? sure(saniye) : TimeWindow.ledger(tam)", "? sure(saniye) : sure(saniye)", "T"),
-    ("M14 P09 SPACE sayacı çekirdek kapısız", P09, "        guard CountdownCadence.saniyeBasilir(kalan: TimeInterval(s)) else { return TimeWindow.ledger(s) }\n", "", "T"),
+    ("M13 SKM3Bicim.geriSayim hep saniyeli", ISTEMCI, "        return TimeWindow.sayac(tam) { _ in sure(saniye) }", "        return sure(saniye)", "T"),
+    ("M14 P09 SPACE sayacı çekirdek kapısız", P09, "TimeWindow.sayac(kalanSaniye(hedefMs, simdi: simdi)) { String(",
+     "[kalanSaniye(hedefMs, simdi: simdi)].map { String(", "T"),
     ("M15 Arena Royale sayacı doğrudan sure", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { SKM3Bicim.sure($0) }", "T"),
     ("M16 P09 SPACE sayacı yine kurulumda donan kadans", REJIM,
      "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in",
      "TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (hedef / 1_000) - Date().timeIntervalSince1970))) { t in", "P"),
-    ("M17 kalan borç büyür (yeni saniyeli sayaç)", P08, "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)",
-     "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs) + SKIkiPlanSunum.sure(0)", "K"),
+    ("M17 kalan borç büyür (yeni saniyeli sayaç)", YAYMA, "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)",
+     "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs) + SKIkiPlanSunum.sure(0)", "K"),
+    # X347 — kapanan borç geri gelmez; uzak biçim ve kapı tek yerde.
+    ("M18 P08 funding sayacı yine P06 biçimi (kapanan borç)", P08, "SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))",
+     "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))", "K"),
+    ("M19 deneme çipi yine m:ss (kapanan borç)", USTBAR, "SKDenemeKurali.sayacMetni(d.kalanMs)", "SKDenemeKurali.saatMetni(d.kalanMs)", "K"),
+    ("M20 uzak biçim ikinci yerde (kapı `ledger`ı doğrudan basar)", ETIKET, "? yakin(secs) : uzak(secs)", "? yakin(secs) : ledger(secs)", "T"),
+    ("M21 uzak biçim tek satır değil", ETIKET, "static func uzak(_ secs: Int) -> String { ledger(secs) }",
+     "static func uzak(_ secs: Int) -> String { hms(secs) }", "U"),
+    ("M22 kapı ikinci yerde (geriSayim kendi dalını kurar)", ISTEMCI, "        return TimeWindow.sayac(tam) { _ in sure(saniye) }",
+     "        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.uzak(tam)", "U"),
+    ("M23 canlı sayaç `.ledger`ı doğrudan basar", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { TimeWindow.ledger(Int($0)) }", "U"),
     ("KONTROL yorum satırı", KADANS, "enum CountdownCadence {", "// kontrol\nenum CountdownCadence {", None),
 ]
 

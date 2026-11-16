@@ -640,7 +640,7 @@ struct SKP08PozisyonSatiri: View {
         let m = canliVar ? g.mesafe : nil
         let renk = canliVar ? SKP08Sunum.renk(g.bant) : Color.rdlSoluk
         // 554 K1: takvim funding anına göre (P06 d1 D1 emsali) — uzakken dakikada, son 5 dk'da saniyede bir; sabit saniyelik
-        // takvim bütün satırı her saniye yeniden kuruyordu. Sayaç metni (`SKIkiPlanSunum.sure`) 1 sa üstünde saniye basmaz.
+        // takvim bütün satırı her saniye yeniden kuruyordu. Sayaç metni (`SKM3Bicim.geriSayim`, X347) kadansın çözünürlüğünü basar.
         TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in
             let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
             let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
@@ -750,9 +750,14 @@ struct SKP08PozisyonSatiri: View {
                 Text(verbatim: AppLocale.t("sk.train.tasfiye.fundingBekliyor", value: "Funding record is pending."))
                     .rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber).skTekSatir()
             } else {
+                // X347: sayaç kadansın çözünürlüğünde, tek kapıdan (`SKM3Bicim.geriSayim`): uzakken «7 sa 3 dk», son 5
+                // dakikada saniye. 5 dk – 1 sa bandında «59:50» onar onar atlıyordu (takvim 10 sn).
                 Text(verbatim: String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
-                                      SKSanalDolar.pnl(net, dil: dil), SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))
+                                      SKSanalDolar.pnl(net, dil: dil), SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))
                     .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skParaYonRengi(net)).skTekSatir()
+                    .accessibilityLabel(String(format: AppLocale.t("sk.train.p08.fundingSonraki", value: "%1$@ · next in %2$@"),
+                                               SKSanalDolar.pnl(net, dil: dil),
+                                               SKM3Bicim.geriSayimSesli((g.funding.sonrakiMs - simdiMs) / 1_000)))
             }
         }
     }

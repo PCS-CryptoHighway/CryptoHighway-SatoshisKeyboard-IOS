@@ -160,6 +160,7 @@ struct HighwayPassView: View {
                     Text(remainingText(season.endsAt))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .rdlYazi(.bolum)
+                        .accessibilityLabel(remainingText(season.endsAt, bicim: { TimeWindow.sesli($0, duragan: true) }))   // X347
                 }
 
                 xpBar(season: season, progress: progress)
@@ -944,6 +945,7 @@ struct HighwayPassView: View {
             Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs)))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
+                .accessibilityLabel(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.sesli(secs, duragan: true)))   // X347
         }
     }
 
@@ -996,10 +998,11 @@ struct HighwayPassView: View {
         return secs > 0 && secs <= 48 * 3600
     }
 
-    private func remainingText(_ iso: String) -> String {
+    /// `bicim`: görünen metin `TimeWindow.ledger`; VoiceOver etiketi aynı kalıbı `TimeWindow.sesli` ile kurar (X347).
+    private func remainingText(_ iso: String, bicim: (Int) -> String = TimeWindow.ledger) -> String {
         guard let secs = remainingSeconds(iso) else { return "" }
         if secs <= 0 { return AppLocale.t("pass.seasonEnded") }
-        return String(format: AppLocale.t("pass.endsIn"), TimeWindow.ledger(secs))
+        return String(format: AppLocale.t("pass.endsIn"), bicim(secs))
     }
 }
 

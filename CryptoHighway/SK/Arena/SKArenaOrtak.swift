@@ -72,8 +72,15 @@ struct SKArenaBaslik: View {
                     Text(verbatim: SKArenaMetin.f("arena.board.unranked", SKArenaBicim.tam(k.total, dil: AppLocale.paraDili)))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
-                Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayim(Self.kesimeKalan(Date()))))
-                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                // X347: satır takvimsizdi (`Date()` gövdede bir kez) — kart yeniden çizilmedikçe donuyordu; son 5 dakikada
+                // saniye basıp akmıyordu. Artık geri sayım takviminde (`CountdownCadence`): uzakken dakikada bir, son 5
+                // dakikada saniyede bir; metin her tikte kendi anından türer. Kesim geçince sıradaki günün kesimine sayar.
+                TimelineView(.countdown(deadline: Date().addingTimeInterval(Self.kesimeKalan(Date())))) { an in
+                    let kalan = Self.kesimeKalan(an.date)
+                    Text(verbatim: SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayim(kalan)))
+                        .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                        .accessibilityLabel(SKArenaMetin.f("arena.board.cutoff", SKM3Bicim.geriSayimSesli(kalan)))
+                }
             } else {
                 Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             }

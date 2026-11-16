@@ -162,6 +162,7 @@ struct OrderHubView: View {
                         Text(closes)
                             .rdlYazi(.satir)
                             .lineLimit(1)
+                            .accessibilityLabel(convergenceCloseText(weekKey: weekKey, bicim: { TimeWindow.sesli($0, duragan: true) }) ?? closes)   // X347
                     }
                     .foregroundStyle(Color.brandAmber)
                 } else {
@@ -309,11 +310,11 @@ struct OrderHubView: View {
     /// (hafta Pzt→Pzt, UTC — settlement rollover'ı bu sınırda). "CLOSES IN 2d 6h".
     /// Parse edilemez / geçmiş sınır → nil (statik "This week" fallback, uydurma
     /// deadline yok). Render-anında hesaplanır (gün-uzaklıkta 1Hz timer israfı yok).
-    private func convergenceCloseText(weekKey: String?) -> String? {
+    private func convergenceCloseText(weekKey: String?, bicim: (Int) -> String = TimeWindow.ledger) -> String? {
         guard let weekKey, let close = convergenceCloseDate(weekKey: weekKey) else { return nil }
         let secs = Int(close.timeIntervalSinceNow)
         guard secs > 0 else { return nil }
-        return AppLocale.t("orders.hub.closesIn", TimeWindow.ledger(secs))
+        return AppLocale.t("orders.hub.closesIn", bicim(secs))
     }
 
     /// "YYYY-MM-DD" (Pazartesi-UTC) → bir sonraki Pazartesi 00:00 UTC (kapanış anı).

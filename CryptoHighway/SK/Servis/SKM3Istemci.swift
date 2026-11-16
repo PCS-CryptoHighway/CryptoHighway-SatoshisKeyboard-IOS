@@ -146,17 +146,28 @@ enum SKM3Bicim {
 /// `SKM3Bicim` gövdesinin dışında: gövde nöbet sınavlarına tek başına kesilir (Foundation); bu iki işlev kadans
 /// takvimini (`CountdownCadence`) ve uzak pencere biçimini (`TimeWindow.ledger`) okur.
 extension SKM3Bicim {
-    /// CANLI geri sayım metni — kadansın çözünürlüğünde. Takvim saniyelikken (`CountdownCadence.saniyeBasilir`,
-    /// kalan ≤ 5 dk) `sure` ("4:01"); öncesinde dakika çözünürlüklü `TimeWindow.ledger` ("1 sa 48 dk"): 10 ya da
+    /// CANLI geri sayım metni — kadansın çözünürlüğünde, TEK KAPIDAN (`TimeWindow.sayac`). Takvim saniyelikken
+    /// (kalan ≤ 5 dk) `sure` ("4:01"); öncesinde dakika çözünürlüklü `TimeWindow.uzak` ("1 sa 48 dk"): 10 ya da
     /// 60 sn'de bir tazelenen satırda saniye hanesi basılmaz. Yuvarlama `sure` ile aynı (yukarı).
     static func geriSayim(_ saniye: TimeInterval) -> String {
         let tam = Int(max(0, saniye).rounded(.up))
-        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.ledger(tam)
+        return TimeWindow.sayac(tam) { _ in sure(saniye) }
+    }
+
+    /// `geriSayim`in VoiceOver karşılığı (X347): aynı tam saniye (yukarı), kısaltmasız («7 saat 3 dakika»).
+    static func geriSayimSesli(_ saniye: TimeInterval) -> String {
+        TimeWindow.sesli(Int(max(0, saniye).rounded(.up)))
     }
 
     /// Kalan süre — bitiş anı yoksa "—" (bilinmeyen sayı uydurulmaz). Canlı geri sayım: `geriSayim`.
     static func kalan(_ bitis: Date?, simdi: Date) -> String {
         guard let bitis else { return "—" }
         return geriSayim(bitis.timeIntervalSince(simdi))
+    }
+
+    /// `kalan`ın VoiceOver karşılığı (X347). Bitiş anı yoksa görünen «—» (okunacak süre yok).
+    static func kalanSesli(_ bitis: Date?, simdi: Date) -> String {
+        guard let bitis else { return "—" }
+        return geriSayimSesli(bitis.timeIntervalSince(simdi))
     }
 }

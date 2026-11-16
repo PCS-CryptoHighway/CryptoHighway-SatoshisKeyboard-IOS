@@ -81,6 +81,7 @@ private struct SKArenaLobiKarti: View {
                         .rdlYazi(.ekranDegeri).monospacedDigit().skTekSatir()
                         .foregroundStyle(seated && (kalan ?? 99) <= 10 ? Color.rdlZarar : Color.rdlVurgu)
                         .onChange(of: Int((kalan ?? 0).rounded(.up))) { _, sn in if seated { vm.saniye(sn) } }
+                        .accessibilityLabel(kalan.map { SKM3Bicim.geriSayimSesli($0) } ?? "—")
                     Text(verbatim: SKArenaMetin.cogul("arena.royale.seats", koltuk, azami))
                         .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                     SKArenaKoltukIzgarasi(koltuklar: koltuklar, sayi: koltuk, azami: azami)

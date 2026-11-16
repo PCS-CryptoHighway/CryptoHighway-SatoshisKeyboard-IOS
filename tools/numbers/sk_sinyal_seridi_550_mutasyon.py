@@ -105,8 +105,8 @@ def anahtar_ayir(v):
 
 # (ad, beklenen yasa öneki, dosya, eski, yeni) — eski/yeni dize ya da metin→metin işlevi.
 MUTASYONLAR = [
-    ("M1 kalan aşağı yuvarlanır", "D2", SERIT, "saniye > 0 ? SKM3Bicim.sure(saniye) : nil", "saniye > 0 ? SKM3Bicim.sure(saniye.rounded(.down)) : nil"),
-    ("M2 biten pencere metin üretir", "D2", SERIT, "saniye > 0 ? SKM3Bicim.sure(saniye) : nil", "saniye >= 0 ? SKM3Bicim.sure(saniye) : nil"),
+    ("M1 kalan aşağı yuvarlanır", "D2", SERIT, "saniye > 0 ? bicim(saniye) : nil", "saniye > 0 ? bicim(saniye.rounded(.down)) : nil"),
+    ("M2 biten pencere metin üretir", "D2", SERIT, "saniye > 0 ? bicim(saniye) : nil", "saniye >= 0 ? bicim(saniye) : nil"),
     ("M3 nabız 0'da sorulur", "D2", SERIT, "        acikSinyal > 0\n", "        acikSinyal >= 0\n"),
     ("M4 oynatıcı öndeyken çizilir", "D2", SERIT, "        return ondekiDers != t.dersId\n", "        return true\n"),
     ("M5 son biten seçilir", "D2", SERIT, "if let s = secilen, s.kalanMs <= t.kalanMs { continue }", "if let s = secilen, s.kalanMs >= t.kalanMs { continue }"),

@@ -151,12 +151,16 @@ private struct SKArenaKuyrukKarti: View {
                      rozet: SKRozet(metin: SKArenaMetin.t("arena.queue.badge"), renk: .rdlVurgu, nokta: true)) {
             TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { ctx in
                 let q = vm.kuyruk
-                let bekledi = vm.beklenen(ctx.date)
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     Text(verbatim: SKArenaMetin.f("arena.queue.line", q?.market ?? vm.piyasa, (q?.durationS ?? vm.sureS) / 60))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
                     HStack(alignment: .top, spacing: normalizeWidth(8)) {
-                        sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(bekledi)))
+                        // X347: «waited» GEÇEN süredir ve saniye basar; kartın geri sayım takviminde (kuyruk 10 dk:
+                        // ilk 5 dakikada 10 sn'lik tik) onar onar atlıyordu. Kendi saniyelik yaprağında (bitişsiz
+                        // takvim = geçen süre sayaçlarının kuralı); kartın geri kalanı geri sayım kadansında kalır.
+                        TimelineView(CountdownSchedule(deadline: nil)) { an in
+                            sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(vm.beklenen(an.date))))
+                        }
                         sutun(SKArenaMetin.t("arena.queue.window"),
                               q?.windowElo.map { "±" + SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
                         sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
@@ -164,6 +168,7 @@ private struct SKArenaKuyrukKarti: View {
                     if let son = SKM3Istemci.an(q?.expiresAt) {
                         Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayim(son.timeIntervalSince(ctx.date))))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
+                            .accessibilityLabel(SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayimSesli(son.timeIntervalSince(ctx.date))))
                     }
                     Text(SKArenaMetin.t("arena.queue.honest"))
                         .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()

@@ -116,6 +116,28 @@ struct SKDenemeToreni: View {
     }
 }
 
+// MARK: - Deneme saati metni (X347)
+
+/// Saf dosyanın (`SKDenemeGorunumu.swift`, yalnız Foundation; nöbet tek başına derler) DIŞINDA: bu işlevler kadans
+/// takvimini (`CountdownCadence`) ve uzak biçimi (`TimeWindow.uzak`) okur. Üst çubuk çipi ve açılım sineması okur.
+extension SKDenemeKurali {
+    /// CANLI deneme saati — kadansın çözünürlüğünde, tek kapıdan (`TimeWindow.sayac`). Takvim saniyelikken (kalan
+    /// ≤ 5 dk) `saatMetni` («4:59»); öncesinde dakika çözünürlüklü uzak biçim («0 sa 24 dk»): çip 10 sn'de bir
+    /// tazelenirken saniye hanesi onar onar atlıyordu (ilk 25 dakika). Yuvarlama `saatMetni` ile aynı (yukarı).
+    static func sayacMetni(_ kalanMs: Int64) -> String {
+        TimeWindow.sayac(sayacSaniyesi(kalanMs)) { _ in saatMetni(kalanMs) }
+    }
+
+    /// `sayacMetni`nin VoiceOver karşılığı: aynı saniye, kısaltmasız («24 dakika»).
+    static func sayacSesli(_ kalanMs: Int64) -> String {
+        TimeWindow.sesli(sayacSaniyesi(kalanMs))
+    }
+
+    private static func sayacSaniyesi(_ kalanMs: Int64) -> Int {
+        Int(max(0, (kalanMs + 999) / 1000))
+    }
+}
+
 // MARK: - Ortak
 
 @MainActor
@@ -177,12 +199,21 @@ private struct SKDenemeAcilimSinemasi: View {
         return Int((Double(at) / 60_000).rounded())
     }
 
-    /// Replay'in kendi beş dakikası; ilk 30 dakika kendi sonundan sayar (web aynı).
-    private var kalanMs: Int64 {
-        guard let t = trial else { return 0 }
+    /// Replay'in kendi beş dakikası; ilk 30 dakika kendi sonundan sayar (web aynı). Oyun saati (ms).
+    private var bitisMs: Int64? {
+        guard let t = trial else { return nil }
         let kb = gosterim.klavyeId.flatMap { id in t.keyboards.first { $0.id == id } }
-        guard let bitis = SKDenemeKurali.ms(kb?.trialEndsAt ?? t.endsAt) else { return 0 }
-        return max(0, bitis - SKDenemeSinemaMetni.oyunSimdiMs)
+        return SKDenemeKurali.ms(kb?.trialEndsAt ?? t.endsAt)
+    }
+
+    private var kalanMs: Int64 {
+        guard let bitisMs else { return 0 }
+        return max(0, bitisMs - SKDenemeSinemaMetni.oyunSimdiMs)
+    }
+
+    /// Bitiş anı cihaz ekseninde (takvim için; sunucu farkı düşülür — üst çubuk çipinin kuralı).
+    private var bitisAni: Date? {
+        bitisMs.map { Date(timeIntervalSince1970: Double($0 - (SKOyunSaati.ortak.saat.sunucuFarkiMs ?? 0)) / 1000) }
     }
 
     private var adSatiri: (ad: String, kaldirac: String)? {
@@ -233,10 +264,17 @@ private struct SKDenemeAcilimSinemasi: View {
                     .padding(.top, normalize(4))
                 }
                 HStack(spacing: normalize(6)) {
-                    Text(String(format: AppLocale.t("sk.deneme.acilim.kalan"), SKDenemeKurali.saatMetni(kalanMs)))
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.rdlSoluk)
+                    // X347: satır durağan bir okumaydı (sinema açık kaldıkça saniyesi donuyordu). Kalan süre artık
+                    // takvimle akar ve kadansın çözünürlüğünü basar (`SKDenemeKurali.sayacMetni`): uzakken dakika,
+                    // son 5 dakikada (replay'in tamamı) saniye.
+                    TimelineView(.countdown(deadline: bitisAni)) { _ in
+                        let kalan = kalanMs
+                        Text(String(format: AppLocale.t("sk.deneme.acilim.kalan"), SKDenemeKurali.sayacMetni(kalan)))
+                            .rdlYazi(.satirMetni)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.rdlSoluk)
+                            .accessibilityLabel(String(format: AppLocale.t("sk.deneme.acilim.kalan"), SKDenemeKurali.sayacSesli(kalan)))
+                    }
                     SKBilgiDugmesi(kimlik: "trial.unlock")
                 }
                 .padding(.top, normalize(2))

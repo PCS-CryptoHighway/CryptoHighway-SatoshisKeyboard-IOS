@@ -23,9 +23,14 @@ YASA: metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez.
       `TimeWindow.sayac(secs, yakin: format)` · `DayClock.countdownText` `TimeWindow.sayac(` ·
       `SKM3Bicim.kalan` → `geriSayim` (`saniyeBasilir` + `TimeWindow.ledger`) · `SKP09Sunum.kalan` aynı kapı.
       Takvimli dosyada doğrudan `SKM3Bicim.sure(` yalnız izin tablosunda (`SURE_IZIN`, izin yalnız azalır).
-  K · KALAN (dürüst borç, sayı yalnız azalır): bu dalın dokunamadığı saniye basan sayaçlar — `SK/Kabuk/**`
-      (sinyal şeridi · deneme çipi) ve bayt çivili `SKP06Parcalari.swift` (`SKIkiPlanSunum.sure`, 1 sa üstünde
-      zaten saniyesiz; 5 dk – 1 sa bandı açık). Sayı artarsa 🔴; azalırsa izin bayat 🔴 (tablo güncellenir).
+  K · KALAN (dürüst borç, sayı yalnız azalır): saniye basan son sayaç — P06 zamana-yayma koşusu
+      (`SKKalipZamanaYayma.swift` `SKIkiPlanSunum.sure` × 2; dosya ve `SKP06Parcalari.swift` `sk_p14_gosterge_guard`
+      G3 · G8 ile BAYT ÇİVİLİ, 1 sa üstünde zaten saniyesiz; 5 dk – 1 sa bandı açık, görünüm kararı bekliyor).
+      X347 (2026-11-16) öteki beşini kapattı: sinyal şeridi · deneme çipi · P14 × 2 · P08. Sayı artarsa 🔴;
+      azalırsa izin bayat 🔴 (tablo güncellenir).
+  U · UZAK BİÇİM TEK YERDE (X347): `TimeWindow.uzak` tek satır (`ledger(secs)`); kapı (`saniyeBasilir ? yakın : uzak`)
+      yalnız `TimeWindow.sayac`ta — `saniyeBasilir(` çekirdek dışında 0, `TimeWindow.ledger(` çekirdek dışında yalnız
+      durağan (takvimsiz) satır izninde. Biçim kararı değişirse tek satır değişir.
   P · Donmuş kadans: `.periodic(… by: CountdownCadence.interval(…))` kurulumda BİR KEZ okunur → hiçbir yerde yok.
   V · Vakum: Swift ≥ 400, `.countdown(` / `CountdownSchedule(` kullanan yüzey ≥ 40, swiftc koştu.
 
@@ -52,16 +57,22 @@ P09 = "SK/Train/SKP09Parcalari.swift"
 
 # Takvimli dosyada doğrudan `SKM3Bicim.sure(`: (dosya → adet). İzin yalnız azalır.
 SURE_IZIN = {
-    "SK/Kabuk/SKSinyalSeridi.swift": 1,    # KALAN: sinyal şeridi (SK/Kabuk bu dalın değil)
-    "SK/Arena/SKArenaDuelEkrani.swift": 1,  # GEÇEN süre («waited»), geri sayım değil
+    "SK/Arena/SKArenaDuelEkrani.swift": 1,  # GEÇEN süre («waited»), geri sayım değil — kendi saniyelik yaprağında (X347)
 }
 # KALAN borç: (dosya, çağrı) → adet. Sayı yalnız azalır.
 KALAN = {
-    ("SK/Kabuk/SKSinyalSeridi.swift", "SKM3Bicim.sure("): 1,
-    ("SK/Kabuk/SKUstBar.swift", "SKDenemeKurali.saatMetni("): 1,
-    ("SK/Train/SKP14Kosu.swift", "SKIkiPlanSunum.sure("): 2,
-    ("SK/Train/SKP08Parcalari.swift", "SKIkiPlanSunum.sure("): 1,
     ("SK/Train/Kalip/SKKalipZamanaYayma.swift", "SKIkiPlanSunum.sure("): 2,
+}
+# X347: kapanan borç geri gelmez — (dosya, çağrı) bu dosyalarda 0 kalır.
+KAPANAN = (
+    ("SK/Kabuk/SKSinyalSeridi.swift", "SKM3Bicim.sure("),
+    ("SK/Kabuk/SKUstBar.swift", "SKDenemeKurali.saatMetni("),
+    ("SK/Train/SKP14Kosu.swift", "SKIkiPlanSunum.sure("),
+    ("SK/Train/SKP08Parcalari.swift", "SKIkiPlanSunum.sure("),
+)
+# U · `TimeWindow.ledger(` çekirdek (`TimeWindowLabel.swift`) dışında: yalnız DURAĞAN (takvimsiz) satır. (dosya → adet)
+LEDGER_IZIN = {
+    "View/Main/HighwayPassView.swift": 1,  # «SEASON ENDS IN 2d 4h» başlık satırı: takvimsiz, hep dakika çözünürlüklü
 }
 
 SINAV = r'''
@@ -101,7 +112,7 @@ for sn in 0...90_000 {
         let m = TimeWindow.sayac(sn, yakin: b)
         let saniyeli = TimeWindow.text(sn, format: b)
         if CountdownCadence.step(remaining: TimeInterval(sn)) > 1, sn > 0 {
-            if m != TimeWindow.ledger(sn) || m == saniyeli { ihlal += 1; if ilk.isEmpty { ilk = "uzak metin saniyeli @ \(sn): \(m)" } }
+            if m != TimeWindow.uzak(sn) || m == saniyeli { ihlal += 1; if ilk.isEmpty { ilk = "uzak metin saniyeli @ \(sn): \(m)" } }
         }
         if sn <= 300, m != saniyeli { ihlal += 1; if ilk.isEmpty { ilk = "yakın metin saniyesiz @ \(sn): \(m)" } }
     }
@@ -220,17 +231,27 @@ def main() -> int:
             yasa("T", False, f"{rel}:{t.count(chr(10), 0, m.start()) + 1} saniyeli biçim doğrudan (`{m.group(0)}`) — `TimeWindow.sayac` değil")
     et = kodlar.get(ETIKET, "")
     yasa("T", "row(text: composed(TimeWindow.sayac(secs, yakin: format)))" in et, "TimeWindowLabel satırı `TimeWindow.sayac(secs, yakin: format)` basmıyor")
-    yasa("T", "CountdownCadence.saniyeBasilir(kalan:TimeInterval(max(0,secs)))?text(secs,format:yakin):ledger(secs)" in bosluksuz(blok(et, "static func sayac(")),
-         "`TimeWindow.sayac` kadansın çözünürlüğünü okumuyor (saniyeBasilir ? yakın : ledger)")
+    yasa("T", "CountdownCadence.saniyeBasilir(kalan:TimeInterval(max(0,secs)))?yakin(secs):uzak(secs)" in bosluksuz(blok(et, "static func sayac(")),
+         "`TimeWindow.sayac` kadansın çözünürlüğünü okumuyor (saniyeBasilir ? yakın : uzak)")
+    yasa("T", "staticfuncsayac(_secs:Int,yakin:Format=.clock)->String{sayac(secs){text($0,format:yakin)}}" in bosluksuz(et),
+         "`TimeWindow.sayac(_:yakin: Format)` tek kapıdan geçmiyor")
+    # U · uzak biçim tek satır; kapı ve `.ledger` çekirdek dışına sızmaz.
+    yasa("U", bosluksuz(et).count("staticfuncuzak(_secs:Int)->String{ledger(secs)}") == 1, "`TimeWindow.uzak` tek satır değil (`ledger(secs)`)")
+    for rel, t in kodlar.items():
+        if rel not in (KADANS, ETIKET) and (n := t.count("saniyeBasilir(")):
+            yasa("U", False, f"{rel}: `saniyeBasilir(` {n} kez — kapı yalnız `TimeWindow.sayac`ta")
+        if rel != ETIKET:
+            n = t.count("TimeWindow.ledger(")
+            yasa("U", n == LEDGER_IZIN.get(rel, 0), f"{rel}: `TimeWindow.ledger(` {n} ≠ izin {LEDGER_IZIN.get(rel, 0)} (canlı sayaç `TimeWindow.sayac` / `uzak` okur)")
     gs = blok(kodlar.get(GUNSAATI, ""), "static func countdownText(")
     yasa("T", "TimeWindow.sayac(" in gs and "%02d" not in gs, "`DayClock.countdownText` çekirdekten geçmiyor")
     ist = kodlar.get(ISTEMCI, "")
     geri = bosluksuz(blok(ist, "static func geriSayim("))
-    yasa("T", "CountdownCadence.saniyeBasilir(kalan:TimeInterval(tam))?sure(saniye):TimeWindow.ledger(tam)" in geri,
-         "`SKM3Bicim.geriSayim` kadansın çözünürlüğünü okumuyor")
+    yasa("T", "returnTimeWindow.sayac(tam){_insure(saniye)}" in geri,
+         "`SKM3Bicim.geriSayim` tek kapıdan (`TimeWindow.sayac`) geçmiyor")
     yasa("T", "returngeriSayim(bitis.timeIntervalSince(simdi))" in bosluksuz(blok(ist, "static func kalan(")), "`SKM3Bicim.kalan` `geriSayim`dan geçmiyor")
     p9 = bosluksuz(blok(kodlar.get(P09, ""), "static func kalan("))
-    yasa("T", "guardCountdownCadence.saniyeBasilir(kalan:TimeInterval(s))else{returnTimeWindow.ledger(s)}" in p9, "`SKP09Sunum.kalan` çekirdek kapısından geçmiyor")
+    yasa("T", 'TimeWindow.sayac(kalanSaniye(hedefMs,simdi:simdi)){String(format:"%02d:%02d",$0/60,$0%60)}' in p9, "`SKP09Sunum.kalan` tek kapıdan (`TimeWindow.sayac`) geçmiyor")
 
     yuzey, periodic, sure_var = 0, [], {}
     for rel, t in kodlar.items():
@@ -250,6 +271,9 @@ def main() -> int:
         n = kodlar.get(rel, "").count(cagri)
         yasa("K", n <= izin, f"{rel}: saniye basan `{cagri}` {n} > kalan {izin}")
         yasa("K", n >= izin, f"kalan bayat: {rel} `{cagri}` izin {izin}, bulunan {n} (tabloyu düşür)")
+    for rel, cagri in KAPANAN:
+        n = kodlar.get(rel, "").count(cagri)
+        yasa("K", n == 0, f"{rel}: kapanan borç geri geldi — saniye basan `{cagri}` {n} (X347)")
     yasa("P", not periodic, "kurulumda donan kadans: " + ", ".join(periodic))
     yasa("V", yuzey >= 40, f"geri sayım yüzeyi {yuzey} < 40 (tarama kör)")
 
@@ -260,7 +284,7 @@ def main() -> int:
         print(f"🔴 x341_sayac_kadans: {len(hata_l)} ihlal")
         return 1
     print(f"✅ x341_sayac_kadans: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (birim ≥ adım 270.003 örnek · tablo 60/10/1 · hiza) · "
-          f"T metin yolu · K kalan {sum(KALAN.values())} · P donmuş 0 · {yuzey} geri sayım yüzeyi")
+          f"T metin yolu · U uzak biçim tek yerde · K kalan {sum(KALAN.values())} (P06, bayt çivili) · P donmuş 0 · {yuzey} geri sayım yüzeyi")
     return 0
 
 
