@@ -1,3 +1,20 @@
+## 2026-11-16 · iOS X332 — Piyasa (CryptoMarket) açılışında takılma (Ajan M) · dal `sk-x332-piyasa-acilis`, taban origin/sk **79c36e7e** · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · orkestra c0875356 · **push yok, iniş orkestranın**
+
+**Kök** (iz dökümü + ölçüm `TF-2017-kanit/x332-hiz/OLCUM.md`): (1) `Market.swift` bütün ağacı itme turunda kuruyordu; (2) grafik bölümü Pro'dan ortak `MarketViewModel`de kalan mumlarla bir Swift Charts grafiği kurup (67–70 ms, 3/3 iz) kendi `.task`ında aynı turda söküyordu (`MarketChartSection.swift:59` · `:69` → `MarketViewModel.swift:222`); (3) Piyasa hazır sinyali vermiyordu → yükleme perdesi aynı kesintisiz aralıkta kuruluyor (≈ 100–130 ms) ve hazır ekranı 450 ms örtüyordu.
+
+| Commit | Ne |
+|---|---|
+| `9903f919` | Kademeli kuruluş (`SKBosta`, X256 / X277 emsali) + mumların devri (`MarketViewModel.grafigiDevret`) |
+| `99af4ef4` | Hazır sinyali (`router.dismissNavLoading()`). **Görünür değişiklik: Piyasa açılırken perde artık açılmıyor** — ayrı commit, tek başına geri alınabilir |
+| `a1cfce75` | Skor ve ilk açılışın istekleri kendi kademelerinde (0 zemin + başlık · 1 skor · 2 kaydırma + beyan + emir kontrolleri · 3 defter + vuruş katmanı + istekler) |
+
+- **Önce → sonra (Debug, `SK-ork-2017`, H'nin yöntemi, 3 ayrı süreç):** Instruments Hangs satırı 4/4 (315–396 ms) → **0/3**; itme turunun kesintisiz koşusu 340–391 → 202–225 ms. Kare `TF-2017-kanit/x332-hiz/sonra/f{1,2,3}-piyasa.png` (oturmuş ekran aynı).
+- **Varılamayan:** okuyucunun «en uzun blok» ölçüsü 580–971 ms (< 250 hedefi tutmadı: ardışık kademeleri + animasyonu tek blok sayar). Kesintisiz koşuda en uzun parça artık kademe 2 + grafiğin kendi verisiyle ilk kuruluşu: 246 · 323 · 364 ms (Swift Charts 109–154 ms, `CandleStickGraph.swift:93`; Hangs satırı düşmedi ama pay yok) → KALAN, öneri OLCUM.md'de. «Sonra» izlerinde AYARLAR adımı yok (H'nin s1 emsali).
+- **Nöbet:** YENİ `x332_piyasa_acilis_guard` (K · D · V · H · E · B · İ · V1), mutasyon 46/46 · NOBET_TABANI 633 → **634** · filo 634 / 0 (a1cfce75, `SK_SUNUCU_WORKTREE=Server-inis-tmp`) · Debug BUILD SUCCEEDED · Package.resolved temiz. Tabanda da kırmızı olan beş eski mutasyon (grafik_cevrimdisi 12/14 · ham_kayit_ekranda 6/7 · okunamaz_sifir 40/42 · x227 24/25 · x310 25/26) bu dalda AYNI sayıda (yeni kaçan yok).
+- **Yan görev · Pro ilk açılış:** Hangs yok; 471–516 ms'lik blok X256 kademelerinin ardışık turları (en uzun kesintisiz koşu 138–151 ms). Kusur değil, kod yazılmadı.
+- **Cihaz:** aday geri kurulu (`6d9c1adc077b`), uygulama kapalı, kilit bırakıldı.
+- **Sıradaki:** orkestra inişi; perde commit'i (`99af4ef4`) için ürün kararı; KALAN 2 (grafiğin ilk kuruluşunu kademe 2'den ayırmak).
+
 ## 2026-11-16 · iOS X333 — denetim tur 5'in şartları (Ajan L2) · dal `sk-x333-lfa-acilis`, L'nin ucu **4793ff87** üstüne (taban 79c36e7e) · worktree `IOS-x289` · dd `~/sk-data/dd-x289` · **push yok, iniş orkestranın**
 
 Kaynak `DENETIM-TUR5-DALLARI-2026-11-16.md` § 2 · § 3. Ölçüm, kayıt, kare, iz: `TF-2017-kanit/x333-hiz/OLCUM.md` § 7–11 + `TF-2017-kanit/x333-hiz/l2/`.
