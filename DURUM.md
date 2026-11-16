@@ -1,3 +1,17 @@
+## 2026-11-16 · iOS X333 — LFA Teçhizatı · LFA Core · Streak açılış takılması (Ajan L) · dal `sk-x333-lfa-acilis`, taban **79c36e7e** · worktree `IOS-x289` · dd `~/sk-data/dd-x289` · klon `SK-x289` · **push yok, iniş orkestranın**
+
+| Ekran | Kök (taban, dosya:satır) | Commit | Kademeler (atlama `SKBosta`) |
+|---|---|---|---|
+| LFA Teçhizatı (Microhang 3 / 3, 266–317 ms) | `LFAGame.swift:31-227` gövdenin tamamı (kıvrımın altı dahil, `:52` tembel yığının tek çocuğu) Train dünyasının ilk kuruluşuyla aynı turda | dff8b0f2 | 0 zemin + başlık · 1 kap + yapışkan kart + hero + alt şerit · 2 FOOTING + STATS · 3 zincir sahnesi + EQUIPMENT + BADGE |
+| LFA Core ilk açılış (2 / 2, 274–301 ms) | `LFAPlayView.swift:515-760` sahnenin tamamı + `.onAppear` yayınları (`:865` · `:870`) Train dünyasının ilk kuruluşuyla aynı turda | 69aff1c0 | 0 taban rengi · 1 sahnenin tamamı (`sahne`; yaşam döngüsü aynen) |
+| Streak (1 / 3, 254 ms) | `StreakHubView.swift:72-156` gövdenin tamamı + `.onAppear` yayınları (`:158-161`) çip değişimiyle aynı turda | 7d102a95 | 0 zemin + başlık · 1 kap + yapışkan kart + başlık + hero + gün sınırı + karolar · 2 düşüş oranı ve altı |
+
+- **Kök tek kalıp:** sayfanın bütün ağacı, onu açan dünya / çip değişimiyle aynı run loop turunda kuruluyordu; pay tek görünümde değil (ablation: sayfa boşken aynı tur 100–135 ms, doluyken 275–302 ms). Ölçüm, ablation tablosu, kabuk payı (`SK/Kabuk/**`, `SKRayEkrani` → `destinationView` 49–56 ms; dokunulmadı) ve betikler: `TF-2017-kanit/x333-hiz/OLCUM.md`.
+- **Onarım:** X256 / X277 emsali kademeli kuruluş. Eksiltme yok; STATS nabzı kart kurulunca (`mrNabziBaslat`), Streak doktrin çizgisi başlık kurulunca tetiklenir (kök `.onAppear`ında görünüm henüz yoktu → hareket eksilirdi); LFA Core'un varış sıralaması, nefesleri, töreni ve ölçümü `sahne`nin kendi `.onAppear`ında.
+- **Kanıt:** yeni `x333_lfa_acilis_guard` (T · C · S · E · B · İ · V1; mutasyon 51/51, `x333_lfa_acilis_karnesi.txt`) · NOBET_TABANI 633 → 634 · filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **634 nöbet, kırmızı 0** (7d102a95) · Debug `BUILD SUCCEEDED` · «sonra» (dokunuşsuz DEBUG kapısı, klon, 3'er ayrı süreç): Hangs satırı Teçhizat 302 → yok ×3 · Core 327 → yok ×3 · Streak yok ×3; en uzun kesintisiz koşu (uykudan uykuya) 189 → 66–100 · 144 → 70–82 · 211 → 97–105 ms. H'nin yöntemiyle (dokunuş, `SK-ork-2017`) 3'er iz ve Ayarlar yan görevi: `OLCUM.md` § 5–6.
+- **Tutmayan hedef:** rapordaki «blok < 250 ms» ölçüsü (20 ms birleştirmeli) kademeleri ve sahnenin animasyon karelerini tek blok sayar → Teçhizat 249–362 · Core ≈ 1000 · Streak 272–524 ms; gerçek kesintisiz koşu 66–105 ms.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 (gece) · iOS X331 ikinci denetim (DENETIM-TUR6 § A-1) · dal `sk-x331-dersler-cekmece` · ağaç `IOS-x289` (x260 başka ajanda) · **push yok**
 
 - **e3fd4293:** `cipAcilisi[dunya]` yalnız başka sekmeden gelince artar (`baskaSekme = router.activeTab != dunya.yigin`, açılış kapanışından önce okunur). Aynı dünyada aynı satır taban gibi sayfayı yeniden kurmaz (LASER koşusu · düello odası · abonelik silinmez). Nöbet A iki yasa (başka sekme → artar · aynı sekme → artmaz), mutasyon 20/20.
