@@ -107,7 +107,8 @@ public enum ReckoningOutcome: String, Sendable, Equatable {
 ///
 ///  · `declaredLevel` ← `liquidationPrice` — O AN GÖSTERİLEN sayı. Pozisyon
 ///    açıkken kart bunu yazıyordu; defter onu satırın yanında SAKLAR.
-///  · `closePrice`    ← gerçekleşen kapanış.
+///  · `closePrice`    ← gerçekleşen kapanış = DOLUM (KARAR 162: köprü `Position.kapanisFiyati`
+///    okur — `exitPrice`, alan yoksa `closePrice` kolonu). Mark tiki DEĞİL: para dolumdan hesaplanır.
 ///  · `took`          ← `marginUsd` — ne gitti.
 ///  · `hasStop`       ← `stopLossPrice != nil`.
 public struct ReckoningRow: Equatable, Sendable, Identifiable {

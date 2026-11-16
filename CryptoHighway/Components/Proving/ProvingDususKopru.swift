@@ -43,7 +43,9 @@ enum ProvingDususKopru {
             guard
                 let kapanisTarihi = p.closedAt.flatMap(tarih(_:)),
                 let giris = Decimal(string: p.entryPrice),
-                let kapanis = p.closePrice.flatMap({ Decimal(string: $0) }),
+                // KARAR 162 (a): «closed at» ve Reckoning'in gerçekleşen kapanışı DOLUMDUR
+                // (`kapanisFiyati`: `exitPrice`, alan yoksa `closePrice` — eski satırda ikisi eşit).
+                let kapanis = p.kapanisFiyati.flatMap({ Decimal(string: $0) }),
                 let marj = Decimal(string: p.marginUsd)
             else { return nil }
 

@@ -16,7 +16,11 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/k162_kapanis_dolum_guard.py"
 MODEL = "CryptoHighway/Model/Position.swift"
-KOPYALANAN = [MODEL]
+LISTE = "CryptoHighway/Components/CryptoMarket/TradesList.swift"
+KART = "CryptoHighway/Components/CryptoMarket/TradesCard.swift"
+KOPRU = "CryptoHighway/Components/Proving/ProvingDususKopru.swift"
+DEFTER = "CryptoHighway/Components/Proving/ProvingLedgerView.swift"
+RH_KAYNAK = "CryptoHighway/Components/RecordHall/RecordHallKaynak.swift"
 
 MUTANTLAR = [
     ("M1 kapanış yalnız tik (dolum okunmaz)", MODEL,
@@ -34,6 +38,20 @@ MUTANTLAR = [
      "} else if let d = Optional<Decimal>.none, d > 0, d.isFinite {", "D"),
     ("M8 alan zorunlu (alansız satır düşer)", MODEL,
      "var exitPrice: KapanisDolumu? = nil", "var exitPrice: KapanisDolumu", "D"),
+    ("M10 Classic kart ham tik (eski hâl)", LISTE, "closePrice: position.kapanisFiyati ?? \"\"",
+     "closePrice: position.closePrice ?? \"\"", "K"),
+    ("M11 kart dolumu kendi okur (tek kaynak bozulur)", KART,
+     "let fillValue = Double(closePrice),", "let fillValue = Double(markPrice ?? closePrice),", "K"),
+    ("M12 Entry / Close tik basar", KART,
+     ': "$\\(formattedPrice(entryPrice, dil: AppLocale.paraDili)) / $\\(formattedPrice(closePrice, dil: AppLocale.paraDili))"',
+     ': "$\\(formattedPrice(entryPrice, dil: AppLocale.paraDili)) / $\\(formattedPrice(tik, dil: AppLocale.paraDili))"', "K"),
+    ("M13 Proving köprüsü ham tik (eski hâl)", KOPRU, "let kapanis = p.kapanisFiyati.flatMap",
+     "let kapanis = p.closePrice.flatMap", "K"),
+    ("M14 köprü tik + dolum karışık (yalnız stop dolum)", KOPRU, "let kapanis = p.kapanisFiyati.flatMap({ Decimal(string: $0) }),",
+     "let kapanis = (outcome == .stop ? p.kapanisFiyati : p.closePrice).flatMap({ Decimal(string: $0) }),", "K"),
+    ("M15 sınıflandırılmamış yeni okuma", DEFTER, "fiyat(satir.closePrice),",
+     "fiyat(satir.closePrice), fiyat(vm.sonPozisyon?.closePrice),", "K"),
+    ("M16 tablodaki okuma kaybolur", RH_KAYNAK, "closePrice: fiyat(p.closePrice),", "closePrice: nil,", "K"),
     ("KONTROL yorum satırı", MODEL, "    var exitPrice: KapanisDolumu? = nil\n",
      "    var exitPrice: KapanisDolumu? = nil\n    // kontrol\n", None),
 ]
@@ -49,9 +67,11 @@ def main() -> int:
     tamam = 0
     with tempfile.TemporaryDirectory(prefix="sk-k162-mut-") as d:
         kopya = Path(d)
-        for g in KOPYALANAN:
-            (kopya / g).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(KOK / g, kopya / g)
+        # Nöbet K3 bütün uygulama kaynağını tarar → yalnız `.swift` dosyaları kopyalanır (varlıklar değil).
+        for f in (KOK / "CryptoHighway").rglob("*.swift"):
+            hedef = kopya / f.relative_to(KOK)
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, hedef)
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
         if k != 0:

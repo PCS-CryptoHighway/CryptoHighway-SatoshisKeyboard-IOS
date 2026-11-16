@@ -19,6 +19,8 @@ struct TradesCard: View {
     // Authenticity D1 (yasa 1) — sahte '1234' placeholder kaldırıldı; boş = satır gizli.
     var liquidationPrice: String = ""
     var entryPrice: String = "114300.01"
+    /// KAPANIŞ = DOLUM (KARAR 162): çağıran `Position.kapanisFiyati` geçer (dolum, yoksa `closePrice`);
+    /// mark tiki bu kartın hiçbir satırına girmez — giriş de dolumdur, satır tek tür sayı taşır.
     var closePrice: String = "118000"
     var closeReason: String = "MANUAL"
     var closedAt: String = "2025-11-04T10:18:09.509Z"
@@ -87,6 +89,7 @@ struct TradesCard: View {
     /// ötesinde olur (lehe de olabilir, aleyhe de). Sapmayı İSTEYEREK
     /// gösteriyoruz; slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
     /// hazırlar. %0,1'in altındaki fark gürültüdür, basılmaz.
+    /// KARAR 162: «Filled at» sayısı DOLUMDUR (`closePrice` parametresi = `kapanisFiyati`), tik değil.
     private var fillDeviationLine: String? {
         guard closeReason == "TAKE_PROFIT" || closeReason == "STOP_LOSS" || closeReason == "TPSL"
         else { return nil }

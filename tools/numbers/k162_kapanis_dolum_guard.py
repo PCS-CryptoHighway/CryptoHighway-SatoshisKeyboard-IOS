@@ -14,6 +14,13 @@ CLOSED IT» mark'ta kalır (d).
      (eksik · null · boş · bozuk · sıfır · negatif · nesne) her hâlde ÇÖZÜLÜR (alan yüzünden satır düşmez);
      `exitPrice.metin` yalnız pozitif sayıda dolu; `kapanisFiyati` = dolum, yoksa `closePrice` (c); `closePrice`
      her hâlde ham tik olarak aynen kalır.
+  K  KAPANIŞ ROLÜ → DOLUM — (K1) Classic geçmiş kartı: `TradesList` karta `position.kapanisFiyati` geçer, ham
+     `position.closePrice` geçmez; `TradesCard` «Entry / Close» · «Filled at» sapması · ENGRAVE «KAPANIŞ» üçü de bu
+     parametreyi basar. (K2) Proving «closed at» + Reckoning'in gerçekleşen kapanışı: `ProvingDususKopru`
+     `p.kapanisFiyati` okur; swiftc köprü vakaları (STOP_LOSS · LIQUIDATION, alanlı / alansız) satırın `closePrice`'ı =
+     dolum, yoksa tik. (K3) ROL HARİTASI: uygulamadaki her `<alıcı>.closePrice` okuması sınıflandırılmış tabloda
+     (`ROL_HARITASI`: kapanış rolü → dolum · tik rolü → kalır · okuyan yok); tabloda olmayan yeni okuma = 🔴
+     (önce sınıflandır). Tablodaki bir okuma kaybolursa ⓘ değil 🔴 (tablo bayatlar).
   V1 VAKUM — kaynaklar okunur, probe derlenir; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/k162_kapanis_dolum_guard.py · Mutasyon: `k162_kapanis_dolum_mutasyon.py` (SK_K162_KOK=<kopya>).
@@ -23,6 +30,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,6 +40,11 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_K162_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 MODEL = UYG / "Model" / "Position.swift"
+RECKONING = UYG / "Components" / "Reckoning" / "ReckoningCore.swift"
+KOPRU = UYG / "Components" / "Proving" / "ProvingDususKopru.swift"
+BUYUK = UYG / "Utils" / "BuyukHarf.swift"
+LISTE = UYG / "Components" / "CryptoMarket" / "TradesList.swift"
+KART = UYG / "Components" / "CryptoMarket" / "TradesCard.swift"
 PROBE = Path(__file__).resolve().parent / "k162_kapanis_dolum_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -59,6 +72,50 @@ VAKALAR = [
     ("alan dizi", satir('"exitPrice":[1]'), None, "118000.5"),
     ("alan bool", satir('"exitPrice":true'), None, "118000.5"),
 ]
+
+
+# Köprü vakaları: (ad, ham JSON, beklenen satır closePrice | None = satır doğmaz).
+_KOPRU_TABAN = _TABAN.replace('"status":"CLOSED"', '"status":"CLOSED","closedAt":"2026-11-16T11:00:00.000Z"')
+
+
+def kopru_satiri(ek: str) -> str:
+    return "{" + _KOPRU_TABAN + "," + ek + "}"
+
+
+KOPRU_VAKALARI = [
+    ("stop alanlı", kopru_satiri('"closeReason":"STOP_LOSS","stopLossPrice":"118100","exitPrice":"117988.7"'), "117988.7"),
+    ("stop alansız", kopru_satiri('"closeReason":"STOP_LOSS","stopLossPrice":"118100"'), "118000.5"),
+    ("likidasyon alanlı sayı", kopru_satiri('"closeReason":"LIQUIDATION","liquidationPrice":"118010","exitPrice":117990.25'),
+     "117990.25"),
+    ("likidasyon alan null", kopru_satiri('"closeReason":"LIQUIDATION","liquidationPrice":"118010","exitPrice":null'),
+     "118000.5"),
+    ("elle kapanış (düşüş değil)", kopru_satiri('"closeReason":"MANUAL","exitPrice":"117988.7"'), None),
+]
+
+# K3 · ROL HARİTASI — `<alıcı>.closePrice` okumaları (yorum ayıklanmış kod). Anahtar: (dosya CryptoHighway/'ya göre, alıcı).
+# Değer: (rol, ne yapıldı). Yeni okuma tabloya girmeden yeşil olmaz.
+ROL_HARITASI = {
+    ("Components/Proving/ProvingLedgerView.swift", "satir"):
+        ("kapanış rolü (Proving «closed at»)", "dolum — `ReckoningRow.closePrice` köprüde `kapanisFiyati`ndan"),
+    ("Components/Reckoning/ReckoningCore.swift", "self"):
+        ("kapanış rolü (Reckoning gerçekleşen kapanış)", "dolum — aynı `ReckoningRow` alanı"),
+    ("Components/RecordHall/RecordHallKaynak.swift", "p"):
+        ("tik rolü («THE TICK THAT CLOSED IT»)", "kalır — karar (d), R yasası"),
+    ("Components/RecordHall/RecordHallReading.swift", "self"):
+        ("tik rolü (RecordHall dosya alanı)", "kalır — karar (d)"),
+    ("Components/RecordHall/RecordHallView.swift", "dosya"):
+        ("tik rolü (`recordhall.file.closingTick`)", "kalır — karar (d), R yasası"),
+    ("SK/Uyanis/SKUyanisArcadeSahnesi.swift", "g"):
+        ("tik rolü (Arcade turunun kapanış tiki, kilit ↔ kapanış)", "kalır — pozisyon kapanışı değil"),
+    ("SK/Ekranlar/Arcade/SKTurMasasi.swift", "sonuc"):
+        ("tik rolü (Arcade tur sonucu kapanış tiki)", "kalır — pozisyon kapanışı değil"),
+}
+_OKUMA = re.compile(r"\b(\w+)\??\.closePrice\b")
+
+
+def yorumsuz(t: str) -> str:
+    t = re.sub(r"/\*[\s\S]*?\*/", "", t)
+    return re.sub(r"//[^\n]*", "", t)
 
 
 def oku(p: Path, yasa: dict[str, list[str]]) -> str:
@@ -107,14 +164,21 @@ def probe_kos(yasa: dict[str, list[str]], kaynaklar: list[tuple[str, str]], gird
     return json.loads(k.stdout)
 
 
-def cozumleme(yasa: dict[str, list[str]], model: str) -> int:
-    c = probe_kos(yasa, [("a.swift", model)], {"satirlar": [v[1] for v in VAKALAR]})
+def cozumleme(yasa: dict[str, list[str]], kaynaklar: list[tuple[str, str]]) -> tuple[int, int]:
+    c = probe_kos(yasa, kaynaklar, {"satirlar": [v[1] for v in VAKALAR], "kopru": [v[1] for v in KOPRU_VAKALARI]})
     if c is None:
-        return 0
+        return 0, 0
+    kopru = c.get("kopru", [])
+    if len(kopru) != len(KOPRU_VAKALARI):
+        yasa["V1"].append(f"probe köprüde {len(kopru)} sonuç verdi, {len(KOPRU_VAKALARI)} beklendi")
+    else:
+        for (ad, _, beklenen), s in zip(KOPRU_VAKALARI, kopru):
+            if s != beklenen:
+                yasa["K"].append(f"K2 köprü {ad}: satır closePrice {s!r}, beklenen {beklenen!r} (dolum, yoksa tik)")
     cozum = c.get("cozum", [])
     if len(cozum) != len(VAKALAR):
         yasa["V1"].append(f"probe {len(cozum)} sonuç verdi, {len(VAKALAR)} beklendi")
-        return 0
+        return 0, len(kopru)
     for (ad, _, exit_b, kap_b), s in zip(VAKALAR, cozum):
         if not s.get("ok"):
             yasa["D"].append(f"{ad}: `Position` çözülmedi (ekleme alanı yüzünden satır düştü)")
@@ -125,13 +189,64 @@ def cozumleme(yasa: dict[str, list[str]], model: str) -> int:
             yasa["D"].append(f"{ad}: kapanisFiyati {s.get('kapanis')!r}, beklenen {kap_b!r} (dolum, yoksa closePrice)")
         if s.get("close") != "118000.5":
             yasa["D"].append(f"{ad}: closePrice {s.get('close')!r} — ham tik aynen kalmalı")
-    return len(VAKALAR)
+    return len(VAKALAR), len(kopru)
+
+
+def kapanis_yuzeyleri(yasa: dict[str, list[str]]) -> int:
+    liste = yorumsuz(oku(LISTE, yasa))
+    kart = yorumsuz(oku(KART, yasa))
+    kopru = yorumsuz(oku(KOPRU, yasa))
+    if liste:
+        if not re.search(r"closePrice:\s*position\.kapanisFiyati\s*\?\?\s*\"\"", liste):
+            yasa["K"].append("K1 `TradesList` karta `closePrice: position.kapanisFiyati ?? \"\"` geçmiyor (kapanış = dolum)")
+        if re.search(r"position\.closePrice\b", liste):
+            yasa["K"].append("K1 `TradesList` ham `position.closePrice` okuyor (mark tiki kapanış rolünde)")
+    if kart:
+        # «Entry / Close» değeri · «Filled at» sapması (dolum sayısı + oran) · ENGRAVE «KAPANIŞ».
+        if len(re.findall(r"formattedPrice\(closePrice, dil: AppLocale\.paraDili\)", kart)) < 3:
+            yasa["K"].append("K1 `TradesCard` «Entry / Close» · «Filled at» · ENGRAVE üçü `closePrice` parametresini basmıyor")
+        if "let fillValue = Double(closePrice)" not in kart:
+            yasa["K"].append("K1 `TradesCard` «Filled at» sapması `closePrice` parametresinden (dolum) hesaplanmıyor")
+        if re.search(r"\b(?:kapanisFiyati|exitPrice|markPrice)\b", kart):
+            yasa["K"].append("K1 `TradesCard` kapanış sayısını parametre dışından okuyor (tek kaynak: çağıranın `kapanisFiyati`)")
+    if kopru:
+        if not re.search(r"let kapanis = p\.kapanisFiyati\.flatMap", kopru):
+            yasa["K"].append("K2 `ProvingDususKopru` kapanışı `p.kapanisFiyati`ndan okumuyor")
+        if re.search(r"\bp\.closePrice\b", kopru):
+            yasa["K"].append("K2 `ProvingDususKopru` ham `p.closePrice` okuyor (mark tiki «closed at»ta)")
+    # K3 rol haritası
+    bulunan: set[tuple[str, str]] = set()
+    dosya_n = 0
+    for f in sorted(UYG.rglob("*.swift")):
+        try:
+            metin = f.read_text(encoding="utf-8")
+        except OSError as e:
+            yasa["V1"].append(f"{f.name} okunamadı: {e}")
+            continue
+        if "closePrice" not in metin:
+            continue
+        dosya_n += 1
+        rel = f.relative_to(UYG).as_posix()
+        for m in _OKUMA.finditer(yorumsuz(metin)):
+            anahtar = (rel, m.group(1))
+            bulunan.add(anahtar)
+            if anahtar not in ROL_HARITASI:
+                yasa["K"].append(f"K3 sınıflandırılmamış okuma `{m.group(1)}.closePrice` ({rel}) — kapanış rolü mü "
+                                 f"(→ `kapanisFiyati`), tik rolü mü? Önce ROL_HARITASI'na yaz")
+    for anahtar in ROL_HARITASI:
+        if anahtar not in bulunan:
+            yasa["K"].append(f"K3 tablodaki okuma yok: `{anahtar[1]}.closePrice` ({anahtar[0]}) — tablo bayat")
+    if dosya_n == 0:
+        yasa["V1"].append("`closePrice` geçen hiç dosya bulunamadı (tarama kökü yanlış)")
+    return len(bulunan)
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"D": [], "V1": []}
-    model = oku(MODEL, yasa)
-    n = cozumleme(yasa, model) if model else 0
+    yasa: dict[str, list[str]] = {"D": [], "K": [], "V1": []}
+    kaynaklar = [(ad, oku(p, yasa)) for ad, p in
+                 (("a.swift", MODEL), ("b.swift", RECKONING), ("c.swift", KOPRU), ("d.swift", BUYUK))]
+    n, nk = cozumleme(yasa, kaynaklar) if all(m for _, m in kaynaklar) else (0, 0)
+    nr = kapanis_yuzeyleri(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 k162_kapanis_dolum:")
@@ -140,7 +255,8 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ k162_kapanis_dolum: D {n} çözümleme vakası (alanlı metin/sayı → dolum · alansız/null/bozuk → closePrice, "
-          f"satır düşmez, ham tik aynen)")
+          f"satır düşmez, ham tik aynen) · K Classic kart (Entry / Close · Filled at · ENGRAVE) + köprü {nk} vaka "
+          f"(Proving closed at + Reckoning) dolum · rol haritası {nr} okuma sınıflı")
     return 0
 
 

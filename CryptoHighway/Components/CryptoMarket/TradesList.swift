@@ -31,7 +31,9 @@ struct TradesList: View {
                         // yoksa boş string → kart satırı hiç render etmez (sahte '1234' bitti).
                         liquidationPrice: position.liquidationPrice ?? "",
                         entryPrice: position.entryPrice,
-                        closePrice: position.closePrice ?? "",
+                        // KARAR 162 (a)(c): kapanış rolü = DOLUM (`exitPrice`), alan yoksa `closePrice`.
+                        // «Entry / Close» · «Filled at» · ENGRAVE bu tek sayıyı basar (SK İŞLEM KAYDI ile aynı).
+                        closePrice: position.kapanisFiyati ?? "",
                         closeReason: position.closeReason ?? "",
                         closedAt: position.closedAt ?? "",
                         isActioned: position.actioned,
