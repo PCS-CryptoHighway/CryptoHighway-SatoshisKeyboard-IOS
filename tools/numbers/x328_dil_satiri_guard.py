@@ -7,8 +7,10 @@ değiştirmez, yeni söz yok; satır var olan seçim eylemini çağırır.
 
   E  TEK EYLEM — `private func sec()` sesi çalar ve `action()`ı çağırır; gövdede `action()` yalnız orada, `sec()`yi
      çağıran tek `Button`.
-  S  SATIR TEK DÜĞME — `ChooseLanguageItem.body` = `Button { sec() } label: { HStack(alignment: .top) { bayrak · ad ·
-     açıklama · işaret · ayraç }.contentShape(Rectangle()) }` + `.buttonStyle(ScaleButtonStyle())` (merdiven).
+  S  SATIR TEK DÜĞME — `ChooseLanguageItem.body` = `Button { sec() } label: { satir }` + `.buttonStyle(ScaleButtonStyle())`
+     (merdiven); `private var satir` = `HStack(alignment: .top) { bayrak · ad · açıklama · işaret · ayraç }
+     .contentShape(Rectangle())` (hedef alanı satırın tamamı; etiket ayrı özellikte, `hedef_alani` 40 pt bayrağı düğme
+     sanmasın).
      Gövdede ikinci `Button` yok (daire yalnız işaret), `.onTapGesture` yok (`tap_jesti` / `voiceover_kumanda`:
      kumanda = Button). VoiceOver: `.accessibilityAddTraits(isSelected ? .isSelected : [])`.
   R  ROL TARAMASI — seçim işareti (`Image("checkGreen")` ↔ `else { Circle()` ikilisi) uygulamada yalnız
@@ -80,18 +82,24 @@ def main() -> int:
         if not bodyg:
             yasa["V1"].append("`ChooseLanguageItem.body` yok")
         else:
-            if not re.match(r"\{\s*Button\s*\{\s*sec\(\)\s*\}\s*label:\s*\{\s*HStack\(alignment: \.top\)", bodyg):
-                yasa["S"].append("gövde `Button { sec() } label: { HStack(alignment: .top) …` ile başlamıyor (satır düğme değil)")
-            dugme = len(re.findall(r"\bButton\s*\{", bodyg))
+            if not re.match(r"\{\s*Button\s*\{\s*sec\(\)\s*\}\s*label:\s*\{\s*satir\s*\}\s*"
+                            r"\.buttonStyle\(ScaleButtonStyle\(\)\)", bodyg):
+                yasa["S"].append("gövde `Button { sec() } label: { satir }` + `.buttonStyle(ScaleButtonStyle())` değil "
+                                 "(satır düğme değil ya da bası görünmez)")
+            satir = govde(kalem, "private var satir: some View")
+            if not satir:
+                yasa["S"].append("`private var satir: some View` (düğmenin etiketi) yok")
+            dugme = len(re.findall(r"\bButton\s*\{", kalem))
             if dugme != 1:
-                yasa["S"].append(f"gövdede {dugme} `Button` (1 beklenir: satırın kendisi)")
-            if ".onTapGesture" in bodyg:
-                yasa["S"].append("gövdede `.onTapGesture` (kumanda Button olur)")
-            hst = govde(bodyg, "HStack(alignment: .top)")
-            kuyruk = bodyg[bodyg.find(hst) + len(hst):] if hst else ""
-            if not re.match(r"\s*\.contentShape\(Rectangle\(\)\)\s*\}\s*\.buttonStyle\(ScaleButtonStyle\(\)\)", kuyruk):
-                yasa["S"].append("satır etiketi `.contentShape(Rectangle())` + `.buttonStyle(ScaleButtonStyle())` ile kapanmıyor "
-                                 "(Spacer boşluğu ölü ya da bası görünmez)")
+                yasa["S"].append(f"bileşende {dugme} `Button` (1 beklenir: satırın kendisi)")
+            if ".onTapGesture" in kalem:
+                yasa["S"].append("bileşende `.onTapGesture` (kumanda Button olur)")
+            hst = govde(satir, "HStack(alignment: .top)") if satir else ""
+            kuyruk = satir[satir.find(hst) + len(hst):] if hst else ""
+            if satir and not re.match(r"\s*\.contentShape\(Rectangle\(\)\)\s*\}\s*$", kuyruk):
+                yasa["S"].append("`satir` `.contentShape(Rectangle())` ile kapanmıyor (Spacer boşluğu ölü)")
+            if satir and not all(s in satir for s in ("Image(flagName)", "Text(title)", "Text(description)")):
+                yasa["S"].append("`satir` bayrak + ad + açıklamayı taşımıyor (düğmenin etiketi satırın tamamı değil)")
             if ".accessibilityAddTraits(isSelected ? .isSelected : [])" not in bodyg:
                 yasa["S"].append("VoiceOver seçili hâli duymuyor (`.accessibilityAddTraits(isSelected ? .isSelected : [])` yok)")
 

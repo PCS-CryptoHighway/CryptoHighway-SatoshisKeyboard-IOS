@@ -74,53 +74,59 @@ struct ChooseLanguageItem: View {
         Button {
             sec()
         } label: {
-            HStack(alignment: .top) {
-                Image(flagName)
-                    .resizable()
-                    .frame(width: normalizeWidth(40), height: normalizeWidth(40))
-
-                VStack {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(title)
-                                .font(.inter(normalize(16), weight: .medium))
-                                .foregroundStyle(Color.rdlMetin)
-
-                            Text(description)
-                                .font(.inter(normalize(13), weight: .regular))
-                                .foregroundStyle(Color.griNotr)
-                        }
-                        .padding(.leading, normalizeWidth(20))
-
-                        Spacer()
-
-                        if isSelected {
-                            Image("checkGreen")
-                                .resizable()
-                                .frame(
-                                    width: normalizeWidth(24),
-                                    height: normalizeWidth(24)
-                                )
-                        } else {
-                            Circle()
-                                .frame(
-                                    width: normalizeWidth(24),
-                                    height: normalizeWidth(24)
-                                )
-                                .foregroundStyle(Color.rdlMetin.opacity(0.1))
-                        }
-                    }
-
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(Color.rdlMetin.opacity(0.1))
-                        .padding(.vertical, normalizeHeight(20))
-                }
-
-            }
-            .contentShape(Rectangle())
+            satir
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Düğmenin etiketi: bayrak · ad · açıklama · seçim işareti · ayraç. Hedef alanı satırın tamamıdır
+    /// (`contentShape`; tam genişlik × ~81 pt), bayrağın 40 pt çerçevesi değil.
+    private var satir: some View {
+        HStack(alignment: .top) {
+            Image(flagName)
+                .resizable()
+                .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+
+            VStack {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(title)
+                            .font(.inter(normalize(16), weight: .medium))
+                            .foregroundStyle(Color.rdlMetin)
+
+                        Text(description)
+                            .font(.inter(normalize(13), weight: .regular))
+                            .foregroundStyle(Color.griNotr)
+                    }
+                    .padding(.leading, normalizeWidth(20))
+
+                    Spacer()
+
+                    if isSelected {
+                        Image("checkGreen")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(24),
+                                height: normalizeWidth(24)
+                            )
+                    } else {
+                        Circle()
+                            .frame(
+                                width: normalizeWidth(24),
+                                height: normalizeWidth(24)
+                            )
+                            .foregroundStyle(Color.rdlMetin.opacity(0.1))
+                    }
+                }
+
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
+                    .padding(.vertical, normalizeHeight(20))
+            }
+
+        }
+        .contentShape(Rectangle())
     }
 }

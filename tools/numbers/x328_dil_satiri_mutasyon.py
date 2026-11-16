@@ -38,19 +38,19 @@ struct X328MutantSecim: View {
 }
 '''
 
-ESKI_DAIRE_ONCE = """                        Spacer()
+ESKI_DAIRE_ONCE = """                    Spacer()
 
-                        if isSelected {"""
-ESKI_DAIRE_SONRA = """                        Spacer()
+                    if isSelected {"""
+ESKI_DAIRE_SONRA = """                    Spacer()
 
-                        Button { sec() } label: { Circle().frame(width: 24, height: 24) }
+                    Button { sec() } label: { Circle().frame(width: 24, height: 24) }
 
-                        if isSelected {"""
+                    if isSelected {"""
 
 MUTANTLAR = [
-    ("M1 contentShape düşer (Spacer boşluğu ölü)", DIL, "            .contentShape(Rectangle())\n", "", "S"),
-    ("M2 satır onTapGesture'a döner", DIL, "            .contentShape(Rectangle())\n        }\n        .buttonStyle(ScaleButtonStyle())",
-     "            .contentShape(Rectangle())\n            .onTapGesture { sec() }\n        }\n        .buttonStyle(ScaleButtonStyle())", "S"),
+    ("M1 contentShape düşer (Spacer boşluğu ölü)", DIL, "        .contentShape(Rectangle())\n", "", "S"),
+    ("M2 satır onTapGesture'a döner", DIL, "        .contentShape(Rectangle())\n    }\n}",
+     "        .contentShape(Rectangle())\n        .onTapGesture { sec() }\n    }\n}", "S"),
     ("M3 satır sessiz action çağırır", DIL, "        Button {\n            sec()\n        } label: {",
      "        Button {\n            action()\n        } label: {", "E"),
     ("M4 sec() sesi düşer", DIL, "        SFXManager.shared.playEnhanced(.success, haptic: .successPop)\n        action()\n    }",
@@ -58,9 +58,11 @@ MUTANTLAR = [
     ("M5 merdiven stili düşer", DIL, "        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven\n", "        .buttonStyle(.plain)\n", "S"),
     ("M6 VoiceOver seçili hâli düşer", DIL, "        .accessibilityAddTraits(isSelected ? .isSelected : [])\n", "", "S"),
     ("M7 ikinci (iç) düğme doğar", DIL, ESKI_DAIRE_ONCE, ESKI_DAIRE_SONRA, "S"),
-    ("M8 English satırı bileşensiz", DIL, "                    ChooseLanguageItem(\n                        flagName: \"en-flag\"",
+    ("M8 düğme yalnız bayrağı sarar", DIL, "        } label: {\n            satir\n        }",
+     "        } label: {\n            Image(flagName)\n        }", "S"),
+    ("M9 English satırı bileşensiz", DIL, "                    ChooseLanguageItem(\n                        flagName: \"en-flag\"",
      "                    ChooseLanguageItemEski(\n                        flagName: \"en-flag\"", "R"),
-    ("M9 yeni radyo kalıbı satırsız doğar", None, None, RADYO, "R"),
+    ("M10 yeni radyo kalıbı satırsız doğar", None, None, RADYO, "R"),
     ("KONTROL yorum satırı", DIL, "    /// Satırın tek seçim eylemi", "    /// Satırın tek seçim eylemi · kontrol", None),
 ]
 
