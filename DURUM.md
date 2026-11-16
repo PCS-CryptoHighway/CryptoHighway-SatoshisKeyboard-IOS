@@ -1,3 +1,48 @@
+## 2026-11-16 · iOS X350 ikinci tur — açılışın yaşı · davranış nöbeti · ikinci süpürme (denetim tur 10, Ajan Y) · dal `sk-x350-yuzde-tek-sayi`, 4377d0db'nin üstüne · worktree `IOS-x287` · klon `SK-x287` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
+
+Denetim `DENETIM-TUR10-X350-2026-11-16.md` (ŞARTLI: madde 1 yükleme öncesi). Kanıt `TF-2017-kanit/x350-kare/tur2/`.
+
+| Madde | Kök | Yapılan | Commit | Kanıt |
+|---|---|---|---|---|
+| **1 bayat açılış** | İlk onarım alansız okumada açılışı tutuyor ama SÜRESİZ tutuyordu (`PriceStore.swift:224`); açılış bir kez bilindiyse alansız yanıt yeniden okutmuyordu (`PriceTickService.swift:219`). Fun › Piyasa'da açılış oturum başında donuyordu | Depo açılışları saf defterde (`SK24SaatAcilisDefteri`) tutar: yaş, o `open24hAt`in istemcide İLK görüldüğü andan sayılır (cihaz ↔ borsa saati karşılaştırılmaz; aynı önbellek kaydı yaşı tazelemez). **60 sn**'den eski kayıt: alansız yanıt tek yeniden okuma ister + ekran açıkken en çok 30 sn'de bir okuma. **120 sn**'den eski kayıt BIRAKILIR: satır son CoinGecko yüzdesine, başlık kendi CoinGecko referansına — birlikte (K163 d). Yoklama var olan 1 sn tazelik saatinde ve `start`ta; fiyat tikinde DEĞİL | `303f3359` | nöbet D 13 vaka (denetimin «3 saatlik açılış» örneği dahil) · klonda Fun › Piyasa yan yana: üç dilim, 731 sn (12,2 dk; kilit ≤ 6 dk olduğu için kesintisiz 10 dk koşulamadı), başlık ↔ Binance'in kendi 24 sa yüzdesi: en büyük |fark| 0,13 puan, ortalama 0,03–0,06; sunucu günlüğünde her ≈ 65 sn'de alansız okuma + 2 sn sonra alanlı okuma (pencere kayıyor); açılış donsaydı aynı sürede 0,12–0,26 puan ve büyüyen sapma (`tur2/OKU.txt` · `tur2/yan-yana-uzun{1,2,3}.txt`). 120 sn bırakması cihazda ölçülemedi (sunucunun Binance'i kesilmeli) |
+| **2 `stopPolling` bayrağı** | Kesilen yeniden okumanın `buOkumaYeniden`ı kalıyordu (`PriceTickService.swift:111-112`) | `stopPolling` bayrağı bırakır | `303f3359` | x350 B · mutasyon M28 |
+| **3 emir sayfası «$0.00»** | `LongShortSheet.swift:642,789` · `LeverageLimitMarket.swift:44` fiyat yokken 0 basıyordu | `marketVM.lastPrice > 0` değilse «—» | `9b8265f3` | x346 M · mutasyon M60–M61 |
+| **4 uPnL / kâr / LFK / MergeFall** | Aşağıdaki tablo | uPnL: `unrealizedPnlBilinen` kapısı + iki okuyucu «—» soluk; ötekiler kusur değil | `9b8265f3` | x346 M · mutasyon M62–M65 |
+| **5 davranış nöbeti** | Nöbetlerin hepsi metin çapasıydı; `semboleGec` ve depo mantığı hiç koşmuyordu | Mantık saf tiplere çıkarıldı (`SK24SaatAcilisDefteri` · `SK24SaatDegisim.sembolGecisi`), uygulama onları kullanır; YENİ `x350_acilis_yasi_guard` gerçek kaynağı swiftc altında KOŞAR (D 13 + G 8 vaka), Server sabitini aynalar, bağı çiviler | `303f3359` | mutasyon **38/38** (20 mutant saf kaynağı bozar → kırmızı KOŞAN vakadan) |
+
+**Yaş sınırı ve dayanağı.** İki sayı da sunucunun kendi tazeleme aralığından: Server `ACILIS24_OMRU_MS = 60_000` (`acilis24.ts:29`; nöbet A yasası iOS sabitini bu dosyadan okuyup karşılaştırır). (a) **60 sn** = sunucunun bir açılışı tuttuğu en uzun süre → bundan eski kayıt sunucunun artık vermeyeceği kayıttır; sunucunun kuralı «geç kalan okumada alan yok, sonraki okuma alır» (`acilis24.ts:18-19`) → istemci o «sonraki okuma»yı ister. (b) **120 sn = 2 × 60**: bir tur gecikme sunucunun kendi tanımıyla «geç okuma»; iki tur dolduysa sunucu bir tam tazeleme turu boyunca açılış verememiştir → KARAR 163 (d) «alan yoksa istemci bugünkü hâle düşer». Okuma sıklığı kapısı var olan yüzde kadansı (`yuzdeKadansi` × `interval` = 30 sn); yeni sayı yok. Gerçek yaş istemcinin saydığından en çok bir önbellek ömrü (60 sn) büyük olabilir (ilk görülen kayıt sunucu önbelleğinin sonundaysa).
+
+**Madde 4 — ölçüm + hüküm**
+
+| Yer | Ölçülen | Hüküm |
+|---|---|---|
+| Pro uPnL çubuğu + realize sayfası (`RealTimeViewModel.swift:73` → `CryptoView.swift` iki okuyucu) | Açık pozisyonla açılışta ilk `equityUpdate`e dek «$0,00» soluk. Server yayını «≤ 1 / 2 sn» (`terminal.gozcu.ts:42,86` `EQUITY_YAYIN_ARALIGI_MS`) + WS bağlanması. Cihazda ölçülmedi (açık pozisyon gerektirir) | KUSUR → kapandı |
+| Üst bar (`SKUstBar`) | uPnL okumuyor (dosyada `unrealized` / `projected` yok). Classic başlık (`HeaderView.swift:779`) toplam yokken zaten «-» basar | kusur değil · `SKUstBar`a dokunulmadı, hazır fark gerekmedi |
+| Pozisyon kârı `Double(pos.pnlUsd) ?? 0` (`PositionsViewModel.swift:627` · `PositionsList.swift:33`) | `pnlUsd` modelde zorunlu `String` (`Position.swift:32`); `?? 0` yalnız sayı olmayan metinde | kusur değil (ulaşılamayan hâl) |
+| Kapanış kutlaması `pnl ?? "0"` (`RealTimeService.swift:1682`) | Server her olayda `pnl` yollar (`wssOnline.ts:842`) | kusur değil |
+| LFK puan / gold (`SKLfkSayfasi.swift:285,287`) · MergeFall gold / kademe (`SKMergeFallEkrani.swift:275,286`) | Yalnız `DONE` satırında basılıyor (`k.sayildi` · `g.status == "DONE"`); Server `DONE`da yazar (`lfk.service.ts:346,349`) | kusur değil (kapı: durum) |
+
+**İkinci süpürme** (fiyat biçimleyicisi 219 çağrı + `lastPrice` okuyucuları tek tek okundu):
+
+| Yer | Hüküm |
+|---|---|
+| `LongShortSheet.swift:642,789` · `LeverageLimitMarket.swift:44` | KAPANDI |
+| Pro uPnL çubuğu + realize sayfası | KAPANDI |
+| `Market.swift:129` `currentPrice:` argümanı | çizilmiyor (`MarketBottomControls` gövdesi okumuyor; başlık fiyatı `LivePriceText`) |
+| `LongShortSheet.swift:673,735` · `PriceSheet.swift:659` · `NewTerminalView.swift:732` | kullanıcının kendi girdisi (numpad «0» ile başlar) |
+| `LongShortSheet.swift:335,361,386` `Int(marketVM.lastPrice)` | girdi ön dolgusu / MAX; fiyat yokken «0» = numpad'in boş hâli — dokunulmadı |
+| `TerminalMerchantsCard.swift:248` · `TradesCard` · `PositionsCard` | `if let` / `String?` → «—» kapılı |
+| `SK/Terminal` · Arena · Lsa fiyatları | `.nan` / `canli` kapılı |
+| `ProCoinCard` · `CoinValue` · `LivePriceText` · `CryptoTickerRow` | ilk turda kapandı |
+
+**Nöbet:** NOBET_TABANI 646 → **647** (`x350_acilis_yasi_guard`). Mutasyon x350 **38/38** · x346 **66/66** · x306 **53/53** · x338 **12/12**. Filo **647 / 0** · `TEST BUILD SUCCEEDED` + `BUILD SUCCEEDED`. İlk commit (303f3359) nöbet + mutasyonla ayrı yeşil (x346 60/60); ayrı DERLENMEDİ (yalnız uç derlendi).
+
+**HIZ:** fiyat tiki başına ek iş yok (dinleyicide tek dal: depoda açılış yokken `gun24Binance` denetimi; sözlük okuması sayısı aynı). 1 sn saatinde ekran açıkken ≤ 8 kayıtlık defter taraması. Yeni yayın yalnız kayıt bırakılınca. Yeni `@Published` bir tane, piyasa modelinde değil (`RealTimeViewModel.unrealizedPnlBilinen`; yalnız toplam gelince / silinince yazılır). xctrace ile ölçülmedi.
+
+**Kalan / dokunulmayan (orkestra kuyruğunda):** açılış hiç yokken ≈ 0,1 puanlık ayrışma ve akışın bir coini hiç vermediği hâl · `CoinStatsCard` görünümü · VoiceOver sözü · Server tarafı (ölçüldü, 2'şer istek: sunucunun İLK kaynağı `data-api.binance.vision` ≈ 1,2 sn, ikinci kaynağı `api.binance.com` ≈ 0,29 sn — `hacim24.ts:35-36`; dört parite + 1,5 sn bekleme alansız yanıtın nedeni). Binance uzun süre düşerse ekran açıkken 30 sn'de bir okuma + tek yeniden okuma sürer (Pro yoklamasının kadansı).
+
+**Cihaz:** yalnız klon `SK-x287`; `SK-ork-2017`'ye dokunulmadı. Kilit üç dilim: 23:21:58–23:25:59 (241 sn) · 23:31:07–23:36:08 (301 sn) · 23:41:17–23:46:17 (300 sn); bırakıldı, klon kapalı. İlk dilimde örnekleyici yerel sunucuyu da okudu (önbelleği sıcak tuttu) → o dilim «kirli» işaretli; sonraki iki dilimde yalnız Binance okundu.
+
 ## 2026-11-16 · iOS X350 · X351 · X352 · X353 — Piyasa / Pro yüzdelerinin kalan dört kusuru (TF 2017 yükleme şartı, Ajan Y) · dal `sk-x350-yuzde-tek-sayi`, taban origin/sk **0be0d890** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · klon `SK-x287` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
 
 Kanıt klasörü `TF-2017-kanit/x350-kare/` (kök `kok-kaniti.txt` · yakalanan yanıtlar `yanit/` · izler `sonra/iz-*.txt` · kayıtlar `kayit/` · betikler `betik/`). Server yalnız okundu (`Server/` b460f9b7).
@@ -56,7 +101,7 @@ Kanıt klasörü `TF-2017-kanit/x350-kare/` (kök `kok-kaniti.txt` · yakalanan 
 - **VoiceOver «—» etiketi (X353 eki):** tabloda bu rolde söz yok (`sk.rozet.cevrimdisi` = «ÇEVRİMDIŞI» bayat fiyatın sözü; en yakın kalıp `a11y.measure.zero` «%@ henüz ölçülmedi» profil ölçülerinin). Yeni söz gerekir → DURULDU. Öneri: TR «24 saatlik değişim bilinmiyor» · EN «24h change unavailable» (başlık + arama satırı + istatistik kartı + `LivePriceText` «—»si aynı anahtar ailesi).
 - **Dar fark (a) akış sessizken satır «—» / başlık sayı:** kapatılmadı. Depo yüzdeyi yalnız fiyatı olan sembole yazar (`PriceStore.applyYuzdeler` `guard let eski`, X227 «olmayan sembol açılmaz»); kapatmak depoya fiyatsız yüzde alanı + başlıkta «canlı» ile grafik son noktasının ayrılmasını ister (iki kural çatışıyor: «gerçek veri eksiltme» ↔ «tek sayı»). Hâl yalnız Server fiyat akışı o coini o oturumda hiç vermemişken `/market/tickers` cevap veriyorsa.
 - **Dar fark (c) Binance açılışı HİÇ yokken başlık CoinGecko türetmesi / satır CoinGecko yüzdesi:** KARAR 163 (d) «bugünkü hâl»; dokunulmadı. Bugün dört coinin dördü Binance'te (yanıtta 4 / 4).
-- **Server (kod yazılmadı):** `acilis24.ts` önbellek dolunca alanı düşürüyor; son bilinen açılışı verip arka planda yenilemek alansız okumayı kökten kaldırır. İstemci açılışı süresiz tutuyor (başlığın eski kuralı): Binance REST uzun süre düşerse pencere kaymaz — sınır sayısı KARAR ister.
+- **Server (kod yazılmadı):** `acilis24.ts` önbellek dolunca alanı düşürüyor; son bilinen açılışı verip arka planda yenilemek alansız okumayı kökten kaldırır. İstemci açılışı süresiz tutuyor (başlığın eski kuralı): Binance REST uzun süre düşerse pencere kaymaz — sınır sayısı KARAR ister. → **ikinci turda kapandı** (üstteki blok: yaş sınırı 60 / 120 sn).
 - **Gözlem:** `CoinStatsCard` oran etiketi «50,0% Buy» TR'de sonek yüzde + İngilizce «Buy / Sell» (artık yalnız kaynak gelince görünür) · `CoinDetailView` eşya bağlamında `pairSnapshot.priceChange24h` tutar gibi basılıyor, `SelectPairSheet.swift:333` aynı alanı yüzde basıyor (birim ölçülmedi) · `PriceTickService.yuzdeTazele` CoinGecko yüzdesi olmayan coinin Binance açılışını da atlıyor.
 
 **Dokunulan, listede adı geçmeyen dosyalar (kök oradaydı):** `ViewModel/MarketVM/PriceStore.swift` (X350 kökü, 3 satır) · `Service/RealTime/PriceTickService.swift` (tek yeniden okuma) · `View/Main/Terminal/CryptoView.swift` (Pro `CoinValue` çağrısı, 2 satır) · `Components/Common/LivePriceText.swift` (X352 sayımı) · `SK/Ekranlar/Manipulation/SKManipBileti.swift` · nöbet `x338`.
