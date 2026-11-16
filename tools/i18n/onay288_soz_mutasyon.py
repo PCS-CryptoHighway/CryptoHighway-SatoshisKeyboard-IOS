@@ -29,7 +29,11 @@ KOPYALANAN = [
     KOPYA_G,
     PEND, ICER, DMUT,
     "CryptoHighway/View/Main/Game/LFAPlayView.swift",
+    "CryptoHighway/View/Main/Games/GamesHubView.swift",
+    "CryptoHighway/SK/BtcFall/SKBtcFallHubKarti.swift",
 ]
+HUB = "CryptoHighway/View/Main/Games/GamesHubView.swift"
+BTK = "CryptoHighway/SK/BtcFall/SKBtcFallHubKarti.swift"
 LFA = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 KMARK = "    // i18n:[K] — koç havuzu, ustanın sesi EN-kanonik (K4 hükmü; Onay 288 G10 F3).\n"
 
@@ -66,6 +70,12 @@ MUTANTLAR = [
      "private let coachActivePromptsV2: [String] = [", "V1"),
     ("M21 threeOrders eski «tarikat» baytı", TRL, '"orders.threeOrders" = "ÜÇ ORDER";', '"orders.threeOrders" = "ÜÇ TARİKAT";', "B"),
     ("M22 threeOrders TR yereliyle büyütülmüş ad", TRL, '"orders.threeOrders" = "ÜÇ ORDER";', '"orders.threeOrders" = "ÜÇ ORDERİ";', "B"),
+    ("M23 kart başlığı çıplak MERGEFALL'a döner", HUB, 'title: SKBtcFallMetin.t("btcfall.play.title"),', 'title: "MERGEFALL",', "K"),
+    ("M24 kart başlığı Merge Fall'un anahtarı", HUB, 'title: SKBtcFallMetin.t("btcfall.play.title"),', 'title: AppLocale.t("mf.play.title"),', "K"),
+    ("M25 açık hâlde üst satır geri gelir", BTK, "                    Text(verbatim: title)\n",
+     '                    Text(verbatim: SKBtcFallMetin.t("btcfall.play.title"))\n                        .rdlYazi(.bolum)\n                    Text(verbatim: title)\n', "K"),
+    ("M26 TR modül adı çevrilir", "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
+     '"btcfall.play.title" = "BTC FALL";', '"btcfall.play.title" = "BTC DÜŞÜŞÜ";', "B"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 

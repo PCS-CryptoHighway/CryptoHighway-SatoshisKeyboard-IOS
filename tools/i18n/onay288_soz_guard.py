@@ -33,6 +33,7 @@ BAYTLAR = [
     ("Localizable", "lfa.mantra.line2", "JUST ATTACK", "SADECE SALDIR", "491da1aea635"),
     ("Footing", "footing.mantra.wrote", "YOU WROTE THIS.", "BUNU SEN YAZDIN.", "cb9a5caec7cf"),
     ("Localizable", "orders.threeOrders", "THE THREE ORDERS", "ÜÇ ORDER", "53d4543e771d"),
+    ("SKBtcFall", "btcfall.play.title", "BTC FALL", "BTC FALL", "348a2239cd9b"),
 ]
 # G10 F6 mühürler (bayt 0): satır başı `/* [K] */`, EN + TR tablo — KARAR 132 c, NOT-3
 MUHURLER = [
@@ -44,6 +45,9 @@ MUHURLER = [
 # G10 F3 koç havuzu: dizinin hemen üstünde `i18n:[K]` (DENETIM «Uygulama» :263 · :273 · :316)
 LFAPLAY = KOK / "CryptoHighway" / "View" / "Main" / "Game" / "LFAPlayView.swift"
 KOC_HAVUZLARI = ["coachIdlePrompts", "coachActivePrompts", "coachHardPrompts"]
+# G22 Oyunlar kartı: başlık `btcfall.play.title` («BTC FALL» · 348a2239cd9b), açık hâlde ad bir kez (NOT-11)
+OYUNLAR = KOK / "CryptoHighway" / "View" / "Main" / "Games" / "GamesHubView.swift"
+BTCKART = KOK / "CryptoHighway" / "SK" / "BtcFall" / "SKBtcFallHubKarti.swift"
 PAKET = KOK / "ContentPacks" / "durus-hafizasi"
 DURUS_MUT = KOK / "tools" / "numbers" / "durus_hafizasi_mutasyon.py"
 
@@ -137,6 +141,31 @@ def main() -> int:
             elif idx[0] == 0 or "i18n:[K]" not in satirlar[idx[0] - 1]:
                 yasa["K"].append(f"LFAPlayView: `{havuz}` dizisinin üstünde `i18n:[K]` satırı yok")
 
+    # ── K · G22: kart başlığı modülün adı; açık hâlin gövdesinde ad tek satır ──
+    def kodsuz(s: str) -> str:
+        return "\n".join(l for l in s.split("\n") if not l.strip().startswith("//"))
+    oy = kodsuz(oku(OYUNLAR, yasa))
+    if oy:
+        m = re.search(r"SKBtcFallHubKarti\(\s*title:\s*([^,\n]+),", oy)
+        if not m:
+            yasa["V1"].append("GamesHubView: `SKBtcFallHubKarti(title:` çağrısı bulunamadı")
+        elif m.group(1).strip() != 'SKBtcFallMetin.t("btcfall.play.title")':
+            yasa["K"].append(f"GamesHubView: BTC Fall kartının başlığı `{m.group(1).strip()}` "
+                             f"(beklenen `SKBtcFallMetin.t(\"btcfall.play.title\")`; MERGEFALL yalnız kod adı)")
+        if re.search(r'"MERGEFALL"', oy):
+            yasa["K"].append("GamesHubView: çıplak `\"MERGEFALL\"` literali çiziliyor")
+    bk = kodsuz(oku(BTCKART, yasa))
+    if bk:
+        i, j = bk.find("if SKBtcFallKayit.modulAcik {"), bk.find("} else {\n            dovuluyor")
+        if i < 0 or j < 0:
+            yasa["V1"].append("SKBtcFallHubKarti: açık hâl dalı (`modulAcik` … `dovuluyor`) bulunamadı")
+        else:
+            acik = bk[i:j]
+            if "Text(verbatim: title)" not in acik:
+                yasa["V1"].append("SKBtcFallHubKarti: açık hâlde başlık satırı yok")
+            if "btcfall.play.title" in acik:
+                yasa["K"].append("SKBtcFallHubKarti: açık hâlde `btcfall.play.title` üst satırı duruyor — ad iki kez basılır")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 onay288_soz:")
@@ -145,7 +174,8 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ onay288_soz: B {len(BAYTLAR)} anahtar kesin baytta (TR sha tabloyla aynı, EN değişmedi) · "
-          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında · {len(MUHURLER)} mühür EN + TR satır başında · {len(KOC_HAVUZLARI)} koç havuzu `i18n:[K]`")
+          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında · {len(MUHURLER)} mühür EN + TR satır başında · {len(KOC_HAVUZLARI)} koç havuzu `i18n:[K]` · "
+          f"BTC Fall kartı adı modül tablosundan, açık hâlde tek satır")
     return 0
 
 

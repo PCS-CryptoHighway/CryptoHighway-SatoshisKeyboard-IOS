@@ -29,10 +29,9 @@ struct SKBtcFallHubKarti: View {
                 router.pushSkBtcFall()
             } label: {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    Text(verbatim: SKBtcFallMetin.t("btcfall.play.title"))
-                        .foregroundStyle(Color.brandCyan.opacity(0.7))
-                        .rdlYazi(.bolum)
-                        .skTekSatir()
+                    // Onay 288 G22 · NOT-11: üst satır (`btcfall.play.title`) kalktı —
+                    // başlık artık aynı ad («BTC FALL»), açık hâlde ad iki kez basılmaz.
+                    // Kardeş CLASH'in üst satırı tür sözü; BTC Fall için onaylı tür sözü yok.
                     Text(verbatim: title)
                         .rdlYazi(.sonucDegeri)
                         .foregroundStyle(Color.rdlMetin)

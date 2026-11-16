@@ -58,8 +58,10 @@ struct GamesHubView: View {
                             clashCard
                         }
 
+                        // Onay 288 G22: kart BTC Fall'u açar → ad modülün kendi tablosundan
+                        // («BTC FALL», iki dilde aynı; MergeFall yalnız kod adı).
                         SKBtcFallHubKarti(
-                            title: "MERGEFALL",
+                            title: SKBtcFallMetin.t("btcfall.play.title"),
                             subtitle: AppLocale.t("games.mergefall.subtitle"),
                             icon: "square.stack.3d.down.forward"
                         )
