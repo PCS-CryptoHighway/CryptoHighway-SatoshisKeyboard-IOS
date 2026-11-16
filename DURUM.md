@@ -1,3 +1,16 @@
+## 2026-11-16 (akşam) · iOS X331 denetim ekleri (DENETIM-TUR5 § 1) · dal `sk-x331-dersler-cekmece` · orkestra c0875356 (Ajan T3) · **push yok, iniş orkestranın**
+
+| Madde | Hüküm | Kök / onarım | Kanıt (`TF-2017-kanit/x331-kare/denetim/`) |
+|---|---|---|---|
+| 1 · aynı çip açıkken kaydırma | KUSURDU → ONARILDI (302e495d) | Ölçüldü: DERSLER açık + kaydırılmış → Fun → çekmece › DERSLER: dalda menü y −80 (sayfa kaydırılmış, çubuk gizli), tabanda menü y 62 (tepeden; ama sahte ÇEVRİMDIŞI). `raydaAc`: `rayCipi` aynı değere dönünce yayın birleşiyordu. Önceki çip `sec`ten önce okunur, aynıysa `cipAcilisi[dunya]` artar → `SKDunyaSekmesi` kökü `.id` ile yeniden kurulur + X320 sıfırlaması | `taban-79c36e7e/` · `dal-cd3c3733/` · `son-302e495d/en-kaydirma-donus.png` (menü y 61, liste dolu) |
+| 2 · TRUE MIND çıpası | KUSUR YOK | Taban ve dal aynı yere kayıyor (EQUIPMENT@183 · LASER FOCUS AGAIN@560, iki build'de aynı). Sahte disappear sonrası çıpa silinmiş ama ilk appear'ın `async` kaydırması koşuyor. Aynı tuzak sayımı: çekmeceden tetiklenebilen ilk-appear oku-sil yeri 1 (`ActivityView.trueMindCipasinaKay`: TRUE MIND ×2 satır + DAILY QUESTS); `SKDersListesi.devamDersi` cevaptan sonra okunur (iptal edilen görev okumaz); `terminalDeeplink` onChange ile (appear değil, tabanla aynı) | `*/tr-truemind.png` · `son-302e495d/en-truemind.png` |
+| 3 · itilen satır (TABLOLAR) | KUSUR YOK | Train'den çekmece › TABLOLAR: `GET /sk/boards/me 404` → «BU SUNUCUDA AÇIK DEĞİL» (dürüst; bu hesapta bayrak kapalı) | `dal-cd3c3733/tr-tablolar.png` · `sunucu-tablolar.txt` |
+| 4 · son build cihazda | KOŞTU (302e495d) | Hedef dünya açılmış → başka dünya → çekmece: DERSLER (`/dersler` + `/yollar` 200, 3 START) · USTALIK DERSİ (`/yollar` 200) · İLERLEME (`/ilerleme` + `/dersler` 200) · SİNYAL PANOSU (`/sk/terminal/board` 200, tablo dolu) · MANİPÜLASYON (`/sk/manip/instruments` 404 → «BU SUNUCUDA AÇIK DEĞİL») · CANLI AKIŞ (`/sk/terminal/flow` 200). DERSLER EN dolu. Hiçbirinde BAĞLANIYOR/ÇEVRİMDIŞI yok | `son-302e495d/tr-son-*.png` · `en-son-dersler.png` · `sunucu-istekleri.txt` |
+
+- Nöbet: `x331_cekmece_cip_guard` + kural A (mut. 18/18). Filo 634/0 (Server-inis-tmp). Debug TEST BUILD SUCCEEDED, Package.resolved temiz. NOBET_TABANI 634 (değişmedi).
+- Cihaz: yalnız kendi klonum `SK-x260` (XCUITest, hesap kilidi ≤ 5 dk); `SK-ork-2017`'ye dokunulmadı. Klon kapalı. Taban build'i `~/sk-data/dd-x260-taban` (yalnız ölçüm için).
+- Sıradaki: tek birleşik iniş (orkestra).
+
 ## 2026-11-16 · iOS X331 — çekmeceden başka dünyanın dünya içi çipi (DERSLER sahte ÇEVRİMDIŞI) · dal `sk-x331-dersler-cekmece`, taban origin/sk **79c36e7e** · worktree `IOS-x260` · orkestra c0875356 (Ajan T3) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök / onarım | Kanıt |
