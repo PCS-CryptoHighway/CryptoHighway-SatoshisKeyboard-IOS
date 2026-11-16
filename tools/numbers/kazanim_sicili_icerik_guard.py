@@ -134,7 +134,9 @@ PAYWALL = re.compile(
     r"subscriptionVM|purchaseVM|SubscriptionViewModel|requiresSubscription"
 )
 
-DIZE_SATIRI = re.compile(r'^"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;', re.MULTILINE)
+# Satır başı `/* [K] */` mührü CANLI kayıttır (`tools/ortak/kaynak.py` `_STRINGS`; Onay 288 NOT-3:
+# `sicil.mantra` mührü bu biçimde) — desen onu da okur.
+DIZE_SATIRI = re.compile(r'^(?:/\*[^\n]*?\*/[ \t]*)?"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;', re.MULTILINE)
 BEKLEYEN_SATIRI = re.compile(
     r'^/\*\s*(?P<k>\[K\]\s+)?kanal:\s*(?P<kanal>[A-Z_]+)\s*\*/\s*"(?P<key>[^"]+)"\s*=\s*"(?P<val>(?:\\.|[^"\\])*)"\s*;'
 )
