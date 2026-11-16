@@ -21,9 +21,11 @@ struct CoinStatsCard: View {
         VStack(spacing: 0) {
             // MARK: Change row
             HStack(spacing: normalizeWidth(32)) {
-                changeItem(label: "5m",  value: change5m)
-                changeItem(label: "1h",  value: change1h)
-                changeItem(label: "6h",  value: change6h)
+                // X358 tur 13 delta § 7 (HÜKÜM C): TR aynı kartın onaylı kardeşleri gibi küçük harf, boşluksuz («24sa» ·
+                // «5dk Hacim») → «5dk · 1sa · 6sa»; EN «5m · 1h · 6h» aynen. Eskiden anahtarsız literal (TR'de İngilizce).
+                changeItem(label: AppLocale.t("coin.stats.change5m"), value: change5m)
+                changeItem(label: AppLocale.t("coin.stats.change1h"), value: change1h)
+                changeItem(label: AppLocale.t("coin.stats.change6h"), value: change6h)
                 // Onay 291 kalem 2: yalnız «24sa» geçici (değer okunacak); 5m · 1h · 6h kaynaksız, etiket ALMAZ.
                 changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor)
             }

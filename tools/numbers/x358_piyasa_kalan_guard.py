@@ -445,6 +445,18 @@ def main() -> int:
     cv = next((s for r, s in dosyalar if r == "NewComponents/Crypto/CoinValue.swift"), "")
     if ".accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)" not in cv or "    var yuzdeBekleniyor: Bool = false\n" not in cv:
         yasa["S"].append("CoinValue tutar + yüzde birlikte bilinmezken tek etiket değil / geçici bilgisi çağırandan gelmiyor")
+    # tur 13 delta § 7 (HÜKÜM C): kartın aralık etiketleri anahtardan; TR küçük harf boşluksuz, EN aynen; «24sa» baytı aynı.
+    cs_ = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinStatsCard.swift"), "")
+    beklenen_et = {"5m": ("5dk", "5m"), "1h": ("1sa", "1h"), "6h": ("6sa", "6h"), "24h": ("24sa", "24h")}
+    for k, (tr_, en_) in beklenen_et.items():
+        anah = "coin.stats.change" + k
+        if f'changeItem(label: AppLocale.t("{anah}")' not in cs_:
+            yasa["S"].append(f"CoinStatsCard «{k}» etiketi anahtardan değil (TR'de İngilizce literal)")
+        for dil, deger in (("tr", tr_), ("en", en_)):
+            if f'"{anah}" = "{deger}";' not in t[dil]:
+                yasa["S"].append(f"{dil}: `{anah}` «{deger}» değil (HÜKÜM C)")
+    if re.search(r'changeItem\(label: "', cs_):
+        yasa["S"].append("CoinStatsCard'da anahtarsız aralık etiketi kaldı")
     cd = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinDetailView.swift"), "")
     if "yuzdeBekleniyor: !isItemContext" not in cd:
         yasa["S"].append("CoinDetail eşya bağlamının kalıcı «—%»sı etiket alıyor ya da coin bağlamı almıyor")

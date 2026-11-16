@@ -4760,6 +4760,9 @@
 "auth.link.password" = "Parola (en az 8 karakter)";
 "auth.username.title" = "Kullanıcı adını belirle";
 "auth.verify.createAccount" = "Hesabını oluştur";
+"coin.stats.change5m" = "5dk";
+"coin.stats.change1h" = "1sa";
+"coin.stats.change6h" = "6sa";
 "coin.stats.change24h" = "24sa";
 "common.close" = "Kapat";
 "common.sealed" = "MÜHÜRLÜ";

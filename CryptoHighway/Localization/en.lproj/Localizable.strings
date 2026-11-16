@@ -4926,6 +4926,9 @@
 "auth.link.password" = "Password (min 8)";
 "auth.username.title" = "Choose your username";
 "auth.verify.createAccount" = "Create your account";
+"coin.stats.change5m" = "5m";
+"coin.stats.change1h" = "1h";
+"coin.stats.change6h" = "6h";
 "coin.stats.change24h" = "24h";
 "common.close" = "Close";
 "common.sealed" = "SEALED";
