@@ -67,6 +67,8 @@ MUTANTLAR = [
      "        return CountdownCadence.saniyeBasilir(kalan: TimeInterval(tam)) ? sure(saniye) : TimeWindow.uzak(tam)", "U"),
     ("M24 durağan satır biçimi kendi seçer (varsayılan `.ledger`)", TAKVIM_GORUNUMU, "bicim: (Int) -> String = TimeWindow.uzak", "bicim: (Int) -> String = TimeWindow.ledger", "U"),
     ("M23 canlı sayaç `.ledger`ı doğrudan basar", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { TimeWindow.ledger(Int($0)) }", "U"),
+    ("M25 bilinmeyen bitişte takvim yine saniyelik (X347b)", KADANS, "            if durur { return nil }\n", "", "S"),
+    ("M26 saniyelik bayrağı etkisiz (geçen süre donar)", KADANS, "        let durur = deadline == nil && !saniyelik\n", "        let durur = deadline == nil\n", "S"),
     ("KONTROL yorum satırı", KADANS, "enum CountdownCadence {", "// kontrol\nenum CountdownCadence {", None),
 ]
 

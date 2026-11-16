@@ -24,7 +24,7 @@ satırdır, VoiceOver'a kısaltmasız okunur.
   P · Train P14 × 2 · P08 · P06 × 2: `SKM3Bicim.geriSayim` (`SKIkiPlanSunum.sure` çağrısı uygulamada 0; P06'nın bayt
       çivisi `sk_p14_gosterge_guard` G3'te adlı X347 istisnasıyla, orkestra KARAR'ı — plan § 0.3 rol kuralı).
   A · Arena: kurul kesimi takvimli (gövdede `Date()` ile bir kez okunan durağan satır yok); «waited» kendi saniyelik
-      yaprağında (`CountdownSchedule(deadline: nil)`).
+      yaprağında (`CountdownSchedule(deadline: nil, saniyelik: true)`).
   C · Sayaç YAPRAKTA (Arcade · Events; denetim tur 9): ekranın kökünde takvim YOK — bütün içerik tek takvimin
       kapanışındayken bir sayaç son 5 dakikasına girince (1 dk'lık havuzla hep) tur masası + ızgara + listeler saniyede
       bir yeniden kuruluyordu; boş listede bile saniyede bir uyanıyordu. Her sayaç kendi `TimelineView(.countdown(
@@ -46,6 +46,12 @@ satırdır, VoiceOver'a kısaltmasız okunur.
   L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
   E · VoiceOver: sayaç metni basan her `Text` zincirinde `[Ss]esli` okuyan `accessibilityLabel` / `Value`
       (borç `E_BORC` boş: 42 / 42).
+  M · Sayaç rakamı SABİT GENİŞLİK (X347b · plan § 0.3 rol kuralı): sayaç metni basan her `Text` zinciri `.monospacedDigit()`
+      ya da `design: .monospaced` taşır — Inter temasında orantılı rakam saniyeden saniyeye genişlik oynatır.
+  K · KASA: İngilizce kalan kademe / klavye adı (KARAR 57) büyük harf rolünde (`.rozet` · `.etiket` · `.dugme` · `.tus` ·
+      `.istem` · `.bolum` · `.satir` · `.eylem`) yerelsiz büyür (`.buyukHarf(.kod)`) — rolün TR kasası «ANCİENT» yapmaz.
+  B · BİLİNMEYEN bitiş: `CountdownSchedule` bitiş `nil` iken tek kare çizer (uyanmaz); bilerek saniyelik bitişsiz takvim
+      yalnız `saniyelik: true` ile ve `SANIYELIK` tablosundaki gerekçeli yerlerde (geçen süre · sunucu ekseni).
   V · Vakum: Swift ≥ 400, sayaç metni basan satır ≥ 38, swiftc koştu.
 
 `SK_X347_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -122,6 +128,18 @@ L_MUAF = {
     ("View/Main/HighwayPassView.swift", "TimeWindow.uzak("): "durağan başlık satırı; biçimi X341 / X347 ile değişmedi",
     (ETIKET, "TimeWindow.sayac("): "paylaşılan satır: `Text` `row(text:)`te — aşağıda ayrıca çivili",
 }
+# B · bilerek saniyelik bitişsiz takvim (dosya → adet, gerekçe). Başka her bitişsiz takvim tek kare çizer.
+SANIYELIK = {
+    "SK/Arena/SKArenaDuelEkrani.swift": (1, "«waited» GEÇEN süre"),
+    "SK/Train/SKP01Parcalari.swift": (1, "açık tuşun geçen süresi"),
+    "SK/Train/SKP03Parcalari.swift": (1, "bekleme rozeti, geçen süre"),
+    "SK/Train/SKP07Parcalari.swift": (1, "sunucu ekseninde sayan sayaç (bitiş cihaz saatine çevrilmez, d1 D1)"),
+    "SK/Train/SKP11Karnesi.swift": (1, "süren turun süresi"),
+    "SK/Train/SKP12Parcalari.swift": (1, "tutma süresi"),
+    "SK/Train/SKP12Karnesi.swift": (1, "açık defterin süresi"),
+}
+KASA_ROL = re.compile(r"\.rdlYazi\(\.(?:rozet|etiket|dugme|tus|istem|bolum|satir|eylem)\)|\.textCase\(\.uppercase\)|\.appBuyukHarf\(")
+AD = re.compile(r"(?:SKOrsMetin|SKKlavyeMerdiveni|SKMergeFallBicim)\.(?:kademeAdi|klavyeAdi|gorunenAd)\(")
 # E · VoiceOver borcu (dosya → sayaç satırı adedi). Sayı yalnız azalır.
 E_BORC: dict[str, int] = {}  # P06 da etiketli (X347 · G3'ün adlı istisnası)
 
@@ -377,12 +395,14 @@ def main() -> int:
     # Çip YUVASI: genişlik `m:ss` hâlinden (gizli ölçü), görünen metin yuvanın üstünde basamaklarla sığar — iki biçimde de eski genişlik.
     # Onay 291 NOT-4: yuva İKİ biçimin geniş olanı (`m:ss` + uzak biçim; Inter'de uzak biçim 0,9 pt geniş) · B1: rolün büyük
     # harfi korunur (çipte `.textCase(nil)` yok).
-    _yz = r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.{}\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*\.rdlYazi\(\.rozet\)\s*\.skTekSatir\(\)'
+    _yz = r'\(baslik \+ Text\(verbatim: " " \+ SKDenemeKurali\.{}\(d\.kalanMs\) \+ " · "\) \+ kademe\)\s*\.rdlYazi\(\.rozet\)\s*\.monospacedDigit\(\)[^\n]*\s*\.skTekSatir\(\)'
     yuva = re.search(r'SKYuvaMetni \{\s*ZStack \{\s*' + _yz.format("sayacYuvasi") + r'\s*' + _yz.format("sayacUzakYuvasi") + r'\s*\}\s*\} icerik: \{\s*'
                      + _yz.format("sayacMetni"), ub)
     yasa("D", bool(yuva), "deneme çipi yuvası iki biçimin geniş olanı değil (`sayacYuvasi` m:ss + `sayacUzakYuvasi` uzak biçim, gizli ölçü + `SKYuvaMetni`)")
     yasa("D", "TimeWindow.uzak(sayacSaniyesi(kalanMs))" in bosluksuz(blok(tor, "static func sayacUzakYuvasi(")),
          "`sayacUzakYuvasi` uzak biçimi (`TimeWindow.uzak`) ölçmüyor")
+    yasa("K", "let kademe = Text(verbatim: SKOrsMetin.kademeAdi(d.tier).buyukHarf(.kod))" in ub,
+         "deneme çipinin kademe adı rolün TR kasasıyla büyüyor («ANCİENT»; `.buyukHarf(.kod)` yok)")
     yasa("D", ".textCase(nil)" not in blok(ub, "private func denemeCipi("), "deneme çipi rozet rolünün büyük harfini kapatıyor (Onay 291 B1: «DENEME 24 DK · PARAGON»)")
     ym = blok(ub, "private struct SKYuvaMetni")
     yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym
@@ -415,7 +435,7 @@ def main() -> int:
     yasa("A", bool(re.search(r"TimelineView\(\.countdown\(deadline: Date\(\)\.addingTimeInterval\(Self\.kesimeKalan\(Date\(\)\)\)\)\) \{ an in\s*let kalan = Self\.kesimeKalan\(an\.date\)", ao)),
          "kurul kesimi satırı takvimli değil")
     yasa("A", "geriSayim(Self.kesimeKalan(Date()))" not in ao, "kurul kesimi gövdede bir kez okunuyor (durağan; son 5 dakikada donar)")
-    yasa("A", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: nil\)\) \{ an in\s*sutun\(SKArenaMetin\.t\(\"arena\.queue\.waited\"\), SKM3Bicim\.sure\(TimeInterval\(vm\.beklenen\(an\.date\)\)\)\)", ad)),
+    yasa("A", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: nil, saniyelik: true\)\) \{ an in\s*sutun\(SKArenaMetin\.t\(\"arena\.queue\.waited\"\), SKM3Bicim\.sure\(TimeInterval\(vm\.beklenen\(an\.date\)\)\)\)", ad)),
          "«waited» kendi saniyelik yaprağında değil (geri sayım kadansında onar onar atlar)")
     yasa("A", "vm.beklenen(ctx.date)" not in ad, "«waited» kartın geri sayım takviminden okunuyor")
 
@@ -461,6 +481,29 @@ def main() -> int:
             kap = sorted(set(YAPRAK_KAP.findall(ic)))
             yasa("C", not kap, f"{yer}: geri sayım takviminde kap / kart / tuş ({', '.join(kap)}) — bütün kart her tikte kurulur")
     yasa("V", yaprak_sayisi >= 14, f"yaprak boyu taranan takvim {yaprak_sayisi} < 14 (tarama kör)")
+    # B · bilinmeyen bitişte takvim uyanmaz (çekirdek) · bilerek saniyelik bitişsiz takvim yalnız tablodaki yerlerde.
+    sch = blok(kd, "struct CountdownSchedule: TimelineSchedule {")
+    yasa("B", "let durur = deadline == nil && !saniyelik" in sch and "if durur { return nil }" in sch and "var saniyelik: Bool = false" in sch,
+         "`CountdownSchedule` bitişi bilinmeyen geri sayımda uyanıyor (bitişsiz = koşulsuz 1 Hz; tek kare çizmeli)")
+    for rel, t in kodlar.items():
+        n = len(re.findall(r"CountdownSchedule\(deadline: nil\b", t))
+        ns = t.count("CountdownSchedule(deadline: nil, saniyelik: true)")
+        izin = SANIYELIK.get(rel, (0, ""))[0]
+        yasa("B", n == ns, f"{rel}: `CountdownSchedule(deadline: nil)` {n - ns} kez `saniyelik` söylenmeden (niyet belirsiz)")
+        yasa("B", ns == izin, f"{rel}: bilerek saniyelik bitişsiz takvim {ns} ≠ tablo {izin} (`SANIYELIK`, gerekçe yaz)")
+        yasa("B", "saniyelik: true" not in t.replace("CountdownSchedule(deadline: nil, saniyelik: true)", ""),
+             f"{rel}: `saniyelik: true` bitişi olan takvimde (anlamsız) ya da başka biçimde")
+    # K · İngilizce kalan kademe / klavye adı büyük harf rolünde yerelsiz büyür.
+    ad_sayisi = 0
+    for rel, t in sorted(kodlar.items()):
+        L = t.split("\n")
+        for i, s_ in enumerate(L):
+            if not AD.search(s_) or re.search(r"\bfunc \w+\(", s_) or "Text(" not in s_ and "let kademe" not in s_:
+                continue
+            ad_sayisi += 1
+            if KASA_ROL.search(zincir(L, i)):
+                yasa("K", ".buyukHarf(" in s_, f"{rel}:{i + 1}: İngilizce kademe adı büyük harf rolünde yerelli büyüyor (TR «ANCİENT»; `.buyukHarf(.kod)`)")
+    yasa("V", ad_sayisi >= 8, f"kademe adı basan `Text` satırı {ad_sayisi} < 8 (tarama kör)")
     # Donmuş / sayaçsız kartta takvim yok: bitişsiz takvim koşulsuz 1 Hz'dir.
     it, cg, ak = (kodlar.get(x, "") for x in (ITKI, CAGRI_K, AKIS))
     yasa("C", "canli ? bitis : nil" not in it and "CountdownSchedule(deadline: nil)" not in it
@@ -496,6 +539,12 @@ def main() -> int:
             # N
             if ".contentTransition(.numericText())" in z:
                 yasa("N", ".skKendiKatmani()" in z, f"{yer}: yuvarlanan sayaç rakamı kendi katmanında değil (`.skKendiKatmani()`; X256)")
+            # M · sayaç rakamı sabit genişlik
+            if rel == ETIKET:
+                yasa("M", "design: .monospaced" in blok(t, "private func row("), f"{yer}: paylaşılan satır mono değil")
+            else:
+                yasa("M", ".monospacedDigit()" in z or "design: .monospaced" in z,
+                     f"{yer}: sayaç rakamı orantılı (Inter'de saniyeden saniyeye genişlik oynar; `.monospacedDigit()`)")
             # L
             muaf = next((g for (d, parca), g in L_MUAF.items() if d == rel and parca in s), None)
             if muaf is None:

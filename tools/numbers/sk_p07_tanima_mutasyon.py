@@ -56,7 +56,7 @@ MUTANTLAR = [
      "        guard kalanMs.isFinite else { return .okunuyor }\n        return .sayiyor(max(0, Int((kalanMs / 1_000).rounded(.up))))"),
     ("P5c ara hâl metni yok", PAR, 'Text(verbatim: AppLocale.t("sk.train.p07.okunuyor", value: "READING THE BOOK…"))',
      'Text(verbatim: "0")'),
-    ("P5d takvim sunucu anı (d1 D1)", PAR, "TimelineView(CountdownSchedule(deadline: nil)) { an in",
+    ("P5d takvim sunucu anı (d1 D1)", PAR, "TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in",
      "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedefMs / 1_000))) { an in"),
     # ── P6 ritim ──
     ("P6a önizleme kilitte sürer", KAL, "OnizlemeAnahtari(tur: tur.id, etkin: tahminAsamasi && gorunur && onde && kilitAniMs == nil)",

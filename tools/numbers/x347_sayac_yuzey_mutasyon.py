@@ -65,7 +65,7 @@ MUTANTLAR = [
     ("M11 P08 funding yine P06 biçimi", P08, "SKM3Bicim.geriSayim((g.funding.sonrakiMs - simdiMs) / 1_000)))", "SKIkiPlanSunum.sure(g.funding.sonrakiMs - simdiMs)))", "P"),
     # A · Arena
     ("M12 kurul kesimi yine takvimsiz", ARENA_ORTAK, "                    let kalan = Self.kesimeKalan(an.date)\n", "                    let kalan = Self.kesimeKalan(Date())\n", "A"),
-    ("M13 «waited» yine kartın geri sayım takviminde", ARENA_DUEL, "TimelineView(CountdownSchedule(deadline: nil)) { an in\n", "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { an in\n", "A"),
+    ("M13 «waited» yine kartın geri sayım takviminde", ARENA_DUEL, "TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in\n", "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { an in\n", "A"),
     # G · takvimsiz sayaç
     # C · sayaç yaprakta (denetim tur 9)
     ("M14 Arcade kökü yine tek takvim (bütün içerik her tikte kurulur)", ARCADE_KOK, "                    icerik\n", "                    TimelineView(.countdown(deadline: nil)) { _ in icerik }\n", "C"),
@@ -73,7 +73,7 @@ MUTANTLAR = [
     ("M34 havuz kartının sayacı takvimsiz (yaprak söküldü)", BILESEN, "                        TimelineView(.countdown(deadline: kilit)) { an in\n", "                        SKZamanKabi(kilit) { an in\n", "G"),
     ("M35 event kartı saatini dışarıdan alır", EVENT_KARTI, "    let servis: SKEventServisi\n", "    let servis: SKEventServisi\n    let simdi: Date\n", "C"),
     ("M36 tur masası vurgusu takvimsiz", MASA, "            TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in\n", "            SKZamanKabi(kilit) { vurgu in\n", "C"),
-    ("M37 çekirdeğe çok bitişli takvim geri gelir", KADANS, "    let deadline: Date?\n\n    func entries(", "    let deadline: Date?\n    var otekiler: [Date] = []\n\n    func entries(", "C"),
+    ("M37 çekirdeğe çok bitişli takvim geri gelir", KADANS, "    var saniyelik: Bool = false\n\n    func entries(", "    var saniyelik: Bool = false\n    var otekiler: [Date] = []\n\n    func entries(", "C"),
     ("M46 Royale lobi kartı yine takvim kapanışında (yaprak yalnız metni sarmaz)", ROYALE, "                    let kalan = vm.baslangicaKalan(ctx.date)\n                    Text(verbatim: kalan.map",
      "                    let kalan = vm.baslangicaKalan(ctx.date)\n                    SKArenaKoltukIzgarasi(koltuklar: [], sayi: 0, azami: 0)\n                    Text(verbatim: kalan.map", "C"),
     ("M47 P08 kartı yine sayaç takviminin kapanışında", P08, "        TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in\n",
@@ -134,7 +134,7 @@ MUTANTLAR = [
     ("M58 1 saat sınırı kayar («60 dk»)", ETIKET, "{ secs < 3_600 ? SureBirimi.dakika(", "{ secs <= 3_600 ? SureBirimi.dakika(", "S"),
     ("M59 uzak biçim yukarı yuvarlar (durağan «0 dk» yok)", ETIKET, "SureBirimi.dakika(max(0, secs) / 60)", "SureBirimi.dakika((max(0, secs) + 59) / 60)", "S"),
     ("M60 çip yuvası yalnız m:ss (Inter'de 0,9 pt dar)", USTBAR, '                    (baslik + Text(verbatim: " " + SKDenemeKurali.sayacUzakYuvasi(d.kalanMs) + " · ") + kademe)\n'
-     "                        .rdlYazi(.rozet)\n                        .skTekSatir()\n", "", "D"),
+     "                        .rdlYazi(.rozet)\n                        .monospacedDigit()\n                        .skTekSatir()\n", "", "D"),
     ("M61 çipte birim küçük harf (RET B2 «DENEME 24 dk»)", USTBAR, 'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n',
      'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n                    .textCase(nil)\n', "D"),
     ("M62 uzak yuva m:ss ölçer", TOREN, "        TimeWindow.uzak(sayacSaniyesi(kalanMs))\n", "        saatMetni(kalanMs)\n", "D"),
@@ -153,6 +153,15 @@ MUTANTLAR = [
      "let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "C"),
     ("M69 çağrı çubuğu yapraksız", CAGRI_K, "            TimelineView(CountdownSchedule(deadline: bitis)) { an in\n                let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))\n",
      "            Group {\n                let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(Date()))\n", "C"),
+    # X347b ikinci tur — M rakam · K kasa · B bilinmeyen bitiş
+    ("M70 çip kademe adı yerelli büyür («ANCİENT»)", USTBAR, "let kademe = Text(verbatim: SKOrsMetin.kademeAdi(d.tier).buyukHarf(.kod))",
+     "let kademe = Text(SKOrsMetin.kademeAdi(d.tier))", "K"),
+    ("M71 çip sayacı orantılı rakam", USTBAR, "                    .monospacedDigit()   // X347b: rakamlar sabit genişlik — Inter'de m:ss saniyeden saniyeye oynamaz\n", "", "M"),
+    ("M72 Founder satırı orantılı rakam", KURUCU, "                                .monospacedDigit()   // X347b: sayaç rakamı sabit genişlik (kardeş leaf mono)\n", "", "M"),
+    ("M73 bilinmeyen bitişte takvim yine uyanır", KADANS, "            if durur { return nil }\n", "", "B"),
+    ("M74 geçen süre yaprağı niyetsiz (saniyelik söylenmez)", C + "SK/Train/SKP12Parcalari.swift", "CountdownSchedule(deadline: nil, saniyelik: true)", "CountdownSchedule(deadline: nil)", "B"),
+    ("M75 geri sayım yaprağına saniyelik eklenir (1 Hz)", MASA, "TimelineView(.countdown(deadline: kilit)) { an in", "TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in", "B"),
+    ("M76 P05 kilit tuşu sayacı orantılı rakam", C + "SK/Train/SKP05Parcalari.swift", "                    .monospacedDigit()   // X347b: tuş etiketindeki sayaç rakamı sabit genişlik\n", "", "M"),
     ("KONTROL yorum satırı", ISTEMCI, "enum SKM3Bicim {", "// kontrol\nenum SKM3Bicim {", None),
 ]
 

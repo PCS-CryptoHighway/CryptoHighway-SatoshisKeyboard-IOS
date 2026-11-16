@@ -16,7 +16,8 @@ YASA: metnin çözünürlüğü ≥ kadans adımı; tablo düzleştirilemez.
       (`saniyeBasilir` → 1 sn, değilse 60 sn) ≥ `step`; adım > 1 sn iken `TimeWindow.sayac` = `.ledger`
       (saniye hanesi yok), kalan ≤ 5 dk iken yüzeyin saniyeli biçimi. Tablo DÜZ DEĞİL: takvim 9 sa 22 dk 10 sn
       kala 11 · 60 · 60 · 60, 45 dk kala 1 · 10 · 10, 3 dk kala 1 · 1 · 1; eşik kırpması 3.630 → 30;
-      bilinmeyen 1; dolmuş 60; düşük frekans 60. HİZA: kaba kadansta her tik dakika metnini DEĞİŞTİRİR
+      bilinmeyen bitiş TEK KARE (X347b: «—» için 1 Hz yok) · bilerek saniyelik bitişsiz takvim (`saniyelik: true`,
+      geçen süre) 1 · 1 · 1 · bitiş varken `saniyelik` etkisiz; dolmuş 60; düşük frekans 60. HİZA: kaba kadansta her tik dakika metnini DEĞİŞTİRİR
       («9 sa 22 dk» → «9 sa 21 dk» → «9 sa 20 dk»; EN «9h 22m» …) — basılan hiçbir hane iki tikte aynı kalmaz.
   T · Metin yolu: saniye basan biçimler canlı geri sayımda yalnız çekirdekten geçer —
       `TimeWindow.clock(` / `.hms(` / `.text(` `TimeWindowLabel.swift` dışında 0 · `TimeWindowLabel` satırı
@@ -78,11 +79,11 @@ import SwiftUI
 enum SKParaDili { case en, tr }
 enum AppLocale { static var paraDili: SKParaDili = .tr }
 
-func adimlar(kalan: TimeInterval?, mod: TimelineScheduleMode = .normal, n: Int = 3) -> [Int] {
+func adimlar(kalan: TimeInterval?, mod: TimelineScheduleMode = .normal, n: Int = 3, saniyelik: Bool = false) -> [Int] {
     let t0 = Date(timeIntervalSince1970: 1_000_000)
-    let it = CountdownSchedule(deadline: kalan.map { t0.addingTimeInterval($0) }).entries(from: t0, mode: mod)
+    let it = CountdownSchedule(deadline: kalan.map { t0.addingTimeInterval($0) }, saniyelik: saniyelik).entries(from: t0, mode: mod)
     var once = it.next()!, cikti: [Int] = []
-    for _ in 0..<n { let x = it.next()!; cikti.append(Int(x.timeIntervalSince(once).rounded())); once = x }
+    for _ in 0..<n { guard let x = it.next() else { break }; cikti.append(Int(x.timeIntervalSince(once).rounded())); once = x }
     return cikti
 }
 
@@ -121,6 +122,8 @@ print("S2b", adimlar(kalan: 45 * 60))
 print("S2c", adimlar(kalan: 180))
 print("S2d", adimlar(kalan: 3630))
 print("S2e", adimlar(kalan: nil))
+print("S2i", adimlar(kalan: nil, saniyelik: true))
+print("S2j", adimlar(kalan: 9 * 3600, n: 2, saniyelik: true))
 print("S2f", adimlar(kalan: -5))
 print("S2g", adimlar(kalan: 9 * 3600, mod: .lowFrequency))
 print("S2h", adimlar(kalan: 369, n: 4))
@@ -136,7 +139,7 @@ print("S4", CountdownCadence.saniyeBasilir(kalan: 300), CountdownCadence.saniyeB
 BEKLENEN = {
     "S1": "0 ",
     "S2a": "[11, 60, 60, 60]", "S2b": "[1, 10, 10]", "S2c": "[1, 1, 1]", "S2d": "[30, 1, 10]",
-    "S2e": "[1, 1, 1]", "S2f": "[60, 60, 60]", "S2g": "[60, 60, 60]", "S2h": "[10, 10, 10, 10]",
+    "S2e": "[]", "S2i": "[1, 1, 1]", "S2j": "[1, 60]", "S2f": "[60, 60, 60]", "S2g": "[60, 60, 60]", "S2h": "[10, 10, 10, 10]",
     "S3tr": "9 sa 22 dk | 9 sa 21 dk | 9 sa 20 dk | 9 sa 19 dk",
     "S3es": "6 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 00:05:00 | 00:04:59 | 00:04:58",
     "S3en": "9h 22m | 9h 21m | 9h 20m | 9h 19m",
