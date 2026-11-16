@@ -28,7 +28,10 @@ KOPYALANAN = [
     "CryptoHighway/Localization",
     KOPYA_G,
     PEND, ICER, DMUT,
+    "CryptoHighway/View/Main/Game/LFAPlayView.swift",
 ]
+LFA = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
+KMARK = "    // i18n:[K] — koç havuzu, ustanın sesi EN-kanonik (K4 hükmü; Onay 288 G10 F3).\n"
 
 MUTANTLAR = [
     ("M1 line1 eski EN baytına döner", TRL, '"lfa.mantra.line1" = "SAYMAYI BIRAK";', '"lfa.mantra.line1" = "STOP COUNTING";', "B"),
@@ -56,6 +59,11 @@ MUTANTLAR = [
      '/* [K] */ "footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";',
      '/* [K] */ "footing.mantra.neverStands" = "OYUN ASLA SENİN YERİNE DURMAZ.";', "B"),
     ("M17 mühür satırı silinir", "CryptoHighway/Localization/en.lproj/Sicil.strings", '/* [K] */ "sicil.mantra"', '// "sicil.mantra"', "V1"),
+    ("M18 Idle havuzunun mührü düşer", LFA, KMARK + "    private let coachIdlePrompts", "    private let coachIdlePrompts", "K"),
+    ("M19 Hard havuzunun mührü bir satır yukarı kayar", LFA, KMARK + "    private let coachHardPrompts",
+     KMARK + "\n    private let coachHardPrompts", "K"),
+    ("M20 Active havuzunun adı değişir (kör kapı)", LFA, "private let coachActivePrompts: [String] = [",
+     "private let coachActivePromptsV2: [String] = [", "V1"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 

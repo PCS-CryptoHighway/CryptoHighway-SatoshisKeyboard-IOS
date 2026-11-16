@@ -260,6 +260,7 @@ struct LFAPlayView: View {
     ///     "BIRAKMAYANLAR KAZANIR."→"THOSE WHO STAY, WIN.")
     ///   • tek karışık-dilli dize düzeldi ("rahat? loss."→"comfort? loss.")
     /// Bu dizeler [K] sınıfıdır: `Localizable.strings`e GİRMEZ.
+    // i18n:[K] — koç havuzu, ustanın sesi EN-kanonik (K4 hükmü; Onay 288 G10 F3).
     private let coachIdlePrompts: [String] = [
         "ask. how?",
         "lock in.",
@@ -270,6 +271,7 @@ struct LFAPlayView: View {
     ]
 
     /// Active prompts (combo > 0, periodik): tekrar sor, devam et.
+    // i18n:[K] — koç havuzu, ustanın sesi EN-kanonik (K4 hükmü; Onay 288 G10 F3).
     private let coachActivePrompts: [String] = [
         "keep asking.",
         "again. how?",
@@ -313,6 +315,7 @@ struct LFAPlayView: View {
     /// 🔒 Nöbet: `tools/numbers/koc_dili_guard.py` — bu satırların geri
     /// gelmesi kırmızı yanar. Nöbet YORUMLARI SÖKER: bu blok ve yukarıdaki
     /// K4 tarihçesi yasaklı literalleri ANLATIYOR, ihlal etmiyor.
+    // i18n:[K] — koç havuzu, ustanın sesi EN-kanonik (K4 hükmü; Onay 288 G10 F3).
     private let coachHardPrompts: [String] = [
         "IT WILL HURT MORE.",
         "COMFORT = LOSS.",

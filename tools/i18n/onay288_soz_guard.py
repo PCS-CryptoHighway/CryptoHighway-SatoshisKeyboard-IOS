@@ -40,6 +40,9 @@ MUHURLER = [
     ("Kanit", "kanit.mantra"),
     ("Sicil", "sicil.mantra"),
 ]
+# G10 F3 koç havuzu: dizinin hemen üstünde `i18n:[K]` (DENETIM «Uygulama» :263 · :273 · :316)
+LFAPLAY = KOK / "CryptoHighway" / "View" / "Main" / "Game" / "LFAPlayView.swift"
+KOC_HAVUZLARI = ["coachIdlePrompts", "coachActivePrompts", "coachHardPrompts"]
 PAKET = KOK / "ContentPacks" / "durus-hafizasi"
 DURUS_MUT = KOK / "tools" / "numbers" / "durus_hafizasi_mutasyon.py"
 
@@ -122,6 +125,17 @@ def main() -> int:
         if anahtar in en and anahtar in tr and en[anahtar] != tr[anahtar]:
             yasa["B"].append(f"{ad}/{anahtar}: mühürlü değer TR'de EN'den ayrışmış («{tr[anahtar]}»)")
 
+    # ── K · G10 koç havuzu: `private let <havuz>: [String] = [` satırının bir üstü `i18n:[K]` ──
+    lfa = oku(LFAPLAY, yasa)
+    if lfa:
+        satirlar = lfa.split("\n")
+        for havuz in KOC_HAVUZLARI:
+            idx = [i for i, s in enumerate(satirlar) if s.strip() == f"private let {havuz}: [String] = ["]
+            if len(idx) != 1:
+                yasa["V1"].append(f"LFAPlayView: `{havuz}` dizisi {len(idx)} kez bulundu (1 beklenir)")
+            elif idx[0] == 0 or "i18n:[K]" not in satirlar[idx[0] - 1]:
+                yasa["K"].append(f"LFAPlayView: `{havuz}` dizisinin üstünde `i18n:[K]` satırı yok")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 onay288_soz:")
@@ -130,7 +144,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ onay288_soz: B {len(BAYTLAR)} anahtar kesin baytta (TR sha tabloyla aynı, EN değişmedi) · "
-          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında · {len(MUHURLER)} mühür EN + TR satır başında")
+          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında · {len(MUHURLER)} mühür EN + TR satır başında · {len(KOC_HAVUZLARI)} koç havuzu `i18n:[K]`")
     return 0
 
 
