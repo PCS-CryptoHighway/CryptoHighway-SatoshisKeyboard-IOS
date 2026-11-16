@@ -123,6 +123,5 @@ struct MarketBottomControls: View {
                 }
             }
         }
-        }
     }
 }
