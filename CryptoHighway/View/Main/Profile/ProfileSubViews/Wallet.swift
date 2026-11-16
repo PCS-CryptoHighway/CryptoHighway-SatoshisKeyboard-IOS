@@ -143,11 +143,6 @@ struct Wallet: View {
         userVM.wallet?.marketPoolAllocationDecimal ?? 0
     }
 
-    /// Crypto (Market) pool — uses distribution-based allocation
-    private var cryptoBalance: Double {
-        userVM.wallet?.marketPoolAllocation ?? 0
-    }
-
     /// Total item quantity across all user items
     private var totalItemCount: Int {
         userVM.userItems.reduce(0) { $0 + $1.quantity }
@@ -933,7 +928,8 @@ struct Wallet: View {
                         .foregroundStyle(Color.rdlMetin.opacity(0.6))
                     Spacer()
                     // havuz bakiyesi P1X → sanal $ (÷100, h.34; P1XSymbol.dolar).
-                    Text(P1XSymbol.dolar(cryptoBalance, dil: AppLocale.paraDili))
+                    // X337: şeritle AYNI kaynak (`pazarGosterim`, tam cent) — Double pay yarım centi yukarı basıyordu.
+                    Text(P1XSymbol.dolar(pazarGosterim, dil: AppLocale.paraDili))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)

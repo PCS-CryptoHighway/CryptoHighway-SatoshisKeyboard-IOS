@@ -214,12 +214,19 @@ struct UserWallet: Decodable, Identifiable {
     }
 
     /// MARKET havuzu — AŞAĞI yuvarlanır (gösterim gerçeğin üstüne çıkamaz).
+    ///
+    /// X337 (TF 2017 `tr/a2-15-y6-cuzdan`): yuvarlama TAM P1X'e iner. Ekran sanal $ basar
+    /// (÷100, iki hane) ⇒ görünen en küçük birim 1 P1X = 1 cent. İki ondalıklı P1X'e
+    /// yuvarlanınca yarım cent iki şeritte de YUKARI basılıyordu: bakiye $97,95 iken
+    /// ReaderSignals $88,16 + CryptoMarket $9,80 = $97,96 ve CryptoMarket, sunucunun
+    /// tavanından (`getMaxMarketRisk` → `.floor()`: 979 P1X = $9,79, emir sayfasındaki
+    /// çip) 1 cent fazla. Nöbet: `tools/numbers/x337_cuzdan_cent_guard.py`.
     var marketPoolAllocationDecimal: Decimal {
         guard isBarbellActive else { return 0 }
         let yuzde = min(max(dagitimYuzdesi("MARKET") ?? 10, 0), 100)
         var ham = totalBalanceDecimal * Decimal(yuzde) / 100
         var sonuc = Decimal()
-        NSDecimalRound(&sonuc, &ham, 2, .down)
+        NSDecimalRound(&sonuc, &ham, 0, .down)
         return sonuc
     }
 

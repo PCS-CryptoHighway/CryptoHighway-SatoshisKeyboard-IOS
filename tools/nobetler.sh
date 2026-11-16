@@ -714,7 +714,9 @@ fi
 # 2026-11-16 · orkestra c0875356 birleştirme: 636 + X335 x335_piyasa_arama_guard + X338 x338_yuzde_bilinmez_guard = 638.
 # 2026-11-16 · iOS sk-x336-kapsul-kenar (orkestra c0875356, X336 · TF 2017 öncesi · Ajan K2): 633 + x336_kapsul_hucre_guard (alt kapsülün dokunma hücresi kapsülün dilimidir — `.plain` düğme yalnız çizilen ikon + adda dokunuş alıyordu, hücrenin geri kalanı / üstü / altı ve 4 pt iç pay camda yutuluyordu (küçükken Fun'ın 22 pt solu ölü, RAPOR-AKIS N4); hap arka planından SONRA `.frame(maxHeight: .infinity)` + `.contentShape(Self.hucreSekli(d))`, Fun solda / Pro sağda `normalizeWidth(icPay)` dışa, aralık 0 · görünüm ve ×0,84 küçülme aynen; mutasyon 14/14) = 634.
 # 2026-11-16 · orkestra c0875356 birleştirme: 638 + X336 x336_kapsul_hucre_guard = 639.
-NOBET_TABANI=639
+# 2026-11-16 · iOS sk-x337-gozlemler (orkestra c0875356, X337 · TF 2017 akış doğrulaması · Ajan G): 633 + x337_cuzdan_cent_guard (Cüzdan şeritleri tam cent — bakiye $97,95 iken ReaderSignals $88,16 + CryptoMarket $9,80 = $97,96 ve CryptoMarket emir sayfasındaki tavandan 1 cent fazlaydı; `marketPoolAllocationDecimal` payı tam P1X'e aşağı yuvarlar (sunucunun `getMaxMarketRisk` `.floor()`ı), ReaderSignals tümleyen; kapanış sayfasının «CryptoMarket Bakiyesi» satırı şeritle aynı kaynak `pazarGosterim`; swiftc 144 senaryo + eski gövde dedektörü; mutasyon 9/9) = 634.
+# 2026-11-16 · orkestra c0875356 birleştirme: 639 + X337 x337_cuzdan_cent_guard = 640.
+NOBET_TABANI=640
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
