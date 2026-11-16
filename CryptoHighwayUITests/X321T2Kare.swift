@@ -69,8 +69,9 @@ final class X321T2Kare: XCTestCase {
         iz("\(ad) yol satırları: " + (l.isEmpty ? "yok" : l.prefix(8).map { "«\($0.label)» y\(Int($0.frame.minY))" }.joined(separator: " | ")))
     }
 
-    /// Dil satırında dokunmayı yalnız sağdaki daire / onay düğmesi alır (`ChooseLanguageItem`; 4. koşu ölçüldü:
-    /// metne dokunuş hiçbir şey yapmıyordu). Daire, satır adının hizasında pencerenin sağ kenarında.
+    /// Dil satırında dokunmayı yalnız sağdaki daire / onay düğmesi alıyordu (`ChooseLanguageItem`; 4. koşu ölçüldü:
+    /// metne dokunuş hiçbir şey yapmıyordu). X328'den beri bütün satır dokunulur (`Kucukler2017Kare.testX328`); bu
+    /// yardımcı daireye dokunmayı sürdürür (o da satırın parçası). Daire, satır adının hizasında pencerenin sağ kenarında.
     private func dilSec(_ app: XCUIApplication, _ hedef: String, _ ad: String) -> Bool {
         let adi = hedef == "tr" ? "Türkçe" : "English"
         let m = app.staticTexts.matching(NSPredicate(format: "label == %@", adi)).allElementsBoundByIndex.filter { $0.exists }

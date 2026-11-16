@@ -60,6 +60,13 @@ struct ChooseLanguageItem: View {
     var description: String
     var isSelected: Bool = false
     var action: () -> Void = {}
+
+    /// Satırın tek seçim eylemi: daire düğmesi de satırın kendisi de bunu çağırır.
+    private func sec() {
+        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
+        action()
+    }
+
     var body: some View {
         HStack(alignment: .top) {
             Image(flagName)
@@ -82,8 +89,7 @@ struct ChooseLanguageItem: View {
                     Spacer()
 
                     Button {
-                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
-                        action()
+                        sec()
                     } label: {
                         if isSelected {
                             Image("checkGreen")
@@ -111,5 +117,9 @@ struct ChooseLanguageItem: View {
             }
 
         }
+        // X328 (TF 2017): dokunuşu yalnız sağdaki daire alıyordu; bayrak ve ad ölüydü. Bütün satır
+        // dokunulur (görünüm aynı): daire kendi düğmesi olarak önce yakalar, öteki her nokta aynı eylem.
+        .contentShape(Rectangle())
+        .onTapGesture { sec() }
     }
 }

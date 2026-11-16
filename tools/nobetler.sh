@@ -698,7 +698,9 @@ fi
 # 2026-11-16 · iOS sk-x321-pro-piyasa (X321 · Y1 · Ajan P): 622 + x321_grafik_istek_guard (grafik yalnız son seçimin yanıtını uygular — 1GÜN'den hemen Tümü'ye geçince geç gelen 1D yanıtı Tümü'nün mumlarını eziyordu) = 623.
 # 2026-11-16 · iOS sk-x321-pro-piyasa (X321 · K yan bulgusu · Ajan P2): 623 + x321_pro_serit_bant_guard (Pro sekme şeridi saat bandının altına yapışınca üstünden kayan liste görünmez — şeridin zemini yalnız kendi çerçevesindeydi, bandın saydam alt %20'sinde «Boyut» görünüyordu; K'nın G19 kalıbı: yapışıkken zemin ekran tepesine uzar, durum yalnız değişince yazılır; mutasyon 10/10. K163 (a)+(b) x305 · (c)+(d) x306 mevcut nöbetlerde genişledi, sayı değişmez) = 624.
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 628 + x321_piyasa_serit_guard + x321_emir_yonu_guard + x321_grafik_istek_guard + x321_pro_serit_bant_guard = 632.
-NOBET_TABANI=632
+# 2026-11-16 · iOS sk-kucukler-2017 (orkestra 4fd91f86, TF 2017 öncesi küçükler · Ajan U): 628 + x328_dil_satiri_guard (Ayarlar › Language satırı BÜTÜNÜYLE dokunulur — bayrak ve ad ölüydü, yalnız sağdaki daire alıyordu; `ChooseLanguageItem` dış HStack `.contentShape(Rectangle())` + `.onTapGesture { sec() }`, daire ve satır tek eylem `sec()` (ses + `action()`), görünüm ve söz aynı · R seçim kalıbı (checkGreen ↔ Circle düğmesi) uygulamada 1 yer, yenisi satır dokunuşsuz 🔴; mutasyon 9/9) = 629.
+# 2026-11-16 · orkestra 4fd91f86 birleştirme: 632 + x328_dil_satiri_guard = 633.
+NOBET_TABANI=633
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
