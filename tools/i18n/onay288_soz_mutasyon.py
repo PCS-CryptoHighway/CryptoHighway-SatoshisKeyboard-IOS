@@ -48,6 +48,14 @@ MUTANTLAR = [
     ("M11 wrote cevrilenler'den düşer", ICER, '      "footing.mantra.wrote",\n', "", "K"),
     ("M12 m15 onaylı baytı ihlal sayar", DMUT, "'\"footing.mantra.remembers\" = \"BİR DİZİLİM HATIRLAR. KALDIRMAZ.\";'",
      "'\"footing.mantra.wrote\" = \"BUNU SEN YAZDIN.\";'", "K"),
+    ("M13 TR Footing mührü düşer", TRF, '/* [K] */ "footing.mantra.remembers"', '"footing.mantra.remembers"', "K"),
+    ("M14 EN Kanit mührü düşer", "CryptoHighway/Localization/en.lproj/Kanit.strings", '/* [K] */ "kanit.mantra"', '"kanit.mantra"', "K"),
+    ("M15 TR Sicil mührü önceki satıra kayar", "CryptoHighway/Localization/tr.lproj/Sicil.strings",
+     '/* [K] */ "sicil.mantra"', '/* [K] */\n"sicil.mantra"', "K"),
+    ("M16 mühürlü değer TR'de çevrilir", "CryptoHighway/Localization/tr.lproj/Footing.strings",
+     '/* [K] */ "footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";',
+     '/* [K] */ "footing.mantra.neverStands" = "OYUN ASLA SENİN YERİNE DURMAZ.";', "B"),
+    ("M17 mühür satırı silinir", "CryptoHighway/Localization/en.lproj/Sicil.strings", '/* [K] */ "sicil.mantra"', '// "sicil.mantra"', "V1"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 

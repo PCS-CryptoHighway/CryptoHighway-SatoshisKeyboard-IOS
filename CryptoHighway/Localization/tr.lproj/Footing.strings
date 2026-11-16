@@ -11,8 +11,8 @@
 "footing.title" = "DİZİLİMLERİN";
 "footing.subtitle" = "Altı parça, kendi elinle yazılmış.";
 "footing.mantra.wrote" = "BUNU SEN YAZDIN.";
-"footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
-"footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
+/* [K] */ "footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
+/* [K] */ "footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
 "footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
 "footing.empty.title" = "HENÜZ HİÇBİR ŞEY YAZILMADI.";
 "footing.empty.body" = "Nasıl duruyorsan öyle dur. Sonra yaz.";

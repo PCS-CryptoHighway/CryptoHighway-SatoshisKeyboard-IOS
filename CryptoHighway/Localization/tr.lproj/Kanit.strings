@@ -5,7 +5,7 @@
 "kanit.title" = "KANIT KOZMETİKLERİ";
 "kanit.row" = "Kanıt Kozmetikleri";
 "kanit.subtitle" = "Üç raf. Hiçbiri satılık değil. Her birini ayrı bir kanal besler.";
-"kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
+/* [K] */ "kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
 "kanit.shelf.gilt" = "YALDIZ ZEMİNİ";
 "kanit.shelf.seal" = "DÖNEM MÜHRÜ";
 "kanit.shelf.forge" = "REFORGE İZİ";

@@ -272,7 +272,9 @@ def case_harita(govde_metni: str) -> dict[str, str]:
 
 
 def strings_tablosu(yol: Path) -> dict[str, str]:
-    return dict(re.findall(r'^"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;',
+    # Satır başı `/* [K] */` mührü CANLI kayıttır (`tools/ortak/kaynak.py` `_STRINGS`;
+    # Onay 288 NOT-3: `sicil.mantra` mührü bu biçimde) — desen onu da okur.
+    return dict(re.findall(r'^(?:/\*[^\n]*?\*/[ \t]*)?"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;',
                            yol.read_text(encoding="utf-8"), re.MULTILINE))
 
 

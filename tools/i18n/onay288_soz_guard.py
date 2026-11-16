@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
-from kaynak import strings_kayitlari  # noqa: E402
+from kaynak import muhurlu_anahtarlar, strings_kayitlari  # noqa: E402
 
 KOK = Path(os.environ.get("SK_ONAY288_KOK") or Path(__file__).resolve().parents[2])
 LOC = KOK / "CryptoHighway" / "Localization"
@@ -32,6 +32,13 @@ BAYTLAR = [
     ("Localizable", "lfa.mantra.line1", "STOP COUNTING", "SAYMAYI BIRAK", "f6c52b4190df"),
     ("Localizable", "lfa.mantra.line2", "JUST ATTACK", "SADECE SALDIR", "491da1aea635"),
     ("Footing", "footing.mantra.wrote", "YOU WROTE THIS.", "BUNU SEN YAZDIN.", "cb9a5caec7cf"),
+]
+# G10 F6 mühürler (bayt 0): satır başı `/* [K] */`, EN + TR tablo — KARAR 132 c, NOT-3
+MUHURLER = [
+    ("Footing", "footing.mantra.remembers"),
+    ("Footing", "footing.mantra.neverStands"),
+    ("Kanit", "kanit.mantra"),
+    ("Sicil", "sicil.mantra"),
 ]
 PAKET = KOK / "ContentPacks" / "durus-hafizasi"
 DURUS_MUT = KOK / "tools" / "numbers" / "durus_hafizasi_mutasyon.py"
@@ -104,6 +111,17 @@ def main() -> int:
     if mut and '"footing.mantra.wrote" = "BUNU SEN YAZDIN.";' in mut:
         yasa["K"].append("durus_hafizasi_mutasyon m15 hâlâ onaylı TR baytını «ihlal» diye yazıyor (mutasyon yeşil kalır)")
 
+    # ── K · G10 dört mühür: satır başı `/* [K] */`, değer EN = TR ────────────
+    for ad, anahtar in MUHURLER:
+        en, tr = tablo("en", ad), tablo("tr", ad)
+        for dil in ("en", "tr"):
+            if anahtar not in tablo(dil, ad):
+                yasa["V1"].append(f"{dil} {ad}.strings: `{anahtar}` yok")
+            elif anahtar not in muhurlu_anahtarlar(metinler.get((dil, ad), "")):
+                yasa["K"].append(f"{dil} {ad}.strings: `{anahtar}` satır başı `/* [K] */` mührü taşımıyor")
+        if anahtar in en and anahtar in tr and en[anahtar] != tr[anahtar]:
+            yasa["B"].append(f"{ad}/{anahtar}: mühürlü değer TR'de EN'den ayrışmış («{tr[anahtar]}»)")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 onay288_soz:")
@@ -112,7 +130,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ onay288_soz: B {len(BAYTLAR)} anahtar kesin baytta (TR sha tabloyla aynı, EN değişmedi) · "
-          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında")
+          f"K lfa.mantra.line1/2 [K] yorumunda ve kopya muafiyetinde değil · footing.mantra.wrote paket = canlı, `mantralar_K` dışında · {len(MUHURLER)} mühür EN + TR satır başında")
     return 0
 
 

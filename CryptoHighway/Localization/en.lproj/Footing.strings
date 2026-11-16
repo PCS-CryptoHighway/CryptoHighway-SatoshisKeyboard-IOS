@@ -11,8 +11,8 @@
 "footing.title" = "YOUR FOOTINGS";
 "footing.subtitle" = "Six pieces, written down in your own hand.";
 "footing.mantra.wrote" = "YOU WROTE THIS.";
-"footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
-"footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
+/* [K] */ "footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
+/* [K] */ "footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
 "footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
 "footing.empty.title" = "NOTHING WRITTEN YET.";
 "footing.empty.body" = "Stand the way you stand. Then write it down.";

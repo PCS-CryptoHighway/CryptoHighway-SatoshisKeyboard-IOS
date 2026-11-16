@@ -26,9 +26,10 @@
 /* ── Başlık · mantra · tanım ─────────────────────────────────────────── */
 "dayLedger.title" = "THE DAY LEDGER";
 "dayLedger.row" = "The Day Ledger";
-/* [K] — doktrin damgası, TR'de de EN kalır. İşaret AYRI SATIRDA:
-   nöbetlerin ortak `.strings` ayrıştırıcısı SATIR BAŞINA ÇIPALIDIR ve
-   aynı satırdaki bir yorum kaydı ÖLÜ sayar (emsal: Kunye.strings). */
+/* [K] — doktrin damgası, TR'de de EN kalır. (Onay 288 NOT-3, 2026-11-16:
+   ortak ayrıştırıcı `tools/ortak/kaynak.py` satır başındaki `/* [K] */`'yı
+   CANLI kayıt ve mührün kanonik yazımı sayar; önceki "aynı satırdaki yorum
+   kaydı ÖLÜ sayar" notu bayattı. Bu mührün satır başına çekilmesi ayrı kalem.) */
 "dayLedger.mantra" = "FOUR CLOCKS TURN. ONE DOES NOT.";
 "dayLedger.intro" = "Everything you spent today, written down: which right you used, how much of it is left, which clock it answers to, and which layer answers to none.";
 

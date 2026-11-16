@@ -10,7 +10,7 @@
 "kanit.title" = "PROOF COSMETICS";
 "kanit.row" = "Proof Cosmetics";
 "kanit.subtitle" = "Three shelves. None for sale. Each fed by a different channel.";
-"kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
+/* [K] */ "kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
 "kanit.shelf.gilt" = "GILT GROUND";
 "kanit.shelf.seal" = "PERIOD SEAL";
 "kanit.shelf.forge" = "REFORGE MARK";

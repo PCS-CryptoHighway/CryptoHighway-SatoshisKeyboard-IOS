@@ -6,7 +6,7 @@
 "sicil.title" = "KAZANIM SİCİLİ";
 "sicil.row" = "Kazanım Sicili";
 "sicil.subtitle" = "Neyi kazandın, hangi kanaldan, hangi gün yazıldı.";
-"sicil.mantra" = "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.";
+/* [K] */ "sicil.mantra" = "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.";
 "sicil.line.drop" = "LFA DÜŞÜŞÜ";
 "sicil.line.rank" = "LİDERLİK TABLOSU";
 "sicil.line.event" = "ETKİNLİK";
