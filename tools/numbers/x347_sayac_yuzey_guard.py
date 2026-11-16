@@ -31,7 +31,12 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       deadline:))` yaprağında; kök ve kartlar saat parametresi (`simdi`) taşımaz; tur masasının son 5 saniye vurgusu iki
       anlık `.explicit` takviminde. Çok bitişli takvim (`otekiler` · `.countdown(deadlines:)`) yok.
       Aynı kalıp, aynı yol (4. tur): Arena Royale lobi kartı ve Train P08 pozisyon kartı — sayaç metni yaprakta; P08'in
-      zamana bağlı öteki çizimi (funding anı geçti → «bekleniyor») iki anlık `.explicit` takviminde.
+      zamana bağlı öteki çizimi (funding anı geçti → «bekleniyor») iki anlık `.explicit` takviminde; o takvim geçmiş anı
+      da doğru okur (`max(an.date, Date())`, tur masası emsali).
+      X347b (denetim tur 9 delta 7): Train P16 itki · P03 çağrı · P18 akış kartları ve Arena kuyruk kartı — sayaç ve süre
+      çubuğu yaprakta; donmuş / sayaçsız kartta takvim yok (bitişsiz takvim = koşulsuz 1 Hz). YAPRAK BOYU: bu dosyalardaki
+      her geri sayım takviminin kapanışı ≤ 12 satır, ≤ 1 `Text`, kap yok (VStack · HStack · ZStack · ForEach · ızgara ·
+      kart · tuş) — kart yeniden yaprağın içine alınırsa kırmızı.
   N · Yuvarlanan sayaç rakamı kendi katmanında (X256 emsali): `.contentTransition(.numericText())` taşıyan sayaç satırı
       `.skKendiKatmani()` de taşır (yoksa satırın tamamı her animasyon karesinde yeniden boyanır).
   G · Sayacın KENDİ takvimi: sayaç metni basan her satır bir GERİ SAYIM takviminin (`TimelineView(.countdown(…))` /
@@ -105,6 +110,10 @@ DURAGAN_SATIR = {
 # C · kökünde takvim olmayan ekranlar ve saat parametresi taşımayan bileşenleri.
 YAPRAK_KOK = ("SK/Ekranlar/Arcade/SKArcadeKoku.swift", "SK/Ekranlar/Events/SKEventsKoku.swift")
 YAPRAK_BILESEN = ("SK/Ekranlar/Arcade/SKTurMasasi.swift", "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift", "SK/Ekranlar/Events/SKEventKarti.swift")
+# C · yaprak boyu: bu dosyalardaki HER geri sayım takvimi yalnız sayaç metnini / süre çubuğunu sarar.
+ITKI, CAGRI_K, AKIS = "SK/Train/Kalip/SKKalipItki.swift", "SK/Train/Kalip/SKKalipCagri.swift", "SK/Train/Kalip/SKKalipAkis.swift"
+YAPRAK_BOYU = YAPRAK_BILESEN + ("SK/Arena/SKArenaRoyaleEkrani.swift", P08, ITKI, CAGRI_K, AKIS, ARENA_DUEL)
+YAPRAK_KAP = re.compile(r"\b(?:VStack|HStack|ZStack|LazyVStack|LazyHStack|LazyVGrid|ForEach|ScrollView|SKYuzeyKarti|SKAksiyonTusu|Button)\b")
 # L · tek satır sözleşmesi dışı (dosya, satır parçası) → gerekçe.
 L_MUAF = {
     ("SK/Ekranlar/SKStreakKoku.swift", "DayClock.countdownText("): "tam cümle; kart saran metin (`fixedSize(vertical:)`)",
@@ -436,6 +445,36 @@ def main() -> int:
          "P08 funding sayacı yaprakta değil (`fundingSatiri` içinde, yalnız sayaç metnini saran geri sayım takvimi)")
     for rel, t in kodlar.items():
         yasa("C", "enYakinKilit" not in t and "sayacAnlari" not in t, f"{rel}: ekran başına tek takvim kaynağı geri geldi (`enYakinKilit` / `sayacAnlari`)")
+    # C · yaprak BOYU (denetim tur 9 delta 4: «yaprak var» yetmez — kart yeniden yaprağın içine alınırsa da kırmızı).
+    yaprak_sayisi = 0
+    for rel in YAPRAK_BOYU:
+        t = kodlar.get(rel, "")
+        yasa("V", bool(t), f"{rel} yok")
+        bl = takvim_bloklari(t)
+        yasa("C", bool(bl), f"{rel}: geri sayım yaprağı yok")
+        for a, b in bl:
+            ic = t[a:b + 1]
+            yaprak_sayisi += 1
+            yer = f"{rel}:{t.count(chr(10), 0, a) + 1}"
+            yasa("C", ic.count("\n") <= 12, f"{yer}: geri sayım takviminin kapanışı {ic.count(chr(10))} satır > 12 (yaprak değil, kart)")
+            yasa("C", ic.count("Text(") <= 1, f"{yer}: geri sayım takviminde {ic.count('Text(')} `Text` (yaprak tek sayaç metni sarar)")
+            kap = sorted(set(YAPRAK_KAP.findall(ic)))
+            yasa("C", not kap, f"{yer}: geri sayım takviminde kap / kart / tuş ({', '.join(kap)}) — bütün kart her tikte kurulur")
+    yasa("V", yaprak_sayisi >= 14, f"yaprak boyu taranan takvim {yaprak_sayisi} < 14 (tarama kör)")
+    # Donmuş / sayaçsız kartta takvim yok: bitişsiz takvim koşulsuz 1 Hz'dir.
+    it, cg, ak = (kodlar.get(x, "") for x in (ITKI, CAGRI_K, AKIS))
+    yasa("C", "canli ? bitis : nil" not in it and "CountdownSchedule(deadline: nil)" not in it
+         and len(re.findall(r"if canli \{\s*TimelineView\(CountdownSchedule\(deadline: bitis\)\) \{ an in", it)) == 2,
+         "P16 itki kartı: takvim donmuş kartta da kuruluyor (`canli ? bitis : nil` → bitişsiz = koşulsuz 1 Hz) ya da iki yaprak `if canli` altında değil")
+    yasa("C", len(re.findall(r"if let bitis \{\s*TimelineView\(CountdownSchedule\(deadline: bitis\)\) \{ an in", ak)) == 2
+         and ak.count("TimelineView(CountdownSchedule(") == 2,
+         "P18 akış kartı: sayaçsız hâlde (KAYIT) takvim kuruluyor ya da iki yaprak `if let bitis` altında değil")
+    yasa("C", cg.count("TimelineView(CountdownSchedule(deadline: bitis)) { an in") == 2, "P03 çağrı kartı: sayaç + çubuk iki yaprakta değil")
+    yasa("C", bool(re.search(r"if let son = SKM3Istemci\.an\(q\?\.expiresAt\) \{\s*TimelineView\(\.countdown\(deadline: son\)\) \{ ctx in", ad))
+         and "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt)))" not in ad,
+         "Arena kuyruk kartı: «expires» sayacı yaprakta değil (bütün kart takvim kapanışında)")
+    yasa("C", "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000" in blok(p08, "TimelineView(.explicit(Self.fundingAnlari("),
+         "P08 kartının iki anlık takvimi geçmiş anı okuyor (`max(an.date, Date())` yok; tur masası emsali)")
 
     # G · L · E — sayaç metni basan her satır.
     satir_sayisi, e_borc = 0, {}

@@ -215,7 +215,7 @@ def kablo(yasa: dict[str, list[str]], ekran: str, parca: str, oyn: str) -> None:
         yasa["K"].append("karar gövdesi SKTrainItkiIstek.karar değil")
     if "if kararHatasi == .pencereKapali { kapananTur = t.id }" not in e or "SKTrainHatasi.pencereKapali.metin" not in e:
         yasa["K"].append("409 WINDOW_CLOSED tuşların yerinde söylenmiyor")
-    if "Double($0.sonKararMs) / 1000" not in e or "CountdownSchedule(deadline: canli ? bitis : nil)" not in e:
+    if "Double($0.sonKararMs) / 1000" not in e or "TimelineView(CountdownSchedule(deadline: bitis)) { an in" not in e:
         yasa["K"].append("geri sayım sunucunun sonKararMs'inden değil")
     if "SKTrainRolSunum.geriSayimRengi(kalan: kalan)" not in e:
         yasa["K"].append("geri sayım 535-a rengi değil")

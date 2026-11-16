@@ -1255,7 +1255,9 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag
             and "CALL_S" not in cag.replace('cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi', "", 1)),
         ("tuşlar yerel saatle kilitlenmez (530-d1)", cag != "" and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag)
-            and cag.count("timeIntervalSince(") == 1 and "timeIntervalSinceNow" not in cag and "let acik" not in cag
+            # X347b: kalan iki YAPRAKTA okunur (sayaç metni + süre çubuğu, ikisi de yalnız gösterim; kart takvimsiz).
+            and cag.count("timeIntervalSince(") == 2 and cag.count("TimelineView(CountdownSchedule(deadline: bitis)) { an in") == 2
+            and "timeIntervalSinceNow" not in cag and "let acik" not in cag
             and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^,)]*?)(?:, basisHaptigi: false)?\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
         ("pencere kapandı yalnız sunucunun 409'u", cag.count("SKTrainHatasi.pencereKapali.metin") == 1
             and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)

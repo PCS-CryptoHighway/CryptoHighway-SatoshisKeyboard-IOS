@@ -41,6 +41,9 @@ BILESEN = C + "SK/Ekranlar/Arcade/SKArcadeBilesenleri.swift"
 TAKVIM_GORUNUMU = C + "View/Main/LiveEventCalendarView.swift"
 SIPARIS = C + "View/Main/OrderHubView.swift"
 KADANS = C + "Utils/CountdownCadence.swift"
+ITKI = C + "SK/Train/Kalip/SKKalipItki.swift"
+CAGRI_K = C + "SK/Train/Kalip/SKKalipCagri.swift"
+AKIS = C + "SK/Train/Kalip/SKKalipAkis.swift"
 
 MUTANTLAR = [
     # D · deneme çipi + sinema
@@ -135,6 +138,21 @@ MUTANTLAR = [
     ("M61 çipte birim küçük harf (RET B2 «DENEME 24 dk»)", USTBAR, 'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n',
      'SKDenemeKurali.sayacMetni(d.kalanMs) + " · ") + kademe)\n                    .textCase(nil)\n', "D"),
     ("M62 uzak yuva m:ss ölçer", TOREN, "        TimeWindow.uzak(sayacSaniyesi(kalanMs))\n", "        saatMetni(kalanMs)\n", "D"),
+    # X347b · delta 7 — sayaç yaprakta (C) + yaprak boyu + P08 geçmiş an
+    ("M63 itki: donmuş kartta takvim (bitişsiz = koşulsuz 1 Hz)", ITKI, "                if canli {\n                    TimelineView(CountdownSchedule(deadline: bitis)) { an in\n",
+     "                if canli {\n                    TimelineView(CountdownSchedule(deadline: canli ? bitis : nil)) { an in\n", "C"),
+    ("M64 yaprak kap + ikinci metin sarar (kart yaprağa döner)", ARENA_DUEL, "                    TimelineView(.countdown(deadline: son)) { ctx in\n",
+     "                    TimelineView(.countdown(deadline: son)) { ctx in\n                        HStack { Text(verbatim: \"x\") }\n", "C"),
+    ("M65 yaprak 12 satırı aşar", P08, "                    let simdiMs: Double = SKTrainZaman.simdi(an.date)",
+     "                    let _ = 0\n" * 6 + "                    let simdiMs: Double = SKTrainZaman.simdi(an.date)", "C"),
+    ("M66 akış: KAYIT hâlinde de takvim", AKIS, "                if let bitis {\n                    TimelineView(CountdownSchedule(deadline: bitis)) { an in\n",
+     "                if true {\n                    TimelineView(CountdownSchedule(deadline: bitis)) { an in\n", "C"),
+    ("M67 kuyruk kartı yine takvim kapanışında", ARENA_DUEL, "TimelineView(.countdown(deadline: son)) { ctx in",
+     "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { ctx in", "C"),
+    ("M68 P08 kartı geçmiş anı okur (max yok)", P08, "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000",
+     "let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "C"),
+    ("M69 çağrı çubuğu yapraksız", CAGRI_K, "            TimelineView(CountdownSchedule(deadline: bitis)) { an in\n                let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))\n",
+     "            Group {\n                let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(Date()))\n", "C"),
     ("KONTROL yorum satırı", ISTEMCI, "enum SKM3Bicim {", "// kontrol\nenum SKM3Bicim {", None),
 ]
 

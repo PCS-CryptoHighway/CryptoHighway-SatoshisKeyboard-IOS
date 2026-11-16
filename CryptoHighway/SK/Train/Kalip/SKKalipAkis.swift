@@ -381,18 +381,21 @@ struct SKKalipAkis: SKKalipGorunumu {
             default: return nil
             }
         }()
-        return TimelineView(CountdownSchedule(deadline: bitis)) { an in
-            let simdi = SKTrainZaman.simdi(an.date)
-            let kalan = bitis?.timeIntervalSince(simdi)
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(spacing: normalizeWidth(8)) {
-                    Text(verbatim: k.durum == .CAGRI ? AppLocale.t("sk.train.p18.cagri.baslik", value: "READING CALL")
-                                                     : SKP18Sunum.pencereSozu(W: k.W, sym: k.sym))
-                        .rdlYazi(.satir)
-                        .foregroundStyle(Color.rdlMetin)
-                        .skTekSatir()
-                    Spacer(minLength: normalizeWidth(8))
-                    if bitis != nil {
+        // X347b (denetim tur 9 delta 7): sayaç ve süre çubuğu KENDİ geri sayım takviminde (yaprak). Eskiden bütün kart bu
+        // takvimin kapanışındaydı: KAYIT hâlinde (sayaç yok) bitişsiz takvim = koşulsuz 1 Hz; çağrıda tuşlar + metinler her
+        // tikte yeniden kuruluyordu. Sayaçsız hâlde takvim yok.
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(verbatim: k.durum == .CAGRI ? AppLocale.t("sk.train.p18.cagri.baslik", value: "READING CALL")
+                                                 : SKP18Sunum.pencereSozu(W: k.W, sym: k.sym))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(8))
+                if let bitis {
+                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                        let simdi = SKTrainZaman.simdi(an.date)
+                        let kalan = bitis.timeIntervalSince(simdi)
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
                             .rdlYazi(.buyukDeger)
                             .monospacedDigit()
@@ -401,30 +404,37 @@ struct SKKalipAkis: SKKalipGorunumu {
                             .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                     }
                 }
-                switch k.durum {
-                case .PENCERE:
-                    govdeMetni(AppLocale.t("sk.train.p18.olcuNotu", value: "Measured on the forming window; the call opens when it closes."),
-                               renk: .rdlSoluk)
-                case .KAYIT:
-                    // Başlık pencereyi zaten söyler (X60 · 375 karesi: aynı satır iki kez yazılıyordu); gövde yalnız deneme.
-                    if let d = k.deneme {
-                        let dil = AppLocale.paraDili
-                        govdeMetni(AppLocale.t("sk.train.p18.deneme", SKSayi.sayi(Double(d.n), hane: 0, dil: dil),
-                                               SKSayi.sayi(Double(d.tavan), hane: 0, dil: dil)), renk: .rdlSoluk)
-                    }
-                case .CAGRI:
-                    cagriGovdesi(k, kalan: kalan)
-                default:
-                    EmptyView()
+            }
+            switch k.durum {
+            case .PENCERE:
+                govdeMetni(AppLocale.t("sk.train.p18.olcuNotu", value: "Measured on the forming window; the call opens when it closes."),
+                           renk: .rdlSoluk)
+            case .KAYIT:
+                // Başlık pencereyi zaten söyler (X60 · 375 karesi: aynı satır iki kez yazılıyordu); gövde yalnız deneme.
+                if let d = k.deneme {
+                    let dil = AppLocale.paraDili
+                    govdeMetni(AppLocale.t("sk.train.p18.deneme", SKSayi.sayi(Double(d.n), hane: 0, dil: dil),
+                                           SKSayi.sayi(Double(d.tavan), hane: 0, dil: dil)), renk: .rdlSoluk)
                 }
+            case .CAGRI:
+                cagriGovdesi(k, bitis: bitis)
+            default:
+                EmptyView()
             }
         }
     }
 
     @ViewBuilder
-    private func cagriGovdesi(_ k: SKTrainAkisEtkinKart, kalan: TimeInterval?) -> some View {
+    private func cagriGovdesi(_ k: SKTrainAkisEtkinKart, bitis: Date?) -> some View {
         govdeMetni(SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), renk: .rdlMetin)
-        SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: kalan, cagriSn: sayiSabiti("CALL_S")), rol: .amber, boyut: .ince)
+        if let bitis {
+            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: bitis.timeIntervalSince(SKTrainZaman.simdi(an.date)), cagriSn: sayiSabiti("CALL_S")),
+                              rol: .amber, boyut: .ince)
+            }
+        } else {
+            SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: nil, cagriSn: sayiSabiti("CALL_S")), rol: .amber, boyut: .ince)
+        }
         govdeMetni(AppLocale.t("sk.train.p18.cagriSoru",
                                value: "The window closed. Price on top, cumulative delta below, one step a minute. What do you read?"),
                    renk: .rdlMetin)

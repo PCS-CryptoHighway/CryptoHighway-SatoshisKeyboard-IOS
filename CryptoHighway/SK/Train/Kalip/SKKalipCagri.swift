@@ -332,21 +332,23 @@ struct SKKalipCagri: SKKalipGorunumu {
         let dil = AppLocale.paraDili
         let bitis = Self.an(gorunur(t).sonKararMs)
         let sunucuKapadi = kapananTur == t.id
-        return TimelineView(CountdownSchedule(deadline: bitis)) { an in
-            let simdi = SKTrainZaman.simdi(an.date)
-            let kalan = bitis?.timeIntervalSince(simdi)
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(spacing: normalizeWidth(8)) {
-                    yonRozeti(t)
-                    Text(verbatim: SKDefterSunum.kisaAd(t.sembol))
-                        .rdlYazi(.satir)
-                        .foregroundStyle(Color.rdlMetin)
-                        .skTekSatir()
-                    Spacer(minLength: normalizeWidth(8))
-                    Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
+        // X347b (denetim tur 9 delta 7): sayaç ve süre çubuğu KENDİ geri sayım takviminde (yaprak). Eskiden bütün kart
+        // (tuşlar, aralık satırları) takvimin kapanışındaydı: tur boyu (son 5 dakikada saniyede bir) yeniden kuruluyordu.
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                yonRozeti(t)
+                Text(verbatim: SKDefterSunum.kisaAd(t.sembol))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(8))
+                Text(AppLocale.t("sk.train.p02.kesme", value: "ENTRY LIMIT"))
+                    .rdlYazi(.etiket)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skTekSatir()
+                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    let simdi = SKTrainZaman.simdi(an.date)
+                    let kalan = bitis?.timeIntervalSince(simdi)
                     // `sonKararMs` yoksa "—" (kapandı denmez); varsa 0:00'da durur.
                     Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
                         .rdlYazi(.buyukDeger)
@@ -355,33 +357,36 @@ struct SKKalipCagri: SKKalipGorunumu {
                         .skTekSatir()
                         .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                 }
-                // Brif 549 · 3.1: pilot `.sayac` (P03-T014:24-25) — amber, kalan ÷ dersin `CALL_S`'i. Rengi yalnız çubuk;
-                // eşik rengi yukarıdaki metinde aynen (535-a tek eşik).
+            }
+            // Brif 549 · 3.1: pilot `.sayac` (P03-T014:24-25) — amber, kalan ÷ dersin `CALL_S`'i. Rengi yalnız çubuk;
+            // eşik rengi yukarıdaki metinde aynen (535-a tek eşik).
+            TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))
                 SKOlcekCubugu(oran: SKP03Sunum.sayacOrani(kalanSn: kalan,
                                                           cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi),
                               rol: .amber, boyut: .ince)
-                aralikSatirlari(t, dil)
-                if sunucuKapadi {
-                    SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
-                } else {
-                    // Blok 535-a: pilot P03-T014:26 `.cagri{flex-direction:column}` + :363-365 — üç tuş alt alta,
-                    // tam genişlik (yan yana üçte bir sütunda «HEMEN GİR»/«ENTER NOW» kesiliyordu; metin baytı aynı).
-                    // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
-                    hataSatiri
-                    VStack(spacing: normalizeHeight(8)) {
-                        SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
-                                      ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),
-                                      bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
-                            Task { await karar(t, Self.gir) }
-                        }
-                        SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.bekle", value: "WAIT"),
-                                      renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
-                            Task { await karar(t, Self.bekle) }
-                        }
-                        SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gec", value: "PASS"),
-                                      renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
-                            Task { await karar(t, Self.gec) }
-                        }
+            }
+            aralikSatirlari(t, dil)
+            if sunucuKapadi {
+                SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
+            } else {
+                // Blok 535-a: pilot P03-T014:26 `.cagri{flex-direction:column}` + :363-365 — üç tuş alt alta,
+                // tam genişlik (yan yana üçte bir sütunda «HEMEN GİR»/«ENTER NOW» kesiliyordu; metin baytı aynı).
+                // 554 · rol 5: karar cevabı tuşun ÜSTÜNDE (tuşun altına düşen satır sekme çubuğunun arkasında kalıyordu — P08 pencere 09:09).
+                hataSatiri
+                VStack(spacing: normalizeHeight(8)) {
+                    SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gir", value: "ENTER NOW"),
+                                  ikon: yon(t).map { SKAksiyonTusuIkonu.yanda($0 ? "arrow.up" : "arrow.down") }, renk: yonRengi(t, varsayilan: .rdlVurgu),
+                                  bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
+                        Task { await karar(t, Self.gir) }
+                    }
+                    SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.bekle", value: "WAIT"),
+                                  renk: .rdlAmber, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
+                        Task { await karar(t, Self.bekle) }
+                    }
+                    SKAksiyonTusu(etiket: AppLocale.t("sk.train.p03.gec", value: "PASS"),
+                                  renk: .rdlSoluk, bicim: .tus(golge: 4), boy: .esnek(asgariYukseklik: 44), acik: !mesgul, basisHaptigi: false) {
+                        Task { await karar(t, Self.gec) }
                     }
                 }
             }

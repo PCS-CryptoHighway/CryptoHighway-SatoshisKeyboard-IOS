@@ -149,34 +149,36 @@ private struct SKArenaKuyrukKarti: View {
     var body: some View {
         SKYuzeyKarti(baslik: SKArenaMetin.t("arena.queue.title"), bilgi: "arena.duel",
                      rozet: SKRozet(metin: SKArenaMetin.t("arena.queue.badge"), renk: .rdlVurgu, nokta: true)) {
-            TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { ctx in
-                let q = vm.kuyruk
-                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    Text(verbatim: SKArenaMetin.f("arena.queue.line", q?.market ?? vm.piyasa, (q?.durationS ?? vm.sureS) / 60))
-                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    HStack(alignment: .top, spacing: normalizeWidth(8)) {
-                        // X347: «waited» GEÇEN süredir ve saniye basar; kartın geri sayım takviminde (kuyruk 10 dk:
-                        // ilk 5 dakikada 10 sn'lik tik) onar onar atlıyordu. Kendi saniyelik yaprağında (bitişsiz
-                        // takvim = geçen süre sayaçlarının kuralı); kartın geri kalanı geri sayım kadansında kalır.
-                        TimelineView(CountdownSchedule(deadline: nil)) { an in
-                            sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(vm.beklenen(an.date))))
-                        }
-                        sutun(SKArenaMetin.t("arena.queue.window"),
-                              q?.windowElo.map { "±" + SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
-                        sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
+            // X347b (denetim tur 9 delta 7): «expires» sayacı KENDİ geri sayım takviminde (yaprak); eskiden bütün kuyruk kartı
+            // (sütunlar, tuş, uyarı) o takvimin kapanışındaydı. «waited» zaten kendi saniyelik yaprağında.
+            let q = vm.kuyruk
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text(verbatim: SKArenaMetin.f("arena.queue.line", q?.market ?? vm.piyasa, (q?.durationS ?? vm.sureS) / 60))
+                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                    // X347: «waited» GEÇEN süredir ve saniye basar; kartın geri sayım takviminde (kuyruk 10 dk:
+                    // ilk 5 dakikada 10 sn'lik tik) onar onar atlıyordu. Kendi saniyelik yaprağında (bitişsiz
+                    // takvim = geçen süre sayaçlarının kuralı); kartın geri kalanı takvimsiz (X347b).
+                    TimelineView(CountdownSchedule(deadline: nil)) { an in
+                        sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(vm.beklenen(an.date))))
                     }
-                    if let son = SKM3Istemci.an(q?.expiresAt) {
+                    sutun(SKArenaMetin.t("arena.queue.window"),
+                          q?.windowElo.map { "±" + SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
+                    sutun(SKArenaMetin.t("arena.queue.waiting"), q?.queued.map { SKArenaBicim.tam($0, dil: AppLocale.paraDili) } ?? "—")
+                }
+                if let son = SKM3Istemci.an(q?.expiresAt) {
+                    TimelineView(.countdown(deadline: son)) { ctx in
                         Text(verbatim: SKArenaMetin.f("arena.queue.expires", SKM3Bicim.geriSayim(son.timeIntervalSince(ctx.date))))
                             .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                             .accessibilityLabel(String(format: SKArenaMetin.t("arena.queue.expires"), SKM3Bicim.geriSayimSesli(son.timeIntervalSince(ctx.date))))
                     }
-                    Text(SKArenaMetin.t("arena.queue.honest"))
-                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    SKAksiyonTusu(etiket: SKArenaMetin.t("arena.queue.leave"), renk: .rdlSoluk,
-                                  boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) { vm.kuyruktanCik() }
-                    if let u = vm.uyari {
-                        SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
-                    }
+                }
+                Text(SKArenaMetin.t("arena.queue.honest"))
+                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                SKAksiyonTusu(etiket: SKArenaMetin.t("arena.queue.leave"), renk: .rdlSoluk,
+                              boy: .esnek(asgariYukseklik: 44), acik: !vm.mesgul) { vm.kuyruktanCik() }
+                if let u = vm.uyari {
+                    SKYuzeyDurumu(metin: u.metin, renk: .rdlAmber)
                 }
             }
         }

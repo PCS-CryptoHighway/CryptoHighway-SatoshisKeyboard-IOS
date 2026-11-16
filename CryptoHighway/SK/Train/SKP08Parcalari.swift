@@ -643,7 +643,9 @@ struct SKP08PozisyonSatiri: View {
         // iki anlık takvim yeter. Sayaç metni kendi yaprağında (`fundingSatiri`, funding anına sayan `CountdownSchedule`):
         // eskiden bütün kart (kaydırıcı, mesafe, tuşlar) sayaç takviminin kapanışındaydı, son 5 dakikada saniyede bir kurulurdu.
         TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in
-            let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000
+            // X347b: geçmiş anlar da doğru okunur (arka plandan dönüşte takvimin verdiği son an geride kalabilir;
+            // tur masasının emsali `SKTurMasasi.swift` `max(vurgu.date, Date())`).
+            let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000
             let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
             let kilitli = mesgul || ara == .tasfiyeEdiliyor
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {

@@ -68,8 +68,8 @@ MUTANTLAR = [
      '? AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION")'),
     ("T5c funding beklemesi yok", PAR, "if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t(\"sk.train.tasfiye.fundingBekliyor\"",
      "if ara == nil, false {\n                Text(verbatim: AppLocale.t(\"sk.train.tasfiye.fundingBekliyor\""),
-    ("T5d cihaz saati", PAR, "let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000",
-     "let simdiMs = an.date.timeIntervalSince1970 * 1_000"),
+    ("T5d cihaz saati", PAR, "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000",
+     "let simdiMs = max(an.date, Date()).timeIntervalSince1970 * 1_000"),
     ("T5e saat başı OFFLINE der", SRV, '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor\n', ""),
     # 578: P14 (S-P14-2a) genel satırın önüne `GOSTERGE_YOK` dalını ekledi — çapa tazelendi, mutant aynı sırayı bozar.
     ("T5f genel OFFLINE önce", SRV,

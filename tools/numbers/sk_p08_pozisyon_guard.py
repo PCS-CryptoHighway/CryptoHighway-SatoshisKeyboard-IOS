@@ -241,7 +241,7 @@ def main() -> int:
     # T5 · ara hâller
     for parca, neden in (
         ("let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)", "ara hâl sunucu saatiyle değil"),
-        ("let simdiMs = SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle"),
+        ("let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle (ya da geçmiş anı okuyor; X347b)"),
         ("TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
          "sayaç takvimi funding anına göre değil (sabit saniyelik takvim satırı her saniye yeniden kurar — 554 K1; P06 d1 D1 emsali)"),
         ("let kilitli = mesgul || ara == .tasfiyeEdiliyor", "tasfiye beklerken / meşgulken kilit yok"),

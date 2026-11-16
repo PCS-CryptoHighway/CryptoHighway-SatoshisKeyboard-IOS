@@ -220,17 +220,20 @@ struct SKKalipItki: SKKalipGorunumu {
     private func cagriGovdesi(_ t: SKTrainTurDTO, canli: Bool) -> some View {
         let g = gorunur(t)
         let bitis = g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) }
-        return TimelineView(CountdownSchedule(deadline: canli ? bitis : nil)) { an in
-            let simdi = SKTrainZaman.simdi(an.date)
-            let kalan = bitis?.timeIntervalSince(simdi)
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(spacing: normalizeWidth(8)) {
-                    Text(verbatim: AppLocale.t("sk.train.p16.itki", g.map { SKP16Sunum.ok($0.yon) + " " + SKP16Sunum.kisa(SKTerminalBeslemeSaati.temizle($0.sym)) } ?? "—"))
-                        .rdlYazi(.satir)
-                        .foregroundStyle(Color.rdlMetin)
-                        .skTekSatir()
-                    Spacer(minLength: normalizeWidth(8))
-                    if canli {
+        // X347b (denetim tur 9 delta 7): sayaç ve süre çubuğu KENDİ geri sayım takviminde (yaprak). Eskiden bütün kart
+        // `CountdownSchedule(deadline: canli ? bitis : nil)` kapanışındaydı: donmuş kartta (sayaç yok) bitişsiz takvim =
+        // koşulsuz 1 Hz, canlıda tuşlar + ölçüler + metinler her tikte yeniden kuruluyordu. Donmuş kartta takvim yok.
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text(verbatim: AppLocale.t("sk.train.p16.itki", g.map { SKP16Sunum.ok($0.yon) + " " + SKP16Sunum.kisa(SKTerminalBeslemeSaati.temizle($0.sym)) } ?? "—"))
+                    .rdlYazi(.satir)
+                    .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
+                Spacer(minLength: normalizeWidth(8))
+                if canli {
+                    TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                        let simdi = SKTrainZaman.simdi(an.date)
+                        let kalan = bitis?.timeIntervalSince(simdi)
                         // `sonKararMs` yoksa «—»; varsa 0:00'da durur (535-a geri sayım rolü).
                         Text(verbatim: SKM3Bicim.kalan(bitis, simdi: simdi))
                             .rdlYazi(.buyukDeger)
@@ -240,33 +243,36 @@ struct SKKalipItki: SKKalipGorunumu {
                             .accessibilityLabel(SKM3Bicim.kalanSesli(bitis, simdi: simdi))   // X347: VoiceOver kısaltmasız süre
                     }
                 }
-                if let g {
-                    // Pilot `c-satir` (:332 · :668-669): itki mumunun saati, kapanışı ve aralığı — sunucunun `tur.karar`ı.
-                    Text(verbatim: SKP16Sunum.cagriSatiri(itkiMumMs: g.itkiMumMs, yon: g.yon,
-                                                          kapanis: fiyat(t, "kapanis"), alt: fiyat(t, "alt"), ust: fiyat(t, "ust")))
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(Color.rdlMetin)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if canli {
+            }
+            if let g {
+                // Pilot `c-satir` (:332 · :668-669): itki mumunun saati, kapanışı ve aralığı — sunucunun `tur.karar`ı.
+                Text(verbatim: SKP16Sunum.cagriSatiri(itkiMumMs: g.itkiMumMs, yon: g.yon,
+                                                      kapanis: fiyat(t, "kapanis"), alt: fiyat(t, "alt"), ust: fiyat(t, "ust")))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlMetin)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if canli {
+                TimelineView(CountdownSchedule(deadline: bitis)) { an in
+                    let kalan = bitis?.timeIntervalSince(SKTrainZaman.simdi(an.date))
                     SKOlcekCubugu(oran: SKP16Sunum.sayacOrani(kalanSn: kalan, cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi),
                                   rol: .amber, boyut: .ince)
                 }
-                if let g {
-                    olcuBlogu(g, kap: SKP16Sunum.kapSozu(kapDurum(t), m: m))
-                }
-                if canli && kapananTur == t.id {
-                    SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
-                } else {
-                    if canli { hataSatiri }
-                    yolTuslari(t, canli: canli)
-                }
-                let a = altDurum(t)
-                Text(verbatim: SKP16Sunum.altSozu(a, m: m))
-                    .rdlYazi(.satirMetni)
-                    .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.altRolu(a)))
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            if let g {
+                olcuBlogu(g, kap: SKP16Sunum.kapSozu(kapDurum(t), m: m))
+            }
+            if canli && kapananTur == t.id {
+                SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
+            } else {
+                if canli { hataSatiri }
+                yolTuslari(t, canli: canli)
+            }
+            let a = altDurum(t)
+            Text(verbatim: SKP16Sunum.altSozu(a, m: m))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.altRolu(a)))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
