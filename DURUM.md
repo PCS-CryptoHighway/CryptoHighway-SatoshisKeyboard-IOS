@@ -1,3 +1,18 @@
+## 2026-11-16 · iOS X354 · X355 · X357 — Piyasa akış doğrulaması bulguları (TF 2017 doğrulama 0be0d890 Y1 · Y2 · Y4, Ajan M) · dal `sk-x354-piyasa-donus`, taban **4377d0db** (origin/sk 0be0d890 + X350–X353) · worktree `IOS-x260` · dd `~/sk-data/dd-x260` · **push yok, iniş orkestranın**
+
+Kanıt `TF-2017-kanit/x354-kare/` (`OLCUM.md`: ikiye bölme + aynı tür tabloları · `bisect/` · `sonra/` · `kayit/`). İkiye bölme: X354 ve X355 sabahki adayda (`79c36e7e`) da VAR → bugünkü inişlerden önce; X357 de eskiden beri.
+
+| Kalem | Kök (taban 4377d0db) | Onarım · commit | Kanıt |
+|---|---|---|---|
+| **X354** Pro'dan dönüşte Piyasa grafiği çarkta | `MarketViewModel.swift:347-352` `nonisolated stop()` ertelenmiş `Task`ta bütün istekleri siliyordu: dönüşte Piyasa'nın yeni `start`ı Pro'nun `onDisappear` kesmesine gidiyordu, `isLoading` havada | `start(sahip:)` / `stop(sahip:)`: kesme aynı turda ve yalnız son isteğin sahibiyse; kesilenin bayrakları (`isLoading` · `isLoadingTickers`) iner; `grafigiDevret` sahibi bırakır. Pro `"pro"` (4 start · 2 stop), CoinDetail `"coinDetay"` (2 · 1); Piyasa sahipsiz · `737ab6a7` | 5 / 5 dolu + her dönüşte `/market/chart` 200 (`kayit/sonra-x354-prodan-donus-x5.mp4`) |
+| **X355** soğuk Piyasa «KLAVYE YOK» | `lfaVM.badgeSlots`ı yalnız Pro'nun `MarketProvenanceLine:152`ı istiyordu | `MarketBottomControls.task` tek atış, önbellek boşken · `eda33230` | soğuk × 3 (TR · EN · TR) «KLAVYE · +0 · 1x» |
+| **X357** 7GÜN ekseni tarihsiz | `CandleStickGraph.swift:629-637` ayrı aralık listesi pencereyle ayrışmış | eksen sözü pencereden (≤ 1 gün saat · ≤ 90 gün gün + ay · üstü ay + yıl): 7D · 1M · 3M · ALL düzeldi · `77b7b741` | TR «9 Kas … 15 Kas» · EN «Nov 9 … Nov 15» |
+
+Nöbet `x354_piyasa_donus_guard` (S · C · K · E), mutasyon 25/25 · `x321_grafik_istek_guard` start gövdesi çapası yeni `stop` imzasına · NOBET_TABANI 646 → 647 · `5822ba13` · filo 647/0 · Debug BUILD SUCCEEDED.
+`MarketViewModel.swift` (yüzde ajanının dosyası) satırları: 68-72 (`grafikSahibi`) · 224 (`sahip:` parametresi) · 238 (`grafikSahibi = sahip`) · 352 (`grafigiDevret` sahibi bırakır) · 355-365 (`stop(sahip:)`).
+Açık (onarılmadı, `OLCUM.md`): PnL aboneliğinde aynı tür ertelenmiş temizlik adayı (ölçülemedi) · EN saat ekseni 12 saatlik AM/PM'siz · klavye hâli istek uçarken «yok» der (`LeverageLimitMarket`, yüzde ajanının dosyası).
+Sıradaki: orkestra inişi (`MarketViewModel.swift` çakışması yüzde ajanının ikinci turuyla).
+
 ## 2026-11-16 · iOS X350 ikinci tur — açılışın yaşı · davranış nöbeti · ikinci süpürme (denetim tur 10, Ajan Y) · dal `sk-x350-yuzde-tek-sayi`, 4377d0db'nin üstüne · worktree `IOS-x287` · klon `SK-x287` · orkestra 72a5b3d9 · **push yok, iniş orkestranın**
 
 Denetim `DENETIM-TUR10-X350-2026-11-16.md` (ŞARTLI: madde 1 yükleme öncesi). Kanıt `TF-2017-kanit/x350-kare/tur2/`.
