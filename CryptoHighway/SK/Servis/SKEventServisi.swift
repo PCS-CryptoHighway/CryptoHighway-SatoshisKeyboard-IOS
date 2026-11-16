@@ -350,9 +350,10 @@ final class SKEventServisi {
         piyasalar.filter { !$0.bitti }.sorted { $0.lockAt < $1.lockAt }
     }
 
-    /// En yakın kilit — ekranın tek geri sayım takvimi.
-    var enYakinKilit: Date? {
-        acikPiyasalar.compactMap { SKM3Istemci.an($0.acik ? $0.lockAt : $0.resolvesAt) }.min()
+    /// Ekrandaki bütün bitişler (açık piyasanın kilidi, kilitlinin çözüm anı) — ekranın tek geri sayım takvimi
+    /// (`.countdown(deadlines:)`, X347: adım en yakın GELECEK bitişten).
+    var sayacAnlari: [Date] {
+        acikPiyasalar.compactMap { SKM3Istemci.an($0.acik ? $0.lockAt : $0.resolvesAt) }
     }
 
     /// Piyasanın canlı fiyatı: kare akışı, yoksa sunucunun `price`i, yoksa nil.

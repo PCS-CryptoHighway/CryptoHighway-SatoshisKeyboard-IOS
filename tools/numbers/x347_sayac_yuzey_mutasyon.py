@@ -33,6 +33,9 @@ MASA = C + "SK/Ekranlar/Arcade/SKTurMasasi.swift"
 SERI = C + "View/Main/Streak/StreakHubView.swift"
 TUR = C + "SK/Train/SKTurDurumu.swift"
 ARCADE_KOK = C + "SK/Ekranlar/Arcade/SKArcadeKoku.swift"
+EVENTS_KOK = C + "SK/Ekranlar/Events/SKEventsKoku.swift"
+ARCADE_SERVIS = C + "SK/Servis/SKArcadeSalonServisi.swift"
+KADANS = C + "Utils/CountdownCadence.swift"
 
 MUTANTLAR = [
     # D · deneme çipi + sinema
@@ -56,7 +59,15 @@ MUTANTLAR = [
     ("M12 kurul kesimi yine takvimsiz", ARENA_ORTAK, "                    let kalan = Self.kesimeKalan(an.date)\n", "                    let kalan = Self.kesimeKalan(Date())\n", "A"),
     ("M13 «waited» yine kartın geri sayım takviminde", ARENA_DUEL, "TimelineView(CountdownSchedule(deadline: nil)) { an in\n", "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt))) { an in\n", "A"),
     # G · takvimsiz sayaç
-    ("M14 Arcade kökünün takvimi düşer (bileşenler ebeveynsiz)", ARCADE_KOK, "TimelineView(.countdown(deadline: servis.enYakinKilit)) { baglam in", "SKZamanKabi(servis.enYakinKilit) { baglam in", "G"),
+    ("M14 Arcade kökünün takvimi düşer (bileşenler ebeveynsiz)", ARCADE_KOK, "TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in", "SKZamanKabi(servis.sayacAnlari) { baglam in", "G"),
+    # C · tek takvim, çok sayaç
+    ("M33 takvim yalnız ilk bitişe bakar (en yakın kilit geçince 60 sn adım)", KADANS, "            let hedef = otekiler.isEmpty ? deadline : (otekiler.filter { $0 > next }.min() ?? deadline)\n",
+     "            let hedef = deadline\n            _ = otekiler\n", "S"),
+    ("M34 takvim geçmiş bitişi de sayar", KADANS, "otekiler.filter { $0 > next }.min()", "otekiler.min()", "S"),
+    ("M35 Events kökü tek bitişe bağlı", EVENTS_KOK, "TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in",
+     "TimelineView(.countdown(deadline: servis.sayacAnlari.min())) { baglam in", "C"),
+    ("M36 Arcade listesi kilitli girişin kapanışını taşımaz", ARCADE_SERVIS, " + [acikGiris.flatMap { SKM3Istemci.an($0.closeAt) }].compactMap { $0 }", "", "C"),
+    ("M37 `.countdown(deadlines:)` yalnız en yakını verir", KADANS, "CountdownSchedule(deadline: deadlines.min(), otekiler: deadlines)", "CountdownSchedule(deadline: deadlines.min())", "C"),
     ("M15 tur şeridi sayacı takvimsiz", TUR, "TimelineView(.countdown(deadline: bitis)) { ctx in", "SKZamanKabi(bitis) { ctx in", "G"),
     # L · tek satır
     ("M16 Founder etiketi iki satıra kırılabilir", KURUCU, "                        .skTekSatir()\n                        .accessibilityLabel(AppLocale.t(compact", "                        .accessibilityLabel(AppLocale.t(compact", "L"),

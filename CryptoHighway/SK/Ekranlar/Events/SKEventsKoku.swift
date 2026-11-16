@@ -28,7 +28,7 @@ struct SKEventsKoku: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikKarti
                 if servis.baglanti == .hazir {
-                    TimelineView(.countdown(deadline: servis.enYakinKilit)) { baglam in
+                    TimelineView(.countdown(deadlines: servis.sayacAnlari)) { baglam in
                         icerik(simdi: baglam.date)
                     }
                 }

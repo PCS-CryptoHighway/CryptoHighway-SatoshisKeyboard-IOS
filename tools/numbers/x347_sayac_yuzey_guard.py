@@ -21,6 +21,10 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       çivisi `sk_p14_gosterge_guard` G3'te adlı X347 istisnasıyla, orkestra KARAR'ı — plan § 0.3 rol kuralı).
   A · Arena: kurul kesimi takvimli (gövdede `Date()` ile bir kez okunan durağan satır yok); «waited» kendi saniyelik
       yaprağında (`CountdownSchedule(deadline: nil)`).
+  C · Tek takvim, çok sayaç (Arcade · Events): ekranın tek takvimi BÜTÜN bitişleri alır (`.countdown(deadlines:
+      servis.sayacAnlari)`); adım en yakın GELECEK bitişten — en yakın kilit geçince takvim dakikalık adıma düşmez
+      (swiftc S7: bitişler 0,5 sn + 200 sn → adımlar 1 · 1 · 1; tek bitişle 1 · 60 · 60). Arcade listesi kilitli
+      girişin kapanışını («closes in») da taşır.
   G · Takvimsiz sayaç yok: sayaç metni basan her dosyada `TimelineView(` var — ya da saati ebeveyn takviminden alır
       (`EBEVEYN`, ebeveyni denetlenir) ya da bilerek durağandır (`DURAGAN`).
   L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
@@ -133,6 +137,17 @@ for dil in [SKParaDili.tr, .en] {
     }
 }
 print("S5", ihlal, ilk)
+// S7 — tek takvim, çok sayaç: en yakın bitiş geçince adım sıradaki GELECEK bitişten.
+func adimlar(_ takvim: CountdownSchedule, n: Int = 3) -> [Int] {
+    let it = takvim.entries(from: t0, mode: .normal)
+    var once = it.next()!, cikti: [Int] = []
+    for _ in 0..<n { let x = it.next()!; cikti.append(Int(x.timeIntervalSince(once).rounded())); once = x }
+    return cikti
+}
+print("S7", adimlar(.countdown(deadlines: [t0.addingTimeInterval(0.5), t0.addingTimeInterval(200)])),
+      adimlar(CountdownSchedule(deadline: t0.addingTimeInterval(0.5))),
+      adimlar(.countdown(deadlines: [])), adimlar(.countdown(deadlines: [t0.addingTimeInterval(-5), t0.addingTimeInterval(-1)])),
+      adimlar(.countdown(deadlines: [t0.addingTimeInterval(9 * 3600 + 22 * 60 + 10)]), n: 2))
 AppLocale.paraDili = .tr
 print("S6tr", [TimeWindow.sesli(7 * 3600 + 3 * 60 + 20), TimeWindow.sesli(840), TimeWindow.sesli(299), TimeWindow.sesli(93_600),
                TimeWindow.sesli(200, duragan: true), SKM3Bicim.geriSayimSesli(299.2), SKDenemeKurali.sayacSesli(1_440_500)].joined(separator: " | "))
@@ -146,6 +161,7 @@ BEKLENEN = {
     "S3": "0 sa 25 dk | 0 sa 24 dk | 0 sa 24 dk | 0 sa 24 dk",
     "S4": "0 sa 59 dk|0 sa 5 dk|5:00|0:01",
     "S5": "0 ",
+    "S7": "[1, 1, 1] [1, 60, 60] [1, 1, 1] [60, 60, 60] [11, 60]",
     "S6tr": "7 saat 3 dakika | 14 dakika | 4 dakika 59 saniye | 1 gün 2 saat | 3 dakika | 5 dakika | 24 dakika",
     "S6en": "7 hours, 3 minutes | 14 minutes | 4 minutes, 59 seconds | 1 day, 2 hours | 3 minutes | 5 minutes | 24 minutes",
 }
@@ -282,6 +298,18 @@ def main() -> int:
          "«waited» kendi saniyelik yaprağında değil (geri sayım kadansında onar onar atlar)")
     yasa("A", "vm.beklenen(ctx.date)" not in ad, "«waited» kartın geri sayım takviminden okunuyor")
 
+    # C · tek takvim, çok sayaç.
+    kd = kodlar.get(KADANS, "")
+    yasa("C", "let hedef = otekiler.isEmpty ? deadline : (otekiler.filter { $0 > next }.min() ?? deadline)" in kd,
+         "takvim adımı en yakın GELECEK bitişten hesaplanmıyor (`CountdownSchedule.otekiler`)")
+    yasa("C", "CountdownSchedule(deadline:deadlines.min(),otekiler:deadlines)" in bosluksuz(blok(kd, "static func countdown(deadlines:")),
+         "`.countdown(deadlines:)` bütün bitişleri takvime vermiyor")
+    for kok, servis, gerek in (("SK/Ekranlar/Arcade/SKArcadeKoku.swift", "SK/Servis/SKArcadeSalonServisi.swift", ("$0.round.lockAt", "$0.closeAt")),
+                               ("SK/Ekranlar/Events/SKEventsKoku.swift", "SK/Servis/SKEventServisi.swift", ("$0.lockAt", "$0.resolvesAt"))):
+        yasa("C", "TimelineView(.countdown(deadlines: servis.sayacAnlari))" in kodlar.get(kok, ""), f"{kok}: ekran takvimi tek bitişe bağlı (`.countdown(deadlines: servis.sayacAnlari)` değil)")
+        sa = blok(kodlar.get(servis, ""), "var sayacAnlari: [Date]")
+        yasa("C", bool(sa) and all(g in sa for g in gerek) and ".min()" not in sa, f"{servis}: `sayacAnlari` ekrandaki bütün bitişleri taşımıyor ({' · '.join(gerek)})")
+
     # G · L · E — sayaç metni basan her satır.
     satir_sayisi, e_borc = 0, {}
     for rel, t in sorted(kodlar.items()):
@@ -298,7 +326,7 @@ def main() -> int:
             # G
             if "TimelineView(" not in t:
                 if rel in EBEVEYN:
-                    yasa("G", "TimelineView(.countdown(" in kodlar.get(EBEVEYN[rel], ""), f"{yer}: ebeveyn {EBEVEYN[rel]} takvimli değil")
+                    yasa("G", "TimelineView(.countdown(deadlines:" in kodlar.get(EBEVEYN[rel], ""), f"{yer}: ebeveyn {EBEVEYN[rel]} takvimli değil")
                 else:
                     yasa("G", rel in DURAGAN, f"{yer}: sayaç metni takvimsiz (dosyada `TimelineView` yok)")
             z = zincir(L, i)
@@ -329,8 +357,8 @@ def main() -> int:
         print("\n".join(hata_l))
         print(f"🔴 x347_sayac_yuzey: {len(hata_l)} ihlal")
         return 1
-    print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN) · "
-          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · G takvimsiz 0 · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
+    print(f"✅ x347_sayac_yuzey: S swiftc {len(BEKLENEN)} sınav{'' if sinav else ' (koşmadı)'} (üç yüzey metni 270.003 örnek · deneme çipi eşiği · sesli TR + EN · çok bitişli takvim) · "
+          f"D deneme çipi + sinema · R şerit · P P14 × 2 + P08 + P06 · A arena · C tek takvim çok sayaç · G takvimsiz 0 · L tek satır · E sesli (borç {sum(E_BORC.values())}) · "
           f"{satir_sayisi} sayaç satırı")
     return 0
 

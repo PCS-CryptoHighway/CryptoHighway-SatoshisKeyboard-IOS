@@ -129,8 +129,17 @@ struct CountdownSchedule: TimelineSchedule {
     /// `nil` = kalan bilinmiyor → saniyelik (bkz. `CountdownCadence.step`).
     let deadline: Date?
 
+    /// TEK TAKVİM, ÇOK SAYAÇ (X347 — Arcade · Events): ekranın tek takvimi birden çok
+    /// bitişe sayan satırları besliyorsa bütün bitişler buraya girer. Adım her tikte
+    /// EN YAKIN GELECEK bitişten hesaplanır: en yakın bitiş geçince takvim sıradakine
+    /// döner. Tek bitişle kurulan ekran takvimi o bitiş geçtiği an dakikalık adıma
+    /// düşüyordu (sunucu yeni turu teslim edene dek) — o sırada son 5 dakikasındaki
+    /// öteki sayaçların saniyesi donardı. Boşsa davranış AYNEN (`deadline`).
+    var otekiler: [Date] = []
+
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
         let deadline = self.deadline
+        let otekiler = self.otekiler
         var next = startDate
         var ilkMi = true
         return AnyIterator {
@@ -138,7 +147,8 @@ struct CountdownSchedule: TimelineSchedule {
                 ilkMi = false
                 return next
             }
-            var adim = CountdownCadence.step(remaining: deadline.map { $0.timeIntervalSince(next) })
+            let hedef = otekiler.isEmpty ? deadline : (otekiler.filter { $0 > next }.min() ?? deadline)
+            var adim = CountdownCadence.step(remaining: hedef.map { $0.timeIntervalSince(next) })
             // Always-On / düşük frekans modunda sistem zaten seyrek çizer;
             // saniyelik istemek orada anlamsız (Apple sözleşmesi).
             if case .lowFrequency = mode {
@@ -154,6 +164,12 @@ extension TimelineSchedule where Self == CountdownSchedule {
     /// Bitiş anı elde varken (ISO çözülmüş reset saati gibi).
     static func countdown(deadline: Date?) -> CountdownSchedule {
         CountdownSchedule(deadline: deadline)
+    }
+
+    /// Tek takvim, çok sayaç: ekrandaki BÜTÜN bitişler (bkz. `CountdownSchedule.otekiler`).
+    /// Boş liste = kalan bilinmiyor → saniyelik (`deadline: nil` ile aynı).
+    static func countdown(deadlines: [Date]) -> CountdownSchedule {
+        CountdownSchedule(deadline: deadlines.min(), otekiler: deadlines)
     }
 
     /// Elde yalnız "kalan saniye" varken (VM'lerin `remainingSeconds` deseni).

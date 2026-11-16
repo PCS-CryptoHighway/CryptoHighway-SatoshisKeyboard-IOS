@@ -467,9 +467,11 @@ final class SKArcadeSalonServisi {
         seciliHavuz.flatMap { fiyatlar[$0.market] }
     }
 
-    /// En yakın kilit anı — ekranın TEK geri sayım takvimi bunu okur.
-    var enYakinKilit: Date? {
-        havuzlar.compactMap { SKM3Istemci.an($0.round.lockAt) }.min()
+    /// Ekrandaki BÜTÜN geri sayım bitişleri — ekranın TEK takvimi bunu okur (`.countdown(deadlines:)`, X347):
+    /// her havuzun kilit anı + kilitli kendi girişinin kapanışı («closes in»). Takvim adımını en yakın GELECEK
+    /// bitişten alır; yalnız en yakın kilit verilince o kilit geçtiği an takvim dakikalık adıma düşüyordu.
+    var sayacAnlari: [Date] {
+        havuzlar.compactMap { SKM3Istemci.an($0.round.lockAt) } + [acikGiris.flatMap { SKM3Istemci.an($0.closeAt) }].compactMap { $0 }
     }
 
     /// Seçili miktarla o tarafa girilse ödeme katı; girildiyse sunucunun
