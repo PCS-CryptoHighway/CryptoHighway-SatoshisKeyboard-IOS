@@ -1,3 +1,20 @@
+## 2026-11-17 · iOS X347b denetim tur 14 — donan sayaç riski kökten kapandı · nöbet C / K güçlendi (Ajan C2) · dal `sk-x347b-sayac-bicim` (69021696 üstüne) · worktree `IOS-x292` · **push yok, iniş orkestranın**
+
+Dayanak: `DENETIM-TUR14-X347B-2026-11-17.md` (ŞARTLI; madde 1 şart). Kanıt `TF-2017-kanit/x347-kare/son-tur/donma-once/` · `donma-sonra/` · `esik-0255/`.
+
+| Madde | Önce | Kök | Yapılan | Commit | Sonra |
+|---|---|---|---|---|---|
+| 1 · donan sayaç | Uç build (0685c687 kodu), soğuk açılış → Pro › Activity › Günlük Operasyon hapı: 02:10:15 «49 dk» · 02:11:37 «48 dk» · 02:12:53 «47 dk» → **AKIYOR**. SYNCING fazı karede yakalanmadı (açılışta bitiş belki hazırdı) | Bitişi bilinmeyen takvim tek kare çizip duruyor; SwiftUI aynı kimlikteki `TimelineView`in takvimini yeniden istemeyebilir (dosya başı: `by:` bir kez okunur; `SKUyanisSatirlari.swift:9-13`) → bitiş sonradan gelince donma riski | Tek kapı `SKSayacTakvimi` (`CountdownCadence.swift`): kimlik `.id(takvim.deadline == nil)`, bilinmeyen ↔ bilinen geçişinde takvim yeniden kurulur. Bütün geri sayım yaprakları bu kapıdan (50 çağrı); bayt çivili P06 (G3) doğrudan `TimelineView` (bitişi hep bilinen `Date`) | 28084634 | Düzeltilmiş build, soğuk açılış, aynı hap: 02:17:17 «42 dk» · 02:18:36 «41 dk» · 02:19:48 «40 dk» → akıyor. İkinci yüzey (Train P03 / P16 canlı çağrı): hesapta açık çağrı yok → **ölçülemedi** (Train sekmesi karesi: sayaçlı kart yok) |
+| 2 · nöbet C / K | C: gövde işlevle yaprağa taşınırsa yeşil · K: yalnız aynı satırda `Text(` | — | C: yaprakta yalnız `Text` / `SKOlcekCubugu` / `SKRozet` + değer kurucuları (gerekçeli istisna: Arena «waited» sütunu); kökte kapı da yok. K: ad `let` zinciri ve `String` döndüren özellik / işlev boyunca izlenir, ulaştığı her `Text`in kendi değiştirici zinciri okunur. B2: kimlik satırı çivili + doğrudan `TimelineView` yalnız P06 | 152479a1 | mutasyon M77–M80 |
+| 3 · bayat yorum | `CountdownCadence.swift:93-95` · `SKArenaRoyaleViewModel.swift:379` «bilinmeyen → saniyelik» | — | yeni kurala göre | 28084634 | — |
+
+- **Nöbet / mutasyon:** x347 **80/80** · x341 **27/27** · sk_p07_tanima **65/65** · sk_p08_pozisyon **112/112** · sk_p14_gosterge **98/98** · sk_streak_anatomi **11/11** · sürekli kare yeşil. `sk_streak_anatomi_guard` A6 kapıyı sayar. **NOBET_TABANI 649** (değişmedi).
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dylib `4ddc64bb03c3`) · filo **649 nöbet, kırmızı yok**.
+- **5 dk eşiği (02:55) cihazda ALINDI** — düzeltilmiş build (`4ddc64bb03c3`), Günlük Operasyon hapı, ekran kaydı `esik-0255/gunluk-op-0255.mp4` (02:53:04–02:55:45, 160 sn): kayıttan çıkarılan kareler t114 «5 dk» · t115 «5 dk» · t116 «00:04:59» · t117 «00:04:58» (`esik-0255/kirp-kayit-t*.png`); kayıt sonrası iki kare 3 sn arayla «00:04:06» → «00:04:04» (saniye akıyor). Onay 291 saat ailesi dizisiyle aynı.
+- **Cihaz / kilit:** üç dilim: 02:09:47–02:13:01 (önce) · 02:16:50–02:20:05 (sonra; ⚠ bir önceki bırakıştan 3 dk 49 sn sonra alındı, ≥ 5 dk kuralı çiğnendi) · 02:52:35–02:55:58 (kayıt, tek seferlik ≤ 12 dk). Her bırakıştan önce aday `CryptoHighway-16f62f76.app` kuruldu (dylib `62398809c7db` ölçüldü), uygulama kapalı.
+- **Kalan:** ikinci etkilenen yüzeyin (P03 / P16 canlı çağrı, Royale) cihaz kanıtı ölçülemedi (hesapta açık çağrı / Arena yok); güvence çekirdekte (kimlik satırı + nöbet B2 + mutasyon M77–M78).
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X347b ikinci tur — kademe adı kasası · sabit rakam · bilinmeyen bitişte takvim yok (Ajan C2) · dal `sk-x347b-sayac-bicim` (829fab77 üstüne) · worktree `IOS-x292` · **push yok, iniş orkestranın**
 
 | Madde | Kök | Yapılan | Commit | Ölçüm |
