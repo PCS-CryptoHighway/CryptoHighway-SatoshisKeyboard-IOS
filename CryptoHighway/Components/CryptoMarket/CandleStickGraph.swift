@@ -626,14 +626,15 @@ extension Date.FormatStyle {
     }
 }
 
+/// X357 (TF 2017 doğrulama 0be0d890 · Y4) — eksen sözü PENCEREDEN türer (`defaultWindowSeconds`, işaretler de o
+/// pencereye dağılır: `fixedTicks`). Eskiden ayrı bir aralık listesiydi ve pencere listesiyle ayrışmıştı: 7GÜN (7 gün)
+/// · 3AY (90 gün) · Tümü (5 yıl) `default` saate düşüyor, eksen «21:34 · 07:10 · 16:46» yazıyordu (tarih yok); 1AY
+/// (30 gün) altı işarette aynı «Kas 2026»yı yineliyordu. Pencere ≤ 1 gün → saat · ≤ 90 gün → gün + ay · üstü → ay + yıl.
 private func labelFormat(for interval: String) -> Date.FormatStyle {
-    switch interval {
-    case "1s", "1m", "3m", "5m", "30m": return .HHmm24
-    case "1h", "2h", "6h", "8h", "12h": return .ddMMM
-    case "3d", "1w": return .ddMMM
-    case "1M": return .MMMYYYY
-    default: return .HHmm24
-    }
+    let pencere = defaultWindowSeconds(for: interval)
+    if pencere <= 24 * 60 * 60 { return .HHmm24 }
+    if pencere <= 90 * 24 * 60 * 60 { return .ddMMM }
+    return .MMMYYYY
 }
 
 extension MarketViewModel {
