@@ -1,3 +1,9 @@
+## 2026-11-16 (gece) · iOS X331 ikinci denetim (DENETIM-TUR6 § A-1) · dal `sk-x331-dersler-cekmece` · ağaç `IOS-x289` (x260 başka ajanda) · **push yok**
+
+- **e3fd4293:** `cipAcilisi[dunya]` yalnız başka sekmeden gelince artar (`baskaSekme = router.activeTab != dunya.yigin`, açılış kapanışından önce okunur). Aynı dünyada aynı satır taban gibi sayfayı yeniden kurmaz (LASER koşusu · düello odası · abonelik silinmez). Nöbet A iki yasa (başka sekme → artar · aynı sekme → artmaz), mutasyon 20/20.
+- **Cihaz (SK-x289, XCUITest, kilit ≤ 2 dk):** (a) Train'de DERSLER süzgeci «Girmeden kaybını bil» seçili (1 ders) → aynı sekmede çekmece › DERSLER: süzgeç yerinde, 1 ders (yeniden kurulmadı). Kaydırma bu yolda ölçülemez: ☰ kaydırılmış sayfada çubukla gizli. (b) DERSLER kaydırılmış → Fun → çekmece › DERSLER: menü y 61, tepeden, 3 START. Kanıt `TF-2017-kanit/x331-kare/denetim/tur6-e3fd4293/`.
+- Filo 634/0 · Debug TEST BUILD SUCCEEDED (`dd-x289`) · NOBET_TABANI 634.
+
 ## 2026-11-16 (akşam) · iOS X331 denetim ekleri (DENETIM-TUR5 § 1) · dal `sk-x331-dersler-cekmece` · orkestra c0875356 (Ajan T3) · **push yok, iniş orkestranın**
 
 | Madde | Hüküm | Kök / onarım | Kanıt (`TF-2017-kanit/x331-kare/denetim/`) |

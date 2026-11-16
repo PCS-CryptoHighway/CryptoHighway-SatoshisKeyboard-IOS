@@ -13,7 +13,7 @@
 //                            UYARILAR · KONSEY).
 //    · testSonRotalar      — denetim (DENETIM-TUR5 § 1 · madde 4): hedef dünya açılmış → başka dünya → çekmece ›
 //                            DERSLER · USTALIK DERSİ · İLERLEME · SİNYAL PANOSU · MANİPÜLASYON · CANLI AKIŞ.
-//    · testAyniSekme       — ikinci denetim: aynı sekmede aynı satır sayfayı yeniden kurmaz (yerinde kalır).
+//    · testAyniSekme       — ikinci denetim: aynı sekmede aynı satır sayfayı yeniden kurmaz (seçili süzgeç kalır).
 //    · testKaydirma        — madde 1: DERSLER açık + aşağı kaydırılmış → Fun → çekmece › DERSLER: sayfa tepeden mi.
 //    · testTrueMind        — madde 2: Train açılmış → Fun → çekmece › TRUE MIND: Activity karta kayıyor mu.
 //    · testTablolar        — madde 3: Train'den çekmece › TABLOLAR (Fun yığınına itilen satır): veri geliyor mu.
@@ -161,16 +161,31 @@ final class X331Kare: XCTestCase {
         app.terminate()
     }
 
-    /// İkinci denetim (DENETIM-TUR6 § A-1): AYNI sekmede DERSLER kaydırılmışken çekmece › DERSLER — sayfa yerinde
-    /// kalır (yeniden kurulmaz; taban davranışı), menü ve metin konumları değişmez.
+    /// İkinci denetim (DENETIM-TUR6 § A-1): AYNI sekmede DERSLER'in yerel durumu (seçili yol süzgeci, `@State yol`)
+    /// varken çekmece › DERSLER — sayfa yeniden kurulmaz, süzgeç seçili kalır (taban davranışı). Kaydırma ölçülemez:
+    /// çubuk (☰) kaydırılmış sayfada gizli, çekmeceye yalnız tepeden ulaşılır.
+    private func seciliSuzgec(_ app: XCUIApplication) -> String {
+        app.buttons.matching(NSPredicate(format: "selected == true")).allElementsBoundByIndex
+            .filter { $0.frame.minY > 170 && $0.frame.minY < 280 }.map(\.label).joined(separator: "|")
+    }
+
     func testAyniSekme() {
         let app = baslat(["-sk_dunya", "terminal"])
         dunyaTusu(app, "Train")
         cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "ayni-ilk")
-        kaydirAsagi(app, 2)
-        ustOlc(app, "ayni-asagida")
-        kaydet("ayni-asagida")
+        let suzgecler = app.buttons.allElementsBoundByIndex.filter { $0.frame.minY > 170 && $0.frame.minY < 280 && $0.isHittable }
+        iz("ayni süzgeçler \(suzgecler.map(\.label))")
+        // HEPSİ dışındaki ilk yol süzgeci (ⓘ «Bu ne?» düğmesi süzgeç değil).
+        guard let yolSuzgeci = suzgecler.first(where: { !$0.label.hasPrefix(tr ? "HEPSİ" : "ALL") && $0.label != (tr ? "Bu ne?" : "What is this?") && !$0.isSelected })
+        else { iz("ayni süzgeç ölçülemedi (yok)"); return }
+        yolSuzgeci.tap(); sleep(3)
+        let once = seciliSuzgec(app)
+        durumOlc(app, "ayni-suzgec")
+        iz("ayni süzgeç önce «\(once)»")
+        kaydet("ayni-suzgec")
         cekmeceSatiri(app, tr ? "DERSLER" : "LESSONS", "ayni-donus")
+        let sonra = seciliSuzgec(app)
+        iz("ayni süzgeç sonra «\(sonra)» · yerinde=\(once == sonra && !once.isEmpty)")
         ustOlc(app, "ayni-donus")
         app.terminate()
     }
