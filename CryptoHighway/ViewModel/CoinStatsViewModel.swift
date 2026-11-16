@@ -15,10 +15,14 @@ final class CoinStatsViewModel: ObservableObject {
     @Published var change1h: Double?
     @Published var change6h: Double?
     @Published var change24h: Double?
-    @Published var vol5m: Double = 0
-    @Published var netVol: Double = 0
-    @Published var buyRatio: Double = 0.5
-    @Published var travers24h: Int = 0
+    /// X351: bu dört alanın KAYNAĞI YOK — `/market/tickers` yalnız 24 sa toplam hacmi (`totalVolume`) taşır; 5 dk hacim,
+    /// net hacim, alış oranı, işlem adedi hiçbir uçta yok (11-16 ölçüldü). Eskiden hiç yazılmayan varsayılanlar
+    /// (`0` · `0` · `0.5` · `0`) kartta «$0» · «$0» · «50.0% Buy / 50.0% Sell» · «0» diye gerçek sayı gibi basılıyordu.
+    /// `nil` = bilinmiyor → kart «—» soluk. Kaynak gelince buraya yazılır; kart değişmez.
+    @Published var vol5m: Double?
+    @Published var netVol: Double?
+    @Published var buyRatio: Double?
+    @Published var travers24h: Int?
     @Published var isLoading: Bool = false
 
     private var cancellables = Set<AnyCancellable>()
@@ -49,7 +53,6 @@ final class CoinStatsViewModel: ObservableObject {
                     // sayı basılmaz; kart «—» gösterir (X346: önceden 0 yazılıyor, kart yeşil «0.00%» basıyordu).
                     self.change6h = nil
                     self.change5m = nil
-                    self.vol5m = 0
                 }
             }
             .store(in: &cancellables)

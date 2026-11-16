@@ -28,6 +28,8 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
      ve yüzdeyi `Double?` alır, her çağıran kapıları verir (uygulamada `changePct: marketVM.dayChangePct` yok).
      `ProCoinCard` metni DE rengi DE tek kapıdan (`yuzdeBilinen` = `degisimBilinen && price > 0`) okur; bilinen tam 0
      beş yüzeyde tek davranış: işaretsiz sayı, eksi olmayan yönün renginde (KARAR 163 + arama satırı `FavoritesRow`).
+  K  X351 İSTATİSTİK KARTI — `CoinStatsViewModel` hacim · net hacim · alış oranı · işlem adedi `Double?` / `Int?`, varsayılansız
+     ve literal yazarsız (kaynakları yok); `CoinStatsCard` dördünü `nil`de «—» soluk basar, oran çubuğu boş + soluk.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X346_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -131,7 +133,7 @@ def yurut(degisim: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "Z": [], "V1": []}
+    yasa: dict[str, list[str]] = {"B": [], "P": [], "Y": [], "S": [], "Z": [], "K": [], "V1": []}
     market = kodsuz(oku(MARKET, yasa))
     eylem = kodsuz(oku(EYLEM, yasa))
     kart = kodsuz(oku(KART, yasa))
@@ -291,6 +293,27 @@ def main() -> int:
             or ".foregroundStyle(yuzdeRengi.opacity(0.1))" not in deger:
         yasa["S"].append("`CoinValue` «—» / «—%»yı yön renginde çiziyor (soluk değil)")
 
+    # K — X351 istatistik kartı: kaynaksız dört alan
+    for alan, tip in (("vol5m", "Double"), ("netVol", "Double"), ("buyRatio", "Double"), ("travers24h", "Int")):
+        if not re.search(rf"@Published var {alan}: {tip}\?\s*$", statvm, re.M):
+            yasa["K"].append(f"`CoinStatsViewModel.{alan}` varsayılansız `{tip}?` değil (kaynaksız sayı basılır)")
+        if re.search(rf"\b{alan}\s*=\s*-?\d", statvm):
+            yasa["K"].append(f"`CoinStatsViewModel.{alan}`a literal yazılıyor (kaynağı yok → nil)")
+        if not re.search(rf"^\s*let {alan}: {tip}\?", statkart, re.M):
+            yasa["K"].append(f"`CoinStatsCard.{alan}` `{tip}?` değil")
+    for s, ne in (('Text(vol5m.map(formatShort) ?? "—")', "5 dk hacim"), ('Text(netVol.map(formatShort) ?? "—")', "net hacim"),
+                  ('Text(travers24h.map(formatCount) ?? "—")', "işlem adedi"),
+                  (".foregroundStyle(travers24h == nil ? Color.rdlSoluk : Color.rdlMetin)", "işlem adedi rengi"),
+                  ("private var sellRatio: Double? { buyRatio.map { 1.0 - $0 } }", "satış oranı")):
+        if s not in statkart:
+            yasa["K"].append(f"`CoinStatsCard` {ne}: bilinmeyeni «—» soluk basmıyor (`{s}` yok)")
+    if "value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk" not in govde(statkart, "private func changeColor(_ value: Double?)"):
+        yasa["K"].append("`CoinStatsCard.changeColor` nil'i soluk çizmiyor (hacim «—» yeşil kalır)")
+    rb = govde(statkart, "private func ratioBar(ratio: Double?, isBuy: Bool)")
+    if "ratio == nil ? Color.rdlSoluk : (isBuy ? Color.rdlKazancCH : Color.rdlZararCH)" not in rb \
+            or '+ "% " } ?? "— ") + (isBuy ? "Buy" : "Sell")' not in rb or "CGFloat(ratio ?? 0)" not in rb:
+        yasa["K"].append("`CoinStatsCard.ratioBar` bilinmeyen oranı «—» · boş çubuk · soluk çizmiyor")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 x346_baslik_yuzde:")
@@ -301,7 +324,8 @@ def main() -> int:
     print(f"✅ x346_baslik_yuzde: B Piyasa başlığı kapılı, kapısız `formattedPnl(dayChangePct` {ham}, «—» soluk · "
           f"P ProCoinCard {cagri} çağrı kapıyı verir, kart metni + rengi tek kapıdan · Y bilinen swiftc {vaka} vaka, yazar bağlayıcı · "
           f"S `?? 0` {sifir}, Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk · "
-          f"Z X353 sembol değişimi fiyatı + referansı bırakır, `lastPrice` 4 yazar, CoinValue {cv} çağrı kapılı")
+          f"Z X353 sembol değişimi fiyatı + referansı bırakır, `lastPrice` 4 yazar, CoinValue {cv} çağrı kapılı · "
+          f"K X351 dört kaynaksız alan «—»")
     return 0
 
 

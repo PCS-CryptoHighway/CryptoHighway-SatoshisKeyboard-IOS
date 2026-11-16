@@ -6,12 +6,13 @@ struct CoinStatsCard: View {
     let change1h: Double?
     let change6h: Double?
     let change24h: Double?
-    let vol5m: Double
-    let netVol: Double
-    let buyRatio: Double   // 0.0 – 1.0
-    let travers24h: Int
+    /// X351: hacim · net hacim · alış oranı · işlem adedi de `nil` = bilinmiyor → «—» soluk (kaynaksız `0` / `0.5` yok).
+    let vol5m: Double?
+    let netVol: Double?
+    let buyRatio: Double?   // 0.0 – 1.0
+    let travers24h: Int?
 
-    private var sellRatio: Double { 1.0 - buyRatio }
+    private var sellRatio: Double? { buyRatio.map { 1.0 - $0 } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,7 +30,7 @@ struct CoinStatsCard: View {
                     Text(AppLocale.t("coin.stats.vol5m"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
-                    Text(formatShort(vol5m))
+                    Text(vol5m.map(formatShort) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(vol5m))
                 }
@@ -39,7 +40,7 @@ struct CoinStatsCard: View {
                     Text(AppLocale.t("coin.stats.netVol"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
-                    Text(formatShort(netVol))
+                    Text(netVol.map(formatShort) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(netVol))
                 }
@@ -60,9 +61,9 @@ struct CoinStatsCard: View {
                     Text(AppLocale.t("pro.stats.travers24h"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlSolukIkincil)
-                    Text(formatCount(travers24h))
+                    Text(travers24h.map(formatCount) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color.rdlMetin)
+                        .foregroundStyle(travers24h == nil ? Color.rdlSoluk : Color.rdlMetin)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -107,11 +108,11 @@ struct CoinStatsCard: View {
     }
 
     @ViewBuilder
-    private func ratioBar(ratio: Double, isBuy: Bool) -> some View {
-        let color: Color = isBuy ? Color.rdlKazancCH : Color.rdlZararCH
-        let pct = ratio * 100
-        let filled = normalizeWidth(50) * CGFloat(ratio)
-        let label = SKSayi.sayi(pct, hane: 1, dil: AppLocale.paraDili) + "% " + (isBuy ? "Buy" : "Sell")
+    private func ratioBar(ratio: Double?, isBuy: Bool) -> some View {
+        // X351: oran bilinmiyorsa çubuk boş, etiket «—», hepsi soluk (yarı dolu yeşil / kırmızı «50.0%» uydurmaydı).
+        let color: Color = ratio == nil ? Color.rdlSoluk : (isBuy ? Color.rdlKazancCH : Color.rdlZararCH)
+        let filled = normalizeWidth(50) * CGFloat(ratio ?? 0)
+        let label = (ratio.map { SKSayi.sayi($0 * 100, hane: 1, dil: AppLocale.paraDili) + "% " } ?? "— ") + (isBuy ? "Buy" : "Sell")
 
         HStack(spacing: normalizeWidth(4)) {
             ZStack(alignment: .leading) {
@@ -136,8 +137,8 @@ struct CoinStatsCard: View {
         )
     }
 
-    private func changeColor(_ value: Double) -> Color {
-        value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH
+    private func changeColor(_ value: Double?) -> Color {
+        value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk
     }
 
     /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).
