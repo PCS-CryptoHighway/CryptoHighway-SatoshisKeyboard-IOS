@@ -1,3 +1,33 @@
+## 2026-11-16 · iOS X321 Ajan T2 — KARAR 164 (c) + X309 iOS dilimi (KARAR 166 · I1–I3) · dal `sk-x321-train-basarim` (Ajan T'nin ucu **e1766e12** üstüne) · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
+
+| Kalem | Hüküm | Ne yapıldı | Commit · nöbet · kanıt |
+|---|---|---|---|
+| K164 (c) · kilitli yolda çubuk | ONARILDI | `SKYollar.swift` `SKYolCubugu` + aynı rol Train kökü PATHS kartı (`SKTrainKoku.swift` `yolSatiri`): dolgu `kilitli ? rdlSoluk : rdlAmber` (satırın sıra + adıyla aynı belirteç, yeni renk yok); oran kilide bakmaz (biten ders gizlenmez); `biten/yayindaki` + koşul cümlesi durur; kilit yalnız sunucunun `kilitli` alanı | 88e02ee3 · `x321_train_basarim` K (rol taraması 2 çubuk, mutasyon 26/26) · bd650b9c `x289_kabuk` I yeni biçime (55/55) · kare `t2/sonra-tr-k164-paths` + `sonra-tr-k164-train-kok-paths`: 3. yol kilitli, «2/2», çubuk dolu ve soluk; 1. yol AÇIK amber |
+| X309 I1 · zil önbelleği | ONARILDI | `SceneDelegate.reloadApp`: `UserRepository.shared.invalidateAll()` kökten ÖNCE, aynı blokta (depo kuyruğu seri: async silme sonraki sync okumadan önce) | 854bd3f9 · `x309_zil_dili` R1 |
+| X309 I2 · depo taraması | ONARILDI | 14 depo ölçüldü (tablo aşağıda); sunucu-dilli 4 depo düşer | b0e68fc1 · `x309_zil_dili` R1 (yeni depo sınıflanmadan 🔴) |
+| X309 I3 · nöbet | YENİ NÖBET | R1 kök öncesi düşüş · R2 `Accept-Language` = `AppLocale.pushLocale()` (`app_language`), tek yer · R3 zil `title / body` çevrilmeden | fddc7ace · `x309_zil_dili_guard` + mutasyon 17/17 |
+| Kare / iz | — | XCUITest `X321T2Kare` (842d72de) klon SK-x260, hesap kilidiyle | testB 05:13–05:15: zil TR → GET 05:13:33 · çekmece DİL → English (05:14:35) · yeni kök «Menu» / «Notifications» · zil → **ikinci GET 05:14:43** · dil TR'ye geri. Kontrol (04:41–04:42 koşusu): dil değişmeden aynı süreçte zil yeniden açılınca yeni GET YOK (önbellek) |
+
+**I2 tablosu** (depo → önbelleklenen uç → sunucu `req.locale` okuyor mu → düşürücü → yapılan)
+
+| Depo | Uç | Sunucu-dilli | Düşürücü | Yapılan |
+|---|---|---|---|---|
+| UserRepository | `/users/:id/items` · `/notifications` · `/memory-core` | EVET (`getUserItems(…, req.locale)`; zil Server diliminden sonra) | `invalidateAll()` | düşer (I1) |
+| GamesRepository | `/games` | EVET (`listGame(query, req.locale)`) | `invalidate()` | düşer |
+| SignalRepository | `/intel/current` | EVET (`getCurrentSignal(req.locale)`) | `invalidateAll()` | düşer |
+| StoreItemsRepository | `/store/items` | EVET (`listStoreItem(query, req.locale)`) | `invalidateAllItems()` | düşer (`/users/:id/store/*` dile bakmıyor) |
+| Auth · Avatar · Caravan · CaravanTopups · Favorites · Friends · LeaderBoard · Orders · Positions | `/users/:id` · `/avatars` · `/caravan/items/current` · `/caravan/topups` · `/favorites` · `/friends` · `/leaderboards/:title` · `/processing-queue` · `/active-intel` | hayır (denetleyici `req.locale` okumuyor; LeaderBoard'da dil yalnız önbelleksiz `/rewards/preview`) | var | dokunulmadı |
+| MarketPlaceRepository | önbelleksiz | — | — | — |
+
+Ölçüm yolu: `Server-inis-tmp/src` içinde `req.locale` okuyan denetleyiciler × iOS servislerinin `path:` dizeleri. `Service/Repository` dışındaki önbellekler (Train `SKTrainVeri`, ViewModel kopyaları) bu dilimin kapsamı değil: ölçülmedi.
+
+- **Nöbet:** yeni `x309_zil_dili_guard` (+ `x309_zil_dili_mutasyon.py` 17/17); `x321_train_basarim` K yasası (mutasyon 18 → 26/26, yeni nöbet değil); `x289_kabuk` I güncellendi (55/55); NOBET_TABANI 621 → **622** (`nobetler.sh` satırı `# 2026-11-16 · iOS sk-x321-train-basarim (orkestra 4fd91f86, X309 iOS dilimi · KARAR 166 · Ajan T2): 621 + x309_zil_dili_guard … = 622.`).
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **622 nöbet, kırmızı 0** (842d72de) · Debug `BUILD SUCCEEDED` (b0e68fc1) + `TEST BUILD SUCCEEDED` (842d72de) · `Package.resolved` temiz.
+- **Kareler** `TF-2017-kanit/x321-kare/t2/` (`deneme/` = başarısız deneme kalıntıları: çekmece kaydırması bir kez STREAK'e dokunuş oldu, Streak tur balonu açıldı, hiçbir tuşa basılmadı).
+- **Ölçülemedi:** zilin doğru DİLDE geldiği (Server `sk-x309-zil-dili` inmedi; kare b3'te satırlar yazıldıkları dilde — beklenen) · EN K164 karesi · Signal / Games / StoreItems önbelleklerinin dil değişiminde yeniden istendiği (yalnız nöbetle kanıtlı; `/intel/current` bu hesapta 404).
+- **Not:** `ChooseLanguageItem`'da dokunmayı yalnız sağdaki daire alıyor; satır adı / bayrak dokunulmaz (oyuncu için de geçerli; bu dilimin işi değil → kuyruğa öneri).
+- **Sıradaki:** iniş (orkestra); Server `sk-x309-zil-dili` inince zilin iki dilde karesi (not § 4.5); RN + web parite kuyrukta.
+
 ## 2026-11-16 · iOS X321 Ajan T — TF 2017 son doğrulama (Y5 · X317 · X296) · dal `sk-x321-train-basarim`, taban origin/sk **686d1c18** · worktree `IOS-x260` · orkestra 4fd91f86 · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök | Commit · nöbet · kare |
