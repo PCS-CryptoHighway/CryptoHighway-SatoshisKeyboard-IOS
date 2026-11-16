@@ -110,7 +110,10 @@ struct TimeWindowLabel: View {
         // gövde zaten yeniden koşar, takvim de tazelenir). Alt eşik korunur:
         // son 5 dakikada saniyelik, yani son saniyeler ATLAMAZ ve `onExpire`
         // en fazla 1 sn'de ateşlenir.
-        TimelineView(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) })) { ctx in
+        // X341: kadans metnin çözünürlüğünü aşmaz — `.hms` / `.clock` saniye basar (1 sn),
+        // yalnız `.ledger` («2 sa 11 dk») dakika çözünürlüklü (60 sn).
+        TimelineView(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) },
+                                cozunurluk: format == .ledger ? CountdownCadence.coarse : CountdownCadence.fine)) { ctx in
             if let secs = remaining(ctx.date) {
                 if secs > 0 {
                     row(text: composed(TimeWindow.text(secs, format: format)))

@@ -38,6 +38,16 @@
 //  sonraki eşiğe kırpılır, böylece 1sa/5dk geçişleri (ve onlara bağlı
 //  "son saat" vurgusu — DayClock.isFinalHour) TAM zamanında olur.
 //
+//  ═══ X341 (TF 2017 söz doğrulaması, 2026-11-16) — ÇÖZÜNÜRLÜK ═══════════════
+//  Yukarıdaki "tikin ürettiği fark yok" öncülü SAAT:DAKİKA:SANİYE basan
+//  yüzeyde yanlıştı: Günlük Operasyon «SONRAKİ ROTASYON 09:22:10» 14 sn arayla
+//  iki karede aynıydı (kare `soz/tr/s26` · `s27`) — saniye hanesi 60 sn donup
+//  sonra 60 atlıyordu (swiftc ölçümü: 9 sa kala tik aralığı 60, 60, 60, 60).
+//  Kadans artık metnin ÇÖZÜNÜRLÜĞÜNÜ aşamaz: `cozunurluk` = metnin en ince
+//  birimi (saniye basan sayaç 1 sn — varsayılan; yalnız dakika çözünürlüklü
+//  metin, ör. `TimeWindow.Format.ledger` «2 sa 11 dk», 60 sn ile seyrek kalır).
+//  Tablo (60/10/1, 3600/300) ve eşik kırpması aynen; düşük frekans kipi aynen.
+//
 
 import SwiftUI
 
@@ -71,17 +81,22 @@ enum CountdownCadence {
     /// Süre dolduysa (<= 0) metin artık DEĞİŞEMEZ; saniyelik uyanmaya devam
     /// etmek saf israftır — kaba kadansa düşülür (bitişi zaten sıfıra inen
     /// 1sn'lik adım yakaladı, `onExpire` çoktan ateşlendi).
-    static func step(remaining: TimeInterval?) -> TimeInterval {
+    ///
+    /// 3. (X341) Adım metnin çözünürlüğünü aşmaz: `cozunurluk` metnin en ince
+    ///    birimi (saniye basan sayaç 1 sn). Saniye hanesi hiçbir zaman donmaz.
+    static func step(remaining: TimeInterval?, cozunurluk: TimeInterval = fine) -> TimeInterval {
         guard let remaining else { return fine }
         guard remaining > 0 else { return coarse }
         let base = interval(remaining: remaining)
+        let adim: TimeInterval
         if remaining > coarseThreshold {
-            return min(base, max(fine, remaining - coarseThreshold))
+            adim = min(base, max(fine, remaining - coarseThreshold))
+        } else if remaining > mediumThreshold {
+            adim = min(base, max(fine, remaining - mediumThreshold))
+        } else {
+            adim = base
         }
-        if remaining > mediumThreshold {
-            return min(base, max(fine, remaining - mediumThreshold))
-        }
-        return base
+        return min(adim, max(fine, cozunurluk))
     }
 }
 
@@ -98,9 +113,13 @@ struct CountdownSchedule: TimelineSchedule {
     /// Pencerenin bitişi — CİHAZ saati ekseninde (server offset'i çağıran uygular).
     /// `nil` = kalan bilinmiyor → saniyelik (bkz. `CountdownCadence.step`).
     let deadline: Date?
+    /// Metnin en ince birimi (sn) — kadans bunu aşmaz (X341). Saniye basan
+    /// sayaç 1 (varsayılan); yalnız dakika çözünürlüklü metin 60 verir.
+    var cozunurluk: TimeInterval = CountdownCadence.fine
 
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
         let deadline = self.deadline
+        let cozunurluk = self.cozunurluk
         var next = startDate
         var ilkMi = true
         return AnyIterator {
@@ -108,7 +127,7 @@ struct CountdownSchedule: TimelineSchedule {
                 ilkMi = false
                 return next
             }
-            var adim = CountdownCadence.step(remaining: deadline.map { $0.timeIntervalSince(next) })
+            var adim = CountdownCadence.step(remaining: deadline.map { $0.timeIntervalSince(next) }, cozunurluk: cozunurluk)
             // Always-On / düşük frekans modunda sistem zaten seyrek çizer;
             // saniyelik istemek orada anlamsız (Apple sözleşmesi).
             if case .lowFrequency = mode {
@@ -122,13 +141,14 @@ struct CountdownSchedule: TimelineSchedule {
 
 extension TimelineSchedule where Self == CountdownSchedule {
     /// Bitiş anı elde varken (ISO çözülmüş reset saati gibi).
-    static func countdown(deadline: Date?) -> CountdownSchedule {
-        CountdownSchedule(deadline: deadline)
+    static func countdown(deadline: Date?, cozunurluk: TimeInterval = CountdownCadence.fine) -> CountdownSchedule {
+        CountdownSchedule(deadline: deadline, cozunurluk: cozunurluk)
     }
 
     /// Elde yalnız "kalan saniye" varken (VM'lerin `remainingSeconds` deseni).
     /// `asOf` ölçümün alındığı an — bitişe çevirmek için.
-    static func countdown(secondsLeft: TimeInterval?, asOf: Date = Date()) -> CountdownSchedule {
-        CountdownSchedule(deadline: secondsLeft.map { asOf.addingTimeInterval($0) })
+    static func countdown(secondsLeft: TimeInterval?, asOf: Date = Date(),
+                          cozunurluk: TimeInterval = CountdownCadence.fine) -> CountdownSchedule {
+        CountdownSchedule(deadline: secondsLeft.map { asOf.addingTimeInterval($0) }, cozunurluk: cozunurluk)
     }
 }
