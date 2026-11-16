@@ -18,7 +18,19 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
      `turSonu` bu turda itme yoksa o turda kurulan süreyi düşürür (`guard !itildi, let kurulan,
      curtainArmedSession == kurulan else { return }` → `curtainArmedSession = nil`), görüntüyü ve işareti sıfırlar,
      `isLoadingDestination`a DOKUNMAZ (bilerek açılan `extendLoading` perdesi kalır); `itmeMi` = uç var VE tur
-     başında aynı derinlikte aynı ekran yok.
+     başında aynı derinlikte aynı ekran yok. D2 (denetim tur 12 madde 2): perde AÇIKKEN süre DÜŞMEZ
+     (`guard !itildi, !isLoadingDestination, …`) — `triggerNavLoading` açık perdenin sönüş görevini iptal etti,
+     kapanışı 120 ms'lik blok yeniden kurar (tabandaki gibi); düşürülseydi perde kilitli kalırdı.
+  A  EMNİYET AĞI YASASI — «perde hiçbir yolda sonsuza dek açık kalamaz»: `isLoadingDestination = true` yalnız
+     `showCurtainNow`da ve aynı gövde ağı kurar; ağ OTURUMA değil SON TARİHE bağlı (`emniyetSonu`, yalnız
+     orada yazılır): ateşlendiğinde perde açıksa ve daha geç bir ağ kurulu değilse kapatır. Ağ gövdesinde
+     `loadingSession` YOK (eski oturum kapısı yeni tetikte ağı düşürüyordu).
+  Y  YÜRÜTME (swiftc, gerçek zamanlayıcı) — yönlendiricinin perde çekirdeği (`triggerNavLoading` … `hedefGorundu`,
+     beş yığın + `activePath`) kaynaktan KESİLİR, küçük bir koşum sınıfına konur, gerçek ana kuyruk + MainActor
+     zamanlayıcılarıyla KOŞAR: perde açıkken itmesiz / yutulan / `extendLoading` sonrası itmesiz kuruluş →
+     perde kapanır (tabandaki 570 ms içinde) · eski hatanın kopyası (görev iptal + oturum artışı) → ağ en geç
+     son tarihte kapatır · yeni açılış eski ağın kapatmasını erteler · kapalı perdede itmesiz / yutulan /
+     hazır sinyalli itme perdeyi HİÇ açmaz (0 ms) · sinyalsiz gerçek itme 120 ms'de açar, 570 ms'de kapatır.
   K  KURULUŞ TEK — `curtainArmedSession = mySession` yalnız `triggerNavLoading`de; `showCurtainNow(` yalnız o
      120 ms'lik blokta ve `extendLoading`de (tur sonu yasasını atlayan ikinci kuruluş yok).
   C  ÇİFT İTME YASASI — `activePath` yazıcısının İLK deyimi
@@ -29,7 +41,7 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
   L  CLASH LOBİSİ — kuyruk durumu okunmadan «GİR» basılmaz: `vm.kuyrugaGir()` çağıran tuş
      `.disabled(vm.yukleniyor || kuyrukBilinmiyor)` taşır; `kuyrukBilinmiyor` = `vm.queue == nil && vm.hata == nil`
      (cevap da hata da yok; herhangi bir lobi hatası tuşu açar: çıkmaz yok).
-  V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur; değilse 🔴.
+  V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, çıpalar bulunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X348_KOK` (mutasyon kopyası) yoksa depo kökü.
 """
@@ -37,7 +49,9 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(os.environ.get("SK_X348_KOK") or Path(__file__).resolve().parents[2])
@@ -48,6 +62,124 @@ LOBI = UYG / "View" / "Main" / "Clash" / "ClashLobbyView.swift"
 # Yığın → sekme (yönlendiricinin `activePath` eşlemesiyle aynı).
 YIGINLAR = {"activityPath": "activity", "lfaPath": "lfa", "mainPath": "main", "proPath": "pro", "streakPath": "streak"}
 KAPI = "if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+AG = [
+    "let capMs = max(durationMs + 1000, 1500)",
+    "let son = DispatchTime.now() + .milliseconds(capMs)",
+    "emniyetSonu = son",
+    "DispatchQueue.main.asyncAfter(deadline: son) { [weak self] in",
+    "guard let self, self.isLoadingDestination else { return }",
+    "if let sonraki = self.emniyetSonu, sonraki > son { return }",
+    "self.isLoadingDestination = false",
+    "}",
+]
+
+# Koşum: yönlendiricinin kesilen parçaları `{PARCALAR}` yerine girer. Yalnız dış bağımlılıklar taklit edilir
+# (ses, kare hızı, UserDefaults, ekran tipi); perde / tur sonu / ağ / kapı kodu kaynaktan AYNEN gelir.
+KOSUM = r"""
+import Foundation
+import Combine
+
+enum BottomTab: Hashable { case activity, lfa, main, pro, streak }
+enum FrameRatePump { static func iste(_ s: Double) {} }
+final class SFXManager {
+    static let shared = SFXManager()
+    enum Ses { case tap }
+    enum Haptik { case light }
+    var sayac = 0
+    func play(_ s: Ses, haptic: Haptik) { sayac += 1 }
+}
+
+@MainActor
+final class MainFlowRouter: ObservableObject {
+    enum Screen: Hashable { case a, b, c }
+    final class UserDefaults { static let standard = UserDefaults(); func set(_ v: Any?, forKey: String) {} }
+    var activeTab: BottomTab = .main
+{PARCALAR}
+    // ── koşum kancaları (yönlendiricinin `push…` kalıbı: süre kur + it) ──
+    func it(_ e: Screen) { triggerNavLoading(); activePath.append(e) }
+    func itmesiz() { triggerNavLoading() }
+    /// Eski hatanın kopyası: açık perdenin sönüş görevi iptal + oturum artar, perdeyi yeniden açan yok.
+    func eskiHata() { loadingDismissTask?.cancel(); loadingSession += 1 }
+    var perde: Bool { isLoadingDestination }
+    var boy: Int { activePath.count }
+}
+
+@main
+struct Kosum {
+    static func main() {
+        MainActor.assumeIsolated { kos() }
+    }
+
+    @MainActor static func kos() {
+        let t0 = DispatchTime.now()
+        var sonuc: [(String, Bool)] = []
+        func an(_ ms: Int, _ f: @escaping @MainActor () -> Void) {
+            DispatchQueue.main.asyncAfter(deadline: t0 + .milliseconds(ms)) { MainActor.assumeIsolated { f() } }
+        }
+        func bak(_ ms: Int, _ ad: String, _ f: @escaping @MainActor () -> Bool) {
+            an(ms) { sonuc.append((ad, f())) }
+        }
+        // Y1 · geç görünen gerçek itme (perde açık) + itmesiz kuruluş (derin bağlantı / zaman uyumsuz dönüş)
+        let r1 = MainFlowRouter()
+        an(0) { r1.it(.a) }
+        bak(250, "Y1 geç itmede perde 120 ms'de açıldı") { r1.perde }
+        an(260) { r1.itmesiz() }
+        bak(1150, "Y1 perde açıkken itmesiz kuruluş → perde kapanır (≤ 120 + 450 ms)") { !r1.perde }
+        // Y2 · aynı, ikinci tetik yutulan aynı-hedef itmesi
+        let r2 = MainFlowRouter()
+        an(0) { r2.it(.a) }
+        bak(250, "Y2 geç itmede perde açıldı") { r2.perde }
+        an(260) { r2.it(.a) }
+        bak(1150, "Y2 perde açıkken yutulan aynı-hedef itmesi → perde kapanır, tek kopya") { !r2.perde && r2.boy == 1 }
+        // Y3 · bilerek açılan perde (`extendLoading`) + itmesiz kuruluş
+        let r3 = MainFlowRouter()
+        an(0) { r3.extendLoading() }
+        bak(100, "Y3 extendLoading perdeyi hemen açar") { r3.perde }
+        an(110) { r3.itmesiz() }
+        bak(1050, "Y3 extendLoading perdesi + itmesiz kuruluş → perde kapanır") { !r3.perde }
+        // Y4 · YASA: ağ oturumdan bağımsız — sönüş görevi düşse ve oturum artsa da perde son tarihte kapanır
+        let r4 = MainFlowRouter()
+        an(0) { r4.it(.a) }
+        an(250) { r4.eskiHata() }
+        bak(1300, "Y4 sönüş görevi iptal edilen perde ağın son tarihine dek açık (başka kapatan yok)") { r4.perde }
+        bak(2100, "Y4 ağ son tarihte kapatır (oturum artmış olsa da: perde sonsuza dek açık kalamaz)") { !r4.perde }
+        // Y5 · yeni açılış eski ağın kapatmasını erteler (yeni perdeye eski ağ dokunmaz)
+        let r5 = MainFlowRouter()
+        an(0) { r5.it(.a) }
+        an(1000) { r5.extendLoading(durationMs: 2000) }
+        bak(1900, "Y5 eski ağ (1620 ms) yeni açılışın perdesini kapatmaz") { r5.perde }
+        bak(3500, "Y5 yeni açılışın sönüşü kapatır") { !r5.perde }
+        // Y6 · kapalı perdede itmesiz kuruluş: perde HİÇ açılmaz (X348 0 ms)
+        let r6 = MainFlowRouter()
+        an(0) { r6.itmesiz() }
+        bak(200, "Y6 itmesiz kuruluş perde açmaz (200 ms)") { !r6.perde }
+        bak(650, "Y6 itmesiz kuruluş perde açmaz (650 ms)") { !r6.perde }
+        // Y7 · kapalı perdede yutulan aynı-hedef itmesi: perde açılmaz, tek kopya
+        let r7 = MainFlowRouter()
+        an(0) { r7.it(.a) }
+        an(40) { r7.hedefGorundu() }
+        an(300) { r7.it(.a) }
+        bak(500, "Y7 yutulan itme perde açmaz (200 ms)") { !r7.perde && r7.boy == 1 }
+        bak(950, "Y7 yutulan itme perde açmaz (650 ms)") { !r7.perde }
+        // Y8 · hazır sinyalli gerçek itme: perde açılmaz (X345)
+        let r8 = MainFlowRouter()
+        an(0) { r8.it(.b) }
+        an(40) { r8.hedefGorundu() }
+        bak(300, "Y8 hazır sinyali 120 ms'den önce: perde açılmaz") { !r8.perde && r8.boy == 1 }
+        // Y9 · sinyalsiz gerçek itme: 120 ms'de açılır, 450 ms sonra kapanır (taban sözleşmesi)
+        let r9 = MainFlowRouter()
+        an(0) { r9.it(.c) }
+        bak(300, "Y9 sinyalsiz itme perdeyi açar") { r9.perde }
+        bak(1100, "Y9 sinyalsiz itmenin perdesi 570 ms'de kapanır") { !r9.perde }
+        an(3800) { CFRunLoopStop(CFRunLoopGetMain()) }
+        CFRunLoopRun()
+        for (ad, ok) in sonuc { print((ok ? "OK " : "FAIL ") + ad) }
+        print("VAKA \(sonuc.count)")
+    }
+}
+"""
+Y_VAKA = 17
 
 
 def kodsuz(s: str) -> str:
@@ -82,10 +214,77 @@ def satirlar(g: str) -> list[str]:
     return [s.strip() for s in g.split("\n") if s.strip()]
 
 
+def kesit(ham: str, yasa: dict[str, list[str]]) -> str:
+    """Yönlendiricinin perde çekirdeğini kaynaktan keser (koşum sınıfının gövdesi)."""
+    parca: list[str] = []
+    i = ham.find("    @Published var activityPath: [Screen]")
+    j = ham.find("@Published var streakPath: [Screen]")
+    j = ham.find("\n", j) if j >= 0 else -1
+    if i < 0 or j < 0:
+        yasa["V1"].append("Y: beş yığının bildirimi kesilemedi")
+        return ""
+    parca.append(ham[i:j + 1])
+    i = ham.find("    @Published var isLoadingDestination")
+    k = ham.find("    private var activePath: [Screen] {")
+    _, e = blok(ham, k) if k >= 0 else (-1, -1)
+    if i < 0 or e < 0 or not i < k:
+        yasa["V1"].append("Y: perde alanları + `activePath` kesilemedi")
+        return ""
+    parca.append(ham[i:e + 1])
+    for bas in ("    static func perfEkranAdi(", "    func activePathFor(_ tab: BottomTab) -> [Screen] {"):
+        k = ham.find(bas)
+        _, e = blok(ham, k) if k >= 0 else (-1, -1)
+        if e < 0:
+            yasa["V1"].append(f"Y: `{bas.strip()}` kesilemedi")
+            return ""
+        parca.append(ham[k:e + 1])
+    i = ham.find("    func triggerNavLoading(")
+    k = ham.find("    func hedefGorundu()")
+    _, e = blok(ham, k) if k >= 0 else (-1, -1)
+    if i < 0 or e < 0 or not i < k:
+        yasa["V1"].append("Y: `triggerNavLoading` … `hedefGorundu` çekirdeği kesilemedi")
+        return ""
+    parca.append(ham[i:e + 1])
+    return "\n".join(parca)
+
+
+def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
+    govdeler = kesit(ham, yasa)
+    if not govdeler:
+        return 0
+    with tempfile.TemporaryDirectory(prefix="x348-perde-") as d:
+        src = Path(d) / "kosum.swift"
+        src.write_text(KOSUM.replace("{PARCALAR}", govdeler), encoding="utf-8")
+        env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+        try:
+            c = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-parse-as-library", str(src), "-o", str(Path(d) / "k")],
+                               env=env, capture_output=True, text=True, timeout=300)
+            if c.returncode != 0:
+                hata = [x for x in c.stderr.splitlines() if "error:" in x][:2] or c.stderr.strip().splitlines()[-1:]
+                yasa["Y"].append("perde çekirdeği + koşum derlenmedi: " + " | ".join(h[-200:] for h in hata))
+                return 0
+            k = subprocess.run([str(Path(d) / "k")], capture_output=True, text=True, timeout=60)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc / koşum koşulamadı: {e}")
+            return 0
+    if k.returncode != 0:
+        yasa["Y"].append(f"koşum çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
+        return 0
+    satir = k.stdout.splitlines()
+    ok = [x for x in satir if x.startswith("OK Y")]
+    for x in satir:
+        if x.startswith("FAIL Y"):
+            yasa["Y"].append(x[5:])
+    if len(ok) + len([x for x in satir if x.startswith("FAIL Y")]) != Y_VAKA:
+        yasa["Y"].append(f"yürütme vakaları eksik ({len(ok)}/{Y_VAKA}; zamanlayıcı koşmadı)")
+    return len(ok)
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "K", "C", "L", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "L", "Y", "V1")}
     try:
-        r = kodsuz(ROUTER.read_text(encoding="utf-8"))
+        ham = ROUTER.read_text(encoding="utf-8")
+        r = kodsuz(ham)
         lobi = kodsuz(LOBI.read_text(encoding="utf-8"))
     except OSError as e:
         print(f"🔴 x348_perde_itme:\n   V1  dosya okunamadı: {e}")
@@ -134,12 +333,12 @@ def main() -> int:
         "turBasiYiginlari.removeAll()",
         "let kurulan = buTurKurulanSure",
         "buTurKurulanSure = nil",
-        "guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }",
+        "guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }",
         "curtainArmedSession = nil",
     ]
     if ts != beklenen_ts:
-        yasa["T"].append("`turSonu` gövdesi değişti: itme yoksa o turda kurulan süre düşer, görüntü + işaret sıfırlanır, "
-                         "`isLoadingDestination`a dokunulmaz")
+        yasa["T"].append("`turSonu` gövdesi değişti: itme yoksa ve perde KAPALIYSA o turda kurulan süre düşer (açık perdede "
+                         "düşerse perde kilitli kalır), görüntü + işaret sıfırlanır, `isLoadingDestination`a yazılmaz")
     im = satirlar(govde(r, "static func itmeMi(eski: [Screen], yeni: [Screen]) -> Bool"))
     if im != ["guard let uc = yeni.last else { return false }",
               "return !(yeni.count <= eski.count && eski[yeni.count - 1] == uc)"]:
@@ -153,6 +352,25 @@ def main() -> int:
         yasa["K"].append(f"`showCurtainNow(` {ac} yerde çağrılıyor (yalnız `triggerNavLoading`in 120 ms'lik bloğu + `extendLoading`)")
     if len(re.findall(r"isLoadingDestination\s*=\s*true", r)) != 1:
         yasa["K"].append("`isLoadingDestination = true` birden çok yerde / hiç yok (perdeyi yalnız `showCurtainNow` açar)")
+
+    # ── A · emniyet ağı yasası ───────────────────────────────────────────────────────────────────────────
+    sc = govde(r, "private func showCurtainNow(")
+    sct = satirlar(sc)
+    if not sc:
+        yasa["V1"].append("`showCurtainNow` bulunamadı")
+    else:
+        if "isLoadingDestination = true" not in sct:
+            yasa["A"].append("perdeyi açan `isLoadingDestination = true` `showCurtainNow`da değil (açılışın ağı yok)")
+        i_ag = next((n for n in range(len(sct)) if sct[n:n + len(AG)] == AG), -1)
+        if i_ag < 0:
+            yasa["A"].append("`showCurtainNow` emniyet ağını son tarihe bağlı kurmuyor (beklenen satırlar: "
+                             "son tarih yaz · ağ: perde açık + daha geç ağ yoksa kapat) — perde sonsuza dek açık kalabilir")
+        elif "isLoadingDestination = true" in sct and sct.index("isLoadingDestination = true") > i_ag:
+            yasa["A"].append("`showCurtainNow` ağı perdeyi açmadan ÖNCE kuruyor (sıra: aç → sönüş → ağ)")
+        if re.search(r"\bloadingSession\b", sc):
+            yasa["A"].append("emniyet ağı `loadingSession`a bakıyor: yeni tetik oturumu artırınca ağ düşer (D2 kilidi)")
+    if len(re.findall(r"\bemniyetSonu\s*=(?!=)", r)) != 1 or "emniyetSonu = son" not in sc:
+        yasa["A"].append("`emniyetSonu` `showCurtainNow` dışında da yazılıyor / hiç yazılmıyor (son tarih tek yerden)")
 
     # ── C · çift itme yasası ─────────────────────────────────────────────────────────────────────────────
     ap = govde(r, "private var activePath: [Screen]")
@@ -215,6 +433,9 @@ def main() -> int:
         yasa["L"].append("`kuyrukBilinmiyor` `vm.queue == nil && vm.hata == nil` değil (cevap da hata da yokken kapalı; "
                          "hata tuşu açar: çıkmaz yok)")
 
+    # ── Y · yürütme ─────────────────────────────────────────────────────────────────────────────────────
+    y_ok = yurut(ham, yasa)
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         print("🔴 x348_perde_itme:")
@@ -224,6 +445,7 @@ def main() -> int:
         return 1
     print(f"✅ x348_perde_itme: G {len(YIGINLAR)} yığın gözcülü · T süre itmesiz turda düşer · K kuruluş tek · "
           f"C çift itme kapısı `activePath`te, {ekleyen} ekleme kapıdan / korumalı, dışarıdan 0 ({taranan} dosya) · "
+          f"A ağ son tarihe bağlı · Y {y_ok}/{Y_VAKA} vaka swiftc altında koştu (perde hiçbir yolda açık kalmaz) · "
           "L lobi tuşu kuyruk okunmadan kapalı")
     return 0
 

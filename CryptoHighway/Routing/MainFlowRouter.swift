@@ -87,6 +87,8 @@ final class MainFlowRouter: ObservableObject {
     /// Her trigger için artan session id; safety-net dispatch'in eski session'a
     /// ait dismiss'i yeni push'un üstüne bindirmesini engeller.
     private var loadingSession: Int = 0
+    /// X348 · D2 — en geç kurulan emniyet ağının son tarihi (`showCurtainNow`; ağ oturuma değil buna bakar).
+    private var emniyetSonu: DispatchTime?
 
     private var activePath: [Screen] {
         get {
@@ -361,7 +363,10 @@ final class MainFlowRouter: ObservableObject {
         turBasiYiginlari.removeAll()
         let kurulan = buTurKurulanSure
         buTurKurulanSure = nil
-        guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }
+        // Perde AÇIKKEN süre düşmez (D2 · denetim tur 12 madde 2): `triggerNavLoading` açık perdenin sönüş
+        // görevini iptal etti; kapanışı 120 ms'lik blok yeniden kurar (`showCurtainNow`, tabandaki gibi) ve
+        // geç görünen hedef (`hedefGorundu`) perdeyi yine kapatabilir. Düşürülseydi perde kilitli kalırdı.
+        guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }
         curtainArmedSession = nil
     }
 
@@ -380,7 +385,8 @@ final class MainFlowRouter: ObservableObject {
 
     /// Perdeyi GERÇEKTEN aç (grace penceresi doldu ya da destination bilerek
     /// bekletiyor). Otomatik sönüş + hard-cap emniyeti aynen korunur.
-    private func showCurtainNow(durationMs: Int, session: Int) {
+    /// `session` çağıranın oturumu; X348 D2'den beri ağ oturuma değil son tarihe bağlı (aşağıda).
+    private func showCurtainNow(durationMs: Int, session _: Int) {
         isLoadingDestination = true
         loadingDismissTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(durationMs) * 1_000_000)
@@ -389,11 +395,22 @@ final class MainFlowRouter: ObservableObject {
         }
         // Safety net — Task scheduler MainActor bloke olduğunda dismiss kuyruğa
         // alınamayabilir. Bağımsız main-queue dispatch ile en geç hard-cap'te
-        // overlay zorla kapanır. session check'i, bu arada yeni bir push
-        // başlamışsa onun overlay'ine dokunmamayı garanti eder.
+        // overlay zorla kapanır.
+        //
+        // X348 · D2 — EMNİYET AĞI YASASI: perde hiçbir yolda sonsuza dek açık kalamaz. Eski ağ OTURUMA
+        // bağlıydı (`loadingSession == session`): perde açıkken gelen her `triggerNavLoading` oturumu
+        // artırıp ağı düşürüyordu; yeni oturum perdeyi yeniden açmazsa (itmesiz / yutulan tur) perdeyi
+        // kapatacak kimse kalmıyordu (perde tam ekran dokunuş yutar → uygulama kilitli). Ağ artık SON
+        // TARİHE bağlı: her açılış kendi son tarihini yazar; ağ ateşlendiğinde daha geç bir ağ kuruluysa
+        // ona bırakır (o kapatır), değilse kapatır. `isLoadingDestination = true` yalnız burada yazılır,
+        // yani açık perdenin her an bekleyen bir ağı vardır. Yeni açılış eski ağın kapatmasını erteler:
+        // «yeni push'un overlay'ine dokunmama» güvencesi aynen. Nöbet: `x348_perde_itme_guard` (A + Y).
         let capMs = max(durationMs + 1000, 1500)
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(capMs)) { [weak self] in
-            guard let self, self.loadingSession == session else { return }
+        let son = DispatchTime.now() + .milliseconds(capMs)
+        emniyetSonu = son
+        DispatchQueue.main.asyncAfter(deadline: son) { [weak self] in
+            guard let self, self.isLoadingDestination else { return }
+            if let sonraki = self.emniyetSonu, sonraki > son { return }
             self.isLoadingDestination = false
         }
     }

@@ -21,16 +21,25 @@ YENI = "CryptoHighway/SK/Kabuk/X348Mutant.swift"
 
 KAPI = "            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { return }\n"
 KUR = "        buTurKurulanSure = mySession\n        turSonunuKur()\n"
-TUR_SONU = """    private func turSonu() {
-        turSonuKurulu = false
-        let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }
-        turBasiYiginlari.removeAll()
-        let kurulan = buTurKurulanSure
-        buTurKurulanSure = nil
-        guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }
-        curtainArmedSession = nil
-    }
+TUR_SONU_KAPI = "        guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }\n"
+TUR_SONU = TUR_SONU_KAPI + "        curtainArmedSession = nil\n    }\n"
+ESKI_TUR_SONU_KAPI = "        guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }\n"
+AG = """        let capMs = max(durationMs + 1000, 1500)
+        let son = DispatchTime.now() + .milliseconds(capMs)
+        emniyetSonu = son
+        DispatchQueue.main.asyncAfter(deadline: son) { [weak self] in
+            guard let self, self.isLoadingDestination else { return }
+            if let sonraki = self.emniyetSonu, sonraki > son { return }
+            self.isLoadingDestination = false
+        }
 """
+ESKI_AG = """        let capMs = max(durationMs + 1000, 1500)
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(capMs)) { [weak self] in
+            guard let self, self.loadingSession == session else { return }
+            self.isLoadingDestination = false
+        }
+"""
+SONUS = "            try? await Task.sleep(nanoseconds: UInt64(durationMs) * 1_000_000)\n"
 ITME_MI = "        return !(yeni.count <= eski.count && eski[yeni.count - 1] == uc)\n"
 AYNI = "        guard let uc = eski.last, yeni.count == eski.count + 1, yeni.last == uc else { return false }\n"
 TUS = "                .disabled(vm.yukleniyor || kuyrukBilinmiyor)\n"
@@ -76,13 +85,12 @@ MUTANTLAR = [
      "        DispatchQueue.main.async { [weak self] in self?.turSonu() }\n",
      "        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.turSonu() }\n", "T"),
     ("M11 tur sonu süreyi düşürmez", ROUTER, TUR_SONU, TUR_SONU.replace("        curtainArmedSession = nil\n", ""), "T"),
-    ("M12 tur sonu itme olsa da düşürür", ROUTER, TUR_SONU,
-     TUR_SONU.replace("guard !itildi, let kurulan,", "guard let kurulan,"), "T"),
-    ("M13 tur sonu önceki turun süresini de düşürür", ROUTER, TUR_SONU,
-     TUR_SONU.replace("guard !itildi, let kurulan, curtainArmedSession == kurulan else { return }", "guard !itildi, kurulan != nil else { return }"), "T"),
+    ("M12 tur sonu itme olsa da düşürür", ROUTER, TUR_SONU_KAPI, TUR_SONU_KAPI.replace("guard !itildi, ", "guard "), "T"),
+    ("M13 tur sonu önceki turun süresini de düşürür", ROUTER, TUR_SONU_KAPI,
+     "        guard !itildi, !isLoadingDestination, buTurKurulanSure == nil else { return }\n", "T"),
     ("M14 tur sonu açık perdeyi de kapatır (extendLoading perdesi)", ROUTER, TUR_SONU,
      TUR_SONU.replace("        curtainArmedSession = nil\n", "        curtainArmedSession = nil\n        isLoadingDestination = false\n"), "T"),
-    ("M15 tur sonu görüntüyü boşaltmaz", ROUTER, TUR_SONU, TUR_SONU.replace("        turBasiYiginlari.removeAll()\n", ""), "T"),
+    ("M15 tur sonu görüntüyü boşaltmaz", ROUTER, "        turBasiYiginlari.removeAll()\n", "", "T"),
     ("M16 itmeMi yığın değişmese de itme sayar", ROUTER, ITME_MI, "        return true\n", "T"),
     ("M17 itmeMi derinliği sınamaz (boşalt + aynı hedef itme sayılır)", ROUTER, ITME_MI, "        return eski.last != uc || yeni.count != eski.count\n", "T"),
     ("M18 ikinci kuruluş doğar (pushSettings süreyi kendi kurar)", ROUTER,
@@ -110,6 +118,20 @@ MUTANTLAR = [
     ("M30 kuyrukBilinmiyor hatayı tanımaz (çıkmaz)", LOBI, BILINMIYOR,
      "    private var kuyrukBilinmiyor: Bool { vm.queue == nil }\n", "L"),
     ("M31 kuyrukBilinmiyor hep yanlış", LOBI, BILINMIYOR, "    private var kuyrukBilinmiyor: Bool { false }\n", "L"),
+    # ── D2 · denetim tur 12 madde 2: açık perde kilitli kalamaz ──
+    ("M32 tur sonu açık perdede de süreyi düşürür (D2 kilidi, fde5818c hâli)", ROUTER, TUR_SONU_KAPI, ESKI_TUR_SONU_KAPI, "T"),
+    ("M33 emniyet ağı yeniden oturuma bağlı (fde5818c hâli)", ROUTER, AG, ESKI_AG, "A"),
+    ("M34 emniyet ağı kurulmaz", ROUTER, AG, "", "A"),
+    ("M35 eski ağ daha geç ağı beklemeden kapatır (yeni perdeye dokunur)", ROUTER,
+     "            if let sonraki = self.emniyetSonu, sonraki > son { return }\n", "", "A"),
+    ("M36 son tarih yazılmaz", ROUTER, "        emniyetSonu = son\n", "", "A"),
+    ("M37 son tarih ikinci yerde de yazılır (dismissNavLoading siler)", ROUTER,
+     "    func dismissNavLoading() {\n", "    func dismissNavLoading() {\n        emniyetSonu = nil\n", "A"),
+    ("M38 YÜRÜTME: dalın fde5818c hâli birlikte (tur sonu + oturum ağı) — koşum kilidi yakalar", ROUTER, None, None, "Y"),
+    ("M39 YÜRÜTME: sönüş görevi 10 kat geç (metin yasası görmez)", ROUTER, SONUS,
+     SONUS.replace("1_000_000", "10_000_000"), "Y"),
+    ("M40 YÜRÜTME: perde 120 değil 1200 ms sonra açılır (metin yasası görmez)", ROUTER,
+     "deadline: .now() + .milliseconds(120)", "deadline: .now() + .milliseconds(1200)", "Y"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]
 
@@ -140,6 +162,16 @@ def main() -> int:
                 p.write_text(yeni, encoding="utf-8")
                 k, c = kos(kopya)
                 p.unlink()
+            elif eski is None:
+                p = kopya / dosya
+                t = p.read_text(encoding="utf-8")
+                if TUR_SONU_KAPI not in t or AG not in t:
+                    print(f"🔴 {ad}: çapa yok ({dosya})")
+                    continue
+                p.write_text(t.replace(TUR_SONU_KAPI, ESKI_TUR_SONU_KAPI, 1).replace(AG, ESKI_AG, 1)
+                             .replace("session _: Int", "session: Int", 1), encoding="utf-8")
+                k, c = kos(kopya)
+                p.write_text(t, encoding="utf-8")
             else:
                 p = kopya / dosya
                 t = p.read_text(encoding="utf-8")
