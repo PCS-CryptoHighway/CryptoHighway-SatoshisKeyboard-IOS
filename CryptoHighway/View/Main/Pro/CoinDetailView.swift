@@ -64,7 +64,8 @@ struct CoinDetailView: View {
                                 changePct: isItemContext ? nil         : marketVM.dayChangePctBilinen,
                                 high24:    isItemContext ? itemHigh24  : marketVM.day24High,
                                 low24:     isItemContext ? itemLow24   : marketVM.day24Low,
-                                vol24:     isItemContext ? itemVol24   : marketVM.day24Vol
+                                vol24:     isItemContext ? itemVol24   : marketVM.day24Vol,
+                                yuzdeBekleniyor: !isItemContext   // Onay 291: coin bağlamı geçici; eşya bağlamı kaynaksız
                             )
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(20))

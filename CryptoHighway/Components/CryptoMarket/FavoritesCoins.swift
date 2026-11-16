@@ -77,6 +77,7 @@ struct FavoritesRow<PriceContent: View>: View {
                             pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)
                         )
                         .contentTransition(.numericText())
+                        .sk24SaatSesi(pnl, bekleniyor: pnl == "—")   // Onay 291 kalem 2: arama satırı, geçici «—»
                 }
             }
         }

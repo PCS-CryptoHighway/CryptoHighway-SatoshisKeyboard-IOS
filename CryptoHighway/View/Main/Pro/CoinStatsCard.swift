@@ -21,7 +21,8 @@ struct CoinStatsCard: View {
                 changeItem(label: "5m",  value: change5m)
                 changeItem(label: "1h",  value: change1h)
                 changeItem(label: "6h",  value: change6h)
-                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h)
+                // Onay 291 kalem 2: yalnız «24sa» geçici (değer okunacak); 5m · 1h · 6h kaynaksız, etiket ALMAZ.
+                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: true)
             }
 
             // MARK: Vol row
@@ -94,16 +95,24 @@ struct CoinStatsCard: View {
     // MARK: - Helpers
 
     @ViewBuilder
-    private func changeItem(label: String, value: Double?) -> some View {
+    private func changeItem(label: String, value: Double?, bekleyenSes: Bool = false) -> some View {
         let color: Color = value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(Color.rdlSolukIkincil)
             // K6 (I-K6-9): EN `+1.20%` · TR `+%1,20`; sıfır işaretsiz.
-            Text(value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—")
-                .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(color)
+            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"
+            if bekleyenSes {
+                Text(metin)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(color)
+                    .sk24SaatSesi(metin, bekleniyor: value == nil)
+            } else {
+                Text(metin)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(color)
+            }
         }
     }
 

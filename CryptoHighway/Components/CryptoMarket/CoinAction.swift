@@ -26,6 +26,7 @@ struct CoinAction: View {
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(pnlRengi)
                     .contentTransition(.numericText())
+                    .sk24SaatSesi(pnl, bekleniyor: pnl == "—")   // Onay 291 kalem 2: Piyasa başlığı, geçici «—»
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(2))
                     .background(

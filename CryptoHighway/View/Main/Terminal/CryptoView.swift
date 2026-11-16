@@ -446,6 +446,7 @@ struct CryptoView: View {
                                 high24: marketVM.day24High,
                                 low24: marketVM.day24Low,
                                 vol24: marketVM.day24Vol,
+                                yuzdeBekleniyor: true,   // Onay 291 kalem 2: Pro coin başlığı, geçici «—%» (aynı model)
                                 besleme: skKabukIcinde ? beslemeDurumu : nil
                             )
 

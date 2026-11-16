@@ -70,6 +70,8 @@ struct CryptoTickerRow: View {
                     .font(.inter(normalize(12), weight: .medium))
                     // X346: bilinmeyen yüzde (.nan → «—») soluk, yeşil değil (aynı satırın bilinmeyen fiyat kalıbı).
                     .foregroundStyle(yuzde24.isFinite ? (isPositive ? Color.green : Color.red) : Color.rdlSoluk)
+                    // Onay 291 kalem 2: liste satırının yüzdesi, geçici «—» (`.nan`); fiyatın «—»su «ÇEVRİMDIŞI» kalır.
+                    .sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)
             }
         }
         .padding(normalize(12))

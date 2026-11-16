@@ -3240,6 +3240,7 @@
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
 "onboarding.s4.locked.a11y" = "Not yet — earn this path";
 "market.price.stale.a11y" = "Last trade over 24 hours ago";
+"market.change24h.waiting.a11y" = "Waiting for 24h change";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
 "guest.link.tryAnother" = "USE ANOTHER E-MAIL";

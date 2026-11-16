@@ -108,6 +108,7 @@ struct ProCoinCard: View {
                             .contentTransition(.numericText())
                             .animation(RDLMotion.honest(RDLMotion.reveal), value: dayChangePct)
                             .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                            .sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)   // Onay 291 kalem 2: Pro başlık kartı, geçici «—»
                     }
                 }
 

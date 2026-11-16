@@ -25,6 +25,9 @@ struct CoinValue: View {
     let high24: Double
     let low24: Double
     let vol24: Double
+    /// Onay 291 kalem 2 — bilinmeyen yüzde GEÇİCİ mi (değer okunacak: coin bağlamı). `CoinValue` iki hâli kendisi ayıramaz
+    /// (ikisinde de `nil`); çağıran verir. Eşya bağlamının «—%»sı kaynaksız (kalıcı): `false`, etiket yok.
+    var yuzdeBekleniyor: Bool = false
     /// SK: fiyat akışının durumu — rozet çifti `● LIVE · VIRTUAL $` (canlı dil
     /// KARAR; notu §2.2). `nil` = Classic: bugünkü tek çip (metni E-0'da
     /// "VIRTUAL $" oldu).
@@ -44,6 +47,8 @@ struct CoinValue: View {
     @State private var tickUp: Bool = true
     @State private var lastTickPrice: Double = 0
     private var tickColor: Color { tickUp ? Color.rdlKazancCH : Color.rdlZararCH }
+
+    private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%" }
 
     var body: some View {
         HStack {
@@ -123,8 +128,10 @@ struct CoinValue: View {
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                        // Onay 291 NOT-10: tutar ve yüzde birlikte bilinmezken tek öğe, tek etiket (yüzdenin etiketi söyler).
+                        .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)
 
-                    Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")
+                    Text(yuzdeMetni)
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(yuzdeRengi)
                         .padding(.vertical, normalizeHeight(2))
@@ -136,6 +143,7 @@ struct CoinValue: View {
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: changePct)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                        .sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor)   // Onay 291 kalem 2
                 }
             }
 

@@ -3167,6 +3167,7 @@
 "account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";
 "onboarding.s4.locked.a11y" = "Henüz değil — bu yolu kazan";
 "market.price.stale.a11y" = "Son işlem 24 saatten eski";
+"market.change24h.waiting.a11y" = "24 saatlik değişim bekleniyor";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
 "guest.link.tryAnother" = "BAŞKA E-POSTA KULLAN";
