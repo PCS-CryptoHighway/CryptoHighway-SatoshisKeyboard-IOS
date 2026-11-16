@@ -231,7 +231,7 @@ def main() -> int:
         for parca, neden in (("SKIlerlemeServisi.ortak.yol.veri?.trial", "trial'ı `yol.veri?.trial`dan okumuyor"),
                              ("SKDenemeKurali.cip(", "`SKDenemeKurali.cip` sormuyor"),
                              ('"sk.bar.guide"', "GUIDE dalı kalktı (eksiltme)"),
-                             ("TimelineView(.countdown(deadline:", "saat `TimelineView(.countdown(deadline:))` (CountdownCadence) değil"),
+                             ("SKSayacTakvimi(.countdown(deadline:", "saat `SKSayacTakvimi(.countdown(deadline:))` (CountdownCadence) değil"),
                              (".rdlYazi(.rozet)", "rol rozet (`rdlYazi(.rozet)`) değil")):
             if parca not in cip:
                 yasa["G5"].append(f"çip {neden}")

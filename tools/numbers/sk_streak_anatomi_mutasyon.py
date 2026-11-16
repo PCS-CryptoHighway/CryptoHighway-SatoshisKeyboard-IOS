@@ -32,7 +32,7 @@ MUTASYONLAR = [
      "TrueScale.exact(SKSeriGold.gold(gun: gun), dil: AppLocale.paraDili)",
      "TrueScale.exact(min(60, 10 + 2 * (gun - 1)), dil: AppLocale.paraDili)"),
     ("M6 saat kare kadansına döner", "A6", GORUNUM,
-     "TimelineView(.countdown(deadline: DayClock.nextResetUTC()))", "TimelineView(.animation)"),
+     "SKSayacTakvimi(.countdown(deadline: DayClock.nextResetUTC()))", "TimelineView(.animation)"),
     ("M8 ilk hafta görevlerin önüne kayar", "A1", GORUNUM,
      "                QuestStripView()\n                ilkHafta\n",
      "                ilkHafta\n                QuestStripView()\n"),

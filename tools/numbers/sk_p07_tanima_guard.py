@@ -177,7 +177,7 @@ def main() -> int:
         ("guard kalanMs.isFinite, kalanMs > 0 else { return .okunuyor }", "sayaç 0'da donuyor"),
         ('case .sayiyor(let n):\n                    // d3 N1: «… IN» başlığı yalnız sayarken; ara hâlde «READING THE BOOK…» tek başına (asılı başlık yok).\n'
          '                    Text(verbatim: AppLocale.t("sk.train.p07.sayac"', "ara hâlde «SELLING INTO THE BOOK IN» başlığı asılı (d3 N1)"),
-        ("TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor (d1 D1)"),
+        ("SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true)) { an in", "sayaç takvimi sunucu anını cihaz bitişi sayıyor (d1 D1)"),
         # d2 B1: sunucu kilidi + KILIT_SN + dolumu tek istekte yapar → istek sürerken sayaç ders sabitiyle.
         ("if let a = kilitAniMs {\n                SKP07SayacOrtusu(hedefMs: SKP07Saf.yerelHedefMs(kilitAniMs: a, kilitSn: k.kilitSn))",
          "kilit isteği sürerken sayaç yok (d2 B1)"),

@@ -91,7 +91,7 @@ DETEKTOR_SINAVI = [
     ("TimelineView(.periodic(from: .now, by: 1.0)) { _ in", True),
     ("TimelineView(.periodic(from: .now, by: 60)) { _ in", True),
     ("TimelineView(.periodic(from: .now, by: 1.0 / 20.0)) { ctx in", False),
-    ("TimelineView(.countdown(deadline: resetDeadline)) { _ in", False),
+    ("SKSayacTakvimi(.countdown(deadline: resetDeadline)) { _ in", False),
 ]
 
 

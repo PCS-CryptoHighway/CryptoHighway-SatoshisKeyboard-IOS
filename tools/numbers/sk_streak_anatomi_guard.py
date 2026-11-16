@@ -147,7 +147,7 @@ def main() -> int:
         ihlal.append("A5 gold formülü görünümde yazılmış (tek kaynak SKSeriGold)")
 
     # A6
-    tl = gor.count("TimelineView(")
+    tl = gor.count("TimelineView(") + gor.count("SKSayacTakvimi(")   # X347b: geri sayım yaprağı çekirdeğin kapısından
     if tl != 1:
         ihlal.append(f"A6 TimelineView sayısı {tl} (tam 1 olmalı)")
     if tl and ".countdown(" not in gor:

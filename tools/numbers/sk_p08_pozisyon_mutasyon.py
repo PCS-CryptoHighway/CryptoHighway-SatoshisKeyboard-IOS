@@ -87,8 +87,8 @@ MUTANTLAR = [
     ("T5h CLOSE meşgul değil", PAR, "                                   yukleniyor: mesgul, bas: kapat)", "                                   bas: kapat)"),
     ("T5i kaydırıcı OFFLINE açık", PAR, "adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "adim: kaldiracAraligi.adim, acik: true,"),
     # ── T6 ritim ──
-    ("K1a sayaç sabit saniyelik (554)", PAR, "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
-     "TimelineView(CountdownSchedule(deadline: nil)) { an in"),
+    ("K1a sayaç sabit saniyelik (554)", PAR, "SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
+     "SKSayacTakvimi(CountdownSchedule(deadline: nil)) { an in"),
     ("K1b tazeleme animasyonlu (554)", KAL, "            .transaction { t in t.animation = nil }\n", ""),
     ("T6a tazeleme arka planda", KAL, "TazelemeAnahtari(tur: tur.id, etkin: gorunur && onde && baglam.okumaHatasi == nil)",
      "TazelemeAnahtari(tur: tur.id, etkin: true)"),

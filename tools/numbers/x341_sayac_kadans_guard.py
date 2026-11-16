@@ -257,7 +257,7 @@ def main() -> int:
     for rel, t in kodlar.items():
         if rel == KADANS:
             continue
-        takvimli = len(re.findall(r"TimelineView\((\.countdown\(|CountdownSchedule\()", t))
+        takvimli = len(re.findall(r"SKSayacTakvimi\((\.countdown\(|CountdownSchedule\()", t))
         yuzey += takvimli
         for m in re.finditer(r"\.periodic\([^\n]*by:\s*CountdownCadence\.interval\(", t):
             periodic.append(f"{rel}:{t.count(chr(10), 0, m.start()) + 1}")

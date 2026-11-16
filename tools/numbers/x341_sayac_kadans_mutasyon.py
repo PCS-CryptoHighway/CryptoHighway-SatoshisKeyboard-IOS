@@ -52,7 +52,7 @@ MUTANTLAR = [
      "[kalanSaniye(hedefMs, simdi: simdi)].map { String(", "T"),
     ("M15 Arena Royale sayacı doğrudan sure", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { SKM3Bicim.sure($0) }", "T"),
     ("M16 P09 SPACE sayacı yine kurulumda donan kadans", REJIM,
-     "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in",
+     "SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in",
      "TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (hedef / 1_000) - Date().timeIntervalSince1970))) { t in", "P"),
     ("M17 P06 sayacı yine P06 biçimi (kapanan borç)", YAYMA, "Text(verbatim: kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)",
      "Text(verbatim: kalanMs > 0 ? SKIkiPlanSunum.sure(kalanMs)", "K"),

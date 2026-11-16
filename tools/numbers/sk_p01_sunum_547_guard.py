@@ -202,7 +202,7 @@ def kablo(yasa: dict[str, list[str]], tpsl: str, parca: str) -> None:
         "TP payı amber %35": ".fill(SKTrainRolSunum.renk(.tp).opacity(0.35))",
         "giriş işareti veri 2 pt": "isaret(w * bilet.giris, genislik: 2, renk: SKTrainRolSunum.renk(.giris), h: h)",
         "fiyat işareti metin 3 pt": "isaret(w * f, genislik: 3, renk: .rdlMetin, h: h)",
-        "geçen süre saniyelik (tek kadans yardımcısı)": "TimelineView(CountdownSchedule(deadline: nil, saniyelik: true))",
+        "geçen süre saniyelik (tek kadans yardımcısı)": "SKSayacTakvimi(CountdownSchedule(deadline: nil, saniyelik: true))",
         "geçen süre saf tablodan": "let saniye = TimeInterval(SKP01Sunum.gecenSaniye(girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000))",
         "geçen süre tek biçimleyici (aşağı)": "SKM3Bicim.gecen(saniye)",
         "tuş yalnız başlatta basılır": "acik: tus.basilir && !mesgul",

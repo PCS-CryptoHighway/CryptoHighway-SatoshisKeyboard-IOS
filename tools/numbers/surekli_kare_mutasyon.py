@@ -53,7 +53,7 @@ MUTASYONLAR = [
         "KONTROL-1 · `.countdown` bu yasanın konusu değil",
         "—", TAVANLI,
         "TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in",
-        "TimelineView(.countdown(secondsLeft: 3)) { timeline in",
+        "SKSayacTakvimi(.countdown(secondsLeft: 3)) { timeline in",
         "YESIL",
     ),
     (

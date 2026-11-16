@@ -19,7 +19,7 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       ailesi (D:SS «4:59» · saat «00:04:59» · P09 «04:59» · `.hms` «4 dk 59 sn», 1 dakikanın altında «59 sn») ·
       durağan satırın son 59 saniyesi «0 dk».
   D · Deneme: üst çubuk çipi ve açılım sineması `SKDenemeKurali.sayacMetni` (tek kapı); `saatMetni(` yalnız onun
-      yakın dalında; sinema satırı takvimli (`TimelineView(.countdown(deadline: bitisAni))`).
+      yakın dalında; sinema satırı takvimli (`SKSayacTakvimi(.countdown(deadline: bitisAni))`).
   R · Sinyal şeridi: biçim çağrısı saf bloğun DIŞINDA — görünüm `bicim: SKM3Bicim.geriSayim` verir.
   P · Train P14 × 2 · P08 · P06 × 2: `SKM3Bicim.geriSayim` (`SKIkiPlanSunum.sure` çağrısı uygulamada 0; P06'nın bayt
       çivisi `sk_p14_gosterge_guard` G3'te adlı X347 istisnasıyla, orkestra KARAR'ı — plan § 0.3 rol kuralı).
@@ -27,7 +27,7 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       yaprağında (`CountdownSchedule(deadline: nil, saniyelik: true)`).
   C · Sayaç YAPRAKTA (Arcade · Events; denetim tur 9): ekranın kökünde takvim YOK — bütün içerik tek takvimin
       kapanışındayken bir sayaç son 5 dakikasına girince (1 dk'lık havuzla hep) tur masası + ızgara + listeler saniyede
-      bir yeniden kuruluyordu; boş listede bile saniyede bir uyanıyordu. Her sayaç kendi `TimelineView(.countdown(
+      bir yeniden kuruluyordu; boş listede bile saniyede bir uyanıyordu. Her sayaç kendi `SKSayacTakvimi(.countdown(
       deadline:))` yaprağında; kök ve kartlar saat parametresi (`simdi`) taşımaz; tur masasının son 5 saniye vurgusu iki
       anlık `.explicit` takviminde. Çok bitişli takvim (`otekiler` · `.countdown(deadlines:)`) yok.
       Aynı kalıp, aynı yol (4. tur): Arena Royale lobi kartı ve Train P08 pozisyon kartı — sayaç metni yaprakta; P08'in
@@ -39,8 +39,8 @@ satırdır, VoiceOver'a kısaltmasız okunur.
       kart · tuş) — kart yeniden yaprağın içine alınırsa kırmızı.
   N · Yuvarlanan sayaç rakamı kendi katmanında (X256 emsali): `.contentTransition(.numericText())` taşıyan sayaç satırı
       `.skKendiKatmani()` de taşır (yoksa satırın tamamı her animasyon karesinde yeniden boyanır).
-  G · Sayacın KENDİ takvimi: sayaç metni basan her satır bir GERİ SAYIM takviminin (`TimelineView(.countdown(…))` /
-      `TimelineView(CountdownSchedule(…))`) kapanış bloğunun içindedir — ya da satırın işlevi o blokta çağrılır (tek
+  G · Sayacın KENDİ takvimi: sayaç metni basan her satır bir GERİ SAYIM takviminin (`SKSayacTakvimi(.countdown(…))` /
+      `SKSayacTakvimi(CountdownSchedule(…))`) kapanış bloğunun içindedir — ya da satırın işlevi o blokta çağrılır (tek
       sekme: `sayacIcerigi` · `denemeCipi` · `serit` …). Dosyada herhangi bir `TimelineView(` yetmez. Bilerek durağan
       satırlar `DURAGAN`da, gerekçeli; onların biçimi (`TimeWindow.uzak`) ve sesli etiketi `DURAGAN_SATIR`da çivili.
   L · Tek satır: sayaç metni basan her `Text` zincirinde `.skTekSatir()` / `.lineLimit(1)` (muafiyet `L_MUAF`, gerekçeli).
@@ -119,6 +119,11 @@ YAPRAK_BILESEN = ("SK/Ekranlar/Arcade/SKTurMasasi.swift", "SK/Ekranlar/Arcade/SK
 # C · yaprak boyu: bu dosyalardaki HER geri sayım takvimi yalnız sayaç metnini / süre çubuğunu sarar.
 ITKI, CAGRI_K, AKIS = "SK/Train/Kalip/SKKalipItki.swift", "SK/Train/Kalip/SKKalipCagri.swift", "SK/Train/Kalip/SKKalipAkis.swift"
 YAPRAK_BOYU = YAPRAK_BILESEN + ("SK/Arena/SKArenaRoyaleEkrani.swift", P08, ITKI, CAGRI_K, AKIS, ARENA_DUEL)
+# B2 · doğrudan `TimelineView(CountdownSchedule…)` izni: bayt çivili P06 dalı (G3), bitişi hep bilinen `Date(…)`.
+DOGRUDAN_TAKVIM = {YAYMA: 1}
+YAPRAK_CAGRI = {"Text", "SKOlcekCubugu", "SKRozet", "String", "Int", "Double", "TimeInterval", "Date", "max", "min",
+                "skParaYonRengi", "sayiSabiti"}
+YAPRAK_CAGRI_IZIN = {("SK/Arena/SKArenaDuelEkrani.swift", "sutun"): "«waited» sütunu: etiket + değer, iki `Text` (kart değil)"}
 YAPRAK_KAP = re.compile(r"\b(?:VStack|HStack|ZStack|LazyVStack|LazyHStack|LazyVGrid|ForEach|ScrollView|SKYuzeyKarti|SKAksiyonTusu|Button)\b")
 # L · tek satır sözleşmesi dışı (dosya, satır parçası) → gerekçe.
 L_MUAF = {
@@ -315,7 +320,7 @@ def swiftc_sinav(yasa, kodlar: dict[str, str]) -> bool:
 def takvim_bloklari(t: str) -> list[tuple[int, int]]:
     """Dosyadaki GERİ SAYIM takvimlerinin kapanış blokları: (başlangıç, bitiş) karakter aralığı."""
     cikti = []
-    for m in re.finditer(r"TimelineView\((?=\.countdown\(|CountdownSchedule\()", t):
+    for m in re.finditer(r"(?:SKSayacTakvimi|TimelineView)\((?=\.countdown\(|CountdownSchedule\()", t):
         d, k = 0, m.end() - 1
         while k < len(t):
             if t[k] == "(":
@@ -359,6 +364,16 @@ def takvimde(t: str, satirlar: list[str], i: int) -> bool:
     return False
 
 
+def zincir_dar(satirlar: list[str], i: int) -> str:
+    """Satır + onu izleyen değiştirici satırları (`.` ile başlayan) — o `Text`in kendi zinciri."""
+    pen = [satirlar[i]]
+    for t in satirlar[i + 1:i + 12]:
+        if not t.strip().startswith("."):
+            break
+        pen.append(t)
+    return "\n".join(pen)
+
+
 def zincir(satirlar: list[str], i: int) -> str:
     """Sayaç çağrısının `Text` zinciri: çağrı satırından ilk `}` ile başlayan satıra dek (en çok 18 satır)."""
     pen = []
@@ -386,7 +401,7 @@ def main() -> int:
     ub, tor = kodlar.get(USTBAR, ""), kodlar.get(TOREN, "")
     yasa("D", 'Text(verbatim: " " + SKDenemeKurali.sayacMetni(d.kalanMs) + " · ")' in ub, "üst çubuk çipi `SKDenemeKurali.sayacMetni` basmıyor")
     yasa("D", "saatMetni(" not in ub, "üst çubuk çipi `saatMetni`yi doğrudan basıyor (10 sn'lik tikte saniye)")
-    yasa("D", "TimelineView(.countdown(deadline: denemeBitisi(trial)))" in ub, "üst çubuk çipi geri sayım takviminde değil")
+    yasa("D", "SKSayacTakvimi(.countdown(deadline: denemeBitisi(trial)))" in ub, "üst çubuk çipi geri sayım takviminde değil")
     yasa("D", "TimeWindow.sayac(sayacSaniyesi(kalanMs)){_insaatMetni(kalanMs)}" in bosluksuz(blok(tor, "static func sayacMetni(")),
          "`SKDenemeKurali.sayacMetni` tek kapıdan (`TimeWindow.sayac`) geçmiyor")
     yasa("D", "Int(max(0,(kalanMs+999)/1000))" in bosluksuz(blok(tor, "private static func sayacSaniyesi(")), "deneme saniyesi `saatMetni` gibi yukarı yuvarlanmıyor")
@@ -408,7 +423,7 @@ def main() -> int:
     yasa("D", ym.count("icerik().environment(\\.skYaziOlcegi, olcek * b[") == 5 and "ViewThatFits(in: .horizontal)" in ym
          and bool(re.search(r"yuva\(\)\s*\.hidden\(\)\s*\.overlay \{", ym)),
          "`SKYuvaMetni` şerit basamaklarını atadan gelen ölçeğe göre denemiyor (punto + aralık birlikte)")
-    m = re.search(r"TimelineView\(\.countdown\(deadline: bitisAni\)\) \{ _ in\s*let kalan = kalanMs\s*Text\(String\(format: AppLocale\.t\(\"sk\.deneme\.acilim\.kalan\"\), SKDenemeKurali\.sayacMetni\(kalan\)\)\)", tor)
+    m = re.search(r"SKSayacTakvimi\(\.countdown\(deadline: bitisAni\)\) \{ _ in\s*let kalan = kalanMs\s*Text\(String\(format: AppLocale\.t\(\"sk\.deneme\.acilim\.kalan\"\), SKDenemeKurali\.sayacMetni\(kalan\)\)\)", tor)
     yasa("D", bool(m), "sinemanın kalan süre satırı takvimli değil (durağan okuma donar)")
 
     # R · sinyal şeridi: biçim saf bloğun dışında.
@@ -432,10 +447,10 @@ def main() -> int:
 
     # A · Arena.
     ao, ad = kodlar.get(ARENA_ORTAK, ""), kodlar.get(ARENA_DUEL, "")
-    yasa("A", bool(re.search(r"TimelineView\(\.countdown\(deadline: Date\(\)\.addingTimeInterval\(Self\.kesimeKalan\(Date\(\)\)\)\)\) \{ an in\s*let kalan = Self\.kesimeKalan\(an\.date\)", ao)),
+    yasa("A", bool(re.search(r"SKSayacTakvimi\(\.countdown\(deadline: Date\(\)\.addingTimeInterval\(Self\.kesimeKalan\(Date\(\)\)\)\)\) \{ an in\s*let kalan = Self\.kesimeKalan\(an\.date\)", ao)),
          "kurul kesimi satırı takvimli değil")
     yasa("A", "geriSayim(Self.kesimeKalan(Date()))" not in ao, "kurul kesimi gövdede bir kez okunuyor (durağan; son 5 dakikada donar)")
-    yasa("A", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: nil, saniyelik: true\)\) \{ an in\s*sutun\(SKArenaMetin\.t\(\"arena\.queue\.waited\"\), SKM3Bicim\.sure\(TimeInterval\(vm\.beklenen\(an\.date\)\)\)\)", ad)),
+    yasa("A", bool(re.search(r"SKSayacTakvimi\(CountdownSchedule\(deadline: nil, saniyelik: true\)\) \{ an in\s*sutun\(SKArenaMetin\.t\(\"arena\.queue\.waited\"\), SKM3Bicim\.sure\(TimeInterval\(vm\.beklenen\(an\.date\)\)\)\)", ad)),
          "«waited» kendi saniyelik yaprağında değil (geri sayım kadansında onar onar atlar)")
     yasa("A", "vm.beklenen(ctx.date)" not in ad, "«waited» kartın geri sayım takviminden okunuyor")
 
@@ -444,23 +459,23 @@ def main() -> int:
     yasa("C", "otekiler" not in kd and "deadlines:" not in kd, "çekirdekte çok bitişli takvim (`otekiler` / `.countdown(deadlines:)`) — tek takvim bütün sayfayı kurdurur")
     for rel in YAPRAK_KOK:
         t = kodlar.get(rel, "")
-        yasa("C", "TimelineView(" not in t, f"{rel}: ekranın kökünde takvim — bütün içerik her tikte yeniden kurulur (sayaç kart başına yaprak olmalı)")
+        yasa("C", "TimelineView(" not in t and "SKSayacTakvimi(" not in t, f"{rel}: ekranın kökünde takvim — bütün içerik her tikte yeniden kurulur (sayaç kart başına yaprak olmalı)")
         yasa("C", "private var icerik: some View {" in t and "simdi" not in t, f"{rel}: içerik saat parametresi taşıyor (`simdi`)")
     for rel in YAPRAK_BILESEN:
         t = kodlar.get(rel, "")
         yasa("C", "let simdi: Date" not in t and "simdi: simdi" not in t, f"{rel}: bileşen saatini dışarıdan alıyor (`simdi`) — sayaç kendi yaprağında değil")
-        yasa("C", "TimelineView(.countdown(deadline:" in t, f"{rel}: sayaç yaprağı (`TimelineView(.countdown(deadline:))`) yok")
+        yasa("C", "SKSayacTakvimi(.countdown(deadline:" in t, f"{rel}: sayaç yaprağı (`SKSayacTakvimi(.countdown(deadline:))`) yok")
     tm = kodlar.get("SK/Ekranlar/Arcade/SKTurMasasi.swift", "")
     yasa("C", "TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in" in tm and "kilit.map { [$0.addingTimeInterval(-5), $0] } ?? [.distantFuture]" in tm,
          "tur masasının son 5 saniye vurgusu iki anlık takvimde değil (kart saniyede bir kurulur ya da vurgu hiç dönmez)")
     ry = kodlar.get("SK/Arena/SKArenaRoyaleEkrani.swift", "")
-    yasa("C", bool(re.search(r"TimelineView\(\.countdown\(deadline: vm\.baslangicAni\)\) \{ ctx in\s*let kalan = vm\.baslangicaKalan\(ctx\.date\)\s*Text\(verbatim: kalan\.map", ry))
-         and ry.count("TimelineView(.countdown(deadline: vm.baslangicAni))") == 1,
+    yasa("C", bool(re.search(r"SKSayacTakvimi\(\.countdown\(deadline: vm\.baslangicAni\)\) \{ ctx in\s*let kalan = vm\.baslangicaKalan\(ctx\.date\)\s*Text\(verbatim: kalan\.map", ry))
+         and ry.count("SKSayacTakvimi(.countdown(deadline: vm.baslangicAni))") == 1,
          "Arena Royale lobi kartı: sayaç yaprakta değil (bütün kart takvim kapanışında, son 5 dakikada saniyede bir kurulur)")
     yasa("C", "TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in" in p08
          and "return [an, an.addingTimeInterval(1)]" in blok(p08, "private static func fundingAnlari("),
          "P08 pozisyon kartı sayaç takviminin kapanışında (ara hâl için iki anlık `.explicit` takvim yeter)")
-    yasa("C", bool(re.search(r"TimelineView\(CountdownSchedule\(deadline: Date\(timeIntervalSince1970: g\.funding\.sonrakiMs / 1_000\)\)\) \{ an in\s*"
+    yasa("C", bool(re.search(r"SKSayacTakvimi\(CountdownSchedule\(deadline: Date\(timeIntervalSince1970: g\.funding\.sonrakiMs / 1_000\)\)\) \{ an in\s*"
                              r"let simdiMs: Double = SKTrainZaman\.simdi\(an\.date\)\.timeIntervalSince1970 \* 1_000\s*Text\(verbatim: String\(format: AppLocale\.t\(\"sk\.train\.p08\.fundingSonraki\"", p08)),
          "P08 funding sayacı yaprakta değil (`fundingSatiri` içinde, yalnız sayaç metnini saran geri sayım takvimi)")
     for rel, t in kodlar.items():
@@ -480,11 +495,25 @@ def main() -> int:
             yasa("C", ic.count("Text(") <= 1, f"{yer}: geri sayım takviminde {ic.count('Text(')} `Text` (yaprak tek sayaç metni sarar)")
             kap = sorted(set(YAPRAK_KAP.findall(ic)))
             yasa("C", not kap, f"{yer}: geri sayım takviminde kap / kart / tuş ({', '.join(kap)}) — bütün kart her tikte kurulur")
+            # Denetim tur 14: kart gövdesi bir işleve taşınıp yaprakta çağrılırsa (`{ an in govde(an) }`) boy yasası görmez.
+            # Yaprakta serbest çağrı yalnız `Text` / çubuk / rozet ve değer kurucuları; gerekçeli istisna `YAPRAK_CAGRI_IZIN`.
+            for cagri in sorted(set(re.findall(r"(?<![.\w])([A-Za-z_]\w*)\(", ic))):
+                if cagri not in YAPRAK_CAGRI and (rel, cagri) not in YAPRAK_CAGRI_IZIN:
+                    yasa("C", False, f"{yer}: geri sayım yaprağında `{cagri}(` — yaprak yalnız `Text` / `SKOlcekCubugu` / `SKRozet` çizer (gövde işlevi kart kurar)")
     yasa("V", yaprak_sayisi >= 14, f"yaprak boyu taranan takvim {yaprak_sayisi} < 14 (tarama kör)")
     # B · bilinmeyen bitişte takvim uyanmaz (çekirdek) · bilerek saniyelik bitişsiz takvim yalnız tablodaki yerlerde.
     sch = blok(kd, "struct CountdownSchedule: TimelineSchedule {")
     yasa("B", "let durur = deadline == nil && !saniyelik" in sch and "if durur { return nil }" in sch and "var saniyelik: Bool = false" in sch,
          "`CountdownSchedule` bitişi bilinmeyen geri sayımda uyanıyor (bitişsiz = koşulsuz 1 Hz; tek kare çizmeli)")
+    # B2 · bilinmeyen → bilinen geçişinde takvim yeniden kurulur (denetim tur 14): kimlik bitişin bilinip bilinmemesine bağlı,
+    # tek yerde (`SKSayacTakvimi`); geri sayım takvimi doğrudan `TimelineView`le kurulmaz (izin: bayt çivili P06, bitişi hep bilinen).
+    sk = bosluksuz(blok(kd, "struct SKSayacTakvimi<Icerik: View>: View {"))
+    yasa("B", "TimelineView(takvim){icerik($0)}.id(takvim.deadline==nil)" in sk,
+         "`SKSayacTakvimi` kimliği bitişin bilinip bilinmemesine bağlı değil (`.id(takvim.deadline == nil)`) — bitiş sonradan gelince sayaç donar")
+    for rel, t in kodlar.items():
+        n = len(re.findall(r"TimelineView\((?:\.countdown\(|CountdownSchedule\()", t))
+        yasa("B", n == DOGRUDAN_TAKVIM.get(rel, 0), f"{rel}: geri sayım takvimi doğrudan `TimelineView` ile ({n}; izin {DOGRUDAN_TAKVIM.get(rel, 0)}) — `SKSayacTakvimi` kimlik geçişini taşır")
+    yasa("V", sum(t.count("SKSayacTakvimi(") for t in kodlar.values()) >= 45, "`SKSayacTakvimi` çağrısı < 45 (tarama kör)")
     for rel, t in kodlar.items():
         n = len(re.findall(r"CountdownSchedule\(deadline: nil\b", t))
         ns = t.count("CountdownSchedule(deadline: nil, saniyelik: true)")
@@ -493,28 +522,49 @@ def main() -> int:
         yasa("B", ns == izin, f"{rel}: bilerek saniyelik bitişsiz takvim {ns} ≠ tablo {izin} (`SANIYELIK`, gerekçe yaz)")
         yasa("B", "saniyelik: true" not in t.replace("CountdownSchedule(deadline: nil, saniyelik: true)", ""),
              f"{rel}: `saniyelik: true` bitişi olan takvimde (anlamsız) ya da başka biçimde")
-    # K · İngilizce kalan kademe / klavye adı büyük harf rolünde yerelsiz büyür.
+    # K · İngilizce kalan kademe / klavye adı büyük harf rolünde yerelsiz büyür. Ad aynı satırda `Text(`e girmese de izlenir
+    # (denetim tur 14): `let ad = …` değişkeni ve adı kuran `var ad: String { … }` / `func ad(…) -> String` — basıldığı her
+    # `Text` zincirinin rolüne bakılır.
     ad_sayisi = 0
     for rel, t in sorted(kodlar.items()):
         L = t.split("\n")
         for i, s_ in enumerate(L):
-            if not AD.search(s_) or re.search(r"\bfunc \w+\(", s_) or "Text(" not in s_ and "let kademe" not in s_:
+            if not AD.search(s_) or re.search(r"\bfunc (?:kademeAdi|klavyeAdi|gorunenAd)\(", s_):
                 continue
             ad_sayisi += 1
-            if KASA_ROL.search(zincir(L, i)):
-                yasa("K", ".buyukHarf(" in s_, f"{rel}:{i + 1}: İngilizce kademe adı büyük harf rolünde yerelli büyüyor (TR «ANCİENT»; `.buyukHarf(.kod)`)")
-    yasa("V", ad_sayisi >= 8, f"kademe adı basan `Text` satırı {ad_sayisi} < 8 (tarama kör)")
+            yerler = [i]                                   # adın basıldığı satırlar
+            m = re.match(r"\s*(?:let|var) (\w+)\s*=", s_)
+            if not m:                                      # adı kuran özellik / işlev (en çok 8 satır yukarıda)
+                for j in range(i - 1, max(-1, i - 9), -1):
+                    m = re.match(r"\s*(?:private |fileprivate |static )*(?:var (\w+): String\??\s*\{|func (\w+)\([^)]*\)\s*->\s*String\??\s*\{)", L[j])
+                    if m:
+                        break
+            adlar = [next(x for x in m.groups() if x)] if m else []
+            for _ in range(3):                             # ad başka bir `let`e akarsa (`let kademe = Text(verbatim: ad)`) onu da izle
+                yeni = []
+                for adi in adlar:
+                    for k in range(len(L)):
+                        if k != i and k not in yerler and re.search(r"\b" + re.escape(adi) + r"\b", L[k]):
+                            if "Text(" in L[k]:
+                                yerler.append(k)
+                            if (mm := re.match(r"\s*let (\w+)\s*=", L[k])) and mm.group(1) not in adlar:
+                                yeni.append(mm.group(1))
+                adlar += yeni
+            for k in yerler:
+                if ("Text(" in L[k] or k == i) and KASA_ROL.search(zincir_dar(L, k)):
+                    yasa("K", ".buyukHarf(" in s_, f"{rel}:{i + 1}: İngilizce kademe adı büyük harf rolünde yerelli büyüyor ({rel}:{k + 1}; TR «ANCİENT»; `.buyukHarf(.kod)`)")
+    yasa("V", ad_sayisi >= 15, f"kademe adı geçen satır {ad_sayisi} < 15 (tarama kör)")
     # Donmuş / sayaçsız kartta takvim yok: bitişsiz takvim koşulsuz 1 Hz'dir.
     it, cg, ak = (kodlar.get(x, "") for x in (ITKI, CAGRI_K, AKIS))
     yasa("C", "canli ? bitis : nil" not in it and "CountdownSchedule(deadline: nil)" not in it
-         and len(re.findall(r"if canli \{\s*TimelineView\(CountdownSchedule\(deadline: bitis\)\) \{ an in", it)) == 2,
+         and len(re.findall(r"if canli \{\s*SKSayacTakvimi\(CountdownSchedule\(deadline: bitis\)\) \{ an in", it)) == 2,
          "P16 itki kartı: takvim donmuş kartta da kuruluyor (`canli ? bitis : nil` → bitişsiz = koşulsuz 1 Hz) ya da iki yaprak `if canli` altında değil")
-    yasa("C", len(re.findall(r"if let bitis \{\s*TimelineView\(CountdownSchedule\(deadline: bitis\)\) \{ an in", ak)) == 2
-         and ak.count("TimelineView(CountdownSchedule(") == 2,
+    yasa("C", len(re.findall(r"if let bitis \{\s*SKSayacTakvimi\(CountdownSchedule\(deadline: bitis\)\) \{ an in", ak)) == 2
+         and ak.count("SKSayacTakvimi(CountdownSchedule(") == 2,
          "P18 akış kartı: sayaçsız hâlde (KAYIT) takvim kuruluyor ya da iki yaprak `if let bitis` altında değil")
-    yasa("C", cg.count("TimelineView(CountdownSchedule(deadline: bitis)) { an in") == 2, "P03 çağrı kartı: sayaç + çubuk iki yaprakta değil")
-    yasa("C", bool(re.search(r"if let son = SKM3Istemci\.an\(q\?\.expiresAt\) \{\s*TimelineView\(\.countdown\(deadline: son\)\) \{ ctx in", ad))
-         and "TimelineView(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt)))" not in ad,
+    yasa("C", cg.count("SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in") == 2, "P03 çağrı kartı: sayaç + çubuk iki yaprakta değil")
+    yasa("C", bool(re.search(r"if let son = SKM3Istemci\.an\(q\?\.expiresAt\) \{\s*SKSayacTakvimi\(\.countdown\(deadline: son\)\) \{ ctx in", ad))
+         and "SKSayacTakvimi(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt)))" not in ad,
          "Arena kuyruk kartı: «expires» sayacı yaprakta değil (bütün kart takvim kapanışında)")
     yasa("C", "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000" in blok(p08, "TimelineView(.explicit(Self.fundingAnlari("),
          "P08 kartının iki anlık takvimi geçmiş anı okuyor (`max(an.date, Date())` yok; tur masası emsali)")
@@ -534,7 +584,7 @@ def main() -> int:
             yer = f"{rel}:{i + 1}"
             # G · satır bir geri sayım takviminin kapanışında (ya da işlevi orada çağrılıyor).
             if not takvimde(t, L, i):
-                yasa("G", rel in DURAGAN, f"{yer}: sayaç metni kendi geri sayım takviminin içinde değil (`TimelineView(.countdown…)` kapanışı)")
+                yasa("G", rel in DURAGAN, f"{yer}: sayaç metni kendi geri sayım takviminin içinde değil (`SKSayacTakvimi(.countdown…)` kapanışı)")
             z = zincir(L, i)
             # N
             if ".contentTransition(.numericText())" in z:

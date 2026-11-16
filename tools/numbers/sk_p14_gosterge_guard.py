@@ -453,7 +453,7 @@ print("cevrimdisi", cd(1000, 1000, false) && cd(1000, 5000, false) && !cd(1000, 
     if "g.defterSayaci.adim" not in k or "g.defterSayaci.void" not in k or "adimlar.count" in k or re.search(r"adimlar\.filter \{[^}]*void", k):
         yasa["G13"].append("defter sayacı sunucunun `defterSayaci`ndan değil (istemci sayıyor, X35)")
     if ("SKP14KosuSaf.cevrimdisiSatiri(cevrimdisiSatirMs: g.cevrimdisiSatirMs, simdiMs: simdiMs, canliVar: canliVar)" not in k
-            or "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000)))" not in k
+            or "SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: TimeInterval(an) / 1_000)))" not in k
             or "else if let an = g.cevrimdisiSatirMs {" not in k or "bekliyor(" in k):
         yasa["G13"].append("OFFLINE adım satırı sunucunun `cevrimdisiSatirMs` anına ve kendi takvimine bağlı değil (X35)")
     if re.search(r"\*\s*100\b|/\s*100\b(?!_)", k):
