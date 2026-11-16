@@ -299,6 +299,42 @@ final class X348Perde: XCTestCase {
         iz("BİTTİ d2b")
     }
 
+    /// D2 devamı: yalnız görünmeyen yığına itme (Pro sekmesinde `terminal`), ikinci bağlantı yok. Uçta perde 450 ms
+    /// kurulmuş Pro ekranının üstünde açılıyordu; onarımda açılmaz (yalnız görünen yığın itme sayılır).
+    func testG3_GorunmeyenYiginClassic() {
+        let app = baslat(kabuk: "classic")
+        sorulariYanitla("d2c", tus: "Open", ust: 40)
+        kaydet("d2c-son"); neredeyim(app, "d2c son")
+        iz("BİTTİ d2c")
+    }
+
+    // MARK: - 8 · D2 devamı · Liderlik Tablosu üstteyken aynı rota: girişteki hâle yerinde (Classic)
+
+    /// `-uiProbe leaderboard` → Liderlik (`.lfa`) → «Haftalık» → yan menü (başlık satırı) › Account-Management ›
+    /// «Liderlik Tabloları» (`pushLeaderBoard(context: .lfa)`, aynı rota). Taban: yeni kopya (Günlük); uç: hiçbir şey
+    /// (Haftalık kalır); onarım: aynı kopyada Günlük. (Kompakt başlığın sayacı yan menüyü açar, Liderlik'i değil.)
+    func testI_LiderlikClassic() {
+        let app = baslat(kabuk: "classic", ["-uiProbe", "leaderboard"])
+        sleep(2)
+        kaydet("lider-0-acildi"); neredeyim(app, "l0 açılış")
+        if let h = cerceve(app, { $0 == "Haftalık" }) { iz("ADIM l1 Haftalık \(h)"); nokta(app, orta(h)).press(forDuration: 0.15); sleep(2) }
+        else { neredeyim(app, "Haftalık ölçülemedi (yok)") }
+        kaydet("lider-1-haftalik")
+        let sayac: (String) -> Bool = { $0.uppercased(with: Locale(identifier: "tr")).contains("ÇEVRİMİÇİ") }
+        guard let c = cerceve(app, yer: { $0.minY < 140 }, sayac) else { neredeyim(app, "başlık satırı ölçülemedi (yok)"); return }
+        iz("ADIM l2a yan menü (başlık satırı) \(c)"); nokta(app, orta(c)).press(forDuration: 0.15); sleep(2)
+        var satir = cerceve(app, { $0 == "Liderlik Tabloları" || $0.hasPrefix("Liderlik Tabloları,") })
+        if satir == nil, let b = cerceve(app, { $0.lowercased().contains("account") }) {
+            iz("ADIM l2b bölüm aç \(b)"); nokta(app, orta(b)).press(forDuration: 0.15); sleep(2)
+            satir = cerceve(app, { $0 == "Liderlik Tabloları" || $0.hasPrefix("Liderlik Tabloları,") })
+        }
+        guard let s = satir else { kaydet("lider-satir-yok"); neredeyim(app, "«Liderlik Tabloları» satırı ölçülemedi (yok)"); return }
+        iz("ADIM l2 Liderlik üstteyken yan menü › Liderlik Tabloları \(s)"); nokta(app, orta(s)).press(forDuration: 0.15); sleep(3)
+        kaydet("lider-2-yine"); neredeyim(app, "l2 sonrası")
+        geri(app); kaydet("lider-3-bir-geri"); neredeyim(app, "l3 bir geri sonrası")
+        iz("BİTTİ liderlik")
+    }
+
     // MARK: - 7 · D2 · Mağaza üstteyken Mağaza rotası: istenen sekme yerinde (Classic)
 
     /// Betik `store` yollar (Mağaza, ilk sekme) → test «Gold» sekmesine dokunur → betik yine `store` yollar. Taban:
