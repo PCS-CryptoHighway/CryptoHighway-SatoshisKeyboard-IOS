@@ -320,11 +320,20 @@ struct LFAYapiskanIcerik<Icerik: View>: View {
                 // ÜSTÜNDEN ve yanlarından görünüyordu. Yapışıkken başlık Pro kökünün
                 // sabitlenen şeridiyle aynı zemini alır (`CryptoView` `DoctrineBarTint`);
                 // dinlenmede zemin yok, sayfa atmosferi aynen.
+                //
+                // X321 · G19 kalanı (`son-dogrulama-7629847f/tr/13b`, `13d`): zemin başlığın
+                // kendi çerçevesinde bitiyordu; başlık saat bandının ALTINA yapışır, bandın
+                // alt %20'si saydamlaşan saat şerididir (`SKSaatSeridi.dolu` 0,8) → kayan
+                // içerik kartın ÜSTÜNDEN o şeritte görünüyordu. Yapışıkken zemin başlığın
+                // alt kenarından ekranın tepesine uzar (yükseklik = `kartAlt`, global; yapışık
+                // kartın alt kenarı sabittir, yeni ölçüm / yazım yok — gövde yalnız
+                // `yapisikMi` değişince kurulur).
                 LFAModeStickyHeader(currentMode: mod)
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { olcu.kartAlt = $0; durumuTazele() }
-                    .background {
+                    .background(alignment: .bottom) {
                         if yapisikMi {
                             DoctrineBarTint()
+                                .frame(height: max(0, olcu.kartAlt))
                         }
                     }
             }

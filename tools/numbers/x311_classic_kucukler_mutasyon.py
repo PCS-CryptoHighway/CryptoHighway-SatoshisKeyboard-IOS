@@ -24,10 +24,10 @@ TCR = "CryptoHighway/Components/Silkroad/OpenMerchant.swift"
 MUTANTLAR = [
     # G19
     ("M1 zemin her an (dinlenmede de)", KRT,
-     "                        if yapisikMi {\n                            DoctrineBarTint()\n                        }",
-     "                        DoctrineBarTint()", "G19"),
+     "                        if yapisikMi {\n                            DoctrineBarTint()\n                                .frame(height: max(0, olcu.kartAlt))\n                        }",
+     "                        DoctrineBarTint()\n                                .frame(height: max(0, olcu.kartAlt))", "G19"),
     ("M2 zemin yok (eski hâl)", KRT,
-     "                    .background {\n                        if yapisikMi {\n                            DoctrineBarTint()\n                        }\n                    }\n",
+     "                    .background(alignment: .bottom) {\n                        if yapisikMi {\n                            DoctrineBarTint()\n                                .frame(height: max(0, olcu.kartAlt))\n                        }\n                    }\n",
      "", "G19"),
     ("M3 yeni renk uydurulur", KRT, "                            DoctrineBarTint()\n", "                            Color.black\n", "G19"),
     ("M4 yapışıklık ters", KRT, "        icerikUst < kartAlt - 1\n", "        icerikUst > kartAlt - 1\n", "G19"),

@@ -152,7 +152,7 @@ def g19(yasa: dict) -> None:
         return
     if not re.search(r"^\s*LFAModeStickyHeader\(currentMode: mod\)\s*"
                      r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.maxY \} action: \{ olcu\.kartAlt = \$0; durumuTazele\(\) \}\s*"
-                     r"\.background \{\s*if yapisikMi \{\s*DoctrineBarTint\(\)\s*\}\s*\}\s*$", h.group(1)):
+                     r"\.background(?:\(alignment: \.bottom\))? \{\s*if yapisikMi \{\s*DoctrineBarTint\(\)(?:\s*\.frame\(height: max\(0, olcu\.kartAlt\)\))?\s*\}\s*\}\s*$", h.group(1)):  # X321 G19: zemin tepeye uzar (x321 nöbeti)
         yasa["G19"].append("yapışık kart başlığı `kartAlt`ı kutuya ölçüp yalnız yapışıkken `DoctrineBarTint` zemini almıyor")
     if pro and ".background { DoctrineBarTint() }" not in pro:
         yasa["V1"].append("emsal (Pro sabitlenen şeridi `DoctrineBarTint`) bulunamadı")
