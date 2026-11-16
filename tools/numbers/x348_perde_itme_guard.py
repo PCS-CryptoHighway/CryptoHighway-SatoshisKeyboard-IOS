@@ -44,6 +44,8 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
      modül). İki `push…` işlevinin İLK deyimi ekran üstteyken sıralı isteği yazar ve döner (`yerindeIste`, tek
      yazıcı; süre kurulmaz, ikinci kopya yok); ekran isteği yalnız EKRANDAYKEN (`ekranda`: `onAppear` /
      `onDisappear`) ve yalnız kendi rotasıysa tüketir, sıfırlar, hâl farklıysa kendi hareketiyle döner; aynıysa sessiz.
+  V  GÖRÜNMEYEN YIĞIN (orkestra D2 devamı) — `turSonu` itmeyi ve sesi yalnız GÖRÜNEN yığında (`activeTab`) sayar:
+     görünmeyen yığına itmenin hedefi görünmez, hazır sinyali doğmaz → süre düşer (perde açılmaz), ses düşer.
   L  CLASH LOBİSİ — kuyruk durumu okunmadan «GİR» basılmaz: `vm.kuyrugaGir()` çağıran tuş
      `.disabled(vm.yukleniyor || kuyrukBilinmiyor)` taşır; `kuyrukBilinmiyor` = `vm.queue == nil && vm.hata == nil`
      (cevap da hata da yok; herhangi bir lobi hatası tuşu açar: çıkmaz yok).
@@ -171,6 +173,10 @@ struct Kosum {
         s.it(.b); s.it(.c)
         sv("S5 çok adımlı itme: her gerçek itme kendi sesini çalar", MainFlowRouter.ses == n + 2 && s.boy == 2)
         dondur()
+        let g = MainFlowRouter()
+        n = MainFlowRouter.ses
+        g.gorunmeyeneIt(.a); dondur()
+        sv("S6 görünmeyen yığına itme: ekranda bir şey olmadı, ses yok", MainFlowRouter.ses == n)
 
         let t0 = DispatchTime.now()
         var sonuc: [(String, Bool)] = []
@@ -232,6 +238,11 @@ struct Kosum {
         an(0) { r9.it(.c) }
         bak(300, "Y9 sinyalsiz itme perdeyi açar") { r9.perde }
         bak(1100, "Y9 sinyalsiz itmenin perdesi 570 ms'de kapanır") { !r9.perde }
+        // Y10 · görünmeyen yığına itme (Classic Pro sekmesinde Item Terminal): hedef görünmez → perde açılmaz
+        let r10 = MainFlowRouter()
+        an(0) { r10.gorunmeyeneIt(.a) }
+        bak(300, "Y10 görünmeyen yığına itme perde açmaz (300 ms)") { !r10.perde }
+        bak(700, "Y10 görünmeyen yığına itme perde açmaz (700 ms)") { !r10.perde }
         an(3800) { CFRunLoopStop(CFRunLoopGetMain()) }
         CFRunLoopRun()
         for (ad, ok) in sonuc { print((ok ? "OK " : "FAIL ") + ad) }
@@ -239,8 +250,8 @@ struct Kosum {
     }
 }
 """
-Y_VAKA = 17
-S_VAKA = 5
+Y_VAKA = 19
+S_VAKA = 6
 
 
 def kodsuz(s: str) -> str:
@@ -377,7 +388,7 @@ def main() -> int:
                              "(o yığına yazım tur sonu yasasının dışında kalır)")
     yy = satirlar(govde(r, "private func yiginYazildi(_ sekme: BottomTab, eski: [Screen])"))
     if yy != ["if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }",
-              "if eski != activePathFor(sekme) { dokunusSesi() }", "turSonunuKur()"]:
+              "if sekme == activeTab, eski != activePathFor(sekme) { dokunusSesi() }", "turSonunuKur()"]:
         yasa["G"].append("`yiginYazildi` gövdesi değişti (tur başı görüntüsü İLK yazımda alınır · yığın değiştiyse sıradaki "
                          "dokunuş sesi çalar · tur sonu kurulur)")
 
@@ -399,9 +410,11 @@ def main() -> int:
     ts = satirlar(govde(r, "private func turSonu()"))
     beklenen_ts = [
         "turSonuKurulu = false",
-        "let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }",
+        "let itildi = turBasiYiginlari.contains { $0.key == activeTab && Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }",
+        "let gorunenDegisti = turBasiYiginlari[activeTab].map { $0 != activePathFor(activeTab) } ?? false",
+        "let gorunmeyenDegisti = turBasiYiginlari.contains { $0.key != activeTab && $0.value != activePathFor($0.key) }",
         "turBasiYiginlari.removeAll()",
-        "dokunusSesi()",
+        "if gorunenDegisti || !gorunmeyenDegisti { dokunusSesi() } else { itmeYutuldu() }",
         "let kurulan = buTurKurulanSure",
         "buTurKurulanSure = nil",
         "guard !itildi, !isLoadingDestination, let kurulan, curtainArmedSession == kurulan else { return }",
@@ -409,7 +422,8 @@ def main() -> int:
     ]
     if ts != beklenen_ts:
         yasa["T"].append("`turSonu` gövdesi değişti: itme yoksa ve perde KAPALIYSA o turda kurulan süre düşer (açık perdede "
-                         "düşerse perde kilitli kalır), görüntü + işaret sıfırlanır, `isLoadingDestination`a yazılmaz")
+                         "düşerse perde kilitli kalır), görüntü + işaret sıfırlanır, `isLoadingDestination`a yazılmaz; "
+                         "V: itme ve ses yalnız GÖRÜNEN yığında (`activeTab`) sayılır")
     im = satirlar(govde(r, "static func itmeMi(eski: [Screen], yeni: [Screen]) -> Bool"))
     if im != ["guard let uc = yeni.last else { return false }",
               "return !(yeni.count <= eski.count && eski[yeni.count - 1] == uc)"]:
@@ -573,7 +587,7 @@ def main() -> int:
           f"C çift itme kapısı `activePath`te, {ekleyen} ekleme kapıdan / korumalı, dışarıdan 0 ({taranan} dosya) · "
           f"A ağ son tarihe bağlı · S ses yalnız gezinmede · Y {y_ok}/{Y_VAKA + S_VAKA} vaka swiftc altında koştu "
           "(perde hiçbir yolda açık kalmaz) · "
-          "M yerinde istek (Mağaza · Liderlik) · L lobi tuşu kuyruk okunmadan kapalı")
+          "M yerinde istek (Mağaza · Liderlik) · V yalnız görünen yığın · L lobi tuşu kuyruk okunmadan kapalı")
     return 0
 
 

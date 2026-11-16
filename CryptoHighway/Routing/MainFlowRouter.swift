@@ -384,7 +384,7 @@ final class MainFlowRouter: ObservableObject {
 
     private func yiginYazildi(_ sekme: BottomTab, eski: [Screen]) {
         if turBasiYiginlari[sekme] == nil { turBasiYiginlari[sekme] = eski }
-        if eski != activePathFor(sekme) { dokunusSesi() }
+        if sekme == activeTab, eski != activePathFor(sekme) { dokunusSesi() }
         turSonunuKur()
     }
 
@@ -398,9 +398,14 @@ final class MainFlowRouter: ObservableObject {
 
     private func turSonu() {
         turSonuKurulu = false
-        let itildi = turBasiYiginlari.contains { Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }
+        // Yalnız GÖRÜNEN yığın (`activeTab`) sayılır (D2 · orkestra): görünmeyen yığına itmenin hedefi görünmez, hazır
+        // sinyali doğmaz — süre kalsaydı perde kurulmuş ekranın üstünde 450 ms açılırdı (Classic Pro sekmesinde
+        // `navigateToTerminal` → `streakPath`). Ses de öyle: yalnız görünmeyen yığın değiştiyse ekranda bir şey olmadı.
+        let itildi = turBasiYiginlari.contains { $0.key == activeTab && Self.itmeMi(eski: $0.value, yeni: activePathFor($0.key)) }
+        let gorunenDegisti = turBasiYiginlari[activeTab].map { $0 != activePathFor(activeTab) } ?? false
+        let gorunmeyenDegisti = turBasiYiginlari.contains { $0.key != activeTab && $0.value != activePathFor($0.key) }
         turBasiYiginlari.removeAll()
-        dokunusSesi()
+        if gorunenDegisti || !gorunmeyenDegisti { dokunusSesi() } else { itmeYutuldu() }
         let kurulan = buTurKurulanSure
         buTurKurulanSure = nil
         // Perde AÇIKKEN süre düşmez (D2 · denetim tur 12 madde 2): `triggerNavLoading` açık perdenin sönüş
