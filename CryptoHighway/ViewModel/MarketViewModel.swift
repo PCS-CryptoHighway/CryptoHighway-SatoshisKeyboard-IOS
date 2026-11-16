@@ -68,6 +68,11 @@ final class MarketViewModel: ObservableObject {
     /// eski koruma yalnız sembole bakıyordu; 1GÜN'den hemen Tümü'ye geçince geç gelen 1D yanıtı (sunucu 267 ms,
     /// ALL önbellekten 1 ms — 11-16 00:44:19 günlüğü) Tümü'nün mumlarını eziyordu, çip «Tümü», grafik 1 gün.
     private var grafikIstekNo = 0
+    /// X354 (TF 2017 doğrulama 0be0d890 · Y1) — SON grafik isteğinin sahibi (`start(sahip:)`; `nil` = sahipsiz, ör.
+    /// `MarketChartSection`). Mumlar ortaktır: Fun › Piyasa açıkken Pro'ya gidip dönünce Piyasa'nın bölümü yeniden
+    /// `start` diyor, ardından Pro'nun `onDisappear` → `stop`u o YENİ isteği kesiyordu (istek hiç gitmedi, çark kaldı).
+    /// `stop(sahip:)` yalnız son istek kendisininse keser.
+    private var grafikSahibi: String?
     /// 2026-05-07 — KRİTİK BUG FIX: önceden tek `cancellables` seti vardı;
     /// `stop()` `removeAll()` ile listener'ları (WS + PriceStore) da
     /// siliyordu. Singleton MarketViewModel ikinci kez init olmadığı için
@@ -251,7 +256,8 @@ final class MarketViewModel: ObservableObject {
     func start(
         symbol: String = "BTCUSDT",
         interval: String = "1D",
-        forceRefresh: Bool = false
+        forceRefresh: Bool = false,
+        sahip: String? = nil
     ) {
         // BTCUSDT → BTC
         let cleanSymbol = symbol
@@ -267,6 +273,7 @@ final class MarketViewModel: ObservableObject {
         self.interval = interval
         self.isStarted = true
         grafikIstekNo += 1
+        grafikSahibi = sahip   // X354
         let istekNo = grafikIstekNo
         self.isLoading = true
         self.lastError = nil
@@ -381,13 +388,19 @@ final class MarketViewModel: ObservableObject {
         if lastError != nil { lastError = nil }
         if !candles.isEmpty { candles = [] }
         if canliTikUygulandi { canliTikUygulandi = false }
+        grafikSahibi = nil   // X354: devralan ekranın bölümü sahipsiz ister; önceki sahibin `stop`u bu hâli bozmaz
     }
 
-    nonisolated func stop() {
-        Task { @MainActor [weak self] in
-            self?.isStarted = false
-            self?.cancellables.removeAll()
-        }
+    /// X354 — ekrandan çıkan ekranın kesmesi. Eskiden `nonisolated` + ertelenmiş `Task`: kesme, görünen ekranın o
+    /// arada attığı isteği de siliyordu ve `isLoading` / `isLoadingTickers` havada kalıyordu (çark; `fetchAllTickers`
+    /// kapısı bir daha açılmıyordu). Artık aynı turda ve yalnız son isteğin sahibiyse; kesilen isteğin bekleme
+    /// bayrakları da iner (uçan istek kalmadı).
+    func stop(sahip: String? = nil) {
+        if let sahip, grafikSahibi != sahip { return }
+        isStarted = false
+        cancellables.removeAll()
+        if isLoading { isLoading = false }
+        if isLoadingTickers { isLoadingTickers = false }
     }
 
     func fetchAllTickers() {

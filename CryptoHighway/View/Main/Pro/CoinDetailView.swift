@@ -213,14 +213,16 @@ struct CoinDetailView: View {
             marketVM.start(
                 symbol: wsSymbol,
                 interval: selectedInterval,
-                forceRefresh: true
+                forceRefresh: true,
+                sahip: "coinDetay"   // X354
             )
         }
         .onAppear {
             if !isItemContext {
                 marketVM.start(
                     symbol: wsSymbol,
-                    interval: selectedInterval
+                    interval: selectedInterval,
+                    sahip: "coinDetay"   // X354
                 )
                 statsVM.load(symbol: wsSymbol)
                 coinInfoVM.load(symbol: symbol)
@@ -234,7 +236,7 @@ struct CoinDetailView: View {
             }
         }
         .onDisappear {
-            if !isItemContext { marketVM.stop() }
+            if !isItemContext { marketVM.stop(sahip: "coinDetay") }
             liveFeedVM.stop()
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır

@@ -250,7 +250,8 @@ struct CryptoView: View {
                     marketVM.start(
                         symbol: symbol,
                         interval: selectedInterval,
-                        forceRefresh: true
+                        forceRefresh: true,
+                        sahip: "pro"   // X354
                     )
                 }
             )
@@ -725,11 +726,12 @@ struct CryptoView: View {
                 }
                 .onChange(of: symbol) { _, _ in
                     // KEY'in gerçek piyasası yok (h.42): akış istenmez, durur.
-                    guard !keyPiyasasi else { marketVM.stop(); return }
+                    guard !keyPiyasasi else { marketVM.stop(sahip: "pro"); return }
                     marketVM.start(
                         symbol: symbol,
                         interval: selectedInterval,
-                        forceRefresh: true
+                        forceRefresh: true,
+                        sahip: "pro"   // X354
                     )
                 }
                 // SK piyasa köprüsü (M1-E · E-2): `SKKabukDurumu.proPiyasa` →
@@ -740,7 +742,8 @@ struct CryptoView: View {
                     marketVM.start(
                         symbol: symbol,
                         interval: selectedInterval,
-                        forceRefresh: true
+                        forceRefresh: true,
+                        sahip: "pro"   // X354
                     )
                 }
                 // Blok 263 — ağ çağrıları (mum akışı, yenileme, deneme ısıtması)
@@ -754,7 +757,8 @@ struct CryptoView: View {
                     guard !Task.isCancelled else { return }
                     marketVM.start(
                         symbol: symbol,
-                        interval: selectedInterval
+                        interval: selectedInterval,
+                        sahip: "pro"   // X354
                     )
                     handleRefresh(isForced: false)
                     // REFORGE TRIAL — durum ısıtma (60s throttle; imperatif
@@ -779,7 +783,7 @@ struct CryptoView: View {
                     }
                 }
                 .onDisappear {
-                    marketVM.stop()
+                    marketVM.stop(sahip: "pro")
                 }
                 .onChange(of: selectedCoin) { _, new in
                     // 2026-05-03 — selectedCoin değişimi router'a yazılır;

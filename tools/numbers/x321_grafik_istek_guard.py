@@ -55,7 +55,7 @@ def main() -> int:
         if "    private var grafikIstekNo = 0\n" not in v:
             yasa["S"].append("istek sayacı (`grafikIstekNo`) yok")
         i = v.find("    func start(")
-        j = v.find("    nonisolated func stop()", i)
+        j = v.find("    func stop(sahip: String? = nil)", i)   # X354: kesme artık sahipli ve aynı turda
         st = v[i:j] if i >= 0 and j > i else ""
         if not st:
             yasa["V1"].append("`start(` gövdesi bulunamadı")
