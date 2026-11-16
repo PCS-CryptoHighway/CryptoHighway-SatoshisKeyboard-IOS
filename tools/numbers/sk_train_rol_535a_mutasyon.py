@@ -126,14 +126,14 @@ MUTANTLAR = [
      "            if let h = baglam.okumaHatasi { SKYuzeyDurumu(metin: h.metin) }\n            if baglam.okumaHatasi == nil {\n"),
     ("H8 şerit okuma dokunulmaz", OYN, "yenidenSor: durum.okumaHatasi != nil ? { ritim += 1 } : nil", "yenidenSor: nil"),
     ("H9 okuma dönünce şerit bayat", OYN, "            if okumaHatasi != nil, hata == okumaHatasi { hata = nil }\n", ""),
-    ("A7 P03 GİR bileşen haptiği açık", CAG, "acik: !mesgul, basisHaptigi: false) {\n                            Task { await karar(t, Self.gir) }",
-     "acik: !mesgul) {\n                            Task { await karar(t, Self.gir) }"),
+    ("A7 P03 GİR bileşen haptiği açık", CAG, "acik: !mesgul, basisHaptigi: false) {\n                        Task { await karar(t, Self.gir) }",
+     "acik: !mesgul) {\n                        Task { await karar(t, Self.gir) }"),
     # 544-c: 543-T8 haptiği `SKBasisMandali`nin iki yoluna (basış · eylem) taşıdı — çapa basış yolu.
     ("A8 bileşen haptiği koşulsuz", TUS, "        if haptik { SFXManager.shared.haptic(.medium) }\n        eylem()\n    }\n\n    func birakildi",
      "        SFXManager.shared.haptic(.medium)\n        eylem()\n    }\n\n    func birakildi"),
     # ── T (tuş) ──
-    ("T1 P03 yan yana (eski)", CAG, "                    VStack(spacing: normalizeHeight(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\"",
-     "                    HStack(spacing: normalizeWidth(8)) {\n                        SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\""),
+    ("T1 P03 yan yana (eski)", CAG, "                VStack(spacing: normalizeHeight(8)) {\n                    SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\"",
+     "                HStack(spacing: normalizeWidth(8)) {\n                    SKAksiyonTusu(etiket: AppLocale.t(\"sk.train.p03.gir\""),
     ("T2 P02 çip tek sıra (eski)", SIN, "return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(6)), count: Self.cipSutunu),\n"
      "                         spacing: normalizeHeight(8)) {", "return HStack(spacing: normalizeWidth(6)) {"),
     ("T3 P02 çip 6 sütun", SIN, "static let cipSutunu = 3", "static let cipSutunu = 6"),
