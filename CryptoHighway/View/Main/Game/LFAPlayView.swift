@@ -2111,10 +2111,8 @@ struct LFAPlayView: View {
     /// bu 'yeni mark'ı hatırlar. Salt COPY — showCoachPrompt zaten var olan coach
     /// metin sistemi; tap-zone/mekaniğe/tap-frekansa SIFIR dokunuş (LFA-freeze).
     private func fireSurpassRitual(newPeak: Int) {
-        let peakStr = NumberFormatter.localizedString(
-            from: NSNumber(value: newPeak), number: .decimal)
-        let prevStr = NumberFormatter.localizedString(
-            from: NSNumber(value: senseiRememberedPeak), number: .decimal)
+        let peakStr = formattedQuantity(newPeak, dil: AppLocale.paraDili)
+        let prevStr = formattedQuantity(senseiRememberedPeak, dil: AppLocale.paraDili)
         let title = IdentitySet(
             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.title
         let line: String
@@ -2266,8 +2264,7 @@ struct LFAPlayView: View {
             // rekor anlamlı (>=100) ve HENÜZ geçilmemişken → 'surpass it' bayat
             // olmaz. Geçilince ritüel bloğu devralır.
             if senseiRememberedPeak >= 100, lfaStore.localCombo <= senseiRememberedPeak {
-                let peakStr = NumberFormatter.localizedString(
-                    from: NSNumber(value: senseiRememberedPeak), number: .decimal)
+                let peakStr = formattedQuantity(senseiRememberedPeak, dil: AppLocale.paraDili)
                 // i18n:[K] — koç havuzu, K4 hükmü (yukarıdaki mühürle aynı gerekçe).
                 senseiLines.append("Last time the chain reached \(peakStr). Surpass it, \(worn.title).")
                 senseiLines.append("The master remembers \(peakStr), \(worn.title). Go past it.")

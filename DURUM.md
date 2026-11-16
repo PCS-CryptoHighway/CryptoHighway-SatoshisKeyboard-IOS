@@ -1,3 +1,10 @@
+## 2026-11-16 · iOS X340 kalanı — LFAPlayView ×3 (Ajan B3) · dal `sk-x340-sayi-sayac` (B2 ucu d4e0953b üstüne) · **push yok, iniş orkestranın**
+
+- **Ne:** `View/Main/Game/LFAPlayView.swift` koç / ritüel satırlarının üç rakamı (`fireSurpassRitual` peakStr + prevStr · sensei «Last time the chain reached …» peakStr) cihaz yerelinden (`NumberFormatter.localizedString(…, .decimal)`) `formattedQuantity(_, dil: AppLocale.paraDili)`'ye. Söz (`i18n:[K]` EN koç havuzu) aynen; EN çıktı bayt aynı («1,234»), TR «1.234». Yalnız o üç ifade değişti; `origin/sk` (e07dcd97) hâline yama temiz uygulanır (değişen bölgeler 34 · 513 satırları, 2000+ bölgesi aynı).
+- **Nöbet:** `x340_sayi_ayrac_guard` LFAPlayView izni kaldırıldı (izin 0), Ç 8 → 11 çivi; mutasyon M6/M7 yeniden yazıldı + M8 → 9/9. NOBET_TABANI 636 (yeni nöbet yok).
+- **Kare:** gerekmedi (nöbetle kanıt); cihaza dokunulmadı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS X341 a — geri alma + kurala uygun onarım (Ajan B2) · dal `sk-x340-sayi-sayac` (Ajan B'nin ucu 4a001292 üstüne) · worktree `IOS-x292` · dd `~/sk-data/dd-x292` · **push yok, iniş orkestranın**
 
 **Hüküm (bağımsız denetim):** ac47e230 İNEMEZ — varsayılan çözünürlük 1 sn, 60 / 10 / 1 kadans tablosunu `.ledger` dışındaki her çağrıda öldürüyordu; anayasa GEREK-1947 (`Yedek/plans-aynasi/piksel/anayasa.json:29224`, kapsam DailyChallenge sayaçları) ve envanter PK-teknik-21 (`Yedek/plans-aynasi/piksel-plani-2026-08-19.json:2428`) ile çelişir. Defter notu: anayasa / kapı defterlerine dokunulmadı; kimlik nöbet dosyasında değil `CountdownCadence.swift` başlığında.

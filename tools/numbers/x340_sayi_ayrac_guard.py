@@ -15,9 +15,10 @@ Rol: oyuncunun gördüğü tam adet tek biçimleyiciden geçer — `formattedQua
         A2 `locale` atanmamış `.decimal` biçimleyici (cihaz yereli: TR süreç + en_US cihaz → virgül),
         A3 `NumberFormatter.localizedString(…, number: .decimal)` (cihaz yereli).
       `LanguageManager.shared.locale` / `AppLocale.locale` atanan biçimleyici uygulama dilini izler: serbest.
-      İzin: yalnız inen dalın dosyası (`View/Main/Game/LFAPlayView.swift`, sk-x333 iniyor; koç havuzu
-      `i18n:[K]` EN); izin yalnız azalır, fazlası da 🔴 (kapanınca listeden düşer).
-  Ç · Çivi: onarılan yerler (X340) `formattedQuantity(_, dil: AppLocale.paraDili)` çağırır.
+      İzin: YOK (B3, 2026-11-16 — `View/Main/Game/LFAPlayView.swift` ×3 sk-x333 inince kapandı; koç
+      havuzu `i18n:[K]` EN kalır, yalnız rakamın ayracı dilden). İzin listesi boş kalır; yeni izin
+      yalnız gerekçeyle ve kendiliğinden kapanan (fazlası da eksiği de 🔴).
+  Ç · Çivi: onarılan yerler (X340 + B3 LFA ×3) `formattedQuantity(_, dil: AppLocale.paraDili)` çağırır.
   V · Vakum: Swift dosyası ≥ 400, çivi dosyaları okunur.
 
 `SK_X340_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -34,7 +35,7 @@ KOK = Path(__file__).resolve().parents[2]
 CH = Path(os.environ.get("SK_X340_KOK", str(KOK))) / "CryptoHighway"
 
 CEKIRDEK = ("Extensions&Enums/SymbolFormatting.swift", "Extensions&Enums/TrueScale.swift")
-IZIN = {"View/Main/Game/LFAPlayView.swift": 3}   # A3 ×3 — sk-x333 iniyor; inişten sonra ayrı dilim
+IZIN: dict[str, int] = {}   # B3: LFAPlayView ×3 kapandı (sk-x333 indi, e07dcd97)
 
 CIVI = [
     ("View/Main/Profile/ProfileSubViews/Wallet.swift", "let n = formattedQuantity(totalItemCount, dil: AppLocale.paraDili)"),
@@ -45,6 +46,9 @@ CIVI = [
     ("ViewModel/FounderOfferViewModel.swift", "let goldText = formattedQuantity(pack.gold, dil: AppLocale.paraDili)"),
     ("View/Main/Terminal/TerminalCaravanView.swift", "let peakStr = formattedQuantity(peakCombo, dil: AppLocale.paraDili)"),
     ("View/Main/Terminal/TerminalCaravanView.swift", "let climbStr = formattedQuantity(climb, dil: AppLocale.paraDili)"),
+    ("View/Main/Game/LFAPlayView.swift", "let peakStr = formattedQuantity(newPeak, dil: AppLocale.paraDili)"),
+    ("View/Main/Game/LFAPlayView.swift", "let prevStr = formattedQuantity(senseiRememberedPeak, dil: AppLocale.paraDili)"),
+    ("View/Main/Game/LFAPlayView.swift", "                let peakStr = formattedQuantity(senseiRememberedPeak, dil: AppLocale.paraDili)\n                // i18n:[K]"),
 ]
 
 DECIMAL = re.compile(r"(\w+)\.numberStyle\s*=\s*\.decimal")
@@ -109,7 +113,7 @@ def main() -> int:
         print("\n".join(hata))
         print(f"🔴 x340_sayi_ayrac: {len(hata)} ihlal")
         return 1
-    print(f"✅ x340_sayi_ayrac: A {len(dosyalar)} Swift, çekirdek dışı {taranan_bicim} .decimal biçimleyici dilden · izin {sum(IZIN.values())} (LFAPlayView) · Ç {len(CIVI)} çivi")
+    print(f"✅ x340_sayi_ayrac: A {len(dosyalar)} Swift, çekirdek dışı {taranan_bicim} .decimal biçimleyici dilden · izin {sum(IZIN.values())} · Ç {len(CIVI)} çivi")
     return 0
 
 
