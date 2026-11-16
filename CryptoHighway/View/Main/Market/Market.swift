@@ -139,6 +139,7 @@ struct Market: View {
                         // isLoadingCreate deseni); her tap yeni istek atmaz.
                         isLoading: orderVM.isLoadingCreate
                             || positionsVM.isHarvestProfitsPreview,
+                        fiyatBilinen: marketVM.lastPrice > 0,   // X358 tur 13 § 4: MARKET emri fiyat gelene dek kapalı
                         onLeverageInteraction: {
                             vm.checkLeverageWarning()
                         }

@@ -27,6 +27,9 @@ struct MarketBottomControls: View {
 
     // Loading State
     let isLoading: Bool
+    /// X358 tur 13 § 4 — Piyasa'nın emir fiyatı biliniyor mu (`marketVM.lastPrice > 0`). Short / Long sayfa açmadan emri
+    /// DOĞRUDAN yollar (`MarketScreenViewModel.createOrder`): MARKET emri fiyat gelene dek kapalı, LIMIT (kendi fiyatı) açık.
+    var fiyatBilinen: Bool = true
 
     var onLeverageInteraction: () -> Void = {}
     // Z-05 — equip rotası için (kökte enjekte, yeni kaynak değil).
@@ -37,6 +40,8 @@ struct MarketBottomControls: View {
     private var klavyeYok: Bool { !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped }
     /// X358 — yuva hâli henüz bilinmiyor (önbellek boş); nedeni `LeverageLimitMarket`in klavye satırı söyler.
     private var klavyeBilinmiyor: Bool { lfaVM.badgeSlots.isEmpty }
+    /// X358 tur 13 § 4 — MARKET kipi (`selection != 0`; 0 = Limit, `MarketScreenViewModel.isLimitOrder`) ve fiyat yok.
+    private var fiyatBekleniyor: Bool { selection != 0 && !fiyatBilinen }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -52,9 +57,15 @@ struct MarketBottomControls: View {
             // X358 (denetim tur 11 § 4): yuva hâli bilinmezken (önbellek boş: istek uçuyor ya da düştü) tuşlar emir
             // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);
             // nedeni üstteki klavye satırı söyler. «Soluk + KLAVYEYİ KUŞAN» yalnız klavyenin GERÇEKTEN olmadığı hâlde.
-            .disabled(isLoading || klavyeYok || klavyeBilinmiyor)
+            .disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)
             .opacity(klavyeYok ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
+
+            // X358 tur 13 § 4 — fiyat beklenirken kapalı tuş nedenini söyler (var olan «istek yolda» sözü, yeni söz yok).
+            if fiyatBekleniyor {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…"))
+                    .padding(.top, normalizeHeight(8))
+            }
 
             // Z-05 — sessiz `disabled + opacity 0.4` çıkmazdı: oyuncu NEDEN
             // basamadığını ve NEREDE düzelteceğini görmüyordu. Sebep + rota

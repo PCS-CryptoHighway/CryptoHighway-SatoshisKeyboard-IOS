@@ -337,11 +337,20 @@ def main() -> int:
 
     # F — emir fiyatı
     E_ = t["emir"]
-    if "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }" not in E_:
-        yasa["F"].append("LongShortSheet `fiyatBilinen` (`marketVM.lastPrice > 0`) yok")
+    if "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }" not in E_ \
+            or "private var marketFiyatBekleniyor: Bool { selectedOrderType == .market && !fiyatBilinen }" not in E_:
+        yasa["F"].append("LongShortSheet kapısı yalnız MARKET'te değil (LIMIT kendi fiyatıyla gönderebilmeli, tur 13 § 4)")
+    if not re.search(r'if marketFiyatBekleniyor \{\s*SKYuzeyDurumu\(metin: AppLocale\.t\("sk\.m3\.durum\.soruluyor"', E_):
+        yasa["F"].append("LongShortSheet kapalı tuş nedenini söylemiyor (T16)")
+    Cb = t["kontrol"]
+    if "private var fiyatBekleniyor: Bool { selection != 0 && !fiyatBilinen }" not in Cb \
+            or ".disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)" not in Cb \
+            or not re.search(r'if fiyatBekleniyor \{\s*SKYuzeyDurumu\(metin: AppLocale\.t\("sk\.m3\.durum\.soruluyor"', Cb) \
+            or "fiyatBilinen: marketVM.lastPrice > 0," not in t["market"]:
+        yasa["F"].append("Piyasa Short / Long MARKET emrini fiyat bilinmezken doğrudan yolluyor ya da nedenini söylemiyor (tur 13 § 4)")
     i, j = E_.find("CustomButton(\n                title: orderVM.isLoadingCreate"), E_.find("// MARK: Numpad") if "// MARK: Numpad" in E_ else E_.find("TerminalNumpad(")
-    if not (0 <= i < E_.find(".disabled(!fiyatBilinen)", max(i, 0)) < j):
-        yasa["F"].append("gönder tuşu fiyat bilinmezken kapalı değil (`.disabled(!fiyatBilinen)` emir tuşunun zincirinde yok)")
+    if not (0 <= i < E_.find(".disabled(marketFiyatBekleniyor)", max(i, 0)) < j):
+        yasa["F"].append("gönder tuşu fiyat bilinmezken kapalı değil (`.disabled(marketFiyatBekleniyor)` emir tuşunun zincirinde yok)")
 
     # W — uPnL okuyucuları
     n_w = 0

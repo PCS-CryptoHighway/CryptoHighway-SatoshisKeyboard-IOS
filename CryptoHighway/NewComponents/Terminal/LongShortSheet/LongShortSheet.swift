@@ -92,6 +92,9 @@ struct LongShortSheet: View {
     /// gönderilebiliyordu (market emri fiyatsız, limit alanı «0» ile doluyordu). Bilinmezken tuş kapalı (`CustomButton`un
     /// kendi kapalı hâli); nedeni aynı sayfanın coin satırındaki fiyat «—»su. Gerçek fiyat 0 olmaz (X352).
     private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }
+    /// X358 tur 13 § 4 — kapı yalnız MARKET emrinde: LIMIT'te oyuncu kendi fiyatını yazar (sunucu LIMIT fiyatının > 0
+    /// olmasını ister, `deployment.schema.ts`), piyasa fiyatı gerekmez — eksiltme yok. Kapalıyken neden tuşun üstünde.
+    private var marketFiyatBekleniyor: Bool { selectedOrderType == .market && !fiyatBilinen }
 
     /// Sheet'i kapatıp giyme ekranına it — push, sheet kapandıktan sonra
     /// tetiklenir ki NavigationStack geçişi sunum çakışmasına takılmasın.
@@ -230,6 +233,14 @@ struct LongShortSheet: View {
                 .padding(.top, normalizeHeight(12))
             }
 
+            // X358 tur 13 § 4 — kapalı tuş konuşur (T16): MARKET emri fiyat gelene dek gönderilemez; söz var olan «istek
+            // yolda» hâli (`sk.m3.durum.soruluyor`, `SKYuzeyDurumu` kalıbı — yeni söz yok).
+            if marketFiyatBekleniyor {
+                SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…"))
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(12))
+            }
+
             // MARK: Action Button
             // YÖN SÖZLÜĞÜ — buton kelimesi pozisyon kartındaki kelimeyle
             // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
@@ -323,8 +334,8 @@ struct LongShortSheet: View {
                     }
                 }
             }
-            // X358: fiyat bilinmezken gönderim yok — tuşun kendi kapalı hâli (gri zemin, soluk yazı).
-            .disabled(!fiyatBilinen)
+            // X358: MARKET'te fiyat bilinmezken gönderim yok — tuşun kendi kapalı hâli (gri zemin, soluk yazı); LIMIT açık.
+            .disabled(marketFiyatBekleniyor)
             .padding(.top, normalizeHeight(12))
             // T16 + ADIM-6 [7] — ne keyboardMissing ne miktar-0 .disabled'da:
             // ikisi de guard-toast ile KONUŞUR; opacity soluk görünümü korur.

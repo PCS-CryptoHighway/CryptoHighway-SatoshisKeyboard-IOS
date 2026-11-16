@@ -64,7 +64,12 @@ MUTANTLAR = [
     ("M17 başlık depodaki yüzdeyi okumaz", MVM, "acilisBirakilinca(canli: lastPrice, depoYuzdesi: PriceStore.shared.tickers[symbol]?.changePercent)",
      "acilisBirakilinca(canli: lastPrice, depoYuzdesi: nil)", "B"),
     # F — emir fiyatı
-    ("M18 fiyat «—» iken gönderilir (tur 10 delta 4)", EMIR, "            .disabled(!fiyatBilinen)\n", "", "F"),
+    ("M18 fiyat «—» iken gönderilir (tur 10 delta 4)", EMIR, "            .disabled(marketFiyatBekleniyor)\n", "", "F"),
+    ("M38 LIMIT de kapanır (tur 13 § 4)", EMIR, "selectedOrderType == .market && !fiyatBilinen", "!fiyatBilinen", "F"),
+    ("M39 kapalı tuş konuşmaz", EMIR, "            if marketFiyatBekleniyor {\n", "            if false {\n", "F"),
+    ("M40 Piyasa Short / Long fiyatsız MARKET yollar", KONTROL, ".disabled(isLoading || klavyeYok || klavyeBilinmiyor || fiyatBekleniyor)",
+     ".disabled(isLoading || klavyeYok || klavyeBilinmiyor)", "F"),
+    ("M41 Piyasa fiyat kapısı beslenmez", MARKET, "fiyatBilinen: marketVM.lastPrice > 0,", "fiyatBilinen: true,", "F"),
     ("M19 fiyat kapısı hep açık", EMIR, "private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }", "private var fiyatBilinen: Bool { true }", "F"),
     # W — uPnL
     ("M20 cüzdan kartı bilinmeyeni «$0,00» basar (tur 10 delta 5)", CUZDAN, '                let pnlString = !bilinen ? "—"\n                    : (pnl > 0',
