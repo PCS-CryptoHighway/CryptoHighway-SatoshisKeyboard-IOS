@@ -675,6 +675,9 @@ public final class RealTimeService: NSObject {
     // reconnect sonrası tekrar kurulacak “niyet”ler
     private var desiredPresence: Bool = false
     private var desiredPnlPositionIds: [String] = []
+    /// X359 (denetim tur 13 § 2) — satır PnL aboneliğinin son yazanı; boşaltma yalnız ondan gelirse uygulanır
+    /// (`SKPnlAbonelikSahibi`). Yalnız `workQueue`da okunur / yazılır.
+    private var pnlSahibi = SKPnlAbonelikSahibi()
     /// M4 · I5-d: `sk` konusunu açık tutan ekran sayısı. A1'den önce
     /// `subscribeSk()` niyet SAKLAMIYORDU → yeniden bağlanınca `sk` geri
     /// gelmiyor, SK ekranları kopuştan sonra sessizce dürtüsüz kalıyordu.
@@ -914,9 +917,17 @@ public final class RealTimeService: NSObject {
         }
     }
 
-    public func subscribePnl(positionIds: [String]) {
+    public func subscribePnl(positionIds: [String], sahip: String? = nil) {
         workQueue.async { [weak self] in
-            guard let self else { return }
+            self?.pnlAboneligiYaz(positionIds, sahip: sahip)
+        }
+    }
+
+    /// X359 — aboneliğin TEK yazıcısı, `workQueue`da (çağıranlar tek sıçramayla gelir; eskiden `updatePnlPositions`
+    /// kuyruğa iki kez giriyordu, gelen ekranın aboneliği boşaltmanın önüne geçebiliyordu).
+    private func pnlAboneligiYaz(_ positionIds: [String], sahip: String?) {
+        pnlSahibi.abone(sahip)
+        do {
             // Plan §60 PASS 16 — idempotent guard: aynı positionIds ile
             // re-subscribe etme. RealTimeTrackingModifier .onReceive(statePublisher)
             // + .onChange(positionIds) + .onAppear üçlüsü loglarda saniyede 2-3
@@ -933,7 +944,7 @@ public final class RealTimeService: NSObject {
         }
     }
 
-    public func updatePnlPositions(_ ids: [String]) {
+    public func updatePnlPositions(_ ids: [String], sahip: String? = nil) {
         workQueue.async { [weak self] in
             guard let self = self else { return }
             // Bağlantı varsa ve aktifse gönder
@@ -942,7 +953,17 @@ public final class RealTimeService: NSObject {
             else {
                 return
             }
-            self.subscribePnl(positionIds: ids)
+            self.pnlAboneligiYaz(ids, sahip: sahip)   // X359: tek sıçrama
+        }
+    }
+
+    /// X359 (denetim tur 13 § 2) — ekrandan çıkan listenin boşaltması: yalnız aboneliği son yazan kendisiyse uygulanır.
+    /// Gelen ekran önce yazdıysa (sıra ne olursa olsun) onun aboneliği kalır.
+    public func pnlAboneliginiBirak(sahip: String) {
+        workQueue.async { [weak self] in
+            guard let self, self.pnlSahibi.birakabilir(sahip) else { return }
+            guard self.task != nil, self.statePublisher.value == .connected else { return }
+            self.pnlAboneligiYaz([], sahip: nil)
         }
     }
 
@@ -2007,8 +2028,8 @@ public final class RealTimeCenter {
     public func reconnect() { service.reconnect() }
 
     public func subscribePresence() { service.subscribePresence() }
-    public func subscribePnl(positionIds: [String]) {
-        service.subscribePnl(positionIds: positionIds)
+    public func subscribePnl(positionIds: [String], sahip: String? = nil) {
+        service.subscribePnl(positionIds: positionIds, sahip: sahip)
     }
     public func subscribeEquity() { service.subscribeEquity() }
     public func sendLFAAction(_ action: LFAAction) { service.sendLFAAction(action) }

@@ -60,6 +60,9 @@ F = {
     "saf24": "NewComponents/Crypto/SK24SaatDegisim.swift",
     "emir": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
     "eksen": "NewComponents/Crypto/SKGrafikEksenBicimi.swift",
+    "pnlsahip": "Service/RealTime/SKPnlAbonelikSahibi.swift",
+    "rts": "Service/RealTime/RealTimeService.swift",
+    "liste": "Components/CryptoMarket/Positions/PositionsList.swift",
     "grafik": "NewComponents/Crypto/TradingChart.swift",
     "ses": "Components/CryptoMarket/SK24SaatSesEtiketi.swift",
     "en": "Localization/en.lproj/Localizable.strings",
@@ -83,6 +86,28 @@ let b4 = SK24SaatDegisim.acilisBirakilinca(canli: 1815.39, depoYuzdesi: .nan)
 vaka("B", 4, "NaN depo yüzdesi alınmaz", b4.depodanYuzde == nil && !b4.bilinen)
 let b5 = SK24SaatDegisim.acilisBirakilinca(canli: 0, depoYuzdesi: 1.94)
 vaka("B", 5, "canlı fiyat yokken de depo yüzdesi aynen (türetme yok)", b5.bilinen && yakin(b5.goruntu.yuzde, 1.94) && b5.referans == nil)
+
+// ── U · PnL abonelik sahibi ──
+var ps = SKPnlAbonelikSahibi()
+ps.abone("piyasa"); ps.abone("pro")
+vaka("U", 1, "Piyasa → Pro, Pro önce yazdı: Piyasa'nın geç boşaltması REDDEDİLİR", !ps.birakabilir("piyasa") && ps.sahip == "pro")
+var ps2 = SKPnlAbonelikSahibi()
+ps2.abone("piyasa")
+vaka("U", 2, "Piyasa önce bıraktı, sonra Pro yazdı: boşaltma geçer, Pro sahip", ps2.birakabilir("piyasa") && ps2.sahip == nil && { ps2.abone("pro"); return ps2.sahip == "pro" }())
+var ps3 = SKPnlAbonelikSahibi()
+ps3.abone("pro"); ps3.abone(nil)
+vaka("U", 3, "sahipsiz yazım (Sinyal) sahipliği bırakır: kimsenin boşaltması geçmez", !ps3.birakabilir("pro") && ps3.sahip == nil)
+var ps4 = SKPnlAbonelikSahibi()
+ps4.abone("pro")
+vaka("U", 4, "aynı sahip iki kez bırakamaz", ps4.birakabilir("pro") && !ps4.birakabilir("pro"))
+
+// ── V · yoklama görünürlüğü ──
+var gv = SKYoklamaGorunurlugu()
+vaka("V", 1, "Piyasa görünür → açık", gv.yaz("piyasa", gorunur: true) && gv.acik)
+vaka("V", 2, "alt sayfaya gidiş → kapalı", gv.yaz("piyasa", gorunur: false) && !gv.acik)
+vaka("V", 3, "dönüş (grafik bölümü start etmeden) → yine açık", gv.yaz("piyasa", gorunur: true) && gv.acik)
+vaka("V", 4, "aynı yazım değişiklik değil; iki ekrandan biri kapanınca açık kalır",
+     !gv.yaz("piyasa", gorunur: true) && !gv.yaz("pro", gorunur: true) && !gv.yaz("piyasa", gorunur: false) && gv.acik)
 
 // ── E · eksen ───────────────────────────────────────────────────────────────
 var tk = Calendar(identifier: .gregorian); tk.timeZone = TimeZone.current
@@ -113,6 +138,9 @@ def oku(rel: str, yasa: dict[str, list[str]]) -> str:
 
 
 def kod(metin: str) -> str:
+    """`//` satır ve satır sonu yorumlarını, `/* … */` blok yorumlarını atar (dizeler kalır; tur 13 § 10: blok yorum çapayı
+    geçiriyordu)."""
+    metin = re.sub(r"/\*.*?\*/", "", metin, flags=re.S)
     out = []
     for l in metin.splitlines():
         if l.strip().startswith("//"):
@@ -217,7 +245,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
     for x in satir:
         if x.startswith("FAIL "):
             yasa[x[5]].append(x[5:])
-    for h, n in (("B", 5), ("E", 6)):
+    for h, n in (("B", 5), ("E", 6), ("U", 4), ("V", 4)):
         gelen = len([x for x in satir if x[3:4] == h or x[5:6] == h])
         if gelen != n:
             yasa[h].append(f"{h} vakaları eksik ({gelen}/{n})")
@@ -225,7 +253,7 @@ def yurut(kaynaklar: str, tr: str, en: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "B", "F", "W", "E", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("K", "P", "U", "V", "B", "F", "W", "E", "S", "V1")}
     ham = {k: oku(v, yasa) for k, v in F.items()}
     t = {k: (v if k in ("en", "tr", "saf24", "eksen") else kod(v)) for k, v in ham.items()}
     dosyalar: list[tuple[str, str]] = []
@@ -270,14 +298,34 @@ def main() -> int:
         yasa["P"].append("Piyasa grafik bölümünü `sahip: \"piyasa\"` ile kurmuyor (kesme kendi isteğini bulamaz)")
     if "    var sahip: String? = nil\n" not in t["bolum"] or not re.search(r"sahip: sahip\s*\)", govde(t["bolum"], "private func startFetching()")):
         yasa["P"].append("MarketChartSection sahibi `start`a iletmiyor")
+    # tur 13 § 1: yoklama grafik isteğinden AYRI görünürlük bayrağına bağlı (tembel listede grafik görünmese de).
+    oa = govde(t["market"], "private func handleOnAppear()")
+    if 'marketVM.ekranGorunur("piyasa", true)' not in oa or 'marketVM.ekranGorunur("piyasa", false)' not in od:
+        yasa["P"].append("Piyasa açılış yaşı yoklamasını ekran görünürlüğüne bağlamıyor (dönüşte grafik görünmezse yüzde bayat)")
+    ay = govde(t["mvm"], "private func acilisYasiniYokla()")
+    if "guard isStarted || yoklamaGorunurlugu.acik else { return }" not in ay \
+            or "if yoklamaGorunurlugu.yaz(ekran, gorunur: gorunur), gorunur { acilisYasiniYokla() }" not in govde(t["mvm"], "func ekranGorunur("):
+        yasa["P"].append("yoklama görünürlük bayrağını okumuyor / ekran açılınca yoklamıyor")
 
-    # U — PnL temizliği eşzamanlı
-    if "RealTimeCenter.shared.service.updatePnlPositions([])" not in od:
-        yasa["U"].append("Market.handleOnDisappear PnL aboneliğini temizlemiyor")
+    # U — PnL aboneliği sahipli + tek sıçrama (tur 13 § 2: iki sıçramalı kuyruk sırayı bozuyordu)
     for rel, s in dosyalar:
-        for m in re.finditer(r"updatePnlPositions\(\[\]\)", s):
-            if blok_icinde(s, m.start(), "Task") or blok_icinde(s, m.start(), "DispatchQueue"):
-                yasa["U"].append(f"{rel}: `updatePnlPositions([])` ertelenmiş (`Task` / `DispatchQueue`): yeni ekranın aboneliğini boşaltabilir")
+        if re.search(r"updatePnlPositions\(\s*\[\]", s):
+            yasa["U"].append(f"{rel}: sahipsiz `updatePnlPositions([])` (gelen ekranın aboneliğini boşaltabilir)")
+    rts = t["rts"]
+    up = govde(rts, "public func updatePnlPositions(_ ids: [String], sahip: String? = nil)")
+    if not up or "self.pnlAboneligiYaz(ids, sahip: sahip)" not in up or "subscribePnl(" in up:
+        yasa["U"].append("`updatePnlPositions` aboneliği tek sıçramayla yazmıyor (yeniden `subscribePnl` → ikinci kuyruk sıçraması)")
+    if "self?.pnlAboneligiYaz(positionIds, sahip: sahip)" not in govde(rts, "public func subscribePnl(positionIds: [String], sahip: String? = nil)"):
+        yasa["U"].append("`subscribePnl` tek yazıcıya (`pnlAboneligiYaz`) gitmiyor")
+    if not govde(rts, "private func pnlAboneligiYaz(").lstrip("{ \n").startswith("pnlSahibi.abone(sahip)"):
+        yasa["U"].append("`pnlAboneligiYaz` yazanı sahip yapmıyor")
+    if "guard let self, self.pnlSahibi.birakabilir(sahip) else { return }" not in govde(rts, "public func pnlAboneliginiBirak(sahip: String)"):
+        yasa["U"].append("`pnlAboneliginiBirak` yalnız son yazandan gelen boşaltmayı uygulamıyor")
+    li = t["liste"]
+    if "RealTimeCenter.shared.service.pnlAboneliginiBirak(sahip: pnlSahibi)" not in li \
+            or len(re.findall(r"subscribePnl\(positionIds: ids, sahip: pnlSahibi\)", li)) != 2 \
+            or "updatePnlPositions(ids, sahip: pnlSahibi)" not in li:
+        yasa["U"].append("PositionsList aboneliğini kendi adıyla yazıp bırakmıyor")
 
     # B — bırakılan açılış (bağ)
     bb = govde(t["mvm"], "private func bayatAcilisiBirak()")
@@ -364,7 +412,7 @@ def main() -> int:
     if "degisim24Bekleniyor: !isItemContext" not in cd or "change24h: isItemContext ? nil :" not in cd:
         yasa["S"].append("CoinDetail eşya bağlamında «24sa» kalıcı «—»ya etiket veriyor ya da başka coinin yüzdesini basıyor (tur 13 § 7)")
 
-    n = yurut(ham["saf24"] + "\n" + ham["eksen"], ym.group(1), ym.group(2), yasa)
+    n = yurut(ham["saf24"] + "\n" + ham["eksen"] + "\n" + ham["pnlsahip"], ym.group(1), ym.group(2), yasa)
     return bitir(yasa, n)
 
 

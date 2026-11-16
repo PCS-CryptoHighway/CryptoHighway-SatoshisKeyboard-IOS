@@ -608,11 +608,10 @@ extension Market {
         vm.showIntervals = false
         vm.searchFavorite = false
 
-        // X359 (denetim tur 11 § 6) — temizlik AYNI turda kuyruğa girer. Eskiden `Task.detached` ile erteleniyordu; yeni
-        // ekranın aboneliği de ertelenmiş (`RealTimeTrackingModifier.onAppear` → `Task { @MainActor }`) ve iki iş
-        // arasında sıra yoktu: temizlik sonra varırsa Pro'nun satır PnL aboneliği boş listeye düşüyordu (pozisyon listesi
-        // değişene dek). Eşzamanlı çağrı yeni ekranın `Task`ından önce `workQueue`ya girer (X354'ün kesme kuralı).
-        RealTimeCenter.shared.service.updatePnlPositions([])
+        // X359 (denetim tur 11 § 6 · tur 13 § 2) — Piyasa'nın satır PnL aboneliğini kendi `PositionsList`i yazar ve çıkarken
+        // KENDİ adıyla bırakır (`RealTimeTrackingModifier`, `SKPnlAbonelikSahibi`). Buradaki sahipsiz `updatePnlPositions([])`
+        // onun kopyasıydı ve sıra garantisi yoktu (eskiden `Task.detached`; eşzamanlısı da iki kuyruk sıçramasıyla girip
+        // Pro'nun yeni aboneliğini boşaltabiliyordu) — kaldırıldı; boşaltma yalnız aboneliği son yazandan gelir.
     }
 
     private func handleCloseAllButton() {

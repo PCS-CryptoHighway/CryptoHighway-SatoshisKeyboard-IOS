@@ -144,6 +144,9 @@ struct PositionsList: View {
 struct RealTimeTrackingModifier: ViewModifier {
     @ObservedObject var positionsVM: PositionsViewModel
     @State private var isActive = false
+    /// X359 (denetim tur 13 § 2) — bu listenin satır PnL aboneliğindeki adı. Çıkarken yalnız son yazan kendisiyse boşaltır
+    /// (`RealTimeService.pnlAboneliginiBirak`): Piyasa → Pro geçişinde sıra ne olursa olsun Pro'nun aboneliği kalır.
+    @State private var pnlSahibi = UUID().uuidString
 
     func body(content: Content) -> some View {
         content
@@ -153,19 +156,19 @@ struct RealTimeTrackingModifier: ViewModifier {
                     RealTimeCenter.shared.connect()
                     if RealTimeCenter.shared.service.statePublisher.value == .connected {
                         let ids = positionsVM.openPositions.map(\.id)
-                        RealTimeCenter.shared.subscribePnl(positionIds: ids)
+                        RealTimeCenter.shared.subscribePnl(positionIds: ids, sahip: pnlSahibi)
                     }
                 }
             }
             .onDisappear {
                 isActive = false
-                RealTimeCenter.shared.service.updatePnlPositions([])
+                RealTimeCenter.shared.service.pnlAboneliginiBirak(sahip: pnlSahibi)
             }
             .onChange(
                 of: positionsVM.openPositions.map(\.id),
                 { _, ids in
                     guard isActive else { return }
-                    RealTimeCenter.shared.service.updatePnlPositions(ids)
+                    RealTimeCenter.shared.service.updatePnlPositions(ids, sahip: pnlSahibi)
                 }
             )
             .onReceive(
@@ -176,7 +179,7 @@ struct RealTimeTrackingModifier: ViewModifier {
                     guard isActive else { return }
                     if case .connected = state {
                         let ids = positionsVM.positions.map(\.id)
-                        RealTimeCenter.shared.subscribePnl(positionIds: ids)
+                        RealTimeCenter.shared.subscribePnl(positionIds: ids, sahip: pnlSahibi)
                     }
                 }
             )
