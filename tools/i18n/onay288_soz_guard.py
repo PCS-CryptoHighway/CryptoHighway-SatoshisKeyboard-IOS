@@ -34,6 +34,9 @@ BAYTLAR = [
     ("Footing", "footing.mantra.wrote", "YOU WROTE THIS.", "BUNU SEN YAZDIN.", "cb9a5caec7cf"),
     ("Localizable", "orders.threeOrders", "THE THREE ORDERS", "ÜÇ ORDER", "53d4543e771d"),
     ("SKBtcFall", "btcfall.play.title", "BTC FALL", "BTC FALL", "348a2239cd9b"),
+    # G12 · G17 ayna satırları (evi Server `src/content/sk/i18n/tr/cekmece.json`; iOS `ayna.py --i18n` ile çeker)
+    ("Localizable", "sk.cekmece.caravan", "CARAVAN", "CARAVAN", "85a3fa31d32e"),
+    ("Localizable", "sk.cekmece.locker", "LOCKER", "KAZANIM DOLABI", "147df0413a8b"),
 ]
 # G10 F6 mühürler (bayt 0): satır başı `/* [K] */`, EN + TR tablo — KARAR 132 c, NOT-3
 MUHURLER = [

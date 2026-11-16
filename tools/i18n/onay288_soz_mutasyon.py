@@ -76,6 +76,9 @@ MUTANTLAR = [
      '                    Text(verbatim: SKBtcFallMetin.t("btcfall.play.title"))\n                        .rdlYazi(.bolum)\n                    Text(verbatim: title)\n', "K"),
     ("M26 TR modül adı çevrilir", "CryptoHighway/Localization/tr.lproj/SKBtcFall.strings",
      '"btcfall.play.title" = "BTC FALL";', '"btcfall.play.title" = "BTC DÜŞÜŞÜ";', "B"),
+    ("M27 çekmece KARAVAN'a döner (K-3)", TRL, '"sk.cekmece.caravan" = "CARAVAN";', '"sk.cekmece.caravan" = "KARAVAN";', "B"),
+    ("M28 çekmece LOCKER'a döner", TRL, '"sk.cekmece.locker" = "KAZANIM DOLABI";', '"sk.cekmece.locker" = "LOCKER";', "B"),
+    ("M29 EN locker değişir", ENL, '"sk.cekmece.locker" = "LOCKER";', '"sk.cekmece.locker" = "PROOF LOCKER";', "B"),
     ("KONTROL değer dışı yorum", TRL, "// Onay 288 G10 F6:", "// Onay 288 · G10 F6:", None),
 ]
 
