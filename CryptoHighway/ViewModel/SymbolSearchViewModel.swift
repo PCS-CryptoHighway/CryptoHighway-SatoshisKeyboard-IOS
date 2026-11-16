@@ -36,6 +36,11 @@ final class SymbolSearchViewModel: ObservableObject {
             )
         }
         results = allSymbols
+        // X335 (2026-11-16) — «New» sekmesi arama boşken `topCoins`u okur. 276b12c62 ağdan
+        // hacim sıralı listeyi (`fetchTopCoins`) sabit listeye çevirdiğinde `topCoins`un tek
+        // yazıcısı `loadTopCoins()` çağrısız kaldı → liste hep boş, sayfa sonsuza dek
+        // «Loading markets…». Liste yerel ve senkron: aynı açılışta dolar, istek yok.
+        loadTopCoins()
     }
 
     func search(_ query: String) {
