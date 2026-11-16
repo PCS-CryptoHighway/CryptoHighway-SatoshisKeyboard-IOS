@@ -731,7 +731,8 @@ fi
 # 2026-11-16 · orkestra c0875356 birleştirme: 644 + X345 x345_hazir_sinyali_guard = 645.
 # 2026-11-16 · iOS sk-x346-baslik-yuzde (orkestra, X346 · denetim tur 6 § B-2 · Ajan Z): 640 + x346_baslik_yuzde_guard (Piyasa başlığı 24 sa yüzdesini bilinmezken yeşil «%0,00» basıyordu, arama satırı «—» — başlık `dayChangePct`i kapısız okuyordu · B başlık `dayChangePctBilinen` kapısından, `CoinAction` «—» soluk · P `ProCoinCard.degisimBilinen` varsayılansız · Y `SK24SaatDegisim.bilinen` swiftc 7 vaka, yazarlar bağlayıcı + sembol · S aynı rol 6 yer: Pro liste · istatistik kartı · CoinDetail · CoinValue bilinmeyeni «—» soluk; x306 L / R çapaları kapıyla) = 641.
 # 2026-11-16 · orkestra 72a5b3d9 birleştirme: 645 + X346 x346_baslik_yuzde_guard = 646.
-NOBET_TABANI=646
+# 2026-11-16 · iOS sk-x347-sayac-yuzeyleri (X347 + X341 ekleri · bağımsız denetim tur 7 madde 6 · Ajan C): 646 + x347_sayac_yuzey_guard (geri sayım metni kadans adımından ince çözünürlük basmaz — HER yüzeyde: deneme çipi + açılım sineması `SKDenemeKurali.sayacMetni` (çip 25 dk boyunca onar saniye atlıyordu) · sinyal şeridi `bicim: SKM3Bicim.geriSayim` (biçim saf bloğun dışında) · Train P14 × 2 + P08 `SKM3Bicim.geriSayim` · Arena kurul kesimi takvimli + «waited» kendi saniyelik yaprağında · G takvimsiz sayaç 0 · L sayaç satırı tek satır · E VoiceOver `TimeWindow.sesli` (sistem biçimleyicisi, yeni söz yok; borç 2 = bayt çivili P06) · S swiftc 7 sınav (üç yüzey metni 270.003 örnek + deneme çipi eşiği + sesli TR / EN); mutasyon `x347_sayac_yuzey_mutasyon.py`). `x341_sayac_kadans_guard` güncellendi: U uzak biçim TEK yerde (`TimeWindow.uzak`), kapı yalnız `TimeWindow.sayac`ta, K kalan 7 → 2 (P06) + kapanan borç geri gelmez = 647.
+NOBET_TABANI=647
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
