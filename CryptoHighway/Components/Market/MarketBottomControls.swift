@@ -112,6 +112,9 @@ struct MarketBottomControls: View {
                 try? await Task.sleep(nanoseconds: UInt64(bekle * 1_000_000_000))
                 guard !Task.isCancelled else { return }
                 if lfaVM.badgeSlotsHali == .hesap || lfaVM.badgeSlotsHali == .kapali { return }
+                // X358 tur 13 delta § 4: uygulama arka plandayken istemez; ön plana dönünce sıradaki turda sürer
+                // (okuma anında `applicationState`, `SKSinyalSeridi` emsali).
+                guard UIApplication.shared.applicationState == .active else { continue }
                 if lfaVM.badgeSlotsHali != nil, !lfaVM.badgeSlotsUcuyor {
                     lfaVM.fetchAllBadgeSlots()
                     deneme += 1

@@ -62,6 +62,7 @@ MUTANTLAR = [
     ("M58 aralık etiketi yeniden literal (TR'de İngilizce, tur 13 delta § 7)", A + "View/Main/Pro/CoinStatsCard.swift",
      'changeItem(label: AppLocale.t("coin.stats.change1h"), value: change1h)', 'changeItem(label: "1h", value: change1h)', "S"),
     ("M59 TR etiket büyük harf (rol kuralı)", A + "Localization/tr.lproj/Localizable.strings", '"coin.stats.change6h" = "6sa";', '"coin.stats.change6h" = "6SA";', "S"),
+    ("M60 arka planda da yeniden ister (tur 13 delta § 4)", KONTROL, "                guard UIApplication.shared.applicationState == .active else { continue }\n", "", "K"),
     # P — Piyasa sahibi
     ("M8 Piyasa kapanınca kesmez (tur 10 delta 2)", MARKET, '        marketVM.stop(sahip: "piyasa")\n', "", "P"),
     ("M9 Piyasa çıplak stop (Pro isteğini keser)", MARKET, 'marketVM.stop(sahip: "piyasa")', "marketVM.stop()", "P"),

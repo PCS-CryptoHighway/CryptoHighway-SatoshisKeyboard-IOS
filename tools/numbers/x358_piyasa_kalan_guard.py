@@ -307,9 +307,10 @@ def main() -> int:
     i_bek = d.find("IstekGeriCekilme.gecikme(deneme: deneme, sinirli: false,")
     i_uyu = d.find("try? await Task.sleep(nanoseconds: UInt64(bekle * 1_000_000_000))")
     i_kal = d.find("if lfaVM.badgeSlotsHali == .hesap || lfaVM.badgeSlotsHali == .kapali { return }")
+    i_on = d.find("guard UIApplication.shared.applicationState == .active else { continue }")
     m_ist = re.search(r"if lfaVM\.badgeSlotsHali != nil, !lfaVM\.badgeSlotsUcuyor \{\s*lfaVM\.fetchAllBadgeSlots\(\)\s*deneme \+= 1", d)
-    if not (0 <= i_bek < i_uyu < i_kal) or not m_ist or m_ist.start() < i_kal or "isBadgeSlotsLoading" in gt:
-        yasa["K"].append("düşen yuva isteği tek politikayla (IstekGeriCekilme) geri çekilerek, uçuşsuz ve kalıcı hâlde durarak yeniden istenmiyor")
+    if not (0 <= i_bek < i_uyu < i_kal < i_on) or not m_ist or m_ist.start() < i_on or "isBadgeSlotsLoading" in gt:
+        yasa["K"].append("düşen yuva isteği tek politikayla (IstekGeriCekilme) geri çekilerek, uçuşsuz ve kalıcı hâlde durarak yeniden istenmiyor (ya da arka planda da istiyor)")
     lf = next((s for r, s in dosyalar if r == "ViewModel/LFAViewModel.swift"), "")
     fb = govde(lf, "func fetchAllBadgeSlots()")
     if fb.count("badgeSlotsUcuyor = true") != 1 or fb.count("badgeSlotsUcuyor = false") != 1:
