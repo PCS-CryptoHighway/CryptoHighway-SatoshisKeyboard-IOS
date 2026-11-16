@@ -59,8 +59,9 @@ struct StreakHubView: View {
     /// 254 ms; öteki iki koşuda en uzun blok 401–467 ms (`TF-2017-kanit/son-dogrulama-79c36e7e/RAPOR-HIZ.md`).
     /// İçerik KADEMELİ kurulur (X256 `CryptoView` · X277 `Settings` emsali) ve kademeler arasında ana thread
     /// GERÇEKTEN boşa düşer (`SKBosta`):
-    ///   0 zemin (atmosfer) + başlık · 1 kaydırma kabı + yapışkan kart + sayfa başlığı + hero + gün sınırı +
-    ///   zincir karoları · 2 düşüş oranı kartı ve altı (rozet merdiveni · istatistik · nasıl · PLAY).
+    ///   0 zemin (atmosfer) + başlık + kaydırma kabı + SK üst çubuğu + ray + yapışkan kart · 1 sayfa başlığı + hero +
+    ///   gün sınırı + zincir karoları · 2 düşüş oranı kartı ve altı (rozet merdiveni · istatistik · nasıl · PLAY).
+    /// Chrome (çubuk + ray + kart) kademelenmez: kap 1. kademedeyken çipe her basışta çubuk + ray kırpışıyordu.
     /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri
     /// dönmez (sekmeye dönüşte yeniden başlamaz).
     /// 🔒 Nöbet: tools/numbers/x333_lfa_acilis_guard.py.
@@ -102,11 +103,15 @@ struct StreakHubView: View {
 
                 // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
                 // sarmalayan ZStack(.top) kaldırıldı.
-                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar
+                // X333 (denetim 11-16) — kaydırma kabı + yapışkan kart 0. KADEMEDE: SK'de üst çubuk + ray bu kabın
+                // içindedir (`LFAYapiskanIcerik` → `SKCamCubuk`, `skCubukIcerikte`). Kap 1. kademeye ertelenince
+                // Pro › STREAK çipine her basışta ve itilen sayfada çubuk + ray bir-iki kare YOK çiziliyordu (kayıt:
+                // `TF-2017-kanit/x333-hiz/OLCUM.md` § 7). Chrome ilk karede; kademelenen yalnız İÇERİK.
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
                     LFAYapiskanIcerik(mod: .hub) {
+                    if kademe >= 1 {   // X333 kademe 1 — başlık + hero + gün sınırı + karolar
                     VStack(spacing: normalizeHeight(20)) {
                         // Page header — HUD title + info button
                         streakPageHeader
@@ -163,6 +168,7 @@ struct StreakHubView: View {
                             .id("streak.son")   // X60b: sayfa sonu (`-sk_streak_kaydir streak.son`)
                     }
                     .padding(.horizontal, normalizeWidth(16))
+                    }   // X333 kademe 1
                     }
                 }
                 .refreshable {
@@ -188,10 +194,6 @@ struct StreakHubView: View {
                     }
                 }
                 }
-                } else {
-                    // X333 kademe 0 — başlık tepede kalır; içerik gelene dek yer boş (zemin atmosfer).
-                    Spacer(minLength: 0)
-                }   // X333 kademe 1
             }
         }
         .toolbar(.hidden, for: .navigationBar)

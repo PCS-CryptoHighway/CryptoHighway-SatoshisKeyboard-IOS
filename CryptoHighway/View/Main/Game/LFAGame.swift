@@ -25,8 +25,9 @@ struct LFAGame: View {
     /// `TF-2017-kanit/x333-hiz/OLCUM.md`): Train dünyasının ilk kuruluşu ≈ 100–135 ms + bu sayfanın ağacı ≈ 290 ms
     /// (kıvrımın altı dahil: içerik tembel yığının TEK çocuğu) aynı turdaydı. İçerik KADEMELİ kurulur (X256
     /// `CryptoView` · X277 `Settings` emsali) ve kademeler arasında ana thread GERÇEKTEN boşa düşer (`SKBosta`):
-    ///   0 zemin (atmosfer) + başlık · 1 kaydırma kabı + yapışkan kart + hero + alt şerit (çıplak zincir · köprü ·
-    ///   PLAY) · 2 FOOTING + STATS · 3 kıvrımın altı (zincir sahnesi · EQUIPMENT · BADGE).
+    ///   0 zemin (atmosfer) + başlık + kaydırma kabı + SK üst çubuğu + ray + yapışkan kart · 1 hero + alt şerit
+    ///   (çıplak zincir · köprü · PLAY) · 2 FOOTING + STATS · 3 kıvrımın altı (zincir sahnesi · EQUIPMENT · BADGE).
+    /// Chrome (çubuk + ray + kart) kademelenmez: kap 1. kademedeyken çipe her basışta çubuk + ray kırpışıyordu.
     /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1–0,2 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri
     /// dönmez (sekmeye dönüşte yeniden başlamaz).
     /// 🔒 Nöbet: tools/numbers/x333_lfa_acilis_guard.py.
@@ -72,10 +73,14 @@ struct LFAGame: View {
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
 
-                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + hero + alt şerit
+                // X333 (denetim 11-16) — kaydırma kabı + yapışkan kart 0. KADEMEDE: SK'de üst çubuk + ray bu kabın
+                // içindedir (`LFAYapiskanIcerik` → `SKCamCubuk`, `skCubukIcerikte`). Kap 1. kademeye ertelenince çipe
+                // her basışta ve itilen sayfada çubuk + ray bir-iki kare YOK çiziliyordu (kayıt:
+                // `TF-2017-kanit/x333-hiz/OLCUM.md` § 7). Chrome ilk karede; kademelenen yalnız İÇERİK.
                 ScrollView(showsIndicators: false) {
                     // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.
                     LFAYapiskanIcerik(mod: .equipment) {
+                    if kademe >= 1 {   // X333 kademe 1 — hero (alt şerit aşağıdaki ikinci blokta)
                     // 2026-05-04 — StarfieldBackdrop kaldırıldı. Backdrop'un
                     // 280pt LinearGradient (#020617→#0A1128→#020617) bg'si
                     // sayfanın `colorTabBar` zeminiyle tonal kontrast yapıp
@@ -177,9 +182,11 @@ struct LFAGame: View {
                         Spacer().frame(height: normalizeHeight(40))
                     }
                     .padding(.horizontal, normalizeWidth(20))
+                    }   // X333 kademe 1 (içerik)
                     }
                 }
 
+                if kademe >= 1 {   // X333 kademe 1 — alt şerit (çıplak zincir · köprü · PLAY)
                 // ⛓️ ÇIPLAK ZİNCİR SATIRI (2026-09-12 · 21.17) — yemin
                 // KUŞANIMLA ilgilidir ve kuşanımın yönetildiği yer burasıdır.
                 // Oyuncu slotlarını hemen yukarıda boşaltır; satır tam o
@@ -263,10 +270,7 @@ struct LFAGame: View {
                 }
                 .padding(.horizontal, normalizeWidth(20))
                 .padding(.bottom, normalizeHeight(32))
-                } else {
-                    // X333 kademe 0 — başlık tepede kalır; içerik gelene dek yer boş (zemin atmosfer).
-                    Spacer(minLength: 0)
-                }   // X333 kademe 1
+                }   // X333 kademe 1 (alt şerit)
             }
         }
         // X333 — sekmeye DÖNÜŞTE (kart zaten kurulu) nabız buradan yeniden başlar; ilk açılışta kart

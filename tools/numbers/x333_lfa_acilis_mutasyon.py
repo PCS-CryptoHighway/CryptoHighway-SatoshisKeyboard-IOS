@@ -20,23 +20,35 @@ CORE = "CryptoHighway/View/Main/Game/LFAPlayView.swift"
 STREAK = "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
+YAPISKAN = "CryptoHighway/Components/LFAGame/LFAPairSelectCard.swift"
 
 BASLA = "        .onAppear { if !kademeBasladi { kademeBasladi = true; kademeIlerlet() } }\n"
 ATLA = "        SKBosta.calistir {\n            kademe += 1"
 ATLA_ASYNC = "        DispatchQueue.main.async {\n            kademe += 1"
 DUR = "        guard kademe < Self.sonKademe else { return }\n"
 
-T_K1 = "                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + hero + alt şerit\n"
+T_K1 = "                    if kademe >= 1 {   // X333 kademe 1 — hero (alt şerit aşağıdaki ikinci blokta)\n"
+T_K1_ALT = "                if kademe >= 1 {   // X333 kademe 1 — alt şerit (çıplak zincir · köprü · PLAY)\n"
+T_KAP = ("                ScrollView(showsIndicators: false) {\n"
+         "                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.\n"
+         "                    LFAYapiskanIcerik(mod: .equipment) {\n")
+S_KAP = ("                ScrollViewReader { proxy in\n"
+         "                ScrollView(showsIndicators: false) {\n"
+         "                    // X265: kart kaydırma kabının sabitlenen başlığı; SK itilen ekranında çubuk içerikte.\n"
+         "                    LFAYapiskanIcerik(mod: .hub) {\n")
 T_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — FOOTING + STATS\n"
 T_K3 = "                        if kademe >= 3 {   // X333 kademe 3 — kıvrımın altı\n"
 T_ZEMIN = '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n\n                // Header'
 C_K1 = "            if kademe >= 1 {   // X333 kademe 1 — sahnenin tamamı\n                sahne\n"
-S_K1 = "                if kademe >= 1 {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar\n"
+S_K1 = "                    if kademe >= 1 {   // X333 kademe 1 — başlık + hero + gün sınırı + karolar\n"
 S_K2 = "                        if kademe >= 2 {   // X333 kademe 2 — düşüş oranı kartı ve altı\n"
 
 # ── T · LFA Teçhizatı ────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_T = [
-    ("T1 kap + hero ilk turda kurulur", TEC, T_K1, "                if true {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + hero + alt şerit\n", "T"),
+    ("T1 hero ilk turda kurulur", TEC, T_K1, "                    if true {   // X333 kademe 1 — hero (alt şerit aşağıdaki ikinci blokta)\n", "T"),
+    ("T23 alt şerit ilk turda kurulur", TEC, T_K1_ALT, "                if true {   // X333 kademe 1 — alt şerit (çıplak zincir · köprü · PLAY)\n", "T"),
+    ("T24 alt şerit bloğu PLAY düğmesini dışarıda bırakır", TEC, "                .padding(.bottom, normalizeHeight(12))\n\n                // PLAY Button",
+     "                .padding(.bottom, normalizeHeight(12))\n                }\n                if kademe >= 0 {\n                // PLAY Button", "T"),
     ("T2 FOOTING + STATS hero ile aynı turda", TEC, T_K2, "                        if kademe >= 1 {   // X333 kademe 2 — FOOTING + STATS\n", "T"),
     ("T3 kıvrımın altı STATS ile aynı turda", TEC, T_K3, "                        if kademe >= 2 {   // X333 kademe 3 — kıvrımın altı\n", "T"),
     ("T4 kıvrımın altı ilk turda (koşul 0)", TEC, T_K3, "                        if kademe >= 0 {   // X333 kademe 3 — kıvrımın altı\n", "T"),
@@ -51,7 +63,7 @@ MUTANT_T = [
     ("T11 kademe 0'a zincir sahnesi sızar", TEC, "                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? \"\")\n",
      "                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? \"\")\n                ZincirSahnesi(yuvalar: [])\n", "T"),
     ("T12 başlık kademe 1'e iner (Classic üst çubuğu gecikir)", TEC, "                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? \"\")\n", "", "T"),
-    ("T13 kademe 0 yer tutanı kalkar (başlık ortaya düşer)", TEC, "                    Spacer(minLength: 0)\n", "", "T"),
+    ("T13 hero düşer (kademe 1 içerik bloğu boş kalır)", TEC, "                        heroSection\n                            .padding(.top, normalizeHeight(20))\n", "", "T"),
     ("T14 nabız kart kurulmadan başlar (döngü karta bağlanmaz)", TEC, "        guard kademe >= 2 else { return }\n", "", "T"),
     ("T15 kartın nabız tetiği kalkar", TEC, "                        .onAppear { mrNabziBaslat() }\n", "", "T"),
     ("T16 nabız kökte doğrudan yazılır", TEC, "        .onAppear { mrNabziBaslat() }\n", "        .onAppear { mrPulse = true }\n", "T"),
@@ -87,8 +99,8 @@ MUTANT_C = [
 
 # ── S · Streak ───────────────────────────────────────────────────────────────────────────────────────────────────────
 MUTANT_S = [
-    ("S1 kap + hero ilk turda kurulur", STREAK, S_K1,
-     "                if true {   // X333 kademe 1 — kaydırma kabı + yapışkan kart + başlık + hero + gün sınırı + karolar\n", "S"),
+    ("S1 başlık + hero ilk turda kurulur", STREAK, S_K1,
+     "                    if true {   // X333 kademe 1 — başlık + hero + gün sınırı + karolar\n", "S"),
     ("S2 düşüş oranı ve altı hero ile aynı turda", STREAK, S_K2, "                        if kademe >= 1 {   // X333 kademe 2 — düşüş oranı kartı ve altı\n", "S"),
     ("S3 kademe atlaması uyku beklemeyen async'e döner", STREAK, ATLA, ATLA_ASYNC, "S"),
     ("S4 kuruluş her görünüşte yeniden başlar", STREAK, BASLA, "        .onAppear { kademeIlerlet() }\n", "S"),
@@ -97,7 +109,7 @@ MUTANT_S = [
      "            triggerSyncedRefresh()\n            chromeRevealed = true\n            // Plan §59", "S"),
     ("S7 rozet merdiveni kademe 1'e çıkar", STREAK, "                        chainsAndBonusRow\n\n" + S_K2,
      "                        chainsAndBonusRow\n\n                        streakFramesShowcase\n\n" + S_K2, "S"),
-    ("S8 kademe 0 yer tutanı kalkar (başlık ortaya düşer)", STREAK, "                    Spacer(minLength: 0)\n", "", "S"),
+    ("S8 hero düşer (eksiltme)", STREAK, "                        streakHero\n                            .padding(.top, normalizeHeight(8))\n                            .coachmarkAnchor(\"streak.hero\")\n", "", "S"),
     ("S9 PLAY çapası düşer (eksiltme)", STREAK, '                            .coachmarkAnchor("streak.play")\n', "", "E"),
     ("S10 sayfa sonu çapası düşer (eksiltme)", STREAK, '                            .id("streak.son")', "", "E"),
     ("S11 son kademede durma koşulu kalkar", STREAK, DUR, "", "S"),
@@ -106,6 +118,19 @@ MUTANT_S = [
     ("S13 zemin kademe 1'e ertelenir", STREAK,
      '            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))\n\n            VStack(spacing: 0) {\n                // X60',
      '            if kademe >= 1 { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }\n\n            VStack(spacing: 0) {\n                // X60', "S"),
+]
+
+# ── Ç · üst çubuk + ray 0. kademede ──────────────────────────────────────────────────────────────────────────────────
+MUTANT_CUBUK = [
+    ("Ç1 Teçhizat: kap 1. kademeye geri iner (çubuk + ray kırpışır)", TEC, T_KAP + T_K1, T_K1 + T_KAP, "Ç"),
+    ("Ç2 Teçhizat: yalnız yapışkan kap kademeye iner", TEC,
+     "                    LFAYapiskanIcerik(mod: .equipment) {\n" + T_K1, T_K1 + "                    LFAYapiskanIcerik(mod: .equipment) {\n", "Ç"),
+    ("Ç3 Streak: kap 1. kademeye geri iner (çubuk + ray kırpışır)", STREAK, S_KAP + S_K1, S_K1 + S_KAP, "Ç"),
+    ("Ç4 Streak: yalnız yapışkan kap kademeye iner", STREAK,
+     "                    LFAYapiskanIcerik(mod: .hub) {\n" + S_K1, S_K1 + "                    LFAYapiskanIcerik(mod: .hub) {\n", "Ç"),
+    ("Ç5 yapışkan kap çubuğu çizmez", YAPISKAN, "                SKCamCubuk(dunya: dunya, etkinCip: etkinCip)\n", "                EmptyView()\n", "Ç"),
+    ("Ç6 yapışkan kap çubuğu koşulsuz çizer (Classic'te çift çubuk)", YAPISKAN, "            if cubukIcerikte {\n", "            if true {\n", "Ç"),
+    ("Ç7 Teçhizat: ikinci bir kap kademe 1'de kurulur", TEC, T_K1, T_K1 + "                    ScrollView(.horizontal) { EmptyView() }\n", "Ç"),
 ]
 
 # ── B · İ · kontrol ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -118,7 +143,7 @@ MUTANT_ORTAK = [
     ("KONTROL yorum satırı", TEC, "    private static let sonKademe = 3\n", "    private static let sonKademe = 3\n    // kontrol\n", None),
 ]
 
-MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_S + MUTANT_ORTAK
+MUTANTLAR = MUTANT_T + MUTANT_C + MUTANT_S + MUTANT_CUBUK + MUTANT_ORTAK
 
 
 def kos(kok: Path) -> tuple[int, str]:
@@ -141,10 +166,15 @@ def main() -> int:
         for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
             p = kopya / dosya
             t = p.read_text(encoding="utf-8")
-            if eski not in t:
+            # Çok adımlı mutant: `eski` (çapa, yenisi) çiftlerinin listesi, `yeni` None.
+            adimlar = eski if isinstance(eski, list) else [(eski, yeni)]
+            if any(a not in t for a, _ in adimlar):
                 print(f"🔴 {ad}: çapa yok ({dosya})")
                 continue
-            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            m = t
+            for a, b in adimlar:
+                m = m.replace(a, b, 1)
+            p.write_text(m, encoding="utf-8")
             k, c = kos(kopya)
             p.write_text(t, encoding="utf-8")
             son = c.splitlines()[-1][:100] if c else ""

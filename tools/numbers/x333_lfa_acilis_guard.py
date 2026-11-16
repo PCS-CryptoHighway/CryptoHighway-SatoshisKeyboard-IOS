@@ -13,22 +13,30 @@ emsali: içerik kademeli kurulur, kademeler arasında ana thread GERÇEKTEN boş
 Her sayfa için ortak yasa (K): `@State private var kademe = 0` · `@State private var kademeBasladi = false` ·
 `private static let sonKademe = N` · `kademeIlerlet()` atlamayı `SKBosta.calistir {` ile yapar (`DispatchQueue.main.async`
 değil), `guard kademe < Self.sonKademe` ile durur; sayaç YALNIZ orada artar; kuruluş `kademeBasladi` ile bir kez başlar;
-kademe koşulu yalnız `if kademe >= N {` biçiminde ve her N için tam bir blok.
+kademe koşulu yalnız `if kademe >= N {` biçiminde ve her N için tam bir blok (LFAGame'de kademe 1 iki blok: içerik +
+alt şerit).
 
-  T  LFA TEÇHİZATI — `LFAGame` (N = 3): kademe 0 (blokların dışı) yalnız zemin + başlık (`DoctrineAtmosphere(` ·
-     `HeaderView(` · yer tutan `Spacer(minLength: 0)`); kademe 1 bloğu kaydırma kabı + yapışkan kart + hero + alt şerit
-     (`ScrollView(` · `LFAYapiskanIcerik(mod: .equipment)` · `heroSection` · `BareChainSatiri(` · köprü · PLAY); içinde
-     kademe 2 bloğu (FOOTING + STATS: `FootingSerit(` · `statsHeader` · 2 `LFAScoreView(` · `mrBox`) ve ondan SONRA
-     kademe 3 bloğu (`ZincirSahnesi(` · `LFAItemEquipSection()` · `badgePassiveSection(`). STATS nabzı kart kurulunca
-     başlar: `mrPulse = true` yalnız `mrNabziBaslat()` içinde (`guard kademe >= 2`), kartın `.onAppear`ı onu çağırır.
+  T  LFA TEÇHİZATI — `LFAGame` (N = 3): kademe 0 (blokların dışı) zemin + başlık + kaydırma kabı + yapışkan kart
+     (`DoctrineAtmosphere(` · `HeaderView(` · `ScrollView(` · `LFAYapiskanIcerik(mod: .equipment)`; yasa Ç); kademe 1
+     iki blok: içerik bloğu (kabın İÇİNDE: `heroSection`) + alt şerit bloğu (kabın altında: `BareChainSatiri(` · köprü ·
+     PLAY); içerik bloğunun içinde kademe 2 bloğu (FOOTING + STATS: `FootingSerit(` · `statsHeader` · 2 `LFAScoreView(` ·
+     `mrBox`) ve ondan SONRA kademe 3 bloğu (`ZincirSahnesi(` · `LFAItemEquipSection()` · `badgePassiveSection(`). STATS
+     nabzı kart kurulunca başlar: `mrPulse = true` yalnız `mrNabziBaslat()` içinde (`guard kademe >= 2`), kartın
+     `.onAppear`ı onu çağırır.
   C  LFA CORE — `LFAPlayView` (N = 1): `body` yalnız taban rengi (`Color.rdlDerinlik`) + `if kademe >= 1 { sahne }`;
      sahnenin parçaları (`FocusChamberEnvironment(` · `MultiTouchTapView(` · lento · `gameArea` · `scoreBubble` ·
      `actionButtons` · `LFASlashOverlay()`) ve yaşam döngüsü (varış sıralaması `floorLit` / `heroSettled` / `railIn` ·
      `lfaSessionStart()` · `.onDisappear`) `sahne`nin içinde, `body`de değil: sahne kurulunca aynen koşar.
-  S  STREAK — `StreakHubView` (N = 2): kademe 0 zemin + başlık; kademe 1 bloğu kaydırma kabı + yapışkan kart + sayfa
-     başlığı + hero + gün sınırı + zincir karoları; içinde kademe 2 bloğu (düşüş oranı kartı · rozet merdiveni ·
-     istatistik · nasıl · PLAY). Doktrin çizgisinin açılışı başlık kurulunca tetiklenir: `chromeRevealed = true` tam bir
-     kez ve kademe 1 bloğunun içinde.
+  S  STREAK — `StreakHubView` (N = 2): kademe 0 zemin + başlık + kaydırma kabı + yapışkan kart (yasa Ç); kademe 1 bloğu
+     (kabın İÇİNDE) sayfa başlığı + hero + gün sınırı + zincir karoları; içinde kademe 2 bloğu (düşüş oranı kartı · rozet
+     merdiveni · istatistik · nasıl · PLAY). Doktrin çizgisinin açılışı başlık kurulunca tetiklenir:
+     `chromeRevealed = true` tam bir kez ve kademe 1 bloğunun içinde.
+  Ç  ÇUBUK 0. KADEMEDE (denetim 2026-11-16) — SK'de üst çubuk + ray bu iki sayfada kaydırma kabının İÇİNDE çizilir
+     (`LFAYapiskanIcerik`: `if cubukIcerikte {` → `SKCamCubuk(dunya: dunya, etkinCip: etkinCip)`, sabitlenen başlık
+     `LFAModeStickyHeader(currentMode: mod)`). Kap 1. kademedeyken Pro › STREAK ve Train › LFA EQUIPMENT çipine HER
+     basışta ve itilen sayfada çubuk + ray bir-iki kare yok çiziliyordu (kayıt `TF-2017-kanit/x333-hiz/OLCUM.md` § 7).
+     `ScrollView(` + `LFAYapiskanIcerik(mod: …)` kademe bloklarının DIŞINDA ve kademe 1 içerik bloğundan ÖNCE; kademe 1
+     içerik bloğu `LFAYapiskanIcerik` kapanışının İÇİNDE (kademelenen yalnız içerik, chrome değil).
   E  EKSİLTME YOK — üç sayfanın parçaları yerinde ve birer kez (sayım aşağıda `BEKLENEN`): kademe bir parça düşürerek
      "hızlanamaz".
   B  BOŞA DÜŞME — `SKBosta`: run loop `beforeWaiting` / `afterWaiting` gözcüsü, uyku ≥ `enAzUyku` (5 ms), en geç `enGec`,
@@ -50,6 +58,7 @@ UYG = KOK / "CryptoHighway"
 TEC = UYG / "View" / "Main" / "Game" / "LFAGame.swift"
 CORE = UYG / "View" / "Main" / "Game" / "LFAPlayView.swift"
 STREAK = UYG / "View" / "Main" / "Streak" / "StreakHubView.swift"
+YAPISKAN = UYG / "Components" / "LFAGame" / "LFAPairSelectCard.swift"
 BOSTA = UYG / "Components" / "Common" / "SKBosta.swift"
 SAYAC: dict[str, int] = {"swift": 0}
 
@@ -67,19 +76,20 @@ BEKLENEN_S = {
     "DoctrineAtmosphere(": 1, "HeaderView(": 1, "LFAYapiskanIcerik(mod: .hub)": 1, 'coachmarkAnchor("streak.hero")': 1,
     'coachmarkAnchor("streak.drop")': 1, 'coachmarkAnchor("streak.play")': 1, '.id("streak.son")': 1,
 }
-T_K1 = ("ScrollView(", "LFAYapiskanIcerik(mod: .equipment)", "heroSection", "BareChainSatiri(", "router.pushInventory()",
-        "router.pushLFAPlay()")
+T_K0 = ("ScrollView(", "LFAYapiskanIcerik(mod: .equipment)")
+T_K1 = ("heroSection",)
+T_K1_ALT = ("BareChainSatiri(", "router.pushInventory()", "router.pushLFAPlay()")
 T_K2 = ("FootingSerit(alan: .lfa)", "statsHeader", "LFAScoreView(", "mrBox", ".onAppear { mrNabziBaslat() }")
 T_K3 = ("ZincirSahnesi(", "LFAItemEquipSection()", "badgePassiveSection(badgeSlot)")
-T_AGIR = ("ScrollView(", "LFAYapiskanIcerik(", "heroSection", "FootingSerit(", "LFAScoreView(", "ZincirSahnesi(",
-          "LFAItemEquipSection()", "BareChainSatiri(", "cardWrap {", "router.pushLFAPlay()")
+T_AGIR = ("heroSection", "FootingSerit(", "LFAScoreView(", "ZincirSahnesi(",
+          "LFAItemEquipSection()", "BareChainSatiri(", "cardWrap {", "router.pushLFAPlay()", "router.pushInventory()")
 C_SAHNE = ("FocusChamberEnvironment(", "MultiTouchTapView(", "LFAModeStickyHeader(currentMode: .core", "gameArea",
            "scoreBubble", "actionButtons", "LFASlashOverlay()", "floorLit = true", "heroSettled = true", "railIn = true",
            "FunnelTelemetry.shared.lfaSessionStart()", ".onDisappear {", "lfaVM.getLfaItems")
-S_K1 = ("ScrollViewReader", "LFAYapiskanIcerik(mod: .hub)", "streakPageHeader", "streakHero", "dayBoundaryLine",
-        "chainsAndBonusRow", "chromeRevealed = true")
+S_K0 = ("ScrollViewReader", "ScrollView(", "LFAYapiskanIcerik(mod: .hub)")
+S_K1 = ("streakPageHeader", "streakHero", "dayBoundaryLine", "chainsAndBonusRow", "chromeRevealed = true")
 S_K2 = ("dropAnalysisCard", "streakFramesShowcase", "statsRow", "howToCard", "playButton")
-S_AGIR = ("ScrollView", "LFAYapiskanIcerik(", "streakPageHeader", "streakHero", "dayBoundaryLine", "chainsAndBonusRow",
+S_AGIR = ("streakPageHeader", "streakHero", "dayBoundaryLine", "chainsAndBonusRow",
           "dropAnalysisCard", "streakFramesShowcase", "statsRow", "howToCard", "playButton")
 
 
@@ -123,8 +133,8 @@ def bloklar(t: str, baslik: str) -> list[tuple[int, int]]:
     return [blok_araligi(t, m.start()) for m in re.finditer(re.escape(baslik), t)]
 
 
-def ortak(yasa: list[str], ad: str, t: str, son: int) -> None:
-    """K — sayaç, atlama, tek başlangıç, koşul biçimi."""
+def ortak(yasa: list[str], ad: str, t: str, son: int, blok1: int = 1) -> None:
+    """K — sayaç, atlama, tek başlangıç, koşul biçimi. `blok1`: kademe 1 bloğunun sayısı (LFAGame: içerik + alt şerit)."""
     for parca, ne in (("@State private var kademe = 0", "`kademe` sayacı"),
                       ("@State private var kademeBasladi = false", "`kademeBasladi` bayrağı"),
                       (f"private static let sonKademe = {son}", f"`sonKademe = {son}`")):
@@ -153,8 +163,9 @@ def ortak(yasa: list[str], ad: str, t: str, son: int) -> None:
                     f"`kademeIlerlet()` {t.count('kademeIlerlet()')} kez; 1 ve 3 olmalı)")
     for n in range(1, son + 1):
         k = len(bloklar(t, f"if kademe >= {n} {{"))
-        if k != 1:
-            yasa.append(f"{ad} `if kademe >= {n} {{` bloğu {k} kez (tam 1 olmalı)")
+        beklenen = blok1 if n == 1 else 1
+        if k != beklenen:
+            yasa.append(f"{ad} `if kademe >= {n} {{` bloğu {k} kez (tam {beklenen} olmalı)")
     izinli = "|".join(str(n) for n in range(1, son + 1))
     for m in re.finditer(r"\bif\s+kademe\b[^{\n]*\{", t):
         if not re.fullmatch(rf"if kademe >= (?:{izinli}) \{{", m.group(0)):
@@ -168,27 +179,71 @@ def tek_blok(t: str, baslik: str) -> tuple[int, int] | None:
     return b[0] if len(b) == 1 else None
 
 
+def cubuk(yasa: list[str], ad: str, g: str, b1: tuple[int, int], k0: tuple[str, ...], kap: str) -> None:
+    """Ç — kap (çubuk + ray + yapışkan kartın taşıyıcısı) kademe bloklarının dışında, kademe 1 içerik bloğundan önce;
+    içerik bloğu kabın kapanışının içinde."""
+    kademeli = [a for n in (1, 2, 3) for a in bloklar(g, f"if kademe >= {n} {{")]
+    for p in k0:
+        yerler = [m.start() for m in re.finditer(re.escape(p), g)]
+        if len(yerler) != 1:
+            yasa.append(f"{ad} `{p}` gövdede {len(yerler)} kez (1 olmalı)")
+            continue
+        y = yerler[0]
+        if any(a <= y < z for a, z in kademeli):
+            yasa.append(f"{ad} `{p}` bir kademe bloğunun içinde — SK üst çubuğu + ray ilk karede çizilmez (kırpışma)")
+        elif y > b1[0]:
+            yasa.append(f"{ad} `{p}` kademe 1 içerik bloğundan sonra (kap içeriği sarmıyor)")
+    y = g.find(kap)
+    if y >= 0:
+        k = blok_araligi(g, y)
+        if not (k[0] < b1[0] and b1[1] <= k[1]):
+            yasa.append(f"{ad} kademe 1 içerik bloğu `{kap}` kapanışının içinde değil (içerik kabın dışına düşmüş)")
+
+
+def yapiskan(yasa: list[str], kaynak: str) -> None:
+    """Ç — kabın sözleşmesi: çubuğu ve sabitlenen kartı `LFAYapiskanIcerik` çizer."""
+    if not kaynak:
+        return
+    t = kodsuz(kaynak)
+    y = tek_blok(t, "struct LFAYapiskanIcerik<Icerik: View>: View")
+    if y is None:
+        yasa.append("LFAYapiskanIcerik bulunamadı (çubuğun taşıyıcısı)")
+        return
+    g = t[y[0]:y[1]]
+    for p in ("if cubukIcerikte {", "SKCamCubuk(dunya: dunya, etkinCip: etkinCip)", "LFAModeStickyHeader(currentMode: mod)",
+              "pinnedViews: [.sectionHeaders]"):
+        if g.count(p) != 1:
+            yasa.append(f"LFAYapiskanIcerik `{p}` {g.count(p)} kez (1 olmalı) — çubuk / yapışkan kart kabın içinde değil")
+
+
 def techizat(yasa: dict[str, list[str]], kaynak: str) -> None:
     if not kaynak:
         return
     t = kodsuz(kaynak)
-    ortak(yasa["T"], "LFAGame", t, 3)
+    ortak(yasa["T"], "LFAGame", t, 3, blok1=2)
     govde = tek_blok(t, "var body: some View")
     if govde is None:
         yasa["V1"].append("LFAGame `body` gövdesi bulunamadı")
         return
     g = t[govde[0]:govde[1]]
-    b1, b2, b3 = (tek_blok(g, f"if kademe >= {n} {{") for n in (1, 2, 3))
-    if not (b1 and b2 and b3):
-        yasa["T"].append("LFAGame üç kademe bloğu `body` içinde değil")
+    birler = bloklar(g, "if kademe >= 1 {")
+    b2, b3 = (tek_blok(g, f"if kademe >= {n} {{") for n in (2, 3))
+    if not (len(birler) == 2 and b2 and b3):
+        yasa["T"].append("LFAGame kademe blokları `body` içinde değil (kademe 1: içerik + alt şerit · 2 · 3)")
         return
-    if not (b1[0] < b2[0] and b2[1] < b3[0] and b3[1] < b1[1]):
-        yasa["T"].append("LFAGame kademe sırası bozuk (2 ve 3, 1'in içinde; 3, 2'den sonra ve ayrı olmalı)")
-    g1, g2, g3 = g[b1[0]:b1[1]], g[b2[0]:b2[1]], g[b3[0]:b3[1]]
+    b1, b1alt = birler
+    if not (b1[0] < b2[0] and b2[1] < b3[0] and b3[1] < b1[1] and b1[1] < b1alt[0]):
+        yasa["T"].append("LFAGame kademe sırası bozuk (2 ve 3, kademe 1 içerik bloğunun içinde; 3, 2'den sonra ve ayrı; "
+                         "alt şerit bloğu içerik bloğundan sonra olmalı)")
+    g2, g3 = g[b2[0]:b2[1]], g[b3[0]:b3[1]]
     yalniz1 = g[b1[0]:b2[0]] + g[b2[1]:b3[0]] + g[b3[1]:b1[1]]
     for p in T_K1:
         if p not in yalniz1:
-            yasa["T"].append(f"LFAGame kademe 1 (2 ve 3'ün dışı) `{p}` taşımıyor")
+            yasa["T"].append(f"LFAGame kademe 1 içerik bloğu (2 ve 3'ün dışı) `{p}` taşımıyor")
+    for p in T_K1_ALT:
+        if p not in g[b1alt[0]:b1alt[1]]:
+            yasa["T"].append(f"LFAGame kademe 1 alt şerit bloğu `{p}` taşımıyor")
+    cubuk(yasa["Ç"], "LFAGame", g, b1, T_K0, "LFAYapiskanIcerik(mod: .equipment)")
     for p in T_K2:
         if p not in g2:
             yasa["T"].append(f"LFAGame kademe 2 bloğu `{p}` taşımıyor")
@@ -201,15 +256,13 @@ def techizat(yasa: dict[str, list[str]], kaynak: str) -> None:
     for p in ("FootingSerit(", "LFAScoreView(", "statsHeader"):
         if p in yalniz1:
             yasa["T"].append(f"LFAGame FOOTING / STATS (`{p}`) kademe 1'e taşınmış")
-    disari = g[:b1[0]] + g[b1[1]:]
+    disari = g[:b1[0]] + g[b1[1]:b1alt[0]] + g[b1alt[1]:]
     for p in T_AGIR:
         if p in disari:
             yasa["T"].append(f"LFAGame kademe 0 (blokların dışı) `{p}` taşıyor — içerik ilk turda kurulur")
     for p in ("DoctrineAtmosphere(", "HeaderView("):
         if p not in g[:b1[0]]:
             yasa["T"].append(f"LFAGame kademe 0 `{p}` taşımıyor (zemin + başlık ilk turda, kademe 1 bloğundan önce)")
-    if "Spacer(minLength: 0)" not in g[b1[1]:]:
-        yasa["T"].append("LFAGame kademe 0 yer tutanı (`Spacer(minLength: 0)`) yok — başlık tepede kalmaz")
     # STATS nabzı kart kurulunca başlar
     nabiz = tek_blok(t, "private func mrNabziBaslat()")
     if nabiz is None:
@@ -297,8 +350,7 @@ def streak(yasa: dict[str, list[str]], kaynak: str) -> None:
     for p in ("DoctrineAtmosphere(", "HeaderView("):
         if p not in g[:b1[0]]:
             yasa["S"].append(f"StreakHubView kademe 0 `{p}` taşımıyor (zemin + başlık ilk turda, kademe 1 bloğundan önce)")
-    if "Spacer(minLength: 0)" not in g[b1[1]:]:
-        yasa["S"].append("StreakHubView kademe 0 yer tutanı (`Spacer(minLength: 0)`) yok — başlık tepede kalmaz")
+    cubuk(yasa["Ç"], "StreakHubView", g, b1, S_K0, "LFAYapiskanIcerik(mod: .hub)")
     if t.count("chromeRevealed = true") != 1:
         yasa["S"].append(f"StreakHubView `chromeRevealed = true` {t.count('chromeRevealed = true')} yerde "
                          "(yalnız başlığın `.onAppear`ında, 1 olmalı)")
@@ -331,10 +383,12 @@ def iskele(yasa: dict[str, list[str]]) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {"T": [], "C": [], "S": [], "E": [], "B": [], "İ": [], "V1": []}
-    techizat(yasa, oku(TEC, yasa))
-    core(yasa, oku(CORE, yasa))
-    streak(yasa, oku(STREAK, yasa))
+    yasa: dict[str, list[str]] = {"T": [], "C": [], "S": [], "Ç": [], "E": [], "B": [], "İ": [], "V1": []}
+    tec_k, core_k, streak_k = oku(TEC, yasa), oku(CORE, yasa), oku(STREAK, yasa)
+    techizat(yasa, tec_k)
+    core(yasa, core_k)
+    streak(yasa, streak_k)
+    yapiskan(yasa["Ç"], oku(YAPISKAN, yasa))
     bosta(yasa, oku(BOSTA, yasa))
     iskele(yasa)
     kirmizi = {k: v for k, v in yasa.items() if v}
@@ -345,14 +399,15 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     parcalar = [
-        "T LFA Teçhizatı kademeli (0 zemin + başlık · 1 kap + yapışkan kart + hero + alt şerit · 2 FOOTING + STATS · "
+        "T LFA Teçhizatı kademeli (0 zemin + başlık + kap + yapışkan kart · 1 hero + alt şerit · 2 FOOTING + STATS · "
         "3 zincir sahnesi + EQUIPMENT + BADGE; STATS nabzı kart kurulunca)",
         "C LFA Core kademeli (0 taban rengi · 1 sahnenin tamamı; varış sıralaması sahnenin kendi `.onAppear`ında)",
-        "S Streak kademeli (0 zemin + başlık · 1 başlık + hero + gün sınırı + karolar · 2 düşüş oranı ve altı; doktrin "
-        "çizgisi başlık kurulunca)",
+        "S Streak kademeli (0 zemin + başlık + kap + yapışkan kart · 1 başlık + hero + gün sınırı + karolar · 2 düşüş "
+        "oranı ve altı; doktrin çizgisi başlık kurulunca)",
+        "Ç SK üst çubuğu + ray 0. kademede (kap kademe bloklarının dışında; kademelenen yalnız içerik)",
         "atlama SKBosta (gerçek uyku)", "E eksiltme yok", "B SKBosta uyku gözcüsü",
     ]
-    print(f"✅ x333_lfa_acilis: {len(parcalar) - 3} sayfa kademeli · " + " · ".join(parcalar)
+    print(f"✅ x333_lfa_acilis: {len(parcalar) - 4} sayfa kademeli · " + " · ".join(parcalar)
           + f" · İ ölçüm iskelesi repoda yok ({SAYAC['swift']} Swift dosyası tarandı)")
     return 0
 
