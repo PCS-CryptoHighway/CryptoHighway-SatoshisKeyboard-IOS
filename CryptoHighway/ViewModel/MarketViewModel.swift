@@ -74,6 +74,8 @@ final class MarketViewModel: ObservableObject {
     /// `start` diyor, ardından Pro'nun `onDisappear` → `stop`u o YENİ isteği kesiyordu (istek hiç gitmedi, çark kaldı).
     /// `stop(sahip:)` yalnız son istek kendisininse keser.
     private var grafikSahibi: String?
+    /// X358 tur 13 § 1 — açılış yaşı yoklamasının görünürlük bayrağı (grafik isteğinden ayrı; `ekranGorunur`).
+    private var yoklamaGorunurlugu = SKYoklamaGorunurlugu()
     /// 2026-05-07 — KRİTİK BUG FIX: önceden tek `cancellables` seti vardı;
     /// `stop()` `removeAll()` ile listener'ları (WS + PriceStore) da
     /// siliyordu. Singleton MarketViewModel ikinci kez init olmadığı için
@@ -103,9 +105,16 @@ final class MarketViewModel: ObservableObject {
     /// X350 — açılışın yaşı (1 sn kadansı; fiyat tikinde DEĞİL, yalnız ekran açıkken). Depo sınırı aşan kaydı bırakır ve
     /// gerekirse okutur (`PriceTickService.acilislariYokla`); bıraktıysa başlık da aynı anda bırakır.
     private func acilisYasiniYokla() {
-        guard isStarted else { return }
+        guard isStarted || yoklamaGorunurlugu.acik else { return }
         PriceTickService.shared.acilislariYokla()
         bayatAcilisiBirak()
+    }
+
+    /// X358 tur 13 § 1 — ekran görünürlüğü (Piyasa `onAppear` / `onDisappear`). Yoklama grafik isteğinden AYRI açılır:
+    /// tembel listedeki grafik bölümü görünmeden dönülse de ekran görünürken açılışın yaşı yoklanır. Yalnız 1 sn saatinde
+    /// okunur (fiyat tikinde değil); yayın yok. Açılınca bir kez hemen yoklar (dönüşte ilk saniyeyi beklemez).
+    func ekranGorunur(_ ekran: String, _ gorunur: Bool) {
+        if yoklamaGorunurlugu.yaz(ekran, gorunur: gorunur), gorunur { acilisYasiniYokla() }
     }
 
     /// X350 — depo, yaşı sınırı aşan Binance açılışını bıraktıysa başlık da bırakır: iki yüzey BİRLİKTE CoinGecko'ya

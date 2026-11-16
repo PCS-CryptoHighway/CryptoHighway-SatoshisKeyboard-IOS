@@ -112,6 +112,24 @@ extension SK24SaatDegisim {
     }
 }
 
+// MARK: - X358 tur 13 § 1 · yoklamanın görünürlüğü (saf; `MarketViewModel` tutar, nöbet AYNEN koşar)
+
+/// Açılış yaşı yoklamasının GÖRÜNÜRLÜK bayrağı — grafik isteğinden AYRI. Fun › Piyasa'nın grafik bölümü tembel listede
+/// (`Market.swift` `LazyVStack`): oyuncu Pozisyonlar'a kaydırıp alt sayfaya gidip dönünce bölümün `.task`ı koşmaz,
+/// `start` yeniden çağrılmaz; yoklama `isStarted`a bağlıyken orada dururdu (açılış yaşlanmaz, yüzde bayat). Ekran
+/// kendi adıyla yazar (`onAppear` açar, `onDisappear` kapar); grafik görünür olsun olmasın, ekran görünürken yoklanır.
+struct SKYoklamaGorunurlugu: Equatable {
+    private(set) var ekranlar: Set<String> = []
+    var acik: Bool { !ekranlar.isEmpty }
+
+    /// Ekranın görünürlüğünü yazar; açık hâl değiştiyse `true`.
+    mutating func yaz(_ ekran: String, gorunur: Bool) -> Bool {
+        let once = acik
+        if gorunur { ekranlar.insert(ekran) } else { ekranlar.remove(ekran) }
+        return once != acik
+    }
+}
+
 // MARK: - X350 · açılışın yaşı (saf; `PriceStore` bu defteri tutar, nöbet AYNEN koşar)
 
 /// Depodaki Binance 24 sa açılışlarının defteri.

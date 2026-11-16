@@ -561,6 +561,8 @@ extension Market {
 
     // Lifecycle Handlers
     private func handleOnAppear() {
+        // X358 tur 13 § 1: açılış yaşı yoklaması ekran görünürken (grafik bölümü tembel listede görünmese de).
+        marketVM.ekranGorunur("piyasa", true)
         // X332 — HAZIR SİNYALİ (yönlendiricinin perde sözleşmesi, `MainFlowRouter.triggerNavLoading`): itilen öteki
         // ekranlar bunu `.pageTitle` ile verir (`PageTitleModifier`); Piyasa kendi başlığını çizdiği için vermiyordu.
         // 120 ms'lik perde süresi kuruluş turu bitince dolmuş oluyor, yükleme perdesi (`ReaderLoadingView` +
@@ -599,6 +601,7 @@ extension Market {
         // yoklaması (≈ 2 `/market/tickers` / 65 sn) oyun ekranlarında da sürüyordu. Çıplak `stop()` sahipsiz keser:
         // Pro'ya geçişte Pro'nun yeni grafik isteğini de keserdi (X354). Sahipli kesme yalnız son istek Piyasa'nınsa keser.
         marketVM.stop(sahip: "piyasa")
+        marketVM.ekranGorunur("piyasa", false)   // X358 tur 13 § 1: yoklama ekranla kapanır
         hasAppeared = false
         isLimitFocused = false
         isCoinFocused = false

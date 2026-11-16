@@ -64,7 +64,7 @@ MUTANTLAR = [
     ("M29 okuma anı yazılmaz", YOKLAMA, "        sonYuzdeOkumaAn = Date().timeIntervalSince1970\n", "", "B"),
     ("M30 yoklama depoya sormaz", YOKLAMA, "guard PriceStore.shared.acilisYasiniDenetle(simdi: simdi) else { return }", "guard PriceStore.shared.acilisTazelenmeli(\"BTC\", simdi: simdi) else { return }", "B"),
     ("M31 model yaşı 1 sn saatinde yoklamaz", MVM, "                self?.acilisYasiniYokla()\n", "", "B"),
-    ("M32 model ekran kapalıyken de yoklar", MVM, "        guard isStarted else { return }\n        PriceTickService.shared.acilislariYokla()", "        PriceTickService.shared.acilislariYokla()", "B"),
+    ("M32 model ekran kapalıyken de yoklar", MVM, "        guard isStarted || yoklamaGorunurlugu.acik else { return }\n        PriceTickService.shared.acilislariYokla()", "        PriceTickService.shared.acilislariYokla()", "B"),
     ("M33 start açılışların yaşını denetlemez", MVM, "        PriceTickService.shared.acilislariYokla()\n        // X346 + X353:", "        // X346 + X353:", "B"),
     ("M34 yaş fiyat tikinde yoklanır (HIZ)", MVM, "                self.applyTickToCandles(price: price)\n                self.tazelikYaz()\n",
      "                self.applyTickToCandles(price: price)\n                self.tazelikYaz()\n                self.acilisYasiniYokla()\n", "B"),

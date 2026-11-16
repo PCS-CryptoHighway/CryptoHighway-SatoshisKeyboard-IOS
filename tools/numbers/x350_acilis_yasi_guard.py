@@ -262,7 +262,7 @@ def main() -> int:
     if "self?.acilisYasiniYokla()" not in dt:
         yasa["B"].append("MarketViewModel açılış yaşını 1 sn saatinde yoklamıyor")
     yy = govde(mvm, "private func acilisYasiniYokla()")
-    if "guard isStarted else { return }" not in yy or "PriceTickService.shared.acilislariYokla()" not in yy or "bayatAcilisiBirak()" not in yy:
+    if "guard isStarted || yoklamaGorunurlugu.acik else { return }" not in yy or "PriceTickService.shared.acilislariYokla()" not in yy or "bayatAcilisiBirak()" not in yy:
         yasa["B"].append("`acilisYasiniYokla` yalnız ekran açıkken yoklayıp başlığın bayat açılışını bırakmıyor")
     st = govde(mvm, "func start(")
     if not (0 <= st.find("PriceTickService.shared.acilislariYokla()") < st.find("self.semboleGec(cleanSymbol)")):
