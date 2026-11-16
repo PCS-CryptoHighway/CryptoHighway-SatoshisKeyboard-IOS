@@ -122,7 +122,10 @@
 
 //LeaderBoard view
 "Leaderboard" = "Liderlik Tablosu";
-"Rank" = "Derece";
+"Rank" = "Sıralama";
+// Onay 287 X298 (3a)(3b): Streak tablosu sütunu — Days / Count
+"signal.leaderboard.col.days" = "Gün";
+"signal.leaderboard.col.count" = "Adet";
 "Daily" = "Günlük";
 "Weekly" = "Haftalık";
 "Mounthly" = "Aylık";
@@ -4810,6 +4813,8 @@
 "settings.section.legal" = "Yasal & Politikalar";
 "settings.section.visuals" = "Görseller";
 "signal.history.entry" = "Giriş";
+"signal.history.exit" = "Çıkış";
+"signal.leaderboard.tab.executions" = "UYGULANAN";
 "signal.streak.day" = "gün";
 "silkroad.filter.all" = "Tümü";
 "silkroad.insufficient.bidAsk" = "TEKLİF VER";

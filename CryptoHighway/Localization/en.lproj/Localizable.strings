@@ -126,6 +126,9 @@
 //LeaderBoard view
 "Leaderboard" = "Leaderboard";
 "Rank" = "Rank";
+// Onay 287 X298 (3a)(3b): Streak leaderboard column — Days / Count
+"signal.leaderboard.col.days" = "Days";
+"signal.leaderboard.col.count" = "Count";
 "Score" = "Score";
 "Daily" = "Daily";
 "Weekly" = "Weekly";
@@ -4976,6 +4979,8 @@
 "settings.section.legal" = "Legal & Policies";
 "settings.section.visuals" = "Visuals";
 "signal.history.entry" = "Entry";
+"signal.history.exit" = "Exit";
+"signal.leaderboard.tab.executions" = "EXECUTIONS";
 "signal.streak.day" = "day";
 "silkroad.filter.all" = "All";
 "silkroad.insufficient.bidAsk" = "BID/ASK";

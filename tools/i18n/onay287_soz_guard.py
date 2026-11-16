@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — Onay 287 · iOS söz dilimi (X298 Signal alt sayfaları · G11 yuva / başlık · G13 Mağaza · G15 envanter
+süzgeci ve künyesi · G4 rol), 2026-11-16
+
+Kaynak: `DENETIM-TR-ONAY-287.md` «Kesin baytlar» + «Uygulama». Baytları bağımsız okur yazdı; bu nöbet onları
+sha256[:12] ile çiviler ve çizim yerinin o anahtarı okuduğunu sınar.
+
+  B  BAYT — her anahtarın TR ve EN değeri okurun kesin baytı; TR sha256(UTF-8)[:12] tabloyla aynı.
+  K  KOD — çizim satırı tabloyu okuyor (eski çıplak literal / eski çözüm yolu geri gelmedi).
+  V1 VAKUM — kaynaklar okunur; okunamayan dosya / bulunamayan anahtar = 🔴.
+
+Koşum: python3 tools/i18n/onay287_soz_guard.py · Mutasyon: `onay287_soz_mutasyon.py` (SK_ONAY287_KOK=<kopya>).
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from kaynak import strings_kayitlari  # noqa: E402
+
+KOK = Path(os.environ.get("SK_ONAY287_KOK") or Path(__file__).resolve().parents[2])
+LOC = KOK / "CryptoHighway" / "Localization"
+UYG = KOK / "CryptoHighway"
+
+# (kalem, tablo, anahtar, EN kesin, TR kesin, TR sha256[:12]) — DENETIM-TR-ONAY-287 «Kesin baytlar»
+BAYTLAR = [
+    ("X298 3a", "Localizable", "signal.leaderboard.col.days", "Days", "Gün", "35784c3627d6"),
+    ("X298 3b", "Localizable", "signal.leaderboard.col.count", "Count", "Adet", "fb2a010eeea2"),
+    ("X298 3c", "Localizable", "signal.leaderboard.tab.executions", "EXECUTIONS", "UYGULANAN", "e09a723fe0d4"),
+    ("X298 3d", "Localizable", "signal.history.exit", "Exit", "Çıkış", "246e2d6478ed"),
+    ("X298 3f", "Localizable", "Rank", "Rank", "Sıralama", "544ecff7c397"),
+]
+
+SIG = UYG / "Components" / "Signal"
+# (kalem, dosya, bulunmalı, bulunmamalı) — yorum satırları sökülerek bakılır
+KOD = [
+    ("X298 3a-3b", SIG / "SignalLeaderboardSheet.swift",
+     'Text(AppLocale.t(selectedTab == .streak ? "signal.leaderboard.col.days" : "signal.leaderboard.col.count"))',
+     '? "Days" : "Count")'),
+    ("X298 3c", SIG / "SignalLeaderboardSheet.swift", 'case .execute: return AppLocale.t("signal.leaderboard.tab.executions")',
+     "Text(tab.rawValue)"),
+    ("X298 3c", SIG / "SignalLeaderboardSheet.swift", "Text(tab.baslik)", None),
+    ("X298 3d", SIG / "SignalHistorySection.swift", 'dateLabel(title: AppLocale.t("signal.history.exit")',
+     'dateLabel(title: "EXIT"'),
+]
+
+
+def sha(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
+
+
+def kodsuz(s: str) -> str:
+    return "\n".join(l for l in s.split("\n") if not l.strip().startswith("//"))
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"B": [], "K": [], "V1": []}
+    tablolar: dict[tuple[str, str], dict] = {}
+
+    def tablo(dil: str, ad: str) -> dict:
+        if (dil, ad) not in tablolar:
+            p = LOC / f"{dil}.lproj" / f"{ad}.strings"
+            try:
+                tablolar[(dil, ad)] = strings_kayitlari(p.read_text(encoding="utf-8"))
+            except OSError as e:
+                yasa["V1"].append(f"okunamadı: {dil}.lproj/{ad}.strings ({e})")
+                tablolar[(dil, ad)] = {}
+        return tablolar[(dil, ad)]
+
+    for kalem, ad, anahtar, en_k, tr_k, tr_sha in BAYTLAR:
+        if sha(tr_k) != tr_sha:
+            yasa["B"].append(f"{kalem} {anahtar}: nöbetin TR sabiti tablo sha'sını tutmuyor ({sha(tr_k)} ≠ {tr_sha})")
+        en, tr = tablo("en", ad), tablo("tr", ad)
+        if anahtar not in en or anahtar not in tr:
+            yasa["V1"].append(f"{kalem} {ad}.strings: `{anahtar}` EN/TR tablosunda yok")
+            continue
+        if en[anahtar] != en_k:
+            yasa["B"].append(f"{kalem} {ad}/{anahtar}: EN «{en[anahtar]}» ≠ kesin «{en_k}»")
+        if tr[anahtar] != tr_k:
+            yasa["B"].append(f"{kalem} {ad}/{anahtar}: TR «{tr[anahtar]}» ({sha(tr[anahtar])}) ≠ kesin «{tr_k}» ({tr_sha})")
+
+    okunan: dict[Path, str] = {}
+    for kalem, p, var, yok in KOD:
+        if p not in okunan:
+            try:
+                okunan[p] = kodsuz(p.read_text(encoding="utf-8"))
+            except OSError as e:
+                yasa["V1"].append(f"okunamadı: {p.name} ({e})")
+                okunan[p] = ""
+        t = okunan[p]
+        if not t:
+            continue
+        if var not in t:
+            yasa["K"].append(f"{kalem} {p.name}: `{var}` yok")
+        if yok and yok in t:
+            yasa["K"].append(f"{kalem} {p.name}: eski yol `{yok}` duruyor")
+
+    kirmizi = {k: v for k, v in yasa.items() if v}
+    if kirmizi:
+        print("🔴 onay287_soz:")
+        for k, v in kirmizi.items():
+            for s in v:
+                print(f"   {k}  {s}")
+        return 1
+    print(f"✅ onay287_soz: B {len(BAYTLAR)} anahtar kesin baytta (EN + TR, TR sha tabloyla aynı) · "
+          f"K {len(KOD)} çizim yeri tabloyu okuyor · {len(okunan)} kaynak dosya okundu")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -18,9 +18,17 @@ struct SignalLeaderboardSheet: View {
     @State private var selectedTab: LeaderboardTab = .streak
 
     enum LeaderboardTab: String, CaseIterable {
-        // X276: sekme `rozet` rolüyle büyür; TR karşılığı yok → ad BÜYÜK saklanır (tr_buyuk_ad, «EXECUTİONS» olmasın).
+        // X276: sekme `rozet` rolüyle büyür. STREAK kanonik ad (KARAR 60 a, EN = TR) → `rawValue` kalır;
+        // EXECUTIONS'ın TR karşılığı var (Onay 287 X298 (3c) «UYGULANAN») → tablodan.
         case streak = "STREAK"
         case execute = "EXECUTIONS"
+
+        var baslik: String {
+            switch self {
+            case .streak:  return rawValue
+            case .execute: return AppLocale.t("signal.leaderboard.tab.executions")
+            }
+        }
     }
 
     var body: some View {
@@ -79,7 +87,7 @@ struct SignalLeaderboardSheet: View {
                         selectedTab = tab
                     }
                 } label: {
-                    Text(tab.rawValue)
+                    Text(tab.baslik)
                         .rdlYazi(.rozet)
                         .foregroundStyle(selectedTab == tab ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
                         .frame(maxWidth: .infinity)
@@ -111,7 +119,7 @@ struct SignalLeaderboardSheet: View {
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .padding(.leading, normalizeWidth(40))
             Spacer()
-            Text(selectedTab == .streak ? "Days" : "Count")
+            Text(AppLocale.t(selectedTab == .streak ? "signal.leaderboard.col.days" : "signal.leaderboard.col.count"))   // Onay 287 X298 (3a)(3b)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
         }

@@ -196,7 +196,7 @@ private struct SignalHistoryCard: View {
                     dateLabel(title: AppLocale.t("signal.history.entry"), value: formatDate(entry))
                 }
                 if let exit = card.officialExitAt ?? card.exitAt {
-                    dateLabel(title: "EXIT", value: formatDate(exit))   // X276: `etiket` rolü büyütür; TR karşılığı yok → ad BÜYÜK saklanır (tr_buyuk_ad, «EXİT» olmasın)
+                    dateLabel(title: AppLocale.t("signal.history.exit"), value: formatDate(exit))
                 }
                 Spacer()
             }
