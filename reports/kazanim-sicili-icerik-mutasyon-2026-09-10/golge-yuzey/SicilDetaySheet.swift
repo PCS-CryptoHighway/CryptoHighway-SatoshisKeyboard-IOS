@@ -104,7 +104,7 @@ struct SicilDetaySheet: View {
             } label: {
                 Text(SicilMetin.t("sicil.detail.close"))
                     .rdlYazi(.eylem)
-                    .foregroundStyle(Color.brand)
+                    .foregroundStyle(Color.rdlVurgu)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(ScaleButtonStyle())
@@ -163,12 +163,12 @@ struct SicilDetaySheet: View {
                     Text(SicilMetin.t(satir.hat.kapiKey))
                         .rdlYazi(.bolum)
                 }
-                .foregroundStyle(Color.brand)
+                .foregroundStyle(Color.rdlVurgu)
                 .padding(.horizontal, normalizeWidth(12))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .stroke(Color.brand.opacity(0.35), lineWidth: 1)
+                        .stroke(Color.rdlVurgu.opacity(0.35), lineWidth: 1)
                 )
             }
             .buttonStyle(ScaleButtonStyle())

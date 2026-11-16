@@ -1,7 +1,11 @@
-M1 kanalsız hat	Y1	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y1 KANAL YOK: `.acilis` → src/features/sezon/sezon.dilimi.
+M1 kanalsız hat	Y1	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y1 KANAL YOK: `.olay` → src/features/sezon/sezon.dilimi.ts
 M2 nötr satır altın giydi	Y2	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y2 DİL KARIŞTI: `notrOzet` içinde `brandGold` — satın alın
 M3 istemci etiket uydurdu	Y3	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y3 İSTEMCİ ETİKET ÜRETTİ: SicilDetaySheet.swift → "Sezon 3
 M4 hareket RDL dışına kaçtı	Y5	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y5 HAREKET KAÇAĞI: SicilKaidesi.swift → ham süre — RDLMoti
 M5 yedek aynası çatladı	Y6	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y6 AYNA ÇATLADI: `enYedek` ↔ en/Sicil.strings ayrıştı → ['
 M6 sahte aciliyet girdi	Y4	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y4 SAHTE ACİLİYET: tr.strings → “son şans” — geri sayım/so
+M7 sahne adı raftan koptu	Y7	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y7 HAT ANAHTARI AYRIŞTI: `.rutbe` rafta `sicil.line.rank` 
+M8 giriş kapısı yanlış tabloyla çözüldü	Y8	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y8 KAPI ADI ÇÖZÜLMEDİ: Profile.swift → "sicil.row" `SicilM
+M9 kapalı kapıya düğme doğdu	Y9	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y9 KAPALI KAPI AÇILDI: `kayitKapisi` `guard kapi.acikMi el
+M10 perdeyi saat açtı	Y5	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y5 HAREKET KAÇAĞI: SicilDetaySheet.swift → zamanlayıcı — p
 KONTROL hat sırası değişti	—	beklenen=YESIL	sonuc=YESIL	derlendi=True	tek-yasa=True	—

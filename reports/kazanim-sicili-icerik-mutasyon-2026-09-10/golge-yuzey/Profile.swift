@@ -46,12 +46,11 @@ struct Profile: View {
                 HeaderView(
                     avatarUrl: authVM.user?.avatarUrl ?? ""
                 )
-                .overlay(alignment: .trailing) {
-                    CoachmarkReplayButton(screen: .profile)
-                        .padding(.trailing, normalizeWidth(12))
-                }
 
-                ProfileHeader(username: authVM.user?.username ?? "—") {
+                // X60-550: ⓘ üst şeridin ›'sının ÜSTÜNE biniyordu (overlay
+                // .trailing); artık profil başlık satırında, dişlinin solunda.
+                ProfileHeader(username: authVM.user?.username ?? "—",
+                              bilgi: AnyView(CoachmarkReplayButton(screen: .profile))) {
                     router.pushSettings()
                 }
                 // Baslik worn accent reveal — kimlik satirinin alt kenarinda
@@ -167,7 +166,7 @@ extension Profile {
             // ([[feedback_vakum_basari]]). Nöbet Y8 bu satırı tutar.
             ProfileItem(
                 itemImageName: "Storefront",
-                itemTitle: SicilMetin.t("sicil.title"),
+                itemTitle: SicilMetin.t("sicil.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $sicilExpanded,
@@ -186,7 +185,7 @@ extension Profile {
             // şartıyla görünür — hedef gizlenmez.
             ProfileItem(
                 itemImageName: "star",
-                itemTitle: KanitMetin.t("kanit.title"),
+                itemTitle: KanitMetin.t("kanit.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $kanitExpanded,
@@ -294,7 +293,8 @@ extension Profile {
             if FeatureGate.rewardsSurfaceEnabled {
                 ProfileItem(
                     itemImageName: "DiamondsFour",
-                    itemTitle: "Rewards",
+                    // X60-C4: literal «Rewards» Localizable'da anahtar değildi, TR'de EN düşüyordu.
+                    itemTitle: AppLocale.t("page.rewards"),
                     buttonVisible: false,
                     isExpandable: false,
                     isExpanded: $vm.rewardsExpanded,
@@ -311,6 +311,7 @@ extension Profile {
             if seasonVM.available {
                 ProfileItem(
                     itemImageName: "check-badge",
+                    // Kanonik ad, iki dilde aynı (Onay 260 notu); `page.highwayPass` ekran başlığıdır.
                     itemTitle: "Highway Pass",
                     buttonVisible: false,
                     isExpandable: false,
@@ -345,7 +346,7 @@ extension Profile {
             // olanın altına gömerdi.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: DayLedgerMetin.t("dayLedger.title"),
+                itemTitle: DayLedgerMetin.t("dayLedger.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -362,7 +363,7 @@ extension Profile {
             // kazanım ödül değil KAYITTIR.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: RecordHallMetin.t("recordhall.entry.row"),
+                itemTitle: RecordHallMetin.t("recordhall.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -379,7 +380,10 @@ extension Profile {
             // Dolap bir mağaza değil bir TABELADIR.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: LockerMetin.t("locker.subtitle"),
+                // X60-550b: satır ADI basar (öteki ad satırları gibi:
+                // THE DAY LEDGER · THE RECORD HALL …); önce alt cümleyi
+                // («Every door in here is glass.») başlık diye basıyordu.
+                itemTitle: LockerMetin.t("locker.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -396,7 +400,7 @@ extension Profile {
             // açan bir ürün vardır.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: SeferMetin.t("sefer.title"),
+                itemTitle: SeferMetin.t("sefer.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -412,7 +416,7 @@ extension Profile {
             // işaretin ailesine yaslanır. Kademe · oran · sıra DEĞİŞMEZ.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: HuntMetin.t("hunt.title"),
+                itemTitle: HuntMetin.t("hunt.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -421,6 +425,9 @@ extension Profile {
                     router.pushHuntLedger()
                 }
             )
+            // X60-550b: boşluksuz iki satırdan biri (öteki satırlar 12);
+            // SEFER · THE HUNT · SINANMA üçlüsü sıkışık duruyordu.
+            .padding(.top, normalizeHeight(12))
 
             // SINANMA DEFTERİ (THE PROVING) — oyun sana bir sayı söyledi
             // ("şansın %25"); bu defter o sayının TUTUP TUTMADIĞINI gösterir.
@@ -428,7 +435,7 @@ extension Profile {
             // gösterilen oran ile yaşanan oran yan yana durur.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: ProvingMetin.t("proving.title"),
+                itemTitle: ProvingMetin.t("proving.row"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: .constant(false),
@@ -437,6 +444,8 @@ extension Profile {
                     router.pushProvingLedger()
                 }
             )
+            // X60-550b: THE HUNT ile aynı eksik — satır arası 12.
+            .padding(.top, normalizeHeight(12))
 
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.

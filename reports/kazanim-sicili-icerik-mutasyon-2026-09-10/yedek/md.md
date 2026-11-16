@@ -83,7 +83,7 @@ kalemin analizi okundu).
 
 | ne | EN | TR | nerede |
 |---|---|---|---|
-| sistem | **PROOF SHELF** | KAZANIM SİCİLİ | `sicil.title` — Profil satırı + ekran başlığı |
+| sistem | **PROOF SHELF** | KAZANIM SİCİLİ | `sicil.title` — ekran başlığı · Profil satırı `sicil.row` «Proof Shelf / Kazanım Sicili» (X60-C4) |
 | hat 1 — düşüş | **LFA DROP** | LFA DÜŞÜŞÜ | `sicil.line.drop` = `KokenKanali.ad` (tek ad, sahne + raf) |
 | hat 2 — sıralama | **LEADERBOARD** | LİDERLİK TABLOSU | `sicil.line.rank` |
 | hat 3 — etkinlik | **EVENT** | ETKİNLİK | `sicil.line.event` |
@@ -124,6 +124,7 @@ okumaz — ölü dize değil, **bekleyen dize; sahibi belli.**
 | anahtar | EN | TR |
 |---|---|---|
 | `sicil.title` | PROOF SHELF | KAZANIM SİCİLİ |
+| `sicil.row` | Proof Shelf | Kazanım Sicili |
 | `sicil.subtitle` | What you earned, from which channel, and the day it was written. | Neyi kazandın, hangi kanaldan, hangi gün yazıldı. |
 | `sicil.mantra` | A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN. | A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN. |
 | `sicil.line.drop` | LFA DROP | LFA DÜŞÜŞÜ |

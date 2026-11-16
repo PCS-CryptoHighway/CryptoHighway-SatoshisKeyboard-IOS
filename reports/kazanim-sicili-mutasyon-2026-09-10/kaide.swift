@@ -44,21 +44,21 @@ struct SicilKaidesi: View {
     @State private var varildi = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslikSatiri
 
-            Text(SicilMetin.t(hat.kuralKey))
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
-                .fixedSize(horizontal: false, vertical: true)
-
+            // ⚠ KANAL KURALI İKİ DALIN İÇİNDE (2026-09-12). Eskiden burada,
+            //   iki daldan da ÖNCE basılıyordu; çıktı aynıydı ama BOŞ DURUM
+            //   kendi SEBEBİNİ gövdesinde taşımıyordu ve altın standart
+            //   nöbeti onu göremiyordu. Kopyalanmadı, TAŞINDI: aynı anda
+            //   yalnız bir dal çizilir.
             if satirlar.isEmpty {
                 kaideEmptyState
             } else {
                 doluKaide
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(kaideZemini)
         .onAppear { varildi = true }
     }
@@ -69,19 +69,18 @@ struct SicilKaidesi: View {
         HStack(spacing: normalizeWidth(8)) {
             Image(systemName: hat.glif)
                 .font(.system(size: normalize(12), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(SicilMetin.t(hat.adKey))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(2.2)
-                .foregroundStyle(.colorTextDark)
+                .rdlYazi(.bolum)
+                .foregroundStyle(Color.rdlMetin)
 
             Spacer(minLength: 0)
 
             if !satirlar.isEmpty {
                 Text(SicilMetin.tf("sicil.count.format", satirlar.count))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
     }
@@ -92,16 +91,16 @@ struct SicilKaidesi: View {
     /// istemez. Hedefi göstermek için hareket gerekmiyor.
     private var kaideZemini: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: normalize(10))
-                .fill(Color.colorSurfaceDark2)
+            RoundedRectangle(cornerRadius: normalize(8))
+                .fill(Color.rdlGirdi)
             if satirlar.isEmpty {
                 kaideIsigi
             }
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .stroke(
                     satirlar.isEmpty
                         ? Color.brandGold.opacity(0.30)
-                        : Color.colorTextMutedDark2.opacity(0.16),
+                        : Color.rdlSolukIkincil.opacity(0.16),
                     lineWidth: 1
                 )
         }
@@ -109,7 +108,7 @@ struct SicilKaidesi: View {
 
     /// BOŞ KAİDENİN SPOT IŞIĞI — altın, statik, tek katman.
     private var kaideIsigi: some View {
-        RoundedRectangle(cornerRadius: normalize(10))
+        RoundedRectangle(cornerRadius: normalize(8))
             .fill(
                 RadialGradient(
                     colors: [Color.brandGold.opacity(0.13), Color.clear],
@@ -127,28 +126,33 @@ struct SicilKaidesi: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "circle.dashed")
                     .font(.system(size: normalize(14), weight: .semibold))
-                    .foregroundStyle(Color.brandGold.opacity(0.75))
+                    .foregroundStyle(Color.rdlAltinMetin.opacity(0.75))
 
                 Text(SicilMetin.t(hat.bosBaslikKey))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.6)
-                    .foregroundStyle(.colorTextDark)
+                    .rdlYazi(.bolum)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
-            Text(SicilMetin.t("sicil.empty.shelfFree"))
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+            // SEBEP — boşluk bir olgudur; sebebi oyuncunun bilmediği şeydir.
+            // Bu kanalın kuralı: raf boşken bile hedef YAZILIDIR.
+            Text(SicilMetin.t(hat.kuralKey))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
+
+            // ⚠ `sicil.empty.shelfFree` BURADA BASILMAZ. O cümlenin
+            //   kapsamı RAFTIR, kaide değil — kaide başına basılınca üç boş
+            //   kaidede ÜÇ KEZ okunuyordu (ölçüm: karne/probe/sicil.png,
+            //   2026-09-12). Kapsamı raf olan cümle rafın altında, bir kez.
 
             Button {
                 hapticFeedback()
                 kapiyaGit()
             } label: {
                 Text(SicilMetin.t(hat.kapiKey))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.2)
-                    .foregroundStyle(Color.brand)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .rdlYazi(.bolum)
+                    .foregroundStyle(Color.rdlVurgu)
+                    .padding(.horizontal, normalizeWidth(12))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .buttonStyle(ScaleButtonStyle())
@@ -160,7 +164,15 @@ struct SicilKaidesi: View {
     // MARK: - Dolu kaide
 
     private var doluKaide: some View {
-        VStack(spacing: normalizeHeight(6)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            // Kanal kuralı dolu kaidede de yazılıdır — kural kazanınca
+            // kaybolmaz, ne olduğunu anlatmaya devam eder.
+            Text(SicilMetin.t(hat.kuralKey))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(Color.rdlMetin.opacity(0.62))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, normalizeHeight(2))
+
             ForEach(Array(satirlar.enumerated()), id: \.element.id) { indeks, satir in
                 Button {
                     hapticFeedback()
@@ -185,7 +197,7 @@ struct SicilKaidesi: View {
     /// Yaldız (25 zincir) ayrı bir işaret değil, aynı kanıtın kalınlaşmış
     /// hâlidir: kenar çizgisi kalınlaşır, yeni bir renk GİRMEZ.
     private func sicilRozeti(_ satir: SicilSatiri) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Circle()
                 .fill(Color.brandGold)
                 .frame(width: normalizeWidth(6), height: normalizeWidth(6))
@@ -194,13 +206,13 @@ struct SicilKaidesi: View {
                 // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — kaideye düşen kaydın kendi adı, istemci üretmez.
                 Text(satir.ad)
                     .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
 
                 if let etiket = satir.kaynakEtiketi {
                     Text(etiket)
                         .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                        .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                         .lineLimit(1)
                 }
             }
@@ -209,17 +221,17 @@ struct SicilKaidesi: View {
 
             if satir.yaldizli {
                 Text(SicilMetin.t("sicil.gild.title"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.0)
-                    .foregroundStyle(Color.brandGold)
+                    .rdlYazi(.bolum)
+                    .foregroundStyle(Color.rdlAltinMetin)
                     .padding(.horizontal, normalizeWidth(6))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(
                         Capsule().stroke(Color.brandGold.opacity(0.7), lineWidth: 1)
                     )
+                    .skTekSatir()
             }
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
@@ -270,7 +282,7 @@ struct SicilNotrOzet: View {
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color.colorSurfaceDark2.opacity(0.6))
+                .fill(Color.rdlGirdi.opacity(0.6))
         )
     }
 }
