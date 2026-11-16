@@ -88,6 +88,11 @@ struct LongShortSheet: View {
         !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped
     }
 
+    /// X358 (denetim tur 10 delta 4) — sayfanın gösterdiği piyasa fiyatı biliniyor mu. Fiyat «—» iken LONG / SHORT
+    /// gönderilebiliyordu (market emri fiyatsız, limit alanı «0» ile doluyordu). Bilinmezken tuş kapalı (`CustomButton`un
+    /// kendi kapalı hâli); nedeni aynı sayfanın coin satırındaki fiyat «—»su. Gerçek fiyat 0 olmaz (X352).
+    private var fiyatBilinen: Bool { marketVM.lastPrice > 0 }
+
     /// Sheet'i kapatıp giyme ekranına it — push, sheet kapandıktan sonra
     /// tetiklenir ki NavigationStack geçişi sunum çakışmasına takılmasın.
     private func goToEquipScreen() {
@@ -318,6 +323,8 @@ struct LongShortSheet: View {
                     }
                 }
             }
+            // X358: fiyat bilinmezken gönderim yok — tuşun kendi kapalı hâli (gri zemin, soluk yazı).
+            .disabled(!fiyatBilinen)
             .padding(.top, normalizeHeight(12))
             // T16 + ADIM-6 [7] — ne keyboardMissing ne miktar-0 .disabled'da:
             // ikisi de guard-toast ile KONUŞUR; opacity soluk görünümü korur.
@@ -640,6 +647,7 @@ struct LongShortSheet: View {
                 // 2026-05-04 — Coin info row her zaman market price gösterir
                 // (referans). Limit fiyat girişi ayrı bir card'da (limitPriceCard).
                 // X352: fiyat henüz yoksa «—» (eskiden 0 «$0.00» basılıyordu; gerçek fiyat 0 olmaz).
+                // X358: bu «—» kapalı gönder tuşunun nedenidir (`fiyatBilinen`, aynı kapı).
                 Text(marketVM.lastPrice > 0 ? "$\(formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili))" : "—")
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
