@@ -44,6 +44,10 @@ final class MarketViewModel: ObservableObject {
     private var symbol: String = "BTC"
     private var interval: String = "1D"
     private var isStarted = false
+    /// X321 · Y1 (TF 2017 son doğrulama, `tr/04b`) — grafik isteğinin sırası. Yalnız SON `start`ın yanıtı uygulanır:
+    /// eski koruma yalnız sembole bakıyordu; 1GÜN'den hemen Tümü'ye geçince geç gelen 1D yanıtı (sunucu 267 ms,
+    /// ALL önbellekten 1 ms — 11-16 00:44:19 günlüğü) Tümü'nün mumlarını eziyordu, çip «Tümü», grafik 1 gün.
+    private var grafikIstekNo = 0
     /// 2026-05-07 — KRİTİK BUG FIX: önceden tek `cancellables` seti vardı;
     /// `stop()` `removeAll()` ile listener'ları (WS + PriceStore) da
     /// siliyordu. Singleton MarketViewModel ikinci kez init olmadığı için
@@ -197,6 +201,8 @@ final class MarketViewModel: ObservableObject {
         self.symbol = cleanSymbol
         self.interval = interval
         self.isStarted = true
+        grafikIstekNo += 1
+        let istekNo = grafikIstekNo
         self.isLoading = true
         self.lastError = nil
         // 2026-05-03 — Symbol değiştiğinde candles'ı ANINDA temizle.
@@ -216,12 +222,16 @@ final class MarketViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                self?.isLoading = false
+                // X321 · Y1 — eski isteğin bitişi yeni isteğin yükleniyor / hata hâlini yazmaz.
+                guard let self, self.grafikIstekNo == istekNo else { return }
+                self.isLoading = false
                 if case .failure(let error) = completion {
-                    self?.lastError = error.localizedDescription
+                    self.lastError = error.localizedDescription
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
+                // X321 · Y1 — yalnız SON seçimin yanıtı uygulanır (aralık ya da sembol değiştiyse eski yanıt düşer).
+                guard self.grafikIstekNo == istekNo else { return }
                 // 2026-05-03 — Stale-response guard: kullanıcı hızlı coin
                 // değiştirirse önceki request'in response'u sonra dönebilir.
                 // Yanlış symbol'e ait candles array atanmasın diye self.symbol
