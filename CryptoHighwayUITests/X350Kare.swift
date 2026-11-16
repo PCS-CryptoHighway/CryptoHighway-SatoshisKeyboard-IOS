@@ -229,9 +229,10 @@ final class X350Kare: XCTestCase {
     private func proYuzdeleri(_ s: String) -> [Double] {
         // «BTC, $64.404,56, +%0,65» gibi birleşik etiketten yalnız «%» taşıyan parça.
         var v: [Double] = []
+        // Yalnız boşluktan bölünür: ondalık virgül («-%0,32») parçalanmasın (ilk koşuda virgülden bölünüyor, özet 0,00 yazıyordu).
         for kutu in s.components(separatedBy: "[").dropFirst() {
-            for parca in kutu.components(separatedBy: CharacterSet(charactersIn: ", ]")) where parca.contains("%") {
-                if let d = sayi(parca) { v.append(d) }
+            for parca in kutu.components(separatedBy: CharacterSet(charactersIn: " ]")) where parca.contains("%") {
+                if let d = sayi(parca.trimmingCharacters(in: CharacterSet(charactersIn: ","))) { v.append(d) }
             }
         }
         return v
