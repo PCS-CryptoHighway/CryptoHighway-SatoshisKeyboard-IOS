@@ -69,7 +69,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             // 10 dk önbellekli ve sunucu onu isteğin dilinde verir (`Accept-Language`).
             // Önbellek kökten ÖNCE düşer: yeni kök ilk okuyuşta yeni dille yeniden ister.
             // (Depo kuyrukları seri: `async` silme, sonraki `sync` okumadan önce koşar.)
+            // X309 I2: `Service/Repository/` 14 depo tarandı; önbelleğinde sunucu-dilli metin
+            // (uç `req.locale` ile giydiriyor) saklayan dördü düşer: User (eşyalar + zil) ·
+            // Games (`/games`) · Signal (`/intel/current`) · StoreItems (`/store/items`).
+            // Ötekilerin uçları dile bakmıyor (tablo: DURUM.md X309 I2).
             UserRepository.shared.invalidateAll()
+            GamesRepository.shared.invalidate()
+            SignalRepository.shared.invalidateAll()
+            StoreItemsRepository.shared.invalidateAllItems()
 
             // AppCoordinator'ı yeniden başlatarak tüm ekranları sıfırla
             // Bu işlem, yeni dili (UserDefaults'tan alarak) yükleyecektir.
