@@ -37,6 +37,10 @@ BAYTLAR = [
     ("G11 6a", "Localizable", "equip.slot.label", "Slot %lld", "Yuva %lld", "6664779a4487"),
     ("G11 6b", "Loadout", "loadout.title", "WHAT PLAY LOADS", "OYNA NE YÜKLÜYOR", "3faa6e86501f"),
     ("G13 7b", "Localizable", "page.store", "Store", "Mağaza", "df1dd45cbb81"),
+    ("G15 8a", "Localizable", "All", "All", "Tümü", "f43a65ad8268"),
+    ("G15 8b", "Localizable", "item.unforged", "NOT REFORGED", "REFORGE EDİLMEMİŞ", "8b426af8145f"),
+    ("G15 8b", "Localizable", "item.level.base", "BASE", "TABAN", "de26497298ef"),
+    ("G15 8c", "Localizable", "item.reforged.count", "REFORGED %dx", "REFORGE EDİLDİ %dx", "8a937883df2b"),
 ]
 
 SIG = UYG / "Components" / "Signal"
@@ -50,6 +54,12 @@ KOD = [
     ("X298 3c", SIG / "SignalLeaderboardSheet.swift", "Text(tab.baslik)", None),
     ("X298 3d", SIG / "SignalHistorySection.swift", 'dateLabel(title: AppLocale.t("signal.history.exit")',
      'dateLabel(title: "EXIT"'),
+    ("G15 8a", UYG / "View/Main/Profile/ProfileSubViews/Inventory.swift",
+     'Text(filter == .all ? AppLocale.t("All") : filter.rawValue)', None),
+    ("G15 8b-8c", UYG / "Components/Inventory/InventoryPageItem.swift",
+     '? String(format: AppLocale.t("item.reforged.count"), info.displayLevel ?? 0)', '"REFORGED %dx"'),
+    ("G15 8b-8c", UYG / "Components/Inventory/InventoryPageItem.swift",
+     ': AppLocale.t("item.unforged") + " · " + AppLocale.t("item.level.base")', '"NOT REFORGED · BASE"'),
 ] + [
     (f"G11 6a", UYG / yol, 'Text(AppLocale.t("equip.slot.label", slot))', '"Slot \\(')
     for yol in ("Components/LFAGame/LFAItemEquipSection.swift", "Components/LFAGame/CryptoMarketEquipSection.swift",
@@ -122,6 +132,12 @@ def main() -> int:
             yasa["K"].append("G13 kanonik_ad_guard KANONIK hâlâ 'Store' taşıyor (Onay 287 NOT-9: rol sözü)")
     except OSError as e:
         yasa["V1"].append(f"okunamadı: kanonik_ad_guard.py ({e})")
+
+    # G15 (8b): iki parçanın birleşimi okurun bütün baytı «REFORGE EDİLMEMİŞ · TABAN» (121a318cdf50)
+    tr = tablo("tr", "Localizable")
+    birlesik = tr.get("item.unforged", "") + " · " + tr.get("item.level.base", "")
+    if sha(birlesik) != "121a318cdf50":
+        yasa["B"].append(f"G15 8b künye birleşimi «{birlesik}» ({sha(birlesik)}) ≠ 121a318cdf50")
 
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:

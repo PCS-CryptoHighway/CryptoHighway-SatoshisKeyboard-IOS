@@ -6130,6 +6130,8 @@
 "item.band.level" = "LEVEL";
 "item.band.mastery" = "MASTERY";
 "item.band.forged" = "REFORGED";
+// Onay 287 G15 (8c): inventory caption, reforged branch (InventoryPageItem)
+"item.reforged.count" = "REFORGED %dx";
 "item.band.gilded" = "GILDED";
 "koken.band.origin" = "ORIGIN";
 "koken.band.earned" = "EARNED";

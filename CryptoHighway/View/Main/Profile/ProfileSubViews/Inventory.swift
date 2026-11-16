@@ -310,7 +310,8 @@ struct Inventory: View {
                         }
                     } label: {
                         let isSelected = selectedFilter == filter
-                        Text(filter.rawValue)
+                        // Onay 287 G15 (8a): «All» süzgeç rolü → tablo («Tümü»); kademe adları (KARAR 69) EN kalır.
+                        Text(filter == .all ? AppLocale.t("All") : filter.rawValue)
                             .font(.inter(normalize(12), weight: isSelected ? .black : .semibold))
                             .foregroundStyle(isSelected ? Color.rdlZemin : filter.color)
                             .padding(.horizontal, normalizeWidth(12))

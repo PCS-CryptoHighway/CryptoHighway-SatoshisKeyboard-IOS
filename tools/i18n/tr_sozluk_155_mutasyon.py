@@ -42,7 +42,7 @@ MUTASYONLAR = [
     ("M6 Swift EN yedeği tablodan ayrışır", "R3", KANIT_METIN,
      '"kanit.shelf.forge": "REFORGE MARK"', '"kanit.shelf.forge": "FORGE MARK"'),
     ("M7 envanter künyesi geri: IN THE FORGE", "R3", ENVANTER,
-     '"REFORGED %dx"', '"REFINED %dx IN THE FORGE"'),
+     'AppLocale.t("item.reforged.count")', '"REFINED %dx IN THE FORGE"'),  # Onay 287 (8c): künye tablodan
     ("M8 TR slot geri: Crypto slotuna", "S1", TR,
      '"market.err.keyboardBody" = "İşlem açmak için Crypto yuvasına bir klavye kuşanmalısın.";',
      '"market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir klavye kuşanmalısın.";'),

@@ -27,7 +27,11 @@ KOPYALANAN = [
     "CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift",
     "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift",
     "tools/i18n/kanonik_ad_guard.py",
+    "CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift",
+    "CryptoHighway/Components/Inventory/InventoryPageItem.swift",
 ]
+INV = "CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift"
+IPI = "CryptoHighway/Components/Inventory/InventoryPageItem.swift"
 EQ = "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift"
 CEV = "CryptoHighway/View/Main/Game/CryptoEquipmentView.swift"
 
@@ -53,6 +57,12 @@ MUTANTLAR = [
     ("M14 page.store EN kopyası", TRL, '"page.store" = "Mağaza";', '"page.store" = "Store";', "B"),
     ("M15 Store kanonik listeye döner", "tools/i18n/kanonik_ad_guard.py", "    'Streak', 'Core', 'Quantum', 'LFA',\n",
      "    'Streak', 'Core', 'Store', 'Quantum', 'LFA',\n", "K"),
+    ("M16 süzgeç rawValue'ya döner", INV, 'Text(filter == .all ? AppLocale.t("All") : filter.rawValue)', "Text(filter.rawValue)", "K"),
+    ("M17 künye eski EN literali", IPI, ': AppLocale.t("item.unforged") + " · " + AppLocale.t("item.level.base")', ': "NOT REFORGED · BASE"', "K"),
+    ("M18 reforge dalı eski literal", IPI, 'String(format: AppLocale.t("item.reforged.count"), info.displayLevel ?? 0)',
+     'String(format: "REFORGED %dx", info.displayLevel ?? 0)', "K"),
+    ("M19 TR büyük X (KARAR 62 c)", TRL, '"item.reforged.count" = "REFORGE EDİLDİ %dx";', '"item.reforged.count" = "REFORGE EDİLDİ %dX";', "B"),
+    ("M20 TABAN parçası kayar", TRL, '"item.level.base" = "TABAN";', '"item.level.base" = "BAZ";', "B"),
     ("KONTROL yorum satırı", LB, "    // MARK: - Column Headers\n", "    // MARK: - Column Headers · kontrol\n", None),
 ]
 

@@ -5969,6 +5969,8 @@
 "item.band.level" = "SEVİYE";
 "item.band.mastery" = "USTALIK";
 "item.band.forged" = "REFORGE EDİLDİ";
+// Onay 287 G15 (8c): envanter künyesi, reforge edilmiş dal (InventoryPageItem)
+"item.reforged.count" = "REFORGE EDİLDİ %dx";
 "item.band.gilded" = "YALDIZLI";
 "koken.band.origin" = "KÖKEN";
 "koken.band.earned" = "KAZANILDI";

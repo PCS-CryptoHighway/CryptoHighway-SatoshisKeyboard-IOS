@@ -147,14 +147,14 @@ struct InventoryPageItem: View {
                 // ile değil "hangi katman" sorusuyla çözülür — o yüzden bu bir
                 // zevk kapısı değildi ve Reader'a gitmesi gerekmiyordu.
                 if isNew, let info = tierInfo {
-                    // Görsel tur 2026-08 — KONVANSİYONA DÖNÜŞ: mono künyeler
-                    // EN-kanonik (aynı karttaki "PRIMAL ANCIENT · MAX" gibi).
-                    // TR çevirisi ("DÖVÜLMEMİŞ · TABAN") tek kart içinde dil
-                    // kırıyordu; ZeroLaw glif sınıfı → verbatim EN.
+                    // Onay 287 G15 (8b)(8c): künye durum sözüdür, [K] değil (KARAR 132) →
+                    // iki dal da tablodan: «REFORGE EDİLMEMİŞ · TABAN» (`item.unforged` +
+                    // `item.level.base`, öteki kartlarla aynı söz) · «REFORGE EDİLDİ %dx»
+                    // (`item.reforged.count`; sayı + küçük x sonda, KARAR 62 c).
                     RDLCarpanliMetin(
                         (info.displayLevel ?? 0) > 0
-                            ? String(format: "REFORGED %dx", info.displayLevel ?? 0)   // KARAR 62 c
-                            : "NOT REFORGED · BASE"
+                            ? String(format: AppLocale.t("item.reforged.count"), info.displayLevel ?? 0)   // KARAR 62 c
+                            : AppLocale.t("item.unforged") + " · " + AppLocale.t("item.level.base")
                     )
                     .rdlYazi(.satir)
                     .foregroundStyle(Color.rdlSolukIkincil)

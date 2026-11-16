@@ -1,5 +1,5 @@
-161
-# ulasilabilir: 65
+160
+# ulasilabilir: 64
 # strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
 # KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
 # bir modelin alanına çıplak erişenler (`item.name`,
@@ -26,3 +26,5 @@
 # 2026-10-15 · MANDAL: taban 163 → 162 — strings_doctor otomatik kilitledi [agac: temiz].
 # 2026-10-15 · MANDAL: ulasilabilir 66 → 65 kilitlendi [agac: temiz].
 # 2026-11-14 · MANDAL: taban 162 → 161 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-11-16 · MANDAL: taban 161 → 160 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-11-16 · MANDAL: ulasilabilir 65 → 64 kilitlendi [agac: kirli].
