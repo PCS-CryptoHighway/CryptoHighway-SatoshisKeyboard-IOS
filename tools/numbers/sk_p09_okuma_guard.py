@@ -122,7 +122,7 @@ def main() -> int:
                              ("TUR_DOLU", "kilit.TUR_DOLU"), ("OFFLINE", "kilit.OFFLINE")):
         if desen not in parca:
             h["O3"].append(f"sebep satırı {parca_adi} yok")
-    if "case .kapi(.SPACE, _, let hedef?) = s" not in kalip or "TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000)))" not in kalip \
+    if "case .kapi(.SPACE, _, let hedef?) = s" not in kalip or "CountdownCadence.interval(remaining:" not in kalip \
             or "SKP09Sunum.kalan(hedef, simdi: SKTrainZaman.simdi(t.date))" not in kalip:
         h["O3"].append("SPACE geri sayımı sunucunun sonrakiKilitMs'ine uygulama saatiyle (SKTrainZaman) TimelineView/CountdownCadence ile değil")
     # d1 D1 · boş yuva sunucudan (`sayac.serbest`); istemci MAXO − açık hesaplamaz

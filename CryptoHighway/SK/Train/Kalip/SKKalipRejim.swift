@@ -178,9 +178,7 @@ struct SKKalipRejim: SKKalipGorunumu {
                 Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlAmber)
             }
             if case .kapi(.SPACE, _, let hedef?) = s {
-                // X341: `.periodic(by:)` kadansı kurulumda BİR KEZ okunuyordu (5 dk–1 sa kala 10 sn'de donar, sonra da
-                // inceltilmezdi); «MM:SS» saniye basar → takvim, saniyelik (`CountdownSchedule` çözünürlük 1 sn).
-                TimelineView(CountdownSchedule(deadline: Date(timeIntervalSince1970: hedef / 1_000))) { t in
+                TimelineView(.periodic(from: .now, by: CountdownCadence.interval(remaining: (hedef / 1_000) - Date().timeIntervalSince1970))) { t in
                     Text(verbatim: SKP09Sunum.kalan(hedef, simdi: SKTrainZaman.simdi(t.date)))
                         .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlAmber).skTekSatir()
                 }
