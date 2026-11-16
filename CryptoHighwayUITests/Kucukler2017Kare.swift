@@ -79,10 +79,15 @@ final class Kucukler2017Kare: XCTestCase {
 
     // MARK: - X328
 
-    /// Sayfa başlığından dil: «Dil» → tr, «Language» → en.
+    /// Dil, satırların açıklamasından (SK kabuğunda sayfa başlığı çizilmez; 1. koşu ölçtü): English satırının
+    /// açıklaması «İngilizce» → tr, Türkçe satırınınki «Turkish» → en. Satır tek düğmeyse açıklama etiketin içinde.
     private func sayfaDili(_ app: XCUIApplication) -> String? {
-        if !etiketler(app, ["Dil"]).isEmpty { return "tr" }
-        if !etiketler(app, ["Language"]).isEmpty { return "en" }
+        func var_(_ s: String) -> Bool {
+            !app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", s)).allElementsBoundByIndex
+                .filter { $0.exists }.isEmpty
+        }
+        if var_("İngilizce") { return "tr" }
+        if var_("Turkish") { return "en" }
         return nil
     }
 
@@ -114,10 +119,10 @@ final class Kucukler2017Kare: XCTestCase {
     func testX328() {
         var app = baslat(["-sk_yol", "chooseLanguage"])
         guard let ilk = sayfaDili(app) else {
-            kaydet("x328-olculemedi"); XCTFail("dil sayfası başlığı yok"); app.terminate(); return
+            kaydet("x328-olculemedi"); XCTFail("dil sayfası okunamadı"); app.terminate(); return
         }
         let ikinci = ilk == "tr" ? "en" : "tr"
-        iz("başlangıç dili \(ilk) (sayfa başlığından)")
+        iz("başlangıç dili \(ilk) (satır açıklamasından)")
         kaydet("x328-1-\(ilk)-dil-sayfasi")
 
         // 1) Satırın ADINA dokun (sağdaki dairenin çok solunda).

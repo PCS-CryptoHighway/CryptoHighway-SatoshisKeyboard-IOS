@@ -1,3 +1,16 @@
+## 2026-11-16 · iOS TF 2017 öncesi küçükler (Ajan U) · dal `sk-kucukler-2017`, taban birleşik uç **15444a18** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · klon `SK-x258` · **push yok, iniş orkestranın**
+
+| Kalem | Commit | Nöbet | Kare (`TF-2017-kanit/kucukler-2017-kare/sonra/`) |
+|---|---|---|---|
+| Onay 287 G6 «LFA Bilgileri» (Rehberler yapışkan kartı + Mod Seç; ikisi de `LFAMode.title`) | c8e808c9 · b64a434e | `onay287_soz_guard` B + K satırı G6 (mut. 31/31) | `sonra-{tr,en}-g6-rehberler-ust.png` · `sonra-{tr,en}-g6-mod-sec.png` (XCUITest ağaç: TR «LFA Bilgileri», EN «LFA Information») |
+| X328 Dil satırı bütünüyle dokunulur | 247f7e0c · b025e813 · 8be85eb5 | YENİ `x328_dil_satiri_guard` (mut. 11/11) | `sonra-x328-1…3` (ada dokunuş → EN, bayrağa dokunuş → TR geri) |
+| `FightStance.swift:40-42` bayat yorum (Onay 288 yan bulgu 1) | a46a2ca8 | — (yalnız yorum; `i18n_171` + `onay288_soz` yeşil) | — |
+
+- **G6:** sözün tek çizim yeri `LFAPairSelectCard.swift` `LFAMode.title` (literal idi). Denetim «cümle-anahtar» diyordu; `"LFA Information"` anahtarı `strings_doctor` C4 cırcırını 579 → 580 kırdı → G11 emsaliyle noktalı anahtar `lfa.mode.title.information` (bayt aynı: EN `LFA Information`, TR `LFA Bilgileri` sha `242d5a92af86`). `onay287_soz_guard` G6'yı «durdu» diye taşımıyordu; satırı eklendi.
+- **X328:** `ChooseLanguageItem` artık tek `Button { sec() } label: { satir }` (`satir` = bayrak · ad · açıklama · işaret · ayraç + `contentShape`, `ScaleButtonStyle`, VoiceOver `.isSelected`); daire yalnız işaret. İlk biçim `.onTapGesture` `tap_jesti` / `tap_a11y` / `voiceover_kumanda`'yı, etiket gövdede iken bayrağın 40 pt çerçevesi `hedef_alani`'yı (20 > 19, sezgisel yanlış pozitif) kırdı; ikisi de giderildi. Aynı seçim kalıbı (checkGreen ↔ Circle düğmesi) uygulamada 1 yer (ölçüldü). `X321T2Kare.dilSec` satırı birleşik etiketle bulur.
+- **Kanıt:** Debug `TEST BUILD SUCCEEDED` (8be85eb5); filo `SK_SUNUCU_WORKTREE=Server-x260` 629 nöbet, kırmızı yalnız `x286_terminal_form_guard` (D WEB TR, web inmedi — beklenen). NOBET_TABANI 628 → 629. Hesap kilidi 06:05:59–06:07:19 (≤ 6 dk), dil TR'ye geri kuruldu.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-16 · iOS K163 + X321 P2 — aralık çipi 44 pt · 24 sa referansı Binance · Pro şerit bandı · dal `sk-x321-pro-piyasa` (Ajan P'nin ucu **953b96c3** üstüne) · worktree `IOS-x292` · orkestra 4fd91f86 (Ajan P2) · **push yok, iniş orkestranın**
 
 | Kalem | Hüküm | Kök / onarım | Kanıt |
