@@ -159,7 +159,7 @@ private struct SKArenaKuyrukKarti: View {
                     // X347: «waited» GEÇEN süredir ve saniye basar; kartın geri sayım takviminde (kuyruk 10 dk:
                     // ilk 5 dakikada 10 sn'lik tik) onar onar atlıyordu. Kendi saniyelik yaprağında (bitişsiz
                     // takvim = geçen süre sayaçlarının kuralı); kartın geri kalanı takvimsiz (X347b).
-                    TimelineView(CountdownSchedule(deadline: nil)) { an in
+                    TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                         sutun(SKArenaMetin.t("arena.queue.waited"), SKM3Bicim.sure(TimeInterval(vm.beklenen(an.date))))
                     }
                     sutun(SKArenaMetin.t("arena.queue.window"),

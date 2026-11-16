@@ -126,11 +126,16 @@ enum CountdownCadence {
 /// kaynağından türetilir, yani takvim metnin doğruluğunu ELLEMEZ.
 struct CountdownSchedule: TimelineSchedule {
     /// Pencerenin bitişi — CİHAZ saati ekseninde (server offset'i çağıran uygular).
-    /// `nil` = kalan bilinmiyor → saniyelik (bkz. `CountdownCadence.step`).
+    /// `nil` = kalan bilinmiyor → takvim TEK KARE çizer, uyanmaz (X347b): bitişi bilinmeyen geri sayım yalnız «—»
+    /// basar; onu saniyede bir yeniden çizmek boşa 1 Hz'dir. Bitiş öğrenilince gövde yeniden koşar, takvim yeni bitişle
+    /// kurulur. Bitişsiz BİLEREK saniyelik sayaç (GEÇEN süre · sunucu ekseninde sayan) `saniyelik: true` yazar.
     let deadline: Date?
+    /// Yalnız `deadline == nil` iken anlamlı: `true` → saniyelik (`CountdownCadence.step(remaining: nil)`), `false` → tek kare.
+    var saniyelik: Bool = false
 
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
         let deadline = self.deadline
+        let durur = deadline == nil && !saniyelik
         var next = startDate
         var ilkMi = true
         return AnyIterator {
@@ -138,6 +143,7 @@ struct CountdownSchedule: TimelineSchedule {
                 ilkMi = false
                 return next
             }
+            if durur { return nil }
             var adim = CountdownCadence.step(remaining: deadline.map { $0.timeIntervalSince(next) })
             // Always-On / düşük frekans modunda sistem zaten seyrek çizer;
             // saniyelik istemek orada anlamsız (Apple sözleşmesi).

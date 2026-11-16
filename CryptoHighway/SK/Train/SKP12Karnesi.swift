@@ -331,7 +331,7 @@ struct SKP12Karnesi: View {
             if let sabitSimdiMs {
                 defter(simdiMs: sabitSimdiMs)
             } else if acikVar, acikGirisMs != nil {
-                TimelineView(CountdownSchedule(deadline: nil)) { an in
+                TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                     defter(simdiMs: SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1000)
                 }
             } else {

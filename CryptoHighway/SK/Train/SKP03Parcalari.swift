@@ -424,8 +424,8 @@ struct SKP03BeklemeGovdesi: View {
                     .foregroundStyle(Color.rdlMetin)
                     .skTekSatir()
                 Spacer(minLength: 0)
-                // Geçen süre: bitişi yok → `CountdownSchedule(deadline: nil)` saniyelik (takvimin kendi kuralı).
-                TimelineView(CountdownSchedule(deadline: nil)) { an in
+                // Geçen süre: bitişi yok → `CountdownSchedule(deadline: nil, saniyelik: true)` (bilerek saniyelik).
+                TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                     if let m = SKP03Sunum.beklemeMetni(basMs: beklemeBasiMs,
                                                        simdiMs: SKTrainZaman.simdi(an.date).timeIntervalSince1970 * 1000) {
                         SKRozet(metin: m, renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: false)))

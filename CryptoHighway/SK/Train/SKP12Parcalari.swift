@@ -228,7 +228,7 @@ struct SKP12Bileti: View {
         if let girisMs, let an = sabitSimdiMs {
             SKKotasyonSatiri(etiket: etiket, deger: SKP12Bicim.tutma(girisMs: girisMs, simdiMs: an))
         } else if let girisMs {
-            TimelineView(CountdownSchedule(deadline: nil)) { an in
+            TimelineView(CountdownSchedule(deadline: nil, saniyelik: true)) { an in
                 SKKotasyonSatiri(etiket: etiket, deger: SKP12Bicim.tutma(girisMs: girisMs, simdiMs: an.date.timeIntervalSince1970 * 1000))
             }
         } else {
