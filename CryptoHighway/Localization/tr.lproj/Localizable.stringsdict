@@ -414,6 +414,20 @@
 			<string>%1$@ · son sürüşünden bu yana +%2$d kademe</string>
 		</dict>
 	</dict>
+	<key>signal.barbell.toast.heldReason</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d Pozisyonu Kapatacak Canlı Fiyat Yok</string>
+		</dict>
+	</dict>
 	<key>positions.closeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

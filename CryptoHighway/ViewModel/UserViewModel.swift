@@ -783,6 +783,8 @@ final class UserViewModel: ObservableObject {
         onFailure: (() -> Void)? = nil
     ) {
         isTogglingStrategy = true
+        // X294: cevabın açık kalan satır sayısı (eski Server alanı göndermez → 0 → bugünkü bildirim).
+        var acikKalan = 0
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -801,18 +803,22 @@ final class UserViewModel: ObservableObject {
                     self.getUserItems(forceRefresh: true)
                     // Notify all listeners
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                    // Barbell-specific feedback
+                    // Barbell-specific feedback — X294: metin cevaba göre (`BarbellBildirimi.cozumle`);
+                    // kapatma istendi ama satır açık kaldıysa `stillOpen` taşınır, anahtar BARBELL kalır.
                     let isActivated = mode == "BARBELL"
+                    var bilgi: [String: Any] = ["activated": isActivated]
+                    if !isActivated && acikKalan > 0 { bilgi["stillOpen"] = acikKalan }
                     NotificationCenter.default.post(
                         name: .barbellToggled,
                         object: nil,
-                        userInfo: ["activated": isActivated]
+                        userInfo: bilgi
                     )
                     onSuccess?()
                 case .failure:
                     onFailure?()
                 }
             } receiveValue: { [weak self] response in
+                acikKalan = response.data.acikKalanSayisi
                 self?.wallet?.strategyMode = response.data.strategyMode
             }
             .store(in: &cancellables)

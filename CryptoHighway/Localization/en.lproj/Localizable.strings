@@ -5086,6 +5086,8 @@
 "signal.barbell.riskOff" = "Market risk disabled";
 "signal.barbell.toast.on" = "Barbell Activated";
 "signal.barbell.toast.off" = "Barbell Deactivated\nAll Positions Closed";
+// X294 · Onay 289 (2): close asked, a row stayed open (no live price) → mode stays BARBELL; line 2 = stringsdict heldReason
+"signal.barbell.toast.held" = "Barbell Still ON";
 "orderHub.week.solo" = "YOUR WATCH · THIS WEEK";
 "orderHub.week.vanguard" = "VANGUARD · THIS WEEK";
 "coin.desc.less" = "Show Less";

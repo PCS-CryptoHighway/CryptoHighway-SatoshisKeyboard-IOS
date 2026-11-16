@@ -1234,11 +1234,10 @@ struct MainTabView: View {
     }
 
     private func handleBarbellToggled(_ notification: Notification) {
-        if let activated = notification.userInfo?["activated"] as? Bool {
+        // X294 · Onay 289 (2): metin cevaptan (`BarbellBildirimi`; açık kalan satır → «Barbell Hâlâ AÇIK»).
+        if let sonuc = BarbellBildirimi.cozumle(notification.userInfo) {
+            let text = sonuc.metin, activated = sonuc.acik
             // X284 · Onay 286 (1a)(1b): bildirim uygulama dilinde (TR'de İngilizce kalıyordu).
-            let text = activated
-                ? AppLocale.t("signal.barbell.toast.on")
-                : AppLocale.t("signal.barbell.toast.off")
             let icon = activated
                 ? "bolt.shield.fill"
                 : "xmark.shield.fill"

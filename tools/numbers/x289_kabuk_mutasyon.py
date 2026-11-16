@@ -105,11 +105,14 @@ MUTANTLAR = [
     ("M39 sayfa yine yerelsiz %.2f (eski hâl)", SHEET, "Text(verbatim: SKSayi.sayi(value, hane: 2, dil: AppLocale.paraDili))",
      'Text(String(format: "%.2f", value))', "E"),
     # B — Barbell bildirimi (X284 · Onay 286)
+    # X294 · Onay 289 (2): metin `BarbellBildirimi.cozumle`de (WalletService.swift); çağrı yerleri onu okur.
     ("M41 SK yine İngilizce sabit (eski hâl)", KKAT,
-     'let metin = acik ? AppLocale.t("signal.barbell.toast.on") : AppLocale.t("signal.barbell.toast.off")',
-     'let metin = acik ? "Barbell Activated" : "Barbell Deactivated\\nAll Positions Closed"', "B"),
-    ("M42 Classic yine İngilizce sabit (eski hâl)", MTAB, '                : AppLocale.t("signal.barbell.toast.off")',
-     '                : "Barbell Deactivated\\nAll Positions Closed"', "B"),
+     "        guard let sonuc = BarbellBildirimi.cozumle(n.userInfo) else { return }\n        let metin = sonuc.metin, acik = sonuc.acik",
+     '        guard let acik = n.userInfo?["activated"] as? Bool else { return }\n        let metin = acik ? "Barbell Activated" : "Barbell Deactivated\\nAll Positions Closed"', "B"),
+    ("M42 Classic çözümleyiciyi atlar", MTAB, "        if let sonuc = BarbellBildirimi.cozumle(notification.userInfo) {\n            let text = sonuc.metin, activated = sonuc.acik",
+     '        if let activated = notification.userInfo?["activated"] as? Bool {\n            let text = activated ? "Barbell Activated" : "Barbell Deactivated\\nAll Positions Closed"', "B"),
+    ("M42b çözümleyici KAPALI'yı sabit yazar", "CryptoHighway/Service/BackendService/WalletService.swift",
+     '        return (AppLocale.t("signal.barbell.toast.off"), false)', '        return ("Barbell Deactivated", false)', "B"),
     ("M43 TR baytı onaydan sapar", TRS, '"signal.barbell.toast.on" = "Barbell AÇIK";', '"signal.barbell.toast.on" = "Barbell Açık";', "B"),
     ("M44 TR ikinci satır düşer", TRS, '"Barbell KAPALI\\nTüm Pozisyonlar Kapandı"', '"Barbell KAPALI"', "B"),
     ("M45 EN anahtarı yok", ENS, '"signal.barbell.toast.on" = "Barbell Activated";\n', "", "B"),

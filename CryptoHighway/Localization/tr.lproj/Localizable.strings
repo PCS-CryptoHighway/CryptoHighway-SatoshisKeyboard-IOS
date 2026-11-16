@@ -4920,6 +4920,8 @@
 "signal.barbell.riskOff" = "Piyasa riski kapalı";
 "signal.barbell.toast.on" = "Barbell AÇIK";
 "signal.barbell.toast.off" = "Barbell KAPALI\nTüm Pozisyonlar Kapandı";
+// X294 · Onay 289 (2): kapatma istendi, satır açık kaldı (canlı fiyat yok) → mod BARBELL kalır; 2. satır stringsdict heldReason
+"signal.barbell.toast.held" = "Barbell Hâlâ AÇIK";
 "orderHub.week.solo" = "NÖBETİN · BU HAFTA";
 "orderHub.week.vanguard" = "VANGUARD · BU HAFTA";
 "coin.desc.less" = "Daha Az Göster";

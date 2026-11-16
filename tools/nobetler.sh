@@ -691,6 +691,7 @@ fi
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 624 + k162_kapanis_dolum_guard = 625.
 # 2026-11-16 · iOS sk-onay-287-288-soz (Onay 288 iOS söz dilimi · Ajan D): 620 + onay288_soz_guard (okurun kesin baytları sha256[:12] ile çivili — G10 lfa.mantra.line1/2 · footing.mantra.wrote TR · dört mühür satır başı `/* [K] */` · koç havuzu `i18n:[K]` · G17 orders.threeOrders · G22 Oyunlar kartı BTC FALL, açık hâlde ad bir kez) = 621.
 # 2026-11-16 · iOS sk-onay-287-288-soz (Onay 287 iOS söz dilimi · Ajan D): 621 + onay287_soz_guard (okurun kesin baytları sha256[:12] ile çivili ve çizim yeri tabloyu okuyor — X298 Signal Gün · Adet · UYGULANAN · Çıkış · Sıralama · G11 Yuva %lld + OYNA NE YÜKLÜYOR · G13 Mağaza · G15 Tümü + künye · G4 Streak Geçmişi bölüm rolü) = 622.
+# 2026-11-16 · iOS sk-onay-287-288-soz (Onay 289 + X294 iOS · Ajan D): 622 + onay289_soz_guard (Caravan cümlesi · Mağaza alımı · Barbell kısmi kapanış bildirimi ekranda 4/4 sha · X294 `stillOpen` / `closedCount` isteğe bağlı, bildirim cevaptan, swiftc çözümleme sınavı alansız / boş / dolu JSON) = 623.
 # 2026-11-16 · orkestra 4fd91f86 birleştirme: 625 + onay288_soz_guard + onay287_soz_guard + onay289_soz_guard = 628.
 NOBET_TABANI=628
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then

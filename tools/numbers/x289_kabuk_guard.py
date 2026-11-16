@@ -77,6 +77,8 @@ ENDEKS = "SKSayi.sayi({}, hane: 2, dil: AppLocale.paraDili)"
 LOC = UYG / "Localization"
 MAINTAB = UYG / "View" / "MainTabView.swift"
 KOKKAT = UYG / "SK" / "Kabuk" / "SKKokKatmani.swift"
+# X294 · Onay 289 (2): iki çağrı yeri metni tek çözümleyiciden alır (cevaba göre: on · held · off)
+CUZDAN_SERVIS = UYG / "Service" / "BackendService" / "WalletService.swift"
 ONAYLI = KOK / "tools" / "i18n" / "x289_onayli.txt"
 # Onay 286 kesin baytları (sha256[:12]) — dil → anahtar → sha
 ONAY286 = {
@@ -392,8 +394,15 @@ def barbell(yasa: dict) -> None:
         if g is None:
             yasa["V1"].append(f"{p.name}: `{imza}` bulunamadı")
             continue
-        if 'AppLocale.t("signal.barbell.toast.on")' not in g[1] or 'AppLocale.t("signal.barbell.toast.off")' not in g[1]:
-            yasa["B"].append(f"{p.name}: Barbell bildirimi anahtardan okunmuyor")
+        if "BarbellBildirimi.cozumle(" not in g[1]:
+            yasa["B"].append(f"{p.name}: Barbell bildirimi tek çözümleyiciden (`BarbellBildirimi.cozumle`) okunmuyor")
+    cs = oku(CUZDAN_SERVIS, yasa)
+    if cs:
+        c = govde(cs, "static func cozumle(")
+        if c is None:
+            yasa["V1"].append("WalletService.swift: `BarbellBildirimi.cozumle` bulunamadı")
+        elif ('AppLocale.t("signal.barbell.toast.on")' not in c[1] or 'AppLocale.t("signal.barbell.toast.off")' not in c[1]):
+            yasa["B"].append("WalletService.swift: Barbell bildirimi anahtardan okunmuyor")
     for p in sorted(UYG.rglob("*.swift")) if UYG.is_dir() else []:
         t = yorumsuz(p.read_text(encoding="utf-8", errors="replace"))
         if "Barbell Activated" in t or "All Positions Closed" in t:

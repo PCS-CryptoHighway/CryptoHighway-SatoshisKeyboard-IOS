@@ -482,6 +482,22 @@
 			<string>%2$d tiers</string>
 		</dict>
 	</dict>
+	<key>signal.barbell.toast.heldReason</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>No Live Price to Close %#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d Position</string>
+			<key>other</key>
+			<string>%d Positions</string>
+		</dict>
+	</dict>
 	<key>positions.closeAll.body</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
