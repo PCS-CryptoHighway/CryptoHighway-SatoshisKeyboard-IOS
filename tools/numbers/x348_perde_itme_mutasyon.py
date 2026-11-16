@@ -17,6 +17,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/x348_perde_itme_guard.py"
 ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 LOBI = "CryptoHighway/View/Main/Clash/ClashLobbyView.swift"
+MAGAZA = "CryptoHighway/View/Main/Purchase/PurchaseScreen.swift"
 YENI = "CryptoHighway/SK/Kabuk/X348Mutant.swift"
 
 KAPI = "            if Self.ustuneAyniEkran(eski: activePath, yeni: newValue) { itmeYutuldu(); return }\n"
@@ -148,6 +149,22 @@ MUTANTLAR = [
      "        guard bekleyenSes else { return }\n        bekleyenSes = false\n", "        guard bekleyenSes else { return }\n", "S"),
     ("M47 itmeYutuldu sesi düşürmez", ROUTER, "    private func itmeYutuldu() {\n        bekleyenSes = false\n",
      "    private func itmeYutuldu() {\n        _ = bekleyenSes\n", "S"),
+    # ── D2 · denetim tur 12 madde 1: Mağaza üstteyken sekme yerinde ──
+    ("M48 Mağaza üstteyken aynı rota yine yutulur (fde5818c hâli)", ROUTER,
+     "        if case .purchase = activePath.last {\n            magazaIstekSirasi += 1\n"
+     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n            return\n        }\n",
+     "", "M"),
+    ("M49 Mağaza üstteyken yine ikinci kopya itilir (taban hâli: istek yazılır, dönülmez)", ROUTER,
+     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n            return\n",
+     "            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)\n", "M"),
+    ("M50 istek sırasız (tüketilmeyen eski istek yenisini yutar)", ROUTER,
+     "struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab; let sira: Int }",
+     "struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab }", "M"),
+    ("M51 Mağaza isteği tüketmez", MAGAZA, "            router.magazaSekmeIstegi = nil\n", "", "M"),
+    ("M52 görünmeyen kopya da yanıtlar", MAGAZA, "            guard let istek, ekranda else { return }\n",
+     "            guard let istek else { return }\n", "M"),
+    ("M53 aynı sekmede de titreşir", MAGAZA, "            guard selectedTab != istek.sekme else { return }\n", "", "M"),
+    ("M54 ekranda hiç düşmez", MAGAZA, "            ekranda = false\n", "", "M"),
     ("KONTROL yorum satırı", ROUTER, "    // MARK: - X348 · TUR SONU YASASI", "    // MARK: - X348 · TUR SONU YASASI · kontrol", None),
 ]
 

@@ -38,6 +38,11 @@ ROL: «perde süresi itmesiz kurulu kalmaz · üstteki ekranın aynısı üstün
      fazla + gerisi eşit. Yönlendiricide yığına ekleyen her satır ya `activePath.append(` (kapıdan geçer) ya da
      kendi korumasını aynı satırda taşır (`if xPath.last != .e { xPath.append(.e) }`); yönlendirici DIŞINDA yığına
      ekleyen yazım yok (`…Path.append(` / `.insert(` / `+=` / `= [.…]`).
+  M  MAĞAZA YERİNDE (D2 · denetim tur 12 madde 1) — çift itme kapısı aynı rota değerini yutuyordu: Mağaza içinde
+     sekme değişmişken yan menü › Store / `/store` hiçbir şey yapmıyordu (taban: ikinci kopya, istenen sekmede).
+     `pushPurchase`in İLK deyimi Mağaza üstteyken sıralı isteği yazar ve döner (`magazaSekmeIstegi`, süre
+     kurulmaz, ikinci kopya yok); `PurchaseScreen` isteği yalnız EKRANDAYKEN (`ekranda`: `onAppear` / `onDisappear`)
+     tüketir, sıfırlar, sekme farklıysa şeridin kendi titreşimi + hareketiyle seçer; aynı sekmede sessiz.
   L  CLASH LOBİSİ — kuyruk durumu okunmadan «GİR» basılmaz: `vm.kuyrugaGir()` çağıran tuş
      `.disabled(vm.yukleniyor || kuyrukBilinmiyor)` taşır; `kuyrukBilinmiyor` = `vm.queue == nil && vm.hata == nil`
      (cevap da hata da yok; herhangi bir lobi hatası tuşu açar: çıkmaz yok).
@@ -64,6 +69,16 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X348_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
+MAGAZA = UYG / "View" / "Main" / "Purchase" / "PurchaseScreen.swift"
+MAGAZA_ISTEK = """        .onChange(of: router.magazaSekmeIstegi) { _, istek in
+            guard let istek, ekranda else { return }
+            router.magazaSekmeIstegi = nil
+            guard selectedTab != istek.sekme else { return }
+            hapticFeedback()
+            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
+                selectedTab = istek.sekme
+            }
+        }"""
 LOBI = UYG / "View" / "Main" / "Clash" / "ClashLobbyView.swift"
 
 # Yığın → sekme (yönlendiricinin `activePath` eşlemesiyle aynı).
@@ -320,11 +335,12 @@ def yurut(ham: str, yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "S", "L", "Y", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G", "T", "A", "K", "C", "S", "M", "L", "Y", "V1")}
     try:
         ham = ROUTER.read_text(encoding="utf-8")
         r = kodsuz(ham)
         lobi = kodsuz(LOBI.read_text(encoding="utf-8"))
+        magaza = kodsuz(MAGAZA.read_text(encoding="utf-8"))
     except OSError as e:
         print(f"🔴 x348_perde_itme:\n   V1  dosya okunamadı: {e}")
         return 1
@@ -477,6 +493,24 @@ def main() -> int:
         if m and m.group(1) != "activePath" and not re.match(r"\s*else\s*\{\s*itmeYutuldu\(\)\s*\}\s*$", m.group(3)):
             yasa["S"].append(f"kendi korumalı «zaten üstte» satırı sesi düşürmüyor (`else {{ itmeYutuldu() }}` yok): `{satir.strip()[:90]}`")
 
+    # ── M · Mağaza yerinde ───────────────────────────────────────────────────────────────────────────────
+    pp = satirlar(govde(r, "func pushPurchase(tab: PurchaseTab = .subscriptions)"))
+    if pp != ["if case .purchase = activePath.last {", "magazaIstekSirasi += 1",
+              "magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)", "return", "}",
+              "triggerNavLoading()", "activePath.append(.purchase(tab: tab))"]:
+        yasa["M"].append("`pushPurchase` Mağaza üstteyken sekmeyi yerinde istemiyor (ilk deyim: sıralı istek + dön; "
+                         "sonra süre + itme) — aynı rota yutulur, yan menü › Store hiçbir şey yapmaz")
+    if "struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab; let sira: Int }" not in r \
+            or "@Published var magazaSekmeIstegi: MagazaSekmeIstegi? = nil" not in r:
+        yasa["M"].append("`magazaSekmeIstegi` sıralı istek değil (tüketilmeyen eski istek aynı sekmenin yenisini yutar)")
+    if len(re.findall(r"\bmagazaSekmeIstegi\s*=(?!=)", r)) != 1:
+        yasa["M"].append("`magazaSekmeIstegi` yönlendiricide `pushPurchase` dışında da yazılıyor")
+    if MAGAZA_ISTEK not in magaza:
+        yasa["M"].append("`PurchaseScreen` Mağaza isteğini yerinde tüketmiyor (`.onChange(of: router.magazaSekmeIstegi)`: "
+                         "yalnız ekrandayken · sıfırla · farklı sekmede şeridin titreşimi + hareketi)")
+    if not re.search(r"\.onAppear \{\s*ekranda = true", magaza) or not re.search(r"\.onDisappear \{\s*ekranda = false", magaza):
+        yasa["M"].append("`PurchaseScreen` `ekranda`yı `onAppear` / `onDisappear`de yazmıyor (görünmeyen kopya da yanıtlar)")
+
     # ── L · Clash lobisi ─────────────────────────────────────────────────────────────────────────────────
     giris = [m.start() for m in re.finditer(r"vm\.kuyrugaGir\(\)", lobi)]
     if len(giris) != 1:
@@ -506,7 +540,7 @@ def main() -> int:
           f"C çift itme kapısı `activePath`te, {ekleyen} ekleme kapıdan / korumalı, dışarıdan 0 ({taranan} dosya) · "
           f"A ağ son tarihe bağlı · S ses yalnız gezinmede · Y {y_ok}/{Y_VAKA + S_VAKA} vaka swiftc altında koştu "
           "(perde hiçbir yolda açık kalmaz) · "
-          "L lobi tuşu kuyruk okunmadan kapalı")
+          "M Mağaza üstteyken sekme yerinde · L lobi tuşu kuyruk okunmadan kapalı")
     return 0
 
 

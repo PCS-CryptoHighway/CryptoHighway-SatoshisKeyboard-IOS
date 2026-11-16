@@ -32,6 +32,11 @@ final class MainFlowRouter: ObservableObject {
     @Published var activeTab: BottomTab = .main
     @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
+    /// X348 · D2 — Mağaza üstteyken gelen Mağaza rotasının sekmesi; görünen `PurchaseScreen` yerinde seçer, sıfırlar.
+    /// Her istek kendi sırasını taşır: tüketilmeden kalan eski istek aynı sekmenin yeni isteğini yutamaz.
+    struct MagazaSekmeIstegi: Equatable { let sekme: PurchaseTab; let sira: Int }
+    @Published var magazaSekmeIstegi: MagazaSekmeIstegi? = nil
+    private var magazaIstekSirasi = 0
     /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
     /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
     /// yüklüyse hemen (değilse yüklenince) o pair'i seçer ve temizler.
@@ -987,6 +992,15 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
+        // X348 · D2 (denetim tur 12 madde 1) — Mağaza zaten üstteyse ikinci kopya itilmez; istenen sekme YERİNDE
+        // seçilir (`magazaSekmeIstegi`, `terminalDeeplink` kalıbı; Mağaza'nın kendi sekme geçişi + titreşimi).
+        // Çift itme kapısı aynı rota değerini yutuyordu: Mağaza içinde sekme değişmişken yan menü › Store /
+        // `/store` hiçbir şey yapmıyordu (taban: ikinci kopya, istenen sekmede).
+        if case .purchase = activePath.last {
+            magazaIstekSirasi += 1
+            magazaSekmeIstegi = MagazaSekmeIstegi(sekme: tab, sira: magazaIstekSirasi)
+            return
+        }
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
     }

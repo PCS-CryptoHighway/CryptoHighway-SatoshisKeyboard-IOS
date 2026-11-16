@@ -85,6 +85,8 @@ struct PurchaseScreen: View {
     @State private var vipCardAppeared = false
     /// Apple alımı tamamlamadan döndüğünde üstte beliren dürüst not.
     @State private var tamamlanmadiNotu = false
+    /// X348 · D2 — bu kopya ekranda mı (yerinde sekme isteğine yalnız görünen kopya yanıtlar).
+    @State private var ekranda = false
 
     // MARK: - TEK SUNUM YUVASI (PK-teknik-03)
     //
@@ -562,7 +564,21 @@ struct PurchaseScreen: View {
             )
             triggerTabBloom()
         }
+        // X348 · D2 — Mağaza üstteyken gelen Mağaza rotası (yan menü › Store · `/store` · Caravan / Pass CTA'sı)
+        // ikinci kopya itmez (çift itme yasası); istenen sekme BURADA, yerinde seçilir — `terminalDeeplink`
+        // kalıbı. Sekme şeridindeki dokunuşla aynı his ve hareket; sekme zaten o ise hiçbir şey olmaz (sessiz).
+        // Yalnız görünen kopya yanıtlar (başka sekmenin canlı yığınındaki Mağaza değil).
+        .onChange(of: router.magazaSekmeIstegi) { _, istek in
+            guard let istek, ekranda else { return }
+            router.magazaSekmeIstegi = nil
+            guard selectedTab != istek.sekme else { return }
+            hapticFeedback()
+            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
+                selectedTab = istek.sekme
+            }
+        }
         .onAppear {
+            ekranda = true
             // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
             // (MLBB lobide main-hero'n parlar).
             triggerTabBloom()
@@ -575,6 +591,7 @@ struct PurchaseScreen: View {
             CelebrationExclusion.moneySurfaceActive = true
         }
         .onDisappear {
+            ekranda = false
             // ÇİFTİN İKİNCİ YARISI — bu satır olmadan bayrak asılı kalır ve
             // TÜM auto-present törenler sessizce ölür. `modalSheetActive`in
             // `IdentityClaimCeremonyHost`teki set/clear deseniyle aynı.
