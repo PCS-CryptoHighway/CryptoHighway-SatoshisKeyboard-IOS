@@ -120,6 +120,7 @@ MUTANTLAR = [
     ("M49 çip «—» sesi düşer", KART, "                .accessibilityLabel(SKCiftDegisim.sesi(", "                .accessibilityHint(SKCiftDegisim.sesi(", "S"),
     ("M50 ses «bekleniyor» (kalıcıda yanlış)", CIFT_SES, 'AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown', 'AppLocale.t("market.change24h.waiting.a11y")', "S"),
     ("M51 PNL gold sesi birimsiz", PNL, '? "GOLD " + ZeroLaw.unknown : nil', "? ZeroLaw.unknown : nil", "S"),
+    ("M54 K2″ çağrı yerinde .fixedSize()", EMIR, "            .fixedSize(horizontal: false, vertical: true)\n            // X60 · hareket kapısı", "            .fixedSize()\n            // X60 · hareket kapısı", "L"),
     ("M55 ses yardımcısı üçüncü hâlsiz", SES24, 'let gorunen = kalici && gorunen == ZeroLaw.unknownTight ? AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown : gorunen', "let gorunen = gorunen", "S"),
     ("M56 CoinDetail kalıcıyı bildirmez", DETAY, "yuzdeKalici: isItemContext", "yuzdeKalici: false", "S"),
     ("M57 tutarın kaynaksız «—»su okunur", DEGER_CV, ".accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))", ".accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)", "S"),

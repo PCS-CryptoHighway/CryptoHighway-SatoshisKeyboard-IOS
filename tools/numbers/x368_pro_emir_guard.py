@@ -237,6 +237,11 @@ def main() -> int:
             yasa["L"].append("alt alta adayda iki kutu aynı oranı almıyor")
         if ".fixedSize" in tv + yy + aa:
             yasa["L"].append("basamak kapsayıcısında `.fixedSize` (K2′: hep ilk aday seçilir, kutular taşar)")
+    # tur 16 delta 2 K2″: çağrı yerinde yatay sabitleme basamak kararını öldürür (hep ilk aday, kutular taşar)
+    i_cagri = emir.find("            tutarVeLimitKutulari\n")
+    zincir = emir[i_cagri:emir.find(".padding(.top, normalizeHeight(24))", i_cagri)] if i_cagri >= 0 else ""
+    if not zincir or zincir.count(".fixedSize(horizontal: false, vertical: true)") != 1 or len(re.findall(r"\.fixedSize\(", zincir)) != 1:
+        yasa["L"].append("çağrı yerinde yalnız dikey `.fixedSize(horizontal: false, vertical: true)` olmalı (K2″: yatay sabitleme yasak)")
     if "static let tabanPunto: CGFloat = 32" not in emir or "yanYanaPuntolari" in emir:
         yasa["L"].append("taban punto 32 değil ya da eski punto basamağı (32 → 28 → 24, Onay 292 RET B) duruyor")
     if re.search(r"minimumScaleFactor\(\s*(?:olcekli\s*\?\s*)?0\.\d", emir):
