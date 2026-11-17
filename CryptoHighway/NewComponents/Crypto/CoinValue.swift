@@ -18,7 +18,7 @@ import SwiftUI
 
 struct CoinValue: View {
     let price: Double
-    /// X353: `nil` = bilinmiyor → «—» / «—%» soluk. Bilinen tam 0 bir SAYIDIR (işaretsiz, eksi olmayan yönün renginde:
+    /// X353: `nil` = bilinmiyor → «—» soluk (X368: yüzde de yalnız «—», birimsiz — Piyasa başlığı `CoinAction` ile aynı). Bilinen tam 0 bir SAYIDIR (işaretsiz, eksi olmayan yönün renginde:
     /// arama satırı ve Piyasa başlığıyla tek davranış). Eskiden `0` hem «değişmedi» hem «bilinmiyor»du.
     let change: Double?
     let changePct: Double?
@@ -26,7 +26,7 @@ struct CoinValue: View {
     let low24: Double
     let vol24: Double
     /// Onay 291 kalem 2 — bilinmeyen yüzde GEÇİCİ mi (değer okunacak: coin bağlamı). `CoinValue` iki hâli kendisi ayıramaz
-    /// (ikisinde de `nil`); çağıran verir. Eşya bağlamının «—%»sı kaynaksız (kalıcı): `false`, etiket yok.
+    /// (ikisinde de `nil`); çağıran verir. Eşya bağlamının «—»su kaynaksız (kalıcı): `false`, etiket yok.
     var yuzdeBekleniyor: Bool = false
     /// SK: fiyat akışının durumu — rozet çifti `● LIVE · VIRTUAL $` (canlı dil
     /// KARAR; notu §2.2). `nil` = Classic: bugünkü tek çip (metni E-0'da
@@ -48,7 +48,7 @@ struct CoinValue: View {
     @State private var lastTickPrice: Double = 0
     private var tickColor: Color { tickUp ? Color.rdlKazancCH : Color.rdlZararCH }
 
-    private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%" }
+    private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }
 
     var body: some View {
         HStack {
@@ -131,7 +131,7 @@ struct CoinValue: View {
                         // Onay 291 NOT-10: tutar ve yüzde birlikte bilinmezken tek öğe, tek etiket (yüzdenin etiketi söyler).
                         .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)
 
-                    Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")
+                    Text(yuzdeMetni)   // X368: bilinmeyen yüzde «—» (eskiden «—%»; TR'de % önde olduğundan «—%» iki dilde de yanlıştı)
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(yuzdeRengi)
                         .padding(.vertical, normalizeHeight(2))

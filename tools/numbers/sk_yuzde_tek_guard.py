@@ -13,6 +13,7 @@ NÖBET — işaretsiz yüzde TEK biçimleyici (P08 KUYRUK #5 · DENETIM-INIS-IP0
   C  BAYT       — probe (swiftc, gerçek `SKSayi.swift`) 9 çağrı biçimi × 15 girdi × EN/TR = 270 satır = fikstür.
                   3456f975'te fikstür 1db707b2 kopyalarının gövdesiyle (`-D ONCE`) üretildi (bayt değişmedi);
                   sk-yuzde-isaret'te yalnız TR negatif 10 satır bilerek değişti (`%-1,20` → `-%1,20`, DURUM).
+                  X368'de yalnız sonlu olmayan girdinin 32 satırı bilerek değişti (`—%` / `%—` → `—`; bilinmeyen yüzde birimsiz).
   D  TR EKSİ    — kanonik TR negatif yüzde `-%1,60` (Server `yuzdeMetni` · pilot `CK.yuzde` · `SKSayi.yuzde`/`bps`):
                   probe TR çıktısında ve TR `Localizable.strings` değerlerinde `%-` dizisi yok; `yuzdeYeri` eksiyi öne alır.
   V  VAKUM      — dosyalar okunur, swiftc koşar; yoksa ÖLÇÜLEMEDİ (2).
@@ -85,9 +86,11 @@ def main() -> int:
                 yasa["A"].append(f"{p.relative_to(UYG)}:{n} `%` yeri elle (tek yer SKSayi.yuzdeYeri): {s.strip()}")
     if EV.is_file():
         ev = EV.read_text(encoding="utf-8")
-        g = govde(ev, "public static func yuzdeYeri(_ govde: String, dil: SKParaDili) -> String {", 3)
+        g = govde(ev, "public static func yuzdeYeri(_ govde: String, dil: SKParaDili) -> String {", 4)
         if 'dil == .tr ? "%" + govde : govde + "%"' not in g:
             yasa["A"].append("SKSayi.yuzdeYeri gövdesi değişmiş / yok")
+        if 'if govde == "—" { return govde }' not in g:   # X368: bilinmeyen gövde `%` almaz
+            yasa["A"].append("SKSayi.yuzdeYeri bilinmeyen gövdeye («—») `%` ekliyor (X368)")
         g = govde(ev, "public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: ClosedRange<Int>) -> String {", 3)
         if "yuzdeYeri(sayi(p, hane: hane, dil: dil), dil: dil)" not in g:
             yasa["A"].append("SKSayi.yuzdeIsaretsiz(hane: ClosedRange) gövdesi değişmiş / yok")

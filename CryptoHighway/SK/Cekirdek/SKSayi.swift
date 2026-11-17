@@ -133,7 +133,7 @@ public enum SKSayi {
 
     /// İşaretsiz yüzde (`+` yok; negatif ASCII `-` en önde, `yuzde`/`bps`/Server
     /// `yuzdeMetni`/pilot `CK.yuzde` ile aynı): EN `0.20%` · `-1.20%` · TR `%0,20` ·
-    /// `-%1,20` (TR'de `%-` yok). Sonlu değilse gövde `—` (`%—`).
+    /// `-%1,20` (TR'de `%-` yok). Sonlu değilse yalnız `—` (X368; eskiden `%—`).
     /// Train karneleri, cümle `yuzde` türü ve oda yüzdesinin TEK biçimleyicisi
     /// (P08 KUYRUK #5, DENETIM-INIS-IP08b Z4; nöbet `sk_yuzde_tek`).
     public static func yuzdeIsaretsiz(_ p: Double, dil: SKParaDili, hane: Int = 2) -> String {
@@ -147,7 +147,10 @@ public enum SKSayi {
 
     /// Hazır sayı metnine `%`ı dilin yerine koyar (CLDR tr'de önde): EN `41%` · TR `%41`.
     /// Baştaki `-` `%`ın da önünde kalır: TR `-%1,20` (kanonik, orkestra 938ef051).
+    /// X368: bilinmeyen gövde («—», sonlu olmayan girdi) `%` almaz — bilinmeyen yüzde yalnız «—» (X346 · Server
+    /// `yuzdeMetni` sonlu değilse «—»); eskiden EN `—%` · TR `%—` basılıyordu.
     public static func yuzdeYeri(_ govde: String, dil: SKParaDili) -> String {
+        if govde == "—" { return govde }
         if govde.hasPrefix("-") { return "-" + yuzdeYeri(String(govde.dropFirst()), dil: dil) }
         return dil == .tr ? "%" + govde : govde + "%"
     }

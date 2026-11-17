@@ -18,7 +18,7 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
   S  SIFIR TARAMASI (aynı rol, 11-16 sayıldı: 6 yer) — uygulamada `priceChangePercentage(24h|1h) ?? 0` yok · Pro coin
      listesi bilinmeyeni "" yazar, satır `.nan`ı soluk çizer · `CoinStatsViewModel` dört yüzdesi `Double?` (5m / 6h
      kaynağı yok → nil) · `CoinStatsCard` nil'i «—» soluk basar · CoinDetail 24 sa `dayChangePctBilinen` · `CoinValue`
-     «—» / «—%»yı yön renginde değil soluk çizer.
+     «—»yu (X368: yüzde de birimsiz «—») yön renginde değil soluk çizer.
   Z  X353 SEMBOL DEĞİŞİMİ (4. denetim şartı) — `start()` sembol değişince `semboleGec(cleanSymbol)`i sembolü yazmadan ÖNCE
      çağırır; `semboleGec` ticker bayraklarını, 24 sa sayılarını / uçlarını / hacmi VE FİYATI bırakır: `lastPrice` yeni
      coinin depodaki fiyatına (yoksa 0), referans depodaki açılışına (yoksa nil) çekilir, sonra bağlar. Eskiden `lastPrice`
@@ -267,8 +267,9 @@ def main() -> int:
     if not re.search(r"^\s*let change: Double\?\s*$", deger, re.M) or not re.search(r"^\s*let changePct: Double\?\s*$", deger, re.M):
         yasa["Z"].append("`CoinValue.change` / `changePct` `Double?` değil (0 = bilinmiyor karışır)")
     if 'Text(change.map { change in (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } ?? "—")' not in deger \
-            or 'Text(changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%")' not in deger:
-        yasa["Z"].append("`CoinValue` bilinmeyen tutarı «—» / yüzdeyi «—%» basmıyor ya da bilinen 0'ı sayı basmıyor")
+            or 'private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }' not in deger \
+            or "Text(yuzdeMetni)" not in deger:   # X368: bilinmeyen yüzde «—» (eskiden «—%»)
+        yasa["Z"].append("`CoinValue` bilinmeyen tutarı / yüzdeyi «—» basmıyor ya da bilinen 0'ı sayı basmıyor")
     cv = 0
     for rel, s in tum:
         if re.search(r"\bchangePct:\s*(?:\w+\s*\?\s*[\w.]+\s*:\s*)?marketVM\.dayChangePct\b", s) or re.search(r"\bchange:\s*(?:\w+\s*\?\s*[\w.]+\s*:\s*)?marketVM\.dayChange\b", s):
@@ -316,7 +317,7 @@ def main() -> int:
             or "private var tutarRengi: Color { yonRengi(change) }" not in deger \
             or ".foregroundStyle(yuzdeRengi)" not in deger or ".foregroundStyle(tutarRengi)" not in deger \
             or ".foregroundStyle(yuzdeRengi.opacity(0.1))" not in deger:
-        yasa["S"].append("`CoinValue` «—» / «—%»yı yön renginde çiziyor (soluk değil)")
+        yasa["S"].append("`CoinValue` «—»yu yön renginde çiziyor (soluk değil)")
 
     # K — X351 istatistik kartı: kaynaksız dört alan
     for alan, tip in (("vol5m", "Double"), ("netVol", "Double"), ("buyRatio", "Double"), ("travers24h", "Int")):
