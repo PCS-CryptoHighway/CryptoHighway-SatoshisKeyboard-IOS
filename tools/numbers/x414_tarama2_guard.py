@@ -14,13 +14,12 @@
    üç rozet aynı satırda yarışıyordu. Onarım X412 emsali (`SignalStreakBar`): `SKSigmaMerdiveni` (satır ortak oranla
    küçülür); tabanda da sığmazsa başlık kendi satırında TAM, rozetler altında aynı sırayla. Eksiltme yok.
 
-  A1 TUŞ HÜCRESİ — `CloseBearBullButton`: yazı boyu ölçülür (`onGeometryChange` → `yaziBoyu`), taşma
-              `SKDokunmaHucresi.tasma(cizilen: yaziBoyu, ustPay: ustPay, altPay: altPay)`; etiket `.padding(.top,
-              tasma.ust + tasma.buyume / 2)` · `.padding(.bottom, tasma.alt + tasma.buyume / 2)` · `.frame(minWidth: SKDokunmaHucresi.taban)`
-              · `.contentShape(Rectangle())` (bu sırayla); düğmenin dışında `.padding(.top, -tasma.ust)` +
-              `.padding(.bottom, -tasma.alt)` (yerleşim geri alınır); yetmeyen pay İKİ YANA eşit (`buyume / 2`):
-              yazı satırın ortasında, sekme adlarıyla aynı çizgide (yalnız alta büyüme yazıyı ≈ 5 pt kaldırıyordu,
-              cihazda ölçüldü; `alignmentGuide` iç içe yığından geçmedi → yasak).
+  A1 TUŞ HÜCRESİ — `CloseBearBullButton`: satır en az `satirTabani = taban − ustPay` (yazı ortada, sekme adlarıyla
+              aynı çizgide), hücre üstte `ustPay` kadar taşar: `.frame(minWidth: SKDokunmaHucresi.taban, minHeight:
+              satirTabani)` → `.padding(.top, ustPay)` → `.contentShape(Rectangle())` → (düğme) → `.padding(.top,
+              -ustPay)`. Alta taşma / büyüme yok; ölçüye (`onGeometryChange`) ve `alignmentGuide`a bağlı değil — cihazda
+              ölçüldü: ölçüyle büyüyen satır yapışkan başlığın BİR KEZ ölçülen boyunu (X365) aşıp şeridin altında
+              kesildi; hiza kılavuzu iç içe yığından geçmedi.
   A2 KOMŞU   — `PiyasaKapatTuslari`: kardeşler bitişik `HStack(spacing: 0)` (aralık ölü alan olmaz); her tuşa
               `ustPay: Self.basUstBoslugu`, `altPay` VERİLMEZ (altta şerit var); `Market.stickyHeader` üst boşluğu aynı
               değer (`.padding(.top, PiyasaKapatTuslari.basUstBoslugu)`, tek kaynak).
@@ -33,8 +32,8 @@
               taşmasıyla tanır (`dokunmaAlani(cerceve.rect, ust: cerceve.tasma.0, alt: cerceve.tasma.1)`), `dokun`
               taşmayı yazar, `yinele` aynısını geçirir.
   A5 GEOMETRİ (swiftc, `SKDokunmaHucresi.swift` saf) — şerit kodu (10–20 pt, ust 0, alt 44) hücresi şeridin
-              içinde (üst ≥ şerit tepesi, alt ≤ şerit dibi); Kapat tuşu (24 pt yazı, başlık boşluğu 16) hücresi ≥ 44,
-              üstte ≤ 16, altta 0 taşma (şeride inmez); AX1 boyunda (40 pt) taşma 2 pt.
+              içinde (üst ≥ şerit tepesi, alt ≤ şerit dibi); Kapat tuşu (başlık boşluğu 16 + satır ≥ 28) hücresi ≥ 44
+              L ve AX1'de; satır seçiciden en çok 2 pt uzun.
   D1 BAŞLIK  — `SKGrafikBasligi`: başlık satırı `SKSigmaMerdiveni { … } tasarsa: { … }`; başlık iki basamakta da
               (`AppLocale.t("sk.terminal.grafik.baslik", sembol)` × 2); `tasarsa` dikey (`VStack`); rozetler tek
               yardımcıdan (`grafikRozetleri(durum)` × 2: LIVE · VIRTUAL $ · ⓘ terminal.chart, eksiltme yok); merdivenin
@@ -136,17 +135,18 @@ def tus(yasa: dict) -> None:
     if b is None:
         yasa["V1"].append("CloseBearBullButton.body bulunamadı")
         return
-    if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.height \} action: \{ yaziBoyu = \$0 \}", b):
-        yasa["A1"].append("yazının boyu ölçülmüyor (`yaziBoyu`)")
-    if "SKDokunmaHucresi.tasma(cizilen: yaziBoyu, ustPay: ustPay, altPay: altPay)" not in s:
-        yasa["A1"].append("taşma `SKDokunmaHucresi.tasma(cizilen: yaziBoyu, …)` ile hesaplanmıyor")
+    if "private var satirTabani: CGFloat { max(0, SKDokunmaHucresi.taban - ustPay) }" not in s:
+        yasa["A1"].append("satır tabanı `taban − ustPay` değil (hücre = üst pay + satır ≥ 44 olmalı)")
     lab = b[b.find("} label: {"):]
-    if not sirali(lab, [".padding(.top, tasma.ust + tasma.buyume / 2)", ".padding(.bottom, tasma.alt + tasma.buyume / 2)",
-                        ".frame(minWidth: SKDokunmaHucresi.taban)", ".contentShape(Rectangle())",
-                        ".buttonStyle(", ".padding(.top, -tasma.ust)", ".padding(.bottom, -tasma.alt)"]):
-        yasa["A1"].append("hücre sırası bozuk: üst/alt taşma → minWidth 44 → contentShape → (düğme) → yerleşim geri alma")
-    if "alignmentGuide" in b:
-        yasa["A1"].append("hiza kılavuzu iç içe yığından geçmiyor (cihazda ölçüldü); büyüme iki yana eşit olmalı")
+    if not sirali(lab, [".frame(minWidth: SKDokunmaHucresi.taban, minHeight: satirTabani)", ".padding(.top, ustPay)",
+                        ".contentShape(Rectangle())", ".buttonStyle(", ".padding(.top, -ustPay)"]):
+        yasa["A1"].append("hücre sırası bozuk: satır (minWidth 44 · minHeight taban) → üst pay → contentShape → (düğme) "
+                          "→ yerleşim geri alma")
+    if ".padding(.bottom" in b:
+        yasa["A1"].append("tuş alta taşıyor / alta büyüyor (altta beyan şeridi var)")
+    if "onGeometryChange" in b or "alignmentGuide" in b:
+        yasa["A1"].append("hücre ölçüye / hiza kılavuzuna bağlı (ilk karede başlık eksik ölçülür, X365 bir kez ölçer; "
+                          "kılavuz iç içe yığından geçmedi — ikisi cihazda ölçüldü)")
     if re.search(r"minimumScaleFactor|lineLimit\(1\)", b):
         yasa["A1"].append("yazı küçültülüyor / tek satıra zorlanıyor (çizilen yazı AYNI kalmalı)")
 
@@ -240,14 +240,16 @@ for kod in [CGFloat(12), 14, 20] {
     vaka(Int(kod), "şerit kodu \(kod) pt: hücre \(hucreAlt - hucreUst) ≥ 44, [\(hucreUst), \(hucreAlt)] ⊂ [0, \(seritDip)]",
          hucreAlt - hucreUst >= 44 && hucreUst >= seritTepe && hucreAlt <= seritDip && t.ust == 0 && t.buyume == 0)
 }
-// Kapat tuşu: yazı 24 pt (iki satır 10 pt), başlık üst boşluğu 16, alt pay 0.
-let k = SKDokunmaHucresi.tasma(cizilen: 24, ustPay: 16, altPay: 0)
-vaka(30, "tuş 24 pt: hücre \(24 + k.ust + k.alt + k.buyume) ≥ 44", 24 + k.ust + k.alt + k.buyume >= 44)
-vaka(31, "tuş 24 pt: üst taşma \(k.ust) ≤ başlık boşluğu 16", k.ust <= 16)
-vaka(32, "tuş 24 pt: alt taşma 0 (şeride inmez), kalan satırı iki yana büyütür (\(k.buyume)); hücre üstü başlık tepesinin altında",
-     k.alt == 0 && k.buyume > 0 && k.ust + k.buyume / 2 <= 16)
-let ax = SKDokunmaHucresi.tasma(cizilen: 40, ustPay: 16, altPay: 0)
-vaka(33, "tuş AX1 40 pt: hücre 44, alt 0", 40 + ax.ust + ax.alt + ax.buyume == 44 && ax.alt == 0)
+// Kapat tuşu: başlık üst boşluğu 16 (tümü hücreye), satır en az taban − 16; yazı 24 (L) / 40 (AX1).
+let ustB: CGFloat = 16
+let satirT = max(0, SKDokunmaHucresi.taban - ustB)
+for (n, yazi) in [(30, CGFloat(24)), (31, 40)] {
+    let satir = max(satirT, yazi)
+    vaka(n, "tuş \(yazi) pt: hücre \(ustB + satir) ≥ 44, üst taşma \(ustB) ≤ başlık boşluğu, alt taşma 0",
+         ustB + satir >= 44)
+}
+vaka(32, "tuş satırı sekme seçicisinden (≈ 26,5) en çok 2 pt uzun (başlık ilk karede ölçülür)", satirT - 26.5 <= 2)
+vaka(33, "tuş satırı tabanı ≥ yazının L boyu (yazı ortada)", satirT >= 24)
 let kontrol = SKDokunmaHucresi.tasma(cizilen: 12, ustPay: 16, altPay: 16)
 vaka(34, "kontrol: eski simetrik pay (16/16) kodu şeridin 14 pt üstüne taşırdı", 2 - 1 - kontrol.ust < 0)
 exit(hata == 0 ? 0 : 1)

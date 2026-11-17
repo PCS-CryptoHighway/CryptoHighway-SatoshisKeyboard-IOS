@@ -10,13 +10,13 @@ import SwiftUI
 struct CloseBearBullButton: View {
     var action: () -> Void = { }
     var text: String
-    /// X414 · K163 (b): hücrenin taşabileceği komşu boşlukları (çağıran yazar). Yetmeyen pay satırı alta büyütür.
+    /// X414 · K163 (b): tuşun ÜSTÜNDEKİ boş alan (çağıranın kendi boşluğu). Hücre buraya taşar; yetmeyen pay tuşun
+    /// satırını büyütür (`satirTabani`), alta taşma yok.
     var ustPay: CGFloat = 0
-    var altPay: CGFloat = 0
 
-    /// Çizilen yazının boyu (ölçülür; 0 = henüz yok → taşma yok).
-    @State private var yaziBoyu: CGFloat = 0
-    private var tasma: SKDokunmaHucresi.Tasma { SKDokunmaHucresi.tasma(cizilen: yaziBoyu, ustPay: ustPay, altPay: altPay) }
+    /// Satırın en az boyu: hücre (≥ 44) = üst pay + satır. İlk karede de aynı (ölçüye bağlı değil): yapışkan başlığın
+    /// boyu bir kez ölçülür (X365), sonradan büyüyen satır şeridin altında kesilirdi (cihazda ölçüldü).
+    private var satirTabani: CGFloat { max(0, SKDokunmaHucresi.taban - ustPay) }
 
     var body: some View {
         Button {
@@ -25,23 +25,18 @@ struct CloseBearBullButton: View {
             action()
         } label: {
             // X414 (TF 2017 son tarama 2 ✗A): dokunma alanı yalnız yazının kutusuydu (10 pt, iki satır ≈ 24 pt); alt
-            // yarısına dokunuş altındaki beyan şeridinin iz koduna gidiyordu. K163 (a) hücre ≥ 44 × 44: yazı AYNI,
-            // dikey taşma `SKDokunmaHucresi`, yerleşim aşağıda geri alınır; yatayda en az 44 (kardeşler bitişik).
+            // yarısına dokunuş altındaki beyan şeridinin iz koduna gidiyordu. K163 (a) hücre ≥ 44 × 44, yazı AYNI:
+            // satır en az `satirTabani` (yazı ortada, sekme adlarıyla aynı çizgide), hücre üstte `ustPay` kadar taşar
+            // (yerleşim aşağıda geri alınır); yatayda en az 44 (kardeşler bitişik).
             Text(LocalizedStringKey(text))
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { yaziBoyu = $0 }
                 .padding(.horizontal, normalizeWidth(4))
-                // Yetmeyen pay (`buyume`) satırı İKİ yana eşit büyütür: yazı satırın ortasında, sekme adlarıyla aynı
-                // çizgide kalır (cihazda ölçüldü: yalnız alta büyüyen pay yazıyı ≈ 5 pt yukarı itiyordu; hiza
-                // kılavuzu iç içe yığından geçmedi).
-                .padding(.top, tasma.ust + tasma.buyume / 2)
-                .padding(.bottom, tasma.alt + tasma.buyume / 2)
-                .frame(minWidth: SKDokunmaHucresi.taban)
+                .frame(minWidth: SKDokunmaHucresi.taban, minHeight: satirTabani)
+                .padding(.top, ustPay)
                 .contentShape(Rectangle())
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
-        .padding(.top, -tasma.ust)
-        .padding(.bottom, -tasma.alt)
+        .padding(.top, -ustPay)
     }
 }

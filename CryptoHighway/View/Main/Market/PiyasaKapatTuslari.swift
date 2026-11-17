@@ -16,7 +16,7 @@ struct PiyasaKapatTuslari: View {
     let kapat: (TradeDirection?, @escaping () -> Void) -> Void
     /// X414 · K163 (b): tuşların üstündeki boş alan — yapışkan başlığın kendi üst boşluğu (`Market.stickyHeader` bu
     /// değerle iter, tek kaynak). Altta komşu beyan şerididir (iz kodu oradadır): alta taşma yok, yetmeyen pay satırı
-    /// büyütür.
+    /// büyütür (44 − 16 = 28 pt satır; sekme seçicisi ≈ 26,5 → başlık ≈ 1,5 pt uzar, ilk karede).
     static var basUstBoslugu: CGFloat { normalizeHeight(16) }
 
     var body: some View {

@@ -28,20 +28,22 @@ DOSYALAR = [TU, TL, PI, SE, IZ, HU, TE]
 
 MUTANTLAR = [
     # A1 · tuş hücresi
-    ("M1 yazı boyu ölçülmez", TU,
-     "                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { yaziBoyu = $0 }\n", "", "A1"),
+    ("M1 satır tabanı yok (hücre = yazı + 16 < 44)", TU, ", minHeight: satirTabani)", ")", "A1"),
     ("M2 contentShape yok (yalnız yazı dokunulur)", TU,
-     "                .frame(minWidth: SKDokunmaHucresi.taban)\n                .contentShape(Rectangle())\n",
-     "                .frame(minWidth: SKDokunmaHucresi.taban)\n", "A1"),
-    ("M3 yatay 44 yok", TU, "                .frame(minWidth: SKDokunmaHucresi.taban)\n", "", "A1"),
-    ("M4 yerleşim geri alınmaz", TU, "        .padding(.top, -tasma.ust)\n", "", "A1"),
-    ("M5 büyüme yalnız alta (yazı ≈ 5 pt kalkar)", TU,
-     ".padding(.top, tasma.ust + tasma.buyume / 2)", ".padding(.top, tasma.ust)", "A1"),
+     "                .padding(.top, ustPay)\n                .contentShape(Rectangle())\n",
+     "                .padding(.top, ustPay)\n", "A1"),
+    ("M3 yatay 44 yok", TU, ".frame(minWidth: SKDokunmaHucresi.taban, minHeight: satirTabani)",
+     ".frame(minHeight: satirTabani)", "A1"),
+    ("M4 yerleşim geri alınmaz", TU, "        .padding(.top, -ustPay)\n", "", "A1"),
+    ("M5 satır ölçüyle büyür (ilk kare eksik, kesilir)", TU, "                .padding(.horizontal, normalizeWidth(4))\n",
+     "                .padding(.horizontal, normalizeWidth(4))\n                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in }\n", "A1"),
     ("M6 yazı tek satıra zorlanır", TU, "                .foregroundStyle(Color.rdlSolukIkincil)\n",
      "                .foregroundStyle(Color.rdlSolukIkincil)\n                .lineLimit(1)\n", "A1"),
-    ("M7 alt büyüme yazılmaz", TU, ".padding(.bottom, tasma.alt + tasma.buyume / 2)", ".padding(.bottom, tasma.alt)", "A1"),
-    ("M7b hiza kılavuzu (geçmiyor, ölçüldü)", TU, "        .padding(.bottom, -tasma.alt)\n    }",
-     "        .padding(.bottom, -tasma.alt)\n        .alignmentGuide(VerticalAlignment.center) { d in d.height / 2 }\n    }", "A1"),
+    ("M7 alta taşar", TU, "                .padding(.top, ustPay)\n                .contentShape",
+     "                .padding(.top, ustPay)\n                .padding(.bottom, 8)\n                .contentShape", "A1"),
+    ("M7b hiza kılavuzu (geçmiyor, ölçüldü)", TU, "        .padding(.top, -ustPay)\n    }",
+     "        .padding(.top, -ustPay)\n        .alignmentGuide(VerticalAlignment.center) { d in d.height / 2 }\n    }", "A1"),
+    ("M7c taban yanlış (44 + pay)", TU, "max(0, SKDokunmaHucresi.taban - ustPay)", "max(0, SKDokunmaHucresi.taban)", "A1"),
     # A2 · komşu
     ("M8 kardeşler aralıklı (ölü alan)", TL, "        HStack(spacing: 0) {\n            closeButton",
      "        HStack {\n            closeButton", "A2"),
@@ -102,7 +104,7 @@ MUTANTLAR = [
 ]
 
 KONTROLLER = [
-    ("K1 tuş yorumu", TU, "import SwiftUI\n", "import SwiftUI\n// lineLimit(1) yorumu sayılmaz\n"),
+    ("K1 tuş yorumu", TU, "import SwiftUI\n", "import SwiftUI\n// lineLimit(1) · onGeometryChange yorumu sayılmaz\n"),
     ("K2 şerit yatay boşluğu", SE, ".padding(.horizontal, normalizeWidth(16))", ".padding(.horizontal, normalizeWidth(14))"),
     ("K3 başlık rozet aralığı", TE, "                    HStack(spacing: normalize(6)) {\n                        SKYuzeyEtiketi",
      "                    HStack(spacing: normalize(8)) {\n                        SKYuzeyEtiketi"),
