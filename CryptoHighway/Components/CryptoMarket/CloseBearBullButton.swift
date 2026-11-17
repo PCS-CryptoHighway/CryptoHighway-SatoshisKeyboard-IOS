@@ -32,16 +32,16 @@ struct CloseBearBullButton: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { yaziBoyu = $0 }
                 .padding(.horizontal, normalizeWidth(4))
-                .padding(.top, tasma.ust)
-                .padding(.bottom, tasma.alt + tasma.buyume)
+                // Yetmeyen pay (`buyume`) satırı İKİ yana eşit büyütür: yazı satırın ortasında, sekme adlarıyla aynı
+                // çizgide kalır (cihazda ölçüldü: yalnız alta büyüyen pay yazıyı ≈ 5 pt yukarı itiyordu; hiza
+                // kılavuzu iç içe yığından geçmedi).
+                .padding(.top, tasma.ust + tasma.buyume / 2)
+                .padding(.bottom, tasma.alt + tasma.buyume / 2)
                 .frame(minWidth: SKDokunmaHucresi.taban)
                 .contentShape(Rectangle())
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         .padding(.top, -tasma.ust)
         .padding(.bottom, -tasma.alt)
-        // Satırda yazının ORTASI hizalanır (sekme adlarıyla aynı çizgi, X414 öncesindeki yer); alta büyüyen pay
-        // hizayı kaydırmaz, başlığı aşağı uzatır (K163 b «satır yükselir»).
-        .alignmentGuide(VerticalAlignment.center) { d in (d.height - tasma.buyume) / 2 }
     }
 }

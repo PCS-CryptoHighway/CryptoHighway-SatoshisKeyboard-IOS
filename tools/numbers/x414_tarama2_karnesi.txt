@@ -3,9 +3,10 @@
   ✓ M2 contentShape yok (yalnız yazı dokunulur) → A1 (rc=1, beklenen 1)
   ✓ M3 yatay 44 yok → A1 (rc=1, beklenen 1)
   ✓ M4 yerleşim geri alınmaz → A1 (rc=1, beklenen 1)
-  ✓ M5 hiza çerçeve ortası (yazı kalkar) → A1 (rc=1, beklenen 1)
+  ✓ M5 büyüme yalnız alta (yazı ≈ 5 pt kalkar) → A1 (rc=1, beklenen 1)
   ✓ M6 yazı tek satıra zorlanır → A1 (rc=1, beklenen 1)
   ✓ M7 alt büyüme yazılmaz → A1 (rc=1, beklenen 1)
+  ✓ M7b hiza kılavuzu (geçmiyor, ölçüldü) → A1 (rc=1, beklenen 1)
   ✓ M8 kardeşler aralıklı (ölü alan) → A2 (rc=1, beklenen 1)
   ✓ M9 tuşa alt pay (şeride iner) → A2 (rc=1, beklenen 1)
   ✓ M10 tuşa üst pay verilmez → A2 (rc=1, beklenen 1)
@@ -32,4 +33,4 @@
   ✓ K1 tuş yorumu yeşil kalır (rc=0)
   ✓ K2 şerit yatay boşluğu yeşil kalır (rc=0)
   ✓ K3 başlık rozet aralığı yeşil kalır (rc=0)
-x414_tarama2 mutasyon: 34/34
+x414_tarama2 mutasyon: 35/35
