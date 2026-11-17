@@ -134,9 +134,20 @@ struct FocusChamberEnvironment: View {
     // default TRUE → dokunulmamış kullanıcıda sıfır davranış değişimi.
     @AppStorage(EffectsSettings.kAmbient) private var fxAmbientOn: Bool = true
 
-    @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
-    @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
-    @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
+    /// X379 — üç sonsuz sürücü (nefes 3,4 sn · sürüklenme 5 sn · Tempest şimşeği 1,5 sn) artık SwiftUI `@State`
+    /// animasyonu DEĞİL: başlangıç ANLARI (`CACurrentMediaTime`, `nil` = durgun, değer 0). Değeri Core Animation
+    /// sürer (render sunucusu; `FCENefes`). Eskiden `withAnimation(.easeInOut(duration:).repeatForever(autoreverses: true))`
+    /// her ekran karesinde ana thread'de enterpolasyon + CA commit koşturuyordu (doktrinli Activity boşta 125 ms/s).
+    @State private var nefesT0: CFTimeInterval? = nil    // breath + drift (ikisi aynı anda kurulur)
+    @State private var simsekT0: CFTimeInterval? = nil   // flicker (yalnız Tempest)
+    /// X379 — ANİMASYONSUZ tüketicilerin gördüğü değer. Ölçüldü (SwiftUI katman dökümü, aynı süreçte iki an, üç
+    /// doktrin): imza ışıması (`RadialGradient` renk + yarıçap), örs ısısı, zerre dolgu rengi ve Tempest şimşeklerinin
+    /// çizgi / gölge rengi SwiftUI'de canlandırılamıyor — `withAnimation(...repeatForever) { breath = 1 }` bunları
+    /// SÜRÜCÜNÜN SON DEĞERİNE (1) atlatıyor, orada sabit duruyorlardı (`breath` = 1,0000 · `flicker` = 1,0000 iki anda da);
+    /// durunca (`stopAmbient`) 0. Yalnız amblem ölçeği (`scaleEffect`) ve zerre konumu (`.position`) gerçekten
+    /// enterpole ediliyordu — o ikisi artık Core Animation'da (`ChwWarpEmblemView` · `ZerreGorunumu`). Görünüm aynı.
+    private var breath: CGFloat { nefesT0 == nil ? 0 : 1 }
+    private var flicker: CGFloat { simsekT0 == nil ? 0 : 1 }
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
@@ -563,19 +574,14 @@ struct FocusChamberEnvironment: View {
 
     @ViewBuilder
     private func particles(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let motes = Mote.seed(cfg.moteCount)
-        ZStack {
-            ForEach(0..<motes.count, id: \.self) { i in
-                let m = motes[i]
-                Circle()
-                    .fill(cfg.accent.opacity(m.alpha * (0.4 + 0.6 * energy) * (0.6 + 0.4 * breath)))
-                    .frame(width: m.size * (1 + 0.3 * intensity), height: m.size * (1 + 0.3 * intensity))
-                    .position(
-                        x: m.x * w,
-                        // Yükselen köz — coşkuda daha hızlı/uzağa.
-                        y: (m.y * h) - drift * normalize(24 + 26 * intensity) * m.speed
-                    )
-                    // 🔴 BLUR KALDIRILDI (2026-08-24) — hitch avı, Aşama 1.
+        // X379 — zerreler Core Animation katmanında (`ZerreKatmani`): formüller aynı, `breath` / `drift` render
+        // sunucusunda. Eski gövde: `Circle().fill(cfg.accent.opacity(m.alpha * (0.4 + 0.6 * energy) * (0.6 + 0.4 * breath)))
+        // .frame(width: m.size * (1 + 0.3 * intensity), …).position(x: m.x * w, y: (m.y * h) - drift * normalize(24 + 26
+        // * intensity) * m.speed)` — yükselen köz, coşkuda daha hızlı / uzağa.
+        ZerreKatmani(motes: Mote.seed(cfg.moteCount), accent: cfg.accent, energy: energy, breath: breath,
+                     intensity: intensity, w: w, h: h, nefesT0: nefesT0)
+            .frame(width: w, height: h)
+            // 🔴 BLUR KALDIRILDI (2026-08-24) — hitch avı, Aşama 1.
                     //
                     // Eski satır: `.blur(radius: m.size > 2.4 ? 0.6 : 0)`
                     //
@@ -600,8 +606,6 @@ struct FocusChamberEnvironment: View {
                     // Mote'un kendi yumuşaklığı korunuyor: `Circle` zaten
                     // anti-aliased çiziliyor ve `alpha` (m.alpha × energy ×
                     // breath) kenarı zaten söndürüyor.
-            }
-        }
     }
 
     // MARK: - Yakınsama halkaları (peak — dünya merkeze çekilir)
@@ -626,7 +630,11 @@ struct FocusChamberEnvironment: View {
         // tanımsızdır) → halkalar titriyordu. Şimdi görünüm tek boyda kalır,
         // nefes ve coşku yalnız GPU ölçeğidir; görünen büyüklük birebir aynı.
         let base = w * 0.92 * 0.97
-        let olcek = (0.97 + 0.05 * breath + 0.06 * intensity) / 0.97
+        // X379 — nefes payı (0.05 · breath) Core Animation'da: SwiftUI yalnız durgun ölçeği (breath = 0) taşır, amblem
+        // görünümü `olcek … olcek + nefesGenlik` arasını `FCENefes` eğrisiyle kendi kabında sürer. Formül aynı:
+        // `(0.97 + 0.05 * breath + 0.06 * intensity) / 0.97`.
+        let olcek = (0.97 + 0.06 * intensity) / 0.97
+        let nefesGenlik: CGFloat = 0.05 / 0.97
         let lw = normalize(2.0 + 1.3 * energy)
         // CryptoHighway logosu (öz duruş = Logo.svg): 3 halka; ring 2&3 ZIT yönde
         // döner, her tap yön çevirir; driveEnabled ise tap-HIZINA göre İÇİNE GİRER
@@ -636,9 +644,9 @@ struct FocusChamberEnvironment: View {
             if EffectsSettings.ambientOn {
                 ChwWarpEmblem(
                     accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
-                    driveEnabled: driveEnabled
+                    driveEnabled: driveEnabled,
+                    olcek: olcek, nefesGenlik: nefesGenlik, nefesT0: nefesT0
                 )
-                .scaleEffect(olcek)
                 .position(x: w * 0.5, y: emblemY ?? h * 0.34)   // X60-548: hero merkezi; yoksa V24 arka duvar
                 .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
             }
@@ -661,16 +669,168 @@ struct FocusChamberEnvironment: View {
         // `disablesAnimations` ile snap eder, ara kare yoktur.
         guard AmbientGate.legacyLoopAllowed else { return }
         guard activeWorn != nil || neutralWorld else { return }
-        withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
-        withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
-        if activeWorn?.rawValue == "tempest" {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
-        }
+        // X379 — eski `withAnimation(...repeatForever) { breath = 1 }` değer zaten 1 iken yeniden kurulmazdı (süren
+        // animasyon sürer); burada da: an yalnız durgunken (nil) yazılır, süren sürücü yeniden başlamaz.
+        let simdi = CACurrentMediaTime()
+        if nefesT0 == nil { nefesT0 = simdi }
+        if activeWorn?.rawValue == "tempest", simsekT0 == nil { simsekT0 = simdi }
     }
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; heldBreath = 0 }
+        withTransaction(t) { nefesT0 = nil; simsekT0 = nil; investiture = 0; bossDilate = 0; heldBreath = 0 }
+    }
+}
+
+// MARK: - X379 · ambient sürücülerin Core Animation kipi
+
+/// X379 (TF 2017 · 2026-11-17) — doktrinli zeminin sonsuz sürücüleri SwiftUI'den Core Animation'a.
+///
+/// ÖLÇÜLDÜ (`TF-2017-kanit/x379-doktrin-zemin/`): doktrin kuşanmış oyuncunun Activity'si dokunulmadan beklerken ana
+/// thread 125 ms/s (doktrinsiz 9 ms/s). `withAnimation(.easeInOut(duration:).repeatForever(autoreverses: true))` ile
+/// sürülen `breath` / `drift` her ekran karesinde (≈ 60 / sn) SwiftUI'nin animasyon enterpolasyonunu, görüntü listesi
+/// güncellemesini ve CA commit'ini ana thread'de koşturuyordu. Katman dökümü (aynı süreçte iki an): SwiftUI'nin her
+/// karede gerçekten değiştirdiği iki özellik vardı — amblem kabının ölçek dönüşümü (`scaleEffect`, `breath`) ve
+/// zerre katmanlarının konumu (`.position`, `drift`). Aynı iki özellik burada aynı katman türlerinde, aynı uçlar
+/// arasında, aynı eğriyle render sunucusunda sürülür. Öteki tüketiciler animasyonsuzdu (bkz. `breath` / `flicker`).
+///
+/// EĞRİ AYNI: SwiftUI `.easeInOut(duration: d)` = kübik Bézier (0.42, 0, 0.58, 1) = `CAMediaTimingFunction(.easeInEaseOut)`;
+/// `repeatForever(autoreverses: true)` = `autoreverses` + sonsuz tekrar, bacak süresi `d` (tam tur 2d). Faz: eskisi
+/// `startAmbient` anında 0'dan başlıyordu; burada da o an (`t0`) kaydedilir, her kurulum aynı `t0`ı kullanır
+/// (arka plan → ön ve pencereye dönüşte faz sürer; `stopAmbient` → `nil` → değer 0, yeniden başlayınca yeni `t0`).
+enum FCENefes {
+    static let nefesSure: Double = 3.4         // breath
+    static let suruklenmeSure: Double = 5.0    // drift
+    static let anahtar = "fce.nefes"
+
+    static func animasyon(_ keyPath: String, from: Any, to: Any, sure: Double,
+                          t0: CFTimeInterval, katman: CALayer) -> CABasicAnimation {
+        let a = CABasicAnimation(keyPath: keyPath)
+        a.fromValue = from
+        a.toValue = to
+        a.duration = sure
+        a.autoreverses = true
+        a.repeatCount = .infinity
+        a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        a.beginTime = katman.convertTime(t0, from: nil)
+        a.isRemovedOnCompletion = false
+        return a
+    }
+}
+
+/// X379 — ambient parçacıklar (eski `particles`: zerre başına `Circle().fill(accent.opacity(…)).frame(…).position(…)`).
+/// SwiftUI her zerreyi düz bir `CALayer` (çapa sol üst, köşe yarıçapı boyun yarısı, arka plan rengi; çerçeve piksele
+/// yaslı) olarak çiziyordu; burada aynı katman. Ölçülen (katman dökümü, iki an): SwiftUI bu katmanlarda yalnız ÇERÇEVEYİ
+/// enterpole ediyordu (`.position` / `.frame` canlandırılabilir) — dolgu rengi canlandırılamaz, nefes alfası sürücünün SON
+/// değerinde (`breath` = 1) sabit kalıyordu. Burada da: renk sabit (`breath` FocusChamberEnvironment'tan 0 / 1),
+/// sürüklenme (`drift`) dikey konumu render sunucusunda sürer. `intensity` geçişleri (boy + yükseliş) SwiftUI'nin
+/// enterpolasyonuyla gelir (`Animatable`), `energy` (renk) eskisi gibi atlar.
+private struct ZerreKatmani: UIViewRepresentable, Animatable {
+    let motes: [Mote]
+    let accent: Color
+    let energy: CGFloat
+    let breath: CGFloat
+    var intensity: CGFloat
+    let w: CGFloat
+    let h: CGFloat
+    let nefesT0: CFTimeInterval?
+
+    var animatableData: CGFloat {
+        get { intensity }
+        set { intensity = newValue }
+    }
+
+    /// Eski formüller AYNEN.
+    static func alfa(_ m: Mote, energy: CGFloat, breath: CGFloat) -> CGFloat {
+        CGFloat(m.alpha) * (0.4 + 0.6 * energy) * (0.6 + 0.4 * breath)
+    }
+    static func boy(_ m: Mote, intensity: CGFloat) -> CGFloat { m.size * (1 + 0.3 * intensity) }
+    static func merkez(_ m: Mote, w: CGFloat, h: CGFloat, drift: CGFloat, yukselis: CGFloat) -> CGPoint {
+        CGPoint(x: m.x * w, y: (m.y * h) - drift * yukselis * m.speed)
+    }
+
+    func makeUIView(context: Context) -> ZerreGorunumu { ZerreGorunumu() }
+
+    func updateUIView(_ v: ZerreGorunumu, context: Context) {
+        let renk = UIColor(accent)
+        let yukselis = normalize(24 + 26 * intensity)
+        v.uygula(motes.map { m in
+            ZerreGorunumu.Zerre(
+                boy: Self.boy(m, intensity: intensity),
+                merkez0: Self.merkez(m, w: w, h: h, drift: 0, yukselis: yukselis),
+                merkez1: Self.merkez(m, w: w, h: h, drift: 1, yukselis: yukselis),
+                renk: renk.withAlphaComponent(renk.cgColor.alpha * Self.alfa(m, energy: energy, breath: breath)).cgColor)
+        }, nefesT0: nefesT0)
+    }
+}
+
+final class ZerreGorunumu: UIView {
+    struct Zerre: Equatable {
+        let boy: CGFloat
+        let merkez0: CGPoint, merkez1: CGPoint
+        let renk: CGColor
+    }
+
+    private var zerreler: [Zerre] = []
+    private var nefesT0: CFTimeInterval?
+    private var katmanlar: [CALayer] = []
+    private var gozlemci: NSObjectProtocol?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        gozlemci = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.kur() }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) yok") }
+    deinit { gozlemci.map(NotificationCenter.default.removeObserver) }
+
+    func uygula(_ yeni: [Zerre], nefesT0: CFTimeInterval?) {
+        guard yeni != zerreler || nefesT0 != self.nefesT0 else { return }
+        zerreler = yeni; self.nefesT0 = nefesT0
+        kur()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        kur()
+    }
+
+    /// SwiftUI'nin çerçeve yaslaması: köşe ve boy aygıt pikseline.
+    private func piksel(_ v: CGFloat) -> CGFloat {
+        let s = window?.screen.scale ?? UIScreen.main.scale
+        return (v * s).rounded() / s
+    }
+
+    /// Model = durgun uç (drift 0); `nefesT0` varken dikey konum `drift` 0 → 1 eski eğriyle, sabit anahtarla (çift
+    /// ekleme yok). Pencere yokken söker; pencereye / öne dönüşte AYNI `nefesT0` ile kurar (faz sürer).
+    private func kur() {
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        while katmanlar.count < zerreler.count {
+            let l = CALayer()
+            l.anchorPoint = .zero
+            l.cornerCurve = .circular
+            layer.addSublayer(l); katmanlar.append(l)
+        }
+        while katmanlar.count > zerreler.count { katmanlar.removeLast().removeFromSuperlayer() }
+        var y1: [CGFloat] = []
+        for (l, z) in zip(katmanlar, zerreler) {
+            let boy = piksel(z.boy)
+            l.bounds = CGRect(x: 0, y: 0, width: boy, height: boy)
+            l.cornerRadius = boy / 2
+            l.position = CGPoint(x: piksel(z.merkez0.x - z.boy / 2), y: piksel(z.merkez0.y - z.boy / 2))
+            l.backgroundColor = z.renk
+            l.removeAnimation(forKey: FCENefes.anahtar)
+            y1.append(piksel(z.merkez1.y - z.boy / 2))
+        }
+        CATransaction.commit()
+        guard let t0 = nefesT0, window != nil else { return }
+        for (l, y) in zip(katmanlar, y1) {
+            l.add(FCENefes.animasyon("position.y", from: l.position.y, to: y,
+                                     sure: FCENefes.suruklenmeSure, t0: t0, katman: l), forKey: FCENefes.anahtar)
+        }
     }
 }
 
@@ -844,6 +1004,11 @@ private struct ChwWarpEmblem: View {
     let base: CGFloat
     let lineWidth: CGFloat
     let driveEnabled: Bool
+    /// X379 — eski `.scaleEffect(olcek)` (merkez çapalı). Durgun ölçek SwiftUI'den (geçişlerde SwiftUI enterpolasyonu,
+    /// `Animatable`), nefes payı `nefesT0`dan Core Animation'da. Nötr oda ölçeksiz (1 · 0 · nil).
+    var olcek: CGFloat = 1
+    var nefesGenlik: CGFloat = 0
+    var nefesT0: CFTimeInterval? = nil
 
     // Graphics ayarı — ambient FPS tavanı (0 = native). Sürekli dönen amblem
     // Frame Rate Limit'in birincil dojo hedefi; reaktif bağ (ayar değişince
@@ -853,7 +1018,8 @@ private struct ChwWarpEmblem: View {
     var body: some View {
         ChwWarpEmblemKoprusu(
             accent: accent, energy: energy, lineWidth: lineWidth,
-            driveEnabled: driveEnabled, maxFPS: fxMaxFPS
+            driveEnabled: driveEnabled, maxFPS: fxMaxFPS,
+            olcek: olcek, nefesGenlik: nefesGenlik, nefesT0: nefesT0
         )
         .frame(width: base, height: base)
         .allowsHitTesting(false)
@@ -865,23 +1031,34 @@ private struct ChwWarpEmblem: View {
 /// SwiftUI → `ChwWarpEmblemView` köprüsü. Parametreler COARSE (faz/ayar
 /// frekansı); tap sinyalleri görünümün kendi gözlemcisine gider, SwiftUI
 /// gövdesi tap başına yeniden değerlendirilmez.
-private struct ChwWarpEmblemKoprusu: UIViewRepresentable {
+private struct ChwWarpEmblemKoprusu: UIViewRepresentable, Animatable {
     let accent: Color
     let energy: CGFloat
     let lineWidth: CGFloat
     let driveEnabled: Bool
     let maxFPS: Int
+    /// X379 — yalnız ölçek enterpole edilir (eski `.scaleEffect` gibi); `energy` / `lineWidth` eskisi gibi atlar.
+    var olcek: CGFloat
+    let nefesGenlik: CGFloat
+    let nefesT0: CFTimeInterval?
+
+    var animatableData: CGFloat {
+        get { olcek }
+        set { olcek = newValue }
+    }
 
     func makeUIView(context: Context) -> ChwWarpEmblemView {
         let v = ChwWarpEmblemView(frame: .zero)
         v.uygula(accent: UIColor(accent), energy: energy, lineWidth: lineWidth,
                  driveEnabled: driveEnabled, maxFPS: maxFPS)
+        v.olcekUygula(olcek: olcek, nefesGenlik: nefesGenlik, nefesT0: nefesT0)
         return v
     }
 
     func updateUIView(_ v: ChwWarpEmblemView, context: Context) {
         v.uygula(accent: UIColor(accent), energy: energy, lineWidth: lineWidth,
                  driveEnabled: driveEnabled, maxFPS: maxFPS)
+        v.olcekUygula(olcek: olcek, nefesGenlik: nefesGenlik, nefesT0: nefesT0)
     }
 }
 
@@ -891,6 +1068,12 @@ private final class ChwWarpEmblemView: UIView {
     private let inner = CAShapeLayer()
     private let mid = CAShapeLayer()
     private let outer = CAShapeLayer()
+    /// X379 — eski `.scaleEffect(olcek)`in katmanı: üç halka bu kabın içinde, ölçek merkez çapalı (kabın konumu
+    /// görünümün ortası). Nefes payı `FCENefes` eğrisiyle render sunucusunda.
+    private let kap = CALayer()
+    private var olcek: CGFloat = 1
+    private var nefesGenlik: CGFloat = 0
+    private var nefesT0: CFTimeInterval?
 
     private var accent: UIColor = .cyan
     private var energy: CGFloat = 0
@@ -917,11 +1100,12 @@ private final class ChwWarpEmblemView: UIView {
         isUserInteractionEnabled = false
         isOpaque = false
         backgroundColor = .clear
+        layer.addSublayer(kap)
         for l in [inner, mid, outer] {
             l.fillColor = nil
             l.lineCap = .round
             l.contentsScale = UIScreen.main.scale
-            layer.addSublayer(l)
+            kap.addSublayer(l)
         }
         // SwiftUI: inner `StrokeStyle(lineWidth:lineCap:)` (lineJoin varsayılan
         // miter), mid/outer `lineJoin: .round` — birebir.
@@ -949,6 +1133,7 @@ private final class ChwWarpEmblemView: UIView {
         // yeniden kurulur (jump yok).
         observers.append(nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             self?.donusuKur(from: self?.anlikAci() ?? 0)
+            self?.nefesiKur()
         })
         // X60-548 — Reduce Motion / Low Power anında değişirse dönüş durur
         // ya da kaldığı açıdan sürer (sıçrama yok).
@@ -985,6 +1170,9 @@ private final class ChwWarpEmblemView: UIView {
         super.layoutSubviews()
         let r = bounds
         CATransaction.begin(); CATransaction.setDisableActions(true)
+        // X379 — ölçek kabı: ölçeği olan katmanda da `frame` tanımsızdır; boyut `bounds`, yer `position`.
+        kap.bounds = CGRect(origin: .zero, size: r.size)
+        kap.position = CGPoint(x: r.midX, y: r.midY)
         // X60-548 — dönüşü olan katmanda `frame` tanımsızdır (Core Animation);
         // boyut `bounds`, yer `position` ile verilir, dönüş korunur.
         for l in [inner, mid, outer] {
@@ -1001,6 +1189,28 @@ private final class ChwWarpEmblemView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil { donusuKur(from: anlikAci()) }
+        nefesiKur()
+    }
+
+    // MARK: Nefes ölçeği (X379 — render sunucusunda; ana thread 0)
+
+    func olcekUygula(olcek: CGFloat, nefesGenlik: CGFloat, nefesT0: CFTimeInterval?) {
+        guard olcek != self.olcek || nefesGenlik != self.nefesGenlik || nefesT0 != self.nefesT0 else { return }
+        self.olcek = olcek; self.nefesGenlik = nefesGenlik; self.nefesT0 = nefesT0
+        nefesiKur()
+    }
+
+    /// Model = durgun ölçek (breath 0); `nefesT0` varken `olcek → olcek + nefesGenlik` eski nefes eğrisiyle, aynı
+    /// anahtarla (çift ekleme yok). Pencere yokken söker; pencereye / öne dönüşte AYNI `nefesT0` ile kurar (faz korunur).
+    private func nefesiKur() {
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        kap.transform = CATransform3DMakeScale(olcek, olcek, 1)
+        CATransaction.commit()
+        kap.removeAnimation(forKey: FCENefes.anahtar)
+        guard let t0 = nefesT0, nefesGenlik != 0, window != nil else { return }
+        kap.add(FCENefes.animasyon("transform.scale", from: olcek, to: olcek + nefesGenlik,
+                                   sure: FCENefes.nefesSure, t0: t0, katman: kap),
+                forKey: FCENefes.anahtar)
     }
 
     // MARK: Dönüş (render server'da; ana thread 0)
