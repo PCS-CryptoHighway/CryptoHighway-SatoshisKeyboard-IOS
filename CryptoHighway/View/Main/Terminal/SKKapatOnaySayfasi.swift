@@ -1,0 +1,148 @@
+//
+//  SKKapatOnaySayfasi.swift
+//  CryptoHighway
+//
+//  Onay 294 · 3.a — «hepsini kapat» onay sayfasının TEK gövdesi. Önceden `CryptoView.realizeSheet` idi (Pro ›
+//  ACTION · TÜMÜNÜ KAPAT); Piyasa'nın «Tümünü Kapat» tuşu da aynı geri alınamaz eylemi tek dokunuşla yapıyordu
+//  (D4 «Irreversible actions. Talk to human.»). Gövde buraya taşındı; sözler, sayı, uPnL ve onay EYLEMİ çağırandan
+//  gelir. Baytlar, hata bandı, `isClosingAllPositions` kapısı ve sunum (`.medium`) çağıranda AYNEN: Pro kendi
+//  anahtarlarını ve `realTimeVM` değerlerini geçirir (piksel aynı).
+//
+
+import SwiftUI
+
+struct SKKapatOnaySayfasi: View {
+    /// Başlık (Pro: `terminal.realizeAll`).
+    let baslik: String
+    /// Sayı satırının adı (Pro: `terminal.openPositions`).
+    let sayiAdi: String
+    /// Kapanacak pozisyon sayısı; `nil` = liste henüz tam değil → «—» ve onay kapalı.
+    let sayi: Int?
+    /// Gövde cümlesi (çağıran `AppLocale.plural(` ile kurar); `nil` iken basılmaz.
+    let govde: String?
+    /// Kapanışta ödenecek uPnL (P1X); `pnlBilinen` false ise «—» soluk.
+    let pnl: Decimal
+    let pnlBilinen: Bool
+    /// uPnL'nin fiyat anı (X165 K3 yaş kapısı); `nil` ise yaş basılmaz.
+    let pnlAn: TimeInterval?
+    /// Onay düğmesi sözü ve sürerken sözü (Pro: `etiket.realizeAllConfirm` · `etiket.realizing`).
+    let onayMetni: String
+    let suruyorMetni: String
+    /// `positionsVM.isClosingAllPositions` — sürerken düğme kapalı.
+    let kapaniyor: Bool
+    /// `positionsVM.closeAllPositionsError != nil` — dürüst hüküm bandı.
+    let hataVar: Bool
+    /// Onay eylemi (çağıranın bugünkü kapatma gövdesi).
+    let onayla: () -> Void
+
+    var body: some View {
+        let pnl = self.pnl
+        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
+        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
+        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
+        // X352: Server toplamı henüz gelmediyse «—» soluk (uPnL çubuğuyla aynı kapı).
+        let bilinen = pnlBilinen
+        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
+        // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
+        // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
+        let pnlString = !bilinen ? "—"
+            : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
+                       : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
+
+        return VStack(spacing: normalizeHeight(20)) {
+            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+                .font(.system(size: normalize(60)))
+                .foregroundStyle(pnlColor)
+                .padding(.top, normalizeHeight(8))
+
+            Text(baslik)
+                .font(.inter(normalize(20), weight: .bold))
+                .foregroundStyle(Color.rdlMetin)
+
+            VStack(spacing: normalizeHeight(12)) {
+                HStack {
+                    Text(sayiAdi)
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(Color.rdlSoluk)
+                    Spacer()
+                    Text(verbatim: sayi.map { "\($0)" } ?? "—")
+                        .font(.inter(normalize(14), weight: .bold))
+                        .foregroundStyle(Color.rdlMetin)
+                }
+
+                Divider().background(Color.rdlMetin.opacity(0.1))
+
+                HStack {
+                    Text("uPNL")
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(Color.rdlSoluk)
+                    Spacer()
+                    Text(pnlString)
+                        .font(.inter(normalize(14), weight: .bold))
+                        .foregroundStyle(pnlColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
+                        .skPnlYasi(an: pnlAn, hiza: .trailing)
+                }
+            }
+            // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
+            //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+            //    diye ELLE yazılmış hâli. Pro kökünde bu dört kez tekrarlanıyordu
+            //    ve kanonik kabuk çağrısı SIFIRDI: yani kanona eklenen dövülmüş
+            //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
+            //    hüküm 21.222). Kopyalamak benimsemek değildir.
+            .padding(normalizeWidth(16))
+            .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
+            .padding(.horizontal, normalizeWidth(24))
+
+            if let govde {
+                Text(govde)
+                    .font(.inter(normalize(13), weight: .regular))
+                    .foregroundStyle(Color.rdlSoluk)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(32))
+            }
+
+            // İŞLEV — closeAllPositionsError SIFIR observer'dı: fail'de sheet
+            // açık kalıp buton sessizce geri aktifleşiyordu. Dürüst hüküm bandı;
+            // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
+            if hataVar {
+                VStack(spacing: normalizeHeight(4)) {
+                    Text(AppLocale.t("pro.closeAll.heldTitle"))
+                        .rdlYazi(.satir)
+                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
+                    Text(AppLocale.t("pro.closeAll.heldBody"))
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .fill(Color.rdlZararCH.opacity(0.08))
+                        .stroke(Color.rdlZararCH.opacity(0.25), lineWidth: 0.5)
+                )
+                .padding(.horizontal, normalizeWidth(32))
+                .onAppear { HapticManager.fire(.warning) }
+            }
+
+            CustomButton(
+                title: kapaniyor ? suruyorMetni : onayMetni,
+                bgColor: pnlColor,
+                textColor: .white,
+                cornerRadius: 12
+            ) {
+                onayla()
+            }
+            // Ş1 (Onay 295 § 5): liste tam değilken (`sayi == nil`) sayılmamış pozisyon kapatılmaz.
+            .disabled(kapaniyor || sayi == nil)
+            .padding(.horizontal, normalizeWidth(32))
+
+            Spacer()
+        }
+        .padding(.top, normalizeHeight(24))
+    }
+}

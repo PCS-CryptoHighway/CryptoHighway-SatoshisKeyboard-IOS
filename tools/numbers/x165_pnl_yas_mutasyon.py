@@ -31,7 +31,9 @@ PRO = "CryptoHighway/View/Main/Terminal/CryptoView.swift"
 WAL = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
 BAS = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
 KOO = "CryptoHighway/Coordinators/AppCoordinator.swift"
-DOSYALAR = (YAS, TAZ, RTS, POZ, MOD, RTVM, KAT, KART, CEK, PRO, WAL, BAS, KOO)
+SAYFA = "CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift"   # X403 · Onay 294 3.a
+PIY = "CryptoHighway/View/Main/Market/Market.swift"
+DOSYALAR = (YAS, TAZ, RTS, POZ, MOD, RTVM, KAT, KART, CEK, PRO, WAL, BAS, KOO, SAYFA, PIY)
 
 MUTANTLAR = [
     # ── D (derlenir) ──
@@ -89,7 +91,9 @@ MUTANTLAR = [
     ("M21c düşük frekans seyrekleşmez", KAT, "sonraki = max(s, simdi.timeIntervalSince1970 + CountdownCadence.coarse)", "sonraki = s"),
     ("M22 kart katmansız", KART, "                    .skPnlYasi(an: PnlYas.an(pnlAsOf))\n", ""),
     ("M23 çekirdek anı vermez", CEK, "                    pnlAsOf: position.pnlAsOf,\n", ""),
-    ("M24 Pro realize sayfası katmansız", PRO, "                        .skPnlYasi(an: realTimeVM.unrealizedPnlAn, hiza: .trailing)\n", ""),
+    ("M24 Pro realize sayfası katmansız", "CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift", "                        .skPnlYasi(an: pnlAn, hiza: .trailing)\n", ""),
+    ("M24c Piyasa sayfaya ansız uPnL", PIY, "                pnlAn: realTimeVM.unrealizedPnlAn,\n", "                pnlAn: nil,\n"),
+    ("M24b Pro sayfaya ansız uPnL", PRO, "            pnlAn: realTimeVM.unrealizedPnlAn,\n", "            pnlAn: nil,\n"),
     ("M25 Wallet kartı katmansız", WAL, "                        .skPnlYasi(an: realTimeVM.unrealizedPnlAn)\n", ""),
     ("M26 başlık katmansız", BAS, "        .skPnlYasi(an: realTimeVM.unrealizedPnlAn, hiza: .center)\n", ""),
     ("M27 model alanı yok", MOD, "    var pnlAsOf: String? = nil\n", ""),

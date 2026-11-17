@@ -28,6 +28,8 @@ struct Market: View {
     @EnvironmentObject var userVM: UserViewModel
     @StateObject private var orderVM = OrderViewModel()
     @EnvironmentObject var positionsVM: PositionsViewModel
+    /// Onay 294 · 3.b: «Tümünü Kapat» onay sayfasının uPnL'i Pro'nunkiyle aynı kaynak (kökte var, `ortakOrtam`).
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
@@ -321,6 +323,21 @@ struct Market: View {
                     vm.showLeverageWarning = false
                 }
             }
+            // Onay 294 · 3.b — geri alınamaz toplu kapatma onay ister (D4); Pro'nun sayfası, aynı sunum.
+            .sheet(
+                item: $kapatOnayi,
+                onDismiss: {
+                    // emsal `CryptoView` realize sayfası: hüküm bandı sayfa kapanınca temizlenir.
+                    positionsVM.closeAllPositionsError = nil
+                }
+            ) { onay in
+                kapatOnaySayfasi(onay)
+                    .presentationDetents([.medium])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
+                    .onAppear { tumListeyiYukle() }
+                    .onChange(of: positionsVM.openPositions.count) { tumListeyiYukle() }
+            }
         }
     }
 
@@ -471,11 +488,76 @@ struct Market: View {
         .background(Color.rdlDerinlik)
     }
 
+    // KAPAT-ONAY:BAS
+    /// Onay 294 · 3.b — Piyasa'nın kapatma onayları. Bugün yalnız «Tümünü Kapat» (`direction: nil`); Short / Long
+    /// bu dilimde doğrudan kapatır (3.c).
+    enum KapatOnayi: Identifiable {
+        case tumu
+        var id: String { "tumu" }
+    }
+    @State private var kapatOnayi: KapatOnayi?
+
+    /// Onay 295 § 5 Ş1 — sunucunun kapatacağı küme: kilitsiz (`signalLocked != true`) açık pozisyonlar (+ yön).
+    /// Liste 20'şer sayfalanır; tam değilken sayı bilinmez → `nil` (sayfa «—», onay kapalı).
+    private func kapanacaklar(_ direction: TradeDirection?) -> [Position]? {
+        guard !positionsVM.canLoadMoreOpen else { return nil }
+        return positionsVM.openPositions.filter { p in
+            p.signalLocked != true
+                && (direction == nil || resolveDirection(direction: p.direction, side: p.side) == direction)
+        }
+    }
+
+    /// Sayfa açıkken kalan açık sayfaları yükler (her yeni sayfa satır sayısını değiştirir → yeniden çağrılır).
+    private func tumListeyiYukle() {
+        guard kapatOnayi != nil, positionsVM.canLoadMoreOpen else { return }
+        positionsVM.loadMorePositions(targetStatus: "OPEN", mode: "MARKET")
+    }
+
+    @ViewBuilder
+    private func kapatOnaySayfasi(_ onay: KapatOnayi) -> some View {
+        switch onay {
+        case .tumu:
+            let kume = kapanacaklar(nil)
+            SKKapatOnaySayfasi(
+                baslik: AppLocale.t("terminal.realizeAll"),
+                sayiAdi: AppLocale.t("terminal.openPositions"),
+                sayi: kume?.count,
+                govde: kume.map { AppLocale.plural("positions.closeAll.body", $0.count) },
+                pnl: realTimeVM.unrealizedPnl,
+                pnlBilinen: realTimeVM.unrealizedPnlBilinen,
+                pnlAn: realTimeVM.unrealizedPnlAn,
+                onayMetni: AppLocale.t("etiket.realizeAllConfirm"),
+                suruyorMetni: AppLocale.t("etiket.realizing"),
+                kapaniyor: positionsVM.isClosingAllPositions,
+                hataVar: positionsVM.closeAllPositionsError != nil
+            ) {
+                kapat(direction: nil)
+            }
+        }
+    }
+    // KAPAT-ONAY:SON
+
     // Close Button Helper
     private func closeButton(direction: TradeDirection?, text: String) -> some View {
-        let side = direction?.wireValue
         return CloseBearBullButton(
             action: {
+                // Onay 294 · 3.b: «Tümünü Kapat» önce onay sayfasını açar; Short / Long bugünkü gibi (3.c).
+                if direction == nil {
+                    kapatOnayi = .tumu
+                } else {
+                    kapat(direction: direction)
+                }
+            },
+            text: text
+        )
+        .disabled(positionsVM.openPositions.isEmpty)
+        .opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)
+    }
+
+    /// Bugünkü kapatma gövdesi (yön süzgeci · kutlama · yenileme); «Tümünü Kapat»ta onay sayfasının eylemi.
+    private func kapat(direction: TradeDirection?) {
+        let side = direction?.wireValue
+        do {
                 // BUG FIX: burada ham enum ile sunucunun sanitize edilmiş
                 // değeri karşılaştırılıyordu ("ATTACK" vs "LONG") ⇒ filtre HER
                 // ZAMAN boş ⇒ kapanış kutlaması PnL/yüzde olarak DAİMA 0
@@ -510,15 +592,12 @@ struct Market: View {
                     }
                 } else {
                     positionsVM.closeAllPositions {
+                        kapatOnayi = nil
                         handleCloseAllButton()
                         postPnl()
                     }
                 }
-            },
-            text: text
-        )
-        .disabled(positionsVM.openPositions.isEmpty)
-        .opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)
+        }
     }
 
     //Harvest Sheet

@@ -56,6 +56,8 @@ PRO = UYG / "View" / "Main" / "Terminal" / "CryptoView.swift"
 WALLET = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "Wallet.swift"
 BASLIK = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
 KOORD = UYG / "Coordinators" / "AppCoordinator.swift"
+SAYFA = UYG / "View" / "Main" / "Terminal" / "SKKapatOnaySayfasi.swift"
+SAYFA_AN = {"realTimeVM.unrealizedPnlAn"}
 PROBE = Path(__file__).resolve().parent / "x165_pnl_yas_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -237,6 +239,26 @@ def gorunum(yasa: dict[str, list[str]], katman: str, kart: str, cekirdek: str, p
         katmanli = len(re.findall(r"Text\(pnlString\)(?:\s*\.[^\n]*\n){1,8}?\s*\.skPnlYasi\(an:\s*realTimeVM\.unrealizedPnlAn", t))
         if metin == 0 or katmanli != metin:
             yasa["G"].append(f"{ad}: uPnL değeri {metin} yerde, yaş katmanlı {katmanli}")
+    # X403 · Onay 294 3.a: Pro'nun «hepsini kapat» sayfası paylaşılan görünüme taşındı; an çağırandan gelir.
+    try:
+        sayfa = yorumsuz(SAYFA.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"SKKapatOnaySayfasi okunamadı: {e}")
+        sayfa = ""
+    if sayfa:
+        metin = len(re.findall(r"Text\(pnlString\)", sayfa))
+        katmanli = len(re.findall(r"Text\(pnlString\)(?:\s*\.[^\n]*\n){1,8}?\s*\.skPnlYasi\(an:\s*pnlAn,", sayfa))
+        if metin == 0 or katmanli != metin:
+            yasa["G"].append(f"paylaşılan kapatma sayfası: uPnL değeri {metin} yerde, yaş katmanlı {katmanli}")
+        cagri = []
+        for c in UYG.rglob("*.swift"):
+            cs = yorumsuz(c.read_text(encoding="utf-8", errors="replace"))
+            cagri += [(c.name, a_.strip()) for a_ in re.findall(r"SKKapatOnaySayfasi\([\s\S]*?\bpnlAn:\s*([^,\n]+),", cs)]
+        if not cagri:
+            yasa["G"].append("paylaşılan kapatma sayfasını çağıran yok")
+        for ad, a_ in cagri:
+            if a_ not in SAYFA_AN:
+                yasa["G"].append(f"{ad}: paylaşılan sayfaya an olarak `{a_}` geçiyor (izinli: {sorted(SAYFA_AN)})")
     u = govde(yorumsuz(baslik), "struct HeaderUPNL")
     if u is None or ".skPnlYasi(an: realTimeVM.unrealizedPnlAn" not in u:
         yasa["G"].append("başlık uPnL parası yaş katmanı taşımıyor")

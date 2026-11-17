@@ -82,6 +82,11 @@ MUTANTLAR = [
      "new Set(['pcs', 'activeMissions', 'presence'])", "new Set(['pcs', 'presence'])", "K"),
     ("M22 Server abonelikte positionsReady yollamaz", "srv:" + SRV_WSS,
      "sendToClient(userId, { type: 'positionsReady' });", "/* positionsReady yok */", "K"),
+    # X403 · Onay 294 3.a: paylaşılan «hepsini kapat» sayfası uPNL'i çağırandan alır
+    ("M23 Pro paylaşılan sayfaya toplamı geçirir", "CryptoHighway/View/Main/Terminal/CryptoView.swift",
+     "            pnl: realTimeVM.unrealizedPnl,\n", "            pnl: realTimeVM.projectedUsd,\n", "E"),
+    ("M24 Piyasa paylaşılan sayfaya sabit geçirir", "CryptoHighway/View/Main/Market/Market.swift",
+     "                pnl: realTimeVM.unrealizedPnl,\n", "                pnl: 0,\n", "E"),
     ("KONTROL yorum satırı", RTVM, "    private func basligiYaz() {\n", "    private func basligiYaz() {\n        // kontrol\n", None),
 ]
 

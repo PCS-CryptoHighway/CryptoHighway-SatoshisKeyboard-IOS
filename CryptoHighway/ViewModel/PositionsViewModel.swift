@@ -44,7 +44,9 @@ final class PositionsViewModel: ObservableObject {
     // Pagination per status
     private var openCursor: String?
     private var closedCursor: String?
-    private var canLoadMoreOpen = true
+    /// Onay 295 Ş1 (+ Onay 294 3.b): Piyasa'nın kapatma onay sayfası listenin TAM olup olmadığını okur ve kalan
+    /// sayfalar gelince yeniden çizilir (son sayfa boş dönünce satır sayısı değişmez; yayın bu yüzden gerekli).
+    @Published private(set) var canLoadMoreOpen = true
     private var canLoadMoreClosed = true
     private var pageSize = 20
 

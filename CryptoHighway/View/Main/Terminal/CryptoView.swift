@@ -1066,105 +1066,24 @@ struct CryptoView: View {
 
     // MARK: - Realize Sheet
 
+    /// Onay 294 · 3.a: gövde `SKKapatOnaySayfasi`nda (Piyasa «Tümünü Kapat» da onu açar). Pro kendi sözlerini,
+    /// `realTimeVM` uPnL'ini ve onay eylemini AYNEN geçirir.
     private var realizeSheet: some View {
-        let pnl = realTimeVM.unrealizedPnl
-        // X358 tur 13 § 5: renk GÖSTERİLEN (cent'e yuvarlanmış) tutarın yönünden — küçük zarar «$0.00» olunca nötr
-        // (eskiden ham `pnl >= 0` / `pnl == 0`: «$0.00» zarar kırmızısında). Metinle aynı kapı (`SKSanalDolar.yon`).
-        let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
-        // X352: Server toplamı henüz gelmediyse «—» soluk (uPnL çubuğuyla aynı kapı).
-        let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
-        // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
-        // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
-        let pnlString = !bilinen ? "—"
-            : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
-                       : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
         let count = positionsVM.openPositions.count
 
-        return VStack(spacing: normalizeHeight(20)) {
-            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: normalize(60)))
-                .foregroundStyle(pnlColor)
-                .padding(.top, normalizeHeight(8))
-
-            Text(AppLocale.t("terminal.realizeAll"))
-                .font(.inter(normalize(20), weight: .bold))
-                .foregroundStyle(Color.rdlMetin)
-
-            VStack(spacing: normalizeHeight(12)) {
-                HStack {
-                    Text(AppLocale.t("terminal.openPositions"))
-                        .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlSoluk)
-                    Spacer()
-                    Text("\(count)")
-                        .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(Color.rdlMetin)
-                }
-
-                Divider().background(Color.rdlMetin.opacity(0.1))
-
-                HStack {
-                    Text("uPNL")
-                        .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlSoluk)
-                    Spacer()
-                    Text(pnlString)
-                        .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(pnlColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
-                        .skPnlYasi(an: realTimeVM.unrealizedPnlAn, hiza: .trailing)
-                }
-            }
-            // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
-            //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
-            //    diye ELLE yazılmış hâli. Pro kökünde bu dört kez tekrarlanıyordu
-            //    ve kanonik kabuk çağrısı SIFIRDI: yani kanona eklenen dövülmüş
-            //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
-            //    hüküm 21.222). Kopyalamak benimsemek değildir.
-            .padding(normalizeWidth(16))
-            .cardStyle()   // X60 · kart köşesi tek kaynak (RDLOlcu.kartKosesi)
-            .padding(.horizontal, normalizeWidth(24))
-
-            Text(AppLocale.plural("positions.closeAll.body", count))
-                .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(Color.rdlSoluk)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(32))
-
-            // İŞLEV — closeAllPositionsError SIFIR observer'dı: fail'de sheet
-            // açık kalıp buton sessizce geri aktifleşiyordu. Dürüst hüküm bandı;
-            // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
-            if positionsVM.closeAllPositionsError != nil {
-                VStack(spacing: normalizeHeight(4)) {
-                    Text(AppLocale.t("pro.closeAll.heldTitle"))
-                        .rdlYazi(.satir)
-                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
-                    Text(AppLocale.t("pro.closeAll.heldBody"))
-                        .font(.inter(normalize(11), weight: .regular))
-                        .foregroundStyle(Color.rdlZararCH.opacity(0.85))
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(8))
-                .padding(.horizontal, normalizeWidth(12))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color.rdlZararCH.opacity(0.08))
-                        .stroke(Color.rdlZararCH.opacity(0.25), lineWidth: 0.5)
-                )
-                .padding(.horizontal, normalizeWidth(32))
-                .onAppear { HapticManager.fire(.warning) }
-            }
-
-            CustomButton(
-                title: positionsVM.isClosingAllPositions ? AppLocale.t("etiket.realizing") : AppLocale.t("etiket.realizeAllConfirm"),
-                bgColor: pnlColor,
-                textColor: .white,
-                cornerRadius: 12
-            ) {
+        return SKKapatOnaySayfasi(
+            baslik: AppLocale.t("terminal.realizeAll"),
+            sayiAdi: AppLocale.t("terminal.openPositions"),
+            sayi: count,
+            govde: AppLocale.plural("positions.closeAll.body", count),
+            pnl: realTimeVM.unrealizedPnl,
+            pnlBilinen: realTimeVM.unrealizedPnlBilinen,
+            pnlAn: realTimeVM.unrealizedPnlAn,
+            onayMetni: AppLocale.t("etiket.realizeAllConfirm"),
+            suruyorMetni: AppLocale.t("etiket.realizing"),
+            kapaniyor: positionsVM.isClosingAllPositions,
+            hataVar: positionsVM.closeAllPositionsError != nil
+        ) {
                 let totalPnl = NSDecimalNumber(decimal: realTimeVM.unrealizedPnl).doubleValue
                 let totalMargin = positionsVM.openPositions
                     .compactMap { Double($0.marginUsd) }
@@ -1184,13 +1103,7 @@ struct CryptoView: View {
                         )
                     )
                 }
-            }
-            .disabled(positionsVM.isClosingAllPositions)
-            .padding(.horizontal, normalizeWidth(32))
-
-            Spacer()
         }
-        .padding(.top, normalizeHeight(24))
     }
 
     private func handleRefresh(isForced: Bool = false) {

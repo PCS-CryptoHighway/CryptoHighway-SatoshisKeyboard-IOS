@@ -68,6 +68,11 @@ SIL = [[1, 0], [7, 0], [0, 0], [0, 3], [2, 1], [3, 3]]
 SIL_BEKLENEN = [True, True, False, False, False, False]
 
 
+# Onay 294 · 3.a — paylaşılan «hepsini kapat» sayfası; uPNL değeri çağırandan gelir (izinli argümanlar).
+PAYLASILAN_SAYFA = "SKKapatOnaySayfasi.swift"
+PAYLASILAN_PNL = {"realTimeVM.unrealizedPnl"}
+
+
 def yorumsuz(s: str) -> str:
     return re.sub(r"//[^\n]*", "", s)
 
@@ -186,6 +191,19 @@ def main() -> int:
             rel = dosya.relative_to(KOK)
             if "projectedUsd" in s2:
                 yasa["E"].append(f"{rel} «uPNL» etiketi toplamı (`projectedUsd`) okuyan dosyada")
+            if dosya.name == PAYLASILAN_SAYFA:
+                # Onay 294 · 3.a: paylaşılan onay sayfası değeri ÇAĞIRANDAN alır → her çağıranın `pnl:` argümanı
+                # gerçekleşmemiş PnL olmalı (toplam / projected değil).
+                cagri = []
+                for c in UYG.rglob("*.swift"):
+                    cs = yorumsuz(c.read_text(encoding="utf-8", errors="replace"))
+                    cagri += [(c.name, a.strip()) for a in re.findall(r"SKKapatOnaySayfasi\([\s\S]*?\bpnl:\s*([^,\n]+),", cs)]
+                if not cagri:
+                    yasa["E"].append(f"{rel} paylaşılan «uPNL» sayfasını çağıran yok (değer ölçülemez)")
+                for ad, a in cagri:
+                    if a not in PAYLASILAN_PNL:
+                        yasa["E"].append(f"{ad}: paylaşılan sayfaya «uPNL» olarak `{a}` geçiyor (izinli: {sorted(PAYLASILAN_PNL)})")
+                continue
             if not re.search(r"realTimeVM\.unrealizedPnl\b", s2):
                 yasa["E"].append(f"{rel} «uPNL» etiketi var ama gerçekleşmemiş PnL'i (`realTimeVM.unrealizedPnl`) göstermiyor")
         # K · sayının kaynağı ekrandan bağımsız (X214)
