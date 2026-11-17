@@ -1,3 +1,14 @@
+## 2026-11-17 · iOS X362 30. denetim şartları 1–2 (ölçüm ajanı) · dal `sk-x379-doktrin-zemin` (kod değişmedi) · **push yok, iniş orkestranın**
+
+| Şart | Sonuç | Kanıt |
+|---|---|---|
+| 1 · «ActivityView 2–4 ms» çıkarımı | Yöntem hatası olarak düzeltildi (eski metin yerinde): adlı çerçeve sayısı payı ölçmez (Activity'nin kendi 160 ms koşusunda bile 5 / 158, aday 500 ms Hang'inde 4 / 496). Uzun koşu = X270 açılış bloğu + Activity 0. kademesi, paylar ayrıştırılamadı; Activity'nin kendi kademeleri 48–160 ms ≤ 250 → 17. denetim şartı 1 **Activity için sağlandı**, «DURDU» geri alındı. Ham `.trace` yolu eklendi | `TF-2017-kanit/x362-activity-ilk-acilis/sartlar/RAPOR.md` § 1 «Düzeltme (30. denetim)» |
+| 2 · Classic soğuk açılış kaydı | `simctl io recordVideo`, `-sk_kabuk classic`, × 2 her build. **Donmuş logo VAR, siyah / yarım kare YOK:** blokta hiç kare yazılmıyor, splash'ın son karesi duruyor — aday Release a1b7d5ad **633 · 613 ms** ↔ onarım Release `df4a635602e2` **427 · 452 ms**; sonra düz erime (X270 kabul koşulu Classic'te de tutuyor). **Kartlar:** ilk 10 karede (≈ 60 ms) ayırt edilmez; onarımda ilk 600 ms'de üç adım — eriyişle başlık + ray + hero çerçevesi (+170) · PnL satırı ayrı (+323 / +368, bir kare «--.--») · hero adı / istatistik (+447 / +530; aday +255). Adaydaki +160 ms yerleşim sıçraması onarımda yok. Yük 348–1 517 | `sartlar/RAPOR.md` § 4 · `sartlar/classic-kayit/TABLO.md` · `*-donma.png` · `*-ilk10.png` · `*-seyrek.png` · `*.mp4` |
+
+- Cihaz: kilit `X362-kayit 13:11`, dilim 88 sn; aday Debug a1b7d5ad (`ebf5cc8abb15`) geri kuruldu, kabuk SK, dil TR (kalıcı ayar yazılmadı).
+- Şart 3 (Classic sayıları X270 satırına) ve 4 (`NOBET_TABANI` 661) orkestranın.
+- **Ölçülemedi:** blok sırasında dokunuşun yutulması · kayıt ile `.trace` aynı koşu değil (eşleme yok).
+
 ## 2026-11-17 · iOS X379 — doktrinli Activity zemini boşta ana thread'i sürüyordu (TF 2017 şartı · Ajan E2) · dal `sk-x379-doktrin-zemin` (X362 ucu `52f4bb7a` üstüne) · **push yok, iniş orkestranın**
 
 | Madde | Yapılan | Commit | Kanıt |
