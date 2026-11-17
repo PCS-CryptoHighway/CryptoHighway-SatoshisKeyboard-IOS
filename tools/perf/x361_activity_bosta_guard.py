@@ -22,10 +22,24 @@ C  `.cember` sözleşmesi (`Utils/AmbientNabiz.swift`): Bicim'de `case cember(ci
    `bounds.insetBy(dx: cizgi / 2, dy: cizgi / 2)` (strokeBorder: çizgi çerçevenin içinde); animasyon dalı yalnız
    `opacity` dip → tepe (dalda `transform.scale` yok). Kapı / faz / ≤ 20 fps / `AmbientGate` ortak gövdeden
    (`rozet_nabiz_543b_guard` R2 – R4 çiviler).
-A  AYNI TÜR — Activity ekranının dosyaları (`View/Main/Activity/*.swift`, `NewComponents/Activity/*.swift`): kare başına
-   SwiftUI sürücüsü YOK — `AmbientBreath(`, `TimelineView(.animation`, `TimelineView(.periodic`, `TimelineView(.everyMinute`
-   0. Sayaçlar yalnız `SKSayacTakvimi` (kadans takvimi; X347 yaprakları) üzerinden.
-Y0 VAKUM: dosyalar / gövdeler bulunur, Activity dosya sayısı ≥ 10; bulunamazsa kırmızı.
+P  GÜÇ / AYAR GÖZLENİR (denetim tur 17 madde 1) — eski 20 fps nefes Düşük Güç'ü ve «ambient» ayarını her tikte
+   okuyordu; katman kipinde tik yok. `AmbientNabiz`: `@State private var dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled`
+   + `NSProcessInfoPowerStateDidChange` bildirimi (ana thread'e) onu tazeler; `@AppStorage(EffectsSettings.kAmbient)
+   private var ambientAyari: Bool = true`; kapı `nabizAcik` ikisini de okur (`&& ambientAyari`, `&& !dusukGuc`) — değişince
+   gövde yeniden koşar, kapı yeniden değerlendirilir, animasyon söker / kurar.
+A  AYNI TÜR (denetim tur 17 madde 2 ile genişledi) — Activity ekranının dosyaları (`View/Main/Activity/*.swift`,
+   `NewComponents/Activity/*.swift`) + Activity'ye GÖMÜLEN öteki klasör bileşenleri (`GOMULU`: gömülü Signal ve
+   `Components/Signal/*`, dünya zemini `FocusChamberEnvironment`, Item Terminal rayı, TRUE MIND, anahtar şeridi, beyan,
+   alt kenar solması, coachmark motoru): kare başına / periyodik sürücü YOK. Desenler yorumsuz ve satır kırığından
+   bağımsız (regex `\s*`): `TimelineView(` (her takvim — sayaçlar `SKSayacTakvimi` üzerinden, o tip kapsam dışındaki
+   `Utils/CountdownCadence.swift`te) · `AnimationTimelineSchedule` / `PeriodicTimelineSchedule` /
+   `EveryMinuteTimelineSchedule` · `.repeatForever` · `Timer.publish` / `Timer.scheduledTimer` / `Timer(` ·
+   `CADisplayLink` · `AmbientBreath(` · `phaseAnimator` / `keyframeAnimator`. BİLİNÇLİ İSTİSNALAR adıyla ve sayıyla
+   (`ISTISNA`); sayı artarsa da azalırsa da kırmızı (kapanan istisna listeden düşürülür):
+     · `FocusChamberEnvironment.swift` `repeatForever` × 3 — doktrin kuşanmış oyuncuda zemin nefesi / sürüklenme /
+       Tempest şimşeği (`startAmbient`). Doktrinsiz hesapta kurulmaz. Ölçüm + gerekirse onarım: kuyruk X379.
+     · `CoachmarkEngine.swift` `repeatForever` × 1 — coachmark turunun nabzı (`startPulse`); yalnız tur açıkken.
+Y0 VAKUM: dosyalar / gövdeler bulunur, Activity dosya sayısı ≥ 10, gömülü dosyaların hepsi var; yoksa kırmızı.
 Yorumlar maskelenir. `SK_X361_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
 Çıkış: 0 yeşil · 1 kırmızı.
 """
@@ -41,6 +55,26 @@ CH = Path(os.environ.get("SK_X361_KOK", str(KOK))) / "CryptoHighway"
 HERO = CH / "NewComponents/Activity/CharacterHeroCard.swift"
 NABIZ = CH / "Utils/AmbientNabiz.swift"
 ACTIVITY_DIZINLERI = (CH / "View/Main/Activity", CH / "NewComponents/Activity")
+# Activity'ye gömülen öteki klasör bileşenleri (ActivityView gövdesindeki çağrılar; denetim tur 17 madde 2).
+GOMULU_DIZIN = (CH / "View/Main/Signal", CH / "Components/Signal")
+GOMULU = ("Components/LFAGame/FocusChamberEnvironment.swift", "NewComponents/Common/IdentityLinesRail.swift",
+          "Components/TrueMind/TrueMindCard.swift", "Components/KeyNetwork/KeyNetworkSerit.swift",
+          "Components/Common/TradingDisclaimerFooter.swift", "Components/Common/AltSeritAcikligi.swift",
+          "Components/Tutorial/CoachmarkEngine.swift")
+DESENLER = {
+    "TimelineView(": r"TimelineView\s*\(",
+    "TimelineSchedule tipi": r"\b(AnimationTimelineSchedule|PeriodicTimelineSchedule|EveryMinuteTimelineSchedule)\b",
+    "repeatForever": r"\.\s*repeatForever\b",
+    "Timer": r"\bTimer\s*\.\s*(publish|scheduledTimer)\b|\bTimer\s*\(",
+    "CADisplayLink": r"\bCADisplayLink\b",
+    "AmbientBreath(": r"\bAmbientBreath\s*\(",
+    "phase/keyframe animator": r"\b(phaseAnimator|keyframeAnimator|PhaseAnimator|KeyframeAnimator)\b",
+}
+# Bilinçli istisnalar — (dosya, desen) → TAM sayı. Gerekçe docstring'de.
+ISTISNA = {
+    ("Components/LFAGame/FocusChamberEnvironment.swift", "repeatForever"): 3,   # doktrinli zemin, X379
+    ("Components/Tutorial/CoachmarkEngine.swift", "repeatForever"): 1,          # coachmark turu nabzı
+}
 
 
 def yorumsuz(metin: str) -> str:
@@ -128,17 +162,44 @@ def main() -> int:
         if "transform.scale" in d or "CAAnimationGroup" in d:
             ih.append("C `.cember` animasyonunda ölçek var (eski halka ölçeksizdi).")
 
+    # P
+    kapi = re.search(r"private var nabizAcik: Bool \{(.*?)\}", nabiz)
+    for parca, neden in (
+        ("@State private var dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled", "Düşük Güç durumu gözlenmiyor"),
+        ("@AppStorage(EffectsSettings.kAmbient) private var ambientAyari: Bool = true", "«ambient» ayarı gözlenmiyor"),
+        ("publisher(for: Notification.Name.NSProcessInfoPowerStateDidChange) .receive(on: RunLoop.main)) { _ in "
+         "dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled }", "güç bildirimi `dusukGuc`u tazelemiyor"),
+    ):
+        if parca not in nabiz:
+            ih.append(f"P {neden}: `{parca[:70]}…` yok.")
+    if not kapi or "&& ambientAyari" not in kapi.group(1) or "&& !dusukGuc" not in kapi.group(1):
+        ih.append("P kapı (`nabizAcik`) gözlenen iki değeri okumuyor — değişince yeniden değerlendirilmez.")
+
     # A
-    yasaklar = ("AmbientBreath(", "TimelineView(.animation", "TimelineView(.periodic", "TimelineView(.everyMinute")
-    dosyalar = sorted(p for dz in ACTIVITY_DIZINLERI for p in dz.glob("*.swift"))
-    if len(dosyalar) < 10:
-        print(f"Y0 🔴 VAKUM: Activity dosyası {len(dosyalar)} (≥ 10 beklenir).")
+    act = sorted(p for dz in ACTIVITY_DIZINLERI for p in dz.glob("*.swift"))
+    if len(act) < 10:
+        print(f"Y0 🔴 VAKUM: Activity dosyası {len(act)} (≥ 10 beklenir).")
         return 1
+    eksik = [g for g in GOMULU if not (CH / g).is_file()] + [str(d) for d in GOMULU_DIZIN if not any(d.glob("*.swift"))]
+    if eksik:
+        print(f"Y0 🔴 VAKUM: gömülü bileşen dosyası yok: {eksik}")
+        return 1
+    dosyalar = sorted(set(act) | {p for d in GOMULU_DIZIN for p in d.glob("*.swift")} | {CH / g for g in GOMULU})
+    istisna_gorulen = {k: 0 for k in ISTISNA}
     for p in dosyalar:
-        t = duz(yorumsuz(p.read_text(encoding="utf-8")))
-        for y in yasaklar:
-            if y in t:
-                ih.append(f"A {p.relative_to(CH)}: `{y}` — Activity'de kare başına SwiftUI sürücüsü.")
+        t = yorumsuz(p.read_text(encoding="utf-8"))
+        rel = str(p.relative_to(CH))
+        for ad, desen in DESENLER.items():
+            n = len(re.findall(desen, t))
+            if (rel, ad) in ISTISNA:
+                istisna_gorulen[(rel, ad)] = n
+                continue
+            if n:
+                ih.append(f"A {rel}: `{ad}` × {n} — Activity'de kare başına / periyodik sürücü.")
+    for (rel, ad), beklenen in ISTISNA.items():
+        if istisna_gorulen[(rel, ad)] != beklenen:
+            ih.append(f"A istisna {rel} `{ad}` {istisna_gorulen[(rel, ad)]} kez (kayıtlı {beklenen}) — istisna büyüdü ya da "
+                      f"kapandı; listeyi gerekçesiyle güncelle.")
 
     if ih:
         for s in ih:
@@ -146,8 +207,8 @@ def main() -> int:
         print(f"🔴 X361 ACTIVITY BOŞTA: {len(ih)} ihlal.")
         return 1
     print(f"✅ X361 ACTIVITY BOŞTA: hero halkası katman kipinde (`.cember` 3 pt · 0.05 ↔ 0.15 · normalize(120), "
-          f"eski eğriyle 1001 örnekte eşit) · `.cember` sözleşmesi (C) · Activity'nin {len(dosyalar)} dosyasında kare "
-          f"başına SwiftUI sürücüsü 0 (A)")
+          f"eski eğriyle 1001 örnekte eşit) · `.cember` sözleşmesi (C) · güç / ayar gözlenir (P) · Activity + gömülü "
+          f"{len(dosyalar)} dosyada {len(DESENLER)} desen, kare başına sürücü 0 (A; {len(ISTISNA)} adlı istisna)")
     return 0
 
 

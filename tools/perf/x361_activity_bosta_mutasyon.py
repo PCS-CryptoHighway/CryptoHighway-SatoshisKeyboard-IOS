@@ -19,6 +19,9 @@ HERO = C + "NewComponents/Activity/CharacterHeroCard.swift"
 NABIZ = C + "Utils/AmbientNabiz.swift"
 ACT = C + "View/Main/Activity/ActivityView.swift"
 GOREV = C + "NewComponents/Activity/QuestStripView.swift"
+FCE = C + "Components/LFAGame/FocusChamberEnvironment.swift"
+SIGNAL = C + "View/Main/Signal/Signal.swift"
+KOC = C + "Components/Tutorial/CoachmarkEngine.swift"
 
 HALKA = ('                    AmbientNabiz(screenKey: "activity.heroRing",\n'
          '                                 renk: isPrestige ? Color.brandGold : accent,\n'
@@ -58,6 +61,27 @@ MUTANTLAR = [
      "TimelineView(.periodic(from: .now, by: 1)) { context in", "A"),
     ("M15 Activity sayfasına animasyon takvimi (aynı tür)", ACT, "            LFASlashOverlay()\n",
      "            LFASlashOverlay()\n            TimelineView(.animation) { _ in Color.clear }\n", "A"),
+    # P · güç / ayar gözlemi (denetim tur 17 madde 1)
+    ("M16 güç bildirimi dinlenmez (Düşük Güç'te halka atmaya devam eder)", NABIZ,
+     "                dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled\n", "", "P"),
+    ("M17 kapı gözlenen güç durumunu okumaz", NABIZ, "            && !dusukGuc\n", "", "P"),
+    ("M18 kapı gözlenen ayarı okumaz", NABIZ, "            && ambientAyari\n", "", "P"),
+    # A · denetim tur 17 madde 2 kaçış mutantları (E1–E4) + gömülü kapsam + istisna sayısı
+    ("M19 satır kırık TimelineView (E1)", ACT, "            LFASlashOverlay()\n",
+     "            LFASlashOverlay()\n            TimelineView(\n                .animation(minimumInterval: 0.05)) { _ in Color.clear }\n", "A"),
+    ("M20 AnimationTimelineSchedule tipiyle (E2)", GOREV, "    var body: some View {\n",
+     "    private let x = AnimationTimelineSchedule(minimumInterval: 0.05)\n    var body: some View {\n", "A"),
+    ("M21 hero'da repeatForever (E3)", HERO, "    private var avatar: some View {\n",
+     "    private func nabizKur() { withAnimation(.easeInOut.repeatForever()) { } }\n    private var avatar: some View {\n", "A"),
+    ("M22 Timer.publish (E4)", HERO, "    private var avatar: some View {\n",
+     "    private let saat = Timer.publish(every: 0.05, on: .main, in: .common)\n    private var avatar: some View {\n", "A"),
+    ("M23 gömülü Signal'de 20 fps takvim", SIGNAL, "struct Signal: View {",
+     "private let sx = 1\nstruct Signal: View {\n    private func t() -> some View { TimelineView(.animation) { _ in Color.clear } }", "A"),
+    ("M24 dünya zemininde dördüncü repeatForever (istisna büyür)", FCE,
+     "        withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }\n",
+     "        withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }\n        withAnimation(.linear.repeatForever()) { flash = 1 }\n", "A"),
+    ("M25 coachmark nabzı kalkar (istisna kapandı, liste bayat)", KOC,
+     ".easeInOut(duration: 1.2).repeatForever(autoreverses: true)", ".easeInOut(duration: 1.2)", "A"),
     ("KONTROL yorum satırı", HERO, "    private var avatar: some View {", "    // kontrol\n    private var avatar: some View {", None),
 ]
 
@@ -72,7 +96,8 @@ def main() -> int:
     tamam = 0
     with tempfile.TemporaryDirectory(prefix="sk-x361-mut-") as d:
         kopya = Path(d)
-        for dz in ("View/Main/Activity", "NewComponents/Activity", "Utils"):
+        for dz in ("View/Main/Activity", "NewComponents/Activity", "Utils", "View/Main/Signal", "Components",
+                   "NewComponents/Common"):
             shutil.copytree(KOK / C / dz, kopya / C / dz, ignore=shutil.ignore_patterns("*.png", "*.json"))
         k, c = kos(kopya)
         print(f"M0 temiz kopya exit={k}  {c.splitlines()[-1][:110] if c else ''}")
