@@ -778,7 +778,8 @@ fi
 # 2026-11-17 · iOS sk-x414-tarama2-a (X414 · TF 2017 son tarama 2 ae87f5b3 ✗A ✗D): 670 + x414_tarama2_guard (A1 Kapat tuşu hücresi ≥ 44, yazı aynı, satırda yazı ortası hizalı · A2 hücre yalnız başlığın üst boşluğuna, şeride inmez · A3 beyan şeridi iz kodunu kendi içinde tutar, şerit ≥ 44 · A4 `SKIzKodu` komşu payı (`skIzKomsuPayi`), katman aynı alanı tanır · A5 geometri swiftc · D1 Fun grafik başlığı `SKSigmaMerdiveni`, taşınca başlık TAM rozetler altta; mutasyon `x414_tarama2_mutasyon.py` 36/36; tuş satırı ≥ 44 − üst boşluk, ilk karede) = 671.
 # 2026-11-17 · iOS sk-x415-tarama2-b (X415 · TF 2017 tarama 2 ae87f5b3 ✗B ✗C): 670 + x415_tarama2_guard (B1 bilgi balonu glif · başlık · mesaj ölçekli, görünüm metin boyunu okur · B2 tek çapa .body · S1 Çetele sayısı uygulama dilinin binlik ayracıyla · S2 swiftc canlı şablon · Ş1 kaynak satırı ViewThatFits, ayraç bölünmez · Ş2 düğüm ızgarası ölçülür · K kardeş ölçek 0 (if / ForEach gövdesi + saklı font dahil) · KR her ölçekli yazı kendi rolünün çapası (tablo RDLYazi.swift'ten) · VK vakum; mutasyon `x415_tarama2_mutasyon.py` 50/50) = 671.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10h): 671 + x415_tarama2_guard = 672.
-NOBET_TABANI=672
+# 2026-11-17 · iOS sk-x417-ax1-pro (X417 · TF 2017 son tarama 3 bb93d7ef AX1 ✗2 ✗3 ✗6 ✗7): 672 + x417_ax1_pro_guard (F1 Pro fiyat kartı sığmazsa alt alta, tetik ölçüm · A1 aralık satırı iz kodu çiplerin altında, hücreler birbirine binmez · K1 kapı kartı etiketleri Grid, kelime ortası bölünme yok · S1 dilim kontrolü ortak oran + tabanda alt alta · T1 Train sayaçları SKSigmaMerdiveni + alt alta · M1 mod seçici aynı kural · G1 swiftc geometri; mutasyon `x417_ax1_pro_mutasyon.py`) = 673.
+NOBET_TABANI=673
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

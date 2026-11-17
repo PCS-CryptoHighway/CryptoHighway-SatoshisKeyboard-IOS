@@ -1,3 +1,22 @@
+## 2026-11-17 · iOS X417 · TF 2017 son tarama 3 (bb93d7ef) AX1 ✗2 ✗3 ✗6 ✗7 · dal `sk-x417-ax1-pro` ← origin/sk bb93d7ef · worktree `IOS-x417` · dd `~/sk-data/dd-x417` · **push yok, iniş orkestranın**
+
+«İlerle»: Reader «Hepsini kapat» + Onay 294 kalem 1 (AX1 sınırı + XL–AX1 yüzey uyumu; DERSLER 241 · 244 i).
+
+| ✗ | Kök (bb93d7ef, dosya:satır) | Onarım (emsal) | Kare (`TF-2017-kanit/x417-ax1-pro/`) |
+|---|---|---|---|
+| 2 Pro fiyat kartı: fiyat / 24sa değerleri iki satır, haplar iz koduna biner | `CoinValue.swift:61-191` fiyat sütunu + 24 saat tablosu tek `HStack`; `:65-108` üst satır sıkışır | ölçümle «sığmazsa alt alta» (Onay 292 k5; `SKEmirKutuDuzeni` emsali): doğal fiyat + 8 + doğal tablo > kart eni → tablo fiyatın altına, sağa yaslı; üst satır `SKSigmaMerdiveni` (X414 Fun başlığı), tabanda rozetler + iz altta; fiyat `skTekSatir` | `sonra-{tr,en}-AX1-pro` ↔ `son-tarama-bb93d7ef/{tr,en}/w3-AX1-pro` |
+| 2 «Tü» kesik, koda değer | `TimeSelect.swift:29-38` beş çip + iz kodu tek satır | ölçümle kod çiplerin altına (K163 b: çip hücresi alt 0, kodun hücresi üst 0 — `skIzKomsuPayi`); `TimeButtons` doğal eni yayar | aynı kare |
+| 3 «ANAHT/AR», «AÇILA/N» | `KeyNetworkSerit.swift:138-149` etiket `.frame(width: 52)` | iki alan tek `Grid`; etiket doğal eninde tek satır, en az 52 (L aynı) | `sonra-{tr,en}-AX1-pro-{asagi,down}` ↔ `…/w5-AX1-pro-asagi` · `w6-AX1-pro-down` |
+| 3 «Pozisy…», «Open O…» | `DoctrineSegmentedControl.swift:60-62` `.inter(12)` + `lineLimit(1)` | ORTAK oran (Onay 294 1.d; `TerminalNumpad` / X412 emsali), tabanda dilimler alt alta (Onay 292 k5); ölçüde AX1'de yan yana sığdı | aynı kare |
+| 6 «KARNE OR…», «SCORECAR…» | `SKTrainKoku.swift:256-264` üç sayaç `HStack` | `SKSigmaMerdiveni { SKEsitIkiliDuzen }` + tasarsa alt alta; AX1'de alt alta | `sonra-{tr,en}-AX1-train*` ↔ `…/w5-AX1-train` |
+| 7 «SATOSHI'S KE…» | `SKKabukAnahtari.swift:56-60, 77-80` iki yaka `skTekSatir` (yaka başına ölçek) | `DoctrineSegmentedControl.dizilim` (aynı rol, aynı kural); AX1'de alt alta | `sonra-{tr,en}-AX1-{cekmece,drawer}` ↔ `…/w5-AX1-cekmece` · `w6-AX1-drawer` |
+
+- **L değişmedi:** `sonra-{tr,en}-L-*` ↔ `once-*-L-*` / `son-tarama-bb93d7ef/ab/yeni-L-*` (çekmece piksel farkı %1,5–1,9 yalnız arkadaki canlı fiyat bantları; yerleşim aynı).
+- **Nöbet:** `x417_ax1_pro_guard` (F1 · A1 · K1 · S1 · T1 · M1 · G1 swiftc · V1); mutasyon **35/35** (`x417_ax1_pro_karnesi.txt`). `dinamik_tip_taban` 1815 → **1814**. NT 672 → **673**. Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 673, kırmızı yok**. Debug build ✓, `Package.resolved` temiz.
+- **Kilit:** 22:26:17–22:30:16 · 22:35:48–22:37:33 (≤ 6 dk, ara ≥ 5 dk). Cihaz son hâl: aday bb93d7ef geri kurulu (dylib `12933c1e94a0`), TR · SK · metin boyu large.
+- **X256 (`sk-x256-pro-perf`) çakışması:** dal origin/sk'ye karşı zaten 7 dosyada çakışıyor (bu dilimden bağımsız); X256'nın `CoinValue` hunk'ları (`skKendiKatmani` × 3, `skTikIsiltisi` × 3) origin/sk'de var ve bu dalda korunuyor (yardımcılara taşındı). `ProCoinCard` · `CryptoView` · `SKKendiKatmani` dokunulmadı.
+- **Görülen, bu dilimde onarılmayan:** Pro «AVANTAJIN · KLAVYE YÜKSELTME · HENÜZ…» şeridi (`MarketProvenanceLine.swift:126-129`, tek satır sözleşmesi) AX1'de «…» ile bitiyor (L'de tam) → orkestraya kayıt.
+
 ## 2026-11-17 · iOS X415 · 39-delta Ş-D1 · Ş-D2 · KARAR (a) · dal `sk-x415-tarama2-b` · **push yok**
 
 - **KARAR (a) (orkestra, 39-delta; dayanak DERSLER (i) + Onay 294 kalem 1):** 13 büyük başlık puntosunun rol çapasını aldı — 22–28 pt `.title2` (Doktrin adı · TEKRAR DENE · Item Reforge · Loadout · Loadout & Stats · Fight ilk kural · Caravan kademe adı · satın alma töreni başlığı 22/26), 32 pt `.largeTitle` (MINERIFT · CLASH · DŌJŌ · set adı · giyili set adı). `KARDES_IZIN` boş.
