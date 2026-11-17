@@ -73,6 +73,12 @@ MUTANTLAR = [
     ("M49 kart oranı sabit", OL, "private func uzunKarti(_ baslikOlcegi: CGFloat) -> some View {",
      "private func uzunKarti(_ oran: CGFloat) -> some View {\n        let baslikOlcegi: CGFloat = 1", "B4"),
     ("M50 dizilim bloğu işaretsiz", OL, "    // UFUK-DIZILIM:SON\n", "", "V1"),
+    ("M51 uzun ufuk etiketi satır eniyle", OL, "                    .skSozcukIdeali(AppLocale.t(\"signal.trendProbability\"))\n                Rectangle()\n                    .frame(height: 1)\n                    .foregroundStyle(Color.rdlMetin.opacity(0.1))\n                    .padding(.vertical, normalizeHeight(16))\n\n                ZStack(alignment: .center)",
+     "                Rectangle()\n                    .frame(height: 1)\n                    .foregroundStyle(Color.rdlMetin.opacity(0.1))\n                    .padding(.vertical, normalizeHeight(16))\n\n                ZStack(alignment: .center)", "B5"),
+    ("M52 makro hüküm satır eniyle", OL, "                    .skSozcukIdeali(Self.makroHukmu(signalVM.signalData?.mtpiValue))\n", "", "B5"),
+    ("M53 ideal satır eni", OL, 'joined(separator: "\\n")', 'joined(separator: " ")', "B5"),
+    ("M54 somut öneride ideal", OL, "guard proposal.width == nil else { return ana.sizeThatFits(proposal) }", "_ = proposal", "B5"),
+    ("M55 ForEach ölçü", OL, "\n// SOZCUK-IDEALI:SON\n", "\nprivate var _x: some View { ForEach(0..<1) { _ in EmptyView() } }\n// SOZCUK-IDEALI:SON\n", "B5"),
     # denetim tur 20 · 13 (a)(b) + şart 1
     ("M25 kap yan yana HStack", TR, "            ZStack {\n                // Eksen sayıları",
      "            HStack(spacing: 0) {\n                // Eksen sayıları", "E2"),

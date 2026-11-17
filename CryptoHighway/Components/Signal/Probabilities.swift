@@ -95,6 +95,7 @@ struct Probabilities: View {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
+                    .skSozcukIdeali(Self.makroHukmu(signalVM.signalData?.mtpiValue))
 
                 Rectangle()
                     .frame(height: 1)
@@ -181,6 +182,7 @@ struct Probabilities: View {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
+                    .skSozcukIdeali(AppLocale.t("signal.trendProbability"))
                 Rectangle()
                     .frame(height: 1)
                     .foregroundStyle(Color.rdlMetin.opacity(0.1))
@@ -237,6 +239,7 @@ struct Probabilities: View {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
+                    .skSozcukIdeali(AppLocale.t("signal.trendProbability"))
                 Rectangle()
                     .frame(height: 1)
                     .foregroundStyle(Color.rdlMetin.opacity(0.1))
@@ -299,3 +302,43 @@ struct Probabilities: View {
     }
     .environmentObject(SignalViewModel())
 }
+
+// SOZCUK-IDEALI:BAS
+/// Onay 294 · 1.g — yan yana dizilimin ölçüsü SÖZCÜK ortasından kırılmadır, satır sığması değil: kart etiketleri
+/// («Trend Probability / Indicator», makro hüküm) dar kartta sözcük sınırından alt satıra iner (bugünkü hâl). Bu yüzden
+/// etiketin İDEAL eni (ViewThatFits'in ölçtüğü) en uzun SÖZCÜĞÜNÜN enidir; somut öneride metin aynen çizilir. Ölçüldü
+/// (cihaz, EN · L · 402 pt): satır enini ideal sayınca yan yana dizilim gereksiz yere alt altaya düşüyordu
+/// (`TF-2017-kanit/x403-metin-boyu/ara/en-L-signal-alt-alta-BEKLENMEDIK.png`).
+private struct SKSozcukIdealDuzeni: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let ana = subviews.first else { return .zero }
+        guard proposal.width == nil else { return ana.sizeThatFits(proposal) }
+        let en = subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0
+        let boy = ana.sizeThatFits(ProposedViewSize(width: en, height: nil)).height
+        return CGSize(width: en, height: boy)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+        for s in subviews.dropFirst() {
+            s.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .zero)
+        }
+    }
+}
+
+private extension View {
+    /// Etiketin ideal eni = en uzun sözcüğün eni (aynı rol, ölçü kopyaları çizilmez).
+    func skSozcukIdeali(_ metin: String) -> some View {
+        SKSozcukIdealDuzeni {
+            self
+            // Ölçü kopyası: her sözcük kendi satırında → ideal eni en uzun sözcüğün eni. `ForEach` YOK: aday
+            // görünümlerde aynı kimlikli `ForEach` `ViewThatFits`i düşürüyordu (`LongShortSheet` notu).
+            Text(verbatim: metin.split(whereSeparator: { $0 == " " || $0 == "\n" }).joined(separator: "\n"))
+                .rdlYazi(.etiket)
+                .fixedSize()
+                .hidden()
+        }
+    }
+}
+// SOZCUK-IDEALI:SON

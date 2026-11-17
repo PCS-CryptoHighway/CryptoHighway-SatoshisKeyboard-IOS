@@ -120,6 +120,7 @@ YASALAR = {
     "B2": "aday sırası şerit merdiveninden",
     "B3": "yan yana eşit üçte bir · alt alta · son çare",
     "B4": "başlıkta kendi ölçeği / ölçü düzeneği yok",
+    "B5": "etiket ideali en uzun sözcük (yan yana gereksiz düşmez)",
 }
 
 
@@ -346,6 +347,28 @@ def main() -> int:
     for k in ("makroKarti", "ortaKarti", "uzunKarti"):
         if f"private func {k}(_ baslikOlcegi: CGFloat) -> some View {{" not in ok:
             yasa["B4"].append(f"{k} oranı adaydan almıyor")
+
+    # B5 · sözcük ideali (X403, cihaz: EN L'de satır eni ideal sayılınca yan yana gereksiz alt altaya düşüyordu)
+    if len(re.findall(r'Text\(AppLocale\.t\("signal\.trendProbability"\)\)\s*\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\([^)]*\)\s*'
+                      r'\.multilineTextAlignment\(\.center\)\s*\.skSozcukIdeali\(AppLocale\.t\("signal\.trendProbability"\)\)', ok)) != 2:
+        yasa["B5"].append("iki ufuk etiketi sözcük idealiyle ölçülmüyor")
+    if not re.search(r"Text\(verbatim: Self\.makroHukmu\(signalVM\.signalData\?\.mtpiValue\)\)[\s\S]{0,200}?"
+                     r"\.skSozcukIdeali\(Self\.makroHukmu\(signalVM\.signalData\?\.mtpiValue\)\)", ok):
+        yasa["B5"].append("makro hüküm sözcük idealiyle ölçülmüyor")
+    si = re.search(r"// SOZCUK-IDEALI:BAS\n(.*?)// SOZCUK-IDEALI:SON", olas, re.S)
+    if not si:
+        yasa["V1"].append("SOZCUK-IDEALI bloğu yok")
+    else:
+        b = kodsuz(si.group(1))
+        if "guard proposal.width == nil else { return ana.sizeThatFits(proposal) }" not in b:
+            yasa["B5"].append("somut öneride metin aynen çizilmiyor")
+        if "let en = subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0" not in b \
+                or 'joined(separator: "\\n")' not in b or ".fixedSize()" not in b or ".hidden()" not in b:
+            yasa["B5"].append("ideal en, sözcük başına satırlı gizli kopyadan değil")
+        if ".rdlYazi(.etiket)" not in b:
+            yasa["B5"].append("ölçü kopyası etiket rolünde değil")
+    if "ForEach(" in ok:
+        yasa["B5"].append("Probabilities'te ForEach (ViewThatFits adaylarında aynı kimlik çöker)")
 
     kirmizi = [k for k, v in yasa.items() if v]
     for k in YASALAR:

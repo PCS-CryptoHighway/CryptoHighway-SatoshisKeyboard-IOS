@@ -22,6 +22,11 @@
   ✓ M48 makro kendi ölçeğine döner → B4 (rc=1, beklenen 1)
   ✓ M49 kart oranı sabit → B4 (rc=1, beklenen 1)
   ✓ M50 dizilim bloğu işaretsiz → V1 (rc=2, beklenen 2)
+  ✓ M51 uzun ufuk etiketi satır eniyle → B5 (rc=1, beklenen 1)
+  ✓ M52 makro hüküm satır eniyle → B5 (rc=1, beklenen 1)
+  ✓ M53 ideal satır eni → B5 (rc=1, beklenen 1)
+  ✓ M54 somut öneride ideal → B5 (rc=1, beklenen 1)
+  ✓ M55 ForEach ölçü → B5 (rc=1, beklenen 1)
   ✓ M25 kap yan yana HStack → E2 (rc=1, beklenen 1)
   ✓ M26 tek sayıya scaleEffect → E1 (rc=1, beklenen 1)
   ✓ M27 tek sayıya skYaziOlcegi → E1 (rc=1, beklenen 1)
@@ -41,4 +46,4 @@
   ✓ M24 SKMetinSozlesmesi yok → V1 (rc=2, beklenen 2)
   ✓ K3 yorumda sabit oran yeşil kalır (rc=0)
   ✓ K1 yorumda eski skTekSatir yeşil kalır (rc=0)
-X384 + X385 mutasyon: 43/43
+X384 + X385 mutasyon: 48/48
