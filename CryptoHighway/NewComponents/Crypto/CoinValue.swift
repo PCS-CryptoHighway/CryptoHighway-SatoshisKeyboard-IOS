@@ -38,10 +38,14 @@ struct CoinValue: View {
 
     /// X259 — gösterilen 24 saat aralığı: CoinGecko uçları canlı tikle birleşik (min/max), uydurma yok.
     private var aralik24: SK24SaatAraligi.Goruntu { SK24SaatAraligi.goster(dusuk: low24, yuksek: high24, canli: price) }
-    /// X346 + X353: «—» (bilinmiyor = `nil`) yön rengi almaz; bilinen sayı kendi işaretinin renginde.
-    private func yonRengi(_ deger: Double?) -> Color { deger.map { $0 < 0 ? Color.rdlZararCH : Color.rdlKazancCH } ?? Color.rdlSoluk }
-    private var tutarRengi: Color { yonRengi(change) }
-    private var yuzdeRengi: Color { yonRengi(changePct) }
+    /// X346 + X353: «—» (bilinmiyor = `nil`) yön rengi almaz. X381 · Onay 292 Kalem 1: işaret VE renk ekranda basılan
+    /// (yuvarlanmış) değerden, tutar ve yüzde her biri kendi metninden (`skYonRengi`); sıfır görünen değer işaretsiz +
+    /// nötr (bilinen tam 0 da, yuvarlanınca 0 da: eskiden ikisi de yeşil, minik artı «+$0.00»).
+    private var tutarGovdesi: String? { change.map { change in SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } }
+    private var tutarYonu: Int { tutarGovdesi.map(skGovdeYonu) ?? 0 }
+    private var tutarMetni: String { tutarGovdesi.map { (tutarYonu > 0 ? "+" : "") + $0 } ?? "—" }
+    private var tutarRengi: Color { skYonRengi(tutarYonu, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) }
+    private var yuzdeRengi: Color { skYonRengi(SKSayi.yuzdeYonu(changePct ?? .nan), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) }   // nil → .nan → 0 (soluk)
 
     // Live Pulse — her fiyat tick'inde yön rengiyle atan canlı nabız (yeşil↑ /
     // kırmızı↓). Piyasa "nefes alır"; canlı market verisi göstergesi (SIMULATED
@@ -87,8 +91,7 @@ struct CoinValue: View {
                         SKSanalDolarRozeti()
                     } else {
                         Text(AppLocale.t("sim.badge"))
-                            .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                            .skHarfAraligi(1)
+                            .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                             .foregroundStyle(Color.rdlSoluk)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, normalizeHeight(2))
@@ -125,7 +128,7 @@ struct CoinValue: View {
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
                     // işareti basan '$-' bitti).
-                    Text(change.map { change in (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } ?? "—")
+                    Text(tutarMetni)
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(tutarRengi)
                         .contentTransition(.numericText())

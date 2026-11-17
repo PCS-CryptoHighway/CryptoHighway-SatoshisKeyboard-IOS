@@ -103,6 +103,16 @@ MUTANTLAR: list[tuple[str, str | None, str | None, str, str | None]] = [
     ("M30 Mağaza görünmezken isteği düşürür", MAGAZA,
      "            guard ekranda else { bekleyenSira = istek.sira; return }\n", "            guard ekranda else { return }\n", "B"),
     ("M31 Mağaza göründüğünde bekleyeni uygulamaz", MAGAZA, "            bekleyeniUygula()\n", "", "B"),
+    # tur 18 delta (67408a1a) madde 4: doğru satırları boşa çıkaran AYNI düzey satır
+    ("M32 (d) require'dan önce erken ekleme + return", TAM, BEKLE,
+     "        if nav.viewControllers.count < 99 { nav.view.addGestureRecognizer(pan); return }\n" + BEKLE, "K"),
+    ("M33 (d') require'dan önce çok satırlı erken return", TAM, BEKLE,
+     "        if nav.viewControllers.count < 99 {\n            return\n        }\n" + BEKLE, "K"),
+    ("M34 (d'') require'dan önce koşulsuz ekleme", TAM, BEKLE, EKLE + BEKLE, "K"),
+    ("M35 (e) ac kapanışında acikCip gölgelenir", DURUM, SECILDI, SECILDI + "                let acikCip: String? = nil\n", "Y"),
+    ("M36 (e') ac kapanışında baskaSekme gölgelenir", DURUM, SECILDI, SECILDI + "                let baskaSekme = true\n", "Y"),
+    ("M37 (e'') ac kapanışında acikCip koşulda yeniden bağlanır", DURUM, SECILDI,
+     SECILDI + "                if let acikCip = Optional<String>.none { _ = acikCip }\n", "Y"),
     ("KONTROL yorum satırı", TAM, "// MARK: - Gesture Subclass (tanımlama için)", "// MARK: - Gesture Subclass (tanımlama için) · kontrol", None),
 ]
 

@@ -2419,8 +2419,8 @@
 "purchase.path.title" = "THE %@'S PATH";
 "purchase.path.doctrineFallback" = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
 "purchase.path.walked" = "Not a purchase — the path the %@ has already walked. The world remembers it.";
-"purchase.path.dayStreak" = "DAY STREAK";
-"purchase.path.dayStreakGain" = "DAY STREAK · +%@";
+"purchase.path.dayStreak" = "DAILY STREAK";
+"purchase.path.dayStreakGain" = "DAILY STREAK · +%@";
 "purchase.path.peakCombo" = "PEAK COMBO";
 "purchase.path.rank" = "%@ RANK";
 "purchase.action.active" = "ACTIVE";
@@ -2697,7 +2697,7 @@
 "a11y.measure.zero" = "%@ not measured yet";
 "a11y.rank.has" = "Rank %d";
 "a11y.rank.zero" = "No rank yet, unsealed";
-"a11y.noun.dayStreak" = "day streak";
+"a11y.noun.dayStreak" = "Daily Streak";
 "a11y.noun.dayStreak.count" = "day streak";
 "a11y.noun.dayReturnStreak" = "day return streak";
 "a11y.noun.bestReturnStreak" = "best return streak";
@@ -4994,6 +4994,7 @@
 "signal.history.exit" = "Exit";
 "signal.leaderboard.tab.executions" = "EXECUTIONS";
 "signal.streak.day" = "day";
+"signal.xp.none" = "%@ XP";
 "silkroad.filter.all" = "All";
 "silkroad.insufficient.bidAsk" = "BID/ASK";
 "terminal.tab.gold" = "Gold";
@@ -5036,7 +5037,7 @@
 "lfa.equipment.cryptoTitle" = "CRYPTO EQUIPMENT";
 "lfa.equipment.empty" = "No items available";
 "omegatsu.result.chainComplete" = "CHAIN COMPLETE";
-"omegatsu.result.dailyStreakBonus" = "daily streak bonus";
+"omegatsu.result.dailyStreakBonus" = "Daily Streak bonus";
 "omegatsu.result.lfaAgain" = "LASER FOCUS AGAIN";
 "omegatsu.result.tryAgain" = "TRY AGAIN";
 "harvest.title" = "Harvest Profits";
@@ -5102,7 +5103,7 @@
 "orderHub.week.vanguard" = "VANGUARD · THIS WEEK";
 "coin.desc.less" = "Show Less";
 "coin.desc.more" = "Read More";
-"streak.hero.sub.days" = "day streak";
+"streak.hero.sub.days" = "DAILY STREAK";
 "streak.hero.sub.start" = "the chain starts here";
 "streak.cta.continue" = "PLAY TO CONTINUE STREAK";
 "streak.cta.begin" = "PLAY TO BEGIN THE CHAIN";
@@ -6132,6 +6133,7 @@
 
 /* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
 "activity.market.openCount" = "OPEN";
+"activity.market.openCount.none" = "%@ OPEN";
 
 /* dil-rol düzeltme turu 2 — üst şerit eşitleme zamanı (sabit EN "just now / 5m ago" idi). */
 "nav.sync.now" = "just now";

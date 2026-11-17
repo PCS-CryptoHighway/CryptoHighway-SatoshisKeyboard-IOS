@@ -84,6 +84,8 @@ KAYIT = [
     # 3. dalga birleşimi (piyasa I-K6-6 kaldıraç/adet SKSayi'ya geçti, rol `.etiket`)
     ("SK/Ekranlar/Manipulation/SKManipBileti.swift", "RDLCarpanliMetin(SKSayi.kaldirac(p.leverage", None),
     ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift", "RDLCarpanliMetin(SKSayi.carpan(Double(r.trades)", None),
+    # Onay 293 kalem 2 (2026-11-17): Item Terminal nabız şeridi `.rdlYazi(.bolum)` — «98 HAZIR — BİLDİRİMLER 98x».
+    ("NewComponents/Common/PulseCollectStrip.swift", "RDLCarpanliMetin(stripLabel)", None),
 ]
 
 # K1 · (dil, girdi, beklenen)
@@ -95,6 +97,11 @@ VEKTOR = [
     # birlesim-6 tur 15 · RN Blok 82 (sk-rn-carpan-x) aynası: manip etiketi + sayı/harf komşulu x.
     ("en", "50.0x · $500.00", "50.0x · $500.00"), ("tr", "50,0x · 500,00 $", "50,0x · 500,00 $"),
     ("en", "4x4 b2x x2", "4X4 B2X X2"),
+    # Onay 293 kalem 2 · nabız şeridi kesin baytları (okur dosyası sha 7080c7bbc681 · f6ddea338760 · d65fff963a7c · 27bb4531a4e2).
+    ("tr", "98 HAZIR — BİLDİRİMLER 98x", "98 HAZIR — BİLDİRİMLER 98x"),
+    ("en", "102 READY — NOTICES 102x", "102 READY — NOTICES 102x"),
+    ("tr", "3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER 2x", "3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER 2x"),
+    ("en", "3 READY — DAILY RETURN, DAILY QUESTS 2x", "3 READY — DAILY RETURN, DAILY QUESTS 2x"),
 ]
 
 K4_CIPA = 'Text(verbatim: SKKlavyeMerdiveni.kaldiracYazisi(k, dil: d))\n    .rdlYazi(.etiket)\n'

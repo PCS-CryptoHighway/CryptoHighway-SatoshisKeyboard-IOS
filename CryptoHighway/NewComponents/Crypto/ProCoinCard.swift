@@ -24,9 +24,9 @@ struct ProCoinCard: View {
 
     private var changeColor: Color {
         guard yuzdeBilinen else { return .rdlSoluk }
-        // X353 (KARAR 163: liste = Piyasa başlığı = Pro başlığı): bilinen tam 0 bir SAYIDIR — işaretsiz, eksi olmayan
-        // yönün renginde (arama satırı `FavoritesRow`, Piyasa başlığı `CoinAction`, istatistik kartı ile tek davranış).
-        return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan
+        // X353 (KARAR 163: liste = Piyasa başlığı = Pro başlığı): bilinen tam 0 bir SAYIDIR. X381 · Onay 292 Kalem 1:
+        // renk basılan (2 haneye yuvarlanmış) yüzdenin yönünden — sıfır görünen «%0,00» işaretsiz + nötr (`skYonRengi`).
+        return skYonRengi(SKSayi.yuzdeYonu(dayChangePct), kar: Color.brandCyan, zarar: Color.brandRed.opacity(0.85))
     }
 
     private var changeText: String {

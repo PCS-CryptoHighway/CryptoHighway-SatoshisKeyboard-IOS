@@ -372,6 +372,13 @@ func skMetinYonu(_ metin: String) -> Int {
     metin.hasPrefix("-") ? -1 : (metin.hasPrefix("+") ? 1 : 0)
 }
 
+/// X381 · Onay 292 Kalem 1 — yalnız eksiyi taşıyan basılan tutar METNİNİN yönü (`SKSayi.fark` · kısa tutar: «$0,50» ·
+/// «-$1,2K» · «$0,00»): gövdede 1–9 rakamı yoksa 0 (sıfır görünen değer işaretsiz + nötr), «-» önde −1, yoksa +1.
+func skGovdeYonu(_ metin: String) -> Int {
+    guard metin.contains(where: { ("1"..."9").contains($0) }) else { return 0 }
+    return metin.hasPrefix("-") ? -1 : 1
+}
+
 func skPiyasaOranRengi(_ oran: Double) -> Color {
     let y = SKStrikeBicim.yuvarla(oran * 100, basamak: 1)
     return y > 0 ? .rdlVeri : (y < 0 ? .rdlZarar : .rdlSoluk)

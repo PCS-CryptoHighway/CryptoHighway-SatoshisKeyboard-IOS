@@ -14,6 +14,11 @@ struct CoinStatsCard: View {
     /// Onay 291 kalem 2 — «24sa» «—»su GEÇİCİ mi (coin bağlamı: değer okunacak). Eşya bağlamında kaynak yok (kalıcı):
     /// `false`, etiket yok (denetim tur 13 § 7). Çağıran bilir.
     var degisim24Bekleniyor: Bool = false
+    /// Onay 292 Kalem 2 — kalıcı «—» VoiceOver'da `ZeroLaw.unknown` («BİLİNMİYOR» / «UNKNOWN»; alan adı ayrı öğe olarak hemen
+    /// önce okunur). 1 sa · 24 sa değişimi yalnız değer okunmayacaksa kalıcı: çağıranın `degisim24Bekleniyor: false`ı (eşya
+    /// bağlamı, `statsVM` yüklenmez). 5 dk · 6 sa değişimi, 5 dk hacim, net hacim, işlem adedi her bağlamda kaynaksız
+    /// (`CoinStatsViewModel` X346 · X351).
+    private var degisimKaynaksiz: Bool { !degisim24Bekleniyor }
 
     private var sellRatio: Double? { buyRatio.map { 1.0 - $0 } }
 
@@ -23,11 +28,11 @@ struct CoinStatsCard: View {
             HStack(spacing: normalizeWidth(32)) {
                 // X358 tur 13 delta § 7 (HÜKÜM C): TR aynı kartın onaylı kardeşleri gibi küçük harf, boşluksuz («24sa» ·
                 // «5dk Hacim») → «5dk · 1sa · 6sa»; EN «5m · 1h · 6h» aynen. Eskiden anahtarsız literal (TR'de İngilizce).
-                changeItem(label: AppLocale.t("coin.stats.change5m"), value: change5m)
-                changeItem(label: AppLocale.t("coin.stats.change1h"), value: change1h)
-                changeItem(label: AppLocale.t("coin.stats.change6h"), value: change6h)
-                // Onay 291 kalem 2: yalnız «24sa» geçici (değer okunacak); 5m · 1h · 6h kaynaksız, etiket ALMAZ.
-                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor)
+                changeItem(label: AppLocale.t("coin.stats.change5m"), value: change5m, kalici: true)
+                changeItem(label: AppLocale.t("coin.stats.change1h"), value: change1h, kalici: degisimKaynaksiz)
+                changeItem(label: AppLocale.t("coin.stats.change6h"), value: change6h, kalici: true)
+                // Onay 291 kalem 2: yalnız «24sa» geçici (değer okunacak) «bekleniyor» alır; Onay 292 Kalem 2: kaynaksız «—» «BİLİNMİYOR».
+                changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor, kalici: degisimKaynaksiz)
             }
 
             // MARK: Vol row
@@ -39,6 +44,7 @@ struct CoinStatsCard: View {
                     Text(vol5m.map(formatShort) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(vol5m))
+                        .accessibilityLabel(vol5m.map(formatShort) ?? ZeroLaw.unknown)   // Onay 292 Kalem 2: kaynaksız «—»
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -49,6 +55,7 @@ struct CoinStatsCard: View {
                     Text(netVol.map(formatShort) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(changeColor(netVol))
+                        .accessibilityLabel(netVol.map(formatShort) ?? ZeroLaw.unknown)   // Onay 292 Kalem 2: kaynaksız «—»
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -70,6 +77,7 @@ struct CoinStatsCard: View {
                     Text(travers24h.map(formatCount) ?? "—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(travers24h == nil ? Color.rdlSoluk : Color.rdlMetin)
+                        .accessibilityLabel(travers24h.map(formatCount) ?? ZeroLaw.unknown)   // Onay 292 Kalem 2: kaynaksız «—»
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -100,8 +108,9 @@ struct CoinStatsCard: View {
     // MARK: - Helpers
 
     @ViewBuilder
-    private func changeItem(label: String, value: Double?, bekleyenSes: Bool = false) -> some View {
-        let color: Color = value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk
+    private func changeItem(label: String, value: Double?, bekleyenSes: Bool = false, kalici: Bool = false) -> some View {
+        // X381 · Onay 292 Kalem 1: renk basılan (2 haneye yuvarlanmış) yüzdenin yönünden; sıfır görünen «%0,00» nötr.
+        let color: Color = skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)
         HStack(spacing: normalizeWidth(4)) {
             Text(label)
                 .font(.inter(normalize(12), weight: .semibold))
@@ -112,7 +121,8 @@ struct CoinStatsCard: View {
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(color)
                 // Onay 291 kalem 2: bekleyen etiket yalnız «24sa» çağrısında (`bekleyenSes`); öteki alanlarda etiket = görünen bayt.
-                .sk24SaatSesi(metin, bekleniyor: bekleyenSes && value == nil)
+                // Onay 292 Kalem 2: kaynaksız (kalıcı) «—» → `ZeroLaw.unknown` (alan adı ayrı öğe, hemen önce okunur).
+                .sk24SaatSesi(value == nil && kalici ? ZeroLaw.unknown : metin, bekleniyor: bekleyenSes && value == nil)
         }
     }
 
@@ -146,8 +156,9 @@ struct CoinStatsCard: View {
         )
     }
 
+    /// X381 · Onay 292 Kalem 1: renk basılan kısa tutarın yönünden (`formatShort` metni); sıfır görünen «$0» nötr.
     private func changeColor(_ value: Double?) -> Color {
-        value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk
+        skYonRengi(value.map { skGovdeYonu(formatShort($0)) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)
     }
 
     /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).

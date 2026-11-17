@@ -29,6 +29,8 @@ MUTASYONLAR = [
      "                Text(verbatim: SKKlavyeMerdiveni.kaldiracYazisi(b.baslangic, dil: AppLocale.paraDili))"),
     ("M6 kombo sayacı büyük X", "K5", U / "NewComponents/Activity/InstantComboView.swift",
      'Text(verbatim: "\\(lfaStore.displayCombo)x")', 'Text(verbatim: "\\(lfaStore.displayCombo)X")'),
+    ("M8 nabız şeridi Text'e döner (Onay 293 kalem 2)", "K3", U / "NewComponents/Common/PulseCollectStrip.swift",
+     "                    RDLCarpanliMetin(stripLabel)\n", "                    Text(stripLabel)\n"),
     ("M7 rol deseni körleşir", "VAKUM", NOBET, 'ROL_UST = re.compile(r"\\.rdlYazi\\(\\.(?:"',
      'ROL_UST = re.compile(r"\\.rdlYaziYOK\\(\\.(?:"'),
 ]

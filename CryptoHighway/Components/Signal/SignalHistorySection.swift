@@ -252,7 +252,8 @@ private struct SignalHistoryCard: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
             Text(verbatim: SKSayi.yuzde(value, dil: AppLocale.paraDili, hane: 2))   // EN +1.25% · TR +%1,25
                 .rdlYazi(.buyukDeger)
-                .foregroundStyle(value >= 0 ? Color.rdlKazancCH : Color.rdlZararCH)
+                // X381 · Onay 292 Kalem 1: renk basılan yüzdenin yönünden; sıfır görünen «%0,00» nötr.
+                .foregroundStyle(skYonRengi(SKSayi.yuzdeYonu(value, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH))
                 .contentTransition(.numericText())
         }
     }

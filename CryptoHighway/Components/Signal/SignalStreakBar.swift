@@ -129,8 +129,9 @@ struct SignalStreakBar: View {
             Image(systemName: "bolt.fill")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(Color.brandAmber.opacity(0.9))
-            // ZERO LAW — birikim sayacı "0 XP" basmaz.
-            Text(progress.signalXp > 0 ? "\(progress.signalXp) XP" : "\(ZeroLaw.notYet) XP")
+            // ZERO LAW — birikim sayacı "0 XP" basmaz. Sıfırda EN "NOT YET XP",
+            // TR "XP · HENÜZ DEĞİL" (Onay 293 kalem 3b; sıra tabloda, `signal.xp.none`).
+            Text(progress.signalXp > 0 ? "\(progress.signalXp) XP" : AppLocale.t("signal.xp.none", ZeroLaw.notYet))
                 .rdlYazi(.satirMetni).bold()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

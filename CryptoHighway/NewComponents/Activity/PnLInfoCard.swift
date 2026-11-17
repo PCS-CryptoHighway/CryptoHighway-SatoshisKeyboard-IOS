@@ -31,8 +31,9 @@ struct PnlInfoCard: View {
     var descriptionSesi: String? = nil
 
     private var valueColor: Color {
-        guard let signal, signal != 0 else { return .rdlMetin }
-        return signal < 0 ? Color.brandRed : Color.brandGreen
+        // X381 · Onay 292 Kalem 1: renk basılan sanal $'ın (cent) yönünden; «$0.00» nötr = büyük değer tonu `rdlMetin`.
+        guard let signal else { return .rdlMetin }
+        return skYonRengi(P1XSymbol.yon(signal), kar: Color.brandGreen, zarar: Color.brandRed, notr: .rdlMetin)
     }
     var body: some View {
         VStack(alignment: .leading) {

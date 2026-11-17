@@ -113,7 +113,8 @@ def main() -> int:
             yasa["V"].append(f"{yol.name} okunamadı: {e}")
 
     # ── K · kenar jesti tek tanıyıcı ─────────────────────────────────────────────────────────────────────
-    kur = ust(govde(m["tam"], "private func installIfNeeded()"))
+    kur_govde = kodsuz(govde(m["tam"], "private func installIfNeeded()"))
+    kur = ust(kur_govde)
     if not kur:
         yasa["V"].append("`FullSwipeBack.installIfNeeded` bulunamadı")
     else:
@@ -124,6 +125,16 @@ def main() -> int:
             i_ekle = kur.index("nav.view.addGestureRecognizer(pan)")
             if i_bek > i_ekle:
                 yasa["K"].append("tam ekran jesti kenar jestini jest EKLENDİKTEN sonra bekliyor (ilk dokunuşta yarış)")
+            # tur 18 delta madde 4 (d): doğru satırlar yerinde ama ÖNCESİNDEKİ bir satır onları boşa çıkarabilir —
+            # `require`dan önce (her derinlikte) jest eklenmez ve kurulumdan çıkılmaz; tek serbest çıkış guard'ın
+            # `else { return }` dalı (gezgin yok · jest zaten kurulu · özel anahtar yok).
+            once = kur_govde[:kur_govde.find("pan.require(toFail: original)")]
+            if "addGestureRecognizer" in once:
+                yasa["K"].append("`installIfNeeded`: `pan.require(toFail: original)`dan ÖNCE `addGestureRecognizer` — jest "
+                                 "bekleme kurulmadan eklenir, kenardan geri iki pop (X366, tur 18 delta d)")
+            if re.search(r"\breturn\b", re.sub(r"else\s*\{\s*return\s*\}", "", once)):
+                yasa["K"].append("`installIfNeeded`: `require`dan önce guard dışı `return` — bekleme satırı atlanabilir "
+                                 "(tur 18 delta d)")
         except ValueError:
             yasa["K"].append("tam ekran jesti kenar jestinin başarısız olmasını KOŞULSUZ beklemiyor (`pan.require(toFail: original)` "
                              "`installIfNeeded`in üst düzeyinde yok ya da bir koşula gömülü) — kenardan geri iki etkileşimli pop "
@@ -186,6 +197,12 @@ def main() -> int:
                              "(`raydaAc` · `ac`: «!baskaSekme, acikCip == cip.ad» → `router.ayniCipCagrisi`) — X367")
         elif acs.index(satir) < acs.index("self?.cipSec(dunya, cip.ad)"):
             yasa["Y"].append("yerinde istek çip seçiminden önce yazılıyor (istek açılan sayfaya değil öncekine gider)")
+        # tur 18 delta madde 4 (e): `ac` kapanışında `acikCip` / `baskaSekme` yeniden bağlanırsa (gölgeleme) satır
+        # yerinde durur ama üst düzeyin okuduğu değeri görmez — çekmece yolu ölür.
+        for l in satirlar(ac):
+            if re.search(r"\b(?:let|var)\b[^=]*\b(?:acikCip|baskaSekme)\b", l) or re.search(r"\b(?:acikCip|baskaSekme)\b[^{}=]*\bin\b", l):
+                yasa["Y"].append(f"`raydaAc` · `ac` kapanışında `acikCip` / `baskaSekme` yeniden bağlanıyor (gölgeleme): «{l[:80]}» "
+                                 "— «aynı çip» koşulu üst düzeyin okumasını görmez (tur 18 delta e)")
         if "router.ayniCipCagrisi" in kodsuz(ray).replace(satir, ""):
             yasa["Y"].append("`raydaAc` yerinde isteği ikinci bir yerden de yazıyor")
     cg = govde(m["ray"], "private func cipGit(_ cip: SKCip)")

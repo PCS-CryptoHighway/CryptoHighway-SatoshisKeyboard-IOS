@@ -545,8 +545,7 @@ struct Wallet: View {
                 // TerminalValueCard · HistoryDetailView. Kapsül biçimi de
                 // CoinValue'dan BİREBİR (yeniden tasarım DEĞİL, aynı reçete).
                 Text(AppLocale.t("sim.badge"))
-                    .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                    .skHarfAraligi(1)
+                    .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                     .foregroundStyle(Color.rdlSoluk)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
@@ -765,7 +764,8 @@ struct Wallet: View {
         // X358 (denetim tur 10 delta 5 · X352 kapısı, Pro uPnL çubuğunun aynısı): Server toplamı gelmediyse «—» soluk;
         // eskiden bilinmeyen 0 «$0,00» basılıyordu. Gerçek 0 «$0,00» kalır.
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
+        // X381 · Onay 292 Kalem 1: Terminal uPnL çubuğuyla aynı rol → nötr ton `rdlSoluk` (eskiden `rdlMetin.opacity(0.5)`).
+        let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)
         let hasPositions = !positionsVM.openPositions.isEmpty
 
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -894,7 +894,8 @@ struct Wallet: View {
         let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)
         // X358: kartla aynı kapı — Server toplamı gelmediyse «—» soluk (Pro realize sayfasının kalıbı).
         let bilinen = realTimeVM.unrealizedPnlBilinen
-        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)
+        // X381 · Onay 292 Kalem 1: Terminal uPnL çubuğuyla aynı rol → nötr ton `rdlSoluk` (eskiden `rdlMetin.opacity(0.5)`).
+        let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)
         // dalga-8 (h.34 + KARAR 52): realize edilecek PnL P1X'tir → sanal $ (÷100).
         // Kâr "+$12.34", zarar "-$12.34" (eskiden eksi düşüyor, yalnız renk söylüyordu).
         let pnlString = !bilinen ? "—"

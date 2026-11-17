@@ -56,8 +56,7 @@ struct SearchAndFavoritesSheet: View {
                 // ⚠ Liste başına TEK mühür: satır başına koymak 200+ satırda
                 //    gürültü olur ve okunmayan uyarı, olmayan uyarıdır.
                 Text(AppLocale.t("sim.badge"))
-                    .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
-                    .tracking(0.5)
+                    .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))

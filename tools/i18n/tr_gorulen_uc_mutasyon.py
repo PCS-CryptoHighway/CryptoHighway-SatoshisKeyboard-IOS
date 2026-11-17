@@ -12,6 +12,11 @@ MUTASYON SINAVI — `tr_gorulen_uc_guard.py` (sk-k6-birlesim-6, 2026-10-08)
   M8 · TR `a11y.noun.dayStreak` yine "günlük Streak" (sıfır cümlesi) → S4
   M9 · daysVoice sayılı dal adı okur (ölçü yerine)                  → S4
   M10 · Swift literaline "Günlük Streak" girer                      → S5
+  M11 · EN `streak.hero.sub.days` yine "day streak" (Onay 293)       → S6
+  M12 · EN `purchase.path.dayStreak` yine "DAY STREAK"               → S6
+  M13 · EN `omegatsu.result.dailyStreakBonus` yine küçük              → S6
+  M14 · EN `a11y.noun.dayStreak` yine "day streak"                   → S6
+  M15 · EN `streak.hero.sub.days` "Daily Streak" (büyük saklanmaz)   → S6
   KONTROL · TR `ach.streak_3.desc` "3 günlük Streak sürdür." (sayılı) dokunulmaz → yeşil
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
@@ -23,10 +28,11 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/i18n/tr_gorulen_uc_guard.py"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 LB = KOK / "CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift"
 AJAN = KOK / "CryptoHighway/SK/Terminal/SKAjanPaneli.swift"
 ZL = KOK / "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
-KORUNAN = [NOBET, TR, LB, AJAN, ZL]
+KORUNAN = [NOBET, TR, EN, LB, AJAN, ZL]
 
 
 def kos():
@@ -55,6 +61,14 @@ MUT = [
      "S4"),
     ("M10 Swift literal", AJAN, "    private var kademe: SKKademe?",
      '    private let x = "Günlük Streak"\n    private var kademe: SKKademe?', "S5"),
+    ("M11 EN hero day streak", EN, '"streak.hero.sub.days" = "DAILY STREAK"', '"streak.hero.sub.days" = "day streak"', "S6"),
+    ("M12 EN yol DAY STREAK", EN, '"purchase.path.dayStreak" = "DAILY STREAK"', '"purchase.path.dayStreak" = "DAY STREAK"',
+     "S6"),
+    ("M13 EN omegatsu küçük", EN, '"omegatsu.result.dailyStreakBonus" = "Daily Streak bonus"',
+     '"omegatsu.result.dailyStreakBonus" = "daily streak bonus"', "S6"),
+    ("M14 EN a11y ad", EN, '"a11y.noun.dayStreak" = "Daily Streak"', '"a11y.noun.dayStreak" = "day streak"', "S6"),
+    ("M15 EN hero küçük harfli ad", EN, '"streak.hero.sub.days" = "DAILY STREAK"',
+     '"streak.hero.sub.days" = "Daily Streak"', "S6"),
     ("M7 vakum", NOBET, 'SAYILI = re.compile(r"(', 'SAYILI = re.compile(r"ASLA(', "VAKUM"),
 ]
 

@@ -27,7 +27,8 @@ boyuyordu. KARAR 163 (c+d): liste ve başlık TEK sayı; «her şey gerçek»: b
      grafiğin ilk boyaması + `semboleGec`. Tutarın kapısı `dayChangeTutarBilinen` (`tickerTutarGeldi`); `CoinValue` tutarı
      ve yüzdeyi `Double?` alır, her çağıran kapıları verir (uygulamada `changePct: marketVM.dayChangePct` yok).
      `ProCoinCard` metni DE rengi DE tek kapıdan (`yuzdeBilinen` = `degisimBilinen && price > 0`) okur; bilinen tam 0
-     beş yüzeyde tek davranış: işaretsiz sayı, eksi olmayan yönün renginde (KARAR 163 + arama satırı `FavoritesRow`).
+     beş yüzeyde tek davranış: işaretsiz sayı, rengi basılan değerin yönü — 0 nötr (X381 · Onay 292 Kalem 1, HÜKÜM A;
+     `skYonRengi`; eskiden «eksi olmayan yönün renginde»: bir onarım kaydıydı, karar değil).
   K  X351 İSTATİSTİK KARTI — `CoinStatsViewModel` hacim · net hacim · alış oranı · işlem adedi `Double?` / `Int?`, varsayılansız
      ve literal yazarsız (kaynakları yok); `CoinStatsCard` dördünü `nil`de «—» soluk basar, oran çubuğu boş + soluk.
   M  X352 AYNI KALIP (11-16 sayıldı) — Manipülasyon kartı 5 dk değişimi ayrıntı gelene dek «—» soluk · bilet kapanış / açık
@@ -218,8 +219,9 @@ def main() -> int:
     kr = govde(kart, "private var changeColor: Color")
     if "guard yuzdeBilinen else { return .rdlSoluk }" not in kr:
         yasa["P"].append("`ProCoinCard.changeColor` kapıyı okumuyor («—» yön renginde kalır)")
-    if "return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan" not in kr or "dayChangePct > 0" in kr:
-        yasa["P"].append("`ProCoinCard.changeColor` bilinen tam 0'ı ayrı çiziyor (tek davranış: eksi olmayan yönün rengi)")
+    if "return skYonRengi(SKSayi.yuzdeYonu(dayChangePct), kar: Color.brandCyan, zarar: Color.brandRed.opacity(0.85))" not in kr \
+            or "dayChangePct < 0" in kr or "dayChangePct > 0" in kr:
+        yasa["P"].append("`ProCoinCard.changeColor` rengi basılan yüzdenin yönünden değil (X381: sıfır görünen «%0,00» nötr, `skYonRengi`)")
     if kart.count(".foregroundStyle(changeColor)") != 1 or kart.count("Text(changeText)") != 1:
         yasa["P"].append("`ProCoinCard` yüzde metni `changeText` + `changeColor`dan çizilmiyor")
 
@@ -266,7 +268,9 @@ def main() -> int:
         yasa["Z"].append("`loadTickerStats` `tickerTutarGeldi = ticker.priceChange24h != nil` yazmıyor")
     if not re.search(r"^\s*let change: Double\?\s*$", deger, re.M) or not re.search(r"^\s*let changePct: Double\?\s*$", deger, re.M):
         yasa["Z"].append("`CoinValue.change` / `changePct` `Double?` değil (0 = bilinmiyor karışır)")
-    if 'Text(change.map { change in (change > 0 ? "+" : "") + SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } ?? "—")' not in deger \
+    if "Text(tutarMetni)" not in deger \
+            or 'private var tutarGovdesi: String? { change.map { change in SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } }' not in deger \
+            or 'private var tutarMetni: String { tutarGovdesi.map { (tutarYonu > 0 ? "+" : "") + $0 } ?? "—" }' not in deger \
             or 'private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }' not in deger \
             or "Text(yuzdeMetni)" not in deger:   # X368: bilinmeyen yüzde «—» (eskiden «—%»)
         yasa["Z"].append("`CoinValue` bilinmeyen tutarı / yüzdeyi «—» basmıyor ya da bilinen 0'ı sayı basmıyor")
@@ -298,7 +302,8 @@ def main() -> int:
             yasa["S"].append(f"{rel}: `priceChangePercentage… ?? 0` {n} yerde (bilinmeyen yüzde 0 yazılır)")
     if 'priceChangePercent: ticker.priceChangePercentage24h.map { String($0) } ?? "",' not in govde(mvm, "func fetchAllTickers()"):
         yasa["S"].append("Pro coin listesi bilinmeyen yüzdeyi \"\" değil başka bir şeyle yazıyor")
-    if "yuzde24.isFinite ? (isPositive ? Color.green : Color.red) : Color.rdlSoluk" not in satir:
+    if "yuzde24.isFinite ? skYonRengi(SKSayi.yuzdeYonu(yuzde24, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) : Color.rdlSoluk" not in satir \
+            or ".foregroundStyle(yuzdeRengi)" not in satir:   # X381: renk basılan yönden (sistem rengi Y1)
         yasa["S"].append("`CryptoTickerRow` bilinmeyen (.nan → «—») yüzdeyi soluk çizmiyor")
     for alan in ("change5m", "change1h", "change6h", "change24h"):
         if not re.search(rf"@Published var {alan}: Double\?\s*$", statvm, re.M):
@@ -308,13 +313,15 @@ def main() -> int:
         if not re.search(rf"let {alan}: Double\?\s*$", statkart, re.M):
             yasa["S"].append(f"`CoinStatsCard.{alan}` `Double?` değil")
     ci = govde(statkart, "private func changeItem(label: String, value: Double?")   # X358: + `bekleyenSes` (Onay 291)
-    if not ci or '?? "—"' not in ci or "?? Color.rdlSoluk" not in ci:
+    # X381: nil → yön 0 → `skYonRengi`nin nötrü (`rdlSoluk`); basılan «%0,00» da nötr.
+    if not ci or '?? "—"' not in ci or "skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)" not in ci:
         yasa["S"].append("`CoinStatsCard.changeItem` nil'i «—» soluk basmıyor")
     if "change24h: isItemContext ? nil : (marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h)" not in detay:   # X358 tur 13 § 7
         yasa["S"].append("CoinDetail 24 sa yüzdesi `dayChangePctBilinen` kapısından değil")
-    if "private func yonRengi(_ deger: Double?) -> Color { deger.map { $0 < 0 ? Color.rdlZararCH : Color.rdlKazancCH } ?? Color.rdlSoluk }" not in deger \
-            or "private var yuzdeRengi: Color { yonRengi(changePct) }" not in deger \
-            or "private var tutarRengi: Color { yonRengi(change) }" not in deger \
+    # X381: «—» (nil) → yön 0 → `skYonRengi`nin nötrü (`rdlSoluk`); tutar ve yüzde her biri kendi basılan metninden.
+    if "private var tutarYonu: Int { tutarGovdesi.map(skGovdeYonu) ?? 0 }" not in deger \
+            or "private var yuzdeRengi: Color { skYonRengi(SKSayi.yuzdeYonu(changePct ?? .nan), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) }" not in deger \
+            or "private var tutarRengi: Color { skYonRengi(tutarYonu, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) }" not in deger \
             or ".foregroundStyle(yuzdeRengi)" not in deger or ".foregroundStyle(tutarRengi)" not in deger \
             or ".foregroundStyle(yuzdeRengi.opacity(0.1))" not in deger:
         yasa["S"].append("`CoinValue` «—»yu yön renginde çiziyor (soluk değil)")
@@ -333,7 +340,7 @@ def main() -> int:
                   ("private var sellRatio: Double? { buyRatio.map { 1.0 - $0 } }", "satış oranı")):
         if s not in statkart:
             yasa["K"].append(f"`CoinStatsCard` {ne}: bilinmeyeni «—» soluk basmıyor (`{s}` yok)")
-    if "value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk" not in govde(statkart, "private func changeColor(_ value: Double?)"):
+    if "skYonRengi(value.map { skGovdeYonu(formatShort($0)) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)" not in govde(statkart, "private func changeColor(_ value: Double?)"):   # X381
         yasa["K"].append("`CoinStatsCard.changeColor` nil'i soluk çizmiyor (hacim «—» yeşil kalır)")
     rb = govde(statkart, "private func ratioBar(ratio: Double?, isBuy: Bool)")
     if "ratio == nil ? Color.rdlSoluk : (isBuy ? Color.rdlKazancCH : Color.rdlZararCH)" not in rb \

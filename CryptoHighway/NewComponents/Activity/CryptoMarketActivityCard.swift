@@ -191,21 +191,27 @@ struct CryptoMarketActivityCard: View {
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(cyan)
             // ZERO LAW (Doktrin 2. Kural) — pozisyon SAYISI bir para değeri
-            // değil, bir etkinlik sayacıdır: "0 OPEN" yerine "NOT YET OPEN".
+            // değil, bir etkinlik sayacıdır: "0 OPEN" yerine EN "NOT YET OPEN",
+            // TR "AÇIK · HENÜZ DEĞİL" (Onay 293 kalem 3: TR'de ad önce, « · »,
+            // sonra söz; sıra tabloda, `activity.market.openCount.none`).
             // (Pozisyonun kendi $ değeri/PnL'i para yüzeyidir, dokunulmaz.)
-            Text(positionsVM.openPositions.count > 0
-                 ? "\(positionsVM.openPositions.count)"
-                 : ZeroLaw.notYet)
-                .font(.system(size: normalize(positionsVM.openPositions.count > 0 ? 13 : 10),
-                              weight: .black, design: .monospaced))
-                .foregroundStyle(Color.rdlMetin)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .contentTransition(.numericText())
-            Text(AppLocale.t("activity.market.openCount"))
-                .foregroundStyle(Color.rdlMetin.opacity(0.5))
-                .rdlYazi(.satir)
-                .skTekSatir()
+            if positionsVM.openPositions.count > 0 {
+                Text("\(positionsVM.openPositions.count)")
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.rdlMetin)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .contentTransition(.numericText())
+                Text(AppLocale.t("activity.market.openCount"))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .rdlYazi(.satir)
+                    .skTekSatir()
+            } else {
+                Text(AppLocale.t("activity.market.openCount.none", ZeroLaw.notYet))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.5))
+                    .rdlYazi(.satir)
+                    .skTekSatir()
+            }
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
