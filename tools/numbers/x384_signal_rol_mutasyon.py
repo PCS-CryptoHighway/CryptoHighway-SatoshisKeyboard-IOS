@@ -65,7 +65,7 @@ MUTANTLAR = [
     ("M43 alt alta önce denenir", OL, "yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])\n            altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])",
      "altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])\n            yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])", "B2"),
     ("M44 merdiven sabit yazılır", OL, "let b = SKMetinSozlesmesi.seritBasamaklari", "let b: [CGFloat] = [1, 0.92, 0.84, 0.76]", "B2"),
-    ("M45 yan yana HStack", OL, "        SKEsitIkiliDuzen(aralik: 8) {", "        HStack(spacing: 8) {", "B3"),
+    ("M45 yan yana eşit üçte bir", OL, "        HStack(spacing: 8) {\n            makroKarti(oran)", "        SKEsitIkiliDuzen(aralik: 8) {\n            makroKarti(oran)", "B3"),
     ("M46 orta kart başka oran", OL, "            ortaKarti(oran)\n            uzunKarti(oran)", "            ortaKarti(1)\n            uzunKarti(oran)", "B3"),
     ("M47 son çare ölçeksiz", OL, "uzunKarti(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)", "uzunKarti(oran)", "B3"),
     ("M48 makro kendi ölçeğine döner", OL, "                    .multilineTextAlignment(.center)\n                    .lineLimit(2)",

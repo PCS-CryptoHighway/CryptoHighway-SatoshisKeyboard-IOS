@@ -33,9 +33,8 @@ struct Probabilities: View {
     /// Onay 294 · 1.g (A) — üç ufuk kartı (Makro · Orta · Uzun) aynı roldeki yan yana kardeş kutulardır. Onay 292
     /// kalem 5 kalıbı (emsal `LongShortSheet.tutarVeLimitKutulari`): yan yana, eşit üçte bir, başlıklar ORTAK oranla
     /// var olan şerit merdiveninde (1 · 0,92 · 0,84 · 0,76); 0,76'da da sığmazsa alt alta (tam genişlik) aynı merdiven;
-    /// son çare alt alta + `asgariOlcek`. Tetik ölçümdür, boy adı değil: `ViewThatFits` adayın İDEAL genişliğini ölçer,
-    /// `SKEsitIkiliDuzen` en geniş kartın idealini üçe katlar (eşit üçte bir varsayımı ölçüme girer; kart içeriğinin
-    /// — başlık, «Trend Olasılık Göstergesi» etiketi — sözcük ortasından kırılması yan yana dizilimi eler).
+    /// son çare alt alta + `asgariOlcek`. Tetik ölçümdür, boy adı değil: `ViewThatFits` adayın İDEAL genişliğini ölçer
+    /// (yan yana = üç kartın ideal toplamı + aralık; başlık ve en uzun etiket sözcüğü sığmazsa yan yana elenir).
     /// Makro başlığın kendi `minimumScaleFactor(0.6)`sı kalktı: üç başlık her dizilimde aynı oran.
     /// Adaylar AÇIK yazılır (aynı kimlikli `ForEach` `ViewThatFits`te çöküyordu, `LongShortSheet` notu).
     var body: some View {
@@ -47,9 +46,12 @@ struct Probabilities: View {
         }
     }
 
-    /// Yan yana, eşit üçte bir; aralık önceki `HStack`in varsayılanı (8 pt).
+    /// Yan yana — bugünkü dağılım (`HStack`, aralık 8): halka kartları halkayı (sabit 88 pt) taşıyacak kadar, makro kart
+    /// kalanı. Ölçüldü (cihaz, EN · L · 402 pt): eşit üçte bir (`SKEsitIkiliDuzen`) halka kartını 117,7 pt'ye sıkıştırdı,
+    /// halka + pay 122,8 pt'ye taştı, son kart ekranın sağından kesildi (`ara/en-L-signal-esit-ucte-bir-tasma.png`).
+    /// Karar ideali = kartların ideal toplamı + aralık (halka ideale girmez, etiketler en uzun sözcükle).
     private func yanYana(_ oran: CGFloat) -> some View {
-        SKEsitIkiliDuzen(aralik: 8) {
+        HStack(spacing: 8) {
             makroKarti(oran)
             ortaKarti(oran)
             uzunKarti(oran)

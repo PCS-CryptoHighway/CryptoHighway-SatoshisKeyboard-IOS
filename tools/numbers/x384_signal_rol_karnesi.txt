@@ -16,7 +16,7 @@
   ✓ M42 son çare düşer → B2 (rc=1, beklenen 1)
   ✓ M43 alt alta önce denenir → B2 (rc=1, beklenen 1)
   ✓ M44 merdiven sabit yazılır → B2 (rc=1, beklenen 1)
-  ✓ M45 yan yana HStack → B3 (rc=1, beklenen 1)
+  ✓ M45 yan yana eşit üçte bir → B3 (rc=1, beklenen 1)
   ✓ M46 orta kart başka oran → B3 (rc=1, beklenen 1)
   ✓ M47 son çare ölçeksiz → B3 (rc=1, beklenen 1)
   ✓ M48 makro kendi ölçeğine döner → B4 (rc=1, beklenen 1)

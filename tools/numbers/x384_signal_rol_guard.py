@@ -118,7 +118,7 @@ YASALAR = {
     "E6": "beş sayı ortak oranla, kart içinde",
     "B1": "üç ufuk başlığı ortak oranla",
     "B2": "aday sırası şerit merdiveninden",
-    "B3": "yan yana eşit üçte bir · alt alta · son çare",
+    "B3": "yan yana HStack · alt alta · son çare",
     "B4": "başlıkta kendi ölçeği / ölçü düzeneği yok",
     "B5": "etiket ideali en uzun sözcük (yan yana gereksiz düşmez)",
 }
@@ -327,16 +327,16 @@ def main() -> int:
 
         # B3 · dizilim: yan yana eşit üçte bir, alt alta tam genişlik, aynı oran; son çare asgariOlcek
         yy = govde_bul(g, "private func yanYana(_ oran: CGFloat) -> some View {")
-        if not re.search(r"SKEsitIkiliDuzen\(aralik: 8\) \{\s*makroKarti\(oran\)\s*ortaKarti\(oran\)\s*uzunKarti\(oran\)\s*\}", yy):
-            yasa["B3"].append("yan yana dizilim eşit üçte bir (`SKEsitIkiliDuzen`) + üç kart aynı oran değil")
+        if not re.search(r"HStack\(spacing: 8\) \{\s*makroKarti\(oran\)\s*ortaKarti\(oran\)\s*uzunKarti\(oran\)\s*\}", yy):
+            yasa["B3"].append("yan yana dizilim bugünkü dağılım (HStack, 8) + üç kart aynı oran değil")
         aa = govde_bul(g, "private func altAlta(_ oran: CGFloat, olcekli: Bool = false) -> some View {")
         if "VStack(spacing: 8) {" not in aa:
             yasa["B3"].append("alt alta dizilim VStack değil")
         for k in ("makroKarti", "ortaKarti", "uzunKarti"):
             if f"{k}(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)" not in aa:
                 yasa["B3"].append(f"alt alta {k} aynı oran + son çare asgariOlcek değil")
-        if "HStack" in g:
-            yasa["B3"].append("yan yana dizilim HStack (eşit üçte bir varsayımı ölçüme girmez)")
+        if "SKEsitIkiliDuzen" in g:
+            yasa["B3"].append("eşit üçte bir halka kartını sıkıştırır (cihazda son kart kesildi)")
 
     # B4 · başlıkta kendi ölçeği / ölçü düzeneği yok (oran yalnız adaydan)
     ok = kodsuz(olas)
