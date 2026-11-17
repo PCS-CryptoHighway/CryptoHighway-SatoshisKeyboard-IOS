@@ -11,7 +11,7 @@
    modeli YOK, uç yokken yüzey ölü varış olur" idi. `UserHunt` indi, üç uç
    canlı (`GET /hunt/durum` · `POST /hunt/bildir` · `DELETE /hunt/:slot`).
 
-   ⚠ TEK KAYNAK SUNUCU: değerler `src/content/av-defteri/*.ts` EN/TR
+   ⚠ TEK KAYNAK SUNUCU: değerler `src/content/av-defteri/` altındaki `.ts`'lerin EN/TR
    alanlarının AYNASIDIR; bir kelimeyi burada değiştirmek nöbeti kırar.
    ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR'de de AYNEN EN kalır.
    ═══════════════════════════════════════════════════════════════════════════ */

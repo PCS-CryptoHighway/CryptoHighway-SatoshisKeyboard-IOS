@@ -12,7 +12,7 @@
    anahtar kapalı kümede (SUNUCU MÜHÜRLÜ) ve çentik LFA koşu-sonu yolunda
    yazılıyor (`lfa.socket.ts`), satır LFAGame'de.
 
-   ⚠ TEK KAYNAK SUNUCU: değerler `src/content/ciplak-zincir/*.ts` içindeki
+   ⚠ TEK KAYNAK SUNUCU: değerler `src/content/ciplak-zincir/` altındaki `.ts`'lerin
    EN/TR alanlarının AYNASIDIR; bir kelimeyi burada değiştirmek nöbeti kırar.
    ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR'de de AYNEN EN kalır.
    ═══════════════════════════════════════════════════════════════════════════ */

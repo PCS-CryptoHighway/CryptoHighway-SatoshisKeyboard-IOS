@@ -3168,7 +3168,7 @@
 "forge.path.fixedPrices" = "Fixed prices, listed before you reforge. No randomized pricing. No hidden costs.";
 "gamesHub.sub" = "Five katas. Three verbs. The opponent is your own hesitation.";
 
-/* C10 SON-EK KOR NOKTASI (2026-08-17): *Note/*Label ile tasinan 11 ekran
+/* C10 SON-EK KOR NOKTASI (2026-08-17): Note/Label son-ekiyle tasinan 11 ekran
    metni C10'un beyaz listesinde olmadigi icin gorunmuyordu. */
 "orders.cta.enterHall" = "ENTER THE HALL →";
 "records.header.newRecord" = "◇  NEW RECORD  ◇";
