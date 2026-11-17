@@ -16,14 +16,19 @@ başlık kendi `minimumScaleFactor(0.6)`ıyla küçülüyordu. Onay 292 kalem 5 
 var olan şerit merdiveniyle (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 0,84 · 0,76) küçülür.
 
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
-  E1 · KENDİ BAŞINA KÜÇÜLME YOK — `TrendChart.swift`te `skTekSatir` / `minimumScaleFactor` yok.
+  E1 · KENDİ BAŞINA KÜÇÜLME YOK — `TrendChart.swift`te `skTekSatir` / `minimumScaleFactor` yok; beş sayının
+                             kabında sayı başına `scaleEffect` / `skYaziOlcegi` / `.font(` yok (denetim tur 20 · 13 b).
   E2 · BEŞ SAYI ÇENTİKTE   — beş eksen `Text`i `.fixedSize()` taşır, ofsetleri −2 · −1 · 0 · 1 · 2 ×
-                             `eksenAdimi`; boşluk dolgulu sayı («0    ») yok.
+                             `eksenAdimi`; kapları argümansız `ZStack` (yan yana dizilmez, 13 a); dolgulu «0» yok.
   E3 · ADIM = ÇENTİK        — `eksenAdimi` `signalArrow.svg` çentik aralığına eşit (±1 pt) ve orta
-                             çentik görselin ortasında (ofset 0 = orta).
+                             çentik görselin ortasında (ofset 0 = orta); `Image("signalArrow")` `resizable` değil.
   E4 · AYNI ROL             — eksen kabı `satirMetni` (onaylı dikey eksen `Probabilities.swift` beş sayısı
                              da `satirMetni`, ölçeksiz); iki eksenin rolü aynı.
   E5 · AYNI TÜRDEN HER YER  — `signalArrow` eksenini çizen tek bileşen `TrendChart` (başka kopya yok).
+  E6 · ORTAK ORAN, KART İÇİ  — denetim tur 20 şart 1: beşine tek `.environment(\.skYaziOlcegi, eksenOlcegi)`;
+                             `eksenOlcegi` merdivenden (sabit oran yok), kart eni kabın kendisinden, uç sayıların
+                             doğal eni ölçek 1'deki gizli `fixedSize` kopyadan; swiftc: uç sayının dış kenarı kart
+                             içinde (+1 fiziksel piksel) kalan İLK basamak, sığmazsa taban, ölçü yoksa 1 (12 vaka).
   B1 · ORTAK ORAN           — üç ufuk başlığının her biri `.rdlYazi(.kartBasligi)` + `.environment(
                              \.skYaziOlcegi, baslikOlcegi)`; başka oranla çizilen ufuk başlığı yok.
   B2 · MERDİVEN             — `ortakBaslikOlcegi` basamakları `SKMetinSozlesmesi.seritBasamaklari`ndan,
@@ -67,6 +72,27 @@ B3_VAKALAR = [
     (90.0, 0.0, 1.0),
     (-1.0, 50.0, 1.0),
 ]
+# (uç doğal eni, kart eni, piksel) → beklenen oran. Uç merkez ±160 pt; 375 pt kart 344,4 · 402 pt 369,2.
+E6_VAKALAR = [
+    (24.0, 344.4, 0.0, 1.0),
+    (24.0, 344.0, 0.0, 1.0),     # tam sınır
+    (24.0, 343.9, 0.0, 0.92),
+    (24.0, 345.0, 0.5, 1.0),     # piksel payı sığar
+    (24.0, 344.9, 0.5, 0.92),    # piksel payı sınırı
+    (25.0, 344.4, 0.5, 0.92),    # 375 mini SF Mono varsayılan (CoreText 25,2)
+    (29.4, 344.4, 0.5, 0.76),    # 375 mini SF Mono XL
+    (26.6, 344.4, 0.5, 0.84),    # SE XL (XCUITest: 0,92'de kenarı 0,1 pt aşıyordu)
+    (25.4, 369.2, 0.333, 1.0),   # 402
+    (60.0, 344.4, 0.5, 0.76),    # tabanda da sığmaz → taban (X382)
+    (0.0, 344.4, 0.5, 1.0),
+    (25.0, 0.0, 0.5, 1.0),
+]
+E6_HARNESS = """
+import Foundation
+import CoreGraphics
+let vakalar: [(CGFloat, CGFloat, CGFloat)] = [%s]
+for (d, y, p) in vakalar { print("VAKA|\\(d)|\\(y)|\\(TrendChart.eksenOlcegi(ucDogal: d, kart: y, piksel: p))") }
+"""
 B3_HARNESS = """
 import Foundation
 import CoreGraphics
@@ -80,6 +106,7 @@ YASALAR = {
     "E3": "eksenAdimi = svg çentik aralığı",
     "E4": "iki eksen aynı rol (satirMetni)",
     "E5": "signalArrow ekseni tek bileşende",
+    "E6": "beş sayı ortak oranla, kart içinde",
     "B1": "üç ufuk başlığı ortak oranla",
     "B2": "oran şerit merdiveninden",
     "B3": "ortakBaslikOlcegi davranışı (swiftc)",
@@ -87,34 +114,35 @@ YASALAR = {
 }
 
 
-def b3_kos(olas: str, iki: str) -> list[str]:
+def b3_kos(olas: str, iki: str, isaret: str = "X385", yapi: str = "Probabilities",
+           vakalar_: list = B3_VAKALAR, harness: str = B3_HARNESS) -> list[str]:
     """Gerçek işlevi derler; yasa ihlallerini döner. Ölçülemezse RuntimeError."""
-    blok = re.search(r"// X385-OLCEK:BAS\n(.*?)// X385-OLCEK:SON", olas, re.S)
+    blok = re.search(r"// " + isaret + r"-OLCEK:BAS\n(.*?)// " + isaret + r"-OLCEK:SON", olas, re.S)
     soz = re.search(r"\nenum SKMetinSozlesmesi \{.*?\n\}", iki, re.S)
     if not blok or not soz:
-        raise RuntimeError("X385-OLCEK bloğu ya da SKMetinSozlesmesi bulunamadı")
+        raise RuntimeError(f"{isaret}-OLCEK bloğu ya da SKMetinSozlesmesi bulunamadı")
     swiftc = shutil.which("swiftc")
     if not swiftc:
         raise RuntimeError("swiftc yok")
-    kaynak = ("import Foundation\nimport CoreGraphics\n" + soz.group(0) + "\nstruct Probabilities {\n"
+    kaynak = ("import Foundation\nimport CoreGraphics\n" + soz.group(0) + f"\nstruct {yapi} {{\n"
               + blok.group(1) + "}\n")
-    vakalar = ", ".join(f"({d}, {y})" for d, y, _ in B3_VAKALAR)
+    vakalar = ", ".join("(" + ", ".join(str(x) for x in v[:-1]) + ")" for v in vakalar_)
     with tempfile.TemporaryDirectory(prefix="sk-x385-") as tmp:
         yol = Path(tmp)
         (yol / "Olcek.swift").write_text(kaynak, encoding="utf-8")
-        (yol / "main.swift").write_text(B3_HARNESS % vakalar, encoding="utf-8")
+        (yol / "main.swift").write_text(harness % vakalar, encoding="utf-8")
         d = subprocess.run([swiftc, "-o", str(yol / "n"), str(yol / "main.swift"), str(yol / "Olcek.swift")],
                            capture_output=True, text=True, timeout=300)
         if d.returncode != 0:
             raise RuntimeError("derlenmedi: " + (d.stderr or "")[-800:])
         k = subprocess.run([str(yol / "n")], capture_output=True, text=True, timeout=60)
     satir = [s.split("|") for s in k.stdout.splitlines() if s.startswith("VAKA|")]
-    if len(satir) != len(B3_VAKALAR):
-        raise RuntimeError(f"{len(B3_VAKALAR)} vaka beklendi, {len(satir)} okundu")
+    if len(satir) != len(vakalar_):
+        raise RuntimeError(f"{len(vakalar_)} vaka beklendi, {len(satir)} okundu")
     hata = []
-    for (dd, yy, bek), (_, _, _, cikti) in zip(B3_VAKALAR, satir):
-        if abs(float(cikti) - bek) > 1e-6:
-            hata.append(f"doğal {dd} · yuva {yy} → {cikti} (beklenen {bek})")
+    for v, (_, _, _, cikti) in zip(vakalar_, satir):
+        if abs(float(cikti) - v[-1]) > 1e-6:
+            hata.append(f"girdi {v[:-1]} → {cikti} (beklenen {v[-1]})")
     return hata
 
 
@@ -139,6 +167,20 @@ def main() -> int:
     for desen in (r"\.skTekSatir\(", r"\.minimumScaleFactor\("):
         if re.search(desen, tk):
             yasa["E1"].append(f"TrendChart.swift `{desen}` taşıyor (her Text kendi oranıyla küçülür)")
+    kap = re.search(r"\n\s*(\w+)(\([^)\n]*\))? \{\s*\n(?:\s*//[^\n]*\n)*\s*Text\(verbatim: SKSayi\.sayi\(-1\.0", tk)
+    kap_blok = ""
+    if not kap:
+        yasa["E2"].append("beş sayının kabı bulunamadı")
+    else:
+        son = tk.find(".rdlYazi(.satirMetni)", kap.end())
+        kap_blok = tk[kap.start():son if son > 0 else len(tk)]
+        if kap.group(1) != "ZStack" or kap.group(2):
+            yasa["E2"].append(f"beş sayının kabı `{kap.group(1)}{kap.group(2) or ''}` (argümansız ZStack olmalı: "
+                              "yan yana dizilen kapta ofset çentikten kopar)")
+        for desen, ne in ((r"\.scaleEffect\(", "scaleEffect"), (r"skYaziOlcegi", "skYaziOlcegi"),
+                          (r"\.font\(", ".font("), (r"\.dynamicTypeSize\(", "dynamicTypeSize")):
+            if re.search(desen, kap_blok):
+                yasa["E1"].append(f"beş sayının kabında sayı başına `{ne}` (bir sayı ötekilerden farklı boyda)")
 
     # E2
     sayilar = re.findall(
@@ -172,6 +214,37 @@ def main() -> int:
         if abs(2 * adim - (w / 2)) > 3:
             yasa["E3"].append(f"uç sayılar (±{2 * adim}) okun uçlarında değil (yarı genişlik {w / 2})")
 
+    if re.search(r'Image\("signalArrow"\)\s*\.resizable', tk):
+        yasa["E3"].append("signalArrow `resizable` (görsel ölçeklenir, 80 pt adım çentikten kopar)")
+
+    # E6 · ortak oran, kart içi
+    if len(re.findall(r"\.environment\(\\\.skYaziOlcegi, eksenOlcegi\)", tk)) != 1 or not re.search(
+            r"\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle\([^\n]*\)\s*\.environment\(\\\.skYaziOlcegi, eksenOlcegi\)", tk):
+        yasa["E6"].append("beş sayının kabı ortak `eksenOlcegi` ile çizilmiyor")
+    ef = re.search(r"static func eksenOlcegi\(ucDogal: CGFloat, kart: CGFloat, piksel: CGFloat\) -> CGFloat \{(.*?)\n    \}", tk, re.S)
+    if not ef:
+        yasa["V1"].append("eksenOlcegi bulunamadı")
+    else:
+        if "SKMetinSozlesmesi.seritBasamaklari" not in ef.group(1) or "SKMetinSozlesmesi.asgariOlcek" not in ef.group(1):
+            yasa["E6"].append("eksenOlcegi basamakları / tabanı şerit merdiveninden değil")
+        sabit = re.findall(r"\b0\.\d+", ef.group(1))
+        if sabit:
+            yasa["E6"].append(f"eksenOlcegi sabit oran yazmış: {sabit}")
+    if "Self.eksenOlcegi(ucDogal: ucDogal, kart: kartGenisligi, piksel: 1 / max(ekranOlcegi, 1))" not in tk:
+        yasa["E6"].append("eksenOlcegi iki ölçüden türemiyor")
+    if not re.search(r"\.frame\(maxWidth: \.infinity\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} "
+                     r"action: \{ kartGenisligi = \$0 \}", tk):
+        yasa["E6"].append("kart eni kabın tam genişliğinden ölçülmüyor")
+    if not re.search(r"VStack \{\s*Text\(verbatim: SKSayi\.sayi\(-1\.0, hane: 1, dil: AppLocale\.paraDili\)\)\s*"
+                     r"Text\(verbatim: SKSayi\.sayi\(1\.0, hane: 1, dil: AppLocale\.paraDili\)\)\s*\}\s*"
+                     r"\.rdlYazi\(\.satirMetni\)\s*\.environment\(\\\.skYaziOlcegi, 1\)\s*\.fixedSize\(\)\s*\.hidden\(\)\s*"
+                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ ucDogal = \$0 \}", tk):
+        yasa["E6"].append("uç sayıların doğal eni ölçek 1'deki gizli fixedSize kopyadan ölçülmüyor")
+    try:
+        yasa["E6"].extend(b3_kos(trend, iki, "X384", "TrendChart", E6_VAKALAR, E6_HARNESS))
+    except RuntimeError as e:
+        yasa["V1"].append(f"E6: {e}")
+
     # E4
     if not re.search(r"\}\s*(?://[^\n]*\n\s*)*\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle", trend):
         yasa["E4"].append("TrendChart ekseni `satirMetni` rolünde değil")
@@ -202,6 +275,14 @@ def main() -> int:
             yasa["B1"].append(f"{b} ortak oranla çizilmiyor")
     if len(re.findall(r"\.environment\(\\\.skYaziOlcegi, baslikOlcegi\)", kodsuz(olas))) != 3:
         yasa["B1"].append("ortak oran tam üç başlıkta değil")
+    satirlar = olas.splitlines()
+    for i, sat in enumerate(satirlar):
+        if any(re.search(b, sat) for b in basliklar):
+            j = i + 1
+            while j < len(satirlar) and satirlar[j].strip().startswith("."):
+                if re.search(r"\.font\(|\.scaleEffect\(|\.dynamicTypeSize\(", satirlar[j]):
+                    yasa["B1"].append(f"ufuk başlığı kendi boyunu yazıyor: {satirlar[j].strip()}")
+                j += 1
 
     # B2 · merdiven
     blok = re.search(r"static func ortakBaslikOlcegi\(dogal: CGFloat, yuva: CGFloat\) -> CGFloat \{(.*?)\n    \}", olas, re.S)
@@ -222,7 +303,7 @@ def main() -> int:
         yasa["V1"].append(f"B3: {e}")
 
     # B4 · ölçü
-    if not re.search(r'\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ makroYuva = \$0 \}', olas):
+    if not re.search(r'\.frame\(maxWidth: \.infinity\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ makroYuva = \$0 \}', olas):
         yasa["B4"].append("makroYuva makro başlıktan ölçülmüyor")
     if not re.search(r'Text\("Macro\\nEnvironment"\)\s*\.rdlYazi\(\.kartBasligi\)\s*\.environment\(\\\.skYaziOlcegi, 1\)'
                      r'[^}]*?\.fixedSize\(\)\s*\.hidden\(\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} '
@@ -244,7 +325,7 @@ def main() -> int:
         for s in yasa["V1"]:
             print(f"     · {s}")
         return 2
-    print("🟢 x384_signal_rol temiz (eksen tek boy · üç başlık ortak oran · swiftc 11 vaka)" if not kirmizi else "🔴 x384_signal_rol KIRMIZI")
+    print("🟢 x384_signal_rol temiz (eksen ortak oran kart içinde · üç başlık ortak oran · swiftc 12 + 11 vaka)" if not kirmizi else "🔴 x384_signal_rol KIRMIZI")
     return 1 if kirmizi else 0
 
 
