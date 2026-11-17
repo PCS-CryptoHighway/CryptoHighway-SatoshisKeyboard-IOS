@@ -1,3 +1,11 @@
+## 2026-11-17 · iOS X381 tur 5 — 26. denetim B (a') renk pinleri tam satır (nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · worktree `IOS-x258` · **push yok, iniş orkestranın**
+
+- **`82f7b089` (nöbet):** `x381_sifir_rengi_guard` renk pinlerini alt dize değil **tam satır** arar (satır başı ve sonu çapalı, yalnız boşluk serbest; `tam_satir`): `CoinStatsCard.changeItem` (1) · `ActivityPnl.PnlValueView` (1) · aynı sınıftan `Wallet` uPnL (2). Ürün kodunda üçü de tam satır → yeşil. Eşik gevşemedi, vaka silinmedi.
+- **Mutasyon:** yeni E1 (`… ).opacity(0)`) · E3 (`… ) == .clear ? kazanç : kazanç`, hep yeşil) CoinStatsCard'da; aynı sınıftan E1b ActivityPnl · E1c Wallet. Eski nöbetle (acd6d7c9) **46/50** (4'ü de kaçak) → yeni nöbetle **50/50**; önceki 46 ölmeye devam ediyor.
+- **Kanıt** `TF-2017-kanit/x381-sifir-rengi/`: `swiftc/x381-guard-tur26-a.txt` · `swiftc/mutasyon-x381-tur26-a.txt` (önce / sonra) · `filo-tur26-a-657.log`. Swift değişmedi → build gerekmedi.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 657 NÖBET, KIRMIZI YOK**.
+- Açık (inişi tutmaz): `PnLInfoCard` `return skYonRengi(…)` pini de alt dize (sonuna ek alır); ayrı kalem. Sıradaki: iniş (orkestra); cihaz karesi TF'den önce.
+
 ## 2026-11-17 · iOS X381 tur 4 — 24. denetim DELTA şart a (nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban **`origin/sk` a1b7d5ad** (NT 657) · worktree `IOS-x258` · **push yok, iniş orkestranın**
 
 - **Başlık düzeltmesi:** aşağıdaki X381 bloğunun başlığındaki «taban 290c27f2» yeniden taban öncesidir; dalın tabanı **a1b7d5ad** (tur 3 satırı). O bloktaki 571fef98 · a3b62cbd · 572b8e23 gibi sha'lar da yeniden taban öncesine ait (yeni adlar: a3b62cbd → bbcc5b43, 572b8e23 → 3c5b0d83; bf4e8044 aynı). Eski satır silinmedi.
