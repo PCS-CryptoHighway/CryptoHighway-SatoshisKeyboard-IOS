@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X368 dalı · tur 16 delta (Ajan P) · **push yok**
+
+- **K1′:** çip ve liste satırında yüzde metninin zincirinde tek renk ataması (iç `foregroundStyle` / `foregroundColor` / `tint` gölgeler); mutasyon 34/34 (M35 · M36).
+- **X378:** `simulated_kapsam` borç tabanı 6 → 5 (`Probabilities.swift` endeks basıyor, e620e7ae); geri dönüş denendi: kırmızı.
+- Filo **652, kırmızı yok** · NOBET_TABANI 652. **Bekleyen (karar turu):** X369 düzeni + K2′ (Onay 292 kalem 5) · X370 birimi (kalem 3) · sıfır rengi (kalem 1) · çift fiyatı + altbilgi (kalem 4).
+
 ## 2026-11-17 · iOS X368 dalı · denetim tur 16 şartları (Ajan P) · dal `sk-x368-pro-emir-kalan` (0a152052 üstüne) · **push yok, iniş orkestranın**
 
 | Şart | Kök | Yapılan | Commit |
