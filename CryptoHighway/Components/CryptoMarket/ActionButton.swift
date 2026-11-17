@@ -7,6 +7,10 @@ struct ActionButton: View {
     /// X358 tur 13 delta § 3 — yalnız yön tuşlarının (Short · Long) kapısı: emir fiyatı bekleniyor. Ortadaki Aksiyon
     /// (Harvest) fiyat istemez, açık kalır. Nedeni çağıranın satırında («BAĞLANIYOR…», `MarketBottomControls`).
     var yonKapali: Bool = false
+    /// X401 (33. denetim Ş2): yön tuşları SOLUK — tutar serbest bakiyeyi aşıyor (`SKEmirTusuGorunumu`). Yalnız görünüm:
+    /// tuş KAPANMAZ (basış emri yollar, sunucunun 409 `BARBELL_RISK_EXCEEDED` reddi ekranın hata yolunda). Ortadaki
+    /// Aksiyon (Harvest) tutar okumaz, parlak kalır. Kural emir sayfasıyla aynı (`LongShortSheet`, %50).
+    var yonSoluk: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,6 +71,24 @@ struct ActionButton: View {
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(8))
             
+        }
+        // X401 Ş2: yan üçte birler (Short · Long) %50 soluk; zemin rengiyle örtü (opaklık 0,5 ile aynı görünüm), orta açık.
+        .overlay {
+            if yonSoluk {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.rdlZemin.opacity(0.5), location: 0),
+                        .init(color: Color.rdlZemin.opacity(0.5), location: 1.0 / 3),
+                        .init(color: Color.rdlZemin.opacity(0), location: 1.0 / 3 + 0.04),
+                        .init(color: Color.rdlZemin.opacity(0), location: 2.0 / 3 - 0.04),
+                        .init(color: Color.rdlZemin.opacity(0.5), location: 2.0 / 3),
+                        .init(color: Color.rdlZemin.opacity(0.5), location: 1),
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                .allowsHitTesting(false)
+            }
         }
         .frame(height: normalizeHeight(36))
         .clipShape(RoundedRectangle(cornerRadius: 8))

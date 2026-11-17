@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MarketBottomControls: View {
     @EnvironmentObject var lfaVM: LFAViewModel
+    /// X401 Ş2: serbest bakiye (P1X) — yön tuşlarının soluk kuralı (`SKEmirTusuGorunumu`, emir sayfasıyla aynı).
+    @EnvironmentObject var userVM: UserViewModel
 
     let selectedSymbol: String
     let pnl: String
@@ -56,7 +58,13 @@ struct MarketBottomControls: View {
                 shortAction: onCreateShort,
                 action: onHarvestAction,
                 longAction: onCreateLong,
-                yonKapali: fiyatBekleniyor   // X358 tur 13 delta: fiyat kapısı yalnız Short / Long; Harvest fiyat istemez
+                yonKapali: fiyatBekleniyor,   // X358 tur 13 delta: fiyat kapısı yalnız Short / Long; Harvest fiyat istemez
+                // X401 (33. denetim Ş2): tutar serbest bakiyenin üstünde → yön tuşları soluk (yalnız görünüm). Gönderilen
+                // sayıyla aynı: `MarketScreenViewModel.createOrder` `coinValue.rounded(.down)` × 100 P1X.
+                yonSoluk: SKEmirTusuGorunumu.bakiyeyiAsiyor(
+                    tutarP1x: P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down)),
+                    serbestP1x: userVM.wallet?.marketAvailableBalance
+                )
             )
             // X358 (denetim tur 11 § 4): yuva hâli bilinmezken (önbellek boş: istek uçuyor ya da düştü) tuşlar emir
             // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);
