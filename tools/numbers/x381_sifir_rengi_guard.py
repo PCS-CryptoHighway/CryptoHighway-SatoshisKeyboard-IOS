@@ -13,7 +13,8 @@ Bağlayıcı kaynak `DENETIM-TR-ONAY-292.md` › «Kesin baytlar › Kalem 1 · 
      Yüzeyler: CoinAction · FavoritesCoins · ProCoinCard · CoinValue (tutarın «+»sı da gövdeden: «+$0,00» yok) ·
      CryptoTickerRow (sistem rengi yok, Y1) · CoinStatsCard (yüzde + net hacim) · PositionsCard · TradesCard ·
      SignalHistorySection · ActivityPnl · PnLInfoCard (nötr = `rdlMetin`, büyük değer) · Wallet (nötr ton `rdlSoluk`,
-     Terminal uPnL ile aynı rol). Eşya çifti listesi + Terminal kartı çipi okurun «değişmez (zaten A)» listesinde
+     Terminal uPnL ile aynı rol). Çizim de pinli (24. denetim şart 2): `CoinStatsCard.changeItem` yüzde metninde ve
+     `ActivityPnl` çipinde tek renk ataması, o da tanımlı `color`. Eşya çifti listesi + Terminal kartı çipi okurun «değişmez (zaten A)» listesinde
      (`DENETIM-TR-ONAY-292.md:95`): bu nöbetin kapsamı dışı, x368 C yasası çiviler.
   H  SÜPÜRME — CH kaynağında ham işaretten (`>= 0 ?` · `< 0 ?` · `isPositive ?` …) kazanç / zarar rengi seçen satır yok
      (basılan değerden okunmuş yön değişkeni `yon` / `…Yonu` serbest: Terminal uPnL `CryptoView` kanonu);
@@ -163,6 +164,19 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
     parca = kod(h["parca"])
     if not re.search(r"yon\s*>\s*0\s*\?\s*kar\s*:\s*\(\s*yon\s*<\s*0\s*\?\s*zarar\s*:\s*notr\s*\)", govde(parca, "func skYonRengi(")):
         y.append("skYonRengi: +1 kâr · −1 zarar · 0 nötr değil")
+    # 24. denetim şart 2 (tur 16 K1 / K1′ kalıbı): renk yalnız TANIMLI değil, ÇİZİMDE kullanılıyor — metnin zincirinde tek
+    # renk ataması, o da tanımlı rengin kendisi (iç / ikinci atama tanımı gölgeler: KM1 · KM2).
+    renk_ata = re.compile(r"\.(?:foregroundStyle|foregroundColor|tint)\(")
+    ci = govde(kod(h["stats"]), "private func changeItem(")
+    zincir = ci.split("Text(metin)", 1)[1] if "Text(metin)" in ci else ""
+    if len(renk_ata.findall(zincir)) != 1 or zincir.count(".foregroundStyle(color)") != 1:
+        y.append(f"{F['stats']}: `changeItem` yüzde metninde {len(renk_ata.findall(zincir))} renk ataması "
+                 "(yalnız `.foregroundStyle(color)` olmalı; tanımlı renk çizimde kullanılmıyor)")
+    pv = govde(kod(h["akt"]), "func PnlValueView(")
+    dal = pv.split("let color: Color = skYonRengi(", 1)[1] if "let color: Color = skYonRengi(" in pv else ""
+    if len(renk_ata.findall(dal)) != 1 or dal.count(".foregroundStyle(color)") != 1:
+        y.append(f"{F['akt']}: PnL çipi metninde {len(renk_ata.findall(dal))} renk ataması "
+                 "(yalnız `.foregroundStyle(color)` olmalı; tanımlı renk çizimde kullanılmıyor)")
 
 
 def yasa_h(yasa: dict[str, list[str]]) -> int:

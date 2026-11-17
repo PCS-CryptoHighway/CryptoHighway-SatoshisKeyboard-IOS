@@ -70,6 +70,15 @@ MUTANTLAR = [
     ("M17 24 sa çipi ham işaret", CIP, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
      '(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "Y"),
     ("M18 tek kural sıfırı kâra verir", PARCA, "yon > 0 ? kar : (yon < 0 ? zarar : notr)", "yon >= 0 ? kar : zarar", "Y"),
+    # 24. denetim şart 2: renk tanımlı kalır ama çizimde kullanılmaz (denetçinin KM1 · KM2'si) + iç atama gölgesi
+    ("KM1 istatistik kartı tanımı bırakıp ham işaretle çizer", STATS, "                .foregroundStyle(color)\n",
+     "                .foregroundStyle(value.map { $0.sign == .minus } == true ? Color.rdlZararCH : Color.rdlKazancCH)\n", "Y"),
+    ("KM1b istatistik kartı metnine iç yeşil", STATS, "                .foregroundStyle(color)\n",
+     "                .foregroundColor(Color.rdlKazancCH)\n                .foregroundStyle(color)\n", "Y"),
+    ("KM2 Activity çipi tanımı bırakıp ham işaretle çizer", AKT, "                .foregroundStyle(color)\n",
+     "                .foregroundStyle(value.sign == .minus ? Color.brandRed : Color.brandGreen)\n", "Y"),
+    ("KM2b Activity çipine ikinci atama", AKT, "                .foregroundStyle(color)\n",
+     "                .foregroundStyle(color)\n                .foregroundStyle(Color.brandGreen)\n", "Y"),
     # H — süpürme: yeni yüzey ham işaretle girer
     ("M19 yeni yüzey ham işaretten yeşil", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View { Text(\"x\").foregroundStyle(v >= 0 ? Color.rdlKazancCH : Color.rdlZararCH) } }\n", "H"),
