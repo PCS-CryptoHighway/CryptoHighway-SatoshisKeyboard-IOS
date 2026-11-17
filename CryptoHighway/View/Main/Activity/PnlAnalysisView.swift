@@ -16,11 +16,11 @@ struct PnlAnalysisView: View {
     /// `balanceValue / goldPrice`), oyuncunun gold'u değil. GOLD/P1X paritesinin fiyatı yokken (ya da okuma
     /// düşünce) sunucu 0 gönderir: bakiye sıfır değilken 0 bir ölçüm değildir → var olan «—» kalıbı
     /// (`ZeroLaw.unknownTight`); bakiye gerçekten 0 ise söylenmiş sıfır dürüsttür.
-    /// X370: bilinmeyen değer birimsiz «—» — aynı rolün onaylı emsalleri birim taşımaz: bilinmeyen yüzde «—» (X346 / X368,
-    /// `CoinValue.yuzdeMetni`), bilinmeyen fiyat «—» (`LongShortSheet` fiyat satırı, X352), okunmamış serbest bakiye
-    /// `ZeroLaw.unknownTight` (`LongShortSheet` «serbest» hapı). «— GOLD» üst çubuğun gold'uyla («GOLD 4.998») çelişiyordu.
+    /// X370 · Onay 292 Kalem 3 (HÜKÜM A): biçimleyicinin taktığı işaret (`$`, `%`) bilinmeyende düşer; miktarın NE
+    /// olduğunu söyleyen birim kelimesi kalır → «— GOLD» (emsal `ProSearchView.swift:198`, `TerminalCaravanView.swift:539`).
+    /// Birimsiz «—» RET (Onay 292 NOT-8). Sesli hâli `goldKarsiligiSesi` (Kalem 2).
     static func goldKarsiligi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String {
-        if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight }
+        if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight + " GOLD" }
         return "\(TrueScale.exactAmount(b.goldValue, dil: AppLocale.paraDili)) GOLD"
     }
 

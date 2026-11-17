@@ -67,8 +67,8 @@ MUTANTLAR = [
     ("M27 hap ideali sıfır", DUZEN, "SKOlcekliIdeal(oran: 0.7) { content }", "SKOlcekliIdeal(oran: 0) { content }", "L"),
     ("M34 alt alta aday düşer", EMIR, "                VStack(spacing: normalizeHeight(8)) {\n                    usdAmountCard(punto: 32, olcekli: false)\n                    limitPriceCard(punto: 32, olcekli: false)\n                }\n", "", "L"),
     # G — X370
-    ("M11 «— GOLD» geri döner (kusur)", PNL, "{ return ZeroLaw.unknownTight }", '{ return ZeroLaw.unknownTight + " GOLD" }', "G"),
-    ("M12 bilinmeyen gold 0 GOLD", PNL, "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight }", "if false { return ZeroLaw.unknownTight }", "G"),
+    ("M11 birimsiz «—» (Onay 292 Kalem 3 RET)", PNL, '{ return ZeroLaw.unknownTight + " GOLD" }', "{ return ZeroLaw.unknownTight }", "G"),
+    ("M12 bilinmeyen gold 0 GOLD", PNL, "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight", "if false { return ZeroLaw.unknownTight", "G"),
     # C — X371
     ("M13 hacim kapısı yok (0 değişim bilinen sayılır)", CIFT, "guard let h = Double(hacim), h.isFinite, h > 0,", "guard let h = Double(hacim), h.isFinite, h >= 0,", "C"),
     ("M14 bilinmeyen değişim 0'a düşer", CIFT, "              let d = Double(degisim), d.isFinite else { return nil }\n        return d",

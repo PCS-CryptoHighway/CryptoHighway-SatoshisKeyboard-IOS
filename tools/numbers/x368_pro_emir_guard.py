@@ -14,8 +14,7 @@
      kutu gövdesinde `.fixedSize` yok; iki hap tek satır, eşik 0,7 kararda sayılır (`SKHapIdeali`). Ölçüm tablosu
      `TF-2017-kanit/x368-pro-emir/x369-emir-kutu-olcum.txt`.
   G  X370 PNL ANALİZİ BAKİYE — bakiyenin GOLD karşılığı (Server `balanceValue / goldPrice`) GOLD/P1X çiftinin fiyatı
-     yokken bilinmiyor: birimsiz «—» (emsaller: bilinmeyen yüzde «—», emir sayfası fiyat «—», «serbest» hapı
-     `ZeroLaw.unknownTight`); «— GOLD» yok.
+     yokken bilinmiyor: Onay 292 Kalem 3 HÜKÜM A «— GOLD» (işaret düşer, birim kalır); birimsiz «—» RET.
   C  X371 EŞYA ÇİFTİ 24 SA DEĞİŞİMİ — Server 24 saatte işlem yoksa hacmi ve değişimi 0 yazar (`update24hStats`): hacmin
      0'ı bilinen sıfır («Hacim: 0» kalır), değişimin 0'ı ölçüm değil → «—» soluk. Bilinen sıfır yön rengi almaz
      (X358 tur 13 § 5). `SKCiftDegisim` swiftc vakaları; Item Terminal çift listesi + Terminal kartı çipi ondan okur,
@@ -238,10 +237,10 @@ def main() -> int:
 
     # G — X370
     gk = govde(pnl, "static func goldKarsiligi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String {")
-    if "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight }" not in gk:
-        yasa["G"].append("PNL bakiyesinin bilinmeyen gold karşılığı birimsiz «—» değil")
-    if re.search(r'unknownTight\s*\+\s*"\s*GOLD', pnl) or '"— GOLD"' in pnl:
-        yasa["G"].append("PNL bakiyesinde «— GOLD» (birimli bilinmeyen) var")
+    if 'if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight + " GOLD" }' not in gk:
+        yasa["G"].append("PNL bakiyesinin bilinmeyen gold karşılığı «— GOLD» değil (Onay 292 Kalem 3: birim kalır)")
+    if re.search(r"return ZeroLaw\.unknownTight\s*\}", gk):
+        yasa["G"].append("PNL bakiyesinde birimsiz «—» (Onay 292 Kalem 3 RET)")
     if pnl.count("description: Self.goldKarsiligi(analysis.data.balance)") != 1:
         yasa["G"].append("bakiye kartı gold satırını `goldKarsiligi`nden okumuyor")
 
@@ -309,7 +308,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x368_pro_emir: Y «—%» / «%—» literali {literal}, CoinValue tek `yuzdeMetni` «—», `yuzdeYeri` «—»ya % eklemez · "
-          f"L emir kutuları ortak punto 32/28/24 yan yana · alt alta · son çare ölçekli, `.fixedSize` yok · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken birimsiz «—» · "
+          f"L emir kutuları ortak punto 32/28/24 yan yana · alt alta · son çare ölçekli, `.fixedSize` yok · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
           f"C eşya çifti 24 sa `SKCiftDegisim` (liste + kart), ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
     return 0
 
