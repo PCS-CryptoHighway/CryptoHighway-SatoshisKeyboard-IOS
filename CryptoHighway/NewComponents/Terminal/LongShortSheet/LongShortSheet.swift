@@ -193,16 +193,7 @@ struct LongShortSheet: View {
             // 2026-05-04 — Limit modu seçildiğinde ayrı bir "Limit Price"
             // card görünür (usdAmountCard mirror, büyük puntoyla input).
             // Tap → isLimitPriceActive=true, numpad o değeri edit eder.
-            HStack(spacing: normalizeWidth(8)) {
-                usdAmountCard
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if selectedOrderType == .limit {
-                    limitPriceCard
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
+            tutarVeLimitKutulari
             // X60 · tutar kartının iç `Spacer`ı kartı sheet'in bütün artık yüksekliğine şişiriyordu
             // (büyük ekranda tutar ile bakiye arasında ~300 pt boş kutu; SE'de görünmüyordu). Satır
             // artık doğal boyunda: iki kart (Limit'te yan yana) en uzun olanın boyunu paylaşır.
@@ -672,7 +663,38 @@ struct LongShortSheet: View {
         }
     }
 
-    private var usdAmountCard: some View {
+    /// X369 (denetim tur 16 şart 3) — iki kutu aynı rol: sayıları hep AYNI boyda, hiçbir metin boyunda kesik değil.
+    /// Basamaklar `SKEmirKutuDuzeni.swift` başında (yan yana ortak punto 32 → 28 → 24 · alt alta 32 · son çare ölçekli).
+    @ViewBuilder private var tutarVeLimitKutulari: some View {
+        if selectedOrderType == .limit {
+            ViewThatFits(in: .horizontal) {
+                ForEach(Self.yanYanaPuntolari, id: \.self) { punto in
+                    SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {
+                        usdAmountCard(punto: punto, olcekli: false)
+                        limitPriceCard(punto: punto, olcekli: false)
+                    }
+                }
+                VStack(spacing: normalizeHeight(8)) {
+                    usdAmountCard(punto: 32, olcekli: false)
+                    limitPriceCard(punto: 32, olcekli: false)
+                }
+                VStack(spacing: normalizeHeight(8)) {
+                    usdAmountCard(punto: 32, olcekli: true)
+                    limitPriceCard(punto: 32, olcekli: true)
+                }
+            }
+            .transition(.scale.combined(with: .opacity))
+        } else {
+            usdAmountCard(punto: 32, olcekli: true)
+        }
+    }
+
+    /// Yan yana dizilimin ortak puntoları (iki sayı aynı boy); 24'ün altı yerine alt alta dizilir (komşu sayının ¾'ü).
+    static let yanYanaPuntolari: [CGFloat] = [32, 28, 24]
+
+    /// `olcekli`: yalnız son çare dizilimde sayı `minimumScaleFactor(0.5)` alır; öteki dizilimlerde ölçek 1 (sığmayan aday
+    /// `ViewThatFits`te elenir). Hap her dizilimde tek satır, eşik 0,7 (`SKOlcekliIdeal` kararda eşikle sayar).
+    private func usdAmountCard(punto: CGFloat, olcekli: Bool) -> some View {
         VStack(spacing: 0) {
             // RDL §compliance (2026-05-10) — Apple Guideline 3.1.2
             // simulation/gambling alignment: "USD" label'ı virtual olduğunu
@@ -691,11 +713,11 @@ struct LongShortSheet: View {
             // yazar (gönderimde ×100 P1X); altındaki bakiye de $ (÷100).
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text(SKSanalDolar.metin(Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0, dil: AppLocale.paraDili))
-                    .font(.inter(normalize(32), weight: .bold))
+                    .font(.inter(normalize(punto), weight: .bold))
             }
             .foregroundStyle(isLimitPriceActive ? Color.rdlSolukIkincil : Color.rdlMetin)
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(olcekli ? 0.5 : 1)
             .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -720,6 +742,7 @@ struct LongShortSheet: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(serbestMetni)
             }
+            .modifier(SKHapIdeali())
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
             .background(
@@ -746,19 +769,19 @@ struct LongShortSheet: View {
     /// 2026-05-04 — Sadece Limit modda görünür. Tap → isLimitPriceActive=true,
     /// numpad limitPriceInput'u edit eder. Active durumda tam opaque text +
     /// brand-tinted border ile vurgulu.
-    private var limitPriceCard: some View {
+    private func limitPriceCard(punto: CGFloat, olcekli: Bool) -> some View {
         VStack(spacing: 0) {
             Text(AppLocale.t("terminal.limitPrice"))
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(Color.rdlSolukIkincil)
 
             Text("$\(formattedPrice(Double(limitPriceInput) ?? 0, dil: AppLocale.paraDili))")
-                .font(.inter(normalize(32), weight: .bold))
+                .font(.inter(normalize(punto), weight: .bold))
                 .foregroundStyle(isLimitPriceActive ? Color.rdlMetin : Color.rdlSolukIkincil)
-                // X369 (rol kuralı): komşu «$ ile Öde» kutusunun büyük sayısıyla aynı sığdırma — altı haneli TR fiyat
-                // («$64.674,00») yarım genişlikte iki satıra bölünüyordu («$64.674,» / «00»).
+                // X369 (rol kuralı): komşu «$ ile Öde» kutusunun büyük sayısıyla AYNI punto ve sığdırma — altı haneli TR
+                // fiyat («$64.674,00») yarım genişlikte iki satıra bölünüyordu; tur 16: tek başına küçülmesi de kusur.
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(olcekli ? 0.5 : 1)
                 .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -776,6 +799,7 @@ struct LongShortSheet: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
+            .modifier(SKHapIdeali())
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
             .background(
