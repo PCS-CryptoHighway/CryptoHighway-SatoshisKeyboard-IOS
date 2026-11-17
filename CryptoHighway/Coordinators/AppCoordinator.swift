@@ -208,7 +208,7 @@ final class AppCoordinator: Coordinator {
         let splash = SplashVideoView { [weak self] in
             self?.handleVideoFinished()
         }
-        let splashHost = UIHostingController(rootView: splash)
+        let splashHost = UIHostingController(rootView: splash.skMetinBoyuSiniri())
         window?.rootViewController = splashHost
         window?.makeKeyAndVisible()
         // Sürüm kapısı KÖK KURULDUKTAN SONRA çağrılır. Sırası ters olsaydı
@@ -289,7 +289,7 @@ final class AppCoordinator: Coordinator {
             description: "forceUpdate.body"
         )
         .environment(\.locale, LanguageManager.shared.locale)
-        let hosting = UIHostingController(rootView: gate)
+        let hosting = UIHostingController(rootView: gate.skMetinBoyuSiniri())
 
         // Çevrimdışı perdesi açıkken kökü yazmak onu EZERDİ; sözleşme
         // `startAuthFlow`/`startMainFlow` ile aynı: dönülecek ekranı değiştir.
@@ -405,7 +405,7 @@ final class AppCoordinator: Coordinator {
         )
         .environment(\.locale, LanguageManager.shared.locale)
 
-        let hosting = UIHostingController(rootView: maintenanceView)
+        let hosting = UIHostingController(rootView: maintenanceView.skMetinBoyuSiniri())
 
         UIView.transition(
             with: window,
@@ -567,7 +567,7 @@ final class AppCoordinator: Coordinator {
         let kok = UIHostingController(rootView: AwakeningOverlay(bitti: { [weak self] in
             self?.uyanisPenceresi?.isHidden = true
             self?.uyanisPenceresi = nil
-        }))
+        }).skMetinBoyuSiniri())
         kok.view.backgroundColor = .clear
         perde.rootViewController = kok
         perde.isHidden = false
@@ -693,7 +693,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(disclaimerVM)
             .environment(\.locale, LanguageManager.shared.locale)
             .id(LanguageManager.shared.currentLanguage)
-        let hosting = UIHostingController(rootView: rootView)
+        let hosting = UIHostingController(rootView: rootView.skMetinBoyuSiniri())
 
         guard let window = window else { return }
 
@@ -894,5 +894,6 @@ final class AppCoordinator: Coordinator {
             .environmentObject(IAPManager.shared)
             .environment(\.locale, locale)
             .id(dil)
+            .skMetinBoyuSiniri()   // Onay 294 · 1.a: SwiftUI kökünde AX1 sınırı
     }
 }

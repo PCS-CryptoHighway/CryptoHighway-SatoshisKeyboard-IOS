@@ -317,6 +317,16 @@ extension SKMetinSozlesmesi {
     /// App Store «Larger Text» beyan edilemez (ölçüt ≥ %200 = AX3).
     /// (Uzantıda: sözleşme enum'u UIKit'siz derlenen swiftc nöbet probuna da girer — `x384_signal_rol_guard` B3.)
     static let enBuyukMetinBoyu: UIContentSizeCategory = .accessibilityMedium
+    /// Aynı sınırın SwiftUI karşılığı (aynı sabitten türer). Ölçüldü (X403, 2026-11-17, `SK-ork-2017`,
+    /// kare `TF-2017-kanit/x403-metin-boyu/ara/tr-AX3-*`): pencerenin `maximumContentSizeCategory`si yalnız
+    /// UIKit trait'ine iniyor; SwiftUI `.inter(` yazıları AX3'te AX1'den büyük çizildi. Bu yüzden her üretim
+    /// `UIHostingController` kökü `skMetinBoyuSiniri()` taşır (sınır ikisinde de aynı sabit).
+    static var enBuyukDinamikTip: DynamicTypeSize { DynamicTypeSize(enBuyukMetinBoyu) ?? .accessibility1 }
+}
+
+extension View {
+    /// Onay 294 · 1.a — SwiftUI kökünde metin boyu üst sınırı (AX1). Yalnız `UIHostingController` köklerinde.
+    func skMetinBoyuSiniri() -> some View { dynamicTypeSize(...SKMetinSozlesmesi.enBuyukDinamikTip) }
 }
 // METIN-BOYU-SINIRI:SON
 

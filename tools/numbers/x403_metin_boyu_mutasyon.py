@@ -44,6 +44,16 @@ MUTANTLAR = [
     ("M10 yeni pencere sitesi", SD, "        self.window = window\n",
      "        self.window = window\n        let ek = UIWindow(windowScene: windowScene)\n"
      f"        ek.maximumContentSizeCategory = {SINIR}\n", "S2"),
+    # S4 · SwiftUI kökleri
+    ("M36 splash kökü sınırsız", AC, "UIHostingController(rootView: splash.skMetinBoyuSiniri())", "UIHostingController(rootView: splash)", "S4"),
+    ("M37 ortakOrtam sınırsız", AC, "            .id(dil)\n            .skMetinBoyuSiniri()   // Onay 294 · 1.a: SwiftUI kökünde AX1 sınırı\n",
+     "            .id(dil)\n", "S4"),
+    ("M38 sunum paneli sınırsız", SP, "SKSunumKapisi.ortak.vurusaAtla?(v) }).skMetinBoyuSiniri())", "SKSunumKapisi.ortak.vurusaAtla?(v) }))", "S4"),
+    ("M39 SwiftUI sınırı literal", IKI, "dynamicTypeSize(...SKMetinSozlesmesi.enBuyukDinamikTip)", "dynamicTypeSize(...DynamicTypeSize.accessibility3)", "S4"),
+    ("M40 SwiftUI sınırı başka sabitten", IKI, "DynamicTypeSize(enBuyukMetinBoyu) ?? .accessibility1", "DynamicTypeSize.xxxLarge", "S4"),
+    ("M41 yeni sınırsız üretim kökü", LG, "        let perde = UIWindow(windowScene: sahne)\n",
+     "        _ = UIHostingController(rootView: Text(\"x\"))\n        let perde = UIWindow(windowScene: sahne)\n", "S4"),
+    ("M42 uyanış perdesi kökü sınırsız", LG, "            pencere = nil\n        }).skMetinBoyuSiniri())", "            pencere = nil\n        }))", "S4"),
     # S3
     ("M11 mono sınırsız", FONT, "        let olcek = sinirliOlcek(size, style)\n        return .system(size: olcek, weight: weight, design: .monospaced)",
      "        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)\n        return .system(size: olcek, weight: weight, design: .monospaced)", "S3"),

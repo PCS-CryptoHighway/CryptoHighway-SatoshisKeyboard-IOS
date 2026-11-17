@@ -297,7 +297,7 @@ enum AwakeningPenceresi {
         let kok = UIHostingController(rootView: AwakeningOverlay(bitti: {
             pencere?.isHidden = true
             pencere = nil
-        }))
+        }).skMetinBoyuSiniri())
         kok.view.backgroundColor = .clear
         perde.rootViewController = kok
         perde.isHidden = false

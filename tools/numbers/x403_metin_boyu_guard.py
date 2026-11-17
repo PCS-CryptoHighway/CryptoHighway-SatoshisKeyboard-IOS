@@ -20,6 +20,10 @@ dört eylem etiketi ORTAK oranla (Onay 292 kalem 5 kalıbı).
                             `sinirliOlcek` = `min(UIApplication.shared.preferredContentSizeCategory,
                             SKMetinSozlesmesi.enBuyukMetinBoyu)` ile `scaledValue(for:compatibleWith:)`;
                             Font.swift'te sınırsız `scaledValue(for: size)` yok.
+  S4 · SWIFTUI KÖKÜ       — ölçüldü: pencerenin sınırı SwiftUI ortamına inmiyor (AX3'te `.inter(` AX1'den büyük;
+                            kare `TF-2017-kanit/x403-metin-boyu/ara/`). Her üretim `UIHostingController(` kökü
+                            `.skMetinBoyuSiniri()` taşır (= `dynamicTypeSize(...SKMetinSozlesmesi.enBuyukDinamikTip)`,
+                            aynı sabitten); `ortakOrtam` zincirinin sonunda; DEBUG köklerinin listesi adlı ve sayılı.
   N1 · GRID               — `TerminalNumpad` gövdesi tembel değil: `LazyVGrid` / `LazyVStack` / `GridItem` yok;
                             `Grid(horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(8))` +
                             `GridRow`; hücre `.frame(maxWidth: .infinity, minHeight: 44)` (eşit sütun + 44 pt).
@@ -59,10 +63,28 @@ PENCERELER = {
 }
 MUAF = {"Components/Settings/FPSCounterHUD.swift"}
 
+# Sınırlı üretim kökleri: splash · güncelleme kapısı · bakım · RootView · ortakOrtam × 2 · uyanış × 2 · sunum paneli.
+SINIRLI_KOK = 9
+
+
+def DEBUG_KOKLER_ACIK(rel: str, t: str, konum: int) -> list[tuple[str, int]]:
+    """`#if DEBUG` bloğu içindeki kök (ölçüm / vitrin / prob) üretimde yok → sınır istenmez. Ayrıca yalnız
+    DEBUG'da derlenen dosyalar (FPS HUD · prob dosyaları) adla."""
+    satir = t.count("\n", 0, konum) + 1
+    if rel in {"Components/Settings/FPSCounterHUD.swift", "Utils/ProbeGestures.swift",
+               "SK/Ors/SKOrsPaneli.swift", "SK/Kabuk/SKIsitmaPrototipi.swift"}:
+        return [(rel, satir)]
+    once = t[:konum]
+    if once.count("#if DEBUG") > once.count("#endif") - once.count("#if !DEBUG") and once.rfind("#if DEBUG") > once.rfind("#endif"):
+        return [(rel, satir)]
+    return []
+
+
 YASALAR = {
     "S1": "metin boyu sınırı tek sabit (AX1)",
     "S2": "her pencere aynı sınırı alır",
     "S3": "mono / sistem / glif ölçeği aynı sınırda",
+    "S4": "SwiftUI kökleri aynı sınırda",
     "N1": "tuş takımı tembel olmayan Grid",
     "N2": "eylem etiketleri ortak oranla",
     "N3": "eylemOlcegi davranışı (swiftc)",
@@ -195,6 +217,34 @@ def main() -> int:
         for f in sorted(fazla):
             # yeni site yukarıda sınırla denetlendi; listede olmaması sessiz büyüme demektir
             yasa["S2"].append(f"yeni pencere sitesi listede yok: {f} (PENCERELER'e gerekçeyle eklenir)")
+
+    # S4 · SwiftUI kökleri
+    if "static var enBuyukDinamikTip: DynamicTypeSize { DynamicTypeSize(enBuyukMetinBoyu) ?? .accessibility1 }" not in kodsuz(iki) \
+            or "func skMetinBoyuSiniri() -> some View { dynamicTypeSize(...SKMetinSozlesmesi.enBuyukDinamikTip) }" not in kodsuz(iki):
+        yasa["S4"].append("SwiftUI sınırı tek sabitten türemiyor (`enBuyukDinamikTip` / `skMetinBoyuSiniri`)")
+    sinirli = 0
+    sinirsiz: list[str] = []
+    for p in sorted(UYG.rglob("*.swift")):
+        rel = str(p.relative_to(UYG))
+        t = kodsuz(p.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(r"UIHostingController\(rootView:", t):
+            # kök ifadesi: aynı satır + parantez dengesi kapanana dek
+            k = m.end(); derin = 1
+            while k < len(t) and derin:
+                derin += {"(": 1, ")": -1}.get(t[k], 0); k += 1
+            ifade = t[m.end():k]
+            satir = t.count("\n", 0, m.start()) + 1
+            if "skMetinBoyuSiniri()" in ifade or "ortakOrtam(" in ifade:
+                sinirli += 1
+            elif (rel, satir) not in {(r, s) for r, s in DEBUG_KOKLER_ACIK(rel, t, m.start())}:
+                sinirsiz.append(f"{rel}:{satir}")
+    for s in sinirsiz:
+        yasa["S4"].append(f"{s}: üretim kökü sınırsız (`.skMetinBoyuSiniri()` yok)")
+    if sinirli != SINIRLI_KOK:
+        yasa["S4"].append(f"sınırlı kök sayısı {sinirli} (beklenen {SINIRLI_KOK}; yeni kök gerekçeyle sayılır)")
+    oo = govde(kodsuz((UYG / "Coordinators/AppCoordinator.swift").read_text(encoding="utf-8")), "private func ortakOrtam<")
+    if not re.search(r"\.id\(dil\)\s*\.skMetinBoyuSiniri\(\)\s*\}$", oo):
+        yasa["S4"].append("ortakOrtam zinciri sınırla bitmiyor")
 
     # S3 · ölçekli font sınırı
     f = kodsuz(font)

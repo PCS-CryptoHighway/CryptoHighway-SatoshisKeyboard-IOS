@@ -9,6 +9,13 @@
   ✓ M8 literal sınır → S2 (rc=1, beklenen 1)
   ✓ M9 sınır başka pencereye → S2 (rc=1, beklenen 1)
   ✓ M10 yeni pencere sitesi → S2 (rc=1, beklenen 1)
+  ✓ M36 splash kökü sınırsız → S4 (rc=1, beklenen 1)
+  ✓ M37 ortakOrtam sınırsız → S4 (rc=1, beklenen 1)
+  ✓ M38 sunum paneli sınırsız → S4 (rc=1, beklenen 1)
+  ✓ M39 SwiftUI sınırı literal → S4 (rc=1, beklenen 1)
+  ✓ M40 SwiftUI sınırı başka sabitten → S4 (rc=1, beklenen 1)
+  ✓ M41 yeni sınırsız üretim kökü → S4 (rc=1, beklenen 1)
+  ✓ M42 uyanış perdesi kökü sınırsız → S4 (rc=1, beklenen 1)
   ✓ M11 mono sınırsız → S3 (rc=1, beklenen 1)
   ✓ M12 sınır min değil max → S3 (rc=1, beklenen 1)
   ✓ M13 sınırlı kategori kullanılmaz → S3 (rc=1, beklenen 1)
@@ -36,4 +43,4 @@
   ✓ M35 sınır bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ K1 yorumda LazyVGrid yeşil kalır (rc=0)
   ✓ K2 FPS penceresi sınırsız kalır yeşil kalır (rc=0)
-x403_metin_boyu mutasyon: 38/38
+x403_metin_boyu mutasyon: 45/45

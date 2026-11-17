@@ -184,7 +184,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
         w.backgroundColor = .clear
         let host = UIHostingController(rootView: SKSunumPaneli(
             kapat: { SKSunumKapisi.ortak.panelKapat() },
-            vurusaAtla: { v in SKSunumKapisi.ortak.vurusaAtla?(v) }))
+            vurusaAtla: { v in SKSunumKapisi.ortak.vurusaAtla?(v) }).skMetinBoyuSiniri())
         host.view.backgroundColor = .clear
         w.rootViewController = host
         w.isHidden = false
