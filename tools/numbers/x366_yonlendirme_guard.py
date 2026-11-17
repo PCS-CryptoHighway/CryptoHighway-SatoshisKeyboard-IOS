@@ -49,6 +49,8 @@ DOSYALAR = {
     "ray": UYG / "SK" / "Kabuk" / "SKRaySatiri.swift",
     "raykoku": UYG / "SK" / "Ekranlar" / "SKRayKoku.swift",
     "dunya": UYG / "SK" / "Kabuk" / "SKDunya.swift",
+    "lider": UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift",
+    "magaza": UYG / "View" / "Main" / "Purchase" / "PurchaseScreen.swift",
 }
 # Yerinde isteği tüketen görünüm dosyası → tükettiği `Screen` vakası.
 TUKETICILER = {"PurchaseScreen.swift": "purchase", "LeaderBoard.swift": "leaderBoard"}
@@ -78,8 +80,30 @@ def satirlar(g: str) -> list[str]:
     return [l.strip() for l in kodsuz(g).splitlines() if l.strip()]
 
 
+def ust(g: str) -> list[str]:
+    """Gövdenin ÜST düzey deyimleri: başı süslü derinlik 0'da olan satırlar (tur 18 madde 5: satır bir koşulun / kapanışın
+    içine gömülünce listede kalıyor ama ölüyordu). Dize içindeki parantez sayılmaz."""
+    sonuc, d = [], 0
+    for l in kodsuz(g).splitlines():
+        if l.strip() and d == 0:
+            sonuc.append(l.strip())
+        temiz = re.sub(r'"(?:\\.|[^"\\])*"', '""', l)
+        d += temiz.count("{") - temiz.count("}")
+    return sonuc
+
+
+def govde_den(metin: str, desen: str) -> str:
+    """`desen` (regex) eşleşmesinin başladığı yerdeki ilk süslü bloğun gövdesi."""
+    m = re.search(desen, metin)
+    if not m:
+        return ""
+    b = govde(metin[m.start():], metin[m.start():m.end()])
+    ilk, _, kalan = b.partition("\n")
+    return kalan if ilk.strip().endswith(" in") else b   # kapanış başlığı (`_, istek in`) deyim değil
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"K": [], "Y": [], "V": []}
+    yasa: dict[str, list[str]] = {"K": [], "Y": [], "B": [], "V": []}
     m: dict[str, str] = {}
     for ad, yol in DOSYALAR.items():
         try:
@@ -89,7 +113,7 @@ def main() -> int:
             yasa["V"].append(f"{yol.name} okunamadı: {e}")
 
     # ── K · kenar jesti tek tanıyıcı ─────────────────────────────────────────────────────────────────────
-    kur = satirlar(govde(m["tam"], "private func installIfNeeded()"))
+    kur = ust(govde(m["tam"], "private func installIfNeeded()"))
     if not kur:
         yasa["V"].append("`FullSwipeBack.installIfNeeded` bulunamadı")
     else:
@@ -101,8 +125,9 @@ def main() -> int:
             if i_bek > i_ekle:
                 yasa["K"].append("tam ekran jesti kenar jestini jest EKLENDİKTEN sonra bekliyor (ilk dokunuşta yarış)")
         except ValueError:
-            yasa["K"].append("tam ekran jesti kenar jestinin başarısız olmasını beklemiyor (`pan.require(toFail: original)` yok) — "
-                             "kenardan geri iki etkileşimli pop sürer: derinlik ≥ 2'de iki ekran çıkar (X366)")
+            yasa["K"].append("tam ekran jesti kenar jestinin başarısız olmasını KOŞULSUZ beklemiyor (`pan.require(toFail: original)` "
+                             "`installIfNeeded`in üst düzeyinde yok ya da bir koşula gömülü) — kenardan geri iki etkileşimli pop "
+                             "sürer: derinlik ≥ 2'de iki ekran çıkar (X366)")
     tum = []
     for p in UYG.rglob("*.swift"):
         try:
@@ -121,7 +146,7 @@ def main() -> int:
 
     # ── Y · dünya içi açık çipin aynı çağrısı ────────────────────────────────────────────────────────────
     r = m["router"]
-    acc = satirlar(govde(r, "func ayniCipCagrisi(_ ekran: Screen)"))
+    acc = ust(govde(r, "func ayniCipCagrisi(_ ekran: Screen)"))
     if acc != ["guard Self.yerindeYanitlar(ekran) else { return }", "yerindeIste(ekran)"]:
         yasa["Y"].append(f"`ayniCipCagrisi` yerinde isteği yalnız yanıt veren ekrana yazmıyor ({acc})")
     yy = kodsuz(govde(r, "static func yerindeYanitlar(_ ekran: Screen) -> Bool"))
@@ -146,12 +171,16 @@ def main() -> int:
         yasa["Y"].append(f"yerinde isteği tüketen görünümler beklenen iki değil ({sorted(bulunan)})")
 
     ray = govde(m["durum"], "func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter)")
+    rus = ust(ray)
+    if "let acikCip = rayCipi[dunya]" not in rus or "let baskaSekme = router.activeTab != dunya.yigin" not in rus:
+        yasa["Y"].append("`raydaAc` açık çipi / sekmeyi üst düzeyde, olduğu gibi okumuyor (`let acikCip = rayCipi[dunya]` · "
+                         "`let baskaSekme = router.activeTab != dunya.yigin`) — «aynı çip» koşulu hiç tutmaz")
     ac = govde(ray, "let ac: () -> Void = { [weak self] in")
     if not ac:
         yasa["V"].append("`raydaAc` `ac` kapanışı bulunamadı")
     else:
         satir = "if !baskaSekme, acikCip == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
-        acs = satirlar(govde(ac, "if let cip {"))
+        acs = ust(govde(ac, "if let cip {"))
         if satir not in acs:
             yasa["Y"].append("çekmece satırı aynı dünyada açık çipi yeniden isteyince yerinde istek yazmıyor "
                              "(`raydaAc` · `ac`: «!baskaSekme, acikCip == cip.ad» → `router.ayniCipCagrisi`) — X367")
@@ -160,8 +189,8 @@ def main() -> int:
         if "router.ayniCipCagrisi" in kodsuz(ray).replace(satir, ""):
             yasa["Y"].append("`raydaAc` yerinde isteği ikinci bir yerden de yazıyor")
     cg = govde(m["ray"], "private func cipGit(_ cip: SKCip)")
-    cgs = satirlar(cg)
-    ic = satirlar(govde(cg, "if SKRayKoku.icindeAcilir(yol) {"))
+    cgs = ust(cg)
+    ic = ust(govde(cg, "if SKRayKoku.icindeAcilir(yol) {"))
     rsat = "if acikti, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
     if not cgs or cgs[0] != "let acikti = durum.rayCipi[dunya] == cip.ad":
         yasa["Y"].append("`cipGit` açık çipi seçimden ÖNCE okumuyor (ilk deyim `let acikti = durum.rayCipi[dunya] == cip.ad`) — "
@@ -178,6 +207,31 @@ def main() -> int:
     if '.init(ad: "LEADERBOARDS",    hedef: .yol(.leaderboards)),' not in m["dunya"]:
         yasa["Y"].append("Pro rayında LEADERBOARDS çipi yok")
 
+    # ── B · görünmezken gelen istek bekletilir, görünürken uygulanır (tur 18 madde 4) ─────────────────────
+    for ad_, kaynak, vaka, son in (
+            ("LeaderBoard", m["lider"], "istek.ekran == .leaderBoard(context: context)", ["basaDon()"]),
+            ("PurchaseScreen", m["magaza"], "case let .purchase(sekme) = istek.ekran",
+             ["guard selectedTab != sekme else { return }", "sekmeyiSec(sekme)"])):
+        if not kaynak:
+            continue
+        if "@State private var bekleyenSira: Int?" not in kaynak:
+            yasa["B"].append(f"`{ad_}` görünmezken gelen isteğin sırasını tutmuyor (`@State private var bekleyenSira: Int?`)")
+        oc = ust(govde_den(kaynak, r"\.onChange\(of: router\.yerindeIstek\) \{ _, istek in"))
+        if oc != [f"guard let istek, {vaka} else {{ bekleyenSira = nil; return }}",
+                  "guard ekranda else { bekleyenSira = istek.sira; return }", "router.yerindeIstek = nil"] + son:
+            yasa["B"].append(f"`{ad_}` isteği görünmezken bekletmiyor ya da başkasının tüketimiyle bekleyeni düşürmüyor ({oc[:2]})")
+        bu = ust(govde(kaynak, "private func bekleyeniUygula()"))
+        if bu != ["guard let sira = bekleyenSira else { return }", "bekleyenSira = nil",
+                  f"guard let istek = router.yerindeIstek, istek.sira == sira, {vaka} else {{ return }}",
+                  "router.yerindeIstek = nil"] + son:
+            yasa["B"].append(f"`{ad_}.bekleyeniUygula` bekleyen isteği yalnız sırası tutarken uygulayıp sıfırlamıyor ({bu[:3]})")
+        ap = ust(govde_den(kaynak, r"\.onAppear \{\s*gorunurluk \+= 1"))
+        if not ap or ap[0] != "gorunurluk += 1" or "bekleyeniUygula()" not in ap:
+            yasa["B"].append(f"`{ad_}` göründüğünde bekleyen isteği uygulamıyor (`onAppear` üst düzeyinde `bekleyeniUygula()`) — "
+                             "Pro › Liderlik › Haftalık › avatar › çekmece › Liderlik Haftalık'ta kalır")
+        elif ad_ == "LeaderBoard" and ap.index("bekleyeniUygula()") < ap.index("setupInitialState()"):
+            yasa["B"].append("`LeaderBoard` bekleyeni girişten (`setupInitialState`) önce uyguluyor")
+
     kirmizi = {k: v for k, v in yasa.items() if v}
     if kirmizi:
         for k, v in kirmizi.items():
@@ -186,7 +240,8 @@ def main() -> int:
         print(f"🔴 x366_yonlendirme: {sum(len(v) for v in kirmizi.values())} ihlal")
         return 1
     print(f"✅ x366_yonlendirme: K kenardan geri tek pop (tam ekran jesti kenar jestini bekler; sürücü 1) · "
-          f"Y açık çipin aynı çağrısı yerinde ({len(bulunan)} tüketici: {', '.join(sorted(bulunan))}) · V kaynaklar okundu")
+          f"Y açık çipin aynı çağrısı yerinde ({len(bulunan)} tüketici: {', '.join(sorted(bulunan))}) · "
+          f"B görünmezken gelen istek göründüğünde uygulanır · V kaynaklar okundu")
     return 0
 
 

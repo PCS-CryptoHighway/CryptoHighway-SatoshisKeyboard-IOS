@@ -23,6 +23,8 @@ RAY = "CryptoHighway/SK/Kabuk/SKRaySatiri.swift"
 RAYKOKU = "CryptoHighway/SK/Ekranlar/SKRayKoku.swift"
 DUNYA = "CryptoHighway/SK/Kabuk/SKDunya.swift"
 YENI = "CryptoHighway/View/X366Mutant.swift"
+LIDER = "CryptoHighway/View/Main/LeaderBoard/LeaderBoard.swift"
+MAGAZA = "CryptoHighway/View/Main/Purchase/PurchaseScreen.swift"
 
 BEKLE = "        pan.require(toFail: original)\n"
 EKLE = "        nav.view.addGestureRecognizer(pan)\n"
@@ -79,6 +81,28 @@ MUTANTLAR: list[tuple[str, str | None, str | None, str, str | None]] = [
     ("M18 `SKRayKoku.ekran` tablo dışı", RAYKOKU, "{ ekranlar[yol] }", "{ nil }", "Y"),
     ("M19 Liderlik çipi tablodan çıktı", RAYKOKU, "        .leaderboards:   .leaderBoard(context: .cryptoMarket),\n", "", "Y"),
     ("M20 Pro rayında LEADERBOARDS yok", DUNYA, '        .init(ad: "LEADERBOARDS",    hedef: .yol(.leaderboards)),\n', "", "Y"),
+    # tur 18 madde 5 — satır listede kalır ama koşula / kapanışa gömülür ya da okunan değer bozulur
+    ("M21 (a) bekleme koşula gömülü (count > 99)", TAM, BEKLE,
+     "        if nav.viewControllers.count > 99 {\n    " + BEKLE + "        }\n", "K"),
+    ("M22 (b) ray isteği imkânsız koşula gömülü", RAY, RSAT,
+     "                if dunya == .signal && dunya == .pro {\n    " + RSAT + "                }\n", "Y"),
+    ("M23 (c) açık çip bozuk okunur (.map)", DURUM, "        let acikCip = rayCipi[dunya]\n",
+     "        let acikCip = rayCipi[dunya].map { $0 + \" \" }\n", "Y"),
+    ("M24 (c') ray açık çip okuması koşula gömülü", RAY, ACIKTI,
+     "        var acikti = false\n        if dunya == .signal && dunya == .pro { acikti = durum.rayCipi[dunya] == cip.ad }\n", "Y"),
+    # B · görünmezken gelen istek (tur 18 madde 4)
+    ("M25 Liderlik görünmezken isteği düşürür (taban hâli)", LIDER,
+     "                guard ekranda else { bekleyenSira = istek.sira; return }\n", "                guard ekranda else { return }\n", "B"),
+    ("M26 Liderlik göründüğünde bekleyeni uygulamaz", LIDER, "                bekleyeniUygula()\n", "", "B"),
+    ("M27 Liderlik bekleyeni sırasız uygular (bayat istek)", LIDER, ", istek.sira == sira, istek.ekran", ", istek.ekran", "B"),
+    ("M28 Liderlik başkasının tüketiminde bekleyeni düşürmez", LIDER,
+     "istek.ekran == .leaderBoard(context: context) else { bekleyenSira = nil; return }",
+     "istek.ekran == .leaderBoard(context: context) else { return }", "B"),
+    ("M29 Liderlik bekleyeni uygulamayı koşula gömer", LIDER, "                bekleyeniUygula()\n",
+     "                if gorunurluk > 9 { bekleyeniUygula() }\n", "B"),
+    ("M30 Mağaza görünmezken isteği düşürür", MAGAZA,
+     "            guard ekranda else { bekleyenSira = istek.sira; return }\n", "            guard ekranda else { return }\n", "B"),
+    ("M31 Mağaza göründüğünde bekleyeni uygulamaz", MAGAZA, "            bekleyeniUygula()\n", "", "B"),
     ("KONTROL yorum satırı", TAM, "// MARK: - Gesture Subclass (tanımlama için)", "// MARK: - Gesture Subclass (tanımlama için) · kontrol", None),
 ]
 
