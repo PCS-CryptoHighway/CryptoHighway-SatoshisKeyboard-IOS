@@ -81,6 +81,8 @@ MUTANTLAR = [
      'proxy.scrollTo("top", anchor: .top)', "P"),
     ("M28 kaydırma kapısız", PI, "            guard basUzanir else { return }\n            if !acik { klavyeliPencere = 0 }\n",
      "            if !acik { klavyeliPencere = 0 }\n", "P"),
+    ("M29b boy yerleşince yeniden oturmaz", PI, "            guard boy > 0 else { return }\n            proxy.scrollTo(Self.grafikCapasi, anchor: .top)\n",
+     "            guard boy > 0 else { return }\n", "P"),
     ("M29 klavyeli pencere ölçülmez", PI, "            klavyeliPencere = h\n", "            _ = h\n", "P"),
     # T · X413
     ("M30 sistem Tamamı kapısız", AL, "if isFocused && sistemTamami {", "if isFocused {", "T"),

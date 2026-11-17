@@ -471,6 +471,12 @@ struct Market: View {
                 }
             }
         }
+        // Ş1 — grafiğin klavyeli boyu yerleşince (pencere / bölüm payı ölçülünce) çapaya YENİDEN oturur: ilk kaydırma
+        // boy değişirken bitince yarı yolda kalıyordu (EN, 17:22 karesi `yaris-en-yarim-kayma.png`).
+        .onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in
+            guard boy > 0 else { return }
+            proxy.scrollTo(Self.grafikCapasi, anchor: .top)
+        }
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).
         .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))

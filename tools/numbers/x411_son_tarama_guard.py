@@ -30,7 +30,8 @@
               `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; `piyasaGrafikBoyu`nun ilk satırı
               `if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
               `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile `proxy.scrollTo(acik ? Self.grafikCapasi : "top"`;
-              klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk.
+              klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk; boy yerleşince
+              `onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0)` çapaya yeniden oturur.
   T  TAMAM (X413) — tek «Tamam»: `CustomRoundedTextField` sistem çubuğunu `isFocused && sistemTamami` ile verir;
               `LeverageLimitMarket`teki her `CustomRoundedTextField(` `sistemTamami: !skKabukIcinde` geçirir (SK'de
               yığının `SKKlavyeCubugu`); çubuk üst kenarını `SKKlavye.ortak.cubukYaz(` ile yazar; Piyasa kontrolleri
@@ -161,6 +162,9 @@ def klavye(yasa: dict) -> None:
     if not blok or "guard basUzanir else { return }" not in blok \
             or 'proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)' not in blok:
         yasa["P"].append("klavye açılınca grafiğe / kapanınca tepeye kaydırma yok (ya da `basUzanir` kapısız)")
+    oc2 = s.find(".onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in")
+    if oc2 < 0 or "proxy.scrollTo(Self.grafikCapasi, anchor: .top)" not in s[oc2:oc2 + 200]:
+        yasa["P"].append("grafiğin klavyeli boyu yerleşince çapaya yeniden oturulmuyor (yarı yolda kalır)")
     if not re.search(r"guard keyboard\.height > 0, abs\(h - klavyeliPencere\) >= 1 else \{ return \}\s*klavyeliPencere = h", s):
         yasa["P"].append("klavyeli pencere ölçülmüyor (`klavyeliPencere = h`)")
     bu = fonksiyon(s, "private var basUzanir: Bool {")
