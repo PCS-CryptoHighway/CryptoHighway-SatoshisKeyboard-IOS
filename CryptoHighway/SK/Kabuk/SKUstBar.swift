@@ -172,6 +172,24 @@ struct SKUstBar: View {
 
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var depo = SKUstBarDeposu.ortak
+    /// X412 · 37. denetim KARAR (d): zil rozeti glifinin işaretidir, boyu GLİFİNE bağlıdır (Avatar · PulseMark ·
+    /// X289 emsali). Glif (16 pt) metin boyuyla büyümediği sürece rozet de L tasarım boyunda kalır — AX1'de «9+»
+    /// kapsülü zil glifini örtüyor, sohbet glifine değiyordu (`TF-2017-kanit/x412-son-tarama-b/sonra-tr-2-fun-AX1-canli.png`).
+    /// Oran rolün DIŞINDAN `skYaziOlcegi` ile verilir (punto + harf aralığı birlikte); metin boyu canlı değişince
+    /// yeniden hesaplanır.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+    // ZIL-ROZET-ORANI:BAS
+    /// Glifin ölçeği (sabit 1) ÷ rozet rolünün o anki ölçeği: `tasarim` = rolün tasarım puntosu, `olcekli` = metin
+    /// boyuyla ölçeklenmiş hâli. L'de 1. Ölçü yoksa 1.
+    static func zilRozetOrani(tasarim: CGFloat, olcekli: CGFloat) -> CGFloat {
+        guard tasarim > 0, olcekli > 0 else { return 1 }
+        return tasarim / olcekli
+    }
+    // ZIL-ROZET-ORANI:SON
+    private var rozetGlifOrani: CGFloat {
+        let p = normalize(RDLYaziRolu.rozet.punto)
+        return Self.zilRozetOrani(tasarim: p, olcekli: Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil))
+    }
     @ObservedObject private var durum = SKKabukDurumu.ortak
     @Environment(\.skCekmeceAc) private var cekmeceAc
 
@@ -520,8 +538,10 @@ struct SKUstBar: View {
             // X412 (TF 2017 son tarama ✗2): rozet 24'lük glif kutusunun OVERLAY'inde; overlay ona kutunun enini
             // önerir. AX1'de «9+» 24 pt'ye 0,76'da da sığmıyor, tek satır sözleşmesi «…» kesiyordu. Kapsül kendi
             // doğal eninde çizilir (`.fixedSize()`, rozet_eksen R1; yerleşimi değiştirmez, overlay yer kaplamaz).
+            // Boyu glifine bağlı (KARAR d, `rozetGlifOrani`).
             Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))
                 .rdlYazi(.rozet)
+                .environment(\.skYaziOlcegi, rozetGlifOrani)
                 .skTekSatir()
                 .fixedSize()
                 .monospacedDigit()

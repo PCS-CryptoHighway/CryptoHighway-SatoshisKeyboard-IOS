@@ -200,12 +200,13 @@ struct SKAltNavigator: View {
                 // dünya adları çevrilmez ve büyütülmez — `.textCase(.uppercase)`
                 // TR yerelde "Signal"i "SİGNAL" yapıyordu; önceki biçim
                 // (Classic ve native çubuk) cümle düzeni: Fun · Train · … · Pro.
-                // X412: beş ada TEK oran (`etiketOrani`); ölçü kopyası ölçek 1'de, kısıtsız, çizilmez. Tabanda da
-                // sığmazsa tek satır sözleşmesi gerisini taşır (`SKYuvaMetni` emsali).
+                // X412: beş ada TEK oran (`etiketOrani`); ölçü kopyası ölçek 1'de, kısıtsız, çizilmez. Emsal gibi
+                // yalnız `lineLimit(1)` (37. denetim: `skTekSatir`in `minimumScaleFactor`ı tabanda tek adı ayrıca
+                // küçültürdü — Onay 294 1.d «tek tek minimumScaleFactor YOK»).
                 Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
                     .rdlYazi(.satirMetni)
                     .environment(\.skYaziOlcegi, etiketOrani)
-                    .skTekSatir()
+                    .lineLimit(1)
                     .background {
                         Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
                             .rdlYazi(.satirMetni)

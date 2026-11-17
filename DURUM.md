@@ -1,3 +1,10 @@
+## 2026-11-17 · iOS X412 · 37. denetim şartları (KARAR d · Ş1 · lineLimit) · dal `sk-x412-son-tarama-b` · **push yok**
+- **KARAR (d) (`DENETIM-TUR37-X412-2026-11-17.md`):** zil rozeti glifine bağlı — `SKUstBar.zilRozeti` `.rdlYazi(.rozet)`ın dışından `.environment(\.skYaziOlcegi, rozetGlifOrani)`; oran = rolün tasarım puntosu ÷ `Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil)` (L'de 1); `SKUstBar` metin boyunu okur. Kare AX1 canlı TR + EN: zil glifi görünür, rozet L boyunda sağ üstte, sohbet glifine değmez, şerit tam (`d-tr-2-AX1-canli` · `d-en-2-AX1-canli`; L `d-tr-1-L` · `d-tr-3-L-donus` · `d-en-1/3`).
+- **(a) yaması uygulanmadı:** `TF-2017-kanit/x412-son-tarama-b/glif-a-sigmadi.patch` saklı (AX1'de şerit 0,76'da da sığmayıp kaydı; `glif-tr/en-2-AX1-canli`). Kayıt: üst çubuk glifleri AX1'de sabit 16 pt (`Font.swift` glif yorumu «ikon sabit kalırsa erişilebilirlik kusuru») — çözümü KARAR 72 yeniden açılınca; `PulseMark` glifi `.title3` ile büyürken rozeti sabit (aynı kuralın öbür yüzü, ölç-önce).
+- **Alt sekme:** `skTekSatir` → yalnız `.lineLimit(1)` (emsal; Onay 294 1.d tek tek `minimumScaleFactor` yok). AX1 402 pt: beş ad aynı boy, değmiyor.
+- **Ş1 nöbet:** `CAGRI` + `sinirliOlcek` + `rdlEtiket`; `extension` gövdesi uzatılan görünüme sayılır (`extension View` kırmızı); çok satırlı başlık; `ASGARI_CAGIRAN` 25 → 35 (ölçülen 36); Z2 (swiftc 5 vaka). Mutasyon **47/47**. Filo `Server-inis-tmp` **✅ 669, kırmızı yok**; Debug build ✓; pinler temiz.
+- **Ölçülemedi:** 375 pt AX1 (Ş3; tek cihaz 402 pt). Ş4 (x411 birleşimi `NOBET_TABANI=670`) orkestranın.
+
 ## 2026-11-17 · iOS X412 · TF 2017 son tarama ✗2 + ✗3 (metin boyu) · dal `sk-x412-son-tarama-b` ← origin/sk 85860e80 · worktree `IOS-x412` · dd `~/sk-data/dd-x412` · **push yok, iniş orkestranın**
 
 | Kusur | Kök (dosya:satır, 85860e80) | Onarım |

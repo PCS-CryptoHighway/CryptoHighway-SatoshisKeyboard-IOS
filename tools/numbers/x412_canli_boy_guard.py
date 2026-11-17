@@ -32,6 +32,9 @@ TF 2017 son tarama (aday 85860e80, `TF-2017-kanit/son-tarama-85860e80/RAPOR.md`)
                             (Onay 292 kalem 5; canlı AX1 karesinde «Lv… B…» kesiliyordu).
   Z1 · ROZET KAPSÜLÜ      — zil rozeti (`SKUstBar.zilRozeti`) ve `PulseMark` sayı çipi glifin overlay'inde
                             doğal eninde çizilir: zincirde `Capsule` zemininden ÖNCE `.fixedSize()`.
+  Z2 · ROZET GLİFE BAĞLI  — 37. denetim KARAR (d): zil rozeti `.rdlYazi(.rozet)`ın hemen DIŞINDAN
+                            `.environment(\\.skYaziOlcegi, rozetGlifOrani)` alır; oran = rolün tasarım puntosu ÷ ölçeklenmiş
+                            hâli (`Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil)`), swiftc vakaları; `SKUstBar` ortamı okur.
   V1 · ÖLÇÜLEMEDİ        — dosya okunamadı / çapa yok / swiftc yok / vakum.
 
 Mutasyon: `python3 tools/numbers/x412_canli_boy_mutasyon.py`. Kök: `SK_X412_KOK` (mutasyon kopyası).
@@ -54,7 +57,7 @@ NAV = UYG / "SK/Kabuk/SKAltNavigator.swift"
 UST = UYG / "SK/Kabuk/SKUstBar.swift"
 PULSE = UYG / "NewComponents/Common/PulseMark.swift"
 SERI = UYG / "Components/Signal/SignalStreakBar.swift"
-ASGARI_CAGIRAN = 25  # 2026-11-17 ölçüm: 27 görünüm tipi + 1 yardımcı (SKMfKapakCizimi.harf → 2 görünüm)
+ASGARI_CAGIRAN = 35  # 2026-11-17 ölçüm 35 (37. denetim Ş1: 25 gevşekti); KARAR (d) ile SKUstBar → 36
 
 YASALAR = {
     "C1": "rdlYazi uygulayıcısı metin boyunu okur",
@@ -63,11 +66,13 @@ YASALAR = {
     "T2": "ortakOran davranışı (swiftc)",
     "S1": "seri çipleri ortak oran / alt alta",
     "Z1": "rozet kapsülü doğal eninde",
+    "Z2": "zil rozeti glifine bağlı (KARAR d)",
 }
-CAGRI = re.compile(r"\.(monoOlcekli|sistemOlcekli|glifOlcekli|rdlAile|rdlGovde|rdlBaslik)\(")
+CAGRI = re.compile(r"\.(monoOlcekli|sistemOlcekli|glifOlcekli|sinirliOlcek|rdlAile|rdlGovde|rdlBaslik|rdlEtiket)\(")
 TIP = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:private|fileprivate|public|internal|final)\s+)*"
                  r"(struct|enum|class|extension)\s+([\w.]+)([^{]*)\{")
 OKUR = "@Environment(\\.dynamicTypeSize)"
+HEAD = re.compile(r"^\s*(?:@\w+\s+)*(?:(?:private|fileprivate|public|internal|final)\s+)*(struct|enum|class|extension)\s+[\w.]+")
 
 
 def kodsuz(t: str) -> str:
@@ -81,7 +86,19 @@ def tipler(t: str) -> list[dict]:
     sonuc, yigin, derin, bekleyen = [], [], 0, None
     satirlar = t.split("\n")
     for i, s in enumerate(satirlar):
-        m = TIP.match(s)
+        # Başlık birden çok satıra yayılabilir (`struct X:\n    View {` — 37. denetim kör noktası): `{` görülene dek
+        # en çok 4 satır birleştirilir.
+        bas = HEAD.match(s)
+        if bas and "{" not in s:
+            ek = s
+            for j in range(i + 1, min(i + 5, len(satirlar))):
+                ek += " " + satirlar[j].strip()
+                if "{" in satirlar[j]:
+                    break
+            s_bas = ek
+        else:
+            s_bas = s
+        m = TIP.match(s_bas)
         if m:
             bekleyen = {"tur": m.group(1), "ad": m.group(2),
                         "gorunum": bool(re.search(r"\b(View|ViewModifier)\b", m.group(3))), "bas": i}
@@ -112,6 +129,7 @@ def dogrudan(govde: str, ic_tipler: list[dict]) -> str:
 def c2_tara() -> tuple[list[str], int]:
     hata, sayac = [], 0
     yardimci: list[tuple[str, str]] = []   # (TipAdı, işlevAdı) — görünüm dışı çağıran
+    uzatilan: list[tuple[str, str]] = []   # (UzatılanTip, dosya) — extension gövdesinde çağıran
     dosyalar = [p for p in sorted(UYG.rglob("*.swift")) if "Arsiv" not in p.parts]
     metin = {p: kodsuz(p.read_text(encoding="utf-8", errors="replace")) for p in dosyalar}
     for p, t in metin.items():
@@ -130,6 +148,10 @@ def c2_tara() -> tuple[list[str], int]:
                 sayac += 1
                 if OKUR not in g:
                     hata.append(f"{rel}: `{tip['ad']}` ölçekli font çağırıyor, metin boyunu okumuyor")
+            elif tip["tur"] == "extension" and re.search(r"\b(var|func) \w+[^\n]*some View", g):
+                # 37. denetim kör noktası: `extension Gorunum { var x: some View {…} }` gövdesi. Gövde, uzatılan görünüm
+                # tipinin gövdesi sayılır; o tip ortamı okumalı (yoksa ya da `extension View` ise ortam okunamaz).
+                uzatilan.append((tip["ad"], str(rel)))
             else:
                 for m in re.finditer(r"static func (\w+)\(", g):
                     fg = g[m.start():]
@@ -144,6 +166,17 @@ def c2_tara() -> tuple[list[str], int]:
                             break
                     if CAGRI.search(fg[:k + 1]):
                         yardimci.append((tip["ad"], m.group(1)))
+    for ad, rel in uzatilan:
+        okuyan = None
+        for p, t in metin.items():
+            for tip in tipler(t):
+                if tip["ad"] == ad and tip["tur"] in ("struct", "class") and tip["gorunum"]:
+                    okuyan = OKUR in tip["govde"]
+        sayac += 1
+        if okuyan is None:
+            hata.append(f"{rel}: `extension {ad}` ölçekli font çağırıyor; `{ad}` bir görünüm tipi değil, ortam okunamaz")
+        elif not okuyan:
+            hata.append(f"{rel}: `extension {ad}` ölçekli font çağırıyor, `{ad}` metin boyunu okumuyor")
     for tad, fad in yardimci:
         kalip = re.compile(rf"\b{re.escape(tad)}\.{re.escape(fad)}\(")
         bulundu = 0
@@ -209,6 +242,35 @@ def t2_kos(iki: str) -> list[str]:
             for v, c in zip(T2_VAKALAR, satir) if abs(float(c[3]) - v[-1]) > 1e-6]
 
 
+Z2_VAKALAR = [(10.0, 10.0, 1.0), (10.0, 18.0, 10.0 / 18.0), (10.0, 8.0, 1.25), (0.0, 5.0, 1.0), (10.0, 0.0, 1.0)]
+
+
+def z2_kos(ust: str) -> list[str]:
+    blok = re.search(r"// ZIL-ROZET-ORANI:BAS\n(.*?)// ZIL-ROZET-ORANI:SON", ust, re.S)
+    if not blok:
+        raise RuntimeError("ZIL-ROZET-ORANI bloğu yok")
+    swiftc = shutil.which("swiftc")
+    if not swiftc:
+        raise RuntimeError("swiftc yok")
+    vak = ", ".join(f"({a}, {b})" for a, b, _ in Z2_VAKALAR)
+    with tempfile.TemporaryDirectory(prefix="sk-x412z-") as tmp:
+        yol = Path(tmp)
+        (yol / "Oran.swift").write_text("import Foundation\nimport CoreGraphics\nstruct SKUstBar {\n" + blok.group(1) + "}\n",
+                                        encoding="utf-8")
+        (yol / "main.swift").write_text(
+            "import Foundation\nimport CoreGraphics\nlet v: [(CGFloat, CGFloat)] = [%s]\n"
+            "for (a, b) in v { print(\"VAKA|\\(SKUstBar.zilRozetOrani(tasarim: a, olcekli: b))\") }\n" % vak, encoding="utf-8")
+        d = subprocess.run([swiftc, "-o", str(yol / "n"), str(yol / "main.swift"), str(yol / "Oran.swift")],
+                           capture_output=True, text=True, timeout=300)
+        if d.returncode != 0:
+            raise RuntimeError("derlenmedi: " + (d.stderr or "")[-600:])
+        k = subprocess.run([str(yol / "n")], capture_output=True, text=True, timeout=60)
+    cik = [s.split("|")[1] for s in k.stdout.splitlines() if s.startswith("VAKA|")]
+    if len(cik) != len(Z2_VAKALAR):
+        raise RuntimeError("vaka sayısı tutmadı")
+    return [f"girdi {v[:2]} → {c} (beklenen {v[2]:.4f})" for v, c in zip(Z2_VAKALAR, cik) if abs(float(c) - v[2]) > 1e-4]
+
+
 def zincir(t: str, bas: int, son_kalip: str) -> str:
     """`bas` konumundan `son_kalip` ilk görülene dek."""
     j = t.find(son_kalip, bas)
@@ -252,9 +314,11 @@ def main() -> int:
         gorunen = z.split(".background {")[0]
         gizli = z.split(".background {")[1] if ".background {" in z else ""
         for parca, ne in [(".rdlYazi(.satirMetni)", "rol"), (".environment(\\.skYaziOlcegi, etiketOrani)", "ortak oran"),
-                          (".skTekSatir()", "tek satır sözleşmesi")]:
+                          (".lineLimit(1)", "tek satır")]:
             if parca not in gorunen:
                 yasa["T1"].append(f"görünen ad {ne} taşımıyor (`{parca}`)")
+        if ".skTekSatir()" in gorunen:
+            yasa["T1"].append("görünen ad `skTekSatir` taşıyor — her ada ayrı `minimumScaleFactor` (emsal yalnız `lineLimit(1)`)")
         if gorunen.find(".rdlYazi(.satirMetni)") > gorunen.find(".environment(\\.skYaziOlcegi, etiketOrani)") >= 0:
             yasa["T1"].append("ortak oran rolün İÇİNE değil dışına yazılmış (rdlYazi oranı görmez)")
         for parca in (".rdlYazi(.satirMetni)", ".environment(\\.skYaziOlcegi, 1)", ".lineLimit(1)", ".fixedSize()",
@@ -308,6 +372,21 @@ def main() -> int:
     elif ".fixedSize()" not in pz:
         yasa["Z1"].append("PulseMark sayı çipi glif kutusunun önerisiyle kesiliyor (`.fixedSize()` yok)")
 
+    # Z2
+    ham_ust = UST.read_text(encoding="utf-8")
+    if not re.search(r"\.rdlYazi\(\.rozet\)\n\s*\.environment\(\\\.skYaziOlcegi, rozetGlifOrani\)", zr):
+        yasa["Z2"].append("zil rozeti glif oranını rolün hemen dışından almıyor")
+    if "let p = normalize(RDLYaziRolu.rozet.punto)" not in ust or \
+            "Self.zilRozetOrani(tasarim: p, olcekli: Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil))" not in ust:
+        yasa["Z2"].append("rozet oranı rolün tasarım puntosu ÷ ölçekli hâli değil")
+    sb = next((x for x in tipler(ust) if x["ad"] == "SKUstBar"), None)
+    if not sb or OKUR not in sb["govde"]:
+        yasa["Z2"].append("SKUstBar metin boyunu okumuyor (rozet oranı donar)")
+    try:
+        yasa["Z2"].extend(z2_kos(ham_ust))
+    except RuntimeError as e:
+        yasa["V1"].append(f"Z2: {e}")
+
     kirmizi = [k for k, v in yasa.items() if v and k != "V1"]
     for k in YASALAR:
         if yasa[k]:
@@ -322,7 +401,7 @@ def main() -> int:
             print(f"     · {s}")
         return 2
     print(f"🟢 x412_canli_boy temiz ({n} çağıran görünüm metin boyunu okur · alt sekme ortak oran · swiftc "
-          f"{len(T2_VAKALAR)} vaka · rozet kapsülü)" if not kirmizi else "🔴 x412_canli_boy KIRMIZI")
+          f"{len(T2_VAKALAR)} vaka · rozet kapsülü · zil rozeti glife bağlı)" if not kirmizi else "🔴 x412_canli_boy KIRMIZI")
     return 1 if kirmizi else 0
 
 
