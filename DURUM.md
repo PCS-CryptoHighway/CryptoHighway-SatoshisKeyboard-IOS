@@ -1,3 +1,27 @@
+## 2026-11-17 · iOS X366 + X367 yönlendirme (TF 2017 son doğrulama 5cedb065 RAPOR-AKIS-1 satır 63 · 66 · Ajan R) · dal `sk-x366-yonlendirme` (5cedb065 üstüne) · worktree `IOS-x258` · **push yok, iniş orkestranın**
+
+| Kalem | Kök | Yapılan | Commit | Kanıt |
+|---|---|---|---|---|
+| X366 · Piyasa › avatar → kenardan geri = Fun › TERMINAL kökü | Yığın derinliği ≥ 2 iken kenardan başlayan kaydırmayı İKİ tanıyıcı birden tanıyordu: sistemin kenar jesti (`Extensions&Enums/SwipeBackExtension.swift:13` — delegesi gezinme denetleyicisi, eşzamanlıya her tanıyıcı için `true`) + `Components/Common/FullSwipeBack.swift:120-130` tam ekran jesti (aynı hedef, aynı `handleNavigationTransition:`). İki etkileşimli pop = profil + Piyasa birden çıkar. Derinlik 1'de görünmez (kökten öte pop yok); Classic'in dört yığını da aynı jesti takar. Profilin itilmesi doğru (`pushProfile` görünen yığına `append`) | Tam ekran jesti kenar jestinin başarısız olmasını bekler: `pan.require(toFail: original)` (tek satır) | 70a1146a | Cihaz `SK-ork-2017`: önce (taban build, dylib `1e2a4acacd1b`) kenardan geri → geçiş karesinde Piyasa görünür, sonra Fun kökü (ikinci pop) `TF-2017-kanit/x366-yonlendirme/once/x366-1…4`; sonra (dylib `b6ed6ba9a996`) kenardan geri → Piyasa, ortadan kaydırma → Piyasa `sonra/x366-1…6` |
+| X367 · Sıralama aynı çağrıda dönem girişe dönmüyor | Çekmecenin LİDERLİK TABLOLARI satırı Pro rayının çipini DÜNYA İÇİNDE açar (`SKKabukDurumu.raydaAc`), `pushLeaderBoard`a hiç uğramaz; X348'in yerinde isteği yalnız `push…` yolundaydı (`MainFlowRouter.swift` `pushLeaderBoard` / `pushPurchase`). Aynı dünyada aynı çip = hiçbir şey (DENETIM-TUR6 § A-1). Mağaza itilen ekran olduğu için çalışıyordu. `ekranda` sayacı kök değil | Yönlendiricide `ayniCipCagrisi(ekran)` (yalnız yerinde yanıt veren `.purchase` / `.leaderBoard`; Mağaza ile aynı `yerindeIste`) · `raydaAc` «aynı dünya + aynı çip» satırı · `SKRaySatiri.cipGit` açık çipe basış (açık çip seçimden önce okunur, istek `popToRoot`tan sonra; x289 C sırası aynen) · `SKRayKoku.ekran(yol)` | 84ae2a19 · 48422b29 | XCUITest klon `SK-x258` (`CryptoHighwayUITests/X366YonlendirmeKare.swift` testX367Liderlik ✓ 91,9 sn): Günlük → Haftalık → çekmece › LİDERLİK → **Günlük** · Haftalık → ray çipi → **Günlük** · modül Laser Focus Again → çekmece → **Crypto Market** (`sonra/x367-1…6`) |
+
+**Aynı türden yerler (çekmeceden açılan sayfa → avatar / alt sayfa → geri):** kök tek jest olduğu için sınıf «geri basıldığında yığın derinliği»dir.
+
+| Sayfa | Açılış | Profil itilince derinlik | Kenardan geri · önce | Ortadan geri · önce | Sonra |
+|---|---|---|---|---|---|
+| Piyasa (PİYASA) | itilir, bulunulan yığın | 2 | ✗ Fun kökü (cihaz) | ✓ (tek tanıyıcı) | ✓ ikisi de (cihaz) |
+| Mağaza (GOLD · ABONELİKLER · PAKETLER · ÜYELİK) | itilir | 2 | ✗ (aynı kök; kod) | ✓ | ✓ kenardan + ortadan geri → Mağaza (XCUITest `sonra/x366-magaza-4…6`) |
+| Ayarlar (çekmece LOOK · SETTINGS satırı) / Profil › dişli → Ayarlar | itilir | 2 / 2 | ✗ (kod) | ✓ | ✓ (aynı jest; kod) |
+| Sıralama · Activity · Item Terminal · LFA ve öteki dünya içi çipler | dünya içi çip | 1 | ✓ | ✓ | ✓ (Sıralama kenardan geri, XCUITest `sonra/x366-siralama-1…2`) |
+| Classic dört yığın, derinlik ≥ 2 | itilir | ≥ 2 | ✗ (aynı modifier; kod) | ✓ | ✓ (kod) |
+| Geri düğmesi | SK itilen ekranda gezinme çubuğu gizli (`SKItilenKabuk` `.toolbar(.hidden…)`), geri oku yok; kendi geri okunu çizen sayfalar (Gizlilik vb.) `pop`/`dismiss` = tek pop; dünyanın kendi tuşu bilerek köke (`kendiTusu`) | — | — | — | değişmedi |
+
+- **Nöbet / mutasyon:** yeni `x366_yonlendirme_guard` (K kenardan geri tek pop · Y açık çipin aynı çağrısı) mutasyon **22/22**; `x348_perde_itme_guard` M yasası üçüncü yerinde istek kaynağını sayar, x348 mutasyon **73/73**; x289 · x331 · x345 · tam_kaydirma_kapisi yeşil. **NOBET_TABANI 651 → 652.** Filo **652 nöbet, kırmızı yok**. Debug `** BUILD SUCCEEDED **`.
+- **Dün geceki kurallar:** çift itme kapısı, perde kilidi, ses yasası dokunulmadı (x348 nöbeti + mutasyonu yeşil).
+- **Delta 2 «tutmaz» notu (`ekranda` sayacı):** X367'nin kökü değil; gerçek akışta (dünya içi çip) sayaç doğru: istek tüketildi (XCUITest ✓). Sırasız çift hâli bu turda üretilemedi → kod değişmedi.
+- **Cihaz:** `SK-ork-2017` kilit 07:05:40–07:07:24 · 07:15:30–07:17:51 · 07:26:05–07:27:51 (önce + sonra X366; X367 dokunuş denemesi araçla oynak çıktı, XCUITest'e taşındı); klon `SK-x258` kilit 07:36:08–07:38:03 · 07:47:13–07:50:13 (testX366Magaza ✓ · testX366Siralama ✓; Mağaza aynı çağrı Paketler → çekmece › GOLD → Gold ✓ `sonra/x366-magaza-1…3`, X348 yolu çalışıyor). Her bırakıştan önce aday `CryptoHighway-5cedb065.app` geri kuruldu (dylib `a78036dcf389` ölçüldü), uygulama kapalı; kabuk SK, dil TR (kalıcı ayara yazılmadı: yalnız `-sk_kabuk sk` argümanı).
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X368 dalı · tur 16 delta 2 (Ajan P) · **push yok**
 
 - **Kalem 2 (CoinDetail eşya):** `sk24SaatSesi` üçüncü hâl (kalıcı «—» → «24 saatlik değişim BİLİNMİYOR» `94f4d19dac71` / «24h change UNKNOWN» `d740872d3235`); `CoinValue.yuzdeKalici` (CoinDetail eşya bağlamı), tutarın kaynaksız «—»su gizli (NOT-10 · NOT-7). `CoinStatsCard` satırları Kalem 2'nin öteki yüzeyi: dokunulmadı.
