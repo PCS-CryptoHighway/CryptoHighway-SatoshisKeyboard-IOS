@@ -26,3 +26,14 @@ enum SKCiftDegisim {
         degisim.map { SKSayi.yuzdeYonu($0, hane: 2) } ?? 0
     }
 }
+
+/// X377 · Onay 292 Kalem 4 (HÜKÜM A′) — eşya çiftinin fiyatı kotasyon biriminin kapısından (`P1XSymbol.tutar`, KARAR 52 +
+/// h.34): yumuşak para (P1X) → sanal $ (÷100, `$15,00`); eşya kotası → tam miktar + kotasyonun adı (`1.240,5 GOLD`).
+/// Fiyat yok ya da sayı değil → «—» (ham sunucu metni `96000.5` basılmaz; `formattedPrice` P1X'i 100'e bölmez, NOT-11).
+enum SKCiftFiyati {
+    static func metin(_ lastPrice: String?, quoteAsset: String, quoteItemName: String?, dil: SKParaDili) -> String {
+        guard let lastPrice, P1XSymbol.sayi(lastPrice) != nil else { return "—" }   // `ZeroLaw.unknownTight` baytı (dosya swiftc probunda bağımsız derlenir)
+        let birim = P1XSymbol.isSoftCurrency(quoteAsset) ? quoteAsset : (quoteItemName ?? quoteAsset)
+        return P1XSymbol.tutar(lastPrice, birim: birim, dil: dil)
+    }
+}

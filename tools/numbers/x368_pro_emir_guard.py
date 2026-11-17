@@ -47,7 +47,8 @@ PNL = UYG / "View/Main/Activity/PnlAnalysisView.swift"
 CIFT = UYG / "Model/SKCiftDegisim.swift"
 SATIR = UYG / "NewComponents/Sheets/SelectPairSheet.swift"
 KART = UYG / "NewComponents/Terminal/TerminalMerchantsCard.swift"
-CEKIRDEK = [SAYI, UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",
+CEKIRDEK = [SAYI, UYG / "Extensions&Enums/P1XSymbol.swift", UYG / "Extensions&Enums/TrueScale.swift",
+            UYG / "SK/Cekirdek/SKSanalDolar.swift", UYG / "SK/Cekirdek/SKKlavyeMerdiveni.swift",
             UYG / "SK/Uyanis/SKStrikeBicim.swift", UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift", CIFT]
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
@@ -79,9 +80,16 @@ func ds(_ d: Double?) -> String { d.map { "\($0)" } ?? "nil" }
   vaka(18, "2.5 → yeşil", yon(SKCiftDegisim.bilinen(hacim: "0.5", degisim: "2.5")), "1")
   vaka(19, "bilinmeyen yön 0 (soluk)", yon(nil), "0")
   vaka(20, "bilinmeyen metin «—»", SKSayi.yuzde(SKCiftDegisim.bilinen(hacim: "0", degisim: "0") ?? .nan, dil: .tr, hane: 2), "—")
+  // C — X377 · Onay 292 Kalem 4: çift fiyatı kotasyon kapısından
+  vaka(21, "P1X çift TR ÷100", SKCiftFiyati.metin("1500", quoteAsset: "P1X", quoteItemName: nil, dil: .tr), "$15,00")
+  vaka(22, "P1X çift EN ÷100", SKCiftFiyati.metin("1500", quoteAsset: "P1X", quoteItemName: nil, dil: .en), "$15.00")
+  vaka(23, "GOLD kotalı TR", SKCiftFiyati.metin("1240.5", quoteAsset: "ITEM", quoteItemName: "GOLD", dil: .tr), "1.240,5 GOLD")
+  vaka(24, "GOLD kotalı EN", SKCiftFiyati.metin("1240.5", quoteAsset: "ITEM", quoteItemName: "GOLD", dil: .en), "1,240.5 GOLD")
+  vaka(25, "fiyat yok «—»", SKCiftFiyati.metin(nil, quoteAsset: "P1X", quoteItemName: nil, dil: .tr), "—")
+  vaka(26, "biçimsiz «—»", SKCiftFiyati.metin("abc", quoteAsset: "ITEM", quoteItemName: "GOLD", dil: .en), "—")
 }}
 '''
-VAKA = 20
+VAKA = 26
 
 
 def kodsuz(s: str) -> str:
@@ -276,8 +284,20 @@ def main() -> int:
         if len(atama) != 1 or s.count(tek) != 1:
             yasa["C"].append(f"{ad}: yüzde metninde {len(atama)} renk ataması (yalnız `{tek[:40]}…` olmalı; iç atama gölgeler)")
     pr = govde(satir_s, "struct PairRowItem: View {")
-    if 'Text(pair.lastPrice ?? "—")' not in pr or "pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin" not in pr:
-        yasa["C"].append("çift listesi fiyatı olmamış çiftte «—» soluk basmıyor")
+    kapi = "SKCiftFiyati.metin(pair.lastPrice, quoteAsset: pair.quoteAsset, quoteItemName: pair.quoteItemName, dil: AppLocale.paraDili)"
+    if f"Text({kapi})" not in pr or "pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin" not in pr:
+        yasa["C"].append("çift listesi fiyatı `SKCiftFiyati` kapısından değil ya da fiyatsız çift «—» soluk değil (X377)")
+    if satir_s.count(kapi) != 2 or re.search(r"Text\(\s*pair\.lastPrice\b|\\\(price\)", satir_s):
+        yasa["C"].append("çift sayfası (liste + vitrin) fiyatı tek kapıdan değil / ham sunucu metni basılıyor (X377)")
+    if "Text(SKCiftFiyati.metin(lastPrice, quoteAsset: pair.quoteAsset, quoteItemName: pair.quoteItemName, dil: AppLocale.paraDili))" not in kart \
+            or "formattedPrice(lastPrice" in kart:
+        yasa["C"].append("Terminal kartı fiyatı çift listesiyle aynı kapıdan değil (X377; `formattedPrice` P1X'i ÷100 etmez)")
+    govdeS = govde(satir_s, "var body: some View {")
+    ilk_kaydirma = govdeS.find("ScrollView {")
+    if satir_s.count('Text(AppLocale.t("sim.badge"))') != 1 or not (0 <= govdeS.find('Text(AppLocale.t("sim.badge"))') < ilk_kaydirma):
+        yasa["C"].append("çift listesi mührü `sim.badge` liste başına TEK ve kaydırmanın DIŞINDA değil (X377)")
+    if "TradingDisclaimerFooter(" in satir_s or "safeAreaInset" in satir_s:
+        yasa["C"].append("çift listesinde `TradingDisclaimerFooter` / sabit altbilgi (Onay 292 Kalem 4 RET)")
     okuyan = [rel for rel, s in tum if "SKCiftDegisim." in s and not rel.endswith("SKCiftDegisim.swift")]
     if sorted(okuyan) != ["NewComponents/Sheets/SelectPairSheet.swift", "NewComponents/Terminal/TerminalMerchantsCard.swift",
                           "View/Main/Pro/CoinDetailView.swift"]:
@@ -309,7 +329,7 @@ def main() -> int:
         return 1
     print(f"✅ x368_pro_emir: Y «—%» / «%—» literali {literal}, CoinValue tek `yuzdeMetni` «—», `yuzdeYeri` «—»ya % eklemez · "
           f"L emir kutuları ortak punto 32/28/24 yan yana · alt alta · son çare ölçekli, `.fixedSize` yok · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
-          f"C eşya çifti 24 sa `SKCiftDegisim` (liste + kart), ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
+          f"C eşya çifti 24 sa `SKCiftDegisim` + fiyat `SKCiftFiyati` (liste + kart) + tek `sim.badge`, ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
     return 0
 
 

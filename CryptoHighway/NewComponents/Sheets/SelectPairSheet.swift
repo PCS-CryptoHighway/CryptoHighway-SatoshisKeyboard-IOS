@@ -93,6 +93,19 @@ struct SelectPairSheet: View {
                         items: tabs
                     )
                     Spacer()
+                    // X377 · Onay 292 Kalem 4: liste başına TEK mühür, kaydırmanın DIŞINDA (emsal `HistoryView.swift:113-120`,
+                    // kapsül biçimi birebir). `TradingDisclaimerFooter` DEĞİL: eşya kuru kamu piyasa verisi değildir.
+                    Text(AppLocale.t("sim.badge"))
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .skHarfAraligi(2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
+                        .padding(.horizontal, normalizeWidth(6))
+                        .padding(.vertical, normalizeHeight(2))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(Color.rdlMetin.opacity(0.18), lineWidth: 0.5)
+                        )
+                        .skTekSatir()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(16))
@@ -274,8 +287,9 @@ struct ShowcaseHeroCard: View {
 
             HStack {
                 Spacer()
-                if let price = pair.lastPrice {
-                    Text(P1XSymbol.isSoftCurrency(pair.quoteAsset) ? P1XSymbol.dolar(price, dil: AppLocale.paraDili) : "\(price) \(pair.quoteItemName ?? pair.quoteAsset)")
+                if pair.lastPrice != nil {
+                    // X377 · Onay 292 Kalem 4: liste satırıyla tek kapı (`SKCiftFiyati`; eşya kotasında ham `\(price)` değil tam miktar).
+                    Text(SKCiftFiyati.metin(pair.lastPrice, quoteAsset: pair.quoteAsset, quoteItemName: pair.quoteItemName, dil: AppLocale.paraDili))
                         .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                         .foregroundStyle(Color.rdlSolukAcik)
                 }
@@ -326,7 +340,8 @@ struct PairRowItem: View {
             // Sağ Taraf: Fiyat
             VStack(alignment: .trailing, spacing: 2) {
                 // X371: fiyatı hiç olmamış çift «—» soluk (eskiden boş; emsal emir sayfası fiyat satırı, X352).
-                Text(pair.lastPrice ?? "—")
+                // X377 · Onay 292 Kalem 4: fiyat kotasyon kapısından (`SKCiftFiyati` → `P1XSymbol.tutar`); ham sunucu metni değil.
+                Text(SKCiftFiyati.metin(pair.lastPrice, quoteAsset: pair.quoteAsset, quoteItemName: pair.quoteItemName, dil: AppLocale.paraDili))
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin)
 

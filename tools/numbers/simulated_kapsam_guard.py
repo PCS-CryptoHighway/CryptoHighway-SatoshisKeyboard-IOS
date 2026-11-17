@@ -97,7 +97,9 @@ DETAY = SWIFT_KOK / "View" / "Main" / "History" / "HistoryDetailView.swift"
 
 # Fiyat BASAN/TAŞIYAN desen. `formattedPrice(` biçimlendirici, `LivePriceText(`
 # canlı fiyat bileşeni — ikisi de ekranda bir SAYIYA dönüşür.
-FIYAT = re.compile(r"formattedPrice\(|LivePriceText\(")
+# X377 · Onay 292 Kalem 4 (2026-11-17): eşya çifti fiyatı `SKCiftFiyati.metin(` kapısından basılır (Terminal kartı +
+# çift listesi) — o da ekranda bir FİYAT; desen onu görmezse kart yüzey sayımından düşer (VAKUM 19) ve borç sahte erir.
+FIYAT = re.compile(r"formattedPrice\(|LivePriceText\(|SKCiftFiyati\.metin\(")
 # K6 · I-K6-9 (2026-10-08): eski CH fiyatı artık `SKSayi.fiyat/eksen` de
 # basabiliyor (LiveFeedView, CandleStickGraph ekseni) — SK DIŞI dosyada o da
 # fiyat yüzeyidir. SK/** kendi kabuğunun işaret düzenindedir, burada sayılmaz.

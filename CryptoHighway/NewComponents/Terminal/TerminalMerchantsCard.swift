@@ -245,7 +245,8 @@ struct TerminalMerchantsCard: View {
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .accessibilityLabel(AppLocale.t("market.price.stale.a11y"))
                 }
-                Text(formattedPrice(lastPrice, dil: AppLocale.paraDili))
+                // X377 · Onay 292 Kalem 4: aynı rol, aynı kapı (çift listesiyle `SKCiftFiyati`; P1X kotada ÷100).
+                Text(SKCiftFiyati.metin(lastPrice, quoteAsset: pair.quoteAsset, quoteItemName: pair.quoteItemName, dil: AppLocale.paraDili))
                     .font(.inter(normalize(13), weight: .bold))
                     // Bayat fiyat SÖNÜK basılır — silinmez (tarihsel bilgi
                     // değerlidir), ama bugünün fiyatı gibi de parlamaz.
