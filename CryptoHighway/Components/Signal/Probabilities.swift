@@ -9,10 +9,6 @@ import SwiftUI
 
 struct Probabilities: View {
     @EnvironmentObject var signalVM: SignalViewModel
-    /// X385 · üç ufuk başlığının ORTAK ölçeği için iki ölçü: makro başlığın kartta aldığı yuva
-    /// ve tam boydaki doğal genişliği (gizli kopya). Başlıklar bu ikisinden türeyen tek oranla çizilir.
-    @State private var makroYuva: CGFloat = 0
-    @State private var makroDogal: CGFloat = 0
 
     /// Makro hükmü — kartın kendi ölçek çizgilerinden türer, sabit değil.
     static func macroVerdictKey(_ mtpi: Double) -> String {
@@ -33,42 +29,53 @@ struct Probabilities: View {
         guard let deger else { return veriYok }
         return SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)   // B43 · X289: endeks ±1,00, fiyat değil
     }
-    // X385-OLCEK:BAS
-    /// X385 (V3 Parça S Y2) · aynı satırdaki üç kart başlığı (Makro Ortam · Orta · Uzun) aynı roldedir,
-    /// aynı boyda çizilir. EN «Environment» makro kartına tam boyda sığmıyordu ve yalnız o başlık kendi
-    /// `minimumScaleFactor`ıyla küçülüyordu («Medium» / «Long» tam boy). Onay 292 kalem 5 kalıbı: kardeşler
-    /// ORTAK oranla, var olan şerit merdiveniyle (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 0,84 ·
-    /// 0,76) küçülür; sığan ilk basamak üçüne birden verilir. Tabanda da sığmazsa taban basamak + başlığın
-    /// kendi son çaresi (bugünkü `minimumScaleFactor`) — orkestraya açık karar olarak raporlandı.
-    static func ortakBaslikOlcegi(dogal: CGFloat, yuva: CGFloat) -> CGFloat {
-        guard dogal > 0, yuva > 0 else { return 1 }
-        return SKMetinSozlesmesi.seritBasamaklari.first { dogal * $0 <= yuva } ?? SKMetinSozlesmesi.asgariOlcek
-    }
-    // X385-OLCEK:SON
-    private var baslikOlcegi: CGFloat { Self.ortakBaslikOlcegi(dogal: makroDogal, yuva: makroYuva) }
-
+    // UFUK-DIZILIM:BAS
+    /// Onay 294 · 1.g (A) — üç ufuk kartı (Makro · Orta · Uzun) aynı roldeki yan yana kardeş kutulardır. Onay 292
+    /// kalem 5 kalıbı (emsal `LongShortSheet.tutarVeLimitKutulari`): yan yana, eşit üçte bir, başlıklar ORTAK oranla
+    /// var olan şerit merdiveninde (1 · 0,92 · 0,84 · 0,76); 0,76'da da sığmazsa alt alta (tam genişlik) aynı merdiven;
+    /// son çare alt alta + `asgariOlcek`. Tetik ölçümdür, boy adı değil: `ViewThatFits` adayın İDEAL genişliğini ölçer,
+    /// `SKEsitIkiliDuzen` en geniş kartın idealini üçe katlar (eşit üçte bir varsayımı ölçüme girer; kart içeriğinin
+    /// — başlık, «Trend Olasılık Göstergesi» etiketi — sözcük ortasından kırılması yan yana dizilimi eler).
+    /// Makro başlığın kendi `minimumScaleFactor(0.6)`sı kalktı: üç başlık her dizilimde aynı oran.
+    /// Adaylar AÇIK yazılır (aynı kimlikli `ForEach` `ViewThatFits`te çöküyordu, `LongShortSheet` notu).
     var body: some View {
-        HStack {
+        let b = SKMetinSozlesmesi.seritBasamaklari
+        ViewThatFits(in: .horizontal) {
+            yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])
+            altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])
+            altAlta(1, olcekli: true)
+        }
+    }
+
+    /// Yan yana, eşit üçte bir; aralık önceki `HStack`in varsayılanı (8 pt).
+    private func yanYana(_ oran: CGFloat) -> some View {
+        SKEsitIkiliDuzen(aralik: 8) {
+            makroKarti(oran)
+            ortaKarti(oran)
+            uzunKarti(oran)
+        }
+    }
+
+    /// Alt alta, tam genişlik, üç kart aynı oranla; `olcekli` yalnız son çarede (kart metinleri `asgariOlcek`e dek).
+    private func altAlta(_ oran: CGFloat, olcekli: Bool = false) -> some View {
+        VStack(spacing: 8) {
+            makroKarti(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)
+            ortaKarti(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)
+            uzunKarti(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)
+        }
+    }
+    // UFUK-DIZILIM:SON
+
+    /// Makro Ortam kartı (MTPI çubuğu).
+    private func makroKarti(_ baslikOlcegi: CGFloat) -> some View {
             VStack {
                 Text("Macro\nEnvironment")
                     .rdlYazi(.kartBasligi)
                     .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.6)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroYuva = $0 }
-                    .background {
-                        // Ölçü kopyası: tam boy (ölçek 1), kısıtsız; çizilmez, yerleşimi etkilemez.
-                        Text("Macro\nEnvironment")
-                            .rdlYazi(.kartBasligi)
-                            .environment(\.skYaziOlcegi, 1)
-                            .multilineTextAlignment(.center)
-                            .fixedSize()
-                            .hidden()
-                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroDogal = $0 }
-                    }
                     
                 
                 // 🔴 SABİT KODLU PİYASA HÜKMÜ (2026-08-12).
@@ -160,6 +167,10 @@ struct Probabilities: View {
                 RoundedRectangle(cornerRadius: normalize(16))
                     .foregroundStyle(Color.rdlKart)
             )
+    }
+
+    /// Orta ufuk kartı (MTPI halkası).
+    private func ortaKarti(_ baslikOlcegi: CGFloat) -> some View {
             VStack {
                 Text("Medium")
                     .rdlYazi(.kartBasligi)
@@ -212,7 +223,10 @@ struct Probabilities: View {
                 RoundedRectangle(cornerRadius: normalize(16))
                     .foregroundStyle(Color.rdlKart)
             )
+    }
 
+    /// Uzun ufuk kartı (LTPI halkası).
+    private func uzunKarti(_ baslikOlcegi: CGFloat) -> some View {
             VStack {
                 Text(AppLocale.t("signal.horizon.long"))   // LTPI ufku; işlem yönü "Long" değil
                     .rdlYazi(.kartBasligi)
@@ -265,7 +279,6 @@ struct Probabilities: View {
                 RoundedRectangle(cornerRadius: normalize(16))
                     .foregroundStyle(Color.rdlKart)
             )
-        }
     }
 
     // 0...1  -->  0...0.4

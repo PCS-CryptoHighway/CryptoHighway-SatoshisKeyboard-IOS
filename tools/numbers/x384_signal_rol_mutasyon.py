@@ -45,8 +45,8 @@ MUTANTLAR = [
      "Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))\n                                .rdlYazi(.satirMetni)",
      "Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))\n                                .rdlYazi(.rozet)", "E4"),
     # E5 · tek bileşen
-    ("M10 ikinci signalArrow kopyası", OL, "    var body: some View {\n        HStack {",
-     "    private var ok2: some View { Image(\"signalArrow\") }\n    var body: some View {\n        HStack {", "E5"),
+    ("M10 ikinci signalArrow kopyası", OL, "    var body: some View {\n        let b = SKMetinSozlesmesi.seritBasamaklari",
+     "    private var ok2: some View { Image(\"signalArrow\") }\n    var body: some View {\n        let b = SKMetinSozlesmesi.seritBasamaklari", "E5"),
     # B1 · ortak oran
     ("M13 Medium kendi boyunda", OL,
      "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
@@ -55,22 +55,24 @@ MUTANTLAR = [
      "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
      "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n", "B1"),
     # B2 · merdiven
-    ("M15 basamaklar sabit yazılır", OL, "return SKMetinSozlesmesi.seritBasamaklari.first",
-     "return [1, 0.92, 0.84, SKMetinSozlesmesi.asgariOlcek].first", "B2"),
-    ("M16 taban 0,6'ya iner", OL, "?? SKMetinSozlesmesi.asgariOlcek\n", "?? 0.6\n", "B2"),
     # B3 · davranış
-    ("M17 sınırda sığan basamak atlanır", OL, "{ dogal * $0 <= yuva }", "{ dogal * $0 < yuva }", "B3"),
-    ("M18 ölçü yokken taban", OL, "guard dogal > 0, yuva > 0 else { return 1 }",
-     "guard dogal > 0, yuva > 0 else { return SKMetinSozlesmesi.asgariOlcek }", "B3"),
-    ("M19 en küçük sığan basamak seçilir", OL, "SKMetinSozlesmesi.seritBasamaklari.first { dogal * $0 <= yuva }",
-     "SKMetinSozlesmesi.seritBasamaklari.last { dogal * $0 <= yuva }", "B3"),
     # B4 · ölçü
-    ("M20 yuva ölçülmez", OL, ".onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroYuva = $0 }",
-     ".onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ = $0 }", "B4"),
-    ("M21 doğal genişlik ölçekli kopyadan", OL, "                            .environment(\\.skYaziOlcegi, 1)\n",
-     "                            .environment(\\.skYaziOlcegi, baslikOlcegi)\n", "B4"),
-    ("M22 doğal genişlik kısıtlı kopyadan", OL, "                            .fixedSize()\n                            .hidden()",
-     "                            .hidden()", "B4"),
+    # Onay 294 · 1.g (X403): ViewThatFits adayları (eski M15–M23 · M36 ortakBaslikOlcegi + ölçü kopyasını vuruyordu, kod kalktı)
+    ("M40 aday sabit oranla", OL, "yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])",
+     "yanYana(1); yanYana(0.92); yanYana(0.84); yanYana(0.76)", "B2"),
+    ("M41 alt alta aday düşer", OL, "altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])", "altAlta(b[0])", "B2"),
+    ("M42 son çare düşer", OL, "            altAlta(1, olcekli: true)\n", "", "B2"),
+    ("M43 alt alta önce denenir", OL, "yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])\n            altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])",
+     "altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])\n            yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])", "B2"),
+    ("M44 merdiven sabit yazılır", OL, "let b = SKMetinSozlesmesi.seritBasamaklari", "let b: [CGFloat] = [1, 0.92, 0.84, 0.76]", "B2"),
+    ("M45 yan yana HStack", OL, "        SKEsitIkiliDuzen(aralik: 8) {", "        HStack(spacing: 8) {", "B3"),
+    ("M46 orta kart başka oran", OL, "            ortaKarti(oran)\n            uzunKarti(oran)", "            ortaKarti(1)\n            uzunKarti(oran)", "B3"),
+    ("M47 son çare ölçeksiz", OL, "uzunKarti(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)", "uzunKarti(oran)", "B3"),
+    ("M48 makro kendi ölçeğine döner", OL, "                    .multilineTextAlignment(.center)\n                    .lineLimit(2)",
+     "                    .multilineTextAlignment(.center)\n                    .minimumScaleFactor(0.6)\n                    .lineLimit(2)", "B4"),
+    ("M49 kart oranı sabit", OL, "private func uzunKarti(_ baslikOlcegi: CGFloat) -> some View {",
+     "private func uzunKarti(_ oran: CGFloat) -> some View {\n        let baslikOlcegi: CGFloat = 1", "B4"),
+    ("M50 dizilim bloğu işaretsiz", OL, "    // UFUK-DIZILIM:SON\n", "", "V1"),
     # denetim tur 20 · 13 (a)(b) + şart 1
     ("M25 kap yan yana HStack", TR, "            ZStack {\n                // Eksen sayıları",
      "            HStack(spacing: 0) {\n                // Eksen sayıları", "E2"),
@@ -90,8 +92,6 @@ MUTANTLAR = [
     ("M34 kart eni ölçülmez", TR, "action: { kartGenisligi = $0 }", "action: { _ = $0 }", "E6"),
     ("M35 uç doğal en ölçekli kopyadan", TR, "                .environment(\\.skYaziOlcegi, 1)\n                .fixedSize()",
      "                .environment(\\.skYaziOlcegi, eksenOlcegi)\n                .fixedSize()", "E6"),
-    ("M36 makro yuva tam genişlik değil", OL, "                    .frame(maxWidth: .infinity)\n                    .onGeometryChange",
-     "                    .onGeometryChange", "B4"),
     ("M37 Medium kendi boyunu yazar", OL,
      "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
      "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .font(.headline)\n", "B1"),
@@ -100,12 +100,11 @@ MUTANTLAR = [
     # V1
     ("M11 svg yok", SVG, None, None, "V1"),
     ("M12 TrendChart yok", TR, None, None, "V1"),
-    ("M23 ölçek bloğu işaretsiz", OL, "    // X385-OLCEK:SON\n", "", "V1"),
     ("M24 SKMetinSozlesmesi yok", IKI, None, None, "V1"),
 ]
 
 KONTROLLER = [
-    ("K2 yorumda sabit oran", OL, "    // X385-OLCEK:SON\n", "    // eski: .minimumScaleFactor(0.6) yalnız makroda\n    // X385-OLCEK:SON\n"),
+    ("K3 yorumda sabit oran", OL, "    // UFUK-DIZILIM:SON\n", "    // eski: .minimumScaleFactor(0.6) yalnız makroda\n    // UFUK-DIZILIM:SON\n"),
     ("K1 yorumda eski skTekSatir", TR, "            // X384: tek satır `fixedSize` ile; kendi başına küçülen sayı yok.\n",
      "            // X384: tek satır `fixedSize` ile; eski `.skTekSatir()` / `.minimumScaleFactor(` kalktı.\n"),
 ]

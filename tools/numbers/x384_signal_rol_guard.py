@@ -31,12 +31,21 @@ var olan şerit merdiveniyle (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 
                              içinde (+1 fiziksel piksel) kalan İLK basamak, sığmazsa taban, ölçü yoksa 1 (12 vaka).
   B1 · ORTAK ORAN           — üç ufuk başlığının her biri `.rdlYazi(.kartBasligi)` + `.environment(
                              \.skYaziOlcegi, baslikOlcegi)`; başka oranla çizilen ufuk başlığı yok.
+  ⚠ Onay 294 · 1.g (A, X403 2026-11-17): B2–B4 yeni düzene taşındı — oran artık `ViewThatFits` adayından gelir
+    (yan yana 1 · 0,92 · 0,84 · 0,76 → alt alta 1 … 0,76 → son çare alt alta + `asgariOlcek`); eski
+    `ortakBaslikOlcegi` + ölçü kopyası kalktı. Eski metin (tarihçe):
   B2 · MERDİVEN             — `ortakBaslikOlcegi` basamakları `SKMetinSozlesmesi.seritBasamaklari`ndan,
                              tabanı `asgariOlcek`; sabit oran (0,92 · 0,84 · 0,6 …) yazılmaz.
   B3 · DAVRANIŞ (swiftc)    — gerçek `ortakBaslikOlcegi` + gerçek `SKMetinSozlesmesi` derlenir: sığan İLK
                              basamak, sığmazsa taban, ölçü yoksa 1 (11 vaka).
   B4 · ÖLÇÜ                 — yuva makro başlığın kendisinden (`onGeometryChange` → `makroYuva`), doğal
                              genişlik ölçek 1'deki gizli `fixedSize` kopyadan (`makroDogal`).
+  Yeni (X403): B2 · ADAY SIRASI — `let b = SKMetinSozlesmesi.seritBasamaklari`; aday dizisi birebir yan yana b[0..3] ·
+                             alt alta b[0..3] · `altAlta(1, olcekli: true)`; sabit oran yok.
+               B3 · DİZİLİM — yan yana `SKEsitIkiliDuzen(aralik: 8)` üç kart aynı oran (HStack yok); alt alta VStack, üç
+                             kart aynı oran + son çarede `asgariOlcek`.
+               B4 · KENDİ ÖLÇEĞİ YOK — başlıkta `minimumScaleFactor(0.x)` / `onGeometryChange` / makroYuva / makroDogal yok;
+                             üç kart işlevi oranı parametre (`baslikOlcegi`) olarak alır.
   V1 · ÖLÇÜLEMEDİ          — dosya okunamadı / çapa yok / swiftc yok.
 
 Mutasyon: `python3 tools/numbers/x384_signal_rol_mutasyon.py`. Kök: `SK_X384_KOK` (mutasyon kopyası).
@@ -108,9 +117,9 @@ YASALAR = {
     "E5": "signalArrow ekseni tek bileşende",
     "E6": "beş sayı ortak oranla, kart içinde",
     "B1": "üç ufuk başlığı ortak oranla",
-    "B2": "oran şerit merdiveninden",
-    "B3": "ortakBaslikOlcegi davranışı (swiftc)",
-    "B4": "yuva + doğal genişlik ölçüsü",
+    "B2": "aday sırası şerit merdiveninden",
+    "B3": "yan yana eşit üçte bir · alt alta · son çare",
+    "B4": "başlıkta kendi ölçeği / ölçü düzeneği yok",
 }
 
 
@@ -144,6 +153,20 @@ def b3_kos(olas: str, iki: str, isaret: str = "X385", yapi: str = "Probabilities
         if abs(float(cikti) - v[-1]) > 1e-6:
             hata.append(f"girdi {v[:-1]} → {cikti} (beklenen {v[-1]})")
     return hata
+
+
+def govde_bul(kaynak: str, imza: str) -> str:
+    """`imza`dan başlayan işlevin gövdesi (süslü parantez dengesiyle); yoksa boş."""
+    i = kaynak.find(imza)
+    if i < 0:
+        return ""
+    j = kaynak.find("{", i + len(imza) - 1)
+    derin = 0
+    for k in range(j, len(kaynak)):
+        derin += {"{": 1, "}": -1}.get(kaynak[k], 0)
+        if derin == 0:
+            return kaynak[j:k + 1]
+    return ""
 
 
 def kodsuz(t: str) -> str:
@@ -284,33 +307,45 @@ def main() -> int:
                     yasa["B1"].append(f"ufuk başlığı kendi boyunu yazıyor: {satirlar[j].strip()}")
                 j += 1
 
-    # B2 · merdiven
-    blok = re.search(r"static func ortakBaslikOlcegi\(dogal: CGFloat, yuva: CGFloat\) -> CGFloat \{(.*?)\n    \}", olas, re.S)
-    if not blok:
-        yasa["V1"].append("ortakBaslikOlcegi bulunamadı")
+    # B2 · merdiven (Onay 294 · 1.g A: ortak oran artık `ViewThatFits` adaylarında; X403)
+    dz = re.search(r"// UFUK-DIZILIM:BAS\n(.*?)// UFUK-DIZILIM:SON", olas, re.S)
+    if not dz:
+        yasa["V1"].append("UFUK-DIZILIM bloğu bulunamadı")
     else:
-        g = kodsuz(blok.group(1))
-        if "SKMetinSozlesmesi.seritBasamaklari" not in g or "SKMetinSozlesmesi.asgariOlcek" not in g:
-            yasa["B2"].append("basamaklar / taban şerit merdiveninden değil")
+        g = kodsuz(dz.group(1))
+        aday = re.search(r"ViewThatFits\(in: \.horizontal\) \{\s*(.*?)\n\s*\}", g, re.S)
+        beklenen = ("yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3]) "
+                    "altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3]) altAlta(1, olcekli: true)")
+        if "let b = SKMetinSozlesmesi.seritBasamaklari" not in g:
+            yasa["B2"].append("adaylar şerit merdiveninden değil")
+        if not aday or " ".join(aday.group(1).split()) != beklenen:
+            yasa["B2"].append("aday sırası yan yana 1→0,76 · alt alta 1→0,76 · son çare değil")
         sabit = re.findall(r"\b0\.\d+", g)
         if sabit:
             yasa["B2"].append(f"sabit oran yazılmış: {sabit}")
 
-    # B3 · davranış
-    try:
-        yasa["B3"].extend(b3_kos(olas, iki))
-    except RuntimeError as e:
-        yasa["V1"].append(f"B3: {e}")
+        # B3 · dizilim: yan yana eşit üçte bir, alt alta tam genişlik, aynı oran; son çare asgariOlcek
+        yy = govde_bul(g, "private func yanYana(_ oran: CGFloat) -> some View {")
+        if not re.search(r"SKEsitIkiliDuzen\(aralik: 8\) \{\s*makroKarti\(oran\)\s*ortaKarti\(oran\)\s*uzunKarti\(oran\)\s*\}", yy):
+            yasa["B3"].append("yan yana dizilim eşit üçte bir (`SKEsitIkiliDuzen`) + üç kart aynı oran değil")
+        aa = govde_bul(g, "private func altAlta(_ oran: CGFloat, olcekli: Bool = false) -> some View {")
+        if "VStack(spacing: 8) {" not in aa:
+            yasa["B3"].append("alt alta dizilim VStack değil")
+        for k in ("makroKarti", "ortaKarti", "uzunKarti"):
+            if f"{k}(oran).minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)" not in aa:
+                yasa["B3"].append(f"alt alta {k} aynı oran + son çare asgariOlcek değil")
+        if "HStack" in g:
+            yasa["B3"].append("yan yana dizilim HStack (eşit üçte bir varsayımı ölçüme girmez)")
 
-    # B4 · ölçü
-    if not re.search(r'\.frame\(maxWidth: \.infinity\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ makroYuva = \$0 \}', olas):
-        yasa["B4"].append("makroYuva makro başlıktan ölçülmüyor")
-    if not re.search(r'Text\("Macro\\nEnvironment"\)\s*\.rdlYazi\(\.kartBasligi\)\s*\.environment\(\\\.skYaziOlcegi, 1\)'
-                     r'[^}]*?\.fixedSize\(\)\s*\.hidden\(\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} '
-                     r'action: \{ makroDogal = \$0 \}', olas, re.S):
-        yasa["B4"].append("makroDogal ölçek 1'deki gizli fixedSize kopyadan ölçülmüyor")
-    if "Self.ortakBaslikOlcegi(dogal: makroDogal, yuva: makroYuva)" not in olas:
-        yasa["B4"].append("baslikOlcegi iki ölçüden türemiyor")
+    # B4 · başlıkta kendi ölçeği / ölçü düzeneği yok (oran yalnız adaydan)
+    ok = kodsuz(olas)
+    if "minimumScaleFactor(0.6)" in ok or re.search(r"\.minimumScaleFactor\(0\.\d", ok):
+        yasa["B4"].append("ufuk başlığında kendi minimumScaleFactor'ı var (makro tek başına küçülür)")
+    if "onGeometryChange" in ok or "makroYuva" in ok or "makroDogal" in ok:
+        yasa["B4"].append("eski ölçü düzeneği (yuva / doğal genişlik) kaldı")
+    for k in ("makroKarti", "ortaKarti", "uzunKarti"):
+        if f"private func {k}(_ baslikOlcegi: CGFloat) -> some View {{" not in ok:
+            yasa["B4"].append(f"{k} oranı adaydan almıyor")
 
     kirmizi = [k for k, v in yasa.items() if v]
     for k in YASALAR:
@@ -325,7 +360,7 @@ def main() -> int:
         for s in yasa["V1"]:
             print(f"     · {s}")
         return 2
-    print("🟢 x384_signal_rol temiz (eksen ortak oran kart içinde · üç başlık ortak oran · swiftc 12 + 11 vaka)" if not kirmizi else "🔴 x384_signal_rol KIRMIZI")
+    print("🟢 x384_signal_rol temiz (eksen ortak oran kart içinde · üç başlık ortak oran, ViewThatFits adayları · swiftc 12 vaka)" if not kirmizi else "🔴 x384_signal_rol KIRMIZI")
     return 1 if kirmizi else 0
 
 
