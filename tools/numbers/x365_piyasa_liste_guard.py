@@ -31,6 +31,10 @@ NÖBET — X364 · X365 · X372 (TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1
      sürüyor · ended/cancelled/failed → bitti · possible → yok), `panBaslar` (ölü bölge dışında yön; içinde hızın yönü,
      yavaş dikey → sayfa), `SKGrafikDokunmaHali.bitir` (inceleme kapanır, seçim / son çeviri sıfır). Katmanın üç işleyicisi
      evreyi, `gestureRecognizerShouldBegin` `panBaslar`ı, `CandleStickGraph.suruklemeBitti` `bitir` sonucunu uygular.
+  W  WEB GRAFİĞİ AYNI KURAL (X396 · X397, swiftc) — `TradingChart` (LWC 4.0): `trackingMode.exitMode` =
+     `SKGrafikDokunmaKarari.lwcIzlemeCikisi` (0 = onTouchEnd; varsayılan onNextTap artı imlecini bırakınca tutuyor, izleme
+     kipinde bölme dikeyi sayfaya bırakmıyordu), `handleScroll.vertTouchDrag` = `lwcDikeySurukleme` (false). swiftc:
+     bırakınca izleme bitmez (0) / sürer (1), izleme kipindeyken dikey sayfaya gitmez, kip yokken gider.
   S  BOŞ İKİNCİ SAYFA YOK (X365 günlüğü) — sunucu `/active-intel` son sayfada da `nextCursor` döndürüyor; istemci imleç var
      diye «daha fazla» sayınca son satırların `onAppear`ı her yenilemede `cursor=<son satır>` ile boş sayfa istiyordu.
      `PositionsViewModel` iki `setCanLoadMore` yazısı da `sonrakiSayfaVar(cursor:gelen:sayfa:)`dan; swiftc: imleç + dolu
@@ -67,6 +71,7 @@ F = {
     "katman": "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift",
     "market": "View/Main/Market/Market.swift",
     "ovm": "ViewModel/OrderViewModel.swift",
+    "tc": "NewComponents/Crypto/TradingChart.swift",
 }
 # `SKSanalDolar.yon`un derlenebilir kapanışı (sk_pnl_renk_guard'ın kaynak listesi).
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
@@ -396,6 +401,38 @@ def yasa_t(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     return swiftc(h["yon"] + "\n" + PROBE_T, "T", 13, yasa)
 
 
+PROBE_W = r"""
+var fail = 0
+func bak(_ ad: String, _ a: Bool) { if a { print("OK W " + ad) } else { print("FAIL W \(ad)"); fail += 1 } }
+let k = SKGrafikDokunmaKarari.lwcIzlemeCikisi
+bak("çıkış kipi onTouchEnd (0)", k == 0)
+bak("bırakınca izleme biter", !SKGrafikDokunmaKarari.lwcIzlemeSurer(cikisKipi: k, evre: .bitti))
+bak("onNextTap (1) bırakınca sürerdi (kusur)", SKGrafikDokunmaKarari.lwcIzlemeSurer(cikisKipi: 1, evre: .bitti))
+bak("parmak üstündeyken sürer", SKGrafikDokunmaKarari.lwcIzlemeSurer(cikisKipi: k, evre: .suruyor))
+bak("dikey sürükleme bölmenin değil", SKGrafikDokunmaKarari.lwcDikeySurukleme == false)
+bak("kip yokken dikey sayfaya", SKGrafikDokunmaKarari.lwcDikeySayfaya(izlemeKipinde: false, vertTouchDrag: SKGrafikDokunmaKarari.lwcDikeySurukleme))
+bak("izleme kipinde dikey sayfaya gitmez", !SKGrafikDokunmaKarari.lwcDikeySayfaya(izlemeKipinde: true, vertTouchDrag: false))
+bak("vertTouchDrag açıkken sayfaya gitmez", !SKGrafikDokunmaKarari.lwcDikeySayfaya(izlemeKipinde: false, vertTouchDrag: true))
+"""
+
+
+def yasa_w(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    w = yasa["W"]
+    tc = kod(h["tc"])
+    mk = govde(tc, "func makeUIView(context: Context) -> LightweightCharts")
+    if "options.trackingMode = TrackingModeOptions(exitMode: TrackingModeExitMode(rawValue: SKGrafikDokunmaKarari.lwcIzlemeCikisi))" not in mk:
+        w.append("TradingChart izleme kipi çıkışını saf karardan (lwcIzlemeCikisi) almıyor — artı imleci bırakınca kalır")
+    m_v = re.search(r"options\.handleScroll = \.options\(HandleScrollOptions\.Options\(vertTouchDrag: (true|false)\)\)", mk)
+    m_k = re.search(r"static let lwcDikeySurukleme = (true|false)", kod(h["yon"]))
+    if not m_v or not m_k or m_v.group(1) != m_k.group(1):
+        w.append("TradingChart vertTouchDrag saf karardaki lwcDikeySurukleme ile aynı değil")
+    if re.search(r"exitMode:\s*\.onNextTap|vertTouchDrag:\s*true", tc):
+        w.append("TradingChart'ta onNextTap / vertTouchDrag: true kaldı")
+    if not h["yon"]:
+        return 0
+    return swiftc(h["yon"] + "\n" + PROBE_W, "W", 8, yasa)
+
+
 def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     s = yasa["S"]
     pvm = kod(h["pvm"])
@@ -423,7 +460,7 @@ def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "D", "T", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "D", "T", "W", "S", "V1")}
     h = {k: oku(v, yasa) for k, v in F.items()}
     if yasa["V1"]:
         return bitir(yasa, 0)
@@ -432,6 +469,7 @@ def main() -> int:
     n += yasa_l(h, yasa)
     n += yasa_d(h, yasa)
     n += yasa_t(h, yasa)
+    n += yasa_w(h, yasa)
     n += yasa_s(h, yasa)
     return bitir(yasa, n)
 
@@ -445,7 +483,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x365_piyasa_liste: R yuvarlanan sıfır nötr (satır kartları · 24 sa çipleri, tek kural skYonRengi) · "
-          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · D aşağıdayken grafik boyu kilitli (düzen döngüsü yok) · T dokunma kararı saf (bitince inceleme kapanır, yavaş dikey sayfaya) · S son sayfadan sonra boş sayfa istenmez (pozisyon + emir) · swiftc {n} vaka")
+          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · D aşağıdayken grafik boyu kilitli (düzen döngüsü yok) · T dokunma kararı saf (bitince inceleme kapanır, yavaş dikey sayfaya) · W web grafiği aynı kural (izleme bırakınca biter, dikey sayfanın) · S son sayfadan sonra boş sayfa istenmez (pozisyon + emir) · swiftc {n} vaka")
     return 0
 
 

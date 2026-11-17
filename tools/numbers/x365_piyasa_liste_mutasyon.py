@@ -30,6 +30,7 @@ GRAFIK = A + "Components/CryptoMarket/CandleStickGraph.swift"
 YON = A + "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift"
 KATMAN = A + "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift"
 OVM = A + "ViewModel/OrderViewModel.swift"
+TC = A + "NewComponents/Crypto/TradingChart.swift"
 MARKET = A + "View/Main/Market/Market.swift"
 
 MUTANTLAR = [
@@ -98,7 +99,7 @@ MUTANTLAR = [
      "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: katman.bitti()\n",
      "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: break\n", "T"),
     ("M45 ended evresi bitti değil (swiftc)", YON, "        case 3, 4, 5: return .bitti\n", "        case 4, 5: return .bitti\n", "T"),
-    ("M46 yavaş dikey grafiğe gider (denetim b, swiftc)", YON, "        return abs(vx) >= abs(vy)\n    }\n}", "        return true\n    }\n}", "T"),
+    ("M46 yavaş dikey grafiğe gider (denetim b, swiftc)", YON, "        return abs(vx) >= abs(vy)\n", "        return true\n", "T"),
     ("M47 katman hız yedeğini kendisi true döndürür (denetim b)", KATMAN,
      "return SKGrafikDokunmaKarari.panBaslar(dx: t.x, dy: t.y, vx: h.x, vy: h.y)", "return true", "T"),
     ("M48 inceleme bitince kapanmaz (denetim c, swiftc)", YON, "        inceleniyor = false\n", "", "T"),
@@ -106,6 +107,14 @@ MUTANTLAR = [
     ("M50 Emirler imleçten (denetim § 5)", OVM,
      "self.canLoadMore = result.cursor != nil && result.orders.count >= self.pageSize",
      "self.canLoadMore = (result.cursor != nil)", "S"),
+    # W — web grafiği (X396 · X397)
+    ("M51 izleme kipi seçeneği yok (LWC onNextTap: imleç kalır)", TC,
+     "        options.trackingMode = TrackingModeOptions(exitMode: TrackingModeExitMode(rawValue: SKGrafikDokunmaKarari.lwcIzlemeCikisi))\n", "", "W"),
+    ("M52 çıkış kipi onNextTap (swiftc)", YON, "    static let lwcIzlemeCikisi = 0\n", "    static let lwcIzlemeCikisi = 1\n", "W"),
+    ("M53 dikey sürükleme bölmede (swiftc)", YON, "    static let lwcDikeySurukleme = false\n", "    static let lwcDikeySurukleme = true\n", "W"),
+    ("M54 TradingChart dikeyi bölmeye verir (karardan ayrışır)", TC, "HandleScrollOptions.Options(vertTouchDrag: false)",
+     "HandleScrollOptions.Options(vertTouchDrag: true)", "W"),
+    ("M55 izleme her bırakışta sürer (swiftc)", YON, "evre == .bitti ? cikisKipi != 0 : evre == .suruyor", "evre == .bitti ? true : evre == .suruyor", "W"),
     ("M26 eksik sayfa da «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "cursor != nil", "S"),
     ("M27 imleçsiz dolu sayfa «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "gelen >= sayfa", "S"),
 ]
@@ -115,7 +124,7 @@ KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
 
 
 def kopya(hedef: Path) -> None:
-    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, OVM, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, OVM, TC, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
                 "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
                 "CryptoHighway/Utils/BuyukHarf.swift"):
         d = hedef / rel

@@ -747,6 +747,8 @@ fi
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: 653 + x365_piyasa_liste_guard = 654.
 # 2026-11-17 · iOS sk-x384-soz-kalan (X384 · TF 2017 V3 Parça S Y1 · Ajan W): 651 + x384_signal_rol_guard (Signal / Activity «Güncel Piyasa» ekseni tek boy — `skTekSatir` beş sayının kabına verilmişti, her Text kendi `minimumScaleFactor`ıyla küçülüyor, `-1,0 · -0,5 · 0` küçük `0,5 · 1,0` büyük çıkıyordu; E1 TrendChart'ta kendi başına küçülme yok · E2 beş sayı `fixedSize` + çentik ofseti −2…2 × `eksenAdimi`, dolgulu «0    » yok · E3 `eksenAdimi` = `signalArrow.svg` çentik aralığı 80 pt, orta çentik ortada · E4 iki eksen aynı rol `satirMetni` (onaylı dikey eksen `Probabilities.swift`) · E5 signalArrow ekseni tek bileşende; x276 Y4 çivisi + M21 yeni kaba göre; mutasyon 14/14) = 652.
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: 654 + x384_signal_rol_guard = 655.
+# 2026-11-17 · iOS sk-x396-pro-grafik (X396 · X397 · Ajan Q): x365_piyasa_liste_guard + W web grafiği (`TradingChart`) aynı kural: `trackingMode.exitMode` = `SKGrafikDokunmaKarari.lwcIzlemeCikisi` (onTouchEnd; artı imleci bırakınca kalmaz, izleme kipi dikey sürüklemeyi tutmaz), `vertTouchDrag` = `lwcDikeySurukleme`; swiftc 8 vaka; mutasyon 51/51. Yeni nöbet yok = 652.
+# 2026-11-17 · orkestra 72a5b3d9 birleştirme: x396 yeni nöbet yok = 655.
 NOBET_TABANI=655
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

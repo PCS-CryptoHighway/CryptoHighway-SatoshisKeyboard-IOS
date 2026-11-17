@@ -177,7 +177,12 @@ struct TradingChart: UIViewRepresentable {
         // dokunuşu `preventDefault` ile tutuyordu; `autoScale` açıkken panel dikeyde zaten hiçbir şey
         // yapmaz (`jo`, yukarıda), yani tutulan hareket boşa gidiyor, sayfa kaymıyordu. Kapalıyken LWC
         // dikeyi sayfaya bırakır (`Xd`). Yatay sürükleme, artı imleci ve eksen ölçeği yerinde.
-        options.handleScroll = .options(HandleScrollOptions.Options(vertTouchDrag: false))
+        options.handleScroll = .options(HandleScrollOptions.Options(vertTouchDrag: false))   // = SKGrafikDokunmaKarari.lwcDikeySurukleme (x365 W, x97 G5)
+        // X396 · X397 (TF 2017, Pro): uzun basışla açılan inceleme (LWC «izleme kipi») parmak kalkınca kapanmıyordu (LWC
+        // varsayılanı `onNextTap`): artı imleci ekranda kalıyor, kip sürdükçe bölme dikey sürüklemeyi sayfaya bırakmıyordu
+        // (X97'nin ilk ölçümünü yanıltan da buydu). Kural Piyasa grafiğiyle aynı ve aynı saf yerden (`SKGrafikDokunmaKarari`):
+        // inceleme bırakınca biter, dikey sürükleme sayfanın.
+        options.trackingMode = TrackingModeOptions(exitMode: TrackingModeExitMode(rawValue: SKGrafikDokunmaKarari.lwcIzlemeCikisi))
         // K6: zaman ekseninin yereli kurulumda; fiyat biçimleyicisi (JS işlevi)
         // YÜKLEMEDEN SONRA `eksenUygula` ile (`lightweightChartsDidLoad`).
         // ⚠ Biçimleyici kurulum seçeneklerine girerse paketin `createChart`

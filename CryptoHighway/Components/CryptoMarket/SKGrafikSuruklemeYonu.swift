@@ -50,6 +50,26 @@ enum SKGrafikDokunmaKarari {
         if let yon = SKGrafikSuruklemeYonu.sec(dx: dx, dy: dy) { return yon == .yatay }
         return abs(vx) >= abs(vy)
     }
+
+    /// X396 · X397 — aynı kural web grafiğinde (`TradingChart`, LightweightCharts 4.0, WKWebView). LWC'nin dokunuşu kendi
+    /// JS'inde; kural seçeneklerle verilir:
+    ///   · inceleme (uzun basış «izleme kipi») parmak kalkınca biter → `trackingMode.exitMode` = `onTouchEnd` (ham 0).
+    ///     LWC varsayılanı `onNextTap` (ham 1): bırakınca artı imleci ekranda kalıyor, izleme kipindeyken bölmenin dikey
+    ///     sürüklemesi sayfaya bırakılmıyordu (gömülü `lightweight-charts.js` bölme: `Xd:()=>null===this.mp&&!vertTouchDrag`).
+    ///   · bölmede dikey sürükleme sayfanındır → `handleScroll.vertTouchDrag` = false (X97).
+    static let lwcIzlemeCikisi = 0
+    static let lwcDikeySurukleme = false
+
+    /// LWC izleme kipinin dikey sürüklemeyi sayfaya bırakıp bırakmadığı (gömülü bölme kuralının aynası): izleme kipi yoksa
+    /// ve `vertTouchDrag` kapalıysa sayfa kayar.
+    static func lwcDikeySayfaya(izlemeKipinde: Bool, vertTouchDrag: Bool) -> Bool {
+        !izlemeKipinde && !vertTouchDrag
+    }
+
+    /// Parmak kalkınca (evre `bitti`) izleme kipi sürer mi: `onTouchEnd` (0) → hayır, `onNextTap` (1) → evet.
+    static func lwcIzlemeSurer(cikisKipi: Int, evre: Evre) -> Bool {
+        evre == .bitti ? cikisKipi != 0 : evre == .suruyor
+    }
 }
 
 /// X365 · denetim tur 19 § 6 — sürükleme / inceleme bitince grafiğin hâli (eski `onEnded`in dört satırının üçü;
