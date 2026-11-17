@@ -395,7 +395,7 @@ struct Onboarding: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(set.title)
-                    .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .headline, weight: .black))
                     .foregroundStyle(set.accent)
                     .tracking(2)
                 Text(set.doctrineLine)

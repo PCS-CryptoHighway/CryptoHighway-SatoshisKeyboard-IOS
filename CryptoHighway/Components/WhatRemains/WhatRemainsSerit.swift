@@ -101,7 +101,7 @@ struct WhatRemainsSerit: View {
                     Spacer(minLength: normalizeWidth(6))
                     // FACT SAYI KISALTILMAZ — sunucunun dizesi olduğu gibi.
                     Text(verbatim: s.deger)
-                        .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                         .foregroundStyle(Color.rdlAltinMetin)
                 }
                 .accessibilityElement(children: .combine)

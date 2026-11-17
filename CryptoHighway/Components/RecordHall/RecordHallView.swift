@@ -169,7 +169,7 @@ struct RecordHallView: View {
                     // ÖZEL AD — çift kodu çevrilmez; `verbatim` bunu BEYAN eder
                     // (yoksa `strings_doctor` C14 onu çevrilmemiş model metni sayar).
                     Text(verbatim: dosya.symbol)
-                        .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                         .tracking(1)
                         .foregroundStyle(Color.rdlMetin)
 

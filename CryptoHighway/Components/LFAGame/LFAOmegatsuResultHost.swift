@@ -1117,7 +1117,7 @@ struct LFAOmegatsuResultHost: View {
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
             Text(AppLocale.t("omegatsu.result.tryAgain"))
-                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
                 .tracking(3)
                 .shadow(color: cyan.opacity(0.45), radius: 6)

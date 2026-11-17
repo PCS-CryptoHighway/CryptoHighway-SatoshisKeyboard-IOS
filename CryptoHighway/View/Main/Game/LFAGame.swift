@@ -360,7 +360,7 @@ struct LFAGame: View {
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("lfa.equipment.subtitle"))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 

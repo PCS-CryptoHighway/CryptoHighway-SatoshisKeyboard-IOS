@@ -392,7 +392,7 @@ struct FightBoutView: View {
             perde(0.72)
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
-                    .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .headline, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(bout.kata.line)
@@ -523,7 +523,7 @@ struct FightBoutView: View {
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("fight.bout.firstRule"))
-                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                 .foregroundStyle(IdentitySet.tetsu.accent)
                 .tracking(3)
 

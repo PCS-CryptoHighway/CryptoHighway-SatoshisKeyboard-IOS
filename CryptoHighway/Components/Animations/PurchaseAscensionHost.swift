@@ -206,7 +206,7 @@ private struct PurchaseAscensionOverlay: View {
                     // offer başlıkları) anahtar bulunamayınca AYNEN basılır → mevcut
                     // call-site'ların hiçbiri değişmez; yeni nokta-anahtarlar çevrilir.
                     Text(LocalizedStringKey(payload.title))
-                        .font(.system(size: normalize(isSupernova ? 26 : 22), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(isSupernova ? 26 : 22), relativeTo: .title2, weight: .black))
                         .foregroundStyle(accent)
                         .tracking(3)
                         .shadow(color: accent.opacity(0.6), radius: normalize(12))

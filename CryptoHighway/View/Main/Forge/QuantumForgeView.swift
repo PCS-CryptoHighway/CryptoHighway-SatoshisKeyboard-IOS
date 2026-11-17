@@ -406,7 +406,7 @@ struct QuantumForgeView: View {
                 // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
                 // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
                 Text(AppLocale.t("forge.hero.title", value: "Item Refinement"))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 

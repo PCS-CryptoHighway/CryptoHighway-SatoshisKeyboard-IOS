@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X415 · 39-delta Ş-D1 · Ş-D2 · KARAR (a) · dal `sk-x415-tarama2-b` · **push yok**
+
+- **KARAR (a) (orkestra, 39-delta; dayanak DERSLER (i) + Onay 294 kalem 1):** 13 büyük başlık puntosunun rol çapasını aldı — 22–28 pt `.title2` (Doktrin adı · TEKRAR DENE · Item Reforge · Loadout · Loadout & Stats · Fight ilk kural · Caravan kademe adı · satın alma töreni başlığı 22/26), 32 pt `.largeTitle` (MINERIFT · CLASH · DŌJŌ · set adı · giyili set adı). `KARDES_IZIN` boş.
+- **Ş-D2:** KR bandı artık `RDLYazi.swift` `punto` + `stil` tablosundan OKUNUR (birebir): 14 pt kart başlığı `.headline` (7 yer + VIP koşullu 14 düzeldi). Not: bant aralıkları (13, 16–17, 21–29, 34–80) «puntosu ≤ olan en büyük rol» uygulama kuralıdır, KARAR değil.
+- **KR genişledi (39-delta § 4'ün dar yerleri):** (1) yığın şartı kalktı — uygulamanın her `monoOlcekli` / `sistemOlcekli` çağrısı; (2) `.caption` · `.body` gibi rol tablosu dışı çapalar da yargılanır (5 `.caption` + 1 `.body`: DayLedger · Hunt · RecordHall · Sefer · WhatRemains · BareChain → rol çapası); (3) değişken punto 🔴 (rolü okunamaz; bugün 0); (4) muaf yalnız `ToastMessageView` (B2). Toplam 14 + 13 yer. Mutasyon **50/50** (M42 başlık geri · M43 14 pt · M44 tek başına yazı · M45 değişken punto · M46 rol tablosu kayar). `dinamik_tip_taban` 1828 → **1815**. X412 C2: 109.
+
 ## 2026-11-17 · iOS X415 · 39. denetim Ş-B1 · Ş-B2 · Ş-B3 · dal `sk-x415-tarama2-b` · **push yok**
 
 - **Ş-B2 KARAR (orkestra; plan § 0.3 «aynı rol = aynı görünüm»):** «ilk ölçekli kardeşin çapası» kalktı. Her ölçeklenen yazı kendi ROLÜNÜN çapasıyla: rol puntodan `RDLYaziRolu` tablosuyla (≥ 30 sonuç değeri `.largeTitle` · ≥ 20 ekran değeri `.title2` · ≥ 18 büyük değer `.title3` · ≥ 12 satır metni / düğme / tuş `.footnote` · altı etiket / satır / bölüm `.caption2`); koşullu punto koşullu çapa (`a ? .footnote : .title2`). 77 çapa değişti. Karışık 2 yığın (`ChartErrorView` · `PnLInfoCard`) aynı kurala bağlı.

@@ -732,7 +732,7 @@ struct CaravanSection: View {
 
                 // Tier name — büyük HUD title
                 Text(tierName.buyukHarf(.kod))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [secondary, primary],

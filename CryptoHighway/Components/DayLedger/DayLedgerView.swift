@@ -222,7 +222,7 @@ struct DayLedgerView: View {
 
                 // Sayı TEK RAKAM DİLİYLE: kısaltma yok, yuvarlama yok.
                 Text(sayi)
-                    .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(sayiRengi(cizilecek))
 
                 Button {

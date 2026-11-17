@@ -263,7 +263,7 @@ struct DojoGateView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         if let band = kata.bestBand {
                             Text(band)
-                                .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
+                                .font(.monoOlcekli(normalize(14), relativeTo: .headline, weight: .black))
                                 .foregroundStyle(bandColor(band))
                         } else {
                             // ZERO LAW (Doktrin 2. Kural) — henüz kuşak

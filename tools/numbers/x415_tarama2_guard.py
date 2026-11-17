@@ -34,12 +34,12 @@
      `relativeTo:` = ilk ölçekli kardeşin çapası), görünüm metin boyunu okur (X412 C2 onu ayrıca ölçer). İzin listesi
      `KARDES_IZIN` boş; yeni izin yalnız «KARAR İSTER» gerekçesiyle ve kendiliğinden kapanır (izinli yer temizse 🔴).
      Çivi: `DropMultiplierLockedOverlayHost` şeridi (Inter başlık + mono «COMBO» + sayaç) ölçekli.
-  KR ROL ÇAPASI (39. denetim Ş-B2 · orkestra KARARI, plan § 0.3 «aynı rol = aynı görünüm») — ölçekli kardeşli yığında her
-     `monoOlcekli` / `sistemOlcekli(<punto>, relativeTo:` kendi ROLÜNÜN çapasını taşır, kardeşininkini değil. Rol puntodan
-     `RDLYaziRolu` tablosuyla (`RDLYazi.swift` `punto` · `stil`): ≥ 30 sonuç değeri `.largeTitle` · ≥ 20 ekran değeri
-     `.title2` · ≥ 18 büyük değer `.title3` · ≥ 12 satır metni / düğme / tuş / istem `.footnote` · altı etiket / satır / bölüm
-     / rozet `.caption2`. Koşullu punto (`a ? 13 : 20`) koşullu çapa ister (`a ? .footnote : .title2`). Muaf: `ToastMessageView`
-     (B2: balonun üç parçası tek `.body` çapası, emsal `KanitTip`).
+  KR ROL ÇAPASI (39. denetim Ş-B2 + 39-delta Ş-D2 · KARAR (a)) — uygulamanın HER `monoOlcekli` / `sistemOlcekli(<punto>,
+     relativeTo:` çağrısı (yığın şartı yok; tek başına duran yazı da) kendi ROLÜNÜN çapasını taşır. Rol = puntosu ≤ punto olan
+     en büyük `RDLYaziRolu` (tablo `RDLYazi.swift` `punto` + `stil`ten OKUNUR, birebir): 9–11 `.caption2` · 12–13 `.footnote` ·
+     14 kart başlığı `.headline` · 15–17 tuş `.footnote` · 18–19 `.title3` · 20–29 `.title2` · ≥ 30 `.largeTitle`. Her çapa
+     yargılanır (`.caption` · `.body` … dahil); punto değişkense 🔴 (rolü okunamaz); koşullu punto koşullu çapa ister. Başlık
+     da puntosuyla (KARAR (a): 22–28 `.title2` · 32 `.largeTitle`). Muaf: `ToastMessageView` (B2, emsal `KanitTip`).
   VK VAKUM — taranan yığın ≥ 3400 ve ölçekli kardeşli (≥ 2 metin, ≥ 1 ölçekli) yığın ≥ 600 (11-17 ölçüldü: 3469 · 633);
      altı = tarayıcı çürümüş (⚪).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc derler; okunamayan = ⚪ (rc 2).
@@ -78,23 +78,9 @@ YASALAR = {
     "KR": "kardeş ölçek: her yazı kendi rolünün çapasıyla büyür",
 }
 
-KARAR_BASLIK = "KARAR İSTER (39. denetim Ş-B2): 24–32 pt büyük BAŞLIK (sayı değil); `RDLYaziRolu`nda rolü yok → çapa uydurulmaz, sabit kalır"
 # "dosya:yığın satırı" → KARAR İSTER gerekçesi. Kendiliğinden kapanır: yer temizlenince izin 🔴 (silinmeli).
-KARDES_IZIN: dict[str, str] = {
-    "Components/Animations/PurchaseAscensionHost.swift:195": KARAR_BASLIK,
-    "Components/Identity/IdentityRevealHost.swift:210": KARAR_BASLIK,
-    "Components/Identity/SetCompletionHost.swift:357": KARAR_BASLIK,
-    "Components/LFAGame/LFAOmegatsuResultHost.swift:1106": KARAR_BASLIK,
-    "NewComponents/Terminal/CaravanSection.swift:697": KARAR_BASLIK,
-    "View/Main/Forge/QuantumForgeView.swift:398": KARAR_BASLIK,
-    "View/Main/Game/CryptoEquipmentView.swift:151": KARAR_BASLIK,
-    "View/Main/Game/LFAGame.swift:357": KARAR_BASLIK,
-    "View/Main/Game/LFAPlayView.swift:647": KARAR_BASLIK,
-    "View/Main/Games/FightArena/FightBoutView.swift:524": KARAR_BASLIK,
-    "View/Main/Games/GamesHubView.swift:104": KARAR_BASLIK,
-    "View/Main/Games/GamesHubView.swift:149": KARAR_BASLIK,
-    "View/Main/Games/GamesHubView.swift:194": KARAR_BASLIK,
-}
+# 39-delta KARAR (a): 13 büyük başlık puntosunun rol çapasını aldı (22–28 → .title2 · 32 → .largeTitle) → liste boş.
+KARDES_IZIN: dict[str, str] = {}
 
 VAKUM_YIGIN, VAKUM_KARDESLI = 3400, 600
 DROP = UYG / "Components/LFAGame/DropMultiplierLockedOverlayHost.swift"
@@ -405,15 +391,42 @@ def kardes(yasa: dict) -> None:
                          "kendi rolünün çapasıyla ölçekli değil")
 
 
+RDL = UYG / "Extensions&Enums/RDLYazi.swift"
+KR_TABLO: list[tuple[float, str]] = []   # (rol puntosu, rolün stili) — RDLYazi.swift'ten okunur (Ş-D2: birebir)
+
+
+def kr_tablo_oku() -> list[tuple[float, str]]:
+    """`RDLYaziRolu.punto` + `.stil` switch'lerini okur → [(punto, stil)] artan. Okunamazsa []."""
+    t = k_kodsuz(RDL.read_text(encoding="utf-8"))
+    p = re.search(r"var punto: CGFloat \{(.*?)\n    \}", t, flags=re.S)
+    st = re.search(r"var stil: Font\.TextStyle \{(.*?)\n    \}", t, flags=re.S)
+    if not p or not st:
+        return []
+    punto: dict[str, float] = {}
+    for roller, deger in re.findall(r"case ([.\w, ]+?): return ([\d.]+)", p.group(1)):
+        for r in re.findall(r"\.(\w+)", roller):
+            punto[r] = float(deger)
+    stil: dict[str, str] = {}
+    varsayilan = re.search(r"default: return \.(\w+)", st.group(1))
+    for roller, deger in re.findall(r"case ([.\w, ]+?): return \.(\w+)", st.group(1)):
+        for r in re.findall(r"\.(\w+)", roller):
+            stil[r] = deger
+    if not varsayilan:
+        return []
+    cift = {(n, stil.get(r, varsayilan.group(1))) for r, n in punto.items()}
+    return sorted(cift)
+
+
 def kr_bant(n: float) -> str:
-    return "largeTitle" if n >= 30 else "title2" if n >= 20 else "title3" if n >= 18 else "footnote" if n >= 12 else "caption2"
+    """Rol = puntosu ≤ n olan en büyük rol (taban rolün altı en küçük rol); çapa o rolün `stil`i. 14 → kart başlığı `.headline`."""
+    aday = [st for pn, st in KR_TABLO if pn <= n]
+    return aday[-1] if aday else KR_TABLO[0][1]
 
 
 KR_CAGRI = re.compile(r"\.(?:mono|sistem)Olcekli\((?:normalize\()?\s*([^,]*?)\)?\s*,\s*relativeTo:\s*")
 # Rol tablosunun çapaları (+ .body: süpürmenin eski kardeş çapası). `.caption` · `.subheadline` · `.callout` · `.headline`
 # rol tablosunda değil — önceki dilimlerin kendi seçimi (DayLedger · Hunt · RecordHall · Sefer · WhatRemains); KR onları
 # yargılamaz, sayar.
-KR_DENETLENEN = {".caption2", ".footnote", ".title3", ".title2", ".largeTitle", ".body"}
 
 
 def kr_capa(c: str, i: int) -> str:
@@ -444,32 +457,35 @@ def kr_beklenen(boy: str) -> str | None:
 
 
 def kardes_rol(yasa: dict) -> int:
+    """KR — 39-delta: uygulamanın HER `monoOlcekli` / `sistemOlcekli` çağrısı (yığın şartı yok, tek başına duran yazı da),
+    her çapa yargılanır (rol tablosu dışı `.caption` · `.headline` … da), punto değişkense ⚪ değil 🔴 (rolü okunamaz)."""
+    global KR_TABLO
+    try:
+        KR_TABLO = kr_tablo_oku()
+    except OSError as e:
+        yasa["V1"].append(f"KR: RDLYazi.swift okunamadı: {e}")
+        return 0
+    if len({st for _, st in KR_TABLO}) < 5:
+        yasa["V1"].append(f"KR: rol tablosu okunamadı ({KR_TABLO})")
+        return 0
     n = 0
     for p in sorted(UYG.rglob("*.swift")):
-        if p.name == "ToastMessageView.swift":
+        if p.name in ("ToastMessageView.swift", "Font.swift"):
             continue
         try:
-            ham = p.read_text(encoding="utf-8")
+            s = k_kodsuz(p.read_text(encoding="utf-8"))
         except OSError as e:
             yasa["V1"].append(f"KR: {p.name}: {e}")
             continue
-        s = k_kodsuz(ham)
-        for m in K_YIGIN.finditer(s):
-            j = m.end() - 1
-            metinler = k_metin_cocuklari(s, j + 1, k_kapanis(s, j))
-            if len(metinler) < 2 or not any(K_OLCEKLI.search(c) for c in metinler):
-                continue
-            for c in metinler:
-                for k in KR_CAGRI.finditer(c):
-                    bek = kr_beklenen(k.group(1))
-                    capa = kr_capa(c, k.end())
-                    uclar = set(re.findall(r"\.\w+", capa.split("?")[-1])) if "?" in capa else {capa}
-                    if bek is None or not uclar <= KR_DENETLENEN:
-                        continue
-                    n += 1
-                    if re.sub(r"\s+", "", capa) != re.sub(r"\s+", "", bek):
-                        satir = s[:m.start()].count("\n") + 1
-                        yasa["KR"].append(f"{p.relative_to(UYG)}:{satir}: punto {k.group(1).strip()} çapası {capa} (rolün çapası {bek})")
+        for k in KR_CAGRI.finditer(s):
+            n += 1
+            capa = kr_capa(s, k.end())
+            bek = kr_beklenen(k.group(1))
+            satir = s[:k.start()].count("\n") + 1
+            if bek is None:
+                yasa["KR"].append(f"{p.relative_to(UYG)}:{satir}: punto «{k.group(1).strip()}» değişken — rolü okunamaz (koşullu sabit ya da literal ister)")
+            elif re.sub(r"\s+", "", capa) != re.sub(r"\s+", "", bek):
+                yasa["KR"].append(f"{p.relative_to(UYG)}:{satir}: punto {k.group(1).strip()} çapası {capa} (rolün çapası {bek})")
     return n
 
 

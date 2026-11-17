@@ -29,6 +29,9 @@ OH = "CryptoHighway/View/Main/OrderHubView.swift"
 TM = "CryptoHighway/Components/TrueMind/TrueMindCard.swift"
 WA = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
 IR = "CryptoHighway/Components/Identity/IdentityRevealHost.swift"
+OB = "CryptoHighway/View/Onboarding/Onboarding.swift"
+DL = "CryptoHighway/Components/DayLedger/DayLedgerView.swift"
+RD = "CryptoHighway/Extensions&Enums/RDLYazi.swift"
 US = "CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift"
 DOSYALAR = (BA, ME, SE, SA, EK, EN, TR, PR)
 
@@ -114,8 +117,14 @@ MUTANTLAR = [
      ".font(.monoOlcekli(normalize(32), relativeTo: .caption2, weight: .black))", "KR"),
     ("M40 koşullu çapa ters", US, "relativeTo: ZeroLaw.isWord(scoreText) ? .footnote : .title2",
      "relativeTo: ZeroLaw.isWord(scoreText) ? .title2 : .footnote", "KR"),
-    ("M42 izinli yer temizlenir, izin kapanmaz", IR, ".font(.system(size: normalize(24), weight: .black, design: .monospaced))",
-     ".font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))", "K"),
+    ("M42 başlık yine sabit (KARAR (a) geri)", IR, ".font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))",
+     ".font(.system(size: normalize(24), weight: .black, design: .monospaced))", "K"),
+    ("M43 14 pt kart başlığı .footnote", OB, "normalize(14), relativeTo: .headline", "normalize(14), relativeTo: .footnote", "KR"),
+    ("M44 tek başına yazı rol dışı çapa", DL, "relativeTo: .footnote", "relativeTo: .caption", "KR"),
+    ("M45 değişken punto", WA, ".font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))",
+     ".font(.monoOlcekli(normalize(boyut), relativeTo: .largeTitle, weight: .black))", "KR"),
+    ("M46 rol tablosu kayar (kart başlığı .footnote)", RD, "        case .kartBasligi: return .headline\n",
+     "        case .kartBasligi: return .footnote\n", "KR"),
     ("M41 koşullu punto tek çapa", US, "relativeTo: ZeroLaw.isWord(scoreText) ? .footnote : .title2", "relativeTo: .caption2", "KR"),
 ]
 

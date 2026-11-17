@@ -39,9 +39,13 @@
   ✓ M38 saklanan sabit font kardeşi → K (rc=1, beklenen 1)
   ✓ M39 kahraman sayı kardeş çapasında → KR (rc=1, beklenen 1)
   ✓ M40 koşullu çapa ters → KR (rc=1, beklenen 1)
-  ✓ M42 izinli yer temizlenir, izin kapanmaz → K (rc=1, beklenen 1)
+  ✓ M42 başlık yine sabit (KARAR (a) geri) → K (rc=1, beklenen 1)
+  ✓ M43 14 pt kart başlığı .footnote → KR (rc=1, beklenen 1)
+  ✓ M44 tek başına yazı rol dışı çapa → KR (rc=1, beklenen 1)
+  ✓ M45 değişken punto → KR (rc=1, beklenen 1)
+  ✓ M46 rol tablosu kayar (kart başlığı .footnote) → KR (rc=1, beklenen 1)
   ✓ M41 koşullu punto tek çapa → KR (rc=1, beklenen 1)
   ✓ K3 yığında yorumdaki sabit kardeş yeşil kalır (rc=0)
   ✓ K1 balonda yorumda sabit punto yeşil kalır (rc=0)
   ✓ K2 tally dışı satır yeşil kalır (rc=0)
-x415_tarama2 mutasyon: 46/46
+x415_tarama2 mutasyon: 50/50

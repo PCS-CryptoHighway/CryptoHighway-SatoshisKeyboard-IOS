@@ -237,7 +237,7 @@ struct HuntLedgerView: View {
                 .foregroundStyle(Color.rdlSolukIkincil)
 
             Text(verbatim: hedef.hedefKodu ?? "")
-                .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
+                .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
 
             // MESAFE: bildirim ANINDAKİ değer. Menzil bunun %10'u ve sunucu

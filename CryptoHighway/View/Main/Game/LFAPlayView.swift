@@ -652,14 +652,14 @@ struct LFAPlayView: View {
                     // STORMBORN / UNBROKEN); dünya seni adınla selamlar.
                     if let wornSet {
                         Text(wornSet.title)
-                            .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                             .foregroundStyle(ritualAccent)
                             .tracking(3)
                             .shadow(color: ritualAccent.opacity(0.55), radius: normalize(14))
                             .padding(.top, normalizeHeight(2))
                     }
                     Text(dojoMantraText)
-                        .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .bold))
+                        .font(.monoOlcekli(normalize(14), relativeTo: .headline, weight: .bold))
                         .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
@@ -1268,7 +1268,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(Color.brandMuted)
                     .rdlYazi(.satir)
                 Text(lfaStore.displayScore)
-                    .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .headline, weight: .black))
                     // V13 (2026-08-17) — SKOR KAZANILMIŞ KİMLİĞİN DİLİNDE konuşur:
                     // `brandCyan` → `wornAccent`. Kuşanmamış oyuncuda `wornAccent`
                     // ZATEN `.brandCyan`e düşüyor (`:1030`), yani doğrulanmış

@@ -157,7 +157,7 @@ private struct BareChainNotu: View {
             // gördüğü olayı ikinci kez duyururdu. his:[YOK]
             Button { kapat() } label: {
                 Image(systemName: "xmark")
-                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .bold))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .frame(width: normalize(44), height: normalize(44))
                     .contentShape(Rectangle())

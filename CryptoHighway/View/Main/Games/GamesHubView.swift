@@ -110,7 +110,7 @@ struct GamesHubView: View {
                     BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.minerift"))
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("rift.subtitle"))
@@ -155,7 +155,7 @@ struct GamesHubView: View {
                     BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.clash"))
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("clash.lobby.subtitle"))
@@ -201,7 +201,7 @@ struct GamesHubView: View {
                 }
 
                 Text("DŌJŌ")
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
 
