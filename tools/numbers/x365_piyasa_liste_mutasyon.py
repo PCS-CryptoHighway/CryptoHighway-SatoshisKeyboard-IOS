@@ -29,6 +29,7 @@ PVM = A + "ViewModel/PositionsViewModel.swift"
 GRAFIK = A + "Components/CryptoMarket/CandleStickGraph.swift"
 YON = A + "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift"
 KATMAN = A + "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift"
+MARKET = A + "View/Main/Market/Market.swift"
 
 MUTANTLAR = [
     # R — yuvarlanan sıfır nötr (X364)
@@ -87,6 +88,10 @@ MUTANTLAR = [
     ("M34 incelemede de kaydırır", GRAFIK, "    private func kaydir(cevirX: CGFloat, plot: CGRect) {\n        guard !isInspecting else { return }\n",
      "    private func kaydir(cevirX: CGFloat, plot: CGRect) {\n", "L"),
     ("M35 uzun basış süresi değişti (0,4 sn kanonu)", KATMAN, "uzun.minimumPressDuration = 0.4", "uzun.minimumPressDuration = 0.1", "L"),
+    # D — düzen döngüsü (X365, cihazda bulundu)
+    ("M36 tepe her geçişte yazılır (döngü)", MARKET, "                    guard piyasaGrafikTepesi == 0 else { return }\n", "", "D"),
+    ("M37 sekme boyu her geçişte yazılır", MARKET, "                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)\n", "", "D"),
+    ("M38 pencere alt-nokta oynamasında yazılır", MARKET, "            guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz\n", "", "D"),
     ("M26 eksik sayfa da «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "cursor != nil", "S"),
     ("M27 imleçsiz dolu sayfa «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "gelen >= sayfa", "S"),
 ]
@@ -96,7 +101,7 @@ KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
 
 
 def kopya(hedef: Path) -> None:
-    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
                 "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
                 "CryptoHighway/Utils/BuyukHarf.swift"):
         d = hedef / rel

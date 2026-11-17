@@ -329,7 +329,13 @@ struct Market: View {
                     // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
                     sahip: "piyasa"
                 )
+                // X365 — tepe ve sekme başlığının boyu BİR KEZ ölçülür (ilk kare: grafik tepede, üstündeki satırların boyu
+                // sabit). Liste erişilir olunca cihazda bulundu: aşağı kaydırılmışken içerik kısalınca (Tümünü Kapat · satır
+                // kapanışı) kaydırma konumu kırpılıyor, tembel yığın (`LazyVStack`) satırları söküp kuruyor; her geçişte
+                // ölçü eylemleri (`onGeometryChange`) yeni değer yazıp gövdeyi ve düzeni yeniden koşturuyor, döngü dönmüyordu
+                // (aday 5cedb065'te de: %100 CPU, kare donuk, kapatma isteği gitmedi — `TF-2017-kanit/x365-piyasa-liste/`).
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.icerikAlani)).minY } action: { y in
+                    guard piyasaGrafikTepesi == 0 else { return }
                     piyasaGrafikTepesi = y
                 }
                 .padding(.bottom, normalizeHeight(0))
@@ -347,7 +353,10 @@ struct Market: View {
                 // — `ScrollViewReader`ın DIŞINA, kalıcı alt bant olarak.
 
                 Section(header: stickyHeader
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 }) {
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)
+                        piyasaSekmeBoyu = h
+                    }) {
                     if kademe >= 3 {   // X332 kademe 3 — kıvrımın altı (açılışta beyan şeridinin altında başlar)
                     listContent
                     Spacer()
@@ -362,6 +371,7 @@ struct Market: View {
         // asgariye sıkıştırıyordu. Klavye açıkken donar (grafik klavyeyle zıplamasın).
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
             guard keyboard.height == 0 else { return }
+            guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz
             piyasaPencereBoyu = h
         }
         .refreshable {

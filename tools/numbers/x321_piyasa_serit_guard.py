@@ -66,18 +66,20 @@ def main() -> int:
             yasa["S1"].append("Piyasa grafiği `yukseklik: piyasaGrafikBoyu` almıyor (sabit 250 pencereden uzun)")
         if "let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu" not in m:
             yasa["S1"].append("`sigan` pencere − grafik tepesi − üst pay − sekme başlığı değil")
+        # X365: sekme boyu ve grafik tepesi bir kez yazılır (`guard … == 0`), pencere alt-nokta oynamasında yazılmaz —
+        # kaydırılmış içerik kısalınca ölçü eylemleri düzen döngüsü kuruyordu (cihazda ölçüldü).
         if not re.search(r"Section\(header: stickyHeader\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.height \} "
-                         r"action: \{ piyasaSekmeBoyu = \$0 \}\)", m):
+                         r"action: \{ h in\s*guard piyasaSekmeBoyu == 0 else \{ return \}[^\n]*\n\s*piyasaSekmeBoyu = h\s*\}\)", m):
             yasa["S1"].append("yapışkan sekme başlığının boyu ölçülmüyor")
         if "return min(tasarim, max(normalizeHeight(180), sigan))" not in m:
             yasa["S1"].append("grafik boyu [180, tasarım] aralığına sıkıştırılmıyor")
         if "let tasarim = normalizeHeight(250)" not in m or "guard piyasaPencereBoyu > 0 else { return tasarim }" not in m:
             yasa["S1"].append("ölçü yokken tasarım boyu dönmüyor")
         if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.height \} action: \{ h in\s*"
-                         r"guard keyboard\.height == 0 else \{ return \}\s*piyasaPencereBoyu = h", m):
+                         r"guard keyboard\.height == 0 else \{ return \}\s*(?:guard abs\(h - piyasaPencereBoyu\) >= 1 else \{ return \}[^\n]*\n)?\s*piyasaPencereBoyu = h", m):
             yasa["S1"].append("pencere boyu kaydırmanın çerçevesinden (şerit bir kez) / klavyede donarak okunmuyor")
         if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.named\(Self\.icerikAlani\)\)\.minY \}"
-                         r" action: \{ y in\s*piyasaGrafikTepesi = y", m):
+                         r" action: \{ y in\s*(?:guard piyasaGrafikTepesi == 0 else \{ return \}\s*)?piyasaGrafikTepesi = y", m):
             yasa["S1"].append("grafik tepesi içerik koordinatında okunmuyor")
         if not re.search(r"\n            \}\n            \.coordinateSpace\(\.named\(Self\.icerikAlani\)\)\n        \}", m):
             yasa["S1"].append("`icerikAlani` koordinatı kaydırılan `LazyVStack`e bağlı değil (kaydırınca grafik boyu oynar)")

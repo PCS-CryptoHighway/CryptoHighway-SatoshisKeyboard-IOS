@@ -28,7 +28,9 @@ MUTANTLAR = [
     ("M4 şerit iki kez düşülür (11-16 ölçülen hata)", M, "{ $0.size.height } action: { h in",
      "{ $0.size.height - $0.safeAreaInsets.bottom } action: { h in", "S1"),
     ("M15 sekme başlığı düşülmez", M, "normalizeHeight(6) - piyasaSekmeBoyu", "normalizeHeight(6)", "S1"),
-    ("M16 sekme boyu ölçülmez", M, "\n                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { piyasaSekmeBoyu = $0 })",
+    ("M16 sekme boyu ölçülmez", M, "\n                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in\n"
+     "                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)\n"
+     "                        piyasaSekmeBoyu = h\n                    })",
      ")", "S1"),
     ("M5 klavyede donmaz", M, "            guard keyboard.height == 0 else { return }\n", "", "S1"),
     ("M6 tepe kaydırma koordinatında", M, "$0.frame(in: .named(Self.icerikAlani)).minY", "$0.frame(in: .scrollView).minY", "S1"),

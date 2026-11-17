@@ -23,6 +23,10 @@ NÖBET — X364 · X365 · X372 (TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1
      parmak sürükleme; yakınlaştırma yalnız sürüklemeyle birlikte. `OverlayGestureView`de SwiftUI `DragGesture` /
      `MagnificationGesture` YOK, katman kurulur; kaydırma incelemede çalışmaz. swiftc 8 vaka: ölü bölge (< 6 pt) karar yok ·
      yatay · dikey · eşitlik yatay · işaretten bağımsız.
+  D  DÜZEN DÖNGÜSÜ YOK (X365, cihazda bulundu; aday 5cedb065'te de var) — liste erişilir olunca: aşağı kaydırılmışken
+     içerik kısalınca (Tümünü Kapat · satır kapanışı) ana thread düzen döngüsünde kaldı (%99–114 CPU, kare donuk,
+     kapatma isteği gitmedi; örnekte `GeometryActionBinder` → `UpdateGroup.dispatchActions`). Market'in ölçü eylemleri
+     (grafik tepesi · sekme başlığı boyu) BİR KEZ yazar (`guard … == 0`), pencere boyu yalnız ≥ 1 pt değişince.
   S  BOŞ İKİNCİ SAYFA YOK (X365 günlüğü) — sunucu `/active-intel` son sayfada da `nextCursor` döndürüyor; istemci imleç var
      diye «daha fazla» sayınca son satırların `onAppear`ı her yenilemede `cursor=<son satır>` ile boş sayfa istiyordu.
      `PositionsViewModel` iki `setCanLoadMore` yazısı da `sonrakiSayfaVar(cursor:gelen:sayfa:)`dan; swiftc: imleç + dolu
@@ -57,6 +61,7 @@ F = {
     "grafik": "Components/CryptoMarket/CandleStickGraph.swift",
     "yon": "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift",
     "katman": "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift",
+    "market": "View/Main/Market/Market.swift",
 }
 # `SKSanalDolar.yon`un derlenebilir kapanışı (sk_pnl_renk_guard'ın kaynak listesi).
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
@@ -323,6 +328,22 @@ def yasa_l(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     return swiftc(t + "\n" + PROBE_L, "L", 8, yasa)
 
 
+def yasa_d(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    d = yasa["D"]
+    m = kod(h["market"])
+    if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.named\(Self\.icerikAlani\)\)\.minY \} action: \{ y in"
+                     r"\s*guard piyasaGrafikTepesi == 0 else \{ return \}\s*piyasaGrafikTepesi = y", m):
+        d.append("grafik tepesi her geçişte yazılıyor (kaydırılmış içerik kısalınca düzen döngüsü)")
+    if not re.search(r"action: \{ h in\s*guard piyasaSekmeBoyu == 0 else \{ return \}[^\n]*\n\s*piyasaSekmeBoyu = h", m):
+        d.append("sekme başlığı boyu her geçişte yazılıyor")
+    if not re.search(r"guard keyboard\.height == 0 else \{ return \}\s*guard abs\(h - piyasaPencereBoyu\) >= 1 else \{ return \}", m):
+        d.append("pencere boyu alt-nokta oynamasında da yazılıyor")
+    yazanlar = len(re.findall(r"\bpiyasa(?:GrafikTepesi|SekmeBoyu|PencereBoyu) = ", m))
+    if yazanlar != 3:
+        d.append(f"ölçü durumları {yazanlar} yerde yazılıyor (3 kapılı eylem bekleniyor)")
+    return 0
+
+
 def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     s = yasa["S"]
     pvm = kod(h["pvm"])
@@ -345,13 +366,14 @@ def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "D", "S", "V1")}
     h = {k: oku(v, yasa) for k, v in F.items()}
     if yasa["V1"]:
         return bitir(yasa, 0)
     n = yasa_r(h, yasa)
     n += yasa_g(h, yasa)
     n += yasa_l(h, yasa)
+    n += yasa_d(h, yasa)
     n += yasa_s(h, yasa)
     return bitir(yasa, n)
 
@@ -365,7 +387,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x365_piyasa_liste: R yuvarlanan sıfır nötr (satır kartları · 24 sa çipleri, tek kural skYonRengi) · "
-          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · S son sayfadan sonra boş sayfa istenmez · swiftc {n} vaka")
+          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · D aşağıdayken grafik boyu kilitli (düzen döngüsü yok) · S son sayfadan sonra boş sayfa istenmez · swiftc {n} vaka")
     return 0
 
 
