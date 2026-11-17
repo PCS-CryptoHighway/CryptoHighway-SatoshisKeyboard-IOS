@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X411 · 38. denetim ŞARTLI → Ş1–Ş4 + X413 · dal `sk-x411-son-tarama-a` · **push yok**
+
+| Şart | Kök (dosya) | Onarım | Kare (`TF-2017-kanit/x411-son-tarama-a/`) |
+|---|---|---|---|
+| Ş1 klavyeli Piyasa ≈ 40 pt bant + yarım çip | `Market.swift`: baş sabit kalınca pencere 20–45 pt (çiplerin 32 pt tepe boşluğu + yarım çip) | Klavye açılınca (SK · iOS 18+, `basUzanir`) sayfa grafiğe kayar, grafik pencereyi TAM doldurur (`piyasaGrafikBoyu` ilk satırı: pencere − bölüm payı; pay ölçüldü 223,7 / 218,2). Kaydırma klavye YERLEŞİNCE (`keyboardDidShow`; animasyonlu ilk deneme yerleşim sırasında yarı yolda kalıyordu → `yaris-en-yarim-kayma.png`); boy değişince animasyonsuz yeniden oturur; kapanınca tepeye. iOS 17 / Classic eski düzen. | `s1-tr-piyasa-klavye-tek-tamam.png` · `s1-en-market-keyboard-one-done.png` (EN iki kez, TR iki kez aynı) |
+| X413 iki «Tamam» | `CustomRoundedTextField.swift:61` sistem araç çubuğu + `SKAltKapsul` → `SKKlavyeCubugu` | Rol emsali `SKSayiKlavyesi` başlığı (her sayı alanı TEK çözüm = yığının çubuğu): SK yığınında Piyasa alanları sistem çubuğunu vermez (`sistemTamami: !skKabukIcinde`); çubuk üst kenarını yazar (`SKKlavye.cubukUstY`), kontroller orada biter (`klavyePayi`). TP/SL sayfaları ve Classic aynen. | aynı kareler: tek «TAMAM» / «DONE», alanlar örtülmez |
+| Ş2 klavye kapalı Piyasa | — | değişiklik yok (dış kap + 82 pt pay) | `s2-tr-piyasa-klavyesiz.png` · `s2-en-market-no-keyboard.png`. **iOS 17: ölçülemedi** (tek cihaz iOS 26). |
+| Ş3 balon üst çubuğa biniyor | `SKKokKatmani.swift` tost kabı güvenli alan tepesinde | Tost üst camın ALTINDA (`SKUstCamOlcusu` ← `SKCamCubuk` boyu; emsal `SKTrainToast` içerikte) | `s3-tr-limit-fiyat-balonu-cubuk-alti.png` · `s3-en-limit-price-toast-under-bar.png` |
+| Ş4 Pro sayfası görünür değişiklik | `SKKapatOnaySayfasi` ortak gövde | **Pro'da da değişti:** ad 14 medium Inter → `.satirMetni` 12 (gövde ailesi), değer 14 bold → `.buyukDeger` 18; baytlar aynı. `x403_kapat_onay_guard` belge satırı güncellendi. | `s4-tr-pro-tumunu-kapat-sayfasi.png` · `s4-en-pro-realize-all-sheet.png` |
+
+- **Nöbet:** `x411_son_tarama` + P (pencere) · T (tek Tamam) · Ü (üst çubuk); mutasyon **49/49**. Mutantlar ÜRÜN kodunu (Market · CustomRoundedTextField · LeverageLimitMarket · SKSayiKlavyesi · SKKabuk · SKKokKatmani · ToastMessageView · SKKapatOnaySayfasi) geçici kopyada bozar; depoya yazmaz. x321 / x365 sözleşmeleri aynen (pencere ayrı okuyucuyla ölçülür). H3 (`hareket_dili`) için zamanlayıcı yok.
+- **Filo:** ✅ 669, kırmızı yok. Build ✓. Kilit 10 pencere ≤ 6 dk. Cihaz: aday geri kurulu, TR · SK · large, açık pozisyon 0 (üç $1 Long açılıp onay sayfasıyla kapatıldı).
+- **X412 birleşimi:** `SKKokKatmani.swift` ikimizde (ayrık hunk, metin çakışması yok); çakışma yalnız `DURUM.md` + `nobetler.sh` NT satırı → birleşimde **670**.
+
 ## 2026-11-17 · iOS X411 · TF 2017 son tarama 85860e80 ✗1 ✗4 ✗5 · dal `sk-x411-son-tarama-a` ← origin/sk 85860e80 · worktree `IOS-x411` · dd `~/sk-data/dd-x411` · **push yok, iniş orkestranın**
 
 | ✗ | Kök (dosya:satır, onarım öncesi) | Onarım | Kanıt |

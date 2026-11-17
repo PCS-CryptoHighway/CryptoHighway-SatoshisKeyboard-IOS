@@ -464,18 +464,27 @@ struct Market: View {
         // döner. Yalnız baş kayabiliyorken (`basUzanir`); iOS 17 / Classic eski düzen.
         .onChange(of: keyboard.height > 0) { _, acik in
             guard basUzanir else { return }
-            if !acik { klavyeliPencere = 0 }
-            DispatchQueue.main.async {
-                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
-                    proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)
-                }
-            }
+            // Açılışta kaydırma burada DEĞİL: klavye çerçevesi, «Tamam» çubuğu ve kontrollerin payı yerleşirken başlayan
+            // kaydırma kap küçülürken kesiliyordu (cihazda: EN yarı yolda / hiç kaymadı). Grafiğe oturma klavye
+            // YERLEŞİNCE (`keyboardDidShow`, zamanlayıcı değil olay). Kapanışta tepeye döner.
+            guard !acik else { return }
+            klavyeliPencere = 0
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { proxy.scrollTo("top", anchor: .top) }
         }
-        // Ş1 — grafiğin klavyeli boyu yerleşince (pencere / bölüm payı ölçülünce) çapaya YENİDEN oturur: ilk kaydırma
-        // boy değişirken bitince yarı yolda kalıyordu (EN, 17:22 karesi `yaris-en-yarim-kayma.png`).
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+            guard basUzanir, keyboard.height > 0 else { return }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }
+        }
+        // Ş1 — klavye açıkken grafik çapaya oturur: klavyeli boy her yerleştiğinde (pencere / bölüm payı ölçülünce;
+        // kapalıyken 0 → açılınca her zaman değişir) animasyonsuz kaydırma. Animasyonlu ilk deneme yerleşim sırasında
+        // yarı yolda kalıyordu (EN, `yaris-en-yarim-kayma.png`).
         .onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in
             guard boy > 0 else { return }
-            proxy.scrollTo(Self.grafikCapasi, anchor: .top)
+            DispatchQueue.main.async {
+                var t = Transaction()
+                t.disablesAnimations = true   // süren bir yerleşim animasyonu kaydırmayı kesmesin
+                withTransaction(t) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }
+            }
         }
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).

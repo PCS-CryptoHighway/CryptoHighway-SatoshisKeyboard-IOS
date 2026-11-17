@@ -29,7 +29,8 @@
               aralık çipi. Klavye açılınca sayfa grafiğe kayar, grafik pencereyi doldurur: `grafikKlavyeyiDoldurur`
               `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; `piyasaGrafikBoyu`nun ilk satırı
               `if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
-              `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile `proxy.scrollTo(acik ? Self.grafikCapasi : "top"`;
+              `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile kapanışta tepeye döner (açılışta kaydırmaz); klavye
+              YERLEŞİNCE `keyboardDidShow` gözcüsü grafiğe kaydırır (zamanlayıcı yok, H3);
               klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk; boy yerleşince
               `onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0)` çapaya yeniden oturur.
   T  TAMAM (X413) — tek «Tamam»: `CustomRoundedTextField` sistem çubuğunu `isFocused && sistemTamami` ile verir;
@@ -159,11 +160,18 @@ def klavye(yasa: dict) -> None:
         yasa["P"].append("grafiğin kaydırma çapası yok")
     oc = s.find(".onChange(of: keyboard.height > 0) { _, acik in")
     blok = s[oc:s.find("\n        }\n", oc)] if oc >= 0 else ""
-    if not blok or "guard basUzanir else { return }" not in blok \
-            or 'proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)' not in blok:
-        yasa["P"].append("klavye açılınca grafiğe / kapanınca tepeye kaydırma yok (ya da `basUzanir` kapısız)")
+    if "Self.grafikCapasi" in blok:
+        yasa["P"].append("klavye açılışında animasyonlu kaydırma (yerleşim sırasında kesilir; oturma boy gözcüsünde)")
+    if not blok or "guard basUzanir else { return }" not in blok or "guard !acik else { return }" not in blok \
+            or 'proxy.scrollTo("top", anchor: .top)' not in blok:
+        yasa["P"].append("klavye kapanınca tepeye dönüş yok (ya da `basUzanir` kapısız)")
+    ds = s.find(".onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in")
+    if ds < 0 or "guard basUzanir, keyboard.height > 0 else { return }" not in s[ds:ds + 400] \
+            or "proxy.scrollTo(Self.grafikCapasi, anchor: .top)" not in s[ds:ds + 400]:
+        yasa["P"].append("klavye yerleşince (`keyboardDidShow`) grafiğe kaydırma yok / kapısız")
     oc2 = s.find(".onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in")
-    if oc2 < 0 or "proxy.scrollTo(Self.grafikCapasi, anchor: .top)" not in s[oc2:oc2 + 200]:
+    if oc2 < 0 or "withTransaction(t) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }" not in s[oc2:oc2 + 400] \
+            or "t.disablesAnimations = true" not in s[oc2:oc2 + 400]:
         yasa["P"].append("grafiğin klavyeli boyu yerleşince çapaya yeniden oturulmuyor (yarı yolda kalır)")
     if not re.search(r"guard keyboard\.height > 0, abs\(h - klavyeliPencere\) >= 1 else \{ return \}\s*klavyeliPencere = h", s):
         yasa["P"].append("klavyeli pencere ölçülmüyor (`klavyeliPencere = h`)")
