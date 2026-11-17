@@ -112,7 +112,7 @@ struct Probabilities: View {
                     let mtpi = signalVM.signalData?.mtpiValue ?? 0
                     HStack {
                         VStack(spacing: normalizeHeight(12)){
-                            Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
+                            Text(verbatim: SKSayi.sayi(1.0, hane: 0, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
@@ -120,7 +120,7 @@ struct Probabilities: View {
                                 .rdlYazi(.satirMetni).skTekSatir()
                             Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
-                            Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
+                            Text(verbatim: SKSayi.sayi(-1.0, hane: 0, dil: AppLocale.paraDili))
                                 .rdlYazi(.satirMetni).skTekSatir()
                         }
                         

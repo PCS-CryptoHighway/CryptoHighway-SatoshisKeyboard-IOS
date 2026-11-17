@@ -12,7 +12,8 @@
   ✓ M10 sayfa başarıda kapanmaz → P2 (rc=1, beklenen 1)
   ✓ M11 onay eylemi boş → P2 (rc=1, beklenen 1)
   ✓ M11b Piyasa eski tuşlara döner → P2 (rc=1, beklenen 1)
-  ✓ M12 Piyasa başka uPnL → P3 (rc=1, beklenen 1)
+  ✓ M12 Tümünü uPnL hesap toplamına döner → P4 (rc=1, beklenen 1)
+  ✓ M12b Tümünü kümesiz özet → P4 (rc=1, beklenen 1)
   ✓ M13 Piyasa onay sözü → P3 (rc=1, beklenen 1)
   ✓ M14 Piyasa hata temizlenmez → P3 (rc=1, beklenen 1)
   ✓ M15 Piyasa ortak sunumsuz → P3 (rc=1, beklenen 1)
@@ -48,4 +49,4 @@
   ✓ M26 paylaşılan sayfa yok → V1 (rc=2, beklenen 2)
   ✓ M27 tuş tipi yok → V1 (rc=2, beklenen 2)
   ✓ K1 yorumda doğrudan kapatma yeşil kalır (rc=0)
-x403_kapat_onay mutasyon: 50/50
+x403_kapat_onay mutasyon: 51/51

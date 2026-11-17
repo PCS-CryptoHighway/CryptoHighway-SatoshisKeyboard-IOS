@@ -55,8 +55,9 @@ struct TrendChart: View {
             ZStack {
                 // Eksen sayıları oyuncunun diliyle (EN `0.5` · TR `0,5`); sabit
                 // TR literali EN'de de virgül basıyordu. Probabilities ile tek biçim.
-                // Nöbet: `sunucu_tr_alani_guard` S3.
-                Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
+                // Nöbet: `sunucu_tr_alani_guard` S3. Uçlar kısa biçim «-1» / «1» (36. denetim 1.h KARARI; emsal «0»):
+                // 375 pt'de XXL–AX1'de 0,76'da da taşıyordu, kısa biçim ölçek 1'de sığar (+1,0 pt en dar). Nöbet x384 E7.
+                Text(verbatim: SKSayi.sayi(-1.0, hane: 0, dil: AppLocale.paraDili))
                     .fixedSize().offset(x: -2 * Self.eksenAdimi)
                 Text(verbatim: SKSayi.sayi(-0.5, hane: 1, dil: AppLocale.paraDili))
                     .fixedSize().offset(x: -1 * Self.eksenAdimi)
@@ -64,7 +65,7 @@ struct TrendChart: View {
                     .fixedSize()
                 Text(verbatim: SKSayi.sayi(0.5, hane: 1, dil: AppLocale.paraDili))
                     .fixedSize().offset(x: 1 * Self.eksenAdimi)
-                Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
+                Text(verbatim: SKSayi.sayi(1.0, hane: 0, dil: AppLocale.paraDili))
                     .fixedSize().offset(x: 2 * Self.eksenAdimi)
             }
             // X276: sayılar GÖVDE ailesindedir (§0.3); etiket rolünün 2,2 pt aralığı «-1.0»ı iki satıra kırıyordu.
@@ -75,8 +76,8 @@ struct TrendChart: View {
             .background {
                 // Ölçü kopyası: uç sayılar tam boy (ölçek 1), kısıtsız; çizilmez, yerleşimi etkilemez.
                 VStack {
-                    Text(verbatim: SKSayi.sayi(-1.0, hane: 1, dil: AppLocale.paraDili))
-                    Text(verbatim: SKSayi.sayi(1.0, hane: 1, dil: AppLocale.paraDili))
+                    Text(verbatim: SKSayi.sayi(-1.0, hane: 0, dil: AppLocale.paraDili))
+                    Text(verbatim: SKSayi.sayi(1.0, hane: 0, dil: AppLocale.paraDili))
                 }
                 .rdlYazi(.satirMetni)
                 .environment(\.skYaziOlcegi, 1)

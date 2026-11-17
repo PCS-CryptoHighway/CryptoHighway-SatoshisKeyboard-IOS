@@ -92,7 +92,7 @@ MUTANTLAR = [
     ("M22 kart katmansız", KART, "                    .skPnlYasi(an: PnlYas.an(pnlAsOf))\n", ""),
     ("M23 çekirdek anı vermez", CEK, "                    pnlAsOf: position.pnlAsOf,\n", ""),
     ("M24 Pro realize sayfası katmansız", "CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift", "                        .skPnlYasi(an: pnlAn, hiza: .trailing)\n", ""),
-    ("M24c Piyasa sayfaya ansız uPnL", PIY, "                pnlAn: realTimeVM.unrealizedPnlAn,\n", "                pnlAn: nil,\n"),
+    ("M24c Piyasa Tümünü sayfasına ansız uPnL", PIY, "                pnlAn: ozet.an,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),", "                pnlAn: nil,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),"),
     ("M24d Piyasa yön anı en yeni", PIY, "return (Decimal(toplam), true, anlar.min())", "return (Decimal(toplam), true, anlar.max())"),
     ("M24b Pro sayfaya ansız uPnL", PRO, "            pnlAn: realTimeVM.unrealizedPnlAn,\n", "            pnlAn: nil,\n"),
     ("M25 Wallet kartı katmansız", WAL, "                        .skPnlYasi(an: realTimeVM.unrealizedPnlAn)\n", ""),

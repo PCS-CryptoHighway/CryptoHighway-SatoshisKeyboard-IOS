@@ -12,8 +12,6 @@ import SwiftUI
 
 struct PiyasaKapatTuslari: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
-    /// «Tümünü Kapat» sayfasının uPnL'i Pro'nunkiyle aynı kaynak (kökte var, `ortakOrtam`).
-    @EnvironmentObject var realTimeVM: RealTimeViewModel
     /// `Market.kapat(direction:bitti:)`.
     let kapat: (TradeDirection?, @escaping () -> Void) -> Void
 
@@ -72,15 +70,19 @@ struct PiyasaKapatTuslari: View {
     private func kapatOnaySayfasi(_ onay: KapatOnayi) -> some View {
         switch onay {
         case .tumu:
+            // 36. denetim şart 3 (Onay 295 § 5 «aynı şart Tümünü için de»): sayı VE uPnL aynı kümeden — kilitsiz +
+            // tam liste; uPnL Ş3 kapılarıyla (P1X · okunamayan satırda «—» · en eski satırın anı). Hesap toplamı
+            // (Pro sayfasının kaynağı) kilitli satırı da sayardı.
             let kume = kapanacaklar(nil)
+            let ozet = Self.yonPnl(kume)
             SKKapatOnaySayfasi(
                 baslik: AppLocale.t("terminal.realizeAll"),
                 sayiAdi: AppLocale.t("terminal.openPositions"),
                 sayi: kume?.count,
                 govde: kume.map { AppLocale.plural("positions.closeAll.body", $0.count) },
-                pnl: realTimeVM.unrealizedPnl,
-                pnlBilinen: realTimeVM.unrealizedPnlBilinen,
-                pnlAn: realTimeVM.unrealizedPnlAn,
+                pnl: ozet.pnl,
+                pnlBilinen: ozet.bilinen,
+                pnlAn: ozet.an,
                 onayMetni: AppLocale.t("etiket.realizeAllConfirm"),
                 suruyorMetni: AppLocale.t("etiket.realizing"),
                 isClosingAll: positionsVM.isClosingAllPositions,

@@ -307,8 +307,9 @@ def main() -> int:
         taban = (KOK / "tools/numbers/dinamik_tip_taban.txt").read_text(encoding="utf-8")
         if "Onay 294 · 1.j" not in dt or "GÖVDE stiliyle büyür" not in dt:
             yasa["J1"].append("dinamik_tip_guard düzeltme notu yok")
-        if not re.search(r"^1980\b", taban, re.M):
-            yasa["J1"].append("dinamik_tip_taban.txt 1980 değil (Onay 294: taban değişmez)")
+        ilk = re.search(r"^(\d+)\b", taban, re.M)
+        if not ilk or int(ilk.group(1)) > 1980:
+            yasa["J1"].append("dinamik_tip_taban.txt 1980'i aşıyor (Onay 294: bu dilim tabanı yükseltmez; mandal yalnız düşer)")
     except OSError as e:
         yasa["V1"].append(f"dinamik_tip okunamadı: {e}")
 
@@ -321,6 +322,8 @@ def main() -> int:
         yasa["N1"].append("Grid aralıkları normalizeWidth(8) / normalizeHeight(8) değil")
     if n.count("GridRow {") != 1 or "ForEach(Array(keypadData.enumerated())" not in n:
         yasa["N1"].append("satırlar keypadData'dan GridRow ile kurulmuyor")
+    if not re.search(r"\.fixedSize\(horizontal: false, vertical: true\)\s*\.onPreferenceChange\(EylemEtiketiDogalEni\.self\)", n):
+        yasa["N1"].append("Grid dikeyde ideal boyunda değil (PriceSheet'te tuşlar esnedi, 36. denetim şart 1)")
     if ".frame(maxWidth: .infinity, minHeight: 44)" not in n:
         yasa["N1"].append("hücre eşit sütun + 44 pt taban değil")
 

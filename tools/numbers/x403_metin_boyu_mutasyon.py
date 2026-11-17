@@ -74,6 +74,8 @@ MUTANTLAR = [
      "        LazyVGrid(columns: [GridItem(.flexible())], spacing: normalizeHeight(8)) {", "N1"),
     ("M15 aralık değişir", NP, "verticalSpacing: normalizeHeight(8))", "verticalSpacing: normalizeHeight(4))", "N1"),
     ("M16 eşit sütun düşer", NP, ".frame(maxWidth: .infinity, minHeight: 44)", ".frame(minHeight: 44)", "N1"),
+    ("M17b Grid dikeyde esner", NP, "        .fixedSize(horizontal: false, vertical: true)\n", "", "N1"),
+    ("M17c Grid yatayda da sabit", NP, ".fixedSize(horizontal: false, vertical: true)", ".fixedSize()", "N1"),
     ("M17 44 pt taban düşer", NP, ".frame(maxWidth: .infinity, minHeight: 44)", ".frame(maxWidth: .infinity, minHeight: 36)", "N1"),
     # N2
     ("M18 etiket başına minimumScaleFactor", NP, "                            tusYazisi(str, oran: eylemOrani)\n                                .lineLimit(1)\n",
@@ -103,7 +105,7 @@ MUTANTLAR = [
     ("M44 seviye adı çok satır", "Components/Signal/SignalStreakBar.swift", ".rdlYazi(.etiket).skTekSatir()", ".rdlYazi(.etiket)", "I1"),
     ("M45 eski yorum geri", FONT, "    /// `inter()` de büyür:", "    /// `inter()` sabit puntodur; büyür:", "J1"),
     ("M46 düzeltme notu silinir", "tools/numbers/dinamik_tip_guard.py", "⚠ DÜZELTME (Onay 294 · 1.j", "⚠ (", "J1"),
-    ("M47 taban değişir", "tools/numbers/dinamik_tip_taban.txt", "1980\n# dinamik_tip_guard tabanı", "1981\n# dinamik_tip_guard tabanı", "J1"),
+    ("M47 taban değişir", "tools/numbers/dinamik_tip_taban.txt", "1976\n# dinamik_tip_guard tabanı", "1981\n# dinamik_tip_guard tabanı", "J1"),
     # V1
     ("M33 Font.swift yok", FONT, None, None, "V1"),
     ("M34 ölçek bloğu işaretsiz", NP, "    // NUMPAD-EYLEM-OLCEK:SON\n", "", "V1"),

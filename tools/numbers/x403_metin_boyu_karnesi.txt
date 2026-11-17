@@ -26,6 +26,8 @@
   ✓ M14 LazyVGrid geri döner → N1 (rc=1, beklenen 1)
   ✓ M15 aralık değişir → N1 (rc=1, beklenen 1)
   ✓ M16 eşit sütun düşer → N1 (rc=1, beklenen 1)
+  ✓ M17b Grid dikeyde esner → N1 (rc=1, beklenen 1)
+  ✓ M17c Grid yatayda da sabit → N1 (rc=1, beklenen 1)
   ✓ M17 44 pt taban düşer → N1 (rc=1, beklenen 1)
   ✓ M18 etiket başına minimumScaleFactor → N2 (rc=1, beklenen 1)
   ✓ M19 etiket oranı almaz → N2 (rc=1, beklenen 1)
@@ -52,4 +54,4 @@
   ✓ M35 sınır bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ K1 yorumda LazyVGrid yeşil kalır (rc=0)
   ✓ K2 FPS penceresi sınırsız kalır yeşil kalır (rc=0)
-x403_metin_boyu mutasyon: 54/54
+x403_metin_boyu mutasyon: 56/56

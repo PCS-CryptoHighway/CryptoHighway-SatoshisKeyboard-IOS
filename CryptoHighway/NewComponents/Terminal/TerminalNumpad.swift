@@ -117,6 +117,10 @@ struct TerminalNumpad: View {
                 }
             }
         }
+        // 36. denetim şart 1: `Grid` dikeyde önerilen boyu alır; PriceSheet'in kaydırmasız VStack'inde (`Spacer` +
+        // `.frame(maxHeight: .infinity)`) tuşlar esniyordu (prob 200 → 492 pt). Dikeyde ideal boyunda kalır
+        // (LazyVGrid'in davranışı); yatay eşit sütunlar aynen.
+        .fixedSize(horizontal: false, vertical: true)
         .onPreferenceChange(EylemEtiketiDogalEni.self) { eylemDogal = $0 }
     }
     // NUMPAD-GRID:SON

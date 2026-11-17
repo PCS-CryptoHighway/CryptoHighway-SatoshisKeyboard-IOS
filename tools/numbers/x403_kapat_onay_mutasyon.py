@@ -52,7 +52,10 @@ MUTANTLAR = [
     ("M11b Piyasa eski tuşlara döner", PI, "            PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }\n",
      "            closeButton(direction: nil, text: AppLocale.t(\"market.close.all\"))\n", "P2"),
     # P3
-    ("M12 Piyasa başka uPnL", TUS, "                pnl: realTimeVM.unrealizedPnl,\n", "                pnl: 0,\n", "P3"),
+    ("M12 Tümünü uPnL hesap toplamına döner", TUS, "                pnl: ozet.pnl,\n                pnlBilinen: ozet.bilinen,\n                pnlAn: ozet.an,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),",
+     "                pnl: realTimeVM.unrealizedPnl,\n                pnlBilinen: ozet.bilinen,\n                pnlAn: ozet.an,\n                onayMetni: AppLocale.t(\"etiket.realizeAllConfirm\"),", "P4"),
+    ("M12b Tümünü kümesiz özet", TUS, "            let kume = kapanacaklar(nil)\n            let ozet = Self.yonPnl(kume)\n",
+     "            let kume = kapanacaklar(nil)\n            let ozet = Self.yonPnl(positionsVM.openPositions)\n", "P4"),
     ("M13 Piyasa onay sözü", TUS, 'onayMetni: AppLocale.t("etiket.realizeAllConfirm"),', 'onayMetni: AppLocale.t("common.ok"),', "P3"),
     ("M14 Piyasa hata temizlenmez", TUS, "                // emsal `CryptoView` realize sayfası: hüküm bandı sayfa kapanınca temizlenir.\n                positionsVM.closeAllPositionsError = nil\n",
      "                // emsal\n", "P3"),

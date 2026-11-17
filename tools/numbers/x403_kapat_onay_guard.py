@@ -235,10 +235,18 @@ def main() -> int:
         c = cagri(tumu)
         if not re.search(r"\)\s*\{\s*kapat\(nil\) \{ kapatOnayi = nil \}\s*\}", c):
             yasa["P2"].append("«Tümünü» sayfasının eylemi `kapat(nil)` + kapanış değil")
-        # P3 · aynı sayfa
+        # P3 · aynı sayfa (sözler + kapılar Pro'yla aynı; uPnL üçlüsü P4'te: kilitsiz kümeden)
         for a in ANAHTARLAR:
+            if a.startswith("pnl"):
+                continue
             if a not in c:
                 yasa["P3"].append(f"Piyasa sayfası `{a}` geçirmiyor")
+        # P4 · 36. denetim şart 3: «Tümünü» uPnL'i sayıyla AYNI kümeden (Onay 295 § 5), Ş3 kapılarıyla
+        if "let ozet = Self.yonPnl(kume)" not in tumu or "pnl: ozet.pnl," not in c \
+                or "pnlBilinen: ozet.bilinen," not in c or "pnlAn: ozet.an," not in c:
+            yasa["P4"].append("«Tümünü» uPnL'i kilitsiz kümeden değil (hesap toplamı kilitli satırı da sayar)")
+        if "realTimeVM" in tus:
+            yasa["P4"].append("Piyasa kapatma tipi hesap toplamını (realTimeVM) okuyor")
         # P4 · sayı
         if "let kume = kapanacaklar(nil)" not in tumu or "sayi: kume?.count," not in c \
                 or 'govde: kume.map { AppLocale.plural("positions.closeAll.body", $0.count) },' not in c:

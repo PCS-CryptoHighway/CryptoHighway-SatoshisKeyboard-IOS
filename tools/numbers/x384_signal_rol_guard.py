@@ -109,6 +109,9 @@ let vakalar: [(CGFloat, CGFloat)] = [%s]
 for (d, y) in vakalar { print("VAKA|\\(d)|\\(y)|\\(Probabilities.ortakBaslikOlcegi(dogal: d, yuva: y))") }
 """
 
+# 36. denetim 1.h KARARI (`DENETIM-TUR36-X403-2026-11-17.md:7`): iki eksenin uçları ondalıksız; emsal aynı eksenlerde «0».
+UC_HANE = {"-1.0": "0", "1.0": "0"}
+
 YASALAR = {
     "E1": "eksen sayısı kendi başına küçülmez",
     "E2": "beş sayı çentikte, fixedSize",
@@ -116,6 +119,7 @@ YASALAR = {
     "E4": "iki eksen aynı rol (satirMetni)",
     "E5": "signalArrow ekseni tek bileşende",
     "E6": "beş sayı ortak oranla, kart içinde",
+    "E7": "uç sayılar kısa biçim «-1» / «1» (1.h KARARI)",
     "B1": "üç ufuk başlığı ortak oranla",
     "B2": "aday sırası şerit merdiveninden",
     "B3": "yan yana HStack · alt alta · son çare",
@@ -208,13 +212,16 @@ def main() -> int:
 
     # E2
     sayilar = re.findall(
-        r'Text\(verbatim: (SKSayi\.sayi\((-?[0-9.]+), hane: 1, dil: AppLocale\.paraDili\)|"([^"]*)")\)\s*'
+        r'Text\(verbatim: (SKSayi\.sayi\((-?[0-9.]+), hane: (\d), dil: AppLocale\.paraDili\)|"([^"]*)")\)\s*'
         r'\.fixedSize\(\)(?:\.offset\(x: (-?\d) \* Self\.eksenAdimi\))?', tk)
     beklenen = {"-1.0": -2, "-0.5": -1, "0": 0, "0.5": 1, "1.0": 2}
     gorulen = {}
-    for _, sayi, lit, ofs in sayilar:
+    for _, sayi, hane, lit, ofs in sayilar:
         anahtar = sayi if sayi else lit
         gorulen[anahtar] = int(ofs) if ofs else 0
+        # E7 · 36. denetim 1.h KARARI: uç sayılar kısa biçim («-1» / «1», hane 0), ara sayılar «±0,5» (hane 1)
+        if sayi and hane != UC_HANE.get(sayi, "1"):
+            yasa["E7"].append(f"TrendChart {sayi} hane {hane} (beklenen {UC_HANE.get(sayi, '1')})")
     if gorulen != beklenen:
         yasa["E2"].append(f"eksen sayıları / ofsetleri {gorulen} ≠ {beklenen}")
     if re.search(r'Text\(verbatim: "\s*0\s+"\)|Text\(verbatim: "\s+0\s*"\)', tk):
@@ -259,8 +266,8 @@ def main() -> int:
     if not re.search(r"\.frame\(maxWidth: \.infinity\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} "
                      r"action: \{ kartGenisligi = \$0 \}", tk):
         yasa["E6"].append("kart eni kabın tam genişliğinden ölçülmüyor")
-    if not re.search(r"VStack \{\s*Text\(verbatim: SKSayi\.sayi\(-1\.0, hane: 1, dil: AppLocale\.paraDili\)\)\s*"
-                     r"Text\(verbatim: SKSayi\.sayi\(1\.0, hane: 1, dil: AppLocale\.paraDili\)\)\s*\}\s*"
+    if not re.search(r"VStack \{\s*Text\(verbatim: SKSayi\.sayi\(-1\.0, hane: 0, dil: AppLocale\.paraDili\)\)\s*"
+                     r"Text\(verbatim: SKSayi\.sayi\(1\.0, hane: 0, dil: AppLocale\.paraDili\)\)\s*\}\s*"
                      r"\.rdlYazi\(\.satirMetni\)\s*\.environment\(\\\.skYaziOlcegi, 1\)\s*\.fixedSize\(\)\s*\.hidden\(\)\s*"
                      r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ ucDogal = \$0 \}", tk):
         yasa["E6"].append("uç sayıların doğal eni ölçek 1'deki gizli fixedSize kopyadan ölçülmüyor")
@@ -272,8 +279,12 @@ def main() -> int:
     # E4
     if not re.search(r"\}\s*(?://[^\n]*\n\s*)*\.rdlYazi\(\.satirMetni\)\s*\.foregroundStyle", trend):
         yasa["E4"].append("TrendChart ekseni `satirMetni` rolünde değil")
-    dikey = re.findall(r"Text\(verbatim: SKSayi\.sayi\((-?[0-9.]+), hane: 1, dil: AppLocale\.paraDili\)\)\s*"
-                       r"\.rdlYazi\(\.(\w+)\)\.skTekSatir\(\)", olas)
+    dikey_h = re.findall(r"Text\(verbatim: SKSayi\.sayi\((-?[0-9.]+), hane: (\d), dil: AppLocale\.paraDili\)\)\s*"
+                         r"\.rdlYazi\(\.(\w+)\)\.skTekSatir\(\)", olas)
+    dikey = [(s_, r_) for s_, _, r_ in dikey_h]
+    for s_, h_, _ in dikey_h:
+        if h_ != UC_HANE.get(s_, "1"):
+            yasa["E7"].append(f"Probabilities {s_} hane {h_} (beklenen {UC_HANE.get(s_, '1')})")
     dikey0 = re.findall(r'Text\("0"\)\s*\.rdlYazi\(\.(\w+)\)', olas)
     if len(dikey) != 4 or len(dikey0) != 1:
         yasa["V1"].append(f"Probabilities dikey ekseni okunamadı ({len(dikey)} + {len(dikey0)})")
