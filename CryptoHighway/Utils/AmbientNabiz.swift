@@ -58,11 +58,19 @@ struct AmbientNabiz: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var onde = UIApplication.shared.applicationState == .active
     @State private var gorunur = false
+    /// X361 · denetim tur 17 madde 1 — Düşük Güç ve «ambient» ayarı GÖZLENİR. `AmbientBreath` iki değeri her 20 fps
+    /// tikinde yeniden okuyordu: ekran açıkken Düşük Güç açılınca (ya da ayar kapanınca) nefes bir sonraki karede
+    /// dinlenmeye inerdi. Katman kipinde tik yok; gövde bu iki değer değişince yeniden koşmalı ki kapı yeniden
+    /// değerlendirilsin. Kapı hâlâ CANLI değeri okur (`nabizAcik`); bu iki kopya yalnız yeniden değerlendirmeyi tetikler.
+    @State private var dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @AppStorage(EffectsSettings.kAmbient) private var ambientAyari: Bool = true
 
     private var nabizAcik: Bool {
         EffectsSettings.ambientOn
+            && ambientAyari
             && !reduceMotion
             && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            && !dusukGuc
             && onde
             && gorunur
     }
@@ -75,6 +83,11 @@ struct AmbientNabiz: View {
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 onde = true
+            }
+            // X361 · tur 17 — güç durumu değişince kapı yeniden değerlendirilir (bildirim herhangi bir iş parçacığından gelir).
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name.NSProcessInfoPowerStateDidChange)
+                .receive(on: RunLoop.main)) { _ in
+                dusukGuc = ProcessInfo.processInfo.isLowPowerModeEnabled
             }
             .onAppear { gorunur = true }
             .onDisappear { gorunur = false }
