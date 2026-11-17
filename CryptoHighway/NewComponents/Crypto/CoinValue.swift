@@ -28,6 +28,9 @@ struct CoinValue: View {
     /// Onay 291 kalem 2 — bilinmeyen yüzde GEÇİCİ mi (değer okunacak: coin bağlamı). `CoinValue` iki hâli kendisi ayıramaz
     /// (ikisinde de `nil`); çağıran verir. Eşya bağlamının «—»su kaynaksız (kalıcı): `false`, etiket yok.
     var yuzdeBekleniyor: Bool = false
+    /// Onay 292 Kalem 2 — bilinmeyen yüzde KALICI mı (eşya bağlamı, X375: 24 saatte işlem yok). Kalıcı «—» «24 saatlik
+    /// değişim BİLİNMİYOR» diye okunur; tutarın kaynaksız «—»su (eşya bağlamında hep) sesli okunmaz (Onay 291 NOT-10 · NOT-7).
+    var yuzdeKalici: Bool = false
     /// SK: fiyat akışının durumu — rozet çifti `● LIVE · VIRTUAL $` (canlı dil
     /// KARAR; notu §2.2). `nil` = Classic: bugünkü tek çip (metni E-0'da
     /// "VIRTUAL $" oldu).
@@ -129,7 +132,8 @@ struct CoinValue: View {
                         .animation(.easeInOut(duration: 0.3), value: change)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
                         // Onay 291 NOT-10: tutar ve yüzde birlikte bilinmezken tek öğe, tek etiket (yüzdenin etiketi söyler).
-                        .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)
+                        // Onay 292 Kalem 2 (NOT-7): kalıcı bağlamda tutarın kaynaksız «—»su yüzde biliniyorken de okunmaz.
+                        .accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))
 
                     Text(yuzdeMetni)   // X368: bilinmeyen yüzde «—» (eskiden «—%»; TR'de % önde olduğundan «—%» iki dilde de yanlıştı)
                         .font(.inter(normalize(13), weight: .medium))
@@ -143,7 +147,7 @@ struct CoinValue: View {
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: changePct)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
-                        .sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor)   // Onay 291 kalem 2
+                        .sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor, kalici: yuzdeKalici)   // Onay 291 kalem 2 · Onay 292 kalem 2
                 }
             }
 

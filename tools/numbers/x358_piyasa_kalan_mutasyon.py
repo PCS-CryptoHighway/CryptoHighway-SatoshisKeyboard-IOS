@@ -125,7 +125,7 @@ MUTANTLAR = [
      "change24h: marketVM.gun24Binance ? marketVM.dayChangePctBilinen : statsVM.change24h", "S"),
     ("M28 CoinStatsCard 5m (kaynaksız) etiket alır", A + "View/Main/Pro/CoinStatsCard.swift", 'changeItem(label: AppLocale.t("coin.stats.change5m"), value: change5m)',
      'changeItem(label: AppLocale.t("coin.stats.change5m"), value: change5m, bekleyenSes: true)', "S"),
-    ("M29 tutar + yüzde iki etiket", A + "NewComponents/Crypto/CoinValue.swift", "                        .accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)\n", "", "S"),
+    ("M29 tutar + yüzde iki etiket", A + "NewComponents/Crypto/CoinValue.swift", "                        .accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))\n", "", "S"),
     ("M30 Pro başlık kartı etiketi yanlış kapı", A + "NewComponents/Crypto/ProCoinCard.swift", ".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)",
      ".sk24SaatSesi(changeText, bekleniyor: false)", "S"),
     ("M31 yardımcı bekleyen hâlde anahtarı vermez", SES, 'bekleniyor ? Text(AppLocale.t("market.change24h.waiting.a11y")) : Text(verbatim: gorunen)',

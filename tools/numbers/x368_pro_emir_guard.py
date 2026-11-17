@@ -338,6 +338,16 @@ def main() -> int:
         yasa["S"].append("`a11y.noun.change24h` baytı Onay 292 ile birebir değil (TR «24 saatlik değişim» · EN «24h change»)")
     if re.search(r'"a11y\.noun\.change24h"\s*=\s*"[^"]*(?:BİLİNMİYOR|UNKNOWN)', lz_tr + lz_en):
         yasa["S"].append("«BİLİNMİYOR / UNKNOWN» söz tablosuna yazılmış (YASA-12: kodda kurulur)")
+    sesh = oku(UYG / "Components/CryptoMarket/SK24SaatSesEtiketi.swift", yasa)
+    if 'let gorunen = kalici && gorunen == ZeroLaw.unknownTight ? AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown : gorunen' not in sesh \
+            or "func sk24SaatSesi(_ gorunen: String, bekleniyor: Bool, kalici: Bool = false) -> some View {" not in sesh:
+        yasa["S"].append("`sk24SaatSesi` üçüncü hâli (kalıcı «—» → ad + `ZeroLaw.unknown`) yok (Onay 292 Kalem 2)")
+    if ".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor, kalici: yuzdeKalici)" not in deger \
+            or ".accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))" not in deger \
+            or "    var yuzdeKalici: Bool = false\n" not in deger:
+        yasa["S"].append("CoinValue kalıcı «—»yu bildirmiyor ya da tutarın kaynaksız «—»su okunuyor (NOT-10 · NOT-7)")
+    if "yuzdeKalici: isItemContext" not in detay:
+        yasa["S"].append("CoinDetail eşya bağlamı kalıcı hâli `CoinValue`ye vermiyor")
     gs = govde(pnl, "static func goldKarsiligiSesi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String? {")
     if 'b.goldValue == 0 && b.value != 0 ? "GOLD " + ZeroLaw.unknown : nil' not in gs \
             or "descriptionSesi: Self.goldKarsiligiSesi(analysis.data.balance)" not in pnl \
@@ -369,7 +379,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x368_pro_emir: Y «—%» / «%—» literali {literal}, CoinValue tek `yuzdeMetni` «—», `yuzdeYeri` «—»ya % eklemez · "
-          f"L emir kutuları ortak oran şerit merdiveni (1 · 0,92 · 0,84 · 0,76) yan yana › alt alta › son çare, `.fixedSize` yok · S kalıcı «—» sesli sözü (liste · çip · PNL gold) · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
+          f"L emir kutuları ortak oran şerit merdiveni (1 · 0,92 · 0,84 · 0,76) yan yana › alt alta › son çare, `.fixedSize` yok · S kalıcı «—» sesli sözü (liste · çip · CoinDetail eşya · PNL gold) · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
           f"C eşya çifti 24 sa `SKCiftDegisim` + fiyat `SKCiftFiyati` (liste + kart) + tek `sim.badge`, ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
     return 0
 

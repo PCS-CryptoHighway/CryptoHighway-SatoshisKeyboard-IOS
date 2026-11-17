@@ -21,6 +21,8 @@ EMIR = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift
 PNL = "CryptoHighway/View/Main/Activity/PnlAnalysisView.swift"
 CIFT = "CryptoHighway/Model/SKCiftDegisim.swift"
 CIFT_SES = "CryptoHighway/Model/SKCiftDegisim+Ses.swift"
+SES24 = "CryptoHighway/Components/CryptoMarket/SK24SaatSesEtiketi.swift"
+DEGER_CV = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
 KART_PNL = "CryptoHighway/NewComponents/Activity/PnLInfoCard.swift"
 SATIR = "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
 KART = "CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift"
@@ -118,6 +120,9 @@ MUTANTLAR = [
     ("M49 çip «—» sesi düşer", KART, "                .accessibilityLabel(SKCiftDegisim.sesi(", "                .accessibilityHint(SKCiftDegisim.sesi(", "S"),
     ("M50 ses «bekleniyor» (kalıcıda yanlış)", CIFT_SES, 'AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown', 'AppLocale.t("market.change24h.waiting.a11y")', "S"),
     ("M51 PNL gold sesi birimsiz", PNL, '? "GOLD " + ZeroLaw.unknown : nil', "? ZeroLaw.unknown : nil", "S"),
+    ("M55 ses yardımcısı üçüncü hâlsiz", SES24, 'let gorunen = kalici && gorunen == ZeroLaw.unknownTight ? AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown : gorunen', "let gorunen = gorunen", "S"),
+    ("M56 CoinDetail kalıcıyı bildirmez", DETAY, "yuzdeKalici: isItemContext", "yuzdeKalici: false", "S"),
+    ("M57 tutarın kaynaksız «—»su okunur", DEGER_CV, ".accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))", ".accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)", "S"),
     ("M52 kart açıklama sesi bağlanmaz", KART_PNL, ".accessibilityLabel(descriptionSesi ?? description)", ".accessibilityLabel(description)", "S"),
     # A — tur 16 aynı tür
     ("M30 CoinDetail yüzde dolar yuvasında (X375 kusuru)", DETAY, "change:    isItemContext ? nil         :", "change:    isItemContext ? itemChangePct :", "A"),

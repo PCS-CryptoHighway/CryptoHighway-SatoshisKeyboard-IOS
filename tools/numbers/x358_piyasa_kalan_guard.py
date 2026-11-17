@@ -446,7 +446,7 @@ def main() -> int:
         "Components/CryptoMarket/FavoritesCoins.swift": ['.sk24SaatSesi(pnl, bekleniyor: pnl == "—")'],
         "NewComponents/Crypto/ProCoinCard.swift": [".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)"],
         "View/Main/Pro/CryptoTickerRow.swift": [".sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)"],
-        "NewComponents/Crypto/CoinValue.swift": [".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor)"],
+        "NewComponents/Crypto/CoinValue.swift": [".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor, kalici: yuzdeKalici)"],   # Onay 292 Kalem 2
         "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(metin, bekleniyor: bekleyenSes && value == nil)"],
     }
     cagri = {rel: re.findall(r"\.sk24SaatSesi\([^\n]*\)", s) for rel, s in dosyalar}
@@ -458,7 +458,7 @@ def main() -> int:
             if l not in "\n".join(cagri.get(rel, [])):
                 yasa["S"].append(f"{rel}: `{l}` yok (yanlış kapı)")
     cv = next((s for r, s in dosyalar if r == "NewComponents/Crypto/CoinValue.swift"), "")
-    if ".accessibilityHidden(change == nil && changePct == nil && yuzdeBekleniyor)" not in cv or "    var yuzdeBekleniyor: Bool = false\n" not in cv:
+    if ".accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))" not in cv or "    var yuzdeBekleniyor: Bool = false\n" not in cv:
         yasa["S"].append("CoinValue tutar + yüzde birlikte bilinmezken tek etiket değil / geçici bilgisi çağırandan gelmiyor")
     # tur 13 delta § 7 (HÜKÜM C): kartın aralık etiketleri anahtardan; TR küçük harf boşluksuz, EN aynen; «24sa» baytı aynı.
     cs_ = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinStatsCard.swift"), "")

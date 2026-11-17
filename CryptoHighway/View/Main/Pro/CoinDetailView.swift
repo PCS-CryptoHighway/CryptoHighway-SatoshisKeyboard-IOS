@@ -69,7 +69,8 @@ struct CoinDetailView: View {
                                 high24:    isItemContext ? itemHigh24  : marketVM.day24High,
                                 low24:     isItemContext ? itemLow24   : marketVM.day24Low,
                                 vol24:     isItemContext ? itemVol24   : marketVM.day24Vol,
-                                yuzdeBekleniyor: !isItemContext   // Onay 291: coin bağlamı geçici; eşya bağlamı kaynaksız
+                                yuzdeBekleniyor: !isItemContext,   // Onay 291: coin bağlamı geçici; eşya bağlamı kaynaksız
+                                yuzdeKalici: isItemContext   // Onay 292 Kalem 2: eşya bağlamının «—»su kalıcı → «24 saatlik değişim BİLİNMİYOR»
                             )
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(20))
