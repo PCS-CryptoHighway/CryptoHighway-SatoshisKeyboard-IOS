@@ -23,6 +23,8 @@ struct LeaderBoard: View {
     /// `onAppear` / `onDisappear` sırasız gelse de toplam doğru kalır.
     @State private var gorunurluk = 0
     private var ekranda: Bool { gorunurluk > 0 }
+    /// X367 · denetim tur 18 madde 4 — görünmezken gelen kendi isteğinin sırası (`onAppear`ta uygulanır, `bekleyeniUygula`).
+    @State private var bekleyenSira: Int?
 
     /// Filtre değişti ⇒ EKRANIN TAMAMI yeni tahtaya taşınır.
     ///
@@ -94,6 +96,18 @@ struct LeaderBoard: View {
             cryptoIconVisibility = false
         }
         applyFilters()
+    }
+
+    /// X367 · denetim tur 18 madde 4 — Pro › LİDERLİK › Haftalık › avatar (profil Pro yığınına itilir, tahta `onDisappear`) ›
+    /// çekmece › LİDERLİK: `raydaAc` yığını boşaltıp isteği AYNI turda yazar; `onChange` tahta henüz görünmezken koşar,
+    /// istek uygulanmadan kalıyordu (`onAppear` pop geçişiyle sonra gelir). Görünmezken gelen kendi isteği burada, tahta
+    /// göründüğü an uygulanır — yalnız istek hâlâ duruyorsa (başka kopya tüketip sıfırladıysa `onChange` bekleyeni düşürür).
+    private func bekleyeniUygula() {
+        guard let sira = bekleyenSira else { return }
+        bekleyenSira = nil
+        guard let istek = router.yerindeIstek, istek.sira == sira, istek.ekran == .leaderBoard(context: context) else { return }
+        router.yerindeIstek = nil
+        basaDon()
     }
 
     var body: some View {
@@ -243,13 +257,15 @@ struct LeaderBoard: View {
             }
             .ignoresSafeArea(edges: .bottom)
             .onChange(of: router.yerindeIstek) { _, istek in
-                guard let istek, ekranda, istek.ekran == .leaderBoard(context: context) else { return }
+                guard let istek, istek.ekran == .leaderBoard(context: context) else { bekleyenSira = nil; return }
+                guard ekranda else { bekleyenSira = istek.sira; return }
                 router.yerindeIstek = nil
                 basaDon()
             }
             .onAppear {
                 gorunurluk += 1
                 setupInitialState()
+                bekleyeniUygula()
                 // Tek-atış giriş — trophy glow + başlık tracking draw-in.
                 withAnimation(RDLMotion.honest(.easeOut(duration: 0.55).delay(0.05))) { hallIn = true }
 

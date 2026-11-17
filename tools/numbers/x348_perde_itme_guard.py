@@ -76,15 +76,18 @@ KOK = Path(os.environ.get("SK_X348_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
 MAGAZA = UYG / "View" / "Main" / "Purchase" / "PurchaseScreen.swift"
+# X367 · denetim tur 18 madde 4: görünmezken gelen istek bekletilir, `onAppear`ta uygulanır (nöbet `x366_yonlendirme_guard` B).
 MAGAZA_ISTEK = """        .onChange(of: router.yerindeIstek) { _, istek in
-            guard let istek, ekranda, case let .purchase(sekme) = istek.ekran else { return }
+            guard let istek, case let .purchase(sekme) = istek.ekran else { bekleyenSira = nil; return }
+            guard ekranda else { bekleyenSira = istek.sira; return }
             router.yerindeIstek = nil
             guard selectedTab != sekme else { return }
             sekmeyiSec(sekme)
         }"""
 LIDER = UYG / "View" / "Main" / "LeaderBoard" / "LeaderBoard.swift"
 LIDER_ISTEK = """            .onChange(of: router.yerindeIstek) { _, istek in
-                guard let istek, ekranda, istek.ekran == .leaderBoard(context: context) else { return }
+                guard let istek, istek.ekran == .leaderBoard(context: context) else { bekleyenSira = nil; return }
+                guard ekranda else { bekleyenSira = istek.sira; return }
                 router.yerindeIstek = nil
                 basaDon()
             }"""

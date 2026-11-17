@@ -89,6 +89,8 @@ struct PurchaseScreen: View {
     /// `onAppear` / `onDisappear` sırasız gelse de (yeni görünüm önce, eskinin kaybolması sonra) toplam doğru kalır.
     @State private var gorunurluk = 0
     private var ekranda: Bool { gorunurluk > 0 }
+    /// X367 · denetim tur 18 madde 4 (Liderlik ile aynı kalıp) — görünmezken gelen Mağaza isteğinin sırası; `onAppear`ta uygulanır.
+    @State private var bekleyenSira: Int?
 
     // MARK: - TEK SUNUM YUVASI (PK-teknik-03)
     //
@@ -522,6 +524,17 @@ struct PurchaseScreen: View {
     }
 
     /// Sekme geçişinin TEK yolu: şeritteki dokunuş ve yerinde Mağaza isteği (X348 · D2) aynı his + hareket.
+    /// X367 · denetim tur 18 madde 4 — görünmezken gelen kendi isteği, Mağaza göründüğü an (Liderlik `bekleyeniUygula` ile
+    /// aynı yol); başka kopya tüketip sıfırladıysa `onChange` bekleyeni düşürmüştür.
+    private func bekleyeniUygula() {
+        guard let sira = bekleyenSira else { return }
+        bekleyenSira = nil
+        guard let istek = router.yerindeIstek, istek.sira == sira, case let .purchase(sekme) = istek.ekran else { return }
+        router.yerindeIstek = nil
+        guard selectedTab != sekme else { return }
+        sekmeyiSec(sekme)
+    }
+
     private func sekmeyiSec(_ tab: PurchaseTab) {
         hapticFeedback()
         withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
@@ -576,13 +589,15 @@ struct PurchaseScreen: View {
         // kalıbı. Sekme şeridindeki dokunuşla aynı his ve hareket; sekme zaten o ise hiçbir şey olmaz (sessiz).
         // Yalnız görünen kopya yanıtlar (başka sekmenin canlı yığınındaki Mağaza değil).
         .onChange(of: router.yerindeIstek) { _, istek in
-            guard let istek, ekranda, case let .purchase(sekme) = istek.ekran else { return }
+            guard let istek, case let .purchase(sekme) = istek.ekran else { bekleyenSira = nil; return }
+            guard ekranda else { bekleyenSira = istek.sira; return }
             router.yerindeIstek = nil
             guard selectedTab != sekme else { return }
             sekmeyiSec(sekme)
         }
         .onAppear {
             gorunurluk += 1
+            bekleyeniUygula()
             // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
             // (MLBB lobide main-hero'n parlar).
             triggerTabBloom()
