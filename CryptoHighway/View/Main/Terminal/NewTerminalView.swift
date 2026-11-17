@@ -743,9 +743,14 @@ struct NewTerminalView: View {
             quoteItemCode: vm.quoteUserItem?.itemCode ?? vm.selectedPair?.quoteItemCode,
             kotaDolar: kotaDolar,
             onConfirm: { newPrice, expiresAt in
-                vm.limitPriceText = kotaDolar
-                    ? String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(newPrice.replacingOccurrences(of: ",", with: ".")) ?? 0)))
-                    : newPrice
+                if kotaDolar {
+                    // X401 · 33-delta ŞD5: `Int64(Double)` 9,22e18 üstünde çöküyordu (17 haneli fiyat). Kesin sınır dışı
+                    // fiyat yazılmaz (tuş takımı zaten izin vermez; bu ikinci kapı).
+                    guard let p1x = SKTusTakimiGirdisi.kesinP1x(P1XSymbol.p1x(dolarGirdisi: SKTusTakimiGirdisi.sayi(newPrice))) else { return }
+                    vm.limitPriceText = String(p1x)
+                } else {
+                    vm.limitPriceText = newPrice
+                }
                 vm.limitExpiresAt = expiresAt
             }
         )

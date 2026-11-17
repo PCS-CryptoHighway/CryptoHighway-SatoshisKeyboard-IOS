@@ -132,6 +132,8 @@ class MarketScreenViewModel: ObservableObject {
         orderVM: OrderViewModel,
         onSuccess: @escaping () -> Void
     ) {
+        // X401 · 33-delta ŞD5: kutuya yazılan dev sayı `Int64(Double)` ile çöküyordu; kesin sınır dışı tutarla istek yok.
+        guard let marginP1x = SKTusTakimiGirdisi.kesinP1x(P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down))) else { return }
         // bear/bull animasyonu YÖNE bağlı: düşüşten kazanan taraf (ATTACK)
         // bear, diğeri bull. `side` burada gönderilecek HAM ENUM'dur; legacy
         // tablo "ATTACK"i doğru şekilde short çözer (SideFormatter).
@@ -144,7 +146,7 @@ class MarketScreenViewModel: ObservableObject {
         let type = isLimitOrder ? "LIMIT" : "MARKET"
         // dalga-8 (h.34): `coinValue` sanal $ (oyuncunun gördüğü); sunucu
         // `baseEnergy` P1X bekler → ×100.
-        let margin = String(Int64(P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down))))
+        let margin = String(marginP1x)
         let price = isLimitOrder ? payloadString(from: limitInput) : nil
 
         // Emir İsteği

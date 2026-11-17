@@ -294,7 +294,8 @@ struct LongShortSheet: View {
                     mode: "MARKET",
                     // dalga-8 (h.34): oyuncu sanal $ yazar; sunucu `baseEnergy`
                     // P1X bekler (deployment.service: P1X havuzundan ayırır) → ×100.
-                    marginUsd: String(Int64(P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0))),
+                    // X401 · 33-delta ŞD5: kesin sınır (aynı sınıf `Int64(Double)` taşma çökmesi); tuş takımı zaten sınırlı.
+                    marginUsd: String(SKTusTakimiGirdisi.kesinP1x(P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0)) ?? 0),
                     price: price
                 ) {
                     SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)

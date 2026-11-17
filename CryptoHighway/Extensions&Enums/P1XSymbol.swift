@@ -186,7 +186,17 @@ enum P1XSymbol {
     /// P1X tam sayı metni (×100); GOLD/ITEM ilanında girdi aynen gider.
     static func gonderim(_ girdi: String, birim: String) -> String {
         guard isSoftCurrency(birim), let v = sayi(girdi.replacingOccurrences(of: ",", with: ".")) else { return girdi }
-        return String(Int64(p1x(dolarGirdisi: v)))
+        // X401 · 33-delta ŞD5 (aynı sınıf): `Int64(Double)` kesin sınır dışında çöküyordu. Sınır dışı tutar "0" gider
+        // (sunucu pozitif ister → reddeder); dolar metnini P1X diye yollamak 100 kat sessiz hata olurdu.
+        guard let tam = kesinP1x(p1x(dolarGirdisi: v)) else { return "0" }
+        return String(tam)
+    }
+
+    /// X401 · 33-delta ŞD5: P1X → tam sayı, Double'ın tam sayıyı kesin taşıdığı sınırda (2^53; `SKTusTakimiGirdisi.kesinTavan`
+    /// ile aynı sayı — bu dosya bağımsız derlenir, nöbet ikisini eşit tutar). Aşan / sonlu olmayan / kesirli → `nil`.
+    static func kesinP1x(_ p1x: Double) -> Int64? {
+        guard p1x.isFinite, abs(p1x) <= 9_007_199_254_740_992 else { return nil }
+        return Int64(exactly: p1x)
     }
 
     /// `"1234.5"` · `"1,234.5"` → Double; boş/biçimsiz → nil.
