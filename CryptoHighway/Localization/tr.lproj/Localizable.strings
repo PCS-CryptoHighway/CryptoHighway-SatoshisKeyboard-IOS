@@ -4587,6 +4587,7 @@
 "sk.terminal.hata.hesapBagla" = "Oynamaya devam edebilirsin. Toplamak için hesabını Apple ya da Google ile bağla.";
 "sk.terminal.hata.macModu" = "Maç pozisyonları maçın kendi kurallarıyla koşar · Ranked'de açılmaz";
 "sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.";
+"sk.terminal.hata.sayi" = "Düz bir sayı gir — binlik ayırıcı yok, sembol yok.";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";
