@@ -22,6 +22,9 @@ TUS = "CryptoHighway/NewComponents/Terminal/LongShortSheet/SKEmirTusuGorunumu.sw
 EMIR = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
 GIRDI = "CryptoHighway/Components/CryptoMarket/SKTutarGirdisi.swift"
 LIMIT = "CryptoHighway/Components/CryptoMarket/LeverageLimitMarket.swift"
+HUCRE = "CryptoHighway/Components/CryptoMarket/SKDokunmaHucresi.swift"
+SECICI = "CryptoHighway/Components/CryptoMarket/LimitMarketPicker.swift"
+YENI_SECICI = "CryptoHighway/Components/Market/X401YeniSecici.swift"
 
 ESKI_OPAK = '            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)\n'
 YENI_OPAK_BAS = "            .opacity(SKEmirTusuGorunumu.soluk(\n"
@@ -62,6 +65,16 @@ MUTANTLAR = [
     ("M18 ayraç sabit virgül (EN noktası okunmaz)", LIMIT, "SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)",
      "SKTutarGirdisi.sayi(newValue, ondalik: \",\")", "T"),
     ("M19 boş kutu 0 yazar (kaydırıcı sıfıra)", GIRDI, "        guard !kirpik.isEmpty else { return nil }", "        guard !kirpik.isEmpty else { return 0 }", "T"),
+    # S — emir türü seçicisi (K163)
+    ("M20 taşma komşu payını aşar (hücre komşuya biner)", HUCRE, "        let ust = min(max(0, ustPay), gerek / 2)", "        let ust = gerek / 2", "S"),
+    ("M21 yetmeyen pay satırı büyütmez (hücre 44 altında)", HUCRE, "        return Tasma(ust: ust, alt: alt, buyume: gerek - ust - alt)", "        return Tasma(ust: ust, alt: alt, buyume: 0)", "S"),
+    ("M22 ölçü yokken tam taşma (ilk kare zıplar)", HUCRE, "        guard cizilen > 0, cizilen.isFinite else", "        guard cizilen.isFinite else", "S"),
+    ("M23 emir sayfası etiketi hücre kurmaz (yalnız çip dokunulur)", EMIR, "                .frame(minWidth: SKDokunmaHucresi.taban)\n                .contentShape(Rectangle())\n            }\n", "            }\n", "S"),
+    ("M24 emir sayfası yerleşimi geri almaz (satır 44'e büyür)", EMIR, "            .padding(.top, -turSeciciTasmasi.ust)\n", "", "S"),
+    ("M25 Piyasa çipi saydam zeminle kalır (hücre yok)", SECICI, "                        .contentShape(Rectangle())\n", "", "S"),
+    ("M26 Piyasa çağrısı komşu payı yazmaz", LIMIT, "                        ustPay: 6,\n                        altPay: 16\n", "", "S"),
+    ("M27 taban 40", HUCRE, "    static let taban: CGFloat = 44", "    static let taban: CGFloat = 40", "S"),
+    ("M28 yeni dosya emir türü seçicisi çizer (rol dışı)", None, None, "SECICI_YENI", "S"),
     # KONTROL
     ("KONTROL eksen dosyasına yorum", ISARET, "    static let enCok = 5\n", "    // kontrol\n    static let enCok = 5\n", None),
     ("KONTROL girdi dosyasına yorum", GIRDI, "        guard !kirpik.isEmpty else { return nil }\n",
@@ -100,6 +113,18 @@ def main() -> int:
             print(c)
             return 1
         for ad, dosya, eski, yeni, beklenen in MUTANTLAR:
+            if dosya is None:
+                p = kopya / YENI_SECICI
+                p.write_text("import SwiftUI\nstruct X401YeniSecici: View {\n    @State var s = 0\n"
+                             "    var body: some View { LimitMarketPicker(items: [\"A\", \"B\"], selection: $s) }\n}\n", encoding="utf-8")
+                k, c = kos(kopya)
+                p.unlink()
+                son = c.splitlines()[-1][:110] if c else ""
+                ok = k != 0 and any(l.strip().startswith(beklenen + " ") for l in c.splitlines())
+                tamam += ok
+                satirlar.append(f"{'✅' if ok else '🔴'} {ad} → exit={k} ({beklenen}) {son}")
+                print(satirlar[-1])
+                continue
             p = kopya / dosya
             t = p.read_text(encoding="utf-8")
             if eski is None:

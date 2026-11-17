@@ -19,6 +19,15 @@ M0 temiz kopya exit=0  ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık 
 ✅ M17 kutu çıplak Double'a döner → exit=1 (T)    T  LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)
 ✅ M18 ayraç sabit virgül (EN noktası okunmaz) → exit=1 (T)    T  Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)` ile okumuyor
 ✅ M19 boş kutu 0 yazar (kaydırıcı sıfıra) → exit=1 (T)    T  T4 boş → nil (kaydırıcı yerinde)
+✅ M20 taşma komşu payını aşar (hücre komşuya biner) → exit=1 (S)    S  S6 komşu payı yoksa taşma yok, satır 44'e büyür
+✅ M21 yetmeyen pay satırı büyütmez (hücre 44 altında) → exit=1 (S)    S  S6 komşu payı yoksa taşma yok, satır 44'e büyür
+✅ M22 ölçü yokken tam taşma (ilk kare zıplar) → exit=1 (S)    S  S3 ölçü yokken taşma yok (ilk kare zıplamaz)
+✅ M23 emir sayfası etiketi hücre kurmaz (yalnız çip dokunulur) → exit=1 (S)    S  emir sayfası Market / Limit seçicisinin etiketi 44 pt hücreyi kurmuyor (ölçü → dolgu → minWidth → conten
+✅ M24 emir sayfası yerleşimi geri almaz (satır 44'e büyür) → exit=1 (S)    S  emir sayfası seçicisi yerleşimi geri almıyor (eksi dolgu `Menu`nün dışında değil)
+✅ M25 Piyasa çipi saydam zeminle kalır (hücre yok) → exit=1 (S)    S  `LimitMarketPicker` çipi 44 pt hücreyi kurmuyor (saydam zemin dokunulmaz, çip ≈ 13 pt)
+✅ M26 Piyasa çağrısı komşu payı yazmaz → exit=1 (S)    S  Piyasa `LimitMarketPicker(` komşu paylarını yazmıyor (K163 b)
+✅ M27 taban 40 → exit=1 (S)    S  S7 taban 44
+✅ M28 yeni dosya emir türü seçicisi çizer (rol dışı) → exit=1 (S)    S  Components/Market/X401YeniSecici.swift: emir türü seçicisi çiziyor, K163 hücresi bu nöbetin dışında
 ✅ KONTROL eksen dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
 ✅ KONTROL girdi dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
-TOPLAM 21/21
+TOPLAM 30/30

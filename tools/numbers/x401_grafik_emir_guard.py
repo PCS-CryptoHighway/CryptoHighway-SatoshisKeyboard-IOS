@@ -25,6 +25,14 @@ Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra ka
      ve giden tutar eski değerde kalıyordu. Emsal X386 (ayraç `AppLocale.paraDili.ondalik`). `SKTutarGirdisi` KOŞAR (TR
      virgül · EN nokta · TR'de nokta · boş · harf · boşluk); `LeverageLimitMarket` onu uygulama dilinin ayracıyla çağırır,
      dosyada çıplak `Double(newValue)` yok.
+  S  EMİR TÜRÜ SEÇİCİSİ (ek 6, A'2b, swiftc) — emir sayfasının Market / Limit seçicisi yalnız ok bölgesinde açılıyordu
+     («Market» yazısına iki dokunuş açmadı); çizilen çip ≈ 30 pt, hücre yok. Aynı rol Piyasa `LimitMarketPicker`: seçili
+     olmayan çipin zemini `Color.clear` (saydam şekil dokunulmaz, X305 kökü), çip ≈ 13 pt. K163: hücre ≥ 44 × 44 ölçeksiz,
+     çip aynı, taşma yalnız çağıranın yazdığı komşu payına, kalan satırı alta büyütür. `SKDokunmaHucresi.tasma` KOŞAR
+     (30 pt · 13 pt · ölçü yok · 44 üstü · NaN; her durumda çip + taşmalar = 44); `taban` = `RDLOlcu.dokunmaTabani`. İki
+     seçici zinciri: ölçü → üst / alt (+ büyüme) dolgu → `minWidth` taban → `contentShape(Rectangle())` etiketin İÇİNDE,
+     yerleşimi geri alan eksi dolgu seçicinin DIŞINDA; Piyasa çağrısı payları yazar. Rol taraması: `OrderType.allCases`
+     ile ya da `LimitMarketPicker(` ile seçici çizen başka dosya yok. Aralık seçicileri X305 nöbetinde (R1–R6).
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x401_grafik_emir_guard.py · Mutasyon: `x401_grafik_emir_mutasyon.py` (SK_X401_KOK=<kopya>).
@@ -51,6 +59,9 @@ F = {
     "emir": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
     "girdi": "Components/CryptoMarket/SKTutarGirdisi.swift",
     "limit": "Components/CryptoMarket/LeverageLimitMarket.swift",
+    "hucre": "Components/CryptoMarket/SKDokunmaHucresi.swift",
+    "secici": "Components/CryptoMarket/LimitMarketPicker.swift",
+    "olcu": "Extensions&Enums/RDLOlcu.swift",
 }
 
 PROBE = r"""
@@ -130,6 +141,22 @@ vaka("T", 4, "boş → nil (kaydırıcı yerinde)", SKTutarGirdisi.sayi("", onda
 vaka("T", 5, "harf → nil", SKTutarGirdisi.sayi("abc", ondalik: ",") == nil)
 vaka("T", 6, "boşluk kırpılır", SKTutarGirdisi.sayi(" 7 ", ondalik: ",") == 7)
 vaka("T", 7, "kontrol: çıplak `Double` TR virgülünü okumaz (kusur)", Double("5,5") == nil)
+
+// ── S · dokunma hücresi (K163) ──────────────────────────────────────────────
+func toplam(_ c: CGFloat, _ t: SKDokunmaHucresi.Tasma) -> CGFloat { c + t.ust + t.alt + t.buyume }
+let s1 = SKDokunmaHucresi.tasma(cizilen: 30, ustPay: 12, altPay: 12)
+vaka("S", 1, "emir sayfası çipi 30 pt → hücre 44, taşma 7 / 7, satır büyümez", toplam(30, s1) == 44 && s1.ust == 7 && s1.alt == 7 && s1.buyume == 0)
+let s2 = SKDokunmaHucresi.tasma(cizilen: 13, ustPay: 6, altPay: 16)
+vaka("S", 2, "Piyasa çipi 13 pt, pay 6 / 16 → hücre 44, kalan 9 satırı büyütür", toplam(13, s2) == 44 && s2.ust == 6 && s2.alt == 16 && s2.buyume == 9)
+let s3 = SKDokunmaHucresi.tasma(cizilen: 0, ustPay: 12, altPay: 12)
+vaka("S", 3, "ölçü yokken taşma yok (ilk kare zıplamaz)", s3 == SKDokunmaHucresi.Tasma(ust: 0, alt: 0, buyume: 0))
+let s4 = SKDokunmaHucresi.tasma(cizilen: 50, ustPay: 12, altPay: 12)
+vaka("S", 4, "44'ten büyük çip taşmaz", s4.ust == 0 && s4.alt == 0 && s4.buyume == 0)
+let s5 = SKDokunmaHucresi.tasma(cizilen: .nan, ustPay: 12, altPay: 12)
+vaka("S", 5, "NaN ölçü taşma üretmez", s5.ust == 0 && s5.alt == 0 && s5.buyume == 0)
+let s6 = SKDokunmaHucresi.tasma(cizilen: 20, ustPay: 0, altPay: 0)
+vaka("S", 6, "komşu payı yoksa taşma yok, satır 44'e büyür", s6.ust == 0 && s6.alt == 0 && toplam(20, s6) == 44)
+vaka("S", 7, "taban 44", SKDokunmaHucresi.taban == 44)
 """
 
 
@@ -213,20 +240,67 @@ def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[
         return 0
     n = 0
     for s in k.stdout.splitlines():
-        m = re.match(r"(OK|FAIL) ([GBT])(\d+) (.*)", s)
+        m = re.match(r"(OK|FAIL) ([GBTS])(\d+) (.*)", s)
         if not m:
             continue
         n += 1
         if m.group(1) == "FAIL":
             yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
-    beklenen = 7 + 7 + 7
+    beklenen = 7 + 7 + 7 + 7
     if n != beklenen:
         yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
     return n
 
 
+ZINCIR = ("{olcu}\n"
+          "                .padding(.top, {t}.ust)\n"
+          "                .padding(.bottom, {t}.alt + {t}.buyume)\n"
+          "                .frame(minWidth: SKDokunmaHucresi.taban)\n"
+          "                .contentShape(Rectangle())\n")
+
+
+def secici(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
+    olcu = kod(t["olcu"])
+    if olcu and "static let dokunmaTabani: CGFloat = 44" not in olcu:
+        yasa["S"].append("`RDLOlcu.dokunmaTabani` 44 değil (SKDokunmaHucresi.taban aynası)")
+    emir = kod(t["emir"])
+    if emir:
+        g = govde(emir, "private var orderTypeCoinRow: some View")
+        ic = ZINCIR.format(olcu="                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { turSeciciBoyu = $0 }",
+                           t="turSeciciTasmasi")
+        if ic not in g:
+            yasa["S"].append("emir sayfası Market / Limit seçicisinin etiketi 44 pt hücreyi kurmuyor (ölçü → dolgu → minWidth → contentShape)")
+        dis = "            }\n            .padding(.top, -turSeciciTasmasi.ust)\n            .padding(.bottom, -turSeciciTasmasi.alt)\n"
+        if dis not in g:
+            yasa["S"].append("emir sayfası seçicisi yerleşimi geri almıyor (eksi dolgu `Menu`nün dışında değil)")
+        if "SKDokunmaHucresi.tasma(cizilen: turSeciciBoyu, ustPay: 12, altPay: 12)" not in emir:
+            yasa["S"].append("emir sayfası seçicisinin komşu payı yazılı değil (K163 b)")
+    sec = kod(t["secici"])
+    if sec:
+        ic = ZINCIR.format(olcu="                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cipBoyu = $0 }",
+                           t="tasma").replace("\n                .", "\n                        .")
+        if ic not in sec:
+            yasa["S"].append("`LimitMarketPicker` çipi 44 pt hücreyi kurmuyor (saydam zemin dokunulmaz, çip ≈ 13 pt)")
+        if ".padding(.top, -tasma.ust)\n        .padding(.bottom, -tasma.alt)" not in sec:
+            yasa["S"].append("`LimitMarketPicker` yerleşimi geri almıyor")
+    lim = kod(t["limit"])
+    if lim and not re.search(r"LimitMarketPicker\([^)]*ustPay: \d+,\s*altPay: \d+\s*\)", lim, re.S):
+        yasa["S"].append("Piyasa `LimitMarketPicker(` komşu paylarını yazmıyor (K163 b)")
+    # rol taraması
+    for p in sorted(APP.rglob("*.swift")):
+        rel = p.relative_to(APP).as_posix()
+        if rel in (F["emir"], F["secici"], F["limit"]):
+            continue
+        try:
+            m = kod(p.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if "OrderType.allCases" in m or "LimitMarketPicker(" in m:
+            yasa["S"].append(f"{rel}: emir türü seçicisi çiziyor, K163 hücresi bu nöbetin dışında")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "V1": []}
+    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "S": [], "V1": []}
     t = {k: oku(v, yasa) for k, v in F.items()}
     g = kod(t["grafik"])
     liste, oran = pencereler(g, kod(t["aralik"]), yasa)
@@ -250,9 +324,12 @@ def main() -> int:
         yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)` ile okumuyor")
     if lim and re.search(r"\bDouble\(\s*newValue\s*\)", lim):
         yasa["T"].append("LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)")
+    secici(t, yasa)
     n = 0
-    if all(t[k] for k in ("isaret", "bicim", "tus", "girdi")) and liste:
-        n = yurut("import Foundation\n" + "\n".join(t[k].replace("import Foundation", "") for k in ("isaret", "bicim", "tus", "girdi")), liste, oran, yasa)
+    if all(t[k] for k in ("isaret", "bicim", "tus", "girdi", "hucre")) and liste:
+        kaynak = "\n".join(t[k].replace("import Foundation", "").replace("import CoreGraphics", "")
+                           for k in ("isaret", "bicim", "tus", "girdi", "hucre"))
+        n = yurut("import Foundation\nimport CoreGraphics\n" + kaynak, liste, oran, yasa)
     kirmizi = {k: x for k, x in yasa.items() if x}
     if kirmizi:
         print("🔴 x401_grafik_emir:")
@@ -262,6 +339,7 @@ def main() -> int:
         return 1
     print(f"✅ x401_grafik_emir: G {len(liste)} aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, "
           f"1 günden uzunda tarihli · B tutar serbestin üstünde soluk (yalnız görünüm) · T teminat kutusu dilin ayracıyla · "
+          f"S emir türü seçicileri 44 pt hücre · "
           f"swiftc {n} vaka")
     return 0
 
