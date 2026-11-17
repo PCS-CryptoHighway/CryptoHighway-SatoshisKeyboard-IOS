@@ -10,17 +10,25 @@ kendi rolünün çapası; satır 244) · plan § 0.3 rol kuralı.
    sığmıyorsa aynı yığın kayar; satır tam sarar, söz baytı değişmez.
 ✗5 Cüzdan bakiyesi AX1'de L'dekinden KÜÇÜK: kart `.frame(height: normalizeHeight(240))` SABİTTİ; AX1'de etiket · mühür
    · kural satırı büyüyünce yığın 240'a sığmadı, sıkışan tek öğe `minimumScaleFactor(0.5)` taşıyan bakiye oldu. Onarım:
-   kart en az 240, içerik uzunsa içeriğin boyu (`SKAsgariBoyKabi`, Layout emsali `SKOlcekliIdeal`); bakiye rolünün
+   kart kutusu kahramanın rol çapasıyla büyür (`heroKartBoyu` = `Font.sinirliOlcek(normalizeHeight(240), .largeTitle)`,
+   emsal X415 balon glif kutusu; L'de ölçek 1 → piksel aynı — Layout kabı L'de kartı 8 pt kaydırdı, ölçüldü); bakiye rolünün
    çapasıyla (32 pt → `.largeTitle`, DERSLER (i) 39-delta), `.inter(` gövde çapası değil.
 
   O1 ONAY SAYFASI — `SKKapatOnaySayfasi.body`: tek yığın (`let yigin = VStack(`), dönüş `ViewThatFits(in: .vertical)`
               içinde önce `yigin`, sonra `ScrollView(showsIndicators: false) { yigin }`; yığının içinde `ScrollView`
               ya da açıklamada `lineLimit` yok; üst boşluk yığının içinde (L'de piksel aynı).
-  C1 CÜZDAN KARTI — `heroBalanceCard`: sabit `.frame(height: normalizeHeight(240))` YOK; `.modifier(SKAsgariBoy(boy:
-              normalizeHeight(240)))` var; bakiye `.interOlcekli(normalize(32), relativeTo: .largeTitle, weight:
-              .black)` (çıplak `.inter(normalize(32)` yok).
-  C2 KAP       — `SKAsgariBoyKabi`: ideal boy eni koruyup boyu serbest bırakarak sorulur (`height: nil`), sonuç
-              `max(boy, …)`, çocuk bulunan boyun TAMAMIYLA önerilir (Spacer doldurur).
+  C1 CÜZDAN KARTI — `heroBalanceCard`: sabit `.frame(height: normalizeHeight(240))` YOK; `.frame(height: heroKartBoyu)`
+              var; bakiye `.interOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black)` (çıplak
+              `.inter(normalize(32)` yok) ve dikeyde sıkışmaz (`fixedSize(horizontal: false, vertical: true)`).
+  C2 KUTU      — `heroKartBoyu` = `Font.sinirliOlcek(normalizeHeight(240), .largeTitle)` (AX1 sınırlı, rol çapası
+              bakiyeninki); yıldız alanı aynı boyla (`height: heroKartBoyu`); görünüm `@Environment(\.dynamicTypeSize)`
+              okur (boy değişince yeniden hesap).
+  P1 KAYNAK ŞERİDİ — `MarketProvenanceLine` (orkestra eki; AX1'de iki satır `minimumScaleFactor(0.6)`da da «…» ile
+              kesiliyordu, iki satır ayrı oranla küçülüyordu): gövde `SKSigmaMerdiveni { VStack { whisper(edgeLine,
+              tekSatir: true); whisper(provenanceLine, tekSatir: true) } } tasarsa: { … tekSatir: false … }`; tek satır dalı
+              `.lineLimit(1)`, taşma dalı `.fixedSize(horizontal: false, vertical: true)`; dosyada `minimumScaleFactor` yok.
+  P2 DENEME KÖPRÜSÜ — `ReforgeTrialBridgeLine` (aynı tür fısıltı satırı): `SKSigmaMerdiveni { fisilti.lineLimit(1) }
+              tasarsa: { fisilti.fixedSize(horizontal: false, vertical: true) }`; `minimumScaleFactor` yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, gövdeler bulunur; okunamayan = ⚪ (rc 2).
 
 Kök: `SK_X416_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -36,11 +44,14 @@ KOK = Path(os.environ.get("SK_X416_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 SAYFA = UYG / "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 CUZDAN = UYG / "View/Main/Profile/ProfileSubViews/Wallet.swift"
-KAP = UYG / "Components/Common/SKAsgariBoyKabi.swift"
+SERIT = UYG / "NewComponents/Terminal/MarketProvenanceLine.swift"
+DENEME = UYG / "NewComponents/Terminal/ReforgeTrialBridge.swift"
 
 YASALAR = {"O1": "onay sayfası sığmazsa kayar, açıklama kesilmez",
            "C1": "cüzdan kartı içerikle uzar, bakiye rol çapasıyla",
-           "C2": "asgari boy kabı içeriği sıkıştırmaz",
+           "C2": "kart kutusu rol çapasıyla büyür",
+           "P1": "Pro kaynak şeridi ortak oranla küçülür, sığmazsa sarar (kesilmez)",
+           "P2": "deneme köprüsü fısıltısı aynı kalıpla (kesilmez)",
            "V1": "ölçülebilirlik"}
 
 
@@ -148,35 +159,96 @@ def cuzdan(yasa: dict) -> None:
     son = s[i:i + len(b) + 400]
     if re.search(r"\.frame\(height:\s*normalizeHeight\(240\)\)", b + son):
         yasa["C1"].append("kart SABİT 240 (`.frame(height:)`) — AX1'de bakiye sıkışıp küçülür")
-    if ".modifier(SKAsgariBoy(boy: normalizeHeight(240)))" not in b:
-        yasa["C1"].append("kart `SKAsgariBoy(boy: normalizeHeight(240))` ile uzamıyor")
+    if ".frame(height: heroKartBoyu)" not in son:
+        yasa["C1"].append("kart `.frame(height: heroKartBoyu)` ile uzamıyor")
     if ".interOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black)" not in b:
         yasa["C1"].append("bakiye `.largeTitle` çapasıyla değil (DERSLER (i) 39-delta: 32 pt → .largeTitle)")
+    t = b.find("Text(P1XSymbol.dolar(toplamGosterim")
+    blok = b[t:b.find(".padding(.horizontal", t)] if t >= 0 else ""
+    if ".fixedSize(horizontal: false, vertical: true)" not in blok:
+        yasa["C1"].append("bakiye dikeyde sıkışabilir (`fixedSize(vertical:)` yok) — kap uzamaz, bakiye küçülür")
     if ".inter(normalize(32)" in b:
         yasa["C1"].append("bakiye hâlâ `.inter(normalize(32)` (gövde çapası)")
 
 
 def kap(yasa: dict) -> None:
-    s = oku(KAP, yasa)
+    s = oku(CUZDAN, yasa)
     if s is None:
         return
-    b = govde(s, "struct SKAsgariBoyKabi: Layout {")
+    if not re.search(r"private var heroKartBoyu: CGFloat \{ Font\.sinirliOlcek\(normalizeHeight\(240\), \.largeTitle\) \}", s):
+        yasa["C2"].append("`heroKartBoyu` 240'ı `.largeTitle` çapasıyla (sınırlı) büyütmüyor")
+    b = govde(s, "private var heroBalanceCard: some View {") or ""
+    if "height: heroKartBoyu," not in b:
+        yasa["C2"].append("yıldız alanı kartla aynı boyda değil (sabit 240 kalırsa AX1'de kartın üstü boş)")
+    if "@Environment(\\.dynamicTypeSize)" not in s:
+        yasa["C2"].append("görünüm metin boyunu okumuyor (boy değişince kutu donar)")
+
+
+def merdiven(s: str) -> tuple[str, str] | None:
+    """İlk `SKSigmaMerdiveni {` → (ilk basamak gövdesi, tasarsa gövdesi)."""
+    m = s.find("SKSigmaMerdiveni {")
+    if m < 0:
+        return None
+    a = s.find("{", m)
+    k = kapanis(s, a)
+    t = re.match(r"\s*tasarsa:\s*\{", s[k + 1:])
+    if not t:
+        return None
+    ta = k + 1 + t.end() - 1
+    tk = kapanis(s, ta)
+    return s[a:k + 1], s[ta:tk + 1]
+
+
+def serit(yasa: dict) -> None:
+    s = oku(SERIT, yasa)
+    if s is None:
+        return
+    b = govde(s, "var body: some View {")
     if b is None:
-        yasa["V1"].append("SKAsgariBoyKabi bulunamadı")
+        yasa["V1"].append("MarketProvenanceLine.body bulunamadı")
         return
-    st = govde(b, "func sizeThatFits(")
-    pl = govde(b, "func placeSubviews(")
-    if st is None or pl is None:
-        yasa["V1"].append("Layout işlevleri bulunamadı")
+    mm = merdiven(b)
+    if mm is None:
+        yasa["P1"].append("iki satır `SKSigmaMerdiveni { … } tasarsa: { … }` ile kurulmuyor (ayrı oran / «…»)")
+    else:
+        ilk, tas = mm
+        for satir in ("edgeLine", "provenanceLine"):
+            if f"whisper({satir}, tekSatir: true)" not in ilk:
+                yasa["P1"].append(f"merdiven basamağında `{satir}` tek satır değil")
+            if f"whisper({satir}, tekSatir: false)" not in tas:
+                yasa["P1"].append(f"taşma basamağında `{satir}` sarmıyor (eksiltme / kesik)")
+        if "VStack(" not in tas:
+            yasa["P1"].append("taşma basamağı dikey değil")
+    if b.count("whisper(") != 4:
+        yasa["P1"].append(f"satırlar merdiven dışında da çiziliyor ({b.count('whisper(')} çağrı, 4 olmalı)")
+    w = govde(s, "private func whisper(_ text: String, tekSatir: Bool) -> some View {")
+    if w is None:
+        yasa["P1"].append("`whisper(_:tekSatir:)` yok")
+    else:
+        e = w.find("} else {")
+        if e < 0 or ".lineLimit(1)" not in w[:e] or ".fixedSize(horizontal: false, vertical: true)" not in w[e:]:
+            yasa["P1"].append("tek satır dalı `.lineLimit(1)` / taşma dalı `.fixedSize(vertical:)` değil")
+        if ".lineLimit(1)" in w[e:]:
+            yasa["P1"].append("taşma dalı tek satıra zorlanıyor")
+    if "minimumScaleFactor" in s:
+        yasa["P1"].append("satır kendi oranıyla küçülüyor (`minimumScaleFactor`) — ortak oran yalnız merdivenden")
+
+
+def deneme(yasa: dict) -> None:
+    s = oku(DENEME, yasa)
+    if s is None:
         return
-    if not re.search(r"sizeThatFits\(ProposedViewSize\(width:\s*proposal\.width,\s*height:\s*nil\)\)", st):
-        yasa["C2"].append("ideal boy serbest dikey öneriyle sorulmuyor (önerilen boyla sorulursa yine sıkışır)")
-    if not re.search(r"height:\s*max\(boy,\s*ideal\.height\)", st):
-        yasa["C2"].append("boy `max(boy, ideal.height)` değil")
-    if not re.search(r"proposal:\s*ProposedViewSize\(width:\s*bounds\.width,\s*height:\s*bounds\.height\)", pl):
-        yasa["C2"].append("çocuk bulunan boyun tamamıyla önerilmiyor (Spacer dolmaz, L'de yerleşim oynar)")
-    if "SKAsgariBoyKabi(boy: boy) { content }" not in s:
-        yasa["C2"].append("`SKAsgariBoy` sarmalayıcısı kabı kurmuyor")
+    mm = merdiven(s)
+    if mm is None:
+        yasa["P2"].append("fısıltı `SKSigmaMerdiveni` ile kurulmuyor")
+    else:
+        ilk, tas = mm
+        if "fisilti.lineLimit(1)" not in ilk:
+            yasa["P2"].append("merdiven basamağı tek satır değil")
+        if "fisilti.fixedSize(horizontal: false, vertical: true)" not in tas:
+            yasa["P2"].append("taşma basamağı sarmıyor")
+    if "minimumScaleFactor" in s:
+        yasa["P2"].append("fısıltı kendi oranıyla küçülüyor (`minimumScaleFactor`)")
 
 
 def main() -> int:
@@ -184,6 +256,8 @@ def main() -> int:
     sayfa(yasa)
     cuzdan(yasa)
     kap(yasa)
+    serit(yasa)
+    deneme(yasa)
     kirmizi = False
     for k, ad in YASALAR.items():
         if yasa[k]:

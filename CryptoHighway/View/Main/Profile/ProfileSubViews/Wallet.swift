@@ -432,6 +432,10 @@ struct Wallet: View {
 
     // MARK: - Hero Balance Card
 
+    /// X416 — kahraman kartın kutusu: tasarım 240, kahramanın (32 pt bakiye) rol çapası `.largeTitle` ile büyür
+    /// (AX1 sınırlı, `Font.sinirliOlcek`). L'de ölçek 1. Görünüm `dinamikTip`i okur → boy değişince yeniden hesaplanır.
+    private var heroKartBoyu: CGFloat { Font.sinirliOlcek(normalizeHeight(240), .largeTitle) }
+
     private var heroBalanceCard: some View {
         ZStack(alignment: .bottom) {
             // Sci-fi deep-space gradient base
@@ -451,7 +455,7 @@ struct Wallet: View {
             // Starfield overlay — gives the wallet hero deep-space depth
             StarfieldBackdrop(
                 starCount: 40,
-                height: normalizeHeight(240),
+                height: heroKartBoyu,   // X416: kartla aynı boy (AX1'de kart uzar, yıldız alanı da)
                 accent: Color.brandCyan
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
@@ -528,6 +532,8 @@ struct Wallet: View {
                 .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                // X416: dikeyde SIKIŞMAZ (küçültme yalnız yatay sığmayan dev bakiyede); kart kutusu `heroKartBoyu` ile uzar.
+                .fixedSize(horizontal: false, vertical: true)
                 // Görsel tur 2026-08 — katrilyon ölçekli bakiye kartın iç
                 // kenarlarına sıfır padding ile dayanıyordu; minimum yatay
                 // nefes garantisi (minimumScaleFactor zaten mevcut).
@@ -578,10 +584,10 @@ struct Wallet: View {
         }
         // X416 (TF 2017 son tarama 3 ✗5): kart SABİT 240 pt'ti. AX1'de etiket · mühür · kural satırı büyüyünce yığın
         // 240'a sığmadı; sıkışan tek öğe `minimumScaleFactor(0.5)` taşıyan bakiye oldu → bakiye L'dekinden KÜÇÜK
-        // (`son-tarama-bb93d7ef/en/w4-wallet-hero-L-vs-AX1-kirpma`). Kart en az 240, içerik uzunsa onun boyu
-        // (`SKAsgariBoyKabi`; Layout emsali `SKEmirKutuDuzeni.SKOlcekliIdeal`): L'de 240 aynen (Spacer yine doldurur),
-        // AX1'de bakiye sıkışmaz. Küçültme yalnız yatay sığmayan dev bakiyede (aynı `minimumScaleFactor`).
-        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))
+        // (`son-tarama-bb93d7ef/en/w4-wallet-hero-L-vs-AX1-kirpma`). Kart kutusu kahramanının rol çapasıyla büyür
+        // (`heroKartBoyu`; emsal X415 balon glif kutusu `Font.sinirliOlcek(20, .body)`): L'de ölçek 1 → aynı 240 (piksel
+        // aynı), AX1'de kutu uzar, bakiye sıkışmaz (dikeyde `fixedSize`).
+        .frame(height: heroKartBoyu)
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }

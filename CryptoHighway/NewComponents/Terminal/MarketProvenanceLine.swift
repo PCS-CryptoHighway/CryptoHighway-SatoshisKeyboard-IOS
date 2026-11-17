@@ -123,9 +123,21 @@ struct MarketProvenanceLine: View {
                 HStack(spacing: normalizeWidth(8)) {
                     // X60 (547 kare once-pm-en-2-panel): iki satır ORTALI ve farklı genişlikteydi — sol hatları
                     // tutmuyor, panel kenarıyla hizasız. Sola hizalı, 16 pt kenar payı (dış padding).
-                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                        whisper(edgeLine)
-                        whisper(provenanceLine)
+                    // X416 (orkestra 1116a9d7 · X417 gördü): AX1'de iki satır `minimumScaleFactor(0.6)`da da sığmayıp «…» ile
+                    // kesiliyordu («HENÜZ…» · «1 GOLD ·…») — söz kesilirse dürüstlük de kesilir (aşağıdaki bedel notu); iki
+                    // satır da AYRI oranla küçülüyordu (rol kuralı). Onay 292 kalem 5 + Onay 294 1.d: iki satır ORTAK oranla
+                    // şerit merdiveninde (`SKSigmaMerdiveni`, 1 · 0,92 · 0,84 · 0,76; emsal X414 Fun grafik başlığı); tabanda da
+                    // sığmazsa ikisi de TAM sarar (söz baytı aynı, eksiltme yok).
+                    SKSigmaMerdiveni {
+                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                            whisper(edgeLine, tekSatir: true)
+                            whisper(provenanceLine, tekSatir: true)
+                        }
+                    } tasarsa: {
+                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                            whisper(edgeLine, tekSatir: false)
+                            whisper(provenanceLine, tekSatir: false)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .allowsHitTesting(false)
@@ -219,7 +231,22 @@ struct MarketProvenanceLine: View {
 
     // MARK: - Lehçe (ReforgeTrialBridgeLine ile birebir)
 
-    private func whisper(_ text: String) -> some View {
+    /// X416: `tekSatir` — merdiven basamağında tek satır (küçültme YALNIZ merdivenden, ortak oran); `false` = taşma
+    /// basamağı, satır tam sarar.
+    @ViewBuilder
+    private func whisper(_ text: String, tekSatir: Bool) -> some View {
+        if tekSatir {
+            whisperGovde(text)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            whisperGovde(text)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func whisperGovde(_ text: String) -> some View {
         RDLCarpanliMetin(text)   // kaldıraç `12x`: `.satir` kasası x'i büyütmez (KARAR 62 b)
             // 🔴 SESSİZ ≠ GÖRÜNMEZ (2026-09-15 · hüküm 21.235)
             //    Gerçek kareden ÖLÇÜLDÜ (`tools/numbers/kare_kontrasti.py`,
@@ -235,8 +262,5 @@ struct MarketProvenanceLine: View {
             //      sonrası kare yeniden ölçüldü.
             .foregroundStyle(Color.rdlSoluk)
             .rdlYazi(.satir)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

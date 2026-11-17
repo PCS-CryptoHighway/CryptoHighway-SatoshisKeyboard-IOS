@@ -19,8 +19,9 @@ NOBET = KOK / "tools/numbers/x416_ax1_guard.py"
 UYG = KOK / "CryptoHighway"
 SA = "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 CU = "View/Main/Profile/ProfileSubViews/Wallet.swift"
-KA = "Components/Common/SKAsgariBoyKabi.swift"
-DOSYALAR = [SA, CU, KA]
+SE = "NewComponents/Terminal/MarketProvenanceLine.swift"
+DE = "NewComponents/Terminal/ReforgeTrialBridge.swift"
+DOSYALAR = [SA, CU, SE, DE]
 
 MUTANTLAR = [
     # O1 · onay sayfası
@@ -45,30 +46,49 @@ MUTANTLAR = [
     ("M8 açıklama satırı düşer (eksiltme)", SA,
      "            if let govde {\n                Text(govde)\n", "            if let govde {\n                Text(verbatim: govde)\n", "O1"),
     # C1 · cüzdan
-    ("M9 kart sabit 240'a döner", CU,
-     "        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))\n", "        .frame(height: normalizeHeight(240))\n", "C1"),
-    ("M10 kart asgarisiz (minHeight, L'de oynar)", CU,
-     "        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))\n", "        .frame(minHeight: normalizeHeight(240))\n", "C1"),
+    ("M9 kart sabit 240'a döner", CU, "        .frame(height: heroKartBoyu)\n", "        .frame(height: normalizeHeight(240))\n", "C1"),
+    ("M10 kart asgarisiz (minHeight)", CU, "        .frame(height: heroKartBoyu)\n", "        .frame(minHeight: normalizeHeight(240))\n", "C1"),
     ("M11 bakiye gövde çapasına döner", CU,
      ".font(.interOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))",
      ".font(.inter(normalize(32), weight: .black))", "C1"),
     ("M12 bakiye yanlış çapa (.body)", CU,
      ".font(.interOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))",
      ".font(.interOlcekli(normalize(32), relativeTo: .body, weight: .black))", "C1"),
-    ("M13 sabit 240 ek olarak", CU,
-     "        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))\n",
-     "        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))\n        .frame(height: normalizeHeight(240))\n", "C1"),
-    # C2 · kap
-    ("M14 ideal önerilen boyla sorulur (yine sıkışır)", KA,
-     "s.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))", "s.sizeThatFits(proposal)", "C2"),
-    ("M15 boy asgariye kilitli", KA, "height: max(boy, ideal.height)", "height: boy", "C2"),
-    ("M16 çocuk ideal boyla yerleşir (Spacer dolmaz)", KA,
-     "proposal: ProposedViewSize(width: bounds.width, height: bounds.height)",
-     "proposal: ProposedViewSize(width: bounds.width, height: nil)", "C2"),
-    ("M17 sarmalayıcı kabı kurmaz", KA, "SKAsgariBoyKabi(boy: boy) { content }", "content.frame(minHeight: boy)", "C2"),
+    ("M13 sabit 240 ek olarak", CU, "        .frame(height: heroKartBoyu)\n",
+     "        .frame(height: heroKartBoyu)\n        .frame(height: normalizeHeight(240))\n", "C1"),
+    ("M14 kutu büyümez", CU, "{ Font.sinirliOlcek(normalizeHeight(240), .largeTitle) }", "{ normalizeHeight(240) }", "C2"),
+    ("M15 kutu yanlış çapa (.caption2)", CU, "{ Font.sinirliOlcek(normalizeHeight(240), .largeTitle) }",
+     "{ Font.sinirliOlcek(normalizeHeight(240), .caption2) }", "C2"),
+    ("M15b bakiye dikeyde sıkışır", CU, "                .fixedSize(horizontal: false, vertical: true)\n                // Görsel tur 2026-08",
+     "                // Görsel tur 2026-08", "C1"),
+    ("M16 yıldız alanı sabit 240", CU, "                height: heroKartBoyu,", "                height: normalizeHeight(240),", "C2"),
+    ("M17 metin boyu okunmaz", CU, "    @Environment(\\.dynamicTypeSize) private var dinamikTip\n", "", "C2"),
+    # P1 · kaynak şeridi
+    ("M21 merdiven yok (eski kesik)", SE, "                    SKSigmaMerdiveni {\n", "                    Group {\n", "P1"),
+    ("M22 taşınca da tek satır", SE,
+     "                            whisper(edgeLine, tekSatir: false)\n", "                            whisper(edgeLine, tekSatir: true)\n", "P1"),
+    ("M23 taşınca kaynak satırı düşer (eksiltme)", SE,
+     "                            whisper(provenanceLine, tekSatir: false)\n", "", "P1"),
+    ("M24 satır kendi oranıyla küçülür", SE, "            .rdlYazi(.satir)\n    }",
+     "            .rdlYazi(.satir)\n            .minimumScaleFactor(0.6)\n    }", "P1"),
+    ("M25 taşma dalı sarmaz", SE,
+     "            whisperGovde(text)\n                .fixedSize(horizontal: false, vertical: true)\n",
+     "            whisperGovde(text)\n                .lineLimit(1)\n", "P1"),
+    ("M26 taşma yan yana", SE,
+     "                    } tasarsa: {\n                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {",
+     "                    } tasarsa: {\n                        HStack(alignment: .top, spacing: normalizeHeight(2)) {", "P1"),
+    ("M27 satır merdiven dışında ikinci kez", SE,
+     "                    .frame(maxWidth: .infinity)\n                    .allowsHitTesting(false)",
+     "                    .frame(maxWidth: .infinity)\n                    .overlay { whisper(edgeLine, tekSatir: true) }\n                    .allowsHitTesting(false)", "P1"),
+    # P2 · deneme köprüsü
+    ("M28 köprü merdivensiz", DE, "            SKSigmaMerdiveni {\n", "            Group {\n", "P2"),
+    ("M29 köprü taşınca kesilir", DE, "fisilti.fixedSize(horizontal: false, vertical: true)", "fisilti.lineLimit(1)", "P2"),
+    ("M30 köprü kendi oranıyla", DE, "            .rdlYazi(.mantra)\n",
+     "            .rdlYazi(.mantra)\n            .minimumScaleFactor(0.7)\n", "P2"),
     # V1
     ("M18 sayfa dosyası yok", SA, None, None, "V1"),
-    ("M19 kap dosyası yok", KA, None, None, "V1"),
+    ("M19 köprü dosyası yok", DE, None, None, "V1"),
+    ("M31 şerit dosyası yok", SE, None, None, "V1"),
     ("M20 cüzdan kartı adı değişir", CU, "private var heroBalanceCard: some View {", "private var heroKart: some View {", "V1"),
 ]
 
@@ -76,9 +96,11 @@ KONTROLLER = [
     ("K1 açıklama yatay payı", SA, "                    .padding(.horizontal, normalizeWidth(32))\n            }\n",
      "                    .padding(.horizontal, normalizeWidth(30))\n            }\n"),
     ("K2 yorum satırında lineLimit", SA, "import SwiftUI\n", "import SwiftUI\n// Text(govde).lineLimit(1) yorumu sayılmaz\n"),
+    ("K4 şerit satır aralığı", SE, "                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {\n                            whisper(edgeLine, tekSatir: true)",
+     "                        VStack(alignment: .leading, spacing: normalizeHeight(3)) {\n                            whisper(edgeLine, tekSatir: true)"),
     ("K3 bakiye yatay nefesi", CU,
-     "                .minimumScaleFactor(0.5)\n                // Görsel tur 2026-08",
-     "                .minimumScaleFactor(0.55)\n                // Görsel tur 2026-08"),
+     "                .minimumScaleFactor(0.5)\n                // X416: dikeyde",
+     "                .minimumScaleFactor(0.55)\n                // X416: dikeyde"),
 ]
 
 
