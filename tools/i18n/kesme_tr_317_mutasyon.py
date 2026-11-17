@@ -69,7 +69,7 @@ MUTASYON = [
      '"parkSebebi": "\\"38/50\\" sayısını 0\'dan', '"parkSebebi": "\\"38/50\\" sayısını 0’dan', False),  # birleşim 1022: düz ' (253)
     # Blok 390: Server metni çift tırnağa geçti; kontrol aynen — Server kaynağındaki ’ iOS nöbetini yakmaz.
     ("C5 Server yorum satırı serbest", "srv:" + SEFER_TS,
-     '"Sefere yollayacak', '// not’\n"Sefere yollayacak', False),
+     '"Gönderecek', '// not’\n"Gönderecek', False),
 ]
 
 

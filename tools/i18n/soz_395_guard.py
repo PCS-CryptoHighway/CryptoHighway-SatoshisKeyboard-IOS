@@ -67,8 +67,8 @@ TR_CAPA = {
     (LZ_TR, "Badge slots & loadout"): "Rozet yuvaları ve teçhizat",  # not §2 A2
     (LZ_TR, "lfa.tut.nav.equip.sub"): "Rozet yuvaları ve teçhizat",  # not §2 A2
     (LFK_TR, "lfk.loadout"): "TEÇHİZAT · GÜÇLER YALNIZ LFK'DA ÇALIŞIR",  # not §2 A1
-    (SEFER_TR, "sefer.a11y.send"): "Sefere yolla. Dönene kadar teçhizatından çıkar.",  # not §2 A5
-    (SEFER_BEK, "sefer.a11y.send"): "Sefere yolla. Dönene kadar teçhizatından çıkar.",  # not §2 A5
+    (SEFER_TR, "sefer.a11y.send"): "Gönder. Dönene kadar teçhizatından çıkar.",  # not §2 A5 · Onay 293
+    (SEFER_BEK, "sefer.a11y.send"): "Gönder. Dönene kadar teçhizatından çıkar.",  # not §2 A5 · Onay 293
     (ANTE_BEK, "anteroom.op.line.NO_DASH"): "Altmış zincir, ölçülü bir kese. Denemediğin bir teçhizatı açığa çıkaracak kadar uzun.",  # orkestra
     (ANTE_BEK, "anteroom.cut.unmet"): "Teçhizatın bu kesiğe henüz uymuyor.",  # orkestra
     (ANTE_BEK, "anteroom.cut.met"): "Teçhizatın bu kesiğe uyuyor.",  # orkestra
@@ -85,7 +85,7 @@ EN_CAPA = {
     "purchase.starter.item2": "3x Boost Scroll (+5% each on equipment, 100% on keyboards)",
 }
 JSON_KAYNAK = (
-    ("ContentPacks/sefer/sefer-icerik.json", "Sefere yolla. Dönene kadar teçhizatından çıkar.",
+    ("ContentPacks/sefer/sefer-icerik.json", "Gönder. Dönene kadar teçhizatından çıkar.",
      "Sefere yolla. Dönene kadar kurulumundan çıkar."),
     ("ContentPacks/anteroom/anteroom-icerik.json",
      "Altmış zincir, ölçülü bir kese. Denemediğin bir teçhizatı açığa çıkaracak kadar uzun.",
@@ -93,8 +93,8 @@ JSON_KAYNAK = (
 )
 MOTOR = ("guide.forge.i4", "subs.basic.fp4", "guide.forge.i3", "subs.basic.fp3", "purchase.starter.item2")
 # Server'ın sahibi olduğu satır (sefer_icerik_guard Y3 aynası): Server Blok 400 `satinAlinmisRetTr`, onay 90
-# (sha256[:12] 56072f9890fe). Onay 88 defterinin dışında → S5'e girmez.
-SERVER_RET = "Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider."
+# (sha256[:12] 56072f9890fe) → Onay 293 «gönderilmez» (823f8b0700d6). Onay 88 defterinin dışında → S5'e girmez.
+SERVER_RET = "Satın alınmış teçhizat gönderilmez. Yalnız kazandığın gider."
 SERVER_AYNA = {(SEFER_TR, "sefer.reject.bought"): SERVER_RET, (SEFER_BEK, "sefer.reject.bought"): SERVER_RET}
 
 SATIR = re.compile(r'^\s*(?:/\*[^*]*\*/\s*)?"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)

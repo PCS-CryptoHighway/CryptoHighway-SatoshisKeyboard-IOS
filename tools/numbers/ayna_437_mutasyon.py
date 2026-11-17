@@ -34,7 +34,7 @@ MUTASYONLAR: list[tuple[str, str, str, str, str]] = [
     ("M6 gonder hatası ErrorMapper'a döner", VM,
      "self.hataMesaji = Self.gonderHatasi(error)", "self.hataMesaji = ErrorMapper.toAppError(error).localizedMessage", "S2"),
     ("M7 TR bayt yeniden yazılır", STR, '"Yol yalnız teçhizat alır.";', '"Yol yalnızca teçhizat alır.";', "S3"),
-    ("M8 .pending ikizi sapar", SBT, '"Harcanan eşya sefere girmez.', '"Tüketilen eşya sefere girmez.', "S3"),
+    ("M8 .pending ikizi sapar", SBT, '"Harcanan eşya gönderilmez.', '"Tüketilen eşya gönderilmez.', "S3"),
     ("M9 EN yedek eski «Consumables» baytına döner", MET,
      '"sefer.reject.spent": "Spent items do not go out.', '"sefer.reject.spent": "Consumables do not go out.', "S3"),
     ("M10 onaylı satır onaysız deftere taşınır", ONAYSIZ, "# Sütunlar: tablo · anahtar · dil · sha256[:12].",

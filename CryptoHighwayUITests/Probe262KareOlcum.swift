@@ -54,7 +54,7 @@ final class Probe262KareOlcum: XCTestCase {
     }
 
     private let gunDefteri = ["THE DAY LEDGER", "GÜN DEFTERİ"]
-    private let sefer = ["THE OUTBOUND", "SEFER"]
+    private let sefer = ["THE OUTBOUND", "GİDİŞ"]
     private let kaldirac = ["Power Multiplier Warning", "Güç Çarpanı Uyarısı"]
 
     func testClassicDayLedger() { for d in ["en", "tr"] { olc("classic", d, "dayledger", gunDefteri) } }

@@ -7,6 +7,6 @@ CryptoHighway/Localization/tr.lproj/Kanit.strings	kanit.row	onay 260	c423556e559
 CryptoHighway/Localization/tr.lproj/DayLedger.strings	dayLedger.row	onay 260	27bc75617ea9
 CryptoHighway/Localization/tr.lproj/RecordHall.strings	recordhall.row	onay 260	5b4024f0816b
 CryptoHighway/Localization/tr.lproj/Locker.strings	locker.row	onay 263	57b5e992d7ea
-CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.row	onay 260	442e597276bf
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.row	onay 293	5ded190bf188
 CryptoHighway/Localization/tr.lproj/Hunt.strings	hunt.row	onay 263	e9be7143b383
 CryptoHighway/Localization/tr.lproj/Proving.strings	proving.row	onay 260	d5d205191d16

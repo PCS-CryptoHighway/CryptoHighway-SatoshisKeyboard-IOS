@@ -208,7 +208,7 @@ WEB_SAPMA_EN: dict[str, tuple[str, str, str]] = {
 # orkestra onay 63 D-9, KARAR 22 d) → hepsi WEB_362 üzerinden ölçülür.
 IOS_EK: dict[str, tuple[str, str]] = {
     # iOS Blok 433-I (KARAR 128, Server 421 `SEFER_KALIBRASYON`): web'de Sefer yüzeyi yok — web dilimine rapor.
-    'SEFER_KALIBRASYON': ('Outbound calibration', 'Sefer kalibrasyonu'),
+    'SEFER_KALIBRASYON': ('Outbound calibration', 'Gidiş kalibrasyonu'),
 }
 
 # Onay 63 (DENETIM-TR-ONAY-63-IOS-2026-10-16 §A, başka göz; KARAR 81 c): 78 satırın 74'ü ONAY → defterden çıktı.
@@ -293,8 +293,9 @@ ONAY63: dict[str, str] = {
 # defterden çıktı (defter 0). Ters kural + çivili bayt (ONAY63 ile aynı kural).
 # Onay 97 (DENETIM-TR-ONAY-97-KALIB-2026-10-23, başka göz): iOS Blok 433-I'nin SEFER_KALIBRASYON etiketi ONAY →
 # defterden çıktı; aynı ters kural (TR değer çivili bayt; sha `kalib433_onayli.txt` + sefer_kalibrasyon_433_guard K1).
+# Onay 293 (DENETIM-TR-ONAY-293.md Kalem 4 · KARAR 44 b): «Sefer kalibrasyonu» → «Gidiş kalibrasyonu» (sha256[:12] 21f87d7074ae).
 ONAY97: dict[str, str] = {
-    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": "Sefer kalibrasyonu",
+    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": "Gidiş kalibrasyonu",
 }
 
 ONAY64: dict[str, str] = {

@@ -60,9 +60,9 @@ MUTASYON = [
     ("M14 Anteroom kesik satırı «Kurulumun»a döner (S1+S3)", ANTE_BEK,
      '"Teçhizatın bu kesiğe uyuyor."', '"Kurulumun bu kesiğe uyuyor."', True),
     ("M15 Server aynası «parça»ya döner (S1c; Blok 407)", SEFER,
-     "Satın alınmış teçhizat sefere girmez.", "Satın alınmış parça sefere girmez.", True),
+     "Satın alınmış teçhizat gönderilmez.", "Satın alınmış parça gönderilmez.", True),
     ("M15b bekleyen Server aynası «parça»ya döner (S1c)", SEFER_BEK,
-     "Satın alınmış teçhizat sefere girmez.", "Satın alınmış parça sefere girmez.", True),
+     "Satın alınmış teçhizat gönderilmez.", "Satın alınmış parça gönderilmez.", True),
     # Onay 88 (14 ONAY · 2 DÜZELT) → onaylı defter + ters kural
     ("M16 onaylı satır onaysız deftere döner (S5 ters kural)", DEFTER, DEFTER_SON, DEFTER_SON + FP2_DEFTER, True),
     ("M17 onaylı defterden satır düşer (S5)", ONAYLI, FP2_ONAYLI, "", True),

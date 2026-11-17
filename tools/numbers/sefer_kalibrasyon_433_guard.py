@@ -75,7 +75,7 @@ DTO = (("KalibrasyonDurumu", "SeferKalibrasyonDurumu"),
 ONAY97: dict[str, tuple[str, str, str]] = {
     "sefer.calibration.error.windowOpen": ("Sefer", "6aa53c1a0ace", "2601f8bc7ca9"),
     "sefer.calibration.error.top": ("Sefer", "306d403e629a", "9fe15607b908"),
-    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": ("SKUyanis", "f83249979990", "6bca84a2f82e"),
+    "uyanis.cuzdan.hareket.SEFER_KALIBRASYON": ("SKUyanis", "21f87d7074ae", "6bca84a2f82e"),  # Onay 293 (KARAR 44 b)
 }
 # Sunucu kodu → VM'de beklenen eşleme parçası.
 HATA_BEK = {

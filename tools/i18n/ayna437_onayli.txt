@@ -2,7 +2,7 @@
 # Sütunlar: TR tablo · anahtar · onay · sha256[:12] TR · sha256[:12] EN. Ters kural: satır onaysız deftere
 # dönerse ya da canlı bayt sha'dan saparsa 🔴 (tools/numbers/ayna_437_guard.py D1).
 # Sefer (Server 410c · sefer.icerik.ts): tuketilirRet onay 96 TR DÜZELT + onay 102 EN · techizatDegilRet onay 96.
-CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.spent	onay 96 + 102	0acbec56fbb5	a9a3aebf7075
+CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.spent	onay 96 + 102 + 293	4cdcb2126c77	a9a3aebf7075
 CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.notGear	onay 96	6a32465ed1a5	ccd4baab015b
 # Bilgi (Server 426 · KARAR 123 S2 · onay 94-S 21 ONAY + 2 DÜZELT): 22 ⓘ alanı + ors kapalı sözü. EN aynen.
 # ⓘ anahtarı JSON yolu: seviye ayracı «/», dizi sırası «[i]» (sayfa adları nokta taşır).

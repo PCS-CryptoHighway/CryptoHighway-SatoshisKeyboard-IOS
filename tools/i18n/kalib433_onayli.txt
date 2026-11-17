@@ -3,4 +3,4 @@
 # tablo baytı sha'dan saparsa 🔴 (tools/numbers/sefer_kalibrasyon_433_guard.py K1; cüzdan satırı ayrıca ONAY97).
 CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.windowOpen	6aa53c1a0ace	2601f8bc7ca9
 CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.calibration.error.top	306d403e629a	9fe15607b908
-CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEFER_KALIBRASYON	f83249979990	6bca84a2f82e
+CryptoHighway/Localization/tr.lproj/SKUyanis.strings	uyanis.cuzdan.hareket.SEFER_KALIBRASYON	21f87d7074ae	6bca84a2f82e
