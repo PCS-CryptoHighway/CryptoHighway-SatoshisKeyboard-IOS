@@ -817,10 +817,12 @@ final class ZerreGorunumu: UIView {
         while katmanlar.count > zerreler.count { katmanlar.removeLast().removeFromSuperlayer() }
         var y1: [CGFloat] = []
         for (l, z) in zip(katmanlar, zerreler) {
-            let boy = piksel(z.boy)
+            // Ölçüldü (katman dökümü): SwiftUI yatay KENARLARI piksele yaslar, kare boyu o genişlikten alır.
+            let sol = piksel(z.merkez0.x - z.boy / 2)
+            let boy = piksel(z.merkez0.x + z.boy / 2) - sol
             l.bounds = CGRect(x: 0, y: 0, width: boy, height: boy)
             l.cornerRadius = boy / 2
-            l.position = CGPoint(x: piksel(z.merkez0.x - z.boy / 2), y: piksel(z.merkez0.y - z.boy / 2))
+            l.position = CGPoint(x: sol, y: piksel(z.merkez0.y - z.boy / 2))
             l.backgroundColor = z.renk
             l.removeAnimation(forKey: FCENefes.anahtar)
             y1.append(piksel(z.merkez1.y - z.boy / 2))
