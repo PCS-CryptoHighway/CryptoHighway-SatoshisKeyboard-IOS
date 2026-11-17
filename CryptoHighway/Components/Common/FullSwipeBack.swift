@@ -127,6 +127,14 @@ private final class FullSwipeHelperVC: UIViewController {
             .OBJC_ASSOCIATION_RETAIN_NONATOMIC
         )
         pan.maximumNumberOfTouches = 1
+        // X366 — ÇİFT POP (TF 2017 son doğrulama 5cedb065, Y2): kenardan başlayan kaydırmayı İKİ tanıyıcı birden
+        // tanıyordu — sistemin kenar jesti (`SwipeBackExtension`: delegesi her tanıyıcıyla eşzamanlıya `true` der)
+        // ve bu tam ekran jesti; ikisi de aynı `handleNavigationTransition:`ı sürdü, iki ekran birden çıktı:
+        // Piyasa › profil → kenardan geri = Fun kökü. Derinlik 1'de görünmüyordu (kökten öte pop yok). Tam ekran
+        // jesti artık kenar jestinin BAŞARISIZ olmasını bekler: kenardan başlayan kaydırmayı yalnız sistem sürer,
+        // ekranın ortasından başlayanı yalnız bu jest (kenar jesti dokunuş kenarda değilse hemen düşer).
+        // Nöbet: `x366_yonlendirme_guard` (yasa K).
+        pan.require(toFail: original)
         nav.view.addGestureRecognizer(pan)
     }
 }

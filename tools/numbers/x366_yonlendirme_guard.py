@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — X366 + X367 (Ajan R, TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1 satır 63 · 66), 2026-11-17
+
+X366 · Piyasa › avatar (profil) → kenardan geri = Fun › TERMINAL kökü (2 / 2; eski aday 79c36e7e'de de VAR).
+  Kök: yığın derinliği ≥ 2 iken KENARDAN başlayan kaydırmayı iki tanıyıcı birden tanıyordu: sistemin kenar jesti
+  (`Extensions&Enums/SwipeBackExtension.swift`: `interactivePopGestureRecognizer`ın delegesi gezinme denetleyicisi,
+  `shouldRecognizeSimultaneouslyWith` her tanıyıcıya `true`) ve `Components/Common/FullSwipeBack.swift`in tam ekran
+  jesti (aynı hedef, aynı `handleNavigationTransition:`). İki etkileşimli pop = iki ekran çıkar: profil + Piyasa.
+  Derinlik 1'de görünmüyordu (kökten öte pop yok) — Classic'in dört yığını da aynı jesti takar (`MainTabView`).
+  Onarım: tam ekran jesti kenar jestinin BAŞARISIZ olmasını bekler (`pan.require(toFail: original)`): kenardan
+  başlayanı yalnız sistem, ortadan başlayanı yalnız tam ekran jesti sürer.
+
+X367 · Pro › LİDERLİK TABLOLARI (dünya İÇİNDE açık çip): dönem Haftalık'a alınır, çekmece › LİDERLİK TABLOLARI
+  yeniden → Haftalık'ta KALIYOR. X348'in «ekran üstteyken aynı çağrı sayfayı girişine çevirir» kuralı yalnız
+  `push…` yolundaydı (`pushLeaderBoard` / `pushPurchase` → `yerindeIste`); çekmecenin dünya satırı çipi
+  `SKKabukDurumu.raydaAc` ile dünya içinde açar ve `push…`a hiç uğramaz: aynı dünyada aynı çip = hiçbir şey.
+  Onarım: aynı dünyada açık çip aynı çağrıyla (çekmece satırı · rayın kendi çipi) yeniden istenince yönlendiricinin
+  `ayniCipCagrisi(ekran)`i Mağaza ile AYNI yerinde isteği yazar — yalnız yerinde yanıt veren ekran için (Liderlik ·
+  Mağaza); öteki çiplerin sayfası (LASER koşusu, düello odası) DENETIM-TUR6 § A-1 gereği dokunulmaz.
+
+  K  KENAR — `FullSwipeBack.installIfNeeded`: `pan.require(toFail: original)` jest eklenmeden önce; `original` =
+     `nav.interactivePopGestureRecognizer`. `handleNavigationTransition:` depoda tek jestte. `SwipeBackExtension`
+     eşzamanlıya `true` diyorsa (bugün öyle) bekleme şart; yoksa 🔴.
+  Y  YERİNDE ÇİP — `raydaAc`ın `ac` kapanışında «aynı dünya + aynı çip» satırı `router.ayniCipCagrisi(ekran)`
+     (`!baskaSekme` · `acikCip == cip.ad` · `SKRayKoku.ekran(yol)`); `SKRaySatiri.cipGit` açık çipe basışta aynı
+     çağrı (`cipSec`ten ÖNCE okur); `ayniCipCagrisi` = `guard Self.yerindeYanitlar(ekran)` + `yerindeIste(ekran)`;
+     `yerindeYanitlar` tam olarak `.purchase` + `.leaderBoard`; isteği tüketen her görünüm bu kümede (bilinmeyen
+     tüketici 🔴); `SKRayKoku.ekran` tablonun kendisini döndürür; Pro rayının LEADERBOARDS çipi tabloda.
+  V  VAKUM — kaynaklar okunur; okunamayan = 🔴.
+
+Koşum: python3 tools/numbers/x366_yonlendirme_guard.py · Mutasyon: `x366_yonlendirme_mutasyon.py` (SK_X366_KOK=<kopya>).
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X366_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+DOSYALAR = {
+    "tam": UYG / "Components" / "Common" / "FullSwipeBack.swift",
+    "kenar": UYG / "Extensions&Enums" / "SwipeBackExtension.swift",
+    "router": UYG / "Routing" / "MainFlowRouter.swift",
+    "durum": UYG / "SK" / "Kabuk" / "SKKabukDurumu.swift",
+    "ray": UYG / "SK" / "Kabuk" / "SKRaySatiri.swift",
+    "raykoku": UYG / "SK" / "Ekranlar" / "SKRayKoku.swift",
+    "dunya": UYG / "SK" / "Kabuk" / "SKDunya.swift",
+}
+# Yerinde isteği tüketen görünüm dosyası → tükettiği `Screen` vakası.
+TUKETICILER = {"PurchaseScreen.swift": "purchase", "LeaderBoard.swift": "leaderBoard"}
+
+
+def govde(metin: str, imza: str) -> str:
+    i = metin.find(imza)
+    if i < 0:
+        return ""
+    j = metin.find("{", i + len(imza) - 1 if imza.endswith("{") else i)
+    d = 0
+    for k in range(j, len(metin)):
+        if metin[k] == "{":
+            d += 1
+        elif metin[k] == "}":
+            d -= 1
+            if d == 0:
+                return metin[j + 1:k]
+    return ""
+
+
+def kodsuz(s: str) -> str:
+    return "\n".join(l.split("//")[0] for l in s.splitlines())
+
+
+def satirlar(g: str) -> list[str]:
+    return [l.strip() for l in kodsuz(g).splitlines() if l.strip()]
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"K": [], "Y": [], "V": []}
+    m: dict[str, str] = {}
+    for ad, yol in DOSYALAR.items():
+        try:
+            m[ad] = yol.read_text(encoding="utf-8")
+        except OSError as e:
+            m[ad] = ""
+            yasa["V"].append(f"{yol.name} okunamadı: {e}")
+
+    # ── K · kenar jesti tek tanıyıcı ─────────────────────────────────────────────────────────────────────
+    kur = satirlar(govde(m["tam"], "private func installIfNeeded()"))
+    if not kur:
+        yasa["V"].append("`FullSwipeBack.installIfNeeded` bulunamadı")
+    else:
+        if "let original = nav.interactivePopGestureRecognizer," not in kur:
+            yasa["K"].append("`original` artık sistemin kenar jesti (`nav.interactivePopGestureRecognizer`) değil")
+        try:
+            i_bek = kur.index("pan.require(toFail: original)")
+            i_ekle = kur.index("nav.view.addGestureRecognizer(pan)")
+            if i_bek > i_ekle:
+                yasa["K"].append("tam ekran jesti kenar jestini jest EKLENDİKTEN sonra bekliyor (ilk dokunuşta yarış)")
+        except ValueError:
+            yasa["K"].append("tam ekran jesti kenar jestinin başarısız olmasını beklemiyor (`pan.require(toFail: original)` yok) — "
+                             "kenardan geri iki etkileşimli pop sürer: derinlik ≥ 2'de iki ekran çıkar (X366)")
+    tum = []
+    for p in UYG.rglob("*.swift"):
+        try:
+            t = kodsuz(p.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if '"handleNavigationTransition:"' in t:
+            tum.append(p.name)
+    if tum != ["FullSwipeBack.swift"]:
+        yasa["K"].append(f"`handleNavigationTransition:` tek jestte değil ({tum}) — ikinci sürücü yine çift pop yapar")
+    es = govde(m["kenar"], "shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool")
+    if m["kenar"] and not es:
+        yasa["V"].append("`SwipeBackExtension` eşzamanlılık delegesi bulunamadı")
+    elif satirlar(es) not in (["true"], ["return true"], ["false"], ["return false"]):
+        yasa["K"].append(f"`SwipeBackExtension` eşzamanlılık kararı okunamadı ({satirlar(es)[:3]}) — K yasası yeniden ölçülmeli")
+
+    # ── Y · dünya içi açık çipin aynı çağrısı ────────────────────────────────────────────────────────────
+    r = m["router"]
+    acc = satirlar(govde(r, "func ayniCipCagrisi(_ ekran: Screen)"))
+    if acc != ["guard Self.yerindeYanitlar(ekran) else { return }", "yerindeIste(ekran)"]:
+        yasa["Y"].append(f"`ayniCipCagrisi` yerinde isteği yalnız yanıt veren ekrana yazmıyor ({acc})")
+    yy = kodsuz(govde(r, "static func yerindeYanitlar(_ ekran: Screen) -> Bool"))
+    dogru = re.findall(r"case\s+([^:]+):\s*return true", yy)
+    vakalar = sorted(re.findall(r"\.(\w+)", dogru[0])) if len(dogru) == 1 else []
+    if vakalar != ["leaderBoard", "purchase"] or not re.search(r"default:\s*return false", yy):
+        yasa["Y"].append(f"`yerindeYanitlar` tam olarak Mağaza + Liderlik değil ({vakalar or dogru})")
+    bulunan = {}
+    for p in (UYG / "View").rglob("*.swift"):
+        try:
+            t = p.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        if ".onChange(of: router.yerindeIstek)" in kodsuz(t):
+            bulunan[p.name] = TUKETICILER.get(p.name)
+    for ad_, vaka in bulunan.items():
+        if vaka is None:
+            yasa["Y"].append(f"`{ad_}` yerinde isteği tüketiyor ama `yerindeYanitlar`da değil (çipten gelen istek ona hiç ulaşmaz)")
+        elif vaka not in vakalar:
+            yasa["Y"].append(f"`{ad_}` (`.{vaka}`) yerinde yanıt veriyor ama `yerindeYanitlar` onu dışarıda bırakıyor")
+    if set(bulunan) != set(TUKETICILER):
+        yasa["Y"].append(f"yerinde isteği tüketen görünümler beklenen iki değil ({sorted(bulunan)})")
+
+    ray = govde(m["durum"], "func raydaAc(_ yol: SKYol, dunya: SKDunya, pil: String?, router: MainFlowRouter)")
+    ac = govde(ray, "let ac: () -> Void = { [weak self] in")
+    if not ac:
+        yasa["V"].append("`raydaAc` `ac` kapanışı bulunamadı")
+    else:
+        satir = "if !baskaSekme, acikCip == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
+        acs = satirlar(govde(ac, "if let cip {"))
+        if satir not in acs:
+            yasa["Y"].append("çekmece satırı aynı dünyada açık çipi yeniden isteyince yerinde istek yazmıyor "
+                             "(`raydaAc` · `ac`: «!baskaSekme, acikCip == cip.ad» → `router.ayniCipCagrisi`) — X367")
+        elif acs.index(satir) < acs.index("self?.cipSec(dunya, cip.ad)"):
+            yasa["Y"].append("yerinde istek çip seçiminden önce yazılıyor (istek açılan sayfaya değil öncekine gider)")
+        if "router.ayniCipCagrisi" in kodsuz(ray).replace(satir, ""):
+            yasa["Y"].append("`raydaAc` yerinde isteği ikinci bir yerden de yazıyor")
+    cg = govde(m["ray"], "private func cipGit(_ cip: SKCip)")
+    ic = satirlar(govde(cg, "if SKRayKoku.icindeAcilir(yol) {"))
+    rsat = "if durum.rayCipi[dunya] == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
+    if rsat not in ic:
+        yasa["Y"].append("rayın açık çipine yeniden basış yerinde istek yazmıyor (`SKRaySatiri.cipGit`) — çekmeceyle iki davranış")
+    elif "durum.cipSec(dunya, cip.ad)" not in ic or ic.index(rsat) > ic.index("durum.cipSec(dunya, cip.ad)"):
+        yasa["Y"].append("`cipGit` açık çipi `cipSec`ten SONRA okuyor (her basış «aynı çağrı» sayılır)")
+    if satirlar(govde(m["raykoku"], "static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen?")) != ["ekranlar[yol]"] \
+            and "static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen? { ekranlar[yol] }" not in m["raykoku"]:
+        yasa["Y"].append("`SKRayKoku.ekran` çip tablosunu (`ekranlar`) döndürmüyor")
+    if ".leaderboards:   .leaderBoard(context: .cryptoMarket)," not in m["raykoku"]:
+        yasa["Y"].append("Liderlik çipi dünya içi CH ekran tablosunda değil (`.leaderboards` → `.leaderBoard(context: .cryptoMarket)`)")
+    if '.init(ad: "LEADERBOARDS",    hedef: .yol(.leaderboards)),' not in m["dunya"]:
+        yasa["Y"].append("Pro rayında LEADERBOARDS çipi yok")
+
+    kirmizi = {k: v for k, v in yasa.items() if v}
+    if kirmizi:
+        for k, v in kirmizi.items():
+            for s in v:
+                print(f"🔴 {k} · {s}")
+        print(f"🔴 x366_yonlendirme: {sum(len(v) for v in kirmizi.values())} ihlal")
+        return 1
+    print(f"✅ x366_yonlendirme: K kenardan geri tek pop (tam ekran jesti kenar jestini bekler; sürücü 1) · "
+          f"Y açık çipin aynı çağrısı yerinde ({len(bulunan)} tüketici: {', '.join(sorted(bulunan))}) · V kaynaklar okundu")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
