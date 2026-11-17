@@ -49,7 +49,9 @@ struct Probabilities: View {
     /// Yan yana — bugünkü dağılım (`HStack`, aralık 8): halka kartları halkayı (sabit 88 pt) taşıyacak kadar, makro kart
     /// kalanı. Ölçüldü (cihaz, EN · L · 402 pt): eşit üçte bir (`SKEsitIkiliDuzen`) halka kartını 117,7 pt'ye sıkıştırdı,
     /// halka + pay 122,8 pt'ye taştı, son kart ekranın sağından kesildi (`ara/en-L-signal-esit-ucte-bir-tasma.png`).
-    /// Karar ideali = kartların ideal toplamı + aralık (halka ideale girmez, etiketler en uzun sözcükle).
+    /// Karar ideali = kartların ideal toplamı + aralık; halka (sabit 88 pt) ideale GİRER — `HStack` halka kartına onu verir,
+    /// makro kart kalanı alır. Ölçüldü: halka ideale girmeyince oran 1 seçildi, makro başlık «Environm…» kesildi
+    /// (`ara/en-L-signal-hstack-halka-idealsiz-kesik.png`). Etiketler en uzun sözcükle ölçülür.
     private func yanYana(_ oran: CGFloat) -> some View {
         HStack(spacing: 8) {
             makroKarti(oran)
@@ -201,7 +203,6 @@ struct Probabilities: View {
                         rightProgress: mtpiRight,
                         leftProgress: mtpiLeft
                     )
-                    .skIdealEnsiz()   // 1.g: dizilim kararı yazıyla verilir; halka (sabit 88 pt çizim) ölçüye girmez
                     VStack {
                         Text("MTPI")
                             .rdlYazi(.kartBasligi)
@@ -259,7 +260,6 @@ struct Probabilities: View {
                         rightProgress: ltpiRight,
                         leftProgress: ltpiLeft
                     )
-                    .skIdealEnsiz()   // 1.g: dizilim kararı yazıyla verilir; halka (sabit 88 pt çizim) ölçüye girmez
                     VStack {
                         Text("LTPI")
                             .rdlYazi(.kartBasligi)
@@ -336,24 +336,7 @@ private struct SKSozcukIdealDuzeni: Layout {
     }
 }
 
-/// Çizim (halka) yan yana kararına girmez: ideal eni 0 bildirir, somut öneride kendi ölçüsü (bugünkü çizim aynen).
-/// Ölçüldü (cihaz, EN · L · 402 pt): halka 90 pt + kart payı 32 → 3 × 122 > 370; yazılar sığarken dizilim alt altaya
-/// düşüyordu (`ara/en-L-signal-alt-alta-halka-ideali.png`). Bugün de dar kartta halka payın içine taşar; değişmedi.
-private struct SKIdealEnsizDuzen: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard let s = subviews.first else { return .zero }
-        let b = s.sizeThatFits(proposal)
-        return proposal.width == nil ? CGSize(width: 0, height: b.height) : b
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: proposal)
-    }
-}
-
 private extension View {
-    func skIdealEnsiz() -> some View { SKIdealEnsizDuzen { self } }
-
     /// Etiketin ideal eni = en uzun sözcüğün eni (aynı rol, ölçü kopyaları çizilmez).
     func skSozcukIdeali(_ metin: String) -> some View {
         SKSozcukIdealDuzeni(sonAralik: RDLYaziRolu.etiket.araliki) {

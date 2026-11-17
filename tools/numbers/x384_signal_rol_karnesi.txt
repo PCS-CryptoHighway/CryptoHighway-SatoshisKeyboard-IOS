@@ -27,7 +27,7 @@
   ✓ M53 ideal satır eni → B5 (rc=1, beklenen 1)
   ✓ M54 somut öneride ideal → B5 (rc=1, beklenen 1)
   ✓ M57 son aralık ideale girer → B5 (rc=1, beklenen 1)
-  ✓ M56 halka ölçüye girer → B5 (rc=1, beklenen 1)
+  ✓ M56 halka idealden çıkarılır → B5 (rc=1, beklenen 1)
   ✓ M55 ForEach ölçü → B5 (rc=1, beklenen 1)
   ✓ M25 kap yan yana HStack → E2 (rc=1, beklenen 1)
   ✓ M26 tek sayıya scaleEffect → E1 (rc=1, beklenen 1)
