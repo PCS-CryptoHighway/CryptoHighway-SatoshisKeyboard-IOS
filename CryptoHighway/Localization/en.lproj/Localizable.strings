@@ -4036,7 +4036,7 @@
 "sk.cip.progress" = "PROGRESS";
 "sk.cip.pvp" = "PVP";
 "sk.cip.quantum.reforge" = "QUANTUM REFORGE";
-"sk.cip.sefer" = "SEFER";
+"sk.cip.sefer" = "OUTBOUND";
 "sk.cip.settings" = "SETTINGS";
 "sk.cip.signal" = "SIGNAL";
 "sk.cip.signal.board" = "SIGNAL BOARD";
@@ -4118,7 +4118,7 @@
 "sk.cekmece.quantum.reforge" = "QUANTUM REFORGE";
 "sk.cekmece.record.hall" = "RECORD HALL";
 "sk.cekmece.rewards" = "REWARDS";
-"sk.cekmece.sefer" = "SEFER";
+"sk.cekmece.sefer" = "OUTBOUND";
 "sk.cekmece.settings" = "SETTINGS";
 "sk.cekmece.showcase" = "SHOWCASE";
 "sk.cekmece.sicil" = "PROOF SHELF";

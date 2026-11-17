@@ -3870,7 +3870,7 @@
 "sk.cip.progress" = "İLERLEME";
 "sk.cip.pvp" = "PVP";
 "sk.cip.quantum.reforge" = "QUANTUM REFORGE";
-"sk.cip.sefer" = "SEFER";
+"sk.cip.sefer" = "GİDİŞ";
 "sk.cip.settings" = "AYARLAR";
 "sk.cip.signal" = "SIGNAL";
 "sk.cip.signal.board" = "SİNYAL PANOSU";
@@ -3952,7 +3952,7 @@
 "sk.cekmece.quantum.reforge" = "QUANTUM REFORGE";
 "sk.cekmece.record.hall" = "KAYIT SALONU";
 "sk.cekmece.rewards" = "ÖDÜLLER";
-"sk.cekmece.sefer" = "SEFER";
+"sk.cekmece.sefer" = "GİDİŞ";
 "sk.cekmece.settings" = "AYARLAR";
 "sk.cekmece.showcase" = "VİTRİN";
 "sk.cekmece.sicil" = "SİCİL";

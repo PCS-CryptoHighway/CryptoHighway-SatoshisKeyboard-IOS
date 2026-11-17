@@ -11,21 +11,21 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Kimlik ──────────────────────────────────────────────────────────────── */
-"sefer.title" = "SEFER";
+"sefer.title" = "GİDİŞ";
 /* [K] */ "sefer.mantra" = "It only pays while it is gone.";
 /* [K] */ "sefer.mantra.cost" = "A thing you can spare was never a cost.";
 /* [K] */ "sefer.mantra.calibration" = "The counter does not answer to gold. It answers to chains.";
 
 /* ── Seçim yüzeyi ────────────────────────────────────────────────────────── */
-"sefer.send" = "SEFERE YOLLA";
+"sefer.send" = "GÖNDER";
 "sefer.cost.header" = "GÖZDEN ÇIKARDIĞIN";
-"sefer.reject.bought" = "Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.";
-"sefer.reject.spent" = "Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.";
+"sefer.reject.bought" = "Satın alınmış teçhizat gönderilmez. Yalnız kazandığın gider.";
+"sefer.reject.spent" = "Harcanan eşya gönderilmez. Yol yalnız teçhizat alır.";
 "sefer.reject.notGear" = "Yol yalnız teçhizat alır.";
-"sefer.empty" = "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.";
+"sefer.empty" = "Gönderecek teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.";
 
 /* ── Dönüş olayı ─────────────────────────────────────────────────────────── */
-"sefer.returned.title" = "SEFERDEN DÖNDÜ";
+"sefer.returned.title" = "DÖNDÜ";
 "sefer.returned.body" = "%d saat onsuz. Yokluğun ödediği bu.";
 "sefer.breakdown.tier" = "KADEME";
 "sefer.breakdown.streak" = "STREAK";
@@ -67,14 +67,14 @@
 /* ── iOS yüzey ekleri ────────────────────────────────────────────────────── */
 "sefer.road.opens" = "Streak'in %d. gününde açılır.";
 "sefer.reject.unknown" = "Kökeni kayıtlı değil. Yol yalnız kazandığını alır.";
-"sefer.slot.away" = "SEFERDE";
+"sefer.slot.away" = "DIŞARIDA";
 "sefer.empty.cta" = "LFA'YA GİR";
 "sefer.claim" = "ÖDEDİĞİNİ AL";
 "sefer.calibration.invest" = "%@ YATIR";
 "sefer.calibration.rungUp" = "Oran artık saatte %@.";
 "sefer.calibration.error.windowOpen" = "Bir kalibrasyon penceresi zaten açık. Artık onu yalnız zincir ilerletir.";
 "sefer.calibration.error.top" = "Kalibrasyon en üst basamakta.";
-"sefer.a11y.send" = "Sefere yolla. Dönene kadar teçhizatından çıkar.";
-"sefer.a11y.slot.away" = "Seferde. Dönüş %@.";
-"sefer.a11y.returned" = "Seferden döndü. Kademe, Streak ve sıralamadan %@.";
+"sefer.a11y.send" = "Gönder. Dönene kadar teçhizatından çıkar.";
+"sefer.a11y.slot.away" = "Dışarıda. Dönüş %@.";
+"sefer.a11y.returned" = "Döndü. Kademe, Streak ve sıralamadan %@.";
 "sefer.rate.perHour" = "%@/sa";

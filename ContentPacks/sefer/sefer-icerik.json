@@ -1,7 +1,7 @@
 {
   "sistem": "sefer",
   "ad_EN": "THE OUTBOUND",
-  "ad_TR": "SEFER",
+  "ad_TR": "GİDİŞ",
   "surum": 1,
   "tarih": "2026-09-10",
   "hat": "21.6 — yeni sistem LFA'nın ETRAFINA kurulur, İÇİNE değil",
@@ -253,7 +253,7 @@
     {
       "id": "sefer.slot.away",
       "EN": "OUT",
-      "TR": "SEFERDE",
+      "TR": "DIŞARIDA",
       "rol": "kurulum slotunda parçanın YOKLUĞUNU söyleyen çip — bedel görünür kalır",
       "kanal": "LFA_DROP"
     },
@@ -302,21 +302,21 @@
     {
       "id": "sefer.a11y.send",
       "EN": "Send it out. It leaves your loadout until it returns.",
-      "TR": "Sefere yolla. Dönene kadar teçhizatından çıkar.",
+      "TR": "Gönder. Dönene kadar teçhizatından çıkar.",
       "rol": "SEND IT OUT düğmesinin VoiceOver ipucu — bedeli SESLE de söyler",
       "kanal": "LFA_DROP"
     },
     {
       "id": "sefer.a11y.slot.away",
       "EN": "On the road. Back at %@.",
-      "TR": "Seferde. Dönüş %@.",
+      "TR": "Dışarıda. Dönüş %@.",
       "rol": "seferdeki slotun VoiceOver etiketi — mutlak saat, geri sayım değil",
       "kanal": "STREAK"
     },
     {
       "id": "sefer.a11y.returned",
       "EN": "Returned. %@ from tier, streak and rank.",
-      "TR": "Seferden döndü. Kademe, Streak ve sıralamadan %@.",
+      "TR": "Döndü. Kademe, Streak ve sıralamadan %@.",
       "rol": "dönüş kartının VoiceOver özeti — üç girdi sesle de sayılır",
       "kanal": "LFA_DROP"
     },
