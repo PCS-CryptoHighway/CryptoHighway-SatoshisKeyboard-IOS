@@ -757,6 +757,7 @@ private struct ZerreKatmani: UIViewRepresentable, Animatable {
         v.uygula(motes.map { m in
             ZerreGorunumu.Zerre(
                 boy: Self.boy(m, intensity: intensity),
+                xOran: m.x,
                 merkez0: Self.merkez(m, w: w, h: h, drift: 0, yukselis: yukselis),
                 merkez1: Self.merkez(m, w: w, h: h, drift: 1, yukselis: yukselis),
                 renk: renk.withAlphaComponent(renk.cgColor.alpha * Self.alfa(m, energy: energy, breath: breath)).cgColor)
@@ -767,6 +768,9 @@ private struct ZerreKatmani: UIViewRepresentable, Animatable {
 final class ZerreGorunumu: UIView {
     struct Zerre: Equatable {
         let boy: CGFloat
+        /// `m.x` — yatay merkez tuvalin piksele yaslanmış genişliğinden (`bounds.width`) alınır: SwiftUI `.position`ı
+        /// yaslanmış tuval çerçevesinde çözüyordu (katman dökümüyle 20 zerrede sınandı).
+        let xOran: CGFloat
         let merkez0: CGPoint, merkez1: CGPoint
         let renk: CGColor
     }
@@ -798,6 +802,14 @@ final class ZerreGorunumu: UIView {
         kur()
     }
 
+    private var sonGenislik: CGFloat = -1
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width != sonGenislik else { return }
+        sonGenislik = bounds.width
+        kur()
+    }
+
     /// SwiftUI'nin çerçeve yaslaması: köşe ve boy aygıt pikseline.
     private func piksel(_ v: CGFloat) -> CGFloat {
         let s = window?.screen.scale ?? UIScreen.main.scale
@@ -818,8 +830,8 @@ final class ZerreGorunumu: UIView {
         var y1: [CGFloat] = []
         for (l, z) in zip(katmanlar, zerreler) {
             // Ölçüldü (katman dökümü): SwiftUI yatay KENARLARI piksele yaslar, kare boyu o genişlikten alır.
-            let sol = piksel(z.merkez0.x - z.boy / 2)
-            let boy = piksel(z.merkez0.x + z.boy / 2) - sol
+            let sol = piksel(z.xOran * bounds.width - z.boy / 2)
+            let boy = piksel(z.xOran * bounds.width + z.boy / 2) - sol
             l.bounds = CGRect(x: 0, y: 0, width: boy, height: boy)
             l.cornerRadius = boy / 2
             l.position = CGPoint(x: sol, y: piksel(z.merkez0.y - z.boy / 2))
