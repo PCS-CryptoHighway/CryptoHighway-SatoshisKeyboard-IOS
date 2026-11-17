@@ -517,12 +517,12 @@ struct SKUstBar: View {
     @ViewBuilder
     private var zilRozeti: some View {
         if depo.ozet.okunmamis > 0 {
+            // X412 (TF 2017 son tarama ✗2): rozet 24'lük glif kutusunun OVERLAY'inde; overlay ona kutunun enini
+            // önerir. AX1'de «9+» 24 pt'ye 0,76'da da sığmıyor, tek satır sözleşmesi «…» kesiyordu. Kapsül kendi
+            // doğal eninde çizilir (`.fixedSize()`, rozet_eksen R1; yerleşimi değiştirmez, overlay yer kaplamaz).
             Text(verbatim: RozetSayisi.metin(depo.ozet.okunmamis, tavan: RozetSayisi.bildirimTavani))
                 .rdlYazi(.rozet)
                 .skTekSatir()
-                // X412 (TF 2017 son tarama ✗2): rozet 24'lük glif kutusunun OVERLAY'inde; overlay ona kutunun enini
-                // önerir. AX1'de «9+» 24 pt'ye 0,76'da da sığmıyor, tek satır sözleşmesi «…» kesiyordu. Kapsül kendi
-                // doğal eninde çizilir (rozet_eksen R1 «fixedSize»; yerleşimi değiştirmez, overlay yer kaplamaz).
                 .fixedSize()
                 .monospacedDigit()
                 .foregroundStyle(Color.inkOnAccent)
