@@ -100,13 +100,15 @@ struct ActivityView: View {
     /// GERÇEKTEN boşa düşer (`SKBosta`):
     ///   0 zemin (dünya ortamı + tint + vinyet) + kaydırma kabı + başlık (SK'de üst çubuk + ray bunun içinde: chrome
     ///   kademelenmez — X333 dersi) + ⓘ satırı · 1 ekranın görünen ilk bloğu (SK: gömülü Signal · Classic sade: Item
-    ///   Terminal rayı + hero) · 2 kıvrımın altı (geri kalan her kart + alt bölüm + beyan).
+    ///   Terminal rayı + hero) · 2 kıvrımın altı, ilk dilim (SK: selam şeridi · hero · TRUE MIND · teçhizat · rozetler ·
+    ///   anahtar şeridi · PnL kartı; Classic sade: kalan kartlar) · 3 LFA kalbi (Instant Combo) · 4 alt bölüm + beyan.
+    /// İlk ölçüm (3 kademe, Debug, yük ≈ 1 340): kıvrımın altı tek kademede 510 ms koşuyordu → üç dilime bölündü.
     /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri dönmez.
-    /// Kademe bitmeden çıpaya kayma ve coachmark turu başlamaz (hedefleri 2. kademede).
+    /// Kademe bitmeden çıpaya kayma ve coachmark turu başlamaz (hedefleri 2 – 4. kademede).
     /// 🔒 Nöbet: tools/numbers/x362_activity_acilis_guard.py.
     @State private var kademe = 0
     @State private var kademeBasladi = false
-    private static let sonKademe = 2
+    private static let sonKademe = 4
     /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
     private func kademeIlerlet() {
         guard kademe < Self.sonKademe else { return }
@@ -116,7 +118,7 @@ struct ActivityView: View {
         }
     }
 
-    /// Bağlamsal coachmark turu (ilk Activity girişi) — hedefleri 2. kademede doğar; kademe bitince başlar.
+    /// Bağlamsal coachmark turu (ilk Activity girişi) — hedefleri 2 – 4. kademede doğar; kademe bitince başlar.
     private func turuBaslat() {
         guard kademe >= Self.sonKademe, !disclaimerVM.showFirstLaunchModal else { return }
         coachmark.startIfNeeded(.activity)
@@ -358,6 +360,8 @@ struct ActivityView: View {
                         ActivityExtrasPnlCard()
                     }
 
+                    }   // X362 kademe 2
+                    if kademe >= 3 {   // X362 kademe 3 — LFA kalbi (Instant Combo)
                     // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
                     ActivitySectionLabel(title: AppLocale.t("activity.section.lfa"))
                         .padding(.top, normalizeHeight(24))
@@ -370,10 +374,10 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(8))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
-                    }   // X362 kademe 2
+                    }   // X362 kademe 3
 
                     }
-                    if showExtraModules && !sadeClassic && kademe >= 2 {   // X362 kademe 2
+                    if showExtraModules && !sadeClassic && kademe >= 4 {   // X362 kademe 4
                         ActivityExtrasNavSection()
                             .id("activity.nav")
                             .coachmarkAnchor("activity.nav")
@@ -383,11 +387,11 @@ struct ActivityView: View {
                     //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
                     //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
                     //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
-                    if kademe >= 2 {   // X362 kademe 2 — beyan (sayfanın sonu)
+                    if kademe >= 4 {   // X362 kademe 4 — beyan (sayfanın sonu)
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
-                    }   // X362 kademe 2
+                    }   // X362 kademe 4
                 }
                 .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
                     // Classic `.main` kök tekrar basışı → tepeye (A11).
@@ -407,7 +411,7 @@ struct ActivityView: View {
                 // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
                 // yerinde durur, sayfa oraya kayar.
                 .onAppear {
-                    // X362: çıpanın kartı 2. kademede doğar — kademe bitmişse (dönüş) hemen, değilse bitince kayar.
+                    // X362: çıpanın kartı kıvrımın altında doğar — kademe bitmişse (dönüş) hemen, değilse bitince kayar.
                     if kademe >= Self.sonKademe { trueMindCipasinaKay(proxy) }
                     marketKareProbu(proxy)
                 }
