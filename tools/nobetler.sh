@@ -751,7 +751,9 @@ fi
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: x396 yeni nöbet yok = 655.
 # 2026-11-17 · iOS sk-x361-activity-bosta (X361 · TF 2017 son doğrulama V3 Parça H · Ajan E): 651 + x361_activity_bosta_guard (Activity boşta kare başına SwiftUI işi yok — hero halkasının nefesi 20 fps `AmbientBreath` gövdesinden 543-b katman kipine: `AmbientNabiz` `.cember(cizgi: 3, dip: 0.05, tepe: 0.15)` · normalize(120) · H çağrı · G eski opaklık eğrisiyle 1001 örnekte eşit · C `.cember` sözleşmesi (kenara yaslı yol, ölçeksiz opaklık) · A Activity dosyalarında `AmbientBreath(` / `TimelineView(.animation|.periodic|.everyMinute` 0; mutasyon `x361_activity_bosta_mutasyon.py` 16/16) = 652.
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: 655 + x361_activity_bosta_guard = 656.
-NOBET_TABANI=656
+# 2026-11-17 · iOS sk-x381-sifir-rengi (X381 · X390 · Onay 292 Kalem 1 + Kalem 2 kalanı · 16. denetim Delta 2 madde 2 · Ajan Z2a): 654 + x381_sifir_rengi_guard (Y sıfır görünen değer işaretsiz + nötr, yüzey yüzey: ProCoinCard · CoinValue (tutarın «+»sı gövdeden, «+$0,00» yok) · CryptoTickerRow (sistem rengi yok) · CoinStatsCard (yüzde + net hacim) · SignalHistorySection · ActivityPnl · PnLInfoCard (nötr rdlMetin) · Wallet (nötr rdlSoluk) · eşya çifti listesi + Terminal kartı çipi + X364 yüzeyleri, tek kural `skYonRengi` · H CH'de ham işaretten kazanç / zarar rengi 0 (yazılı istisnalar) · S swiftc 25 vaka (tam 0 · ±0,004 «%0,00» / «$0.00» nötr · −0,005 zarar · `skGovdeYonu`) · K CoinStatsCard kalıcı «—» = `ZeroLaw.unknown` · Z «SANAL $» 9 mühür `.rdlYazi(.rozet)`; mutasyon 39/39). x346 P / S / Z / K · x368 C / Y · x358 W / S çapaları yeni kurala (yeşil-sıfır mutantı ters) = 655.
+# 2026-11-17 · sk-x381-sifir-rengi yeniden taban (origin/sk a1b7d5ad, 24. denetim şart 1): 656 + x381_sifir_rengi_guard = 657.
+NOBET_TABANI=657
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
