@@ -1,3 +1,14 @@
+## 2026-11-17 · iOS X362 — itilen Activity'nin ilk açılışı (Ajan E) · dal `sk-x362-activity-ilk-acilis` (X361 ucu `d16589c2` üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| Kök | Aday Release ilk itme: tek kesintisiz koşu 497–569 ms (Hang 5 / 5 + 1 Microhang). Bütün sayfanın ağacı tek turda: `swift_conformsToProtocol` 137–245 · metadata 249–391 · yerleşim 274–330 ms. Uygulama payı küçük: `TrueMindCard.swift:82` 26–36 · `ActivityView.swift:665` 30 · `CharacterHeroCard.swift:348` 28 ms. İkinci açılış önbellekten (aday 530 → 208 ms) | — | `TF-2017-kanit/x362-activity-ilk-acilis/RAPOR.md` § 1 |
+| Onarım | (a) kademeli kuruluş (`SKBosta`, X256 / X277 / X333 emsali): 0 zemin + kap + başlık (chrome) + ⓘ · 1 gömülü Signal · 2 hero + TRUE MIND · 3 teçhizat + rozet + anahtar + PnL · 4 LFA kalbi · 5 alt bölüm + beyan; çıpa + coachmark son kademede; perde yok. (b) ısıtma bloğu yalnız taşırdı | `1caaa0a4` · `84d6fd8a` · `346571ef` | Debug + Release `** BUILD SUCCEEDED **` |
+| Ölçüm | Release (bitişik): onarım **Hang 0 / 3**, en uzun koşu **206 · 189 · 200 ms** ↔ aday 516 / 515 Hang (524 · 522); yük 413–1 503. Debug: onarım yok / 202 ms ↔ aday 526 Hang / 530 | — | RAPOR § 3 – 4 |
+| Görünüm | Dinlenmiş kare aynı; ilk ≈ 50 ms bir kare yalnız zemin + chrome. Signal'in kendi yükleme kutusu iki build'de de (aday ≈ 120 ms, onarım 1–2 kare) — eskiden beri, onarılmadı | — | `kare/ilk-kareler-aday-ust-onarim-alt.png` |
+| Aynı tür (ölçüm) | Item Terminal 326 ms Microhang (**> 250 → ayrı kalem**) · Mağaza 122 · Tutorials 152 · Sefer 140 ms · Streak 166 · Ayarlar 109 · Sıralama 97 ms (Hangs yok) | — | RAPOR § 6 |
+| Nöbet | `x362_activity_acilis_guard` (K · B · C · E · Ç · P); mutasyon 17 / 17 | `aeddeb01` · `e1f57568` · `dd4aab55` | filo **653, kırmızı yok** · **NOBET_TABANI 653** |
+
 ## 2026-11-17 · iOS X406 — imzalı işlem kaydı: Classic satırları «GEÇERSİZ» (A'2b Y-B1) · dal `sk-x406-imza`, taban `origin/sk` **7f7de24c** (NT 659) · worktree `IOS-x406` · dd `~/sk-data/dd-x406` · **push yok, iniş orkestranın (1116a9d7)**
 
 Kanıt `TF-2017-kanit/x406-imza/`.
