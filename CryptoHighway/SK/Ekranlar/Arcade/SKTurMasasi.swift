@@ -165,6 +165,7 @@ struct SKTurMasasi: View {
                 }
             }
             }   // TimelineView(.explicit): son 5 saniyenin vurgusu
+            .id(kilit)   // X347b: anlar kurulumda sabit — yeni turun kilidinde iki anlık takvim yeniden kurulur
         }
     }
 

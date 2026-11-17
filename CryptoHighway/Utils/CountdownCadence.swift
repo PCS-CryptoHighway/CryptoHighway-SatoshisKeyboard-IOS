@@ -135,6 +135,12 @@ struct CountdownSchedule: TimelineSchedule {
     /// Yalnız `deadline == nil` iken anlamlı: `true` → saniyelik (`CountdownCadence.step(remaining: nil)`), `false` → tek kare.
     var saniyelik: Bool = false
 
+    /// Takvimin KİMLİĞİ (`SKSayacTakvimi`): bitişin tam saniyesi (yukarı), bilinmiyorsa `nil`. Yineleyici kurulduğu bitişi
+    /// tutar; bitiş değişince (bilinmeyen → bilinen · tur → yeni tur) kimlik değişir ve takvim yeni bitişle kurulur.
+    /// Yukarı yuvarlama: `kalan saniye` (tam sayıya kırpılmış) + `şimdi` biçiminde kurulan bitiş (bitiş − 1, bitiş]
+    /// aralığında oynar; tam saniyeli bitişte hep aynı kimliği verir — gövde her yeniden koştuğunda takvim yeniden kurulmaz.
+    var kimlik: Double? { deadline.map { $0.timeIntervalSince1970.rounded(.up) } }
+
     func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
         let deadline = self.deadline
         let durur = deadline == nil && !saniyelik
@@ -174,9 +180,10 @@ extension TimelineSchedule where Self == CountdownSchedule {
 /// GERİ SAYIM YAPRAĞI — TEK KAPI (X347b · denetim tur 14). Bütün `CountdownSchedule` yaprakları bunu kurar
 /// (`TimelineView(CountdownSchedule…)` doğrudan yazılmaz). Bitişi bilinmeyen takvim tek kare çizip durur; SwiftUI aynı
 /// kimlikteki `TimelineView`in takvimini sonradan yeniden istemeyebilir (`by:` bir kez okunur — dosya başı; durmuş doğan
-/// takvim «yeniden akmadı» — `SKUyanisSatirlari.swift`). Kimlik bitişin BİLİNİP BİLİNMEMESİNE bağlı: bilinmeyen → bilinen
-/// (ve tersi) geçişinde takvim yeniden kurulur, sayaç donmaz. Bilinen bir bitişin değişmesi kimliği değiştirmez (yaprağın
-/// hâli korunur; kadans bir sonraki tikte yeni bitişten okunur).
+/// takvim «yeniden akmadı» — `SKUyanisSatirlari.swift`). Yineleyici kurulduğu bitişi tutar; bu yüzden kimlik bitişin
+/// DEĞERİNE bağlı (`CountdownSchedule.kimlik`, tam saniye): bilinmeyen → bilinen, bilinen → bilinmeyen ve bir bitişten
+/// ötekine (Arcade turu, P08 funding anı) geçişte takvim yeni bitişle yeniden kurulur — eski bitiş geçtikten sonra 60 sn'lik
+/// adımda saniye donmaz. Bedel: geçişte yaprak yeniden kurulur (o tek geçişte `numericText` canlandırması yok).
 struct SKSayacTakvimi<Icerik: View>: View {
     let takvim: CountdownSchedule
     let icerik: (TimelineViewDefaultContext) -> Icerik
@@ -188,6 +195,6 @@ struct SKSayacTakvimi<Icerik: View>: View {
 
     var body: some View {
         TimelineView(takvim) { icerik($0) }
-            .id(takvim.deadline == nil)
+            .id(takvim.kimlik)
     }
 }

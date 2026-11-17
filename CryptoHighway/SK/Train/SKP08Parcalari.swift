@@ -721,6 +721,7 @@ struct SKP08PozisyonSatiri: View {
                                    yukleniyor: mesgul, bas: kapat)
             }
         }
+        .id(g.funding.sonrakiMs)   // X347b: anlar kurulumda sabit — yeni funding anında iki anlık takvim yeniden kurulur
         .padding(normalize(12))
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
         .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
