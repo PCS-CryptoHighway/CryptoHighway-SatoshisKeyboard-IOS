@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X368 dalı · Onay 292 uygulaması (Kalem 3 · 4 · 5 · 2-dal yüzeyleri) (Ajan P) · **push yok**
+
+| Kalem | Yapılan | Commit |
+|---|---|---|
+| 3 (X370) | «— GOLD» geri (`PnlAnalysisView.swift:23`, `ef622f7e822e`); x368 G birimsizi RET sayar | ca86c6c3 |
+| 4 (X377) | çift fiyatı `SKCiftFiyati` → `P1XSymbol.tutar` (liste · vitrin · Terminal kartı; P1X ÷100, eşya «1.240,5 GOLD», yok/biçimsiz «—»); `sim.badge` liste başına bir, kaydırma dışında; `simulated_kapsam` FIYAT deseni yeni kapıyı görür (borç 5 kalır) | ba98076c · df0c2ef1'in öncesi (`fix(x377)` rol yazısı) |
+| 5 (X369) | iki kutu ortak oran, `seritBasamaklari` 1 · 0,92 · 0,84 · 0,76; yan yana › alt alta › son çare 32 + 0,76; Market kipi aynı; haplar 0,76; adaylar açık (aynı kimlikli iki `ForEach` cihazda çökertti) | 43202076 · çökme onarımı |
+| 2 (dal yüzeyleri) | liste + çip kalıcı «—» → «24 saatlik değişim BİLİNMİYOR»; PNL gold → «GOLD BİLİNMİYOR»; yeni çift `a11y.noun.change24h` | 6906526d |
+
+- **Sapma (karar gerekebilir):** liste mührünün yazısı `rdlYazi(.satir)` (HistoryView'un sabit 7 pt'si `dinamik_tip_guard` mandalını 1980 → 1981 kırıyordu; anayasa R12, taban yalnız düşer). Kapsül (dolgu, çizgi, renk) HistoryView ile aynı.
+- **Ölçüm:** `TF-2017-kanit/x368-pro-emir/x369-emir-kutu-olcum.txt`: kesik sayı / hap 0 (eski 12). 402 TR varsayılan: 4 hane yan yana 0,92 · 6 hane yan yana 0,76 · 7 hane alt alta 1,00. Cihazda 7 haneye geçişte LONG tuşu ve tuş takımı **0 pt** kaydı (fazla yükseklik boşluktan düştü; kareler `tr-o292-x369-6hane.png` ↔ `-7hane-alt-alta.png`, LONG y aynı).
+- **Kanıt:** build ✓ · filo **652, kırmızı yok** · mutasyon 51/51 · NOBET_TABANI 652. Kareler `sonra/tr-o292-*` (X369 4 / 6 / 7 hane · X377 liste + mühür). PNL karesi ölçülemedi (çekmecede PNL satırı kaydırma ister; süre).
+- **Cihaz:** 08:00–08:02 (çökme, aday geri) · 08:16–08:19; dil TR, kabuk SK, emir yok; aday `a78036dcf389` geri, kilit bırakıldı. Çökme raporu `x369-cokme-viewthatfits-foreach.ips`.
+
 ## 2026-11-17 · iOS X368 dalı · tur 16 delta (Ajan P) · **push yok**
 
 - **K1′:** çip ve liste satırında yüzde metninin zincirinde tek renk ataması (iç `foregroundStyle` / `foregroundColor` / `tint` gölgeler); mutasyon 34/34 (M35 · M36).
