@@ -30,6 +30,7 @@ GRAFIK = A + "Components/CryptoMarket/CandleStickGraph.swift"
 YON = A + "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift"
 KATMAN = A + "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift"
 MARKET = A + "View/Main/Market/Market.swift"
+KUTLAMA = A + "Components/Animations/PnLCelebrationOverlay.swift"
 
 MUTANTLAR = [
     # R — yuvarlanan sıfır nötr (X364)
@@ -54,6 +55,15 @@ MUTANTLAR = [
     ("M13 24 sa çipi ham işaret (arama satırı)", FAV, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
      '(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
     ("M14 yüzde rengi tek kuraldan kopar", PARCA, "    skYonRengi(SKSanalDolar.yuzdeYonu(pct))\n", "    pct < 0 ? .rdlZarar : .rdlVeri\n", "R"),
+    ("M40 kutlama rengi ham işaretten (küçük zarar kırmızı «$0,00»)", KUTLAMA,
+     ": skYonRengi(P1XSymbol.yon(p.pnlUsd), kar: worn?.accent ?? .brandCyan, zarar: .brandRed, notr: .rdlMetin)",
+     ": ((p.pnlUsd >= 0) ? (worn?.accent ?? .brandCyan) : .brandRed)", "R"),
+    ("M41 kutlama nötrü soluk (kahraman tonu değil)", KUTLAMA,
+     "skYonRengi(P1XSymbol.yon(p.pnlUsd), kar: worn?.accent ?? .brandCyan, zarar: .brandRed, notr: .rdlMetin)",
+     "skYonRengi(P1XSymbol.yon(p.pnlUsd), kar: worn?.accent ?? .brandCyan, zarar: .brandRed)", "R"),
+    ("M42 kutlama alt satırı tutarın rengini okur", KUTLAMA, "            altAccent: subAccent,\n", "", "R"),
+    ("M43 alt satır Text'i accent okur", KUTLAMA, ".foregroundStyle((spec.altAccent ?? spec.accent).opacity(0.75))",
+     ".foregroundStyle(spec.accent.opacity(0.75))", "R"),
     # G — tek grafik isteği (X372)
     ("M15 kapı yok (X372 kusuru: iki istek)", MVM,
      "        if SKGrafikIstekTekligi.ikinciMi(ucusta: grafikUcusu, sonNo: grafikIstekNo, anahtar: ucusAnahtari, simdi: simdi) { return }\n", "", "G"),
@@ -101,7 +111,7 @@ KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
 
 
 def kopya(hedef: Path) -> None:
-    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, KUTLAMA, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
                 "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
                 "CryptoHighway/Utils/BuyukHarf.swift"):
         d = hedef / rel

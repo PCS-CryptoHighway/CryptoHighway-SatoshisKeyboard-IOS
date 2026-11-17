@@ -11,6 +11,9 @@ NÖBET — X364 · X365 · X372 (TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1
      değişim çipleri (`CoinAction` · `FavoritesCoins`) metnin kendi işaretinden (`skMetinYonu`): işaretsiz «%0,00» nötr.
      swiftc: `P1XSymbol.yon` −0,4 P1X → 0 · −0,5 → −1 · +0,4 → 0 · biçimsiz → 0; `skMetinYonu` «%0,00» 0 · «-%0,10» −1 ·
      «+0.30%» 1 · «—» 0.
+     Kapanış kutlaması (`RealizeSpec.fromPnL`, Onay 292 kalem 1): kahraman tutar rengi `skYonRengi(P1XSymbol.yon(p.pnlUsd)
+     …, notr: .rdlMetin)` (büyük değer → rdlMetin), alt satır (yüzde) kendi basılan metninden (`skMetinYonu(sub)`,
+     `altAccent`), iki alt satır `Text`i de `spec.altAccent ?? spec.accent`; renk ham `pnlUsd >= 0`dan değil.
   G  TEK GRAFİK İSTEĞİ (X372) — yanlış coin dönüşünde aynı saniyede iki `/market/chart` (Piyasa `onAppear` D1 `start` +
      grafik bölümünün `.task`ı). `SKGrafikIstekTekligi.ikinciMi` KOŞAR (swiftc): aynı numara + anahtar + < 2 sn → ikinci;
      başka sembol / aralık / sahip, ilerlemiş numara (devir), 2 sn ve sonrası, uçuş yok → yeni istek. `MarketViewModel.start`
@@ -62,6 +65,7 @@ F = {
     "yon": "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift",
     "katman": "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift",
     "market": "View/Main/Market/Market.swift",
+    "kutlama": "Components/Animations/PnLCelebrationOverlay.swift",
 }
 # `SKSanalDolar.yon`un derlenebilir kapanışı (sk_pnl_renk_guard'ın kaynak listesi).
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
@@ -211,6 +215,20 @@ def yasa_r(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
             r.append(f"{F[ad]}: tutar Text'i tutar rengini okumuyor ({text_rengi(t, 'pnlValueText') or 'yok'})")
         if text_rengi(t, "pnlPercentText") != "pnlPercentColor":
             r.append(f"{F[ad]}: yüzde Text'i yüzde rengini okumuyor ({text_rengi(t, 'pnlPercentText') or 'yok'})")
+    k = kod(h["kutlama"])
+    fp = govde(k, "static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec")
+    if not re.search(r"let accent: Color = isLiq \? \.brandRed\s*: skYonRengi\(P1XSymbol\.yon\(p\.pnlUsd\), kar: worn\?\.accent \?\? \.brandCyan, "
+                     r"zarar: \.brandRed, notr: \.rdlMetin\)", fp):
+        r.append("kutlama: kahraman tutar rengi basılan cent'ten (skYonRengi · P1XSymbol.yon · notr rdlMetin) değil (Onay 292 k1)")
+    if not re.search(r"let subAccent: Color\? = isLiq \? nil\s*: skYonRengi\(skMetinYonu\(sub\), kar: worn\?\.accent \?\? \.brandCyan, "
+                     r"zarar: \.brandRed, notr: \.rdlMetin\)", fp):
+        r.append("kutlama: alt satır (yüzde) kendi basılan metninden boyanmıyor")
+    if "altAccent: subAccent," not in fp:
+        r.append("kutlama: alt satır rengi spec'e geçmiyor")
+    if k.count(".foregroundStyle((spec.altAccent ?? spec.accent).opacity(0.75))") != 2 or ".foregroundStyle(spec.accent.opacity(0.75))" in k:
+        r.append("kutlama: iki alt satır Text'i altAccent okumuyor")
+    if re.search(r"let accent: Color = [^\n]*isProfit", fp):
+        r.append("kutlama: renk ham isProfit (pnlUsd >= 0) dalından")
     for ad in ("cip", "fav"):
         t = kod(h[ad])
         if "skYonRengi(skMetinYonu(pnl)" not in t:
