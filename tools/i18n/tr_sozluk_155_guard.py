@@ -65,7 +65,7 @@ TR_LPROJ = UYG / "Localization" / "tr.lproj"
 EN_LPROJ = UYG / "Localization" / "en.lproj"
 PAKET = KOK / "ContentPacks"
 DEFTERLER = sorted((KOK / "tools" / "i18n").glob("*_onaysiz_tr.txt"))
-MARKET = UYG / "View" / "Main" / "Market" / "Market.swift"
+MARKET = UYG / "View" / "Main" / "Market" / "PiyasaKapatTuslari.swift"   # X403: kapat tuşları kendi tipinde (Onay 294 3.b)
 ENVANTER_SATIRI = UYG / "Components" / "Inventory" / "InventoryPageItem.swift"
 RAFINE_VM = UYG / "ViewModel" / "RefinementViewModel.swift"
 YEDEKLER = [
@@ -349,10 +349,10 @@ def main() -> int:
     # K1 market kapat düğmeleri
     market = MARKET.read_text(encoding="utf-8") if MARKET.exists() else ""
     if re.search(r'closeButton\([^)]*text:\s*"Close', market):
-        bulgu.append("K1 Market.swift kapat düğmesi sabit EN dize taşıyor (TR'de 'Close Short' basılır)")
+        bulgu.append("K1 Piyasa kapat düğmesi sabit EN dize taşıyor (TR'de 'Close Short' basılır)")
     for a in ("market.close.short", "market.close.long", "market.close.all"):
         if f'AppLocale.t("{a}")' not in market:
-            bulgu.append(f"K1 Market.swift {a} kullanılmıyor")
+            bulgu.append(f"K1 Piyasa kapat düğmeleri {a} kullanılmıyor")
     for a in ("market.close.short", "market.close.long"):
         if re.search(r"(?:Long|Short)[’']", tr_deger.get((L, a), "")):
             bulgu.append(f"K1 TR {a} İngilizce kelimeye ek (KARAR 57 d)")
