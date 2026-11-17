@@ -21,6 +21,9 @@
   ✓ M47 son çare ölçeksiz → B3 (rc=1, beklenen 1)
   ✓ M48 makro kendi ölçeğine döner → B4 (rc=1, beklenen 1)
   ✓ M49 kart oranı sabit → B4 (rc=1, beklenen 1)
+  ✓ M58 yatay uç uzun biçime döner → E7 (rc=1, beklenen 1)
+  ✓ M59 dikey uç uzun biçime döner → E7 (rc=1, beklenen 1)
+  ✓ M60 ara sayı kısaltılır → E7 (rc=1, beklenen 1)
   ✓ M50 dizilim bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ M51 uzun ufuk etiketi satır eniyle → B5 (rc=1, beklenen 1)
   ✓ M52 makro hüküm satır eniyle → B5 (rc=1, beklenen 1)
@@ -48,4 +51,4 @@
   ✓ M24 SKMetinSozlesmesi yok → V1 (rc=2, beklenen 2)
   ✓ K3 yorumda sabit oran yeşil kalır (rc=0)
   ✓ K1 yorumda eski skTekSatir yeşil kalır (rc=0)
-X384 + X385 mutasyon: 50/50
+X384 + X385 mutasyon: 53/53
