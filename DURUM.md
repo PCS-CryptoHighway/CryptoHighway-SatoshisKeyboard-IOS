@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X405 — `.strings` iç içe blok yorum (Gün Defteri tablosu 42 satırın 2'sini okutuyordu) · Ajan X405 · dal `sk-x405-strings-yorum`, taban `origin/sk` **7f7de24c** (NT 659) · worktree `IOS-x405` · dd `~/sk-data/dd-x405` · **push yok, iniş orkestranın (1116a9d7)**
+
+| Adım | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| 1 · DayLedger yorumu | Kök `730861266` (Onay 288 G10): `{en,tr}.lproj/DayLedger.strings` blok yorumunun İÇİNE `` `/* [K] */` `` yazıldı → yorum orada erken kapandı, kalan metin çöp; Apple ayrıştırıcısı (`plutil`) iki tabloda da **2 / 42** anahtar okudu (oyuncuda 40 satır ham anahtar / varsayılan). Yorum aynı anlamla iç içe işaretsiz yazıldı («satır başındaki blok yorum içindeki `[K]` mührünü»). Anahtar = değer satırları bayt bayt aynı; `plutil` şimdi **42 / 42**, JSON `730861266^` ile birebir eşit (iki dil) | (bu commit) | — |
+
 ## 2026-11-17 · iOS X395 — Onay 294 Kalem 2.f–2.g (KARAR 44 c «Active Rewards / Aktif Ödüller» + ⓘ bar H2O) · dal `sk-x395-aktif-odul` ← origin/sk a1b7d5ad · worktree `../IOS-x395` · Server eşi `Server-x395` 1639146b (+ SK app a8fca63) · **push yok, Server zinciriyle aynı pencerede iner**
 - **2.f (ayna):** `SK_SUNUCU_WORKTREE=Server-x395 python3 tools/sk-bilgi/ayna.py --yaz` → `SK/Bilgi/icerik/bar.icerik.json:43` R3 `241a04ab0128` · `icerik-tr/bar.icerik.tr.json:35` R4 `b56680a58708` · `AYNA.json` iki özet; `--denetle` ✅ taze.
 - **2.g (söz):** `Lz-en:2653, 493` + `Lz-tr:2596, 437` → R1 «Active Rewards» `cf1edafe4b1e` / «Aktif Ödüller» `f3ef7d95c440` · `Lz-en:2655, 449` + `Lz-tr:2598, 393` → R2 «Check back later for new rewards.» `1fbf5bd731d9` / «Yeni ödüller için sonra tekrar bak.» `9bcbdc095244` (`:393`'ün «sonra dön»ü de R2'ye indi). Yalnız değerler; anahtarlar aynen (KARAR 44 d). Train, `consent.marketing.body`, `rewards.campaign.*` dokunulmadı.

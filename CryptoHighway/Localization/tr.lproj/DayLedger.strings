@@ -27,8 +27,9 @@
 "dayLedger.title" = "GÜN DEFTERİ";
 "dayLedger.row" = "Gün Defteri";
 /* [K] — doktrin damgası, TR'de de EN kalır. (Onay 288 NOT-3, 2026-11-16:
-   ortak ayrıştırıcı `tools/ortak/kaynak.py` satır başındaki `/* [K] */`'yı
-   CANLI kayıt ve mührün kanonik yazımı sayar; önceki "aynı satırdaki yorum
+   ortak ayrıştırıcı `tools/ortak/kaynak.py` satır başındaki blok yorum
+   içindeki `[K]` mührünü (kaydın önünde, aynı satırda) CANLI kayıt ve
+   mührün kanonik yazımı sayar; önceki "aynı satırdaki yorum
    kaydı ÖLÜ sayar" notu bayattı. Bu mührün satır başına çekilmesi ayrı kalem.) */
 "dayLedger.mantra" = "FOUR CLOCKS TURN. ONE DOES NOT.";
 "dayLedger.intro" = "Bugün harcadığın her şey yazılı: hangi hakkı kullandın, ne kadarı kaldı, hangi saate bağlı ve hangi katman hiçbirine bağlı değil.";
