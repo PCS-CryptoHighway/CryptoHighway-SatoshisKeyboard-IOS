@@ -79,7 +79,7 @@ IZIN_O1 = {
 IZIN_O2 = {
     "ViewModel/AchievementsViewModel.swift": 1,          # hesap; progress okunduysa(cuzdan)
     "Components/Silkroad/BuyItemSheet.swift": 1,         # purseAmount → yeterlilik kapısı
-    "Components/CryptoMarket/LeverageLimitMarket.swift": 1,  # kaydırıcı MAX
+    # X401: LeverageLimitMarket kaydırıcı MAX izni KALKTI — tavan artık `SKEmirTusuGorunumu.kaydiriciTavani` (bilinmeyen 0).
     "View/Main/Terminal/NewTerminalViewModel.swift": 1,  # alınabilir MAX
     "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift": 1,  # numpad MAX
 }
