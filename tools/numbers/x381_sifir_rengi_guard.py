@@ -191,6 +191,10 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
     if len(renk_ata.findall(zincir)) != 1 or zincir.count(".foregroundStyle(color)") != 1:
         y.append(f"{F['stats']}: `changeItem` yüzde metninde {len(renk_ata.findall(zincir))} renk ataması "
                  "(yalnız `.foregroundStyle(color)` olmalı; tanımlı renk çizimde kullanılmıyor)")
+    # 26. denetim B (a') aynı sınıf: PnL kartı rengi de tam satır (`return … , notr: .rdlMetin)` sonuna ek yok).
+    bilgi_pin = "return skYonRengi(P1XSymbol.yon(signal), kar: Color.brandGreen, zarar: Color.brandRed, notr: .rdlMetin)"
+    if tam_satir(kod(h["bilgi"]), bilgi_pin) != 1:
+        y.append(f"{F['bilgi']}: PnL kartı rengi tam satır {tam_satir(kod(h['bilgi']), bilgi_pin)} (satır sonuna ek yok: {bilgi_pin[:60]}…)")
     pv = govde(kod(h["akt"]), "func PnlValueView(")
     if tam_satir(pv, AKT_PIN) != 1:
         y.append(f"{F['akt']}: PnL çipi rengi tam satır {tam_satir(pv, AKT_PIN)} (satır sonuna ek yok: {AKT_PIN[:60]}…)")

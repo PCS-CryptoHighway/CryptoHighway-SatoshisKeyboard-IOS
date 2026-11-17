@@ -103,6 +103,9 @@ MUTANTLAR = [
     ("E1c cüzdan uPnL pin sonuna .opacity(0)", CUZDAN,
      "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)\n",
      "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH).opacity(0)\n", "Y"),
+    ("E1d PNL kartı pin sonuna .opacity(0)", BILGI,
+     "return skYonRengi(P1XSymbol.yon(signal), kar: Color.brandGreen, zarar: Color.brandRed, notr: .rdlMetin)\n",
+     "return skYonRengi(P1XSymbol.yon(signal), kar: Color.brandGreen, zarar: Color.brandRed, notr: .rdlMetin).opacity(0)\n", "Y"),
     # H — süpürme: yeni yüzey ham işaretle girer
     ("M19 yeni yüzey ham işaretten yeşil", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View { Text(\"x\").foregroundStyle(v >= 0 ? Color.rdlKazancCH : Color.rdlZararCH) } }\n", "H"),
