@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X366 / X367 denetim tur 18 (ŞARTLI) kapanışı + X383 ölçümü (Ajan R) · dal `sk-x366-yonlendirme` (3accf16d üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Kök | Yapılan | Commit | Kanıt |
+|---|---|---|---|---|
+| 1 · X367 örtülü yol (madde 4) | Pro › LİDERLİK › Haftalık › avatar (profil Pro yığınına itilir, tahta `onDisappear`, `gorunurluk` 0) › çekmece › LİDERLİK: `raydaAc` yığını boşaltıp isteği aynı turda yazar (`SKKabukDurumu.swift` `raydaAc`); `LeaderBoard` `onChange` `ekranda` değilken silmeden dönüyordu, `onAppear` sonra geliyor | İki tüketici (Liderlik + Mağaza, tek kural) görünmezken gelen kendi isteğinin sırasını tutar (`bekleyenSira`), göründüğünde (`onAppear` → `bekleyeniUygula`) yalnız istek hâlâ duruyorsa uygular; başkası tüketince (nil) bekleyen düşer. Mağaza'da örtülü yol bugün yok (itme yolu yalnız Mağaza üstteyken), kalıp yine aynı | 8171313d | XCUITest `testX367Ortulu` ✓ (klon): V1 avatar → çekmece · V2 avatar › Kazanım Sicili → çekmece · V3 avatar → itilen ekranın ray çipi: üçü de Haftalık → **Günlük** (`sonra/x367-v1…v3-*`). Önce hâli cihazda ölçülmedi (kâğıt üstü, denetim) |
+| 2 · nöbet deliği (madde 5) | K / Y satırı düz listede aranıyordu: koşula gömülen satır yeşil kalıyordu | `x366_yonlendirme_guard` yalnız gövdenin ÜST düzey deyimlerini okur (süslü derinlik 0), açık çip / sekme okumasını birebir ister; yeni B yasası (örtülü yol) | 8b51d702 | Mutasyon **33/33** (denetimin üç kaçağı M21–M23 + M24 + B M25–M31) |
+| 3 · X383 dönem menüsü | `ExpandablePicker.swift:39-55` (ok `Button`) + `:70-76` (kutu `onTapGesture`) aynı durumu çeviriyor — ölçüldü: SwiftUI dokunuşu tek işleyiciye veriyor | **Kusur değil, kod yazılmadı** | — | XCUITest `testX383Menu` ✓: kutuya 20 dokunuş → 20 / 20 çevrildi (10 açıldı · 10 kapandı) · oka (`CaretDown`) 20 → 20 / 20 · seçenek 10 / 10 doğru · yanlışlıkla açılan alt sayfa 0 (`sonra/x383-*`). Önceki «araçla oynak» gözlemi aracın dokunuşudur (avatar dahil her yerde `duration` 0,15 gerekti) |
+
+**`ExpandablePicker` çağıranları:** `LeaderBoardFilterBar.swift:61` (dönem) · `:71` (modül) · önizleme `ExpandablePicker.swift:164`; `LeaderBoardFilterBar` tek çağıranı `LeaderBoard.swift`. Başka yer yok.
+
+- **Nöbet / mutasyon:** x366 **33/33** · x348 **73/73** (M literalleri yeni tüketici biçimine) · filo **652 nöbet, kırmızı yok** · **NOBET_TABANI 652** (değişmedi) · Debug + test build `SUCCEEDED`.
+- **Kilit:** klon `SK-x258` 08:15:05–08:16:13 (test aracı hatası, düzeltildi) · 08:26:41–08:29:25 · 08:37:37–08:40:08; `SK-ork-2017`'ye bu turda girilmedi (aday `a78036dcf389` kurulu kaldı). Klon kapatıldı.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X366 + X367 yönlendirme (TF 2017 son doğrulama 5cedb065 RAPOR-AKIS-1 satır 63 · 66 · Ajan R) · dal `sk-x366-yonlendirme` (5cedb065 üstüne) · worktree `IOS-x258` · **push yok, iniş orkestranın**
 
 | Kalem | Kök | Yapılan | Commit | Kanıt |

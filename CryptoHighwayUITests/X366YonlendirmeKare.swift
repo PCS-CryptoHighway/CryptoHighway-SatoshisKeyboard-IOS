@@ -9,6 +9,9 @@
 //    · testX366Magaza   — çekmece › GOLD (Mağaza itilir): Paketler → çekmece › GOLD → Gold? (X348 hâlâ) ·
 //                          avatar → profil → KENARDAN geri → Mağaza? (derinlik 2) · avatar → ORTADAN geri → Mağaza?
 //    · testX366Siralama — Sıralama çipi (derinlik 1): avatar → profil → kenardan geri → Sıralama?
+//    · testX367Ortulu    — denetim tur 18 madde 4: Haftalık → (tahtanın üstüne ekran itilir) → aynı çağrı → Günlük?
+//                          V1 avatar → çekmece · V2 avatar → Kazanım Sicili → çekmece · V3 avatar → itilen ekranın ray çipi
+//    · testX383Menu      — dönem menüsü: kutuya 20 · oka 20 dokunuş (açıldı / kapandı sayısı) · seçenek 10 seçim
 //  `TEST_RUNNER_SK_KARE_DIZIN` · `TEST_RUNNER_SK_ETIKET`. Perf YOK.
 //
 
@@ -44,10 +47,17 @@ final class X366YonlendirmeKare: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", ad)).allElementsBoundByIndex.filter { $0.exists }
     }
 
-    private func gorunur(_ app: XCUIApplication, _ ad: String) -> Bool { ogeler(app, ad).contains { $0.isHittable } }
+    /// Ekranda, çerçevesi geçerli ve dokunulabilir (çerçevesiz / ekran dışı öğede `isHittable` testi düşürür).
+    private func vurulur(_ e: XCUIElement) -> Bool {
+        let f = e.frame
+        guard e.exists, f.width > 1, f.height > 1, f.midX > 0, f.midX < 430, f.midY > 0, f.midY < 940 else { return false }
+        return e.isHittable
+    }
+
+    private func gorunur(_ app: XCUIApplication, _ ad: String) -> Bool { ogeler(app, ad).contains { vurulur($0) } }
 
     private func dokun(_ app: XCUIApplication, _ ad: String, enAz y: CGFloat = 0, enCok yMax: CGFloat = 10_000) -> Bool {
-        guard let e = ogeler(app, ad).first(where: { $0.isHittable && $0.frame.midY >= y && $0.frame.midY <= yMax }) else {
+        guard let e = ogeler(app, ad).first(where: { vurulur($0) && $0.frame.midY >= y && $0.frame.midY <= yMax }) else {
             iz("dokunulamadı «\(ad)»")
             return false
         }
@@ -60,7 +70,7 @@ final class X366YonlendirmeKare: XCTestCase {
         guard dokun(app, "Menü") || dokun(app, "Menu") else { return false }
         sleep(1)
         for _ in 0..<12 {
-            if let e = ogeler(app, satir).first(where: { $0.isHittable && $0.frame.minX < 120 && $0.frame.midY > 200 && $0.frame.midY < 760 }) {
+            if let e = ogeler(app, satir).first(where: { vurulur($0) && $0.frame.minX < 120 && $0.frame.midY > 200 && $0.frame.midY < 760 }) {
                 e.tap()
                 sleep(2)
                 return true
@@ -83,12 +93,12 @@ final class X366YonlendirmeKare: XCTestCase {
     /// Filtre çubuğundaki seçili değer: y < 400 bandında görünen dönem adı.
     private func donem(_ app: XCUIApplication) -> String {
         ["Günlük", "Haftalık", "Aylık", "Daily", "Weekly", "Monthly"]
-            .filter { ad in ogeler(app, ad).contains { $0.isHittable && $0.frame.midY < 400 } }.joined(separator: "+")
+            .filter { ad in ogeler(app, ad).contains { vurulur($0) && $0.frame.midY < 400 } }.joined(separator: "+")
     }
 
     private func modul(_ app: XCUIApplication) -> String {
         ["Crypto Market", "Laser Focus Again", "Streak", "Mind League"]
-            .filter { ad in ogeler(app, ad).contains { $0.isHittable && $0.frame.midY < 400 } }.joined(separator: "+")
+            .filter { ad in ogeler(app, ad).contains { vurulur($0) && $0.frame.midY < 400 } }.joined(separator: "+")
     }
 
     private func kenardanGeri(_ app: XCUIApplication) {
@@ -131,7 +141,7 @@ final class X366YonlendirmeKare: XCTestCase {
         // Modül.
         _ = dokun(app, "Crypto Market", enCok: 400)
         sleep(1)
-        let secenek = ["Laser Focus Again", "Streak", "Mind League"].first { ad in ogeler(app, ad).contains { $0.isHittable } }
+        let secenek = ["Laser Focus Again", "Streak", "Mind League"].first { ad in ogeler(app, ad).contains { vurulur($0) } }
         if let secenek { _ = dokun(app, secenek, enAz: 300) }
         sleep(2)
         let m5 = modul(app)
@@ -184,10 +194,93 @@ final class X366YonlendirmeKare: XCTestCase {
         sleep(2)
         kaydet("x366-siralama-1-profil")
         kenardanGeri(app)
-        let s = !ogeler(app, "Günlük").filter { $0.isHittable }.isEmpty && !gorunur(app, "Kazanım Sicili")
+        let s = !ogeler(app, "Günlük").filter { vurulur($0) }.isEmpty && !gorunur(app, "Kazanım Sicili")
         iz("kenardan geri → Sıralama=\(s)")
         kaydet("x366-siralama-2-kenardan-geri")
         XCTAssertTrue(s)
+        app.terminate()
+    }
+
+    // MARK: - X367 · örtülü tahta (denetim tur 18 madde 4)
+
+    private func ortuluDene(_ app: XCUIApplication, _ ad: String, alt: String?, ray: Bool) {
+        donemSec(app, "Haftalık")
+        let d1 = donem(app)
+        _ = dokun(app, "Profil", enCok: 120)
+        sleep(2)
+        if let alt { _ = dokun(app, alt, enAz: 200); sleep(2) }
+        kaydet("x367-\(ad)-1-ortulu")
+        if ray {
+            let bas = app.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<5 where !ogeler(app, "LİDERLİK TABLOLARI").contains(where: { vurulur($0) && $0.frame.midY < 200 }) {
+                bas.withOffset(CGVector(dx: 340, dy: 124)).press(forDuration: 0.05, thenDragTo: bas.withOffset(CGVector(dx: 120, dy: 124)))
+                usleep(800_000)
+            }
+            _ = dokun(app, "LİDERLİK TABLOLARI", enCok: 200)
+            sleep(2)
+        } else {
+            XCTAssertTrue(cekmece(app, "LİDERLİK TABLOLARI"))
+        }
+        let d2 = donem(app)
+        iz("\(ad): önce \(d1) → aynı çağrı → dönem=\(d2)")
+        kaydet("x367-\(ad)-2-ayni-cagri")
+        XCTAssertEqual(d1, "Haftalık")
+        XCTAssertEqual(d2, "Günlük")
+    }
+
+    func testX367Ortulu() {
+        let app = baslat(["-sk_dunya", "pro", "-sk_yol", "leaderboards"])
+        iz("giriş dönem=\(donem(app))")
+        ortuluDene(app, "v1-avatar-cekmece", alt: nil, ray: false)
+        ortuluDene(app, "v2-alt-sayfa-cekmece", alt: "Kazanım Sicili", ray: false)
+        ortuluDene(app, "v3-avatar-ray-cipi", alt: nil, ray: true)
+        app.terminate()
+    }
+
+    // MARK: - X383 · dönem menüsü ölçümü
+
+    private func menuAcik(_ app: XCUIApplication) -> Bool { gorunur(app, "Aylık") }
+
+    func testX383Menu() {
+        let app = baslat(["-sk_dunya", "pro", "-sk_yol", "leaderboards"])
+        guard let yazi = ogeler(app, "Günlük").first(where: { vurulur($0) && $0.frame.midY < 400 }) else {
+            iz("X383 dönem kutusu bulunamadı: ölçülemedi")
+            XCTFail("kutu yok")
+            return
+        }
+        let f = yazi.frame
+        let ok = app.buttons.allElementsBoundByIndex.first {
+            $0.exists && abs($0.frame.midY - f.midY) < 16 && $0.frame.minX > f.maxX && $0.frame.maxX < app.frame.width / 2
+        }
+        iz("X383 kutu yazısı \(Int(f.minX)),\(Int(f.midY)) · ok düğmesi \(ok.map { "\(Int($0.frame.midX)),\(Int($0.frame.midY)) «\($0.label)»" } ?? "ağaçta yok → koordinat")")
+        let okNokta = ok.map { $0.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)) }
+            ?? app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + 131, dy: f.midY))
+        let kutuNokta = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+        for (ad, nokta) in [("kutu", kutuNokta), ("ok", okNokta)] {
+            var dogru = 0, acilma = 0, kapanma = 0
+            var once = menuAcik(app)
+            for _ in 0..<20 {
+                nokta.tap()
+                usleep(700_000)
+                let simdi = menuAcik(app)
+                if simdi != once { dogru += 1; if simdi { acilma += 1 } else { kapanma += 1 } }
+                once = simdi
+            }
+            iz("X383 \(ad): 20 dokunuşta durum \(dogru) kez çevrildi (açıldı \(acilma) · kapandı \(kapanma))")
+            if menuAcik(app) { kutuNokta.tap(); usleep(700_000) }
+        }
+        kaydet("x383-1-dokunus-sonu")
+        var secim = 0, sayfa = 0
+        for i in 0..<10 {
+            let hedef = i % 2 == 0 ? "Haftalık" : "Günlük"
+            for _ in 0..<2 where !menuAcik(app) { kutuNokta.tap(); usleep(700_000) }
+            _ = dokun(app, hedef, enAz: f.maxY + 10)
+            sleep(1)
+            if gorunur(app, "VİTRİNİNİ DİZ") { sayfa += 1; app.swipeDown(); sleep(1) }
+            if donem(app) == hedef { secim += 1 }
+        }
+        iz("X383 seçenek: 10 seçimin \(secim)'i doğru · yanlışlıkla açılan alt sayfa \(sayfa)")
+        kaydet("x383-2-secim-sonu")
         app.terminate()
     }
 }
