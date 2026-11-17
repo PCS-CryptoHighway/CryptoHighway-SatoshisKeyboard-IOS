@@ -1,3 +1,13 @@
+## 2026-11-17 · iOS X394 (Onay 293 kalem 1–3) · X386 (EN tuş takımı ondalık) · nöbet sertleştirme (x368 · x366 · x365) — Ajan Z2b · dal `sk-x394-soz-kararlari`, taban **290c27f2** · worktree `IOS-x260` · dd `~/sk-data/dd-x260` · **push yok, iniş orkestranın**
+
+Kanıt `TF-2017-kanit/x394-soz-kararlari/`. Bağlayıcı kaynak `DENETIM-TR-ONAY-293.md` (Kesin baytlar + Uygulama).
+
+| Adım | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| X394 kalem 1 · Streak adı | EN `Localizable.strings` 5 satır: `purchase.path.dayStreak` «DAILY STREAK» · `…Gain` «DAILY STREAK · +%@» · `a11y.noun.dayStreak` «Daily Streak» · `omegatsu.result.dailyStreakBonus` «Daily Streak bonus» · `streak.hero.sub.days` «DAILY STREAK» (büyük; «Daily Streak» denendi → `tr_buyuk_ad_guard` K1 🔴 `StreakHubView.swift:414`). TR + Swift değişmez. Çivi `tr_gorulen_uc_guard` S6 (EN beş bayt + ölçü «day streak»), mutasyon 16/16 | (bu commit) | baytlar `x394-soz-kararlari/baytlar.md` |
+
+Sıradaki: kalem 2 (Item Terminal şeridi `RDLCarpanliMetin`).
+
 ## 2026-11-17 · iOS X381 tur 6 — PnLInfoCard pini de tam satır (26. denetim B (a') aynı sınıf; nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · **push yok; iniş orkestranın (1116a9d7)**
 
 - **`c168518f` (nöbet):** `PnLInfoCard` `return skYonRengi(P1XSymbol.yon(signal), …, notr: .rdlMetin)` pini `tam_satir` ile (satır başı / sonu çapalı). Tur 5'in «açık» satırı kapandı: x381'in dört `Color` tanım pininin hepsi artık tam satır.

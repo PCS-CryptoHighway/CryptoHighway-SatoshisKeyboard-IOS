@@ -32,6 +32,12 @@ satırı 393 pt'de sığmayınca yatay kaydırmaya düşüyor, HELP kenarda kesi
      gün"); `ZeroLaw.daysVoice` sayılı dalda ölçü anahtarını
      (`a11y.noun.dayStreak.count`), sıfır dalında adı okur.
   S5 SWIFT — TR Swift literalinde (yorum dışı) sayısız "günlük Streak" yok.
+  S6 EN AD (Onay 293 kalem 1, 2026-11-17) — EN tablo da adı söyler (KARAR 60 a
+     «her yüzeyde Daily Streak … EN = TR»): beş anahtarın EN değeri okur
+     dosyasının kesin baytı (`DENETIM-TR-ONAY-293.md` › Kesin baytlar ›
+     Kalem 1). `streak.hero.sub.days` BÜYÜK saklanır (`.buyukHarf(.dil)`
+     bağlamı; «Daily Streak» `tr_buyuk_ad_guard` K1'i kırar). Ölçüler
+     (`a11y.noun.dayStreak.count` «day streak») değişmez.
   S2 SAYI ÖLÇÜSÜ GÖRÜLÜYOR — sayılı "N günlük Streak" ≥ 5 (dedektör kör değil).
   L1 SÜTUN — `LeaderBoardListView` başlığında verbatim RANK/USERNAME/SCORE
      yok; üç `leaderboard.col.*` anahtarı `AppLocale.t` ile okunur.
@@ -60,6 +66,13 @@ ISTISNA = {
     ("Localizable", "a11y.noun.dayStreak.count"):
         "64 a — VoiceOver sayı ölçüsü: `a11y.days.has` \"%1$d %2$@\" → \"5 günlük Streak\"",
 }
+# Onay 293 kalem 1 — EN kesin baytlar (sha256[:12] okur dosyasında).
+EN_AD = {"purchase.path.dayStreak": "DAILY STREAK",
+         "purchase.path.dayStreakGain": "DAILY STREAK · +%@",
+         "a11y.noun.dayStreak": "Daily Streak",
+         "omegatsu.result.dailyStreakBonus": "Daily Streak bonus",
+         "streak.hero.sub.days": "DAILY STREAK",
+         "a11y.noun.dayStreak.count": "day streak"}
 SUTUN = {"leaderboard.col.rank": ("RANK", "SIRALAMA"),
          "leaderboard.col.username": ("USERNAME", "KULLANICI ADI"),
          "leaderboard.col.score": ("SCORE", "SKOR")}
@@ -98,6 +111,10 @@ def main() -> int:
     if loc.get("a11y.noun.dayStreak") != "Daily Streak":
         kirmizi.append(f"S4 · TR a11y.noun.dayStreak = \"{loc.get('a11y.noun.dayStreak')}\" ≠ \"Daily Streak\" "
                        "(sıfır cümlesi adı söyler, KARAR 60)")
+    en_loc = tablo("en", "Localizable")
+    for k, beklenen in EN_AD.items():
+        if en_loc.get(k) != beklenen:
+            kirmizi.append(f"S6 · EN {k} = \"{en_loc.get(k)}\" ≠ \"{beklenen}\" (Onay 293 kalem 1, KARAR 60 a)")
     zl = ZEROLAW.read_text(encoding="utf-8") if ZEROLAW.is_file() else ""
     m = re.search(r"static func daysVoice\b.*?\n    }\n", zl, re.S)
     dv = YORUM.sub("", m.group(0)) if m else ""
