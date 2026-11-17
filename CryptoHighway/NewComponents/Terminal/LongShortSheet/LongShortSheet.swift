@@ -589,7 +589,7 @@ struct LongShortSheet: View {
                         .rdlYazi(.mantra)
                         .foregroundStyle(Color.brandAmber)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
                     Spacer()
                 }
                 .padding(.vertical, normalizeHeight(6))
@@ -663,37 +663,49 @@ struct LongShortSheet: View {
         }
     }
 
-    /// X369 (denetim tur 16 şart 3) — iki kutu aynı rol: sayıları hep AYNI boyda, hiçbir metin boyunda kesik değil.
-    /// Basamaklar `SKEmirKutuDuzeni.swift` başında (yan yana ortak punto 32 → 28 → 24 · alt alta 32 · son çare ölçekli).
+    /// X369 · Onay 292 Kalem 5 (HÜKÜM C) — iki kutu (ödeme · Limit Fiyat) TEK oranla küçülür: var olan şerit merdiveni
+    /// `SKMetinSozlesmesi.seritBasamaklari` (1 · 0,92 · 0,84 · 0,76; `SKIkiKatman.swift`), taban punto 32. Karar geniş kutunun
+    /// metnine göre (`SKEsitIkiliDuzen`); 0,76'da da yan yana sığmazsa alt alta, aynı merdivenle (emsal
+    /// `SKPozisyonPaneli.swift:279`). Hiçbir dizilimde 0,76'nın altına inilmez; son çare punto 32 + `asgariOlcek`.
+    /// Market kipi (tek kutu) aynı kural.
     @ViewBuilder private var tutarVeLimitKutulari: some View {
+        let basamaklar = SKMetinSozlesmesi.seritBasamaklari
         if selectedOrderType == .limit {
             ViewThatFits(in: .horizontal) {
-                ForEach(Self.yanYanaPuntolari, id: \.self) { punto in
+                ForEach(basamaklar, id: \.self) { oran in
                     SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {
-                        usdAmountCard(punto: punto, olcekli: false)
-                        limitPriceCard(punto: punto, olcekli: false)
+                        usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
+                        limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)
+                    }
+                }
+                ForEach(basamaklar, id: \.self) { oran in
+                    VStack(spacing: normalizeHeight(8)) {
+                        usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
+                        limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)
                     }
                 }
                 VStack(spacing: normalizeHeight(8)) {
-                    usdAmountCard(punto: 32, olcekli: false)
-                    limitPriceCard(punto: 32, olcekli: false)
-                }
-                VStack(spacing: normalizeHeight(8)) {
-                    usdAmountCard(punto: 32, olcekli: true)
-                    limitPriceCard(punto: 32, olcekli: true)
+                    usdAmountCard(punto: Self.tabanPunto, olcekli: true)
+                    limitPriceCard(punto: Self.tabanPunto, olcekli: true)
                 }
             }
             .transition(.scale.combined(with: .opacity))
         } else {
-            usdAmountCard(punto: 32, olcekli: true)
+            ViewThatFits(in: .horizontal) {
+                ForEach(basamaklar, id: \.self) { oran in
+                    usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
+                }
+                usdAmountCard(punto: Self.tabanPunto, olcekli: true)
+            }
         }
     }
 
-    /// Yan yana dizilimin ortak puntoları (iki sayı aynı boy); 24'ün altı yerine alt alta dizilir (komşu sayının ¾'ü).
-    static let yanYanaPuntolari: [CGFloat] = [32, 28, 24]
+    /// İki kutunun büyük sayısının taban puntosu (merdiven bunu çarpar).
+    static let tabanPunto: CGFloat = 32
 
-    /// `olcekli`: yalnız son çare dizilimde sayı `minimumScaleFactor(0.5)` alır; öteki dizilimlerde ölçek 1 (sığmayan aday
-    /// `ViewThatFits`te elenir). Hap her dizilimde tek satır, eşik 0,7 (`SKOlcekliIdeal` kararda eşikle sayar).
+    /// `olcekli`: yalnız son çare dizilimde sayı `minimumScaleFactor(asgariOlcek)` alır (0,76; tabanın altı yok); öteki
+    /// dizilimlerde ölçek 1 (sığmayan aday `ViewThatFits`te elenir). Hap her dizilimde tek satır, eşik `asgariOlcek`
+    /// (`SKHapIdeali` kararda eşikle sayar).
     private func usdAmountCard(punto: CGFloat, olcekli: Bool) -> some View {
         VStack(spacing: 0) {
             // RDL §compliance (2026-05-10) — Apple Guideline 3.1.2
@@ -717,7 +729,7 @@ struct LongShortSheet: View {
             }
             .foregroundStyle(isLimitPriceActive ? Color.rdlSolukIkincil : Color.rdlMetin)
             .lineLimit(1)
-            .minimumScaleFactor(olcekli ? 0.5 : 1)
+            .minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)
             .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -739,7 +751,7 @@ struct LongShortSheet: View {
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
                     .accessibilityLabel(serbestMetni)
             }
             .modifier(SKHapIdeali())
@@ -781,7 +793,7 @@ struct LongShortSheet: View {
                 // X369 (rol kuralı): komşu «$ ile Öde» kutusunun büyük sayısıyla AYNI punto ve sığdırma — altı haneli TR
                 // fiyat («$64.674,00») yarım genişlikte iki satıra bölünüyordu; tur 16: tek başına küçülmesi de kusur.
                 .lineLimit(1)
-                .minimumScaleFactor(olcekli ? 0.5 : 1)
+                .minimumScaleFactor(olcekli ? SKMetinSozlesmesi.asgariOlcek : 1)
                 .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -797,7 +809,7 @@ struct LongShortSheet: View {
                     .foregroundStyle(Color.rdlSoluk)
                     // X369 (rol kuralı): komşu kutunun «serbest» hapıyla aynı tek satır (TR «Düzenlemek için dokun» bölünüyordu).
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
             }
             .modifier(SKHapIdeali())
             .padding(.vertical, normalizeHeight(4))

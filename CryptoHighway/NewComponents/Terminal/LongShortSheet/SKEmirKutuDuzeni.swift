@@ -2,12 +2,10 @@
 //  SKEmirKutuDuzeni.swift
 //  CryptoHighway
 //
-//  X369 (denetim tur 16 şart 3) — emir sayfasında «$ ile Öde» ve «Limit Fiyat» kutuları AYNI ROL: iki sayı aynı boyda
-//  çizilir ve hiçbir metin boyunda kesilmez. Kalıp `ViewThatFits` basamakları (emsal `SKPozisyonPaneli.swift:279`
-//  «sığmazsa iki satır»; `Layout` emsali `SKIzKodu.swift:693` `SKAkisDuzeni`):
-//    1. yan yana, iki kutu EŞİT yarım genişlikte, ortak punto 32 → 28 → 24 (iki sayı hep aynı boyda),
-//    2. sığmazsa alt alta, tam genişlik, punto 32 (ölçek 1),
-//    3. son çare alt alta + `minimumScaleFactor(0.5)` (yalnız en büyük erişilebilirlik boylarında 7+ haneli fiyat).
+//  X369 · Onay 292 Kalem 5 (HÜKÜM C) — emir sayfasında «$ ile Öde» ve «Limit Fiyat» kutuları AYNI ROL: iki sayı TEK oranla
+//  küçülür, var olan şerit merdiveniyle (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 0,84 · 0,76), taban punto 32;
+//  0,76'da da yan yana sığmazsa alt alta aynı merdivenle (emsal `SKPozisyonPaneli.swift:279` «yan yana ↔ alt alta»;
+//  `Layout` emsali `SKIzKodu.swift:693` `SKAkisDuzeni`). Hiçbir dizilimde 0,76'nın altına inilmez.
 //  `ViewThatFits` adayın İDEAL genişliğini ölçer; bu iki düzen ideal genişliği kararın doğru sorusuna çevirir.
 //
 
@@ -64,9 +62,9 @@ struct SKOlcekliIdeal: Layout {
     }
 }
 
-/// Kutu hapının ideal genişliği eşik (0,7) ile: `SKOlcekliIdeal` sarmalayıcısı.
+/// Kutu hapının ideal genişliği sözleşme tabanıyla (`asgariOlcek`, 0,76): `SKOlcekliIdeal` sarmalayıcısı.
 struct SKHapIdeali: ViewModifier {
     func body(content: Content) -> some View {
-        SKOlcekliIdeal(oran: 0.7) { content }
+        SKOlcekliIdeal(oran: SKMetinSozlesmesi.asgariOlcek) { content }
     }
 }
