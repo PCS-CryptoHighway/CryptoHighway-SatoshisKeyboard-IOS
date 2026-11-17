@@ -161,7 +161,7 @@ struct UserStats: View {
                     // kalır → rank geldiğinde layout sıçraması olmaz.
                     let rankText = ZeroLaw.rank(info.rank)
                     Text(rankText)
-                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 15 : 28), relativeTo: .caption2, weight: .black))
+                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 15 : 28), relativeTo: ZeroLaw.isWord(rankText) ? .footnote : .title2, weight: .black))
                         .tracking(ZeroLaw.isWord(rankText) ? 1.5 : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -180,7 +180,7 @@ struct UserStats: View {
                     // rekor dili: UNMARKED. Sahte skor uydurulmaz.
                     let scoreText = ZeroLaw.count(formatted: info.formattedScore, empty: ZeroLaw.unmarked)
                     Text(scoreText)
-                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(scoreText) ? 15 : 28), relativeTo: .caption2, weight: .black))
+                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(scoreText) ? 15 : 28), relativeTo: ZeroLaw.isWord(scoreText) ? .footnote : .title2, weight: .black))
                         .tracking(ZeroLaw.isWord(scoreText) ? 1.5 : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)

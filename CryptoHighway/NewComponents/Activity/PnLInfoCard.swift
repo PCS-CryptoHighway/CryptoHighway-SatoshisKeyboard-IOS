@@ -54,7 +54,7 @@ struct PnlInfoCard: View {
             // çağıranın para değerini sessizce kısaltırdı. Kart artık verilen
             // string'i AYNEN basar; sığmazsa rakam silmez, ölçekler.
             Text(value)
-                .font(.monoOlcekli(normalize(20), relativeTo: .caption2, weight: .bold))
+                .font(.monoOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

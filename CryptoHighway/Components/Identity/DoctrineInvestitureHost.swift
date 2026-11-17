@@ -166,7 +166,7 @@ struct DoctrineInvestitureHost: View {
             .frame(height: normalize(96))
 
             Text(String(format: AppLocale.t("identity.investiture"), displayName(line)))
-                .font(.monoOlcekli(normalize(16), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(16), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(Color.rdlMetinYumusak)
                 .tracking(2)
                 .multilineTextAlignment(.center)

@@ -233,7 +233,7 @@ struct DojoGateView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kata.title)
-                        .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                         .foregroundStyle(kata.locked ? Color.rdlMetin.opacity(0.35) : Color.rdlMetin)
                         .tracking(1.5)
                     // 🔴 KİLİTLİ SATIR [Ç], KATA SATIRI [K] — ve ayrım F3.1'in kendisi.
@@ -263,7 +263,7 @@ struct DojoGateView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         if let band = kata.bestBand {
                             Text(band)
-                                .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                                .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
                                 .foregroundStyle(bandColor(band))
                         } else {
                             // ZERO LAW (Doktrin 2. Kural) — henüz kuşak
@@ -276,7 +276,7 @@ struct DojoGateView: View {
                                 .foregroundStyle(Color.rdlSolukIkincil)
                         }
                         Text(String(format: AppLocale.t("fight.dojo.kataLine"), kata.eventCount, kata.durationMs / 1000))
-                            .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(Color.rdlSolukIkincil)
                             .tracking(0.5)
                     }

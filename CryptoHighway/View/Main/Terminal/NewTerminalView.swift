@@ -810,6 +810,8 @@ struct NewTerminalView: View {
 // MARK: - P7 Trade Success Sheet (görsel sentez — CR ödül grameri, tek nefes)
 
 private struct TradeSuccessSheetView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let itemCode: String?
     let title: String
     let quantity: Int
@@ -852,7 +854,7 @@ private struct TradeSuccessSheetView: View {
                 CountingText(
                     value: qtyDisplay,
                     formatter: { "\(Int($0.rounded()))x" },
-                    font: .system(size: normalize(20), weight: .black, design: .monospaced),
+                    font: .monoOlcekli(normalize(20), relativeTo: .title2, weight: .black),
                     color: wornAccent
                 )
                 .shadow(color: wornAccent.opacity(0.6), radius: 8)

@@ -154,12 +154,12 @@ struct CryptoEquipmentView: View {
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("etiket.loadout"))
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
                 Text(AppLocale.t("cryptoEquip.intro"))
-                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -238,12 +238,12 @@ struct CryptoEquipmentView: View {
                         )
 
                     Text(AppLocale.t("equip.slot.label", slot))
-                        .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                         .foregroundStyle(Self.textMuted.opacity(0.6))
                     // Standing etiket — Klavye sözleşmesi coachmark'a gömülü
                     // kalmasın: pozisyon açmanın ön şartı SLOTUN ÜSTÜNDE yazar.
                     Text(AppLocale.t("equip.slot.keyboard"))
-                        .font(.system(size: normalize(7), weight: .semibold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .semibold))
                         .tracking(0.5)
                         .foregroundStyle(Self.textMuted.opacity(0.5))
                 }

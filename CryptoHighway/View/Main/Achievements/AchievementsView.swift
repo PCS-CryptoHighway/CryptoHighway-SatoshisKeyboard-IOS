@@ -12,6 +12,8 @@
 import SwiftUI
 
 struct AchievementsView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -180,7 +182,7 @@ struct AchievementsView: View {
             // yok; heroSection'ın tek-atış reveal'ine (entered opacity/offset) dahil.
             if let worn = IdentitySet(rawValue: wornRaw) {
                 Text(worn.title)
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(worn.accent)
                     .tracking(3)
                     .shadow(color: worn.accent.opacity(0.35), radius: normalize(6))
@@ -365,7 +367,7 @@ struct AchievementsView: View {
                 // Not started" okunmamış oyuncuya söylenmez.
                 Text(ach.progress.map { $0 > 0 ? "\(formattedQuantity($0, dil: AppLocale.paraDili))/\(formattedQuantity(ach.threshold, dil: AppLocale.paraDili))" : ZeroLaw.toTarget(ach.threshold) }
                      ?? ZeroLaw.unknownTight)
-                    .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .foregroundStyle(

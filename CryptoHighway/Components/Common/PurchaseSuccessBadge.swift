@@ -15,6 +15,8 @@
 import SwiftUI
 
 struct PurchaseSuccessBadge: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let accent: Color
     let title: String
     var subtitle: String? = nil
@@ -28,7 +30,7 @@ struct PurchaseSuccessBadge: View {
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
 
             Text(title)
-                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                 .tracking(1.5)
                 .foregroundStyle(Color.rdlMetin)
                 .multilineTextAlignment(.center)

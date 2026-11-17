@@ -106,7 +106,7 @@ struct StreakGuardBridge: ViewModifier {
                     .foregroundStyle(Color.brandCyan)
 
                 Text(AppLocale.t("notif.preprompt.title"))
-                    .font(.monoOlcekli(normalize(14), relativeTo: .body, weight: .bold))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(Color.rdlMetin)
 

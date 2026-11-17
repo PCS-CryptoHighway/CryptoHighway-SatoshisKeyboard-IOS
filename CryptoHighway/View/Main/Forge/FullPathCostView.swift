@@ -246,7 +246,7 @@ struct FullPathCostView: View {
                 .foregroundStyle(Color.brandMuted.opacity(0.8))
                 .tracking(1.5)
             Text(value)
-                .font(.monoOlcekli(normalize(emphasized ? 18 : 15), relativeTo: .body, weight: .black))
+                .font(.monoOlcekli(normalize(emphasized ? 18 : 15), relativeTo: emphasized ? .title3 : .footnote, weight: .black))
                 .foregroundStyle(emphasized ? Color.brandCyan : Color.rdlMetinYumusak)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

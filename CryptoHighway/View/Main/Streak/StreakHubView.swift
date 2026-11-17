@@ -345,14 +345,14 @@ struct StreakHubView: View {
             Group {
                 if let streak = okunan, streak > 0 {
                     Text("\(streak)")
-                        .font(.system(size: normalize(80), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(80), relativeTo: .largeTitle, weight: .black))
                         .contentTransition(.numericText())
                 } else {
                     // OKUNMADI (`okunan == nil`) — "DAY ONE" bir sıfır sözüdür,
                     // okunmamış seriye basılmaz: "—". Aynı kap (96pt) korunur,
                     // okununca sıçrama yok.
                     Text(okunan != nil ? ZeroLaw.dayOne : ZeroLaw.unknownTight)
-                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                         .tracking(okunan != nil ? normalize(7) : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -431,7 +431,7 @@ struct StreakHubView: View {
             // (Ryu'nun monk felsefesi); kuşanma yoksa satır render olmaz.
             if let sl = worn {
                 Text(sl.doctrineLine)
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(sl.accent.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(4))
@@ -669,7 +669,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textMuted)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.monoOlcekli(normalize(isWord ? 15 : 28), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(isWord ? 15 : 28), relativeTo: isWord ? .footnote : .title2, weight: .black))
                 .foregroundStyle(StreakPalette.textBright)
                 .tracking(isWord ? 1.5 : 0)
                 .lineLimit(1)
@@ -795,7 +795,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textMuted)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.monoOlcekli(normalize(isWord ? 11 : 22), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(isWord ? 11 : 22), relativeTo: isWord ? .caption2 : .title2, weight: .black))
                 .foregroundStyle(StreakPalette.textBright)
                 .tracking(isWord ? 1 : 0)
                 .lineLimit(1)

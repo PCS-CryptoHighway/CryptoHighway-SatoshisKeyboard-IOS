@@ -22,6 +22,8 @@
 import SwiftUI
 
 struct CryptoMarketActivityCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var positionsVM: PositionsViewModel
 
     private let cyan  = Color.brandCyan
@@ -197,7 +199,7 @@ struct CryptoMarketActivityCard: View {
             // (Pozisyonun kendi $ değeri/PnL'i para yüzeyidir, dokunulmaz.)
             if positionsVM.openPositions.count > 0 {
                 Text("\(positionsVM.openPositions.count)")
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

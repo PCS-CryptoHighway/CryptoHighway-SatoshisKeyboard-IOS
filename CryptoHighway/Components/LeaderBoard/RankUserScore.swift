@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct RankUserScore: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var rank: Int = 1
     var name: String? = nil
     var username: String = "The Reader"
@@ -268,7 +270,7 @@ struct RankUserScore: View {
                         // [[feedback_ikiz_ekran]]).
                         // 🔒 Nöbet: tools/numbers/rank_ekseni_guard.py (Y6)
                         Text(verbatim: "YOU")
-                            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                             .tracking(1)
                             .foregroundStyle(selfAccent)
                             .padding(.horizontal, normalizeWidth(4))

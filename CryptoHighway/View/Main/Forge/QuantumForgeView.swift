@@ -406,12 +406,12 @@ struct QuantumForgeView: View {
                 // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
                 // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
                 Text(AppLocale.t("forge.hero.title", value: "Item Refinement"))
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
                 Text(AppLocale.t("forge.hero.desc", value: "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives."))
-                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -585,7 +585,7 @@ struct QuantumForgeView: View {
                             .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                         Text(delta)
-                            .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Self.accent)
                             .monospacedDigit()
                     }

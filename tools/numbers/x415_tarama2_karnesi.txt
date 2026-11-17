@@ -35,7 +35,13 @@
   ✓ M34 TrueMind «1» sabit (rounded) → K (rc=1, beklenen 1)
   ✓ M35 Font.system biçimi → K (rc=1, beklenen 1)
   ✓ M36 tarayıcı çürür (View/ yok) → V1 (rc=2, beklenen 2)
+  ✓ M37 if gövdesinde sabit kardeş → K (rc=1, beklenen 1)
+  ✓ M38 saklanan sabit font kardeşi → K (rc=1, beklenen 1)
+  ✓ M39 kahraman sayı kardeş çapasında → KR (rc=1, beklenen 1)
+  ✓ M40 koşullu çapa ters → KR (rc=1, beklenen 1)
+  ✓ M42 izinli yer temizlenir, izin kapanmaz → K (rc=1, beklenen 1)
+  ✓ M41 koşullu punto tek çapa → KR (rc=1, beklenen 1)
   ✓ K3 yığında yorumdaki sabit kardeş yeşil kalır (rc=0)
   ✓ K1 balonda yorumda sabit punto yeşil kalır (rc=0)
   ✓ K2 tally dışı satır yeşil kalır (rc=0)
-x415_tarama2 mutasyon: 40/40
+x415_tarama2 mutasyon: 46/46

@@ -92,7 +92,7 @@ struct ShowcaseManagement: View {
                         Text(showcaseVM.selectedItemIds.count > 0
                              ? "\(showcaseVM.selectedItemIds.count) / \(tavan)"
                              : ZeroLaw.toTarget(tavan))
-                            .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))

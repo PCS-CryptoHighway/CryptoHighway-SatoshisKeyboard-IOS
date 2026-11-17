@@ -392,7 +392,7 @@ struct FightBoutView: View {
             perde(0.72)
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
-                    .font(.monoOlcekli(normalize(14), relativeTo: .body, weight: .black))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(bout.kata.line)
@@ -401,7 +401,7 @@ struct FightBoutView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(48))
                 Text("\(max(step, 1))")
-                    .font(.monoOlcekli(normalize(40), relativeTo: .body, weight: .black))
+                    .font(.monoOlcekli(normalize(40), relativeTo: .largeTitle, weight: .black))
                     .foregroundStyle(stance.accent)
                     .padding(.top, normalizeHeight(8))
             }
@@ -415,7 +415,7 @@ struct FightBoutView: View {
             VStack(spacing: normalizeHeight(12)) {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
-                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                         .foregroundStyle(IdentitySet.tetsu.accent)
                         .tracking(2)
                     // A · SONUÇLU — kaydı sunucuya yeniden gönderir.
@@ -475,7 +475,7 @@ struct FightBoutView: View {
     private func clearCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(16)) {
             Text(result.band)
-                .font(.system(size: normalize(80), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(80), relativeTo: .largeTitle, weight: .black))
                 .foregroundStyle(bandColor(result.band))
                 .shadow(color: bandColor(result.band).opacity(0.4), radius: 28)
 
@@ -501,7 +501,7 @@ struct FightBoutView: View {
                 VStack(spacing: 4) {
                     // i18n:[K] — "+N GOLD" kanonik birim etiketi, nesir değil.
                     Text("+\(result.rewardGold) GOLD")
-                        .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(20), relativeTo: .title2, weight: .black))
                         .foregroundStyle(Color.rdlAltinMetin)
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
@@ -523,7 +523,7 @@ struct FightBoutView: View {
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("fight.bout.firstRule"))
-                .font(.monoOlcekli(normalize(24), relativeTo: .body, weight: .black))
+                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(IdentitySet.tetsu.accent)
                 .tracking(3)
 
@@ -544,7 +544,7 @@ struct FightBoutView: View {
     private func ceremonyStat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.monoOlcekli(normalize(16), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(16), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(color)
             Text(label)
                 .foregroundStyle(Color.rdlSolukIkincil)

@@ -257,7 +257,7 @@ struct DailyChallengeView: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     Text("\(modifier.targetScore)")
-                        .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .black))
+                        .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                 }
@@ -302,7 +302,7 @@ struct DailyChallengeView: View {
                     Text(s.currentChain > 0
                          ? "\(s.currentChain) / \(s.targetChain)"
                          : "\(ZeroLaw.notYet) / \(s.targetChain)")
-                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(Color.rdlMetin)

@@ -225,7 +225,7 @@ struct TopNavigatorBar: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .bold))
+                .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
         }

@@ -795,7 +795,7 @@ struct HighwayPassView: View {
                     // İÇERİYOR; rozet onları AÇIKLAR, çarpmaz.
                     if vm.home?.doubleYield == true {
                         Text(AppLocale.t("highway.earn.double", value: "2x ACTIVE"))
-                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Color.inkOnGold)
                             .padding(.horizontal, normalizeWidth(6))
                             .padding(.vertical, normalizeHeight(2))
@@ -816,14 +816,14 @@ struct HighwayPassView: View {
                                 .foregroundStyle(source.kota.dolu ? Color.rdlSolukIkincil : Color.rdlMetin)
                             Spacer()
                             Text(verbatim: "+\(source.kota.xp)")
-                                .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .black))
+                                .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))
                                 .foregroundStyle(source.kota.dolu
                                                  ? Color.brandGold.opacity(0.35)
                                                  : Color.brandGold)
                             // 🔴 CANLI SAYAÇ — eskiden burada yalnız "×50/gün"
                             // yazıyordu, yani KURAL vardı DURUM yoktu.
                             Text(verbatim: "\(source.kota.used)/\(source.kota.dailyCap)")
-                                .font(.monoOlcekli(normalize(9), relativeTo: .body, weight: .bold))
+                                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                                 .foregroundStyle(source.kota.dolu
                                                  ? Color.rdlSolukIkincil
                                                  : Color.rdlMetin.opacity(0.7))

@@ -47,13 +47,13 @@ struct InsufficientBalanceSheet: View {
                 
                 // Mono ledger satırı — ASKING künyesi (kervan defter dili).
                 Text("ASKING  \(itemPrice)")
-                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .semibold))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .semibold))
                     .tracking(0.5)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(24))
                 
                 Text(AppLocale.t("balance.purse", yourBalance))
-                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .semibold))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .semibold))
                     .tracking(0.5)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(4))

@@ -86,12 +86,12 @@ struct InventoryPageItem: View {
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     Text("\(quantity)x")
-                        .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
+                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlSoluk)
                     if isNew {
                         // FIRST MARKS — taze dövülmüş relic (createdAt gerçeği).
                         Text("▲")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Color.brandCyan)
                     }
                     // KÖKEN MÜHRÜ — kıyas aracı. Aynı adın +11'i ile +0'ı

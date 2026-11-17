@@ -138,7 +138,7 @@ struct NameColorSheet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         // Fiyat SUNUCUDAN — sabit yazılmaz.
                         Text(verbatim: "\(katalog.nameColor.priceGold)")
-                            .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Color.brandAmber)
                             .monospacedDigit()
                         Image("gold_icon")

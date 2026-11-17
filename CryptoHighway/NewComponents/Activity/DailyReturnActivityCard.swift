@@ -69,7 +69,7 @@ struct DailyReturnActivityCard: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t("activity.dailyReturn.title"))
-                            .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Color.brandGold)
                             .tracking(1)
 

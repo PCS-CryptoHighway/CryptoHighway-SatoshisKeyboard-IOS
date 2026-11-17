@@ -202,7 +202,7 @@ struct LeverageLimitMarket: View {
                             .frame(width: 0.5, height: normalize(10))
 
                         Text("\(lfaVM.keyboardLeverage)x")
-                            .font(.monoOlcekli(normalize(14), relativeTo: .caption2, weight: .black))
+                            .font(.monoOlcekli(normalize(14), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Color.rdlMetin)
                             .tracking(0.5)
                             .contentTransition(.numericText())

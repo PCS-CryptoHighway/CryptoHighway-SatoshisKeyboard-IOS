@@ -170,7 +170,7 @@ struct CaravanSection: View {
 
                             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                                 Text(pack.name.buyukHarf(.kod))
-                                    .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
+                                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                                     .foregroundStyle(Color.kervanAltini)
                                     .tracking(1)
 
@@ -732,7 +732,7 @@ struct CaravanSection: View {
 
                 // Tier name — büyük HUD title
                 Text(tierName.buyukHarf(.kod))
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [secondary, primary],

@@ -460,7 +460,7 @@ struct ItemStageView: View {
                 .foregroundStyle((accent ?? Color.rdlMetin).opacity(accent == nil ? 0.4 : 0.8))
                 .rdlYazi(.satir)
             Text(value)
-                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(accent ?? Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -506,7 +506,7 @@ struct ItemStageView: View {
         VStack(spacing: normalizeHeight(8)) {
             if let msg = inlineError {
                 Text(msg)
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.hataMercan)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

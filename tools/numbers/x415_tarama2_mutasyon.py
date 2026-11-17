@@ -27,6 +27,9 @@ PR = "tools/numbers/x415_tarama2_probe.swift"
 DR = "CryptoHighway/Components/LFAGame/DropMultiplierLockedOverlayHost.swift"
 OH = "CryptoHighway/View/Main/OrderHubView.swift"
 TM = "CryptoHighway/Components/TrueMind/TrueMindCard.swift"
+WA = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
+IR = "CryptoHighway/Components/Identity/IdentityRevealHost.swift"
+US = "CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift"
 DOSYALAR = (BA, ME, SE, SA, EK, EN, TR, PR)
 
 MESAJ = ".font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .medium))"
@@ -90,17 +93,30 @@ MUTANTLAR = [
     ("M29 TallySayi yok", SA, None, None, "V1"),
     ("M30 TR şablonu yok", TR, '"tally.locked" = "%1$d\'DE";\n', "", "V1"),
     # K · kardeş ölçek (orkestra: gezerken görülen kusur)
-    ("M31 COMBO sabit punto (kusur geri)", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))",
+    ("M31 COMBO sabit punto (kusur geri)", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))",
      ".font(.system(size: normalize(10), weight: .medium, design: .monospaced))", "K"),
-    ("M32 sayaç sabit punto", DR, "font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),",
+    ("M32 sayaç sabit punto", DR, "font: .monoOlcekli(normalize(20), relativeTo: .title2, weight: .black),",
      "font: .system(size: normalize(20), weight: .black, design: .monospaced),", "K"),
     ("M33 Order Hub kardeşi sabit", OH, ".font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))",
      ".font(.system(size: normalize(11), weight: .black, design: .monospaced))", "K"),
-    ("M34 TrueMind «1» sabit (rounded)", TM, ".font(.sistemOlcekli(34, relativeTo: .body, weight: .black, design: .rounded))",
+    ("M34 TrueMind «1» sabit (rounded)", TM, ".font(.sistemOlcekli(34, relativeTo: .largeTitle, weight: .black, design: .rounded))",
      ".font(.system(size: 34, weight: .black, design: .rounded))", "K"),
-    ("M35 Font.system biçimi", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))",
+    ("M35 Font.system biçimi", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))",
      ".font(Font.system(size: normalize(10), weight: .medium, design: .monospaced))", "K"),
     ("M36 tarayıcı çürür (View/ yok)", "CryptoHighway/View", None, None, "V1"),
+    # Ş-B3 kör noktalar (39. denetim): `if` gövdesindeki kardeş · saklanan sabit font
+    ("M37 if gövdesinde sabit kardeş", DR, "                Text(AppLocale.t(\"etiket.combo\"))\n",
+     "                if comboDisplay > 0 { Text(verbatim: \"x\").font(.system(size: 9)) }\n                Text(AppLocale.t(\"etiket.combo\"))\n", "K"),
+    ("M38 saklanan sabit font kardeşi", DR, "                Text(AppLocale.t(\"etiket.combo\"))\n",
+     "                let x415Sabit = Font.system(size: 9)\n                Text(verbatim: \"x\").font(x415Sabit)\n                Text(AppLocale.t(\"etiket.combo\"))\n", "K"),
+    # Ş-B2 rol çapası
+    ("M39 kahraman sayı kardeş çapasında", WA, ".font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))",
+     ".font(.monoOlcekli(normalize(32), relativeTo: .caption2, weight: .black))", "KR"),
+    ("M40 koşullu çapa ters", US, "relativeTo: ZeroLaw.isWord(scoreText) ? .footnote : .title2",
+     "relativeTo: ZeroLaw.isWord(scoreText) ? .title2 : .footnote", "KR"),
+    ("M42 izinli yer temizlenir, izin kapanmaz", IR, ".font(.system(size: normalize(24), weight: .black, design: .monospaced))",
+     ".font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))", "K"),
+    ("M41 koşullu punto tek çapa", US, "relativeTo: ZeroLaw.isWord(scoreText) ? .footnote : .title2", "relativeTo: .caption2", "KR"),
 ]
 
 KONTROLLER = [

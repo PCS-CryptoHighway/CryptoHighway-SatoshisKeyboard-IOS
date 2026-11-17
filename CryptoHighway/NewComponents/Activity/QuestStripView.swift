@@ -88,7 +88,7 @@ struct QuestStripView: View {
                         // basıyordu. Hiç talep edilmemişse rakam değil kelime.
                         let claimedCount = quests.filter(\.claimed).count
                         Text(claimedCount > 0 ? "\(claimedCount)/\(quests.count)" : ZeroLaw.notYet)
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .accessibilityLabel(claimedCount > 0
                                 ? AppLocale.plural("a11y.quests.claimed", claimedCount, quests.count)

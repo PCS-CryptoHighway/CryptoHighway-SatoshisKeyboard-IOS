@@ -15,6 +15,8 @@
 import SwiftUI
 
 struct IdentityLinesRail: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
     /// Takılı doktrin — vitrin section header'ını hat aksanına boyar.
@@ -122,7 +124,7 @@ struct IdentityLinesRail: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(set.rawValue.buyukHarf(.kod))
-                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                         .foregroundStyle(set.accent)
                         .tracking(1.5)
 

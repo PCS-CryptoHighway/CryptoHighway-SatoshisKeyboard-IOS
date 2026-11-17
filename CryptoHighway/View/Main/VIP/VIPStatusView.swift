@@ -255,7 +255,7 @@ struct VIPStatusView: View {
                 // (VIP puanı bir efor/birikim sayacıdır, para bakiyesi DEĞİL.)
                 let lifetime = s.lifetimePoints ?? 0
                 Text(lifetime > 0 ? formatToShortNumber(lifetime, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.monoOlcekli(normalize(lifetime > 0 ? 22 : 14), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(lifetime > 0 ? 22 : 14), relativeTo: lifetime > 0 ? .title2 : .footnote, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(lifetime, label: AppLocale.t("a11y.noun.lifetimeVipPoints")))

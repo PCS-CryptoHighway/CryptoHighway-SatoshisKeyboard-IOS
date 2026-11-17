@@ -213,7 +213,7 @@ struct RewardsView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t(campaign.isActive ? "rewards.campaign.active" : "rewards.campaign.ended"))
-                            .font(.monoOlcekli(normalize(8), relativeTo: .body, weight: .black))
+                            .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(
                                 campaign.isActive
                                     ? Color.brandPurple
@@ -271,7 +271,7 @@ struct RewardsView: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
         }
     }

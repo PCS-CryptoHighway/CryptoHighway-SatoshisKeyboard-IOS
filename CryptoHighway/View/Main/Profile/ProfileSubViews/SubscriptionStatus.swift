@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct SubscriptionStatus: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var subscriptionVM = SubscriptionStatusViewModel()
@@ -221,6 +223,8 @@ struct SubscriptionStatus: View {
     /// "Order senin yerini NE KADARDIR tutuyor" hafızası. Renk = doktrin accent'i
     /// (brandGold DEĞİL). Salt okuma/kozmetik; LFA mekaniğine sıfır dokunuş.
     private struct PatronTenureBadge: View {
+        /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+        @Environment(\.dynamicTypeSize) private var dinamikTip
         let order: IdentitySet
         let startsAt: String?
 
@@ -265,14 +269,14 @@ struct SubscriptionStatus: View {
                     if let rec = snap.recognition {
                         // Yeni kilometre taşı tanınması — non-blocking, izole ses YOK.
                         Text(rec)
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(order.accent)
                             .fixedSize(horizontal: false, vertical: true)
                     // ZERO LAW — "longest stand reached 0 days" basılmaz.
                     } else if let peak = snap.longestStand, peak > 0 {
                         // Üyelik kesilip döndüyse: all-time en uzun duruşu hafıza hatırlar.
                         Text(AppLocale.plural("subs.longestStand", peak))
-                            .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                             .foregroundStyle(order.accent.opacity(0.7))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -285,7 +289,7 @@ struct SubscriptionStatus: View {
                 }
 
                 Text(order.doctrineLine)
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(order.accent.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -440,7 +444,7 @@ struct SubscriptionStatus: View {
                 // render olmaz, nötr hal birebir korunur.
                 if let worn {
                     Text(worn.doctrineLine)
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(worn.accent.opacity(0.75))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)

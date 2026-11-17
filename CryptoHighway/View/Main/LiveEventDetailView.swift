@@ -217,7 +217,7 @@ struct LiveEventDetailView: View {
                 // üretmemiş oyuncu "—" rank + "0" skor görüyordu.
                 let rankText = ZeroLaw.rank(detail.rank)
                 Text(rankText)
-                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: ZeroLaw.isWord(rankText) ? .footnote : .title2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.rankVoice(detail.rank))
@@ -229,7 +229,7 @@ struct LiveEventDetailView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 Text(detail.score > 0 ? formatToShortNumber(detail.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.monoOlcekli(normalize(detail.score > 0 ? 20 : 13), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(detail.score > 0 ? 20 : 13), relativeTo: detail.score > 0 ? .title2 : .footnote, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: AppLocale.t("event.score")))
@@ -601,7 +601,7 @@ struct LiveEventDetailView: View {
     private func leaderboardRow(_ entry: EventLeaderboardEntryDTO, accent: Color) -> some View {
         HStack(spacing: normalizeWidth(8)) {
             Text("\(entry.rank)")
-                .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
+                .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(entry.rank <= 3 ? Color.brandGold : Color.rdlSolukIkincil)
                 .frame(width: normalizeWidth(26), alignment: .leading)
 
@@ -624,7 +624,7 @@ struct LiveEventDetailView: View {
 
             // ZERO LAW — sıfır skorlu katılımcı satırı "0" basmaz.
             Text(entry.score > 0 ? formatToShortNumber(entry.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                .font(.monoOlcekli(normalize(entry.score > 0 ? 12 : 9), relativeTo: .body, weight: .black))
+                .font(.monoOlcekli(normalize(entry.score > 0 ? 12 : 9), relativeTo: entry.score > 0 ? .footnote : .caption2, weight: .black))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Color.rdlMetin)

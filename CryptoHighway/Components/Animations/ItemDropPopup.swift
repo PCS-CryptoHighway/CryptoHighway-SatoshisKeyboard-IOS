@@ -211,7 +211,7 @@ struct ItemDropPopup: View {
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                     Text(AppLocale.t("celebrate.drop.earned"))
-                        .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .medium))
+                        .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
                 }

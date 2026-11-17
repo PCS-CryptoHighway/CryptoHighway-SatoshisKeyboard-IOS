@@ -245,7 +245,7 @@ struct CharacterHeroCard: View {
 
             // @username
             Text(username.isEmpty ? " " : "@\(username)")
-                .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .semibold))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .tracking(1)
                 .opacity(titleIn ? 1 : 0)
@@ -519,7 +519,7 @@ struct CharacterHeroCard: View {
                 .font(.system(size: normalize(12), weight: .bold))
                 .foregroundStyle(accent)
             Text(value)
-                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(16), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
                 // GEREK-0084 — tam bakiye sığmazsa küçülür, kısalmaz.
@@ -591,6 +591,8 @@ private struct Deed {
 /// aksi halde worn accent (satın-alınana ASLA gold). İlk ziyaret yalnız tabanı
 /// tohumlar (sahte 'yeni rekor' patlaması yok). Leaf-izole, tap-zone'a temassız.
 private struct DeedsMonument: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let deeds: [Deed]
     let accent: Color
     let isEarned: Bool
@@ -687,7 +689,7 @@ private struct DeedsMonument: View {
             // carve glow + achievement-host seremonisinde yaşandı).
             if RecordsLedger.isFresh(deed.key) {
                 Text(AppLocale.t("etiket.new"))
-                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(monumentColor.opacity(0.9))
                     .skHarfAraligi(1)
                     .padding(.horizontal, normalizeWidth(4))

@@ -289,7 +289,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text(verbatim: SureBirimi.saat(result.formattedHours))
-                    .font(.monoOlcekli(normalize(20), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(20), relativeTo: .title2, weight: .black))
                     .foregroundStyle(Self.textBright)
             }
 
@@ -303,7 +303,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text("+\(result.formattedAmount)")
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .title2, weight: .black))
                     .foregroundStyle(Self.accent)
                     .contentTransition(.numericText())
             }

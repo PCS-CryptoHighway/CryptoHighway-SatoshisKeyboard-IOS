@@ -193,12 +193,12 @@ struct DropMultiplierLockedOverlayHost: View {
                 CountingText(
                     value: comboDisplay,
                     formatter: { "\(formatMul($0))x" },   // KARAR 62 c: sonda `x`
-                    font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),
+                    font: .monoOlcekli(normalize(20), relativeTo: .title2, weight: .black),
                     color: Color.rdlMetin
                 )
 
                 Text(AppLocale.t("etiket.combo"))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
             }

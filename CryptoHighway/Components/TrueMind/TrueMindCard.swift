@@ -137,7 +137,7 @@ struct TrueMindCard: View {
         if vm.showsFloorMoment {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: "1")
-                    .font(.sistemOlcekli(34, relativeTo: .body, weight: .black, design: .rounded))
+                    .font(.sistemOlcekli(34, relativeTo: .largeTitle, weight: .black, design: .rounded))
                     .foregroundStyle(Color.rdlMetin)
                 HStack(spacing: 4) {
                     Text("tme.floor.title")

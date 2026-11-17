@@ -371,7 +371,7 @@ struct DailyReturnSceneView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(cur > 0 ? AppLocale.t("daily.returnStreak.day", cur)
                              : AppLocale.t("daily.returnStreak.zero", ZeroLaw.dayOne))
-                    .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(1)
                     .lineLimit(1)

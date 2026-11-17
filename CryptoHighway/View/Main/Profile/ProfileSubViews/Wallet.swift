@@ -86,7 +86,7 @@ struct Wallet: View {
                     // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil tam.
                     // dalga-8: eşik P1X'tir (10K…100M) → sanal $ (÷100, h.34).
                     Text(P1XSymbol.dolar(Double(v), dil: AppLocale.paraDili))
-                        .font(.monoOlcekli(normalize(32), relativeTo: .caption2, weight: .black))
+                        .font(.monoOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                         .foregroundStyle(walletAccent)
                         .shadow(color: walletAccent.opacity(0.5), radius: 12)
                 }

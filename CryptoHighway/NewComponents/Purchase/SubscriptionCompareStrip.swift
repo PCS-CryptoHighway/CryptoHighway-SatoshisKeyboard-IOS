@@ -28,6 +28,8 @@
 import SwiftUI
 
 struct SubscriptionCompareStrip: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     private struct Row {
         let label: String
         let values: [String]
@@ -108,7 +110,7 @@ struct SubscriptionCompareStrip: View {
 
                         ForEach(Array(row.values.enumerated()), id: \.offset) { col, value in
                             Text(value)
-                                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                                 .foregroundStyle(
                                     row.highlightLast && col == 3
                                         ? Self.tierColors[3]

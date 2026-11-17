@@ -115,6 +115,8 @@ struct PurchaseAscensionHost: View {
 // MARK: - Overlay
 
 private struct PurchaseAscensionOverlay: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let payload: PurchaseAscensionPayload
     let onDone: () -> Void
 
@@ -211,7 +213,7 @@ private struct PurchaseAscensionOverlay: View {
                         .multilineTextAlignment(.center)
 
                     Text(payload.subtitle)
-                        .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .bold))
                         .foregroundStyle(Color.ensoKagit.opacity(0.9))
                         .tracking(2)
 

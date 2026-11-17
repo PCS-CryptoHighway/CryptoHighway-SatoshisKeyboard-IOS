@@ -184,7 +184,7 @@ struct BuyItemModal: View {
                                 // (÷100, h.34), GOLD/ITEM kendi adıyla.
                                 P1XSymbol.tutar(itemPrice, birim: itemCurrency, dil: AppLocale.paraDili)
                             )
-                            .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .bold))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .bold))
                             .tracking(0.5)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)

@@ -14,6 +14,8 @@
 import SwiftUI
 
 struct IdentityShowcaseCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
@@ -206,7 +208,7 @@ struct IdentityShowcaseCard: View {
                         // (Ryu'nun monk felsefesi damarı). Kuşanma yoksa satır yok.
                         if let sl = standingLine {
                             Text(sl.doctrineLine)
-                                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .medium))
                                 .foregroundStyle(sl.accent.opacity(0.7))
                                 .lineLimit(1)
                         }

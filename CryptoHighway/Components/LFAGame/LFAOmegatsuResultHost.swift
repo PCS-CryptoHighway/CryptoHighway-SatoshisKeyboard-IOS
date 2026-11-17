@@ -866,7 +866,7 @@ struct LFAOmegatsuResultHost: View {
                         // Denetim fix (build 206) — 9pt fısıltıydı (heat band ile aynı,
                         // MVP anı ayrışmıyordu); nadir gerçek-rekor anı GÖRÜNÜR taçlanır.
                         Text(AppLocale.t("lfa.omegatsu.newPeak"))
-                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(chainTitleAccent)
                             .skHarfAraligi(3)
                             .shadow(color: chainTitleAccent.opacity(0.8), radius: normalize(9))
@@ -942,7 +942,7 @@ struct LFAOmegatsuResultHost: View {
                                     reached: tmeStandRun,
                                     target: max(tmeStandRun, 1)
                                 ))
-                                .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                                 .foregroundStyle(chainTitleAccent.opacity(0.75))
                             }
                             Text(verbatim: tmeNamingLine)
@@ -973,7 +973,7 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(Color.rdlSoluk)
                             .tracking(0.5)
                         Text(verbatim: "+" + formatP1xReward(rewardNum))
-                            .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .bold))
+                            .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(Color.brandCyan)
                     }
                     .padding(.horizontal, normalizeWidth(12))
@@ -1008,7 +1008,7 @@ struct LFAOmegatsuResultHost: View {
                                 .foregroundStyle(Color.rdlMetin)
                                 .lineLimit(1)
                             Text(drop.tierDisplay)
-                                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .semibold))
+                                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                                 .foregroundStyle(itemTier.nameColor.opacity(0.85))
                         }
 
@@ -1117,7 +1117,7 @@ struct LFAOmegatsuResultHost: View {
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
             Text(AppLocale.t("omegatsu.result.tryAgain"))
-                .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.rdlMetin)
                 .tracking(3)
                 .shadow(color: cyan.opacity(0.45), radius: 6)
@@ -1180,7 +1180,7 @@ struct LFAOmegatsuResultHost: View {
                 .tracking(1.5)
             // 2026-05-08 — Stat rakamları .black → .heavy (iOS-native restraint).
             Text(value)
-                .font(.monoOlcekli(normalize(20), relativeTo: .body, weight: .black))
+                .font(.monoOlcekli(normalize(20), relativeTo: .title2, weight: .black))
                 .foregroundStyle(accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1211,7 +1211,7 @@ struct LFAOmegatsuResultHost: View {
             CountingText(
                 value: value,
                 formatter: formatter,
-                font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),
+                font: .monoOlcekli(normalize(20), relativeTo: .title2, weight: .black),
                 color: accent
             )
         }

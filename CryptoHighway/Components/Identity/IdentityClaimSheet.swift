@@ -199,7 +199,7 @@ struct IdentityClaimSheet: View {
                     .foregroundStyle(Color.rdlMetin)
                 // Ad OYUNCUNUN yazdığı şey — veri taşır, verbatim (Y-04).
                 Text(verbatim: name)
-                    .font(.monoOlcekli(normalize(16), relativeTo: .body, weight: .black))
+                    .font(.monoOlcekli(normalize(16), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.body"))
                     .font(.inter(normalize(12), weight: .medium))

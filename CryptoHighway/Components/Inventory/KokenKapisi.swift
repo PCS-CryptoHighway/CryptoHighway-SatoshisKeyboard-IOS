@@ -383,7 +383,7 @@ struct KokenHucresi: View {
             }
 
             Text(govde)
-                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
+                .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                 .foregroundStyle(Color.rdlAltinMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

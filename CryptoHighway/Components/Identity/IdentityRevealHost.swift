@@ -221,7 +221,7 @@ struct IdentityRevealHost: View {
                 )
 
                 Text(displayName(line))
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlMetinYumusak)
                     .tracking(3)
                     .shadow(color: line.accent.opacity(0.45), radius: 6)

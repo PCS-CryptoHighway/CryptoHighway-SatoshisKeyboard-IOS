@@ -2139,6 +2139,8 @@ private struct GoldContent: View {
 // MARK: - Gold Tier Row
 
 private struct GoldTierRow: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let name: String
     let amount: String
     let price: String
@@ -2232,7 +2234,7 @@ private struct GoldTierRow: View {
                     // P2 — satın alma onayı: '+N GOLD' mono satır (1.6s).
                     if justBought {
                         Text("+\(amount)")
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
@@ -3415,7 +3417,7 @@ private struct StoreGuideModal: View {
             ForEach(items, id: \.self) { item in
                 HStack(alignment: .top, spacing: 8) {
                     Text("▸")
-                        .font(.sistemOlcekli(normalize(12), relativeTo: .body))
+                        .font(.sistemOlcekli(normalize(12), relativeTo: .footnote))
                         .foregroundStyle(Color.rdlVurgu)
                     Text(item)
                         .font(.inter(normalize(12), weight: .regular))

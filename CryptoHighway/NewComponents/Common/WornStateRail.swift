@@ -296,7 +296,7 @@ struct WornStateRail: View {
                 // DÜRÜST İLERLEME — kilit değil MESAFE; kural açıkça yazılı.
                 Text(AppLocale.t("dojo.worn.locked",
                                  d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik))
-                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSolukIkincil)
             } else {

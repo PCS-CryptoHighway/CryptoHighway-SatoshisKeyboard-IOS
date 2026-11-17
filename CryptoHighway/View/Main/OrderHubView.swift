@@ -169,7 +169,7 @@ struct OrderHubView: View {
                     .foregroundStyle(Color.brandAmber)
                 } else {
                     Text(AppLocale.t("orders.convergence.thisWeek"))
-                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 }
             }
@@ -206,7 +206,7 @@ struct OrderHubView: View {
                     .rdlYazi(.bolum)
                 if isMine {
                     Text(AppLocale.t("etiket.you"))
-                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                         .foregroundStyle(acc)
                         .tracking(1)
                         .padding(.vertical, 0).padding(.horizontal, normalizeWidth(4))
@@ -389,7 +389,7 @@ struct OrderHubView: View {
                 // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
                 // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
                 Text(me.points > 0 ? formatToShortNumber(me.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.monoOlcekli(normalize(me.points > 0 ? 20 : 13), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(me.points > 0 ? 20 : 13), relativeTo: me.points > 0 ? .title2 : .footnote, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(me.points, label: AppLocale.t("a11y.noun.contributionPoints")))
@@ -402,7 +402,7 @@ struct OrderHubView: View {
                     .rdlYazi(.satir)
                 let rankText = ZeroLaw.rank(me.rank)
                 Text(rankText)
-                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: .caption2, weight: .black))
+                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: ZeroLaw.isWord(rankText) ? .footnote : .title2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.rankVoice(me.rank))
@@ -480,13 +480,13 @@ struct OrderHubView: View {
                                 .lineLimit(1)
                             if v.isMe {
                                 Text(AppLocale.t("etiket.you"))
-                                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                                    .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                                     .foregroundStyle(accent).tracking(1)
                             }
                             Spacer()
                             // ZERO LAW — Vanguard satırı "0" basmaz.
                             Text(v.points > 0 ? formatToShortNumber(v.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                                .font(.monoOlcekli(normalize(v.points > 0 ? 11 : 9), relativeTo: .body, weight: .black))
+                                .font(.monoOlcekli(normalize(v.points > 0 ? 11 : 9), relativeTo: .caption2, weight: .black))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .foregroundStyle(Color.rdlMetin)
@@ -685,12 +685,12 @@ struct OrderHubView: View {
                 .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
             Text(label)
-                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(accent.opacity(0.9))
                 .lineLimit(1)
             Spacer()
             Text(relativeShort(at))
-                .font(.monoOlcekli(normalize(8), relativeTo: .body, weight: .medium))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
             if let salute {
                 saluteControl(salute, accent: accent)

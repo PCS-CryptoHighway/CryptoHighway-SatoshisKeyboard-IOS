@@ -34,6 +34,8 @@
 import SwiftUI
 
 struct SicilKaidesi: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let hat: SicilHatti
     let satirlar: [SicilSatiri]
     /// Boş kaidenin çıkış kapısı. Kapısız boş durum, çıkmaz sokaktır.
@@ -79,7 +81,7 @@ struct SicilKaidesi: View {
 
             if !satirlar.isEmpty {
                 Text(SicilMetin.tf("sicil.count.format", satirlar.count))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
         }
@@ -211,7 +213,7 @@ struct SicilKaidesi: View {
 
                 if let etiket = satir.kaynakEtiketi {
                     Text(etiket)
-                        .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                         .foregroundStyle(Color.rdlAltinMetin.opacity(0.85))
                         .lineLimit(1)
                 }
@@ -270,7 +272,7 @@ struct SicilNotrOzet: View {
                 .foregroundStyle(Color.brandMuted)
 
             Text(SicilMetin.tf("sicil.neutral.count", adet))
-                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(Color.brandMuted)
 
             Text(SicilMetin.t("sicil.neutral.rule"))

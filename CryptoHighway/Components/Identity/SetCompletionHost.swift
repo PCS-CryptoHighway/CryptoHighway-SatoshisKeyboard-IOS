@@ -356,7 +356,7 @@ private struct SetCompletionCeremonyView: View {
 
             VStack(spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("identity.setComplete.title"))
-                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                     .foregroundStyle(set.accent)
                     .tracking(3)
 
@@ -388,7 +388,7 @@ private struct SetCompletionCeremonyView: View {
 
                 // KAZANILAN unvan — brandGold kanon dili.
                 Text(set.title)
-                    .font(.monoOlcekli(normalize(32), relativeTo: .body, weight: .black))
+                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.rdlAltinMetin)
                     .tracking(3)
                     .opacity(revealed ? 1 : 0)
@@ -400,7 +400,7 @@ private struct SetCompletionCeremonyView: View {
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
                 Text(set.doctrineLine)
-                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .bold))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .bold))
                     .foregroundStyle(set.accent.opacity(0.9))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(32))

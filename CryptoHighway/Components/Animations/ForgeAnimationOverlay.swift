@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ForgeAnimationOverlay: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let result: RefinementResultResponse
     let itemName: String
     /// Oyuncunun DÖVDÜĞÜ item — zirvede jenerik alev yerine gerçek item yükselir.
@@ -332,7 +334,7 @@ struct ForgeAnimationOverlay: View {
                         // hurt more' bu anın ta kendisi). Kuşanma yoksa sade.
                         if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
                             Text(worn.doctrineLine)
-                                .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .semibold))
                                 .foregroundStyle(worn.accent.opacity(0.85))
                                 .multilineTextAlignment(.center)
                                 .padding(.top, normalizeHeight(6))

@@ -38,7 +38,7 @@ struct GameModulesCard: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t("activity.gameModules"))
-                            .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .black))
                             .foregroundStyle(Color.brandCyan)
                             .tracking(1)
 

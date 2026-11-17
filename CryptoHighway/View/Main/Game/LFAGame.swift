@@ -360,7 +360,7 @@ struct LFAGame: View {
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("lfa.equipment.subtitle"))
-                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -369,7 +369,7 @@ struct LFAGame: View {
                 // APS diyor). Tek ekranda iki ad, oyuncuya iki ayrı mekanik
                 // varmış gibi okunur.
                 Text(AppLocale.t("lfa.equipment.hero"))
-                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)

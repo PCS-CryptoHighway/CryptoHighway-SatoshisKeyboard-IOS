@@ -15,6 +15,8 @@ enum AttackType {
 }
 
 struct MarketAttackOverlay: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     // Bool yerine Trigger ID (Her değiştiğinde animasyon patlar)
     var triggerID: UUID?
     let type: AttackType
@@ -84,7 +86,7 @@ struct MarketAttackOverlay: View {
                     // animasyon yok. Standard'da stageTag boş → satır çizilmez.
                     if !stageInfo.stageTag.isEmpty {
                         Text(stageInfo.stageTag)
-                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                             .tracking(2)
                             .foregroundStyle(stageInfo.tier.nameColor)
                             .shadow(color: stageInfo.tier.nameColor.opacity(0.5), radius: 8)

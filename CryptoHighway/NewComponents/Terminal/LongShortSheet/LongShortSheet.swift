@@ -14,6 +14,8 @@ import SwiftUI
 // satır üretir; ham enum her iki sürümde de aynıdır (bkz. SideFormatter.swift).
 // Renk sözleşmesi korunur: LONG yeşil (colorPrimary1), SHORT kırmızı (colorError).
 struct LongShortSheet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let coinName: String
 
     @EnvironmentObject var marketVM: MarketViewModel
@@ -897,7 +899,7 @@ struct LongShortSheet: View {
                 // kazanılana; trial kazanılmış değil, tadım). Statik, animasyonsuz.
                 if trialElevated, let eff = effectiveLeverage {
                     Text(String(format: AppLocale.t("trial.effectiveMultiplier"), "\(eff)"))
-                        .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .bold))
                         .foregroundStyle(Color.brandAmber)
                 } else if let lev = leverageMultiplier {
                     // TAT MERDİVENİ — leverage bir sayı değil bir KADEME: mevcut
@@ -912,7 +914,7 @@ struct LongShortSheet: View {
                                 .foregroundStyle(info.tier.nameColor)
                         }
                         Text("\(lev)x")
-                            .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .footnote, weight: .bold))
                             .foregroundStyle(info.stageTag.isEmpty ? Color.rdlMetin.opacity(0.6) : info.tier.nameColor)
                     }
                 } else {

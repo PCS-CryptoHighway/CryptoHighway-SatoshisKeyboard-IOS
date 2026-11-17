@@ -23,6 +23,8 @@ private enum LFACorePalette {
 }
 
 struct InstantComboView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaStore: LFAStore
 
     // 2026-07-19 — Ryu Etkisi LFACore'a iner: takılı kimlik hattı kartın
@@ -222,7 +224,7 @@ struct InstantComboView: View {
 
                 if wornTitleEarned {
                     Text(line.title)
-                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                         .skHarfAraligi(1)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))

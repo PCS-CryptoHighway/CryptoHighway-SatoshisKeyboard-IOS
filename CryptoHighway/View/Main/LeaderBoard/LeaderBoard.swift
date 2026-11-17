@@ -352,12 +352,12 @@ extension LeaderBoard {
             }
             if module == .lfa {
                 Text(AppLocale.plural("lfa.rank.above.you", me.rank, me.score))
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
             } else {
                 Text(String(format: AppLocale.t("leaderboard.self.row"),
                             me.rank, LeaderBoardListView.skorMetni(me.gosterilenSkor, module: module)))
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
             }
             // 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta ≥2 günlük

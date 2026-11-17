@@ -9,6 +9,8 @@ import SwiftUI
 import Kingfisher
 
 struct LFAItemEquipSection: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaVM: LFAViewModel
     // Adım 6 — boş durumun yönlendiren butonu odaya push atar.
     @EnvironmentObject private var router: MainFlowRouter
@@ -252,7 +254,7 @@ struct LFAItemEquipSection: View {
                     // Standing etiket (derin-okuma OPEN kalemi) — boş slot
                     // yalnız numara değil, İLERLETEN davet taşır (E-01 dili).
                     Text(AppLocale.t("equip.slot.tap"))
-                        .font(.system(size: normalize(7), weight: .semibold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .semibold))
                         .tracking(0.5)
                         .foregroundStyle(Color.rdlSolukIkincil)
                 }
