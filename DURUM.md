@@ -1,3 +1,12 @@
+## 2026-11-17 · iOS X381 tur 4 — 24. denetim DELTA şart a (nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban **`origin/sk` a1b7d5ad** (NT 657) · worktree `IOS-x258` · **push yok, iniş orkestranın**
+
+- **Başlık düzeltmesi:** aşağıdaki X381 bloğunun başlığındaki «taban 290c27f2» yeniden taban öncesidir; dalın tabanı **a1b7d5ad** (tur 3 satırı). O bloktaki 571fef98 · a3b62cbd · 572b8e23 gibi sha'lar da yeniden taban öncesine ait (yeni adlar: a3b62cbd → bbcc5b43, 572b8e23 → 3c5b0d83; bf4e8044 aynı). Eski satır silinmedi.
+- **`88b52295` (nöbet):** `x381_sifir_rengi_guard` — `CoinStatsCard` yüzde rengi adıyla tam satır (`let color: Color = skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, …)`) ve `changeItem` gövdesinde tam 1 kez; gövdede `let`/`var color` tanımı tek (gölge yakalanır). H süpürmesi ifadeyi satır kırığından bağımsız okur (çok satırlı ham üçlü kırmızı; ürün kodunda çok satırlı isabet 0). Eşik gevşemedi, vaka silinmedi.
+- **Mutasyon:** yeni KM7 (HStack içinde gölge `let color`) · KM8 (tanım başka ada kayar) · KM9 (çok satırlı ham üçlü gölge) · KM5 · KM5b (yeni dosya, çok satırlı ham üçlü, iki kırık yeri). Eski nöbetle **41/46** (5'i de kaçak) → yeni nöbetle **46/46**. **KM5 kapandı** (24. denetim öneri a).
+- **Kanıt** `TF-2017-kanit/x381-sifir-rengi/`: `swiftc/x381-guard-delta-a.txt` (ürün kodu yeşil) · `swiftc/mutasyon-x381-delta-a.txt` (önce / sonra) · `filo-delta-a-657.log`. Swift dosyası değişmedi → build gerekmedi.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 657 NÖBET, KIRMIZI YOK** (198 sn).
+- Sıradaki: iniş (orkestra); cihaz karesi (şart 3) TF'den önce açık.
+
 ## 2026-11-17 · iOS X381 · X390 — sıfır görünen değer işaretsiz + nötr, kalıcı «—» sesli sözü, «SANAL $» tek rol (Onay 292 Kalem 1 + Kalem 2 kalanı · 16. denetim Delta 2 madde 2, Ajan Z2a) · dal `sk-x381-sifir-rengi`, taban **290c27f2** · worktree `IOS-x258` · dd `~/sk-data/dd-x258` · **push yok, iniş orkestranın**
 
 Kanıt `TF-2017-kanit/x381-sifir-rengi/` (`YUZEY-TABLOSU.md` dosya:satır · önce · sonra; `swiftc/` nöbet + mutasyon çıktıları; `sonra/` kareler; iki filo günlüğü). Commit'ler: `571fef98` Kalem 1 + 2 · `a28c7745` X390 · `bfb86832` nöbet · `91930897` filo çapaları. Debug `BUILD SUCCEEDED`.
