@@ -206,9 +206,6 @@ struct RealizeSpec: Identifiable {
     var magnitude: RealizeMagnitude
     var tone: RealizeTone
     var accent: Color
-    /// X364 · Onay 292 kalem 1 — alt satırın (yüzde) kendi rengi; `nil` → `accent`. Tutar «$0,00» nötrken yanındaki
-    /// «-%0,4» kendi basılan değerinden boyanır (KARAR 160 c).
-    var altAccent: Color? = nil
     var dramatic: Bool = false          // liquidation-seviyesi zarar draması
     var sound: RealizeSound = .silent
     var registerHeat: Bool = false      // SessionHeatTracker.registerWin (PnL kâr)
@@ -334,11 +331,8 @@ struct RealizeSpec: Identifiable {
             || p.closeReason == "TAKE_PROFIT"
             || p.closeReason == "STOP_LOSS"
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
-        // X364 · Onay 292 kalem 1: kahraman tutarın rengi BASILAN (cent'e yuvarlanmış) değerin yönünden — «$0,00» (tam 0
-        // da, −0,4 P1X da) nötr kahraman tonu `rdlMetin` (Onay: büyük değer → rdlMetin); eskiden ham `pnlUsd >= 0`:
-        // küçük zarar kırmızı «$0,00». Tek kural `skYonRengi`. Likidasyon kırmızı kalır (kayıp dramı).
         let accent: Color = isLiq ? .brandRed
-            : skYonRengi(P1XSymbol.yon(p.pnlUsd), kar: worn?.accent ?? .brandCyan, zarar: .brandRed, notr: .rdlMetin)
+            : (isProfit ? (worn?.accent ?? .brandCyan) : .brandRed)
         let mag: RealizeMagnitude = {
             if isLiq { return .massive }
             let a = abs(p.pnlPercent)
@@ -361,9 +355,6 @@ struct RealizeSpec: Identifiable {
         let hero = isProfit ? P1XSymbol.isaretliDolar(p.pnlUsd, dil: AppLocale.paraDili)
                             : P1XSymbol.dolar(p.pnlUsd, dil: AppLocale.paraDili)
         let sub = SKSayi.yuzde(p.pnlPercent, dil: AppLocale.paraDili, hane: 1)   // EN +4.2% · TR +%4,2 (KARAR 52 i)
-        // X364 · Onay 292 kalem 1: alt satır kendi BASILAN metninin yönünden («%0,0» işaretsiz → nötr). Likidasyonda accent.
-        let subAccent: Color? = isLiq ? nil
-            : skYonRengi(skMetinYonu(sub), kar: worn?.accent ?? .brandCyan, zarar: .brandRed, notr: .rdlMetin)
         // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
         // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ
         // hissettiği pivotal an; tek-sefer persisted → daha uzun + daha açık ders beat'i.
@@ -415,7 +406,6 @@ struct RealizeSpec: Identifiable {
             magnitude: mag,
             tone: isProfit ? .gain : .loss,
             accent: accent,
-            altAccent: subAccent,
             dramatic: isLiq,
             sound: isProfit ? .pnlGain : .pnlLoss,
             registerHeat: isProfit,   // render'da say (startAnimation) — superseded spec heat'i şişirmez.
@@ -723,7 +713,7 @@ struct RealizePopView: View {
             if let sub = spec.subtitle {
                 Text(sub)
                     .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
-                    .foregroundStyle((spec.altAccent ?? spec.accent).opacity(0.75))   // X364: alt satır kendi rengi
+                    .foregroundStyle(spec.accent.opacity(0.75))
             }
 
             // MULTI-KILL TRANSFER — LFA heat bandı (×N ASCENDING/UNCHAINED/UNSTOPPABLE)
@@ -790,7 +780,7 @@ struct RealizePopView: View {
             if let sub = spec.subtitle {
                 Text(sub)
                     .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
-                    .foregroundStyle((spec.altAccent ?? spec.accent).opacity(0.75))   // X364: alt satır kendi rengi
+                    .foregroundStyle(spec.accent.opacity(0.75))
             }
 
             // THE HURT — likidasyonda tek DÜRÜST eğitici ders satırı ("trading is
