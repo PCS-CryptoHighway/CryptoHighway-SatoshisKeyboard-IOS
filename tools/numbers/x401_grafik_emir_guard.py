@@ -21,10 +21,12 @@ Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra ka
      görünüm onarıldı. `SKEmirTusuGorunumu` KOŞAR (aşan · eşit · bilinmeyen bakiye · NaN · tutar 0 · klavye yok). Sayfa:
      opaklık `SKEmirTusuGorunumu.soluk(…)` ile, girdiler gönderilen sayı (`P1XSymbol.p1x(dolarGirdisi:)`) ve tavan
      (`userVM.wallet?.marketAvailableBalance`); tuş bu yüzden KAPANMAZ (`.disabled(` yalnız `marketFiyatBekleniyor`).
-  T  TEMİNAT GİRDİSİ (ek 5, swiftc) — Piyasa teminat kutusu `Double(newValue)` ile okuyordu: TR «5,5» okunmuyor, kaydırıcı
-     ve giden tutar eski değerde kalıyordu. Emsal X386 (ayraç `AppLocale.paraDili.ondalik`). `SKTutarGirdisi` KOŞAR (TR
-     virgül · EN nokta · TR'de nokta · boş · harf · boşluk); `LeverageLimitMarket` onu uygulama dilinin ayracıyla çağırır,
-     dosyada çıplak `Double(newValue)` yok.
+     İkinci yüzey (33. denetim Ş2): Piyasa Short / Long çubuğu (`MarketBottomControls` → `ActionButton(yonSoluk:)`) aynı
+     kural, gönderilen sayıyla (`coinValue.rounded(.down)`); yan üçte birler soluk, Aksiyon (Harvest) açık, tuş kapanmaz.
+  T  TEMİNAT GİRDİSİ (ek 5 + 33. denetim Ş1, swiftc) — Piyasa teminat kutusu `Double(newValue)` ile okuyordu: «5,5»
+     okunmuyor, kaydırıcı ve giden tutar eski değerde kalıyordu. Kutu sistem decimalPad'idir; ayracı CİHAZ BÖLGESİNDEN
+     gelir (EN uygulama + TR bölge «5,5» yazar) → okuma iki ayracı da ondalık sayar. `SKTutarGirdisi` KOŞAR (virgül ·
+     nokta · EN uygulamada virgül · boş · harf · boşluk); `LeverageLimitMarket` onu çağırır, çıplak `Double(newValue)` yok.
   S  EMİR TÜRÜ SEÇİCİSİ (ek 6, A'2b, swiftc) — emir sayfasının Market / Limit seçicisi yalnız ok bölgesinde açılıyordu
      («Market» yazısına iki dokunuş açmadı); çizilen çip ≈ 30 pt, hücre yok. Aynı rol Piyasa `LimitMarketPicker`: seçili
      olmayan çipin zemini `Color.clear` (saydam şekil dokunulmaz, X305 kökü), çip ≈ 13 pt. K163: hücre ≥ 44 × 44 ölçeksiz,
@@ -33,6 +35,13 @@ Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra ka
      seçici zinciri: ölçü → üst / alt (+ büyüme) dolgu → `minWidth` taban → `contentShape(Rectangle())` etiketin İÇİNDE,
      yerleşimi geri alan eksi dolgu seçicinin DIŞINDA; Piyasa çağrısı payları yazar. Rol taraması: `OrderType.allCases`
      ile ya da `LimitMarketPicker(` ile seçici çizen başka dosya yok. Aralık seçicileri X305 nöbetinde (R1–R6).
+  N  FİYAT TUŞ TAKIMI (KARAR 4 = B, 33. denetim, swiftc) — Item Terminal `PriceSheet` Sanal $ kipinde metin cent'li
+     ama tuş takımı tam sayı okuyordu: +% sonrası (ve açılışta) ilk rakam / silme fiyatı «0»a düşürüyordu. Sanal $
+     FİYATINDA cent yazımı açılır (1.3'ün 1 P1X adımı; $1 altı eşya fiyatı kaybolmaz), TUTAR kutuları tam sayı kalır.
+     `SKTusTakimiGirdisi` KOŞAR: tam sayı kipi eski yolun aynısı · cent kipi: 3. hane reddi, ikinci ayraç yok, silme
+     ayracı da siler, +% sonrası rakam / silme «0»a düşmez, «0.37» → 37 P1X, TR virgüllü eski metin okunur. Bağlantı:
+     `TerminalNumpad` düzenlemeyi saf kurala verir (`Int(next) ?? 0` yok), PriceSheet `ondalikHane: kotaDolar ? 2 : 0`,
+     öteki tuş takımı çağıranları (tutar) ondalık kipini açmaz.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x401_grafik_emir_guard.py · Mutasyon: `x401_grafik_emir_mutasyon.py` (SK_X401_KOK=<kopya>).
@@ -62,6 +71,11 @@ F = {
     "hucre": "Components/CryptoMarket/SKDokunmaHucresi.swift",
     "secici": "Components/CryptoMarket/LimitMarketPicker.swift",
     "olcu": "Extensions&Enums/RDLOlcu.swift",
+    "cubuk": "Components/Market/MarketBottomControls.swift",
+    "aksiyon": "Components/CryptoMarket/ActionButton.swift",
+    "tustak": "NewComponents/Terminal/SKTusTakimiGirdisi.swift",
+    "numpad": "NewComponents/Terminal/TerminalNumpad.swift",
+    "fiyat": "NewComponents/Sheets/PriceSheet.swift",
 }
 
 PROBE = r"""
@@ -134,12 +148,12 @@ vaka("B", 6, "klavye yok → soluk (eski kural aynen)", SKEmirTusuGorunumu.soluk
 vaka("B", 7, "bir cent üstü → soluk", SKEmirTusuGorunumu.bakiyeyiAsiyor(tutarP1x: 1_278, serbestP1x: 1_277))
 
 // ── T · teminat girdisi ─────────────────────────────────────────────────────
-vaka("T", 1, "TR «5,5» → 5,5", SKTutarGirdisi.sayi("5,5", ondalik: ",") == 5.5)
-vaka("T", 2, "EN «5.5» → 5.5", SKTutarGirdisi.sayi("5.5", ondalik: ".") == 5.5)
-vaka("T", 3, "TR'de nokta da okunur", SKTutarGirdisi.sayi("5.5", ondalik: ",") == 5.5)
-vaka("T", 4, "boş → nil (kaydırıcı yerinde)", SKTutarGirdisi.sayi("", ondalik: ",") == nil)
-vaka("T", 5, "harf → nil", SKTutarGirdisi.sayi("abc", ondalik: ",") == nil)
-vaka("T", 6, "boşluk kırpılır", SKTutarGirdisi.sayi(" 7 ", ondalik: ",") == 7)
+vaka("T", 1, "virgül «5,5» → 5,5 (TR)", SKTutarGirdisi.sayi("5,5") == 5.5)
+vaka("T", 2, "nokta «5.5» → 5.5 (EN)", SKTutarGirdisi.sayi("5.5") == 5.5)
+vaka("T", 3, "EN uygulama + TR bölge decimalPad «12,75» → 12,75 (Ş1)", SKTutarGirdisi.sayi("12,75") == 12.75)
+vaka("T", 4, "boş → nil (kaydırıcı yerinde)", SKTutarGirdisi.sayi("") == nil)
+vaka("T", 5, "harf → nil", SKTutarGirdisi.sayi("abc") == nil)
+vaka("T", 6, "boşluk kırpılır", SKTutarGirdisi.sayi(" 7 ") == 7)
 vaka("T", 7, "kontrol: çıplak `Double` TR virgülünü okumaz (kusur)", Double("5,5") == nil)
 
 // ── S · dokunma hücresi (K163) ──────────────────────────────────────────────
@@ -157,6 +171,29 @@ vaka("S", 5, "NaN ölçü taşma üretmez", s5.ust == 0 && s5.alt == 0 && s5.buy
 let s6 = SKDokunmaHucresi.tasma(cizilen: 20, ustPay: 0, altPay: 0)
 vaka("S", 6, "komşu payı yoksa taşma yok, satır 44'e büyür", s6.ust == 0 && s6.alt == 0 && toplam(20, s6) == 44)
 vaka("S", 7, "taban 44", SKDokunmaHucresi.taban == 44)
+
+// ── N · fiyat tuş takımı (KARAR 4 = B) ─────────────────────────────────────
+typealias TT = SKTusTakimiGirdisi
+func dizi(_ bas: String, _ tuslar: String, _ h: Int) -> String {
+    var m = bas
+    for t in tuslar {
+        if t == "<" { m = TT.sil(m, ondalikHane: h) }
+        else if t == "." { m = TT.ayracEkle(m, ondalikHane: h) ?? m }
+        else { m = TT.rakamEkle(m, t, ondalikHane: h) }
+    }
+    return m
+}
+func p1x(_ m: String) -> Int { Int((TT.sayi(m) * 100).rounded(.toNearestOrAwayFromZero)) }
+vaka("N", 1, "tam sayı kipi eski yolun aynısı (0→5, 12→123, sil 12→1, sil 5→0, ayraç → nil)",
+     dizi("0", "5", 0) == "5" && dizi("12", "3", 0) == "123" && dizi("12", "<", 0) == "1" && dizi("5", "<", 0) == "0"
+     && TT.ayracEkle("12", ondalikHane: 0) == nil)
+vaka("N", 2, "+% sonrası («12.53») rakam «0»a düşmez, 3. hane reddedilir", dizi("12.53", "7", 2) == "12.53")
+vaka("N", 3, "+% sonrası silme son haneyi siler («12.53» → «12.5» → «12.» → «12»)", dizi("12.53", "<", 2) == "12.5" && dizi("12.53", "<<", 2) == "12." && dizi("12.53", "<<<", 2) == "12")
+vaka("N", 4, "$0,37 yazılır → 37 P1X (1 cent adım, eksiltme yok)", dizi("0", ".37", 2) == "0.37" && p1x(dizi("0", ".37", 2)) == 37)
+vaka("N", 5, "ikinci ayraç yok sayılır, silme ayracı da siler", dizi("12", "..5", 2) == "12.5" && dizi("12.", "<", 2) == "12")
+vaka("N", 6, "TR virgüllü eski metin okunur ve sürer («64416,5» + 0 → 64416.50)", dizi("64416,5", "0", 2) == "64416.50" && TT.sayi("64416,5") == 64416.5)
+vaka("N", 7, "P1X gidiş-dönüş tam sayı (12,34 → 1234 → «12.34»)", p1x("12.34") == 1234 && String(format: "%.2f", Double(1234) / 100) == "12.34")
+vaka("N", 8, "kontrol: eski tam sayı okuması cent'li metni 0 yapar (kusur)", (Int("12.537") ?? 0) == 0)
 """
 
 
@@ -240,13 +277,13 @@ def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[
         return 0
     n = 0
     for s in k.stdout.splitlines():
-        m = re.match(r"(OK|FAIL) ([GBTS])(\d+) (.*)", s)
+        m = re.match(r"(OK|FAIL) ([GBTSN])(\d+) (.*)", s)
         if not m:
             continue
         n += 1
         if m.group(1) == "FAIL":
             yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
-    beklenen = 7 + 7 + 7 + 7
+    beklenen = 7 + 7 + 7 + 7 + 8
     if n != beklenen:
         yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
     return n
@@ -299,8 +336,50 @@ def secici(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
             yasa["S"].append(f"{rel}: emir türü seçicisi çiziyor, K163 hücresi bu nöbetin dışında")
 
 
+def cubuk_ve_fiyat(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
+    cub = kod(t["cubuk"])
+    if cub:
+        bek = ("yonSoluk: SKEmirTusuGorunumu.bakiyeyiAsiyor(\n"
+               "                    tutarP1x: P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down)),\n"
+               "                    serbestP1x: userVM.wallet?.marketAvailableBalance\n"
+               "                )")
+        if bek not in cub:
+            yasa["B"].append("Piyasa Short / Long çubuğu bakiye aşımında soluk değil (`yonSoluk` gönderilen P1X > serbest P1X)")
+    ak = kod(t["aksiyon"])
+    if ak:
+        if "var yonSoluk: Bool = false" not in ak or "if yonSoluk {" not in ak or ".allowsHitTesting(false)" not in ak:
+            yasa["B"].append("`ActionButton` yön soluk örtüsü yok ya da dokunuşu tutuyor")
+        if ak.count(".disabled(") != 2 or ak.count(".disabled(yonKapali)") != 2:
+            yasa["B"].append("`ActionButton` yön tuşları soluklukta kapanıyor (yalnız görünüm; `.disabled` yalnız `yonKapali`)")
+    np = kod(t["numpad"])
+    if np:
+        for parca, neden in (
+            ("var ondalikHane: Int = 0", "`TerminalNumpad` ondalık kipi (varsayılan 0) yok"),
+            ("input = SKTusTakimiGirdisi.rakamEkle(input, rakam, ondalikHane: ondalikHane)", "rakam tuşu saf kurala gitmiyor"),
+            ("input = SKTusTakimiGirdisi.sil(input, ondalikHane: ondalikHane)", "silme tuşu saf kurala gitmiyor"),
+            ("if let sonraki = SKTusTakimiGirdisi.ayracEkle(input, ondalikHane: ondalikHane) {", "ayraç tuşu fiyat kipinde yazmıyor"),
+        ):
+            if parca not in np:
+                yasa["N"].append(neden)
+        if "Int(next) ?? 0" in np or "Int(input) ?? 0" in np:
+            yasa["N"].append("`TerminalNumpad` cent'li metni tam sayıyla okuyor («0»a düşme)")
+    fy = kod(t["fiyat"])
+    if fy and "ondalikHane: kotaDolar ? 2 : 0" not in fy:
+        yasa["N"].append("PriceSheet Sanal $ fiyatında cent kipini açmıyor (`ondalikHane: kotaDolar ? 2 : 0`)")
+    for p in sorted(APP.rglob("*.swift")):
+        rel = p.relative_to(APP).as_posix()
+        if rel in (F["fiyat"], F["numpad"]):
+            continue
+        try:
+            m = kod(p.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if "TerminalNumpad(" in m and "ondalikHane:" in m:
+            yasa["N"].append(f"{rel}: tutar tuş takımı ondalık kipini açıyor (tutar tam birim kalır)")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "S": [], "V1": []}
+    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "S": [], "N": [], "V1": []}
     t = {k: oku(v, yasa) for k, v in F.items()}
     g = kod(t["grafik"])
     liste, oran = pencereler(g, kod(t["aralik"]), yasa)
@@ -320,15 +399,16 @@ def main() -> int:
         yasa["B"].append("tutar 0 basışı artık konuşmuyor (eski kural)")
     # T · kutu bağlantısı
     lim = kod(t["limit"])
-    if lim and "if let num = SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)," not in lim:
-        yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)` ile okumuyor")
+    if lim and "if let num = SKTutarGirdisi.sayi(newValue)," not in lim:
+        yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue)` ile okumuyor (iki ayraç)")
     if lim and re.search(r"\bDouble\(\s*newValue\s*\)", lim):
         yasa["T"].append("LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)")
     secici(t, yasa)
+    cubuk_ve_fiyat(t, yasa)
     n = 0
-    if all(t[k] for k in ("isaret", "bicim", "tus", "girdi", "hucre")) and liste:
+    if all(t[k] for k in ("isaret", "bicim", "tus", "girdi", "hucre", "tustak")) and liste:
         kaynak = "\n".join(t[k].replace("import Foundation", "").replace("import CoreGraphics", "")
-                           for k in ("isaret", "bicim", "tus", "girdi", "hucre"))
+                           for k in ("isaret", "bicim", "tus", "girdi", "hucre", "tustak"))
         n = yurut("import Foundation\nimport CoreGraphics\n" + kaynak, liste, oran, yasa)
     kirmizi = {k: x for k, x in yasa.items() if x}
     if kirmizi:
@@ -338,8 +418,8 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x401_grafik_emir: G {len(liste)} aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, "
-          f"1 günden uzunda tarihli · B tutar serbestin üstünde soluk (yalnız görünüm) · T teminat kutusu dilin ayracıyla · "
-          f"S emir türü seçicileri 44 pt hücre · "
+          f"1 günden uzunda tarihli · B tutar serbestin üstünde soluk (yalnız görünüm) · T teminat kutusu iki ayracı okur · "
+          f"S emir türü seçicileri 44 pt hücre · N Sanal $ fiyatı cent'le yazılır · "
           f"swiftc {n} vaka")
     return 0
 

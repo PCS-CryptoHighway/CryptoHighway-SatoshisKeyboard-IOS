@@ -24,6 +24,11 @@ GIRDI = "CryptoHighway/Components/CryptoMarket/SKTutarGirdisi.swift"
 LIMIT = "CryptoHighway/Components/CryptoMarket/LeverageLimitMarket.swift"
 HUCRE = "CryptoHighway/Components/CryptoMarket/SKDokunmaHucresi.swift"
 SECICI = "CryptoHighway/Components/CryptoMarket/LimitMarketPicker.swift"
+CUBUK = "CryptoHighway/Components/Market/MarketBottomControls.swift"
+AKSIYON = "CryptoHighway/Components/CryptoMarket/ActionButton.swift"
+TUSTAK = "CryptoHighway/NewComponents/Terminal/SKTusTakimiGirdisi.swift"
+NUMPAD = "CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift"
+FIYAT = "CryptoHighway/NewComponents/Sheets/PriceSheet.swift"
 YENI_SECICI = "CryptoHighway/Components/Market/X401YeniSecici.swift"
 
 ESKI_OPAK = '            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)\n'
@@ -59,11 +64,11 @@ MUTANTLAR = [
     ("M15 tavan yerine toplam bakiye", EMIR, "                serbestP1x: userVM.wallet?.marketAvailableBalance\n",
      "                serbestP1x: userVM.wallet.flatMap { Double($0.usdBalance) }\n", "B"),
     # T — teminat girdisi
-    ("M16 dilin ayracı çevrilmez", GIRDI, "Double(kirpik.replacingOccurrences(of: ondalik, with: \".\"))", "Double(kirpik)", "T"),
-    ("M17 kutu çıplak Double'a döner", LIMIT, "if let num = SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik),",
+    ("M16 virgül çevrilmez (TR / bölge virgülü okunmaz)", GIRDI, "Double(kirpik.replacingOccurrences(of: \",\", with: \".\"))", "Double(kirpik)", "T"),
+    ("M17 kutu çıplak Double'a döner", LIMIT, "if let num = SKTutarGirdisi.sayi(newValue),",
      "if let num = Double(newValue),", "T"),
-    ("M18 ayraç sabit virgül (EN noktası okunmaz)", LIMIT, "SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)",
-     "SKTutarGirdisi.sayi(newValue, ondalik: \",\")", "T"),
+    ("M18 yalnız virgül okunur (EN noktası kaybolur)", GIRDI, "Double(kirpik.replacingOccurrences(of: \",\", with: \".\"))",
+     "Double(kirpik.replacingOccurrences(of: \".\", with: \",\"))", "T"),
     ("M19 boş kutu 0 yazar (kaydırıcı sıfıra)", GIRDI, "        guard !kirpik.isEmpty else { return nil }", "        guard !kirpik.isEmpty else { return 0 }", "T"),
     # S — emir türü seçicisi (K163)
     ("M20 taşma komşu payını aşar (hücre komşuya biner)", HUCRE, "        let ust = min(max(0, ustPay), gerek / 2)", "        let ust = gerek / 2", "S"),
@@ -75,6 +80,18 @@ MUTANTLAR = [
     ("M26 Piyasa çağrısı komşu payı yazmaz", LIMIT, "                        ustPay: 8,\n                        altPay: 20\n", "", "S"),
     ("M27 taban 40", HUCRE, "    static let taban: CGFloat = 44", "    static let taban: CGFloat = 40", "S"),
     ("M28 yeni dosya emir türü seçicisi çizer (rol dışı)", None, None, "SECICI_YENI", "S"),
+    # B2 — Piyasa çubuğu (33. denetim Ş2)
+    ("M29 Piyasa çubuğu bakiye aşımında parlak", CUBUK, "                yonSoluk: SKEmirTusuGorunumu.bakiyeyiAsiyor(", "                yonSolukEski: SKEmirTusuGorunumu.bakiyeyiAsiyor(", "B"),
+    ("M30 çubuk tavanı toplam bakiye", CUBUK, "                    serbestP1x: userVM.wallet?.marketAvailableBalance\n", "                    serbestP1x: userVM.wallet.flatMap { Double($0.usdBalance) }\n", "B"),
+    ("M31 soluk yön tuşu kapanır (davranış değişir)", AKSIYON, "                .disabled(yonKapali)\n                \n", "                .disabled(yonKapali || yonSoluk)\n                \n", "B"),
+    ("M32 örtü dokunuşu tutar", AKSIYON, "                .allowsHitTesting(false)\n", "\n", "B"),
+    # N — fiyat tuş takımı (KARAR 4 = B)
+    ("M33 üçüncü hane kabul edilir", TUSTAK, "            guard kesir.count < ondalikHane else { return m }", "            guard kesir.count <= ondalikHane else { return m }", "N"),
+    ("M34 cent kipinde silme tam sayıya düşer", TUSTAK, "        var m = kanonik(metin)\n        if m.count <= 1 { return \"0\" }", "        var m = String(Int(Double(kanonik(metin)) ?? 0))\n        if m.count <= 1 { return \"0\" }", "N"),
+    ("M35 ayraç tuşu yazmaz", TUSTAK, "        return m.contains(\".\") ? m : m + \".\"", "        return m", "N"),
+    ("M36 PriceSheet cent kipini açmaz", FIYAT, "ondalikHane: kotaDolar ? 2 : 0", "ondalikHane: 0", "N"),
+    ("M37 tuş takımı eski tam sayı okumasına döner", NUMPAD, "        input = SKTusTakimiGirdisi.rakamEkle(input, rakam, ondalikHane: ondalikHane)", "        input = String(Int(input + String(rakam)) ?? 0)", "N"),
+    ("M38 tutar tuş takımı ondalığa açılır", EMIR, "            TerminalNumpad(\n                input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,", "            TerminalNumpad(\n                input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,\n                ondalikHane: 2,", "N"),
     # KONTROL
     ("KONTROL eksen dosyasına yorum", ISARET, "    static let enCok = 5\n", "    // kontrol\n    static let enCok = 5\n", None),
     ("KONTROL girdi dosyasına yorum", GIRDI, "        guard !kirpik.isEmpty else { return nil }\n",

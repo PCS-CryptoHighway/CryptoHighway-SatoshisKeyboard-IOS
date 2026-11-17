@@ -38,8 +38,12 @@ düğmedir ve §0.3'te ikisi de kırılmaz.
   (`streak.first.keepAlive`, `cosmetic.confirm.color.effect` — `.mantra`).
   sk-grafik-eksen bu 25 yeri ELLE okudu, 23'üne `skTekSatir()` koydu, iki
   cümleyi bıraktı; liste DURUM satırında.
-· `CandleStickGraph` (Swift Charts) bugün hiçbir ekranda çizilmiyor (ölü
-  yüzey); zaman ekseni R3'ün dışında.
+· `CandleStickGraph` (Swift Charts `PriceLineChart`) Piyasa'nın grafiğidir
+  (`Market` › `MarketChartSection` › `PriceLineChart`; eski «ölü yüzey» notu
+  YANLIŞTI — X401 · 33. denetim Ş3). R3 yalnız LWC bayraklarını ölçer; Piyasa
+  ekseninin işaretleri ve sözü `x401_grafik_emir_guard` G'de (görünen pencere,
+  ayrı söz). AÇIK MADDE: Piyasa ekseninde uç etiketin kırpılmaması hiçbir
+  nöbette ölçülmüyor (Swift Charts yerleşimi saf işlevle ölçülemez; kare ister).
 
 ═══ VAKUM ÇAPASI ════════════════════════════════════════════════════════════
 Zincir okuyucu SENTETİK bir parçada iki yönden sınanır (sahte yeşil / sahte
