@@ -254,6 +254,12 @@ extension EnvironmentValues {
 private struct RDLYaziUygulayici: ViewModifier {
     let rol: RDLYaziRolu
     @Environment(\.skYaziOlcegi) private var olcek
+    /// X412 (TF 2017 son tarama ✗3): metin boyu uygulama açıkken değişince ekran «yarım uyuyordu» — mono / sistem
+    /// puntosu (`Font.sinirliOlcek`) gövde çizilirken bir kez hesaplanır; bu modifier ortamı OKUMADIĞI için SwiftUI onu
+    /// yeniden koşmuyordu (kendi verisi değişen yüzey yeni boya geçiyor, değişmeyen eski boyda kalıyordu; soğuk
+    /// açılışta düzeliyordu). Dosya başlığındaki «çağıran OKUMALIDIR» kuralı rolün TEK uygulayıcısında karşılanır:
+    /// bütün `rdlYazi` siteleri boy değişince birlikte yeniden çizilir.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     #if DEBUG
     /// Tek satır ölçümü (`SKTekSatirOlcer`): harf aralıksız doğal genişlik için 0. `minimumScaleFactor` puntoyu
     /// küçültür, `tracking`i KÜÇÜLTMEZ — ölçer ikisini ayrı bilmek zorunda (544 bulgusu, 11-06). Oyuncu yolunda 1.

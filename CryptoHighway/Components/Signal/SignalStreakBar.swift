@@ -57,15 +57,25 @@ struct SignalStreakBar: View {
      */
 
     var body: some View {
+        // X412 (canlı AX1 karesi `TF-2017-kanit/x412-son-tarama-b/sonra-en-4-signals-AX1-canli.png`): üç çip yan yana
+        // sığmayınca seviye çipi «Lv… B…» kesiliyordu. Onay 292 kalem 5 kalıbı (yan yana kardeşler ORTAK oranla, var
+        // olan şerit merdiveniyle küçülür, sığmazsa alt alta): `SKSigmaMerdiveni` (1 · 0,92 · 0,84 · 0,76) → tabanda
+        // da sığmazsa aynı sırayla alt alta, tam boy. `layoutPriority` (merdiven `Spacer`la eni bölüşmesin; emsal başlık).
         HStack(spacing: normalizeWidth(12)) {
-            // Streak flame
-            streakPill
-
-            // Level badge
-            levelBadge
-
-            // XP
-            xpPill
+            SKSigmaMerdiveni {
+                HStack(spacing: normalizeWidth(12)) {
+                    streakPill   // Streak flame
+                    levelBadge   // Level badge
+                    xpPill       // XP
+                }
+            } tasarsa: {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    streakPill
+                    levelBadge
+                    xpPill
+                }
+            }
+            .layoutPriority(1)
 
             Spacer()
         }

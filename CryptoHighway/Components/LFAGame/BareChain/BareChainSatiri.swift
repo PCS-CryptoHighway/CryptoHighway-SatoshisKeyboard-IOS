@@ -37,6 +37,8 @@
 import SwiftUI
 
 struct BareChainSatiri: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     /// Kuşanılan parça sayısı — `LFAViewModel.equippedItems.count`.
     let kusanilanSayisi: Int
     /// Rozet pasifi (slot 1) — kuşanılı olmasa da etki verir, o yüzden sayılır.
@@ -101,6 +103,8 @@ struct BareChainSatiri: View {
 
 /// YEMİN NOTU — bir dokunuş. Ne satar, ne başlatır; ANLATIR.
 private struct BareChainNotu: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let durum: BareChainSatirDurumu
     let centikVar: Bool
 

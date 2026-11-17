@@ -772,7 +772,8 @@ fi
 # 2026-11-17 · iOS sk-x403-metin-boyu-onay (X403 · Onay 294 Kalem 1 · TF 2017 Y-A1): 656 + x403_metin_boyu_guard (S1 tek sabit `SKMetinSozlesmesi.enBuyukMetinBoyu` = AX1 · S2 dört pencere aynı sınır, site sayısı dosya başına · S3 mono / sistem / glif ölçeği `sinirliOlcek` ile aynı sınırda · N1 tuş takımı `Grid` (LazyVGrid yok) · N2 eylem etiketleri ortak oran · N3 swiftc 10 vaka; mutasyon `x403_metin_boyu_mutasyon.py` 38/38) = 667.
 # 2026-11-17 · iOS sk-x403-metin-boyu-onay (X403 · Onay 294 Kalem 1 sürer + Kalem 3): x403_metin_boyu S4 (SwiftUI kökleri aynı AX1 sınırı — pencere sınırı SwiftUI'ye inmedi, kare) · I1 seviye çipi tek satır · J1 `.inter(` yorumu, 50/50; x384_signal_rol B2–B4 `ViewThatFits` adaylarına taşındı (1.g A), 43/43; x189_ust_bar E paylaşılan sayfanın uPNL'i çağırandan (izinli argüman); 657 + x403_kapat_onay_guard (P1 Pro'nun sayfası tek gövde, Pro aynen · P2 «Tümünü Kapat» onaysız kapatmaz · P3 aynı sayfa / sunum · P4 sayı = kilitsiz + tam liste · P5 Short / Long aynen; mutasyon 29/29) = 667.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10d): 666 + x403_metin_boyu_guard + x403_kapat_onay_guard = 668.
-NOBET_TABANI=668
+# 2026-11-17 · iOS sk-x412-son-tarama-b (X412 · TF 2017 son tarama ✗2 ✗3): 668 + x412_canli_boy_guard (C1 `rdlYazi` uygulayıcısı metin boyunu okur · C2 ölçekli fontu çağıran her görünüm okur — canlı boy değişiminde ekran yarım uyuyordu · T1 alt sekme adları ortak oran · T2 swiftc 10 vaka · S1 Signal seri çipleri merdiven / alt alta · Z1 zil + PulseMark rozeti doğal eninde; mutasyon `x412_canli_boy_mutasyon.py` 35/35) = 669.
+NOBET_TABANI=669
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

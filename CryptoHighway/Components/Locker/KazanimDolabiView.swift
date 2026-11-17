@@ -40,6 +40,8 @@
 import SwiftUI
 
 struct KazanimDolabiView: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject private var signalVM: SignalViewModel
     @ObservedObject private var seasonVM = HighwayPassViewModel.shared

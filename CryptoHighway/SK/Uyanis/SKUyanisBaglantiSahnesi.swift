@@ -323,6 +323,8 @@ private struct SKGlitchYazi: View {
 
 /// SK·AI satırı — yazım `SKUyanisAISatiri` ile aynı biçim, farklı saat (1.200 ms + 38 ms/harf).
 private struct SKKimlikAISatiri: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let bas: Date
 
     var body: some View {

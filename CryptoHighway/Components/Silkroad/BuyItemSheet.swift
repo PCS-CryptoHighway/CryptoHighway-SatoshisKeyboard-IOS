@@ -2,6 +2,8 @@ import Kingfisher
 import SwiftUI
 
 struct BuyItemModal: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var itemsVM: ItemsViewModel
     /// C-15 (2026-08-15) — bedel İLERLEME olarak: kese satırı karar anında
     /// proaktif görünür (bugüne dek yalnız yetersiz-bakiye HATASINDA

@@ -99,6 +99,15 @@ struct SKAltNavigator: View {
     // TI-K: Train nabzı (bekleyen karne + açık sinyal) — `PulseLedger.trainNabiz` (TI-4 kancası).
     @ObservedObject private var nabiz = PulseLedger.shared
 
+    /// X412 (TF 2017 son tarama ✗2): AX1'de beş dünya adı birbirine değiyordu («Train KeyboardSignal») — her ad
+    /// `skTekSatir`le KENDİ oranında küçülüyordu: «Keyboard» 0,76'ya inerken komşuları tam boyda kalıp hücresini
+    /// dolduruyordu (rol kuralı: aynı rol aynı boy). Onay 294 · 1.d kalıbı (`TerminalNumpad` eylem etiketleri):
+    /// EN GENİŞ adın ölçek 1'deki doğal eni (gizli kopya) ve hücre eninden TEK oran
+    /// (`SKMetinSozlesmesi.ortakOran`, şerit merdiveni 1 · 0,92 · 0,84 · 0,76); beş ada birden `skYaziOlcegi` ile verilir.
+    @State private var etiketDogal: CGFloat = 0
+    @State private var etiketYuva: CGFloat = 0
+    private var etiketOrani: CGFloat { SKMetinSozlesmesi.ortakOran(dogal: etiketDogal, yuva: etiketYuva) }
+
     /// Seçili tuşun rengi — Classic `MainTabView.currentTabTint`in üç dalı,
     /// SK rolleriyle (`SKKokKabuk.tabRengi` ile AYNI fonksiyon).
     private var tint: Color {
@@ -149,6 +158,9 @@ struct SKAltNavigator: View {
         }
         .padding(.horizontal, normalizeWidth(Self.icPay))
         .frame(height: normalize(Self.yukseklik))
+        // X412: ortak oranın iki ölçüsü — en geniş adın doğal eni (max) ve en dar hücre (min).
+        .onPreferenceChange(SKSekmeAdiDogalEni.self) { etiketDogal = $0 }
+        .onPreferenceChange(SKSekmeHucreEni.self) { etiketYuva = $0 }
         .background { cam }
         .padding(.horizontal, normalizeWidth(Self.yanKenar))
         // Çapa MERKEZ (ölçüldü: Instagram'da kapsül merkezi sabit — tam 858,5 ↔
@@ -188,12 +200,29 @@ struct SKAltNavigator: View {
                 // dünya adları çevrilmez ve büyütülmez — `.textCase(.uppercase)`
                 // TR yerelde "Signal"i "SİGNAL" yapıyordu; önceki biçim
                 // (Classic ve native çubuk) cümle düzeni: Fun · Train · … · Pro.
+                // X412: beş ada TEK oran (`etiketOrani`); ölçü kopyası ölçek 1'de, kısıtsız, çizilmez. Tabanda da
+                // sığmazsa tek satır sözleşmesi gerisini taşır (`SKYuvaMetni` emsali).
                 Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
                     .rdlYazi(.satirMetni)
+                    .environment(\.skYaziOlcegi, etiketOrani)
                     .skTekSatir()
+                    .background {
+                        Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
+                            .rdlYazi(.satirMetni)
+                            .environment(\.skYaziOlcegi, 1)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .hidden()
+                            .background(GeometryReader { g in
+                                Color.clear.preference(key: SKSekmeAdiDogalEni.self, value: g.size.width)
+                            })
+                    }
             }
             .foregroundStyle(secili ? tint : Color.rdlSoluk)
             .frame(maxWidth: .infinity, minHeight: 44)
+            .background(GeometryReader { g in
+                Color.clear.preference(key: SKSekmeHucreEni.self, value: g.size.width)
+            })
             .padding(.vertical, normalize(4))
             .background {
                 if secili {
@@ -274,6 +303,18 @@ struct SKAltNavigator: View {
             .overlay(Capsule().fill(Color.rdlCam))
             .overlay(Capsule().strokeBorder(Color.rdlCizgi, lineWidth: 1))
     }
+}
+
+/// X412 · alt sekme adlarının ortak oranı: en geniş adın ölçek 1'deki doğal eni (en büyüğü kazanır).
+private struct SKSekmeAdiDogalEni: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// X412 · alt sekme hücresinin eni (en darı kazanır; hücreler eşit, yine de güvenli taraf).
+private struct SKSekmeHucreEni: PreferenceKey {
+    static var defaultValue: CGFloat = .infinity
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
 }
 
 /// X336 · kapsül hücresinin dokunma şekli: kapsülün hücreye düşen dilimi.

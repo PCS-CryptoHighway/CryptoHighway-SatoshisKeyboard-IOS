@@ -44,6 +44,8 @@
 import SwiftUI
 
 struct ZincirSahnesi: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     /// Yuva sırasına göre kuşanılan parçalar (boş yuva `nil`).
     let yuvalar: [(kademe: ItemTier, ad: String, kod: String)?]
 

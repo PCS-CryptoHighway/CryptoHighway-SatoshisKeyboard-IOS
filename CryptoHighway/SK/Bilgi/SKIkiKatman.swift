@@ -306,6 +306,17 @@ enum SKMetinSozlesmesi {
     /// göze görünmeyecek kadar sık, sayısı ölçüm maliyetini küçük tutacak
     /// kadar az (`ViewThatFits` sığanı bulana dek her basamağı ÖLÇER).
     static let seritBasamaklari: [CGFloat] = [1, 0.92, 0.84, asgariOlcek]
+
+    // ORTAK-ORAN:BAS
+    /// Yan yana eşit yuvalı kardeş etiketlerin ORTAK oranı (Onay 294 · 1.d kalıbı, `TerminalNumpad.eylemOlcegi`
+    /// emsali; X412 alt sekme çubuğu): EN GENİŞ etiketin ölçek 1'deki doğal eni (`dogal`) yuvaya (`yuva`) sığan
+    /// İLK basamak; hiçbiri sığmazsa taban (`asgariOlcek`) — gerisini etiketin tek satır sözleşmesi taşır
+    /// (`SKYuvaMetni` emsali). Ölçü yoksa 1.
+    static func ortakOran(dogal: CGFloat, yuva: CGFloat) -> CGFloat {
+        guard dogal > 0, yuva > 0 else { return 1 }
+        return seritBasamaklari.first { dogal * $0 <= yuva } ?? asgariOlcek
+    }
+    // ORTAK-ORAN:SON
 }
 
 // METIN-BOYU-SINIRI:BAS

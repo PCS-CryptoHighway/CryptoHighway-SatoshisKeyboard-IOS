@@ -193,6 +193,8 @@ private struct SKDenemeDugmesi: View {
 // MARK: - Açılım (web TrialUnlockCinematic)
 
 private struct SKDenemeAcilimSinemasi: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let gosterim: SKDenemeAcilimGosterimi
     let bitir: () -> Void
 
@@ -359,6 +361,8 @@ private struct SKDenemeAcilimSinemasi: View {
 // MARK: - Bitiş (web TrialEndCinematic)
 
 private struct SKDenemeBitisSinemasi: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let gosterim: SKDenemeBitisGosterimi
     let bitir: () -> Void
 

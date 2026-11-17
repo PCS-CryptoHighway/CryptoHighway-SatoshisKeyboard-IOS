@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct LFAPlayView: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     /// SK kökü bayrağı (A8) — Classic'te hep `false`.

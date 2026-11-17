@@ -109,6 +109,8 @@ enum SKMfKapakCizimi {
 
 /// Tek kapak — HUD'daki NEXT/HIGHEST, merdiven ve sonuç kartı için.
 struct SKMfKapak: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let kademe: Int
     var boy: CGFloat = 30
 
@@ -126,6 +128,8 @@ struct SKMfKapak: View {
 // MARK: - Kuyu
 
 struct SKMergeFallKuyusu: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let oyun: SKMergeFallOyunu
     @State private var dokunusSurdu = false
 

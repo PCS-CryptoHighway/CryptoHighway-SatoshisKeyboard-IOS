@@ -229,6 +229,8 @@ private struct SKHesapBagiKoprusu: ViewModifier {
 /// Kendi `@State`ini taşıyan bir YAPRAK: kökün gövdesi tost başına yeniden
 /// kurulmaz.
 private struct SKBildirimTostuHost: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @State private var tostVar = false
     @State private var baslik = ""
     @State private var mesaj = ""

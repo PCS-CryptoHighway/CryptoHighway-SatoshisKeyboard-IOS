@@ -21,6 +21,8 @@ import UIKit
 import WebKit
 
 struct OpenSourceLicensesSheet: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @Environment(\.dismiss) var dismiss
     /// SK'de itilen ekran: başlık kaydırmanın değil sayfanın üstünde, cam payı kadar aşağıda (Terms ile aynı rol).
     @Environment(\.skItilenEkran) private var skItilen

@@ -38,6 +38,8 @@
 import SwiftUI
 
 struct ProvingLedgerView: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @ObservedObject private var vm = ProvingViewModel.shared
 
     @Environment(\.accessibilityReduceMotion) private var azHareket

@@ -38,6 +38,8 @@
 import SwiftUI
 
 struct KeyNetworkSerit: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     /// Bu yüzeyin KENDİ kapısı — şerit bir ekranda yalnız oraya ait kapıyı
     /// yazar. İki kapıyı her yerde göstermek, kapıyı bir liste hâline
     /// getirirdi; oysa kapı durduğu yerde okunur.

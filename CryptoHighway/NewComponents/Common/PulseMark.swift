@@ -45,6 +45,9 @@ struct PulseMark: View {
             if count > 1 {
                 Text(verbatim: RozetSayisi.metin(count, tavan: RozetSayisi.bildirimTavani))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    // X412: zil rozetiyle aynı tür — işaret glifin OVERLAY'inde, overlay glif enini önerir; kapsül
+                    // «9+»yı kesmesin diye kendi doğal eninde çizilir.
+                    .fixedSize()
                     .foregroundStyle(kind == .claim ? Color.inkOnGold : Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))

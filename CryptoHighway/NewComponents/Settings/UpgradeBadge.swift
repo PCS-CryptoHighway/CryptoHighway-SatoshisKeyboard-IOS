@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct UpgradeBadge: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     /// Paywall'ı açar (varsayılan no-op → #Preview güvenli).
     var onUpgrade: () -> Void = {}
     /// Badge'i kapatır.

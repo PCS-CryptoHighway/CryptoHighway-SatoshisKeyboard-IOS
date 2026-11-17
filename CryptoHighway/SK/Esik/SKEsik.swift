@@ -74,6 +74,8 @@ enum SKEsikMetin {
 // MARK: - 0 · Logo + görünüm seçici
 
 struct SKEsikGorunumu: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: AuthFlowRouter
     @EnvironmentObject private var disclaimerVM: DisclaimerViewModel
 
@@ -210,6 +212,8 @@ struct SKEsikGorunumu: View {
 /// solda, seçili değer "Dil › Türkçe" gibi sağda. Renk şeridi ve "Aa" eşikte
 /// ve açılan sayfada kalır.
 struct SKGorunumSecici: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     enum Bicim { case esik, ayarlar }
 
     @Binding var sayfa: SKEsikSayfasi?
@@ -327,6 +331,8 @@ struct SKEsikRenkOrnegi: View {
 // MARK: - Renk / yazı sayfası
 
 struct SKEsikSeciciSayfasi: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let sayfa: SKEsikSayfasi
     @Binding var tema: SKTema
     @Binding var yazi: SKYaziSecimi?

@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MaintenanceView: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     // KALDIRILDI (denetim bulgusu 2026-08-05): `@EnvironmentObject var router:
     // MainFlowRouter` burada TEK BİR KEZ bile okunmuyordu, üstelik
     // AppCoordinator bu view'ı router VERMEDEN kuruyor. SwiftUI okunmayan

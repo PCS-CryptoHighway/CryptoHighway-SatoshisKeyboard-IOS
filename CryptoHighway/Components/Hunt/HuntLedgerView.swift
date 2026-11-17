@@ -32,6 +32,8 @@
 import SwiftUI
 
 struct HuntLedgerView: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var vm = HuntViewModel.shared
 

@@ -65,6 +65,8 @@ struct SKUyanisImleci: View {
 // MARK: - Giriş satırları (intro)
 
 struct SKUyanisGirisSatirlari: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let introBaslangic: Date
     let introTamam: Bool
     let uyandi: Bool
@@ -143,6 +145,8 @@ struct SKUyanisIstemi: View {
 // MARK: - SK·AI satırı (awake)
 
 struct SKUyanisAISatiri: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let uyanikBaslangic: Date
     /// Cümle akışta `awake`e girerken BİR KEZ seçilir (canlı · çevrimdışı ·
     /// bağlanıyor — `SKUyanisAkisi.aiCumleAnahtari`); her şey gerçek: besleme

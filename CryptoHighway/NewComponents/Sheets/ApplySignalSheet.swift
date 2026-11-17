@@ -264,6 +264,8 @@ private struct AssetAllocationRow: View {
 // MARK: - Coin Icon Helper
 
 private struct CoinIcon: View {
+    /// X412: ölçekli punto (`Font.sinirliOlcek`) gövdede hesaplanır; ortam okunmazsa metin boyu canlı değişince donar.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let symbol: String
     let size: CGFloat
 
