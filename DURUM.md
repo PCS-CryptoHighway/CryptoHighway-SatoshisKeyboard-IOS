@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X414 · TF 2017 son tarama 2 (ae87f5b3) ✗A + ✗D · dal `sk-x414-tarama2-a` ← origin/sk ae87f5b3 · worktree `IOS-x414` · dd `~/sk-data/dd-x414` · **push yok, iniş orkestranın**
+
+| ✗ | Kök (ae87f5b3, dosya:satır) | Onarım | Kare (`TF-2017-kanit/x414-tarama2-a/`) |
+|---|---|---|---|
+| A «Tümünü Kapat» alt yarısı şerit balonunu açıyor | `SKIzKodu.swift:212-214` iz kodu hücresi simetrik 16 + 16 pt; kod `TradingDisclaimerFooter.swift:60` şeridin TEPESİNDE → üst 16 pt yapışkan başlığa biner (`safeAreaInset` şeridi üstte çizildiği için dokunuşu o alır) · `CloseBearBullButton.swift:19-21` dokunma alanı yalnız 10 pt yazının kutusu (≈ 24 pt) | K163 a + b: `SKIzKodu` komşu payını ortamdan alır (`skIzKomsuPayi`, `SKDokunmaHucresi.tasma`), şerit 0 üst / kendi sütunu alt verir, şerit ≥ 44; balon katmanı ikinci dokunuşu aynı alanla tanır. Kapat tuşu: satır tabanı 44 − 16 = 28 (ilk karede, ölçüsüz), hücre başlığın 16 pt üst boşluğuna taşar, alta hiç; yatay ≥ 44, kardeşler bitişik. Short / Long Kapat aynı bileşen. | `sonra/tr-tumunu-kapat-alt-yari-542-sayfa` · `sonra/en-close-all-alt-yari-541-sheet` · `sonra/en-serit-kodu-kendi-balonu` · `sonra/*-tuslar-hizali` ↔ `once/en-close-all-alt-yari-serit-balonu` |
+| D AX1 Fun başlığı «BTC / USDT · …» | `SKTerminalKoku.swift:153-159` etiket (`skTekSatir` 0,76) ile üç rozet tek satırda | X412 emsali `SKSigmaMerdiveni`; tabanda da sığmazsa başlık kendi satırında TAM, rozetler altta aynı sırayla (`grafikRozetleri`), eksiltme yok | `sonra/tr-AX1-fun-baslik-tam` · `sonra/en-AX1-fun-title-full` ↔ `once/tr-AX1-fun-baslik-kesik` |
+
+- **Cihazda ölçülen iki ara kusur (onarıldı, `ara/`):** (1) yalnız alta büyüyen hücre yazıyı ≈ 5 pt sekme adlarının üstüne kaldırdı; `alignmentGuide` iç içe yığından geçmedi. (2) ölçüyle büyüyen satır yapışkan başlığın BİR KEZ ölçülen boyunu (X365) aştı, «Kapat» ikinci satırı şeridin altında kaldı → satır tabanı ölçüsüz, ilk karede.
+- **Nöbet:** `x414_tarama2_guard` (A1–A5 · D1 · V1; A5 swiftc geometri); mutasyon `x414_tarama2_mutasyon.py` **36/36** (karne `x414_tarama2_karnesi.txt`). NT 670 → **671**.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 671, kırmızı yok** (uç 81fcddcb). Debug build ✓ (Package.resolved temiz).
+- **Kilit:** 4 pencere (19:23–19:25 · 19:31–19:32 · 19:40–19:42 · 19:47–19:49), hepsi ≤ 6 dk. **İHLAL 19:28:50–19:29:04:** X415'in kilidi sürerken build kurup Piyasa açıldı (betiğin eski «alındı» bayrağı); orkestraya bildirildi, betik sahip denetimine çevrildi (`kayit/kilit.log`).
+- **Ölçülemedi:** Short Kapat alt yarısı (Short pozisyon açılmadı; aynı bileşen) · Long Kapat alt yarısı yalnız ara build'de (b47b) · iOS 17.
+- **Cihaz son hâl:** aday ae87f5b3 geri kurulu (dylib `f9dcd4518e85`) · TR · SK · metin boyu `large` · açık pozisyon 0 (test için açılan $1 Long'lar onay sayfasıyla kapatıldı).
+
 ## 2026-11-17 · iOS X411 · 38-delta (orkestra kararı: X321 «klavye açıkken sayfa DONAR») · dal `sk-x411-son-tarama-a` · **push yok**
 
 - **Geri alındı:** klavye açılınca grafiğe kayma (`keyboardDidShow` · çapa · yeniden oturma) ve grafiğin klavyede büyümesi (184 → 214). Grafik boyu yine X321'in donuk `piyasaGrafikBoyu`su; sayfa kaymaz, baş yerinde.
