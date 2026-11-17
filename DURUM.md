@@ -1,3 +1,18 @@
+## 2026-11-17 · iOS X379 — doktrinli Activity zemini boşta ana thread'i sürüyordu (TF 2017 şartı · Ajan E2) · dal `sk-x379-doktrin-zemin` (X362 ucu `52f4bb7a` üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| Kök | `FocusChamberEnvironment.swift:662-668` üç `withAnimation(.easeInOut(…).repeatForever(autoreverses: true))` (`breath` 3,4 · `drift` 5 · Tempest `flicker` 1,5 sn). Katman dökümü (iki an, üç doktrin): SwiftUI her karede YALNIZ amblem kabının ölçeğini (`scaleEffect`) ve zerre `position`ını yazıyordu; ışıma / örs gradyanı, zerre rengi, şimşek çizgi / gölge rengi canlandırılamıyor, sürücünün son değerinde (1) sabitti. Boşta 60 sn: **Bushido 125,1 · Tempest 109,9 · Tetsu 118,2 ms/s** ↔ doktrinsiz 9,3; kare kümesi 3 116–3 405; SwiftUI animatör çağrısı 7 614 / 60 sn | — | `TF-2017-kanit/x379-doktrin-zemin/RAPOR.md` § 1 · `katman/` |
+| Onarım | `@State breath/drift/flicker` → başlangıç anları `nefesT0` / `simsekT0`; animasyonsuz tüketiciler `breath`/`flicker` = çalışırken 1, dururken 0 (formüller bayt aynı). Amblem ölçeği `ChwWarpEmblemView` iç kabında `CABasicAnimation(transform.scale)`; zerreler `ZerreGorunumu` (SwiftUI'ninkiyle aynı `CALayer`, piksele yaslı) `position.y`. Eğri `.easeInEaseOut` (= SwiftUI `.easeInOut`), bacak 3,4 / 5, autoreverse, faz `startAmbient` anından, yerel kare hızı; kapılar ve çağıranlar aynı | `186a58da` · `5da06198` · `8b7075f1` | Debug `** BUILD SUCCEEDED **` (pins temiz) |
+| Ölçüm | Boşta 60 sn: **Bushido 9,8 · Tempest 10,5 · Tetsu 10,8 (ilk iz 19,6, sistem IPC'si) · doktrinsiz 11,0 ms/s**; kare kümesi **0**; animatör çağrısı **0**; CA kurucuları boşta 0 çağrı. Yük 415–1 286 | — | RAPOR § 1 · § 3 · `sayim/` |
+| Görünüm | Kayıt önce ↔ sonra: amblem nefesi 6,80 ↔ 6,77 sn, 13,4 ↔ 13,2 px (beklenen 13,6); zerre sürüklenmesi 10,00 ↔ 10,02 sn, 121 ↔ 119 px; 20 sn zaman ortalaması |Δ| 0,09 / 255 (%99 0,78). Zerre alfası 20 / 20 bayt aynı, konum / boy 15 / 20 aynı (kalan 4'ü SwiftUI'de iki uç arasında salınıyordu), en büyük fark 1 px. Arka plan → ön (aynı süreç) 6,91 sn · 9,99 sn; yeniden itme 6,76 · 9,98 sn — hızlanma yok | — | RAPOR § 4 · `kare/v1–v4*.mp4` · `halka/` |
+| Nöbet | `x379_doktrin_zemin_guard` (K D E U S Y) yeni; x361 A'nın FCE istisnası kapandı (M24); `surekli_kare_guard` tabanı 8 → 7; `hareket_dili` mandalı sıkıldı | `45c315c9` | mutasyon **22 / 22** · x361 **26 / 26** · **NOBET_TABANI 654** · filo 651 / 654 (3 kırmızı dış: Server ana ağacının 11:07 X387 sözleri, bu tabanda yok) |
+
+- **Aynı tür:** FCE beş ekranda (Activity · Pro `CryptoView` · `NewTerminalView` · Dōjō evi · LFA Play `neutralWorld`) aynı gövde → hepsi kapandı; ölçülen yalnız Activity (+ SK terminal yolu, zemin kurulmuyor: 15,6 ↔ 14,9). Coachmark nabzı (tur açıkken) istisna olarak kaldı. Dokunulmayan `repeatForever`ler: `LFAPlayView:926,929` · `LFAGame:52` · `TierFrameView:312,315` · `View+Shimmer:68`.
+- **Ölçülemedi:** Düşük Güç / Hareketi Azalt cihazda (simülatör / paylaşımlı ayar) · Pro / Item Terminal / Dōjō / LFA Play ms/s · zerre kenar yaslamasının SwiftUI kuralı tam (4 zerre SwiftUI'de salınıyor).
+- **Cihaz:** her dilimde o anki en yeni Debug aday geri kuruldu (son: 7f7de24c `86ac60e4102c`), uygulama kapatıldı, kilit bırakıldı; iki dilim 6 dk'yı aştı (6,6 · 9,7 dk, yük 284).
+- **Sıradaki:** iniş (orkestra; x361 → x362 → x379, NOBET_TABANI birleşimi).
+
 ## 2026-11-17 · iOS X362 denetim tur 17 «Ek dal» (ŞARTLI) şartları (Ajan E2) · dal `sk-x362-activity-ilk-acilis` (kod değişmedi) · **push yok, iniş orkestranın**
 
 | Şart | Sonuç | Kanıt |
