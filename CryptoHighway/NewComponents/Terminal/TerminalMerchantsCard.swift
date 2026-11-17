@@ -262,22 +262,17 @@ struct TerminalMerchantsCard: View {
                     .skTikIsiltisi(tickColor, guc: 0.5, yaricap: normalize(5), flash: tickFlash)
             }
 
-            Text(verbatim: SKSayi.yuzde(Double(pair.priceChange24h) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; çözülemeyen değer — (KARAR 52 i)
+            // X371: 24 saatte işlem yoksa (bayat fiyat dahil) değişim bilinmiyor → «—» soluk; bilinen sıfır yön rengi almaz.
+            let degisim = SKCiftDegisim.bilinen(hacim: pair.volume24h, degisim: pair.priceChange24h)
+            let yon = SKCiftDegisim.yon(degisim)
+            let cipRengi = yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk)
+            Text(verbatim: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; bilinmeyen — (KARAR 52 i)
                 .font(.inter(normalize(10), weight: .bold))
                 .monospacedDigit()
-                .foregroundStyle(
-                    pair.priceChange24h.contains("-")
-                        ? Color.rdlZararCH : Color.rdlKazancCH
-                )
+                .foregroundStyle(cipRengi)
                 .padding(.horizontal, normalizeWidth(6))
                 .padding(.vertical, 2)
-                .background(
-                    Capsule().fill(
-                        (pair.priceChange24h.contains("-")
-                            ? Color.rdlZararCH : Color.rdlKazancCH)
-                            .opacity(0.12)
-                    )
-                )
+                .background(Capsule().fill(cipRengi.opacity(0.12)))
                 .skTekSatir()
         }
     }

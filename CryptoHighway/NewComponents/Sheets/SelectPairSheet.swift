@@ -325,17 +325,18 @@ struct PairRowItem: View {
 
             // Sağ Taraf: Fiyat
             VStack(alignment: .trailing, spacing: 2) {
-                Text(pair.lastPrice ?? "")
+                // X371: fiyatı hiç olmamış çift «—» soluk (eskiden boş; emsal emir sayfası fiyat satırı, X352).
+                Text(pair.lastPrice ?? "—")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(Color.rdlMetin)
+                    .foregroundStyle(pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin)
 
-                // Fiyat değişimi
-                Text(verbatim: SKSayi.yuzde(Double(pair.priceChange24h) ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; çözülemeyen değer — (KARAR 52 i)
+                // Fiyat değişimi — X371: 24 saatte işlem yoksa Server'ın 0'ı ölçüm değil → «—» soluk (`SKCiftDegisim`);
+                // bilinen sıfır «%0,00» yön rengi almaz (eskiden her satır YEŞİL «%0,00»).
+                let degisim = SKCiftDegisim.bilinen(hacim: pair.volume24h, degisim: pair.priceChange24h)
+                let yon = SKCiftDegisim.yon(degisim)
+                Text(verbatim: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; bilinmeyen — (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(
-                        pair.priceChange24h.contains("-")
-                            ? Color.rdlZararCH : Color.rdlKazancCH
-                    )
+                    .foregroundStyle(yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk))
             }
         }
         .padding(normalize(12))
