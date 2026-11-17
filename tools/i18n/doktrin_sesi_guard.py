@@ -212,6 +212,26 @@ ESKI_APPLE = re.compile(r"Apple ID|Apple Kimliği", re.I)
 
 TABAN = {"D1": 0, "D2": 0, "D3": 0, "D4": 0, "D5": 0, "D6": 0, "D7": 0}
 
+# ── D7 ÖLÜ ANAHTAR İSTİSNASI (X395, 2026-11-17) — DAR, ADLI, KENDİLİĞİNDEN KAPANAN ──
+# Onay 294 2.g (KARAR 44 c) iki ESKİ cümle-anahtarın EN DEĞERİNİ değiştirdi; anahtar adı
+# KARAR 44 d gereği kalır. İkisinin Swift çağıranı 0 (KARAR 132: ölü anahtar → bayt değişmez,
+# silme Reader'ın L-7 ölü listesi). Iska olamaz, çünkü kimse aramıyor; D7'nin koruduğu risk
+# ancak biri anahtarı yeniden çağırırsa doğar. Karar: `DENETIM-TUR29-X395-2026-11-17.md` § 3 (A).
+# Üç koşul: (1) üçlü (dil, anahtar, değer) tutmazsa ya da anahtar katalogdan kalkarsa BAYAT/ÖLÜ 🔴
+# (2) anahtarın Swift'te dize literali olarak çağıranı doğarsa 🔴 (3) başka anahtar yararlanamaz.
+D7_OLU_ISTISNASI = {
+    ("en", "Check back later for new campaigns."): "Check back later for new rewards.",
+    ("en", "Active Campaigns"): "Active Rewards",
+}
+SWIFT_KOK = KOK / "CryptoHighway"
+
+
+def swift_cagiranlari(anahtar):
+    """Anahtarı dize literali olarak taşıyan Swift dosyaları (çağıran = ıska riski)."""
+    literal = '"' + anahtar.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return sorted(str(y.relative_to(KOK)) for y in SWIFT_KOK.rglob("*.swift")
+                  if literal in y.read_text(encoding="utf-8", errors="replace"))
+
 
 def oku(yol: Path):
     ciftler = []
@@ -330,7 +350,8 @@ def d7(dil, ciftler):
     if dil != "en":          # kural EN tablosunda tanımlı: anahtar = kaynak metin
         return []
     return [(dil, no, k, "ANAHTAR", f"{k[:40]} → {v[:40]}", "ıskada ekrana ANAHTAR basılır")
-            for no, k, v in ciftler if " " in k and v and v != k]
+            for no, k, v in ciftler if " " in k and v and v != k
+            and D7_OLU_ISTISNASI.get((dil, k)) != v]
 
 
 SINIFLAR = (("D1", "VAAT DİLİ", d1), ("D2", "KONUM CÜMLESİ", d2), ("D3", "KUYRUK SIRASI", d3),
@@ -370,6 +391,21 @@ def main() -> int:
             kirmizi = 1
             print(f"🔴 D5 AYNA İSTİSNASI BAYAT · {dil} {anahtar} artık «{deger}» değil — "
                   "istisnayı sil (kendiliğinden kapanır kuralı)")
+
+    for (dil, anahtar), deger in sorted(D7_OLU_ISTISNASI.items()):
+        if not any(k == anahtar and v == deger for _, k, v in tablolar.get(dil, [])):
+            kirmizi = 1
+            print(f"🔴 D7 ÖLÜ ANAHTAR İSTİSNASI BAYAT · {dil} {anahtar!r} artık «{deger}» değil ya da "
+                  "katalogda yok — istisnayı sil (kendiliğinden kapanır kuralı)")
+            continue
+        cagiran = swift_cagiranlari(anahtar)
+        if cagiran:
+            kirmizi = 1
+            print(f"🔴 D7 ÖLÜ ANAHTAR ÇAĞRILDI · {dil} {anahtar!r} — Swift çağıranı: {', '.join(cagiran)} "
+                  "(ıskada eski cümle basılır; istisna yalnız ölü anahtar içindir)")
+        else:
+            print(f"⚪ D7 ÖLÜ ANAHTAR İSTİSNASI · {dil} {anahtar!r} → «{deger}» — Swift çağıranı 0 "
+                  "(Onay 294 2.g · KARAR 44 d · KARAR 132 ölü, silme Reader L-7)")
 
     for kod, ad, fn in SINIFLAR:
         bulgular = [b for dil, c in tablolar.items() for b in fn(dil, c)]

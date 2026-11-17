@@ -18,6 +18,7 @@ TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 NOBET = Path(__file__).with_name("doktrin_sesi_guard.py")
 
 EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+RW = KOK / "CryptoHighway/View/Main/Profile/ProfileSubViews/RewardsView.swift"
 MUTASYONLAR = [
     # dalga-10a: Server düzeltti, istisna silindi → eski kilit dili geri gelirse artık örtülmez
     ("M1 TR eski değer geri gelir (Kilitli:)", "KİLİT DİLİ", TR,
@@ -30,7 +31,15 @@ MUTASYONLAR = [
      '"Trade" = "Trade";', '"Trade" = "Locked: the condition is written above.";'),
     ("M4 tutmayan istisna eklenir → bayat", "AYNA İSTİSNASI BAYAT", NOBET,
      "D5_AYNA_ISTISNASI = {",
-     "D5_AYNA_ISTISNASI = {(\"en\", \"sk.train.hata.LESSON_LOCKED\"): \"Locked: the condition is written above.\", "),
+     "D5_AYNA_ISTISNASI = {(\"en\", \"sk.train.hata.LESSON_LOCKED\"): \"Locked: the condition is written above.\", "),    # X395 · D7 ölü anahtar istisnası (DENETIM-TUR29-X395 § 3 A): silinirse, değer kayarsa, çağıran doğarsa 🔴
+    ("M5 D7 istisnası silinir → anahtar yalanı geri", "ANAHTAR YALANI", NOBET,
+     '    ("en", "Active Campaigns"): "Active Rewards",\n', ""),
+    ("M6 D7 değer kayar → istisna bayat", "ÖLÜ ANAHTAR İSTİSNASI BAYAT", EN,
+     '"Active Campaigns" = "Active Rewards";', '"Active Campaigns" = "Active Rewards!";'),
+    ("M7 ölü anahtara Swift çağıranı doğar", "ÖLÜ ANAHTAR ÇAĞRILDI", RW,
+     'Text(AppLocale.t("rewards.active"))', 'Text(AppLocale.t("Active Campaigns"))'),
+    ("M8 başka cümle-anahtar istisnadan yararlanamaz", "ANAHTAR YALANI", EN,
+     '"Compare tiers in detail" = "Compare tiers in detail";', '"Compare tiers in detail" = "Active Rewards";'),
 ]
 
 
