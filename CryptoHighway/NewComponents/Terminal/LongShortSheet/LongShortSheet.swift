@@ -669,34 +669,41 @@ struct LongShortSheet: View {
     /// `SKPozisyonPaneli.swift:279`). Hiçbir dizilimde 0,76'nın altına inilmez; son çare punto 32 + `asgariOlcek`.
     /// Market kipi (tek kutu) aynı kural.
     @ViewBuilder private var tutarVeLimitKutulari: some View {
-        let basamaklar = SKMetinSozlesmesi.seritBasamaklari
+        // Adaylar AÇIK yazılır (emsal `SKSigmaMerdiveni`, `SKIkiKatman.swift:340-344`): `ViewThatFits` içinde aynı
+        // kimlikleri taşıyan iki `ForEach` SwiftUI ön koşulunu kırıp uygulamayı düşürüyordu (SizeFittingState.applyChildren,
+        // 2026-11-17 cihaz, `TF-2017-kanit/x368-pro-emir/x369-cokme-viewthatfits-foreach.ips`).
+        let b = SKMetinSozlesmesi.seritBasamaklari
         if selectedOrderType == .limit {
             ViewThatFits(in: .horizontal) {
-                ForEach(basamaklar, id: \.self) { oran in
-                    SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {
-                        usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
-                        limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)
-                    }
-                }
-                ForEach(basamaklar, id: \.self) { oran in
-                    VStack(spacing: normalizeHeight(8)) {
-                        usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
-                        limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)
-                    }
-                }
-                VStack(spacing: normalizeHeight(8)) {
-                    usdAmountCard(punto: Self.tabanPunto, olcekli: true)
-                    limitPriceCard(punto: Self.tabanPunto, olcekli: true)
-                }
+                yanYana(b[0]); yanYana(b[1]); yanYana(b[2]); yanYana(b[3])
+                altAlta(b[0]); altAlta(b[1]); altAlta(b[2]); altAlta(b[3])
+                altAlta(1, olcekli: true)
             }
             .transition(.scale.combined(with: .opacity))
         } else {
             ViewThatFits(in: .horizontal) {
-                ForEach(basamaklar, id: \.self) { oran in
-                    usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
-                }
+                usdAmountCard(punto: Self.tabanPunto * b[0], olcekli: false)
+                usdAmountCard(punto: Self.tabanPunto * b[1], olcekli: false)
+                usdAmountCard(punto: Self.tabanPunto * b[2], olcekli: false)
+                usdAmountCard(punto: Self.tabanPunto * b[3], olcekli: false)
                 usdAmountCard(punto: Self.tabanPunto, olcekli: true)
             }
+        }
+    }
+
+    /// Yan yana, eşit yarım, iki kutu aynı oranla (karar geniş kutunun metnine göre, `SKEsitIkiliDuzen`).
+    private func yanYana(_ oran: CGFloat) -> some View {
+        SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {
+            usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)
+            limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)
+        }
+    }
+
+    /// Alt alta, tam genişlik, iki kutu aynı oranla; `olcekli` yalnız son çarede (punto 32 + `asgariOlcek`).
+    private func altAlta(_ oran: CGFloat, olcekli: Bool = false) -> some View {
+        VStack(spacing: normalizeHeight(8)) {
+            usdAmountCard(punto: Self.tabanPunto * oran, olcekli: olcekli)
+            limitPriceCard(punto: Self.tabanPunto * oran, olcekli: olcekli)
         }
     }
 
