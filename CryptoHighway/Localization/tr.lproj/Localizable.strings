@@ -4828,6 +4828,7 @@
 "signal.history.exit" = "Çıkış";
 "signal.leaderboard.tab.executions" = "UYGULANAN";
 "signal.streak.day" = "gün";
+"signal.xp.none" = "XP · %@";
 "silkroad.filter.all" = "Tümü";
 "silkroad.insufficient.bidAsk" = "TEKLİF VER";
 "terminal.tab.gold" = "Gold";
@@ -5968,6 +5969,7 @@
 
 /* dil-rol düzeltme turu 2 — Activity Market kartı açık pozisyon sayacının etiketi (sabit EN "OPEN" idi). */
 "activity.market.openCount" = "AÇIK";
+"activity.market.openCount.none" = "AÇIK · %@";
 
 /* dil-rol düzeltme turu 2 — üst şerit eşitleme zamanı (sabit EN "just now / 5m ago" idi). */
 "nav.sync.now" = "az önce";

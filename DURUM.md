@@ -5,9 +5,10 @@ Kanıt `TF-2017-kanit/x394-soz-kararlari/`. Bağlayıcı kaynak `DENETIM-TR-ONAY
 | Adım | Yapılan | Commit | Kanıt |
 |---|---|---|---|
 | X394 kalem 1 · Streak adı | EN `Localizable.strings` 5 satır: `purchase.path.dayStreak` «DAILY STREAK» · `…Gain` «DAILY STREAK · +%@» · `a11y.noun.dayStreak` «Daily Streak» · `omegatsu.result.dailyStreakBonus` «Daily Streak bonus» · `streak.hero.sub.days` «DAILY STREAK» (büyük; «Daily Streak» denendi → `tr_buyuk_ad_guard` K1 🔴 `StreakHubView.swift:414`). TR + Swift değişmez. Çivi `tr_gorulen_uc_guard` S6 (EN beş bayt + ölçü «day streak»), mutasyon 16/16 | `f97ff859` | baytlar `x394-soz-kararlari/baytlar.md` |
-| X394 kalem 2 · nabız şeridi | `PulseCollectStrip.swift:43` `Text(stripLabel)` → `RDLCarpanliMetin(stripLabel)` (rol `.rdlYazi(.bolum)` + renk + `lineLimit` + `minimumScaleFactor` aynen; yorum «×2» → «2x»). Söz tablosu değişmez. `carpan_kasa_guard` K3 kaydı + K1 vektörü 4 kesin bayt (TR/EN, tek ve çok kaynak); mutasyon M8 (8/8) | (bu commit) | baytlar `x394-soz-kararlari/baytlar.md` |
+| X394 kalem 2 · nabız şeridi | `PulseCollectStrip.swift:43` `Text(stripLabel)` → `RDLCarpanliMetin(stripLabel)` (rol `.rdlYazi(.bolum)` + renk + `lineLimit` + `minimumScaleFactor` aynen; yorum «×2» → «2x»). Söz tablosu değişmez. `carpan_kasa_guard` K3 kaydı + K1 vektörü 4 kesin bayt (TR/EN, tek ve çok kaynak); mutasyon M8 (8/8) | `d4bf0bdf` | baytlar `x394-soz-kararlari/baytlar.md` |
+| X394 kalem 3 · sıfır hapları | Yeni anahtarlar `activity.market.openCount.none` EN «%@ OPEN» / TR «AÇIK · %@» · `signal.xp.none` EN «%@ XP» / TR «XP · %@» (`%@` = `ZeroLaw.notYet`). `CryptoMarketActivityCard.openPositionsPill` sıfır dalı tek `Text` + etiketin satır rolü (%50 ton); sayı dalı aynen. `SignalStreakBar.xpPill` sıfır dalı tablodan. `sayi_isim_ham_taban` eriyen satır silindi (S2). Yeni nöbet `x394_soz_guard` (H1–H4), mutasyon 9/9; NOBET_TABANI 654 → **655** | (bu commit) | kare `x394-soz-kararlari/kalem3-*` |
 
-Sıradaki: kalem 3 (Activity MARKET OPS hapı + Signal XP hapı).
+Sıradaki: X386 (EN tuş takımı ondalık ayracı).
 
 ## 2026-11-17 · iOS X381 tur 6 — PnLInfoCard pini de tam satır (26. denetim B (a') aynı sınıf; nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · **push yok; iniş orkestranın (1116a9d7)**
 

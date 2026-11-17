@@ -42,7 +42,6 @@ SKPaketlerKoku.swift|\(o.boost ?? 0) Boost|birim|Copy · Boost kanonik ödül ad
 SKPaketlerKoku.swift|\(o.copy ?? 0) Copy|birim|Copy · Boost kanonik ödül adı; TR'de de «Copy Scroll» (tr Localizable.strings sk.paket.copyScroll)
 SKSunumDurumu.swift|\($0) ms|debug|sunum durum tanısı (ms · gold günlük metni)
 SKSunumDurumu.swift|\(s.gold ?? 0) gold|debug|sunum durum tanısı (ms · gold günlük metni)
-SignalStreakBar.swift|\(ZeroLaw.notYet) XP|birim|XP kanonik puan birimi
 SignalStreakBar.swift|\(progress.signalXp) XP|birim|XP kanonik puan birimi
 StreakBadge.swift|\(days) days|onizleme|#Preview içi
 SureBirimi.swift|\(n) dk|tr-dalli|TR dalı «sn/dk/sa/gün» — dil == .tr üçlüsünün TR kolu, EN kolu kısaltma
