@@ -188,8 +188,6 @@ struct SKItilenKabuk: ViewModifier {
     /// Çipe basış değişmedi (`SKRaySatiri.cipGit`: köke döner, çipi açar).
     var etkinCip: String? = nil
     @StateObject private var kayma = SKUstKayma()
-    /// X400 · çubuk SABİT (`Screen.skUstCubukSabit`; yönlendirme `.environment(\.skUstCubukSabit, …)` ile yazar).
-    @Environment(\.skUstCubukSabit) private var ustCubukSabit
 
     func body(content: Content) -> some View {
         content
@@ -205,7 +203,7 @@ struct SKItilenKabuk: ViewModifier {
             .background(Color.rdlZemin.ignoresSafeArea())
             .environment(\.skKabukIcinde, true)
             .environment(\.skItilenEkran, true)
-            .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma, ustKaymaYaz: !ustCubukSabit))
+            .modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma))
             // X265: `content` TEK kez çizilir; dal yalnız bindirme/inset kapanışında
             // (Blok 381 · `SKUstCamYuvasi` ile aynı kural, kimlik değişmez).
             .overlay(alignment: .top) {
@@ -302,8 +300,6 @@ private struct SKKaydirmaOkuyucu: ViewModifier {
     let dunya: SKDunya
     /// İtilen ekranın KENDİ kanalı (`SKItilenKabuk`); `nil` = dünyanın kanalı.
     var kayma: SKUstKayma? = nil
-    /// X400 — `false`: itilen ekranın üst çubuğu kaymaz (kanalına yazılmaz); kapsülün küçülmesi sürer.
-    var ustKaymaYaz = true
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
@@ -324,7 +320,7 @@ private struct SKKaydirmaOkuyucu: ViewModifier {
                     MainActor.assumeIsolated {
                         NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)
                         // İtilen ekran kendi kanalına, kök dünyanın kanalına (A1).
-                        if let kayma { if ustKaymaYaz { kayma.yaz(olcu.ofset) }; return }
+                        if let kayma { kayma.yaz(olcu.ofset); return }
                         SKUstKayma.icin(dunya).yaz(olcu.ofset)
                     }
                 }
@@ -486,7 +482,6 @@ private struct SKSaatSeridi: View {
 private struct SKCubukIcerikteKey: EnvironmentKey { static let defaultValue = false }
 private struct SKItilenEkranKey: EnvironmentKey { static let defaultValue = false }
 private struct SKEtkinCipKey: EnvironmentKey { static let defaultValue: String? = nil }
-private struct SKUstCubukSabitKey: EnvironmentKey { static let defaultValue = false }
 
 extension EnvironmentValues {
     /// Kök çubuğu içeriğinde çizer (`SKKabuk.cubukIcerikte`; Pro, #9).
@@ -505,11 +500,6 @@ extension EnvironmentValues {
     var skEtkinCip: String? {
         get { self[SKEtkinCipKey.self] }
         set { self[SKEtkinCipKey.self] = newValue }
-    }
-    /// X400 · itilen ekranın üst çubuğu içerikle KAYMAZ (`Screen.skUstCubukSabit`, `SKItilenKabuk` okur).
-    var skUstCubukSabit: Bool {
-        get { self[SKUstCubukSabitKey.self] }
-        set { self[SKUstCubukSabitKey.self] = newValue }
     }
 }
 
@@ -537,8 +527,6 @@ extension View {
                 // çubuk + ray (M1-E · E-2). Kapsül yığının inset'i, burada değil.
                 .modifier(SKItilenKabuk(dunya: dunya, cubukIcerikte: ekran.skCubukIcerikte,
                                         etkinCip: ekran.skItilenCipi))
-                // X400 — modifier'ın DIŞINDA yazılır ki kabuk okusun (`SKItilenKabuk.ustCubukSabit`).
-                .environment(\.skUstCubukSabit, ekran.skUstCubukSabit)
         }
     }
 }
@@ -552,6 +540,10 @@ extension MainFlowRouter.Screen {
     var skCubukIcerikte: Bool {
         switch self {
         case .streakHub, .lfaCoreSettings, .lfaLaser, .tutorials: return true
+        // X400 (G-A4, 27. denetim şart 1 a) — Piyasa: kendi başlığı + skoru kaydırma kabının üstündeydi, inset çubuk
+        // içerikle kayıp gidince payı ≈ 85 pt boş şerit kalıyordu. Çubuk + başlık + skor `Market`in BAŞI olarak kabın
+        // üstüne biner, kap onların altına uzanır; baş kaydırmayla 1:1 kayar (`PiyasaBasKaymaEfekti`). Nöbet x400 K.
+        case .market: return true
         case .leaderBoard(let context): return context == .lfa
         default: return false
         }
@@ -573,19 +565,6 @@ extension MainFlowRouter.Screen {
         case .skTrainYollar: return "PATHS"
         case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"
         default: return nil
-        }
-    }
-
-    /// X400 (TF 2017 son doğrulama 290c27f2 · G-A4) — SK'de üst çubuğu içerikle KAYMAYAN itilen ekranlar: kendi başlığı
-    /// (`Header`) ve skoru KAYDIRMA KABININ DIŞINDA, sabit duran ekran. Çubuk inset'tir (`SKItilenUstCam`); kap çubuğun
-    /// payına uzanamaz. Piyasa listesi kaydırılır olunca (X365) çubuk içerikle kayıp gidiyor, payı ≈ 85 pt boş koyu şerit
-    /// olarak başlığın üstünde kalıyordu (`akis2a/tr/1-piyasa-iki-satir`). Çubuğun altındaki içerik başı (başlık + skor)
-    /// sabitse çubuk da sabittir (X365 öncesi Piyasa'da liste kaymıyordu, çubuk hep yerindeydi; iOS 17.6'da da çubuk
-    /// sabit: `SKKaydirmaOkuyucu`). Kapsülün küçülmesi sürer. Nöbet: `x400_piyasa_dokunus_guard` K.
-    var skUstCubukSabit: Bool {
-        switch self {
-        case .market: return true
-        default: return false
         }
     }
 }

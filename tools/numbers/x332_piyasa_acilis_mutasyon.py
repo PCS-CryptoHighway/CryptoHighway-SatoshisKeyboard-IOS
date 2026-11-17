@@ -22,7 +22,8 @@ ROUTER = "CryptoHighway/Routing/MainFlowRouter.swift"
 BOSTA = "CryptoHighway/Components/Common/SKBosta.swift"
 KOORD = "CryptoHighway/Coordinators/AppCoordinator.swift"
 
-K1_AC = "                    if kademe >= 1 {   // X332 kademe 1 — skor\n"
+# X400: başlık + skor Piyasa'nın BAŞI (`VStack`) içinde — girinti bir kademe derin.
+K1_AC = "                        if kademe >= 1 {   // X332 kademe 1 — skor\n"
 K2_AC = "                    if kademe >= 2 {   // X332 kademe 2 — kaydırma + beyan şeridi + emir kontrolleri\n"
 K3_VURUS = "                if kademe >= 3 {   // X332 kademe 3 — vuruş katmanı (tetiklenene dek görünmez; emir kontrolleri 2. kademede)\n"
 K3_DEFTER = "                    if kademe >= 3 {   // X332 kademe 3 — kıvrımın altı (açılışta beyan şeridinin altında başlar)\n"
@@ -32,7 +33,7 @@ VERI = "            if kademe == Self.sonKademe, hasAppeared { ilkVeriyiIste() }
 DONUS = "        if kademe >= Self.sonKademe { ilkVeriyiIste() }\n"
 SINYAL = "        router.dismissNavLoading()\n"
 YER = "                        Color.clear.frame(maxHeight: .infinity)\n"
-SKOR = K1_AC + "                    ScoreHeading()\n                    }   // X332 kademe 1\n"
+SKOR = K1_AC + "                        ScoreHeading()\n                        }   // X332 kademe 1\n"
 
 MUTANTLAR = [
     ("M1 kaydırma + emir kontrolleri ilk turda kurulur", M, K2_AC, K2_AC.replace("if kademe >= 2 {", "if true {"), "K"),
@@ -44,7 +45,7 @@ MUTANTLAR = [
     ("M7 sayaç her görünüşte sıfırlanır", M, BASLA, "        kademe = 0\n" + BASLA, "K"),
     ("M8 son kademede durma koşulu kalkar", M, "        guard kademe < Self.sonKademe else { return }\n", "", "K"),
     ("M9 zemin kademe 1'e ertelenir", M, "                DoctrineAtmosphere(worn:", "                if kademe >= 1 { EmptyView() }\n                DoctrineAtmosphere(worn:", "K"),
-    ("M10 skor ilk turda kurulur (yayınları itme turuna düşer)", M, SKOR, "                    ScoreHeading()\n", "K"),
+    ("M10 skor ilk turda kurulur (yayınları itme turuna düşer)", M, SKOR, "                        ScoreHeading()\n", "K"),
     ("M11 kademe 0 yer tutucusu düşer (başlık ortaya kayar)", M, YER, "                        EmptyView()\n", "K"),
     ("M12 kademe 0 yer tutucusu içerik taşır", M, YER, YER + "                        ProgressView()\n", "K"),
     ("M13 kaydırma kademe bloğunun dışından da çağrılır", M, K1_AC,
@@ -54,8 +55,8 @@ MUTANTLAR = [
     ("M15 kuruluş `hasAppeared` kapısının arkasına düşer", M, BASLA + "        guard !hasAppeared else { return }\n",
      "        guard !hasAppeared else { return }\n" + BASLA, "K"),
     ("M35 skor kaydırmayla aynı kademeye iner", M, K1_AC, K1_AC.replace("kademe >= 1", "kademe >= 2"), "K"),
-    ("M36 başlık kademe 1'e iner", M, "                    Header(pageName: \"CryptoMarket\") {\n                        router.pushProfile(context: .terminal)\n                    }\n\n" + K1_AC,
-     K1_AC + "                    Header(pageName: \"CryptoMarket\") {\n                        router.pushProfile(context: .terminal)\n                    }\n\n", "K"),
+    ("M36 başlık kademe 1'e iner", M, "                        Header(pageName: \"CryptoMarket\") {\n                            router.pushProfile(context: .terminal)\n                        }\n\n" + K1_AC,
+     K1_AC + "                        Header(pageName: \"CryptoMarket\") {\n                            router.pushProfile(context: .terminal)\n                        }\n\n", "K"),
     ("M16 mumlar devredilmez (grafik önceki ekranın mumlarıyla kurulur)", M, DEVIR, "", "D"),
     ("M17 devir kademeden SONRA (bölüm önce kurulur)", M, DEVIR + "            kademe += 1\n",
      "            kademe += 1\n" + DEVIR, "D"),

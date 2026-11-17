@@ -23,6 +23,10 @@ KABUK = "CryptoHighway/SK/Kabuk/SKKabuk.swift"
 YON = "CryptoHighway/Routing/MainFlowRouter.swift"
 YENI_SAYFA = "CryptoHighway/Components/CryptoMarket/X400MutantSayfa.swift"
 YENI_EKRAN = "CryptoHighway/View/Main/X400MutantEkran.swift"
+YENI_SABIT = "CryptoHighway/SK/Kabuk/X400MutantSabit.swift"
+SABIT = "import SwiftUI\nextension MainFlowRouter.Screen { var skUstCubukSabit: Bool { false } }\n"
+SKOR = ("                        if kademe >= 1 {   // X332 kademe 1 — skor\n                        ScoreHeading()\n"
+        "                        }   // X332 kademe 1\n")
 
 SECIMSIZ = '''import SwiftUI
 struct X400MutantSayfa: View {
@@ -53,16 +57,35 @@ MUTANTLAR = [
      [(PIYASA, "                        vm.selectedSymbol = kisa\n                        vm.searchFavorite = false\n",
        "                        vm.selectedSymbol = kisa\n")], "S"),
     ("M10 yeni seçimsiz sayfa çağrısı", [(None, YENI_SAYFA, SECIMSIZ)], "R"),
-    ("M11 tablo Piyasa'yı düşürür", [(KABUK, "        case .market: return true\n", "        case .market: return false\n")], "K"),
-    ("M12 yönlendirme sabitliği yazmaz",
-     [(KABUK, "                .environment(\\.skUstCubukSabit, ekran.skUstCubukSabit)\n", "")], "K"),
-    ("M13 kabuk sabitliği okuyucuya geçirmez",
-     [(KABUK, "kayma: kayma, ustKaymaYaz: !ustCubukSabit))", "kayma: kayma, ustKaymaYaz: true))")], "K"),
-    ("M14 okuyucu itilen kanalı kapısız yazar",
-     [(KABUK, "if let kayma { if ustKaymaYaz { kayma.yaz(olcu.ofset) }; return }", "if let kayma { kayma.yaz(olcu.ofset); return }")], "K"),
-    ("M15 kapsülün küçülmesi düşer",
-     [(KABUK, "                        NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)\n", "")], "K"),
-    ("M16 yeni başlıklı rota tabloda yok",
+    ("M11 tablo Piyasa'yı düşürür (inset çubuk geri gelir)", [(KABUK, "        case .market: return true\n", "")], "K"),
+    ("M12 sabit-çubuk yolu geri gelir", [(None, YENI_SABIT, SABIT)], "K"),
+    ("M13 okuyucu itilen kanalı kapılı yazar",
+     [(KABUK, "if let kayma { kayma.yaz(olcu.ofset); return }", "if let kayma { if false { kayma.yaz(olcu.ofset) }; return }")], "K"),
+    ("M14 çubuk Piyasa'nın başında çizilmez",
+     [(PIYASA, "                        if cubukIcerikte { SKCamCubuk(dunya: skDunya, etkinCip: skEtkinCip) }\n", "")], "K"),
+    ("M15 skor başın dışına düşer", [(PIYASA, SKOR, ""), (PIYASA, "                    .zIndex(1)\n", "                    .zIndex(1)\n" + SKOR)], "K"),
+    ("M17 kap başın altına uzanmaz (şerit geri gelir)",
+     [(PIYASA, ".padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)", ".padding(.top, 0)")], "K"),
+    ("M18 içerik başın payıyla başlamaz",
+     [(PIYASA, "                if cubukIcerikte { Color.clear.frame(height: piyasaBasBoyu) }\n", "")], "K"),
+    ("M19 kabın ofseti başa yazılmaz (baş kaymaz)",
+     [(PIYASA, "        .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))\n", "")], "K"),
+    ("M20 baş saatin altında park eder",
+     [(PIYASA, "v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))", "v.offset(y: -min(o, g.size.height))")], "K"),
+    ("M21 Classic'te de kayar", [(PIYASA, "let o = etkin ? kayma.ofset : 0", "let o = kayma.ofset")], "K"),
+    ("M22 baş solar", [(PIYASA, "            .allowsHitTesting(o <= SKUstKayma.tepePayi)\n",
+                        "            .allowsHitTesting(o <= SKUstKayma.tepePayi)\n            .opacity(o > 0 ? 0.5 : 1)\n")], "K"),
+    ("M23 kaymış baş dokunuşu yutar", [(PIYASA, "            .allowsHitTesting(o <= SKUstKayma.tepePayi)\n", "")], "K"),
+    ("M24 baş boyu kapısız yazılır", [(PIYASA, "                        guard abs(h - piyasaBasBoyu) >= 1 else { return }\n", "")], "K"),
+    ("M25 kayma her karede yayınlar", [(PIYASA, "if yeni != ofset { ofset = yeni }", "ofset = yeni")], "K"),
+    ("M26 Piyasa ortamı okumaz", [(PIYASA, "@Environment(\\.skCubukIcerikte) private var cubukIcerikte", "private var cubukIcerikte = true")], "K"),
+    ("M27 seçim alanı favoriyi de değiştirir (yıldız içeri)",
+     [(SATIR, "            secimAlani {\n                HStack(alignment: .center) {\n",
+       "            secimAlani {\n                HStack(alignment: .center) {\n"
+       "                    Image(\"star\").onTapGesture { onToggleFavorite() }\n")], "S"),
+    ("M28 yıldızın dokunuşu düşer", [(SATIR, "                .onTapGesture {\n                    hapticFeedback()\n                    withAnimation",
+                                       "                .onLongPressGesture {\n                    hapticFeedback()\n                    withAnimation")], "S"),
+    ("M29 yeni başlıklı rota tabloda yok",
      [(None, YENI_EKRAN, BASLIKLI), (YON, "            case .wallet: Wallet()", "            case .wallet: X400MutantEkran()")], "K"),
     ("KONTROL yorum satırı", [(SATIR, "// Generic yapı:", "// Generic yapı (kontrol):")], None),
 ]

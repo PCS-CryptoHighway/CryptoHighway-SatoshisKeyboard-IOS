@@ -31,6 +31,16 @@ struct Market: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    /// X400 (G-A4 · 27. denetim şart 1 a, X265 emsali) — SK'de çubuk İÇERİKTE (`Screen.skCubukIcerikte` `.market`):
+    /// kabuk inset çizmez, `Market` çubuğu başının ilk satırı olarak kendisi çizer. Classic'te `false` (eski düzen).
+    @Environment(\.skCubukIcerikte) private var cubukIcerikte
+    @Environment(\.skSeciliDunya) private var skDunya
+    @Environment(\.skEtkinCip) private var skEtkinCip
+    /// X400 — başın (çubuk + başlık + skor) boyu: kaydırma kabı başın altına bu kadar uzanır, içerik bu kadar boşlukla
+    /// başlar. Yalnız ≥ 1 pt değişimde yazılır (X365 ölçü dersi: alt-nokta oynaması gövdeyi yeniden koşturmaz).
+    @State private var piyasaBasBoyu: CGFloat = 0
+    /// X400 — kaydırma ofseti başın kaymasına; yayın gövdeye değil yalnız `PiyasaBasKaymaEfekti`ne gider (Build 214 dersi).
+    @StateObject private var basKayma = PiyasaBasKaymasi()
 
     @State private var hasAppeared: Bool = false
     /// X332 (TF 2017 · doğrulama 79c36e7e) — Piyasa'nın süreçteki İLK açılışı tek turda kuruluyordu: 4/4 koşuda
@@ -94,18 +104,33 @@ struct Market: View {
                 DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""), intensity: 0.6)
 
                 VStack(spacing: 0) {
-                    Header(pageName: "CryptoMarket") {
-                        router.pushProfile(context: .terminal)
-                    }
+                    // X400 — Piyasa'nın BAŞI. SK'de (çubuk içerikte) çubuk + başlık + skor kaydırma kabının ÜSTÜNE biner ve
+                    // içerikle 1:1 kayar (plan § 0.3 Chrome KARARI: «içeriğin başı gibi içerikle kayar»); kap başın altına
+                    // uzanır (`.padding(.top, -piyasaBasBoyu)` + içerikte aynı boyda boşluk) → baş gidince yerinde içerik
+                    // akar, boş şerit kalmaz. Classic'te çubuk yok, kayma yok, kap başın altından başlar (eski hâl).
+                    VStack(spacing: 0) {
+                        if cubukIcerikte { SKCamCubuk(dunya: skDunya, etkinCip: skEtkinCip) }
 
-                    if kademe >= 1 {   // X332 kademe 1 — skor
-                    ScoreHeading()
-                    }   // X332 kademe 1
+                        Header(pageName: "CryptoMarket") {
+                            router.pushProfile(context: .terminal)
+                        }
+
+                        if kademe >= 1 {   // X332 kademe 1 — skor
+                        ScoreHeading()
+                        }   // X332 kademe 1
+                    }
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { h in   // X400: başın boyu
+                        guard abs(h - piyasaBasBoyu) >= 1 else { return }
+                        piyasaBasBoyu = h
+                    }
+                    .modifier(PiyasaBasKaymaEfekti(kayma: basKayma, etkin: cubukIcerikte))
+                    .zIndex(1)
 
                     if kademe >= 2 {   // X332 kademe 2 — kaydırma + beyan şeridi + emir kontrolleri
                     ScrollViewReader { proxy in
                         mainScrollView(proxy: proxy)
                     }
+                    .padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)   // X400: kap başın altına uzanır (SK)
                     .frame(maxHeight: .infinity)
                     // 🔴 COMPLIANCE ŞERİDİ KAYDIRMANIN DIŞINDA — dirilişin
                     //    4. şartı (dosya başındaki mühür kaydı) + GEREK-0159
@@ -310,6 +335,8 @@ struct Market: View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Color.clear.frame(height: 1).id("top")
+                // X400 — SK: başın altında kalan pay (baş kabın üstüne biner; içerik onun altından başlar).
+                if cubukIcerikte { Color.clear.frame(height: piyasaBasBoyu) }
 
                 // K163 (b): üstte 32 pt boş (kaydırmanın tepesi), altta 6 pt sonra coin düğmeleri — hücre yukarı kayar.
                 TimeButtons(
@@ -380,6 +407,9 @@ struct Market: View {
             guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz
             piyasaPencereBoyu = h
         }
+        // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
+        // altından geçer (boş şerit yine yok).
+        .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))
         .refreshable {
             await handlePullToRefresh()
         }
@@ -752,4 +782,55 @@ extension Market {
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())
         .environmentObject(SignalViewModel())
+}
+
+// MARK: - X400 · Piyasa'nın başı içerikle kayar (SK, çubuk içerikte)
+
+/// Başın kayması — `SKUstKayma`nın Piyasa'daki eşi (yayın yalnız değişince; tavan başın boyundan uzun). Eksi değer
+/// (çekip yenileme) başı içerikle AŞAĞI götürür: yenileme çarkı başın arkasında kalmaz.
+@MainActor
+final class PiyasaBasKaymasi: ObservableObject {
+    static let tavan: CGFloat = 600
+    static let taban: CGFloat = -200
+    @Published private(set) var ofset: CGFloat = 0
+    func yaz(_ ham: CGFloat) {
+        let yeni = min(max(Self.taban, ham), Self.tavan)
+        if yeni != ofset { ofset = yeni }
+    }
+}
+
+/// Kaydırma kabının ofsetini (tepeye göre) başın kanalına yazar; yalnız dikey kap (`SKKaydirmaOlcusu.dikeyMi`).
+struct PiyasaBasOkuyucu: ViewModifier {
+    let kayma: PiyasaBasKaymasi
+    let etkin: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { g in
+                g.contentOffset.y + g.contentInsets.top
+            } action: { _, ofset in
+                guard etkin else { return }
+                MainActor.assumeIsolated { kayma.yaz(ofset) }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// Başın TEK abonesi: çizimi 1:1 kaydırır (`visualEffect`, yerleşim değişmez); baş saatin altından tamamen çıkar.
+/// Dokunuş tepe payında açık (`SKUstKayma.tepePayi`): yerleşim karesi yerinde kalır, kaymış başın görünmez kısmı
+/// alttaki içeriğin dokunuşunu yutmaz. Classic'te (`etkin` false) hiçbir şey yapmaz.
+struct PiyasaBasKaymaEfekti: ViewModifier {
+    @ObservedObject var kayma: PiyasaBasKaymasi
+    let etkin: Bool
+
+    func body(content: Content) -> some View {
+        let o = etkin ? kayma.ofset : 0
+        content
+            .visualEffect { v, g in
+                v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))
+            }
+            .allowsHitTesting(o <= SKUstKayma.tepePayi)
+    }
 }

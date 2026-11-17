@@ -34,6 +34,10 @@ MUTANTLAR = [
      "case .leaderBoard: return true", "C1"),
     ("M3 tablo her ekranı sayar", KAB, "        default: return false\n        }\n    }\n\n    /// KARAR 161 (g)",
      "        default: return true\n        }\n    }\n\n    /// KARAR 161 (g)", "C1"),
+    # C1 · X400 (27. denetim şart 1 a): Piyasa tabloda; üye kümesi tam
+    ("M3b tablo Piyasa'yı düşürür", KAB, "        case .market: return true\n", "", "C1"),
+    ("M3c tabloya fazladan ekran girer", KAB, "        case .market: return true\n",
+     "        case .market: return true\n        case .wallet: return true\n", "C1"),
     # C2
     ("M4 kabuk ortama yazmaz", KAB, "            .environment(\\.skCubukIcerikte, cubukIcerikte)\n            // Kökün seçili çipi yığına sızmasın",
      "            // Kökün seçili çipi yığına sızmasın", "C2"),

@@ -9,11 +9,23 @@ M0 temiz kopya exit=0  ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · 
 ✅ M8 Piyasa seçilen coini yazmaz → exit=1 (S) S Piyasa seçilen coini `vm.selectedSymbol`a yazmıyor
 ✅ M9 Piyasa seçimden sonra sayfayı açık bırakır → exit=1 (S) S Piyasa seçimden sonra sayfayı kapatmıyor
 ✅ M10 yeni seçimsiz sayfa çağrısı → exit=1 (R) R Components/CryptoMarket/X400MutantSayfa.swift: `SearchAndFavoritesSheet(` seçimsiz kuruluyor
-✅ M11 tablo Piyasa'yı düşürür → exit=1 (K) K `.market` (`Market`, kendi sabit `Header`ı) `skUstCubukSabit` tablosunda değil
-✅ M12 yönlendirme sabitliği yazmaz → exit=1 (K) K yönlendirme `.environment(\.skUstCubukSabit, ekran.skUstCubukSabit)`i kabuğun DIŞINDA yazmıyor
-✅ M13 kabuk sabitliği okuyucuya geçirmez → exit=1 (K) K `SKItilenKabuk` okuyucuya `ustKaymaYaz: !ustCubukSabit` vermiyor
-✅ M14 okuyucu itilen kanalı kapısız yazar → exit=1 (K) K okuyucu itilen kanalı `ustKaymaYaz` kapısız yazıyor
-✅ M15 kapsülün küçülmesi düşer → exit=1 (K) K kapsülün küçülmesi kapıdan önce yazılmıyor (sabit çubukta kapsül de durur)
-✅ M16 yeni başlıklı rota tabloda yok → exit=1 (K) K `.wallet` (`X400MutantEkran`, kendi sabit `Header`ı) `skUstCubukSabit` tablosunda değil
+✅ M11 tablo Piyasa'yı düşürür (inset çubuk geri gelir) → exit=1 (K) K `.market` (`Market`, kendi sabit `Header`ı) `skCubukIcerikte` tablosunda değil
+✅ M12 sabit-çubuk yolu geri gelir → exit=1 (K) K SK/Kabuk/X400MutantSabit.swift: sabit-çubuk yolu (`skUstCubukSabit`) geri gelmiş (Chrome KARARI'nd
+✅ M13 okuyucu itilen kanalı kapılı yazar → exit=1 (K) K okuyucu itilen kanalı kapısız yazmıyor
+✅ M14 çubuk Piyasa'nın başında çizilmez → exit=1 (K) K Piyasa'nın başı çubuk → başlık sırasıyla tek VStack değil (çubuk içerikte çizilmiyor)
+✅ M15 skor başın dışına düşer → exit=1 (K) K skor başın içinde değil (baş kayınca skor yerinde kalır, şerit geri gelir)
+✅ M17 kap başın altına uzanmaz (şerit geri gelir) → exit=1 (K) K kap başın altına uzanmıyor (`.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)`)
+✅ M18 içerik başın payıyla başlamaz → exit=1 (K) K içerik başın payıyla başlamıyor (ilk satırlar başın altında kalır)
+✅ M19 kabın ofseti başa yazılmaz (baş kaymaz) → exit=1 (K) K kabın ofseti başa yazılmıyor (baş kaymaz)
+✅ M20 baş saatin altında park eder → exit=1 (K) K baş içerikle 1:1 kaymıyor ya da saatin altında park ediyor
+✅ M21 Classic'te de kayar → exit=1 (K) K efekt Classic'te de kayıyor ya da ofseti okumuyor
+✅ M22 baş solar → exit=1 (K) K baş soluyor / gizleniyor (`.opacity(`) — KARAR: kayar, yok olmaz
+✅ M23 kaymış baş dokunuşu yutar → exit=1 (K) K kaymış baş alttaki içeriğin dokunuşunu yutuyor (tepe payı kapısı yok)
+✅ M24 baş boyu kapısız yazılır → exit=1 (K) K başın arkasında `guard abs(h - piyasaBasBoyu) >= 1 else { return }` yok
+✅ M25 kayma her karede yayınlar → exit=1 (K) K `PiyasaBasKaymasi` her karede yayınlıyor (yalnız değişince yazmalı)
+✅ M26 Piyasa ortamı okumaz → exit=1 (K) K Piyasa `@Environment(\.skCubukIcerikte) private var cubukIcerikte` okumuyor
+✅ M27 seçim alanı favoriyi de değiştirir (yıldız içeri) → exit=1 (S) S seçim alanı favoriyi değiştiriyor
+✅ M28 yıldızın dokunuşu düşer → exit=1 (S) S yıldızın favori dokunuşu seçim alanının DIŞINDA (önce) değil
+✅ M29 yeni başlıklı rota tabloda yok → exit=1 (K) K `.wallet` (`X400MutantEkran`, kendi sabit `Header`ı) `skCubukIcerikte` tablosunda değil
 ✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · yüzde düğme, yıldız dışarıda) · iki sekme · Piyas
-TOPLAM 17/17
+TOPLAM 29/29

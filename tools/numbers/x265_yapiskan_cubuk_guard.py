@@ -7,7 +7,9 @@ yukarı genişleyemez). Karar (orkestra b194c933, X258 önerisi): Pro kökünün
 genelleşir — çubuk kaydırma kabının ilk çocuğu, kart sabitlenen bölüm başlığı, kabuk yalnız saat şeridini bindirir.
 
   C1 TABLO — `MainFlowRouter.Screen.skCubukIcerikte`: `.streakHub, .lfaCoreSettings, .lfaLaser, .tutorials` ve
-     `.leaderBoard(context == .lfa)` true; başkası false (`default: return false`).
+     `.leaderBoard(context == .lfa)` true; X400 (27. denetim şart 1 a) `.market` true — Piyasa çubuğu kendi başında
+     çizer (`x400_piyasa_dokunus_guard` K); başkası false (`default: return false`). `return true` taşıyan satırların
+     üye kümesi TAM bu (eksik de fazla da 🔴).
   C2 KABUK — `SKItilenKabuk` `cubukIcerikte` taşır, ortama yazar; `content` tek kez: saat şeridi bindirmesi
      `if cubukIcerikte`, çubuk inset'i `if !cubukIcerikte`; `skRotaHedefleri` tabloyu geçirir.
   C3 SAYFALAR — Streak · LFAGame · LFA Laser · Tutorials yapışkan kartı yalnız `LFAYapiskanIcerik(mod: …)` ile, bir
@@ -121,8 +123,11 @@ def main() -> int:
                 yasa["C1"].append("tablo dört yapışkan kartlı ekranı (streakHub · lfaCoreSettings · lfaLaser · tutorials) true saymıyor")
             if not re.search(r"case\s+\.leaderBoard\(let context\):\s*return\s+context\s*==\s*\.lfa", t):
                 yasa["C1"].append("LeaderBoard yalnız LFA bağlamında true değil")
-            if not re.search(r"default:\s*return\s+false", t) or len(re.findall(r"return\s+true", t)) != 1:
-                yasa["C1"].append("tablo başka ekranları da true sayıyor (çubuk görünmez kalır)")
+            uyeler = sorted(u for g_ in re.findall(r"case\s+([^:\n]+):\s*return\s+true", t)
+                            for u in re.findall(r"\.(\w+)", g_))
+            if not re.search(r"default:\s*return\s+false", t) \
+                    or uyeler != sorted(["streakHub", "lfaCoreSettings", "lfaLaser", "tutorials", "market"]):
+                yasa["C1"].append(f"tablo başka ekranları da true sayıyor ya da biri düştü (çubuk görünmez kalır): {uyeler}")
 
     # C2 — kabuk
     if kabuk:

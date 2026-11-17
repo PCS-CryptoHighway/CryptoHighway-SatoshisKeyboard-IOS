@@ -7,6 +7,9 @@ seçim taşımıyordu (1.3'ten beri favori yönetim sayfası). Emsal Pro coin li
 Kusur 2 (G-A4): aşağı kaydırılmış Piyasa'da «CryptoMarket» başlığının üstünde ≈ 85 pt boş şerit. Kök: itilen ekranın
 üst çubuğu inset'tir (`SKItilenKabuk` → `SKItilenUstCam`) ve içerikle kayar (`SKKaydirmaOkuyucu` → `kayma.yaz`); Piyasa'nın
 kaydırma kabı kendi sabit başlığının (`Header`) ve skorunun ALTINDA, çubuğun payına uzanamaz → çubuk gidince payı boş.
+Onarım (27. denetim şart 1 a, X265 emsali; plan § 0.3 Chrome KARARI «içeriğin başı gibi içerikle kayar» korunur):
+çubuk İÇERİKTE — `Market` çubuk + başlık + skoru BAŞ olarak kabın üstüne bindirir, kap başın altına uzanır, baş
+kaydırmayla 1:1 kayar. (İlk onarım çubuğu sabitliyordu: KARAR'dan sapma, geri alındı.)
 
   S  SEÇİM — `FavoritesRow` `onSelect` taşır; ad · fiyat · yüzde `secimAlani` içinde düz (`.plain`) `Button`, boş alan
      dokunur (`contentShape`), düğme `onSelect()`i çağırır; yıldızın favori dokunuşu düğmenin DIŞINDA (önce) kalır.
@@ -14,10 +17,17 @@ kaydırma kabı kendi sabit başlığının (`Header`) ve skorunun ALTINDA, çub
      (`vm.selectedSymbol = kisa`) ve sayfayı kapatır (`vm.searchFavorite = false`).
   R  ROL TARAMASI — canlı her `SearchAndFavoritesSheet(` çağrısı `onSelect:` verir; her `FavoritesRowContainer(`
      `onSelect:` geçirir; `FavoritesRow(` yalnız seçimli yerden kurulur (seçimsiz satır = bu kusurun biçimi).
-  K  KABUK — `Screen.skUstCubukSabit` `.market`i taşır; yönlendirme `.environment(\\.skUstCubukSabit, ekran.skUstCubukSabit)`
-     yazar; `SKItilenKabuk` okur ve okuyucuya `ustKaymaYaz: !ustCubukSabit` verir; okuyucu itilen kanalı yalnız
-     `ustKaymaYaz` iken yazar (kapsülün küçülmesi her zaman). Rol: kendi `Header(pageName:)`ını kaydırma DIŞINDA çizen ve
-     yönlendirmenin kurduğu her ekran tabloda (yeni böyle ekran → 🔴).
+  K  KABUK — `Screen.skCubukIcerikte` `.market`i taşır (X265 tablosu; `x265_yapiskan_cubuk_guard` C1 üye kümesi);
+     sabit-çubuk yolu YOK (`skUstCubukSabit` · `ustKaymaYaz` hiçbir Swift dosyasında yok; okuyucu itilen kanalı kapısız
+     yazar). `Market`: ortamdan `skCubukIcerikte` · `skSeciliDunya` · `skEtkinCip`; BAŞ = tek `VStack` içinde sırayla
+     `if cubukIcerikte { SKCamCubuk(dunya: skDunya, etkinCip: skEtkinCip) }` → `Header(` → kademe 1 skoru; başın boyu
+     ölçülür (≥ 1 pt kapısı), `.modifier(PiyasaBasKaymaEfekti(kayma: basKayma, etkin: cubukIcerikte))` + `.zIndex(1)`;
+     kap `.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)` ile başın altına uzanır, içerik `"top"` işaretinden hemen
+     sonra `if cubukIcerikte { Color.clear.frame(height: piyasaBasBoyu) }` ile başlar; kabın ofseti
+     `.modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))` ile başa. Efekt: `visualEffect` ofseti
+     `-min(o, g.size.height + g.safeAreaInsets.top)` (1:1, saatin altından tamamen çıkar), solma / gizleme yok, dokunuş
+     `o <= SKUstKayma.tepePayi`; `etkin` değilse ofset 0 (Classic değişmez). Rol: kendi `Header(pageName:)`ını kaydırma
+     DIŞINDA çizen ve yönlendirmenin kurduğu her ekran `skCubukIcerikte` tablosunda (yeni böyle ekran → 🔴).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, gövdeler dilimlenir; okunamayan = 🔴.
 
 Kök: `SK_X400_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -123,6 +133,7 @@ def onizlemesiz(t: str) -> str:
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in ("S", "R", "K", "V1")}
     satir = oku(SATIR, yasa)
+    kaynaklar = [(p, onizlemesiz(t)) for p, t in canli_kaynaklar()]
     sayfa = oku(SAYFA, yasa)
     piyasa = oku(PIYASA, yasa)
     kabuk = oku(KABUK, yasa)
@@ -191,7 +202,6 @@ def main() -> int:
             yasa["S"].append("Piyasa seçimden sonra sayfayı kapatmıyor")
 
     # ── R · rol taraması ────────────────────────────────────────────────────────────────────────
-    kaynaklar = [(p, onizlemesiz(t)) for p, t in canli_kaynaklar()]
     n_sheet = n_kap = n_row = 0
     for p, t in kaynaklar:
         ad = p.relative_to(UYG)
@@ -211,30 +221,63 @@ def main() -> int:
         yasa["V1"].append(f"rol taraması boş (sayfa {n_sheet} · kap {n_kap} · satır {n_row})")
 
     # ── K · kabuk ───────────────────────────────────────────────────────────────────────────────
-    tablo = govde(kabuk, "var skUstCubukSabit: Bool {\n        switch self")
-    sabit = set(re.findall(r"case \.(\w+)\s*:\s*return true", tablo)) | set(
-        x for g in re.findall(r"case ((?:\.\w+(?:,\s*)?)+)\s*:\s*return true", tablo) for x in re.findall(r"\.(\w+)", g))
+    tablo = govde(kabuk, "var skCubukIcerikte: Bool {\n        switch self")
+    sabit = set(x for g in re.findall(r"case ([^:\n]+):\s*return true", tablo) for x in re.findall(r"\.(\w+)", g))
     if not tablo:
-        yasa["K"].append("`Screen.skUstCubukSabit` tablosu yok")
+        yasa["K"].append("`Screen.skCubukIcerikte` tablosu yok")
     elif "market" not in sabit:
-        yasa["K"].append("`.market` `skUstCubukSabit` tablosunda değil (Piyasa'da çubuk kayar, payı boş kalır)")
-    if not re.search(r"\.modifier\(SKItilenKabuk\([^)]*\)\)\s*\n(?:\s*\n)*\s*\.environment\(\\\.skUstCubukSabit, ekran\.skUstCubukSabit\)",
-                     kabuk):
-        yasa["K"].append("yönlendirme `.environment(\\.skUstCubukSabit, ekran.skUstCubukSabit)`i kabuğun DIŞINDA yazmıyor")
-    itilen = govde(kabuk, "struct SKItilenKabuk: ViewModifier")
-    if "@Environment(\\.skUstCubukSabit) private var ustCubukSabit" not in itilen:
-        yasa["K"].append("`SKItilenKabuk` `skUstCubukSabit`i okumuyor")
-    if ".modifier(SKKaydirmaOkuyucu(dunya: dunya, kayma: kayma, ustKaymaYaz: !ustCubukSabit))" not in itilen:
-        yasa["K"].append("`SKItilenKabuk` okuyucuya `ustKaymaYaz: !ustCubukSabit` vermiyor")
+        yasa["K"].append("`.market` `skCubukIcerikte` tablosunda değil (inset çubuk kayıp gider, payı boş kalır)")
+    for p, t in kaynaklar:
+        for yasak in ("skUstCubukSabit", "ustKaymaYaz"):
+            if yasak in t:
+                yasa["K"].append(f"{p.relative_to(UYG)}: sabit-çubuk yolu (`{yasak}`) geri gelmiş (Chrome KARARI'ndan sapma)")
     okuyucu = govde(kabuk, "private struct SKKaydirmaOkuyucu")
-    if "var ustKaymaYaz = true" not in okuyucu:
-        yasa["K"].append("`SKKaydirmaOkuyucu.ustKaymaYaz` (varsayılan true) yok")
-    if "if let kayma { if ustKaymaYaz { kayma.yaz(olcu.ofset) }; return }" not in okuyucu:
-        yasa["K"].append("okuyucu itilen kanalı `ustKaymaYaz` kapısız yazıyor")
-    i_k = okuyucu.find("NavigatorKuculmesi.skKabuk.kaydirdi(olcu.ofset)")
-    i_y = okuyucu.find("if let kayma {")
-    if i_k < 0 or i_y < 0 or i_k > i_y:
-        yasa["K"].append("kapsülün küçülmesi kapıdan önce yazılmıyor (sabit çubukta kapsül de durur)")
+    if "if let kayma { kayma.yaz(olcu.ofset); return }" not in okuyucu:
+        yasa["K"].append("okuyucu itilen kanalı kapısız yazmıyor")
+    pbody = govde(piyasa, "var body: some View")
+    for env in ("@Environment(\\.skCubukIcerikte) private var cubukIcerikte",
+                "@Environment(\\.skSeciliDunya) private var skDunya",
+                "@Environment(\\.skEtkinCip) private var skEtkinCip"):
+        if env not in piyasa:
+            yasa["K"].append(f"Piyasa `{env}` okumuyor")
+    m = re.search(r"VStack\(spacing: 0\) \{\s*if cubukIcerikte \{ SKCamCubuk\(dunya: skDunya, etkinCip: skEtkinCip\) \}\s*"
+                  r"Header\(pageName: \"CryptoMarket\"\)", pbody)
+    if not m:
+        yasa["K"].append("Piyasa'nın başı çubuk → başlık sırasıyla tek VStack değil (çubuk içerikte çizilmiyor)")
+    else:
+        bas = govde(pbody[m.start():], "VStack(spacing: 0) {")
+        if "if kademe >= 1 {" not in bas or "ScoreHeading()" not in bas:
+            yasa["K"].append("skor başın içinde değil (baş kayınca skor yerinde kalır, şerit geri gelir)")
+        kuyruk = pbody[m.start() + len(bas):m.start() + len(bas) + 600]
+        for parca in (".onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { h in",
+                      "guard abs(h - piyasaBasBoyu) >= 1 else { return }",
+                      ".modifier(PiyasaBasKaymaEfekti(kayma: basKayma, etkin: cubukIcerikte))", ".zIndex(1)"):
+            if parca not in kuyruk:
+                yasa["K"].append(f"başın arkasında `{parca}` yok")
+    if ".padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)" not in pbody:
+        yasa["K"].append("kap başın altına uzanmıyor (`.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)`)")
+    kay = govde(piyasa, "private func mainScrollView(proxy: ScrollViewProxy)")
+    if not re.search(r'Color\.clear\.frame\(height: 1\)\.id\("top"\)\s*if cubukIcerikte \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}', kay):
+        yasa["K"].append("içerik başın payıyla başlamıyor (ilk satırlar başın altında kalır)")
+    if ".modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))" not in kay:
+        yasa["K"].append("kabın ofseti başa yazılmıyor (baş kaymaz)")
+    oky = govde(piyasa, "struct PiyasaBasOkuyucu: ViewModifier")
+    if "g.contentOffset.y + g.contentInsets.top" not in oky or "guard etkin else { return }" not in oky \
+            or "kayma.yaz(ofset)" not in oky:
+        yasa["K"].append("`PiyasaBasOkuyucu` tepeye göre ofseti (yalnız SK'de) yazmıyor")
+    ef = govde(piyasa, "struct PiyasaBasKaymaEfekti: ViewModifier")
+    if "let o = etkin ? kayma.ofset : 0" not in ef:
+        yasa["K"].append("efekt Classic'te de kayıyor ya da ofseti okumuyor")
+    if "v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))" not in ef:
+        yasa["K"].append("baş içerikle 1:1 kaymıyor ya da saatin altında park ediyor")
+    if ".allowsHitTesting(o <= SKUstKayma.tepePayi)" not in ef:
+        yasa["K"].append("kaymış baş alttaki içeriğin dokunuşunu yutuyor (tepe payı kapısı yok)")
+    for yasak in (".opacity(", ".hidden(", "if o "):
+        if yasak in ef:
+            yasa["K"].append(f"baş soluyor / gizleniyor (`{yasak}`) — KARAR: kayar, yok olmaz")
+    sinif = govde(piyasa, "final class PiyasaBasKaymasi: ObservableObject")
+    if "if yeni != ofset { ofset = yeni }" not in sinif:
+        yasa["K"].append("`PiyasaBasKaymasi` her karede yayınlıyor (yalnız değişince yazmalı)")
     # Rol: yönlendirmenin kurduğu, kendi `Header(pageName:)`ını çizen ekran → tabloda.
     hedef = govde(yon, "func destinationView(for screen: Screen)")
     if not hedef:
@@ -251,7 +294,7 @@ def main() -> int:
         if tip in basliklilar:
             rotali += 1
             if ekran not in sabit:
-                yasa["K"].append(f"`.{ekran}` (`{tip}`, kendi sabit `Header`ı) `skUstCubukSabit` tablosunda değil")
+                yasa["K"].append(f"`.{ekran}` (`{tip}`, kendi sabit `Header`ı) `skCubukIcerikte` tablosunda değil")
     if rotali == 0:
         yasa["V1"].append("yönlendirmede başlıklı ekran bulunamadı (rol taraması boş)")
 
@@ -263,8 +306,8 @@ def main() -> int:
                 print(f"{k} {m}")
         return 1
     print(f"✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · yüzde düğme, yıldız dışarıda) · iki sekme · Piyasa seçip "
-          f"kapatır · R {n_sheet} sayfa · {n_kap} kap · {n_row} satır seçimli · K sabit çubuk {sorted(sabit)} "
-          f"({rotali} başlıklı rota)")
+          f"kapatır · R {n_sheet} sayfa · {n_kap} kap · {n_row} satır seçimli · K çubuk içerikte {sorted(sabit)} · "
+          f"baş içerikle 1:1 kayar, kap başın altına uzanır ({rotali} başlıklı rota)")
     return 0
 
 
