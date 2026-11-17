@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X381 tur 6 — PnLInfoCard pini de tam satır (26. denetim B (a') aynı sınıf; nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · **push yok; iniş orkestranın (1116a9d7)**
+
+- **`c168518f` (nöbet):** `PnLInfoCard` `return skYonRengi(P1XSymbol.yon(signal), …, notr: .rdlMetin)` pini `tam_satir` ile (satır başı / sonu çapalı). Tur 5'in «açık» satırı kapandı: x381'in dört `Color` tanım pininin hepsi artık tam satır.
+- **Mutasyon:** yeni E1d (pin sonuna `.opacity(0)`). Eski nöbetle (f420a634) **50/51** (E1d kaçak) → yeni nöbetle **51/51**. Karne `TF-2017-kanit/x381-sifir-rengi/swiftc/mutasyon-x381-tur26-b.txt`. Ürün kodu yeşil.
+- **Filo:** `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 657 NÖBET, KIRMIZI YOK** (`filo-tur26-b-657.log`). Swift değişmedi → build gerekmedi.
+
 ## 2026-11-17 · iOS X381 tur 5 — 26. denetim B (a') renk pinleri tam satır (nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · worktree `IOS-x258` · **push yok, iniş orkestranın**
 
 - **`82f7b089` (nöbet):** `x381_sifir_rengi_guard` renk pinlerini alt dize değil **tam satır** arar (satır başı ve sonu çapalı, yalnız boşluk serbest; `tam_satir`): `CoinStatsCard.changeItem` (1) · `ActivityPnl.PnlValueView` (1) · aynı sınıftan `Wallet` uPnL (2). Ürün kodunda üçü de tam satır → yeşil. Eşik gevşemedi, vaka silinmedi.
