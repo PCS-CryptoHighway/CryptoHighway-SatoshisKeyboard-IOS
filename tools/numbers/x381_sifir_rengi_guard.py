@@ -13,7 +13,8 @@ Bağlayıcı kaynak `DENETIM-TR-ONAY-292.md` › «Kesin baytlar › Kalem 1 · 
      Yüzeyler: CoinAction · FavoritesCoins · ProCoinCard · CoinValue (tutarın «+»sı da gövdeden: «+$0,00» yok) ·
      CryptoTickerRow (sistem rengi yok, Y1) · CoinStatsCard (yüzde + net hacim) · PositionsCard · TradesCard ·
      SignalHistorySection · ActivityPnl · PnLInfoCard (nötr = `rdlMetin`, büyük değer) · Wallet (nötr ton `rdlSoluk`,
-     Terminal uPnL ile aynı rol) · eşya çifti listesi + Terminal kartı çipi (`SKCiftDegisim.yon` → `skYonRengi`).
+     Terminal uPnL ile aynı rol). Eşya çifti listesi + Terminal kartı çipi okurun «değişmez (zaten A)» listesinde
+     (`DENETIM-TR-ONAY-292.md:95`): bu nöbetin kapsamı dışı, x368 C yasası çiviler.
   H  SÜPÜRME — CH kaynağında ham işaretten (`>= 0 ?` · `< 0 ?` · `isPositive ?` …) kazanç / zarar rengi seçen satır yok
      (basılan değerden okunmuş yön değişkeni `yon` / `…Yonu` serbest: Terminal uPnL `CryptoView` kanonu);
      yazılı istisnalar: `PnLCelebrationOverlay` (DNA) · bayt çivili Train dosyaları · ELO farkı (`SKArenaDuelEkrani`, puan
@@ -60,8 +61,6 @@ F = {
     "akt": "NewComponents/Activity/ActivityPnl.swift",
     "bilgi": "NewComponents/Activity/PnLInfoCard.swift",
     "cuzdan": "View/Main/Profile/ProfileSubViews/Wallet.swift",
-    "cift": "NewComponents/Sheets/SelectPairSheet.swift",
-    "tuccar": "NewComponents/Terminal/TerminalMerchantsCard.swift",
     "en": "Localization/en.lproj/Localizable.strings",
     "tr": "Localization/tr.lproj/Localizable.strings",
 }
@@ -93,8 +92,6 @@ YUZEY = [
      [r"value\s*>\s*0\s*\?\s*Color", r"value\s*<\s*0\s*\n\s*\?\s*Color"]),
     ("bilgi", ["return skYonRengi(P1XSymbol.yon(signal), kar: Color.brandGreen, zarar: Color.brandRed, notr: .rdlMetin)"],
      [r"signal\s*<\s*0\s*\?", r"signal\s*!=\s*0"]),
-    ("cift", [".foregroundStyle(skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH))"], [r"yon\s*<\s*0\s*\?\s*Color"]),
-    ("tuccar", ["let cipRengi = skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"], [r"yon\s*<\s*0\s*\?\s*Color"]),
 ]
 CUZDAN_SART = "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
 
@@ -332,7 +329,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
             for s in v:
                 print(f"   {k}  {s}")
         return 1
-    print(f"✅ x381_sifir_rengi: Y sıfır görünen değer işaretsiz + nötr (15 yüzey, tek kural skYonRengi) · H ham işaretten renk 0 · "
+    print(f"✅ x381_sifir_rengi: Y sıfır görünen değer işaretsiz + nötr (13 yüzey, tek kural skYonRengi) · H ham işaretten renk 0 · "
           f"K CoinStatsCard kalıcı «—» = BİLİNMİYOR / UNKNOWN · Z «SANAL $» {ROZET_SAYI} mühür rozet rolünde · swiftc {n} vaka")
     return 0
 

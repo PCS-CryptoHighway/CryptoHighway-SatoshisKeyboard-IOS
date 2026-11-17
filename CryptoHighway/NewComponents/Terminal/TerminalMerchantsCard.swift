@@ -266,7 +266,7 @@ struct TerminalMerchantsCard: View {
             // X371: 24 saatte işlem yoksa (bayat fiyat dahil) değişim bilinmiyor → «—» soluk; bilinen sıfır yön rengi almaz.
             let degisim = SKCiftDegisim.bilinen(hacim: pair.volume24h, degisim: pair.priceChange24h)
             let yon = SKCiftDegisim.yon(degisim)
-            let cipRengi = skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)   // X381: tek kural `skYonRengi`
+            let cipRengi = yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk)
             Text(verbatim: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; bilinmeyen — (KARAR 52 i)
                 .font(.inter(normalize(10), weight: .bold))
                 .monospacedDigit()

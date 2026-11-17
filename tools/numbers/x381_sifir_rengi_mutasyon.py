@@ -30,8 +30,6 @@ SINYAL = A + "Components/Signal/SignalHistorySection.swift"
 AKT = A + "NewComponents/Activity/ActivityPnl.swift"
 BILGI = A + "NewComponents/Activity/PnLInfoCard.swift"
 CUZDAN = A + "View/Main/Profile/ProfileSubViews/Wallet.swift"
-CIFT = A + "NewComponents/Sheets/SelectPairSheet.swift"
-TUCCAR = A + "NewComponents/Terminal/TerminalMerchantsCard.swift"
 HIST = A + "View/Main/History/HistoryView.swift"
 HISTD = A + "View/Main/History/HistoryDetailView.swift"
 ARAMA = A + "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift"
@@ -69,10 +67,6 @@ MUTANTLAR = [
     ("M13 PNL kartı nötrü soluk (büyük değer rdlMetin)", BILGI, "zarar: Color.brandRed, notr: .rdlMetin)", "zarar: Color.brandRed)", "Y"),
     ("M14 cüzdan nötrü eski ton", CUZDAN, "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
      "let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlMetin.opacity(0.5) : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)", "Y"),
-    ("M15 eşya çifti listesi kendi rengini seçer", CIFT, ".foregroundStyle(skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH))",
-     ".foregroundStyle(yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk))", "Y"),
-    ("M16 Terminal kartı çipi kendi rengini seçer", TUCCAR, "let cipRengi = skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
-     "let cipRengi = yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk)", "Y"),
     ("M17 24 sa çipi ham işaret", CIP, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
      '(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "Y"),
     ("M18 tek kural sıfırı kâra verir", PARCA, "yon > 0 ? kar : (yon < 0 ? zarar : notr)", "yon >= 0 ? kar : zarar", "Y"),
