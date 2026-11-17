@@ -755,6 +755,10 @@ struct LongShortSheet: View {
             Text("$\(formattedPrice(Double(limitPriceInput) ?? 0, dil: AppLocale.paraDili))")
                 .font(.inter(normalize(32), weight: .bold))
                 .foregroundStyle(isLimitPriceActive ? Color.rdlMetin : Color.rdlSolukIkincil)
+                // X369 (rol kuralı): komşu «$ ile Öde» kutusunun büyük sayısıyla aynı sığdırma — altı haneli TR fiyat
+                // («$64.674,00») yarım genişlikte iki satıra bölünüyordu («$64.674,» / «00»).
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -768,6 +772,9 @@ struct LongShortSheet: View {
                 Text(AppLocale.t(isLimitPriceActive ? "terminal.limit.editing" : "terminal.limit.tapToEdit"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
+                    // X369 (rol kuralı): komşu kutunun «serbest» hapıyla aynı tek satır (TR «Düzenlemek için dokun» bölünüyordu).
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
