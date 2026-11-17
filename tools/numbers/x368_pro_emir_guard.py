@@ -212,23 +212,30 @@ def main() -> int:
 
     # L — X369 · Onay 292 Kalem 5 (HÜKÜM C): ortak oran, var olan şerit merdiveni, taban 0,76
     tv = govde(emir, "@ViewBuilder private var tutarVeLimitKutulari: some View {")
-    if not tv:
-        yasa["L"].append("`tutarVeLimitKutulari` yok (iki kutu tek kalıpta dizilmiyor)")
+    yy = govde(emir, "private func yanYana(_ oran: CGFloat) -> some View {")
+    aa = govde(emir, "private func altAlta(_ oran: CGFloat, olcekli: Bool = false) -> some View {")
+    if not tv or not yy or not aa:
+        yasa["L"].append("`tutarVeLimitKutulari` / `yanYana` / `altAlta` yok (iki kutu tek kalıpta dizilmiyor)")
     else:
-        if "let basamaklar = SKMetinSozlesmesi.seritBasamaklari" not in tv or tv.count("ForEach(basamaklar, id: \\.self) { oran in") != 3:
-            yasa["L"].append("basamaklar `SKMetinSozlesmesi.seritBasamaklari`tan değil (yan yana · alt alta · Market kipi, üç merdiven)")
-        i_es = tv.find("SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {")
-        a1 = tv.find("VStack(spacing: normalizeHeight(8)) {")
-        a2 = tv.find("VStack(spacing: normalizeHeight(8)) {", a1 + 1)
-        if not (0 <= tv.find("ViewThatFits(in: .horizontal) {") < i_es < a1 < a2):
-            yasa["L"].append("basamak sırası bozuk: yan yana (merdiven) › alt alta (merdiven) › son çare")
-        if tv.count("usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)") != 3 \
-                or tv.count("limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)") != 2:
-            yasa["L"].append("iki kutu her basamakta aynı oranı ölçeksiz almıyor (Market kipi dahil)")
-        if tv.count("usdAmountCard(punto: Self.tabanPunto, olcekli: true)") != 2 or tv.count("limitPriceCard(punto: Self.tabanPunto, olcekli: true)") != 1 \
-                or tv.find("olcekli: true") < a2:
-            yasa["L"].append("son çare (punto 32 + `asgariOlcek`) yalnız en sonda değil")
-        if ".fixedSize" in tv:
+        if "let b = SKMetinSozlesmesi.seritBasamaklari" not in tv:
+            yasa["L"].append("basamaklar `SKMetinSozlesmesi.seritBasamaklari`tan değil")
+        if "ForEach" in tv:
+            yasa["L"].append("basamak adayları `ForEach` ile (aynı kimlikli iki `ForEach` `ViewThatFits`te uygulamayı düşürür; açık aday)")
+        sira = ["ViewThatFits(in: .horizontal) {"] + [f"yanYana(b[{k}])" for k in range(4)] + [f"altAlta(b[{k}])" for k in range(4)] + ["altAlta(1, olcekli: true)"]
+        konum = [tv.find(s) for s in sira]
+        if min(konum) < 0 or konum != sorted(konum) or any(tv.count(s) != 1 for s in sira[1:]):
+            yasa["L"].append("basamak sırası bozuk: yan yana b[0…3] › alt alta b[0…3] › son çare (32 + `asgariOlcek`)")
+        pazar = [f"usdAmountCard(punto: Self.tabanPunto * b[{k}], olcekli: false)" for k in range(4)] + ["usdAmountCard(punto: Self.tabanPunto, olcekli: true)"]
+        pk = [tv.find(s) for s in pazar]
+        if min(pk) < 0 or pk != sorted(pk) or pk[0] < tv.find("} else {"):
+            yasa["L"].append("Market kipi aynı merdivenle değil (tek kutu, b[0…3] › son çare)")
+        if "SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {" not in yy or yy.count("usdAmountCard(punto: Self.tabanPunto * oran, olcekli: false)") != 1 \
+                or yy.count("limitPriceCard(punto: Self.tabanPunto * oran, olcekli: false)") != 1:
+            yasa["L"].append("yan yana adayda iki kutu eşit yarımda aynı oranı ölçeksiz almıyor")
+        if "VStack(spacing: normalizeHeight(8)) {" not in aa or aa.count("usdAmountCard(punto: Self.tabanPunto * oran, olcekli: olcekli)") != 1 \
+                or aa.count("limitPriceCard(punto: Self.tabanPunto * oran, olcekli: olcekli)") != 1:
+            yasa["L"].append("alt alta adayda iki kutu aynı oranı almıyor")
+        if ".fixedSize" in tv + yy + aa:
             yasa["L"].append("basamak kapsayıcısında `.fixedSize` (K2′: hep ilk aday seçilir, kutular taşar)")
     if "static let tabanPunto: CGFloat = 32" not in emir or "yanYanaPuntolari" in emir:
         yasa["L"].append("taban punto 32 değil ya da eski punto basamağı (32 → 28 → 24, Onay 292 RET B) duruyor")
