@@ -93,6 +93,8 @@ BUYUK_TABAN = KOK / "tools/i18n/en_cogul_buyuk_taban.txt"
 TR_ONE_114 = {
     ("Localizable", "positions.closeAll.body", "p"): "count=1 «tüm» taşımaz (KARAR 114 b)",
     ("Localizable", "wallet.realizeAll.body", "positions"): "count=1 «tümünü» taşımaz (KARAR 114 b)",
+    ("Localizable", "market.closeSide.body.short", "p"): "count=1 «tümünü» taşımaz (KARAR 114 b · Onay 295)",
+    ("Localizable", "market.closeSide.body.long", "p"): "count=1 «tümünü» taşımaz (KARAR 114 b · Onay 295)",
     ("Localizable", "lfa.sensei.daysOnWatch", "n"): "koç havuzu K4 EN-kanonik — TR baytı EN one/other ile birebir (Onay 214 · KARAR 114 b emsali)",
 }
 AYNA = KOK / "CryptoHighway/SK/Bilgi/icerik/AYNA.json"

@@ -70,7 +70,7 @@ SIL_BEKLENEN = [True, True, False, False, False, False]
 
 # Onay 294 · 3.a — paylaşılan «hepsini kapat» sayfası; uPNL değeri çağırandan gelir (izinli argümanlar).
 PAYLASILAN_SAYFA = "SKKapatOnaySayfasi.swift"
-PAYLASILAN_PNL = {"realTimeVM.unrealizedPnl"}
+PAYLASILAN_PNL = {"realTimeVM.unrealizedPnl", "ozet.pnl"}   # ozet = Market.yonPnl: süzülen satırların pnlUsd toplamı (Onay 295)
 
 
 def yorumsuz(s: str) -> str:
@@ -200,6 +200,11 @@ def main() -> int:
                     cagri += [(c.name, a.strip()) for a in re.findall(r"SKKapatOnaySayfasi\([\s\S]*?\bpnl:\s*([^,\n]+),", cs)]
                 if not cagri:
                     yasa["E"].append(f"{rel} paylaşılan «uPNL» sayfasını çağıran yok (değer ölçülemez)")
+                if any(a == "ozet.pnl" for _, a in cagri):
+                    piy = yorumsuz((UYG / "View/Main/Market/Market.swift").read_text(encoding="utf-8"))
+                    yp = govde(piy, "static func yonPnl(") or ""
+                    if "guard let d = Double(p.pnlUsd) else { return (0, false, nil) }" not in yp or "projectedUsd" in yp:
+                        yasa["E"].append("Piyasa yön sayfasının uPNL'i satır PnL toplamı değil (Onay 295 Ş3)")
                 for ad, a in cagri:
                     if a not in PAYLASILAN_PNL:
                         yasa["E"].append(f"{ad}: paylaşılan sayfaya «uPNL» olarak `{a}` geçiyor (izinli: {sorted(PAYLASILAN_PNL)})")

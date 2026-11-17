@@ -137,8 +137,9 @@ struct SKKapatOnaySayfasi: View {
             ) {
                 onayla()
             }
-            // Ş1 (Onay 295 § 5): liste tam değilken (`sayi == nil`) sayılmamış pozisyon kapatılmaz.
-            .disabled(kapaniyor || sayi == nil)
+            // Ş1 (Onay 295 § 5): liste tam değilken (`sayi == nil`) sayılmamış pozisyon kapatılmaz; Ş2: 0 pozisyonla
+            // onay yok (yön tuşu açıkken liste tamamlanıp o yön boş çıkarsa).
+            .disabled(kapaniyor || sayi == nil || sayi == 0)
             .padding(.horizontal, normalizeWidth(32))
 
             Spacer()

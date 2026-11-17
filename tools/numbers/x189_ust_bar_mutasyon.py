@@ -87,6 +87,8 @@ MUTANTLAR = [
      "            pnl: realTimeVM.unrealizedPnl,\n", "            pnl: realTimeVM.projectedUsd,\n", "E"),
     ("M24 Piyasa paylaşılan sayfaya sabit geçirir", "CryptoHighway/View/Main/Market/Market.swift",
      "                pnl: realTimeVM.unrealizedPnl,\n", "                pnl: 0,\n", "E"),
+    ("M25 Piyasa yön uPNL'i satırdan okumaz", "CryptoHighway/View/Main/Market/Market.swift",
+     "            guard let d = Double(p.pnlUsd) else { return (0, false, nil) }\n", "            let d = 0.0\n", "E"),
     ("KONTROL yorum satırı", RTVM, "    private func basligiYaz() {\n", "    private func basligiYaz() {\n        // kontrol\n", None),
 ]
 

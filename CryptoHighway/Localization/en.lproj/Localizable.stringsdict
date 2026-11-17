@@ -514,6 +514,40 @@
 			<string>all %d positions</string>
 		</dict>
 	</dict>
+	<!-- Onay 295 (KARAR 81 · KARAR 114 b): Piyasa «Short Kapat» onay sayfası gövdesi; biçim satırı positions.closeAll.body ile bayt aynı -->
+	<key>market.closeSide.body.short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Closes %#@p@ at current prices. Virtual $ balance updates.</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>your %d short position</string>
+			<key>other</key>
+			<string>all %d short positions</string>
+		</dict>
+	</dict>
+	<!-- Onay 295 (KARAR 81 · KARAR 114 b): Piyasa «Long Kapat» onay sayfası gövdesi; biçim satırı positions.closeAll.body ile bayt aynı -->
+	<key>market.closeSide.body.long</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Closes %#@p@ at current prices. Virtual $ balance updates.</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>your %d long position</string>
+			<key>other</key>
+			<string>all %d long positions</string>
+		</dict>
+	</dict>
 	<key>pulse.strip.a11y</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

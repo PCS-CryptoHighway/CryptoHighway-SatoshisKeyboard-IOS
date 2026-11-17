@@ -489,11 +489,16 @@ struct Market: View {
     }
 
     // KAPAT-ONAY:BAS
-    /// Onay 294 · 3.b — Piyasa'nın kapatma onayları. Bugün yalnız «Tümünü Kapat» (`direction: nil`); Short / Long
-    /// bu dilimde doğrudan kapatır (3.c).
+    /// Onay 294 · 3.b — Piyasa'nın kapatma onayları: «Tümünü Kapat» (`direction: nil`) + Onay 295 «Short / Long Kapat».
     enum KapatOnayi: Identifiable {
         case tumu
-        var id: String { "tumu" }
+        case yon(TradeDirection)
+        var id: String {
+            switch self {
+            case .tumu: return "tumu"
+            case .yon(let d): return d.isShort ? "short" : "long"
+            }
+        }
     }
     @State private var kapatOnayi: KapatOnayi?
 
@@ -533,7 +538,52 @@ struct Market: View {
             ) {
                 kapat(direction: nil)
             }
+        case .yon(let d):
+            // Onay 295 U4 — yön sayfası; sözler `market.closeSide.*` (§ 1.2), sayı / uPnL yalnız o yönün kilitsiz kümesi.
+            let kume = kapanacaklar(d)
+            let ozet = Self.yonPnl(kume)
+            SKKapatOnaySayfasi(
+                baslik: d.isShort ? AppLocale.t("market.closeSide.title.short") : AppLocale.t("market.closeSide.title.long"),
+                sayiAdi: d.isShort ? AppLocale.t("market.closeSide.openPositions.short") : AppLocale.t("market.closeSide.openPositions.long"),
+                sayi: kume?.count,
+                govde: kume.map { d.isShort ? AppLocale.plural("market.closeSide.body.short", $0.count)
+                                            : AppLocale.plural("market.closeSide.body.long", $0.count) },
+                pnl: ozet.pnl,
+                pnlBilinen: ozet.bilinen,
+                pnlAn: ozet.an,
+                onayMetni: d.isShort ? AppLocale.t("market.closeSide.confirm.short") : AppLocale.t("market.closeSide.confirm.long"),
+                suruyorMetni: AppLocale.t("market.closeSide.closing"),
+                kapaniyor: positionsVM.isClosingAllPositions,
+                hataVar: positionsVM.closeAllPositionsError != nil
+            ) {
+                kapat(direction: d)
+            }
         }
+    }
+
+    // YON-PNL:BAS
+    /// Onay 295 Ş3 (KARAR İSTER 2 · A, kapılı) — yön sayfasının uPnL'i: süzülen satırların `pnlUsd` toplamı (P1X; sayfa
+    /// `P1XSymbol` ile basar). Kapı 2: liste bilinmiyorsa ya da bir satırın tutarı okunamıyorsa «—» (`compactMap`'in
+    /// sessizce düşürdüğü toplam basılmaz). Kapı 3: an = satırların EN ESKİSİ; hiçbirinde an yoksa yaş basılmaz.
+    static func yonPnl(_ kume: [Position]?) -> (pnl: Decimal, bilinen: Bool, an: TimeInterval?) {
+        guard let kume else { return (0, false, nil) }
+        var toplam = 0.0
+        for p in kume {
+            // kutlamayla aynı okuma (`Double(pnlUsd)`); okunamayan satır toplamı «—» yapar
+            guard let d = Double(p.pnlUsd) else { return (0, false, nil) }
+            toplam += d
+        }
+        let anlar = kume.compactMap { PnlYas.an($0.pnlAsOf) }
+        return (Decimal(toplam), true, anlar.min())
+    }
+    // YON-PNL:SON
+
+    /// Onay 295 Ş2 — o yönde kilitsiz açık pozisyon yoksa tuş kapalı (sayfa 0 pozisyonla açılmaz; Pro / Cüzdan emsali).
+    /// Liste henüz tam değilken bilinmeyen sayı «0» sayılmaz: tuş açık, sayfa kalan sayfaları yükleyip sayar.
+    private func yonKapali(_ direction: TradeDirection) -> Bool {
+        guard !positionsVM.openPositions.isEmpty else { return true }
+        guard let kume = kapanacaklar(direction) else { return false }
+        return kume.isEmpty
     }
     // KAPAT-ONAY:SON
 
@@ -541,17 +591,18 @@ struct Market: View {
     private func closeButton(direction: TradeDirection?, text: String) -> some View {
         return CloseBearBullButton(
             action: {
-                // Onay 294 · 3.b: «Tümünü Kapat» önce onay sayfasını açar; Short / Long bugünkü gibi (3.c).
-                if direction == nil {
-                    kapatOnayi = .tumu
+                // Onay 294 · 3.b + Onay 295 U4: üç tuş da önce onay sayfasını açar (geri alınamaz toplu kapatma, D4).
+                if let direction {
+                    kapatOnayi = .yon(direction)
                 } else {
-                    kapat(direction: direction)
+                    kapatOnayi = .tumu
                 }
             },
             text: text
         )
-        .disabled(positionsVM.openPositions.isEmpty)
-        .opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)
+        // «Tümünü»nün kapısı bugünkü gibi; yön tuşu o yönde pozisyon yokken kapalı (Onay 295 Ş2).
+        .disabled(direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty)
+        .opacity((direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty) ? 0.2 : 1.0)
     }
 
     /// Bugünkü kapatma gövdesi (yön süzgeci · kutlama · yenileme); «Tümünü Kapat»ta onay sayfasının eylemi.
@@ -587,6 +638,7 @@ struct Market: View {
                 }
                 if let side = side {
                     positionsVM.closeAllPositions(side: side) {
+                        kapatOnayi = nil
                         handleCloseAllButton()
                         postPnl()
                     }

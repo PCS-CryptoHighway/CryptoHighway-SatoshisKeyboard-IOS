@@ -444,6 +444,40 @@
 			<string>%d pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
 		</dict>
 	</dict>
+	<!-- Onay 295 (KARAR 81 · KARAR 114 b): Piyasa «Short Kapat» onay sayfası gövdesi; biçim satırı positions.closeAll.body ile bayt aynı -->
+	<key>market.closeSide.body.short</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d short pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+			<key>other</key>
+			<string>%d short pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+		</dict>
+	</dict>
+	<!-- Onay 295 (KARAR 81 · KARAR 114 b): Piyasa «Long Kapat» onay sayfası gövdesi; biçim satırı positions.closeAll.body ile bayt aynı -->
+	<key>market.closeSide.body.long</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@p@</string>
+		<key>p</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d long pozisyonunu güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+			<key>other</key>
+			<string>%d long pozisyonun tümünü güncel fiyatlardan kapatır. Sanal $ bakiyesi güncellenir.</string>
+		</dict>
+	</dict>
 	<key>pulse.strip.a11y</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

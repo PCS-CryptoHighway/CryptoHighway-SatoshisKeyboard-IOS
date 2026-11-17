@@ -57,7 +57,7 @@ WALLET = UYG / "View" / "Main" / "Profile" / "ProfileSubViews" / "Wallet.swift"
 BASLIK = UYG / "NewComponents" / "Activity" / "HeaderView.swift"
 KOORD = UYG / "Coordinators" / "AppCoordinator.swift"
 SAYFA = UYG / "View" / "Main" / "Terminal" / "SKKapatOnaySayfasi.swift"
-SAYFA_AN = {"realTimeVM.unrealizedPnlAn"}
+SAYFA_AN = {"realTimeVM.unrealizedPnlAn", "ozet.an"}   # ozet = Market.yonPnl (Onay 295 Ş3 kapı 3)
 PROBE = Path(__file__).resolve().parent / "x165_pnl_yas_probe.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -256,6 +256,16 @@ def gorunum(yasa: dict[str, list[str]], katman: str, kart: str, cekirdek: str, p
             cagri += [(c.name, a_.strip()) for a_ in re.findall(r"SKKapatOnaySayfasi\([\s\S]*?\bpnlAn:\s*([^,\n]+),", cs)]
         if not cagri:
             yasa["G"].append("paylaşılan kapatma sayfasını çağıran yok")
+        if any(a_ == "ozet.an" for _, a_ in cagri):
+            try:
+                piy = yorumsuz((UYG / "View" / "Main" / "Market" / "Market.swift").read_text(encoding="utf-8"))
+            except OSError as e:
+                piy = ""
+                yasa["V1"].append(f"Market okunamadı: {e}")
+            yp = govde(piy, "static func yonPnl(") or ""
+            if "let ozet = Self.yonPnl(kume)" not in piy or "kume.compactMap { PnlYas.an($0.pnlAsOf) }" not in yp \
+                    or "anlar.min()" not in yp or "guard let kume else { return (0, false, nil) }" not in yp:
+                yasa["G"].append("Piyasa yön sayfasının anı satırların EN ESKİ anından değil (Onay 295 Ş3 kapı 3)")
         for ad, a_ in cagri:
             if a_ not in SAYFA_AN:
                 yasa["G"].append(f"{ad}: paylaşılan sayfaya an olarak `{a_}` geçiyor (izinli: {sorted(SAYFA_AN)})")

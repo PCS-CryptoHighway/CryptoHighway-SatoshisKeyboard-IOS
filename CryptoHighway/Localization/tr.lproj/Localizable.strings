@@ -2928,6 +2928,14 @@
 "market.close.short" = "Short\nKapat";
 "market.close.long" = "Long\nKapat";
 "market.close.all" = "Tümünü\nKapat";
+// Onay 295 (DENETIM-TR-ONAY-295.md § 1.2; KARAR 81) — Piyasa «Short / Long Kapat» onay sayfası (Onay 294 3.a paylaşılan sayfa). Baytlar sha256[:12] ile ölçüldü.
+"market.closeSide.title.short" = "Short Pozisyonları Kapat";
+"market.closeSide.title.long" = "Long Pozisyonları Kapat";
+"market.closeSide.openPositions.short" = "Açık Short Pozisyonlar";
+"market.closeSide.openPositions.long" = "Açık Long Pozisyonlar";
+"market.closeSide.confirm.short" = "Evet, Short Kapat";
+"market.closeSide.confirm.long" = "Evet, Long Kapat";
+"market.closeSide.closing" = "Kapatılıyor…";
 "market.harvest.title" = "Kâr Hasadı";
 "market.err.insufficientFunds" = "Yetersiz Bakiye";
 "market.err.needGold" = "Bu işlem için %d GOLD gerekiyor, sende %d GOLD var.";

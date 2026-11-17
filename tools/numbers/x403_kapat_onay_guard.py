@@ -20,7 +20,15 @@ yok. Onay 295 § 5 Ş1: sayfadaki sayı sunucunun kapatacağı küme (`signalLoc
   P4 · SAYI = KAPANAN (Ş1) — sayı ve gövde `kapanacaklar(nil)`dan: `signalLocked != true` süzgeci; liste tam değilken
                             (`canLoadMoreOpen`) `nil` → «—» + onay kapalı (`.disabled(kapaniyor || sayi == nil)`);
                             `canLoadMoreOpen` yayınlanır; sayfa açılınca + satır sayısı değişince kalan sayfalar yüklenir.
-  P5 · DOKUNULMAZ (3.c)   — Short / Long tuşları ve «Tümünü» tuşunun kapalı hâli bugünkü gibi.
+  P5 · KAPALI HÂL (295 Ş2) — tuş satırları aynen; «Tümünü» kapısı bugünkü (`openPositions.isEmpty`); yön tuşu o yönde
+                            kilitsiz pozisyon yokken kapalı (`yonKapali`; liste tam değilken bilinmeyen «0» sayılmaz);
+                            sayfanın onayı 0 pozisyonla kapalı.
+  P6 · YÖN SAYFASI (295 U4) — Short / Long dokunuşu `kapatOnayi = .yon(direction)`; sayfa `market.closeSide.*` sözleriyle
+                            (literal anahtar), sayı / gövde `kapanacaklar(d)`, eylem `kapat(direction: d)`; başarıda kapanır.
+  P7 · YÖN uPnL (295 Ş3)  — `yonPnl`: liste bilinmezse ya da bir satır `Double(pnlUsd)` okunamazsa «—» (bilinen false);
+                            toplam P1X (sayfa `P1XSymbol` ile basar); an = satırların en eskisi (`anlar.min()`).
+  P8 · BAYTLAR (295 § 1.2) — dokuz anahtarın 26 baytı sha256[:12] ile okurun tablosuna eşit (EN + TR, `.strings` +
+                            `.stringsdict`); `TR_ONE_114` iki yeni gövdeyi taşır (Ş4).
   V1 · ÖLÇÜLEMEDİ        — dosya okunamadı / çapa yok.
 
 Mutasyon: `python3 tools/numbers/x403_kapat_onay_mutasyon.py`. Kök: `SK_X403K_KOK` (mutasyon kopyası).
@@ -44,7 +52,10 @@ YASALAR = {
     "P2": "«Tümünü Kapat» onaysız kapatmaz",
     "P3": "Piyasa aynı sayfayı aynı sunumla açar",
     "P4": "sayfadaki sayı = sunucunun kapatacağı küme",
-    "P5": "Short / Long ve kapalı hâl aynen",
+    "P5": "boş yönün tuşu kapalı, Tümünü kapısı aynen",
+    "P6": "Short / Long kendi onay sayfasını açar",
+    "P7": "yön uPnL kapıları",
+    "P8": "Onay 295 baytları",
 }
 ANAHTARLAR = ['baslik: AppLocale.t("terminal.realizeAll")', 'sayiAdi: AppLocale.t("terminal.openPositions")',
               'AppLocale.plural("positions.closeAll.body"', 'onayMetni: AppLocale.t("etiket.realizeAllConfirm")',
@@ -86,6 +97,65 @@ def cagri(kaynak: str) -> str:
     return kaynak[i:j + 1] + sonra
 
 
+# Onay 295 § 1.2 — (dosya, anahtar[, çoğul dalı]) → sha256(UTF-8)[:12]
+BAYT_STR = {
+    ("en", "market.closeSide.title.short"): "9ccf513b248b", ("tr", "market.closeSide.title.short"): "8bf9bde3198d",
+    ("en", "market.closeSide.title.long"): "d42e42e0833e", ("tr", "market.closeSide.title.long"): "fac6c38e65de",
+    ("en", "market.closeSide.openPositions.short"): "81c760f9cef9", ("tr", "market.closeSide.openPositions.short"): "3790e0b67121",
+    ("en", "market.closeSide.openPositions.long"): "1bba5015c067", ("tr", "market.closeSide.openPositions.long"): "54c2e2636dbf",
+    ("en", "market.closeSide.confirm.short"): "6036a3b0cbb6", ("tr", "market.closeSide.confirm.short"): "ea6d6525b5b4",
+    ("en", "market.closeSide.confirm.long"): "1c52d530e05f", ("tr", "market.closeSide.confirm.long"): "f034e7d7fd23",
+    ("en", "market.closeSide.closing"): "8b00b3201a3c", ("tr", "market.closeSide.closing"): "e4560c7791c8",
+}
+BAYT_SD = {
+    ("en", "market.closeSide.body.short"): ("3aff7af43970", "507ab3e4ad76", "5511bdc49e87"),
+    ("en", "market.closeSide.body.long"): ("3aff7af43970", "08eddbc8e4c9", "5d48d78a3b7f"),
+    ("tr", "market.closeSide.body.short"): ("72ae4fe486cc", "0cdeea39dbdc", "efc5d0c68271"),
+    ("tr", "market.closeSide.body.long"): ("72ae4fe486cc", "83d60933255b", "4fa8e1a6682a"),
+}
+
+
+def baytlar() -> list[str]:
+    import hashlib
+    import plistlib
+    h = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()[:12]
+    hata = []
+    for dil in ("en", "tr"):
+        try:
+            st = (UYG / f"Localization/{dil}.lproj/Localizable.strings").read_text(encoding="utf-8")
+            sd = plistlib.loads((UYG / f"Localization/{dil}.lproj/Localizable.stringsdict").read_bytes())
+        except (OSError, ValueError) as e:
+            return [f"{dil} sözlük okunamadı: {e}"]
+        for (d, k), sha in BAYT_STR.items():
+            if d != dil:
+                continue
+            m = re.findall(r'^"' + re.escape(k) + r'" = "(.*)";$', st, re.M)
+            if len(m) != 1:
+                hata.append(f"{dil} {k}: {len(m)} satır (1 olmalı)")
+            elif h(m[0]) != sha:   # dokuz anahtarda kaçış dizisi yok (§ 1.2)
+                hata.append(f"{dil} {k}: bayt {h(m[0])} ≠ {sha}")
+        for (d, k), (f, one, other) in BAYT_SD.items():
+            if d != dil:
+                continue
+            e = sd.get(k)
+            if not e:
+                hata.append(f"{dil} {k}: stringsdict girişi yok")
+                continue
+            p = e.get("p", {})
+            for ad, deger, sha in (("biçim", e.get("NSStringLocalizedFormatKey", ""), f), ("one", p.get("one", ""), one),
+                                   ("other", p.get("other", ""), other)):
+                if h(deger) != sha:
+                    hata.append(f"{dil} {k} {ad}: {h(deger)} ≠ {sha}")
+    try:
+        ec = (KOK / "tools/i18n/en_cogul_guard.py").read_text(encoding="utf-8")
+        for k in ("market.closeSide.body.short", "market.closeSide.body.long"):
+            if f'("Localizable", "{k}", "p"): "count=1 «tümünü» taşımaz (KARAR 114 b · Onay 295)"' not in ec:
+                hata.append(f"en_cogul TR_ONE_114 `{k}` istisnası yok (Ş4)")
+    except OSError as e:
+        hata.append(f"en_cogul okunamadı: {e}")
+    return hata
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in [*YASALAR, "V1"]}
     try:
@@ -122,8 +192,10 @@ def main() -> int:
     if not re.search(r"isPresented: \$showRealizeSheet,\s*onDismiss: \{\s*positionsVM\.closeAllPositionsError = nil\s*\}\s*\)"
                      r"\s*\{\s*realizeSheet\s*\.presentationDetents\(\[\.medium\]\)\s*\.presentationDragIndicator\(\.visible\)", pro):
         yasa["P1"].append("Pro sunumu (`.medium`, tutamak, onDismiss) değişmiş")
-    if ".disabled(kapaniyor || sayi == nil)" not in sayfa:
+    if not re.search(r"\.disabled\(kapaniyor \|\| sayi == nil[ )|]", sayfa):
         yasa["P4"].append("onay düğmesi sürerken / sayı bilinmezken kapanmıyor")
+    if not re.search(r"\.disabled\(kapaniyor \|\| sayi == nil \|\| sayi == 0\)", sayfa):
+        yasa["P5"].append("sayfa 0 pozisyonla onaylanabiliyor (Ş2)")
     if 'Text(verbatim: sayi.map { "\\($0)" } ?? "—")' not in sayfa:
         yasa["P4"].append("bilinmeyen sayı «—» basılmıyor")
 
@@ -133,8 +205,9 @@ def main() -> int:
     if not cb or not kp:
         yasa["V1"].append("closeButton / kapat bulunamadı")
     else:
-        if not re.search(r"if direction == nil \{\s*kapatOnayi = \.tumu\s*\} else \{\s*kapat\(direction: direction\)\s*\}", cb):
+        if not re.search(r"if let direction \{\s*kapatOnayi = \.yon\(direction\)\s*\} else \{\s*kapatOnayi = \.tumu\s*\}", cb):
             yasa["P2"].append("«Tümünü Kapat» dokunuşu onay sayfasını açmıyor")
+            yasa["P6"].append("Short / Long dokunuşu yön sayfasını açmıyor")
         if "closeAllPositions" in cb:
             yasa["P2"].append("tuş doğrudan kapatıyor")
         if not re.search(r"positionsVM\.closeAllPositions \{\s*kapatOnayi = nil", kp):
@@ -185,9 +258,51 @@ def main() -> int:
                   'closeButton(direction: nil, text: AppLocale.t("market.close.all"))'):
         if satir not in piyasa:
             yasa["P5"].append(f"tuş satırı değişmiş: {satir}")
-    if cb and (".disabled(positionsVM.openPositions.isEmpty)" not in cb
-               or ".opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)" not in cb):
-        yasa["P5"].append("tuşların kapalı hâli değişmiş")
+    if cb and (".disabled(direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty)" not in cb
+               or ".opacity((direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty) ? 0.2 : 1.0)" not in cb):
+        yasa["P5"].append("tuşların kapalı hâli Ş2 değil (yön: yonKapali · Tümünü: openPositions.isEmpty)")
+    yk = govde(piyasa, "private func yonKapali(_ direction: TradeDirection) -> Bool {")
+    if not re.search(r"guard !positionsVM\.openPositions\.isEmpty else \{ return true \}\s*"
+                     r"guard let kume = kapanacaklar\(direction\) else \{ return false \}\s*return kume\.isEmpty", yk):
+        yasa["P5"].append("yonKapali: boş yön kapalı / bilinmeyen sayı açık kuralı değil")
+
+    # P6 · yön sayfası
+    m = re.search(r"case \.yon\(let d\):(.*)", ks or "", re.S)
+    if not m:
+        yasa["P6"].append("kapatOnaySayfasi'nda yön dalı yok")
+    else:
+        yd = m.group(1)
+        for parca in ('let kume = kapanacaklar(d)', 'let ozet = Self.yonPnl(kume)',
+                      'baslik: d.isShort ? AppLocale.t("market.closeSide.title.short") : AppLocale.t("market.closeSide.title.long"),',
+                      'sayiAdi: d.isShort ? AppLocale.t("market.closeSide.openPositions.short") : AppLocale.t("market.closeSide.openPositions.long"),',
+                      'sayi: kume?.count,',
+                      'd.isShort ? AppLocale.plural("market.closeSide.body.short", $0.count)',
+                      ': AppLocale.plural("market.closeSide.body.long", $0.count)',
+                      'pnl: ozet.pnl,', 'pnlBilinen: ozet.bilinen,', 'pnlAn: ozet.an,',
+                      'onayMetni: d.isShort ? AppLocale.t("market.closeSide.confirm.short") : AppLocale.t("market.closeSide.confirm.long"),',
+                      'suruyorMetni: AppLocale.t("market.closeSide.closing"),',
+                      'kapaniyor: positionsVM.isClosingAllPositions,', 'hataVar: positionsVM.closeAllPositionsError != nil'):
+            if parca not in yd:
+                yasa["P6"].append(f"yön sayfasında `{parca}` yok")
+        if not re.search(r"\)\s*\{\s*kapat\(direction: d\)\s*\}", yd):
+            yasa["P6"].append("yön sayfasının eylemi `kapat(direction: d)` değil")
+    if kp and not re.search(r"positionsVM\.closeAllPositions\(side: side\) \{\s*kapatOnayi = nil", kp):
+        yasa["P6"].append("yön kapatması başarıda sayfayı kapatmıyor")
+
+    # P7 · yön uPnL kapıları
+    yp = govde(piyasa, "static func yonPnl(_ kume: [Position]?) -> (pnl: Decimal, bilinen: Bool, an: TimeInterval?) {")
+    for parca, neden in (("guard let kume else { return (0, false, nil) }", "liste bilinmezken «—» değil"),
+                         ("guard let d = Double(p.pnlUsd) else { return (0, false, nil) }", "okunamayan satır toplamı «—» yapmıyor"),
+                         ("toplam += d", "toplam satır PnL'inden değil"),
+                         ("kume.compactMap { PnlYas.an($0.pnlAsOf) }", "an satırlardan değil"),
+                         ("return (Decimal(toplam), true, anlar.min())", "an en eski satırın anı değil / birim dönüşümü")):
+        if parca not in yp:
+            yasa["P7"].append(neden)
+    if re.search(r"compactMap \{ Double\(\$0\.pnlUsd\) \}", yp):
+        yasa["P7"].append("compactMap sessiz toplamı sayfaya giriyor")
+
+    # P8 · baytlar
+    yasa["P8"].extend(baytlar())
 
     kirmizi = [k for k, v in yasa.items() if v and k != "V1"]
     for k in YASALAR:
