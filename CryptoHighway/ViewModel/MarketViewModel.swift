@@ -76,6 +76,8 @@ final class MarketViewModel: ObservableObject {
     /// `start` diyor, ardından Pro'nun `onDisappear` → `stop`u o YENİ isteği kesiyordu (istek hiç gitmedi, çark kaldı).
     /// `stop(sahip:)` yalnız son istek kendisininse keser.
     private var grafikSahibi: String?
+    /// X372 — uçmakta olan SON grafik isteği (numara · sembol|aralık|sahip · an); bitince / kesilince `nil`.
+    private var grafikUcusu: SKGrafikUcusu?
     /// X358 tur 13 § 1 — açılış yaşı yoklamasının görünürlük bayrağı (grafik isteğinden ayrı; `ekranGorunur`).
     private var yoklamaGorunurlugu = SKYoklamaGorunurlugu()
     /// 2026-05-07 — KRİTİK BUG FIX: önceden tek `cancellables` seti vardı;
@@ -273,6 +275,11 @@ final class MarketViewModel: ObservableObject {
     ) {
         // BTCUSDT → BTC (X358 tur 13 delta: tek kural `SKPiyasaSembolu.temiz`, Piyasa'nın dönüş denetimi de onu okur)
         let cleanSymbol = SKPiyasaSembolu.temiz(symbol)
+        // X372: aynı istek (sembol · aralık · sahip) uçarken ikinci `start` yeni istek atmaz (Piyasa dönüşü: ekranın
+        // `onAppear`ı + grafik bölümünün `.task`ı aynı saniyede). Kural ve sınırları `SKGrafikIstekTekligi`.
+        let ucusAnahtari = SKGrafikIstekTekligi.anahtar(sembol: cleanSymbol, aralik: interval, sahip: sahip)
+        let simdi = Date().timeIntervalSince1970
+        if SKGrafikIstekTekligi.ikinciMi(ucusta: grafikUcusu, sonNo: grafikIstekNo, anahtar: ucusAnahtari, simdi: simdi) { return }
 
         // X350: ekran açılırken depodaki açılışların yaşı denetlenir (ekran kapalıyken yaşlanan kayıt kullanılmaz).
         PriceTickService.shared.acilislariYokla()
@@ -284,6 +291,7 @@ final class MarketViewModel: ObservableObject {
         grafikIstekNo += 1
         grafikSahibi = sahip   // X354
         let istekNo = grafikIstekNo
+        grafikUcusu = SKGrafikUcusu(no: istekNo, anahtar: ucusAnahtari, an: simdi)   // X372
         self.isLoading = true
         self.lastError = nil
         // 2026-05-03 — Symbol değiştiğinde candles'ı ANINDA temizle.
@@ -305,6 +313,7 @@ final class MarketViewModel: ObservableObject {
             .sink { [weak self] completion in
                 // X321 · Y1 — eski isteğin bitişi yeni isteğin yükleniyor / hata hâlini yazmaz.
                 guard let self, self.grafikIstekNo == istekNo else { return }
+                self.grafikUcusu = nil   // X372: uçuş bitti (yanıt ya da hata) — aynı istek yeniden atılabilir
                 self.isLoading = false
                 if case .failure(let error) = completion {
                     self.lastError = error.localizedDescription
@@ -408,6 +417,7 @@ final class MarketViewModel: ObservableObject {
         if let sahip, grafikSahibi != sahip { return }
         isStarted = false
         cancellables.removeAll()
+        grafikUcusu = nil   // X372: kesilen isteğin bitişi gelmez — uçuş kaydı da düşer
         if isLoading { isLoading = false }
         if isLoadingTickers { isLoadingTickers = false }
     }

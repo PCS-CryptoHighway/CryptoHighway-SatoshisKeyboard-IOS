@@ -49,6 +49,21 @@ MUTANTLAR = [
     ("M13 24 sa çipi ham işaret (arama satırı)", FAV, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
      'pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
     ("M14 yüzde rengi tek kuraldan kopar", PARCA, "    skYonRengi(SKSanalDolar.yuzdeYonu(pct))\n", "    pct < 0 ? .rdlZarar : .rdlVeri\n", "R"),
+    # G — tek grafik isteği (X372)
+    ("M15 kapı yok (X372 kusuru: iki istek)", MVM,
+     "        if SKGrafikIstekTekligi.ikinciMi(ucusta: grafikUcusu, sonNo: grafikIstekNo, anahtar: ucusAnahtari, simdi: simdi) { return }\n", "", "G"),
+    ("M16 uçuş yazılmaz", MVM, "        grafikUcusu = SKGrafikUcusu(no: istekNo, anahtar: ucusAnahtari, an: simdi)   // X372\n", "", "G"),
+    ("M17 bitiş uçuşu silmez (aynı istek bir daha atılamaz)", MVM,
+     "                self.grafikUcusu = nil   // X372: uçuş bitti (yanıt ya da hata) — aynı istek yeniden atılabilir\n", "", "G"),
+    ("M18 stop uçuşu silmez", MVM, "        grafikUcusu = nil   // X372: kesilen isteğin bitişi gelmez — uçuş kaydı da düşer\n", "", "G"),
+    ("M19 anahtar sahipsiz (Pro isteği Piyasa'nınkini yutar)", MVM,
+     "SKGrafikIstekTekligi.anahtar(sembol: cleanSymbol, aralik: interval, sahip: sahip)", "SKGrafikIstekTekligi.anahtar(sembol: cleanSymbol, aralik: interval, sahip: nil)", "G"),
+    ("M20 süre sınırı yok (bitmeyen istek grafiği kilitler, swiftc)", TEKLIK, " && simdi - u.an >= 0 && simdi - u.an < enCokSaniye", "", "G"),
+    ("M21 numara denetlenmez (devirden sonra yutar, swiftc)", TEKLIK, "u.no == sonNo && ", "", "G"),
+    ("M22 anahtar aralığı taşımaz (swiftc)", TEKLIK, '"\\(sembol)|\\(aralik)|\\(sahip ?? "")"', '"\\(sembol)|\\(sahip ?? "")"', "G"),
+    ("M23 kapı numara artışından sonra", MVM,
+     "        if SKGrafikIstekTekligi.ikinciMi(ucusta: grafikUcusu, sonNo: grafikIstekNo, anahtar: ucusAnahtari, simdi: simdi) { return }\n\n",
+     "\n", "G"),
 ]
 # M23: kapıyı başa almak yerine sona taşır (aşağıda özel işlenir).
 

@@ -253,6 +253,7 @@ def main() -> int:
     if yasa["V1"]:
         return bitir(yasa, 0)
     n = yasa_r(h, yasa)
+    n += yasa_g(h, yasa)
     return bitir(yasa, n)
 
 
@@ -265,7 +266,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x365_piyasa_liste: R yuvarlanan sıfır nötr (satır kartları · 24 sa çipleri, tek kural skYonRengi) · "
-          f"swiftc {n} vaka")
+          f"G yanlış coin dönüşünde tek grafik isteği · swiftc {n} vaka")
     return 0
 
 
