@@ -28,7 +28,9 @@ BEKLE = "        pan.require(toFail: original)\n"
 EKLE = "        nav.view.addGestureRecognizer(pan)\n"
 DSAT = ("                if !baskaSekme, acikCip == cip.ad, let ekran = SKRayKoku.ekran(yol) "
         "{ router.ayniCipCagrisi(ekran) }\n")
-RSAT = "                if durum.rayCipi[dunya] == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }\n"
+RSAT = "                if acikti, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }\n"
+ACIKTI = "        let acikti = durum.rayCipi[dunya] == cip.ad\n"
+POP = "                router.popToRoot()\n"
 CIPSEC = "                self?.cipSec(dunya, cip.ad)\n"
 SECILDI = "                SKRayKoku.secildi(yol, router: router)\n"
 DYORUM = ("                // X367: aynı dünyada aynı çip yeniden istendi — sayfa yeniden kurulmaz (DENETIM-TUR6 § A-1), ama yerinde\n"
@@ -66,7 +68,8 @@ MUTANTLAR: list[tuple[str, str | None, str | None, str, str | None]] = [
     ("M9 açık çip koşulu yok (her açılış istek)", DURUM, DSAT, DSAT.replace(", acikCip == cip.ad", ""), "Y"),
     ("M10 istek çip seçiminden önce", DURUM, CIPSEC + SECILDI + DYORUM + DSAT, DSAT + CIPSEC + SECILDI + DYORUM, "Y"),
     ("M11 rayın açık çipine basış istek yazmıyor", RAY, RSAT, "", "Y"),
-    ("M12 ray açık çipi cipSec'ten sonra okuyor", RAY, RSAT + RCIPSEC, RCIPSEC + RSAT, "Y"),
+    ("M12 ray isteği yığın boşalmadan yazıyor", RAY, POP + RSAT, RSAT + POP, "Y"),
+    ("M12b ray açık çipi seçimden sonra okuyor", RAY, ACIKTI, "", "Y"),
     ("M13 `ayniCipCagrisi` süzgeçsiz", ROUTER, "        guard Self.yerindeYanitlar(ekran) else { return }\n", "", "Y"),
     ("M14 `ayniCipCagrisi` istek yazmıyor", ROUTER, "        guard Self.yerindeYanitlar(ekran) else { return }\n        yerindeIste(ekran)\n",
      "        guard Self.yerindeYanitlar(ekran) else { return }\n", "Y"),

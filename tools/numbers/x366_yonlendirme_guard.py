@@ -25,7 +25,7 @@ X367 · Pro › LİDERLİK TABLOLARI (dünya İÇİNDE açık çip): dönem Haft
      eşzamanlıya `true` diyorsa (bugün öyle) bekleme şart; yoksa 🔴.
   Y  YERİNDE ÇİP — `raydaAc`ın `ac` kapanışında «aynı dünya + aynı çip» satırı `router.ayniCipCagrisi(ekran)`
      (`!baskaSekme` · `acikCip == cip.ad` · `SKRayKoku.ekran(yol)`); `SKRaySatiri.cipGit` açık çipe basışta aynı
-     çağrı (`cipSec`ten ÖNCE okur); `ayniCipCagrisi` = `guard Self.yerindeYanitlar(ekran)` + `yerindeIste(ekran)`;
+     çağrı (seçimden ÖNCE okur, yığın boşaldıktan sonra yazar; x289 C sırası aynen); `ayniCipCagrisi` = `guard Self.yerindeYanitlar(ekran)` + `yerindeIste(ekran)`;
      `yerindeYanitlar` tam olarak `.purchase` + `.leaderBoard`; isteği tüketen her görünüm bu kümede (bilinmeyen
      tüketici 🔴); `SKRayKoku.ekran` tablonun kendisini döndürür; Pro rayının LEADERBOARDS çipi tabloda.
   V  VAKUM — kaynaklar okunur; okunamayan = 🔴.
@@ -160,12 +160,16 @@ def main() -> int:
         if "router.ayniCipCagrisi" in kodsuz(ray).replace(satir, ""):
             yasa["Y"].append("`raydaAc` yerinde isteği ikinci bir yerden de yazıyor")
     cg = govde(m["ray"], "private func cipGit(_ cip: SKCip)")
+    cgs = satirlar(cg)
     ic = satirlar(govde(cg, "if SKRayKoku.icindeAcilir(yol) {"))
-    rsat = "if durum.rayCipi[dunya] == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
+    rsat = "if acikti, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }"
+    if not cgs or cgs[0] != "let acikti = durum.rayCipi[dunya] == cip.ad":
+        yasa["Y"].append("`cipGit` açık çipi seçimden ÖNCE okumuyor (ilk deyim `let acikti = durum.rayCipi[dunya] == cip.ad`) — "
+                         "her basış «aynı çağrı» sayılır")
     if rsat not in ic:
         yasa["Y"].append("rayın açık çipine yeniden basış yerinde istek yazmıyor (`SKRaySatiri.cipGit`) — çekmeceyle iki davranış")
-    elif "durum.cipSec(dunya, cip.ad)" not in ic or ic.index(rsat) > ic.index("durum.cipSec(dunya, cip.ad)"):
-        yasa["Y"].append("`cipGit` açık çipi `cipSec`ten SONRA okuyor (her basış «aynı çağrı» sayılır)")
+    elif "router.popToRoot()" not in ic or ic.index(rsat) < ic.index("router.popToRoot()"):
+        yasa["Y"].append("`cipGit` yerinde isteği yığın boşalmadan yazıyor (istek çip sayfasına değil üstteki ekrana gider)")
     if satirlar(govde(m["raykoku"], "static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen?")) != ["ekranlar[yol]"] \
             and "static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen? { ekranlar[yol] }" not in m["raykoku"]:
         yasa["Y"].append("`SKRayKoku.ekran` çip tablosunu (`ekranlar`) döndürmüyor")
