@@ -363,6 +363,8 @@ struct Market: View {
     /// pencerede kalır: açılışta şeridin altında yarım kalan içerik yok.
     private static let icerikAlani = "piyasa.icerik"
     private var piyasaGrafikBoyu: CGFloat {
+        // X411 · 38. denetim Ş1: klavye açıkken grafik kaydırma penceresini TAM doldurur (bölümün kendi payı düşülür).
+        if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }
         let tasarim = normalizeHeight(250)
         guard piyasaPencereBoyu > 0 else { return tasarim }
         let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu
@@ -396,7 +398,7 @@ struct Market: View {
                 MarketChartSection(
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime,
-                    yukseklik: grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu,   // Ş1: klavyede pencereyi doldurur
+                    yukseklik: piyasaGrafikBoyu,
                     // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
                     sahip: "piyasa"
                 )
@@ -404,7 +406,7 @@ struct Market: View {
                 // Ş1: bölüm grafiğin boyundan uzun (ölçüldü 223,7 / 218,2 pt) — fark pencereden düşülür, saat etiketleri
                 // şeridin altında kalmaz.
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-                    let ek = h - (grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu)
+                    let ek = h - piyasaGrafikBoyu
                     guard ek >= 0, abs(ek - grafikEki) >= 1 else { return }
                     grafikEki = ek
                 }
@@ -449,12 +451,14 @@ struct Market: View {
         // çerçeve 241→546 pt, şerit 545,6'da). `safeAreaInsets.bottom` de şeridi bildiriyor — ikinci kez düşmek grafiği
         // asgariye sıkıştırıyordu. Klavye açıkken donar (grafik klavyeyle zıplamasın).
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-            if keyboard.height > 0 {   // Ş1: klavyeli pencere ayrı (açık pencere donuk kalır)
-                if abs(h - klavyeliPencere) >= 1 { klavyeliPencere = h }
-                return
-            }
+            guard keyboard.height == 0 else { return }
             guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz
             piyasaPencereBoyu = h
+        }
+        // Ş1 — klavye açıkken pencere AYRI ölçülür (açık pencere donuk kalır); grafik bunu doldurur.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+            guard keyboard.height > 0, abs(h - klavyeliPencere) >= 1 else { return }
+            klavyeliPencere = h
         }
         // Ş1 — klavye açılınca sayfa grafiğe kayar (grafik pencereyi doldurur, baş içerikle gider); kapanınca tepeye
         // döner. Yalnız baş kayabiliyorken (`basUzanir`); iOS 17 / Classic eski düzen.

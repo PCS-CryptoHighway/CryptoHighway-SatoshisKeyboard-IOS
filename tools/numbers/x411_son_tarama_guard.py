@@ -27,8 +27,8 @@
               (`.skPnlYasi(an: pnlAn` X165).
   P  PENCERE (38. denetim Ş1) — klavye açıkken baş sabit kalsaydı pencere ≈ 20–45 pt: 32 pt tepe boşluğu + yarım
               aralık çipi. Klavye açılınca sayfa grafiğe kayar, grafik pencereyi doldurur: `grafikKlavyeyiDoldurur`
-              `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; grafik boyu
-              `grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
+              `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; `piyasaGrafikBoyu`nun ilk satırı
+              `if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
               `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile `proxy.scrollTo(acik ? Self.grafikCapasi : "top"`;
               klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk.
   T  TAMAM (X413) — tek «Tamam»: `CustomRoundedTextField` sistem çubuğunu `isFocused && sistemTamami` ile verir;
@@ -149,8 +149,9 @@ def klavye(yasa: dict) -> None:
         yasa["V1"].append("Market.grafikKlavyeyiDoldurur bulunamadı")
     elif re.sub(r"\s+", " ", gd.strip("{} \n")) != "basUzanir && keyboard.height > 0 && klavyeliPencere > 0":
         yasa["P"].append(f"`grafikKlavyeyiDoldurur` = «{gd.strip('{} ')[:80]}» (beklenen basUzanir && keyboard.height > 0 && klavyeliPencere > 0)")
-    if "yukseklik: grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu," not in s:
-        yasa["P"].append("grafik boyu klavyede pencereyi doldurmuyor (pencere − bölüm payı)")
+    gb = fonksiyon(s, "private var piyasaGrafikBoyu: CGFloat {")
+    if gb is None or not gb.lstrip("{ \n").startswith("if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }"):
+        yasa["P"].append("grafik boyu klavyede pencereyi doldurmuyor (`piyasaGrafikBoyu` ilk satırı pencere − bölüm payı)")
     if "grafikEki = ek" not in s:
         yasa["P"].append("grafik bölümünün payı ölçülmüyor (`grafikEki`): saat etiketleri şeridin altında kalır")
     if ".id(Self.grafikCapasi)" not in s:
@@ -160,7 +161,7 @@ def klavye(yasa: dict) -> None:
     if not blok or "guard basUzanir else { return }" not in blok \
             or 'proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)' not in blok:
         yasa["P"].append("klavye açılınca grafiğe / kapanınca tepeye kaydırma yok (ya da `basUzanir` kapısız)")
-    if not re.search(r"if keyboard\.height > 0 \{[^}]*klavyeliPencere = h", s):
+    if not re.search(r"guard keyboard\.height > 0, abs\(h - klavyeliPencere\) >= 1 else \{ return \}\s*klavyeliPencere = h", s):
         yasa["P"].append("klavyeli pencere ölçülmüyor (`klavyeliPencere = h`)")
     bu = fonksiyon(s, "private var basUzanir: Bool {")
     if bu is None:
