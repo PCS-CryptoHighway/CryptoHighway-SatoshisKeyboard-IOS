@@ -16,8 +16,11 @@ struct PnlAnalysisView: View {
     /// `balanceValue / goldPrice`), oyuncunun gold'u değil. GOLD/P1X paritesinin fiyatı yokken (ya da okuma
     /// düşünce) sunucu 0 gönderir: bakiye sıfır değilken 0 bir ölçüm değildir → var olan «—» kalıbı
     /// (`ZeroLaw.unknownTight`); bakiye gerçekten 0 ise söylenmiş sıfır dürüsttür.
+    /// X370: bilinmeyen değer birimsiz «—» — aynı rolün onaylı emsalleri birim taşımaz: bilinmeyen yüzde «—» (X346 / X368,
+    /// `CoinValue.yuzdeMetni`), bilinmeyen fiyat «—» (`LongShortSheet` fiyat satırı, X352), okunmamış serbest bakiye
+    /// `ZeroLaw.unknownTight` (`LongShortSheet` «serbest» hapı). «— GOLD» üst çubuğun gold'uyla («GOLD 4.998») çelişiyordu.
     static func goldKarsiligi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String {
-        if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight + " GOLD" }
+        if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight }
         return "\(TrueScale.exactAmount(b.goldValue, dil: AppLocale.paraDili)) GOLD"
     }
 
