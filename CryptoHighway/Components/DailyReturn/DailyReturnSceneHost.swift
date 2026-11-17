@@ -142,6 +142,8 @@ struct DailyReturnSceneHost: View {
 /// Tam-ekran "Günün Ödülü" — RDL; tüm takvim TAM görünür (loot box yok).
 /// 120Hz: repeatForever sıfır; kutlama tek geçişli (~0.8s) koreografi.
 struct DailyReturnSceneView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     // Router — proximity nudge tap'i sahneyi kapatıp Highway Pass'e götürür
     // (money-in conversion). Router yalnız tab/nav değişiminde yayınlar (nadir —
     // host'la aynı kabul; lfaStore/tap frekansı DEĞİL). Host environment'tan iner.
@@ -369,7 +371,7 @@ struct DailyReturnSceneView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(cur > 0 ? AppLocale.t("daily.returnStreak.day", cur)
                              : AppLocale.t("daily.returnStreak.zero", ZeroLaw.dayOne))
-                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(1)
                     .lineLimit(1)

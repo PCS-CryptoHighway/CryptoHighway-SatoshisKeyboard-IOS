@@ -316,6 +316,8 @@ enum KokenSozlugu {
 /// Çizilme koşulu TEK: `KazanimIzi.rozetBasar` (sunucu kafesinin iOS aynası).
 /// Kazanılmamış satırda gövde HİÇ doğmaz — satın alınan sessizdir.
 struct KokenHucresi: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let acquisition: String?
     let sourceLabel: String?
     /// Kapıyı açan çağrı. Ekran perdeyi kendi kapatır, sonra yürütür.
@@ -381,7 +383,7 @@ struct KokenHucresi: View {
             }
 
             Text(govde)
-                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(Color.rdlAltinMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

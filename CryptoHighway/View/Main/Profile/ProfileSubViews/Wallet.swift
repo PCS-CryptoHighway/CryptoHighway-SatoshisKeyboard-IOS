@@ -9,6 +9,8 @@ import SwiftUI
 import Combine
 
 struct Wallet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
@@ -84,7 +86,7 @@ struct Wallet: View {
                     // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil tam.
                     // dalga-8: eşik P1X'tir (10K…100M) → sanal $ (÷100, h.34).
                     Text(P1XSymbol.dolar(Double(v), dil: AppLocale.paraDili))
-                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(32), relativeTo: .caption2, weight: .black))
                         .foregroundStyle(walletAccent)
                         .shadow(color: walletAccent.opacity(0.5), radius: 12)
                 }

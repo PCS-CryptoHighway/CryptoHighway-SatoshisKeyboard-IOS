@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct RewardsView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var rewardVM = RewardViewModel()
@@ -211,7 +213,7 @@ struct RewardsView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t(campaign.isActive ? "rewards.campaign.active" : "rewards.campaign.ended"))
-                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(8), relativeTo: .body, weight: .black))
                             .foregroundStyle(
                                 campaign.isActive
                                     ? Color.brandPurple
@@ -269,7 +271,7 @@ struct RewardsView: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
         }
     }

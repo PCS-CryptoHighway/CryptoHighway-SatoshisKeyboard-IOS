@@ -18,6 +18,8 @@
 import SwiftUI
 
 struct CharacterHeroCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
@@ -457,7 +459,7 @@ struct CharacterHeroCard: View {
                     // Doktrin değiştirmenin keşfi — "equip → change your path".
                     // ZERO LAW — koleksiyon hiç başlamadıysa "0/5" değil kelime.
                     Text(ownedCount > 0 ? "\(ownedCount)/5" : ZeroLaw.notYet)
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                         .foregroundStyle(ownedCount == 5 ? Color.brandGold : Color.rdlSolukIkincil)
                         .accessibilityLabel(ownedCount > 0
                             ? AppLocale.plural("a11y.relics.owned", ownedCount, 5)

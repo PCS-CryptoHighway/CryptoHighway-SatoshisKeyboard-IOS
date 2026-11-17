@@ -15,6 +15,8 @@
 import SwiftUI
 
 struct IdentityClaimSheet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var authVM: AuthViewModel
     /// "Gold al" ilerleten aksiyonu için — arıza çıkmaz olamaz (alert sözleşmesi).
@@ -197,7 +199,7 @@ struct IdentityClaimSheet: View {
                     .foregroundStyle(Color.rdlMetin)
                 // Ad OYUNCUNUN yazdığı şey — veri taşır, verbatim (Y-04).
                 Text(verbatim: name)
-                    .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(16), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.body"))
                     .font(.inter(normalize(12), weight: .medium))

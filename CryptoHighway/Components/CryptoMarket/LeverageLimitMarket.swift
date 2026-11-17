@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LeverageLimitMarket: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
@@ -200,7 +202,7 @@ struct LeverageLimitMarket: View {
                             .frame(width: 0.5, height: normalize(10))
 
                         Text("\(lfaVM.keyboardLeverage)x")
-                            .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(14), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Color.rdlMetin)
                             .tracking(0.5)
                             .contentTransition(.numericText())

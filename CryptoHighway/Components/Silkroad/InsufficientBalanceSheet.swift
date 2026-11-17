@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct InsufficientBalanceSheet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var itemPrice: String = P1XSymbol.dolar(5_200.0, dil: .en)
     var yourBalance: String = P1XSymbol.dolar(3_800.0, dil: .en)
     @Binding var bidAskText: String
@@ -45,13 +47,13 @@ struct InsufficientBalanceSheet: View {
                 
                 // Mono ledger satırı — ASKING künyesi (kervan defter dili).
                 Text("ASKING  \(itemPrice)")
-                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .semibold))
                     .tracking(0.5)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(24))
                 
                 Text(AppLocale.t("balance.purse", yourBalance))
-                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .semibold))
                     .tracking(0.5)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(4))

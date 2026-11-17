@@ -29,6 +29,8 @@
 import SwiftUI
 
 struct NameColorSheet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @ObservedObject private var vm = CosmeticViewModel.shared
     /// Bakiye kaynağı — sunan taraf ORTAMI AÇIKÇA GEÇMEK ZORUNDA.
     ///
@@ -136,7 +138,7 @@ struct NameColorSheet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         // Fiyat SUNUCUDAN — sabit yazılmaz.
                         Text(verbatim: "\(katalog.nameColor.priceGold)")
-                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
                             .foregroundStyle(Color.brandAmber)
                             .monospacedDigit()
                         Image("gold_icon")

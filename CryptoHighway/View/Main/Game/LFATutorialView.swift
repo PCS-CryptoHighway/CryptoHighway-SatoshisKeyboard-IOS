@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct LFATutorialView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var router: MainFlowRouter
 
@@ -378,7 +380,7 @@ struct LFATutorialView: View {
                     let climbed = tier.rawValue <= reached.rawValue
                     HStack(spacing: normalizeWidth(8)) {
                         Text(tier.rung)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Color.rdlSoluk)
                             .frame(width: normalizeWidth(34), alignment: .leading)
                         Text(tier.label)
@@ -396,7 +398,7 @@ struct LFATutorialView: View {
                         }
                         Spacer()
                         Text(tier.range)
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(Color.rdlSoluk)
                         // ✓ sütunu sabit genişlik: tırmanılmamış satırda boş
                         // kalır, aralık sütununun hizası bozulmaz.

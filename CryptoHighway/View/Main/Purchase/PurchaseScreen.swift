@@ -3306,6 +3306,8 @@ private struct BulletRow: View {
 // MARK: - Subscriptions Guide Modal
 
 private struct StoreGuideModal: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
@@ -3413,7 +3415,7 @@ private struct StoreGuideModal: View {
             ForEach(items, id: \.self) { item in
                 HStack(alignment: .top, spacing: 8) {
                     Text("▸")
-                        .font(.system(size: normalize(12)))
+                        .font(.sistemOlcekli(normalize(12), relativeTo: .body))
                         .foregroundStyle(Color.rdlVurgu)
                     Text(item)
                         .font(.inter(normalize(12), weight: .regular))

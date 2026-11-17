@@ -19,6 +19,8 @@
 import SwiftUI
 
 struct LFAOmegatsuResultHost: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
@@ -944,7 +946,7 @@ struct LFAOmegatsuResultHost: View {
                                 .foregroundStyle(chainTitleAccent.opacity(0.75))
                             }
                             Text(verbatim: tmeNamingLine)
-                                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                                 .tracking(0.5)
                                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                                 .multilineTextAlignment(.center)
@@ -971,7 +973,7 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(Color.rdlSoluk)
                             .tracking(0.5)
                         Text(verbatim: "+" + formatP1xReward(rewardNum))
-                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .bold))
                             .foregroundStyle(Color.brandCyan)
                     }
                     .padding(.horizontal, normalizeWidth(12))
@@ -1006,7 +1008,7 @@ struct LFAOmegatsuResultHost: View {
                                 .foregroundStyle(Color.rdlMetin)
                                 .lineLimit(1)
                             Text(drop.tierDisplay)
-                                .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .semibold))
                                 .foregroundStyle(itemTier.nameColor.opacity(0.85))
                         }
 
@@ -1045,7 +1047,7 @@ struct LFAOmegatsuResultHost: View {
                 // Z-02 — çıkış sözleşmesinin görünür yüzü: tören oyuncuyu
                 // kovalamaz, oda bekler; kapanış oyuncunun dokunuşudur.
                 Text(AppLocale.t("lfa.omegatsu.chamberOpen"))
-                    .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
                     .padding(.top, normalizeHeight(4))
@@ -1115,7 +1117,7 @@ struct LFAOmegatsuResultHost: View {
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
             Text(AppLocale.t("omegatsu.result.tryAgain"))
-                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
                 .tracking(3)
                 .shadow(color: cyan.opacity(0.45), radius: 6)
@@ -1126,7 +1128,7 @@ struct LFAOmegatsuResultHost: View {
             Text(tryAgainMessage.isEmpty
                  ? "Every attempt adds to the chain."
                  : tryAgainMessage)
-                .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
@@ -1178,7 +1180,7 @@ struct LFAOmegatsuResultHost: View {
                 .tracking(1.5)
             // 2026-05-08 — Stat rakamları .black → .heavy (iOS-native restraint).
             Text(value)
-                .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(20), relativeTo: .body, weight: .black))
                 .foregroundStyle(accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1209,7 +1211,7 @@ struct LFAOmegatsuResultHost: View {
             CountingText(
                 value: value,
                 formatter: formatter,
-                font: .system(size: normalize(20), weight: .black, design: .monospaced),
+                font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),
                 color: accent
             )
         }

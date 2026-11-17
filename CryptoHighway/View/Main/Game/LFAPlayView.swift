@@ -659,7 +659,7 @@ struct LFAPlayView: View {
                             .padding(.top, normalizeHeight(2))
                     }
                     Text(dojoMantraText)
-                        .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(14), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
@@ -1201,7 +1201,7 @@ struct LFAPlayView: View {
         // ortadan hizalı iken 7 pt «APS» 16 pt rakamın tabanının altına sarkıyordu.
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
-                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(16), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
             Text(AppLocale.t("etiket.aps"))
@@ -1268,7 +1268,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(Color.brandMuted)
                     .rdlYazi(.satir)
                 Text(lfaStore.displayScore)
-                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .caption2, weight: .black))
                     // V13 (2026-08-17) — SKOR KAZANILMIŞ KİMLİĞİN DİLİNDE konuşur:
                     // `brandCyan` → `wornAccent`. Kuşanmamış oyuncuda `wornAccent`
                     // ZATEN `.brandCyan`e düşüyor (`:1030`), yani doğrulanmış

@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct LFABadgeSection: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var router: MainFlowRouter
 
@@ -120,7 +122,7 @@ struct LFABadgeSection: View {
                 Spacer()
 
                 Text("\(badge.equippedCount)/3")
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(badge.setComplete ? Color.brandGold : Color.rdlMetin.opacity(0.5))
             }
 

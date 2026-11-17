@@ -39,6 +39,8 @@
 import SwiftUI
 
 struct TrueMindCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @ObservedObject private var vm = TrueMindViewModel.shared
     @EnvironmentObject private var router: MainFlowRouter
 
@@ -135,7 +137,7 @@ struct TrueMindCard: View {
         if vm.showsFloorMoment {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: "1")
-                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    .font(.sistemOlcekli(34, relativeTo: .body, weight: .black, design: .rounded))
                     .foregroundStyle(Color.rdlMetin)
                 HStack(spacing: 4) {
                     Text("tme.floor.title")

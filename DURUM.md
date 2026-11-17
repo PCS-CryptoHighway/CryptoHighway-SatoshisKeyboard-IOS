@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X415 · kardeş ölçek süpürmesi (orkestra 1116a9d7: «gezerken görülen kusur kapsam dışı sayılmaz») · dal `sk-x415-tarama2-b` · **push yok**
+
+- **Kalıp (✗B'nin genel hâli):** bir yığının doğrudan `Text` / `CountingText` çocuklarından biri metin boyuyla büyüyor (`.inter(` · `*Olcekli` · `.rdlYazi(` …), kardeşi sabit `.system(size:` → AX1'de biri büyür, öbürü L'de kalır. X412'nin taraması yalnız ölçekli çağrıyı görüyordu; sabit kardeş kümesinde yoktu.
+- **Bulunan:** 88 yığın · 54 dosya · 107 sabit kardeş (105 `Text` + 2 `CountingText`; `DropMultiplierLockedOverlayHost` dahil). **Hepsi onarıldı**, KARAR İSTER **0**: sabit kardeş ilk ölçekli kardeşinin çapasıyla ölçeklenir (`monoOlcekli` / `sistemOlcekli`, `relativeTo:` = kardeşin çapası; çapa 56 yığında `.caption2` (rdlYazi rolü), 32 yığında `.body` (Inter)). TrueMind «1» `.rounded` → `sistemOlcekli(design:)` (yardımcıya varsayılanlı `design` eklendi). 51 görünüm metin boyunu okur (`@Environment(\.dynamicTypeSize)`, X412 C2 → 89 çağıran). L'de piksel aynı (ölçek 1); emsal `KanitTip` / X415 balon.
+- **Nöbet:** `x415_tarama2` yasa **K** (kardeş ölçek 0, izin listesi boş + kendiliğinden kapanır, çivi DropMultiplier) + **VK** vakum (taranan yığın ≥ 3400 · ölçekli kardeşli ≥ 600; ölçülen 3469 · 633). Mutasyon **40/40** (M31–M36 + K3). `dinamik_tip_taban` 1969 → **1865**.
+
 ## 2026-11-17 · iOS X415 · TF 2017 tarama 2 ae87f5b3 ✗B ✗C · dal `sk-x415-tarama2-b` ← origin/sk ae87f5b3 · worktree `IOS-x415` · dd `~/sk-data/dd-x415` · **push yok, iniş orkestranın**
 
 | ✗ | Kök (dosya:satır, onarım öncesi) | Onarım | Kare (`TF-2017-kanit/x415-tarama2-b/`) |

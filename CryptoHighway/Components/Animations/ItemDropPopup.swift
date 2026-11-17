@@ -17,6 +17,8 @@
 import SwiftUI
 
 struct ItemDropPopup: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let dropType: DropType
     let itemName: String
     /// Düşen item'ın kodu — yerel pixel-art ikon (ItemIcon). nil → jenerik simge.
@@ -209,7 +211,7 @@ struct ItemDropPopup: View {
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(Color.rdlMetin)
                     Text(AppLocale.t("celebrate.drop.earned"))
-                        .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                        .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .medium))
                         .foregroundStyle(Color.rdlSoluk)
                         .skTekSatir()
                 }

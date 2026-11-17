@@ -30,6 +30,8 @@ extension Notification.Name {
 }
 
 struct DoctrineInvestitureHost: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var userVM: UserViewModel
 
     @State private var isPresented = false
@@ -164,7 +166,7 @@ struct DoctrineInvestitureHost: View {
             .frame(height: normalize(96))
 
             Text(String(format: AppLocale.t("identity.investiture"), displayName(line)))
-                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(16), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(Color.rdlMetinYumusak)
                 .tracking(2)
                 .multilineTextAlignment(.center)
@@ -173,7 +175,7 @@ struct DoctrineInvestitureHost: View {
                 .offset(y: textIn ? 0 : normalizeHeight(6))
 
             Text(line.doctrineLine)
-                .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(line.accent.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
@@ -189,7 +191,7 @@ struct DoctrineInvestitureHost: View {
             if let journey = journeyLine() {
                 VStack(spacing: normalizeHeight(2)) {
                     Text(AppLocale.t("identity.investiture.subtitle"))
-                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .black))
                         .foregroundStyle(line.accent.opacity(0.5))
                         .tracking(2)
                     Text(journey)

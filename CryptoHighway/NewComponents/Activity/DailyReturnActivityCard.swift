@@ -11,6 +11,8 @@
 import SwiftUI
 
 struct DailyReturnActivityCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @ObservedObject private var vm = DailyReturnViewModel.shared
 
     /// Dalga 6 (CR sandık döngüsü şeffaflığı) — yarının track girdisi:
@@ -67,7 +69,7 @@ struct DailyReturnActivityCard: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t("activity.dailyReturn.title"))
-                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
                             .foregroundStyle(Color.brandGold)
                             .tracking(1)
 

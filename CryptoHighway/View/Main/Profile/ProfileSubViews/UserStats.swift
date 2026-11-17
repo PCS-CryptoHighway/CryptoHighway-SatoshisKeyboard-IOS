@@ -6,6 +6,8 @@
 import SwiftUI
 
 struct UserStats: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var statsVM = StatisticsViewModel()
@@ -159,8 +161,7 @@ struct UserStats: View {
                     // kalır → rank geldiğinde layout sıçraması olmaz.
                     let rankText = ZeroLaw.rank(info.rank)
                     Text(rankText)
-                        .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 15 : 28),
-                                      weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 15 : 28), relativeTo: .caption2, weight: .black))
                         .tracking(ZeroLaw.isWord(rankText) ? 1.5 : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -179,8 +180,7 @@ struct UserStats: View {
                     // rekor dili: UNMARKED. Sahte skor uydurulmaz.
                     let scoreText = ZeroLaw.count(formatted: info.formattedScore, empty: ZeroLaw.unmarked)
                     Text(scoreText)
-                        .font(.system(size: normalize(ZeroLaw.isWord(scoreText) ? 15 : 28),
-                                      weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(ZeroLaw.isWord(scoreText) ? 15 : 28), relativeTo: .caption2, weight: .black))
                         .tracking(ZeroLaw.isWord(scoreText) ? 1.5 : 0)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -219,7 +219,7 @@ struct UserStats: View {
                         .frame(width: normalize(40), alignment: .leading)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(m.periodLabel) · \(m.formattedPeriod)")
-                            .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                             .foregroundStyle(Color.rdlSoluk)
                         Text(m.isSealed
                              ? String(format: AppLocale.t("stats.sealed.at"), m.formattedSealedAt ?? "")

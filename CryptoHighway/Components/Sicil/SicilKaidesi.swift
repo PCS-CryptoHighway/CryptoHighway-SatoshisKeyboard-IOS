@@ -255,6 +255,8 @@ struct SicilKaidesi: View {
 /// satın alınan aynı görsel dili paylaşmaz — ayrımı ANLATAN bir cümle değil,
 /// GÖSTEREN iki ayrı gövde vardır.
 struct SicilNotrOzet: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let adet: Int
 
     var body: some View {
@@ -268,7 +270,7 @@ struct SicilNotrOzet: View {
                 .foregroundStyle(Color.brandMuted)
 
             Text(SicilMetin.tf("sicil.neutral.count", adet))
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
                 .foregroundStyle(Color.brandMuted)
 
             Text(SicilMetin.t("sicil.neutral.rule"))

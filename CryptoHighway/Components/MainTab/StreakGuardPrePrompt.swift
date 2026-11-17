@@ -31,6 +31,8 @@ extension Notification.Name {
 /// MainTabView zincirine tek modifier ekler (bilinen type-check sınırı,
 /// AccountLinkBridge deseni) ve köke reaktif kaynak sokmaz.
 struct StreakGuardBridge: ViewModifier {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
     @State private var visible = false
     @State private var polling = false
@@ -104,7 +106,7 @@ struct StreakGuardBridge: ViewModifier {
                     .foregroundStyle(Color.brandCyan)
 
                 Text(AppLocale.t("notif.preprompt.title"))
-                    .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .body, weight: .bold))
                     .tracking(1)
                     .foregroundStyle(Color.rdlMetin)
 

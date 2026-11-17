@@ -11,6 +11,8 @@ import SwiftUI
 import Kingfisher
 
 struct LiveEventDetailView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let code: String
 
     @EnvironmentObject var userVM: UserViewModel
@@ -215,7 +217,7 @@ struct LiveEventDetailView: View {
                 // üretmemiş oyuncu "—" rank + "0" skor görüyordu.
                 let rankText = ZeroLaw.rank(detail.rank)
                 Text(rankText)
-                    .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 13 : 20), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: .caption2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.rankVoice(detail.rank))
@@ -227,7 +229,7 @@ struct LiveEventDetailView: View {
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .rdlYazi(.satir)
                 Text(detail.score > 0 ? formatToShortNumber(detail.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(detail.score > 0 ? 20 : 13), relativeTo: .caption2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: AppLocale.t("event.score")))
@@ -599,7 +601,7 @@ struct LiveEventDetailView: View {
     private func leaderboardRow(_ entry: EventLeaderboardEntryDTO, accent: Color) -> some View {
         HStack(spacing: normalizeWidth(8)) {
             Text("\(entry.rank)")
-                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
                 .foregroundStyle(entry.rank <= 3 ? Color.brandGold : Color.rdlSolukIkincil)
                 .frame(width: normalizeWidth(26), alignment: .leading)
 
@@ -622,7 +624,7 @@ struct LiveEventDetailView: View {
 
             // ZERO LAW — sıfır skorlu katılımcı satırı "0" basmaz.
             Text(entry.score > 0 ? formatToShortNumber(entry.score, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                .font(.system(size: normalize(entry.score > 0 ? 12 : 9), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(entry.score > 0 ? 12 : 9), relativeTo: .body, weight: .black))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(Color.rdlMetin)

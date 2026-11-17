@@ -26,6 +26,8 @@ extension Notification.Name {
 }
 
 struct IdentityRevealHost: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
 
@@ -219,13 +221,13 @@ struct IdentityRevealHost: View {
                 )
 
                 Text(displayName(line))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Color.rdlMetinYumusak)
                     .tracking(3)
                     .shadow(color: line.accent.opacity(0.45), radius: 6)
 
                 Text(line.doctrineLine)
-                    .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlMetinYumusak.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
@@ -262,7 +264,7 @@ struct IdentityRevealHost: View {
 
                 // Baskısızlık imzası — dojo acele etmez.
                 Text(AppLocale.t("identity.reveal.noTimer"))
-                    .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.brandMuted.opacity(0.6))
                     .padding(.bottom, normalizeHeight(16))
             }

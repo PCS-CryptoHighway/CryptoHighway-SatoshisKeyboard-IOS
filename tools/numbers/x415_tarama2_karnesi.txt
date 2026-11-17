@@ -29,6 +29,13 @@
   ✓ M28 probe yok → V1 (rc=2, beklenen 2)
   ✓ M29 TallySayi yok → V1 (rc=2, beklenen 2)
   ✓ M30 TR şablonu yok → V1 (rc=2, beklenen 2)
+  ✓ M31 COMBO sabit punto (kusur geri) → K (rc=1, beklenen 1)
+  ✓ M32 sayaç sabit punto → K (rc=1, beklenen 1)
+  ✓ M33 Order Hub kardeşi sabit → K (rc=1, beklenen 1)
+  ✓ M34 TrueMind «1» sabit (rounded) → K (rc=1, beklenen 1)
+  ✓ M35 Font.system biçimi → K (rc=1, beklenen 1)
+  ✓ M36 tarayıcı çürür (View/ yok) → V1 (rc=2, beklenen 2)
+  ✓ K3 yığında yorumdaki sabit kardeş yeşil kalır (rc=0)
   ✓ K1 balonda yorumda sabit punto yeşil kalır (rc=0)
   ✓ K2 tally dışı satır yeşil kalır (rc=0)
-x415_tarama2 mutasyon: 33/33
+x415_tarama2 mutasyon: 40/40

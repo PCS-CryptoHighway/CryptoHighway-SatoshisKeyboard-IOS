@@ -26,6 +26,16 @@
      satırda `minimumScaleFactor` YOK; basamak ayracı `basamakAyraci` = U+00A0 · U+00A0 ve iki birleşimde de kullanılır.
   Ş2 DÜĞÜM IZGARASI — düğümler `TallyDugumIzgarasi(` içinde TEK `ForEach`; sütun sayısı `TallySayi.sutunSayisi` (swiftc:
      8 dar etiket → 8 · AX1 genişliği → 4 · çok geniş → 3 · tek → 1).
+  K  KARDEŞ ÖLÇEK (orkestra 1116a9d7, «gezerken görülen kusur kapsam dışı sayılmaz») — ✗B'nin kalıbı uygulamanın her
+     yerinde: bir yığının (`HStack` / `VStack` / `ZStack` / `Lazy*`) DOĞRUDAN `Text` / `CountingText` çocuklarından biri metin
+     boyuyla büyüyor (`.inter(` · `Font.custom` · `*Olcekli` · `rdl*` · `.rdlYazi(` · semantik stil), kardeşi sabit punto
+     (`.font(.system(size:` / `font: .system(size:`) → 0. X412'nin taraması yalnız ölçekli çağrıyı görüyordu; sabit kardeş
+     onun kümesinde yoktu. Onarım kalıbı: sabit kardeş kardeşinin çapasıyla ölçeklenir (`monoOlcekli` / `sistemOlcekli`,
+     `relativeTo:` = ilk ölçekli kardeşin çapası), görünüm metin boyunu okur (X412 C2 onu ayrıca ölçer). İzin listesi
+     `KARDES_IZIN` boş; yeni izin yalnız «KARAR İSTER» gerekçesiyle ve kendiliğinden kapanır (izinli yer temizse 🔴).
+     Çivi: `DropMultiplierLockedOverlayHost` şeridi (Inter başlık + mono «COMBO» + sayaç) ölçekli.
+  VK VAKUM — taranan yığın ≥ 3400 ve ölçekli kardeşli (≥ 2 metin, ≥ 1 ölçekli) yığın ≥ 600 (11-17 ölçüldü: 3469 · 633);
+     altı = tarayıcı çürümüş (⚪).
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc derler; okunamayan = ⚪ (rc 2).
 
 Kök: `SK_X415_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -58,7 +68,12 @@ YASALAR = {
     "S2": "swiftc: canlı şablon + gerçek eşik",
     "Ş1": "kaynak satırı: tek satır ya da ad üstte, küçültme yok, ayraç bölünmez",
     "Ş2": "düğüm ızgarası ölçülür",
+    "K": "kardeş ölçek: büyüyen yazının kardeşi sabit punto değil",
 }
+
+KARDES_IZIN: dict[str, str] = {}   # "dosya:satır" → KARAR İSTER gerekçesi (bugün boş)
+VAKUM_YIGIN, VAKUM_KARDESLI = 3400, 600
+DROP = UYG / "Components/LFAGame/DropMultiplierLockedOverlayHost.swift"
 
 
 def kodsuz(s: str) -> str:
@@ -246,6 +261,98 @@ def swiftc(yasa: dict) -> None:
                 yasa["Ş2"].append(f"ızgara {izgara[i - len(vakalar)][0]} → {olan} sütun (beklenen {bek})")
 
 
+# ── K · kardeş ölçek ─────────────────────────────────────────────────────────────────────────────────────────────────
+def k_kodsuz(s: str) -> str:
+    """Yorum ve dize içeriği aynı uzunlukta boşlukla örtülür (ofsetler korunur)."""
+    s = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), s, flags=re.S)
+    s = re.sub(r'"(?:[^"\\\n]|\\.)*"', lambda m: '"' + "x" * (len(m.group(0)) - 2) + '"', s)
+    return re.sub(r"//[^\n]*", lambda m: " " * len(m.group(0)), s)
+
+
+K_OLCEKLI = re.compile(r"(?:\.font\(|\bfont:)\s*(?:\.inter\(|\.interOlcekli\(|\.monoOlcekli\(|\.sistemOlcekli\(|\.glifOlcekli\("
+                       r"|\.rdlAile\(|\.rdlGovde\(|\.rdlBaslik\(|\.rdlEtiket\(|Font\.custom\(|\.custom\(|KanitTip\.|WitnessTip\."
+                       r"|\.(?:body|caption2|caption|footnote|headline|subheadline|title3|title2|title|largeTitle|callout)\b)|\.rdlYazi\(")
+K_SABIT = re.compile(r"(?:\.font\(|\bfont:)\s*(?:Font)?\.system\(\s*size:")
+K_YIGIN = re.compile(r"\b(?:HStack|VStack|ZStack|LazyVStack|LazyHStack)\b\s*(?:\([^{}]*?\))?\s*\{")
+K_METIN = re.compile(r"\s*(?:Counting)?Text\(")
+
+
+def k_kapanis(s: str, j: int) -> int:
+    d = 0
+    for k in range(j, len(s)):
+        if s[k] == "{":
+            d += 1
+        elif s[k] == "}":
+            d -= 1
+            if d == 0:
+                return k
+    return len(s)
+
+
+def k_cocuklar(s: str, bas: int, son: int) -> list[tuple[int, int]]:
+    """Derinlik-0 çocuklar: satır `.` `}` `)` `]` `?` `:` ile başlamıyorsa yeni çocuk."""
+    out, cur, d, i = [], None, 0, bas
+    for satir in s[bas:son].split("\n"):
+        st = satir.strip()
+        if d == 0 and st and st[0] not in ".})]?:":
+            if cur is not None:
+                out.append((cur, i))
+            cur = i
+        d += sum(satir.count(c) for c in "{([") - sum(satir.count(c) for c in "})]")
+        i += len(satir) + 1
+    if cur is not None:
+        out.append((cur, min(i, son)))
+    return out
+
+
+def k_tara(ham: str) -> tuple[list[int], int, int]:
+    """(ihlal yığın satırları, taranan yığın, ölçekli kardeşli yığın)"""
+    s = k_kodsuz(ham)
+    ihlal, n, nk = [], 0, 0
+    for m in K_YIGIN.finditer(s):
+        n += 1
+        j = m.end() - 1
+        metinler = [s[a:b] for a, b in k_cocuklar(s, j + 1, k_kapanis(s, j)) if K_METIN.match(s[a:b])]
+        olcekli = [c for c in metinler if K_OLCEKLI.search(c) and not K_SABIT.search(c)]
+        sabit = [c for c in metinler if K_SABIT.search(c)]
+        if len(metinler) >= 2 and olcekli:
+            nk += 1
+        if olcekli and sabit:
+            ihlal.append(s[:m.start()].count("\n") + 1)
+    return ihlal, n, nk
+
+
+def kardes(yasa: dict) -> None:
+    n = nk = 0
+    bulunan: set[str] = set()
+    for p in sorted(UYG.rglob("*.swift")):
+        try:
+            ih, a, b = k_tara(p.read_text(encoding="utf-8"))
+        except OSError as e:
+            yasa["V1"].append(f"K: {p.name} okunamadı: {e}")
+            continue
+        n += a
+        nk += b
+        for satir in ih:
+            bulunan.add(f"{p.relative_to(UYG)}:{satir}")
+    if n < VAKUM_YIGIN or nk < VAKUM_KARDESLI:
+        yasa["V1"].append(f"VK vakum: taranan yığın {n} (< {VAKUM_YIGIN}?) · ölçekli kardeşli {nk} (< {VAKUM_KARDESLI}?)")
+        return
+    for yer in sorted(bulunan - set(KARDES_IZIN)):
+        yasa["K"].append(f"{yer}: büyüyen yazının kardeşi sabit punto")
+    for yer in sorted(set(KARDES_IZIN) - bulunan):
+        yasa["K"].append(f"izin kendiliğinden kapanmalı (yer temiz): {yer}")
+    try:
+        d = k_kodsuz(DROP.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"K çivi okunamadı: {e}")
+        return
+    if "etiket.combo" not in DROP.read_text(encoding="utf-8") or \
+            not re.search(r"font:\s*\.monoOlcekli\(normalize\(20\), relativeTo: \.body", d) or \
+            not re.search(r"\.font\(\.monoOlcekli\(normalize\(10\), relativeTo: \.body, weight: \.medium\)\)", d):
+        yasa["K"].append("çivi: DropMultiplierLockedOverlayHost sayaç / «COMBO» başlıkla aynı çapada (.body) ölçekli değil")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     yasa["V1"] = []
@@ -257,6 +364,7 @@ def main() -> int:
             balon(yasa)
             sayi(yasa)
             swiftc(yasa)
+            kardes(yasa)
         except OSError as e:
             yasa["V1"].append(f"okunamadı: {e}")
     kirmizi = [k for k, v in yasa.items() if v and k != "V1"]
@@ -272,7 +380,7 @@ def main() -> int:
         for s in yasa["V1"]:
             print(f"     · {s}")
         return 2
-    print("🟢 x415_tarama2 temiz (balon tek çapa · Çetele sayısı gruplu · satır tek parça · düğüm ızgarası ölçülür)"
+    print("🟢 x415_tarama2 temiz (balon tek çapa · Çetele sayısı gruplu · satır tek parça · düğüm ızgarası ölçülür · kardeş ölçek 0)"
           if not kirmizi else "🔴 x415_tarama2 KIRMIZI")
     return 1 if kirmizi else 0
 

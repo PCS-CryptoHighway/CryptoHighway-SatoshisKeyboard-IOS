@@ -1,4 +1,4 @@
-1969
+1865
 # dinamik_tip_guard tabanı — SABİT PUNTO SİTESİ (`.font(.system(size:` + `.font(.inter(`).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: nöbet düşen sayıyı kendisi kilitler.
 #
@@ -26,3 +26,4 @@
 # 2026-11-17 · MANDAL: taban 1980 → 1976 — dinamik_tip_guard otomatik kilitledi.
 # 2026-11-17 · MANDAL: taban 1976 → 1972 — dinamik_tip_guard otomatik kilitledi.
 # 2026-11-17 · MANDAL: taban 1972 → 1969 — dinamik_tip_guard otomatik kilitledi.
+# 2026-11-17 · MANDAL: taban 1969 → 1865 — dinamik_tip_guard otomatik kilitledi.

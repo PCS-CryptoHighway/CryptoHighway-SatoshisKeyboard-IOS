@@ -16,6 +16,8 @@ import Kingfisher
 import SwiftUI
 
 struct InventoryPageItem: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var imageName: String
     var quantity: Int
     var title: String
@@ -84,7 +86,7 @@ struct InventoryPageItem: View {
                         .foregroundStyle(Color.rdlMetin)
                         .lineLimit(1)
                     Text("\(quantity)x")
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
                         .foregroundStyle(Color.rdlSoluk)
                     if isNew {
                         // FIRST MARKS — taze dövülmüş relic (createdAt gerçeği).

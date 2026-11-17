@@ -18,6 +18,8 @@
 import SwiftUI
 
 struct FightBoutView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let bout: FightArenaStartData
 
     @ObservedObject private var vm = FightArenaViewModel.shared
@@ -390,7 +392,7 @@ struct FightBoutView: View {
             perde(0.72)
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
-                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(bout.kata.line)
@@ -399,7 +401,7 @@ struct FightBoutView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(48))
                 Text("\(max(step, 1))")
-                    .font(.system(size: normalize(40), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(40), relativeTo: .body, weight: .black))
                     .foregroundStyle(stance.accent)
                     .padding(.top, normalizeHeight(8))
             }
@@ -521,7 +523,7 @@ struct FightBoutView: View {
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("fight.bout.firstRule"))
-                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(24), relativeTo: .body, weight: .black))
                 .foregroundStyle(IdentitySet.tetsu.accent)
                 .tracking(3)
 
@@ -542,7 +544,7 @@ struct FightBoutView: View {
     private func ceremonyStat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(16), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(color)
             Text(label)
                 .foregroundStyle(Color.rdlSolukIkincil)

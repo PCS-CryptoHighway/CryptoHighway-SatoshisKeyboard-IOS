@@ -14,6 +14,8 @@
 import SwiftUI
 
 struct DropMultiplierLockedOverlayHost: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var signalVM: SignalViewModel
 
@@ -191,12 +193,12 @@ struct DropMultiplierLockedOverlayHost: View {
                 CountingText(
                     value: comboDisplay,
                     formatter: { "\(formatMul($0))x" },   // KARAR 62 c: sonda `x`
-                    font: .system(size: normalize(20), weight: .black, design: .monospaced),
+                    font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),
                     color: Color.rdlMetin
                 )
 
                 Text(AppLocale.t("etiket.combo"))
-                    .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .tracking(1)
             }

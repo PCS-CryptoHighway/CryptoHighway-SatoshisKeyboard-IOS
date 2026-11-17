@@ -16,6 +16,8 @@
 import SwiftUI
 
 struct DailyChallengeView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     // Sinyal ağı adım 1 — paylaşılan tek gerçek (defter de aynı örneği okur).
@@ -255,7 +257,7 @@ struct DailyChallengeView: View {
                         .foregroundStyle(Color.rdlSoluk)
                         .rdlYazi(.satir)
                     Text("\(modifier.targetScore)")
-                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .black))
                         .foregroundStyle(Color.rdlMetin)
                         .contentTransition(.numericText())
                 }
@@ -478,7 +480,7 @@ struct DailyChallengeView: View {
                     .foregroundStyle(Color.brandBlue)
                     .rdlYazi(.bolum)
                 Text("00:00")
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
         }

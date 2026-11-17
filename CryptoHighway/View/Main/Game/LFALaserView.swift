@@ -18,6 +18,8 @@
 import SwiftUI
 
 struct LFALaserView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @StateObject private var tycoonVM = TycoonViewModel()
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
@@ -287,7 +289,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text(verbatim: SureBirimi.saat(result.formattedHours))
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(20), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Self.textBright)
             }
 
@@ -301,7 +303,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .rdlYazi(.satir)
                 Text("+\(result.formattedAmount)")
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Self.accent)
                     .contentTransition(.numericText())
             }

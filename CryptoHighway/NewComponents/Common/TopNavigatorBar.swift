@@ -14,6 +14,8 @@
 import SwiftUI
 
 struct TopNavigatorBar: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
@@ -223,7 +225,7 @@ struct TopNavigatorBar: View {
                 .foregroundStyle(Color.rdlSoluk)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
         }

@@ -13,6 +13,8 @@
 import SwiftUI
 
 struct Onboarding: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var onFinished: () -> Void = {}
 
     @State private var currentPage: Int = 0
@@ -393,7 +395,7 @@ struct Onboarding: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(set.title)
-                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(14), relativeTo: .body, weight: .black))
                     .foregroundStyle(set.accent)
                     .tracking(2)
                 Text(set.doctrineLine)

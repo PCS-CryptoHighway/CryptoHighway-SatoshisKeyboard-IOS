@@ -13,6 +13,8 @@ import SwiftUI
 import Kingfisher
 
 struct CryptoEquipmentView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
@@ -152,12 +154,12 @@ struct CryptoEquipmentView: View {
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("etiket.loadout"))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
                 Text(AppLocale.t("cryptoEquip.intro"))
-                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)

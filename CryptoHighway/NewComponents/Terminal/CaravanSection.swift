@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct CaravanSection: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var caravanVM: CaravanViewModel
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -168,7 +170,7 @@ struct CaravanSection: View {
 
                             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                                 Text(pack.name.buyukHarf(.kod))
-                                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                                    .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
                                     .foregroundStyle(Color.kervanAltini)
                                     .tracking(1)
 
@@ -730,7 +732,7 @@ struct CaravanSection: View {
 
                 // Tier name — büyük HUD title
                 Text(tierName.buyukHarf(.kod))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [secondary, primary],

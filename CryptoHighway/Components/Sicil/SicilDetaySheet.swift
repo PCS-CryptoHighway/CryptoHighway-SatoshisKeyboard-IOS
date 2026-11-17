@@ -191,7 +191,7 @@ struct SicilDetaySheet: View {
                     .foregroundStyle(Color.rdlAltinMetin)
 
                 Text(SicilMetin.cogul("sicil.gild.count", satir.zincirSayaci))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.rdlAltinMetin.opacity(0.8))
             }
 

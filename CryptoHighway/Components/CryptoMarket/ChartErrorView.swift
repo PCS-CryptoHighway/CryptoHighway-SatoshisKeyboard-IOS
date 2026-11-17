@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ChartErrorView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var message: String = "Connection Error"
     var onRetry: () -> Void = {}
     
@@ -25,7 +27,7 @@ struct ChartErrorView: View {
                 .padding(.horizontal, normalizeWidth(24))
             
             Text(message)
-                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)

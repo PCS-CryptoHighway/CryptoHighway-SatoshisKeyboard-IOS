@@ -19,6 +19,8 @@
 import SwiftUI
 
 struct ItemStageView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let item: UserItem
     @Environment(\.dismiss) private var dismiss
 
@@ -458,7 +460,7 @@ struct ItemStageView: View {
                 .foregroundStyle((accent ?? Color.rdlMetin).opacity(accent == nil ? 0.4 : 0.8))
                 .rdlYazi(.satir)
             Text(value)
-                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(accent ?? Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

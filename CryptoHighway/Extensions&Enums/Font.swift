@@ -42,11 +42,13 @@ extension Font {
 
     /// Sistem sans'ının (SF Pro) ölçekli hâli — Simple/Focus'un tek ailesi
     /// (`SKYaziAilesi.sistem`, #18). `monoOlcekli`nin ikizi, tasarımsız.
+    /// X415: `design` — sistem ailesinin tasarımı (ör. `.rounded`) ölçekle birlikte taşınır (varsayılan `.default`).
     static func sistemOlcekli(_ size: CGFloat,
                               relativeTo style: Font.TextStyle = .body,
-                              weight: Font.Weight = .regular) -> Font {
+                              weight: Font.Weight = .regular,
+                              design: Font.Design = .default) -> Font {
         let olcek = sinirliOlcek(size, style)
-        return .system(size: olcek, weight: weight)
+        return .system(size: olcek, weight: weight, design: design)
     }
 
     /// SF Symbol glifinin ölçekli hâli — metin büyürken ikon sabit kalırsa

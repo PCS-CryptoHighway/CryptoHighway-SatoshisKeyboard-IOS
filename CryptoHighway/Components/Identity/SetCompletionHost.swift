@@ -333,6 +333,8 @@ struct SetCompletionHost: View {
 // MARK: - Tören sahnesi (one-shot; repeatForever yok)
 
 private struct SetCompletionCeremonyView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let set: IdentitySet
     let onDismiss: () -> Void
 
@@ -354,7 +356,7 @@ private struct SetCompletionCeremonyView: View {
 
             VStack(spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("identity.setComplete.title"))
-                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
                     .foregroundStyle(set.accent)
                     .tracking(3)
 
@@ -386,7 +388,7 @@ private struct SetCompletionCeremonyView: View {
 
                 // KAZANILAN unvan — brandGold kanon dili.
                 Text(set.title)
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.rdlAltinMetin)
                     .tracking(3)
                     .opacity(revealed ? 1 : 0)
@@ -398,7 +400,7 @@ private struct SetCompletionCeremonyView: View {
                     .foregroundStyle(Color.rdlMetin.opacity(0.7))
 
                 Text(set.doctrineLine)
-                    .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .bold))
                     .foregroundStyle(set.accent.opacity(0.9))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(32))

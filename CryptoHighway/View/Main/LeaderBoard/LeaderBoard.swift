@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct LeaderBoard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
@@ -165,7 +167,7 @@ struct LeaderBoard: View {
                                 .foregroundStyle(Color.brandCyan.opacity(0.95))
                                 .rdlYazi(.mantra)
                             Text(LocalizedStringKey("lfa.rank.axis.body"))
-                                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                                 .foregroundStyle(Color.rdlSoluk)
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)

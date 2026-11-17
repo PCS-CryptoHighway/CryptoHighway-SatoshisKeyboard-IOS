@@ -215,6 +215,8 @@ enum IdentityLadder {
 /// sınıfıdır. VoiceOver şeridi TEK öğe olarak, tam cümleyle okur — DÜĞME
 /// DEMEZ, çünkü düğme değildir.
 struct IdentityLadderRail: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let hat: IdentitySet
     let sahiplenilen: Int
     /// Beşi de kazanılmış mı (`IdentityLadder.kanitli`) — oda hesaplar.
@@ -247,7 +249,7 @@ struct IdentityLadderRail: View {
 
             // Merdivenin kendi mantrası — [K], çevrilmez.
             Text(verbatim: IdentityLadder.mantra)
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(hat.accent.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -29,6 +29,8 @@
 import SwiftUI
 
 struct ShowcaseManagement: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -90,7 +92,7 @@ struct ShowcaseManagement: View {
                         Text(showcaseVM.selectedItemIds.count > 0
                              ? "\(showcaseVM.selectedItemIds.count) / \(tavan)"
                              : ZeroLaw.toTarget(tavan))
-                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(13), relativeTo: .body, weight: .black))
                             .foregroundStyle(Color.rdlAltinMetin)
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))

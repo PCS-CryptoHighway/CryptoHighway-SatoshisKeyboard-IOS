@@ -24,6 +24,9 @@ EK = "CryptoHighway/Utils/TurkceSayiEki.swift"
 EN = "CryptoHighway/Localization/en.lproj/Tally.strings"
 TR = "CryptoHighway/Localization/tr.lproj/Tally.strings"
 PR = "tools/numbers/x415_tarama2_probe.swift"
+DR = "CryptoHighway/Components/LFAGame/DropMultiplierLockedOverlayHost.swift"
+OH = "CryptoHighway/View/Main/OrderHubView.swift"
+TM = "CryptoHighway/Components/TrueMind/TrueMindCard.swift"
 DOSYALAR = (BA, ME, SE, SA, EK, EN, TR, PR)
 
 MESAJ = ".font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .medium))"
@@ -86,9 +89,23 @@ MUTANTLAR = [
     ("M28 probe yok", PR, None, None, "V1"),
     ("M29 TallySayi yok", SA, None, None, "V1"),
     ("M30 TR şablonu yok", TR, '"tally.locked" = "%1$d\'DE";\n', "", "V1"),
+    # K · kardeş ölçek (orkestra: gezerken görülen kusur)
+    ("M31 COMBO sabit punto (kusur geri)", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))",
+     ".font(.system(size: normalize(10), weight: .medium, design: .monospaced))", "K"),
+    ("M32 sayaç sabit punto", DR, "font: .monoOlcekli(normalize(20), relativeTo: .body, weight: .black),",
+     "font: .system(size: normalize(20), weight: .black, design: .monospaced),", "K"),
+    ("M33 Order Hub kardeşi sabit", OH, ".font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))",
+     ".font(.system(size: normalize(11), weight: .black, design: .monospaced))", "K"),
+    ("M34 TrueMind «1» sabit (rounded)", TM, ".font(.sistemOlcekli(34, relativeTo: .body, weight: .black, design: .rounded))",
+     ".font(.system(size: 34, weight: .black, design: .rounded))", "K"),
+    ("M35 Font.system biçimi", DR, ".font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .medium))",
+     ".font(Font.system(size: normalize(10), weight: .medium, design: .monospaced))", "K"),
+    ("M36 tarayıcı çürür (View/ yok)", "CryptoHighway/View", None, None, "V1"),
 ]
 
 KONTROLLER = [
+    ("K3 yığında yorumdaki sabit kardeş", DR, "                Text(AppLocale.t(\"etiket.combo\"))\n",
+     "                // Text(\"x\").font(.system(size: 9))\n                Text(AppLocale.t(\"etiket.combo\"))\n"),
     ("K1 balonda yorumda sabit punto", BA, "    var body: some View {\n",
      "    // eski: .font(.system(size: normalize(11)))\n    var body: some View {\n"),
     ("K2 tally dışı satır", SE, "import SwiftUI\n", "import SwiftUI\n// String($0.esik) yorumu sayılmaz\n"),
@@ -102,6 +119,11 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def kopya(hedef: Path) -> None:
+    # K bütün `CryptoHighway/**/*.swift`i tarar (vakum çapası): kopya tam ağaç + şablonlar + probe.
+    for p in (KOK / "CryptoHighway").rglob("*.swift"):
+        q = hedef / p.relative_to(KOK)
+        q.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, q)
     for d in DOSYALAR:
         q = hedef / d
         q.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +133,7 @@ def kopya(hedef: Path) -> None:
 def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
     p = kok / dosya
     if eski is None:
-        p.unlink()
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
         return True
     s = p.read_text(encoding="utf-8")
     if s.count(eski) != 1:

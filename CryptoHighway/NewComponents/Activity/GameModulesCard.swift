@@ -11,6 +11,8 @@
 import SwiftUI
 
 struct GameModulesCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @ObservedObject private var arenaVM = FightArenaViewModel.shared
 
@@ -36,7 +38,7 @@ struct GameModulesCard: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t("activity.gameModules"))
-                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
                             .foregroundStyle(Color.brandCyan)
                             .tracking(1)
 

@@ -13,6 +13,8 @@ import SwiftUI
 import Kingfisher
 
 struct VIPStatusView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var vm = VIPViewModel.shared
@@ -253,7 +255,7 @@ struct VIPStatusView: View {
                 // (VIP puanı bir efor/birikim sayacıdır, para bakiyesi DEĞİL.)
                 let lifetime = s.lifetimePoints ?? 0
                 Text(lifetime > 0 ? formatToShortNumber(lifetime, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.system(size: normalize(lifetime > 0 ? 22 : 14), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(lifetime > 0 ? 22 : 14), relativeTo: .caption2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(lifetime, label: AppLocale.t("a11y.noun.lifetimeVipPoints")))

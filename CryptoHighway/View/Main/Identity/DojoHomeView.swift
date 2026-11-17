@@ -246,7 +246,7 @@ struct DojoHomeView: View {
         let n = sahiplenilen(set)
         return HStack(spacing: normalizeWidth(8)) {
             Text("\(n) / \(set.codes.count)")
-                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
                 .monospacedDigit()
                 .foregroundStyle(IdentityLadder.kanitli(set, items: userVM.userItems) ? Color.brandGold : set.accent)
             // Unvan da [K]: STILL HAND / STORMBORN / UNBROKEN çevrilmez.

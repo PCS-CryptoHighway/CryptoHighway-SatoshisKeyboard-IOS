@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct PnlInfoCard: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     var title: String
     var value: String
     var description: String
@@ -52,7 +54,7 @@ struct PnlInfoCard: View {
             // çağıranın para değerini sessizce kısaltırdı. Kart artık verilen
             // string'i AYNEN basar; sığmazsa rakam silmez, ölçekler.
             Text(value)
-                .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(20), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

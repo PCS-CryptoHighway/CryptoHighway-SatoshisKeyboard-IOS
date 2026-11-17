@@ -9,6 +9,8 @@ import SwiftUI
 import Kingfisher
 
 struct QuantumForgeView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     /// Bağlamsal tutorial — ilk Forge girişinde coachmark turu + header ⓘ replay.
@@ -404,12 +406,12 @@ struct QuantumForgeView: View {
                 // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
                 // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
                 Text(AppLocale.t("forge.hero.title", value: "Item Refinement"))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
                 Text(AppLocale.t("forge.hero.desc", value: "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives."))
-                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)
@@ -583,7 +585,7 @@ struct QuantumForgeView: View {
                             .foregroundStyle(Color.rdlSoluk)
                             .rdlYazi(.satir)
                         Text(delta)
-                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(12), relativeTo: .caption2, weight: .black))
                             .foregroundStyle(Self.accent)
                             .monospacedDigit()
                     }

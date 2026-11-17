@@ -12,6 +12,8 @@ import Combine
 import SwiftUI
 
 struct OrderHubView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     /// SALUTE (Tanıklık) — akışın TEK oyuncu fiili. Ayrı uçtan beslenir
     /// (`GET /orders/feed`) çünkü satırın KİMLİĞİ (`id`) sunucudan gelmeli:
     /// istemcide `username-at-label` gibi türetilmiş bir anahtar kurmak,
@@ -196,7 +198,7 @@ struct OrderHubView: View {
         return VStack(spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text("\(rank)")
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(11), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(rank == 1 ? Color.brandGold : Color.rdlSolukIkincil)
                     .frame(width: normalizeWidth(16))
                 Text(people(o.order))
@@ -214,7 +216,7 @@ struct OrderHubView: View {
                 // ZERO LAW (Doktrin 2. Kural) — henüz puan üretmemiş Order
                 // "0 / member" basmaz; disiplin sayacı kelimeyle konuşur.
                 Text(AppLocale.t("orderhub.perMember", o.perCapita > 0 ? formatToShortNumber(o.perCapita, dil: AppLocale.paraDili) : ZeroLaw.notYet))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
             }
             // per-capita bar
@@ -387,7 +389,7 @@ struct OrderHubView: View {
                 // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
                 // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
                 Text(me.points > 0 ? formatToShortNumber(me.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                    .font(.system(size: normalize(me.points > 0 ? 20 : 13), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(me.points > 0 ? 20 : 13), relativeTo: .caption2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.countVoice(me.points, label: AppLocale.t("a11y.noun.contributionPoints")))
@@ -400,7 +402,7 @@ struct OrderHubView: View {
                     .rdlYazi(.satir)
                 let rankText = ZeroLaw.rank(me.rank)
                 Text(rankText)
-                    .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 13 : 20), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(ZeroLaw.isWord(rankText) ? 13 : 20), relativeTo: .caption2, weight: .black))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.rankVoice(me.rank))
@@ -484,7 +486,7 @@ struct OrderHubView: View {
                             Spacer()
                             // ZERO LAW — Vanguard satırı "0" basmaz.
                             Text(v.points > 0 ? formatToShortNumber(v.points, dil: AppLocale.paraDili) : ZeroLaw.notYet)
-                                .font(.system(size: normalize(v.points > 0 ? 11 : 9), weight: .black, design: .monospaced))
+                                .font(.monoOlcekli(normalize(v.points > 0 ? 11 : 9), relativeTo: .body, weight: .black))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .foregroundStyle(Color.rdlMetin)
@@ -683,12 +685,12 @@ struct OrderHubView: View {
                 .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
             Text(label)
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .body, weight: .bold))
                 .foregroundStyle(accent.opacity(0.9))
                 .lineLimit(1)
             Spacer()
             Text(relativeShort(at))
-                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .body, weight: .medium))
                 .foregroundStyle(Color.rdlSolukIkincil)
             if let salute {
                 saluteControl(salute, accent: accent)
@@ -770,6 +772,8 @@ struct OrderHubView: View {
 /// (birikim). >=1 gün ayrılık VE en az bir gerçek delta yoksa SIFIR iz (uydurma yok).
 /// Leaf-izole; repeatForever yok (tek-atış reveal).
 private struct OrderHomecomingBanner: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     let accent: Color
     let peopleName: String
     let collectivePoints: Int
@@ -848,7 +852,7 @@ private struct OrderHomecomingBanner: View {
                     Text(daysAway == 1
                         ? AppLocale.t("orderhub.away.one")
                         : AppLocale.t("orderhub.away.many", daysAway))
-                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

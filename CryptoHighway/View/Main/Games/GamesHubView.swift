@@ -11,6 +11,8 @@
 import SwiftUI
 
 struct GamesHubView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var arenaVM = FightArenaViewModel.shared
@@ -108,7 +110,7 @@ struct GamesHubView: View {
                     BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.minerift"))
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("rift.subtitle"))
@@ -153,7 +155,7 @@ struct GamesHubView: View {
                     BrandChip(AppLocale.t("LIVE"), accent: Color.brandCyan)
                 }
                 Text(AppLocale.t("etiket.clash"))
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
                 Text(AppLocale.t("clash.lobby.subtitle"))
@@ -199,7 +201,7 @@ struct GamesHubView: View {
                 }
 
                 Text("DŌJŌ")
-                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(32), relativeTo: .body, weight: .black))
                     .foregroundStyle(Color.rdlMetin)
                     .tracking(3)
 

@@ -26,6 +26,8 @@ private enum StreakPalette {
 }
 
 struct StreakHubView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
@@ -667,7 +669,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textMuted)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.system(size: normalize(isWord ? 15 : 28), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(isWord ? 15 : 28), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(StreakPalette.textBright)
                 .tracking(isWord ? 1.5 : 0)
                 .lineLimit(1)
@@ -675,7 +677,7 @@ struct StreakHubView: View {
                 .frame(height: normalize(34), alignment: .leading)
                 .contentTransition(.numericText())
             Text(hint)
-                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(1)
         }
@@ -793,7 +795,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textMuted)
                 .rdlYazi(.satir)
             Text(value)
-                .font(.system(size: normalize(isWord ? 11 : 22), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(isWord ? 11 : 22), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(StreakPalette.textBright)
                 .tracking(isWord ? 1 : 0)
                 .lineLimit(1)
@@ -878,7 +880,7 @@ struct StreakHubView: View {
 
             // Gerçek zincir, tek cümlede — çarpan vaadi yok, mekanizma var.
             Text(LocalizedStringKey("streak.drop.chain"))
-                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(0.5)
                 .padding(.top, normalizeHeight(2))
@@ -929,7 +931,7 @@ struct StreakHubView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(KanonikYuzde.yerel(formatTierRate(effective)))   // kaynak EN kanonik (drop_merdiveni nöbeti), gösterim dile göre: TR %0,0999
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(StreakPalette.textBright)
                 .frame(width: normalizeWidth(58), alignment: .trailing)
         }

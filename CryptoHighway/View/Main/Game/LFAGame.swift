@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LFAGame: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
@@ -358,7 +360,7 @@ struct LFAGame: View {
                     .rdlYazi(.bolum)
 
                 Text(AppLocale.t("lfa.equipment.subtitle"))
-                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(24), relativeTo: .caption2, weight: .black))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -367,7 +369,7 @@ struct LFAGame: View {
                 // APS diyor). Tek ekranda iki ad, oyuncuya iki ayrı mekanik
                 // varmış gibi okunur.
                 Text(AppLocale.t("lfa.equipment.hero"))
-                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
                     .lineSpacing(3)

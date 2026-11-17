@@ -18,6 +18,8 @@
 import SwiftUI
 
 struct FullPathCostView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
 
     // MARK: - Segment modeli (kapalı-form toplamlar)
 
@@ -223,7 +225,7 @@ struct FullPathCostView: View {
     private var complianceFooter: some View {
         VStack(spacing: normalizeHeight(6)) {
             Text(AppLocale.t("forge.path.fixedPrices"))
-                .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .semibold))
                 .foregroundStyle(Color.brandMuted)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
@@ -244,11 +246,7 @@ struct FullPathCostView: View {
                 .foregroundStyle(Color.brandMuted.opacity(0.8))
                 .tracking(1.5)
             Text(value)
-                .font(.system(
-                    size: normalize(emphasized ? 18 : 15),
-                    weight: .black,
-                    design: .monospaced
-                ))
+                .font(.monoOlcekli(normalize(emphasized ? 18 : 15), relativeTo: .body, weight: .black))
                 .foregroundStyle(emphasized ? Color.brandCyan : Color.rdlMetinYumusak)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

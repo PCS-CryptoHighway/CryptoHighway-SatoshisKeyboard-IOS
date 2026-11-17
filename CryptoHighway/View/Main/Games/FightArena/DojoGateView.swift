@@ -12,6 +12,8 @@
 import SwiftUI
 
 struct DojoGateView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -132,7 +134,7 @@ struct DojoGateView: View {
                         .rdlYazi(.satir)
                     Spacer()
                     Text(slotStateLine(daily))
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(daily.nextRewardPercent > 0 ? Color.brandGold : Color.rdlMetin.opacity(0.4))
                 }
 
@@ -231,7 +233,7 @@ struct DojoGateView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kata.title)
-                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(12), relativeTo: .body, weight: .black))
                         .foregroundStyle(kata.locked ? Color.rdlMetin.opacity(0.35) : Color.rdlMetin)
                         .tracking(1.5)
                     // 🔴 KİLİTLİ SATIR [Ç], KATA SATIRI [K] — ve ayrım F3.1'in kendisi.

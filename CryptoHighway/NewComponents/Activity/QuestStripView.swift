@@ -12,6 +12,8 @@
 import SwiftUI
 
 struct QuestStripView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @ObservedObject private var vm = QuestHomeViewModel.shared
     @EnvironmentObject var userVM: UserViewModel
     // ⚠ Yaprak enjeksiyonu — `ActivityView` bu ikisini ZATEN taşıyor
@@ -127,7 +129,7 @@ struct QuestStripView: View {
                         .rdlYazi(.bolum)
                     Spacer()
                     Text(ZeroLaw.notYet)
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 }
                 Text(LocalizedStringKey("quest.strip.empty.body"))

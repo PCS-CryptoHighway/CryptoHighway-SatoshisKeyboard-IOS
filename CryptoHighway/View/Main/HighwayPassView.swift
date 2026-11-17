@@ -16,6 +16,8 @@
 import SwiftUI
 
 struct HighwayPassView: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject var router: MainFlowRouter
     // ADIM-6 [58] — CTA fiyat söylesin diye (kök enjeksiyon: AppCoordinator:420).
     @EnvironmentObject var iapManager: IAPManager
@@ -412,7 +414,7 @@ struct HighwayPassView: View {
                 }
 
                 Text(LocalizedStringKey("highway.archive.footnote"))
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.rdlSolukIkincil.opacity(0.75))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -814,14 +816,14 @@ struct HighwayPassView: View {
                                 .foregroundStyle(source.kota.dolu ? Color.rdlSolukIkincil : Color.rdlMetin)
                             Spacer()
                             Text(verbatim: "+\(source.kota.xp)")
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .black))
                                 .foregroundStyle(source.kota.dolu
                                                  ? Color.brandGold.opacity(0.35)
                                                  : Color.brandGold)
                             // 🔴 CANLI SAYAÇ — eskiden burada yalnız "×50/gün"
                             // yazıyordu, yani KURAL vardı DURUM yoktu.
                             Text(verbatim: "\(source.kota.used)/\(source.kota.dailyCap)")
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(9), relativeTo: .body, weight: .bold))
                                 .foregroundStyle(source.kota.dolu
                                                  ? Color.rdlSolukIkincil
                                                  : Color.rdlMetin.opacity(0.7))

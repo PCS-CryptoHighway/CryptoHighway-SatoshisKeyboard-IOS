@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct Inventory: View {
+    /// X415 kardeş ölçek: ölçekli punto `Font.sinirliOlcek`ten gelir; gövde metin boyunu OKUR ki boy değişince yeniden çizilsin (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
@@ -386,7 +388,7 @@ struct Inventory: View {
                                 .foregroundStyle(section.tier.nameColor.opacity(0.85))
                                 .rdlYazi(.satir)
                             Text("· \(section.items.count)")
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                                 .foregroundStyle(Color.rdlSolukIkincil)
                             Rectangle()
                                 .fill(section.tier.frameBorderColor.opacity(0.25))
@@ -500,7 +502,7 @@ struct Inventory: View {
                 // ZERO LAW — CODEX satırı hiç toplanmamışta "0/5" yerine hedef.
                 let setOwned = set.codes.filter { ownedCodes.contains($0) }.count
                 Text(setOwned > 0 ? "\(setOwned)/\(set.codes.count)" : ZeroLaw.toTarget(set.codes.count))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.rdlSolukIkincil)
                 // ZERO LAW — "★ 0/5" basılmaz; yaldız yoksa sayaç sessiz.
                 // brandGold yıldız = ItemIcon köşe yıldızıyla aynı kanon
@@ -691,7 +693,7 @@ struct Inventory: View {
                     // hiçbir tier/olasılık iddiası taşımaz.
                     Text(String(format: AppLocale.t("inventory.catalog.lockedCount", value: "%@ LOCKED"),
                                 groupedCount(locked.count)))
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.rdlSolukIkincil)
                 }
                 .padding(.top, normalizeHeight(20))
