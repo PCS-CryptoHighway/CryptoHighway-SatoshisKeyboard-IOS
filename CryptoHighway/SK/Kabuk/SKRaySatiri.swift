@@ -354,6 +354,8 @@ struct SKRaySatiri: View {
             router.popToRoot()
         case .yol(let yol):
             if SKRayKoku.icindeAcilir(yol) {
+                // X367: açık çipe yeniden basış = aynı çağrı (çekmece satırıyla aynı yol, `SKKabukDurumu.raydaAc`).
+                if durum.rayCipi[dunya] == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }
                 durum.cipSec(dunya, cip.ad)
                 SKRayKoku.secildi(yol, router: router)
                 router.popToRoot()

@@ -108,6 +108,9 @@ enum SKRayKoku {
     /// ekranları). Saf küme — görünüm kurmadan sorulur (nöbet ve kare kapısı).
     static let icerideAcilanlar: Set<SKYol> = m3Kokleri.union(m4Kokleri).union(kabuk2Sayfalari).union(trainKokleri).union(ekranlar.keys)
 
+    /// X367 — çipin dünya içinde açtığı CH ekranı (yerinde istek bunu taşır); M3/M4/kabuk 2/Train kökleri `nil`.
+    static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen? { ekranlar[yol] }
+
     /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
     static func icindeAcilir(_ yol: SKYol) -> Bool {
         icerideAcilanlar.contains(yol)

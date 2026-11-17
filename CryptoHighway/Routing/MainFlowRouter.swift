@@ -44,6 +44,23 @@ final class MainFlowRouter: ObservableObject {
         yerindeIstekSirasi += 1
         yerindeIstek = YerindeIstek(ekran: ekran, sira: yerindeIstekSirasi)
     }
+
+    /// X367 — SK'de dünya İÇİNDE açık ray çipinin ekranı aynı çağrıyla (çekmece satırı · rayın kendi çipi) yeniden
+    /// istendi. Çip yolu `push…`a uğramaz (ekran yığında değil, dünyanın kökünde): Liderlik dönem / modül değişmişken
+    /// çekmece › LİDERLİK TABLOLARI hiçbir şey yapmıyordu (Mağaza yan menüden yerinde dönüyordu). Kural aynı, yol aynı:
+    /// yerinde isteği yalnız yerinde yanıt veren ekran alır; öteki çiplerin sayfası (LASER koşusu, düello odası) dokunulmaz.
+    func ayniCipCagrisi(_ ekran: Screen) {
+        guard Self.yerindeYanitlar(ekran) else { return }
+        yerindeIste(ekran)
+    }
+
+    /// Yerinde isteği tüketen ekranlar (`.onChange(of: router.yerindeIstek)`): Mağaza · Liderlik Tablosu.
+    static func yerindeYanitlar(_ ekran: Screen) -> Bool {
+        switch ekran {
+        case .purchase, .leaderBoard: return true
+        default: return false
+        }
+    }
     /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
     /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
     /// yüklüyse hemen (değilse yüklenince) o pair'i seçer ve temizler.

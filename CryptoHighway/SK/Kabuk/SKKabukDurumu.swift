@@ -279,6 +279,9 @@ final class SKKabukDurumu: ObservableObject {
                 if baskaSekme, acikCip == cip.ad { self?.cipAcilisi[dunya, default: 0] += 1 }
                 self?.cipSec(dunya, cip.ad)
                 SKRayKoku.secildi(yol, router: router)
+                // X367: aynı dünyada aynı çip yeniden istendi — sayfa yeniden kurulmaz (DENETIM-TUR6 § A-1), ama yerinde
+                // yanıt veren ekran (Liderlik · Mağaza) X348 kuralıyla girişine döner: yan menünün `push…` yoluyla aynı istek.
+                if !baskaSekme, acikCip == cip.ad, let ekran = SKRayKoku.ekran(yol) { router.ayniCipCagrisi(ekran) }
             } else {
                 yol.yurut(router)
             }

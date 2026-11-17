@@ -615,8 +615,9 @@ def main() -> int:
             or satirlar(govde(r, "private func yerindeIste(_ ekran: Screen)")) != [
                 "yerindeIstekSirasi += 1", "yerindeIstek = YerindeIstek(ekran: ekran, sira: yerindeIstekSirasi)"]:
         yasa["M"].append("yerinde istek sıralı değil (tüketilmeyen eski istek aynı rotanın yenisini yutar)")
-    if len(re.findall(r"\byerindeIstek\s*=(?!=)", r)) != 1 or len(re.findall(r"(?<!func )\byerindeIste\(", r)) != 2:
-        yasa["M"].append("yerinde istek yönlendiricide tek yazıcıdan (`yerindeIste`) ve yalnız iki rotadan gelmiyor")
+    # X367: üçüncü kaynak dünya İÇİNDE açık çipin aynı çağrısı (`ayniCipCagrisi`; nöbet `x366_yonlendirme_guard` Y yasası).
+    if len(re.findall(r"\byerindeIstek\s*=(?!=)", r)) != 1 or len(re.findall(r"(?<!func )\byerindeIste\(", r)) != 3:
+        yasa["M"].append("yerinde istek yönlendiricide tek yazıcıdan (`yerindeIste`) ve yalnız iki rota + aynı çip çağrısından gelmiyor")
     if MAGAZA_ISTEK not in magaza:
         yasa["M"].append("`PurchaseScreen` Mağaza isteğini yerinde tüketmiyor (`.onChange(of: router.yerindeIstek)`: "
                          "yalnız ekrandayken · yalnız kendi rotası · sıfırla · farklı sekmede şeridin titreşimi + hareketi)")
