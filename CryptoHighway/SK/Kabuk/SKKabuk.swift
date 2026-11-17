@@ -557,19 +557,6 @@ extension MainFlowRouter.Screen {
         }
     }
 
-    /// X400 (TF 2017 son doğrulama 290c27f2 · G-A4) — SK'de üst çubuğu içerikle KAYMAYAN itilen ekranlar: kendi başlığı
-    /// (`Header`) ve skoru KAYDIRMA KABININ DIŞINDA, sabit duran ekran. Çubuk inset'tir (`SKItilenUstCam`); kap çubuğun
-    /// payına uzanamaz. Piyasa listesi kaydırılır olunca (X365) çubuk içerikle kayıp gidiyor, payı ≈ 85 pt boş koyu şerit
-    /// olarak başlığın üstünde kalıyordu (`akis2a/tr/1-piyasa-iki-satir`). Çubuğun altındaki içerik başı (başlık + skor)
-    /// sabitse çubuk da sabittir (X365 öncesi Piyasa'da liste kaymıyordu, çubuk hep yerindeydi; iOS 17.6'da da çubuk
-    /// sabit: `SKKaydirmaOkuyucu`). Kapsülün küçülmesi sürer. Nöbet: `x400_piyasa_dokunus_guard` K.
-    var skUstCubukSabit: Bool {
-        switch self {
-        case .market: return true
-        default: return false
-        }
-    }
-
     /// KARAR 161 (g) · X289 (B58): ÇİPTEN itilen ekranın ray çipi — tek tablo.
     /// Ders oynatıcısı LESSONS çipinin kartından itilir (M0: ders kartı LESSONS
     /// ekranının parçası, `'train-lessons': {chip: 'LESSONS'}`); yollar sayfası
@@ -586,6 +573,19 @@ extension MainFlowRouter.Screen {
         case .skTrainYollar: return "PATHS"
         case .skArenaDuelKoku, .skArenaRoyaleKoku: return "PVP"
         default: return nil
+        }
+    }
+
+    /// X400 (TF 2017 son doğrulama 290c27f2 · G-A4) — SK'de üst çubuğu içerikle KAYMAYAN itilen ekranlar: kendi başlığı
+    /// (`Header`) ve skoru KAYDIRMA KABININ DIŞINDA, sabit duran ekran. Çubuk inset'tir (`SKItilenUstCam`); kap çubuğun
+    /// payına uzanamaz. Piyasa listesi kaydırılır olunca (X365) çubuk içerikle kayıp gidiyor, payı ≈ 85 pt boş koyu şerit
+    /// olarak başlığın üstünde kalıyordu (`akis2a/tr/1-piyasa-iki-satir`). Çubuğun altındaki içerik başı (başlık + skor)
+    /// sabitse çubuk da sabittir (X365 öncesi Piyasa'da liste kaymıyordu, çubuk hep yerindeydi; iOS 17.6'da da çubuk
+    /// sabit: `SKKaydirmaOkuyucu`). Kapsülün küçülmesi sürer. Nöbet: `x400_piyasa_dokunus_guard` K.
+    var skUstCubukSabit: Bool {
+        switch self {
+        case .market: return true
+        default: return false
         }
     }
 }
