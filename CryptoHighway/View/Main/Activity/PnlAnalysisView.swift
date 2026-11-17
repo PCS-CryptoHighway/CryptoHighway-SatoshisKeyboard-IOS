@@ -24,6 +24,12 @@ struct PnlAnalysisView: View {
         return "\(TrueScale.exactAmount(b.goldValue, dil: AppLocale.paraDili)) GOLD"
     }
 
+    /// Onay 292 Kalem 2 — bilinmeyen gold karşılığının sesli sözü «GOLD BİLİNMİYOR» / «GOLD UNKNOWN» (kanonik ad +
+    /// `ZeroLaw.unknown`); biliniyorsa `nil` (görünen bayt okunur).
+    static func goldKarsiligiSesi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String? {
+        b.goldValue == 0 && b.value != 0 ? "GOLD " + ZeroLaw.unknown : nil
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
@@ -72,7 +78,8 @@ struct PnlAnalysisView: View {
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.balance"),
                             value: P1XSymbol.dolar(Double(analysis.data.balance.value), dil: AppLocale.paraDili),
-                            description: Self.goldKarsiligi(analysis.data.balance)
+                            description: Self.goldKarsiligi(analysis.data.balance),
+                            descriptionSesi: Self.goldKarsiligiSesi(analysis.data.balance)
                         )
                         PnlInfoCard(
                             title: AppLocale.t("pnl.analysis.total"),

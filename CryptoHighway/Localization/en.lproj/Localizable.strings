@@ -2710,6 +2710,7 @@
 "a11y.noun.plays" = "plays";
 "a11y.noun.matchRating" = "match rating";
 "a11y.noun.items" = "items";
+"a11y.noun.change24h" = "24h change";
 "a11y.masteryTitle" = "Mastery title: %@";
 "a11y.header.online" = "%@ online";
 "a11y.header.reconnecting" = "reconnecting";

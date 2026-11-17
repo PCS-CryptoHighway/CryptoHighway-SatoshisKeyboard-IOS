@@ -20,6 +20,8 @@ SAYI = "CryptoHighway/SK/Cekirdek/SKSayi.swift"
 EMIR = "CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
 PNL = "CryptoHighway/View/Main/Activity/PnlAnalysisView.swift"
 CIFT = "CryptoHighway/Model/SKCiftDegisim.swift"
+CIFT_SES = "CryptoHighway/Model/SKCiftDegisim+Ses.swift"
+KART_PNL = "CryptoHighway/NewComponents/Activity/PnLInfoCard.swift"
 SATIR = "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
 KART = "CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift"
 DUZEN = "CryptoHighway/NewComponents/Terminal/LongShortSheet/SKEmirKutuDuzeni.swift"
@@ -108,6 +110,12 @@ MUTANTLAR = [
     ("M42 kapı P1X'i ÷100 etmez", CIFT, "return P1XSymbol.tutar(lastPrice, birim: birim, dil: dil)", "return formattedPrice(lastPrice, dil: dil)", "C"),
     ("M43 biçimsiz fiyat ham basılır", CIFT, "guard let lastPrice, P1XSymbol.sayi(lastPrice) != nil else", "guard let lastPrice else", "C"),
     ("M29 kart çipi zemini yeşil", KART, ".background(Capsule().fill(cipRengi.opacity(0.12)))", ".background(Capsule().fill(Color.rdlKazancCH.opacity(0.12)))", "C"),
+    # S — Onay 292 Kalem 2
+    ("M48 liste «—» sesi düşer", SATIR, "                    .accessibilityLabel(SKCiftDegisim.sesi(", "                    .accessibilityHint(SKCiftDegisim.sesi(", "S"),
+    ("M49 çip «—» sesi düşer", KART, "                .accessibilityLabel(SKCiftDegisim.sesi(", "                .accessibilityHint(SKCiftDegisim.sesi(", "S"),
+    ("M50 ses «bekleniyor» (kalıcıda yanlış)", CIFT_SES, 'AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown', 'AppLocale.t("market.change24h.waiting.a11y")', "S"),
+    ("M51 PNL gold sesi birimsiz", PNL, '? "GOLD " + ZeroLaw.unknown : nil', "? ZeroLaw.unknown : nil", "S"),
+    ("M52 kart açıklama sesi bağlanmaz", KART_PNL, ".accessibilityLabel(descriptionSesi ?? description)", ".accessibilityLabel(description)", "S"),
     # A — tur 16 aynı tür
     ("M30 CoinDetail yüzde dolar yuvasında (X375 kusuru)", DETAY, "change:    isItemContext ? nil         :", "change:    isItemContext ? itemChangePct :", "A"),
     ("M31 CoinDetail kapısız yüzde", DETAY, "marketplaceVM.pairSnapshot.flatMap { SKCiftDegisim.bilinen(hacim: $0.volume24h ?? \"\", degisim: $0.priceChange24h ?? \"\") }",
@@ -125,7 +133,7 @@ def kos(kok: Path) -> tuple[int, str]:
 
 
 def yalniz_swift(dizin: str, adlar: list[str]) -> list[str]:
-    return [a for a in adlar if not os.path.isdir(os.path.join(dizin, a)) and not a.endswith(".swift")]
+    return [a for a in adlar if not os.path.isdir(os.path.join(dizin, a)) and not a.endswith((".swift", ".strings"))]
 
 
 def main() -> int:

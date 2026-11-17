@@ -2654,6 +2654,7 @@
 "a11y.noun.plays" = "oyun";
 "a11y.noun.matchRating" = "maç puanı";
 "a11y.noun.items" = "eşya";
+"a11y.noun.change24h" = "24 saatlik değişim";
 "a11y.masteryTitle" = "Ustalık unvanı: %@";
 "a11y.header.online" = "%@ çevrimiçi";
 "a11y.header.reconnecting" = "yeniden bağlanıyor";

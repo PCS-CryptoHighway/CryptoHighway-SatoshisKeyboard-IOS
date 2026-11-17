@@ -19,6 +19,8 @@
      0'ı bilinen sıfır («Hacim: 0» kalır), değişimin 0'ı ölçüm değil → «—» soluk. Bilinen sıfır yön rengi almaz
      (X358 tur 13 § 5). `SKCiftDegisim` swiftc vakaları; Item Terminal çift listesi + Terminal kartı çipi ondan okur,
      uygulamada `priceChange24h.contains("-")` renk kuralı yok; fiyatı olmamış çift «—» soluk (boş değil).
+  S  SESLİ SÖZ (Onay 292 Kalem 2, bu dalın yüzeyleri): eşya çifti listesi + Terminal kartı çipi kalıcı «—» → «24 saatlik
+     değişim BİLİNMİYOR» (`a11y.noun.change24h` + `ZeroLaw.unknown`; tabloda yalnız ad) · PNL gold «GOLD BİLİNMİYOR».
   A  AYNI TÜR (tur 16): `SKAjanDurumu` likidasyon uzaklığı `%@%%` / `%%%@` dizesine girer; fiyat 0 iken «—%» olurdu →
      tek kurucu (`likFiyati:` uygulamada 1 yer) yalnız `price > 0` fiyatı kullanır. CoinDetail eşya bağlamı (X375):
      snapshot `priceChange24h` yüzde yuvasına `SKCiftDegisim` kapısından, dolar yuvası `nil`.
@@ -46,6 +48,10 @@ AJAN = UYG / "SK/Terminal/SKAjanDurumu.swift"
 DETAY = UYG / "View/Main/Pro/CoinDetailView.swift"
 PNL = UYG / "View/Main/Activity/PnlAnalysisView.swift"
 CIFT = UYG / "Model/SKCiftDegisim.swift"
+CIFT_SES = UYG / "Model/SKCiftDegisim+Ses.swift"
+KART_PNL = UYG / "NewComponents/Activity/PnLInfoCard.swift"
+LZ_TR = UYG / "Localization/tr.lproj/Localizable.strings"
+LZ_EN = UYG / "Localization/en.lproj/Localizable.strings"
 SATIR = UYG / "NewComponents/Sheets/SelectPairSheet.swift"
 KART = UYG / "NewComponents/Terminal/TerminalMerchantsCard.swift"
 CEKIRDEK = [SAYI, UYG / "Extensions&Enums/P1XSymbol.swift", UYG / "Extensions&Enums/TrueScale.swift",
@@ -157,7 +163,7 @@ def yurut(yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("Y", "L", "G", "C", "A", "V")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("Y", "L", "G", "C", "S", "A", "V")}
     deger = kodsuz(oku(DEGER, yasa))
     sayi = kodsuz(oku(SAYI, yasa))
     emir = kodsuz(oku(EMIR, yasa))
@@ -169,6 +175,10 @@ def main() -> int:
     iki = kodsuz(oku(IKI, yasa))
     ajan = kodsuz(oku(AJAN, yasa))
     detay = kodsuz(oku(DETAY, yasa))
+    cift_ses = kodsuz(oku(CIFT_SES, yasa))
+    kart_pnl = kodsuz(oku(KART_PNL, yasa))
+    lz_tr = oku(LZ_TR, yasa)
+    lz_en = oku(LZ_EN, yasa)
     tum: list[tuple[str, str]] = []
     for p in sorted(UYG.rglob("*.swift")):
         try:
@@ -310,6 +320,23 @@ def main() -> int:
                           "View/Main/Pro/CoinDetailView.swift"]:
         yasa["C"].append(f"`SKCiftDegisim` okuyucuları {okuyan} (çift listesi + Terminal kartı + CoinDetail eşya bağlamı beklenir)")
 
+    # S — Onay 292 Kalem 2 (yalnız bu dalın yüzeyleri): kalıcı «—»nun sesli sözü
+    ses = "SKCiftDegisim.sesi(degisim, metin: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2))"
+    for ad, s in (("çift listesi satırı", pr0), ("Terminal kartı çipi", pb)):
+        if s.count(f".accessibilityLabel({ses})") != 1:
+            yasa["S"].append(f"{ad}: kalıcı «—» sesli sözü `SKCiftDegisim.sesi`nden değil (Onay 292 Kalem 2)")
+    if 'degisim == nil ? AppLocale.t("a11y.noun.change24h") + " " + ZeroLaw.unknown : metin' not in cift_ses:
+        yasa["S"].append("`SKCiftDegisim.sesi` «ad + ZeroLaw.unknown» / görünen bayt kuralı değil")
+    if lz_tr.count('"a11y.noun.change24h" = "24 saatlik değişim";') != 1 or lz_en.count('"a11y.noun.change24h" = "24h change";') != 1:
+        yasa["S"].append("`a11y.noun.change24h` baytı Onay 292 ile birebir değil (TR «24 saatlik değişim» · EN «24h change»)")
+    if re.search(r'"a11y\.noun\.change24h"\s*=\s*"[^"]*(?:BİLİNMİYOR|UNKNOWN)', lz_tr + lz_en):
+        yasa["S"].append("«BİLİNMİYOR / UNKNOWN» söz tablosuna yazılmış (YASA-12: kodda kurulur)")
+    gs = govde(pnl, "static func goldKarsiligiSesi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String? {")
+    if 'b.goldValue == 0 && b.value != 0 ? "GOLD " + ZeroLaw.unknown : nil' not in gs \
+            or "descriptionSesi: Self.goldKarsiligiSesi(analysis.data.balance)" not in pnl \
+            or kart_pnl.count(".accessibilityLabel(descriptionSesi ?? description)") != 1:
+        yasa["S"].append("PNL bakiyesinin bilinmeyen gold karşılığı «GOLD BİLİNMİYOR» diye okunmuyor (Onay 292 Kalem 2)")
+
     # A — tur 16 aynı tür: CoinDetail eşya bağlamı (X375) + ajan likidasyon uzaklığı
     ic = govde(detay, "private var itemChangePct: Double? {")
     if "SKCiftDegisim.bilinen(hacim: $0.volume24h ?? \"\", degisim: $0.priceChange24h ?? \"\")" not in ic:
@@ -335,7 +362,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x368_pro_emir: Y «—%» / «%—» literali {literal}, CoinValue tek `yuzdeMetni` «—», `yuzdeYeri` «—»ya % eklemez · "
-          f"L emir kutuları ortak oran şerit merdiveni (1 · 0,92 · 0,84 · 0,76) yan yana › alt alta › son çare, `.fixedSize` yok · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
+          f"L emir kutuları ortak oran şerit merdiveni (1 · 0,92 · 0,84 · 0,76) yan yana › alt alta › son çare, `.fixedSize` yok · S kalıcı «—» sesli sözü (liste · çip · PNL gold) · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken «— GOLD» · "
           f"C eşya çifti 24 sa `SKCiftDegisim` + fiyat `SKCiftFiyati` (liste + kart) + tek `sim.badge`, ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
     return 0
 

@@ -352,6 +352,8 @@ struct PairRowItem: View {
                 Text(verbatim: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23; bilinmeyen — (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk))
+                    // Onay 292 Kalem 2: kalıcı «—» (24 saatte işlem yok) adsız durur → «24 saatlik değişim BİLİNMİYOR».
+                    .accessibilityLabel(SKCiftDegisim.sesi(degisim, metin: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2)))
             }
         }
         .padding(normalize(12))

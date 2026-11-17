@@ -275,6 +275,8 @@ struct TerminalMerchantsCard: View {
                 .padding(.vertical, 2)
                 .background(Capsule().fill(cipRengi.opacity(0.12)))
                 .skTekSatir()
+                // Onay 292 Kalem 2: kalıcı «—» → «24 saatlik değişim BİLİNMİYOR»; bilinen değer görünen baytla.
+                .accessibilityLabel(SKCiftDegisim.sesi(degisim, metin: SKSayi.yuzde(degisim ?? .nan, dil: AppLocale.paraDili, hane: 2)))
         }
     }
 }

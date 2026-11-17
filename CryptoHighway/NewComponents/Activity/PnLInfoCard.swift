@@ -26,6 +26,9 @@ struct PnlInfoCard: View {
     /// değer kümesi sunucuda doğrulanmadı → renk kaynağı `trend` DEĞİL, bu
     /// açıkça geçilen işarettir.
     var signal: Double? = nil
+    /// Onay 292 Kalem 2 — açıklama satırının sesli hâli görünen bayttan farklıysa (ör. PNL bakiyesinin bilinmeyen gold
+    /// karşılığı «— GOLD» → «GOLD BİLİNMİYOR»). `nil` = görünen bayt okunur.
+    var descriptionSesi: String? = nil
 
     private var valueColor: Color {
         guard let signal, signal != 0 else { return .rdlMetin }
@@ -55,6 +58,7 @@ struct PnlInfoCard: View {
                 .padding(.top, normalizeHeight(12))
 
             Text(description)
+                .accessibilityLabel(descriptionSesi ?? description)
                 // ⚠ `.light` MÜHÜRLÜDÜR — mikro-kart sözleşmesinin üçüncü
                 //   maddesi ("açıklama · Inter · light",
                 //   `mikro_kart_sozlesmesi_guard`). 2026-09-14'te metin
