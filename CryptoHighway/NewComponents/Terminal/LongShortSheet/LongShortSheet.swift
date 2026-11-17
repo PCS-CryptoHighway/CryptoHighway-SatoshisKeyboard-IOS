@@ -42,6 +42,11 @@ struct LongShortSheet: View {
     /// 2026-05-04 — Pro pozisyon açarken oyuncu Market/Limit serbest seçer
     /// (Terminal'den farklı; orada side ↔ orderType kilit). Default Market.
     @State private var selectedOrderType: OrderType = .market
+    /// X401 ek 6: Market / Limit seçicisinin çizilen çip boyu (dokunma hücresi taşması için ölçülür; 0 = henüz yok).
+    @State private var turSeciciBoyu: CGFloat = 0
+    private var turSeciciTasmasi: SKDokunmaHucresi.Tasma {
+        SKDokunmaHucresi.tasma(cizilen: turSeciciBoyu, ustPay: 12, altPay: 12)
+    }
 
     enum OrderType: String, CaseIterable {
         case market = "Market"
@@ -646,7 +651,17 @@ struct LongShortSheet: View {
                     RoundedRectangle(cornerRadius: normalize(6))
                         .foregroundStyle(Color.rdlCukur(0.3))
                 )
+                // X401 ek 6 (A'2b): «Market» yazısına dokunuş açmıyordu, yalnız ok açıyordu. Çizilen çip ≈ 30 pt; K163 (a)
+                // hücre ≥ 44 × 44: çip aynı, dokunma hücresi `SKDokunmaHucresi` taşmasıyla kurulur (b: üst / alt komşu
+                // boşluğu satırın 20 · 24 pt aralığı — pay 12'yle sınırlı), yerleşim aşağıda geri alınır.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { turSeciciBoyu = $0 }
+                .padding(.top, turSeciciTasmasi.ust)
+                .padding(.bottom, turSeciciTasmasi.alt + turSeciciTasmasi.buyume)
+                .frame(minWidth: SKDokunmaHucresi.taban)
+                .contentShape(Rectangle())
             }
+            .padding(.top, -turSeciciTasmasi.ust)
+            .padding(.bottom, -turSeciciTasmasi.alt)
 
             HStack {
                 CoinIconView(symbol: coinName, size: normalizeWidth(20))

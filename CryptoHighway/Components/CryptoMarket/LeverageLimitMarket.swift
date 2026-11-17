@@ -59,7 +59,11 @@ struct LeverageLimitMarket: View {
 
                     LimitMarketPicker(
                         items: ["Limit", "Market"],
-                        selection: $selection
+                        selection: $selection,
+                        // X401 ek 6 · K163 (b): üstte metin kutusuyla VStack aralığı (≈ 8, pay 6), altta kartın alt
+                        // boşluğu (`MarketBottomControls` `.padding(.bottom, normalizeHeight(20))`, pay 16).
+                        ustPay: 6,
+                        altPay: 16
                     )
                     .onChange(of: selection) {
                         _,
