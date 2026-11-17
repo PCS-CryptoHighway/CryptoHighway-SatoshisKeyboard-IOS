@@ -100,15 +100,16 @@ struct ActivityView: View {
     /// GERÇEKTEN boşa düşer (`SKBosta`):
     ///   0 zemin (dünya ortamı + tint + vinyet) + kaydırma kabı + başlık (SK'de üst çubuk + ray bunun içinde: chrome
     ///   kademelenmez — X333 dersi) + ⓘ satırı · 1 ekranın görünen ilk bloğu (SK: gömülü Signal · Classic sade: Item
-    ///   Terminal rayı + hero) · 2 kıvrımın altı, ilk dilim (SK: selam şeridi · hero · TRUE MIND · teçhizat · rozetler ·
-    ///   anahtar şeridi · PnL kartı; Classic sade: kalan kartlar) · 3 LFA kalbi (Instant Combo) · 4 alt bölüm + beyan.
-    /// İlk ölçüm (3 kademe, Debug, yük ≈ 1 340): kıvrımın altı tek kademede 510 ms koşuyordu → üç dilime bölündü.
+    ///   Terminal rayı + hero) · 2 kıvrımın altı, ilk dilim (SK: selam şeridi · hero · TRUE MIND; Classic sade: kalan
+    ///   kartlar) · 3 teçhizat · rozetler · anahtar şeridi · PnL kartı · 4 LFA kalbi (Instant Combo) · 5 alt bölüm + beyan.
+    /// Ölçümle bölündü: 3 kademede kıvrımın altı tek turda 510 ms (Debug, yük ≈ 1 340); 5 kademeli sürümde Release'te
+    /// hero + TRUE MIND + teçhizat aynı turda 445 ms (yük 1 465) → o dilim de ikiye bölündü.
     /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri dönmez.
     /// Kademe bitmeden çıpaya kayma ve coachmark turu başlamaz (hedefleri 2 – 4. kademede).
     /// 🔒 Nöbet: tools/numbers/x362_activity_acilis_guard.py.
     @State private var kademe = 0
     @State private var kademeBasladi = false
-    private static let sonKademe = 4
+    private static let sonKademe = 5
     /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
     private func kademeIlerlet() {
         guard kademe < Self.sonKademe else { return }
@@ -333,6 +334,8 @@ struct ActivityView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 
+                    }   // X362 kademe 2
+                    if kademe >= 3 {   // X362 kademe 3 — teçhizat · rozetler · anahtar şeridi · PnL kartı
                     // Equipment slotları (LFA/Terminal/Pro navigasyonu).
                     ActivitySectionLabel(title: AppLocale.t("activity.section.equipment"))
                         .padding(.top, normalizeHeight(24))
@@ -360,8 +363,8 @@ struct ActivityView: View {
                         ActivityExtrasPnlCard()
                     }
 
-                    }   // X362 kademe 2
-                    if kademe >= 3 {   // X362 kademe 3 — LFA kalbi (Instant Combo)
+                    }   // X362 kademe 3
+                    if kademe >= 4 {   // X362 kademe 4 — LFA kalbi (Instant Combo)
                     // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
                     ActivitySectionLabel(title: AppLocale.t("activity.section.lfa"))
                         .padding(.top, normalizeHeight(24))
@@ -374,10 +377,10 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(8))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
-                    }   // X362 kademe 3
+                    }   // X362 kademe 4
 
                     }
-                    if showExtraModules && !sadeClassic && kademe >= 4 {   // X362 kademe 4
+                    if showExtraModules && !sadeClassic && kademe >= 5 {   // X362 kademe 5
                         ActivityExtrasNavSection()
                             .id("activity.nav")
                             .coachmarkAnchor("activity.nav")
@@ -387,11 +390,11 @@ struct ActivityView: View {
                     //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
                     //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
                     //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
-                    if kademe >= 4 {   // X362 kademe 4 — beyan (sayfanın sonu)
+                    if kademe >= 5 {   // X362 kademe 5 — beyan (sayfanın sonu)
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
-                    }   // X362 kademe 4
+                    }   // X362 kademe 5
                 }
                 .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
                     // Classic `.main` kök tekrar basışı → tepeye (A11).
