@@ -24,8 +24,12 @@ struct CoinDetailView: View {
 
     // MARK: - Item snapshot values
     private var itemPrice:    Double { Double(marketplaceVM.pairSnapshot?.lastPrice     ?? "") ?? 0 }
-    /// X353: `nil` = bilinmiyor (kayıt yok / sayı değil) → `CoinValue` «—»; 0 yazılmaz.
-    private var itemChange:   Double? { Double(marketplaceVM.pairSnapshot?.priceChange24h ?? "") }
+    /// X375 (denetim tur 16 şart 1): snapshot `priceChange24h` YÜZDEDİR (Server `trade.pair.service.ts` `update24hStats`,
+    /// `market.deployment.service.ts` snapshot) — eskiden `CoinValue`nin DOLAR tutarı yuvasına gidiyordu (%2,5 → «+$2.50»,
+    /// işlemsiz çift yeşil «$0.00»). Yüzde yuvasına, X371 kapısından (`SKCiftDegisim`: 24 saatte işlem yoksa bilinmiyor → «—»).
+    private var itemChangePct: Double? {
+        marketplaceVM.pairSnapshot.flatMap { SKCiftDegisim.bilinen(hacim: $0.volume24h ?? "", degisim: $0.priceChange24h ?? "") }
+    }
     private var itemHigh24:   Double { Double(marketplaceVM.pairSnapshot?.high24h        ?? "") ?? 0 }
     private var itemLow24:    Double { Double(marketplaceVM.pairSnapshot?.low24h         ?? "") ?? 0 }
     private var itemVol24:    Double { Double(marketplaceVM.pairSnapshot?.volume24h      ?? "") ?? 0 }
@@ -60,8 +64,8 @@ struct CoinDetailView: View {
 
                             CoinValue(
                                 price:     isItemContext ? itemPrice  : marketVM.lastPrice,
-                                change:    isItemContext ? itemChange  : marketVM.dayChangeTutarBilinen,
-                                changePct: isItemContext ? nil         : marketVM.dayChangePctBilinen,
+                                change:    isItemContext ? nil         : marketVM.dayChangeTutarBilinen,   // X375: eşyanın dolar farkı kaynağı yok
+                                changePct: isItemContext ? itemChangePct : marketVM.dayChangePctBilinen,
                                 high24:    isItemContext ? itemHigh24  : marketVM.day24High,
                                 low24:     isItemContext ? itemLow24   : marketVM.day24Low,
                                 vol24:     isItemContext ? itemVol24   : marketVM.day24Vol,
