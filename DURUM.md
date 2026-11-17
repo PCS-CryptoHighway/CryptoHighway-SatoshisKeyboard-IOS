@@ -1,3 +1,10 @@
+## 2026-11-17 · iOS X368 dalı · tur 16 delta 2 (Ajan P) · **push yok**
+
+- **Kalem 2 (CoinDetail eşya):** `sk24SaatSesi` üçüncü hâl (kalıcı «—» → «24 saatlik değişim BİLİNMİYOR» `94f4d19dac71` / «24h change UNKNOWN» `d740872d3235`); `CoinValue.yuzdeKalici` (CoinDetail eşya bağlamı), tutarın kaynaksız «—»su gizli (NOT-10 · NOT-7). `CoinStatsCard` satırları Kalem 2'nin öteki yüzeyi: dokunulmadı.
+- **Mühür:** `.rdlYazi(.rozet)` (emsal `TerminalValueCard.swift:139`); `dinamik_tip` 1980 = taban.
+- **K2″:** çağrı yerinde yalnız dikey `.fixedSize`; M54.
+- Build ✓ · filo **652, kırmızı yok** · mutasyon x368 55/55 · x358 65/65 · NOBET_TABANI 652. Cihaz kullanılmadı.
+
 ## 2026-11-17 · iOS X368 dalı · Onay 292 uygulaması (Kalem 3 · 4 · 5 · 2-dal yüzeyleri) (Ajan P) · **push yok**
 
 | Kalem | Yapılan | Commit |
