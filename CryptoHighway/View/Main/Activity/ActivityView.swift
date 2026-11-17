@@ -92,6 +92,36 @@ struct ActivityView: View {
         return paragon > 0 ? .ultimate : .active
     }
 
+    /// X362 (TF 2017 öncesi) — sayfanın süreçteki İLK açılışı tek turda kuruluyordu: Release'te Hang 3 / 3
+    /// (642 · 465 · 613 ms; `TF-2017-kanit/x361-activity-bosta/release-activity-ilk-acilis.txt`), Debug'da Microhang.
+    /// Pay tek bir görünümde değil: bütün sayfanın ağacı (ilk kez görülen tipler: `swift_conformsToProtocol` +
+    /// metadata), bütün sayfanın yerleşimi ve CA commit aynı turdaydı (`TF-2017-kanit/x362-activity-ilk-acilis/`).
+    /// İçerik KADEMELİ kurulur (X256 `CryptoView` · X277 `Settings` · X333 emsali) ve kademeler arasında ana thread
+    /// GERÇEKTEN boşa düşer (`SKBosta`):
+    ///   0 zemin (dünya ortamı + tint + vinyet) + kaydırma kabı + başlık (SK'de üst çubuk + ray bunun içinde: chrome
+    ///   kademelenmez — X333 dersi) + ⓘ satırı · 1 ekranın görünen ilk bloğu (SK: gömülü Signal · Classic sade: Item
+    ///   Terminal rayı + hero) · 2 kıvrımın altı (geri kalan her kart + alt bölüm + beyan).
+    /// Görünüm ve hareket aynı; yalnız ilk ≈ 0,1 sn sayfa yukarıdan aşağı dolar. Sayaç bir kez ilerler, geri dönmez.
+    /// Kademe bitmeden çıpaya kayma ve coachmark turu başlamaz (hedefleri 2. kademede).
+    /// 🔒 Nöbet: tools/numbers/x362_activity_acilis_guard.py.
+    @State private var kademe = 0
+    @State private var kademeBasladi = false
+    private static let sonKademe = 2
+    /// Bir kademe aç, kare ekrana gidip ana thread boşa düşünce sıradakini aç.
+    private func kademeIlerlet() {
+        guard kademe < Self.sonKademe else { return }
+        SKBosta.calistir {
+            kademe += 1
+            kademeIlerlet()
+        }
+    }
+
+    /// Bağlamsal coachmark turu (ilk Activity girişi) — hedefleri 2. kademede doğar; kademe bitince başlar.
+    private func turuBaslat() {
+        guard kademe >= Self.sonKademe, !disclaimerVM.showFirstLaunchModal else { return }
+        coachmark.startIfNeeded(.activity)
+    }
+
     var body: some View {
 
         ZStack(alignment: .top) {
@@ -191,6 +221,7 @@ struct ActivityView: View {
                     //    satırına dokunmak SUSUYORDU. Router'ın `.signal` rotası
                     //    ile aynı varış: pozisyonun evi Terminal.
                     if sadeClassic {
+                    if kademe >= 1 {   // X362 kademe 1 — Item Terminal rayı + hero (ekranın görünen ilk bloğu)
                         // Sade Classic — altı çekirdek kart, KARAR sırasıyla.
                         IdentityLinesRail(switchesToTerminal: true)          // Item Terminal
                             // X60-F C17: ⓘ Dōjō başlığıyla aynı satırda, sağda. Dikey hiza
@@ -209,6 +240,8 @@ struct ActivityView: View {
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("activity.hero")
+                    }   // X362 kademe 1
+                    if kademe >= 2 {   // X362 kademe 2 — kıvrımın altı
                         if showExtraModules {
                             ActivityExtrasPnlCard()                            // True Position
                         }
@@ -250,7 +283,9 @@ struct ActivityView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))
                         .accessibilityLabel(AppLocale.t("activity.sade.more.a11y", value: "Show all cards"))
+                    }   // X362 kademe 2
                     } else {
+                    if kademe >= 1 {   // X362 kademe 1 — gömülü Signal (ekranın görünen ilk bloğu)
                     Signal(pageName: "Activity", gomulu: true,
                            onOpenMarket: { router.navigateToTerminal(.signal) })
                         #if DEBUG || SK_K4_ABLATION
@@ -263,6 +298,8 @@ struct ActivityView: View {
                     // ilk girişte takılı doktrin unvanı tek-atış gleam'le
                     // selamlar. Hat yoksa SIFIR iz. Çevre chrome; LFA'ya,
                     // hero'ya, tap zone'a temassız.
+                    }   // X362 kademe 1
+                    if kademe >= 2 {   // X362 kademe 2 — kıvrımın altı
                     IdentityHailStrip()
 
                     // Activity KALBİ — bağ hero'su: karakterin (avatar+unvan) +
@@ -333,9 +370,10 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(8))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
+                    }   // X362 kademe 2
 
                     }
-                    if showExtraModules && !sadeClassic {
+                    if showExtraModules && !sadeClassic && kademe >= 2 {   // X362 kademe 2
                         ActivityExtrasNavSection()
                             .id("activity.nav")
                             .coachmarkAnchor("activity.nav")
@@ -345,9 +383,11 @@ struct ActivityView: View {
                     //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
                     //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
                     //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
+                    if kademe >= 2 {   // X362 kademe 2 — beyan (sayfanın sonu)
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))
+                    }   // X362 kademe 2
                 }
                 .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
                     // Classic `.main` kök tekrar basışı → tepeye (A11).
@@ -367,8 +407,14 @@ struct ActivityView: View {
                 // ve siler; kart karanlıksa (`available` kapısı) çıpa yine
                 // yerinde durur, sayfa oraya kayar.
                 .onAppear {
-                    trueMindCipasinaKay(proxy)
+                    // X362: çıpanın kartı 2. kademede doğar — kademe bitmişse (dönüş) hemen, değilse bitince kayar.
+                    if kademe >= Self.sonKademe { trueMindCipasinaKay(proxy) }
                     marketKareProbu(proxy)
+                }
+                .onChange(of: kademe) { _, k in
+                    guard k >= Self.sonKademe else { return }
+                    trueMindCipasinaKay(proxy)
+                    turuBaslat()
                 }
                 }
 
@@ -394,12 +440,12 @@ struct ActivityView: View {
             // Büyük harfle YAZILIR: başlık uygulama yereliyle büyütülür ve TR'de
             // "Activity" → "ACTİVİTY" oluyordu (sk-dil-2). Zincir anahtarı `.kod` ile aynı.
             router.pageTitle = "ACTIVITY"
-            if !disclaimerVM.showFirstLaunchModal {
-                coachmark.startIfNeeded(.activity)
-            }
+            // X362 — kademeli kuruluş bir kez başlar (alt sayfadan her dönüşte değil); tur kademe bitince.
+            if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }
+            turuBaslat()
         }
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
-            if !showing { coachmark.startIfNeeded(.activity) }
+            if !showing { turuBaslat() }
         }
         .refreshable {
             // İŞLEV #4 — dürüst çek-yenile: ekranın gerçek içerikleri tazelenir
