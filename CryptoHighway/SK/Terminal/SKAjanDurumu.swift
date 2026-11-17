@@ -80,8 +80,7 @@ final class SKAjanDurumu {
         let b = SKAjanBaglam(kaldirac: d.kaldirac, klavyeAdi: nil, kademe: SKAjan.kademe(kaldirac: d.kaldirac),
                              mod: mod, sembol: d.sembol, fiyatlar: Self.fiyatlar(),
                              bakiye: bakiye, pozisyonlar: Self.pozisyonlar(), izlenen: izlenen,
-                             kosulSayisi: kosulSayisi, denemeKlavyesi: false, gorevlerAcik: gorevlerAcik,
-                             dil: AppLocale.paraDili)
+                             kosulSayisi: kosulSayisi, denemeKlavyesi: false, gorevlerAcik: gorevlerAcik)
         let c = SKAjan.komut(temiz, b)
         return uygula(c, mod: mod)
     }

@@ -37,6 +37,16 @@ public enum SKGercekToken: String, CaseIterable, Sendable {
     }
 }
 
+/// Oyuncunun yazdığı sayının okunuşu (X404 · KARAR (B)): `belirsiz` = iki
+/// dilde iki ayrı değere okunabilir (`1,500` · `1.500`) → istek çıkmaz.
+public enum SKMiktarOkuma: Equatable, Sendable {
+    case deger(Double)
+    case belirsiz
+    case gecersiz
+
+    public var deger: Double? { if case .deger(let v) = self { return v }; return nil }
+}
+
 /// Miktarın hangi tarafta ölçüldüğü.
 public enum SKMiktarTarafi: String, Sendable { case from, to }
 
@@ -61,48 +71,58 @@ public enum SKAjanKomut {
 
     /// Oyuncunun YAZDIĞI miktar (X404). Eskiden virgül hep SİLİNİYORDU (binlik
     /// sayılıyordu): TR oyuncunun «swap 1,5 sol to usdc»i 15 SOL'luk istek
-    /// oluyordu. Kural `miktarOku`da; `$` öneki atılır.
-    private static func sayi(_ s: String, dil: SKParaDili) -> Double {
-        miktarOku(s.replacingOccurrences(of: "$", with: ""), dil: dil) ?? 0
+    /// oluyordu. Kural `miktarOkuma`da; `$` öneki atılır. Belirsiz ya da
+    /// okunamayan miktar 0 → istek YOK → `gercekTakasSoyle` yeniden sorar.
+    private static func sayi(_ s: String) -> Double {
+        miktarOku(s.replacingOccurrences(of: "$", with: "")) ?? 0
     }
 
-    /// Yazılan sayının değeri; yalnız rakam ve `.` `,` taşır (ön/son ekleri
-    /// çağıran atar). Anlaşılmazsa `nil` (BELİRSİZ CÜMLE = istek yok).
+    /// Okunan değer; belirsiz ve okunamayan girdi `nil` (istek çıkmaz).
+    static func miktarOku(_ ham: String) -> Double? { miktarOkuma(ham).deger }
+
+    /// Oyuncunun yazdığı sayının okunuşu — uygulamada oyuncu miktarının TEK
+    /// kuralı (SK·AI takas · tp/sl/trail · marj · kaldıraç · koşul fiyatı ve
+    /// Terminal formu `SKTerminalDurumu.sayi`). Yalnız rakam ve `.` `,` taşır;
+    /// ön/son ekleri (`$` `%` `x` `k`) çağıran atar. Dilden BAĞIMSIZ.
     ///
-    /// Kural (X404 · X386 emsali: tuş takımına bağlı girdiler «1,5» ve «1.5»i
-    /// aynı değere çözer):
-    ///   • İki ayraç birlikte: SONDAKİ ondalıktır, öteki binlik ve gruplar
-    ///     üçlü olmalı — EN `1,250.5` · TR `1.250,5` → 1250.5.
-    ///   • Aynı ayraç birden çok kez: binliktir, gruplar üçlü — `1,250,000`.
-    ///   • Tek nokta: ondalık (bugünkü kural, iki dilde) — `1.5` · `1.500` → 1.5.
-    ///   • Tek virgül, ardından 3 hane DEĞİL ya da önü 0 / 4+ hane: ondalık —
-    ///     `1,5` · `0,05` · `12,50` · `0,500`.
-    ///   • Tek virgül + tam 3 hane (`1,500`): iki okuma da mümkün; uygulama dili
-    ///     çözer (KARAR 52 b, `SKParaDili`): EN binlik → 1500 (bugünkü kural,
-    ///     prototip `parseRealTx`) · TR ondalık → 1.5.
-    static func miktarOku(_ ham: String, dil: SKParaDili) -> Double? {
+    /// Kural (X404 · 28. denetim soru 5 KARAR (B), dayanak AI Automation
+    /// «Retell Agents» 690–720 sn + Strategic Marketing FORCE SUCCESS 70–145 sn:
+    /// belirsizse tahmin etme, sor):
+    ///   • İki ayraç birlikte: SONDAKİ ondalık, öteki binlik ve gruplar üçlü —
+    ///     `1,250.5` · `1.250,5` → 1250.5.
+    ///   • Aynı ayraç birden çok kez: binlik, gruplar üçlü — `1,250,000` · `1.250.000`.
+    ///   • Tek ayraç + ardından TAM 3 hane, önünde 1-3 hane (ilki 0 değil):
+    ///     BELİRSİZ — `1,500` EN'de bin beş yüz, TR'de bir buçuk; `1.500` tersi.
+    ///     İki dilde de istek çıkmaz, oyuncuya yeniden sorulur.
+    ///   • Öteki tek ayraç: ondalık — `1,5` · `1.5` · `0,05` · `12,50` · `0,500` · `1234,567`.
+    ///   • Prototipten BİLİNÇLİ sapma (`agent.ts:140` virgülü siler): `1,5` = 15
+    ///     değil 1,5 (DURUM açık istisnalar).
+    static func miktarOkuma(_ ham: String) -> SKMiktarOkuma {
         let s = ham.trimmingCharacters(in: .whitespaces)
-        guard !s.isEmpty, s.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == "." || $0 == ",") }) else { return nil }
+        guard !s.isEmpty, s.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == "." || $0 == ",") }) else { return .gecersiz }
         let virgul = s.filter { $0 == "," }.count, nokta = s.filter { $0 == "." }.count
         var tam = s, kesir: String?
         if virgul > 0 && nokta > 0 {
-            guard let son = s.lastIndex(where: { $0 == "," || $0 == "." }) else { return nil }
+            guard let son = s.lastIndex(where: { $0 == "," || $0 == "." }) else { return .gecersiz }
             let ondalik = s[son], binlik: Character = ondalik == "," ? "." : ","
-            guard s.filter({ $0 == ondalik }).count == 1 else { return nil }
+            guard s.filter({ $0 == ondalik }).count == 1 else { return .gecersiz }
             tam = String(s[..<son]); kesir = String(s[s.index(after: son)...])
-            guard let t = gruplu(tam, binlik) else { return nil }
+            guard let t = gruplu(tam, binlik) else { return .gecersiz }
             tam = t
         } else if virgul + nokta > 1 {
-            guard let t = gruplu(s, virgul > 0 ? "," : ".") else { return nil }
+            guard let t = gruplu(s, virgul > 0 ? "," : ".") else { return .gecersiz }
             tam = t
         } else if let i = s.firstIndex(where: { $0 == "," || $0 == "." }) {
             let on = String(s[..<i]), arka = String(s[s.index(after: i)...])
-            let binlikOlabilir = s[i] == "," && arka.count == 3 && (1...3).contains(on.count) && on.first != "0"
-            if binlikOlabilir && dil.binlik == "," { tam = on + arka } else { tam = on; kesir = arka }
+            if arka.count == 3 && (1...3).contains(on.count) && on.first != "0" && (on + arka).allSatisfy(\.isNumber) {
+                return .belirsiz
+            }
+            tam = on; kesir = arka
         }
         guard tam.allSatisfy(\.isNumber), kesir.map({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) ?? true,
-              !(tam.isEmpty && kesir == nil) else { return nil }
-        return Double((tam.isEmpty ? "0" : tam) + (kesir.map { "." + $0 } ?? ""))
+              !(tam.isEmpty && kesir == nil),
+              let v = Double((tam.isEmpty ? "0" : tam) + (kesir.map { "." + $0 } ?? "")), v.isFinite else { return .gecersiz }
+        return .deger(v)
     }
 
     /// `1,250,000` → `1250000`; ilk grup 1-3 hane, ötekiler tam 3 hane.
@@ -128,12 +148,12 @@ public enum SKAjanKomut {
     }
 
     /// Cümleden takas isteği. Anlaşılmazsa `nil`.
-    public static func takasAyristir(_ metin: String, dil: SKParaDili) -> SKTakasIstegi? {
+    public static func takasAyristir(_ metin: String) -> SKTakasIstegi? {
         let t = metin.lowercased()
 
         if let g = yakala(#"\bswap\s+\$?([\d.,]+)\s+([a-z0-9]+)\s+(?:to|for|into)\s+([a-z0-9]+)"#, t) {
             let from = SKGercekToken.ayikla(g[2]), to = SKGercekToken.ayikla(g[3])
-            let miktar = sayi(g[1], dil: dil)
+            let miktar = sayi(g[1])
             return gecerli(from, to, miktar)
                 ? SKTakasIstegi(from: from!, to: to!, miktar: miktar, miktarTarafi: .from) : nil
         }
@@ -141,14 +161,14 @@ public enum SKAjanKomut {
             let to = SKGercekToken.ayikla(g[2])
             // Ödeme token'ı yazılmadıysa: SOL alınıyorsa USDC ile, değilse SOL ile.
             let from = g[3].isEmpty ? (to == .SOL ? SKGercekToken.USDC : .SOL) : SKGercekToken.ayikla(g[3])
-            let miktar = sayi(g[1], dil: dil)
+            let miktar = sayi(g[1])
             return gecerli(from, to, miktar)
                 ? SKTakasIstegi(from: from!, to: to!, miktar: miktar, miktarTarafi: .to) : nil
         }
         if let g = yakala(#"\bsell\s+\$?([\d.,]+)\s+([a-z0-9]+)(?:\s+for\s+([a-z0-9]+))?"#, t) {
             let from = SKGercekToken.ayikla(g[2])
             let to = g[3].isEmpty ? (from == .SOL ? SKGercekToken.USDC : .SOL) : SKGercekToken.ayikla(g[3])
-            let miktar = sayi(g[1], dil: dil)
+            let miktar = sayi(g[1])
             return gecerli(from, to, miktar)
                 ? SKTakasIstegi(from: from!, to: to!, miktar: miktar, miktarTarafi: .from) : nil
         }

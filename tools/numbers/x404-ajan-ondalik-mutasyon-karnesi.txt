@@ -1,14 +1,19 @@
 TABAN rc=0 🟢
 ✓ M1 eski sayi(): rc=1 iz=K1 yakalandı
-✓ M2 SKAjan.sayi virgül siler: rc=1 iz=K1 yakalandı
-✓ M3 fiyatOku Double(: rc=1 iz=K2 yakalandı
-✓ M4 dil cihazdan: rc=1 iz=K3 yakalandı
-✓ M5 takas sabit EN: rc=1 iz=K3 yakalandı
-✓ M6 dil varsayılanlı: rc=1 iz=K3 yakalandı
-✓ M7 1,500 hep binlik: rc=1 iz=P yakalandı
-✓ M8 ilk ayraç ondalık: rc=1 iz=P yakalandı
-✓ M9 grup denetimi yok: rc=1 iz=P yakalandı
-✓ M10 önü 0 binlik: rc=1 iz=P yakalandı
-✓ M11 vakum: vaka düşer: rc=1 iz=V yakalandı
-✓ M12 vakum: yol kör: rc=1 iz=V yakalandı
-✅ X404 AJAN ONDALIK MUTASYON 12/12 · geri yüklemede nöbet YEŞİL · baytlar aynı
+✓ M2 sayiOkuma virgül siler: rc=1 iz=K1 yakalandı
+✓ M3 fiyatOkuma Double(: rc=1 iz=K2 yakalandı
+✓ M4 form ikinci kural: rc=1 iz=K2 yakalandı
+✓ M5 belirsiz = ondalık: rc=1 iz=P yakalandı
+✓ M6 belirsiz yalnız virgül: rc=1 iz=P yakalandı
+✓ M7 marj denetimi yok: rc=1 iz=K3 yakalandı
+✓ M8 koşul denetimi yok: rc=1 iz=K3 yakalandı
+✓ M9 form tetik denetimi yok: rc=1 iz=K3 yakalandı
+✓ M10 girdiMetni dolgusu yok: rc=1 iz=K3 yakalandı
+✓ M11 kaldıraç NaN notu: rc=1 iz=P yakalandı
+✓ M12 grup denetimi yok: rc=1 iz=P yakalandı
+✓ M13 ilk ayraç ondalık: rc=1 iz=P yakalandı
+✓ M14 virgüllü binlik reddi: rc=1 iz=E yakalandı
+✓ M15 vakum: satır düşer: rc=1 iz=V yakalandı
+✓ M16 vakum: prototip ölçeri yok: rc=1 iz=V yakalandı
+✓ M17 vakum: yol kör: rc=1 iz=V yakalandı
+✅ X404 AJAN ONDALIK (B) MUTASYON 17/17 · geri yüklemede nöbet YEŞİL · baytlar aynı

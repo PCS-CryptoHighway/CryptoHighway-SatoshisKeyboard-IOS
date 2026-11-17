@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""X404 · SK·AI komutunda yazılan miktarın ondalık ayracı (2026-11-17, iOS onarım ajanı)
+"""X404 · oyuncunun yazdığı miktarın tek kuralı + belirsiz girdiden istek çıkmaz (2026-11-17, iOS onarım ajanı)
 · mutasyon: x404_ajan_ondalik_mutasyon.py
 
-BULGU (26. denetim, DENETIM-TUR26-X394 § A.2 «YENİ»): `SKAjanKomut.swift:62-63` `sayi()` virgülü SİLİYORDU
-(binlik sayıyordu). «swap 1,5 sol to usdc» → miktar 15: TR oyuncu virgülle yazınca on kat para. Aynı tür
-`SKAjan.swift` `sayi` (tp · sl · trail · marj · kaldıraç) ve `fiyatOku` (koşul fiyatı): ikisi de virgülü atıyordu.
-KURAL (tek kaynak `SKAjanKomut.miktarOku`, X386 emsali «1,5» ve «1.5» aynı değer):
-  iki ayraç birlikte → sondaki ondalık, öteki binlik (gruplar üçlü) · aynı ayraç ≥2 → binlik (üçlü) ·
-  tek nokta → ondalık · tek virgül + 3 hane DEĞİL → ondalık · tek virgül + tam 3 hane («1,500») → uygulama
-  dili (KARAR 52 b, `SKParaDili`): EN binlik 1500 (bugünkü kural, prototip `parseRealTx`) · TR ondalık 1,5.
+BULGU (26. denetim X394 § A.2 «YENİ»): `SKAjanKomut.swift:62-63` `sayi()` virgülü SİLİYORDU: «swap 1,5 sol to usdc»
+→ 15. Aynı tür `SKAjan` `sayi` (tp · sl · trail · marj · kaldıraç) + `fiyatOku` (koşul). 28. denetim B1: Terminal
+formu `SKTerminalDurumu.sayi` aynı rolde İKİNCİ kural (son virgül ondalık: EN `10,000` → 10, `1,250,000` → 1250).
+KARAR (B) (28. denetim soru 5; AI Automation «Retell Agents» 690–720 sn + Strategic Marketing FORCE SUCCESS 70–145 sn):
+tek ayraç + ardından tam 3 hane (`1,500` · `1.500`) iki dilde BELİRSİZ → istek çıkmaz, yeniden sorulur.
 
-  K1 KÖK — ajan ayrıştırıcılarında (`SKAjanKomut.swift`, `SKAjan.swift`) virgülü silen kod yok
-     (`replacingOccurrences(of: ",", with: "")` ya da silme listesinde `","`).
-  K2 TEK KURAL — `SKAjanKomut.sayi`, `SKAjan.sayi`, `SKAjan.fiyatOku` sayıyı `miktarOku(…, dil:)` ile okur;
-     `Double(` ile doğrudan değil.
-  K3 DİL — `takasAyristir(_:dil:)`; `SKAjanBaglam.dil` varsayılansız; `SKAjan.komut` her ayrıştırıcıya `b.dil`
-     verir; uygulamadaki tek kurucu (`SKAjanDurumu`) `dil: AppLocale.paraDili` (cihaz bölgesi değil).
-  P  swiftc (gerçek `SK/Cekirdek` + kanonik geçit): `miktarOku` EN + TR 13 girdi · `takasAyristir` 4 cümle ·
-     `SKAjan.komut` TR 4 cümle (tp · marj · koşul · gerçek takas) — VAKA sayısı tam olmalı.
-  V  ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar, `SKAjanKomut` / `SKAjan` gövdeleri bulunur; değilse 🔴.
+  K1 KÖK — `SKAjanKomut.swift` · `SKAjan.swift` · `SKTerminalDurumu.swift`'te virgülü silen kod yok.
+  K2 TEK KURAL — `SKAjanKomut.sayi`, `SKAjan.sayiOkuma`, `SKAjan.fiyatOkuma`, `SKTerminalDurumu.okuma` sayıyı
+     `SKAjanKomut.miktarOkuma` ile okur; gövdelerinde `Double(` yok. Ayrıştırıcıda dil parametresi yok (kural dilsiz).
+  K3 BELİRSİZ — marj yolu belirsizde `SKAjanCevap(.bosSoyle)` (ön dolum yok), koşul yolu `.kosulPiyasaFiyatIste`;
+     form açılışı okunamayan tetikle gitmez; `girdiMetni` belirsiz biçim yazmaz (dolgu).
+  P  swiftc (gerçek `SK/Cekirdek` + formun üç işlevinin kaynaktan kesilmiş kopyası): okuma tablosu · takas ·
+     `SKAjan.komut` (tp · marj · kaldıraç · koşul · gerçek takas; değer ve belirsiz) · form + `girdiMetni` gidiş-dönüş.
+  E  PROTOTİP EŞLİĞİ (`agent.ts` `parseRealTx`, node ile KOŞULUR): AYNI listesi prototiple birebir; ISTISNA listesi
+     (DURUM «açık istisnalar», KARAR ile sapma) prototipten FARKLI olmalı — fark kapanırsa istisna bayat (🔴).
+  V  ÖLÇÜLEBİLİRLİK — dosyalar · gövdeler · swiftc · node · prototip; değilse 🔴. VAKA sayısı tam olmalı.
 
 Kök: `SK_X404_KOK` (mutasyon kopyası) yoksa depo kökü.
 """
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -38,41 +38,86 @@ UYG = KOK / "CryptoHighway"
 CEKIRDEK = UYG / "SK/Cekirdek"
 KOMUT = CEKIRDEK / "SKAjanKomut.swift"
 AJAN = CEKIRDEK / "SKAjan.swift"
-DURUM = UYG / "SK/Terminal/SKAjanDurumu.swift"
+FORM = UYG / "SK/Terminal/SKTerminalDurumu.swift"
+EMIR = UYG / "SK/Terminal/SKEmirPaneli.swift"
 EK = [UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
+PROTOTIP = KOK / "tools/numbers/x404_prototip_takas.mjs"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
-PROBE = r'''
+# (girdi, beklenen okuma) — dilden bağımsız.
+OKUMA = [
+    ("1,5", "1.5"), ("1.5", "1.5"), ("1,500", "belirsiz"), ("1.500", "belirsiz"), ("0,05", "0.05"), ("15", "15.0"),
+    ("10,000", "belirsiz"), ("187.125", "belirsiz"), ("12,50", "12.5"), ("0,500", "0.5"), ("1234,567", "1234.567"),
+    ("1,250.5", "1250.5"), ("1.250,5", "1250.5"), ("1,250,000", "1250000.0"), ("1.250.000", "1250000.0"),
+    ("1,2,3", "gecersiz"), ("1.", "gecersiz"), ("1,250.5.0", "gecersiz"), ("", "gecersiz"),
+]
+# Prototiple BİREBİR kalan takas cümleleri.
+AYNI = ["swap 2 sol to usdc", "swap 1.5 sol to usdc", "sell 0.05 sol", "buy 2.5 sol",
+        "swap $1,250.5 usdc for keys", "swap 1,250,000 usdc for keys", "swap 1.25 sol to jup"]
+# KARAR ile sapma (DURUM açık istisnalar · X404): prototip virgülü siler.
+ISTISNA = {
+    "swap 1,5 sol to usdc": "1.5",        # prototip 15
+    "sell 0,05 sol": "0.05",              # prototip 5
+    "swap 1,500 sol to usdc": "nil",      # prototip 1500 — (B) belirsiz
+    "swap 1.500 sol to usdc": "nil",      # prototip 1.5 — (B) belirsiz
+    "swap 1.250,5 usdc for keys": "1250.5",  # prototip 1.2505
+}
+KOMUT_VAKA = 11
+FORM_VAKA = 5 + 12
+
+
+def swift_dizi(xs: list[str]) -> str:
+    return "[" + ", ".join(json.dumps(x, ensure_ascii=False) for x in xs) + "]"
+
+
+def probe(form_kopya: str) -> str:
+    okuma = ", ".join(f"({json.dumps(g, ensure_ascii=False)}, {json.dumps(b)})" for g, b in OKUMA)
+    return r'''
 import Foundation
 func g(_ v: Double?) -> String { v.map { "\($0)" } ?? "nil" }
+func o(_ x: SKMiktarOkuma) -> String {
+  switch x { case .deger(let v): return "\(v)"; case .belirsiz: return "belirsiz"; case .gecersiz: return "gecersiz" }
+}
 func vaka(_ ad: String, _ s: String, _ b: String) { print(s == b ? "OK \(ad)" : "FAIL \(ad): «\(s)» ≠ «\(b)»") }
+enum SKTerminalDurumuKopya {
+''' + form_kopya + r'''
+}
 @main enum X404Probe { static func main() {
-  // (girdi, EN, TR)
-  let tablo: [(String, String, String)] = [
-    ("1,5", "1.5", "1.5"), ("1.5", "1.5", "1.5"), ("1,500", "1500.0", "1.5"), ("0,05", "0.05", "0.05"),
-    ("15", "15.0", "15.0"), ("1.500", "1.5", "1.5"), ("1,250.5", "1250.5", "1250.5"),
-    ("1.250,5", "1250.5", "1250.5"), ("1,250,000", "1250000.0", "1250000.0"), ("0,500", "0.5", "0.5"),
-    ("1,2,3", "nil", "nil"), ("1.", "nil", "nil"), ("1,250.5.0", "nil", "nil"),
-  ]
-  for (girdi, en, tr) in tablo {
-    vaka("miktarOku EN «\(girdi)»", g(SKAjanKomut.miktarOku(girdi, dil: .en)), en)
-    vaka("miktarOku TR «\(girdi)»", g(SKAjanKomut.miktarOku(girdi, dil: .tr)), tr)
-  }
-  let tx: [(String, SKParaDili, String)] = [
-    ("swap 1,5 sol to usdc", .tr, "1.5"), ("swap 1,5 sol to usdc", .en, "1.5"),
-    ("swap $1,250.5 usdc for keys", .en, "1250.5"), ("sell 0,05 sol", .tr, "0.05"),
-  ]
-  for (c, d, b) in tx { vaka("takasAyristir \(d) «\(c)»", g(SKAjanKomut.takasAyristir(c, dil: d)?.miktar), b) }
+  for (girdi, b) in [''' + okuma + r'''] as [(String, String)] { vaka("okuma «\(girdi)»", o(SKAjanKomut.miktarOkuma(girdi)), b) }
+  for t in ''' + swift_dizi(AYNI + list(ISTISNA)) + r''' { print("TX\t\(t)\t\(g(SKAjanKomut.takasAyristir(t)?.miktar))") }
   let bg = SKAjanBaglam(kaldirac: 2, klavyeAdi: nil, kademe: .paragon, mod: .fun, sembol: "BTC",
-                        fiyatlar: ["BTC": 84_000, "SOL": 200], izlenen: ["SOL"], dil: .tr)
-  func eylem(_ t: String) -> SKAjanEylem? { SKAjan.komut(t, bg).eylem }
-  if case .tetikler(let tp, _, _)? = eylem("tp 1,5") { vaka("komut TR «tp 1,5»", g(tp), "1.5") } else { vaka("komut TR «tp 1,5»", "eylem yok", "1.5") }
-  if case .onDoldur(_, _, let m)? = eylem("long sol 1,5") { vaka("komut TR «long sol 1,5»", g(m), "1.5") } else { vaka("komut TR «long sol 1,5»", "eylem yok", "1.5") }
-  if case .kosul(let k)? = eylem("alert sol above 82,5") { vaka("komut TR «alert sol above 82,5»", g(k.fiyat), "82.5") } else { vaka("komut TR «alert sol above 82,5»", "eylem yok", "82.5") }
-  if case .gercekTakas(let t)? = eylem("swap 1,5 sol to usdc on jupiter") { vaka("komut TR gerçek takas «1,5»", g(t.miktar), "1.5") } else { vaka("komut TR gerçek takas «1,5»", "eylem yok", "1.5") }
+                        fiyatlar: ["BTC": 84_000, "SOL": 200], izlenen: ["SOL"])
+  func c(_ t: String) -> SKAjanCevap { SKAjan.komut(t, bg) }
+  func k(_ ad: String, _ t: String, _ b: String, _ f: (SKAjanCevap) -> String) { vaka("komut «\(t)» \(ad)", f(c(t)), b) }
+  k("tp", "tp 1,5", "1.5") { if case .tetikler(let tp, _, _)? = $0.eylem { return g(tp) }; return "eylem yok" }
+  k("belirsiz tp yeniden sorar", "tp 1,500", "evet") { $0.eylem == nil && $0.soz == .tetikSayiIste(alan: "tp") ? "evet" : "\($0.soz)" }
+  k("marj", "long sol 1,5", "1.5") { if case .onDoldur(_, _, let m)? = $0.eylem { return g(m) }; return "eylem yok" }
+  k("marj binlik", "long sol 1,250,000", "1250000.0") { if case .onDoldur(_, _, let m)? = $0.eylem { return g(m) }; return "eylem yok" }
+  k("belirsiz marj istek yok", "long sol 1,500", "evet") { $0.eylem == nil && $0.soz == .bosSoyle ? "evet" : "\($0.soz)" }
+  k("belirsiz marj (nokta) istek yok", "long sol 1.500", "evet") { $0.eylem == nil && $0.soz == .bosSoyle ? "evet" : "\($0.soz)" }
+  k("belirsiz kaldıraç notu yok", "long sol 250 2.500x", "250.0 · not yok") {
+    if case .emirHazir(_, _, let m, let n) = $0.soz { return "\(g(m)) · \(n == nil ? "not yok" : "not var")" }; return "\($0.soz)" }
+  k("koşul", "alert sol above 82,5", "82.5") { if case .kosul(let x)? = $0.eylem { return g(x.fiyat) }; return "eylem yok" }
+  k("belirsiz koşul yeniden sorar", "alert sol above 82,500", "evet") { $0.eylem == nil && $0.soz == .kosulPiyasaFiyatIste ? "evet" : "\($0.soz)" }
+  k("gerçek takas", "swap 1,5 sol to usdc on jupiter", "1.5") { if case .gercekTakas(let x)? = $0.eylem { return g(x.miktar) }; return "eylem yok" }
+  k("belirsiz takas yeniden sorar", "swap 1,500 sol to usdc on jupiter", "evet") { $0.eylem == nil && $0.soz == .gercekTakasSoyle ? "evet" : "\($0.soz)" }
+  for (t, b) in [("10,000", "nil"), ("1,250,000", "1250000.0"), ("1 250,5", "1250.5"), ("1,5", "1.5"), ("1.500", "nil")] {
+    vaka("form «\(t)»", g(SKTerminalDurumuKopya.sayi(t)), b)
+  }
+  for v in [187.125, 1.5, 1500, 0.125, 12.345, 82000.5] {
+    for d in [SKParaDili.en, .tr] {
+      let m = SKTerminalDurumuKopya.girdiMetni(v, dil: d)
+      vaka("girdiMetni \(v) \(d) «\(m)» geri okunur", g(SKTerminalDurumuKopya.sayi(m)), g(v))
+    }
+  }
 }}
 '''
-VAKA = 13 * 2 + 4 + 4
+
+
+VAKA = 47   # okuma 19 + komut 11 + form 17 — literal: tablodan satır düşerse vakum yakalar
+if len(OKUMA) + KOMUT_VAKA + FORM_VAKA != VAKA:
+    print(f"🔴 VAKUM: vaka tablosu {len(OKUMA) + KOMUT_VAKA + FORM_VAKA} ≠ {VAKA} (V · tablo kısaldı)")
+    sys.exit(1)
 
 
 def kodsuz(s: str) -> str:
@@ -96,13 +141,10 @@ def oku(p: Path, yasa: dict[str, list[str]]) -> str:
 
 
 def govde(s: str, imza: str) -> str:
-    """`imza` ile başlayan işlevin gövdesi (süslü parantez dengesi)."""
     i = s.find(imza)
     if i < 0:
         return ""
     j = s.find("{", i)
-    if j < 0:
-        return ""
     d = 0
     for k in range(j, len(s)):
         d += {"{": 1, "}": -1}.get(s[k], 0)
@@ -111,38 +153,39 @@ def govde(s: str, imza: str) -> str:
     return ""
 
 
-def yurut(yasa: dict[str, list[str]]) -> int:
+def yurut(form_kopya: str, yasa: dict[str, list[str]]) -> tuple[int, dict[str, str]]:
     kaynaklar = sorted(CEKIRDEK.glob("*.swift")) + EK
     eksik = [p.name for p in kaynaklar if not p.is_file()]
     if eksik or len(kaynaklar) < 20:
         yasa["V"].append(f"çekirdek eksik ({len(kaynaklar)} dosya; yok: {eksik})")
-        return 0
-    swiftc = ["xcrun", "swiftc"]
+        return 0, {}
+    kod = probe(form_kopya)
     env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
-    ozet = hashlib.sha256(PROBE.encode())
+    ozet = hashlib.sha256(kod.encode())
     for k in kaynaklar:
         ozet.update(k.read_bytes())
     try:
-        ozet.update(subprocess.run([*swiftc, "--version"], env=env, capture_output=True, text=True, timeout=60).stdout.encode())
+        ozet.update(subprocess.run(["xcrun", "swiftc", "--version"], env=env, capture_output=True, text=True,
+                                   timeout=60).stdout.encode())
     except (FileNotFoundError, subprocess.TimeoutExpired) as e:
         yasa["V"].append(f"swiftc koşulamadı: {e}")
-        return 0
+        return 0, {}
     # Önbellek DERLEMEYİ atlar, DENETİMİ değil: anahtar bütün kaynakların özeti; ikili her koşuda çalışır.
     ikili = Path(tempfile.gettempdir()) / f"sk-x404-{ozet.hexdigest()[:16]}"
     if not ikili.is_file():
         with tempfile.TemporaryDirectory(prefix="x404-") as t:
             src = Path(t) / "probe.swift"
-            src.write_text(PROBE, encoding="utf-8")
+            src.write_text(kod, encoding="utf-8")
             try:
-                d = subprocess.run([*swiftc, "-parse-as-library", *map(str, kaynaklar), str(src), "-o", str(Path(t) / "p")],
-                                   env=env, capture_output=True, text=True, timeout=900)
+                d = subprocess.run(["xcrun", "swiftc", "-parse-as-library", *map(str, kaynaklar), str(src),
+                                    "-o", str(Path(t) / "p")], env=env, capture_output=True, text=True, timeout=900)
             except (FileNotFoundError, subprocess.TimeoutExpired) as e:
                 yasa["V"].append(f"swiftc koşulamadı: {e}")
-                return 0
+                return 0, {}
             if d.returncode != 0:
                 hata = [x for x in d.stderr.splitlines() if "error:" in x][:1] or d.stderr.strip().splitlines()[-1:]
                 yasa["P"].append(f"swiftc derlenmedi: {hata[0][:200] if hata else ''}")
-                return 0
+                return 0, {}
             for eski in Path(tempfile.gettempdir()).glob("sk-x404-*"):
                 try:
                     eski.unlink()
@@ -154,70 +197,109 @@ def yurut(yasa: dict[str, list[str]]) -> int:
         k = subprocess.run([str(ikili)], capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as e:
         yasa["V"].append(f"probe koşulamadı: {e}")
-        return 0
+        return 0, {}
     satir = k.stdout.splitlines()
+    tx = {p[1]: p[2] for p in (x.split("\t") for x in satir if x.startswith("TX\t")) if len(p) == 3}
     ok = [x for x in satir if x.startswith("OK ")]
-    yasa["P"].extend(x for x in satir if not x.startswith("OK "))
+    yasa["P"].extend(x for x in satir if not x.startswith("OK ") and not x.startswith("TX\t"))
     if k.returncode != 0:
         yasa["P"].append(f"probe çıkış kodu {k.returncode}")
     if len(ok) != VAKA and not yasa["P"]:
         yasa["V"].append(f"vakalar eksik ({len(ok)}/{VAKA})")
-    return len(ok)
+    return len(ok), tx
+
+
+def esles(tx: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    """E · prototipin kendi `parseRealTx`i ile karşılaştırma."""
+    node = shutil.which("node")
+    if not node or not PROTOTIP.is_file():
+        yasa["V"].append("node ya da prototip ölçeri yok — prototip eşliği ÖLÇÜLEMEDİ")
+        return 0
+    cumleler = AYNI + list(ISTISNA)
+    try:
+        p = subprocess.run([node, str(PROTOTIP)], input="\n".join(cumleler) + "\n", capture_output=True, text=True,
+                           timeout=120, cwd=str(KOK))
+    except subprocess.TimeoutExpired:
+        yasa["V"].append("prototip ölçeri zaman aşımı")
+        return 0
+    if p.returncode != 0:
+        yasa["V"].append(f"prototip ölçülemedi: {(p.stderr.strip().splitlines() or ['?'])[-1][:160]}")
+        return 0
+    proto = {r["metin"]: ("nil" if r["miktar"] is None else str(float(r["miktar"]))) for r in json.loads(p.stdout)["sonuc"]}
+    n = 0
+    for t in cumleler:
+        if t not in tx or t not in proto:
+            yasa["V"].append(f"E: «{t}» bir tarafta ölçülmedi")
+            continue
+        n += 1
+        if t in ISTISNA:
+            if tx[t] != ISTISNA[t]:
+                yasa["E"].append(f"istisna «{t}»: Swift {tx[t]} ≠ beklenen {ISTISNA[t]}")
+            if proto[t] == tx[t]:
+                yasa["E"].append(f"istisna «{t}» bayat: prototip de {proto[t]} (DURUM istisnası kapanmalı)")
+        elif tx[t] != proto[t]:
+            yasa["E"].append(f"«{t}»: Swift {tx[t]} ≠ prototip {proto[t]} (adsız sapma)")
+    return n
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("K1", "K2", "K3", "P", "V")}
-    komut = kodsuz(oku(KOMUT, yasa))
-    ajan = kodsuz(oku(AJAN, yasa))
-    durum = kodsuz(oku(DURUM, yasa))
-    k_sayi = govde(komut, "private static func sayi(")
-    a_sayi = govde(ajan, "static func sayi(")
-    a_fiyat = govde(ajan, "static func fiyatOku(")
-    a_komut = govde(ajan, "public static func komut(")
-    a_kosul = govde(ajan, "static func kosulCevabi(")
-    for ad, g in (("SKAjanKomut.sayi", k_sayi), ("SKAjan.sayi", a_sayi), ("SKAjan.fiyatOku", a_fiyat),
-                  ("SKAjan.komut", a_komut), ("SKAjan.kosulCevabi", a_kosul),
-                  ("SKAjanKomut.miktarOku", govde(komut, "static func miktarOku("))):
-        if not g:
+    yasa: dict[str, list[str]] = {k: [] for k in ("K1", "K2", "K3", "P", "E", "V")}
+    komut, ajan, form, emir = (kodsuz(oku(p, yasa)) for p in (KOMUT, AJAN, FORM, EMIR))
+    g = {
+        "SKAjanKomut.sayi": govde(komut, "private static func sayi("),
+        "SKAjanKomut.miktarOkuma": govde(komut, "static func miktarOkuma("),
+        "SKAjan.sayiOkuma": govde(ajan, "static func sayiOkuma("),
+        "SKAjan.fiyatOkuma": govde(ajan, "static func fiyatOkuma("),
+        "SKAjan.komut": govde(ajan, "public static func komut("),
+        "SKAjan.kosulCevabi": govde(ajan, "static func kosulCevabi("),
+        "SKTerminalDurumu.girdiMetni": govde(form, "nonisolated static func girdiMetni("),
+        "SKTerminalDurumu.sayi": govde(form, "static func sayi("),
+        "SKTerminalDurumu.okuma": govde(form, "static func okuma("),
+        "SKEmirPaneli.ac": govde(emir, "private func ac("),
+    }
+    for ad, v in g.items():
+        if not v:
             yasa["V"].append(f"{ad} gövdesi bulunamadı (nöbet neyi sınıyor?)")
-    for ad, s in (("SKAjanKomut.swift", komut), ("SKAjan.swift", ajan)):
+    for ad, s in (("SKAjanKomut.swift", komut), ("SKAjan.swift", ajan), ("SKTerminalDurumu.swift", form)):
         for i, l in enumerate(s.split("\n"), 1):
             if re.search(r'replacingOccurrences\(of:\s*",",\s*with:\s*""\)', l) or re.search(r'for c in \[[^\]]*","', l):
                 yasa["K1"].append(f"{ad}:{i} virgül siliniyor (binlik sayılıyor): {l.strip()[:90]}")
-    for ad, g in (("SKAjanKomut.sayi", k_sayi), ("SKAjan.sayi", a_sayi), ("SKAjan.fiyatOku", a_fiyat)):
-        if g and not re.search(r"miktarOku\([^\n]*dil: dil\)", g):
-            yasa["K2"].append(f"{ad}: sayı `miktarOku(…, dil: dil)` ile okunmuyor")
-        if g and re.search(r"\bDouble\(", g):
+    for ad in ("SKAjanKomut.sayi", "SKAjan.sayiOkuma", "SKAjan.fiyatOkuma", "SKTerminalDurumu.okuma"):
+        v = g[ad]
+        if v and not re.search(r"\b(SKAjanKomut\.)?miktarOku(ma)?\(", v):
+            yasa["K2"].append(f"{ad}: sayı `SKAjanKomut.miktarOkuma` ile okunmuyor")
+        if v and re.search(r"\bDouble\(", v):
             yasa["K2"].append(f"{ad}: `Double(` ile doğrudan ayrıştırma (kural atlanıyor)")
-    if not re.search(r"public static func takasAyristir\(_ metin: String, dil: SKParaDili\)", komut):
-        yasa["K3"].append("SKAjanKomut.takasAyristir dili almıyor (`dil: SKParaDili`, varsayılansız)")
-    if len(re.findall(r"let miktar = sayi\(g\[1\], dil: dil\)", komut)) != 3:
-        yasa["K3"].append("takasAyristir: swap / buy / sell üç dalı da `sayi(g[1], dil: dil)` değil")
-    if not re.search(r"public var dil: SKParaDili\s*\n", ajan) or re.search(r"\bdil: SKParaDili\s*=", ajan):
-        yasa["K3"].append("SKAjanBaglam.dil yok ya da varsayılanlı (her çağıran dilini yazar)")
-    if a_komut:
-        if "SKAjanKomut.takasAyristir(text, dil: b.dil)" not in a_komut:
-            yasa["K3"].append("SKAjan.komut: gerçek takas `takasAyristir(text, dil: b.dil)` değil")
-        n = len(re.findall(r"\bsayi\([^\n]*?dil: b\.dil\)", a_komut))
-        ciplak = re.findall(r"\bsayi\((?![^\n]*dil:)[^\n]*", a_komut)
-        if n < 4 or ciplak:
-            yasa["K3"].append(f"SKAjan.komut: `sayi(…, dil: b.dil)` {n} yerde (≥4: tp · marj seçimi · marj · kaldıraç); dilsiz: {ciplak[:1]}")
-    if a_kosul and "fiyatOku($0, dil: b.dil)" not in a_kosul:
-        yasa["K3"].append("SKAjan.kosulCevabi: koşul fiyatı `fiyatOku($0, dil: b.dil)` değil")
-    kurucu = [f for f in UYG.rglob("*.swift") if "SKAjanBaglam(" in kodsuz(f.read_text(encoding="utf-8")) and f != AJAN]
-    if [f.name for f in kurucu] != ["SKAjanDurumu.swift"]:
-        yasa["K3"].append(f"SKAjanBaglam kurucusu beklenmedik yerde: {[f.name for f in kurucu]}")
-    if durum and not re.search(r"SKAjanBaglam\((?:(?!SKAjan\.komut).)*?dil: AppLocale\.paraDili\)\s*\n\s*let c = SKAjan\.komut\(temiz, b\)", durum, re.S):
-        yasa["K3"].append("SKAjanDurumu: bağlamın dili `AppLocale.paraDili` değil (uygulama dili, KARAR 52 b)")
-    vaka = yurut(yasa)
+    if g["SKTerminalDurumu.sayi"] and "okuma(s).deger" not in g["SKTerminalDurumu.sayi"]:
+        yasa["K2"].append("SKTerminalDurumu.sayi: formun okunuşu `okuma(s).deger` değil (ikinci kural)")
+    if re.search(r"func (miktarOkuma|miktarOku|takasAyristir|sayi|sayiOkuma|fiyatOkuma)\([^)]*dil:", komut + ajan):
+        yasa["K2"].append("ayrıştırıcı dil alıyor: KARAR (B) kuralı dilsizdir (belirsiz iki dilde de belirsiz)")
+    m = g["SKAjan.komut"]
+    if m and not re.search(r"sayiKelimeleri\.contains\(where: \{ sayiOkuma\(\$0\) == \.belirsiz \}\) \{ return SKAjanCevap\(\.bosSoyle\) \}", m):
+        yasa["K3"].append("SKAjan.komut: belirsiz marj `SKAjanCevap(.bosSoyle)` dönmüyor (ön dolum çıkabilir)")
+    if g["SKAjan.kosulCevabi"] and not re.search(r"if okumalar\.contains\(\.belirsiz\) \{ return SKAjanCevap\(\.kosulPiyasaFiyatIste\) \}", g["SKAjan.kosulCevabi"]):
+        yasa["K3"].append("SKAjan.kosulCevabi: belirsiz fiyat yeniden sorulmuyor")
+    ac = g["SKEmirPaneli.ac"]
+    if ac and not re.search(r"guard \[durum\.tpMetni, durum\.slMetni, durum\.trailMetni\]\.allSatisfy\(", ac):
+        yasa["K3"].append("SKEmirPaneli.ac: okunamayan / belirsiz tetikle açılış gidiyor (tetik sessizce düşer)")
+    if ac and ac.find("allSatisfy(") > ac.find("SKAcilisIstegi(") >= 0:
+        yasa["K3"].append("SKEmirPaneli.ac: tetik denetimi istekten SONRA")
+    if g["SKTerminalDurumu.girdiMetni"] and "== .belirsiz" not in g["SKTerminalDurumu.girdiMetni"]:
+        yasa["K3"].append("girdiMetni: uygulama belirsiz biçim yazabiliyor (`187.125` ön dolumu okunmaz)")
+    kopya = "\n".join(g[k].replace("nonisolated ", "") for k in ("SKTerminalDurumu.girdiMetni", "SKTerminalDurumu.sayi",
+                                                                  "SKTerminalDurumu.okuma") if g[k])
+    vaka, tx = yurut(kopya, yasa) if kopya.count("static func") == 3 else (0, {})
+    n_e = esles(tx, yasa) if tx else 0
+    if tx == {} and not yasa["P"] and not yasa["V"]:
+        yasa["V"].append("takas çıktısı yok (E ölçülemedi)")
     kirmizi = [f"{k} · {m}" for k, v in yasa.items() for m in v]
     if kirmizi:
         for m in kirmizi:
             print("  🔴", m)
         print(f"🔴 x404_ajan_ondalik: {len(kirmizi)} ihlal")
         return 1
-    print(f"✅ x404_ajan_ondalik: K1 virgül silen 0 · K2 üç ayrıştırıcı tek kural · K3 dil bağlamdan (AppLocale.paraDili) · "
-          f"P swiftc {vaka}/{VAKA} vaka (EN+TR «1,5» «1.5» «1,500» «0,05» «15» …)")
+    print(f"✅ x404_ajan_ondalik: K1 virgül silen 0 · K2 ajan + form tek kural (dilsiz) · K3 belirsizden istek yok · "
+          f"P swiftc {vaka}/{VAKA} vaka · E prototip {n_e} cümle ({len(AYNI)} aynı · {len(ISTISNA)} adlı istisna)")
     return 0
 
 

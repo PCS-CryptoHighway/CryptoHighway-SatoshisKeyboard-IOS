@@ -130,27 +130,21 @@ final class SKTerminalDurumu {
     /// (`0,30000000000000004`) ya da üs (`1e-05`) basamaz.
     nonisolated static func girdiMetni(_ v: Double, hane: Int? = nil, dil: SKParaDili) -> String {
         let ham = SKSayi.sayi(v, hane: hane.map { $0...$0 } ?? 0...8, dil: .en, gruplama: false)
-        return ham.replacingOccurrences(of: ".", with: dil.ondalik)
+        // X404 · KARAR (B): uygulamanın yazdığı sayı belirsiz biçime düşmez — `187.125`
+        // (1-3 hane + tam 3 ondalık) okurken belirsizdir; sona sıfır eklenir (`187,1250`), değer aynı.
+        let dolgu = SKAjanKomut.miktarOkuma(ham) == .belirsiz ? "0" : ""
+        return ham.replacingOccurrences(of: ".", with: dil.ondalik) + dolgu
     }
 
-    /// "1,250.50" · "1250,5" · "1250" → 1250.5 (oyuncu yazımı; virgül de nokta da).
-    static func sayi(_ s: String) -> Double? {
-        let t = s.replacingOccurrences(of: " ", with: "")
-        guard !t.isEmpty else { return nil }
-        // Hem "1,250.50" hem "1250,50": son ayraç ondalıktır.
-        let sonVirgul = t.lastIndex(of: ","), sonNokta = t.lastIndex(of: ".")
-        // K6 · I-K6-2: TR `1.250,50` → 125050 (100 kat) basıyordu — virgülün
-        // indeksi `t`ninken noktası silinmiş dizede aranıyordu. RN `girdiSayisi`
-        // gibi: sol yandaki iki ayraç da binliktir, sağ yan ondalıktır.
-        var temiz = t
-        if let v = sonVirgul, sonNokta == nil || v > sonNokta! {
-            let ayrac: (Character) -> Bool = { $0 == "." || $0 == "," }
-            temiz = String(t[..<v].filter { !ayrac($0) }) + "." + String(t[t.index(after: v)...].filter { !ayrac($0) })
-        } else {
-            temiz = t.replacingOccurrences(of: ",", with: "")
-        }
-        guard let d = Double(temiz), d.isFinite, d >= 0 else { return nil }
-        return d
+    /// Oyuncunun yazdığı sayı → değer; belirsiz (`1,500` · `1.500`) ve okunamayan → `nil`.
+    /// X404 · 28. denetim B1: kural SK·AI ile TEK (`SKAjanKomut.miktarOkuma`). Önce burada
+    /// ayrı bir kural vardı (son virgül hep ondalık): EN `10,000` → 10 (ajan 10000),
+    /// `1,250,000` → 1250 — aynı rolde 1000 kat fark.
+    static func sayi(_ s: String) -> Double? { okuma(s).deger }
+
+    /// Alanın okunuşu (boşluklar atılır). `belirsiz` alanla açılış yapılmaz (`SKEmirPaneli.ac`).
+    static func okuma(_ s: String) -> SKMiktarOkuma {
+        SKAjanKomut.miktarOkuma(s.replacingOccurrences(of: " ", with: ""))
     }
 }
 

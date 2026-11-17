@@ -218,6 +218,10 @@ struct SKEmirPaneli: View {
         // X262 · S1: teminat boş / 0 iken basış SESSİZ kalmaz (pilot `OrderPanel.tsx:96-99` «Enter a margin first»;
         // Onay 284 web baytı). Tuşun görünümü değişmez (tuş = onay, M1D §2.6).
         guard let m = durum.marj, m > 0 else { durum.durum(.teminatYok, kaynak: .acilis); return }
+        // X404 · KARAR (B): yazılı ama okunamayan / belirsiz tetik (`187,125`) sessizce DÜŞMEZ — açılış o
+        // tetik olmadan gitmez. Oyuncuya söz Onay'la gelecek (yeni söz uydurulmaz); bant değişmez.
+        guard [durum.tpMetni, durum.slMetni, durum.trailMetni].allSatisfy({ $0.trimmingCharacters(in: .whitespaces).isEmpty
+                                                                        || SKTerminalDurumu.sayi($0) != nil }) else { return }
         odak = nil
         durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
         durum.mesgulYap(true)

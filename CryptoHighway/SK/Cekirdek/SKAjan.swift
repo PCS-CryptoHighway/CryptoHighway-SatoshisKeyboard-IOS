@@ -190,19 +190,16 @@ public struct SKAjanBaglam: Sendable {
     /// Günlük Görevler açık mı (`QuestHomeViewModel.home?.available`); bilinmiyorsa `nil`
     /// → yer cümlesi var, düğme yok (KARAR 61: cümle yalnız doğruyken).
     public var gorevlerAcik: Bool? = nil
-    /// Uygulama dili (KARAR 52 b): yazılan sayının ayracını çözer (X404,
-    /// `SKAjanKomut.miktarOku`). Varsayılan YOK (`SKParaDili` kuralı).
-    public var dil: SKParaDili
 
     public init(kaldirac: Double? = nil, klavyeAdi: String? = nil, kademe: SKKademe? = nil, mod: SKMod? = nil,
                 sembol: String? = nil, fiyatlar: [String: Double] = [:],
                 bakiye: (usd: Double, gold: Double?, h2o: Double?)? = nil,
                 pozisyonlar: [SKAjanPozisyon] = [], izlenen: [String] = [], kosulSayisi: Int = 0,
-                denemeKlavyesi: Bool = false, gorevlerAcik: Bool? = nil, dil: SKParaDili) {
+                denemeKlavyesi: Bool = false, gorevlerAcik: Bool? = nil) {
         self.kaldirac = kaldirac; self.klavyeAdi = klavyeAdi; self.kademe = kademe; self.mod = mod
         self.sembol = sembol; self.fiyatlar = fiyatlar; self.bakiye = bakiye
         self.pozisyonlar = pozisyonlar; self.izlenen = izlenen; self.kosulSayisi = kosulSayisi
-        self.denemeKlavyesi = denemeKlavyesi; self.gorevlerAcik = gorevlerAcik; self.dil = dil
+        self.denemeKlavyesi = denemeKlavyesi; self.gorevlerAcik = gorevlerAcik
     }
 }
 
@@ -310,24 +307,30 @@ public enum SKAjan {
         }
     }
 
-    /// `toNumber`: `$`, `%`, `x` atılır; ayraçları `SKAjanKomut.miktarOku`
-    /// çözer (X404: virgül eskiden hep silinirdi, TR «tp 1,5» → 15).
-    static func sayi(_ s: String, dil: SKParaDili) -> Double {
+    /// `toNumber`: `$`, `%`, `x` atılır; ayraçları `SKAjanKomut.miktarOkuma`
+    /// çözer (X404: virgül eskiden hep silinirdi, TR «tp 1,5» → 15). Belirsiz
+    /// (`1,500`) ve okunamayan → `.nan` (istek yok, yeniden sorulur).
+    static func sayi(_ s: String) -> Double { sayiOkuma(s).deger ?? .nan }
+
+    static func sayiOkuma(_ s: String) -> SKMiktarOkuma {
         var t = s
         for c in ["$", "%", "x", "X"] { t = t.replacingOccurrences(of: c, with: "") }
-        return SKAjanKomut.miktarOku(t, dil: dil) ?? .nan
+        return SKAjanKomut.miktarOkuma(t)
     }
 
     /// `parsePrice`: `>`, `<`, `>=`, `<=` öneki atılır; `$1,250.5` ve `82k` okunur
-    /// (ayraçlar `SKAjanKomut.miktarOku`, X404).
-    static func fiyatOku(_ kelime: String, dil: SKParaDili) -> Double {
+    /// (ayraçlar `SKAjanKomut.miktarOkuma`, X404).
+    static func fiyatOku(_ kelime: String) -> Double { fiyatOkuma(kelime).deger ?? .nan }
+
+    static func fiyatOkuma(_ kelime: String) -> SKMiktarOkuma {
         var w = kelime
         for onek in [">=", "<=", ">", "<"] where w.hasPrefix(onek) { w = String(w.dropFirst(onek.count)); break }
-        guard eslesir(#"^\$?\d(?:[\d.,]*\d)?k?$"#, w) else { return .nan }
+        guard eslesir(#"^\$?\d(?:[\d.,]*\d)?k?$"#, w) else { return .gecersiz }
         var t = w
         for c in ["$", "k"] { t = t.replacingOccurrences(of: c, with: "") }
-        guard let n = SKAjanKomut.miktarOku(t, dil: dil) else { return .nan }
-        return w.hasSuffix("k") ? n * 1_000 : n
+        let o = SKAjanKomut.miktarOkuma(t)
+        guard case .deger(let n) = o else { return o }
+        return .deger(w.hasSuffix("k") ? n * 1_000 : n)
     }
 
     static func piyasalar(_ kelimeler: [String]) -> [String] {
@@ -370,7 +373,7 @@ public enum SKAjan {
 
         let takasFiili = eslesir(#"\b(buy|sell|swap)\b"#, text)
         if takasFiili && eslesir(#"\bjupiter\b|\bon-?chain\b|\bmy wallet\b|\breal\b"#, text) {
-            guard let tx = SKAjanKomut.takasAyristir(text, dil: b.dil) else { return SKAjanCevap(.gercekTakasSoyle) }
+            guard let tx = SKAjanKomut.takasAyristir(text) else { return SKAjanCevap(.gercekTakasSoyle) }
             return SKAjanCevap(.gercekTakasHazir(tx), .gercekTakas(tx))
         }
         if takasFiili && eslesir(#"\b(h2o|keys|usdc)\b"#, text) {
@@ -388,7 +391,7 @@ public enum SKAjan {
         }
 
         if words[0] == "tp" || words[0] == "sl" || words[0] == "trail" {
-            let deger = sayi(words.count > 1 ? words[1] : "", dil: b.dil)
+            let deger = sayi(words.count > 1 ? words[1] : "")
             guard deger > 0 else { return SKAjanCevap(.tetikSayiIste(alan: words[0])) }
             let eylem: SKAjanEylem = words[0] == "trail" ? .tetikler(tp: nil, sl: nil, trailPct: deger)
                 : words[0] == "tp" ? .tetikler(tp: deger, sl: nil, trailPct: nil)
@@ -446,12 +449,16 @@ public enum SKAjan {
         let yon: SKYon? = words.contains(where: { $0 == "long" || $0 == "buy" }) ? .long
             : words.contains(where: { $0 == "short" || $0 == "sell" }) ? .short : nil
         if !soru && (yon != nil || (piyasa != nil && words.count <= 3)) {
-            let miktarKelimesi = words.first { eslesir(#"^\$?\d(?:[\d.,]*\d)?$"#, $0) && !sayi($0, dil: b.dil).isNaN }
+            let sayiKelimeleri = words.filter { eslesir(#"^\$?\d(?:[\d.,]*\d)?$"#, $0) }
+            // X404 · KARAR (B): belirsiz marj (`1,500`) → istek YOK. Marjın kendi yeniden-sor sözü
+            // Onay'la gelene dek var olan genel yönlendirme (`sk.ajan.bos`, «long sol 250»); ön dolum yok.
+            if sayiKelimeleri.contains(where: { sayiOkuma($0) == .belirsiz }) { return SKAjanCevap(.bosSoyle) }
+            let miktarKelimesi = sayiKelimeleri.first { !sayi($0).isNaN }
             let kaldiracKelimesi = words.first { eslesir(#"^\d+(\.\d+)?x$"#, $0) }
-            let marj = miktarKelimesi.map { sayi($0, dil: b.dil) }
+            let marj = miktarKelimesi.map(sayi)
             var notu: SKAjanKaldiracNotu?
-            if let kk = kaldiracKelimesi, let k = b.kaldirac, sayi(kk, dil: b.dil) != k {
-                notu = SKAjanKaldiracNotu(klavyeAdi: b.klavyeAdi, kaldirac: k, istenen: sayi(kk, dil: b.dil))
+            if let kk = kaldiracKelimesi, let k = b.kaldirac, case let istenen = sayi(kk), !istenen.isNaN, istenen != k {
+                notu = SKAjanKaldiracNotu(klavyeAdi: b.klavyeAdi, kaldirac: k, istenen: istenen)
             }
             return SKAjanCevap(.emirHazir(yon: yon, sembol: piyasa, marj: marj, kaldiracNotu: notu),
                                .onDoldur(sembol: piyasa, yon: yon, marj: marj))
@@ -499,7 +506,10 @@ public enum SKAjan {
         let kademeAdi = kademeAdi(b.kademe)
         if kapsam.kosul == 0 { return SKAjanCevap(.kosulKademeKapali(kademeAdi: kademeAdi, izlemeKapasitesi: kapsam.izleme)) }
         let piyasa = piyasalar(words).first ?? b.sembol
-        let fiyat = words.map { fiyatOku($0, dil: b.dil) }.first { $0 > 0 }
+        // X404 · KARAR (B): belirsiz fiyat (`1,500`) → koşul YOK, yeniden sorulur.
+        let okumalar = words.map(fiyatOkuma)
+        if okumalar.contains(.belirsiz) { return SKAjanCevap(.kosulPiyasaFiyatIste) }
+        let fiyat = okumalar.compactMap(\.deger).first { $0 > 0 }
         guard let piyasa, let fiyat else { return SKAjanCevap(.kosulPiyasaFiyatIste) }
         if b.kosulSayisi >= kapsam.kosul {
             return SKAjanCevap(.kosulKapasiteDolu(kademeAdi: kademeAdi, kosulKapasitesi: kapsam.kosul))
