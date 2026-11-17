@@ -351,20 +351,25 @@ func skPiyasaRengi(_ n: Double) -> Color {
 /// İşaretli $ PnL rengi — metnin yuvarlanmış yönünden (`SKSanalDolar.yon`,
 /// TF 2009 K3): kâr yeşil, zarar kırmızı, cent'e yuvarlanınca sıfır nötr.
 func skParaYonRengi(_ usd: Double) -> Color {
-    switch SKSanalDolar.yon(usd) {
-    case 1: return .rdlVeri
-    case -1: return .rdlZarar
-    default: return .rdlSoluk
-    }
+    skYonRengi(SKSanalDolar.yon(usd))
 }
 
 /// Yüzde PnL rengi — `SKSanalDolar.yuzde`nin bastığı iki haneli değerin yönünden.
 func skYuzdeYonRengi(_ pct: Double) -> Color {
-    switch SKSanalDolar.yuzdeYonu(pct) {
-    case 1: return .rdlVeri
-    case -1: return .rdlZarar
-    default: return .rdlSoluk
-    }
+    skYonRengi(SKSanalDolar.yuzdeYonu(pct))
+}
+
+/// X364 — kâr/zarar renginin TEK kuralı: yön ekranda basılan (yuvarlanmış) değerden gelir (`SKSanalDolar.yon` ·
+/// `yuzdeYonu` · `P1XSymbol.yon`); +1 kâr, −1 zarar, 0 (yuvarlanınca sıfır, «$0,00» · «%0,00») NÖTR. Yüzeyin kendi
+/// kâr / zarar belirteci korunur (eski kartlar `brandGreen` / `brandRed`); yalnız sıfır nötr belirtece düşer.
+func skYonRengi(_ yon: Int, kar: Color = .rdlVeri, zarar: Color = .rdlZarar, notr: Color = .rdlSoluk) -> Color {
+    yon > 0 ? kar : (yon < 0 ? zarar : notr)
+}
+
+/// X364 — hazır işaretli yüzde METNİNİN yönü (`SKSayi.yuzde` biçimi: «+%0,30» · «-%1,20» · sıfırda işaretsiz «%0,00»;
+/// bilinmeyen «—»). Metni çağıranın elinden alan yüzeyler (24 sa değişim çipi) rengi aynı metinden okur.
+func skMetinYonu(_ metin: String) -> Int {
+    metin.hasPrefix("-") ? -1 : (metin.hasPrefix("+") ? 1 : 0)
 }
 
 func skPiyasaOranRengi(_ oran: Double) -> Color {

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""X364 · X365 · X372 — mutasyon koşusu (2026-11-17) · tools/numbers/x365_piyasa_liste_guard.py
+
+Nöbetin okuduğu Swift ağacının GEÇİCİ kopyası bozulur; nöbet `SK_X365_KOK=<kopya>` ile koşar ve beklenen yasayla KIRMIZI
+olmalı. Bir kısmı SAF kaynağı bozar: kırmızı swiftc altında KOŞAN vakadan gelir. KONTROL yeşil kalır. Depoya YAZILMAZ.
+Bu dosya nöbet değildir: kuyruğu `raise SystemExit`.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBET = KOK / "tools/numbers/x365_piyasa_liste_guard.py"
+A = "CryptoHighway/"
+PARCA = A + "SK/Bilesen/SKPiyasaParcalari.swift"
+P1X = A + "Extensions&Enums/P1XSymbol.swift"
+POZ = A + "Components/CryptoMarket/Positions/PositionsCard.swift"
+ISLEM = A + "Components/CryptoMarket/TradesCard.swift"
+CIP = A + "Components/CryptoMarket/CoinAction.swift"
+FAV = A + "Components/CryptoMarket/FavoritesCoins.swift"
+TEKLIK = A + "ViewModel/MarketVM/SKGrafikIstekTekligi.swift"
+MVM = A + "ViewModel/MarketViewModel.swift"
+
+MUTANTLAR = [
+    # R — yuvarlanan sıfır nötr (X364)
+    ("M1 satır tutarı ham işaretten (X364 kusuru)", POZ, "skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)",
+     "isLoss ? Color.brandRed : Color.brandGreen", "R"),
+    ("M2 satır tutarı yüzde rengini okur", POZ, "                            .foregroundStyle(pnlValueColor)", "                            .foregroundStyle(pnlPercentColor)", "R"),
+    ("M3 satır yüzdesi tutarın yönünden (KARAR 160 c)", POZ,
+     "skYonRengi(SKSanalDolar.yuzdeYonu(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)), kar: Color.brandGreen, zarar: Color.brandRed)",
+     "skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)", "R"),
+    ("M4 işlem kartı tutarı ham işaretten", ISLEM, "skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)",
+     "isLoss ? Color.brandRed : Color.brandGreen", "R"),
+    ("M5 işlem kartı tutarı yüzde rengini okur", ISLEM, "                            .foregroundStyle(pnlValueColor)", "                            .foregroundStyle(pnlPercentColor)", "R"),
+    ("M6 sıfır kâr rengine düşer (tek kural)", PARCA, "yon > 0 ? kar : (yon < 0 ? zarar : notr)", "yon >= 0 ? kar : zarar", "R"),
+    ("M7 para rengi tek kuraldan kopar", PARCA, "    skYonRengi(SKSanalDolar.yon(usd))\n", "    usd < 0 ? .rdlZarar : .rdlVeri\n", "R"),
+    ("M8 P1X yönü ham işaretten (swiftc)", P1X, "        SKSanalDolar.yon(p1x / p1xDolar)\n", "        p1x < 0 ? -1 : (p1x > 0 ? 1 : 0)\n", "R"),
+    ("M9 P1X yönü birimi bölmez (swiftc: −0,4 P1X = −$0,004)", P1X, "SKSanalDolar.yon(p1x / p1xDolar)", "SKSanalDolar.yon(p1x)", "R"),
+    ("M10 biçimsiz metin zarar sayılır (swiftc)", P1X, "        guard let v = sayi(p1x) else { return 0 }\n        return yon(v)",
+     "        guard let v = sayi(p1x) else { return -1 }\n        return yon(v)", "R"),
+    ("M11 işaretsiz «%0,00» kâr sayılır (swiftc)", PARCA, 'metin.hasPrefix("-") ? -1 : (metin.hasPrefix("+") ? 1 : 0)', 'metin.hasPrefix("-") ? -1 : 1', "R"),
+    ("M12 24 sa çipi ham işaret (Piyasa başlığı)", CIP, "        skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
+     '        pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
+    ("M13 24 sa çipi ham işaret (arama satırı)", FAV, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
+     'pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
+    ("M14 yüzde rengi tek kuraldan kopar", PARCA, "    skYonRengi(SKSanalDolar.yuzdeYonu(pct))\n", "    pct < 0 ? .rdlZarar : .rdlVeri\n", "R"),
+]
+# M23: kapıyı başa almak yerine sona taşır (aşağıda özel işlenir).
+
+KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
+
+
+def kopya(hedef: Path) -> None:
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+                "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
+                "CryptoHighway/Utils/BuyukHarf.swift"):
+        d = hedef / rel
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / rel, d)
+
+
+def kos(kok: Path) -> tuple[int, str]:
+    env = dict(os.environ, SK_X365_KOK=str(kok))
+    d = subprocess.run([sys.executable, str(NOBET)], env=env, capture_output=True, text=True, timeout=900)
+    return d.returncode, d.stdout + d.stderr
+
+
+def main() -> int:
+    olu = 0
+    with tempfile.TemporaryDirectory(prefix="x365-mut-") as t:
+        k = Path(t) / "kontrol"
+        kopya(k)
+        rc, out = kos(k)
+        if rc != 0:
+            print(f"🔴 KONTROL kırmızı:\n{out}")
+            return 1
+        print("✅ K0 dokunulmamış kopya yeşil")
+        for i, (ad, rel, eski, yeni, harf) in enumerate(MUTANTLAR):
+            m = Path(t) / f"m{i}"
+            kopya(m)
+            yol = m / rel
+            metin = yol.read_text(encoding="utf-8")
+            if eski not in metin:
+                print(f"🔴 {ad}: çapa bulunamadı")
+                olu += 1
+                continue
+            if ad.startswith("M23"):
+                kapi = eski.rstrip("\n")
+                metin = metin.replace(eski, yeni, 1)
+                metin = metin.replace("        let istekNo = grafikIstekNo\n", "        let istekNo = grafikIstekNo\n" + kapi + "\n", 1)
+            else:
+                metin = metin.replace(eski, yeni, 1)
+            yol.write_text(metin, encoding="utf-8")
+            rc, out = kos(m)
+            if rc != 0 and f"   {harf}  " in out:
+                print(f"✅ {ad} → {harf} kırmızı")
+            else:
+                print(f"🔴 {ad}: beklenen {harf} kırmızısı yok (rc {rc})\n{out[-400:]}")
+                olu += 1
+    toplam = len(MUTANTLAR) + 1
+    print(f"\nmutasyon x365: {toplam - olu}/{toplam}")
+    return 1 if olu else 0
+
+
+raise SystemExit(main())

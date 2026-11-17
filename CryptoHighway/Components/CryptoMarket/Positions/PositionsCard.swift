@@ -67,8 +67,15 @@ struct PositionsCard: View {
         return SKSayi.yuzde(percent, dil: AppLocale.paraDili)
     }
 
+    /// X364 (TF 2017 doğrulama 5cedb065, `tr/2-pro-satir-b`): tutar «$0,00» basılırken renk ham işaretten KIRMIZIYDI.
+    /// Tutarın rengi basılan (cent'e yuvarlanmış) tutarın, yüzdeninki yüzdenin kendi iki haneli değerinin yönünden
+    /// (KARAR 160 c · `SKSanalDolar` K3): «$0,00» nötr, yanındaki «−%0,10» kırmızı kalır. Tek kural `skYonRengi`.
+    private var pnlValueColor: Color {
+        skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)
+    }
+
     private var pnlPercentColor: Color {
-        isLoss ? Color.brandRed : Color.brandGreen
+        skYonRengi(SKSanalDolar.yuzdeYonu(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)), kar: Color.brandGreen, zarar: Color.brandRed)
     }
 
     // Living Position Card — açık pozisyon canlı bir savaşçı: PnL%'e göre kenar
@@ -233,7 +240,7 @@ struct PositionsCard: View {
                     HStack {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(pnlPercentColor)
+                            .foregroundStyle(pnlValueColor)
                             // Tam sayı artık daha uzun — kısaltmak yerine ölçekle
                             // (§7b: rakam gizlenmez, sığdırılır).
                             .lineLimit(1)

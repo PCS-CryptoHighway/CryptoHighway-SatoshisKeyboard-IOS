@@ -55,8 +55,14 @@ struct TradesCard: View {
         return SKSayi.yuzde(percent, dil: AppLocale.paraDili)
     }
 
+    /// X364 — `PositionsCard` ile aynı kural (tek kapı `skYonRengi`): kapanmış işlemin «$0,00» tutarı nötr, yüzde
+    /// kendi iki haneli değerinin yönünden (KARAR 160 c).
+    private var pnlValueColor: Color {
+        skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)
+    }
+
     private var pnlPercentColor: Color {
-        isLoss ? Color.brandRed : Color.brandGreen
+        skYonRengi(SKSanalDolar.yuzdeYonu(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)), kar: Color.brandGreen, zarar: Color.brandRed)
     }
 
     /// 2026-05-11 — History card closeReason badge. Backend
@@ -236,7 +242,7 @@ struct TradesCard: View {
                     HStack {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(pnlPercentColor)
+                            .foregroundStyle(pnlValueColor)
                             // Tam sayı daha uzun — kısaltmak yerine ölçekle.
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)

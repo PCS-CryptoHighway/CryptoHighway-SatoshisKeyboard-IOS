@@ -125,6 +125,17 @@ enum P1XSymbol {
         return isaretliDolar(v, dil: dil)
     }
 
+    /// X364 — P1X tutarının EKRANDA basılan (cent'e yuvarlanmış) değerinin yönü: −1 · 0 · +1 (`SKSanalDolar.yon`).
+    /// Renk bunu okur: −$0,004 «$0,00» basılır → 0 → nötr. Biçimsiz metin 0 (değer iddia edilmez).
+    static func yon(_ p1x: Double) -> Int {
+        SKSanalDolar.yon(p1x / p1xDolar)
+    }
+
+    static func yon(_ p1x: String?) -> Int {
+        guard let v = sayi(p1x) else { return 0 }
+        return yon(v)
+    }
+
     /// Kısa: `$1.2M` / `$1,2 Mn` (yön −∞, KARAR 52).
     static func kisaDolar(_ p1x: Double, dil: SKParaDili) -> String {
         SKSanalDolar.kisa(p1x / p1xDolar, dil: dil)
