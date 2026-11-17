@@ -1,3 +1,19 @@
+## 2026-11-17 · iOS X368 dalı · denetim tur 16 şartları (Ajan P) · dal `sk-x368-pro-emir-kalan` (0a152052 üstüne) · **push yok, iniş orkestranın**
+
+| Şart | Kök | Yapılan | Commit |
+|---|---|---|---|
+| 1 · CoinDetail eşya bağlamı (X375) | `CoinDetailView.swift:28,65` snapshot `priceChange24h` (YÜZDE) dolar yuvasında | yüzde yuvasına `SKCiftDegisim` kapısından; dolar yuvası `nil` | 6ee48194 |
+| 2 · nöbet delikleri K1 · K2 | C rengin varlığını, L iki değiştiricinin varlığını arıyordu | renk çizimde (`.foregroundStyle(cipRengi)` + kapsül, liste metni); kutularda `.fixedSize` yasak; mutasyon 32/32 | 73f9546d |
+| 3 · X369 aynı boy + kesiksiz | yarım kutuda tek başına ölçek (0,80) · büyük boyda kesik | `ViewThatFits`: yan yana eşit yarım ortak punto 32/28/24 → alt alta 32 → son çare ölçekli (`SKEmirKutuDuzeni.swift`; emsal `SKPozisyonPaneli.swift:279`, `SKIzKodu.swift:693`) | 45c62dc5 |
+| 4 · `SKAjanDurumu.swift:276` | — | KUSUR DEĞİL: tek kurucu (`:170`) yalnız `price > 0` fiyatı alır (`:159`), ÷ 0 yok; nöbet A çiviler | 73f9546d |
+
+- **Ölçüm:** `TF-2017-kanit/x368-pro-emir/x369-emir-kutu-olcum.txt` (CoreText Inter; Orbitron pakette yok: ölçülemedi). Hiçbir satırda kesik sayı / hap yok; AX1 7 hane son çare 0,95.
+- **Çift fiyatı biçimi (13504c8b):** geri çekildi (commit'lenmedi): biçimli fiyat sayfayı `simulated_kapsam` fiyat yüzeyi yapar; işaret için altbilgi kaydırılan içerikte GEREK-0159'u kırar (`compliance_metin_guard`). Hazır fark `TF-2017-kanit/x368-pro-emir/madde1-cift-fiyat-hazir-fark.patch`. Karar gerek: sabit altbilgi (`safeAreaInset`) ya da ham kalsın.
+- **`simulated_kapsam` 6 → 5:** benim nöbet setim değil; eriyen `Components/Signal/Probabilities.swift` (`tools/numbers/simulated_kapsam_guard.py:154-162`). Tabanda da 5/6.
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` · filo **652 nöbet, kırmızı yok** · NOBET_TABANI 652. Kareler `TF-2017-kanit/x368-pro-emir/sonra/` (TR): X368 soğuk 15. sn rozet «—» · X369 4 hane / 6 hane ortak punto · X371 liste «—» soluk + Hacim 0. X370 ve CoinDetail eşya: ölçülemedi (Classic geçişi süre; fiyatlı eşya çifti yok).
+- **Cihaz:** iki dilim (07:07–07:09 · 07:18–07:20), dil TR, kabuk SK, emir verilmedi; aday `a78036dcf389` geri kuruldu, uygulama kapalı, kilit bırakıldı.
+- **Bekleyen:** X370 birimi + sıfır rengi Onay 292; Q inince `SKCiftDegisim` rengi `skYonRengi`ye.
+
 ## 2026-11-17 · iOS X368 · X369 · X370 · X371 — TF 2017 son doğrulama (5cedb065, A'1) dört görünüm kusuru (Ajan P) · dal `sk-x368-pro-emir-kalan` (5cedb065 üstüne) · **push yok, iniş orkestranın**
 
 | Kalem | Kök | Yapılan | Commit |
@@ -6,11 +22,11 @@
 | X369 Limit Fiyat iki satır | `LongShortSheet.swift` `limitPriceCard` büyük sayı + hap sığdırmasız | komşu ödeme kutusunun `lineLimit(1)` + `minimumScaleFactor(0.5 / 0.7)` | a2b2e3f7 |
 | X370 «— GOLD» | `PnlAnalysisView.swift:20` — GOLD/P1X çiftinin fiyatı yok → Server `goldValue` 0 (`p1xelScore.service.ts:248-251`); sayı gerçekten bilinmiyor | birimsiz «—» (emsal bilinmeyen yüzde «—», emir sayfası fiyat «—», «serbest» hapı `ZeroLaw.unknownTight`) | 000a5259 |
 | X371 «Hacim 0» + yeşil «%0,00» | Server `update24hStats` işlem yoksa hacim + değişim 0 (`trade.pair.service.ts:262-271`); `SelectPairSheet.swift:333-338`, `TerminalMerchantsCard.swift:265-276` renk ham eksiden | hacim 0 bilinen sıfır kalır; değişim hacim > 0 değilse «—» soluk (`Model/SKCiftDegisim.swift`), bilinen sıfır nötr; fiyatsız çift «—» | 9fc93525 |
-| Nöbet | — | `x368_pro_emir_guard` (Y · L · G · C, swiftc 20 vaka), mutasyon 22/22 · sk_yuzde_tek fikstür 32 satır, mutasyon 23/23 (bayat M15 çapası onarıldı) · x346 66/66 · x313 21/21 | 19464f4a |
+| Nöbet | — | `x368_pro_emir_guard` (Y · L · G · C, swiftc 20 vaka), mutasyon 22/22 · sk_yuzde_tek fikstür 32 satır, mutasyon 23/23 (bayat M15 çapası onarıldı) · x346 66/66 · x313 yalnız KOŞULDU 21/21 (DÜZELTME tur 16: x313 bu dalda değişmedi; G yasası «—» önekini arar, birimsiz «—»yu çivileyen x368 G) | 19464f4a |
 
 - **Kanıt:** Debug `** BUILD SUCCEEDED **` · filo **652 nöbet, kırmızı yok** · **NOBET_TABANI 652**.
-- **Cihaz:** kullanılmadı (kilit Q → V3-S'deydi); «sonra» kareleri ALINMADI. SK-ork-2017'de aday `a78036dcf389` kurulu, dokunulmadı.
-- **Sıradaki:** cihaz kareleri (TR + EN, X368 soğuk açılış kaydı) → `TF-2017-kanit/x368-pro-emir/`; iniş (orkestra).
+- **Cihaz:** ilk turda kullanılmadı; tur 16 bloğuna bak.
+
 
 ## 2026-11-17 · iOS X347b son iki iş — P06 kimliği (X313 yolu) · kimlik kapsamı dışında kart durumu (Ajan C2) · dal `sk-x347b-sayac-bicim` (28c3d10c üstüne) · **push yok, iniş orkestranın**
 
