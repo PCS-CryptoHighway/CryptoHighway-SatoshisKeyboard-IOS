@@ -195,7 +195,8 @@ final class SKManipModeli {
 
     func emirVer() async {
         guard let id = seciliId, !yukleniyor,
-              let fiyat = Double(emirFiyat), let adet = Double(emirAdet), fiyat > 0, adet > 0 else { return }
+              // X401 · 33-delta ŞD2 + ŞD3: iki ayraç, belirsiz → istek yok (`SKTutarGirdisi`, tek kural).
+              let fiyat = SKTutarGirdisi.sayi(emirFiyat), let adet = SKTutarGirdisi.sayi(emirAdet), fiyat > 0, adet > 0 else { return }
         yukleniyor = true; defer { yukleniyor = false }
         do {
             _ = try await SKPiyasaServisi.ortak.emirVer(id, alis: emirAlis, fiyat: fiyat, adet: adet)

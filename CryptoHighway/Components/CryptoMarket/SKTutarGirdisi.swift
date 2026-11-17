@@ -16,14 +16,22 @@
 //
 
 import Foundation
+// Kural `SKAjanKomut.swift`te (`SKMiktarOkuma`, saf; nöbet ikisini swiftc'de birlikte koşar).
 
 enum SKTutarGirdisi {
-    /// Klavyeden yazılan tutar → sayı. Virgül de nokta da ondalık ayracı (uygulama dili ve cihaz bölgesi ne olursa olsun).
-    /// Boşluk kırpılır. Okunamayan metin `nil` (kaydırıcı yerinde kalır).
-    static func sayi(_ metin: String) -> Double? {
-        let kirpik = metin.trimmingCharacters(in: .whitespaces)
-        guard !kirpik.isEmpty else { return nil }
-        let sayi = Double(kirpik.replacingOccurrences(of: ",", with: "."))
-        return sayi.flatMap { $0.isFinite ? $0 : nil }
+    /// Klavyeden yazılan tutar / fiyat → okunuş. 33-delta ŞD3: kural uygulamada oyuncu sayısının TEK kuralı
+    /// (`SKAjanKomut.miktarOkuma`, X404 KARAR B): virgül de nokta da ondalık (`5,5` · `5.5` · `0,05`), aynı ayraç çok
+    /// kez = binlik, iki ayraç = sondaki ondalık; tek ayraç + tam 3 hane (`1,500` · `1.500`) BELİRSİZ — iki dilde iki
+    /// değer, istek çıkmaz, söz Onay 296 `sk.terminal.hata.sayi`. Boşluk kırpılır.
+    static func okuma(_ metin: String) -> SKMiktarOkuma {
+        SKAjanKomut.miktarOkuma(metin.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// Okunan değer; boş, belirsiz ve okunamayan → `nil` (kaydırıcı yerinde kalır, istek çıkmaz).
+    static func sayi(_ metin: String) -> Double? { okuma(metin).deger }
+
+    /// Yazılı ama okunamıyor mu (belirsiz ya da geçersiz)? Boş alan okunamaz SAYILMAZ (eksik ayrı söz).
+    static func okunamaz(_ metin: String) -> Bool {
+        !metin.trimmingCharacters(in: .whitespaces).isEmpty && sayi(metin) == nil
     }
 }

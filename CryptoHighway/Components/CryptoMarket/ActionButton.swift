@@ -11,6 +11,9 @@ struct ActionButton: View {
     /// tuş KAPANMAZ (basış emri yollar, sunucunun 409 `BARBELL_RISK_EXCEEDED` reddi ekranın hata yolunda). Ortadaki
     /// Aksiyon (Harvest) tutar okumaz, parlak kalır. Kural emir sayfasıyla aynı (`LongShortSheet`, %50).
     var yonSoluk: Bool = false
+    /// X401 · 33-delta ŞD3: teminat kutusu yazılı ama okunamıyor (belirsiz `1,500` ya da geçersiz) → yön tuşları KAPALI
+    /// (istek çıkmaz, SK Terminal `.sayiOkunamadi` emsali), söz Onay 296 `sk.terminal.hata.sayi`. Aksiyon açık.
+    var yonSayiOkunamaz: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,6 +45,7 @@ struct ActionButton: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .disabled(yonKapali)
+                .disabled(yonSayiOkunamaz)
                 
                 Button {
                     //Action Button
@@ -61,6 +65,7 @@ struct ActionButton: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .disabled(yonKapali)
+                .disabled(yonSayiOkunamaz)
             }
             // Görsel basılma üçüne birden: `.buttonStyle` KAPSAYICIYA
             // uygulandığında SwiftUI environment üzerinden içerideki tüm
@@ -97,6 +102,9 @@ struct ActionButton: View {
         // X358 tur 13 § 4 + delta — kapalı yön tuşları nedenini söyler (var olan «istek yolda» sözü, yeni söz yok).
         if yonKapali {
             SKYuzeyDurumu(metin: AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…"))
+                .padding(.top, normalizeHeight(8))
+        } else if yonSayiOkunamaz {
+            SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.hata.sayi"))   // Onay 296 Ş2 sözü (SK Terminal ile aynı)
                 .padding(.top, normalizeHeight(8))
         }
         }

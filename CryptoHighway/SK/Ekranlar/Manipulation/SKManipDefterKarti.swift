@@ -16,7 +16,11 @@ struct SKManipDefterKarti: View {
     @Bindable var model: SKManipModeli
     let enstruman: SKEnstrumanDTO
 
-    private var emirGecerli: Bool { Double(model.emirFiyat) ?? 0 > 0 && Double(model.emirAdet) ?? 0 > 0 }
+    /// X401 · 33-delta ŞD2 + ŞD3: alanlar decimalPad (ayracı cihaz bölgesinden) — çıplak `Double` TR «,»yı okumuyordu,
+    /// tuş kapalı kalıyordu. Okuma oyuncu sayısının tek kuralı (`SKTutarGirdisi` → `SKAjanKomut.miktarOkuma`);
+    /// belirsiz (`1,500`) ya da okunamayan alanla emir yok, sebep Onay 296 sözü.
+    private var emirGecerli: Bool { (SKTutarGirdisi.sayi(model.emirFiyat) ?? 0) > 0 && (SKTutarGirdisi.sayi(model.emirAdet) ?? 0) > 0 }
+    private var emirOkunamaz: Bool { SKTutarGirdisi.okunamaz(model.emirFiyat) || SKTutarGirdisi.okunamaz(model.emirAdet) }
 
     var body: some View {
         SKYuzeyKarti(baslik: "ORDER BOOK", dilAnahtari: "sk.m3.piyasa.defter", bilgi: "manip.book",
@@ -71,7 +75,8 @@ struct SKManipDefterKarti: View {
                 SKPiyasaHataSatiri(metin: model.hataMetni(.limit))
                 SKPiyasaIkincilTus(metin: SKPiyasaMetin.t("sk.m3.piyasa.emir.ver", "PLACE LIMIT ORDER"),
                                    acik: emirGecerli,
-                                   sebep: SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "Enter a price and a size first."),
+                                   sebep: emirOkunamaz ? AppLocale.t("sk.terminal.hata.sayi")
+                                                       : SKPiyasaMetin.t("sk.m3.piyasa.emir.eksik", "Enter a price and a size first."),
                                    yukleniyor: model.yukleniyor) {
                     Task { await model.emirVer() }
                 }
