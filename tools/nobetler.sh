@@ -763,7 +763,9 @@ fi
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 661 + X362 = 662.
 # 2026-11-17 · iOS sk-x379-doktrin-zemin (X379 · Ajan E2; X362 ucu 3d439e96 üstüne): 653 + x379_doktrin_zemin_guard (doktrinli zemin boşta ana thread'i sürmez — `FocusChamberEnvironment` üç `repeatForever` yerine başlangıç anları: amblem ölçeği + zerre konumu Core Animation'da (eğri .easeInEaseOut · bacak 3.4 / 5.0 · autoreverse · faz t0), animasyonsuz tüketiciler (ışıma · örs · zerre rengi · şimşek) çalışırken 1 / dururken 0 sabit — K D E U S Y; x361 A'nın FCE istisnası kapandı; mutasyon `x379_doktrin_zemin_mutasyon.py` 22/22) = 654.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 662 + x379_doktrin_zemin_guard = 663.
-NOBET_TABANI=663
+# 2026-11-17 · iOS sk-x400-piyasa-dokunus (X400 · TF 2017 son doğrulama 290c27f2 Y-A2 + G-A4 · Ajan X400; taban origin/sk 7f7de24c): 659 + x400_piyasa_dokunus_guard (S Piyasa arama satırı coini SEÇER — `FavoritesRow`ta yalnız yıldızın dokunuşu vardı: ad · fiyat · yüzde düz `Button` (`onSelect`), yıldız dışarıda; iki sekme; Piyasa `selectedSymbol` yazar + sayfayı kapatır (emsal Pro coin listesi) · R canlı her sayfa / kap / satır seçimli · K SK'de Piyasa'nın üst çubuğu kaymaz (`Screen.skUstCubukSabit`; kendi `Header`ı kaydırma dışında, kayan çubuğun payı ≈ 85 pt boş kalıyordu), kapsülün küçülmesi sürer; başlıklı her rota tabloda; mutasyon 17/17) = 660.
+# 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 663 + x400_piyasa_dokunus_guard = 664.
+NOBET_TABANI=664
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

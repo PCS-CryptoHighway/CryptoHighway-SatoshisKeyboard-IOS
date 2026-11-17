@@ -16,6 +16,9 @@ struct SearchAndFavoritesSheet: View {
 
     @Binding var searchSelection: Int
     @Binding var searchText: String
+    /// X400 (Y-A2) — satıra dokununca seçilen coinin KISA adı («ETH») çağırana gider; çağıran seçer ve sayfayı kapatır
+    /// (emsal Pro coin listesi). İki sekmenin satırı da aynı yoldan seçer. `nil` = satır yalnız favori yönetir (eski hâl).
+    var onSelect: ((String) -> Void)? = nil
 
     private func toBackend(_ s: String) -> String {
         let up = s.buyukHarf(.kod)
@@ -94,7 +97,8 @@ struct SearchAndFavoritesSheet: View {
                                         backendSymbol: bsym,
                                         shortSymbol: toShort(bsym),
                                         isFavorite: true,
-                                        favoritesVM: favoritesVM
+                                        favoritesVM: favoritesVM,
+                                        onSelect: onSelect
                                     )
                                 }
                             }
@@ -124,7 +128,8 @@ struct SearchAndFavoritesSheet: View {
                                         backendSymbol: bsym,
                                         shortSymbol: short,
                                         isFavorite: fav,
-                                        favoritesVM: favoritesVM
+                                        favoritesVM: favoritesVM,
+                                        onSelect: onSelect
                                     )
                                 }
                             }
@@ -176,6 +181,8 @@ struct FavoritesRowContainer: View {
     let shortSymbol: String   // Örn: BTC
     let isFavorite: Bool
     @ObservedObject var favoritesVM: FavoritesViewModel
+    /// X400 — satırın seçimi (sayfanın `onSelect`i; kısa ad).
+    var onSelect: ((String) -> Void)? = nil
     
     // Store'u dinliyoruz (PNL rengi ve değeri için)
     @ObservedObject private var store = PriceStore.shared
@@ -193,6 +200,7 @@ struct FavoritesRowContainer: View {
             onToggleFavorite: {
                 favoritesVM.toggleFavorite(coin: shortSymbol)
             },
+            onSelect: onSelect.map { sec in { sec(shortSymbol) } },
             priceContent: {
                 // Fiyat otomatik renklenir ve güncellenir
                 LivePriceText(

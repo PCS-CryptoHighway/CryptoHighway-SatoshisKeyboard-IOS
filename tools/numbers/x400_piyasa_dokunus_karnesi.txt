@@ -1,0 +1,19 @@
+M0 temiz kopya exit=0  ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · yüzde düğme, yıldız dışarıda) · iki sekme · Piyasa seçip ka
+✅ M1 satır seçim alanı sarmaz (eski kusur: ad · fiyat dokunuşsuz) → exit=1 (S) S satır gövdesi `secimAlani` ile sarılmıyor (ad · fiyat dokunuşsuz)
+✅ M2 düğme seçimi çağırmaz → exit=1 (S) S `secimAlani` seçim varken `Button { … onSelect() }` kurmuyor
+✅ M3 düğme varsayılan biçimde (satır mavi/soluk) → exit=1 (S) S seçim düğmesi `.plain` değil (satır görünümü değişir)
+✅ M4 boşluk dokunmaz → exit=1 (S) S seçim alanı boşluğa dokunmuyor (`contentShape(Rectangle())` yok)
+✅ M5 seçim sessiz → exit=1 (S) S seçim sessiz (`hapticFeedback()` yok; emsal Pro listesi)
+✅ M6 kap seçimi iletmez → exit=1 (S) R Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift: `FavoritesRow(` seç
+✅ M7 Favoriler sekmesi seçimsiz → exit=1 (S) R Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift: `FavoritesRowContai
+✅ M8 Piyasa seçilen coini yazmaz → exit=1 (S) S Piyasa seçilen coini `vm.selectedSymbol`a yazmıyor
+✅ M9 Piyasa seçimden sonra sayfayı açık bırakır → exit=1 (S) S Piyasa seçimden sonra sayfayı kapatmıyor
+✅ M10 yeni seçimsiz sayfa çağrısı → exit=1 (R) R Components/CryptoMarket/X400MutantSayfa.swift: `SearchAndFavoritesSheet(` seçimsiz kuruluyor
+✅ M11 tablo Piyasa'yı düşürür → exit=1 (K) K `.market` (`Market`, kendi sabit `Header`ı) `skUstCubukSabit` tablosunda değil
+✅ M12 yönlendirme sabitliği yazmaz → exit=1 (K) K yönlendirme `.environment(\.skUstCubukSabit, ekran.skUstCubukSabit)`i kabuğun DIŞINDA yazmıyor
+✅ M13 kabuk sabitliği okuyucuya geçirmez → exit=1 (K) K `SKItilenKabuk` okuyucuya `ustKaymaYaz: !ustCubukSabit` vermiyor
+✅ M14 okuyucu itilen kanalı kapısız yazar → exit=1 (K) K okuyucu itilen kanalı `ustKaymaYaz` kapısız yazıyor
+✅ M15 kapsülün küçülmesi düşer → exit=1 (K) K kapsülün küçülmesi kapıdan önce yazılmıyor (sabit çubukta kapsül de durur)
+✅ M16 yeni başlıklı rota tabloda yok → exit=1 (K) K `.wallet` (`X400MutantEkran`, kendi sabit `Header`ı) `skUstCubukSabit` tablosunda değil
+✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · yüzde düğme, yıldız dışarıda) · iki sekme · Piyas
+TOPLAM 17/17

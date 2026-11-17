@@ -196,7 +196,13 @@ struct Market: View {
             .sheet(isPresented: $vm.searchFavorite) {
                 SearchAndFavoritesSheet(
                     searchSelection: $vm.searchSelection,
-                    searchText: $vm.searchText
+                    searchText: $vm.searchText,
+                    // X400 (Y-A2) — satır coini seçer, sayfa kapanır (favori şeridinin seçimiyle aynı bağ: grafik ·
+                    // başlık · emir aynı `selectedSymbol`dan). Emsal Pro coin listesi (`ProView`: seç + `dismiss`).
+                    onSelect: { kisa in
+                        vm.selectedSymbol = kisa
+                        vm.searchFavorite = false
+                    }
                 )
                 .presentationDragIndicator(.visible)
             }
