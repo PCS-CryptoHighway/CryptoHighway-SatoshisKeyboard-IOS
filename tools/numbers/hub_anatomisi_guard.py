@@ -81,7 +81,8 @@ KART_CAGRISI = re.compile(r'^\s*([A-Z]\w*Card)\s*\(')
 PARCALAR = {
     "HoloFrame":        re.compile(r'HoloFrame|holoFrame', re.I),
     "hero glyph":       re.compile(r'Image\(systemName:'),
-    "monospace izleyici": re.compile(r'design:\s*\.monospaced|monospacedDigit'),
+    # X415: ölçekli mono katmanı (`Font.monoOlcekli`) da monospace izleyicidir (kardeş ölçek süpürmesi).
+    "monospace izleyici": re.compile(r'design:\s*\.monospaced|monospacedDigit|\.monoOlcekli\('),
     # 🔴 YASA DARALTILDI, SESSİZCE DEĞİL (2026-09-15 · aynı gün, aynı elden)
     #    İlk yazımda bu ölçü "gradyan CTA" idi — bölümün 2026-05-03 yorumu
     #    öyle diyordu. Ama AYNI GÜN yazdığım hüküm 21.213 şunu söylüyor:

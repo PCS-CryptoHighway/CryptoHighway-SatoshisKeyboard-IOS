@@ -79,11 +79,13 @@ GRAMER = [
     #   Üç ayrı imzayı aramak, grameri ELLE kuran kartı ödüllendirip
     #   ROLÜ kullananı cezalandırırdı — sözleşmenin tersi.
     ("eyebrow (mono · black · tracking — ya da `.rdlYazi` rolü)",
-     [r"design:\s*\.monospaced|\.rdlYazi\(",
+     [r"design:\s*\.monospaced|\.monoOlcekli\(|\.rdlYazi\(",
       r"weight:\s*\.black|\.rdlYazi\(",
       r"\.tracking\(|\.rdlYazi\("]),
+    # X415 (2026-11-17): ölçekli mono katmanı (`Font.monoOlcekli`, sabit puntonun Dynamic Type karşılığı) da mono imzadır —
+    #   kardeş ölçek süpürmesi sabit `.system(… design: .monospaced)`ı ona taşıdı; aile ve ağırlık aynı.
     ("kahraman datum (mono · bold)",
-     [r"design:\s*\.monospaced", r"weight:\s*\.bold"]),
+     [r"design:\s*\.monospaced|\.monoOlcekli\(", r"weight:\s*\.bold"]),
     ("açıklama (Inter · light)",
      [r"\.inter\(", r"weight:\s*\.light"]),
 ]
