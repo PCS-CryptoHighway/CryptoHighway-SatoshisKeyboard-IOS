@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X368 · X369 · X370 · X371 — TF 2017 son doğrulama (5cedb065, A'1) dört görünüm kusuru (Ajan P) · dal `sk-x368-pro-emir-kalan` (5cedb065 üstüne) · **push yok, iniş orkestranın**
+
+| Kalem | Kök | Yapılan | Commit |
+|---|---|---|---|
+| X368 Pro rozeti «—%» | `NewComponents/Crypto/CoinValue.swift:51,134` yer tutucu `"—%"` | tek `yuzdeMetni`, bilinmeyen «—»; aynı sınıf `SK/Cekirdek/SKSayi.swift` `yuzdeYeri` «—»ya % ekliyordu (Train karneleri · TP/SL · defter · Proving: EN `—%` / TR `%—`) → «—» geçer | 1d2c6711 |
+| X369 Limit Fiyat iki satır | `LongShortSheet.swift` `limitPriceCard` büyük sayı + hap sığdırmasız | komşu ödeme kutusunun `lineLimit(1)` + `minimumScaleFactor(0.5 / 0.7)` | a2b2e3f7 |
+| X370 «— GOLD» | `PnlAnalysisView.swift:20` — GOLD/P1X çiftinin fiyatı yok → Server `goldValue` 0 (`p1xelScore.service.ts:248-251`); sayı gerçekten bilinmiyor | birimsiz «—» (emsal bilinmeyen yüzde «—», emir sayfası fiyat «—», «serbest» hapı `ZeroLaw.unknownTight`) | 000a5259 |
+| X371 «Hacim 0» + yeşil «%0,00» | Server `update24hStats` işlem yoksa hacim + değişim 0 (`trade.pair.service.ts:262-271`); `SelectPairSheet.swift:333-338`, `TerminalMerchantsCard.swift:265-276` renk ham eksiden | hacim 0 bilinen sıfır kalır; değişim hacim > 0 değilse «—» soluk (`Model/SKCiftDegisim.swift`), bilinen sıfır nötr; fiyatsız çift «—» | 9fc93525 |
+| Nöbet | — | `x368_pro_emir_guard` (Y · L · G · C, swiftc 20 vaka), mutasyon 22/22 · sk_yuzde_tek fikstür 32 satır, mutasyon 23/23 (bayat M15 çapası onarıldı) · x346 66/66 · x313 21/21 | 19464f4a |
+
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` · filo **652 nöbet, kırmızı yok** · **NOBET_TABANI 652**.
+- **Cihaz:** kullanılmadı (kilit Q → V3-S'deydi); «sonra» kareleri ALINMADI. SK-ork-2017'de aday `a78036dcf389` kurulu, dokunulmadı.
+- **Sıradaki:** cihaz kareleri (TR + EN, X368 soğuk açılış kaydı) → `TF-2017-kanit/x368-pro-emir/`; iniş (orkestra).
+
 ## 2026-11-17 · iOS X347b son iki iş — P06 kimliği (X313 yolu) · kimlik kapsamı dışında kart durumu (Ajan C2) · dal `sk-x347b-sayac-bicim` (28c3d10c üstüne) · **push yok, iniş orkestranın**
 
 | Madde | Yapılan | Commit | Kanıt |
