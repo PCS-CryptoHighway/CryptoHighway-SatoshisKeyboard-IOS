@@ -1,3 +1,14 @@
+## 2026-11-17 · iOS X362 denetim tur 17 «Ek dal» (ŞARTLI) şartları (Ajan E2) · dal `sk-x362-activity-ilk-acilis` (kod değişmedi) · **push yok, iniş orkestranın**
+
+| Şart | Sonuç | Kanıt |
+|---|---|---|
+| 1 · Classic yolu Release ilk açılış × 3 | Classic'te Activity sekme kökü: ilk kuruluş = soğuk açılış. Onarım **Hang 0 / 3** (Microhang 398 · 376 · 392 ms) ↔ aday a1b7d5ad Hang 1 / 3 (472 Micro · 500 Hang · 466 Micro); en uzun koşu onarım 373–426 ms (**> 250**), aday 312–496. O koşu kabuk açılışı (splash → `MainTabView` ilk çizimi; `ActivityView` adlı çerçeveler 2–4 ms, dünya zemini 23–27 ms); Activity'nin kendi kademeleri 48–158 ms. Kademe kalıbı Classic sade yolunda zaten var → **DURDU: kalan kök `MainTabView` / kabuk açılışında**, alan dışı; ayrı kalem önerisi. Yük 408–792 | `TF-2017-kanit/x362-activity-ilk-acilis/sartlar/RAPOR.md` § 1 · `iz/` |
+| 2 · Isınmış ikinci itme | Onarım ve aday Release'te içerik geçişin ilk karesinden itibaren var; başlığın altında boş kare YOK (Signal'in kendi yükleme kutusu iki build'de de 2–3 kare, eskiden beri) → **kabul (kareyle)**. Ayarlar ikinci açılış karşılaştırması ÖLÇÜLEMEDİ (çekmece dokunuşları gecikmeli, dilim bitti) | `sartlar/kare/{onarim,aday}-ikinci-itme-kareler.png` · `.mp4` |
+| 3 · Kart veri istekleri | Sunucu günlüğü (saniye çözünürlüklü): onarımda kart istekleri sayfa isteklerinden sonra, itmenin bir sonraki saniyesinde (12:16:59,13 → :00 · 12:17:19,47 → :20); adayda aynı saniyede. Gecikme < 2 sn, ms değeri ÖLÇÜLEMEDİ | `sartlar/RAPOR.md` § 3 |
+
+- Filo / mutasyon: kod ve nöbet değişmedi (`x362_activity_acilis_guard` 17 / 17 önceki koşu); NOBET_TABANI iniş anında orkestrada (x361 + x362 ile 656).
+- Kabuk: Classic yalnız başlatma argümanıyla (`-sk_kabuk classic`); hesabın kalıcı kabuğu SK, değiştirilmedi.
+
 ## 2026-11-17 · iOS X362 — itilen Activity'nin ilk açılışı (Ajan E) · dal `sk-x362-activity-ilk-acilis` (X361 ucu `d16589c2` üstüne) · **push yok, iniş orkestranın**
 
 | Madde | Yapılan | Commit | Kanıt |
