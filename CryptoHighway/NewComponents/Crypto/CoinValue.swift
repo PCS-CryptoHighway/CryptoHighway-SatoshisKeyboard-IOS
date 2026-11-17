@@ -69,6 +69,10 @@ struct CoinValue: View {
         guard fiyat > 0, tablo > 0, kart > 0 else { return false }
         return fiyat + sutunAraligi + tablo > kart
     }
+    /// 40. denetim Ş1: ölçü kopyası CANLI değeri ölçmez — her rakam «0», ayraçlar aynen (aynı hane, aynı ayraç) ve
+    /// fiyatta `.monospacedDigit()`. Dizge yalnız hane / ayraç sayısı değişince değişir: tick'te ölçü değişmez (ek gövde
+    /// geçişi yok) ve eşik çevresinde dizilim tick'le gidip gelmez.
+    static func olcuDizgesi(_ s: String) -> String { String(s.map { $0.isNumber ? "0" : $0 }) }
     // FIYAT-KARTI-DIZILIM:SON
     /// Büyük fiyatın yazısı — çizim ve ölçü kopyası aynı (tek site).
     private static var fiyatYazisi: Font { .inter(normalize(32), weight: .bold) }
@@ -194,10 +198,12 @@ struct CoinValue: View {
                     .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
                     // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır (X256: `SKTikIsiltisi`).
                     .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)
-                    // X417 ölçü kopyası: fiyatın doğal eni (kısıtsız, çizilmez; dizilim kararı).
+                    // X417 ölçü kopyası: fiyatın doğal eni (kısıtsız, çizilmez; dizilim kararı). Canlı değer değil, temsilî
+                    // dizge (`olcuDizgesi`, eş genişlikli rakam): tick'te yeniden ölçülmez.
                     .background {
-                        Text(priceDigits(price))
+                        Text(Self.olcuDizgesi(priceDigits(price)))
                             .font(Self.fiyatYazisi)
+                            .monospacedDigit()
                             .fixedSize()
                             .hidden()
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { fiyatDogal = $0 }
@@ -238,10 +244,11 @@ struct CoinValue: View {
     private var istatistikSutunu: some View {
             VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                 SKIzKodu("FKY52M35")
-                istatistikTablosu
-                    // X417 ölçü kopyası: tablonun doğal eni (iz kodu girmez: kopyası balon kaydı açmasın).
+                istatistikTablosu(olcu: false)
+                    // X417 ölçü kopyası: tablonun doğal eni (iz kodu girmez: kopyası balon kaydı açmasın). Değerler temsilî
+                    // dizge (`olcuDizgesi`): uçlar canlı fiyatla oynasa da ölçü yalnız hane / ayraç sayısıyla değişir.
                     .background {
-                        istatistikTablosu
+                        istatistikTablosu(olcu: true)
                             .fixedSize()
                             .hidden()
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tabloDogal = $0 }
@@ -249,7 +256,11 @@ struct CoinValue: View {
             }
     }
 
-    private var istatistikTablosu: some View {
+    /// Tablo değeri: çizimde aynen, ölçü kopyasında temsilî dizge (40. denetim Ş1).
+    private func tabloDegeri(_ metin: String, olcu: Bool) -> String { olcu ? Self.olcuDizgesi(metin) : metin }
+
+    /// `olcu`: ölçü kopyası — değerler `olcuDizgesi`nden (çizilmez); çizim `olcu: false` (bugünkü yazı aynen).
+    private func istatistikTablosu(olcu: Bool) -> some View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("24h Vol"))
@@ -265,14 +276,14 @@ struct CoinValue: View {
                     .padding(.trailing, normalizeWidth(8))
 
                     VStack(alignment: .trailing) {
-                        Text(formatVol(vol24))
+                        Text(tabloDegeri(formatVol(vol24), olcu: olcu))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
                         // X259: 24 saatlik uçlar canlı fiyatı dışarıda bırakamaz (`SK24SaatAraligi`).
-                        Text(formatPrice(aralik24.yuksek))
+                        Text(tabloDegeri(formatPrice(aralik24.yuksek), olcu: olcu))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
-                        Text(formatPrice(aralik24.dusuk))
+                        Text(tabloDegeri(formatPrice(aralik24.dusuk), olcu: olcu))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(Color.rdlMetin)
                     }

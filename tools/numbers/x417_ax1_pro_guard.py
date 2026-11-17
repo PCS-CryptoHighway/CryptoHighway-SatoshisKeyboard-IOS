@@ -26,7 +26,9 @@ Onay 294 kalem 1 (AX1 sınırı + XL–AX1 yüzey uyumu; DERSLER satır 241 · 2
   M1 MOD SEÇİCİ   — `SKKabukAnahtari`: `DoctrineSegmentedControl.dizilim` çağrısı, `skYaziOlcegi` = ortak oran,
                     `AnyLayout`, ölçü kopyası ölçek 1.
   G1 GEOMETRİ (swiftc, üç saf blok + `ORTAK-ORAN`) — L ölçüleri yan yana, AX1 ölçüleri alt alta; dilim oranı tabandan
-                    küçük olmaz; sığmayan dilim alt alta düşer.
+                    küçük olmaz; sığmayan dilim alt alta düşer; ölçü dizgesi tick'te sabit (40. denetim Ş1).
+  F1 ek (40. denetim Ş1) — fiyat ve tablo ölçü kopyaları CANLI değeri ölçmez: `olcuDizgesi` (rakam → «0») + fiyatta
+                    `.monospacedDigit()`; tick'te ek gövde geçişi ve eşikte salınım yok.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, bloklar bulunur, swiftc koşar; okunamayan = ⚪ (rc 2).
 
 Kök: `SK_X417_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -136,8 +138,16 @@ def fiyat(yasa: dict, bloklar: dict) -> None:
     for olcu in ("fiyatDogal = $0", "tabloDogal = $0", "kartEni = $0"):
         if s.count(olcu) != 1:
             yasa["F1"].append(f"ölçü yok / çift: `{olcu}`")
-    if ".fixedSize()" not in (govde(s, "private var istatistikSutunu: some View {") or ""):
-        yasa["F1"].append("tablo ölçü kopyası kısıtsız değil")
+    ist = govde(s, "private var istatistikSutunu: some View {") or ""
+    if not re.search(r"istatistikTablosu\(olcu: true\)\s*\.fixedSize\(\)", ist) or "istatistikTablosu(olcu: false)" not in ist:
+        yasa["F1"].append("tablo ölçü kopyası kısıtsız + temsilî değil (canlı uç her tick'te yeniden ölçülür)")
+    tab = govde(s, "private func istatistikTablosu(olcu: Bool) -> some View {") or ""
+    if tab.count("Text(tabloDegeri(") != 3 or "olcu ? Self.olcuDizgesi(metin) : metin" not in s:
+        yasa["F1"].append("tablo değerleri ölçüde temsilî dizgeden geçmiyor (3 beklenir)")
+    # 40. denetim Ş1: fiyatın ölçü kopyası canlı değeri ölçmez (tick'te ek gövde geçişi + eşikte salınım).
+    if not re.search(r"Text\(Self\.olcuDizgesi\(priceDigits\(price\)\)\)\s*\.font\(Self\.fiyatYazisi\)\s*"
+                     r"\.monospacedDigit\(\)\s*\.fixedSize\(\)\s*\.hidden\(\)", s):
+        yasa["F1"].append("fiyat ölçü kopyası canlı fiyatı ölçüyor (temsilî dizge + `.monospacedDigit()` değil)")
     fs = govde(s, "private func fiyatSutunu(merdivenli: Bool) -> some View {")
     if fs is None:
         yasa["F1"].append("`fiyatSutunu` yok")
@@ -296,6 +306,8 @@ yaz("7", !a.altAlta && a.oran >= SKMetinSozlesmesi.asgariOlcek && a.oran < 1 && 
     "AX1 dilim ortak oranla sığar (\(a.oran))")
 let k = D.dizilim(dogal: 200, kontrol: 270, adet: 2, icPay: 0, aralik: 0, kapPayi: 2)
 yaz("8", k.altAlta && 200 * k.oran <= 266, "AX1 mod seçici alt alta, tam genişlikte sığar (\(k.oran))")
+let o1 = F.olcuDizgesi("63.979,54"), o2 = F.olcuDizgesi("63.803,63"), o3 = F.olcuDizgesi("$34,4 Mr")
+yaz("9", o1 == o2 && o1 == "00.000,00" && o3 == "$00,0 Mr", "ölçü dizgesi tick'te sabit, ayraç korunur (\(o1) · \(o3))")
 '''
 
 
@@ -339,8 +351,8 @@ def geometri(yasa: dict, bloklar: dict) -> None:
         n += 1
         if m.group(1) == "FAIL":
             yasa["G1"].append(f"G1.{m.group(2)} {m.group(3)[:200]}")
-    if n != 8:
-        yasa["V1"].append(f"probe {n} vaka bastı (8 beklenir)")
+    if n != 9:
+        yasa["V1"].append(f"probe {n} vaka bastı (9 beklenir)")
 
 
 def main() -> int:

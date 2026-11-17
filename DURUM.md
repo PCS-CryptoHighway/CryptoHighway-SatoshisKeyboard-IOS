@@ -1,3 +1,11 @@
+## 2026-11-17 · iOS X417 · 40. denetim ŞARTLI → Ş1 · Ş2 · dal `sk-x417-ax1-pro` · **push yok**
+
+- **Ş1 (perf / salınım):** `CoinValue` ölçü kopyaları artık CANLI değeri ölçmüyor. Fiyat `Text(Self.olcuDizgesi(priceDigits(price)))` + `.monospacedDigit()`; tablo `istatistikTablosu(olcu: true)` → `tabloDegeri` (rakam → «0», ayraç aynen). Dizge yalnız hane / ayraç sayısı değişince değişir. Tick'te `onGeometryChange` yazmaz: ek gövde geçişi yok, eşikte salınım yok. swiftc G1.9: «63.979,54» ve «63.803,63» → aynı «00.000,00». Çizim aynı.
+- **Perf (Time Profiler 40 sn, `--launch -sk_dunya pro`, L · TR, Debug sim, ana thread [15, 39) sn; iz `TF-2017-kanit/x417-ax1-pro/perf/`):** çift koşu, aynı pencerede uç ↔ aday bb93d7ef: **31 ↔ 35** ms/s (yük 55 / 34) · **34 ↔ 29** ms/s (yük 23 / 18). Ek tek aday koşuları: 51 / 45 ms/s (yük 23 / 107). `CoinValue` çerçeveli örnek 0,3–0,4 ↔ 0,1–0,3 ms/s. Pro ilk açılış bloğu (7 sn): uç 564 / 605 ms ↔ aday 386 / 636 ms. 0,7 sn penceresinde ana thread 579 ↔ 609 ms; değişen görünümlerin payı ≤ 8 ms. Fark gürültü içinde. **120 Hz fps / hitch ölçülemedi** (simülatör).
+- **Ş2:** `dinamik_tip_taban` 1815 → 1814 satırı düzeltildi: borç erimedi, site `static var`'a taşındı.
+- **Nöbet:** `x417_ax1_pro` F1'e ölçü kopyası çivileri eklendi; `x259_24saat` R tek `formatPrice(aralik24.*)` için `tabloDegeri` yardımcısı. Mutasyon **40/40** (M9b–M9f yeni). Filo **✅ 673**, kırmızı yok. Debug build ✓, `Package.resolved` temiz.
+- **Kilit:** 22:54:48–22:57:43 · 23:02:51–23:04:36 · 23:09:42–23:11:24. Cihaz son hâl: aday bb93d7ef (`12933c1e94a0`), TR · SK · large.
+
 ## 2026-11-17 · iOS X417 · TF 2017 son tarama 3 (bb93d7ef) AX1 ✗2 ✗3 ✗6 ✗7 · dal `sk-x417-ax1-pro` ← origin/sk bb93d7ef · worktree `IOS-x417` · dd `~/sk-data/dd-x417` · **push yok, iniş orkestranın**
 
 «İlerle»: Reader «Hepsini kapat» + Onay 294 kalem 1 (AX1 sınırı + XL–AX1 yüzey uyumu; DERSLER 241 · 244 i).
@@ -12,7 +20,7 @@
 | 7 «SATOSHI'S KE…» | `SKKabukAnahtari.swift:56-60, 77-80` iki yaka `skTekSatir` (yaka başına ölçek) | `DoctrineSegmentedControl.dizilim` (aynı rol, aynı kural); AX1'de alt alta | `sonra-{tr,en}-AX1-{cekmece,drawer}` ↔ `…/w5-AX1-cekmece` · `w6-AX1-drawer` |
 
 - **L değişmedi:** `sonra-{tr,en}-L-*` ↔ `once-*-L-*` / `son-tarama-bb93d7ef/ab/yeni-L-*` (çekmece piksel farkı %1,5–1,9 yalnız arkadaki canlı fiyat bantları; yerleşim aynı).
-- **Nöbet:** `x417_ax1_pro_guard` (F1 · A1 · K1 · S1 · T1 · M1 · G1 swiftc · V1); mutasyon **35/35** (`x417_ax1_pro_karnesi.txt`). `dinamik_tip_taban` 1815 → **1814**. NT 672 → **673**. Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 673, kırmızı yok**. Debug build ✓, `Package.resolved` temiz.
+- **Nöbet:** `x417_ax1_pro_guard` (F1 · A1 · K1 · S1 · T1 · M1 · G1 swiftc · V1); mutasyon **35/35** (`x417_ax1_pro_karnesi.txt`). `dinamik_tip_taban` 1815 → **1814** — borç ERİMEDİ: `.inter(normalize(32))` sitesi `static var fiyatYazisi` içine taşındı (çizim + ölçü kopyası aynı yazı), `dinamik_tip_guard` kalıbı `.font(.inter(` onu görmüyor; sabit punto yerinde duruyor (40. denetim Ş2). NT 672 → **673**. Filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 673, kırmızı yok**. Debug build ✓, `Package.resolved` temiz.
 - **Kilit:** 22:26:17–22:30:16 · 22:35:48–22:37:33 (≤ 6 dk, ara ≥ 5 dk). Cihaz son hâl: aday bb93d7ef geri kurulu (dylib `12933c1e94a0`), TR · SK · metin boyu large.
 - **X256 (`sk-x256-pro-perf`) çakışması:** dal origin/sk'ye karşı zaten 7 dosyada çakışıyor (bu dilimden bağımsız); X256'nın `CoinValue` hunk'ları (`skKendiKatmani` × 3, `skTikIsiltisi` × 3) origin/sk'de var ve bu dalda korunuyor (yardımcılara taşındı). `ProCoinCard` · `CryptoView` · `SKKendiKatmani` dokunulmadı.
 - **Görülen, bu dilimde onarılmayan:** Pro «AVANTAJIN · KLAVYE YÜKSELTME · HENÜZ…» şeridi (`MarketProvenanceLine.swift:126-129`, tek satır sözleşmesi) AX1'de «…» ile bitiyor (L'de tam) → orkestraya kayıt.

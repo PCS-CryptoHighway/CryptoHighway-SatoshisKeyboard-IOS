@@ -44,6 +44,12 @@ MUTANTLAR = [
      "                    fiyatSutunu(merdivenli: false)\n                    Spacer()\n",
      "                    fiyatSutunu(merdivenli: false)\n                    Spacer(minLength: 16)\n", "F1"),
     ("M9 karar yanlış yönde (G1)", FI, "return fiyat + sutunAraligi + tablo > kart", "return fiyat + sutunAraligi + tablo < kart", "G1"),
+    ("M9b ölçü kopyası canlı fiyatı ölçer (40. denetim Ş1)", FI, "Text(Self.olcuDizgesi(priceDigits(price)))",
+     "Text(priceDigits(price))", "F1"),
+    ("M9c ölçü kopyası orantılı rakam", FI, "                            .monospacedDigit()\n", "", "F1"),
+    ("M9d tablo kopyası canlı uçları ölçer", FI, "istatistikTablosu(olcu: true)", "istatistikTablosu(olcu: false)", "F1"),
+    ("M9f tablo değeri ölçüde canlı", FI, "olcu ? Self.olcuDizgesi(metin) : metin", "metin", "F1"),
+    ("M9e ölçü dizgesi canlı değeri taşır (G1)", FI, "String(s.map { $0.isNumber ? \"0\" : $0 })", "s", "G1"),
     # A1 · aralık satırı
     ("M10 kod hep çiplerin yanında", AR, "            if altAltaDizilim {", "            if false {", "A1"),
     ("M11 çip hücresi koda taşar", AR, "komsuPayi: AralikKomsuPayi(ust: komsuPayi.ust, alt: 0))",

@@ -8,6 +8,11 @@
   ✓ M7 SANAL $ rozeti düşer (eksiltme) → F1 (rc=1, beklenen 1)
   ✓ M8 yan yana dizilim değişir (L kayar) → F1 (rc=1, beklenen 1)
   ✓ M9 karar yanlış yönde (G1) → G1 (rc=1, beklenen 1)
+  ✓ M9b ölçü kopyası canlı fiyatı ölçer (40. denetim Ş1) → F1 (rc=1, beklenen 1)
+  ✓ M9c ölçü kopyası orantılı rakam → F1 (rc=1, beklenen 1)
+  ✓ M9d tablo kopyası canlı uçları ölçer → F1 (rc=1, beklenen 1)
+  ✓ M9f tablo değeri ölçüde canlı → F1 (rc=1, beklenen 1)
+  ✓ M9e ölçü dizgesi canlı değeri taşır (G1) → G1 (rc=1, beklenen 1)
   ✓ M10 kod hep çiplerin yanında → A1 (rc=1, beklenen 1)
   ✓ M11 çip hücresi koda taşar → A1 (rc=1, beklenen 1)
   ✓ M12 kod hücresi çiplere biner → A1 (rc=1, beklenen 1)
@@ -33,4 +38,4 @@
   ✓ K1 yorum sayılmaz yeşil kalır (rc=0)
   ✓ K2 dilim iç payı (tek kaynak) yeşil kalır (rc=0)
   ✓ K3 kapı değer yazısı yeşil kalır (rc=0)
-x417_ax1_pro mutasyon: 35/35
+x417_ax1_pro mutasyon: 40/40
