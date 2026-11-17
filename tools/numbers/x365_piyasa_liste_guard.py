@@ -411,7 +411,7 @@ def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     if "Self.sonrakiSayfaVar(cursor: result.cursor, gelen: newPositions.count, sayfa: self.pageSize)" not in pvm:
         s.append("daha fazla yükleme gelen sayfanın sayısını vermiyor")
     ovm = kod(h["ovm"])
-    if ovm.count("self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)") != 2:
+    if ovm.count("self.canLoadMore = result.cursor != nil && result.orders.count >= self.pageSize") != 2:
         s.append("Emirler (OrderViewModel) iki yazıda sonrakiSayfaVar kullanmıyor (son sayfadan sonra boş istek)")
     if "canLoadMore = (result.cursor != nil)" in ovm:
         s.append("Emirler «daha fazla»yı imlecin varlığından okuyor")

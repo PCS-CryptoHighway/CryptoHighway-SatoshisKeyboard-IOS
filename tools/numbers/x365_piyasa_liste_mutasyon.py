@@ -104,7 +104,7 @@ MUTANTLAR = [
     ("M48 inceleme bitince kapanmaz (denetim c, swiftc)", YON, "        inceleniyor = false\n", "", "T"),
     ("M49 suruklemeBitti incelemeyi yazmaz (denetim c)", GRAFIK, "        isInspecting = hal.inceleniyor\n", "", "T"),
     ("M50 Emirler imleçten (denetim § 5)", OVM,
-     "self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)",
+     "self.canLoadMore = result.cursor != nil && result.orders.count >= self.pageSize",
      "self.canLoadMore = (result.cursor != nil)", "S"),
     ("M26 eksik sayfa da «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "cursor != nil", "S"),
     ("M27 imleçsiz dolu sayfa «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "gelen >= sayfa", "S"),
