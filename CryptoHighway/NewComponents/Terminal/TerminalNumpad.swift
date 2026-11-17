@@ -48,10 +48,18 @@ struct TerminalNumpad: View {
     ]
 
     // Data
+    /// Ondalık tuşunun KİMLİĞİ (görünen adı değil). X386: kimlik ve etiket
+    /// aynı `","` literaliydi → EN ekranda da virgül basılıyordu (kaynak ne
+    /// cihaz yereli ne uygulama diliydi: sabit). Etiket artık uygulama
+    /// dilinin ondalık ayracı (KARAR 52 b: TR «,» · EN «.»), tek kaynak
+    /// `SKParaDili.ondalik` — sayfanın tutarlarıyla (`SKSanalDolar`) aynı.
+    static let ondalikKimlik = "DECIMAL"
+
     /// Tuşun EKRANDA görünen adı. Kimlik (`.text("CLEAR")`) sabittir;
     /// `handleTap` switch'i ona bakar. MAX ve yüzdeler [K]/sayı → aynen.
     private func keyLabel(_ str: String) -> String {
-        str == "CLEAR" ? AppLocale.t("terminal.numpad.clear") : str
+        if str == Self.ondalikKimlik { return AppLocale.paraDili.ondalik }
+        return str == "CLEAR" ? AppLocale.t("terminal.numpad.clear") : str
     }
 
     private var keypadData: [[KeypadItem]] {
@@ -63,7 +71,7 @@ struct TerminalNumpad: View {
             [.text(maxTitle), .text("1"), .text("2"), .text("3")],
             [.text(p75Title), .text("4"), .text("5"), .text("6")],
             [.text(p50Title), .text("7"), .text("8"), .text("9")],
-            [.text("CLEAR"), .text(","), .text("0"), .icon("delete.left.fill")],
+            [.text("CLEAR"), .text(Self.ondalikKimlik), .text("0"), .icon("delete.left.fill")],
         ]
     }
 
@@ -157,13 +165,13 @@ struct TerminalNumpad: View {
     }
 
     private func isDisabled(_ item: KeypadItem) -> Bool {
-        // ADIM-6 [3] — ',' artık .disabled DEĞİL: sessiz ölü tap yerine
+        // ADIM-6 [3] — ondalık tuşu artık .disabled DEĞİL: sessiz ölü tap yerine
         // sebep söyleyen tap (görünüm textColor'da zaten soluk). Grid aynen.
         return false
     }
 
     private func textColor(for str: String) -> Color {
-        if str == "," { return .rdlMetin }
+        if str == Self.ondalikKimlik { return .rdlMetin }
         return isActionBtn(str) ? Color.rdlVurgu: .rdlMetin
     }
 
@@ -236,7 +244,7 @@ struct TerminalNumpad: View {
         switch str {
         case "CLEAR":
             input = "0"
-        case ",":
+        case Self.ondalikKimlik:
             // ADIM-6 [3] — ondalık kapalı; tuş nedenini TEK ATIŞ söyler
             // (her tap'te toast spam'i değil — oturum başına bir kez).
             if !NumpadCommaNotice.shown {
@@ -308,5 +316,5 @@ struct TerminalNumpad: View {
 }
 
 
-/// ADIM-6 [3] — ',' bildirimi oturum başına tek atış (spam yasağı).
+/// ADIM-6 [3] — ondalık tuşu bildirimi oturum başına tek atış (spam yasağı).
 enum NumpadCommaNotice { @MainActor static var shown = false }
