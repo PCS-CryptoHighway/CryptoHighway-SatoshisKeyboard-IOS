@@ -390,7 +390,7 @@
 "Market buy picks the cheapest orders. This price is reference only." = "Market buy en ucuz emirleri seçer. Bu fiyat sadece referans.";
 "Adjust allocations. Total must equal 100%." = "Tahsisleri ayarla. Toplam %100 olmalı.";
 "Not enough balance for this purchase." = "Bu satın alma için yetersiz bakiye.";
-"Check back later for new campaigns." = "Yeni kampanyalar için sonra dön.";
+"Check back later for new campaigns." = "Yeni ödüller için sonra tekrar bak.";
 
 //UpdatePassword + OAuthReauth
 "Couldn't update password" = "Şifre güncellenemedi";
@@ -434,7 +434,7 @@
 "Add TPSL" = "TP/SL Ekle";
 "Manage Subscription" = "Aboneliği Yönet";
 "Lifetime gift from launch" = "Lansmandan ömür boyu hediye";
-"Active Campaigns" = "Aktif Kampanyalar";
+"Active Campaigns" = "Aktif Ödüller";
 "Disclaimer" = "Yasal Uyarı";
 "Choose Item" = "Eşya Seç";
 "Description" = "Açıklama";
@@ -2593,9 +2593,9 @@
 "market.joinedCaravan" = "KERVANINA KATILDI";
 "market.listed" = "Eşya başarıyla listelendi!";
 "market.loadingMore" = "Daha fazla yükleniyor…";
-"rewards.active" = "Aktif Kampanyalar";
+"rewards.active" = "Aktif Ödüller";
 "rewards.empty.title" = "Aktif Ödül Yok";
-"rewards.empty.body" = "Yeni kampanyalar için sonra tekrar bak.";
+"rewards.empty.body" = "Yeni ödüller için sonra tekrar bak.";
 /* PK-gorsel-11 — boş durumun ÇIKIŞ KAPISI (bkz. en.lproj). Sözcükler
    `events.none.cta` ile BİLEREK aynı: aynı yere giden kapı aynı cümleyi
    kurar. Anahtar yine de ayrı — `events.none.*` ekran-kapsamlı bir ad alanı;

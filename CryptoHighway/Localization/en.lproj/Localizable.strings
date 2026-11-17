@@ -446,7 +446,7 @@
 "Market buy picks the cheapest orders. This price is reference only." = "Market buy picks the cheapest orders. This price is reference only.";
 "Adjust allocations. Total must equal 100%." = "Adjust allocations. Total must equal 100%.";
 "Not enough balance for this purchase." = "Not enough balance for this purchase.";
-"Check back later for new campaigns." = "Check back later for new campaigns.";
+"Check back later for new campaigns." = "Check back later for new rewards.";
 
 //UpdatePassword + OAuthReauth
 "Couldn't update password" = "Couldn't update password";
@@ -490,7 +490,7 @@
 "Add TPSL" = "Add TPSL";
 "Manage Subscription" = "Manage Subscription";
 "Lifetime gift from launch" = "Lifetime gift from launch";
-"Active Campaigns" = "Active Campaigns";
+"Active Campaigns" = "Active Rewards";
 "Disclaimer" = "Disclaimer";
 "Choose Item" = "Choose Item";
 "Description" = "Description";
@@ -2650,9 +2650,9 @@
 "market.joinedCaravan" = "JOINED YOUR CARAVAN";
 "market.listed" = "Item listed successfully!";
 "market.loadingMore" = "Loading more...";
-"rewards.active" = "Active Campaigns";
+"rewards.active" = "Active Rewards";
 "rewards.empty.title" = "No Active Rewards";
-"rewards.empty.body" = "Check back later for new campaigns.";
+"rewards.empty.body" = "Check back later for new rewards.";
 /* PK-gorsel-11 — boş durumun ÇIKIŞ KAPISI. Yalnız SEASON canlıyken basılır;
    kapalıyken buton ortak `empty.cta.openLFA` metnine düşer. Cümle YÖN
    gösterir, ödül VAAT ETMEZ ("kazan/topla" demez) — kampanyayı sunucu
