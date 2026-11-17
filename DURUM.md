@@ -1,3 +1,10 @@
+## 2026-11-17 · iOS X411 · 38-delta (orkestra kararı: X321 «klavye açıkken sayfa DONAR») · dal `sk-x411-son-tarama-a` · **push yok**
+
+- **Geri alındı:** klavye açılınca grafiğe kayma (`keyboardDidShow` · çapa · yeniden oturma) ve grafiğin klavyede büyümesi (184 → 214). Grafik boyu yine X321'in donuk `piyasaGrafikBoyu`su; sayfa kaymaz, baş yerinde.
+- **Ş1 yeni yol (X321 ile uyumlu):** başın altındaki ≈ 40 pt pencerede yarım çip kalıyordu. Çiplerin tepe boşluğu `aralikTepePayi` = min(32, pencere − çip satırı − 3) — yalnız SK · iOS 18+ (`basUzanir`) ve klavye açıkken; çipler TAM, beyan şeridinin hemen üstünde, alttaki coin satırı şeridin altında. iOS 17 / Classic ve klavye kapalı: 32 (eski).
+- **Kanıt:** `d1-tr-piyasa-klavye-donuk.png` · `d1-en-market-keyboard-frozen.png` (boş bant yok, yarım çip yok, tutar + kontroller klavyenin üstünde, tek «Tamam») · `d2-en-market-keyboard-closed.png` (kapanınca 32 pt + grafik eski boy).
+- **Nöbet:** `x411_son_tarama` P yeniden yazıldı (kayma / büyüme yasak · `aralikTepePayi`); mutasyon **45/45**. Filo ✅ 669. Build ✓. Cihaz: aday geri kurulu, TR · SK · large.
+
 ## 2026-11-17 · iOS X411 · 38. denetim ŞARTLI → Ş1–Ş4 + X413 · dal `sk-x411-son-tarama-a` · **push yok**
 
 | Şart | Kök (dosya) | Onarım | Kare (`TF-2017-kanit/x411-son-tarama-a/`) |

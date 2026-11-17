@@ -94,16 +94,25 @@ struct Market: View {
     @State private var piyasaPencereBoyu: CGFloat = 0
     @State private var piyasaGrafikTepesi: CGFloat = 0
     @State private var piyasaSekmeBoyu: CGFloat = 0
-    /// X411 · 38. denetim Ş1 — klavye açıkken kaydırma penceresinin boyu (baş kayınca görünen alan). Klavyeyle baş
-    /// sabit kalsaydı pencere ≈ 20–45 pt kalıyordu: aralık çiplerinin 32 pt tepe boşluğu + yarım çip (boş bant, kesik
-    /// yazı). Klavye açılınca sayfa grafiğe kayar (baş içerikle gider, plan § 0.3 Chrome KARARI) ve grafik pencereyi
-    /// TAM doldurur: klavyede tutarı yazan oyuncu canlı fiyatı görür, yarım satır yok.
+    /// X411 · 38. denetim Ş1 (+ delta kararı: X321 «klavye açıkken sayfa DONAR») — klavye açıkken kaydırma kabının
+    /// boyu (başın arkası dahil). Baş yerinde, sayfa kaymaz, grafik boyu donuk; başın altında kalan pencere ≈ 40 pt:
+    /// aralık çiplerinin 32 pt tepe boşluğu + YARIM çip satırı görünüyordu. Pencerede tek TAM satır kalır: çiplerin
+    /// tepe boşluğu pencereye göre kısalır (`aralikTepePayi`), çipler beyan şeridinin hemen üstünde biter, altındaki
+    /// satırlar şeridin altında kalır.
     @State private var klavyeliPencere: CGFloat = 0
-    /// Ş1 — grafik bölümünün `yukseklik`ten fazlası (kendi iç payı); klavyede pencereden düşülür.
-    @State private var grafikEki: CGFloat = 0
-    private static let grafikCapasi = "piyasa.grafik"
-    /// Ş1 — grafik pencereyi dolduruyor mu: yalnız baş kayabiliyorken (`basUzanir`, SK · iOS 18+) ve klavye açıkken.
-    private var grafikKlavyeyiDoldurur: Bool { basUzanir && keyboard.height > 0 && klavyeliPencere > 0 }
+    /// Ş1 — aralık çip satırının boyu (tepe boşluğu hariç); bir kez ve ≥ 1 pt değişimde yazılır.
+    @State private var aralikSatiriBoyu: CGFloat = 0
+    /// Ş1 — çip satırı ile beyan şeridi arasındaki nefes (alttaki coin satırı bu payın altında, görünmez: < 6).
+    private static let seritNefesi: CGFloat = 3
+    /// Ş1 — çiplerin tepe boşluğu: tasarımda 32 (K163 b); SK · iOS 18+ klavye açıkken pencereye oturur (≤ 32).
+    /// iOS 17 / Classic (`basUzanir` false) ve klavye kapalıyken tasarım boyu.
+    private var aralikTepePayi: CGFloat {
+        let tasarim = normalizeHeight(32)
+        guard basUzanir, keyboard.height > 0, klavyeliPencere > 0, aralikSatiriBoyu > 0 else { return tasarim }
+        let pencere = klavyeliPencere - piyasaBasBoyu
+        let pay = pencere - aralikSatiriBoyu - Self.seritNefesi
+        return min(tasarim, max(0, pay))
+    }
 
     /// X413 — klavye açıkken emir kontrollerinin alt payı. SK yığınında «Tamam» yığının çubuğundadır (sistem araç
     /// çubuğu verilmez) ve çubuk klavyenin ÜSTÜNDE durur: kontroller çubuğun üst kenarında biter (ölçülen kenar
@@ -363,8 +372,6 @@ struct Market: View {
     /// pencerede kalır: açılışta şeridin altında yarım kalan içerik yok.
     private static let icerikAlani = "piyasa.icerik"
     private var piyasaGrafikBoyu: CGFloat {
-        // X411 · 38. denetim Ş1: klavye açıkken grafik kaydırma penceresini TAM doldurur (bölümün kendi payı düşülür).
-        if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }
         let tasarim = normalizeHeight(250)
         guard piyasaPencereBoyu > 0 else { return tasarim }
         let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu
@@ -386,7 +393,11 @@ struct Market: View {
                     komsuPayi: AralikKomsuPayi(ust: normalizeHeight(32), alt: normalizeHeight(6))
                 )
                 .padding(.leading, normalizeWidth(16))
-                .padding(.top, normalizeHeight(32))
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in   // Ş1: çip satırının boyu
+                    guard abs(h - aralikSatiriBoyu) >= 1 else { return }
+                    aralikSatiriBoyu = h
+                }
+                .padding(.top, aralikTepePayi)   // Ş1: klavyede (SK · iOS 18+) pencereye oturur, değilse 32
 
                 FavoritesCoinsAndSearch(
                     selectedSymbol: $vm.selectedSymbol,
@@ -402,14 +413,6 @@ struct Market: View {
                     // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
                     sahip: "piyasa"
                 )
-                .id(Self.grafikCapasi)   // Ş1: klavye açılınca kaydırma buraya
-                // Ş1: bölüm grafiğin boyundan uzun (ölçüldü 223,7 / 218,2 pt) — fark pencereden düşülür, saat etiketleri
-                // şeridin altında kalmaz.
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-                    let ek = h - piyasaGrafikBoyu
-                    guard ek >= 0, abs(ek - grafikEki) >= 1 else { return }
-                    grafikEki = ek
-                }
                 // X365 — tepe ve sekme başlığının boyu BİR KEZ ölçülür (ilk kare: grafik tepede, üstündeki satırların boyu
                 // sabit). Liste erişilir olunca cihazda bulundu: aşağı kaydırılmışken içerik kısalınca (Tümünü Kapat · satır
                 // kapanışı) kaydırma konumu kırpılıyor, tembel yığın (`LazyVStack`) satırları söküp kuruyor; her geçişte
@@ -455,36 +458,13 @@ struct Market: View {
             guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz
             piyasaPencereBoyu = h
         }
-        // Ş1 — klavye açıkken pencere AYRI ölçülür (açık pencere donuk kalır); grafik bunu doldurur.
+        // Ş1 — klavye açıkken pencere AYRI ölçülür (açık pencere ve grafik boyu donuk kalır, X321); çip satırı buna oturur.
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
             guard keyboard.height > 0, abs(h - klavyeliPencere) >= 1 else { return }
             klavyeliPencere = h
         }
-        // Ş1 — klavye açılınca sayfa grafiğe kayar (grafik pencereyi doldurur, baş içerikle gider); kapanınca tepeye
-        // döner. Yalnız baş kayabiliyorken (`basUzanir`); iOS 17 / Classic eski düzen.
         .onChange(of: keyboard.height > 0) { _, acik in
-            guard basUzanir else { return }
-            // Açılışta kaydırma burada DEĞİL: klavye çerçevesi, «Tamam» çubuğu ve kontrollerin payı yerleşirken başlayan
-            // kaydırma kap küçülürken kesiliyordu (cihazda: EN yarı yolda / hiç kaymadı). Grafiğe oturma klavye
-            // YERLEŞİNCE (`keyboardDidShow`, zamanlayıcı değil olay). Kapanışta tepeye döner.
-            guard !acik else { return }
-            klavyeliPencere = 0
-            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { proxy.scrollTo("top", anchor: .top) }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-            guard basUzanir, keyboard.height > 0 else { return }
-            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }
-        }
-        // Ş1 — klavye açıkken grafik çapaya oturur: klavyeli boy her yerleştiğinde (pencere / bölüm payı ölçülünce;
-        // kapalıyken 0 → açılınca her zaman değişir) animasyonsuz kaydırma. Animasyonlu ilk deneme yerleşim sırasında
-        // yarı yolda kalıyordu (EN, `yaris-en-yarim-kayma.png`).
-        .onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in
-            guard boy > 0 else { return }
-            DispatchQueue.main.async {
-                var t = Transaction()
-                t.disablesAnimations = true   // süren bir yerleşim animasyonu kaydırmayı kesmesin
-                withTransaction(t) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }
-            }
+            if !acik { klavyeliPencere = 0 }   // kapanınca tasarım boşluğu; sayfa kaymaz
         }
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).

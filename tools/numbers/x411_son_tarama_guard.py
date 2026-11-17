@@ -25,14 +25,12 @@
               `.kapatTabloDegeri(renk:`; ad = `.rdlYazi(.satirMetni)`, değer = `.rdlYazi(.buyukDeger)` + `lineLimit(1)`
               + `.fixedSize(horizontal: true, vertical: false)`; iki değer de `.layoutPriority(1)`; uPnL yaş katmanını korur
               (`.skPnlYasi(an: pnlAn` X165).
-  P  PENCERE (38. denetim Ş1) — klavye açıkken baş sabit kalsaydı pencere ≈ 20–45 pt: 32 pt tepe boşluğu + yarım
-              aralık çipi. Klavye açılınca sayfa grafiğe kayar, grafik pencereyi doldurur: `grafikKlavyeyiDoldurur`
-              `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; `piyasaGrafikBoyu`nun ilk satırı
-              `if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
-              `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile kapanışta tepeye döner (açılışta kaydırmaz); klavye
-              YERLEŞİNCE `keyboardDidShow` gözcüsü grafiğe kaydırır (zamanlayıcı yok, H3);
-              klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk; boy yerleşince
-              `onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0)` çapaya yeniden oturur.
+  P  PENCERE (38. denetim Ş1 + delta kararı: X321 «klavye açıkken sayfa DONAR») — baş yerinde, sayfa kaymaz, grafik
+              boyu donuk (`piyasaGrafikBoyu` klavyeye bağlı değil; `scrollTo(Self.grafikCapasi` / `keyboardDidShow` /
+              `grafikEki` yok). Başın altındaki pencere ≈ 40 pt'de yarım çip satırı kalıyordu: çiplerin tepe boşluğu
+              `aralikTepePayi` = min(32, pencere − çip satırı − `seritNefesi`), `basUzanir` + klavye açık + ölçüler
+              varken; nefes (0, 6) → altındaki coin satırı (6 pt sonra) şeridin altında. Çip satırı ve klavyeli pencere
+              ayrı ölçülür (`aralikSatiriBoyu = h` · `klavyeliPencere = h`).
   T  TAMAM (X413) — tek «Tamam»: `CustomRoundedTextField` sistem çubuğunu `isFocused && sistemTamami` ile verir;
               `LeverageLimitMarket`teki her `CustomRoundedTextField(` `sistemTamami: !skKabukIcinde` geçirir (SK'de
               yığının `SKKlavyeCubugu`); çubuk üst kenarını `SKKlavye.ortak.cubukYaz(` ile yazar; Piyasa kontrolleri
@@ -145,34 +143,32 @@ def klavye(yasa: dict) -> None:
               and "UIScreen.main.bounds.height - k.cubukUstY" in kp
               and kp.rstrip("}").rstrip().endswith("return keyboard.height")):
         yasa["T"].append("`klavyePayi` SK'de «Tamam» çubuğunun üst kenarında, değilse klavyede bitmiyor")
-    # P · Ş1
-    gd = fonksiyon(s, "private var grafikKlavyeyiDoldurur: Bool {")
-    if gd is None:
-        yasa["V1"].append("Market.grafikKlavyeyiDoldurur bulunamadı")
-    elif re.sub(r"\s+", " ", gd.strip("{} \n")) != "basUzanir && keyboard.height > 0 && klavyeliPencere > 0":
-        yasa["P"].append(f"`grafikKlavyeyiDoldurur` = «{gd.strip('{} ')[:80]}» (beklenen basUzanir && keyboard.height > 0 && klavyeliPencere > 0)")
+    # P · Ş1 (delta kararı: X321 — klavye açıkken sayfa DONAR)
+    if "scrollTo(Self.grafikCapasi" in s or "keyboardDidShowNotification" in s or "grafikEki" in s:
+        yasa["P"].append("klavye açılınca sayfa kayıyor / grafik büyüyor (X321: sayfa donar, grafik boyu donuk)")
     gb = fonksiyon(s, "private var piyasaGrafikBoyu: CGFloat {")
-    if gb is None or not gb.lstrip("{ \n").startswith("if grafikKlavyeyiDoldurur { return klavyeliPencere - grafikEki }"):
-        yasa["P"].append("grafik boyu klavyede pencereyi doldurmuyor (`piyasaGrafikBoyu` ilk satırı pencere − bölüm payı)")
-    if "grafikEki = ek" not in s:
-        yasa["P"].append("grafik bölümünün payı ölçülmüyor (`grafikEki`): saat etiketleri şeridin altında kalır")
-    if ".id(Self.grafikCapasi)" not in s:
-        yasa["P"].append("grafiğin kaydırma çapası yok")
-    oc = s.find(".onChange(of: keyboard.height > 0) { _, acik in")
-    blok = s[oc:s.find("\n        }\n", oc)] if oc >= 0 else ""
-    if "Self.grafikCapasi" in blok:
-        yasa["P"].append("klavye açılışında animasyonlu kaydırma (yerleşim sırasında kesilir; oturma boy gözcüsünde)")
-    if not blok or "guard basUzanir else { return }" not in blok or "guard !acik else { return }" not in blok \
-            or 'proxy.scrollTo("top", anchor: .top)' not in blok:
-        yasa["P"].append("klavye kapanınca tepeye dönüş yok (ya da `basUzanir` kapısız)")
-    ds = s.find(".onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in")
-    if ds < 0 or "guard basUzanir, keyboard.height > 0 else { return }" not in s[ds:ds + 400] \
-            or "proxy.scrollTo(Self.grafikCapasi, anchor: .top)" not in s[ds:ds + 400]:
-        yasa["P"].append("klavye yerleşince (`keyboardDidShow`) grafiğe kaydırma yok / kapısız")
-    oc2 = s.find(".onChange(of: grafikKlavyeyiDoldurur ? piyasaGrafikBoyu : 0) { _, boy in")
-    if oc2 < 0 or "withTransaction(t) { proxy.scrollTo(Self.grafikCapasi, anchor: .top) }" not in s[oc2:oc2 + 400] \
-            or "t.disablesAnimations = true" not in s[oc2:oc2 + 400]:
-        yasa["P"].append("grafiğin klavyeli boyu yerleşince çapaya yeniden oturulmuyor (yarı yolda kalır)")
+    if gb is None or not gb.lstrip("{ \n").startswith("let tasarim = normalizeHeight(250)"):
+        yasa["P"].append("grafik boyu klavyeye bağlandı (X321: donuk)")
+    at = fonksiyon(s, "private var aralikTepePayi: CGFloat {")
+    if at is None:
+        yasa["V1"].append("Market.aralikTepePayi bulunamadı")
+    else:
+        g = re.sub(r"\s+", " ", at)
+        for parca in ("let tasarim = normalizeHeight(32)",
+                      "guard basUzanir, keyboard.height > 0, klavyeliPencere > 0, aralikSatiriBoyu > 0 else { return tasarim }",
+                      "let pencere = klavyeliPencere - piyasaBasBoyu",
+                      "let pay = pencere - aralikSatiriBoyu - Self.seritNefesi",
+                      "return min(tasarim, max(0, pay))"):
+            if parca not in g:
+                yasa["P"].append(f"`aralikTepePayi` çip satırını pencereye oturtmuyor (eksik: «{parca[:60]}»)")
+                break
+    m = re.search(r"static let seritNefesi: CGFloat = ([0-9.]+)", s)
+    if not m or not (0 < float(m.group(1)) < 6):
+        yasa["P"].append("`seritNefesi` (0, 6) dışında: alttaki coin satırı pencerede yarım görünür")
+    if ".padding(.top, aralikTepePayi)" not in s:
+        yasa["P"].append("aralık çiplerinin tepe boşluğu `aralikTepePayi` değil (klavyede yarım çip)")
+    if "aralikSatiriBoyu = h" not in s:
+        yasa["P"].append("çip satırının boyu ölçülmüyor")
     if not re.search(r"guard keyboard\.height > 0, abs\(h - klavyeliPencere\) >= 1 else \{ return \}\s*klavyeliPencere = h", s):
         yasa["P"].append("klavyeli pencere ölçülmüyor (`klavyeliPencere = h`)")
     bu = fonksiyon(s, "private var basUzanir: Bool {")
