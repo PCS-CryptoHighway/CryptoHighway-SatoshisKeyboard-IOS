@@ -111,8 +111,8 @@ struct HistoryView: View {
                     // BİREBİR (7pt · tracking 2 · hairline). "SIMULATED"
                     // kanonik EN → yeni i18n anahtarı YOK.
                     Text(AppLocale.t("sim.badge"))
-                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .skHarfAraligi(2)
+                        // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
+                        .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))

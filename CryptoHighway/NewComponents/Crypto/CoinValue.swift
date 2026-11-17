@@ -91,8 +91,8 @@ struct CoinValue: View {
                         SKSanalDolarRozeti()
                     } else {
                         Text(AppLocale.t("sim.badge"))
-                            .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                            .skHarfAraligi(1)
+                            // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
+                            .rdlYazi(.rozet)
                             .foregroundStyle(Color.rdlSoluk)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, normalizeHeight(2))
