@@ -103,7 +103,9 @@ struct PriceSheet: View {
         self.baseItemCode = baseItemCode
         self.quoteItemCode = quoteItemCode
         self.onConfirm = onConfirm
-        _priceText = State(initialValue: initialPrice)
+        // X401 · 33-delta ŞD1: Sanal $ açılış fiyatı dolgusuz kanonik («0.00» → «0», «12.60» → «12.6») — tuş takımı
+        // oyuncunun kesir sıfırını korur, dolguyu yalnız burada (ve +%'de) atarız.
+        _priceText = State(initialValue: kotaDolar ? SKTusTakimiGirdisi.dolguSiz(SKTusTakimiGirdisi.kanonik(initialPrice)) : initialPrice)
     }
 
     var body: some View {
@@ -647,7 +649,7 @@ struct PriceSheet: View {
             let current = Double(priceText.replacingOccurrences(of: ",", with: "."))
                 ?? Double(currentPrice.replacingOccurrences(of: ",", with: ".")) ?? 0
             let sent = max(0, (current * (1.0 + percent / 100.0) * 100).rounded(.down))
-            priceText = String(format: "%.2f", sent / 100)
+            priceText = SKTusTakimiGirdisi.dolguSiz(String(format: "%.2f", sent / 100))   // 33-delta ŞD1: dolgusuz kanonik
             return
         }
         let current =

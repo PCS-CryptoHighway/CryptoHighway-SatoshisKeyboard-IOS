@@ -15,7 +15,9 @@
 //  X386 tuş etiketi), görünen tutar `SKSanalDolar.metin` (KARAR 52). `ondalikHane` 0 → yalnız tam sayı (eski yol, bayt
 //  aynı sonuç); > 0 → ayraç bir kez, en çok `ondalikHane` hane; fazla hane ve ikinci ayraç yok sayılır; silme son
 //  karakteri (ayraç dahil) siler, boşalan metin «0». Gelen metin virgüllüyse (eski kayıt) noktaya çevrilir. Rakam
-//  eklenirken uygulamanın kurduğu dolgu (sondaki sıfırlar) önce atılır: «12.60» + 7 → «12.67», «0.00» + 1 → «1».
+//  eklenirken oyuncunun kesir sıfırı korunur («0,05»); uygulamanın kurduğu dolgu (sondaki sıfırlar) yalnız metni kuran
+//  yerde atılır (`PriceSheet` açılış · +%: «12.60» → «12.6», + 7 → «12.67»). Tam sayı kısmı kesin sınırı (2^53 birim)
+//  aşamaz (ŞD5).
 //
 //  Saf blok: Foundation dışında bağımlılık yok (nöbet `x401_grafik_emir_guard` swiftc altında KOŞAR).
 //
@@ -38,19 +40,42 @@ enum SKTusTakimiGirdisi {
             sonraki.append(rakam)
             return String(max(Int(sonraki) ?? 0, 0))
         }
-        let m = dolguSiz(kanonik(metin))
+        // 33-delta ŞD1: dolgu burada ATILMAZ — oyuncunun tuşladığı kesir sıfırı («0,05» · «12,05») korunur. Uygulamanın
+        // kurduğu dolgulu metni (açılış · +%) kuran yer dolgusuz yazar (`PriceSheet`, `dolguSiz`).
+        let m = kanonik(metin)
+        let sonraki: String
         if let nokta = m.firstIndex(of: ".") {
             let kesir = m[m.index(after: nokta)...]
             guard kesir.count < ondalikHane else { return m }   // fazla hane yok sayılır
-            return m + String(rakam)
+            sonraki = m + String(rakam)
+        } else {
+            sonraki = m == "0" ? String(rakam) : m + String(rakam)
         }
-        if m == "0" { return String(rakam) }
-        return m + String(rakam)
+        // 33-delta ŞD5: kesin sayı tavanı — metnin en küçük birim karşılığı (×10^hane) Double'ın tam sayıyı kesin
+        // taşıdığı sınırı (2^53) aşamaz; aşan rakam yok sayılır (gönderimde `Int64` taşma çökmesi / sessiz yuvarlama yok).
+        guard kesinMi(sayi(sonraki), hane: ondalikHane) else { return m }
+        return sonraki
+    }
+
+    /// 2^53: Double'ın her tam sayıyı KESİN taşıdığı sınır (emsal `Int(exactly:)` P1X okumaları, `SKTrainModelleri`).
+    static let kesinTavan: Double = 9_007_199_254_740_992
+
+    /// Değerin en küçük birim karşılığı (×10^hane) kesin sınırın içinde mi.
+    static func kesinMi(_ deger: Double, hane: Int) -> Bool {
+        let birim = deger * pow(10, Double(max(hane, 0)))
+        return birim.isFinite && abs(birim) <= kesinTavan
+    }
+
+    /// P1X sayısı → tam sayı (kesin sınırda, `Int64(exactly:)`); aşan / sonlu olmayan / kesirli → `nil` (istek yok).
+    static func kesinP1x(_ p1x: Double) -> Int64? {
+        guard p1x.isFinite, abs(p1x) <= kesinTavan else { return nil }
+        return Int64(exactly: p1x)
     }
 
     /// Uygulamanın KURDUĞU metnin (açılış fiyatı · +% · `"%.2f"`) gösterim dolgusu: kesrin sondaki sıfırları ve boş kalan
     /// ayraç atılır («0.00» → «0», «12.60» → «12.6», «12.00» → «12»). Cihazda ölçüldü (13:33): dolgulu «0.00»da ilk rakamlar
-    /// yok sayılıyordu (kesir dolu). Oyuncunun yazdığı «12.» (ayraç az önce basıldı) dokunulmaz.
+    /// yok sayılıyordu (kesir dolu). YALNIZ metni kuran çağırır (`PriceSheet` açılış · +%) — oyuncunun yazdığı metne
+    /// uygulanmaz (33-delta ŞD1: «0,05» → $5 kusuru).
     static func dolguSiz(_ m: String) -> String {
         guard let nokta = m.firstIndex(of: "."), m.index(after: nokta) < m.endIndex else { return m }
         var sonuc = m
