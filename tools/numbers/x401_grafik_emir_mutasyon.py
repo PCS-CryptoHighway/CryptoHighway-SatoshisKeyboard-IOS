@@ -88,6 +88,7 @@ MUTANTLAR = [
     # N — fiyat tuş takımı (KARAR 4 = B)
     ("M33 üçüncü hane kabul edilir", TUSTAK, "            guard kesir.count < ondalikHane else { return m }", "            guard kesir.count <= ondalikHane else { return m }", "N"),
     ("M34 cent kipinde silme tam sayıya düşer", TUSTAK, "        var m = kanonik(metin)\n        if m.count <= 1 { return \"0\" }", "        var m = String(Int(Double(kanonik(metin)) ?? 0))\n        if m.count <= 1 { return \"0\" }", "N"),
+    ("M39 dolgu atılmaz (açılış «0.00»da rakam yok sayılır)", TUSTAK, "        let m = dolguSiz(kanonik(metin))", "        let m = kanonik(metin)", "N"),
     ("M35 ayraç tuşu yazmaz", TUSTAK, "        return m.contains(\".\") ? m : m + \".\"", "        return m", "N"),
     ("M36 PriceSheet cent kipini açmaz", FIYAT, "ondalikHane: kotaDolar ? 2 : 0", "ondalikHane: 0", "N"),
     ("M37 tuş takımı eski tam sayı okumasına döner", NUMPAD, "        input = SKTusTakimiGirdisi.rakamEkle(input, rakam, ondalikHane: ondalikHane)", "        input = String(Int(input + String(rakam)) ?? 0)", "N"),

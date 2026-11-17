@@ -34,10 +34,11 @@ M0 temiz kopya exit=0  ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık 
 ✅ M32 örtü dokunuşu tutar → exit=1 (B)    B  `ActionButton` yön soluk örtüsü yok ya da dokunuşu tutuyor
 ✅ M33 üçüncü hane kabul edilir → exit=1 (N)    N  N2 +% sonrası («12.53») rakam «0»a düşmez, 3. hane reddedilir
 ✅ M34 cent kipinde silme tam sayıya düşer → exit=1 (N)    N  N5 ikinci ayraç yok sayılır, silme ayracı da siler
+✅ M39 dolgu atılmaz (açılış «0.00»da rakam yok sayılır) → exit=1 (N)    N  N9 uygulamanın dolgusu atılır: açılış «0.00» + 1 2 → «12»; +% «12.60» + 7 → «12.67»; «12.00» + 5 → «125»
 ✅ M35 ayraç tuşu yazmaz → exit=1 (N)    N  N5 ikinci ayraç yok sayılır, silme ayracı da siler
 ✅ M36 PriceSheet cent kipini açmaz → exit=1 (N)    N  PriceSheet Sanal $ fiyatında cent kipini açmıyor (`ondalikHane: kotaDolar ? 2 : 0`)
 ✅ M37 tuş takımı eski tam sayı okumasına döner → exit=1 (N)    N  rakam tuşu saf kurala gitmiyor
 ✅ M38 tutar tuş takımı ondalığa açılır → exit=1 (N)    N  NewComponents/Terminal/LongShortSheet/LongShortSheet.swift: tutar tuş takımı ondalık kipini açıyor (tuta
 ✅ KONTROL eksen dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
 ✅ KONTROL girdi dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
-TOPLAM 40/40
+TOPLAM 41/41

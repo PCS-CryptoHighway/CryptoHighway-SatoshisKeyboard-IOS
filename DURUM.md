@@ -2,13 +2,13 @@
 
 | Şart | Yapılan | Commit |
 |---|---|---|
-| KARAR (4) B | Item Terminal Sanal $ FİYATI cent'le yazılır: `TerminalNumpad(ondalikHane:)` (0 = tutar, eski yol ve «yalnız tam sayı» uyarısı aynen), `PriceSheet` `kotaDolar ? 2 : 0`; düzenleme saf `SKTusTakimiGirdisi` (tek ayraç, ≤ 2 hane, ikinci ayraç / 3. hane yok sayılır, silme ayracı da siler, virgüllü eski metin okunur). +% sonrası rakam / silme artık «0»a düşmez; $0,37 → 37 P1X | cf09076b |
+| KARAR (4) B | Item Terminal Sanal $ FİYATI cent'le yazılır: `TerminalNumpad(ondalikHane:)` (0 = tutar, eski yol ve «yalnız tam sayı» uyarısı aynen), `PriceSheet` `kotaDolar ? 2 : 0`; düzenleme saf `SKTusTakimiGirdisi` (tek ayraç, ≤ 2 hane, ikinci ayraç / 3. hane yok sayılır, silme ayracı da siler, virgüllü eski metin okunur; rakam eklenirken uygulamanın dolgusu atılır: açılış «0.00» + 1 2 → 12, +% «12.60» + 7 → 12.67 — cihazda 13:33 dolgulu «0.00»da ilk rakamların yok sayıldığı ölçüldü). +% sonrası rakam / silme artık «0»a düşmez; $0,37 → 37 P1X | cf09076b · (5) |
 | Ş1 | `SKTutarGirdisi.sayi` virgül VE nokta (sistem decimalPad ayracı cihaz bölgesinden; EN uygulama + TR bölge «5,5» artık okunur) | b485cf95 |
 | Ş2 | Piyasa Short / Long çubuğu: `ActionButton(yonSoluk:)` yan üçte birler %50 soluk örtü (dokunuşu tutmaz), Aksiyon açık, tuş kapanmaz; `MarketBottomControls` `SKEmirTusuGorunumu.bakiyeyiAsiyor(coinValue.rounded(.down) P1X, marketAvailableBalance)`. **Kaydırıcı tavanı ölçümü:** `LeverageLimitMarket.swift:109-111` tavan TOPLAM bakiye (`usdBalance` = `p1xBalance` ÷ 100), sunucu sınırı SERBEST market payı (`getAvailableMarketMargin` = toplamın %10'u − açık marj, `deployment.service.ts:212` 409). Test hesabı: tavan $127, serbest $12,76 → kaydırıcının üst %90'ı sunucuda reddedilen tutar. **Doğru değil**; emsal emir sayfası MAX'ı `marketAvailableBalance` (`LongShortSheet.swift` `TerminalNumpad(maxValue:)`). Değiştirilmedi (davranış; karar orkestranın) — çubuk artık bu aralıkta soluk | 850e84ba |
 | Ş3 | `rozet_eksen_guard.py` yorumu: `CandleStickGraph` = Piyasa `PriceLineChart`; Piyasa ekseninde uç etiket kırpılması hiçbir nöbette ölçülmüyor → AÇIK MADDE yazıldı | (4) |
 | Ş5 | `x401-kare/sonra/KAYNAK.txt`: TR 12:57–12:59 kareleri ilk deneme (6 / 16 pay) düzeni; son paylılar TR `7a` + EN tamamı | — |
 | Ş4 | x400 ile birleşik ağaçta Piyasa karesi: orkestranın son taramasına bırakıldı | — |
-| Nöbet | x401 N (8 vaka + bağlantı + tutar tuş takımı ondalığa açılamaz) · B ikinci yüzey · T iki ayraç; swiftc 36 vaka · mutasyon **40/40** · x386 7/7 · x358 67/67 · NT 660 (taban 659 + 1, birleşim orkestrada) | (4) |
+| Nöbet | x401 N (8 vaka + bağlantı + tutar tuş takımı ondalığa açılamaz) · B ikinci yüzey · T iki ayraç; swiftc 37 vaka · mutasyon **41/41** · filo 13:31 **✅ 660, kırmızı yok** · x386 7/7 · x358 67/67 · NT 660 (taban 659 + 1, birleşim orkestrada) | (4) |
 
 ## 2026-11-17 · iOS X401 — Piyasa ekseni · emir tuşu · teminat ayracı (TF 2017 aday 290c27f2 V3 A'2a G-A2 · G-A6 · G-A1 + orkestra 1116a9d7 ek 4 · 5 · 6) · dal `sk-x401-grafik-emir` ← 7f7de24c (a1b7d5ad'den yeniden taban, iniş #9) · **push yok**
 

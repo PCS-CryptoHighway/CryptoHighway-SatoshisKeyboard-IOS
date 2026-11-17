@@ -14,7 +14,8 @@
 //  Metin içte TEK kanonik biçimdedir: nokta ayraçlı (`"12.34"`); ekrandaki ayraç uygulama dilinin (`SKParaDili.ondalik`,
 //  X386 tuş etiketi), görünen tutar `SKSanalDolar.metin` (KARAR 52). `ondalikHane` 0 → yalnız tam sayı (eski yol, bayt
 //  aynı sonuç); > 0 → ayraç bir kez, en çok `ondalikHane` hane; fazla hane ve ikinci ayraç yok sayılır; silme son
-//  karakteri (ayraç dahil) siler, boşalan metin «0». Gelen metin virgüllüyse (eski kayıt) noktaya çevrilir.
+//  karakteri (ayraç dahil) siler, boşalan metin «0». Gelen metin virgüllüyse (eski kayıt) noktaya çevrilir. Rakam
+//  eklenirken uygulamanın kurduğu dolgu (sondaki sıfırlar) önce atılır: «12.60» + 7 → «12.67», «0.00» + 1 → «1».
 //
 //  Saf blok: Foundation dışında bağımlılık yok (nöbet `x401_grafik_emir_guard` swiftc altında KOŞAR).
 //
@@ -37,7 +38,7 @@ enum SKTusTakimiGirdisi {
             sonraki.append(rakam)
             return String(max(Int(sonraki) ?? 0, 0))
         }
-        let m = kanonik(metin)
+        let m = dolguSiz(kanonik(metin))
         if let nokta = m.firstIndex(of: ".") {
             let kesir = m[m.index(after: nokta)...]
             guard kesir.count < ondalikHane else { return m }   // fazla hane yok sayılır
@@ -45,6 +46,17 @@ enum SKTusTakimiGirdisi {
         }
         if m == "0" { return String(rakam) }
         return m + String(rakam)
+    }
+
+    /// Uygulamanın KURDUĞU metnin (açılış fiyatı · +% · `"%.2f"`) gösterim dolgusu: kesrin sondaki sıfırları ve boş kalan
+    /// ayraç atılır («0.00» → «0», «12.60» → «12.6», «12.00» → «12»). Cihazda ölçüldü (13:33): dolgulu «0.00»da ilk rakamlar
+    /// yok sayılıyordu (kesir dolu). Oyuncunun yazdığı «12.» (ayraç az önce basıldı) dokunulmaz.
+    static func dolguSiz(_ m: String) -> String {
+        guard let nokta = m.firstIndex(of: "."), m.index(after: nokta) < m.endIndex else { return m }
+        var sonuc = m
+        while sonuc.hasSuffix("0") { sonuc.removeLast() }
+        if sonuc.hasSuffix(".") { sonuc.removeLast() }
+        return sonuc.isEmpty ? "0" : sonuc
     }
 
     /// Ayraç tuşu. `ondalikHane == 0` → `nil` (çağıran «yalnız tam sayı» uyarısını gösterir). İkinci ayraç yok sayılır.

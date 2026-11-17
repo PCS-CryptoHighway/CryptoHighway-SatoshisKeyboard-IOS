@@ -194,6 +194,8 @@ vaka("N", 5, "ikinci ayraç yok sayılır, silme ayracı da siler", dizi("12", "
 vaka("N", 6, "TR virgüllü eski metin okunur ve sürer («64416,5» + 0 → 64416.50)", dizi("64416,5", "0", 2) == "64416.50" && TT.sayi("64416,5") == 64416.5)
 vaka("N", 7, "P1X gidiş-dönüş tam sayı (12,34 → 1234 → «12.34»)", p1x("12.34") == 1234 && String(format: "%.2f", Double(1234) / 100) == "12.34")
 vaka("N", 8, "kontrol: eski tam sayı okuması cent'li metni 0 yapar (kusur)", (Int("12.537") ?? 0) == 0)
+vaka("N", 9, "uygulamanın dolgusu atılır: açılış «0.00» + 1 2 → «12»; +% «12.60» + 7 → «12.67»; «12.00» + 5 → «125»; oyuncunun «12.» + 3 → «12.3»",
+     dizi("0.00", "12", 2) == "12" && dizi("12.60", "7", 2) == "12.67" && dizi("12.00", "5", 2) == "125" && dizi("12.", "3", 2) == "12.3")
 """
 
 
@@ -283,7 +285,7 @@ def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[
         n += 1
         if m.group(1) == "FAIL":
             yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
-    beklenen = 7 + 7 + 7 + 7 + 8
+    beklenen = 7 + 7 + 7 + 7 + 9
     if n != beklenen:
         yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
     return n
