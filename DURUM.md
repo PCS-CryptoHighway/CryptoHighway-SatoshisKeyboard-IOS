@@ -2,6 +2,7 @@
 - **Kök:** `SK/Cekirdek/SKAjanKomut.swift:62-63` `sayi()` virgülü siliyordu (binlik sayıyordu): «swap 1,5 sol to usdc» → 15 SOL isteği. Aynı tür: `SKAjan.swift:311-314` `sayi` (tp · sl · trail · marj · kaldıraç) ve `:318-326` `fiyatOku` (koşul fiyatı).
 - **Onarım (9406a5f0):** tek kural `SKAjanKomut.miktarOku(_:dil:)`: iki ayraç → sondaki ondalık, öteki üçlü binlik · aynı ayraç ≥2 → binlik · tek nokta → ondalık · tek virgül + 3 hane değil → ondalık · «1,500» uygulama diliyle (EN 1500 = bugünkü kural ve prototip eşliği · TR 1,5). Dil `SKAjanBaglam.dil` (varsayılansız) ← `AppLocale.paraDili`.
 - **Nöbet:** `x404_ajan_ondalik_guard` K1 virgül silen 0 · K2 tek kural · K3 dil · P swiftc 34/34 (gerçek SK çekirdeği; EN+TR «1,5» «1.5» «1,500» «0,05» «15» + karışık/bozuk + `takasAyristir` + `SKAjan.komut` TR) · mutasyon **12/12** (`tools/numbers/x404-ajan-ondalik-mutasyon-karnesi.txt`) · `sk_cekirdek` eşlik 6272/6272 · NOBET_TABANI 657.
+- **Kanıt:** Debug **BUILD SUCCEEDED** (dd-x404, iOS Simulator; Package.resolved temiz) · tam filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 657 NÖBET, KIRMIZI YOK** (408 sn, yük 103). Cihaz karesi alınmadı (davranış probe'la kanıtlandı).
 - **KARAR İSTER:** EN «1,500» (EN oyuncu 1,5 demek istemiş olabilir) — (A) dil çözer (uygulandı) · (B) belirsiz → istek yok, «yeniden yaz».
 
 ## 2026-11-17 · iOS X400 · 27. delta şart A — iOS 17 yedeği (kap başın altına yalnız iOS 18+'da uzanır) · **push yok**
