@@ -69,13 +69,12 @@ struct PriceLineChart: View {
         let initialStart: Date = latest.addingTimeInterval(-defaultWindow)
 
         // Önceden hesapla
-        let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)
-        
-        let ticks: [Date] = fixedTicks(
-            start: domainStart,
-            end: domainEnd,
-            count: 6
-        )
+        // X401 (G-A2): işaretler ve sözün çözünürlüğü GÖRÜNEN pencereden (`SKGrafikEksenIsaretleri`). Eskiden pencere eşit
+        // altıya bölünüyor (`fixedTicks`), söz aralığın varsayılan penceresinden geliyordu (`labelFormat(for:)`): çimdikle
+        // 2 dk'ya inen «Süre» ekseni 24 sn arayla dakika basıyordu → «10:13 · 10:13 · 10:14 · 10:14 · 10:15».
+        let eksen: SKGrafikEksenIsaretleri.Sonuc = SKGrafikEksenIsaretleri.kur(bas: domainStart, son: domainEnd)
+        let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)
+        let ticks: [Date] = eksen.anlar
         let domain: ClosedRange<Date> = domainStart...domainEnd
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
 
@@ -539,13 +538,6 @@ private func nearestIndex(to date: Date, in series: [Candle]) -> Int? {
         <= abs(b.day.timeIntervalSince(date)) ? (lo - 1) : lo
 }
 
-private func fixedTicks(start: Date, end: Date, count: Int = 6) -> [Date] {
-    guard count > 1 else { return [end] }
-    let total = end.timeIntervalSince(start)
-    let step = total / Double(count - 1)
-    return (0..<count).map { i in start.addingTimeInterval(Double(i) * step) }
-}
-
 private func defaultWindowSeconds(for interval: String) -> TimeInterval {
     switch interval {
     case "1s": return 10 * 60                   // 10 dakika
@@ -588,17 +580,30 @@ extension Date.FormatStyle {
     fileprivate static var MMMYYYY: Date.FormatStyle {
         SKGrafikEksenBicimi.ayYil(SKEksenJS.yerel(AppLocale.paraDili))
     }
+    fileprivate static var HHmmss24: Date.FormatStyle {
+        SKGrafikEksenBicimi.saatSaniye(SKEksenJS.yerel(AppLocale.paraDili))
+    }
+    fileprivate static var ddMMMHHmm: Date.FormatStyle {
+        SKGrafikEksenBicimi.gunAySaat(SKEksenJS.yerel(AppLocale.paraDili))
+    }
 }
 
 /// X357 (TF 2017 doğrulama 0be0d890 · Y4) — eksen sözü PENCEREDEN türer (`defaultWindowSeconds`, işaretler de o
 /// pencereye dağılır: `fixedTicks`). Eskiden ayrı bir aralık listesiydi ve pencere listesiyle ayrışmıştı: 7GÜN (7 gün)
 /// · 3AY (90 gün) · Tümü (5 yıl) `default` saate düşüyor, eksen «21:34 · 07:10 · 16:46» yazıyordu (tarih yok); 1AY
 /// (30 gün) altı işarette aynı «Kas 2026»yı yineliyordu. Pencere ≤ 1 gün → saat · ≤ 90 gün → gün + ay · üstü → ay + yıl.
-private func labelFormat(for interval: String) -> Date.FormatStyle {
-    let pencere = defaultWindowSeconds(for: interval)
-    if pencere <= 24 * 60 * 60 { return .HHmm24 }
-    if pencere <= 90 * 24 * 60 * 60 { return .ddMMM }
-    return .MMMYYYY
+/// X401 (G-A2): X357'nin kuralı yalnız VARSAYILAN pencereyi kapsıyordu; çimdik pencereyi dörtte bire indirince söz aynı
+/// kalıyor, işaretler sıklaşıyordu (aynı dakika iki işarette). Söz artık işaret ADIMINDAN türer (`SKGrafikEksenIsaretleri`):
+/// adımdan kaba olamaz → iki işaret aynı sözü basamaz. Varsayılan pencerelerde X357'nin biçimleri aynen çıkar
+/// (10 dk · 2 sa · 1 gün → saat · 7 gün · 30 gün → gün + ay · 1 yıl · 5 yıl → ay + yıl); 90 gün ay adımına düşer → ay + yıl.
+private func eksenBicimi(_ c: SKGrafikEksenIsaretleri.Cozunurluk) -> Date.FormatStyle {
+    switch c {
+    case .saniye: return .HHmmss24
+    case .dakika: return .HHmm24
+    case .gunSaat: return .ddMMMHHmm
+    case .gun: return .ddMMM
+    case .ay: return .MMMYYYY
+    }
 }
 
 extension MarketViewModel {

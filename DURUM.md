@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X401 — Piyasa ekseni · emir tuşu · teminat ayracı (TF 2017 aday 290c27f2 V3 A'2a G-A2 · G-A6 · G-A1 + orkestra 1116a9d7 ek 4 · 5) · dal `sk-x401-grafik-emir` ← a1b7d5ad · **push yok**
+
+| Kalem | Kök (dosya:satır, taban a1b7d5ad) | Onarım | Commit |
+|---|---|---|---|
+| G-A2 · çimdikte eksen «10:13 · 10:13» | `CandleStickGraph.swift:72` söz aralığın VARSAYILAN penceresinden (`labelFormat(for: interval)`: «Süre» 10 dk → hep saat:dakika) + `:74` / `:542` `fixedTicks` görünen pencereyi eşit altıya böler (2 dk'da 24 sn arayla, hizasız). Piyasa grafiği Swift Charts'tır (LWC değil; `TradingChart` kurgusu macOS WebKit'te gerçek 1 sn verisiyle ölçüldü, yinelemiyor) | `SKGrafikEksenIsaretleri` (saf): görünen pencereden yuvarlak adım (1 sn … 60 ay), en çok 5 işaret, `(bas, son]`; söz adımın çözünürlüğünde (saniye · saat · gün+ay+saat · gün+ay · ay+yıl). `SKGrafikEksenBicimi.saatSaniye` / `gunAySaat`. Aynı kusur her aralıkta (1SA 1,75 güne inince «16 Kas · 16 Kas») birlikte kapandı | (1) |
+
 ## 2026-11-17 · iOS X404 · Onay 296 (ŞARTLI kabul) + 28. denetim delta (ŞARTLI İNEBİLİR) · dal `sk-x404-ajan-ondalik` · Server eşi `Server-x404` `sk-x404-sayi-sozu` · **push yok**
 - **Server (önce, Ş3) db5b9b7c:** terminal `hata.sayi` EN «Enter a plain number — no commas, no symbols.» `c5fdbe99337f` 45/47 · TR «Düz bir sayı gir — binlik ayırıcı yok, sembol yok.» `5b9311ecc38a` 50/57 · `index.json` anahtar 1956 → 1957, terminal 133 → 134 · `tests/sk/x404-sayi-sozu.test.ts` + x288c S4 sayımı · `sk_i18n_parite_guard` ✅ 1957/1957 (jest koşulmadı: orkestra inişte).
 - **Ayna 870afe50:** `ayna.py --i18n` (`SK_SUNUCU_WORKTREE=Server-x404`) satır başına 1 ekleme, `--dogrula` fark 0, `sk_i18n_ayna` ✅.

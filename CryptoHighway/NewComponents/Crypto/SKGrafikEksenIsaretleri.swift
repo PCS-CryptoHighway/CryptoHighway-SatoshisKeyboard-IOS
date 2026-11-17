@@ -1,0 +1,134 @@
+//
+//  SKGrafikEksenIsaretleri.swift
+//  CryptoHighway · X401 (TF 2017 aday 290c27f2 · V3 Parça A'2a gözlem G-A2, 2026-11-17)
+//
+//  ═══ NEDEN ═══════════════════════════════════════════════════════════════════
+//  Piyasa grafiği (`CandleStickGraph` › Swift Charts) çimdikle yakınlaşınca zaman ekseni aynı saati iki kez yazıyordu
+//  («10:13 · 10:13 · 10:14 · 10:14 · 10:15», kare `TF-2017-kanit/son-dogrulama-290c27f2/akis2a/tr/1-grafik-cimdik-sonra`).
+//  Kök iki satırdı: işaretler GÖRÜNEN pencereyi eşit altıya bölüyordu (`fixedTicks`: 2 dk pencerede 24 sn arayla, yuvarlak
+//  ana hizasız) ve sözün biçimi GÖRÜNEN pencereden değil ARALIĞIN varsayılan penceresinden geliyordu (`labelFormat(for:)`:
+//  «Süre» = 10 dk → hep saat + dakika). 24 sn arayla dakika çözünürlüğü → aynı dakika iki işarette.
+//  Aynı kusur her aralıkta vardı: 1SA (7 gün) 1,75 güne yakınlaşınca altı işaret «16 Kas · 16 Kas · 17 Kas …».
+//
+//  ═══ KURAL ═══════════════════════════════════════════════════════════════════
+//  İşaretler görünen pencereden türer ve YUVARLAK anlara oturur (1 · 2 · 5 · 10 · 15 · 30 sn · 1 · 2 · 5 · 10 · 15 · 30 dk ·
+//  1 · 2 · 3 · 6 · 12 sa · 1 · 2 · 3 · 5 · 7 · 14 gün · 1 · 2 · 3 · 6 · 12 · 24 · 60 ay). Pencereye en çok `enCok` işaret düşen EN
+//  KÜÇÜK adım seçilir; sözün çözünürlüğü adımdan türer, adımdan kaba olamaz → iki işaret aynı sözü basamaz:
+//    adım < 1 dk → saat:dakika:saniye · adım < 1 gün → saat:dakika (pencere 1 günü aşıyorsa gün + ay + saat:dakika) ·
+//    gün adımı → gün + ay · ay adımı → ay + yıl.
+//  İşaretler yarı açık pencerede, `(bas, son]`: tam 24 saatlik pencerede aynı saat iki uçta birden durmaz.
+//  Kaydırırken işaretler veriyle birlikte akar (yuvarlak ana bağlı), eskisi gibi pencereyle birlikte kaymaz.
+//
+//  Saf blok: Foundation dışında bağımlılık yok (nöbet `x401_grafik_emir_guard` swiftc altında KOŞAR).
+//
+
+import Foundation
+
+enum SKGrafikEksenIsaretleri {
+    /// Sözün çözünürlüğü (biçimi çağıran `SKGrafikEksenBicimi`nden seçer).
+    enum Cozunurluk: Equatable {
+        case saniye, dakika, gunSaat, gun, ay
+    }
+
+    /// Adım: saniye cinsinden (saniye · dakika · saat), takvim günü, takvim ayı.
+    enum Adim: Equatable {
+        case saniye(Int), gun(Int), ay(Int)
+
+        /// Ön eleme için yaklaşık uzunluk (sn); işaret sayısı kesin üretimle sayılır.
+        var yaklasikSaniye: Double {
+            switch self {
+            case .saniye(let n): return Double(n)
+            case .gun(let n): return Double(n) * 86_400
+            case .ay(let n): return Double(n) * 30.44 * 86_400
+            }
+        }
+    }
+
+    struct Sonuc: Equatable {
+        let anlar: [Date]
+        let cozunurluk: Cozunurluk
+        let adim: Adim
+    }
+
+    /// Pencerede en çok işaret (dar sözler). Eski `fixedTicks` 6 üretiyor, 6.sı sağ uçta kırpılıyordu: görünen 5.
+    static let enCok = 5
+    /// Gün + ay + saat sözü geniş (TR «17 Kas 12:00»): en çok 4.
+    static let enCokGenis = 4
+
+    static let adimlar: [Adim] = [
+        .saniye(1), .saniye(2), .saniye(5), .saniye(10), .saniye(15), .saniye(30),
+        .saniye(60), .saniye(120), .saniye(300), .saniye(600), .saniye(900), .saniye(1_800),
+        .saniye(3_600), .saniye(7_200), .saniye(10_800), .saniye(21_600), .saniye(43_200),
+        .gun(1), .gun(2), .gun(3), .gun(5), .gun(7), .gun(14),
+        .ay(1), .ay(2), .ay(3), .ay(6), .ay(12), .ay(24), .ay(60),
+    ]
+
+    static func cozunurluk(_ adim: Adim, pencere: TimeInterval) -> Cozunurluk {
+        switch adim {
+        case .saniye(let n):
+            if n < 60 { return .saniye }
+            return pencere > 86_400 ? .gunSaat : .dakika
+        case .gun: return .gun
+        case .ay: return .ay
+        }
+    }
+
+    static func sinir(_ c: Cozunurluk) -> Int { c == .gunSaat ? enCokGenis : enCok }
+
+    /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
+    static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
+        let pencere = son.timeIntervalSince(bas)
+        guard pencere > 0 else { return Sonuc(anlar: [], cozunurluk: .saniye, adim: .saniye(1)) }
+        for adim in adimlar {
+            let c = cozunurluk(adim, pencere: pencere)
+            let s = sinir(c)
+            // Ön eleme: kaba sayım sınırı açıkça aşıyorsa üretme (5 yıllık pencerede 1 sn adımı üretilmez).
+            if pencere / adim.yaklasikSaniye > Double(s) + 2 { continue }
+            let anlar = uret(adim, bas: bas, son: son, takvim: takvim, tavan: s + 1)
+            if anlar.count <= s { return Sonuc(anlar: anlar, cozunurluk: c, adim: adim) }
+        }
+        let son60 = Adim.ay(60)
+        return Sonuc(anlar: uret(son60, bas: bas, son: son, takvim: takvim, tavan: enCok), cozunurluk: .ay, adim: son60)
+    }
+
+    /// `(bas, son]` içindeki yuvarlak anlar; `tavan`ı aşınca durur (seçimde «sınırı aştı» bilgisi yeter).
+    static func uret(_ adim: Adim, bas: Date, son: Date, takvim: Calendar, tavan: Int) -> [Date] {
+        var sonuc: [Date] = []
+        switch adim {
+        case .saniye(let n):
+            let fark = Double(takvim.timeZone.secondsFromGMT(for: bas))
+            let basY = bas.timeIntervalSince1970 + fark
+            let sonY = son.timeIntervalSince1970 + fark
+            var k = (basY / Double(n)).rounded(.down) + 1
+            while k * Double(n) <= sonY, sonuc.count < tavan {
+                sonuc.append(Date(timeIntervalSince1970: k * Double(n) - fark))
+                k += 1
+            }
+        case .gun(let n):
+            var gun = takvim.startOfDay(for: bas)
+            if gun <= bas, let ertesi = takvim.date(byAdding: .day, value: 1, to: gun) { gun = ertesi }
+            var adimSayisi = 0
+            while gun <= son, sonuc.count < tavan, adimSayisi < 400 {
+                let sira = takvim.ordinality(of: .day, in: .era, for: gun) ?? 0
+                if sira % n == 0 { sonuc.append(gun) }
+                guard let ertesi = takvim.date(byAdding: .day, value: 1, to: gun) else { break }
+                gun = ertesi
+                adimSayisi += 1
+            }
+        case .ay(let n):
+            let bilesen = takvim.dateComponents([.year, .month], from: bas)
+            guard var ay = takvim.date(from: bilesen) else { return [] }
+            if ay <= bas, let ertesi = takvim.date(byAdding: .month, value: 1, to: ay) { ay = ertesi }
+            var adimSayisi = 0
+            while ay <= son, sonuc.count < tavan, adimSayisi < 1_200 {
+                let b = takvim.dateComponents([.year, .month], from: ay)
+                let sira = (b.year ?? 0) * 12 + (b.month ?? 1) - 1
+                if sira % n == 0 { sonuc.append(ay) }
+                guard let ertesi = takvim.date(byAdding: .month, value: 1, to: ay) else { break }
+                ay = ertesi
+                adimSayisi += 1
+            }
+        }
+        return sonuc
+    }
+}

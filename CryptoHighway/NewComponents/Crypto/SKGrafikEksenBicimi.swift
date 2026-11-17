@@ -35,6 +35,16 @@ enum SKGrafikEksenBicimi {
         Date.FormatStyle.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(yerel(kimlik))
     }
 
+    /// X401: saat + dakika + saniye, 24 saatlik («21:34:30») — yakınlaşan pencerede adım 1 dakikanın altındayken.
+    static func saatSaniye(_ kimlik: String) -> Date.FormatStyle {
+        Date.FormatStyle.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).second(.twoDigits).locale(yerel(kimlik))
+    }
+
+    /// X401: gün + kısa ay + saat:dakika — saat adımı 1 günden uzun pencerede (aynı saat iki günde iki kez okunmasın).
+    static func gunAySaat(_ kimlik: String) -> Date.FormatStyle {
+        Date.FormatStyle.dateTime.day().month(.abbreviated).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(yerel(kimlik))
+    }
+
     /// Gün + kısa ay adı (TR «16 Kas» · EN «Nov 16»).
     static func gunAy(_ kimlik: String) -> Date.FormatStyle {
         Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))
