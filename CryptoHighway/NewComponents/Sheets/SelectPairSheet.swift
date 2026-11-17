@@ -95,10 +95,10 @@ struct SelectPairSheet: View {
                     Spacer()
                     // X377 · Onay 292 Kalem 4: liste başına TEK mühür, kaydırmanın DIŞINDA (emsal `HistoryView.swift:113-120`,
                     // kapsül biçimi). `TradingDisclaimerFooter` DEĞİL: eşya kuru kamu piyasa verisi değildir.
-                    // Yazı ROLDEN (`.satir`, durum künyesi; emsal aynı ekranın kartı `TerminalCashCardInfo` «LAST KNOWN» kapsülü):
-                    // HistoryView'un sabit 7 pt'si `dinamik_tip_guard` mandalını (anayasa R12, taban yalnız düşer) 1980 → 1981 kırıyordu.
+                    // Yazı ROZET rolünden (plan § 0.3 «Rozet 700 · 10 px»; emsal aynı ekran ailesinin aynı mührü
+                    // `TerminalValueCard.swift:139` `.rdlYazi(.rozet)`); sabit 7 pt `dinamik_tip_guard` mandalını kırardı.
                     Text(AppLocale.t("sim.badge"))
-                        .rdlYazi(.satir)
+                        .rdlYazi(.rozet)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))
