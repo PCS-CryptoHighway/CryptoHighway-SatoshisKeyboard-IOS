@@ -17,7 +17,8 @@ import UIKit
 /// `Normalize.computeUsableSize` ~5–6 ms/s. İçerik yalnız opaklıksa
 /// SwiftUI'nin kare başına işi gereksizdir: bu kip opaklığı Core Animation'a
 /// verir (render sunucusu sürer, uygulama iş parçacığında kare başına iş 0).
-/// Tüketiciler: LIVE rozeti noktası · sunum ⓘ nabzı (dolgu + halka, `SKSunumPaneli`).
+/// Tüketiciler: LIVE rozeti noktası · sunum ⓘ nabzı (dolgu + halka, `SKSunumPaneli`) · Activity hero halkası
+/// (X361, `.cember`: `AmbientBreath` 20 fps gövdesi Activity boştayken ana iş parçacığının tek kare sürücüsüydü).
 ///
 /// Aynı kurallar: kapılar (`ambientOn` · Hareketi Azalt · Düşük Güç · önde ·
 /// görünür) kapalıyken animasyon KURULMAZ, nokta dinlenmede (faz 0.5 =
@@ -31,12 +32,17 @@ struct AmbientNabiz: View {
         case nokta(dip: Double, tepe: Double)
         /// Çizgili daire, ölçek `1 + olcek × faz`, opaklık `1 − faz` (ⓘ halkası: 1 pt · 0.35).
         case halka(cizgi: CGFloat, olcek: Double)
+        /// X361 · KENARA YASLI çizgili daire, ölçek sabit, opaklık `dip + (tepe − dip) × faz` — SwiftUI
+        /// `Circle().strokeBorder(renk.opacity(…), lineWidth: cizgi)` ile aynı çizim (çizgi çerçevenin İÇİNDE; tek renkli
+        /// tek çizgide `renk.opacity(x)` ≡ katman opaklığı x). Tüketici: Activity hero halkası (0.05 ↔ 0.15, 3 pt).
+        case cember(cizgi: CGFloat, dip: Double, tepe: Double)
 
         /// Kapı kapalıyken faz 0.5 (eski `content(0.5)`).
         var dinlenme: (opaklik: Float, olcek: CGFloat) {
             switch self {
             case let .nokta(dip, tepe): return (Float(dip + (tepe - dip) * 0.5), 1)
             case let .halka(_, olcek): return (0.5, CGFloat(1 + olcek * 0.5))
+            case let .cember(_, dip, tepe): return (Float(dip + (tepe - dip) * 0.5), 1)
             }
         }
     }
@@ -125,7 +131,7 @@ final class AmbientNabizGorunumu: UIView {
     }
     var renk: UIColor = .clear { didSet { boya() } }
     var bicim: AmbientNabiz.Bicim = .nokta(dip: 0.5, tepe: 1.0) {
-        didSet { if bicim != oldValue { boya(); layer.removeAnimation(forKey: Self.anahtar); tazele() } }
+        didSet { if bicim != oldValue { boya(); setNeedsLayout(); layer.removeAnimation(forKey: Self.anahtar); tazele() } }
     }
     var acik = false { didSet { if acik != oldValue { tazele() } } }
 
@@ -141,6 +147,10 @@ final class AmbientNabizGorunumu: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         sekil.path = UIBezierPath(ovalIn: bounds).cgPath
+        // X361 · `.cember` kenara yaslıdır (`strokeBorder`): yol çizginin yarısı kadar içeride, çizgi çerçeveyi aşmaz.
+        if case let .cember(cizgi, _, _) = bicim {
+            sekil.path = UIBezierPath(ovalIn: bounds.insetBy(dx: cizgi / 2, dy: cizgi / 2)).cgPath
+        }
     }
 
     override func didMoveToWindow() {
@@ -153,7 +163,7 @@ final class AmbientNabizGorunumu: UIView {
         case .nokta:
             sekil.fillColor = renk.cgColor
             sekil.strokeColor = nil
-        case let .halka(cizgi, _):
+        case let .halka(cizgi, _), let .cember(cizgi, _, _):
             sekil.fillColor = nil
             sekil.strokeColor = renk.cgColor
             sekil.lineWidth = cizgi
@@ -186,6 +196,12 @@ final class AmbientNabizGorunumu: UIView {
             let g = CAAnimationGroup()
             g.animations = [o, b]
             a = g
+        case let .cember(_, dip, tepe):
+            // X361 · yalnız opaklık (ölçek sabit) — eski `opacity(0.10 + (faz − 0.5) × 0.10)` ile aynı uçlar.
+            let o = CABasicAnimation(keyPath: "opacity")
+            o.fromValue = dip
+            o.toValue = tepe
+            a = o
         }
         a.duration = period / 2
         a.autoreverses = true

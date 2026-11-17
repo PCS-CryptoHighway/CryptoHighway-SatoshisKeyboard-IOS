@@ -420,18 +420,19 @@ struct CharacterHeroCard: View {
                 .overlay(
                     // DALGA 4 — Activity hero nefesi (izinli 3 noktadan biri):
                     // halkanın dış aylası 4.0s periyotla ±%2 sınıfında soluk
-                    // alır. Sürücü tek (AmbientBreath, 20fps, kapılar içinde);
-                    // kapalıyken TimelineView hiç kurulmaz — statik ayla.
-                    AmbientBreath(screenKey: "activity.heroRing") { breath in
-                        Circle()
-                            .strokeBorder(
-                                (isPrestige ? Color.brandGold : accent)
-                                    .opacity(0.10 + (breath - 0.5) * 0.10),
-                                lineWidth: 3
-                            )
-                            .frame(width: normalize(120), height: normalize(120))
-                            .allowsHitTesting(false)
-                    }
+                    // alır. Sürücü tek (kapılar içinde); kapalıyken animasyon
+                    // kurulmaz — statik ayla (faz 0.5 = opaklık 0.10).
+                    // X361 · KATMAN KİPİ (543-b emsali): eski `AmbientBreath { breath in
+                    // Circle().strokeBorder(renk.opacity(0.10 + (breath − 0.5) × 0.10), lineWidth: 3) }`
+                    // 20 fps `TimelineView` gövdesiydi — Activity boştayken ana iş parçacığının TEK kare
+                    // sürücüsü (ölçüm `TF-2017-kanit/x361-activity-bosta/`). Aynı çizim, aynı uçlar
+                    // (0.05 ↔ 0.15), aynı faz ve kapılar; opaklığı Core Animation sürer, kare başına
+                    // SwiftUI gövdesi yok. Dokunuş almaz (eskisi gibi `allowsHitTesting(false)`).
+                    AmbientNabiz(screenKey: "activity.heroRing",
+                                 renk: isPrestige ? Color.brandGold : accent,
+                                 bicim: .cember(cizgi: 3, dip: 0.05, tepe: 0.15),
+                                 cap: normalize(120))
+                        .allowsHitTesting(false)
                 )
                 .shadow(color: (isPrestige ? Color.brandGold : accent).opacity(0.6), radius: normalize(20))
                 .scaleEffect(avatarIn)
