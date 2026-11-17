@@ -330,7 +330,14 @@ struct LongShortSheet: View {
             .padding(.top, normalizeHeight(12))
             // T16 + ADIM-6 [7] — ne keyboardMissing ne miktar-0 .disabled'da:
             // ikisi de guard-toast ile KONUŞUR; opacity soluk görünümü korur.
-            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)
+            // X401 (G-A6): tutar serbest bakiyenin üstündeyken de aynı soluk görünüm (yalnız görünüm; basış istek atar,
+            // sunucunun 409 `BARBELL_RISK_EXCEEDED` reddi sayfanın hata uyarısında). Bakiye bilinmezken soluk değil.
+            .opacity(SKEmirTusuGorunumu.soluk(
+                tutarSifir: usdAmountInput == "0",
+                klavyeYok: keyboardMissing,
+                tutarP1x: P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: ",", with: ".")) ?? 0),
+                serbestP1x: userVM.wallet?.marketAvailableBalance
+            ) ? 0.5 : 1)
 
             // MARK: Numpad
             // 2026-05-04 — Input + MAX referansı dinamik:
