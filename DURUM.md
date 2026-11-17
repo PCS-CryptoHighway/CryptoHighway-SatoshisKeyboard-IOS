@@ -10,6 +10,12 @@ Kanıt `TF-2017-kanit/x365-piyasa-liste/` (`once/` · `sonra/`). Nöbet `x365_pi
 | X364 «$0,00» kırmızı | `PositionsCard.swift:43-72` (+ `TradesCard`) renk ham `hasPrefix("-")` | tek kural `skYonRengi` (`SKPiyasaParcalari`), tutar `P1XSymbol.yon`, yüzde kendi yönü; 24 sa çipleri `skMetinYonu` · `cc0169d8` `19c3b917` | `once/x364-aday-piyasa-satir-sifir-kirmizi-tr` → `sonra/x364-piyasa-satir-2usd-sifir-notr-tr` |
 | X372 çift chart | `Market.swift:575-577` (D1 `start`) + `MarketChartSection.swift:75-77` (`.task`) aynı istek | `SKGrafikIstekTekligi`: aynı sembol · aralık · sahip uçarken < 2 sn ikinci `start` istek atmaz · `68df182d` `19c3b917` | swiftc 10 vaka; cihaz sayımı aşağıda |
 
+Cihaz (`SK-ork-2017`, kendi build'im; her bırakışta aday `a78036dcf389` geri kuruldu, pozisyon / emir / favori kalmadı):
+- X365: Terminal LONG $2 + Piyasa LONG $2 → Piyasa › Pozisyonlar iki satır, satır PnL akıyor, «Kapat» satırı götürüyor, grafikten dikey kaydırma sayfayı kaydırıyor, yatay grafiği kaydırıyor. Emirler › LIMIT emri: **ölçülemedi** (Limit seçicisine iki denemede dokunuş geçmedi; Emirler listesi aynı `listContent`te, erişim onarımı onu da kapsar).
+- X372: yanlış coin dönüşü ×2 (08:43:14 · 08:43:33) → her dönüşte **tek** `GET /market/chart?symbol=ETH&interval=1s` (`sonra/x372-gunluk-chart-sayim-0843.txt`).
+- Hâl (b): Piyasa ETH + aşağı kaydır → Pro (BTC) → Fun: ilk karede başlık «ETH · +%1,16 · $1.835,64» ✓ (`sonra/hal-b-…`); dönüşte sayfa tepede açıldı.
+- Hâl (a): aşağı kaydır → profil 80 sn: `/market/tickers` **0** (08:30:34 → 08:32:11; X358 tur 13 § 1 kuralı: yoklama ekranla kapanır). Geri hareketi Piyasa'ya değil Fun › Terminal köküne düştü (bilinen Y2, Routing — alanım değil) → «Piyasa'ya dönüşte yoklama» **ölçülemedi**.
+
 Aynı tür (renk): Pro uPnL çubuğu · cüzdan kartı / realize zaten `SKSanalDolar.yon` (X358); SK yüzeyleri `skParaYonRengi` (artık `skYonRengi`); Train karneleri `SKSanalDolar.yon`. Dokunulmayan: `PnLCelebrationOverlay.swift:324` kapanış kutlaması `isProfit = pnlUsd >= 0` (−0,4 P1X «$0,00» kırmızı tonla; Activity / kutlama başkasının alanı, öneri raporda) · `SKManipulationEkrani.swift:189` ses.
 
 ## 2026-11-17 · iOS X366 / X367 denetim tur 18 (ŞARTLI) kapanışı + X383 ölçümü (Ajan R) · dal `sk-x366-yonlendirme` (3accf16d üstüne) · **push yok, iniş orkestranın**
