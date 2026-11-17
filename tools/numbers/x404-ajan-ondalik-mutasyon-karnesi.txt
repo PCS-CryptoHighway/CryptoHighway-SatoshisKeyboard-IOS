@@ -1,0 +1,14 @@
+TABAN rc=0 🟢
+✓ M1 eski sayi(): rc=1 iz=K1 yakalandı
+✓ M2 SKAjan.sayi virgül siler: rc=1 iz=K1 yakalandı
+✓ M3 fiyatOku Double(: rc=1 iz=K2 yakalandı
+✓ M4 dil cihazdan: rc=1 iz=K3 yakalandı
+✓ M5 takas sabit EN: rc=1 iz=K3 yakalandı
+✓ M6 dil varsayılanlı: rc=1 iz=K3 yakalandı
+✓ M7 1,500 hep binlik: rc=1 iz=P yakalandı
+✓ M8 ilk ayraç ondalık: rc=1 iz=P yakalandı
+✓ M9 grup denetimi yok: rc=1 iz=P yakalandı
+✓ M10 önü 0 binlik: rc=1 iz=P yakalandı
+✓ M11 vakum: vaka düşer: rc=1 iz=V yakalandı
+✓ M12 vakum: yol kör: rc=1 iz=V yakalandı
+✅ X404 AJAN ONDALIK MUTASYON 12/12 · geri yüklemede nöbet YEŞİL · baytlar aynı
