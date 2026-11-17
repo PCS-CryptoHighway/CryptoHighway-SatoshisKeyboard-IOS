@@ -405,7 +405,9 @@ def main() -> int:
             n_w += 1
             son = s.find("\n    }\n", m.start())
             g = s[m.start():son if son > 0 else len(s)]
-            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or "!bilinen || yon == 0" not in g:
+            # X381 · Onay 292 Kalem 1: cüzdan rengi tek kuraldan (`!bilinen ? Color.rdlSoluk : skYonRengi(yon, …)`, yön 0 → `rdlSoluk`).
+            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g \
+                    or ("!bilinen || yon == 0" not in g and "!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar:" not in g):
                 yasa["W"].append(f"{rel}: uPnL basan gövde Server toplamı gelmeden «$0,00» basıyor (`unrealizedPnlBilinen` kapısı yok)")
             # tur 13 § 5: renk GÖSTERİLEN tutarın yönünden (küçük zarar «$0.00» → nötr), ham `pnl`den değil.
             if "let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)" not in g \
@@ -447,7 +449,8 @@ def main() -> int:
         "NewComponents/Crypto/ProCoinCard.swift": [".sk24SaatSesi(changeText, bekleniyor: !yuzdeBilinen)"],
         "View/Main/Pro/CryptoTickerRow.swift": [".sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)"],
         "NewComponents/Crypto/CoinValue.swift": [".sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor, kalici: yuzdeKalici)"],   # Onay 292 Kalem 2
-        "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(metin, bekleniyor: bekleyenSes && value == nil)"],
+        # Onay 292 Kalem 2: kaynaksız (kalıcı) «—» `ZeroLaw.unknown`; bekleyen etiket yine yalnız `bekleyenSes`le.
+        "View/Main/Pro/CoinStatsCard.swift": [".sk24SaatSesi(value == nil && kalici ? ZeroLaw.unknown : metin, bekleniyor: bekleyenSes && value == nil)"],
     }
     cagri = {rel: re.findall(r"\.sk24SaatSesi\([^\n]*\)", s) for rel, s in dosyalar}
     cagri = {k: v for k, v in cagri.items() if v}
@@ -477,7 +480,7 @@ def main() -> int:
         yasa["S"].append("CoinDetail eşya bağlamının kalıcı «—%»sı etiket alıyor ya da coin bağlamı almıyor")
     cs = next((s for r, s in dosyalar if r == "View/Main/Pro/CoinStatsCard.swift"), "")
     if re.search(r"bekleyenSes: true", cs) or len(re.findall(r"bekleyenSes: degisim24Bekleniyor", cs)) != 1 \
-            or 'changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor)' not in cs \
+            or 'changeItem(label: AppLocale.t("coin.stats.change24h"), value: change24h, bekleyenSes: degisim24Bekleniyor, kalici: degisimKaynaksiz)' not in cs \
             or "    var degisim24Bekleniyor: Bool = false\n" not in cs:
         yasa["S"].append("CoinStatsCard etiketi yalnız «24sa»ya ve yalnız çağıran geçici dediğinde vermiyor (5m · 1h · 6h kaynaksız)")
     if "degisim24Bekleniyor: !isItemContext" not in cd or "change24h: isItemContext ? nil :" not in cd:

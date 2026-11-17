@@ -75,7 +75,8 @@ MUTANTLAR = [
     ("M15 Pro liste bilinmeyeni \"0\" yazar", MVM, 'ticker.priceChangePercentage24h.map { String($0) } ?? "",',
      "String(ticker.priceChangePercentage24h ?? 0),", "S"),
     ("M16 Pro liste satırı .nan'ı yeşil çizer", SATIR,
-     "yuzde24.isFinite ? (isPositive ? Color.green : Color.red) : Color.rdlSoluk", "isPositive ? Color.green : Color.red", "S"),
+     "yuzde24.isFinite ? skYonRengi(SKSayi.yuzdeYonu(yuzde24, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) : Color.rdlSoluk",
+     "skYonRengi(SKSayi.yuzdeYonu(yuzde24, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)", "S"),
     ("M17 istatistik 1 sa bilinmeyeni 0", STATVM, "self.change1h = ticker.priceChangePercentage1h\n",
      "self.change1h = ticker.priceChangePercentage1h ?? 0\n", "S"),
     ("M18 istatistik 6 sa 0 yazar", STATVM, "self.change6h = nil", "self.change6h = 0", "S"),
@@ -91,8 +92,9 @@ MUTANTLAR = [
     ("M24 Pro kartı rengi kapıyı okumaz (fiyat 0 iken «—» yön renginde)", KART, "        guard yuzdeBilinen else { return .rdlSoluk }\n", "", "P"),
     ("M25 Pro kartı kapısı fiyata bakmaz", KART, "{ degisimBilinen && price > 0 }", "{ degisimBilinen }", "P"),
     ("M26 Pro kartı metni kapısız", KART, 'guard yuzdeBilinen else { return "—" }', 'guard price > 0 else { return "—" }', "P"),
-    ("M27 bilinen tam 0 soluk (ayrı davranış)", KART, "return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan",
-     "if dayChangePct > 0 { return Color.brandCyan }; return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.rdlSoluk", "P"),
+    # X381 · Onay 292 Kalem 1 (HÜKÜM A): ters çevrildi — sıfırı yön renginde (camgöbeği) basan eski hâl artık kusur.
+    ("M27 sıfır görünen yüzde camgöbeği (X353 hâli)", KART, "return skYonRengi(SKSayi.yuzdeYonu(dayChangePct), kar: Color.brandCyan, zarar: Color.brandRed.opacity(0.85))",
+     "return dayChangePct < 0 ? Color.brandRed.opacity(0.85) : Color.brandCyan", "P"),
     # X353 — Z: sembol değişimi
     ("M28 fiyat eski coinde kalır (X353 kusuru)", MVM, "        if lastPrice != g.fiyat { lastPrice = g.fiyat }\n", "", "Z"),
     ("M29 saf işleve eski fiyat verilir", MVM, "sembolGecisi(depoFiyati: depo.tickers[yeni]?.price,", "sembolGecisi(depoFiyati: depo.tickers[yeni]?.price ?? lastPrice,", "Z"),
@@ -121,7 +123,7 @@ MUTANTLAR = [
     ("M47 bilinmeyen oran yön renginde", STATKART, "ratio == nil ? Color.rdlSoluk : (isBuy ? Color.rdlKazancCH : Color.rdlZararCH)",
      "(isBuy ? Color.rdlKazancCH : Color.rdlZararCH)", "K"),
     ("M48 bilinmeyen hacim yeşil", STATKART,
-     "    private func changeColor(_ value: Double?) -> Color {\n        value.map { $0 >= 0 ? Color.rdlKazancCH : Color.rdlZararCH } ?? Color.rdlSoluk",
+     "    private func changeColor(_ value: Double?) -> Color {\n        skYonRengi(value.map { skGovdeYonu(formatShort($0)) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
      "    private func changeColor(_ value: Double?) -> Color {\n        (value ?? 0) >= 0 ? Color.rdlKazancCH : Color.rdlZararCH", "K"),
     ("M49 kart tipi Int", STATKART, "    let travers24h: Int?\n", "    let travers24h: Int\n", "K"),
     # X352 — M: aynı kalıp

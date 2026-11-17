@@ -286,7 +286,8 @@ def main() -> int:
         if 'priceChange24h.contains("-")' in s:
             yasa["C"].append(f"{rel}: 24 sa rengi ham metnin eksisinden (bilinmeyen 0 / bilinen 0 yeşil)")
     cagri = "SKCiftDegisim.bilinen(hacim: pair.volume24h, degisim: pair.priceChange24h)"
-    renk = "yon < 0 ? Color.rdlZararCH : (yon > 0 ? Color.rdlKazancCH : Color.rdlSoluk)"
+    # X381 · Onay 292 Kalem 1: renk `skYonRengi`nden (tek kural; yön 0 → `rdlSoluk`, −1 → zarar, +1 → kazanç — aynı üç hâl).
+    renk = "skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
     for ad, s in (("çift listesi (`PairRowItem`)", govde(satir_s, "struct PairRowItem: View {")),
                   ("Terminal kartı çipi", govde(kart, "private func priceBlock(pair: PairData, lastPrice: String, showsChart: Bool) -> some View {"))):
         if not s:

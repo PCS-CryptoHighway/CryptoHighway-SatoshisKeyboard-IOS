@@ -99,10 +99,8 @@ struct ActivityPnl: View, Equatable {
                 .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
         } else {
-            let color: Color =
-                value < 0
-                ? Color.brandRed
-                : (value > 0 ? Color.brandGreen : Color.rdlSolukIkincil)
+            // X381 · Onay 292 Kalem 1: renk basılan sanal $'ın (cent) yönünden; «$0.00» nötr (`rdlSoluk`, satır rolü).
+            let color: Color = skYonRengi(P1XSymbol.yon(value), kar: Color.brandGreen, zarar: Color.brandRed)
             // 🔴 PnL ARTIK KISALTILMIYOR — FACT-BALANCE (2026-08-21).
             //
             // Buradaki çip 2026-05-02'de `formatToShortNumber`a bağlanmıştı

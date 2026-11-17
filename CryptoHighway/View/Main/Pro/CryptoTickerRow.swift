@@ -33,8 +33,10 @@ struct CryptoTickerRow: View {
         return Double(ticker.priceChangePercent) ?? .nan
     }
 
-    private var isPositive: Bool {
-        !(yuzde24 < 0)
+    /// X381 · Onay 292 Kalem 1: renk basılan (2 haneye yuvarlanmış) yüzdenin yönünden; sıfır görünen «%0,00» nötr.
+    /// Kazanç / zarar tonu aynı kartın Pro kardeşinin belirteci (`rdlKazancCH` / `rdlZararCH`; sistem rengi Y1 ihlaliydi).
+    private var yuzdeRengi: Color {
+        yuzde24.isFinite ? skYonRengi(SKSayi.yuzdeYonu(yuzde24, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) : Color.rdlSoluk
     }
 
     var body: some View {
@@ -69,7 +71,7 @@ struct CryptoTickerRow: View {
                 Text(verbatim: SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2))   // EN -1.23% · TR -%1,23 (KARAR 52 i)
                     .font(.inter(normalize(12), weight: .medium))
                     // X346: bilinmeyen yüzde (.nan → «—») soluk, yeşil değil (aynı satırın bilinmeyen fiyat kalıbı).
-                    .foregroundStyle(yuzde24.isFinite ? (isPositive ? Color.green : Color.red) : Color.rdlSoluk)
+                    .foregroundStyle(yuzdeRengi)
                     // Onay 291 kalem 2: liste satırının yüzdesi, geçici «—» (`.nan`); fiyatın «—»su «ÇEVRİMDIŞI» kalır.
                     .sk24SaatSesi(SKSayi.yuzde(yuzde24, dil: AppLocale.paraDili, hane: 2), bekleniyor: !yuzde24.isFinite)
             }
