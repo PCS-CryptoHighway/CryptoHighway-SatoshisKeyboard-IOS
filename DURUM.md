@@ -1,3 +1,18 @@
+## 2026-11-17 · iOS X361 — Activity boşta ana thread yükü (TF 2017 V3 Parça H gerileme işareti · Ajan E) · dal `sk-x361-activity-bosta` (5cedb065 üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| Kök | Activity boştayken ekranın TEK kare sürücüsü hero halkasının nefesi: `CharacterHeroCard.swift` `AmbientBreath { Circle().strokeBorder(renk.opacity(0.10 + (breath − 0.5) × 0.10), lineWidth: 3) }` = 20 fps `TimelineView(.animation)`; her karede içerik gövdesi + `normalize` → `Normalize.computeUsableSize` + zamanın grafiğe yayılması (`ViewGraph.beginNextUpdate` / `propagate_dirty` / ev sahibi geçersizlemesi). Ablasyon (`-sk_k4 hero`): 81,1 → 11,2 ms/s, ekran bağlantısı karesi 906 → 0. Sayaçlar kök değil (`SKSayacTakvimi` ≤ 1 ms / 45 sn). Eski aday da aynı sürücüyü taşıyor (bu oturumda eski 71–86 ms/s); H'nin «eski 47–65» koşularında nefes kısmen durmuş (nedeni ölçülemedi) | — | `TF-2017-kanit/x361-activity-bosta/RAPOR.md` § 1 |
+| Onarım | 543-b katman kipi: `AmbientNabiz` yeni biçim `.cember(cizgi:dip:tepe:)` (kenara yaslı çizgili daire, ölçeksiz opaklık); hero `AmbientNabiz(screenKey: "activity.heroRing", renk: isPrestige ? brandGold : accent, .cember(cizgi: 3, dip: 0.05, tepe: 0.15), cap: normalize(120)).allowsHitTesting(false)` — aynı uçlar / dinlenme 0.10 / periyot / duvar saati fazı / beş kapı / AmbientGate anahtarı. `.nokta` / `.halka` ve `Normalize` değişmedi | `3c36d50d` | Debug `** BUILD SUCCEEDED **` |
+| Ölçüm | Activity boşta 45 sn (Pro → ACTIVITY, xctrace + simülatör dokunuşu, sıra o·a·e·o·a·e): onarım **9,1 · 9,7** ↔ aday 96,7 · 75,2 ↔ eski 86,2 · 71,1 ms/s (yük 413–524). lldb isabet sayımı 60 sn: hero nefes içeriği **0** ↔ 948 ↔ 1 056 · `computeUsableSize` **106** ↔ 483 ↔ 536 | — | RAPOR § 3 – 4 · `tablo-ms.md` · `sayim/` |
+| Nöbet | `x361_activity_bosta_guard` (H çağrı · G eski eğriyle 1001 örnekte eşit · C `.cember` sözleşmesi · A Activity dosyalarında `AmbientBreath(` / `TimelineView(.animation` · `.periodic` · `.everyMinute` 0); mutasyon 16/16 | `e61b8e70` | filo **652, kırmızı yok** · **NOBET_TABANI 652** |
+| Ek ölçüm (orkestra) | Release aday Activity ilk açılış × 3: Hang 642 · Microhang 465 · Hang 613 ms, kesintisiz 670 · 472 · 504 ms, yük 673–1266 (YÜKLÜ); yalnız ölçüldü (X362) | — | `release-activity-ilk-acilis.txt` |
+
+- **Ölçülemedi:** «Activity'de aynı kartın dakika dönüşü» karesi (bu hesapta Activity'de geri sayım kartı çizilmiyor; sayaç dosyalarına dokunulmadı, X341 / X347 nöbetleri yeşil) · halkanın piksel eşitliği (faz duvar saatinde; sayıyla eşitlik nöbette) · `.shadow` grubunun UIKit katmanını kapsaması · onarımlı build'de kalan `graphInvalidation` 1 480 / 60 sn'nin kaynağı.
+- **Aynı tür, dokunulmadı:** `SideMenuView.swift:648` (Classic çekmece halkası, yalnız çekmece açıkken; korumalı dosya) · `SKKlavyeKademeGorunumu.swift:120-122` (içerik opaklık değil).
+- **Cihaz:** her dilim sonunda aday Debug `a78036dcf389` geri kuruldu, uygulama kapatıldı, kilit bırakıldı.
+- **Sıradaki:** iniş (orkestra); Activity ilk açılış tıkanması X362.
+
 ## 2026-11-17 · iOS X396 · X397 (+ X393 kök araştırması) — web grafiği aynı dokunma kuralı (Ajan Q) · dal `sk-x396-pro-grafik` (17e2984a üstüne) · **push yok, iniş orkestranın**
 
 | Kalem | Kök | Yapılan | Kanıt |
