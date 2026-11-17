@@ -405,9 +405,11 @@ def main() -> int:
             n_w += 1
             son = s.find("\n    }\n", m.start())
             g = s[m.start():son if son > 0 else len(s)]
-            # X381 · Onay 292 Kalem 1: cüzdan rengi tek kuraldan (`!bilinen ? Color.rdlSoluk : skYonRengi(yon, …)`, yön 0 → `rdlSoluk`).
-            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g \
-                    or ("!bilinen || yon == 0" not in g and "!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar:" not in g):
+            # X381 · Onay 292 Kalem 1: her dosyanın kendi duran biçimi (ya-ya-da yok) — cüzdan tek kuraldan
+            # (`!bilinen ? Color.rdlSoluk : skYonRengi(yon, …)`, `DENETIM-TR-ONAY-292.md:94`), Pro çubuğu / realize değişmez (`:95`).
+            kapi = ("!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
+                    if rel.endswith("ProfileSubViews/Wallet.swift") else "!bilinen || yon == 0 ? Color.rdlSoluk")
+            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or kapi not in g:
                 yasa["W"].append(f"{rel}: uPnL basan gövde Server toplamı gelmeden «$0,00» basıyor (`unrealizedPnlBilinen` kapısı yok)")
             # tur 13 § 5: renk GÖSTERİLEN tutarın yönünden (küçük zarar «$0.00» → nötr), ham `pnl`den değil.
             if "let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)" not in g \

@@ -108,6 +108,8 @@ MUTANTLAR = [
      "!bilinen || pnl == 0 ? Color.rdlSoluk : (pnl >= 0 ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
     ("M42b cüzdan bilinmeyeni yön renginde (kapı kalktı)", CUZDAN, "!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
      "skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)", "W"),
+    ("M42c cüzdan tek kuraldan kopar (Pro çubuğunun yerel üçlüsü)", CUZDAN, "!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
+     "!bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
     # E — eksen
     ("M22 saat döngüsü sabit değil (12 saatlik bölge «09:34», swiftc)", EKSEN, "        c.hourCycle = .zeroToTwentyThree\n", "", "E"),
     ("M23 gün + ay yerelsiz (cihaz dili, swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))", "Date.FormatStyle.dateTime.day().month(.abbreviated)", "E"),
