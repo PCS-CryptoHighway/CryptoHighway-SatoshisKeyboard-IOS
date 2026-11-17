@@ -322,6 +322,13 @@ struct Market: View {
                 }
             }
         }
+        // X411 (TF 2017 son tarama ✗1) — klavye açılınca DIŞ kap da küçülmez. Ölçüldü (SK-ork-2017, 11-17): klavyeyle
+        // güvenli alanın altı 368 pt'ye çıkıyor (klavye 302 + yığının «Tamam» çubuğu `SKAltKapsul` 66); içteki ZStack /
+        // VStack yalnız klavyenin payını geri alıyordu, çubuğun 66 pt'si başı AŞAĞI itiyordu (VStack 62 → 128, kap 1 pt:
+        // üstte boş şerit, çubuk ≈ 66 pt aşağıda). Klavyeyi ekran kendisi taşır (`KeyboardObserver` → emir kontrollerinin
+        // alt payı); bu kap da bütün alt güvenli alanı yok sayar → baş saatin altında kalır (VStack 62–874), kontroller
+        // klavye çerçevesinin hemen üstünde biter. Classic / iOS 17 için aynı: içteki katmanlar zaten yok sayıyordu.
+        .ignoresSafeArea(edges: .bottom)
     }
 
     // MARK: - Subviews

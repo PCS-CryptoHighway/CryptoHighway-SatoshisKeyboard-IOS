@@ -14,6 +14,11 @@
 import SwiftUI
 
 struct ToastMessageView: View {
+    /// X411 — balon metninin satır sınırı (başlık ve mesaj ayrı ayrı). Bugünkü en uzun söz iki satır.
+    static let balonSatirSiniri = 4
+    /// X411 — balonun köşesi: tek satırlık balonun yüksekliğinin yarısı (kapsülle aynı görünüm), sarılınca köşe büyümez.
+    static let balonKosesi: CGFloat = 22
+
     let title: String
     let message: String
     var icon: String = "info.circle"
@@ -32,17 +37,22 @@ struct ToastMessageView: View {
                 .foregroundStyle(accentColor)
                 .frame(width: normalize(20), height: normalize(20))
 
+            // X411 (TF 2017 son tarama ✗4): metin tek satıra kilitliydi (`lineLimit(1)` + 0.85 küçültme) — «Limit Fiyat»
+            // kilit balonu «Limit, satış tara…» diye kesiliyordu (`son-tarama-85860e80/tr/w3-limit-fiyat-dokunus.png`).
+            // Balonun sözü TAM okunur: başlık ve mesaj sarar (`balonSatirSiniri`), küçültme yok — her balonun mesajı
+            // aynı puntoda (rol kuralı). Zemin sarılınca kapsül değil, aynı köşeli hap (tek satırda kapsülle aynı).
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
-                    .lineLimit(1)
+                    .lineLimit(Self.balonSatirSiniri)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(message)
                     .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.rdlSoluk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .lineLimit(Self.balonSatirSiniri)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)
@@ -50,14 +60,14 @@ struct ToastMessageView: View {
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))
         .background(
-            Capsule(style: .continuous)
+            RoundedRectangle(cornerRadius: normalize(Self.balonKosesi), style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay(
-                    Capsule(style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(Self.balonKosesi), style: .continuous)
                         .fill(Color.rdlDerinlik.opacity(0.45))
                 )
                 .overlay(
-                    Capsule(style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(Self.balonKosesi), style: .continuous)
                         .strokeBorder(accentColor.opacity(0.20), lineWidth: 0.5)
                 )
                 .shadow(color: accentColor.opacity(0.10), radius: 16, y: 4)

@@ -62,31 +62,32 @@ struct SKKapatOnaySayfasi: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(Color.rdlMetin)
 
+            // X411 (TF 2017 son tarama ✗5, rol kuralı plan § 0.3): tablonun iki satırı AYNI rol — ad `.satirMetni`,
+            // değer `.buyukDeger` (kart içindeki sayı). Önce iki değer ayrı ayrı yazılmıştı ve yalnız uPnL'de
+            // `minimumScaleFactor(0.7)` vardı: yaş katmanının (`skPnlYasi`) içinde küçülüp adetten küçük çiziliyordu
+            // (`son-tarama-85860e80/tr/w3-x403-tumunu-sayfa-2b.png`). Hücreler tek yerden (`kapatTabloAdi` ·
+            // `kapatTabloDegeri`), satır önce değere yer verir (`layoutPriority`); küçültme yok — iki değer hep aynı boyda.
             VStack(spacing: normalizeHeight(12)) {
                 HStack {
                     Text(sayiAdi)
-                        .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlSoluk)
+                        .kapatTabloAdi()
                     Spacer()
                     Text(verbatim: sayi.map { "\($0)" } ?? "—")
-                        .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(Color.rdlMetin)
+                        .kapatTabloDegeri(renk: Color.rdlMetin)
+                        .layoutPriority(1)
                 }
 
                 Divider().background(Color.rdlMetin.opacity(0.1))
 
                 HStack {
                     Text("uPNL")
-                        .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(Color.rdlSoluk)
+                        .kapatTabloAdi()
                     Spacer()
                     Text(pnlString)
-                        .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(pnlColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .kapatTabloDegeri(renk: pnlColor)
                         // X165 K3: uPnL fiyat anından > 5 sn eskiyse soluk + «son görülen · N sn»; an yoksa aynen.
                         .skPnlYasi(an: pnlAn, hiza: .trailing)
+                        .layoutPriority(1)
                 }
             }
             // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
@@ -148,6 +149,24 @@ struct SKKapatOnaySayfasi: View {
             Spacer()
         }
         .padding(.top, normalizeHeight(24))
+    }
+}
+
+private extension View {
+    /// X411 — kapat sayfası tablosunun satır adı: tek rol (`.satirMetni`, soluk).
+    func kapatTabloAdi() -> some View {
+        self
+            .rdlYazi(.satirMetni)
+            .foregroundStyle(Color.rdlSoluk)
+    }
+
+    /// X411 — tablonun değeri: tek rol (`.buyukDeger`), tek satır, küçültme YOK (rol kuralı: iki değer aynı boy).
+    func kapatTabloDegeri(renk: Color) -> some View {
+        self
+            .rdlYazi(.buyukDeger)
+            .foregroundStyle(renk)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
     }
 }
 
