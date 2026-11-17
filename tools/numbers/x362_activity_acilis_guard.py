@@ -10,16 +10,15 @@ ms, metadata 249–391 ms), bütün sayfanın yerleşimi (274–330 ms) ve CA co
 küçük (en pahalı gövde ≤ 36 ms). Onarım X256 / X277 / X333 emsali: içerik kademeli kurulur, kademeler arasında ana thread
 GERÇEKTEN boşa düşer (`SKBosta`).
 
-  K  KADEME — `ActivityView`: `@State private var kademe = 0` · `private static let sonKademe = 4` · `kademeIlerlet()`
+  K  KADEME — `ActivityView`: `@State private var kademe = 0` · `private static let sonKademe = 5` · `kademeIlerlet()`
      atlamayı `SKBosta.calistir {` ile yapar (`DispatchQueue.main.async` değil), `guard kademe < Self.sonKademe` ile durur;
      sayaç YALNIZ orada artar (`kademe += 1` bir kez, başka atama yok); kuruluş `kademeBasladi` ile bir kez başlar
      (`if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }`, sayfanın `.onAppear`ında).
   B  BLOKLAR — tam iki `if kademe >= 1 {` (Classic sade: Item Terminal rayı + hero · SK: gömülü `Signal(`), tam iki
-     `if kademe >= 2 {` (sade kalanı · SK kıvrım altı ilk dilim), tam bir `if kademe >= 3 {` (LFA kalbi) ve tam bir
-     `if kademe >= 4 {` (beyan) + `if showExtraModules && !sadeClassic && kademe >= 4 {` (`ActivityExtrasNavSection`).
-     `Signal(` 1. kademede; `IdentityHailStrip(` · `TrueMindCard(` · `LFAEquipmentSection(` · `LFABadgeSection(` ·
-     `KeyNetworkSerit(` 2. kademede; `InstantComboView(` 3.; `TradingDisclaimerFooter(` 4. kademede. (İlk ölçüm:
-     kıvrımın altı tek kademede 510 ms koşuyordu — Debug, yük ≈ 1 340 — bu yüzden üç dilim.)
+     `if kademe >= 2 {` (sade kalanı · SK selam + hero + TRUE MIND), tam bir `>= 3` (teçhizat · rozetler · anahtar şeridi ·
+     PnL), tam bir `>= 4` (LFA kalbi), tam bir `>= 5` (beyan) + `if showExtraModules && !sadeClassic && kademe >= 5 {`
+     (`ActivityExtrasNavSection`). Ölçümle bölündü: kıvrımın altı tek kademede 510 ms (Debug, yük ≈ 1 340); hero + TRUE
+     MIND + teçhizat aynı turda 445 ms (Release, yük 1 465).
   C  CHROME KADEMELENMEZ (X333 dersi) — `HeaderView(` (SK'de üst çubuk + ray bunun içinde) · `FocusChamberEnvironment(` ·
      `IdentityAmbientTint(` · `LFASlashOverlay(` · ⓘ satırı (`CoachmarkReplayButton(screen: .activity)` SK dalı) hiçbir
      kademe bloğunun İÇİNDE değil.
@@ -51,7 +50,8 @@ BEKLENEN = {"Signal(": 1, "CharacterHeroCard()": 2, "TrueMindCard()": 1, "LFAEqu
             "LFABadgeSection()": 1, "KeyNetworkSerit(": 1, "ActivityExtrasPnlCard()": 2, "InstantComboView()": 1,
             "ActivityExtrasNavSection()": 1, "TradingDisclaimerFooter()": 1, "IdentityHailStrip()": 1,
             "DailyReturnActivityCard()": 2, "QuestStripView()": 2, "CryptoMarketActivityCard()": 2}
-K2_ICERIK = ("IdentityHailStrip()", "TrueMindCard()", "LFAEquipmentSection()", "LFABadgeSection()", "KeyNetworkSerit(")
+K2_ICERIK = ("IdentityHailStrip()", "TrueMindCard()")
+K3_ICERIK = ("LFAEquipmentSection()", "LFABadgeSection()", "KeyNetworkSerit(")
 CHROME = ("HeaderView(", "FocusChamberEnvironment(", "IdentityAmbientTint()", "LFASlashOverlay()")
 
 
@@ -100,7 +100,7 @@ def main() -> int:
 
     # K
     for parca in ("@State private var kademe = 0", "@State private var kademeBasladi = false",
-                  "private static let sonKademe = 4",
+                  "private static let sonKademe = 5",
                   "private func kademeIlerlet() { guard kademe < Self.sonKademe else { return } SKBosta.calistir { kademe += 1 kademeIlerlet() } }",
                   "if !kademeBasladi { kademeBasladi = true; kademeIlerlet() }"):
         if parca not in duz:
@@ -117,11 +117,12 @@ def main() -> int:
     k2 = bloklar(t, "if kademe >= 2 {")
     k3 = bloklar(t, "if kademe >= 3 {")
     k4 = bloklar(t, "if kademe >= 4 {")
-    nav = bloklar(t, "if showExtraModules && !sadeClassic && kademe >= 4 {")
-    if len(k1) != 2 or len(k2) != 2 or len(k3) != 1 or len(k4) != 1 or len(nav) != 1 \
-            or any(e < 0 for _, e in k1 + k2 + k3 + k4 + nav):
+    k5 = bloklar(t, "if kademe >= 5 {")
+    nav = bloklar(t, "if showExtraModules && !sadeClassic && kademe >= 5 {")
+    if len(k1) != 2 or len(k2) != 2 or len(k3) != 1 or len(k4) != 1 or len(k5) != 1 or len(nav) != 1 \
+            or any(e < 0 for _, e in k1 + k2 + k3 + k4 + k5 + nav):
         ih.append(f"B kademe blokları: `>= 1` {len(k1)} (2) · `>= 2` {len(k2)} (2) · `>= 3` {len(k3)} (1) · "
-                  f"`>= 4` {len(k4)} (1) · nav kapısı {len(nav)} (1).")
+                  f"`>= 4` {len(k4)} (1) · `>= 5` {len(k5)} (1) · nav kapısı {len(nav)} (1).")
     def icinde(parca: str, bl: list[tuple[int, int]]) -> bool:
         return all(any(b <= m.start() <= e for b, e in bl) for m in re.finditer(re.escape(parca), t)) and parca in t
     if not icinde("Signal(", k1):
@@ -129,20 +130,23 @@ def main() -> int:
     for p in K2_ICERIK:
         if not icinde(p, k2):
             ih.append(f"B `{p}` 2. kademede değil.")
-    if not icinde("InstantComboView()", k3):
-        ih.append("B `InstantComboView()` 3. kademede değil.")
-    if not icinde("TradingDisclaimerFooter()", k4):
-        ih.append("B `TradingDisclaimerFooter()` 4. kademede değil.")
+    for p in K3_ICERIK:
+        if not icinde(p, k3):
+            ih.append(f"B `{p}` 3. kademede değil.")
+    if not icinde("InstantComboView()", k4):
+        ih.append("B `InstantComboView()` 4. kademede değil.")
+    if not icinde("TradingDisclaimerFooter()", k5):
+        ih.append("B `TradingDisclaimerFooter()` 5. kademede değil.")
     if not icinde("ActivityExtrasNavSection()", nav):
         ih.append("B `ActivityExtrasNavSection()` kademe kapısının dışında.")
 
     # C
     for p in CHROME:
         for m in re.finditer(re.escape(p), t):
-            if any(b <= m.start() <= e for b, e in k1 + k2 + k3 + k4 + nav):
+            if any(b <= m.start() <= e for b, e in k1 + k2 + k3 + k4 + k5 + nav):
                 ih.append(f"C chrome `{p}` bir kademe bloğunun içinde — ilk karede yok çizilir (X333).")
     rep = [m.start() for m in re.finditer(r"CoachmarkReplayButton\(screen: \.activity\)", t)]
-    if not rep or not any(not any(b <= r <= e for b, e in k1 + k2 + k3 + k4) for r in rep):
+    if not rep or not any(not any(b <= r <= e for b, e in k1 + k2 + k3 + k4 + k5) for r in rep):
         ih.append("C SK ⓘ satırı (`CoachmarkReplayButton(screen: .activity)`) kademe dışında değil.")
 
     # E
@@ -172,7 +176,8 @@ def main() -> int:
         print(f"🔴 X362 ACTIVITY İLK AÇILIŞ: {len(ih)} ihlal.")
         return 1
     print(f"✅ X362 ACTIVITY İLK AÇILIŞ: kademe blokları {len(k1)} × `>= 1` + {len(k2)} × `>= 2` + {len(k3)} × `>= 3` + "
-          f"{len(k4)} × `>= 4` + {len(nav)} nav kapısı (`SKBosta`) · {len(K2_ICERIK)} kart 2. kademede · {len(CHROME)} chrome "
+          f"{len(k4)} × `>= 4` + {len(k5)} × `>= 5` + {len(nav)} nav kapısı (`SKBosta`) · {len(K2_ICERIK) + len(K3_ICERIK)} kart "
+          f"2 – 3. kademede · {len(CHROME)} chrome "
           f"ilk karede · {len(BEKLENEN)} parça eksiksiz · "
           f"çıpa + tur kademe bitince · perde yok")
     return 0
