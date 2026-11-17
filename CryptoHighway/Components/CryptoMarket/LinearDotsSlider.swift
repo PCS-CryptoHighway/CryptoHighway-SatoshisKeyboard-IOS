@@ -48,6 +48,8 @@ struct LinearDotsSlider: View {
     }
 
     private func positionFromValue(_ v: Double) -> CGFloat {
+        // X401: tavan tabana eşit / altında (serbest bakiye < $2) → bölme sıfıra / NaN konum yok; düğme başta durur.
+        guard maxValue > minValue else { return 0 }
         let v1 = max(minValue, min(maxValue, v))
         if useLogScale {
             let a = log(max(minValue, 1)); let b = log(maxValue)
@@ -60,6 +62,7 @@ struct LinearDotsSlider: View {
     }
 
     private func valueFromPosition(_ p: CGFloat) -> Double {
+        guard maxValue > minValue else { return minValue }
         let t = Double(max(0, min(1, p)))
         if useLogScale {
             let a = log(max(minValue, 1)); let b = log(maxValue)

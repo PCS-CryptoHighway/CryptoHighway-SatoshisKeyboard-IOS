@@ -107,8 +107,9 @@ struct LeverageLimitMarket: View {
                         value: $coinValue,
                         mode: .coin(
                             min: 1,
-                            max: ((Double(userVM.wallet?
-                                .usdBalance ?? "0") ?? 0) / P1XSymbol.p1xDolar).rounded(.down)
+                            // X401 (orkestra): tavan SERBEST market bakiyesi (sunucunun sınırı; emsal emir sayfası MAX'ı).
+                            // Eskiden toplam bakiye (`usdBalance`) — kaydırıcı sunucunun reddedeceği tutarı seçtiriyordu.
+                            max: SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: userVM.wallet?.marketAvailableBalance)
                         ),
                         tickCount: 5,
                         trackHeight: 1,

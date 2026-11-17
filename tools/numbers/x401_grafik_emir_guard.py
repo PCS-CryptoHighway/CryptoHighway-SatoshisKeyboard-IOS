@@ -23,6 +23,9 @@ Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra ka
      (`userVM.wallet?.marketAvailableBalance`); tuş bu yüzden KAPANMAZ (`.disabled(` yalnız `marketFiyatBekleniyor`).
      İkinci yüzey (33. denetim Ş2): Piyasa Short / Long çubuğu (`MarketBottomControls` → `ActionButton(yonSoluk:)`) aynı
      kural, gönderilen sayıyla (`coinValue.rounded(.down)`); yan üçte birler soluk, Aksiyon (Harvest) açık, tuş kapanmaz.
+     Kaydırıcının tavanı serbest market bakiyesi (`kaydiriciTavani`, emsal emir sayfası MAX'ı; eskiden toplam bakiye
+     $127 ↔ serbest $12,76), `LinearDotsSlider` tavan ≤ taban hâlinde NaN konum üretmez. Aynı rol: başka teminat
+     kaydırıcısı yok (Train kaldıraç · sinyal yüzdesi ayrı rol; SK Terminal MAX'ı kendi sunucu sınırı = bakiye).
   T  TEMİNAT GİRDİSİ (ek 5 + 33. denetim Ş1, swiftc) — Piyasa teminat kutusu `Double(newValue)` ile okuyordu: «5,5»
      okunmuyor, kaydırıcı ve giden tutar eski değerde kalıyordu. Kutu sistem decimalPad'idir; ayracı CİHAZ BÖLGESİNDEN
      gelir (EN uygulama + TR bölge «5,5» yazar) → okuma iki ayracı da ondalık sayar. `SKTutarGirdisi` KOŞAR (virgül ·
@@ -76,6 +79,7 @@ F = {
     "tustak": "NewComponents/Terminal/SKTusTakimiGirdisi.swift",
     "numpad": "NewComponents/Terminal/TerminalNumpad.swift",
     "fiyat": "NewComponents/Sheets/PriceSheet.swift",
+    "kaydirici": "Components/CryptoMarket/LinearDotsSlider.swift",
 }
 
 PROBE = r"""
@@ -146,6 +150,9 @@ vaka("B", 4, "NaN bakiye → parlak", !SKEmirTusuGorunumu.soluk(tutarSifir: fals
 vaka("B", 5, "tutar 0 → soluk (eski kural aynen)", SKEmirTusuGorunumu.soluk(tutarSifir: true, klavyeYok: false, tutarP1x: 0, serbestP1x: 1_277))
 vaka("B", 6, "klavye yok → soluk (eski kural aynen)", SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: true, tutarP1x: 100, serbestP1x: 1_277))
 vaka("B", 7, "bir cent üstü → soluk", SKEmirTusuGorunumu.bakiyeyiAsiyor(tutarP1x: 1_278, serbestP1x: 1_277))
+vaka("B", 8, "kaydırıcı tavanı serbest bakiye, tam dolara aşağı ($12,77 → 12)", SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: 1_277) == 12)
+vaka("B", 9, "bilinmeyen / NaN / eksi bakiye → tavan 0", SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: nil) == 0 && SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: .nan) == 0 && SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: -5) == 0)
+vaka("B", 10, "tavanın verdiği tutar soluk kuralını tetiklemez (tavan ≤ serbest)", !SKEmirTusuGorunumu.bakiyeyiAsiyor(tutarP1x: SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: 1_277) * 100, serbestP1x: 1_277))
 
 // ── T · teminat girdisi ─────────────────────────────────────────────────────
 vaka("T", 1, "virgül «5,5» → 5,5 (TR)", SKTutarGirdisi.sayi("5,5") == 5.5)
@@ -285,7 +292,7 @@ def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[
         n += 1
         if m.group(1) == "FAIL":
             yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
-    beklenen = 7 + 7 + 7 + 7 + 9
+    beklenen = 7 + 10 + 7 + 7 + 9
     if n != beklenen:
         yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
     return n
@@ -365,6 +372,13 @@ def cubuk_ve_fiyat(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
                 yasa["N"].append(neden)
         if "Int(next) ?? 0" in np or "Int(input) ?? 0" in np:
             yasa["N"].append("`TerminalNumpad` cent'li metni tam sayıyla okuyor («0»a düşme)")
+    lim = kod(t["limit"])
+    if lim:
+        if "max: SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: userVM.wallet?.marketAvailableBalance)" not in lim or "usdBalance" in lim:
+            yasa["B"].append("Piyasa teminat kaydırıcısının tavanı serbest market bakiyesi değil (toplam bakiye sunucunun reddedeceği tutarı seçtirir)")
+    kd = kod(t["kaydirici"])
+    if kd and (kd.count("guard maxValue > minValue else {") != 2):
+        yasa["B"].append("`LinearDotsSlider` tavan ≤ taban hâlini korumuyor (serbest < $2'de NaN konum)")
     fy = kod(t["fiyat"])
     if fy and "ondalikHane: kotaDolar ? 2 : 0" not in fy:
         yasa["N"].append("PriceSheet Sanal $ fiyatında cent kipini açmıyor (`ondalikHane: kotaDolar ? 2 : 0`)")

@@ -29,6 +29,7 @@ AKSIYON = "CryptoHighway/Components/CryptoMarket/ActionButton.swift"
 TUSTAK = "CryptoHighway/NewComponents/Terminal/SKTusTakimiGirdisi.swift"
 NUMPAD = "CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift"
 FIYAT = "CryptoHighway/NewComponents/Sheets/PriceSheet.swift"
+KAYDIRICI = "CryptoHighway/Components/CryptoMarket/LinearDotsSlider.swift"
 YENI_SECICI = "CryptoHighway/Components/Market/X401YeniSecici.swift"
 
 ESKI_OPAK = '            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)\n'
@@ -93,6 +94,11 @@ MUTANTLAR = [
     ("M36 PriceSheet cent kipini açmaz", FIYAT, "ondalikHane: kotaDolar ? 2 : 0", "ondalikHane: 0", "N"),
     ("M37 tuş takımı eski tam sayı okumasına döner", NUMPAD, "        input = SKTusTakimiGirdisi.rakamEkle(input, rakam, ondalikHane: ondalikHane)", "        input = String(Int(input + String(rakam)) ?? 0)", "N"),
     ("M38 tutar tuş takımı ondalığa açılır", EMIR, "            TerminalNumpad(\n                input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,", "            TerminalNumpad(\n                input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,\n                ondalikHane: 2,", "N"),
+    # B3 — kaydırıcı tavanı
+    ("M40 kaydırıcı tavanı toplam bakiyeye döner", LIMIT, "max: SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: userVM.wallet?.marketAvailableBalance)", "max: ((Double(userVM.wallet?.usdBalance ?? \"0\") ?? 0) / P1XSymbol.p1xDolar).rounded(.down)", "B"),
+    ("M41 tavan yukarı yuvarlanır (serbestin üstü)", TUS, "        return (serbestP1x / 100).rounded(.down)", "        return (serbestP1x / 100).rounded(.up)", "B"),
+    ("M42 bilinmeyen bakiye tam tavan", TUS, "        guard let serbestP1x, serbestP1x.isFinite, serbestP1x > 0 else { return 0 }", "        guard let serbestP1x, serbestP1x.isFinite, serbestP1x > 0 else { return 1_000 }", "B"),
+    ("M43 kaydırıcı tavan ≤ taban korumasız", KAYDIRICI, "        guard maxValue > minValue else { return 0 }\n", "", "B"),
     # KONTROL
     ("KONTROL eksen dosyasına yorum", ISARET, "    static let enCok = 5\n", "    // kontrol\n    static let enCok = 5\n", None),
     ("KONTROL girdi dosyasına yorum", GIRDI, "        guard !kirpik.isEmpty else { return nil }\n",

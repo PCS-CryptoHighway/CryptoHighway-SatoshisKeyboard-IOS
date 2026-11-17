@@ -39,6 +39,10 @@ M0 temiz kopya exit=0  ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık 
 ✅ M36 PriceSheet cent kipini açmaz → exit=1 (N)    N  PriceSheet Sanal $ fiyatında cent kipini açmıyor (`ondalikHane: kotaDolar ? 2 : 0`)
 ✅ M37 tuş takımı eski tam sayı okumasına döner → exit=1 (N)    N  rakam tuşu saf kurala gitmiyor
 ✅ M38 tutar tuş takımı ondalığa açılır → exit=1 (N)    N  NewComponents/Terminal/LongShortSheet/LongShortSheet.swift: tutar tuş takımı ondalık kipini açıyor (tuta
+✅ M40 kaydırıcı tavanı toplam bakiyeye döner → exit=1 (B)    B  Piyasa teminat kaydırıcısının tavanı serbest market bakiyesi değil (toplam bakiye sunucunun reddedeceği 
+✅ M41 tavan yukarı yuvarlanır (serbestin üstü) → exit=1 (B)    B  B10 tavanın verdiği tutar soluk kuralını tetiklemez (tavan ≤ serbest)
+✅ M42 bilinmeyen bakiye tam tavan → exit=1 (B)    B  B9 bilinmeyen / NaN / eksi bakiye → tavan 0
+✅ M43 kaydırıcı tavan ≤ taban korumasız → exit=1 (B)    B  `LinearDotsSlider` tavan ≤ taban hâlini korumuyor (serbest < $2'de NaN konum)
 ✅ KONTROL eksen dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
 ✅ KONTROL girdi dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
-TOPLAM 41/41
+TOPLAM 45/45

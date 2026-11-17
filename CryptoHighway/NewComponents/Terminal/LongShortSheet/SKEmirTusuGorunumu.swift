@@ -25,6 +25,15 @@ enum SKEmirTusuGorunumu {
         return tutarP1x > serbestP1x
     }
 
+    /// X401 (orkestra, 33. denetim Ş2 ölçümü): Piyasa teminat kaydırıcısının TAVANI (sanal $, tam dolara AŞAĞI) = serbest
+    /// market bakiyesi. Eskiden toplam bakiyeydi (`usdBalance`): test hesabında $127'ye gidiyor, sunucu ($12,76 serbest)
+    /// üstünü 409 ile reddediyordu. Emsal emir sayfasının MAX'ı (`LongShortSheet` `TerminalNumpad(maxValue:)`, aynı formül).
+    /// Bakiye bilinmiyorsa / sonlu değilse 0.
+    static func kaydiriciTavani(serbestP1x: Double?) -> Double {
+        guard let serbestP1x, serbestP1x.isFinite, serbestP1x > 0 else { return 0 }
+        return (serbestP1x / 100).rounded(.down)
+    }
+
     /// Tuş soluk mu (%50): tutar 0 · klavye yok · tutar serbest bakiyenin üstünde. Hiçbiri tuşu KAPATMAZ (basış konuşur).
     static func soluk(tutarSifir: Bool, klavyeYok: Bool, tutarP1x: Double, serbestP1x: Double?) -> Bool {
         tutarSifir || klavyeYok || bakiyeyiAsiyor(tutarP1x: tutarP1x, serbestP1x: serbestP1x)
