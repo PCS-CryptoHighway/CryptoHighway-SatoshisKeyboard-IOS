@@ -52,7 +52,10 @@ struct SKKapatOnaySayfasi: View {
             : (pnl > 0 ? P1XSymbol.isaretliDolar(NSDecimalNumber(decimal: pnl).doubleValue, dil: AppLocale.paraDili)
                        : P1XSymbol.dolar(pnl, dil: AppLocale.paraDili))
 
-        return VStack(spacing: normalizeHeight(20)) {
+        // X416 (TF 2017 son tarama 3 ✗4): `.medium` sayfada AX1'de yığın sayfadan uzun → SwiftUI açıklama satırını tek
+        // satıra sıkıştırıp kesiyordu («…güncel fiyatlard...»). Emsal `ItemStageView.bottomPanel`: sığıyorsa yığın AYNEN
+        // (L'de piksel aynı), sığmıyorsa aynı yığın kaydırma kabında — satır tam sarar, sayfa kayar; söz baytı aynı.
+        let yigin = VStack(spacing: normalizeHeight(20)) {
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
                 .font(.system(size: normalize(60)))
                 .foregroundStyle(pnlColor)
@@ -149,6 +152,11 @@ struct SKKapatOnaySayfasi: View {
             Spacer()
         }
         .padding(.top, normalizeHeight(24))
+
+        return ViewThatFits(in: .vertical) {
+            yigin
+            ScrollView(showsIndicators: false) { yigin }
+        }
     }
 }
 

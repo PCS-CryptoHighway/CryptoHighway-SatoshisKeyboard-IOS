@@ -522,7 +522,9 @@ struct Wallet: View {
                     Text(P1XSymbol.dolar(toplamGosterim, dil: AppLocale.paraDili))
                         .contentTransition(.numericText())
                 }
-                .font(.inter(normalize(32), weight: .black))
+                // X416 (TF 2017 son tarama 3 ✗5) · DERSLER (i) 39-delta: 32 pt büyük sayı kendi rolünün çapasıyla
+                // (`.largeTitle`) büyür, gövdeyle (`.inter(` = `.body`) değil. L'de ölçek 1 → piksel aynı.
+                .font(.interOlcekli(normalize(32), relativeTo: .largeTitle, weight: .black))
                 .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -574,7 +576,12 @@ struct Wallet: View {
                 .padding(.bottom, normalizeHeight(16))
             }
         }
-        .frame(height: normalizeHeight(240))
+        // X416 (TF 2017 son tarama 3 ✗5): kart SABİT 240 pt'ti. AX1'de etiket · mühür · kural satırı büyüyünce yığın
+        // 240'a sığmadı; sıkışan tek öğe `minimumScaleFactor(0.5)` taşıyan bakiye oldu → bakiye L'dekinden KÜÇÜK
+        // (`son-tarama-bb93d7ef/en/w4-wallet-hero-L-vs-AX1-kirpma`). Kart en az 240, içerik uzunsa onun boyu
+        // (`SKAsgariBoyKabi`; Layout emsali `SKEmirKutuDuzeni.SKOlcekliIdeal`): L'de 240 aynen (Spacer yine doldurur),
+        // AX1'de bakiye sıkışmaz. Küçültme yalnız yatay sığmayan dev bakiyede (aynı `minimumScaleFactor`).
+        .modifier(SKAsgariBoy(boy: normalizeHeight(240)))
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }
