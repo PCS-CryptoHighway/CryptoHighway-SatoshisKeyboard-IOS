@@ -545,8 +545,7 @@ struct Wallet: View {
                 // TerminalValueCard · HistoryDetailView. Kapsül biçimi de
                 // CoinValue'dan BİREBİR (yeniden tasarım DEĞİL, aynı reçete).
                 Text(AppLocale.t("sim.badge"))
-                    // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
-                    .rdlYazi(.rozet)
+                    .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                     .foregroundStyle(Color.rdlSoluk)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))

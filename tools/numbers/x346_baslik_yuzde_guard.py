@@ -269,7 +269,7 @@ def main() -> int:
     if not re.search(r"^\s*let change: Double\?\s*$", deger, re.M) or not re.search(r"^\s*let changePct: Double\?\s*$", deger, re.M):
         yasa["Z"].append("`CoinValue.change` / `changePct` `Double?` değil (0 = bilinmiyor karışır)")
     if "Text(tutarMetni)" not in deger \
-            or 'private var tutarGovdesi: String? { change.map { SKSayi.fark($0, referans: price, dil: AppLocale.paraDili) } }' not in deger \
+            or 'private var tutarGovdesi: String? { change.map { change in SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } }' not in deger \
             or 'private var tutarMetni: String { tutarGovdesi.map { (tutarYonu > 0 ? "+" : "") + $0 } ?? "—" }' not in deger \
             or 'private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }' not in deger \
             or "Text(yuzdeMetni)" not in deger:   # X368: bilinmeyen yüzde «—» (eskiden «—%»)

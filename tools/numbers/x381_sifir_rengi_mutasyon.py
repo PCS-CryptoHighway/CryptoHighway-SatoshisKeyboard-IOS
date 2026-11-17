@@ -38,7 +38,7 @@ ARAMA = A + "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesS
 SECICI = A + "Components/CryptoMarket/SelectableTickerPicker.swift"
 TR = A + "Localization/tr.lproj/Localizable.strings"
 YENI = A + "Components/CryptoMarket/X381Mutant.swift"
-ROZ = ".rdlYazi(.rozet)\n"
+ROZ = ".rdlYazi(.rozet)   // X390:"
 
 MUTANTLAR = [
     # Y — yüzey yüzey (eski kusurlar)
@@ -98,13 +98,13 @@ MUTANTLAR = [
      '"a11y.noun.change24h" = "24 saatlik değişim";\n"a11y.x381.mutant" = "BİLİNMİYOR";', "K"),
     # Z — «SANAL $» mührü tek rol (X390)
     ("M31 HistoryView 7 pt geri (X390 kusuru)", HIST, ROZ,
-     ".font(.system(size: normalize(7), weight: .black, design: .monospaced))\n                        .skHarfAraligi(2)\n", "Z"),
-    ("M32 HistoryDetailView rol yok", HISTD, ROZ, ".font(.system(size: normalize(7), weight: .black, design: .monospaced))\n", "Z"),
-    ("M33 CoinValue 8 pt rounded", DEGER, ROZ, ".font(.system(size: normalize(8), weight: .bold, design: .rounded))\n", "Z"),
-    ("M34 cüzdan 8 pt rounded", CUZDAN, ROZ, ".font(.system(size: normalize(8), weight: .bold, design: .rounded))\n", "Z"),
-    ("M35 arama sayfası caption2", ARAMA, ROZ, ".font(.caption2.weight(.bold).monospaced())\n", "Z"),
-    ("M36 Piyasa başlığı rozet + elle aralık", CIP, ROZ, ".rdlYazi(.rozet)\n                    .tracking(0.5)\n", "Z"),
-    ("M37 seçici şerit caption2", SECICI, ROZ, ".font(.caption2.weight(.bold).monospaced())\n", "Z"),
+     ".font(.system(size: normalize(7), weight: .black, design: .monospaced))\n                        .skHarfAraligi(2)   // X390:", "Z"),
+    ("M32 HistoryDetailView rol yok", HISTD, ROZ, ".font(.system(size: normalize(7), weight: .black, design: .monospaced))   // X390:", "Z"),
+    ("M33 CoinValue 8 pt rounded", DEGER, ROZ, ".font(.system(size: normalize(8), weight: .bold, design: .rounded))   // X390:", "Z"),
+    ("M34 cüzdan 8 pt rounded", CUZDAN, ROZ, ".font(.system(size: normalize(8), weight: .bold, design: .rounded))   // X390:", "Z"),
+    ("M35 arama sayfası caption2", ARAMA, ROZ, ".font(.caption2.weight(.bold).monospaced())   // X390:", "Z"),
+    ("M36 Piyasa başlığı rozet + elle aralık", CIP, ROZ, ".rdlYazi(.rozet)\n                    .tracking(0.5)   // X390:", "Z"),
+    ("M37 seçici şerit caption2", SECICI, ROZ, ".font(.caption2.weight(.bold).monospaced())   // X390:", "Z"),
     ("M38 mühür sayısı arttı (yeni biçimsiz mühür)", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View {\n    var body: some View {\n        Text(AppLocale.t(\"sim.badge\"))\n            .rdlYazi(.rozet)\n    }\n}\n", "Z"),
 ]

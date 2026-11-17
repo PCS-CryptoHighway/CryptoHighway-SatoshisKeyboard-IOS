@@ -188,9 +188,11 @@ def main():
     ihlal = []
 
     # ═══ Y1 · KARTIN İŞARET RENGİ TEK ÜÇLÜ ═══════════════════════════════
-    k = _isaret_renkleri(kodlar["kart"], r"signal\s*<\s*0")
+    # X381 · Onay 292 Kalem 1: iki yüzey de yönü basılan sanal $'tan okur, üçlüyü tek kurala verir
+    # (`skYonRengi(P1XSymbol.yon(…), kar: .brandGreen, zarar: .brandRed…)`); işaret dalı o satırdır.
+    k = _isaret_renkleri(kodlar["kart"], r"skYonRengi\(P1XSymbol\.yon\(signal\)")
     if k is None:
-        print("🔴 VAKUM: kartın işaret dalı (`signal < 0`) bulunamadı.")
+        print("🔴 VAKUM: kartın işaret dalı (`skYonRengi(P1XSymbol.yon(signal)…`) bulunamadı.")
         print("   Renk kaynağı yeniden yazılmış olabilir; ölçüm anlamsızdır.")
         return 2
     kart_renk, kart_pencere = k
@@ -237,9 +239,9 @@ def main():
                 "emsal alır ve yedinci dil oradan doğar.")
 
     # ═══ Y5 · İKİZ AYRIŞAMAZ (kusurun DOĞDUĞU şekil) ═════════════════════
-    i = _isaret_renkleri(kodlar["ikiz"], r"value\s*<\s*0")
+    i = _isaret_renkleri(kodlar["ikiz"], r"skYonRengi\(P1XSymbol\.yon\(value\)")
     if i is None:
-        print("🔴 VAKUM: ikizin işaret dalı (`value < 0`) bulunamadı.")
+        print("🔴 VAKUM: ikizin işaret dalı (`skYonRengi(P1XSymbol.yon(value)…`) bulunamadı.")
         return 2
     ikiz_renk, _ = i
     if kart_renk != ikiz_renk:

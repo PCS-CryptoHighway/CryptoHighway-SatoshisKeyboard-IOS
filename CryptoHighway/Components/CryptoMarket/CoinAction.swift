@@ -47,8 +47,7 @@ struct CoinAction: View {
                 // ⚠ Kanonik EN, çevrilmez (F3.1 [K]) — marka gibi okunur ve
                 //    Apple incelemesi bu kelimeyi arar.
                 Text(AppLocale.t("sim.badge"))
-                    // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
-                    .rdlYazi(.rozet)
+                    .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.leading, normalizeWidth(4))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))

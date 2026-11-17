@@ -64,8 +64,7 @@ struct HistoryDetailView: View {
                     // satırıyla AYNI ANDA görünür. "SIMULATED" kanonik EN →
                     // yeni i18n anahtarı YOK.
                     Text(AppLocale.t("sim.badge"))
-                        // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
-                        .rdlYazi(.rozet)
+                        .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                         .foregroundStyle(Color.rdlSolukIkincil)
                         .padding(.horizontal, normalizeWidth(6))
                         .padding(.vertical, normalizeHeight(2))

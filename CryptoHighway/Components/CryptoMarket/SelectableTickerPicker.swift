@@ -82,8 +82,7 @@ struct SelectableTickerPicker: View {
             //    listeyle birlikte kayan tek bir mühür.
             .overlay(alignment: .trailing) {
                 Text(AppLocale.t("sim.badge"))
-                    // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
-                    .rdlYazi(.rozet)
+                    .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                     .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.horizontal, normalizeWidth(2))
                     .background(Color.rdlZemin.opacity(0.85))

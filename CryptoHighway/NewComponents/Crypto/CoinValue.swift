@@ -41,7 +41,7 @@ struct CoinValue: View {
     /// X346 + X353: «—» (bilinmiyor = `nil`) yön rengi almaz. X381 · Onay 292 Kalem 1: işaret VE renk ekranda basılan
     /// (yuvarlanmış) değerden, tutar ve yüzde her biri kendi metninden (`skYonRengi`); sıfır görünen değer işaretsiz +
     /// nötr (bilinen tam 0 da, yuvarlanınca 0 da: eskiden ikisi de yeşil, minik artı «+$0.00»).
-    private var tutarGovdesi: String? { change.map { SKSayi.fark($0, referans: price, dil: AppLocale.paraDili) } }
+    private var tutarGovdesi: String? { change.map { change in SKSayi.fark(change, referans: price, dil: AppLocale.paraDili) } }
     private var tutarYonu: Int { tutarGovdesi.map(skGovdeYonu) ?? 0 }
     private var tutarMetni: String { tutarGovdesi.map { (tutarYonu > 0 ? "+" : "") + $0 } ?? "—" }
     private var tutarRengi: Color { skYonRengi(tutarYonu, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH) }
@@ -91,8 +91,7 @@ struct CoinValue: View {
                         SKSanalDolarRozeti()
                     } else {
                         Text(AppLocale.t("sim.badge"))
-                            // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard` · `SelectPairSheet`).
-                            .rdlYazi(.rozet)
+                            .rdlYazi(.rozet)   // X390: mühür bir ROZETtir (plan § 0.3 rol kuralı 700 · 10 px; emsal `TerminalValueCard`)
                             .foregroundStyle(Color.rdlSoluk)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, normalizeHeight(2))
