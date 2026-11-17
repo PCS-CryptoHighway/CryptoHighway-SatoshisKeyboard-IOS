@@ -1,3 +1,23 @@
+## 2026-11-17 · iOS X403 · Onay 294 Kalem 1 + 3 (+ Onay 295) — metin boyu AX1 · emir sayfası tuş takımı (Y-A1) · Piyasa kapatma onayı · dal `sk-x403-metin-boyu-onay` ← a1b7d5ad · worktree `IOS-x403` · dd `~/sk-data/dd-x403` · **push yok, iniş orkestranın**
+
+| Kalem | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| 1.a / 1.b sınır | Tek sabit `SKMetinSozlesmesi.enBuyukMetinBoyu` = AX1 (uzantıda; enum swiftc probuna UIKit'siz girer). **Ölçülen sapma:** pencerenin `maximumContentSizeCategory`si tek başına SwiftUI'ye İNMEDİ (AX3'te `.inter(` AX1'den büyük, kare `TF-2017-kanit/x403-metin-boyu/ara/tr-AX3-*SINIR-TUTMADI.png`) → aynı sabitten `dynamicTypeSize(...)` her üretim `UIHostingController` kökünde (9 kök, `skMetinBoyuSiniri()`); kök tuttu (`ara/tr-AX3-pro-kok-siniri-TUTTU.png` = AX1 Pro) ama `.sheet` (emir sayfası) yine büyüdü (`ara/tr-AX3-emir-sayfasi-SHEET-SINIRSIZ.png`) → `pencereSiniri(_:)`: UIKit sınırı + pencere `traitOverrides.preferredContentSizeCategory = min(oyuncu, AX1)` + tek boy gözcüsü, dört pencere | ea9ac075 · 8bdfbbf1 · e483d1ab | nöbet `x403_metin_boyu` S1–S4 · mutasyon 54/54 · cihaz AX3 = AX1: **sheet için bekliyor** |
+| 1.c | `monoOlcekli` / `sistemOlcekli` / `glifOlcekli` → `sinirliOlcek` (min(oyuncu, AX1), `compatibleWith`) | ea9ac075 | S3 |
+| 1.d | eylem etiketleri ortak oran (merdiven, en geniş etiketin ölçek 1 doğal eni / kutu eni), tek satır, tracking × oran; rakam 32 aynen | ea9ac075 | N2 · N3 swiftc 10 vaka |
+| 1.e Y-A1 kökü | **`TerminalNumpad.swift:71` `LazyVGrid`** (ScrollView içinde tembel; ekran dışı son satır tahmini boyla yerleşiyordu). Kare: önce = A'2a `3-x369-AX1-kaydirma-denemesi` (290c27f2; tuş takımı kodu a1b7d5ad ile bayt aynı) → sonra `Grid`: `x403-metin-boyu/sonra/tr-AX1-emir-limit-ilk.png` · `-kaydirilmis.png` (uyum yazısı son tuş satırının ALTINDA, binme yok). `LongShortSheet` değişmedi | ea9ac075 | N1 |
+| 1.f | PriceSheet + TerminalActionPanel aynı bileşen (kod yok); kare bekliyor | — | — |
+| 1.g (A) | Signal üç ufuk kartı `ViewThatFits`: yan yana (`SKEsitIkiliDuzen`, eşit üçte bir) 1 · 0,92 · 0,84 · 0,76 → alt alta 1 … 0,76 → son çare alt alta + `asgariOlcek`; makro `minimumScaleFactor(0.6)` + ölçü kopyası kalktı | 13a53a51 | `x384_signal_rol` B2–B4 yeni düzen, 43/43 |
+| 1.h | **KARAR İSTER** — CoreText (X384 betiği + xxxL, `x403-metin-boyu/1h-olcum.tsv`): 0,76'da SF Mono 375 mini XXL −0,4 · xxxL −1,8 · AX1 −4,8 pt; SE xxxL −0,3 · AX1 −2,9 pt TAŞAR; Inter her hücrede içeride. Kod yok | — | tsv |
+| 1.i | `levelBadge` iki yazı `.skTekSatir()` | c828c207 | I1 |
+| 1.j | `.inter(` yorumu (Font.swift · dinamik_tip_guard · x311 iletisi); taban 1980 aynen | c828c207 | J1 |
+| 1.k | sınır AX1; AX2+ ölçülmedi; Larger Text beyan edilemez (≥ %200 = AX3); yükseltme ayrı dilim. ORKESTRA-KUYRUK X382 satırı orkestranın | — | — |
+| 3.a / 3.b | `SKKapatOnaySayfasi` (Pro gövdesi taşındı; söz / sayı / uPnL / eylem dışarıdan); Piyasa «Tümünü Kapat» aynı sayfayı `.medium` açar, başarıda kapanır; sayı = kilitsiz + tam liste (`canLoadMoreOpen` yayınlanır, kalan sayfalar yüklenir) | f8eb1e4a | `x403_kapat_onay` P1–P4 |
+| Onay 295 | 9 anahtar `market.closeSide.*` (26 bayt, sha tuttu) · Short / Long kendi sayfası · Ş1 küme · Ş2 boş yön kapalı + 0'la onay yok · Ş3 uPnL kapıları · Ş4 `TR_ONE_114` | 32ad96a5 | P5–P8 · mutasyon 46/46 · x189 26/26 · x165 41/41 |
+
+- **Paralel dal çakışmaları:** `TerminalNumpad.swift` ↔ IOS-x260 (Z2b): onların değişikliği satır 51–66 / 160–168 / 236–240; bizim `columns` silme 42–48 + gövde 70–135 → ayrık (arada değişmeyen satır var). `Market.swift` ↔ IOS-x400 (196–208 hunk): bizim eklemeler `.sheet` zinciri sonu + `closeButton` → ayrık. `AppCoordinator.swift` ↔ IOS-x256: onların hunk'ları 535 / 728 / 795–821; bizim 211 · 292 · 408 · 563–572 · 696 · `ortakOrtam` sonu → 563 X256'nın 535 hunk'ına yakın, elle bakılmalı. `CryptoView.swift` ↔ X270 saklanan (dalda değişiklik görünmedi). `LongShortSheet.swift` (X401) dokunulmadı.
+- **dd notu:** dd-x260 klonlandı; `SourcePackages/workspace-state.json` dd-x260 mutlak yolunu taşıyordu (dd-x260 artifaktları silinince build 65) → kendi dd'mde yol düzeltildi.
+
 ## 2026-11-17 · iOS X401 · 33-delta2 ŞE1 (iniş şartı, taban kaynaklı çökme) · dal `sk-x401-grafik-emir` ← 9be81b74 · NT 666 aynen · **push yok**
 
 | Şart | Kök | Onarım |
