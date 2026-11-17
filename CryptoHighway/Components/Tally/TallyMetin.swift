@@ -108,8 +108,10 @@ enum TallyMetin {
 
     /// Biçimli metin (`%d` / `%@`). Ayrı ad — `t` ile aynı adı taşısaydı iki
     /// argümanlı çağrı belirsiz olurdu.
+    /// X415 ✗C: tam sayı binlik ayraçla, uygulama dilinden (TR «1.000» · EN «1,000»; `TallySayi` — söz baytı aynı).
     static func tf(_ key: String, _ args: CVarArg...) -> String {
-        TurkceSayiEki.bicimle(t(key), args, dil: AppLocale.code)
+        let g = TallySayi.gruplu(t(key), args, bicim: { formattedQuantity(Int($0), dil: AppLocale.paraDili) })
+        return TurkceSayiEki.bicimle(g.sablon, g.args, dil: AppLocale.code)
     }
 
     /// Çoğul metin (`Tally.stringsdict`, KARAR 87 e): kural kümesi dizenin

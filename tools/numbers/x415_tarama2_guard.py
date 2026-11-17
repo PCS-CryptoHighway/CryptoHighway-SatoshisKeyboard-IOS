@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""X415 TARAMA 2 B — TF 2017 son tarama 2 ae87f5b3 (✗B · ✗C) · mutasyon: x415_tarama2_mutasyon.py
+
+✗B AX1'de bilgi balonu (Limit Fiyat, `ToastMessageView`): başlık büyüyor, açıklama satırı L boyunda kalıyordu (TR + EN;
+   `son-tarama-ae87f5b3/en/w4-AX1-limit-price-balloon.png` · `tr/w8-AX1-limit-fiyat-balon.png`). Kök: başlık `.inter(`
+   (`Font.custom` → .body ile kendiliğinden büyür), mesaj sabit `.system(size:design: .monospaced)` → iki satır iki ölçek
+   yolu. X412'nin 34 tiplik taraması yalnız ÖLÇEKLİ yardımcıyı (`monoOlcekli` …) çağırıp ortamı okumayan görünümü arıyordu;
+   bu mesaj hiç ölçeklenmiyordu, kümeye girmedi. Onarım: glif · başlık · mesaj tek çapa `.body` (emsal `KanitTip`), görünüm
+   metin boyunu okur (X412 kalıbı).
+✗C Başarılar › Çetele: «1000» ayraçsız (Omegatsu Zinciri satırı + düğüm «1000'DE» / «AT 1000»), «+80» tek başına alt
+   satırda (`tr/w6-basarilar.png` · `en/w8-achievements-3s.png`). Kök: `Tally.strings` sayıyı `%d` ile alır, satır
+   `String($0.esik)`; kaynak satırı tek `HStack`, değer sağ sütunda sarar. Onarım: `TallyMetin.tf` tam sayıyı
+   `TallySayi.gruplu` ile `formattedQuantity(_, dil: AppLocale.paraDili)`den geçirir (söz baytı aynı; X313 G21 · X340);
+   satır `ViewThatFits` (emsal `CryptoMarketActivityCard.topRow`), basamak ayracı bölünmez; düğümler ölçülen ızgara.
+
+  B1 BALON ÖLÇEĞİ — `ToastMessageView.body`de `.font(.system(size:` ve `.font(.inter(` YOK; glif `.glifOlcekli(normalize(16),
+     relativeTo: .body`, başlık `.interOlcekli(normalize(13), relativeTo: .body`, mesaj `.monoOlcekli(normalize(11),
+     relativeTo: .body`; glif kutusu `Font.sinirliOlcek(normalize(20), .body)` (×2); görünüm `@Environment(\\.dynamicTypeSize)` okur.
+  B2 TEK ÇAPA — gövdedeki her `relativeTo:` `.body` (balonun üç parçası aynı oranla büyür; rol kuralı).
+  S1 SAYI ZİNCİRİ — `TallyMetin.tf` → `TallySayi.gruplu(t(key), args, bicim: { formattedQuantity(Int($0), dil:
+     AppLocale.paraDili) })` → `TurkceSayiEki.bicimle(g.sablon, g.args`; `zincirBasamakMetni` eşik ve vuruşu
+     `formattedQuantity(…, dil: dil)` ile yazar (`String($0.esik)` yok).
+  S2 SWIFTC — canlı `Tally.strings` şablonları (EN + TR) + gerçek eşikler: «AT 1,000» · «1.000'DE» · «60'TA» · «100'DE» ·
+     «HAT 1.000'DE BİTER» · «SONRAKİ DÜĞÜM 1.000» · `%%` dokunulmaz · konumlu belirteç.
+  Ş1 SATIR — `kaynakSatiri` = `ViewThatFits(in: .horizontal)`: (1) `HStack` değer `.lineLimit(1)`, (2) `VStack` ad üstte;
+     satırda `minimumScaleFactor` YOK; basamak ayracı `basamakAyraci` = U+00A0 · U+00A0 ve iki birleşimde de kullanılır.
+  Ş2 DÜĞÜM IZGARASI — düğümler `TallyDugumIzgarasi(` içinde TEK `ForEach`; sütun sayısı `TallySayi.sutunSayisi` (swiftc:
+     8 dar etiket → 8 · AX1 genişliği → 4 · çok geniş → 3 · tek → 1).
+  V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc derler; okunamayan = ⚪ (rc 2).
+
+Kök: `SK_X415_KOK` (mutasyon kopyası) yoksa depo kökü.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X415_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+BALON = UYG / "NewComponents/Common/ToastMessageView.swift"
+METIN = UYG / "Components/Tally/TallyMetin.swift"
+SERIT = UYG / "Components/Tally/TallySeridi.swift"
+SAYI = UYG / "Components/Tally/TallySayi.swift"
+EK = UYG / "Utils/TurkceSayiEki.swift"
+EN = UYG / "Localization/en.lproj/Tally.strings"
+TR = UYG / "Localization/tr.lproj/Tally.strings"
+PROBE = KOK / "tools/numbers/x415_tarama2_probe.swift"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+YASALAR = {
+    "B1": "balon: glif · başlık · mesaj ölçekli, görünüm metin boyunu okur",
+    "B2": "balon: tek çapa .body",
+    "S1": "Çetele sayısı uygulama dilinin binlik ayracıyla",
+    "S2": "swiftc: canlı şablon + gerçek eşik",
+    "Ş1": "kaynak satırı: tek satır ya da ad üstte, küçültme yok, ayraç bölünmez",
+    "Ş2": "düğüm ızgarası ölçülür",
+}
+
+
+def kodsuz(s: str) -> str:
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    return re.sub(r"(?<![:\"])//[^\n]*", "", s)
+
+
+def blok(s: str, bas: str) -> str | None:
+    i = s.find(bas)
+    if i < 0:
+        return None
+    j = s.find("{", i + len(bas) - 1)
+    d = 0
+    for k in range(j, len(s)):
+        if s[k] == "{":
+            d += 1
+        elif s[k] == "}":
+            d -= 1
+            if d == 0:
+                return s[j:k + 1]
+    return None
+
+
+def strings(p: Path) -> dict[str, str]:
+    t = p.read_text(encoding="utf-8")
+    t = re.sub(r"/\*.*?\*/", "", t, flags=re.S)
+    return {m.group(1): m.group(2) for m in re.finditer(r'^\s*"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', t, flags=re.M)}
+
+
+def balon(yasa: dict) -> None:
+    ham = BALON.read_text(encoding="utf-8")
+    s = kodsuz(ham)
+    g = blok(s, "var body: some View {")
+    if g is None:
+        yasa["V1"].append("ToastMessageView.body bulunamadı")
+        return
+    if ".font(.system(size:" in g:
+        yasa["B1"].append("balonda sabit `.font(.system(size:` var (metin boyuyla büyümez)")
+    if ".font(.inter(" in g:
+        yasa["B1"].append("balonda `.font(.inter(` var (çapası rolün değil, gövdenin)")
+    for parca, ne in ((".font(.glifOlcekli(normalize(16), relativeTo: .body", "glif"),
+                      (".font(.interOlcekli(normalize(13), relativeTo: .body", "başlık"),
+                      (".font(.monoOlcekli(normalize(11), relativeTo: .body", "mesaj")):
+        if parca not in g:
+            yasa["B1"].append(f"{ne} `{parca}` değil")
+    if g.count("Font.sinirliOlcek(normalize(20), .body)") != 2:
+        yasa["B1"].append("glif kutusu metin boyuyla büyümüyor (`Font.sinirliOlcek(normalize(20), .body)` ×2 değil)")
+    tip = blok(s, "struct ToastMessageView: View {") or ""
+    govde_disi = tip.replace(g, "")
+    if not re.search(r"@Environment\(\\\.dynamicTypeSize\)\s+private\s+var\s+\w+", govde_disi):
+        yasa["B1"].append("ToastMessageView metin boyunu okumuyor (boy değişince mono / glif puntosu donar)")
+    capalar = re.findall(r"relativeTo:\s*\.(\w+)", g)
+    if len(capalar) < 3:
+        yasa["B2"].append(f"balonda {len(capalar)} ölçekli parça (beklenen 3)")
+    yanlis = [c for c in capalar if c != "body"]
+    if yanlis:
+        yasa["B2"].append(f"balonda .body dışı çapa: {yanlis}")
+    if "Font.sinirliOlcek(" in g and re.search(r"Font\.sinirliOlcek\([^)]*\),\s*\.(?!body)\w+\)", g):
+        yasa["B2"].append("glif kutusu .body dışı çapada")
+
+
+def sayi(yasa: dict) -> None:
+    m = kodsuz(METIN.read_text(encoding="utf-8"))
+    tf = blok(m, "static func tf(_ key: String, _ args: CVarArg...) -> String {")
+    if tf is None:
+        yasa["V1"].append("TallyMetin.tf bulunamadı")
+    else:
+        sade = re.sub(r"\s+", " ", tf)
+        if "TallySayi.gruplu(t(key), args, bicim: { formattedQuantity(Int($0), dil: AppLocale.paraDili) })" not in sade:
+            yasa["S1"].append("`TallyMetin.tf` tam sayıyı `TallySayi.gruplu` + `formattedQuantity(_, dil: AppLocale.paraDili)`den geçirmiyor")
+        if "TurkceSayiEki.bicimle(g.sablon, g.args, dil: AppLocale.code)" not in sade:
+            yasa["S1"].append("`TallyMetin.tf` gruplu şablonu TR ekinden geçirmiyor")
+    s = kodsuz(SERIT.read_text(encoding="utf-8"))
+    z = blok(s, "private var zincirBasamakMetni: String {")
+    if z is None:
+        yasa["V1"].append("zincirBasamakMetni bulunamadı")
+        return
+    if "String($0.esik)" in z or "\\($0.esik)" in z:
+        yasa["S1"].append("Omegatsu Zinciri eşiği ayraçsız (`String($0.esik)`)")
+    if "formattedQuantity($0.esik, dil: dil)" not in z:
+        yasa["S1"].append("eşik `formattedQuantity($0.esik, dil: dil)` değil")
+    if "formattedQuantity($0.vurus, dil: dil)" not in z:
+        yasa["S1"].append("vuruş `formattedQuantity($0.vurus, dil: dil)` değil")
+    if "let dil = AppLocale.paraDili" not in z:
+        yasa["S1"].append("satırın dili uygulama dili (`AppLocale.paraDili`) değil")
+    if z.count("joined(separator: Self.basamakAyraci)") != 2:
+        yasa["Ş1"].append("iki birleşim `basamakAyraci` kullanmıyor (satır «· +80» önünde kırılır)")
+    if 'static let basamakAyraci = "\\u{00A0}·\\u{00A0}"' not in s:
+        yasa["Ş1"].append("`basamakAyraci` bölünmez boşluklu « · » değil")
+    k = blok(s, "private func kaynakSatiri(_ ad: String, _ deger: String) -> some View {")
+    d = blok(s, "private func kaynakDegeri(_ deger: String) -> some View {")
+    if k is None or d is None:
+        yasa["V1"].append("kaynakSatiri / kaynakDegeri bulunamadı")
+        return
+    sade = re.sub(r"\s+", " ", k)
+    if not sade.startswith("{ ViewThatFits(in: .horizontal) { HStack("):
+        yasa["Ş1"].append("kaynak satırı `ViewThatFits(in: .horizontal)` ile başlamıyor (değer sağ sütunda sarar)")
+    h = sade.find("HStack(")
+    v = sade.find("VStack(alignment: .leading", h)
+    if h < 0 or v < 0:
+        yasa["Ş1"].append("aday sırası (1) HStack (2) VStack değil")
+    else:
+        if ".lineLimit(1)" not in sade[h:v]:
+            yasa["Ş1"].append("yan yana adayda değer tek satır değil (`.lineLimit(1)`)")
+        if "kaynakAdi(ad) kaynakDegeri(deger)" not in sade[v:]:
+            yasa["Ş1"].append("alt alta adayda ad üstte, değer altta değil")
+    if "minimumScaleFactor" in k or "minimumScaleFactor" in d:
+        yasa["Ş1"].append("kaynak satırında `minimumScaleFactor` (dört değer ayrı puntoda)")
+    hat = blok(s, "private var hatBlogu: some View {")
+    if hat is None:
+        yasa["V1"].append("hatBlogu bulunamadı")
+        return
+    iz = blok(hat, "TallyDugumIzgarasi(aralik: normalizeWidth(4), satirAraligi: normalizeHeight(8)) {")
+    if iz is None:
+        yasa["Ş2"].append("düğümler `TallyDugumIzgarasi` içinde değil (sekiz sabit sütun AX1'de sözcük kırar)")
+    elif iz.count("ForEach(") != 1 or "ForEach(TallyHatti.dugumler)" not in iz:
+        yasa["Ş2"].append("ızgarada tek `ForEach(TallyHatti.dugumler)` yok")
+    if re.search(r"HStack\([^)]*\)\s*\{\s*ForEach\(TallyHatti\.dugumler\)", hat):
+        yasa["Ş2"].append("düğümler yine sabit `HStack` sırasında")
+    lay = blok(s, "struct TallyDugumIzgarasi: Layout {")
+    if lay is None:
+        yasa["Ş2"].append("`TallyDugumIzgarasi` Layout yok")
+    elif "TallySayi.sutunSayisi(adet: subviews.count, enGenis: enGenis, aralik: aralik, genislik: w)" not in lay \
+            or "$0.sizeThatFits(.unspecified).width }.max()" not in lay:
+        yasa["Ş2"].append("ızgara sütunu en geniş düğümün İDEAL eninden ölçmüyor")
+
+
+def swiftc(yasa: dict) -> None:
+    en, tr = strings(EN), strings(TR)
+    vakalar = []  # (yasa, dil, binlik, şablon, sayılar, beklenen)
+    def ekle(dil, binlik, anahtar, sayilar, beklenen):
+        tablo = en if dil == "en" else tr
+        if anahtar not in tablo:
+            yasa["V1"].append(f"{dil} `{anahtar}` şablonu yok")
+            return
+        vakalar.append(("S2", dil, binlik, tablo[anahtar], sayilar, beklenen))
+    ekle("en", ",", "tally.locked", [1000], "AT 1,000")
+    ekle("en", ",", "tally.locked", [60], "AT 60")
+    ekle("en", ",", "tally.next", [1000], "NEXT KNOT AT 1,000")
+    ekle("en", ",", "tally.count", [12345], "TALLY 12,345")
+    ekle("tr", ".", "tally.locked", [1000], "1.000'DE")
+    ekle("tr", ".", "tally.locked", [60], "60'TA")
+    ekle("tr", ".", "tally.locked", [100], "100'DE")
+    ekle("tr", ".", "tally.locked", [350], "350'DE")
+    ekle("tr", ".", "tally.locked", [600], "600'DE")
+    ekle("tr", ".", "tally.ceiling", [1000], "HAT 1.000'DE BİTER. SAYIM BİTMEZ.")
+    ekle("tr", ".", "tally.next", [1000], "SONRAKİ DÜĞÜM 1.000")
+    ekle("tr", ".", "tally.source.each", [30], "HER BİRİ +30")
+    vakalar.append(("S2", "en", ",", "%%d %2$d of %1$d", [1000, 2000], "%d 2,000 of 1,000"))
+    izgara = [((8, 30, 4, 340), "8"), ((8, 53, 4, 340), "4"), ((8, 100, 4, 340), "3"), ((8, 400, 4, 340), "1"),
+              ((8, 42, 4, 370), "8")]
+    if not PROBE.exists() or not SAYI.exists() or not EK.exists():
+        yasa["V1"].append("probe / TallySayi / TurkceSayiEki yok")
+        return
+    girdi = "".join(f"B\t{d}\t{b}\t{s}\t" + "\t".join(map(str, n)) + "\n" for (_, d, b, s, n, _) in vakalar)
+    girdi += "".join("I\t" + "\t".join(map(str, a)) + "\n" for a, _ in izgara)
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="x415-") as d:
+        cikti = Path(d) / "probe"
+        try:
+            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(SAYI), str(EK), str(PROBE), "-o", str(cikti)],
+                               capture_output=True, text=True, env=env, timeout=240)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşmadı: {e}")
+            return
+        if r.returncode != 0:
+            yasa["S2"].append("swiftc derlemedi: " + (r.stderr.strip().splitlines() or ["?"])[0][:200])
+            return
+        try:
+            k = subprocess.run([str(cikti)], input=girdi, capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"probe koşmadı: {e}")
+            return
+    satirlar = k.stdout.splitlines()
+    beklenen = [v[5] for v in vakalar] + [b for _, b in izgara]
+    if len(satirlar) != len(beklenen):
+        yasa["V1"].append(f"probe {len(satirlar)} satır döndü (beklenen {len(beklenen)})")
+        return
+    for i, (olan, bek) in enumerate(zip(satirlar, beklenen)):
+        if olan != bek:
+            if i < len(vakalar):
+                _, dl, _, sb, n, _ = vakalar[i]
+                yasa["S2"].append(f"{dl} «{sb}» {n} → «{olan}» (beklenen «{bek}»)")
+            else:
+                yasa["Ş2"].append(f"ızgara {izgara[i - len(vakalar)][0]} → {olan} sütun (beklenen {bek})")
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
+    yasa["V1"] = []
+    for p in (BALON, METIN, SERIT, SAYI, EK, EN, TR, PROBE):
+        if not p.exists():
+            yasa["V1"].append(f"dosya yok: {p.relative_to(KOK)}")
+    if not yasa["V1"]:
+        try:
+            balon(yasa)
+            sayi(yasa)
+            swiftc(yasa)
+        except OSError as e:
+            yasa["V1"].append(f"okunamadı: {e}")
+    kirmizi = [k for k, v in yasa.items() if v and k != "V1"]
+    for k in YASALAR:
+        if yasa[k]:
+            print(f"🔴 {k} {YASALAR[k]}")
+            for s in yasa[k]:
+                print(f"     · {s}")
+        else:
+            print(f"✓ {k} {YASALAR[k]}")
+    if yasa["V1"]:
+        print("⚪ V1 ÖLÇÜLEMEDİ")
+        for s in yasa["V1"]:
+            print(f"     · {s}")
+        return 2
+    print("🟢 x415_tarama2 temiz (balon tek çapa · Çetele sayısı gruplu · satır tek parça · düğüm ızgarası ölçülür)"
+          if not kirmizi else "🔴 x415_tarama2 KIRMIZI")
+    return 1 if kirmizi else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

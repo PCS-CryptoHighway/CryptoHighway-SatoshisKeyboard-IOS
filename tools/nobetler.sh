@@ -776,7 +776,9 @@ fi
 # 2026-11-17 · iOS sk-x411-son-tarama-a (X411 · TF 2017 son tarama 85860e80 ✗1 ✗4 ✗5): 668 + x411_son_tarama_guard (K Piyasa dış kap alt güvenli alanı yok sayar · B bilgi balonu sarar, küçültmez · R kapat sayfası tablosu tek rol; mutasyon `x411_son_tarama_mutasyon.py` 29/29 → 38. denetim P · T · Ü + delta (X321 donar) 45/45) = 669.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10f): 669 + x411_son_tarama_guard = 670.
 # 2026-11-17 · iOS sk-x414-tarama2-a (X414 · TF 2017 son tarama 2 ae87f5b3 ✗A ✗D): 670 + x414_tarama2_guard (A1 Kapat tuşu hücresi ≥ 44, yazı aynı, satırda yazı ortası hizalı · A2 hücre yalnız başlığın üst boşluğuna, şeride inmez · A3 beyan şeridi iz kodunu kendi içinde tutar, şerit ≥ 44 · A4 `SKIzKodu` komşu payı (`skIzKomsuPayi`), katman aynı alanı tanır · A5 geometri swiftc · D1 Fun grafik başlığı `SKSigmaMerdiveni`, taşınca başlık TAM rozetler altta; mutasyon `x414_tarama2_mutasyon.py` 36/36; tuş satırı ≥ 44 − üst boşluk, ilk karede) = 671.
-NOBET_TABANI=671
+# 2026-11-17 · iOS sk-x415-tarama2-b (X415 · TF 2017 tarama 2 ae87f5b3 ✗B ✗C): 670 + x415_tarama2_guard (B1 bilgi balonu glif · başlık · mesaj ölçekli, görünüm metin boyunu okur · B2 tek çapa .body · S1 Çetele sayısı uygulama dilinin binlik ayracıyla · S2 swiftc canlı şablon · Ş1 kaynak satırı ViewThatFits, ayraç bölünmez · Ş2 düğüm ızgarası ölçülür; mutasyon `x415_tarama2_mutasyon.py` 33/33) = 671.
+# 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10h): 671 + x415_tarama2_guard = 672.
+NOBET_TABANI=672
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

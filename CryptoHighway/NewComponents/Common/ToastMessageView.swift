@@ -29,27 +29,34 @@ struct ToastMessageView: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
+    /// X415 (TF 2017 tarama 2 ✗B): balonun üç parçası (glif · başlık · mesaj) oyuncunun metin boyuyla AYNI oranda büyür —
+    /// hepsinin çapası `.body` (emsal `KanitTip`: Inter + mono aynı `.body` çapası). Mono / glif puntosu `Font.sinirliOlcek`ten
+    /// gelir; gövde bu ortamı OKUDUĞU için boy uygulama açıkken değişince balon yeniden çizilir (X412 kalıbı).
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
             // Compact icon — 16pt regular, sits inline
             Image(systemName: icon)
-                .font(.system(size: normalize(16), weight: .regular))
+                .font(.glifOlcekli(normalize(16), relativeTo: .body, weight: .regular))
                 .foregroundStyle(accentColor)
-                .frame(width: normalize(20), height: normalize(20))
+                .frame(width: Font.sinirliOlcek(normalize(20), .body), height: Font.sinirliOlcek(normalize(20), .body))
 
             // X411 (TF 2017 son tarama ✗4): metin tek satıra kilitliydi (`lineLimit(1)` + 0.85 küçültme) — «Limit Fiyat»
             // kilit balonu «Limit, satış tara…» diye kesiliyordu (`son-tarama-85860e80/tr/w3-limit-fiyat-dokunus.png`).
             // Balonun sözü TAM okunur: başlık ve mesaj sarar (`balonSatirSiniri`), küçültme yok — her balonun mesajı
             // aynı puntoda (rol kuralı). Zemin sarılınca kapsül değil, aynı köşeli hap (tek satırda kapsülle aynı).
             VStack(alignment: .leading, spacing: 0) {
+                // X415 ✗B: başlık `.inter` (Font.custom → .body ile kendiliğinden büyür) iken mesaj sabit `.system(size:)`
+                // idi → AX1'de başlık büyüdü, açıklama L boyunda kaldı. Kök: iki satır iki ayrı ölçek yolu. Tek çapa: `.body`.
                 Text(title)
-                    .font(.inter(normalize(13), weight: .semibold))
+                    .font(.interOlcekli(normalize(13), relativeTo: .body, weight: .semibold))
                     .foregroundStyle(Color.rdlMetin)
                     .lineLimit(Self.balonSatirSiniri)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(message)
-                    .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                    .font(.monoOlcekli(normalize(11), relativeTo: .body, weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
                     .lineLimit(Self.balonSatirSiniri)
                     .fixedSize(horizontal: false, vertical: true)

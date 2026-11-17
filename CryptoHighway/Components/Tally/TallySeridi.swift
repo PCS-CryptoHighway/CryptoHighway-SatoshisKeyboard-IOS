@@ -149,7 +149,11 @@ struct TallySeridi: View {
             .accessibilityLabel(sesliCumle)
             .accessibilityHint(TallyMetin.t("tally.channel"))
 
-            HStack(alignment: .top, spacing: normalizeWidth(4)) {
+            // X415 ✗C: eşik artık gruplu («1.000'DE» · «AT 1,000»); büyük metin boyunda sekiz eşit sütuna sığmayan etiket
+            // sözcük ortasından kırılıyordu («1000'D / E», «BEKLİ / YOR» — AX1 karesi). Sütun sayısını ÖLÇÜM verir
+            // (`TallyDugumIzgarasi`): en geniş etiketin ideali sığıyorsa sekizi tek sırada (bugünkü hat), sığmıyorsa dengeli
+            // sıralar (4 + 4). Tek `ForEach`, tek kimlik (ViewThatFits'te iki `ForEach` çöküyordu — `LongShortSheet` notu).
+            TallyDugumIzgarasi(aralik: normalizeWidth(4), satirAraligi: normalizeHeight(8)) {
                 ForEach(TallyHatti.dugumler) { dugum in
                     dugumIsareti(dugum)
                         .frame(maxWidth: .infinity)
@@ -341,24 +345,54 @@ struct TallySeridi: View {
         }
     }
 
-    /// "1 · 10 · 100 · 500 · 1000 → +10 · +20 · +40 · +60 · +80" — tablo koddan.
+    /// "1 · 10 · 100 · 500 · 1.000 → +10 · +20 · +40 · +60 · +80" — tablo koddan.
+    ///
+    /// X415 (TF 2017 tarama 2 ✗C): eşik binlik ayraçla, uygulama dilinden (TR «1.000» · EN «1,000»; X313 G21 · X340
+    /// `formattedQuantity`). Bir yarının İÇİNDEKİ ayraç bölünmez (`basamakAyraci`, U+00A0 · U+00A0): satır yalnız okun
+    /// yanında kırılır — «+80» tek başına alt satıra düşmez (kare `son-tarama-ae87f5b3/tr/w6-basarilar.png`).
     private var zincirBasamakMetni: String {
-        let esikler = TallyTablosu.zincirBasamaklari.map { String($0.esik) }.joined(separator: " · ")
-        let vuruslar = TallyTablosu.zincirBasamaklari.map { "+\($0.vurus)" }.joined(separator: " · ")
+        let dil = AppLocale.paraDili
+        let esikler = TallyTablosu.zincirBasamaklari.map { formattedQuantity($0.esik, dil: dil) }
+            .joined(separator: Self.basamakAyraci)
+        let vuruslar = TallyTablosu.zincirBasamaklari.map { "+\(formattedQuantity($0.vurus, dil: dil))" }
+            .joined(separator: Self.basamakAyraci)
         return TallyMetin.tf("tally.source.steps", esikler, vuruslar)
     }
 
+    /// « · » — iki yanı bölünmez boşluk (görünüm ve VoiceOver aynı; kırılma yalnız okta).
+    static let basamakAyraci = "\u{00A0}·\u{00A0}"
+
+    /// Kaynak satırı: değer TEK SATIRDA adın sağına sığıyorsa orada; sığmıyorsa adın ALTINDA tam enle (emsal
+    /// `CryptoMarketActivityCard.topRow`: sığıp sığmadığını `ViewThatFits` ÖLÇER, dil / cihaz / metin boyu değişince yeniden).
+    /// Küçültme yok — dört satırın değeri aynı puntoda (rol kuralı).
     private func kaynakSatiri(_ ad: String, _ deger: String) -> some View {
-        HStack(alignment: .top, spacing: normalizeWidth(8)) {
-            Text(ad)
-                .rdlYazi(.satir)
-                .foregroundStyle(Color.brandCyan.opacity(0.85))
-            Spacer(minLength: 0)
-            Text(deger)
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .foregroundStyle(Color.rdlSolukIkincil)
-                .multilineTextAlignment(.trailing)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                kaynakAdi(ad)
+                Spacer(minLength: 0)
+                kaynakDegeri(deger)
+                    .lineLimit(1)
+                    .multilineTextAlignment(.trailing)
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                kaynakAdi(ad)
+                kaynakDegeri(deger)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private func kaynakAdi(_ ad: String) -> some View {
+        Text(ad)
+            .rdlYazi(.satir)
+            .foregroundStyle(Color.brandCyan.opacity(0.85))
+    }
+
+    private func kaynakDegeri(_ deger: String) -> some View {
+        Text(deger)
+            .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
+            .foregroundStyle(Color.rdlSolukIkincil)
     }
 
     // MARK: - Dolap defteri (çekilen nişanlar)
@@ -461,5 +495,51 @@ struct TallySeridi: View {
             headerLabel: TallyMetin.t(kart.headerKey),
             isMilestone: kart.isMilestone
         )
+    }
+}
+
+/// X415 — Çetele düğümlerinin dizilimi. Bütün düğümler eşit sütun alır (eski `HStack` + `.frame(maxWidth: .infinity)`
+/// ile aynı); sütun sayısı en geniş düğümün İDEAL eninin sığdığı en çok sütundur, sıralar dengelenir (8 → 8 · 4 + 4 ·
+/// 3 + 3 + 2 …). Varsayılan boyda tek sıra = bugünkü hat. Emsal `SKEsitIkiliDuzen` (eşit pay, ideal ölçüm).
+struct TallyDugumIzgarasi: Layout {
+    let aralik: CGFloat
+    let satirAraligi: CGFloat
+
+    private func duzen(_ w: CGFloat, _ subviews: Subviews) -> (sutun: Int, pay: CGFloat, boylar: [CGFloat]) {
+        let enGenis = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let sutun = TallySayi.sutunSayisi(adet: subviews.count, enGenis: enGenis, aralik: aralik, genislik: w)
+        let pay = max(0, (w - aralik * CGFloat(sutun - 1)) / CGFloat(sutun))
+        var boylar: [CGFloat] = []
+        for (i, s) in subviews.enumerated() {
+            let h = s.sizeThatFits(ProposedViewSize(width: pay, height: nil)).height
+            if i % sutun == 0 { boylar.append(h) } else { boylar[boylar.count - 1] = max(boylar[boylar.count - 1], h) }
+        }
+        return (sutun, pay, boylar)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        guard let w = proposal.width else {
+            let idealler = subviews.map { $0.sizeThatFits(.unspecified) }
+            let n = CGFloat(subviews.count)
+            let enGenis = idealler.map(\.width).max() ?? 0
+            return CGSize(width: enGenis * n + aralik * (n - 1), height: idealler.map(\.height).max() ?? 0)
+        }
+        let d = duzen(w, subviews)
+        let boy = d.boylar.reduce(0, +) + satirAraligi * CGFloat(max(0, d.boylar.count - 1))
+        return CGSize(width: w, height: boy)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let d = duzen(bounds.width, subviews)
+        var y = bounds.minY
+        for (i, s) in subviews.enumerated() {
+            let satir = i / d.sutun
+            if i > 0, i % d.sutun == 0 { y += d.boylar[satir - 1] + satirAraligi }
+            let x = bounds.minX + CGFloat(i % d.sutun) * (d.pay + aralik)
+            s.place(at: CGPoint(x: x, y: y), anchor: .topLeading,
+                    proposal: ProposedViewSize(width: d.pay, height: d.boylar[satir]))
+        }
     }
 }

@@ -1,3 +1,13 @@
+## 2026-11-17 · iOS X415 · TF 2017 tarama 2 ae87f5b3 ✗B ✗C · dal `sk-x415-tarama2-b` ← origin/sk ae87f5b3 · worktree `IOS-x415` · dd `~/sk-data/dd-x415` · **push yok, iniş orkestranın**
+
+| ✗ | Kök (dosya:satır, onarım öncesi) | Onarım | Kare (`TF-2017-kanit/x415-tarama2-b/`) |
+|---|---|---|---|
+| B AX1 bilgi balonu: başlık büyür, açıklama L boyunda | `ToastMessageView.swift:46` başlık `.inter(13)` (`Font.custom` → .body ile kendiliğinden büyür) · `:52` mesaj sabit `.system(size: 11, design: .monospaced)` · `:36` glif sabit 16 — iki satır iki ölçek yolu. X412'nin 34 tiplik taraması yalnız ölçekli yardımcıyı çağırıp ortamı okumayanı arıyordu; bu mesaj hiç ölçeklenmiyordu, kümeye girmedi. | Glif · başlık · mesaj tek çapa `.body` (`glifOlcekli` · `interOlcekli` · `monoOlcekli`; emsal `KanitTip`), glif kutusu `Font.sinirliOlcek(20, .body)`, görünüm `@Environment(\.dynamicTypeSize)` okur (X412 kalıbı). L'de piksel aynı (ölçek 1). | `sonra-tr-AX1-limit-fiyat-balon` ↔ `son-tarama-ae87f5b3/tr/w8-AX1-limit-fiyat-balon` · `sonra-tr-L-limit-fiyat-balon` |
+| C Başarılar «1000» ayraçsız + «+80» yetim | `Tally.strings` sayıyı `%d` ile alır (`tally.locked` «%1$d'DE» / «AT %1$d»), `TallySeridi.swift:346` `String($0.esik)`; `:351-362` kaynak satırı tek `HStack`, değer sağ sütunda sarar; `:152-157` sekiz sabit sütun AX1'de etiketi sözcük ortasından kırar («1000'D/E», «WAITI/NG» — `once-*-AX1-*`) | `TallyMetin.tf` tam sayıyı `TallySayi.gruplu` ile `formattedQuantity(_, dil: AppLocale.paraDili)`den geçirir (söz baytı aynı; X313 G21 · X340; TR eki okunuştan: «1.000'DE»). Kaynak satırı `ViewThatFits` (tek satır ya da ad üstte; emsal `CryptoMarketActivityCard.topRow`), basamak ayracı bölünmez (U+00A0) → satır yalnız okta kırılır. Düğümler `TallyDugumIzgarasi` (en geniş etiketin ideali sığmazsa 4 + 4). | `sonra-tr-AX1-basarilar-cetele` ↔ `once-tr-AX1-basarilar-cetele` |
+
+- **Nöbet:** `x415_tarama2_guard` (B1 · B2 · S1 · S2 swiftc canlı şablon · Ş1 · Ş2); mutasyon **33/33** (`x415_tarama2_karnesi.txt`). `dinamik_tip_taban` 1972 → **1969**. NT 670 → **671**.
+- **Süpürme:** bilgi balonu ailesi tek bileşen (`ToastMessageView`; `.showInAppToast` host'ları onu kurar). Aynı kalıp (bir yazı büyür, kardeşi sabit) başka yüzeyde: `DropMultiplierLockedOverlayHost.swift:185/199` (LFA kilit şeridi: Inter başlık büyür, «COMBO» + sayaç sabit) — bu dilimde değil, kayıt. Genel sabit punto borcu `dinamik_tip_guard` (1969).
+
 ## 2026-11-17 · iOS X414 · TF 2017 son tarama 2 (ae87f5b3) ✗A + ✗D · dal `sk-x414-tarama2-a` ← origin/sk ae87f5b3 · worktree `IOS-x414` · dd `~/sk-data/dd-x414` · **push yok, iniş orkestranın**
 
 | ✗ | Kök (ae87f5b3, dosya:satır) | Onarım | Kare (`TF-2017-kanit/x414-tarama2-a/`) |
