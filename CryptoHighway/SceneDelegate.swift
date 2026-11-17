@@ -22,7 +22,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         )
 
         let window = UIWindow(windowScene: windowScene)
-        window.maximumContentSizeCategory = SKMetinSozlesmesi.enBuyukMetinBoyu   // Onay 294 · 1.a: metin boyu sınırı AX1
+        SKMetinSozlesmesi.pencereSiniri(window)   // Onay 294 · 1.a: metin boyu sınırı AX1
         self.window = window
 
         startAppCoordinator(window: window)

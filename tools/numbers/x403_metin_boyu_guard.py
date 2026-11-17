@@ -13,9 +13,10 @@ dört eylem etiketi ORTAK oranla (Onay 292 kalem 5 kalıbı).
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
   S1 · TEK SABİT          — `SKMetinSozlesmesi.enBuyukMetinBoyu: UIContentSizeCategory = .accessibilityMedium`
                             (AX1), tek tanım, `SKIkiKatman.swift`te işaretli blokta.
-  S2 · DÖRT PENCERE       — uygulamadaki her `UIWindow(` sitesi (FPSCounterHUD DEBUG hariç) aynı değişkene
-                            `.maximumContentSizeCategory = SKMetinSozlesmesi.enBuyukMetinBoyu` atar; site sayısı
-                            beklenen 4 + 1 (yeni pencere sınırsız doğamaz); başka literal sınır yok.
+  S2 · DÖRT PENCERE       — uygulamadaki her `UIWindow(` sitesi (FPSCounterHUD DEBUG hariç) `SKMetinSozlesmesi.
+                            pencereSiniri(<pencere>)` çağırır: UIKit sınırı + pencere trait'i `min(oyuncu, AX1)` (ölçüldü:
+                            `.sheet` sunumu yalnız trait'ten okuyor) + tek boy gözcüsü; dosya başına bir site, beklenen
+                            4 + 1; sözleşme dışında sınır / trait yazımı yok.
   S3 · ÖLÇEKLİ FONT SINIRI — `monoOlcekli` · `sistemOlcekli` · `glifOlcekli` puntoyu `sinirliOlcek`ten alır;
                             `sinirliOlcek` = `min(UIApplication.shared.preferredContentSizeCategory,
                             SKMetinSozlesmesi.enBuyukMetinBoyu)` ile `scaledValue(for:compatibleWith:)`;
@@ -205,11 +206,13 @@ def main() -> int:
                 continue
             ad = m.group(1)
             sonra = t[m.end():m.end() + 600]
-            if f"{ad}.maximumContentSizeCategory = {SINIR}" not in sonra:
+            if f"SKMetinSozlesmesi.pencereSiniri({ad})" not in sonra:
                 yasa["S2"].append(f"{rel}: `{ad}` penceresi sınırsız doğuyor")
-        for m in re.finditer(r"maximumContentSizeCategory\s*=\s*(\S+)", t):
-            if m.group(1) != SINIR:
+        for m in re.finditer(r"maximumContentSizeCategory\s*(?<![=!])=(?!=)\s*(\S+)", t):
+            if m.group(1) != SINIR and not (rel == "SK/Bilgi/SKIkiKatman.swift" and m.group(1) == "enBuyukMetinBoyu"):
                 yasa["S2"].append(f"{rel}: sözleşme dışı sınır `{m.group(1)}`")
+        if "traitOverrides.preferredContentSizeCategory" in t and rel != "SK/Bilgi/SKIkiKatman.swift":
+            yasa["S2"].append(f"{rel}: metin boyu trait'i sözleşme dışında yazılıyor")
         if re.search(r"UIWindow\((frame|coder)", t):
             yasa["S2"].append(f"{rel}: `let` dışı / çerçeveli UIWindow sitesi (sınır denetlenemez)")
     eksik = PENCERELER - set(bulunan)
@@ -223,6 +226,16 @@ def main() -> int:
         for f in sorted(fazla):
             # yeni site yukarıda sınırla denetlendi; listede olmaması sessiz büyüme demektir
             yasa["S2"].append(f"yeni pencere sitesi listede yok: {f} (PENCERELER'e gerekçeyle eklenir)")
+
+    ps = govde(kodsuz(iki), "static func pencereSiniri(_ pencere: UIWindow) {")
+    ty = govde(kodsuz(iki), "private static func sinirliTraitYaz(_ pencere: UIWindow) {")
+    if "pencere.maximumContentSizeCategory = enBuyukMetinBoyu" not in ps or "sinirliTraitYaz(pencere)" not in ps \
+            or "_ = boyGozcusu" not in ps:
+        yasa["S2"].append("pencereSiniri UIKit sınırı + trait + gözcü üçlüsünü kurmuyor")
+    if "pencere.traitOverrides.preferredContentSizeCategory = min(UIApplication.shared.preferredContentSizeCategory, enBuyukMetinBoyu)" not in ty:
+        yasa["S2"].append("trait sınırı oyuncunun boyu ile AX1'in küçüğü değil (sunulan sayfalar sınırsız kalır)")
+    if not re.search(r"forName: UIContentSizeCategory\.didChangeNotification[\s\S]*?where pencere\.maximumContentSizeCategory == enBuyukMetinBoyu \{\s*sinirliTraitYaz\(pencere\)", kodsuz(iki)):
+        yasa["S2"].append("boy değişince sınırlı pencereler yeniden yazılmıyor")
 
     # S4 · SwiftUI kökleri
     if "static var enBuyukDinamikTip: DynamicTypeSize { DynamicTypeSize(enBuyukMetinBoyu) ?? .accessibility1 }" not in kodsuz(iki) \

@@ -291,7 +291,7 @@ enum AwakeningPenceresi {
                 .first(where: { $0.activationState == .foregroundActive })
         else { return false }
         let perde = UIWindow(windowScene: sahne)
-        perde.maximumContentSizeCategory = SKMetinSozlesmesi.enBuyukMetinBoyu   // Onay 294 · 1.b: aynı sınır
+        SKMetinSozlesmesi.pencereSiniri(perde)   // Onay 294 · 1.b: aynı sınır
         perde.windowLevel = .normal + 1
         perde.backgroundColor = .clear
         let kok = UIHostingController(rootView: AwakeningOverlay(bitti: {

@@ -322,6 +322,32 @@ extension SKMetinSozlesmesi {
     /// UIKit trait'ine iniyor; SwiftUI `.inter(` yazıları AX3'te AX1'den büyük çizildi. Bu yüzden her üretim
     /// `UIHostingController` kökü `skMetinBoyuSiniri()` taşır (sınır ikisinde de aynı sabit).
     static var enBuyukDinamikTip: DynamicTypeSize { DynamicTypeSize(enBuyukMetinBoyu) ?? .accessibility1 }
+
+    /// Pencereye sınırı uygular — dört pencerenin TEK yolu. Ölçüldü (X403 ikinci pencere, AX3, kare
+    /// `TF-2017-kanit/x403-metin-boyu/ara/tr-AX3-emir-sayfasi-SHEET-SINIRSIZ.png`): kök sınırı tuttu ama `.sheet`
+    /// sunumu (emir sayfası) yeni bir barındırıcıda doğuyor ve ne `maximumContentSizeCategory`yi ne kökün
+    /// `dynamicTypeSize`ını alıyor. Pencerenin trait'i geçersiz kılınır (sunulan bütün denetleyiciler bu trait'ten
+    /// türer): `preferredContentSizeCategory = min(oyuncunun boyu, AX1)`; oyuncu boyu değiştirince yeniden yazılır.
+    static func pencereSiniri(_ pencere: UIWindow) {
+        _ = boyGozcusu
+        pencere.maximumContentSizeCategory = enBuyukMetinBoyu
+        sinirliTraitYaz(pencere)
+    }
+
+    private static func sinirliTraitYaz(_ pencere: UIWindow) {
+        pencere.traitOverrides.preferredContentSizeCategory = min(UIApplication.shared.preferredContentSizeCategory, enBuyukMetinBoyu)
+    }
+
+    /// Tek gözcü (pencere başına gözcü sızmaz): boy değişince sınırlı her pencerenin trait'i yeniden yazılır.
+    private static let boyGozcusu: NSObjectProtocol = NotificationCenter.default.addObserver(
+        forName: UIContentSizeCategory.didChangeNotification, object: nil, queue: .main
+    ) { _ in
+        for sahne in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for pencere in sahne.windows where pencere.maximumContentSizeCategory == enBuyukMetinBoyu {
+                sinirliTraitYaz(pencere)
+            }
+        }
+    }
 }
 
 extension View {

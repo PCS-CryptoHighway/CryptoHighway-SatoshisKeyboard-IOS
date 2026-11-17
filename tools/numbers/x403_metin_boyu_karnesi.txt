@@ -9,6 +9,10 @@
   ✓ M8 literal sınır → S2 (rc=1, beklenen 1)
   ✓ M9 sınır başka pencereye → S2 (rc=1, beklenen 1)
   ✓ M10 yeni pencere sitesi → S2 (rc=1, beklenen 1)
+  ✓ M10b trait yazılmaz → S2 (rc=1, beklenen 1)
+  ✓ M10c trait oyuncu boyunu kısmaz → S2 (rc=1, beklenen 1)
+  ✓ M10d gözcü yok → S2 (rc=1, beklenen 1)
+  ✓ M10e trait sözleşme dışında → S2 (rc=1, beklenen 1)
   ✓ M36 splash kökü sınırsız → S4 (rc=1, beklenen 1)
   ✓ M37 ortakOrtam sınırsız → S4 (rc=1, beklenen 1)
   ✓ M38 sunum paneli sınırsız → S4 (rc=1, beklenen 1)
@@ -48,4 +52,4 @@
   ✓ M35 sınır bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ K1 yorumda LazyVGrid yeşil kalır (rc=0)
   ✓ K2 FPS penceresi sınırsız kalır yeşil kalır (rc=0)
-x403_metin_boyu mutasyon: 50/50
+x403_metin_boyu mutasyon: 54/54
