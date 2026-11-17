@@ -46,6 +46,7 @@ SAYFA = UYG / "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 PRO = UYG / "View/Main/Terminal/CryptoView.swift"
 PIYASA = UYG / "View/Main/Market/Market.swift"
 PVM = UYG / "ViewModel/PositionsViewModel.swift"
+TUS = UYG / "View/Main/Market/PiyasaKapatTuslari.swift"
 
 YASALAR = {
     "P1": "Pro'nun sayfası tek gövde, Pro aynen",
@@ -61,7 +62,7 @@ ANAHTARLAR = ['baslik: AppLocale.t("terminal.realizeAll")', 'sayiAdi: AppLocale.
               'AppLocale.plural("positions.closeAll.body"', 'onayMetni: AppLocale.t("etiket.realizeAllConfirm")',
               'suruyorMetni: AppLocale.t("etiket.realizing")', 'pnl: realTimeVM.unrealizedPnl,',
               'pnlBilinen: realTimeVM.unrealizedPnlBilinen,', 'pnlAn: realTimeVM.unrealizedPnlAn,',
-              'kapaniyor: positionsVM.isClosingAllPositions,', 'hataVar: positionsVM.closeAllPositionsError != nil']
+              'isClosingAll: positionsVM.isClosingAllPositions,', 'hataVar: positionsVM.closeAllPositionsError != nil']
 
 
 def kodsuz(t: str) -> str:
@@ -162,21 +163,26 @@ def main() -> int:
         sayfa = kodsuz(SAYFA.read_text(encoding="utf-8"))
         pro = kodsuz(PRO.read_text(encoding="utf-8"))
         piyasa = kodsuz(PIYASA.read_text(encoding="utf-8"))
+        tus = kodsuz(TUS.read_text(encoding="utf-8"))
         pvm = kodsuz(PVM.read_text(encoding="utf-8"))
     except OSError as e:
         print(f"⚪ V1 ÖLÇÜLEMEDİ — {e}")
         return 2
 
-    # P1 · tek gövde
+    # P1 · tek gövde (Pro aynen)
     if "struct SKKapatOnaySayfasi: View {" not in sayfa:
         yasa["V1"].append("SKKapatOnaySayfasi bulunamadı")
     for parca in ('AppLocale.t("pro.closeAll.heldTitle")', 'AppLocale.t("pro.closeAll.heldBody")',
-                  "title: kapaniyor ? suruyorMetni : onayMetni", "onayla()",
-                  ".skPnlYasi(an: pnlAn, hiza: .trailing)", "P1XSymbol.isaretliDolar("):
+                  "title: isClosingAll ? suruyorMetni : onayMetni", "onayla()",
+                  ".skPnlYasi(an: pnlAn, hiza: .trailing)", "P1XSymbol.isaretliDolar(", "DoctrineAtmosphere("):
         if parca not in sayfa:
             yasa["P1"].append(f"paylaşılan sayfada `{parca}` yok")
-        if parca in pro and parca != "P1XSymbol.isaretliDolar(":
-            yasa["P1"].append(f"CryptoView gövdeyi kendi çiziyor (`{parca}`)")
+    for parca in ('AppLocale.t("pro.closeAll.heldTitle")', "title: isClosingAll", "onayla()"):
+        if parca in pro or parca in tus:
+            yasa["P1"].append(f"gövde paylaşılan sayfa dışında çiziliyor (`{parca}`)")
+    if not re.search(r"func skKapatSayfaSunumu\(\) -> some View \{\s*self\s*\.presentationDetents\(\[\.medium\]\)\s*"
+                     r"\.presentationDragIndicator\(\.visible\)\s*\.presentationBackground \{ DoctrineAtmosphere\(", sayfa):
+        yasa["P1"].append("ortak sunum `.medium` + tutamak + doktrin zemini değil")
     rs = govde(pro, "private var realizeSheet: some View {")
     if not rs:
         yasa["V1"].append("CryptoView.realizeSheet bulunamadı")
@@ -190,51 +196,58 @@ def main() -> int:
         if "positionsVM.closeAllPositions {" not in c or "showRealizeSheet = false" not in c:
             yasa["P1"].append("Pro'nun onay eylemi değişmiş")
     if not re.search(r"isPresented: \$showRealizeSheet,\s*onDismiss: \{\s*positionsVM\.closeAllPositionsError = nil\s*\}\s*\)"
-                     r"\s*\{\s*realizeSheet\s*\.presentationDetents\(\[\.medium\]\)\s*\.presentationDragIndicator\(\.visible\)", pro):
-        yasa["P1"].append("Pro sunumu (`.medium`, tutamak, onDismiss) değişmiş")
-    if not re.search(r"\.disabled\(kapaniyor \|\| sayi == nil[ )|]", sayfa):
+                     r"\s*\{\s*realizeSheet\s*\.skKapatSayfaSunumu\(\)", pro):
+        yasa["P1"].append("Pro sunumu (ortak sunum, onDismiss hata temizliği) değişmiş")
+    if not re.search(r"\.disabled\(isClosingAll \|\| !sayimReady\)", sayfa):
         yasa["P4"].append("onay düğmesi sürerken / sayı bilinmezken kapanmıyor")
-    if not re.search(r"\.disabled\(kapaniyor \|\| sayi == nil \|\| sayi == 0\)", sayfa):
-        yasa["P5"].append("sayfa 0 pozisyonla onaylanabiliyor (Ş2)")
+    if "private var sayimReady: Bool { (sayi ?? 0) > 0 }" not in sayfa:
+        yasa["P5"].append("sayfa sayı bilinmezken ya da 0 iken onaylanabiliyor (Ş1 / Ş2)")
     if 'Text(verbatim: sayi.map { "\\($0)" } ?? "—")' not in sayfa:
         yasa["P4"].append("bilinmeyen sayı «—» basılmıyor")
 
-    # P2 · onay şart
-    cb = govde(piyasa, "private func closeButton(direction: TradeDirection?, text: String) -> some View {")
-    kp = govde(piyasa, "private func kapat(direction: TradeDirection?) {")
+    # P2 · onay şart (tuşlar kendi tipinde, tek yuva)
+    if piyasa.count("PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }") != 1:
+        yasa["P2"].append("Piyasa kapatma tuşlarını `PiyasaKapatTuslari` ile çizmiyor")
+    if "closeButton(" in piyasa:
+        yasa["P2"].append("Piyasa'da onaysız kapatma tuşu kaldı")
+    cb = govde(tus, "private func closeButton(direction: TradeDirection?, text: String) -> some View {")
+    kp = govde(piyasa, "private func kapat(direction: TradeDirection?, bitti: @escaping () -> Void) {")
     if not cb or not kp:
         yasa["V1"].append("closeButton / kapat bulunamadı")
     else:
         if not re.search(r"if let direction \{\s*kapatOnayi = \.yon\(direction\)\s*\} else \{\s*kapatOnayi = \.tumu\s*\}", cb):
             yasa["P2"].append("«Tümünü Kapat» dokunuşu onay sayfasını açmıyor")
             yasa["P6"].append("Short / Long dokunuşu yön sayfasını açmıyor")
-        if "closeAllPositions" in cb:
+        if "closeAllPositions" in cb or "kapat(" in cb:
             yasa["P2"].append("tuş doğrudan kapatıyor")
-        if not re.search(r"positionsVM\.closeAllPositions \{\s*kapatOnayi = nil", kp):
-            yasa["P2"].append("başarıda onay sayfası kapanmıyor")
+        if not re.search(r"positionsVM\.closeAllPositions \{\s*bitti\(\)", kp):
+            yasa["P2"].append("başarıda «Tümünü» sayfası kapanmıyor")
+        if not re.search(r"positionsVM\.closeAllPositions\(side: side\) \{\s*bitti\(\)", kp):
+            yasa["P6"].append("yön kapatması başarıda sayfayı kapatmıyor")
     disari = piyasa.replace(kp, "") if kp else piyasa
-    if re.search(r"closeAllPositions\s*\{", disari) or re.search(r"closeAllPositions\(\s*\)", disari):
-        yasa["P2"].append("Piyasa'da `kapat(direction:)` dışında yönsüz kapatma var")
-    ks = govde(piyasa, "private func kapatOnaySayfasi(_ onay: KapatOnayi) -> some View {")
+    if re.search(r"closeAllPositions\s*[({]", disari) or re.search(r"closeAllPositions\s*[({]", tus):
+        yasa["P2"].append("`Market.kapat` dışında kapatma çağrısı var")
+    ks = govde(tus, "private func kapatOnaySayfasi(_ onay: KapatOnayi) -> some View {")
     if not ks:
         yasa["V1"].append("kapatOnaySayfasi bulunamadı")
     else:
-        c = cagri(ks)
-        if not re.search(r"\)\s*\{\s*kapat\(direction: nil\)\s*\}", c):
-            yasa["P2"].append("sayfanın onay eylemi `kapat(direction: nil)` değil")
+        tumu = ks.split("case .yon(let d):")[0]
+        c = cagri(tumu)
+        if not re.search(r"\)\s*\{\s*kapat\(nil\) \{ kapatOnayi = nil \}\s*\}", c):
+            yasa["P2"].append("«Tümünü» sayfasının eylemi `kapat(nil)` + kapanış değil")
         # P3 · aynı sayfa
         for a in ANAHTARLAR:
             if a not in c:
                 yasa["P3"].append(f"Piyasa sayfası `{a}` geçirmiyor")
         # P4 · sayı
-        if "let kume = kapanacaklar(nil)" not in ks or "sayi: kume?.count," not in c \
+        if "let kume = kapanacaklar(nil)" not in tumu or "sayi: kume?.count," not in c \
                 or 'govde: kume.map { AppLocale.plural("positions.closeAll.body", $0.count) },' not in c:
             yasa["P4"].append("sayı / gövde sunucunun kapatacağı kümeden değil")
-    if not re.search(r"\.sheet\(\s*item: \$kapatOnayi,\s*onDismiss: \{\s*positionsVM\.closeAllPositionsError = nil\s*\}\s*\)"
-                     r"\s*\{\s*onay in\s*kapatOnaySayfasi\(onay\)\s*\.presentationDetents\(\[\.medium\]\)\s*"
-                     r"\.presentationDragIndicator\(\.visible\)", piyasa):
-        yasa["P3"].append("Piyasa sunumu `.medium` + tutamak + onDismiss hata temizliği değil")
-    kc = govde(piyasa, "private func kapanacaklar(_ direction: TradeDirection?) -> [Position]? {")
+    if tus.count(".sheet(") != 1 or not re.search(
+            r"\.sheet\(\s*item: \$kapatOnayi,\s*onDismiss: \{\s*positionsVM\.closeAllPositionsError = nil\s*\}\s*\)"
+            r"\s*\{\s*onay in\s*kapatOnaySayfasi\(onay\)\s*\.skKapatSayfaSunumu\(\)", tus):
+        yasa["P3"].append("Piyasa sunumu tek yuva + ortak sunum + onDismiss hata temizliği değil")
+    kc = govde(tus, "private func kapanacaklar(_ direction: TradeDirection?) -> [Position]? {")
     if not kc:
         yasa["V1"].append("kapanacaklar bulunamadı")
     else:
@@ -246,25 +259,25 @@ def main() -> int:
             yasa["P4"].append("yön süzgeci SideFormatter'dan değil")
     if "@Published private(set) var canLoadMoreOpen = true" not in pvm:
         yasa["P4"].append("`canLoadMoreOpen` yayınlanmıyor (son boş sayfada sayfa «—»da kalır)")
-    if not re.search(r"\.onAppear \{ tumListeyiYukle\(\) \}\s*\.onChange\(of: positionsVM\.openPositions\.count\) \{ tumListeyiYukle\(\) \}", piyasa):
+    if not re.search(r"\.onAppear \{ tumListeyiYukle\(\) \}\s*\.onChange\(of: positionsVM\.openPositions\.count\) \{ tumListeyiYukle\(\) \}", tus):
         yasa["P4"].append("sayfa açılınca / yeni sayfa gelince kalan sayfalar yüklenmiyor")
-    ty = govde(piyasa, "private func tumListeyiYukle() {")
+    ty = govde(tus, "private func tumListeyiYukle() {")
     if 'positionsVM.loadMorePositions(targetStatus: "OPEN", mode: "MARKET")' not in ty:
         yasa["P4"].append("kalan sayfa OPEN / MARKET yüklenmiyor")
 
-    # P5 · dokunulmaz
+    # P5 · kapalı hâl
     for satir in ('closeButton(direction: .short, text: AppLocale.t("market.close.short"))',
                   'closeButton(direction: .long, text: AppLocale.t("market.close.long"))',
                   'closeButton(direction: nil, text: AppLocale.t("market.close.all"))'):
-        if satir not in piyasa:
+        if tus.count(satir) != 1:
             yasa["P5"].append(f"tuş satırı değişmiş: {satir}")
-    if cb and (".disabled(direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty)" not in cb
-               or ".opacity((direction.map(yonKapali) ?? positionsVM.openPositions.isEmpty) ? 0.2 : 1.0)" not in cb):
-        yasa["P5"].append("tuşların kapalı hâli Ş2 değil (yön: yonKapali · Tümünü: openPositions.isEmpty)")
-    yk = govde(piyasa, "private func yonKapali(_ direction: TradeDirection) -> Bool {")
-    if not re.search(r"guard !positionsVM\.openPositions\.isEmpty else \{ return true \}\s*"
-                     r"guard let kume = kapanacaklar\(direction\) else \{ return false \}\s*return kume\.isEmpty", yk):
-        yasa["P5"].append("yonKapali: boş yön kapalı / bilinmeyen sayı açık kuralı değil")
+    if cb and (".disabled(yondekiler(direction).isEmpty)" not in cb or ".opacity(yondekiler(direction).isEmpty ? 0.2 : 1.0)" not in cb):
+        yasa["P5"].append("tuşların kapalı hâli Ş2 değil")
+    yk = govde(tus, "private func yondekiler(_ direction: TradeDirection?) -> [Position] {")
+    if not re.search(r"guard let direction else \{ return positionsVM\.openPositions \}\s*"
+                     r"if positionsVM\.canLoadMoreOpen && !positionsVM\.openPositions\.isEmpty \{ return positionsVM\.openPositions \}\s*"
+                     r"return kapanacaklar\(direction\) \?\? \[\]", yk):
+        yasa["P5"].append("yondekiler: Tümünü kapısı aynen / boş yön kapalı / bilinmeyen sayı açık kuralı değil")
 
     # P6 · yön sayfası
     m = re.search(r"case \.yon\(let d\):(.*)", ks or "", re.S)
@@ -281,16 +294,14 @@ def main() -> int:
                       'pnl: ozet.pnl,', 'pnlBilinen: ozet.bilinen,', 'pnlAn: ozet.an,',
                       'onayMetni: d.isShort ? AppLocale.t("market.closeSide.confirm.short") : AppLocale.t("market.closeSide.confirm.long"),',
                       'suruyorMetni: AppLocale.t("market.closeSide.closing"),',
-                      'kapaniyor: positionsVM.isClosingAllPositions,', 'hataVar: positionsVM.closeAllPositionsError != nil'):
+                      'isClosingAll: positionsVM.isClosingAllPositions,', 'hataVar: positionsVM.closeAllPositionsError != nil'):
             if parca not in yd:
                 yasa["P6"].append(f"yön sayfasında `{parca}` yok")
-        if not re.search(r"\)\s*\{\s*kapat\(direction: d\)\s*\}", yd):
-            yasa["P6"].append("yön sayfasının eylemi `kapat(direction: d)` değil")
-    if kp and not re.search(r"positionsVM\.closeAllPositions\(side: side\) \{\s*kapatOnayi = nil", kp):
-        yasa["P6"].append("yön kapatması başarıda sayfayı kapatmıyor")
+        if not re.search(r"\)\s*\{\s*kapat\(d\) \{ kapatOnayi = nil \}\s*\}", yd):
+            yasa["P6"].append("yön sayfasının eylemi `kapat(d)` + kapanış değil")
 
     # P7 · yön uPnL kapıları
-    yp = govde(piyasa, "static func yonPnl(_ kume: [Position]?) -> (pnl: Decimal, bilinen: Bool, an: TimeInterval?) {")
+    yp = govde(tus, "static func yonPnl(_ kume: [Position]?) -> (pnl: Decimal, bilinen: Bool, an: TimeInterval?) {")
     for parca, neden in (("guard let kume else { return (0, false, nil) }", "liste bilinmezken «—» değil"),
                          ("guard let d = Double(p.pnlUsd) else { return (0, false, nil) }", "okunamayan satır toplamı «—» yapmıyor"),
                          ("toplam += d", "toplam satır PnL'inden değil"),

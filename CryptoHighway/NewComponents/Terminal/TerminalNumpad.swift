@@ -58,7 +58,20 @@ struct TerminalNumpad: View {
     }
     // NUMPAD-EYLEM-OLCEK:SON
     private var eylemOrani: CGFloat { Self.eylemOlcegi(dogal: eylemDogal, yuva: eylemYuva) }
-    private func eylemFontu(_ oran: CGFloat) -> Font { .inter(normalize(13) * oran, weight: .bold) }
+    /// Tuş yazısı — X60'ın tek tipografisi aynen (rakam 32 medium · eylem 13 bold mikro-caps, aralık 1,2); 1.d yalnız
+    /// eylem etiketinin puntosunu ve aralığını ortak `oran`la çarpar (rakamda oran hep 1).
+    private func tusYazisi(_ str: String, oran: CGFloat) -> some View {
+        Text(keyLabel(str))
+            .font(
+                .inter(
+                    normalize(isActionBtn(str) ? 13 : 32) * oran,   // X60: ölçekli — ham 32 SE'de son sırayı alt barın altına itiyordu
+                    weight: isActionBtn(str) ? .bold : .medium
+                )
+            )
+            .monospacedDigit()
+            .tracking(isActionBtn(str) ? 1.2 * oran : 0)
+            .foregroundStyle(textColor(for: str))
+    }
 
     // Data
     /// Ondalık tuşunun KİMLİĞİ (görünen adı değil). X386: kimlik ve etiket
@@ -138,19 +151,12 @@ struct TerminalNumpad: View {
 
                         switch item {
                         case .text(let str) where isActionBtn(str):
-                            // Eylem etiketi: mikro-caps, ORTAK oran (1.d). Ölçü kopyası ölçek 1'de,
+                            // Eylem etiketi: mikro-caps, ORTAK oran (1.d), tek satır. Ölçü kopyası ölçek 1'de,
                             // kısıtsız; çizilmez, yerleşimi etkilemez.
-                            Text(keyLabel(str))
-                                .font(eylemFontu(eylemOrani))
-                                .monospacedDigit()
-                                .tracking(1.2 * eylemOrani)
+                            tusYazisi(str, oran: eylemOrani)
                                 .lineLimit(1)
-                                .foregroundStyle(textColor(for: str))
                                 .background {
-                                    Text(keyLabel(str))
-                                        .font(eylemFontu(1))
-                                        .monospacedDigit()
-                                        .tracking(1.2)
+                                    tusYazisi(str, oran: 1)
                                         .lineLimit(1)
                                         .fixedSize()
                                         .hidden()
@@ -163,12 +169,7 @@ struct TerminalNumpad: View {
                             // Machined-key tipografisi — rakamlar tabular
                             // (optik merkez sabit). DİL: `str` KİMLİKTİR (`handleTap`
                             // switch'i onunla eşleşir) — çevrilemez. Yalnız ETİKET çevrilir.
-                            Text(keyLabel(str))
-                                .font(
-                                    .inter(normalize(32), weight: .medium)   // X60: ölçekli — ham 32 SE'de son sırayı alt barın altına itiyordu
-                                )
-                                .monospacedDigit()
-                                .foregroundStyle(textColor(for: str))
+                            tusYazisi(str, oran: 1)
 
                         case .icon(let iconName):
                             Image(systemName: iconName)

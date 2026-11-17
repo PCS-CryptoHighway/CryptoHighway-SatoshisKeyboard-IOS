@@ -108,7 +108,8 @@ def main() -> int:
         ]:
             if parca not in ac:
                 yasa["P2"].append(neden)
-        if not re.search(r"UIHostingController\(rootView: AwakeningOverlay\(bitti: \{\s*pencere\?\.isHidden = true\s*pencere = nil\s*\}\)\)", ac):
+        # X403 (Onay 294 · 1.a): kök `.skMetinBoyuSiniri()` taşır (AX1 sınırı; `x403_metin_boyu` S4 çiviler).
+        if not re.search(r"UIHostingController\(rootView: AwakeningOverlay\(bitti: \{\s*pencere\?\.isHidden = true\s*pencere = nil\s*\}\)(?:\.skMetinBoyuSiniri\(\))?\)", ac):
             yasa["P2"].append("perde kökü `AwakeningOverlay(bitti:)` değil ya da bitişte pencere gizlenip bırakılmıyor")
     kapi = islev(koord, "private func uyanisiKapidaBaslat()")
     if "perde.windowLevel = .normal + 1" not in kapi:

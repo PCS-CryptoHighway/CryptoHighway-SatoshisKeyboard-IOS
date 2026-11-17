@@ -390,8 +390,17 @@ def main() -> int:
         yasa["M"].append("`RealTimeViewModel.unrealizedPnlBilinen` Server toplamının varlığından (yalnız değişince) yazılmıyor")
     if len(re.findall(r"(?<![.\w])(?:self\.)?unrealizedPnlBilinen\s*=(?!=)", gercek_zaman)) != 2:
         yasa["M"].append("`unrealizedPnlBilinen` yazarı tek değil (yalnız `basligiYaz`)")
-    if pro_ekran.count("let bilinen = realTimeVM.unrealizedPnlBilinen") != 2 or pro_ekran.count('let pnlString = !bilinen ? "—"') != 2 \
-            or pro_ekran.count("let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk :") != 2:   # X358 tur 13 § 5: gösterilen yön
+    # X403 (Onay 294 3.a): realize sayfasının gövdesi `SKKapatOnaySayfasi`nda; `bilinen` oraya Pro'dan geçer.
+    try:
+        sayfa = (UYG / "View" / "Main" / "Terminal" / "SKKapatOnaySayfasi.swift").read_text(encoding="utf-8")
+    except OSError:
+        sayfa = ""
+        yasa["V1"].append("SKKapatOnaySayfasi.swift okunamadı")
+    if pro_ekran.count("let bilinen = realTimeVM.unrealizedPnlBilinen") != 1 or pro_ekran.count('let pnlString = !bilinen ? "—"') != 1 \
+            or pro_ekran.count("let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk :") != 1 \
+            or "pnlBilinen: realTimeVM.unrealizedPnlBilinen," not in pro_ekran \
+            or sayfa.count("let bilinen = pnlBilinen") != 1 or sayfa.count('let pnlString = !bilinen ? "—"') != 1 \
+            or sayfa.count("let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk :") != 1:   # X358 tur 13 § 5: gösterilen yön
         yasa["M"].append("Pro uPnL çubuğu / realize sayfası Server toplamı gelmeden «—» soluk basmıyor («$0,00»)")
     yuzde_sifir = 0
     for rel, s in tum:

@@ -201,7 +201,7 @@ def main() -> int:
                 if not cagri:
                     yasa["E"].append(f"{rel} paylaşılan «uPNL» sayfasını çağıran yok (değer ölçülemez)")
                 if any(a == "ozet.pnl" for _, a in cagri):
-                    piy = yorumsuz((UYG / "View/Main/Market/Market.swift").read_text(encoding="utf-8"))
+                    piy = yorumsuz((UYG / "View/Main/Market/PiyasaKapatTuslari.swift").read_text(encoding="utf-8"))
                     yp = govde(piy, "static func yonPnl(") or ""
                     if "guard let d = Double(p.pnlUsd) else { return (0, false, nil) }" not in yp or "projectedUsd" in yp:
                         yasa["E"].append("Piyasa yön sayfasının uPNL'i satır PnL toplamı değil (Onay 295 Ş3)")

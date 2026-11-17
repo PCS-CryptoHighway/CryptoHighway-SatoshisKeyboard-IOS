@@ -214,8 +214,9 @@ CryptoHighway/View/Main/Purchase/PurchaseScreen.swift	30
 CryptoHighway/View/Main/Settings/Settings.swift	2
 CryptoHighway/View/Main/Signal/Signal.swift	2
 CryptoHighway/View/Main/Streak/StreakHubView.swift	7
-CryptoHighway/View/Main/Terminal/CryptoView.swift	7
+CryptoHighway/View/Main/Terminal/CryptoView.swift	5
 CryptoHighway/View/Main/Terminal/NewTerminalView.swift	2
+CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift	2
 CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift	1
 CryptoHighway/View/Main/Tutorials/ForgeTutorialView.swift	3
 CryptoHighway/View/Main/Tutorials/SubscriptionTutorialView.swift	2

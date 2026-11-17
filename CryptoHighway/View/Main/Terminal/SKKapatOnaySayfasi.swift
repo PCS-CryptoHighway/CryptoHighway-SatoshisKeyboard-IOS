@@ -29,11 +29,14 @@ struct SKKapatOnaySayfasi: View {
     let onayMetni: String
     let suruyorMetni: String
     /// `positionsVM.isClosingAllPositions` — sürerken düğme kapalı.
-    let kapaniyor: Bool
+    let isClosingAll: Bool
     /// `positionsVM.closeAllPositionsError != nil` — dürüst hüküm bandı.
     let hataVar: Bool
     /// Onay eylemi (çağıranın bugünkü kapatma gövdesi).
     let onayla: () -> Void
+
+    /// Sayım tamam ve kapatılacak en az bir pozisyon var (liste yüklenince kendiliğinden açılır).
+    private var sayimReady: Bool { (sayi ?? 0) > 0 }
 
     var body: some View {
         let pnl = self.pnl
@@ -130,20 +133,30 @@ struct SKKapatOnaySayfasi: View {
             }
 
             CustomButton(
-                title: kapaniyor ? suruyorMetni : onayMetni,
+                title: isClosingAll ? suruyorMetni : onayMetni,
                 bgColor: pnlColor,
                 textColor: .white,
                 cornerRadius: 12
             ) {
                 onayla()
             }
-            // Ş1 (Onay 295 § 5): liste tam değilken (`sayi == nil`) sayılmamış pozisyon kapatılmaz; Ş2: 0 pozisyonla
-            // onay yok (yön tuşu açıkken liste tamamlanıp o yön boş çıkarsa).
-            .disabled(kapaniyor || sayi == nil || sayi == 0)
+            // Ş1 (Onay 295 § 5): liste tam değilken (`sayi == nil` → «—») sayılmamış pozisyon kapatılmaz; Ş2: 0 pozisyonla
+            // onay yok. Kapı sayfanın kendi satırında konuşur (sayı «—» / 0 hemen üstte basılı).
+            .disabled(isClosingAll || !sayimReady)
             .padding(.horizontal, normalizeWidth(32))
 
             Spacer()
         }
         .padding(.top, normalizeHeight(24))
+    }
+}
+
+extension View {
+    /// Onay 294 · 3.a — «hepsini kapat» sayfasının sunumu (Pro ve Piyasa aynı): yarım yükseklik, tutamak, doktrin zemini.
+    func skKapatSayfaSunumu() -> some View {
+        self
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+            .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
     }
 }

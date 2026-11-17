@@ -920,9 +920,7 @@ struct CryptoView: View {
                     }
                 ) {
                     realizeSheet
-                        .presentationDetents([.medium])
-                        .presentationDragIndicator(.visible)
-                        .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
+                        .skKapatSayfaSunumu()   // Onay 294 · 3.a: Piyasa ile aynı sunum (tek yer)
                 }
                 .sheet(isPresented: $showCoinSelectSheet) {
                     CryptoCoinSelectSheet(selectedCoin: $selectedCoin)
@@ -1081,7 +1079,7 @@ struct CryptoView: View {
             pnlAn: realTimeVM.unrealizedPnlAn,
             onayMetni: AppLocale.t("etiket.realizeAllConfirm"),
             suruyorMetni: AppLocale.t("etiket.realizing"),
-            kapaniyor: positionsVM.isClosingAllPositions,
+            isClosingAll: positionsVM.isClosingAllPositions,
             hataVar: positionsVM.closeAllPositionsError != nil
         ) {
                 let totalPnl = NSDecimalNumber(decimal: realTimeVM.unrealizedPnl).doubleValue

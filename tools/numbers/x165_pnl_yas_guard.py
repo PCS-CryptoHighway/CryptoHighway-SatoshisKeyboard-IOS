@@ -258,10 +258,10 @@ def gorunum(yasa: dict[str, list[str]], katman: str, kart: str, cekirdek: str, p
             yasa["G"].append("paylaşılan kapatma sayfasını çağıran yok")
         if any(a_ == "ozet.an" for _, a_ in cagri):
             try:
-                piy = yorumsuz((UYG / "View" / "Main" / "Market" / "Market.swift").read_text(encoding="utf-8"))
+                piy = yorumsuz((UYG / "View" / "Main" / "Market" / "PiyasaKapatTuslari.swift").read_text(encoding="utf-8"))
             except OSError as e:
                 piy = ""
-                yasa["V1"].append(f"Market okunamadı: {e}")
+                yasa["V1"].append(f"PiyasaKapatTuslari okunamadı: {e}")
             yp = govde(piy, "static func yonPnl(") or ""
             if "let ozet = Self.yonPnl(kume)" not in piy or "kume.compactMap { PnlYas.an($0.pnlAsOf) }" not in yp \
                     or "anlar.min()" not in yp or "guard let kume else { return (0, false, nil) }" not in yp:

@@ -101,7 +101,7 @@ MUTANTLAR = [
     # W — uPnL
     ("M20 cüzdan kartı bilinmeyeni «$0,00» basar (tur 10 delta 5)", CUZDAN, '                let pnlString = !bilinen ? "—"\n                    : (pnl > 0',
      "                let pnlString = (pnl > 0", "W"),
-    ("M21 Pro realize sayfası rengi kapısız", PRO, "        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)",
+    ("M21 Pro realize sayfası rengi kapısız", "CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift", "        let pnlColor: Color = !bilinen || yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)",
      "        let pnlColor: Color = yon == 0 ? Color.rdlSoluk : (yon > 0 ? Color.rdlKazancCH : Color.rdlZararCH)", "W"),
     # X381: cüzdan rengi tek kuraldan (`skYonRengi`); mutant ham tutara döner.
     ("M42 cüzdan rengi ham tutardan («$0.00» kırmızı, tur 13 § 5)", CUZDAN, "!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",

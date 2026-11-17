@@ -28,7 +28,8 @@ dört eylem etiketi ORTAK oranla (Onay 292 kalem 5 kalıbı).
   N1 · GRID               — `TerminalNumpad` gövdesi tembel değil: `LazyVGrid` / `LazyVStack` / `GridItem` yok;
                             `Grid(horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(8))` +
                             `GridRow`; hücre `.frame(maxWidth: .infinity, minHeight: 44)` (eşit sütun + 44 pt).
-  N2 · ORTAK ORAN         — eylem etiketleri `eylemFontu(eylemOrani)` + `.tracking(1.2 * eylemOrani)` +
+  N2 · ORTAK ORAN         — tek tipografi sitesi `tusYazisi(str, oran:)` (X60 biçimi; `.inter(normalize(eylem ? 13 : 32) × oran`,
+                            aralık `eylem ? 1,2 × oran : 0`); eylem etiketi `oran: eylemOrani` +
                             `.lineLimit(1)`; doğal en ölçek 1'deki gizli `fixedSize` kopyadan, EN BÜYÜĞÜ
                             (`PreferenceKey` max); yuva eylem kutusunun eninden; dosyada `minimumScaleFactor` yok;
                             `eylemOlcegi` basamakları `SKMetinSozlesmesi.seritBasamaklari`, tabanı `asgariOlcek`;
@@ -326,9 +327,15 @@ def main() -> int:
     # N2 · ortak oran
     if "minimumScaleFactor" in n:
         yasa["N2"].append("TerminalNumpad'de etiket başına `minimumScaleFactor` var")
-    if not re.search(r"\.font\(eylemFontu\(eylemOrani\)\)\s*\.monospacedDigit\(\)\s*\.tracking\(1\.2 \* eylemOrani\)\s*\.lineLimit\(1\)", n):
-        yasa["N2"].append("eylem etiketi ortak oranla (font + tracking) tek satır çizilmiyor")
-    if not re.search(r"\.font\(eylemFontu\(1\)\)\s*\.monospacedDigit\(\)\s*\.tracking\(1\.2\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)\s*\.hidden\(\)"
+    # Tek tipografi sitesi `tusYazisi` (X60 biçimi aynen; oran yalnız eylemde): tipografi_alfabesi T5 / T7 alfabesi büyümez.
+    ty = govde(n, "private func tusYazisi(_ str: String, oran: CGFloat) -> some View {")
+    if not re.search(r"\.inter\(\s*normalize\(isActionBtn\(str\) \? 13 : 32\) \* oran,\s*weight: isActionBtn\(str\) \? \.bold : \.medium\s*\)", ty):
+        yasa["N2"].append("eylem fontu rolün puntosu (13 bold) × oran değil / rakam 32 medium değil")
+    if ".tracking(isActionBtn(str) ? 1.2 * oran : 0)" not in ty or ".monospacedDigit()" not in ty:
+        yasa["N2"].append("aralık ortak oranla küçülmüyor (1,2 × oran)")
+    if not re.search(r"case \.text\(let str\) where isActionBtn\(str\):\s*tusYazisi\(str, oran: eylemOrani\)\s*\.lineLimit\(1\)", n):
+        yasa["N2"].append("eylem etiketi ortak oranla tek satır çizilmiyor")
+    if not re.search(r"tusYazisi\(str, oran: 1\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)\s*\.hidden\(\)"
                      r"\s*\.background\(GeometryReader \{ g in\s*Color\.clear\.preference\(key: EylemEtiketiDogalEni\.self, value: g\.size\.width\)", n):
         yasa["N2"].append("doğal en ölçek 1'deki gizli fixedSize kopyadan ölçülmüyor")
     if "value = max(value, nextValue())" not in n:
@@ -340,12 +347,9 @@ def main() -> int:
         yasa["N2"].append("eylemYuva eylem kutusunun eninden ölçülmüyor")
     if "private var eylemOrani: CGFloat { Self.eylemOlcegi(dogal: eylemDogal, yuva: eylemYuva) }" not in n:
         yasa["N2"].append("eylemOrani iki ölçüden türemiyor")
-    if "private func eylemFontu(_ oran: CGFloat) -> Font { .inter(normalize(13) * oran, weight: .bold) }" not in n:
-        yasa["N2"].append("eylem fontu rolün puntosu (13, bold) × oran değil")
     rakam = re.search(r"case \.text\(let str\):\s*((?:(?!case ).)*?)case \.icon\(let iconName\)", n, re.S)
-    if not rakam or not re.search(r"\.font\(\s*\.inter\(normalize\(32\), weight: \.medium\)\s*\)", rakam.group(1)) \
-            or "eylemOrani" in rakam.group(1) or "eylemFontu" in rakam.group(1):
-        yasa["N2"].append("rakam etiketi değişmiş (32 medium, ölçeksiz olmalı)")
+    if not rakam or not re.search(r"^\s*tusYazisi\(str, oran: 1\)\s*$", rakam.group(1), re.M) or "eylemOrani" in rakam.group(1):
+        yasa["N2"].append("rakam etiketi değişmiş (oran 1 olmalı)")
     eb = re.search(r"// NUMPAD-EYLEM-OLCEK:BAS\n(.*?)// NUMPAD-EYLEM-OLCEK:SON", numpad, re.S)
     if eb:
         g = kodsuz(eb.group(1))

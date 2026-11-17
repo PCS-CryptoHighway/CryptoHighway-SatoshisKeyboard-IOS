@@ -401,15 +401,19 @@ def main() -> int:
     # W — uPnL okuyucuları
     n_w = 0
     for rel, s in dosyalar:
-        for m in re.finditer(r"let pnl = realTimeVM\.unrealizedPnl\n", s):
+        # X403 (Onay 294 3.a): paylaşılan «hepsini kapat» sayfası değeri çağırandan alır (`let pnl = self.pnl`,
+        # `let bilinen = pnlBilinen`); çağıranlar `x189` E / `x165` G ile çivili.
+        for m in re.finditer(r"let pnl = (?:realTimeVM\.unrealizedPnl|self\.pnl)\n", s):
             n_w += 1
             son = s.find("\n    }\n", m.start())
             g = s[m.start():son if son > 0 else len(s)]
             # X381 · Onay 292 Kalem 1: her dosyanın kendi duran biçimi (ya-ya-da yok) — cüzdan tek kuraldan
             # (`!bilinen ? Color.rdlSoluk : skYonRengi(yon, …)`, `DENETIM-TR-ONAY-292.md:94`), Pro çubuğu / realize değişmez (`:95`).
-            kapi = ("!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
-                    if rel.endswith("ProfileSubViews/Wallet.swift") else "!bilinen || yon == 0 ? Color.rdlSoluk")
-            if "let bilinen = realTimeVM.unrealizedPnlBilinen" not in g or '!bilinen ? "—"' not in g or kapi not in g:
+            renk_kapisi = ("!bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
+                           if rel.endswith("ProfileSubViews/Wallet.swift") else "!bilinen || yon == 0 ? Color.rdlSoluk")
+            # X403 · Onay 294 3.a: paylaşılan sayfa `bilinen`i çağırandan alır (`pnlBilinen`); öteki gövdeler realTimeVM'den.
+            bilinen_kapisi = "let bilinen = pnlBilinen" if "self.pnl" in m.group(0) else "let bilinen = realTimeVM.unrealizedPnlBilinen"
+            if bilinen_kapisi not in g or '!bilinen ? "—"' not in g or renk_kapisi not in g:
                 yasa["W"].append(f"{rel}: uPnL basan gövde Server toplamı gelmeden «$0,00» basıyor (`unrealizedPnlBilinen` kapısı yok)")
             # tur 13 § 5: renk GÖSTERİLEN tutarın yönünden (küçük zarar «$0.00» → nötr), ham `pnl`den değil.
             if "let yon = SKSanalDolar.yon(NSDecimalNumber(decimal: pnl).doubleValue / P1XSymbol.p1xDolar)" not in g \

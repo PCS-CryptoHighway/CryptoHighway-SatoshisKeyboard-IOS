@@ -32,7 +32,7 @@ WAL = "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift"
 BAS = "CryptoHighway/NewComponents/Activity/HeaderView.swift"
 KOO = "CryptoHighway/Coordinators/AppCoordinator.swift"
 SAYFA = "CryptoHighway/View/Main/Terminal/SKKapatOnaySayfasi.swift"   # X403 · Onay 294 3.a
-PIY = "CryptoHighway/View/Main/Market/Market.swift"
+PIY = "CryptoHighway/View/Main/Market/PiyasaKapatTuslari.swift"
 DOSYALAR = (YAS, TAZ, RTS, POZ, MOD, RTVM, KAT, KART, CEK, PRO, WAL, BAS, KOO, SAYFA, PIY)
 
 MUTANTLAR = [

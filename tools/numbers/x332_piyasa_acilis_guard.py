@@ -58,6 +58,7 @@ from pathlib import Path
 KOK = Path(os.environ.get("SK_X332_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 PIYASA = UYG / "View" / "Main" / "Market" / "Market.swift"
+KAPAT_TUSLARI = UYG / "View" / "Main" / "Market" / "PiyasaKapatTuslari.swift"
 VM = UYG / "ViewModel" / "MarketViewModel.swift"
 BOLUM = UYG / "Components" / "Market" / "MarketChartSection.swift"
 ROUTER = UYG / "Routing" / "MainFlowRouter.swift"
@@ -281,8 +282,17 @@ def eksiltme(yasa: dict[str, list[str]], piyasa: str) -> None:
     if not piyasa:
         return
     t = kodsuz(piyasa)
+    # X403 (Onay 294 3.b + Onay 295): üç kapatma tuşu + onay sayfası kendi tipinde (`PiyasaKapatTuslari`, tek
+    # yuva — sheet_zinciri); Market onu bir kez çizer, tuşlar orada birer kez.
+    try:
+        tuslar = kodsuz(KAPAT_TUSLARI.read_text(encoding="utf-8"))
+    except OSError:
+        tuslar = ""
+        yasa["V1"].append("PiyasaKapatTuslari.swift okunamadı")
+    if t.count("PiyasaKapatTuslari {") != 1:
+        yasa["E"].append(f"Market `PiyasaKapatTuslari {{` {t.count('PiyasaKapatTuslari {')} kez (1 olmalı)")
     for p, n in BEKLENEN.items():
-        k = t.count(p)
+        k = (t + tuslar).count(p) if p.startswith("closeButton") else t.count(p)
         if k != n:
             yasa["E"].append(f"Market `{p}` {k} kez ({n} olmalı)")
     SAYAC["parca"] = sum(1 for p in BEKLENEN if not p.startswith(("closeButton", ".sheet")))
