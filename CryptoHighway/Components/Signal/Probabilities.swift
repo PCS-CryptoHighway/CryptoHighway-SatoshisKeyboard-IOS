@@ -312,10 +312,15 @@ struct Probabilities: View {
 /// (cihaz, EN · L · 402 pt): satır enini ideal sayınca yan yana dizilim gereksiz yere alt altaya düşüyordu
 /// (`TF-2017-kanit/x403-metin-boyu/ara/en-L-signal-alt-alta-BEKLENMEDIK.png`).
 private struct SKSozcukIdealDuzeni: Layout {
+    /// SwiftUI `tracking` son harften SONRA da aralık bırakır (`RDLYazi.rdlTusIcBoslugu` notu); çizimde görünmeyen bu
+    /// pay ideale katılmaz. Ölçüldü (cihaz, EN · L · 402 pt): «PROBABILITY» 83,5 pt kart içi 84,9 pt'ye sığarken +2,2 pt
+    /// son aralıkla yan yana dizilim düşüyordu (`ara/en-L-signal-alt-alta-3.png` ↔ X384 `sonra-402/en-L-402.png`).
+    let sonAralik: CGFloat
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let ana = subviews.first else { return .zero }
         guard proposal.width == nil else { return ana.sizeThatFits(proposal) }
-        let en = subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0
+        let en = max(0, (subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0) - sonAralik)
         let boy = ana.sizeThatFits(ProposedViewSize(width: en, height: nil)).height
         return CGSize(width: en, height: boy)
     }
@@ -349,7 +354,7 @@ private extension View {
 
     /// Etiketin ideal eni = en uzun sözcüğün eni (aynı rol, ölçü kopyaları çizilmez).
     func skSozcukIdeali(_ metin: String) -> some View {
-        SKSozcukIdealDuzeni {
+        SKSozcukIdealDuzeni(sonAralik: RDLYaziRolu.etiket.araliki) {
             self
             // Ölçü kopyası: her sözcük kendi satırında → ideal eni en uzun sözcüğün eni. `ForEach` YOK: aday
             // görünümlerde aynı kimlikli `ForEach` `ViewThatFits`i düşürüyordu (`LongShortSheet` notu).

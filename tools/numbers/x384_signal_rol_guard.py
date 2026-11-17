@@ -362,7 +362,8 @@ def main() -> int:
         b = kodsuz(si.group(1))
         if "guard proposal.width == nil else { return ana.sizeThatFits(proposal) }" not in b:
             yasa["B5"].append("somut öneride metin aynen çizilmiyor")
-        if "let en = subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0" not in b \
+        if "let en = max(0, (subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0) - sonAralik)" not in b \
+                or "SKSozcukIdealDuzeni(sonAralik: RDLYaziRolu.etiket.araliki)" not in b \
                 or 'joined(separator: "\\n")' not in b or ".fixedSize()" not in b or ".hidden()" not in b:
             yasa["B5"].append("ideal en, sözcük başına satırlı gizli kopyadan değil")
         if ".rdlYazi(.etiket)" not in b:

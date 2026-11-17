@@ -78,6 +78,7 @@ MUTANTLAR = [
     ("M52 makro hüküm satır eniyle", OL, "                    .skSozcukIdeali(Self.makroHukmu(signalVM.signalData?.mtpiValue))\n", "", "B5"),
     ("M53 ideal satır eni", OL, 'joined(separator: "\\n")', 'joined(separator: " ")', "B5"),
     ("M54 somut öneride ideal", OL, "guard proposal.width == nil else { return ana.sizeThatFits(proposal) }", "_ = proposal", "B5"),
+    ("M57 son aralık ideale girer", OL, "SKSozcukIdealDuzeni(sonAralik: RDLYaziRolu.etiket.araliki)", "SKSozcukIdealDuzeni(sonAralik: 0)", "B5"),
     ("M56 halka ölçüye girer", OL, "return proposal.width == nil ? CGSize(width: 0, height: b.height) : b", "return b", "B5"),
     ("M55 ForEach ölçü", OL, "\n// SOZCUK-IDEALI:SON\n", "\nprivate var _x: some View { ForEach(0..<1) { _ in EmptyView() } }\n// SOZCUK-IDEALI:SON\n", "B5"),
     # denetim tur 20 · 13 (a)(b) + şart 1
