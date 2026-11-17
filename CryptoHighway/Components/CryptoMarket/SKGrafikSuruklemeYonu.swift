@@ -28,3 +28,40 @@ enum SKGrafikSuruklemeYonu: Equatable {
         return abs(dx) >= abs(dy) ? .yatay : .dikey
     }
 }
+
+/// X365 · denetim tur 19 § 6 — dokunma katmanının (`SKGrafikDokunmaKatmani`) karar mantığı SAF: nöbet (x365 T) swiftc
+/// altında koşar. UIKit tanıyıcısı yalnız ham durumu / çeviriyi / hızı buraya verir, sonucu uygular.
+enum SKGrafikDokunmaKarari {
+    enum Evre: Equatable { case suruyor, bitti, yok }
+
+    /// `UIGestureRecognizer.State.rawValue` → evre: began(1) · changed(2) → sürüyor; ended(3) · cancelled(4) ·
+    /// failed(5) → bitti (inceleme / kaydırma kapanır); possible(0) → yok.
+    static func evre(hamDurum: Int) -> Evre {
+        switch hamDurum {
+        case 1, 2: return .suruyor
+        case 3, 4, 5: return .bitti
+        default: return .yok
+        }
+    }
+
+    /// Grafiğin sürüklemesi başlar mı: çeviri ölü bölgeden çıktıysa yönü (yalnız yatay), çıkmadıysa hızın yönü
+    /// (yavaş başlayan DİKEY sürükleme sayfaya kalır; eşitlik yatay).
+    static func panBaslar(dx: CGFloat, dy: CGFloat, vx: CGFloat, vy: CGFloat) -> Bool {
+        if let yon = SKGrafikSuruklemeYonu.sec(dx: dx, dy: dy) { return yon == .yatay }
+        return abs(vx) >= abs(vy)
+    }
+}
+
+/// X365 · denetim tur 19 § 6 — sürükleme / inceleme bitince grafiğin hâli (eski `onEnded`in dört satırının üçü;
+/// canlı izleme kararı tarihe bağlı, `CandleStickGraph`ta kalır). İnceleme kapanmazsa yatay kaydırma bir daha çalışmaz.
+struct SKGrafikDokunmaHali: Equatable {
+    var inceleniyor: Bool
+    var secili: Int?
+    var sonDx: CGFloat
+
+    mutating func bitir() {
+        inceleniyor = false
+        secili = nil
+        sonDx = 0
+    }
+}

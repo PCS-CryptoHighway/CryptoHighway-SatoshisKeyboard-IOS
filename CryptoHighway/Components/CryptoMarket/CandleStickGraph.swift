@@ -439,9 +439,12 @@ private struct OverlayGestureView: View {
     }
 
     private func suruklemeBitti() {
-        hoveredIndex = nil
-        lastDragX = 0
-        isInspecting = false
+        // Bitiş hâli saf (`SKGrafikDokunmaHali.bitir`, nöbet x365 T): inceleme kapanır, seçim / son çeviri sıfırlanır.
+        var hal = SKGrafikDokunmaHali(inceleniyor: isInspecting, secili: hoveredIndex, sonDx: lastDragX)
+        hal.bitir()
+        hoveredIndex = hal.secili
+        lastDragX = hal.sonDx
+        isInspecting = hal.inceleniyor
         isLiveFollowing = nearRightEdge(
             latest: items.last?.day,
             end: domainEnd

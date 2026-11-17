@@ -60,27 +60,28 @@ struct SKGrafikDokunmaKatmani: UIViewRepresentable {
 
         init(_ katman: SKGrafikDokunmaKatmani) { self.katman = katman }
 
+        // Evre kararı saf (`SKGrafikDokunmaKarari.evre`, nöbet x365 T): parmak kalkınca / iptalde `bitti`.
         @objc func panla(_ g: UIPanGestureRecognizer) {
-            switch g.state {
-            case .began, .changed: katman.kaydir(g.translation(in: g.view).x)
-            case .ended, .cancelled, .failed: katman.bitti()
-            default: break
+            switch SKGrafikDokunmaKarari.evre(hamDurum: g.state.rawValue) {
+            case .suruyor: katman.kaydir(g.translation(in: g.view).x)
+            case .bitti: katman.bitti()
+            case .yok: break
             }
         }
 
         @objc func uzunBas(_ g: UILongPressGestureRecognizer) {
-            switch g.state {
-            case .began, .changed: katman.incele(g.location(in: g.view))
-            case .ended, .cancelled, .failed: katman.bitti()
-            default: break
+            switch SKGrafikDokunmaKarari.evre(hamDurum: g.state.rawValue) {
+            case .suruyor: katman.incele(g.location(in: g.view))
+            case .bitti: katman.bitti()
+            case .yok: break
             }
         }
 
         @objc func cimdikle(_ g: UIPinchGestureRecognizer) {
-            switch g.state {
-            case .began, .changed: katman.yakinlastir(g.scale)
-            case .ended, .cancelled, .failed: katman.yakinlastirmaBitti()
-            default: break
+            switch SKGrafikDokunmaKarari.evre(hamDurum: g.state.rawValue) {
+            case .suruyor: katman.yakinlastir(g.scale)
+            case .bitti: katman.yakinlastirmaBitti()
+            case .yok: break
             }
         }
 
@@ -88,9 +89,8 @@ struct SKGrafikDokunmaKatmani: UIViewRepresentable {
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard g === pan, let p = g as? UIPanGestureRecognizer else { return true }
             let t = p.translation(in: p.view)
-            if let yon = SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y) { return yon == .yatay }
             let h = p.velocity(in: p.view)
-            return abs(h.x) >= abs(h.y)
+            return SKGrafikDokunmaKarari.panBaslar(dx: t.x, dy: t.y, vx: h.x, vy: h.y)   // saf karar (nöbet x365 T)
         }
 
         /// Sayfanın (kaydırma görünümünün) sürüklemesi grafiğinkinin düşmesini bekler: yatayda grafik, dikeyde sayfa.

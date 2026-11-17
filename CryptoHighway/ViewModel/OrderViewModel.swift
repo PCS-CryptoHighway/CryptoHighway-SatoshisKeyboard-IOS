@@ -170,7 +170,8 @@ final class OrderViewModel: ObservableObject {
                 self.orders = uniqueOrders
 
                 self.nextCursor = result.cursor
-                self.canLoadMore = (result.cursor != nil)
+                // X365 · denetim tur 19 § 5: sunucu son sayfada da imleç döndürür — sayfa dolmadıysa devamı yok.
+                self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)
             }
             .store(in: &cancellables)
     }
@@ -229,7 +230,8 @@ final class OrderViewModel: ObservableObject {
 
                 self.orders.append(contentsOf: uniqueNewOrders)
                 self.nextCursor = result.cursor
-                self.canLoadMore = (result.cursor != nil)
+                // X365 · denetim tur 19 § 5: sunucu son sayfada da imleç döndürür — sayfa dolmadıysa devamı yok.
+                self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)
             }
             .store(in: &cancellables)
     }

@@ -29,6 +29,7 @@ PVM = A + "ViewModel/PositionsViewModel.swift"
 GRAFIK = A + "Components/CryptoMarket/CandleStickGraph.swift"
 YON = A + "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift"
 KATMAN = A + "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift"
+OVM = A + "ViewModel/OrderViewModel.swift"
 MARKET = A + "View/Main/Market/Market.swift"
 
 MUTANTLAR = [
@@ -79,8 +80,8 @@ MUTANTLAR = [
     # L — listeye erişim (X365 kökü)
     ("M28 grafik yeniden SwiftUI DragGesture (X365 kusuru)", GRAFIK, "            SKGrafikDokunmaKatmani(\n",
      "            Rectangle().fill(.clear).gesture(DragGesture(minimumDistance: 0).onChanged { _ in })\n            SKGrafikDokunmaKatmani(\n", "L"),
-    ("M29 sürükleme her yönde başlar (dikey sayfayı kaydırmaz)", KATMAN, "if let yon = SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y) { return yon == .yatay }",
-     "if SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y) != nil { return true }", "L"),
+    ("M29 sürükleme her yönde başlar (dikey sayfayı kaydırmaz, swiftc)", YON, "if let yon = SKGrafikSuruklemeYonu.sec(dx: dx, dy: dy) { return yon == .yatay }",
+     "if SKGrafikSuruklemeYonu.sec(dx: dx, dy: dy) != nil { return true }", "L"),
     ("M30 sayfa grafiği beklemez", KATMAN, "g === pan && diger.view is UIScrollView && diger is UIPanGestureRecognizer", "false", "L"),
     ("M31 her şey eşzamanlı (incelemede sayfa kayar)", KATMAN, "(g === cimdik && diger === pan) || (g === pan && diger === cimdik)", "true", "L"),
     ("M32 eşitlik dikey (swiftc)", YON, "abs(dx) >= abs(dy) ? .yatay : .dikey", "abs(dx) > abs(dy) ? .yatay : .dikey", "L"),
@@ -92,6 +93,19 @@ MUTANTLAR = [
     ("M36 tepe her geçişte yazılır (döngü)", MARKET, "                    guard piyasaGrafikTepesi == 0 else { return }\n", "", "D"),
     ("M37 sekme boyu her geçişte yazılır", MARKET, "                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)\n", "", "D"),
     ("M38 pencere alt-nokta oynamasında yazılır", MARKET, "            guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz\n", "", "D"),
+    # T — dokunma kararı (denetim tur 19 § 6: kopyada kaçan üç mutant + kardeşleri)
+    ("M44 parmak kalkınca inceleme kapanmaz (denetim a)", KATMAN,
+     "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: katman.bitti()\n",
+     "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: break\n", "T"),
+    ("M45 ended evresi bitti değil (swiftc)", YON, "        case 3, 4, 5: return .bitti\n", "        case 4, 5: return .bitti\n", "T"),
+    ("M46 yavaş dikey grafiğe gider (denetim b, swiftc)", YON, "        return abs(vx) >= abs(vy)\n    }\n}", "        return true\n    }\n}", "T"),
+    ("M47 katman hız yedeğini kendisi true döndürür (denetim b)", KATMAN,
+     "return SKGrafikDokunmaKarari.panBaslar(dx: t.x, dy: t.y, vx: h.x, vy: h.y)", "return true", "T"),
+    ("M48 inceleme bitince kapanmaz (denetim c, swiftc)", YON, "        inceleniyor = false\n", "", "T"),
+    ("M49 suruklemeBitti incelemeyi yazmaz (denetim c)", GRAFIK, "        isInspecting = hal.inceleniyor\n", "", "T"),
+    ("M50 Emirler imleçten (denetim § 5)", OVM,
+     "self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)",
+     "self.canLoadMore = (result.cursor != nil)", "S"),
     ("M26 eksik sayfa da «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "cursor != nil", "S"),
     ("M27 imleçsiz dolu sayfa «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "gelen >= sayfa", "S"),
 ]
@@ -101,7 +115,7 @@ KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
 
 
 def kopya(hedef: Path) -> None:
-    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, MARKET, OVM, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
                 "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
                 "CryptoHighway/Utils/BuyukHarf.swift"):
         d = hedef / rel

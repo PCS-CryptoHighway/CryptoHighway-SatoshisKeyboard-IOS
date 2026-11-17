@@ -27,6 +27,10 @@ NÖBET — X364 · X365 · X372 (TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1
      içerik kısalınca (Tümünü Kapat · satır kapanışı) ana thread düzen döngüsünde kaldı (%99–114 CPU, kare donuk,
      kapatma isteği gitmedi; örnekte `GeometryActionBinder` → `UpdateGroup.dispatchActions`). Market'in ölçü eylemleri
      (grafik tepesi · sekme başlığı boyu) BİR KEZ yazar (`guard … == 0`), pencere boyu yalnız ≥ 1 pt değişince.
+  T  DOKUNMA KARARI (denetim tur 19 § 6, swiftc) — katmanın kararları saf: `SKGrafikDokunmaKarari.evre` (began/changed →
+     sürüyor · ended/cancelled/failed → bitti · possible → yok), `panBaslar` (ölü bölge dışında yön; içinde hızın yönü,
+     yavaş dikey → sayfa), `SKGrafikDokunmaHali.bitir` (inceleme kapanır, seçim / son çeviri sıfır). Katmanın üç işleyicisi
+     evreyi, `gestureRecognizerShouldBegin` `panBaslar`ı, `CandleStickGraph.suruklemeBitti` `bitir` sonucunu uygular.
   S  BOŞ İKİNCİ SAYFA YOK (X365 günlüğü) — sunucu `/active-intel` son sayfada da `nextCursor` döndürüyor; istemci imleç var
      diye «daha fazla» sayınca son satırların `onAppear`ı her yenilemede `cursor=<son satır>` ile boş sayfa istiyordu.
      `PositionsViewModel` iki `setCanLoadMore` yazısı da `sonrakiSayfaVar(cursor:gelen:sayfa:)`dan; swiftc: imleç + dolu
@@ -62,6 +66,7 @@ F = {
     "yon": "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift",
     "katman": "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift",
     "market": "View/Main/Market/Market.swift",
+    "ovm": "ViewModel/OrderViewModel.swift",
 }
 # `SKSanalDolar.yon`un derlenebilir kapanışı (sk_pnl_renk_guard'ın kaynak listesi).
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
@@ -310,8 +315,10 @@ def yasa_l(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
         l.append("kaydırma incelemede de çalışıyor")
     k = kod(h["katman"])
     sb = govde(k, "func gestureRecognizerShouldBegin(")
-    if "guard g === pan" not in sb or "SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y)" not in sb or "return yon == .yatay" not in sb:
-        l.append("sürükleme yalnız yatay ilk harekette başlamıyor (gestureRecognizerShouldBegin)")
+    pb = govde(kod(h["yon"]), "static func panBaslar(")
+    if ("guard g === pan" not in sb or "SKGrafikDokunmaKarari.panBaslar(" not in sb
+            or "if let yon = SKGrafikSuruklemeYonu.sec(dx: dx, dy: dy) { return yon == .yatay }" not in pb):
+        l.append("sürükleme yalnız yatay ilk harekette başlamıyor (gestureRecognizerShouldBegin → panBaslar)")
     rf = govde(k, "shouldBeRequiredToFailBy diger: UIGestureRecognizer) -> Bool")
     if "g === pan && diger.view is UIScrollView && diger is UIPanGestureRecognizer" not in rf:
         l.append("sayfanın sürüklemesi grafiğinkinin düşmesini beklemiyor (yatayda sayfa da kayar / grafik iptal olur)")
@@ -344,6 +351,51 @@ def yasa_d(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     return 0
 
 
+PROBE_T = r"""
+var fail = 0
+func bak(_ ad: String, _ a: Bool) { if a { print("OK T " + ad) } else { print("FAIL T \(ad)"); fail += 1 } }
+bak("began sürüyor", SKGrafikDokunmaKarari.evre(hamDurum: 1) == .suruyor)
+bak("changed sürüyor", SKGrafikDokunmaKarari.evre(hamDurum: 2) == .suruyor)
+bak("ended bitti (parmak kalkınca inceleme kapanır)", SKGrafikDokunmaKarari.evre(hamDurum: 3) == .bitti)
+bak("cancelled bitti", SKGrafikDokunmaKarari.evre(hamDurum: 4) == .bitti)
+bak("failed bitti", SKGrafikDokunmaKarari.evre(hamDurum: 5) == .bitti)
+bak("possible yok", SKGrafikDokunmaKarari.evre(hamDurum: 0) == .yok)
+bak("yatay çeviri başlar", SKGrafikDokunmaKarari.panBaslar(dx: 12, dy: 3, vx: 0, vy: 900))
+bak("dikey çeviri başlamaz", !SKGrafikDokunmaKarari.panBaslar(dx: 3, dy: 12, vx: 900, vy: 0))
+bak("yavaş dikey (ölü bölge, dikey hız) başlamaz", !SKGrafikDokunmaKarari.panBaslar(dx: 1, dy: 2, vx: 40, vy: 300))
+bak("yavaş yatay (ölü bölge, yatay hız) başlar", SKGrafikDokunmaKarari.panBaslar(dx: 2, dy: 1, vx: 300, vy: 40))
+var h = SKGrafikDokunmaHali(inceleniyor: true, secili: 7, sonDx: 31)
+h.bitir()
+bak("bitince inceleme kapanır (sonra yatay kaydırma çalışır)", h.inceleniyor == false)
+bak("bitince seçim boşalır", h.secili == nil)
+bak("bitince son çeviri sıfır", h.sonDx == 0)
+"""
+
+
+def yasa_t(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    tt = yasa["T"]
+    k = kod(h["katman"])
+    for ad in ("panla", "uzunBas", "cimdikle"):
+        g = govde(k, f"@objc func {ad}(")
+        if "switch SKGrafikDokunmaKarari.evre(hamDurum: g.state.rawValue)" not in g:
+            tt.append(f"katman {ad}: evre saf karardan değil")
+        if ad != "cimdikle" and not re.search(r"case \.bitti: katman\.bitti\(\)", g):
+            tt.append(f"katman {ad}: bitince `katman.bitti()` çağrılmıyor (inceleme / kaydırma kapanmaz)")
+    if not re.search(r"case \.bitti: katman\.yakinlastirmaBitti\(\)", govde(k, "@objc func cimdikle(")):
+        tt.append("katman cimdikle: bitince yakinlastirmaBitti yok")
+    sb = govde(k, "func gestureRecognizerShouldBegin(")
+    if "return SKGrafikDokunmaKarari.panBaslar(dx: t.x, dy: t.y, vx: h.x, vy: h.y)" not in sb:
+        tt.append("gestureRecognizerShouldBegin saf panBaslar kararını döndürmüyor")
+    g = kod(h["grafik"])
+    sbt = govde(g, "private func suruklemeBitti()")
+    for parca in ("hal.bitir()", "hoveredIndex = hal.secili", "lastDragX = hal.sonDx", "isInspecting = hal.inceleniyor"):
+        if parca not in sbt:
+            tt.append(f"suruklemeBitti: `{parca}` yok")
+    if not h["yon"]:
+        return 0
+    return swiftc(h["yon"] + "\n" + PROBE_T, "T", 13, yasa)
+
+
 def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     s = yasa["S"]
     pvm = kod(h["pvm"])
@@ -358,6 +410,11 @@ def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
         s.append("yenileme sayfanın kendi sayısını vermiyor")
     if "Self.sonrakiSayfaVar(cursor: result.cursor, gelen: newPositions.count, sayfa: self.pageSize)" not in pvm:
         s.append("daha fazla yükleme gelen sayfanın sayısını vermiyor")
+    ovm = kod(h["ovm"])
+    if ovm.count("self.canLoadMore = PositionsViewModel.sonrakiSayfaVar(cursor: result.cursor, gelen: result.orders.count, sayfa: self.pageSize)") != 2:
+        s.append("Emirler (OrderViewModel) iki yazıda sonrakiSayfaVar kullanmıyor (son sayfadan sonra boş istek)")
+    if "canLoadMore = (result.cursor != nil)" in ovm:
+        s.append("Emirler «daha fazla»yı imlecin varlığından okuyor")
     fn = govde(h["pvm"], "nonisolated static func sonrakiSayfaVar(")
     if not fn:
         s.append("sonrakiSayfaVar bulunamadı")
@@ -366,7 +423,7 @@ def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "D", "S", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "D", "T", "S", "V1")}
     h = {k: oku(v, yasa) for k, v in F.items()}
     if yasa["V1"]:
         return bitir(yasa, 0)
@@ -374,6 +431,7 @@ def main() -> int:
     n += yasa_g(h, yasa)
     n += yasa_l(h, yasa)
     n += yasa_d(h, yasa)
+    n += yasa_t(h, yasa)
     n += yasa_s(h, yasa)
     return bitir(yasa, n)
 
@@ -387,7 +445,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x365_piyasa_liste: R yuvarlanan sıfır nötr (satır kartları · 24 sa çipleri, tek kural skYonRengi) · "
-          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · D aşağıdayken grafik boyu kilitli (düzen döngüsü yok) · S son sayfadan sonra boş sayfa istenmez · swiftc {n} vaka")
+          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · D aşağıdayken grafik boyu kilitli (düzen döngüsü yok) · T dokunma kararı saf (bitince inceleme kapanır, yavaş dikey sayfaya) · S son sayfadan sonra boş sayfa istenmez (pozisyon + emir) · swiftc {n} vaka")
     return 0
 
 
