@@ -302,7 +302,8 @@ let islemKimlik = SKIslemKaydi.oturumAnahtariId(sir: islemSir)
 // (e) KOMUT AYRIŞTIRICI — bağlam ve vektörler `referans-uret.mjs` ile birebir.
 let ajanBaglam = SKAjanBaglam(kaldirac: 2, klavyeAdi: nil, kademe: .paragon, mod: .fun, sembol: "BTC",
                               fiyatlar: ["BTC": 84_000, "ETH": 2_700, "SOL": 200, "JUP": 0.5],
-                              bakiye: nil, pozisyonlar: [], izlenen: ["SOL"], kosulSayisi: 0)
+                              bakiye: nil, pozisyonlar: [], izlenen: ["SOL"], kosulSayisi: 0,
+                              dil: .en)   // prototip EN (X404)
 let ajanKomutVektorleri = [
     "", "help", "?", "what can you do", "trade for me", "autopilot please",
     "swap 2 sol to usdc on jupiter", "buy 10 h2o", "buy 3 sol real",
@@ -353,7 +354,7 @@ func ajanEylemSozlugu(_ e: SKAjanEylem?) -> Any {
 }
 
 func ajanSozlugu(_ metin: String) -> [String: Any] {
-    guard let i = SKAjanKomut.takasAyristir(metin) else { return ["metin": metin, "istek": NSNull()] }
+    guard let i = SKAjanKomut.takasAyristir(metin, dil: .en) else { return ["metin": metin, "istek": NSNull()] }
     return ["metin": metin, "istek": ["from": i.from.rawValue, "to": i.to.rawValue,
                                       "amount": i.miktar, "amountIn": i.miktarTarafi.rawValue]]
 }

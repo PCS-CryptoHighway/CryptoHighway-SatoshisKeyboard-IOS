@@ -190,16 +190,19 @@ public struct SKAjanBaglam: Sendable {
     /// Günlük Görevler açık mı (`QuestHomeViewModel.home?.available`); bilinmiyorsa `nil`
     /// → yer cümlesi var, düğme yok (KARAR 61: cümle yalnız doğruyken).
     public var gorevlerAcik: Bool? = nil
+    /// Uygulama dili (KARAR 52 b): yazılan sayının ayracını çözer (X404,
+    /// `SKAjanKomut.miktarOku`). Varsayılan YOK (`SKParaDili` kuralı).
+    public var dil: SKParaDili
 
     public init(kaldirac: Double? = nil, klavyeAdi: String? = nil, kademe: SKKademe? = nil, mod: SKMod? = nil,
                 sembol: String? = nil, fiyatlar: [String: Double] = [:],
                 bakiye: (usd: Double, gold: Double?, h2o: Double?)? = nil,
                 pozisyonlar: [SKAjanPozisyon] = [], izlenen: [String] = [], kosulSayisi: Int = 0,
-                denemeKlavyesi: Bool = false, gorevlerAcik: Bool? = nil) {
+                denemeKlavyesi: Bool = false, gorevlerAcik: Bool? = nil, dil: SKParaDili) {
         self.kaldirac = kaldirac; self.klavyeAdi = klavyeAdi; self.kademe = kademe; self.mod = mod
         self.sembol = sembol; self.fiyatlar = fiyatlar; self.bakiye = bakiye
         self.pozisyonlar = pozisyonlar; self.izlenen = izlenen; self.kosulSayisi = kosulSayisi
-        self.denemeKlavyesi = denemeKlavyesi; self.gorevlerAcik = gorevlerAcik
+        self.denemeKlavyesi = denemeKlavyesi; self.gorevlerAcik = gorevlerAcik; self.dil = dil
     }
 }
 
@@ -307,21 +310,23 @@ public enum SKAjan {
         }
     }
 
-    /// `toNumber`: `$`, `,`, `%`, `x` atılır.
-    static func sayi(_ s: String) -> Double {
+    /// `toNumber`: `$`, `%`, `x` atılır; ayraçları `SKAjanKomut.miktarOku`
+    /// çözer (X404: virgül eskiden hep silinirdi, TR «tp 1,5» → 15).
+    static func sayi(_ s: String, dil: SKParaDili) -> Double {
         var t = s
-        for c in ["$", ",", "%", "x", "X"] { t = t.replacingOccurrences(of: c, with: "") }
-        return Double(t) ?? .nan
+        for c in ["$", "%", "x", "X"] { t = t.replacingOccurrences(of: c, with: "") }
+        return SKAjanKomut.miktarOku(t, dil: dil) ?? .nan
     }
 
-    /// `parsePrice`: `>`, `<`, `>=`, `<=` öneki atılır; `$1,250.5` ve `82k` okunur.
-    static func fiyatOku(_ kelime: String) -> Double {
+    /// `parsePrice`: `>`, `<`, `>=`, `<=` öneki atılır; `$1,250.5` ve `82k` okunur
+    /// (ayraçlar `SKAjanKomut.miktarOku`, X404).
+    static func fiyatOku(_ kelime: String, dil: SKParaDili) -> Double {
         var w = kelime
         for onek in [">=", "<=", ">", "<"] where w.hasPrefix(onek) { w = String(w.dropFirst(onek.count)); break }
-        guard eslesir(#"^\$?\d[\d,]*(\.\d+)?k?$"#, w) else { return .nan }
+        guard eslesir(#"^\$?\d(?:[\d.,]*\d)?k?$"#, w) else { return .nan }
         var t = w
-        for c in ["$", ",", "k"] { t = t.replacingOccurrences(of: c, with: "") }
-        guard let n = Double(t) else { return .nan }
+        for c in ["$", "k"] { t = t.replacingOccurrences(of: c, with: "") }
+        guard let n = SKAjanKomut.miktarOku(t, dil: dil) else { return .nan }
         return w.hasSuffix("k") ? n * 1_000 : n
     }
 
@@ -365,7 +370,7 @@ public enum SKAjan {
 
         let takasFiili = eslesir(#"\b(buy|sell|swap)\b"#, text)
         if takasFiili && eslesir(#"\bjupiter\b|\bon-?chain\b|\bmy wallet\b|\breal\b"#, text) {
-            guard let tx = SKAjanKomut.takasAyristir(text) else { return SKAjanCevap(.gercekTakasSoyle) }
+            guard let tx = SKAjanKomut.takasAyristir(text, dil: b.dil) else { return SKAjanCevap(.gercekTakasSoyle) }
             return SKAjanCevap(.gercekTakasHazir(tx), .gercekTakas(tx))
         }
         if takasFiili && eslesir(#"\b(h2o|keys|usdc)\b"#, text) {
@@ -383,7 +388,7 @@ public enum SKAjan {
         }
 
         if words[0] == "tp" || words[0] == "sl" || words[0] == "trail" {
-            let deger = sayi(words.count > 1 ? words[1] : "")
+            let deger = sayi(words.count > 1 ? words[1] : "", dil: b.dil)
             guard deger > 0 else { return SKAjanCevap(.tetikSayiIste(alan: words[0])) }
             let eylem: SKAjanEylem = words[0] == "trail" ? .tetikler(tp: nil, sl: nil, trailPct: deger)
                 : words[0] == "tp" ? .tetikler(tp: deger, sl: nil, trailPct: nil)
@@ -441,12 +446,12 @@ public enum SKAjan {
         let yon: SKYon? = words.contains(where: { $0 == "long" || $0 == "buy" }) ? .long
             : words.contains(where: { $0 == "short" || $0 == "sell" }) ? .short : nil
         if !soru && (yon != nil || (piyasa != nil && words.count <= 3)) {
-            let miktarKelimesi = words.first { eslesir(#"^\$?\d[\d,]*(\.\d+)?$"#, $0) }
+            let miktarKelimesi = words.first { eslesir(#"^\$?\d(?:[\d.,]*\d)?$"#, $0) && !sayi($0, dil: b.dil).isNaN }
             let kaldiracKelimesi = words.first { eslesir(#"^\d+(\.\d+)?x$"#, $0) }
-            let marj = miktarKelimesi.map(sayi)
+            let marj = miktarKelimesi.map { sayi($0, dil: b.dil) }
             var notu: SKAjanKaldiracNotu?
-            if let kk = kaldiracKelimesi, let k = b.kaldirac, sayi(kk) != k {
-                notu = SKAjanKaldiracNotu(klavyeAdi: b.klavyeAdi, kaldirac: k, istenen: sayi(kk))
+            if let kk = kaldiracKelimesi, let k = b.kaldirac, sayi(kk, dil: b.dil) != k {
+                notu = SKAjanKaldiracNotu(klavyeAdi: b.klavyeAdi, kaldirac: k, istenen: sayi(kk, dil: b.dil))
             }
             return SKAjanCevap(.emirHazir(yon: yon, sembol: piyasa, marj: marj, kaldiracNotu: notu),
                                .onDoldur(sembol: piyasa, yon: yon, marj: marj))
@@ -494,7 +499,7 @@ public enum SKAjan {
         let kademeAdi = kademeAdi(b.kademe)
         if kapsam.kosul == 0 { return SKAjanCevap(.kosulKademeKapali(kademeAdi: kademeAdi, izlemeKapasitesi: kapsam.izleme)) }
         let piyasa = piyasalar(words).first ?? b.sembol
-        let fiyat = words.map(fiyatOku).first { $0 > 0 }
+        let fiyat = words.map { fiyatOku($0, dil: b.dil) }.first { $0 > 0 }
         guard let piyasa, let fiyat else { return SKAjanCevap(.kosulPiyasaFiyatIste) }
         if b.kosulSayisi >= kapsam.kosul {
             return SKAjanCevap(.kosulKapasiteDolu(kademeAdi: kademeAdi, kosulKapasitesi: kapsam.kosul))
