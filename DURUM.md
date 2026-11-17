@@ -1,3 +1,18 @@
+## 2026-11-17 · iOS X406 — imzalı işlem kaydı: Classic satırları «GEÇERSİZ» (A'2b Y-B1) · dal `sk-x406-imza`, taban `origin/sk` **7f7de24c** (NT 659) · worktree `IOS-x406` · dd `~/sk-data/dd-x406` · **push yok, iniş orkestranın (1116a9d7)**
+
+Kanıt `TF-2017-kanit/x406-imza/`.
+
+| Adım | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| Kök | Sunucu Classic satırını (`skMode` null) kanonda `mode=play` imzalar (Server `terminal.adapter.ts:79` `skdenMod`, `satirdanPozisyon` `mode: skdenMod(r.skMode)`); DTO ekrana `mode: "classic"` yazar (`terminal.service.ts:166` `modAdi`). İstemci `SKIslemDogrulama.swift:34` `SKMod(rawValue: t.mode)?.prototipAdi ?? t.mode` → `classic` aynen → kanon `mode=classic` → Ed25519 tutmaz. FUN `fun → play` ile doğru. Vektör: dev DB satırı aeb300a1 (11:53 Classic, SELECT) sunucu kanonu ↔ istemci kanonu tek alan farkı `mode=play` ↔ `mode=classic`, test anahtarıyla verify false; FUN 9627c3b4 eşit, true. İstemcinin DEBUG harness'i kanonu kendisi kurup imzaladığı için (döngüsel) yakalayamazdı. | — | `vektor.ts` · `vektor-uyusmazlik.txt` · `satirlar-select.json` |
+| Ne zaman | Eşleme S1-b.2'den (b5b102ce) beri böyle; Classic satırları SK_1 olarak imzalanmaya h.30'da (e8487268, 2026-10-02) başladı → o günden beri her Classic kaydı GEÇERSİZ. Dev DB: 41 imzalı Classic satırı (ilk 2026-10-28), 57 FUN. X393 (a7056bd8..eec40cce) yalnız emir yanıtı / wire-money, imza yoluna dokunmuyor — ilişkisiz (ölçüldü). | — | — |
+| Onarım | `SKIslemKaydi.kanonModu`: fun / classic → play, ranked → craft, bilinmeyen aynen (imza tutmaz). `SKIslemDogrulama.kanonikKayit` modu yalnız bu kapıdan kurar. Sunucu değişmedi; geçmiş Classic kayıtları `play` imzalı olduğu için **yeniden imza / DB yazması gerekmeden** GEÇERLİ olur. | `2a52806d` | — |
+| Nöbet | `x406_imza_kanon_guard` K1 tek kapı + elle eşleme 0 · S sunucu `skdenMod` / `modAdi` / imza yolu sözleşmesi · P swiftc 12 vaka (gerçek `SKIslemDogrulama` + DTO blokları; sunucu vektörü Classic + FUN GEÇERLİ, kurcalanmış GEÇERSİZ, bilinmeyen mod GEÇERSİZ, imzasız denenmez). Mutasyon **7/7** (M1 eski eşleme P ile ölür). NOBET_TABANI 659 → **660** | `2a52806d` | `mutasyon-7.txt` |
+
+**Kabul:** filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` (eec40cce) **✅ 660 NÖBET, KIRMIZI YOK** · Debug `BUILD SUCCEEDED` (dd-x406, pinler temiz) · ad taraması 0. **Kareler** (SK-ork-2017, kilit 12:54:19–12:56:52, canlı sunucu 3000 eec40cce): `tr-1-classic-fun-dogrula` (Classic ×2 + FUN «GEÇERLİ ✓») · `tr-2-classic-1153-aeb300a1` (11:53 kapanışı dahil Classic ×4 + FUN ×2 «GEÇERLİ ✓») · `en-1-classic-fun-verify` (Classic ×3 + FUN ×2 «VALID ✓»). Bırakışta aday `CryptoHighway-7f7de24c.app` geri kuruldu.
+
+**Açık (bu dalın dışı):** RN aynı kusuru taşır — `RN/src/sk/terminal/kural/kanon.ts:100` `t.mode === 'fun' ? 'play' : t.mode === 'ranked' ? 'craft' : t.mode` (Classic → `classic`); ayrı RN dilimi. Web imza doğrulamıyor (ölçüldü: kanon yok).
+
 ## 2026-11-17 · iOS X405 — `.strings` iç içe blok yorum (Gün Defteri tablosu 42 satırın 2'sini okutuyordu) · Ajan X405 · dal `sk-x405-strings-yorum`, taban `origin/sk` **7f7de24c** (NT 659) · worktree `IOS-x405` · dd `~/sk-data/dd-x405` · **push yok, iniş orkestranın (1116a9d7)**
 
 | Adım | Yapılan | Commit | Kanıt |
