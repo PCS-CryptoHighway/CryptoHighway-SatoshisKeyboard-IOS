@@ -34,6 +34,7 @@ MANIPE = "CryptoHighway/SK/Ekranlar/Manipulation/SKManipulationEkrani.swift"
 PIYASAVM = "CryptoHighway/View/Main/Market/MarketScreenViewModel.swift"
 P1XS = "CryptoHighway/Extensions&Enums/P1XSymbol.swift"
 KAYDIRICI = "CryptoHighway/Components/CryptoMarket/LinearDotsSlider.swift"
+TERMINALVM = "CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift"
 YENI_SECICI = "CryptoHighway/Components/Market/X401YeniSecici.swift"
 
 ESKI_OPAK = '            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)\n'
@@ -70,7 +71,7 @@ MUTANTLAR = [
      "                serbestP1x: userVM.wallet.flatMap { Double($0.usdBalance) }\n", "B"),
     # T — teminat girdisi
     ("M16 virgül silinir (5,5 → 55, X404 öncesi kusur)", GIRDI, "SKAjanKomut.miktarOkuma(metin.trimmingCharacters(in: .whitespaces))", "SKAjanKomut.miktarOkuma(metin.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: \",\", with: \"\"))", "T"),
-    ("M17 kutu çıplak Double'a döner", LIMIT, "if let num = SKTutarGirdisi.sayi(newValue),",
+    ("M17 kutu çıplak Double'a döner", LIMIT, "if let num = SKTutarGirdisi.teminat(newValue),",
      "if let num = Double(newValue),", "T"),
     ("M18 tek kural yerine kendi okuması (belirsiz «1,500» 1,5 olur)", GIRDI, "SKAjanKomut.miktarOkuma(metin.trimmingCharacters(in: .whitespaces))", "Double(metin.replacingOccurrences(of: \",\", with: \".\")).map { .deger($0) } ?? .gecersiz", "T"),
     ("M19 boş alan okunamaz sayılır (eksik yerine yanlış söz)", GIRDI, "!metin.trimmingCharacters(in: .whitespaces).isEmpty && sayi(metin) == nil", "sayi(metin) == nil", "T"),
@@ -107,10 +108,21 @@ MUTANTLAR = [
     ("M46 kesin sınır kalkar (17 hane yazılır)", TUSTAK, "        guard kesinMi(sayi(sonraki), hane: ondalikHane) else { return m }\n", "", "N"),
     ("M47 teklif gönderimi Int64 taşmasına döner", P1XS, "        guard let tam = kesinP1x(p1x(dolarGirdisi: v)) else { return \"0\" }\n        return String(tam)", "        return String(Int64(p1x(dolarGirdisi: v)))", "N"),
     ("M48 Piyasa emri Int64 taşmasına döner", PIYASAVM, "        guard let marginP1x = SKTusTakimiGirdisi.kesinP1x(P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down))) else { return }", "        let marginP1x = Int64(P1XSymbol.p1x(dolarGirdisi: coinValue.rounded(.down)))", "N"),
-    ("M49 Piyasa çubuğu okunamazda istek yollar", CUBUK, "                yonSayiOkunamaz: SKTutarGirdisi.okunamaz(marginUsdInput)\n", "", "T"),
+    ("M49 Piyasa çubuğu okunamazda istek yollar", CUBUK, "                yonSayiOkunamaz: SKTutarGirdisi.teminatOkunamaz(marginUsdInput)\n", "", "T"),
     ("M50 Manipulation emirVer çıplak Double", MANIPE, "let fiyat = SKTutarGirdisi.sayi(emirFiyat), let adet = SKTutarGirdisi.sayi(emirAdet)", "let fiyat = Double(emirFiyat), let adet = Double(emirAdet)", "T"),
     ("M51 Manipulation okunamazda sözsüz", MANIPD, "sebep: emirOkunamaz ? AppLocale.t(\"sk.terminal.hata.sayi\")", "sebep: false ? AppLocale.t(\"sk.terminal.hata.sayi\")", "T"),
     ("M52 çubuk Onay 296 sözünü söylemez", AKSIYON, "        } else if yonSayiOkunamaz {", "        } else if false {", "T"),
+    # 33-delta ŞE1 — çıplak Int(Double)
+    ("M53 kutu kesin sınırsız okur (20 hane coinValue'ya yazılır)", LIMIT, "if let num = SKTutarGirdisi.teminat(newValue),", "if let num = SKTutarGirdisi.sayi(newValue),", "T"),
+    ("M54 kaydırıcı → metin çıplak Int'e döner (20 hanede çöker)", LIMIT, "                        guard let tam = SKTusTakimiGirdisi.kesinTam(newValue) else { return }\n                        let textValue = String(tam)\n", "                        let textValue = String(Int(newValue))\n", "E"),
+    ("M55 yer tutucu çıplak Int'e döner", LIMIT, "placeholder: SKTusTakimiGirdisi.kesinTam(coinValue).map { String($0) } ?? \"—\",", "placeholder: \"\\(Int(coinValue))\",", "E"),
+    ("M56 teminatın kesin sınırı kalkar", GIRDI, "        sayi(metin).flatMap { SKTusTakimiGirdisi.kesinMi($0, hane: 2) ? $0 : nil }\n", "        sayi(metin)\n", "E"),
+    ("M57 çubuk sınır aşımında istek yollar (eski okunamaz)", CUBUK, "yonSayiOkunamaz: SKTutarGirdisi.teminatOkunamaz(marginUsdInput)", "yonSayiOkunamaz: SKTutarGirdisi.okunamaz(marginUsdInput)", "T"),
+    ("M58 kesinTam kesin sınırsız (2^53+2 geçer)", TUSTAK, "        guard x.isFinite, abs(x) <= kesinTavan else { return nil }\n        return Int(exactly: x.rounded(.towardZero))", "        guard x.isFinite else { return nil }\n        return Int(exactly: x.rounded(.towardZero))", "E"),
+    ("M59 tavanliTam kırpmaz (dev bakiye MAX 0)", TUSTAK, "        return kesinTam(min(max(x, -kesinTavan), kesinTavan)) ?? 0\n", "        return kesinTam(x) ?? 0\n", "E"),
+    ("M60 emir sayfası MAX çıplak Int'e döner", EMIR, "                    ? SKTusTakimiGirdisi.tavanliTam(marketVM.lastPrice)\n", "                    ? Int(marketVM.lastPrice)\n", "E"),
+    ("M61 Terminal alınabilir adet çıplak Int'e döner", TERMINALVM, "let affordableByWallet = SKTusTakimiGirdisi.tavanliTam(quoteBalance / price)", "let affordableByWallet = Int(quoteBalance / price)", "E"),
+    ("M62 kaydırıcı etiketi çıplak Int'e döner", KAYDIRICI, "{ v in SKTusTakimiGirdisi.kesinTam(v).map { String($0) } ?? \"—\" }", "{ v in \"\\(Int(v))\" }", "E"),
     # KONTROL
     ("KONTROL eksen dosyasına yorum", ISARET, "    static let enCok = 5\n", "    // kontrol\n    static let enCok = 5\n", None),
     ("KONTROL girdi dosyasına yorum", GIRDI, "    static func sayi(_ metin: String) -> Double? { okuma(metin).deger }\n", "    // kontrol\n    static func sayi(_ metin: String) -> Double? { okuma(metin).deger }\n", None),

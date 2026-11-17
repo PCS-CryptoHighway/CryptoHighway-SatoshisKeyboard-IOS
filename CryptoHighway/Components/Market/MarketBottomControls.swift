@@ -66,7 +66,8 @@ struct MarketBottomControls: View {
                     serbestP1x: userVM.wallet?.marketAvailableBalance
                 ),
                 // X401 · 33-delta ŞD3: kutudaki sayı belirsiz / okunamaz → istek yok, Onay 296 sözü.
-                yonSayiOkunamaz: SKTutarGirdisi.okunamaz(marginUsdInput)
+                // 33-delta ŞE1: kesin sınırı aşan teminat da okunamaz (istek yok, söz) — sessiz `return` değil.
+                yonSayiOkunamaz: SKTutarGirdisi.teminatOkunamaz(marginUsdInput)
             )
             // X358 (denetim tur 11 § 4): yuva hâli bilinmezken (önbellek boş: istek uçuyor ya da düştü) tuşlar emir
             // yüklenirkenki kalıpla kapalı — kilitli değil, soluk değil (`isLoading` aynı tuşları soluklatmadan kapatır);

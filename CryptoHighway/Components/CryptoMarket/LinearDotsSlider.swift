@@ -24,7 +24,8 @@ struct LinearDotsSlider: View {
     var onEditingChanged: ((Bool) -> Void) = { _ in }
 
     var showBubbleOnlyWhileDragging: Bool = true
-    var valueLabel: (Double) -> String = { v in "\(Int(v))" }
+    // 33-delta ŞE1: çıplak `Int(v)` dev / NaN değerde tuzak (a11y değeri her karede okunur); kesin sınır dışı → «—».
+    var valueLabel: (Double) -> String = { v in SKTusTakimiGirdisi.kesinTam(v).map { String($0) } ?? "—" }
     /// VoiceOver etiketi (yerelleştirme anahtarı) — çağıran yüzey ne kaydırıldığını söyler.
     var accessibilityLabelKey: String = "a11y.slider.value"
 

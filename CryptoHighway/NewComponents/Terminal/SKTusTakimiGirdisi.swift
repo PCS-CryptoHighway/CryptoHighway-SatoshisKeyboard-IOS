@@ -72,6 +72,21 @@ enum SKTusTakimiGirdisi {
         return Int64(exactly: p1x)
     }
 
+    /// 33-delta ŞE1: `Double` → `Int` (eski `Int(x)` anlamı: sıfıra doğru kırpılır) kesin sınırda; sonlu olmayan / aşan →
+    /// `nil`. Çıplak `Int(Double)` 9,22e18 üstünde ve NaN'da TUZAKTIR (Piyasa teminat kutusuna 20 hane → çökme). Gösterim
+    /// ve oyuncu metni bunu kullanır: `nil` → metin yazılmaz / «—».
+    static func kesinTam(_ x: Double) -> Int? {
+        guard x.isFinite, abs(x) <= kesinTavan else { return nil }
+        return Int(exactly: x.rounded(.towardZero))
+    }
+
+    /// Üst sınır (MAX tuşu · kaydırıcı · alınabilir adet) için: kesin sınıra kırpılmış tam sayı, NaN → 0. Sınır anlamını
+    /// korur (dev bakiye «sınırsız» sayılır, 0'a inmez); çökmez.
+    static func tavanliTam(_ x: Double) -> Int {
+        guard !x.isNaN else { return 0 }
+        return kesinTam(min(max(x, -kesinTavan), kesinTavan)) ?? 0
+    }
+
     /// Uygulamanın KURDUĞU metnin (açılış fiyatı · +% · `"%.2f"`) gösterim dolgusu: kesrin sondaki sıfırları ve boş kalan
     /// ayraç atılır («0.00» → «0», «12.60» → «12.6», «12.00» → «12»). Cihazda ölçüldü (13:33): dolgulu «0.00»da ilk rakamlar
     /// yok sayılıyordu (kesir dolu). YALNIZ metni kuran çağırır (`PriceSheet` açılış · +%) — oyuncunun yazdığı metne

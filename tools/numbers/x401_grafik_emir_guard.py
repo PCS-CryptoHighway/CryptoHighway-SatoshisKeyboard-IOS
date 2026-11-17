@@ -49,6 +49,12 @@ Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra ka
      «0,50» · «10,00» · «1,0») · ŞD2 + ŞD3 teminat ve Manipulation limit emri tek kuralla (`SKAjanKomut.miktarOkuma`):
      belirsiz «1,500» → istek yok, söz Onay 296 `sk.terminal.hata.sayi` (T8 · T9) · ŞD5 kesin sınır 2^53 birim: tuş
      takımı 17 haneyi yazmaz, `Int64(p1x(…))` hiçbir gönderimde yok (`SKTusTakimiGirdisi.kesinP1x`, N11).
+  E  ÇIPLAK `Int(Double)` (33-delta ŞE1, swiftc + tarama) — Piyasa teminat kutusu `LeverageLimitMarket` yer tutucusu
+     `Int(coinValue)` ve kaydırıcı → metin `Int(newValue)` 9,22e18 üstünde / NaN'da tuzaktı: kutuya 20 hane → çökme.
+     Teminat `SKTutarGirdisi.teminat` (kesin sınır 2^53 P1X dışı → nil; kutu `coinValue`yu yazmaz) ve
+     `teminatOkunamaz` (aşan metin belirsizle aynı rol: Short / Long kapalı, söz Onay 296). Dönüşüm `kesinTam` (sıfıra
+     doğru, kesin sınırda, aşan → nil) · üst sınırlar `tavanliTam` (kırpar, NaN → 0): `LongShortSheet` MAX + limit
+     metni, `NewTerminalViewModel` alınabilir adet, `LinearDotsSlider` etiketi. Rol dosyalarında çıplak `Int(Double)` yok.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x401_grafik_emir_guard.py · Mutasyon: `x401_grafik_emir_mutasyon.py` (SK_X401_KOK=<kopya>).
@@ -90,6 +96,7 @@ F = {
     "terminalgor": "View/Main/Terminal/NewTerminalView.swift",
     "piyasavm": "View/Main/Market/MarketScreenViewModel.swift",
     "p1x": "Extensions&Enums/P1XSymbol.swift",
+    "terminalvm": "View/Main/Terminal/NewTerminalViewModel.swift",
 }
 
 PROBE = r"""
@@ -222,6 +229,30 @@ vaka("N", 10, "33-delta ŞD1: oyuncunun kesir sıfırı korunur — 0,05 → 5 P
 vaka("N", 11, "33-delta ŞD5: 17 hane yazılamaz (kesin sınır 2^53 birim), dev P1X → nil, olağan P1X aynen",
      TT.kesinMi(TT.sayi(dizi("0", "99999999999999999", 2)), hane: 2) && dizi("0", "99999999999999999", 2).count <= 14
      && TT.kesinP1x(1e20) == nil && TT.kesinP1x(.nan) == nil && TT.kesinP1x(1234) == 1234)
+
+// ── E · çıplak Int(Double) (33-delta ŞE1) ───────────────────────────────────
+typealias TG = SKTutarGirdisi
+let yirmiHane = String(repeating: "9", count: 20), ikiUzeri53arti1 = "9007199254740993", e308 = "1" + String(repeating: "0", count: 308)
+vaka("E", 1, "20 hane · 2^53+1 · 1e308 teminatı → nil ve okunamaz (çökme yok, istek yok, söz); sınır $90071992547409 okunur, bir üstü değil",
+     TG.teminat(yirmiHane) == nil && TG.teminatOkunamaz(yirmiHane) && TG.sayi(yirmiHane) == 1e20
+     && TG.teminat(ikiUzeri53arti1) == nil && TG.teminatOkunamaz(ikiUzeri53arti1)
+     && TG.sayi(e308) == 1e308 && TG.teminat(e308) == nil && TG.teminatOkunamaz(e308)
+     && TG.teminat("90071992547409") == 90_071_992_547_409 && TG.teminat("90071992547410") == nil)
+vaka("E", 2, "teminat olağan yolu aynen: «5,5» · «12.75» → okunur · boş okunamaz değil · «1,500» belirsiz okunamaz",
+     TG.teminat("5,5") == 5.5 && TG.teminat("12.75") == 12.75 && !TG.teminatOkunamaz("") && !TG.teminatOkunamaz("  ")
+     && TG.teminat("") == nil && TG.teminatOkunamaz("1,500") && TG.teminatOkunamaz("abc"))
+var kutu = 12.0
+if let n = TG.teminat(yirmiHane), n != kutu { kutu = n }
+vaka("E", 3, "kutu 20 hane sonrası coinValue'yu yazmaz; yer tutucu / kaydırıcı → metin kesinTam: dev · NaN · ∞ · 1e308 → nil",
+     kutu == 12 && TT.kesinTam(kutu) == 12 && TT.kesinTam(1e20) == nil && TT.kesinTam(.nan) == nil
+     && TT.kesinTam(.infinity) == nil && TT.kesinTam(-.infinity) == nil && TT.kesinTam(1e308) == nil && TT.kesinTam(-1e20) == nil)
+vaka("E", 4, "kesinTam eski Int(x) anlamı (sıfıra doğru) kesin sınırda: 12,9 → 12 · −12,9 → −12 · 2^53 → 9007199254740992 · 2^53+2 → nil · en küçük pozitif → 0",
+     TT.kesinTam(12.9) == 12 && TT.kesinTam(-12.9) == -12 && TT.kesinTam(9_007_199_254_740_992) == 9_007_199_254_740_992
+     && TT.kesinTam(9_007_199_254_740_994) == nil && TT.kesinTam(.leastNonzeroMagnitude) == 0 && TT.kesinTam(0) == 0)
+vaka("E", 5, "tavanliTam üst sınırı kırpar, çökmez: 1e20 · ∞ · en büyük sonlu → 2^53 · −1e20 → −2^53 · NaN → 0 · 1234,7 → 1234",
+     TT.tavanliTam(1e20) == 9_007_199_254_740_992 && TT.tavanliTam(.infinity) == 9_007_199_254_740_992
+     && TT.tavanliTam(.greatestFiniteMagnitude) == 9_007_199_254_740_992 && TT.tavanliTam(-1e20) == -9_007_199_254_740_992
+     && TT.tavanliTam(.nan) == 0 && TT.tavanliTam(1234.7) == 1234 && TT.tavanliTam(0) == 0)
 """
 
 
@@ -305,13 +336,13 @@ def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[
         return 0
     n = 0
     for s in k.stdout.splitlines():
-        m = re.match(r"(OK|FAIL) ([GBTSN])(\d+) (.*)", s)
+        m = re.match(r"(OK|FAIL) ([GBTSNE])(\d+) (.*)", s)
         if not m:
             continue
         n += 1
         if m.group(1) == "FAIL":
             yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
-    beklenen = 7 + 10 + 9 + 7 + 11
+    beklenen = 7 + 10 + 9 + 7 + 11 + 5
     if n != beklenen:
         yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
     return n
@@ -397,7 +428,7 @@ def cubuk_ve_fiyat(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
     if lim:
         if "max: SKEmirTusuGorunumu.kaydiriciTavani(serbestP1x: userVM.wallet?.marketAvailableBalance)" not in lim or "usdBalance" in lim:
             yasa["B"].append("Piyasa teminat kaydırıcısının tavanı serbest market bakiyesi değil (toplam bakiye sunucunun reddedeceği tutarı seçtirir)")
-    if cub and "yonSayiOkunamaz: SKTutarGirdisi.okunamaz(marginUsdInput)" not in cub:
+    if cub and "yonSayiOkunamaz: SKTutarGirdisi.teminatOkunamaz(marginUsdInput)" not in cub:
         yasa["T"].append("Piyasa çubuğu belirsiz / okunamayan teminatta istek yolluyor (33-delta ŞD3)")
     md, me = kod(t["manipdefter"]), kod(t["manipekran"])
     if md and ("(SKTutarGirdisi.sayi(model.emirFiyat) ?? 0) > 0 && (SKTutarGirdisi.sayi(model.emirAdet) ?? 0) > 0" not in md
@@ -439,8 +470,42 @@ def cubuk_ve_fiyat(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
             yasa["N"].append(f"{rel}: tutar tuş takımı ondalık kipini açıyor (tutar tam birim kalır)")
 
 
+CIPLAK_INT = re.compile(r"\bInt\((?!exactly:)")
+
+
+def ciplak_int(t: dict[str, str], yasa: dict[str, list[str]]) -> None:
+    """ŞE1: teminat / tutar / MAX rol dosyalarında çıplak `Int(Double)` (9,22e18 üstü / NaN tuzak) yok."""
+    for ad in ("limit", "emir", "cubuk", "piyasavm", "aksiyon"):
+        k = kod(t[ad])
+        if k and CIPLAK_INT.search(k):
+            satir = k[:CIPLAK_INT.search(k).start()].count("\n") + 1
+            yasa["E"].append(f"{F[ad]}: çıplak `Int(` (kod satırı {satir}) — dev / NaN değerde çöker, `kesinTam` / `tavanliTam` (ŞE1)")
+    lim = kod(t["limit"])
+    if lim:
+        for parca, neden in (
+            ('placeholder: SKTusTakimiGirdisi.kesinTam(coinValue).map { String($0) } ?? "—",', "teminat yer tutucusu kesinTam değil"),
+            ("guard let tam = SKTusTakimiGirdisi.kesinTam(newValue) else { return }", "kaydırıcı → metin kesinTam değil"),
+        ):
+            if parca not in lim:
+                yasa["E"].append(f"LeverageLimitMarket: {neden} (20 hane → çökme, ŞE1)")
+    tvm = kod(t["terminalvm"])
+    if tvm:
+        if "let affordableByWallet = SKTusTakimiGirdisi.tavanliTam(quoteBalance / price)" not in tvm:
+            yasa["E"].append("NewTerminalViewModel alınabilir adet `tavanliTam` değil (dev bakiye / küçük fiyat → çökme)")
+        for m in CIPLAK_INT.finditer(tvm):
+            arg = tvm[m.end():tvm.find(")", m.end())]
+            if not re.fullmatch(r"\s*(?:self\.|vm\.)?numpadValue\s*", arg):
+                yasa["E"].append(f"NewTerminalViewModel: `Int({arg[:40]}` metin dışı dönüşüm (ŞE1)")
+    kd = kod(t["kaydirici"])
+    if kd and 'var valueLabel: (Double) -> String = { v in SKTusTakimiGirdisi.kesinTam(v).map { String($0) } ?? "—" }' not in kd:
+        yasa["E"].append("LinearDotsSlider varsayılan etiketi kesinTam değil (a11y değeri her karede; dev değerde çöker)")
+    em = kod(t["emir"])
+    if em and (em.count("SKTusTakimiGirdisi.tavanliTam(") != 4):
+        yasa["E"].append("LongShortSheet MAX (fiyat · bakiye) + iki limit metni `tavanliTam` değil (4 olmalı)")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "S": [], "N": [], "V1": []}
+    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "S": [], "N": [], "E": [], "V1": []}
     t = {k: oku(v, yasa) for k, v in F.items()}
     g = kod(t["grafik"])
     liste, oran = pencereler(g, kod(t["aralik"]), yasa)
@@ -460,8 +525,9 @@ def main() -> int:
         yasa["B"].append("tutar 0 basışı artık konuşmuyor (eski kural)")
     # T · kutu bağlantısı
     lim = kod(t["limit"])
-    if lim and "if let num = SKTutarGirdisi.sayi(newValue)," not in lim:
-        yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue)` ile okumuyor (iki ayraç)")
+    if lim and "if let num = SKTutarGirdisi.teminat(newValue)," not in lim:
+        yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.teminat(newValue)` ile okumuyor (iki ayraç + kesin sınır, ŞE1)")
+    ciplak_int(t, yasa)
     if lim and re.search(r"\bDouble\(\s*newValue\s*\)", lim):
         yasa["T"].append("LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)")
     secici(t, yasa)
@@ -481,6 +547,7 @@ def main() -> int:
     print(f"✅ x401_grafik_emir: G {len(liste)} aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, "
           f"1 günden uzunda tarihli · B tutar serbestin üstünde soluk (yalnız görünüm) · T teminat kutusu iki ayracı okur · "
           f"S emir türü seçicileri 44 pt hücre · N Sanal $ fiyatı cent'le yazılır · "
+          f"E çıplak Int(Double) yok (20 hane çökmez) · "
           f"swiftc {n} vaka")
     return 0
 

@@ -34,4 +34,16 @@ enum SKTutarGirdisi {
     static func okunamaz(_ metin: String) -> Bool {
         !metin.trimmingCharacters(in: .whitespaces).isEmpty && sayi(metin) == nil
     }
+
+    /// 33-delta ŞE1: Piyasa TEMİNATI (Sanal $, gönderimde ×100 P1X). Okunan değer kesin sınırın (2^53 P1X, ŞD5
+    /// `SKTusTakimiGirdisi.kesinMi`) dışındaysa `nil`: kutu `coinValue`yu değiştirmez (eskiden 20 hane → 1e20 → `Int(…)`
+    /// çökmesi). Aşan sayı belirsizle AYNI rolde ele alınır: yazılı ama okunamaz → Short / Long kapalı, söz Onay 296.
+    static func teminat(_ metin: String) -> Double? {
+        sayi(metin).flatMap { SKTusTakimiGirdisi.kesinMi($0, hane: 2) ? $0 : nil }
+    }
+
+    /// Teminat yazılı ama okunamıyor ya da kesin sınırı aşıyor mu? Boş alan okunamaz SAYILMAZ.
+    static func teminatOkunamaz(_ metin: String) -> Bool {
+        !metin.trimmingCharacters(in: .whitespaces).isEmpty && teminat(metin) == nil
+    }
 }

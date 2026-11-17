@@ -1,3 +1,11 @@
+## 2026-11-17 · iOS X401 · 33-delta2 ŞE1 (iniş şartı, taban kaynaklı çökme) · dal `sk-x401-grafik-emir` ← 9be81b74 · NT 666 aynen · **push yok**
+
+| Şart | Kök | Onarım |
+|---|---|---|
+| ŞE1 | Piyasa teminat kutusu `LeverageLimitMarket` yer tutucusu `Int(coinValue)` ve kaydırıcı → metin `Int(newValue)`: kutuya 20 hane → `coinValue` 1e20 → `Int(Double)` tuzağı (9,22e18 üstü / NaN), uygulama çöker | kutu `SKTutarGirdisi.teminat` ile okur (ŞD5 emsali kesin sınır 2^53 P1X, `kesinMi(…, hane: 2)`): aşan sayı `coinValue`ya yazılmaz; `teminatOkunamaz` → aşan metin belirsizle AYNI rol: Short / Long kapalı, söz Onay 296 `sk.terminal.hata.sayi` (`MarketScreenViewModel`in sessiz `return`ü artık ulaşılmaz). Dönüşüm `SKTusTakimiGirdisi.kesinTam` (sıfıra doğru, kesin sınırda, `Int(exactly:)`, aşan → nil: yer tutucu «—», metne dokunulmaz) |
+| Aynı rol taraması | `git grep 'Int('` rol dosyaları: çıplak `Int(Double)` **7 yer** onarıldı — `LeverageLimitMarket` 2 · `LongShortSheet` 4 (MAX fiyat + bakiye, iki limit metni) · `NewTerminalViewModel` alınabilir adet 1; ek olarak `LinearDotsSlider` varsayılan etiketi (a11y değeri her karede, aynı kutunun kaydırıcısı). Üst sınırlar `tavanliTam` (kesin sınıra kırpar, NaN → 0; dev bakiye 0'a inmez). Kalanlar `Int(String)` (tuzaksız) · `TerminalNumpad` `Int(Double(Int) × 0,75/0,5)` (matematikçe sınırda) · zaman / geometri / kaldıraç etiketi (para girdisi değil) | — |
+| Kanıt | swiftc probe E1–E5: 20 hane · 2^53+1 · 1e308 → nil + okunamaz; sınır $90071992547409 okunur, bir üstü değil; kesinTam 12,9 → 12 · −12,9 → −12 · 2^53+2 → nil · NaN / ∞ → nil; tavanliTam 1e20 / ∞ / en büyük sonlu → 2^53, NaN → 0 | x401 nöbeti E yasası (rol dosyalarında çıplak `Int(` yok) · swiftc **49 vaka** · mutasyon **63/63** (53 + M53–M62) · Debug **BUILD SUCCEEDED** (`Package.resolved` temiz) · tam filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` **✅ 666, kırmızı yok** |
+
 ## 2026-11-17 · iOS X401 · 33-delta ŞARTLI → ŞD1 · ŞD2 · ŞD3 · ŞD5 · dal `sk-x401-grafik-emir` ← 9be81b74 (X404 indi; NT 665 + 1 = 666) · **push yok**
 
 | Şart | Kök | Onarım | Commit |

@@ -131,7 +131,8 @@ class NewTerminalViewModel: ObservableObject {
                     }
                 }()
 
-                let affordableByWallet = Int(quoteBalance / price)
+                // 33-delta ŞE1: çıplak `Int(Double)` dev bakiye / küçük fiyatta tuzak; üst sınır kesin sınıra kırpılır.
+                let affordableByWallet = SKTusTakimiGirdisi.tavanliTam(quoteBalance / price)
                 return max(
                     0,
                     min(snapshot.availableForSale, affordableByWallet)

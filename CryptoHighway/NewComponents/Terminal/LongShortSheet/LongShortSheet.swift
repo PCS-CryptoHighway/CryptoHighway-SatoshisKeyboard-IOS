@@ -354,9 +354,10 @@ struct LongShortSheet: View {
             TerminalNumpad(
                 input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,
                 maxValue: isLimitPriceActive
-                    ? Int(marketVM.lastPrice)
+                    ? SKTusTakimiGirdisi.tavanliTam(marketVM.lastPrice)
                     // Girdi sanal $ → MAX da $: P1X bakiye ÷100, tam dolara AŞAĞI.
-                    : Int(((userVM.wallet?.marketAvailableBalance ?? 0) / P1XSymbol.p1xDolar).rounded(.down))
+                    // 33-delta ŞE1: çıplak `Int(Double)` dev / NaN değerde tuzak; üst sınır kesin sınıra kırpılır.
+                    : SKTusTakimiGirdisi.tavanliTam(((userVM.wallet?.marketAvailableBalance ?? 0) / P1XSymbol.p1xDolar).rounded(.down))
             )
             .padding(.top, normalizeHeight(16))
 
@@ -380,7 +381,7 @@ struct LongShortSheet: View {
         .background { DoctrineAtmosphere() }
         .onAppear {
             if selectedOrderType == .limit {
-                limitPriceInput = String(Int(marketVM.lastPrice))
+                limitPriceInput = String(SKTusTakimiGirdisi.tavanliTam(marketVM.lastPrice))   // 33-delta ŞE1
             }
         }
         // Blok 263 — ağ çağrıları ilk kuruluş turundan sonraki tura (`.task`);
@@ -405,7 +406,7 @@ struct LongShortSheet: View {
         .onChange(of: selectedOrderType) { _, newType in
             isLimitPriceActive = false
             if newType == .limit {
-                limitPriceInput = String(Int(marketVM.lastPrice))
+                limitPriceInput = String(SKTusTakimiGirdisi.tavanliTam(marketVM.lastPrice))   // 33-delta ŞE1
             }
         }
         .onChange(of: orderVM.createError != nil) { _, hasError in

@@ -84,7 +84,8 @@ struct LeverageLimitMarket: View {
                 VStack {
                     CustomRoundedTextField(
                         value: $marginUsdInput,
-                        placeholder: "\(Int(coinValue))",
+                        // 33-delta ŞE1: çıplak `Int(Double)` 9,22e18 üstünde / NaN'da tuzak; kesin sınır dışı → «—».
+                        placeholder: SKTusTakimiGirdisi.kesinTam(coinValue).map { String($0) } ?? "—",
                         isFocused: $isCoinFocused,
                         // dalga-8 (h.34): girilen teminat SANAL $'dır
                         // (gönderimde ×100 P1X; slider max = P1X bakiye ÷100).
@@ -96,7 +97,9 @@ struct LeverageLimitMarket: View {
                         // X401 (ek 5 + 33. denetim Ş1): virgül de nokta da okunur — sistem decimalPad'inin ayracı cihaz
                         // bölgesinden gelir. Eskiden `Double(newValue)` «5,5»i okuyamıyor, kaydırıcı ve giden tutar eski
                         // değerde kalıyordu.
-                        if let num = SKTutarGirdisi.sayi(newValue),
+                        // 33-delta ŞE1: kesin sınırı (2^53 P1X) aşan sayı `coinValue`ya yazılmaz (20 hane → `Int` çökmesi);
+                        // aşan metin belirsizle aynı rolde: Short / Long kapalı, söz Onay 296 (`teminatOkunamaz`).
+                        if let num = SKTutarGirdisi.teminat(newValue),
                             num != coinValue
                         {
                             coinValue = num
@@ -122,9 +125,9 @@ struct LeverageLimitMarket: View {
                     .onChange(of: coinValue) {
                         _,
                         newValue in
-                        let textValue = String(
-                            Int(newValue)
-                        )
+                        // 33-delta ŞE1: `Int(newValue)` dev / NaN değerde çöküyordu; kesin sınır dışı → metne dokunulmaz.
+                        guard let tam = SKTusTakimiGirdisi.kesinTam(newValue) else { return }
+                        let textValue = String(tam)
                         if textValue != marginUsdInput {
                             marginUsdInput = textValue
                         }
