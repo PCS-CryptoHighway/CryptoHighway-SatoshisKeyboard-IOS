@@ -757,7 +757,9 @@ fi
 # 2026-11-17 · iOS sk-x394-soz-kararlari (X386 · Ajan Z2b): 655 + x386_ondalik_tus_guard (O emir tuş takımının ondalık tuşu sabit «,» değil, uygulama dilinin ayracı `AppLocale.paraDili.ondalik` TR «,» · EN «.»; kimlik `ondalikKimlik` tek; sabit ayraç tuşu uygulamada 0 · P swiftc 11 vaka: ayraç = tutar metninin ayracı, iki dilin ayracıyla yazılan sayı aynı değere çözülür; mutasyon 7/7) = 656.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #9): 657 (X381) + X394 x394_soz_guard + x386_ondalik_tus_guard = 659.
 # 2026-11-17 · iOS sk-x405-strings-yorum (X405 · Ajan X405): 659 + x405_strings_ayrisma_guard (A1 Apple `plutil` anahtar kümesi = satır başı `"anahtar" =` kümesi, sayı eşit · A2 blok yorumda `/*` yok · A3 tablo boş değil · V1 Localization ≥ 58 tablo EN = TR · V2 ≥ 13000 anahtar · V3 ContentPacks ≥ 40 · V4 DayLedger ≥ 42 · K0 alet sınavı; 730861266 DayLedger'i 2 / 42 okutuyordu; mutasyon 15/15) + gun_defteri_yuzey Y8b (Apple da okuyor) = 660.
-NOBET_TABANI=660
+# 2026-11-17 · iOS sk-x406-imza (X406 · A'2b Y-B1): 659 + x406_imza_kanon_guard (K1 DTO modu tek kapıdan `SKIslemKaydi.kanonModu`, Classic → play · S sunucu `skdenMod` / `modAdi` sözleşmesi · P swiftc 12 vaka, sunucu vektörü Classic aeb300a1 + FUN 9627c3b4 GEÇERLİ; mutasyon 7/7) = 660.
+# 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 660 + x406_imza_kanon_guard = 661.
+NOBET_TABANI=661
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

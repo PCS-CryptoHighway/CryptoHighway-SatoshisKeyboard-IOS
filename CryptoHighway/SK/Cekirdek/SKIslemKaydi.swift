@@ -72,6 +72,20 @@ public enum SKIslemKaydi {
         v1Alanlari(t) + ["mode=\(t.mode)", "waived=\(t.waived)", "pnlPct=\(sayi(t.pnlPct))"]
     }
 
+    /// Kapanış DTO'sunun `mode`u → kanondaki mod adı (X406, 2026-11-17).
+    ///
+    /// Sunucu kanonu satırın `skMode`'undan kurar (Server `terminal.adapter.ts`
+    /// `skdenMod`: RANKED → `craft`, öteki her şey → `play`); DTO ise ekrana
+    /// `classic` yazar (`terminal.service.ts` `modAdi`). Classic satırı
+    /// (`skMode` null) kanonda **`play`**dır. Eski eşleme (`SKMod(rawValue:)`
+    /// olmayınca adı aynen bırakmak) Classic'i `mode=classic` diye kurdu ve
+    /// her Classic kaydı yerelde «GEÇERSİZ» çıktı (A'2b Y-B1).
+    /// Bilinmeyen ad eşlenmez, aynen kalır → imza tutmaz (uydurma eşleme yok).
+    public static func kanonModu(_ dtoModu: String) -> String {
+        if dtoModu == "classic" { return SKMod.fun.prototipAdi }
+        return SKMod(rawValue: dtoModu)?.prototipAdi ?? dtoModu
+    }
+
     /// İmzalanan kanonik dize.
     public static func kanonik(_ t: SKKapanmisIslem) -> String {
         bugunkuAlanlar(t).joined(separator: "|") + "|costs=\(sayi(t.maliyetToplami))"

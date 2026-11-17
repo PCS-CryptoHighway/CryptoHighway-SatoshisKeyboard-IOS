@@ -12,7 +12,9 @@
 //  ═══ DTO → KANON (Server `tests/sk/sk-terminal.test.ts` `dtodanKayit`) ════
 //  `margin = marginUsd` · `size = sizeUsd` · `payout = payoutUsd` ·
 //  `pnlNet = pnlNetUsd` · `openedAt/closedAt` ISO → ms · `mode` fun → play,
-//  ranked → craft (`SKMod.prototipAdi`) · `waived = false` · `costs.total`.
+//  ranked → craft, **classic → play** (`SKIslemKaydi.kanonModu`; sunucu
+//  `skdenMod` Classic satırını `play` imzalar — X406) · `waived = false` ·
+//  `costs.total`.
 //  Bir sayı bir basamak oynarsa imza tutmaz — biçim sözleşmenin parçasıdır.
 //
 //  ═══ İMZASIZ KAYIT (S1-b.2 K4) ═════════════════════════════════════════════
@@ -31,7 +33,7 @@ enum SKIslemDogrulama {
     static func kanonikKayit(_ t: SKKapaliIslemDTO) -> SKKapanmisIslem? {
         guard let acilis = SKZamanYazisi.tarih(t.openedAt), let kapanis = SKZamanYazisi.tarih(t.closedAt)
         else { return nil }
-        let mod = SKMod(rawValue: t.mode)?.prototipAdi ?? t.mode
+        let mod = SKIslemKaydi.kanonModu(t.mode)
         return SKKapanmisIslem(
             id: t.id, marketId: t.marketId, side: t.side, leverage: t.leverage,
             margin: t.marginUsd, size: t.sizeUsd, entryPrice: t.entryPrice, exitPrice: t.exitPrice,
