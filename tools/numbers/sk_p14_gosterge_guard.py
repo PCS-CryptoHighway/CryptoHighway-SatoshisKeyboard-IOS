@@ -129,6 +129,9 @@ X347_EK = ("                            // X347 (plan § 0.3 rol kuralı): saya�
            "                                                : g.siradakiParcaMs != nil ? AppLocale.t(\"sk.train.ikiplan.fiyatBekleniyor\", value: \"WAITING FOR PRICE\")\n"
            "                                                : g.turBitisMs == nil ? AppLocale.t(\"sk.train.ikiplan.kapaniyor\", value: \"ENDING…\")\n"
            "                                                : SKM3Bicim.geriSayimSesli(0))\n")
+# X347b (denetim tur 14 delta 1b, orkestra «UYGULA»): parça geçişinde takvim yeni hedefle kurulur — sayaç takviminin
+# kapanışından hemen sonra TEK satır kimlik. Özetten önce çıkarılır; başka her bayt aynı kalır.
+X347B_KIMLIK = "                .id(sayac.hedefMs)   // X347b: parça geçişinde hedef değişir — takvim yeni hedefle kurulur (eski yineleyici 60 sn adımda kalmaz)\n"
 # `git show ca16dc15:CryptoHighway/SK/Train/SKP06Parcalari.swift | shasum -a 256`
 P06PAR_TABAN_OZET = "fc1ab71827648c0af1e480c6f26880c7c845ebfead26d3f1320abfbb7ebf689d"
 BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,\n"
@@ -259,9 +262,11 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
     # X347: sayaç ortak biçimde (iki ifade birer kez) + VoiceOver etiketi; ikisi geri alınınca P06 tabanı.
     if any(yay.count(yeni) != 1 for yeni, _ in X347_SAYAC) or yay.count(X347_EK) != 1 or "SKIkiPlanSunum.sure(" in yay:
         yasa["G3"].append("P06 sayacı ortak geri sayım biçiminde değil (`SKM3Bicim.geriSayim` × 2 + VoiceOver etiketi; X347)")
+    if yay.count(X347B_KIMLIK) != 1 or not re.search(r"\n                }\n" + re.escape(X347B_KIMLIK), yay):
+        yasa["G3"].append("P06 sayaç takvimi parça geçişinde yeniden kurulmuyor (takvim kapanışının hemen ardında `.id(sayac.hedefMs)` yok; X347b)")
     for yeni, eski in X347_SAYAC:
         taban = taban.replace(yeni, eski, 1)
-    taban = taban.replace(X347_EK, "", 1)
+    taban = taban.replace(X347_EK, "", 1).replace(X347B_KIMLIK, "", 1)
     if hashlib.sha256(taban.encode("utf-8")).hexdigest() != P06_TABAN_OZET:
         yasa["G3"].append("dağıtım satırları dışında SKKalipZamanaYayma.swift değişmiş — P06 dalı bayt bayt aynı değil")
 

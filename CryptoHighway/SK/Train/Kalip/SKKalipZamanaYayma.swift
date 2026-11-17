@@ -103,6 +103,7 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
                                                 : SKM3Bicim.geriSayimSesli(0))
                     }
                 }
+                .id(sayac.hedefMs)   // X347b: parça geçişinde hedef değişir — takvim yeni hedefle kurulur (eski yineleyici 60 sn adımda kalmaz)
                 Spacer(minLength: normalizeWidth(8))
                 VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                     Text(verbatim: String(format: AppLocale.t("sk.train.ikiplan.canli", value: "LIVE %@"), sembol))

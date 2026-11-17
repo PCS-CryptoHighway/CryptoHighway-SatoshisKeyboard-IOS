@@ -54,6 +54,10 @@ MUTANTLAR = [
      "                            .accessibilityLabel(kalanMs > 0 ? SKM3Bicim.geriSayim(kalanMs / 1_000)\n"),
     ("M10d X347 istisnasının yanında başka bayt değişti (sayaç rengi)", YAY, ".foregroundStyle(SKTrainRolSunum.geriSayimRengi(kalan: kalanMs / 1_000)).skTekSatir()",
      ".foregroundStyle(Color.rdlAmber).skTekSatir()"),
+    # X347b: parça geçişinde takvim kimliği (tek satır istisna).
+    ("M10e P06 takvim kimliği söküldü (parça geçişinde eski hedef, saniye ≤ 60 sn donar)", YAY,
+     "                .id(sayac.hedefMs)   // X347b: parça geçişinde hedef değişir — takvim yeni hedefle kurulur (eski yineleyici 60 sn adımda kalmaz)\n", ""),
+    ("M10f kimlik satırının yanında başka bayt değişti (kimlik yanlış değere)", YAY, ".id(sayac.hedefMs)", ".id(sayac.etiket)"),
     # ── G4 · renk ──
     ("M11 pahalı zarar rengi (pilot kırmızısı)", PAR, "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : .rdlSoluk }",
      "static func renk(_ b: SKP14Kip.Bolge?) -> Color { b == .ucuz ? .rdlVeri : b == .pahali ? .rdlZarar : .rdlSoluk }"),
