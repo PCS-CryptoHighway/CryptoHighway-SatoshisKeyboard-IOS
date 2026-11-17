@@ -239,9 +239,12 @@ def main() -> int:
             yasa["L"].append("basamak kapsayıcısında `.fixedSize` (K2′: hep ilk aday seçilir, kutular taşar)")
     # tur 16 delta 2 K2″: çağrı yerinde yatay sabitleme basamak kararını öldürür (hep ilk aday, kutular taşar)
     i_cagri = emir.find("            tutarVeLimitKutulari\n")
-    zincir = emir[i_cagri:emir.find(".padding(.top, normalizeHeight(24))", i_cagri)] if i_cagri >= 0 else ""
+    # K2‴ (tur 16 delta 3): pencere `.padding(.top…)` satırında bitiyordu; ondan SONRA eklenen `.fixedSize()`
+    # görünmüyordu. Pencere bir sonraki kardeş öğeye (`Spacer(minLength: 0)`) dek uzar; kardeş yoksa 🔴.
+    i_kardes = emir.find("\n            Spacer(minLength: 0)", i_cagri) if i_cagri >= 0 else -1
+    zincir = emir[i_cagri:i_kardes] if i_cagri >= 0 and i_kardes > i_cagri else ""
     if not zincir or zincir.count(".fixedSize(horizontal: false, vertical: true)") != 1 or len(re.findall(r"\.fixedSize\(", zincir)) != 1:
-        yasa["L"].append("çağrı yerinde yalnız dikey `.fixedSize(horizontal: false, vertical: true)` olmalı (K2″: yatay sabitleme yasak)")
+        yasa["L"].append("çağrı yerinde (kardeş `Spacer`a dek) yalnız dikey `.fixedSize(horizontal: false, vertical: true)` olmalı (K2″ · K2‴: yatay sabitleme yasak)")
     if "static let tabanPunto: CGFloat = 32" not in emir or "yanYanaPuntolari" in emir:
         yasa["L"].append("taban punto 32 değil ya da eski punto basamağı (32 → 28 → 24, Onay 292 RET B) duruyor")
     if re.search(r"minimumScaleFactor\(\s*(?:olcekli\s*\?\s*)?0\.\d", emir):
