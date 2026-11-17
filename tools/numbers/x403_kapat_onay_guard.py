@@ -5,8 +5,9 @@
 TF 2017 A'2a gözlemi: Piyasa'daki «Tümünü Kapat» onay sormadan bütün açık pozisyonları kapatıyordu
 (`DELETE /active-intel/close-all`), Pro'daki ACTION · TÜMÜNÜ KAPAT aynı eylem için onay sayfası açıyor. Aynı rol,
 iki davranış; geri alınamaz toplu eylem (D4 «Irreversible actions. Talk to human.»). Onay 294: Pro'nun sayfası
-paylaşılan bir görünüme taşınır (onay eylemi dışarıdan), Piyasa «Tümünü Kapat» onu açar; Pro piksel aynı, yeni bayt
-yok. Onay 295 § 5 Ş1: sayfadaki sayı sunucunun kapatacağı küme (`signalLocked != true`, tam liste; 20'şer sayfa).
+paylaşılan bir görünüme taşınır (onay eylemi dışarıdan), Piyasa «Tümünü Kapat» onu açar; taşımada Pro piksel aynıydı,
+yeni bayt yok. X411 (son tarama ✗5, rol kuralı): tablonun adı 14 → 12 (`.satirMetni`), değeri 14 → 18 (`.buyukDeger`)
+— Pro'da da görünür; baytlar aynı. Onay 295 § 5 Ş1: sayfadaki sayı sunucunun kapatacağı küme (`signalLocked != true`, tam liste; 20'şer sayfa).
 
 ═══ YASALAR ══════════════════════════════════════════════════════════════════
   P1 · TEK GÖVDE          — `SKKapatOnaySayfasi` var; `CryptoView` gövdeyi kendi çizmez (başlık / hata bandı /

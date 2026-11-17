@@ -282,6 +282,8 @@ private struct SKBildirimTostuHost: View {
             }
             Spacer(minLength: 0)
         }
+        // X411 · 38. denetim Ş3: tost üst camın ALTINDA belirir (çubuğu örtmez) — `SKUstCamOlcusu`.
+        .padding(.top, SKUstCamOlcusu.ortak.boy)
     }
 
     @ViewBuilder private var barbell: some View {

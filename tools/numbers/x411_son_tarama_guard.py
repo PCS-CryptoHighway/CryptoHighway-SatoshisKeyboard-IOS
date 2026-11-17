@@ -15,8 +15,8 @@
 
   K  KLAVYE  — `Market.body`nin dış `GeometryReader { geo in … }` kapanışını İZLEYEN ilk modifier
               `.ignoresSafeArea(edges: .bottom)` (bölge kısıtsız: `.keyboard` tek başına ölçüldü, işe yaramadı);
-              içteki VStack ile ZStack `.ignoresSafeArea(.keyboard, edges: .bottom)` (iki site) ve kontrollerin alt payı `keyboard.height`
-              (klavyeyi ekran taşır); X400 şart A: `basUzanir` iOS 17'de `false` (aynı `#available(iOS 18.0, *)`).
+              içteki VStack ile ZStack `.ignoresSafeArea(.keyboard, edges: .bottom)` (iki site) ve kontrollerin alt payı
+              klavye açıkken `klavyePayi` (klavyeyi ekran taşır); X400 şart A: `basUzanir` iOS 17'de `false` (aynı `#available(iOS 18.0, *)`).
   B  BALON   — `ToastMessageView`: dosyada `lineLimit(1)` ve `minimumScaleFactor` YOK; iki `Text` de
               `.lineLimit(Self.balonSatirSiniri)` + `.fixedSize(horizontal: false, vertical: true)`; sınır ≥ 2; zemin
               katmanları `RoundedRectangle(cornerRadius: normalize(Self.balonKosesi)` (Capsule zemini yok). Rol taraması:
@@ -25,6 +25,18 @@
               `.kapatTabloDegeri(renk:`; ad = `.rdlYazi(.satirMetni)`, değer = `.rdlYazi(.buyukDeger)` + `lineLimit(1)`
               + `.fixedSize(horizontal: true, vertical: false)`; iki değer de `.layoutPriority(1)`; uPnL yaş katmanını korur
               (`.skPnlYasi(an: pnlAn` X165).
+  P  PENCERE (38. denetim Ş1) — klavye açıkken baş sabit kalsaydı pencere ≈ 20–45 pt: 32 pt tepe boşluğu + yarım
+              aralık çipi. Klavye açılınca sayfa grafiğe kayar, grafik pencereyi doldurur: `grafikKlavyeyiDoldurur`
+              `basUzanir` + `keyboard.height > 0` + `klavyeliPencere` taşır; grafik boyu
+              `grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu` (bölümün kendi payı `grafikEki` ölçülür); grafik `.id(Self.grafikCapasi)`; kabın
+              `onChange(of: keyboard.height > 0)`ı `guard basUzanir` ile `proxy.scrollTo(acik ? Self.grafikCapasi : "top"`;
+              klavyeli pencere ölçümü ayrı (`klavyeliPencere = h`), açık pencere donuk.
+  T  TAMAM (X413) — tek «Tamam»: `CustomRoundedTextField` sistem çubuğunu `isFocused && sistemTamami` ile verir;
+              `LeverageLimitMarket`teki her `CustomRoundedTextField(` `sistemTamami: !skKabukIcinde` geçirir (SK'de
+              yığının `SKKlavyeCubugu`); çubuk üst kenarını `SKKlavye.ortak.cubukYaz(` ile yazar; Piyasa kontrolleri
+              `klavyePayi`yla biter: SK'de `UIScreen.main.bounds.height - k.cubukUstY`, değilse `keyboard.height`.
+  Ü  ÜST ÇUBUK (38. denetim Ş3) — bildirim tostu üst camın ALTINDA: `SKCamCubuk` boyunu `SKUstCamOlcusu.ortak.yaz(`
+              ile yazar; `SKBildirimTostuHost` tost kabı `.padding(.top, SKUstCamOlcusu.ortak.boy)`.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, gövdeler bulunur; okunamayan = ⚪ (rc 2).
 
 Kök: `SK_X411_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -40,11 +52,19 @@ KOK = Path(os.environ.get("SK_X411_KOK") or Path(__file__).resolve().parents[2])
 UYG = KOK / "CryptoHighway"
 PIYASA = UYG / "View/Main/Market/Market.swift"
 BALON = UYG / "NewComponents/Common/ToastMessageView.swift"
+ALAN = UYG / "Components/CryptoMarket/CustomRoundedTextField.swift"
+KALDIRAC = UYG / "Components/CryptoMarket/LeverageLimitMarket.swift"
+SAYI_KLAVYESI = UYG / "SK/Bilesen/SKSayiKlavyesi.swift"
+KABUK = UYG / "SK/Kabuk/SKKabuk.swift"
+KOK_KATMANI = UYG / "SK/Kabuk/SKKokKatmani.swift"
 SAYFA = UYG / "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 
 YASALAR = {"K": "Piyasa klavyesi: dış kap alt güvenli alanı yok sayar",
            "B": "bilgi balonu sarar, küçültmez",
            "R": "kapat sayfası tablosu tek rol",
+           "P": "klavyeli Piyasa: grafik pencereyi doldurur",
+           "T": "tek «Tamam» (X413)",
+           "Ü": "bildirim tostu üst camın altında",
            "V1": "ölçülebilirlik"}
 
 
@@ -114,8 +134,34 @@ def klavye(yasa: dict) -> None:
     if ic.count(".ignoresSafeArea(.keyboard, edges: .bottom)") != 2:
         yasa["K"].append("içteki iki kap (VStack + ZStack) klavyeyi yok saymıyor "
                          f"(`.ignoresSafeArea(.keyboard, edges: .bottom)` × {ic.count('.ignoresSafeArea(.keyboard, edges: .bottom)')}, beklenen 2)")
-    if not re.search(r"\.padding\(\.bottom,\s*keyboard\.height\s*>\s*0\s*\?\s*keyboard\.height\s*:", ic):
-        yasa["K"].append("emir kontrollerinin alt payı `keyboard.height` değil (klavyeyi ekran taşımalı)")
+    if not re.search(r"\.padding\(\.bottom,\s*keyboard\.height\s*>\s*0\s*\?\s*klavyePayi\s*:", ic):
+        yasa["K"].append("emir kontrollerinin alt payı klavye açıkken `klavyePayi` değil (klavyeyi ekran taşımalı)")
+    kp = fonksiyon(s, "private var klavyePayi: CGFloat {")
+    if kp is None:
+        yasa["V1"].append("Market.klavyePayi bulunamadı")
+    elif not ("if skKabukIcinde, k.acik, k.cubukUstY > 0 {" in kp
+              and "UIScreen.main.bounds.height - k.cubukUstY" in kp
+              and kp.rstrip("}").rstrip().endswith("return keyboard.height")):
+        yasa["T"].append("`klavyePayi` SK'de «Tamam» çubuğunun üst kenarında, değilse klavyede bitmiyor")
+    # P · Ş1
+    gd = fonksiyon(s, "private var grafikKlavyeyiDoldurur: Bool {")
+    if gd is None:
+        yasa["V1"].append("Market.grafikKlavyeyiDoldurur bulunamadı")
+    elif re.sub(r"\s+", " ", gd.strip("{} \n")) != "basUzanir && keyboard.height > 0 && klavyeliPencere > 0":
+        yasa["P"].append(f"`grafikKlavyeyiDoldurur` = «{gd.strip('{} ')[:80]}» (beklenen basUzanir && keyboard.height > 0 && klavyeliPencere > 0)")
+    if "yukseklik: grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu," not in s:
+        yasa["P"].append("grafik boyu klavyede pencereyi doldurmuyor (pencere − bölüm payı)")
+    if "grafikEki = ek" not in s:
+        yasa["P"].append("grafik bölümünün payı ölçülmüyor (`grafikEki`): saat etiketleri şeridin altında kalır")
+    if ".id(Self.grafikCapasi)" not in s:
+        yasa["P"].append("grafiğin kaydırma çapası yok")
+    oc = s.find(".onChange(of: keyboard.height > 0) { _, acik in")
+    blok = s[oc:s.find("\n        }\n", oc)] if oc >= 0 else ""
+    if not blok or "guard basUzanir else { return }" not in blok \
+            or 'proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)' not in blok:
+        yasa["P"].append("klavye açılınca grafiğe / kapanınca tepeye kaydırma yok (ya da `basUzanir` kapısız)")
+    if not re.search(r"if keyboard\.height > 0 \{[^}]*klavyeliPencere = h", s):
+        yasa["P"].append("klavyeli pencere ölçülmüyor (`klavyeliPencere = h`)")
     bu = fonksiyon(s, "private var basUzanir: Bool {")
     if bu is None:
         yasa["V1"].append("basUzanir bulunamadı")
@@ -218,11 +264,54 @@ def rol(yasa: dict) -> None:
         yasa["R"].append("`kapatTabloDegeri` tek satır + yatay `fixedSize` değil (değer küçülür / kesilir)")
 
 
+def tamam(yasa: dict) -> None:
+    try:
+        alan = kodsuz(ALAN.read_text(encoding="utf-8"))
+        kal = kodsuz(KALDIRAC.read_text(encoding="utf-8"))
+        sk = kodsuz(SAYI_KLAVYESI.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"X413 dosyası okunamadı: {e}")
+        return
+    if "if isFocused && sistemTamami {" not in alan or "var sistemTamami: Bool = true" not in alan:
+        yasa["T"].append("`CustomRoundedTextField` sistem «Tamam»ını `sistemTamami` kapısız veriyor")
+    cagri = [m.start() for m in re.finditer(r"CustomRoundedTextField\(", kal)]
+    if not cagri:
+        yasa["V1"].append("LeverageLimitMarket'te alan bulunamadı")
+    for k, c in enumerate(cagri):
+        son = kal.find("\n                    )", c)
+        if "sistemTamami: !skKabukIcinde" not in kal[c:son if son > 0 else len(kal)]:
+            yasa["T"].append(f"LeverageLimitMarket alanı #{k + 1} SK'de sistem «Tamam»ını da veriyor (iki «Tamam»)")
+    if "@Environment(\\.skKabukIcinde) private var skKabukIcinde" not in kal:
+        yasa["T"].append("LeverageLimitMarket SK yığınını okumuyor (`skKabukIcinde`)")
+    cb = fonksiyon(sk, "struct SKKlavyeCubugu: View {")
+    if cb is None or "SKKlavye.ortak.cubukYaz(" not in cb:
+        yasa["T"].append("`SKKlavyeCubugu` üst kenarını yazmıyor (Piyasa kontrolleri çubuğun altında kalır)")
+
+
+def ust_cubuk(yasa: dict) -> None:
+    try:
+        kb = kodsuz(KABUK.read_text(encoding="utf-8"))
+        kk = kodsuz(KOK_KATMANI.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"Ş3 dosyası okunamadı: {e}")
+        return
+    cc = fonksiyon(kb, "struct SKCamCubuk: View {")
+    if cc is None or "SKUstCamOlcusu.ortak.yaz(" not in cc:
+        yasa["Ü"].append("`SKCamCubuk` boyunu yazmıyor (`SKUstCamOlcusu`)")
+    t = fonksiyon(kk, "@ViewBuilder private var tost: some View {")
+    if t is None:
+        yasa["V1"].append("SKBildirimTostuHost.tost bulunamadı")
+    elif ".padding(.top, SKUstCamOlcusu.ortak.boy)" not in t:
+        yasa["Ü"].append("bildirim tostu üst camın altına inmiyor (çubuğun üstüne biner)")
+
+
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in YASALAR}
     klavye(yasa)
     balon(yasa)
     rol(yasa)
+    tamam(yasa)
+    ust_cubuk(yasa)
     kirmizi = False
     for k, ad in YASALAR.items():
         if yasa[k]:

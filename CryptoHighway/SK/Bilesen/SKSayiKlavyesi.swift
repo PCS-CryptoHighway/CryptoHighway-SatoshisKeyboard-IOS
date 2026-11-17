@@ -18,6 +18,9 @@
 //       ⚠ SwiftUI `.toolbar(placement: .keyboard)` SK kabuğunda ÇİZİLMEDİ
 //       (SK-m1c, iOS 27, 2026-09-29 ölçüldü: klavye açık, çubuk yok) — o
 //       yüzden sistem araç çubuğuna değil kendi insetimize dayanır.
+//       X413 (2026-11-17, SK-ork-2017): artık ÇİZİLİYOR (cam hap) — Piyasa'da
+//       iki «Tamam» üst üste duruyordu. SK yığınında `CustomRoundedTextField`
+//       sistem çubuğunu vermez (`sistemTamami: false`); tek «Tamam» bu çubuk.
 //    2. Odak dışı dokunuş: pencereye ham dokunuş İZLEYİCİSİ (hiç tanımaz →
 //       hiçbir jesti engellemez, engellenemez; WKWebView grafiği tap
 //       tanıyıcıyı yutuyordu — ölçüldü). Başka bir metin alanına dokunuş
@@ -27,9 +30,9 @@
 //  Uygulandığı kaplar: `SKTerminalKoku` (TEMİNAT · KÂR AL · ZARAR DURDUR ·
 //  TRAILING) · `SKManipulasyonKoku` (piyasa girdileri) · Item Terminal
 //  (`BuyItemSheet` BID/ASK · `OpenMerchant` fiyat/adet/toplam ·
-//  `InsufficientBalanceSheet` BID/ASK). Pro'nun `CustomRoundedTextField`i
-//  kendi araç çubuğunu taşır; etiketi aynı anahtara bağlandı ve dışarı
-//  dokunuş kapısı alanın kendisinde.
+//  `InsufficientBalanceSheet` BID/ASK). `CustomRoundedTextField` sayfada
+//  (TP/SL) ve Classic'te kendi araç çubuğunu taşır; SK yığınında (Piyasa
+//  emir alanları) taşımaz (X413); dışarı dokunuş kapısı alanın kendisinde.
 //
 
 import SwiftUI
@@ -74,6 +77,8 @@ struct SKKlavyeCubugu: View {
         // Üst çubuğun cam rolü (`SKCamZemin`: malzeme + `rdlCam`) — arkadaki içerik okunmaz.
         .background { Rectangle().fill(.ultraThinMaterial).overlay(Color.rdlCam) }
         .overlay(alignment: .top) { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }
+        // X413: üst kenar klavyeyi kendisi taşıyan ekrana (Piyasa) — kontroller çubuğun altında kalmaz.
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { SKKlavye.ortak.cubukYaz($0) }
     }
 }
 
@@ -104,6 +109,9 @@ final class SKKlavye {
     static let ortak = SKKlavye()
 
     private(set) var acik = false
+    /// X413 — «Tamam» çubuğunun (`SKKlavyeCubugu`) ekrandaki üst kenarı (global, pt). Klavyeyi kendisi taşıyan
+    /// ekran (Piyasa, `Market.klavyePayi`) kontrollerini bu kenarın üstünde bitirir; çubuk yokken 0.
+    private(set) var cubukUstY: CGFloat = 0
     @ObservationIgnored private var gozculer: [NSObjectProtocol] = []
 
     private init() {
@@ -118,7 +126,16 @@ final class SKKlavye {
         ]
     }
 
-    private func yaz(_ v: Bool) { if acik != v { acik = v } }
+    private func yaz(_ v: Bool) {
+        if acik != v { acik = v }
+        if !v, cubukUstY != 0 { cubukUstY = 0 }
+    }
+
+    /// X413 — çubuğun üst kenarını yazar (≥ 1 pt değişimde; kare başına yayın yok).
+    func cubukYaz(_ y: CGFloat) {
+        guard abs(y - cubukUstY) >= 1 else { return }
+        cubukUstY = y
+    }
 
     /// İlk yanıtlayıcıyı bırakır (hangi alan odaktaysa).
     static func kapat() {

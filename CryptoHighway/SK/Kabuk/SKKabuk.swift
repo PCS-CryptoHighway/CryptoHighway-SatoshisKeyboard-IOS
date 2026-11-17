@@ -402,6 +402,22 @@ struct SKCamCubuk: View {
             SKDevirSeridi()
         }
         .background(SKCamZemin())
+        // X411 · 38. denetim Ş3: camın boyu bildirim tostuna — tost çubuğun ÜSTÜNE değil ALTINA iner.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { SKUstCamOlcusu.ortak.yaz($0) }
+    }
+}
+
+/// X411 · 38. denetim Ş3 (TF 2017 son tarama ✗4'ün ikinci yarısı) — SK üst camının (çubuk + ray + şeritler) boyu.
+/// Bildirim tostu (`SKBildirimTostuHost`) bu kadar aşağıda belirir: tost üst çubuğun üstüne binip ≡ / zil kenarlarını
+/// yarım örtüyordu (`son-tarama-85860e80/tr/w3-limit-fiyat-dokunus.png`). Emsal: Train olay tostu (`SKTrainToast`)
+/// içeriğin üstünde, çubuğun altında. Yalnız ≥ 1 pt değişimde yazılır (kare başına yayın yok).
+@MainActor @Observable
+final class SKUstCamOlcusu {
+    static let ortak = SKUstCamOlcusu()
+    private(set) var boy: CGFloat = 0
+    func yaz(_ h: CGFloat) {
+        guard abs(h - boy) >= 1 else { return }
+        boy = h
     }
 }
 

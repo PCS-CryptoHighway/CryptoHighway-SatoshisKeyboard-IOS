@@ -21,6 +21,10 @@ PI = "View/Main/Market/Market.swift"
 BA = "NewComponents/Common/ToastMessageView.swift"
 SA = "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 KK = "SK/Kabuk/SKKokKatmani.swift"
+AL = "Components/CryptoMarket/CustomRoundedTextField.swift"
+LM = "Components/CryptoMarket/LeverageLimitMarket.swift"
+SY = "SK/Bilesen/SKSayiKlavyesi.swift"
+KB = "SK/Kabuk/SKKabuk.swift"
 
 DIS = "        .ignoresSafeArea(edges: .bottom)\n    }\n\n    // MARK: - Subviews"
 
@@ -36,7 +40,7 @@ MUTANTLAR = [
      "                }\n", "K"),
     ("M5b ZStack klavyeyi yok saymaz", PI, "            .ignoresSafeArea(edges: .bottom)\n            .ignoresSafeArea(.keyboard, edges: .bottom)\n",
      "            .ignoresSafeArea(edges: .bottom)\n", "K"),
-    ("M6 kontrollerin payı sabit", PI, ".padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))",
+    ("M6 kontrollerin payı sabit", PI, ".padding(.bottom, keyboard.height > 0 ? klavyePayi : normalizeHeight(82))",
      ".padding(.bottom, normalizeHeight(82))", "K"),
     ("M7 X400 şart A: iOS 17'de baş uzanır", PI, "        if #available(iOS 18.0, *) { return true }\n        return false",
      "        return true", "K"),
@@ -66,6 +70,33 @@ MUTANTLAR = [
     ("M20 adet önceliksiz", SA, ".kapatTabloDegeri(renk: Color.rdlMetin)\n                        .layoutPriority(1)\n",
      ".kapatTabloDegeri(renk: Color.rdlMetin)\n", "R"),
     ("M21 uPnL yaşsız", SA, "                        .skPnlYasi(an: pnlAn, hiza: .trailing)\n", "", "R"),
+    # P · 38. denetim Ş1
+    ("M24 doldurma iOS 17'de de", PI, "basUzanir && keyboard.height > 0 && klavyeliPencere > 0",
+     "keyboard.height > 0 && klavyeliPencere > 0", "P"),
+    ("M25 grafik boyu klavyede sabit", PI, "yukseklik: grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu,",
+     "yukseklik: piyasaGrafikBoyu,", "P"),
+    ("M25b bölüm payı düşülmez", PI, "klavyeliPencere - grafikEki : piyasaGrafikBoyu,", "klavyeliPencere : piyasaGrafikBoyu,", "P"),
+    ("M25c bölüm payı ölçülmez", PI, "                    grafikEki = ek\n", "", "P"),
+    ("M26 grafik çapasız", PI, "                .id(Self.grafikCapasi)   // Ş1: klavye açılınca kaydırma buraya\n", "", "P"),
+    ("M27 klavyede grafiğe kaymaz", PI, 'proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)',
+     'proxy.scrollTo("top", anchor: .top)', "P"),
+    ("M28 kaydırma kapısız", PI, "            guard basUzanir else { return }\n            if !acik { klavyeliPencere = 0 }\n",
+     "            if !acik { klavyeliPencere = 0 }\n", "P"),
+    ("M29 klavyeli pencere ölçülmez", PI, "if abs(h - klavyeliPencere) >= 1 { klavyeliPencere = h }", "_ = h", "P"),
+    # T · X413
+    ("M30 sistem Tamamı kapısız", AL, "if isFocused && sistemTamami {", "if isFocused {", "T"),
+    ("M31 limit alanı iki Tamam", LM, "isFocused: $isLimitFocused,\n                        sistemTamami: !skKabukIcinde",
+     "isFocused: $isLimitFocused,\n                        sistemTamami: true", "T"),
+    ("M31b tutar alanı iki Tamam", LM, "prefix: P1XSymbol.isaret,\n                        sistemTamami: !skKabukIcinde",
+     "prefix: P1XSymbol.isaret,\n                        sistemTamami: true", "T"),
+    ("M32 çubuk kenarı yazılmaz", SY,
+     "        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { SKKlavye.ortak.cubukYaz($0) }\n", "", "T"),
+    ("M33 kontroller çubuğun altında", PI, "return max(keyboard.height, UIScreen.main.bounds.height - k.cubukUstY)",
+     "return keyboard.height", "T"),
+    # Ü · 38. denetim Ş3
+    ("M34 tost çubuğun üstünde", KK, "        .padding(.top, SKUstCamOlcusu.ortak.boy)\n", "", "Ü"),
+    ("M35 cam boyu yazılmaz", KB,
+     "        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { SKUstCamOlcusu.ortak.yaz($0) }\n", "", "Ü"),
     # V1
     ("M22 sayfa yok", SA, None, None, "V1"),
     ("M23 balon yok", BA, None, None, "V1"),

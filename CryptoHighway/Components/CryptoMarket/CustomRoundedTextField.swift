@@ -20,6 +20,10 @@ struct CustomRoundedTextField: View {
     var suffix: String? = nil
     /// Önek birim (sanal `$` önde durur, KARAR 52 c: "$ her iki dilde önde").
     var prefix: String? = nil
+    /// X413 (son tarama · 38. denetim) — sistemin klavye araç çubuğundaki «Tamam». SK yığınında `false`: orada
+    /// «Tamam»ı `SKAltKapsul` → `SKKlavyeCubugu` çizer (rol kuralı, `SKSayiKlavyesi.swift` başlığı: her sayı alanı
+    /// TEK çözüm); ikisi birden iki «Tamam»ı üst üste koyuyordu. Sayfalar (TP/SL) ve Classic `true` kalır.
+    var sistemTamami: Bool = true
 
     /// Önek/sonek birim etiketi — iki uç tek görünümden (aynı punto, aynı ton).
     private func birimEtiketi(_ metin: String) -> some View {
@@ -57,7 +61,7 @@ struct CustomRoundedTextField: View {
                         // ODAKTAKİ alan öğe verir — ekranda iki alan varken
                         // (LeverageLimitMarket, TpSl) iki DONE üst üste binmesin;
                         // etiket yerelleştirildi (`sk.klavye.tamam`, EN Done · TR Tamam).
-                        if isFocused {
+                        if isFocused && sistemTamami {
                             ToolbarItemGroup(placement: .keyboard) {
                                 Spacer()
                                 // his:[YOK]

@@ -36,6 +36,8 @@ struct Market: View {
     @Environment(\.skCubukIcerikte) private var cubukIcerikte
     @Environment(\.skSeciliDunya) private var skDunya
     @Environment(\.skEtkinCip) private var skEtkinCip
+    /// X413 — SK yığınında mı: «Tamam» yığının çubuğunda (`SKKlavyeCubugu`), kontroller onun üstünde biter.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
     /// X400 — başın (çubuk + başlık + skor) boyu: kaydırma kabı başın altına bu kadar uzanır, içerik bu kadar boşlukla
     /// başlar. Yalnız ≥ 1 pt değişimde yazılır (X365 ölçü dersi: alt-nokta oynaması gövdeyi yeniden koşturmaz).
     @State private var piyasaBasBoyu: CGFloat = 0
@@ -92,6 +94,27 @@ struct Market: View {
     @State private var piyasaPencereBoyu: CGFloat = 0
     @State private var piyasaGrafikTepesi: CGFloat = 0
     @State private var piyasaSekmeBoyu: CGFloat = 0
+    /// X411 · 38. denetim Ş1 — klavye açıkken kaydırma penceresinin boyu (baş kayınca görünen alan). Klavyeyle baş
+    /// sabit kalsaydı pencere ≈ 20–45 pt kalıyordu: aralık çiplerinin 32 pt tepe boşluğu + yarım çip (boş bant, kesik
+    /// yazı). Klavye açılınca sayfa grafiğe kayar (baş içerikle gider, plan § 0.3 Chrome KARARI) ve grafik pencereyi
+    /// TAM doldurur: klavyede tutarı yazan oyuncu canlı fiyatı görür, yarım satır yok.
+    @State private var klavyeliPencere: CGFloat = 0
+    /// Ş1 — grafik bölümünün `yukseklik`ten fazlası (kendi iç payı); klavyede pencereden düşülür.
+    @State private var grafikEki: CGFloat = 0
+    private static let grafikCapasi = "piyasa.grafik"
+    /// Ş1 — grafik pencereyi dolduruyor mu: yalnız baş kayabiliyorken (`basUzanir`, SK · iOS 18+) ve klavye açıkken.
+    private var grafikKlavyeyiDoldurur: Bool { basUzanir && keyboard.height > 0 && klavyeliPencere > 0 }
+
+    /// X413 — klavye açıkken emir kontrollerinin alt payı. SK yığınında «Tamam» yığının çubuğundadır (sistem araç
+    /// çubuğu verilmez) ve çubuk klavyenin ÜSTÜNDE durur: kontroller çubuğun üst kenarında biter (ölçülen kenar
+    /// `SKKlavye.cubukUstY`). Classic'te «Tamam» sistem çubuğunda, klavye çerçevesinin içinde → klavyenin boyu.
+    private var klavyePayi: CGFloat {
+        let k = SKKlavye.ortak
+        if skKabukIcinde, k.acik, k.cubukUstY > 0 {
+            return max(keyboard.height, UIScreen.main.bounds.height - k.cubukUstY)
+        }
+        return keyboard.height
+    }
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
 
@@ -182,7 +205,7 @@ struct Market: View {
                     // sunum yolundan açılır (30 günlük kapı dahil).
                     .probeEylem("market.leverage.interaction", vm.checkLeverageWarning)
                     .layoutPriority(1)
-                    .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))
+                    .padding(.bottom, keyboard.height > 0 ? klavyePayi : normalizeHeight(82))
                     .animation(RDLMotion.honest(RDLMotion.reveal), value: keyboard.height)
                     } else {
                         // X332 kademe 0–1 — başlık (+ skor) yerinde, tepede kalır; kalan alan boş zemin.
@@ -373,10 +396,18 @@ struct Market: View {
                 MarketChartSection(
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime,
-                    yukseklik: piyasaGrafikBoyu,
+                    yukseklik: grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu,   // Ş1: klavyede pencereyi doldurur
                     // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)
                     sahip: "piyasa"
                 )
+                .id(Self.grafikCapasi)   // Ş1: klavye açılınca kaydırma buraya
+                // Ş1: bölüm grafiğin boyundan uzun (ölçüldü 223,7 / 218,2 pt) — fark pencereden düşülür, saat etiketleri
+                // şeridin altında kalmaz.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                    let ek = h - (grafikKlavyeyiDoldurur ? klavyeliPencere - grafikEki : piyasaGrafikBoyu)
+                    guard ek >= 0, abs(ek - grafikEki) >= 1 else { return }
+                    grafikEki = ek
+                }
                 // X365 — tepe ve sekme başlığının boyu BİR KEZ ölçülür (ilk kare: grafik tepede, üstündeki satırların boyu
                 // sabit). Liste erişilir olunca cihazda bulundu: aşağı kaydırılmışken içerik kısalınca (Tümünü Kapat · satır
                 // kapanışı) kaydırma konumu kırpılıyor, tembel yığın (`LazyVStack`) satırları söküp kuruyor; her geçişte
@@ -418,9 +449,23 @@ struct Market: View {
         // çerçeve 241→546 pt, şerit 545,6'da). `safeAreaInsets.bottom` de şeridi bildiriyor — ikinci kez düşmek grafiği
         // asgariye sıkıştırıyordu. Klavye açıkken donar (grafik klavyeyle zıplamasın).
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
-            guard keyboard.height == 0 else { return }
+            if keyboard.height > 0 {   // Ş1: klavyeli pencere ayrı (açık pencere donuk kalır)
+                if abs(h - klavyeliPencere) >= 1 { klavyeliPencere = h }
+                return
+            }
             guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz
             piyasaPencereBoyu = h
+        }
+        // Ş1 — klavye açılınca sayfa grafiğe kayar (grafik pencereyi doldurur, baş içerikle gider); kapanınca tepeye
+        // döner. Yalnız baş kayabiliyorken (`basUzanir`); iOS 17 / Classic eski düzen.
+        .onChange(of: keyboard.height > 0) { _, acik in
+            guard basUzanir else { return }
+            if !acik { klavyeliPencere = 0 }
+            DispatchQueue.main.async {
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
+                    proxy.scrollTo(acik ? Self.grafikCapasi : "top", anchor: .top)
+                }
+            }
         }
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).

@@ -11,6 +11,8 @@ struct LeverageLimitMarket: View {
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
+    /// X413 — SK yığınında mı (itilen ekran `SKItilenKabuk`): «Tamam» yığının çubuğunda, sistem çubuğu çizilmez.
+    @Environment(\.skKabukIcinde) private var skKabukIcinde
 
     @Binding var value: Double
     @Binding var limitInput: String
@@ -53,7 +55,8 @@ struct LeverageLimitMarket: View {
                         placeholder:
                             // X352: fiyat henüz yoksa yer tutucu «—» (eskiden «0.00»).
                             marketVM.lastPrice > 0 ? formattedPrice(marketVM.lastPrice, dil: AppLocale.paraDili) : "—",
-                        isFocused: $isLimitFocused
+                        isFocused: $isLimitFocused,
+                        sistemTamami: !skKabukIcinde   // X413: SK'de «Tamam» yığının çubuğunda (tek)
                     )
                     .disabled(selection == 0 ? false : true)
 
@@ -89,7 +92,8 @@ struct LeverageLimitMarket: View {
                         isFocused: $isCoinFocused,
                         // dalga-8 (h.34): girilen teminat SANAL $'dır
                         // (gönderimde ×100 P1X; slider max = P1X bakiye ÷100).
-                        prefix: P1XSymbol.isaret
+                        prefix: P1XSymbol.isaret,
+                        sistemTamami: !skKabukIcinde   // X413: SK'de «Tamam» yığının çubuğunda (tek)
                     )
                     .onChange(of: marginUsdInput) {
                         _,
