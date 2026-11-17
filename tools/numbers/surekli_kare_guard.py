@@ -71,7 +71,7 @@ KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 
 TABAN_TIMELINE = 15
-TABAN_TEKRAR = 8
+TABAN_TEKRAR = 7   # X379 (2026-11-17): FocusChamberEnvironment'ın üç repeatForever'ı Core Animation'a taşındı — 10 → 7
 
 # `TimelineView(` açılışından itibaren dengeli parantez içindeki argüman.
 TIMELINE = re.compile(r'TimelineView\s*\(')

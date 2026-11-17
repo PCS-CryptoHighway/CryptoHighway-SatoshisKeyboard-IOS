@@ -36,8 +36,8 @@ A  AYNI TÜR (denetim tur 17 madde 2 ile genişledi) — Activity ekranının do
    `EveryMinuteTimelineSchedule` · `.repeatForever` · `Timer.publish` / `Timer.scheduledTimer` / `Timer(` ·
    `CADisplayLink` · `AmbientBreath(` · `phaseAnimator` / `keyframeAnimator`. BİLİNÇLİ İSTİSNALAR adıyla ve sayıyla
    (`ISTISNA`); sayı artarsa da azalırsa da kırmızı (kapanan istisna listeden düşürülür):
-     · `FocusChamberEnvironment.swift` `repeatForever` × 3 — doktrin kuşanmış oyuncuda zemin nefesi / sürüklenme /
-       Tempest şimşeği (`startAmbient`). Doktrinsiz hesapta kurulmaz. Ölçüm + gerekirse onarım: kuyruk X379.
+     · (KAPANDI · X379) `FocusChamberEnvironment.swift` `repeatForever` × 3 — doktrinli zeminin nefesi / sürüklenmesi /
+       Tempest şimşeği artık Core Animation'da (`x379_doktrin_zemin_guard`); dünya zemini istisnasız taranır.
      · `CoachmarkEngine.swift` `repeatForever` × 1 — coachmark turunun nabzı (`startPulse`); yalnız tur açıkken.
 Y0 VAKUM: dosyalar / gövdeler bulunur, Activity dosya sayısı ≥ 10, gömülü dosyaların hepsi var; yoksa kırmızı.
 Yorumlar maskelenir. `SK_X361_KOK=<kök>` ile `CryptoHighway` başka kökten okunur (mutasyon koşusu).
@@ -72,7 +72,6 @@ DESENLER = {
 }
 # Bilinçli istisnalar — (dosya, desen) → TAM sayı. Gerekçe docstring'de.
 ISTISNA = {
-    ("Components/LFAGame/FocusChamberEnvironment.swift", "repeatForever"): 3,   # doktrinli zemin, X379
     ("Components/Tutorial/CoachmarkEngine.swift", "repeatForever"): 1,          # coachmark turu nabzı
 }
 

@@ -761,7 +761,9 @@ fi
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 660 + x406_imza_kanon_guard = 661.
 # 2026-11-17 · iOS sk-x362-activity-ilk-acilis (X362 · Ajan E; X361 ucu a7401d49 üstüne): 652 + x362_activity_acilis_guard (itilen Activity'nin ilk açılışı tek turda kurulmaz — Release Hang 3 / 3 (642 · 465 · 613 ms): K altı kademe (0 – 5) `SKBosta` · B 1. kademe görünen ilk blok (gömülü Signal / Classic ray + hero), 2 – 5. kademe kıvrımın altı dört dilim (hero + TRUE MIND · teçhizat + rozet + anahtar + PnL · LFA kalbi · alt bölüm + beyan) · C chrome (başlık = SK üst çubuk + ray, dünya zemini, ⓘ) ilk karede · E 14 parça eksiksiz · Ç TRUE MIND çıpası + coachmark turu kademe bitince · P perde / bekleme göstergesi yok; mutasyon `x362_activity_acilis_mutasyon.py` 17/17) = 653.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 661 + X362 = 662.
-NOBET_TABANI=662
+# 2026-11-17 · iOS sk-x379-doktrin-zemin (X379 · Ajan E2; X362 ucu 3d439e96 üstüne): 653 + x379_doktrin_zemin_guard (doktrinli zemin boşta ana thread'i sürmez — `FocusChamberEnvironment` üç `repeatForever` yerine başlangıç anları: amblem ölçeği + zerre konumu Core Animation'da (eğri .easeInEaseOut · bacak 3.4 / 5.0 · autoreverse · faz t0), animasyonsuz tüketiciler (ışıma · örs · zerre rengi · şimşek) çalışırken 1 / dururken 0 sabit — K D E U S Y; x361 A'nın FCE istisnası kapandı; mutasyon `x379_doktrin_zemin_mutasyon.py` 22/22) = 654.
+# 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10b): 662 + x379_doktrin_zemin_guard = 663.
+NOBET_TABANI=663
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
