@@ -41,6 +41,14 @@ struct Market: View {
     @State private var piyasaBasBoyu: CGFloat = 0
     /// X400 — kaydırma ofseti başın kaymasına; yayın gövdeye değil yalnız `PiyasaBasKaymaEfekti`ne gider (Build 214 dersi).
     @StateObject private var basKayma = PiyasaBasKaymasi()
+    /// X400 · 27. delta şart A — kap başın altına YALNIZ baş kayabiliyorken uzanır: okuma (`PiyasaBasOkuyucu`) iOS 18'de.
+    /// iOS 17'de baş yerinde durur; kap uzansaydı sabitlenen sekme şeridi (Pozisyonlar · Tümünü Kapat) başın arkasına
+    /// girerdi. Orada eski düzen: kap başın altından başlar (öteki itilen ekranların iOS 17 yedeği gibi, çubuk sabit).
+    private var basUzanir: Bool {
+        guard cubukIcerikte else { return false }
+        if #available(iOS 18.0, *) { return true }
+        return false
+    }
 
     @State private var hasAppeared: Bool = false
     /// X332 (TF 2017 · doğrulama 79c36e7e) — Piyasa'nın süreçteki İLK açılışı tek turda kuruluyordu: 4/4 koşuda
@@ -130,7 +138,7 @@ struct Market: View {
                     ScrollViewReader { proxy in
                         mainScrollView(proxy: proxy)
                     }
-                    .padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)   // X400: kap başın altına uzanır (SK)
+                    .padding(.top, basUzanir ? -piyasaBasBoyu : 0)   // X400: kap başın altına uzanır (SK, iOS 18+)
                     .frame(maxHeight: .infinity)
                     // 🔴 COMPLIANCE ŞERİDİ KAYDIRMANIN DIŞINDA — dirilişin
                     //    4. şartı (dosya başındaki mühür kaydı) + GEREK-0159
@@ -335,8 +343,8 @@ struct Market: View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Color.clear.frame(height: 1).id("top")
-                // X400 — SK: başın altında kalan pay (baş kabın üstüne biner; içerik onun altından başlar).
-                if cubukIcerikte { Color.clear.frame(height: piyasaBasBoyu) }
+                // X400 — SK (iOS 18+): başın altında kalan pay (baş kabın üstüne biner; içerik onun altından başlar).
+                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }
 
                 // K163 (b): üstte 32 pt boş (kaydırmanın tepesi), altta 6 pt sonra coin düğmeleri — hücre yukarı kayar.
                 TimeButtons(
@@ -799,7 +807,8 @@ final class PiyasaBasKaymasi: ObservableObject {
     }
 }
 
-/// Kaydırma kabının ofsetini (tepeye göre) başın kanalına yazar; yalnız dikey kap (`SKKaydirmaOlcusu.dikeyMi`).
+/// Kaydırma kabının ofsetini (tepeye göre) başın kanalına yazar. Doğrudan Piyasa'nın dikey kabına takılır (yatay kap
+/// yayını buraya gelmez). iOS 17'de okuma yok → `basUzanir` da kapalı (aynı `#available`).
 struct PiyasaBasOkuyucu: ViewModifier {
     let kayma: PiyasaBasKaymasi
     let etkin: Bool

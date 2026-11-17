@@ -22,8 +22,10 @@ kaydırmayla 1:1 kayar. (İlk onarım çubuğu sabitliyordu: KARAR'dan sapma, ge
      yazar). `Market`: ortamdan `skCubukIcerikte` · `skSeciliDunya` · `skEtkinCip`; BAŞ = tek `VStack` içinde sırayla
      `if cubukIcerikte { SKCamCubuk(dunya: skDunya, etkinCip: skEtkinCip) }` → `Header(` → kademe 1 skoru; başın boyu
      ölçülür (≥ 1 pt kapısı), `.modifier(PiyasaBasKaymaEfekti(kayma: basKayma, etkin: cubukIcerikte))` + `.zIndex(1)`;
-     kap `.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)` ile başın altına uzanır, içerik `"top"` işaretinden hemen
-     sonra `if cubukIcerikte { Color.clear.frame(height: piyasaBasBoyu) }` ile başlar; kabın ofseti
+     kap `.padding(.top, basUzanir ? -piyasaBasBoyu : 0)` ile başın altına uzanır, içerik `"top"` işaretinden hemen
+     sonra `if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }` ile başlar; `basUzanir` = SK VE iOS 18 (okuyucuyla
+     AYNI `#available(iOS 18.0, *)`; 27. delta şart A: iOS 17'de baş kaymaz, kap uzansaydı sabitlenen sekme şeridi
+     başın arkasına girerdi → orada eski düzen; kapsız `-piyasaBasBoyu` / pay 🔴); kabın ofseti
      `.modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))` ile başa. Efekt: `visualEffect` ofseti
      `-min(o, g.size.height + g.safeAreaInsets.top)` (1:1, saatin altından tamamen çıkar), solma / gizleme yok, dokunuş
      `o <= SKUstKayma.tepePayi`; `etkin` değilse ofset 0 (Classic değişmez). Rol: kendi `Header(pageName:)`ını kaydırma
@@ -254,16 +256,22 @@ def main() -> int:
                       ".modifier(PiyasaBasKaymaEfekti(kayma: basKayma, etkin: cubukIcerikte))", ".zIndex(1)"):
             if parca not in kuyruk:
                 yasa["K"].append(f"başın arkasında `{parca}` yok")
-    if ".padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)" not in pbody:
-        yasa["K"].append("kap başın altına uzanmıyor (`.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)`)")
+    if ".padding(.top, basUzanir ? -piyasaBasBoyu : 0)" not in pbody:
+        yasa["K"].append("kap başın altına uzanmıyor ya da iOS 17'de de uzanıyor (`.padding(.top, basUzanir ? -piyasaBasBoyu : 0)`)")
+    if len(re.findall(r"-piyasaBasBoyu", piyasa)) != 1 or len(re.findall(r"frame\(height: piyasaBasBoyu\)", piyasa)) != 1:
+        yasa["K"].append("uzanma / pay `basUzanir` kapısı dışında da kullanılıyor (iOS 17 gerilemesi)")
+    uz = govde(piyasa, "private var basUzanir: Bool")
+    if not re.fullmatch(r"\s*guard cubukIcerikte else \{ return false \}\s*if #available\(iOS 18\.0, \*\) \{ return true \}\s*return false\s*",
+                        uz[uz.find("{") + 1:uz.rfind("}")] if uz else ""):
+        yasa["K"].append("`basUzanir` SK + iOS 18 değil (iOS 17'de kap uzanır, sekme şeridi başın arkasına girer)")
     kay = govde(piyasa, "private func mainScrollView(proxy: ScrollViewProxy)")
-    if not re.search(r'Color\.clear\.frame\(height: 1\)\.id\("top"\)\s*if cubukIcerikte \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}', kay):
+    if not re.search(r'Color\.clear\.frame\(height: 1\)\.id\("top"\)\s*if basUzanir \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}', kay):
         yasa["K"].append("içerik başın payıyla başlamıyor (ilk satırlar başın altında kalır)")
     if ".modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))" not in kay:
         yasa["K"].append("kabın ofseti başa yazılmıyor (baş kaymaz)")
     oky = govde(piyasa, "struct PiyasaBasOkuyucu: ViewModifier")
     if "g.contentOffset.y + g.contentInsets.top" not in oky or "guard etkin else { return }" not in oky \
-            or "kayma.yaz(ofset)" not in oky:
+            or "kayma.yaz(ofset)" not in oky or "if #available(iOS 18.0, *) {" not in oky:
         yasa["K"].append("`PiyasaBasOkuyucu` tepeye göre ofseti (yalnız SK'de) yazmıyor")
     ef = govde(piyasa, "struct PiyasaBasKaymaEfekti: ViewModifier")
     if "let o = etkin ? kayma.ofset : 0" not in ef:

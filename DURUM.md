@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X400 · 27. delta şart A — iOS 17 yedeği (kap başın altına yalnız iOS 18+'da uzanır) · **push yok**
+- **Kusur (denetçi okuması):** iOS 17'de `PiyasaBasOkuyucu` okumuyor (baş yerinde) ama kap yine başın altına uzanıyordu → sabitlenen sekme şeridi (Pozisyonlar · Tümünü Kapat) başın arkasına giriyordu (X400 öncesi iOS 17'de görünürdü: gerileme).
+- **Onarım:** `Market.basUzanir` = SK VE `#available(iOS 18.0, *)` (okuyucuyla aynı kapı); `.padding(.top, basUzanir ? -piyasaBasBoyu : 0)` ve içerik payı `if basUzanir`. iOS 17'de eski düzen: kap başın altından başlar, baş sabit. iOS 18+ davranışı değişmedi. `PiyasaBasOkuyucu` yorumu düzeltildi (yanlış «dikeyMi» iddiası).
+- **Nöbet:** x400 K: `basUzanir` gövdesi tam olarak `guard cubukIcerikte` + `#available(iOS 18.0, *)` + `return false`; `-piyasaBasBoyu` ve pay yalnız bir kez (kapı dışında kullanım 🔴); okuyucu aynı `#available`. Mutasyon **32/32** (+3: kapı koşulsuz · kap kapısız · pay kapısız).
+- **iOS 17 karesi: ölçülemedi** — bu Mac'te iOS 17 simülatör çalışma zamanı yok (`simctl list runtimes`: en düşük 26.3); kurulum yapılmadı.
+
 ## 2026-11-17 · iOS X400 · 27. denetim şart 1 (a) — Piyasa'da çubuk İÇERİKTE (X265 emsali; sabit çubuk geri alındı) · dal `sk-x400-piyasa-dokunus` yeniden taban **origin/sk 7f7de24c** (iniş #9, NT 659) · **push yok**
 
 | Madde | Yapılan | Kanıt |

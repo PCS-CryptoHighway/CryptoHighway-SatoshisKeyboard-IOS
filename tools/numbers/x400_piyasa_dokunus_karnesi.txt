@@ -14,7 +14,10 @@ M0 temiz kopya exit=0  ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · 
 ✅ M13 okuyucu itilen kanalı kapılı yazar → exit=1 (K) K okuyucu itilen kanalı kapısız yazmıyor
 ✅ M14 çubuk Piyasa'nın başında çizilmez → exit=1 (K) K Piyasa'nın başı çubuk → başlık sırasıyla tek VStack değil (çubuk içerikte çizilmiyor)
 ✅ M15 skor başın dışına düşer → exit=1 (K) K skor başın içinde değil (baş kayınca skor yerinde kalır, şerit geri gelir)
-✅ M17 kap başın altına uzanmaz (şerit geri gelir) → exit=1 (K) K kap başın altına uzanmıyor (`.padding(.top, cubukIcerikte ? -piyasaBasBoyu : 0)`)
+✅ M17 kap başın altına uzanmaz (şerit geri gelir) → exit=1 (K) K uzanma / pay `basUzanir` kapısı dışında da kullanılıyor (iOS 17 gerilemesi)
+✅ M17b iOS 17'de de uzanır (kapı koşulsuz; 27. delta şart A) → exit=1 (K) K `basUzanir` SK + iOS 18 değil (iOS 17'de kap uzanır, sekme şeridi başın arkasına girer)
+✅ M17c kap uzanmayı kapısız yapar → exit=1 (K) K kap başın altına uzanmıyor ya da iOS 17'de de uzanıyor (`.padding(.top, basUzanir ? -piyasaBasBoyu
+✅ M17d pay kapısız → exit=1 (K) K içerik başın payıyla başlamıyor (ilk satırlar başın altında kalır)
 ✅ M18 içerik başın payıyla başlamaz → exit=1 (K) K içerik başın payıyla başlamıyor (ilk satırlar başın altında kalır)
 ✅ M19 kabın ofseti başa yazılmaz (baş kaymaz) → exit=1 (K) K kabın ofseti başa yazılmıyor (baş kaymaz)
 ✅ M20 baş saatin altında park eder → exit=1 (K) K baş içerikle 1:1 kaymıyor ya da saatin altında park ediyor
@@ -28,4 +31,4 @@ M0 temiz kopya exit=0  ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · 
 ✅ M28 yıldızın dokunuşu düşer → exit=1 (S) S yıldızın favori dokunuşu seçim alanının DIŞINDA (önce) değil
 ✅ M29 yeni başlıklı rota tabloda yok → exit=1 (K) K `.wallet` (`X400MutantEkran`, kendi sabit `Header`ı) `skCubukIcerikte` tablosunda değil
 ✅ KONTROL yorum satırı → exit=0 (kontrol) ✅ x400_piyasa_dokunus: S satır seçer (ad · fiyat · yüzde düğme, yıldız dışarıda) · iki sekme · Piyas
-TOPLAM 29/29
+TOPLAM 32/32
