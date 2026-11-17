@@ -4,9 +4,10 @@ Kanıt `TF-2017-kanit/x394-soz-kararlari/`. Bağlayıcı kaynak `DENETIM-TR-ONAY
 
 | Adım | Yapılan | Commit | Kanıt |
 |---|---|---|---|
-| X394 kalem 1 · Streak adı | EN `Localizable.strings` 5 satır: `purchase.path.dayStreak` «DAILY STREAK» · `…Gain` «DAILY STREAK · +%@» · `a11y.noun.dayStreak` «Daily Streak» · `omegatsu.result.dailyStreakBonus` «Daily Streak bonus» · `streak.hero.sub.days` «DAILY STREAK» (büyük; «Daily Streak» denendi → `tr_buyuk_ad_guard` K1 🔴 `StreakHubView.swift:414`). TR + Swift değişmez. Çivi `tr_gorulen_uc_guard` S6 (EN beş bayt + ölçü «day streak»), mutasyon 16/16 | (bu commit) | baytlar `x394-soz-kararlari/baytlar.md` |
+| X394 kalem 1 · Streak adı | EN `Localizable.strings` 5 satır: `purchase.path.dayStreak` «DAILY STREAK» · `…Gain` «DAILY STREAK · +%@» · `a11y.noun.dayStreak` «Daily Streak» · `omegatsu.result.dailyStreakBonus` «Daily Streak bonus» · `streak.hero.sub.days` «DAILY STREAK» (büyük; «Daily Streak» denendi → `tr_buyuk_ad_guard` K1 🔴 `StreakHubView.swift:414`). TR + Swift değişmez. Çivi `tr_gorulen_uc_guard` S6 (EN beş bayt + ölçü «day streak»), mutasyon 16/16 | `f97ff859` | baytlar `x394-soz-kararlari/baytlar.md` |
+| X394 kalem 2 · nabız şeridi | `PulseCollectStrip.swift:43` `Text(stripLabel)` → `RDLCarpanliMetin(stripLabel)` (rol `.rdlYazi(.bolum)` + renk + `lineLimit` + `minimumScaleFactor` aynen; yorum «×2» → «2x»). Söz tablosu değişmez. `carpan_kasa_guard` K3 kaydı + K1 vektörü 4 kesin bayt (TR/EN, tek ve çok kaynak); mutasyon M8 (8/8) | (bu commit) | baytlar `x394-soz-kararlari/baytlar.md` |
 
-Sıradaki: kalem 2 (Item Terminal şeridi `RDLCarpanliMetin`).
+Sıradaki: kalem 3 (Activity MARKET OPS hapı + Signal XP hapı).
 
 ## 2026-11-17 · iOS X381 tur 6 — PnLInfoCard pini de tam satır (26. denetim B (a') aynı sınıf; nöbet + mutasyon, ürün kodu yok) · dal `sk-x381-sifir-rengi`, taban `origin/sk` a1b7d5ad (NT 657) · **push yok; iniş orkestranın (1116a9d7)**
 

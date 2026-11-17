@@ -10,7 +10,7 @@
 //  MLBB lobisinin kuralı: her girişin kapısı İLK ekranda durur. Bu şerit,
 //  varsayılan iniş ekranı Terminal'e o kapıyı koyar:
 //
-//      ◆  3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER ×2              ›
+//      ◆  3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER 2x              ›
 //
 //  Kurallar:
 //   • pulse.total == 0 → Color.clear.frame(height: 0): SIFIR iz
@@ -40,7 +40,9 @@ struct PulseCollectStrip: View {
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
                     PulseMark(count: 1, kind: kind)
-                    Text(stripLabel)
+                    // Büyük harfli rolde çarpan küçük x (KARAR 62 b / c, Onay 293
+                    // kalem 2): tek yol `RDLCarpanliMetin` — «98 HAZIR — BİLDİRİMLER 98x».
+                    RDLCarpanliMetin(stripLabel)
                         .rdlYazi(.bolum)
                         .foregroundStyle(accent(for: kind))
                         .lineLimit(1)
@@ -67,8 +69,8 @@ struct PulseCollectStrip: View {
         kind == .claim ? Color.brandGold : Color.brandRed
     }
 
-    /// "3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER ×2". Kaynak adları
-    /// Localizable'dan; sayı yalnız 1'den büyükse basılır (tek şeyin "×1"i
+    /// "3 HAZIR — GÜNLÜK DÖNÜŞ, GÜNLÜK GÖREVLER 2x". Kaynak adları
+    /// Localizable'dan; sayı yalnız 1'den büyükse basılır (tek şeyin "1x"i
     /// gürültüdür). Sıra = defter önceliği (kazanılmış-ve-günlük önce).
     private var stripLabel: String {
         let lit = PulseKey.allCases
