@@ -1,3 +1,14 @@
+## 2026-11-17 · iOS X401 · 33-delta ŞARTLI → ŞD1 · ŞD2 · ŞD3 · ŞD5 · dal `sk-x401-grafik-emir` ← 9be81b74 (X404 indi; NT 665 + 1 = 666) · **push yok**
+
+| Şart | Kök | Onarım | Commit |
+|---|---|---|---|
+| ŞD1 (para yolu) | `SKTusTakimiGirdisi.rakamEkle` her rakamda `dolguSiz` uyguluyordu: oyuncunun «0,0»ı «0»a iniyor, «0,05» → $5, «12,05» → $125 | dolgu YALNIZ metni kuran yerde: `PriceSheet` açılış (`dolguSiz(kanonik(initialPrice))`) ve +% (`dolguSiz("%.2f")`); tuş takımı oyuncu metnine dokunmaz. Vektörler 0,05 → 5 P1X · 12,05 → 1205 · 0,50 → 50 · 10,00 → 1000 · 1,0 → 100 (N10); cihaz TR «$0,05» · EN «$0.05» (`sonra/{tr,en}/d1-*`, 14:20) | a0d16d05 |
+| ŞD2 | `SKManipDefterKarti.swift:19` · `SKManipulationEkrani.swift:198` çıplak `Double()` (decimalPad TR «,» → nil, tuş kapalı) | `SKTutarGirdisi.sayi` (iki ayraç) | c1173361 |
+| ŞD3 | Piyasa teminatı ve Manipulation X404 belirsiz kuralının dışındaydı | `SKTutarGirdisi.okuma` = `SKAjanKomut.miktarOkuma` (tek kural); belirsiz / okunamaz yazılı alan → Piyasa Short / Long kapalı (`ActionButton.yonSayiOkunamaz`) ve Manipulation tuşu kapalı, söz Onay 296 `sk.terminal.hata.sayi` (T8 · T9) | c1173361 |
+| ŞD5 | `Int64(Double)` 9,22e18 üstünde tuzak — `NewTerminalView` fiyat (17 hane), aynı sınıf `LongShortSheet` tutar, `MarketScreenViewModel` teminat, `P1XSymbol.gonderim` | sınır emsali `Int(exactly:)` P1X okumaları (`SKTrainModelleri`): 2^53 birim (Double'ın kesin tam sayı sınırı). Tuş takımı aşan rakamı yazmaz; dört gönderim `kesinP1x` (`Int64(exactly:)`), aşan → istek yok / 0 (N11) | ef78b069 |
+| ŞD4 | `okunamaz_sifir` mutasyonu M35 · M36 kaçak, M26 bayat — tabanda da | kuyruk maddesi (bu dalın değil) | — |
+| Kanıt | — | Debug **BUILD SUCCEEDED** · x401 mutasyon **53/53** · x368 57/57 · x386 7/7 · x404 · x358 · okunamaz_sifir yeşil · filo (aşağı) | (4) |
+
 ## 2026-11-17 · iOS X401 · 33. denetim ŞARTLI İNEBİLİR → KARAR (4) = B + Ş1 · Ş2 · Ş3 · Ş5 · dal `sk-x401-grafik-emir` ← 31f79b6c (yeniden taban) · **push yok**
 
 | Şart | Yapılan | Commit |
