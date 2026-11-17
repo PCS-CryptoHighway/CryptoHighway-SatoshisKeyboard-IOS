@@ -187,7 +187,7 @@ def g22(yasa: dict) -> None:
             yasa["V1"].append(f"{ad}: `{imza}` bulunamadı")
             continue
         if re.search(r"\.font\(\.(?:system\(size:|inter\()", g):
-            yasa["G22"].append(f"{ad}: kilitli modül kartında sabit punto (`.font(.system(size:` / `.font(.inter(`)")
+            yasa["G22"].append(f"{ad}: kilitli modül kartında rolsüz punto (`.font(.system(size:` sabit / `.font(.inter(` gövdeyle büyür, rolün stiliyle değil)")
         if not re.search(r"Image\(systemName: icon\)\s*\.font\(\.callout\.weight\(\.medium\)\)", g):
             yasa["G22"].append(f"{ad}: glif `.callout.weight(.medium)` değil")
         if not re.search(r"Text\(verbatim: title\)\s*\.rdlYazi\(\.satir\)\s*\.foregroundStyle\(Color\.rdlSolukIkincil\)\s*\.skTekSatir\(\)", g):

@@ -111,12 +111,13 @@ struct SignalStreakBar: View {
             Circle()
                 .fill(levelColor)
                 .frame(width: normalizeWidth(8), height: normalizeWidth(8))
+            // Onay 294 · 1.i: çip tek satır (SE XL'de «Lv.1 BRONZE» kırılıyordu); tek satır sözleşmesi.
             Text("Lv.\(progress.signalLevel)")
-                .rdlYazi(.satirMetni).bold()
+                .rdlYazi(.satirMetni).bold().skTekSatir()
                 .foregroundStyle(levelColor)
                 .contentTransition(.numericText())
             Text(levelName)
-                .rdlYazi(.etiket)
+                .rdlYazi(.etiket).skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
         }
         .padding(.horizontal, normalizeWidth(8))

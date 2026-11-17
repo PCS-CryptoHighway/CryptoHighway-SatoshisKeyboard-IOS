@@ -5,10 +5,14 @@ DİNAMİK TİP MANDALI — sabit punto borcu DONAR, sonra erir (anayasa 'Dynamic
 ═══ ÖLÇÜLEN DURUM ═══════════════════════════════════════════════════════════
 Anayasa 'Dynamic Type' kuralı (R12): "Dynamic Type desteklenmeli" (R12 erişilebilirlik).
 Ölçüm (2026-09-10, 632 Swift dosyası): `.font(.system(size:` 1148 +
-`.font(.inter(` 1337 = 2485 SABİT punto sitesi; `dynamicTypeSize` /
+`.font(.inter(` 1337 = 2485 «SABİT» punto sitesi; `dynamicTypeSize` /
 `@ScaledMetric` / semantik `.font(.body)` 5. Yani oyuncunun iOS "Daha Büyük
 Metin" ayarı bu uygulamada NEREDEYSE HİÇ karşılık bulmuyor (`normalize()`
 ekran boyutuna ölçekler, erişilebilirlik ayarına değil).
+⚠ DÜZELTME (Onay 294 · 1.j, 2026-11-17): `.font(.inter(` sabit punto DEĞİL — `.inter(` =
+`Font.custom(_:size:)` ve Apple belgesine göre GÖVDE stiliyle büyür (X403 karesi: AX3'te büyüdü).
+Borç, rolün kendi stiline (`relativeTo`) bağlı olmamasıdır; sayım, kalıp ve taban (1980) aynen
+anlamlı ve değişmez. Uygulamanın üst sınırı AX1 (`SKMetinSozlesmesi.enBuyukMetinBoyu`).
 
 Bu tek turda kapanmaz (2485 site). Bu deponun büyük borç deseni (strings_doctor
 C4/C8/C20): sayı DONAR — kapı yalnız sayı ARTARSA kırılır; düşürmek serbest ve

@@ -12,9 +12,10 @@ extension Font {
     // Nöbet: tools/numbers/olu_font_guard.py (plist ↔ disk ↔ Font.custom).
 
     /// Dynamic Type ile ÖLÇEKLENEN Inter (anayasa R12 'Dynamic Type desteklenmeli').
-    /// `inter()` sabit puntodur ve `dinamik_tip_guard` onu borç sayar; yeni metin BUNU kullanır:
-    /// `size` tasarım puntosu, `relativeTo` oyuncunun "Daha Büyük Metin" ayarıyla büyüyen stil.
-    /// Yeni metin BUNU kullanır; `inter()` sabit puntodur ve borç sayılır.
+    /// `inter()` de büyür: `Font.custom(_:size:)` GÖVDE stiliyle ölçeklenir (Apple belgesi; Onay 294 · 1.j —
+    /// eski «sabit punto» yorumu yanlıştı). Borcu: rolün kendi stiline (`relativeTo`) bağlı olmaması;
+    /// `dinamik_tip_guard` onu bu yüzden sayar. Yeni metin BUNU kullanır: `size` tasarım puntosu,
+    /// `relativeTo` oyuncunun "Daha Büyük Metin" ayarıyla büyüyen stil.
     static func interOlcekli(_ size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         return .custom(interAdi(weight), size: size, relativeTo: style)
     }

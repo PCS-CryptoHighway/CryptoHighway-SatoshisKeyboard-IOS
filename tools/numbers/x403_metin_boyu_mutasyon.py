@@ -93,6 +93,12 @@ MUTANTLAR = [
      "guard dogal > 0, yuva > 0 else { return SKMetinSozlesmesi.asgariOlcek }", "N3"),
     ("M32 en küçük sığan seçilir", NP, "seritBasamaklari.first { dogal * $0 <= yuva }",
      "seritBasamaklari.last { dogal * $0 <= yuva }", "N3"),
+    # I1 · J1
+    ("M43 Lv çok satır", "Components/Signal/SignalStreakBar.swift", ".rdlYazi(.satirMetni).bold().skTekSatir()", ".rdlYazi(.satirMetni).bold()", "I1"),
+    ("M44 seviye adı çok satır", "Components/Signal/SignalStreakBar.swift", ".rdlYazi(.etiket).skTekSatir()", ".rdlYazi(.etiket)", "I1"),
+    ("M45 eski yorum geri", FONT, "    /// `inter()` de büyür:", "    /// `inter()` sabit puntodur; büyür:", "J1"),
+    ("M46 düzeltme notu silinir", "tools/numbers/dinamik_tip_guard.py", "⚠ DÜZELTME (Onay 294 · 1.j", "⚠ (", "J1"),
+    ("M47 taban değişir", "tools/numbers/dinamik_tip_taban.txt", "1980\n# dinamik_tip_guard tabanı", "1981\n# dinamik_tip_guard tabanı", "J1"),
     # V1
     ("M33 Font.swift yok", FONT, None, None, "V1"),
     ("M34 ölçek bloğu işaretsiz", NP, "    // NUMPAD-EYLEM-OLCEK:SON\n", "", "V1"),
@@ -117,10 +123,14 @@ def kopya(hedef: Path) -> None:
         q = hedef / "CryptoHighway" / p.relative_to(UYG)
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, q)
+    for ad in ("dinamik_tip_guard.py", "dinamik_tip_taban.txt"):
+        q = hedef / "tools/numbers" / ad
+        q.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / "tools/numbers" / ad, q)
 
 
 def bozul(kok: Path, dosya: str, eski, yeni) -> bool:
-    p = kok / "CryptoHighway" / dosya
+    p = (kok / dosya) if dosya.startswith("tools/") else (kok / "CryptoHighway" / dosya)
     if eski is None:
         p.unlink()
         return True

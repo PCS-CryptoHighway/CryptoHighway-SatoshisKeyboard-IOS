@@ -38,9 +38,14 @@
   ✓ M30 sınırda sığan atlanır → N3 (rc=1, beklenen 1)
   ✓ M31 ölçü yokken taban → N3 (rc=1, beklenen 1)
   ✓ M32 en küçük sığan seçilir → N3 (rc=1, beklenen 1)
+  ✓ M43 Lv çok satır → I1 (rc=1, beklenen 1)
+  ✓ M44 seviye adı çok satır → I1 (rc=1, beklenen 1)
+  ✓ M45 eski yorum geri → J1 (rc=1, beklenen 1)
+  ✓ M46 düzeltme notu silinir → J1 (rc=1, beklenen 1)
+  ✓ M47 taban değişir → J1 (rc=1, beklenen 1)
   ✓ M33 Font.swift yok → V1 (rc=2, beklenen 2)
   ✓ M34 ölçek bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ M35 sınır bloğu işaretsiz → V1 (rc=2, beklenen 2)
   ✓ K1 yorumda LazyVGrid yeşil kalır (rc=0)
   ✓ K2 FPS penceresi sınırsız kalır yeşil kalır (rc=0)
-x403_metin_boyu mutasyon: 45/45
+x403_metin_boyu mutasyon: 50/50

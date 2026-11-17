@@ -34,6 +34,10 @@ dört eylem etiketi ORTAK oranla (Onay 292 kalem 5 kalıbı).
                             rakam etiketi `.inter(normalize(32), weight: .medium)` aynen (ölçeksiz).
   N3 · DAVRANIŞ (swiftc)  — gerçek `eylemOlcegi` + gerçek `SKMetinSozlesmesi` derlenir: sığan İLK basamak,
                             sığmazsa taban, ölçü yoksa 1.
+  I1 · ÇİP TEK SATIR      — `SignalStreakBar.levelBadge`in iki yazısı (`Lv.N` · seviye adı) `.skTekSatir()` taşır
+                            (Onay 294 · 1.i; SE XL'de «Lv.1 BRONZE» kırılıyordu).
+  J1 · YORUM DOĞRU        — `.inter(` gövde stiliyle büyür (Onay 294 · 1.j): `Font.swift`te «`inter()` sabit
+                            puntodur» yok; `dinamik_tip_guard` düzeltme notunu taşır; taban 1980 değişmez.
   V1 · ÖLÇÜLEMEDİ        — dosya okunamadı / çapa yok / swiftc yok.
 
 Mutasyon: `python3 tools/numbers/x403_metin_boyu_mutasyon.py`. Kök: `SK_X403_KOK` (mutasyon kopyası).
@@ -85,6 +89,8 @@ YASALAR = {
     "S2": "her pencere aynı sınırı alır",
     "S3": "mono / sistem / glif ölçeği aynı sınırda",
     "S4": "SwiftUI kökleri aynı sınırda",
+    "I1": "seviye çipi tek satır",
+    "J1": "`.inter(` yorumu doğru, taban aynı",
     "N1": "tuş takımı tembel olmayan Grid",
     "N2": "eylem etiketleri ortak oranla",
     "N3": "eylemOlcegi davranışı (swiftc)",
@@ -264,6 +270,33 @@ def main() -> int:
             yasa["S3"].append("sinirliOlcek sınırlı kategoriyle ölçeklemiyor")
     if re.search(r"scaledValue\(for: size\)", f):
         yasa["S3"].append("Font.swift'te sınırsız `scaledValue(for: size)` var")
+
+    # I1 · seviye çipi
+    try:
+        cip = (UYG / "Components/Signal/SignalStreakBar.swift").read_text(encoding="utf-8")
+        lb = govde(kodsuz(cip), "private var levelBadge: some View")
+        if not lb:
+            yasa["V1"].append("levelBadge bulunamadı")
+        else:
+            if not re.search(r'Text\("Lv\.\\\(progress\.signalLevel\)"\)\s*\.rdlYazi\(\.satirMetni\)\.bold\(\)\.skTekSatir\(\)', lb):
+                yasa["I1"].append("«Lv.N» tek satır değil")
+            if not re.search(r"Text\(levelName\)\s*\.rdlYazi\(\.etiket\)\.skTekSatir\(\)", lb):
+                yasa["I1"].append("seviye adı tek satır değil")
+    except OSError as e:
+        yasa["V1"].append(f"SignalStreakBar okunamadı: {e}")
+
+    # J1 · yorum
+    if "sabit puntodur" in font:
+        yasa["J1"].append("Font.swift hâlâ «`inter()` sabit puntodur» diyor")
+    try:
+        dt = (KOK / "tools/numbers/dinamik_tip_guard.py").read_text(encoding="utf-8")
+        taban = (KOK / "tools/numbers/dinamik_tip_taban.txt").read_text(encoding="utf-8")
+        if "Onay 294 · 1.j" not in dt or "GÖVDE stiliyle büyür" not in dt:
+            yasa["J1"].append("dinamik_tip_guard düzeltme notu yok")
+        if not re.search(r"^1980\b", taban, re.M):
+            yasa["J1"].append("dinamik_tip_taban.txt 1980 değil (Onay 294: taban değişmez)")
+    except OSError as e:
+        yasa["V1"].append(f"dinamik_tip okunamadı: {e}")
 
     # N1 · Grid
     n = kodsuz(numpad)
