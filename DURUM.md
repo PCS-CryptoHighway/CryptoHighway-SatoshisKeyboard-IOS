@@ -1,3 +1,17 @@
+## 2026-11-17 · iOS X364 · X365 · X372 — Piyasa listesi, satır rengi, çift grafik isteği (TF 2017 son doğrulama 5cedb065 RAPOR-AKIS-1, Ajan Q) · dal `sk-x365-piyasa-liste`, taban **5cedb065** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · **push yok, iniş orkestranın**
+
+Kanıt `TF-2017-kanit/x365-piyasa-liste/` (`once/` · `sonra/`). Nöbet `x365_piyasa_liste_guard` (R · G · L · D · S), mutasyon **39/39**; x321_piyasa_serit S1 güncellendi (17/17); NOBET_TABANI 651 → **652**; filo **652 / 0**; Debug `BUILD SUCCEEDED`.
+
+| Kalem | Kök | Yapılan · commit | Kanıt |
+|---|---|---|---|
+| X365 liste «boş» | Liste boş DEĞİLDİ: imleçsiz ilk sayfa `count: 2` döndü, satırlar kıvrımın altındaydı. Grafik dokunma katmanı `CandleStickGraph.swift` › `OverlayGestureView` `.gesture(DragGesture(minimumDistance: 0))` her sürüklemeyi yutuyordu; X321'den beri grafik Piyasa penceresinin çoğu → sayfa kaymıyordu (cihaz: başlıktan kaydırınca satır var, grafikten kaydırınca yok; `.simultaneousGesture` de yetmedi) | `SKGrafikDokunmaKatmani` (UIKit): sürükleme yalnız yatay ilk harekette başlar, sayfanın sürüklemesi onun düşmesini bekler; uzun basış 0,4 sn / 15 pt; çimdik · `c29dcd9d` | `sonra/x365-grafikten-kaydirinca-satir-tr` · `x365-iki-pozisyon-*` · `x365-kapatinca-satir-gider-tr` · `x365-yatay-surukleme-grafigi-kaydirir-tr` |
+| X365 imleçli istek | Sunucu son sayfada da `nextCursor` döndürüyor; `PositionsViewModel.swift:282,348` imleç var diye «daha fazla» sayıyordu → satır `onAppear`ı boş 2. sayfa istiyordu (ilk sayfa değil) | `sonrakiSayfaVar` (imleç + dolu sayfa) · `c29dcd9d` | `sonra/x365-gunluk-0658-imlecsiz.txt` (95 satır, `cursor=` 0) |
+| X365 donma (yeni) | Liste erişilir olunca: aşağıdayken içerik kısalınca (Tümünü Kapat / satır kapanışı) ana thread düzen döngüsü (%99–114 CPU, istek gitmedi; aday 5cedb065'te de, örnek `once/x365-donma-ornegi-aday-5cedb065.txt`). `Market.swift` ölçü eylemleri (grafik tepesi · sekme boyu) her geçişte yazıyordu | bir kez yazar, pencere ≥ 1 pt · `5eedc194` | `sonra/x365-tumunu-kapat-donmaz-tr` (close-all 204, CPU %13,8) |
+| X364 «$0,00» kırmızı | `PositionsCard.swift:43-72` (+ `TradesCard`) renk ham `hasPrefix("-")` | tek kural `skYonRengi` (`SKPiyasaParcalari`), tutar `P1XSymbol.yon`, yüzde kendi yönü; 24 sa çipleri `skMetinYonu` · `cc0169d8` `19c3b917` | `once/x364-aday-piyasa-satir-sifir-kirmizi-tr` → `sonra/x364-piyasa-satir-2usd-sifir-notr-tr` |
+| X372 çift chart | `Market.swift:575-577` (D1 `start`) + `MarketChartSection.swift:75-77` (`.task`) aynı istek | `SKGrafikIstekTekligi`: aynı sembol · aralık · sahip uçarken < 2 sn ikinci `start` istek atmaz · `68df182d` `19c3b917` | swiftc 10 vaka; cihaz sayımı aşağıda |
+
+Aynı tür (renk): Pro uPnL çubuğu · cüzdan kartı / realize zaten `SKSanalDolar.yon` (X358); SK yüzeyleri `skParaYonRengi` (artık `skYonRengi`); Train karneleri `SKSanalDolar.yon`. Dokunulmayan: `PnLCelebrationOverlay.swift:324` kapanış kutlaması `isProfit = pnlUsd >= 0` (−0,4 P1X «$0,00» kırmızı tonla; Activity / kutlama başkasının alanı, öneri raporda) · `SKManipulationEkrani.swift:189` ses.
+
 ## 2026-11-17 · iOS X366 / X367 denetim tur 18 (ŞARTLI) kapanışı + X383 ölçümü (Ajan R) · dal `sk-x366-yonlendirme` (3accf16d üstüne) · **push yok, iniş orkestranın**
 
 | Madde | Kök | Yapılan | Commit | Kanıt |
