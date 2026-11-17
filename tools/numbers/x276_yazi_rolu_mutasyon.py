@@ -58,8 +58,8 @@ MUTANTLAR = [
      "Text(AppLocale.t(\"signal.streakHistory\"))\n                .rdlYazi(.kartBasligi)", "Y4"),  # Onay 287 G4
     ("M13 boş geçmiş kapısı eylem", HIS, "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.dugme)",
      "Text(AppLocale.t(\"signal.history.empty.cta\"))\n                            .rdlYazi(.eylem)", "Y4"),
-    ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",
-     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
+    ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",
+     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
     ("M21 eksen sayısı etiket (iki satıra kırılır)", "CryptoHighway/Components/Signal/TrendChart.swift",
      "            .rdlYazi(.satirMetni)\n            .foregroundStyle(", "            .rdlYazi(.etiket)\n            .foregroundStyle(", "Y4"),
     ("M15 DM alanı rolsüz", DM, "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.satirMetni)",

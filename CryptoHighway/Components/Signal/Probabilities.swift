@@ -9,6 +9,10 @@ import SwiftUI
 
 struct Probabilities: View {
     @EnvironmentObject var signalVM: SignalViewModel
+    /// X385 · üç ufuk başlığının ORTAK ölçeği için iki ölçü: makro başlığın kartta aldığı yuva
+    /// ve tam boydaki doğal genişliği (gizli kopya). Başlıklar bu ikisinden türeyen tek oranla çizilir.
+    @State private var makroYuva: CGFloat = 0
+    @State private var makroDogal: CGFloat = 0
 
     /// Makro hükmü — kartın kendi ölçek çizgilerinden türer, sabit değil.
     static func macroVerdictKey(_ mtpi: Double) -> String {
@@ -29,15 +33,42 @@ struct Probabilities: View {
         guard let deger else { return veriYok }
         return SKSayi.sayi(deger, hane: 2, dil: AppLocale.paraDili)   // B43 · X289: endeks ±1,00, fiyat değil
     }
+    // X385-OLCEK:BAS
+    /// X385 (V3 Parça S Y2) · aynı satırdaki üç kart başlığı (Makro Ortam · Orta · Uzun) aynı roldedir,
+    /// aynı boyda çizilir. EN «Environment» makro kartına tam boyda sığmıyordu ve yalnız o başlık kendi
+    /// `minimumScaleFactor`ıyla küçülüyordu («Medium» / «Long» tam boy). Onay 292 kalem 5 kalıbı: kardeşler
+    /// ORTAK oranla, var olan şerit merdiveniyle (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 0,84 ·
+    /// 0,76) küçülür; sığan ilk basamak üçüne birden verilir. Tabanda da sığmazsa taban basamak + başlığın
+    /// kendi son çaresi (bugünkü `minimumScaleFactor`) — orkestraya açık karar olarak raporlandı.
+    static func ortakBaslikOlcegi(dogal: CGFloat, yuva: CGFloat) -> CGFloat {
+        guard dogal > 0, yuva > 0 else { return 1 }
+        return SKMetinSozlesmesi.seritBasamaklari.first { dogal * $0 <= yuva } ?? SKMetinSozlesmesi.asgariOlcek
+    }
+    // X385-OLCEK:SON
+    private var baslikOlcegi: CGFloat { Self.ortakBaslikOlcegi(dogal: makroDogal, yuva: makroYuva) }
+
     var body: some View {
         HStack {
             VStack {
                 Text("Macro\nEnvironment")
                     .rdlYazi(.kartBasligi)
+                    .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
                     .lineLimit(2)
+                    .frame(maxWidth: .infinity)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroYuva = $0 }
+                    .background {
+                        // Ölçü kopyası: tam boy (ölçek 1), kısıtsız; çizilmez, yerleşimi etkilemez.
+                        Text("Macro\nEnvironment")
+                            .rdlYazi(.kartBasligi)
+                            .environment(\.skYaziOlcegi, 1)
+                            .multilineTextAlignment(.center)
+                            .fixedSize()
+                            .hidden()
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroDogal = $0 }
+                    }
                     
                 
                 // 🔴 SABİT KODLU PİYASA HÜKMÜ (2026-08-12).
@@ -132,6 +163,7 @@ struct Probabilities: View {
             VStack {
                 Text("Medium")
                     .rdlYazi(.kartBasligi)
+                    .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("signal.trendProbability"))
@@ -184,6 +216,7 @@ struct Probabilities: View {
             VStack {
                 Text(AppLocale.t("signal.horizon.long"))   // LTPI ufku; işlem yönü "Long" değil
                     .rdlYazi(.kartBasligi)
+                    .environment(\.skYaziOlcegi, baslikOlcegi)
                     .foregroundStyle(Color.rdlMetin)
 
                 Text(AppLocale.t("signal.trendProbability"))

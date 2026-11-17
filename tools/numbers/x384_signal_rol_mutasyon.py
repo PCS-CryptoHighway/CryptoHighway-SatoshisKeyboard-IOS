@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X384 SIGNAL ROL — mutasyon koşusu (2026-11-17) · tools/numbers/x384_signal_rol_guard.py
+"""X384 + X385 SIGNAL ROL — mutasyon koşusu (2026-11-17) · tools/numbers/x384_signal_rol_guard.py
 
 İlgili dosyaların GEÇİCİ kopyası bozulur; nöbet `SK_X384_KOK=<kopya>` ile koşar ve beklenen yasayla
 KIRMIZI (V1 için ÖLÇÜLEMEDİ) olmalı — çıktıda o yasa 🔴/⚪ basılmalı. KONTROL'ler yeşil kalır. Depoya
@@ -19,7 +19,8 @@ NOBET = KOK / "tools/numbers/x384_signal_rol_guard.py"
 TR = "CryptoHighway/Components/Signal/TrendChart.swift"
 OL = "CryptoHighway/Components/Signal/Probabilities.swift"
 SVG = "CryptoHighway/Assets.xcassets/Images/signal/signalArrow.imageset/signalArrow.svg"
-DOSYALAR = [TR, OL, SVG]
+IKI = "CryptoHighway/SK/Bilgi/SKIkiKatman.swift"
+DOSYALAR = [TR, OL, SVG, IKI]
 
 MUTANTLAR = [
     # E1 · kendi başına küçülme
@@ -46,12 +47,39 @@ MUTANTLAR = [
     # E5 · tek bileşen
     ("M10 ikinci signalArrow kopyası", OL, "    var body: some View {\n        HStack {",
      "    private var ok2: some View { Image(\"signalArrow\") }\n    var body: some View {\n        HStack {", "E5"),
+    # B1 · ortak oran
+    ("M13 Medium kendi boyunda", OL,
+     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
+     "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n", "B1"),
+    ("M14 makro başlık yalnız kendi ölçeğiyle", OL,
+     "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n                    .environment(\\.skYaziOlcegi, baslikOlcegi)\n",
+     "Text(\"Macro\\nEnvironment\")\n                    .rdlYazi(.kartBasligi)\n", "B1"),
+    # B2 · merdiven
+    ("M15 basamaklar sabit yazılır", OL, "return SKMetinSozlesmesi.seritBasamaklari.first",
+     "return [1, 0.92, 0.84, SKMetinSozlesmesi.asgariOlcek].first", "B2"),
+    ("M16 taban 0,6'ya iner", OL, "?? SKMetinSozlesmesi.asgariOlcek\n", "?? 0.6\n", "B2"),
+    # B3 · davranış
+    ("M17 sınırda sığan basamak atlanır", OL, "{ dogal * $0 <= yuva }", "{ dogal * $0 < yuva }", "B3"),
+    ("M18 ölçü yokken taban", OL, "guard dogal > 0, yuva > 0 else { return 1 }",
+     "guard dogal > 0, yuva > 0 else { return SKMetinSozlesmesi.asgariOlcek }", "B3"),
+    ("M19 en küçük sığan basamak seçilir", OL, "SKMetinSozlesmesi.seritBasamaklari.first { dogal * $0 <= yuva }",
+     "SKMetinSozlesmesi.seritBasamaklari.last { dogal * $0 <= yuva }", "B3"),
+    # B4 · ölçü
+    ("M20 yuva ölçülmez", OL, ".onGeometryChange(for: CGFloat.self) { $0.size.width } action: { makroYuva = $0 }",
+     ".onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ = $0 }", "B4"),
+    ("M21 doğal genişlik ölçekli kopyadan", OL, "                            .environment(\\.skYaziOlcegi, 1)\n",
+     "                            .environment(\\.skYaziOlcegi, baslikOlcegi)\n", "B4"),
+    ("M22 doğal genişlik kısıtlı kopyadan", OL, "                            .fixedSize()\n                            .hidden()",
+     "                            .hidden()", "B4"),
     # V1
     ("M11 svg yok", SVG, None, None, "V1"),
     ("M12 TrendChart yok", TR, None, None, "V1"),
+    ("M23 ölçek bloğu işaretsiz", OL, "    // X385-OLCEK:SON\n", "", "V1"),
+    ("M24 SKMetinSozlesmesi yok", IKI, None, None, "V1"),
 ]
 
 KONTROLLER = [
+    ("K2 yorumda sabit oran", OL, "    // X385-OLCEK:SON\n", "    // eski: .minimumScaleFactor(0.6) yalnız makroda\n    // X385-OLCEK:SON\n"),
     ("K1 yorumda eski skTekSatir", TR, "            // X384: tek satır `fixedSize` ile; kendi başına küçülen sayı yok.\n",
      "            // X384: tek satır `fixedSize` ile; eski `.skTekSatir()` / `.minimumScaleFactor(` kalktı.\n"),
 ]
@@ -113,7 +141,7 @@ def main() -> int:
             print(f"  {'✓' if rc == 0 else '✕'} {ad} yeşil kalır (rc={rc})", flush=True)
             ok += rc == 0
             shutil.rmtree(d, ignore_errors=True)
-    print(f"X384 mutasyon: {ok}/{toplam}")
+    print(f"X384 + X385 mutasyon: {ok}/{toplam}")
     return 0 if ok == toplam else 1
 
 
