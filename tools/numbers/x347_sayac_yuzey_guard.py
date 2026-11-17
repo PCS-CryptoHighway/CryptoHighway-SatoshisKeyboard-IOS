@@ -527,6 +527,17 @@ def main() -> int:
             yer = f"{rel}:{t.count(chr(10), 0, m.start()) + 1}"
             izin = (rel == KADANS and arg.startswith("takvim)")) or (rel == YAYMA and arg.startswith("CountdownSchedule("))
             yasa("B", izin, f"{yer}: geri sayım takvimi doğrudan `TimelineView({arg[:30]}…)` — `SKSayacTakvimi` kimlik geçişini taşır")
+        # İzinli doğrudan geri sayım takvimi (bayt çivili P06) de kimliğini taşır: kapanışın ardında `.id(`.
+        for m in re.finditer(r"TimelineView\((?:\.countdown\(|CountdownSchedule\()", t):
+            j = t.find("{", m.end())
+            d, k = 0, j
+            while k < len(t):
+                d += t[k] == "{"
+                d -= t[k] == "}"
+                if d == 0:
+                    break
+                k += 1
+            yasa("B", t[k + 1:].lstrip().startswith(".id("), f"{rel}:{t.count(chr(10), 0, m.start()) + 1}: doğrudan geri sayım takvimi kimliksiz (bitiş değişince eski yineleyici)")
         n = len(re.findall(r"TimelineView\((?:\.countdown\(|CountdownSchedule\()", t))
         yasa("B", n == DOGRUDAN_TAKVIM.get(rel, 0), f"{rel}: geri sayım takvimi doğrudan `TimelineView` ile ({n}; izin {DOGRUDAN_TAKVIM.get(rel, 0)}) — `SKSayacTakvimi` kimlik geçişini taşır")
         # Anlık (`.explicit`) takvim anlarını kurulumda sabitler: kimliği o anlara bağlı (`.id(…)`) olmalı.
@@ -593,8 +604,21 @@ def main() -> int:
     yasa("C", bool(re.search(r"if let son = SKM3Istemci\.an\(q\?\.expiresAt\) \{\s*SKSayacTakvimi\(\.countdown\(deadline: son\)\) \{ ctx in", ad))
          and "SKSayacTakvimi(.countdown(deadline: SKM3Istemci.an(vm.kuyruk?.expiresAt)))" not in ad,
          "Arena kuyruk kartı: «expires» sayacı yaprakta değil (bütün kart takvim kapanışında)")
-    yasa("C", "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000" in blok(p08, "TimelineView(.explicit(Self.fundingAnlari("),
-         "P08 kartının iki anlık takvimi geçmiş anı okuyor (`max(an.date, Date())` yok; tur masası emsali)")
+    # Anlık takvim yalnız BOŞ TETİK yaprağıdır (denetim tur 14 delta, orkestra): kimliğin (`.id`) kapsamında kart / sürgü /
+    # tuş durumu kalmaz — yaprak an gelince bir sayacı artırır, kart gövdesi o anda `Date()` ile yeniden koşar.
+    tetik_sayisi = 0
+    for rel, t in kodlar.items():
+        for m in re.finditer(r"TimelineView\(\.explicit\(", t):
+            tetik_sayisi += 1
+            yer = f"{rel}:{t.count(chr(10), 0, m.start()) + 1}"
+            mm = re.match(r"\.explicit\([^\n]*\)\) \{ (\w+) in\s*Color\.clear\.onChange\(of: \1\.date\) \{ _, _ in (\w+) &\+= 1 \}\s*\}", t[m.end() - 10:])
+            yasa("C", bool(mm), f"{yer}: anlık takvim boş tetik yaprağı değil — kimliğin kapsamında kart / durum kalır (`Color.clear.onChange(of:) {{ tik &+= 1 }}`)")
+            if mm:
+                yasa("C", f"let _ = {mm.group(2)}" in t and f"@State private var {mm.group(2)} = 0" in t,
+                     f"{yer}: tetik sayacı `{mm.group(2)}` gövdede okunmuyor (`let _ = …`) — an gelince kart yeniden çizilmez")
+    yasa("V", tetik_sayisi >= 2, f"anlık takvim {tetik_sayisi} < 2 (tarama kör)")
+    yasa("C", "let simdiMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000" in p08 and "max(an.date" not in p08,
+         "P08 kartının ara hâli gövdenin anından okunmuyor")
 
     # G · L · E — sayaç metni basan her satır.
     satir_sayisi, e_borc = 0, {}

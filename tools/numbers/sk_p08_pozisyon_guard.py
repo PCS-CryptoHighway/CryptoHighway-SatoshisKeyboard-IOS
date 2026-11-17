@@ -200,8 +200,7 @@ def main() -> int:
         ("        SKSanalDolar.metin(-SKTrainPara.dolar(p1x), dil: dil)\n", "ücret satırı sunucunun ücretinden değil"),
         ("deger: canliVar ? g.ucretP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? \"—\" : \"—\",", "pozisyon ücreti `ucretP1x`ten değil"),
         ("let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil", "K/Z sunucunun `kzNetP1x`inden değil"),
-        ("SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,\n"
-         "                                    centikler: [g.esikAtr.uyari, g.esikAtr.veri])", "gösterge sunucunun mesafe/bant/ölçek/eşiğinden değil"),
+        ("SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,\n                                centikler: [g.esikAtr.uyari, g.esikAtr.veri])", "gösterge sunucunun mesafe/bant/ölçek/eşiğinden değil"),
         ("Capsule().fill(SKP08Sunum.renk(bant))", "bant rengi sunucunun `bant`ından değil"),
     ):
         if parca not in kal + par:
@@ -241,7 +240,7 @@ def main() -> int:
     # T5 · ara hâller
     for parca, neden in (
         ("let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)", "ara hâl sunucu saatiyle değil"),
-        ("let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle (ya da geçmiş anı okuyor; X347b)"),
+        ("let simdiMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000", "ara hâl/sayaç cihaz saatiyle (X347b: kart takvimsiz, gövde funding anında tetikle koşar)"),
         ("SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
          "sayaç takvimi funding anına göre değil (sabit saniyelik takvim satırı her saniye yeniden kurar — 554 K1; P06 d1 D1 emsali)"),
         ("let kilitli = mesgul || ara == .tasfiyeEdiliyor", "tasfiye beklerken / meşgulken kilit yok"),
@@ -249,7 +248,7 @@ def main() -> int:
         ('if ara == .tasfiyeEdiliyor {\n            SKYuzeyDurumu(metin: AppLocale.t("sk.train.p08.tasfiyeEdiliyorSatir",', "tasfiye satırı yok"),
         ('if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t("sk.train.tasfiye.fundingBekliyor"', "funding bekleme satırı (Server aynası) yok"),
         ("adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "kaydırıcı ara hâlde/OFFLINE açık"),
-        ("                                   yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
+        ("                               yukleniyor: mesgul, bas: kapat)", "CLOSE meşgul değil"),
         ("yukleniyor: mesgul, bas: ac)", "OPEN meşgul değil"),
         ("if h == .saatOturuyor {\n            saatOturuyor = true", "saat başı 409 OPEN'ı bekletmiyor"),
         ("try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false", "saat başı beklemesi süresiz"),
@@ -373,7 +372,7 @@ def main() -> int:
          "P08 OFFLINE 409 genel «no round opens» diyor (Z3)"),
         ("let karar = kararHatasi.map { (metin: Self.hataMetni($0), renk: Self.hataRengi($0)) }", "karar hatası P08 metninden geçmiyor (Z3)"),
         # 554 · rol 5: karar cevabı tuşun ÜSTÜNDE — satırda (CLOSE) ve kutuda (OPEN) tuştan önce çizilir.
-        ("                notSatiri\n                if let karar {\n                    SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n                }\n                SKPiyasaIkincilTus(",
+        ("            notSatiri\n            if let karar {\n                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n            }\n            SKPiyasaIkincilTus(",
          "CLOSE cevabı tuşun üstünde değil (554 rol 5)"),
         ("            if let karar {\n                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n            }\n            SKPiyasaBirincilTus(metin: String(format: AppLocale.t(\"sk.train.p08.ac\"",
          "OPEN cevabı tuşun üstünde değil (554 rol 5)"),
@@ -507,7 +506,7 @@ def main() -> int:
         ("                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"
          "                               canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)",
          "YENİ POZİSYON ⓘ yok ya da «IF YOU OPEN NOW» boşken de basılıyor"),
-        ("                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)", "pozisyon başlığında ⓘ yok (pilot posHead)"),
+        ("                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)", "pozisyon başlığında ⓘ yok (pilot posHead)"),
     ):
         if parca not in par:
             y["T11"].append(neden)

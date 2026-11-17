@@ -27,11 +27,16 @@ struct SKTurMasasi: View {
         kilit.map { [$0.addingTimeInterval(-5), $0] } ?? [.distantFuture]
     }
 
+    /// X347b: vurgu anının TETİĞİ. Masa takvimsiz; iki anlık takvim yalnız arka plandaki boş yaprakta ve kimliği kilide
+    /// bağlı (yeni turda anlar yeniden kurulur). Yaprak an gelince bunu artırır → masa yeniden çizilir; masanın alt
+    /// görünümleri (tuşlar, çipler, sonuç şeridi) kimliğin kapsamı dışında kalır, turdan tura yeniden kurulmaz.
+    @State private var vurguTiki = 0
+
     var body: some View {
         if let havuz = servis.seciliHavuz {
             let kilit = SKM3Istemci.an(havuz.round.lockAt)
-            TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in
-            let kalanKilit = kilit.map { $0.timeIntervalSince(max(vurgu.date, Date())) } ?? .infinity
+            let _ = vurguTiki   // vurgu anı yaprağının tetiği: gövde o anda yeniden koşar
+            let kalanKilit = kilit.map { $0.timeIntervalSince(Date()) } ?? .infinity
             let acik = servis.acikGiris
             let girdi = acik != nil
             let h = havuz.pools
@@ -164,8 +169,12 @@ struct SKTurMasasi: View {
                     }
                 }
             }
-            }   // TimelineView(.explicit): son 5 saniyenin vurgusu
-            .id(kilit)   // X347b: anlar kurulumda sabit — yeni turun kilidinde iki anlık takvim yeniden kurulur
+            .background {
+                TimelineView(.explicit(Self.vurguAnlari(kilit))) { vurgu in
+                    Color.clear.onChange(of: vurgu.date) { _, _ in vurguTiki &+= 1 }
+                }
+                .id(kilit)   // X347b: anlar kurulumda sabit — yeni turun kilidinde iki anlık takvim yeniden kurulur
+            }
         }
     }
 

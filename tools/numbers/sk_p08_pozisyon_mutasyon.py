@@ -68,8 +68,8 @@ MUTANTLAR = [
      '? AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION")'),
     ("T5c funding beklemesi yok", PAR, "if ara == .fundingBekliyor {\n                Text(verbatim: AppLocale.t(\"sk.train.tasfiye.fundingBekliyor\"",
      "if ara == nil, false {\n                Text(verbatim: AppLocale.t(\"sk.train.tasfiye.fundingBekliyor\""),
-    ("T5d cihaz saati", PAR, "let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000",
-     "let simdiMs = max(an.date, Date()).timeIntervalSince1970 * 1_000"),
+    ("T5d cihaz saati", PAR, "let simdiMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000",
+     "let simdiMs = Date().timeIntervalSince1970 * 1_000"),
     ("T5e saat başı OFFLINE der", SRV, '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "SAAT_OTURUYOR": return .saatOturuyor\n', ""),
     # 578: P14 (S-P14-2a) genel satırın önüne `GOSTERGE_YOK` dalını ekledi — çapa tazelendi, mutant aynı sırayı bozar.
     ("T5f genel OFFLINE önce", SRV,
@@ -84,7 +84,7 @@ MUTANTLAR = [
      '        case (409, "MARKET_OFFLINE") where ayrinti(mesaj, "neden") == "GOSTERGE_YOK": return .gostergeYok\n'),
     ("T5g saat beklemesi süresiz", KAL, "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))\n            saatOturuyor = false",
      "try? await Task.sleep(for: .seconds(SKP08Saf.saatOturmaSn))"),
-    ("T5h CLOSE meşgul değil", PAR, "                                   yukleniyor: mesgul, bas: kapat)", "                                   bas: kapat)"),
+    ("T5h CLOSE meşgul değil", PAR, "                               yukleniyor: mesgul, bas: kapat)", "                                   bas: kapat)"),
     ("T5i kaydırıcı OFFLINE açık", PAR, "adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,", "adim: kaldiracAraligi.adim, acik: true,"),
     # ── T6 ritim ──
     ("K1a sayaç sabit saniyelik (554)", PAR, "SKSayacTakvimi(CountdownSchedule(deadline: Date(timeIntervalSince1970: g.funding.sonrakiMs / 1_000))) { an in",
@@ -136,8 +136,8 @@ MUTANTLAR = [
     ("Z1a çözülemeyen durumda kutu", KAL, "(535a H).\n                    SKKalipIskeleti()\n", "(535a H).\n                    kutu(k, karar: karar)\n"),
     ("Z3a OFFLINE genel metin", KAL, "let karar = kararHatasi.map { (metin: Self.hataMetni($0), renk: Self.hataRengi($0)) }",
      "let karar = kararHatasi.map { (metin: $0.metin, renk: Self.hataRengi($0)) }"),
-    ("K1c CLOSE cevabı tuşun altında (554)", PAR, "                notSatiri\n                if let karar {\n                    SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n                }\n",
-     "                notSatiri\n"),
+    ("K1c CLOSE cevabı tuşun altında (554)", PAR, "            notSatiri\n            if let karar {\n                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)\n            }\n",
+     "            notSatiri\n"),
     ("Z3b OFFLINE'da CLOSE açık", PAR, "renk: .rdlMetin, acik: !kilitli && canliVar,", "renk: .rdlMetin, acik: !kilitli,"),
     ("Z4a LONG literal", PAR, 'case .long: return AppLocale.t("sk.terminal.long", value: "LONG")', 'case .long: return "LONG"'),
     ("Z5a mesafe aritmetiği", PAR, "Text(verbatim: m.map { SKP08Sunum.yuzde($0.yuzde, dil: dil) } ?? \"—\")",
@@ -177,7 +177,7 @@ MUTANTLAR = [
     # ── T11 · ⓘ ikinci katman (I-P08c) ──
     ("T11a YENİ POZİSYON ⓘ yok", PAR, "                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli,\n"
      "                               canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)\n", ""),
-    ("T11b pozisyon başlığı ⓘ yok", PAR, "                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)\n", ""),
+    ("T11b pozisyon başlığı ⓘ yok", PAR, "                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)\n", ""),
     ("T11c «IF YOU OPEN NOW» boşken de", PAR, "canliBasligi: bilgiCanli.isEmpty ? nil : SKP08Sunum.simdiAcarsan)",
      "canliBasligi: SKP08Sunum.simdiAcarsan)"),
     ("T11d canlısız uydurma satır", PAR, "        guard o.canli != nil, let f = o.tasfiyeFiyati, simdiAcarsan != nil else { return [] }\n",

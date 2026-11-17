@@ -634,6 +634,8 @@ struct SKP08PozisyonSatiri: View {
     let kaldiracDegisiyor: (Int) -> Void
     let kaldiracBirakildi: (Int) -> Void
     let kapat: () -> Void
+    /// X347b: funding anı tetiği (arka plandaki iki anlık takvim artırır; kart o anda yeniden çizilir).
+    @State private var fundingTiki = 0
 
     var body: some View {
         let dil = AppLocale.paraDili
@@ -642,86 +644,91 @@ struct SKP08PozisyonSatiri: View {
         // X347 (554 K1'in devamı): kartın zamana bağlı TEK çizimi ara hâldir (funding anı geçti → «bekleniyor»); o an için
         // iki anlık takvim yeter. Sayaç metni kendi yaprağında (`fundingSatiri`, funding anına sayan `CountdownSchedule`):
         // eskiden bütün kart (kaydırıcı, mesafe, tuşlar) sayaç takviminin kapanışındaydı, son 5 dakikada saniyede bir kurulurdu.
-        TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in
-            // X347b: geçmiş anlar da doğru okunur (arka plandan dönüşte takvimin verdiği son an geride kalabilir;
-            // tur masasının emsali `SKTurMasasi.swift` `max(vurgu.date, Date())`).
-            let simdiMs = SKTrainZaman.simdi(max(an.date, Date())).timeIntervalSince1970 * 1_000
-            let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
-            let kilitli = mesgul || ara == .tasfiyeEdiliyor
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(spacing: normalizeWidth(8)) {
-                    SKRozet(metin: SKP08Sunum.yon(g.yon), renk: g.yon == .long ? .rdlVeri : .rdlZarar)
-                    Text(verbatim: [SKDefterSunum.kisaAd(sembol), SKP08Sunum.kaldirac(g.kaldirac, dil: dil)].joined(separator: " "))
-                        .rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    Text(verbatim: AppLocale.t("sk.train.p08.izole", value: "ISOLATED"))
-                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    // Pilot `posHead` :258 — ⓘ İZOLE'nin ardında, K/Z'den önce.
-                    SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)
-                    Spacer(minLength: 0)
-                    let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil
-                    Text(verbatim: kz.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—")
-                        .rdlYazi(.buyukDeger).monospacedDigit()
-                        .foregroundStyle(kz.map { skParaYonRengi($0) } ?? Color.rdlSoluk).skTekSatir()
-                }
-                HStack(alignment: .top, spacing: normalizeWidth(12)) {
-                    VStack(spacing: normalizeHeight(4)) {
-                        SKP08Hucre(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
-                                   deger: SKSayi.fiyat(g.giris, dil: dil, hane: 2))
-                        SKP08Hucre(etiket: AppLocale.t("sk.train.p08.mark", value: "MARK PRICE"),
-                                   deger: canliVar ? g.markFiyat.map { SKSayi.fiyat($0, dil: dil, hane: 2) } ?? "—" : "—",
-                                   renk: canliVar ? .rdlVeri : .rdlSoluk)
-                    }
-                    VStack(spacing: normalizeHeight(4)) {
-                        SKP08Hucre(etiket: AppLocale.t("sk.train.p08.liq", value: "LIQ"),
-                                   deger: SKP08Sunum.cizgi(onizlemeCizgi ?? g.tasfiyeFiyati, dil: dil),
-                                   renk: onizlemeCizgi == nil ? .rdlZarar : .rdlAmber)
-                        SKP08Hucre(etiket: AppLocale.t("sk.train.p08.teminat", value: "MARGIN"),
-                                   deger: SKSanalDolar.metin(SKTrainPara.dolar(g.teminatP1x), dil: dil))
-                    }
-                }
-                SKP08Hucre(etiket: ucretEtiketi,
-                           deger: canliVar ? g.ucretP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? "—" : "—",
-                           renk: .rdlZarar)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: AppLocale.t("sk.train.p08.tasfiyeye", value: "TO LIQUIDATION"))
-                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    Spacer(minLength: 0)
-                    Text(verbatim: m.map { SKP08Sunum.yuzde($0.yuzde, dil: dil) } ?? "—")
-                        .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk).skTekSatir()
-                    Text(verbatim: m.map { SKP08Sunum.atr($0.atr, dil: dil) } ?? "")
-                        .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk).skTekSatir()
-                }
-                SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,
-                                    centikler: [g.esikAtr.uyari, g.esikAtr.veri])
-                durumSatiri(ara: ara)
-                fundingSatiri(ara: ara, dil: dil)
-                HStack {
-                    Text(verbatim: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"))
-                        .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                    Spacer(minLength: 0)
-                    Text(verbatim: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: dil))
-                        .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
-                }
-                SKKaldiracKaydirici(deger: kaldiracTaslak ?? g.kaldirac, min: kaldiracAraligi.min, max: kaldiracAraligi.max,
-                                    adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,
-                                    erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"),
-                                    erisimDegeri: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: AppLocale.paraDili),
-                                    degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
-                notSatiri
-                if let karar {
-                    SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
-                }
-                SKPiyasaIkincilTus(metin: ara == .tasfiyeEdiliyor
-                                       ? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")
-                                       : AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION"),
-                                   renk: .rdlMetin, acik: !kilitli && canliVar,
-                                   // İniş d1 Z3: canlı yoksa CLOSE kaydırıcıyla aynı kuralla kilitli + sebep (sunucu da 409 der).
-                                   sebep: canliVar || ara == .tasfiyeEdiliyor ? nil
-                                       : AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused."),
-                                   yukleniyor: mesgul, bas: kapat)
+        // X347b: kart takvimsiz; funding anında yalnız arka plandaki boş tetik yaprağı uyanır (`fundingTiki`) ve kartı
+        // yeniden çizdirir. Kimlik yalnız o yaprakta (yeni funding anında anlar yeniden kurulur): kaldıraç sürgüsünün
+        // durumu ve sürüklemesi kimliğin kapsamı dışında, funding anında sıfırlanmaz.
+        let _ = fundingTiki
+        let simdiMs = SKTrainZaman.simdi(Date()).timeIntervalSince1970 * 1_000
+        let ara = SKP08Saf.araHal(g, simdiMs: simdiMs)
+        let kilitli = mesgul || ara == .tasfiyeEdiliyor
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                SKRozet(metin: SKP08Sunum.yon(g.yon), renk: g.yon == .long ? .rdlVeri : .rdlZarar)
+                Text(verbatim: [SKDefterSunum.kisaAd(sembol), SKP08Sunum.kaldirac(g.kaldirac, dil: dil)].joined(separator: " "))
+                    .rdlYazi(.kartBasligi).foregroundStyle(Color.rdlMetin).skTekSatir()
+                Text(verbatim: AppLocale.t("sk.train.p08.izole", value: "ISOLATED"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                // Pilot `posHead` :258 — ⓘ İZOLE'nin ardında, K/Z'den önce.
+                SKBilgiDugmesi(kimlik: SKP08Sunum.bilgiKimligi, canli: bilgiCanli)
+                Spacer(minLength: 0)
+                let kz = canliVar ? g.kzNetP1x.map(SKTrainPara.dolar) : nil
+                Text(verbatim: kz.map { SKSanalDolar.pnl($0, dil: dil) } ?? "—")
+                    .rdlYazi(.buyukDeger).monospacedDigit()
+                    .foregroundStyle(kz.map { skParaYonRengi($0) } ?? Color.rdlSoluk).skTekSatir()
             }
+            HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                VStack(spacing: normalizeHeight(4)) {
+                    SKP08Hucre(etiket: AppLocale.t("sk.m3.piyasa.grafik.giris", value: "ENTRY"),
+                               deger: SKSayi.fiyat(g.giris, dil: dil, hane: 2))
+                    SKP08Hucre(etiket: AppLocale.t("sk.train.p08.mark", value: "MARK PRICE"),
+                               deger: canliVar ? g.markFiyat.map { SKSayi.fiyat($0, dil: dil, hane: 2) } ?? "—" : "—",
+                               renk: canliVar ? .rdlVeri : .rdlSoluk)
+                }
+                VStack(spacing: normalizeHeight(4)) {
+                    SKP08Hucre(etiket: AppLocale.t("sk.train.p08.liq", value: "LIQ"),
+                               deger: SKP08Sunum.cizgi(onizlemeCizgi ?? g.tasfiyeFiyati, dil: dil),
+                               renk: onizlemeCizgi == nil ? .rdlZarar : .rdlAmber)
+                    SKP08Hucre(etiket: AppLocale.t("sk.train.p08.teminat", value: "MARGIN"),
+                               deger: SKSanalDolar.metin(SKTrainPara.dolar(g.teminatP1x), dil: dil))
+                }
+            }
+            SKP08Hucre(etiket: ucretEtiketi,
+                       deger: canliVar ? g.ucretP1x.map { SKP08Sunum.ucret(p1x: $0, dil: dil) } ?? "—" : "—",
+                       renk: .rdlZarar)
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: AppLocale.t("sk.train.p08.tasfiyeye", value: "TO LIQUIDATION"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+                Text(verbatim: m.map { SKP08Sunum.yuzde($0.yuzde, dil: dil) } ?? "—")
+                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk).skTekSatir()
+                Text(verbatim: m.map { SKP08Sunum.atr($0.atr, dil: dil) } ?? "")
+                    .rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk).skTekSatir()
+            }
+            SKTasfiyeGostergesi(mesafeAtr: m?.atr, bant: canliVar ? g.bant : nil, olcek: g.olcekAtr,
+                                centikler: [g.esikAtr.uyari, g.esikAtr.veri])
+            durumSatiri(ara: ara)
+            fundingSatiri(ara: ara, dil: dil)
+            HStack {
+                Text(verbatim: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"))
+                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
+                Spacer(minLength: 0)
+                Text(verbatim: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: dil))
+                    .rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
+            }
+            SKKaldiracKaydirici(deger: kaldiracTaslak ?? g.kaldirac, min: kaldiracAraligi.min, max: kaldiracAraligi.max,
+                                adim: kaldiracAraligi.adim, acik: !kilitli && canliVar,
+                                erisimEtiketi: AppLocale.t("sk.train.p08.kaldirac", value: "LEVERAGE"),
+                                erisimDegeri: SKP08Sunum.kaldirac(kaldiracTaslak ?? g.kaldirac, dil: AppLocale.paraDili),
+                                degisiyor: kaldiracDegisiyor, birakildi: kaldiracBirakildi)
+            notSatiri
+            if let karar {
+                SKYuzeyDurumu(metin: karar.metin, renk: karar.renk)
+            }
+            SKPiyasaIkincilTus(metin: ara == .tasfiyeEdiliyor
+                                   ? AppLocale.t("sk.train.tasfiye.tasfiyeEdiliyor", value: "LIQUIDATING…")
+                                   : AppLocale.t("sk.train.p08.kapat", value: "CLOSE POSITION"),
+                               renk: .rdlMetin, acik: !kilitli && canliVar,
+                               // İniş d1 Z3: canlı yoksa CLOSE kaydırıcıyla aynı kuralla kilitli + sebep (sunucu da 409 der).
+                               sebep: canliVar || ara == .tasfiyeEdiliyor ? nil
+                                   : AppLocale.t("sk.train.p08.akisYok", value: "Price feed offline. Distance paused."),
+                               yukleniyor: mesgul, bas: kapat)
         }
-        .id(g.funding.sonrakiMs)   // X347b: anlar kurulumda sabit — yeni funding anında iki anlık takvim yeniden kurulur
+        .background {
+            TimelineView(.explicit(Self.fundingAnlari(g.funding.sonrakiMs))) { an in
+                Color.clear.onChange(of: an.date) { _, _ in fundingTiki &+= 1 }
+            }
+            .id(g.funding.sonrakiMs)   // X347b: anlar kurulumda sabit — yeni funding anında iki anlık takvim yeniden kurulur
+        }
         .padding(normalize(12))
         .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi)))
         .overlay(RoundedRectangle(cornerRadius: normalize(RDLOlcu.cipKosesi))
