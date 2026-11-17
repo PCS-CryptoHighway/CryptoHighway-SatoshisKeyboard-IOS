@@ -1,3 +1,16 @@
+## 2026-11-17 · iOS X347b denetim tur 14 delta 1b — takvim kimliği bitişin DEĞERİNE bağlı (Ajan C2) · dal `sk-x347b-sayac-bicim` (de93d3ad üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Kök | Yapılan | Commit | Kanıt |
+|---|---|---|---|---|
+| 1b · değerden değere geçiş | `.id(takvim.deadline == nil)` yalnız bilinmeyen ↔ bilinen geçişini görüyordu; yineleyici kurulduğu bitişi tutar (`CountdownCadence.swift` `entries`): Arcade turu · P08 funding anı değişince eski takvim geçmiş bitişte 60 sn adım verir → saniye ≤ 60 sn donabilir | `CountdownSchedule.kimlik` = bitişin tam saniyesi (yukarı; kırpılmış kalan + şimdi biçimli bitiş (bitiş − 1, bitiş] aralığında oynar, aynı kimliği verir); kapı `.id(takvim.kimlik)`. İki anlık takvim: Arcade masası `.id(kilit)`, P08 kartı `.id(g.funding.sonrakiMs)`. `:179` yorumu kodla doğru | b07d5108 | swiftc (x341): S2k kimlik değerle değişir, kırpılmış bitişte sabit · S2l eski takvim geçmiş bitişte `[60, 60, 60]`, yeni bitişle kurulan `[1, 1, 1]`. Cihazda değerden değere geçiş ÖLÇÜLEMEDİ (Arcade bu sunucuda kapalı; P08 açık pozisyon yok; Günlük Operasyon sıfırlaması 03:00'te geçti) |
+| Yan etki | — | Geçişte yaprak yeniden kurulur: o tek geçişte `numericText` canlandırması yok (Günlük Operasyon hapı günde bir); P08 kartında kaldıraç sürgüsünün `@State son`u funding anında sıfırlanır (8 saatte bir, yalnız tam o anda sürükleniyorsa); Arcade masası her turda yeniden kurulur (masada `@State` yok). Kare kare ölçülemedi | — | kod okuması |
+| P06 | `SKKalipZamanaYayma.swift:84` doğrudan `TimelineView(CountdownSchedule(deadline: hedefMs))`, kimliksiz: parça geçişinde aynı sınıf (eski hedefte 60 sn adım) | Dokunulmadı (G3 bayt çivili); hazır fark `TF-2017-kanit/x347-kare/son-tur/p06-parca-kimlik-hazir-fark.patch` (`.id(sayac.hedefMs)`, `git apply --check` temiz; uygulanırsa G3'e X313 yoluyla tek ek satır istisnası gerekir) | — | — |
+| Nöbet | Yaprak taraması noktalı çağrıyı, B sayımı `TimelineView(degisken)`i görmüyordu | x347 B: kimlik satırı + tanımı çivili; periodic / animation / explicit / PnL dışında her `TimelineView(` kapı dışında kırmızı (P06 izinli); her `.explicit` takvimin ardında `.id(`. C: `self.` / `Self.` çağrıları serbest çağrı; küçük harfli alıcıda yalnız değer yöntemleri | 640a3eaf | mutasyon x347 **85/85** · x341 **29/29** · sk_p08_pozisyon **112/112** |
+
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` (dylib `2382907db0bb`) · filo **649 nöbet, kırmızı yok** · **NOBET_TABANI 649**.
+- **Cihaz:** bu turda kullanılmadı; aday `16f62f76` (`62398809c7db`) kurulu, kilit yok.
+- **Sıradaki:** iniş (orkestra). Kalan: P06 hazır farkı (karar: X313 istisnasıyla uygula ya da P06 1b'yi taşısın).
+
 ## 2026-11-17 · iOS X347b denetim tur 14 — donan sayaç riski kökten kapandı · nöbet C / K güçlendi (Ajan C2) · dal `sk-x347b-sayac-bicim` (69021696 üstüne) · worktree `IOS-x292` · **push yok, iniş orkestranın**
 
 Dayanak: `DENETIM-TUR14-X347B-2026-11-17.md` (ŞARTLI; madde 1 şart). Kanıt `TF-2017-kanit/x347-kare/son-tur/donma-once/` · `donma-sonra/` · `esik-0255/`.
