@@ -147,15 +147,36 @@ struct SKTerminalKoku: View {
 struct SKGrafikBasligi: View {
     let sembol: String
 
+    /// Başlık satırının rozetleri (● LIVE · VIRTUAL $ · ⓘ) — merdivenin iki basamağı da AYNI sırayı çizer (X414).
+    @ViewBuilder
+    private func grafikRozetleri(_ durum: SKBeslemeDurumu) -> some View {
+        SKCanliRozeti(durum: durum, nabiz: true)
+        SKSanalDolarRozeti()
+        SKBilgiDugmesi(kimlik: "terminal.chart")   // 44'lük dokunma alanı taşar, satır ince kalır
+    }
+
     var body: some View {
         SKTerminalBeslemeOkuyucu(sembol: sembol) { durum, tik, yasMs in
             VStack(alignment: .leading, spacing: normalize(6)) {
-                HStack(spacing: normalize(6)) {
-                    SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.grafik.baslik", sembol))
-                    Spacer(minLength: 0)
-                    SKCanliRozeti(durum: durum, nabiz: true)
-                    SKSanalDolarRozeti()
-                    SKBilgiDugmesi(kimlik: "terminal.chart")   // 44'lük dokunma alanı taşar, satır ince kalır
+                // X414 (TF 2017 son tarama 2 ✗D, AX1 `tr/w3-AX1-canli-fun.png`): başlık «BTC / USDT · …» kesiliyordu —
+                // etiket (`skTekSatir`, 0,76'ya dek) ile üç rozet aynı satırda yarışıyordu. X412 emsali
+                // (`SignalStreakBar`, Onay 292 kalem 5 kalıbı): satır ORTAK oranla şerit merdiveniyle küçülür
+                // (`SKSigmaMerdiveni` 1 · 0,92 · 0,84 · 0,76); tabanda da sığmazsa başlık kendi satırında TAM, rozetler
+                // altında aynı sırayla. Eksiltme yok: hiçbir rozet gizlenmez.
+                SKSigmaMerdiveni {
+                    HStack(spacing: normalize(6)) {
+                        SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.grafik.baslik", sembol))
+                        Spacer(minLength: 0)
+                        grafikRozetleri(durum)
+                    }
+                } tasarsa: {
+                    VStack(alignment: .leading, spacing: normalize(6)) {
+                        SKYuzeyEtiketi(metin: AppLocale.t("sk.terminal.grafik.baslik", sembol))
+                        HStack(spacing: normalize(6)) {
+                            Spacer(minLength: 0)
+                            grafikRozetleri(durum)
+                        }
+                    }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
                     // X135: LAST TRADE'de büyük değer son işlemin fiyatıdır (soluk); yaşı yanındaki satırda.

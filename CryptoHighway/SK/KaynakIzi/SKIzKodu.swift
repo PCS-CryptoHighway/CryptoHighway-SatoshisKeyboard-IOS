@@ -58,6 +58,10 @@ private struct SKIzSayfasiKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+private struct SKIzKomsuPayiKey: EnvironmentKey {
+    static let defaultValue: AralikKomsuPayi? = nil
+}
+
 extension EnvironmentValues {
     /// Kodun balonunu çizecek katmanın adı. `nil` = sahne yok ⇒ kod çizilmez.
     var skIzSahnesi: String? {
@@ -70,6 +74,13 @@ extension EnvironmentValues {
     var skIzSayfasi: String? {
         get { self[SKIzSayfasiKey.self] }
         set { self[SKIzSayfasiKey.self] = newValue }
+    }
+
+    /// X414 · K163 (b): altındaki iz kodlarının dokunma hücresinin taşabileceği komşu boşluğu. `nil` = simetrik
+    /// `SKIzKodu.dikeyTasma` (bugünkü hâl).
+    var skIzKomsuPayi: AralikKomsuPayi? {
+        get { self[SKIzKomsuPayiKey.self] }
+        set { self[SKIzKomsuPayiKey.self] = newValue }
     }
 }
 
@@ -132,11 +143,13 @@ final class SKIzBalonu: ObservableObject {
     #endif
 
     /// Bir koda dokunuş. Aynı koda: 1 → 2 → kapalı. Başka koda: onun 1'i.
-    func dokun(kod: String, yer: UUID, sahne: String, sayfa: String?, cerceve yeni: CGRect) {
+    func dokun(kod: String, yer: UUID, sahne: String, sayfa: String?, cerceve yeni: CGRect,
+               tasma: (CGFloat, CGFloat) = (SKIzKodu.dikeyTasma, SKIzKodu.dikeyTasma)) {
         #if DEBUG
         dokunusAni = CFAbsoluteTimeGetCurrent()
         #endif
         cerceve.rect = yeni
+        cerceve.tasma = tasma
         if var a = acik, a.yer == yer {
             if a.adim == 1 {
                 a.adim = 2
@@ -157,7 +170,7 @@ final class SKIzBalonu: ObservableObject {
     /// Açık kodun kendisine yeniden dokunuş (katmandan gelir).
     func yinele() {
         guard let a = acik else { return }
-        dokun(kod: a.kod, yer: a.yer, sahne: a.sahne, sayfa: a.sayfa, cerceve: cerceve.rect)
+        dokun(kod: a.kod, yer: a.yer, sahne: a.sahne, sayfa: a.sayfa, cerceve: cerceve.rect, tasma: cerceve.tasma)
     }
 
     func kapat() {
@@ -169,6 +182,8 @@ final class SKIzBalonu: ObservableObject {
 @MainActor
 final class SKIzCercevesi: ObservableObject {
     @Published var rect: CGRect = .zero
+    /// X414: açık kodun dokunma hücresinin görünen çerçeveden üst / alt taşması (katman ikinci dokunuşu bununla tanır).
+    var tasma: (CGFloat, CGFloat) = (SKIzKodu.dikeyTasma, SKIzKodu.dikeyTasma)
 }
 
 // MARK: - Kod
@@ -178,6 +193,12 @@ struct SKIzKodu: View {
     let kod: String
 
     init(_ kod: String) { self.kod = kod }
+
+    /// X414 · K163 (b): kodun ÇEVRESİNDEKİ boş alan (çağıran ortamla yazar, `skIzKomsuPayi`). `nil` = bugünkü simetrik
+    /// taşma (`dikeyTasma` üstte ve altta). Verilirse hücre (≥ 44) yalnız bu boşluğa taşar; yetmeyen pay yerleşimi alta
+    /// büyütür (`SKDokunmaHucresi`). Beyan şeridi (`TradingDisclaimerFooter`) bunu verir: kod şeridin tepesindedir ve
+    /// üstteki komşunun (Piyasa'nın Kapat tuşları) dokunuşunu çalıyordu (son tarama 2 ✗A).
+    @Environment(\.skIzKomsuPayi) private var komsuPayi
 
     @Environment(\.skIzSahnesi) private var sahne
     @Environment(\.skIzSayfasi) private var sayfa
@@ -192,11 +213,21 @@ struct SKIzKodu: View {
 
     private var acikMi: Bool { balon.acik?.yer == yer }
 
+    /// Görünen kodun ölçülen boyu (yalnız `komsuPayi` verilince kullanılır; 0 = henüz yok → taşma yok).
+    @State private var kodBoyu: CGFloat = 0
+
+    /// Hücrenin görünen kodun üstüne / altına taşması + yerleşimde kalan alt büyüme.
+    private var tasma: SKDokunmaHucresi.Tasma {
+        guard let komsuPayi else { return SKDokunmaHucresi.Tasma(ust: Self.dikeyTasma, alt: Self.dikeyTasma, buyume: 0) }
+        return SKDokunmaHucresi.tasma(cizilen: kodBoyu, ustPay: komsuPayi.ust, altPay: komsuPayi.alt)
+    }
+
     var body: some View {
         if let sahne {
             Button {
                 hapticFeedback(style: .light)
-                balon.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect)
+                balon.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect,
+                            tasma: (tasma.ust, tasma.alt))
             } label: {
                 // Etiket rolü, soluk — açıkken de (rol kuralı: aynı rol aynı
                 // görünüm). Hangi kodun açık olduğunu balonun oku söyler.
@@ -207,17 +238,28 @@ struct SKIzKodu: View {
                     .skTekSatir()
                     .fixedSize()
                     .frame(minWidth: normalize(44))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { yeni in
+                        if komsuPayi != nil, abs(yeni - kodBoyu) > 0.5 { kodBoyu = yeni }
+                    }
                     // Dokunma alanı: görünür yüksekliği büyütmeden 44 pt'ye
-                    // çıkar (taslağın `padding:14px … margin:-14px`i).
-                    .padding(.vertical, Self.dikeyTasma)
+                    // çıkar (taslağın `padding:14px … margin:-14px`i). X414:
+                    // komşu payı verildiyse yalnız o boşluğa (K163 b).
+                    .padding(.top, tasma.ust)
+                    .padding(.bottom, tasma.alt + tasma.buyume)
                     .contentShape(Rectangle())
-                    .padding(.vertical, -Self.dikeyTasma)
+                    .padding(.top, -tasma.ust)
+                    .padding(.bottom, -tasma.alt)
             }
             .buttonStyle(.plain)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { yeni in
                 kutu.rect = yeni
-                if acikMi { balon.cerceve.rect = yeni }
+                kutu.tasma = (tasma.ust, tasma.alt)
+                if acikMi {
+                    balon.cerceve.rect = yeni
+                    balon.cerceve.tasma = (tasma.ust, tasma.alt)
+                }
             }
+            .onChange(of: kodBoyu) { kutu.tasma = (tasma.ust, tasma.alt) }
             .onDisappear { if acikMi { balon.kapat() } }
             .onAppear { Self.kareArgumaniyla(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, kutu: kutu) }
             .accessibilityLabel(String(format: AppLocale.t("sk.iz.a11y.kod", value: "Source trace %@"),
@@ -263,21 +305,25 @@ struct SKIzKodu: View {
             else { return }
             kareArgumaniKullanildi = true
             for _ in 0..<adim {
-                SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect)
+                SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect,
+                                       tasma: kutu.tasma)
             }
         }
         #endif
     }
 
     /// Katmanın "koda mı dokunuldu" sorusunun alanı: görünen çerçeve +
-    /// dikey taşma (koddaki dokunma alanının aynısı).
-    static func dokunmaAlani(_ r: CGRect) -> CGRect {
-        r.insetBy(dx: 0, dy: -dikeyTasma)
+    /// dikey taşma (koddaki dokunma alanının aynısı; X414: kodun kendi
+    /// üst / alt taşması, varsayılan simetrik `dikeyTasma`).
+    static func dokunmaAlani(_ r: CGRect, ust: CGFloat = dikeyTasma, alt: CGFloat = dikeyTasma) -> CGRect {
+        CGRect(x: r.minX, y: r.minY - ust, width: r.width, height: r.height + ust + alt)
     }
 }
 
 final class SKIzKutu {
     var rect: CGRect = .zero
+    /// X414: kodun son çiziminin üst / alt taşması (kare argümanı yolu dokunuşla aynı alanı yazsın).
+    var tasma: (CGFloat, CGFloat) = (SKIzKodu.dikeyTasma, SKIzKodu.dikeyTasma)
 }
 
 // MARK: - Katman
@@ -308,7 +354,7 @@ struct SKIzBalonKatmani: View {
                     Color.clear
                         .contentShape(Rectangle())
                         .onTapGesture(coordinateSpace: .global) { p in
-                            if SKIzKodu.dokunmaAlani(cerceve.rect).contains(p) {
+                            if SKIzKodu.dokunmaAlani(cerceve.rect, ust: cerceve.tasma.0, alt: cerceve.tasma.1).contains(p) {
                                 hapticFeedback(style: .light)
                                 balon.yinele()
                             } else {

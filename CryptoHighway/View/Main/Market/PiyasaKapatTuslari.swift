@@ -14,9 +14,14 @@ struct PiyasaKapatTuslari: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     /// `Market.kapat(direction:bitti:)`.
     let kapat: (TradeDirection?, @escaping () -> Void) -> Void
+    /// X414 · K163 (b): tuşların üstündeki boş alan — yapışkan başlığın kendi üst boşluğu (`Market.stickyHeader` bu
+    /// değerle iter, tek kaynak). Altta komşu beyan şerididir (iz kodu oradadır): alta taşma yok, yetmeyen pay satırı
+    /// büyütür.
+    static var basUstBoslugu: CGFloat { normalizeHeight(16) }
 
     var body: some View {
-        HStack {
+        // X414: kardeşler bitişik — her tuşun hücresi ≥ 44 pt ve kendi yatay payını taşır; aralık boşluğu ölü alan olurdu.
+        HStack(spacing: 0) {
             closeButton(direction: .short, text: AppLocale.t("market.close.short"))
             closeButton(direction: .long, text: AppLocale.t("market.close.long"))
             closeButton(direction: nil, text: AppLocale.t("market.close.all"))
@@ -151,7 +156,8 @@ struct PiyasaKapatTuslari: View {
                     kapatOnayi = .tumu
                 }
             },
-            text: text
+            text: text,
+            ustPay: Self.basUstBoslugu
         )
         // «Tümünü»nün kapısı bugünkü gibi; yön tuşu o yönde pozisyon yokken kapalı (Onay 295 Ş2).
         .disabled(yondekiler(direction).isEmpty)

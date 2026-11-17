@@ -57,8 +57,18 @@ struct TradingDisclaimerFooter: View {
                 .accessibilityLabel(disclaimerVM.tradingFooterText)
             // KAYNAK İZİ — dip notun "fiyat verisi kamu akışından (Binance)"
             // cümlesinin izi. Metin sarılır; kod kendi boyunda kalır.
+            // X414 (TF 2017 son tarama 2 ✗A): kodun 44 pt dokunma alanı
+            // simetrikti (16 üst + 16 alt) ve kod şeridin TEPESİNDE durur —
+            // üst 16 pt şeridin dışına, üstteki komşuya (Piyasa'nın «Tümünü
+            // Kapat» yazısının alt yarısı) taşıyor, onun dokunuşunu çalıyordu.
+            // K163 (b): hücre yalnız ŞERİDİN İÇİNE taşar — üstte 0, altta kodun
+            // altındaki sütun (şerit en az hücre boyundadır, aşağıda).
             SKIzKodu("FKEZ4MKK")
+                .environment(\.skIzKomsuPayi, AralikKomsuPayi(ust: 0, alt: SKDokunmaHucresi.taban))
             }
+            // X414 · K163 (b) «boşluk yetmezse satır yükselir»: şerit en az bir
+            // dokunma hücresi boyundadır; kodun hücresi şeridin içinde biter.
+            .frame(minHeight: SKDokunmaHucresi.taban, alignment: .top)
             .padding(.horizontal, normalizeWidth(16))
             .padding(.vertical, normalizeHeight(2))
         }

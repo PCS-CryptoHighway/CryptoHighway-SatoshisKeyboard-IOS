@@ -514,10 +514,11 @@ struct Market: View {
             // kapatıyordu; artık gerçekten short olan kovayı kapatıyor.
             // Blok 155: metin tablodan (TR'de "Close Short" basılıyordu).
             // Onay 294 · 3.b + Onay 295: üç tuş ve onay sayfası tek yuvalı kendi tipinde (sheet_zinciri: bir tip, bir yuva).
+            // X414 (son tarama 2 ✗A): tuşların 44 pt hücresi başlığın üst boşluğuna taşar (K163 b), şeride inmez.
             PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.top, normalizeHeight(16))
+        .padding(.top, PiyasaKapatTuslari.basUstBoslugu)   // X414: tuşların hücresi bu boşluğa taşar
         .background(Color.rdlDerinlik)
     }
 
