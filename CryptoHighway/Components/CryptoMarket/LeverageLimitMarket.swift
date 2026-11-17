@@ -60,10 +60,11 @@ struct LeverageLimitMarket: View {
                     LimitMarketPicker(
                         items: ["Limit", "Market"],
                         selection: $selection,
-                        // X401 ek 6 · K163 (b): üstte metin kutusuyla VStack aralığı (≈ 8, pay 6), altta kartın alt
-                        // boşluğu (`MarketBottomControls` `.padding(.bottom, normalizeHeight(20))`, pay 16).
-                        ustPay: 6,
-                        altPay: 16
+                        // X401 ek 6 · K163 (b): üstte metin kutusuyla VStack'in varsayılan aralığı (8), altta kartın alt
+                        // boşluğu (`MarketBottomControls` `.padding(.bottom, normalizeHeight(20))`, ≥ 20). Çip ≈ 13 pt:
+                        // 13 + 8 + 20 = 41 → kalan ≈ 3 pt satırı büyütür (cihaz: 6 / 16 payla grafik 10 pt kısalmıştı).
+                        ustPay: 8,
+                        altPay: 20
                     )
                     .onChange(of: selection) {
                         _,

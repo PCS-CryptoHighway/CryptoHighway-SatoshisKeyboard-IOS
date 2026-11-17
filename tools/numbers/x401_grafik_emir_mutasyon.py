@@ -72,7 +72,7 @@ MUTANTLAR = [
     ("M23 emir sayfası etiketi hücre kurmaz (yalnız çip dokunulur)", EMIR, "                .frame(minWidth: SKDokunmaHucresi.taban)\n                .contentShape(Rectangle())\n            }\n", "            }\n", "S"),
     ("M24 emir sayfası yerleşimi geri almaz (satır 44'e büyür)", EMIR, "            .padding(.top, -turSeciciTasmasi.ust)\n", "", "S"),
     ("M25 Piyasa çipi saydam zeminle kalır (hücre yok)", SECICI, "                        .contentShape(Rectangle())\n", "", "S"),
-    ("M26 Piyasa çağrısı komşu payı yazmaz", LIMIT, "                        ustPay: 6,\n                        altPay: 16\n", "", "S"),
+    ("M26 Piyasa çağrısı komşu payı yazmaz", LIMIT, "                        ustPay: 8,\n                        altPay: 20\n", "", "S"),
     ("M27 taban 40", HUCRE, "    static let taban: CGFloat = 44", "    static let taban: CGFloat = 40", "S"),
     ("M28 yeni dosya emir türü seçicisi çizer (rol dışı)", None, None, "SECICI_YENI", "S"),
     # KONTROL
