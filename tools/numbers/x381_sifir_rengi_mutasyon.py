@@ -90,6 +90,19 @@ MUTANTLAR = [
      '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n',
      '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n'
      "            let color: Color = (value ?? 0) < 0\n                ? Color.rdlZararCH : Color.rdlKazancCH\n", "Y"),
+    # 26. denetim B (a'): pin satırının SONUNA ek (alt dize eşleşir, renk başka) — tam satır çapası öldürür
+    ("E1 istatistik kartı pin sonuna .opacity(0)", STATS,
+     "zarar: Color.rdlZararCH)\n        HStack(spacing: normalizeWidth(4)) {",
+     "zarar: Color.rdlZararCH).opacity(0)\n        HStack(spacing: normalizeWidth(4)) {", "Y"),
+    ("E3 istatistik kartı pin sonuna hep yeşil üçlü", STATS,
+     "zarar: Color.rdlZararCH)\n        HStack(spacing: normalizeWidth(4)) {",
+     "zarar: Color.rdlZararCH) == .clear ? Color.rdlKazancCH : Color.rdlKazancCH\n        HStack(spacing: normalizeWidth(4)) {", "Y"),
+    ("E1b Activity çipi pin sonuna .opacity(0)", AKT,
+     "let color: Color = skYonRengi(P1XSymbol.yon(value), kar: Color.brandGreen, zarar: Color.brandRed)\n",
+     "let color: Color = skYonRengi(P1XSymbol.yon(value), kar: Color.brandGreen, zarar: Color.brandRed).opacity(0)\n", "Y"),
+    ("E1c cüzdan uPnL pin sonuna .opacity(0)", CUZDAN,
+     "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)\n",
+     "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH).opacity(0)\n", "Y"),
     # H — süpürme: yeni yüzey ham işaretle girer
     ("M19 yeni yüzey ham işaretten yeşil", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View { Text(\"x\").foregroundStyle(v >= 0 ? Color.rdlKazancCH : Color.rdlZararCH) } }\n", "H"),

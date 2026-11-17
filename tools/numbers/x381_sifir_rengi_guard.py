@@ -101,6 +101,13 @@ YUZEY = [
      [r"signal\s*<\s*0\s*\?", r"signal\s*!=\s*0"]),
 ]
 CUZDAN_SART = "let pnlColor: Color = !bilinen ? Color.rdlSoluk : skYonRengi(yon, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
+AKT_PIN = "let color: Color = skYonRengi(P1XSymbol.yon(value), kar: Color.brandGreen, zarar: Color.brandRed)"
+
+
+def tam_satir(t: str, pin: str) -> int:
+    """26. denetim B (a'): renk tanımı TAM SATIR — satır başı ve sonu çapalı (yalnız boşluk serbest). Alt dize sayımı
+    satırın sonuna eki (`… ).opacity(0)` · `… ) == .clear ? kâr : kâr`) görmüyordu (E1 · E3)."""
+    return len(re.findall(r"(?m)^[ \t]*" + re.escape(pin) + r"[ \t]*$", t))
 
 RENK = r"(?:rdlKazancCH|rdlZararCH|brandGreen|brandRed|brandCyan|Color\.green|Color\.red|rdlVeri|rdlZarar)\b"
 HAM = re.compile(r"(?:(?<![Yy]on )(?<![Yy]onu )(?:>=|<=|<|>)\s*0(?:\.0)?|isPositive|isNegative|isProfit|isGain|isUp)\s*\?\s*\(?\s*(?:Color)?\.?" + RENK)
@@ -163,8 +170,8 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
             if re.search(d, t):
                 y.append(f"{F[ad]}: ham işaret / sabit renk (yasak desen {d})")
     c = kod(h["cuzdan"])
-    if c.count(CUZDAN_SART) != 2:
-        y.append(f"{F['cuzdan']}: uPnL kartı + realize sayfası nötrü `rdlSoluk` + `skYonRengi` değil ({c.count(CUZDAN_SART)}/2)")
+    if tam_satir(c, CUZDAN_SART) != 2:
+        y.append(f"{F['cuzdan']}: uPnL kartı + realize sayfası nötrü `rdlSoluk` + `skYonRengi` tam satır değil ({tam_satir(c, CUZDAN_SART)}/2)")
     if "rdlMetin.opacity(0.5) : (yon" in c:
         y.append(f"{F['cuzdan']}: nötr ton `rdlMetin.opacity(0.5)` (Terminal uPnL `rdlSoluk`)")
     parca = kod(h["parca"])
@@ -174,8 +181,9 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
     # renk ataması, o da tanımlı rengin kendisi (iç / ikinci atama tanımı gölgeler: KM1 · KM2).
     renk_ata = re.compile(r"\.(?:foregroundStyle|foregroundColor|tint)\(")
     ci = govde(kod(h["stats"]), "private func changeItem(")
-    if ci.count(STATS_PIN) != 1:
-        y.append(f"{F['stats']}: `changeItem` içinde yüzde rengi tanımı {ci.count(STATS_PIN)} (adıyla tam satır 1 olmalı: {STATS_PIN[:60]}…)")
+    if tam_satir(ci, STATS_PIN) != 1:
+        y.append(f"{F['stats']}: `changeItem` içinde yüzde rengi tanımı tam satır {tam_satir(ci, STATS_PIN)} (adıyla tam satır 1 olmalı, "
+                 f"satır sonuna ek yok: {STATS_PIN[:60]}…)")
     bag = len(re.findall(r"\b(?:let|var)\s+color\b", ci))
     if bag != 1:
         y.append(f"{F['stats']}: `changeItem` içinde {bag} `color` tanımı (tek olmalı; gölge tanım çizimdeki rengi değiştirir)")
@@ -184,6 +192,8 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
         y.append(f"{F['stats']}: `changeItem` yüzde metninde {len(renk_ata.findall(zincir))} renk ataması "
                  "(yalnız `.foregroundStyle(color)` olmalı; tanımlı renk çizimde kullanılmıyor)")
     pv = govde(kod(h["akt"]), "func PnlValueView(")
+    if tam_satir(pv, AKT_PIN) != 1:
+        y.append(f"{F['akt']}: PnL çipi rengi tam satır {tam_satir(pv, AKT_PIN)} (satır sonuna ek yok: {AKT_PIN[:60]}…)")
     dal = pv.split("let color: Color = skYonRengi(", 1)[1] if "let color: Color = skYonRengi(" in pv else ""
     if len(renk_ata.findall(dal)) != 1 or dal.count(".foregroundStyle(color)") != 1:
         y.append(f"{F['akt']}: PnL çipi metninde {len(renk_ata.findall(dal))} renk ataması "
