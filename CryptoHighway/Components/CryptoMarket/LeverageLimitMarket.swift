@@ -88,7 +88,9 @@ struct LeverageLimitMarket: View {
                     .onChange(of: marginUsdInput) {
                         _,
                         newValue in
-                        if let num = Double(newValue),
+                        // X401 (ek 5): TR ondalık virgülü okunur (emsal X386: ayraç `AppLocale.paraDili.ondalik`).
+                        // Eskiden `Double(newValue)` «5,5»i okuyamıyor, kaydırıcı ve giden tutar eski değerde kalıyordu.
+                        if let num = SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik),
                             num != coinValue
                         {
                             coinValue = num
