@@ -756,7 +756,8 @@ fi
 # 2026-11-17 · iOS sk-x394-soz-kararlari (X394 · Onay 293 kalem 3 · Ajan Z2b): 654 + x394_soz_guard (H ZeroLaw sözü sayılan adla ayraçsız bitişmez: Activity MARKET OPS hapı TR «AÇIK · HENÜZ DEĞİL» / EN «NOT YET OPEN», Signal XP hapı TR «XP · HENÜZ DEĞİL» / EN «NOT YET XP», sıra tabloda `%@`; mutasyon 9/9) = 655.
 # 2026-11-17 · iOS sk-x394-soz-kararlari (X386 · Ajan Z2b): 655 + x386_ondalik_tus_guard (O emir tuş takımının ondalık tuşu sabit «,» değil, uygulama dilinin ayracı `AppLocale.paraDili.ondalik` TR «,» · EN «.»; kimlik `ondalikKimlik` tek; sabit ayraç tuşu uygulamada 0 · P swiftc 11 vaka: ayraç = tutar metninin ayracı, iki dilin ayracıyla yazılan sayı aynı değere çözülür; mutasyon 7/7) = 656.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #9): 657 (X381) + X394 x394_soz_guard + x386_ondalik_tus_guard = 659.
-NOBET_TABANI=659
+# 2026-11-17 · iOS sk-x405-strings-yorum (X405 · Ajan X405): 659 + x405_strings_ayrisma_guard (A1 Apple `plutil` anahtar kümesi = satır başı `"anahtar" =` kümesi, sayı eşit · A2 blok yorumda `/*` yok · A3 tablo boş değil · V1 Localization ≥ 58 tablo EN = TR · V2 ≥ 13000 anahtar · V3 ContentPacks ≥ 40 · V4 DayLedger ≥ 42 · K0 alet sınavı; 730861266 DayLedger'i 2 / 42 okutuyordu; mutasyon 15/15) + gun_defteri_yuzey Y8b (Apple da okuyor) = 660.
+NOBET_TABANI=660
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

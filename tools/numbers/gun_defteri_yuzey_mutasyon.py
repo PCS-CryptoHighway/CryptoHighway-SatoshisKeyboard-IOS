@@ -11,6 +11,7 @@ GÜN DEFTERİ YÜZEYİ — mutasyon koşusu (indeks:21.7, 2026-09-11)
   MY6 · yüzeye mağaza kapısı eklenir (`pushPurchase`)      → Y6 kırmızı
   MY7 · varış gecikmesi elle yazılır                       → Y7 kırmızı
   MY8 · TR tablosundan bir anahtar silinir                 → Y8 kırmızı
+  MY8b · TR blok yorumuna `/* [K] */` girer (730861266)    → Y8b kırmızı (Y8 yeşil kalır)
   MY9 · [K] mantra TR'de ÇEVRİLİR                          → Y9 kırmızı
   MY10 · çözücü `AppLocale.t`ye düşer                      → Y10 kırmızı
   KONTROL · yasak afordansları ANAN bir YORUM eklenir      → yeşil (yorum kod değildir)
@@ -109,6 +110,9 @@ def main():
         "Double(indeks) * 0.05"))
     adim("MY8 · TR tablosundan anahtar silinir", lambda: degis(
         "tr", '"dayLedger.intro"', '"dayLedger.introSILINDI"'))
+    adim("MY8b · TR blok yorumuna /* [K] */ girer", lambda: degis(
+        "tr", "satır başındaki blok yorum\n   içindeki `[K]` mührünü",
+        "satır başındaki `/* [K] */`'yı\n   içindeki `[K]` mührünü"))
     adim("MY9 · [K] mantra TR'de çevrilir", lambda: degis(
         "tr", '"dayLedger.mantra" = "FOUR CLOCKS TURN. ONE DOES NOT.";',
         '"dayLedger.mantra" = "DÖRT SAAT DÖNER. BİRİ DÖNMEZ.";'))

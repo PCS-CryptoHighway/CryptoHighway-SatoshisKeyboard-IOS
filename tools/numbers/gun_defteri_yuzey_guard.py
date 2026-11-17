@@ -34,6 +34,11 @@ oyunda ... oyunda deneyimleyemiyorum"*.
       yoktur, `withAnimation(.easeInOut(duration:` yoktur.
   Y8  DİZE TABLOSU CANLI — `en.lproj/DayLedger.strings` ve `tr.lproj/…` VAR,
       anahtar kümeleri EŞİT.
+  Y8b APPLE DA OKUYOR (X405, 2026-11-17) — `plutil -convert json` her iki
+      tabloda, satır başı ayrıştırıcının (`strings_kayitlari`) okuduğu anahtar
+      kümesinin AYNISINI okur. `730861266` blok yorumun içine `/* [K] */` yazdı:
+      satır ayrıştırıcısı 42 saydı, Apple 2 okudu, Y8 yeşil kaldı. plutil
+      koşamazsa ÖLÇÜLEMEDİ = ihlal.
   Y9  [K] MÜHRÜ — `dayLedger.mantra` iki tabloda da BİREBİR AYNI (doktrin
       damgası çevrilmez).
   Y10 ÇÖZÜCÜ KENDİ TABLOSUNU OKUR — `DayLedgerMetin.tablo == "DayLedger"`;
@@ -42,8 +47,10 @@ oyunda ... oyunda deneyimleyemiyorum"*.
       aynı çıktıyı vermez.
 """
 import io
+import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
@@ -175,6 +182,21 @@ def main():
         eksikEn = sorted(set(tr) - set(en))[:4]
         ihlal.append("Y8 · anahtar kümeleri eşit değil (TR'de yok: %s · EN'de yok: %s) — "
                      "eksik anahtar ekranda HAM ANAHTAR olarak görünür." % (eksikTr, eksikEn))
+
+    # ── Y8b · Apple'ın okuduğu küme = satır ayrıştırıcısının kümesi ──────
+    for ad, yol, satir in (("EN", EN, en), ("TR", TR, tr)):
+        try:
+            r = subprocess.run(["plutil", "-convert", "json", "-o", "-", yol],
+                               capture_output=True, text=True, timeout=60)
+            apple = json.loads(r.stdout) if r.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError, ValueError):
+            apple = None
+        if not isinstance(apple, dict):
+            ihlal.append("Y8b · %s tablosu plutil ile OKUNAMADI — Apple'ın okuyuşu ÖLÇÜLEMEDİ." % ad)
+        elif set(apple) != set(satir):
+            ihlal.append("Y8b · %s: Apple %d anahtar okuyor, satır ayrıştırıcısı %d (Apple'da yok: %s) — "
+                         "yorum erken kapanmış olabilir; oyuncu HAM ANAHTAR görür."
+                         % (ad, len(apple), len(satir), sorted(set(satir) - set(apple))[:3]))
 
     # ── Y9 · [K] mührü ───────────────────────────────────────────────────
     # ⚠ ÖNCE VARLIK, SONRA EŞİTLİK. İlk yazımda yalnız eşitlik sorulmuştu ve
