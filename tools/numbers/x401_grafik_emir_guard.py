@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — X401: TF 2017 aday 290c27f2 V3 Parça A'2a gözlemleri (G-A2 · G-A6) + orkestra 1116a9d7 ek kalem 5 (2026-11-17)
+
+Kanıt `TF-2017-kanit/son-dogrulama-290c27f2/RAPOR-AKIS-2A.md`; önce / sonra kareleri `TF-2017-kanit/x401-kare/`.
+
+  G  PİYASA EKSENİ (G-A2, swiftc) — çimdikle yakınlaşınca zaman ekseni aynı saati iki kez yazıyordu («10:13 · 10:13 ·
+     10:14 · 10:14 · 10:15»). Kök `CandleStickGraph.swift`: işaretler görünen pencereyi eşit altıya bölüyordu (`fixedTicks`)
+     ve söz aralığın VARSAYILAN penceresinden geliyordu (`labelFormat(for:)`); 2 dk pencerede 24 sn arayla dakika sözü.
+     `SKGrafikEksenIsaretleri` + `SKGrafikEksenBicimi` KOŞAR: her bilinen aralığın varsayılan penceresi (`defaultWindowSeconds`,
+     dosyadan) ve çimdiğin indiği her pencere (`maxWindow / 4.0`'a dek, dosyadan) × beş kayma × TR / EN:
+       G1 işaretler ayrı söz basar · G2 en az 2, en çok 5 (gün + ay + saat sözünde 4) işaret · G3 pencere 1 günü aşıyorsa
+       söz tarih taşır · G4 işaretler `(bas, son]` içinde ve artan · G5 varsayılan pencerelerde X357'nin biçimi (10 dk ·
+       2 sa · 1 gün saat; 7 gün · 30 gün gün + ay; 1 yıl · 5 yıl ay + yıl) · G6 kusurun karesi (2 dk, 10:13–10:15) saniyeli
+       ve ayrı · G7 kontrol: eski algoritma (eşit bölme + saat sözü) aynı pencerede yineleyen söz üretir (kusur bu ortamda
+       görülebiliyor).
+     Bağlantı (sözün ve işaretlerin görünen pencereden okunması) `x354_piyasa_donus_guard` E'de.
+  B  EMİR TUŞU GÖRÜNÜMÜ (G-A6, swiftc) — `LongShortSheet` tutar serbest bakiyenin üstündeyken LONG / SHORT tam parlaktı
+     (tutar 0 ve klavye yok hâlleri %50 soluk). Davranış doğru (istek gider, sunucu 409 `BARBELL_RISK_EXCEEDED`); yalnız
+     görünüm onarıldı. `SKEmirTusuGorunumu` KOŞAR (aşan · eşit · bilinmeyen bakiye · NaN · tutar 0 · klavye yok). Sayfa:
+     opaklık `SKEmirTusuGorunumu.soluk(…)` ile, girdiler gönderilen sayı (`P1XSymbol.p1x(dolarGirdisi:)`) ve tavan
+     (`userVM.wallet?.marketAvailableBalance`); tuş bu yüzden KAPANMAZ (`.disabled(` yalnız `marketFiyatBekleniyor`).
+  T  TEMİNAT GİRDİSİ (ek 5, swiftc) — Piyasa teminat kutusu `Double(newValue)` ile okuyordu: TR «5,5» okunmuyor, kaydırıcı
+     ve giden tutar eski değerde kalıyordu. Emsal X386 (ayraç `AppLocale.paraDili.ondalik`). `SKTutarGirdisi` KOŞAR (TR
+     virgül · EN nokta · TR'de nokta · boş · harf · boşluk); `LeverageLimitMarket` onu uygulama dilinin ayracıyla çağırır,
+     dosyada çıplak `Double(newValue)` yok.
+  V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
+
+Koşum: python3 tools/numbers/x401_grafik_emir_guard.py · Mutasyon: `x401_grafik_emir_mutasyon.py` (SK_X401_KOK=<kopya>).
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X401_KOK") or Path(__file__).resolve().parents[2])
+APP = KOK / "CryptoHighway"
+DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+
+F = {
+    "isaret": "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift",
+    "bicim": "NewComponents/Crypto/SKGrafikEksenBicimi.swift",
+    "grafik": "Components/CryptoMarket/CandleStickGraph.swift",
+    "aralik": "Extensions&Enums/MarketIntervals.swift",
+    "tus": "NewComponents/Terminal/LongShortSheet/SKEmirTusuGorunumu.swift",
+    "emir": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
+    "girdi": "Components/CryptoMarket/SKTutarGirdisi.swift",
+    "limit": "Components/CryptoMarket/LeverageLimitMarket.swift",
+}
+
+PROBE = r"""
+func vaka(_ h: String, _ n: Int, _ ad: String, _ ok: Bool) { print(ok ? "OK \(h)\(n) \(ad)" : "FAIL \(h)\(n) \(ad)") }
+
+// ── G · eksen ───────────────────────────────────────────────────────────────
+var tk = Calendar(identifier: .gregorian); tk.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+let son0 = tk.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 10, minute: 16, second: 20))!
+let pencereler: [(String, Double)] = __PENCERELER__
+let enKucukOran = __ORAN__
+func bicimler(_ k: String) -> [SKGrafikEksenIsaretleri.Cozunurluk: Date.FormatStyle] {
+    var b: [SKGrafikEksenIsaretleri.Cozunurluk: Date.FormatStyle] = [
+        .saniye: SKGrafikEksenBicimi.saatSaniye(k), .dakika: SKGrafikEksenBicimi.saat(k), .gunSaat: SKGrafikEksenBicimi.gunAySaat(k),
+        .gun: SKGrafikEksenBicimi.gunAy(k), .ay: SKGrafikEksenBicimi.ayYil(k)]
+    for (c, f) in b { var g = f; g.timeZone = tk.timeZone; b[c] = g }
+    return b
+}
+var g1 = 0, g2 = 0, g3 = 0, g4 = 0, sayilan = 0
+var ornek1 = "", ornek2 = "", ornek3 = "", ornek4 = ""
+for k in ["tr-TR", "en-US"] {
+    let b = bicimler(k)
+    for (ad, w) in pencereler {
+        var oran = 1.0
+        while oran >= enKucukOran - 1e-9 {
+            for kayma in [0.0, 13.7, 5.3 * 3_600, 2.1 * 86_400, 40.0 * 86_400] {
+                let s = son0.addingTimeInterval(-kayma), bas = s.addingTimeInterval(-w * oran)
+                let e = SKGrafikEksenIsaretleri.kur(bas: bas, son: s, takvim: tk)
+                let L = e.anlar.map { b[e.cozunurluk]!.format($0) }
+                sayilan += 1
+                if Set(L).count != L.count { g1 += 1; if ornek1.isEmpty { ornek1 = "\(k) \(ad) ×\(oran): \(L)" } }
+                if L.count < 2 || L.count > SKGrafikEksenIsaretleri.sinir(e.cozunurluk) || SKGrafikEksenIsaretleri.sinir(e.cozunurluk) > 5 {
+                    g2 += 1; if ornek2.isEmpty { ornek2 = "\(k) \(ad) ×\(oran): \(L.count) işaret \(L)" } }
+                if w * oran > 86_400 && (e.cozunurluk == .saniye || e.cozunurluk == .dakika) {
+                    g3 += 1; if ornek3.isEmpty { ornek3 = "\(k) \(ad) ×\(oran): \(L)" } }
+                if !e.anlar.allSatisfy({ $0 > bas && $0 <= s }) || zip(e.anlar, e.anlar.dropFirst()).contains(where: { $0 >= $1 }) {
+                    g4 += 1; if ornek4.isEmpty { ornek4 = "\(k) \(ad) ×\(oran)" } }
+            }
+            oran -= 0.05
+        }
+    }
+}
+vaka("G", 1, "işaretler ayrı söz (\(sayilan) pencere) \(ornek1)", g1 == 0 && sayilan > 0)
+vaka("G", 2, "2…5 işaret (gün + ay + saat 4) \(ornek2)", g2 == 0)
+vaka("G", 3, "1 günden uzun pencerede tarih \(ornek3)", g3 == 0)
+vaka("G", 4, "işaretler (bas, son] içinde, artan \(ornek4)", g4 == 0)
+let x357: [String: SKGrafikEksenIsaretleri.Cozunurluk] = ["600": .dakika, "7200": .dakika, "86400": .dakika,
+                                                         "604800": .gun, "2592000": .gun, "31536000": .ay, "157680000": .ay]
+var g5 = ""
+for (ad, w) in pencereler {
+    let c = SKGrafikEksenIsaretleri.kur(bas: son0.addingTimeInterval(-w), son: son0, takvim: tk).cozunurluk
+    if let bek = x357[String(Int(w))], bek != c { g5 += " \(ad):\(c)≠\(bek)" }
+}
+vaka("G", 5, "varsayılan pencerelerde X357 biçimi\(g5)", g5.isEmpty)
+let kBas = tk.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 10, minute: 13, second: 4))!
+let kSon = kBas.addingTimeInterval(126)
+let ke = SKGrafikEksenIsaretleri.kur(bas: kBas, son: kSon, takvim: tk)
+let kl = ke.anlar.map { bicimler("tr-TR")[ke.cozunurluk]!.format($0) }
+vaka("G", 6, "kusurun penceresi (10:13:04–10:15:10) saniyeli ve ayrı: \(kl.joined(separator: " · "))",
+     ke.cozunurluk == .saniye && Set(kl).count == kl.count && kl.count >= 2 && kl.allSatisfy { $0.count == 8 })
+let eski = (0..<5).map { i in kBas.addingTimeInterval(Double(i) * 126 / 5) }.map { bicimler("tr-TR")[.dakika]!.format($0) }
+vaka("G", 7, "kontrol: eski eşit bölme + saat sözü aynı pencerede yineler (\(eski.joined(separator: " · ")))", Set(eski).count < eski.count)
+
+// ── B · emir tuşu görünümü ──────────────────────────────────────────────────
+vaka("B", 1, "tutar serbestin üstünde → soluk", SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: false, tutarP1x: 200_000, serbestP1x: 1_277))
+vaka("B", 2, "tutar serbeste eşit → parlak", !SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: false, tutarP1x: 1_277, serbestP1x: 1_277))
+vaka("B", 3, "bakiye bilinmiyor → parlak (bilinmeyen «aştı» sayılmaz)", !SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: false, tutarP1x: 200_000, serbestP1x: nil))
+vaka("B", 4, "NaN bakiye → parlak", !SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: false, tutarP1x: 200_000, serbestP1x: .nan))
+vaka("B", 5, "tutar 0 → soluk (eski kural aynen)", SKEmirTusuGorunumu.soluk(tutarSifir: true, klavyeYok: false, tutarP1x: 0, serbestP1x: 1_277))
+vaka("B", 6, "klavye yok → soluk (eski kural aynen)", SKEmirTusuGorunumu.soluk(tutarSifir: false, klavyeYok: true, tutarP1x: 100, serbestP1x: 1_277))
+vaka("B", 7, "bir cent üstü → soluk", SKEmirTusuGorunumu.bakiyeyiAsiyor(tutarP1x: 1_278, serbestP1x: 1_277))
+
+// ── T · teminat girdisi ─────────────────────────────────────────────────────
+vaka("T", 1, "TR «5,5» → 5,5", SKTutarGirdisi.sayi("5,5", ondalik: ",") == 5.5)
+vaka("T", 2, "EN «5.5» → 5.5", SKTutarGirdisi.sayi("5.5", ondalik: ".") == 5.5)
+vaka("T", 3, "TR'de nokta da okunur", SKTutarGirdisi.sayi("5.5", ondalik: ",") == 5.5)
+vaka("T", 4, "boş → nil (kaydırıcı yerinde)", SKTutarGirdisi.sayi("", ondalik: ",") == nil)
+vaka("T", 5, "harf → nil", SKTutarGirdisi.sayi("abc", ondalik: ",") == nil)
+vaka("T", 6, "boşluk kırpılır", SKTutarGirdisi.sayi(" 7 ", ondalik: ",") == 7)
+vaka("T", 7, "kontrol: çıplak `Double` TR virgülünü okumaz (kusur)", Double("5,5") == nil)
+"""
+
+
+def oku(rel: str, yasa: dict[str, list[str]]) -> str:
+    try:
+        return (APP / rel).read_text(encoding="utf-8")
+    except OSError as e:
+        yasa["V1"].append(f"okunamadı: {rel} ({e})")
+        return ""
+
+
+def kod(metin: str) -> str:
+    metin = re.sub(r"/\*.*?\*/", "", metin, flags=re.S)
+    out = []
+    for l in metin.splitlines():
+        if l.strip().startswith("//"):
+            continue
+        i = l.find(" //")
+        if i >= 0 and l[:i].count('"') % 2 == 0:
+            l = l[:i]
+        out.append(l)
+    return "\n".join(out)
+
+
+def govde(t: str, imza: str) -> str:
+    i = t.find(imza)
+    if i < 0:
+        return ""
+    j = t.find("{", i)
+    d = 0
+    for k in range(j, len(t)):
+        if t[k] == "{":
+            d += 1
+        elif t[k] == "}":
+            d -= 1
+            if d == 0:
+                return t[j:k + 1]
+    return ""
+
+
+def saniye(ifade: str) -> int:
+    n = 1
+    for p in ifade.split("*"):
+        n *= int(p.strip())
+    return n
+
+
+def pencereler(g: str, aralik: str, yasa: dict[str, list[str]]) -> tuple[list[tuple[str, int]], float]:
+    pg = govde(g, "private func defaultWindowSeconds(for interval: String) -> TimeInterval")
+    pencere = {m.group(1): saniye(m.group(2)) for m in re.finditer(r'case "(\w+)": return ([\d\s*]+?)\s*(?:\n|$)', pg)}
+    dm = re.search(r"default: return ([\d\s*]+?)\s*\n", pg)
+    tick = re.search(r"static let tick: \[String\] = \[([^\]]*)\]", aralik)
+    uzun = re.search(r"static let uzun: \[String\] = \[([^\]]*)\]", aralik)
+    om = re.search(r"let minWindow = maxWindow / ([\d.]+)", g)
+    if not pencere or not dm or not tick or not uzun or not om:
+        yasa["V1"].append("pencere / aralık listesi / en küçük yakınlık okunamadı")
+        return [], 1.0
+    bilinen = re.findall(r'"(\w+)"', tick.group(1) + "," + uzun.group(1))
+    return [(a, pencere.get(a, saniye(dm.group(1)))) for a in bilinen], 1.0 / float(om.group(1))
+
+
+def yurut(kaynaklar: str, liste: list[tuple[str, int]], oran: float, yasa: dict[str, list[str]]) -> int:
+    pl = "[" + ", ".join(f'("{a}", {w}.0)' for a, w in liste) + "]"
+    with tempfile.TemporaryDirectory(prefix="x401-") as t:
+        src = Path(t) / "main.swift"
+        src.write_text(kaynaklar + "\n" + PROBE.replace("__PENCERELER__", pl).replace("__ORAN__", repr(oran)), encoding="utf-8")
+        env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+        try:
+            d = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", str(src), "-o", str(Path(t) / "p")], env=env,
+                               capture_output=True, text=True, timeout=300)
+            if d.returncode != 0:
+                hata = [x for x in d.stderr.splitlines() if "error:" in x][:1] or d.stderr.strip().splitlines()[-1:]
+                yasa["V1"].append(f"saf kaynaklar + probe derlenmedi: {hata[0][-220:] if hata else ''}")
+                return 0
+            k = subprocess.run([str(Path(t) / "p")], capture_output=True, text=True, timeout=120)
+        except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşulamadı: {e}")
+            return 0
+    if k.returncode != 0:
+        yasa["V1"].append(f"probe çöktü ({k.returncode}): {k.stderr.strip()[-200:]}")
+        return 0
+    n = 0
+    for s in k.stdout.splitlines():
+        m = re.match(r"(OK|FAIL) ([GBT])(\d+) (.*)", s)
+        if not m:
+            continue
+        n += 1
+        if m.group(1) == "FAIL":
+            yasa[m.group(2)].append(f"{m.group(2)}{m.group(3)} {m.group(4)[:300]}")
+    beklenen = 7 + 7 + 7
+    if n != beklenen:
+        yasa["V1"].append(f"probe {n} vaka bildirdi ({beklenen} olmalı)")
+    return n
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {"G": [], "B": [], "T": [], "V1": []}
+    t = {k: oku(v, yasa) for k, v in F.items()}
+    g = kod(t["grafik"])
+    liste, oran = pencereler(g, kod(t["aralik"]), yasa)
+    # B · sayfa bağlantısı
+    emir = kod(t["emir"])
+    beklenen_opak = (".opacity(SKEmirTusuGorunumu.soluk(\n"
+                     "                tutarSifir: usdAmountInput == \"0\",\n"
+                     "                klavyeYok: keyboardMissing,\n"
+                     "                tutarP1x: P1XSymbol.p1x(dolarGirdisi: Double(usdAmountInput.replacingOccurrences(of: \",\", with: \".\")) ?? 0),\n"
+                     "                serbestP1x: userVM.wallet?.marketAvailableBalance\n"
+                     "            ) ? 0.5 : 1)")
+    if emir and beklenen_opak not in emir:
+        yasa["B"].append("LongShortSheet tuş opaklığı `SKEmirTusuGorunumu.soluk` (tutar 0 · klavye yok · gönderilen P1X > serbest P1X) değil")
+    if emir and (emir.count(".disabled(") != 1 or ".disabled(marketFiyatBekleniyor)" not in emir):
+        yasa["B"].append("LongShortSheet tuşu bakiye aşımında kapanıyor ya da fiyat kapısı değişti (yalnız görünüm onarıldı; `.disabled(` tek: `marketFiyatBekleniyor`)")
+    if emir and "guard usdAmountInput != \"0\" else {" not in emir:
+        yasa["B"].append("tutar 0 basışı artık konuşmuyor (eski kural)")
+    # T · kutu bağlantısı
+    lim = kod(t["limit"])
+    if lim and "if let num = SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)," not in lim:
+        yasa["T"].append("Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)` ile okumuyor")
+    if lim and re.search(r"\bDouble\(\s*newValue\s*\)", lim):
+        yasa["T"].append("LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)")
+    n = 0
+    if all(t[k] for k in ("isaret", "bicim", "tus", "girdi")) and liste:
+        n = yurut("import Foundation\n" + "\n".join(t[k].replace("import Foundation", "") for k in ("isaret", "bicim", "tus", "girdi")), liste, oran, yasa)
+    kirmizi = {k: x for k, x in yasa.items() if x}
+    if kirmizi:
+        print("🔴 x401_grafik_emir:")
+        for k, x in kirmizi.items():
+            for s in x:
+                print(f"   {k}  {s}")
+        return 1
+    print(f"✅ x401_grafik_emir: G {len(liste)} aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, "
+          f"1 günden uzunda tarihli · B tutar serbestin üstünde soluk (yalnız görünüm) · T teminat kutusu dilin ayracıyla · "
+          f"swiftc {n} vaka")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

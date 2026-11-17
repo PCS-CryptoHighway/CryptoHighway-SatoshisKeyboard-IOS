@@ -29,13 +29,16 @@ NÖBET — X354 · X355 · X357: Piyasa'nın akış doğrulaması bulguları (TF
      (`switch` yok); `MarketIntervals.bilinen`in her aralığı için görünen 5 işaret (`fixedTicks`un 6.sı sağ uçta kırpılır) o biçimde AYRI söz basar
      ve pencere 1 günden uzunsa söz tarih taşır (saat biçimi değil). Biçimler: saat = saat + dakika · gün = gün + ay ·
      ay = ay + yıl. Eksen etiketi ve inceleme notu `xLabelFormat = labelFormat(for: interval)`ı okur.
+     X401 (G-A2): çimdikle küçülen pencerede söz aynı kalıp işaretler sıklaşınca «10:13 · 10:13» yazıyordu. Söz ve
+     işaretler artık GÖRÜNEN pencereden (`SKGrafikEksenIsaretleri.kur(bas: domainStart, son: domainEnd)` → `eksenBicimi(
+     eksen.cozunurluk)`); `labelFormat(for:)` · `fixedTicks` geri gelemez. Pencere başına ayrı söz + 1 günden uzunda tarih
+     ölçümü `x401_grafik_emir_guard` G'de swiftc altında (her aralığın varsayılan penceresi ve ¼'e dek her yakınlık).
   V1 VAKUM — kaynaklar okunur; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x354_piyasa_donus_guard.py · Mutasyon: `x354_piyasa_donus_mutasyon.py` (SK_X354_KOK=<kopya>).
 """
 from __future__ import annotations
 
-import datetime as dt
 import os
 import re
 import sys
@@ -290,22 +293,34 @@ def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
     pg = govde(g, "private func defaultWindowSeconds(for interval: String) -> TimeInterval")
     pencere = {m.group(1): saniye(m.group(2)) for m in re.finditer(r'case "(\w+)": return ([\d\s*]+?)\s*(?:\n|$)', pg)}
     dm = re.search(r"default: return ([\d\s*]+?)\s*\n", pg)
-    varsayilan = saniye(dm.group(1)) if dm else None
-    lf = govde(g, "private func labelFormat(for interval: String) -> Date.FormatStyle")
-    if not pencere or varsayilan is None or not lf:
-        yasa["V1"].append("pencere ya da eksen biçimi işlevi okunamadı")
+    if not pencere or not dm:
+        yasa["V1"].append("pencere işlevi okunamadı")
         return 0
-    if "switch" in lf or "let pencere = defaultWindowSeconds(for: interval)" not in lf or lf.count("interval") != 1:
-        yasa["E"].append("eksen biçimi pencereden türemiyor (ayrı aralık listesi pencereyle ayrışır)")
-    esikler = [(saniye(m.group(1)), m.group(2)) for m in re.finditer(r"if pencere <= ([\d\s*]+?) \{ return \.(\w+) \}", lf)]
-    son = re.search(r"\n\s*return \.(\w+)\s*\n\s*\}\s*$", lf)
-    if lf.count("return ") != len(esikler) + 1:
-        yasa["E"].append("eksen biçiminde eşik dışı dal var (pencere kuralını aşan özel aralık)")
-    if not son:
-        yasa["E"].append("eksen biçiminin son dalı yok")
-        return 0
+    # X401 (G-A2): söz ve işaretler GÖRÜNEN pencereden (`SKGrafikEksenIsaretleri`); aralık başına ayrı biçim listesi
+    # (`labelFormat(for:)`, X357) ve eşit bölme (`fixedTicks`) geri gelemez. Her aralığın varsayılan penceresinde ve
+    # çimdikle inilen her pencerede (¼'e dek) işaretlerin AYRI söz bastığı + 1 günden uzun pencerede tarih taşıdığı
+    # `x401_grafik_emir_guard` G'de swiftc altında KOŞAR (bu nöbetin eski Python benzetimi oraya taşındı, gevşemedi).
+    for satir, neden in (
+        ("let eksen: SKGrafikEksenIsaretleri.Sonuc = SKGrafikEksenIsaretleri.kur(bas: domainStart, son: domainEnd)",
+         "işaretler görünen pencereden kurulmuyor"),
+        ("let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)", "eksen sözü işaret adımının çözünürlüğünü okumuyor"),
+        ("let ticks: [Date] = eksen.anlar", "eksen işaretleri `SKGrafikEksenIsaretleri`nden gelmiyor"),
+        ("AxisMarks(values: ticks)", "eksen işaretleri `ticks`i okumuyor"),
+        ("AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "eksen etiketi `xLabelFormat`ı okumuyor"),
+    ):
+        if satir not in g:
+            yasa["E"].append(neden)
+    for eski in ("fixedTicks(", "labelFormat(for:"):
+        if eski in g:
+            yasa["E"].append(f"`{eski}` geri geldi (pencereyi eşit bölen işaret / aralığa bağlı söz)")
+    eb = govde(g, "private func eksenBicimi(_ c: SKGrafikEksenIsaretleri.Cozunurluk) -> Date.FormatStyle")
+    eslem = dict(re.findall(r"case \.(\w+): return \.(\w+)", eb))
+    beklenen = {"saniye": "HHmmss24", "dakika": "HHmm24", "gunSaat": "ddMMMHHmm", "gun": "ddMMM", "ay": "MMMYYYY"}
+    if eslem != beklenen:
+        yasa["E"].append(f"çözünürlük → biçim eşlemesi bozuk ({eslem or 'okunamadı'})")
     # X360: biçimlerin alanları saf dosyada (`SKGrafikEksenBicimi`, uygulama dili + 24 saat; x358 nöbeti swiftc'de koşar).
-    bicimler = {"HHmm24": ("saat", ("hour", "minute")), "ddMMM": ("gunAy", ("day", "month")), "MMMYYYY": ("ayYil", ("month", "year"))}
+    bicimler = {"HHmm24": ("saat", ("hour", "minute")), "ddMMM": ("gunAy", ("day", "month")), "MMMYYYY": ("ayYil", ("month", "year")),
+                "HHmmss24": ("saatSaniye", ("hour", "minute", "second")), "ddMMMHHmm": ("gunAySaat", ("day", "month", "hour", "minute"))}
     saf = kod(oku(APP / "NewComponents" / "Crypto" / "SKGrafikEksenBicimi.swift", {"V1": []}))
     for ad, (isim, alan) in bicimler.items():
         m = re.search(r"fileprivate static var " + ad + r": Date\.FormatStyle \{\s*([^}]*)\}", g)
@@ -313,37 +328,12 @@ def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
         if not m or f"SKGrafikEksenBicimi.{isim}(SKEksenJS.yerel(AppLocale.paraDili))" not in m.group(1) \
                 or any("." + a + "(" not in sg for a in alan):
             yasa["E"].append(f"`{ad}` biçimi uygulama dilinde {' + '.join(alan)} değil")
-    py = {"HHmm24": "%H:%M", "ddMMM": "%d %b", "MMMYYYY": "%b %Y"}
-
-    def bicim(sn: int) -> str:
-        for esik, ad in esikler:
-            if sn <= esik:
-                return ad
-        return son.group(1)
-
     tick = re.search(r"static let tick: \[String\] = \[([^\]]*)\]", aralik)
     uzun = re.search(r"static let uzun: \[String\] = \[([^\]]*)\]", aralik)
     if not tick or not uzun:
         yasa["V1"].append("`MarketIntervals.tick` / `uzun` okunamadı")
         return 0
-    bilinen = re.findall(r'"(\w+)"', tick.group(1) + "," + uzun.group(1))
-    son_an = dt.datetime(2026, 11, 16, 21, 34)
-    for a in bilinen:
-        sn = pencere.get(a, varsayilan)
-        ad = bicim(sn)
-        if ad not in py:
-            yasa["E"].append(f"{a}: bilinmeyen biçim `{ad}`")
-            continue
-        adim = sn / 5
-        etiket = [(son_an - dt.timedelta(seconds=sn) + dt.timedelta(seconds=adim * i)).strftime(py[ad]) for i in range(6)]
-        # Sağ uçtaki 6. işaret (pencerenin sonu = son mum) eksende kırpılır: cihazda 5 söz görünür (`tr/3-piyasa-7gun`).
-        if len(set(etiket[:5])) != 5:
-            yasa["E"].append(f"{a} (pencere {sn} sn): görünen 5 işaret {len(set(etiket[:5]))} ayrı söz basıyor ({' · '.join(etiket[:5])})")
-        if sn > 24 * 60 * 60 and ad == "HHmm24":
-            yasa["E"].append(f"{a} (pencere {sn // 86400} gün): eksen tarihsiz, yalnız saat ({' · '.join(etiket)})")
-    if "let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)" not in g or "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }" not in g:
-        yasa["E"].append("eksen etiketi `labelFormat(for: interval)`ı okumuyor")
-    return len(bilinen)
+    return len(re.findall(r'"(\w+)"', tick.group(1) + "," + uzun.group(1)))
 
 
 def main() -> int:
@@ -374,7 +364,7 @@ def main() -> int:
         return 1
     print(f"✅ x354_piyasa_donus: S kesme sahipli, aynı turda, bayraklar iner, devir sahibi bırakır · "
           f"C {n_stop} `stop` · {n_start} `start` sahibiyle tutarlı · K yuva hâli {okuyucu} okuyucu, hepsi isteyen ekranda "
-          f"(Piyasa dahil) · E {n_aralik} aralık: eksen pencereden, 5 görünen işaret ayrı söz, 1 günden uzunda tarihli · "
+          f"(Piyasa dahil) · E {n_aralik} aralık: eksen görünen pencereden (`SKGrafikEksenIsaretleri`), söz adımın çözünürlüğünde · "
           f"{len(dosyalar)} Swift dosyası")
     return 0
 

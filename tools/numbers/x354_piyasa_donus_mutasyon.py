@@ -28,23 +28,13 @@ BOLUM = "CryptoHighway/Components/Market/MarketChartSection.swift"
 
 SAHIP_DENETIM = "        if let sahip, grafikSahibi != sahip { return }\n"
 KES = "        cancellables.removeAll()\n"
+# X401: X372 kesmeye uçuş kaydının düşmesini ekledi (`grafikUcusu = nil`); çapa onu da taşır (M1 «çapa yok»du).
 STOP_YENI = ("    func stop(sahip: String? = nil) {\n" + SAHIP_DENETIM + "        isStarted = false\n" + KES +
+             "        grafikUcusu = nil   // X372: kesilen isteğin bitişi gelmez — uçuş kaydı da düşer\n"
              "        if isLoading { isLoading = false }\n        if isLoadingTickers { isLoadingTickers = false }\n    }\n")
 STOP_ESKI = ("    nonisolated func stop(sahip: String? = nil) {\n        Task { @MainActor [weak self] in\n"
              "            self?.isStarted = false\n            self?.cancellables.removeAll()\n        }\n    }\n")
 ISTE = "            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }\n"   # X358 tur 13 § 8: .task'ta yeniden deneme döngüsü de var
-ESKI_ETIKET = """private func labelFormat(for interval: String) -> Date.FormatStyle {
-    switch interval {
-    case "1s", "1m", "3m", "5m", "30m": return .HHmm24
-    case "1h", "2h", "6h", "8h", "12h": return .ddMMM
-    case "3d", "1w": return .ddMMM
-    case "1M": return .MMMYYYY
-    default: return .HHmm24
-    }
-}"""
-YENI_ETIKET_BAS = "private func labelFormat(for interval: String) -> Date.FormatStyle {\n    let pencere = defaultWindowSeconds(for: interval)\n"
-YENI_ETIKET = (YENI_ETIKET_BAS + "    if pencere <= 24 * 60 * 60 { return .HHmm24 }\n    if pencere <= 90 * 24 * 60 * 60 { return .ddMMM }\n"
-               "    return .MMMYYYY\n}")
 OKUYUCU = """import SwiftUI
 
 struct X354YeniOkuyucu: View {
@@ -80,10 +70,13 @@ MUTANTLAR = [
     ("M16 Pro şeridi yuva hâlini istemez", SERIT, "            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }\n", "", "K"),
     ("M17 yeni okuyucu istemeden okur", None, None, OKUYUCU, "K"),
     # E — eksen sözü
-    ("M18 eski aralık listesi (7GÜN · 3AY · Tümü saat basar)", GRAFIK, YENI_ETIKET, ESKI_ETIKET, "E"),
-    ("M19 saat eşiği 7 güne çıkar (7GÜN tarihsiz)", GRAFIK, "    if pencere <= 24 * 60 * 60 { return .HHmm24 }", "    if pencere <= 7 * 24 * 60 * 60 { return .HHmm24 }", "E"),
-    ("M20 gün eşiği 6 güne iner (7GÜN «Kas 2026» yineler)", GRAFIK, "    if pencere <= 90 * 24 * 60 * 60 { return .ddMMM }", "    if pencere <= 6 * 24 * 60 * 60 { return .ddMMM }", "E"),
-    ("M21 1AY ayrı dal (altı işarette aynı ay)", GRAFIK, YENI_ETIKET_BAS, YENI_ETIKET_BAS + "    if interval == \"1M\" { return .MMMYYYY }\n", "E"),
+    # X401: söz ve işaretler görünen pencereden; anlamsal ölçüm `x401_grafik_emir_guard` G (swiftc), burada bağlantı.
+    ("M18 eksen sözü sabit saat (pencereden bağımsız)", GRAFIK, "let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)",
+     "let xLabelFormat: Date.FormatStyle = .HHmm24", "E"),
+    ("M19 gün adımı saat basar", GRAFIK, "    case .gun: return .ddMMM", "    case .gun: return .HHmm24", "E"),
+    ("M20 ay adımı gün basar (aynı ay yinelenir)", GRAFIK, "    case .ay: return .MMMYYYY", "    case .ay: return .ddMMM", "E"),
+    ("M21 işaretler pencereyi eşit böler (eski fixedTicks)", GRAFIK, "let ticks: [Date] = eksen.anlar",
+     "let ticks: [Date] = fixedTicks(start: domainStart, end: domainEnd, count: 6)", "E"),
     ("M22 gün biçimi saat basar", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))",
      "Date.FormatStyle.dateTime.hour().minute().locale(yerel(kimlik))", "E"),
     ("M24 X360: saat biçimi uygulama dili yerine cihaz bölgesi", GRAFIK, "        SKGrafikEksenBicimi.saat(SKEksenJS.yerel(AppLocale.paraDili))",

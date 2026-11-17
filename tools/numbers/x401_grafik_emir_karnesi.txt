@@ -1,0 +1,24 @@
+X401 mutasyon karnesi (x401_grafik_emir_mutasyon.py)
+M0 temiz kopya exit=0  ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
+✅ M1 saniye adımları yok (2 dk pencere dakika söz) → exit=1 (G)    G  G6 kusurun penceresi (10:13:04–10:15:10) saniyeli ve ayrı: 10:14 · 10:15
+✅ M2 saniye adımı dakika sözüyle basılır → exit=1 (G)    G  G6 kusurun penceresi (10:13:04–10:15:10) saniyeli ve ayrı: 10:13 · 10:14 · 10:14 · 10:15
+✅ M3 1 günden uzun pencerede saat adımı tarihsiz → exit=1 (G)    G  G3 1 günden uzun pencerede tarih tr-TR 1h ×0.39999999999999963: ["00:00", "12:00", "00:00", "12:00", "00
+✅ M4 pencerenin dışına işaret (sağ uç açık değil) → exit=1 (G)    G  G4 işaretler (bas, son] içinde, artan tr-TR 1s ×1.0
+✅ M5 işaret sınırı 8 (sıkışık eksen) → exit=1 (G)    G  G2 2…5 işaret (gün + ay + saat 4) tr-TR 1s ×1.0: 5 işaret ["10:08", "10:10", "10:12", "10:14", "10:16"]
+✅ M6 gün adımı hizasız (her gün işaret) → exit=1 (G)    G  G5 varsayılan pencerelerde X357 biçimi 1h:ay≠gun 7D:ay≠gun 1M:ay≠gun
+✅ M7 saniye sözü saniyesiz → exit=1 (G)    G  G6 kusurun penceresi (10:13:04–10:15:10) saniyeli ve ayrı: 10:13 · 10:14 · 10:14 · 10:15
+✅ M8 gün + saat sözü gün ve ay taşımaz → exit=1 (G)    G  G1 işaretler ayrı söz (1280 pencere) tr-TR 1h ×0.29999999999999966: ["12:00", "00:00", "12:00", "00:00"]
+✅ M9 sol uç da işaret alır (yarı açık değil) → exit=1 (G)    G  G4 işaretler (bas, son] içinde, artan tr-TR 1s ×1.0
+✅ M10 eşit tutar da soluk → exit=1 (B)    B  B2 tutar serbeste eşit → parlak
+✅ M11 bilinmeyen bakiye «aştı» sayılır → exit=1 (B)    B  B4 NaN bakiye → parlak
+✅ M12 soluk kural bakiyeyi okumaz → exit=1 (B)    B  B1 tutar serbestin üstünde → soluk
+✅ M13 sayfa eski opaklık satırına döner (bakiye aşımında parlak) → exit=1 (B)    B  LongShortSheet tuş opaklığı `SKEmirTusuGorunumu.soluk` (tutar 0 · klavye yok · gönderilen P1X > serbest 
+✅ M14 tuş bakiye aşımında kapanır (görünüm yerine davranış) → exit=1 (B)    B  LongShortSheet tuşu bakiye aşımında kapanıyor ya da fiyat kapısı değişti (yalnız görünüm onarıldı; `.dis
+✅ M15 tavan yerine toplam bakiye → exit=1 (B)    B  LongShortSheet tuş opaklığı `SKEmirTusuGorunumu.soluk` (tutar 0 · klavye yok · gönderilen P1X > serbest 
+✅ M16 dilin ayracı çevrilmez → exit=1 (T)    T  T1 TR «5,5» → 5,5
+✅ M17 kutu çıplak Double'a döner → exit=1 (T)    T  LeverageLimitMarket'te çıplak `Double(newValue)` var (TR virgülü okunmaz)
+✅ M18 ayraç sabit virgül (EN noktası okunmaz) → exit=1 (T)    T  Piyasa teminat kutusu `SKTutarGirdisi.sayi(newValue, ondalik: AppLocale.paraDili.ondalik)` ile okumuyor
+✅ M19 boş kutu 0 yazar (kaydırıcı sıfıra) → exit=1 (T)    T  T4 boş → nil (kaydırıcı yerinde)
+✅ KONTROL eksen dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
+✅ KONTROL girdi dosyasına yorum → exit=0 (kontrol) ✅ x401_grafik_emir: G 8 aralık × ¼'e dek yakınlık × 5 kayma × TR/EN: işaretler ayrı söz, 2–5 işaret, 1 günden 
+TOPLAM 21/21
