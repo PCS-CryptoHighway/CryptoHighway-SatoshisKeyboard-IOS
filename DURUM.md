@@ -1,3 +1,9 @@
+## 2026-11-17 · iOS X384 · X385 · X387 — sözler doğrulamasının (V3 Parça S) üç görünüm / söz kusuru (Ajan W) · dal `sk-x384-soz-kalan` (5cedb065 üstüne) · **push yok, iniş orkestranın**
+
+| Kalem | Kök | Yapılan | Commit | Kanıt |
+|---|---|---|---|---|
+| X384 (Y1) «Güncel Piyasa» ekseni iki boy | `TrendChart.swift:24-37` (5cedb065): `skTekSatir()` beş sayının KABINA verilmiş; SwiftUI her `Text`e ayrı `minimumScaleFactor` uygular. 64 pt aralıklı satır ≈ 400 pt, karta sığmayınca HStack eksi işaretli iki sayıyı ve dolgulu «0    »ı kendi oranlarıyla sıkıştırdı | Her sayı okun kendi çentiğinin altında (`signalArrow.svg` çentikleri 81 · 161 · 241 → `eksenAdimi` 80 pt), `fixedSize`, rolün tam boyu (`satirMetni` 12 × normalize; onaylı dikey eksen `Probabilities.swift:72-81` ile aynı). Aynı türden yer: `signalArrow` eksenini çizen tek bileşen `TrendChart` (Signal ve Activity aynı bileşen) | (bu commit) | `x384_signal_rol_guard` E1–E5 · mutasyon 14/14 · x276 Y4 çivisi + M21 yeni kaba göre (25/25 X385 commit'inde) · build ✓ |
+
 ## 2026-11-17 · iOS X364 · X365 · X372 — Piyasa listesi, satır rengi, çift grafik isteği (TF 2017 son doğrulama 5cedb065 RAPOR-AKIS-1, Ajan Q) · dal `sk-x365-piyasa-liste`, taban **5cedb065** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · **push yok, iniş orkestranın**
 
 Kanıt `TF-2017-kanit/x365-piyasa-liste/` (`once/` · `sonra/`). Nöbet `x365_piyasa_liste_guard` (R · G · L · D · S), mutasyon **39/39**; x321_piyasa_serit S1 güncellendi (17/17); NOBET_TABANI 651 → **652**; filo **652 / 0**; Debug `BUILD SUCCEEDED`.

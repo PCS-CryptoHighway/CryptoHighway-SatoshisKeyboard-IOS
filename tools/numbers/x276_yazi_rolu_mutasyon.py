@@ -61,7 +61,7 @@ MUTANTLAR = [
     ("M14 tek ufukta trend etiketi kaybolur", PRB, "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.etiket)",
      "Text(\"Medium\")\n                    .rdlYazi(.kartBasligi)\n                    .foregroundStyle(Color.rdlMetin)\n\n                Text(AppLocale.t(\"signal.trendProbability\"))\n                    .rdlYazi(.satir)", "Y4"),
     ("M21 eksen sayısı etiket (iki satıra kırılır)", "CryptoHighway/Components/Signal/TrendChart.swift",
-     "            .rdlYazi(.satirMetni)\n            .skTekSatir()", "            .rdlYazi(.etiket)", "Y4"),
+     "            .rdlYazi(.satirMetni)\n            .foregroundStyle(", "            .rdlYazi(.etiket)\n            .foregroundStyle(", "Y4"),
     ("M15 DM alanı rolsüz", DM, "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.satirMetni)",
      "TextField(AppLocale.t(\"chat.placeholder\"), text: $vm.taslak, axis: .vertical)\n                        .rdlYazi(.kartBasligi)", "Y4"),
     # Y5
