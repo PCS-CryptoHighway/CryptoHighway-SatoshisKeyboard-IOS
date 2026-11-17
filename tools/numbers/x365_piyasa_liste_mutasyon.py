@@ -25,6 +25,10 @@ CIP = A + "Components/CryptoMarket/CoinAction.swift"
 FAV = A + "Components/CryptoMarket/FavoritesCoins.swift"
 TEKLIK = A + "ViewModel/MarketVM/SKGrafikIstekTekligi.swift"
 MVM = A + "ViewModel/MarketViewModel.swift"
+PVM = A + "ViewModel/PositionsViewModel.swift"
+GRAFIK = A + "Components/CryptoMarket/CandleStickGraph.swift"
+YON = A + "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift"
+KATMAN = A + "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift"
 
 MUTANTLAR = [
     # R — yuvarlanan sıfır nötr (X364)
@@ -64,6 +68,27 @@ MUTANTLAR = [
     ("M23 kapı numara artışından sonra", MVM,
      "        if SKGrafikIstekTekligi.ikinciMi(ucusta: grafikUcusu, sonNo: grafikIstekNo, anahtar: ucusAnahtari, simdi: simdi) { return }\n\n",
      "\n", "G"),
+    # S — boş ikinci sayfa (X365 günlüğü)
+    ("M24 yenileme imleci «daha fazla» sayar (X365 günlüğü)", PVM,
+     "self.setCanLoadMore(Self.sonrakiSayfaVar(cursor: result.cursor, gelen: result.positions.count, sayfa: self.pageSize), for: status)",
+     "self.setCanLoadMore(result.cursor != nil, for: status)", "S"),
+    ("M25 daha fazla yükleme imleci «daha fazla» sayar", PVM,
+     "self.setCanLoadMore(Self.sonrakiSayfaVar(cursor: result.cursor, gelen: newPositions.count, sayfa: self.pageSize), for: status)",
+     "self.setCanLoadMore(result.cursor != nil, for: status)", "S"),
+    # L — listeye erişim (X365 kökü)
+    ("M28 grafik yeniden SwiftUI DragGesture (X365 kusuru)", GRAFIK, "            SKGrafikDokunmaKatmani(\n",
+     "            Rectangle().fill(.clear).gesture(DragGesture(minimumDistance: 0).onChanged { _ in })\n            SKGrafikDokunmaKatmani(\n", "L"),
+    ("M29 sürükleme her yönde başlar (dikey sayfayı kaydırmaz)", KATMAN, "if let yon = SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y) { return yon == .yatay }",
+     "if SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y) != nil { return true }", "L"),
+    ("M30 sayfa grafiği beklemez", KATMAN, "g === pan && diger.view is UIScrollView && diger is UIPanGestureRecognizer", "false", "L"),
+    ("M31 her şey eşzamanlı (incelemede sayfa kayar)", KATMAN, "(g === cimdik && diger === pan) || (g === pan && diger === cimdik)", "true", "L"),
+    ("M32 eşitlik dikey (swiftc)", YON, "abs(dx) >= abs(dy) ? .yatay : .dikey", "abs(dx) > abs(dy) ? .yatay : .dikey", "L"),
+    ("M33 ölü bölge tek eksende (swiftc)", YON, "abs(dx) < oluBolge && abs(dy) < oluBolge", "abs(dx) < oluBolge || abs(dy) < oluBolge", "L"),
+    ("M34 incelemede de kaydırır", GRAFIK, "    private func kaydir(cevirX: CGFloat, plot: CGRect) {\n        guard !isInspecting else { return }\n",
+     "    private func kaydir(cevirX: CGFloat, plot: CGRect) {\n", "L"),
+    ("M35 uzun basış süresi değişti (0,4 sn kanonu)", KATMAN, "uzun.minimumPressDuration = 0.4", "uzun.minimumPressDuration = 0.1", "L"),
+    ("M26 eksik sayfa da «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "cursor != nil", "S"),
+    ("M27 imleçsiz dolu sayfa «var» (swiftc)", PVM, "cursor != nil && gelen >= sayfa", "gelen >= sayfa", "S"),
 ]
 # M23: kapıyı başa almak yerine sona taşır (aşağıda özel işlenir).
 
@@ -71,7 +96,7 @@ KONTROL = ("K0 dokunulmamış kopya", None, None, None, None)
 
 
 def kopya(hedef: Path) -> None:
-    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
+    for rel in (PARCA, P1X, POZ, ISLEM, CIP, FAV, TEKLIK, MVM, PVM, GRAFIK, YON, KATMAN, "CryptoHighway/SK/Cekirdek/SKSanalDolar.swift",
                 "CryptoHighway/SK/Cekirdek/SKSayi.swift", "CryptoHighway/Extensions&Enums/SymbolFormatting.swift",
                 "CryptoHighway/Utils/BuyukHarf.swift"):
         d = hedef / rel

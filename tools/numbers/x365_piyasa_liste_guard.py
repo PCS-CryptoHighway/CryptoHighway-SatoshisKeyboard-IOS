@@ -15,6 +15,18 @@ NÖBET — X364 · X365 · X372 (TF 2017 son doğrulama 5cedb065 · RAPOR-AKIS-1
      grafik bölümünün `.task`ı). `SKGrafikIstekTekligi.ikinciMi` KOŞAR (swiftc): aynı numara + anahtar + < 2 sn → ikinci;
      başka sembol / aralık / sahip, ilerlemiş numara (devir), 2 sn ve sonrası, uçuş yok → yeni istek. `MarketViewModel.start`
      bu kapıyla `grafikIstekNo += 1`den ÖNCE döner, uçuşu numarasıyla yazar; bitiş (sıradaki istekse) ve `stop` uçuşu siler.
+  L  LİSTEYE ERİŞİM (X365 kökü) — Piyasa › Pozisyonlar «boş» değildi: satırlar kıvrımın altındaydı, grafik
+     (`OverlayGestureView`) `.gesture(DragGesture(minimumDistance: 0))` ile dikey sürüklemeyi yutuyordu, sayfa kaymıyordu
+     (cihazda ölçüldü; `.simultaneousGesture` de yetmedi). Grafiğin dokunuşu `SKGrafikDokunmaKatmani` (UIKit): sürükleme
+     tanıyıcısı yalnız ilk hareket YATAYSA başlar (`gestureRecognizerShouldBegin` → `SKGrafikSuruklemeYonu.sec`), sayfanın
+     sürüklemesi onun düşmesini bekler (`shouldBeRequiredToFailBy` → UIScrollView pan); uzun basış 0,4 sn / 15 pt; tek
+     parmak sürükleme; yakınlaştırma yalnız sürüklemeyle birlikte. `OverlayGestureView`de SwiftUI `DragGesture` /
+     `MagnificationGesture` YOK, katman kurulur; kaydırma incelemede çalışmaz. swiftc 8 vaka: ölü bölge (< 6 pt) karar yok ·
+     yatay · dikey · eşitlik yatay · işaretten bağımsız.
+  S  BOŞ İKİNCİ SAYFA YOK (X365 günlüğü) — sunucu `/active-intel` son sayfada da `nextCursor` döndürüyor; istemci imleç var
+     diye «daha fazla» sayınca son satırların `onAppear`ı her yenilemede `cursor=<son satır>` ile boş sayfa istiyordu.
+     `PositionsViewModel` iki `setCanLoadMore` yazısı da `sonrakiSayfaVar(cursor:gelen:sayfa:)`dan; swiftc: imleç + dolu
+     sayfa → var · imleç + eksik sayfa → yok · imleç yok → yok.
   V1 VAKUM — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X365_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -41,6 +53,10 @@ F = {
     "fav": "Components/CryptoMarket/FavoritesCoins.swift",
     "teklik": "ViewModel/MarketVM/SKGrafikIstekTekligi.swift",
     "mvm": "ViewModel/MarketViewModel.swift",
+    "pvm": "ViewModel/PositionsViewModel.swift",
+    "grafik": "Components/CryptoMarket/CandleStickGraph.swift",
+    "yon": "Components/CryptoMarket/SKGrafikSuruklemeYonu.swift",
+    "katman": "Components/CryptoMarket/SKGrafikDokunmaKatmani.swift",
 }
 # `SKSanalDolar.yon`un derlenebilir kapanışı (sk_pnl_renk_guard'ın kaynak listesi).
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
@@ -247,13 +263,96 @@ def yasa_g(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     return swiftc(t + "\n" + PROBE_G, "G", 10, yasa)
 
 
+PROBE_S = r"""
+enum PV {
+    __FN__
+}
+var fail = 0
+func bak(_ ad: String, _ a: Bool, _ b: Bool) { if a == b { print("OK S " + ad) } else { print("FAIL S \(ad): \(a) ≠ \(b)"); fail += 1 } }
+bak("imleç + dolu sayfa", PV.sonrakiSayfaVar(cursor: "c", gelen: 20, sayfa: 20), true)
+bak("imleç + eksik sayfa (sunucunun son sayfası)", PV.sonrakiSayfaVar(cursor: "c", gelen: 2, sayfa: 20), false)
+bak("imleç + boş sayfa", PV.sonrakiSayfaVar(cursor: "c", gelen: 0, sayfa: 20), false)
+bak("imleç yok", PV.sonrakiSayfaVar(cursor: nil, gelen: 20, sayfa: 20), false)
+"""
+
+
+PROBE_L = r"""
+var fail = 0
+func bak(_ ad: String, _ a: SKGrafikSuruklemeYonu?, _ b: SKGrafikSuruklemeYonu?) { if a == b { print("OK L " + ad) } else { print("FAIL L \(ad): \(String(describing: a)) ≠ \(String(describing: b))"); fail += 1 } }
+bak("ölü bölge (3,3)", SKGrafikSuruklemeYonu.sec(dx: 3, dy: 3), nil)
+bak("ölü bölge (5.9,-5.9)", SKGrafikSuruklemeYonu.sec(dx: 5.9, dy: -5.9), nil)
+bak("yatay (10,2)", SKGrafikSuruklemeYonu.sec(dx: 10, dy: 2), .yatay)
+bak("yatay sola (-10,4)", SKGrafikSuruklemeYonu.sec(dx: -10, dy: 4), .yatay)
+bak("dikey (2,10)", SKGrafikSuruklemeYonu.sec(dx: 2, dy: 10), .dikey)
+bak("dikey yukarı (0,-9)", SKGrafikSuruklemeYonu.sec(dx: 0, dy: -9), .dikey)
+bak("eşitlik yatay (7,7)", SKGrafikSuruklemeYonu.sec(dx: 7, dy: 7), .yatay)
+bak("tek eksen ölü bölgeden çıkınca karar (6,0)", SKGrafikSuruklemeYonu.sec(dx: 6, dy: 0), .yatay)
+"""
+
+
+def yasa_l(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    l = yasa["L"]
+    g = kod(h["grafik"])
+    ov = govde(g, "private struct OverlayGestureView: View")
+    if not ov:
+        l.append("OverlayGestureView bulunamadı")
+        return 0
+    if re.search(r"DragGesture\(|MagnificationGesture\(|\.gesture\(|\.simultaneousGesture\(", ov):
+        l.append("grafikte SwiftUI sürükleme / yakınlaştırma jesti — dikey sürüklemeyi yutar, sayfa kaymaz (X365 kökü)")
+    if "SKGrafikDokunmaKatmani(" not in govde(ov, "var body: some View"):
+        l.append("grafiğin dokunuşu SKGrafikDokunmaKatmani ile kurulmuyor")
+    if "guard !isInspecting else { return }" not in govde(ov, "private func kaydir(cevirX: CGFloat, plot: CGRect)"):
+        l.append("kaydırma incelemede de çalışıyor")
+    k = kod(h["katman"])
+    sb = govde(k, "func gestureRecognizerShouldBegin(")
+    if "guard g === pan" not in sb or "SKGrafikSuruklemeYonu.sec(dx: t.x, dy: t.y)" not in sb or "return yon == .yatay" not in sb:
+        l.append("sürükleme yalnız yatay ilk harekette başlamıyor (gestureRecognizerShouldBegin)")
+    rf = govde(k, "shouldBeRequiredToFailBy diger: UIGestureRecognizer) -> Bool")
+    if "g === pan && diger.view is UIScrollView && diger is UIPanGestureRecognizer" not in rf:
+        l.append("sayfanın sürüklemesi grafiğinkinin düşmesini beklemiyor (yatayda sayfa da kayar / grafik iptal olur)")
+    es = govde(k, "shouldRecognizeSimultaneouslyWith diger: UIGestureRecognizer) -> Bool")
+    if "(g === cimdik && diger === pan) || (g === pan && diger === cimdik)" not in es:
+        l.append("eşzamanlılık yalnız yakınlaştırma + sürükleme değil (inceleme / sayfa ile birlikte tanınır)")
+    for parca, ad in (("uzun.minimumPressDuration = 0.4", "uzun basış 0,4 sn"), ("uzun.allowableMovement = 15", "uzun basış 15 pt"),
+                      ("pan.maximumNumberOfTouches = 1", "tek parmak sürükleme"), ("[pan, uzun, cimdik].forEach(v.addGestureRecognizer)", "üç tanıyıcı")):
+        if parca not in k:
+            l.append(f"katman: {ad} yok")
+    t = h["yon"]
+    if not t:
+        return 0
+    return swiftc(t + "\n" + PROBE_L, "L", 8, yasa)
+
+
+def yasa_s(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
+    s = yasa["S"]
+    pvm = kod(h["pvm"])
+    yazilar = re.findall(r"setCanLoadMore\(([^\n]*), for: status\)", pvm)
+    sonuc = [y for y in yazilar if y.strip() not in ("true",)]
+    if len(sonuc) != 2:
+        s.append(f"yanıttan yazılan setCanLoadMore sayısı 2 değil ({len(sonuc)})")
+    for y in sonuc:
+        if not y.startswith("Self.sonrakiSayfaVar(cursor: result.cursor, gelen: "):
+            s.append(f"«daha fazla» imlecin varlığından: {y.strip()[:90]}")
+    if "Self.sonrakiSayfaVar(cursor: result.cursor, gelen: result.positions.count, sayfa: self.pageSize)" not in pvm:
+        s.append("yenileme sayfanın kendi sayısını vermiyor")
+    if "Self.sonrakiSayfaVar(cursor: result.cursor, gelen: newPositions.count, sayfa: self.pageSize)" not in pvm:
+        s.append("daha fazla yükleme gelen sayfanın sayısını vermiyor")
+    fn = govde(h["pvm"], "nonisolated static func sonrakiSayfaVar(")
+    if not fn:
+        s.append("sonrakiSayfaVar bulunamadı")
+        return 0
+    return swiftc(PROBE_S.replace("__FN__", fn.replace("nonisolated ", "")), "S", 4, yasa)
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("R", "G", "L", "S", "V1")}
     h = {k: oku(v, yasa) for k, v in F.items()}
     if yasa["V1"]:
         return bitir(yasa, 0)
     n = yasa_r(h, yasa)
     n += yasa_g(h, yasa)
+    n += yasa_l(h, yasa)
+    n += yasa_s(h, yasa)
     return bitir(yasa, n)
 
 
@@ -266,7 +365,7 @@ def bitir(yasa: dict[str, list[str]], n: int) -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x365_piyasa_liste: R yuvarlanan sıfır nötr (satır kartları · 24 sa çipleri, tek kural skYonRengi) · "
-          f"G yanlış coin dönüşünde tek grafik isteği · swiftc {n} vaka")
+          f"G yanlış coin dönüşünde tek grafik isteği · L grafik dikey sürüklemeyi sayfaya bırakır (Piyasa › Pozisyonlar erişilir) · S son sayfadan sonra boş sayfa istenmez · swiftc {n} vaka")
     return 0
 
 

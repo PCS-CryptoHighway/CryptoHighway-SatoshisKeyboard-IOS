@@ -358,9 +358,6 @@ private struct OverlayGestureView: View {
     @Binding var domainEnd: Date
     @Binding var isLiveFollowing: Bool
     @Binding var lastDragX: CGFloat
-    @GestureState private var dragStartTime: Date? = nil
-    @State private var dragStartLocation: CGPoint = .zero
-
     let items: [Candle]
     let dataBounds: ClosedRange<Date>?
     let interval: String
@@ -371,124 +368,84 @@ private struct OverlayGestureView: View {
         GeometryReader { geo in
             let plot: CGRect = geo[proxy.plotFrame!]
 
-            Rectangle()
-                .fill(.clear)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { drag in
-                            // İlk dokunuş - zamanı ve konumu kaydet
-                            if dragStartTime == nil {
-                                dragStartLocation = drag.startLocation
-                            }
-
-                            // Kullanıcı ne kadar süre basılı tutuyor?
-                            let pressDuration = Date().timeIntervalSince(
-                                dragStartTime ?? Date()
-                            )
-
-                            // Başlangıçtan ne kadar hareket etti?
-                            let totalMovement = sqrt(
-                                pow(drag.location.x - dragStartLocation.x, 2)
-                                    + pow(
-                                        drag.location.y - dragStartLocation.y,
-                                        2
-                                    )
-                            )
-
-                            // Long press koşulu: 0.4+ saniye basılı VE az hareket (<15px)
-                            let isLongPress =
-                                pressDuration >= 0.4 && totalMovement < 15
-
-                            if isLongPress || isInspecting {
-                                // === INSPECT MODE ===
-                                if !isInspecting {
-                                    isInspecting = true
-                                }
-
-                                guard plot.contains(drag.location) else {
-                                    hoveredIndex = nil
-                                    return
-                                }
-
-                                if let date: Date = proxy.value(
-                                    atX: drag.location.x
-                                ),
-                                    let idx = nearestIndex(to: date, in: items)
-                                {
-                                    hoveredIndex = idx
-                                    let xPos =
-                                        proxy.position(forX: items[idx].day)
-                                        ?? drag.location.x
-                                    annotationAlignment =
-                                        (xPos > plot.midX)
-                                        ? .trailing : .leading
-
-                                    if let yPos = proxy.position(
-                                        forY: items[idx].close
-                                    ) {
-                                        let isTopHalf = yPos < plot.midY
-                                        onAnnotationPositionChange?(
-                                            isTopHalf ? .bottom : .top
-                                        )
-                                    }
-                                }
-                            } else {
-                                // === PAN MODE (normal kaydırma) ===
-                                let tiny =
-                                    abs(drag.translation.width) < 6
-                                    && abs(drag.translation.height) < 6
-                                guard !tiny else { return }
-
-                                let width: CGFloat = max(plot.width, 1)
-                                let windowSec: TimeInterval =
-                                    domainEnd.timeIntervalSince(domainStart)
-                                let secPerPoint: TimeInterval =
-                                    windowSec / Double(width)
-                                let dx: CGFloat =
-                                    (drag.translation.width - lastDragX)
-                                lastDragX = drag.translation.width
-                                shiftDomain(
-                                    bySeconds: -Double(dx) * secPerPoint,
-                                    dataBounds: dataBounds
-                                )
-                            }
-                        }
-                        .updating($dragStartTime) { _, state, _ in
-                            if state == nil {
-                                state = Date()
-                            }
-                        }
-                        .onEnded { _ in
-                            hoveredIndex = nil
-                            lastDragX = 0
-                            isInspecting = false
-                            isLiveFollowing = nearRightEdge(
-                                latest: items.last?.day,
-                                end: domainEnd
-                            )
-                        }
-                )
-                .simultaneousGesture(
-                    MagnificationGesture()
-                        .onChanged { scale in
-                            guard !isInspecting else { return }
-                            zoomDomain(
-                                scale: scale,
-                                anchor: plot.midX,
-                                proxy: proxy,
-                                plot: plot,
-                                dataBounds: dataBounds
-                            )
-                        }
-                        .onEnded { _ in
-                            isLiveFollowing = nearRightEdge(
-                                latest: items.last?.day,
-                                end: domainEnd
-                            )
-                        }
-                )
+            // X365 (TF 2017 doğrulama 5cedb065 Y1): dokunma katmanı UIKit tanıyıcılarıyla (`SKGrafikDokunmaKatmani`).
+            // Eski `.gesture(DragGesture(minimumDistance: 0))` her sürüklemeyi yutuyordu: Piyasa'da grafik kaydırma
+            // penceresinin çoğu, sayfa grafikten kaymıyordu → Pozisyonlar / Emirler satırları kıvrımın altında erişilmezdi
+            // (Pro'nun grafiği aynı bileşen). Davranış aynı: yatay sürükleme kaydırır, 0,4 sn basılı tutma (< 15 pt)
+            // inceler, iki parmak yakınlaştırır; DİKEY sürükleme artık sayfayı kaydırır.
+            SKGrafikDokunmaKatmani(
+                kaydir: { tx in kaydir(cevirX: tx, plot: plot) },
+                incele: { konum in incele(konum, plot: plot) },
+                yakinlastir: { scale in
+                    guard !isInspecting else { return }
+                    zoomDomain(
+                        scale: scale,
+                        anchor: plot.midX,
+                        proxy: proxy,
+                        plot: plot,
+                        dataBounds: dataBounds
+                    )
+                },
+                bitti: { suruklemeBitti() },
+                yakinlastirmaBitti: {
+                    isLiveFollowing = nearRightEdge(
+                        latest: items.last?.day,
+                        end: domainEnd
+                    )
+                }
+            )
         }
+    }
+
+    // MARK: - Dokunuş (X365: eski DragGesture gövdesinin iki dalı, aynen)
+
+    /// === INSPECT MODE ===
+    private func incele(_ konum: CGPoint, plot: CGRect) {
+        if !isInspecting {
+            isInspecting = true
+        }
+
+        guard plot.contains(konum) else {
+            hoveredIndex = nil
+            return
+        }
+
+        if let date: Date = proxy.value(atX: konum.x),
+           let idx = nearestIndex(to: date, in: items)
+        {
+            hoveredIndex = idx
+            let xPos = proxy.position(forX: items[idx].day) ?? konum.x
+            annotationAlignment = (xPos > plot.midX) ? .trailing : .leading
+
+            if let yPos = proxy.position(forY: items[idx].close) {
+                let isTopHalf = yPos < plot.midY
+                onAnnotationPositionChange?(isTopHalf ? .bottom : .top)
+            }
+        }
+    }
+
+    /// === PAN MODE (yatay kaydırma) === `cevirX` sürüklemenin başından bu yana x çevirisi.
+    private func kaydir(cevirX: CGFloat, plot: CGRect) {
+        guard !isInspecting else { return }
+        let width: CGFloat = max(plot.width, 1)
+        let windowSec: TimeInterval = domainEnd.timeIntervalSince(domainStart)
+        let secPerPoint: TimeInterval = windowSec / Double(width)
+        let dx: CGFloat = (cevirX - lastDragX)
+        lastDragX = cevirX
+        shiftDomain(
+            bySeconds: -Double(dx) * secPerPoint,
+            dataBounds: dataBounds
+        )
+    }
+
+    private func suruklemeBitti() {
+        hoveredIndex = nil
+        lastDragX = 0
+        isInspecting = false
+        isLiveFollowing = nearRightEdge(
+            latest: items.last?.day,
+            end: domainEnd
+        )
     }
 
     // MARK: - Domain helpers (burada local kopyaları var)

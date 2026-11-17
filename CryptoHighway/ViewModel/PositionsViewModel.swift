@@ -279,11 +279,19 @@ final class PositionsViewModel: ObservableObject {
                 self.setSeenIds(tempSeenIds, for: status)
                 self.setPositions(uniquePositions, for: status)
                 self.setCursor(result.cursor, for: status)
-                self.setCanLoadMore(result.cursor != nil, for: status)
+                self.setCanLoadMore(Self.sonrakiSayfaVar(cursor: result.cursor, gelen: result.positions.count, sayfa: self.pageSize), for: status)
                 // X189 (KARAR 153 K2): REST yenilemesi üst bara satır toplamı yaymaz — başlığın tek kaynağı Server
                 // toplamı (`RealTimeViewModel` equity yolu); açık pozisyon sayısı `$openPositions`'tan bağlıdır.
             }
             .store(in: &cancellables)
+    }
+
+    /// X365 (TF 2017 doğrulama 5cedb065) — sunucu `/active-intel` son sayfada da `nextCursor` döndürüyor (sayfanın son
+    /// satırının imleci; günlük 11-17 05:37:41: `count: 2, nextCursor: '…', totalCount: 2`). İmleç var diye «daha fazla»
+    /// sayılınca son satırların `onAppear`ı (`PositionsListCore`) her yenilemede boş bir ikinci sayfa istiyordu
+    /// (`cursor=<son satır>` → `count: 0`). Sayfa dolmadıysa sonraki sayfa yoktur.
+    nonisolated static func sonrakiSayfaVar(cursor: String?, gelen: Int, sayfa: Int) -> Bool {
+        cursor != nil && gelen >= sayfa
     }
 
     // MARK: - Load More (pagination)
@@ -345,7 +353,7 @@ final class PositionsViewModel: ObservableObject {
                         self.setSeenIds(currentSeen, for: status)
                         self.appendPositions(newUniquePositions, for: status)
                         self.setCursor(result.cursor, for: status)
-                        self.setCanLoadMore(result.cursor != nil, for: status)
+                        self.setCanLoadMore(Self.sonrakiSayfaVar(cursor: result.cursor, gelen: newPositions.count, sayfa: self.pageSize), for: status)
                     }
                 }
             }
