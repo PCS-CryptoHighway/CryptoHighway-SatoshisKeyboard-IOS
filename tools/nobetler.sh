@@ -749,7 +749,9 @@ fi
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: 654 + x384_signal_rol_guard = 655.
 # 2026-11-17 · iOS sk-x396-pro-grafik (X396 · X397 · Ajan Q): x365_piyasa_liste_guard + W web grafiği (`TradingChart`) aynı kural: `trackingMode.exitMode` = `SKGrafikDokunmaKarari.lwcIzlemeCikisi` (onTouchEnd; artı imleci bırakınca kalmaz, izleme kipi dikey sürüklemeyi tutmaz), `vertTouchDrag` = `lwcDikeySurukleme`; swiftc 8 vaka; mutasyon 51/51. Yeni nöbet yok = 652.
 # 2026-11-17 · orkestra 72a5b3d9 birleştirme: x396 yeni nöbet yok = 655.
-NOBET_TABANI=655
+# 2026-11-17 · iOS sk-x361-activity-bosta (X361 · TF 2017 son doğrulama V3 Parça H · Ajan E): 651 + x361_activity_bosta_guard (Activity boşta kare başına SwiftUI işi yok — hero halkasının nefesi 20 fps `AmbientBreath` gövdesinden 543-b katman kipine: `AmbientNabiz` `.cember(cizgi: 3, dip: 0.05, tepe: 0.15)` · normalize(120) · H çağrı · G eski opaklık eğrisiyle 1001 örnekte eşit · C `.cember` sözleşmesi (kenara yaslı yol, ölçeksiz opaklık) · A Activity dosyalarında `AmbientBreath(` / `TimelineView(.animation|.periodic|.everyMinute` 0; mutasyon `x361_activity_bosta_mutasyon.py` 16/16) = 652.
+# 2026-11-17 · orkestra 72a5b3d9 birleştirme: 655 + x361_activity_bosta_guard = 656.
+NOBET_TABANI=656
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
