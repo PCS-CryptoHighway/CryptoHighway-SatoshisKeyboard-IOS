@@ -38,6 +38,10 @@ struct TerminalNumpad: View {
     var maxButton: TerminalNumpadAction?
     var percent75Button: TerminalNumpadAction?
     var percent50Button: TerminalNumpadAction?
+    /// X401 KARAR (4) B: kesir hanesi. 0 (varsayılan) = TUTAR: yalnız tam sayı, ayraç tuşu «yalnız tam sayı» der (ADIM-6
+    /// [3], bugünkü davranış). > 0 = FİYAT (Item Terminal Sanal $ fiyatı, 2): ayraç bir kez, en çok bu kadar hane. Metin
+    /// içte nokta ayraçlı tek kanonik biçim (`SKTusTakimiGirdisi`); ekranda tuş etiketi uygulama dilinin ayracı (X386).
+    var ondalikHane: Int = 0
 
     // Grid Columns
     private let columns = [
@@ -245,6 +249,11 @@ struct TerminalNumpad: View {
         case "CLEAR":
             input = "0"
         case Self.ondalikKimlik:
+            // X401 KARAR (4) B: fiyat kipinde ayraç yazılır (ikinci ayraç yok sayılır).
+            if let sonraki = SKTusTakimiGirdisi.ayracEkle(input, ondalikHane: ondalikHane) {
+                input = sonraki
+                return
+            }
             // ADIM-6 [3] — ondalık kapalı; tuş nedenini TEK ATIŞ söyler
             // (her tap'te toast spam'i değil — oturum başına bir kez).
             if !NumpadCommaNotice.shown {
@@ -269,24 +278,15 @@ struct TerminalNumpad: View {
         }
     }
 
+    /// X401 KARAR (4) B: düzenleme saf kuralda (`SKTusTakimiGirdisi`). `ondalikHane == 0` eski tam sayı yolunun aynısıdır;
+    /// fiyat kipinde cent'li metin «0»a düşmez (eskiden `Int("12.34")` → 0: +% sonrası ilk rakam / silme fiyatı siliyordu).
     private func appendDigit(_ digit: String) {
-        var next = input
-        if next == "0" { next = "" }
-        next.append(digit)
-
-        // avoid empty -> treat as 0
-        let candidate = Int(next) ?? 0
-        setValue(candidate)
+        guard let rakam = digit.first else { return }
+        input = SKTusTakimiGirdisi.rakamEkle(input, rakam, ondalikHane: ondalikHane)
     }
 
     private func backspace() {
-        guard input != "0" else { return }
-        if input.count <= 1 {
-            input = "0"
-            return
-        }
-        input.removeLast()
-        clampToMax()
+        input = SKTusTakimiGirdisi.sil(input, ondalikHane: ondalikHane)
     }
 
     private func setValue(_ value: Int) {
@@ -296,9 +296,6 @@ struct TerminalNumpad: View {
         input = String(max(value, 0))
     }
 
-    private func clampToMax() {
-        setValue(Int(input) ?? 0)
-    }
 }
 
 #Preview {

@@ -357,7 +357,10 @@ struct PriceSheet: View {
                         action: {
                             applyPercent(1)
                         }
-                    )
+                    ),
+                    // X401 KARAR (4) B: Sanal $ fiyatı cent'le yazılır (1.3'ün 1 P1X adımı; $1 altı eşya fiyatı kaybolmaz).
+                    // Eşya kotası fiyatı tam sayı kalır. Görünen tutar `fiyatMetni` (`SKSanalDolar`), metin içte noktalı.
+                    ondalikHane: kotaDolar ? 2 : 0
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .safeAreaPadding(.bottom)

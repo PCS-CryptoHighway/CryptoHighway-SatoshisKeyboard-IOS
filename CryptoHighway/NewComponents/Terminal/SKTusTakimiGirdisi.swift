@@ -1,0 +1,76 @@
+//
+//  SKTusTakimiGirdisi.swift
+//  CryptoHighway · X401 KARAR (4) = B (33. denetim, 2026-11-17)
+//
+//  ═══ NEDEN ═══════════════════════════════════════════════════════════════════
+//  Item Terminal fiyat sayfası (`PriceSheet`) Sanal $ kipinde metni cent'li kurar (+% `PriceSheet.swift` `"%.2f"`,
+//  açılış fiyatı `NewTerminalView.swift` `"%.2f"`), ama tuş takımı yalnız tam sayı okuyordu (`TerminalNumpad`
+//  `Int(next) ?? 0` · `Int(input) ?? 0`): +% sonrası (ve açılışta) ilk rakam ya da silme girdiyi «0»a düşürüyordu.
+//  KARAR (4) B (denetim 33 § 4: eksiltme yasağı · KARAR 52 e / j · AI Automation «kanonik biçim» pasajı): Sanal $
+//  FİYATINDA cent yazımı açılır — 1.3 bu sayfada tam sayı P1X (= 1 cent adım) yazıyordu; tam dolar $1'ın altındaki
+//  eşya fiyatını $0'a indirirdi. TUTAR kutuları tam birim kalır (`ondalikHane: 0`, bugünkü davranış ve uyarı aynen).
+//
+//  ═══ KURAL ═══════════════════════════════════════════════════════════════════
+//  Metin içte TEK kanonik biçimdedir: nokta ayraçlı (`"12.34"`); ekrandaki ayraç uygulama dilinin (`SKParaDili.ondalik`,
+//  X386 tuş etiketi), görünen tutar `SKSanalDolar.metin` (KARAR 52). `ondalikHane` 0 → yalnız tam sayı (eski yol, bayt
+//  aynı sonuç); > 0 → ayraç bir kez, en çok `ondalikHane` hane; fazla hane ve ikinci ayraç yok sayılır; silme son
+//  karakteri (ayraç dahil) siler, boşalan metin «0». Gelen metin virgüllüyse (eski kayıt) noktaya çevrilir.
+//
+//  Saf blok: Foundation dışında bağımlılık yok (nöbet `x401_grafik_emir_guard` swiftc altında KOŞAR).
+//
+
+import Foundation
+
+enum SKTusTakimiGirdisi {
+    /// Kanonik biçim: virgül → nokta, boş → «0».
+    static func kanonik(_ metin: String) -> String {
+        let m = metin.replacingOccurrences(of: ",", with: ".")
+        return m.isEmpty ? "0" : m
+    }
+
+    /// Rakam tuşu. `ondalikHane == 0`: bugünkü tam sayı yolu (baştaki 0 düşer, `Int` okunamazsa 0).
+    static func rakamEkle(_ metin: String, _ rakam: Character, ondalikHane: Int) -> String {
+        guard rakam.isASCII, rakam.isNumber else { return metin }
+        guard ondalikHane > 0 else {
+            var sonraki = metin
+            if sonraki == "0" { sonraki = "" }
+            sonraki.append(rakam)
+            return String(max(Int(sonraki) ?? 0, 0))
+        }
+        let m = kanonik(metin)
+        if let nokta = m.firstIndex(of: ".") {
+            let kesir = m[m.index(after: nokta)...]
+            guard kesir.count < ondalikHane else { return m }   // fazla hane yok sayılır
+            return m + String(rakam)
+        }
+        if m == "0" { return String(rakam) }
+        return m + String(rakam)
+    }
+
+    /// Ayraç tuşu. `ondalikHane == 0` → `nil` (çağıran «yalnız tam sayı» uyarısını gösterir). İkinci ayraç yok sayılır.
+    static func ayracEkle(_ metin: String, ondalikHane: Int) -> String? {
+        guard ondalikHane > 0 else { return nil }
+        let m = kanonik(metin)
+        return m.contains(".") ? m : m + "."
+    }
+
+    /// Silme tuşu: son karakter (ayraç dahil); boşalan ya da yalnız «-» kalan metin «0».
+    static func sil(_ metin: String, ondalikHane: Int) -> String {
+        guard metin != "0" else { return metin }
+        guard ondalikHane > 0 else {
+            if metin.count <= 1 { return "0" }
+            var m = metin
+            m.removeLast()
+            return String(max(Int(m) ?? 0, 0))
+        }
+        var m = kanonik(metin)
+        if m.count <= 1 { return "0" }
+        m.removeLast()
+        return m.isEmpty ? "0" : m
+    }
+
+    /// Metnin sayısı (kanonik okuma); okunamayan 0.
+    static func sayi(_ metin: String) -> Double {
+        Double(kanonik(metin)).flatMap { $0.isFinite ? $0 : nil } ?? 0
+    }
+}
