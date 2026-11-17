@@ -499,27 +499,46 @@ struct Market: View {
     }
 
     // Yapışkan Başlık (Header)
+    // X416 · 41. denetim Ş2 (KARAR ✗1 = B, Onay 292 k5): yan yana (seçici + Kapat tuşları) ancak seçici TABAN oranında
+    // (0,76, `SKOlcekliIdeal` — emsal `SKHapIdeali`) tuşlarla sığıyorsa; sığmazsa ALT ALTA: seçici tam genişlikte üstte,
+    // Kapat tuşları altında sağda (emsal X414 D1 «taşınca başlık TAM, rozetler altta»). Alt alta arada tuşların üst
+    // boşluğu kadar pay: 44 pt hücre yalnız o boşluğa taşar, seçicinin üstüne binmez (X414 K163 b). Zemin, üst boşluk
+    // ve tuşlar aynı. L'de birinci aday → bugünkü yerleşim.
     private var stickyHeader: some View {
-        HStack {
-            UnderlineSegmentedPicker(
-                selection: $vm.orderSelection,
-                items: ["Positions", "Orders", "Trades"]
-            )
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                SKOlcekliIdeal(oran: SKMetinSozlesmesi.asgariOlcek) { sekmeSecici }
 
-            // Kapatılacak kova YÖN ile seçilir; tel değeri HAM ENUM'dur
-            // (TradeDirection.wireValue). Eski backend'in close-all'ı yalnız
-            // ham enum kabul ediyor ("SHORT" gönderilse 400) — App Review
-            // penceresi bu yüzden ham enumla kapatıldı.
-            // DÜZELTME: eskiden "Close Short" REINFORCE (= long) kovasını
-            // kapatıyordu; artık gerçekten short olan kovayı kapatıyor.
-            // Blok 155: metin tablodan (TR'de "Close Short" basılıyordu).
-            // Onay 294 · 3.b + Onay 295: üç tuş ve onay sayfası tek yuvalı kendi tipinde (sheet_zinciri: bir tip, bir yuva).
-            // X414 (son tarama 2 ✗A): tuşların 44 pt hücresi başlığın üst boşluğuna taşar (K163 b), şeride inmez.
-            PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }
+                // Kapatılacak kova YÖN ile seçilir; tel değeri HAM ENUM'dur
+                // (TradeDirection.wireValue). Eski backend'in close-all'ı yalnız
+                // ham enum kabul ediyor ("SHORT" gönderilse 400) — App Review
+                // penceresi bu yüzden ham enumla kapatıldı.
+                // DÜZELTME: eskiden "Close Short" REINFORCE (= long) kovasını
+                // kapatıyordu; artık gerçekten short olan kovayı kapatıyor.
+                // Blok 155: metin tablodan (TR'de "Close Short" basılıyordu).
+                // Onay 294 · 3.b + Onay 295: üç tuş ve onay sayfası tek yuvalı kendi tipinde (sheet_zinciri: bir tip, bir yuva).
+                // X414 (son tarama 2 ✗A): tuşların 44 pt hücresi başlığın üst boşluğuna taşar (K163 b), şeride inmez.
+                kapatTuslari
+            }
+            VStack(alignment: .trailing, spacing: PiyasaKapatTuslari.basUstBoslugu) {
+                sekmeSecici
+                kapatTuslari
+            }
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, PiyasaKapatTuslari.basUstBoslugu)   // X414: tuşların hücresi bu boşluğa taşar
         .background(Color.rdlDerinlik)
+    }
+
+    private var sekmeSecici: some View {
+        UnderlineSegmentedPicker(
+            selection: $vm.orderSelection,
+            items: ["Positions", "Orders", "Trades"]
+        )
+    }
+
+    private var kapatTuslari: some View {
+        PiyasaKapatTuslari { yon, bitti in kapat(direction: yon, bitti: bitti) }
     }
 
 

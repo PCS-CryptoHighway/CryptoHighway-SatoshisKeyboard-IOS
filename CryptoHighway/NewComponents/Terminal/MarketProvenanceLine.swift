@@ -240,7 +240,9 @@ struct MarketProvenanceLine: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            whisperGovde(text)
+            // X416 · 41. denetim Ş1 (emsal X415 `TallySeridi.basamakAyraci`): sarılan satırda « · » ayracı satır başında
+            // tek kalıyordu («· 1x»). Ekranda ayraç bölünmez boşluklu; söz tablosu baytı aynı (yalnız çizim).
+            whisperGovde(text.replacingOccurrences(of: " · ", with: TallySeridi.basamakAyraci))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

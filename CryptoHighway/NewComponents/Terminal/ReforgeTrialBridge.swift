@@ -21,9 +21,10 @@ struct ReforgeTrialBridgeLine: View {
             // X416 (aynı tür: Pro panelinin fısıltı satırı, `MarketProvenanceLine` kardeşi): tek başına `minimumScaleFactor(0.7)`
             // AX1'de sığmayınca «…» ile keserdi. Şerit merdiveni (`SKSigmaMerdiveni`); tabanda da sığmazsa satır TAM sarar.
             SKSigmaMerdiveni {
-                fisilti.lineLimit(1)
+                fisilti(bolunmez: false).lineLimit(1)
             } tasarsa: {
-                fisilti.fixedSize(horizontal: false, vertical: true)
+                // 41. denetim Ş1: sarılan satırda « · » satır başında kalmaz (U+00A0, emsal X415).
+                fisilti(bolunmez: true).fixedSize(horizontal: false, vertical: true)
             }
                 // X60: Pro panelinin fısıltı satırları SOLA hizalı (MarketProvenanceLine ile aynı) — ortalı kısa/uzun satırlar dengesiz kırılıyordu.
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -33,8 +34,9 @@ struct ReforgeTrialBridgeLine: View {
         }
     }
 
-    private var fisilti: some View {
-        Text(AppLocale.t("trial.complete.forgePath"))
+    private func fisilti(bolunmez: Bool) -> some View {
+        let soz = AppLocale.t("trial.complete.forgePath")
+        return Text(bolunmez ? soz.replacingOccurrences(of: " · ", with: TallySeridi.basamakAyraci) : soz)
             .foregroundStyle(Color.rdlSolukIkincil)
             .rdlYazi(.mantra)
             .frame(maxWidth: .infinity, alignment: .leading)

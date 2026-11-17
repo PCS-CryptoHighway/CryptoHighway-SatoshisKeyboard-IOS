@@ -21,7 +21,11 @@ SA = "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 CU = "View/Main/Profile/ProfileSubViews/Wallet.swift"
 SE = "NewComponents/Terminal/MarketProvenanceLine.swift"
 DE = "NewComponents/Terminal/ReforgeTrialBridge.swift"
-DOSYALAR = [SA, CU, SE, DE]
+SC = "Components/Common/UnderlineSegmentedPicker.swift"
+PI = "View/Main/Market/Market.swift"
+KU = ["View/Main/Profile/ProfileSubViews/Trade.swift", "View/Main/Profile/ProfileSubViews/Friends.swift",
+      "View/Main/CryptoHighway/CryptoHighwayHome.swift", "Components/MineRift/BodiesAndChips.swift"]
+DOSYALAR = [SA, CU, SE, DE, SC, PI] + KU
 
 MUTANTLAR = [
     # O1 · onay sayfası
@@ -72,8 +76,8 @@ MUTANTLAR = [
     ("M24 satır kendi oranıyla küçülür", SE, "            .rdlYazi(.satir)\n    }",
      "            .rdlYazi(.satir)\n            .minimumScaleFactor(0.6)\n    }", "P1"),
     ("M25 taşma dalı sarmaz", SE,
-     "            whisperGovde(text)\n                .fixedSize(horizontal: false, vertical: true)\n",
-     "            whisperGovde(text)\n                .lineLimit(1)\n", "P1"),
+     "TallySeridi.basamakAyraci))\n                .fixedSize(horizontal: false, vertical: true)\n",
+     "TallySeridi.basamakAyraci))\n                .lineLimit(1)\n", "P1"),
     ("M26 taşma yan yana", SE,
      "                    } tasarsa: {\n                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {",
      "                    } tasarsa: {\n                        HStack(alignment: .top, spacing: normalizeHeight(2)) {", "P1"),
@@ -82,9 +86,38 @@ MUTANTLAR = [
      "                    .frame(maxWidth: .infinity)\n                    .overlay { whisper(edgeLine, tekSatir: true) }\n                    .allowsHitTesting(false)", "P1"),
     # P2 · deneme köprüsü
     ("M28 köprü merdivensiz", DE, "            SKSigmaMerdiveni {\n", "            Group {\n", "P2"),
-    ("M29 köprü taşınca kesilir", DE, "fisilti.fixedSize(horizontal: false, vertical: true)", "fisilti.lineLimit(1)", "P2"),
+    ("M29 köprü taşınca kesilir", DE, "fisilti(bolunmez: true).fixedSize(horizontal: false, vertical: true)",
+     "fisilti(bolunmez: true).lineLimit(1)", "P2"),
     ("M30 köprü kendi oranıyla", DE, "            .rdlYazi(.mantra)\n",
      "            .rdlYazi(.mantra)\n            .minimumScaleFactor(0.7)\n", "P2"),
+    # N1 · ayraç
+    ("M32 şerit taşmada ayraç bölünür", SE,
+     'whisperGovde(text.replacingOccurrences(of: " · ", with: TallySeridi.basamakAyraci))', "whisperGovde(text)", "N1"),
+    ("M33 köprü taşmada ayraç bölünür", DE, "fisilti(bolunmez: true).fixedSize", "fisilti(bolunmez: false).fixedSize", "N1"),
+    # S1 · seçici
+    ("M34 seçici merdivensiz (eski kırılma)", SC, "        SKSigmaMerdiveni {\n            SKEsitIkiliDuzen",
+     "        Group {\n            SKEsitIkiliDuzen", "S1"),
+    ("M35 eşit hücre yerine HStack", SC, "SKEsitIkiliDuzen(aralik: 0) { sekmeler }", "HStack(spacing: 0) { sekmeler }", "S1"),
+    ("M36 tabanda yan yana kalır", SC, "VStack(spacing: 0) { sekmeler }", "HStack(spacing: 0) { sekmeler }", "S1"),
+    ("M37 etiket sarar", SC, "            .foregroundStyle(Color.rdlMetin)\n            .lineLimit(1)\n",
+     "            .foregroundStyle(Color.rdlMetin)\n", "S1"),
+    ("M38 etiket ölçeği okumaz", SC, ".font(.inter(normalize(12) * olcek, weight: .medium))",
+     ".font(.inter(normalize(12), weight: .medium))", "S1"),
+    ("M39 etiket kendi oranıyla", SC, "            .lineLimit(1)\n    }\n}",
+     "            .lineLimit(1)\n            .minimumScaleFactor(0.5)\n    }\n}", "S1"),
+    ("M40 Trade kendi kopyasına döner", KU[0], "UnderlineSegmentedPicker(", "UnderlineSegmentedPickerWithoutFrame(", "S1"),
+    # S2 · başlık
+    ("M41 başlık tek aday (eski yan yana)", PI, "        ViewThatFits(in: .horizontal) {\n            HStack {",
+     "        Group {\n            HStack {", "S2"),
+    ("M42 yan yana aday tam oranla ölçülür", PI,
+     "SKOlcekliIdeal(oran: SKMetinSozlesmesi.asgariOlcek) { sekmeSecici }", "sekmeSecici", "S2"),
+    ("M43 alt alta aralıksız (hücre seçiciye biner)", PI,
+     "VStack(alignment: .trailing, spacing: PiyasaKapatTuslari.basUstBoslugu) {",
+     "VStack(alignment: .trailing, spacing: 0) {", "S2"),
+    ("M44 alt alta tuşlar üstte", PI, "                sekmeSecici\n                kapatTuslari\n            }",
+     "                kapatTuslari\n                sekmeSecici\n            }", "S2"),
+    ("M45 başlık zemini düşer", PI, "        .background(Color.rdlDerinlik)\n    }\n\n    private var sekmeSecici",
+     "    }\n\n    private var sekmeSecici", "S2"),
     # V1
     ("M18 sayfa dosyası yok", SA, None, None, "V1"),
     ("M19 köprü dosyası yok", DE, None, None, "V1"),
@@ -98,6 +131,8 @@ KONTROLLER = [
     ("K2 yorum satırında lineLimit", SA, "import SwiftUI\n", "import SwiftUI\n// Text(govde).lineLimit(1) yorumu sayılmaz\n"),
     ("K4 şerit satır aralığı", SE, "                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {\n                            whisper(edgeLine, tekSatir: true)",
      "                        VStack(alignment: .leading, spacing: normalizeHeight(3)) {\n                            whisper(edgeLine, tekSatir: true)"),
+    ("K5 seçici çizgi rengi", SC, "    var color: Color = Color.rdlAmberCH\n\n    // X416",
+     "    var color: Color = Color.rdlKazancCH\n\n    // X416"),
     ("K3 bakiye yatay nefesi", CU,
      "                .minimumScaleFactor(0.5)\n                // X416: dikeyde",
      "                .minimumScaleFactor(0.55)\n                // X416: dikeyde"),

@@ -27,8 +27,16 @@ kendi rolünün çapası; satır 244) · plan § 0.3 rol kuralı.
               kesiliyordu, iki satır ayrı oranla küçülüyordu): gövde `SKSigmaMerdiveni { VStack { whisper(edgeLine,
               tekSatir: true); whisper(provenanceLine, tekSatir: true) } } tasarsa: { … tekSatir: false … }`; tek satır dalı
               `.lineLimit(1)`, taşma dalı `.fixedSize(horizontal: false, vertical: true)`; dosyada `minimumScaleFactor` yok.
-  P2 DENEME KÖPRÜSÜ — `ReforgeTrialBridgeLine` (aynı tür fısıltı satırı): `SKSigmaMerdiveni { fisilti.lineLimit(1) }
-              tasarsa: { fisilti.fixedSize(horizontal: false, vertical: true) }`; `minimumScaleFactor` yok.
+  P2 DENEME KÖPRÜSÜ — `ReforgeTrialBridgeLine` (aynı tür fısıltı satırı): `SKSigmaMerdiveni { fisilti(bolunmez: false).lineLimit(1) }
+              tasarsa: { fisilti(bolunmez: true).fixedSize(horizontal: false, vertical: true) }`; `minimumScaleFactor` yok.
+  N1 AYRAÇ (41. denetim Ş1, emsal X415 `basamakAyraci`) — iki fısıltının TAŞMA dalı ekrana « · » yerine
+              `TallySeridi.basamakAyraci` (U+00A0 · U+00A0) basar; tek satır dalı aynen (L piksel aynı).
+  S1 SEÇİCİ (41. denetim Ş2, KARAR ✗1 = B) — `UnderlineSegmentedPicker`: `SKSigmaMerdiveni { SKEsitIkiliDuzen(aralik: 0)
+              { sekmeler } } tasarsa: { VStack(spacing: 0) { sekmeler } }`; etiket `.lineLimit(1)`, punto `skYaziOlcegi`
+              ile, `minimumScaleFactor` yok; beş kullanıcı aynı bileşenden (kopya yok).
+  S2 BAŞLIK  — `Market.stickyHeader`: `ViewThatFits(in: .horizontal)` önce `HStack { SKOlcekliIdeal(oran:
+              SKMetinSozlesmesi.asgariOlcek) { sekmeSecici }; kapatTuslari }`, sonra `VStack(alignment: .trailing, spacing:
+              PiyasaKapatTuslari.basUstBoslugu) { sekmeSecici; kapatTuslari }`; üst boşluk ve zemin aynı.
   V1 ÖLÇÜLEBİLİRLİK — dosyalar okunur, gövdeler bulunur; okunamayan = ⚪ (rc 2).
 
 Kök: `SK_X416_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -46,12 +54,20 @@ SAYFA = UYG / "View/Main/Terminal/SKKapatOnaySayfasi.swift"
 CUZDAN = UYG / "View/Main/Profile/ProfileSubViews/Wallet.swift"
 SERIT = UYG / "NewComponents/Terminal/MarketProvenanceLine.swift"
 DENEME = UYG / "NewComponents/Terminal/ReforgeTrialBridge.swift"
+SECICI = UYG / "Components/Common/UnderlineSegmentedPicker.swift"
+PIYASA = UYG / "View/Main/Market/Market.swift"
+SECICI_KULLANANLAR = ["View/Main/Market/Market.swift", "View/Main/Profile/ProfileSubViews/Trade.swift",
+                      "View/Main/Profile/ProfileSubViews/Friends.swift", "View/Main/CryptoHighway/CryptoHighwayHome.swift",
+                      "Components/MineRift/BodiesAndChips.swift"]
 
 YASALAR = {"O1": "onay sayfası sığmazsa kayar, açıklama kesilmez",
            "C1": "cüzdan kartı içerikle uzar, bakiye rol çapasıyla",
            "C2": "kart kutusu rol çapasıyla büyür",
            "P1": "Pro kaynak şeridi ortak oranla küçülür, sığmazsa sarar (kesilmez)",
            "P2": "deneme köprüsü fısıltısı aynı kalıpla (kesilmez)",
+           "N1": "sarılan fısıltıda « · » satır başında kalmaz (U+00A0)",
+           "S1": "sekme seçicisi sözcük ortasından kırılmaz (ortak oran, tabanda alt alta)",
+           "S2": "Piyasa sekme başlığı sığmazsa alt alta (KARAR ✗1 = B)",
            "V1": "ölçülebilirlik"}
 
 
@@ -243,12 +259,101 @@ def deneme(yasa: dict) -> None:
         yasa["P2"].append("fısıltı `SKSigmaMerdiveni` ile kurulmuyor")
     else:
         ilk, tas = mm
-        if "fisilti.lineLimit(1)" not in ilk:
+        if "fisilti(bolunmez: false).lineLimit(1)" not in ilk:
             yasa["P2"].append("merdiven basamağı tek satır değil")
-        if "fisilti.fixedSize(horizontal: false, vertical: true)" not in tas:
+        if ".fixedSize(horizontal: false, vertical: true)" not in tas or ".lineLimit(1)" in tas:
             yasa["P2"].append("taşma basamağı sarmıyor")
     if "minimumScaleFactor" in s:
         yasa["P2"].append("fısıltı kendi oranıyla küçülüyor (`minimumScaleFactor`)")
+
+
+def ayrac(yasa: dict) -> None:
+    s = oku(SERIT, yasa)
+    d = oku(DENEME, yasa)
+    if s is None or d is None:
+        return
+    w = govde(s, "private func whisper(_ text: String, tekSatir: Bool) -> some View {") or ""
+    e = w.find("} else {")
+    if e < 0 or 'whisperGovde(text.replacingOccurrences(of: " · ", with: TallySeridi.basamakAyraci))' not in w[e:]:
+        yasa["N1"].append("kaynak şeridinin taşma dalı ayracı bölünmez yapmıyor («· 1x» satır başında kalır)")
+    if e >= 0 and "basamakAyraci" in w[:e]:
+        yasa["N1"].append("tek satır dalı da değişti (L'de çizim oynar)")
+    if 'fisilti(bolunmez: true).fixedSize(horizontal: false, vertical: true)' not in d or 'fisilti(bolunmez: false).lineLimit(1)' not in d:
+        yasa["N1"].append("deneme köprüsü taşma dalında bölünmez ayraç yok")
+    if 'replacingOccurrences(of: " · ", with: TallySeridi.basamakAyraci)' not in d:
+        yasa["N1"].append("deneme köprüsü ayracı çevirmiyor")
+
+
+def secici(yasa: dict) -> None:
+    s = oku(SECICI, yasa)
+    if s is None:
+        return
+    b = govde(s, "struct UnderlineSegmentedPicker: View {")
+    if b is None:
+        yasa["V1"].append("UnderlineSegmentedPicker bulunamadı")
+        return
+    g = govde(b, "var body: some View {") or ""
+    mm = merdiven(g)
+    if mm is None:
+        yasa["S1"].append("seçici `SKSigmaMerdiveni` ile kurulmuyor (etiket dar hücrede sözcük ortasından kırılır)")
+    else:
+        ilk, tas = mm
+        if not re.search(r"SKEsitIkiliDuzen\(aralik:\s*0\)\s*\{\s*sekmeler\s*\}", ilk):
+            yasa["S1"].append("merdiven basamağı eşit hücre (`SKEsitIkiliDuzen`) değil — ideal toplamı ölçer, dar hücrede keser")
+        if not re.search(r"VStack\(spacing:\s*0\)\s*\{\s*sekmeler\s*\}", tas):
+            yasa["S1"].append("tabanda sekmeler alt alta dizilmiyor")
+    et = govde(s, "private struct UnderlineSekmeEtiketi: View {")
+    if et is None:
+        yasa["S1"].append("`UnderlineSekmeEtiketi` yok")
+    else:
+        if ".lineLimit(1)" not in et:
+            yasa["S1"].append("etiket tek satır değil (sözcük ortası kırılma)")
+        if "normalize(12) * olcek" not in et or "@Environment(\\.skYaziOlcegi)" not in et:
+            yasa["S1"].append("etiket puntosu şerit ölçeğini okumuyor (ortak oran yok)")
+        if "minimumScaleFactor" in et:
+            yasa["S1"].append("etiket kendi oranıyla küçülüyor")
+    if b.count("UnderlineSekmeEtiketi(") != 1:
+        yasa["S1"].append("etiket tek yerden çizilmiyor")
+    sayi = 0
+    for k in SECICI_KULLANANLAR:
+        t = oku(UYG / k, yasa)
+        if t is None:
+            continue
+        sayi += t.count("UnderlineSegmentedPicker(")
+    if sayi != 5:
+        yasa["S1"].append(f"seçiciyi kullanan çağrı {sayi} (5 bekleniyor; kopya ya da kayıp)")
+
+
+def baslik(yasa: dict) -> None:
+    p = oku(PIYASA, yasa)
+    if p is None:
+        return
+    sh = govde(p, "private var stickyHeader: some View {")
+    if sh is None:
+        yasa["V1"].append("Market.stickyHeader bulunamadı")
+        return
+    m = re.search(r"ViewThatFits\(in:\s*\.horizontal\)\s*\{", sh)
+    if not m:
+        yasa["S2"].append("başlık `ViewThatFits(in: .horizontal)` değil (sığmazsa alt alta yok)")
+        return
+    va = m.end() - 1
+    vg = sh[va:kapanis(sh, va) + 1]
+    h = vg.find("HStack {")
+    v = vg.find("VStack(alignment: .trailing, spacing: PiyasaKapatTuslari.basUstBoslugu) {")
+    if h < 0 or v < 0 or not h < v:
+        yasa["S2"].append("adaylar yan yana → alt alta sırasında değil (alt alta aralığı tuşların üst boşluğu olmalı)")
+    else:
+        ha = vg[h:kapanis(vg, vg.find("{", h)) + 1]
+        vv = vg[v:kapanis(vg, vg.find("{", v)) + 1]
+        if "SKOlcekliIdeal(oran: SKMetinSozlesmesi.asgariOlcek) { sekmeSecici }" not in ha or "kapatTuslari" not in ha:
+            yasa["S2"].append("yan yana aday seçiciyi TABAN oranında ölçmüyor (ortak oran basamakları atlanır)")
+        if not re.search(r"\{\s*sekmeSecici\s*kapatTuslari\s*\}", vv):
+            yasa["S2"].append("alt alta aday seçici üstte, tuşlar altta değil")
+    for parca in (".padding(.top, PiyasaKapatTuslari.basUstBoslugu)", ".background(Color.rdlDerinlik)"):
+        if parca not in sh:
+            yasa["S2"].append(f"başlığın `{parca}` kaybolmuş (X414 / X310)")
+    if p.count("UnderlineSegmentedPicker(") != 1 or p.count("PiyasaKapatTuslari {") != 1:
+        yasa["S2"].append("seçici / tuşlar tek tanımdan değil")
 
 
 def main() -> int:
@@ -258,6 +363,9 @@ def main() -> int:
     kap(yasa)
     serit(yasa)
     deneme(yasa)
+    ayrac(yasa)
+    secici(yasa)
+    baslik(yasa)
     kirmizi = False
     for k, ad in YASALAR.items():
         if yasa[k]:

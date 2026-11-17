@@ -1,3 +1,10 @@
+## 2026-11-17 · iOS X416 · 41. denetim ŞARTLI → Ş1 + Ş2 (KARAR ✗1 = B) · dal `sk-x416-ax1-piyasa` · **push yok**
+
+- **Ş2 (B, Onay 292 k5):** `UnderlineSegmentedPicker.swift` etiketleri tek satır, üçü ortak oranla `SKSigmaMerdiveni`'de, eşit hücre kararı en geniş etiketle (`SKEsitIkiliDuzen`), tabanda alt alta — 5 kullanıcı aynı bileşenden. `Market.stickyHeader`: `ViewThatFits(in: .horizontal)` yan yana (seçici taban oranında ölçülür, `SKOlcekliIdeal`) → alt alta (seçici üstte tam genişlik, Kapat tuşları altta sağda, arada `basUstBoslugu` — 44 pt hücre seçiciye binmez). Kare: `x416-ax1/sonra/tr-AX1-piyasa-kaydirilmis-1-pozisyon` («Pozisyonlar» tam) · `tr-AX1-piyasa-B-tumunu-kapat-sayfasi` · `tr-AX1-piyasa-B-kapatildi` · `{tr,en}-AX1-*-acilis`. **L:** `{once,sonra}/{tr-L-piyasa,en-L-market}` başlık bandı piksel farkı **%0,00**; tüm kare %2,6 / %2,3 yalnız canlı grafik ve fiyat bantları. Trade · Friends · Home · BodiesAndChips L karesi alınmadı: L'de birinci basamak ölçek 1 ve eşit hücre = eski `HStack` + `maxWidth: .infinity` dağılımı (kod okuması).
+- **Sabit bantlar AX1'de (ölçüldü, kare `sonra/en-AX1-market-acilis`):** baş ≈ 200 pt · beyan şeridi ≈ 130 · emir kontrolleri ≈ 225 + alt pay 82 — B bunları DEĞİŞTİRMEZ (aynı). Bedel: alt alta başlık AX1'de ≈ 44 pt uzun.
+- **Ş1:** kaynak şeridi + deneme köprüsünün taşma dalı « · » yerine `TallySeridi.basamakAyraci` (U+00A0) basar; söz baytı aynı. Kare `sonra/tr-AX1-pro-kaynak-seridi-nbsp` («DEĞİL · 1x» aynı satırda).
+- **Nöbet:** `x416_ax1` + N1 · S1 · S2; mutasyon **52/52**. Filo ✅ **673**, kırmızı yok. Debug build ✓ (`40e7d7e7c7cf`). Kilit 23:18:47–23:23:07. Cihaz: aday geri kurulu, TR · SK · `large`; $1 Long onay sayfasıyla kapatıldı.
+
 ## 2026-11-17 · iOS X416 · TF 2017 son tarama 3 (bb93d7ef) AX1 ✗1 · ✗4 · ✗5 + orkestra eki (kaynak şeridi) · dal `sk-x416-ax1-piyasa` · worktree `IOS-x416` · dd `~/sk-data/dd-x416` · **push yok, iniş orkestranın**
 
 | ✗ | Kök (bb93d7ef, dosya:satır) | Onarım | Kare (`TF-2017-kanit/x416-ax1/`) |

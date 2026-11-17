@@ -12,34 +12,57 @@ struct UnderlineSegmentedPicker: View {
     let items: [String]
     var color: Color = Color.rdlAmberCH
 
+    // X416 · 41. denetim Ş2 (KARAR ✗1 = B, Onay 292 k5 «sığmazsa alt alta»): AX1'de etiket dar eşit hücrede SÖZCÜK
+    // ORTASINDAN kırılıyordu («Pozisyo/nlar», `son-tarama-bb93d7ef` Piyasa). Etiketler tek satır; üçü ORTAK oranla şerit
+    // merdiveninde küçülür (`SKSigmaMerdiveni` 1 · 0,92 · 0,84 · 0,76); eşit hücre kararı EN GENİŞ etiketle verilir
+    // (`SKEsitIkiliDuzen`, X369 emsali — çıplak `HStack` ideali toplamı ölçer, dar hücrede yine keserdi). Tabanda da
+    // sığmazsa sekmeler ALT ALTA (emsal X417 `DoctrineSegmentedControl`). L'de ölçek 1, eşit hücre → bugünkü yerleşim.
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(items.indices, id: \.self) { i in
-                Button {
-                    // His: seçim değişimi. Bu dosyadaki ALTI picker'ın
-                    // İKİSİ (`FilterChipsView`, `StrokeImageTextPicker`)
-                    // zaten `hapticFeedback()` taşıyordu; dördü sessizdi —
-                    // aynı işi yapan bileşenler farklı davranıyordu
-                    // ([[feedback-ikiz-ekran]]). Emsalin deseni AYNEN.
-                    hapticFeedback()
-                    selection = i
-                } label: {
-                    ZStack(alignment: .bottom) {
-                        Text(LocalizedStringKey(items[i]))
-                            .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(Color.rdlMetin)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(6))
+        SKSigmaMerdiveni {
+            SKEsitIkiliDuzen(aralik: 0) { sekmeler }
+        } tasarsa: {
+            VStack(spacing: 0) { sekmeler }
+        }
+    }
 
-                        if selection == i {
-                            Rectangle()
-                                .fill(color)
-                                .frame(height: normalizeHeight(2))
-                        }
+    private var sekmeler: some View {
+        ForEach(items.indices, id: \.self) { i in
+            Button {
+                // His: seçim değişimi. Bu dosyadaki ALTI picker'ın
+                // İKİSİ (`FilterChipsView`, `StrokeImageTextPicker`)
+                // zaten `hapticFeedback()` taşıyordu; dördü sessizdi —
+                // aynı işi yapan bileşenler farklı davranıyordu
+                // ([[feedback-ikiz-ekran]]). Emsalin deseni AYNEN.
+                hapticFeedback()
+                selection = i
+            } label: {
+                ZStack(alignment: .bottom) {
+                    UnderlineSekmeEtiketi(anahtar: items[i])
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(6))
+
+                    if selection == i {
+                        Rectangle()
+                            .fill(color)
+                            .frame(height: normalizeHeight(2))
                     }
                 }
             }
         }
+    }
+}
+
+/// X416 — sekme etiketi: punto şerit ölçeğini (`skYaziOlcegi`) okur (ortak oran merdivenden gelir), TEK satır; kendi
+/// `minimumScaleFactor`ı YOK (Onay 294 1.d «tek tek küçültme yok»).
+private struct UnderlineSekmeEtiketi: View {
+    let anahtar: String
+    @Environment(\.skYaziOlcegi) private var olcek
+
+    var body: some View {
+        Text(LocalizedStringKey(anahtar))
+            .font(.inter(normalize(12) * olcek, weight: .medium))
+            .foregroundStyle(Color.rdlMetin)
+            .lineLimit(1)
     }
 }
 
