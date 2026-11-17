@@ -308,6 +308,18 @@ enum SKMetinSozlesmesi {
     static let seritBasamaklari: [CGFloat] = [1, 0.92, 0.84, asgariOlcek]
 }
 
+// METIN-BOYU-SINIRI:BAS
+extension SKMetinSozlesmesi {
+    /// Onay 294 kalem 1 (HÜKÜM c): uygulamanın metin boyu üst sınırı — AX1. Tek sabit; dört
+    /// pencerenin (`SceneDelegate` · uyanış perdesi × 2 · sunum paneli) `maximumContentSizeCategory`si
+    /// ve `Font.monoOlcekli` / `sistemOlcekli` / `glifOlcekli` aynı sınırı buradan okur. AX2–AX5'te
+    /// hiçbir yüzey ölçülmedi; sınırın yükselmesi ayrı dilim (AX2–AX3 kareleriyle). Not: AX1 sınırıyla
+    /// App Store «Larger Text» beyan edilemez (ölçüt ≥ %200 = AX3).
+    /// (Uzantıda: sözleşme enum'u UIKit'siz derlenen swiftc nöbet probuna da girer — `x384_signal_rol_guard` B3.)
+    static let enBuyukMetinBoyu: UIContentSizeCategory = .accessibilityMedium
+}
+// METIN-BOYU-SINIRI:SON
+
 // MARK: - Şerit sığma merdiveni
 
 /// Tek satır sözleşmesinin ÇOK ÇİPLİ hâli (sk-ustbar-sigma, 2026-10-08).

@@ -178,6 +178,7 @@ final class SKSunumKapisi: NSObject, UIGestureRecognizerDelegate {
             return
         }
         let w = UIWindow(windowScene: sahne)
+        w.maximumContentSizeCategory = SKMetinSozlesmesi.enBuyukMetinBoyu   // Onay 294 · 1.b: aynı sınır
         w.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 1)
         w.frame = Self.cerceve(ekran: sahne.screen.bounds, ust: ana.safeAreaInsets.top)
         w.backgroundColor = .clear

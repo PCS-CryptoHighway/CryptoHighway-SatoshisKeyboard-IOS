@@ -1,0 +1,287 @@
+#!/usr/bin/env python3
+"""X403 · METİN BOYU SINIRI + EMİR SAYFASI TUŞ TAKIMI (2026-11-17 · Onay 294 Kalem 1 · TF 2017 Y-A1)
+
+═══ NEDEN DOĞDU ══════════════════════════════════════════════════════════════
+TF 2017 son doğrulama A'2a (`RAPOR-AKIS-2A.md` Y-A1): emir sayfası xxxL / AX1'de alt tuş satırı taşıyor,
+sayfa kaydırılınca uyum yazısı «Oyun içi işlem — …» son tuş satırının KUTULARININ üstüne biniyor,
+«TEMİZLE» kutusundan taşıyor. Uygulamada metin boyu üst sınırı yoktu: `.inter(` (= `Font.custom(_:size:)`)
+gövde stiliyle AX5'e kadar büyüyor, AX2–AX5'te hiçbir yüzeyin karesi yok. Onay 294 (`DENETIM-TR-ONAY-294.md`)
+HÜKÜM (c): kökte tek sınır AX1, dört pencereye aynı sabit; mono / sistem / glif ölçeği koşulsuz aynı sınıra;
+tuş takımı `LazyVGrid` → `Grid` (tembel ızgara ScrollView'da ekran dışı satırı tahmini boyla yerleştiriyordu);
+dört eylem etiketi ORTAK oranla (Onay 292 kalem 5 kalıbı).
+
+═══ YASALAR ══════════════════════════════════════════════════════════════════
+  S1 · TEK SABİT          — `SKMetinSozlesmesi.enBuyukMetinBoyu: UIContentSizeCategory = .accessibilityMedium`
+                            (AX1), tek tanım, `SKIkiKatman.swift`te işaretli blokta.
+  S2 · DÖRT PENCERE       — uygulamadaki her `UIWindow(` sitesi (FPSCounterHUD DEBUG hariç) aynı değişkene
+                            `.maximumContentSizeCategory = SKMetinSozlesmesi.enBuyukMetinBoyu` atar; site sayısı
+                            beklenen 4 + 1 (yeni pencere sınırsız doğamaz); başka literal sınır yok.
+  S3 · ÖLÇEKLİ FONT SINIRI — `monoOlcekli` · `sistemOlcekli` · `glifOlcekli` puntoyu `sinirliOlcek`ten alır;
+                            `sinirliOlcek` = `min(UIApplication.shared.preferredContentSizeCategory,
+                            SKMetinSozlesmesi.enBuyukMetinBoyu)` ile `scaledValue(for:compatibleWith:)`;
+                            Font.swift'te sınırsız `scaledValue(for: size)` yok.
+  N1 · GRID               — `TerminalNumpad` gövdesi tembel değil: `LazyVGrid` / `LazyVStack` / `GridItem` yok;
+                            `Grid(horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(8))` +
+                            `GridRow`; hücre `.frame(maxWidth: .infinity, minHeight: 44)` (eşit sütun + 44 pt).
+  N2 · ORTAK ORAN         — eylem etiketleri `eylemFontu(eylemOrani)` + `.tracking(1.2 * eylemOrani)` +
+                            `.lineLimit(1)`; doğal en ölçek 1'deki gizli `fixedSize` kopyadan, EN BÜYÜĞÜ
+                            (`PreferenceKey` max); yuva eylem kutusunun eninden; dosyada `minimumScaleFactor` yok;
+                            `eylemOlcegi` basamakları `SKMetinSozlesmesi.seritBasamaklari`, tabanı `asgariOlcek`;
+                            rakam etiketi `.inter(normalize(32), weight: .medium)` aynen (ölçeksiz).
+  N3 · DAVRANIŞ (swiftc)  — gerçek `eylemOlcegi` + gerçek `SKMetinSozlesmesi` derlenir: sığan İLK basamak,
+                            sığmazsa taban, ölçü yoksa 1.
+  V1 · ÖLÇÜLEMEDİ        — dosya okunamadı / çapa yok / swiftc yok.
+
+Mutasyon: `python3 tools/numbers/x403_metin_boyu_mutasyon.py`. Kök: `SK_X403_KOK` (mutasyon kopyası).
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(os.environ.get("SK_X403_KOK") or Path(__file__).resolve().parents[2])
+UYG = KOK / "CryptoHighway"
+IKI = UYG / "SK/Bilgi/SKIkiKatman.swift"
+FONT = UYG / "Extensions&Enums/Font.swift"
+NUMPAD = UYG / "NewComponents/Terminal/TerminalNumpad.swift"
+SINIR = "SKMetinSozlesmesi.enBuyukMetinBoyu"
+# Beklenen pencere siteleri (Onay 294 1.a + 1.b). FPSCounterHUD yalnız DEBUG, dokunulmaz.
+PENCERELER = {
+    "SceneDelegate.swift",
+    "Coordinators/AppCoordinator.swift",
+    "NewComponents/Pulse/LivingGlassLayer.swift",
+    "SK/Sunum/SKSunumPenceresi.swift",
+}
+MUAF = {"Components/Settings/FPSCounterHUD.swift"}
+
+YASALAR = {
+    "S1": "metin boyu sınırı tek sabit (AX1)",
+    "S2": "her pencere aynı sınırı alır",
+    "S3": "mono / sistem / glif ölçeği aynı sınırda",
+    "N1": "tuş takımı tembel olmayan Grid",
+    "N2": "eylem etiketleri ortak oranla",
+    "N3": "eylemOlcegi davranışı (swiftc)",
+}
+
+# (doğal, yuva) → beklenen oran. Basamaklar 1 · 0,92 · 0,84 · 0,76.
+N3_VAKALAR = [
+    (60.0, 86.0, 1.0),     # varsayılan boy, TEMİZLE sığar
+    (86.0, 86.0, 1.0),     # tam sınır
+    (93.0, 86.0, 0.92),
+    (102.0, 86.0, 0.84),
+    (103.0, 86.0, 0.76),
+    (113.0, 86.0, 0.76),   # taban sınırı (113 × 0,76 = 85,88)
+    (130.0, 86.0, 0.76),   # tabanda da sığmaz → taban
+    (0.0, 86.0, 1.0),      # ölçü gelmedi → tam boy
+    (90.0, 0.0, 1.0),
+    (-1.0, 50.0, 1.0),
+]
+N3_HARNESS = """
+import Foundation
+import CoreGraphics
+let vakalar: [(CGFloat, CGFloat)] = [%s]
+for (d, y) in vakalar { print("VAKA|\\(d)|\\(y)|\\(TerminalNumpad.eylemOlcegi(dogal: d, yuva: y))") }
+"""
+
+
+def kodsuz(t: str) -> str:
+    """Satır yorumlarını atar (yorumdaki eski kod yasaya girmez)."""
+    return "\n".join(re.sub(r"//.*$", "", s) for s in t.splitlines())
+
+
+def n3_kos(numpad: str, iki: str) -> list[str]:
+    blok = re.search(r"// NUMPAD-EYLEM-OLCEK:BAS\n(.*?)// NUMPAD-EYLEM-OLCEK:SON", numpad, re.S)
+    soz = re.search(r"\nenum SKMetinSozlesmesi \{.*?\n\}", iki, re.S)
+    if not blok or not soz:
+        raise RuntimeError("NUMPAD-EYLEM-OLCEK bloğu ya da SKMetinSozlesmesi bulunamadı")
+    swiftc = shutil.which("swiftc")
+    if not swiftc:
+        raise RuntimeError("swiftc yok")
+    kaynak = ("import Foundation\nimport CoreGraphics\n" + soz.group(0) + "\nstruct TerminalNumpad {\n"
+              + blok.group(1) + "}\n")
+    vakalar = ", ".join(f"({d}, {y})" for d, y, _ in N3_VAKALAR)
+    with tempfile.TemporaryDirectory(prefix="sk-x403-") as tmp:
+        yol = Path(tmp)
+        (yol / "Olcek.swift").write_text(kaynak, encoding="utf-8")
+        (yol / "main.swift").write_text(N3_HARNESS % vakalar, encoding="utf-8")
+        d = subprocess.run([swiftc, "-o", str(yol / "n"), str(yol / "main.swift"), str(yol / "Olcek.swift")],
+                           capture_output=True, text=True, timeout=300)
+        if d.returncode != 0:
+            raise RuntimeError("derlenmedi: " + (d.stderr or "")[-800:])
+        k = subprocess.run([str(yol / "n")], capture_output=True, text=True, timeout=60)
+    satir = [s.split("|") for s in k.stdout.splitlines() if s.startswith("VAKA|")]
+    if len(satir) != len(N3_VAKALAR):
+        raise RuntimeError(f"{len(N3_VAKALAR)} vaka beklendi, {len(satir)} okundu")
+    hata = []
+    for v, (_, _, _, cikti) in zip(N3_VAKALAR, satir):
+        if abs(float(cikti) - v[-1]) > 1e-6:
+            hata.append(f"girdi {v[:-1]} → {cikti} (beklenen {v[-1]})")
+    return hata
+
+
+def govde(kaynak: str, imza: str) -> str:
+    """`imza`dan başlayan işlevin gövdesi (süslü parantez dengesiyle)."""
+    i = kaynak.find(imza)
+    if i < 0:
+        return ""
+    j = kaynak.find("{", i)
+    derin = 0
+    for k in range(j, len(kaynak)):
+        if kaynak[k] == "{":
+            derin += 1
+        elif kaynak[k] == "}":
+            derin -= 1
+            if derin == 0:
+                return kaynak[j:k + 1]
+    return ""
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {k: [] for k in [*YASALAR, "V1"]}
+    try:
+        iki = IKI.read_text(encoding="utf-8")
+        font = FONT.read_text(encoding="utf-8")
+        numpad = NUMPAD.read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"⚪ V1 ÖLÇÜLEMEDİ — {e}")
+        return 2
+
+    # S1 · tek sabit
+    blok = re.search(r"// METIN-BOYU-SINIRI:BAS\n(.*?)// METIN-BOYU-SINIRI:SON", iki, re.S)
+    if not blok:
+        yasa["V1"].append("METIN-BOYU-SINIRI bloğu yok")
+    else:
+        b = kodsuz(blok.group(1))
+        if "extension SKMetinSozlesmesi" not in b or \
+                "static let enBuyukMetinBoyu: UIContentSizeCategory = .accessibilityMedium" not in b:
+            yasa["S1"].append("sınır `.accessibilityMedium` (AX1) değil ya da SKMetinSozlesmesi'nde değil")
+    tanim = 0
+    for p in UYG.rglob("*.swift"):
+        tanim += len(re.findall(r"\benBuyukMetinBoyu\s*[:=]", kodsuz(p.read_text(encoding="utf-8", errors="replace"))))
+    if tanim != 1:
+        yasa["S1"].append(f"`enBuyukMetinBoyu` {tanim} kez tanımlı (tek sabit olmalı)")
+
+    # S2 · pencereler
+    bulunan: dict[str, int] = {}
+    for p in sorted(UYG.rglob("*.swift")):
+        rel = str(p.relative_to(UYG))
+        t = kodsuz(p.read_text(encoding="utf-8", errors="replace"))
+        for m in re.finditer(r"\blet (\w+) = UIWindow\(", t):
+            bulunan[rel] = bulunan.get(rel, 0) + 1
+            if rel in MUAF:
+                continue
+            ad = m.group(1)
+            sonra = t[m.end():m.end() + 600]
+            if f"{ad}.maximumContentSizeCategory = {SINIR}" not in sonra:
+                yasa["S2"].append(f"{rel}: `{ad}` penceresi sınırsız doğuyor")
+        for m in re.finditer(r"maximumContentSizeCategory\s*=\s*(\S+)", t):
+            if m.group(1) != SINIR:
+                yasa["S2"].append(f"{rel}: sözleşme dışı sınır `{m.group(1)}`")
+        if re.search(r"UIWindow\((frame|coder)", t):
+            yasa["S2"].append(f"{rel}: `let` dışı / çerçeveli UIWindow sitesi (sınır denetlenemez)")
+    eksik = PENCERELER - set(bulunan)
+    fazla = set(bulunan) - PENCERELER - MUAF
+    for rel, n in sorted(bulunan.items()):
+        if n > 1:
+            yasa["S2"].append(f"{rel}: {n} pencere sitesi (beklenen 1; yeni site gerekçeyle listeye girer)")
+    if eksik:
+        yasa["V1"].append(f"beklenen pencere sitesi bulunamadı: {sorted(eksik)}")
+    if fazla:
+        for f in sorted(fazla):
+            # yeni site yukarıda sınırla denetlendi; listede olmaması sessiz büyüme demektir
+            yasa["S2"].append(f"yeni pencere sitesi listede yok: {f} (PENCERELER'e gerekçeyle eklenir)")
+
+    # S3 · ölçekli font sınırı
+    f = kodsuz(font)
+    for ad in ("monoOlcekli", "sistemOlcekli", "glifOlcekli"):
+        g = govde(f, f"static func {ad}(")
+        if not g:
+            yasa["V1"].append(f"Font.{ad} bulunamadı")
+        elif "sinirliOlcek(size, style)" not in g:
+            yasa["S3"].append(f"Font.{ad} puntoyu sinirliOlcek'ten almıyor")
+    sg = govde(f, "static func sinirliOlcek(")
+    if not sg:
+        yasa["V1"].append("Font.sinirliOlcek bulunamadı")
+    else:
+        if f"min(UIApplication.shared.preferredContentSizeCategory, {SINIR})" not in sg:
+            yasa["S3"].append("sinirliOlcek oyuncunun boyunu AX1 sınırıyla kısmıyor")
+        if "compatibleWith: UITraitCollection(preferredContentSizeCategory: kategori)" not in sg:
+            yasa["S3"].append("sinirliOlcek sınırlı kategoriyle ölçeklemiyor")
+    if re.search(r"scaledValue\(for: size\)", f):
+        yasa["S3"].append("Font.swift'te sınırsız `scaledValue(for: size)` var")
+
+    # N1 · Grid
+    n = kodsuz(numpad)
+    for yasak in ("LazyVGrid", "LazyVStack", "LazyHGrid", "GridItem("):
+        if yasak in n:
+            yasa["N1"].append(f"tembel ızgara / sütun tanımı kaldı: `{yasak}`")
+    if "Grid(horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(8))" not in n:
+        yasa["N1"].append("Grid aralıkları normalizeWidth(8) / normalizeHeight(8) değil")
+    if n.count("GridRow {") != 1 or "ForEach(Array(keypadData.enumerated())" not in n:
+        yasa["N1"].append("satırlar keypadData'dan GridRow ile kurulmuyor")
+    if ".frame(maxWidth: .infinity, minHeight: 44)" not in n:
+        yasa["N1"].append("hücre eşit sütun + 44 pt taban değil")
+
+    # N2 · ortak oran
+    if "minimumScaleFactor" in n:
+        yasa["N2"].append("TerminalNumpad'de etiket başına `minimumScaleFactor` var")
+    if not re.search(r"\.font\(eylemFontu\(eylemOrani\)\)\s*\.monospacedDigit\(\)\s*\.tracking\(1\.2 \* eylemOrani\)\s*\.lineLimit\(1\)", n):
+        yasa["N2"].append("eylem etiketi ortak oranla (font + tracking) tek satır çizilmiyor")
+    if not re.search(r"\.font\(eylemFontu\(1\)\)\s*\.monospacedDigit\(\)\s*\.tracking\(1\.2\)\s*\.lineLimit\(1\)\s*\.fixedSize\(\)\s*\.hidden\(\)"
+                     r"\s*\.background\(GeometryReader \{ g in\s*Color\.clear\.preference\(key: EylemEtiketiDogalEni\.self, value: g\.size\.width\)", n):
+        yasa["N2"].append("doğal en ölçek 1'deki gizli fixedSize kopyadan ölçülmüyor")
+    if "value = max(value, nextValue())" not in n:
+        yasa["N2"].append("doğal en dört etiketin EN BÜYÜĞÜ değil")
+    if ".onPreferenceChange(EylemEtiketiDogalEni.self) { eylemDogal = $0 }" not in n:
+        yasa["N2"].append("eylemDogal ölçüye bağlı değil")
+    if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ en in\s*"
+                     r"if case \.text\(let str\) = item, isActionBtn\(str\) \{ eylemYuva = en \}", n):
+        yasa["N2"].append("eylemYuva eylem kutusunun eninden ölçülmüyor")
+    if "private var eylemOrani: CGFloat { Self.eylemOlcegi(dogal: eylemDogal, yuva: eylemYuva) }" not in n:
+        yasa["N2"].append("eylemOrani iki ölçüden türemiyor")
+    if "private func eylemFontu(_ oran: CGFloat) -> Font { .inter(normalize(13) * oran, weight: .bold) }" not in n:
+        yasa["N2"].append("eylem fontu rolün puntosu (13, bold) × oran değil")
+    rakam = re.search(r"case \.text\(let str\):\s*((?:(?!case ).)*?)case \.icon\(let iconName\)", n, re.S)
+    if not rakam or not re.search(r"\.font\(\s*\.inter\(normalize\(32\), weight: \.medium\)\s*\)", rakam.group(1)) \
+            or "eylemOrani" in rakam.group(1) or "eylemFontu" in rakam.group(1):
+        yasa["N2"].append("rakam etiketi değişmiş (32 medium, ölçeksiz olmalı)")
+    eb = re.search(r"// NUMPAD-EYLEM-OLCEK:BAS\n(.*?)// NUMPAD-EYLEM-OLCEK:SON", numpad, re.S)
+    if eb:
+        g = kodsuz(eb.group(1))
+        if "SKMetinSozlesmesi.seritBasamaklari.first" not in g or "?? SKMetinSozlesmesi.asgariOlcek" not in g:
+            yasa["N2"].append("basamaklar / taban şerit merdiveninden değil")
+        sabit = re.findall(r"\b0\.\d+", g)
+        if sabit:
+            yasa["N2"].append(f"sabit oran yazılmış: {sabit}")
+
+    # N3 · davranış
+    try:
+        yasa["N3"].extend(n3_kos(numpad, iki))
+    except RuntimeError as e:
+        yasa["V1"].append(f"N3: {e}")
+
+    kirmizi = [k for k, v in yasa.items() if v and k != "V1"]
+    for k in YASALAR:
+        if yasa[k]:
+            print(f"🔴 {k} {YASALAR[k]}")
+            for s in yasa[k]:
+                print(f"     · {s}")
+        else:
+            print(f"✓ {k} {YASALAR[k]}")
+    if yasa["V1"]:
+        print("⚪ V1 ÖLÇÜLEMEDİ")
+        for s in yasa["V1"]:
+            print(f"     · {s}")
+        return 2
+    print("🟢 x403_metin_boyu temiz (AX1 sınırı 4 pencere + 3 ölçekli font · Grid · eylem ortak oran · swiftc 10 vaka)"
+          if not kirmizi else "🔴 x403_metin_boyu KIRMIZI")
+    return 1 if kirmizi else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

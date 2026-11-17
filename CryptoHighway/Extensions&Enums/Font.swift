@@ -35,7 +35,7 @@ extension Font {
     static func monoOlcekli(_ size: CGFloat,
                             relativeTo style: Font.TextStyle = .caption2,
                             weight: Font.Weight = .regular) -> Font {
-        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        let olcek = sinirliOlcek(size, style)
         return .system(size: olcek, weight: weight, design: .monospaced)
     }
 
@@ -44,7 +44,7 @@ extension Font {
     static func sistemOlcekli(_ size: CGFloat,
                               relativeTo style: Font.TextStyle = .body,
                               weight: Font.Weight = .regular) -> Font {
-        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        let olcek = sinirliOlcek(size, style)
         return .system(size: olcek, weight: weight)
     }
 
@@ -53,8 +53,17 @@ extension Font {
     static func glifOlcekli(_ size: CGFloat,
                             relativeTo style: Font.TextStyle = .caption2,
                             weight: Font.Weight = .regular) -> Font {
-        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        let olcek = sinirliOlcek(size, style)
         return .system(size: olcek, weight: weight)
+    }
+
+    /// Onay 294 · 1.c — UIKit ölçeği pencerenin `maximumContentSizeCategory`sine bağlı mı, belgede
+    /// yazmıyor (ölçülemedi); o yüzden KOŞULSUZ aynı sınır: oyuncunun boyu ile
+    /// `SKMetinSozlesmesi.enBuyukMetinBoyu`nun (AX1) küçüğü. Emsal `KanitTip.olcekli`.
+    static func sinirliOlcek(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
+        let kategori = min(UIApplication.shared.preferredContentSizeCategory, SKMetinSozlesmesi.enBuyukMetinBoyu)
+        return UIFontMetrics(forTextStyle: uiStili(style))
+            .scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: kategori))
     }
 
     /// SwiftUI stili → UIKit stili. `UIFontMetrics` yalnız UIKit stilini bilir.

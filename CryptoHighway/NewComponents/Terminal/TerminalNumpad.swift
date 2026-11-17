@@ -43,13 +43,22 @@ struct TerminalNumpad: View {
     /// içte nokta ayraçlı tek kanonik biçim (`SKTusTakimiGirdisi`); ekranda tuş etiketi uygulama dilinin ayracı (X386).
     var ondalikHane: Int = 0
 
-    // Grid Columns
-    private let columns = [
-        GridItem(.flexible(), spacing: normalizeWidth(8)),
-        GridItem(.flexible(), spacing: normalizeWidth(8)),
-        GridItem(.flexible(), spacing: normalizeWidth(8)),
-        GridItem(.flexible(), spacing: normalizeWidth(8)),
-    ]
+    /// Onay 294 · 1.d — dört eylem tuşu (MAX · %75 · %50 · TEMİZLE; PriceSheet'te +%5 · +%2 · +%1)
+    /// aynı roldedir, aynı boyda çizilir. Büyük metin boyunda «TEMİZLE» kutusundan taşıyordu (Y-A1).
+    /// Onay 292 kalem 5 kalıbı: tek satır, ORTAK oran, var olan şerit merdiveni
+    /// (`SKMetinSozlesmesi.seritBasamaklari` 1 · 0,92 · 0,84 · 0,76); oran EN GENİŞ etiketin ölçek 1'deki
+    /// doğal eninden (gizli kopya) ve eylem kutusunun eninden seçilir; dört etikete birden verilir.
+    /// Etiket başına `minimumScaleFactor` YOK. Rakamlar ve ⌫ değişmez.
+    @State private var eylemDogal: CGFloat = 0
+    @State private var eylemYuva: CGFloat = 0
+    // NUMPAD-EYLEM-OLCEK:BAS
+    static func eylemOlcegi(dogal: CGFloat, yuva: CGFloat) -> CGFloat {
+        guard dogal > 0, yuva > 0 else { return 1 }
+        return SKMetinSozlesmesi.seritBasamaklari.first { dogal * $0 <= yuva } ?? SKMetinSozlesmesi.asgariOlcek
+    }
+    // NUMPAD-EYLEM-OLCEK:SON
+    private var eylemOrani: CGFloat { Self.eylemOlcegi(dogal: eylemDogal, yuva: eylemYuva) }
+    private func eylemFontu(_ oran: CGFloat) -> Font { .inter(normalize(13) * oran, weight: .bold) }
 
     // Data
     /// Ondalık tuşunun KİMLİĞİ (görünen adı değil). X386: kimlik ve etiket
@@ -79,9 +88,28 @@ struct TerminalNumpad: View {
         ]
     }
 
+    // NUMPAD-GRID:BAS
+    /// Onay 294 · 1.e (Y-A1 kökü) — `LazyVGrid` bir `ScrollView`in içinde tembeldir: ilk karede ekran
+    /// dışında kalan son tuş satırı ölçülmeden tahmini boyla yerleşir, görünür olunca gerçek boy
+    /// (AX1'de rakam satırı ≈ 60 pt) tahminden uzun çıkar ve altındaki uyum yazısı tuş kutularının
+    /// üstüne biner. 16 sabit tuşta tembelliğin kazancı yok → tembel olmayan `Grid` (4 × `GridRow`);
+    /// aralıklar, eşit sütunlar ve 44 pt dokunma tabanı aynen.
     var body: some View {
-        LazyVGrid(columns: columns, spacing: normalizeHeight(8)) {
-            ForEach(keypadData.flatMap { $0 }, id: \.id) { item in
+        Grid(horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(8)) {
+            ForEach(Array(keypadData.enumerated()), id: \.offset) { _, satir in
+                GridRow {
+                    ForEach(satir) { item in
+                        tus(item)
+                    }
+                }
+            }
+        }
+        .onPreferenceChange(EylemEtiketiDogalEni.self) { eylemDogal = $0 }
+    }
+    // NUMPAD-GRID:SON
+
+    @ViewBuilder
+    private func tus(_ item: KeypadItem) -> some View {
                 Button {
                     // 🔴 HER RAKAM SESSİZDİ (2026-08-23). Bu ekranın EN YOĞUN
                     // dokunuşu: miktar yazmak. Hissiz bir tuş takımı, yazının
@@ -109,20 +137,37 @@ struct TerminalNumpad: View {
                         )
 
                         switch item {
+                        case .text(let str) where isActionBtn(str):
+                            // Eylem etiketi: mikro-caps, ORTAK oran (1.d). Ölçü kopyası ölçek 1'de,
+                            // kısıtsız; çizilmez, yerleşimi etkilemez.
+                            Text(keyLabel(str))
+                                .font(eylemFontu(eylemOrani))
+                                .monospacedDigit()
+                                .tracking(1.2 * eylemOrani)
+                                .lineLimit(1)
+                                .foregroundStyle(textColor(for: str))
+                                .background {
+                                    Text(keyLabel(str))
+                                        .font(eylemFontu(1))
+                                        .monospacedDigit()
+                                        .tracking(1.2)
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                        .hidden()
+                                        .background(GeometryReader { g in
+                                            Color.clear.preference(key: EylemEtiketiDogalEni.self, value: g.size.width)
+                                        })
+                                }
+
                         case .text(let str):
                             // Machined-key tipografisi — rakamlar tabular
-                            // (optik merkez sabit), aksiyonlar mikro-caps.
-                            // DİL: `str` KİMLİKTİR (`handleTap` switch'i onunla
-                            // eşleşir) — çevrilemez. Yalnız ETİKET çevrilir.
+                            // (optik merkez sabit). DİL: `str` KİMLİKTİR (`handleTap`
+                            // switch'i onunla eşleşir) — çevrilemez. Yalnız ETİKET çevrilir.
                             Text(keyLabel(str))
                                 .font(
-                                    .inter(
-                                        normalize(isActionBtn(str) ? 13 : 32),   // X60: ölçekli — ham 32 SE'de son sırayı alt barın altına itiyordu
-                                        weight: isActionBtn(str) ? .bold : .medium
-                                    )
+                                    .inter(normalize(32), weight: .medium)   // X60: ölçekli — ham 32 SE'de son sırayı alt barın altına itiyordu
                                 )
                                 .monospacedDigit()
-                                .tracking(isActionBtn(str) ? 1.2 : 0)
                                 .foregroundStyle(textColor(for: str))
 
                         case .icon(let iconName):
@@ -137,13 +182,15 @@ struct TerminalNumpad: View {
                         }
                     }
                     // X60: tuş yüksekliği yazıdan geliyordu (~38 pt) — 44 pt dokunma tabanı, dört sıra eşit.
-                    .frame(minHeight: 44)
+                    // 1.e: `Grid`de sütunlar eşit en için hücre esner (LazyVGrid `.flexible()` karşılığı).
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { en in
+                        if case .text(let str) = item, isActionBtn(str) { eylemYuva = en }
+                    }
                 }
                 .buttonStyle(LFAPressStyle())
                 .disabled(isDisabled(item))
                 .opacity(isDisabled(item) ? 0.35 : 1)
-            }
-        }
     }
 
     // MARK: - Helpers
@@ -312,6 +359,12 @@ struct TerminalNumpad: View {
 
 }
 
+
+/// Onay 294 · 1.d — dört eylem etiketinin ölçek 1'deki doğal eninin EN BÜYÜĞÜ (ortak oranın girdisi).
+private struct EylemEtiketiDogalEni: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
 
 /// ADIM-6 [3] — ondalık tuşu bildirimi oturum başına tek atış (spam yasağı).
 enum NumpadCommaNotice { @MainActor static var shown = false }
