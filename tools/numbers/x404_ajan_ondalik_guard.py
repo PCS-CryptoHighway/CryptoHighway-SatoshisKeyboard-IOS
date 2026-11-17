@@ -11,7 +11,11 @@ tek ayraç + ardından tam 3 hane (`1,500` · `1.500`) iki dilde BELİRSİZ → 
   K1 KÖK — `SKAjanKomut.swift` · `SKAjan.swift` · `SKTerminalDurumu.swift`'te virgülü silen kod yok.
   K2 TEK KURAL — `SKAjanKomut.sayi`, `SKAjan.sayiOkuma`, `SKAjan.fiyatOkuma`, `SKTerminalDurumu.okuma` sayıyı
      `SKAjanKomut.miktarOkuma` ile okur; gövdelerinde `Double(` yok. Ayrıştırıcıda dil parametresi yok (kural dilsiz).
-  K3 BELİRSİZ — marj yolu belirsizde `SKAjanCevap(.bosSoyle)` (ön dolum yok), koşul yolu `.kosulPiyasaFiyatIste`;
+  K3 BELİRSİZ — marj yolu belirsiz ya da okunamayan sayıda `SKAjanCevap(.marjSayiIste)` → `sk.ajan.tetikSayiIste`
+     «long sol» «250» (Onay 296 kalem 1 (a) + Ş1; ön dolum yok), koşul yolu `.kosulPiyasaFiyatIste`;
+     form (Onay 296 Ş2): dolu ama okunamayan teminat ve TP/SL/TRAIL → `.sayiOkunamadi` bandı (`teminatYok` yalnız
+     boş / 0), pozisyon kartı okunamayan alanla istek atmaz (`satir = .sayiOkunamadi`); `.sayiOkunamadi` →
+     `sk.terminal.hata.sayi`, Localizable EN `c5fdbe99337f` · TR `5b9311ecc38a` (Server aynası);
      form açılışı okunamayan tetikle gitmez; `girdiMetni` belirsiz biçim yazmaz (dolgu).
   P  swiftc (gerçek `SK/Cekirdek` + formun üç işlevinin kaynaktan kesilmiş kopyası): okuma tablosu · takas ·
      `SKAjan.komut` (tp · marj · kaldıraç · koşul · gerçek takas; değer ve belirsiz) · form + `girdiMetni` gidiş-dönüş.
@@ -40,6 +44,11 @@ KOMUT = CEKIRDEK / "SKAjanKomut.swift"
 AJAN = CEKIRDEK / "SKAjan.swift"
 FORM = UYG / "SK/Terminal/SKTerminalDurumu.swift"
 EMIR = UYG / "SK/Terminal/SKEmirPaneli.swift"
+POZ = UYG / "SK/Terminal/SKPozisyonPaneli.swift"
+SERVIS = UYG / "SK/Terminal/SKTerminalServisi.swift"
+AJAN_DURUM = UYG / "SK/Terminal/SKAjanDurumu.swift"
+LZ = {"EN": (UYG / "Localization/en.lproj/Localizable.strings", "c5fdbe99337f"),
+      "TR": (UYG / "Localization/tr.lproj/Localizable.strings", "5b9311ecc38a")}
 EK = [UYG / "Extensions&Enums/SymbolFormatting.swift", UYG / "Utils/BuyukHarf.swift"]
 PROTOTIP = KOK / "tools/numbers/x404_prototip_takas.mjs"
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
@@ -62,8 +71,8 @@ ISTISNA = {
     "swap 1.500 sol to usdc": "nil",      # prototip 1.5 — (B) belirsiz
     "swap 1.250,5 usdc for keys": "1250.5",  # prototip 1.2505
 }
-KOMUT_VAKA = 11
-FORM_VAKA = 5 + 12
+KOMUT_VAKA = 13
+FORM_VAKA = 5 + 12 + 4
 
 
 def swift_dizi(xs: list[str]) -> str:
@@ -93,8 +102,10 @@ enum SKTerminalDurumuKopya {
   k("belirsiz tp yeniden sorar", "tp 1,500", "evet") { $0.eylem == nil && $0.soz == .tetikSayiIste(alan: "tp") ? "evet" : "\($0.soz)" }
   k("marj", "long sol 1,5", "1.5") { if case .onDoldur(_, _, let m)? = $0.eylem { return g(m) }; return "eylem yok" }
   k("marj binlik", "long sol 1,250,000", "1250000.0") { if case .onDoldur(_, _, let m)? = $0.eylem { return g(m) }; return "eylem yok" }
-  k("belirsiz marj istek yok", "long sol 1,500", "evet") { $0.eylem == nil && $0.soz == .bosSoyle ? "evet" : "\($0.soz)" }
-  k("belirsiz marj (nokta) istek yok", "long sol 1.500", "evet") { $0.eylem == nil && $0.soz == .bosSoyle ? "evet" : "\($0.soz)" }
+  k("belirsiz marj sorar", "long sol 1,500", "evet") { $0.eylem == nil && $0.soz == .marjSayiIste ? "evet" : "\($0.soz)" }
+  k("belirsiz marj (nokta) sorar", "long sol 1.500", "evet") { $0.eylem == nil && $0.soz == .marjSayiIste ? "evet" : "\($0.soz)" }
+  k("okunamayan marj sorar (Ş1)", "long sol 1,2,3", "evet") { $0.eylem == nil && $0.soz == .marjSayiIste ? "evet" : "\($0.soz)" }
+  k("okunamayan tp sorar", "tp 1,2,3", "evet") { $0.eylem == nil && $0.soz == .tetikSayiIste(alan: "tp") ? "evet" : "\($0.soz)" }
   k("belirsiz kaldıraç notu yok", "long sol 250 2.500x", "250.0 · not yok") {
     if case .emirHazir(_, _, let m, let n) = $0.soz { return "\(g(m)) · \(n == nil ? "not yok" : "not var")" }; return "\($0.soz)" }
   k("koşul", "alert sol above 82,5", "82.5") { if case .kosul(let x)? = $0.eylem { return g(x.fiyat) }; return "eylem yok" }
@@ -103,6 +114,10 @@ enum SKTerminalDurumuKopya {
   k("belirsiz takas yeniden sorar", "swap 1,500 sol to usdc on jupiter", "evet") { $0.eylem == nil && $0.soz == .gercekTakasSoyle ? "evet" : "\($0.soz)" }
   for (t, b) in [("10,000", "nil"), ("1,250,000", "1250000.0"), ("1 250,5", "1250.5"), ("1,5", "1.5"), ("1.500", "nil")] {
     vaka("form «\(t)»", g(SKTerminalDurumuKopya.sayi(t)), b)
+  }
+  // Onay 296 Ş2 form bandı: yazılı ama okunamayan alan varken açılış / tetik isteği yok.
+  for (m, b) in [(["", "95,000"], "false"), (["95000", ""], "true"), (["1,2,3"], "false"), (["  ", "0"], "true")] as [([String], String)] {
+    vaka("form bandı okunur(\(m))", "\(SKTerminalDurumuKopya.okunur(m))", b)
   }
   for v in [187.125, 1.5, 1500, 0.125, 12.345, 82000.5] {
     for d in [SKParaDili.en, .tr] {
@@ -114,7 +129,7 @@ enum SKTerminalDurumuKopya {
 '''
 
 
-VAKA = 47   # okuma 19 + komut 11 + form 17 — literal: tablodan satır düşerse vakum yakalar
+VAKA = 53   # okuma 19 + komut 13 + form 21 — literal: tablodan satır düşerse vakum yakalar
 if len(OKUMA) + KOMUT_VAKA + FORM_VAKA != VAKA:
     print(f"🔴 VAKUM: vaka tablosu {len(OKUMA) + KOMUT_VAKA + FORM_VAKA} ≠ {VAKA} (V · tablo kısaldı)")
     sys.exit(1)
@@ -256,6 +271,8 @@ def main() -> int:
         "SKTerminalDurumu.sayi": govde(form, "static func sayi("),
         "SKTerminalDurumu.okuma": govde(form, "static func okuma("),
         "SKEmirPaneli.ac": govde(emir, "private func ac("),
+        "SKTerminalDurumu.okunur": govde(form, "static func okunur("),
+        "SKPozisyonPaneli.tetikleriUygula": govde(kodsuz(oku(POZ, yasa)), "private func tetikleriUygula("),
     }
     for ad, v in g.items():
         if not v:
@@ -275,20 +292,38 @@ def main() -> int:
     if re.search(r"func (miktarOkuma|miktarOku|takasAyristir|sayi|sayiOkuma|fiyatOkuma)\([^)]*dil:", komut + ajan):
         yasa["K2"].append("ayrıştırıcı dil alıyor: KARAR (B) kuralı dilsizdir (belirsiz iki dilde de belirsiz)")
     m = g["SKAjan.komut"]
-    if m and not re.search(r"sayiKelimeleri\.contains\(where: \{ sayiOkuma\(\$0\) == \.belirsiz \}\) \{ return SKAjanCevap\(\.bosSoyle\) \}", m):
-        yasa["K3"].append("SKAjan.komut: belirsiz marj `SKAjanCevap(.bosSoyle)` dönmüyor (ön dolum çıkabilir)")
+    if m and not re.search(r"sayiKelimeleri\.contains\(where: \{ sayiOkuma\(\$0\)\.deger == nil \}\) \{ return SKAjanCevap\(\.marjSayiIste\) \}", m):
+        yasa["K3"].append("SKAjan.komut: belirsiz / okunamayan marj `SKAjanCevap(.marjSayiIste)` dönmüyor (ön dolum çıkabilir)")
+    if 'case .marjSayiIste: return t("sk.ajan.tetikSayiIste", "long sol", "250")' not in kodsuz(oku(AJAN_DURUM, yasa)):
+        yasa["K3"].append("SKAjanDurumu: `.marjSayiIste` sözü `sk.ajan.tetikSayiIste` «long sol» «250» değil (Onay 296 kalem 1 a)")
     if g["SKAjan.kosulCevabi"] and not re.search(r"if okumalar\.contains\(\.belirsiz\) \{ return SKAjanCevap\(\.kosulPiyasaFiyatIste\) \}", g["SKAjan.kosulCevabi"]):
         yasa["K3"].append("SKAjan.kosulCevabi: belirsiz fiyat yeniden sorulmuyor")
     ac = g["SKEmirPaneli.ac"]
-    if ac and not re.search(r"guard \[durum\.tpMetni, durum\.slMetni, durum\.trailMetni\]\.allSatisfy\(", ac):
-        yasa["K3"].append("SKEmirPaneli.ac: okunamayan / belirsiz tetikle açılış gidiyor (tetik sessizce düşer)")
-    if ac and ac.find("allSatisfy(") > ac.find("SKAcilisIstegi(") >= 0:
-        yasa["K3"].append("SKEmirPaneli.ac: tetik denetimi istekten SONRA")
+    if ac:
+        teminat_sayi = ac.find("guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }")
+        teminat_yok = ac.find("durum.durum(.teminatYok, kaynak: .acilis)")
+        tetik = re.search(r"guard SKTerminalDurumu\.okunur\(\[durum\.tpMetni, durum\.slMetni, durum\.trailMetni\]\) else \{\s*durum\.durum\(\.sayiOkunamadi, kaynak: \.acilis\); return", ac)
+        istek = ac.find("SKAcilisIstegi(")
+        if teminat_sayi < 0 or not (0 <= teminat_sayi < teminat_yok):
+            yasa["K3"].append("SKEmirPaneli.ac: dolu ama okunamayan teminat `.sayiOkunamadi` bandını `teminatYok`tan ÖNCE yazmıyor (Ş2-2)")
+        if not tetik:
+            yasa["K3"].append("SKEmirPaneli.ac: okunamayan / belirsiz tetikle açılış gidiyor ya da bant yok (Ş2-1)")
+        elif not (0 <= tetik.start() < istek):
+            yasa["K3"].append("SKEmirPaneli.ac: tetik denetimi istekten SONRA")
+    pz = g["SKPozisyonPaneli.tetikleriUygula"]
+    if pz and not (0 <= pz.find("guard SKTerminalDurumu.okunur([tpMetni, slMetni, trailMetni]) else { satir = .sayiOkunamadi; return }") < pz.find("SKTetikIstegi(")):
+        yasa["K3"].append("SKPozisyonPaneli.tetikleriUygula: okunamayan alanla istek gidiyor ya da söz yok (Ş2-3)")
+    if 'case .sayiOkunamadi: return "sk.terminal.hata.sayi"' not in kodsuz(oku(SERVIS, yasa)):
+        yasa["K3"].append("SKTerminalHatasi.sayiOkunamadi → `sk.terminal.hata.sayi` yok")
+    for dil, (lz, beklenen) in LZ.items():
+        mm = re.search(r'^"sk\.terminal\.hata\.sayi" = "((?:[^"\\]|\\.)*)";$', oku(lz, yasa), re.M)
+        if not mm or hashlib.sha256(mm.group(1).encode()).hexdigest()[:12] != beklenen:
+            yasa["K3"].append(f"Localizable {dil}: `sk.terminal.hata.sayi` yok ya da bayt Onay 296'dan farklı (beklenen {beklenen})")
     if g["SKTerminalDurumu.girdiMetni"] and "== .belirsiz" not in g["SKTerminalDurumu.girdiMetni"]:
         yasa["K3"].append("girdiMetni: uygulama belirsiz biçim yazabiliyor (`187.125` ön dolumu okunmaz)")
     kopya = "\n".join(g[k].replace("nonisolated ", "") for k in ("SKTerminalDurumu.girdiMetni", "SKTerminalDurumu.sayi",
-                                                                  "SKTerminalDurumu.okuma") if g[k])
-    vaka, tx = yurut(kopya, yasa) if kopya.count("static func") == 3 else (0, {})
+                                                                  "SKTerminalDurumu.okuma", "SKTerminalDurumu.okunur") if g[k])
+    vaka, tx = yurut(kopya, yasa) if kopya.count("static func") == 4 else (0, {})
     n_e = esles(tx, yasa) if tx else 0
     if tx == {} and not yasa["P"] and not yasa["V"]:
         yasa["V"].append("takas çıktısı yok (E ölçülemedi)")

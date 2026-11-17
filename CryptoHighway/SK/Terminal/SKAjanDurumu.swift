@@ -236,6 +236,7 @@ enum SKAjanSozMetni {
         case .rehber: return t("sk.ajan.rehber")
         case .kapatKuruldu: return t("sk.ajan.kapatKuruldu")
         case .tetikSayiIste(let alan): return t("sk.ajan.tetikSayiIste", alan, alan == "trail" ? SKSayi.bps(100, dil: AppLocale.paraDili) : "210")
+        case .marjSayiIste: return t("sk.ajan.tetikSayiIste", "long sol", "250")   // Onay 296 kalem 1 (a)
         case .tetikFormda(let alan, let deger):
             let etiket = alan == "trail" ? t("sk.ajan.trailingEtiketi", SKAjanDurumu.sayiMetni(deger, dil: AppLocale.paraDili))
                 : "\(alan.buyukHarf(.kod)) \(SKAjanDurumu.sayiMetni(deger, dil: AppLocale.paraDili))"

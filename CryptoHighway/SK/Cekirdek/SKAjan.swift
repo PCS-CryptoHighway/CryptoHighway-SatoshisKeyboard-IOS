@@ -112,6 +112,9 @@ public enum SKAjanSoz: Equatable, Sendable {
     case rehber
     case kapatKuruldu
     case tetikSayiIste(alan: String)
+    /// X404 · Onay 296 kalem 1 (a) + Ş1: marjın sayı kelimesi belirsiz ya da okunamaz → tp yoluyla
+    /// aynı rol, aynı söz (`sk.ajan.tetikSayiIste` «long sol» «250»); eylem yok.
+    case marjSayiIste
     case tetikFormda(alan: String, deger: Double)
     case modZaten(SKMod)
     case modGecis(SKMod, denemeKlavyesi: Bool)
@@ -450,10 +453,10 @@ public enum SKAjan {
             : words.contains(where: { $0 == "short" || $0 == "sell" }) ? .short : nil
         if !soru && (yon != nil || (piyasa != nil && words.count <= 3)) {
             let sayiKelimeleri = words.filter { eslesir(#"^\$?\d(?:[\d.,]*\d)?$"#, $0) }
-            // X404 · KARAR (B): belirsiz marj (`1,500`) → istek YOK. Marjın kendi yeniden-sor sözü
-            // Onay'la gelene dek var olan genel yönlendirme (`sk.ajan.bos`, «long sol 250»); ön dolum yok.
-            if sayiKelimeleri.contains(where: { sayiOkuma($0) == .belirsiz }) { return SKAjanCevap(.bosSoyle) }
-            let miktarKelimesi = sayiKelimeleri.first { !sayi($0).isNaN }
+            // X404 · KARAR (B) + Onay 296 Ş1: belirsiz (`1,500`) ya da okunamayan (`1,2,3`) marj → istek YOK,
+            // ön dolum yok; tp yoluyla aynı söz (`.marjSayiIste` → `sk.ajan.tetikSayiIste`).
+            if sayiKelimeleri.contains(where: { sayiOkuma($0).deger == nil }) { return SKAjanCevap(.marjSayiIste) }
+            let miktarKelimesi = sayiKelimeleri.first
             let kaldiracKelimesi = words.first { eslesir(#"^\d+(\.\d+)?x$"#, $0) }
             let marj = miktarKelimesi.map(sayi)
             var notu: SKAjanKaldiracNotu?

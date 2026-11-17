@@ -217,11 +217,15 @@ struct SKEmirPaneli: View {
         guard !durum.mesgul else { return }
         // X262 · S1: teminat boş / 0 iken basış SESSİZ kalmaz (pilot `OrderPanel.tsx:96-99` «Enter a margin first»;
         // Onay 284 web baytı). Tuşun görünümü değişmez (tuş = onay, M1D §2.6).
+        // X404 · Onay 296 Ş2: yazılı ama okunamayan teminat (`10,000` · `1,2,3`) «Önce teminat gir» DEĞİL —
+        // oyuncu yazmıştı (KARAR 61); tek bant `.sayiOkunamadi`. `teminatYok` yalnız boş / 0.
+        guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }
         guard let m = durum.marj, m > 0 else { durum.durum(.teminatYok, kaynak: .acilis); return }
-        // X404 · KARAR (B): yazılı ama okunamayan / belirsiz tetik (`187,125`) sessizce DÜŞMEZ — açılış o
-        // tetik olmadan gitmez. Oyuncuya söz Onay'la gelecek (yeni söz uydurulmaz); bant değişmez.
-        guard [durum.tpMetni, durum.slMetni, durum.trailMetni].allSatisfy({ $0.trimmingCharacters(in: .whitespaces).isEmpty
-                                                                        || SKTerminalDurumu.sayi($0) != nil }) else { return }
+        // X404 · KARAR (B) + Onay 296 Ş2: yazılı ama okunamayan / belirsiz tetik (`95,000`) sessizce DÜŞMEZ —
+        // açılış o tetik olmadan gitmez, bant söyler.
+        guard SKTerminalDurumu.okunur([durum.tpMetni, durum.slMetni, durum.trailMetni]) else {
+            durum.durum(.sayiOkunamadi, kaynak: .acilis); return
+        }
         odak = nil
         durum.onerilenYon = nil   // SK·AI'ın işareti tek basışlıktır
         durum.mesgulYap(true)

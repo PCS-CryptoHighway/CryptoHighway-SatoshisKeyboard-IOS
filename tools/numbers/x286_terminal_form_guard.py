@@ -224,6 +224,8 @@ def main() -> int:
             k.append("R KAYNAK: açılışın reddi `.acilis` kaynaklı yazılmıyor (tazeleme onu siler)")
         if "durum.durum(.teminatYok, kaynak: .acilis)" not in ac:
             k.append("R KAYNAK: «Önce teminat gir» `.acilis` kaynaklı değil")
+        if ac.count("durum.durum(.sayiOkunamadi, kaynak: .acilis)") != 2:
+            k.append("R KAYNAK: «Düz bir sayı gir» bandı (teminat + tetik, Onay 296 Ş2) iki yerde `.acilis` kaynaklı değil")
         if "durum.durum(nil, kaynak: .acilis)" not in ac:
             k.append("R BASIŞ: yeni basış eski bandı silmiyor")
         if re.search(r"kaynak:\s*\.kotasyon", ac):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MUTASYON SINAVI — `x404_ajan_ondalik_guard.py` (X404 + 28. denetim KARAR (B) · B1 · B2, 2026-11-17)
+MUTASYON SINAVI — `x404_ajan_ondalik_guard.py` (X404 + 28. denetim KARAR (B) · B1 · B2 + Onay 296 Ş1 · Ş2, 2026-11-17)
 
   M1  · SKAjanKomut.sayi eski hâline döner (virgül silinir → «1,5» = 15)          → K1
   M2  · SKAjan.sayiOkuma silme listesine «,» geri girer                            → K1
@@ -9,8 +9,15 @@ MUTASYON SINAVI — `x404_ajan_ondalik_guard.py` (X404 + 28. denetim KARAR (B) �
   M5  · belirsiz girdi ondalık okunur (A kuralı: «1,500» = 1,5)                    → P
   M6  · belirsiz yalnız virgülde (B2: «1.500» = 1,5)                               → P
   M7  · belirsiz marj denetimi düşer (ön dolum çıkar)                              → K3
+  M7b · okunamayan marj (`1,2,3`) sorulmaz (Onay 296 Ş1)                           → K3
+  M7c · marj sözü `tetikSayiIste` değil genel menü (Onay 296 kalem 1 a)            → K3
   M8  · belirsiz koşul fiyatı denetimi düşer                                       → K3
   M9  · form açılışı okunamayan tetikle gider (tetik sessizce düşer)               → K3
+  M9b · dolu ama okunamayan teminat yine «Önce teminat gir» (Ş2-2)                 → K3
+  M9c · pozisyon kartı okunamayan alanı atlar, öteki gider (Ş2-3)                  → K3
+  M9d · bant anahtarı `sk.terminal.hata.sayi` değil                                → K3
+  M9e · TR söz Onay 296 baytından kayar                                            → K3
+  M9f · `okunur` hep doğru (form bandı probe'u)                                    → P
   M10 · `girdiMetni` dolgusu düşer (`187.125` ön dolumu okunmaz)                   → K3
   M11 · belirsiz kaldıraç (`2.500x`) NaN ile kaldıraç notu basar                   → P
   M12 · gruplar üçlü denetlenmez («1,2,3» = 123)                                   → P
@@ -34,7 +41,11 @@ KOMUT = U / "SK/Cekirdek/SKAjanKomut.swift"
 AJAN = U / "SK/Cekirdek/SKAjan.swift"
 FORM = U / "SK/Terminal/SKTerminalDurumu.swift"
 EMIR = U / "SK/Terminal/SKEmirPaneli.swift"
-KORUNAN = [NOBET, KOMUT, AJAN, FORM, EMIR]
+POZ = U / "SK/Terminal/SKPozisyonPaneli.swift"
+SERVIS = U / "SK/Terminal/SKTerminalServisi.swift"
+AJAN_DURUM = U / "SK/Terminal/SKAjanDurumu.swift"
+TR = U / "Localization/tr.lproj/Localizable.strings"
+KORUNAN = [NOBET, KOMUT, AJAN, FORM, EMIR, POZ, SERVIS, AJAN_DURUM, TR]
 
 MUT = [
     ("M1 eski sayi()", KOMUT, 'miktarOku(s.replacingOccurrences(of: "$", with: "")) ?? 0',
@@ -49,12 +60,28 @@ MUT = [
     ("M6 belirsiz yalnız virgül", KOMUT, "if arka.count == 3 && (1...3).contains(on.count)",
      'if s[i] == "," && arka.count == 3 && (1...3).contains(on.count)', "P"),
     ("M7 marj denetimi yok", AJAN,
-     "            if sayiKelimeleri.contains(where: { sayiOkuma($0) == .belirsiz }) { return SKAjanCevap(.bosSoyle) }\n", "", "K3"),
+     "            if sayiKelimeleri.contains(where: { sayiOkuma($0).deger == nil }) { return SKAjanCevap(.marjSayiIste) }\n", "", "K3"),
+    ("M7b okunamayan marj sorulmaz (Ş1)", AJAN, "if sayiKelimeleri.contains(where: { sayiOkuma($0).deger == nil })",
+     "if sayiKelimeleri.contains(where: { sayiOkuma($0) == .belirsiz })", "K3"),
+    ("M7c marj sözü genel menüye döner", AJAN_DURUM, 'case .marjSayiIste: return t("sk.ajan.tetikSayiIste", "long sol", "250")',
+     'case .marjSayiIste: return t("sk.ajan.bos")', "K3"),
     ("M8 koşul denetimi yok", AJAN,
      "        if okumalar.contains(.belirsiz) { return SKAjanCevap(.kosulPiyasaFiyatIste) }\n", "", "K3"),
     ("M9 form tetik denetimi yok", EMIR,
-     "guard [durum.tpMetni, durum.slMetni, durum.trailMetni].allSatisfy(",
-     "guard true || [durum.tpMetni, durum.slMetni, durum.trailMetni].contains(where:", "K3"),
+     "guard SKTerminalDurumu.okunur([durum.tpMetni, durum.slMetni, durum.trailMetni]) else {",
+     "guard true || SKTerminalDurumu.okunur([durum.tpMetni, durum.slMetni, durum.trailMetni]) else {", "K3"),
+    ("M9b dolu teminat yine «Önce teminat gir»", EMIR,
+     "        guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }\n", "", "K3"),
+    ("M9c pozisyon kartı okunamayanı atlar", POZ,
+     "        guard SKTerminalDurumu.okunur([tpMetni, slMetni, trailMetni]) else { satir = .sayiOkunamadi; return }\n", "", "K3"),
+    ("M9d bant anahtarı kayar", SERVIS, 'case .sayiOkunamadi: return "sk.terminal.hata.sayi"',
+     'case .sayiOkunamadi: return "sk.terminal.hata.tetik"', "K3"),
+    ("M9e TR söz Onay 296 baytından kayar", TR,
+     '"sk.terminal.hata.sayi" = "Düz bir sayı gir — binlik ayırıcı yok, sembol yok.";',
+     '"sk.terminal.hata.sayi" = "Düz bir sayı gir - binlik ayırıcı yok, sembol yok.";', "K3"),
+    ("M9f okunur hep doğru (form bandı)", FORM,
+     "metinler.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty || sayi($0) != nil }",
+     "metinler.allSatisfy { _ in true }", "P"),
     ("M10 girdiMetni dolgusu yok", FORM, 'let dolgu = SKAjanKomut.miktarOkuma(ham) == .belirsiz ? "0" : ""',
      'let dolgu = ""', "K3"),
     ("M11 kaldıraç NaN notu", AJAN, "case let istenen = sayi(kk), !istenen.isNaN, istenen != k",

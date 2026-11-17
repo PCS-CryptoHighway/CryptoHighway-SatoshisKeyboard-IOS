@@ -318,6 +318,9 @@ struct SKPozisyonKarti: View {
 
     private func tetikleriUygula() {
         guard !mesgul else { return }
+        // X404 · Onay 296 Ş2: yazılı ama okunamayan alan (`95,000`) sessizce atlanmaz — istek gitmez,
+        // öteki alan da gönderilmez; söz hata satırında (formla aynı bant sözü).
+        guard SKTerminalDurumu.okunur([tpMetni, slMetni, trailMetni]) else { satir = .sayiOkunamadi; return }
         func deger(_ metin: String, _ eski: Double?) -> SKTetikDegeri {
             let yeni = SKTerminalDurumu.sayi(metin)
             if metin.trimmingCharacters(in: .whitespaces).isEmpty { return eski == nil ? .dokunma : .kaldir }

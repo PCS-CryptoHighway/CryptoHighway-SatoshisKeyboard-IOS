@@ -142,6 +142,12 @@ final class SKTerminalDurumu {
     /// `1,250,000` → 1250 — aynı rolde 1000 kat fark.
     static func sayi(_ s: String) -> Double? { okuma(s).deger }
 
+    /// X404 · Onay 296 Ş2: alanların her biri boş ya da okunur mu? Yazılı ama okunamayan (belirsiz ya da
+    /// geçersiz) alan varken açılış / tetik isteği gitmez; bant `.sayiOkunamadi`.
+    static func okunur(_ metinler: [String]) -> Bool {
+        metinler.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty || sayi($0) != nil }
+    }
+
     /// Alanın okunuşu (boşluklar atılır). `belirsiz` alanla açılış yapılmaz (`SKEmirPaneli.ac`).
     static func okuma(_ s: String) -> SKMiktarOkuma {
         SKAjanKomut.miktarOkuma(s.replacingOccurrences(of: " ", with: ""))

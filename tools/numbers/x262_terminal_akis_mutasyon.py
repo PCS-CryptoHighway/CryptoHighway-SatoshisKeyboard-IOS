@@ -36,6 +36,8 @@ MUTASYONLAR = [
      "var onerilenYon: SKYon? { didSet { if let y = onerilenYon { secilenYon = y } } }", "var onerilenYon: SKYon?"),
     ("M6 boş teminat yine sessiz", "M SESSİZ", EMIR,
      "else { durum.durum(.teminatYok, kaynak: .acilis); return }", "else { return }"),
+    ("M6b dolu teminat yine «Önce teminat gir» (Onay 296 Ş2)", "M OKUNAMAZ", EMIR,
+     "        guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }\n", ""),
     ("M7 EN söz Onay 284 baytından kayar", "M SÖZ EN", EN,
      '"sk.terminal.hata.teminat" = "Enter a margin first";', '"sk.terminal.hata.teminat" = "Enter margin first";'),
     ("M8 başa baş ham değer", "B KARNE", POZ,

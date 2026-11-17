@@ -172,11 +172,18 @@ def main() -> int:
             k.append("M SESSİZ: teminat boş / 0 iken `ac(_:)` `.teminatYok` bandı yazmadan dönüyor (S1)")
         if re.search(r"guard[^\n{]*durum\.marj[^\n{]*else\s*\{\s*return\s*\}", ac):
             k.append("M SESSİZ: teminat guard'ı sessiz `return` taşıyor")
+        # M · X404 Onay 296 Ş2: dolu ama okunamayan teminat «Önce teminat gir» değil, `.sayiOkunamadi` (KARAR 61)
+        i_sayi = ac.find("guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }")
+        i_yok = ac.find("durum.durum(.teminatYok, kaynak: .acilis)")
+        if i_sayi < 0 or not (i_sayi < i_yok):
+            k.append("M OKUNAMAZ: dolu ama okunamayan teminat `.sayiOkunamadi` bandı `teminatYok`tan önce yazılmıyor (Onay 296 Ş2)")
     for yan in ("long", "short"):
         if f"secili: acik && durum.secilenYon == .{yan}" not in emir:
             k.append(f"Q VURGU: {yan.upper()} tuşunun SEÇİLİ görünümü `secilenYon`dan değil")
     if "case teminatYok" not in servis or 'case .teminatYok: return "sk.terminal.hata.teminat"' not in servis:
         k.append("M ENUM: `SKTerminalHatasi.teminatYok` → `sk.terminal.hata.teminat` yok")
+    if "case sayiOkunamadi" not in servis or 'case .sayiOkunamadi: return "sk.terminal.hata.sayi"' not in servis:
+        k.append("M OKUNAMAZ: `SKTerminalHatasi.sayiOkunamadi` → `sk.terminal.hata.sayi` yok (Onay 296 Ş2)")
     for dil, yol in (("en", EN), ("tr", TR)):
         satir = re.findall(r'^"sk\.terminal\.hata\.teminat" = "(.*)";$', yol.read_text(encoding="utf-8"), re.M)
         if satir != [ONAY284[dil]]:

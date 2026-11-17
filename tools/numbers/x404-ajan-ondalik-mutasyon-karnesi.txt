@@ -6,8 +6,15 @@ TABAN rc=0 🟢
 ✓ M5 belirsiz = ondalık: rc=1 iz=P yakalandı
 ✓ M6 belirsiz yalnız virgül: rc=1 iz=P yakalandı
 ✓ M7 marj denetimi yok: rc=1 iz=K3 yakalandı
+✓ M7b okunamayan marj sorulmaz (Ş1): rc=1 iz=K3 yakalandı
+✓ M7c marj sözü genel menüye döner: rc=1 iz=K3 yakalandı
 ✓ M8 koşul denetimi yok: rc=1 iz=K3 yakalandı
 ✓ M9 form tetik denetimi yok: rc=1 iz=K3 yakalandı
+✓ M9b dolu teminat yine «Önce teminat gir»: rc=1 iz=K3 yakalandı
+✓ M9c pozisyon kartı okunamayanı atlar: rc=1 iz=K3 yakalandı
+✓ M9d bant anahtarı kayar: rc=1 iz=K3 yakalandı
+✓ M9e TR söz Onay 296 baytından kayar: rc=1 iz=K3 yakalandı
+✓ M9f okunur hep doğru (form bandı): rc=1 iz=P yakalandı
 ✓ M10 girdiMetni dolgusu yok: rc=1 iz=K3 yakalandı
 ✓ M11 kaldıraç NaN notu: rc=1 iz=P yakalandı
 ✓ M12 grup denetimi yok: rc=1 iz=P yakalandı
@@ -16,4 +23,4 @@ TABAN rc=0 🟢
 ✓ M15 vakum: satır düşer: rc=1 iz=V yakalandı
 ✓ M16 vakum: prototip ölçeri yok: rc=1 iz=V yakalandı
 ✓ M17 vakum: yol kör: rc=1 iz=V yakalandı
-✅ X404 AJAN ONDALIK (B) MUTASYON 17/17 · geri yüklemede nöbet YEŞİL · baytlar aynı
+✅ X404 AJAN ONDALIK (B) MUTASYON 24/24 · geri yüklemede nöbet YEŞİL · baytlar aynı

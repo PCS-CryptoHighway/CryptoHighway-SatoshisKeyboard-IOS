@@ -26,6 +26,9 @@ TR = KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 NOBET = Path(__file__).with_name("x286_terminal_form_guard.py")
 
 MUTASYONLAR = [
+    ("R0 sayı bandı kotasyon kaynaklı (Onay 296 Ş2)", "R KAYNAK", EMIR,
+     "guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .acilis); return }",
+     "guard SKTerminalDurumu.okunur([durum.marjMetni]) else { durum.durum(.sayiOkunamadi, kaynak: .kotasyon); return }"),
     ("R1 tazeleme yine bandı koşulsuz siler", "R TAZELEME", EMIR,
      "                durum.kotasyonBandiniSil()\n", "                durum.durum(nil, kaynak: .kotasyon)\n"),
     ("R2 açılış reddi kotasyon kaynaklı", "R KAYNAK", EMIR,
