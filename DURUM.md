@@ -1,3 +1,24 @@
+## 2026-11-17 · iOS X347b son iki iş — P06 kimliği (X313 yolu) · kimlik kapsamı dışında kart durumu (Ajan C2) · dal `sk-x347b-sayac-bicim` (28c3d10c üstüne) · **push yok, iniş orkestranın**
+
+| Madde | Yapılan | Commit | Kanıt |
+|---|---|---|---|
+| P06 (orkestra «UYGULA») | `SKKalipZamanaYayma.swift`: sayaç takviminin kapanışının ardına TEK satır `.id(sayac.hedefMs)` (parça geçişinde takvim yeni hedefle kurulur). Bayt çivisi X313 / X347 yoluyla daraldı: `sk_p14_gosterge` G3 adlı satırı (`X347B_KIMLIK`) özetten önce çıkarır, tam bir kez ve takvim kapanışının hemen ardında olmasını ister; `P06_TABAN_OZET` değişmedi, ders içeriği / sözü değişmedi | ad2715b5 | sk_p14_gosterge mutasyon **100/100** (M10e satır söküldü · M10f yanlış anahtar) |
+| P08 sürgüsü + aynı tür | Değere bağlı kimlik bütün kartı sarıyordu. Kart takvimden çıktı: arka planda BOŞ tetik yaprağı (`TimelineView(.explicit(…)) { Color.clear.onChange(of:) { tik &+= 1 } }` + `.id(…)`) an gelince `@State` sayacı artırır, kart gövdesi `Date()` ile yeniden koşar. Kimlik yalnız tetik yaprağında | 47c03881 | x347 C: her `.explicit` takvim boş tetik yaprağı, tetik gövdede okunur; mutasyon x347 **86/86** · sk_p08_pozisyon **112/112** |
+
+**Kimliğin sardığı alt ağaç — durum taraması:**
+
+| Kimlik | Sardığı | `@State` / odak / kaydırma | Hüküm |
+|---|---|---|---|
+| `SKSayacTakvimi` `.id(takvim.kimlik)` (50 yer) | yalnız sayaç `Text` / çubuk / rozet (nöbet C yaprak çağrı yasası) | yok · Royale yaprağında `.onChange(kalan)` (ilk değerde ateşlemez, kalp atışı sonraki saniyede sürer) · Günlük Operasyon hapında `numericText` (o tek geçişte canlandırma yok) | kabul |
+| `TimeWindowLabel` | yaprak; `@State fired` yapının kendisinde, kimliğin dışında | — | kabul |
+| P06 `.id(sayac.hedefMs)` | etiket + sayaç `Text` | yok | kabul |
+| Arcade masası `.id(kilit)` | ÖNCE bütün masa (tuşlar, çipler, sonuç şeridi) → ŞİMDİ boş tetik yaprağı | — | kapandı |
+| P08 kartı `.id(g.funding.sonrakiMs)` | ÖNCE bütün kart (kaldıraç sürgüsü `@State son` + sürükleme tanıyıcısı) → ŞİMDİ boş tetik yaprağı | — | kapandı |
+
+- **Kanıt:** Debug `** BUILD SUCCEEDED **` · filo **649 nöbet, kırmızı yok** · **NOBET_TABANI 649**. Cihazda funding / tur geçişi ölçülemedi (P08 pozisyonu yok, Arcade kapalı).
+- **Cihaz:** kullanılmadı; aday `16f62f76` (`62398809c7db`) kurulu.
+- **Sıradaki:** iniş (orkestra).
+
 ## 2026-11-17 · iOS X347b denetim tur 14 delta 1b — takvim kimliği bitişin DEĞERİNE bağlı (Ajan C2) · dal `sk-x347b-sayac-bicim` (de93d3ad üstüne) · **push yok, iniş orkestranın**
 
 | Madde | Kök | Yapılan | Commit | Kanıt |
