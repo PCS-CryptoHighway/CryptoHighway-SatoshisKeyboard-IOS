@@ -270,6 +270,12 @@ def main() -> int:
     pr0 = govde(satir_s, "struct PairRowItem: View {")
     if pr0.count(".foregroundStyle(" + renk + ")") != 1:
         yasa["C"].append("çift listesi yüzde rengi gösterilen yönden ÇİZİLMİYOR")
+    # tur 16 delta K1′: zincirde ikinci (iç) renk ataması `cipRengi` / `renk`i gölgeler — yüzde metninin zincirinde tek renk
+    for ad, s, tek in (("Terminal kartı çipi", pb.split("let cipRengi", 1)[-1].split("\n", 1)[-1], ".foregroundStyle(cipRengi)"),
+                       ("çift listesi satırı", pr0.split("let yon = SKCiftDegisim.yon(degisim)", 1)[-1], ".foregroundStyle(" + renk + ")")):
+        atama = re.findall(r"\.(?:foregroundStyle|foregroundColor|tint)\(", s)
+        if len(atama) != 1 or s.count(tek) != 1:
+            yasa["C"].append(f"{ad}: yüzde metninde {len(atama)} renk ataması (yalnız `{tek[:40]}…` olmalı; iç atama gölgeler)")
     pr = govde(satir_s, "struct PairRowItem: View {")
     if 'Text(pair.lastPrice ?? "—")' not in pr or "pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin" not in pr:
         yasa["C"].append("çift listesi fiyatı olmamış çiftte «—» soluk basmıyor")

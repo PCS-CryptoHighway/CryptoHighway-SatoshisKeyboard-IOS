@@ -85,6 +85,10 @@ MUTANTLAR = [
     ("M20 fiyatsız çift boş", SATIR, 'Text(pair.lastPrice ?? "—")', 'Text(pair.lastPrice ?? "")', "C"),
     ("M21 yeni okuyucu ham eksi rengi", None, None, YENI_RENK, "C"),
     ("M28 K1 kart çipi yazısı yeşil", KART, ".foregroundStyle(cipRengi)", ".foregroundStyle(Color.rdlKazancCH)", "C"),
+    ("M35 K1′ çip metnine iç yeşil", KART, "                .font(.inter(normalize(10), weight: .bold))\n                .monospacedDigit()\n                .foregroundStyle(cipRengi)",
+     "                .font(.inter(normalize(10), weight: .bold))\n                .foregroundStyle(Color.brandGreen)\n                .monospacedDigit()\n                .foregroundStyle(cipRengi)", "C"),
+    ("M36 K1′ liste metnine iç yeşil", SATIR, "                    .font(.inter(normalize(12), weight: .medium))\n                    .foregroundStyle(yon < 0",
+     "                    .font(.inter(normalize(12), weight: .medium))\n                    .foregroundColor(Color.brandGreen)\n                    .foregroundStyle(yon < 0", "C"),
     ("M29 kart çipi zemini yeşil", KART, ".background(Capsule().fill(cipRengi.opacity(0.12)))", ".background(Capsule().fill(Color.rdlKazancCH.opacity(0.12)))", "C"),
     # A — tur 16 aynı tür
     ("M30 CoinDetail yüzde dolar yuvasında (X375 kusuru)", DETAY, "change:    isItemContext ? nil         :", "change:    isItemContext ? itemChangePct :", "A"),
