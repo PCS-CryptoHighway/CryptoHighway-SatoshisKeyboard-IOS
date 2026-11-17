@@ -79,11 +79,26 @@ MUTANTLAR = [
      "                .foregroundStyle(value.sign == .minus ? Color.brandRed : Color.brandGreen)\n", "Y"),
     ("KM2b Activity çipine ikinci atama", AKT, "                .foregroundStyle(color)\n",
      "                .foregroundStyle(color)\n                .foregroundStyle(Color.brandGreen)\n", "Y"),
+    # 24. denetim DELTA şart a: tanım pinli ama çizimdeki `color` başka (gölge / kayan tanım / çok satırlı ham üçlü)
+    ("KM7 istatistik kartı HStack içinde gölge `let color`", STATS, '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n',
+     '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n            let color = Color.rdlKazancCH\n', "Y"),
+    ("KM8 istatistik kartı tanımı başka ada kayar", STATS,
+     "        let color: Color = skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)\n",
+     "        let color: Color = Color.rdlKazancCH\n"
+     "        let _yr: Color = skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)\n", "Y"),
+    ("KM9 istatistik kartı HStack içinde çok satırlı ham üçlü gölge", STATS,
+     '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n',
+     '            let metin = value.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—"\n'
+     "            let color: Color = (value ?? 0) < 0\n                ? Color.rdlZararCH : Color.rdlKazancCH\n", "Y"),
     # H — süpürme: yeni yüzey ham işaretle girer
     ("M19 yeni yüzey ham işaretten yeşil", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View { Text(\"x\").foregroundStyle(v >= 0 ? Color.rdlKazancCH : Color.rdlZararCH) } }\n", "H"),
     ("M20 yeni yüzey isPositive ile brandGreen", YENI, None,
      "import SwiftUI\nstruct X381Mutant: View { let isPositive: Bool\n    var body: some View { Text(\"x\").foregroundStyle(isPositive ? Color.brandGreen : Color.brandRed) } }\n", "H"),
+    ("KM5 yeni yüzey çok satırlı ham üçlü (koşul⏎? renk)", YENI, None,
+     "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View {\n        Text(\"x\").foregroundStyle(v < 0\n            ? Color.brandRed : Color.brandGreen)\n    }\n}\n", "H"),
+    ("KM5b yeni yüzey çok satırlı ham üçlü (koşul ?⏎ renk)", YENI, None,
+     "import SwiftUI\nstruct X381Mutant: View { let v: Double\n    var body: some View {\n        Text(\"x\").foregroundStyle(v >= 0 ?\n            Color.rdlKazancCH : Color.rdlZararCH)\n    }\n}\n", "H"),
     # S — saf gövdeler (swiftc)
     ("M21 gövde yönü sıfırı kâr sayar (swiftc: «+$0.00»)", PARCA, '    guard metin.contains(where: { ("1"..."9").contains($0) }) else { return 0 }\n', "", "S"),
     ("M22 gövde yönü eksiyi görmez (swiftc)", PARCA, '    return metin.hasPrefix("-") ? -1 : 1\n}', "    return 1\n}", "S"),

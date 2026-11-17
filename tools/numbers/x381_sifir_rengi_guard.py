@@ -14,13 +14,15 @@ Bağlayıcı kaynak `DENETIM-TR-ONAY-292.md` › «Kesin baytlar › Kalem 1 · 
      CryptoTickerRow (sistem rengi yok, Y1) · CoinStatsCard (yüzde + net hacim) · PositionsCard · TradesCard ·
      SignalHistorySection · ActivityPnl · PnLInfoCard (nötr = `rdlMetin`, büyük değer) · Wallet (nötr ton `rdlSoluk`,
      Terminal uPnL ile aynı rol). Çizim de pinli (24. denetim şart 2): `CoinStatsCard.changeItem` yüzde metninde ve
-     `ActivityPnl` çipinde tek renk ataması, o da tanımlı `color`. Eşya çifti listesi + Terminal kartı çipi okurun «değişmez (zaten A)» listesinde
+     `ActivityPnl` çipinde tek renk ataması, o da tanımlı `color`; `changeItem` rengi adıyla tam satır ve gövdede tek
+     `color` tanımı (DELTA şart a: gölge / kayan tanım). Eşya çifti listesi + Terminal kartı çipi okurun «değişmez (zaten A)» listesinde
      (`DENETIM-TR-ONAY-292.md:95`): bu nöbetin kapsamı dışı, x368 C yasası çiviler.
   H  SÜPÜRME — CH kaynağında ham işaretten (`>= 0 ?` · `< 0 ?` · `isPositive ?` …) kazanç / zarar rengi seçen satır yok
      (basılan değerden okunmuş yön değişkeni `yon` / `…Yonu` serbest: Terminal uPnL `CryptoView` kanonu);
      yazılı istisnalar: `PnLCelebrationOverlay` (DNA) · bayt çivili Train dosyaları · ELO farkı (`SKArenaDuelEkrani`, puan
      rolü) · göstergeler (`Probabilities` çubuğu · `ApplySignalSheet` endeksi; Onay 292 «değişmez») · SK yön geçitleri
      (`SKPiyasaParcalari` · `SKUyanisStrikeSahnesi`, yuvarlanmış değerden) · `TradesCard` kenar rengi (`isLoss`, kalem dışı).
+     İfade satır kırığından bağımsız okunur (çok satırlı ham üçlü de yakalanır; 24. denetim DELTA KM5 · KM9).
   S  swiftc (gerçek gövdeler): `SKSayi.yuzdeYonu` · `SKSayi.yuzde` · `SKSayi.fark` · `SKSanalDolar.yon` · `skGovdeYonu` ·
      `skMetinYonu` · `skYonRengi` — (a) tam 0 → nötr; (b) −0,004 / +0,004 → «%0,00» / «0.00%» / «$0.00» nötr;
      (c) −0,005 → «-%0,01» zarar, +0,005 → «+%0,01» kâr; (e) tutar gövdesi sıfırsa «+» yok; kısa net hacim «-$1,2K» zarar.
@@ -68,6 +70,10 @@ F = {
 SAF_KAYNAK = ["SK/Cekirdek/SKSanalDolar.swift", "SK/Cekirdek/SKSayi.swift", "Extensions&Enums/SymbolFormatting.swift",
               "Utils/BuyukHarf.swift"]
 
+# 24. denetim DELTA şart a: istatistik kartı yüzde rengi ADIYLA tam satır (tanım başka ada kayamaz: KM8) ve `changeItem`
+# gövdesinde `color` bağı TEK (HStack içinde gölge `let` / `var color` çizimdeki rengi değiştiremez: KM7 · KM9).
+STATS_PIN = "let color: Color = skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"
+
 # (anahtar, ŞART alt dizeler, YASAK düzenli ifadeler) — renk kodun kendisinden (yorumlar sökülür).
 YUZEY = [
     ("cip", ["skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)"], [r'pnl\.hasPrefix\("-"\)\s*\?\s*Color']),
@@ -82,7 +88,7 @@ YUZEY = [
      [r'change\s*>\s*0\s*\?\s*"\+"', r"\$0\s*<\s*0\s*\?\s*Color"]),
     ("ticker", ["skYonRengi(SKSayi.yuzdeYonu(yuzde24, hane: 2), kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
                 ".foregroundStyle(yuzdeRengi)"], [r"Color\.green\b", r"Color\.red\b", r"isPositive"]),
-    ("stats", ["skYonRengi(value.map { SKSayi.yuzdeYonu($0) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)",
+    ("stats", [STATS_PIN,
                "skYonRengi(value.map { skGovdeYonu(formatShort($0)) } ?? 0, kar: Color.rdlKazancCH, zarar: Color.rdlZararCH)"],
      [r">=\s*0\s*\?\s*Color"]),
     ("poz", ["skYonRengi(P1XSymbol.yon(pnlUsd), kar: Color.brandGreen, zarar: Color.brandRed)"], [r"isLoss\s*\?\s*Color\.brandRed\s*:\s*Color\.brandGreen"]),
@@ -168,6 +174,11 @@ def yasa_y(h: dict[str, str], yasa: dict[str, list[str]]) -> None:
     # renk ataması, o da tanımlı rengin kendisi (iç / ikinci atama tanımı gölgeler: KM1 · KM2).
     renk_ata = re.compile(r"\.(?:foregroundStyle|foregroundColor|tint)\(")
     ci = govde(kod(h["stats"]), "private func changeItem(")
+    if ci.count(STATS_PIN) != 1:
+        y.append(f"{F['stats']}: `changeItem` içinde yüzde rengi tanımı {ci.count(STATS_PIN)} (adıyla tam satır 1 olmalı: {STATS_PIN[:60]}…)")
+    bag = len(re.findall(r"\b(?:let|var)\s+color\b", ci))
+    if bag != 1:
+        y.append(f"{F['stats']}: `changeItem` içinde {bag} `color` tanımı (tek olmalı; gölge tanım çizimdeki rengi değiştirir)")
     zincir = ci.split("Text(metin)", 1)[1] if "Text(metin)" in ci else ""
     if len(renk_ata.findall(zincir)) != 1 or zincir.count(".foregroundStyle(color)") != 1:
         y.append(f"{F['stats']}: `changeItem` yüzde metninde {len(renk_ata.findall(zincir))} renk ataması "
@@ -189,9 +200,16 @@ def yasa_h(yasa: dict[str, list[str]]) -> int:
         if any(m in rel for m in H_MUAF):
             continue
         t = kod(f.read_text(encoding="utf-8", errors="replace"))
-        for no, satir in enumerate(t.splitlines(), 1):
-            if HAM.search(satir) and not (rel.endswith("TradesCard.swift") and "isLoss ? Color.brandRed : worn" in satir):
-                h.append(f"{rel}:{no}: ham işaretten renk — {satir.strip()[:120]}")
+        # 24. denetim öneri (a) / DELTA KM5 · KM9: ifade satır sonundan BİRLEŞİK okunur (`HAM`ın `\s*`ı satır kırığını da
+        # geçer); çok satırlı ham üçlü (`v < 0⏎ ? brandRed : brandGreen`) tek satırlıyla aynı kırmızı.
+        for m in HAM.finditer(t):
+            bas = t.rfind("\n", 0, m.start()) + 1
+            son = t.find("\n", m.end())
+            satir = t[bas:son if son >= 0 else len(t)]
+            if rel.endswith("TradesCard.swift") and "isLoss ? Color.brandRed : worn" in satir:
+                continue
+            no = t.count("\n", 0, m.start()) + 1
+            h.append(f"{rel}:{no}: ham işaretten renk — {' '.join(satir.split())[:120]}")
     if tarama < 300:
         yasa["V1"].append(f"süpürme vakumu: {tarama} dosya")
     return tarama
