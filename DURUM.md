@@ -7,6 +7,8 @@
 | 3 · İddia | «tek kare sürücüsü» → «doktrinsiz hesapta»; doktrinli zemin koddan: üç `withAnimation(.repeatForever)` `@State` (gradyan · zerre · amblem ölçeği) → her karede ana thread'de animasyon enterpolasyonu + commit (render sunucusunda değil) | — | `TF-2017-kanit/x361-activity-bosta/RAPOR.md` § 1 · § 7 |
 | 4 · Cihaz | Halka ATIYOR: 3 kayıt (Activity · arka plan → ön · itip geri), bant genliği 7,2–7,9 seviye, periyot 4,0 sn (hızlanma yok), dışı 1,0. Gölge: aday ↔ onarımlı radyal düşüş aynı (Δ 11,4 ↔ 11,4) | — | RAPOR § 8 · `kare/h1–h3*.mp4` · `kare/kirp-aday-onarim-yanyana.png` |
 | Düzeltme | «Activity'de sayaç kartı yok» YANLIŞTI: Günlük Operasyon kartı «19 sa 18 dk» Activity'nin altında çiziliyor | — | `kare/h3-kaydirma-gunluk-op.png` |
+| Sayaç akışı | Günlük Operasyon «18 sa 54 dk» (08:05:28) → «18 sa 53 dk» (08:06:03), onarımlı build | — | `kare/sayac-once-0805-28.png` · `sayac-sonra-0806-03.png` |
+| X379 ön ölçümü | Doktrinli zemin, önizleme argümanı `-identityAmbienceLine bushido` (diske / sunucuya yazılmaz; hesabın doktrini değişmedi): Activity boşta **137,3 ms/s**, kare ≈ 58 / sn (`repeatForever` 60 Hz), yük 744 → 690, tek iz — doktrinsiz 9,1 · 9,7. Onarım ayrı kalem (X379) | — | RAPOR § 7 · `kare/x379-bushido-onizleme.png` |
 
 ## 2026-11-17 · iOS X361 — Activity boşta ana thread yükü (TF 2017 V3 Parça H gerileme işareti · Ajan E) · dal `sk-x361-activity-bosta` (5cedb065 üstüne) · **push yok, iniş orkestranın**
 
