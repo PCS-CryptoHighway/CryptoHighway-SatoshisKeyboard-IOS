@@ -13,7 +13,7 @@ struct CoinAction: View {
     /// X346: bilinmeyen yüzde «—» soluk (`FavoritesRow` · `ProCoinCard` kalıbı); yeşil / kırmızı yön almaz.
     private var pnlRengi: Color {
         // X364: «—» ve sıfıra yuvarlanan «%0,00» (işaretsiz) nötr (`skYonRengi` · `skMetinYonu`).
-        skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)
+        pnl == "—" ? Color.rdlSoluk : skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)
     }
     var body: some View {
         VStack {

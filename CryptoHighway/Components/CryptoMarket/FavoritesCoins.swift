@@ -75,7 +75,7 @@ struct FavoritesRow<PriceContent: View>: View {
                         .foregroundStyle(
                             // X338: bilinmeyen yüzde «—» soluk (CryptoTickerRow'un bilinmeyen fiyat kalıbı), yeşil değil.
                             // X364: sıfıra yuvarlanan «%0,00» (işaretsiz) nötr — eskiden «-» yoksa yeşil.
-                            skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)
+                            pnl == "—" ? Color.rdlSoluk : skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)
                         )
                         .contentTransition(.numericText())
                         .sk24SaatSesi(pnl, bekleniyor: pnl == "—")   // Onay 291 kalem 2: arama satırı, geçici «—»

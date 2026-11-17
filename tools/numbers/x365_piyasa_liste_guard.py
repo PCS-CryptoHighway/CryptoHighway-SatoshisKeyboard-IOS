@@ -249,7 +249,7 @@ def yasa_g(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
     yaz = st.find("grafikUcusu = SKGrafikUcusu(no: istekNo, anahtar: ucusAnahtari, an: simdi)")
     if yaz < 0 or yaz < artis:
         g.append("uçuş, isteğin numarasıyla yazılmıyor")
-    bitis = re.search(r"guard let self, self\.grafikIstekNo == istekNo else \{ return \}\s*\n\s*self\.grafikUcusu = nil", st)
+    bitis = re.search(r"guard let self, self\.grafikIstekNo == istekNo else \{ return \}\s*\n\s*self\.isLoading = false\s*\n\s*self\.grafikUcusu = nil", st)
     if not bitis:
         g.append("isteğin bitişi (yanıt / hata) uçuşu silmiyor — aynı istek bir daha atılamaz")
     sp = govde(mvm, "func stop(")

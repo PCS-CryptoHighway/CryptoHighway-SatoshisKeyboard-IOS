@@ -313,8 +313,8 @@ final class MarketViewModel: ObservableObject {
             .sink { [weak self] completion in
                 // X321 · Y1 — eski isteğin bitişi yeni isteğin yükleniyor / hata hâlini yazmaz.
                 guard let self, self.grafikIstekNo == istekNo else { return }
-                self.grafikUcusu = nil   // X372: uçuş bitti (yanıt ya da hata) — aynı istek yeniden atılabilir
                 self.isLoading = false
+                self.grafikUcusu = nil   // X372: uçuş bitti (yanıt ya da hata) — aynı istek yeniden atılabilir
                 if case .failure(let error) = completion {
                     self.lastError = error.localizedDescription
                 }

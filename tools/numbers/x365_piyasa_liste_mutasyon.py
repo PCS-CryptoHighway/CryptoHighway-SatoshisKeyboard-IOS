@@ -48,10 +48,10 @@ MUTANTLAR = [
     ("M10 biçimsiz metin zarar sayılır (swiftc)", P1X, "        guard let v = sayi(p1x) else { return 0 }\n        return yon(v)",
      "        guard let v = sayi(p1x) else { return -1 }\n        return yon(v)", "R"),
     ("M11 işaretsiz «%0,00» kâr sayılır (swiftc)", PARCA, 'metin.hasPrefix("-") ? -1 : (metin.hasPrefix("+") ? 1 : 0)', 'metin.hasPrefix("-") ? -1 : 1', "R"),
-    ("M12 24 sa çipi ham işaret (Piyasa başlığı)", CIP, "        skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
-     '        pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
+    ("M12 24 sa çipi ham işaret (Piyasa başlığı)", CIP, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
+     '(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
     ("M13 24 sa çipi ham işaret (arama satırı)", FAV, "skYonRengi(skMetinYonu(pnl), kar: Color.brandGreen, zarar: Color.brandRed)",
-     'pnl == "—" ? Color.rdlSoluk : (pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
+     '(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)', "R"),
     ("M14 yüzde rengi tek kuraldan kopar", PARCA, "    skYonRengi(SKSanalDolar.yuzdeYonu(pct))\n", "    pct < 0 ? .rdlZarar : .rdlVeri\n", "R"),
     # G — tek grafik isteği (X372)
     ("M15 kapı yok (X372 kusuru: iki istek)", MVM,
