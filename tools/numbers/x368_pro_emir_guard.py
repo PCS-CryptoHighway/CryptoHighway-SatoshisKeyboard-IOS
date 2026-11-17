@@ -7,9 +7,12 @@
      yüzde yalnız «—», soluk, işaretsiz. Uygulama kodunda «—%» / «%—» literali yok; `CoinValue` metni ve sesi tek
      `yuzdeMetni`den; aynı sınıfın biçimleyicisi `SKSayi.yuzdeYeri` «—» gövdeye `%` eklemez (Train karneleri, TP/SL
      odası, defter, Proving — `yuzdeIsaretsiz` / `yuzdeYeri` çağıranları). swiftc: gerçek `SKSayi.swift`.
-  L  X369 EMİR SAYFASI SIĞMA — Limit Fiyat kutusu altı haneli TR fiyatı («$64.674,00») iki satıra bölüyordu. Rol kuralı:
-     `LongShortSheet`teki her büyük (32 pt) sayı tek satır + ölçek (komşu «$ ile Öde» kutusu: `lineLimit(1)` +
-     `minimumScaleFactor(0.5)`); iki kutunun alt hapı tek satır (`lineLimit(1)` + `minimumScaleFactor(0.7)`).
+  L  X369 EMİR SAYFASI SIĞMA — Limit Fiyat kutusu altı haneli TR fiyatı («$64.674,00») iki satıra bölüyordu; tur 16:
+     tek başına küçülmesi de kusur (aynı rol iki boy) ve büyük metin boyunda kesik sayı çıkmamalı. Kalıp
+     (`SKEmirKutuDuzeni.swift`): `ViewThatFits` · yan yana EŞİT yarım (`SKEsitIkiliDuzen`, ideal = 2 × en geniş) ortak
+     punto 32 → 28 → 24 · alt alta 32 · son çare alt alta ölçekli. İki sayı aynı `punto`dan, ölçek yalnız son çarede;
+     kutu gövdesinde `.fixedSize` yok; iki hap tek satır, eşik 0,7 kararda sayılır (`SKHapIdeali`). Ölçüm tablosu
+     `TF-2017-kanit/x368-pro-emir/x369-emir-kutu-olcum.txt`.
   G  X370 PNL ANALİZİ BAKİYE — bakiyenin GOLD karşılığı (Server `balanceValue / goldPrice`) GOLD/P1X çiftinin fiyatı
      yokken bilinmiyor: birimsiz «—» (emsaller: bilinmeyen yüzde «—», emir sayfası fiyat «—», «serbest» hapı
      `ZeroLaw.unknownTight`); «— GOLD» yok.
@@ -17,6 +20,9 @@
      0'ı bilinen sıfır («Hacim: 0» kalır), değişimin 0'ı ölçüm değil → «—» soluk. Bilinen sıfır yön rengi almaz
      (X358 tur 13 § 5). `SKCiftDegisim` swiftc vakaları; Item Terminal çift listesi + Terminal kartı çipi ondan okur,
      uygulamada `priceChange24h.contains("-")` renk kuralı yok; fiyatı olmamış çift «—» soluk (boş değil).
+  A  AYNI TÜR (tur 16): `SKAjanDurumu` likidasyon uzaklığı `%@%%` / `%%%@` dizesine girer; fiyat 0 iken «—%» olurdu →
+     tek kurucu (`likFiyati:` uygulamada 1 yer) yalnız `price > 0` fiyatı kullanır. CoinDetail eşya bağlamı (X375):
+     snapshot `priceChange24h` yüzde yuvasına `SKCiftDegisim` kapısından, dolar yuvası `nil`.
   V  ÖLÇÜLEBİLİRLİK — dosyalar okunur, swiftc koşar; değilse 🔴.
 
 Kök: `SK_X368_KOK` (mutasyon kopyası) yoksa depo kökü.
@@ -35,6 +41,9 @@ UYG = KOK / "CryptoHighway"
 DEGER = UYG / "NewComponents/Crypto/CoinValue.swift"
 SAYI = UYG / "SK/Cekirdek/SKSayi.swift"
 EMIR = UYG / "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift"
+DUZEN = UYG / "NewComponents/Terminal/LongShortSheet/SKEmirKutuDuzeni.swift"
+AJAN = UYG / "SK/Terminal/SKAjanDurumu.swift"
+DETAY = UYG / "View/Main/Pro/CoinDetailView.swift"
 PNL = UYG / "View/Main/Activity/PnlAnalysisView.swift"
 CIFT = UYG / "Model/SKCiftDegisim.swift"
 SATIR = UYG / "NewComponents/Sheets/SelectPairSheet.swift"
@@ -140,7 +149,7 @@ def yurut(yasa: dict[str, list[str]]) -> int:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("Y", "L", "G", "C", "V")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("Y", "L", "G", "C", "A", "V")}
     deger = kodsuz(oku(DEGER, yasa))
     sayi = kodsuz(oku(SAYI, yasa))
     emir = kodsuz(oku(EMIR, yasa))
@@ -148,6 +157,9 @@ def main() -> int:
     oku(CIFT, yasa)
     satir_s = kodsuz(oku(SATIR, yasa))
     kart = kodsuz(oku(KART, yasa))
+    duzen = kodsuz(oku(DUZEN, yasa))
+    ajan = kodsuz(oku(AJAN, yasa))
+    detay = kodsuz(oku(DETAY, yasa))
     tum: list[tuple[str, str]] = []
     for p in sorted(UYG.rglob("*.swift")):
         try:
@@ -179,30 +191,50 @@ def main() -> int:
     if not yy.lstrip("{").lstrip().startswith('if govde == "—" { return govde }'):
         yasa["Y"].append("`SKSayi.yuzdeYeri` «—» gövdeye `%` ekliyor (ilk satır «—» dalı değil)")
 
-    # L — X369
-    for ad, bas in (("Limit Fiyat", "private var limitPriceCard: some View {"), ("$ ile Öde", "private var usdAmountCard: some View {")):
+    # L — X369 (tur 16: aynı boy + kesiksiz)
+    tv = govde(emir, "@ViewBuilder private var tutarVeLimitKutulari: some View {")
+    if not tv:
+        yasa["L"].append("`tutarVeLimitKutulari` yok (iki kutu tek kalıpta dizilmiyor)")
+    else:
+        i_vtf = tv.find("ViewThatFits(in: .horizontal) {")
+        i_yy = tv.find("ForEach(Self.yanYanaPuntolari, id: \\.self) { punto in")
+        i_es = tv.find("SKEsitIkiliDuzen(aralik: normalizeWidth(8)) {")
+        a1 = tv.find("VStack(spacing: normalizeHeight(8)) {")
+        a2 = tv.find("VStack(spacing: normalizeHeight(8)) {", a1 + 1)
+        if not (0 <= i_vtf < i_yy < i_es < a1 < a2):
+            yasa["L"].append("basamak sırası bozuk: ViewThatFits › yan yana (ortak punto) › alt alta › son çare")
+        if tv.count("usdAmountCard(punto: punto, olcekli: false)") != 1 or tv.count("limitPriceCard(punto: punto, olcekli: false)") != 1:
+            yasa["L"].append("yan yana dizilimde iki kutu aynı `punto`yu ölçeksiz almıyor")
+        if tv.count("usdAmountCard(punto: 32, olcekli: false)") != 1 or tv.count("limitPriceCard(punto: 32, olcekli: false)") != 1 \
+                or tv.count("usdAmountCard(punto: 32, olcekli: true)") != 2 or tv.count("limitPriceCard(punto: 32, olcekli: true)") != 1:
+            yasa["L"].append("alt alta (32, ölçeksiz) ve son çare (ölçekli) adayları eksik / ölçek yanlış adayda")
+        if tv.find("olcekli: true") < a2:
+            yasa["L"].append("ölçekli aday son çare değil (önceki bir adayda `olcekli: true`)")
+    if "static let yanYanaPuntolari: [CGFloat] = [32, 28, 24]" not in emir:
+        yasa["L"].append("yan yana ortak puntolar 32 → 28 → 24 değil (komşu sayının ¾'ünün altına inilmez)")
+    for ad, bas in (("Limit Fiyat", "private func limitPriceCard(punto: CGFloat, olcekli: Bool) -> some View {"),
+                    ("$ ile Öde", "private func usdAmountCard(punto: CGFloat, olcekli: Bool) -> some View {")):
         g = govde(emir, bas)
         if not g:
             yasa["V"].append(f"`{bas}` yok")
             continue
-        satirlar = g.split("\n")
-        buyuk = [i for i, l in enumerate(satirlar) if ".font(.inter(normalize(32)" in l]
-        if len(buyuk) != 1:
-            yasa["L"].append(f"{ad} kutusunda 32 pt sayı {len(buyuk)} (1 beklenir)")
-        for i in buyuk:
-            pencere = "\n".join(satirlar[i:i + 8])
-            if ".lineLimit(1)" not in pencere or ".minimumScaleFactor(0.5)" not in pencere:
-                yasa["L"].append(f"{ad} kutusunun büyük sayısı tek satır + ölçek (`lineLimit(1)` · `minimumScaleFactor(0.5)`) değil")
-        hap = [i for i, l in enumerate(satirlar) if ".font(.inter(normalize(11), weight: .medium))" in l]
-        if len(hap) != 1:
-            yasa["L"].append(f"{ad} kutusunda hap metni {len(hap)} (1 beklenir)")
-        for i in hap:
-            pencere = "\n".join(satirlar[i:i + 4])
-            if ".lineLimit(1)" not in pencere or ".minimumScaleFactor(0.7)" not in pencere:
-                yasa["L"].append(f"{ad} kutusunun hapı tek satır + ölçek (`lineLimit(1)` · `minimumScaleFactor(0.7)`) değil")
-    n32 = emir.count(".font(.inter(normalize(32)")
-    if n32 != 2:
-        yasa["L"].append(f"`LongShortSheet`te 32 pt sayı {n32} yerde (2 beklenir: ödeme + limit; yenisi sığdırmayla gelir)")
+        if g.count(".font(.inter(normalize(punto), weight: .bold))") != 1 or ".font(.inter(normalize(32)" in g:
+            yasa["L"].append(f"{ad} kutusunun sayısı ortak `punto`dan değil")
+        if g.count(".minimumScaleFactor(olcekli ? 0.5 : 1)") != 1 or g.count(".lineLimit(1)") < 2:
+            yasa["L"].append(f"{ad} kutusunun sayısı tek satır + yalnız son çarede ölçekli değil")
+        if ".fixedSize" in g:
+            yasa["L"].append(f"{ad} kutusunda `.fixedSize` (ölçek / dizilim kararı ölür)")
+        if g.count(".modifier(SKHapIdeali())") != 1 or g.count(".minimumScaleFactor(0.7)") != 1:
+            yasa["L"].append(f"{ad} kutusunun hapı tek satır + eşik 0,7 kararda sayılmıyor")
+    if emir.count(".font(.inter(normalize(32), weight: .bold))") != 0:
+        yasa["L"].append("`LongShortSheet`te sabit 32 pt büyük sayı var (ortak punto dışı)")
+    if "return CGSize(width: enGenis * n + aralik * (n - 1), height: idealler.map(\\.height).max() ?? 0)" not in duzen \
+            or "let idealler = subviews.map { $0.sizeThatFits(.unspecified) }" not in duzen:
+        yasa["L"].append("`SKEsitIkiliDuzen` ideal genişliği 2 × en geniş kutu değil (eşit yarım varsayımı ölçüme girmez)")
+    if "let pay = max(0, (bounds.width - aralik * (n - 1)) / n)" not in duzen:
+        yasa["L"].append("`SKEsitIkiliDuzen` kutuları eşit yarıma yerleştirmiyor")
+    if "SKOlcekliIdeal(oran: 0.7) { content }" not in duzen or "return CGSize(width: b.width * oran, height: b.height)" not in duzen:
+        yasa["L"].append("hap ideali eşikle (0,7) sayılmıyor")
 
     # G — X370
     gk = govde(pnl, "static func goldKarsiligi(_ b: GetPnlAnalysisResponse.PnlAnalysisBalance) -> String {")
@@ -230,12 +262,36 @@ def main() -> int:
             yasa["C"].append(f"{ad}: metin kapıdan değil ham `priceChange24h`dan")
         if renk not in s:
             yasa["C"].append(f"{ad}: renk gösterilen yönden değil (bilinmeyen / sıfır soluk olmalı)")
+    # tur 16 K1: renk yalnız tanımlı değil, ÇİZİMDE kullanılıyor
+    pb = govde(kart, "private func priceBlock(pair: PairData, lastPrice: String, showsChart: Bool) -> some View {")
+    if pb.count(".foregroundStyle(cipRengi)") != 1 or pb.count(".background(Capsule().fill(cipRengi.opacity(0.12)))") != 1 \
+            or re.search(r"Color\.rdl(?:Kazanc|Zarar)CH\)", pb.split("let cipRengi")[-1].split("\n", 1)[-1]):
+        yasa["C"].append("Terminal kartı çipi rengi `cipRengi`den çizmiyor (yazı + zemin)")
+    pr0 = govde(satir_s, "struct PairRowItem: View {")
+    if pr0.count(".foregroundStyle(" + renk + ")") != 1:
+        yasa["C"].append("çift listesi yüzde rengi gösterilen yönden ÇİZİLMİYOR")
     pr = govde(satir_s, "struct PairRowItem: View {")
     if 'Text(pair.lastPrice ?? "—")' not in pr or "pair.lastPrice == nil ? Color.rdlSoluk : Color.rdlMetin" not in pr:
         yasa["C"].append("çift listesi fiyatı olmamış çiftte «—» soluk basmıyor")
     okuyan = [rel for rel, s in tum if "SKCiftDegisim." in s and not rel.endswith("SKCiftDegisim.swift")]
-    if sorted(okuyan) != ["NewComponents/Sheets/SelectPairSheet.swift", "NewComponents/Terminal/TerminalMerchantsCard.swift"]:
-        yasa["C"].append(f"`SKCiftDegisim` okuyucuları {okuyan} (çift listesi + Terminal kartı beklenir)")
+    if sorted(okuyan) != ["NewComponents/Sheets/SelectPairSheet.swift", "NewComponents/Terminal/TerminalMerchantsCard.swift",
+                          "View/Main/Pro/CoinDetailView.swift"]:
+        yasa["C"].append(f"`SKCiftDegisim` okuyucuları {okuyan} (çift listesi + Terminal kartı + CoinDetail eşya bağlamı beklenir)")
+
+    # A — tur 16 aynı tür: CoinDetail eşya bağlamı (X375) + ajan likidasyon uzaklığı
+    ic = govde(detay, "private var itemChangePct: Double? {")
+    if "SKCiftDegisim.bilinen(hacim: $0.volume24h ?? \"\", degisim: $0.priceChange24h ?? \"\")" not in ic:
+        yasa["A"].append("CoinDetail eşya yüzdesi `SKCiftDegisim` kapısından değil")
+    if "changePct: isItemContext ? itemChangePct : marketVM.dayChangePctBilinen," not in detay \
+            or "change:    isItemContext ? nil         : marketVM.dayChangeTutarBilinen," not in detay:
+        yasa["A"].append("CoinDetail eşya bağlamı: yüzde yüzde yuvasında değil ya da dolar yuvası kaynaksız sayı alıyor")
+    if re.search(r"priceChange24h", detay.replace("$0.priceChange24h ?? \"\"", "")):
+        yasa["A"].append("CoinDetail `priceChange24h`ı kapı dışında okuyor")
+    if "if let t = PriceStore.shared.tickers[s] ?? PriceStore.shared.tickers[s + \"USDT\"], t.price > 0 { f[s] = t.price }" not in ajan:
+        yasa["A"].append("ajan fiyatları `price > 0` süzgecinden geçmiyor (likidasyon uzaklığı ÷ 0 → «—%»)")
+    kurucu = sum(len(re.findall(r"\blikFiyati:\s*[^D]", s)) for rel, s in tum if not rel.endswith("SK/Cekirdek/SKAjan.swift"))
+    if kurucu != 1:
+        yasa["A"].append(f"`SKAjanPozisyon` kurucusu {kurucu} yerde (yalnız süzgeçli `SKAjanDurumu.pozisyonlar` olmalı)")
 
     vaka = 0 if yasa["V"] else yurut(yasa)
 
@@ -247,7 +303,7 @@ def main() -> int:
                 print(f"   {k}  {s}")
         return 1
     print(f"✅ x368_pro_emir: Y «—%» / «%—» literali {literal}, CoinValue tek `yuzdeMetni` «—», `yuzdeYeri` «—»ya % eklemez · "
-          f"L emir sayfası 2 büyük sayı + 2 hap tek satır · G PNL gold karşılığı bilinmezken birimsiz «—» · "
+          f"L emir kutuları ortak punto 32/28/24 yan yana · alt alta · son çare ölçekli, `.fixedSize` yok · A CoinDetail eşya % kapılı, ajan ÷0 yok · G PNL gold karşılığı bilinmezken birimsiz «—» · "
           f"C eşya çifti 24 sa `SKCiftDegisim` (liste + kart), ham eksi rengi 0 · swiftc {vaka}/{VAKA} vaka")
     return 0
 

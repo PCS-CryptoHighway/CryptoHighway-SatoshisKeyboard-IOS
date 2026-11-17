@@ -22,6 +22,9 @@ PNL = "CryptoHighway/View/Main/Activity/PnlAnalysisView.swift"
 CIFT = "CryptoHighway/Model/SKCiftDegisim.swift"
 SATIR = "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
 KART = "CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift"
+DUZEN = "CryptoHighway/NewComponents/Terminal/LongShortSheet/SKEmirKutuDuzeni.swift"
+DETAY = "CryptoHighway/View/Main/Pro/CoinDetailView.swift"
+AJAN = "CryptoHighway/SK/Terminal/SKAjanDurumu.swift"
 YENI = "CryptoHighway/Components/CryptoMarket/X368Mutant.swift"
 
 YENI_YUZDE = '''import SwiftUI
@@ -37,6 +40,10 @@ struct X368Mutant: View {
 }
 '''
 
+YENI_AJAN = '''import Foundation
+enum X368MutantAjan { static let p = SKAjanPozisyon(sembol: "BTC", yon: .long, kaldirac: 1, pnlNet: 0, pnlPct: 0, likFiyati: 1, fiyat: 0) }
+'''
+
 MUTANTLAR = [
     # Y — X368
     ("M1 CoinValue «—%» geri döner (kusur)", DEGER, 'SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }', 'SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—%" }', "Y"),
@@ -46,15 +53,19 @@ MUTANTLAR = [
     ("M4 yuzdeYeri «—» dalı düşer", SAYI, '        if govde == "—" { return govde }\n', "", "Y"),
     ("M5 yuzdeYeri «—» dalı yalnız EN", SAYI, 'if govde == "—" { return govde }', 'if govde == "—" && dil == .en { return govde }', "Y"),
     ("M6 yeni okuyucu «—%» basar", None, None, YENI_YUZDE, "Y"),
-    # L — X369
-    ("M7 Limit Fiyat tek satır değil (kusur)", EMIR,
-     "                .foregroundStyle(isLimitPriceActive ? Color.rdlMetin : Color.rdlSolukIkincil)\n", None, "L"),
-    ("M8 Limit Fiyat ölçeksiz", EMIR, "                .lineLimit(1)\n                .minimumScaleFactor(0.5)\n                .padding(.top, normalizeHeight(8))\n\n            Spacer()\n\n            HStack(spacing: normalizeWidth(4)) {",
-     "                .lineLimit(1)\n                .padding(.top, normalizeHeight(8))\n\n            Spacer()\n\n            HStack(spacing: normalizeWidth(4)) {", "L"),
-    ("M9 «Düzenlemek için dokun» iki satır", EMIR, "                    .foregroundStyle(Color.rdlSoluk)\n                    // X369 (rol kuralı): komşu kutunun «serbest» hapıyla aynı tek satır (TR «Düzenlemek için dokun» bölünüyordu).\n                    .lineLimit(1)\n",
-     "                    .foregroundStyle(Color.rdlSoluk)\n", "L"),
-    ("M10 ödeme kutusu ölçeği düşer", EMIR, "            .lineLimit(1)\n            .minimumScaleFactor(0.5)\n            .padding(.top, normalizeHeight(8))",
-     "            .padding(.top, normalizeHeight(8))", "L"),
+    # L — X369 (tur 16: ortak punto, kesiksiz)
+    ("M7 Limit sayısı sabit 32 (tek başına küçülür, kusur)", EMIR,
+     ".font(.inter(normalize(punto), weight: .bold))\n                .foregroundStyle(isLimitPriceActive ? Color.rdlMetin",
+     ".font(.inter(normalize(32), weight: .bold))\n                .foregroundStyle(isLimitPriceActive ? Color.rdlMetin", "L"),
+    ("M8 K2 Limit sayısına .fixedSize()", EMIR,
+     "                .minimumScaleFactor(olcekli ? 0.5 : 1)\n                .padding(.top, normalizeHeight(8))\n\n            Spacer()\n\n            HStack(spacing: normalizeWidth(4)) {",
+     "                .minimumScaleFactor(olcekli ? 0.5 : 1)\n                .fixedSize()\n                .padding(.top, normalizeHeight(8))\n\n            Spacer()\n\n            HStack(spacing: normalizeWidth(4)) {", "L"),
+    ("M9 hap eşiği kararda sayılmaz", EMIR, "            .modifier(SKHapIdeali())\n", "", "L"),
+    ("M10 ortak punto ¾ altına iner", EMIR, "static let yanYanaPuntolari: [CGFloat] = [32, 28, 24]", "static let yanYanaPuntolari: [CGFloat] = [32, 28, 24, 16]", "L"),
+    ("M25 yan yana ölçekli (iki boy döner)", EMIR, "usdAmountCard(punto: punto, olcekli: false)", "usdAmountCard(punto: punto, olcekli: true)", "L"),
+    ("M26 eşit yarım ölçüme girmez", DUZEN, "enGenis * n + aralik * (n - 1)", "idealler.map(\\.width).reduce(0, +) + aralik * (n - 1)", "L"),
+    ("M27 hap ideali sıfır", DUZEN, "SKOlcekliIdeal(oran: 0.7) { content }", "SKOlcekliIdeal(oran: 0) { content }", "L"),
+    ("M34 alt alta aday düşer", EMIR, "                VStack(spacing: normalizeHeight(8)) {\n                    usdAmountCard(punto: 32, olcekli: false)\n                    limitPriceCard(punto: 32, olcekli: false)\n                }\n", "", "L"),
     # G — X370
     ("M11 «— GOLD» geri döner (kusur)", PNL, "{ return ZeroLaw.unknownTight }", '{ return ZeroLaw.unknownTight + " GOLD" }', "G"),
     ("M12 bilinmeyen gold 0 GOLD", PNL, "if b.goldValue == 0 && b.value != 0 { return ZeroLaw.unknownTight }", "if false { return ZeroLaw.unknownTight }", "G"),
@@ -73,6 +84,14 @@ MUTANTLAR = [
      "yon < 0 ? Color.rdlZararCH : Color.rdlKazancCH", "C"),
     ("M20 fiyatsız çift boş", SATIR, 'Text(pair.lastPrice ?? "—")', 'Text(pair.lastPrice ?? "")', "C"),
     ("M21 yeni okuyucu ham eksi rengi", None, None, YENI_RENK, "C"),
+    ("M28 K1 kart çipi yazısı yeşil", KART, ".foregroundStyle(cipRengi)", ".foregroundStyle(Color.rdlKazancCH)", "C"),
+    ("M29 kart çipi zemini yeşil", KART, ".background(Capsule().fill(cipRengi.opacity(0.12)))", ".background(Capsule().fill(Color.rdlKazancCH.opacity(0.12)))", "C"),
+    # A — tur 16 aynı tür
+    ("M30 CoinDetail yüzde dolar yuvasında (X375 kusuru)", DETAY, "change:    isItemContext ? nil         :", "change:    isItemContext ? itemChangePct :", "A"),
+    ("M31 CoinDetail kapısız yüzde", DETAY, "marketplaceVM.pairSnapshot.flatMap { SKCiftDegisim.bilinen(hacim: $0.volume24h ?? \"\", degisim: $0.priceChange24h ?? \"\") }",
+     "Double(marketplaceVM.pairSnapshot?.priceChange24h ?? \"\")", "A"),
+    ("M32 ajan fiyatı 0 geçer", AJAN, "t.price > 0 { f[s] = t.price }", "t.price >= 0 { f[s] = t.price }", "A"),
+    ("M33 süzgeçsiz ikinci ajan kurucusu", None, None, YENI_AJAN, "A"),
     ("KONTROL yorum satırı", CIFT, "    /// Gösterilecek 24 sa yüzdesi;", "    /// Gösterilecek (kontrol) 24 sa yüzdesi;", None),
 ]
 
@@ -106,14 +125,7 @@ def main() -> int:
             else:
                 p = kopya / dosya
                 t = p.read_text(encoding="utf-8")
-                if yeni is None:   # M7: büyük sayının sığdırma satırları silinir (ilk 32 pt bloğu: limit kutusu)
-                    i = t.find(eski + "                // X369")
-                    j = t.find("                .padding(.top, normalizeHeight(8))", i)
-                    if i < 0 or j < 0:
-                        print(f"🔴 {ad}: çapa yok ({dosya})")
-                        continue
-                    m = t[:i] + eski + t[j:]
-                elif eski not in t:
+                if eski not in t:
                     print(f"🔴 {ad}: çapa yok ({dosya})")
                     continue
                 else:
