@@ -8,7 +8,8 @@
 
 **Nöbet:** `x384_signal_rol_guard` (yeni, E1–E5 + B1–B4; kuyruk `sys.exit(main())` — ilk commit'te `raise SystemExit` idi, filo keşfetmedi, ayrı commit'le düzeldi) · `nobetler.sh` yorum öneki «2026-11-17 · iOS sk-x384-soz-kalan» · 651 + x384_signal_rol_guard = 652. Komşu mutasyonlar: x276 25/25 · x251 26/26 · sunucu_tr_alani 12/12.
 **Kare:** `TF-2017-kanit/x384-soz-kalan/{once,sonra}/` — sonra TR + EN Signal (08:40–08:41, kendi Debug `8a265719aaba`; bırakışta aday `a78036dcf389` geri kuruldu, dil TR, kabuk SK, uygulama kapalı, kilit 08:41:45 bırakıldı). EN'de üç başlık 0,76 basamağında aynı boy; TR 1.
-**Sıradaki:** X387 orkestra kararı (AD DİLİMİ: Server önce) · 375 pt'de makro başlık tabanın altına düşerse açık karar (rapor).
+**Devam (orkestra):** (1) X385 375 / 402 pt CoreText ölçümü (`TF-2017-kanit/x384-soz-kalan/x385-olcum-betik.swift` → `x385-olcum.tsv`; varsayılan metin boyu): EN SF Mono 375 pt yuva 68,9 · doğal 88,2 → 0,76 sığar (pay 1,9 pt), 402 pt 75,0 / 93,1 → 0,76; Inter iki ekranda 0,84; TR her yerde 1. Model 402 karesiyle tutuyor (kart1 107,9 ↔ ~108,3). Alt alta gerekmiyor, kod yok. (2) TR «TREND OLASILIK GÖSTERGESİ» kesik DEĞİL: Parça S `t26-signal` karesinde üçüncü satır yüzen alt çubuğun altında (görünen nokta «İ»nin noktası); kaydırılmış kare `sonra/x384-x385-tr-signal.png` üç satırı tam gösteriyor, en uzun sözcük kart içine sığar (kart2 eni = max(halka, en uzun sözcük)). Kusur değil, kod yok. X387 kalemi Onay 293'e (kalem 4) gitti.
+**Sıradaki:** X387 Onay 293 kalem 4'ün sonucu.
 
 ## 2026-11-17 · iOS X364 · X365 · X372 — Piyasa listesi, satır rengi, çift grafik isteği (TF 2017 son doğrulama 5cedb065 RAPOR-AKIS-1, Ajan Q) · dal `sk-x365-piyasa-liste`, taban **5cedb065** · worktree `IOS-x287` · dd `~/sk-data/dd-x287` · **push yok, iniş orkestranın**
 
