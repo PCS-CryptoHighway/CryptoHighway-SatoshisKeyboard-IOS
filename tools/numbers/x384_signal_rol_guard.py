@@ -367,6 +367,8 @@ def main() -> int:
             yasa["B5"].append("ideal en, sözcük başına satırlı gizli kopyadan değil")
         if ".rdlYazi(.etiket)" not in b:
             yasa["B5"].append("ölçü kopyası etiket rolünde değil")
+    if ok.count(".skIdealEnsiz()   ") != 2 or "return proposal.width == nil ? CGSize(width: 0, height: b.height) : b" not in ok:
+        yasa["B5"].append("iki halka yan yana ölçüsünden çıkarılmıyor (halka 90 pt kararı yazıdan önce bozar)")
     if "ForEach(" in ok:
         yasa["B5"].append("Probabilities'te ForEach (ViewThatFits adaylarında aynı kimlik çöker)")
 
