@@ -316,8 +316,36 @@ def yasa_l(h: dict[str, str], yasa: dict[str, list[str]]) -> int:
         l.append("grafikte SwiftUI sürükleme / yakınlaştırma jesti — dikey sürüklemeyi yutar, sayfa kaymaz (X365 kökü)")
     if "SKGrafikDokunmaKatmani(" not in govde(ov, "var body: some View"):
         l.append("grafiğin dokunuşu SKGrafikDokunmaKatmani ile kurulmuyor")
-    if "guard !isInspecting else { return }" not in govde(ov, "private func kaydir(cevirX: CGFloat, plot: CGRect)"):
+    kd = govde(ov, "private func kaydir(cevirX: CGFloat, plot: CGRect)")
+    if "guard !isInspecting else { return }" not in kd:
         l.append("kaydırma incelemede de çalışıyor")
+    # denetim tur 19 delta D3 (d): yön işareti ters çevrilince grafik parmağın TERSİNE kayıyordu, nöbet yeşildi.
+    # Parmak sağa (dx > 0) → pencere geçmişe (delta < 0): dx tanımı, tek `shiftDomain` çağrısının eksi işareti ve
+    # `shiftDomain`ın iki ucu aynı yöne kaydırması birlikte çivili.
+    if (kd.count("let dx: CGFloat = (cevirX - lastDragX)") != 1 or kd.count("lastDragX = cevirX") != 1
+            or kd.count("shiftDomain(") != 1 or kd.count("bySeconds: -Double(dx) * secPerPoint,") != 1):
+        l.append("kaydir: yatay kaydırmanın yönü çivisiz (dx = cevirX − lastDragX, tek `shiftDomain(bySeconds: -Double(dx) * …)`) — "
+                 "grafik parmağın tersine kayabilir (tur 19 delta d)")
+    sd = govde(ov, "private func shiftDomain(")
+    if "var start = domainStart.addingTimeInterval(delta)" not in sd or "var end = domainEnd.addingTimeInterval(delta)" not in sd:
+        l.append("shiftDomain: pencerenin iki ucu `delta` yönünde kaymıyor (kaydırma yönü bozulur, tur 19 delta d)")
+    # (e): `incele` dokunulan noktayı seçmezse artı imleci noktayı göstermez. Seçim, en yakın mum bulunduğu blokta
+    # ÜST düzeyde (koşula gömülemez) ve konum hesabından önce yazılır; inceleme başka değer yazmaz.
+    inc = govde(ov, "private func incele(_ konum: CGPoint, plot: CGRect)")
+    blk = govde(inc, "let idx = nearestIndex(to: date, in: items)")
+    ust_blk, d = [], 0
+    for satir in blk[blk.find("{") + 1:].splitlines():
+        if satir.strip() and d == 0:
+            ust_blk.append(satir.strip())
+        d += satir.count("{") - satir.count("}")
+    if "hoveredIndex = idx" not in ust_blk or (
+            "let xPos = proxy.position(forX: items[idx].day) ?? konum.x" in ust_blk
+            and ust_blk.index("hoveredIndex = idx") > ust_blk.index("let xPos = proxy.position(forX: items[idx].day) ?? konum.x")):
+        l.append("incele: dokunulan mum seçilmiyor (`hoveredIndex = idx` en yakın mum bloğunun üst düzeyinde, konumdan önce "
+                 "değil) — artı imleci noktayı göstermez (tur 19 delta e)")
+    yazimlar = [x.strip() for x in re.findall(r"hoveredIndex = [^\n]+", inc)]
+    if yazimlar != ["hoveredIndex = nil", "hoveredIndex = idx"]:
+        l.append(f"incele: seçim yalnız «plot dışı → nil» ve «en yakın mum → idx» yazmıyor ({yazimlar})")
     k = kod(h["katman"])
     sb = govde(k, "func gestureRecognizerShouldBegin(")
     pb = govde(kod(h["yon"]), "static func panBaslar(")

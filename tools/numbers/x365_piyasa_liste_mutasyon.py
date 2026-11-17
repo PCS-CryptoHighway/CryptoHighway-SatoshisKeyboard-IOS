@@ -95,6 +95,14 @@ MUTANTLAR = [
     ("M37 sekme boyu her geçişte yazılır", MARKET, "                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)\n", "", "D"),
     ("M38 pencere alt-nokta oynamasında yazılır", MARKET, "            guard abs(h - piyasaPencereBoyu) >= 1 else { return }   // X365: alt-nokta oynaması gövdeyi yeniden koşturmaz\n", "", "D"),
     # T — dokunma kararı (denetim tur 19 § 6: kopyada kaçan üç mutant + kardeşleri)
+    # denetim tur 19 delta D3: taban gövdesinden taşınmış iki satırın kaçağı
+    ("M60 kaydırma yönü ters (denetim d)", GRAFIK, "bySeconds: -Double(dx) * secPerPoint,", "bySeconds: Double(dx) * secPerPoint,", "L"),
+    ("M61 kaydırma yönü dx tanımında ters (d')", GRAFIK, "let dx: CGFloat = (cevirX - lastDragX)", "let dx: CGFloat = (lastDragX - cevirX)", "L"),
+    ("M62 shiftDomain ucu ters kayar (d'')", GRAFIK, "var end = domainEnd.addingTimeInterval(delta)", "var end = domainEnd.addingTimeInterval(-delta)", "L"),
+    ("M63 incele noktayı seçmez (denetim e)", GRAFIK, "            hoveredIndex = idx\n", "", "L"),
+    ("M64 incele seçimi koşula gömer (e')", GRAFIK, "            hoveredIndex = idx\n",
+     "            if idx < 0 { hoveredIndex = idx }\n", "L"),
+    ("M65 incele seçimi nil yazar (e'')", GRAFIK, "            hoveredIndex = idx\n", "            hoveredIndex = nil\n", "L"),
     ("M44 parmak kalkınca inceleme kapanmaz (denetim a)", KATMAN,
      "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: katman.bitti()\n",
      "            case .suruyor: katman.incele(g.location(in: g.view))\n            case .bitti: break\n", "T"),
