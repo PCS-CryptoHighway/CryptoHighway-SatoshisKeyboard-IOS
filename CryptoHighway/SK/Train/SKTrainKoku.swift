@@ -253,14 +253,28 @@ struct SKTrainKoku: View {
 
     // MARK: Üçlü sayaç — LESSONS · SCORECARD AVG · Daily Streak (KARAR 60)
 
+    // SAYAC-DIZILIM:BAS
+    /// X417 (TF 2017 son tarama 3 ✗6, `son-tarama-bb93d7ef/tr/w5-AX1-train.png`): AX1'de üç sayaç etiketi kesikti
+    /// («KARNE OR…», «DAILY ST…», «SCORECAR…»), «DERSLER» tam — aynı rolde iki görünüm. Üç kart yan yana kardeş kutudur:
+    /// Onay 292 kalem 5 kalıbı (X412 / X414 emsali `SKSigmaMerdiveni`): yan yana eşit üçte bir (`SKEsitIkiliDuzen`, ideal =
+    /// 3 × en geniş kart + aralık) ORTAK oranla 1 · 0,92 · 0,84 · 0,76; tabanda da sığmazsa alt alta (tam genişlik, aynı
+    /// sıra). Tetik ölçümdür (`ViewThatFits` ideal en), boy adı değil. Eksiltme yok.
     private func sayaclar(_ s: SKTrainHomeDTO.Sayaclar) -> some View {
-        HStack(spacing: normalizeWidth(8)) {
+        SKSigmaMerdiveni {
+            SKEsitIkiliDuzen(aralik: normalizeWidth(8)) { sayacUclusu(s) }
+        } tasarsa: {
+            VStack(spacing: normalizeWidth(8)) { sayacUclusu(s) }
+        }
+        .id(Self.ilerlemeCipasi)
+    }
+    // SAYAC-DIZILIM:SON
+
+    @ViewBuilder
+    private func sayacUclusu(_ s: SKTrainHomeDTO.Sayaclar) -> some View {
             sayac("LESSONS", "sk.train.bolum.dersler", TrueScale.exact(s.bitenDers, dil: AppLocale.paraDili))
             sayac("SCORECARD AVG", "sk.train.etiket.karneOrtalama", Self.karnePuani(s.karneOrtalamasi))
             // 0'da sayı değil ZeroLaw sözü — üst çubuğun seri çipiyle aynı rol (K10).
             sayac("Daily Streak", "sk.train.etiket.seri", s.dailyStreak > 0 ? TrueScale.exact(s.dailyStreak, dil: AppLocale.paraDili) : ZeroLaw.dayOne)
-        }
-        .id(Self.ilerlemeCipasi)
     }
 
     private func sayac(_ etiket: String, _ anahtar: String, _ deger: String) -> some View {

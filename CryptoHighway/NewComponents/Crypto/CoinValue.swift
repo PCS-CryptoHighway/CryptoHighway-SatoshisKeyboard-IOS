@@ -57,12 +57,58 @@ struct CoinValue: View {
 
     private var yuzdeMetni: String { changePct.map { SKSayi.yuzde($0, dil: AppLocale.paraDili) } ?? "—" }
 
+    // FIYAT-KARTI-DIZILIM:BAS
+    /// X417 (TF 2017 son tarama 3 ✗2, `son-tarama-bb93d7ef/tr/w3-AX1-pro.png`): AX1'de fiyat sütunu ile 24 saat tablosu
+    /// yan yana yarışıyordu — büyük fiyat iki satıra bölündü («63.979,» / «54»), 24sa değerleri bölündü («$65.455,0» /
+    /// «0»), sıkışan üst satırda CANLI / SANAL hapları iz koduyla üst üste bindi. Onay 292 kalem 5 kalıbı «sığmazsa alt
+    /// alta» (emsal `SKEmirKutuDuzeni` · `Probabilities` 1.g A): tetik ÖLÇÜMDÜR, boy adı değil — fiyatın ve 24 saat
+    /// tablosunun DOĞAL enleri (gizli, kısıtsız kopya) + sütun aralığı kartın enine sığmıyorsa tablo fiyatın ALTINA iner
+    /// (aynı sıra, sağa yaslı; eksiltme yok). Kart eni iki dizilimde aynıdır (ölçü dizilime bağlı değil, salınım yok).
+    static let sutunAraligi: CGFloat = 8
+    static func altAlta(fiyat: CGFloat, tablo: CGFloat, kart: CGFloat) -> Bool {
+        guard fiyat > 0, tablo > 0, kart > 0 else { return false }
+        return fiyat + sutunAraligi + tablo > kart
+    }
+    // FIYAT-KARTI-DIZILIM:SON
+    /// Büyük fiyatın yazısı — çizim ve ölçü kopyası aynı (tek site).
+    private static var fiyatYazisi: Font { .inter(normalize(32), weight: .bold) }
+    @State private var fiyatDogal: CGFloat = 0
+    @State private var tabloDogal: CGFloat = 0
+    @State private var kartEni: CGFloat = 0
+    private var altAltaDizilim: Bool { Self.altAlta(fiyat: fiyatDogal, tablo: tabloDogal, kart: kartEni) }
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                // ÜST SATIR — nokta (canlı nabız) + dolar işareti + SIMULATED
-                // (kullanıcı: nokta ve $ olduğu yerde kalsın, rakamlar alt satırda).
-                HStack(alignment: .center, spacing: normalizeWidth(6)) {
+        Group {
+            if altAltaDizilim {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    fiyatSutunu(merdivenli: true)
+                    istatistikSutunu
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                // Bugünkü dizilim aynen (L'de piksel aynı).
+                HStack {
+                    fiyatSutunu(merdivenli: false)
+                    Spacer()
+                    istatistikSutunu
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { kartEni = $0 }
+        .onChange(of: price) { old, new in
+            guard new != old, old != 0 else { lastTickPrice = new; return }
+            tickUp = new >= lastTickPrice
+            lastTickPrice = new
+            tickFlash = 1
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tickFlash = 0 }
+        }
+        .onAppear { lastTickPrice = price }
+    }
+
+    /// Üst satırın öğeleri — canlı nabız + dolar işareti (kullanıcı: nokta ve $ olduğu yerde kalsın, rakamlar alt satırda).
+    @ViewBuilder
+    private var nabizVeDolar: some View {
                     // Canlı nabız — tick geldikçe yön rengiyle atar.
                     Circle()
                         .fill(tickColor)
@@ -75,7 +121,11 @@ struct CoinValue: View {
                         .font(.inter(normalize(32), weight: .bold))
                         .foregroundStyle(Color.rdlMetin)
                         .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)
+    }
 
+    /// Üst satırın rozetleri + kaynak izi — merdivenin iki basamağı da AYNI sırayı çizer (X414 `grafikRozetleri` emsali).
+    @ViewBuilder
+    private var rozetlerVeIz: some View {
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
                     // 🔴 AÇIKÇA İŞARETLİ OLMAK OKUNABİLİR OLMAKTIR (2026-09-15 · 21.237)
                     //    Türetildi (zemin kareden + `colorTextDark`=#FFFFFF):
@@ -105,25 +155,53 @@ struct CoinValue: View {
                     // kartın grafiğindeki filigranın "FROM LIVE MARKET DATA"
                     // iddiası bu kayda dayanır. Sahne yoksa (Classic) çizilmez.
                     SKIzKodu("FKEZ4MKK")
+    }
+
+    /// Fiyat sütunu. `merdivenli` (yalnız alt alta dizilimde, sütun tam genişlik): üst satır X414 emsaliyle
+    /// (`SKTerminalKoku` Fun başlığı) `SKSigmaMerdiveni` — ortak oranla 1 → 0,76; tabanda da sığmazsa nabız + $ kendi
+    /// satırında, rozetler ve iz kodu altında aynı sırayla (hap koda binmez). Yan yana dizilimde satır bugünkü gibi.
+    private func fiyatSutunu(merdivenli: Bool) -> some View {
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                // ÜST SATIR — nokta (canlı nabız) + dolar işareti + SIMULATED
+                // (kullanıcı: nokta ve $ olduğu yerde kalsın, rakamlar alt satırda).
+                if merdivenli {
+                    SKSigmaMerdiveni {
+                        HStack(alignment: .center, spacing: normalizeWidth(6)) {
+                            nabizVeDolar
+                            rozetlerVeIz
+                        }
+                    } tasarsa: {
+                        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                            HStack(alignment: .center, spacing: normalizeWidth(6)) { nabizVeDolar }
+                            HStack(alignment: .center, spacing: normalizeWidth(6)) { rozetlerVeIz }
+                        }
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: normalizeWidth(6)) {
+                        nabizVeDolar
+                        rozetlerVeIz
+                    }
                 }
-                .onChange(of: price) { old, new in
-                    guard new != old, old != 0 else { lastTickPrice = new; return }
-                    tickUp = new >= lastTickPrice
-                    lastTickPrice = new
-                    tickFlash = 1
-                    withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tickFlash = 0 }
-                }
-                .onAppear { lastTickPrice = price }
 
                 // ALT SATIR — rakamlar (kullanıcı: bir alt satırda dursun). $ üstte.
+                // X417: sayı kırılmaz, küçülür (tek satır sözleşmesi; `SKYuzeyDegeri` notu).
                 Text(priceDigits(price))
-                    .font(.inter(normalize(32), weight: .bold))
+                    .font(Self.fiyatYazisi)
                     .foregroundStyle(Color.rdlMetin)
+                    .skTekSatir()
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.3), value: price)
                     .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
                     // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır (X256: `SKTikIsiltisi`).
                     .skTikIsiltisi(tickColor, guc: 0.38, yaricap: normalize(6), flash: tickFlash)
+                    // X417 ölçü kopyası: fiyatın doğal eni (kısıtsız, çizilmez; dizilim kararı).
+                    .background {
+                        Text(priceDigits(price))
+                            .font(Self.fiyatYazisi)
+                            .fixedSize()
+                            .hidden()
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { fiyatDogal = $0 }
+                    }
 
                 HStack {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
@@ -153,13 +231,25 @@ struct CoinValue: View {
                         .sk24SaatSesi(yuzdeMetni, bekleniyor: changePct == nil && yuzdeBekleniyor, kalici: yuzdeKalici)   // Onay 291 kalem 2 · Onay 292 kalem 2
                 }
             }
+    }
 
-            Spacer()
-
-            // KAYNAK İZİ — 24 saatlik hacim / en yüksek / en düşük CoinGecko
-            // kaydından; kod bloğun başında, değerlerin satırını genişletmez.
+    // KAYNAK İZİ — 24 saatlik hacim / en yüksek / en düşük CoinGecko
+    // kaydından; kod bloğun başında, değerlerin satırını genişletmez.
+    private var istatistikSutunu: some View {
             VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                 SKIzKodu("FKY52M35")
+                istatistikTablosu
+                    // X417 ölçü kopyası: tablonun doğal eni (iz kodu girmez: kopyası balon kaydı açmasın).
+                    .background {
+                        istatistikTablosu
+                            .fixedSize()
+                            .hidden()
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tabloDogal = $0 }
+                    }
+            }
+    }
+
+    private var istatistikTablosu: some View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text(AppLocale.t("24h Vol"))
@@ -187,8 +277,6 @@ struct CoinValue: View {
                             .foregroundStyle(Color.rdlMetin)
                     }
                 }
-            }
-        }
     }
 
     /// Fiyatın YALNIZ rakam kısmı ($ olmadan) — alt satırda gösterilir ($ üstte).

@@ -87,8 +87,14 @@ struct KeyNetworkSerit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             baslikSatiri
-            alan("wayin.key.label", KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik))
-            alan("wayin.opens.label", KeyNetworkMetin.t(kimlik.kok + ".opens"))
+            // X417 (TF 2017 son tarama 3 ✗3, `son-tarama-bb93d7ef/tr/w5-AX1-pro-asagi.png`): etiket sütunu sabit 52 pt idi;
+            // AX1'de «ANAHTAR» / «AÇILAN» kelime ortasından bölündü («ANAHT/AR», «AÇILA/N»). Kelime ortası bölünme hiçbir
+            // yerde olmaz (X415 düğüm ızgarası emsali: ölçü İDEAL endir). İki satır tek `Grid`: etiket sütunu iki etiketin
+            // en genişi kadar (en az bugünkü 52 pt → L'de aynı), etiket kendi doğal eninde tek satır; değer kalanı alıp sarar.
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(8), verticalSpacing: normalizeHeight(4)) {
+                alan("wayin.key.label", KeyNetworkMetin.cogul(kimlik.kok + ".key", kimlik.esik))
+                alan("wayin.opens.label", KeyNetworkMetin.t(kimlik.kok + ".opens"))
+            }
             if let hal = bilinmeyen {
                 SKYuzeyDurumu(metin: hal.metin)
             } else if !kapi.acik {
@@ -136,15 +142,18 @@ struct KeyNetworkSerit: View {
     }
 
     private func alan(_ etiket: String, _ deger: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+        GridRow(alignment: .firstTextBaseline) {
             Text(KeyNetworkMetin.t(etiket))
                 .rdlYazi(.satir)
                 .foregroundStyle(Color.rdlSolukIkincil)
-                .frame(width: normalizeWidth(52), alignment: .leading)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: normalizeWidth(52), alignment: .leading)
             Text(deger)
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
                 .foregroundStyle(Color.rdlMetin.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

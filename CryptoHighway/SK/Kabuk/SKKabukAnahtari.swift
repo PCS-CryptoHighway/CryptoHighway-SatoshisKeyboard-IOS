@@ -53,12 +53,21 @@ struct SKKabukAnahtari: View {
                     .foregroundStyle(Color.rdlSoluk)
             }
 
-            HStack(spacing: 0) {
+            // X417 (TF 2017 son tarama 3 ✗7, `son-tarama-bb93d7ef/tr/w5-AX1-cekmece.png` · `en/w6-AX1-drawer.png`): AX1'de
+            // «SATOSHI'S KE…» kesikti, «CLASSIC» tam boyda — aynı rolde iki görünüm. Pro dilim kontrolüyle aynı rol ve aynı
+            // kural (`DoctrineSegmentedControl.dizilim`, Onay 294 · 1.d ortak oran + Onay 292 kalem 5 «sığmazsa alt alta»):
+            // iki ad TEK oranla şerit merdiveninde küçülür; tabanda da yarıma sığmazsa yakalar alt alta (tam genişlik, aynı
+            // sıra). Tek tek `minimumScaleFactor` YOK.
+            let d = duzen
+            let yerlesim = d.altAlta ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+            yerlesim {
                 ForEach(KabukModu.allCases, id: \.self) { kabuk in
-                    yaka(kabuk)
+                    yaka(kabuk, oran: d.oran)
                 }
             }
             .padding(RDLOlcu.seritKapPayi)   // X60-G · ölçeksiz kap payı: dış boy her ekranda 48
+            .background { olcuKopyalari }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { kontrolEni = $0 }
             // §0.3 rol tablosu: birincil düğme köşesi (ray pilinin aynısı).
             .overlay(
                 RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
@@ -69,15 +78,42 @@ struct SKKabukAnahtari: View {
         }
     }
 
-    private func yaka(_ kabuk: KabukModu) -> some View {
+    @State private var adEnleri: [KabukModu: CGFloat] = [:]
+    private var adDogal: CGFloat { adEnleri.values.max() ?? 0 }
+    @State private var kontrolEni: CGFloat = 0
+    /// Yakanın iç payı yok (yazı dilimin ortasında); kap payı kontrolün kendi dolgusu (`kontrolEni` onu da içerir).
+    private var duzen: (oran: CGFloat, altAlta: Bool) {
+        DoctrineSegmentedControl.dizilim(dogal: adDogal, kontrol: kontrolEni, adet: KabukModu.allCases.count,
+                                         icPay: 0, aralik: 0, kapPayi: RDLOlcu.seritKapPayi)
+    }
+
+    /// X417 ölçü kopyaları: ölçek 1, kısıtsız, çizilmez (ortak oranın doğal eni; dizilimden bağımsız).
+    private var olcuKopyalari: some View {
+        ZStack {
+            ForEach(KabukModu.allCases, id: \.self) { kabuk in
+                Text(AppLocale.t(kabuk.dilAnahtari, value: kabuk.etiket))
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+                    .environment(\.skYaziOlcegi, 1)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { adEnleri[kabuk] = $0 }
+            }
+        }
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    private func yaka(_ kabuk: KabukModu, oran: CGFloat) -> some View {
         let secili = kabuk == secim.mod
         return Button {
             hapticFeedback(style: .light)
             degistir(kabuk)
         } label: {
+            // X417: ORTAK oran (`oran`); sözleşmenin tabanı yalnız oran seçildikten sonra kalan güvence (oran sığanı seçer).
             Text(AppLocale.t(kabuk.dilAnahtari, value: kabuk.etiket))
                 .rdlYazi(.rozet)
                 .skTekSatir()
+                .environment(\.skYaziOlcegi, oran)
                 .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                 // X60-G (547 çapraz C7): dilim yazı + 2×6 ölçekli dolgu idi → SE 18 pt, 402 pt 22 pt.
                 // Pro'daki `DoctrineSegmentedControl` ile aynı rol: dilim dokunma tabanı (44, ölçeksiz),

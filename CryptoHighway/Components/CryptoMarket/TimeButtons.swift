@@ -44,6 +44,12 @@ struct AralikKomsuPayi: Equatable {
     static let yok = AralikKomsuPayi(ust: 0, alt: 0)
 }
 
+/// X417 — aralık çip satırının doğal eni (`TimeButtons` yazar, `TimeSelect` okur).
+struct AralikSatiriDogalEni: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 struct TimeButtons: View {
     @Binding var intervals: Set<String>
     @Binding var selectedTime: String
@@ -152,6 +158,11 @@ struct TimeButtons: View {
                                 .accessibilityAddTraits(selectedTime == time ? .isSelected : [])
                             }
                         }
+                        // X417: çip satırının DOĞAL eni (kaydırmanın içinde kısıtsız) — `TimeSelect` iz kodunu yanına mı altına
+                        // mı koyacağını bununla ölçer. Çizim aynı.
+                        .background(GeometryReader { g in
+                            Color.clear.preference(key: AralikSatiriDogalEni.self, value: g.size.width)
+                        })
                     }
                     .frame(height: RDLOlcu.dokunmaTabani)
                     .padding(.leading, -ilkTasma)
