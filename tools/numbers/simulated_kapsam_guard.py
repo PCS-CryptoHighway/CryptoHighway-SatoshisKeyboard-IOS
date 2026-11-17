@@ -151,10 +151,11 @@ VIEW_TIPI = re.compile(r"struct\s+(\w+)\s*:\s*View\b")
 #   kuralının aynısı, bir kat yukarı. Kapananlar: LivePriceText ·
 #   LeverageLimitMarket · TradesCard · ProSearchView (ölü) ·
 #   TerminalCaravanView.
-BORC_TABANI = 6
+# 🔴 MANDAL SIKILDI 6 → 5 (2026-11-17 · X378). `Components/Signal/Probabilities.swift` fiyat yüzeyi değil artık:
+#   MTPI / LTPI iki haneli endeks basıyor (e620e7ae, X289 B43); nöbet «BORÇ ERİDİ 6 → 5» diyordu (5cedb065'te de).
+BORC_TABANI = 5
 BORC_ADLARI = {
     "Components/CryptoMarket/Positions/PositionsCard.swift",
-    "Components/Signal/Probabilities.swift",
     "NewComponents/Sheets/PriceSheet.swift",
     "NewComponents/Terminal/TerminalCashCard.swift",
     "NewComponents/Terminal/TerminalCashCardInfo.swift",
