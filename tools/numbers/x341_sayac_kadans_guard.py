@@ -124,6 +124,16 @@ print("S2d", adimlar(kalan: 3630))
 print("S2e", adimlar(kalan: nil))
 print("S2i", adimlar(kalan: nil, saniyelik: true))
 print("S2j", adimlar(kalan: 9 * 3600, n: 2, saniyelik: true))
+// S2k · S2l (X347b, denetim tur 14 delta): bitiş DEĞERDEN değere geçince kimlik değişir; aynı bitişin (kalan saniye tam
+// sayıya kırpılarak kurulan) hâlleri aynı kimlik. Eski turun takvimi geçmiş bitişte 60 sn adım verir (donma), yeni bitişle
+// kurulan takvim saniyelik başlar — kapı kimlik değiştirince saniye donmaz.
+do {
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    let eski = CountdownSchedule(deadline: t0.addingTimeInterval(-5)), yeni = CountdownSchedule(deadline: t0.addingTimeInterval(60))
+    let kirpik = CountdownSchedule(deadline: t0.addingTimeInterval(0.4).addingTimeInterval(TimeInterval(Int(59.6))))
+    print("S2k", eski.kimlik != yeni.kimlik, kirpik.kimlik == yeni.kimlik, CountdownSchedule(deadline: nil).kimlik == nil, yeni.kimlik != nil)
+    print("S2l", adimlar(kalan: -5), adimlar(kalan: 60))
+}
 print("S2f", adimlar(kalan: -5))
 print("S2g", adimlar(kalan: 9 * 3600, mod: .lowFrequency))
 print("S2h", adimlar(kalan: 369, n: 4))
@@ -139,7 +149,7 @@ print("S4", CountdownCadence.saniyeBasilir(kalan: 300), CountdownCadence.saniyeB
 BEKLENEN = {
     "S1": "0 ",
     "S2a": "[11, 60, 60, 60]", "S2b": "[1, 10, 10]", "S2c": "[1, 1, 1]", "S2d": "[30, 1, 10]",
-    "S2e": "[]", "S2i": "[1, 1, 1]", "S2j": "[1, 60]", "S2f": "[60, 60, 60]", "S2g": "[60, 60, 60]", "S2h": "[10, 10, 10, 10]",
+    "S2e": "[]", "S2i": "[1, 1, 1]", "S2j": "[1, 60]", "S2k": "true true true true", "S2l": "[60, 60, 60] [1, 1, 1]", "S2f": "[60, 60, 60]", "S2g": "[60, 60, 60]", "S2h": "[10, 10, 10, 10]",
     "S3tr": "9 sa 22 dk | 9 sa 21 dk | 9 sa 20 dk | 9 sa 19 dk",
     "S3es": "6 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 5 dk | 00:05:00 | 00:04:59 | 00:04:58",
     "S3en": "9h 22m | 9h 21m | 9h 20m | 9h 19m",

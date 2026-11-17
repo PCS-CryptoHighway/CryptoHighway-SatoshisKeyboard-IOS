@@ -123,6 +123,7 @@ YAPRAK_BOYU = YAPRAK_BILESEN + ("SK/Arena/SKArenaRoyaleEkrani.swift", P08, ITKI,
 DOGRUDAN_TAKVIM = {YAYMA: 1}
 YAPRAK_CAGRI = {"Text", "SKOlcekCubugu", "SKRozet", "String", "Int", "Double", "TimeInterval", "Date", "max", "min",
                 "skParaYonRengi", "sayiSabiti"}
+YAPRAK_DEGER_YONTEMI = {"timeIntervalSince", "map", "baslangicaKalan", "saniye", "beklenen", "simdi", "addingTimeInterval", "rounded"}
 YAPRAK_CAGRI_IZIN = {("SK/Arena/SKArenaDuelEkrani.swift", "sutun"): "«waited» sütunu: etiket + değer, iki `Text` (kart değil)"}
 YAPRAK_KAP = re.compile(r"\b(?:VStack|HStack|ZStack|LazyVStack|LazyHStack|LazyVGrid|ForEach|ScrollView|SKYuzeyKarti|SKAksiyonTusu|Button)\b")
 # L · tek satır sözleşmesi dışı (dosya, satır parçası) → gerekçe.
@@ -497,7 +498,12 @@ def main() -> int:
             yasa("C", not kap, f"{yer}: geri sayım takviminde kap / kart / tuş ({', '.join(kap)}) — bütün kart her tikte kurulur")
             # Denetim tur 14: kart gövdesi bir işleve taşınıp yaprakta çağrılırsa (`{ an in govde(an) }`) boy yasası görmez.
             # Yaprakta serbest çağrı yalnız `Text` / çubuk / rozet ve değer kurucuları; gerekçeli istisna `YAPRAK_CAGRI_IZIN`.
-            for cagri in sorted(set(re.findall(r"(?<![.\w])([A-Za-z_]\w*)\(", ic))):
+            # Noktalı çağrı da (denetim tur 14 delta): `self.govde(an)` / `Self.kart(…)` serbest çağrı sayılır; küçük harfli alıcıda
+            # yalnız değer okuyan yöntemler.
+            for alici, yontem in set(re.findall(r"\b([a-z]\w*)\.([A-Za-z_]\w*)\(", ic)):
+                if alici not in ("self",) and yontem not in YAPRAK_DEGER_YONTEMI:
+                    yasa("C", False, f"{yer}: geri sayım yaprağında `{alici}.{yontem}(` — yaprak yalnız `Text` / çubuk / rozet çizer")
+            for cagri in sorted(set(re.findall(r"(?:(?<![.\w])|\b(?:self|Self)\.)([A-Za-z_]\w*)\(", ic))):
                 if cagri not in YAPRAK_CAGRI and (rel, cagri) not in YAPRAK_CAGRI_IZIN:
                     yasa("C", False, f"{yer}: geri sayım yaprağında `{cagri}(` — yaprak yalnız `Text` / `SKOlcekCubugu` / `SKRozet` çizer (gövde işlevi kart kurar)")
     yasa("V", yaprak_sayisi >= 14, f"yaprak boyu taranan takvim {yaprak_sayisi} < 14 (tarama kör)")
@@ -508,11 +514,32 @@ def main() -> int:
     # B2 · bilinmeyen → bilinen geçişinde takvim yeniden kurulur (denetim tur 14): kimlik bitişin bilinip bilinmemesine bağlı,
     # tek yerde (`SKSayacTakvimi`); geri sayım takvimi doğrudan `TimelineView`le kurulmaz (izin: bayt çivili P06, bitişi hep bilinen).
     sk = bosluksuz(blok(kd, "struct SKSayacTakvimi<Icerik: View>: View {"))
-    yasa("B", "TimelineView(takvim){icerik($0)}.id(takvim.deadline==nil)" in sk,
-         "`SKSayacTakvimi` kimliği bitişin bilinip bilinmemesine bağlı değil (`.id(takvim.deadline == nil)`) — bitiş sonradan gelince sayaç donar")
+    yasa("B", "TimelineView(takvim){icerik($0)}.id(takvim.kimlik)" in sk,
+         "`SKSayacTakvimi` kimliği bitişin DEĞERİNE bağlı değil (`.id(takvim.kimlik)`) — bitiş değişince eski yineleyici 60 sn'lik adımda kalır")
+    yasa("B", "varkimlik:Double?{deadline.map{$0.timeIntervalSince1970.rounded(.up)}}" in bosluksuz(sch),
+         "`CountdownSchedule.kimlik` bitişin tam saniyesi (yukarı) değil")
     for rel, t in kodlar.items():
+        # Geri sayım takvimi değişkenle de kurulamaz (`TimelineView(takvim)` yalnız kapının içinde): izinli argümanlar dışında 0.
+        for m in re.finditer(r"TimelineView\(\s*([^\s{]{0,40})", t):
+            arg = m.group(1)
+            if arg.startswith((".periodic(", ".animation", ".explicit(", "PnlYasTakvimi(", ".everyMinute")):
+                continue
+            yer = f"{rel}:{t.count(chr(10), 0, m.start()) + 1}"
+            izin = (rel == KADANS and arg.startswith("takvim)")) or (rel == YAYMA and arg.startswith("CountdownSchedule("))
+            yasa("B", izin, f"{yer}: geri sayım takvimi doğrudan `TimelineView({arg[:30]}…)` — `SKSayacTakvimi` kimlik geçişini taşır")
         n = len(re.findall(r"TimelineView\((?:\.countdown\(|CountdownSchedule\()", t))
         yasa("B", n == DOGRUDAN_TAKVIM.get(rel, 0), f"{rel}: geri sayım takvimi doğrudan `TimelineView` ile ({n}; izin {DOGRUDAN_TAKVIM.get(rel, 0)}) — `SKSayacTakvimi` kimlik geçişini taşır")
+        # Anlık (`.explicit`) takvim anlarını kurulumda sabitler: kimliği o anlara bağlı (`.id(…)`) olmalı.
+        for m in re.finditer(r"TimelineView\(\.explicit\(", t):
+            j = t.find("{", m.end())
+            d, k = 0, j
+            while k < len(t):
+                d += t[k] == "{"
+                d -= t[k] == "}"
+                if d == 0:
+                    break
+                k += 1
+            yasa("B", t[k + 1:].lstrip().startswith(".id("), f"{rel}:{t.count(chr(10), 0, m.start()) + 1}: anlık takvim kimliksiz — bitiş değişince eski anlarda kalır (`.id(…)`)")
     yasa("V", sum(t.count("SKSayacTakvimi(") for t in kodlar.values()) >= 45, "`SKSayacTakvimi` çağrısı < 45 (tarama kör)")
     for rel, t in kodlar.items():
         n = len(re.findall(r"CountdownSchedule\(deadline: nil\b", t))

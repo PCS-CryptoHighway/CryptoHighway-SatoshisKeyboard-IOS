@@ -69,6 +69,8 @@ MUTANTLAR = [
     ("M23 canlı sayaç `.ledger`ı doğrudan basar", ROYALE, "kalan.map { SKM3Bicim.geriSayim($0) }", "kalan.map { TimeWindow.ledger(Int($0)) }", "U"),
     ("M25 bilinmeyen bitişte takvim yine saniyelik (X347b)", KADANS, "            if durur { return nil }\n", "", "S"),
     ("M26 saniyelik bayrağı etkisiz (geçen süre donar)", KADANS, "        let durur = deadline == nil && !saniyelik\n", "        let durur = deadline == nil\n", "S"),
+    ("M27 kimlik aşağı yuvarlar (kırpılmış kalanla kurulan bitiş her gövdede kimlik değiştirir)", KADANS, "$0.timeIntervalSince1970.rounded(.up)", "$0.timeIntervalSince1970.rounded(.down)", "S"),
+    ("M28 kimlik bitişin değerini görmez", KADANS, "var kimlik: Double? { deadline.map { $0.timeIntervalSince1970.rounded(.up) } }", "var kimlik: Double? { deadline.map { _ in 0 } }", "S"),
     ("KONTROL yorum satırı", KADANS, "enum CountdownCadence {", "// kontrol\nenum CountdownCadence {", None),
 ]
 
