@@ -1,3 +1,12 @@
+## 2026-11-19 · iOS #190 (E03) · Classic Profil › «Sales / Bid» satırı geri döndü · dal `sk-e03-profil-trade` ← origin/sk 638736ea · worktree `IOS-e03-profil-trade` · **push yok, iniş orkestranın**
+
+- **Kök:** b1169bdf1 (2026-06-26) satırı «Trade.swift ulaşılamaz ölü kod» diye sökmüştü; resmi CH `main` 36f8aff3 `Profile.swift:80-92`'de satır duruyor ve `.trade` bugün dört yerden açılıyor → eksiltme.
+- **Onarım:** `Profile.swift` — KALDIRILDI yorumu yerine resmi satır aynen (`CalendarBlank` · `"Sales / Bid"` · `vm.tradeAskSection` · `router.pushTrade()`), `IdentityShowcaseCard` ile Inventory arasında. Yeni anahtar yok («Satışlar / Teklifler» KARAR 103 tablosunda). `ProfileItem.swift` boş durum CTA'sı «Pazarı aç / Open the market» → `router.pushMarket()` (önce Trade'e gidiyordu: metin ≠ varış). `tools/i18n/c20_baseline.txt` 326 → 325 (yetim cümle-anahtar «Sales / Bid» artık kullanılıyor; `strings_doctor --strict --yaz`).
+- **Kanıt:** `git grep "Sales / Bid"` Profile.swift 1 · `KALDIRILDI (store→marketplace` 0. Debug build ✓ (generic iOS Simulator), pinler temiz. Filo: bkz. issue yorumu.
+- **Kareler** `TF-2017-kanit/e03-profil-trade-kare/` (geçici UITest, commit edilmedi; çıktı `e03-uitest.log`): TR + EN Profil (Cüzdan → Satışlar / Teklifler → Envanter) · satıra dokunuş → İŞLEM / TRADE · ok → «Henüz satış yok» + «PAZARI AÇ» · CTA → CryptoMarket (canlı BTC). `montaj.png` yan yana + M0 «CH › Me · Profile» (M0 taslağında Wallet ve Sales / Bid satırı çizilmemiş; resmi kaynak koddaki satır).
+- **Dört başlık:** görünüm: satır yerinde, komşularla aynı rol · dokunuş: Trade açılıyor; boş CTA pazara gidiyor · boş durum ölçüldü, **dolu durum ölçülemedi** (hesapta satış yok; ilan açmak gerçek yazım) · akıcılık **ölçülemedi** (xctrace koşulmadı).
+- **Ölçülemedi:** resmi 1.3 uygulamasının çalışan Profil karesi (yalnız kod kanıtı) · dolu durum · kaydırma perf. Not: `-uiProbe primer` rotası «İki para» sayfasını da açıyor ve pazara geçişte yeniden görünüyor — rota artığı, bu işin kapsamı değil. «Requests» sekmesi eski `storeItemBid` tablosunu okuyor → ayrı issue (gövdedeki not).
+
 ## 2026-11-19 · iOS #266 · kayıt sonrası geçiş izin okumasını beklemiyor · dal `sk-266-kayit-gecis` ← bbadec94 · worktree `IOS-266-kayit-gecis` · **push yok, iniş orkestranın**
 
 - **Kapanan aday:** Tur 10 (bu dosyada «Aday (dokunulmadı): `StartView.registerDeviceIfNotificationsAlreadyGranted`…») ve Tur 11 adım 3 («StartView onSignedIn adayına dokunulmadı»).

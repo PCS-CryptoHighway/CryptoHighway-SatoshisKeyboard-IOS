@@ -227,7 +227,9 @@ struct ProfileItem: View {
                     title: AppLocale.t("sales.empty.title"),
                     subtitle: AppLocale.t("sales.empty.reason"),
                     actionTitle: AppLocale.t("sales.empty.cta"),
-                    action: { router.pushTrade() }
+                    // E03 (#190): «Pazarı aç» metni Trade'e gidiyordu (metin ≠ varış);
+                    // varış artık pazarın kendisi.
+                    action: { router.pushMarket() }
                 )
             } else {
                 // 🔴 İÇ KAP SÖKÜLDÜ (2026-09-15 · hüküm 21.241 · kapsam taraması)
