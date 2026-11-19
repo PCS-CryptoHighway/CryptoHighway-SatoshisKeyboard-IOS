@@ -378,6 +378,27 @@ struct Market: View {
         return min(tasarim, max(normalizeHeight(180), sigan))
     }
 
+    // PIYASA-BAS-TOPLANMA:BAS
+    /// X420 (TF 2017 tarama 4 ✗1 · alfa kararı 11-19 «B1»): AX1'de sabit alt blok (beyan şeridi + emir kontrolleri) ekranın
+    /// alt yarısını tutar; baş (çubuk + başlık + skor) açıkken grafiğe ≈ 80 pt kalıyor, altı şeridin arkasında görünüyor,
+    /// Pozisyonlar satırı ve Kapat düğmeleri ekran dışında kalıyordu (`TF-2017-kanit/x420-ax1/celiski/a1`). Sabit bantlar
+    /// KARAR'la yerinde (GEREK-0159 · DERSLER KARAR ek (j)); onun yerine baş TOPLANMIŞ açılır: sayfa bir kez başın boyu
+    /// kadar kaymış başlar (oyuncunun kendi kaydırmasıyla aynı hâl; yukarı kaydırınca baş geri gelir). Tetik ÖLÇÜMDÜR, boy
+    /// adı değil: baş açıkken asgari grafik + sekme başlığı pencereye sığmıyorsa. Ölçü eksikse (0) toplanmaz.
+    static func basToplanir(pencere: CGFloat, grafikTepesi: CGFloat, sekme: CGFloat, bas: CGFloat,
+                            bosluk: CGFloat, asgariGrafik: CGFloat) -> Bool {
+        guard pencere > 0, grafikTepesi > 0, sekme > 0, bas > 0, asgariGrafik > 0 else { return false }
+        return pencere - grafikTepesi - bosluk - sekme < asgariGrafik
+    }
+    // PIYASA-BAS-TOPLANMA:SON
+    /// X420: açılışta baş toplanır mı — yalnız baş kayabiliyorken (SK · iOS 18+), klavye kapalıyken ve kuruluş bitince
+    /// (son kademe: liste yerindeyken; ölçüldü — sekme başlığının kademesinde içerik kısa, kaydırma ≈ 45 pt'de kırpılıyor).
+    private var acilistaBasToplanir: Bool {
+        guard basUzanir, keyboard.height == 0, kademe >= Self.sonKademe else { return false }
+        return Self.basToplanir(pencere: piyasaPencereBoyu, grafikTepesi: piyasaGrafikTepesi, sekme: piyasaSekmeBoyu,
+                                bas: piyasaBasBoyu, bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))
+    }
+
     private func mainScrollView(proxy: ScrollViewProxy) -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -469,6 +490,8 @@ struct Market: View {
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).
         .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))
+        // X420 — toplanmış açılış: ölçüler gelince, animasyonsuz (ekran böyle açılır); oyuncu dokununca konum onundur.
+        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu))
         .refreshable {
             await handlePullToRefresh()
         }
@@ -891,6 +914,58 @@ struct PiyasaBasOkuyucu: ViewModifier {
             }
         } else {
             content
+        }
+    }
+}
+
+/// X420 — toplanmış açılış (`Market.basToplanir`): kap başın boyu kadar kaymış başlar (oyuncu dokunana dek). Kaydırma, içerik o kadar
+/// kayabilecek boya gelince yapılır (ölçüldü: kuruluş kademelerinde içerik kısayken konum ≈ 45 pt'de kırpılıyordu).
+/// Animasyon yok; baş `PiyasaBasOkuyucu` üstünden kendi kanalıyla kayar. iOS 17'de hiçbir şey yapmaz (`basUzanir` kapalı).
+struct PiyasaBasToplayici: ViewModifier {
+    let toplanir: Bool
+    let boy: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.modifier(Govde(toplanir: toplanir, boy: boy))
+        } else {
+            content
+        }
+    }
+
+    @available(iOS 18.0, *)
+    private struct Govde: ViewModifier {
+        let toplanir: Bool
+        let boy: CGFloat
+        @State private var konum = ScrollPosition()
+        @State private var kayabilir = false
+        /// Oyuncu kaydırmaya dokundu: bundan sonra konum onundur, toplanma yeniden uygulanmaz.
+        @State private var dokunuldu = false
+
+        func body(content: Content) -> some View {
+            content
+                .scrollPosition($konum)
+                // Kayabilecek boy içerik paylarıyla (beyan şeridi `safeAreaInset` alt payıdır): paysız hesap EN'de «yetmez»
+                // deyip toplanmayı yarıda bırakıyordu (ölçüldü: skor satırı tepede kaldı, Close satırı şeridin arkasında).
+                .onScrollGeometryChange(for: Bool.self) { g in
+                    boy > 0 && g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height >= boy
+                } action: { _, yeter in
+                    kayabilir = yeter
+                }
+                .onScrollPhaseChange { _, yeni in
+                    if yeni == .interacting { dokunuldu = true }
+                }
+                // Baş ya da içerik açılıştan sonra büyürse (skor satırı · liste geç gelir; ölçüldü: EN'de ilk kaydırma
+                // başın eski boyuyla yarım kalıyordu) oyuncu dokunana dek yeni boya göre yeniden toplanır.
+                .onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy), initial: true) { _, h in
+                    guard h.hazir, !dokunuldu else { return }
+                    konum.scrollTo(y: h.boy)
+                }
+        }
+
+        private struct Hedef: Equatable {
+            let hazir: Bool
+            let boy: CGFloat
         }
     }
 }

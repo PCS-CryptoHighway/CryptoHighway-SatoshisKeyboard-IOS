@@ -1,3 +1,13 @@
+## 2026-11-19 · iOS #259 · X420 · ✗1 «B1» uygulandı (alfa kararı 11-19, #259 yorumu) · dal `sk-x420-ax1-piyasa-2` · **push yok**
+
+- **Ne:** AX1'de Piyasa'nın başı (çubuk + başlık + skor) TOPLANMIŞ açılır. Tetik ölçüm (`Market.basToplanir`): baş açıkken asgari grafik (180) + sekme başlığı pencereye sığmıyorsa. Uygulayıcı `PiyasaBasToplayici` (iOS 18+, SK): içerik başın boyu kadar kayabilecekken animasyonsuz `scrollTo(y:)`; oyuncu kaydırmaya dokununca bırakır. Classic / iOS 17 / L: değişmez (kural L ölçülerinde `false`; kare `tr-L-piyasa-acilis` baş açık).
+- **Kare (`TF-2017-kanit/x420-ax1/sonra/`):** TR `tr-AX1-piyasa-acilis` — grafik tam, saat etiketleri tam, «Pozisyonlar · Emirler · İşlemler» + Short / Long / Tümünü Kapat görünür, şerit grafiğe binmiyor ✓ · `tr-AX1-piyasa-asagi-kaydirildi-bas-geri` — aşağı kaydırınca baş geri geliyor (sayfa kayar) ✓ · EN `en-AX1-piyasa-acilis` — grafik tam, «Positions · Orders · Trades» görünür, şerit grafiğe binmiyor; **Close Short / Close Long / Close All düğmelerinin ikinci satırı şeridin arkasında ✗** ve skor satırı tepede kalıyor.
+- **EN kalanının kökü (ölçüldü, `en-AX1-market-elle-kaydirildi`):** EN'de sayfa içeriğin SONUNA dayanıyor (elle kaydırınca da ilerlemiyor); sekme başlığı EN'de tek satır (TR'de alt alta), Close etiketleri iki satıra sarıp başlığın ölçülen boyundan taşıyor. B1'in değil X416 S2'nin (sekme başlığı «sığmazsa alt alta») EN dalı; bu dilimde onarılmadı.
+- **Denenip bırakılan iki yol (ölçüldü):** `ScrollViewReader.scrollTo(id)` ≈ 45 pt'de kalıyor (kademeli kuruluşta içerik kısa); tek atış + sabit boy EN'de yarım kalıyor. Kalan hâl: içerik boyu koşulu + oyuncu dokunana dek yeni boya yineleme.
+- **Nöbet:** `x420_ax1_guard` + P1 (swiftc 9 vaka) · P2 · P3; mutasyon **34/34**. Filo `✅ 675 NÖBET, KIRMIZI YOK`. Debug build ✓ (dylib `1fd4bfd44fa6`).
+- **Ölçülemedi / yapılmadı:** Long $1 aç → Piyasa'dan Kapat akışı · metin boyu uygulama açıkken L → AX1 değişince toplanma (tepe / sekme ölçüleri bir kez alınıyor) · klavye açıp kapama sonrası konum · Classic · Release · M0 yan yana.
+- **Cihaz son hâli:** Debug bu dal (dylib `1fd4bfd44fa6`), metin boyu `large`, EN açılmıştı (kapatıldı), SK kabuk; pozisyon açılmadı.
+
 ## 2026-11-19 · iOS #259 · X420 · TF 2017 son tarama 4 (bbadec94) AX1: ✗1 çelişkisi çözüldü · ✗Y1 + ✗Y2 onarıldı · dal `sk-x420-ax1-piyasa-2` ← origin/sk 638736ea · worktree `IOS-x420` · **push yok, iniş orkestranın**
 
 **✗1 Piyasa — çelişkinin koşulu (cihaz `SK-ork-2017`, Debug 638736ea tabanlı, TR, SK kabuk, pozisyon yok; kareler `TF-2017-kanit/x420-ax1/celiski/`):**

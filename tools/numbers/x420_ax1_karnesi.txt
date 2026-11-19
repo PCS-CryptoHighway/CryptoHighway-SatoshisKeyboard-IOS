@@ -12,8 +12,25 @@ TABAN rc=0 🟢
 ✓ M15 çizim yazısı ayrı: rc=1 iz=Y2b yakalandı
 ✓ M16 dizge rakamı bırakır: rc=1 iz=Y2c yakalandı
 ✓ M17 dizge ayracı siler: rc=1 iz=Y2c yakalandı
+✓ P-M1 sınırda da toplanır (<=): rc=1 iz=P1 yakalandı
+✓ P-M2 kural ters: rc=1 iz=P1 yakalandı
+✓ P-M3 sekme sayılmaz: rc=1 iz=P1 yakalandı
+✓ P-M4 ölçüsüz toplanır: rc=1 iz=P1 yakalandı
+✓ P-M5 baş ölçüsüz toplanır: rc=1 iz=P1 yakalandı
+✓ P-M6 Classic / iOS 17'de de: rc=1 iz=P2 yakalandı
+✓ P-M7 klavye açıkken de: rc=1 iz=P2 yakalandı
+✓ P-M8 kuruluş bitmeden: rc=1 iz=P2 yakalandı
+✓ P-M9 asgari başka sayı: rc=1 iz=P2 yakalandı
+✓ P-M10 uygulayıcı takılı değil: rc=1 iz=P3 yakalandı
+✓ P-M11 dokunuştan sonra da kaydırır: rc=1 iz=P3 yakalandı
+✓ P-M12 içerik boyuna bakmaz: rc=1 iz=P3 yakalandı
+✓ P-M12b alt payı saymaz (şerit): rc=1 iz=P3 yakalandı
+✓ P-M13 animasyonlu: rc=1 iz=P3 yakalandı
+✓ P-M14 yarım kaydırır: rc=1 iz=P3 yakalandı
+✓ P-M15 kurala bakmaz: rc=1 iz=P3 yakalandı
+✓ P-M16 dokunuş kaydedilmez: rc=1 iz=P3 yakalandı
 ✓ M7 çerçeve katmandan sonra: rc=1 iz=Y2a yakalandı
 ✓ M9 çerçeve animasyondan önce: rc=1 iz=Y2a yakalandı
 ✓ M12 kopya kısıtlı: rc=1 iz=Y2b yakalandı
 ✓ M13 kopya görünür: rc=1 iz=Y2b yakalandı
-✅ X420 AX1 MUTASYON 17/17 · geri yüklemede nöbet YEŞİL
+✅ X420 AX1 MUTASYON 34/34 · geri yüklemede nöbet YEŞİL

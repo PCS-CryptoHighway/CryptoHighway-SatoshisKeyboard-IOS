@@ -20,6 +20,8 @@ MUTASYON SINAVI — `x420_ax1_guard.py` (X420, 2026-11-19)
   M16 `olcuDizgesi` rakamı aynen bırakır (tick'te ölçüm)         → Y2c
   M17 `olcuDizgesi` ayracı da siler (biçim farkı görünmez)       → Y2c
 
+  P-M1…M5 toplanma kuralı → P1 · P-M6…M9 bağ → P2 · P-M10…M15 uygulayıcı → P3
+
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
 import subprocess
@@ -33,7 +35,8 @@ PRO = U / "View/Main/Terminal/CryptoView.swift"
 KART = U / "NewComponents/Crypto/CoinValue.swift"
 TR = U / "Localization/tr.lproj/Localizable.strings"
 EN = U / "Localization/en.lproj/Localizable.strings"
-KORUNAN = [PRO, KART, TR, EN]
+PIYASA = U / "View/Main/Market/Market.swift"
+KORUNAN = [PRO, KART, TR, EN, PIYASA]
 
 SAR = "                    .multilineTextAlignment(.leading)\n                    .fixedSize(horizontal: false, vertical: true)\n                Spacer()\n"
 CERCEVE = "                        .frame(minWidth: tutarDogal > 0 ? tutarDogal : nil, alignment: .leading)\n"
@@ -56,6 +59,28 @@ MUT = [
     ("M15 çizim yazısı ayrı", KART, "Text(tutarMetni)\n                        .font(Self.tutarYazisi)", "Text(tutarMetni)\n                        .font(.inter(normalize(13), weight: .regular))", "Y2b"),
     ("M16 dizge rakamı bırakır", KART, DIZGE, "static func olcuDizgesi(_ s: String) -> String { s }", "Y2c"),
     ("M17 dizge ayracı siler", KART, DIZGE, 'static func olcuDizgesi(_ s: String) -> String { String(s.map { $0.isNumber ? "0" : "0" }) }', "Y2c"),
+]
+KURAL = "return pencere - grafikTepesi - bosluk - sekme < asgariGrafik"
+KORUMA = "guard pencere > 0, grafikTepesi > 0, sekme > 0, bas > 0, asgariGrafik > 0 else { return false }"
+BAG = "guard basUzanir, keyboard.height == 0, kademe >= Self.sonKademe else { return false }"
+MUT += [
+    ("P-M1 sınırda da toplanır (<=)", PIYASA, KURAL, KURAL.replace("< asgariGrafik", "<= asgariGrafik"), "P1"),
+    ("P-M2 kural ters", PIYASA, KURAL, KURAL.replace("< asgariGrafik", "> asgariGrafik"), "P1"),
+    ("P-M3 sekme sayılmaz", PIYASA, KURAL, KURAL.replace(" - sekme", ""), "P1"),
+    ("P-M4 ölçüsüz toplanır", PIYASA, KORUMA, "guard asgariGrafik > 0 else { return false }", "P1"),
+    ("P-M5 baş ölçüsüz toplanır", PIYASA, KORUMA, KORUMA.replace(", bas > 0", ""), "P1"),
+    ("P-M6 Classic / iOS 17'de de", PIYASA, BAG, BAG.replace("basUzanir, ", ""), "P2"),
+    ("P-M7 klavye açıkken de", PIYASA, BAG, BAG.replace("keyboard.height == 0, ", ""), "P2"),
+    ("P-M8 kuruluş bitmeden", PIYASA, BAG, BAG.replace(", kademe >= Self.sonKademe", ""), "P2"),
+    ("P-M9 asgari başka sayı", PIYASA, "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))", "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(250))", "P2"),
+    ("P-M10 uygulayıcı takılı değil", PIYASA, "        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu))\n", "", "P3"),
+    ("P-M11 dokunuştan sonra da kaydırır", PIYASA, "guard h.hazir, !dokunuldu else { return }", "guard h.hazir else { return }", "P3"),
+    ("P-M12 içerik boyuna bakmaz", PIYASA, "boy > 0 && g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height >= boy", "boy > 0", "P3"),
+    ("P-M12b alt payı saymaz (şerit)", PIYASA, " + g.contentInsets.bottom", "", "P3"),
+    ("P-M13 animasyonlu", PIYASA, "                    konum.scrollTo(y: h.boy)\n", "                    withAnimation { konum.scrollTo(y: h.boy) }\n", "P3"),
+    ("P-M14 yarım kaydırır", PIYASA, "konum.scrollTo(y: h.boy)", "konum.scrollTo(y: h.boy / 2)", "P3"),
+    ("P-M15 kurala bakmaz", PIYASA, "Hedef(hazir: toplanir && kayabilir, boy: boy)", "Hedef(hazir: kayabilir, boy: boy)", "P3"),
+    ("P-M16 dokunuş kaydedilmez", PIYASA, "if yeni == .interacting { dokunuldu = true }", "if yeni == .interacting { }", "P3"),
 ]
 # Blok içi (satır sırası) mutasyonları: metin tek değil, bağlamıyla verilir.
 BLOK = [

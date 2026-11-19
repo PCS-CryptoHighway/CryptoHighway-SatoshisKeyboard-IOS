@@ -20,6 +20,14 @@ Kanıt `TF-2017-kanit/son-tarama-bbadec94/RAPOR.md:38-39`; kareler `TF-2017-kani
        Y2c tick'te ölçüm YOK (swiftc): `olcuDizgesi` KOŞAR — aynı biçimli tutarlar (TR «-$1.072,69» · «-$1.051,12» ·
            «-$1.111,11» · «-$1.999,99»; EN «-$1,072.69» …) TEK dizge verir (ölçülen metin değişmez → `onGeometryChange`
            tetiklenmez); hane / işaret / «—» değişince dizge değişir (ölçü yenilenir). Dizgede rakam yalnız «0».
+  P  PİYASA BAŞI TOPLANMIŞ AÇILIR (✗1 · alfa kararı 11-19 «B1») — AX1'de sabit alt blok ekranın alt yarısını tutar; baş açıkken
+     grafik ≈ 80 pt görünüyor, Pozisyonlar satırı ve Kapat düğmeleri ekran dışında kalıyordu.
+       P1 kural (swiftc): `Market.basToplanir` KOŞAR — baş açıkken asgari grafik + sekme pencereye sığmıyorsa toplanır;
+          sığıyorsa (sınır dahil) ve herhangi bir ölçü 0 iken toplanmaz.
+       P2 bağ: `acilistaBasToplanir` yalnız `basUzanir` (SK · iOS 18+), klavye kapalı ve kuruluş bitmişken; sayılar
+          grafik boyu hesabıyla AYNI (boşluk 6 · asgari 180).
+       P3 uygulayıcı `PiyasaBasToplayici`: oyuncu dokunana dek (`dokunuldu`), içerik başın boyu kadar kayabilecekken, animasyonsuz
+          (`konum.scrollTo(y: boy)`), iOS 17'de hiçbir şey; kaba `PiyasaBasOkuyucu`dan sonra takılır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x420_ax1_guard.py · Mutasyon: `x420_ax1_mutasyon.py`.
@@ -39,7 +47,21 @@ PRO = U / "View/Main/Terminal/CryptoView.swift"
 KART = U / "NewComponents/Crypto/CoinValue.swift"
 TR = U / "Localization/tr.lproj/Localizable.strings"
 EN = U / "Localization/en.lproj/Localizable.strings"
+PIYASA = U / "View/Main/Market/Market.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+
+# (pencere, grafikTepesi, sekme, bas, bosluk, asgari, beklenen)
+TOPLANMA = [
+    (392, 300, 44, 160, 6, 180, True),     # AX1: kalan 42 < 180
+    (546, 260, 40, 150, 6, 180, False),    # L: kalan 240
+    (486, 260, 40, 150, 6, 180, False),    # sınır: kalan tam 180 → sığar
+    (485, 260, 40, 150, 6, 180, True),     # sınırın 1 pt altı
+    (0, 300, 44, 160, 6, 180, False),      # pencere ölçülmedi
+    (392, 0, 44, 160, 6, 180, False),      # grafik tepesi ölçülmedi
+    (392, 300, 0, 160, 6, 180, False),     # sekme ölçülmedi
+    (392, 300, 44, 0, 6, 180, False),      # baş ölçülmedi
+    (392, 300, 44, 160, 6, 0, False),      # asgari yok
+]
 
 SOZ = {
     TR: '"pro.coinSelect.tip" = "İpucu: Pro sekmesine tekrar dokun — BTC · ETH · SOL döner";',
@@ -103,8 +125,68 @@ def davranis(yasa, kart: str) -> None:
             yasa["Y2c"].append(f"dizge temsilî değil (rakam «0» olmalı, boy aynı): {s} → {v}")
 
 
+def swift_kos(yasa, kaynak: str) -> dict | None:
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="x420-") as d:
+        (Path(d) / "p.swift").write_text(kaynak, encoding="utf-8")
+        try:
+            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(Path(d) / "p.swift"), "-o", str(Path(d) / "p")],
+                               capture_output=True, text=True, env=env, timeout=600)
+            if r.returncode != 0:
+                yasa["V1"].append(f"swiftc derlemedi: {r.stderr.strip()[:300]}")
+                return None
+            c = subprocess.run([str(Path(d) / "p")], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşmadı: {e}")
+            return None
+    return dict(s.split("|", 1) for s in c.stdout.splitlines() if "|" in s)
+
+
+def piyasa(yasa, ham: str) -> None:
+    m = re.search(r"// PIYASA-BAS-TOPLANMA:BAS\n(.*?)// PIYASA-BAS-TOPLANMA:SON", ham, re.S)
+    if not m:
+        yasa["V1"].append("Market: PIYASA-BAS-TOPLANMA:BAS…SON bloğu yok")
+        return
+    satirlar = "\n".join(
+        f'    print("{i}|" + String(S.basToplanir(pencere: {a}, grafikTepesi: {b}, sekme: {c}, bas: {d}, bosluk: {e}, asgariGrafik: {f})))'
+        for i, (a, b, c, d, e, f, _) in enumerate(TOPLANMA))
+    cikti = swift_kos(yasa, f"import CoreGraphics\nenum S {{\n{m.group(1)}\n}}\n@main struct P {{ static func main() {{\n{satirlar}\n}} }}\n")
+    if cikti is None:
+        return
+    for i, v in enumerate(TOPLANMA):
+        if cikti.get(str(i)) != ("true" if v[6] else "false"):
+            yasa["P1"].append(f"vaka {v[:6]}: beklenen {v[6]}, çıkan {cikti.get(str(i))}")
+    y = yorumsuz(ham)
+    if not re.search(r"private var acilistaBasToplanir: Bool \{\s*guard basUzanir, keyboard\.height == 0, kademe >= Self\.sonKademe else \{ return false \}\s*"
+                     r"return Self\.basToplanir\(pencere: piyasaPencereBoyu, grafikTepesi: piyasaGrafikTepesi, sekme: piyasaSekmeBoyu,\s*"
+                     r"bas: piyasaBasBoyu, bosluk: normalizeHeight\(6\), asgariGrafik: normalizeHeight\(180\)\)\s*\}", y):
+        yasa["P2"].append("`acilistaBasToplanir` bağı bozuk (basUzanir · klavye kapalı · son kademe · ölçüler · 6 / 180)")
+    if "let sigan = piyasaPencereBoyu - piyasaGrafikTepesi - normalizeHeight(6) - piyasaSekmeBoyu" not in y \
+            or "return min(tasarim, max(normalizeHeight(180), sigan))" not in y:
+        yasa["P2"].append("grafik boyu hesabının sayıları değişti (toplanma kuralıyla aynı 6 / 180 olmalı)")
+    if not re.search(r"\.modifier\(PiyasaBasOkuyucu\(kayma: basKayma, etkin: cubukIcerikte\)\)\s*"
+                     r"\.modifier\(PiyasaBasToplayici\(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu\)\)", y) \
+            or y.count("PiyasaBasToplayici(") != 1:
+        yasa["P3"].append("`PiyasaBasToplayici` kaba `PiyasaBasOkuyucu`dan hemen sonra, tek yerde takılmalı")
+    i = y.find("struct PiyasaBasToplayici: ViewModifier")
+    j = y.find("struct PiyasaBasKaymaEfekti", i)
+    g = y[i:j] if 0 <= i < j else ""
+    for c, ne in (("if #available(iOS 18.0, *) {\n            content.modifier(Govde(toplanir: toplanir, boy: boy))\n        } else {\n            content\n        }",
+                   "iOS 17'de hiçbir şey yapmamalı"),
+                  ("boy > 0 && g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height >= boy", "içerik başın boyu kadar kayabilecekken kaydırmalı"),
+                  (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy), initial: true)", "tetik = kural VE kayabilir (+ başın boyu)"),
+                  (".onScrollPhaseChange { _, yeni in\n                    if yeni == .interacting { dokunuldu = true }\n                }",
+                   "oyuncu dokununca toplanma bırakılmalı"),
+                  ("guard h.hazir, !dokunuldu else { return }\n                    konum.scrollTo(y: h.boy)",
+                   "oyuncu dokunmadıysa başın boyu kadar kaydırmalı")):
+        if g.count(c) != 1:
+            yasa["P3"].append(f"`PiyasaBasToplayici`: {ne}")
+    if "withAnimation" in g or ".animation(" in g:
+        yasa["P3"].append("`PiyasaBasToplayici`: toplanmış açılış animasyonsuz olmalı")
+
+
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2a", "Y2b", "Y2c", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("Y1", "Y2a", "Y2b", "Y2c", "P1", "P2", "P3", "V1")}
     try:
         pro = yorumsuz(PRO.read_text(encoding="utf-8"))
         kart = yorumsuz(KART.read_text(encoding="utf-8"))
@@ -163,6 +245,10 @@ def main() -> int:
         yasa["Y2b"].append("`tutarDogal` tek yerden yazılmalı (ölçü kopyası)")
 
     davranis(yasa, kart)
+    try:
+        piyasa(yasa, PIYASA.read_text(encoding="utf-8"))
+    except OSError as e:
+        yasa["V1"].append(f"Market okunamadı: {e}")
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -172,7 +258,7 @@ def main() -> int:
         return 1
     n = sum(len(g) for g in AYNI) + 2 * len(FARKLI)
     print(f"✅ x420_ax1: Y1 ipucu sarar, küçülmez, söz baytı aynı (TR + EN) · Y2a katman temsilî enle · Y2b ölçü kopyası "
-          f"kalıbı · Y2c swiftc {n} dizge: tick'te ölçüm yok")
+          f"kalıbı · Y2c swiftc {n} dizge: tick'te ölçüm yok · P1 swiftc {len(TOPLANMA)} vaka · P2 bağ · P3 dokunana dek, animasyonsuz")
     return 0
 
 
