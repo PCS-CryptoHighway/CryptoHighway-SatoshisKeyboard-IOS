@@ -1,3 +1,11 @@
+## 2026-11-20 · iOS #306 denetim şartları 1–3 · Classic EN + UITest + 10 sn izi · hüküm (b) yerinde · dal `sk-x253-classic-yigin` · **push yok**
+
+- **Ortam:** aynı uç (kod bbadec94), `build-for-testing` ✓ (`** TEST BUILD SUCCEEDED **`), klon `SK-egri-401` (oturumlu), uygulama plist'i `sk_kabuk = classic` (koşu öncesi okundu: zaten classic), yerel API 3000.
+- **Şart 1 + 3 (EN, 35 sn iz):** `simctl launch --console-pty … -sk_kabuk classic … -app_language en -uiProbe <rota>`, rota başına 3: **6/6** iz `ÖNCE main=0 → SONRA main=1 → +2sn → +6sn → +10sn main=1 mainSon=dayLedger|sefer`; `mainPath N → M` kısalma satırı **0/6**; kare 30. sn'de Classic alt barıyla ekran yerinde. Kanıt `TF-2017-kanit/x306-classic-yigin/isci4/{dayledger,sefer}-en-{1,2,3}.{log,png}` (günlükler maskeli).
+- **Şart 2 (UITest):** `Probe262KareOlcum/testClassicDayLedger` + `testClassicSefer` **3 tur**, her tur EN + TR → **12/12 GÖRÜNÜR** («THE DAY LEDGER» / «GÜN DEFTERİ» · «THE OUTBOUND» / «GİDİŞ»), 6/6 test passed. Tur 1 çıkış kodu 142: testler geçtikten (`Executed 2 tests, with 0 failures`) sonra 330 sn süre sınırı xcodebuild'i kesti. Kareler `isci4/ui-{1,2,3}/`.
+- **Hüküm (b) yerinde:** 253'teki sıfırlanma API açıkken Classic'te EN + TR yeniden üretilemedi. 253 tabanına dönülmedi (ölçülemedi, önceki satır).
+- **Kilit:** 02:16:56–02:22:21 · 02:29:21–02:34:54 · 02:39:54–02:41:06 · 02:46:06–02:47:36 (hepsi ≤ 6 dk, aralar ≥ 5 dk).
+
 ## 2026-11-19 · iOS #306 · Blok 253 Classic yığın sıfırlanması — API açıkken yeniden üretilemedi (hüküm b) · dal `sk-x253-classic-yigin` ← bbadec94 · **push yok**
 
 - **Ortam:** yerel API 3000 açık (`/health` 200, ana API'ye dokunulmadı) · Debug `build-for-testing` ✓ (`** TEST BUILD SUCCEEDED **`, `SKAPIBase` = `http://localhost:3000`) · klon `SK-h14` (iPhone 18 Pro, 402 pt, oturumlu, imzalı).
