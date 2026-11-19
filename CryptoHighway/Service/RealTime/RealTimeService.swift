@@ -290,6 +290,36 @@ public struct ClashChange: Equatable {
     public let status: String
 }
 
+/// SİNYAL DEĞİŞTİ DÜRTÜSÜ (#279) — Server `mission/signal.channel.ts`
+/// `sinyalKaresi`: `{type:'signal:update', payload:{kind,signalId,ts}}`. Satır
+/// taşımaz; istemci haberi alır ve sinyali KENDİ ucundan (`/intel/current`) çeker.
+public struct SignalUpdate: Equatable {
+    /// `CREATED` · `UPDATED`
+    public let kind: String
+    public let signalId: String
+    public let ts: String
+}
+
+struct SignalUpdateEnvelope: Decodable {
+    let type: String
+    let payload: Payload
+    struct Payload: Decodable {
+        let kind: String
+        let signalId: String
+        let ts: String
+    }
+
+    /// Kare → dürtü; tanınmayan tip ya da boş kimlik `nil` (yutulmaz, çağıran DEBUG'da yazar).
+    static func coz(_ data: Data) -> SignalUpdate? {
+        guard let env = try? JSONDecoder().decode(SignalUpdateEnvelope.self, from: data),
+              env.type == "signal:update",
+              ["CREATED", "UPDATED"].contains(env.payload.kind),
+              !env.payload.signalId.trimmingCharacters(in: .whitespaces).isEmpty
+        else { return nil }
+        return SignalUpdate(kind: env.payload.kind, signalId: env.payload.signalId, ts: env.payload.ts)
+    }
+}
+
 private struct ClashChangeEnvelope: Decodable {
     let payload: Payload
     struct Payload: Decodable {
@@ -555,6 +585,8 @@ public final class RealTimeService: NSObject {
     /// açılmamış hamlesini sızdırmamanın tek güvenli yolu, o veriyi kanaldan
     /// hiç geçirmemek. İstemci dürtüyü alıp durumu REST'ten yeniden okur.
     public let clashChanges = PassthroughSubject<ClashChange, Never>()
+    /// SİNYAL DEĞİŞTİ (#279) — `clashChanges` gibi yalnız "değişti" der; sinyal REST'ten okunur.
+    public let signalUpdates = PassthroughSubject<SignalUpdate, Never>()
     public let chatHistory = PassthroughSubject<(String, [ChatMessage]), Never>()
     public let chatSendResults = PassthroughSubject<ChatSendResult, Never>()
     public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
@@ -1412,6 +1444,15 @@ public final class RealTimeService: NSObject {
                     DispatchQueue.main.async { self.leaderboardUpdates.send(env.payload) }
                 }
 
+            case "signal:update":
+                if let u = SignalUpdateEnvelope.coz(data) {
+                    DispatchQueue.main.async { self.signalUpdates.send(u) }
+                } else {
+                    #if DEBUG
+                    print("🔴 WS signal:update çözülemedi: \(text.prefix(200))")
+                    #endif
+                }
+
             case "clash:changed":
                 if let env = try? JSONDecoder().decode(ClashChangeEnvelope.self, from: data) {
                     let c = ClashChange(
@@ -2049,6 +2090,7 @@ public final class RealTimeCenter {
     }
     public var chatMessages: PassthroughSubject<ChatMessage, Never> { service.chatMessages }
     public var clashChanges: PassthroughSubject<ClashChange, Never> { service.clashChanges }
+    public var signalUpdates: PassthroughSubject<SignalUpdate, Never> { service.signalUpdates }
     public var chatHistory: PassthroughSubject<(String, [ChatMessage]), Never> { service.chatHistory }
     public var chatSendResults: PassthroughSubject<ChatSendResult, Never> { service.chatSendResults }
 
