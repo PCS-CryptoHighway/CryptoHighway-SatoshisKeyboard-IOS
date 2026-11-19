@@ -13,9 +13,10 @@ MUTASYON SINAVI — `x381_grafik_on_yukleme_guard.py` (X381, 2026-11-19)
   M8  `baslat` başka mum sayısı ister                       → B
   M9  `baslat` oturumsuz ağa çıkar                          → B
   M10 Classic kabukta da başlar                             → B
-  M11 açılış ön yüklemeyi bekler                            → B
+  M11 açılış ön yüklemeyi bekler · M11b erken dinleme çağrılmaz → B
+  M11c tik saati kurulmaz · M11d fiyat deposu kurulmaz      → E
   M12 `yukle` hatada kendi isteğine düşmez (`try`)          → Y
-  M13 `yukle` iptali yoklamaz · M13b iptalden önce bırakır · M13c kullanan bırakmaz → Y
+  M13 `yukle` iptali yoklamaz · M13b okuyan bırakır · M13c düzeltme okuması bırakmaz → Y
   M14 `yukle` kendi isteğini atmaz (ön yükleme yoksa boş)   → Y
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
@@ -29,10 +30,12 @@ U = KOK / "CryptoHighway"
 NOBET = KOK / "tools/numbers/x381_grafik_on_yukleme_guard.py"
 GRAFIK = U / "SK/Terminal/SKFiyatGrafigi.swift"
 KOORDINATOR = U / "Coordinators/AppCoordinator.swift"
-KORUNAN = [GRAFIK, KOORDINATOR]
+BESLEME = U / "SK/Terminal/SKTerminalBesleme.swift"
+KORUNAN = [GRAFIK, KOORDINATOR, BESLEME]
 
 GECERLI = "istenen == tutulan && yasSn.isFinite && yasSn >= 0 && yasSn <= onYuklemeOmruSn"
-CAGRI = "if SKKabukSecimi.ortak.mod == .sk { SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol) }"
+KAPI = "                    guard SKKabukSecimi.ortak.mod == .sk else { return }\n"
+BASLAT = "                    SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol)\n"
 KENDI = '                    ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)'
 
 MUT = [
@@ -40,7 +43,7 @@ MUT = [
     ("M2 sınır dışarıda", GRAFIK, GECERLI, GECERLI.replace("yasSn <= onYuklemeOmruSn", "yasSn < onYuklemeOmruSn"), "D"),
     ("M3 piyasa bakılmaz", GRAFIK, GECERLI, GECERLI.replace("istenen == tutulan && ", ""), "D"),
     ("M4 eksi yaş geçerli", GRAFIK, GECERLI, GECERLI.replace("yasSn >= 0 && ", ""), "D"),
-    ("M5 `al` geçerliyi bırakır (iptal edilen tüketir)", GRAFIK, "        guard let t = tutulan else { return nil }\n        let yas",
+    ("M5 `al` geçerliyi bırakır (okuyan tüketir)", GRAFIK, "        guard let t = tutulan else { return nil }\n        let yas",
      "        guard let t = tutulan else { return nil }\n        tutulan = nil\n        let yas", "A"),
     ("M6 geçerlilik yok", GRAFIK,
      "guard SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) else {",
@@ -53,15 +56,17 @@ MUT = [
      '            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.gorunurMum)', "B"),
     ("M9 oturumsuz istek", GRAFIK, "guard tutulan == nil, Auth.auth().currentUser != nil, APIConfig.adres != nil",
      "guard tutulan == nil, APIConfig.adres != nil", "B"),
-    ("M10 Classic'te de", KOORDINATOR, CAGRI, "SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol)", "B"),
-    ("M11 açılış bekler", KOORDINATOR, CAGRI, CAGRI + "\n                    _ = try? await SKGrafikOnYukleme.al(sembol: SKTerminalDurumu.ortak.sembol)?.value", "B"),
+    ("M10 Classic'te de", KOORDINATOR, KAPI, "", "B"),
+    ("M11 açılış bekler", KOORDINATOR, BASLAT, BASLAT + "                    _ = try? await SKGrafikOnYukleme.al(sembol: SKTerminalDurumu.ortak.sembol)?.value\n", "B"),
+    ("M11b erken dinleme çağrılmaz", KOORDINATOR, "                    SKTerminalBesleme.erkenDinle()\n", "", "B"),
+    ("M11c tik saati kurulmaz", BESLEME, "        _ = PriceStore.shared\n        _ = SKTerminalBeslemeSaati.ortak\n", "        _ = PriceStore.shared\n", "E"),
+    ("M11d fiyat deposu kurulmaz", BESLEME, "        _ = PriceStore.shared\n        _ = SKTerminalBeslemeSaati.ortak\n", "        _ = SKTerminalBeslemeSaati.ortak\n", "E"),
     ("M12 hatada düşmez", GRAFIK, "hazir = try? await on.value", "hazir = try await on.value", "Y"),
-    ("M13 iptal yoklanmaz", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
-     "                    SKGrafikOnYukleme.birak()\n", "Y"),
-    ("M13b iptalden önce bırakır", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
-     "                    SKGrafikOnYukleme.birak()\n                    try Task.checkCancellation()\n", "Y"),
-    ("M13c kullanan bırakmaz", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
-     "                    try Task.checkCancellation()\n", "Y"),
+    ("M13 iptal yoklanmaz", GRAFIK, "                    try Task.checkCancellation()\n                }\n",
+     "                }\n", "Y"),
+    ("M13b okuyan bırakır", GRAFIK, "                    try Task.checkCancellation()\n                }\n",
+     "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n                }\n", "Y"),
+    ("M13c düzeltme bırakmaz", GRAFIK, "                SKGrafikOnYukleme.birak()   // X381: düzeltme okuması ön yüklemeden beslenmez\n", "", "Y"),
     ("M14 kendi isteği yok", GRAFIK, KENDI, "                    ham = []", "Y"),
 ]
 

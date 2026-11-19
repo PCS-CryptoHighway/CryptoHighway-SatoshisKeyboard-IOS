@@ -173,6 +173,7 @@ struct SKFiyatGrafigi: View {
                 if bekle > 0 { try? await Task.sleep(for: .seconds(bekle)) }
                 guard !Task.isCancelled, duzeltme == d else { return }
                 duzeltme = nil
+                SKGrafikOnYukleme.birak()   // X381: düzeltme okuması ön yüklemeden beslenmez
                 if etkin { uyandirma += 1 }
             }
             .onReceive(RealTimeCenter.shared.service.statePublisher
@@ -252,10 +253,10 @@ struct SKFiyatGrafigi: View {
                 var hazir: [SKKlineMumDTO]?
                 if let on = SKGrafikOnYukleme.al(sembol: sembol) {
                     hazir = try? await on.value
-                    // İptal edilen görev ön yüklemeyi TÜKETMEZ (ölçüldü: görünüm kurulurken görev yeniden başlıyor ve
-                    // ikinci istek gidiyordu); yeniden başlayan görev aynı okumayı bulur. Kullanan bırakır: sonraki okuma ağdan.
+                    // Okuyan ön yüklemeyi TÜKETMEZ (ölçüldü: görünüm kurulurken görev yeniden başlıyor ve ikinci istek
+                    // gidiyordu); yeniden başlayan görev ömrü içinde aynı okumayı bulur — sunucunun önbelleği de o sürede
+                    // aynı yanıtı verirdi. Düzeltme okuması (X287) ağdan gelmelidir: onu isteyen bırakır (aşağıda).
                     try Task.checkCancellation()
-                    SKGrafikOnYukleme.birak()
                 }
                 let ham: [SKKlineMumDTO]
                 if let hazir {
@@ -354,7 +355,7 @@ struct SKFiyatGrafigi: View {
 /// X381 (TF 2017 aday 638736ea, ölçüm `TF-2017-kanit/x381-ilk-acilis/`): soğuk açılışta Terminal açılış videosu bitince
 /// (≈ 6,5 sn) kurulur; grafiğin mum isteği ancak O ZAMAN gidiyordu ve sunucunun önbelleksiz `klines` okuması 2,6–3,7 sn
 /// sürüyordu → grafik 10,4–11,4. saniyede. Okuma artık video sürerken başlar (`AppCoordinator.startPrefetchingData`);
-/// grafik kurulunca aynı görevi bekler. Tek kullanımlık (kullanan bırakır), tek piyasa, ömrü `SKFiyatGrafikSunum.onYuklemeOmruSn`; veri
+/// grafik kurulunca aynı görevi bekler. Tek piyasa, ömrü `SKFiyatGrafikSunum.onYuklemeOmruSn`; veri
 /// uydurulmaz — hata, bayat ya da başka piyasa hâlinde grafik kendi isteğini atar (bugünkü yol).
 @MainActor
 enum SKGrafikOnYukleme {
@@ -369,8 +370,8 @@ enum SKGrafikOnYukleme {
         tutulan = (sembol, Date().timeIntervalSince1970, gorev)
     }
 
-    /// Tutulan görevi verir; geçerli değilse (başka piyasa · bayat) bırakır ve `nil`. Geçerli görevi KULLANAN bırakır
-    /// (`birak`) — iptal edilen okuyucu tüketmez.
+    /// Tutulan görevi verir; geçerli değilse (başka piyasa · bayat) bırakır ve `nil`. Okumak tüketmez: ömrü içinde her
+    /// okuyucu aynı yanıtı alır (sunucu önbelleğinin o süredeki davranışı).
     static func al(sembol: String) -> Task<[SKKlineMumDTO], Error>? {
         guard let t = tutulan else { return nil }
         let yas = Date().timeIntervalSince1970 - t.an
@@ -381,7 +382,7 @@ enum SKGrafikOnYukleme {
         return t.gorev
     }
 
-    /// Ön yükleme kullanıldı (ya da hata verdi): sonraki her okuma ağdan.
+    /// Sonraki okuma ağdan (X287 düzeltme okuması).
     static func birak() { tutulan = nil }
 }
 

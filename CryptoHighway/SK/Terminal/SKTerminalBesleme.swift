@@ -115,6 +115,16 @@ final class SKTerminalBeslemeSaati {
 }
 
 enum SKTerminalBesleme {
+    /// X381 (ölçüm `TF-2017-kanit/x381-ilk-acilis/`): soket açılışın ≈ 2. saniyesinde tik almaya başlar, ama fiyat deposu
+    /// (`PriceStore`) ve tik saati ilk okunduklarında — Terminal kurulunca, ≈ 6,5. sn — dinlemeye başlıyordu; aradaki tikler
+    /// düşüyor, ilk karede BTC «—» + «Canlı fiyata bağlanıyor» görünüyordu (ETH dolu: o saniyede yalnız o işlem gördü).
+    /// Açılış ön yüklemesi ikisini video sürerken kurar: Terminal ilk karesinde son gerçek tiki ve yaşını bilir.
+    /// Veri uydurulmaz — tik gelmediyse hâl bugünkü gibi BAĞLANIYOR.
+    @MainActor static func erkenDinle() {
+        _ = PriceStore.shared
+        _ = SKTerminalBeslemeSaati.ortak
+    }
+
     /// Saf hâl hesabı (§4.5 · X135). Karar `SKTerminalTazelik.hal`de (çekirdek,
     /// çalışan sınavı `tools/numbers/sk_besleme_son_islem_guard.py`); burada eşleme.
     static func durum(adresVar: Bool, soket: RealTimeService.State, tikVar: Bool,

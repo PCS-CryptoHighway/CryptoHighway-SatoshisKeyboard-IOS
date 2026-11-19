@@ -3,7 +3,7 @@ TABAN rc=0 🟢
 ✓ M2 sınır dışarıda: rc=1 iz=D yakalandı
 ✓ M3 piyasa bakılmaz: rc=1 iz=D yakalandı
 ✓ M4 eksi yaş geçerli: rc=1 iz=D yakalandı
-✓ M5 `al` geçerliyi bırakır (iptal edilen tüketir): rc=1 iz=A yakalandı
+✓ M5 `al` geçerliyi bırakır (okuyan tüketir): rc=1 iz=A yakalandı
 ✓ M6 geçerlilik yok: rc=1 iz=A yakalandı
 ✓ M6b geçersiz tutulan kalır: rc=1 iz=A yakalandı
 ✓ M6c birak bırakmaz: rc=1 iz=A yakalandı
@@ -12,9 +12,12 @@ TABAN rc=0 🟢
 ✓ M9 oturumsuz istek: rc=1 iz=B yakalandı
 ✓ M10 Classic'te de: rc=1 iz=B yakalandı
 ✓ M11 açılış bekler: rc=1 iz=B yakalandı
+✓ M11b erken dinleme çağrılmaz: rc=1 iz=B yakalandı
+✓ M11c tik saati kurulmaz: rc=1 iz=E yakalandı
+✓ M11d fiyat deposu kurulmaz: rc=1 iz=E yakalandı
 ✓ M12 hatada düşmez: rc=1 iz=Y yakalandı
 ✓ M13 iptal yoklanmaz: rc=1 iz=Y yakalandı
-✓ M13b iptalden önce bırakır: rc=1 iz=Y yakalandı
-✓ M13c kullanan bırakmaz: rc=1 iz=Y yakalandı
+✓ M13b okuyan bırakır: rc=1 iz=Y yakalandı
+✓ M13c düzeltme bırakmaz: rc=1 iz=Y yakalandı
 ✓ M14 kendi isteği yok: rc=1 iz=Y yakalandı
-✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 18/18 · geri yüklemede nöbet YEŞİL
+✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 21/21 · geri yüklemede nöbet YEŞİL

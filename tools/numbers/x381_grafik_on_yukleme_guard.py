@@ -13,10 +13,12 @@ gidiyordu ve sunucunun önbelleksiz `GET /market/klines` okuması 2,6–3,7 sn s
   B  BAŞLATMA — `AppCoordinator.startPrefetchingData` ön yüklemeyi yalnız SK kabuğunda, Terminal'in seçili piyasasıyla
      başlatır ve grubu bekletmez (`await` yok). `baslat`: açılış başına bir kez (`tutulan == nil`), oturum + adres şart,
      istek grafiğin isteğiyle AYNI (`"1m"` · `SKFiyatGrafikSunum.mumSayisi`).
-  A  TEK KULLANIM — `al` görevi yalnız `onYuklemeGecerli` ise verir; geçersiz tutulanı bırakır, geçerli olanı BIRAKMAZ
-     (iptal edilen okuyucu tüketmesin — ölçüldü: görünüm kurulurken görev yeniden başlıyor). `birak` tutulanı bırakır.
-  Y  GRAFİK — `yukle()` görevi `try? await` ile bekler (hata → bugünkü istek), iptali yoklar, SONRA bırakır (sonraki okuma
-     ağdan: X287 düzeltme okuması ön yüklemeden beslenmez), kendi `klines` isteği yerinde; `al(` · `birak(` · `baslat(`
+  E  ERKEN DİNLEME — `SKTerminalBesleme.erkenDinle` fiyat deposunu VE tik saatini kurar (ilk karede BTC «—» kalmasın:
+     soket 2. saniyeden beri tik alıyor, dinleyen yoktu). Çağrı B'deki aynı blokta, yalnız SK kabuğunda.
+  A  ÖMÜRLE BIRAKMA — `al` görevi yalnız `onYuklemeGecerli` ise verir; geçersiz tutulanı bırakır, geçerli olanı BIRAKMAZ
+     (ölçüldü: görünüm kurulurken görev yeniden başlıyor; okuyan tüketirse ikinci istek gidiyor). `birak` tutulanı bırakır.
+  Y  GRAFİK — `yukle()` görevi `try? await` ile bekler (hata → bugünkü istek), iptali yoklar, BIRAKMAZ; kendi `klines`
+     isteği yerinde. X287 düzeltme okuması uyandırmadan önce `birak` der (düzeltme ağdan). `al(` · `birak(` · `baslat(`
      uygulamada birer yerde çağrılır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
@@ -34,6 +36,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 U = KOK / "CryptoHighway"
 GRAFIK = U / "SK/Terminal/SKFiyatGrafigi.swift"
+BESLEME = U / "SK/Terminal/SKTerminalBesleme.swift"
 KOORDINATOR = U / "Coordinators/AppCoordinator.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
@@ -109,7 +112,7 @@ def davranis(yasa, g: str) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("D", "B", "A", "Y", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("D", "B", "E", "A", "Y", "V1")}
     try:
         g = yorumsuz(GRAFIK.read_text(encoding="utf-8"))
         k = yorumsuz(KOORDINATOR.read_text(encoding="utf-8"))
@@ -121,9 +124,10 @@ def main() -> int:
 
     # B — başlatma
     on = govde(k, "private func startPrefetchingData()") or ""
-    cagri = "if SKKabukSecimi.ortak.mod == .sk { SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol) }"
-    if cagri not in on:
-        yasa["B"].append("startPrefetchingData: ön yükleme yalnız SK kabuğunda ve Terminal'in seçili piyasasıyla başlamıyor")
+    if not re.search(r"group\.addTask \{ @MainActor in\s*guard SKKabukSecimi\.ortak\.mod == \.sk else \{ return \}\s*"
+                     r"SKTerminalBesleme\.erkenDinle\(\)\s*"
+                     r"SKGrafikOnYukleme\.baslat\(sembol: SKTerminalDurumu\.ortak\.sembol\)\s*\}", on):
+        yasa["B"].append("startPrefetchingData: erken dinleme + ön yükleme yalnız SK kabuğunda ve Terminal'in seçili piyasasıyla başlamıyor")
     if re.search(r"await\s+SKGrafikOnYukleme|SKGrafikOnYukleme\.al\(", on):
         yasa["B"].append("startPrefetchingData: ön yükleme beklenmemeli (ateşle-unut)")
     b = govde(g, "static func baslat(sembol: String)") or ""
@@ -134,7 +138,12 @@ def main() -> int:
     if "tutulan = (sembol, Date().timeIntervalSince1970, gorev)" not in b:
         yasa["B"].append("baslat: görev başlangıç anıyla tutulmuyor")
 
-    # A — tek kullanım
+    # E — erken dinleme
+    e = govde(yorumsuz(BESLEME.read_text(encoding="utf-8")), "@MainActor static func erkenDinle()") or ""
+    if "_ = PriceStore.shared" not in e or "_ = SKTerminalBeslemeSaati.ortak" not in e:
+        yasa["E"].append("erkenDinle: fiyat deposu ve tik saati birlikte kurulmalı")
+
+    # A — ömürle bırakma
     a = govde(g, "static func al(sembol: String)") or ""
     if not re.search(r"guard let t = tutulan else \{ return nil \}\s*let yas = Date\(\)\.timeIntervalSince1970 - t\.an\s*"
                      r"guard SKFiyatGrafikSunum\.onYuklemeGecerli\(istenen: sembol, tutulan: t\.sembol, yasSn: yas\) else \{\s*"
@@ -146,11 +155,15 @@ def main() -> int:
     # Y — grafik
     y = govde(g, "private func yukle() async -> IstekGeriCekilme.Sonuc") or ""
     if not re.search(r"var hazir: \[SKKlineMumDTO\]\?\s*if let on = SKGrafikOnYukleme\.al\(sembol: sembol\) \{\s*"
-                     r"hazir = try\? await on\.value\s*try Task\.checkCancellation\(\)\s*SKGrafikOnYukleme\.birak\(\)\s*\}\s*"
+                     r"hazir = try\? await on\.value\s*try Task\.checkCancellation\(\)\s*\}\s*"
                      r"let ham: \[SKKlineMumDTO\]\s*if let hazir \{\s*ham = hazir\s*\} else \{\s*"
                      r"ham = try await SKPiyasaServisi\.ortak\.klines\(sembol: sembol, aralik: \"1m\", "
                      r"limit: SKFiyatGrafikSunum\.mumSayisi\)\s*\}", y):
-        yasa["Y"].append("yukle: ön yükleme `try?` ile beklenmeli, iptal BIRAKMADAN önce yoklanmalı, kullanan bırakmalı, kendi isteği yerinde kalmalı")
+        yasa["Y"].append("yukle: ön yükleme `try?` ile beklenmeli, iptal yoklanmalı, okuyan BIRAKMAMALI, kendi isteği yerinde kalmalı")
+    if "SKGrafikOnYukleme.birak" in y:
+        yasa["Y"].append("yukle: okuyan ön yüklemeyi bırakmamalı (yeniden başlayan görev ikinci isteği atar)")
+    if not re.search(r"duzeltme = nil\s*SKGrafikOnYukleme\.birak\(\)\s*if etkin \{ uyandirma \+= 1 \}", g):
+        yasa["Y"].append("X287 düzeltme okuması ön yüklemeyi bırakmadan uyandırıyor (düzeltme ağdan gelmeli)")
     tum = ""
     for p in sorted(U.rglob("*.swift")):
         try:
@@ -171,7 +184,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x381_grafik_on_yukleme: D swiftc {len(VAKALAR)} vaka + ömür 30 sn · B yalnız SK kabuğu, beklenmez, istek aynı · "
-          "A tek kullanım · Y hata → kendi isteği, çağrı tek")
+          "E depo + tik saati erken · A ömürle bırakma · Y hata → kendi isteği, çağrı tek")
     return 0
 
 
