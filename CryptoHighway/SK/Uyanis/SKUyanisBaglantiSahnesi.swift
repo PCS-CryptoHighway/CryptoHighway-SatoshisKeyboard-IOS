@@ -255,12 +255,17 @@ struct SKUyanisKimlikSahnesi: View {
             SKKimlikAISatiri(bas: bas)
             HStack(spacing: normalize(12)) {
                 VStack(alignment: .leading, spacing: normalize(2)) {
-                    Text(SKUyanisMetin.t("uyanis.kimlik.klavye"))
+                    // #378: satır cüzdanın `keyboard.equipped`inden (sabit «Standard +0» yalnız
+                    // sunucunun varsayılan yuvası için doğru: `equipped: null`).
+                    let klavye = SKUyanisKimlikKlavyesi.coz(SKCuzdanServisi.ortak)
+                    Text(verbatim: klavye.ad)
                         .rdlYazi(.satirMetni).fontWeight(.bold).skTekSatir()
-                        .foregroundStyle(Color.rdlMetin)
-                    Text(SKUyanisMetin.t("uyanis.kimlik.klavye.alt"))
-                        .rdlYazi(.satirMetni).skTekSatir()
-                        .foregroundStyle(Color.rdlSoluk)
+                        .foregroundStyle(klavye.durumSatiri ? Color.rdlSoluk : Color.rdlMetin)
+                    if let alt = klavye.alt(dil: AppLocale.paraDili) {
+                        Text(verbatim: alt)
+                            .rdlYazi(.satirMetni).skTekSatir()
+                            .foregroundStyle(Color.rdlSoluk)
+                    }
                 }
                 Spacer(minLength: 0)
                 SKBilgiDugmesi(kimlik: "bar.standard")
@@ -359,6 +364,67 @@ private struct SKKimlikAISatiri: View {
             .onChange(of: n) { _, yeni in
                 if yeni > 0, yeni % SKUyanisAkisi.aiTikAdimi == 0 { SKSesCalar.ortak.cal(.click, kazanc: 0.1) }
             }
+        }
+    }
+}
+
+// MARK: - Kimlik kartı klavye satırı (#378)
+
+/// Kimlik kartındaki klavye satırının hâli — saf; ad ve kaldıraç cüzdan DTO'sundan.
+/// Server `kusanma.service.ts` `KusanmaDurumu.equipped`: «null = varsayılan yuva
+/// (Standard +0, 1,0×)» — onaylı sabit satır yalnız o hâlde çizilir.
+enum SKUyanisKimlikKlavyesi: Equatable {
+    /// Cüzdan cevabı yok — nedeni kök ailesinin hâliyle ayrı (Blok 208/210/211):
+    /// soruluyor · sunucuda kapalı (404) · hesap ister · gerçek bağlantı düşüşü.
+    case soruluyor, kapali, hesap, offline
+    /// Kuşanılmış klavye yok: oyuncu varsayılan yuvada (Standard +0, 1,0×).
+    case varsayilan
+    /// Kuşanılmış klavye — ad `SKKlavyeMerdiveni.gorunenAd`, kaldıraç sunucunun.
+    case kusanili(ad: String, kaldirac: Double)
+
+    @MainActor
+    static func coz(_ servis: SKCuzdanServisi) -> Self {
+        guard let durum = servis.durum else {
+            if servis.acik == nil { return .soruluyor }
+            if servis.kapali { return .kapali }
+            if servis.hesap { return .hesap }
+            return .offline
+        }
+        guard let k = durum.keyboard?.equipped else { return .varsayilan }
+        return coz(tier: k.tier, plus: k.plus, legend: k.legend, leverage: k.leverage, sunucuAdi: k.name)
+    }
+
+    /// Sınanabilir çekirdek (nöbet swiftc probu bunu çağırır).
+    static func coz(tier: String, plus: Int, legend: Bool, leverage: Double, sunucuAdi: String) -> Self {
+        let kod = tier.lowercased().replacingOccurrences(of: "_", with: "-")
+        let ad = SKKademe(rawValue: kod).map { SKKlavyeMerdiveni.gorunenAd(kademe: $0, arti: plus, efsane: legend) } ?? sunucuAdi
+        return .kusanili(ad: ad, kaldirac: leverage)
+    }
+
+    /// Klavye değil durum satırı mı (soluk çizilir).
+    var durumSatiri: Bool {
+        switch self {
+        case .soruluyor, .kapali, .hesap, .offline: return true
+        case .varsayilan, .kusanili: return false
+        }
+    }
+
+    var ad: String {
+        switch self {
+        case .soruluyor: return SKM3KokDurumu.soruluyor.metin
+        case .kapali: return SKM3KokDurumu.kapali.metin
+        case .hesap: return SKM3KokDurumu.hesap.metin
+        case .offline: return SKM3KokDurumu.offline.metin
+        case .varsayilan: return SKUyanisMetin.t("uyanis.kimlik.klavye")
+        case .kusanili(let ad, _): return ad
+        }
+    }
+
+    func alt(dil: SKParaDili) -> String? {
+        switch self {
+        case .soruluyor, .kapali, .hesap, .offline: return nil
+        case .varsayilan: return SKUyanisMetin.t("uyanis.kimlik.klavye.alt")
+        case .kusanili(_, let x): return SKSayi.kaldirac(x, dil: dil)
         }
     }
 }

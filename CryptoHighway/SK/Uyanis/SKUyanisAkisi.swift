@@ -683,12 +683,15 @@ final class SKUyanisAkisi {
             if strikeSonucu?.field != nil { SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6) }
             // Prototip: `wallet ? 'arcade-call' : 'connect'` — bağlıysa cüzdan sorulmaz.
             sonra(ms: SKUyanisZamanlari.tablodanBaglantiyaMs) { a in
-                let bagli = SKCuzdanServisi.ortak.durum?.connected == true
-                a.ilerleEger(.leaderboard, bagli ? .arcadeCall : .connect)
+                let d = SKCuzdanServisi.ortak.durum
+                // #378: sunucunun soru hakkı (`connectPrompt.canAsk`) da bakılır.
+                let sor = SKUyanisBaglantiKarari.sor(bagli: d?.connected == true, canAsk: d?.connectPrompt?.canAsk)
+                a.ilerleEger(.leaderboard, sor ? .connect : .arcadeCall)
             }
         case .connect:
             // Tekrar izleyen bağlı oyuncu (`ConnectOffer` useEffect): doğrudan arcade.
-            if SKCuzdanServisi.ortak.durum?.connected == true { gec(.arcadeCall) }
+            let d = SKCuzdanServisi.ortak.durum
+            if !SKUyanisBaglantiKarari.sor(bagli: d?.connected == true, canAsk: d?.connectPrompt?.canAsk) { gec(.arcadeCall) }
         case .identity:
             kimlikBaslangic = Date()
             sonra(ms: SKUyanisZamanlari.kimlikMs) { $0.ilerleEger(.identity, .arcadeCall) }
@@ -759,4 +762,14 @@ enum SKUyanisGunluk {
         print("[\(bicim.string(from: Date()))] " + satir())
         #endif
     }
+}
+
+// MARK: - Bağlantı sorusu kararı (#378)
+
+/// Uyanışta bağlantı (connect) sahnesi açılır mı — saf. Sunucu sayar
+/// (`connectPrompt {canAsk, asksLeft}`, bağlı hesapta hak 0), ne zaman sorulacağı
+/// istemcinin: bağlıysa sorulmaz; sunucu «hak bitti» dediyse (`canAsk == false`)
+/// sorulmaz; alan yoksa (eski Server, add-only) bugünkü davranış korunur — sorulur.
+enum SKUyanisBaglantiKarari {
+    static func sor(bagli: Bool, canAsk: Bool?) -> Bool { !bagli && canAsk != false }
 }

@@ -1,3 +1,16 @@
+## 2026-11-19 · iOS #378 · Uyanış kimlik kartı klavye satırı gerçek klavyeden · bağlantı sorusu `connectPrompt.canAsk`a bakar · dal `sk-uyanis-klavye-satiri` ← origin/sk 638736ea · **push yok**
+
+- **Kök:** Blok 455 (6a1ebb8c2) `keyboard.equipped` ve `connectPrompt`u yalnız decode etti. Kimlik kartı sabit «Satoshi's Keyboard Standard +0 · 1.0x · 10 levels + transform» yazıyor, akış yalnız `connected`a bakıyordu (DURUM:4811 «ürün kararı → orkestra kuyruğu»).
+- **Satır (`SKUyanisKimlikKlavyesi`, `SKUyanisBaglantiSahnesi.swift`):**
+  - kuşanılı klavye: ad `SKKlavyeMerdiveni.gorunenAd` (Prisma `ANCIENT_LEGENDARY` yazımı da çözülür; tanınmayan kademede sunucunun `name`i; efsanede «Satoshi's Keyboard»), alt satır sunucunun `leverage`ı `SKSayi.kaldirac`.
+  - `equipped: null`: onaylı sabit satır kalır, çünkü Server `kusanma.service.ts` «null = varsayılan yuva (Standard +0, 1,0×)» diyor; bu hâlde doğru olan tek satır bu.
+  - cüzdan cevabı yok: kök ailesinin onaylı satırları ayrı ayrı (soruluyor · kapalı 404 · hesap · OFFLINE; `sk_kapali_offline_guard` O1).
+  - Yeni TR baytı yok.
+- **Akış (`SKUyanisBaglantiKarari.sor`, `SKUyanisAkisi.swift`):** `.leaderboard` → `.connect` ve `.connect` girişi `!bagli && canAsk != false`. `connectPrompt` yoksa (eski Server, add-only) bugünkü davranış korunur.
+- **Nöbet:** YENİ `tools/i18n/uyanis_kimlik_klavye_378_guard.py` (K1 satır · K2 hâller · K3 soru · D swiftc çekirdek 8 vaka, gerçek `SKKlavyeMerdiveni.swift` ile · V1). Mutasyon **12/12**. NOBET_TABANI 674 → **675**.
+- **Kanıt:** Debug `BUILD SUCCEEDED` · filo ✅ **675, kırmızı yok** (`kanonik_ad`, `tr_etiket_kopyasi`, `uyanis_tek_kaynak`, `cuzdan_dto_455`, `sk_kapali_offline` dahil).
+- **Ölçülemedi:** kimlik sahnesi karesi. Sahneye yalnız Apple/Google ile hesap bağlandıktan sonra giriliyor (`bagla` → `.identity`); sistem giriş penceresi ve kimlik girmek yasak. Davranış nöbetle kanıtlandı. Ayrıca M0 yan yana karesi ve deneyim kabulü (elle bağlama) yapılmadı.
+
 ## 2026-11-19 · iOS #266 · kayıt sonrası geçiş izin okumasını beklemiyor · dal `sk-266-kayit-gecis` ← bbadec94 · worktree `IOS-266-kayit-gecis` · **push yok, iniş orkestranın**
 
 - **Kapanan aday:** Tur 10 (bu dosyada «Aday (dokunulmadı): `StartView.registerDeviceIfNotificationsAlreadyGranted`…») ve Tur 11 adım 3 («StartView onSignedIn adayına dokunulmadı»).
