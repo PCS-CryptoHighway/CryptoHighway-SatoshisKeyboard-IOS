@@ -770,6 +770,9 @@ enum SKUyanisGunluk {
 /// (`connectPrompt {canAsk, asksLeft}`, bağlı hesapta hak 0), ne zaman sorulacağı
 /// istemcinin: bağlıysa sorulmaz; sunucu «hak bitti» dediyse (`canAsk == false`)
 /// sorulmaz; alan yoksa (eski Server, add-only) bugünkü davranış korunur — sorulur.
+/// #95 h16 madde 5 — «trial bitişinde canAsk ise bir kez daha sor» (Server `DURUM.md:4694`) bugün kimseye
+/// sorulamaz: KARAR 36'ya göre trial yalnız bağlı (Apple/Google kanıtlı) hesapta başlar ve bağlı hesapta `canAsk`
+/// her zaman false. Bu yüzden ikinci soru noktası yazılmadı (eksiltme değil: kapsam ölçülüp kapandı).
 enum SKUyanisBaglantiKarari {
     static func sor(bagli: Bool, canAsk: Bool?) -> Bool { !bagli && canAsk != false }
 }

@@ -1,3 +1,15 @@
+## 2026-11-20 · iOS #95 (H16) · cüzdan sheet KEYS satırı + `providerAlreadyLinked` · dal `sk-h16-cuzdan` ← origin/sk b8d0a839 (#378 inik) · worktree `IOS-h16-cuzdan` · **push yok, iniş orkestranın**
+
+- **(1) KEYS satırı:** `SKUyanisCuzdanSheet` ACTIVITY'nin üstünde `SKUyanisCuzdanKeysSatiri`: etiket `KEYS` · ⓘ `craft.lanes` (web `Wallet.tsx:146` ile aynı kimlik) · miktar `balances.keyUnits` → `SKKeysBicim.metin` (4 hane, kayan nokta yok) · not «in-game balance · KEYS are never sold / oyun içi bakiye · KEYS asla satılmaz» (web `account.json` `token.keysInGame` onaylı sözü, yeni söz değil). Servis kapalıysa ya da alan yoksa OFFLINE; sayı uydurulmaz. Roller mevcut (`.etiket` · `.satirMetni`).
+- **(2) `providerAlreadyLinked`:** `sinifla` → yeni `.zatenBagli` (eskiden `default` → «ağa ulaşılamadı» yalanı). `SKCuzdanBaglayici.bagla` bu durumda sunucu adımına geçer (Server idempotent). `.zatenBagli` oyuncuya gösterilmez; `metinAnahtari` yalnız `switch` bütünlüğü için mevcut başlık anahtarına bağlı (yeni söz yok).
+- **(3)** `connectPrompt.canAsk` #378 ile indi (`SKUyanisBaglantiKarari.sor`); bu dal yalnız nöbetle çiviler.
+- **(4)** Bayat yorumlar: sheet başlığı (paket artık her bağlama yolunda iniyor, S2-e' `ff264cff` · KARAR 36 `d86d8088`) ve servis başlığı («bu sheet bakiye çizmez» → KEYS satırı).
+- **(5)** Trial bitişinde ikinci soru: `SKUyanisBaglantiKarari` üstüne gerekçe yorumu (trial yalnız bağlı hesapta, bağlıda `canAsk` hep false) — kod yok.
+- **Nöbet:** yeni `h16_cuzdan_keys_guard` (K1–K6, K6 web sözüyle aynalı); mutasyon `h16_cuzdan_keys_mutasyon.py` **12/12** (11 kırmızı + yorum kontrolü yeşil). `cuzdan_dto_455` · `cuzdan_gecmisi_363` · `uyanis_tek_kaynak` yeşil. `NOBET_TABANI` 679 → **680** (öneki `# 2026-11-20 · iOS sk-h16-cuzdan`).
+- **Build / filo:** Debug ✓, pinler temiz · filo ✅ **680**.
+- **Kare: ölçülemedi.** `-skBeat connect` ile connect sahnesi açıldı, ama yerel sunucuda `SK_WALLET_ENABLED` bu hesap için kapalı: «Hesap bağlama henüz açık değil.» ve «HESABI BAĞLA» sönük → sheet açılmıyor (`TF-2017-kanit/h16-cuzdan-kare/{tr,en}-0-acilis.png`). Bayrağı açmak ortak dev DB yazımı (onay ister, #294 emsali). Elle deneme (CH yolundan bağlı hesapta Apple'a basma) da aynı nedenle ölçülemedi.
+- **Gözlem (kapsam dışı, yazıldı):** connect kartındaki «Hesap bağlama henüz açık değil.» KARAR 167 ailesinde («henüz» yasak, «şu an kapalı») — #231 / #399 dilimine aday.
+
 ## 2026-11-19 · iOS #259 alfa kararları (denetim 4 sonrası) · L'de çizim alanı daralmaz · çizgi çizim alanının soluna taşmaz · dal `sk-x420-ax1-piyasa-2` · **push yok, iniş orkestranın**
 
 - **Karar 2 — L'de ≈ 19 pt daralma RED → geri alındı.** Bant artık yalnız etiket KIRPILACAKSA açılır (`SKGrafikEksenIsaretleri.etiketBantEni`): etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa yer tutucu 0. İz (kaldırıldı): L etiket 73,7 · söz 55,7 · grafiğin sağı 385,3 · pencere 402 → 18 ≤ 20,7 → **0** (çizim alanı 306,2 pt, doğal); AX1 120 · 94,7 → 25,3 > 20,7 → yer tutucu 103,3. Bant payı 4 pt ölçüden: Swift Charts bandı sözden geniş tutar (L'de söz 55,7 → bant 62). AX1 daralması ≈ 32 → ≈ 12 pt'ye indi (Y sözü başlangıcı 871 → 835 px).
