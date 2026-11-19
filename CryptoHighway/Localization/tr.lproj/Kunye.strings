@@ -19,6 +19,7 @@
 "kunye.effect.zero" = "BU SEVİYEDE HENÜZ HİÇBİR ŞEY. YUKARI TEK YOL REFORGE.";
 "kunye.effect.none" = "STAT TAŞIMAZ — KUŞANILIR, VURMAZ.";
 "kunye.effect.consumable" = "STAT YOK — KUŞANILMAZ, REFORGE'DA HARCANIR.";
+"kunye.effect.consumable.material" = "STAT YOK — KUŞANILMAZ, REFORGE'DA TÜKETİLİR.";
 "kunye.ladder.range" = "+0 → +%@";
 /* [K] — tier damgası, çevrilmez. */
 "kunye.ladder.range.max" = "MAX";
@@ -28,6 +29,7 @@
 "kunye.ladder.state.rank.one" = "%@. SIRA BİR PARÇA İNDİRİR";
 "kunye.ladder.state.rank.band" = "%@–%@. SIRA BİR PARÇA İNDİRİR";
 "kunye.ladder.consumable" = "MERDİVEN YOK. REFORGE'DA HARCANIR, TIRMANILMAZ.";
+"kunye.ladder.consumable.material" = "MERDİVEN YOK. REFORGE'DA TÜKETİLİR, TIRMANILMAZ.";
 "kunye.ladder.next" = "SIRADAKİ · %@";
 "kunye.ladder.cost" = "%@ · %@ GOLD · TABAN %%%@";
 "kunye.ladder.copy.scroll" = "Bir %@ kopya tüketir. Yerine Copy Scroll geçebilir.";
@@ -41,9 +43,10 @@
 "kunye.ladder.silent" = "REFORGE CEVAP VERMEDİ. BURADA HİÇBİR ŞEY TAHMİN EDİLMEZ.";
 "kunye.hand.free.all" = "%@ · HEPSİ SERBEST";
 "kunye.hand.free.some" = "%@ SERBEST / %@ · %@ TERMINAL'DE LİSTEDE";
-"kunye.hand.burn.material" = "Yalnız kendi adına yakılır. Hedefin seviyesindeyse: zara +%@.";
+"kunye.hand.burn.material" = "Yalnız kendi adındaki eşyaya feda edilir ve tüketilir. Hedefin seviyesindeyse: zara +%@.";
 "kunye.hand.burn.spent" = "Reforge'da harcanır. Malzeme değil, bedel.";
-"kunye.hand.burn.none" = "Yakılmaz. Reforge bu adı almaz.";
+"kunye.hand.burn.spent.material" = "Reforge'da tüketilir. Feda edilen kopyanın yerine geçer.";
+"kunye.hand.burn.none" = "Feda edilmez. Reforge bu adı almaz.";
 "kunye.hand.set" = "%@ · %@/%@ ELDE";
 "kunye.hand.set.none" = "SET YOK · TEK BAŞINA DURUR";
 /* KANAL — adlar Sicil tablosunun kanal adlarıyla aynı (LFA DÜŞÜŞÜ · SIRALAMA); kademe söylenmez. */

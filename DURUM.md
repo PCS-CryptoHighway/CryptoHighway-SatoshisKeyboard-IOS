@@ -1,3 +1,22 @@
+## 2026-11-20 · iOS #330 denetçi-2 şart 2 + 3 · dal `sk-x330-kunye-copy-scroll` · **push yok, iniş orkestranın**
+
+- **Şart 2:** `kunye_uc_blok_guard` Y14'e içerik aynası yasası: `ContentPacks/kunye/kunye-icerik.json` › `tablo` Copy Scroll = (`kunye.effect.consumable.material`, `yok-tuketilir`); Gold ve Boost = (`kunye.effect.consumable`, `yok-harcanir`). JSON tabana dönerse kırmızı (M330g, M330h).
+- **Şart 3:** `kunye_uc_blok_mutasyon.py` uçta yeniden koşuldu → **29/29** mutasyon kendi yasasını kırdı, 4 kontrol yeşil; karne `reports/kunye-uc-blok-mutasyon/karne.txt` uçla eşleşir (`kunye=ee51e6480580d7b7`).
+- Filo `✅ 674 NÖBET, KIRMIZI YOK` (yeni nöbet dosyası yok). Şart 1 (liste dışı 3 dosya) ve 4 (kabul grep'i) alfa kararı.
+
+## 2026-11-19 · iOS #330 · Künye: Copy Scroll «tüketilir», «yak-» yalnız korunan hedef (KARAR 133 b, d) · dal `sk-x330-kunye-copy-scroll` ← bbadec94 · **push yok**
+
+- **Kapanan:** DURUM:2906'daki «ayrı dilim» (Künye Copy Scroll çelişkisi · `kunye.hand.burn.material/.none` «yakılır/Burns»).
+- **Kod:** `KunyeUcBlok.swift` consumable'ın üç dalı (① `effect` · ② `ladder` · ③ `hand.burn.spent`) Copy Scroll'da `KunyeCopyScroll.anahtar` ile `.material` eşine düşer. Emsal `ItemStageView` `item.band.consumed.material`. Gold ve Boost Scroll ortak satırlarda, baytlar aynı. Yorumdaki «yak-» dili düzeltildi; kod adı `burn` kaldı.
+- **Metin (TR onay 330, bağımsız okur Fable · `DENETIM-TR-ONAY-330.md`: 4 ONAY · 1 DÜZELT · 0 SOR):** yeni `kunye.effect.consumable.material` · `kunye.ladder.consumable.material` · `kunye.hand.burn.spent.material` («tüketilir / used up»). Yeniden yazılan `kunye.hand.burn.material` («Yalnız kendi adındaki eşyaya feda edilir ve tüketilir…», okurun baytı) ve `kunye.hand.burn.none` («Feda edilmez…»). Defter `tools/i18n/x330_onayli.txt` 5 satır; onaysız 0. EN ayna `KunyeMetin.enYedek` birebir.
+- **İçerik:** `ContentPacks/kunye/kunye-icerik.json` Copy Scroll `blok1 kunye.effect.consumable.material` · `blok2 yok-tuketilir`; üreteç `gen_kunye_icerik.py` aynı kuralı yazar; `kunye-uc-blok-content-pack.md` güncel.
+- **Nöbet:** `kunye_uc_blok_guard` **Y14** (KARAR 133 b, d). Mutasyon **27/27** (M330a–f yeni) · 4 kontrol yeşil.
+- **Kare (402 pt, Classic, oturumlu, geçici XCUITest ile; test commit'lenmedi):** `TF-2017-kanit/x330-kunye/{tr,en}-{Copy Scroll,Boost Scroll,APS Master}-{0..3}.png`. Copy Scroll üç blokta «TÜKETİLİR / USED UP» der, üstteki onaylı bantla aynı söz. Boost «HARCANIR / SPENT». APS Master yeni ③ satırı. Kesilme ve taşma yok. M0'da Künye ekranı yok (`ch-sk-m0.html` grep 0); en yakın eş, aynı karedeki Item Stage bandı.
+- **Kabul grep notu:** «Malzeme değil / Cost, not material» 2 isabet kalır: Gold/Boost `.spent`, KARAR 133 (a, d) gereği bilerek. Okur da ölçütün «Copy Scroll yolunda 0» diye daraltılmasını önerdi.
+- **Rol taraması:** RN · web · Server'da Künye ekranı ve bu anahtarlar yok (alfa triyajı ölçümü; bu işte yeniden ölçülmedi).
+- **Keşif (düzeltilmedi):** TR Künye kartında alıntı EN («A perfect line, written twice.», «Speed is not hurry — it is no wasted motion.»). Bilinçli [K] olup olmadığı ölçülmedi.
+- **Kilit:** 12:53:4x–12:55:11 (dokunuş izni gelmedi, bırakıldı) · 13:00:1x–13:05:49 · 13:10:55–13:15:26.
+
 ## 2026-11-19 · iOS X279 · bayat sinyal kartı — `signal:update` dinleniyor (sk-orkestra #279 · Server 3b1d01ef iOS yarısı) · dal `sk-279-bayat-sinyal` ← bbadec94 · **push yok, iniş orkestranın**
 
 - **Kök:** Server sinyal değişince `{type:'signal:update', payload:{kind,signalId,ts}}` basıyor (`mission/signal.channel.ts`); iOS `RealTimeService` bu kareyi tanımıyor (`default: break`), `SignalRepository.signalTTL` 24 saat → bir güne kadar eski kart.

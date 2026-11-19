@@ -1,0 +1,3 @@
+# 330 onaysız satırlar — KARAR 133 (b, d) Künye dalgası (sk-orkestra #330); onayı bağımsız okur açar (KARAR 81 c, yazan kendini onaylamaz).
+# Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). Öneri: ONAY-330-ONERI-2026-11-19.md (proje kökü).
+# Onay 330 (2026-11-19): 5 satır onaylı deftere (x330_onayli.txt) taşındı → defter 0.

@@ -25,7 +25,7 @@
 //                basamağın bedeli/tabanı/kurbanı/kapısı Quantum Reforge
 //                ÖNİZLEMESİNDEN OKUNUR (GET /refinement/preview/:userItemId).
 //                Sayı OKUNUR, üretilmez: istek düşerse tahmin YOK.
-//  ③ IN HAND   — kaç kopya serbest, yakılırsa ne olur, hangi sette yeri var.
+//  ③ IN HAND   — kaç kopya serbest, feda edilirse ne olur, hangi sette yeri var.
 //
 //  ═══ 🔴 KİMİN SAYISI — ÖLÇÜLDÜ ══════════════════════════════════════════
 //  İstemcideki `ItemBlueprint.motoraBagli` "iOS motoru bu statı OKUYOR mu"yu
@@ -411,7 +411,9 @@ struct KunyeUcBlok: View {
     private var oyundaBlogu: some View {
         let satir: KunyeSatir = {
             if item.consumable {
-                return KunyeSatir(KunyeMetin.t("kunye.effect.consumable"), ton: .sessiz)
+                // KARAR 133 (d): Copy Scroll malzemedir → «tüketilir / used up»; Gold ve
+                // Boost Scroll bedeldir → «harcanır / spent» (emsal ItemStageView `item.band.consumed.material`).
+                return KunyeSatir(KunyeMetin.t(KunyeCopyScroll.anahtar("kunye.effect.consumable", item.itemCode)), ton: .sessiz)
             }
             if let dal = KunyeEtkiDali.coz(item.itemCode), let cumle = dal.cumle(level: item.level) {
                 return KunyeSatir(cumle, ton: dal.notr(level: item.level) ? .sessiz : .deger)
@@ -430,7 +432,7 @@ struct KunyeUcBlok: View {
                 // Consumable'ın merdiveni YOKTUR: Basic kademe eşya merdiveninde
                 // yaşamaz (`TierDisplayInfo.from(dropTier: "Basic")` nil döner).
                 // Dört basamak çizmek olmayan bir yolu var gibi gösterirdi.
-                satirMetni(KunyeSatir(KunyeMetin.t("kunye.ladder.consumable"), ton: .sessiz))
+                satirMetni(KunyeSatir(KunyeMetin.t(KunyeCopyScroll.anahtar("kunye.ladder.consumable", item.itemCode)), ton: .sessiz))
             } else {
                 ForEach(KunyeMerdiven.basamaklar, id: \.rawValue) { basamak in
                     basamakSatiri(basamak)
@@ -570,11 +572,13 @@ struct KunyeUcBlok: View {
             satirlar.append(KunyeSatir(ZeroLaw.notYet, ton: .sessiz))
         }
 
-        // Yakılırsa ne olur — bu oyunda "bozma" YOK; tek yakma yolu Reforge
-        // kurbanıdır ve kurban yalnız KENDİ adına yakılır (sunucu:
-        // SACRIFICE_TYPE_MISMATCH). Taslağı olmayan ad yakılmaz.
+        // Feda edilirse ne olur — bu oyunda "bozma" YOK; tek yol Reforge
+        // fedasıdır ve feda yalnız KENDİ adına tüketilir (sunucu:
+        // SACRIFICE_TYPE_MISMATCH). Taslağı olmayan ad feda edilmez.
+        // KARAR 133 (b): «yak-/burn» yalnız korunan hedefin olumsuz güvencesinde;
+        // kod adı `burn` değişmez. (d): Copy Scroll malzeme → tüketilir, öteki bedeller harcanır.
         if item.consumable {
-            satirlar.append(KunyeSatir(KunyeMetin.t("kunye.hand.burn.spent"), ton: .sessiz))
+            satirlar.append(KunyeSatir(KunyeMetin.t(KunyeCopyScroll.anahtar("kunye.hand.burn.spent", item.itemCode)), ton: .sessiz))
         } else if KunyeEtkiDali.coz(item.itemCode) != nil {
             satirlar.append(KunyeSatir(
                 KunyeMetin.tf("kunye.hand.burn.material", KunyeSayi.tam(KunyeSunucuCapasi.esitSeviyeBonusu)),
@@ -684,4 +688,22 @@ private extension View {
     .padding()
     .background(Color.rdlZemin)
     .environmentObject(UserViewModel())
+}
+
+/// KARAR 133 (d) · #330: consumable üçlüsünde (GOLD · Boost Scroll · Copy Scroll) yalnız
+/// Copy Scroll malzemedir ve «tüketilir / used up»; ortak `.spent` / `.consumable`
+/// anahtarları («harcanır / spent», bedel) Gold ve Boost Scroll'da kalır.
+enum KunyeCopyScroll {
+    static let kod = "REFINEMENT_COPY_SCROLL"
+
+    /// Ortak consumable anahtarı → Copy Scroll'da onun `.material` eşi.
+    static func anahtar(_ ortak: String, _ itemCode: String) -> String {
+        guard itemCode == kod else { return ortak }
+        switch ortak {
+        case "kunye.effect.consumable": return "kunye.effect.consumable.material"
+        case "kunye.ladder.consumable": return "kunye.ladder.consumable.material"
+        case "kunye.hand.burn.spent":   return "kunye.hand.burn.spent.material"
+        default: return ortak
+        }
+    }
 }

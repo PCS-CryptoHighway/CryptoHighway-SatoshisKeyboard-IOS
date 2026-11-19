@@ -146,8 +146,9 @@ for h in sorted(havuz, key=lambda x: (x["consumable"], x["kod"] not in dal_kumes
         "hat": h.get("hat"),
         "dal": dal,
         "dalRolu": {"dosya": ROL[h["kod"]][0], "desen": ROL[h["kod"]][1], "isleyenSatir": ROL[h["kod"]][2]} if dal else None,
-        "blok1": "kunye.effect." + h["kod"] if dal else ("kunye.effect.consumable" if h["consumable"] else "kunye.effect.none"),
-        "blok2": "reforge-onizleme" if dal else ("yok-harcanir" if h["consumable"] else "kunye.ladder.noPath"),
+        # KARAR 133 (d) · #330: Copy Scroll malzeme → «tüketilir»; öteki consumable'lar bedel → «harcanır».
+        "blok1": "kunye.effect." + h["kod"] if dal else (("kunye.effect.consumable.material" if h["kod"] == "REFINEMENT_COPY_SCROLL" else "kunye.effect.consumable") if h["consumable"] else "kunye.effect.none"),
+        "blok2": "reforge-onizleme" if dal else (("yok-tuketilir" if h["kod"] == "REFINEMENT_COPY_SCROLL" else "yok-harcanir") if h["consumable"] else "kunye.ladder.noPath"),
         "blok3Set": h.get("hat"),
         "kanallar": kanallar(h),
     })

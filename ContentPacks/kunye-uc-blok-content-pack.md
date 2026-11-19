@@ -125,7 +125,7 @@ Consumable (3): `effect.consumable` = *"NO STAT — SPENT IN THE REFORGE, NOT WO
 | `kunye.ladder.consumable` | NO LADDER. SPENT IN THE REFORGE, NOT CLIMBED. | MERDİVEN YOK. REFORGE'DA HARCANIR, TIRMANILMAZ. |
 | `kunye.ladder.next` | NEXT · %@ | SIRADAKİ · %@ |
 | `kunye.ladder.cost` | %@ P1X · %@ GOLD · BASE %@%% | %@ P1X · %@ GOLD · TABAN %%%@ |
-| `kunye.ladder.copy.scroll` | Burns a %@ copy. A Copy Scroll can stand in for it. | Bir %@ kopya yakar. Yerine Copy Scroll geçebilir. |
+| `kunye.ladder.copy.scroll` | Uses up a %@ copy. A Copy Scroll can stand in for it. | (canlı TR tablosundaki bayt; KARAR 133 b) |
 | `kunye.ladder.copy.crossing` | Burns a %@ copy. No scroll covers this crossing. | Bir %@ kopya yakar. Bu geçişi hiçbir scroll karşılamaz. |
 | `kunye.ladder.copy.tier` | Burns a %@ copy, or one at %@ for +%@ on the roll. | Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@. |
 | `kunye.ladder.hundred` | Same level +%@, five Boost Scrolls +%@: the hundred is always within reach. | Aynı seviye +%@, beş Boost Scroll +%@: yüz her zaman ulaşılabilir. |
@@ -460,7 +460,7 @@ Kaynak: `ContentPacks/kunye/kunye-icerik.json` (41 kalem · 38 non-consumable
 | `TETSU_HAMMER` | Kaji Hammer | `seed-tetsu-line.ts` | — | `kunye.effect.none` | kunye.ladder.noPath | TETSU | lfa-drop · siralama-dilimi |
 | `GOLD` | Gold | `migrate-items.ts` | — | `kunye.effect.consumable` | yok-harcanir | — | lfa-drop-basic · siralama-dilimi-26-100 |
 | `REFINEMENT_BOOST_SCROLL` | Boost Scroll | `migrate-items.ts` | — | `kunye.effect.consumable` | yok-harcanir | — | lfa-drop-basic · siralama-dilimi-26-100 |
-| `REFINEMENT_COPY_SCROLL` | Copy Scroll | `migrate-items.ts` | — | `kunye.effect.consumable` | yok-harcanir | — | lfa-drop-basic · siralama-dilimi-26-100 |
+| `REFINEMENT_COPY_SCROLL` | Copy Scroll | `migrate-items.ts` | — | `kunye.effect.consumable.material` | yok-tuketilir (KARAR 133 d · #330) | — | lfa-drop-basic · siralama-dilimi-26-100 |
 
 Havuz payı: dallı 8/38 = **%21.1** — düşen her ~4 eşyadan 3'ü künyede stat cümlesi BASMAZ; dürüst sessizlik bu tasarımın kuralıdır, kusuru değil.
 

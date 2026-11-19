@@ -1,0 +1,7 @@
+# 330 onaylı satırlar — Onay 330 (DENETIM-TR-ONAY-330.md, bağımsız okur Fable, 2026-11-19): 4 ONAY · 1 DÜZELT · 0 SOR.
+# Sütunlar: tablo · anahtar · dil · sha256[:12] · bayt (UTF-8). DÜZELT satırı (kunye.hand.burn.material) okuyanın baytıyla yazıldı.
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.effect.consumable.material	tr	026703f5189d	50
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.ladder.consumable.material	tr	3084efd9a47d	52
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.hand.burn.spent.material	tr	d237821da60d	59
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.hand.burn.material	tr	0f89e63c33fc	92
+CryptoHighway/Localization/tr.lproj/Kunye.strings	kunye.hand.burn.none	tr	95b0460f7d12	36

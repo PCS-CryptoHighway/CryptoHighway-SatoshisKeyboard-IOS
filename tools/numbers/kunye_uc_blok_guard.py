@@ -45,6 +45,12 @@ gizler, bir `.animation(` ölçülmemiş maliyeti içeri sokar, bir `.font(.syst
   Y11 · MONTE + TEK GRAMER    — `ItemStageView` künyeyi ÇİZER (ölü varış yok) ve
                                 ikinci bir "ne yapar" hücresi (`statMetni(`) çizmez.
   Y12 · DİNAMİK TİP           — künyede sabit punto sitesi SIFIR (semantik stil).
+  Y14 · KARAR 133 (b, d)      — Copy Scroll malzemedir: consumable'ın üç dalı
+                                (`effect` · `ladder` · `hand.burn.spent`) Copy Scroll'da
+                                `KunyeCopyScroll.anahtar` ile `.material` eşine düşer ve
+                                o satırlar «TÜKETİLİR / USED UP» der; Gold/Boost `.spent`
+                                «harcanır / Spent» kalır; `hand.burn.material` ve
+                                `.none` «yak-/burn» taşımaz (yak- yalnız korunan hedef).
   Y13 · OKUMA, KAPI DEĞİL     — bloklar VoiceOver'a TEK öğe (`.combine`) — göz
                                 ne görüyorsa kulak onu duyar.
 
@@ -527,6 +533,42 @@ def main() -> int:
             "Y13 · bloklar VoiceOver'a tek öğe olarak sunulmuyor (`.accessibilityElement(children: .combine)` "
             "<2) — göz üç bloğu okur, kulak on iki sessiz satır duyar.")
 
+    # ═══ Y14 · KARAR 133 (b, d) — Copy Scroll malzeme, yak- yalnız hedef (#330) ═══
+    ortaklar = ("kunye.effect.consumable", "kunye.ladder.consumable", "kunye.hand.burn.spent")
+    m_cs = re.search(r"enum KunyeCopyScroll \{(.*?)\n\}", kunye, flags=re.S)
+    if not m_cs or 'static let kod = "REFINEMENT_COPY_SCROLL"' not in m_cs.group(1):
+        ihlal.append("Y14 · `KunyeCopyScroll` (kod REFINEMENT_COPY_SCROLL) yok — Copy Scroll ortak bedel satırına düşer.")
+    else:
+        for o in ortaklar:
+            if not re.search(rf'case "{re.escape(o)}":\s*return "{re.escape(o)}\.material"', m_cs.group(1)):
+                ihlal.append(f"Y14 · Copy Scroll `{o}` → `.material` eşlemesi yok — «harcanır / bedel» der (KARAR 133 d).")
+    for o in ortaklar:
+        if re.search(rf'KunyeMetin\.t\("{re.escape(o)}"\)', kunye):
+            ihlal.append(f"Y14 · `{o}` çıplak basılıyor — Copy Scroll ayrılmıyor (`KunyeCopyScroll.anahtar` yok).")
+        elif f'KunyeCopyScroll.anahtar("{o}", item.itemCode)' not in kunye:
+            ihlal.append(f"Y14 · `{o}` künyede `KunyeCopyScroll.anahtar` ile basılmıyor.")
+        m = o + ".material"
+        if "TÜKETİLİR" not in tr.get(m, "").upper().replace("i", "İ") and "tüketilir" not in tr.get(m, ""):
+            ihlal.append(f"Y14 · TR `{m}` «tüketilir» demiyor: «{tr.get(m, 'YOK')}».")
+        if "USED UP" not in en.get(m, "").upper():
+            ihlal.append(f"Y14 · EN `{m}` «used up» demiyor: «{en.get(m, 'YOK')}».")
+    if "harcanır" not in tr.get("kunye.hand.burn.spent", "") or not en.get("kunye.hand.burn.spent", "").startswith("Spent"):
+        ihlal.append("Y14 · Gold/Boost `kunye.hand.burn.spent` «harcanır / Spent» değil — bedelin sözü kaydı (KARAR 133 a, d).")
+    for k in ("kunye.hand.burn.material", "kunye.hand.burn.none"):
+        if re.search(r"yak[ıa]|yakıl", tr.get(k, ""), flags=re.I) or re.search(r"burn", en.get(k, ""), flags=re.I):
+            ihlal.append(f"Y14 · `{k}` «yak-/burn» taşıyor — Reforge'da yak- yalnız korunan hedefin güvencesi (KARAR 133 b).")
+
+    # Y14 içerik aynası (denetçi-2 şart 2): kayıt JSON'u da Copy Scroll'u malzeme yazar; ayna sessizce eskiye dönemez.
+    tablo = {r.get("kod"): r for r in icerik.get("tablo", []) if isinstance(r, dict)}
+    for kod, b1, b2 in (("REFINEMENT_COPY_SCROLL", "kunye.effect.consumable.material", "yok-tuketilir"),
+                        ("GOLD", "kunye.effect.consumable", "yok-harcanir"),
+                        ("REFINEMENT_BOOST_SCROLL", "kunye.effect.consumable", "yok-harcanir")):
+        r = tablo.get(kod)
+        if not r:
+            ihlal.append(f"Y14 · içerik tablosunda `{kod}` yok.")
+        elif (r.get("blok1"), r.get("blok2")) != (b1, b2):
+            ihlal.append(f"Y14 · içerik tablosu `{kod}` = ({r.get('blok1')}, {r.get('blok2')}) — beklenen ({b1}, {b2}) (KARAR 133 a, d).")
+
     if ihlal:
         print(f"🔴 KÜNYE KIRILDI — {len(ihlal)} ihlal:")
         for s in ihlal:
@@ -538,7 +580,7 @@ def main() -> int:
         f"✅ Künye sağlam: {len(swift_dallar)} dal ≡ sunucu · {len(tablo)} kalem hepsi kanallı · "
         f"{len(CAPALAR)} sunucu-çapa sayısı eşit · 4 basamak şartıyla · sayı okunur (sessiz dal var) · "
         f"brandGold 0 · kapı/satış sembolü 0 · {len(en)} dize (yedek ≡ EN, TR parite, [K] {len(K_ANAHTARLAR)}) · "
-        f"ölçüm borcu kayıtlı, hareket 0 · aciliyet 0 · sahnede monte + tek gramer · sabit punto 0 · VoiceOver tek öğe"
+        f"ölçüm borcu kayıtlı, hareket 0 · aciliyet 0 · sahnede monte + tek gramer · sabit punto 0 · VoiceOver tek öğe · Copy Scroll tüketilir, yak- yalnız hedef (Y14)"
     )
     return 0
 
