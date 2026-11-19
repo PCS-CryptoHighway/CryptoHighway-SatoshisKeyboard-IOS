@@ -177,10 +177,10 @@ def main() -> int:
                      r"veriSeridi\s*\} tasarsa: \{\s*ScrollView\(\.horizontal, showsIndicators: false\) \{\s*veriSeridi\s*\}", ustbar) \
             or ustbar.count("SKBuyukYaziMerdiveni(") != 1:
         yasa["S5b"].append("büyük yazı basamakları merdivenin `tasarsa` dalında, kayan şeritten önce ve aynı `veriSeridi` ile denenmeli")
-    if not re.search(r"private struct SKBuyukYaziMerdiveni<Icerik: View, Tasma: View>: View \{.*?if basamaklar\.count == 3 \{\s*ViewThatFits\(in: \.horizontal\) \{\s*"
+    if not re.search(r"private struct SKBuyukYaziMerdiveni<Icerik: View, Tasma: View>: View \{.*?ViewThatFits\(in: \.horizontal\) \{\s*if basamaklar\.count == 3 \{\s*"
                      r"icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[0\]\)\s*icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[1\]\)\s*"
-                     r"icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[2\]\)\s*tasarsa\(\)\s*\}\s*\} else \{\s*tasarsa\(\)\s*\}", ustbar, re.S):
-        yasa["S5b"].append("`SKBuyukYaziMerdiveni`: üç basamak sırayla + `tasarsa()`; basamak yoksa doğrudan `tasarsa()`")
+                     r"icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[2\]\)\s*\}\s*tasarsa\(\)\s*\}", ustbar, re.S) or ustbar.count("tasarsa()") != 1:
+        yasa["S5b"].append("`SKBuyukYaziMerdiveni`: üç basamak sırayla + `tasarsa()` (tek yerde); basamak yoksa tek aday `tasarsa()`")
     if "return Self.zilRozetOrani(tasarim: p, olcekli: Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil))" not in ustbar:
         yasa["S5b"].append("oran rolün tasarım ÷ ölçekli puntosundan gelmiyor (`rozetGlifOrani`)")
     piyasa = yorumsuz(piyasa_ham)

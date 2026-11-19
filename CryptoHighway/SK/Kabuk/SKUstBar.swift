@@ -655,21 +655,20 @@ struct SKDokunmaSekli: Shape {
 
 /// `SKSigmaMerdiveni`nin `tasarsa` dalında durur: şerit sözleşme tabanında da sığmadıysa ve yazı büyükse
 /// (`basamaklar` üç değer; `SKUstBar.buyukYaziBasamaklari`) tabanın altındaki basamakları sırayla dener, sığmazsa
-/// `tasarsa` (kayan şerit). Basamak yoksa (L) doğrudan `tasarsa`. Eksiltme yok: hiçbir çip gizlenmez.
+/// `tasarsa` (kayan şerit). Basamak yoksa (L) tek aday `tasarsa`. Eksiltme yok: hiçbir çip gizlenmez.
 private struct SKBuyukYaziMerdiveni<Icerik: View, Tasma: View>: View {
     let basamaklar: [CGFloat]
     @ViewBuilder let icerik: () -> Icerik
     @ViewBuilder let tasarsa: () -> Tasma
 
     var body: some View {
-        if basamaklar.count == 3 {
-            ViewThatFits(in: .horizontal) {
+        // `tasarsa()` TEK yerde (kimlik: basamaklar gelip gidince kayan şerit yeniden kurulmaz, `kabuk_kimlik_guard` Y1).
+        ViewThatFits(in: .horizontal) {
+            if basamaklar.count == 3 {
                 icerik().environment(\.skYaziOlcegi, basamaklar[0])
                 icerik().environment(\.skYaziOlcegi, basamaklar[1])
                 icerik().environment(\.skYaziOlcegi, basamaklar[2])
-                tasarsa()
             }
-        } else {
             tasarsa()
         }
     }
