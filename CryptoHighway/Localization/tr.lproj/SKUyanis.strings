@@ -140,6 +140,8 @@
 /* ═══ Cüzdan sheet'i · ACTIVITY (iOS Blok 363 · KARAR 115 S3) — TR TASLAK, onay başka göz
    (karar110_onaysiz_tr.txt); söz web 362 TR ile aynı, adlı sapma nöbette (W1). */
 "uyanis.cuzdan.hareketler" = "HAREKETLER";
+"uyanis.cuzdan.keys" = "KEYS";
+"uyanis.cuzdan.keys.not" = "oyun içi bakiye · KEYS asla satılmaz";
 "uyanis.cuzdan.hareket.bos" = "Başlangıç paketi, paketler, Quantum Reforge vuruşları ve ödüller oyun sunucusu kaydettikçe burada görünür.";
 "uyanis.cuzdan.hareket.bos.baslik" = "Henüz hareket yok";
 "uyanis.cuzdan.hareket.bos.kapi" = "Burada ne görünür ›";

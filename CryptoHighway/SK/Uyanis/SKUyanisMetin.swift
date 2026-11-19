@@ -154,6 +154,9 @@ enum SKUyanisMetin {
         "uyanis.ai.baglaniyor": "I've been asleep since 2009. The market is connecting. Hold on with me.",
         // Cüzdan sheet'i · ACTIVITY (Blok 363 · KARAR 115 S3) — tür listesi = bu gövde (tek kaynak)
         "uyanis.cuzdan.hareketler": "ACTIVITY",
+        // #95 h16 · KEYS satırı (web `account.json` `token.keysInGame` sözü)
+        "uyanis.cuzdan.keys": "KEYS",
+        "uyanis.cuzdan.keys.not": "in-game balance · KEYS are never sold",
         "uyanis.cuzdan.hareket.bos": "The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.",
         "uyanis.cuzdan.hareket.bos.baslik": "No activity yet",
         "uyanis.cuzdan.hareket.bos.kapi": "What shows up here ›",

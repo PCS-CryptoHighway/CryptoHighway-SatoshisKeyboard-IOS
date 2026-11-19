@@ -11,9 +11,10 @@
 //  ═══ PROTOTİPTEN BİLEREK SAPAN (yazılı) ═══════════════════════════════════
 //  · Sheet: Passkey → Sign in with Apple · Social → Google (plan §0.3 Uyanış).
 //    Kripto cüzdan markaları YOK ve "yakında" yazılmaz (AI Automation S9 L238).
-//  · "Starter pack: +$10,000 · +300 gold · +40 H2O" satırı YOK: sunucu
-//    bağlanmada paket VERMİYOR (Server `cuzdan.service.ts`; h.34 KARAR sunucuya
-//    henüz yazılmadı). Verilmeyen şey vaat edilmez (S9); yerine GERÇEK bakiye.
+//  · "Starter pack: +$10,000 · +300 gold · +40 H2O" vaat satırı YOK: paket artık
+//    her bağlama yolunda sunucuda iniyor (S2-e' Server `ff264cff`, KARAR 36
+//    `d86d8088`) ve inen paket ACTIVITY defterinde GERÇEK satır olarak görünür;
+//    önceden sayı yazılmaz (S9). Sheet ayrıca KEYS bakiyesini çizer (#95 h16).
 //  · SK·AI satırı "Paragon is mine for 30 minutes" demiyor: 30 dakikalık
 //    deneme sunucuda yok. Cümle strike'ta gerçekten olanı söyler.
 //  · Kimlik etiketi hesabın GERÇEK hâlini yazar: bağlıysa "CONNECTED · Apple",
@@ -118,6 +119,44 @@ struct SKUyanisBaglantiKarti: View {
 
 /// Cüzdan sheet'i: iki gerçek kapı (Apple · Google). Kimlik penceresi
 /// sistemindir; biz yalnız sonucu yazarız.
+/// #95 h16 — cüzdan sheet'inin KEYS satırı (web `Wallet.tsx:146` `TokenRow symbol="KEYS"` · M0 `frag.wallet`).
+/// Miktar sunucunun `balances.keyUnits`'inden `SKKeysBicim` ile (4 hane, kayan nokta yok); servis açık
+/// değilse ya da alan yoksa OFFLINE — sayı uydurulmaz (h.42: KEY'in piyasa fiyatı yok, yalnız oyun bakiyesi).
+enum SKUyanisKeysSatiri {
+    static func miktar(acik: Bool?, keyUnits: Int?, dil: SKParaDili) -> String? {
+        guard acik == true, let keyUnits else { return nil }
+        return SKKeysBicim.metin(keyUnits, dil: dil)
+    }
+}
+
+private struct SKUyanisCuzdanKeysSatiri: View {
+    var body: some View {
+        let servis = SKCuzdanServisi.ortak
+        let miktar = SKUyanisKeysSatiri.miktar(acik: servis.acik, keyUnits: servis.durum?.balances?.keyUnits,
+                                               dil: AppLocale.paraDili)
+        VStack(alignment: .leading, spacing: normalize(2)) {
+            HStack(spacing: normalize(6)) {
+                Text(SKUyanisMetin.t("uyanis.cuzdan.keys"))
+                    .rdlYazi(.etiket)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                SKBilgiDugmesi(kimlik: "craft.lanes")
+                Spacer(minLength: 0)
+                Text(verbatim: miktar ?? SKUyanisMetin.t("uyanis.rozet.cevrimdisi"))
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .skTekSatir()
+                    .foregroundStyle(miktar == nil ? Color.rdlSoluk : Color.rdlMetin)
+            }
+            Text(SKUyanisMetin.t("uyanis.cuzdan.keys.not"))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private struct SKUyanisCuzdanSheet: View {
     let akis: SKUyanisAkisi
     let kapat: () -> Void
@@ -173,6 +212,8 @@ private struct SKUyanisCuzdanSheet: View {
                     .foregroundStyle(Color.rdlZarar)
                     .multilineTextAlignment(.center)
             }
+            // M0 `frag.wallet` › KEYS satırı (#95 h16 · web `Wallet.tsx:146`): oyun içi bakiye.
+            SKUyanisCuzdanKeysSatiri()
             // M0 `frag.wallet` › ACTIVITY (iOS Blok 363 · KARAR 115 S3): defterin son
             // 30 para satırı; kaydırılır, sheet `.large`a çekilebilir.
             ScrollView(showsIndicators: false) {

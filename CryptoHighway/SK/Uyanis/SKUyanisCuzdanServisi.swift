@@ -8,8 +8,9 @@
 //
 //    GET  /sk/wallet          → durum (bağlı mı · sağlayıcı · erteleme · hesap)
 //                               + `balances` (`keyUnits` dahil) + `keysEarnable`
-//                               (KARAR 55; yalnız decode — bu sheet bakiye çizmez,
-//                               KEYS bakiyesini PACKS ekranı okur)
+//                               (KARAR 55; sheet KEYS satırı `keyUnits`'i
+//                               `SKKeysBicim` ile çizer — #95 h16, web `Wallet.tsx`
+//                               KEYS satırı + M0 `frag.wallet` eşi; PACKS da okur)
 //                               + `starterPack` · `connectPrompt` ·
 //                               `keyboard.equipped` · `starterKit` (Blok 455;
 //                               yalnız decode — nöbet `cuzdan_dto_455`)
@@ -201,6 +202,11 @@ enum SKCuzdanHatasi: Error, Equatable {
     case ulasilamadi           // ağ, çözümleme, bilinmeyen
     case sinirli               // 429 — sunucu sınırladı (`SKIstekReddiSatiri`)
     case istekReddi            // öteki 4xx — sunucuya ULAŞILDI, isteği kabul etmedi (KARAR 97)
+    /// Firebase `providerAlreadyLinked` (#95 h16): sağlayıcı bu Firebase kimliğinde ZATEN var (ör. CH
+    /// `LinkAccountSheet` yolundan bağlanmış hesap). Hata DEĞİL: `SKCuzdanBaglayici.bagla` sunucu adımına geçer
+    /// (Server `cuzdan.service.ts` idempotent). Oyuncuya hiç gösterilmez; eskiden `.ulasilamadi` («ağa
+    /// ulaşılamadı») yalanıydı.
+    case zatenBagli
 
     var metinAnahtari: String {
         switch self {
@@ -211,6 +217,8 @@ enum SKCuzdanHatasi: Error, Equatable {
         case .modulKapali: return "uyanis.cuzdan.kapali"
         case .hesapGerekli: return "sk.paket.hata.hesap"
         case .ulasilamadi: return "uyanis.strike.hata.ag"
+        // Gösterilmez (`bagla` sunucu adımına geçer); anahtar yalnız `switch` bütünlüğü için — yeni söz yok.
+        case .zatenBagli: return "uyanis.cuzdan.baslik"
         case .sinirli: return SKIstekReddiSatiri.sinirliAnahtar
         case .istekReddi: return SKIstekReddiSatiri.anahtar
         }
@@ -244,6 +252,8 @@ enum SKCuzdanHatasi: Error, Equatable {
             switch AuthErrorCode(rawValue: ns.code) {
             case .credentialAlreadyInUse, .emailAlreadyInUse, .accountExistsWithDifferentCredential:
                 return .kimlikBaskaHesabin
+            case .providerAlreadyLinked:
+                return .zatenBagli
             case .webContextCancelled:
                 return .iptal
             default:
@@ -379,7 +389,8 @@ enum SKCuzdanBaglayici {
             #if DEBUG
             print("[skCuzdan] Firebase link düştü: \(hata) — \((error as NSError).domain) \((error as NSError).code)")
             #endif
-            throw hata
+            // #95 h16: sağlayıcı bu kimlikte zaten bağlı → hata değil, sunucu kaydına geç (idempotent 200/201).
+            guard hata == .zatenBagli else { throw hata }
         }
         do {
             let d = try await SKCuzdanServisi.ortak.bagla(s)

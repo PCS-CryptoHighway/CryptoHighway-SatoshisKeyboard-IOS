@@ -141,6 +141,8 @@
    Etiket kaynağın adıdır; söz web 362 `account.json` `activity.kind.*` ile aynı
    (`cuzdan_gecmisi_363_guard` W1). Bilinmeyen tür `…hareket.diger`. */
 "uyanis.cuzdan.hareketler" = "ACTIVITY";
+"uyanis.cuzdan.keys" = "KEYS";
+"uyanis.cuzdan.keys.not" = "in-game balance · KEYS are never sold";
 "uyanis.cuzdan.hareket.bos" = "The starter pack, packs, Quantum Reforge strikes and rewards show up here as the game server records them.";
 "uyanis.cuzdan.hareket.bos.baslik" = "No activity yet";
 "uyanis.cuzdan.hareket.bos.kapi" = "What shows up here ›";
