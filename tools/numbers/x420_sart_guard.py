@@ -18,16 +18,21 @@ Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
            hep sözlü bırakır, sırayı korur.
        S2b bağ: grafik ölçeği `@ScaledMetric(relativeTo: .caption)` ile okur, söz yalnız `sozlu.contains(d)` ise basılır;
            işaretler (`AxisMarks(values: ticks)`) seyrelmez.
-  S3 TOPLANMIŞ BAŞIN ARTIĞI — toplanmış açılışta skor satırı saatin altında yarım görünüyordu (baş `baş + üst güvenli
-     alan` kadar kayınca tamamen çıkar; toplayıcı `baş` kadar kaydırıyor, içerik de o kadar kaymaya yetmiyordu).
-       S3a üst pay (swiftc, `Market.toplanmaUstPayi` KOŞAR): toplanırken üst güvenli alan (yukarı yuvarlı); toplanmıyorsa,
-           ölçü yoksa 0.
+  S3 TOPLANMIŞ BAŞIN ARTIĞI — toplanmış açılışta skor satırı saatin altında yarım görünüyordu (baş `baş` kadar kayınca alt
+     kenarı saat şeridinin eriyen payında kalır; içerik de o kadar kaymaya yetmiyordu). Denetim 2 şart 3: ilk onarımın
+     içeriğe koyduğu üst güvenli alan boyundaki boşluk baş AÇIKKEN skorla «Süre» arasında 61 pt bant bırakıyordu → içerikte
+     boşluk YOK; toplanan boyutlarda baş, toplanmanın son `fazla` pt'sinde `fazla` kadar önden gider.
+       S3a fazla (swiftc, `Market.toplanmaBasFazlasi` + `toplanmaFazlasi` KOŞAR): `fazla` = üst güvenli alan × (1 − şeridin
+           örten oranı), yukarı yuvarlı (61 · 0,8 → 13); toplanmıyorsa, ölçü yoksa 0. Kanala eklenen pay: baş AÇIKKEN (ofset 0)
+           0, `baş − fazla`ya dek 0 (1:1), `baş`ta ve sonrasında `fazla`, arada sürekli; eksi ofsette (çekip yenileme) 0.
        S3b dolgu (swiftc, `Market.toplanmaDolgusu` KOŞAR): içerik başın boyu kadar kaymaya yetmiyorsa eksik kadar (TR ölçümü
-           202 / 563 / 374 → 13; EN 202 / 517 / 342 → 27); ekler (üst pay + dolgu) dahil ölçümde aynı sayı (sabit nokta);
-           yetiyorsa, toplanmıyorsa, ölçü yoksa 0.
-       S3c bağ: üst pay başın payından hemen sonra, dolgu içeriğin sonunda; toplayıcı «kayabilir»i içerik − pencere ile
-           ölçer (paylar sayılmaz), hedef `baş + üst pay`, boşlukları oyuncu dokunana dek yazar ve hedefe katar. Baş efekti
-           aynen (solma / gizleme yok: X400 KARARI, `x400_piyasa_dokunus_guard` K).
+           202 / 563 / 374 → 13; EN 202 / 517 / 342 → 27); dolgu dahil ölçümde aynı sayı (sabit nokta); yetiyorsa,
+           toplanmıyorsa, ölçü yoksa 0.
+       S3c bağ: başın payından sonra içerikte BOŞLUK YOK (aralık çipleri hemen gelir), dolgu içeriğin sonunda; toplayıcı
+           «kayabilir»i içerik − pencere ile ölçer (paylar sayılmaz), hedef `baş`, dolguyu oyuncu dokunana dek yazar; fazlayı
+           başın kanalına (`PiyasaBasKaymasi.toplanma`) şeridin oranından (`SKSaatSeridiOlcusu.dolu` ← `SKSaatSeridi.dolu`)
+           yazar, kanal ofsete `toplanmaFazlasi`nı katar. Baş efekti aynen (solma / gizleme yok: X400 KARARI,
+           `x400_piyasa_dokunus_guard` K).
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x420_sart_guard.py · Mutasyon: `x420_sart_mutasyon.py`.
@@ -48,6 +53,7 @@ CANLI = U / "Components/Common/LivePriceText.swift"
 EKSEN = U / "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift"
 GRAFIK = U / "Components/CryptoMarket/CandleStickGraph.swift"
 PIYASA = U / "View/Main/Market/Market.swift"
+KABUK = U / "SK/Kabuk/SKKabuk.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
 # (dogal, en, beklenen)
@@ -62,8 +68,13 @@ DOLGU = [("true", 202, 563, 374, 0, 13), ("true", 202, 576, 374, 13, 13), ("true
          ("true", 202, 576, 374, 0, 0), ("false", 202, 563, 374, 0, 0), ("true", 0, 563, 374, 0, 0), ("true", 202, 0, 374, 0, 0),
          ("true", 202, 563, 0, 0, 0), ("true", 202.4, 563, 374, 0, 14), ("true", 202, 563, 374, -5, 0),
          ("true", 202, 637, 374, 74, 13), ("true", 202, 624, 374, 61, 13)]
-# (toplanir, ust ifadesi, beklenen)
-UST_PAY = [("true", "61", 61), ("true", "61.3", 62), ("false", "61", 0), ("true", "0", 0), ("true", "-4", 0), ("true", "CGFloat.nan", 0)]
+# (toplanir, ust ifadesi, şerit oranı ifadesi, beklenen)
+BAS_FAZLASI = [("true", "61", "0.8", 13), ("true", "59", "0.8", 12), ("true", "50", "0.8", 10), ("false", "61", "0.8", 0), ("true", "0", "0.8", 0),
+               ("true", "-4", "0.8", 0), ("true", "CGFloat.nan", "0.8", 0), ("true", "61", "1", 0), ("true", "61", "0", 61), ("true", "61", "-0.5", 0),
+               ("true", "61", "CGFloat.nan", 0)]
+# (ofset, bas, fazla, beklenen) — beklenen 10 katı (yarım pt'leri de ölçmek için)
+FAZLA = [("0", 202, 13, 0), ("100", 202, 13, 0), ("189", 202, 13, 0), ("195.5", 202, 13, 65), ("202", 202, 13, 130), ("400", 202, 13, 130),
+         ("-80", 202, 13, 0), ("202", 202, 0, 0), ("202", 0, 13, 0), ("CGFloat.nan", 202, 13, 0), ("5", 10, 13, 80), ("0", 10, 13, 30)]
 
 def yorumsuz(t: str) -> str:
     return "\n".join(s.split("//", 1)[0] for s in t.splitlines())
@@ -96,6 +107,11 @@ def blok(yasa, ham: str, ad: str) -> str | None:
 
 def main() -> int:
     yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "V1")}
+    try:
+        kabuk = yorumsuz(KABUK.read_text(encoding="utf-8"))
+    except OSError as e:
+        print(f"🔴 x420_sart: V1 · dosya okunamadı: {e}")
+        return 1
     try:
         satir_ham = SATIR.read_text(encoding="utf-8")
         canli = yorumsuz(CANLI.read_text(encoding="utf-8"))
@@ -177,38 +193,55 @@ def main() -> int:
     if b:
         s = "\n".join(f'    print("d{i}|" + String(Int(S.toplanmaDolgusu(toplanir: {t}, bas: {a}, icerik: {ic}, pencere: {p}, ekler: {d}))))'
                       for i, (t, a, ic, p, d, _) in enumerate(DOLGU))
-        s += "\n" + "\n".join(f'    print("u{i}|" + String(Int(S.toplanmaUstPayi(toplanir: {t}, ust: {u}))))' for i, (t, u, _) in enumerate(UST_PAY))
+        s += "\n" + "\n".join(f'    print("u{i}|" + String(Int(S.toplanmaBasFazlasi(toplanir: {t}, ust: {u}, seritDolu: {o}))))' for i, (t, u, o, _) in enumerate(BAS_FAZLASI))
+        s += "\n" + "\n".join(f'    print("f{i}|" + String(Int((S.toplanmaFazlasi(ofset: {o}, bas: {a}, fazla: {f}) * 10).rounded())))' for i, (o, a, f, _) in enumerate(FAZLA))
         c = swift_kos(yasa, [], f"import Foundation\nimport CoreGraphics\nenum S {{\n{b}\n}}\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
         if c is not None:
-            for i, v in enumerate(UST_PAY):
-                if c.get(f"u{i}") != str(v[2]):
-                    yasa["S3a"].append(f"üst pay{v[:2]}: beklenen {v[2]}, çıkan {c.get(f'u{i}')}")
+            for i, v in enumerate(BAS_FAZLASI):
+                if c.get(f"u{i}") != str(v[3]):
+                    yasa["S3a"].append(f"başın fazlası{v[:3]}: beklenen {v[3]}, çıkan {c.get(f'u{i}')}")
+            for i, v in enumerate(FAZLA):
+                if c.get(f"f{i}") != str(v[3]):
+                    yasa["S3a"].append(f"kanala eklenen pay{v[:3]}: beklenen {v[3] / 10}, çıkan {c.get(f'f{i}')} (×10)")
             for i, v in enumerate(DOLGU):
                 if c.get(f"d{i}") != str(v[5]):
                     yasa["S3b"].append(f"dolgu{v[:5]}: beklenen {v[5]}, çıkan {c.get(f'd{i}')}")
     # S3c
-    if not re.search(r"if basUzanir \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}\s*"
-                     r"if piyasaToplanmaUstPayi > 0 \{ Color\.clear\.frame\(height: piyasaToplanmaUstPayi\) \}", piyasa):
-        yasa["S3c"].append("üst pay başın payından hemen sonra değil")
+    if not re.search(r"if basUzanir \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}\s*TimeButtons\(", piyasa) \
+            or "UstPay" in piyasa or "ustPay" in piyasa:
+        yasa["S3c"].append("başın payından sonra içerikte boşluk olmamalı (baş açıkken skorla «Süre» arasında bant kalır)")
     if not re.search(r"listContent\s*Spacer\(\)\s*\}\s*\}\s*if piyasaToplanmaDolgusu > 0 \{ Color\.clear\.frame\(height: piyasaToplanmaDolgusu\) \}", piyasa):
         yasa["S3c"].append("dolgu içeriğin SONUNDA değil")
-    if piyasa.count("piyasaToplanmaDolgusu") != 4 or piyasa.count("piyasaToplanmaUstPayi") != 4 \
-            or "@State private var piyasaToplanmaDolgusu: CGFloat = 0" not in piyasa or "@State private var piyasaToplanmaUstPayi: CGFloat = 0" not in piyasa:
-        yasa["S3c"].append("boşluklar tek durumdan gelmeli; yalnız toplayıcı yazar (bağlar tek yerde)")
+    if piyasa.count("piyasaToplanmaDolgusu") != 4 or "@State private var piyasaToplanmaDolgusu: CGFloat = 0" not in piyasa:
+        yasa["S3c"].append("dolgu tek durumdan gelmeli; yalnız toplayıcı yazar (bağlar tek yerde)")
+    i = piyasa.find("final class PiyasaBasKaymasi: ObservableObject")
+    j = piyasa.find("struct PiyasaBasOkuyucu", i)
+    kn = piyasa[i:j] if 0 <= i < j else ""
+    for parca, ne in (
+            ("self.ham = ham\n        let yeni = min(max(Self.taban, ham + Market.toplanmaFazlasi(ofset: ham, bas: bas, fazla: fazla)), Self.tavan)",
+             "kanal ofsete `toplanmaFazlasi`nı katmalı (toplanmayan boyutlarda 0)"),
+            ("guard bas > 0, fazla > 0, abs(bas - self.bas) >= 1 || abs(fazla - self.fazla) >= 1 else { return }\n        self.bas = bas\n        self.fazla = fazla\n        yaz(ham)",
+             "`toplanma(bas:fazla:)` yalnız ölçü varken ve değişince yazmalı, ofseti yeniden kurmalı (0 yazılmaz: kanalda kalır)")):
+        if kn.count(parca) != 1:
+            yasa["S3c"].append(f"`PiyasaBasKaymasi`: {ne}")
+    if kn.count("fazla = ") != 1 or kn.count("bas = ") != 1:
+        yasa["S3c"].append("`PiyasaBasKaymasi`: fazla / baş tek yerden yazılmalı")
+    if not re.search(r"enum SKSaatSeridiOlcusu \{\s*static var dolu: CGFloat \{ CGFloat\(SKSaatSeridi\.dolu\) \}\s*\}", kabuk):
+        yasa["S3c"].append("şeridin örten oranı tek kaynaktan (`SKSaatSeridi.dolu`) gelmiyor")
     i = piyasa.find("struct PiyasaBasToplayici: ViewModifier")
     j = piyasa.find("struct PiyasaBasKaymaEfekti", i)
     g = piyasa[i:j] if 0 <= i < j else ""
     for parca, ne in (
             ("Olcu(icerik: g.contentSize.height, pencere: g.containerSize.height, ust: g.contentInsets.top)", "ölçü içerik boyu + pencere + üst güvenli alan (paylar içeriğe katılmaz)"),
-            ("kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy + ustPay - 1", "«kayabilir» içerik − pencere ile, hedefe (baş + üst pay) göre ölçülmeli"),
-            ("guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: ustPay + dolgu)\n"
-             "            let u = Market.toplanmaUstPayi(toplanir: toplanir, ust: olcu.ust)\n"
-             "            if abs(u - ustPay) >= 1 { ustPay = u }\n            if abs(d - dolgu) >= 1 { dolgu = d }", "boşluklar kuraldan, oyuncu dokunana dek yazılmalı"),
+            ("kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy - 1", "«kayabilir» içerik − pencere ile, hedefe (baş) göre ölçülmeli"),
+            ("kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))\n"
+             "            guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: dolgu)\n"
+             "            if abs(d - dolgu) >= 1 { dolgu = d }", "başın fazlası kanala, dolgu kuraldan ve oyuncu dokunana dek yazılmalı"),
             (".onChange(of: toplanir) { _, _ in bosluklariYaz() }", "kural değişince boşluklar yeniden hesaplanmalı"),
             (".onChange(of: boy) { _, _ in bosluklariYaz() }", "başın boyu değişince boşluklar yeniden hesaplanmalı"),
             ("olcu = yeni\n                    bosluklariYaz()", "ölçü gelince boşluklar yeniden hesaplanmalı"),
-            ("guard h.hazir, !dokunuldu else { return }\n                    konum.scrollTo(y: h.boy + h.ustPay)", "hedef baş + üst pay olmalı"),
-            (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, ustPay: ustPay, dolgu: dolgu), initial: true)", "boşluklar hedefin parçası olmalı")):
+            ("guard h.hazir, !dokunuldu else { return }\n                    konum.scrollTo(y: h.boy)", "hedef başın boyu olmalı (içerikte üst boşluk yok)"),
+            (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, dolgu: dolgu), initial: true)", "dolgu hedefin parçası olmalı")):
         if g.count(parca) != 1:
             yasa["S3c"].append(f"`PiyasaBasToplayici`: {ne}")
     if g.count("contentInsets") != 1:
@@ -222,7 +255,7 @@ def main() -> int:
         return 1
     print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
           f"S2 eksen sözü seyrelir, doğal eninde (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S3 toplanmış baş saatin altından "
-          f"tamamen çıkar (swiftc üst pay {len(UST_PAY)} + dolgu {len(DOLGU)} vaka · bağ)")
+          f"tamamen çıkar, baş açıkken bant yok (swiftc fazla {len(BAS_FAZLASI) + len(FAZLA)} + dolgu {len(DOLGU)} vaka · bağ)")
     return 0
 
 

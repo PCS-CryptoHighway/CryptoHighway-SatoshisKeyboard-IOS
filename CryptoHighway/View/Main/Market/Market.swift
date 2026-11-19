@@ -41,9 +41,8 @@ struct Market: View {
     /// X400 — başın (çubuk + başlık + skor) boyu: kaydırma kabı başın altına bu kadar uzanır, içerik bu kadar boşlukla
     /// başlar. Yalnız ≥ 1 pt değişimde yazılır (X365 ölçü dersi: alt-nokta oynaması gövdeyi yeniden koşturmaz).
     @State private var piyasaBasBoyu: CGFloat = 0
-    /// X420 Ş3 — toplanmış açılışın iki boşluğu (yalnız `PiyasaBasToplayici` yazar): başın payından sonra üst güvenli alan
-    /// kadar (`Market.toplanmaUstPayi`), içeriğin sonunda eksik kadar (`Market.toplanmaDolgusu`).
-    @State private var piyasaToplanmaUstPayi: CGFloat = 0
+    /// X420 Ş3 — toplanmış açılışın boşluğu (yalnız `PiyasaBasToplayici` yazar): içeriğin SONUNDA, eksik kadar
+    /// (`Market.toplanmaDolgusu`). Başla içerik arasında boşluk YOK (denetim 2 şart 3: baş açıkken 61 pt bant kalıyordu).
     @State private var piyasaToplanmaDolgusu: CGFloat = 0
     /// X400 — kaydırma ofseti başın kaymasına; yayın gövdeye değil yalnız `PiyasaBasKaymaEfekti`ne gider (Build 214 dersi).
     @StateObject private var basKayma = PiyasaBasKaymasi()
@@ -396,19 +395,27 @@ struct Market: View {
     }
     /// X420 Ş3 (alfa denetimi 11-19, kare `x420-ax1/sart/once-tr-AX1-tepe`): toplanmış açılışta skor satırı («5.089 · $127,15»)
     /// saatin altında yarım görünüyordu. Ölçüldü (TR AX1): baş 202 pt, üst güvenli alan 61, içerik 563, pencere 374.
-    /// İki kök: (a) baş saatin altından ancak `baş + üst güvenli alan` kadar kayınca tamamen çıkar (`PiyasaBasKaymaEfekti`),
-    /// toplayıcı yalnız `baş` kadar kaydırıyordu → başın alt 61 pt'si saatin altında kalıyordu; (b) sayfa en çok
-    /// içerik − pencere = 189 pt kayabiliyordu (EN 175): kap başın boyuna 13 – 27 pt kala içeriğin sonuna dayanıyordu
-    /// (eski «kayabilir» hesabı içerik paylarını da sayıp «yeter» diyordu; paylar kaymaya katılmıyor). Kurallar:
-    /// (1) ÜST PAY — toplanırken hedef `baş + üst güvenli alan`; içerik saatin altına girmesin diye başın payından sonra
-    ///     aynı boyda boşluk durur. Toplanmıyorsa 0.
-    static func toplanmaUstPayi(toplanir: Bool, ust: CGFloat) -> CGFloat {
-        guard toplanir, ust.isFinite, ust > 0 else { return 0 }
-        return ust.rounded(.up)
+    /// İki kök: (a) baş `baş` kadar kayınca alt kenarı saat şeridinin ALT kenarındadır; şerit yalnız üst `dolu` oranında
+    /// örter (`SKSaatSeridi`), eriyen alt payında başın son satırı görünür; (b) sayfa en çok içerik − pencere = 189 pt
+    /// kayabiliyordu (EN 175): kap başın boyuna 13 – 27 pt kala içeriğin sonuna dayanıyordu.
+    /// Denetim 2 şart 3 (11-19): ilk onarım hedefi `baş + üst güvenli alan` yapıp içeriğe aynı boyda boşluk koymuştu →
+    /// baş AÇIKKEN skorla «Süre» arasında 61 pt boş bant (L'de aynı aralık 44 pt; AX1 grafiği ≈ 30 pt'e iniyordu). Şimdi
+    /// içerikte boşluk yok, hedef yalnız `baş`; eriyen payı BAŞ kapatır:
+    /// (1) FAZLA — toplanan boyutlarda başın kanalı, toplanmanın son `fazla` pt'sinde `fazla` kadar önden gider
+    ///     (`toplanmaFazlasi`): içerik `baş` kadar kaydığında baş şeridin örten kısmının arkasındadır. `fazla` = şeridin
+    ///     eriyen payı (üst güvenli alan × (1 − dolu), yukarı yuvarlı; AX1: 13 pt). Toplanmayan boyutlarda 0 → 1:1 aynen.
+    static func toplanmaBasFazlasi(toplanir: Bool, ust: CGFloat, seritDolu: CGFloat) -> CGFloat {
+        guard toplanir, ust.isFinite, ust > 0, seritDolu.isFinite, seritDolu >= 0, seritDolu < 1 else { return 0 }
+        return (ust * (1 - seritDolu)).rounded(.up)
     }
-    /// (2) DOLGU — içerik hedef kadar kaymaya yetmiyorsa eksik kadar boşluk içeriğin SONUNA eklenir. `icerik` bizim
-    ///     eklerimizle (üst pay + dolgu = `ekler`) ölçülür; ekler düşülür → sabit nokta, salınmaz (üst pay hedefi de
-    ///     içeriği de aynı kadar büyütür: eksik yalnız `bas`a göre). Toplanmıyorsa ya da ölçü yoksa 0.
+    /// Başın kanalına eklenen pay: `ofset` ≤ `bas − fazla` iken 0 (baş içerikle 1:1, yerinde açılır), oradan `bas`a dek
+    /// 0 → `fazla` (sürekli), sonrası `fazla`. Baş açıkken (ofset 0) hiçbir şey eklenmez: bant yok.
+    static func toplanmaFazlasi(ofset: CGFloat, bas: CGFloat, fazla: CGFloat) -> CGFloat {
+        guard ofset.isFinite, bas > 0, fazla > 0 else { return 0 }
+        return min(fazla, max(0, ofset - (bas - fazla)))
+    }
+    /// (2) DOLGU — içerik hedef (`bas`) kadar kaymaya yetmiyorsa eksik kadar boşluk içeriğin SONUNA eklenir. `icerik`
+    ///     bizim ekimizle (dolgu = `ekler`) ölçülür; ek düşülür → sabit nokta, salınmaz. Toplanmıyorsa ya da ölçü yoksa 0.
     static func toplanmaDolgusu(toplanir: Bool, bas: CGFloat, icerik: CGFloat, pencere: CGFloat, ekler: CGFloat) -> CGFloat {
         guard toplanir, bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }
         return max(0, (bas - (icerik - ekler - pencere)).rounded(.up))
@@ -428,8 +435,6 @@ struct Market: View {
                 Color.clear.frame(height: 1).id("top")
                 // X400 — SK (iOS 18+): başın altında kalan pay (baş kabın üstüne biner; içerik onun altından başlar).
                 if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }
-                // X420 Ş3 — toplanmış açılış: baş saatin altından tamamen çıkana dek kayılır; içerik saatin altına girmez.
-                if piyasaToplanmaUstPayi > 0 { Color.clear.frame(height: piyasaToplanmaUstPayi) }
 
                 // K163 (b): üstte 32 pt boş (kaydırmanın tepesi), altta 6 pt sonra coin düğmeleri — hücre yukarı kayar.
                 TimeButtons(
@@ -518,7 +523,7 @@ struct Market: View {
         // altından geçer (boş şerit yine yok).
         .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))
         // X420 — toplanmış açılış: ölçüler gelince, animasyonsuz (ekran böyle açılır); oyuncu dokununca konum onundur.
-        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, ustPay: $piyasaToplanmaUstPayi, dolgu: $piyasaToplanmaDolgusu))
+        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, kayma: basKayma, dolgu: $piyasaToplanmaDolgusu))
         .refreshable {
             await handlePullToRefresh()
         }
@@ -919,9 +924,22 @@ final class PiyasaBasKaymasi: ObservableObject {
     static let tavan: CGFloat = 600
     static let taban: CGFloat = -200
     @Published private(set) var ofset: CGFloat = 0
+    /// X420 denetim 2 şart 3 — toplanan boyutlarda başın önden gittiği pay (`Market.toplanmaFazlasi`). Bir kez toplanan
+    /// ekranda kalır (klavye açılınca baş geri sıçramaz); toplanmayan boyutlarda 0 → `ofset` kabın ofsetidir.
+    private var ham: CGFloat = 0
+    private var bas: CGFloat = 0
+    private var fazla: CGFloat = 0
     func yaz(_ ham: CGFloat) {
-        let yeni = min(max(Self.taban, ham), Self.tavan)
+        self.ham = ham
+        let yeni = min(max(Self.taban, ham + Market.toplanmaFazlasi(ofset: ham, bas: bas, fazla: fazla)), Self.tavan)
         if yeni != ofset { ofset = yeni }
+    }
+    /// Yalnız `PiyasaBasToplayici` yazar (toplanırken): başın boyu + şeridin eriyen payı.
+    func toplanma(bas: CGFloat, fazla: CGFloat) {
+        guard bas > 0, fazla > 0, abs(bas - self.bas) >= 1 || abs(fazla - self.fazla) >= 1 else { return }
+        self.bas = bas
+        self.fazla = fazla
+        yaz(ham)
     }
 }
 
@@ -945,18 +963,19 @@ struct PiyasaBasOkuyucu: ViewModifier {
     }
 }
 
-/// X420 — toplanmış açılış (`Market.basToplanir`): kap başın boyu kadar kaymış başlar (oyuncu dokunana dek). Kaydırma, içerik o kadar
+/// X420 — toplanmış açılış (`Market.basToplanir`): kap başın boyu kadar kaymış başlar (oyuncu dokunana dek); baş, şeridin eriyen
+/// payı kadar önden gider (`PiyasaBasKaymasi.toplanma`; içerikte boşluk yok). Kaydırma, içerik o kadar
 /// kayabilecek boya gelince yapılır (ölçüldü: kuruluş kademelerinde içerik kısayken konum ≈ 45 pt'de kırpılıyordu).
 /// Animasyon yok; baş `PiyasaBasOkuyucu` üstünden kendi kanalıyla kayar. iOS 17'de hiçbir şey yapmaz (`basUzanir` kapalı).
 struct PiyasaBasToplayici: ViewModifier {
     let toplanir: Bool
     let boy: CGFloat
-    @Binding var ustPay: CGFloat
+    let kayma: PiyasaBasKaymasi
     @Binding var dolgu: CGFloat
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
-            content.modifier(Govde(toplanir: toplanir, boy: boy, ustPay: $ustPay, dolgu: $dolgu))
+            content.modifier(Govde(toplanir: toplanir, boy: boy, kayma: kayma, dolgu: $dolgu))
         } else {
             content
         }
@@ -966,10 +985,10 @@ struct PiyasaBasToplayici: ViewModifier {
     private struct Govde: ViewModifier {
         let toplanir: Bool
         let boy: CGFloat
-        @Binding var ustPay: CGFloat
+        let kayma: PiyasaBasKaymasi
         @Binding var dolgu: CGFloat
-        /// Kabın son ölçüsü (içerik boyu eklerimiz dahil · pencere · üst güvenli alan): kural değişince boşluklar ölçü
-        /// beklemeden yeniden hesaplanır.
+        /// Kabın son ölçüsü (içerik boyu dolgumuz dahil · pencere · üst güvenli alan): kural değişince dolgu ve başın
+        /// fazlası ölçü beklemeden yeniden hesaplanır.
         @State private var olcu = Olcu(icerik: 0, pencere: 0, ust: 0)
         @State private var konum = ScrollPosition()
         @State private var kayabilir = false
@@ -980,13 +999,13 @@ struct PiyasaBasToplayici: ViewModifier {
             content
                 .scrollPosition($konum)
                 // Kayabilecek boy = içerik − pencere (Ş3, ölçüldü: paylar kaymaya katılmıyor — pencere payların içinde kalan
-                // alan). Hedef = baş + üst pay. Yetmiyorsa eksik kadar dolgu içeriğin sonuna eklenir; dolgu gelince yeter.
+                // alan). Hedef = baş. Yetmiyorsa eksik kadar dolgu içeriğin sonuna eklenir; dolgu gelince yeter.
                 .onScrollGeometryChange(for: Olcu.self) { g in
                     Olcu(icerik: g.contentSize.height, pencere: g.containerSize.height, ust: g.contentInsets.top)
                 } action: { _, yeni in
                     olcu = yeni
                     bosluklariYaz()
-                    kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy + ustPay - 1
+                    kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy - 1
                 }
                 .onChange(of: toplanir) { _, _ in bosluklariYaz() }
                 .onChange(of: boy) { _, _ in bosluklariYaz() }
@@ -997,18 +1016,18 @@ struct PiyasaBasToplayici: ViewModifier {
                 // başın eski boyuyla yarım kalıyordu) oyuncu dokunana dek yeni boya göre yeniden toplanır.
                 // Dolgu da hedefin parçası: içerik kaydırmadan SONRA kısalırsa (ölçüldü: 744 → 563 pt, konum 13 pt geri düştü)
                 // dolgu büyür ve toplanma yeni boyla yinelenir.
-                .onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, ustPay: ustPay, dolgu: dolgu), initial: true) { _, h in
+                .onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, dolgu: dolgu), initial: true) { _, h in
                     guard h.hazir, !dokunuldu else { return }
-                    konum.scrollTo(y: h.boy + h.ustPay)
+                    konum.scrollTo(y: h.boy)
                 }
         }
 
-        /// Boşluklar yalnız oyuncu dokunana dek değişir (dokunduktan sonra içerik boyu oynamaz: konum zıplamaz).
+        /// Dolgu yalnız oyuncu dokunana dek değişir (dokunduktan sonra içerik boyu oynamaz: konum zıplamaz). Başın
+        /// fazlası yerleşime dokunmaz (yalnız başın çizimi): toplanırken yazılır, kanalda kalır.
         private func bosluklariYaz() {
+            kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))
             guard !dokunuldu else { return }
-            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: ustPay + dolgu)
-            let u = Market.toplanmaUstPayi(toplanir: toplanir, ust: olcu.ust)
-            if abs(u - ustPay) >= 1 { ustPay = u }
+            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: dolgu)
             if abs(d - dolgu) >= 1 { dolgu = d }
         }
 
@@ -1021,7 +1040,6 @@ struct PiyasaBasToplayici: ViewModifier {
         private struct Hedef: Equatable {
             let hazir: Bool
             let boy: CGFloat
-            let ustPay: CGFloat
             let dolgu: CGFloat
         }
     }

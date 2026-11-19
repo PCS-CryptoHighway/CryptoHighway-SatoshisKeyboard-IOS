@@ -10,9 +10,11 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   B1 kapasite 9 (AX1'de beş söz) · B2 sayım baştan (son işaret sözsüz) · B3 ölçek yok sayılır · B4 gün + saat dar sayılır → S2a
   B5 ölçek okunmaz · B6 her işaret sözlü · B7 söz doğal eninde değil  → S2b
   C1 ekler düşülmez (salınır) · C2 toplanmazken de dolgu · C3 eksik aşağı yuvarlanır → S3b
-  C4 toplanmazken de üst pay · C5 aşağı yuvarlanır · C6 üst pay yok    → S3a
-  C7 dolgu / C7b üst pay içerikte yok · C8 paylar sayılır · C9 dokunuştan sonra da yazılır · C10 hedef yalnız baş
-  C11 ölçü gelince boşluk hesaplanmaz · C12 kayabilir üst payı saymaz · C13 dolgu üst payı ek saymaz → S3c
+  C4 toplanmazken de fazla · C5 aşağı yuvarlanır · C6 fazla = bütün üst güvenli alan · C6b pay baştan eklenir (baş açıkken
+  kayık) · C6c pay sınırsız büyür                                      → S3a
+  C7 dolgu içerikte yok · C7b içerikte üst boşluk (bant geri gelir) · C8 paylar sayılır · C9 dokunuştan sonra da yazılır
+  C10 hedef baş + üst güvenli alan · C11 ölçü gelince boşluk hesaplanmaz · C12 kanal fazlayı katmaz · C13 fazla kanala
+  yazılmaz · C14 fazla 0'a geri yazılır (klavyede baş sıçrar) · C15 şerit oranı elle yazılır → S3c
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
@@ -28,7 +30,8 @@ CANLI = U / "Components/Common/LivePriceText.swift"
 EKSEN = U / "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift"
 GRAFIK = U / "Components/CryptoMarket/CandleStickGraph.swift"
 PIYASA = U / "View/Main/Market/Market.swift"
-KORUNAN = [SATIR, CANLI, EKSEN, GRAFIK, PIYASA]
+KABUK = U / "SK/Kabuk/SKKabuk.swift"
+KORUNAN = [SATIR, CANLI, EKSEN, GRAFIK, PIYASA, KABUK]
 
 ALT = ("                    HStack {\n                        fiyat(olcu: false)\n                        Spacer()\n                        muhur\n                    }\n")
 UST = ("                    HStack {\n                        adVeYuzde(olcu: false)\n                        Spacer()\n                    }\n")
@@ -56,18 +59,23 @@ MUT = [
     ("C1 ekler düşülmez", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - pencere)).rounded(.up)", "S3b"),
     ("C2 toplanmazken de dolgu", PIYASA, "guard toplanir, bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "guard bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "S3b"),
     ("C3 eksik aşağı yuvarlanır", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - ekler - pencere)).rounded(.down)", "S3b"),
-    ("C4 toplanmazken de üst pay", PIYASA, "        guard toplanir, ust.isFinite, ust > 0 else { return 0 }\n", "        guard ust.isFinite, ust > 0 else { return 0 }\n", "S3a"),
-    ("C5 üst pay aşağı yuvarlanır", PIYASA, "        return ust.rounded(.up)\n", "        return ust.rounded(.down)\n", "S3a"),
-    ("C6 üst pay yok", PIYASA, "        return ust.rounded(.up)\n", "        return 0\n", "S3a"),
+    ("C4 toplanmazken de fazla", PIYASA, "        guard toplanir, ust.isFinite, ust > 0, seritDolu.isFinite,", "        guard ust.isFinite, ust > 0, seritDolu.isFinite,", "S3a"),
+    ("C5 fazla aşağı yuvarlanır", PIYASA, "        return (ust * (1 - seritDolu)).rounded(.up)\n", "        return (ust * (1 - seritDolu)).rounded(.down)\n", "S3a"),
+    ("C6 fazla = bütün üst güvenli alan", PIYASA, "        return (ust * (1 - seritDolu)).rounded(.up)\n", "        return ust.rounded(.up)\n", "S3a"),
+    ("C6b pay baştan eklenir", PIYASA, "        return min(fazla, max(0, ofset - (bas - fazla)))\n", "        return min(fazla, max(0, ofset))\n", "S3a"),
+    ("C6c pay sınırsız", PIYASA, "        return min(fazla, max(0, ofset - (bas - fazla)))\n", "        return max(0, ofset - (bas - fazla))\n", "S3a"),
     ("C7 dolgu içerikte yok", PIYASA, "                if piyasaToplanmaDolgusu > 0 { Color.clear.frame(height: piyasaToplanmaDolgusu) }\n", "", "S3c"),
-    ("C7b üst pay içerikte yok", PIYASA, "                if piyasaToplanmaUstPayi > 0 { Color.clear.frame(height: piyasaToplanmaUstPayi) }\n", "", "S3c"),
+    ("C7b içerikte üst boşluk", PIYASA, "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n",
+     "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n                if acilistaBasToplanir { Color.clear.frame(height: 61) }\n", "S3c"),
     ("C8 paylar sayılır", PIYASA, "Olcu(icerik: g.contentSize.height, pencere:",
      "Olcu(icerik: g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom, pencere:", "S3c"),
     ("C9 dokunuştan sonra da yazılır", PIYASA, "            guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu", "            let d = Market.toplanmaDolgusu", "S3c"),
-    ("C10 hedef yalnız baş (saatin altında kalır)", PIYASA, "konum.scrollTo(y: h.boy + h.ustPay)", "konum.scrollTo(y: h.boy)", "S3c"),
+    ("C10 hedef baş + üst güvenli alan", PIYASA, "konum.scrollTo(y: h.boy)", "konum.scrollTo(y: h.boy + olcu.ust)", "S3c"),
     ("C11 ölçü gelince boşluk yok", PIYASA, "                    olcu = yeni\n                    bosluklariYaz()\n", "                    olcu = yeni\n", "S3c"),
-    ("C12 kayabilir üst payı saymaz", PIYASA, ">= boy + ustPay - 1", ">= boy - 1", "S3c"),
-    ("C13 dolgu üst payı ek saymaz", PIYASA, "ekler: ustPay + dolgu)", "ekler: dolgu)", "S3c"),
+    ("C12 kanal fazlayı katmaz", PIYASA, "ham + Market.toplanmaFazlasi(ofset: ham, bas: bas, fazla: fazla)), Self.tavan)", "ham), Self.tavan)", "S3c"),
+    ("C13 fazla kanala yazılmaz", PIYASA, "            kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))\n", "", "S3c"),
+    ("C14 fazla 0'a geri yazılır", PIYASA, "        guard bas > 0, fazla > 0, abs(bas - self.bas) >= 1", "        guard abs(bas - self.bas) >= 1", "S3c"),
+    ("C15 şerit oranı elle", KABUK, "static var dolu: CGFloat { CGFloat(SKSaatSeridi.dolu) }", "static var dolu: CGFloat { 0.8 }", "S3c"),
 ]
 
 
