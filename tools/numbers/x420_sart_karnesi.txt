@@ -16,19 +16,53 @@ TABAN rc=0 🟢
 ✓ B4 gün + saat dar sayılır: rc=1 iz=S2a yakalandı
 ✓ B5 ölçek okunmaz: rc=1 iz=S2b yakalandı
 ✓ B6 her işaret sözlü: rc=1 iz=S2b yakalandı
-✓ B7 söz doğal eninde değil: rc=1 iz=S2b yakalandı
+✓ B7 sözsüz çentik uzun (sözün içinden geçer): rc=1 iz=S2b yakalandı
+✓ B8 sözsüz işaret çentiksiz: rc=1 iz=S2b yakalandı
+✓ F1 basamak yok: rc=1 iz=S5a yakalandı
+✓ F2 L'de de basamak: rc=1 iz=S5a yakalandı
+✓ F3 son basamak tabanda kalır: rc=1 iz=S5a yakalandı
+✓ F4 artan sıra: rc=1 iz=S5a yakalandı
+✓ F5 şerit doğrudan kayar: rc=1 iz=S5b yakalandı
+✓ F6 basamak sayılmaz: rc=1 iz=S5b yakalandı
+✓ F7 son basamak denenmez: rc=1 iz=S5b yakalandı
+✓ F8 oran sabit 1: rc=1 iz=S5b yakalandı
+✓ F9 başka içerik: rc=1 iz=S5b yakalandı
+✓ E1 hiç örtmez: rc=1 iz=S6a yakalandı
+✓ E2 sınırda da örter: rc=1 iz=S6a yakalandı
+✓ E3 yalnız söz boyu: rc=1 iz=S6a yakalandı
+✓ E4 ölçüsüzken örter: rc=1 iz=S6a yakalandı
+✓ E5 söz hep basılır: rc=1 iz=S6b yakalandı
+✓ E6 fiyat ilk mumdan: rc=1 iz=S6b yakalandı
+✓ E7 çizim boyu ölçülmez: rc=1 iz=S6b yakalandı
+✓ E8 söz boyu ölçeksiz: rc=1 iz=S6b yakalandı
+✓ E9 etiket payı ayrı sayı: rc=1 iz=S6b yakalandı
+✓ D1 söz sağdan taşar: rc=1 iz=S4a yakalandı
+✓ D2 boşluk yok: rc=1 iz=S4a yakalandı
+✓ D3 soldan taşar: rc=1 iz=S4a yakalandı
+✓ D4 yer tutucu görünür: rc=1 iz=S4b yakalandı
+✓ D5 yer tutucu enli: rc=1 iz=S4b yakalandı
+✓ D6 görünen söz yok: rc=1 iz=S4b yakalandı
+✓ D7 söz doğal eninde değil: rc=1 iz=S4b yakalandı
+✓ D8 yeri kuraldan değil: rc=1 iz=S4b yakalandı
+✓ D9 en yalnız çizim alanı: rc=1 iz=S4b yakalandı
+✓ D10 söz küçülür: rc=1 iz=S4b yakalandı
 ✓ C1 ekler düşülmez: rc=1 iz=S3b yakalandı
 ✓ C2 toplanmazken de dolgu: rc=1 iz=S3b yakalandı
 ✓ C3 eksik aşağı yuvarlanır: rc=1 iz=S3b yakalandı
-✓ C4 toplanmazken de üst pay: rc=1 iz=S3a yakalandı
-✓ C5 üst pay aşağı yuvarlanır: rc=1 iz=S3a yakalandı
-✓ C6 üst pay yok: rc=1 iz=S3a yakalandı
+✓ C4 toplanmazken de fazla: rc=1 iz=S3a yakalandı
+✓ C5 fazla aşağı yuvarlanır: rc=1 iz=S3a yakalandı
+✓ C6 fazla = bütün üst güvenli alan: rc=1 iz=S3a yakalandı
+✓ C6b pay baştan eklenir: rc=1 iz=S3a yakalandı
+✓ C6c pay sınırsız: rc=1 iz=S3a yakalandı
 ✓ C7 dolgu içerikte yok: rc=1 iz=S3c yakalandı
-✓ C7b üst pay içerikte yok: rc=1 iz=S3c yakalandı
+✓ C7b içerikte üst boşluk: rc=1 iz=S3c yakalandı
 ✓ C8 paylar sayılır: rc=1 iz=S3c yakalandı
 ✓ C9 dokunuştan sonra da yazılır: rc=1 iz=S3c yakalandı
-✓ C10 hedef yalnız baş (saatin altında kalır): rc=1 iz=S3c yakalandı
+✓ C10 hedef baş + üst güvenli alan: rc=1 iz=S3c yakalandı
 ✓ C11 ölçü gelince boşluk yok: rc=1 iz=S3c yakalandı
-✓ C12 kayabilir üst payı saymaz: rc=1 iz=S3c yakalandı
-✓ C13 dolgu üst payı ek saymaz: rc=1 iz=S3c yakalandı
-✅ X420 ŞART MUTASYON 32/32 · geri yüklemede nöbet YEŞİL
+✓ C16 kayabilir ölçüden türemez (baş büyüyünce bayat kalır): rc=1 iz=S3c yakalandı
+✓ C12 kanal fazlayı katmaz: rc=1 iz=S3c yakalandı
+✓ C13 fazla kanala yazılmaz: rc=1 iz=S3c yakalandı
+✓ C14 fazla 0'a geri yazılır: rc=1 iz=S3c yakalandı
+✓ C15 şerit oranı elle: rc=1 iz=S3c yakalandı
+✅ X420 ŞART MUTASYON 66/66 · geri yüklemede nöbet YEŞİL
