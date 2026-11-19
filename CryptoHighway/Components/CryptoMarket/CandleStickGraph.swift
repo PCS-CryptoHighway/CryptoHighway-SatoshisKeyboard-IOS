@@ -41,6 +41,11 @@ struct PriceLineChart: View {
     @ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10
     static let fiyatEtiketiDikeyPayi: CGFloat = 2
     static let fiyatEtiketiYatayPayi: CGFloat = 4
+    /// X420 denetim 4 (a): etiketin ve Y sözünün ölçü kopyalarının eni (temsilî dizge; tick'te değişmez) ve grafiğin sağ
+    /// kenarının pencere içindeki yeri. Üçünden Y ekseni bandının asgari eni çıkar (`SKGrafikEksenIsaretleri.etiketBantEni`).
+    @State private var etiketEni: CGFloat = 0
+    @State private var sozEni: CGFloat = 0
+    @State private var grafikSagi: CGFloat = 0
     @State private var cizimAlaniBoyu: CGFloat = 0
 
     var body: some View {
@@ -94,6 +99,15 @@ struct PriceLineChart: View {
         let sozlu: Set<Date> = Set(sozluSirali)
         let domain: ClosedRange<Date> = domainStart...domainEnd
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
+        // X420 denetim 4 (a): bant yalnız etiket KIRPILACAKSA açılır — etiketin sözden taşan kısmı grafiğin sağındaki kenar
+        // boşluğuna sığıyorsa (L) yer tutucu 0, çizim alanı daralmaz; sığmıyorsa (AX1) etiket kenar payıyla içeri alınır.
+        let bantEni: CGFloat = CGFloat(SKGrafikEksenIsaretleri.etiketBantEni(etiket: Double(etiketEni), soz: Double(sozEni), grafikSagi: Double(grafikSagi),
+                                                                             pencere: Double(Normalize.kullanilabilirGenislik)))
+        // X420 denetim 4 (3): çizilen seri GÖRÜNEN pencereye kırpılır. Swift Charts çizim alanını kırpmaz; pencere yeni
+        // mumla kayınca (ya da oyuncu kaydırınca / yakınlaştırınca) pencerenin dışında kalan eski mumlar çizim alanının
+        // soluna, kenar boşluğuna çiziliyordu (iz: «Süre» 600 sn pencere, 30 sn'de bir kayma → her kaymada ≈ 12 pt daha).
+        let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)
+        let sonNoktaGorunur: Bool = items.last.map { $0.day >= domainStart && $0.day <= domainEnd } ?? false
 
         return Group {
             // FIX (audit MEDIUM): 'items.count < 0' hiçbir zaman doğru olamaz → boş-durum
@@ -107,9 +121,9 @@ struct PriceLineChart: View {
                     )
             } else {
                 Chart {
-                    seriesContent(items: items, yMin: yMin, pad: pad, renk: yonRenk)
+                    seriesContent(items: cizilen, yMin: yMin, pad: pad, renk: yonRenk)
                     if let lastItem = items.last {
-                            currentPriceIndicator(symbol: symbol, item: lastItem)
+                            currentPriceIndicator(symbol: symbol, item: lastItem, nokta: sonNoktaGorunur)
                         }
                     inspectContent(
                         items: items,
@@ -167,22 +181,18 @@ struct PriceLineChart: View {
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
                         // X420 denetim 2: güncel fiyat etiketinin hizasındaki söz basılmaz (etiket yarım örtüyordu).
-                        // Denetim 4 (a): her söz, güncel fiyat etiketinin ÖLÇÜ kopyasını da taşır (gizli, boyu 0) → Y ekseni
-                        // bandı etiket kadar geniş; etiket bandın içinde kalır, grafiğin sağ kenarını aşmaz. Eskiden bant yalnız
+                        // Denetim 4 (a): her söz, bandın asgari eni kadar bir YER TUTUCU da taşır (boyu 0). Eskiden bant yalnız
                         // sözün eni kadardı («62.850,00», ince); etiket («$62.803,08», kalın + `$` + 8 pt iç pay) ondan genişti ve
-                        // grafiğin dışına, AX1'de ekranın sağ kenarının dışına taşıyordu. Kopya örtülen sözde de durur; orada yazı hiç basılmaz
-                        // (boyu 0 kalan söz komşusuyla çakışmaz: Swift Charts görünmez bir söz uğruna görünen sözü düşürmez).
+                        // grafiğin dışına, AX1'de ekranın sağ kenarının dışına taşıyordu. Yer tutucu örtülen sözde de durur; orada
+                        // yazı hiç basılmaz (boyu 0 kalan söz komşusuyla çakışmaz).
                         if let val: Double = v.as(Double.self) {
                             let ortulu: Bool = SKGrafikEksenIsaretleri.fiyatEtiketiOrter(deger: val, fiyat: items.last?.close, aralik: yDomain.upperBound - yDomain.lowerBound,
                                                                                          cizimBoyu: Double(cizimAlaniBoyu), sozBoyu: Double(eksenSozMurekkebi),
                                                                                          etiketBoyu: Double(eksenSozBoyu + 2 * Self.fiyatEtiketiDikeyPayi))
                             AxisValueLabel {
                                 ZStack(alignment: .leading) {
-                                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)
-                                        .monospacedDigit()
-                                        .fixedSize()
-                                        .frame(height: 0)
-                                        .hidden()
+                                    Color.clear
+                                        .frame(width: bantEni, height: 0)
                                         .accessibilityHidden(true)
                                     if !ortulu {
                                         Text(SKSayi.eksen(val, dil: dil, hane: eksenHane))
@@ -238,6 +248,30 @@ struct PriceLineChart: View {
                     }
                 }
                 .frame(width: normalizeWidth(360), height: cizimBoyu)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxX } action: { x in
+                    if abs(x - grafikSagi) >= 0.5 { grafikSagi = x }
+                }
+                .background {
+                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)
+                        .monospacedDigit()
+                        .fixedSize()
+                        .hidden()
+                        .accessibilityHidden(true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { en in
+                            if abs(en - etiketEni) >= 0.5 { etiketEni = en }
+                        }
+                }
+                .background {
+                    Text(CoinValue.olcuDizgesi(SKSayi.eksen(items.last?.close ?? 0, dil: dil, hane: eksenHane)))
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .fixedSize()
+                        .hidden()
+                        .accessibilityHidden(true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { en in
+                            if abs(en - sozEni) >= 0.5 { sozEni = en }
+                        }
+                }
                 .onChange(of: marketVM.candles.count) { _, _ in
                     guard isLiveFollowing, let last = items.last?.day else {
                         return
@@ -299,6 +333,16 @@ struct PriceLineChart: View {
         }
     }
 
+    /// X420 denetim 4 (3): mumları görünen pencereye kırpar (`SKGrafikEksenIsaretleri.pencereyeKirp`): içeridekiler aynen,
+    /// pencereyi kesen parçanın kenardaki değeri aradeğerle. Kenar noktası yalnız çizim içindir (`openTime` = kenar).
+    static func pencereMumlari(_ mumlar: [Candle], bas: Date, son: Date) -> [Candle] {
+        let b = bas.timeIntervalSince1970, s = son.timeIntervalSince1970
+        guard let ilk = mumlar.first, let sonMum = mumlar.last, ilk.openTime < b || sonMum.openTime > s else { return mumlar }
+        return SKGrafikEksenIsaretleri.pencereyeKirp(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }, bas: b, son: s).map {
+            Candle(openTime: $0.x, open: $0.y, high: $0.y, low: $0.y, close: $0.y, volume: 0, quoteVolume: 0, closeTime: $0.x, takerBuyQuoteVolume: 0)
+        }
+    }
+
     // Canlıya dön
     private func snapToLive(latest: Date?, window: TimeInterval) {
         guard let last = latest else { return }
@@ -336,7 +380,9 @@ struct GrafikFiyatEtiketi: View {
 @ChartContentBuilder
 private func currentPriceIndicator(
     symbol: String,
-    item: Candle
+    item: Candle,
+    /// Son nokta görünen pencerenin içinde mi (dışındaysa çizim alanının dışına çizilirdi).
+    nokta: Bool
 ) -> some ChartContent {
     // 1. Yatay Kesikli Çizgi
     RuleMark(y: .value("Current Price", item.close))
@@ -347,12 +393,14 @@ private func currentPriceIndicator(
             GrafikFiyatEtiketi(symbol: symbol, olcu: false)
         }
 
-    PointMark(
-        x: .value("Time", item.day),
-        y: .value("Close", item.close)
-    )
-    .symbolSize(8)
-    .foregroundStyle(Color.rdlMetin.opacity(0.5 ))
+    if nokta {
+        PointMark(
+            x: .value("Time", item.day),
+            y: .value("Close", item.close)
+        )
+        .symbolSize(8)
+        .foregroundStyle(Color.rdlMetin.opacity(0.5 ))
+    }
 }
 
 @ChartContentBuilder

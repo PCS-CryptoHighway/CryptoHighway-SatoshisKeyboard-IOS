@@ -17,9 +17,16 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   E1 hiç örtmez · E2 sınırda da örter · E3 yalnız söz boyu sayılır · E4 ölçüsüzken örter → S6a
   E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı ·
   E10 kurala sözün satır boyu girer (denetim 4 b geri gelir) · E11 mürekkep boyu ölçeksiz · E12 örtülen söz ters → S6b
-  G1 bantta ölçü kopyası yok (etiket sağdan taşar) · G2 kopya canlı fiyat · G3 kopya orantılı rakam · G4 kopya kısıtlı ·
-  G5 kopya boylu (söz satırı büyür) · G6 kopya görünür · G7 kopya yalnız örtülmeyen sözde → S7a
-  G8 etiketin iç payı kopyadan ayrı · G9 çizim ayrı tanımdan · G10 etiket küçülür · G11 kopya ince punto → S7b
+  G1 bant hep etiket kadar (L'de de daralır) · G2 kenar payı yok · G3 sınırda da açılır · G4 ölçüsüzken açılır ·
+  G5 kenar payı 0 · G5b bant payı 0 (L'de çizim alanı daralır) → S7a
+  G6 sözde yer tutucu yok (AX1'de etiket taşar) · G7 yer tutucu boylu · G8 yer tutucu yalnız örtülmeyen sözde · G9 en kuraldan
+  değil (hep etiket) · G10 söz eni sayılmaz · G11 grafiğin sağı ölçülmez · G12 etiket canlı fiyattan ölçülür · G13 etiket
+  kopyası orantılı rakam · G14 etiket kopyası kısıtlı · G15 söz kopyası kalın punto · G16 söz eni ölçülmez → S7b
+  G17 etiketin iç payı kopyadan ayrı · G18 çizim ayrı tanımdan · G19 etiket küçülür · G20 kopya ince punto → S7c
+  H1 kenar noktası eklenmez (çizgi kenardan önce biter) · H2 sol kenar kırpılmaz · H3 sağ kenar kırpılmaz · H4 kenar değeri
+  aradeğersiz (dışarıdaki noktanın değeri) · H5 sınırdaki nokta düşer → S8a
+  H6 seri kırpılmadan çizilir · H7 pencere bütün veri (görünen aralık değil) · H8 son nokta hep çizilir · H9 kırpma kuraldan
+  değil · H10 fiyat çizgisi nokta koşuluna girer → S8b
   C1 pay bütün üst güvenli alan · C2 toplanmazken de pay · C3 pay aşağı yuvarlanır · C4 tepe boşluğu tavanı yok → S3a
   C5 asgari payı saymaz · C6 toplanmazken de asgari · C7 asgari aşağı yuvarlanır · C8 asgari pencereyi saymaz → S3b
   C9 içerik asgari boyu almaz · C10 içerikte üst boşluk (bant geri gelir) · C11 sonda ölçüme bağlı dolgu · C12 başın kanalı
@@ -49,7 +56,7 @@ ALT = ("                    HStack {\n                        fiyat(olcu: false)
 UST = ("                    HStack {\n                        adVeYuzde(olcu: false)\n                        Spacer()\n                    }\n")
 CANLI_OLCU = 'Text(olcu ? CoinValue.olcuDizgesi("$\\(formattedPrice(price, dil: AppLocale.paraDili))") : "$\\(formattedPrice(price, dil: AppLocale.paraDili))")'
 
-KOPYA = '                                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)\n                                        .monospacedDigit()\n                                        .fixedSize()\n                                        .frame(height: 0)\n                                        .hidden()\n                                        .accessibilityHidden(true)\n'
+YER = '                                    Color.clear\n                                        .frame(width: bantEni, height: 0)\n                                        .accessibilityHidden(true)\n'
 
 MUT = [
     ("A1 sınırda da alt alta", SATIR, "        return dogal > en\n", "        return dogal >= en\n", "S1a"),
@@ -93,17 +100,37 @@ MUT = [
     ("E10 kurala satır boyu", GRAFIK, "sozBoyu: Double(eksenSozMurekkebi),", "sozBoyu: Double(eksenSozBoyu),", "S6b"),
     ("E11 mürekkep ölçeksiz", GRAFIK, "    @ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10\n", "    private let eksenSozMurekkebi: CGFloat = 10\n", "S6b"),
     ("E12 örtülen söz ters", GRAFIK, "                                    if !ortulu {\n", "                                    if ortulu {\n", "S6b"),
-    ("G1 bantta kopya yok", GRAFIK, KOPYA, "", "S7a"),
-    ("G2 kopya canlı fiyat", GRAFIK, "GrafikFiyatEtiketi(symbol: symbol, olcu: true)\n", "GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "S7a"),
-    ("G3 kopya orantılı rakam", GRAFIK, "olcu: true)\n                                        .monospacedDigit()\n", "olcu: true)\n", "S7a"),
-    ("G4 kopya kısıtlı", GRAFIK, "                                        .fixedSize()\n                                        .frame(height: 0)\n", "                                        .frame(height: 0)\n", "S7a"),
-    ("G5 kopya boylu", GRAFIK, "                                        .frame(height: 0)\n", "", "S7a"),
-    ("G6 kopya görünür", GRAFIK, "                                        .frame(height: 0)\n                                        .hidden()\n", "                                        .frame(height: 0)\n", "S7a"),
-    ("G7 kopya yalnız örtülmeyen sözde", GRAFIK, KOPYA + "                                    if !ortulu {\n", "                                    if !ortulu {\n" + KOPYA, "S7a"),
-    ("G8 etiket iç payı ayrı", GRAFIK, "        .padding(.horizontal, PriceLineChart.fiyatEtiketiYatayPayi)\n", "        .padding(.horizontal, olcu ? 4 : 12)\n", "S7b"),
-    ("G9 çizim ayrı tanımdan", GRAFIK, "            GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "            LivePriceText(symbol: symbol, font: .caption2.bold(), forcedColor: Color.rdlMetin).padding(.horizontal, 4)\n", "S7b"),
-    ("G10 etiket küçülür", GRAFIK, "            olcu: olcu\n        )\n", "            olcu: olcu\n        )\n        .minimumScaleFactor(0.5)\n", "S7b"),
-    ("G11 kopya ince punto", GRAFIK, "            font: .caption2.bold(),\n", "            font: olcu ? .caption2 : .caption2.bold(),\n", "S7b"),
+    ("G1 bant hep etiket kadar", EKSEN, "        if etiket - soz <= kenar + bantPayi { return 0 }\n", "", "S7a"),
+    ("G2 kenar payı yok sayılır", EKSEN, "        return max(0, etiket - kenar - bantPayi + kenarPayi)\n", "        return max(0, etiket - kenar - bantPayi)\n", "S7a"),
+    ("G3 sınırda da açılır", EKSEN, "        if etiket - soz <= kenar + bantPayi { return 0 }\n", "        if etiket - soz < kenar + bantPayi - 0.2 { return 0 }\n", "S7a"),
+    ("G4 ölçüsüzken açılır", EKSEN, "etiket > 0, soz > 0, grafikSagi > 0, pencere > 0 else { return 0 }", "etiket > 0, grafikSagi > 0, pencere > 0 else { return 0 }", "S7a"),
+    ("G5 kenar payı 0", EKSEN, "    static let etiketKenarPayi = 4.0\n", "    static let etiketKenarPayi = 0.0\n", "S7a"),
+    ("G5b bant payı 0 (L'de daralır)", EKSEN, "    static let etiketBantPayi = 4.0\n", "    static let etiketBantPayi = 0.0\n", "S7a"),
+    ("G6 sözde yer tutucu yok", GRAFIK, YER, "", "S7b"),
+    ("G7 yer tutucu boylu", GRAFIK, ".frame(width: bantEni, height: 0)", ".frame(width: bantEni, height: 1)", "S7b"),
+    ("G8 yer tutucu yalnız örtülmeyen sözde", GRAFIK, YER + "                                    if !ortulu {\n", "                                    if !ortulu {\n" + YER, "S7b"),
+    ("G9 en kuraldan değil", GRAFIK, ".frame(width: bantEni, height: 0)", ".frame(width: etiketEni, height: 0)", "S7b"),
+    ("G10 söz eni sayılmaz", GRAFIK, "soz: Double(sozEni), grafikSagi:", "soz: Double(etiketEni), grafikSagi:", "S7b"),
+    ("G11 grafiğin sağı ölçülmez", GRAFIK, "                    if abs(x - grafikSagi) >= 0.5 { grafikSagi = x }\n", "", "S7b"),
+    ("G12 etiket canlı fiyattan ölçülür", GRAFIK, "                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)\n", "                    GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "S7b"),
+    ("G13 etiket kopyası orantılı rakam", GRAFIK, "olcu: true)\n                        .monospacedDigit()\n", "olcu: true)\n", "S7b"),
+    ("G14 etiket kopyası kısıtlı", GRAFIK, "olcu: true)\n                        .monospacedDigit()\n                        .fixedSize()\n", "olcu: true)\n                        .monospacedDigit()\n", "S7b"),
+    ("G15 söz kopyası kalın punto", GRAFIK, "                        .font(.caption2)\n                        .monospacedDigit()\n", "                        .font(.caption2.bold())\n                        .monospacedDigit()\n", "S7b"),
+    ("G16 söz eni ölçülmez", GRAFIK, "                            if abs(en - sozEni) >= 0.5 { sozEni = en }\n", "", "S7b"),
+    ("G17 etiket iç payı ayrı", GRAFIK, "        .padding(.horizontal, PriceLineChart.fiyatEtiketiYatayPayi)\n", "        .padding(.horizontal, olcu ? 4 : 12)\n", "S7c"),
+    ("G18 çizim ayrı tanımdan", GRAFIK, "            GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "            LivePriceText(symbol: symbol, font: .caption2.bold(), forcedColor: Color.rdlMetin).padding(.horizontal, 4)\n", "S7c"),
+    ("G19 etiket küçülür", GRAFIK, "            olcu: olcu\n        )\n", "            olcu: olcu\n        )\n        .minimumScaleFactor(0.5)\n", "S7c"),
+    ("G20 kopya ince punto", GRAFIK, "            font: .caption2.bold(),\n", "            font: olcu ? .caption2 : .caption2.bold(),\n", "S7c"),
+    ("H1 kenar noktası eklenmez", EKSEN, "                if q.x < bas, p.x > bas { sonuc.append(kenar(q, p, bas)) }\n                if q.x < son, p.x > son { sonuc.append(kenar(q, p, son)) }\n", "", "S8a"),
+    ("H2 sol kenar kırpılmaz", EKSEN, "            if p.x >= bas, p.x <= son { sonuc.append(p) }\n", "            if p.x <= son { sonuc.append(p) }\n", "S8a"),
+    ("H3 sağ kenar kırpılmaz", EKSEN, "            if p.x >= bas, p.x <= son { sonuc.append(p) }\n", "            if p.x >= bas { sonuc.append(p) }\n", "S8a"),
+    ("H4 kenar değeri aradeğersiz", EKSEN, "Nokta(x: x, y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)) }", "Nokta(x: x, y: a.y) }", "S8a"),
+    ("H5 sınırdaki nokta düşer", EKSEN, "            if p.x >= bas, p.x <= son { sonuc.append(p) }\n", "            if p.x > bas, p.x < son { sonuc.append(p) }\n", "S8a"),
+    ("H6 seri kırpılmadan çizilir", GRAFIK, "seriesContent(items: cizilen, yMin:", "seriesContent(items: items, yMin:", "S8b"),
+    ("H7 pencere bütün veri", GRAFIK, "Self.pencereMumlari(items, bas: domainStart, son: domainEnd)", "Self.pencereMumlari(items, bas: .distantPast, son: .distantFuture)", "S8b"),
+    ("H8 son nokta hep çizilir", GRAFIK, "item: lastItem, nokta: sonNoktaGorunur)", "item: lastItem, nokta: true)", "S8b"),
+    ("H9 kırpma kuraldan değil", GRAFIK, "        return SKGrafikEksenIsaretleri.pencereyeKirp(mumlar.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }, bas: b, son: s).map {\n", "        return mumlar.filter { $0.openTime >= b && $0.openTime <= s }.map { SKGrafikEksenIsaretleri.Nokta(x: $0.openTime, y: $0.close) }.map {\n", "S8b"),
+    ("H10 fiyat çizgisi nokta koşulunda", GRAFIK, "    RuleMark(y: .value(\"Current Price\", item.close))\n", "    RuleMark(y: .value(\"Current Price\", nokta ? item.close : item.open))\n", "S8b"),
     ("D1 söz sağdan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return max(0, isaret + bosluk)\n", "S4a"),
     ("D2 boşluk yok", EKSEN, "    static let sozBoslugu = 4.0\n", "    static let sozBoslugu = 0.0\n", "S4a"),
     ("D3 soldan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return min(isaret + bosluk, en - soz)\n", "S4a"),

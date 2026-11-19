@@ -39,17 +39,37 @@ TABAN rc=0 🟢
 ✓ E10 kurala satır boyu: rc=1 iz=S6b yakalandı
 ✓ E11 mürekkep ölçeksiz: rc=1 iz=S6b yakalandı
 ✓ E12 örtülen söz ters: rc=1 iz=S6b yakalandı
-✓ G1 bantta kopya yok: rc=1 iz=S7a yakalandı
-✓ G2 kopya canlı fiyat: rc=1 iz=S7a yakalandı
-✓ G3 kopya orantılı rakam: rc=1 iz=S7a yakalandı
-✓ G4 kopya kısıtlı: rc=1 iz=S7a yakalandı
-✓ G5 kopya boylu: rc=1 iz=S7a yakalandı
-✓ G6 kopya görünür: rc=1 iz=S7a yakalandı
-✓ G7 kopya yalnız örtülmeyen sözde: rc=1 iz=S7a yakalandı
-✓ G8 etiket iç payı ayrı: rc=1 iz=S7b yakalandı
-✓ G9 çizim ayrı tanımdan: rc=1 iz=S7b yakalandı
-✓ G10 etiket küçülür: rc=1 iz=S7b yakalandı
-✓ G11 kopya ince punto: rc=1 iz=S7b yakalandı
+✓ G1 bant hep etiket kadar: rc=1 iz=S7a yakalandı
+✓ G2 kenar payı yok sayılır: rc=1 iz=S7a yakalandı
+✓ G3 sınırda da açılır: rc=1 iz=S7a yakalandı
+✓ G4 ölçüsüzken açılır: rc=1 iz=S7a yakalandı
+✓ G5 kenar payı 0: rc=1 iz=S7a yakalandı
+✓ G5b bant payı 0 (L'de daralır): rc=1 iz=S7a yakalandı
+✓ G6 sözde yer tutucu yok: rc=1 iz=S7b yakalandı
+✓ G7 yer tutucu boylu: rc=1 iz=S7b yakalandı
+✓ G8 yer tutucu yalnız örtülmeyen sözde: rc=1 iz=S7b yakalandı
+✓ G9 en kuraldan değil: rc=1 iz=S7b yakalandı
+✓ G10 söz eni sayılmaz: rc=1 iz=S7b yakalandı
+✓ G11 grafiğin sağı ölçülmez: rc=1 iz=S7b yakalandı
+✓ G12 etiket canlı fiyattan ölçülür: rc=1 iz=S7b yakalandı
+✓ G13 etiket kopyası orantılı rakam: rc=1 iz=S7b yakalandı
+✓ G14 etiket kopyası kısıtlı: rc=1 iz=S7b yakalandı
+✓ G15 söz kopyası kalın punto: rc=1 iz=S7b yakalandı
+✓ G16 söz eni ölçülmez: rc=1 iz=S7b yakalandı
+✓ G17 etiket iç payı ayrı: rc=1 iz=S7c yakalandı
+✓ G18 çizim ayrı tanımdan: rc=1 iz=S7c yakalandı
+✓ G19 etiket küçülür: rc=1 iz=S7c yakalandı
+✓ G20 kopya ince punto: rc=1 iz=S7c yakalandı
+✓ H1 kenar noktası eklenmez: rc=1 iz=S8a yakalandı
+✓ H2 sol kenar kırpılmaz: rc=1 iz=S8a yakalandı
+✓ H3 sağ kenar kırpılmaz: rc=1 iz=S8a yakalandı
+✓ H4 kenar değeri aradeğersiz: rc=1 iz=S8a yakalandı
+✓ H5 sınırdaki nokta düşer: rc=1 iz=S8a yakalandı
+✓ H6 seri kırpılmadan çizilir: rc=1 iz=S8b yakalandı
+✓ H7 pencere bütün veri: rc=1 iz=S8b yakalandı
+✓ H8 son nokta hep çizilir: rc=1 iz=S8b yakalandı
+✓ H9 kırpma kuraldan değil: rc=1 iz=S8b yakalandı
+✓ H10 fiyat çizgisi nokta koşulunda: rc=1 iz=S8b yakalandı
 ✓ D1 söz sağdan taşar: rc=1 iz=S4a yakalandı
 ✓ D2 boşluk yok: rc=1 iz=S4a yakalandı
 ✓ D3 soldan taşar: rc=1 iz=S4a yakalandı
@@ -85,4 +105,4 @@ TABAN rc=0 🟢
 ✓ C22 kurala bakmaz: rc=1 iz=S3c yakalandı
 ✓ C23 asgari tetikte yok: rc=1 iz=S3c yakalandı
 ✓ C24 kanal gözlenir: rc=1 iz=S3c yakalandı
-✅ X420 ŞART MUTASYON 86/86 · geri yüklemede nöbet YEŞİL
+✅ X420 ŞART MUTASYON 106/106 · geri yüklemede nöbet YEŞİL

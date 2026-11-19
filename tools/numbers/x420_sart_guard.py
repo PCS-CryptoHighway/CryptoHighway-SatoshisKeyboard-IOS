@@ -51,13 +51,26 @@ Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
            Denetim 4 (b): kurala sözün SATIR boyu değil MÜREKKEP boyu girer (`eksenSozMurekkebi`: rakam boyu + 1 + 1 pt
            nefes, `.caption2` ile ölçekli). Satır boyuyla kural rakamı etikete değmeyen sözü de düşürüyordu (EN AX1
            «62,850.00» etiketin 27 pt üstünde basılmadı; TR'de 30 pt → basıldı).
-  S7 FİYAT ETİKETİ GRAFİĞİN İÇİNDE KALIR (denetim 4 a; rakam enine bağlı) — AX1'de etiket («$62.803,08») ekranın sağ kenarında
+  S7 FİYAT ETİKETİ EKRANDA KALIR (denetim 4 a; rakam enine bağlı) — AX1'de etiket («$62.803,08») ekranın sağ kenarında
      kırpılıyordu: Y ekseni bandı yalnız sözün eni kadardı (ince, `$` yok), etiket (kalın + `$` + 8 pt iç pay) ondan geniş.
-       S7a bağ — bant etiket kadar geniş: Y ekseninin HER sözü etiketin ölçü kopyasını taşır (`GrafikFiyatEtiketi(olcu: true)`:
-           temsilî dizge, eş genişlikli rakam, kısıtsız, boyu 0, gizli); kopya örtme kuralına bağlı değil (örtülen sözde de
-           durur; orada yalnız yazı basılmaz, boyu 0 kalan söz komşusunu düşürmez).
-       S7b bağ — etiket TEK tanım: çizim (`olcu: false`) ve kopya aynı `GrafikFiyatEtiketi`; punto + iç pay tek yerde;
+     Alfa kararı: L'de (etiket kırpılmıyorken) çizim alanı DARALMAZ; bant yalnız etiket kırpılacaksa açılır.
+       S7a kural (swiftc, `SKGrafikEksenIsaretleri.etiketBantEni` KOŞAR): etiketin sözden taşan kısmı kenar boşluğu +
+           bant payına (4 pt: Swift Charts bandı sözden geniş tutar; iz L söz 55,7 → bant 62) sığıyorsa 0 (sınır dahil; L:
+           73,7 − 55,7 = 18 ≤ 20,7); sığmıyorsa etiket − kenar boşluğu − bant payı + 4 pt kenar payı (AX1: 120 − 16,7 → 103,3);
+           ölçü yoksa 0.
+       S7b bağ: Y ekseninin HER sözü kuralın verdiği ende, boyu 0 bir yer tutucu taşır (örtme kuralına bağlı değil);
+           etiket ve söz TEMSİLÎ kopyadan ölçülür (eş genişlikli rakam, kısıtsız, gizli; tick'te ölçüm yok), grafiğin sağ
+           kenarı pencere koordinatında, pencere eni `Normalize.kullanilabilirGenislik`; ölçümler ≥ 0,5 pt kapılı.
+       S7c bağ — etiket TEK tanım: çizim (`olcu: false`) ve ölçü kopyası aynı `GrafikFiyatEtiketi`; punto + iç pay tek yerde;
            etikette kesme / küçültme yok.
+  S8 ÇİZGİ ÇİZİM ALANININ DIŞINA TAŞMAZ (denetim 4 gezerken görülen; alfa: bu dalda) — Swift Charts çizim alanını kırpmaz;
+     pencere yeni mumla kayınca dışarıda kalan eski mumlar sola, kenar boşluğuna çiziliyordu (iz: «Süre» 600 sn pencere,
+     30 sn'de bir kayma, 19 → 56 mum dışarıda; karede çizginin en sol sütunu 49 → 11 px).
+       S8a kural (swiftc, `SKGrafikEksenIsaretleri.pencereyeKirp` KOŞAR): içerideki noktalar aynen (sınır dahil), pencereyi
+           kesen parçanın kenar değeri doğrusal aradeğerle (solda ve sağda), pencereyi boydan boya geçen tek parça iki kenar
+           noktası verir; tümü dışarıda → boş; pencere okunamıyorsa aynen.
+       S8b bağ: seri `pencereMumlari(items, bas: domainStart, son: domainEnd)`den çizilir (kural `pencereyeKirp`, x =
+           `openTime`, y = kapanış); son nokta işareti yalnız pencerenin içindeyse; fiyat çizgisi + etiket hep.
   S5 ÜST ÇUBUK ŞERİDİ BÜYÜK YAZIDA SIĞAR (denetim 2; tabanda da var) — AX1'de veri şeridi merdivenin tabanında da sığmıyor,
      kayan dala düşüyordu: «5.089 gol…» sağ solmanın altında kesik, «İLK GÜN» ekran dışında.
        S5a kural (swiftc, `SKUstBar.buyukYaziBasamaklari` KOŞAR): yazı büyükken (oran < 1) tabanın altında üç basamak, azalan,
@@ -111,6 +124,19 @@ ORTER = [(63100, "63111.0", 400, 200, 13, 17, "true"), (63200, "63111.0", 400, 2
          (62835, "62808.0", 100, 100, 19.33, 29, "false"), (62832.5, "62808.0", 100, 100, 19.33, 29, "false"), (62832, "62808.0", 100, 100, 19.33, 29, "true"),
          (62784, "62808.0", 100, 100, 19.33, 29, "true"), (62783.5, "62808.0", 100, 100, 19.33, 29, "false"),
          (62821.5, "62808.0", 100, 100, 10, 17, "false"), (62821, "62808.0", 100, 100, 10, 17, "true")]
+# (etiket, söz, grafiğin sağı, pencere, beklenen ×10) — iz 11-19: L 73,7 / 55,7 / 385,3 / 402 → 0 · AX1 120 / 94,7 → 103,3
+BANT = [(73.7, 55.7, 385.3, 402, 0), (120, 94.7, 385.3, 402, 1033), (79.6, 59, 385.3, 402, 0), (79.8, 59, 385.3, 402, 631), (120, 97, 402, 402, 1200),
+        (120, 97, 400, 402, 1180), (120, 97, 300, 402, 0), (0, 59, 385.3, 402, 0), (73.7, 0, 385.3, 402, 0), (73.7, 59, 0, 402, 0),
+        (73.7, 59, 385.3, 0, 0), ("Double.nan", 59, 385.3, 402, 0), (120, 97, 420, 402, 1200), (50, 59, 385.3, 402, 0)]
+# (noktalar [(x, y)], bas, son, beklenen [(x, y)])
+KIRP = [([(0, 10), (10, 20), (20, 30), (30, 40)], 10, 20, [(10, 20), (20, 30)]),
+        ([(0, 10), (10, 20), (20, 30), (30, 40)], 5, 30, [(5, 15), (10, 20), (20, 30), (30, 40)]),
+        ([(0, 10), (10, 20), (20, 30), (30, 40)], 0, 25, [(0, 10), (10, 20), (20, 30), (25, 35)]),
+        ([(0, 10), (10, 20), (20, 30), (30, 40)], 12, 18, [(12, 22), (18, 28)]),
+        ([(0, 10), (10, 20), (20, 30), (30, 40)], -5, 35, [(0, 10), (10, 20), (20, 30), (30, 40)]),
+        ([(0, 10), (10, 20)], 20, 30, []), ([(40, 10), (50, 20)], 20, 30, []), ([], 0, 10, []),
+        ([(0, 10), (10, 20), (20, 30)], 20, 10, [(0, 10), (10, 20), (20, 30)]),
+        ([(0, 10), (10, 30), (20, 10)], 5, 15, [(5, 20), (10, 30), (15, 20)]), ([(5, 7)], 0, 10, [(5, 7)]), ([(15, 7)], 0, 10, [])]
 # (taban, oran ifadesi, beklenen ×1000 listesi)
 BASAMAK = [("0.76", "0.6", [659, 557, 456]), ("0.76", "1.0", []), ("0.76", "1.2", []), ("0.76", "0.0", []), ("0.76", "-0.5", []),
            ("0.76", "CGFloat.nan", []), ("0.0", "0.6", []), ("0.76", "0.25", [570, 380, 190]), ("0.76", "0.99", [757, 755, 752])]
@@ -154,7 +180,7 @@ def blok(yasa, ham: str, ad: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "S5a", "S5b", "S6a", "S6b", "S7a", "S7b", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "S5a", "S5b", "S6a", "S6b", "S7a", "S7b", "S7c", "S8a", "S8b", "V1")}
     try:
         kabuk = yorumsuz(KABUK.read_text(encoding="utf-8"))
     except OSError as e:
@@ -250,6 +276,11 @@ def main() -> int:
     s += '\n    print("x_nan|" + String(Int(E.sozSolu(isaret: Double.nan, soz: 40, en: 360))))\n'
     s += "\n".join(f'    print("o{i}|" + String(E.fiyatEtiketiOrter(deger: {d}, fiyat: {f}, aralik: {a}, cizimBoyu: {c}, sozBoyu: {sb}, etiketBoyu: {eb})))'
                    for i, (d, f, a, c, sb, eb, _) in enumerate(ORTER)) + "\n"
+    s += "\n".join(f'    print("b{i}|" + String(Int((E.etiketBantEni(etiket: {e}, soz: {z}, grafikSagi: {g}, pencere: {w}) * 10).rounded())))'
+                   for i, (e, z, g, w, _) in enumerate(BANT)) + "\n"
+    s += "\n".join(f'    print("k{i}|" + E.pencereyeKirp([{", ".join(f"E.Nokta(x: {x}, y: {y})" for x, y in n)}], bas: {b}, son: {so}).map {{ "\\($0.x):\\($0.y)" }}.joined(separator: " "))'
+                   for i, (n, b, so, _) in enumerate(KIRP)) + "\n"
+    s += '    print("b_pay|" + String(Int((E.etiketBantEni(etiket: 120, soz: 97, grafikSagi: 385.3, pencere: 402, kenarPayi: 0) * 10).rounded())))\n'
     c = swift_kos(yasa, [str(EKSEN)], f"import Foundation\ntypealias E = SKGrafikEksenIsaretleri\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
     if c is not None:
         for i, v in enumerate(SOZ_ADIMI):
@@ -264,6 +295,15 @@ def main() -> int:
                 yasa["S4a"].append(f"sozSolu{v[:3]}: beklenen {v[3] / 10}, çıkan {c.get(f'x{i}')} (×10)")
         if c.get("x_nan") != "0":
             yasa["S4a"].append("sozSolu: işaret okunamıyorsa 0")
+        for i, v in enumerate(BANT):
+            if c.get(f"b{i}") != str(v[4]):
+                yasa["S7a"].append(f"etiketBantEni{v[:4]}: beklenen {v[4] / 10}, çıkan {c.get(f'b{i}')} (×10)")
+        if c.get("b_pay") != "993":
+            yasa["S7a"].append(f"etiketBantEni: kenar payı 0 iken 120 − 16,7 − 4 = 99,3 olmalı, çıkan {c.get('b_pay')} (×10)")
+        for i, v in enumerate(KIRP):
+            bek = " ".join(f"{float(x)}:{float(y)}" for x, y in v[3])
+            if c.get(f"k{i}", "").strip() != bek:
+                yasa["S8a"].append(f"pencereyeKirp{v[:3]}: beklenen «{bek}», çıkan «{c.get(f'k{i}')}»")
         for i, v in enumerate(ORTER):
             if c.get(f"o{i}") != v[6]:
                 yasa["S6a"].append(f"fiyatEtiketiOrter{v[:6]}: beklenen {v[6]}, çıkan {c.get(f'o{i}')}")
@@ -277,22 +317,55 @@ def main() -> int:
         yasa["S6b"].append("Y ekseni: ızgara + çentik her işarette, söz yalnız fiyat etiketi örtmüyorsa görünür (kural `fiyatEtiketiOrter`, son kapanış · Y ölçeği · ölçülen çizim boyu · sözün mürekkep boyu)")
     if "@ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10" not in grafik:
         yasa["S6b"].append("sözün mürekkep boyu `.caption2` ile ölçeklenmiyor (L'de 10 pt: rakam 8 + nefes 1 + 1)")
-    # S7a
-    if not re.search(r"AxisValueLabel \{\s*ZStack\(alignment: \.leading\) \{\s*GrafikFiyatEtiketi\(symbol: symbol, olcu: true\)\s*\.monospacedDigit\(\)\s*\.fixedSize\(\)\s*"
-                     r"\.frame\(height: 0\)\s*\.hidden\(\)\s*\.accessibilityHidden\(true\)\s*if !ortulu \{", grafik):
-        yasa["S7a"].append("Y ekseni sözü etiketin ölçü kopyasını taşımıyor (aynı etiket · temsilî dizge · eş genişlikli rakam · kısıtsız · boyu 0 · gizli) — bant etiketten dar kalır, etiket sağdan taşar")
-    if grafik.count("ortulu") != 2 or grafik.count("AxisValueLabel {") != 2:
-        yasa["S7a"].append("ölçü kopyası örtme kuralına bağlanmış (örtülen sözde bant daralır) ya da Y ekseninde ikinci bir söz var")
     # S7b
+    if not re.search(r"AxisValueLabel \{\s*ZStack\(alignment: \.leading\) \{\s*Color\.clear\s*\.frame\(width: bantEni, height: 0\)\s*\.accessibilityHidden\(true\)\s*if !ortulu \{", grafik):
+        yasa["S7b"].append("Y ekseni sözü bandın yer tutucusunu taşımıyor (en kuraldan · boyu 0) — bant etiketten dar kalır, AX1'de etiket sağdan taşar")
+    if grafik.count("ortulu") != 2 or grafik.count("AxisValueLabel {") != 2 or grafik.count("bantEni") != 2:
+        yasa["S7b"].append("yer tutucu örtme kuralına bağlanmış (örtülen sözde bant daralır) ya da Y ekseninde ikinci bir söz / bant var")
+    if not re.search(r"let bantEni: CGFloat = CGFloat\(SKGrafikEksenIsaretleri\.etiketBantEni\(etiket: Double\(etiketEni\), soz: Double\(sozEni\), grafikSagi: Double\(grafikSagi\),\s*"
+                     r"pencere: Double\(Normalize\.kullanilabilirGenislik\)\)\)", grafik):
+        yasa["S7b"].append("bandın eni kuraldan gelmiyor (`etiketBantEni`: etiket · söz · grafiğin sağı · pencere; kenar payı kuralın sabiti)")
+    if not re.search(r"\.frame\(width: normalizeWidth\(360\), height: cizimBoyu\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.global\)\.maxX \} action: \{ x in\s*"
+                     r"if abs\(x - grafikSagi\) >= 0\.5 \{ grafikSagi = x \}", grafik) or grafik.count("grafikSagi = ") != 1:
+        yasa["S7b"].append("grafiğin sağ kenarı pencere koordinatında ölçülmüyor (çerçeveden sonra · ≥ 0,5 pt kapısı)")
+    if not re.search(r"\.background \{\s*GrafikFiyatEtiketi\(symbol: symbol, olcu: true\)\s*\.monospacedDigit\(\)\s*\.fixedSize\(\)\s*\.hidden\(\)\s*\.accessibilityHidden\(true\)\s*"
+                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ en in\s*if abs\(en - etiketEni\) >= 0\.5 \{ etiketEni = en \}", grafik) \
+            or grafik.count("etiketEni = ") != 1:
+        yasa["S7b"].append("etiketin eni temsilî kopyadan ölçülmüyor (aynı etiket · `olcu: true` · eş genişlikli rakam · kısıtsız · gizli · ≥ 0,5 pt)")
+    if not re.search(r"\.background \{\s*Text\(CoinValue\.olcuDizgesi\(SKSayi\.eksen\(items\.last\?\.close \?\? 0, dil: dil, hane: eksenHane\)\)\)\s*\.font\(\.caption2\)\s*"
+                     r"\.monospacedDigit\(\)\s*\.fixedSize\(\)\s*\.hidden\(\)\s*\.accessibilityHidden\(true\)\s*"
+                     r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ en in\s*if abs\(en - sozEni\) >= 0\.5 \{ sozEni = en \}", grafik) \
+            or grafik.count("sozEni = ") != 1:
+        yasa["S7b"].append("sözün eni temsilî kopyadan ölçülmüyor (eksenin biçimi · `.caption2` · eş genişlikli rakam · kısıtsız · gizli · ≥ 0,5 pt)")
+    b = blok(yasa, EKSEN.read_text(encoding="utf-8"), "FIYAT-ETIKETI-BANDI")
+    if b and ("static let etiketKenarPayi = 4.0" not in b or "static let etiketBantPayi = 4.0" not in b):
+        yasa["S7b"].append("kenar payı 4 pt, bant payı 4 pt olmalı (ölçülen değerler; bant payı büyürse AX1'de etiket kenara yaklaşır)")
+    # S7c
     if grafik.count("GrafikFiyatEtiketi(") != 2 or grafik.count("struct GrafikFiyatEtiketi: View") != 1 or grafik.count("LivePriceText(") != 1 \
             or not re.search(r"\.annotation\(position: \.trailing, alignment: \.leading\) \{\s*GrafikFiyatEtiketi\(symbol: symbol, olcu: false\)\s*\}", grafik):
-        yasa["S7b"].append("etiket tek tanımdan çizilmeli: çizim `GrafikFiyatEtiketi(olcu: false)`, kopya `olcu: true` (ayrı tanım = bant ile etiket ayrışır)")
+        yasa["S7c"].append("etiket tek tanımdan çizilmeli: çizim `GrafikFiyatEtiketi(olcu: false)`, ölçü kopyası `olcu: true` (ayrı tanım = ölçü ile etiket ayrışır)")
     m = re.search(r"struct GrafikFiyatEtiketi: View \{(.*?)\n\}\n", grafik, re.S)
     if not m or not re.search(r"LivePriceText\(\s*symbol: symbol,\s*font: \.caption2\.bold\(\),\s*forcedColor: Color\.rdlMetin,\s*olcu: olcu\s*\)\s*"
                               r"\.padding\(\.horizontal, PriceLineChart\.fiyatEtiketiYatayPayi\)\s*\.padding\(\.vertical, PriceLineChart\.fiyatEtiketiDikeyPayi\)", m.group(1)):
-        yasa["S7b"].append("`GrafikFiyatEtiketi`: kopya ile çizim aynı punto, aynı iç pay, `olcu` aynen `LivePriceText`e")
+        yasa["S7c"].append("`GrafikFiyatEtiketi`: kopya ile çizim aynı punto, aynı iç pay, `olcu` aynen `LivePriceText`e")
     elif re.search(r"\.lineLimit\(|\.minimumScaleFactor\(|\.truncationMode\(|\.frame\(", m.group(1)):
-        yasa["S7b"].append("etikette kesme / küçültme / sabit en olmamalı (bant etikete göre açılır)")
+        yasa["S7c"].append("etikette kesme / küçültme / sabit en olmamalı")
+    # S8b
+    if "let cizilen: [Candle] = Self.pencereMumlari(items, bas: domainStart, son: domainEnd)" not in grafik \
+            or "seriesContent(items: cizilen, yMin: yMin, pad: pad, renk: yonRenk)" not in grafik or grafik.count("seriesContent(") != 2:
+        yasa["S8b"].append("seri görünen pencereye kırpılmadan çiziliyor (`pencereMumlari(items, bas: domainStart, son: domainEnd)`) — pencere kayınca çizgi sola taşar")
+    if not re.search(r"static func pencereMumlari\(_ mumlar: \[Candle\], bas: Date, son: Date\) -> \[Candle\] \{.*?"
+                     r"SKGrafikEksenIsaretleri\.pencereyeKirp\(mumlar\.map \{ SKGrafikEksenIsaretleri\.Nokta\(x: \$0\.openTime, y: \$0\.close\) \}, bas: b, son: s\)", grafik, re.S) \
+            or "let b = bas.timeIntervalSince1970, s = son.timeIntervalSince1970" not in grafik:
+        yasa["S8b"].append("`pencereMumlari` kuraldan kırpmıyor (`pencereyeKirp`: x = `openTime`, y = kapanış, pencere = görünen aralık)")
+    if "let sonNoktaGorunur: Bool = items.last.map { $0.day >= domainStart && $0.day <= domainEnd } ?? false" not in grafik \
+            or "currentPriceIndicator(symbol: symbol, item: lastItem, nokta: sonNoktaGorunur)" not in grafik \
+            or not re.search(r"if nokta \{\s*PointMark\(\s*x: \.value\(\"Time\", item\.day\),", grafik):
+        yasa["S8b"].append("son nokta işareti pencerenin dışındayken de çiziliyor (çizim alanının dışına düşer)")
+    if not re.search(r"nokta: Bool\s*\) -> some ChartContent \{\s*RuleMark\(y: \.value\(\"Current Price\", item\.close\)\).*?\.annotation\(position: \.trailing, alignment: \.leading\) \{\s*GrafikFiyatEtiketi\(symbol: symbol, olcu: false\)\s*\}\s*if nokta \{", grafik, re.S):
+        yasa["S8b"].append("fiyat çizgisi + etiket nokta koşuluna bağlanmış (hep çizilmeli)")
+    if grafik.count("nokta ?") or grafik.count("if nokta") != 1:
+        yasa["S8b"].append("`nokta` yalnız son nokta işaretini açıp kapatmalı")
     if not re.search(r"\.chartPlotStyle \{ alan in\s*alan\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.height \} action: \{ h in\s*"
                      r"if abs\(h - cizimAlaniBoyu\) >= 1 \{ cizimAlaniBoyu = h \}", grafik) or grafik.count("cizimAlaniBoyu = ") != 1:
         yasa["S6b"].append("çizim alanının boyu ölçülmüyor (ya da ≥ 1 pt kapısı yok: kare başına yazım)")
@@ -413,7 +486,7 @@ def main() -> int:
         return 1
     print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
           f"S2 eksen sözü seyrelir (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S4 en yeni an hep sözlü, söz doğal eninde ve grafiğin "
-          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S5 üst çubuk şeridi büyük yazıda kaymadan sığar (swiftc {len(BASAMAK)} vaka · bağ) · S6 fiyat etiketinin hizasındaki Y sözü basılmaz, rakamı etikete değmeyen basılır (swiftc {len(ORTER)} vaka · bağ) · S7 fiyat etiketi Y ekseni bandının içinde, bant etiketin ölçü kopyası kadar (bağ · tek tanım) · S3 toplanmış baş saatin altından "
+          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S5 üst çubuk şeridi büyük yazıda kaymadan sığar (swiftc {len(BASAMAK)} vaka · bağ) · S6 fiyat etiketinin hizasındaki Y sözü basılmaz, rakamı etikete değmeyen basılır (swiftc {len(ORTER)} vaka · bağ) · S7 fiyat etiketi ekranda kalır, bant yalnız etiket kırpılacaksa açılır (swiftc {len(BANT) + 1} vaka · bağ · tek tanım) · S8 çizgi görünen pencereye kırpılır, çizim alanının dışına taşmaz (swiftc {len(KIRP)} vaka · bağ) · S3 toplanmış baş saatin altından "
           f"tamamen çıkar, baş 1:1, bant yok, asgari içerik ölçüme bağlı değil (swiftc pay {len(HEDEF_PAYI)} + asgari {len(ASGARI)} vaka · bağ)")
     return 0
 

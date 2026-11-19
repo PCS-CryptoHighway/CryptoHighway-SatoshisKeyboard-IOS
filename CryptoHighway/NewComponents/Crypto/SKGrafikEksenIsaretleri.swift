@@ -125,6 +125,52 @@ enum SKGrafikEksenIsaretleri {
     }
     // FIYAT-ETIKETI-ORTUSU:SON
 
+    // FIYAT-ETIKETI-BANDI:BAS
+    /// X420 denetim 4 (a) (#259, 11-19): güncel fiyat etiketi Y ekseni bandının başında durur ve sözden geniştir (kalın +
+    /// `$` + iç pay) → grafiğin sağ kenarını aşar. Swift Charts bandı en geniş sözden biraz geniş tutar (iz: L'de söz 55,7 →
+    /// bant 62; yer tutucu 61 → bant 69; etiket bandın ≈ 1 pt içinde başlar) — `bantPayi` bunun temkinli payı.
+    /// Etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa etiket kırpılmıyordur (L: 73,7 − 55,7 = 18 ≤ 16,7 + 4):
+    /// bant açılmaz (0), çizim alanı daralmaz. Sığmıyorsa (AX1: 120 − 94,7 = 25,3; etiket ekranın kenarında kırpılıyordu)
+    /// yer tutucu = etiket − kenar boşluğu − bant payı + kenar payı → etiket pencerenin kenarına `kenarPayi`ndan fazla
+    /// yaklaşmaz. Ölçü yoksa (ilk kare) 0: bant sözün eninde.
+    static let etiketKenarPayi = 4.0
+    static let etiketBantPayi = 4.0
+    static func etiketBantEni(etiket: Double, soz: Double, grafikSagi: Double, pencere: Double,
+                              kenarPayi: Double = etiketKenarPayi, bantPayi: Double = etiketBantPayi) -> Double {
+        guard etiket.isFinite, soz.isFinite, grafikSagi.isFinite, pencere.isFinite, etiket > 0, soz > 0, grafikSagi > 0, pencere > 0 else { return 0 }
+        let kenar = max(0, pencere - grafikSagi)
+        if etiket - soz <= kenar + bantPayi { return 0 }
+        return max(0, etiket - kenar - bantPayi + kenarPayi)
+    }
+    // FIYAT-ETIKETI-BANDI:SON
+
+    // PENCEREYE-KIRP:BAS
+    /// X420 denetim 4 (3) (#259, 11-19): Swift Charts çizim alanını kırpmaz — görünen pencerenin dışındaki nokta çizim
+    /// alanının dışına (solda kenar boşluğuna, sağda Y ekseni bandına) çizilir. Pencere yeni mumla kayınca eski mumlar
+    /// solda taşıyordu. Seri pencereye kırpılır: içerideki noktalar aynen (sınır dahil); pencereyi KESEN parçanın kenardaki
+    /// değeri doğrusal aradeğerle eklenir (çizgi kenara dek sürer, kenarda biter). `x` artan sıralı. Pencere okunamıyorsa aynen.
+    struct Nokta: Equatable {
+        let x: Double
+        let y: Double
+    }
+    static func pencereyeKirp(_ noktalar: [Nokta], bas: Double, son: Double) -> [Nokta] {
+        guard bas.isFinite, son.isFinite, bas < son else { return noktalar }
+        func kenar(_ a: Nokta, _ b: Nokta, _ x: Double) -> Nokta { Nokta(x: x, y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)) }
+        var sonuc: [Nokta] = []
+        sonuc.reserveCapacity(noktalar.count)
+        for i in noktalar.indices {
+            let p = noktalar[i]
+            if i > 0 {
+                let q = noktalar[i - 1]
+                if q.x < bas, p.x > bas { sonuc.append(kenar(q, p, bas)) }
+                if q.x < son, p.x > son { sonuc.append(kenar(q, p, son)) }
+            }
+            if p.x >= bas, p.x <= son { sonuc.append(p) }
+        }
+        return sonuc
+    }
+    // PENCEREYE-KIRP:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)
