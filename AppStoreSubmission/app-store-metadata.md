@@ -199,10 +199,10 @@ Bu uygulama yalnızca eğlence ve odak-antrenman amaçlıdır. Gerçek bir borsa
 Fiyat verisi kamuya açık piyasa veri akışlarıyla sağlanır (ör. Binance). Kripto isimleri ve fiyatları yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir.
 
 Gizlilik Politikası: https://api.cryptohighway.app/privacy
-Kullanım Koşulları: https://api.cryptohighway.app/terms
+Kullanım Şartları: https://api.cryptohighway.app/terms
 Yaş sınırı: 17+
 ```
-**3163 / 4000**
+**3162 / 4000**
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
