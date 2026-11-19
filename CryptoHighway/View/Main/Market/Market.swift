@@ -991,7 +991,10 @@ struct PiyasaBasToplayici: ViewModifier {
         /// fazlası ölçü beklemeden yeniden hesaplanır.
         @State private var olcu = Olcu(icerik: 0, pencere: 0, ust: 0)
         @State private var konum = ScrollPosition()
-        @State private var kayabilir = false
+        /// İçerik hedef (baş) kadar kayabiliyor mu — ölçüden TÜRER (durum değil): başın boyu sonradan büyüyünce de
+        /// (ölçüldü, EN AX1: skor satırı geç geldi, eski «kayabilir» doğru kaldı, kaydırma dolgu yerleşmeden atılıp içeriğin
+        /// sonunda ≈ 24 pt eksik kaldı) önce yanlışa döner; dolgu yerleşip ölçü gelince doğru olur ve toplanma yinelenir.
+        private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }
         /// Oyuncu kaydırmaya dokundu: bundan sonra konum onundur, toplanma yeniden uygulanmaz.
         @State private var dokunuldu = false
 
@@ -1005,7 +1008,6 @@ struct PiyasaBasToplayici: ViewModifier {
                 } action: { _, yeni in
                     olcu = yeni
                     bosluklariYaz()
-                    kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy - 1
                 }
                 .onChange(of: toplanir) { _, _ in bosluklariYaz() }
                 .onChange(of: boy) { _, _ in bosluklariYaz() }

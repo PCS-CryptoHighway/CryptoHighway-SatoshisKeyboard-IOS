@@ -21,7 +21,7 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   kayık) · C6c pay sınırsız büyür                                      → S3a
   C7 dolgu içerikte yok · C7b içerikte üst boşluk (bant geri gelir) · C8 paylar sayılır · C9 dokunuştan sonra da yazılır
   C10 hedef baş + üst güvenli alan · C11 ölçü gelince boşluk hesaplanmaz · C12 kanal fazlayı katmaz · C13 fazla kanala
-  yazılmaz · C14 fazla 0'a geri yazılır (klavyede baş sıçrar) · C15 şerit oranı elle yazılır → S3c
+  yazılmaz · C14 fazla 0'a geri yazılır (klavyede baş sıçrar) · C15 şerit oranı elle yazılır · C16 kayabilir durum → S3c
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
@@ -110,6 +110,7 @@ MUT = [
     ("C9 dokunuştan sonra da yazılır", PIYASA, "            guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu", "            let d = Market.toplanmaDolgusu", "S3c"),
     ("C10 hedef baş + üst güvenli alan", PIYASA, "konum.scrollTo(y: h.boy)", "konum.scrollTo(y: h.boy + olcu.ust)", "S3c"),
     ("C11 ölçü gelince boşluk yok", PIYASA, "                    olcu = yeni\n                    bosluklariYaz()\n", "                    olcu = yeni\n", "S3c"),
+    ("C16 kayabilir ölçüden türemez (baş büyüyünce bayat kalır)", PIYASA, "        private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }\n", "        @State private var kayabilir = true\n", "S3c"),
     ("C12 kanal fazlayı katmaz", PIYASA, "ham + Market.toplanmaFazlasi(ofset: ham, bas: bas, fazla: fazla)), Self.tavan)", "ham), Self.tavan)", "S3c"),
     ("C13 fazla kanala yazılmaz", PIYASA, "            kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))\n", "", "S3c"),
     ("C14 fazla 0'a geri yazılır", PIYASA, "        guard bas > 0, fazla > 0, abs(bas - self.bas) >= 1", "        guard abs(bas - self.bas) >= 1", "S3c"),

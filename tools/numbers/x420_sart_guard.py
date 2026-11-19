@@ -347,7 +347,7 @@ def main() -> int:
     g = piyasa[i:j] if 0 <= i < j else ""
     for parca, ne in (
             ("Olcu(icerik: g.contentSize.height, pencere: g.containerSize.height, ust: g.contentInsets.top)", "ölçü içerik boyu + pencere + üst güvenli alan (paylar içeriğe katılmaz)"),
-            ("kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy - 1", "«kayabilir» içerik − pencere ile, hedefe (baş) göre ölçülmeli"),
+            ("private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }", "«kayabilir» içerik − pencere ile, hedefe (baş) göre ölçülmeli"),
             ("kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))\n"
              "            guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: dolgu)\n"
              "            if abs(d - dolgu) >= 1 { dolgu = d }", "başın fazlası kanala, dolgu kuraldan ve oyuncu dokunana dek yazılmalı"),

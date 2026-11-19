@@ -173,7 +173,7 @@ def piyasa(yasa, ham: str) -> None:
     g = y[i:j] if 0 <= i < j else ""
     for c, ne in (("if #available(iOS 18.0, *) {\n            content.modifier(Govde(toplanir: toplanir, boy: boy, kayma: kayma, dolgu: $dolgu))\n        } else {\n            content\n        }",
                    "iOS 17'de hiçbir şey yapmamalı"),
-                  ("kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy - 1", "içerik hedef (baş) kadar kayabilecekken kaydırmalı (Ş3: paylar sayılmaz, `x420_sart_guard` S3c)"),
+                  ("private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }", "içerik hedef (baş) kadar kayabilecekken kaydırmalı (Ş3: paylar sayılmaz, `x420_sart_guard` S3c)"),
                   (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, dolgu: dolgu), initial: true)", "tetik = kural VE kayabilir (+ başın boyu + dolgu)"),
                   (".onScrollPhaseChange { _, yeni in\n                    if yeni == .interacting { dokunuldu = true }\n                }",
                    "oyuncu dokununca toplanma bırakılmalı"),
