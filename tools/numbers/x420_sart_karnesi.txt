@@ -46,23 +46,29 @@ TABAN rc=0 🟢
 ✓ D8 yeri kuraldan değil: rc=1 iz=S4b yakalandı
 ✓ D9 en yalnız çizim alanı: rc=1 iz=S4b yakalandı
 ✓ D10 söz küçülür: rc=1 iz=S4b yakalandı
-✓ C1 ekler düşülmez: rc=1 iz=S3b yakalandı
-✓ C2 toplanmazken de dolgu: rc=1 iz=S3b yakalandı
-✓ C3 eksik aşağı yuvarlanır: rc=1 iz=S3b yakalandı
-✓ C4 toplanmazken de fazla: rc=1 iz=S3a yakalandı
-✓ C5 fazla aşağı yuvarlanır: rc=1 iz=S3a yakalandı
-✓ C6 fazla = bütün üst güvenli alan: rc=1 iz=S3a yakalandı
-✓ C6b pay baştan eklenir: rc=1 iz=S3a yakalandı
-✓ C6c pay sınırsız: rc=1 iz=S3a yakalandı
-✓ C7 dolgu içerikte yok: rc=1 iz=S3c yakalandı
-✓ C7b içerikte üst boşluk: rc=1 iz=S3c yakalandı
-✓ C8 paylar sayılır: rc=1 iz=S3c yakalandı
-✓ C9 dokunuştan sonra da yazılır: rc=1 iz=S3c yakalandı
-✓ C10 hedef baş + üst güvenli alan: rc=1 iz=S3c yakalandı
-✓ C11 ölçü gelince boşluk yok: rc=1 iz=S3c yakalandı
-✓ C16 kayabilir ölçüden türemez (baş büyüyünce bayat kalır): rc=1 iz=S3c yakalandı
-✓ C12 kanal fazlayı katmaz: rc=1 iz=S3c yakalandı
-✓ C13 fazla kanala yazılmaz: rc=1 iz=S3c yakalandı
-✓ C14 fazla 0'a geri yazılır: rc=1 iz=S3c yakalandı
-✓ C15 şerit oranı elle: rc=1 iz=S3c yakalandı
-✅ X420 ŞART MUTASYON 66/66 · geri yüklemede nöbet YEŞİL
+✓ C1 pay bütün üst güvenli alan: rc=1 iz=S3a yakalandı
+✓ C2 toplanmazken de pay: rc=1 iz=S3a yakalandı
+✓ C3 pay aşağı yuvarlanır: rc=1 iz=S3a yakalandı
+✓ C4 tepe boşluğu tavanı yok: rc=1 iz=S3a yakalandı
+✓ C5 asgari payı saymaz: rc=1 iz=S3b yakalandı
+✓ C6 toplanmazken de asgari: rc=1 iz=S3b yakalandı
+✓ C7 asgari aşağı yuvarlanır: rc=1 iz=S3b yakalandı
+✓ C8 asgari pencereyi saymaz: rc=1 iz=S3b yakalandı
+✓ C25 asgari kuralın sayısı ayrışır (180 → 250): rc=1 iz=S3c yakalandı
+✓ C9 içerik asgari boyu almaz: rc=1 iz=S3c yakalandı
+✓ C10 içerikte üst boşluk: rc=1 iz=S3c yakalandı
+✓ C11 sonda ölçüme bağlı dolgu: rc=1 iz=S3c yakalandı
+✓ C12 başın kanalı pay ekler: rc=1 iz=S3c yakalandı
+✓ C13 hedef yalnız baş: rc=1 iz=S3c yakalandı
+✓ C14 komut tek atım: rc=1 iz=S3c yakalandı
+✓ C15 dokunuştan sonra da yineler: rc=1 iz=S3c yakalandı
+✓ C16 ofsete bakmadan kaydırır: rc=1 iz=S3c yakalandı
+✓ C17 asgari boy duruma taşınır: rc=1 iz=S3c yakalandı
+✓ C18 asgari klavyeye bakar: rc=1 iz=S3c yakalandı
+✓ C19 asgarinin payı 0: rc=1 iz=S3c yakalandı
+✓ C20 şerit oranı elle: rc=1 iz=S3c yakalandı
+✓ C21 animasyonlu: rc=1 iz=S3c yakalandı
+✓ C22 kurala bakmaz: rc=1 iz=S3c yakalandı
+✓ C23 asgari tetikte yok: rc=1 iz=S3c yakalandı
+✓ C24 kanal gözlenir: rc=1 iz=S3c yakalandı
+✅ X420 ŞART MUTASYON 72/72 · geri yüklemede nöbet YEŞİL

@@ -72,7 +72,7 @@ MUT += [
     ("P-M6 Classic / iOS 17'de de", PIYASA, BAG, BAG.replace("basUzanir, ", ""), "P2"),
     ("P-M7 klavye açıkken de", PIYASA, BAG, BAG.replace("keyboard.height == 0, ", ""), "P2"),
     ("P-M8 kuruluş bitmeden", PIYASA, BAG, BAG.replace(", kademe >= Self.sonKademe", ""), "P2"),
-    ("P-M9 asgari başka sayı", PIYASA, "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))", "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(250))", "P2"),
+    ("P-M9 asgari başka sayı", PIYASA, "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))\n    }", "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(250))\n    }", "P2"),
     ("P-M10 uygulayıcı takılı değil", PIYASA, "        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, tepeBoslugu: normalizeHeight(32), asgariIcerik: piyasaAsgariIcerik, kayma: basKayma))\n", "", "P3"),
     ("P-M11 dokunuştan sonra da kaydırır", PIYASA, "if Task.isCancelled || dokunuldu { return }", "if Task.isCancelled { return }", "P3"),
     ("P-M12 içerik boyuna bakmaz", PIYASA, "if kayma.ofset < h - 1 { konum.scrollTo(y: h) }", "if false { konum.scrollTo(y: h) }", "P3"),

@@ -503,8 +503,7 @@ struct Market: View {
 
             }
             .coordinateSpace(.named(Self.icerikAlani))
-            // X420 Ş3 — toplanmış açılış: içerik hedef kadar kayabilsin (asgari boy; fazlası sonda boş. Toplanmıyorsa yok).
-            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)
+            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)   // X420 Ş3: içerik hedef kadar kayabilsin (fazlası sonda boş; toplanmıyorsa yok)
         }
         // X321 · Y2 — pencere boyu kaydırmanın kendi çerçevesi: şerit (safeAreaInset) zaten DIŞINDA (11-16 ölçüldü:
         // çerçeve 241→546 pt, şerit 545,6'da). `safeAreaInsets.bottom` de şeridi bildiriyor — ikinci kez düşmek grafiği

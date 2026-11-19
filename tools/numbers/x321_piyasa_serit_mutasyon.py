@@ -25,8 +25,9 @@ MUTANTLAR = [
      "selectedTime: vm.selectedTime,\n", "S1"),
     ("M2 üst pay düşülmez", M, "piyasaGrafikTepesi - normalizeHeight(6)", "piyasaGrafikTepesi", "S1"),
     ("M3 alt sınır kalkar", M, "max(normalizeHeight(180), sigan)", "sigan", "S1"),
-    ("M4 şerit iki kez düşülür (11-16 ölçülen hata)", M, "{ $0.size.height } action: { h in",
-     "{ $0.size.height - $0.safeAreaInsets.bottom } action: { h in", "S1"),
+    # X420 (11-19): çapa pencere ölçümüne bağlandı — aynı kalıp dosyada dört kez geçiyor, ilk eşleşme başka bir ölçümdü (kaçıyordu).
+    ("M4 şerit iki kez düşülür (11-16 ölçülen hata)", M, "{ $0.size.height } action: { h in\n            guard keyboard.height == 0 else { return }\n            guard abs(h - piyasaPencereBoyu)",
+     "{ $0.size.height - $0.safeAreaInsets.bottom } action: { h in\n            guard keyboard.height == 0 else { return }\n            guard abs(h - piyasaPencereBoyu)", "S1"),
     ("M15 sekme başlığı düşülmez", M, "normalizeHeight(6) - piyasaSekmeBoyu", "normalizeHeight(6)", "S1"),
     ("M16 sekme boyu ölçülmez", M, "\n                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in\n"
      "                        guard piyasaSekmeBoyu == 0 else { return }   // X365: bir kez (yukarıdaki tepe notu)\n"
@@ -34,8 +35,8 @@ MUTANTLAR = [
      ")", "S1"),
     ("M5 klavyede donmaz", M, "            guard keyboard.height == 0 else { return }\n", "", "S1"),
     ("M6 tepe kaydırma koordinatında", M, "$0.frame(in: .named(Self.icerikAlani)).minY", "$0.frame(in: .scrollView).minY", "S1"),
-    ("M7 koordinat kaydırmanın dışında", M, "            }\n            .coordinateSpace(.named(Self.icerikAlani))\n        }\n",
-     "            }\n        }\n        .coordinateSpace(.named(Self.icerikAlani))\n", "S1"),
+    ("M7 koordinat kaydırmanın dışında", M, "            }\n            .coordinateSpace(.named(Self.icerikAlani))\n            .frame(minHeight:",
+     "            }\n            .frame(minHeight: 1)\n        }\n        .coordinateSpace(.named(Self.icerikAlani))\n        .frame(minHeight:", "S1"),
     ("M8 bir hâl sabit 250", B, "Color.clear.frame(height: boy)", "Color.clear.frame(height: normalizeHeight(250))", "S2"),
     ("M9 bölüm boyu parametreyi yok sayar", B, "yukseklik ?? normalizeHeight(250)", "normalizeHeight(250)", "S2"),
     ("M12 çizim bölümün boyunu almaz", B, "interval: selectedTime,\n                    yukseklik: yukseklik\n",

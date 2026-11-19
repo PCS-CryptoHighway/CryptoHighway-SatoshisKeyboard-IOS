@@ -21,7 +21,7 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   C9 içerik asgari boyu almaz · C10 içerikte üst boşluk (bant geri gelir) · C11 sonda ölçüme bağlı dolgu · C12 başın kanalı
   pay ekler (1:1 değil) · C13 hedef yalnız baş · C14 komut tek atım (yoklanmaz) · C15 dokunuştan sonra da yineler ·
   C16 ofsete bakmadan kaydırır · C17 asgari boy duruma taşınır (olayla yazılır) · C18 asgari klavyeye bakar · C19 asgarinin
-  payı 0 · C20 şerit oranı elle · C21 animasyonlu · C22 kurala bakmaz · C23 asgari tetikte yok · C24 kanal gözlenir → S3c
+  payı 0 · C20 şerit oranı elle · C21 animasyonlu · C22 kurala bakmaz · C23 asgari tetikte yok · C24 kanal gözlenir · C25 asgari kuralın sayısı ayrışır → S3c
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
@@ -102,7 +102,8 @@ MUT = [
     ("C6 toplanmazken de asgari", PIYASA, "guard toplanir, bas > 0, pencere > 0, pay >= 0,", "guard bas > 0, pencere > 0, pay >= 0,", "S3b"),
     ("C7 asgari aşağı yuvarlanır", PIYASA, "        return (pencere + bas + pay).rounded(.up)\n", "        return (pencere + bas + pay).rounded(.down)\n", "S3b"),
     ("C8 asgari pencereyi saymaz", PIYASA, "        return (pencere + bas + pay).rounded(.up)\n", "        return (bas + pay).rounded(.up)\n", "S3b"),
-    ("C9 içerik asgari boyu almaz", PIYASA, "            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)\n", "", "S3c"),
+    ("C25 asgari kuralın sayısı ayrışır (180 → 250)", PIYASA, "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))\n        return Self.toplanmaAsgariIcerik", "bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(250))\n        return Self.toplanmaAsgariIcerik", "S3c"),
+    ("C9 içerik asgari boyu almaz", PIYASA, "            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)", "            ", "S3c"),
     ("C10 içerikte üst boşluk", PIYASA, "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n",
      "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n                if acilistaBasToplanir { Color.clear.frame(height: 61) }\n", "S3c"),
     ("C11 sonda ölçüme bağlı dolgu", PIYASA, "            .coordinateSpace(.named(Self.icerikAlani))\n", "            .padding(.bottom, toplanmaDolgusu)\n            .coordinateSpace(.named(Self.icerikAlani))\n", "S3c"),
