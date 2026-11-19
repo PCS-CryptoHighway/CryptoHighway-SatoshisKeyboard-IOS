@@ -781,7 +781,8 @@ fi
 # 2026-11-17 · iOS sk-x417-ax1-pro (X417 · TF 2017 son tarama 3 bb93d7ef AX1 ✗2 ✗3 ✗6 ✗7): 672 + x417_ax1_pro_guard (F1 Pro fiyat kartı sığmazsa alt alta, tetik ölçüm · A1 aralık satırı iz kodu çiplerin altında, hücreler birbirine binmez · K1 kapı kartı etiketleri Grid, kelime ortası bölünme yok · S1 dilim kontrolü ortak oran + tabanda alt alta · T1 Train sayaçları SKSigmaMerdiveni + alt alta · M1 mod seçici aynı kural · G1 swiftc geometri; mutasyon `x417_ax1_pro_mutasyon.py`) = 673.
 # 2026-11-17 · iOS sk-x416-ax1-piyasa (X416 · TF 2017 son tarama 3 bb93d7ef AX1 ✗4 ✗5 + orkestra eki kaynak şeridi): 672 + x416_ax1_guard (O1 onay sayfası `ViewThatFits(in: .vertical)` yığın → kaydırma kabı, açıklama kesilmez · C1 cüzdan kartı `heroKartBoyu`, bakiye `.largeTitle` çapası, dikeyde sıkışmaz · C2 kutu `Font.sinirliOlcek(240, .largeTitle)`, yıldız alanı aynı boy · P1 Pro kaynak şeridi `SKSigmaMerdiveni` ortak oran, sığmazsa sarar · P2 deneme köprüsü aynı kalıp · 41. denetim N1 sarılan fısıltıda ayraç U+00A0 · S1 `UnderlineSegmentedPicker` ortak oran + eşit hücre, tabanda alt alta (5 kullanıcı) · S2 Piyasa sekme başlığı sığmazsa alt alta (KARAR ✗1 = B); mutasyon `x416_ax1_mutasyon.py` 52/52) = 673.
 # 2026-11-17 · orkestra 1116a9d7 birleştirme (iniş #10j): 673 + x416_ax1_guard = 674.
-NOBET_TABANI=674
+# 2026-11-19 · iOS sk-i361-rol (#361 · KARAR 171): 674 + x361_ogretmen_sozu_guard (S1 söz biçimi pilotlardan: iki söz P01·P11·P12·P13 · soluk ikinci P03·P10·P15·P16·P18 · öteki tek kutu · S2 saf kural swiftc · S3 tek `SKKarakterSatiri(` + environment biçim · S4 paragraf aralığı = pilot `.karakter p` · S5 seçim rozeti amber ×2; mutasyon `x361_ogretmen_sozu_mutasyon.py` 13/13) = 675.
+NOBET_TABANI=675
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

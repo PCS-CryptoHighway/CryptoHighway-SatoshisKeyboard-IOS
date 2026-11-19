@@ -57,6 +57,59 @@ enum SKKarakterGelisi {
     }
 }
 
+// MARK: - Söz sayısı (KARAR 171 N1 · #361; Foundation, nöbet kesip derler)
+
+/// Kutu sayısı = pilottaki SÖZ sayısı. Sunucu `cumle[]`'i satır satır yollar ama hangi satırların
+/// tek söz olduğunu söylemez; söz biçimi dersin pilotundan okunur (`icerik/pilotlar/P*.html` `.karakter`):
+///   · iki ayrı söz `#cumle1` · `#cumle2` → her satır kendi kutusu (P01 · P11 · P12 · P13);
+///   · tek kutu, ikinci satır soluk `c1<br><span class="soluk">c2` (P03 · P10 · P15 · P16 · P18);
+///   · tek kutu, cümleler paragraf (P06 · P14 `map(s=>'<p>'+s+'</p>')`; öteki dersler tek `.karakter`).
+/// 12 ayrı kutu tek sözü 12 söz gibi gösteriyordu (P06 kare 5).
+enum SKOgretmenSozu {
+    enum Bicim: Equatable { case ayriKutular, tekKutu, tekKutuSolukIkinci }
+
+    struct Kutu: Equatable {
+        let metin: String
+        var paragraflar: [String] = []
+        var soluk: String? = nil
+    }
+
+    static let ayriKutuDersleri: Set<String> = ["P01", "P11", "P12", "P13"]
+    static let solukIkinciDersleri: Set<String> = ["P03", "P10", "P15", "P16", "P18"]
+
+    /// Bilinmeyen ders (yeni pilot) tek söz sayılır: bir sözün cümleleri aynı kutuda (KARAR 171).
+    static func bicim(dersId: String) -> Bicim {
+        // Sunucu kimliği büyük harfle yollar (`dersler/p06.json` `"id": "P06"`); yerelsiz büyütme yok (buyuk_harf_yereli).
+        if ayriKutuDersleri.contains(dersId) { return .ayriKutular }
+        if solukIkinciDersleri.contains(dersId) { return .tekKutuSolukIkinci }
+        return .tekKutu
+    }
+
+    /// Hiçbir satır düşmez (eksiltme yok): soluk biçimde üçüncü ve sonraki satırlar da soluk kalır.
+    static func kutular(_ metinler: [String], bicim: Bicim) -> [Kutu] {
+        guard let ilk = metinler.first else { return [] }
+        let kalan = Array(metinler.dropFirst())
+        switch bicim {
+        case .ayriKutular: return metinler.map { Kutu(metin: $0) }
+        case .tekKutu: return [Kutu(metin: ilk, paragraflar: kalan)]
+        case .tekKutuSolukIkinci:
+            return [Kutu(metin: ilk, soluk: kalan.isEmpty ? nil : kalan.joined(separator: "\n"))]
+        }
+    }
+}
+
+private struct SKOgretmenSozBicimiAnahtari: EnvironmentKey {
+    static let defaultValue: SKOgretmenSozu.Bicim = .ayriKutular
+}
+
+extension EnvironmentValues {
+    /// Karne dersin pilot biçimini buradan verir (`SKKarne` › `SKOgretmenCumlesi`).
+    var skOgretmenSozBicimi: SKOgretmenSozu.Bicim {
+        get { self[SKOgretmenSozBicimiAnahtari.self] }
+        set { self[SKOgretmenSozBicimiAnahtari.self] = newValue }
+    }
+}
+
 // MARK: - Görünüm
 
 struct SKKarakterSatiri: View {
@@ -64,15 +117,23 @@ struct SKKarakterSatiri: View {
     /// Brif 549 (denetim K9 d · pilot P03-T014:224 `c1<br><span class="soluk">c2</span>`): aynı kutunun içinde ikinci,
     /// SOLUK satır. `nil` (varsayılan) → bugünkü tek satır birebir (P01/P02/P04/P05).
     var ikinci: String? = nil
+    /// KARAR 171 N1: aynı sözün sonraki cümleleri AYNI kutuda paragraf (pilot `.karakter p{margin:0 0 6px}`).
+    /// Boş (varsayılan) → bugünkü tek satır birebir.
+    var paragraflar: [String] = []
 
     /// Pilot `border-left:2px solid var(--amber)`.
     static let cizgiGenisligi: CGFloat = 2
     /// Pilot `border-radius:0 6px 6px 0`.
     static let koseYaricapi: CGFloat = 6
+    /// Pilot `.karakter p{margin:0 0 6px}` (P06-Y012:31 · P14-Y032:31).
+    static let paragrafAraligi: CGFloat = 6
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: metin)
+            ForEach(Array(paragraflar.enumerated()), id: \.offset) { _, p in
+                Text(verbatim: p).padding(.top, normalizeHeight(Self.paragrafAraligi))
+            }
             if let ikinci {
                 Text(verbatim: ikinci).foregroundStyle(Color.rdlSoluk)
             }

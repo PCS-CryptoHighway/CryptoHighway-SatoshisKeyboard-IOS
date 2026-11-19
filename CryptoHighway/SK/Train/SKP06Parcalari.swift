@@ -162,7 +162,7 @@ struct SKIkiPlanTablosu: View {
                     Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                     ForEach(SKIkiPlan.allCases) { p in
                         if p == secim {
-                            SKRozet(metin: AppLocale.t("sk.train.ikiplan.secimin", value: "YOUR PICK"), renk: .rdlVurgu)
+                            SKRozet(metin: AppLocale.t("sk.train.ikiplan.secimin", value: "YOUR PICK"), renk: .rdlAmber)
                         } else {
                             Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                         }
@@ -174,7 +174,7 @@ struct SKIkiPlanTablosu: View {
                     Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                     ForEach(basliklar.indices, id: \.self) { j in
                         if j == i {
-                            SKRozet(metin: rozet, renk: .rdlVurgu)
+                            SKRozet(metin: rozet, renk: .rdlAmber)
                         } else {
                             Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
                         }

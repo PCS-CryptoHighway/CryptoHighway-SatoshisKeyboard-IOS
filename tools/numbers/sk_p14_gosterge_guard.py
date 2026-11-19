@@ -164,7 +164,7 @@ P14B_EKLER = [
     "                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])\n"
     "                    ForEach(basliklar.indices, id: \\.self) { j in\n"
     "                        if j == i {\n"
-    "                            SKRozet(metin: rozet, renk: .rdlVurgu)\n"
+    "                            SKRozet(metin: rozet, renk: .rdlAmber)\n"
     "                        } else {\n"
     "                            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])\n"
     "                        }\n"
@@ -184,7 +184,9 @@ P14B_EKLER = [
     "    var parcaliBaslik: String? = nil\n",
 ]
 P14B_YERINE = [("baslik: simdiBaslik ?? SKIkiPlan.now.ad))", "baslik: SKIkiPlan.now.ad))"),
-               ("baslik: parcaliBaslik ?? AppLocale.t(", "baslik: AppLocale.t(")]
+               ("baslik: parcaliBaslik ?? AppLocale.t(", "baslik: AppLocale.t("),
+               # #361 · KARAR 171 N2: seçim rozeti amber (cyan kâr/veri rolü); geri alınınca P06 tabanı.
+               ('value: "YOUR PICK"), renk: .rdlAmber)', 'value: "YOUR PICK"), renk: .rdlVurgu)')]
 DAGITIMSIZ = "        if let k = SKYaymaKurulumu(baglam.ders.sabitler) {\n"
 
 
