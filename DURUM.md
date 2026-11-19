@@ -1,3 +1,10 @@
+## 2026-11-20 · iOS #401 (TF 2017) · grafik eğrisi gerçek fiyatın dışına sahte çukur çizmez · dal `sk-egri-gercek` · **push yok, iniş orkestranın**
+
+- **Ölçüm (gerçek Binance kapanışları, 2026-11-20):** eski Catmull-Rom eğrisi BTCUSDT 1m 120 mumda 119 aralığın 44'ünde iki uç noktanın dışına taştı (en kötü taşma aralığın %1,25'i), 22 örnek mumların [en düşük, en yüksek] aralığının da dışındaydı; SOLUSDT 15m 96 mumda 95 aralığın 36'sı taştı.
+- **Düzeltme:** `PriceLineChart.egri = .monotone` (tekdüze kübik) tek kaynak; çizgi (`LineMark`) ve alan (`AreaMark`) aynı eğriyi okur. Aynı bileşen Piyasa · CryptoMarket · Pro'da; Train ve SK grafikleri zaten düz çizgi (taşan eğri uygulamada 0).
+- **Kanıt:** `x401_egri_gercek_guard.py` ✅ (E1 · E2 · E3 1127 Swift dosyası · D swiftc 9/9 gerçek seri + seyrek canlı kuyruk; aynı seride Catmull-Rom taşar → vaka ayırt edici) · `x401_egri_gercek_mutasyon.py` ✅ 9/9 + kontrol yeşil · filo `✅ 680 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` · kareler `TF-2017-kanit/x401-egri-kare/{tr,en}-{L,AX1}.png` (klon `SK-egri-401`, Pro, yerel API, canlı 1GÜN serisi).
+- **Not:** #402 (`sk-canli-dugme`) da `CandleStickGraph.swift`'e (başka satırlar) ve `NOBET_TABANI` 679 → 680'e dokunuyor; ikisi birlikte inerse taban 681.
+
 ## 2026-11-19 · iOS #259 alfa kararları (denetim 4 sonrası) · L'de çizim alanı daralmaz · çizgi çizim alanının soluna taşmaz · dal `sk-x420-ax1-piyasa-2` · **push yok, iniş orkestranın**
 
 - **Karar 2 — L'de ≈ 19 pt daralma RED → geri alındı.** Bant artık yalnız etiket KIRPILACAKSA açılır (`SKGrafikEksenIsaretleri.etiketBantEni`): etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa yer tutucu 0. İz (kaldırıldı): L etiket 73,7 · söz 55,7 · grafiğin sağı 385,3 · pencere 402 → 18 ≤ 20,7 → **0** (çizim alanı 306,2 pt, doğal); AX1 120 · 94,7 → 25,3 > 20,7 → yer tutucu 103,3. Bant payı 4 pt ölçüden: Swift Charts bandı sözden geniş tutar (L'de söz 55,7 → bant 62). AX1 daralması ≈ 32 → ≈ 12 pt'ye indi (Y sözü başlangıcı 871 → 835 px).

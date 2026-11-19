@@ -39,6 +39,11 @@ struct PriceLineChart: View {
     /// 11 pt punto → ≈ 8 pt) + üstte ve altta 1 pt nefes. Satır boyuyla kural, rakamı etikete değmeyen sözü de düşürüyordu
     /// (EN AX1 «62,850.00»: etiketin 27 pt üstünde, satır kutuları sınırda → basılmadı; TR'de 30 pt → basıldı).
     @ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10
+    /// #401 · «her şey gerçek»: fiyat çizgisinin ve altındaki alanın eğrisi. `.monotone` (tekdüze kübik) iki komşu
+    /// kapanışın arasında hiçbir zaman ikisinin dışına çıkmaz; eski Catmull-Rom eğrisi keskin dönüşte fiyatın hiç gitmediği
+    /// yere sahte çukur / tepe çiziyordu (gerçek Binance BTCUSDT 1m 120 mumda 119 aralığın 44'ü taştı, 22 örnek mumların
+    /// [en düşük, en yüksek] aralığının da dışında). Çizgi ve alan AYNI eğriyi kullanır; ikisi ayrışırsa alan çizgiden taşar.
+    static let egri: InterpolationMethod = .monotone
     static let fiyatEtiketiDikeyPayi: CGFloat = 2
     static let fiyatEtiketiYatayPayi: CGFloat = 4
     /// X420 denetim 4 (a): etiketin ve Y sözünün ölçü kopyalarının eni (temsilî dizge; tick'te değişmez) ve grafiğin sağ
@@ -417,7 +422,7 @@ private func seriesContent(
             x: .value("Time", item.day),
             y: .value("Close", item.close)
         )
-        .interpolationMethod(.catmullRom)
+        .interpolationMethod(PriceLineChart.egri)
         .lineStyle(.init(lineWidth: 2))
         .foregroundStyle(renk)
 
@@ -426,7 +431,7 @@ private func seriesContent(
             yStart: .value("Base", yMin - pad),
             yEnd: .value("Close", item.close)
         )
-        .interpolationMethod(.catmullRom)
+        .interpolationMethod(PriceLineChart.egri)
         .foregroundStyle(
             LinearGradient(
                 colors: [
