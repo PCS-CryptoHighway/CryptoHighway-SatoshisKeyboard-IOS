@@ -68,7 +68,7 @@ struct RiftView: View {
         switch vm.hataKaynagi {
         case .giris: return vm.state == nil
         case .basla, .kaz: return vm.state != nil
-        case .diger, .none: return false
+        case .durum, .ayril, .none: return false
         }
     }
 

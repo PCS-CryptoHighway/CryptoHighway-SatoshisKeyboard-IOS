@@ -32,6 +32,9 @@ koşar: Server bir gün alanı değiştirirse fikstür de değişir ve nöbet s�
   D11 Order Hub aciliyet kartı: `settlementAt` gelince ≤48 sa'te açılır, yoksa
       karanlık (kart SÖKÜLMEZ — orkestra kararı; alanı Server ekler). Server'ın
       bugün alanı yollayıp yollamadığı BİLGİ satırıdır, kırmızı değil.
+  D12 Rift hatası kendi kaynağıyla (H18, D10 emsali): `iste` başarıda yalnız
+      `!sessiz` iken `hataDefteri.basardi(kaynak)`, çıplak `hata = nil` YOK;
+      `hata` defterin `didSet`i dışında yazılmaz; tuşlu okumalar kaynağını taşır.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: dosya yoksa, Server okunamazsa ya da swiftc çalışmazsa 2.
 Mutasyon: `durustluk_mutasyon.py` (`SK_DURUSTLUK_KOK` ile kopya ağaca bakar).
@@ -74,6 +77,7 @@ DOSYALAR = {
     "seferEkran": "Components/Sefer/SeferView.swift",
     "clashServis": "Service/BackendService/ClashService.swift",
     "clashVM": "ViewModel/ClashViewModel.swift",
+    "riftVM": "ViewModel/RiftViewModel.swift",
     "clashLobi": "View/Main/Clash/ClashLobbyView.swift",
     "clashMac": "View/Main/Clash/ClashMatchView.swift",
     "emirServis": "Service/BackendService/OrdersService.swift",
@@ -284,6 +288,20 @@ def statik(k: dict[str, str], ham: dict[str, str], f: dict, kirmizi: list[str]) 
         kirmizi.append("D10 HATA KAYNAĞI: `iste` başarıda hatayı kaynağına bakmadan siliyor")
     if re.search(r"(?<![\w.])(self\??\.)?hata\s*=(?!=)", re.sub(r"didSet \{ hata = hataDefteri\.metin \}", "", k["clashVM"])):
         kirmizi.append("D10 HATA KAYNAĞI: `hata` defter dışından yazılıyor")
+    # D12 — Rift (H18): D10'un aynı sınıfı.
+    rist = blok(k["riftVM"], "private func iste<T>(")
+    if not re.search(r"if !sessiz, let kaynak \{ self\?\.hataDefteri\.basardi\(kaynak\) \}", rist) \
+            or re.search(r"\bhata\s*=\s*nil\b", rist):
+        kirmizi.append("D12 HATA KAYNAĞI: Rift `iste` başarıda hatayı kaynağına bakmadan (ya da sessiz başarıda) siliyor")
+    if re.search(r"(?<![\w.])(self\??\.)?hata(Kaynagi)?\s*=(?!=)", re.sub(r"didSet \{ hata = hataDefteri\.metin \}", "", k["riftVM"])):
+        kirmizi.append("D12 HATA KAYNAĞI: Rift `hata` defter dışından yazılıyor")
+    for imza, kay in (("func durumOku(", ".durum"), ("func ayril(", ".ayril"), ("func basla(", ".basla"), ("func kaz(", ".kaz")):
+        if f"kaynak: {kay})" not in blok(k["riftVM"], imza):
+            kirmizi.append(f"D12 HATA KAYNAĞI: Rift `{imza[5:-1]}` isteği `kaynak: {kay}` taşımıyor (hatası defterde sahipsiz)")
+    for imza in ("func odaKur(",):
+        ok = blok(k["riftVM"], imza)
+        if ok.count("hataDefteri.basardi(.giris)") != 2:
+            kirmizi.append("D12 GİRİŞ: `odaKur` başarı ve 409 kurtarma yolu yalnız `.giris`i kaldırmıyor")
     # D11
     hub = k["emirHub"]
     if not re.search(r"let settlementAt = s\.settlementAt,\s*let closesIn = convergenceClosingWindow\(settlementAt\),[\s\S]{0,200}?OrderConvergenceUrgencyCard\(", hub):
@@ -305,6 +323,7 @@ def probe_kos(k: dict[str, str], f: dict) -> tuple[bool, str]:
         ("clashServis", "struct ClashPlay"), ("clashServis", "struct ClashField"), ("clashServis", "struct ClashView"),
         ("clashServis", "struct ClashOzet"), ("clashServis", "enum ClashSiraSende"),
         ("clashVM", "enum ClashKuyrukYedegi"), ("clashVM", "struct ClashHataDefteri"),
+        ("riftVM", "struct RiftHataDefteri"),
         ("emirServis", "struct OrderStandingDTO"), ("emirServis", "struct OrderMeDTO"),
         ("emirServis", "struct OrderFeedItemDTO"), ("emirServis", "struct OrderVanguardItemDTO"),
         ("emirServis", "struct OrderLastWinDTO"), ("emirServis", "struct OrderStandingsData"),
@@ -390,7 +409,7 @@ def main() -> int:
         for x in kirmizi:
             print(f"   ✕ {x}")
         return 1
-    print(f"✅ DÜRÜSTLÜK: D1–D11 · {olcum} · Server {sunucu.name} · D11 bilgi: {bilgi}")
+    print(f"✅ DÜRÜSTLÜK: D1–D12 · {olcum} · Server {sunucu.name} · D11 bilgi: {bilgi}")
     return 0
 
 

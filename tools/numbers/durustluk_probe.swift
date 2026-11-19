@@ -42,7 +42,7 @@ enum DurustlukProbe {
             print("✕ fikstür okunamadı")
             exit(2)
         }
-        d1(f); d2(f); d3(f); d4(); d5(); d6(f); d7(f); d9(); d10(); d11(f)
+        d1(f); d2(f); d3(f); d4(); d5(); d6(f); d7(f); d9(); d10(); d11(f); d12()
         print("IDDIA \(iddia) DUSEN \(dusen)")
         exit(dusen == 0 ? 0 : 1)
     }
@@ -195,6 +195,26 @@ enum DurustlukProbe {
         d.dustu(.mac, "hamle reddedildi")
         d.dustu(.kuyruk, "kuyruk düştü")
         bak("D10 son düşen kaynak görünür", d.metin == "kuyruk düştü")
+    }
+
+    // D12 · Rift hatası kendi kaynağıyla (H18): başka kaynağın başarısı silmez.
+    static func d12() {
+        var d = RiftHataDefteri()
+        d.dustu(.kaz, "kaz reddedildi")
+        d.basardi(.durum)
+        bak("D12 durum başarısı KAZ reddini SİLMEZ", d.metin == "kaz reddedildi")
+        d.basardi(.giris)
+        bak("D12 giriş başarısı KAZ reddini SİLMEZ", d.metin == "kaz reddedildi")
+        d.basardi(.ayril)
+        bak("D12 ayrılma başarısı KAZ reddini SİLMEZ", d.metin == "kaz reddedildi" && d.kaynak == .kaz)
+        d.basardi(.kaz)
+        bak("D12 KAZ başarısı KAZ reddini kaldırır", d.metin == nil && d.kaynak == nil)
+        d.dustu(.giris, "rift açılamadı")
+        d.basardi(.durum)
+        bak("D12 durum başarısı giriş kurtarma cümlesini SİLMEZ", d.metin == "rift açılamadı")
+        d.dustu(.basla, "başlatılamadı")
+        d.dustu(.durum, "durum okunamadı")
+        bak("D12 son düşen kaynak görünür", d.metin == "durum okunamadı" && d.kaynak == .durum)
     }
 
     // D11 · Order Hub kapanış kartı: `settlementAt` gelince açılır, gelmezse karanlık.
