@@ -27,13 +27,21 @@ değişmez (KARAR 52); değişen yalnız süre.
      SONRA başka bir `await` yok.
   P2 STREAK — `SKStreakKoku` `.task` bloğunda `servis.yenile()` var ve
      bildirim izni `async let` ile ondan önce BAŞLATILIP sonra okunuyor.
-  V  VAKUM — taranan `.task {` bloğu ≥ 40; `notificationSettings()` ≥ 1.
+  P3 GEÇİŞ — `CryptoHighway/**/*.swift` içinde `getNotificationSettings {`
+     geri çağrısının gövdesinde ve `async let` olmayan `await
+     …notificationSettings()` satırından sonra aynı blokta `router.onSignedIn`
+     yok: hesap açılışından sonraki geçiş izin servisini beklemez (#266).
+  V  VAKUM — taranan `.task {` bloğu ≥ 40; `notificationSettings()` ≥ 1;
+     P3: StartView'da `getNotificationSettings` ≥ 1 ve `router.onSignedIn` ≥ 1.
 
 KAPSAM DIŞI (yazılı): `getNotificationSettings { }` geri çağrılı kullanımlar
-(Ayarlar, hatırlatıcılar, cihaz kaydı) veri isteğini beklemez. İstisna aday:
+(Ayarlar, hatırlatıcılar, cihaz kaydı) veri isteğini beklemez.
+KAPANDI (2026-11-19, sk-orkestra #266): eski istisna adayı
 `StartView.registerDeviceIfNotificationsAlreadyGranted` kayıt sonrası
-`router.onSignedIn()`i izin okumasının geri çağrısında çağırıyor — ölçümü
-hesap açmayı gerektirir (yasak), bu nöbet onu SAYMAZ; rapora yazıldı.
+`router.onSignedIn()`i izin okumasının geri çağrısında (izin verilmişse ayrıca
++1,0 sn sonra) çağırıyordu — DURUM Tur 10/11 «dokunulmadı». Geçiş artık izin
+okumasından önce koşar; cihaz kaydı geri çağrıda kalır. P3 bunu kilitler.
+Uçtan uca soğuk süre ölçülemedi (hesap açmak yasak).
 
 MUTASYON: `sistem_izni_sirasi_mutasyon.py`.
 """
@@ -44,6 +52,8 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 STREAK = KAYNAK / "SK/Ekranlar/SKStreakKoku.swift"
+START = KAYNAK / "View/Auth/CreateAccount/StartView.swift"
+GECIS = "router.onSignedIn"
 YORUM = re.compile(r"//.*$", re.M)
 IZIN = "notificationSettings()"
 
@@ -57,11 +67,40 @@ def task_bloklari(kod):
         yield m.start(), kod[m.end():i - 1]
 
 
+def blok_sonu(kod, i):
+    """`i`den sonra, içinde bulunulan bloğun kapandığı yer (derinlik 0'ın altına iner)."""
+    derinlik = 0
+    while i < len(kod):
+        derinlik += {"{": 1, "}": -1}.get(kod[i], 0)
+        if derinlik < 0:
+            return i
+        i += 1
+    return i
+
+
+def gecis_ihlalleri(f, kod):
+    """P3: izin okumasının geri çağrısında ya da await'inden sonra geçiş."""
+    out = []
+    for m in re.finditer(r"getNotificationSettings\s*\{", kod):
+        govde = kod[m.end():blok_sonu(kod, m.end())]
+        if GECIS in govde:
+            out.append(f"P3 · {f.relative_to(KOK)}:{kod[:m.start()].count(chr(10)) + 1} "
+                       f"`{GECIS}` izin okumasının geri çağrısında — geçiş izin servisini bekliyor")
+    for m in re.finditer(r"^[^\n]*await[^\n]*notificationSettings\(\)[^\n]*$", kod, re.M):
+        if "async let" in m.group(0):
+            continue
+        if GECIS in kod[m.end():blok_sonu(kod, m.end())]:
+            out.append(f"P3 · {f.relative_to(KOK)}:{kod[:m.start()].count(chr(10)) + 1} "
+                       f"`{GECIS}` izin await'inden sonra — geçiş izin servisini bekliyor")
+    return out
+
+
 def main() -> int:
     kirmizi, blok_say, izin_say = [], 0, 0
     streak_blok = None
     for f in sorted(KAYNAK.rglob("*.swift")):
         kod = YORUM.sub("", f.read_text(encoding="utf-8"))
+        kirmizi += gecis_ihlalleri(f, kod)
         for bas, govde in task_bloklari(kod):
             blok_say += 1
             satirlar = govde.splitlines()
@@ -85,6 +124,10 @@ def main() -> int:
         y = s.find("await servis.yenile()")
         if not a or y < 0 or a.start() > y:
             kirmizi.append("P2 · SKStreakKoku: bildirim izni `async let` ile yenile()'den ÖNCE başlatılmıyor")
+    start = YORUM.sub("", START.read_text(encoding="utf-8")) if START.is_file() else ""
+    if len(re.findall(r"getNotificationSettings\s*\{", start)) < 1 or GECIS not in start:
+        print("🔴 VAKUM: P3 — StartView'da `getNotificationSettings {` ya da `router.onSignedIn` bulunamadı — dedektör kör")
+        return 1
     if blok_say < 40 or izin_say < 1:
         print(f"🔴 VAKUM: `.task` bloğu {blok_say} (≥ 40) · notificationSettings() {izin_say} (≥ 1) — dedektör kör")
         return 1
@@ -94,7 +137,7 @@ def main() -> int:
         print(f"🔴 SİSTEM İZNİ SIRASI — {len(kirmizi)} ihlal: veri isteği izin servisini bekliyor.")
         return 1
     print(f"✅ SİSTEM İZNİ SIRASI — {blok_say} `.task` bloğu · {izin_say} izin okuması · "
-          f"veri isteği izin servisini beklemez (Streak paralel)")
+          f"veri isteği izin servisini beklemez (Streak paralel) · kayıt geçişi izni beklemez (P3)")
     return 0
 
 
