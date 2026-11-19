@@ -1647,6 +1647,15 @@ public final class RealTimeService: NSObject {
                         }
                     }
                     if !prices.isEmpty {
+                        // X381 · #400 — soket açılışındaki anlık görüntü sembol başına işlem anı taşır (`payload.asOf`,
+                        // epoch ms; add-only). Defter yayından ÖNCE yazılır: dinleyen yaşı oradan okur, sonradan kurulan
+                        // dinleyici oradan tohumlanır. Damgasız çerçeve bugünkü gibi geliş anıyla yazılır.
+                        var asOf: [String: Double?] = [:]
+                        if let ham = payload["asOf"] as? [String: Any] {
+                            for (key, value) in ham { asOf[key] = (value as? NSNumber)?.doubleValue }
+                        }
+                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: prices, asOfMs: asOf,
+                                                    gelisMs: Date().timeIntervalSince1970 * 1000)
                         marketPriceUpdates.send(prices)
                     }
                 }
