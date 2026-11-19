@@ -1,3 +1,23 @@
+## 2026-11-19 · iOS #381 şartlı tur · söz ölçütü ölçüldü (tutuyor) + soket anlık görüntüsü için istemci hazır · dal `sk-bglan-638` uç `65f94c44f` + bu kayıt · **push yok, iniş orkestranın**
+
+- **Ölçüt (alfa kararı 11-19):** «Canlı fiyata bağlanıyor · en çok 8 sn» sözünün ilk göründüğü kareden itibaren grafik ve PİYASALAR rozeti ≤ 8 sn, düşük ve yüksek yükte.
+- **Yöntem:** cihaz `SK-ork-2017`, soğuk açılış (terminate → launch), açılışın 4,8. saniyesinden 17,5. saniyesine dek ARDIŞIK tek kare (`simctl io screenshot`, aynı anda tek kare uçar; kare anı [başlat, dosya] aralığı, ≈ 0,4 sn belirsizlik; ardışık kareler ≈ 0,43 sn arayla). Okuma `oku.swift` (Vision metin okuma: söz · PİYASALAR rozeti; mum pikseli sayımı: grafik). Üst sınır = (olayın ilk görüldüğü karenin dosya anı) − (Terminal'in ilk görüldüğü kareden ÖNCEKİ karenin başlat anı). Yük `sysctl -n vm.loadavg` (1 dk); yüksek yük 80 `yes` süreciyle üretildi (PID kayıtlı, yalnız onlar kapatıldı).
+- **Sonuç — söz 15 koşunun hiçbirinde ekrana GELMEDİ** (seçili BTC ilk Terminal karesinde tikli: grafik başlığı «CANLI»). Başlangıç bu yüzden daha erken olan an alındı: Terminal'in ilk göründüğü kare.
+
+| Uç | Yük (1 dk) | Koşu | Terminal ilk kare | Grafik (Terminal'den) | PİYASALAR «CANLI» (Terminal'den) |
+|---|---|---|---|---|---|
+| önceki uç 116c541d3 | 11–12 | 3 | [6,4 – 7,4] | ≤ 1,68 – 1,73 sn | ≤ 0,89 · 1,73 · 4,21 sn |
+| önceki uç 116c541d3 | 127–178 | 3 | [5,9 – 8,0] | ≤ 2,01 – 2,40 sn | ≤ 1,34 · 4,76 · 5,19 sn |
+| 4e71abc56 (defter) | 13 | 3 | [6,4 – 7,4] | ≤ 1,61 – 1,74 sn | ≤ 4,12 · 4,23 · 4,67 sn |
+| 4e71abc56 (defter) | 228–286 | 3 | [6,2 – 7,6] | ≤ 1,87 – 1,94 sn | ≤ 4,41 – 4,60 sn |
+| son kod ucu 65f94c44f (dylib `251ff34d8d0b`) | 51 · 111 · 138 | 3 | [6,5 – 7,5] | ≤ 1,74 – 1,82 sn | ≤ 4,30 – 5,05 sn |
+
+- **Hüküm:** 15 / 15 koşuda grafik ≤ 2,4 sn, rozet ≤ 5,2 sn (sınır 8 sn; pay ≥ 2,8 sn), yük 11 … 286. Grafik için ek onarım gerekmedi. Rozetin ≈ 4 sn'si kuraldan: işlem görmeyen sembol (SOL · JUP) bağlanma penceresi (8 sn, soket ≈ +1,7. sn'de başlar) dolana dek «BAĞLANIYOR», pencere dolunca «SON İŞLEM» → şerit «CANLI».
+- **İstemci hazırlığı (sk-orkestra #400, sunucu henüz yollamıyor):** soket açılışındaki anlık görüntü `market:price_update` çerçevesinde sembol başına `payload.asOf` (epoch ms) taşıyacak. `SKSonFiyatDefteri` (yeni, `SK/Cekirdek`) her sembolün son fiyatını ve GERÇEK anını tutar; tik saati (`SKTerminalBeslemeSaati.isle`) ve `PriceStore` yaşı oradan okur ve kurulurken oradan tohumlanır (anlık görüntü bağlantı başına bir kez gelir; dinleyen sonradan kurulabilir). Bayat anlık görüntü «CANLI» yazdırmaz, «SON İŞLEM» yazdırır; okunamayan damga taze sayılmaz; damgasız çerçeve bugünkü gibi (geliş anı). Sunucu inince sessiz semboller ilk karede hâlini alır, rozet ≈ 4 sn beklemez. **Bağımlı: #400** (rozetin hızlanması için; 8 sn ölçütü onsuz da tutuyor).
+- **Nöbet + mutasyon:** `x381_son_fiyat_guard.py` → `✅ … D swiftc 20 vaka · R · S · P` · `x381_son_fiyat_mutasyon.py` → `✅ 18/18` · `sk_besleme_son_islem` Y2 çapası yeni satıra, mutasyonu `KARNE 15/15` · `x381_grafik_on_yukleme_guard` ✅ · filo `✅ 676 NÖBET, KIRMIZI YOK` (`NOBET_TABANI` 675 → 676) · Debug `** BUILD SUCCEEDED **`.
+- **Ölçülemedi:** gerçek anlık görüntü çerçevesiyle uçtan uca (sunucu #400 inmedi; kural swiftc sınavında) · 0,1 sn kadanslı ekran kaydı (cihazda başka bir `recordVideo` açık, dokunulmadı) · gerçek cihaz · sözün göründüğü bir açılış (15 koşuda üretilemedi; söz yalnız seçili sembolün ilk karede tiki yoksa görünür).
+- Kanıt: `TF-2017-kanit/x381-ilk-acilis/k-sartli/` (`OZET.txt`, koşu başına `zaman-oku.tsv` + anahtar kareler, ölçüm betikleri). Kilit pencereleri: 83 · 61 · 62 · 62 · 62 · ≈ 62 sn; alımlar arası ≥ 5 dk.
+
 ## 2026-11-19 · iOS #381 · soğuk açılışta Terminal grafiği ve BTC fiyatı geç geliyordu · dal `sk-bglan-638` ← origin/sk 638736ea · worktree `IOS-bglan` · **push yok, iniş orkestranın**
 
 - **Ölçüm (önce, Debug 638736ea, cihaz `SK-ork-2017`, 3 soğuk açılış, 1 sn kadans kare + konsol saati; yük 33–93):** açılış videosu ≈ 6,5 sn · Terminal + BTC fiyatı 7,4. sn karesinde · **grafik 10,4 · 10,4 · 11,4. sn** · PİYASALAR rozeti «CANLI» ≈ 12. sn. Sunucu yeniden başlamadı (`/health` 200, günlükte yeniden başlama yok). Kareler `TF-2017-kanit/x381-ilk-acilis/e/`.
