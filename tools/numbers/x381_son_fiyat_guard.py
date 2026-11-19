@@ -12,7 +12,8 @@ epoch ms; add-only) bir kez yollayacak (#400). İstemci o çerçeveyi «şimdi g
   R  SOKET — `market:price_update` `payload["asOf"]`i okur ve defteri yayından ÖNCE yazar.
   S  TİK SAATİ — `isle` anı defterden hesaplar (`simdi - yaş`), geri sarmaz (`max`), akış nabzını aynı andan yazar; saat
      kurulurken defterden tohumlanır (anlık görüntü bağlantı başına bir kez gelir).
-  P  FİYAT DEPOSU — `canliAn` / `fiyatAn` defterdeki andan (`min(gelis, …)`); depo kurulurken defterden tohumlanır.
+  P  FİYAT DEPOSU — fiyat VE an AYNI defter kaydından (`kayit`; çerçevenin fiyatı yazılmaz: eski damgalı anlık görüntü yeni
+     kaydın anıyla görünmesin — denetim 2 Ş1); depo kurulurken defterden tohumlanır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x381_son_fiyat_guard.py · Mutasyon: `x381_son_fiyat_mutasyon.py`.
@@ -63,9 +64,14 @@ typealias D = SKSonFiyatDefteri
     d.yaz(fiyatlar: ["SOL": 6, "JUP": 3], asOfMs: [:], gelisMs: 102_000)
     y("yaz-yeni-ezer", d.oku("SOL") == D.Kayit(fiyat: 6, anMs: 102_000) && d.oku("JUP") == D.Kayit(fiyat: 3, anMs: 102_000))
     y("hepsi", d.hepsi().count == 4)
+    // Denetim 2 Ş1: eski damgalı anlık görüntüden sonra kayıt TEK parça kalır — fiyat ve an aynı çerçeveden.
+    let e = D()
+    e.yaz(fiyatlar: ["BTC": 64000], asOfMs: [:], gelisMs: 200_000)
+    e.yaz(fiyatlar: ["BTC": 63000], asOfMs: ["BTC": 140_000], gelisMs: 201_000)
+    y("kayit-tek-parca", e.oku("BTC") == D.Kayit(fiyat: 64000, anMs: 200_000) && D.yasMs(anMs: e.oku("BTC")!.anMs, simdiMs: 201_000) == 1000)
 } }
 '''
-VAKA = 20
+VAKA = 21
 
 
 def yorumsuz(t: str) -> str:
@@ -161,9 +167,13 @@ def main() -> int:
 
     # P — fiyat deposu
     p = govde(depo, "private func listenToBackendPrices()") or ""
-    if "let simdi = min(gelis, SKSonFiyatDefteri.ortak.oku(base).map { $0.anMs / 1000 } ?? gelis)" not in p \
+    if not re.search(r"let kayit = SKSonFiyatDefteri\.ortak\.oku\(base\)\s*let price = kayit\?\.fiyat \?\? price\s*"
+                     r"let simdi = min\(gelis, kayit\.map \{ \$0\.anMs / 1000 \} \?\? gelis\)", p) \
             or "let gelis = Date().timeIntervalSince1970" not in p:
-        yasa["P"].append("depo: fiyat anı defterden (`min(gelis, …)`) okunmuyor")
+        yasa["P"].append("depo: fiyat ve an AYNI defter kaydından okunmuyor (`kayit`)")
+    i1, i2 = p.find("let price = kayit?.fiyat ?? price"), p.find("self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price,")
+    if not (0 <= i1 < i2) or p.count("self.putInto(") != 1:
+        yasa["P"].append("depo çerçevenin fiyatını yazıyor (eski damgalı anlık görüntü yeni kaydın anıyla görünür) — defter kaydının fiyatı yazılmalı")
     for alan in ("canliAn[base]", 'canliAn[base + "USDT"]', "fiyatAn[base]", 'fiyatAn[base + "USDT"]'):
         if f"self.{alan} = simdi" not in p:
             yasa["P"].append(f"depo: `{alan}` defter anıyla yazılmıyor")

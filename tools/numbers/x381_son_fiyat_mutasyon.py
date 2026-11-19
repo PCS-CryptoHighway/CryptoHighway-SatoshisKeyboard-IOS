@@ -12,7 +12,7 @@ MUTASYON SINAVI — `x381_son_fiyat_guard.py` (X381 · sk-orkestra #400, 2026-11
   M7  soket `asOf`u okumaz · M7b defter yayından sonra yazılır · M7c defter hiç yazılmaz · M7d anahtar büyütülmez → R
   M8  tik saati «şimdi» yazar · M8b geri sarar · M8c akış nabzı «şimdi» → S
   M9  tik saati tohumlanmaz · M9b çerçeve işlenmez           → S
-  M10 depo anı geliş anı · M10b depo tohumlanmaz             → P
+  M10 depo anı geliş anı · M10b depo tohumlanmaz · M10c / M10d çerçevenin fiyatı yazılır · M10e an ayrı okumadan → P
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
@@ -53,8 +53,13 @@ MUT = [
     ("M8c akış nabzı şimdi", BESLEME, "            sonAkisMesaji = max(sonAkisMesaji ?? an, an)\n", "            sonAkisMesaji = simdi\n", "S"),
     ("M9 tik saati tohumlanmaz", BESLEME, "        isle(Array(SKSonFiyatDefteri.ortak.hepsi().keys))\n", "", "S"),
     ("M9b çerçeve işlenmez", BESLEME, "MainActor.assumeIsolated { self?.isle(fiyatlar.keys.map { $0 }) }", "_ = (self, fiyatlar)", "S"),
-    ("M10 depo anı geliş anı", DEPO, "                    let simdi = min(gelis, SKSonFiyatDefteri.ortak.oku(base).map { $0.anMs / 1000 } ?? gelis)\n",
+    ("M10 depo anı geliş anı", DEPO, "                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)\n",
      "                    let simdi = gelis\n", "P"),
+    ("M10c depo çerçevenin fiyatını yazar (an defterden)", DEPO, "                    let price = kayit?.fiyat ?? price   // çerçevenin fiyatını gölgeler: aşağısı yalnız kaydın fiyatını görür\n", "", "P"),
+    ("M10d kaydın fiyatı yazımdan SONRA okunur", DEPO, "                    let kayit = SKSonFiyatDefteri.ortak.oku(base)\n                    let price = kayit?.fiyat ?? price   // çerçevenin fiyatını gölgeler: aşağısı yalnız kaydın fiyatını görür\n                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)\n",
+     "                    let kayit = SKSonFiyatDefteri.ortak.oku(base)\n                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)\n", "P"),
+    ("M10e an ayrı okumadan (iki okuma arasında kayıt değişebilir)", DEPO, "let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)",
+     "let simdi = min(gelis, SKSonFiyatDefteri.ortak.oku(base).map { $0.anMs / 1000 } ?? gelis)", "P"),
     ("M10b depo tohumlanmaz", DEPO, "        if !tohum.isEmpty { isle(tohum) }\n", "", "P"),
 ]
 

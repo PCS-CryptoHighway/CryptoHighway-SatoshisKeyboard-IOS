@@ -127,7 +127,11 @@ final class PriceStore: ObservableObject {
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")
                     guard !base.isEmpty, price > 0 else { continue }
-                    let simdi = min(gelis, SKSonFiyatDefteri.ortak.oku(base).map { $0.anMs / 1000 } ?? gelis)
+                    // Denetim 2 Ş1: fiyat DA an da AYNI defter kaydından. Defter eski damgalı anlık görüntüyle yeni kaydı
+                    // ezmez; çerçevenin fiyatı yazılsaydı 60 sn'lik fiyat yeni kaydın anıyla (1 sn yaşında) görünürdü.
+                    let kayit = SKSonFiyatDefteri.ortak.oku(base)
+                    let price = kayit?.fiyat ?? price   // çerçevenin fiyatını gölgeler: aşağısı yalnız kaydın fiyatını görür
+                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)
                     for sym in [base, base + "USDT"] {
                         self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent))
                     }
