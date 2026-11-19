@@ -1652,7 +1652,9 @@ public final class RealTimeService: NSObject {
                         // dinleyici oradan tohumlanır. Damgasız çerçeve bugünkü gibi geliş anıyla yazılır.
                         var asOf: [String: Double?] = [:]
                         if let ham = payload["asOf"] as? [String: Any] {
-                            for (key, value) in ham { asOf[key.buyukHarf(.kod)] = (value as? NSNumber)?.doubleValue }
+                            // Denetim 3 Ş1: okunamayan / null damga anahtarı SİLMEZ (`.some(nil)`): çerçeve damgasız sayılmaz,
+                            // fiyat taze sayılmaz. ISO metin damga (`toISOString()`) okunur.
+                            for (key, value) in ham { asOf[key.buyukHarf(.kod)] = .some(SKSonFiyatDefteri.damgaMs(value)) }
                         }
                         var buyuk: [String: Double] = [:]
                         for (key, value) in prices { buyuk[key.buyukHarf(.kod)] = value }

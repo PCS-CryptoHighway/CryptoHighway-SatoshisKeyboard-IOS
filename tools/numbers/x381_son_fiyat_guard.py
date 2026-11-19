@@ -14,6 +14,9 @@ epoch ms; add-only) bir kez yollayacak (#400). İstemci o çerçeveyi «şimdi g
      kurulurken defterden tohumlanır (anlık görüntü bağlantı başına bir kez gelir).
   P  FİYAT DEPOSU — fiyat VE an AYNI defter kaydından (`kayit`; çerçevenin fiyatı yazılmaz: eski damgalı anlık görüntü yeni
      kaydın anıyla görünmesin — denetim 2 Ş1); depo kurulurken defterden tohumlanır.
+  A  AYRIŞTIRICI (swiftc, soketin `asOf` okuma bloğu `RealTimeService.swift`ten AYNEN alınır, gerçek çerçeve JSON'u
+     `JSONSerialization`dan geçer) — denetim 3 Ş1: `asOf: null` anahtarı SİLMEZ (an 0, yaş SINIRSIZ, depo taze saymaz) ·
+     ISO metin damga (`toISOString()`) milisaniyeye çevrilir, yaş doğru.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x381_son_fiyat_guard.py · Mutasyon: `x381_son_fiyat_mutasyon.py`.
@@ -33,6 +36,10 @@ DEFTER = U / "SK/Cekirdek/SKSonFiyatDefteri.swift"
 SOKET = U / "Service/RealTime/RealTimeService.swift"
 BESLEME = U / "SK/Terminal/SKTerminalBesleme.swift"
 DEPO = U / "ViewModel/MarketVM/PriceStore.swift"
+HARF = U / "Utils/BuyukHarf.swift"
+YEDEK = U / "ViewModel/MarketVM/YedekFiyat.swift"
+CANLI = U / "ViewModel/MarketVM/CanliOncelik.swift"
+TAZELIK = U / "SK/Cekirdek/SKTerminalTazelik.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
 SINAV = r'''
@@ -69,9 +76,32 @@ typealias D = SKSonFiyatDefteri
     e.yaz(fiyatlar: ["BTC": 64000], asOfMs: [:], gelisMs: 200_000)
     e.yaz(fiyatlar: ["BTC": 63000], asOfMs: ["BTC": 140_000], gelisMs: 201_000)
     y("kayit-tek-parca", e.oku("BTC") == D.Kayit(fiyat: 64000, anMs: 200_000) && D.yasMs(anMs: e.oku("BTC")!.anMs, simdiMs: 201_000) == 1000)
+    // Denetim 3 Ş1: ham damga okuyucu.
+    y("damga-null", D.damgaMs(NSNull()) == nil && D.damgaMs(nil) == nil)
+    y("damga-sayi", D.damgaMs(NSNumber(value: 1_795_082_400_000.0)) == 1_795_082_400_000)
+    y("damga-iso", D.damgaMs("2026-11-19T10:00:00Z") == 1_795_082_400_000)
+    y("damga-iso-kesir", D.damgaMs("2026-11-19T10:00:00.250Z") == 1_795_082_400_250)
+    y("damga-bozuk", D.damgaMs("dun") == nil && D.damgaMs(["x": 1]) == nil)
+    // A — gerçek çerçeve soketin ayrıştırıcısından (RealTimeService bloğu aynen) geçer.
+    let cerceve = #"{"type":"market:price_update","payload":{"prices":{"BTC":63000,"SOL":150},"asOf":{"btc":null,"SOL":"2026-11-19T10:00:00Z"}}}"#
+    let json = try! JSONSerialization.jsonObject(with: Data(cerceve.utf8)) as! [String: Any]
+    let payload = json["payload"] as! [String: Any]
+    let asOf = ayristir(payload)
+    let gelis = 1_795_082_420_000.0   // ISO damgadan 20 sn sonra
+    let a = D()
+    a.yaz(fiyatlar: ["BTC": 63000, "SOL": 150], asOfMs: asOf, gelisMs: gelis)
+    func depoTaze(_ k: D.Kayit?) -> Bool {   // PriceStore: `simdi = min(gelis, kayit.anMs / 1000)` → `YedekFiyat.taze`
+        let an = min(gelis / 1000, k.map { $0.anMs / 1000 } ?? gelis / 1000)
+        return YedekFiyat.taze(sonFiyatAn: an, esikMs: SKTerminalTazelik.tazeMs, simdi: gelis / 1000)
+    }
+    y("a-null-anahtar-kalir", asOf.keys.contains("BTC") && asOf["BTC"]! == nil)
+    y("a-null-sinirsiz", a.oku("BTC") == D.Kayit(fiyat: 63000, anMs: 0) && D.yasMs(anMs: a.oku("BTC")!.anMs, simdiMs: gelis) == Int.max)
+    y("a-null-depo-canli-degil", !depoTaze(a.oku("BTC")))
+    y("a-iso-yas", a.oku("SOL") == D.Kayit(fiyat: 150, anMs: 1_795_082_400_000) && D.yasMs(anMs: a.oku("SOL")!.anMs, simdiMs: gelis) == 20_000)
+    y("a-iso-depo-canli-degil", !depoTaze(a.oku("SOL")))
 } }
 '''
-VAKA = 21
+VAKA = 31
 
 
 def yorumsuz(t: str) -> str:
@@ -96,12 +126,21 @@ def govde(t: str, imza: str) -> str | None:
     return None
 
 
-def davranis(yasa) -> None:
+def davranis(yasa, soket: str) -> None:
+    # A: soketin `asOf` okuma bloğu (yorumsuz) aynen bir işleve konur — ayrıştırıcı değişirse sınav onu koşar.
+    i = soket.find("var asOf: [String: Double?] = [:]")
+    j = soket.find("var buyuk: [String: Double] = [:]", i)
+    if i < 0 or j < 0:
+        yasa["V1"].append("soketin `asOf` okuma bloğu bulunamadı")
+        return
+    ayir = "import Foundation\nfunc ayristir(_ payload: [String: Any]) -> [String: Double?] {\n" + soket[i:j] + "\nreturn asOf\n}\n"
     env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
     with tempfile.TemporaryDirectory(prefix="x381sf-") as d:
         (Path(d) / "p.swift").write_text(SINAV, encoding="utf-8")
+        (Path(d) / "ayir.swift").write_text(ayir, encoding="utf-8")
         try:
-            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(DEFTER), str(Path(d) / "p.swift"), "-o", str(Path(d) / "p")],
+            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", str(DEFTER), str(HARF), str(YEDEK), str(CANLI), str(TAZELIK),
+                                str(Path(d) / "ayir.swift"), str(Path(d) / "p.swift"), "-o", str(Path(d) / "p")],
                                capture_output=True, text=True, env=env, timeout=600)
             if r.returncode != 0:
                 yasa["V1"].append(f"swiftc derlemedi: {r.stderr.strip()[:300]}")
@@ -115,11 +154,11 @@ def davranis(yasa) -> None:
         yasa["V1"].append(f"sınav {len(satirlar)} vaka yazdı, beklenen {VAKA} (rc {c.returncode})")
     for ad, sonuc in satirlar:
         if sonuc != "ok":
-            yasa["D"].append(f"vaka {ad}: {sonuc}")
+            yasa["A" if ad.startswith("a-") else "D"].append(f"vaka {ad}: {sonuc}")
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("D", "R", "S", "P", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("D", "A", "R", "S", "P", "V1")}
     try:
         soket = yorumsuz(SOKET.read_text(encoding="utf-8"))
         besleme = yorumsuz(BESLEME.read_text(encoding="utf-8"))
@@ -129,7 +168,7 @@ def main() -> int:
         print(f"🔴 x381_son_fiyat: V1 · dosya okunamadı: {e}")
         return 1
 
-    davranis(yasa)
+    davranis(yasa, soket)
 
     # R — soket
     i = soket.find('case "market:price_update":')
@@ -137,8 +176,8 @@ def main() -> int:
     if not r:
         yasa["V1"].append("`market:price_update` dalı bulunamadı")
     if not re.search(r'if let ham = payload\["asOf"\] as\? \[String: Any\] \{\s*'
-                     r'for \(key, value\) in ham \{ asOf\[key\.buyukHarf\(\.kod\)\] = \(value as\? NSNumber\)\?\.doubleValue \}\s*\}', r):
-        yasa["R"].append("`payload.asOf` sembol başına okunmuyor (okunamayan değer `nil` damga olarak kalmalı)")
+                     r'for \(key, value\) in ham \{ asOf\[key\.buyukHarf\(\.kod\)\] = \.some\(SKSonFiyatDefteri\.damgaMs\(value\)\) \}\s*\}', r):
+        yasa["R"].append("`payload.asOf` sembol başına `damgaMs` ile okunmuyor (okunamayan değer `.some(nil)`: anahtar silinmez)")
     if "for (key, value) in prices { buyuk[key.buyukHarf(.kod)] = value }" not in r:
         yasa["R"].append("defter anahtarı büyük harfe çevrilmiyor (okuyanlar `buyukHarf(.kod)` ile sorar)")
     if not re.search(r"SKSonFiyatDefteri\.ortak\.yaz\(fiyatlar: buyuk, asOfMs: asOf,\s*"
@@ -189,7 +228,7 @@ def main() -> int:
             for m in v:
                 print(f"  {k} · {m}")
         return 1
-    print(f"✅ X381 SON FİYAT DEFTERİ: D swiftc {VAKA} vaka (damga · yaş · ezmeme) · R soket asOf + yayından önce · S tik saati yaşıyla + tohum · P depo anı + tohum")
+    print(f"✅ X381 SON FİYAT DEFTERİ: D+A swiftc {VAKA} vaka (damga · yaş · ezmeme · ayrıştırıcı null/ISO) · R soket asOf + yayından önce · S tik saati yaşıyla + tohum · P depo anı + tohum")
     return 0
 
 

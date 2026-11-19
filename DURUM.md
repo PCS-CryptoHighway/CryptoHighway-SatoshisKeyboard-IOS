@@ -1,3 +1,12 @@
+## 2026-11-19 · iOS #381 denetim 3 Ş1 · null / okunamayan fiyat damgası artık «CANLI» yazdırmaz · dal `sk-bglan-638` · **push yok, iniş orkestranın**
+
+- **Kusur (denetim 3, swiftc demosu `d3/`):** `RealTimeService` `asOf[key] = (value as? NSNumber)?.doubleValue` — optional zincir nil verince anahtar sözlükten SİLİNİYORDU; çerçeve damgasız sayılıp an = geliş anı oluyor, `asOf: null` ya da metin damgalı bayat fiyat «CANLI» görünüyordu.
+- **Onarım:** `SKSonFiyatDefteri.damgaMs` (sayı = epoch ms · ISO-8601 metin, kesirli / kesirsiz = o an · null / başka biçim = nil); soket `asOf[key.buyukHarf(.kod)] = .some(SKSonFiyatDefteri.damgaMs(value))` — nil DEĞER olarak kalır, defter an = 0 yazar, yaş SINIRSIZ, `PriceStore` `fiyatAn` 0 → `taze` = false. PriceStore koduna dokunulmadı (an 0 zaten taze sayılmıyor; nöbet A vakası depo formülüyle doğrular).
+- **Nöbet `x381_son_fiyat_guard.py`:** yeni yasa A — soketin `asOf` bloğu dosyadan AYNEN alınır, gerçek çerçeve JSON'u `JSONSerialization`dan geçer: `asOf: null` → anahtar kalır, yaş SINIRSIZ, depo canlı değil · `"2026-11-19T10:00:00Z"` → yaş 20 000 ms. `damgaMs` için 5 D vakası. 21 → 31 vaka.
+- **Mutasyon `x381_son_fiyat_mutasyon.py`:** 21 → 24 — M11 eski satır (A) · M11c ISO okunmaz (A) · M11b `.some` yazımı düşer (R; davranışça eşdeğer: işlev dönüşü `.some`a yükselir — yazım kuralı optional zincire dönüşü engeller).
+- **Kanıt:** `x381_son_fiyat_guard.py` → `✅ … D+A swiftc 31 vaka` · `x381_son_fiyat_mutasyon.py` → `✅ 24/24` · filo `SK_SUNUCU_WORKTREE=Server-inis-tmp` → `✅ 676 NÖBET, KIRMIZI YOK` (ilk koşu `SÜİT-AĞACI-DEĞİŞTİ`: koşarken bu girdi yazıldı; dokunmadan yeniden koşuldu) · Debug `** BUILD SUCCEEDED **` (derivedData `dd-381n`, generic simulator) · ad taraması 0.
+- **Ölçülemedi:** gerçek #400 çerçevesiyle uçtan uca (sunucu tarafı açık) · cihaz / simülatör (gerekmedi; davranış swiftc ile koşuldu).
+
 ## 2026-11-19 · iOS #381 denetim 2 · boş grafik alanı kapandı («mum var ≠ çizildi») · dal `sk-bglan-638` · **push yok, iniş orkestranın**
 
 - **Kusur (denetim 2, gezerken):** Terminal'in ilk karelerinde grafik alanı ≈ 1 sn boştu — ne mum ne «Grafik yükleniyor…».

@@ -12,6 +12,7 @@ MUTASYON SINAVI — `x381_son_fiyat_guard.py` (X381 · sk-orkestra #400, 2026-11
   M7  soket `asOf`u okumaz · M7b defter yayından sonra yazılır · M7c defter hiç yazılmaz · M7d anahtar büyütülmez → R
   M8  tik saati «şimdi» yazar · M8b geri sarar · M8c akış nabzı «şimdi» → S
   M9  tik saati tohumlanmaz · M9b çerçeve işlenmez           → S
+  M11 soket eski satıra döner (null damga anahtarı siler) · M11c ISO metin okunmaz → A · M11b `.some` yazımı düşer → R (davranışça eşdeğer) (denetim 3 Ş1)
   M10 depo anı geliş anı · M10b depo tohumlanmaz · M10c / M10d çerçevenin fiyatı yazılır · M10e an ayrı okumadan → P
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
@@ -60,6 +61,14 @@ MUT = [
      "                    let kayit = SKSonFiyatDefteri.ortak.oku(base)\n                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)\n", "P"),
     ("M10e an ayrı okumadan (iki okuma arasında kayıt değişebilir)", DEPO, "let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)",
      "let simdi = min(gelis, SKSonFiyatDefteri.ortak.oku(base).map { $0.anMs / 1000 } ?? gelis)", "P"),
+    ("M11 soket eski satıra döner (null anahtarı siler)", SOKET, "asOf[key.buyukHarf(.kod)] = .some(SKSonFiyatDefteri.damgaMs(value))",
+     "asOf[key.buyukHarf(.kod)] = (value as? NSNumber)?.doubleValue", "A"),
+    # M11b davranışça EŞDEĞER (işlevin `Double?` dönüşü `.some`a yükselir; anahtar kalır) — yalnız yazım kuralı R yakalar:
+    # açık `.some` yazımı, satır optional zincire döndüğünde anahtarı sessizce silmesin diye zorunlu.
+    ("M11b `.some` yazımı düşer", SOKET, "asOf[key.buyukHarf(.kod)] = .some(SKSonFiyatDefteri.damgaMs(value))",
+     "asOf[key.buyukHarf(.kod)] = SKSonFiyatDefteri.damgaMs(value)", "R"),
+    ("M11c ISO metin damga okunmaz", DEFTER, "        guard let s = ham as? String else { return nil }\n",
+     "        guard let s = ham as? String, s.isEmpty else { return nil }\n", "A"),
     ("M10b depo tohumlanmaz", DEPO, "        if !tohum.isEmpty { isle(tohum) }\n", "", "P"),
 ]
 

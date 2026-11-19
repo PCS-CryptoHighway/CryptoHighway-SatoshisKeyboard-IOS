@@ -9,6 +9,8 @@
 //    · `asOf` yok (sıradan çerçeve)  → an = çerçevenin geliş anı (bugünkü davranış)
 //    · `asOf` var                     → an = o damga (geliş anını aşamaz: ileri saat taze saymaz)
 //    · `asOf` var ama okunamıyor     → an = 0: fiyat görünür, TAZE SAYILMAZ (damga uydurulmaz)
+//      (soket damgayı `damgaMs` ile okur: sayı = epoch ms · ISO-8601 metin = o an · null / başka biçim = nil; nil değer
+//       anahtarı SİLMEZ — `.some(nil)` — yoksa çerçeve damgasız sayılır ve bayat fiyat geliş anıyla «CANLI» görünür)
 //  Okuyan (tik saati · fiyat deposu) yaşı buradan hesaplar: bayat anlık görüntü «CANLI» yazdırmaz, «SON İŞLEM» yazdırır.
 //
 //  ═══ NEDEN DEFTER (yalnız yayın değil) ═══════════════════════════════════
@@ -40,6 +42,20 @@ public final class SKSonFiyatDefteri: @unchecked Sendable {
         sembol
             .replacingOccurrences(of: "USDT", with: "")
             .replacingOccurrences(of: "USD", with: "")
+    }
+
+    /// Ham damga (`payload.asOf[sembol]`) → epoch ms. Sayı = epoch ms · ISO-8601 metin (sunucunun `toISOString()` biçimi,
+    /// kesirli ya da kesirsiz saniye) = o an · null ya da başka biçim = nil. Çağıran nil'i DEĞER olarak yazar (`.some`):
+    /// anahtar kalır, `islemAni` 0 verir, fiyat taze sayılmaz (denetim 3 Ş1).
+    public static func damgaMs(_ ham: Any?) -> Double? {
+        if let n = ham as? NSNumber { return n.doubleValue }
+        guard let s = ham as? String else { return nil }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: s) { return d.timeIntervalSince1970 * 1000 }
+        f.formatOptions = [.withInternetDateTime]
+        if let d = f.date(from: s) { return d.timeIntervalSince1970 * 1000 }
+        return nil
     }
 
     /// Çerçevedeki bir sembolün gerçek anı. `asOfVar` = çerçeve bu sembol için damga taşıyor.
