@@ -30,12 +30,18 @@ struct TopNavigatorBar: View {
     @State private var baslikUstu: CGFloat = 0
     private static let olcuAlani = "topNavigatorBar.x60c"
 
+    // X419 — iki tik de `@State`: `private let` iken üst görünüm bu struct'ı her
+    // yeniden kurduğunda yeni yayıncı doğuyor, `.onReceive` yeniden abone oluyor ve
+    // sayaç baştan başlıyordu. Ölçüldü (Classic Activity, 100 sn): struct 42 kez
+    // kuruldu; 15 sn tiki yalnız KENDİ tetiklediği yeniden kurulumla ayakta
+    // kalıyordu (6 tik), 30 sn «x dk önce» tiki 0 kez ateşledi — istek düşse
+    // etiket «az önce»de donardı (hüküm 8). Emsal `TerminalCaravanView` (Blok 529).
     /// Auto-refresh 15s — drift'i engeller.
-    private let refreshTimer = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
+    @State private var refreshTimer = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
     /// Time-ago label tick — label dakika hassasiyetli (aşağıda), 30s yeter.
     /// Perf: eski 1s tick, 33+ ekranda paylaşılan header'ı her saniye
     /// re-render ediyordu.
-    private let nowTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+    @State private var nowTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     var body: some View {
         // ══ PARA HÜCRELERİ (GOLD + P1X) — İKİNCİ DAL ════════════════════════

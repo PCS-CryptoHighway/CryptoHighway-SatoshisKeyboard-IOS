@@ -29,6 +29,10 @@ struct DailyReturnSceneHost: View {
     @AppStorage("dailyReturnAutoShownDay") private var autoShownDay = ""
     /// Bloklu denemede sınırlı yeniden deneme sayacı (tek pending slot).
     @State private var retryBudget = 0
+    /// X419 — gün devri tiki görünüm ömrünce TEK yayıncı. `body` içinde satır
+    /// içi kurulduğunda her gövde değerlendirmesi yeni yayıncı + yeniden abonelik
+    /// demekti; gövde 60 sn'den sık değerlendirilirse tik hiç ateşlemez.
+    @State private var gunDevriTiki = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
@@ -58,7 +62,7 @@ struct DailyReturnSceneHost: View {
         .onChange(of: vm.home) { _, _ in armAutoPresent(after: 0.6) }
         // Foreground'da UTC gece yarısını geçiren oturumlar için devrilme
         // kontrolü (60sn — maliyet önemsiz; devrilme yoksa no-op).
-        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+        .onReceive(gunDevriTiki) { _ in
             vm.refetchIfDayRolled()
         }
     }
