@@ -116,6 +116,8 @@ enum SKGrafikEksenIsaretleri {
     /// hizasındaki söz basılmaz (o hizanın fiyatını etiket söylüyor); ızgara çizgisi ve çentik kalır. Örtüşme = iki
     /// kutunun dikey mesafesi yarı boylarının toplamından küçük: `|değer − fiyat| / aralık × çizim boyu < (söz + etiket) / 2`.
     /// Ölçü yoksa (ilk kare) örtüşme sayılmaz: söz basılır.
+    /// Denetim 4 (b): `sozBoyu` sözün MÜREKKEP boyudur (rakam boyu + nefes), satır boyu değil — satır kutusu etikete
+    /// değse de rakamı değmeyen söz basılır (grafik `eksenSozMurekkebi` verir).
     static func fiyatEtiketiOrter(deger: Double, fiyat: Double?, aralik: Double, cizimBoyu: Double, sozBoyu: Double, etiketBoyu: Double) -> Bool {
         guard let fiyat, deger.isFinite, fiyat.isFinite, aralik.isFinite, aralik > 0, cizimBoyu.isFinite, cizimBoyu > 0,
               sozBoyu > 0, etiketBoyu > 0 else { return false }

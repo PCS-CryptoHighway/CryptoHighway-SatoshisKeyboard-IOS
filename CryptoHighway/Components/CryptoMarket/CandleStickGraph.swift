@@ -35,7 +35,12 @@ struct PriceLineChart: View {
     /// X420 denetim 2 (fiyat etiketi ↔ Y ekseni sözü): Y ekseni sözünün satır boyu (`.caption2`, L'de 13 pt; metin
     /// boyuyla büyür) ve güncel fiyat etiketinin dikey iç payı (2 + 2). Çizim alanının boyu ölçülür (≥ 1 pt değişimde).
     @ScaledMetric(relativeTo: .caption2) private var eksenSozBoyu: CGFloat = 13
+    /// X420 denetim 4 (b): örtme kuralına sözün SATIR boyu değil MÜREKKEP boyu girer — `.caption2` rakamının boyu (L'de
+    /// 11 pt punto → ≈ 8 pt) + üstte ve altta 1 pt nefes. Satır boyuyla kural, rakamı etikete değmeyen sözü de düşürüyordu
+    /// (EN AX1 «62,850.00»: etiketin 27 pt üstünde, satır kutuları sınırda → basılmadı; TR'de 30 pt → basıldı).
+    @ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10
     static let fiyatEtiketiDikeyPayi: CGFloat = 2
+    static let fiyatEtiketiYatayPayi: CGFloat = 4
     @State private var cizimAlaniBoyu: CGFloat = 0
 
     var body: some View {
@@ -162,11 +167,27 @@ struct PriceLineChart: View {
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
                         // X420 denetim 2: güncel fiyat etiketinin hizasındaki söz basılmaz (etiket yarım örtüyordu).
-                        if let val: Double = v.as(Double.self),
-                           !SKGrafikEksenIsaretleri.fiyatEtiketiOrter(deger: val, fiyat: items.last?.close, aralik: yDomain.upperBound - yDomain.lowerBound,
-                                                                      cizimBoyu: Double(cizimAlaniBoyu), sozBoyu: Double(eksenSozBoyu),
-                                                                      etiketBoyu: Double(eksenSozBoyu + 2 * Self.fiyatEtiketiDikeyPayi)) {
-                            AxisValueLabel { Text(SKSayi.eksen(val, dil: dil, hane: eksenHane))
+                        // Denetim 4 (a): her söz, güncel fiyat etiketinin ÖLÇÜ kopyasını da taşır (gizli, boyu 0) → Y ekseni
+                        // bandı etiket kadar geniş; etiket bandın içinde kalır, grafiğin sağ kenarını aşmaz. Eskiden bant yalnız
+                        // sözün eni kadardı («62.850,00», ince); etiket («$62.803,08», kalın + `$` + 8 pt iç pay) ondan genişti ve
+                        // grafiğin dışına, AX1'de ekranın sağ kenarının dışına taşıyordu. Kopya örtülen sözde de durur; orada yazı hiç basılmaz
+                        // (boyu 0 kalan söz komşusuyla çakışmaz: Swift Charts görünmez bir söz uğruna görünen sözü düşürmez).
+                        if let val: Double = v.as(Double.self) {
+                            let ortulu: Bool = SKGrafikEksenIsaretleri.fiyatEtiketiOrter(deger: val, fiyat: items.last?.close, aralik: yDomain.upperBound - yDomain.lowerBound,
+                                                                                         cizimBoyu: Double(cizimAlaniBoyu), sozBoyu: Double(eksenSozMurekkebi),
+                                                                                         etiketBoyu: Double(eksenSozBoyu + 2 * Self.fiyatEtiketiDikeyPayi))
+                            AxisValueLabel {
+                                ZStack(alignment: .leading) {
+                                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)
+                                        .monospacedDigit()
+                                        .fixedSize()
+                                        .frame(height: 0)
+                                        .hidden()
+                                        .accessibilityHidden(true)
+                                    if !ortulu {
+                                        Text(SKSayi.eksen(val, dil: dil, hane: eksenHane))
+                                    }
+                                }
                             }
                                 .foregroundStyle(Color.rdlSoluk)
                                 .font(.caption2)
@@ -287,6 +308,29 @@ struct PriceLineChart: View {
     }
 }
 
+/// Grafiğin güncel fiyat etiketi — TEK tanım: çizim (`olcu: false`, canlı fiyat) ve Y ekseni bandının yer tutucusu
+/// (`olcu: true`: temsilî dizge, her rakam «0», çağıran eş genişlikli basar; yalnız hane / ayraç sayısı değişince
+/// değişir, tick'te bant oynamaz). İkisi aynı punto ve aynı iç paydan → bandın eni etiketin eninden küçük olamaz (X420 denetim 4 a).
+struct GrafikFiyatEtiketi: View {
+    let symbol: String
+    let olcu: Bool
+
+    var body: some View {
+        LivePriceText(
+            symbol: symbol,
+            font: .caption2.bold(),
+            forcedColor: Color.rdlMetin,
+            olcu: olcu
+        )
+        .padding(.horizontal, PriceLineChart.fiyatEtiketiYatayPayi)
+        .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)
+        .background(
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.rdlGirdi)
+        )
+    }
+}
+
 // --- ChartContent helper'ları: (View değil!) ---
 
 @ChartContentBuilder
@@ -300,17 +344,7 @@ private func currentPriceIndicator(
         .foregroundStyle(Color.rdlSoluk)
         
         .annotation(position: .trailing, alignment: .leading) {
-            LivePriceText(
-                symbol: symbol,
-                font: .caption2.bold(),
-                forcedColor: Color.rdlMetin
-            )
-            .padding(.horizontal, 4)
-            .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)
-            .background(
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.rdlGirdi)
-            )
+            GrafikFiyatEtiketi(symbol: symbol, olcu: false)
         }
 
     PointMark(

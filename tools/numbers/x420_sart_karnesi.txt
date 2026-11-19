@@ -36,6 +36,20 @@ TABAN rc=0 🟢
 ✓ E7 çizim boyu ölçülmez: rc=1 iz=S6b yakalandı
 ✓ E8 söz boyu ölçeksiz: rc=1 iz=S6b yakalandı
 ✓ E9 etiket payı ayrı sayı: rc=1 iz=S6b yakalandı
+✓ E10 kurala satır boyu: rc=1 iz=S6b yakalandı
+✓ E11 mürekkep ölçeksiz: rc=1 iz=S6b yakalandı
+✓ E12 örtülen söz ters: rc=1 iz=S6b yakalandı
+✓ G1 bantta kopya yok: rc=1 iz=S7a yakalandı
+✓ G2 kopya canlı fiyat: rc=1 iz=S7a yakalandı
+✓ G3 kopya orantılı rakam: rc=1 iz=S7a yakalandı
+✓ G4 kopya kısıtlı: rc=1 iz=S7a yakalandı
+✓ G5 kopya boylu: rc=1 iz=S7a yakalandı
+✓ G6 kopya görünür: rc=1 iz=S7a yakalandı
+✓ G7 kopya yalnız örtülmeyen sözde: rc=1 iz=S7a yakalandı
+✓ G8 etiket iç payı ayrı: rc=1 iz=S7b yakalandı
+✓ G9 çizim ayrı tanımdan: rc=1 iz=S7b yakalandı
+✓ G10 etiket küçülür: rc=1 iz=S7b yakalandı
+✓ G11 kopya ince punto: rc=1 iz=S7b yakalandı
 ✓ D1 söz sağdan taşar: rc=1 iz=S4a yakalandı
 ✓ D2 boşluk yok: rc=1 iz=S4a yakalandı
 ✓ D3 soldan taşar: rc=1 iz=S4a yakalandı
@@ -71,4 +85,4 @@ TABAN rc=0 🟢
 ✓ C22 kurala bakmaz: rc=1 iz=S3c yakalandı
 ✓ C23 asgari tetikte yok: rc=1 iz=S3c yakalandı
 ✓ C24 kanal gözlenir: rc=1 iz=S3c yakalandı
-✅ X420 ŞART MUTASYON 72/72 · geri yüklemede nöbet YEŞİL
+✅ X420 ŞART MUTASYON 86/86 · geri yüklemede nöbet YEŞİL

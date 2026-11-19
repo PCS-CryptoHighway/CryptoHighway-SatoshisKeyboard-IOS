@@ -15,7 +15,11 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   F1 basamak yok · F2 L'de de basamak · F3 son basamak tabanda kalır (L tabanına inmez) · F4 artan sıra → S5a
   F5 şerit doğrudan kayar · F6 basamak sayılmaz (hep kayar) · F7 son basamak denenmez · F8 oran sabit 1 · F9 başka içerik → S5b
   E1 hiç örtmez · E2 sınırda da örter · E3 yalnız söz boyu sayılır · E4 ölçüsüzken örter → S6a
-  E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı → S6b
+  E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı ·
+  E10 kurala sözün satır boyu girer (denetim 4 b geri gelir) · E11 mürekkep boyu ölçeksiz · E12 örtülen söz ters → S6b
+  G1 bantta ölçü kopyası yok (etiket sağdan taşar) · G2 kopya canlı fiyat · G3 kopya orantılı rakam · G4 kopya kısıtlı ·
+  G5 kopya boylu (söz satırı büyür) · G6 kopya görünür · G7 kopya yalnız örtülmeyen sözde → S7a
+  G8 etiketin iç payı kopyadan ayrı · G9 çizim ayrı tanımdan · G10 etiket küçülür · G11 kopya ince punto → S7b
   C1 pay bütün üst güvenli alan · C2 toplanmazken de pay · C3 pay aşağı yuvarlanır · C4 tepe boşluğu tavanı yok → S3a
   C5 asgari payı saymaz · C6 toplanmazken de asgari · C7 asgari aşağı yuvarlanır · C8 asgari pencereyi saymaz → S3b
   C9 içerik asgari boyu almaz · C10 içerikte üst boşluk (bant geri gelir) · C11 sonda ölçüme bağlı dolgu · C12 başın kanalı
@@ -44,6 +48,8 @@ KORUNAN = [SATIR, CANLI, EKSEN, GRAFIK, PIYASA, KABUK, USTBAR]
 ALT = ("                    HStack {\n                        fiyat(olcu: false)\n                        Spacer()\n                        muhur\n                    }\n")
 UST = ("                    HStack {\n                        adVeYuzde(olcu: false)\n                        Spacer()\n                    }\n")
 CANLI_OLCU = 'Text(olcu ? CoinValue.olcuDizgesi("$\\(formattedPrice(price, dil: AppLocale.paraDili))") : "$\\(formattedPrice(price, dil: AppLocale.paraDili))")'
+
+KOPYA = '                                    GrafikFiyatEtiketi(symbol: symbol, olcu: true)\n                                        .monospacedDigit()\n                                        .fixedSize()\n                                        .frame(height: 0)\n                                        .hidden()\n                                        .accessibilityHidden(true)\n'
 
 MUT = [
     ("A1 sınırda da alt alta", SATIR, "        return dogal > en\n", "        return dogal >= en\n", "S1a"),
@@ -79,11 +85,25 @@ MUT = [
     ("E2 sınırda da örter", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu <= (sozBoyu + etiketBoyu) / 2", "S6a"),
     ("E3 yalnız söz boyu", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu < sozBoyu / 2", "S6a"),
     ("E4 ölçüsüzken örter", EKSEN, "aralik > 0, cizimBoyu.isFinite, cizimBoyu > 0,", "aralik > 0, cizimBoyu.isFinite,", "S6a"),
-    ("E5 söz hep basılır", GRAFIK, "                        if let val: Double = v.as(Double.self),\n                           !SKGrafikEksenIsaretleri.fiyatEtiketiOrter(", "                        if let val: Double = v.as(Double.self),\n                           SKGrafikEksenIsaretleri.fiyatEtiketiOrter(", "S6b"),
+    ("E5 söz hep basılır", GRAFIK, "                                    if !ortulu {\n", "                                    if true {\n", "S6b"),
     ("E6 fiyat ilk mumdan", GRAFIK, "fiyat: items.last?.close, aralik:", "fiyat: items.first?.close, aralik:", "S6b"),
     ("E7 çizim boyu ölçülmez", GRAFIK, "                        if abs(h - cizimAlaniBoyu) >= 1 { cizimAlaniBoyu = h }\n", "", "S6b"),
     ("E8 söz boyu ölçeksiz", GRAFIK, "    @ScaledMetric(relativeTo: .caption2) private var eksenSozBoyu: CGFloat = 13\n", "    private let eksenSozBoyu: CGFloat = 13\n", "S6b"),
-    ("E9 etiket payı ayrı sayı", GRAFIK, "            .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)\n", "            .padding(.vertical, 6)\n", "S6b"),
+    ("E9 etiket payı ayrı sayı", GRAFIK, "        .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)\n", "        .padding(.vertical, 6)\n", "S6b"),
+    ("E10 kurala satır boyu", GRAFIK, "sozBoyu: Double(eksenSozMurekkebi),", "sozBoyu: Double(eksenSozBoyu),", "S6b"),
+    ("E11 mürekkep ölçeksiz", GRAFIK, "    @ScaledMetric(relativeTo: .caption2) private var eksenSozMurekkebi: CGFloat = 10\n", "    private let eksenSozMurekkebi: CGFloat = 10\n", "S6b"),
+    ("E12 örtülen söz ters", GRAFIK, "                                    if !ortulu {\n", "                                    if ortulu {\n", "S6b"),
+    ("G1 bantta kopya yok", GRAFIK, KOPYA, "", "S7a"),
+    ("G2 kopya canlı fiyat", GRAFIK, "GrafikFiyatEtiketi(symbol: symbol, olcu: true)\n", "GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "S7a"),
+    ("G3 kopya orantılı rakam", GRAFIK, "olcu: true)\n                                        .monospacedDigit()\n", "olcu: true)\n", "S7a"),
+    ("G4 kopya kısıtlı", GRAFIK, "                                        .fixedSize()\n                                        .frame(height: 0)\n", "                                        .frame(height: 0)\n", "S7a"),
+    ("G5 kopya boylu", GRAFIK, "                                        .frame(height: 0)\n", "", "S7a"),
+    ("G6 kopya görünür", GRAFIK, "                                        .frame(height: 0)\n                                        .hidden()\n", "                                        .frame(height: 0)\n", "S7a"),
+    ("G7 kopya yalnız örtülmeyen sözde", GRAFIK, KOPYA + "                                    if !ortulu {\n", "                                    if !ortulu {\n" + KOPYA, "S7a"),
+    ("G8 etiket iç payı ayrı", GRAFIK, "        .padding(.horizontal, PriceLineChart.fiyatEtiketiYatayPayi)\n", "        .padding(.horizontal, olcu ? 4 : 12)\n", "S7b"),
+    ("G9 çizim ayrı tanımdan", GRAFIK, "            GrafikFiyatEtiketi(symbol: symbol, olcu: false)\n", "            LivePriceText(symbol: symbol, font: .caption2.bold(), forcedColor: Color.rdlMetin).padding(.horizontal, 4)\n", "S7b"),
+    ("G10 etiket küçülür", GRAFIK, "            olcu: olcu\n        )\n", "            olcu: olcu\n        )\n        .minimumScaleFactor(0.5)\n", "S7b"),
+    ("G11 kopya ince punto", GRAFIK, "            font: .caption2.bold(),\n", "            font: olcu ? .caption2 : .caption2.bold(),\n", "S7b"),
     ("D1 söz sağdan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return max(0, isaret + bosluk)\n", "S4a"),
     ("D2 boşluk yok", EKSEN, "    static let sozBoslugu = 4.0\n", "    static let sozBoslugu = 0.0\n", "S4a"),
     ("D3 soldan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return min(isaret + bosluk, en - soz)\n", "S4a"),
