@@ -512,6 +512,13 @@ final class AppCoordinator: Coordinator {
                 // Blok 245 — kaybolan uyanış bitişi (`complete`) yeniden; kapıdan
                 // bağımsız, ateşle-unut (grubu bekletmez).
                 group.addTask { @MainActor in SKUyanisHesapKaydi.bitisiGarantile() }
+                // X381 — SK kabuğunda açılışın ilk ekranı Terminal: fiyat deposu + tik saati video sürerken dinlemeye,
+                // grafiğin mum okuması da o sırada başlar (ateşle-unut, grubu bekletmez). Classic'te başlamaz.
+                group.addTask { @MainActor in
+                    guard SKKabukSecimi.ortak.mod == .sk else { return }
+                    SKTerminalBesleme.erkenDinle()
+                    SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol)
+                }
 
                 if Self.isTradingFeaturesEnabled {
                     group.addTask {

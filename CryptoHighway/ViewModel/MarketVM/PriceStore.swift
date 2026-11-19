@@ -110,9 +110,9 @@ final class PriceStore: ObservableObject {
     /// "BTC" formatında, eski USDT-formatted leaf'ler "BTCUSDT" formatında
     /// — her iki path da match eder.
     private func listenToBackendPrices() {
-        RealTimeCenter.shared.service.marketPriceUpdates
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] prices in
+        // X381 · #400: fiyatın GERÇEK anı defterden (`SKSonFiyatDefteri`) — sıradan çerçevede geliş anı, soket açılışındaki
+        // anlık görüntüde sunucunun `asOf` damgası. Bayat anlık görüntü `canliAn` / `fiyatAn`a «şimdi» diye yazılmaz.
+        let isle: ([String: Double]) -> Void = { [weak self] prices in
                 guard let self else { return }
                 // 🔴 BATCH — mesaj başına TEK yayın. Fix öncesi bu blok N coin
                 // için 2N `updatePrice` çağrısı yapıyor, her biri `tickers`e
@@ -120,13 +120,18 @@ final class PriceStore: ObservableObject {
                 // Şimdi tüm hesaplar geçici `next` üzerinde birikir; **son
                 // satır** sözlüğü tek atamayla yeniler ⇒ SwiftUI için 1 yayın.
                 var next = self.tickers  // COW: yalnız gerçekten değiştirilirse ayrılır
-                let simdi = Date().timeIntervalSince1970
+                let gelis = Date().timeIntervalSince1970
                 for (symbol, price) in prices {
                     let upper = symbol.buyukHarf(.kod)
                     let base = upper
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")
                     guard !base.isEmpty, price > 0 else { continue }
+                    // Denetim 2 Ş1: fiyat DA an da AYNI defter kaydından. Defter eski damgalı anlık görüntüyle yeni kaydı
+                    // ezmez; çerçevenin fiyatı yazılsaydı 60 sn'lik fiyat yeni kaydın anıyla (1 sn yaşında) görünürdü.
+                    let kayit = SKSonFiyatDefteri.ortak.oku(base)
+                    let price = kayit?.fiyat ?? price   // çerçevenin fiyatını gölgeler: aşağısı yalnız kaydın fiyatını görür
+                    let simdi = min(gelis, kayit.map { $0.anMs / 1000 } ?? gelis)
                     for sym in [base, base + "USDT"] {
                         self.putInto(&next, symbol: sym, price: price, pct: self.yuzde24(sym, fiyat: price, eski: next[sym]?.changePercent))
                     }
@@ -138,7 +143,13 @@ final class PriceStore: ObservableObject {
                 self.tickers = next        // TEK yayın
                 self.yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()     // gerçek yayın adedi
             }
+        RealTimeCenter.shared.service.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .sink(receiveValue: isle)
             .store(in: &cancellables)
+        // Depo kurulmadan gelen çerçeveler (anlık görüntü bağlantı başına bir kez gelir) defterden tohumlanır.
+        let tohum = SKSonFiyatDefteri.ortak.hepsi().mapValues(\.fiyat)
+        if !tohum.isEmpty { isle(tohum) }
     }
 
     /// Sözlüğün YEREL kopyasına yön hesabıyla atama yapan yardımcı.

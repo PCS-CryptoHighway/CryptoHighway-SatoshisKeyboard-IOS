@@ -1647,6 +1647,19 @@ public final class RealTimeService: NSObject {
                         }
                     }
                     if !prices.isEmpty {
+                        // X381 · #400 — soket açılışındaki anlık görüntü sembol başına işlem anı taşır (`payload.asOf`,
+                        // epoch ms; add-only). Defter yayından ÖNCE yazılır: dinleyen yaşı oradan okur, sonradan kurulan
+                        // dinleyici oradan tohumlanır. Damgasız çerçeve bugünkü gibi geliş anıyla yazılır.
+                        var asOf: [String: Double?] = [:]
+                        if let ham = payload["asOf"] as? [String: Any] {
+                            // Denetim 3 Ş1: okunamayan / null damga anahtarı SİLMEZ (`.some(nil)`): çerçeve damgasız sayılmaz,
+                            // fiyat taze sayılmaz. ISO metin damga (`toISOString()`) okunur.
+                            for (key, value) in ham { asOf[key.buyukHarf(.kod)] = .some(SKSonFiyatDefteri.damgaMs(value)) }
+                        }
+                        var buyuk: [String: Double] = [:]
+                        for (key, value) in prices { buyuk[key.buyukHarf(.kod)] = value }
+                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: buyuk, asOfMs: asOf,
+                                                    gelisMs: Date().timeIntervalSince1970 * 1000)
                         marketPriceUpdates.send(prices)
                     }
                 }

@@ -124,6 +124,9 @@ struct SKFiyatGrafigi: View {
     /// Grafik motoru kurulamadı (`TradingChart.cizimHatasi`): alan boş kalmaz,
     /// katman satırını basar (`grafik_yukleme_guard` G3/G4).
     @State private var cizimYok = false
+    /// X381 (denetim 2): grafik motoru ilk dolu veriyi yazdı mı (`TradingChart.ilkCizim`). O ana dek katman «yükleniyor» der —
+    /// ön yükleme mumları hazır getirdiği için «mum var» tek başına «çizildi» demek değil (ilk karede ≈ 1 sn boş alan).
+    @State private var cizildi = false
     /// Besleme OFFLINE mı — katman yaprağı yalnız GEÇİŞTE yazar (KARAR 97 soluk).
     @State private var cevrimdisi = false
     /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince.
@@ -141,7 +144,7 @@ struct SKFiyatGrafigi: View {
             .frame(height: normalize(240))
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
-                                        cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
+                                        cizildi: cizildi, cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
             }
             .onAppear {
                 gorunur = true
@@ -175,6 +178,9 @@ struct SKFiyatGrafigi: View {
                 duzeltme = nil
                 if etkin { uyandirma += 1 }
             }
+            // X381: düzeltme bekleyen grafik ön yüklemeden beslenmez — düzeltme okuması sunucudan gelir (ön yükleme o mumun
+            // açılışından ÖNCEKİ önbellek yanıtı olabilir).
+            .onChange(of: duzeltme) { _, d in if d != nil { SKGrafikOnYukleme.birak() } }
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { s in
@@ -212,6 +218,7 @@ struct SKFiyatGrafigi: View {
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
                          fiyatCizgileri: olcekliCizgiler,
                          cizimHatasi: { cizimYok = true },
+                         ilkCizim: { cizildi = true },
                          cevirici: cevirici,
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
                          seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan,
@@ -247,7 +254,22 @@ struct SKFiyatGrafigi: View {
             let yeni: [Candle]
             if kaynak == .mum {
                 // X231 (KARAR 159): gerçek 1 dk OHLC — Train'in klines yolu ve mum süzgeci (bozuk / sırasız satır düşer).
-                let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+                // X381: açılış videosu sürerken başlatılan okuma (`SKGrafikOnYukleme`) hazırsa ya da yoldaysa O beklenir — ikinci
+                // istek atılmaz. Yoksa, bayatsa ya da hata verdiyse bugünkü istek AYNEN.
+                var hazir: [SKKlineMumDTO]?
+                if let on = SKGrafikOnYukleme.al(sembol: sembol) {
+                    hazir = try? await on.value
+                    // Okuyan ön yüklemeyi TÜKETMEZ (ölçüldü: görünüm kurulurken görev yeniden başlıyor ve ikinci istek
+                    // gidiyordu); yeniden başlayan görev ömrü içinde aynı okumayı bulur — sunucunun önbelleği de o sürede
+                    // aynı yanıtı verirdi. Düzeltme okuması (X287) ağdan gelmelidir: düzeltme doğunca bırakılır (`.onChange(of: duzeltme)`).
+                    try Task.checkCancellation()
+                }
+                let ham: [SKKlineMumDTO]
+                if let hazir {
+                    ham = hazir
+                } else {
+                    ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+                }
                 yeni = SKFiyatGrafikSunum.mumlar(ham.map {
                     (acilisMs: $0.openTime, open: $0.open, high: $0.high, low: $0.low, close: $0.close, hacim: $0.volume,
                      kapanisMs: $0.closeTime)
@@ -334,6 +356,42 @@ struct SKFiyatGrafigi: View {
     }
 }
 
+// MARK: - Açılış ön yüklemesi (X381)
+
+/// X381 (TF 2017 aday 638736ea, ölçüm `TF-2017-kanit/x381-ilk-acilis/`): soğuk açılışta Terminal açılış videosu bitince
+/// (≈ 6,5 sn) kurulur; grafiğin mum isteği ancak O ZAMAN gidiyordu ve sunucunun önbelleksiz `klines` okuması 2,6–3,7 sn
+/// sürüyordu → grafik 10,4–11,4. saniyede. Okuma artık video sürerken başlar (`AppCoordinator.startPrefetchingData`);
+/// grafik kurulunca aynı görevi bekler. Tek piyasa, ömrü `SKFiyatGrafikSunum.onYuklemeOmruSn`; veri
+/// uydurulmaz — hata, bayat ya da başka piyasa hâlinde grafik kendi isteğini atar (bugünkü yol).
+@MainActor
+enum SKGrafikOnYukleme {
+    private static var tutulan: (sembol: String, an: TimeInterval, gorev: Task<[SKKlineMumDTO], Error>)?
+
+    /// Açılış başına bir kez; oturum ya da adres yoksa ağa çıkmaz. Beklenmez (ateşle-unut).
+    static func baslat(sembol: String) {
+        guard tutulan == nil, Auth.auth().currentUser != nil, APIConfig.adres != nil else { return }
+        let gorev = Task {
+            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+        }
+        tutulan = (sembol, Date().timeIntervalSince1970, gorev)
+    }
+
+    /// Tutulan görevi verir; geçerli değilse (başka piyasa · bayat) bırakır ve `nil`. Okumak tüketmez: ömrü içinde her
+    /// okuyucu aynı yanıtı alır (sunucu önbelleğinin o süredeki davranışı).
+    static func al(sembol: String) -> Task<[SKKlineMumDTO], Error>? {
+        guard let t = tutulan else { return nil }
+        let yas = Date().timeIntervalSince1970 - t.an
+        guard SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) else {
+            tutulan = nil
+            return nil
+        }
+        return t.gorev
+    }
+
+    /// Sonraki okuma ağdan (X287 düzeltme okuması).
+    static func birak() { tutulan = nil }
+}
+
 // MARK: - Saf sunum (swiftc fikstürü: `sk_terminal_grafik_x161_guard`)
 
 // TERMINAL-GRAFIK-SAF:BAS
@@ -349,6 +407,16 @@ enum SKFiyatGrafikSunum {
     static let mumSayisi = 300
     /// X231: ilk açılışta görünen son mum sayısı (prototip / web LWC varsayılanı ~55, RN 60); geri kaydırılır, 300'ün tamamı orada.
     static let gorunurMum = 60
+
+    /// X381: ön yüklemenin ömrü — sunucunun 1m `klines` önbelleğiyle aynı kural (aralık / 2; `klines.service` `klinesTtlSaniye`).
+    /// Daha eski okuma grafiğe verilmez: sunucudan şimdi sorulsa gelecek yanıttan bayat olurdu.
+    static let onYuklemeOmruSn: Double = aralikSn / 2
+
+    /// X381: tutulan ön yükleme bu istekte kullanılır mı — aynı piyasa VE yaşı ömrün içinde (sınır dahil). Sonlu olmayan
+    /// ya da eksi yaş (saat geri alındı) kullanılmaz.
+    static func onYuklemeGecerli(istenen: String, tutulan: String, yasSn: Double) -> Bool {
+        istenen == tutulan && yasSn.isFinite && yasSn >= 0 && yasSn <= onYuklemeOmruSn
+    }
 
     /// X287: emir formu önizlemesinin geçerli tarafı, canlı fiyata göre.
     enum Taraf: Equatable {
@@ -477,6 +545,8 @@ struct SKGrafikCanlilikKatmani: View {
     let mumVar: Bool
     let not: SKTerminalHatasi?
     let cizimYok: Bool
+    /// X381 (denetim 2): grafik motoru mumları yazdı mı. Varsayılan YOK — her çağıran kendi grafiğinin hâlini verir.
+    let cizildi: Bool
     /// Grafiğin soluk hâli: yalnız değiştiğinde yazılır (saniyelik okuma burada kalır).
     @Binding var cevrimdisi: Bool
     /// X249 (S9b): sembol sessiz (LAST TRADE) — son değer etiketi başlıktaki fiyatla aynı rolde soluk; yalnız değişince.
@@ -542,9 +612,9 @@ struct SKGrafikCanlilikKatmani: View {
         }
         // X248 (S2): sessiz sembolde mum yokken de yükleme notu / «Grafik yükleniyor…» (ETH ile JUP aynı davranır).
         if cizimYok { return AppLocale.t("sk.terminal.grafik.cizimYok", value: "CHART OFFLINE · live price above") }
-        if !mumVar {
-            if let not { return AppLocale.t(not.metinAnahtari) }
-            // İlk yanıt gelene dek alan boş kalmaz (rol: `sk.terminal.*.bekliyor`).
+        if !mumVar || !cizildi {
+            if !mumVar, let not { return AppLocale.t(not.metinAnahtari) }
+            // İlk yanıt gelene VE grafik motoru onu yazana dek alan boş kalmaz (rol: `sk.terminal.*.bekliyor`; X381 G5).
             return AppLocale.t("sk.terminal.grafik.bekliyor", value: "Loading the chart…")
         }
         return nil

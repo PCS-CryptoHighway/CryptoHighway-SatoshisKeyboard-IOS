@@ -51,21 +51,11 @@ final class SKTerminalBeslemeSaati {
         RealTimeCenter.shared.service.marketPriceUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] fiyatlar in
-                let simdi = CACurrentMediaTime()
-                let simdiMs = Int((simdi * 1000).rounded())
-                if fiyatlar.values.contains(where: { $0 > 0 }) {
-                    MainActor.assumeIsolated { self?.sonAkisMesaji = simdi }
-                }
-                for (sembol, fiyat) in fiyatlar where fiyat > 0 {
-                    MainActor.assumeIsolated {
-                        let s = Self.temizle(sembol)
-                        self?.sonTik[s] = simdi
-                        self?.gecmis[s, default: []].append((simdiMs, fiyat))
-                        self?.gecmis[s]?.removeAll { simdiMs - $0.atMs > SKAjan.izlemePenceresiMs }
-                    }
-                }
+                MainActor.assumeIsolated { self?.isle(fiyatlar.keys.map { $0 }) }
             }
             .store(in: &abonelik)
+        // X381 · #400: soketin açılış anlık görüntüsü (ve bu saat kurulmadan gelen tikler) defterdedir; ilk okumadan önce al.
+        isle(Array(SKSonFiyatDefteri.ortak.hepsi().keys))
         RealTimeCenter.shared.service.statePublisher
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -80,6 +70,26 @@ final class SKTerminalBeslemeSaati {
                 }
             }
             .store(in: &abonelik)
+    }
+
+    /// Gelen çerçevenin sembollerini işler. Fiyat ve GERÇEK an defterden (`SKSonFiyatDefteri`: damgasız çerçevede geliş anı,
+    /// anlık görüntüde sunucunun `asOf` damgası) — bayat anlık görüntü tik saatine yaşıyla yazılır, «şimdi» diye değil.
+    /// Akış nabzı da aynı andan: yalnız bayat fiyat taşıyan çerçeve canlı akış kanıtı değildir.
+    private func isle(_ semboller: [String]) {
+        let simdi = CACurrentMediaTime()
+        let simdiMs = Int((simdi * 1000).rounded())
+        let duvarMs = Date().timeIntervalSince1970 * 1000
+        for sembol in semboller {
+            let s = Self.temizle(sembol)
+            guard let k = SKSonFiyatDefteri.ortak.oku(s), k.fiyat > 0 else { continue }
+            let yas = SKSonFiyatDefteri.yasMs(anMs: k.anMs, simdiMs: duvarMs)
+            let an = simdi - min(Double(yas) / 1000, 86_400)     // damgasız kayıt (Int.max) = bir gün eski: taşma yok, taze değil
+            sonTik[s] = max(sonTik[s] ?? an, an)
+            sonAkisMesaji = max(sonAkisMesaji ?? an, an)
+            guard yas <= SKAjan.izlemePenceresiMs, (gecmis[s]?.last?.atMs ?? Int.min) <= simdiMs - yas else { continue }
+            gecmis[s, default: []].append((simdiMs - yas, k.fiyat))
+            gecmis[s]?.removeAll { simdiMs - $0.atMs > SKAjan.izlemePenceresiMs }
+        }
     }
 
     /// `BTCUSDT` → `BTC` (`SKBeslemeSaati` ile aynı temizleme).
@@ -115,6 +125,16 @@ final class SKTerminalBeslemeSaati {
 }
 
 enum SKTerminalBesleme {
+    /// X381 (ölçüm `TF-2017-kanit/x381-ilk-acilis/`): soket açılışın ≈ 2. saniyesinde tik almaya başlar, ama fiyat deposu
+    /// (`PriceStore`) ve tik saati ilk okunduklarında — Terminal kurulunca, ≈ 6,5. sn — dinlemeye başlıyordu; aradaki tikler
+    /// düşüyor, ilk karede BTC «—» + «Canlı fiyata bağlanıyor» görünüyordu (ETH dolu: o saniyede yalnız o işlem gördü).
+    /// Açılış ön yüklemesi ikisini video sürerken kurar: Terminal ilk karesinde son gerçek tiki ve yaşını bilir.
+    /// Veri uydurulmaz — tik gelmediyse hâl bugünkü gibi BAĞLANIYOR.
+    @MainActor static func erkenDinle() {
+        _ = PriceStore.shared
+        _ = SKTerminalBeslemeSaati.ortak
+    }
+
     /// Saf hâl hesabı (§4.5 · X135). Karar `SKTerminalTazelik.hal`de (çekirdek,
     /// çalışan sınavı `tools/numbers/sk_besleme_son_islem_guard.py`); burada eşleme.
     static func durum(adresVar: Bool, soket: RealTimeService.State, tikVar: Bool,

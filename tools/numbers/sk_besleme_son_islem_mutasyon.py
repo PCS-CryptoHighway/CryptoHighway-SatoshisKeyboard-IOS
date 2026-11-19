@@ -47,7 +47,7 @@ MUTASYONLAR = [
     ("M6 okuyucu akış yaşını geçirmiyor", "Y2", "BESLEME",
      "akisYasiMs: SKTerminalBeslemeSaati.ortak.akisYasiMs(simdi: simdi),", "akisYasiMs: nil,"),
     ("M7 saat akış nabzını yazmıyor", "Y2", "BESLEME",
-     "MainActor.assumeIsolated { self?.sonAkisMesaji = simdi }", "MainActor.assumeIsolated { _ = simdi }"),
+     "            sonAkisMesaji = max(sonAkisMesaji ?? an, an)\n", "            _ = an\n"),
     ("M8 grafik katmanı sessiz sembolde OFFLINE satırı", "Y3", "GRAFIK",
      # X249: `.sonIslem` dalı yalnız mum varken girilir; grafiğin noktası tikten sonra (başlığın sırası).
      "if let n = SKGrafikSonNokta.ortak.oku(sembol) { return SKGrafikSonNokta.baslikSatiri(n) }",

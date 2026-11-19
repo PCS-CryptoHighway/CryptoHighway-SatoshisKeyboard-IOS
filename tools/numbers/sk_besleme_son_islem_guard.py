@@ -108,7 +108,8 @@ def main() -> int:
         ihlal.append("Y2 `durum` akış yaşını çekirdeğe geçirmiyor")
     if not re.search(r"akisYasiMs:\s*SKTerminalBeslemeSaati\.ortak\.akisYasiMs\(simdi:\s*simdi\)", b):
         ihlal.append("Y2 okuyucu `akisYasiMs`i saatten okumuyor")
-    if not re.search(r"self\?\.sonAkisMesaji\s*=\s*simdi", b):
+    # X381 · #400: akış nabzı fiyatın GERÇEK anından (`SKSonFiyatDefteri`; bayat anlık görüntü canlı akış kanıtı değil).
+    if not re.search(r"sonAkisMesaji\s*=\s*max\(sonAkisMesaji \?\? an, an\)", b):
         ihlal.append("Y2 saat fiyat mesajında `sonAkisMesaji`nı yazmıyor (akış nabzı ölü)")
 
     # Y3 — grafik katmanı

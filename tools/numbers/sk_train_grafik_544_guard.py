@@ -322,7 +322,9 @@ def varsayilan(yasa: dict[str, list[str]]) -> None:
     if not re.search(r"var kaynak: Kaynak = \.alan\b", t):
         yasa["T"].append("SKFiyatGrafigi: varsayılan kaynak `.alan` değil (Arena · LSA alan kalmalı, KARAR 159 c)")
     yk = t[t.find("private func yukle()"):t.find("private func sonMumuGuncelle(")]
-    if not re.search(r"if kaynak == \.mum \{\s*let ham = try await SKPiyasaServisi\.ortak\.klines\(sembol: sembol, "
+    # X381: isteğin önünde açılış ön yüklemesi okunabilir (`SKGrafikOnYukleme`, aynı uç · aynı aralık · aynı sayı —
+    # `x381_grafik_on_yukleme_guard` B); grafiğin kendi isteği aynen ve `yukle` içinde TEK `klines(` çağrısı.
+    if not re.search(r"if kaynak == \.mum \{\s*(?:let ham = try await|[\s\S]{0,700}?\bham = try await) SKPiyasaServisi\.ortak\.klines\(sembol: sembol, "
                      r"aralik: \"1m\", limit: SKFiyatGrafikSunum\.mumSayisi\)", yk) \
             or yk.count("SKPiyasaServisi.ortak.klines(") != 1 or yk.count("MarketService.shared.getChart(") != 1 \
             or "static let mumSayisi = 300" not in t:

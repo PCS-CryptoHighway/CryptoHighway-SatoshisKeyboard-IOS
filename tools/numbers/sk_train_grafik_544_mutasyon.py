@@ -102,7 +102,8 @@ MUTANTLAR = [
      "SKFiyatGrafigi(sembol: d.market, cizgiler: cizgiler(d), kaynak: .mum)"),
     ("X231 LSA mum", "CryptoHighway/SK/Lsa/SKLsaEkrani.swift", "SKFiyatGrafigi(sembol: s.market, cizgiler: cizgiler)",
      "SKFiyatGrafigi(sembol: s.market, cizgiler: cizgiler, kaynak: .mum)"),
-    ("X231 mum geçmişi 300 değil", TER, "aralik: \"1m\", limit: SKFiyatGrafikSunum.mumSayisi)", "aralik: \"1m\", limit: 120)"),
+    ("X231 mum geçmişi 300 değil", TER, "ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: \"1m\", limit: SKFiyatGrafikSunum.mumSayisi)",
+     "ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: \"1m\", limit: 120)"),  # X381: çapa `yukle`nin isteği (ön yükleme ayrı satır)
     ("X231 mum dalı hacim şeridi verir", TER, "dusenHex: renk.dusen) : .alan,", "dusenHex: renk.dusen) : .alan, hacim: nil,"),
     ("X231 görünür mum 60 değil", TER, "static let gorunurMum = 60", "static let gorunurMum = 300"),
     ("X231 mum yolunda fitContent geri", TER, "sonMumGorunumu: kaynak == .mum ? SKFiyatGrafikSunum.gorunurMum : nil,", "sonMumGorunumu: nil,"),
