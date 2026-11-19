@@ -30,6 +30,9 @@ struct LivePriceText: View {
     let symbol: String
     var font: Font = .inter(normalize(14), weight: .bold)
     var forcedColor: Color? = nil
+    /// X420 Ş1: ölçü kopyası — canlı rakam yerine temsilî dizge (`CoinValue.olcuDizgesi`: her rakam «0», ayraçlar aynen).
+    /// Yalnız hane / ayraç sayısı değişince değişir; çağıran gizler ve doğal enini ölçer (`CoinAction`).
+    var olcu: Bool = false
 
     // Global Store'u dinliyoruz
     @ObservedObject private var store = PriceStore.shared
@@ -50,7 +53,7 @@ struct LivePriceText: View {
         // X352: depoda fiyat yoksa «—» soluk (eskiden `?? 0` ile «$0,00» basılıyordu: Piyasa başlığı + arama satırı;
         // `CryptoTickerRow`un bilinmeyen fiyat kalıbı). Bilinen fiyatın çizimi aynı.
         if let price = data?.price, price > 0 {
-            Text("$\(formattedPrice(price, dil: AppLocale.paraDili))")
+            Text(olcu ? CoinValue.olcuDizgesi("$\(formattedPrice(price, dil: AppLocale.paraDili))") : "$\(formattedPrice(price, dil: AppLocale.paraDili))")
                 .font(font)
                 .foregroundStyle(forcedColor ?? color(for: direction))
                 //            .id(price)

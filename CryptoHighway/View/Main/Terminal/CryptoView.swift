@@ -1190,11 +1190,14 @@ private struct CryptoCoinSelectSheet: View {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: normalize(11), weight: .semibold))
                     .foregroundStyle(Color.brandCyan.opacity(0.8))
+                // X420 (TF 2017 tarama 4 ✗Y1): AX1'de ipucu tek satıra sığmıyor ve «… BTC · ETH · S...» diye kesiliyordu
+                // (`.lineLimit(1)` + `.minimumScaleFactor(0.85)`). Sığmazsa SARAR (sözcük arasından; söz baytı aynı),
+                // küçülmez. L'de söz tek satıra sığar: görünüm aynı.
                 Text(AppLocale.t("pro.coinSelect.tip"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.rdlSoluk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
             }
             .padding(.horizontal, normalizeWidth(16))

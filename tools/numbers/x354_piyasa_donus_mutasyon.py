@@ -86,7 +86,7 @@ MUTANTLAR = [
      ',\n                    // X354 sahiplik yolu: ekrandan çıkınca yalnız kendi isteğini keser (`handleOnDisappear`)\n                    sahip: "piyasa"\n', "\n", "C"),
     ("M26 bölüm sahibi start'a iletmez", BOLUM, "            forceRefresh: true,\n            sahip: sahip\n", "            forceRefresh: true\n", "C"),
     ("M27 Piyasa bölümü Pro'nun adını alır (iki dosya tek sahip)", MARKET, '                    sahip: "piyasa"\n                )', '                    sahip: "pro"\n                )', "C"),
-    ("M23 eksen sabit saat biçimi okur", GRAFIK, "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "AxisValueLabel { Text(verbatim: Date.FormatStyle.HHmm24.format(d)) }", "E"),
+    ("M23 eksen sabit saat biçimi okur", GRAFIK, "Text(verbatim: xLabelFormat.format(d)).font(.caption)", "Text(verbatim: Date.FormatStyle.HHmm24.format(d)).font(.caption)", "E"),
     # KONTROL
     ("KONTROL kesmede yorum satırı", VM, SAHIP_DENETIM, SAHIP_DENETIM + "        // kontrol\n", None),
     ("KONTROL Pro sahibi her yerde yeniden adlanır", PRO, None, ("\"pro\"", "\"proKok\""), None),

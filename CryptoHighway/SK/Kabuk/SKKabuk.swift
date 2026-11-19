@@ -495,6 +495,12 @@ private struct SKSaatSeridi: View {
     }
 }
 
+/// X420 — saat şeridinin örten payı, dosya dışına (Piyasa'nın toplanmış başı: eriyen alt payda başın son satırı
+/// görünmesin diye toplanma hedefi o kadar ileridedir, `Market.toplanmaHedefPayi`). Tek kaynak `SKSaatSeridi.dolu`.
+enum SKSaatSeridiOlcusu {
+    static var dolu: CGFloat { CGFloat(SKSaatSeridi.dolu) }
+}
+
 private struct SKCubukIcerikteKey: EnvironmentKey { static let defaultValue = false }
 private struct SKItilenEkranKey: EnvironmentKey { static let defaultValue = false }
 private struct SKEtkinCipKey: EnvironmentKey { static let defaultValue: String? = nil }

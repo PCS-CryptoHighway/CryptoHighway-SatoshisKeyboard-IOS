@@ -81,7 +81,8 @@ def main() -> int:
         if not re.search(r"\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.frame\(in: \.named\(Self\.icerikAlani\)\)\.minY \}"
                          r" action: \{ y in\s*(?:guard piyasaGrafikTepesi == 0 else \{ return \}\s*)?piyasaGrafikTepesi = y", m):
             yasa["S1"].append("grafik tepesi içerik koordinatında okunmuyor")
-        if not re.search(r"\n            \}\n            \.coordinateSpace\(\.named\(Self\.icerikAlani\)\)\n        \}", m):
+        if not re.search(r"\n            \}\n            \.coordinateSpace\(\.named\(Self\.icerikAlani\)\)\n"
+                         r"(?:            \.frame\(minHeight: piyasaAsgariIcerik > 0 \? piyasaAsgariIcerik : nil, alignment: \.top\)[^\n]*\n)?        \}", m):
             yasa["S1"].append("`icerikAlani` koordinatı kaydırılan `LazyVStack`e bağlı değil (kaydırınca grafik boyu oynar)")
         k = m.find(".safeAreaInset(edge: .bottom")
         if k < 0 or ".background(Color.rdlDerinlik)" not in m[k:k + 300]:

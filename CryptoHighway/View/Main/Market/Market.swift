@@ -378,6 +378,60 @@ struct Market: View {
         return min(tasarim, max(normalizeHeight(180), sigan))
     }
 
+    // PIYASA-BAS-TOPLANMA:BAS
+    /// X420 (TF 2017 tarama 4 ✗1 · alfa kararı 11-19 «B1»): AX1'de sabit alt blok (beyan şeridi + emir kontrolleri) ekranın
+    /// alt yarısını tutar; baş (çubuk + başlık + skor) açıkken grafiğe ≈ 80 pt kalıyor, altı şeridin arkasında görünüyor,
+    /// Pozisyonlar satırı ve Kapat düğmeleri ekran dışında kalıyordu (`TF-2017-kanit/x420-ax1/celiski/a1`). Sabit bantlar
+    /// KARAR'la yerinde (GEREK-0159 · DERSLER KARAR ek (j)); onun yerine baş TOPLANMIŞ açılır: sayfa bir kez başın boyu
+    /// kadar kaymış başlar (oyuncunun kendi kaydırmasıyla aynı hâl; yukarı kaydırınca baş geri gelir). Tetik ÖLÇÜMDÜR, boy
+    /// adı değil: baş açıkken asgari grafik + sekme başlığı pencereye sığmıyorsa. Ölçü eksikse (0) toplanmaz.
+    static func basToplanir(pencere: CGFloat, grafikTepesi: CGFloat, sekme: CGFloat, bas: CGFloat,
+                            bosluk: CGFloat, asgariGrafik: CGFloat) -> Bool {
+        guard pencere > 0, grafikTepesi > 0, sekme > 0, bas > 0, asgariGrafik > 0 else { return false }
+        return pencere - grafikTepesi - bosluk - sekme < asgariGrafik
+    }
+    /// X420 Ş3 (alfa denetimi 11-19, kare `x420-ax1/sart/once-tr-AX1-tepe`): toplanmış açılışta skor satırı («5.089 · $127,15»)
+    /// saatin altında yarım görünüyordu. İki kök, iki kural:
+    /// (1) HEDEF PAYI — baş `baş` kadar kayınca alt kenarı saat şeridinin ALT kenarındadır; şerit yalnız üst `dolu` oranında
+    ///     örter (`SKSaatSeridi`), eriyen alt payında başın son satırı görünür. Hedef `baş + pay`: pay = şeridin eriyen payı
+    ///     (üst güvenli alan × (1 − dolu), yukarı yuvarlı; AX1: 13 pt), aralık çiplerinin tepe boşluğunu (K163: 32) aşmaz —
+    ///     şeridin altına giren yalnız o boşluktur, çipler görünür kalır. Baş içerikle hep 1:1 kayar (plan § 0.3 Chrome;
+    ///     denetim 3: başı son 13 pt'de önden götüren ilk çözüm REDDEDİLDİ), içerikte boşluk yok (denetim 2 şart 3).
+    static func toplanmaHedefPayi(toplanir: Bool, ust: CGFloat, seritDolu: CGFloat, tepeBoslugu: CGFloat) -> CGFloat {
+        guard toplanir, ust.isFinite, ust > 0, seritDolu.isFinite, seritDolu >= 0, seritDolu < 1, tepeBoslugu > 0 else { return 0 }
+        return min((ust * (1 - seritDolu)).rounded(.up), tepeBoslugu.rounded(.down))
+    }
+    /// (2) ASGARİ İÇERİK — sayfa en çok içerik − pencere kadar kayar; içerik kısaysa toplanma içeriğin sonuna dayanıp yarım
+    ///     kalıyordu. Denetim 3 şart 1 (iz ölçüldü 11-19, TR 3/4 · EN 2/4 açılış yarım): eski çözüm eksiği ÖLÇÜLEN içerik
+    ///     boyundan hesaplayıp sona dolgu ekliyordu; `LazyVStack`in bildirdiği boy kuruluşta oynuyor (TR 744 → 563 → 655,
+    ///     gerçek kayma sınırı 189 = 563 − 374 kaldı): geçici uzun ölçüm dolguyu 0'a geri yazıyor, toplanma 13 pt (EN 27)
+    ///     eksik kalıyordu. Şimdi ölçülen içerik boyuna bağlı değil: içeriğe asgari boy verilir = pencere + baş + payın
+    ///     tavanı (aralık çiplerinin tepe boşluğu), yukarı yuvarlı — içerik ne ölçülürse ölçülsün hedef kadar kayar.
+    ///     Toplanmıyorsa ya da ölçü yoksa 0 (asgari yok).
+    static func toplanmaAsgariIcerik(toplanir: Bool, bas: CGFloat, pay: CGFloat, pencere: CGFloat) -> CGFloat {
+        guard toplanir, bas > 0, pencere > 0, pay >= 0, bas.isFinite, pencere.isFinite, pay.isFinite else { return 0 }
+        return (pencere + bas + pay).rounded(.up)
+    }
+    // PIYASA-BAS-TOPLANMA:SON
+    /// X420: açılışta baş toplanır mı — yalnız baş kayabiliyorken (SK · iOS 18+), klavye kapalıyken ve kuruluş bitince
+    /// (son kademe: liste yerindeyken; ölçüldü — sekme başlığının kademesinde içerik kısa, kaydırma ≈ 45 pt'de kırpılıyor).
+    private var acilistaBasToplanir: Bool {
+        guard basUzanir, keyboard.height == 0, kademe >= Self.sonKademe else { return false }
+        return Self.basToplanir(pencere: piyasaPencereBoyu, grafikTepesi: piyasaGrafikTepesi, sekme: piyasaSekmeBoyu,
+                                bas: piyasaBasBoyu, bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))
+    }
+
+    /// X420 Ş3 — toplanan boyutlarda içeriğin asgari boyu (`Market.toplanmaAsgariIcerik`). GÖVDEDE türer, olayla yazılmaz
+    /// (denetim 3 şart 1, iz: `onChange` aynı karede ikinci değişimi düşürüyor — kural doğruya döndüğü kare kaçınca asgari
+    /// boy hiç yazılmıyor, toplanma içeriğin sonunda kalıyordu). Klavyeye bakmaz: klavye açılınca içerik boyu oynamaz
+    /// (pencere ölçüsü klavyede donuk).
+    private var piyasaAsgariIcerik: CGFloat {
+        guard basUzanir, kademe >= Self.sonKademe else { return 0 }
+        let kural = Self.basToplanir(pencere: piyasaPencereBoyu, grafikTepesi: piyasaGrafikTepesi, sekme: piyasaSekmeBoyu,
+                                     bas: piyasaBasBoyu, bosluk: normalizeHeight(6), asgariGrafik: normalizeHeight(180))
+        return Self.toplanmaAsgariIcerik(toplanir: kural, bas: piyasaBasBoyu, pay: normalizeHeight(32), pencere: piyasaPencereBoyu)
+    }
+
     private func mainScrollView(proxy: ScrollViewProxy) -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -449,6 +503,7 @@ struct Market: View {
 
             }
             .coordinateSpace(.named(Self.icerikAlani))
+            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)   // X420 Ş3: içerik hedef kadar kayabilsin (fazlası sonda boş; toplanmıyorsa yok)
         }
         // X321 · Y2 — pencere boyu kaydırmanın kendi çerçevesi: şerit (safeAreaInset) zaten DIŞINDA (11-16 ölçüldü:
         // çerçeve 241→546 pt, şerit 545,6'da). `safeAreaInsets.bottom` de şeridi bildiriyor — ikinci kez düşmek grafiği
@@ -469,6 +524,8 @@ struct Market: View {
         // X400 — başın kayması kabın KENDİ ofsetinden (tepeye göre). iOS 17.6'da okuma yok: baş yerinde durur, içerik
         // altından geçer (boş şerit yine yok).
         .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))
+        // X420 — toplanmış açılış: ölçüler gelince, animasyonsuz (ekran böyle açılır); oyuncu dokununca konum onundur.
+        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, tepeBoslugu: normalizeHeight(32), asgariIcerik: piyasaAsgariIcerik, kayma: basKayma))
         .refreshable {
             await handlePullToRefresh()
         }
@@ -891,6 +948,86 @@ struct PiyasaBasOkuyucu: ViewModifier {
             }
         } else {
             content
+        }
+    }
+}
+
+/// X420 — toplanmış açılış (`Market.basToplanir`): kap hedef (`baş + pay`, `Market.toplanmaHedefPayi`) kadar kaymış başlar
+/// (oyuncu dokunana dek). Animasyon yok; baş `PiyasaBasOkuyucu` üstünden kendi kanalıyla 1:1 kayar. iOS 17'de hiçbir şey
+/// yapmaz (`basUzanir` kapalı).
+///
+/// Denetim 3 şart 1 — «bazen yarım / hiç toplanmıyor» kökü OLAY ZİNCİRİYDİ (iz, 11-19): asgari boy ve «kayabilir» `onChange`
+/// / ölçü eylemleriyle duruma yazılıyor, kaydırma o durumların değişimine bağlıydı; kuruluşta aynı karede iki değişim
+/// gelince SwiftUI ikincisini düşürüyor (asgari boy hiç yazılmadı: EN 2/9 açılış) ya da Bool eski değerde kalıyordu
+/// (kap geri düştü, komut yinelenmedi). Şimdi zincir yok: asgari boy `Market`in gövdesinde türer; burada tek görev var —
+/// kural doğruyken kabın GERÇEK ofsetini (`PiyasaBasKaymasi.ofset`) kısa aralıkla yoklar, hedefin gerisindeyse komutu
+/// yineler. Pencere açılıştan ≈ 2 sn sonra da değişiyor (ölçüldü EN: 374 → 342): görev tetik değişince baştan başlar.
+struct PiyasaBasToplayici: ViewModifier {
+    let toplanir: Bool
+    let boy: CGFloat
+    /// Aralık çiplerinin tepe boşluğu (K163): hedef payının tavanı.
+    let tepeBoslugu: CGFloat
+    /// İçeriğin asgari boyu (`Market.piyasaAsgariIcerik`): yalnız tetik — değişince yoklama baştan başlar.
+    let asgariIcerik: CGFloat
+    let kayma: PiyasaBasKaymasi
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.modifier(Govde(toplanir: toplanir, boy: boy, tepeBoslugu: tepeBoslugu, asgariIcerik: asgariIcerik, kayma: kayma))
+        } else {
+            content
+        }
+    }
+
+    @available(iOS 18.0, *)
+    private struct Govde: ViewModifier {
+        let toplanir: Bool
+        let boy: CGFloat
+        let tepeBoslugu: CGFloat
+        let asgariIcerik: CGFloat
+        /// Gözlenmez (yayını gövdeye gelmez): yalnız yoklamada okunur.
+        let kayma: PiyasaBasKaymasi
+        /// Kabın üst güvenli alanı (saat şeridinin boyu): hedef payının girdisi.
+        @State private var ust: CGFloat = 0
+        @State private var konum = ScrollPosition()
+        /// Oyuncu kaydırmaya dokundu: bundan sonra konum onundur, toplanma yeniden uygulanmaz.
+        @State private var dokunuldu = false
+
+        private var hedef: CGFloat {
+            boy + Market.toplanmaHedefPayi(toplanir: toplanir, ust: ust, seritDolu: SKSaatSeridiOlcusu.dolu, tepeBoslugu: tepeBoslugu)
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .scrollPosition($konum)
+                .onScrollGeometryChange(for: CGFloat.self) { g in
+                    g.contentInsets.top
+                } action: { _, yeni in
+                    ust = yeni
+                }
+                .onScrollPhaseChange { _, yeni in
+                    if yeni == .interacting { dokunuldu = true }
+                }
+                .task(id: Tetik(toplanir: toplanir, boy: boy, ust: ust, asgari: asgariIcerik)) {
+                    guard toplanir, boy > 0 else { return }
+                    for _ in 0..<Self.yoklamaSayisi {
+                        if Task.isCancelled || dokunuldu { return }
+                        let h = hedef
+                        if kayma.ofset < h - 1 { konum.scrollTo(y: h) }
+                        try? await Task.sleep(for: Self.yoklamaArasi)
+                    }
+                }
+        }
+
+        /// Yoklama: tetik her değiştiğinde bu kadar, bu aralıkla (≈ 4 sn; açılışta ölçülen yerleşme ≈ 2,5 sn).
+        private static let yoklamaSayisi = 16
+        private static let yoklamaArasi: Duration = .milliseconds(250)
+
+        private struct Tetik: Equatable {
+            let toplanir: Bool
+            let boy: CGFloat
+            let ust: CGFloat
+            let asgari: CGFloat
         }
     }
 }

@@ -75,6 +75,102 @@ enum SKGrafikEksenIsaretleri {
 
     static func sinir(_ c: Cozunurluk) -> Int { c == .gunSaat ? enCokGenis : enCok }
 
+    // EKSEN-SOZ-SEYRELTME:BAS
+    /// X420 Ş2 (alfa denetimi 11-19; tabanda da var: `x420-ax1/celiski/a2-kaydirma-grafikten` «16:… 16:… 16:… 16:50»):
+    /// eksen sözü metin boyuyla büyür, eksenin eni büyümez — AX1'de beş söz sığmıyor, Swift Charts sığmayanı «18:…» diye
+    /// kısaltıyordu. İşaretler (çizgi + çentik) AYNEN kalır; SÖZ seyrelir: her `k`. işaret söz taşır, `k` sözlerin toplam
+    /// eninin eksene sığdığı en küçük adım. Ölçü L'deki söz eni cinsinden: `yaziOlcegi` = sözün yazı boyu / L'deki boyu
+    /// (AX1 ≈ 1,67), kapasite `sozKapasitesi` (ölçüldü: AX1'de dört söz sığdı = 6,7, beşincisi kısaldı = 8,3). Sayım SON
+    /// işaretten geriye: en yeni an hep sözlüdür. L'de (ölçek 1) her işaret sözlü — bugünkü görünüm aynen.
+    static let sozKapasitesi = 6.5
+    static func sozAdimi(sayi: Int, cozunurluk: Cozunurluk, yaziOlcegi: Double) -> Int {
+        guard sayi > 1, yaziOlcegi.isFinite, yaziOlcegi > 1 else { return 1 }
+        let kapasite = sozKapasitesi * Double(sinir(cozunurluk)) / Double(enCok)
+        var k = 1
+        while k < sayi, (Double(sayi) / Double(k)).rounded(.up) * yaziOlcegi > kapasite { k += 1 }
+        return k
+    }
+    static func sozluler(_ anlar: [Date], cozunurluk: Cozunurluk, yaziOlcegi: Double) -> [Date] {
+        let k = sozAdimi(sayi: anlar.count, cozunurluk: cozunurluk, yaziOlcegi: yaziOlcegi)
+        return anlar.enumerated().filter { (anlar.count - 1 - $0.offset) % k == 0 }.map(\.element)
+    }
+    // EKSEN-SOZ-SEYRELTME:SON
+
+    // EKSEN-SOZ-YERI:BAS
+    /// X420 denetim 2 şart 4 (#259, 11-19; tabanda ve L'de de var): `sozluler` en yeni anı sözlü seçiyor, ama Swift Charts
+    /// çizim alanının sağ kenarından taşan sözü HİÇ basmıyordu (EN AX1 «20:10 · 20:14», 20:18 sözsüz; L'de beşinci işaret
+    /// sözsüz) ve doğal enindeki sözü komşu işaretin payında kırpıyordu («20:3▌»). Sözü grafik kendi basar
+    /// (`CandleStickGraph` › `eksenSozleri`); yeri bu kuraldan: söz işaretin `bosluk` kadar sağında başlar, grafiğin
+    /// (Y ekseni payı dahil) sağ kenarını aşacaksa sola çekilir — sağ kenarı grafiğin kenarına oturur. Hiç düşmez.
+    /// Ölçü yoksa işaretin yanı.
+    static let sozBoslugu = 4.0
+    static func sozSolu(isaret: Double, soz: Double, en: Double, bosluk: Double = sozBoslugu) -> Double {
+        guard isaret.isFinite, soz.isFinite, en.isFinite, soz > 0, en > 0 else { return isaret.isFinite ? max(0, isaret + bosluk) : 0 }
+        return max(0, min(isaret + bosluk, en - soz))
+    }
+    // EKSEN-SOZ-YERI:SON
+
+    // FIYAT-ETIKETI-ORTUSU:BAS
+    /// X420 denetim 2 (#259, 11-19; L'de de var): güncel fiyat etiketi («$62.924,78», Y ekseninin üstünde, çizginin
+    /// hizasında) hizasına düşen Y ekseni sözünü yarım örtüyordu («63.100,00» etiketin altından taşıyordu). Etiketin
+    /// hizasındaki söz basılmaz (o hizanın fiyatını etiket söylüyor); ızgara çizgisi ve çentik kalır. Örtüşme = iki
+    /// kutunun dikey mesafesi yarı boylarının toplamından küçük: `|değer − fiyat| / aralık × çizim boyu < (söz + etiket) / 2`.
+    /// Ölçü yoksa (ilk kare) örtüşme sayılmaz: söz basılır.
+    /// Denetim 4 (b): `sozBoyu` sözün MÜREKKEP boyudur (rakam boyu + nefes), satır boyu değil — satır kutusu etikete
+    /// değse de rakamı değmeyen söz basılır (grafik `eksenSozMurekkebi` verir).
+    static func fiyatEtiketiOrter(deger: Double, fiyat: Double?, aralik: Double, cizimBoyu: Double, sozBoyu: Double, etiketBoyu: Double) -> Bool {
+        guard let fiyat, deger.isFinite, fiyat.isFinite, aralik.isFinite, aralik > 0, cizimBoyu.isFinite, cizimBoyu > 0,
+              sozBoyu > 0, etiketBoyu > 0 else { return false }
+        return abs(deger - fiyat) / aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2
+    }
+    // FIYAT-ETIKETI-ORTUSU:SON
+
+    // FIYAT-ETIKETI-BANDI:BAS
+    /// X420 denetim 4 (a) (#259, 11-19): güncel fiyat etiketi Y ekseni bandının başında durur ve sözden geniştir (kalın +
+    /// `$` + iç pay) → grafiğin sağ kenarını aşar. Swift Charts bandı en geniş sözden biraz geniş tutar (iz: L'de söz 55,7 →
+    /// bant 62; yer tutucu 61 → bant 69; etiket bandın ≈ 1 pt içinde başlar) — `bantPayi` bunun temkinli payı.
+    /// Etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa etiket kırpılmıyordur (L: 73,7 − 55,7 = 18 ≤ 16,7 + 4):
+    /// bant açılmaz (0), çizim alanı daralmaz. Sığmıyorsa (AX1: 120 − 94,7 = 25,3; etiket ekranın kenarında kırpılıyordu)
+    /// yer tutucu = etiket − kenar boşluğu − bant payı + kenar payı → etiket pencerenin kenarına `kenarPayi`ndan fazla
+    /// yaklaşmaz. Ölçü yoksa (ilk kare) 0: bant sözün eninde.
+    static let etiketKenarPayi = 4.0
+    static let etiketBantPayi = 4.0
+    static func etiketBantEni(etiket: Double, soz: Double, grafikSagi: Double, pencere: Double,
+                              kenarPayi: Double = etiketKenarPayi, bantPayi: Double = etiketBantPayi) -> Double {
+        guard etiket.isFinite, soz.isFinite, grafikSagi.isFinite, pencere.isFinite, etiket > 0, soz > 0, grafikSagi > 0, pencere > 0 else { return 0 }
+        let kenar = max(0, pencere - grafikSagi)
+        if etiket - soz <= kenar + bantPayi { return 0 }
+        return max(0, etiket - kenar - bantPayi + kenarPayi)
+    }
+    // FIYAT-ETIKETI-BANDI:SON
+
+    // PENCEREYE-KIRP:BAS
+    /// X420 denetim 4 (3) (#259, 11-19): Swift Charts çizim alanını kırpmaz — görünen pencerenin dışındaki nokta çizim
+    /// alanının dışına (solda kenar boşluğuna, sağda Y ekseni bandına) çizilir. Pencere yeni mumla kayınca eski mumlar
+    /// solda taşıyordu. Seri pencereye kırpılır: içerideki noktalar aynen (sınır dahil); pencereyi KESEN parçanın kenardaki
+    /// değeri doğrusal aradeğerle eklenir (çizgi kenara dek sürer, kenarda biter). `x` artan sıralı. Pencere okunamıyorsa aynen.
+    struct Nokta: Equatable {
+        let x: Double
+        let y: Double
+    }
+    static func pencereyeKirp(_ noktalar: [Nokta], bas: Double, son: Double) -> [Nokta] {
+        guard bas.isFinite, son.isFinite, bas < son else { return noktalar }
+        func kenar(_ a: Nokta, _ b: Nokta, _ x: Double) -> Nokta { Nokta(x: x, y: a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)) }
+        var sonuc: [Nokta] = []
+        sonuc.reserveCapacity(noktalar.count)
+        for i in noktalar.indices {
+            let p = noktalar[i]
+            if i > 0 {
+                let q = noktalar[i - 1]
+                if q.x < bas, p.x > bas { sonuc.append(kenar(q, p, bas)) }
+                if q.x < son, p.x > son { sonuc.append(kenar(q, p, son)) }
+            }
+            if p.x >= bas, p.x <= son { sonuc.append(p) }
+        }
+        return sonuc
+    }
+    // PENCEREYE-KIRP:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)

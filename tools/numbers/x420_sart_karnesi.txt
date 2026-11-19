@@ -1,0 +1,108 @@
+TABAN rc=0 🟢
+✓ A1 sınırda da alt alta: rc=1 iz=S1a yakalandı
+✓ A2 ölçüsüzken alt alta: rc=1 iz=S1a yakalandı
+✓ A3 kopya kısıtlı: rc=1 iz=S1b yakalandı
+✓ A4 kopya görünür: rc=1 iz=S1b yakalandı
+✓ A5 kopya orantılı rakam: rc=1 iz=S1b yakalandı
+✓ A6 satır eni ölçülmez: rc=1 iz=S1b yakalandı
+✓ A7 kopya canlı yüzde: rc=1 iz=S1b yakalandı
+✓ A8 kopya canlı fiyat: rc=1 iz=S1b yakalandı
+✓ A9 ölçü kipi canlı basar: rc=1 iz=S1b yakalandı
+✓ A10 mühür üst satırda: rc=1 iz=S1c yakalandı
+✓ A11 fiyat sıkışır: rc=1 iz=S1c yakalandı
+✓ B1 kapasite 9: rc=1 iz=S2a yakalandı
+✓ B2 sayım baştan: rc=1 iz=S2a yakalandı
+✓ B3 ölçek yok sayılır: rc=1 iz=S2a yakalandı
+✓ B4 gün + saat dar sayılır: rc=1 iz=S2a yakalandı
+✓ B5 ölçek okunmaz: rc=1 iz=S2b yakalandı
+✓ B6 her işaret sözlü: rc=1 iz=S2b yakalandı
+✓ B7 sözsüz çentik uzun (sözün içinden geçer): rc=1 iz=S2b yakalandı
+✓ B8 sözsüz işaret çentiksiz: rc=1 iz=S2b yakalandı
+✓ F1 basamak yok: rc=1 iz=S5a yakalandı
+✓ F2 L'de de basamak: rc=1 iz=S5a yakalandı
+✓ F3 son basamak tabanda kalır: rc=1 iz=S5a yakalandı
+✓ F4 artan sıra: rc=1 iz=S5a yakalandı
+✓ F5 şerit doğrudan kayar: rc=1 iz=S5b yakalandı
+✓ F6 basamak sayılmaz: rc=1 iz=S5b yakalandı
+✓ F7 son basamak denenmez: rc=1 iz=S5b yakalandı
+✓ F8 oran sabit 1: rc=1 iz=S5b yakalandı
+✓ F9 başka içerik: rc=1 iz=S5b yakalandı
+✓ E1 hiç örtmez: rc=1 iz=S6a yakalandı
+✓ E2 sınırda da örter: rc=1 iz=S6a yakalandı
+✓ E3 yalnız söz boyu: rc=1 iz=S6a yakalandı
+✓ E4 ölçüsüzken örter: rc=1 iz=S6a yakalandı
+✓ E5 söz hep basılır: rc=1 iz=S6b yakalandı
+✓ E6 fiyat ilk mumdan: rc=1 iz=S6b yakalandı
+✓ E7 çizim boyu ölçülmez: rc=1 iz=S6b yakalandı
+✓ E8 söz boyu ölçeksiz: rc=1 iz=S6b yakalandı
+✓ E9 etiket payı ayrı sayı: rc=1 iz=S6b yakalandı
+✓ E10 kurala satır boyu: rc=1 iz=S6b yakalandı
+✓ E11 mürekkep ölçeksiz: rc=1 iz=S6b yakalandı
+✓ E12 örtülen söz ters: rc=1 iz=S6b yakalandı
+✓ G1 bant hep etiket kadar: rc=1 iz=S7a yakalandı
+✓ G2 kenar payı yok sayılır: rc=1 iz=S7a yakalandı
+✓ G3 sınırda da açılır: rc=1 iz=S7a yakalandı
+✓ G4 ölçüsüzken açılır: rc=1 iz=S7a yakalandı
+✓ G5 kenar payı 0: rc=1 iz=S7a yakalandı
+✓ G5b bant payı 0 (L'de daralır): rc=1 iz=S7a yakalandı
+✓ G6 sözde yer tutucu yok: rc=1 iz=S7b yakalandı
+✓ G7 yer tutucu boylu: rc=1 iz=S7b yakalandı
+✓ G8 yer tutucu yalnız örtülmeyen sözde: rc=1 iz=S7b yakalandı
+✓ G9 en kuraldan değil: rc=1 iz=S7b yakalandı
+✓ G10 söz eni sayılmaz: rc=1 iz=S7b yakalandı
+✓ G11 grafiğin sağı ölçülmez: rc=1 iz=S7b yakalandı
+✓ G12 etiket canlı fiyattan ölçülür: rc=1 iz=S7b yakalandı
+✓ G13 etiket kopyası orantılı rakam: rc=1 iz=S7b yakalandı
+✓ G14 etiket kopyası kısıtlı: rc=1 iz=S7b yakalandı
+✓ G15 söz kopyası kalın punto: rc=1 iz=S7b yakalandı
+✓ G16 söz eni ölçülmez: rc=1 iz=S7b yakalandı
+✓ G17 etiket iç payı ayrı: rc=1 iz=S7c yakalandı
+✓ G18 çizim ayrı tanımdan: rc=1 iz=S7c yakalandı
+✓ G19 etiket küçülür: rc=1 iz=S7c yakalandı
+✓ G20 kopya ince punto: rc=1 iz=S7c yakalandı
+✓ H1 kenar noktası eklenmez: rc=1 iz=S8a yakalandı
+✓ H2 sol kenar kırpılmaz: rc=1 iz=S8a yakalandı
+✓ H3 sağ kenar kırpılmaz: rc=1 iz=S8a yakalandı
+✓ H4 kenar değeri aradeğersiz: rc=1 iz=S8a yakalandı
+✓ H5 sınırdaki nokta düşer: rc=1 iz=S8a yakalandı
+✓ H6 seri kırpılmadan çizilir: rc=1 iz=S8b yakalandı
+✓ H7 pencere bütün veri: rc=1 iz=S8b yakalandı
+✓ H8 son nokta hep çizilir: rc=1 iz=S8b yakalandı
+✓ H9 kırpma kuraldan değil: rc=1 iz=S8b yakalandı
+✓ H10 fiyat çizgisi nokta koşulunda: rc=1 iz=S8b yakalandı
+✓ D1 söz sağdan taşar: rc=1 iz=S4a yakalandı
+✓ D2 boşluk yok: rc=1 iz=S4a yakalandı
+✓ D3 soldan taşar: rc=1 iz=S4a yakalandı
+✓ D4 yer tutucu görünür: rc=1 iz=S4b yakalandı
+✓ D5 yer tutucu enli: rc=1 iz=S4b yakalandı
+✓ D6 görünen söz yok: rc=1 iz=S4b yakalandı
+✓ D7 söz doğal eninde değil: rc=1 iz=S4b yakalandı
+✓ D8 yeri kuraldan değil: rc=1 iz=S4b yakalandı
+✓ D9 en yalnız çizim alanı: rc=1 iz=S4b yakalandı
+✓ D10 söz küçülür: rc=1 iz=S4b yakalandı
+✓ C1 pay bütün üst güvenli alan: rc=1 iz=S3a yakalandı
+✓ C2 toplanmazken de pay: rc=1 iz=S3a yakalandı
+✓ C3 pay aşağı yuvarlanır: rc=1 iz=S3a yakalandı
+✓ C4 tepe boşluğu tavanı yok: rc=1 iz=S3a yakalandı
+✓ C5 asgari payı saymaz: rc=1 iz=S3b yakalandı
+✓ C6 toplanmazken de asgari: rc=1 iz=S3b yakalandı
+✓ C7 asgari aşağı yuvarlanır: rc=1 iz=S3b yakalandı
+✓ C8 asgari pencereyi saymaz: rc=1 iz=S3b yakalandı
+✓ C25 asgari kuralın sayısı ayrışır (180 → 250): rc=1 iz=S3c yakalandı
+✓ C9 içerik asgari boyu almaz: rc=1 iz=S3c yakalandı
+✓ C10 içerikte üst boşluk: rc=1 iz=S3c yakalandı
+✓ C11 sonda ölçüme bağlı dolgu: rc=1 iz=S3c yakalandı
+✓ C12 başın kanalı pay ekler: rc=1 iz=S3c yakalandı
+✓ C13 hedef yalnız baş: rc=1 iz=S3c yakalandı
+✓ C14 komut tek atım: rc=1 iz=S3c yakalandı
+✓ C15 dokunuştan sonra da yineler: rc=1 iz=S3c yakalandı
+✓ C16 ofsete bakmadan kaydırır: rc=1 iz=S3c yakalandı
+✓ C17 asgari boy duruma taşınır: rc=1 iz=S3c yakalandı
+✓ C18 asgari klavyeye bakar: rc=1 iz=S3c yakalandı
+✓ C19 asgarinin payı 0: rc=1 iz=S3c yakalandı
+✓ C20 şerit oranı elle: rc=1 iz=S3c yakalandı
+✓ C21 animasyonlu: rc=1 iz=S3c yakalandı
+✓ C22 kurala bakmaz: rc=1 iz=S3c yakalandı
+✓ C23 asgari tetikte yok: rc=1 iz=S3c yakalandı
+✓ C24 kanal gözlenir: rc=1 iz=S3c yakalandı
+✅ X420 ŞART MUTASYON 106/106 · geri yüklemede nöbet YEŞİL

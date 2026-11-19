@@ -1,4 +1,4 @@
-1813
+1812
 # dinamik_tip_guard tabanı — SABİT PUNTO SİTESİ (`.font(.system(size:` + `.font(.inter(`).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: nöbet düşen sayıyı kendisi kilitler.
 #
@@ -31,3 +31,4 @@
 # 2026-11-17 · MANDAL: taban 1828 → 1815 — dinamik_tip_guard otomatik kilitledi.
 # 2026-11-17 · MANDAL: taban 1815 → 1814 — dinamik_tip_guard otomatik kilitledi.
 # 2026-11-17 · MANDAL: taban 1814 → 1813 — dinamik_tip_guard otomatik kilitledi.
+# 2026-11-19 · MANDAL: taban 1813 → 1812 — dinamik_tip_guard otomatik kilitledi.
