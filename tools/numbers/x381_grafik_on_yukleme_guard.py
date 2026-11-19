@@ -18,7 +18,7 @@ gidiyordu ve sunucunun önbelleksiz `GET /market/klines` okuması 2,6–3,7 sn s
   A  ÖMÜRLE BIRAKMA — `al` görevi yalnız `onYuklemeGecerli` ise verir; geçersiz tutulanı bırakır, geçerli olanı BIRAKMAZ
      (ölçüldü: görünüm kurulurken görev yeniden başlıyor; okuyan tüketirse ikinci istek gidiyor). `birak` tutulanı bırakır.
   Y  GRAFİK — `yukle()` görevi `try? await` ile bekler (hata → bugünkü istek), iptali yoklar, BIRAKMAZ; kendi `klines`
-     isteği yerinde. X287 düzeltme okuması uyandırmadan önce `birak` der (düzeltme ağdan). `al(` · `birak(` · `baslat(`
+     isteği yerinde. X287 düzeltmesi doğunca `birak` (düzeltme okuması ağdan; x287 nöbetinin görev çapası aynen). `al(` · `birak(` · `baslat(`
      uygulamada birer yerde çağrılır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
@@ -162,8 +162,8 @@ def main() -> int:
         yasa["Y"].append("yukle: ön yükleme `try?` ile beklenmeli, iptal yoklanmalı, okuyan BIRAKMAMALI, kendi isteği yerinde kalmalı")
     if "SKGrafikOnYukleme.birak" in y:
         yasa["Y"].append("yukle: okuyan ön yüklemeyi bırakmamalı (yeniden başlayan görev ikinci isteği atar)")
-    if not re.search(r"duzeltme = nil\s*SKGrafikOnYukleme\.birak\(\)\s*if etkin \{ uyandirma \+= 1 \}", g):
-        yasa["Y"].append("X287 düzeltme okuması ön yüklemeyi bırakmadan uyandırıyor (düzeltme ağdan gelmeli)")
+    if ".onChange(of: duzeltme) { _, d in if d != nil { SKGrafikOnYukleme.birak() } }" not in g:
+        yasa["Y"].append("X287 düzeltmesi doğunca ön yükleme bırakılmıyor (düzeltme okuması ağdan gelmeli)")
     tum = ""
     for p in sorted(U.rglob("*.swift")):
         try:

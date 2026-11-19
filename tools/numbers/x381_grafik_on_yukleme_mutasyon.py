@@ -16,7 +16,7 @@ MUTASYON SINAVI — `x381_grafik_on_yukleme_guard.py` (X381, 2026-11-19)
   M11 açılış ön yüklemeyi bekler · M11b erken dinleme çağrılmaz → B
   M11c tik saati kurulmaz · M11d fiyat deposu kurulmaz      → E
   M12 `yukle` hatada kendi isteğine düşmez (`try`)          → Y
-  M13 `yukle` iptali yoklamaz · M13b okuyan bırakır · M13c düzeltme okuması bırakmaz → Y
+  M13 `yukle` iptali yoklamaz · M13b okuyan bırakır · M13c · M13d düzeltme doğunca bırakmaz → Y
   M14 `yukle` kendi isteğini atmaz (ön yükleme yoksa boş)   → Y
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
@@ -66,7 +66,10 @@ MUT = [
      "                }\n", "Y"),
     ("M13b okuyan bırakır", GRAFIK, "                    try Task.checkCancellation()\n                }\n",
      "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n                }\n", "Y"),
-    ("M13c düzeltme bırakmaz", GRAFIK, "                SKGrafikOnYukleme.birak()   // X381: düzeltme okuması ön yüklemeden beslenmez\n", "", "Y"),
+    ("M13c düzeltme bırakmaz", GRAFIK, ".onChange(of: duzeltme) { _, d in if d != nil { SKGrafikOnYukleme.birak() } }",
+     ".onChange(of: duzeltme) { _, d in if d != nil { } }", "Y"),
+    ("M13d düzeltme düşünce bırakır (doğunca değil)", GRAFIK, ".onChange(of: duzeltme) { _, d in if d != nil { SKGrafikOnYukleme.birak() } }",
+     ".onChange(of: duzeltme) { _, d in if d == nil { SKGrafikOnYukleme.birak() } }", "Y"),
     ("M14 kendi isteği yok", GRAFIK, KENDI, "                    ham = []", "Y"),
 ]
 

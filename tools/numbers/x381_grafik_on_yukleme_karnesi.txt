@@ -19,5 +19,6 @@ TABAN rc=0 🟢
 ✓ M13 iptal yoklanmaz: rc=1 iz=Y yakalandı
 ✓ M13b okuyan bırakır: rc=1 iz=Y yakalandı
 ✓ M13c düzeltme bırakmaz: rc=1 iz=Y yakalandı
+✓ M13d düzeltme düşünce bırakır (doğunca değil): rc=1 iz=Y yakalandı
 ✓ M14 kendi isteği yok: rc=1 iz=Y yakalandı
-✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 21/21 · geri yüklemede nöbet YEŞİL
+✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 22/22 · geri yüklemede nöbet YEŞİL

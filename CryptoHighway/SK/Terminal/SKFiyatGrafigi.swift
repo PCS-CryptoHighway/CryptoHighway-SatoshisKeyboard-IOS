@@ -173,9 +173,11 @@ struct SKFiyatGrafigi: View {
                 if bekle > 0 { try? await Task.sleep(for: .seconds(bekle)) }
                 guard !Task.isCancelled, duzeltme == d else { return }
                 duzeltme = nil
-                SKGrafikOnYukleme.birak()   // X381: düzeltme okuması ön yüklemeden beslenmez
                 if etkin { uyandirma += 1 }
             }
+            // X381: düzeltme bekleyen grafik ön yüklemeden beslenmez — düzeltme okuması sunucudan gelir (ön yükleme o mumun
+            // açılışından ÖNCEKİ önbellek yanıtı olabilir).
+            .onChange(of: duzeltme) { _, d in if d != nil { SKGrafikOnYukleme.birak() } }
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { s in
@@ -255,7 +257,7 @@ struct SKFiyatGrafigi: View {
                     hazir = try? await on.value
                     // Okuyan ön yüklemeyi TÜKETMEZ (ölçüldü: görünüm kurulurken görev yeniden başlıyor ve ikinci istek
                     // gidiyordu); yeniden başlayan görev ömrü içinde aynı okumayı bulur — sunucunun önbelleği de o sürede
-                    // aynı yanıtı verirdi. Düzeltme okuması (X287) ağdan gelmelidir: onu isteyen bırakır (aşağıda).
+                    // aynı yanıtı verirdi. Düzeltme okuması (X287) ağdan gelmelidir: düzeltme doğunca bırakılır (`.onChange(of: duzeltme)`).
                     try Task.checkCancellation()
                 }
                 let ham: [SKKlineMumDTO]
