@@ -1,3 +1,28 @@
+## 2026-11-19 · iOS #259 · X420 · TF 2017 son tarama 4 (bbadec94) AX1: ✗1 çelişkisi çözüldü · ✗Y1 + ✗Y2 onarıldı · dal `sk-x420-ax1-piyasa-2` ← origin/sk 638736ea · worktree `IOS-x420` · **push yok, iniş orkestranın**
+
+**✗1 Piyasa — çelişkinin koşulu (cihaz `SK-ork-2017`, Debug 638736ea tabanlı, TR, SK kabuk, pozisyon yok; kareler `TF-2017-kanit/x420-ax1/celiski/`):**
+
+| Koşul | Sonuç | Kare |
+|---|---|---|
+| Metin boyu uygulama KAPALIYKEN AX1 | açılış görünümü tarama 4'ün ✗ karesiyle AYNI (grafik ≈ 80 pt görünür, altı şeridin arkasında) | `a1-…-acilis` |
+| Metin boyu uygulama AÇIKKEN L → AX1 | aynı görünüm (fark yok) | `b1-tr-L-canli` · `b2-tr-AX1-canli-degisti` |
+| Kaydırma GRAFİKTEN başlar (y ≈ 390 pt) | sayfa KAYAR: baş gider, grafik tam, «Pozisyonlar · Emirler · İşlemler» + Short / Long / Tümünü Kapat görünür | `a2-kaydirma-grafikten` |
+| Kaydırma ALT BLOKTAN başlar (y ≈ 620 pt) | sayfa KAYMAZ (görünüm açılışla aynı) | `a4-kaydirma-alt-kontrollerden` |
+| Pozisyon var (X416 karesi) / yok (bu ölçüm) | ikisinde de kayar | `x416-ax1/sonra/tr-AX1-piyasa-kaydirilmis-1-pozisyon` · `a2` |
+
+- **Hüküm:** X416 ile tarama 4 AYNI ekranı gördü; X416'nın kendi «sonra» açılış karesi (`x416-ax1/sonra/tr-AX1-piyasa-acilis`) tarama 4'ün ✗ karesiyle aynı düzen. Farkı yaratan koşul **kaydırmanın başladığı yer**: AX1'de sabit alt blok (beyan şeridi 6 satır + emir kontrolleri + sekme çubuğu payı) ekranın alt ≈ %51'i (y ≥ ≈ 430 / 874 pt); oradan başlayan kaydırma listeyi oynatmaz. Pozisyon · metin boyunun canlı / kapalı değişmesi · kabuk (iki karede de SK) koşul değil. Classic kabuk ve Release: **ölçülmedi**.
+- **Kök (dosya:satır, taban 638736ea):** `Market.swift:185-188` beyan şeridi `.safeAreaInset(edge: .bottom)` ile kabın dışında + `:190-215` `MarketBottomControls` kabın dışında (`.layoutPriority(1)`, alt pay 82). İkisi de KARAR'la sabit (GEREK-0159 şerit ekranda kalır; DERSLER KARAR ek (j): emir kontrolleri kaydırmaya inmez — X321).
+- **Onarılmadı, KARAR İSTER:** AX1 açılışında grafiğin ≈ 80 pt görünmesi ve alt yarıdan kaydırılamaması. (j) A yolunu kapattı; kalan yollar tasarım kararı: (B1) AX1'de görünür alan grafiğe yetmiyorsa sayfa baş toplanmış açılır (kare `a2` düzeni: grafik + sekmeler + Kapat satırı ilk karede) · (B2) şeritte iz kodu metnin altına (6 → 5 satır; kazanç ≈ 22 pt, tek başına yetmez; x414 A3 çapası değişir). Öneri B1.
+
+**✗Y1 Coin Seç ipucu** — kök `CryptoView.swift:1196-1197` `.lineLimit(1)` + `.minimumScaleFactor(0.85)`. Onarım: sığmazsa sarar (`.fixedSize(horizontal: false, vertical: true)`), küçülmez; söz baytı aynı. Kare `x420-ax1/sonra/`: `tr-AX1-coin-sec` (iki satır, tam) · `en-AX1-coin-select` (iki satır, tam) · `tr-L-coin-sec` (tek satır, eskisi gibi).
+
+**✗Y2 Pro tutarı** — tarama karesinde «-$1.072,69»un son hanesi hapın ALTINDA değil, hapın ≈ 5 pt solunda dik bir kenarda kesik (`son-tarama-bbadec94/tr/w2-AX1-item-terminal`). Kök `CoinValue.swift` tutar metni: orantılı rakamla en tick'te değişir, `.animation(value: change)` çerçeveyi 0,3 sn yürütür, `.skKendiKatmani()` (`drawingGroup`) o sürede yeni rakamı eski ende kırpar. Onarım (X417 kalıbı): katman temsilî enle kurulur (`.frame(minWidth: tutarDogal)` katmandan önce), ölçü kopyası `olcuDizgesi` + `.monospacedDigit()` + `.hidden()`; tick'te ölçüm yok. Yan etki: yüzde hapı artık tick'te sağa sola oynamaz; L'de hap tutarın ayrılan eninden sonra başlar (dar rakamlı tutarda en çok birkaç pt sağda). Kare: `tr-AX1-pro` · `en-AX1-pro` · `tr-L-pro`.
+
+- **Nöbet:** yeni `x420_ax1_guard` (Y1 · Y2a · Y2b · Y2c swiftc 23 dizge), mutasyon **17/17**; `NOBET_TABANI` 674 → 675; `dinamik_tip` tabanı 1813 → 1812. Filo `✅ 675 NÖBET, KIRMIZI YOK`. Debug build `** BUILD SUCCEEDED **` (dylib `7f64b99aa95a`).
+- **Ölçülemedi:** ✗Y2 geçiş anının (0,3 sn) kendisi — durağan karede tutar iki boyda da tam; kırpmanın bittiği kareyle gösterilemedi (kanıt kod sırası + nöbet). L önce / sonra piksel karşılaştırması (canlı fiyat değişiyor). Long $1 aç / Piyasa'dan kapat akışı koşulmadı (✗1 onarılmadı). M0 yan yana alınmadı. Classic · Release · 375 pt.
+- **Cihaz son hâli:** Debug bu dal (dylib `7f64b99aa95a`; #381 onarımı bu derlemede YOK), metin boyu `large`, TR, SK kabuk; pozisyon açılmadı.
+- **Dört başlık:** animasyon — tutar çerçevesi tick'te yürümüyor (rakam geçişi aynı) · ses yok · anatomi — ipucu AX1'de iki satır · oynanış değişmedi.
+
 ## 2026-11-19 · iOS #266 · kayıt sonrası geçiş izin okumasını beklemiyor · dal `sk-266-kayit-gecis` ← bbadec94 · worktree `IOS-266-kayit-gecis` · **push yok, iniş orkestranın**
 
 - **Kapanan aday:** Tur 10 (bu dosyada «Aday (dokunulmadı): `StartView.registerDeviceIfNotificationsAlreadyGranted`…») ve Tur 11 adım 3 («StartView onSignedIn adayına dokunulmadı»).
