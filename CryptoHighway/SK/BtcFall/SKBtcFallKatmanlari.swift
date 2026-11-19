@@ -53,11 +53,17 @@ struct SKBtcFallKatmanlari: View {
             .foregroundStyle(Color.rdlMetinYumusak)
             .multilineTextAlignment(.center)
             .lineLimit(2)
-        SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.start"), bicim: .birincil,
-                      boy: .sabit(genislik: 160, yukseklik: 44), acik: oyun.baslatilabilir) {
-            oyun.basla()
+        // KARAR 167 (2) · #231: modül kapalıysa START yerine TEK yön düğmesi (kapalı yere giden düğme çizilmez).
+        if oyun.baslatmaHatasi == .modulKapali {
+            SKKapaliYonDugmesi(kendi: .btcFall)
+                .padding(.top, normalize(4))
+        } else {
+            SKAksiyonTusu(etiket: SKBtcFallMetin.t("btcfall.start"), bicim: .birincil,
+                          boy: .sabit(genislik: 160, yukseklik: 44), acik: oyun.baslatilabilir) {
+                oyun.basla()
+            }
+            .padding(.top, normalize(4))
         }
-        .padding(.top, normalize(4))
         HStack(spacing: normalizeWidth(6)) {
             SKYuzeyDurumu(metin: baslangicDurumu, renk: oyun.baslatmaHatasi == nil && oyun.baslatilabilir ? .rdlSoluk : .rdlZarar)
             SKBilgiDugmesi(kimlik: "btcfall.page")

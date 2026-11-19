@@ -149,7 +149,7 @@
 "arena.error.copyBlocked" = "This player does not allow copying";
 "arena.error.nothingToCopy" = "This player has no open position to copy";
 "arena.error.notFound" = "This match is not yours or no longer exists";
-"arena.error.closed" = "NOT OPEN ON THIS SERVER";
+"arena.error.closed" = "CLOSED RIGHT NOW";
 "arena.error.network" = "The server did not answer · nothing changed";
 
 /* Blok 456 · I-4 · LEAGUE · AROUND YOU (Server `GET /sk/arena/league`) */

@@ -14,7 +14,7 @@ struct SKInviteGiftKoku: View {
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cekmece.invite.gift", baslik: "INVITE & GIFT",
-                            bilgi: "invite.page", durum: yoklama.durum)
+                            bilgi: "invite.page", durum: yoklama.durum, yol: .inviteGift)
         }
         .skM3KokZemini()
         .task { await yoklama.yokla() }

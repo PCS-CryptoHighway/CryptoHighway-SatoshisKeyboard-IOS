@@ -14,7 +14,7 @@ struct SKTransparencyKoku: View {
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cekmece.transparency", baslik: "TRANSPARENCY",
-                            bilgi: "transparency.page", durum: yoklama.durum)
+                            bilgi: "transparency.page", durum: yoklama.durum, yol: .transparency)
         }
         .skM3KokZemini()
         .task { await yoklama.yokla() }

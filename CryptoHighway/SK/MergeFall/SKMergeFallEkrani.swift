@@ -164,6 +164,7 @@ struct SKMergeFallKurulKarti: View {
         SKYuzeyKarti(baslik: SKMergeFallMetin.t("mf.board.title"), bilgi: "mf.board") {
             if oyun.baglanti == .offline || !SKM3Istemci.istenebilir {
                 SKYuzeyDurumu(metin: oyun.hesap || SKM3Istemci.oturumsuz ? SKM3KokDurumu.hesap.metin : (oyun.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
+                if !(oyun.hesap || SKM3Istemci.oturumsuz) && oyun.kapali { SKKapaliYonDugmesi(kendi: .mergeFall) }   // KARAR 167 (2) · #231
             } else if let k = oyun.kurul {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     HStack(spacing: normalizeWidth(6)) {

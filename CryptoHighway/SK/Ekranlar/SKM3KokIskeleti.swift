@@ -17,6 +17,8 @@
 //  hesap kodu) `.hesap`, cevap yoldayken `.soruluyor`.
 //  Örnek kart, sahte havuz, "yakında" nesri YOK. Nöbet:
 //  `tools/numbers/sk_kok_durum_guard.py`.
+//  KAPALI KÖK (KARAR 167 · #231): `.kapali` hâlinde satırın altında TEK yön
+//  düğmesi (`SKKapaliYonDugmesi`) — rayın ilk açık çipi, yoksa Pro kökü.
 //
 //  ⚠ KİLOMETRE TAŞI OYUNCUYA ÇİZİLMEZ (`sk_insaatci_notu_guard`): hangi
 //    dilimin dolduracağı yalnız bu yorumda yaşar.
@@ -117,6 +119,9 @@ struct SKM3KokIskeleti: View {
     let bilgi: String?
     /// Varsayılan YOK (TF 2009 K1): sormayan kök "çevrimdışı" diyemez.
     let durum: SKM3KokDurumu
+    /// Kökün kendi yolu (rayda çipse) — kapalıyken yön düğmesi kendine gitmesin
+    /// (KARAR 167 · #231). Dünya kökü (KEYBOARD · LEGEND) `nil`.
+    var yol: SKYol? = nil
     /// İtilen ekran kendi başlığını yazar; dünya kökü (Legend) yazmaz —
     /// başlığı SK üst çubuğu taşır.
     var itilen: Bool = true
@@ -141,6 +146,8 @@ struct SKM3KokIskeleti: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             SKYuzeyKarti(baslik: baslik, dilAnahtari: dilAnahtari, bilgi: bilgi) {
                 SKYuzeyDurumu(metin: durum.metin)
+                // KARAR 167 (2): kapalı kök çıkmaz sokak olmaz — TEK düğme, açık bir yere.
+                if durum == .kapali { SKKapaliYonDugmesi(kendi: yol) }
             }
         }
         .padding(normalize(12))

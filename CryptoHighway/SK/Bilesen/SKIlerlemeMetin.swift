@@ -35,7 +35,7 @@ enum SKIlerlemeMetin {
         "ilerleme.adimlar.bitti": "All done. Your quests and your first week keep going from here.",
         "ilerleme.adimlar.bitti.sebep": "Every step on the path is done; the daily quests and the streak carry on.",
         "ilerleme.adimlar.bitti.kapi": "DAILY QUESTS",
-        "ilerleme.adimlar.yok": "No step of the path is open on this server yet.",
+        "ilerleme.adimlar.yok": "No step of the path is open right now.",
         "ilerleme.gold.baslik": "DAILY GOLD",
         "ilerleme.gold.gun": "DAY %d",
         "ilerleme.gold.al": "CLAIM %d GOLD",

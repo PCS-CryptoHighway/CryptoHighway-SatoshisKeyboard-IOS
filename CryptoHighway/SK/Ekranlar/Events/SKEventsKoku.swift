@@ -58,6 +58,7 @@ struct SKEventsKoku: View {
                 }
             case .offline, .bilinmiyor:
                 SKYuzeyDurumu(metin: servis.hesap ? SKM3KokDurumu.hesap.metin : (servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
+                if !(servis.hesap) && servis.kapali { SKKapaliYonDugmesi(kendi: .events) }   // KARAR 167 (2) · #231
             }
         }
     }

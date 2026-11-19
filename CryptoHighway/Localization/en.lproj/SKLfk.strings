@@ -83,7 +83,7 @@
 "lsa.error.open" = "A position is already open in this session";
 "lsa.error.changed" = "The watcher closed this position first";
 "lsa.error.account" = "Create the account before playing";
-"lsa.error.closed" = "NOT OPEN ON THIS SERVER";
+"lsa.error.closed" = "CLOSED RIGHT NOW";
 "lsa.error.network" = "The server did not answer · nothing changed";
 "lsa.board.title" = "TODAY'S LFK BOARD";
 "lsa.board.rank" = "#%1$@ of %2$@ · best %3$@";

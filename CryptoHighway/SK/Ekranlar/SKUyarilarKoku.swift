@@ -15,7 +15,7 @@ struct SKUyarilarKoku: View {
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cip.alerts", baslik: "ALERTS",
-                            bilgi: "notify.page", durum: yoklama.durum)
+                            bilgi: "notify.page", durum: yoklama.durum, yol: .skUyarilar)
         }
         .skM3KokZemini()
         .task { await yoklama.yokla() }

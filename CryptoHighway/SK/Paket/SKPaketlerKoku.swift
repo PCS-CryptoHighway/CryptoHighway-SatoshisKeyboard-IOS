@@ -168,6 +168,8 @@ struct SKPaketlerKoku: View {
                 .padding(RDLOlcu.kartIcBosluk)
                 .cardStyle()
         }
+        // KARAR 167 (2) · #231: bayrak kapalıyken kök çıkmaz sokak olmaz — TEK düğme, açık bir yere.
+        if case .kapali = servis.durum { SKKapaliYonDugmesi(kendi: .skPacks) }
     }
 
     private var durumMetni: String? {

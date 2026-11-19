@@ -150,7 +150,7 @@
 "arena.error.copyBlocked" = "Bu oyuncu kopyalamaya izin vermiyor";
 "arena.error.nothingToCopy" = "Bu oyuncunun kopyalanacak açık pozisyonu yok";
 "arena.error.notFound" = "Bu maç senin değil ya da artık yok";
-"arena.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
+"arena.error.closed" = "ŞU AN KAPALI";
 "arena.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";
 
 /* Blok 456 · I-4 · LEAGUE · AROUND YOU (Server `GET /sk/arena/league`) */

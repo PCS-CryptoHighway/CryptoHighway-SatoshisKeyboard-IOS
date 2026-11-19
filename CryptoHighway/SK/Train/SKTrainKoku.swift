@@ -142,6 +142,7 @@ struct SKTrainKoku: View {
                 }
             } else {
                 SKYuzeyDurumu(metin: kok.durum.metin)
+                if kok.durum == .kapali { SKKapaliYonDugmesi(kendi: nil) }   // KARAR 167 (2) · #231
             }
         }
     }

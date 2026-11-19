@@ -19,7 +19,7 @@
 "ilerleme.adimlar.bitti" = "Hepsi bitti. Görevlerin ve ilk haftan buradan sürer.";
 "ilerleme.adimlar.bitti.sebep" = "Yoldaki her adım bitti; günlük görevler ve Streak sürer.";
 "ilerleme.adimlar.bitti.kapi" = "GÜNLÜK GÖREVLER";
-"ilerleme.adimlar.yok" = "Bu sunucuda yolun henüz açık adımı yok.";
+"ilerleme.adimlar.yok" = "Yolun şu an açık adımı yok.";
 
 /* Günlük gold */
 "ilerleme.gold.baslik" = "GÜNLÜK GOLD";
