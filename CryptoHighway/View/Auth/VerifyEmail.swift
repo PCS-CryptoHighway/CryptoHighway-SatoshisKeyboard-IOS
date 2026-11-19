@@ -28,7 +28,9 @@ struct VerifyEmail: View {
     // DENETİM FIX 3 — resend in-flight kilidi (aşağıda gerekçe).
     @State private var isResending: Bool = false
     
-    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    // X419 (#183) — `@State`: düz `let` iken struct her yeniden kurulumda yeni yayıncı doğurur,
+    // `.onReceive` yeniden abone olur ve tik dolmayabilir (TopNavigatorBar'da 100 sn'de 0 tik ölçüldü).
+    @State private var ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     
     var body: some View {
         GeometryReader { _ in

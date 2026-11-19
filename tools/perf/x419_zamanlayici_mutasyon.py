@@ -26,6 +26,8 @@ AUO = C + "View/Auth/AuthOptions.swift"
 PS = C + "ViewModel/MarketVM/PriceStore.swift"
 
 TP = "Timer.publish(every: 15, on: .main, in: .common).autoconnect()"
+# Tek çapa: `var body: some View {` TopNavigatorBar'da 5 kez geçer; ekleme bu satırın ARDINA yapılır.
+NOW = "    @State private var nowTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()\n"
 
 MUTANTLAR = [
     ("M1 TopNavigatorBar bakiye tiki düz `let` (X419 kökü geri)", NAV, "@State private var refreshTimer =", "private let refreshTimer =", "Z1"),
@@ -43,14 +45,14 @@ MUTANTLAR = [
      "private let refreshTimer = " + TP + " // @State", "Z1"),
     ("M12 `@State` yalnız dize içinde", NAV, "@State private var refreshTimer = " + TP,
      "private let x419d = \"@State static\"; private let refreshTimer = " + TP, "Z1"),
-    ("M13 hesaplanan özellik her okumada yeni yayıncı", NAV, "    var body: some View {\n",
-     "    private var t2: Publishers.Autoconnect<Timer.TimerPublisher> { " + TP + " }\n    var body: some View {\n", "Z1"),
-    ("M14 örnek yöntemi yayıncı kurar", NAV, "    var body: some View {\n",
-     "    private func t3() -> Publishers.Autoconnect<Timer.TimerPublisher> { " + TP + " }\n    var body: some View {\n", "Z1"),
-    ("M15 kapanışla kurulan düz `let`", NAV, "    var body: some View {\n",
-     "    private let t4 = { " + TP + " }()\n    var body: some View {\n", "Z1"),
-    ("M16 iki satıra bölünmüş düz `let`", NAV, "    var body: some View {\n",
-     "    private let t5 =\n        Timer.publish(every: 15, on: .main, in: .common)\n            .autoconnect()\n    var body: some View {\n", "Z1"),
+    ("M13 hesaplanan özellik her okumada yeni yayıncı", NAV, NOW,
+     NOW + "    private var t2: Publishers.Autoconnect<Timer.TimerPublisher> { " + TP + " }\n", "Z1"),
+    ("M14 örnek yöntemi yayıncı kurar", NAV, NOW,
+     NOW + "    private func t3() -> Publishers.Autoconnect<Timer.TimerPublisher> { " + TP + " }\n", "Z1"),
+    ("M15 kapanışla kurulan düz `let`", NAV, NOW,
+     NOW + "    private let t4 = { " + TP + " }()\n", "Z1"),
+    ("M16 iki satıra bölünmüş düz `let`", NAV, NOW,
+     NOW + "    private let t5 =\n        Timer.publish(every: 15, on: .main, in: .common)\n            .autoconnect()\n", "Z1"),
     ("M17 `ViewModifier` gövdesinde satır içi", NAV, "struct TopNavigatorBar: View {",
      "private struct X419Mod: ViewModifier {\n    func body(content: Content) -> some View { content.onReceive(" + TP + ") { _ in } }\n}\n\nstruct TopNavigatorBar: View {", "Z1"),
     ("M18 görünüm `extension`ında satır içi", NAV, "struct TopNavigatorBar: View {",
@@ -64,8 +66,8 @@ MUTANTLAR = [
     ("K2 `static` fabrika (AuthOptions emsali) korunur", AUO, "    private static let rotationInterval",
      "    private static let x419paylasilan = " + TP + "\n    private static let rotationInterval", None),
     ("K3 ObservableObject sınıfında düz `let` kapsam dışı", PS, "    let tazelikTiki =", "    let x419k = " + TP + "\n    let tazelikTiki =", None),
-    ("K4 görünümün iç sınıfında düz `let` kapsam dışı", NAV, "    var body: some View {\n",
-     "    private final class X419Kutu { let t = " + TP + " }\n    var body: some View {\n", None),
+    ("K4 görünümün iç sınıfında düz `let` kapsam dışı", NAV, NOW,
+     NOW + "    private final class X419Kutu { let t = " + TP + " }\n", None),
 ]
 
 

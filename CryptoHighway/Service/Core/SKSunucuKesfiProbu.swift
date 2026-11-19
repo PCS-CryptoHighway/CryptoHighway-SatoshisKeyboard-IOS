@@ -26,7 +26,9 @@ struct SKSunucuKesfiProbu: View {
     @State private var kaynak = "—"
     @State private var yanit = "…"
     @State private var canli: Bool?
-    private let saat = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    // X419 (#183) — `@State`: düz `let` iken struct her yeniden kurulumda yeni yayıncı doğurur,
+    // `.onReceive` yeniden abone olur ve tik dolmayabilir (TopNavigatorBar'da 100 sn'de 0 tik ölçüldü).
+    @State private var saat = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
