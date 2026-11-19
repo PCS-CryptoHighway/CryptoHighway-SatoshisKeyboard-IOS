@@ -20,7 +20,7 @@
 //  ═══ SAYI ═════════════════════════════════════════════════════════════════
 //  Her sayı sunucunun: `currentStreak` · `todayCounted` · `goldToday` ·
 //  `claimedToday` · `milestones` · `progress`. Okunmadıysa "—", bayrak kapalıysa
-//  "NOT OPEN ON THIS SERVER", ağ yoksa OFFLINE. Gold kutuları `SKSeriGold`
+//  "CLOSED RIGHT NOW", ağ yoksa OFFLINE. Gold kutuları `SKSeriGold`
 //  (sunucunun `streakGold`u ile aynı kaynak) — görünümde formül yok.
 //
 
@@ -170,6 +170,7 @@ struct SKStreakKoku: View {
             case .okunmadi:
                 if let d = durumSatiri(servis.seri) {
                     SKYuzeyDurumu(metin: d.metin)
+                    if d == .kapali { SKKapaliYonDugmesi(kendi: .skStreak) }   // KARAR 167 (2) · #231
                 }
             case .tutuldu(let yarinGold):
                 Text(verbatim: SKIlerlemeMetin.t("ilerleme.cumle.tutuldu", yarinGold))

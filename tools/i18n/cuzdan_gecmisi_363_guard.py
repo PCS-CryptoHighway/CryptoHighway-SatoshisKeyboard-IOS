@@ -595,7 +595,7 @@ def main() -> int:
     # Onay 69 D-2 (orkestra KARARI): 404 hâli ürünün onaylı bayrak-kapalı sözü; bağlama kartı kendi sözünü korur.
     if not re.search(r"servis\.kapali \? SKM3KokDurumu\.kapali\.metin\b", kod):
         bulgu.append("S1 bölümün 404 hâli `servis.kapali ? SKM3KokDurumu.kapali.metin` değil "
-                     "(onay 69 D-2: «BU SUNUCUDA AÇIK DEĞİL», aynı bayrak hareketleri de kapatır)")
+                     "(onay 69 D-2 · KARAR 167: «ŞU AN KAPALI», aynı bayrak hareketleri de kapatır)")
     if '"uyanis.cuzdan.kapali"' in kod:
         bulgu.append("S1 bölüm `uyanis.cuzdan.kapali` («Hesap bağlama henüz açık değil.») basıyor — "
                      "o söz bağlama kartının rolü (onay 69 D-2)")

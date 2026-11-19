@@ -4,7 +4,10 @@
 
 /* Sunucu kapısı — bayrak kapalı çip/satır */
 "kabuk.kapi.kapali" = "CLOSED";
-"kabuk.kapi.ipucu" = "Closed on the server right now";
+"kabuk.kapi.ipucu" = "Closed right now";
+
+/* Kapalı kökün TEK yön düğmesi (KARAR 167 · #231): %@ = gidilecek açık çipin onaylı adı */
+"kabuk.kapali.yon" = "%@ ›";
 
 /* Alt navigatör rozeti (erişilebilirlik) */
 "kabuk.rozet.toplanacak" = "%d to collect";

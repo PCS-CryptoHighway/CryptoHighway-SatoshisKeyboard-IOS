@@ -14,7 +14,7 @@ struct SKVoteKoku: View {
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cip.vote", baslik: "VOTE",
-                            bilgi: "vote.page", durum: yoklama.durum)
+                            bilgi: "vote.page", durum: yoklama.durum, yol: .vote)
         }
         .skM3KokZemini()
         .task { await yoklama.yokla() }

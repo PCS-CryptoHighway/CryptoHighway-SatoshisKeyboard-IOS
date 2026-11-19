@@ -790,6 +790,7 @@ fi
 # 2026-11-20 · orkestra i392 birleştirme 2 (toplu iOS inişi #392): 677 + x420_ax1_guard + x420_sart_guard = 679.
 # 2026-11-20 · iOS sk-h16-cuzdan (#95 · H16): 679 + h16_cuzdan_keys_guard (K1 cüzdan sheet KEYS satırı ACTIVITY üstünde, `SKKeysBicim`, ⓘ craft.lanes · K2 servis kapalı / alan yok → OFFLINE, sayı yok · K3 `providerAlreadyLinked` → `.zatenBagli` · K4 `bagla` sunucu adımına geçer · K5 connect `canAsk` okur · K6 söz = web `token.keysInGame`; mutasyon `h16_cuzdan_keys_mutasyon.py` 12/12) = 680.
 # 2026-11-19 · iOS sk-x419-zamanlayici (X419 · sk-orkestra #183): 674 + x419_zamanlayici_guard (Z1 görünüm/ViewModifier'daki her Timer.publish yayıncısı `@State` ilk değeri ya da `static` üye; düz let/var, hesaplanan özellik, body içi, yöntem yasak · Z0 vakum; 8 yer onarıldı; mutasyon `x419_zamanlayici_mutasyon.py` 25/25) = 675.
+# 2026-11-19 · iOS sk-x231-kapali-kok (sk-orkestra #231 · KARAR 167 · Onay 231 · TF 2017): 674 + x231_kapali_yon_guard (Y1 kapalı kökün TEK yön düğmesi rayın ilk açık çipine, yoksa Pro köküne · Y2 açıklık yalnız CH / kabuk 2 / Train, M3/M4 kökü hedef olmaz · Y3–Y4 20 kök · Y5 iOS yerli söz «şu an», sunucu/henüz 0 · Y6 kilit rozeti yok; mutasyon `x231_kapali_yon_mutasyon.py` 17/17) = 675.
 NOBET_TABANI=680
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

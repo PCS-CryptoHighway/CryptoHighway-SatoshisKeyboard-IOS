@@ -14,7 +14,7 @@ struct SKHallOfChampionsKoku: View {
     var body: some View {
         ScrollView {
             SKM3KokIskeleti(dilAnahtari: "sk.cip.hall.of.champions", baslik: "HALL OF CHAMPIONS",
-                            bilgi: "hall.page", durum: yoklama.durum)
+                            bilgi: "hall.page", durum: yoklama.durum, yol: .hallOfChampions)
         }
         .skM3KokZemini()
         .task { await yoklama.yokla() }

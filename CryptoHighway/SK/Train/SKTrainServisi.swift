@@ -190,7 +190,7 @@ enum SKTrainHatasi: Error, Equatable {
         case .pencereKullanildi: return ("sk.train.hata.PENCERE_KULLANILDI", "This window already has a card.")
         case .kartAcik: return ("sk.train.hata.KART_ACIK", "A card is already open.")
         case .hazirDegil, .bulunamadi: return ("sk.train.kok.kapali", "No lesson is open to play.")
-        case .modulKapali:   return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
+        case .modulKapali:   return ("sk.m3.durum.kapali", "CLOSED RIGHT NOW")
         // Blok 210: hesap isteyen cevap OFFLINE değil — sunucu cevap verdi.
         case .hesapGerekli:  return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .sinirli:       return ("errors.backend.rateLimited", "Too many attempts. Give it a minute and try again.")

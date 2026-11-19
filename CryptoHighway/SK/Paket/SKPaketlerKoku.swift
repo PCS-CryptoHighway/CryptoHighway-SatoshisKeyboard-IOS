@@ -168,6 +168,8 @@ struct SKPaketlerKoku: View {
                 .padding(RDLOlcu.kartIcBosluk)
                 .cardStyle()
         }
+        // KARAR 167 (2) · #231: bayrak kapalıyken kök çıkmaz sokak olmaz — TEK düğme, açık bir yere.
+        if case .kapali = servis.durum { SKKapaliYonDugmesi(kendi: .skPacks) }
     }
 
     private var durumMetni: String? {
@@ -182,7 +184,7 @@ struct SKPaketlerKoku: View {
         case .kapali(let h):
             return h.metin
         case .hazir:
-            return servis.paketler.isEmpty ? AppLocale.t("sk.paket.bos", value: "No packs on this server.") : nil
+            return servis.paketler.isEmpty ? AppLocale.t("sk.paket.bos", value: "No packs right now.") : nil
         }
     }
 

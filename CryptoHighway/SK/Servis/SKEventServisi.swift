@@ -146,7 +146,7 @@ enum SKEventHatasi: Error, Equatable {
         case .cozuldu:     return ("sk.events.hata.cozuldu", "Market already resolved")
         case .bakiyeYok:   return ("sk.events.hata.bakiye", "Not enough virtual dollars")
         case .fiyatYok:    return ("sk.events.hata.fiyat", "Waiting for live price")
-        case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")
+        case .modulKapali: return ("sk.m3.durum.kapali", "CLOSED RIGHT NOW")
         case .hesapGerekli: return ("sk.paket.hata.hesap", "Connect your account with Apple or Google first.")
         case .ulasilamadi: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")
         case .sinirli:     return (SKIstekReddiSatiri.sinirliAnahtar, SKIstekReddiSatiri.sinirliEnYedek)

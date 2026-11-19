@@ -303,6 +303,7 @@ struct SKManipulationEkrani: View {
             default:
                 SKYuzeyKarti(baslik: "MANIPULATION", dilAnahtari: "sk.cip.manipulation", bilgi: "manip.page") {
                     SKYuzeyDurumu(metin: model.durum.satir ?? "")
+                    if case .kapali = model.durum { SKKapaliYonDugmesi(kendi: .manipulation) }   // KARAR 167 (2) · #231
                 }
             }
         }

@@ -83,7 +83,7 @@
 "lsa.error.open" = "Bu seansta zaten açık bir pozisyon var";
 "lsa.error.changed" = "Gözcü bu pozisyonu önce kapattı";
 "lsa.error.account" = "Oynamadan önce hesabı oluştur";
-"lsa.error.closed" = "BU SUNUCUDA AÇIK DEĞİL";
+"lsa.error.closed" = "ŞU AN KAPALI";
 "lsa.error.network" = "Sunucu cevap vermedi · hiçbir şey değişmedi";
 "lsa.board.title" = "BUGÜNÜN LFK TABLOSU";
 "lsa.board.rank" = "%2$@ oyuncu içinde #%1$@ · en iyi %3$@";

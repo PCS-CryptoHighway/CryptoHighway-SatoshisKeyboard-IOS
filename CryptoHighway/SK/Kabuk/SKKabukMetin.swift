@@ -20,7 +20,8 @@ enum SKKabukMetin {
     /// EN KANONİK GÖVDE — `en.lproj/SKKabuk.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
         "kabuk.kapi.kapali": "CLOSED",
-        "kabuk.kapi.ipucu": "Closed on the server right now",
+        "kabuk.kapi.ipucu": "Closed right now",
+        "kabuk.kapali.yon": "%@ ›",
         "kabuk.rozet.toplanacak": "%d to collect",
         "kabuk.rozet.seri": "Streak at risk",
         "kabuk.sayfa.akis": "Real players' big opens and liquidations. No bots, no names.",

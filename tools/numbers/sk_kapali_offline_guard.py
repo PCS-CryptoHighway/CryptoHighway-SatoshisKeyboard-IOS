@@ -5,8 +5,8 @@ TF-203 karesi: `/sk/events` 404 (`SK_EVENTS_ENABLED` kapalı) iken ekran
 "OFFLINE · NOT CONNECTED" diyordu. Sunucu cevap vermişti; özellik kapalıydı.
 Aynı rol: Arcade salonu, MergeFall, BtcFall bitiş satırı, Manipulation board
 kartı, Kaynak İzi ve Fight Arena'nın Kata merdiveni (`available:false` →
-sonsuz iskelet). Doğru söz onaylı `sk.m3.durum.kapali` ("NOT OPEN ON THIS
-SERVER" · "BU SUNUCUDA AÇIK DEĞİL"); LFK `kapali` emsali.
+sonsuz iskelet). Doğru söz onaylı `sk.m3.durum.kapali` ("CLOSED RIGHT NOW" ·
+"ŞU AN KAPALI", KARAR 167 · Onay 231); LFK `kapali` emsali.
 
   O1 · OFFLINE metnini basan her satır (`SKM3KokDurumu.offline.metin` ya da
        `"sk.m3.durum.offline"`) ya aynı satırda kapalı ayrımını taşır

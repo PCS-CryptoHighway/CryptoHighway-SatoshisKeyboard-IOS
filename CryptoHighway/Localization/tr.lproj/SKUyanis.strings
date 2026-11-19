@@ -125,7 +125,7 @@
 "uyanis.arcade.kilitten" = "kilit %@ → kapanış %@";
 "uyanis.arcade.terminal" = "Terminali aç";
 "uyanis.arcade.sonraki" = "Sonraki tur";
-"uyanis.arcade.kapali" = "Arcade turları bu sunucuda henüz açık değil.";
+"uyanis.arcade.kapali" = "Arcade turları şu an kapalı.";
 "uyanis.arcade.kapali.alt" = "İlk strike'ın ve gold'un hesabında.";
 "uyanis.arcade.kapali.alt.goldsuz" = "İlk strike'ın hesabında.";
 "uyanis.arcade.bekliyor" = "Sunucunun turu bekleniyor…";

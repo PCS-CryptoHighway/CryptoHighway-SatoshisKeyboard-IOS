@@ -125,7 +125,7 @@
 "uyanis.arcade.kilitten" = "lock %@ → close %@";
 "uyanis.arcade.terminal" = "Open the terminal";
 "uyanis.arcade.sonraki" = "Next round";
-"uyanis.arcade.kapali" = "Arcade rounds aren't open on this server yet.";
+"uyanis.arcade.kapali" = "Arcade rounds are closed right now.";
 "uyanis.arcade.kapali.alt" = "Your first strike and its gold are on your account.";
 "uyanis.arcade.kapali.alt.goldsuz" = "Your first strike is on your account.";
 "uyanis.arcade.bekliyor" = "Waiting for the server's round…";

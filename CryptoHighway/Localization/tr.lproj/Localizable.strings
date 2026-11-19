@@ -3737,7 +3737,7 @@
 "sk.deneme.bitis.orsagit" = "Quantum Reforge'a git";
 "sk.deneme.bitis.devam" = "Oynamaya devam et";
 "sk.deneme.bitis.kendin" = "Kendi klavyelerin olduğu gibi kalır.";
-"sk.deneme.kusan.kapali" = "Oyun sunucusu terminali şu an kapalı tutuyor.";
+"sk.deneme.kusan.kapali" = "Terminal şu an kapalı.";
 "sk.deneme.gorunum.standard" = "Solmuş plastik, ışık yok.";
 "sk.deneme.gorunum.paragon" = "Metal bir kenar ve tuşların arasında soluk bir amber ışıltı.";
 "sk.deneme.gorunum.ancient" = "Yıpranmış koyu metal, sabit bir ışık.";
@@ -4102,7 +4102,7 @@
 "sk.terminal.grafik.cizimYok" = "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte";
 "sk.terminal.sonGorulenKisa" = "son görülen · %d sn";
 "sk.terminal.baglaniyor" = "Canlı fiyata bağlanıyor · en çok 8 sn";
-"sk.terminal.kapali" = "Terminal bu sunucuda açık değil.";
+"sk.terminal.kapali" = "Terminal şu an kapalı.";
 "sk.terminal.hata.fiyat" = "Besleme çevrimdışı · hiçbir şey açılmadı";
 "sk.terminal.hata.acik" = "Bu klavyede zaten açık bir pozisyon var.";
 "sk.terminal.hata.bakiye" = "Yeterli sanal dolar yok.";
@@ -4363,9 +4363,9 @@
 
 
 /* M3 · I4-B — Manipulation + Token Launch (SKPiyasaServisi · SK/Ekranlar/{Manipulation,Launch}) */
-"sk.m3.durum.kapali" = "BU SUNUCUDA AÇIK DEĞİL";
+"sk.m3.durum.kapali" = "ŞU AN KAPALI";
 "sk.m3.durum.soruluyor" = "BAĞLANIYOR…";
-"sk.m3.durum.acik" = "BAĞLI · BU SUNUCUDA AÇIK";
+"sk.m3.durum.acik" = "BAĞLI · AÇIK";
 "sk.m3.durum.istekReddi" = "İSTEK KABUL EDİLMEDİ";
 /* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
    iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
@@ -4399,7 +4399,7 @@
 "sk.boards.katil.lfa" = "Burada görünmek için bir LFK koşusu ya da odak seansı bitir.";
 "sk.boards.katil.mergeFall" = "Burada görünmek için bir Merge Fall oyunu bitir.";
 "sk.boards.katil.arena" = "Burada görünmek için bir düello ya da Royale maçı bitir.";
-"sk.boards.kurulmamis" = "BU KULVAR BU SUNUCUDA ÇALIŞMIYOR";
+"sk.boards.kurulmamis" = "BU KULVAR ŞU AN ÇALIŞMIYOR";
 "sk.boards.tahtaYok" = "SUNUCU BU KULVAR İÇİN TABLO TUTMUYOR";
 "sk.boards.okunamadi" = "SUNUCUNUN CEVABI OKUNAMADI";
 /* ═══ SK › BOARDS · kesim kayıtları (tur 19, GET /sk/cutoff/history) ═══
@@ -4704,7 +4704,7 @@
 "sk.paket.yukleniyor" = "Paketler yükleniyor…";
 "sk.paket.offline" = "ÇEVRİMDIŞI — sunucuya ulaşılınca paketler açılır.";
 "sk.paket.oturum" = "Paket açmak için giriş yap.";
-"sk.paket.bos" = "Bu sunucuda paket yok.";
+"sk.paket.bos" = "Şu an paket yok.";
 "sk.paket.defter" = "SON AÇILIŞLAR";
 "sk.paket.defterBos" = "Açılışların atışı ve nonce'uyla burada görünür.";
 "sk.paket.satildi" = "geri satıldı";
@@ -4736,7 +4736,7 @@
 "sk.paket.hata.h2o" = "Bu paket için H2O yetmiyor.";
 "sk.paket.hata.geriAlim" = "Bu eşya artık geri satılamaz.";
 "sk.paket.hata.hesap" = "Önce hesabını Apple ya da Google ile bağla.";
-"sk.paket.hata.kapali" = "Paketler bu sunucuda henüz açık değil.";
+"sk.paket.hata.kapali" = "Paketler şu an kapalı.";
 "sk.paket.hata.ag" = "Sunucuya ulaşılamadı. Hiçbir şey düşülmedi.";
 "sk.paket.defterBosBaslik" = "Henüz açılış yok";
 "sk.paket.defterBosKapi" = "Atışlar nasıl doğrulanır ›";

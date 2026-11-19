@@ -349,7 +349,7 @@ enum SKPaketHatasi: Error, Equatable {
         case .hediyeYalnizKozmetik: return SKPaketMetin.t("paket.hata.hediyeKozmetik")
         case .geriAlimKapali: return AppLocale.t("sk.paket.hata.geriAlim", value: "This item can no longer be sold back.")
         case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
-        case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are not open on this server yet.")
+        case .modulKapali: return AppLocale.t("sk.paket.hata.kapali", value: "Packs are closed right now.")
         case .ulasilamadi: return AppLocale.t("sk.paket.hata.ag", value: "Server unreachable. Nothing was charged.")
         case .sinirli: return SKIstekReddiSatiri.sinirliMetin
         case .istekReddi: return SKIstekReddiSatiri.metin

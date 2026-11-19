@@ -111,6 +111,12 @@ enum SKRayKoku {
     /// X367 — çipin dünya içinde açtığı CH ekranı (yerinde istek bunu taşır); M3/M4/kabuk 2/Train kökleri `nil`.
     static func ekran(_ yol: SKYol) -> MainFlowRouter.Screen? { ekranlar[yol] }
 
+    /// KARAR 167 (#231): açıklığı İSTEMCİDE bilinen yer — CH ekranı, kabuk 2 sayfası ya da Train çipi (kapıyı
+    /// `SKKapiDurumu` söyler). M3/M4 modül kökleri bilinmez (bayrakları sunucuda): kapalı kökün yön düğmesi oraya gitmez.
+    static func acikligiBilinir(_ yol: SKYol) -> Bool {
+        ekranlar[yol] != nil || kabuk2Sayfalari.contains(yol) || trainKokleri.contains(yol)
+    }
+
     /// Bu yol bir ray çipi olarak DÜNYA İÇİNDE açılır mı.
     static func icindeAcilir(_ yol: SKYol) -> Bool {
         icerideAcilanlar.contains(yol)

@@ -57,6 +57,7 @@ struct SKLaserEkrani: View {
             case .offline, .bilinmiyor:
                 SKYuzeyKarti(baslik: "LASER", dilAnahtari: "sk.cip.laser", bilgi: "lfa.reflex") {
                     SKYuzeyDurumu(metin: vm.hesap ? SKM3KokDurumu.hesap.metin : (vm.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin))
+                    if !(vm.hesap) && vm.kapali { SKKapaliYonDugmesi(kendi: .laser) }   // KARAR 167 (2) · #231
                 }
             }
         }

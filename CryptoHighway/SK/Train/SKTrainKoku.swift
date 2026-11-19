@@ -12,7 +12,7 @@
 //
 //  ═══ DÜRÜSTLÜK ════════════════════════════════════════════════════════════
 //  Cevap gelene dek CONNECTING…, ulaşılamazsa OFFLINE, bayrak kapalıysa
-//  NOT OPEN ON THIS SERVER, yayında ders yoksa "No lesson is open to play."
+//  CLOSED RIGHT NOW (KARAR 167), yayında ders yoksa "No lesson is open to play."
 //  — hepsi ilk kartın tek satırında, aynı hâl sınıflaması (`SKM3KokDurumu
 //  (trainHatasi:)`). Hata gelince eski cevap SİLİNİR: bayat veri çizilmez.
 //  Veriye bağlı olmayan köprüler (PRACTICE · HELP) her hâlde çizilir —
@@ -142,6 +142,7 @@ struct SKTrainKoku: View {
                 }
             } else {
                 SKYuzeyDurumu(metin: kok.durum.metin)
+                if kok.durum == .kapali { SKKapaliYonDugmesi(kendi: nil) }   // KARAR 167 (2) · #231
             }
         }
     }
