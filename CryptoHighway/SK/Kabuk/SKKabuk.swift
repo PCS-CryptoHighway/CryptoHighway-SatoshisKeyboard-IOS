@@ -495,8 +495,8 @@ private struct SKSaatSeridi: View {
     }
 }
 
-/// X420 denetim 2 şart 3 — saat şeridinin örten payı, dosya dışına (Piyasa'nın toplanmış başı: eriyen alt payda başın
-/// son satırı görünmesin diye baş o kadar önden gider, `Market.toplanmaBasFazlasi`). Tek kaynak `SKSaatSeridi.dolu`.
+/// X420 — saat şeridinin örten payı, dosya dışına (Piyasa'nın toplanmış başı: eriyen alt payda başın son satırı
+/// görünmesin diye toplanma hedefi o kadar ileridedir, `Market.toplanmaHedefPayi`). Tek kaynak `SKSaatSeridi.dolu`.
 enum SKSaatSeridiOlcusu {
     static var dolu: CGFloat { CGFloat(SKSaatSeridi.dolu) }
 }

@@ -16,12 +16,12 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   F5 şerit doğrudan kayar · F6 basamak sayılmaz (hep kayar) · F7 son basamak denenmez · F8 oran sabit 1 · F9 başka içerik → S5b
   E1 hiç örtmez · E2 sınırda da örter · E3 yalnız söz boyu sayılır · E4 ölçüsüzken örter → S6a
   E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı → S6b
-  C1 ekler düşülmez (salınır) · C2 toplanmazken de dolgu · C3 eksik aşağı yuvarlanır → S3b
-  C4 toplanmazken de fazla · C5 aşağı yuvarlanır · C6 fazla = bütün üst güvenli alan · C6b pay baştan eklenir (baş açıkken
-  kayık) · C6c pay sınırsız büyür                                      → S3a
-  C7 dolgu içerikte yok · C7b içerikte üst boşluk (bant geri gelir) · C8 paylar sayılır · C9 dokunuştan sonra da yazılır
-  C10 hedef baş + üst güvenli alan · C11 ölçü gelince boşluk hesaplanmaz · C12 kanal fazlayı katmaz · C13 fazla kanala
-  yazılmaz · C14 fazla 0'a geri yazılır (klavyede baş sıçrar) · C15 şerit oranı elle yazılır · C16 kayabilir durum → S3c
+  C1 pay bütün üst güvenli alan · C2 toplanmazken de pay · C3 pay aşağı yuvarlanır · C4 tepe boşluğu tavanı yok → S3a
+  C5 asgari payı saymaz · C6 toplanmazken de asgari · C7 asgari aşağı yuvarlanır · C8 asgari pencereyi saymaz → S3b
+  C9 içerik asgari boyu almaz · C10 içerikte üst boşluk (bant geri gelir) · C11 sonda ölçüme bağlı dolgu · C12 başın kanalı
+  pay ekler (1:1 değil) · C13 hedef yalnız baş · C14 komut tek atım (yoklanmaz) · C15 dokunuştan sonra da yineler ·
+  C16 ofsete bakmadan kaydırır · C17 asgari boy duruma taşınır (olayla yazılır) · C18 asgari klavyeye bakar · C19 asgarinin
+  payı 0 · C20 şerit oranı elle · C21 animasyonlu · C22 kurala bakmaz · C23 asgari tetikte yok · C24 kanal gözlenir → S3c
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
 """
@@ -94,27 +94,31 @@ MUT = [
     ("D8 yeri kuraldan değil", GRAFIK, "-CGFloat(SKGrafikEksenIsaretleri.sozSolu(isaret: Double(alan.minX + x), soz: Double(s.width), en: Double(en)))", "-(alan.minX + x + 4)", "S4b"),
     ("D9 en yalnız çizim alanı", GRAFIK, "                let en: CGFloat = geo.size.width\n", "                let en: CGFloat = alan.maxX\n", "S4b"),
     ("D10 söz küçülür", GRAFIK, "                                    .foregroundStyle(Color.rdlMetin)\n                                    .fixedSize()\n", "                                    .foregroundStyle(Color.rdlMetin)\n                                    .minimumScaleFactor(0.5)\n                                    .fixedSize()\n", "S4b"),
-    ("C1 ekler düşülmez", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - pencere)).rounded(.up)", "S3b"),
-    ("C2 toplanmazken de dolgu", PIYASA, "guard toplanir, bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "guard bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "S3b"),
-    ("C3 eksik aşağı yuvarlanır", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - ekler - pencere)).rounded(.down)", "S3b"),
-    ("C4 toplanmazken de fazla", PIYASA, "        guard toplanir, ust.isFinite, ust > 0, seritDolu.isFinite,", "        guard ust.isFinite, ust > 0, seritDolu.isFinite,", "S3a"),
-    ("C5 fazla aşağı yuvarlanır", PIYASA, "        return (ust * (1 - seritDolu)).rounded(.up)\n", "        return (ust * (1 - seritDolu)).rounded(.down)\n", "S3a"),
-    ("C6 fazla = bütün üst güvenli alan", PIYASA, "        return (ust * (1 - seritDolu)).rounded(.up)\n", "        return ust.rounded(.up)\n", "S3a"),
-    ("C6b pay baştan eklenir", PIYASA, "        return min(fazla, max(0, ofset - (bas - fazla)))\n", "        return min(fazla, max(0, ofset))\n", "S3a"),
-    ("C6c pay sınırsız", PIYASA, "        return min(fazla, max(0, ofset - (bas - fazla)))\n", "        return max(0, ofset - (bas - fazla))\n", "S3a"),
-    ("C7 dolgu içerikte yok", PIYASA, "                if piyasaToplanmaDolgusu > 0 { Color.clear.frame(height: piyasaToplanmaDolgusu) }\n", "", "S3c"),
-    ("C7b içerikte üst boşluk", PIYASA, "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n",
+    ("C1 pay bütün üst güvenli alan", PIYASA, "return min((ust * (1 - seritDolu)).rounded(.up), tepeBoslugu.rounded(.down))", "return min(ust.rounded(.up), tepeBoslugu.rounded(.down))", "S3a"),
+    ("C2 toplanmazken de pay", PIYASA, "guard toplanir, ust.isFinite, ust > 0, seritDolu.isFinite,", "guard ust.isFinite, ust > 0, seritDolu.isFinite,", "S3a"),
+    ("C3 pay aşağı yuvarlanır", PIYASA, "return min((ust * (1 - seritDolu)).rounded(.up), tepeBoslugu.rounded(.down))", "return min((ust * (1 - seritDolu)).rounded(.down), tepeBoslugu.rounded(.down))", "S3a"),
+    ("C4 tepe boşluğu tavanı yok", PIYASA, "return min((ust * (1 - seritDolu)).rounded(.up), tepeBoslugu.rounded(.down))", "return (ust * (1 - seritDolu)).rounded(.up)", "S3a"),
+    ("C5 asgari payı saymaz", PIYASA, "        return (pencere + bas + pay).rounded(.up)\n", "        return (pencere + bas).rounded(.up)\n", "S3b"),
+    ("C6 toplanmazken de asgari", PIYASA, "guard toplanir, bas > 0, pencere > 0, pay >= 0,", "guard bas > 0, pencere > 0, pay >= 0,", "S3b"),
+    ("C7 asgari aşağı yuvarlanır", PIYASA, "        return (pencere + bas + pay).rounded(.up)\n", "        return (pencere + bas + pay).rounded(.down)\n", "S3b"),
+    ("C8 asgari pencereyi saymaz", PIYASA, "        return (pencere + bas + pay).rounded(.up)\n", "        return (bas + pay).rounded(.up)\n", "S3b"),
+    ("C9 içerik asgari boyu almaz", PIYASA, "            .frame(minHeight: piyasaAsgariIcerik > 0 ? piyasaAsgariIcerik : nil, alignment: .top)\n", "", "S3c"),
+    ("C10 içerikte üst boşluk", PIYASA, "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n",
      "                if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }\n                if acilistaBasToplanir { Color.clear.frame(height: 61) }\n", "S3c"),
-    ("C8 paylar sayılır", PIYASA, "Olcu(icerik: g.contentSize.height, pencere:",
-     "Olcu(icerik: g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom, pencere:", "S3c"),
-    ("C9 dokunuştan sonra da yazılır", PIYASA, "            guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu", "            let d = Market.toplanmaDolgusu", "S3c"),
-    ("C10 hedef baş + üst güvenli alan", PIYASA, "konum.scrollTo(y: h.boy)", "konum.scrollTo(y: h.boy + olcu.ust)", "S3c"),
-    ("C11 ölçü gelince boşluk yok", PIYASA, "                    olcu = yeni\n                    bosluklariYaz()\n", "                    olcu = yeni\n", "S3c"),
-    ("C16 kayabilir ölçüden türemez (baş büyüyünce bayat kalır)", PIYASA, "        private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }\n", "        @State private var kayabilir = true\n", "S3c"),
-    ("C12 kanal fazlayı katmaz", PIYASA, "ham + Market.toplanmaFazlasi(ofset: ham, bas: bas, fazla: fazla)), Self.tavan)", "ham), Self.tavan)", "S3c"),
-    ("C13 fazla kanala yazılmaz", PIYASA, "            kayma.toplanma(bas: boy, fazla: Market.toplanmaBasFazlasi(toplanir: toplanir, ust: olcu.ust, seritDolu: SKSaatSeridiOlcusu.dolu))\n", "", "S3c"),
-    ("C14 fazla 0'a geri yazılır", PIYASA, "        guard bas > 0, fazla > 0, abs(bas - self.bas) >= 1", "        guard abs(bas - self.bas) >= 1", "S3c"),
-    ("C15 şerit oranı elle", KABUK, "static var dolu: CGFloat { CGFloat(SKSaatSeridi.dolu) }", "static var dolu: CGFloat { 0.8 }", "S3c"),
+    ("C11 sonda ölçüme bağlı dolgu", PIYASA, "            .coordinateSpace(.named(Self.icerikAlani))\n", "            .padding(.bottom, toplanmaDolgusu)\n            .coordinateSpace(.named(Self.icerikAlani))\n", "S3c"),
+    ("C12 başın kanalı pay ekler", PIYASA, "        let yeni = min(max(Self.taban, ham), Self.tavan)\n", "        let yeni = min(max(Self.taban, ham + 13), Self.tavan)\n", "S3c"),
+    ("C13 hedef yalnız baş", PIYASA, "            boy + Market.toplanmaHedefPayi(toplanir: toplanir, ust: ust, seritDolu: SKSaatSeridiOlcusu.dolu, tepeBoslugu: tepeBoslugu)\n", "            boy\n", "S3c"),
+    ("C14 komut tek atım", PIYASA, "                    for _ in 0..<Self.yoklamaSayisi {\n", "                    for _ in 0..<1 {\n", "S3c"),
+    ("C15 dokunuştan sonra da yineler", PIYASA, "                        if Task.isCancelled || dokunuldu { return }\n", "                        if Task.isCancelled { return }\n", "S3c"),
+    ("C16 ofsete bakmadan kaydırır", PIYASA, "                        if kayma.ofset < h - 1 { konum.scrollTo(y: h) }\n", "                        konum.scrollTo(y: h)\n", "S3c"),
+    ("C17 asgari boy duruma taşınır", PIYASA, "    private var piyasaAsgariIcerik: CGFloat {\n", "    @State private var piyasaAsgariIcerikDurumu: CGFloat = 0\n    private var piyasaAsgariIcerik: CGFloat {\n", "S3c"),
+    ("C18 asgari klavyeye bakar", PIYASA, "        guard basUzanir, kademe >= Self.sonKademe else { return 0 }\n        let kural =", "        guard basUzanir, keyboard.height == 0, kademe >= Self.sonKademe else { return 0 }\n        let kural =", "S3c"),
+    ("C19 asgarinin payı 0", PIYASA, "bas: piyasaBasBoyu, pay: normalizeHeight(32), pencere: piyasaPencereBoyu)", "bas: piyasaBasBoyu, pay: 0, pencere: piyasaPencereBoyu)", "S3c"),
+    ("C20 şerit oranı elle", KABUK, "static var dolu: CGFloat { CGFloat(SKSaatSeridi.dolu) }", "static var dolu: CGFloat { 0.8 }", "S3c"),
+    ("C21 animasyonlu", PIYASA, "if kayma.ofset < h - 1 { konum.scrollTo(y: h) }", "if kayma.ofset < h - 1 { withAnimation { konum.scrollTo(y: h) } }", "S3c"),
+    ("C22 kurala bakmaz", PIYASA, "                    guard toplanir, boy > 0 else { return }\n", "                    guard boy > 0 else { return }\n", "S3c"),
+    ("C23 asgari tetikte yok", PIYASA, ".task(id: Tetik(toplanir: toplanir, boy: boy, ust: ust, asgari: asgariIcerik)) {", ".task(id: Tetik(toplanir: toplanir, boy: boy, ust: ust, asgari: 0)) {", "S3c"),
+    ("C24 kanal gözlenir", PIYASA, "        /// Gözlenmez (yayını gövdeye gelmez): yalnız yoklamada okunur.\n        let kayma: PiyasaBasKaymasi\n", "        @ObservedObject var kayma: PiyasaBasKaymasi\n", "S3c"),
 ]
 
 

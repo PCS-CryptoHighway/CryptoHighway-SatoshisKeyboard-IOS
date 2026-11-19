@@ -26,8 +26,8 @@ Kanıt `TF-2017-kanit/son-tarama-bbadec94/RAPOR.md:38-39`; kareler `TF-2017-kani
           sığıyorsa (sınır dahil) ve herhangi bir ölçü 0 iken toplanmaz.
        P2 bağ: `acilistaBasToplanir` yalnız `basUzanir` (SK · iOS 18+), klavye kapalı ve kuruluş bitmişken; sayılar
           grafik boyu hesabıyla AYNI (boşluk 6 · asgari 180).
-       P3 uygulayıcı `PiyasaBasToplayici`: oyuncu dokunana dek (`dokunuldu`), içerik başın boyu kadar kayabilecekken, animasyonsuz
-          (`konum.scrollTo(y: boy)`), iOS 17'de hiçbir şey; kaba `PiyasaBasOkuyucu`dan sonra takılır.
+       P3 uygulayıcı `PiyasaBasToplayici`: oyuncu dokunana dek (`dokunuldu`), içerik hedef kadar kayabilecekken, animasyonsuz
+          (`konum.scrollTo(y: h)`), iOS 17'de hiçbir şey; kaba `PiyasaBasOkuyucu`dan sonra takılır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x420_ax1_guard.py · Mutasyon: `x420_ax1_mutasyon.py`.
@@ -165,20 +165,20 @@ def piyasa(yasa, ham: str) -> None:
             or "return min(tasarim, max(normalizeHeight(180), sigan))" not in y:
         yasa["P2"].append("grafik boyu hesabının sayıları değişti (toplanma kuralıyla aynı 6 / 180 olmalı)")
     if not re.search(r"\.modifier\(PiyasaBasOkuyucu\(kayma: basKayma, etkin: cubukIcerikte\)\)\s*"
-                     r"\.modifier\(PiyasaBasToplayici\(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, kayma: basKayma, dolgu: \$piyasaToplanmaDolgusu\)\)", y) \
+                     r"\.modifier\(PiyasaBasToplayici\(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, tepeBoslugu: normalizeHeight\(32\), asgariIcerik: piyasaAsgariIcerik, kayma: basKayma\)\)", y) \
             or y.count("PiyasaBasToplayici(") != 1:
         yasa["P3"].append("`PiyasaBasToplayici` kaba `PiyasaBasOkuyucu`dan hemen sonra, tek yerde takılmalı")
     i = y.find("struct PiyasaBasToplayici: ViewModifier")
     j = y.find("struct PiyasaBasKaymaEfekti", i)
     g = y[i:j] if 0 <= i < j else ""
-    for c, ne in (("if #available(iOS 18.0, *) {\n            content.modifier(Govde(toplanir: toplanir, boy: boy, kayma: kayma, dolgu: $dolgu))\n        } else {\n            content\n        }",
+    for c, ne in (("if #available(iOS 18.0, *) {\n            content.modifier(Govde(toplanir: toplanir, boy: boy, tepeBoslugu: tepeBoslugu, asgariIcerik: asgariIcerik, kayma: kayma))\n        } else {\n            content\n        }",
                    "iOS 17'de hiçbir şey yapmamalı"),
-                  ("private var kayabilir: Bool { boy > 0 && olcu.icerik - olcu.pencere >= boy - 1 }", "içerik hedef (baş) kadar kayabilecekken kaydırmalı (Ş3: paylar sayılmaz, `x420_sart_guard` S3c)"),
-                  (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, dolgu: dolgu), initial: true)", "tetik = kural VE kayabilir (+ başın boyu + dolgu)"),
+                  ("if kayma.ofset < h - 1 { konum.scrollTo(y: h) }", "kap hedefin gerisindeyken kaydırmalı (`x420_sart_guard` S3c)"),
+                  (".task(id: Tetik(toplanir: toplanir, boy: boy, ust: ust, asgari: asgariIcerik))", "tetik = kural + baş + üst güvenli alan + asgari boy"),
                   (".onScrollPhaseChange { _, yeni in\n                    if yeni == .interacting { dokunuldu = true }\n                }",
                    "oyuncu dokununca toplanma bırakılmalı"),
-                  ("guard h.hazir, !dokunuldu else { return }\n                    konum.scrollTo(y: h.boy)",
-                   "oyuncu dokunmadıysa başın boyu kadar kaydırmalı (denetim 2 şart 3: içerikte üst boşluk yok)")):
+                  ("guard toplanir, boy > 0 else { return }\n                    for _ in 0..<Self.yoklamaSayisi {\n                        if Task.isCancelled || dokunuldu { return }",
+                   "kural doğruyken ve oyuncu dokunmadıysa hedefe kaydırmalı")):
         if g.count(c) != 1:
             yasa["P3"].append(f"`PiyasaBasToplayici`: {ne}")
     if "withAnimation" in g or ".animation(" in g:
