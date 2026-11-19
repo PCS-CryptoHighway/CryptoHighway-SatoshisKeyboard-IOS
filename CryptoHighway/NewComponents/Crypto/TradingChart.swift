@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WebKit
 import LightweightCharts
 
 private typealias LCLayoutOptions   = LayoutOptions
@@ -38,6 +39,9 @@ struct TradingChart: UIViewRepresentable {
     /// Grafik motoru (WKWebView içindeki LWC) kurulamadıysa bir kez çağrılır —
     /// çağıran alanı boş bırakmaz, kendi satırını basar (`grafik_yukleme_guard` G3).
     var cizimHatasi: (() -> Void)? = nil
+    /// X381 (denetim 2): grafik motoru yüklendi VE seriye ilk dolu veri yazıldı — bir kez çağrılır. Çağıran o ana dek
+    /// «yükleniyor» satırını tutar (mumlar hazırken WKWebView ≈ 1 sn boş duruyordu; `grafik_yukleme_guard` G5).
+    var ilkCizim: (() -> Void)? = nil
     /// P04 (Blok 531): dokunuşun dikey konumu → fiyat, grafik motorunun KENDİ
     /// ölçeğiyle (`coordinateToPrice`, log ölçek dahil). Boş = çevirici yok.
     var cevirici: SKGrafikCevirici? = nil
@@ -202,6 +206,7 @@ struct TradingChart: UIViewRepresentable {
         context.coordinator.dil = dil
         context.coordinator.bekleyenHane = hane
         context.coordinator.cizimHatasi = cizimHatasi
+        context.coordinator.ilkCizim = ilkCizim
         context.coordinator.seriTuru = seriTuru
         context.coordinator.sonMumGorunumu = sonMumGorunumu
         context.coordinator.sonDegerSoluk = sonDegerSolukHex
@@ -218,6 +223,7 @@ struct TradingChart: UIViewRepresentable {
         coordinator.currentInterval = interval
         coordinator.dil = dil
         coordinator.cizimHatasi = cizimHatasi
+        coordinator.ilkCizim = ilkCizim
         coordinator.olcekDegisti = olcekDegisti
         cevirici?.coordinator = coordinator
 
@@ -358,6 +364,9 @@ struct TradingChart: UIViewRepresentable {
         /// Kurulumda ölçülen hane; yüklemede eksen bununla kurulur.
         var bekleyenHane: Int = 2
         var cizimHatasi: (() -> Void)?
+        /// X381: `TradingChart.ilkCizim`; ilk dolu `setData`da bir kez.
+        var ilkCizim: (() -> Void)?
+        private var ilkCizimBildirildi = false
         weak var chartRef: LightweightCharts?
         var currentInterval: String = ""
         /// Kimlik → çizilen çizgi + son seçenekleri (fark yoksa JS köprüsüne yazılmaz).
@@ -677,6 +686,13 @@ struct TradingChart: UIViewRepresentable {
             })
             yaziliSonMum = candles.last
             kapanislar = candles.map(\.close)
+            // X381 (G5): motor yüklü + seri dolu → çağıranın «yükleniyor» satırı kalkar (bir kez). Köprü yazımı sıraya girer ve
+            // sayfa onu sonraki karede boyar (ölçüldü 11-19: yazımdan boyamaya ≤ 0,85 sn boş alan) → bildirim sayfanın
+            // yazımdan SONRAKİ ikinci karesinde gelir (`requestAnimationFrame` × 2; betikler sırayla koşar).
+            if isLoaded, !candles.isEmpty, !ilkCizimBildirildi {
+                ilkCizimBildirildi = true
+                boyaninca { [weak self] in self?.ilkCizim?() }
+            }
             if uygulananSonDeger != nil || sonDegerCizgisi != nil { sonDegerCizgisiniTasi() }
             if hacim != nil { hacmiUygula(candles) }
             // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
@@ -696,6 +712,17 @@ struct TradingChart: UIViewRepresentable {
             olcegiBildir()
             // X208: canlı fiyat (son değer etiketi) merkez — çizgisiz grafikte de ölçülür.
             DispatchQueue.main.async { [weak self] in self?.eksenGizlemeyiOlc() }
+        }
+
+        /// X381 (G5): sayfa, sıradaki köprü yazımlarını boyadıktan sonra `bitti` (ana iş parçacığı, bir kez). Web görünümü
+        /// bulunamazsa ya da betik düşerse yine çağrılır — «yükleniyor» satırı çizilmiş grafiğin üstünde asılı kalmaz.
+        static let boyamaBetigi = "await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+        private func boyaninca(_ bitti: @escaping () -> Void) {
+            guard let web = chartRef?.subviews.compactMap({ $0 as? WKWebView }).first else {
+                DispatchQueue.main.async(execute: bitti)
+                return
+            }
+            web.callAsyncJavaScript(Self.boyamaBetigi, arguments: [:], in: nil, in: .page) { _ in bitti() }
         }
 
         func updateLast(candle: Candle) {

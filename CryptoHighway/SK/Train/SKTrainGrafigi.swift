@@ -123,6 +123,8 @@ struct SKTrainGrafigi: View {
     /// Ö1 (sk-acilis-perf): grafik görünür olduğu turdan SONRAKİ turda kurulur.
     @State private var grafikHazir = false
     @State private var cizimYok = false
+    /// X381 (denetim 2): Terminal grafiğiyle aynı rol — motor ilk dolu veriyi yazana dek «yükleniyor».
+    @State private var cizildi = false
     @State private var cevrimdisi = false
     /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince; son değer etiketi soluk.
     @State private var sonIslem = false
@@ -182,7 +184,7 @@ struct SKTrainGrafigi: View {
                 DispatchQueue.main.async { Task { await bantlariOlc() } }
             }
             .overlay(alignment: .topLeading) {
-                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !gorunenMumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
+                SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !gorunenMumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok, cizildi: cizildi,
                                         cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
             }
             .onAppear {
@@ -257,6 +259,7 @@ struct SKTrainGrafigi: View {
             TradingChart(candles: gorunenMumlar, symbol: sembol, interval: aralik, dil: AppLocale.paraDili,
                          fiyatCizgileri: cizgiler,
                          cizimHatasi: { cizimYok = true },
+                         ilkCizim: { cizildi = true },
                          cevirici: aktifCevirici,
                          fiyatEkseniOlceklenir: false,
                          seriTuru: seri == .cizgi ? .cizgi(hex: renk.yukselen) : .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen),

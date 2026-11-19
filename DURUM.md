@@ -1,3 +1,13 @@
+## 2026-11-19 · iOS #381 denetim 2 · boş grafik alanı kapandı («mum var ≠ çizildi») · dal `sk-bglan-638` · **push yok, iniş orkestranın**
+
+- **Kusur (denetim 2, gezerken):** Terminal'in ilk karelerinde grafik alanı ≈ 1 sn boştu — ne mum ne «Grafik yükleniyor…».
+- **Kök (izle ölçüldü, `m-yukleniyor/izli/`):** ön yükleme mumları ilk karede hazır getiriyor (`mumVar = true`), katman «mum var» deyip satırı kaldırıyordu; grafik motoru (WKWebView) ise görünümden ≈ 0,7 – 1,0 sn sonra yükleniyor, yazım da bir sonraki karede boyanıyor.
+- **Onarım:** `TradingChart.ilkCizim` — motor yüklü + seri dolu + sayfa yazımı boyadı (`requestAnimationFrame` × 2) → bir kez. `SKGrafikCanlilikKatmani` yeni `cizildi` girdisiyle «mum yok YA DA çizilmedi»de aynı rolün satırını (`sk.terminal.grafik.bekliyor`) basar. Katmanı kullanan iki grafik de bağlandı (rol kuralı): `SKFiyatGrafigi` · `SKTrainGrafigi`. Yeni söz / yeni görünüm yok.
+- **Kare (cihaz `SK-ork-2017`, soğuk açılış, ardışık tek kare ≈ 0,4 sn, yük 59 – 112, dylib `2bb7c0023093`):** 6 / 6 koşuda (3 TR + 3 EN) Terminal'in ilk karesinden mumlara dek her karede satır var, boş kare 0; mum gelince satır yok. Kareler + `zaman.tsv`: `TF-2017-kanit/x381-ilk-acilis/m-yukleniyor/`.
+- **Nöbet + mutasyon:** `grafik_yukleme_guard.py` yeni yasa G5 → `✅ 5 yasa` · `grafik_yukleme_mutasyon.py` → `21/21` (15'i G5) · filo `✅ 676 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **`.
+- **Ölçülemedi:** Train grafiğinde kare (aynı katman, aynı kod yolu; yalnız nöbetle) · 0,4 sn'den kısa boşluk (kare kadansı) · gerçek cihaz.
+- **Ölçüm tuzağı:** oturumun ortak scratchpad `dd` klasörünü başka ajan da kullanıyordu (yanlış build kuruldu, bir tur geçersiz); ölçüm kendi adlı derivedData + kurulu dylib özeti denetimiyle yinelendi.
+
 ## 2026-11-19 · iOS #381 denetim 2 · Ş1 kapandı (depo fiyatı da anı da aynı defter kaydından) · boş grafik alanı AÇIK (devir) · dal `sk-bglan-638` · **push yok**
 
 - **Ş1:** `PriceStore.listenToBackendPrices` çerçevenin fiyatını, anı ise defterden yazıyordu; defter eski damgalı anlık görüntüyle yeni kaydı ezmediği için 60 sn'lik fiyat yeni kaydın anıyla (1 sn yaşında) görünebiliyordu (denetçinin swiftc demosu). Artık ikisi de TEK okumadan (`kayit`): `let price = kayit?.fiyat ?? price` çerçevenin fiyatını gölgeler. Tik saati zaten kaydın fiyatını okuyordu.

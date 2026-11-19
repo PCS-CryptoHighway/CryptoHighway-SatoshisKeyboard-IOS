@@ -124,6 +124,9 @@ struct SKFiyatGrafigi: View {
     /// Grafik motoru kurulamadı (`TradingChart.cizimHatasi`): alan boş kalmaz,
     /// katman satırını basar (`grafik_yukleme_guard` G3/G4).
     @State private var cizimYok = false
+    /// X381 (denetim 2): grafik motoru ilk dolu veriyi yazdı mı (`TradingChart.ilkCizim`). O ana dek katman «yükleniyor» der —
+    /// ön yükleme mumları hazır getirdiği için «mum var» tek başına «çizildi» demek değil (ilk karede ≈ 1 sn boş alan).
+    @State private var cizildi = false
     /// Besleme OFFLINE mı — katman yaprağı yalnız GEÇİŞTE yazar (KARAR 97 soluk).
     @State private var cevrimdisi = false
     /// X249 (S9b): sembol sessiz (LAST TRADE) — katmandan yalnız değişince.
@@ -141,7 +144,7 @@ struct SKFiyatGrafigi: View {
             .frame(height: normalize(240))
             .overlay(alignment: .topLeading) {
                 SKGrafikCanlilikKatmani(sembol: sembol, mumVar: !mumlar.isEmpty, not: yuklemeNotu, cizimYok: cizimYok,
-                                        cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
+                                        cizildi: cizildi, cevrimdisi: $cevrimdisi, sonIslem: $sonIslem)
             }
             .onAppear {
                 gorunur = true
@@ -215,6 +218,7 @@ struct SKFiyatGrafigi: View {
                          tintHex: cevrimdisi ? SKGrafikCanlilikKatmani.solukRenk : SKTemaHex.veri,
                          fiyatCizgileri: olcekliCizgiler,
                          cizimHatasi: { cizimYok = true },
+                         ilkCizim: { cizildi = true },
                          cevirici: cevirici,
                          fiyatEkseniOlceklenir: fiyatEkseniOlceklenir,
                          seriTuru: kaynak == .mum ? .mum(yukselenHex: renk.yukselen, dusenHex: renk.dusen) : .alan,
@@ -541,6 +545,8 @@ struct SKGrafikCanlilikKatmani: View {
     let mumVar: Bool
     let not: SKTerminalHatasi?
     let cizimYok: Bool
+    /// X381 (denetim 2): grafik motoru mumları yazdı mı. Varsayılan YOK — her çağıran kendi grafiğinin hâlini verir.
+    let cizildi: Bool
     /// Grafiğin soluk hâli: yalnız değiştiğinde yazılır (saniyelik okuma burada kalır).
     @Binding var cevrimdisi: Bool
     /// X249 (S9b): sembol sessiz (LAST TRADE) — son değer etiketi başlıktaki fiyatla aynı rolde soluk; yalnız değişince.
@@ -606,9 +612,9 @@ struct SKGrafikCanlilikKatmani: View {
         }
         // X248 (S2): sessiz sembolde mum yokken de yükleme notu / «Grafik yükleniyor…» (ETH ile JUP aynı davranır).
         if cizimYok { return AppLocale.t("sk.terminal.grafik.cizimYok", value: "CHART OFFLINE · live price above") }
-        if !mumVar {
-            if let not { return AppLocale.t(not.metinAnahtari) }
-            // İlk yanıt gelene dek alan boş kalmaz (rol: `sk.terminal.*.bekliyor`).
+        if !mumVar || !cizildi {
+            if !mumVar, let not { return AppLocale.t(not.metinAnahtari) }
+            // İlk yanıt gelene VE grafik motoru onu yazana dek alan boş kalmaz (rol: `sk.terminal.*.bekliyor`; X381 G5).
             return AppLocale.t("sk.terminal.grafik.bekliyor", value: "Loading the chart…")
         }
         return nil

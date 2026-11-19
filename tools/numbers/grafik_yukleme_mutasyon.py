@@ -14,6 +14,7 @@ import grafik_yukleme_guard as g  # noqa: E402
 
 TC = g.TC.read_text(encoding="utf-8")
 FG = g.FG.read_text(encoding="utf-8")
+TG = g.TG.read_text(encoding="utf-8")
 LOC = {d: p.read_text(encoding="utf-8") for d, p in g.LOC.items()}
 
 
@@ -38,11 +39,42 @@ MUTASYONLAR = [
         "            return nil\n"), loc)),
     ("M6 TR anahtarı yok", "G4", lambda tc, fg, loc: (tc, fg, {**loc, "tr": bir(
         loc["tr"], '"sk.terminal.grafik.cizimYok" = "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte";\n', "")})),
+    # ── G5 (X381 denetim 2): mum var ≠ çizildi ──
+    ("M7 koordinatör ilk çizimi bildirmez", "G5", lambda tc, fg, loc: (bir(
+        tc, "boyaninca { [weak self] in self?.ilkCizim?() }", ""), fg, loc)),
+    ("M7b bildirim boyamayı beklemez (yazım anında)", "G5", lambda tc, fg, loc: (bir(
+        tc, "boyaninca { [weak self] in self?.ilkCizim?() }", "DispatchQueue.main.async { [weak self] in self?.ilkCizim?() }"), fg, loc)),
+    ("M7c boyama betiği kare beklemez", "G5", lambda tc, fg, loc: (bir(
+        tc, "requestAnimationFrame(() => requestAnimationFrame(r))", "r()"), fg, loc)),
+    ("M7d betik düşünce bildirim yutulur", "G5", lambda tc, fg, loc: (bir(
+        tc, "{ _ in bitti() }", "{ r in if case .success = r { bitti() } }"), fg, loc)),
+    ("M8 bildirim boş seride de gider", "G5", lambda tc, fg, loc: (bir(
+        tc, "if isLoaded, !candles.isEmpty, !ilkCizimBildirildi {", "if isLoaded, !ilkCizimBildirildi {"), fg, loc)),
+    ("M9 bildirim motor yüklenmeden gider", "G5", lambda tc, fg, loc: (bir(
+        tc, "if isLoaded, !candles.isEmpty, !ilkCizimBildirildi {", "if !candles.isEmpty, !ilkCizimBildirildi {"), fg, loc)),
+    ("M10 kurulum geri çağrıyı koordinatöre vermez", "G5", lambda tc, fg, loc: (bir(
+        tc, "        context.coordinator.ilkCizim = ilkCizim\n", ""), fg, loc)),
+    ("M11 güncelleme geri çağrıyı koordinatöre vermez", "G5", lambda tc, fg, loc: (bir(
+        tc, "        coordinator.ilkCizim = ilkCizim\n", ""), fg, loc)),
+    ("M12 Terminal grafiği ilk çizimi bağlamaz", "G5", lambda tc, fg, loc: (tc, bir(
+        fg, "\n                         ilkCizim: { cizildi = true },", ""), loc)),
+    ("M13 Terminal grafiği çizilmiş doğar", "G5", lambda tc, fg, loc: (tc, bir(
+        fg, "@State private var cizildi = false", "@State private var cizildi = true"), loc)),
+    ("M14 Terminal katmanı hep çizildi sanar", "G5", lambda tc, fg, loc: (tc, bir(
+        fg, "cizildi: cizildi, cevrimdisi", "cizildi: true, cevrimdisi"), loc)),
+    ("M15 katman yalnız mum yokken bekliyor der (eski hâl)", "G5", lambda tc, fg, loc: (tc, bir(
+        fg, "if !mumVar || !cizildi {", "if !mumVar {"), loc)),
+    ("M16 katmanda çizildi varsayılanı var", "G5", lambda tc, fg, loc: (tc, bir(
+        fg, "    let cizildi: Bool\n", "    var cizildi: Bool = true\n"), loc)),
+    ("M17 Train grafiği ilk çizimi bağlamaz", "G5", lambda tc, fg, loc: (tc, fg, loc, bir(
+        TG, "\n                         ilkCizim: { cizildi = true },", ""))),
+    ("M18 Train katmanı hep çizildi sanar", "G5", lambda tc, fg, loc: (tc, fg, loc, bir(
+        TG, "cizimYok: cizimYok, cizildi: cizildi,", "cizimYok: cizimYok, cizildi: true,"))),
 ]
 
 
 def main() -> int:
-    temel = g.denetle(TC, FG, LOC)
+    temel = g.denetle(TC, FG, LOC, TG)
     if temel:
         print(f"🔴 bozulmamış kaynak kırmızı: {temel}")
         return 1

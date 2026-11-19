@@ -23,7 +23,7 @@ Classic Terminal · Pro) boş kaldı; `didFail` gövdesi boştu (yalnız yorum),
 katman da "mum var" sandığı için tek satır basmadı. Başsız Chrome'da aynı JS +
 aynı 127 mum ÇİZİYOR (kare scratchpad) — kusur JS'te değil, köprüde.
 
-═══ DÖRT YASA ═══════════════════════════════════════════════════════════════
+═══ BEŞ YASA ════════════════════════════════════════════════════════════════
   G1 · KURULUŞTA JS YOK — `TradingChart.makeUIView` seçeneklerine JS işlevi
        (`priceFormatter`, `.javaScript(`, `yerellestirme(`) girmez; kurulumda
        yalnız yerel (`LocalizationOptions(locale:`). Biçimleyici yüklemeden
@@ -36,6 +36,15 @@ aynı 127 mum ÇİZİYOR (kare scratchpad) — kusur JS'te değil, köprüde.
        yokken "yükleniyor" (`sk.terminal.grafik.bekliyor`, rol =
        `sk.terminal.*.bekliyor`), çizim düştüyse `sk.terminal.grafik.cizimYok`;
        iki anahtar EN + TR `Localizable.strings`te.
+  G5 · MUM VAR ≠ ÇİZİLDİ (X381 denetim 2, sk-orkestra #381) — ön yükleme mumları
+       ilk karede hazır getirir; grafik motoru (WKWebView) ≈ 1 sn sonra çizer.
+       O arada alan boş kalıyordu (ne mum ne «Grafik yükleniyor…»; kare
+       `k-sartli/son-uc-65f94c44f/k1-h07.22.jpg`). Koordinatör motor yüklü +
+       seri dolu olunca, sayfa yazımı BOYADIKTAN sonra (ölçüldü: yazım ≠ boyama,
+       ≤ 0,85 sn) `ilkCizim`i bir kez çağırır; katmanı kullanan HER
+       grafik (`SKFiyatGrafigi` · `SKTrainGrafigi`, aynı rol) onu bağlar ve
+       katmana `cizildi:` verir; `satir` «mum yok YA DA çizilmedi»de bekliyor
+       satırını basar. `cizildi`nin varsayılanı yoktur (unutan derlenmez).
 
 Çıkış: 0 yeşil · 1 sapma · 2 ölçülemedi (ölçülemedi ≠ temiz).
 Mutasyon sınavı: `python3 tools/numbers/grafik_yukleme_mutasyon.py`.
@@ -49,6 +58,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 TC = KOK / "CryptoHighway" / "NewComponents" / "Crypto" / "TradingChart.swift"
 FG = KOK / "CryptoHighway" / "SK" / "Terminal" / "SKFiyatGrafigi.swift"
+TG = KOK / "CryptoHighway" / "SK" / "Train" / "SKTrainGrafigi.swift"
 LOC = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.strings" for d in ("en", "tr")}
 ANAHTARLAR = ("sk.terminal.grafik.bekliyor", "sk.terminal.grafik.cizimYok")
 
@@ -76,9 +86,10 @@ def govde(t: str, imza: str) -> str | None:
     return None
 
 
-def denetle(tc: str, fg: str, loc: dict[str, str]) -> list[str]:
+def denetle(tc: str, fg: str, loc: dict[str, str], tg: str | None = None) -> list[str]:
     s: list[str] = []
     tc, fg = yorumsuz(tc), yorumsuz(fg)
+    tg = yorumsuz(TG.read_text(encoding="utf-8") if tg is None else tg)
 
     mk = govde(tc, "func makeUIView(")
     if mk is None:
@@ -113,11 +124,40 @@ def denetle(tc: str, fg: str, loc: dict[str, str]) -> list[str]:
         for a in ANAHTARLAR:
             if not re.search(rf'^"{re.escape(a)}" = ".+";\s*$', metin, re.M):
                 s.append(f"G4 · {d}.lproj `{a}` yok")
+
+    # G5 · mum var ≠ çizildi.
+    sd = govde(tc, "func setData(candles: [Candle])")
+    if sd is None or not re.search(
+            r"if isLoaded, !candles\.isEmpty, !ilkCizimBildirildi \{\s*ilkCizimBildirildi = true\s*"
+            r"boyaninca \{ \[weak self\] in self\?\.ilkCizim\?\(\) \}", sd):
+        s.append("G5 · `setData` motor yüklü + seri doluyken `ilkCizim`i (boyamadan sonra, bir kez) çağırmıyor")
+    by = govde(tc, "private func boyaninca(")
+    if by is None or "callAsyncJavaScript(Self.boyamaBetigi" not in by or "{ _ in bitti() }" not in by \
+            or "DispatchQueue.main.async(execute: bitti)" not in by:
+        s.append("G5 · `boyaninca` sayfanın boyamasını beklemiyor ya da düşüşte bildirimi yutuyor (satır asılı kalır)")
+    if 'boyamaBetigi = "await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"' not in tc:
+        s.append("G5 · boyama betiği yazımdan sonraki ikinci kareyi beklemiyor")
+    for imza in ("func makeUIView(", "func updateUIView("):
+        g = govde(tc, imza)
+        if g is None or "oordinator.ilkCizim = ilkCizim" not in g:
+            s.append(f"G5 · `{imza.rstrip('(')}` `ilkCizim`i koordinatöre vermiyor")
+    for ad, kaynak in (("SKFiyatGrafigi", fg), ("SKTrainGrafigi", tg)):
+        if not re.search(r"@State private var cizildi = false", kaynak):
+            s.append(f"G5 · `{ad}` `cizildi` durumu yok ya da `false` doğmuyor")
+        if not re.search(r"TradingChart\((?:[^()]|\([^()]*\))*ilkCizim: \{ cizildi = true \}", kaynak, re.S):
+            s.append(f"G5 · `{ad}` `TradingChart(… ilkCizim:)` bağlamıyor")
+        if not re.search(r"SKGrafikCanlilikKatmani\([^)]*cizildi: cizildi[,)]", kaynak, re.S):
+            s.append(f"G5 · `{ad}` katmana `cizildi:` vermiyor")
+    if not re.search(r"^\s*let cizildi: Bool\s*$", fg, re.M):
+        s.append("G5 · katmanda `let cizildi: Bool` (varsayılansız) yok")
+    if st is not None and not re.search(
+            r'if !mumVar \|\| !cizildi \{\s*if !mumVar, let not \{[^}]*\}\s*return AppLocale\.t\("sk\.terminal\.grafik\.bekliyor"', st):
+        s.append("G5 · katman «mum var ama çizilmedi»de bekliyor satırını basmıyor (boş zemin)")
     return s
 
 
 def main() -> int:
-    for p in (TC, FG, *LOC.values()):
+    for p in (TC, FG, TG, *LOC.values()):
         if not p.is_file():
             print(f"🔴 ÖLÇÜLEMEDİ: {p.relative_to(KOK)} yok")
             return 2
@@ -128,7 +168,7 @@ def main() -> int:
             print(f"🔴 {x}")
         print(f"🔴 grafik_yukleme: {len(s)} SAPMA")
         return 1
-    print(f"✅ grafik_yukleme: 4 yasa tutuyor — kurulumda JS işlevi 0 · biçimleyici yüklemede · düşüş görünür · boş zemin yok · {len(ANAHTARLAR)} anahtar × {len(LOC)} dil")
+    print(f"✅ grafik_yukleme: 5 yasa tutuyor — kurulumda JS işlevi 0 · biçimleyici yüklemede · düşüş görünür · boş zemin yok · mum var ≠ çizildi (2 grafik) · {len(ANAHTARLAR)} anahtar × {len(LOC)} dil")
     return 0
 
 
