@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #405 · ⓘ Terminal feed cümlesi Server #389 (e083b7d9) aynası · dal `sk-ayna-389i` ← origin/sk b8d0a839 · worktree `IOS-ayna-389i` · **push yok, iniş Server #389 ile İKİLİ**
+
+- `SK_SUNUCU_WORKTREE=Server-feed-bilgi python3 tools/sk-bilgi/ayna.py --yaz` → `terminal.icerik.json` + `terminal.icerik.tr.json` `terminal.feed.nasil[2]` («…reconnects after 5 seconds, and each failed try doubles the wait, up to 60 seconds» / «…5 saniye sonra yeniden bağlanır, her başarısız denemede bekleme iki katına çıkar ve en çok 60 saniye olur»); `AYNA.json` iki özet satırı. `cmp` Server dosyalarıyla bayt bayt aynı; `ayna.py --denetle` ✅ taze (38 aynalı · 281 sayfa).
+- Debug ✓, pinler temiz · filo ✅ 679 (yeni nöbet yok). Kare `TF-2017-kanit/x405-ayna-389i-kare/{tr,en}-terminal-feed.png` (`-sk_bilgi terminal.feed`, SK kabuğu): yeni cümle iki dilde ⓘ sayfasında.
+- ⚠ İniş sırası: Server #389 inmeden bu dal inerse `sk_bilgi` aynası (ana Server'a karşı) KIRMIZI olur — ikili iniş şart.
+
 ## 2026-11-19 · iOS #259 alfa kararları (denetim 4 sonrası) · L'de çizim alanı daralmaz · çizgi çizim alanının soluna taşmaz · dal `sk-x420-ax1-piyasa-2` · **push yok, iniş orkestranın**
 
 - **Karar 2 — L'de ≈ 19 pt daralma RED → geri alındı.** Bant artık yalnız etiket KIRPILACAKSA açılır (`SKGrafikEksenIsaretleri.etiketBantEni`): etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa yer tutucu 0. İz (kaldırıldı): L etiket 73,7 · söz 55,7 · grafiğin sağı 385,3 · pencere 402 → 18 ≤ 20,7 → **0** (çizim alanı 306,2 pt, doğal); AX1 120 · 94,7 → 25,3 > 20,7 → yer tutucu 103,3. Bant payı 4 pt ölçüden: Swift Charts bandı sözden geniş tutar (L'de söz 55,7 → bant 62). AX1 daralması ≈ 32 → ≈ 12 pt'ye indi (Y sözü başlangıcı 871 → 835 px).
