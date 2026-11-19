@@ -46,6 +46,13 @@ Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
        S6b bağ: Y ekseninde söz yalnız örtülmüyorsa basılır (ızgara + çentik her işarette); fiyat = son kapanış (etiketin
            çizgisi), aralık = Y ölçeği, çizim alanının boyu ölçülür (`chartPlotStyle`, ≥ 1 pt), söz boyu `.caption2` ile
            ölçekli, etiketin boyu = söz + iki dikey iç pay (etiketin kendi payıyla AYNI sabit).
+  S5 ÜST ÇUBUK ŞERİDİ BÜYÜK YAZIDA SIĞAR (denetim 2; tabanda da var) — AX1'de veri şeridi merdivenin tabanında da sığmıyor,
+     kayan dala düşüyordu: «5.089 gol…» sağ solmanın altında kesik, «İLK GÜN» ekran dışında.
+       S5a kural (swiftc, `SKUstBar.buyukYaziBasamaklari` KOŞAR): yazı büyükken (oran < 1) tabanın altında üç basamak, azalan,
+           sonuncusu L'deki taban (`taban × oran`); L'de (oran ≥ 1) ve ölçü yokken basamak yok.
+       S5b bağ: basamaklar `SKSigmaMerdiveni`nin `tasarsa` dalında, kayan şeritten ÖNCE denenir (`SKBuyukYaziMerdiveni`:
+           üç basamak + `tasarsa()`; basamak yoksa doğrudan `tasarsa()`), içerik aynı `veriSeridi` (çip gizlenmez), oran
+           rolün tasarım ÷ ölçekli puntosu (`rozetGlifOrani`), taban `SKMetinSozlesmesi.asgariOlcek`.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x420_sart_guard.py · Mutasyon: `x420_sart_mutasyon.py`.
@@ -67,6 +74,7 @@ EKSEN = U / "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift"
 GRAFIK = U / "Components/CryptoMarket/CandleStickGraph.swift"
 PIYASA = U / "View/Main/Market/Market.swift"
 KABUK = U / "SK/Kabuk/SKKabuk.swift"
+USTBAR = U / "SK/Kabuk/SKUstBar.swift"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 
 # (dogal, en, beklenen)
@@ -85,6 +93,9 @@ ORTER = [(63100, "63111.0", 400, 200, 13, 17, "true"), (63200, "63111.0", 400, 2
          (63050, "62924.78", 500, 120, 23.6, 27.6, "false"), (63000, "62924.78", 500, 120, 23.6, 27.6, "true"), (62900, "62924.78", 500, 120, 23.6, 27.6, "true"),
          (63100, "nil", 400, 200, 13, 17, "false"), (63100, "63111.0", 0, 200, 13, 17, "false"), (63100, "63111.0", 400, 0, 13, 17, "false"),
          (63100, "63111.0", 400, 200, 0, 17, "false"), (63100, "Double.nan", 400, 200, 13, 17, "false")]
+# (taban, oran ifadesi, beklenen ×1000 listesi)
+BASAMAK = [("0.76", "0.6", [659, 557, 456]), ("0.76", "1.0", []), ("0.76", "1.2", []), ("0.76", "0.0", []), ("0.76", "-0.5", []),
+           ("0.76", "CGFloat.nan", []), ("0.0", "0.6", []), ("0.76", "0.25", [570, 380, 190]), ("0.76", "0.99", [757, 755, 752])]
 # (toplanir, bas, icerik, pencere, ekler, beklenen)
 DOLGU = [("true", 202, 563, 374, 0, 13), ("true", 202, 576, 374, 13, 13), ("true", 202, 517, 342, 0, 27), ("true", 202, 744, 374, 0, 0),
          ("true", 202, 576, 374, 0, 0), ("false", 202, 563, 374, 0, 0), ("true", 0, 563, 374, 0, 0), ("true", 202, 0, 374, 0, 0),
@@ -128,7 +139,7 @@ def blok(yasa, ham: str, ad: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "S6a", "S6b", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "S5a", "S5b", "S6a", "S6b", "V1")}
     try:
         kabuk = yorumsuz(KABUK.read_text(encoding="utf-8"))
     except OSError as e:
@@ -144,6 +155,34 @@ def main() -> int:
         print(f"🔴 x420_sart: V1 · dosya okunamadı: {e}")
         return 1
     satir = yorumsuz(satir_ham)
+    try:
+        ustbar_ham = USTBAR.read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"🔴 x420_sart: V1 · dosya okunamadı: {e}")
+        return 1
+    ustbar = yorumsuz(ustbar_ham)
+
+    # S5a
+    b = blok(yasa, ustbar_ham, "BUYUK-YAZI-BASAMAKLARI")
+    if b:
+        s = "\n".join(f'    print("{i}|" + S.buyukYaziBasamaklari(taban: {t}, oran: {o}).map {{ String(Int(($0 * 1000).rounded())) }}.joined(separator: ","))'
+                      for i, (t, o, _) in enumerate(BASAMAK))
+        c = swift_kos(yasa, [], f"import Foundation\nimport CoreGraphics\nenum S {{\n{b}\n}}\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
+        for i, v in enumerate(BASAMAK):
+            if c is not None and c.get(str(i)) != ",".join(str(x) for x in v[2]):
+                yasa["S5a"].append(f"basamaklar{v[:2]}: beklenen {v[2]}, çıkan {c.get(str(i))}")
+    # S5b
+    if not re.search(r"SKSigmaMerdiveni \{\s*veriSeridi\s*\} tasarsa: \{\s*"
+                     r"SKBuyukYaziMerdiveni\(basamaklar: Self\.buyukYaziBasamaklari\(taban: SKMetinSozlesmesi\.asgariOlcek, oran: rozetGlifOrani\)\) \{\s*"
+                     r"veriSeridi\s*\} tasarsa: \{\s*ScrollView\(\.horizontal, showsIndicators: false\) \{\s*veriSeridi\s*\}", ustbar) \
+            or ustbar.count("SKBuyukYaziMerdiveni(") != 1:
+        yasa["S5b"].append("büyük yazı basamakları merdivenin `tasarsa` dalında, kayan şeritten önce ve aynı `veriSeridi` ile denenmeli")
+    if not re.search(r"private struct SKBuyukYaziMerdiveni<Icerik: View, Tasma: View>: View \{.*?if basamaklar\.count == 3 \{\s*ViewThatFits\(in: \.horizontal\) \{\s*"
+                     r"icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[0\]\)\s*icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[1\]\)\s*"
+                     r"icerik\(\)\.environment\(\\\.skYaziOlcegi, basamaklar\[2\]\)\s*tasarsa\(\)\s*\}\s*\} else \{\s*tasarsa\(\)\s*\}", ustbar, re.S):
+        yasa["S5b"].append("`SKBuyukYaziMerdiveni`: üç basamak sırayla + `tasarsa()`; basamak yoksa doğrudan `tasarsa()`")
+    if "return Self.zilRozetOrani(tasarim: p, olcekli: Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil))" not in ustbar:
+        yasa["S5b"].append("oran rolün tasarım ÷ ölçekli puntosundan gelmiyor (`rozetGlifOrani`)")
     piyasa = yorumsuz(piyasa_ham)
 
     # S1a
@@ -330,7 +369,7 @@ def main() -> int:
         return 1
     print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
           f"S2 eksen sözü seyrelir (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S4 en yeni an hep sözlü, söz doğal eninde ve grafiğin "
-          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S6 fiyat etiketinin hizasındaki Y sözü basılmaz (swiftc {len(ORTER)} vaka · bağ) · S3 toplanmış baş saatin altından "
+          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S5 üst çubuk şeridi büyük yazıda kaymadan sığar (swiftc {len(BASAMAK)} vaka · bağ) · S6 fiyat etiketinin hizasındaki Y sözü basılmaz (swiftc {len(ORTER)} vaka · bağ) · S3 toplanmış baş saatin altından "
           f"tamamen çıkar, baş açıkken bant yok (swiftc fazla {len(BAS_FAZLASI) + len(FAZLA)} + dolgu {len(DOLGU)} vaka · bağ)")
     return 0
 

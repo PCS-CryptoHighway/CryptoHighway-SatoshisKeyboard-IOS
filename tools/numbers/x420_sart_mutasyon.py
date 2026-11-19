@@ -12,6 +12,8 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   D1 söz sağdan taşar (sola çekilmez) · D2 boşluk yok · D3 soldan taşar → S4a
   D4 yer tutucu görünür (Swift Charts yine basar / düşürür) · D5 yer tutucu enli · D6 görünen söz yok · D7 söz doğal eninde
   değil · D8 yeri kuraldan değil · D9 en yalnız çizim alanı (Y ekseni payı sayılmaz) · D10 söz sıkışınca küçülür → S4b
+  F1 basamak yok · F2 L'de de basamak · F3 son basamak tabanda kalır (L tabanına inmez) · F4 artan sıra → S5a
+  F5 şerit doğrudan kayar · F6 basamak sayılmaz (hep kayar) · F7 son basamak denenmez · F8 oran sabit 1 · F9 başka içerik → S5b
   E1 hiç örtmez · E2 sınırda da örter · E3 yalnız söz boyu sayılır · E4 ölçüsüzken örter → S6a
   E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı → S6b
   C1 ekler düşülmez (salınır) · C2 toplanmazken de dolgu · C3 eksik aşağı yuvarlanır → S3b
@@ -36,7 +38,8 @@ EKSEN = U / "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift"
 GRAFIK = U / "Components/CryptoMarket/CandleStickGraph.swift"
 PIYASA = U / "View/Main/Market/Market.swift"
 KABUK = U / "SK/Kabuk/SKKabuk.swift"
-KORUNAN = [SATIR, CANLI, EKSEN, GRAFIK, PIYASA, KABUK]
+USTBAR = U / "SK/Kabuk/SKUstBar.swift"
+KORUNAN = [SATIR, CANLI, EKSEN, GRAFIK, PIYASA, KABUK, USTBAR]
 
 ALT = ("                    HStack {\n                        fiyat(olcu: false)\n                        Spacer()\n                        muhur\n                    }\n")
 UST = ("                    HStack {\n                        adVeYuzde(olcu: false)\n                        Spacer()\n                    }\n")
@@ -62,6 +65,16 @@ MUT = [
     ("B6 her işaret sözlü", GRAFIK, "if let d: Date = v.as(Date.self), sozlu.contains(d) {", "if let d: Date = v.as(Date.self) {", "S2b"),
     ("B7 sözsüz çentik uzun (sözün içinden geçer)", GRAFIK, "AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)", "AxisTick().foregroundStyle(Color.rdlMetin)", "S2b"),
     ("B8 sözsüz işaret çentiksiz", GRAFIK, "                            AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)\n", "", "S2b"),
+    ("F1 basamak yok", USTBAR, "        return [taban * (2 + oran) / 3, taban * (1 + 2 * oran) / 3, taban * oran]\n", "        return []\n", "S5a"),
+    ("F2 L'de de basamak", USTBAR, "guard taban > 0, oran.isFinite, oran > 0, oran < 1 else { return [] }", "guard taban > 0, oran.isFinite, oran > 0 else { return [] }", "S5a"),
+    ("F3 son basamak tabanda kalır", USTBAR, "taban * (1 + 2 * oran) / 3, taban * oran]", "taban * (1 + 2 * oran) / 3, taban]", "S5a"),
+    ("F4 artan sıra", USTBAR, "return [taban * (2 + oran) / 3, taban * (1 + 2 * oran) / 3, taban * oran]", "return [taban * oran, taban * (1 + 2 * oran) / 3, taban * (2 + oran) / 3]", "S5a"),
+    ("F5 şerit doğrudan kayar", USTBAR, "              SKBuyukYaziMerdiveni(basamaklar: Self.buyukYaziBasamaklari(taban: SKMetinSozlesmesi.asgariOlcek, oran: rozetGlifOrani)) {\n                veriSeridi\n              } tasarsa: {\n",
+     "              SKBuyukYaziMerdiveni(basamaklar: []) {\n                veriSeridi\n              } tasarsa: {\n", "S5b"),
+    ("F6 basamak sayılmaz", USTBAR, "        if basamaklar.count == 3 {\n", "        if basamaklar.count == 4 {\n", "S5b"),
+    ("F7 son basamak denenmez", USTBAR, "                icerik().environment(\\.skYaziOlcegi, basamaklar[2])\n", "", "S5b"),
+    ("F8 oran sabit 1", USTBAR, "SKMetinSozlesmesi.asgariOlcek, oran: rozetGlifOrani)) {", "SKMetinSozlesmesi.asgariOlcek, oran: 1)) {", "S5b"),
+    ("F9 başka içerik", USTBAR, "oran: rozetGlifOrani)) {\n                veriSeridi\n", "oran: rozetGlifOrani)) {\n                rehberCipi\n", "S5b"),
     ("E1 hiç örtmez", EKSEN, "        return abs(deger - fiyat) / aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2\n", "        return false\n", "S6a"),
     ("E2 sınırda da örter", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu <= (sozBoyu + etiketBoyu) / 2", "S6a"),
     ("E3 yalnız söz boyu", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu < sozBoyu / 2", "S6a"),

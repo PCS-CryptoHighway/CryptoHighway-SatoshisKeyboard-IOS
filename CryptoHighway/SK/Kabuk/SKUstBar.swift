@@ -190,6 +190,18 @@ struct SKUstBar: View {
         let p = normalize(RDLYaziRolu.rozet.punto)
         return Self.zilRozetOrani(tasarim: p, olcekli: Font.sinirliOlcek(p, RDLYaziRolu.rozet.stil))
     }
+    // BUYUK-YAZI-BASAMAKLARI:BAS
+    /// X420 denetim 2 (#259, 11-19; tabanda da var, kare `x420-ax1/sart2/once-tr-AX1-ust-cubuk`): AX1'de veri şeridi
+    /// merdivenin tabanında (0,76) da sığmıyor, kayan dala düşüyordu — «5.089 gol…» sağ solmanın altında kesik, «İLK GÜN»
+    /// ekran dışında. Çubuk sabit chrome (48 pt, glifler 16 pt, metin boyuyla büyümez; zil rozeti emsali KARAR d): büyük
+    /// yazıda şerit, kaymadan ÖNCE tabanın altındaki üç basamağı daha dener. En alt basamak = L'deki taban (`taban × oran`;
+    /// `oran` = rolün tasarım puntosu ÷ ölçekli puntosu, `zilRozetOrani`): yazı L'deki sözleşme tabanından küçük çizilmez,
+    /// sığan EN BÜYÜK basamak seçilir. L'de (`oran` ≥ 1) basamak yok → bugünkü davranış aynen (dört basamak, sonra kayar).
+    static func buyukYaziBasamaklari(taban: CGFloat, oran: CGFloat) -> [CGFloat] {
+        guard taban > 0, oran.isFinite, oran > 0, oran < 1 else { return [] }
+        return [taban * (2 + oran) / 3, taban * (1 + 2 * oran) / 3, taban * oran]
+    }
+    // BUYUK-YAZI-BASAMAKLARI:SON
     @ObservedObject private var durum = SKKabukDurumu.ortak
     @Environment(\.skCekmeceAc) private var cekmeceAc
 
@@ -263,6 +275,10 @@ struct SKUstBar: View {
             SKSigmaMerdiveni {
                 veriSeridi
             } tasarsa: {
+              // X420 denetim 2: büyük yazıda kaymadan önce L tabanına dek üç basamak daha (`buyukYaziBasamaklari`).
+              SKBuyukYaziMerdiveni(basamaklar: Self.buyukYaziBasamaklari(taban: SKMetinSozlesmesi.asgariOlcek, oran: rozetGlifOrani)) {
+                veriSeridi
+              } tasarsa: {
                 ScrollView(.horizontal, showsIndicators: false) {
                     veriSeridi
                 }
@@ -282,6 +298,7 @@ struct SKUstBar: View {
                         startPoint: .leading, endPoint: .trailing
                     )
                 )
+              }
             }
             .layoutPriority(1)
 
@@ -633,6 +650,30 @@ struct SKDokunmaSekli: Shape {
     }
 }
 
+
+// MARK: - Büyük yazı merdiveni (X420)
+
+/// `SKSigmaMerdiveni`nin `tasarsa` dalında durur: şerit sözleşme tabanında da sığmadıysa ve yazı büyükse
+/// (`basamaklar` üç değer; `SKUstBar.buyukYaziBasamaklari`) tabanın altındaki basamakları sırayla dener, sığmazsa
+/// `tasarsa` (kayan şerit). Basamak yoksa (L) doğrudan `tasarsa`. Eksiltme yok: hiçbir çip gizlenmez.
+private struct SKBuyukYaziMerdiveni<Icerik: View, Tasma: View>: View {
+    let basamaklar: [CGFloat]
+    @ViewBuilder let icerik: () -> Icerik
+    @ViewBuilder let tasarsa: () -> Tasma
+
+    var body: some View {
+        if basamaklar.count == 3 {
+            ViewThatFits(in: .horizontal) {
+                icerik().environment(\.skYaziOlcegi, basamaklar[0])
+                icerik().environment(\.skYaziOlcegi, basamaklar[1])
+                icerik().environment(\.skYaziOlcegi, basamaklar[2])
+                tasarsa()
+            }
+        } else {
+            tasarsa()
+        }
+    }
+}
 
 // MARK: - Yuvaya sığan metin (X347)
 
