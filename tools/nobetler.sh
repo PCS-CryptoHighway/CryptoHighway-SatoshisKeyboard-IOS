@@ -788,7 +788,8 @@ fi
 # 2026-11-19 · iOS sk-x420-ax1-piyasa-2 (#259 · X420 · TF 2017 son tarama 4 bbadec94 AX1 ✗Y1 ✗Y2): 674 + x420_ax1_guard (Y1 Coin Seç ipucu sığmazsa sarar, küçülmez, söz baytı aynı · Y2a Pro tutarının katmanı temsilî enle kurulur (tick'te çerçeve yürürken son hane kırpılıyordu) · Y2b ölçü kopyası X417 kalıbı · Y2c swiftc 23 dizge: tick'te ölçüm yok · P ✗1 «B1»: AX1'de Piyasa başı toplanmış açılır — P1 swiftc 9 vaka · P2 bağ · P3 uygulayıcı; mutasyon `x420_ax1_mutasyon.py` 34/34) = 675.
 # 2026-11-19 · iOS sk-x420-ax1-piyasa-2 (#259 şartlı tur, alfa denetimi): 675 + x420_sart_guard (S1 Piyasa fiyat satırı sığmazsa alt alta: `CoinAction.altAlta` swiftc 6 vaka, ölçü kopyası temsilî dizge + eş genişlikli rakam, fiyat + mühür birlikte · S2 eksen sözü metin boyuyla seyrelir, doğal eninde: `SKGrafikEksenIsaretleri.sozAdimi` / `sozluler` swiftc 22 vaka, işaretler aynen · S3 toplanmış baş: hedef baş + üst güvenli alan, `Market.toplanmaUstPayi` 6 + `toplanmaDolgusu` 13 vaka, «kayabilir» içerik − pencere; mutasyon `x420_sart_mutasyon.py` 32/32; x420_ax1 P3 · x354 · x358 eksen çapaları yeni satıra) = 676.
 # 2026-11-20 · orkestra i392 birleştirme 2 (toplu iOS inişi #392): 677 + x420_ax1_guard + x420_sart_guard = 679.
-NOBET_TABANI=679
+# 2026-11-20 · iOS sk-canli-dugme (#402 · TF 2017): 679 + x402_canli_dugme_guard (C1 «LIVE» sağ payı = Y ekseni bandı (grafik eni − çizim alanı eni) + 8, swiftc 7 iddia · C2 düğme topTrailing overlay'de bu kuraldan, eski `.padding(8)` yok · C3 çizim alanı eni `chartPlotStyle`'da ≥ 1 pt kapısıyla · C4 tek bileşen; mutasyon `x402_canli_dugme_mutasyon.py` 8/8) = 680.
+NOBET_TABANI=680
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
