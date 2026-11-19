@@ -396,37 +396,37 @@ struct StartView: View {
     /// tek dosyaydı.
     ///
     /// ⚠ HİÇBİR ŞEY KAYBOLMADI: izin ZATEN verilmişse (yeniden kurulum, daha
-    /// önce onaylamış oyuncu) akış birebir eskisi gibi işler — cihaz kaydı,
-    /// ses, analytics, `router.onSignedIn()`. Değişen tek şey: `.notDetermined`
+    /// önce onaylamış oyuncu) cihaz kaydı yine yapılır; ses, analytics ve
+    /// `router.onSignedIn()` her iki durumda koşar. Değişen tek şey: `.notDetermined`
     /// durumunda SORMUYORUZ. Sorma yetkisi tek yerde — Ayarlar'daki toggle,
     /// primer'in arkasında, oyuncunun kendi eliyle.
+    ///
+    /// ⏱ SIRA (sk-orkestra #266, 2026-11-19): geçiş İZNİ BEKLEMEZ. Eskiden ses +
+    /// `signup` + `router.onSignedIn()` `getNotificationSettings` geri çağrısının
+    /// içindeydi (izin verilmişse ayrıca +1,0 sn sonra); soğuk açılışta bu okuma
+    /// 11–30 sn sürebiliyor (Streak ölçümü, `sistem_izni_sirasi_guard` başlığı).
+    /// Artık geçiş hemen koşar; izin okuması ve verildiyse cihaz kaydı arkadan
+    /// gelir. Nöbet: `tools/perf/sistem_izni_sirasi_guard.py` P3.
     func registerDeviceIfNotificationsAlreadyGranted() {
+        DispatchQueue.main.async {
+            // Hesabın DOĞUŞU rutin login değil — ağır imza
+            // (şiddet-ölçekli altın standart: büyük olay = tam şölen).
+            SFXManager.shared.play(.success, haptic: .heavy)
+            AnalyticsManager.shared.track("signup")
+            router.onSignedIn()
+        }
         UNUserNotificationCenter.current().getNotificationSettings { ayar in
                 let granted = ayar.authorizationStatus == .authorized
                     || ayar.authorizationStatus == .provisional
-                if granted {
-                    DispatchQueue.main.async {
-                        UIApplication.shared.registerForRemoteNotifications()
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        notificationsDevicesVM.registerCurrentDevice()
-                        // Hesabın DOĞUŞU rutin login değil — ağır imza
-                        // (şiddet-ölçekli altın standart: büyük olay = tam şölen).
-                        SFXManager.shared.play(.success, haptic: .heavy)
-                        AnalyticsManager.shared.track("signup")
-                        router.onSignedIn()
-                    }
-                } else {
-                    // İzin YOK ya da HENÜZ SORULMADI → SORMUYORUZ; akışı tamamla.
-                    // Bildirim kanalı Ayarlar'daki toggle'dan, primer'in
-                    // arkasından, oyuncunun kendi eliyle açılır.
-                    DispatchQueue.main.async {
-                        // Hesabın DOĞUŞU rutin login değil — ağır imza
-                        // (şiddet-ölçekli altın standart: büyük olay = tam şölen).
-                        SFXManager.shared.play(.success, haptic: .heavy)
-                        AnalyticsManager.shared.track("signup")
-                        router.onSignedIn()
-                    }
+                // İzin YOK ya da HENÜZ SORULMADI → SORMUYORUZ. Bildirim kanalı
+                // Ayarlar'daki toggle'dan, primer'in arkasından, oyuncunun
+                // kendi eliyle açılır.
+                guard granted else { return }
+                DispatchQueue.main.async {
+                    UIApplication.shared.registerForRemoteNotifications()
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    notificationsDevicesVM.registerCurrentDevice()
                 }
             }
     }

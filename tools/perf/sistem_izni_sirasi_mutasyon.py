@@ -6,7 +6,11 @@ MUTASYON SINAVI — `sistem_izni_sirasi_guard.py` (sk-k6-birlesim-6 tur 10, 2026
   M2 · `async let` kalır ama yenile'den SONRA başlatılır          → P2
   M3 · başka bir `.task` bloğuna sıralı izin + await girer         → P1
   M4 · `.task` deseni körleşir                                    → VAKUM
+  M5 · StartView geçişi izin geri çağrısının içine döner (#266)   → P3
+  M6 · P3 deseni körleşir                                         → VAKUM
   KONTROL · async let korunur, değer ayrı satırda okunur → yeşil (yanlış alarm yok)
+  KONTROL 2 · geçiş önce, cihaz kaydı geri çağrıda (bugünkü sıra) + geri çağrının
+              DIŞINDA ikinci bir geçiş satırı → yeşil (P3 yalnız gövdeye bakar)
 
 Her mutasyon dosyayı GERÇEKTEN değiştirmeli; her koşudan sonra bayt bayt geri konur.
 """
@@ -18,7 +22,8 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/perf/sistem_izni_sirasi_guard.py"
 STREAK = KOK / "CryptoHighway/SK/Ekranlar/SKStreakKoku.swift"
 MANIP = KOK / "CryptoHighway/SK/Ekranlar/Manipulation/SKManipulationEkrani.swift"
-KORUNAN = [NOBET, STREAK, MANIP]
+START = KOK / "CryptoHighway/View/Auth/CreateAccount/StartView.swift"
+KORUNAN = [NOBET, STREAK, MANIP, START]
 
 YENI = """            async let izin = UNUserNotificationCenter.current().notificationSettings()
             await servis.yenile()
@@ -50,6 +55,9 @@ MUT = [
                 await model.yukle()
             }""", "P1"),
     ("M4 vakum", NOBET, 'for m in re.finditer(r"\\.task', 'for m in re.finditer(r"\\.ASLA_task', "VAKUM"),
+    ("M5 geçiş geri çağrıda", START, "                guard granted else { return }\n",
+     "                router.onSignedIn()\n                guard granted else { return }\n", "P3"),
+    ("M6 P3 vakum", NOBET, 'GECIS = "router.onSignedIn"', 'GECIS = "router.ASLA_onSignedIn"', "VAKUM"),
 ]
 
 
@@ -85,6 +93,18 @@ def main():
         rc, cikti = kos()
         geri()
         print(f"{'✓' if rc == 0 else '✕'} KONTROL ayrı okuma: rc={rc} {'yeşil kaldı' if rc == 0 else 'YANLIŞ ALARM'}")
+        sonuc.append(rc == 0)
+        degis(START, """                    notificationsDevicesVM.registerCurrentDevice()
+                }
+            }
+    }""", """                    notificationsDevicesVM.registerCurrentDevice()
+                }
+            }
+        DispatchQueue.main.async { router.onSignedIn() }
+    }""")
+        rc, cikti = kos()
+        geri()
+        print(f"{'✓' if rc == 0 else '✕'} KONTROL 2 geri çağrı dışı geçiş: rc={rc} {'yeşil kaldı' if rc == 0 else 'YANLIŞ ALARM'}")
         sonuc.append(rc == 0)
     finally:
         geri()
