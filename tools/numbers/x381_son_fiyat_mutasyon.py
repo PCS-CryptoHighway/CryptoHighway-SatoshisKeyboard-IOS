@@ -9,7 +9,7 @@ MUTASYON SINAVI — `x381_son_fiyat_guard.py` (X381 · sk-orkestra #400, 2026-11
   M4  yaş eksiye düşer · M4b damgasız kayıt 0 yaşında        → D
   M5  eski damga yeni kaydı ezer                             → D
   M6  `USDT` eki temizlenmez                                 → D
-  M7  soket `asOf`u okumaz · M7b defter yayından sonra yazılır · M7c defter hiç yazılmaz → R
+  M7  soket `asOf`u okumaz · M7b defter yayından sonra yazılır · M7c defter hiç yazılmaz · M7d anahtar büyütülmez → R
   M8  tik saati «şimdi» yazar · M8b geri sarar · M8c akış nabzı «şimdi» → S
   M9  tik saati tohumlanmaz · M9b çerçeve işlenmez           → S
   M10 depo anı geliş anı · M10b depo tohumlanmaz             → P
@@ -29,7 +29,7 @@ BESLEME = U / "SK/Terminal/SKTerminalBesleme.swift"
 DEPO = U / "ViewModel/MarketVM/PriceStore.swift"
 KORUNAN = [DEFTER, SOKET, BESLEME, DEPO]
 
-YAZ = ("                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: prices, asOfMs: asOf,\n"
+YAZ = ("                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: buyuk, asOfMs: asOf,\n"
        "                                                    gelisMs: Date().timeIntervalSince1970 * 1000)\n")
 YAYIN = "                        marketPriceUpdates.send(prices)\n"
 
@@ -45,6 +45,7 @@ MUT = [
     ("M6 USDT temizlenmez", DEFTER, '            .replacingOccurrences(of: "USDT", with: "")\n', "", "D"),
     ("M7 soket asOf okumaz", SOKET, '                        if let ham = payload["asOf"] as? [String: Any] {\n',
      '                        if let ham = payload["asOfYok"] as? [String: Any] {\n', "R"),
+    ("M7d defter anahtarı büyütülmez", SOKET, "buyuk[key.buyukHarf(.kod)] = value", "buyuk[key] = value", "R"),
     ("M7b defter yayından sonra", SOKET, YAZ + YAYIN, YAYIN + YAZ, "R"),
     ("M7c defter yazılmaz", SOKET, YAZ, "", "R"),
     ("M8 tik saati şimdi", BESLEME, "            sonTik[s] = max(sonTik[s] ?? an, an)\n", "            sonTik[s] = simdi\n", "S"),

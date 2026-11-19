@@ -1652,9 +1652,11 @@ public final class RealTimeService: NSObject {
                         // dinleyici oradan tohumlanır. Damgasız çerçeve bugünkü gibi geliş anıyla yazılır.
                         var asOf: [String: Double?] = [:]
                         if let ham = payload["asOf"] as? [String: Any] {
-                            for (key, value) in ham { asOf[key] = (value as? NSNumber)?.doubleValue }
+                            for (key, value) in ham { asOf[key.buyukHarf(.kod)] = (value as? NSNumber)?.doubleValue }
                         }
-                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: prices, asOfMs: asOf,
+                        var buyuk: [String: Double] = [:]
+                        for (key, value) in prices { buyuk[key.buyukHarf(.kod)] = value }
+                        SKSonFiyatDefteri.ortak.yaz(fiyatlar: buyuk, asOfMs: asOf,
                                                     gelisMs: Date().timeIntervalSince1970 * 1000)
                         marketPriceUpdates.send(prices)
                     }

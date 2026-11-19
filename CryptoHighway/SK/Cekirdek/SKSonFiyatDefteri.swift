@@ -34,9 +34,10 @@ public final class SKSonFiyatDefteri: @unchecked Sendable {
 
     public init() {}
 
-    /// `BTCUSDT` → `BTC` (tik saatinin temizlemesiyle aynı kural; kodlar ASCII).
+    /// `BTCUSDT` → `BTC` (tik saatinin temizlemesiyle aynı ek kuralı). Büyük harf ÇAĞIRANIN işidir (`buyukHarf(.kod)`:
+    /// büyütmenin tek yeri `BuyukHarf.swift`); soket yazarken, okuyanlar sorarken büyütür.
     public static func temizle(_ sembol: String) -> String {
-        sembol.uppercased()
+        sembol
             .replacingOccurrences(of: "USDT", with: "")
             .replacingOccurrences(of: "USD", with: "")
     }

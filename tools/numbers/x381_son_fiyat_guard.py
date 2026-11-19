@@ -22,6 +22,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -52,7 +53,7 @@ typealias D = SKSonFiyatDefteri
     let d = D()
     d.yaz(fiyatlar: ["BTCUSDT": 100, "SOL": 5, "JUP": 2, "X": 0, "ETH": 9], asOfMs: ["SOL": 80_000, "JUP": nil, "ETH": 200_000], gelisMs: 100_000)
     y("yaz-damgasiz", d.oku("BTC") == D.Kayit(fiyat: 100, anMs: 100_000))
-    y("yaz-usdt-ayni", d.oku("BTCUSDT") == d.oku("btc"))
+    y("yaz-usdt-ayni", d.oku("BTCUSDT") == d.oku("BTC") && d.oku("BTCUSD") == d.oku("BTC"))
     y("yaz-damga", d.oku("SOL") == D.Kayit(fiyat: 5, anMs: 80_000))
     y("yaz-okunamaz", d.oku("JUP") == D.Kayit(fiyat: 2, anMs: 0))
     y("yaz-ileri", d.oku("ETH") == D.Kayit(fiyat: 9, anMs: 100_000))
@@ -130,9 +131,11 @@ def main() -> int:
     if not r:
         yasa["V1"].append("`market:price_update` dalı bulunamadı")
     if not re.search(r'if let ham = payload\["asOf"\] as\? \[String: Any\] \{\s*'
-                     r'for \(key, value\) in ham \{ asOf\[key\] = \(value as\? NSNumber\)\?\.doubleValue \}\s*\}', r):
+                     r'for \(key, value\) in ham \{ asOf\[key\.buyukHarf\(\.kod\)\] = \(value as\? NSNumber\)\?\.doubleValue \}\s*\}', r):
         yasa["R"].append("`payload.asOf` sembol başına okunmuyor (okunamayan değer `nil` damga olarak kalmalı)")
-    if not re.search(r"SKSonFiyatDefteri\.ortak\.yaz\(fiyatlar: prices, asOfMs: asOf,\s*"
+    if "for (key, value) in prices { buyuk[key.buyukHarf(.kod)] = value }" not in r:
+        yasa["R"].append("defter anahtarı büyük harfe çevrilmiyor (okuyanlar `buyukHarf(.kod)` ile sorar)")
+    if not re.search(r"SKSonFiyatDefteri\.ortak\.yaz\(fiyatlar: buyuk, asOfMs: asOf,\s*"
                      r"gelisMs: Date\(\)\.timeIntervalSince1970 \* 1000\)\s*marketPriceUpdates\.send\(prices\)", r):
         yasa["R"].append("defter yayından ÖNCE, çerçevenin fiyatları + damgaları + geliş anıyla yazılmalı")
     if soket.count("marketPriceUpdates.send(") != 1:
@@ -181,4 +184,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
