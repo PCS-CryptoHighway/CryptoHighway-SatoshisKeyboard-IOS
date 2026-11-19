@@ -222,11 +222,11 @@ enum SKTahtaHali: Equatable {
         switch self {
         case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
-        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "CLOSED RIGHT NOW")
         case .hesap: return SKM3KokDurumu.hesap.metin
         case .istekReddi: return SKM3KokDurumu.istekReddi.metin
         case .sinirli: return SKM3KokDurumu.sinirli.metin
-        case .kurulmamis: return AppLocale.t("sk.boards.kurulmamis", value: "THIS LANE ISN'T RUNNING ON THIS SERVER")
+        case .kurulmamis: return AppLocale.t("sk.boards.kurulmamis", value: "THIS LANE ISN'T RUNNING RIGHT NOW")
         case .tahtaYok: return AppLocale.t("sk.boards.tahtaYok", value: "THE SERVER KEEPS NO BOARD FOR THIS LANE")
         case .okunamadi: return AppLocale.t("sk.boards.okunamadi", value: "THE SERVER'S ANSWER COULDN'T BE READ")
         case .tahta: return nil

@@ -116,7 +116,7 @@ final class SKMergeFallOyunu {
     }
 
     /// Kurul + son oyunlar. İkisi de düşerse ekran düşüşü söyler: 404
-    /// (bayrak kapalı) "NOT OPEN ON THIS SERVER", ağ · 5xx OFFLINE (Blok 208).
+    /// (bayrak kapalı) "CLOSED RIGHT NOW", ağ · 5xx OFFLINE (Blok 208).
     func yenile() async {
         guard SKM3Istemci.istenebilir else {
             kapali = false

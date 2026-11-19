@@ -131,7 +131,7 @@ enum SKKesimKayitHali: Equatable {
         switch self {
         case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
-        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "CLOSED RIGHT NOW")
         case .hesap: return SKM3KokDurumu.hesap.metin
         case .istekReddi: return SKM3KokDurumu.istekReddi.metin
         case .sinirli: return SKM3KokDurumu.sinirli.metin

@@ -184,7 +184,7 @@ struct SKPaketlerKoku: View {
         case .kapali(let h):
             return h.metin
         case .hazir:
-            return servis.paketler.isEmpty ? AppLocale.t("sk.paket.bos", value: "No packs on this server.") : nil
+            return servis.paketler.isEmpty ? AppLocale.t("sk.paket.bos", value: "No packs right now.") : nil
         }
     }
 

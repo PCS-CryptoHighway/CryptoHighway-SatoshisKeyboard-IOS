@@ -41,7 +41,7 @@ enum SKPiyasaDurumu: Equatable {
         switch self {
         case .yukleniyor: return SKPiyasaMetin.t("sk.m3.piyasa.durum.yukleniyor", "READING THE SERVER…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
-        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .kapali: return AppLocale.t("sk.m3.durum.kapali", value: "CLOSED RIGHT NOW")
         case .hesap: return SKM3KokDurumu.hesap.metin
         case .istekReddi: return SKM3KokDurumu.istekReddi.metin
         case .sinirli: return SKM3KokDurumu.sinirli.metin

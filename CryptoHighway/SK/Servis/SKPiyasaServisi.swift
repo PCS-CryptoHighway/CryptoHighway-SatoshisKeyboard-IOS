@@ -473,7 +473,7 @@ enum SKPiyasaHatasi: Error, Equatable {
         case .pozisyonAcikDegil: return AppLocale.t("sk.m3.piyasa.hata.pozisyonKapali", value: "Position already closed.")
         case .emirAcikDegil: return AppLocale.t("sk.m3.piyasa.hata.emirKapali", value: "Order already filled or cancelled.")
         case .bulunamadi: return AppLocale.t("sk.m3.piyasa.hata.bulunamadi", value: "Not found. Gone from the feed.")
-        case .modulKapali: return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .modulKapali: return AppLocale.t("sk.m3.durum.kapali", value: "CLOSED RIGHT NOW")
         case .hesapGerekli: return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .ulasilamadi: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .sinirli: return SKIstekReddiSatiri.sinirliMetin   // paylaşılan cümle sınıfı (`.hesapGerekli` gibi)

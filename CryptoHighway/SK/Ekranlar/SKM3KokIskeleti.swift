@@ -58,14 +58,14 @@ enum SKM3KokDurumu {
         case .soruluyor: return AppLocale.t("sk.m3.durum.soruluyor", value: "CONNECTING…")
         case .offline: return AppLocale.t("sk.m3.durum.offline", value: "OFFLINE · NOT CONNECTED")
         case .bos:     return AppLocale.t("sk.m3.durum.bos", value: "EMPTY · NO ENTRIES YET")
-        case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "NOT OPEN ON THIS SERVER")
+        case .kapali:  return AppLocale.t("sk.m3.durum.kapali", value: "CLOSED RIGHT NOW")
         case .hesap:   return AppLocale.t("sk.paket.hata.hesap", value: "Connect your account with Apple or Google first.")
         case .istekReddi: return AppLocale.t("sk.m3.durum.istekReddi", value: "REQUEST NOT ACCEPTED")
         case .sinirli:
             // Kapı: anahtar yoksa `t` anahtarın KENDİSİNİ döner (NSLocalizedString davranışı) — o zaman ret satırı.
             let m = AppLocale.t(Self.sinirliAnahtar)
             return m == Self.sinirliAnahtar || m.isEmpty ? SKM3KokDurumu.istekReddi.metin : m
-        case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN ON THIS SERVER")
+        case .acik:    return AppLocale.t("sk.m3.durum.acik", value: "CONNECTED · OPEN")
         }
     }
 

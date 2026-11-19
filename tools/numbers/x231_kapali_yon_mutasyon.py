@@ -58,6 +58,10 @@ MUTASYONLAR = [
      "                SKKapaliYonDugmesi(kendi: .fightArena)\n", ""),
     ("M21 TR hafta satırı yine sunucu/henüz", "Localization/tr.lproj/SKIlerleme.strings",
      '"ilerleme.hafta.sayilmiyor" = "şu an sayılmıyor";', '"ilerleme.hafta.sayilmiyor" = "oyun sunucusunda henüz sayılmıyor";'),
+    ("M22 TR m3 kapalı yine sunucu der", L + "tr.lproj/Localizable.strings",
+     '"sk.m3.durum.kapali" = "ŞU AN KAPALI";', '"sk.m3.durum.kapali" = "BU SUNUCUDA AÇIK DEĞİL";'),
+    ("M23 Swift yedeği eski söz", "SK/Train/SKTrainServisi.swift",
+     '("sk.m3.durum.kapali", "CLOSED RIGHT NOW")', '("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")'),
     ("M17 Train düğmesi düşer", "SK/Train/SKTrainKoku.swift",
      "                if kok.durum == .kapali { SKKapaliYonDugmesi(kendi: nil) }   // KARAR 167 (2) · #231\n", ""),
 ]

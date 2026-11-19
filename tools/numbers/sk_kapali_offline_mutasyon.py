@@ -22,7 +22,7 @@ MUTASYONLAR = [
     ("M1 Events kartı ayrımı siler", "SK/Ekranlar/Events/SKEventsKoku.swift",
      "servis.kapali ? SKM3KokDurumu.kapali.metin : SKM3KokDurumu.offline.metin", "SKM3KokDurumu.offline.metin"),
     ("M2 Events hata metni OFFLINE'a döner", "SK/Servis/SKEventServisi.swift",
-     'case .modulKapali: return ("sk.m3.durum.kapali", "NOT OPEN ON THIS SERVER")',
+     'case .modulKapali: return ("sk.m3.durum.kapali", "CLOSED RIGHT NOW")',
      'case .modulKapali: return ("sk.m3.durum.offline", "OFFLINE · NOT CONNECTED")'),
     ("M3 Arcade 404'ü kapalı saymaz", "SK/Servis/SKArcadeSalonServisi.swift",
      "kapali = SKArcadeHatasi.sinifla(error) == .modulKapali", "kapali = false"),

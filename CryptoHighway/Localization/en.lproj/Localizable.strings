@@ -3903,7 +3903,7 @@
 "sk.deneme.bitis.orsagit" = "Go to Quantum Reforge";
 "sk.deneme.bitis.devam" = "Keep playing";
 "sk.deneme.bitis.kendin" = "Your own keyboards stay exactly as they are.";
-"sk.deneme.kusan.kapali" = "The game server has the terminal closed right now.";
+"sk.deneme.kusan.kapali" = "The terminal is closed right now.";
 "sk.deneme.gorunum.standard" = "Faded plastic, no light.";
 "sk.deneme.gorunum.paragon" = "A metal edge and a faint amber glow between the keys.";
 "sk.deneme.gorunum.ancient" = "Worn dark metal with a steady light.";
@@ -4268,7 +4268,7 @@
 "sk.terminal.grafik.cizimYok" = "CHART OFFLINE · live price above";
 "sk.terminal.sonGorulenKisa" = "last seen · %d s";
 "sk.terminal.baglaniyor" = "Connecting to live prices · up to 8 s";
-"sk.terminal.kapali" = "The terminal is not open on this server.";
+"sk.terminal.kapali" = "The terminal is closed right now.";
 "sk.terminal.hata.fiyat" = "Feed offline · nothing opened";
 "sk.terminal.hata.acik" = "This keyboard already holds an open position.";
 "sk.terminal.hata.bakiye" = "Not enough virtual dollars.";
@@ -4529,9 +4529,9 @@
 
 
 /* M3 · I4-B — Manipulation + Token Launch (SKPiyasaServisi · SK/Ekranlar/{Manipulation,Launch}) */
-"sk.m3.durum.kapali" = "NOT OPEN ON THIS SERVER";
+"sk.m3.durum.kapali" = "CLOSED RIGHT NOW";
 "sk.m3.durum.soruluyor" = "CONNECTING…";
-"sk.m3.durum.acik" = "CONNECTED · OPEN ON THIS SERVER";
+"sk.m3.durum.acik" = "CONNECTED · OPEN";
 "sk.m3.durum.istekReddi" = "REQUEST NOT ACCEPTED";
 /* ═══ SK › BOARDS · kulvar tablosu (tur 18, GET /sk/boards) ═══
    iOS doğumlu · Server i18n kataloğunda karşılığı YOK (ayna FAZLA raporlar, silmez) ·
@@ -4565,7 +4565,7 @@
 "sk.boards.katil.lfa" = "Finish an LFK run or focus session to appear here.";
 "sk.boards.katil.mergeFall" = "Finish a Merge Fall game to appear here.";
 "sk.boards.katil.arena" = "Finish a duel or a battle royale to appear here.";
-"sk.boards.kurulmamis" = "THIS LANE ISN'T RUNNING ON THIS SERVER";
+"sk.boards.kurulmamis" = "THIS LANE ISN'T RUNNING RIGHT NOW";
 "sk.boards.tahtaYok" = "THE SERVER KEEPS NO BOARD FOR THIS LANE";
 "sk.boards.okunamadi" = "THE SERVER'S ANSWER COULDN'T BE READ";
 /* ═══ SK › BOARDS · kesim kayıtları (tur 19, GET /sk/cutoff/history) ═══
@@ -4870,7 +4870,7 @@
 "sk.paket.yukleniyor" = "Loading packs…";
 "sk.paket.offline" = "OFFLINE — packs open when the server is reachable.";
 "sk.paket.oturum" = "Sign in to open packs.";
-"sk.paket.bos" = "No packs on this server.";
+"sk.paket.bos" = "No packs right now.";
 "sk.paket.defter" = "RECENT OPENINGS";
 "sk.paket.defterBos" = "Your openings appear here with their roll and nonce.";
 "sk.paket.satildi" = "sold back";
@@ -4902,7 +4902,7 @@
 "sk.paket.hata.h2o" = "Not enough H2O for this pack.";
 "sk.paket.hata.geriAlim" = "This item can no longer be sold back.";
 "sk.paket.hata.hesap" = "Connect your account with Apple or Google first.";
-"sk.paket.hata.kapali" = "Packs are not open on this server yet.";
+"sk.paket.hata.kapali" = "Packs are closed right now.";
 "sk.paket.hata.ag" = "Server unreachable. Nothing was charged.";
 "sk.paket.defterBosBaslik" = "No openings yet";
 "sk.paket.defterBosKapi" = "How rolls are checked ›";

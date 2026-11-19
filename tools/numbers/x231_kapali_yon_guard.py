@@ -22,6 +22,8 @@ başlık + ⓘ · tek satır durum · TEK düğme, düğme her zaman AÇIK bir y
   Y5 SÖZ (Onay 231, DENETIM-TR-ONAY-231.md) — iOS yerli beş anahtar TR + EN
      bayt bayt, EN kanonik Swift yedeği aynı; bunlarda «sunucu/server/henüz/
      yet» 0. Düğme anahtarı `kabuk.kapali.yon` = «%@ ›» iki dilde + yedek.
+  Y7 AYNA (şart 1, #399) — yedi `sk.*` anahtarı TR + EN Onay 231 baytında; SK Swift'inde
+     «ON THIS SERVER» yedeği / yorumu 0.
   Y6 ROZET YOK — `SKKapaliYon.swift` kilit/lock çizmez.
   V  VAKUM — kök tablosu ≥ 23 satır, her dosya okunur.
 """
@@ -81,6 +83,17 @@ SOZ = [
     ("SKIlerleme", "ilerleme.hafta.sayilmiyor", "şu an sayılmıyor", "not counted right now",
      "SK/Bilesen/SKIlerlemeMetin.swift"),
 ]
+# Onay 231 § A — Server aynası (`ayna.py --i18n`, #399 b58e35ad): Localizable TR + EN ve Swift `value:` yedekleri
+AYNA_SOZ = [
+    ("sk.m3.durum.kapali", "ŞU AN KAPALI", "CLOSED RIGHT NOW"),
+    ("sk.m3.durum.acik", "BAĞLI · AÇIK", "CONNECTED · OPEN"),
+    ("sk.terminal.kapali", "Terminal şu an kapalı.", "The terminal is closed right now."),
+    ("sk.boards.kurulmamis", "BU KULVAR ŞU AN ÇALIŞMIYOR", "THIS LANE ISN'T RUNNING RIGHT NOW"),
+    ("sk.paket.bos", "Şu an paket yok.", "No packs right now."),
+    ("sk.paket.hata.kapali", "Paketler şu an kapalı.", "Packs are closed right now."),
+    ("sk.deneme.kusan.kapali", "Terminal şu an kapalı.", "The terminal is closed right now."),
+]
+YEDEK_YASAK = re.compile(r"ON THIS SERVER|on this server|The game server has the terminal")
 YASAK = re.compile(r"sunucu|server|henüz|\byet\b|yakında|soon", re.I)
 
 
@@ -187,6 +200,20 @@ def denetle():
         ys = oku(yedek) or ""
         if f'"{anahtar}": "{en}"' not in ys:
             b.append(f"Y5 · {yedek} EN yedeği {anahtar} ≠ «{en}»")
+    for dil, i in (("tr", 1), ("en", 2)):
+        k = katalog(dil, "Localizable")
+        if k is None:
+            b.append(f"V · {dil}.lproj/Localizable.strings okunamadı")
+            continue
+        for satir in AYNA_SOZ:
+            if k.get(satir[0]) != satir[i]:
+                b.append(f"Y7 · {dil} {satir[0]} = «{k.get(satir[0])}» (Onay 231 / #399: «{satir[i]}»)")
+    for kok, _, dosyalar in os.walk(os.path.join(CH, "SK")):
+        for ad in dosyalar:
+            if ad.endswith(".swift"):
+                s = oku(os.path.join(kok, ad)) or ""
+                for m in YEDEK_YASAK.finditer(s):
+                    b.append(f"Y7 · {os.path.relpath(os.path.join(kok, ad), CH)}: eski «sunucu» yedeği/yorumu «{m.group(0)}»")
     return b, len(KOKLER)
 
 

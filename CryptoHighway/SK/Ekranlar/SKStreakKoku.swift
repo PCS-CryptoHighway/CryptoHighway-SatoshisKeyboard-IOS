@@ -20,7 +20,7 @@
 //  ═══ SAYI ═════════════════════════════════════════════════════════════════
 //  Her sayı sunucunun: `currentStreak` · `todayCounted` · `goldToday` ·
 //  `claimedToday` · `milestones` · `progress`. Okunmadıysa "—", bayrak kapalıysa
-//  "NOT OPEN ON THIS SERVER", ağ yoksa OFFLINE. Gold kutuları `SKSeriGold`
+//  "CLOSED RIGHT NOW", ağ yoksa OFFLINE. Gold kutuları `SKSeriGold`
 //  (sunucunun `streakGold`u ile aynı kaynak) — görünümde formül yok.
 //
 
