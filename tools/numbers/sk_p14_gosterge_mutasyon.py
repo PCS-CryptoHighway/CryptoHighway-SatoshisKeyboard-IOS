@@ -168,7 +168,7 @@ MUTANTLAR = [
      "secim: SKIkiPlan(rawValue: g.plan.secim))", "secim: SKIkiPlan(rawValue: g.plan.secim), secimSutunu: 0)"),
     ("M79 karne P06 «tutar» satırı", P14K, '"sk.train.p14.karne.nakitBitis", value:', '"sk.train.ikiplan.tutarBitis", value:'),
     ("M80 defter kayıt etiketi düşer", KOSU, '"sk.train.p14.defter.kayit"', '"sk.train.p14.defter.adim"'),
-    ("M78 P06 tablo eki değişir", P06, "SKRozet(metin: rozet, renk: .rdlVurgu)", "SKRozet(metin: rozet, renk: .rdlVeri)"),
+    ("M78 P06 tablo eki değişir", P06, "SKRozet(metin: rozet, renk: .rdlAmber)", "SKRozet(metin: rozet, renk: .rdlVeri)"),
     # ── G12 · kare 3/4 sözleşme probu (tam koşu) ──
     ("M59 defter payı tamsayı (Server yüzdesi çözülmez)", MOD, "        let pay: Double\n        let aP1x: Int", "        let pay: Int\n        let aP1x: Int", True),
     ("M60 P14 kip ayırıcısı sorulmaz", MOD, 'from: veri), d.kip == "p14" else { return nil }', "from: veri) else { return nil }", True),

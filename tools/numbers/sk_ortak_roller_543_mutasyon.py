@@ -73,7 +73,7 @@ FIKSTUR = Path(__file__).with_name("sk_ortak_roller_543_fikstur.json")
 KALIP_KARNE = SK / "Train" / "SKKalipKarnesi.swift"
 SINYAL = SK / "Train" / "Kalip" / "SKKalipSinyal.swift"
 
-YENI_SATIR = "                SKKarakterSatiri(metin: m)\n"
+YENI_SATIR = "                SKKarakterSatiri(metin: k.metin, ikinci: k.soluk, paragraflar: k.paragraflar)\n"
 ESKI_SATIR = ("                Text(verbatim: m)\n"
               "                    .rdlYazi(.satirMetni)\n"
               "                    .foregroundStyle(Color.rdlMetin)\n")

@@ -359,8 +359,9 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("(b) `SKOgretmenCumlesi` / `SKKarne` bloğu bulunamadı")
         return
     om = maske(ogretmen)
-    if "SKKarakterSatiri(metin: m)" not in om:
-        yasa["K"].append("(a) `SKOgretmenCumlesi` satırı `SKKarakterSatiri(metin: m)` ile çizmiyor")
+    # #361 · KARAR 171 N1: kutu = söz (`SKOgretmenSozu.kutular`); çizim yine tek rol bileşeninden.
+    if "SKKarakterSatiri(metin: k.metin, ikinci: k.soluk, paragraflar: k.paragraflar)" not in om:
+        yasa["K"].append("(a) `SKOgretmenCumlesi` sözü `SKKarakterSatiri(metin: k.metin, ikinci: k.soluk, paragraflar: k.paragraflar)` ile çizmiyor")
     for yasak in ("Text(", ".rdlYazi(", "withAnimation", "SKSes", "Haptic", "playSound"):
         if yasak in om:
             yasa["K"].append(f"(b) `SKOgretmenCumlesi` içinde `{yasak}` (rol bileşeni dışı çizim / yeni ses / kapısız animasyon)")

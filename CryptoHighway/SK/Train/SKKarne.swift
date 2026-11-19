@@ -142,6 +142,7 @@ struct SKKarne: View {
                     SKOgretmenCumlesi(satirlar: cumleler, sablonlar: ders.sonucCumleleri,
                                       gelis: SKKarakterGelisi.gelis(kalip: ders.kart.kalip, seferId: sefer.id,
                                                                     seferAcik: sefer.durum == .acik))
+                    .environment(\.skOgretmenSozBicimi, SKOgretmenSozu.bicim(dersId: ders.kart.id))
                 }
             }
         }
@@ -438,12 +439,14 @@ struct SKOgretmenCumlesi: View {
     /// Bu görünümün en son gösterdiği geliş kimliği.
     @State private var gorulen: String?
     @State private var gorunur = false
+    /// KARAR 171 N1: kutu sayısı = pilottaki söz sayısı (biçimi karne verir).
+    @Environment(\.skOgretmenSozBicimi) private var bicim
 
     var body: some View {
         let metinler = satirlar.compactMap { $0.metin(sablonlar) }
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            ForEach(Array(metinler.enumerated()), id: \.offset) { _, m in
-                SKKarakterSatiri(metin: m)
+            ForEach(Array(SKOgretmenSozu.kutular(metinler, bicim: bicim).enumerated()), id: \.offset) { _, k in
+                SKKarakterSatiri(metin: k.metin, ikinci: k.soluk, paragraflar: k.paragraflar)
             }
         }
         .opacity(gorunur ? 1 : 0)
