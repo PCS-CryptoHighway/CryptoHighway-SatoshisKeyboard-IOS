@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #405 · ⓘ Terminal feed cümlesi Server #389 (e083b7d9) aynası · dal `sk-ayna-389i` ← origin/sk b8d0a839 · worktree `IOS-ayna-389i` · **push yok, iniş Server #389 ile İKİLİ**
+
+- `SK_SUNUCU_WORKTREE=Server-feed-bilgi python3 tools/sk-bilgi/ayna.py --yaz` → `terminal.icerik.json` + `terminal.icerik.tr.json` `terminal.feed.nasil[2]` («…reconnects after 5 seconds, and each failed try doubles the wait, up to 60 seconds» / «…5 saniye sonra yeniden bağlanır, her başarısız denemede bekleme iki katına çıkar ve en çok 60 saniye olur»); `AYNA.json` iki özet satırı. `cmp` Server dosyalarıyla bayt bayt aynı; `ayna.py --denetle` ✅ taze (38 aynalı · 281 sayfa).
+- Debug ✓, pinler temiz · filo ✅ 679 (yeni nöbet yok). Kare `TF-2017-kanit/x405-ayna-389i-kare/{tr,en}-terminal-feed.png` (`-sk_bilgi terminal.feed`, SK kabuğu): yeni cümle iki dilde ⓘ sayfasında.
+- ⚠ İniş sırası: Server #389 inmeden bu dal inerse `sk_bilgi` aynası (ana Server'a karşı) KIRMIZI olur — ikili iniş şart.
+
 ## 2026-11-20 · iOS #403 · aday b8d0a839 açılış ölçümü: PİYASALAR rozeti Terminal'den sonra ≤ 5,03 sn (6/6) · dal `sk-x403-olcum` (kod yok, yalnız bu satır) · **push yok**
 
 - **Yöntem:** #381 `olc.pl` kopyası (cihaz `SK-e03` iPhone 18 Pro / iOS 27 = SK-ork-2017 ile aynı tür; `-app_language` + `-sk_kabuk sk`), soğuk açılış, 4,8 → 17,5. sn ardışık TEK kare (`simctl io`, [başlat, dosya] aralığı). Vision OCR (`oku.swift`); harf aralıklı üst «L I V E» rozeti Vision'ın ilk geçişinde 21 karede okunmadı → rozet bölgesine ikinci, kırpılmış geçiş eklendi (`CANLI*`; karede gözle doğrulandı).
