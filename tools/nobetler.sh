@@ -789,6 +789,7 @@ fi
 # 2026-11-19 · iOS sk-x420-ax1-piyasa-2 (#259 şartlı tur, alfa denetimi): 675 + x420_sart_guard (S1 Piyasa fiyat satırı sığmazsa alt alta: `CoinAction.altAlta` swiftc 6 vaka, ölçü kopyası temsilî dizge + eş genişlikli rakam, fiyat + mühür birlikte · S2 eksen sözü metin boyuyla seyrelir, doğal eninde: `SKGrafikEksenIsaretleri.sozAdimi` / `sozluler` swiftc 22 vaka, işaretler aynen · S3 toplanmış baş: hedef baş + üst güvenli alan, `Market.toplanmaUstPayi` 6 + `toplanmaDolgusu` 13 vaka, «kayabilir» içerik − pencere; mutasyon `x420_sart_mutasyon.py` 32/32; x420_ax1 P3 · x354 · x358 eksen çapaları yeni satıra) = 676.
 # 2026-11-20 · orkestra i392 birleştirme 2 (toplu iOS inişi #392): 677 + x420_ax1_guard + x420_sart_guard = 679.
 # 2026-11-20 · iOS sk-h16-cuzdan (#95 · H16): 679 + h16_cuzdan_keys_guard (K1 cüzdan sheet KEYS satırı ACTIVITY üstünde, `SKKeysBicim`, ⓘ craft.lanes · K2 servis kapalı / alan yok → OFFLINE, sayı yok · K3 `providerAlreadyLinked` → `.zatenBagli` · K4 `bagla` sunucu adımına geçer · K5 connect `canAsk` okur · K6 söz = web `token.keysInGame`; mutasyon `h16_cuzdan_keys_mutasyon.py` 12/12) = 680.
+# 2026-11-19 · iOS sk-x419-zamanlayici (X419 · sk-orkestra #183): 674 + x419_zamanlayici_guard (Z1 görünüm/ViewModifier'daki her Timer.publish yayıncısı `@State` ilk değeri ya da `static` üye; düz let/var, hesaplanan özellik, body içi, yöntem yasak · Z0 vakum; 8 yer onarıldı; mutasyon `x419_zamanlayici_mutasyon.py` 25/25) = 675.
 NOBET_TABANI=680
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

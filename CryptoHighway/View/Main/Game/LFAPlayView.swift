@@ -158,8 +158,10 @@ struct LFAPlayView: View {
     // re-eval'inde YENİ publisher kuruyordu (sıcak yolda gereksiz abone
     // değişimi). Property olarak view kimliği başına bir kez kurulur;
     // davranış (tick aralığı, main/common) birebir aynı.
-    private let coachTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
-    private let apsTimer = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
+    // X419 (#183): property de YETMEZ — struct üst görünümle yeniden kurulur, yayıncı
+    // da onunla yeniden doğar. Yayıncı görünüm ömrünce `@State`te tutulur.
+    @State private var coachTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
+    @State private var apsTimer = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
     // ── V19 GİRİŞ KADANSI (2026-08-17) — üç TEK-ATIŞ bayrağı.
     //
