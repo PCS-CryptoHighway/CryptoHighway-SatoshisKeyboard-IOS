@@ -306,7 +306,7 @@ def eksen(yasa: dict[str, list[str]], g: str, aralik: str) -> int:
         ("let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)", "eksen sözü işaret adımının çözünürlüğünü okumuyor"),
         ("let ticks: [Date] = eksen.anlar", "eksen işaretleri `SKGrafikEksenIsaretleri`nden gelmiyor"),
         ("AxisMarks(values: ticks)", "eksen işaretleri `ticks`i okumuyor"),
-        ("AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "eksen etiketi `xLabelFormat`ı okumuyor"),
+        ("AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize() }", "eksen etiketi `xLabelFormat`ı okumuyor"),
     ):
         if satir not in g:
             yasa["E"].append(neden)

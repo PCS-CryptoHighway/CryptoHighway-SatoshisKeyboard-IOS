@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+NÖBET — X420 şartlı tur (#259, alfa denetimi 2026-11-19): AX1 Piyasa'da üç kusur
+
+Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
+
+  S1 FİYAT SATIRI — EN AX1'de alt bloktaki «BTC … $63,350.20 VIRTUAL $» satırı sığmıyor, fiyat «$63,350....» diye
+     kesiliyordu (kök `CoinAction.swift`: tek `HStack`, sığma ölçümü yok). Kural: satırın DOĞAL eni (gizli, kısıtsız kopya;
+     rakamlar temsilî «0», eş genişlikli) satırın enini aşıyorsa fiyat + mühür adın ALTINA iner.
+       S1a kural (swiftc): `CoinAction.altAlta` KOŞAR — aşarsa alt alta; sığarsa (sınır dahil) ve ölçü 0 iken tek satır.
+       S1b ölçü kopyası: `tekSatir(olcu: true)` + `.monospacedDigit()` + `.fixedSize()` + `.hidden()` + `onGeometryChange`
+           → `dogalEn`; satırın eni → `satirEni`. Kopyada yüzde ve fiyat `olcuDizgesi`nden (tick'te ölçüm yok); çizim canlı.
+       S1c alt alta dizilimde fiyat ve mühür AYNI satırda (canlı fiyat mühürsüz basılmaz); kesme / küçültme yok.
+  S2 SAAT EKSENİ — AX1'de eksen sözü «18:…» diye kısalıyordu (tabanda da). İşaretler aynen; SÖZ seyrelir.
+       S2a kural (swiftc, `SKGrafikEksenIsaretleri.swift` KOŞAR): `sozAdimi` L'de 1 (her işaret sözlü), AX1'de (1,667) beş
+           işarette 2 (üç söz), AX5'te 3; gün + saat sözünde dört işarette 2; ölçek okunamıyorsa 1. `sozluler` son işareti
+           hep sözlü bırakır, sırayı korur.
+       S2b bağ: grafik ölçeği `@ScaledMetric(relativeTo: .caption)` ile okur, söz yalnız `sozlu.contains(d)` ise basılır;
+           işaretler (`AxisMarks(values: ticks)`) seyrelmez.
+  S3 TOPLANMIŞ BAŞIN ARTIĞI — toplanmış açılışta skor satırı saatin altında yarım görünüyordu (baş `baş + üst güvenli
+     alan` kadar kayınca tamamen çıkar; toplayıcı `baş` kadar kaydırıyor, içerik de o kadar kaymaya yetmiyordu).
+       S3a üst pay (swiftc, `Market.toplanmaUstPayi` KOŞAR): toplanırken üst güvenli alan (yukarı yuvarlı); toplanmıyorsa,
+           ölçü yoksa 0.
+       S3b dolgu (swiftc, `Market.toplanmaDolgusu` KOŞAR): içerik başın boyu kadar kaymaya yetmiyorsa eksik kadar (TR ölçümü
+           202 / 563 / 374 → 13; EN 202 / 517 / 342 → 27); ekler (üst pay + dolgu) dahil ölçümde aynı sayı (sabit nokta);
+           yetiyorsa, toplanmıyorsa, ölçü yoksa 0.
+       S3c bağ: üst pay başın payından hemen sonra, dolgu içeriğin sonunda; toplayıcı «kayabilir»i içerik − pencere ile
+           ölçer (paylar sayılmaz), hedef `baş + üst pay`, boşlukları oyuncu dokunana dek yazar ve hedefe katar. Baş efekti
+           aynen (solma / gizleme yok: X400 KARARI, `x400_piyasa_dokunus_guard` K).
+  V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
+
+Koşum: python3 tools/numbers/x420_sart_guard.py · Mutasyon: `x420_sart_mutasyon.py`.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+U = KOK / "CryptoHighway"
+SATIR = U / "Components/CryptoMarket/CoinAction.swift"
+CANLI = U / "Components/Common/LivePriceText.swift"
+EKSEN = U / "NewComponents/Crypto/SKGrafikEksenIsaretleri.swift"
+GRAFIK = U / "Components/CryptoMarket/CandleStickGraph.swift"
+PIYASA = U / "View/Main/Market/Market.swift"
+DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
+
+# (dogal, en, beklenen)
+ALT_ALTA = [(371, 370, True), (370, 370, False), (300, 370, False), (0, 370, False), (371, 0, False), (370.5, 370, True)]
+# (işaret sayısı, çözünürlük, ölçek ifadesi, beklenen adım)
+SOZ_ADIMI = [(5, "dakika", "1.0", 1), (5, "dakika", "1.17", 1), (5, "dakika", "1.25", 1), (5, "dakika", "1.34", 2),
+             (5, "dakika", "20.0 / 12.0", 2), (5, "dakika", "2.0", 2), (5, "dakika", "28.0 / 12.0", 3), (4, "gunSaat", "1.0", 1),
+             (4, "gunSaat", "20.0 / 12.0", 2), (4, "gunSaat", "1.5", 2), (5, "dakika", "1.3", 1), (1, "dakika", "3.0", 1), (0, "dakika", "3.0", 1), (5, "dakika", "Double.nan", 1),
+             (5, "dakika", "0.8", 1), (3, "saniye", "20.0 / 12.0", 1), (5, "ay", "50.0", 5)]
+# (toplanir, bas, icerik, pencere, ekler, beklenen)
+DOLGU = [("true", 202, 563, 374, 0, 13), ("true", 202, 576, 374, 13, 13), ("true", 202, 517, 342, 0, 27), ("true", 202, 744, 374, 0, 0),
+         ("true", 202, 576, 374, 0, 0), ("false", 202, 563, 374, 0, 0), ("true", 0, 563, 374, 0, 0), ("true", 202, 0, 374, 0, 0),
+         ("true", 202, 563, 0, 0, 0), ("true", 202.4, 563, 374, 0, 14), ("true", 202, 563, 374, -5, 0),
+         ("true", 202, 637, 374, 74, 13), ("true", 202, 624, 374, 61, 13)]
+# (toplanir, ust ifadesi, beklenen)
+UST_PAY = [("true", "61", 61), ("true", "61.3", 62), ("false", "61", 0), ("true", "0", 0), ("true", "-4", 0), ("true", "CGFloat.nan", 0)]
+
+def yorumsuz(t: str) -> str:
+    return "\n".join(s.split("//", 1)[0] for s in t.splitlines())
+
+
+def swift_kos(yasa, dosyalar: list[str], kaynak: str) -> dict | None:
+    env = dict(os.environ, DEVELOPER_DIR=DEVELOPER_DIR)
+    with tempfile.TemporaryDirectory(prefix="x420s-") as d:
+        (Path(d) / "p.swift").write_text(kaynak, encoding="utf-8")
+        try:
+            r = subprocess.run(["xcrun", "swiftc", "-parse-as-library", *dosyalar, str(Path(d) / "p.swift"), "-o", str(Path(d) / "p")],
+                               capture_output=True, text=True, env=env, timeout=600)
+            if r.returncode != 0:
+                yasa["V1"].append(f"swiftc derlemedi: {r.stderr.strip()[:300]}")
+                return None
+            c = subprocess.run([str(Path(d) / "p")], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            yasa["V1"].append(f"swiftc koşmadı: {e}")
+            return None
+    return dict(s.split("|", 1) for s in c.stdout.splitlines() if "|" in s)
+
+
+def blok(yasa, ham: str, ad: str) -> str | None:
+    m = re.search(rf"// {ad}:BAS\n(.*?)// {ad}:SON", ham, re.S)
+    if not m:
+        yasa["V1"].append(f"{ad}:BAS…SON bloğu yok")
+        return None
+    return m.group(1)
+
+
+def main() -> int:
+    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "V1")}
+    try:
+        satir_ham = SATIR.read_text(encoding="utf-8")
+        canli = yorumsuz(CANLI.read_text(encoding="utf-8"))
+        grafik = yorumsuz(GRAFIK.read_text(encoding="utf-8"))
+        piyasa_ham = PIYASA.read_text(encoding="utf-8")
+        EKSEN.read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"🔴 x420_sart: V1 · dosya okunamadı: {e}")
+        return 1
+    satir = yorumsuz(satir_ham)
+    piyasa = yorumsuz(piyasa_ham)
+
+    # S1a
+    b = blok(yasa, satir_ham, "PIYASA-FIYAT-SATIRI")
+    if b:
+        s = "\n".join(f'    print("{i}|" + String(S.altAlta(dogal: {a}, en: {e})))' for i, (a, e, _) in enumerate(ALT_ALTA))
+        c = swift_kos(yasa, [], f"import CoreGraphics\nenum S {{\n{b}\n}}\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
+        for i, v in enumerate(ALT_ALTA):
+            if c is not None and c.get(str(i)) != ("true" if v[2] else "false"):
+                yasa["S1a"].append(f"vaka {v[:2]}: beklenen {v[2]}, çıkan {c.get(str(i))}")
+    # S1b
+    if not re.search(r"\.background \{\s*tekSatir\(olcu: true\)\s*\.monospacedDigit\(\)\s*\.fixedSize\(\)\s*\.hidden\(\)\s*"
+                     r"\.accessibilityHidden\(true\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ dogalEn = \$0 \}\s*\}", satir):
+        yasa["S1b"].append("ölçü kopyası kalıbı bozuk (aynı satır · eş genişlikli rakam · kısıtsız · gizli · `dogalEn`)")
+    if not re.search(r"\.frame\(maxWidth: \.infinity\)\s*\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.width \} action: \{ satirEni = \$0 \}", satir):
+        yasa["S1b"].append("satırın eni ölçülmüyor (`satirEni`)")
+    if satir.count("dogalEn = ") != 1 or satir.count("satirEni = ") != 1 or satir.count("onGeometryChange") != 2:
+        yasa["S1b"].append("iki ölçüm olmalı: kopyanın doğal eni + satırın eni (canlı metin ölçülmez)")
+    if "private var altAltaDizilim: Bool { Self.altAlta(dogal: dogalEn, en: satirEni) }" not in satir:
+        yasa["S1b"].append("dizilim kararı `altAlta(dogal:en:)` kuralından gelmiyor")
+    if "Text(olcu ? CoinValue.olcuDizgesi(pnl) : pnl)" not in satir \
+            or "LivePriceText(symbol: text, font: .inter(normalize(16), weight: .regular), olcu: olcu)" not in satir:
+        yasa["S1b"].append("kopyada yüzde / fiyat temsilî dizgeden gelmiyor (`olcu`)")
+    if 'Text(olcu ? CoinValue.olcuDizgesi("$\\(formattedPrice(price, dil: AppLocale.paraDili))") : "$\\(formattedPrice(price, dil: AppLocale.paraDili))")' not in canli \
+            or "var olcu: Bool = false" not in canli:
+        yasa["S1b"].append("`LivePriceText` ölçü kipinde temsilî dizge basmıyor (çizimde canlı fiyat aynen)")
+    # S1c
+    if not re.search(r"if altAltaDizilim \{\s*VStack\(alignment: \.leading, spacing: normalizeHeight\(4\)\) \{\s*"
+                     r"HStack \{\s*adVeYuzde\(olcu: false\)\s*Spacer\(\)\s*\}\s*"
+                     r"HStack \{\s*fiyat\(olcu: false\)\s*Spacer\(\)\s*muhur\s*\}\s*\}\s*\} else \{\s*tekSatir\(olcu: false\)\s*\}", satir):
+        yasa["S1c"].append("alt alta dizilim: üstte ad + yüzde, altta fiyat + mühür; sığınca bugünkü tek satır")
+    if re.search(r"\.lineLimit\(|\.minimumScaleFactor\(|\.truncationMode\(", satir):
+        yasa["S1c"].append("satırda kesme / küçültme olmamalı (sığmazsa alt alta)")
+    if satir.count('Text(AppLocale.t("sim.badge"))') != 1 or satir.count("LivePriceText(") != 1:
+        yasa["S1c"].append("mühür ve fiyat tek tanımdan çizilmeli (kopya aynı tanımı kullanır)")
+
+    # S2a
+    s = "\n".join(f'    print("a{i}|" + String(E.sozAdimi(sayi: {n}, cozunurluk: .{c}, yaziOlcegi: {o})))' for i, (n, c, o, _) in enumerate(SOZ_ADIMI))
+    s += '''
+    let t = (0..<5).map { Date(timeIntervalSince1970: Double($0) * 120) }
+    let l = E.sozluler(t, cozunurluk: .dakika, yaziOlcegi: 20.0 / 12.0)
+    print("l1|" + String(l == [t[0], t[2], t[4]]))
+    print("l2|" + String(E.sozluler(t, cozunurluk: .dakika, yaziOlcegi: 1) == t))
+    let d = Array(t.prefix(4))
+    print("l3|" + String(E.sozluler(d, cozunurluk: .dakika, yaziOlcegi: 20.0 / 12.0) == [d[1], d[3]]))
+    print("l4|" + String(E.sozluler([], cozunurluk: .dakika, yaziOlcegi: 2).isEmpty))
+    print("l5|" + String(E.sozluler(t, cozunurluk: .dakika, yaziOlcegi: 28.0 / 12.0) == [t[1], t[4]]))
+'''
+    c = swift_kos(yasa, [str(EKSEN)], f"import Foundation\ntypealias E = SKGrafikEksenIsaretleri\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
+    if c is not None:
+        for i, v in enumerate(SOZ_ADIMI):
+            if c.get(f"a{i}") != str(v[3]):
+                yasa["S2a"].append(f"sozAdimi{v[:3]}: beklenen {v[3]}, çıkan {c.get(f'a{i}')}")
+        for k, ne in (("l1", "AX1'de beş işaretten 1. · 3. · 5. sözlü"), ("l2", "L'de her işaret sözlü"), ("l3", "dört işarette son işaret sözlü"),
+                      ("l4", "boş liste"), ("l5", "AX5'te iki söz, son işaret sözlü")):
+            if c.get(k) != "true":
+                yasa["S2a"].append(f"sozluler: {ne}")
+    # S2b
+    if "@ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1" not in grafik:
+        yasa["S2b"].append("grafik eksen sözünün ölçeğini okumuyor (`@ScaledMetric(relativeTo: .caption)`)")
+    if "let sozlu: Set<Date> = Set(SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi)))" not in grafik:
+        yasa["S2b"].append("sözlü işaretler kuraldan (`sozluler`) gelmiyor")
+    if not re.search(r"AxisMarks\(values: ticks\) \{ v in\s*AxisGridLine\(\)\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*"
+                     r"if let d: Date = v\.as\(Date\.self\), sozlu\.contains\(d\) \{\s*AxisValueLabel \{ Text\(verbatim: xLabelFormat\.format\(d\)\)\.fixedSize\(\) \}", grafik):
+        yasa["S2b"].append("eksen: çizgi + çentik her işarette, söz yalnız sözlü işarette ve doğal eninde (`.fixedSize()`) olmalı")
+
+    # S3a · S3b
+    b = blok(yasa, piyasa_ham, "PIYASA-BAS-TOPLANMA")
+    if b:
+        s = "\n".join(f'    print("d{i}|" + String(Int(S.toplanmaDolgusu(toplanir: {t}, bas: {a}, icerik: {ic}, pencere: {p}, ekler: {d}))))'
+                      for i, (t, a, ic, p, d, _) in enumerate(DOLGU))
+        s += "\n" + "\n".join(f'    print("u{i}|" + String(Int(S.toplanmaUstPayi(toplanir: {t}, ust: {u}))))' for i, (t, u, _) in enumerate(UST_PAY))
+        c = swift_kos(yasa, [], f"import Foundation\nimport CoreGraphics\nenum S {{\n{b}\n}}\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
+        if c is not None:
+            for i, v in enumerate(UST_PAY):
+                if c.get(f"u{i}") != str(v[2]):
+                    yasa["S3a"].append(f"üst pay{v[:2]}: beklenen {v[2]}, çıkan {c.get(f'u{i}')}")
+            for i, v in enumerate(DOLGU):
+                if c.get(f"d{i}") != str(v[5]):
+                    yasa["S3b"].append(f"dolgu{v[:5]}: beklenen {v[5]}, çıkan {c.get(f'd{i}')}")
+    # S3c
+    if not re.search(r"if basUzanir \{ Color\.clear\.frame\(height: piyasaBasBoyu\) \}\s*"
+                     r"if piyasaToplanmaUstPayi > 0 \{ Color\.clear\.frame\(height: piyasaToplanmaUstPayi\) \}", piyasa):
+        yasa["S3c"].append("üst pay başın payından hemen sonra değil")
+    if not re.search(r"listContent\s*Spacer\(\)\s*\}\s*\}\s*if piyasaToplanmaDolgusu > 0 \{ Color\.clear\.frame\(height: piyasaToplanmaDolgusu\) \}", piyasa):
+        yasa["S3c"].append("dolgu içeriğin SONUNDA değil")
+    if piyasa.count("piyasaToplanmaDolgusu") != 4 or piyasa.count("piyasaToplanmaUstPayi") != 4 \
+            or "@State private var piyasaToplanmaDolgusu: CGFloat = 0" not in piyasa or "@State private var piyasaToplanmaUstPayi: CGFloat = 0" not in piyasa:
+        yasa["S3c"].append("boşluklar tek durumdan gelmeli; yalnız toplayıcı yazar (bağlar tek yerde)")
+    i = piyasa.find("struct PiyasaBasToplayici: ViewModifier")
+    j = piyasa.find("struct PiyasaBasKaymaEfekti", i)
+    g = piyasa[i:j] if 0 <= i < j else ""
+    for parca, ne in (
+            ("Olcu(icerik: g.contentSize.height, pencere: g.containerSize.height, ust: g.contentInsets.top)", "ölçü içerik boyu + pencere + üst güvenli alan (paylar içeriğe katılmaz)"),
+            ("kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy + ustPay - 1", "«kayabilir» içerik − pencere ile, hedefe (baş + üst pay) göre ölçülmeli"),
+            ("guard !dokunuldu else { return }\n            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: ustPay + dolgu)\n"
+             "            let u = Market.toplanmaUstPayi(toplanir: toplanir, ust: olcu.ust)\n"
+             "            if abs(u - ustPay) >= 1 { ustPay = u }\n            if abs(d - dolgu) >= 1 { dolgu = d }", "boşluklar kuraldan, oyuncu dokunana dek yazılmalı"),
+            (".onChange(of: toplanir) { _, _ in bosluklariYaz() }", "kural değişince boşluklar yeniden hesaplanmalı"),
+            (".onChange(of: boy) { _, _ in bosluklariYaz() }", "başın boyu değişince boşluklar yeniden hesaplanmalı"),
+            ("olcu = yeni\n                    bosluklariYaz()", "ölçü gelince boşluklar yeniden hesaplanmalı"),
+            ("guard h.hazir, !dokunuldu else { return }\n                    konum.scrollTo(y: h.boy + h.ustPay)", "hedef baş + üst pay olmalı"),
+            (".onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, ustPay: ustPay, dolgu: dolgu), initial: true)", "boşluklar hedefin parçası olmalı")):
+        if g.count(parca) != 1:
+            yasa["S3c"].append(f"`PiyasaBasToplayici`: {ne}")
+    if g.count("contentInsets") != 1:
+        yasa["S3c"].append("`PiyasaBasToplayici`: kayabilecek boya içerik payları katılmamalı (ölçüldü: paylar kaymaya katılmıyor)")
+
+    kirmizi = [(h, m) for h, l in yasa.items() for m in l]
+    if kirmizi:
+        print("🔴 x420_sart")
+        for h, m in kirmizi:
+            print(f"  {h} · {m}")
+        return 1
+    print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
+          f"S2 eksen sözü seyrelir, doğal eninde (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S3 toplanmış baş saatin altından "
+          f"tamamen çıkar (swiftc üst pay {len(UST_PAY)} + dolgu {len(DOLGU)} vaka · bağ)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -115,7 +115,7 @@ MUTANTLAR = [
     ("M23 gün + ay yerelsiz (cihaz dili, swiftc)", EKSEN, "Date.FormatStyle.dateTime.day().month(.abbreviated).locale(yerel(kimlik))", "Date.FormatStyle.dateTime.day().month(.abbreviated)", "E"),
     ("M24 eksen kimliği TradingChart'tan ayrışır (en-GB «16 Nov», swiftc)", GRAFIK, 'dil == .tr ? "tr-TR" : "en-US"', 'dil == .tr ? "tr-TR" : "en-GB"', "E"),
     ("M33 eksen etiketi Text(_:format:) (cihaz yereli ezer — cihazda ölçüldü)", A + "Components/CryptoMarket/CandleStickGraph.swift",
-     "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }", "AxisValueLabel { Text(d, format: xLabelFormat) }", "E"),
+     "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize() }", "AxisValueLabel { Text(d, format: xLabelFormat) }", "E"),
     ("M34 inceleme notu cihaz biçiminde", A + "Components/CryptoMarket/CandleStickGraph.swift",
      "Text(verbatim: SKGrafikEksenBicimi.notTarihi(SKEksenJS.yerel(AppLocale.paraDili)).format(h.day))",
      "Text(h.day, format: .dateTime.day().month(.twoDigits).year())", "E"),

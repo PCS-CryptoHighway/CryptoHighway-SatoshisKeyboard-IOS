@@ -1,0 +1,34 @@
+TABAN rc=0 🟢
+✓ A1 sınırda da alt alta: rc=1 iz=S1a yakalandı
+✓ A2 ölçüsüzken alt alta: rc=1 iz=S1a yakalandı
+✓ A3 kopya kısıtlı: rc=1 iz=S1b yakalandı
+✓ A4 kopya görünür: rc=1 iz=S1b yakalandı
+✓ A5 kopya orantılı rakam: rc=1 iz=S1b yakalandı
+✓ A6 satır eni ölçülmez: rc=1 iz=S1b yakalandı
+✓ A7 kopya canlı yüzde: rc=1 iz=S1b yakalandı
+✓ A8 kopya canlı fiyat: rc=1 iz=S1b yakalandı
+✓ A9 ölçü kipi canlı basar: rc=1 iz=S1b yakalandı
+✓ A10 mühür üst satırda: rc=1 iz=S1c yakalandı
+✓ A11 fiyat sıkışır: rc=1 iz=S1c yakalandı
+✓ B1 kapasite 9: rc=1 iz=S2a yakalandı
+✓ B2 sayım baştan: rc=1 iz=S2a yakalandı
+✓ B3 ölçek yok sayılır: rc=1 iz=S2a yakalandı
+✓ B4 gün + saat dar sayılır: rc=1 iz=S2a yakalandı
+✓ B5 ölçek okunmaz: rc=1 iz=S2b yakalandı
+✓ B6 her işaret sözlü: rc=1 iz=S2b yakalandı
+✓ B7 söz doğal eninde değil: rc=1 iz=S2b yakalandı
+✓ C1 ekler düşülmez: rc=1 iz=S3b yakalandı
+✓ C2 toplanmazken de dolgu: rc=1 iz=S3b yakalandı
+✓ C3 eksik aşağı yuvarlanır: rc=1 iz=S3b yakalandı
+✓ C4 toplanmazken de üst pay: rc=1 iz=S3a yakalandı
+✓ C5 üst pay aşağı yuvarlanır: rc=1 iz=S3a yakalandı
+✓ C6 üst pay yok: rc=1 iz=S3a yakalandı
+✓ C7 dolgu içerikte yok: rc=1 iz=S3c yakalandı
+✓ C7b üst pay içerikte yok: rc=1 iz=S3c yakalandı
+✓ C8 paylar sayılır: rc=1 iz=S3c yakalandı
+✓ C9 dokunuştan sonra da yazılır: rc=1 iz=S3c yakalandı
+✓ C10 hedef yalnız baş (saatin altında kalır): rc=1 iz=S3c yakalandı
+✓ C11 ölçü gelince boşluk yok: rc=1 iz=S3c yakalandı
+✓ C12 kayabilir üst payı saymaz: rc=1 iz=S3c yakalandı
+✓ C13 dolgu üst payı ek saymaz: rc=1 iz=S3c yakalandı
+✅ X420 ŞART MUTASYON 32/32 · geri yüklemede nöbet YEŞİL

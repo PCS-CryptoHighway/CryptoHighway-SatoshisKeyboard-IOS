@@ -27,6 +27,9 @@ struct PriceLineChart: View {
 
     // Pan / zoom state
     @State private var lastDragX: CGFloat = 0
+    /// X420 Ş2: eksen sözünün (Swift Charts varsayılanı `.caption`) metin boyu ölçeği — L'de 1, AX1'de ≈ 1,67. Söz
+    /// bununla seyrelir (`SKGrafikEksenIsaretleri.sozluler`): büyük yazıda söz «18:…» diye kısalmaz.
+    @ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
@@ -75,6 +78,7 @@ struct PriceLineChart: View {
         let eksen: SKGrafikEksenIsaretleri.Sonuc = SKGrafikEksenIsaretleri.kur(bas: domainStart, son: domainEnd)
         let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)
         let ticks: [Date] = eksen.anlar
+        let sozlu: Set<Date> = Set(SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi)))
         let domain: ClosedRange<Date> = domainStart...domainEnd
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
 
@@ -131,8 +135,10 @@ struct PriceLineChart: View {
                     AxisMarks(values: ticks) { v in
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
-                        if let d: Date = v.as(Date.self) {
-                            AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }   // X360: hazır metin — `Text(_:format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer
+                        if let d: Date = v.as(Date.self), sozlu.contains(d) {
+                            // X420 Ş2: `.fixedSize()` — Swift Charts sözü komşu İŞARETE kadar olan ene sıkıştırıp «19:…» diye
+                            // kısaltıyordu (ölçüldü: söz seyrelince de); söz doğal eninde basılır, komşusu sözsüz olduğu için binmez.
+                            AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize() }   // X360: hazır metin — `Text(_:format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer
                                 .foregroundStyle(Color.rdlMetin)
                         }
                     }

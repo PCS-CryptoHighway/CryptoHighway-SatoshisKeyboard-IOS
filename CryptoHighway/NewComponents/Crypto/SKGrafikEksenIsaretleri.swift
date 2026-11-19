@@ -75,6 +75,27 @@ enum SKGrafikEksenIsaretleri {
 
     static func sinir(_ c: Cozunurluk) -> Int { c == .gunSaat ? enCokGenis : enCok }
 
+    // EKSEN-SOZ-SEYRELTME:BAS
+    /// X420 Ş2 (alfa denetimi 11-19; tabanda da var: `x420-ax1/celiski/a2-kaydirma-grafikten` «16:… 16:… 16:… 16:50»):
+    /// eksen sözü metin boyuyla büyür, eksenin eni büyümez — AX1'de beş söz sığmıyor, Swift Charts sığmayanı «18:…» diye
+    /// kısaltıyordu. İşaretler (çizgi + çentik) AYNEN kalır; SÖZ seyrelir: her `k`. işaret söz taşır, `k` sözlerin toplam
+    /// eninin eksene sığdığı en küçük adım. Ölçü L'deki söz eni cinsinden: `yaziOlcegi` = sözün yazı boyu / L'deki boyu
+    /// (AX1 ≈ 1,67), kapasite `sozKapasitesi` (ölçüldü: AX1'de dört söz sığdı = 6,7, beşincisi kısaldı = 8,3). Sayım SON
+    /// işaretten geriye: en yeni an hep sözlüdür. L'de (ölçek 1) her işaret sözlü — bugünkü görünüm aynen.
+    static let sozKapasitesi = 6.5
+    static func sozAdimi(sayi: Int, cozunurluk: Cozunurluk, yaziOlcegi: Double) -> Int {
+        guard sayi > 1, yaziOlcegi.isFinite, yaziOlcegi > 1 else { return 1 }
+        let kapasite = sozKapasitesi * Double(sinir(cozunurluk)) / Double(enCok)
+        var k = 1
+        while k < sayi, (Double(sayi) / Double(k)).rounded(.up) * yaziOlcegi > kapasite { k += 1 }
+        return k
+    }
+    static func sozluler(_ anlar: [Date], cozunurluk: Cozunurluk, yaziOlcegi: Double) -> [Date] {
+        let k = sozAdimi(sayi: anlar.count, cozunurluk: cozunurluk, yaziOlcegi: yaziOlcegi)
+        return anlar.enumerated().filter { (anlar.count - 1 - $0.offset) % k == 0 }.map(\.element)
+    }
+    // EKSEN-SOZ-SEYRELTME:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)

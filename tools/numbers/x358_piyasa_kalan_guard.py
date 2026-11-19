@@ -432,7 +432,7 @@ def main() -> int:
     # Cihazda ölçüldü: SwiftUI `Text(tarih, format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer (en_US'de 00:18 «12:18»).
     gk = next((s for r, s in dosyalar if r == "Components/CryptoMarket/CandleStickGraph.swift"), "")
     if re.search(r"Text\([^,()\n]+, format: [^)\n]*(?:xLabelFormat|\.dateTime|HHmm24|ddMMM|MMMYYYY)", gk) \
-            or "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)) }" not in gk \
+            or "AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize() }" not in gk \
             or "Text(verbatim: SKGrafikEksenBicimi.notTarihi(SKEksenJS.yerel(AppLocale.paraDili)).format(h.day))" not in gk:
         yasa["E"].append("grafik tarihi `Text(_:format:)` ile basılıyor (ortamın cihaz yereli biçimi ezer) — hazır metin olmalı")
 

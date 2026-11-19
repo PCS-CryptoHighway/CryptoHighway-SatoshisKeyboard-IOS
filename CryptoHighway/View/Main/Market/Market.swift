@@ -41,6 +41,10 @@ struct Market: View {
     /// X400 — başın (çubuk + başlık + skor) boyu: kaydırma kabı başın altına bu kadar uzanır, içerik bu kadar boşlukla
     /// başlar. Yalnız ≥ 1 pt değişimde yazılır (X365 ölçü dersi: alt-nokta oynaması gövdeyi yeniden koşturmaz).
     @State private var piyasaBasBoyu: CGFloat = 0
+    /// X420 Ş3 — toplanmış açılışın iki boşluğu (yalnız `PiyasaBasToplayici` yazar): başın payından sonra üst güvenli alan
+    /// kadar (`Market.toplanmaUstPayi`), içeriğin sonunda eksik kadar (`Market.toplanmaDolgusu`).
+    @State private var piyasaToplanmaUstPayi: CGFloat = 0
+    @State private var piyasaToplanmaDolgusu: CGFloat = 0
     /// X400 — kaydırma ofseti başın kaymasına; yayın gövdeye değil yalnız `PiyasaBasKaymaEfekti`ne gider (Build 214 dersi).
     @StateObject private var basKayma = PiyasaBasKaymasi()
     /// X400 · 27. delta şart A — kap başın altına YALNIZ baş kayabiliyorken uzanır: okuma (`PiyasaBasOkuyucu`) iOS 18'de.
@@ -390,6 +394,25 @@ struct Market: View {
         guard pencere > 0, grafikTepesi > 0, sekme > 0, bas > 0, asgariGrafik > 0 else { return false }
         return pencere - grafikTepesi - bosluk - sekme < asgariGrafik
     }
+    /// X420 Ş3 (alfa denetimi 11-19, kare `x420-ax1/sart/once-tr-AX1-tepe`): toplanmış açılışta skor satırı («5.089 · $127,15»)
+    /// saatin altında yarım görünüyordu. Ölçüldü (TR AX1): baş 202 pt, üst güvenli alan 61, içerik 563, pencere 374.
+    /// İki kök: (a) baş saatin altından ancak `baş + üst güvenli alan` kadar kayınca tamamen çıkar (`PiyasaBasKaymaEfekti`),
+    /// toplayıcı yalnız `baş` kadar kaydırıyordu → başın alt 61 pt'si saatin altında kalıyordu; (b) sayfa en çok
+    /// içerik − pencere = 189 pt kayabiliyordu (EN 175): kap başın boyuna 13 – 27 pt kala içeriğin sonuna dayanıyordu
+    /// (eski «kayabilir» hesabı içerik paylarını da sayıp «yeter» diyordu; paylar kaymaya katılmıyor). Kurallar:
+    /// (1) ÜST PAY — toplanırken hedef `baş + üst güvenli alan`; içerik saatin altına girmesin diye başın payından sonra
+    ///     aynı boyda boşluk durur. Toplanmıyorsa 0.
+    static func toplanmaUstPayi(toplanir: Bool, ust: CGFloat) -> CGFloat {
+        guard toplanir, ust.isFinite, ust > 0 else { return 0 }
+        return ust.rounded(.up)
+    }
+    /// (2) DOLGU — içerik hedef kadar kaymaya yetmiyorsa eksik kadar boşluk içeriğin SONUNA eklenir. `icerik` bizim
+    ///     eklerimizle (üst pay + dolgu = `ekler`) ölçülür; ekler düşülür → sabit nokta, salınmaz (üst pay hedefi de
+    ///     içeriği de aynı kadar büyütür: eksik yalnız `bas`a göre). Toplanmıyorsa ya da ölçü yoksa 0.
+    static func toplanmaDolgusu(toplanir: Bool, bas: CGFloat, icerik: CGFloat, pencere: CGFloat, ekler: CGFloat) -> CGFloat {
+        guard toplanir, bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }
+        return max(0, (bas - (icerik - ekler - pencere)).rounded(.up))
+    }
     // PIYASA-BAS-TOPLANMA:SON
     /// X420: açılışta baş toplanır mı — yalnız baş kayabiliyorken (SK · iOS 18+), klavye kapalıyken ve kuruluş bitince
     /// (son kademe: liste yerindeyken; ölçüldü — sekme başlığının kademesinde içerik kısa, kaydırma ≈ 45 pt'de kırpılıyor).
@@ -405,6 +428,8 @@ struct Market: View {
                 Color.clear.frame(height: 1).id("top")
                 // X400 — SK (iOS 18+): başın altında kalan pay (baş kabın üstüne biner; içerik onun altından başlar).
                 if basUzanir { Color.clear.frame(height: piyasaBasBoyu) }
+                // X420 Ş3 — toplanmış açılış: baş saatin altından tamamen çıkana dek kayılır; içerik saatin altına girmez.
+                if piyasaToplanmaUstPayi > 0 { Color.clear.frame(height: piyasaToplanmaUstPayi) }
 
                 // K163 (b): üstte 32 pt boş (kaydırmanın tepesi), altta 6 pt sonra coin düğmeleri — hücre yukarı kayar.
                 TimeButtons(
@@ -467,6 +492,8 @@ struct Market: View {
                     Spacer()
                     }   // X332 kademe 3
                 }
+                // X420 Ş3 — toplanmış açılış: içerik başın boyu kadar kayabilsin (eksik kadar boşluk; toplanmıyorsa 0).
+                if piyasaToplanmaDolgusu > 0 { Color.clear.frame(height: piyasaToplanmaDolgusu) }
 
             }
             .coordinateSpace(.named(Self.icerikAlani))
@@ -491,7 +518,7 @@ struct Market: View {
         // altından geçer (boş şerit yine yok).
         .modifier(PiyasaBasOkuyucu(kayma: basKayma, etkin: cubukIcerikte))
         // X420 — toplanmış açılış: ölçüler gelince, animasyonsuz (ekran böyle açılır); oyuncu dokununca konum onundur.
-        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu))
+        .modifier(PiyasaBasToplayici(toplanir: acilistaBasToplanir, boy: piyasaBasBoyu, ustPay: $piyasaToplanmaUstPayi, dolgu: $piyasaToplanmaDolgusu))
         .refreshable {
             await handlePullToRefresh()
         }
@@ -924,10 +951,12 @@ struct PiyasaBasOkuyucu: ViewModifier {
 struct PiyasaBasToplayici: ViewModifier {
     let toplanir: Bool
     let boy: CGFloat
+    @Binding var ustPay: CGFloat
+    @Binding var dolgu: CGFloat
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
-            content.modifier(Govde(toplanir: toplanir, boy: boy))
+            content.modifier(Govde(toplanir: toplanir, boy: boy, ustPay: $ustPay, dolgu: $dolgu))
         } else {
             content
         }
@@ -937,6 +966,11 @@ struct PiyasaBasToplayici: ViewModifier {
     private struct Govde: ViewModifier {
         let toplanir: Bool
         let boy: CGFloat
+        @Binding var ustPay: CGFloat
+        @Binding var dolgu: CGFloat
+        /// Kabın son ölçüsü (içerik boyu eklerimiz dahil · pencere · üst güvenli alan): kural değişince boşluklar ölçü
+        /// beklemeden yeniden hesaplanır.
+        @State private var olcu = Olcu(icerik: 0, pencere: 0, ust: 0)
         @State private var konum = ScrollPosition()
         @State private var kayabilir = false
         /// Oyuncu kaydırmaya dokundu: bundan sonra konum onundur, toplanma yeniden uygulanmaz.
@@ -945,27 +979,50 @@ struct PiyasaBasToplayici: ViewModifier {
         func body(content: Content) -> some View {
             content
                 .scrollPosition($konum)
-                // Kayabilecek boy içerik paylarıyla (beyan şeridi `safeAreaInset` alt payıdır): paysız hesap EN'de «yetmez»
-                // deyip toplanmayı yarıda bırakıyordu (ölçüldü: skor satırı tepede kaldı, Close satırı şeridin arkasında).
-                .onScrollGeometryChange(for: Bool.self) { g in
-                    boy > 0 && g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height >= boy
-                } action: { _, yeter in
-                    kayabilir = yeter
+                // Kayabilecek boy = içerik − pencere (Ş3, ölçüldü: paylar kaymaya katılmıyor — pencere payların içinde kalan
+                // alan). Hedef = baş + üst pay. Yetmiyorsa eksik kadar dolgu içeriğin sonuna eklenir; dolgu gelince yeter.
+                .onScrollGeometryChange(for: Olcu.self) { g in
+                    Olcu(icerik: g.contentSize.height, pencere: g.containerSize.height, ust: g.contentInsets.top)
+                } action: { _, yeni in
+                    olcu = yeni
+                    bosluklariYaz()
+                    kayabilir = boy > 0 && yeni.icerik - yeni.pencere >= boy + ustPay - 1
                 }
+                .onChange(of: toplanir) { _, _ in bosluklariYaz() }
+                .onChange(of: boy) { _, _ in bosluklariYaz() }
                 .onScrollPhaseChange { _, yeni in
                     if yeni == .interacting { dokunuldu = true }
                 }
                 // Baş ya da içerik açılıştan sonra büyürse (skor satırı · liste geç gelir; ölçüldü: EN'de ilk kaydırma
                 // başın eski boyuyla yarım kalıyordu) oyuncu dokunana dek yeni boya göre yeniden toplanır.
-                .onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy), initial: true) { _, h in
+                // Dolgu da hedefin parçası: içerik kaydırmadan SONRA kısalırsa (ölçüldü: 744 → 563 pt, konum 13 pt geri düştü)
+                // dolgu büyür ve toplanma yeni boyla yinelenir.
+                .onChange(of: Hedef(hazir: toplanir && kayabilir, boy: boy, ustPay: ustPay, dolgu: dolgu), initial: true) { _, h in
                     guard h.hazir, !dokunuldu else { return }
-                    konum.scrollTo(y: h.boy)
+                    konum.scrollTo(y: h.boy + h.ustPay)
                 }
+        }
+
+        /// Boşluklar yalnız oyuncu dokunana dek değişir (dokunduktan sonra içerik boyu oynamaz: konum zıplamaz).
+        private func bosluklariYaz() {
+            guard !dokunuldu else { return }
+            let d = Market.toplanmaDolgusu(toplanir: toplanir, bas: boy, icerik: olcu.icerik, pencere: olcu.pencere, ekler: ustPay + dolgu)
+            let u = Market.toplanmaUstPayi(toplanir: toplanir, ust: olcu.ust)
+            if abs(u - ustPay) >= 1 { ustPay = u }
+            if abs(d - dolgu) >= 1 { dolgu = d }
+        }
+
+        private struct Olcu: Equatable {
+            let icerik: CGFloat
+            let pencere: CGFloat
+            let ust: CGFloat
         }
 
         private struct Hedef: Equatable {
             let hazir: Bool
             let boy: CGFloat
+            let ustPay: CGFloat
+            let dolgu: CGFloat
         }
     }
 }
