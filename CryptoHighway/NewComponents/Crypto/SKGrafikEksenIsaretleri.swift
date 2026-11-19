@@ -96,6 +96,20 @@ enum SKGrafikEksenIsaretleri {
     }
     // EKSEN-SOZ-SEYRELTME:SON
 
+    // EKSEN-SOZ-YERI:BAS
+    /// X420 denetim 2 şart 4 (#259, 11-19; tabanda ve L'de de var): `sozluler` en yeni anı sözlü seçiyor, ama Swift Charts
+    /// çizim alanının sağ kenarından taşan sözü HİÇ basmıyordu (EN AX1 «20:10 · 20:14», 20:18 sözsüz; L'de beşinci işaret
+    /// sözsüz) ve doğal enindeki sözü komşu işaretin payında kırpıyordu («20:3▌»). Sözü grafik kendi basar
+    /// (`CandleStickGraph` › `eksenSozleri`); yeri bu kuraldan: söz işaretin `bosluk` kadar sağında başlar, grafiğin
+    /// (Y ekseni payı dahil) sağ kenarını aşacaksa sola çekilir — sağ kenarı grafiğin kenarına oturur. Hiç düşmez.
+    /// Ölçü yoksa işaretin yanı.
+    static let sozBoslugu = 4.0
+    static func sozSolu(isaret: Double, soz: Double, en: Double, bosluk: Double = sozBoslugu) -> Double {
+        guard isaret.isFinite, soz.isFinite, en.isFinite, soz > 0, en > 0 else { return isaret.isFinite ? max(0, isaret + bosluk) : 0 }
+        return max(0, min(isaret + bosluk, en - soz))
+    }
+    // EKSEN-SOZ-YERI:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)

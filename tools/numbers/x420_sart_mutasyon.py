@@ -8,7 +8,10 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   A7 kopya canlı yüzdeyi ölçer · A8 kopya canlı fiyatı ölçer · A9 `LivePriceText` ölçü kipinde canlı basar → S1b
   A10 alt alta dizilimde mühür üst satırda · A11 fiyat tek satıra sıkışır (`lineLimit`) → S1c
   B1 kapasite 9 (AX1'de beş söz) · B2 sayım baştan (son işaret sözsüz) · B3 ölçek yok sayılır · B4 gün + saat dar sayılır → S2a
-  B5 ölçek okunmaz · B6 her işaret sözlü · B7 söz doğal eninde değil  → S2b
+  B5 ölçek okunmaz · B6 her işarete söz payı · B7 sözsüz çentik uzun · B8 sözsüz işaret çentiksiz → S2b
+  D1 söz sağdan taşar (sola çekilmez) · D2 boşluk yok · D3 soldan taşar → S4a
+  D4 yer tutucu görünür (Swift Charts yine basar / düşürür) · D5 yer tutucu enli · D6 görünen söz yok · D7 söz doğal eninde
+  değil · D8 yeri kuraldan değil · D9 en yalnız çizim alanı (Y ekseni payı sayılmaz) · D10 söz sıkışınca küçülür → S4b
   C1 ekler düşülmez (salınır) · C2 toplanmazken de dolgu · C3 eksik aşağı yuvarlanır → S3b
   C4 toplanmazken de fazla · C5 aşağı yuvarlanır · C6 fazla = bütün üst güvenli alan · C6b pay baştan eklenir (baş açıkken
   kayık) · C6c pay sınırsız büyür                                      → S3a
@@ -55,7 +58,18 @@ MUT = [
     ("B4 gün + saat dar sayılır", EKSEN, "let kapasite = sozKapasitesi * Double(sinir(cozunurluk)) / Double(enCok)", "let kapasite = sozKapasitesi", "S2a"),
     ("B5 ölçek okunmaz", GRAFIK, "yaziOlcegi: Double(eksenYaziOlcegi))", "yaziOlcegi: 1)", "S2b"),
     ("B6 her işaret sözlü", GRAFIK, "if let d: Date = v.as(Date.self), sozlu.contains(d) {", "if let d: Date = v.as(Date.self) {", "S2b"),
-    ("B7 söz doğal eninde değil", GRAFIK, "Text(verbatim: xLabelFormat.format(d)).fixedSize() }", "Text(verbatim: xLabelFormat.format(d)) }", "S2b"),
+    ("B7 sözsüz çentik uzun (sözün içinden geçer)", GRAFIK, "AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)", "AxisTick().foregroundStyle(Color.rdlMetin)", "S2b"),
+    ("B8 sözsüz işaret çentiksiz", GRAFIK, "                            AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)\n", "", "S2b"),
+    ("D1 söz sağdan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return max(0, isaret + bosluk)\n", "S4a"),
+    ("D2 boşluk yok", EKSEN, "    static let sozBoslugu = 4.0\n", "    static let sozBoslugu = 0.0\n", "S4a"),
+    ("D3 soldan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return min(isaret + bosluk, en - soz)\n", "S4a"),
+    ("D4 yer tutucu görünür", GRAFIK, ".fixedSize().hidden().frame(width: 0) }", ".fixedSize().frame(width: 0) }", "S4b"),
+    ("D5 yer tutucu enli", GRAFIK, ".fixedSize().hidden().frame(width: 0) }", ".fixedSize().hidden() }", "S4b"),
+    ("D6 görünen söz yok", GRAFIK, "                .chartBackground { proxy in\n                    eksenSozleri(proxy: proxy, sozluler: sozluSirali, xLabelFormat: xLabelFormat)\n                }\n", "", "S4b"),
+    ("D7 söz doğal eninde değil", GRAFIK, "                                    .foregroundStyle(Color.rdlMetin)\n                                    .fixedSize()\n", "                                    .foregroundStyle(Color.rdlMetin)\n", "S4b"),
+    ("D8 yeri kuraldan değil", GRAFIK, "-CGFloat(SKGrafikEksenIsaretleri.sozSolu(isaret: Double(alan.minX + x), soz: Double(s.width), en: Double(en)))", "-(alan.minX + x + 4)", "S4b"),
+    ("D9 en yalnız çizim alanı", GRAFIK, "                let en: CGFloat = geo.size.width\n", "                let en: CGFloat = alan.maxX\n", "S4b"),
+    ("D10 söz küçülür", GRAFIK, "                                    .foregroundStyle(Color.rdlMetin)\n                                    .fixedSize()\n", "                                    .foregroundStyle(Color.rdlMetin)\n                                    .minimumScaleFactor(0.5)\n                                    .fixedSize()\n", "S4b"),
     ("C1 ekler düşülmez", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - pencere)).rounded(.up)", "S3b"),
     ("C2 toplanmazken de dolgu", PIYASA, "guard toplanir, bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "guard bas > 0, icerik > 0, pencere > 0, ekler >= 0 else { return 0 }", "S3b"),
     ("C3 eksik aşağı yuvarlanır", PIYASA, "(bas - (icerik - ekler - pencere)).rounded(.up)", "(bas - (icerik - ekler - pencere)).rounded(.down)", "S3b"),

@@ -16,8 +16,15 @@ Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
        S2a kural (swiftc, `SKGrafikEksenIsaretleri.swift` KOŞAR): `sozAdimi` L'de 1 (her işaret sözlü), AX1'de (1,667) beş
            işarette 2 (üç söz), AX5'te 3; gün + saat sözünde dört işarette 2; ölçek okunamıyorsa 1. `sozluler` son işareti
            hep sözlü bırakır, sırayı korur.
-       S2b bağ: grafik ölçeği `@ScaledMetric(relativeTo: .caption)` ile okur, söz yalnız `sozlu.contains(d)` ise basılır;
+       S2b bağ: grafik ölçeği `@ScaledMetric(relativeTo: .caption)` ile okur, söz yalnız sözlü işarette basılır;
            işaretler (`AxisMarks(values: ticks)`) seyrelmez.
+  S4 EN YENİ AN HEP SÖZLÜ (denetim 2 şart 4) — Swift Charts sağ kenardan taşan sözü hiç basmıyordu (EN AX1 «20:10 · 20:14»,
+     20:18 sözsüz; L'de beşinci işaret sözsüz) ve doğal enindeki sözü komşu işaretin payında kırpıyordu.
+       S4a kural (swiftc, `SKGrafikEksenIsaretleri.sozSolu` KOŞAR): söz işaretin 4 pt sağında; grafiğin sağ kenarını aşacaksa
+           sağ kenarı grafiğin kenarına oturur (sola çekilir), sol kenardan da taşmaz; ölçü yoksa işaretin yanı.
+       S4b bağ: `chartXAxis`teki söz yalnız YER TUTAR (gizli, eni 0 → taşamaz, Swift Charts düşüremez); görünen sözleri
+           grafik `chartBackground`da kendi basar (`eksenSozleri`): `sozluler`in HER anı için, doğal eninde (`.fixedSize()`),
+           yeri `sozSolu`ndan (işaret = çizim alanının solu + `proxy.position(forX:)`, en = grafiğin bütün eni).
   S3 TOPLANMIŞ BAŞIN ARTIĞI — toplanmış açılışta skor satırı saatin altında yarım görünüyordu (baş `baş` kadar kayınca alt
      kenarı saat şeridinin eriyen payında kalır; içerik de o kadar kaymaya yetmiyordu). Denetim 2 şart 3: ilk onarımın
      içeriğe koyduğu üst güvenli alan boyundaki boşluk baş AÇIKKEN skorla «Süre» arasında 61 pt bant bırakıyordu → içerikte
@@ -63,6 +70,9 @@ SOZ_ADIMI = [(5, "dakika", "1.0", 1), (5, "dakika", "1.17", 1), (5, "dakika", "1
              (5, "dakika", "20.0 / 12.0", 2), (5, "dakika", "2.0", 2), (5, "dakika", "28.0 / 12.0", 3), (4, "gunSaat", "1.0", 1),
              (4, "gunSaat", "20.0 / 12.0", 2), (4, "gunSaat", "1.5", 2), (5, "dakika", "1.3", 1), (1, "dakika", "3.0", 1), (0, "dakika", "3.0", 1), (5, "dakika", "Double.nan", 1),
              (5, "dakika", "0.8", 1), (3, "saniye", "20.0 / 12.0", 1), (5, "ay", "50.0", 5)]
+# (işaret, söz, en, beklenen ×10)
+SOZ_SOLU = [(100, 40, 360, 1040), (300, 40, 360, 3040), (330, 40, 360, 3200), (355, 40, 360, 3200), (316, 40, 360, 3200), (315.5, 40, 360, 3195),
+            (10, 400, 360, 0), (-20, 40, 360, 0), (100, 0, 360, 1040), (100, 40, 0, 1040), (290, 66.5, 360, 2935)]
 # (toplanir, bas, icerik, pencere, ekler, beklenen)
 DOLGU = [("true", 202, 563, 374, 0, 13), ("true", 202, 576, 374, 13, 13), ("true", 202, 517, 342, 0, 27), ("true", 202, 744, 374, 0, 0),
          ("true", 202, 576, 374, 0, 0), ("false", 202, 563, 374, 0, 0), ("true", 0, 563, 374, 0, 0), ("true", 202, 0, 374, 0, 0),
@@ -106,7 +116,7 @@ def blok(yasa, ham: str, ad: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "V1")}
     try:
         kabuk = yorumsuz(KABUK.read_text(encoding="utf-8"))
     except OSError as e:
@@ -170,6 +180,8 @@ def main() -> int:
     print("l4|" + String(E.sozluler([], cozunurluk: .dakika, yaziOlcegi: 2).isEmpty))
     print("l5|" + String(E.sozluler(t, cozunurluk: .dakika, yaziOlcegi: 28.0 / 12.0) == [t[1], t[4]]))
 '''
+    s += "\n".join(f'    print("x{i}|" + String(Int((E.sozSolu(isaret: {a}, soz: {b}, en: {e}) * 10).rounded())))' for i, (a, b, e, _) in enumerate(SOZ_SOLU))
+    s += '\n    print("x_nan|" + String(Int(E.sozSolu(isaret: Double.nan, soz: 40, en: 360))))\n'
     c = swift_kos(yasa, [str(EKSEN)], f"import Foundation\ntypealias E = SKGrafikEksenIsaretleri\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
     if c is not None:
         for i, v in enumerate(SOZ_ADIMI):
@@ -179,14 +191,45 @@ def main() -> int:
                       ("l4", "boş liste"), ("l5", "AX5'te iki söz, son işaret sözlü")):
             if c.get(k) != "true":
                 yasa["S2a"].append(f"sozluler: {ne}")
+        for i, v in enumerate(SOZ_SOLU):
+            if c.get(f"x{i}") != str(v[3]):
+                yasa["S4a"].append(f"sozSolu{v[:3]}: beklenen {v[3] / 10}, çıkan {c.get(f'x{i}')} (×10)")
+        if c.get("x_nan") != "0":
+            yasa["S4a"].append("sozSolu: işaret okunamıyorsa 0")
     # S2b
     if "@ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1" not in grafik:
         yasa["S2b"].append("grafik eksen sözünün ölçeğini okumuyor (`@ScaledMetric(relativeTo: .caption)`)")
-    if "let sozlu: Set<Date> = Set(SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi)))" not in grafik:
+    if "let sozluSirali: [Date] = SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi))" not in grafik \
+            or "let sozlu: Set<Date> = Set(sozluSirali)" not in grafik:
         yasa["S2b"].append("sözlü işaretler kuraldan (`sozluler`) gelmiyor")
-    if not re.search(r"AxisMarks\(values: ticks\) \{ v in\s*AxisGridLine\(\)\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*"
-                     r"if let d: Date = v\.as\(Date\.self\), sozlu\.contains\(d\) \{\s*AxisValueLabel \{ Text\(verbatim: xLabelFormat\.format\(d\)\)\.fixedSize\(\) \}", grafik):
-        yasa["S2b"].append("eksen: çizgi + çentik her işarette, söz yalnız sözlü işarette ve doğal eninde (`.fixedSize()`) olmalı")
+    if not re.search(r"AxisMarks\(values: ticks\) \{ v in\s*AxisGridLine\(\)\s*"
+                     r"if let d: Date = v\.as\(Date\.self\), sozlu\.contains\(d\) \{\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*"
+                     r"AxisValueLabel \{ Text\(verbatim: xLabelFormat\.format\(d\)\)\.fixedSize\(\)\.hidden\(\)\.frame\(width: 0\) \}\s*"
+                     r"\} else \{\s*AxisTick\(length: Self\.sozsuzCentik\)\.foregroundStyle\(Color\.rdlMetin\)\s*\}\s*\}", grafik) \
+            or "private static let sozsuzCentik: CGFloat = 4" not in grafik:
+        yasa["S2b"].append("eksen: çizgi + çentik her işarette (sözsüz işarette kısa çentik: komşu sözün içinden geçmez), söz payı yalnız sözlü işarette olmalı")
+        yasa["S4b"].append("`chartXAxis`teki söz yer tutucu olmalı (gizli, eni 0: taşamaz → düşmez); başka çizim taşımamalı")
+    if grafik.count("AxisValueLabel") != 2:
+        yasa["S4b"].append("saat ekseninde tek yer tutucu söz olmalı (görünen söz `eksenSozleri`nde)")
+    if not re.search(r"\.chartBackground \{ proxy in\s*eksenSozleri\(proxy: proxy, sozluler: sozluSirali, xLabelFormat: xLabelFormat\)\s*\}", grafik) \
+            or grafik.count("eksenSozleri(") != 2:
+        yasa["S4b"].append("görünen sözler `chartBackground`da, `sozluler`in bütün anlarıyla basılmalı")
+    i = grafik.find("private func eksenSozleri(")
+    j = grafik.find("private func snapToLive", i)
+    es = grafik[i:j] if 0 <= i < j else ""
+    for parca, ne in (
+            ("ForEach(sozluler, id: \\.self) { d in", "her sözlü an için bir söz"),
+            ("if let x: CGFloat = proxy.position(forX: d) {", "sözün yeri işaretin ekrandaki yerinden"),
+            ("Text(verbatim: xLabelFormat.format(d)).font(.caption)", "söz eksenin biçimi ve puntosuyla (hazır metin)"),
+            (".foregroundStyle(Color.rdlMetin)\n                                    .fixedSize()", "söz eksenin renginde ve doğal eninde"),
+            ("-CGFloat(SKGrafikEksenIsaretleri.sozSolu(isaret: Double(alan.minX + x), soz: Double(s.width), en: Double(en)))", "sözün solu `sozSolu` kuralından (çizim alanının solu + işaret · sözün eni · grafiğin eni)"),
+            ("let alan: CGRect = geo[cerceve]\n                let en: CGFloat = geo.size.width", "ölçüler çizim alanından ve grafiğin bütün eninden"),
+            (".alignmentGuide(.top) { s in -(alan.maxY + max(0, (boy - alan.maxY - s.height) / 2)) }", "söz eksen bandında (çizim alanının altında)")):
+        if es.count(parca) != 1:
+            yasa["S4b"].append(f"`eksenSozleri`: {ne}")
+    for yasak in (".lineLimit(", ".minimumScaleFactor(", ".truncationMode(", ".clipped(", ".opacity(", ".hidden("):
+        if yasak in es:
+            yasa["S4b"].append(f"`eksenSozleri`: söz kesilmez / küçülmez / gizlenmez (`{yasak}`)")
 
     # S3a · S3b
     b = blok(yasa, piyasa_ham, "PIYASA-BAS-TOPLANMA")
@@ -254,7 +297,8 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
-          f"S2 eksen sözü seyrelir, doğal eninde (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S3 toplanmış baş saatin altından "
+          f"S2 eksen sözü seyrelir (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S4 en yeni an hep sözlü, söz doğal eninde ve grafiğin "
+          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S3 toplanmış baş saatin altından "
           f"tamamen çıkar, baş açıkken bant yok (swiftc fazla {len(BAS_FAZLASI) + len(FAZLA)} + dolgu {len(DOLGU)} vaka · bağ)")
     return 0
 

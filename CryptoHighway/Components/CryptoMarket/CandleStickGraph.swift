@@ -30,6 +30,8 @@ struct PriceLineChart: View {
     /// X420 Ş2: eksen sözünün (Swift Charts varsayılanı `.caption`) metin boyu ölçeği — L'de 1, AX1'de ≈ 1,67. Söz
     /// bununla seyrelir (`SKGrafikEksenIsaretleri.sozluler`): büyük yazıda söz «18:…» diye kısalmaz.
     @ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1
+    /// X420 denetim 2 şart 4: sözsüz işaretin çentik boyu (sözlü işaretinki sözün boyu kadar, Swift Charts varsayılanı).
+    private static let sozsuzCentik: CGFloat = 4
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
@@ -78,7 +80,8 @@ struct PriceLineChart: View {
         let eksen: SKGrafikEksenIsaretleri.Sonuc = SKGrafikEksenIsaretleri.kur(bas: domainStart, son: domainEnd)
         let xLabelFormat: Date.FormatStyle = eksenBicimi(eksen.cozunurluk)
         let ticks: [Date] = eksen.anlar
-        let sozlu: Set<Date> = Set(SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi)))
+        let sozluSirali: [Date] = SKGrafikEksenIsaretleri.sozluler(eksen.anlar, cozunurluk: eksen.cozunurluk, yaziOlcegi: Double(eksenYaziOlcegi))
+        let sozlu: Set<Date> = Set(sozluSirali)
         let domain: ClosedRange<Date> = domainStart...domainEnd
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
 
@@ -134,12 +137,15 @@ struct PriceLineChart: View {
                 .chartXAxis {
                     AxisMarks(values: ticks) { v in
                         AxisGridLine()
-                        AxisTick().foregroundStyle(Color.rdlMetin)
                         if let d: Date = v.as(Date.self), sozlu.contains(d) {
-                            // X420 Ş2: `.fixedSize()` — Swift Charts sözü komşu İŞARETE kadar olan ene sıkıştırıp «19:…» diye
-                            // kısaltıyordu (ölçüldü: söz seyrelince de); söz doğal eninde basılır, komşusu sözsüz olduğu için binmez.
-                            AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize() }   // X360: hazır metin — `Text(_:format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer
-                                .foregroundStyle(Color.rdlMetin)
+                            AxisTick().foregroundStyle(Color.rdlMetin)
+                            // X420 Ş2 + denetim 2 şart 4: Swift Charts sözü komşu İŞARETE kadar olan ene sıkıştırıyor («19:…»),
+                            // doğal eninde kırpıyor, sağ kenardan taşanı hiç basmıyordu. Buradaki söz yalnız YER TUTAR (eksen
+                            // bandının boyu; eni 0 → taşamaz, düşmez); görünen söz `eksenSozleri`nde, doğal eninde.
+                            AxisValueLabel { Text(verbatim: xLabelFormat.format(d)).fixedSize().hidden().frame(width: 0) }   // X360: hazır metin — `Text(_:format:)` biçimin yerelini ortamın (cihaz) yereliyle ezer
+                        } else {
+                            // Sözsüz işaretin çentiği kısa: komşu sözün (doğal eninde, bu işaretin altına uzanabilir) içinden geçmez.
+                            AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)
                         }
                     }
                 }
@@ -157,6 +163,9 @@ struct PriceLineChart: View {
                                 .font(.caption2)
                         }
                     }
+                }
+                .chartBackground { proxy in
+                    eksenSozleri(proxy: proxy, sozluler: sozluSirali, xLabelFormat: xLabelFormat)
                 }
                 .chartOverlay { proxy in
                     OverlayGestureView(
@@ -220,6 +229,37 @@ struct PriceLineChart: View {
                     domainStart = initialStart
                 }
                 //                .onDisappear { marketVM.stop() }
+            }
+        }
+    }
+
+    /// X420 denetim 2 şart 4 — saat ekseninin GÖRÜNEN sözleri (yer tutucu `chartXAxis`te). Her sözlü işaretin sözü doğal
+    /// eninde, işaretin yanında; sağ kenardan taşacak söz sola çekilir (`SKGrafikEksenIsaretleri.sozSolu`): en yeni an
+    /// hep sözlü. Dikeyde eksen bandının (çizim alanının altı) ortasında. Renk ve punto eksenin rolü (`.caption`).
+    private func eksenSozleri(proxy: ChartProxy, sozluler: [Date], xLabelFormat: Date.FormatStyle) -> some View {
+        GeometryReader { geo in
+            if let cerceve = proxy.plotFrame {
+                let alan: CGRect = geo[cerceve]
+                let en: CGFloat = geo.size.width
+                let boy: CGFloat = geo.size.height
+                ZStack {
+                    ForEach(sozluler, id: \.self) { d in
+                        if let x: CGFloat = proxy.position(forX: d) {
+                            Color.clear.overlay(alignment: .topLeading) {
+                                Text(verbatim: xLabelFormat.format(d)).font(.caption)   // X360: hazır metin
+                                    .foregroundStyle(Color.rdlMetin)
+                                    .fixedSize()
+                                    .alignmentGuide(.leading) { s in
+                                        -CGFloat(SKGrafikEksenIsaretleri.sozSolu(isaret: Double(alan.minX + x), soz: Double(s.width), en: Double(en)))
+                                    }
+                                    .alignmentGuide(.top) { s in -(alan.maxY + max(0, (boy - alan.maxY - s.height) / 2)) }
+                            }
+                        }
+                    }
+                }
+                .frame(width: en, height: boy)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
         }
     }
