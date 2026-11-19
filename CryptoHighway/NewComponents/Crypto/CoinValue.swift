@@ -76,6 +76,10 @@ struct CoinValue: View {
     // FIYAT-KARTI-DIZILIM:SON
     /// Büyük fiyatın yazısı — çizim ve ölçü kopyası aynı (tek site).
     private static var fiyatYazisi: Font { .inter(normalize(32), weight: .bold) }
+    /// 24 saat değişim tutarının yazısı — çizim ve ölçü kopyası aynı (tek site, X420).
+    private static var tutarYazisi: Font { .inter(normalize(13), weight: .regular) }
+    /// X420: tutarın temsilî (eş genişlikli «0») doğal eni; 0 = henüz ölçülmedi (çerçeve bugünkü gibi).
+    @State private var tutarDogal: CGFloat = 0
     @State private var fiyatDogal: CGFloat = 0
     @State private var tabloDogal: CGFloat = 0
     @State private var kartEni: CGFloat = 0
@@ -213,11 +217,27 @@ struct CoinValue: View {
                     // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
                     // işareti basan '$-' bitti).
                     Text(tutarMetni)
-                        .font(.inter(normalize(13), weight: .regular))
+                        .font(Self.tutarYazisi)
                         .foregroundStyle(tutarRengi)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
+                        // X420 (TF 2017 tarama 4 ✗Y2, `son-tarama-bbadec94/tr/w2-AX1-item-terminal.png`: «-$1.072,69»un son
+                        // hanesi kesik): tutarın eni rakama göre değişiyor (orantılı rakam: «1» dar), tick'te çerçeve 0,3 sn
+                        // boyunca eski enden yeniye yürüyor ve kendi katmanı (`drawingGroup`) o sürede yeni rakamı eski ende
+                        // kırpıyordu. Katman artık TEMSİLÎ enle kurulur (ölçü kopyası aşağıda: her rakam «0», eş genişlik —
+                        // gerçek tutar bundan geniş olamaz): tick'te en değişmez, kırpma ve yüzde hapının sağa sola oynaması biter.
+                        .frame(minWidth: tutarDogal > 0 ? tutarDogal : nil, alignment: .leading)
                         .skKendiKatmani()   // X256: yuvarlanan rakam kendi katmanında (kart her karede yeniden çizilmez)
+                        // X420 ölçü kopyası (X417 kalıbı): canlı değer değil temsilî dizge — yalnız hane / ayraç sayısı
+                        // değişince yeniden ölçülür, tick'te `onGeometryChange` tetiklenmez.
+                        .background(alignment: .leading) {
+                            Text(Self.olcuDizgesi(tutarMetni))
+                                .font(Self.tutarYazisi)
+                                .monospacedDigit()
+                                .fixedSize()
+                                .hidden()
+                                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tutarDogal = $0 }
+                        }
                         // Onay 291 NOT-10: tutar ve yüzde birlikte bilinmezken tek öğe, tek etiket (yüzdenin etiketi söyler).
                         // Onay 292 Kalem 2 (NOT-7): kalıcı bağlamda tutarın kaynaksız «—»su yüzde biliniyorken de okunmaz.
                         .accessibilityHidden(change == nil && (yuzdeKalici || (changePct == nil && yuzdeBekleniyor)))

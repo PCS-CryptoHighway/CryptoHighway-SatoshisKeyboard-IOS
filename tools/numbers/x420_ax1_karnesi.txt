@@ -1,0 +1,19 @@
+TABAN rc=0 🟢
+✓ M1 ipucu tek satır: rc=1 iz=Y1 yakalandı
+✓ M2 ipucu sarmaz: rc=1 iz=Y1 yakalandı
+✓ M3 ipucu küçülür: rc=1 iz=Y1 yakalandı
+✓ M4 ipucu ortalı: rc=1 iz=Y1 yakalandı
+✓ M5 TR sözü: rc=1 iz=Y1 yakalandı
+✓ M6 EN sözü: rc=1 iz=Y1 yakalandı
+✓ M8 çerçeve yok: rc=1 iz=Y2a yakalandı
+✓ M10 canlı metin ölçülür: rc=1 iz=Y2b yakalandı
+✓ M11 eş genişlik yok: rc=1 iz=Y2b yakalandı
+✓ M14 kopya yazısı başka: rc=1 iz=Y2b yakalandı
+✓ M15 çizim yazısı ayrı: rc=1 iz=Y2b yakalandı
+✓ M16 dizge rakamı bırakır: rc=1 iz=Y2c yakalandı
+✓ M17 dizge ayracı siler: rc=1 iz=Y2c yakalandı
+✓ M7 çerçeve katmandan sonra: rc=1 iz=Y2a yakalandı
+✓ M9 çerçeve animasyondan önce: rc=1 iz=Y2a yakalandı
+✓ M12 kopya kısıtlı: rc=1 iz=Y2b yakalandı
+✓ M13 kopya görünür: rc=1 iz=Y2b yakalandı
+✅ X420 AX1 MUTASYON 17/17 · geri yüklemede nöbet YEŞİL
