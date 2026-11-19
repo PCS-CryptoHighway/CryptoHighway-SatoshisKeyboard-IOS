@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — `x381_grafik_on_yukleme_guard.py` (X381, 2026-11-19)
+
+  M1  ömür aralığın tamamı (60 sn)                         → D
+  M2  ömür sınırı dışarıda (`<`)                            → D
+  M3  piyasa karşılaştırması yok                            → D
+  M4  eksi yaş geçerli                                      → D
+  M5  `al` tutulanı bırakmaz (ikinci okuma da ön yüklemeden) → A
+  M6  `al` geçerliliğe bakmadan verir                       → A
+  M7  `baslat` her çağrıda yeni istek atar                  → B
+  M8  `baslat` başka mum sayısı ister                       → B
+  M9  `baslat` oturumsuz ağa çıkar                          → B
+  M10 Classic kabukta da başlar                             → B
+  M11 açılış ön yüklemeyi bekler                            → B
+  M12 `yukle` hatada kendi isteğine düşmez (`try`)          → Y
+  M13 `yukle` iptali yoklamaz                               → Y
+  M14 `yukle` kendi isteğini atmaz (ön yükleme yoksa boş)   → Y
+
+Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+U = KOK / "CryptoHighway"
+NOBET = KOK / "tools/numbers/x381_grafik_on_yukleme_guard.py"
+GRAFIK = U / "SK/Terminal/SKFiyatGrafigi.swift"
+KOORDINATOR = U / "Coordinators/AppCoordinator.swift"
+KORUNAN = [GRAFIK, KOORDINATOR]
+
+GECERLI = "istenen == tutulan && yasSn.isFinite && yasSn >= 0 && yasSn <= onYuklemeOmruSn"
+CAGRI = "if SKKabukSecimi.ortak.mod == .sk { SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol) }"
+KENDI = '                    ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)'
+
+MUT = [
+    ("M1 ömür 60 sn", GRAFIK, "static let onYuklemeOmruSn: Double = aralikSn / 2", "static let onYuklemeOmruSn: Double = aralikSn", "D"),
+    ("M2 sınır dışarıda", GRAFIK, GECERLI, GECERLI.replace("yasSn <= onYuklemeOmruSn", "yasSn < onYuklemeOmruSn"), "D"),
+    ("M3 piyasa bakılmaz", GRAFIK, GECERLI, GECERLI.replace("istenen == tutulan && ", ""), "D"),
+    ("M4 eksi yaş geçerli", GRAFIK, GECERLI, GECERLI.replace("yasSn >= 0 && ", ""), "D"),
+    ("M5 tutulan bırakılmaz", GRAFIK, "        guard let t = tutulan else { return nil }\n        tutulan = nil\n",
+     "        guard let t = tutulan else { return nil }\n", "A"),
+    ("M6 geçerlilik yok", GRAFIK,
+     "return SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) ? t.gorev : nil",
+     "_ = yas; return t.gorev", "A"),
+    ("M7 her çağrıda istek", GRAFIK, "guard tutulan == nil, Auth.auth().currentUser != nil,", "guard Auth.auth().currentUser != nil,", "B"),
+    ("M8 başka mum sayısı", GRAFIK,
+     '            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)',
+     '            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.gorunurMum)', "B"),
+    ("M9 oturumsuz istek", GRAFIK, "guard tutulan == nil, Auth.auth().currentUser != nil, APIConfig.adres != nil",
+     "guard tutulan == nil, APIConfig.adres != nil", "B"),
+    ("M10 Classic'te de", KOORDINATOR, CAGRI, "SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol)", "B"),
+    ("M11 açılış bekler", KOORDINATOR, CAGRI, CAGRI + "\n                    _ = try? await SKGrafikOnYukleme.al(sembol: SKTerminalDurumu.ortak.sembol)?.value", "B"),
+    ("M12 hatada düşmez", GRAFIK, "let hazir = try? await on.value {", "let hazir = Optional(try await on.value) {", "Y"),
+    ("M13 iptal yoklanmaz", GRAFIK, "                    try Task.checkCancellation()\n                    ham = hazir\n",
+     "                    ham = hazir\n", "Y"),
+    ("M14 kendi isteği yok", GRAFIK, KENDI, "                    ham = []", "Y"),
+]
+
+
+def kos():
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK), timeout=900)
+    return r.returncode, r.stdout + r.stderr
+
+
+def main():
+    yedek = {p: p.read_bytes() for p in KORUNAN}
+
+    def geri():
+        for p, b in yedek.items():
+            p.write_bytes(b)
+
+    sonuc = []
+    try:
+        rc, cikti = kos()
+        print(f"TABAN rc={rc} {'🟢' if rc == 0 else '🔴 taban kırmızı — mutasyon anlamsız'}")
+        if rc != 0:
+            print(cikti)
+            return 1
+        for ad, p, eski, yeni, iz in MUT:
+            t = p.read_text(encoding="utf-8")
+            if t.count(eski) != 1:
+                print(f"✕ {ad}: çıpa tek değil ({t.count(eski)}) — sınav bayat")
+                sonuc.append(False)
+                continue
+            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            rc, cikti = kos()
+            geri()
+            yakaladi = rc != 0 and f"  {iz} ·" in cikti
+            print(f"{'✓' if yakaladi else '✕'} {ad}: rc={rc} iz={iz} {'yakalandı' if yakaladi else 'KAÇTI'}")
+            sonuc.append(yakaladi)
+    finally:
+        geri()
+    rc, _ = kos()
+    tamam = all(sonuc) and rc == 0
+    print(f"{'✅' if tamam else '🔴'} X381 GRAFİK ÖN YÜKLEME MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet "
+          f"{'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    return 0 if tamam else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

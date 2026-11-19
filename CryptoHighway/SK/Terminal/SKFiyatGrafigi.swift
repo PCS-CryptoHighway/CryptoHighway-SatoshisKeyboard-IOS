@@ -247,7 +247,15 @@ struct SKFiyatGrafigi: View {
             let yeni: [Candle]
             if kaynak == .mum {
                 // X231 (KARAR 159): gerçek 1 dk OHLC — Train'in klines yolu ve mum süzgeci (bozuk / sırasız satır düşer).
-                let ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+                // X381: açılış videosu sürerken başlatılan okuma (`SKGrafikOnYukleme`) hazırsa ya da yoldaysa O beklenir — ikinci
+                // istek atılmaz. Yoksa, bayatsa ya da hata verdiyse bugünkü istek AYNEN.
+                let ham: [SKKlineMumDTO]
+                if let on = SKGrafikOnYukleme.al(sembol: sembol), let hazir = try? await on.value {
+                    try Task.checkCancellation()
+                    ham = hazir
+                } else {
+                    ham = try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+                }
                 yeni = SKFiyatGrafikSunum.mumlar(ham.map {
                     (acilisMs: $0.openTime, open: $0.open, high: $0.high, low: $0.low, close: $0.close, hacim: $0.volume,
                      kapanisMs: $0.closeTime)
@@ -334,6 +342,35 @@ struct SKFiyatGrafigi: View {
     }
 }
 
+// MARK: - Açılış ön yüklemesi (X381)
+
+/// X381 (TF 2017 aday 638736ea, ölçüm `TF-2017-kanit/x381-ilk-acilis/`): soğuk açılışta Terminal açılış videosu bitince
+/// (≈ 6,5 sn) kurulur; grafiğin mum isteği ancak O ZAMAN gidiyordu ve sunucunun önbelleksiz `klines` okuması 2,6–3,7 sn
+/// sürüyordu → grafik 10,4–11,4. saniyede. Okuma artık video sürerken başlar (`AppCoordinator.startPrefetchingData`);
+/// grafik kurulunca aynı görevi bekler. Tek kullanımlık, tek piyasa, ömrü `SKFiyatGrafikSunum.onYuklemeOmruSn`; veri
+/// uydurulmaz — hata, bayat ya da başka piyasa hâlinde grafik kendi isteğini atar (bugünkü yol).
+@MainActor
+enum SKGrafikOnYukleme {
+    private static var tutulan: (sembol: String, an: TimeInterval, gorev: Task<[SKKlineMumDTO], Error>)?
+
+    /// Açılış başına bir kez; oturum ya da adres yoksa ağa çıkmaz. Beklenmez (ateşle-unut).
+    static func baslat(sembol: String) {
+        guard tutulan == nil, Auth.auth().currentUser != nil, APIConfig.adres != nil else { return }
+        let gorev = Task {
+            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)
+        }
+        tutulan = (sembol, Date().timeIntervalSince1970, gorev)
+    }
+
+    /// Tutulan görevi VERİR ve bırakır (ikinci okuma her zaman ağdan). Geçerli değilse `nil`.
+    static func al(sembol: String) -> Task<[SKKlineMumDTO], Error>? {
+        guard let t = tutulan else { return nil }
+        tutulan = nil
+        let yas = Date().timeIntervalSince1970 - t.an
+        return SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) ? t.gorev : nil
+    }
+}
+
 // MARK: - Saf sunum (swiftc fikstürü: `sk_terminal_grafik_x161_guard`)
 
 // TERMINAL-GRAFIK-SAF:BAS
@@ -349,6 +386,16 @@ enum SKFiyatGrafikSunum {
     static let mumSayisi = 300
     /// X231: ilk açılışta görünen son mum sayısı (prototip / web LWC varsayılanı ~55, RN 60); geri kaydırılır, 300'ün tamamı orada.
     static let gorunurMum = 60
+
+    /// X381: ön yüklemenin ömrü — sunucunun 1m `klines` önbelleğiyle aynı kural (aralık / 2; `klines.service` `klinesTtlSaniye`).
+    /// Daha eski okuma grafiğe verilmez: sunucudan şimdi sorulsa gelecek yanıttan bayat olurdu.
+    static let onYuklemeOmruSn: Double = aralikSn / 2
+
+    /// X381: tutulan ön yükleme bu istekte kullanılır mı — aynı piyasa VE yaşı ömrün içinde (sınır dahil). Sonlu olmayan
+    /// ya da eksi yaş (saat geri alındı) kullanılmaz.
+    static func onYuklemeGecerli(istenen: String, tutulan: String, yasSn: Double) -> Bool {
+        istenen == tutulan && yasSn.isFinite && yasSn >= 0 && yasSn <= onYuklemeOmruSn
+    }
 
     /// X287: emir formu önizlemesinin geçerli tarafı, canlı fiyata göre.
     enum Taraf: Equatable {
