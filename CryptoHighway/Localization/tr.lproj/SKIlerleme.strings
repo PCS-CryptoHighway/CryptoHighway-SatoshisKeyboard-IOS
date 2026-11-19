@@ -43,7 +43,7 @@
 /* İlk hafta (Server GET /sk/path `week`, sk-streak-2) */
 "ilerleme.hafta.baslik" = "İLK HAFTA";
 "ilerleme.hafta.gun" = "GÜN %d";
-"ilerleme.hafta.sayilmiyor" = "oyun sunucusunda henüz sayılmıyor";
+"ilerleme.hafta.sayilmiyor" = "şu an sayılmıyor";
 
 /* Bildirim satırı */
 "ilerleme.bildirim.baslik" = "BİLDİRİMLER";

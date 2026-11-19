@@ -51,7 +51,7 @@ enum SKIlerlemeMetin {
         "ilerleme.taslar.envanterde": "In your inventory",
         "ilerleme.hafta.baslik": "THE FIRST WEEK",
         "ilerleme.hafta.gun": "DAY %d",
-        "ilerleme.hafta.sayilmiyor": "not counted on the game server yet",
+        "ilerleme.hafta.sayilmiyor": "not counted right now",
         "ilerleme.bildirim.baslik": "NOTIFICATIONS",
         "ilerleme.bildirim.acik": "On",
         "ilerleme.bildirim.kapali": "Off",

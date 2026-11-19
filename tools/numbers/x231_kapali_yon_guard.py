@@ -23,7 +23,7 @@ başlık + ⓘ · tek satır durum · TEK düğme, düğme her zaman AÇIK bir y
      bayt bayt, EN kanonik Swift yedeği aynı; bunlarda «sunucu/server/henüz/
      yet» 0. Düğme anahtarı `kabuk.kapali.yon` = «%@ ›» iki dilde + yedek.
   Y6 ROZET YOK — `SKKapaliYon.swift` kilit/lock çizmez.
-  V  VAKUM — kök tablosu ≥ 20 satır, her dosya okunur.
+  V  VAKUM — kök tablosu ≥ 23 satır, her dosya okunur.
 """
 import os
 import re
@@ -60,6 +60,11 @@ KOKLER = [
     ("SK/Train/SKTrainKoku.swift", "if kok.durum == .kapali { SKKapaliYonDugmesi(kendi: nil) }"),
     ("SK/Paket/SKPaketlerKoku.swift", "if case .kapali = servis.durum { SKKapaliYonDugmesi(kendi: .skPacks) }"),
     ("SK/BtcFall/SKBtcFallKatmanlari.swift", "SKKapaliYonDugmesi(kendi: .btcFall)"),
+    # Denetim ŞARTLI şart 3 (alfa: AL) — kapalı hâlde başka içerik de çizen üç kök
+    ("SK/Ekranlar/SKStreakKoku.swift", "if d == .kapali { SKKapaliYonDugmesi(kendi: .skStreak) }"),
+    ("SK/Ekranlar/Manipulation/SKManipulationEkrani.swift",
+     "if case .kapali = model.durum { SKKapaliYonDugmesi(kendi: .manipulation) }"),
+    ("../CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift", "SKKapaliYonDugmesi(kendi: .fightArena)"),
 ]
 
 # Onay 231 (DENETIM-TR-ONAY-231.md, 13 ONAY): iOS yerli tablolar — (tablo, anahtar, TR, EN, Swift yedek dosyası)
@@ -72,6 +77,9 @@ SOZ = [
      "SK/Uyanis/SKUyanisMetin.swift"),
     ("SKKabuk", "kabuk.kapi.ipucu", "Şu an kapalı", "Closed right now", "SK/Kabuk/SKKabukMetin.swift"),
     ("SKKabuk", "kabuk.kapali.yon", "%@ ›", "%@ ›", "SK/Kabuk/SKKabukMetin.swift"),
+    # EK 1 (denetim şartı 4, okur ONAY satır 14)
+    ("SKIlerleme", "ilerleme.hafta.sayilmiyor", "şu an sayılmıyor", "not counted right now",
+     "SK/Bilesen/SKIlerlemeMetin.swift"),
 ]
 YASAK = re.compile(r"sunucu|server|henüz|\byet\b|yakında|soon", re.I)
 
@@ -184,8 +192,8 @@ def denetle():
 
 def main():
     b, n = denetle()
-    if n < 20:
-        b.append(f"V · kök tablosu {n} < 20 (dedektör kör)")
+    if n < 23:
+        b.append(f"V · kök tablosu {n} < 23 (dedektör kör)")
     if b:
         for x in b:
             print("  · " + x)

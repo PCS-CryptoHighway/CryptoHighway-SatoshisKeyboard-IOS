@@ -170,6 +170,7 @@ struct SKStreakKoku: View {
             case .okunmadi:
                 if let d = durumSatiri(servis.seri) {
                     SKYuzeyDurumu(metin: d.metin)
+                    if d == .kapali { SKKapaliYonDugmesi(kendi: .skStreak) }   // KARAR 167 (2) · #231
                 }
             case .tutuldu(let yarinGold):
                 Text(verbatim: SKIlerlemeMetin.t("ilerleme.cumle.tutuldu", yarinGold))

@@ -188,6 +188,9 @@ struct DojoGateView: View {
                 SKYuzeyDurumu(metin: SKM3KokDurumu.kapali.metin)
                     .padding(.horizontal, normalizeWidth(2))
                     .frame(maxWidth: .infinity, alignment: .leading)
+                // KARAR 167 (2) · #231: kapalı kök çıkmaz sokak olmaz — TEK düğme, açık bir yere.
+                SKKapaliYonDugmesi(kendi: .fightArena)
+                    .padding(.horizontal, normalizeWidth(2))
             } else if let katas = vm.home?.katas {
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(katas) { kata in
