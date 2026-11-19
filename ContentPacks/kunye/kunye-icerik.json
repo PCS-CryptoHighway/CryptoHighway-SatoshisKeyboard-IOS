@@ -859,8 +859,8 @@
       "hat": null,
       "dal": false,
       "dalRolu": null,
-      "blok1": "kunye.effect.consumable",
-      "blok2": "yok-harcanir",
+      "blok1": "kunye.effect.consumable.material",
+      "blok2": "yok-tuketilir",
       "blok3Set": null,
       "kanallar": [
         "lfa-drop-basic",
