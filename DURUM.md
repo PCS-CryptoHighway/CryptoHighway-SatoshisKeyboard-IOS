@@ -1,3 +1,10 @@
+## 2026-11-20 · iOS #403 · aday b8d0a839 açılış ölçümü: PİYASALAR rozeti Terminal'den sonra ≤ 5,03 sn (6/6) · dal `sk-x403-olcum` (kod yok, yalnız bu satır) · **push yok**
+
+- **Yöntem:** #381 `olc.pl` kopyası (cihaz `SK-e03` iPhone 18 Pro / iOS 27 = SK-ork-2017 ile aynı tür; `-app_language` + `-sk_kabuk sk`), soğuk açılış, 4,8 → 17,5. sn ardışık TEK kare (`simctl io`, [başlat, dosya] aralığı). Vision OCR (`oku.swift`); harf aralıklı üst «L I V E» rozeti Vision'ın ilk geçişinde 21 karede okunmadı → rozet bölgesine ikinci, kırpılmış geçiş eklendi (`CANLI*`; karede gözle doğrulandı).
+- **Sonuç (Terminal ilk karesinden):** TR rozet ≤ 4,55 · 4,32 · 1,20 sn · EN ≤ 1,70 · 4,77 · 5,03 sn → **6/6 ≤ 8 sn** (pay ≥ 2,97 sn). Grafik ≤ 2,45 · 2,63 · 2,46 · 3,07 · 2,46 · 2,43 sn. Yük (1 dk) TR 905 · 992 · 108, EN 378 · 403 · 431. Aday dylib `fe2aa8cfdff0` (kendi build'im, b8d0a839).
+- **#392 notundaki «~14 sn BAĞLANIYOR»:** bu ölçümde de rozet açılıştan (Terminal'den değil) 9,9 – 12,6. sn'de CANLI oluyor; Terminal ilk karesi açılışın 6,6 – 9,5. sn'sinde. Ölçüt Terminal'den sayıldığı için tutuyor; #400 (sunucu snapshot) inerse açılıştan süre de kısalır.
+- **Kanıt:** `TF-2017-kanit/x403-acilis-rozet/` (`OZET.txt`, `kare/` 150 kare + `oku.tsv` + `zaman.tsv`, araçlar, üç kırpım). Kilit 01:40:16–01:41:48 · 01:47:00–01:48:03.
+
 ## 2026-11-19 · iOS #259 alfa kararları (denetim 4 sonrası) · L'de çizim alanı daralmaz · çizgi çizim alanının soluna taşmaz · dal `sk-x420-ax1-piyasa-2` · **push yok, iniş orkestranın**
 
 - **Karar 2 — L'de ≈ 19 pt daralma RED → geri alındı.** Bant artık yalnız etiket KIRPILACAKSA açılır (`SKGrafikEksenIsaretleri.etiketBantEni`): etiketin sözden taşan kısmı kenar boşluğu + bant payına sığıyorsa yer tutucu 0. İz (kaldırıldı): L etiket 73,7 · söz 55,7 · grafiğin sağı 385,3 · pencere 402 → 18 ≤ 20,7 → **0** (çizim alanı 306,2 pt, doğal); AX1 120 · 94,7 → 25,3 > 20,7 → yer tutucu 103,3. Bant payı 4 pt ölçüden: Swift Charts bandı sözden geniş tutar (L'de söz 55,7 → bant 62). AX1 daralması ≈ 32 → ≈ 12 pt'ye indi (Y sözü başlangıcı 871 → 835 px).
