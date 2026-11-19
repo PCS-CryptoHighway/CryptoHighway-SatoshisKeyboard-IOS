@@ -90,6 +90,8 @@ SOZ.update({f"sk.deneme.gorunum.{k}": ("forge", f"tier.look.{k}") for k in KADEM
 # Onay 27 (DENETIM-TR-ONAY-27-2026-10-15.md §A, başka göz, KARAR 81 c): 21 ONAY satırı. TR değeri
 # çivili; değişen satır yeni bir okumaya döner (buradan çıkar, deftere yazılır). Onay 28
 # (DENETIM-TR-ONAY-28-2026-10-15.md): onay 27'nin DÜZELT satırı `aria` ONAY → 22.
+WEB_ESKI_KAPALI = "The game server has the terminal closed right now."
+ONAY231_EN_KAPALI = "The terminal is closed right now."
 ONAYLI_TR = {
     "sk.deneme.acilim.aria": "%@ deneme klavyesi açıldı",
     "sk.deneme.acilim.replay": "DENEME TEKRARI · BEŞ DAKİKA",
@@ -105,7 +107,8 @@ ONAYLI_TR = {
     "sk.deneme.bitis.orsagit": "Quantum Reforge'a git",
     "sk.deneme.bitis.devam": "Oynamaya devam et",
     "sk.deneme.bitis.kendin": "Kendi klavyelerin olduğu gibi kalır.",
-    "sk.deneme.kusan.kapali": "Oyun sunucusu terminali şu an kapalı tutuyor.",
+    # KARAR 167 · Onay 231 (DENETIM-TR-ONAY-231.md satır 7, yeni okuma, KARAR 81 c): «sunucu» sözü çıktı.
+    "sk.deneme.kusan.kapali": "Terminal şu an kapalı.",
     "sk.deneme.gorunum.standard": "Solmuş plastik, ışık yok.",
     "sk.deneme.gorunum.paragon": "Metal bir kenar ve tuşların arasında soluk bir amber ışıltı.",
     "sk.deneme.gorunum.ancient": "Yıpranmış koyu metal, sabit bir ışık.",
@@ -284,6 +287,12 @@ def main() -> int:
             yasa["C4"].append(f"ÖLÇÜLEMEDİ: web `{f}.json` okunamadı")
     for anahtar, (f, w) in SOZ.items():
         d = webler.get(f)
+        # Dar, kendiliğinden kapanan istisna (KARAR 167 · #231): web `server.closed` eski cümlede kaldığı sürece iOS'un
+        # Onay 231 EN baytı geçer; web aynası (KARAR 167 «RN / web ayna») gelince web == iOS olur ve istisna ölü kalır.
+        # Web başka bir şeye dönerse eşitlik yine sınanır (🔴).
+        if (anahtar, d and d.get(w), en.get(anahtar)) == ("sk.deneme.kusan.kapali", WEB_ESKI_KAPALI, ONAY231_EN_KAPALI):
+            print(f"  ⓘ C4 `{anahtar}` web aynası bekliyor (KARAR 167 · #231): iOS «{ONAY231_EN_KAPALI}» · web eski cümle")
+            d = None
         if d is not None and yer_tutucusuz(en.get(anahtar, "")) != yer_tutucusuz(d[w]):
             yasa["C4"].append(f"EN `{anahtar}` {en.get(anahtar)!r} ≠ web `{f}:{w}` {d[w]!r}")
         if not tr.get(anahtar):
