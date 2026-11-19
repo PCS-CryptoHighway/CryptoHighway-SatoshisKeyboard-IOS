@@ -1,6 +1,6 @@
 KÜNYE — ÜÇ BLOK · mutasyon sınavı · 2026-09-10
-YEDEK: reports/kunye-uc-blok-mutasyon   SAHNE: $TMPDIR/kunye-sahne-dsz8phbh
-CANLI SHA-256 (önce): kunye=a879a34fb82a3e9a metin=6d1f35c76c2b0422 sahne=266f43e9cbe117be koken=79248e08cdcc4daf en=490691b21a1d8034 tr=ef9341c1c53e5105 sicil_tr=6b3d3ff9108ca7aa sicil_en=86cb05de7e909bbb icerik=17a6954a03714d65
+YEDEK: reports/kunye-uc-blok-mutasyon   SAHNE: $TMPDIR/kunye-sahne-szdzzwbi
+CANLI SHA-256 (önce): kunye=ee51e6480580d7b7 metin=6d1f35c76c2b0422 sahne=266f43e9cbe117be koken=79248e08cdcc4daf en=490691b21a1d8034 tr=ef9341c1c53e5105 sicil_tr=6b3d3ff9108ca7aa sicil_en=86cb05de7e909bbb icerik=17a6954a03714d65
 M0  (temiz, CANLI ağaç)   → çıkış 0  [✅ yeşil]
 M0  (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
 M1   Y1 · dal kümesi sunucuyla ayrışamaz (ULTIMATE düşer): çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y1  ✅
@@ -30,11 +30,13 @@ M330c Y14 · TR Copy Scroll merdiveni «harcanır» diyemez: çıkış 1 (beklen
 M330d Y14 · TR feda satırına «yak-» dönemez: çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y14  ✅
 M330e Y14 · EN feda satırına «burn» dönemez (yedek + tablo birlikte): çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y14  ✅
 M330f Y14 · Gold/Boost bedel satırı «harcanır»dan çıkamaz: çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y14  ✅
+M330g Y14 · içerik tablosu Copy Scroll ① ortak bedel satırına dönemez: çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y14  ✅
+M330h Y14 · içerik tablosu Copy Scroll ② «harcanır»a dönemez: çıkış 1 (beklenen 1) · swiftc -parse OK · kırılan=Y14  ✅
 K1   KONTROL · aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
 K2   KONTROL · yorumdaki yasak semboller kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
 K3   KONTROL · TR çevirisi serbesttir (yalnız anahtar/[K]/yer tutucu aynalanır): çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
 K4   KONTROL · sahnede alakasız aralık değişikliği: çıkış 0 (beklenen 0) · swiftc -parse OK · kırılan=—  ✅
-CANLI SHA-256 (sonra): kunye=a879a34fb82a3e9a metin=6d1f35c76c2b0422 sahne=266f43e9cbe117be koken=79248e08cdcc4daf en=490691b21a1d8034 tr=ef9341c1c53e5105 sicil_tr=6b3d3ff9108ca7aa sicil_en=86cb05de7e909bbb icerik=17a6954a03714d65
+CANLI SHA-256 (sonra): kunye=ee51e6480580d7b7 metin=6d1f35c76c2b0422 sahne=266f43e9cbe117be koken=79248e08cdcc4daf en=490691b21a1d8034 tr=ef9341c1c53e5105 sicil_tr=6b3d3ff9108ca7aa sicil_en=86cb05de7e909bbb icerik=17a6954a03714d65
 SON (canlı ağaç)          → çıkış 0  [✅ yeşil]
 
-✅ MUTASYON SINAVI TAM: 27 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.
+✅ MUTASYON SINAVI TAM: 29 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.

@@ -558,6 +558,17 @@ def main() -> int:
         if re.search(r"yak[ıa]|yakıl", tr.get(k, ""), flags=re.I) or re.search(r"burn", en.get(k, ""), flags=re.I):
             ihlal.append(f"Y14 · `{k}` «yak-/burn» taşıyor — Reforge'da yak- yalnız korunan hedefin güvencesi (KARAR 133 b).")
 
+    # Y14 içerik aynası (denetçi-2 şart 2): kayıt JSON'u da Copy Scroll'u malzeme yazar; ayna sessizce eskiye dönemez.
+    tablo = {r.get("kod"): r for r in icerik.get("tablo", []) if isinstance(r, dict)}
+    for kod, b1, b2 in (("REFINEMENT_COPY_SCROLL", "kunye.effect.consumable.material", "yok-tuketilir"),
+                        ("GOLD", "kunye.effect.consumable", "yok-harcanir"),
+                        ("REFINEMENT_BOOST_SCROLL", "kunye.effect.consumable", "yok-harcanir")):
+        r = tablo.get(kod)
+        if not r:
+            ihlal.append(f"Y14 · içerik tablosunda `{kod}` yok.")
+        elif (r.get("blok1"), r.get("blok2")) != (b1, b2):
+            ihlal.append(f"Y14 · içerik tablosu `{kod}` = ({r.get('blok1')}, {r.get('blok2')}) — beklenen ({b1}, {b2}) (KARAR 133 a, d).")
+
     if ihlal:
         print(f"🔴 KÜNYE KIRILDI — {len(ihlal)} ihlal:")
         for s in ihlal:

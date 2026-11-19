@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #330 denetçi-2 şart 2 + 3 · dal `sk-x330-kunye-copy-scroll` · **push yok, iniş orkestranın**
+
+- **Şart 2:** `kunye_uc_blok_guard` Y14'e içerik aynası yasası: `ContentPacks/kunye/kunye-icerik.json` › `tablo` Copy Scroll = (`kunye.effect.consumable.material`, `yok-tuketilir`); Gold ve Boost = (`kunye.effect.consumable`, `yok-harcanir`). JSON tabana dönerse kırmızı (M330g, M330h).
+- **Şart 3:** `kunye_uc_blok_mutasyon.py` uçta yeniden koşuldu → **29/29** mutasyon kendi yasasını kırdı, 4 kontrol yeşil; karne `reports/kunye-uc-blok-mutasyon/karne.txt` uçla eşleşir (`kunye=ee51e6480580d7b7`).
+- Filo `✅ 674 NÖBET, KIRMIZI YOK` (yeni nöbet dosyası yok). Şart 1 (liste dışı 3 dosya) ve 4 (kabul grep'i) alfa kararı.
+
 ## 2026-11-19 · iOS #330 · Künye: Copy Scroll «tüketilir», «yak-» yalnız korunan hedef (KARAR 133 b, d) · dal `sk-x330-kunye-copy-scroll` ← bbadec94 · **push yok**
 
 - **Kapanan:** DURUM:2906'daki «ayrı dilim» (Künye Copy Scroll çelişkisi · `kunye.hand.burn.material/.none` «yakılır/Burns»).
