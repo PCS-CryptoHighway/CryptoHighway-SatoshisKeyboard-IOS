@@ -12,6 +12,8 @@ MUTASYON SINAVI — `x420_sart_guard.py` (X420 şartlı tur, #259, 2026-11-19)
   D1 söz sağdan taşar (sola çekilmez) · D2 boşluk yok · D3 soldan taşar → S4a
   D4 yer tutucu görünür (Swift Charts yine basar / düşürür) · D5 yer tutucu enli · D6 görünen söz yok · D7 söz doğal eninde
   değil · D8 yeri kuraldan değil · D9 en yalnız çizim alanı (Y ekseni payı sayılmaz) · D10 söz sıkışınca küçülür → S4b
+  E1 hiç örtmez · E2 sınırda da örter · E3 yalnız söz boyu sayılır · E4 ölçüsüzken örter → S6a
+  E5 söz hep basılır · E6 fiyat ilk mumdan · E7 çizim boyu ölçülmez · E8 söz boyu ölçeksiz · E9 etiket payı ayrı sayı → S6b
   C1 ekler düşülmez (salınır) · C2 toplanmazken de dolgu · C3 eksik aşağı yuvarlanır → S3b
   C4 toplanmazken de fazla · C5 aşağı yuvarlanır · C6 fazla = bütün üst güvenli alan · C6b pay baştan eklenir (baş açıkken
   kayık) · C6c pay sınırsız büyür                                      → S3a
@@ -60,6 +62,15 @@ MUT = [
     ("B6 her işaret sözlü", GRAFIK, "if let d: Date = v.as(Date.self), sozlu.contains(d) {", "if let d: Date = v.as(Date.self) {", "S2b"),
     ("B7 sözsüz çentik uzun (sözün içinden geçer)", GRAFIK, "AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)", "AxisTick().foregroundStyle(Color.rdlMetin)", "S2b"),
     ("B8 sözsüz işaret çentiksiz", GRAFIK, "                            AxisTick(length: Self.sozsuzCentik).foregroundStyle(Color.rdlMetin)\n", "", "S2b"),
+    ("E1 hiç örtmez", EKSEN, "        return abs(deger - fiyat) / aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2\n", "        return false\n", "S6a"),
+    ("E2 sınırda da örter", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu <= (sozBoyu + etiketBoyu) / 2", "S6a"),
+    ("E3 yalnız söz boyu", EKSEN, "aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2", "aralik * cizimBoyu < sozBoyu / 2", "S6a"),
+    ("E4 ölçüsüzken örter", EKSEN, "aralik > 0, cizimBoyu.isFinite, cizimBoyu > 0,", "aralik > 0, cizimBoyu.isFinite,", "S6a"),
+    ("E5 söz hep basılır", GRAFIK, "                        if let val: Double = v.as(Double.self),\n                           !SKGrafikEksenIsaretleri.fiyatEtiketiOrter(", "                        if let val: Double = v.as(Double.self),\n                           SKGrafikEksenIsaretleri.fiyatEtiketiOrter(", "S6b"),
+    ("E6 fiyat ilk mumdan", GRAFIK, "fiyat: items.last?.close, aralik:", "fiyat: items.first?.close, aralik:", "S6b"),
+    ("E7 çizim boyu ölçülmez", GRAFIK, "                        if abs(h - cizimAlaniBoyu) >= 1 { cizimAlaniBoyu = h }\n", "", "S6b"),
+    ("E8 söz boyu ölçeksiz", GRAFIK, "    @ScaledMetric(relativeTo: .caption2) private var eksenSozBoyu: CGFloat = 13\n", "    private let eksenSozBoyu: CGFloat = 13\n", "S6b"),
+    ("E9 etiket payı ayrı sayı", GRAFIK, "            .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)\n", "            .padding(.vertical, 6)\n", "S6b"),
     ("D1 söz sağdan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return max(0, isaret + bosluk)\n", "S4a"),
     ("D2 boşluk yok", EKSEN, "    static let sozBoslugu = 4.0\n", "    static let sozBoslugu = 0.0\n", "S4a"),
     ("D3 soldan taşar", EKSEN, "        return max(0, min(isaret + bosluk, en - soz))\n", "        return min(isaret + bosluk, en - soz)\n", "S4a"),

@@ -32,6 +32,11 @@ struct PriceLineChart: View {
     @ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1
     /// X420 denetim 2 şart 4: sözsüz işaretin çentik boyu (sözlü işaretinki sözün boyu kadar, Swift Charts varsayılanı).
     private static let sozsuzCentik: CGFloat = 4
+    /// X420 denetim 2 (fiyat etiketi ↔ Y ekseni sözü): Y ekseni sözünün satır boyu (`.caption2`, L'de 13 pt; metin
+    /// boyuyla büyür) ve güncel fiyat etiketinin dikey iç payı (2 + 2). Çizim alanının boyu ölçülür (≥ 1 pt değişimde).
+    @ScaledMetric(relativeTo: .caption2) private var eksenSozBoyu: CGFloat = 13
+    static let fiyatEtiketiDikeyPayi: CGFloat = 2
+    @State private var cizimAlaniBoyu: CGFloat = 0
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
@@ -156,12 +161,21 @@ struct PriceLineChart: View {
                     ) { v in
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.rdlMetin)
-                        if let val: Double = v.as(Double.self) {
+                        // X420 denetim 2: güncel fiyat etiketinin hizasındaki söz basılmaz (etiket yarım örtüyordu).
+                        if let val: Double = v.as(Double.self),
+                           !SKGrafikEksenIsaretleri.fiyatEtiketiOrter(deger: val, fiyat: items.last?.close, aralik: yDomain.upperBound - yDomain.lowerBound,
+                                                                      cizimBoyu: Double(cizimAlaniBoyu), sozBoyu: Double(eksenSozBoyu),
+                                                                      etiketBoyu: Double(eksenSozBoyu + 2 * Self.fiyatEtiketiDikeyPayi)) {
                             AxisValueLabel { Text(SKSayi.eksen(val, dil: dil, hane: eksenHane))
                             }
                                 .foregroundStyle(Color.rdlSoluk)
                                 .font(.caption2)
                         }
+                    }
+                }
+                .chartPlotStyle { alan in
+                    alan.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                        if abs(h - cizimAlaniBoyu) >= 1 { cizimAlaniBoyu = h }
                     }
                 }
                 .chartBackground { proxy in
@@ -292,7 +306,7 @@ private func currentPriceIndicator(
                 forcedColor: Color.rdlMetin
             )
             .padding(.horizontal, 4)
-            .padding(.vertical, 2)
+            .padding(.vertical, PriceLineChart.fiyatEtiketiDikeyPayi)
             .background(
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.rdlGirdi)

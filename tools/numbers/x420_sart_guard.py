@@ -40,6 +40,12 @@ Kareler `TF-2017-kanit/x420-ax1/sart/` (önce / sonra, TR + EN, AX1 + L).
            başın kanalına (`PiyasaBasKaymasi.toplanma`) şeridin oranından (`SKSaatSeridiOlcusu.dolu` ← `SKSaatSeridi.dolu`)
            yazar, kanal ofsete `toplanmaFazlasi`nı katar. Baş efekti aynen (solma / gizleme yok: X400 KARARI,
            `x400_piyasa_dokunus_guard` K).
+  S6 FİYAT ETİKETİ Y EKSENİ SÖZÜNÜ ÖRTMEZ (denetim 2; L'de de var) — güncel fiyat etiketi hizasındaki sözü yarım örtüyordu.
+       S6a kural (swiftc, `SKGrafikEksenIsaretleri.fiyatEtiketiOrter` KOŞAR): iki kutunun dikey mesafesi yarı boylarının
+           toplamından küçükse örter (sınırda örtmez); uzak söz, ölçüsüz çizim alanı, fiyat yok → örtmez.
+       S6b bağ: Y ekseninde söz yalnız örtülmüyorsa basılır (ızgara + çentik her işarette); fiyat = son kapanış (etiketin
+           çizgisi), aralık = Y ölçeği, çizim alanının boyu ölçülür (`chartPlotStyle`, ≥ 1 pt), söz boyu `.caption2` ile
+           ölçekli, etiketin boyu = söz + iki dikey iç pay (etiketin kendi payıyla AYNI sabit).
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x420_sart_guard.py · Mutasyon: `x420_sart_mutasyon.py`.
@@ -73,6 +79,12 @@ SOZ_ADIMI = [(5, "dakika", "1.0", 1), (5, "dakika", "1.17", 1), (5, "dakika", "1
 # (işaret, söz, en, beklenen ×10)
 SOZ_SOLU = [(100, 40, 360, 1040), (300, 40, 360, 3040), (330, 40, 360, 3200), (355, 40, 360, 3200), (316, 40, 360, 3200), (315.5, 40, 360, 3195),
             (10, 400, 360, 0), (-20, 40, 360, 0), (100, 0, 360, 1040), (100, 40, 0, 1040), (290, 66.5, 360, 2935)]
+# (değer, fiyat ifadesi, aralık, çizim boyu, söz boyu, etiket boyu, beklenen) — L: 13 / 17 → eşik 15 pt; AX1: 23,6 / 27,6 → 25,6 pt
+ORTER = [(63100, "63111.0", 400, 200, 13, 17, "true"), (63200, "63111.0", 400, 200, 13, 17, "false"), (63081, "63111.0", 400, 200, 13, 17, "false"),
+         (63082, "63111.0", 400, 200, 13, 17, "true"), (63141, "63111.0", 400, 200, 13, 17, "false"), (63140, "63111.0", 400, 200, 13, 17, "true"),
+         (63050, "62924.78", 500, 120, 23.6, 27.6, "false"), (63000, "62924.78", 500, 120, 23.6, 27.6, "true"), (62900, "62924.78", 500, 120, 23.6, 27.6, "true"),
+         (63100, "nil", 400, 200, 13, 17, "false"), (63100, "63111.0", 0, 200, 13, 17, "false"), (63100, "63111.0", 400, 0, 13, 17, "false"),
+         (63100, "63111.0", 400, 200, 0, 17, "false"), (63100, "Double.nan", 400, 200, 13, 17, "false")]
 # (toplanir, bas, icerik, pencere, ekler, beklenen)
 DOLGU = [("true", 202, 563, 374, 0, 13), ("true", 202, 576, 374, 13, 13), ("true", 202, 517, 342, 0, 27), ("true", 202, 744, 374, 0, 0),
          ("true", 202, 576, 374, 0, 0), ("false", 202, 563, 374, 0, 0), ("true", 0, 563, 374, 0, 0), ("true", 202, 0, 374, 0, 0),
@@ -116,7 +128,7 @@ def blok(yasa, ham: str, ad: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("S1a", "S1b", "S1c", "S2a", "S2b", "S3a", "S3b", "S3c", "S4a", "S4b", "S6a", "S6b", "V1")}
     try:
         kabuk = yorumsuz(KABUK.read_text(encoding="utf-8"))
     except OSError as e:
@@ -182,6 +194,8 @@ def main() -> int:
 '''
     s += "\n".join(f'    print("x{i}|" + String(Int((E.sozSolu(isaret: {a}, soz: {b}, en: {e}) * 10).rounded())))' for i, (a, b, e, _) in enumerate(SOZ_SOLU))
     s += '\n    print("x_nan|" + String(Int(E.sozSolu(isaret: Double.nan, soz: 40, en: 360))))\n'
+    s += "\n".join(f'    print("o{i}|" + String(E.fiyatEtiketiOrter(deger: {d}, fiyat: {f}, aralik: {a}, cizimBoyu: {c}, sozBoyu: {sb}, etiketBoyu: {eb})))'
+                   for i, (d, f, a, c, sb, eb, _) in enumerate(ORTER)) + "\n"
     c = swift_kos(yasa, [str(EKSEN)], f"import Foundation\ntypealias E = SKGrafikEksenIsaretleri\n@main struct P {{ static func main() {{\n{s}\n}} }}\n")
     if c is not None:
         for i, v in enumerate(SOZ_ADIMI):
@@ -196,6 +210,24 @@ def main() -> int:
                 yasa["S4a"].append(f"sozSolu{v[:3]}: beklenen {v[3] / 10}, çıkan {c.get(f'x{i}')} (×10)")
         if c.get("x_nan") != "0":
             yasa["S4a"].append("sozSolu: işaret okunamıyorsa 0")
+        for i, v in enumerate(ORTER):
+            if c.get(f"o{i}") != v[6]:
+                yasa["S6a"].append(f"fiyatEtiketiOrter{v[:6]}: beklenen {v[6]}, çıkan {c.get(f'o{i}')}")
+    # S6b
+    if not re.search(r"AxisGridLine\(\)\s*AxisTick\(\)\.foregroundStyle\(Color\.rdlMetin\)\s*if let val: Double = v\.as\(Double\.self\),\s*"
+                     r"!SKGrafikEksenIsaretleri\.fiyatEtiketiOrter\(deger: val, fiyat: items\.last\?\.close, aralik: yDomain\.upperBound - yDomain\.lowerBound,\s*"
+                     r"cizimBoyu: Double\(cizimAlaniBoyu\), sozBoyu: Double\(eksenSozBoyu\),\s*"
+                     r"etiketBoyu: Double\(eksenSozBoyu \+ 2 \* Self\.fiyatEtiketiDikeyPayi\)\) \{\s*AxisValueLabel \{ Text\(SKSayi\.eksen\(val, dil: dil, hane: eksenHane\)\)", grafik):
+        yasa["S6b"].append("Y ekseni: ızgara + çentik her işarette, söz yalnız fiyat etiketi örtmüyorsa (kural `fiyatEtiketiOrter`, son kapanış · Y ölçeği · ölçülen çizim boyu)")
+    if not re.search(r"\.chartPlotStyle \{ alan in\s*alan\.onGeometryChange\(for: CGFloat\.self\) \{ \$0\.size\.height \} action: \{ h in\s*"
+                     r"if abs\(h - cizimAlaniBoyu\) >= 1 \{ cizimAlaniBoyu = h \}", grafik) or grafik.count("cizimAlaniBoyu = ") != 1:
+        yasa["S6b"].append("çizim alanının boyu ölçülmüyor (ya da ≥ 1 pt kapısı yok: kare başına yazım)")
+    if "@ScaledMetric(relativeTo: .caption2) private var eksenSozBoyu: CGFloat = 13" not in grafik \
+            or not re.search(r"\.foregroundStyle\(Color\.rdlSoluk\)\s*\.font\(\.caption2\)", grafik):
+        yasa["S6b"].append("söz boyu Y ekseni sözünün puntosuyla (`.caption2`) ölçeklenmiyor")
+    if "static let fiyatEtiketiDikeyPayi: CGFloat = 2" not in grafik \
+            or not re.search(r"font: \.caption2\.bold\(\),\s*forcedColor: Color\.rdlMetin\s*\)\s*\.padding\(\.horizontal, 4\)\s*\.padding\(\.vertical, PriceLineChart\.fiyatEtiketiDikeyPayi\)", grafik):
+        yasa["S6b"].append("etiketin dikey payı ile kuralın sayısı aynı sabitten gelmiyor (etiket `.caption2` + pay)")
     # S2b
     if "@ScaledMetric(relativeTo: .caption) private var eksenYaziOlcegi: CGFloat = 1" not in grafik:
         yasa["S2b"].append("grafik eksen sözünün ölçeğini okumuyor (`@ScaledMetric(relativeTo: .caption)`)")
@@ -298,7 +330,7 @@ def main() -> int:
         return 1
     print(f"✅ x420_sart: S1 fiyat satırı sığmazsa alt alta (swiftc {len(ALT_ALTA)} vaka · ölçü kopyası temsilî · fiyat + mühür birlikte) · "
           f"S2 eksen sözü seyrelir (swiftc {len(SOZ_ADIMI) + 5} vaka · işaretler aynen) · S4 en yeni an hep sözlü, söz doğal eninde ve grafiğin "
-          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S3 toplanmış baş saatin altından "
+          f"içinde (swiftc {len(SOZ_SOLU) + 1} vaka · bağ) · S6 fiyat etiketinin hizasındaki Y sözü basılmaz (swiftc {len(ORTER)} vaka · bağ) · S3 toplanmış baş saatin altından "
           f"tamamen çıkar, baş açıkken bant yok (swiftc fazla {len(BAS_FAZLASI) + len(FAZLA)} + dolgu {len(DOLGU)} vaka · bağ)")
     return 0
 

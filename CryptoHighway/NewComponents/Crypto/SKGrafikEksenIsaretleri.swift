@@ -110,6 +110,19 @@ enum SKGrafikEksenIsaretleri {
     }
     // EKSEN-SOZ-YERI:SON
 
+    // FIYAT-ETIKETI-ORTUSU:BAS
+    /// X420 denetim 2 (#259, 11-19; L'de de var): güncel fiyat etiketi («$62.924,78», Y ekseninin üstünde, çizginin
+    /// hizasında) hizasına düşen Y ekseni sözünü yarım örtüyordu («63.100,00» etiketin altından taşıyordu). Etiketin
+    /// hizasındaki söz basılmaz (o hizanın fiyatını etiket söylüyor); ızgara çizgisi ve çentik kalır. Örtüşme = iki
+    /// kutunun dikey mesafesi yarı boylarının toplamından küçük: `|değer − fiyat| / aralık × çizim boyu < (söz + etiket) / 2`.
+    /// Ölçü yoksa (ilk kare) örtüşme sayılmaz: söz basılır.
+    static func fiyatEtiketiOrter(deger: Double, fiyat: Double?, aralik: Double, cizimBoyu: Double, sozBoyu: Double, etiketBoyu: Double) -> Bool {
+        guard let fiyat, deger.isFinite, fiyat.isFinite, aralik.isFinite, aralik > 0, cizimBoyu.isFinite, cizimBoyu > 0,
+              sozBoyu > 0, etiketBoyu > 0 else { return false }
+        return abs(deger - fiyat) / aralik * cizimBoyu < (sozBoyu + etiketBoyu) / 2
+    }
+    // FIYAT-ETIKETI-ORTUSU:SON
+
     /// Görünen pencerenin işaretleri. `takvim` çizimin saat dilimi (cihazın; biçim de onu kullanır).
     static func kur(bas: Date, son: Date, takvim: Calendar = .current) -> Sonuc {
         let pencere = son.timeIntervalSince(bas)
