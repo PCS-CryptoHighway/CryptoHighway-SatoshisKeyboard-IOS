@@ -18,6 +18,31 @@
 import Combine
 import Foundation
 
+/// Rift hatası KENDİ KAYNAĞIYLA yaşar (H18, `ClashHataDefteri` emsali — D10).
+/// `iste` her başarıda (sessiz okumalar dahil) hatayı siliyordu: reddedilen
+/// KAZ'ı bir önceki KAZ'ın tetiklediği `durumOku` ya da sessiz
+/// `anahtarlariOku` siliyor, oyuncu reddi hiç görmüyordu. Hata yalnız onu
+/// doğuran kaynağın sonraki başarısıyla kalkar; sessiz istek hata
+/// göstermediği için kaldıramaz da.
+struct RiftHataDefteri: Equatable {
+    /// `.durum` durum okuma, `.ayril` ayrılma — ikisi tuşsuz, dipte çizilir.
+    enum Kaynak: Equatable { case giris, basla, kaz, durum, ayril }
+
+    private(set) var metin: String?
+    private(set) var kaynak: Kaynak?
+
+    mutating func dustu(_ k: Kaynak, _ m: String) {
+        metin = m
+        kaynak = k
+    }
+
+    mutating func basardi(_ k: Kaynak) {
+        guard kaynak == k else { return }
+        metin = nil
+        kaynak = nil
+    }
+}
+
 @MainActor
 final class RiftViewModel: ObservableObject {
 
@@ -26,10 +51,14 @@ final class RiftViewModel: ObservableObject {
     @Published private(set) var keys: RiftKeys?
     @Published private(set) var yukleniyor = false
     @Published private(set) var hata: String?
+    private var hataDefteri = RiftHataDefteri() {
+        didSet { hata = hataDefteri.metin }
+    }
     /// Hatayı DOĞURAN tuş — hata yalnız o tuşun yanında çizilir (HATA YERİNDE,
-    /// Kasa `durumSatiri` emsali); `.diger` (durum okuma · ayrılma) dipte kalır.
-    enum HataKaynagi: Equatable { case giris, basla, kaz, diger }
-    @Published private(set) var hataKaynagi: HataKaynagi?
+    /// Kasa `durumSatiri` emsali); `.durum` · `.ayril` dipte kalır. Defterin
+    /// her yazımı `hata`yı yayınlar, bu okuma görünümle aynı anda tazelenir.
+    typealias HataKaynagi = RiftHataDefteri.Kaynak
+    var hataKaynagi: HataKaynagi? { hataDefteri.kaynak }
     /// Madencilik butonunun yerel soğuması — SUNUCUNUN söylediği süreden.
     @Published private(set) var bekliyor = false
 
@@ -41,7 +70,7 @@ final class RiftViewModel: ObservableObject {
     private func iste<T>(
         _ yapici: @escaping (String) -> AnyPublisher<T, APIError>,
         sessiz: Bool = false,
-        kaynak: HataKaynagi = .diger,
+        kaynak: HataKaynagi? = nil,
         _ sonuc: @escaping (T) -> Void
     ) {
         FirebaseAuthService.shared.getTokenAsync()
@@ -58,14 +87,14 @@ final class RiftViewModel: ObservableObject {
                     #if DEBUG
                     print("🔶 RIFT isteği düştü: \(e)")
                     #endif
-                    if !sessiz {
-                        self?.hata = e.localizedDescription
-                        self?.hataKaynagi = kaynak
+                    if !sessiz, let kaynak {
+                        self?.hataDefteri.dustu(kaynak, e.localizedDescription)
                     }
                 }
             } receiveValue: { [weak self] v in
-                self?.hata = nil
-                self?.hataKaynagi = nil
+                // Yalnız KENDİ kaynağının hatasını kaldırır; sessiz başarı
+                // hiçbir hatayı silmez (H18 · D12).
+                if !sessiz, let kaynak { self?.hataDefteri.basardi(kaynak) }
                 sonuc(v)
             }
             .store(in: &cancellables)
@@ -87,14 +116,13 @@ final class RiftViewModel: ObservableObject {
             } else if let m = sonrasindaHata {
                 // Kurtarma da bulamadıysa oyuncu bir şey duymalı — ama SUNUCU
                 // CÜMLESİNİ DEĞİL, kendi dilinde bir cümle.
-                self.hata = m
-                self.hataKaynagi = .giris
+                self.hataDefteri.dustu(.giris, m)
             }
         }
     }
 
     func durumOku(_ photonRoomId: String) {
-        iste({ RiftService.shared.state(photonRoomId: photonRoomId, bearerToken: $0) }) {
+        iste({ RiftService.shared.state(photonRoomId: photonRoomId, bearerToken: $0) }, kaynak: .durum) {
             [weak self] s in self?.state = s
         }
     }
@@ -140,12 +168,10 @@ final class RiftViewModel: ObservableObject {
                 // oda gerçekten varsa ekran ona döner ve oyuncu hiçbir hata
                 // görmez. Yarış (soğuk açılışta token henüz hazır değilken)
                 // burada kapanır.
-                self.hata = nil
-                self.hataKaynagi = nil
+                self.hataDefteri.basardi(.giris)
                 self.devamEt(sonrasindaHata: AppLocale.t("rift.enter.failed"))
             } receiveValue: { [weak self] r in
-                self?.hata = nil
-                self?.hataKaynagi = nil
+                self?.hataDefteri.basardi(.giris)
                 self?.room = r
                 self?.durumOku(r.photonRoomId)
             }
@@ -219,7 +245,7 @@ final class RiftViewModel: ObservableObject {
 
     func ayril() {
         guard let r = room else { return }
-        iste({ RiftService.shared.leave(photonRoomId: r.photonRoomId, bearerToken: $0) }) {
+        iste({ RiftService.shared.leave(photonRoomId: r.photonRoomId, bearerToken: $0) }, kaynak: .ayril) {
             [weak self] _ in
             self?.room = nil
             self?.state = nil
