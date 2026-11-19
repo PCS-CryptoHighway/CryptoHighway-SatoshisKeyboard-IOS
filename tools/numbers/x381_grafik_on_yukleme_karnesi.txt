@@ -3,8 +3,10 @@ TABAN rc=0 🟢
 ✓ M2 sınır dışarıda: rc=1 iz=D yakalandı
 ✓ M3 piyasa bakılmaz: rc=1 iz=D yakalandı
 ✓ M4 eksi yaş geçerli: rc=1 iz=D yakalandı
-✓ M5 tutulan bırakılmaz: rc=1 iz=A yakalandı
+✓ M5 `al` geçerliyi bırakır (iptal edilen tüketir): rc=1 iz=A yakalandı
 ✓ M6 geçerlilik yok: rc=1 iz=A yakalandı
+✓ M6b geçersiz tutulan kalır: rc=1 iz=A yakalandı
+✓ M6c birak bırakmaz: rc=1 iz=A yakalandı
 ✓ M7 her çağrıda istek: rc=1 iz=B yakalandı
 ✓ M8 başka mum sayısı: rc=1 iz=B yakalandı
 ✓ M9 oturumsuz istek: rc=1 iz=B yakalandı
@@ -12,5 +14,7 @@ TABAN rc=0 🟢
 ✓ M11 açılış bekler: rc=1 iz=B yakalandı
 ✓ M12 hatada düşmez: rc=1 iz=Y yakalandı
 ✓ M13 iptal yoklanmaz: rc=1 iz=Y yakalandı
+✓ M13b iptalden önce bırakır: rc=1 iz=Y yakalandı
+✓ M13c kullanan bırakmaz: rc=1 iz=Y yakalandı
 ✓ M14 kendi isteği yok: rc=1 iz=Y yakalandı
-✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 14/14 · geri yüklemede nöbet YEŞİL
+✅ X381 GRAFİK ÖN YÜKLEME MUTASYON 18/18 · geri yüklemede nöbet YEŞİL

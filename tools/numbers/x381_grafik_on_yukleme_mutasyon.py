@@ -7,15 +7,15 @@ MUTASYON SINAVI — `x381_grafik_on_yukleme_guard.py` (X381, 2026-11-19)
   M2  ömür sınırı dışarıda (`<`)                            → D
   M3  piyasa karşılaştırması yok                            → D
   M4  eksi yaş geçerli                                      → D
-  M5  `al` tutulanı bırakmaz (ikinci okuma da ön yüklemeden) → A
-  M6  `al` geçerliliğe bakmadan verir                       → A
+  M5  `al` geçerli görevi bırakır (iptal edilen tüketir)    → A
+  M6  `al` geçerliliğe bakmadan verir · M6b geçersiz tutulan kalır · M6c `birak` bırakmaz → A
   M7  `baslat` her çağrıda yeni istek atar                  → B
   M8  `baslat` başka mum sayısı ister                       → B
   M9  `baslat` oturumsuz ağa çıkar                          → B
   M10 Classic kabukta da başlar                             → B
   M11 açılış ön yüklemeyi bekler                            → B
   M12 `yukle` hatada kendi isteğine düşmez (`try`)          → Y
-  M13 `yukle` iptali yoklamaz                               → Y
+  M13 `yukle` iptali yoklamaz · M13b iptalden önce bırakır · M13c kullanan bırakmaz → Y
   M14 `yukle` kendi isteğini atmaz (ön yükleme yoksa boş)   → Y
 
 Dosyalar GERÇEKTEN değiştirilir ve her koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
@@ -40,11 +40,13 @@ MUT = [
     ("M2 sınır dışarıda", GRAFIK, GECERLI, GECERLI.replace("yasSn <= onYuklemeOmruSn", "yasSn < onYuklemeOmruSn"), "D"),
     ("M3 piyasa bakılmaz", GRAFIK, GECERLI, GECERLI.replace("istenen == tutulan && ", ""), "D"),
     ("M4 eksi yaş geçerli", GRAFIK, GECERLI, GECERLI.replace("yasSn >= 0 && ", ""), "D"),
-    ("M5 tutulan bırakılmaz", GRAFIK, "        guard let t = tutulan else { return nil }\n        tutulan = nil\n",
-     "        guard let t = tutulan else { return nil }\n", "A"),
+    ("M5 `al` geçerliyi bırakır (iptal edilen tüketir)", GRAFIK, "        guard let t = tutulan else { return nil }\n        let yas",
+     "        guard let t = tutulan else { return nil }\n        tutulan = nil\n        let yas", "A"),
     ("M6 geçerlilik yok", GRAFIK,
-     "return SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) ? t.gorev : nil",
-     "_ = yas; return t.gorev", "A"),
+     "guard SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) else {",
+     "guard yas == yas else {", "A"),
+    ("M6b geçersiz tutulan kalır", GRAFIK, "            tutulan = nil\n            return nil\n", "            return nil\n", "A"),
+    ("M6c birak bırakmaz", GRAFIK, "static func birak() { tutulan = nil }", "static func birak() {}", "A"),
     ("M7 her çağrıda istek", GRAFIK, "guard tutulan == nil, Auth.auth().currentUser != nil,", "guard Auth.auth().currentUser != nil,", "B"),
     ("M8 başka mum sayısı", GRAFIK,
      '            try await SKPiyasaServisi.ortak.klines(sembol: sembol, aralik: "1m", limit: SKFiyatGrafikSunum.mumSayisi)',
@@ -53,9 +55,13 @@ MUT = [
      "guard tutulan == nil, APIConfig.adres != nil", "B"),
     ("M10 Classic'te de", KOORDINATOR, CAGRI, "SKGrafikOnYukleme.baslat(sembol: SKTerminalDurumu.ortak.sembol)", "B"),
     ("M11 açılış bekler", KOORDINATOR, CAGRI, CAGRI + "\n                    _ = try? await SKGrafikOnYukleme.al(sembol: SKTerminalDurumu.ortak.sembol)?.value", "B"),
-    ("M12 hatada düşmez", GRAFIK, "let hazir = try? await on.value {", "let hazir = Optional(try await on.value) {", "Y"),
-    ("M13 iptal yoklanmaz", GRAFIK, "                    try Task.checkCancellation()\n                    ham = hazir\n",
-     "                    ham = hazir\n", "Y"),
+    ("M12 hatada düşmez", GRAFIK, "hazir = try? await on.value", "hazir = try await on.value", "Y"),
+    ("M13 iptal yoklanmaz", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
+     "                    SKGrafikOnYukleme.birak()\n", "Y"),
+    ("M13b iptalden önce bırakır", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
+     "                    SKGrafikOnYukleme.birak()\n                    try Task.checkCancellation()\n", "Y"),
+    ("M13c kullanan bırakmaz", GRAFIK, "                    try Task.checkCancellation()\n                    SKGrafikOnYukleme.birak()\n",
+     "                    try Task.checkCancellation()\n", "Y"),
     ("M14 kendi isteği yok", GRAFIK, KENDI, "                    ham = []", "Y"),
 ]
 

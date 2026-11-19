@@ -13,9 +13,11 @@ gidiyordu ve sunucunun önbelleksiz `GET /market/klines` okuması 2,6–3,7 sn s
   B  BAŞLATMA — `AppCoordinator.startPrefetchingData` ön yüklemeyi yalnız SK kabuğunda, Terminal'in seçili piyasasıyla
      başlatır ve grubu bekletmez (`await` yok). `baslat`: açılış başına bir kez (`tutulan == nil`), oturum + adres şart,
      istek grafiğin isteğiyle AYNI (`"1m"` · `SKFiyatGrafikSunum.mumSayisi`).
-  A  TEK KULLANIM — `al` tutulanı bırakır (`tutulan = nil`) ve görevi yalnız `onYuklemeGecerli` ise verir.
-  Y  GRAFİK — `yukle()` görevi `try? await` ile bekler (hata → bugünkü istek), iptali yoklar, kendi `klines` isteği yerinde;
-     `SKGrafikOnYukleme.al(` uygulamada tek yerde, `baslat(` tek yerde çağrılır.
+  A  TEK KULLANIM — `al` görevi yalnız `onYuklemeGecerli` ise verir; geçersiz tutulanı bırakır, geçerli olanı BIRAKMAZ
+     (iptal edilen okuyucu tüketmesin — ölçüldü: görünüm kurulurken görev yeniden başlıyor). `birak` tutulanı bırakır.
+  Y  GRAFİK — `yukle()` görevi `try? await` ile bekler (hata → bugünkü istek), iptali yoklar, SONRA bırakır (sonraki okuma
+     ağdan: X287 düzeltme okuması ön yüklemeden beslenmez), kendi `klines` isteği yerinde; `al(` · `birak(` · `baslat(`
+     uygulamada birer yerde çağrılır.
   V1 VAKUM — dosyalar okunur, swiftc koşar; okunamayan = 🔴.
 
 Koşum: python3 tools/numbers/x381_grafik_on_yukleme_guard.py · Mutasyon: `x381_grafik_on_yukleme_mutasyon.py`.
@@ -134,19 +136,21 @@ def main() -> int:
 
     # A — tek kullanım
     a = govde(g, "static func al(sembol: String)") or ""
-    if not re.search(r"guard let t = tutulan else \{ return nil \}\s*tutulan = nil", a):
-        yasa["A"].append("al: tutulan bırakılmıyor (tek kullanım değil)")
-    if "let yas = Date().timeIntervalSince1970 - t.an" not in a or \
-       "return SKFiyatGrafikSunum.onYuklemeGecerli(istenen: sembol, tutulan: t.sembol, yasSn: yas) ? t.gorev : nil" not in a:
-        yasa["A"].append("al: görev yalnız `onYuklemeGecerli` ise verilmeli")
+    if not re.search(r"guard let t = tutulan else \{ return nil \}\s*let yas = Date\(\)\.timeIntervalSince1970 - t\.an\s*"
+                     r"guard SKFiyatGrafikSunum\.onYuklemeGecerli\(istenen: sembol, tutulan: t\.sembol, yasSn: yas\) else \{\s*"
+                     r"tutulan = nil\s*return nil\s*\}\s*return t\.gorev\s*\}$", a):
+        yasa["A"].append("al: görev yalnız `onYuklemeGecerli` ise verilmeli; geçersiz tutulan bırakılmalı; geçerli olan `al`da bırakılmamalı")
+    if (govde(g, "static func birak()") or "").replace(" ", "") != "{tutulan=nil}":
+        yasa["A"].append("birak: tutulanı bırakmıyor")
 
     # Y — grafik
     y = govde(g, "private func yukle() async -> IstekGeriCekilme.Sonuc") or ""
-    if not re.search(r"if let on = SKGrafikOnYukleme\.al\(sembol: sembol\), let hazir = try\? await on\.value \{\s*"
-                     r"try Task\.checkCancellation\(\)\s*ham = hazir\s*\} else \{\s*"
+    if not re.search(r"var hazir: \[SKKlineMumDTO\]\?\s*if let on = SKGrafikOnYukleme\.al\(sembol: sembol\) \{\s*"
+                     r"hazir = try\? await on\.value\s*try Task\.checkCancellation\(\)\s*SKGrafikOnYukleme\.birak\(\)\s*\}\s*"
+                     r"let ham: \[SKKlineMumDTO\]\s*if let hazir \{\s*ham = hazir\s*\} else \{\s*"
                      r"ham = try await SKPiyasaServisi\.ortak\.klines\(sembol: sembol, aralik: \"1m\", "
                      r"limit: SKFiyatGrafikSunum\.mumSayisi\)\s*\}", y):
-        yasa["Y"].append("yukle: ön yükleme `try?` ile beklenmeli, iptal yoklanmalı, kendi isteği yerinde kalmalı")
+        yasa["Y"].append("yukle: ön yükleme `try?` ile beklenmeli, iptal BIRAKMADAN önce yoklanmalı, kullanan bırakmalı, kendi isteği yerinde kalmalı")
     tum = ""
     for p in sorted(U.rglob("*.swift")):
         try:
@@ -155,6 +159,8 @@ def main() -> int:
             yasa["V1"].append(f"okunamadı {p.name}: {e}")
     if tum.count("SKGrafikOnYukleme.al(") != 1:
         yasa["Y"].append(f"`SKGrafikOnYukleme.al(` tek yerde çağrılmalı: {tum.count('SKGrafikOnYukleme.al(')}")
+    if tum.count("SKGrafikOnYukleme.birak(") != 1:
+        yasa["Y"].append(f"`SKGrafikOnYukleme.birak(` tek yerde çağrılmalı: {tum.count('SKGrafikOnYukleme.birak(')}")
     if tum.count("SKGrafikOnYukleme.baslat(") != 1:
         yasa["Y"].append(f"`SKGrafikOnYukleme.baslat(` tek yerde çağrılmalı: {tum.count('SKGrafikOnYukleme.baslat(')}")
 
