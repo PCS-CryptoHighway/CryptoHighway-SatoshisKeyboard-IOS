@@ -19,7 +19,12 @@ final class SignalRepository {
 
     }
 
-    private let signalTTL: TimeInterval = 24 * 60 * 60
+    /// #279: 24 saatten 5 dakikaya. Sinyal değişince sunucu `signal:update` dürtüsü
+    /// basar (WS) ve ViewModel önbelleği düşürür; bu süre yalnız dürtünün KAÇTIĞI
+    /// durumun (WS kopuk, arka plan) üst sınırıdır. 5 dk = LeaderBoard/Friends
+    /// depolarının emsali. 24 saat bir güne kadar eski kart demekti.
+    static let signalTTL: TimeInterval = 5 * 60
+    private var signalTTL: TimeInterval { Self.signalTTL }
 
     private var signalCache: [String: Cached<SignalData>] = [:]
 

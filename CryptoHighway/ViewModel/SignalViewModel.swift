@@ -58,6 +58,29 @@ final class SignalViewModel: ObservableObject {
                 self?.checkCanExecute()
             }
             .store(in: &cancellables)
+
+        // #279 · BAYAT SİNYAL KARTI: sunucu sinyal değişince `signal:update` basar.
+        // Önbellek düşer, sinyal yeniden çekilir; açık kart yeniden yüklemeden tazelenir.
+        RealTimeCenter.shared.signalUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.sinyalDegisti() }
+            .store(in: &cancellables)
+        // WS kopukken kaçan dürtü: yeniden bağlanınca bir kez tazele (ilk değer hariç).
+        RealTimeCenter.shared.service.statePublisher
+            .map { $0 == .connected }
+            .removeDuplicates()
+            .dropFirst()
+            .filter { $0 }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.sinyalDegisti() }
+            .store(in: &cancellables)
+    }
+
+    /// Dürtü (WS karesi ya da yeniden bağlanma) → önbellek düşer, sessiz yeniden çekme.
+    /// Kart dururken «yükleniyor» hâline geçmez (titreme yok); tepkiler de tazelenir.
+    func sinyalDegisti() {
+        SignalRepository.shared.invalidateCurrent()
+        getCurrentSignal(forceRefresh: true, sessiz: true) { [weak self] in self?.fetchReactions() }
     }
 
     // Execute Button States
@@ -112,10 +135,15 @@ final class SignalViewModel: ObservableObject {
 
     func getCurrentSignal(
         forceRefresh: Bool = false,
+        sessiz: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
-        signalError = nil
-        isSignalLoading = true
+        // #279: sessiz tazeleme ekranda kart varken yükleme hâline geçmez.
+        let kartKalir = sessiz && signalData != nil
+        if !kartKalir {
+            signalError = nil
+            isSignalLoading = true
+        }
 
         SignalRepository.shared.fetchCurrentSignal(forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
@@ -132,6 +160,8 @@ final class SignalViewModel: ObservableObject {
                         self.signalYok = true
                         return
                     }
+                    // #279: sessiz tazeleme düşerse eldeki kart kalır (bir sonraki dürtü ya da TTL yeniden dener).
+                    if kartKalir { return }
                     self.signalYok = false
                     let appError = ErrorMapper.toAppError(error)
                     self.signalError = appError.localizedMessage
