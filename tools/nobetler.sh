@@ -794,6 +794,7 @@ fi
 # 2026-11-19 · iOS sk-279-bayat-sinyal (#279 · bayat sinyal kartı, Server 3b1d01ef iOS yarısı): 674 + x279_bayat_sinyal_guard (Y1 `signal:update` karesi çözülür ve yayılır · Y2 RealTimeCenter forward · Y3 SignalViewModel aboneliği önbelleği düşürüp zorla çeker · Y4 signalTTL ≤ 300 sn · Y5 yeniden bağlanınca tazele · Y6 sessiz tazeleme, titreme yok · D swiftc çekirdek 8 vaka; mutasyon `x279_bayat_sinyal_mutasyon.py`) = 675.
 # 2026-11-19 · iOS sk-i361-rol (#361 · KARAR 171): 674 + x361_ogretmen_sozu_guard (S1 söz biçimi pilotlardan: iki söz P01·P11·P12·P13 · soluk ikinci P03·P10·P15·P16·P18 · öteki tek kutu · S2 saf kural swiftc · S3 tek `SKKarakterSatiri(` + environment biçim · S4 paragraf aralığı = pilot `.karakter p` · S5 seçim rozeti amber ×2; mutasyon `x361_ogretmen_sozu_mutasyon.py` 13/13) = 675.
 # 2026-11-20 · iOS sk-egri-gercek (#401 · TF 2017: grafik eğrisi sahte çukur): 679 + x401_egri_gercek_guard (E1 `PriceLineChart.egri` tekdüze, tek kaynak · E2 çizgi = alan · E3 uygulamada taşan eğri yok · D swiftc 9 vaka gerçek Binance kapanışlarıyla; mutasyon `x401_egri_gercek_mutasyon.py` 9/9 + kontrol) = 680.
+# 2026-11-20 · iOS sk-canli-dugme (#402 · TF 2017): 679 + x402_canli_dugme_guard (C1 «LIVE» sağ payı = Y ekseni bandı (grafik eni − çizim alanı eni) + 8, swiftc 7 iddia · C2 düğme topTrailing overlay'de bu kuraldan, eski `.padding(8)` yok · C3 çizim alanı eni `chartPlotStyle`'da ≥ 1 pt kapısıyla · C4 tek bileşen; mutasyon `x402_canli_dugme_mutasyon.py` 8/8) = 680.
 NOBET_TABANI=680
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo

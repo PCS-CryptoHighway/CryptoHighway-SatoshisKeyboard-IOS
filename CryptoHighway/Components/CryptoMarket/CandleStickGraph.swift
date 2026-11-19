@@ -52,6 +52,8 @@ struct PriceLineChart: View {
     @State private var sozEni: CGFloat = 0
     @State private var grafikSagi: CGFloat = 0
     @State private var cizimAlaniBoyu: CGFloat = 0
+    /// #402: çizim alanının eni — «LIVE» düğmesi Y ekseni bandının soluna oturur (bant = grafik eni − çizim alanı eni).
+    @State private var cizimAlaniEni: CGFloat = 0
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
@@ -213,6 +215,9 @@ struct PriceLineChart: View {
                     alan.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                         if abs(h - cizimAlaniBoyu) >= 1 { cizimAlaniBoyu = h }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in
+                        if abs(w - cizimAlaniEni) >= 1 { cizimAlaniEni = w }
+                    }
                 }
                 .chartBackground { proxy in
                     eksenSozleri(proxy: proxy, sozluler: sozluSirali, xLabelFormat: xLabelFormat)
@@ -249,7 +254,11 @@ struct PriceLineChart: View {
                                 .skTekSatir()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
-                        .padding(8)
+                        // #402: düğme en üst Y sözünü örtüyordu (AX1'de «62.» kalıyordu, L'de de) — Y ekseni bandının
+                        // soluna, çizim alanının sağ üst köşesine oturur. Söz hiç örtülmez.
+                        .padding(.top, 8)
+                        .padding(.trailing, CGFloat(SKGrafikEksenIsaretleri.canliDugmeSagPayi(
+                            grafikEni: Double(normalizeWidth(360)), cizimEni: Double(cizimAlaniEni))))
                     }
                 }
                 .frame(width: normalizeWidth(360), height: cizimBoyu)

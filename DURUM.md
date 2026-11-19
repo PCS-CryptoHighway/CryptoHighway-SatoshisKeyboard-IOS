@@ -1,3 +1,13 @@
+## 2026-11-20 · iOS #402 · grafik «LIVE / CANLI» düğmesi en üst Y sözünü örtmüyor · dal `sk-canli-dugme` ← origin/sk b8d0a839 (i392 partisi) · worktree `IOS-canli-dugme` · **push yok, iniş orkestranın**
+
+- **Kök:** `PriceLineChart` (`CandleStickGraph.swift`) yakınlaştırınca çıkan canlıya dönüş düğmesini `.overlay(alignment: .topTrailing)` + `.padding(8)` ile grafiğin sağ üst köşesine basıyordu; orası Y ekseni bandı (`AxisMarks(position: .trailing)`), en üst söz düğmenin altında kalıyordu (AX1 «62.», L'de de; #259 odaklı denetimi).
+- **Onarım:** saf kural `SKGrafikEksenIsaretleri.canliDugmeSagPayi` (`CANLI-DUGME-YERI` bloğu): sağ pay = bant eni (grafik eni − çizim alanı eni) + 8; ölçü yoksa yalnız 8. Çizim alanının eni `chartPlotStyle`'da ≥ 1 pt kapısıyla ölçülür (`cizimAlaniEni`). Düğme tek bileşende (Piyasa + Pro aynı `PriceLineChart`) → rol kuralı tek yerde.
+- **Nöbet:** yeni `x402_canli_dugme_guard` (C1 swiftc 7 iddia · C2 kablo · C3 ölçüm · C4 tek bileşen); mutasyon `x402_canli_dugme_mutasyon.py` **8/8** (7 kırmızı + yorum kontrolü yeşil). `NOBET_TABANI` 679 → **680** (yorum öneki `# 2026-11-20 · iOS sk-canli-dugme`).
+- **Build / filo:** Debug ✓, pinler temiz · filo ✅ **680**, kırmızı yok.
+- **Kareler** `TF-2017-kanit/x402-canli-dugme-kare/` (Classic Piyasa, iki parmakla büyütme; geçici UITest commit edilmedi, çıktı `e402-uitest.log`): TR + EN × L + AX1 `*-yakin.png` — en üst söz «61.700,00 / 61,700.00» tam, düğme bandın solunda; `m.png` dört kare yan yana. Düğme çerçeveleri: TR L 263–316 · TR AX1 185–265 · EN L 273–316 · EN AX1 203–265 pt (grafik 402 pt).
+- **Dört başlık:** animasyon / ses değişmedi (aynı `ScaleButtonStyle` + haptik) · anatomi: düğme çizim alanının sağ üst köşesinde, Y sözleri serbest · oynanış: yakınlaştır → CANLI → canlıya dön aynen.
+- **Ölçülemedi:** Y sözleri erişilebilirlik ağacında yok (Swift Charts), kesişme sayısı nesneyle değil karede gözle doğrulandı · M0 yan yanası (M0 grafiğinde yakınlaştırma/LIVE düğmesi çizilmemiş — bakılmadı) · Pro ekranı karesi (aynı bileşen).
+
 ## 2026-11-20 · iOS #401 (TF 2017) · grafik eğrisi gerçek fiyatın dışına sahte çukur çizmez · dal `sk-egri-gercek` · **push yok, iniş orkestranın**
 
 - **Ölçüm (gerçek Binance kapanışları, 2026-11-20):** eski Catmull-Rom eğrisi BTCUSDT 1m 120 mumda 119 aralığın 44'ünde iki uç noktanın dışına taştı (en kötü taşma aralığın %1,25'i), 22 örnek mumların [en düşük, en yüksek] aralığının da dışındaydı; SOLUSDT 15m 96 mumda 95 aralığın 36'sı taştı.

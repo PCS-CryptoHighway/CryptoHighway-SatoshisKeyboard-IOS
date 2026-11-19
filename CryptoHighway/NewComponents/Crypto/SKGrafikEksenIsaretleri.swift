@@ -110,6 +110,18 @@ enum SKGrafikEksenIsaretleri {
     }
     // EKSEN-SOZ-YERI:SON
 
+    // CANLI-DUGME-YERI:BAS
+    /// #402 (TF 2017, #259 odaklı denetimi 11-20): yakınlaştırınca çıkan «LIVE» düğmesi grafiğin sağ üst köşesine
+    /// basılıyordu; orası Y ekseni bandı (eksen `.trailing`) ve en üst söz düğmenin altında kalıyordu (AX1 «62.»). Düğme
+    /// bandın SOLUNA, çizim alanının içine oturur: sağ pay = bant eni (grafik eni − çizim alanı eni) + `canliDugmePayi`.
+    /// Ölçü yoksa (ilk kare) yalnız pay — bir sonraki ölçümde yerine oturur.
+    static let canliDugmePayi = 8.0
+    static func canliDugmeSagPayi(grafikEni: Double, cizimEni: Double, pay: Double = canliDugmePayi) -> Double {
+        guard grafikEni.isFinite, cizimEni.isFinite, grafikEni > 0, cizimEni > 0, cizimEni <= grafikEni else { return pay }
+        return (grafikEni - cizimEni) + pay
+    }
+    // CANLI-DUGME-YERI:SON
+
     // FIYAT-ETIKETI-ORTUSU:BAS
     /// X420 denetim 2 (#259, 11-19; L'de de var): güncel fiyat etiketi («$62.924,78», Y ekseninin üstünde, çizginin
     /// hizasında) hizasına düşen Y ekseni sözünü yarım örtüyordu («63.100,00» etiketin altından taşıyordu). Etiketin
