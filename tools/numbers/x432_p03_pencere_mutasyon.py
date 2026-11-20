@@ -36,7 +36,7 @@ MUTASYONLAR = [
     ("M9 uyanış turu yazmaz", K, "if await Self.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = tur }", "if await Self.pencereninKapanmasiniBekle(bitis) { _ = tur }"),
     # #433 · ortak bekleyici + P16 / P18 (rol kuralı)
     ("M14 ortak bekleyici kapanışı bildirmez", K, "if pencereKapandi(bitis: bitis, simdi: simdi) { return true }", "if pencereKapandi(bitis: bitis, simdi: simdi) { return false }"),
-    ("M15 P16 tuşlar sayaçtan bağımsız (yalnız 409)", IT, "if canli && (kapananTur == t.id || sayaciBitenTur == t.id\n                         || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))) {", "if canli && kapananTur == t.id {"),
+    ("M15 P16 tuşlar sayaçtan bağımsız (yalnız 409)", IT, "let pencereKapali = canli && (kapananTur == t.id || sayaciBitenTur == t.id\n                                      || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date())))\n", "let pencereKapali = canli && kapananTur == t.id\n"),
     ("M16 P16 uyanış görevi yok", IT, "if canli, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = t.id }", "if canli { _ = bitis }"),
     ("M17 P16 kendi kapısını tanımlar", IT, "    @State private var sayaciBitenTur: String?\n", "    @State private var sayaciBitenTur: String?\n    static func pencereKapandi(bitis: Date?, simdi: Date) -> Bool { false }\n"),
     ("M18 P16 sefer değişince sayaç turu kalır", IT, "            sayaciBitenTur = nil\n", ""),
@@ -55,6 +55,12 @@ MUTASYONLAR = [
     ("M30 P18 defter kapalıda ÇAĞRI AÇIK", PS, '        case .CAGRI where cagriKapandi: return (AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .soluk)  // #435 rozetle aynı\n', ""),
     ("M31 P18 rozet cihaz saatiyle", AK, "                                               simdi: SKTrainZaman.simdi(Date())))", "                                               simdi: Date()))"),
     ("M32 rozet sözü uydurulur (TR bayt)", TR, '"sk.train.durum.bekliyor" = "BEKLİYOR";', '"sk.train.durum.bekliyor" = "KAPANDI";'),
+    # #437 · seçim yönergesi tuş kapısını izler
+    ("M33 P18 yönerge else dışında (kapalıda «seç»)", AK, "            okumaTuslari(k)\n            // #437", "            okumaTuslari(k)\n        }\n        do {\n            // #437"),
+    ("M34 P16 yönerge kapıdan bağımsız", IT, "if !(pencereKapali && a == .talimat) {", "if true {"),
+    ("M35 P16 kapalıda sonuç sözleri de gizlenir", IT, "if !(pencereKapali && a == .talimat) {", "if !pencereKapali {"),
+    ("M36 P16 tuşlar ayrı kapıda (bağ kullanılmaz)", IT, "            if pencereKapali {\n                SKYuzeyDurumu", "            if canli && kapananTur == t.id {\n                SKYuzeyDurumu"),
+    ("M37 P03 kapısız yönerge eklenir", K, "            kararAniSatirlari(t, dil)\n            if pencereKapali {", "            kararAniSatirlari(t, dil)\n            Text(AppLocale.t(\"sk.train.p18.secTalimat\"))\n            if pencereKapali {"),
     ("M10 kapı cihaz saatiyle (SKTrainZaman yok)", K, "|| Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))", "|| Self.pencereKapandi(bitis: bitis, simdi: Date())"),
     ("M11 409 satırı unutulur", K, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
     ("M12 sefer değişince sayaç turu kalır", K, "            sayaciBitenTur = nil\n", ""),

@@ -4,6 +4,13 @@
 - **Nöbet** `x434_train_saat_guard` (S1 tek saat · S2 fark · S3 Train'de çıplak `SKSaat()` 0 · S4 oyuncu yolunda hizala · S5 not) · mutasyon **5/5** + kontrol · x432 mutasyonu 22/22 · filo `✅ 692 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` (ilk derleme `yeniSeferSatiri` varsayılan argümanında MainActor hatası verdi → düzeltildi).
 - Kare yok (kabul istemiyor; görünür davranış cihaz saati sunucudan saparsa değişir, simülatörde ölçülmedi).
 
+## 2026-11-20 · iOS #437 · kapalı pencerede seçim yönergesi gizlenir (P16 · P18; P03'te yok) · dal `sk-435-rozet` ← cc36f4683 · **push yok, #435 ile aynı partide**
+
+- **Ölçüm:** P18 `cagriGovdesi` «Birini seç. Sayılar seçimden sonra açılır; …» (`sk.train.p18.secTalimat`) tuş kapısının DIŞINDAydı. P16 alt satırı `SKP16Sunum.altSozu(.talimat)` «Birini seç. Yalnız kapanışlar karar verir; …» kapalıda da çiziliyordu. P03 çağrı kartında seçim yönergesi yok; «Bekle = mum … kapanır» şart satırı ve ücret satırı tuşun anlamını/maliyetini anlatan bilgi satırları (#422), dokunulmadı.
+- **Kod:** P18 yönerge tuş kapısının `else` dalına taşındı. P16 tek bağ `pencereKapali` = `canli` ∧ (409 ∨ sayaç ∨ `pencereKapandi`); tuşlar ve `.talimat` alt sözü bu bağla gizlenir, öteki alt sözleri (sonuç) kalır. Yeni söz yok.
+- **Nöbet:** `x432_p03_pencere_guard` P9 (P16 bağ + yönerge · P18 `else` dalı · P03 kapısız yönerge yok) · P6 çapası `if pencereKapali {` · mutasyon **37/37** + kontrol (M15 yenilendi; M33–M37). Filo `✅ 692 NÖBET, KIRMIZI YOK` · `** TEST BUILD SUCCEEDED **` (Debug sim).
+- **Kare** (402, klon `SK-437` silindi): `TF-2017-kanit/x437-yonerge-kare/` — `p402-{p16,p18}-{tr,en}-2-kapandi.png` (vitrin `cagri`, 52. sn: 0:00, soluk BEKLİYOR/WAITING, «pencere kapandı», «Birini seç» yok) · `p402-p03-{tr,en}-{1-acik,2-kapandi}.png` (geçici XCUITest, commit yok; `-sk_549_p03_onizleme cagri`: açık @39 sn ● BEKLİYOR + 3 tuş · kapalı @69–75 sn soluk BEKLİYOR, satır var, GİR yok). Kilit 13:13:34–13:21:04 (**7 dk 30 sn — 6 dk sınırı aşıldı**, yük ~50'de `simctl io` yavaş) · 13:26:15–13:29:54 · 13:35:05–13:36:37 · 13:41:42–13:43:09.
+
 ## 2026-11-20 · iOS #435 · çağrı rozeti 0:00'da tuş kapısını izler (P03 · P16 · P18 rol kuralı) · dal `sk-435-rozet` ← #434 ucu 05d0badfb · **push yok**
 
 - **Kök:** P18 rozeti sunucunun kart durumunu okur (`SKKalipAkis` `rozet(k.durum)` → `SKP18Sunum.rozetSozu` `.CAGRI` → «ÇAĞRI AÇIK»). Server kartı `sonKararMs` geçince ancak sonraki motor tikinde SEÇİLMEDİ/VOID yazar (`kalip/akis.ts:297` `simdiMs > sonKararMs` → `sure` · `:315-316` · tik 1 sn `workers/sk-train.worker.ts:43`, `tur.service.ts:2016` `bekleyenTara`); istemci tazeleyene dek rozet «açık» kalır. P03/P16 rozeti de kapalı pencerede amber ● «karar bekleniyor» diyordu (aynı rol).

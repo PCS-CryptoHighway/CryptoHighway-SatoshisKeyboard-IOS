@@ -466,9 +466,10 @@ struct SKKalipAkis: SKKalipGorunumu {
                 SKYuzeyDurumu(metin: h.metin, renk: h.kararReddi ? .rdlZarar : .rdlSoluk)
             }
             okumaTuslari(k)
+            // #437 (KARAR 10 · karar A eşi): seçim yönergesi yalnız pencere açıkken — kapalıda «seç» denmez.
+            govdeMetni(AppLocale.t("sk.train.p18.secTalimat", value: "Pick one. Numbers open after you lock; no positions, no fees."),
+                       renk: .rdlSoluk)
         }
-        govdeMetni(AppLocale.t("sk.train.p18.secTalimat", value: "Pick one. Numbers open after you lock; no positions, no fees."),
-                   renk: .rdlSoluk)
     }
 
     /// Dört okuma, alt alta tam genişlik (535-a T · pilot dört tuş), varsayılansız.

@@ -224,6 +224,9 @@ struct SKKalipItki: SKKalipGorunumu {
     private func cagriGovdesi(_ t: SKTrainTurDTO, canli: Bool) -> some View {
         let g = gorunur(t)
         let bitis = g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) }
+        // #432 karar A tuş kapısı (409 ∨ sayaç bitti ∨ tek kapı); #437: seçim yönergesi de bu kapıyla gizlenir.
+        let pencereKapali = canli && (kapananTur == t.id || sayaciBitenTur == t.id
+                                      || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date())))
         // X347b (denetim tur 9 delta 7): sayaç ve süre çubuğu KENDİ geri sayım takviminde (yaprak). Eskiden bütün kart
         // `CountdownSchedule(deadline: canli ? bitis : nil)` kapanışındaydı: donmuş kartta (sayaç yok) bitişsiz takvim =
         // koşulsuz 1 Hz, canlıda tuşlar + ölçüler + metinler her tikte yeniden kuruluyordu. Donmuş kartta takvim yok.
@@ -266,18 +269,20 @@ struct SKKalipItki: SKKalipGorunumu {
             if let g {
                 olcuBlogu(g, kap: SKP16Sunum.kapSozu(kapDurum(t), m: m))
             }
-            if canli && (kapananTur == t.id || sayaciBitenTur == t.id
-                         || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))) {
+            if pencereKapali {
                 SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
             } else {
                 if canli { hataSatiri }
                 yolTuslari(t, canli: canli)
             }
             let a = altDurum(t)
-            Text(verbatim: SKP16Sunum.altSozu(a, m: m))
-                .rdlYazi(.satirMetni)
-                .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.altRolu(a)))
-                .fixedSize(horizontal: false, vertical: true)
+            // #437 (KARAR 10 · karar A eşi): pencere kapalıyken «Birini seç…» denmez; öteki alt sözleri (sonuç) kalır.
+            if !(pencereKapali && a == .talimat) {
+                Text(verbatim: SKP16Sunum.altSozu(a, m: m))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.altRolu(a)))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         // #433: sayaç 0'a indiği an gövde yeniden kurulur (donmuş kartta bekleyici yok).
         .task(id: "\(t.id)|\(canli)|\(bitis?.timeIntervalSince1970 ?? -1)") {
