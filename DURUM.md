@@ -1,3 +1,10 @@
+## 2026-11-20 · iOS #316 · Terminal kotasyon satırı tek rol (KARAR 172 · Server #430 aynası) · dal `sk-x316-poz-rol` ← origin/sk 99e2e2ff · worktree `IOS-x316-poz` · **push yok; iniş Server #430 ile İKİLİ** · **kare kalan (devir)**
+
+- **Ne:** `SK_SUNUCU_WORKTREE=Server-430 ayna.py --i18n` → `sk.terminal.poz.entry/mark/size/liq/odenen/odunc/trail` baş harfi büyük (EN + TR; liq «Liquidation» / «Likidasyon») + yeni `poz.entryCumle` «entry» / «giriş». `SKTahtaPaneli.swift:213` tahta cümlesi `poz.entryCumle`'ye; `SKPozisyonPaneli` EN yedekleri kataloga. Grafik çizgileri `poz.entry`/`poz.liq`'i yalnız kimlik olarak kullanır (başlık `sk.m3.piyasa.grafik.*`) → x269 dokunulmadı.
+- **Nöbet:** yeni `x316_poz_rol_guard` (R1 23 `SKKotasyonSatiri` poz./k. etiketi baş harfi büyük EN + TR, yedek = katalog · R2 `poz.entry` yalnız etiket, tahta `poz.entryCumle` küçük), mutasyon 5/5, `NOBET_TABANI` 688 → 689. `x262_terminal_akis_guard` tahta cümlesinde `poz.entryCumle` çiviler. `onay287_soz_guard` `poz.odenen/odunc` çivisi Onay 430 baytına (mutasyon 31/31).
+- **Kanıt:** ayna fark 0 · Debug `BUILD SUCCEEDED` · filo `SK_SUNUCU_WORKTREE=Server-430` **689, kırmızı yok**.
+- **Kalan (devir):** EN + TR kare — emir kutusu ve açık sanal pozisyon paneli yan yana (aynı biçim; «Likidasyon» yarım hücrede sığma, denetçi #430 ölçülemedi notu). Dokunuşsuz pozisyon açılamıyor (simülatör paneli izni yok) → yeni XCUITest gerekir (Terminal › emir: Long $… → pozisyon paneli kare → pozisyonu kapat; sanal $). Emsal `CryptoHighwayUITests/Emir201KareOlcum.swift`, kilit ≤ 6 dk.
+
 ## 2026-11-20 · iOS #422 · P03 çağrı kartı karar anında şart + ücret satırı (Server #423 aynası) · dal `sk-422-cagri` ← origin/sk 2fbb2a609 · **push yok, iniş Server #423 ile İKİLİ**
 
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-422-ayna ayna.py --i18n` (Server origin/sk + 63839975) → EN + TR 3'er satır (`p03.sartSatiri.ust|alt` · `etiket.ucretTahmin`), `--dogrula` fark 0.
