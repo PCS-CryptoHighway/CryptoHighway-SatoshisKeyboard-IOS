@@ -31,6 +31,7 @@ MUT = [
     ("M14 ikon yine üstte (büyüyünce)", "? AnyLayout(HStackLayout(spacing: normalizeWidth(4)))", "? AnyLayout(VStackLayout(spacing: normalizeHeight(2)))", "D1"),
     ("M15 bir hap uyarlanmaz", "                Self.rayUstDuzen {\n", "                Group {\n", "D1"),
     ("M16 hap boyu üç satır+ikon", "let boy = max(rayIkonKutusu, satir) + 2 + satir * 2 + 6", "let boy = rayIkonKutusu + 4 + satir * 3 + 4", "D1"),
+    ("M17 ışık kırpılmaz (ilk hap)", "                .clipShape(Capsule())\n            )", "            )", "I1"),
 ]
 
 

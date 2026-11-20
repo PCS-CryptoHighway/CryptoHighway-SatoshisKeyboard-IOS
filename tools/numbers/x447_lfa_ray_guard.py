@@ -18,6 +18,8 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
      `.environment(\\.skYaziOlcegi, Self.rayOlcegi)` (rayda, tek yer), alt yazı puntosu ve aralığı `* Self.rayOlcegi`.
   D1 DÜZEN — büyüyen boyda ikon adın yanında: üç hapta `Self.rayUstDuzen {` (ikon + ad), `rayUstDuzen` L ve altında
      `VStackLayout`, büyüyünce `HStackLayout`; hap boyu `max(rayIkonKutusu, satir) + 2 + satir * 2 + 6` (≤ %80 sınırı G2).
+  I1 IŞIK HAPTA KALIR — üç hapın arka plan `ZStack`i (seçim kapsülü `matchedGeometryEffect` + parıltı) `.clipShape(Capsule())`
+     ile kendi hapına kırpılır: kayarken ya da hâl hızla değişirken ışık komşu hapa taşamaz (tarama 8 ✗1).
   A1 ALT YAZI — kesilmez, küçülmez: `minimumScaleFactor` yok, `.lineLimit(2)`, ortalı, dikey `fixedSize`.
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
@@ -45,7 +47,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "A1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "A1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -99,6 +101,12 @@ def main() -> int:
         if "let boy = max(rayIkonKutusu, satir) + 2 + satir * 2 + 6" not in g:
             yasa["D1"].append("hap boyu yan yana düzenin ölçüsünden hesaplanmıyor")
 
+    # I1
+    n_kirp = len(re.findall(r"\.background\(\s*ZStack \{.*?\n                \}\s*\.clipShape\(Capsule\(\)\)\s*\)", ray, re.S))
+    n_isik = ray.count('.matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)')
+    if n_isik != 3 or n_kirp != 3:
+        yasa["I1"].append(f"seçim ışığı hapına kırpılmıyor ({n_kirp}/3 arka plan `.clipShape(Capsule())`, ışık {n_isik})")
+
     # A1
     ab = blok(t, "private func actionSubLabelBody(", "static let rayHapGenislik")
     if ab is None:
@@ -120,7 +128,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · A1 alt yazı ≤ 2 satır, küçülmez")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık hapında · A1 alt yazı ≤ 2 satır, küçülmez")
     return 0
 
 

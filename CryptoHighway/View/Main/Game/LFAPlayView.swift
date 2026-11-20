@@ -1694,6 +1694,9 @@ struct LFAPlayView: View {
                         Capsule().stroke(Color.rdlMetin.opacity(0.10), lineWidth: 0.5)
                     }
                 }
+                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
+                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
+                .clipShape(Capsule())
             )
             .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
         }
@@ -1763,6 +1766,9 @@ struct LFAPlayView: View {
                         Capsule().stroke(Color.brandAmber.opacity(0.14), lineWidth: 0.5)
                     }
                 }
+                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
+                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
+                .clipShape(Capsule())
             )
             .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: 8, y: 2)
         }
@@ -1868,6 +1874,9 @@ struct LFAPlayView: View {
                         Capsule().stroke(Color.brandPurple.accentBorder(), lineWidth: 0.5)
                     }
                 }
+                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
+                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
+                .clipShape(Capsule())
             )
             .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: 8, y: 2)
         }
