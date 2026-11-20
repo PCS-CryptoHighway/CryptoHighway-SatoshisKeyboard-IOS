@@ -510,48 +510,22 @@ struct SKP16SonItkiler: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            HStack(spacing: normalizeWidth(8)) {
-                Text(AppLocale.t("sk.train.p16.sonItkiler", value: "LAST IMPULSES"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                Spacer(minLength: 0)
-                Text(AppLocale.t("sk.train.p16.tablo.yol", value: "PATH"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                // S-P16-3 (pilot :725): karar mumu sütunu.
-                Text(AppLocale.t("sk.train.p16.tablo.mum", value: "CANDLE"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                    .frame(width: normalizeWidth(56), alignment: .trailing)
-            }
+            // #446 ek (TF 2017 AX1 EN «CAND…» kesik): `SKDefterIzgarasi` — sütunlar doğal eninde, sabit 56 pt yok.
+            // S-P16-3 (pilot :725): üçüncü sütun karar mumu.
+            SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p16.sonItkiler", value: "LAST IMPULSES"),
+                                         AppLocale.t("sk.train.p16.tablo.yol", value: "PATH"),
+                                         AppLocale.t("sk.train.p16.tablo.mum", value: "CANDLE")],
+                             satirlar: itkiler.map { i in
+                // «hh:mm BTC ↑» tek okuma birimi (zaman + coin + yön bölünmez).
+                [SKDefterIzgarasi.Hucre(metin: SKOkumaBirimi.bir(SKP09Sunum.saat(i.mumMs) + " " + SKP16Sunum.kisa(i.sembol) + " " + SKP16Sunum.ok(i.yon)), renk: .rdlMetin),
+                 SKDefterIzgarasi.Hucre(metin: SKP16Sunum.yolKisa(i.yol), renk: SKP16Sunum.renk(SKP16Sunum.itkiRolu(i))),
+                 SKDefterIzgarasi.Hucre(metin: SKP16Sunum.mumHucresi(i, dil: AppLocale.paraDili), renk: .rdlSoluk)]
+            }, satirRolu: .satir)
             if itkiler.isEmpty {
                 Text(AppLocale.t("sk.train.p16.itkiYok", value: "Three days, no qualifying candle."))
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
-            }
-            ForEach(itkiler, id: \.mumMs) { i in
-                HStack(spacing: normalizeWidth(8)) {
-                    Text(verbatim: SKP09Sunum.saat(i.mumMs) + " " + SKP16Sunum.kisa(i.sembol) + " " + SKP16Sunum.ok(i.yon))
-                        .rdlYazi(.satir)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.rdlMetin)
-                        .skTekSatir()
-                    Spacer(minLength: 0)
-                    Text(verbatim: SKP16Sunum.yolKisa(i.yol))
-                        .rdlYazi(.satir)
-                        .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.itkiRolu(i)))
-                        .skTekSatir()
-                    Text(verbatim: SKP16Sunum.mumHucresi(i, dil: AppLocale.paraDili))
-                        .rdlYazi(.satir)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                        .frame(width: normalizeWidth(56), alignment: .trailing)
-                }
             }
         }
     }

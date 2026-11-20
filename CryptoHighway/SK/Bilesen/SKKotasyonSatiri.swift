@@ -164,6 +164,8 @@ struct SKDefterIzgarasi: View {
 
     let basliklar: [String]
     let satirlar: [[Hucre]]
+    /// Satır hücrelerinin rolü; `nil` → pilot `.defter` (ilk sütun `.etiket`, sayılar `.satirMetni`). P16 son itkiler `.satir`.
+    var satirRolu: RDLYaziRolu? = nil
 
     var body: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(12), verticalSpacing: normalizeHeight(4)) {
@@ -176,7 +178,7 @@ struct SKDefterIzgarasi: View {
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
                 GridRow {
                     ForEach(Array(s.enumerated()), id: \.offset) { i, c in
-                        hucre(c.metin, c.renk, i: i, rol: i == 0 ? .etiket : .satirMetni)
+                        hucre(c.metin, c.renk, i: i, rol: satirRolu ?? (i == 0 ? .etiket : .satirMetni))
                     }
                 }
                 .accessibilityElement(children: .combine)

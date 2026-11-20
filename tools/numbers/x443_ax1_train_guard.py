@@ -38,7 +38,7 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      tek rol `.etiket` + `monospacedDigit` (AX1 «…KAPATINCA Bİ…»).
   R10 DEFTER IZGARASI (#446 ek, AX1 EN P18 «N SHARE» bitişik) — P15 / P16 karne ve P18 piyasa tablosu TEK bileşen
      `SKDefterIzgarasi`: tek `Grid`, sütun arası 12, sayı sütunları doğal eninde (`skTekSatir` + `fixedSize`) sağa dayalı,
-     ilk sütun sarar; SABİT sütun eni (`frame(width: i == 0 ? nil`) yok.
+     ilk sütun sarar; P16 son itkiler de (`satirRolu: .satir`, «hh:mm BTC ↑» birim); SABİT sütun eni (`frame(width: i == 0 ? nil`) yok.
   L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
      (`fixedSize(horizontal: false, vertical: true)`, ortalı); üç hap `minHeight: rayHapYuksekligi` (56, L aynı), sabit
      `height: normalizeWidth(56)` yok; ray `HStack`i dikeyde `fixedSize` (üç hap aynı boy).
@@ -70,7 +70,8 @@ AKIS = U / "SK/Train/Kalip/SKKalipAkis.swift"
 TURD = U / "SK/Train/SKTurDurumu.swift"
 P15K = U / "SK/Train/SKP15Karnesi.swift"
 P16K = U / "SK/Train/SKP16Karnesi.swift"
-DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+P16P = U / "SK/Train/SKP16Parcalari.swift"
+DOSYALAR = [P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
@@ -374,6 +375,14 @@ def main() -> int:
             yasa["R10"].append("ilk sütun kalan eni alıp sarmıyor")
         if "frame(width:" in g or ".minimumScaleFactor(" in g:
             yasa["R10"].append("defter ızgarasında sabit sütun eni / küçültme")
+    si = blok(t[P16P], "struct SKP16SonItkiler: View", "\n}")
+    if si is None:
+        yasa["V1"].append("SKP16Parcalari: SKP16SonItkiler yok")
+    else:
+        if "SKDefterIzgarasi(basliklar:" not in si or "satirRolu: .satir)" not in si or "normalizeWidth(56)" in si:
+            yasa["R10"].append("P16 son itkiler `SKDefterIzgarasi` değil ya da sabit 56 pt sütun duruyor (AX1 «CAND…»)")
+        if "SKOkumaBirimi.bir(SKP09Sunum.saat(i.mumMs)" not in si:
+            yasa["R10"].append("P16 son itkiler «hh:mm BTC ↑» okuma birimi değil")
     for p, ad in ((P18T, "P18 piyasa"), (P15K, "P15 karne"), (P16K, "P16 karne")):
         kod = t[p]
         if "SKDefterIzgarasi(basliklar:" not in kod:
