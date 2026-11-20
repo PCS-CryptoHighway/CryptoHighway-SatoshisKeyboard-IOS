@@ -799,7 +799,9 @@ fi
 # 2026-11-20 · iOS sk-136-son-islem (#136 · KARAR 169: sessiz sembolde kilit cümlesi OFFLINE demez): 686 + x136_son_islem_guard (S1 üç `sonIslem` anahtarı EN + TR Server baytıyla · S2 eski OFFLINE anahtarları yerinde · S3 üç kapı `SKTerminalTazelik.kilitSonIslem` · S4 Train kapıları önizleme eksikken OFFLINE · D swiftc 9 vaka; mutasyon `x136_son_islem_mutasyon.py` 13/13 + kontrol) = 687.
 # 2026-11-20 · iOS sk-422-cagri (#422 · P03 çağrı kartı şart + ücret satırı, Server #423 aynası): 687 + x422_p03_cagri_guard (K1 6 bayt Server'la aynı · K2 iki satır aralık satırlarından sonra, tuşlardan önce · K3 eksiltme yok, 4 aralık satırı · K4 ücret oranı/boyutu ders sabitlerinden, literal yok · K5 yön → .ust/.alt; mutasyon `x422_p03_cagri_mutasyon.py` 14/14 + kontrol) = 688.
 # 2026-11-20 · iOS sk-x316-poz-rol (sk-orkestra #316 · KARAR 172 · Server #430 aynası): 688 + x316_poz_rol_guard (R1 SKKotasyonSatiri etiketi poz./k. baş harfi büyük EN + TR, yedek = katalog · R2 poz.entry yalnız etiket, tahta cümlesi poz.entryCumle küçük; mutasyon `x316_poz_rol_mutasyon.py` 5/5) = 689.
-NOBET_TABANI=689
+# 2026-11-20 · iOS sk-427-ucret (#427 · P03 seçim sonrası ücret satırı dört hâl, Server #427 aynası): 688 + x427_p03_secim_ucret_guard (K1 8 bayt · K2 sabitlerden FEE/SIZE/M · K3 dört hâl · K4 ENTRY + SIZE + aralık yerinde; mutasyon `x427_p03_secim_ucret_mutasyon.py` 13/13 + kontrol) = 689.
+# 2026-11-20 · alfa efa283c2 iniş ajanı birleştirme (parti 9): 688 + x316_poz_rol_guard + x427_p03_secim_ucret_guard = 690.
+NOBET_TABANI=690
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -99,8 +99,8 @@
    "cogul": "i18n.cogul K_one/K_other → .strings K = _other + Localizable.stringsdict K (%{N+1}$#@n@, konumlu belirteç, sayı sona eklenen Int)"
   },
   "anahtar": {
-   "en": 1931,
-   "tr": 1931
+   "en": 1935,
+   "tr": 1935
   },
   "cogul": [
    "sk.arcade.tahta.oyuncu",
@@ -166,7 +166,7 @@
    "en/caravan.json": "aa5ab3b27ece3f9d604719d960a2eee528f10bdd55c692339f5557569468d4d6",
    "en/ors.json": "a0a839136ffb0e93559a3f048f63d37dfed26aae81d1184a30e032e760368489",
    "en/paket.json": "1bb251b42c99ec6fb77ec3b4df7c5ded88bbaf4577f1d8314d6bb5125c457b4c",
-   "en/train.json": "d5690dbcd5cd18f47b67d32d6b694f43dcb4d51c5482f2c302edccfd58d6c52f",
+   "en/train.json": "4b93c4fed0e2a6d6b9331c828d9f901bdccb541082714f66b223fc61a31d12d3",
    "tr/bar.json": "ae7c606cfab952f8f21d6eaf878504303a00be694e42574093781d5b39b7a090",
    "tr/deneme.json": "3a6223013cf2ff33e3bb32f114789af62243db3b0342cae93c082b39f9e53c57",
    "tr/birim.json": "7e0799ee34d1386d81ea992ffa367f4e9832a109aedd03c2bc6bf0d2ed032df2",
@@ -194,8 +194,8 @@
    "tr/caravan.json": "ba3933a4da144feac095445ec22bf6623c51f0f54089d04644e258ed5a38c612",
    "tr/ors.json": "c3765f4aae5971ceabaf1901b0bbd7e0cc7695423e8ce0bdb94cbd242e445eaa",
    "tr/paket.json": "9af0ca34dccf1a785850082360f64636042fb1ca50bd1ff9fe594cb06a861b22",
-   "tr/train.json": "617c354562af3dc87cc1f15b92be6cbb85f3071e591e2c5842d1c0d78f02d747",
-   "index.json#i18n": "6e199fec12325dbc591233210669681679e70be66b990037a9e39f44c3039205"
+   "tr/train.json": "b272783a013e814c0d666e90d40fd26f683ecce85799d734e06d5c04e2caf9e3",
+   "index.json#i18n": "c6ab0250df3c21cab90d843e98c48e483b5b0498e58145f72f99367510fee6d6"
   },
   "hedefOzet": {
    "en/bar": "a4b2c970b9cb98342841620752a5f73c07c0f81330bb53eecbebf79d8a5c5b42",
@@ -225,7 +225,7 @@
    "en/caravan": "8d0acaa4d4dd1263507c2c572057ccb1c6f24a62d0b73d9333619e5c02f9c4ed",
    "en/ors": "8751e311da8241ffc559017046144a354770ee87f16aec77eab4a68136be08df",
    "en/paket": "cb10e22e2652ca69e3965cba1e0fd7cda47f4d67d855fb8094f49f1d1aa1ba6d",
-   "en/train": "2701bb21a996612c88967f7e036f6df2f01796ed3c4c11802ffc5f1902ba773a",
+   "en/train": "862488fa87a1ab247defd6a99cb12f1ef999bcf518b4b7177c2cc3d67f233ddd",
    "tr/bar": "47834b1441fa19e39d5a6d845ba5b0bb1f63596b51baa877d179e3ab9a851f1b",
    "tr/deneme": "987a058c9b6ec97167d19d551f6527177b70767b18b747af93288847a18f36f9",
    "tr/birim": "a3bfc686c18ef50a84b943960fcc77db68bad95f49bcf405349b35082e747073",
@@ -253,7 +253,7 @@
    "tr/caravan": "e8a30c73e7e98593e64f34084f3d4b9ed0359429e1b986801d458eeb95f37b91",
    "tr/ors": "d3a05e020ca392e96c7f09af77cb08671753b1d8f75af2ab5bb0343f3131dd18",
    "tr/paket": "584e663ec852da9d10a4a7a2ec4cf85cca5b55ad55803c57c0886fa86ce774ae",
-   "tr/train": "d9445a1583384be291882962a02596c128a18c8317503019b5b1896af5349835"
+   "tr/train": "0ce612d6c7f820ba9b4b74d64054c618433636522da66fa02e1c963b4e43a0f2"
   }
  }
 }

@@ -1,3 +1,10 @@
+## 2026-11-20 · iOS #427 · P03 seçim sonrası ücret satırı pilotun dört hâli (Server #427 aynası) · dal `sk-427-ucret` ← origin/sk 99e2e2ff · **push yok, iniş Server #427 ile İKİLİ**
+
+- **Ayna:** `SK_SUNUCU_WORKTREE=Server-427-ayna ayna.py --i18n` (Server origin/sk c2333590 + 98151a57) → EN + TR 4'er satır (`etiket.ucretDogrulanirsa|ucretDolumYok|ucretCikisBekliyor|ucretGercek`), fark 0.
+- **Kart (`SKKalipCagri.secimSatirlari` + `secimUcreti`):** dolum yok + BEKLE + şart belli değil → «−$1,00 giriş, doğrulanırsa» · dolum yok → «dolum yok · $0,00» · tek dolum → «−$1,00 giriş, çıkış M. mumda» · iki dolum → gerçek giriş + çıkış. Etiket `SKUcretSatiri.etiket(oran: FEE)`; FEE / SIZE / M ders sabitlerinden. ENTRY + SIZE + aralık satırları aynen (eski tek hâlli «FEE» satırının yerini aldı).
+- **Nöbet** `x427_p03_secim_ucret_guard` · mutasyon **13/13** + kontrol · filo `✅ 689 NÖBET, KIRMIZI YOK` · `** TEST BUILD SUCCEEDED **`.
+- **Kare** (geçici XCUITest, commit yok; P03 START + `-sk_549_p03_onizleme izleme`, ETH GİR tek dolumlu tur): `TF-2017-kanit/x427-p03-secim-ucret-kare/p{402,375}-{en,tr}-{0,1}.png` · en uzun hâl «−$1,00 giriş, çıkış 5. mumda» 375 TR'de tek satır, kesik yok (değer eni 402: 190 pt · 375: 156 pt). Öteki üç hâl fikstürde yok → kare ölçülemedi, nöbet + mutasyon kapsar.
+
 ## 2026-11-20 · iOS #364 · P03 canlı kareleri (fikstür değil) · dal `sk-x364-p03-kare` ← origin/sk 99e2e2ff (kareler b8d0a839 build'inden; dal yalnız test + DURUM taşır, tabana yeniden oturtuldu) · **push yok**
 
 - **Araç:** `CryptoHighwayUITests/P03Canli364Kare.swift` (5391d6e9; alfa «olur»): Train › DERSLER › P03 → oynatıcı; sefer yoksa START; sunucunun kırılım çağrısını bekler, kartı çeker + tuş çerçeveleri, `SK_SECIM` basar; `SK_YALNIZ_DURUM=1` basmadan çeker. Tetik: yerel `/market/klines` 15m son 20 kapanmış mum aralığına ≤ %0,15 yakınlık (scratchpad `p03izle.py`), sonra 25 dk özel kilit (alfa efa283c2; #137 başladı/bitti).
