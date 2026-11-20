@@ -706,6 +706,8 @@ private struct SKDunyaSekmesi: View {
         .modifier(SKAltKapsul())
         .environment(\.skTekrarBasis, tekrar)
         .environment(\.skTepeye, tepe)
+        // #443 rol kuralı: Train yığınındaki (kök + itilen ekranlar) her kotasyon etiketi AX1'de «…» yerine sarar.
+        .environment(\.skKotasyonEtiketiSarar, dunya == .train)
         // Sistem sekme çubuğu SK'de çizilmez — kapsül `SKAltKapsul`
         // (içeriğin inset'i). Classic'in `.toolbar(.visible…)`i orada.
         .toolbar(.hidden, for: .tabBar)

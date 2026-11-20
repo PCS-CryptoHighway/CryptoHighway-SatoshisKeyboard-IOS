@@ -22,14 +22,19 @@ struct SKP18PiyasaTablosu: View {
         let dil = AppLocale.paraDili
         let sayim = SKP18PiyasaSayimi(onizleme?.piyasa)
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            HStack(spacing: normalizeWidth(8)) {
-                Text(AppLocale.t("sk.train.p18.defter.piyasa", value: "Market readings"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                Spacer(minLength: 0)
-                SKRozet(metin: sayim.map { AppLocale.plural("sk.train.p18.sayac", SKSayi.sayi(Double($0.tam), hane: 0, dil: dil), $0.tam) } ?? "—",
-                        renk: .rdlSoluk, bicim: .cerceve)
+            // #443 (AX1 «MARKET R…»): etiket + sayaç rozeti yan yana sığmazsa rozet alta iner; etiket hiç kesilmez.
+            let rozet = SKRozet(metin: sayim.map { AppLocale.plural("sk.train.p18.sayac", SKSayi.sayi(Double($0.tam), hane: 0, dil: dil), $0.tam) } ?? "—",
+                                renk: .rdlSoluk, bicim: .cerceve)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: normalizeWidth(8)) {
+                    Self.baslik
+                    Spacer(minLength: 0)
+                    rozet.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                    Self.baslik
+                    rozet
+                }
             }
             satir([AppLocale.t("sk.train.p18.tablo.okuma", value: "READING"), "N", AppLocale.t("sk.train.p16.tablo.pay", value: "SHARE")],
                   renk: [.rdlSoluk, .rdlSoluk, .rdlSoluk], baslik: true)
@@ -45,6 +50,15 @@ struct SKP18PiyasaTablosu: View {
             }
         }
         .task(id: seferId) { await dongu() }
+    }
+
+    /// #443: tablo başlığı doğal eninde (kesilmez; sığmazsa rozet alta iner).
+    private static var baslik: some View {
+        Text(AppLocale.t("sk.train.p18.defter.piyasa", value: "Market readings"))
+            .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlSoluk)
+            .skTekSatir()
+            .fixedSize()
     }
 
     /// P16 kare 4 tablo satırıyla aynı rol: ilk sütun etiket (sola), sayılar sağa dayalı sabit genişlikte, monospace.

@@ -22,7 +22,11 @@ P03 = U / "SK/Train/SKP03Parcalari.swift"
 KOT = U / "SK/Bilesen/SKKotasyonSatiri.swift"
 CAGRI = U / "SK/Train/Kalip/SKKalipCagri.swift"
 LFA = U / "View/Main/Game/LFAPlayView.swift"
-KORUNAN = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA]
+SINYAL = U / "SK/Train/Kalip/SKKalipSinyal.swift"
+KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
+KOORD = U / "Coordinators/AppCoordinator.swift"
+P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
+KORUNAN = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -53,7 +57,7 @@ MUT = [
     ("M15 P03 söz tek satır", P03, P03SOZ, ".foregroundStyle(sozRengi)\n                    .skTekSatir()", "R1"),
     ("M16 P03 değer küçülür", P03, P03DEG, ".foregroundStyle(degerRengi)\n                    .skTekSatir()", "R1"),
     ("M17 P03 ızgara HStack'e döner", P03, "Grid(alignment: .leadingFirstTextBaseline", "VStack(alignment: .leading", "R1"),
-    ("M18 almadığın satırı sarmaz", CAGRI, "etiketSarar: true)", "etiketSarar: false)", "R2"),
+    ("M18 almadığın satırı sarmaz", CAGRI, "etiketSarar: true) { // #443", "etiketSarar: false) { // #443", "R2"),
     ("M19 kotasyon sarma dalı tek satır", KOT, KOTET, ".foregroundStyle(Color.rdlSoluk)\n                    .skTekSatir()", "R2"),
     ("M20 LFA alt yazı tek satır", LFA, LFASUB, "            .lineLimit(1)\n            .minimumScaleFactor(0.85)\n", "L1"),
     ("M21 LFA hap sabit yükseklik", LFA, ".frame(width: normalizeWidth(Self.rayHapGenislik))\n            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)",
@@ -62,6 +66,15 @@ MUT = [
     ("M24 P03 etiket küçülür (doğal en yok)", P03, P03ET, P03ET.replace("                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez\n", ""), "R1"),
     ("M25 kart başlığı Spacer'la eni paylaşır", YUZEY, "                                .layoutPriority(1)   // Spacer'la eni paylaşmaz: cümle tüm satırı kullanır\n", "", "C4"),
     ("M26 P03 söz önceliksiz", P03, ".skSatirSarar()\n                    .layoutPriority(1)", ".skSatirSarar()", "R1"),
+    ("M27 Train yığını ortamı kurmaz", KABUK, "        .environment(\\.skKotasyonEtiketiSarar, dunya == .train)\n", "", "R3"),
+    ("M28 ortam her dünyada açık", KABUK, ".environment(\\.skKotasyonEtiketiSarar, dunya == .train)", ".environment(\\.skKotasyonEtiketiSarar, true)", "R3"),
+    ("M29 ortam varsayılanı true", KOT, "static let defaultValue = false", "static let defaultValue = true", "R3"),
+    ("M30 bileşen ortamı okumaz", KOT, "if etiketSarar || ortamSarar {", "if etiketSarar {", "R3"),
+    ("M31 P18 vitrini ortamsız", KOORD, "SKP18Vitrini().environment(\\.skKotasyonEtiketiSarar, true)", "SKP18Vitrini()", "R3"),
+    ("M32 Train çağrısı ortamı ezer", SINYAL, "deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili))",
+     "deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili), etiketSarar: false)", "R3"),
+    ("M33 P18 başlığı doğal ensiz", P18T, "            .skTekSatir()\n            .fixedSize()\n    }", "            .skTekSatir()\n    }", "R4"),
+    ("M34 P18 başlık rozeti alta inmez", P18T, "ViewThatFits(in: .horizontal) {", "Group {", "R4"),
     ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
 ]
 

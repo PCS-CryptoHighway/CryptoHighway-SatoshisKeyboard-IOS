@@ -20,6 +20,12 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      `minimumScaleFactor` yok (hiçbir yazı küçülmez → tek punto).
   R2 P03 ALMADIĞIN SEÇENEKLER — satır `etiketSarar: true`; `SKKotasyonSatiri` sarma dalı etiketi `skSatirSarar`, değeri
      doğal eninde tek satır çizer, sarma dalında küçültme yok.
+  R3 TRAIN KOTASYON SATIRLARI (rol kuralı, alfa kararı 2026-11-20) — Train yığınındaki HER `SKKotasyonSatiri` (P01–P18
+     canlı kart gövdeleri, karneler, defter) sarar: ortam anahtarı `skKotasyonEtiketiSarar` (varsayılan `false`) bileşenin
+     sarma dalını açar; `SKDunyaSekmesi` onu `dunya == .train` kurar; P16/P17/P18 vitrin kökleri `true`. Train'de hiçbir
+     çağrı `etiketSarar: false` ile ortamı ezemez; en az `ASGARI_KOTASYON` çağrı (vakum). Terminal / LSA / LFK kapsam dışı.
+  R4 P18 PİYASA TABLOSU BAŞLIĞI — «Market readings» doğal eninde (`.skTekSatir()` + `.fixedSize()`), sayaç rozetiyle
+     `ViewThatFits`: yan yana sığmazsa rozet alta iner (AX1 «MARKET R…»).
   L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
      (`fixedSize(horizontal: false, vertical: true)`, ortalı); üç hap `minHeight: rayHapYuksekligi` (56, L aynı), sabit
      `height: normalizeWidth(56)` yok; ray `HStack`i dikeyde `fixedSize` (üç hap aynı boy).
@@ -44,7 +50,13 @@ P03 = U / "SK/Train/SKP03Parcalari.swift"
 KOT = U / "SK/Bilesen/SKKotasyonSatiri.swift"
 CAGRI = U / "SK/Train/Kalip/SKKalipCagri.swift"
 LFA = U / "View/Main/Game/LFAPlayView.swift"
-DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA]
+KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
+P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
+KOORD = U / "Coordinators/AppCoordinator.swift"
+DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T]
+
+TRAIN = U / "SK/Train"
+ASGARI_KOTASYON = 150
 
 KUCULTME = (".skTekSatir()", ".lineLimit(", ".minimumScaleFactor(")
 
@@ -74,6 +86,27 @@ def blok(t: str, bas: str, son: str) -> str | None:
     return t[i:j] if 0 <= i < j else None
 
 
+def kotasyon_cagrilari(t: str) -> list[tuple[int, str]]:
+    """`SKKotasyonSatiri(` çağrılarının (satır, argüman metni) listesi; parantez dengeli, dizge içi parantez sayılmaz."""
+    out = []
+    i = 0
+    while True:
+        j = t.find("SKKotasyonSatiri(", i)
+        if j < 0:
+            return out
+        k, d, q = j + len("SKKotasyonSatiri("), 1, False
+        while d > 0 and k < len(t):
+            c = t[k]
+            if c == '"' and t[k - 1] != "\\":
+                q = not q
+            elif not q:
+                d += c == "("
+                d -= c == ")"
+            k += 1
+        out.append((t.count("\n", 0, j) + 1, t[j:k]))
+        i = k
+
+
 def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
     if z is None:
         yasa["V1"].append(f"{ad}: zincir bulunamadı")
@@ -86,7 +119,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "L1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "L1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -179,7 +212,7 @@ def main() -> int:
     elif "etiketSarar: true" not in al:
         yasa["R2"].append("almadığın satırı etiketi sarmıyor (`etiketSarar: true` yok; AX1 «SOLUSDT · NO CHOICE · NO…»)")
     kt = t[KOT]
-    sd = blok(kt, "if etiketSarar {", "} else {")
+    sd = blok(kt, "if etiketSarar || ortamSarar {", "} else {")
     if sd is None:
         yasa["V1"].append("SKKotasyonSatiri: sarma dalı yok")
     else:
@@ -191,6 +224,44 @@ def main() -> int:
         for x in (".skTekSatir()", ".minimumScaleFactor("):
             if x in sd:
                 yasa["R2"].append(f"sarma dalında `{x}` — küçülme")
+
+    # R3 — Train'deki her kotasyon satırı sarar (ortam)
+    if not re.search(r"private struct SKKotasyonEtiketiSararAnahtari: EnvironmentKey \{\s*static let defaultValue = false\s*\}", kt):
+        yasa["R3"].append("ortam anahtarı yok ya da varsayılanı `false` değil (Terminal satırları da sarardı)")
+    if "@Environment(\\.skKotasyonEtiketiSarar) private var ortamSarar" not in kt or kt.count("if etiketSarar || ortamSarar {") != 1:
+        yasa["R3"].append("bileşen sarma dalı ortamı okumuyor (`if etiketSarar || ortamSarar`)")
+    kb = t[KABUK]
+    ds = blok(kb, "private struct SKDunyaSekmesi: View", "\n}\n")
+    if ds is None or ds.count(".environment(\\.skKotasyonEtiketiSarar, dunya == .train)") != 1 \
+            or kb.count("skKotasyonEtiketiSarar") != 1:
+        yasa["R3"].append("Train yığını ortamı kurmuyor (`SKDunyaSekmesi`: `.environment(\\.skKotasyonEtiketiSarar, dunya == .train)`, tek yer)")
+    for v in ("SKP18Vitrini()", "SKP16Vitrini()", "SKP17Vitrini()"):
+        if t[KOORD].count(f"UIHostingController(rootView: {v}.environment(\\.skKotasyonEtiketiSarar, true))") != 1:
+            yasa["R3"].append(f"vitrin kökü `{v}` ortamı kurmuyor (Train yığınıyla aynı görünmeli)")
+    kot_say = 0
+    for tp in sorted(TRAIN.rglob("*.swift")):
+        try:
+            kod = yorumsuz(tp.read_text(encoding="utf-8"))
+        except OSError as e:
+            yasa["V1"].append(f"{tp.name} okunamadı: {e}")
+            continue
+        if "skKotasyonEtiketiSarar, false" in kod:
+            yasa["R3"].append(f"{tp.relative_to(KOK)}: Train içinde ortam `false`a çekiliyor")
+        for satir, arg in kotasyon_cagrilari(kod):
+            kot_say += 1
+            if "etiketSarar: false" in arg:
+                yasa["R3"].append(f"{tp.relative_to(KOK)}:{satir} `SKKotasyonSatiri` ortamı `etiketSarar: false` ile eziyor")
+    if kot_say < ASGARI_KOTASYON:
+        yasa["V1"].append(f"Train'de {kot_say} kotasyon satırı bulundu (< {ASGARI_KOTASYON}) — tarama daraldı")
+
+    # R4 — P18 piyasa tablosu başlığı
+    pt = t[P18T]
+    if not re.search(r'private static var baslik: some View \{\s*Text\(AppLocale\.t\("sk\.train\.p18\.defter\.piyasa", value: "Market readings"\)\)\s*'
+                     r'\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skTekSatir\(\)\s*\.fixedSize\(\)\s*\}', pt):
+        yasa["R4"].append("P18 tablo başlığı doğal eninde değil (AX1'de «MARKET R…»)")
+    if not re.search(r"ViewThatFits\(in: \.horizontal\) \{\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*Self\.baslik\s*Spacer\(minLength: 0\)\s*rozet\.fixedSize\(\)\s*\}\s*"
+                     r"VStack\(alignment: \.leading, spacing: normalizeHeight\(4\)\) \{\s*Self\.baslik\s*rozet\s*\}", pt):
+        yasa["R4"].append("P18 tablo başlığı + rozet sığmazsa alt alta inmiyor (`ViewThatFits`)")
 
     # L1 — LFA ray alt yazısı
     lf = t[LFA]
@@ -219,7 +290,7 @@ def main() -> int:
         for h, m in kirmizi:
             print(f"  {h} · {m}")
         return 1
-    print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
+    print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
           "R2 almadığın satırı sarar · L1 LFA ray alt yazısı sarar, hap ≥ 56")
     return 0

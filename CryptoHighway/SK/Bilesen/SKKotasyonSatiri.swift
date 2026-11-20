@@ -19,6 +19,9 @@ struct SKKotasyonSatiri<Ek: View>: View {
     /// «…» ile kesilmesin diye SARAR (küçülmez); değer doğal eninde tek satır. Varsayılan `false` → tek satır sözleşmesi
     /// (değeri tick'te değişen terminal satırları kart yüksekliğini oynatmasın).
     var etiketSarar: Bool = false
+    /// #443 rol kuralı (alfa kararı 2026-11-20): Train dünyasının yığını bu ortamı `true` kurar (`SKDunyaSekmesi`) →
+    /// P01–P18 canlı kart gövdeleri, karneler ve defterdeki HER kotasyon satırı tek tek işaretlenmeden sarar.
+    @Environment(\.skKotasyonEtiketiSarar) private var ortamSarar
     /// Değerin solundaki yuva — kaynak izi kodu ÇAĞIRAN yerde yazılır
     /// (`kaynak_izi_guard` Y3: kod, çizildiği dosyada harf harf durur).
     @ViewBuilder var ek: () -> Ek
@@ -34,7 +37,7 @@ struct SKKotasyonSatiri<Ek: View>: View {
     }
 
     var body: some View {
-        if etiketSarar {
+        if etiketSarar || ortamSarar {
             HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
                 Text(verbatim: etiket)
                     .rdlYazi(.satirMetni)
@@ -92,3 +95,18 @@ extension SKKotasyonSatiri where Ek == EmptyView {
         self.init(etiket: etiket, deger: deger, bilgi: bilgi, degerRengi: degerRengi, etiketSarar: etiketSarar) { EmptyView() }
     }
 }
+
+// SK-KOTASYON-SARAR:BAS
+/// #443: kotasyon etiketinin sarma ortamı. Varsayılan `false` (Terminal / LSA / LFK satırları tek satır sözleşmesinde);
+/// Train dünyası (`SKDunyaSekmesi`, `dunya == .train`) ve Train vitrin kökleri `true` kurar.
+private struct SKKotasyonEtiketiSararAnahtari: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var skKotasyonEtiketiSarar: Bool {
+        get { self[SKKotasyonEtiketiSararAnahtari.self] }
+        set { self[SKKotasyonEtiketiSararAnahtari.self] = newValue }
+    }
+}
+// SK-KOTASYON-SARAR:SON

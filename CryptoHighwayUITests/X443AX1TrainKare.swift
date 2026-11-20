@@ -110,4 +110,37 @@ final class X443AX1TrainKare: XCTestCase {
         let pnt = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["PATHS NOT TAKEN", "SEÇMEDİKLERİN"])).firstMatch
         if ustteGoster(app, pnt) { sleep(1); kaydet("p03-almadigin") } else { print("=== X443 ölçülemedi: almadığın kartı ===") }
     }
+
+    /// Ek tur (alfa 2026-11-20): kalıp gövdelerindeki kotasyon satırları. `SK_ARGS` ek başlatma argümanları (vitrin:
+    /// `-sk_p16_vitrin` · `-sk_p18_vitrin` + hâl; P04 önizleme `-sk_545_onizleme -sk_545_karne`). `SK_DERS` verilirse Train ›
+    /// DERSLER › o kartın YALNIZ CONTINUE/DEVAM/KARNE tuşu (START basılmaz: sefer açılmaz). Sonra 4 kaydırma karesi.
+    func testX443Kalip() {
+        let app = XCUIApplication()
+        let ek = (env["SK_ARGS"] ?? "").split(separator: " ").map(String.init)
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
+                               "-app_language", tr ? "tr" : "en"] + ek
+        app.launch()
+        sleep(6)
+        if let ders = env["SK_DERS"] {
+            let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+            guard train.waitForExistence(timeout: 25) else { olculemedi("Train sekmesi yok", app); return }
+            train.tap()
+            sleep(4)
+            if let ray = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+                .filter({ $0.isHittable }).max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
+            basaDon(app)
+            let kart = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", ders)).firstMatch
+            guard ustteGoster(app, kart) else { olculemedi("\(ders) kartı", app); return }
+            guard let t = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "DEVAM ET", "KARNE →", "SCORECARD →"]))
+                .allElementsBoundByIndex.filter({ $0.frame.minY > kart.frame.minY }).min(by: { $0.frame.minY < $1.frame.minY }),
+                  !app.buttons.matching(NSPredicate(format: "label IN %@", ["START", "BAŞLAT"])).allElementsBoundByIndex
+                    .contains(where: { $0.frame.minY > kart.frame.minY && $0.frame.minY < t.frame.minY })
+            else { olculemedi("\(ders): açık sefer/karne yok (START basılmaz)", app); return }
+            print("=== X443 \(ders) tuşu «\(t.label)» ===")
+            t.tap()
+            sleep(7)
+        }
+        kaydet("kalip-0")
+        for i in 1...4 { kaydir(app, oran: 0.45); sleep(1); kaydet("kalip-\(i)") }
+    }
 }
