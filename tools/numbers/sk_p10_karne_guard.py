@@ -403,7 +403,10 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     # büyük değer satırları.
     kot = yorumsuz(oku(UYG / "SK/Bilesen/SKKotasyonSatiri.swift", yasa))
     izg = kot[kot.find("struct SKDefterIzgarasi"):kot.find("// SK-DEFTER-IZGARASI:SON")]
-    if gor.count(".accessibilityElement(children: .combine)") < 2 or izg.count(".accessibilityElement(children: .combine)") < 2:
+    # #451: büyük değer sütunlarının tek VoiceOver öğesi ortak `SKBuyukUclu`da.
+    ucb = kot[kot.find("struct SKBuyukUclu"):kot.find("// SK-BUYUK-UCLU:SON")]
+    if gor.count(".accessibilityElement(children: .combine)") < 1 or izg.count(".accessibilityElement(children: .combine)") < 2 \
+            or ucb.count(".accessibilityElement(children: .combine)") < 2 or "SKBuyukUclu(kolonlar:" not in gor:
         yasa["K"].append("tablo/defter/büyük değer satırı tek VoiceOver öğesi değil")
     # #445 / #446 (TF 2017 AX1, denetci-3 RET): pilot NOT-6'nın sabit 44 pt sütunu AX1'de 0,76'ya küçülüp kesiyordu →
     # tablo ortak `SKDefterIzgarasi` (sayılar doğal eninde, sağa dayalı; x443 R11). Sabit 44 pt geri gelmez.

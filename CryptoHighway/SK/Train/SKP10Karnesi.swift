@@ -381,11 +381,12 @@ struct SKP10Karnesi: View {
                 }
             }
             // Pilot kare 5 `.uc`: üç büyük değer, etiket üstte.
-            HStack(alignment: .top, spacing: normalizeWidth(6)) {
-                Self.buyuk(AppLocale.t("sk.train.p10.karne.puanlanan", value: "SCORED"), k.puanlanan)
-                Self.buyuk(AppLocale.t("sk.train.p10.karne.isabetin", value: "YOUR HITS"), k.isabet)
-                Self.buyuk(AppLocale.t("sk.train.p10.karne.tembel", value: "LAZY HITS"), k.tembel)
-            }
+            // #451: ortak `SKBuyukUclu` (sığmazsa üçü alt alta; AX1 TR «TEMBEL İSA…» kesik, EN «HITS LAZY» bitişikti).
+            SKBuyukUclu(kolonlar: [
+                Self.buyuk(AppLocale.t("sk.train.p10.karne.puanlanan", value: "SCORED"), k.puanlanan),
+                Self.buyuk(AppLocale.t("sk.train.p10.karne.isabetin", value: "YOUR HITS"), k.isabet),
+                Self.buyuk(AppLocale.t("sk.train.p10.karne.tembel", value: "LAZY HITS"), k.tembel),
+            ])
             .padding(.bottom, normalizeHeight(4))
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p10.ortalamaFark", value: "AVERAGE GAP"), deger: k.ortFark.metin,
                              degerRengi: Self.renk(k.ortFark.rol))
@@ -415,13 +416,8 @@ struct SKP10Karnesi: View {
         }
     }
 
-    private static func buyuk(_ etiket: String, _ h: SKP10KarneSunum.Hucre) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-            Text(verbatim: h.metin).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(renk(h.rol)).skTekSatir()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    private static func buyuk(_ etiket: String, _ h: SKP10KarneSunum.Hucre) -> SKBuyukUclu.Kolon {
+        SKBuyukUclu.Kolon(etiket: etiket, deger: h.metin, renk: renk(h.rol))
     }
 
     /// Rol → renk (tek tablo; P06–P09 karnesiyle aynı roller).

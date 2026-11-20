@@ -233,7 +233,8 @@ def kapi(yasa: dict[str, list[str]], ham: str, saf: str) -> None:
     if 'case "P03": SKP03Karnesi(k: karne, seferAcik: seferAcik)' not in k:
         yasa["K"].append("(g) SKKalipKarnesi P03'e sefer açıklığını geçirmiyor (X29: tur bitene dek kare 5 «—»)")
     uc = d534.blok(ham, "struct SKP03Uclusu: View") or ""
-    if ".rdlYazi(.buyukDeger)" not in uc or "let r = SKP03Sunum.ucluRolleri" not in uc:
+    # #451: üçlü ortak `SKBuyukUclu` (değer orada `.buyukDeger`; x443 R8).
+    if "SKBuyukUclu(kolonlar:" not in uc or "let r = SKP03Sunum.ucluRolleri" not in uc:
         yasa["K"].append("(g) üçlü `.buyukDeger` değil ya da roller tablodan değil")
     # (h)
     bk = d534.blok(c, "    private var bekleyenKarakter: some View") or ""

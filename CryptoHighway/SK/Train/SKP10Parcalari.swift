@@ -192,21 +192,18 @@ struct SKP10Sayac: View {
     let dil: SKParaDili
 
     var body: some View {
-        HStack(alignment: .top, spacing: normalizeWidth(8)) {
-            hucre(AppLocale.t("sk.train.p10.sayac.sonCift"), sayac?.sonCift.map { SKP10Sunum.cift($0.a, $0.b) } ?? "—")
-            hucre(AppLocale.t("sk.train.p10.sayac.sonOlcum"), SKP10Sunum.r(sayac?.sonOlcum, dil: dil))
+        // #451: ortak `SKBuyukUclu` (pilot `.uc`; sığmazsa üçü alt alta, kesik / küçültme yok).
+        SKBuyukUclu(kolonlar: [
+            hucre(AppLocale.t("sk.train.p10.sayac.sonCift"), sayac?.sonCift.map { SKP10Sunum.cift($0.a, $0.b) } ?? "—"),
+            hucre(AppLocale.t("sk.train.p10.sayac.sonOlcum"), SKP10Sunum.r(sayac?.sonOlcum, dil: dil)),
             hucre(AppLocale.t("sk.train.p10.sayac.tur"), sayac.map {
                 SKSayi.sayi(Double($0.olculen), hane: 0, dil: dil) + "/" + SKSayi.sayi(Double($0.boyu), hane: 0, dil: dil)
-            } ?? "—")
-        }
+            } ?? "—"),
+        ])
     }
 
-    private func hucre(_ etiket: String, _ deger: String) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(verbatim: etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-            Text(verbatim: deger).rdlYazi(.buyukDeger).monospacedDigit().foregroundStyle(Color.rdlMetin).skTekSatir()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func hucre(_ etiket: String, _ deger: String) -> SKBuyukUclu.Kolon {
+        SKBuyukUclu.Kolon(etiket: etiket, deger: deger, renk: .rdlMetin)
     }
 }
 

@@ -189,6 +189,63 @@ struct SKBirimListesi: View {
 }
 // SK-BIRIM-LISTESI:SON
 
+// SK-BUYUK-UCLU:BAS
+/// #451 (AX1 TR P16 «TEMBEL İS…» kesik · EN «YOUR HITS LAZY HITS» bitişik): pilot `.uc` büyük değer üçlüsünün TEK bileşeni
+/// (P03 aralık · fiyat, P03 tur sonu, P10 sayaç, P10 / P15 / P16 karne). x443 R8 kalıbı: üç sütun yalnız DOĞAL eninde
+/// sığarsa yan yana (etiket + değer tam, sütun arası 12 pt); sığmazsa ÜÇÜ BİRDEN «etiket … değer» satırlarına iner.
+/// Etiket sarar, değer doğal eninde; hiçbir yazı kesilmez, küçülmez (tek punto). Sütun / satır tek VoiceOver öğesi.
+struct SKBuyukUclu: View {
+    struct Kolon {
+        let etiket: String
+        let deger: String
+        let renk: Color
+    }
+
+    let kolonlar: [Kolon]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                ForEach(Array(kolonlar.enumerated()), id: \.offset) { _, k in
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                        Self.etiket(k.etiket).fixedSize()
+                        Self.deger(k.deger, k.renk)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                ForEach(Array(kolonlar.enumerated()), id: \.offset) { _, k in
+                    HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                        Self.etiket(k.etiket).layoutPriority(1)
+                        Spacer(minLength: normalizeWidth(8))
+                        Self.deger(k.deger, k.renk)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private static func etiket(_ s: String) -> some View {
+        Text(verbatim: s)
+            .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlSoluk)
+            .skSatirSarar()   // yan yana dalda dıştan `fixedSize()` → doğal en, tek satır
+    }
+
+    private static func deger(_ s: String, _ renk: Color) -> some View {
+        Text(verbatim: s)
+            .rdlYazi(.buyukDeger)
+            .monospacedDigit()
+            .foregroundStyle(renk)
+            .skTekSatir()
+            .fixedSize()   // değer doğal eninde: ölçek tabanına hiç inmez, kesilmez
+    }
+}
+// SK-BUYUK-UCLU:SON
+
 // SK-DEFTER-IZGARASI:BAS
 /// #446 ek (TF 2017 son tarama 8 AX1 EN P18 «N SHARE» bitişik): pilot `.defter` ızgarası (P04 bölge · P10 korelasyon ·
 /// P15 / P16 / P17 karne, P16 son itkiler, P18 piyasa tablosu — tek rol). Önce sayı sütunları SABİT genişlikteydi (40 / 48 / 64 / 84 pt); AX1'de başlık sütundan taşıp

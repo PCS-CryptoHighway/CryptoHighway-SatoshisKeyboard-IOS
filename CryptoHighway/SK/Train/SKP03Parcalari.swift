@@ -469,7 +469,7 @@ struct SKP03FiyatUclusu: View {
     // P03-UCLU:BAS
     /// #446 (TF 2017 son tarama 8 AX1 TR «ARALIK TEP…»): üç sütun yalnız DOĞAL eninde sığarsa (etiket + değer tam,
     /// sütun arası 12 pt — EN «RANGE HIGH PRICE» bitişik okunmasın); sığmazsa ÜÇÜ BİRDEN etiket solda / değer sağda
-    /// satırlara iner. Hiçbir yazı kesilmez, küçülmez (tek punto).
+    /// satırlara iner. #451: kalıp ortak `SKBuyukUclu` (P03 tur sonu · P10 · P15 · P16 ile tek bileşen).
     var body: some View {
         let dil = AppLocale.paraDili
         let ucu: [(String, String?, Color)] = [
@@ -477,42 +477,7 @@ struct SKP03FiyatUclusu: View {
             (AppLocale.t("PRICE", value: "PRICE"), satir.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) }, .rdlMetin),
             (AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW"), satir.map { SKSanalDolar.fiyat($0.alt, dil: dil) }, .rdlVeri),
         ]
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: normalizeWidth(12)) {
-                ForEach(0..<3, id: \.self) { i in
-                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                        Self.etiket(ucu[i].0).fixedSize()
-                        Self.deger(ucu[i].1, ucu[i].2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                ForEach(0..<3, id: \.self) { i in
-                    HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                        Self.etiket(ucu[i].0).layoutPriority(1)
-                        Spacer(minLength: normalizeWidth(8))
-                        Self.deger(ucu[i].1, ucu[i].2)
-                    }
-                }
-            }
-        }
-    }
-
-    private static func etiket(_ s: String) -> some View {
-        Text(verbatim: s)
-            .rdlYazi(.etiket)
-            .foregroundStyle(Color.rdlSoluk)
-            .skSatirSarar()   // yan yana dalda dıştan `fixedSize()` → doğal en, tek satır
-    }
-
-    private static func deger(_ deger: String?, _ renk: Color) -> some View {
-        Text(verbatim: deger ?? "—")
-            .rdlYazi(.buyukDeger)
-            .monospacedDigit()
-            .foregroundStyle(deger == nil ? Color.rdlSoluk : renk)
-            .skTekSatir()
-            .fixedSize()   // değer doğal eninde: ölçek tabanına hiç inmez, kesilmez
+        SKBuyukUclu(kolonlar: ucu.map { SKBuyukUclu.Kolon(etiket: $0.0, deger: $0.1 ?? "—", renk: $0.1 == nil ? .rdlSoluk : $0.2) })
     }
     // P03-UCLU:SON
 }
@@ -552,28 +517,18 @@ struct SKP03HacimSatiri: View {
 struct SKP03Uclusu: View {
     let uclu: SKP03Sunum.Uclu
 
+    /// #451: ortak `SKBuyukUclu` (R8 kalıbı; sığmazsa üçü alt alta). Değer `.buyukDeger`, roller tablodan.
     var body: some View {
         let r = SKP03Sunum.ucluRolleri
-        HStack(alignment: .top, spacing: normalizeWidth(6)) {
-            kolon(AppLocale.t("sk.train.p03.uclu.kirilim", value: "BREAKS"), uclu.kirilim, r.kirilim)
-            kolon(AppLocale.t("sk.train.p03.tuttu", value: "HELD"), uclu.tuttu, r.tuttu)
-            kolon(AppLocale.t("sk.train.p03.geriDondu", value: "FELL BACK"), uclu.geriDondu, r.geriDondu)
-        }
+        SKBuyukUclu(kolonlar: [
+            kolon(AppLocale.t("sk.train.p03.uclu.kirilim", value: "BREAKS"), uclu.kirilim, r.kirilim),
+            kolon(AppLocale.t("sk.train.p03.tuttu", value: "HELD"), uclu.tuttu, r.tuttu),
+            kolon(AppLocale.t("sk.train.p03.geriDondu", value: "FELL BACK"), uclu.geriDondu, r.geriDondu),
+        ])
     }
 
-    private func kolon(_ etiket: String, _ deger: String, _ rol: SKP03Sunum.Rol) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(verbatim: etiket)
-                .rdlYazi(.etiket)
-                .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
-            Text(verbatim: deger)
-                .rdlYazi(.buyukDeger)
-                .monospacedDigit()
-                .foregroundStyle(deger == "—" ? Color.rdlSoluk : SKP03Sunum.renk(rol))
-                .skTekSatir()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private func kolon(_ etiket: String, _ deger: String, _ rol: SKP03Sunum.Rol) -> SKBuyukUclu.Kolon {
+        SKBuyukUclu.Kolon(etiket: etiket, deger: deger, renk: deger == "—" ? Color.rdlSoluk : SKP03Sunum.renk(rol))
     }
 }
 

@@ -34,8 +34,11 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      hepsi yan yana (doğal en) ya da HEPSİ etiket üstte / değer altta; etiket `SKOkumaBirimi.bir`; kesme/küçültme yok.
   R7 TUR BAŞLIĞI (P01–P18 tek bileşen `SKTurDurumu`) — sayaç + etiket TEK `Text` (`baslikMetni`), tek rol `.satirMetni`,
      iki birim `SKOkumaBirimi.bir`, `skSatirSarar`; blokta `skTekSatir` / `.etiket` rolü yok; geri sayım + rozet `fixedSize`.
-  R8 P03 ARALIK · FİYAT ÜÇLÜSÜ — `ViewThatFits`: üç sütun doğal eninde (aralık 12) ya da üçü birden satıra iner;
-     `skTekSatir` / `minimumScaleFactor` yok (AX1 «ARALIK TEP…»).
+  R8 BÜYÜK DEĞER ÜÇLÜSÜ (pilot `.uc`) — TEK bileşen `SKBuyukUclu` (`SK-BUYUK-UCLU`): `ViewThatFits`: üç sütun doğal
+     eninde (aralık 12) ya da üçü birden satıra iner; etiket sarar, değer doğal eninde; `minimumScaleFactor` yok (AX1
+     «ARALIK TEP…»). #451: P03 aralık · fiyat + tur sonu, P10 sayaç + karne, P15 + P16 karne aynı bileşende (AX1 TR
+     «TEMBEL İS…» kesik, EN «YOUR HITS LAZY HITS» bitişik). TARAMA: Train'de elle üçlü sütunu (etiket `skTekSatir` +
+     `.buyukDeger` + `frame(maxWidth: .infinity, alignment: .leading)`) yok.
   R9 DERS META SATIRI (`SKDersKarti.sureMetni`) — ders listesi, oynatıcı ve Train kökü ÜÇ çizimde de `skSatirSarar`,
      tek rol `.etiket` + `monospacedDigit` (AX1 «…KAPATINCA Bİ…»).
   R10 DEFTER IZGARASI (#446 ek, AX1 EN P18 «N SHARE» bitişik) — P15 / P16 karne ve P18 piyasa tablosu TEK bileşen
@@ -82,11 +85,12 @@ P15K = U / "SK/Train/SKP15Karnesi.swift"
 P16K = U / "SK/Train/SKP16Karnesi.swift"
 P16P = U / "SK/Train/SKP16Parcalari.swift"
 P10K = U / "SK/Train/SKP10Karnesi.swift"
+P10P = U / "SK/Train/SKP10Parcalari.swift"
 P11K = U / "SK/Train/SKP11Karnesi.swift"
 P12K = U / "SK/Train/SKP12Karnesi.swift"
 P17K = U / "SK/Train/SKP17Karnesi.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
-DOSYALAR = [P10K, P11K, P12K, P17K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+DOSYALAR = [P10K, P10P, P11K, P12K, P17K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
@@ -356,21 +360,47 @@ def main() -> int:
                 or bm.count("Text(") != 2 or "rdlYazi" in bm:
             yasa["R7"].append("`baslikMetni` iki okuma birimi tek `Text` değil")
 
-    # R8 — P03 üçlü
-    uc = blok(ham[P03], "// P03-UCLU:BAS", "// P03-UCLU:SON")
+    # R8 — büyük değer üçlüsü (tek bileşen + kullanım + tarama)
+    uc = blok(ham[KOT], "// SK-BUYUK-UCLU:BAS", "// SK-BUYUK-UCLU:SON")
     if uc is None:
-        yasa["V1"].append("SKP03Parcalari: P03-UCLU bloğu yok")
+        yasa["V1"].append("SKKotasyonSatiri: SK-BUYUK-UCLU bloğu yok")
     else:
         g = yorumsuz(uc)
         if "ViewThatFits(in: .horizontal) {" not in g or "HStack(alignment: .top, spacing: normalizeWidth(12))" not in g:
             yasa["R8"].append("üçlü sığmazsa satırlara inmiyor (`ViewThatFits`) ya da sütun arası 12 değil")
-        if "Self.etiket(ucu[i].0).fixedSize()" not in g or "Self.etiket(ucu[i].0).layoutPriority(1)" not in g \
+        if "Self.etiket(k.etiket).fixedSize()" not in g or "Self.etiket(k.etiket).layoutPriority(1)" not in g \
                 or not re.search(r"\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skSatirSarar\(\)", g):
             yasa["R8"].append("üçlü etiketi doğal eninde / sararak çizilmiyor")
         if not re.search(r"\.rdlYazi\(\.buyukDeger\)\s*\.monospacedDigit\(\)\s*\.foregroundStyle\([^\n]*\)\s*\.skTekSatir\(\)\s*\.fixedSize\(\)", g):
             yasa["R8"].append("üçlü değeri doğal eninde değil")
         if ".minimumScaleFactor(" in g or g.count(".skTekSatir()") != 1 or not re.search(r"\.skTekSatir\(\)\s*\.fixedSize\(\)", g):
             yasa["R8"].append("üçlüde küçülen yazı (tek `skTekSatir` yalnız değerde, `.fixedSize()` ile) — AX1 «ARALIK TEP…»")
+        if g.count(".accessibilityElement(children: .combine)") < 2:
+            yasa["R8"].append("üçlü sütun / satır tek VoiceOver öğesi değil")
+    p3 = blok(ham[P03], "// P03-UCLU:BAS", "// P03-UCLU:SON")
+    tu = blok(t[P03], "struct SKP03Uclusu: View", "\n}")
+    if p3 is None or tu is None:
+        yasa["V1"].append("SKP03Parcalari: P03-UCLU bloğu / SKP03Uclusu yok")
+    else:
+        if "SKBuyukUclu(kolonlar:" not in yorumsuz(p3):
+            yasa["R8"].append("P03 aralık · fiyat üçlüsü ortak `SKBuyukUclu` değil")
+        if "SKBuyukUclu(kolonlar:" not in tu:
+            yasa["R8"].append("P03 tur sonu üçlüsü ortak `SKBuyukUclu` değil")
+    for p, ad, cipa in ((P10K, "P10 karne", 'SKBuyukUclu(kolonlar: [\n                Self.buyuk('), (P10P, "P10 sayaç", "SKBuyukUclu(kolonlar: [\n            hucre("),
+                        (P15K, "P15 karne", "SKBuyukUclu(kolonlar: k.uclu.map"), (P16K, "P16 karne", "SKBuyukUclu(kolonlar: k5.uclu.map")):
+        if cipa not in t[p]:
+            yasa["R8"].append(f"{ad} büyük değer üçlüsü ortak `SKBuyukUclu` değil (#451: AX1 «TEMBEL İS…»)")
+    elle = re.compile(r"VStack\(alignment: \.leading[^\n]*\{\s*\n\s*Text\(verbatim: [^\n]*\.rdlYazi\(\.etiket\)[^\n]*\.skTekSatir\(\)\s*\n"
+                      r"\s*Text\(verbatim: [^\n]*\.rdlYazi\(\.buyukDeger\)[^}]*?\}\s*\n\s*\.frame\(maxWidth: \.infinity, alignment: \.leading\)")
+    for tp in sorted(TRAIN.rglob("*.swift")):
+        try:
+            kod = yorumsuz(tp.read_text(encoding="utf-8"))
+        except OSError as e:
+            yasa["V1"].append(f"{tp.name} okunamadı: {e}")
+            continue
+        for m in elle.finditer(kod):
+            yasa["R8"].append(f"{tp.relative_to(U)}:{kod[:m.start()].count(chr(10)) + 1}: elle büyük değer üçlüsü sütunu "
+                              "(etiket `skTekSatir` → AX1 «TEMBEL İS…»; `SKBuyukUclu`)")
 
     # R9 — ders meta satırı
     for p, bas, ad in ((KART, "Text(verbatim: sure)", "ders listesi"), (OYN, "Text(verbatim: sure)", "oynatıcı"),
@@ -491,7 +521,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 P03 üçlü · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · L1 LFA ray alt yazısı sarar, hap ≥ 56")
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · L1 LFA ray alt yazısı sarar, hap ≥ 56")
     return 0
 
 

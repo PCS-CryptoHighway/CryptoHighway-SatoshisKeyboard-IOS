@@ -32,12 +32,13 @@ P15K = U / "SK/Train/SKP15Karnesi.swift"
 P16K = U / "SK/Train/SKP16Karnesi.swift"
 P16P = U / "SK/Train/SKP16Parcalari.swift"
 P10K = U / "SK/Train/SKP10Karnesi.swift"
+P10P = U / "SK/Train/SKP10Parcalari.swift"
 P11K = U / "SK/Train/SKP11Karnesi.swift"
 P12K = U / "SK/Train/SKP12Karnesi.swift"
 P17K = U / "SK/Train/SKP17Karnesi.swift"
 P14K = U / "SK/Train/SKP14Kosu.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
-KORUNAN = [P10K, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -104,11 +105,23 @@ MUT = [
      "                Text(verbatim: sayac).rdlYazi(.etiket)\n                Spacer(minLength: 0)\n                // P06 d2", "R7"),
     ("M43 tur etiketi birim değil", TURD, 'Text(verbatim: "  " + SKOkumaBirimi.bir(etiket))', 'Text(verbatim: "  " + etiket)', "R7"),
     ("M44 rozet doğal ensiz", TURD, "bicim: .cerceve)\n                    .fixedSize()", "bicim: .cerceve)", "R7"),
-    ("M45 P03 üçlü satıra inmez", P03, "        ViewThatFits(in: .horizontal) {\n            HStack(alignment: .top, spacing: normalizeWidth(12))",
+    ("M45 üçlü satıra inmez", KOT, "        ViewThatFits(in: .horizontal) {\n            HStack(alignment: .top, spacing: normalizeWidth(12))",
      "        Group {\n            HStack(alignment: .top, spacing: normalizeWidth(12))", "R8"),
-    ("M46 P03 üçlü bitişik (aralık 6)", P03, "HStack(alignment: .top, spacing: normalizeWidth(12))", "HStack(alignment: .top, spacing: normalizeWidth(6))", "R8"),
-    ("M47 P03 üçlü etiket kesilir", P03, "            .skSatirSarar()   // yan yana dalda", "            .skTekSatir()   // yan yana dalda", "R8"),
-    ("M52 P03 üçlü değer küçülür", P03, "            .skTekSatir()\n            .fixedSize()   // değer doğal", "            .skTekSatir()\n            // değer doğal", "R8"),
+    ("M46 üçlü bitişik (aralık 6)", KOT, "HStack(alignment: .top, spacing: normalizeWidth(12))", "HStack(alignment: .top, spacing: normalizeWidth(6))", "R8"),
+    ("M47 üçlü etiket kesilir", KOT, "            .skSatirSarar()   // yan yana dalda", "            .skTekSatir()   // yan yana dalda", "R8"),
+    ("M52 üçlü değer küçülür", KOT, "            .skTekSatir()\n            .fixedSize()   // değer doğal eninde: ölçek tabanına hiç inmez, kesilmez\n    }\n}\n// SK-BUYUK-UCLU:SON",
+     "            .skTekSatir()\n    }\n}\n// SK-BUYUK-UCLU:SON", "R8"),
+    ("M81 P03 aralık üçlüsü ortaksız", P03, "        SKBuyukUclu(kolonlar: ucu.map", "        SKEskiUclu(kolonlar: ucu.map", "R8"),
+    ("M82 P03 tur sonu ortaksız", P03, "        SKBuyukUclu(kolonlar: [\n            kolon(", "        SKEskiUclu(kolonlar: [\n            kolon(", "R8"),
+    ("M83 P10 karne üçlüsü ortaksız", P10K, "            SKBuyukUclu(kolonlar: [\n                Self.buyuk(", "            SKEskiUclu(kolonlar: [\n                Self.buyuk(", "R8"),
+    ("M84 P10 sayaç ortaksız", P10P, "        SKBuyukUclu(kolonlar: [\n            hucre(", "        SKEskiUclu(kolonlar: [\n            hucre(", "R8"),
+    ("M85 P15 üçlü ortaksız", P15K, "SKBuyukUclu(kolonlar: k.uclu.map", "SKEskiUclu(kolonlar: k.uclu.map", "R8"),
+    ("M86 P16 üçlü ortaksız", P16K, "SKBuyukUclu(kolonlar: k5.uclu.map", "SKEskiUclu(kolonlar: k5.uclu.map", "R8"),
+    ("M87 başka yerde elle üçlü sütunu (tarama)", P14K, "    var body: some View {",
+     "    var x: some View {\n        VStack(alignment: .leading, spacing: 2) {\n            Text(verbatim: a).rdlYazi(.etiket).skTekSatir()\n"
+     "            Text(verbatim: b).rdlYazi(.buyukDeger).skTekSatir()\n        }\n        .frame(maxWidth: .infinity, alignment: .leading)\n    }\n    var body: some View {", "R8"),
+    ("M88 üçlü satırı tek VoiceOver öğesi değil", KOT, "                        Self.deger(k.deger, k.renk)\n                    }\n                    .accessibilityElement(children: .combine)\n                }\n            }\n        }",
+     "                        Self.deger(k.deger, k.renk)\n                    }\n                }\n            }\n        }", "R8"),
     ("M48 ders listesi meta tek satır", KART, ".skSatirSarar()   // #446 meta satırı sarar («…KAPATINCA Bİ…»)", ".skTekSatir()", "R9"),
     ("M49 oynatıcı meta tek satır", OYN, ".skSatirSarar()   // #446 meta satırı sarar\n", ".skTekSatir()\n", "R9"),
     ("M50 Train kökü meta tek satır", KOKU, ".skSatirSarar()   // #446 meta satırı sarar; ders kartı", ".skTekSatir()   // #446 meta satırı sarar; ders kartı", "R9"),

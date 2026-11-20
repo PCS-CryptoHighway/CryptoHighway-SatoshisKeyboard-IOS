@@ -282,16 +282,8 @@ struct SKP15Karnesi: View {
             }
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 baslik(k.karneBaslik)
-                HStack(spacing: normalizeWidth(8)) {
-                    ForEach(Array(k.uclu.enumerated()), id: \.offset) { _, s in
-                        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                            Text(verbatim: s.etiket).rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir()
-                            Text(verbatim: s.deger.metin).rdlYazi(.buyukDeger).monospacedDigit()
-                                .foregroundStyle(Self.renk(s.deger.rol)).skTekSatir()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
+                // #451: ortak `SKBuyukUclu` (pilot `.uc`; sığmazsa üçü alt alta, kesik / küçültme yok).
+                SKBuyukUclu(kolonlar: k.uclu.map { SKBuyukUclu.Kolon(etiket: $0.etiket, deger: $0.deger.metin, renk: Self.renk($0.deger.rol)) })
             }
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 baslik(k.turKarnesiBaslik)
