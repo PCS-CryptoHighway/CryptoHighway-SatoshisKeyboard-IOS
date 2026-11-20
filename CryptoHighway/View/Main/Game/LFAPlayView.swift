@@ -109,7 +109,6 @@ struct LFAPlayView: View {
     // 2026-05-07 — Main-navigator dilinde selected indicator slide.
     // Window state'ine göre 3 slot arası kayar (canUltimate=left, idle=center,
     // canOmegatsu=right). Native iOS tab bar selected indicator pattern'i.
-    @Namespace private var lfaNavSpace
     private enum LFAActionSlot: Hashable { case left, center, right }
     private var activeActionSlot: LFAActionSlot {
         if lfaStore.canOmegatsu { return .right }
@@ -231,13 +230,14 @@ struct LFAPlayView: View {
     private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
         let rol = RDLYaziRolu.rozet
         return Text(verbatim: metin)
-            .font(.rdlAile(rol.aile, normalize(rol.punto), relativeTo: rol.stil, weight: rol.agirlik))
-            .tracking(rol.araliki)
+            // #447: ray ölçeği (`rayOlcegi`) — rayın yazısı metin boyuyla `rayTavani`na kadar büyür, hap M0 kapsülü kalır.
+            .font(.rdlAile(rol.aile, normalize(rol.punto) * Self.rayOlcegi, relativeTo: rol.stil, weight: rol.agirlik))
+            .tracking(rol.araliki * Self.rayOlcegi)
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
-            // #443 (TF 2017 son tarama 7 AX1 EN «ULTI / BURN C…»): `lineLimit(1)` + `minimumScaleFactor(0.85)` AX1'de
-            // «BURN COMBO»yu 0,85'te de sığdıramayıp kesiyordu; üç alt yazı iki ayrı boyda çiziliyordu. Alt yazı SARAR
-            // (sözcük arasından, ortalı), küçülmez; hap yüksekliği içeriğe göre uzar (`rayHapYuksekligi`, L'de 56 aynı).
+            // #443/#447: alt yazı kesilmez; sığmazsa sözcük arasından EN ÇOK iki satıra iner (ortalı), küçülmez.
+            // Hap yüksekliği SABİT ve hesaplıdır (`rayHapBoyu`): esnek çerçeve yok (#447 ışık taşması).
             .multilineTextAlignment(.center)
+            .lineLimit(2)
             .fixedSize(horizontal: false, vertical: true)
             // X60-E (C13) — ALT YAZI İÇ BOŞLUĞU (rol: ray alt yazısı): TR «KOMBOYU YAK» hapın iki
             // kenarına değiyordu (iç boşluk 0). Üç hapın alt yazısı aynı nefesi alır;
@@ -255,9 +255,94 @@ struct LFAPlayView: View {
     static let rayAltYaziIcBosluk: CGFloat = 8
     /// Üç ray ikonunun ortak kutusu (TAP görselinin özgün 26×26 ölçüsü).
     static let rayIkonKutusu: CGFloat = 26
-    /// #443: hapın EN AZ yüksekliği (L'de bugünkü 56). AX1'de alt yazı sararsa hap uzar; ray `HStack`i dikeyde
-    /// `fixedSize` olduğundan üç hap EN UZUNUN boyunu alır (aynı rol, aynı boy).
+    /// Hapın L boyu (M0 `.lfab` kapsülü; bugünkü 56).
     static let rayHapYuksekligi: CGFloat = 56
+
+    // LFA-RAY-OLCEGI:BAS
+    /// #447 (TF 2017 son tarama 8 cbad2db5): #443'ün esnek hap çerçevesi (`minHeight` + `maxHeight: .infinity` + rayda
+    /// `fixedSize`) AX1'de hapları ≈ 96 × 96 daireye çevirdi (M0 `.lfab` yatay kapsül, `border-radius: 999px`) ve LFA
+    /// oturumunda ULTI'nin seçim ışığı komşu hapa taştı. Ray artık SABİT geometri: yazı metin boyuyla yalnız `rayTavani`na
+    /// (XL) kadar büyür; alt yazı en çok iki satır; hap yüksekliği o ölçekten HESAPLANIR. Üç hap aynı sabit boy.
+    static let rayTavani: UIContentSizeCategory = .extraLarge
+
+    /// Rayın yazı çarpanı: tavanlı ölçek / uygulamanın ölçeği (≤ 1). L ve altında 1 (görünüm aynı).
+    static func rayOlcegi(kategori: UIContentSizeCategory) -> CGFloat {
+        let m = UIFontMetrics(forTextStyle: .caption2)
+        let tavanli = m.scaledValue(for: 100, compatibleWith: UITraitCollection(preferredContentSizeCategory: min(kategori, rayTavani)))
+        let uygulama = m.scaledValue(for: 100, compatibleWith: UITraitCollection(
+            preferredContentSizeCategory: min(kategori, SKMetinSozlesmesi.enBuyukMetinBoyu)))
+        guard uygulama > 0 else { return 1 }
+        return min(1, tavanli / uygulama)
+    }
+
+    /// Hap yüksekliği: L'de 56; tavana kadar büyüyen yazıda ikon + ad + iki satır alt yazı (satır yüksekliği yazının
+    /// kendi ölçüsünden) — hiçbir zaman genişlikten büyük değil (kapsül kalır).
+    static func rayHapBoyu(kategori: UIContentSizeCategory) -> CGFloat {
+        let m = UIFontMetrics(forTextStyle: .caption2)
+        let buyume = m.scaledValue(for: 1000, compatibleWith: UITraitCollection(preferredContentSizeCategory: min(kategori, rayTavani))) / 1000
+        let lBuyume = m.scaledValue(for: 1000, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)) / 1000
+        let oran = lBuyume > 0 ? buyume / lBuyume : 1
+        guard oran > 1.001 else { return rayHapYuksekligi }
+        // Büyüyen boyda ikon adın yanında (`rayUstDuzen`): ad satırı + en çok iki alt yazı satırı + nefes.
+        let satir = 10 * oran * 1.2
+        let boy = max(rayIkonKutusu, satir) + 2 + satir * 2 + 6
+        return min(max(rayHapYuksekligi, boy), rayHapGenislik * 0.8)
+    }
+
+    /// Metin L'nin üstündeyse true: ikon + ad yan yana (dikey yer alt yazının iki satırına kalır).
+    static func rayBuyudu(kategori: UIContentSizeCategory) -> Bool {
+        let m = UIFontMetrics(forTextStyle: .caption2)
+        let tavanli = m.scaledValue(for: 1000, compatibleWith: UITraitCollection(preferredContentSizeCategory: min(kategori, rayTavani)))
+        let l = m.scaledValue(for: 1000, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
+        return tavanli > l * 1.001
+    }
+
+    /// İkon + adın düzeni: L ve altında alt alta (M0 `.lfab`), büyüyen boyda yan yana.
+    static var rayUstDuzen: AnyLayout {
+        rayBuyudu(kategori: UIApplication.shared.preferredContentSizeCategory)
+            ? AnyLayout(HStackLayout(spacing: normalizeWidth(4)))
+            : AnyLayout(VStackLayout(spacing: normalizeHeight(2)))
+    }
+    static var rayOlcegi: CGFloat { rayOlcegi(kategori: UIApplication.shared.preferredContentSizeCategory) }
+    static var rayHapBoyu: CGFloat { rayHapBoyu(kategori: UIApplication.shared.preferredContentSizeCategory) }
+    // LFA-RAY-OLCEGI:SON
+
+    // LFA-RAY-SECIM:BAS
+    /// #447 denetim (alfa): hapın renkli gölgesi komşu hapa uzanmaz — yarıçap hap aralığının yarısından küçük, dikey kayma 0.
+    static let rayGolgeYaricapi: CGFloat = 3
+    /// Seçili yuvanın sırası (sol ULTI 0 · orta TAP 1 · sağ ONE/OMEG 2).
+    private var raySecimSirasi: CGFloat {
+        switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }
+    }
+    private var raySecimRengi: Color {
+        switch activeActionSlot {
+        case .left: return Color.brandAmber.opacity(0.30)
+        case .center: return Color.brandCyan.opacity(0.30)
+        case .right: return Color.brandPurple.opacity(0.32)
+        }
+    }
+    /// Rayın zemin katmanı (hapların ARKASINDA, içeriklerinin altında): üç hapın cam zemini sabit yuvalarında + TEK seçim
+    /// göstergesi. Gösterge hap boyunda bir kapsüldür ve yuvalar arasında `offset` ile KAYAR (ray `activeActionSlot`
+    /// yayıyla canlanır). Eski `matchedGeometryEffect` göstergesi her hapın kendi arka planındaydı; kayarken boyu ara
+    /// çerçeveye büyüyüp komşu hapın üstüne çizilebiliyordu (son tarama 8). Burada boy hep bir hap, yer hep bir yuva ya da
+    /// iki yuva arası; komşu hapın İÇİNE (içeriğinin üstüne) çizilmez — hapların hepsi bu katmanın önünde.
+    private var raySecimKatmani: some View {
+        let w = normalizeWidth(Self.rayHapGenislik)
+        let h = normalizeWidth(Self.rayHapBoyu)
+        let g = normalizeWidth(Self.rayHapAraligi)
+        return ZStack(alignment: .leading) {
+            ForEach(0..<3, id: \.self) { i in
+                Capsule().fill(.ultraThinMaterial)
+                    .frame(width: w, height: h)
+                    .offset(x: CGFloat(i) * (w + g))
+            }
+            Capsule().fill(raySecimRengi)
+                .frame(width: w, height: h)
+                .offset(x: raySecimSirasi * (w + g))
+        }
+        .allowsHitTesting(false)
+    }
+    // LFA-RAY-SECIM:SON
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
     /// Pasif hâl kimlik rengini taşır ama okunur: renk METİN rolüne %45 karışır
@@ -1550,7 +1635,10 @@ struct LFAPlayView: View {
             normalButton
             rightButton
         }
-        .fixedSize(horizontal: false, vertical: true)   // #443: üç hap en uzununun boyunda
+        // #447: rayın adları da ray ölçeğiyle (`skYaziOlcegi` → `rdlYazi` puntoyu ve aralığı çarpar); hap sabit boy.
+        .environment(\.skYaziOlcegi, Self.rayOlcegi)
+        // #447 denetim: cam zemin + kayan seçim göstergesi hapların arkasında, tek katman.
+        .background(alignment: .leading) { raySecimKatmani }
         .padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))
         // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
         // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
@@ -1614,6 +1702,8 @@ struct LFAPlayView: View {
             recordTap()
         } label: {
             VStack(spacing: normalizeHeight(2)) {
+                // #447: metin büyüyünce ikon adın SOLUNA geçer (`rayUstDuzen`) — hap M0 kapsülü (94 × 56) kalır.
+                Self.rayUstDuzen {
                 Image("cryptohighway2")
                     .resizable()
                     .renderingMode(.template)
@@ -1624,26 +1714,21 @@ struct LFAPlayView: View {
                     // X60-548b — ray düğmesi ADI = `eylem` rolü (10 pt black),
                     // alt yazının (rozet 10 pt bold) altında kalmaz; üçü aynı.
                     .rdlYazi(.eylem)
+                }
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik))
-            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if isActive {
-                        // Main-navigator selected indicator — slide via
-                        // matchedGeometryEffect (Apple Music tab bar dili).
-                        Capsule()
-                            .fill(Color.brandCyan.opacity(0.30))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandCyan.opacity(0.55), lineWidth: 0.6)
                     } else {
                         Capsule().stroke(Color.rdlMetin.opacity(0.10), lineWidth: 0.5)
                     }
                 }
             )
-            .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
+            .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -1661,6 +1746,8 @@ struct LFAPlayView: View {
             // indicator slide. canUltimate açıldığında matchedGeometry ile
             // capsule fill sol pill'e kayar; SF Symbol .bounce on activate.
             VStack(spacing: normalizeHeight(2)) {
+                // #447: metin büyüyünce ikon adın SOLUNA geçer (`rayUstDuzen`) — hap M0 kapsülü (94 × 56) kalır.
+                Self.rayUstDuzen {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(20), weight: .semibold))
                     // X60-E (C12) — ORTAK İKON KUTUSU: üç ray düğmesinin ikonu aynı sabit karede
@@ -1676,21 +1763,16 @@ struct LFAPlayView: View {
                         lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)
                     )
                     .rdlYazi(.eylem)
+                }
                 actionSubLabel("lfa.action.ulti.sub",
                                active: lfaStore.canUltimate,
                                tint: lfaStore.canUltimate ? .white : Color.brandAmber)
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik))
-            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
-
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if activeActionSlot == .left {
-                        // Selected indicator slide (matchedGeometry).
-                        Capsule()
-                            .fill(Color.brandAmber.opacity(0.30))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandAmber.opacity(0.50), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep — Capsule mask'lı.
@@ -1710,7 +1792,7 @@ struct LFAPlayView: View {
                     }
                 }
             )
-            .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
@@ -1745,6 +1827,8 @@ struct LFAPlayView: View {
             // indicator slide. canOmegatsu açıldığında matchedGeometry ile
             // capsule fill sağ pill'e kayar; SF Symbol .bounce on activate.
             VStack(spacing: normalizeHeight(2)) {
+                // #447: metin büyüyünce ikon adın SOLUNA geçer (`rayUstDuzen`) — hap M0 kapsülü (94 × 56) kalır.
+                Self.rayUstDuzen {
                 Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
                     .font(.system(size: normalize(20), weight: .semibold))
                     // X60-E (C12) — ORTAK İKON KUTUSU: üç ray düğmesinin ikonu aynı sabit karede
@@ -1774,6 +1858,7 @@ struct LFAPlayView: View {
                 //
                 // ⚠ Yalnız hangi ETİKETİN gösterildiği değişti — combo/drop/tier
                 // mekaniğine dokunulmadı (LFA MEKANİKLERİ DONUK).
+                }
                 actionSubLabel(
                     fazGercegi ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
                     arg: fazGercegi
@@ -1783,17 +1868,11 @@ struct LFAPlayView: View {
                     tint: fazGercegi ? .white : Color.brandPurple
                 )
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik))
-            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
+            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
-
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if activeActionSlot == .right {
-                        // Selected indicator slide (matchedGeometry).
-                        Capsule()
-                            .fill(Color.brandPurple.opacity(0.32))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandPurple.opacity(0.55), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep
@@ -1813,7 +1892,7 @@ struct LFAPlayView: View {
                     }
                 }
             )
-            .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(lfaStore.isOmegatsuActive)

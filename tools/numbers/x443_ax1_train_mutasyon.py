@@ -21,7 +21,6 @@ YUZEY = U / "SK/Bilesen/SKYuzeyKarti.swift"
 P03 = U / "SK/Train/SKP03Parcalari.swift"
 KOT = U / "SK/Bilesen/SKKotasyonSatiri.swift"
 CAGRI = U / "SK/Train/Kalip/SKKalipCagri.swift"
-LFA = U / "View/Main/Game/LFAPlayView.swift"
 SINYAL = U / "SK/Train/Kalip/SKKalipSinyal.swift"
 KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
 KOORD = U / "Coordinators/AppCoordinator.swift"
@@ -38,7 +37,7 @@ P12K = U / "SK/Train/SKP12Karnesi.swift"
 P17K = U / "SK/Train/SKP17Karnesi.swift"
 P14K = U / "SK/Train/SKP14Kosu.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
-KORUNAN = [P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+KORUNAN = [P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -49,7 +48,6 @@ P03ET = ".skTekSatir()\n                .fixedSize()   // doğal en: sütun etik
 P03SOZ = ".foregroundStyle(sozRengi)\n                    .skSatirSarar()"
 P03DEG = ".foregroundStyle(degerRengi)\n                    .lineLimit(1)\n                    .fixedSize()"
 KOTET = ".foregroundStyle(Color.rdlSoluk)\n                .skSatirSarar()\n                .frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari)"
-LFASUB = "            .multilineTextAlignment(.center)\n            .fixedSize(horizontal: false, vertical: true)\n"
 
 MUT = [
     ("M1 kural satırı yeniden tek satır", OYN, KURAL, KURAL.replace(".skSatirSarar()", ".skTekSatir()"), "C1"),
@@ -75,10 +73,6 @@ MUT = [
     ("M78 kotasyon etiketi asgarisiz (ezilir)", KOT, ".frame(minWidth: 0, idealWidth: normalize(Self.etiketAsgari), maxWidth: .infinity, alignment: .leading)\n", "", "R2"),
     ("M79 üst üste değer tek satır", KOT, "                    .multilineTextAlignment(.trailing)\n                    .fixedSize(horizontal: false, vertical: true)",
      "                    .lineLimit(1)\n                    .fixedSize()", "R2"),
-    ("M20 LFA alt yazı tek satır", LFA, LFASUB, "            .lineLimit(1)\n            .minimumScaleFactor(0.85)\n", "L1"),
-    ("M21 LFA hap sabit yükseklik", LFA, ".frame(width: normalizeWidth(Self.rayHapGenislik))\n            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)",
-     ".frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))", "L1"),
-    ("M22 LFA ray eşit boy yok", LFA, "        .fixedSize(horizontal: false, vertical: true)   // #443: üç hap en uzununun boyunda\n", "", "L1"),
     ("M24 P03 etiket küçülür (doğal en yok)", P03, P03ET, P03ET.replace("                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez\n", ""), "R1"),
     ("M25 kart başlığı Spacer'la eni paylaşır", YUZEY, "                                .layoutPriority(1)   // Spacer'la eni paylaşmaz: cümle tüm satırı kullanır\n", "", "C4"),
     ("M26 P03 söz önceliksiz", P03, ".skSatirSarar()\n                    .layoutPriority(1)", ".skSatirSarar()", "R1"),
@@ -160,7 +154,6 @@ MUT = [
     ("M72 ızgara sayıları sola dayalı", KOT, "solaDayali.contains(i) ? .leading : .trailing", "solaDayali.contains(i) ? .leading : .leading", "R10"),
     ("M73 ızgara esnek varsayılanı yok", KOT, "var esnek: Set<Int> = [0]", "var esnek: Set<Int> = []", "R10"),
     ("M80 P10 tahmin defteri eski satır", P10K, "                SKDefterIzgarasi(basliklar: [],\n", "                SKP10DefterSatiri(basliklar: [],\n", "R11"),
-    ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
 ]
 
 
@@ -186,8 +179,7 @@ def main():
         for ad, p, eski, yeni, iz in MUT:
             t = p.read_text(encoding="utf-8")
             n = t.count(eski)
-            # M21 çıpası üç hapta aynı → yalnız ilki değişir (bir hap yeter)
-            if n != 1 and not (ad.startswith("M21") and n == 3):
+            if n != 1:
                 print(f"✕ {ad}: çıpa tek değil ({n}) — sınav bayat")
                 sonuc.append(False)
                 continue
