@@ -355,7 +355,7 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     gv = yorumsuz(k10)
     db = gv.find("if SKP10KarneSunum.defterGorunur(seferAcik: seferAcik) {")
     bas = gv.find('AppLocale.t("sk.train.p10.defter.baslik"')
-    if db < 0 or bas < db or gv.count('"sk.train.p10.defter.baslik"') != 1 or gv.find("SKP10DefterSatiri(satir: s)") < db:
+    if db < 0 or bas < db or gv.count('"sk.train.p10.defter.baslik"') != 1 or gv.find("satirlar: k.defter.map { s in") < db:
         yasa["K"].append("Z1: karne defteri (başlık + satırlar) `defterGorunur` kapısının içinde değil — sefer sürerken çift «Your guesses»")
     if not re.search(r'static func varMi\(_ dersId: String\) -> Bool \{ \[[^\]]*"P10"[^\]]*\]\.contains\(dersId\) \}', kk):
         yasa["K"].append("SKKalipKarnesi.varMi P10 taşımıyor (karne bölümü çizilmez)")
@@ -403,11 +403,11 @@ def kablo(yasa: dict[str, list[str]], k10: str) -> None:
     # büyük değer satırları.
     kot = yorumsuz(oku(UYG / "SK/Bilesen/SKKotasyonSatiri.swift", yasa))
     izg = kot[kot.find("struct SKDefterIzgarasi"):kot.find("// SK-DEFTER-IZGARASI:SON")]
-    if gor.count(".accessibilityElement(children: .combine)") < 3 or izg.count(".accessibilityElement(children: .combine)") < 2:
+    if gor.count(".accessibilityElement(children: .combine)") < 2 or izg.count(".accessibilityElement(children: .combine)") < 2:
         yasa["K"].append("tablo/defter/büyük değer satırı tek VoiceOver öğesi değil")
     # #445 / #446 (TF 2017 AX1, denetci-3 RET): pilot NOT-6'nın sabit 44 pt sütunu AX1'de 0,76'ya küçülüp kesiyordu →
     # tablo ortak `SKDefterIzgarasi` (sayılar doğal eninde, sağa dayalı; x443 R11). Sabit 44 pt geri gelmez.
-    if "SKDefterIzgarasi(basliklar:" not in gor or "normalizeWidth(44)" in gor:
+    if 'SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p10.tablo.cift"' not in gor or "normalizeWidth(44)" in gor:
         yasa["K"].append("tablo ortak `SKDefterIzgarasi` değil ya da sabit 44 pt sütun duruyor (#446 AX1)")
     if gor.count("buyukHarf(.dil)") < 2:
         yasa["K"].append("rozet uygulama diliyle büyümüyor")

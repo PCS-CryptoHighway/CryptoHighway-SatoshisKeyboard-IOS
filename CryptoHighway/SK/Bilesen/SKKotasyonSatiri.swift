@@ -272,12 +272,15 @@ struct SKDefterIzgarasi: View {
 
     private var izgara: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(12), verticalSpacing: normalizeHeight(4)) {
-            GridRow {
-                ForEach(Array(basliklar.enumerated()), id: \.offset) { i, m in
-                    hucre(m, .rdlSoluk, i: i, rol: .etiket)
+            // Başlıksız defter (P10 tahmin defteri, pilot `.olay`): başlık satırı yok.
+            if !basliklar.isEmpty {
+                GridRow {
+                    ForEach(Array(basliklar.enumerated()), id: \.offset) { i, m in
+                        hucre(m, .rdlSoluk, i: i, rol: .etiket)
+                    }
                 }
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
             ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
                 GridRow {
                     ForEach(Array(s.enumerated()), id: \.offset) { i, c in

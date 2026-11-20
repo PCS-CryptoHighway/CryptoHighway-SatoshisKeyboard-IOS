@@ -46,7 +46,7 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      ezildi) `ViewThatFits` YIĞIN dizilişine geçer: satır başı + «BAŞLIK … değer» satırları, sarar, satır tek VoiceOver öğesi.
   R11 KARNE TABLOSU = `SKDefterIzgarasi` (#445 / #446 denetci-3 RET, rol kuralı) — P04 bölge · P10 korelasyon · P11 / P12
      defter · P17 okumalar tablosu da ortak ızgarada; eski satır yapıları (`SKP11DefterSatiri` · `SKP12DefterSatiri` ·
-     P10 `satir(_ cift:` · P17 / P04 elle `GridRow`) yok; P10 `veri` hücresi yarı kalın. TARAMA: Train yığınında
+     P10 `satir(_ cift:` · `SKP10DefterSatiri` · P17 / P04 elle `GridRow`) yok; P10 tahmin defteri (pilot `.olay`) başlıksız ızgara; P10 `veri` hücresi yarı kalın. TARAMA: Train yığınında
      (`SK/Train/**`) `skTekSatir` ile SABİT `frame(width:` yan yana gelen hücre yok (karne sütunu geri gelirse kırmızı);
      istisna yalnız başka rol: P05 ölçer satırı (çubuklu gösterge, denetci-3).
   L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
@@ -426,11 +426,13 @@ def main() -> int:
             yasa["R10"].append(f"{ad}: sabit sütun eni duruyor (AX1 «N SHARE» bitişik)")
 
     # R11 — karne tablosu = SKDefterIzgarasi (rol kuralı) + Train taraması
-    for p, ad, eski in ((P10K, "P10 korelasyon", "func satir(_ cift:"), (P11K, "P11 defter", "SKP11DefterSatiri"),
+    for p, ad, eski in ((P10K, "P10 korelasyon", "func satir(_ cift:"), (P10K, "P10 tahmin defteri", "SKP10DefterSatiri"), (P11K, "P11 defter", "SKP11DefterSatiri"),
                         (P12K, "P12 defter", "SKP12DefterSatiri"), (P17K, "P17 okumalar", "GridRow"),
                         (BOLGE, "P04 bölge karnesi", None)):
         kod = t[p]
-        if "SKDefterIzgarasi(basliklar:" not in kod:
+        cipa = {"P10 korelasyon": 'SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p10.tablo.cift"',
+                "P10 tahmin defteri": "SKDefterIzgarasi(basliklar: [],"}.get(ad, "SKDefterIzgarasi(basliklar:")
+        if cipa not in kod:
             yasa["R11"].append(f"{ad} tablosu `SKDefterIzgarasi` değil (karne tablosu tek rol)")
         if eski and eski in kod:
             yasa["R11"].append(f"{ad}: eski tablo yapısı `{eski}` duruyor")

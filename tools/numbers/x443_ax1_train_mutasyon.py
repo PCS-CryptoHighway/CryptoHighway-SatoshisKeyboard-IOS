@@ -146,6 +146,7 @@ MUT = [
      "value: \"FILL LOG\"))\n                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(40))", "R11"),
     ("M72 ızgara sayıları sola dayalı", KOT, "solaDayali.contains(i) ? .leading : .trailing", "solaDayali.contains(i) ? .leading : .leading", "R10"),
     ("M73 ızgara esnek varsayılanı yok", KOT, "var esnek: Set<Int> = [0]", "var esnek: Set<Int> = []", "R10"),
+    ("M80 P10 tahmin defteri eski satır", P10K, "                SKDefterIzgarasi(basliklar: [],\n", "                SKP10DefterSatiri(basliklar: [],\n", "R11"),
     ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
 ]
 

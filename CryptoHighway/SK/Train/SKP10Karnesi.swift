@@ -341,9 +341,18 @@ struct SKP10Karnesi: View {
                     Spacer(minLength: 0)
                     SKRozet(metin: k.turRozeti, renk: .rdlSoluk)
                 }
-                ForEach(Array(k.defter.enumerated()), id: \.offset) { _, s in
-                    SKP10DefterSatiri(satir: s)
-                }
+                // #445 / #446 ek (AX1 P10 «13…» · «+0…» kesik): tahmin defteri de ortak `SKDefterIzgarasi` (pilot `.olay`:
+                // `auto minmax(0,1fr) auto auto` → çift esnek; saat · değer doğal eninde; sonuç rozeti). Sığmazsa yığın.
+                SKDefterIzgarasi(basliklar: [],
+                                 satirlar: k.defter.map { s in
+                                     [SKDefterIzgarasi.Hucre(metin: s.saat, renk: .rdlSoluk),
+                                      SKDefterIzgarasi.Hucre(metin: s.cift, renk: .rdlMetin),
+                                      SKDefterIzgarasi.Hucre(metin: s.deger.metin, renk: SKP10Karnesi.renk(s.deger.rol)),
+                                      s.sonuc.metin == "—"
+                                          ? SKDefterIzgarasi.Hucre(metin: "—", renk: .rdlSoluk)
+                                          : SKDefterIzgarasi.Hucre(metin: s.sonuc.metin.buyukHarf(.dil), renk: SKP10Karnesi.renk(s.sonuc.rol), rozet: .cerceve)]
+                                 },
+                                 satirRolu: .satirMetni, esnek: [1], solaDayali: [0, 1])
                 if let bos = k.defterBos {
                     Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                 }
@@ -451,28 +460,6 @@ struct SKP10Tablosu: View {
                 Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
             }
         }
-    }
-}
-
-/// Tahmin defterinin satırı (pilot `.olay`: `auto minmax(0,1fr) auto auto`).
-private struct SKP10DefterSatiri: View {
-    let satir: SKP10KarneSunum.DefterSatiri
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-            Text(verbatim: satir.saat).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-            Text(verbatim: satir.cift).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(verbatim: satir.deger.metin).rdlYazi(.satirMetni).monospacedDigit()
-                .foregroundStyle(SKP10Karnesi.renk(satir.deger.rol)).skTekSatir()
-            if satir.sonuc.metin == "—" {
-                Text(verbatim: "—").rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
-            } else {
-                SKRozet(metin: satir.sonuc.metin.buyukHarf(.dil), renk: SKP10Karnesi.renk(satir.sonuc.rol))
-            }
-        }
-        .padding(.vertical, normalizeHeight(2))
-        .accessibilityElement(children: .combine)
     }
 }
 
