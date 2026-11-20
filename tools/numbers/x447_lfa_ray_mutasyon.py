@@ -56,6 +56,14 @@ MUT = [
     ("M32 alt yazı ikincil değil", "            .opacity(Self.rayAltYaziOpakligi)\n", "", "A2"),
     ("M33 oran 1 (M0 değil)", "static let rayAltYaziOrani: CGFloat = 9.0 / 11.0", "static let rayAltYaziOrani: CGFloat = 1.0", "A2"),
     ("M34 opaklık 1", "static let rayAltYaziOpakligi: Double = 0.8", "static let rayAltYaziOpakligi: Double = 1.0", "A2"),
+    # #456 denetim (denetci-3 RET) — ULTI açıkken kontrast
+    ("M35 ULTI açık dolgu yok", "                    if lfaStore.canUltimate {\n                        Capsule().fill(Color.brandAmber)\n                    }\n", "", "U1"),
+    ("M36 ULTI açık ad yine beyaz", "lfaStore.canUltimate ? Self.ultiAcikMurekkebi : lfaDugmeYazisi(Color.brandAmber, active: false)",
+     "lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)", "U1"),
+    ("M37 ULTI açık alt yazı beyaz", "tint: lfaStore.canUltimate ? Self.ultiAcikMurekkebi : Color.brandAmber)", "tint: lfaStore.canUltimate ? .white : Color.brandAmber)", "U1"),
+    ("M38 geçiş animasyonlu", "            .animation(nil, value: lfaStore.canUltimate)\n", "", "U1"),
+    ("M39 mürekkep eşiği ters", "> 0.18 ? Color.inkOnGold : Color.white", "> 0.18 ? Color.white : Color.inkOnGold", "U1"),
+    ("M40 dolgu yarı saydam cam", "Capsule().fill(Color.brandAmber)\n                    }", "Capsule().fill(Color.brandAmber.opacity(0.3))\n                    }", "U1"),
 ]
 
 

@@ -77,4 +77,55 @@ final class X456LfaIsikKare: XCTestCase {
         sleep(1)
         kaydet("basili-sonra")
     }
+
+    // MARK: - #456 denetim: kontrast durumları (sakin · ULTI açık · ONE seçili · basılı DOKUN / ONE / ULTI)
+    // Basılı anın karesini ev sahibi alır: `SK_KARE_DIZIN/<on>-basili-<ad>-basladi` işareti → `simctl io screenshot`.
+    private func basiliIsaret(_ ad: String) {
+        guard let dizin = env["SK_KARE_DIZIN"] else { return }
+        FileManager.default.createFile(atPath: dizin + "/\(on)-basili-\(ad)-basladi", contents: Data())
+    }
+
+    func testX456Kontrast() {
+        let app = XCUIApplication()
+        var arg = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "classic",
+                   "-app_language", tr ? "tr" : "en"]
+        if env["SK_KOPUK"] == "1" { arg.append("-sk_ws_kapali") }
+        app.launchArguments = arg
+        app.launch()
+        sleep(6)
+        guard let lfa = app.buttons.matching(NSPredicate(format: "label == %@", "LFA")).allElementsBoundByIndex
+            .filter({ $0.isHittable }).max(by: { $0.frame.minY < $1.frame.minY }) else {
+            kaydet("olculemedi"); print("=== X456 ölçülemedi: Classic LFA sekmesi ==="); return
+        }
+        lfa.tap()
+        sleep(4)
+        let pencere = app.windows.firstMatch
+        let oda = pencere.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.47))
+        let y: CGFloat = env["SK_DOKUN_Y"].flatMap { Double($0) }.map { CGFloat($0) } ?? 0.83
+        let ulti = pencere.coordinate(withNormalizedOffset: CGVector(dx: 0.255, dy: y))
+        let dokun = pencere.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y))
+        let one = pencere.coordinate(withNormalizedOffset: CGVector(dx: 0.745, dy: y))
+        kaydet("k-sakin")
+        // ULTI açık (1,9 sn pencere): kayma 0,42 sn yay → 0,6 sn sonra kare.
+        oda.tap(); usleep(600_000); kaydet("k-ulti-acik")
+        sleep(3)
+        // ONE seçili (Omegatsu penceresi): çekirdek → ULTI'ye hemen dokun.
+        oda.tap(); usleep(300_000); ulti.tap(); usleep(700_000); kaydet("k-one-secili")
+        sleep(6)
+        kaydet("k-sakin-2")
+        // Basılı DOKUN.
+        basiliIsaret("dokun"); print("=== X456 basılı dokun \(Date()) ===")
+        dokun.press(forDuration: 3.0)
+        sleep(2)
+        // Basılı ONE.
+        basiliIsaret("one"); print("=== X456 basılı one \(Date()) ===")
+        one.press(forDuration: 3.0)
+        sleep(6)
+        // Basılı ULTI (pencere açıkken): çekirdek → ULTI'yi basılı tut.
+        oda.tap(); usleep(200_000)
+        basiliIsaret("ulti"); print("=== X456 basılı ulti \(Date()) ===")
+        ulti.press(forDuration: 2.5)
+        sleep(2)
+        kaydet("k-son")
+    }
 }

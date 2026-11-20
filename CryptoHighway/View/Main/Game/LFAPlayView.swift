@@ -352,6 +352,25 @@ struct LFAPlayView: View {
         .clipShape(Capsule())
         .allowsHitTesting(false)
     }
+    // LFA-RAY-ULTI-MUREKKEP:BAS
+    /// #456 denetim (denetci-3 RET, alfa kararı a): ULTI penceresi açıkken (1,9 sn) hapın zemini açık altın camdı
+    /// (amber %30 gösterge + cam + parıltı süpürmesi) ve üstündeki BEYAZ ad / alt yazı 2,2–2,8:1 kalıyordu; zemin
+    /// pikselleri koyu altından (L ≈ 0,08) kreme (L ≈ 0,47) uzandığı için tek bir mürekkep her noktada ≥ 4,5 olamıyordu.
+    /// M0'ın altın yüzey dili (`background: var(--amber); color: #412402` — altın DOLGU üstü KOYU mürekkep): ULTI açıkken
+    /// hap OPAK amber dolgu alır (renk aynı `brandAmber`, yalnız %30 cam yerine tam dolgu) ve yazı + ikon koyu mürekkebe
+    /// geçer (`inkOnGold` #020E14). Dolgu ve mürekkep AYNI koşula (`canUltimate`) bağlı ve ANİMASYONSUZ geçer: ara karede
+    /// koyu yazı koyu camın üstünde kalmaz. Açık temalarda amber koyuysa (Simple/Focus `4A4A4A`) mürekkep beyaz kalır.
+    static func goreliParlaklik(hex: String) -> Double {
+        let s = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return 0 }
+        func lin(_ c: UInt32) -> Double { let x = Double(c) / 255; return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin(v >> 16 & 0xFF) + 0.7152 * lin(v >> 8 & 0xFF) + 0.0722 * lin(v & 0xFF)
+    }
+    /// ULTI açıkken hap yazısının mürekkebi: amber dolgu açıksa (L > 0,18) koyu `inkOnGold`, koyuysa beyaz.
+    static var ultiAcikMurekkebi: Color {
+        goreliParlaklik(hex: Color.brandAmberHex) > 0.18 ? Color.inkOnGold : Color.white
+    }
+    // LFA-RAY-ULTI-MUREKKEP:SON
     // LFA-RAY-SECIM:SON
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
@@ -1764,24 +1783,28 @@ struct LFAPlayView: View {
                     // (TAP görseli 26×26); glif yüksekliği farkı adları kaydırmaz.
                     .frame(width: normalizeWidth(Self.rayIkonKutusu), height: normalizeWidth(Self.rayIkonKutusu))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? Color.rdlMetin : Color.brandAmber.opacity(0.4)
+                        lfaStore.canUltimate ? Self.ultiAcikMurekkebi : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
                 // X60-548b — ROL KURALI: üç düğmenin adı aynı rol (`eylem`).
                 Text(AppLocale.t("etiket.ulti"))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? Color.rdlMetin.opacity(0.95) : lfaDugmeYazisi(Color.brandAmber, active: false)
+                        lfaStore.canUltimate ? Self.ultiAcikMurekkebi : lfaDugmeYazisi(Color.brandAmber, active: false)
                     )
                     .rdlYazi(.eylem)
                 }
                 actionSubLabel("lfa.action.ulti.sub",
                                active: lfaStore.canUltimate,
-                               tint: lfaStore.canUltimate ? .white : Color.brandAmber)
+                               tint: lfaStore.canUltimate ? Self.ultiAcikMurekkebi : Color.brandAmber)
             }
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
                     // #456: cam zemin ve seçim göstergesi `rayHapZemini` (hapın kapsülüne kırpılı, aşağıda).
+                    // #456 denetim: ULTI açıkken OPAK amber dolgu (M0 altın yüzey) — koyu mürekkep `ultiAcikMurekkebi` bunun üstünde.
+                    if lfaStore.canUltimate {
+                        Capsule().fill(Color.brandAmber)
+                    }
                     if activeActionSlot == .left {
                         Capsule().stroke(Color.brandAmber.opacity(0.50), lineWidth: 0.6)
 
@@ -1803,6 +1826,8 @@ struct LFAPlayView: View {
                 }
             )
             // #456: cam zemin + kırpılı seçim göstergesi hapın KENDİ etiketinde (basılınca hapla birlikte küçülür).
+            // #456 denetim: dolgu + mürekkep `canUltimate` ile ANİMASYONSUZ (ara karede koyu yazı koyu camda kalmaz).
+            .animation(nil, value: lfaStore.canUltimate)
             .background { rayHapZemini(0) }
             .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }

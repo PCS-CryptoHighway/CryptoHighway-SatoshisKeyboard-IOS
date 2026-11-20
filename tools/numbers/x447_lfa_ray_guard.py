@@ -32,6 +32,11 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
   A1 ALT YAZI — kesilmez, küçülmez: `minimumScaleFactor` yok, `.lineLimit(2)`, ortalı, dikey `fixedSize`.
   A2 ALT YAZI ROLÜ (#456, M0 `.lfab` 11 px / `.lfab small` 9 px, opacity .8) — alt yazı puntosu ve aralığı
      `rozet × rayAltYaziOrani (9/11)`, `rayAltYaziOpakligi` 0.8; ad `eylem` ile aynı tasarım puntosundan küçük kalır.
+  U1 ULTI AÇIK MÜREKKEBİ (#456 denetim, denetci-3 RET: ULTI açıkken beyaz yazı açık altın camda 2,2–2,8:1) — ULTI
+     hapında `if lfaStore.canUltimate { Capsule().fill(Color.brandAmber) }` (M0 altın yüzey: opak amber), ikon + ad +
+     alt yazı `canUltimate ? Self.ultiAcikMurekkebi`; `ultiAcikMurekkebi` = amber göreli parlaklığı > 0,18 ise `inkOnGold`,
+     değilse beyaz; dolgu + mürekkep `.animation(nil, value: lfaStore.canUltimate)` ile ANİMASYONSUZ; ULTI hapında
+     `Color.rdlMetin` / `.white` yazı rengi YOK.
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x447_lfa_ray_guard.py · Mutasyon: `x447_lfa_ray_mutasyon.py`.
@@ -58,7 +63,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "U1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -197,6 +202,26 @@ def main() -> int:
     if not mo:
         yasa["A2"].append("`rayAltYaziOpakligi` M0 opaklığı (0.8) değil")
 
+    # U1
+    ub = blok(ray, "private var ultimateButton: some View", ".buttonStyle(LFAPressStyle())") or ""
+    um = yorumsuz(blok(ham, "// LFA-RAY-ULTI-MUREKKEP:BAS", "// LFA-RAY-ULTI-MUREKKEP:SON") or "")
+    if not ub or not um:
+        yasa["V1"].append("ultimateButton / LFA-RAY-ULTI-MUREKKEP bulunamadı")
+    else:
+        if not re.search(r"if lfaStore\.canUltimate \{\s*Capsule\(\)\.fill\(Color\.brandAmber\)\s*\}", ub):
+            yasa["U1"].append("ULTI açıkken opak amber dolgu yok (koyu yazı açık altın camda / beyaz yazı açık camda < 4,5:1)")
+        n_m = ub.count("lfaStore.canUltimate ? Self.ultiAcikMurekkebi")
+        if n_m != 3:
+            yasa["U1"].append(f"ULTI açıkken ikon + ad + alt yazı koyu mürekkep almıyor ({n_m}/3 `Self.ultiAcikMurekkebi`)")
+        if "Color.rdlMetin" in ub or "? .white" in ub:
+            yasa["U1"].append("ULTI hapında beyaz / `rdlMetin` yazı rengi kaldı")
+        if ".animation(nil, value: lfaStore.canUltimate)" not in ub:
+            yasa["U1"].append("dolgu + mürekkep geçişi animasyonlu (ara karede koyu yazı koyu camda)")
+        if not re.search(r"goreliParlaklik\(hex: Color\.brandAmberHex\) > 0\.18 \? Color\.inkOnGold : Color\.white", um):
+            yasa["U1"].append("`ultiAcikMurekkebi`: açık amberde `inkOnGold`, koyu amberde beyaz değil")
+        if "0.2126 * lin(v >> 16 & 0xFF) + 0.7152 * lin(v >> 8 & 0xFF) + 0.0722 * lin(v & 0xFF)" not in um:
+            yasa["U1"].append("`goreliParlaklik` WCAG göreli parlaklığı değil")
+
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
         print("🔴 x447_lfa_ray")
@@ -204,7 +229,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8 · U1 ULTI açık: opak amber + koyu mürekkep")
     return 0
 
 
