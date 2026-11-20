@@ -24,12 +24,9 @@ struct SKP18Karnesi: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            HStack(spacing: normalizeWidth(8)) {
-                Text(AppLocale.t("sk.train.p18.karne.baslik", value: "Delta round"))
-                    .rdlYazi(.kartBasligi)
-                    .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
-                Spacer(minLength: 0)
+            // #454: «Fark turu» `.kartBasligi` (kalın, büyük) değil — pilot `k5-bas` = `kart-bas`; P10 / P15 / P16 tur özeti
+            // başlığıyla tek rol (`SKKarneBasligi`).
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p18.karne.baslik", value: "Delta round")) {
                 if k?.tur.rozet == "SURESI_DOLDU" {
                     SKRozet(metin: AppLocale.t("sk.train.durum.suresiDoldu", value: "EXPIRED"), renk: .rdlSoluk)
                 }
@@ -83,12 +80,13 @@ struct SKP18Karnesi: View {
                                       : AppLocale.t("sk.train.p10.karne.hayir", value: "NO · not above the lazy pick"),
                        rol: kazandi ? .kazanc : .soluk)
         }
-        etiket(AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads"))
+        // #454: tablo başlığı gri etiket değil — pilot `kart-bas` «Your reads» (P09 / P17 aynı söz aynı rol).
+        SKKarneBasligi(metin: AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads")).padding(.top, normalizeHeight(4))
         ForEach(SKTrainAkisOkuma.allCases, id: \.self) { o in
             let s = SKP18KarneSunum.secimSatiri(secim, o)
             SKP18Satir(etiket: SKP18Sunum.okumaAdi(o), deger: SKP18KarneSunum.secimSozu(s, dil: dil), rol: s.n > 0 ? .metin : .soluk)
         }
-        etiket(AppLocale.t("sk.train.p18.defter.piyasa", value: "Market readings"))
+        SKKarneBasligi(metin: AppLocale.t("sk.train.p18.defter.piyasa", value: "Market readings")).padding(.top, normalizeHeight(4))
         ForEach(SKTrainAkisOkuma.allCases, id: \.self) { o in
             let n = SKP18KarneSunum.piyasaSayisi(piyasa, o)
             SKP18Satir(etiket: SKP18Sunum.okumaAdi(o), deger: SKSayi.sayi(Double(n), hane: 0, dil: dil), rol: n > 0 ? .metin : .soluk)
@@ -99,14 +97,6 @@ struct SKP18Karnesi: View {
                    deger: SKSayi.sayi(Double(void.n), hane: 0, dil: dil), rol: .soluk)
         if void.nodata > 0 { satirMetni(SKP18Sunum.voidDipnotu(.nodata)) }
         if void.offline > 0 { satirMetni(SKP18Sunum.voidDipnotu(.offline)) }
-    }
-
-    private func etiket(_ s: String) -> some View {
-        Text(verbatim: s)
-            .rdlYazi(.etiket)
-            .foregroundStyle(Color.rdlSoluk)
-            .skTekSatir()
-            .padding(.top, normalizeHeight(4))
     }
 
     private func satirMetni(_ s: String) -> some View {

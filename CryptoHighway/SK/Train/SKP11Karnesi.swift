@@ -311,10 +311,7 @@ struct SKP11Karnesi: View {
 
     private func defter(_ k: SKP11KarneSunum.Kare4) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p01.defter", value: "Round ledger"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p01.defter", value: "Round ledger")) {
                 SKRozet(metin: k.rozet, renk: .rdlSoluk)
             }
             // #446 ek (rol kuralı): defter `SKDefterIzgarasi` — pilot `.dft` sabit sütunları (16 · 28 · 50 · 40 · 22 px) yok,

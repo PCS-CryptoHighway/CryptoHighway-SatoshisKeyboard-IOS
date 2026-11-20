@@ -297,8 +297,9 @@ struct SKP15Karnesi: View {
         }
     }
 
+    /// #454: ortak karne başlığı (pilot `kart-bas`; P01–P18 tek rol).
     private func baslik(_ m: String) -> some View {
-        Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+        SKKarneBasligi(metin: m)
     }
 
     /// Pilot `.defter` ızgarası → `SKDefterIzgarasi` (#446 ek: sabit sütun eni yok, P16 / P18 ile tek rol).

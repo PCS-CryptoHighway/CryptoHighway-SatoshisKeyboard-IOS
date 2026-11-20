@@ -253,8 +253,7 @@ struct SKP17Karnesi: View {
         let k = SKP17KarneSunum.kapanis(seferDurumu: seferDurumu, turVoid: turVoid, turCumlesi: cumle,
                                         sureSatiri: t.sureSatiri?.metin(sablonlar), seriSatiri: seri, soz: soz)
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(verbatim: AppLocale.t("sk.train.p17.okumalarin", value: "Your reads"))
-                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p17.okumalarin", value: "Your reads"))
             SKP17Tablo(baslik: [
                 .init(metin: AppLocale.t("sk.train.p04.tablo.bolge", value: "ZONE"), rol: .soluk),
                 .init(metin: AppLocale.t("sk.train.p17.tablo.okuma", value: "CALL"), rol: .soluk),
@@ -271,10 +270,7 @@ struct SKP17Karnesi: View {
                 Text(verbatim: d).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close")) {
                 SKRozet(metin: k.rozet.metin.buyukHarf(.dil), renk: Self.renk(k.rozet.rol))
             }
             .padding(.top, normalizeHeight(4))

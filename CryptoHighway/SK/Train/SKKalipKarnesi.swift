@@ -174,17 +174,40 @@ private enum KB {
     }
 }
 
-/// Bölüm başlığı (pilot `kart-bas`, düz metin): satır rolü, karne kartının içinde.
-private struct SKKarneBasligi: View {
+// SK-KARNE-BASLIGI:BAS
+/// Bölüm başlığı (pilot `kart-bas`, düz metin): satır rolü, karne kartının içinde. #454 (TF 2017 son tarama 9): P01–P18
+/// karnelerinin HER bölüm / tablo / tur özeti başlığı bu tek bileşenden geçer — pilotların hepsi aynı `.kart-bas` sınıfını
+/// kullanır (P10 «Your guesses» · P15 «Your choices» · P18 «Your reads», «Market readings», `k5-bas` «Delta round»), iOS
+/// karnelerinin çoğunluğu da `.satirMetni` + `rdlMetin` karışık harf yazıyordu; sapanlar (P18 `.kartBasligi` «Fark turu»,
+/// P18 gri etiket «OKUMALARIN») bu role bağlandı. Başlık SARAR (`skSatirSarar`, küçültme yok — P15 «Seçimlerin» ölçek
+/// tabanına inip küçük görünüyordu); sağ öğe (rozet, sayaç) doğal eninde.
+struct SKKarneBasligi<Sag: View>: View {
     let metin: String
+    let sag: Sag
+
+    init(metin: String, @ViewBuilder sag: () -> Sag) {
+        self.metin = metin
+        self.sag = sag()
+    }
 
     var body: some View {
-        Text(verbatim: metin)
-            .rdlYazi(.satirMetni)
-            .foregroundStyle(Color.rdlMetin)
-            .skTekSatir()
+        HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+            Text(verbatim: metin)
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlMetin)
+                .skSatirSarar()
+            Spacer(minLength: 0)
+            sag.fixedSize()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
+
+extension SKKarneBasligi where Sag == EmptyView {
+    init(metin: String) { self.init(metin: metin) { EmptyView() } }
+}
+// SK-KARNE-BASLIGI:SON
 
 // MARK: - P01
 

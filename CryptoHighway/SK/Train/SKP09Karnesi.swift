@@ -316,8 +316,7 @@ struct SKP09Karnesi: View {
     private func turBolumu(_ t: SKP09KarneSunum.Tur) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: t.baslik).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
-            Text(verbatim: AppLocale.t("sk.train.p09.okumalarin", value: "Your reads"))
-                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p09.okumalarin", value: "Your reads"))
             SKP09TabloSatiri(hucreler: [
                 .init(metin: "#", rol: .soluk),
                 .init(metin: AppLocale.t("sk.train.p09.okuma", value: "READ"), rol: .soluk),
@@ -333,10 +332,7 @@ struct SKP09Karnesi: View {
             ForEach(Array(t.sayilar.enumerated()), id: \.offset) { _, s in
                 SKKotasyonSatiri(etiket: s.etiket, deger: s.deger, degerRengi: s.deger == "—" ? .rdlSoluk : Self.renk(s.rol))
             }
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close")) {
                 SKRozet(metin: t.rozet.metin.buyukHarf(.dil), renk: Self.renk(t.rozet.rol))
             }
             .padding(.top, normalizeHeight(4))

@@ -304,9 +304,7 @@ struct SKP07TurDefteri: View {
             kaymaTaban: sabitler["KAYMA_TABAN"]?.deger.sayi, kilitSn: sabitler["KILIT_SN"]?.deger.sayi,
             merdiven: SKP07KarneSunum.merdiven(sabitler["MERDIVEN"]?.deger), saatDilimi: .current, soz: .uygulama) {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
-                    Text(verbatim: d.baslik).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    Spacer(minLength: 0)
+                SKKarneBasligi(metin: d.baslik) {
                     Text(verbatim: d.dolum).rdlYazi(.etiket).monospacedDigit().foregroundStyle(Color.rdlSoluk).skTekSatir()
                 }
                 ForEach(d.pariteler, id: \.sembol) { p in
@@ -357,8 +355,7 @@ struct SKP07TurDefteri: View {
     /// Kare 4 «Guess vs book»: parite başına tahmin → gerçek ve log iz (tahmin vurgu ▮ · gerçek zarar ▮).
     private func izKarti(_ d: SKP07KarneSunum.Tur) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(verbatim: AppLocale.t("sk.train.p07.karne.izBaslik", value: "Guess vs book"))
-                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p07.karne.izBaslik", value: "Guess vs book"))
             ForEach(d.pariteler, id: \.sembol) { p in
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     if let tg = p.satirlar.first {

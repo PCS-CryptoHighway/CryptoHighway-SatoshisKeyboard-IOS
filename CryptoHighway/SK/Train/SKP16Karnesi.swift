@@ -284,12 +284,12 @@ struct SKP16Karnesi: View {
             }
             Rectangle().fill(Color.rdlCizgi).frame(height: 1)
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(verbatim: k5.baslik).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                SKKarneBasligi(metin: k5.baslik)
                 // Pilot kare 5 `.uc`: üç büyük değer, etiket üstte (P10 emsali). #451: ortak `SKBuyukUclu` (sığmazsa üçü alt
                 // alta; AX1 TR «TEMBEL İS…» kesik, EN «YOUR HITS LAZY HITS» bitişikti).
                 SKBuyukUclu(kolonlar: k5.uclu.map { SKBuyukUclu.Kolon(etiket: $0.etiket, deger: $0.deger.metin, renk: Self.renk($0.deger.rol)) })
                 .padding(.bottom, normalizeHeight(4))
-                Text(verbatim: k5.turKarnesiBaslik).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+                SKKarneBasligi(metin: k5.turKarnesiBaslik)
                 ForEach(Array(k5.karne.enumerated()), id: \.offset) { _, s in
                     if s.genis {
                         // Pilot `.genis` (:828, BRIF-488 A1): değer etiketin altında tam satır — TR «HAYIR · tembel seçimin
@@ -348,9 +348,8 @@ struct SKP16Karnesi: View {
     }
 
     private func basliklar(_ m: String, rozet: String) -> some View {
-        HStack(spacing: normalizeWidth(6)) {
-            Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-            Spacer(minLength: 0)
+        // #454: ortak karne başlığı (pilot `kart-bas`; P01–P18 tek rol).
+        SKKarneBasligi(metin: m) {
             SKRozet(metin: rozet, renk: .rdlSoluk)
         }
     }

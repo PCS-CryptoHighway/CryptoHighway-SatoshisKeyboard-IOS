@@ -346,8 +346,7 @@ struct SKP12Karnesi: View {
     private func defter(simdiMs: Double) -> some View {
         let d = SKP12KarneSunum.defter(karne, hedef: hedef, acikGirisMs: acikGirisMs, acikVar: acikVar, simdiMs: simdiMs, soz: .uygulama)
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(verbatim: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))
-                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))
             // #446 ek (rol kuralı): defter `SKDefterIzgarasi` — pilot `.dft` sabit sütunları (16 · 44 · 54 · 44 px) yok,
             // sütunlar doğal eninde; NET esnek ve sağa dayalı (pilot `1fr .r`), # · ⇥ solda. Kesme / küçültme yok.
             SKDefterIzgarasi(basliklar: Self.basliklar,
@@ -387,10 +386,7 @@ struct SKP12Aynasi: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p12.ayna", value: "Loss mirror"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p12.ayna", value: "Loss mirror")) {
                 SKRozet(metin: ayna.rozet, renk: .rdlSoluk)
             }
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
