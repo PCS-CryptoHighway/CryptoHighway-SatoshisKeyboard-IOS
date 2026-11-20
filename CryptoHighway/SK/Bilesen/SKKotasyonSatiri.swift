@@ -151,6 +151,61 @@ struct SKBirimListesi: View {
 }
 // SK-BIRIM-LISTESI:SON
 
+// SK-DEFTER-IZGARASI:BAS
+/// #446 ek (TF 2017 son tarama 8 AX1 EN P18 «N SHARE» bitişik): pilot `.defter` ızgarası (P15 / P16 karne, P18 piyasa
+/// tablosu — tek rol). Önce sayı sütunları SABİT genişlikteydi (40 / 48 / 64 / 84 pt); AX1'de başlık sütundan taşıp
+/// komşusuna yapışıyor ya da 0,76'ya küçülüyordu. Şimdi tek `Grid`: sayı sütunları DOĞAL eninde, sağa dayalı, sütun arası
+/// 12 pt (P03 üçlüsü kalıbı); ilk sütun kalan eni alır ve SARAR. Başlık satırı da aynı sütunlarda. Kesme / küçültme yok.
+struct SKDefterIzgarasi: View {
+    struct Hucre {
+        let metin: String
+        let renk: Color
+    }
+
+    let basliklar: [String]
+    let satirlar: [[Hucre]]
+
+    var body: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: normalizeWidth(12), verticalSpacing: normalizeHeight(4)) {
+            GridRow {
+                ForEach(Array(basliklar.enumerated()), id: \.offset) { i, m in
+                    hucre(m, .rdlSoluk, i: i, rol: .etiket)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            ForEach(Array(satirlar.enumerated()), id: \.offset) { _, s in
+                GridRow {
+                    ForEach(Array(s.enumerated()), id: \.offset) { i, c in
+                        hucre(c.metin, c.renk, i: i, rol: i == 0 ? .etiket : .satirMetni)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func hucre(_ m: String, _ renk: Color, i: Int, rol: RDLYaziRolu) -> some View {
+        if i == 0 {
+            Text(verbatim: m)
+                .rdlYazi(rol)
+                .monospacedDigit()
+                .foregroundStyle(renk)
+                .skSatirSarar()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(verbatim: m)
+                .rdlYazi(rol)
+                .monospacedDigit()
+                .foregroundStyle(renk)
+                .skTekSatir()
+                .fixedSize()   // doğal en: ölçek tabanına hiç inmez, komşu sütuna yapışmaz
+                .gridColumnAlignment(.trailing)
+        }
+    }
+}
+// SK-DEFTER-IZGARASI:SON
+
 // SK-KOTASYON-SARAR:BAS
 /// #443: kotasyon etiketinin sarma ortamı. Varsayılan `false` (Terminal / LSA / LFK satırları tek satır sözleşmesinde);
 /// Train dünyası (`SKDunyaSekmesi`, `dunya == .train`) ve Train vitrin kökleri `true` kurar.

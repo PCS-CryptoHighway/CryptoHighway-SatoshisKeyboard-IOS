@@ -267,13 +267,11 @@ struct SKP15Karnesi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 baslik(k.akisBaslik)
-                tabloSatiri(k.akisSutunlari.map { SKP15KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
-                ForEach(Array(k.akisSatirlari.enumerated()), id: \.offset) { _, s in tabloSatiri(s) }
+                tablo(k.akisSutunlari, k.akisSatirlari)
             }
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 baslik(k.secimBaslik)
-                tabloSatiri(k.secimSutunlari.map { SKP15KarneSunum.Hucre(metin: $0, rol: .soluk) }, baslik: true)
-                ForEach(Array(k.secimSatirlari.enumerated()), id: \.offset) { _, s in tabloSatiri(s) }
+                tablo(k.secimSutunlari, k.secimSatirlari)
                 ForEach(Array(k.ozet.enumerated()), id: \.offset) { _, s in
                     SKKotasyonSatiri(etiket: s.etiket, deger: s.deger.metin, degerRengi: Self.renk(s.deger.rol))
                 }
@@ -311,20 +309,10 @@ struct SKP15Karnesi: View {
         Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
     }
 
-    /// Pilot `.defter` ızgarası: ilk hücre solda esnek, kalanlar sağa dayalı sabit sütun (P11a ölçüm dersi: sabit genişlik).
-    private func tabloSatiri(_ h: [SKP15KarneSunum.Hucre], baslik: Bool = false) -> some View {
-        HStack(spacing: normalizeWidth(6)) {
-            ForEach(Array(h.enumerated()), id: \.offset) { i, c in
-                Text(verbatim: c.metin)
-                    .rdlYazi(baslik || i == 0 ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(baslik ? Color.rdlSoluk : Self.renk(c.rol))
-                    .skTekSatir()
-                    .frame(width: i == 0 ? nil : normalizeWidth(h.count > 3 ? 40 : 84), alignment: i == 0 ? .leading : .trailing)
-                    .frame(maxWidth: i == 0 ? .infinity : nil, alignment: .leading)
-            }
-        }
-        .accessibilityElement(children: .combine)
+    /// Pilot `.defter` ızgarası → `SKDefterIzgarasi` (#446 ek: sabit sütun eni yok, P16 / P18 ile tek rol).
+    private func tablo(_ basliklar: [String], _ satirlar: [[SKP15KarneSunum.Hucre]]) -> some View {
+        SKDefterIzgarasi(basliklar: basliklar,
+                         satirlar: satirlar.map { $0.map { SKDefterIzgarasi.Hucre(metin: $0.metin, renk: Self.renk($0.rol)) } })
     }
 
     static func renk(_ r: SKP15KarneSunum.Rol) -> Color {

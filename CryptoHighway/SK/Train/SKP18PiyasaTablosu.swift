@@ -36,18 +36,18 @@ struct SKP18PiyasaTablosu: View {
                     rozet
                 }
             }
-            satir([AppLocale.t("sk.train.p18.tablo.okuma", value: "READING"), "N", AppLocale.t("sk.train.p16.tablo.pay", value: "SHARE")],
-                  renk: [.rdlSoluk, .rdlSoluk, .rdlSoluk], baslik: true)
-            ForEach(SKTrainAkisOkuma.allCases, id: \.self) { o in
+            // #446 ek: tablo `SKDefterIzgarasi` (P15/P16 karne ile tek rol) — «N SHARE» AX1'de bitişik değil.
+            SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p18.tablo.okuma", value: "READING"), "N", AppLocale.t("sk.train.p16.tablo.pay", value: "SHARE")],
+                             satirlar: SKTrainAkisOkuma.allCases.map { o in
                 let n = sayim?.okuma[o]
-                satir([SKP18Sunum.okumaAdi(o), n.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—",
-                       SKP18PiyasaSayimi.payMetni(onizleme?.piyasaPayi?.oran(o), dil: dil)],
-                      renk: [.rdlMetin, (n ?? 0) > 0 ? .rdlMetin : .rdlSoluk, .rdlSoluk])
-            }
-            if let k = sayim?.kesik, k > 0 {
-                satir([AppLocale.t("sk.train.p18.kesik", value: "BREAK"), SKSayi.sayi(Double(k), hane: 0, dil: dil), "—"],
-                      renk: [.rdlVurgu, .rdlMetin, .rdlSoluk])
-            }
+                return [SKDefterIzgarasi.Hucre(metin: SKP18Sunum.okumaAdi(o), renk: .rdlMetin),
+                        SKDefterIzgarasi.Hucre(metin: n.map { SKSayi.sayi(Double($0), hane: 0, dil: dil) } ?? "—", renk: (n ?? 0) > 0 ? .rdlMetin : .rdlSoluk),
+                        SKDefterIzgarasi.Hucre(metin: SKP18PiyasaSayimi.payMetni(onizleme?.piyasaPayi?.oran(o), dil: dil), renk: .rdlSoluk)]
+            } + (sayim.flatMap { $0.kesik > 0 ? $0.kesik : nil }.map { k in
+                [[SKDefterIzgarasi.Hucre(metin: AppLocale.t("sk.train.p18.kesik", value: "BREAK"), renk: .rdlVurgu),
+                  SKDefterIzgarasi.Hucre(metin: SKSayi.sayi(Double(k), hane: 0, dil: dil), renk: .rdlMetin),
+                  SKDefterIzgarasi.Hucre(metin: "—", renk: .rdlSoluk)]]
+            } ?? []))
         }
         .task(id: seferId) { await dongu() }
     }
@@ -59,22 +59,6 @@ struct SKP18PiyasaTablosu: View {
             .foregroundStyle(Color.rdlSoluk)
             .skTekSatir()
             .fixedSize()
-    }
-
-    /// P16 kare 4 tablo satırıyla aynı rol: ilk sütun etiket (sola), sayılar sağa dayalı sabit genişlikte, monospace.
-    private func satir(_ h: [String], renk: [Color], baslik: Bool = false) -> some View {
-        HStack(spacing: normalizeWidth(6)) {
-            ForEach(Array(h.enumerated()), id: \.offset) { i, m in
-                Text(verbatim: m)
-                    .rdlYazi(baslik || i == 0 ? .etiket : .satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(renk[i])
-                    .skTekSatir()
-                    .frame(width: i == 0 ? nil : normalizeWidth(64), alignment: i == 0 ? .leading : .trailing)
-                    .frame(maxWidth: i == 0 ? .infinity : nil, alignment: .leading)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     #if DEBUG
