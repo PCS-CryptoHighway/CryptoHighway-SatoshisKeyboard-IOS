@@ -16,7 +16,7 @@ değerinden — `sk_pnl_renk_guard` R4'tedir (tek kapı `SKSanalDolar.pnlYuzdesi
       (`"-" + SKSanalDolar…`); karnenin «Ücretler» satırı `SKSanalDolar.pnl(-abs(…))`.
   T · Tahta satırı (eksiltme): satır DTO'su sunucunun `side` + `position {entryPrice, ageMs, pnlPct}`
       alanlarını çözer (probe: yeni ve ESKİ gövde); ana satırın oku ve rengi taraftan; ayrıntı
-      `SKTahtaSatiriBicim.pozisyon` (mevcut sözler `sk.terminal.long/short` · `sk.terminal.poz.entry`,
+      `SKTahtaSatiriBicim.pozisyon` (mevcut sözler `sk.terminal.long/short` · `sk.terminal.poz.entryCumle` (KARAR 172),
       yaş `SKGecenSure.kisa`, yüzde `SKSanalDolar.yuzde`); kopya tarafı forma yazar.
   V · Vakum: dosyalar okunur, swiftc derler; bakamadım ≠ ihlal yok (çıkış 2).
 
@@ -216,7 +216,7 @@ def main() -> int:
         k.append("T DTO: tahta satırı `side` / `position` çözmüyor (sunucu yolluyor; eksiltme)")
     bicim = govde(tahta, "enum SKTahtaSatiriBicim")
     for parca, ad in (('"sk.terminal.long"', "LONG sözü"), ('"sk.terminal.short"', "SHORT sözü"),
-                      ('"sk.terminal.poz.entry"', "giriş sözü"), ("SKGecenSure.kisa(", "yaş biçimi"),
+                      ('"sk.terminal.poz.entryCumle"', "cümle içi giriş sözü (KARAR 172: etiket anahtarı `poz.entry` değil)"), ("SKGecenSure.kisa(", "yaş biçimi"),
                       ("SKSanalDolar.fiyat(", "fiyat biçimi"), ("SKSanalDolar.yuzde(", "yüzde biçimi")):
         if parca not in bicim:
             k.append(f"T AYRINTI: `SKTahtaSatiriBicim.pozisyon` {ad} ({parca}) taşımıyor")

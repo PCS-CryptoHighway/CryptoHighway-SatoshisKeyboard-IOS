@@ -4313,18 +4313,18 @@
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "AÇIK POZİSYONLAR";
 "sk.terminal.poz.bos" = "Açık pozisyon yok. Klavye serin, bekliyor.";
-"sk.terminal.poz.entry" = "giriş";
-"sk.terminal.poz.mark" = "mark";
-"sk.terminal.poz.liq" = "lik";
-"sk.terminal.poz.odenen" = "ödenen maliyet";
-"sk.terminal.poz.odunc" = "borçlanma";
-"sk.terminal.poz.trail" = "izleyen stop";
+"sk.terminal.poz.entry" = "Giriş";
+"sk.terminal.poz.mark" = "Mark";
+"sk.terminal.poz.liq" = "Likidasyon";
+"sk.terminal.poz.odenen" = "Ödenen maliyet";
+"sk.terminal.poz.odunc" = "Borçlanma";
+"sk.terminal.poz.trail" = "İzleyen stop";
 "sk.terminal.poz.trailPct" = "TRAIL %";
 /* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
 "terminal.perHour" = "%@ / sa";
 /* Blok 201: emir paneli dipnotu — web terminalScreen:order.optional (TRAILING STOP altı, ⓘ terminal.orders). */
 "terminal.order.optional" = "Zarar durdur, kâr al ve izleyen stop isteğe bağlıdır";
-"sk.terminal.poz.size" = "büyüklük";
+"sk.terminal.poz.size" = "Büyüklük";
 "sk.terminal.poz.guncelle" = "EMİRLERİ GÜNCELLE";
 "sk.terminal.poz.kapat" = "KAPAT";
 "sk.terminal.poz.likYakin" = "Likidasyon yakın · %@ kaldı";
@@ -4597,6 +4597,7 @@
 "sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.";
 "sk.terminal.hata.sayi" = "Düz bir sayı gir — binlik ayırıcı yok, sembol yok.";
 "sk.terminal.poz.sonIslem" = "Son işlem · KAPAT taze fiyatı bekliyor";
+"sk.terminal.poz.entryCumle" = "giriş";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";

@@ -232,25 +232,25 @@ struct SKPozisyonKarti: View {
         let p = { (v: Double?) -> String in v.map { SKSanalDolar.fiyat($0, dil: AppLocale.paraDili) } ?? "—" }
         return VStack(spacing: normalize(4)) {
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: p(pozisyon.entryPrice))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "mark"), deger: p(m?.fiyat))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: p(pozisyon.entryPrice))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.mark", value: "Mark"), deger: p(m?.fiyat))
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.size", value: "Size"), deger: SKSanalDolar.metin(pozisyon.sizeUsd, dil: AppLocale.paraDili))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"),
                                  // TF 2009 K2: tek kaynak sunucu — form (`SKKotasyonDTO.liqPrice`) ile
                                  // aynı kaynak sınıfı ve aynı biçimleyici (`SKSanalDolar.fiyat`).
                                  deger: p(pozisyon.liqPrice),
                                  bilgi: "terminal.liquidation", degerRengi: .rdlZarar)
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "costs paid"),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odenen", value: "Costs paid"),
                                  deger: SKSanalDolar.metin(odenen, dil: AppLocale.paraDili), bilgi: "terminal.costs")
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "borrow so far"),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.odunc", value: "Borrow so far"),
                                  deger: m.map { SKSanalDolar.metin($0.odunc, dil: AppLocale.paraDili) } ?? "—", bilgi: "terminal.costs")
             }
             if pozisyon.trailPct != nil {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "trailing stop at"),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.trail", value: "Trailing stop at"),
                                  deger: p(SKPerpsKotasyon.trailDurusFiyati(cekirdek)), bilgi: "terminal.orders")
             }
         }
@@ -395,8 +395,8 @@ private struct SKClassicPozisyonSatiri: View {
                     .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
             }
             HStack(spacing: normalize(16)) {
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili))
-                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "liq"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.entry", value: "Entry"), deger: SKSanalDolar.fiyat(pozisyon.entryPrice, dil: AppLocale.paraDili))
+                SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.poz.liq", value: "Liquidation"), deger: SKSanalDolar.fiyat(pozisyon.liqPrice, dil: AppLocale.paraDili),
                                  degerRengi: .rdlZarar)
             }
             SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.classic", value: "Classic position · managed in the Classic view"))
