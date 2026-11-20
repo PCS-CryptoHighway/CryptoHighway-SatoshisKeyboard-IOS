@@ -24,7 +24,7 @@ CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboa
 CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.leaderboard/prototip	onay 94-S	11e44738fc0d	9f86a7703362
 CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.offer/nasil[3]	onay 94-S	6626eb52610e	7427d392a0f1
 CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.result/nasil[0]	onay 94-S	56339c9077c9	bf51c2643184
-CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.result/prototip	onay 94-S	6340c6d7732b	a6abfb45d9c7
+CryptoHighway/SK/Bilgi/icerik-tr/strike.icerik.tr.json	sayfalar/strike.result/prototip	onay 94-S + #418 (canlı dil: inkâr cümlesi kalktı, Server ddce6733)	9f3ec2dbf072	b9133a173b34
 CryptoHighway/SK/Bilgi/icerik-tr/transparency.icerik.tr.json	sayfalar/transparency.locked/nasil[0]	onay 94-S + 257	b6b3f5fd5c64	100d69d5ce5e
 CryptoHighway/SK/Bilgi/icerik-tr/transparency.icerik.tr.json	sayfalar/transparency.stock/nasil[0]	onay 94-S + 257	f98b29cfbc73	e51afd0e6e06
 CryptoHighway/SK/Bilgi/icerik-tr/vote.icerik.tr.json	sayfalar/vote.weight/nasil[0]	onay 94-S + 257	20ac0dd23223	0bf7ca7599b9
