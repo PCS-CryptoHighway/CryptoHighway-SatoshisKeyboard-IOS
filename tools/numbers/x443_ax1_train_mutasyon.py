@@ -37,7 +37,14 @@ P12K = U / "SK/Train/SKP12Karnesi.swift"
 P17K = U / "SK/Train/SKP17Karnesi.swift"
 P14K = U / "SK/Train/SKP14Kosu.swift"
 BOLGE = U / "SK/Train/Kalip/SKKalipBolge.swift"
-KORUNAN = [P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
+DEFTER = U / "SK/Train/SKDefter.swift"
+KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
+P18K = U / "SK/Train/SKP18Karnesi.swift"
+P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
+P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
+P07K = U / "SK/Train/SKP07Karnesi.swift"
+P09K = U / "SK/Train/SKP09Karnesi.swift"
+KORUNAN = [DEFTER, KALIPK, P18K, P11O, P10O, P07K, P09K, P10K, P10P, P11K, P12K, P17K, P14K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, SINYAL, KABUK, KOORD, P18T, AKIS, TURD, P15K, P16K]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -144,8 +151,8 @@ MUT = [
     ("M65 P17 elle GridRow", P17K, "        SKDefterIzgarasi(basliklar: baslik.map", "        GridRow { }\n        SKDefterIzgarasi(basliklar: baslik.map", "R11"),
     ("M66 P11 eski defter satırı", P11K, "            SKDefterIzgarasi(basliklar: Self.basliklar,", "            SKP11DefterSatiri(basliklar: Self.basliklar,", "R11"),
     ("M67 P12 eski defter satırı", P12K, "            SKDefterIzgarasi(basliklar: Self.basliklar,", "            SKP12DefterSatiri(basliklar: Self.basliklar,", "R11"),
-    ("M68 P12 sabit sütun (sabit en + tek satır)", P12K, ".rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n            // #446 ek",
-     ".rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n                .frame(width: normalizeWidth(54), alignment: .trailing)\n            // #446 ek", "R11"),
+    ("M68 P12 sabit sütun (sabit en + tek satır)", P12K, 'SKKarneBasligi(metin: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))\n            // #446 ek',
+     'SKKarneBasligi(metin: AppLocale.t("sk.train.p12.defter", value: "Round ledger"))\n            Text(verbatim: "#").rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n                .frame(width: normalizeWidth(54), alignment: .trailing)\n            // #446 ek', "R11"),
     ("M69 P04 ızgarasız", BOLGE, "SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "SKEskiTablo(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "R11"),
     ("M70 P04 elle Grid", BOLGE, "                SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"",
      "                Grid { GridRow { } }\n                SKDefterIzgarasi(basliklar: [AppLocale.t(\"sk.train.p04.tablo.bolge\"", "R11"),
@@ -153,6 +160,48 @@ MUT = [
      "value: \"FILL LOG\"))\n                    .rdlYazi(.etiket).foregroundStyle(Color.rdlSoluk).skTekSatir().frame(width: normalizeWidth(40))", "R11"),
     ("M72 ızgara sayıları sola dayalı", KOT, "solaDayali.contains(i) ? .leading : .trailing", "solaDayali.contains(i) ? .leading : .leading", "R10"),
     ("M73 ızgara esnek varsayılanı yok", KOT, "var esnek: Set<Int> = [0]", "var esnek: Set<Int> = []", "R10"),
+    # #453 — defter satırı (D1) · Train durum cümlesi (D2)
+    ("M90 defter satırı yeniden tek satır HStack", DEFTER, "            SKDefterIkiYan(sol: { sarar in\n                ForEach(Array(sol.enumerated())",
+     "            HStack(spacing: normalizeWidth(8)) { }\n            SKEskiIkiYan(sol: { sarar in\n                ForEach(Array(sol.enumerated())", "D1"),
+    ("M91 defter parçası küçülür (skTekSatir)", DEFTER, "                .foregroundStyle(parca.rol.renk)\n                .skSatirSarar(dogalEn: !sarar)",
+     "                .foregroundStyle(parca.rol.renk)\n                .skTekSatir()", "D1"),
+    ("M91b iki hâlli sözleşme küçültür", IKI, "            .fixedSize(horizontal: dogalEn, vertical: true)", "            .fixedSize(horizontal: dogalEn, vertical: true).lineLimit(1)", "D1"),
+    ("M92 iki yan sığmazsa alta inmez", DEFTER, "            VStack(alignment: .leading, spacing: normalizeHeight(2)) {\n                ViewThatFits(in: .horizontal) {",
+     "            VStack(alignment: .leading, spacing: normalizeHeight(2)) {\n                Group {", "D1"),
+    ("M93 sağ grup alt satırda sağa dayalı değil", DEFTER, "VStack(alignment: .trailing, spacing: normalizeHeight(2)) { sag(true) }",
+     "VStack(alignment: .leading, spacing: normalizeHeight(2)) { sag(false) }", "D1"),
+    ("M94 dolum satırı tek satır", DEFTER, "        // #453: tur satırıyla aynı iki yan düzen (AX1'de sığmazsa ücret alt satıra; kesme / küçültme yok).\n        SKDefterIkiYan(",
+     "        HStack { }\n        SKEskiSatir(", "D1"),
+    ("M95 funding tutarı küçülür", DEFTER, "                    .foregroundStyle(SKTrainPara.renk(tutar))\n                    .skSatirSarar(dogalEn: !sarar)",
+     "                    .foregroundStyle(SKTrainPara.renk(tutar))\n                    .skSatirSarar(dogalEn: !sarar).minimumScaleFactor(0.76)", "D1"),
+    ("M96 durum cümlesi Train'de sarmaz", IKI, "        if sarar || trainSarar {", "        if sarar {", "D2"),
+    ("M97 P11 ölçümü dikey sabitsiz", P11O, "                    .frame(width: w)\n                    .fixedSize(horizontal: false, vertical: true)\n",
+     "                    .frame(width: w)\n", "D2"),
+    ("M98 P11 ölçümü Train ortamsız", P11O, "                    .environment(\\.skKotasyonEtiketiSarar, true)\n", "", "D2"),
+    # #454 — karne başlık rolü (B1)
+    ("M100 karne başlığı tek satır (küçülür)", KALIPK, "                .foregroundStyle(Color.rdlMetin)\n                .skSatirSarar()\n            Spacer(minLength: 0)",
+     "                .foregroundStyle(Color.rdlMetin)\n                .skTekSatir()\n            Spacer(minLength: 0)", "B1"),
+    ("M101 karne başlığı kart başlığı rolü", KALIPK, "            Text(verbatim: metin)\n                .rdlYazi(.satirMetni)",
+     "            Text(verbatim: metin)\n                .rdlYazi(.kartBasligi)", "B1"),
+    ("M102 karne başlığı gri", KALIPK, "                .foregroundStyle(Color.rdlMetin)\n                .skSatirSarar()", "                .foregroundStyle(Color.rdlSoluk)\n                .skSatirSarar()", "B1"),
+    ("M103 P18 «Fark turu» kalın", P18K, '            SKKarneBasligi(metin: AppLocale.t("sk.train.p18.karne.baslik", value: "Delta round")) {',
+     '            Text(AppLocale.t("sk.train.p18.karne.baslik", value: "Delta round")).rdlYazi(.kartBasligi)\n            SKKarneBasligi(metin: "") {', "B1"),
+    ("M104 P18 «OKUMALARIN» gri etiket", P18K, '        SKKarneBasligi(metin: AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads")).padding(.top, normalizeHeight(4))',
+     '        Text(verbatim: AppLocale.t("sk.train.p18.defter.okuma", value: "Your reads")).rdlYazi(.etiket)', "B1"),
+    ("M105 P15 başlık yardımcısı ortaksız", P15K, "        SKKarneBasligi(metin: m)\n", "        Text(verbatim: m).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()\n", "B1"),
+    ("M106 P16 tur özeti ortaksız", P16K, "                SKKarneBasligi(metin: k5.baslik)", "                Text(verbatim: k5.baslik).rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()", "B1"),
+    ("M107 P09 «Tur kapanışı» elle", P09K, '            SKKarneBasligi(metin: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close")) {',
+     '            Text(verbatim: AppLocale.t("sk.train.p09.turKapanisi", value: "Round close"))\n            SKKarneBasligi(metin: "") {', "B1"),
+    ("M108 P07 başlık elle", P07K, '            SKKarneBasligi(metin: AppLocale.t("sk.train.p07.karne.izBaslik", value: "Guess vs book"))',
+     '            Text(verbatim: AppLocale.t("sk.train.p07.karne.izBaslik", value: "Guess vs book")).rdlYazi(.satirMetni)', "B1"),
+    ("M109 ortak başlık özel", KALIPK, "struct SKKarneBasligi<Sag: View>: View {", "private struct SKKarneBasligi<Sag: View>: View {", "B1"),
+    # #455 — P10 tahmin defteri ızgarası (I1)
+    ("M110 birim ideali satır eni", KOT, "        guard let w = proposal.width else { return (enDar, enDar) }", "        guard let w = proposal.width else { return (dogal, enDar) }", "I1"),
+    ("M111 P10 defteri birimsiz", P10K, "esnek: [1], solaDayali: [0, 1], birimli: [0, 1])", "esnek: [1], solaDayali: [0, 1])", "I1"),
+    ("M112 P10 saat tek parça", P10K, "Self.saatBirimleri(s.saat)", "s.saat", "I1"),
+    ("M113 yığında çift sağa yaslı", KOT, "                        } else if solaDayali.contains(i), i >= basliklar.count || basliklar[i].isEmpty {",
+     "                        } else if false {", "I1"),
+    ("M114 birimli dal yok", KOT, "        if birimli.contains(i) {", "        if false {", "I1"),
     ("M80 P10 tahmin defteri eski satır", P10K, "                SKDefterIzgarasi(basliklar: [],\n", "                SKP10DefterSatiri(basliklar: [],\n", "R11"),
 ]
 

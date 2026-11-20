@@ -52,6 +52,21 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      P10 `satir(_ cift:` · `SKP10DefterSatiri` · P17 / P04 elle `GridRow`) yok; P10 tahmin defteri (pilot `.olay`) başlıksız ızgara; P10 `veri` hücresi yarı kalın. TARAMA: Train yığınında
      (`SK/Train/**`) `skTekSatir` ile SABİT `frame(width:` yan yana gelen hücre yok (karne sütunu geri gelirse kırmızı);
      istisna yalnız başka rol: P05 ölçer satırı (çubuklu gösterge, denetci-3).
+  D1 DEFTER SATIRI (#453, TF 2017 son tarama 9 b6dfcdc5 AX1 P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…») — `SKDefter`
+     tur satırı (`.sutunlar`), dolum ve funding satırları TEK düzen `SKDefterIkiYan`: `ViewThatFits` — parçalar doğal
+     eninde yan yana (`lineLimit(1)` + `fixedSize`) ya da sol grup üstte, sağ grup altında sağa dayalı; grup kendi içinde
+     de sığmazsa parçalar alt alta (`skSatirSarar`). `SKDefter.swift`'te `skTekSatir` / `minimumScaleFactor` yok.
+  D2 DURUM CÜMLESİ TRAIN'DE SARAR (#453 ek, P11 tur bileti AX1 «Kilitlendi. Bu turu yalnız fiyat kapatır.…») —
+     `SKYuzeyDurumu` Train ortamını (`skKotasyonEtiketiSarar`) okur, `sarar || trainSarar` dalında sarar; P10 / P11 ölçüm
+     kökleri ortamı kurar, P11 ölçümü dikey `fixedSize` (P10 emsali; yoksa ImageRenderer tek satır yazıyı küçültür).
+  B1 KARNE BAŞLIK ROLÜ (#454, son tarama 9: P15 «Seçimlerin» küçük · P18 «OKUMALARIN» gri etiket · P18 «Fark turu»
+     kalın) — TEK bileşen `SKKarneBasligi` (pilot `.kart-bas`): `.satirMetni` + `rdlMetin`, karışık harf, `skSatirSarar`
+     (küçültme yok), sağ öğe doğal eninde. P01–P18 karnelerinin bölüm / tablo / tur özeti başlıkları (anahtar listesi
+     `KARNE_BASLIKLARI`) yalnız `SKKarneBasligi(metin:` içinde; karne dosyalarında `.rdlYazi(.kartBasligi)` yok; P18
+     `etiket(` yardımcısı yok; P15 / P16 yardımcıları ortak bileşene bağlı. Vakum: ≥ `ASGARI_KARNE_BASLIGI` çağrı.
+  I1 P10 TAHMİN DEFTERİ IZGARASI (#455, 402 pt L'de 4 satırlık yığın) — `SKDefterIzgarasi.birimli` sütunları
+     `SKBirimIdealDuzeni` ile ölçülür (ideal / en dar en = en uzun okuma birimi); P10 defteri `birimli: [0, 1]`, saat
+     `saatBirimleri` (gün · saat iki birim), çift `SKOkumaBirimi.bir`; yığında başlıksız sola dayalı hücre solda.
   (L1 LFA ray alt yazısı #447'de `x447_lfa_ray_guard`a taşındı: ray sabit geometri, tavanlı ölçek.)
   V1 VAKUM — dosyalar okunur, çıpalar bulunur.
 
@@ -91,6 +106,18 @@ DOSYALAR = [P10K, P10P, P11K, P12K, P17K, BOLGE, P16P, IKI, OYN, KART, KOKU, YUZ
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
+DEFTER = U / "SK/Train/SKDefter.swift"
+KALIPK = U / "SK/Train/SKKalipKarnesi.swift"
+P18K = U / "SK/Train/SKP18Karnesi.swift"
+P11O = U / "SK/Train/SKP11GenislikOlcumu.swift"
+P10O = U / "SK/Train/SKP10GenislikOlcumu.swift"
+ASGARI_KARNE_BASLIGI = 22
+# #454: karne bölüm / tablo / tur özeti başlıkları (pilot `.kart-bas`) — her biri yalnız `SKKarneBasligi(metin:` içinde.
+KARNE_BASLIKLARI = ("sk.train.p01.defter", "sk.train.p03.defter", "sk.train.p03.almadiginDefter", "sk.train.p05.sayilar",
+                    "sk.train.p07.karne.izBaslik", "sk.train.p09.okumalarin", "sk.train.p09.turKapanisi",
+                    "sk.train.p10.defter.baslik", "sk.train.p10.karne.baslik", "sk.train.p10.tablo.baslik",
+                    "sk.train.p12.defter", "sk.train.p12.ayna", "sk.train.p17.okumalarin", "sk.train.p18.karne.baslik",
+                    "sk.train.p18.defter.okuma", "sk.train.p18.defter.piyasa")
 
 KUCULTME = (".skTekSatir()", ".lineLimit(", ".minimumScaleFactor(")
 
@@ -153,7 +180,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "D1", "D2", "B1", "I1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -489,6 +516,8 @@ def main() -> int:
     if sabit_say < 60:
         yasa["V1"].append(f"R11 taraması {sabit_say} Train dosyası gördü (< 60) — tarama daraldı")
 
+    yasa_453_455(yasa)
+
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
         print("🔴 x443_ax1_train")
@@ -497,8 +526,115 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok")
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 büyük değer üçlüsü tek bileşen · R9 meta satırı · R10 defter ızgarası · R11 karne tablosu = ızgara, Train'de sabit sütun yok · "
+          "D1 defter satırı iki yan, kesilmez · D2 Train durum cümlesi sarar · B1 karne başlığı tek rol · I1 P10 tahmin defteri birimli ızgara")
     return 0
+
+
+def yasa_453_455(yasa: dict[str, list[str]]) -> None:
+    try:
+        t = {p: p.read_text(encoding="utf-8") for p in (DEFTER, KALIPK, P18K, P11O, P10O, IKI, KOT, P10K, P15K, P16K)}
+    except OSError as e:
+        yasa["V1"].append(f"#453–455 dosyası okunamadı: {e}")
+        return
+    y = {p: yorumsuz(k) for p, k in t.items()}
+
+    # D1 — defter satırı
+    d = y[DEFTER]
+    ik = blok(d, "struct SKDefterIkiYan", "\n}\n")
+    if ik is None:
+        yasa["V1"].append("SKDefter: SKDefterIkiYan yok")
+    else:
+        if ik.count("ViewThatFits(in: .horizontal)") < 3:
+            yasa["D1"].append("SKDefterIkiYan: yan yana / iki satır / grup içi alt alta `ViewThatFits` zinciri eksik")
+        if "sol(true)" not in ik or "sag(true)" not in ik or "alignment: .trailing" not in ik:
+            yasa["D1"].append("SKDefterIkiYan: sığmazsa sol grup üstte, sağ grup altında sağa dayalı değil")
+    for k in KUCULTME:
+        if k in d:
+            yasa["D1"].append(f"SKDefter.swift: `{k}` — defter satırı AX1'de küçülüp «…» ile kesilir")
+    if d.count(".skSatirSarar(dogalEn: !sarar)") < 7:
+        yasa["D1"].append("defter yazıları iki hâlli sözleşmeden (`skSatirSarar(dogalEn: !sarar)`) geçmiyor")
+    ik_sarar = blok(y[IKI], "func skSatirSarar(dogalEn: Bool) -> some View", "\n    }")
+    if ik_sarar is None or ".fixedSize(horizontal: dogalEn, vertical: true)" not in ik_sarar \
+            or any(k in ik_sarar for k in (".lineLimit(", ".minimumScaleFactor(", ".skTekSatir()")):
+        yasa["D1"].append("`skSatirSarar(dogalEn:)` doğal en / sarar değil ya da küçültür (`SK-SATIR-SARAR`)")
+    for ad, bas, son in (("tur satırı", "private struct SKDefterSatirGorunumu", "\n}\n"),
+                         ("dolum satırı", "private struct SKDolumSatiri", "private var yon"),
+                         ("funding satırı", "struct SKFundingSatiri", "private var anMetni")):
+        b = blok(d, bas, son)
+        if b is None:
+            yasa["V1"].append(f"SKDefter: {ad} bulunamadı")
+        elif "SKDefterIkiYan(" not in b or "HStack(" in b:
+            yasa["D1"].append(f"{ad}: `SKDefterIkiYan` değil (tek satır HStack AX1'de keser)")
+
+    # D2 — Train durum cümlesi
+    yd = blok(y[IKI], "struct SKYuzeyDurumu: View", "\n}\n")
+    if yd is None:
+        yasa["V1"].append("SKIkiKatman: SKYuzeyDurumu yok")
+    elif "@Environment(\\.skKotasyonEtiketiSarar) private var trainSarar" not in yd or "if sarar || trainSarar {" not in yd:
+        yasa["D2"].append("SKYuzeyDurumu Train ortamında sarmıyor (P11 bileti AX1 «…fiyat kapatır.…»)")
+    for p, ad in ((P11O, "P11 ölçümü"), (P10O, "P10 ölçümü")):
+        if ".environment(\\.skKotasyonEtiketiSarar, true)" not in y[p]:
+            yasa["D2"].append(f"{ad}: Train ortamı kurulmuyor (kare uygulamadaki gibi değil)")
+    if ".fixedSize(horizontal: false, vertical: true)" not in y[P11O]:
+        yasa["D2"].append("P11 ölçümü dikey `fixedSize` yok (ImageRenderer yazıyı ölçek tabanına indirir)")
+
+    # B1 — karne başlık rolü
+    kb = blok(y[KALIPK], "struct SKKarneBasligi<Sag: View>: View", "\n}\n")
+    if kb is None:
+        yasa["V1"].append("SKKalipKarnesi: SKKarneBasligi<Sag> yok (ortak başlık)")
+    else:
+        if ".rdlYazi(.satirMetni)" not in kb or "Color.rdlMetin" not in kb or ".skSatirSarar()" not in kb:
+            yasa["B1"].append("SKKarneBasligi: `.satirMetni` + `rdlMetin` + `skSatirSarar` değil (pilot `kart-bas`)")
+        for k in KUCULTME + (".kartBasligi", ".etiket", "buyukHarf"):
+            if k in kb:
+                yasa["B1"].append(f"SKKarneBasligi: `{k}` — başlık küçülür ya da başka rolde yazılır")
+    if "private struct SKKarneBasligi" in y[KALIPK]:
+        yasa["B1"].append("SKKarneBasligi özel (private) — öteki karneler ortak bileşene bağlanamaz")
+    karneler = sorted(TRAIN.glob("SK*Karnesi.swift"))
+    if len(karneler) < 13:
+        yasa["V1"].append(f"B1 taraması {len(karneler)} karne dosyası gördü (< 13)")
+    cagri = 0
+    for kp in karneler:
+        kod = yorumsuz(kp.read_text(encoding="utf-8"))
+        cagri += kod.count("SKKarneBasligi(metin:")
+        if ".rdlYazi(.kartBasligi)" in kod:
+            yasa["B1"].append(f"{kp.name}: karne başlığı `.kartBasligi` (P18 «Fark turu» kalın/büyük)")
+        for key in KARNE_BASLIKLARI:
+            i = kod.find(f'"{key}"')
+            while i >= 0:
+                bas = kod.rfind("\n", 0, i)
+                satir = kod[bas:kod.find("\n", i)]
+                if "SKKarneBasligi(metin:" not in satir and "soz.t(" not in satir:
+                    yasa["B1"].append(f"{kp.name}: «{key}» başlığı `SKKarneBasligi` dışında çiziliyor")
+                i = kod.find(f'"{key}"', i + 1)
+    if "private func etiket(" in y[P18K]:
+        yasa["B1"].append("SKP18Karnesi: gri etiket başlık yardımcısı duruyor («OKUMALARIN» büyük harf)")
+    for p, ad, cipa in ((P15K, "P15", "SKKarneBasligi(metin: m)"), (P16K, "P16", "SKKarneBasligi(metin: m)"),
+                        (P16K, "P16 tur özeti", "SKKarneBasligi(metin: k5.baslik)"),
+                        (P16K, "P16 tur karnesi", "SKKarneBasligi(metin: k5.turKarnesiBaslik)")):
+        if cipa not in y[p]:
+            yasa["B1"].append(f"{ad} karne başlığı ortak `SKKarneBasligi` değil")
+    if cagri < ASGARI_KARNE_BASLIGI:
+        yasa["V1"].append(f"B1: {cagri} `SKKarneBasligi` çağrısı (< {ASGARI_KARNE_BASLIGI}) — tarama daraldı")
+
+    # I1 — P10 tahmin defteri
+    kt = y[KOT]
+    bd = blok(kt, "struct SKBirimIdealDuzeni: Layout", "func explicitAlignment(")
+    if bd is None:
+        yasa["V1"].append("SKKotasyonSatiri: SKBirimIdealDuzeni yok")
+    elif "guard let w = proposal.width else { return (enDar, enDar) }" not in bd or "max(w, enDar)" not in bd:
+        yasa["I1"].append("SKBirimIdealDuzeni: ideal / en dar en en uzun birim değil (ızgara 402 pt L'de yığına düşer)")
+    if "var birimli: Set<Int> = []" not in kt or "if birimli.contains(i) {" not in kt or 'm.split(separator: " ").joined(separator: "\\n")' not in kt:
+        yasa["I1"].append("SKDefterIzgarasi: birimli sütun dalı yok")
+    if "} else if solaDayali.contains(i), i >= basliklar.count || basliklar[i].isEmpty {" not in kt:
+        yasa["I1"].append("SKDefterIzgarasi yığını: başlıksız sola dayalı hücre (P10 çifti) sağa yaslı")
+    p10 = y[P10K]
+    if "esnek: [1], solaDayali: [0, 1], birimli: [0, 1])" not in p10 or "Self.saatBirimleri(s.saat)" not in p10 \
+            or "SKOkumaBirimi.bir(s.cift)" not in p10:
+        yasa["I1"].append("P10 tahmin defteri birimli değil (saat «5 Kas 14:56» ızgarayı taşırır, 402 pt L'de 4 satırlık yığın)")
+    if "SKOkumaBirimi.bir(String(saat[..<ayrac]))" not in p10:
+        yasa["I1"].append("P10 `saatBirimleri`: gün bir birim değil")
 
 
 if __name__ == "__main__":

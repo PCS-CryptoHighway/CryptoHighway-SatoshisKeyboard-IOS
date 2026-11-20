@@ -275,6 +275,11 @@ struct SKDefterIzgarasi: View {
     var esnek: Set<Int> = [0]
     /// Sola dayalı sütunlar (pilot `.r` olmayanlar). Esnek ilk sütun her zaman solda; öteki sütunlar sağa dayalı.
     var solaDayali: Set<Int> = []
+    /// #455: OKUMA BİRİMLİ sütunlar — hücre yalnız birimlerin ARASINDAN sarar (birim içi boşluk U+00A0,
+    /// `SKOkumaBirimi.bir`); sütunun ideal ve en dar eni EN UZUN BİRİMİN eni (`SKBirimIdealDuzeni`). P10 tahmin defteri:
+    /// saat «5 Kas 14:56» → «5 Kas» / «14:56» iki birim, çift «BTC · ETH» tek birim. Esnek birimli sütun bu enin altına
+    /// ezilmez (eski `esnekAsgari` 64 değil, birimin doğal eni).
+    var birimli: Set<Int> = []
 
     /// Esnek sütunun ızgarada alacağı en dar en (altında yığına geçilir).
     static let esnekAsgari: CGFloat = 64
@@ -295,6 +300,10 @@ struct SKDefterIzgarasi: View {
                     ForEach(Array(s.enumerated()), id: \.offset) { i, c in
                         if i == 0 {
                             yiginDegeri(c, rol: satirRolu ?? .etiket)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } else if solaDayali.contains(i), i >= basliklar.count || basliklar[i].isEmpty {
+                            // #455: başlıksız SOLA DAYALI hücre (P10 tahmin defterinin çifti) yığında da solda.
+                            yiginDegeri(c, rol: satirRolu ?? .satirMetni)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         } else {
                             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
@@ -364,7 +373,25 @@ struct SKDefterIzgarasi: View {
 
     @ViewBuilder
     private func hucre(_ m: String, _ renk: Color, i: Int, rol: RDLYaziRolu, kalin: Bool = false) -> some View {
-        if esnek.contains(i) {
+        if birimli.contains(i) {
+            SKBirimIdealDuzeni(esnek: esnek.contains(i)) {
+                Text(verbatim: m)
+                    .rdlYazi(rol)
+                    .fontWeight(kalin ? .semibold : nil)
+                    .monospacedDigit()
+                    .foregroundStyle(renk)
+                    .skSatirSarar()
+                // Ölçü kopyası: her birim kendi satırında → ideal eni en uzun birimin eni.
+                Text(verbatim: m.split(separator: " ").joined(separator: "\n"))
+                    .rdlYazi(rol)
+                    .fontWeight(kalin ? .semibold : nil)
+                    .monospacedDigit()
+                    .fixedSize()
+                    .hidden()
+            }
+            .frame(maxWidth: esnek.contains(i) ? .infinity : nil, alignment: hiza(i) == .leading ? .leading : .trailing)
+            .gridColumnAlignment(hiza(i))
+        } else if esnek.contains(i) {
             Text(verbatim: m)
                 .rdlYazi(rol)
                 .fontWeight(kalin ? .semibold : nil)
@@ -385,6 +412,51 @@ struct SKDefterIzgarasi: View {
         }
     }
 }
+// SK-BIRIM-IDEALI:BAS
+/// #455: okuma birimli hücrenin ölçüsü. İlk alt görünüm çizilen yazı (sarar), ikincisi gizli ölçü kopyası (her birim ayrı
+/// satır). İdeal (öneri yok) ve en dar en = en uzun birim (+1 pt pay: birim kendi içinden harf harf bölünmesin); en geniş
+/// = yazının tek satır doğal eni (esnek sütunda öneri kadar). Sütun bu enin altına ezilmez, yazı kesilmez / küçülmez.
+struct SKBirimIdealDuzeni: Layout {
+    let esnek: Bool
+
+    private func olcu(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (en: CGFloat, enDar: CGFloat) {
+        guard let ana = subviews.first else { return (0, 0) }
+        let enDar = ((subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0) + 1).rounded(.up)
+        let dogal = max(enDar, ana.sizeThatFits(.unspecified).width)
+        guard let w = proposal.width else { return (enDar, enDar) }
+        return (esnek ? max(w, enDar) : min(max(w, enDar), dogal), enDar)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let ana = subviews.first else { return .zero }
+        let en = olcu(proposal, subviews).en
+        guard en.isFinite else { return ana.sizeThatFits(.unspecified) }
+        return CGSize(width: en, height: ana.sizeThatFits(ProposedViewSize(width: en, height: nil)).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+        for s in subviews.dropFirst() {
+            s.place(at: bounds.origin, anchor: .topLeading, proposal: .zero)
+        }
+    }
+
+    /// Hücre ilk satırının taban çizgisi Grid'in `.leadingFirstTextBaseline` hizasına katılsın.
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+                           subviews: Subviews, cache: inout ()) -> CGFloat? {
+        guard let ana = subviews.first else { return nil }
+        let boyut = ProposedViewSize(width: bounds.width, height: bounds.height)
+        if guide == .firstTextBaseline {
+            return ana.dimensions(in: boyut)[VerticalAlignment.firstTextBaseline] + bounds.minY
+        }
+        if guide == .lastTextBaseline {
+            return ana.dimensions(in: boyut)[VerticalAlignment.lastTextBaseline] + bounds.minY
+        }
+        return nil
+    }
+}
+// SK-BIRIM-IDEALI:SON
 // SK-DEFTER-IZGARASI:SON
 
 // SK-KOTASYON-SARAR:BAS

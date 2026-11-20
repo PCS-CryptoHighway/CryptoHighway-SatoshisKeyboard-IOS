@@ -335,24 +335,25 @@ struct SKP10Karnesi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             // Z1: sefer sürerken «Your guesses» oyun yüzeyinin (`SKKalipIkili`); burada yalnız biten seferde.
             if SKP10KarneSunum.defterGorunur(seferAcik: seferAcik) {
-                HStack(spacing: normalizeWidth(6)) {
-                    Text(verbatim: AppLocale.t("sk.train.p10.defter.baslik", value: "Your guesses"))
-                        .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                    Spacer(minLength: 0)
+                SKKarneBasligi(metin: AppLocale.t("sk.train.p10.defter.baslik", value: "Your guesses")) {
                     SKRozet(metin: k.turRozeti, renk: .rdlSoluk)
                 }
                 // #445 / #446 ek (AX1 P10 «13…» · «+0…» kesik): tahmin defteri de ortak `SKDefterIzgarasi` (pilot `.olay`:
                 // `auto minmax(0,1fr) auto auto` → çift esnek; saat · değer doğal eninde; sonuç rozeti). Sığmazsa yığın.
+                // #455 (TF 2017 son tarama 9: 402 pt L'de bile 4 satırlık yığın): bugün olmayan kilidin saati «5 Kas 14:56»
+                // ızgarayı ~28 pt taşırıyordu (saat 74 + çift 64 + değer 88 + «VOID · VERİ YOK» 118 + 3 × 12 > 356). Saat
+                // iki OKUMA BİRİMİ («5 Kas» · «14:56», birimler arasından sarar), çift tek birim (doğal eninin altına ezilmez):
+                // ızgaranın ideal eni en uzun birimden ölçülür → 402 pt L'de tablo; AX1'de yığın (çift solda).
                 SKDefterIzgarasi(basliklar: [],
                                  satirlar: k.defter.map { s in
-                                     [SKDefterIzgarasi.Hucre(metin: s.saat, renk: .rdlSoluk),
-                                      SKDefterIzgarasi.Hucre(metin: s.cift, renk: .rdlMetin),
+                                     [SKDefterIzgarasi.Hucre(metin: Self.saatBirimleri(s.saat), renk: .rdlSoluk),
+                                      SKDefterIzgarasi.Hucre(metin: SKOkumaBirimi.bir(s.cift), renk: .rdlMetin),
                                       SKDefterIzgarasi.Hucre(metin: s.deger.metin, renk: SKP10Karnesi.renk(s.deger.rol)),
                                       s.sonuc.metin == "—"
                                           ? SKDefterIzgarasi.Hucre(metin: "—", renk: .rdlSoluk)
                                           : SKDefterIzgarasi.Hucre(metin: s.sonuc.metin.buyukHarf(.dil), renk: SKP10Karnesi.renk(s.sonuc.rol), rozet: .cerceve)]
                                  },
-                                 satirRolu: .satirMetni, esnek: [1], solaDayali: [0, 1])
+                                 satirRolu: .satirMetni, esnek: [1], solaDayali: [0, 1], birimli: [0, 1])
                 if let bos = k.defterBos {
                     Text(verbatim: bos).rdlYazi(.satirMetni).foregroundStyle(Color.rdlSoluk)
                 }
@@ -370,12 +371,15 @@ struct SKP10Karnesi: View {
         }
     }
 
+    /// #455: «5 Kas 14:56» → «5 Kas» (U+00A0) + « » + «14:56»: gün ile saat ayrı okuma birimi; bugünkü kilit «14:56» aynen.
+    static func saatBirimleri(_ saat: String) -> String {
+        guard let ayrac = saat.lastIndex(of: " ") else { return saat }
+        return SKOkumaBirimi.bir(String(saat[..<ayrac])) + " " + saat[saat.index(after: ayrac)...]
+    }
+
     private func karneBolumu(_ k: SKP10KarneSunum.Kare5) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            HStack(spacing: normalizeWidth(6)) {
-                Text(verbatim: AppLocale.t("sk.train.p10.karne.baslik", value: "Round card"))
-                    .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
-                Spacer(minLength: 0)
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p10.karne.baslik", value: "Round card")) {
                 if let rozet = k.rozet {
                     SKRozet(metin: rozet.metin.buyukHarf(.dil), renk: Self.renk(rozet.rol))
                 }
@@ -443,8 +447,7 @@ struct SKP10Tablosu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(verbatim: AppLocale.t("sk.train.p10.tablo.baslik", value: "Your correlation table"))
-                .rdlYazi(.satirMetni).foregroundStyle(Color.rdlMetin).skTekSatir()
+            SKKarneBasligi(metin: AppLocale.t("sk.train.p10.tablo.baslik", value: "Your correlation table"))
             // #446 ek (rol kuralı): pilot `.defter` ızgarası `SKDefterIzgarasi` — sabit 44 pt sütun yok, P15 / P16 / P18 ile tek rol.
             SKDefterIzgarasi(basliklar: [AppLocale.t("sk.train.p10.tablo.cift", value: "PAIR")] + Self.basliklar,
                              satirlar: satirlar.map { s in
