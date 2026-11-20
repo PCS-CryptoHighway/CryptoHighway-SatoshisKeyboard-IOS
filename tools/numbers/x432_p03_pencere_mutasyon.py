@@ -60,7 +60,7 @@ MUTASYONLAR = [
     ("M34 P16 yönerge kapıdan bağımsız", IT, "if !(pencereKapali && a == .talimat) {", "if true {"),
     ("M35 P16 kapalıda sonuç sözleri de gizlenir", IT, "if !(pencereKapali && a == .talimat) {", "if !pencereKapali {"),
     ("M36 P16 tuşlar ayrı kapıda (bağ kullanılmaz)", IT, "            if pencereKapali {\n                SKYuzeyDurumu", "            if canli && kapananTur == t.id {\n                SKYuzeyDurumu"),
-    ("M37 P03 kapısız yönerge eklenir", K, "            kararAniSatirlari(t, dil)\n            if pencereKapali {", "            kararAniSatirlari(t, dil)\n            Text(AppLocale.t(\"sk.train.p18.secTalimat\"))\n            if pencereKapali {"),
+    ("M37 P03 kapısız yönerge eklenir", K, "            kararAniSatirlari(t, dil, pencereKapali: pencereKapali)\n            if pencereKapali {", "            kararAniSatirlari(t, dil, pencereKapali: pencereKapali)\n            Text(AppLocale.t(\"sk.train.p18.secTalimat\"))\n            if pencereKapali {"),
     ("M10 kapı cihaz saatiyle (SKTrainZaman yok)", K, "|| Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))", "|| Self.pencereKapandi(bitis: bitis, simdi: Date())"),
     ("M11 409 satırı unutulur", K, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
     ("M12 sefer değişince sayaç turu kalır", K, "            sayaciBitenTur = nil\n", ""),

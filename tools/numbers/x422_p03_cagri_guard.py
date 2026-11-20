@@ -76,7 +76,7 @@ def main() -> int:
             hata.append(f"K1 TR `{a}` = «{tr.get(a)}» — Server baytı «{t}»")
 
     cagri = govde(k, "private func cagriSatirlari(")
-    i_aralik, i_karar, i_tus = cagri.find("aralikSatirlari(t, dil)"), cagri.find("kararAniSatirlari(t, dil)"), cagri.find("if pencereKapali")
+    i_aralik, i_karar, i_tus = cagri.find("aralikSatirlari(t, dil)"), cagri.find("kararAniSatirlari(t, dil, pencereKapali: pencereKapali)"), cagri.find("if pencereKapali")
     if min(i_aralik, i_karar, i_tus) < 0 or not (i_aralik < i_karar < i_tus):
         hata.append("K2 `cagriSatirlari`: `kararAniSatirlari` aralık satırlarından sonra, tuşlardan önce çağrılmıyor")
     karar = govde(k, "private func kararAniSatirlari(")
@@ -84,7 +84,10 @@ def main() -> int:
         hata.append("K2 `kararAniSatirlari` şart cümlesini çizmiyor")
     if "Self.ucretTahmini(" not in karar or "SKKotasyonSatiri(etiket: u.etiket, deger: u.deger" not in karar:
         hata.append("K2 `kararAniSatirlari` ücret satırını çizmiyor")
-    if 'sabitler["FEE"]' not in karar or 'sabitler["SIZE"]' not in karar:
+    # #438: kapalı pencere dalı da sabitleri okur; tahmin çağrısının KENDİ argümanları denetlenir.
+    tahmin = karar[karar.find("Self.ucretTahmini("):]
+    tahmin = tahmin[:tahmin.find("{")]
+    if 'oran: baglam.ders.sabitler["FEE"]' not in tahmin or 'boyut: baglam.ders.sabitler["SIZE"]' not in tahmin:
         hata.append("K4 ücret oranı/boyutu sunucunun ders sabitlerinden (`FEE` · `SIZE`) okunmuyor")
 
     aralik = govde(k, "private func aralikSatirlari(")

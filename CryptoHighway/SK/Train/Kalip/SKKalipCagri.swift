@@ -373,7 +373,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                               rol: .amber, boyut: .ince)
             }
             aralikSatirlari(t, dil)
-            kararAniSatirlari(t, dil)
+            kararAniSatirlari(t, dil, pencereKapali: pencereKapali)
             if pencereKapali {
                 SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
             } else {
@@ -455,8 +455,10 @@ struct SKKalipCagri: SKKalipGorunumu {
     /// seviye / tepe / dip / hacim satırları aynen kalır; iki satır onların altına, tuşların ÜSTÜNE gelir (karar bilgisi
     /// tuştan önce, 554 · rol 5 emsali). Oran ve boyut sunucunun ders sabitlerinden (`FEE` · `SIZE`), sabit yazılmaz;
     /// yoksa satır çizilmez (sayı uydurulmaz).
+    /// #438: pencere kapandı ve seçim yok (tek kapı `pencereKapandi` · 409 · sayaç bitti) → giriş artık olamaz; ücret
+    /// satırı karar anı tahmini değil #427'nin «dolum yok · $0,00» hâli (`secimUcreti`, seçim YOK, dolum yok).
     @ViewBuilder
-    private func kararAniSatirlari(_ t: SKTrainTurDTO, _ dil: SKParaDili) -> some View {
+    private func kararAniSatirlari(_ t: SKTrainTurDTO, _ dil: SKParaDili, pencereKapali: Bool) -> some View {
         if let sart = Self.sartSatiri(seviye: t.karar["seviye"]?.sayi, ortHacim: t.karar["ortHacim"]?.sayi,
                                       yukari: yon(t), sembol: t.sembol, dil: dil) {
             Text(verbatim: sart)
@@ -465,8 +467,15 @@ struct SKKalipCagri: SKKalipGorunumu {
                 .foregroundStyle(Color.rdlSoluk)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if let u = Self.ucretTahmini(oran: baglam.ders.sabitler["FEE"]?.deger.sayi,
-                                     boyut: baglam.ders.sabitler["SIZE"]?.deger.sayi, dil: dil) {
+        if pencereKapali {
+            if let u = Self.secimUcreti(secim: Self.yok, dogrulandi: nil, dolumUcretleri: [],
+                                        oran: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                                        boyut: baglam.ders.sabitler["SIZE"]?.deger.sayi, cikisMumu: nil, dil: dil) {
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(oran: baglam.ders.sabitler["FEE"]?.deger.sayi),
+                                 deger: u.metin, degerRengi: .rdlSoluk)
+            }
+        } else if let u = Self.ucretTahmini(oran: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                                            boyut: baglam.ders.sabitler["SIZE"]?.deger.sayi, dil: dil) {
             SKKotasyonSatiri(etiket: u.etiket, deger: u.deger, degerRengi: .rdlSoluk)
         }
     }

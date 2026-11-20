@@ -33,6 +33,11 @@ MUTASYONLAR = [
     ("M11 çıkış ücreti girişle aynı yazılır", K, "SKUcretSatiri.deger(dolumUcretleri[1])", "SKUcretSatiri.deger(dolumUcretleri[0])"),
     ("M12 eksiltme: SIZE satırı düşer", K, 'SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: d.adetMetni)\n            }\n            // #427', 'EmptyView()\n            }\n            // #427'),
     ("M13 tek dolum dalı gerçek ücrete düşer", K, '"sk.train.etiket.ucretCikisBekliyor", SKUcretSatiri.deger(dolumUcretleri[0]),', '"sk.train.etiket.ucretGercek", SKUcretSatiri.deger(dolumUcretleri[0]),'),
+    ("M14 #438 kapalı kart yine tahmin gösterir", K, "        if pencereKapali {\n            if let u = Self.secimUcreti(secim: Self.yok,", "        if false {\n            if let u = Self.secimUcreti(secim: Self.yok,"),
+    ("M15 #438 kapı karta verilmez", K, "kararAniSatirlari(t, dil, pencereKapali: pencereKapali)", "kararAniSatirlari(t, dil, pencereKapali: false)"),
+    ("M16 #438 kapalı dalda seçim BEKLE (doğrulanırsa)", K, "Self.secimUcreti(secim: Self.yok, dogrulandi: nil, dolumUcretleri: []", "Self.secimUcreti(secim: Self.bekle, dogrulandi: nil, dolumUcretleri: []"),
+    ("M17 #438 kapalı dal satırı çizmez", K, "                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(oran: baglam.ders.sabitler[\"FEE\"]?.deger.sayi),\n                                 deger: u.metin, degerRengi: .rdlSoluk)", "                EmptyView()"),
+    ("M18 #438 kapı yerel (yalnız 409)", K, "        let pencereKapali = kapananTur == t.id || sayaciBitenTur == t.id\n            || Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))", "        let pencereKapali = kapananTur == t.id"),
 ]
 KONTROL = ("K yalnız yorum değişir", K, "/// #427 seçim sonrası ücret satırının", "/// #427 · seçim sonrası ücret satırının")
 

@@ -14,6 +14,10 @@ Pilot `icerik/pilotlar/P03-T014-kirilim.html:684-690`. Sözler Server'da doğdu 
      (öteki) → `ucretDolumYok` eksisiz 0 · tek dolum → `ucretCikisBekliyor` (giriş ücreti, M) · iki dolum →
      `ucretGercek` (giriş, çıkış). Sayı literali yok (0 dışında); gereken sabit yoksa `nil`.
   K4 EKSİLTME YOK — seçim bloğu ENTRY ve SIZE satırlarını taşır; aralık satırları çağrılır.
+  K5 #438 SEÇİMSİZ KAPALI KART — `cagriSatirlari` `kararAniSatirlari`na tek kapının `pencereKapali`sini verir;
+     `kararAniSatirlari` kapalıyken ücret satırını `secimUcreti(secim: Self.yok, …, dolumUcretleri: [] …)` ile kurar
+     («dolum yok · $0,00»), karar anı tahmini (`ucretTahmini`) yalnız `else` dalında; `secimUcreti` 0 dolum dalı
+     «doğrulanırsa»ya yalnız BEKLE ile girer (YOK → `ucretDolumYok`).
   V  VAKUM — okunamayan dosya = 🔴.
 
 Koşum: python3 tools/numbers/x427_p03_secim_ucret_guard.py · Mutasyon: `x427_p03_secim_ucret_mutasyon.py`.
@@ -110,13 +114,42 @@ def main() -> int:
         if re.search(r"(?<![\w.])\d+(\.\d+)?(?![\w])", govdesi):
             hata.append("K3 `secimUcreti` içinde sayı literali var — oran / boyut / M sabit yazılmaz")
 
+    # K5 #438: seçimsiz kapalı kart «dolum yok» hâlinde.
+    cagri = govde(k, "private func cagriSatirlari(")
+    if "kararAniSatirlari(t, dil, pencereKapali: pencereKapali)" not in cagri:
+        hata.append("K5 `cagriSatirlari` `kararAniSatirlari`na tek kapının `pencereKapali`sini vermiyor")
+    elif "let pencereKapali = kapananTur == t.id || sayaciBitenTur == t.id" not in cagri \
+            or "Self.pencereKapandi(bitis: bitis" not in cagri:
+        hata.append("K5 `cagriSatirlari` `pencereKapali` ortak kapıdan (409 ∨ sayaç ∨ `pencereKapandi`) kurulmuyor")
+    karar = govde(k, "private func kararAniSatirlari(")
+    ik, ie, it = karar.find("if pencereKapali {"), karar.find("} else if let u = Self.ucretTahmini("), \
+        karar.find("Self.ucretTahmini(")
+    kapali = karar[ik:ie] if -1 < ik < ie else ""
+    if not kapali:
+        hata.append("K5 `kararAniSatirlari`: kapalı pencere dalı yok ya da tahmin `else` dalında değil (seçimsiz kapalı "
+                    "kart karar anı tahminini gösterir)")
+    elif it != ie + len("} else if let u = "):
+        hata.append("K5 `ucretTahmini` kapalı dalda da çağrılıyor")
+    else:
+        if "Self.secimUcreti(secim: Self.yok, dogrulandi: nil, dolumUcretleri: []" not in kapali:
+            hata.append("K5 kapalı + seçimsiz kart ücret satırını `secimUcreti(secim: Self.yok, dogrulandi: nil, "
+                        "dolumUcretleri: [] …)` ile kurmuyor («dolum yok» değil)")
+        if "SKKotasyonSatiri(" not in kapali or "deger: u.metin" not in kapali:
+            hata.append("K5 kapalı dal ücret satırını çizmiyor (eksiltme)")
+    if f and "case 0:" in f:
+        c0 = f[f.find("case 0:"):f.find("case 1:")]
+        # Seçim YOK, dolumsuz, şart belli değil → doğrulanırsa dalına girmemeli (BEKLE değil) → dolum yok.
+        if "secim == Self.bekle" not in c0:
+            hata.append("K5 `secimUcreti` 0 dolum dalı seçimden bağımsız (YOK da «doğrulanırsa» olur)")
+
     if hata:
         print("🔴 x427_p03_secim_ucret_guard")
         for h in hata:
             print("   " + h)
         return 1
     print(f"✅ x427_p03_secim_ucret_guard — K1 {len(BAYT) * 2} bayt Server'la aynı · K2 ücret satırı sabitlerden (3) · "
-          f"K3 4 hâl (doğrulanırsa · dolum yok · çıkış M. mumda · gerçek) · K4 ENTRY + SIZE + aralık yerinde")
+          f"K3 4 hâl (doğrulanırsa · dolum yok · çıkış M. mumda · gerçek) · K4 ENTRY + SIZE + aralık yerinde · "
+          f"K5 seçimsiz kapalı kart «dolum yok» (#438)")
     return 0
 
 
