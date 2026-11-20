@@ -176,7 +176,9 @@ def main() -> int:
             # sözleşmesiyle SARAR, küçülmez ve kesilmez — kırılmazlık kararının bilinçli, adlı istisnası. Sözleşme
             # `x443_ax1_train_guard` C0'da çivili (satır sınırı ve ölçek tabanı yok); hangi yazıların sarabileceğini
             # o nöbet sayar (C1–C4). Adsız bir sarma (`fixedSize` elle) bu kapıdan geçmez.
-            if "skTekSatir()" not in govde and "skSatirSarar()" not in govde:
+            # #453: `skSatirSarar(dogalEn:)` aynı sözleşmenin iki hâlli adı (doğal en tek satır / sarar; ölçek tabanı ve
+            # kesme yok) — `x443_ax1_train_guard` C0 + D1'de çivili.
+            if "skTekSatir()" not in govde and "skSatirSarar()" not in govde and "skSatirSarar(dogalEn: " not in govde:
                 hata.append(
                     f"Y3 KAPSAM — {yol}:{i + 1} `.{m.group(1)}` rolü tek satır "
                     "sözleşmesinden geçmiyor (`skTekSatir()` yok)")

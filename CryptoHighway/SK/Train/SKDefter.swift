@@ -109,6 +109,41 @@ private struct SKDefterTuru: View {
     }
 }
 
+// SK-DEFTER-SATIRI:BAS
+/// #453 (TF 2017 son tarama 9, AX1 402 pt P15 «TUR 8 BTC · 1…», «-$1,…», EN «ROUND…»): defter satırı (P01–P18 tek
+/// bileşen; tur başlığı · dolum · funding) tek satır sözleşmesindeydi (`skTekSatir`): AX1'de uzun rozetin («VOID · VERİ
+/// YOK», «KAÇIRILDI · YOKTUN») yanında sol parçalar küçülüp «…» ile kesiliyordu. Şimdi `SKDefterIkiYan`: parçalar DOĞAL
+/// eninde yan yana sığarsa tek satır; sığmazsa sol grup üstte, sağ grup altında sağa dayalı; bir grup kendi içinde de
+/// sığmazsa parçaları alt alta (yazı sarar). Kesme / küçültme yok.
+struct SKDefterIkiYan<Sol: View, Sag: View>: View {
+    /// `sarar` = yığın dalı: yazı parçaları sarar (`skSatirSarar(dogalEn: !sarar)`; doğal en dalında tek satır doğal en).
+    @ViewBuilder let sol: (_ sarar: Bool) -> Sol
+    @ViewBuilder let sag: (_ sarar: Bool) -> Sag
+    var bosluk: CGFloat = normalizeWidth(8)
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: bosluk) {
+                sol(false)
+                Spacer(minLength: 0)
+                sag(false)
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: bosluk) { sol(false) }
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) { sol(true) }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: bosluk) { sag(false) }
+                    VStack(alignment: .trailing, spacing: normalizeHeight(2)) { sag(true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Bir satır: sol parçalar · esnek boşluk · sağ parçalar, ya da etiket/değer kotasyonu.
 private struct SKDefterSatirGorunumu: View {
     let satir: SKDefterSatiri
@@ -116,20 +151,22 @@ private struct SKDefterSatirGorunumu: View {
     var body: some View {
         switch satir {
         case .sutunlar(let sol, let sag):
-            HStack(spacing: normalizeWidth(8)) {
-                ForEach(Array(sol.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
-                Spacer(minLength: 0)
-                ForEach(Array(sag.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
-            }
+            SKDefterIkiYan(sol: { sarar in
+                ForEach(Array(sol.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p, sarar: sarar) }
+            }, sag: { sarar in
+                ForEach(Array(sag.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p, sarar: sarar) }
+            })
         case .kotasyon(let etiket, let deger, let rol):
             SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)
         }
     }
 }
 
-/// Tek parça: rozet (`SKRozet` çerçeve) ya da tek satır yazı (rolün yazı rolü + rengi; sayısal kasa).
+/// Tek parça: rozet (`SKRozet` çerçeve) ya da yazı (rolün yazı rolü + rengi; sayısal kasa). Doğal en dalında yazı
+/// `fixedSize` (ölçek tabanına inmez), yığın dalında sarar.
 private struct SKDefterParcaGorunumu: View {
     let parca: SKDefterParca
+    var sarar = false
 
     var body: some View {
         if parca.bicim == .rozet {
@@ -139,33 +176,35 @@ private struct SKDefterParcaGorunumu: View {
             (parca.sayisal ? yazi.monospacedDigit() : yazi)
                 .rdlYazi(parca.rol.yaziRolu)
                 .foregroundStyle(parca.rol.renk)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
         }
     }
 }
+// SK-DEFTER-SATIRI:SON
 
 /// Dolum: `BUY · $81,108.11 × 0.0123 · FEE · $0.10`.
 private struct SKDolumSatiri: View {
     let dolum: SKTrainDolumDTO
 
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        // #453: tur satırıyla aynı iki yan düzen (AX1'de sığmazsa ücret alt satıra; kesme / küçültme yok).
+        SKDefterIkiYan(sol: { sarar in
             Text(verbatim: yon)
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Self.yonRengi(dolum.yon))
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
             Text(verbatim: fiyat + " × " + adet)
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
-                .skTekSatir()
-            Spacer(minLength: 0)
+                .skSatirSarar(dogalEn: !sarar)
+        }, sag: { sarar in
             Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))
                 .rdlYazi(.etiket)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
-        }
+                .skSatirSarar(dogalEn: !sarar)
+        }, bosluk: normalizeWidth(6))
     }
 
     /// I-P09c d1 (D2): yön üç hâl — tanınmayan yön karşı tarafa düşmez (soluk «—»).
@@ -211,34 +250,35 @@ struct SKFundingSatiri: View {
     let satir: [String: SKHamJSON]
 
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        // #453: tur satırıyla aynı iki yan düzen (AX1'de sığmazsa tutar alt satıra; kesme / küçültme yok).
+        SKDefterIkiYan(sol: { sarar in
             Text(verbatim: Self.etiket)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
             if let an = anMetni {
                 Text(verbatim: an)
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
             if let oran = satir["oran"]?.sayi {
                 Text(verbatim: SKSanalDolar.yuzde(oran * 100, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
-            Spacer(minLength: 0)
+        }, sag: { sarar in
             if let tutar = satir.p1x("tutarP1x") {
                 Text(verbatim: SKTrainPara.pnl(tutar))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(SKTrainPara.renk(tutar))
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
-        }
+        }, bosluk: normalizeWidth(6))
     }
 
     /// Funding anı (UTC saat:dakika) — sunucunun `anMs`i.

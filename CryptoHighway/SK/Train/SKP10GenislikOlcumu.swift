@@ -158,6 +158,7 @@ struct SKP10GenislikOlcumu: View {
                 // sabitleme olmadan ImageRenderer yüksekliği sıkıştırabiliyor; VStack küçülebilen tek satır yazıları (ölçek
                 // sözleşmesi) %76 tabanına indiriyordu — uygulamada olmayan «kesik» (karneUzun SE/TR: kesik 10 → 0).
                 let r = ImageRenderer(content: parca.gorunum
+                    .environment(\.skKotasyonEtiketiSarar, true)   // #453: Train yığınının ortamı (`SKDunyaSekmesi` `.train`)
                     .frame(width: w)
                     .fixedSize(horizontal: false, vertical: true)
                     .background(Color.rdlZemin)

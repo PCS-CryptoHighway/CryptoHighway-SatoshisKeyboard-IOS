@@ -103,6 +103,7 @@ DEFTER_YAPILAR = {
     "extension SKDefterSozlugu": "uygulama sözlüğü (AppLocale + buyukHarf(.dil))",
     "extension SKDefterTurGirdisi": "DTO → girdi (tek okuma yeri)",
     "private struct SKDefterTuru": "saf satırları + dolum + funding çizer",
+    "struct SKDefterIkiYan": "#453 satır düzeni: parçalar doğal eninde yan yana ya da sol üstte / sağ altta (kesme, küçültme yok)",
     "private struct SKDefterSatirGorunumu": "satır: sütunlar / kotasyon",
     "private struct SKDefterParcaGorunumu": "parça: rozet / yazı",
     "private struct SKDolumSatiri": "dolum satırı (SKTrainDolumDTO; S kapsamı dışı, KARAR 41 öncesi; gövde çapası d8)",
@@ -177,17 +178,45 @@ private struct SKDefterTuru: View {
         (tur.sonuc?["funding"]?["satirlar"].dizi ?? []).compactMap(\.nesneDegeri)
     }
 }""",
+    # #453 (TF 2017 son tarama 9 AX1 «TUR 8 BTC · 1…»): satır düzeni tek bileşen — doğal en yan yana ya da iki satır, kesme yok.
+    "struct SKDefterIkiYan": r"""
+struct SKDefterIkiYan<Sol: View, Sag: View>: View {
+    @ViewBuilder let sol: (_ sarar: Bool) -> Sol
+    @ViewBuilder let sag: (_ sarar: Bool) -> Sag
+    var bosluk: CGFloat = normalizeWidth(8)
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: bosluk) {
+                sol(false)
+                Spacer(minLength: 0)
+                sag(false)
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: bosluk) { sol(false) }
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) { sol(true) }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: bosluk) { sag(false) }
+                    VStack(alignment: .trailing, spacing: normalizeHeight(2)) { sag(true) }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}""",
     "private struct SKDefterSatirGorunumu": r"""
 private struct SKDefterSatirGorunumu: View {
     let satir: SKDefterSatiri
     var body: some View {
         switch satir {
         case .sutunlar(let sol, let sag):
-            HStack(spacing: normalizeWidth(8)) {
-                ForEach(Array(sol.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
-                Spacer(minLength: 0)
-                ForEach(Array(sag.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p) }
-            }
+            SKDefterIkiYan(sol: { sarar in
+                ForEach(Array(sol.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p, sarar: sarar) }
+            }, sag: { sarar in
+                ForEach(Array(sag.enumerated()), id: \.offset) { _, p in SKDefterParcaGorunumu(parca: p, sarar: sarar) }
+            })
         case .kotasyon(let etiket, let deger, let rol):
             SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)
         }
@@ -196,6 +225,7 @@ private struct SKDefterSatirGorunumu: View {
     "private struct SKDefterParcaGorunumu": r"""
 private struct SKDefterParcaGorunumu: View {
     let parca: SKDefterParca
+    var sarar = false
     var body: some View {
         if parca.bicim == .rozet {
             SKRozet(metin: parca.metin, renk: parca.rol.renk, bicim: .cerceve)
@@ -204,7 +234,7 @@ private struct SKDefterParcaGorunumu: View {
             (parca.sayisal ? yazi.monospacedDigit() : yazi)
                 .rdlYazi(parca.rol.yaziRolu)
                 .foregroundStyle(parca.rol.renk)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
         }
     }
 }""",
@@ -213,23 +243,23 @@ private struct SKDefterParcaGorunumu: View {
 private struct SKDolumSatiri: View {
     let dolum: SKTrainDolumDTO
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        SKDefterIkiYan(sol: { sarar in
             Text(verbatim: yon)
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Self.yonRengi(dolum.yon))
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
             Text(verbatim: fiyat + " × " + adet)
                 .rdlYazi(.satirMetni)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlMetin)
-                .skTekSatir()
-            Spacer(minLength: 0)
+                .skSatirSarar(dogalEn: !sarar)
+        }, sag: { sarar in
             Text(verbatim: AppLocale.t("sk.train.etiket.ucret", value: "FEE · %@").replacingOccurrences(of: "%@", with: SKTrainPara.metin(dolum.ucretP1x)))
                 .rdlYazi(.etiket)
                 .monospacedDigit()
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
-        }
+                .skSatirSarar(dogalEn: !sarar)
+        }, bosluk: normalizeWidth(6))
     }
     private var yon: String {
         switch dolum.yon {
@@ -263,34 +293,34 @@ struct SKFundingSatiri: View {
     static var etiket: String { AppLocale.t("sk.train.etiket.funding", value: "FUNDING") }
     let satir: [String: SKHamJSON]
     var body: some View {
-        HStack(spacing: normalizeWidth(6)) {
+        SKDefterIkiYan(sol: { sarar in
             Text(verbatim: Self.etiket)
                 .rdlYazi(.etiket)
                 .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+                .skSatirSarar(dogalEn: !sarar)
             if let an = anMetni {
                 Text(verbatim: an)
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
             if let oran = satir["oran"]?.sayi {
                 Text(verbatim: SKSanalDolar.yuzde(oran * 100, dil: AppLocale.paraDili))
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
-            Spacer(minLength: 0)
+        }, sag: { sarar in
             if let tutar = satir.p1x("tutarP1x") {
                 Text(verbatim: SKTrainPara.pnl(tutar))
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
                     .foregroundStyle(SKTrainPara.renk(tutar))
-                    .skTekSatir()
+                    .skSatirSarar(dogalEn: !sarar)
             }
-        }
+        }, bosluk: normalizeWidth(6))
     }
     private var anMetni: String? {
         guard let ms = satir["anMs"]?.sayi, ms.isFinite else { return nil }
@@ -674,12 +704,13 @@ def kapi(yasa: dict[str, list[str]]) -> None:
         yasa["K"].append("`SKDefterTuru` saf katmanı (`SKDefterSunum.tur`) çağırmıyor")
     if not re.search(r"ForEach\(Array\(satirlar\.enumerated\(\)\), id: \\\.offset\) \{ _, satir in\s*SKDefterSatirGorunumu\(satir: satir\)", tur_k):
         yasa["K"].append("`SKDefterTuru` saf satırları `SKDefterSatirGorunumu` ile çizmiyor")
-    if not re.search(r"case \.sutunlar\(let sol, let sag\):\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*ForEach\(Array\(sol\.enumerated\(\)\)[^\n]*\n\s*Spacer\(minLength: 0\)\s*ForEach\(Array\(sag\.enumerated\(\)\)", satir_k):
+    # #453: sol · esnek boşluk · sağ düzeni `SKDefterIkiYan`da (doğal en yan yana ya da iki satır; AX1'de kesme yok).
+    if not re.search(r"case \.sutunlar\(let sol, let sag\):\s*SKDefterIkiYan\(sol: \{ sarar in\s*ForEach\(Array\(sol\.enumerated\(\)\)[^\n]*\n\s*\}, sag: \{ sarar in\s*ForEach\(Array\(sag\.enumerated\(\)\)", satir_k):
         yasa["K"].append("`SKDefterSatirGorunumu.sutunlar` sol · Spacer · sağ değil")
     if "SKKotasyonSatiri(etiket: etiket, deger: deger, degerRengi: rol.renk)" not in satir_k:
         yasa["K"].append("`SKDefterSatirGorunumu.kotasyon` rolün rengini çizmiyor")
     if not re.search(r"if parca\.bicim == \.rozet \{\s*SKRozet\(metin: parca\.metin, renk: parca\.rol\.renk, bicim: \.cerceve\)", parca_k) \
-            or not re.search(r"\(parca\.sayisal \? yazi\.monospacedDigit\(\) : yazi\)\s*\.rdlYazi\(parca\.rol\.yaziRolu\)\s*\.foregroundStyle\(parca\.rol\.renk\)\s*\.skTekSatir\(\)", parca_k):
+            or not re.search(r"\(parca\.sayisal \? yazi\.monospacedDigit\(\) : yazi\)\s*\.rdlYazi\(parca\.rol\.yaziRolu\)\s*\.foregroundStyle\(parca\.rol\.renk\)\s*\.skSatirSarar\(dogalEn: !sarar\)", parca_k):
         yasa["K"].append("`SKDefterParcaGorunumu` rozet / yazı çizimi rolden değil")
     # Blok 539 D1: rol → renk · hex · yazı rolü TEK tablo `SKTrainRolGorunumu.swift`te (defterde ikinci tablo yok);
     # her rolün rengi ve grafik hex'i AYNI palet anahtarı (önce `.vurgu` renk camgöbeği / hex amber).

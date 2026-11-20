@@ -83,8 +83,13 @@ struct SKP11GenislikOlcumu: View {
             for parca in parcalar(dil: dil) {
                 let w = SKP10GenislikOlcumu.genislik(parca.kap, cihaz: c.alan.width)
                 SKTekSatirOlcumu.basla()
+                // #454: P10 ölçümüyle aynı dikey sabitleme — yoksa ImageRenderer yüksekliği sıkıştırıp tek satır yazıları
+                // ölçek tabanına indiriyordu (son tarama 9 P15 «Seçimlerin» küçük: uygulamada olmayan küçülme). Train
+                // yığınının ortamı (`skKotasyonEtiketiSarar`, `SKDunyaSekmesi` `.train`) parçalara da kurulur.
                 let r = ImageRenderer(content: parca.gorunum
+                    .environment(\.skKotasyonEtiketiSarar, true)
                     .frame(width: w)
+                    .fixedSize(horizontal: false, vertical: true)
                     .background(Color.rdlZemin)
                     .environment(\.colorScheme, .dark))
                 r.proposedSize = ProposedViewSize(width: w, height: nil)

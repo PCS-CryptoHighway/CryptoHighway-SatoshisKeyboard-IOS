@@ -56,6 +56,14 @@ extension View {
         self.multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
+
+    /// #453: iki hâlli yazı (defter satırı, `SKDefterIkiYan`): `dogalEn` → tek satır DOĞAL eninde (yatay da sabit; yan
+    /// yana dizilişin ölçüsü), değilse sarar. İki hâlde de satır sınırı / ölçek tabanı / kesme YOK; tek zincir, dal yok
+    /// (hâl dönünce alt ağaç kimliği korunur, `kabuk_kimlik_guard` Y1).
+    func skSatirSarar(dogalEn: Bool) -> some View {
+        self.multilineTextAlignment(.leading)
+            .fixedSize(horizontal: dogalEn, vertical: true)
+    }
     // SK-SATIR-SARAR:SON
 }
 
@@ -484,12 +492,16 @@ struct SKYuzeyDurumu: View {
     /// cümleler için (X261, TF 2017 EN turu S-6: PATHS ipucu «… in Know the loss before y…» diye kesiliyordu —
     /// metin kısalmaz, yerleşim açılır). Kısa durum satırları tek satır sözleşmesinde kalır (varsayılan).
     var sarar = false
+    /// #453 ek (TF 2017 son tarama 9, P11 tur bileti AX1 «Kilitlendi. Bu turu yalnız fiyat kapatır.…»): Train yığınında
+    /// (`skKotasyonEtiketiSarar`, `SKDunyaSekmesi` `.train` + vitrin kökleri) durum cümlesi HER ZAMAN sarar — C0 cümle
+    /// sözleşmesi; Terminal / LSA / LFK tek satır sözleşmesinde kalır.
+    @Environment(\.skKotasyonEtiketiSarar) private var trainSarar
 
     var body: some View {
         let yazi = Text(dilAnahtari.map { AppLocale.t($0, value: metin) } ?? metin)
             .rdlYazi(.satirMetni)
             .foregroundStyle(renk)
-        if sarar {
+        if sarar || trainSarar {
             yazi.fixedSize(horizontal: false, vertical: true)
         } else {
             yazi.skTekSatir()

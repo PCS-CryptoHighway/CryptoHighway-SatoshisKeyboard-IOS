@@ -131,8 +131,8 @@ MUTANTLAR = [
     # ─── Blok 534-d7 K1: denetçinin d6 View karşı-örnekleri (`DENETIM-INIS-534-d6` §2; hepsi tek taraflı Swift) ───
     ("V1-dropFirst", D, "sozluk: .uygulama)\n", "sozluk: .uygulama).dropFirst()\n", "olur"),
     ("V2-parca-lowercased", D, "let yazi = Text(verbatim: parca.metin)", "let yazi = Text(verbatim: parca.metin.lowercased())", "olur"),
-    ("V3-zarar-suzer", D, "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in SKDefterParcaGorunumu(parca: p) }",
-     "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in if p.rol != .zarar { SKDefterParcaGorunumu(parca: p) } }", "olur"),
+    ("V3-zarar-suzer", D, "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in SKDefterParcaGorunumu(parca: p, sarar: sarar) }",
+     "ForEach(Array(sol.enumerated()), id: \\.offset) { _, p in if p.rol != .zarar { SKDefterParcaGorunumu(parca: p, sarar: sarar) } }", "olur"),
     ("V4-model-kararAni", D, "            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in",
      "            Text(verbatim: tur.kararAni ?? \"\").rdlYazi(.etiket).foregroundStyle(.red)\n            ForEach(Array(tur.dolumlar.enumerated()), id: \\.offset) { _, d in", "olur"),
     ("V5-kotasyon-golge", D, "case .kotasyon(let etiket, let deger, let rol):\n",
