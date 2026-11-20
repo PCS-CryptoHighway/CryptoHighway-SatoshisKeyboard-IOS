@@ -21,8 +21,9 @@
 //  (9) SEÇİLMEDİ · (10) VOID nodata · (11) VOID offline · (12) ret · (13) sefer bitti → karne (oynatıcı).
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · KARAR 146) ═════════════════════════════
-//  Ölçü, okuma, isabet, deneme, bantlar sunucudan. Geri sayım `sonKararMs`ten, yalnız gösterim; tuşları yerel saat
-//  KİLİTLEMEZ — pencereyi sunucu kapatır (409 `WINDOW_CLOSED` → o kartta tuşların yerine tek satır).
+//  Ölçü, okuma, isabet, deneme, bantlar sunucudan. Geri sayım `sonKararMs`ten. #433 (#432 karar A, rol kuralı): çağrı
+//  sayacı ≤ 0 olunca okuma tuşları kalkar, yerlerinde «Karar penceresi kapandı.» — P03 ile TEK KAPI
+//  `SKKalipCagri.pencereKapandi` (sunucunun 409 kuralı). Sunucunun 409 `WINDOW_CLOSED`ı da aynı satırı açar.
 //
 //  ═══ SES (535-a) ══════════════════════════════════════════════════════════
 //  Kendiliğinden kart sessizdir (oyuncu basmadı; `SKDersOynatici.turAc` P18 kart gövdesinde basış ve kabul sesi
@@ -47,6 +48,8 @@ struct SKKalipAkis: SKKalipGorunumu {
     @State private var yenidenDeneme = 0
     /// Sunucunun 409 `WINDOW_CLOSED` dediği kartın W'si.
     @State private var kapananW: Int?
+    /// #433: çağrı sayacı ≤ 0'a inen kart (`SKKalipCagri.pencereninKapanmasiniBekle` yazar).
+    @State private var sayaciBitenW: Int?
     /// Oyuncunun seçtiği sembol; `nil` = ilk sembol.
     @State private var secili: String?
     /// İstemcinin bölüştürdüğü şimdiki pencere başı (ms); pencere dönünce açma kapısı yeniden bakar.
@@ -115,6 +118,7 @@ struct SKKalipAkis: SKKalipGorunumu {
             denenen = []
             denemeler = [:]
             kapananW = nil
+            sayaciBitenW = nil
             secili = kayitliSecim(seferId: yeni)
         }
     }
@@ -422,6 +426,10 @@ struct SKKalipAkis: SKKalipGorunumu {
                 EmptyView()
             }
         }
+        // #433: çağrı sayacı 0'a indiği an gövde yeniden kurulur (PENCERE / KAYIT hâlinde bekleyici yok).
+        .task(id: "\(k.W)|\(k.durum)|\(bitis?.timeIntervalSince1970 ?? -1)") {
+            if k.durum == .CAGRI, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenW = k.W }
+        }
     }
 
     @ViewBuilder
@@ -441,7 +449,7 @@ struct SKKalipAkis: SKKalipGorunumu {
         if let b = SKP18Sunum.bantSozu(pFlat: sayiSabiti("P_FLAT"), dFlat: sayiSabiti("D_FLAT"), dil: AppLocale.paraDili) {
             govdeMetni(b, renk: .rdlSoluk)
         }
-        if kapananW == k.W {
+        if kapananW == k.W || sayaciBitenW == k.W || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date())) {
             SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
         } else {
             if let h = kararHatasi, h != .pencereKapali {

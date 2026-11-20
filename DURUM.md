@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #433 · #432 karar A P16 + P18 çağrı kartlarına (rol kuralı) · dal `sk-433-pencere` ← #432 ucu ebb9514c3 · **push yok, #432 ile aynı partide**
+
+- **Kod:** `SKKalipItki` (P16) ve `SKKalipAkis` (P18) çağrı kartları P03 ile TEK KAPI `SKKalipCagri.pencereKapandi` + ORTAK bekleyici `SKKalipCagri.pencereninKapanmasiniBekle` (#432'nin `pencereyiBekle` döngüsü buraya çıkarıldı, kopya yok): sayaç ≤ 0 → tuşlar kalkar, «Karar penceresi kapandı.» (`SKTrainHatasi.pencereKapali`); sunucunun 409'u aynı satır. Durum `sayaciBitenTur` (P16) · `sayaciBitenW` (P18), sefer değişince düşer.
+- **Nöbet:** `x432_p03_pencere_guard` + P6 (P16) + P7 (P18) · P4 ortak bekleyiciye göre · mutasyon **22/22** + kontrol (M9 çapası yenilendi; M14–M22 yeni). Filo `✅ 691 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **`.
+- **Kare** (vitrin `-sk_p16|p18_vitrin -sk_…_hal cagri`, son karar anı açılış + 45 sn; klon `SK-433-402`): `TF-2017-kanit/x433-p16-p18-pencere-kare/{p16,p18}-{tr,en}-{1-acik,2-kapandi}.png` — 12. sn sayaç + tuşlar · 52. sn 0:00, tuşlar yok, «pencere kapandı». Gözlem: P18 rozeti «ÇAĞRI AÇIK» sunucunun kart durumu; tazelemeye dek kalır (kapsam dışı).
+
 ## 2026-11-20 · iOS #427 · P03 seçim sonrası ücret satırı pilotun dört hâli (Server #427 aynası) · dal `sk-427-ucret` ← origin/sk 99e2e2ff · **push yok, iniş Server #427 ile İKİLİ**
 
 - **Ayna:** `SK_SUNUCU_WORKTREE=Server-427-ayna ayna.py --i18n` (Server origin/sk c2333590 + 98151a57) → EN + TR 4'er satır (`etiket.ucretDogrulanirsa|ucretDolumYok|ucretCikisBekliyor|ucretGercek`), fark 0.

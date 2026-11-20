@@ -412,16 +412,21 @@ struct SKKalipCagri: SKKalipGorunumu {
     /// `sonKararMs` anına dek uyur, sonra o turu «sayacı bitti» yazar (gövde yeniden kurulur, tuşlar kapanır).
     /// Kapı yine `pencereKapandi`; erken uyanışta kalan kadar yeniden uyur (tur / bitiş değişince görev iptal).
     private func pencereyiBekle(_ tur: String, _ bitis: Date?) async {
-        guard let bitis else { return }
+        if await Self.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = tur }
+    }
+
+    /// #432 + #433 · ORTAK BEKLEYİCİ (P03 · P16 · P18): `bitis` anına dek uyur; pencere `pencereKapandi` kapısına göre
+    /// kapanınca `true`. `bitis` yoksa ya da görev iptal edilirse `false` (kapandı denmez). Erken uyanışta kalan kadar
+    /// yeniden uyur; saniyelik takvim yok, tek uyanış.
+    static func pencereninKapanmasiniBekle(_ bitis: Date?) async -> Bool {
+        guard let bitis else { return false }
         while !Task.isCancelled {
             let simdi = SKTrainZaman.simdi(Date())
-            if Self.pencereKapandi(bitis: bitis, simdi: simdi) {
-                sayaciBitenTur = tur
-                return
-            }
+            if pencereKapandi(bitis: bitis, simdi: simdi) { return true }
             let kalan = max(bitis.timeIntervalSince(simdi), 0.05)
             try? await Task.sleep(nanoseconds: UInt64((kalan * 1_000_000_000).rounded(.up)))
         }
+        return false
     }
 
     /// Aralık tepesi · dibi · kırılan seviye · ortalama hacim — `karar` (sunucunun aralığı).

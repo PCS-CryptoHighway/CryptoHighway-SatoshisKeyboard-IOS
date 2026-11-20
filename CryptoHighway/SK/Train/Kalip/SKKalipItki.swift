@@ -17,8 +17,9 @@
 //
 //  ═══ HESAP YOK (§3.11 · KARAR 61 · T1) ════════════════════════════════════
 //  İtki ölçüsü, yol, isabet, mum sayısı, kayıt beklemesi sunucunun (`p16Izleme` · `gorunurDurum` · `sonuc`).
-//  Geri sayım `sonKararMs`ten, yalnız gösterim (0:00'da kalır); tuşları yerel saat KİLİTLEMEZ — pencereyi sunucu
-//  kapatır (409 `WINDOW_CLOSED` → o turda tuşların yerine tek satır; P03 Blok 530-d1 deseni).
+//  Geri sayım `sonKararMs`ten (0:00'da kalır). #433 (#432 karar A, rol kuralı): sayaç ≤ 0 olunca yol tuşları kalkar,
+//  yerlerinde «Karar penceresi kapandı.» (`SKTrainHatasi.pencereKapali`) — P03 ile TEK KAPI `SKKalipCagri.pencereKapandi`
+//  (sunucunun 409 kuralı `şimdi ≥ sonKararMs`, saat `SKTrainZaman`). Sunucunun 409 `WINDOW_CLOSED`ı da aynı satırı açar.
 //
 //  ═══ İSTEK YOK ════════════════════════════════════════════════════════════
 //  Görünüm sunucuya kendisi sormaz; tek eylemi `baglam.kararVer`. Yeni çağrıyı oynatıcının sefer ritmi getirir
@@ -39,6 +40,8 @@ struct SKKalipItki: SKKalipGorunumu {
     @State private var kararHatasi: SKTrainHatasi?
     /// Sunucunun 409 `WINDOW_CLOSED` dediği tur (yerel saat değil).
     @State private var kapananTur: String?
+    /// #433: sayacı ≤ 0'a inen tur (`SKKalipCagri.pencereninKapanmasiniBekle` yazar; gövde o anda yeniden kurulur).
+    @State private var sayaciBitenTur: String?
     /// Oyuncunun seçtiği sembol sekmesi; `nil` = çağrının sembolü, yoksa ilk sembol.
     @State private var secili: String?
 
@@ -75,6 +78,7 @@ struct SKKalipItki: SKKalipGorunumu {
             mesgul = false
             kararHatasi = nil
             kapananTur = nil
+            sayaciBitenTur = nil
             secili = nil
         }
     }
@@ -262,7 +266,8 @@ struct SKKalipItki: SKKalipGorunumu {
             if let g {
                 olcuBlogu(g, kap: SKP16Sunum.kapSozu(kapDurum(t), m: m))
             }
-            if canli && kapananTur == t.id {
+            if canli && (kapananTur == t.id || sayaciBitenTur == t.id
+                         || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))) {
                 SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
             } else {
                 if canli { hataSatiri }
@@ -273,6 +278,10 @@ struct SKKalipItki: SKKalipGorunumu {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(SKP16Sunum.renk(SKP16Sunum.altRolu(a)))
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        // #433: sayaç 0'a indiği an gövde yeniden kurulur (donmuş kartta bekleyici yok).
+        .task(id: "\(t.id)|\(canli)|\(bitis?.timeIntervalSince1970 ?? -1)") {
+            if canli, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = t.id }
         }
     }
 

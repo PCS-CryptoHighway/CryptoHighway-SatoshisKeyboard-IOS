@@ -18,6 +18,9 @@ saatle kapatmıyordu: kart 0:00 derken tuşlar etkindi, oyuncu basana dek kapan�
   P4 UYANIŞ — `.task(id: tur|bitis)` → `pencereyiBekle`: kapı yine `pencereKapandi`, açılınca `sayaciBitenTur = tur`
      (sayaç 0'a indiği an gövde yeniden kurulur; saniyelik takvim yok). Sefer değişince `sayaciBitenTur = nil`.
   P5 409 — sunucunun 409'u aynı satırı açar (`if kararHatasi == .pencereKapali { kapananTur = t.id }`).
+  P6 P16 (#433 rol kuralı) — `SKKalipItki` çağrı kartı aynı kapı (`SKKalipCagri.pencereKapandi`) + aynı bekleyici
+     (`SKKalipCagri.pencereninKapanmasiniBekle`) → `sayaciBitenTur`; tuşlar yalnız `else`; kendi kapısı yok; 409 aynı satır.
+  P7 P18 (#433 rol kuralı) — `SKKalipAkis` çağrı kartı aynı kapı + bekleyici → `sayaciBitenW`; sayaç `k.sonKararMs`.
   V  VAKUM — okunamayan dosya = 🔴.
 
 Koşum: python3 tools/numbers/x432_p03_pencere_guard.py · Mutasyon: `x432_p03_pencere_mutasyon.py`.
@@ -39,6 +42,19 @@ KART = U / "SK/Train/Kalip/SKKalipCagri.swift"
 SERVIS = U / "SK/Train/SKTrainServisi.swift"
 
 # Server `src/content/sk/i18n/{en,tr}/train.json:67` `hata.WINDOW_CLOSED`.
+# #433 rol kuralı: (ad, dosya, durum, tuş kapısı, tuş çağrısı, sayaç kaynağı, uyanış görevi, sıfırlama, 409 satırı)
+KARDESLER = [
+    ("P6", "SK/Train/Kalip/SKKalipItki.swift", "sayaciBitenTur: String?",
+     "if canli && (kapananTur == t.id || sayaciBitenTur == t.id\n                         || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))) {",
+     "yolTuslari(t, canli: canli)", "let bitis = g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) }",
+     "if canli, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = t.id }",
+     "sayaciBitenTur = nil", "if kararHatasi == .pencereKapali { kapananTur = t.id }"),
+    ("P7", "SK/Train/Kalip/SKKalipAkis.swift", "sayaciBitenW: Int?",
+     "if kapananW == k.W || sayaciBitenW == k.W || SKKalipCagri.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date())) {",
+     "okumaTuslari(k)", "case .CAGRI: return k.sonKararMs.map { Date(timeIntervalSince1970: Double($0) / 1000) }",
+     "if k.durum == .CAGRI, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenW = k.W }",
+     "sayaciBitenW = nil", "if kararHatasi == .pencereKapali { kapananW = k.W }"),
+]
 ANAHTAR = "sk.train.hata.WINDOW_CLOSED"
 BAYT = ("The decision window has closed.", "Karar penceresi kapandı.")
 
@@ -147,9 +163,14 @@ def main() -> int:
     if '.task(id: "\\(t.id)|\\(bitis?.timeIntervalSince1970 ?? -1)") { await pencereyiBekle(t.id, bitis) }' not in cagri:
         hata.append("P4 sayaç anında uyanış (`.task` → `pencereyiBekle`) yok")
     bek = govde(k, "private func pencereyiBekle(_ tur: String, _ bitis: Date?) async {")
-    if "if Self.pencereKapandi(bitis: bitis, simdi: simdi) {\n                sayaciBitenTur = tur" not in bek \
-            or "let simdi = SKTrainZaman.simdi(Date())" not in bek or "Task.sleep" not in bek:
-        hata.append("P4 `pencereyiBekle` kapıdan (`pencereKapandi` · SKTrainZaman) `sayaciBitenTur` yazmıyor")
+    if "if await Self.pencereninKapanmasiniBekle(bitis) { sayaciBitenTur = tur }" not in bek:
+        hata.append("P4 `pencereyiBekle` ortak bekleyiciden `sayaciBitenTur` yazmıyor")
+    # #433: ortak bekleyici (P03 · P16 · P18) kapıdan karar verir.
+    ortak = govde(k, "static func pencereninKapanmasiniBekle(_ bitis: Date?) async -> Bool {")
+    if "if pencereKapandi(bitis: bitis, simdi: simdi) { return true }" not in ortak \
+            or "let simdi = SKTrainZaman.simdi(Date())" not in ortak or "Task.sleep" not in ortak \
+            or "guard let bitis else { return false }" not in ortak:
+        hata.append("P4 ortak bekleyici `pencereninKapanmasiniBekle` kapıdan (`pencereKapandi` · SKTrainZaman) karar vermiyor")
     if not re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*sayaciBitenTur = nil", k):
         hata.append("P4 sefer değişince `sayaciBitenTur` düşmüyor")
 
@@ -157,13 +178,42 @@ def main() -> int:
     if "if kararHatasi == .pencereKapali { kapananTur = t.id }" not in k:
         hata.append("P5 sunucunun 409'u satırı açmıyor")
 
+    # P6 / P7 · #433 rol kuralı: P16 (`SKKalipItki`) ve P18 (`SKKalipAkis`) çağrı kartları aynı kapı + aynı bekleyici.
+    for ad, yol, durum, kosul, tus, bitis_kaynak, gorev, sifirla, h409 in KARDESLER:
+        try:
+            s = (U / yol).read_text(encoding="utf-8")
+        except OSError as e:
+            hata.append(f"{ad} V okunamadı: {e}")
+            continue
+        if "func pencereKapandi" in s or "func pencereninKapanmasiniBekle" in s:
+            hata.append(f"{ad} {yol} kendi kapısını/bekleyicisini tanımlıyor — tek kapı `SKKalipCagri`")
+        if f"@State private var {durum}" not in s:
+            hata.append(f"{ad} `{durum}` durumu yok")
+        if bitis_kaynak not in s:
+            hata.append(f"{ad} sayaç `sonKararMs`ten değil")
+        i = s.find(kosul)
+        if i < 0:
+            hata.append(f"{ad} tuş kapısı 409 ∨ sayaç ∨ `SKKalipCagri.pencereKapandi(…SKTrainZaman…)` değil")
+        else:
+            j = s.find("} else {", i)
+            t_ = s.find(tus, i)
+            if "SKTrainHatasi.pencereKapali.metin" not in s[i:j] or j < 0 or t_ < j:
+                hata.append(f"{ad} `if <kapı> {{ «pencere kapandı» }} else {{ {tus} }}` değil (tuşlar sayaçtan bağımsız)")
+        if gorev not in s:
+            hata.append(f"{ad} sayaç anında uyanış (ortak bekleyici → `{durum}`) yok")
+        if not re.search(r"\.onChange\(of: baglam\.sefer\.id\)\s*\{[^}]*" + re.escape(sifirla), s):
+            hata.append(f"{ad} sefer değişince `{durum}` düşmüyor")
+        if h409 not in s:
+            hata.append(f"{ad} sunucunun 409'u satırı açmıyor")
+
     if hata:
         print("🔴 x432_p03_pencere_guard")
         for h in hata:
             print("   " + h)
         return 1
     print(f"✅ x432_p03_pencere_guard — P1 2 bayt Server'la aynı · P2 tek kapı simdi >= sonKararMs · D swiftc {vaka} vaka · "
-          f"P3 tuşlar yalnız pencere açıkken · P4 sayaç anında uyanış · P5 409 aynı satır")
+          f"P3 tuşlar yalnız pencere açıkken · P4 sayaç anında uyanış (ortak bekleyici) · P5 409 aynı satır · "
+          f"P6/P7 {len(KARDESLER)} kardeş kalıp (P16 · P18) aynı kapı")
     return 0
 
 
