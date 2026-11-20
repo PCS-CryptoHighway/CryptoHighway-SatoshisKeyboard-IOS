@@ -341,7 +341,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                            renk: .rdlMetin)
             }
         } else if let k = etkin {
-            SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(k.durum),
+            SKYuzeyKarti(bilgi: SKDersOynatici.bilgiKimligi(baglam.ders.id), rozet: rozet(k),
                          vurgu: k.durum == .CAGRI ? .rdlAmber : nil) {
                 etkinGovde(k)
             }
@@ -364,9 +364,19 @@ struct SKKalipAkis: SKKalipGorunumu {
         }
     }
 
-    private func rozet(_ d: SKTrainAkisKartDurumu) -> SKRozet? {
-        guard let r = SKP18Sunum.rozetSozu(d) else { return nil }
+    private func rozet(_ k: SKTrainAkisEtkinKart) -> SKRozet? {
+        guard let r = SKP18Sunum.rozetSozu(k.durum, cagriKapandi: cagriKapandi(k)) else { return nil }
         return SKRozet(metin: r.metin, renk: SKP18Sunum.renk(r.rol), nokta: r.nokta)
+    }
+
+    /// #435 rol kuralı (KARAR 10 · #432 karar A): rozet ve defter satırı, tuş kapısıyla AYNI kararı izler — 409 (`kapananW`)
+    /// ∨ sayaç bitti (`sayaciBitenW`) ∨ tek kapı `SKKalipCagri.pencereKapandi` (sayaç `k.sonKararMs`). Kart «pencere
+    /// kapandı» derken üstte «ÇAĞRI AÇIK» kalmaz; sunucu kartı SEÇİLMEDİ / VOID yazana dek soluk WAITING.
+    private func cagriKapandi(_ k: SKTrainAkisEtkinKart) -> Bool {
+        k.durum == .CAGRI
+            && (kapananW == k.W || sayaciBitenW == k.W
+                || SKKalipCagri.pencereKapandi(bitis: k.sonKararMs.map { Date(timeIntervalSince1970: Double($0) / 1000) },
+                                               simdi: SKTrainZaman.simdi(Date())))
     }
 
     private func govdeMetni(_ s: String, renk: Color) -> some View {
@@ -519,7 +529,7 @@ struct SKKalipAkis: SKKalipGorunumu {
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
                 ForEach(kartlar, id: \.W) { k in
-                    let s = SKP18Sunum.defterSozu(k)
+                    let s = SKP18Sunum.defterSozu(k, cagriKapandi: etkin.map { $0.W == k.W && cagriKapandi($0) } ?? false)
                     SKKotasyonSatiri(etiket: SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), deger: s.metin,
                                      degerRengi: SKP18Sunum.renk(s.rol)) { EmptyView() }
                 }

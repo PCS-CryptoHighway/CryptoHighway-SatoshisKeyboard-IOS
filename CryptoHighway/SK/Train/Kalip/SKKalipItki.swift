@@ -430,7 +430,13 @@ struct SKKalipItki: SKKalipGorunumu {
     /// biten kartın rozeti yok (alt satır sonucu söyler).
     private func rozet(_ t: SKTrainTurDTO) -> SKRozet? {
         guard baglam.sefer.durum == .acik, !t.durum.bittiMi else { return nil }
-        let karar = gorunur(t)?.yol == nil
+        // #435 rol kuralı (P03 ile aynı): kapalı pencerede rozet karar beklemez — tuş kapısıyla AYNI karar (409 ∨ sayaç bitti
+        // ∨ tek kapı `SKKalipCagri.pencereKapandi`, sayaç `sonKararMs`); kapalı çağrı soluk WAITING, sunucuyu bekler.
+        let g = gorunur(t)
+        let karar = g?.yol == nil
+            && !(kapananTur == t.id || sayaciBitenTur == t.id
+                 || SKKalipCagri.pencereKapandi(bitis: g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) },
+                                                simdi: SKTrainZaman.simdi(Date())))
         return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), renk: karar ? .rdlAmber : .rdlSoluk, nokta: karar)
     }
 }

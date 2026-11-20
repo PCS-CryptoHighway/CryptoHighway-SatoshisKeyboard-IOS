@@ -4,6 +4,13 @@
 - **Nöbet** `x434_train_saat_guard` (S1 tek saat · S2 fark · S3 Train'de çıplak `SKSaat()` 0 · S4 oyuncu yolunda hizala · S5 not) · mutasyon **5/5** + kontrol · x432 mutasyonu 22/22 · filo `✅ 692 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` (ilk derleme `yeniSeferSatiri` varsayılan argümanında MainActor hatası verdi → düzeltildi).
 - Kare yok (kabul istemiyor; görünür davranış cihaz saati sunucudan saparsa değişir, simülatörde ölçülmedi).
 
+## 2026-11-20 · iOS #435 · çağrı rozeti 0:00'da tuş kapısını izler (P03 · P16 · P18 rol kuralı) · dal `sk-435-rozet` ← #434 ucu 05d0badfb · **push yok**
+
+- **Kök:** P18 rozeti sunucunun kart durumunu okur (`SKKalipAkis` `rozet(k.durum)` → `SKP18Sunum.rozetSozu` `.CAGRI` → «ÇAĞRI AÇIK»). Server kartı `sonKararMs` geçince ancak sonraki motor tikinde SEÇİLMEDİ/VOID yazar (`kalip/akis.ts:297` `simdiMs > sonKararMs` → `sure` · `:315-316` · tik 1 sn `workers/sk-train.worker.ts:43`, `tur.service.ts:2016` `bekleyenTara`); istemci tazeleyene dek rozet «açık» kalır. P03/P16 rozeti de kapalı pencerede amber ● «karar bekleniyor» diyordu (aynı rol).
+- **Kod:** rozet tuş kapısının üç terimini okur (409 ∨ sayaç bitti ∨ `SKKalipCagri.pencereKapandi`, `SKTrainZaman`). Kapalıyken P03/P16 amber ● düşer (soluk BEKLİYOR/WAITING); P18 `cagriKapandi(k)` → `rozetSozu`/`defterSozu` soluk `sk.train.durum.bekliyor` (Server `train:durum.bekliyor`, `train.json:37`; yeni söz yok).
+- **Nöbet:** `x432_p03_pencere_guard` + P8 (3 rozet + söz baytı) · mutasyon **32/32** + kontrol (M23–M32). Filo `✅ 692 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **`.
+- **Kare** (vitrin `-sk_p18_vitrin -sk_p18_hal cagri`, klon `SK-435`): `TF-2017-kanit/x435-p18-rozet-kare/p402-{tr,en}-{1-acik,2-kapandi}.png` — açık: ● ÇAĞRI AÇIK + 4 tuş · 0:00: soluk BEKLİYOR/WAITING + «pencere kapandı».
+
 ## 2026-11-20 · iOS #433 · #432 karar A P16 + P18 çağrı kartlarına (rol kuralı) · dal `sk-433-pencere` ← #432 ucu ebb9514c3 · **push yok, #432 ile aynı partide**
 
 - **Kod:** `SKKalipItki` (P16) ve `SKKalipAkis` (P18) çağrı kartları P03 ile TEK KAPI `SKKalipCagri.pencereKapandi` + ORTAK bekleyici `SKKalipCagri.pencereninKapanmasiniBekle` (#432'nin `pencereyiBekle` döngüsü buraya çıkarıldı, kopya yok): sayaç ≤ 0 → tuşlar kalkar, «Karar penceresi kapandı.» (`SKTrainHatasi.pencereKapali`); sunucunun 409'u aynı satır. Durum `sayaciBitenTur` (P16) · `sayaciBitenW` (P18), sefer değişince düşer.

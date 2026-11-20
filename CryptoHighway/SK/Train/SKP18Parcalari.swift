@@ -251,9 +251,11 @@ enum SKP18Sunum {
         }
     }
 
-    /// Etkin kartın rozeti (ara hâl 5–7).
-    static func rozetSozu(_ d: SKTrainAkisKartDurumu) -> (metin: String, rol: Rol, nokta: Bool)? {
+    /// Etkin kartın rozeti (ara hâl 5–7). #435: `cagriKapandi` (kartın tuş kapısı) → çağrı «AÇIK» denmez, soluk WAITING
+    /// (Server `train:durum.bekliyor`; P03 / P16 kapalı çağrı rozetiyle aynı rol).
+    static func rozetSozu(_ d: SKTrainAkisKartDurumu, cagriKapandi: Bool) -> (metin: String, rol: Rol, nokta: Bool)? {
         switch d {
+        case .CAGRI where cagriKapandi: return (AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .soluk, false)
         case .PENCERE: return (AppLocale.t("sk.train.p18.pencereSuruyor", value: "WINDOW RUNNING"), .soluk, true)
         case .KAYIT: return (AppLocale.t("sk.train.p15.kayitBekleniyor", value: "AWAITING RECORD"), .soluk, false)
         case .CAGRI: return (AppLocale.t("sk.train.p18.cagriAcik", value: "CALL OPEN"), .amber, true)
@@ -263,8 +265,9 @@ enum SKP18Sunum {
 
     /// Defter satırının sağ sözü ve rolü (pilot kare 4: VOID · KAYIT BEKLENİYOR · ÇAĞRI AÇIK · okuma + İSABET/ISKA ·
     /// SEÇİLMEDİ). Okuma ve isabet yalnız terminal kartta gelir.
-    static func defterSozu(_ k: SKTrainAkisDefterSatiri) -> (metin: String, rol: Rol) {
+    static func defterSozu(_ k: SKTrainAkisDefterSatiri, cagriKapandi: Bool) -> (metin: String, rol: Rol) {
         switch k.durum {
+        case .CAGRI where cagriKapandi: return (AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .soluk)  // #435 rozetle aynı
         case .PENCERE: return (AppLocale.t("sk.train.p18.pencereSuruyor", value: "WINDOW RUNNING"), .soluk)
         case .KAYIT: return (AppLocale.t("sk.train.p15.kayitBekleniyor", value: "AWAITING RECORD"), .soluk)
         case .CAGRI: return (AppLocale.t("sk.train.p18.cagriAcik", value: "CALL OPEN"), .amber)

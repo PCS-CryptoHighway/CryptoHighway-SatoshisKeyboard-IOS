@@ -621,7 +621,11 @@ struct SKKalipCagri: SKKalipGorunumu {
         guard t.durum == .bekliyor else {
             return SKRozet(metin: AppLocale.t("sk.train.durum.acik", value: "OPEN"), renk: .rdlVeri, nokta: true)
         }
+        // #435 rol kuralı (KARAR 10 · #432 karar A): kart 0:00'da «pencere kapandı» derken rozet karar beklemez — tuş
+        // kapısıyla AYNI karar (409 ∨ sayaç bitti ∨ tek kapı `pencereKapandi`); kapalı çağrı soluk WAITING, sunucuyu bekler.
         let karar = SKP03Sunum.kararBekliyorMu(bekliyor: true, secim: gorunur(t).secim)
+            && !(kapananTur == t.id || sayaciBitenTur == t.id
+                 || Self.pencereKapandi(bitis: Self.an(gorunur(t).sonKararMs), simdi: SKTrainZaman.simdi(Date())))
         return SKRozet(metin: AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"),
                        renk: SKP03Sunum.renk(SKP03Sunum.bekliyorRolu(kararBekliyor: karar)), nokta: karar)
     }

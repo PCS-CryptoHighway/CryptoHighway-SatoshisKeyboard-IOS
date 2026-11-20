@@ -21,6 +21,11 @@ saatle kapatmıyordu: kart 0:00 derken tuşlar etkindi, oyuncu basana dek kapan�
   P6 P16 (#433 rol kuralı) — `SKKalipItki` çağrı kartı aynı kapı (`SKKalipCagri.pencereKapandi`) + aynı bekleyici
      (`SKKalipCagri.pencereninKapanmasiniBekle`) → `sayaciBitenTur`; tuşlar yalnız `else`; kendi kapısı yok; 409 aynı satır.
   P7 P18 (#433 rol kuralı) — `SKKalipAkis` çağrı kartı aynı kapı + bekleyici → `sayaciBitenW`; sayaç `k.sonKararMs`.
+  P8 ROZET (#435 rol kuralı · KARAR 10) — kart 0:00'da «pencere kapandı» derken rozet «karar bekleniyor» demez: P03 /
+     P16 rozeti ve P18 `cagriKapandi` (rozet + defter satırı) tuş kapısıyla AYNI üç terimi okur (409 ∨ sayaç bitti ∨
+     `pencereKapandi`, sayaç `sonKararMs`, saat `SKTrainZaman`); P03/P16 kapalıyken amber ● düşer (soluk WAITING), P18
+     `rozetSozu` / `defterSozu` kapalı çağrıda «ÇAĞRI AÇIK» yerine soluk `sk.train.durum.bekliyor` (Server
+     `train:durum.bekliyor`, EN «WAITING» · TR «BEKLİYOR» baytı).
   V  VAKUM — okunamayan dosya = 🔴.
 
 Koşum: python3 tools/numbers/x432_p03_pencere_guard.py · Mutasyon: `x432_p03_pencere_mutasyon.py`.
@@ -56,6 +61,25 @@ KARDESLER = [
      "sayaciBitenW = nil", "if kararHatasi == .pencereKapali { kapananW = k.W }"),
 ]
 ANAHTAR = "sk.train.hata.WINDOW_CLOSED"
+# #435 · Server `src/content/sk/i18n/{en,tr}/train.json:37` `durum.bekliyor`.
+ROZET_ANAHTAR = "sk.train.durum.bekliyor"
+ROZET_BAYT = ("WAITING", "BEKLİYOR")
+P18_SUNUM = U / "SK/Train/SKP18Parcalari.swift"
+# (ad, dosya, işlev imzası, işlevde şart olan parçalar) — tuş kapısının üç terimi rozette.
+ROZETLER = [
+    ("P8a P03", "SK/Train/Kalip/SKKalipCagri.swift", "private func rozet(_ t: SKTrainTurDTO?) -> SKRozet? {",
+     ["let karar = SKP03Sunum.kararBekliyorMu(bekliyor: true, secim: gorunur(t).secim)\n            && !(kapananTur == t.id || sayaciBitenTur == t.id",
+      "|| Self.pencereKapandi(bitis: Self.an(gorunur(t).sonKararMs), simdi: SKTrainZaman.simdi(Date())))", "nokta: karar)",
+      "SKP03Sunum.bekliyorRolu(kararBekliyor: karar)"]),
+    ("P8b P16", "SK/Train/Kalip/SKKalipItki.swift", "private func rozet(_ t: SKTrainTurDTO) -> SKRozet? {",
+     ["let karar = g?.yol == nil\n            && !(kapananTur == t.id || sayaciBitenTur == t.id",
+      "|| SKKalipCagri.pencereKapandi(bitis: g.map { Date(timeIntervalSince1970: Double($0.sonKararMs) / 1000) },",
+      "simdi: SKTrainZaman.simdi(Date())))", "renk: karar ? .rdlAmber : .rdlSoluk, nokta: karar)"]),
+    ("P8c P18", "SK/Train/Kalip/SKKalipAkis.swift", "private func cagriKapandi(_ k: SKTrainAkisEtkinKart) -> Bool {",
+     ["k.durum == .CAGRI\n            && (kapananW == k.W || sayaciBitenW == k.W",
+      "|| SKKalipCagri.pencereKapandi(bitis: k.sonKararMs.map { Date(timeIntervalSince1970: Double($0) / 1000) },",
+      "simdi: SKTrainZaman.simdi(Date())))"]),
+]
 BAYT = ("The decision window has closed.", "Karar penceresi kapandı.")
 
 KAPI_IMZA = "static func pencereKapandi(bitis: Date?, simdi: Date) -> Bool {"
@@ -206,6 +230,40 @@ def main() -> int:
         if h409 not in s:
             hata.append(f"{ad} sunucunun 409'u satırı açmıyor")
 
+    # P8 · #435 rozet tuş kapısını izler.
+    if en.get(ROZET_ANAHTAR) != ROZET_BAYT[0] or tr.get(ROZET_ANAHTAR) != ROZET_BAYT[1]:
+        hata.append(f"P8 `{ROZET_ANAHTAR}` EN «{en.get(ROZET_ANAHTAR)}» · TR «{tr.get(ROZET_ANAHTAR)}» — Server baytı {ROZET_BAYT}")
+    for ad, yol, imza, parcalar in ROZETLER:
+        try:
+            s = (U / yol).read_text(encoding="utf-8")
+        except OSError as e:
+            hata.append(f"{ad} V okunamadı: {e}")
+            continue
+        g_ = govde(s, imza)
+        if not g_:
+            hata.append(f"{ad} `{imza}` yok")
+            continue
+        for parca in parcalar:
+            if parca not in g_:
+                hata.append(f"{ad} rozet tuş kapısından bağımsız: «{parca.splitlines()[0][:70]}» yok")
+    try:
+        ak, ps = (U / ROZETLER[2][1]).read_text(encoding="utf-8"), P18_SUNUM.read_text(encoding="utf-8")
+    except OSError as e:
+        hata.append(f"P8 V okunamadı: {e}")
+        ak = ps = ""
+    if "rozet: rozet(k)," not in ak or "SKP18Sunum.rozetSozu(k.durum, cagriKapandi: cagriKapandi(k))" not in govde(ak, "private func rozet(_ k: SKTrainAkisEtkinKart) -> SKRozet? {"):
+        hata.append("P8 P18 kart rozeti `cagriKapandi(k)` kapısından değil")
+    if "SKP18Sunum.defterSozu(k, cagriKapandi: etkin.map { $0.W == k.W && cagriKapandi($0) } ?? false)" not in ak:
+        hata.append("P8 P18 defter satırı etkin kartın `cagriKapandi` kapısından değil")
+    rs = govde(ps, "static func rozetSozu(_ d: SKTrainAkisKartDurumu, cagriKapandi: Bool) -> (metin: String, rol: Rol, nokta: Bool)? {")
+    if f'case .CAGRI where cagriKapandi: return (AppLocale.t("{ROZET_ANAHTAR}", value: "WAITING"), .soluk, false)' not in rs \
+            or rs.find("case .CAGRI where cagriKapandi:") > rs.find("case .CAGRI: return"):
+        hata.append("P8 P18 `rozetSozu` kapalı çağrıda hâlâ «ÇAĞRI AÇIK» / amber ● diyor")
+    ds = govde(ps, "static func defterSozu(_ k: SKTrainAkisDefterSatiri, cagriKapandi: Bool) -> (metin: String, rol: Rol) {")
+    if f'case .CAGRI where cagriKapandi: return (AppLocale.t("{ROZET_ANAHTAR}", value: "WAITING"), .soluk)' not in ds \
+            or ds.find("case .CAGRI where cagriKapandi:") > ds.find("case .CAGRI: return"):
+        hata.append("P8 P18 `defterSozu` kapalı çağrıda hâlâ «ÇAĞRI AÇIK» diyor")
+
     if hata:
         print("🔴 x432_p03_pencere_guard")
         for h in hata:
@@ -213,7 +271,7 @@ def main() -> int:
         return 1
     print(f"✅ x432_p03_pencere_guard — P1 2 bayt Server'la aynı · P2 tek kapı simdi >= sonKararMs · D swiftc {vaka} vaka · "
           f"P3 tuşlar yalnız pencere açıkken · P4 sayaç anında uyanış (ortak bekleyici) · P5 409 aynı satır · "
-          f"P6/P7 {len(KARDESLER)} kardeş kalıp (P16 · P18) aynı kapı")
+          f"P6/P7 {len(KARDESLER)} kardeş kalıp (P16 · P18) aynı kapı · P8 {len(ROZETLER)} rozet tuş kapısını izler (#435)")
     return 0
 
 

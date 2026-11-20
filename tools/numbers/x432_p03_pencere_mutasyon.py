@@ -21,7 +21,8 @@ K = "CryptoHighway/SK/Train/Kalip/SKKalipCagri.swift"
 SV = "CryptoHighway/SK/Train/SKTrainServisi.swift"
 IT = "CryptoHighway/SK/Train/Kalip/SKKalipItki.swift"
 AK = "CryptoHighway/SK/Train/Kalip/SKKalipAkis.swift"
-DOSYALAR = (EN, TR, K, SV, IT, AK, "tools/numbers/x432_p03_pencere_guard.py")
+PS = "CryptoHighway/SK/Train/SKP18Parcalari.swift"
+DOSYALAR = (EN, TR, K, SV, IT, AK, PS, "tools/numbers/x432_p03_pencere_guard.py")
 
 MUTASYONLAR = [
     ("M1 EN söz baytı", EN, '"sk.train.hata.WINDOW_CLOSED" = "The decision window has closed.";', '"sk.train.hata.WINDOW_CLOSED" = "Window closed.";'),
@@ -43,6 +44,17 @@ MUTASYONLAR = [
     ("M20 P18 uyanış görevi yok", AK, "if k.durum == .CAGRI, await SKKalipCagri.pencereninKapanmasiniBekle(bitis) { sayaciBitenW = k.W }", "if k.durum == .CAGRI { _ = bitis }"),
     ("M21 P18 sayaç sonKararMs yerine yerel saat", AK, "case .CAGRI: return k.sonKararMs.map { Date(timeIntervalSince1970: Double($0) / 1000) }", "case .CAGRI: return Date().addingTimeInterval(60)"),
     ("M22 P18 409 satırı unutulur", AK, "if kararHatasi == .pencereKapali { kapananW = k.W }", "if kararHatasi == .pencereKapali { _ = k.W }"),
+    # #435 · rozet tuş kapısını izler (P03 · P16 · P18 rol kuralı)
+    ("M23 P03 rozet kapıdan bağımsız", K, "            && !(kapananTur == t.id || sayaciBitenTur == t.id\n                 || Self.pencereKapandi(bitis: Self.an(gorunur(t).sonKararMs), simdi: SKTrainZaman.simdi(Date())))\n", ""),
+    ("M24 P03 rozet yalnız 409'u izler (sayaç 0:00'da ● kalır)", K, "\n                 || Self.pencereKapandi(bitis: Self.an(gorunur(t).sonKararMs), simdi: SKTrainZaman.simdi(Date())))", ")"),
+    ("M25 P16 rozet kapıdan bağımsız", IT, "        let karar = g?.yol == nil\n            && !(", "        let karar = g?.yol == nil\n            || !("),
+    ("M26 P18 kapı hep açık", AK, "        k.durum == .CAGRI\n            && (kapananW", "        false\n            && (kapananW"),
+    ("M27 P18 kart rozeti kapıyı okumaz", AK, "SKP18Sunum.rozetSozu(k.durum, cagriKapandi: cagriKapandi(k))", "SKP18Sunum.rozetSozu(k.durum, cagriKapandi: false)"),
+    ("M28 P18 kapalı çağrı amber ●", PS, '(AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .soluk, false)', '(AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .amber, true)'),
+    ("M29 P18 defter kapıyı okumaz", AK, "cagriKapandi: etkin.map { $0.W == k.W && cagriKapandi($0) } ?? false)", "cagriKapandi: false)"),
+    ("M30 P18 defter kapalıda ÇAĞRI AÇIK", PS, '        case .CAGRI where cagriKapandi: return (AppLocale.t("sk.train.durum.bekliyor", value: "WAITING"), .soluk)  // #435 rozetle aynı\n', ""),
+    ("M31 P18 rozet cihaz saatiyle", AK, "                                               simdi: SKTrainZaman.simdi(Date())))", "                                               simdi: Date()))"),
+    ("M32 rozet sözü uydurulur (TR bayt)", TR, '"sk.train.durum.bekliyor" = "BEKLİYOR";', '"sk.train.durum.bekliyor" = "KAPANDI";'),
     ("M10 kapı cihaz saatiyle (SKTrainZaman yok)", K, "|| Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))", "|| Self.pencereKapandi(bitis: bitis, simdi: Date())"),
     ("M11 409 satırı unutulur", K, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
     ("M12 sefer değişince sayaç turu kalır", K, "            sayaciBitenTur = nil\n", ""),
