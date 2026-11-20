@@ -4,7 +4,7 @@
 //
 //  ═══ NE (M0 `train-lessons` kartı) ════════════════════════════════════════
 //  Başlık + ⓘ (`train.ders.<id>`) + tür rozeti (KARAR · ALGI · BİLGİ) ·
-//  vaat (tek satır) · alt satır: gerçek süre (`aralık × tur`, KARAR 39: yoksa
+//  vaat (sarar, #443) · alt satır: gerçek süre (`aralık × tur`, KARAR 39: yoksa
 //  satır yok) + oyuncu durumu + START. Kilitliyse START yok; yerine
 //  sunucunun TEK satır koşulu (KARAR 15/61; "LOCKED" sözü yok).
 //
@@ -28,12 +28,14 @@ struct SKDersKarti: View {
         // X283 (Onay 285 NOT-7): tür rozeti başlık satırında DEĞİL — başlığın yanında EN başlıklar %79–98'e küçülüyor,
         // aynı roldeki başlıklar farklı boyda çiziliyordu (ölçüm `SKDersKartiOlcumu`). M0 `train-lessons` kartında başlık
         // satırı yalnız başlık + ⓘ; Train kökü «Bugünün dersi» kartı rozeti vaatin altında kendi satırında çizer → aynısı.
-        SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi) {
+        // #443 (TF 2017 son tarama 7 AX1): ders başlığı «Emir defterini oku, çıkışı fiyat…» diye kesiliyor, vaatler aynı
+        // listede iki boyda çiziliyordu → başlık ve vaat CÜMLE sözleşmesinde (`skSatirSarar`): sarar, küçülmez.
+        SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, baslikSarar: true) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: kart.vaat)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
+                    .skSatirSarar()
                 HStack(spacing: normalizeWidth(8)) {
                     turRozeti
                     Spacer(minLength: 0)

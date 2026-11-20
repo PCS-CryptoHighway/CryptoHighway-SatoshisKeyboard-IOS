@@ -36,17 +36,17 @@ def yorumsuz(t):
 def denetle(k):
     h = []
     kart, oyn, kok, olc = (yorumsuz(k[a]) for a in ("kart", "oyn", "kok", "olc"))
-    if not re.search(r"SKYuzeyKarti\(baslik: kart\.baslik, bilgi: bilgiKimligi\) \{\s*VStack\(alignment: \.leading, spacing: normalizeHeight\(6\)\) \{\s*"
-                     r"Text\(verbatim: kart\.vaat\)[^\n]*\n[^\n]*\n[^\n]*\n\s*\.skTekSatir\(\)\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*turRozeti\s*Spacer\(minLength: 0\)\s*\}", kart):
+    if not re.search(r"SKYuzeyKarti\(baslik: kart\.baslik, bilgi: bilgiKimligi, baslikSarar: true\) \{\s*VStack\(alignment: \.leading, spacing: normalizeHeight\(6\)\) \{\s*"
+                     r"Text\(verbatim: kart\.vaat\)[^\n]*\n[^\n]*\n[^\n]*\n\s*\.skSatirSarar\(\)\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*turRozeti\s*Spacer\(minLength: 0\)\s*\}", kart):
         h.append("B1 · ders kartı: başlık satırı rozetli ya da tür rozeti vaatin altında kendi satırında değil")
     if "rozet: turRozeti" in kart:
         h.append("B1 · ders kartı başlığına tür rozeti geri girdi")
     i = oyn.find("private func dersKarti(")
-    g = oyn[i:i + 1600] if i >= 0 else ""
+    g = oyn[i:i + 2400] if i >= 0 else ""
     if not g:
         h.append("V · SKDersOynatici.dersKarti bulunamadı")
-    if not re.search(r"SKYuzeyKarti\(baslik: ders\.kart\.baslik, bilgi: Self\.bilgiKimligi\(ders\.id\)\) \{", g) \
-            or not re.search(r"\.skTekSatir\(\)\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*SKRozet\(metin: ders\.kart\.tur\.metin, renk: \.rdlAmber, bicim: \.cerceve\)\s*Spacer", g):
+    if not re.search(r"SKYuzeyKarti\(baslik: ders\.kart\.baslik, bilgi: Self\.bilgiKimligi\(ders\.id\), baslikSarar: true\) \{", g) \
+            or not re.search(r"\.skSatirSarar\(\)\s*HStack\(spacing: normalizeWidth\(8\)\) \{\s*SKRozet\(metin: ders\.kart\.tur\.metin, renk: \.rdlAmber, bicim: \.cerceve\)\s*Spacer", g):
         h.append("B2 · oynatıcı başlık kartı: başlık satırı rozetli ya da tür rozeti kendi satırında değil")
     i = kok.find("private func dersKarti(")
     g = kok[i:i + 1400] if i >= 0 else ""
@@ -69,8 +69,8 @@ def main():
             print("  · " + x)
         print(f"🔴 X283 DERS BAŞLIĞI — {len(h)} bulgu")
         return 1
-    rozetsiz = sum(yorumsuz(k[a]).count(c) for a, c in (("kart", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi) {"),
-                                                        ("oyn", "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id)) {")))
+    rozetsiz = sum(yorumsuz(k[a]).count(c) for a, c in (("kart", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, baslikSarar: true) {"),
+                                                        ("oyn", "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), baslikSarar: true) {")))
     print(f"✅ X283 DERS BAŞLIĞI — {rozetsiz} başlık kartı (ders kartı + oynatıcı) rozetsiz, tür rozeti vaatin altında · "
           f"{len(k)} dosya (kök emsali + ölçer kartla aynı kurucu)")
     return 0

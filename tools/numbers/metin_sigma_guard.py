@@ -48,7 +48,7 @@ KOK = Path(__file__).resolve().parents[2]
 SK = KOK / "CryptoHighway" / "SK"
 SOZLESME = SK / "Bilgi" / "SKIkiKatman.swift"
 
-# Kırılmaması KARAR olan roller (§0.3 rol tablosu).
+# Kırılmaması KARAR olan roller (§0.3 rol tablosu). İstisna: `skSatirSarar()` taşıyan CÜMLE (#443, Y3 notu).
 KIRILMAZ = ("etiket", "rozet", "buyukDeger", "ekranDegeri", "kartBasligi", "dugme", "tus",
             "bolum", "ad", "istem")
 ASGARI_ROL = 10
@@ -172,7 +172,11 @@ def main() -> int:
             sayilan += 1
             son = zincir_sonu(satirlar, i)
             govde = "\n".join(satirlar[i:son + 1])
-            if "skTekSatir()" not in govde:
+            # #443 (TF 2017 son tarama 7 AX1): sunucudan gelen CÜMLE (Train ders başlığı) `skSatirSarar()` cümle
+            # sözleşmesiyle SARAR, küçülmez ve kesilmez — kırılmazlık kararının bilinçli, adlı istisnası. Sözleşme
+            # `x443_ax1_train_guard` C0'da çivili (satır sınırı ve ölçek tabanı yok); hangi yazıların sarabileceğini
+            # o nöbet sayar (C1–C4). Adsız bir sarma (`fixedSize` elle) bu kapıdan geçmez.
+            if "skTekSatir()" not in govde and "skSatirSarar()" not in govde:
                 hata.append(
                     f"Y3 KAPSAM — {yol}:{i + 1} `.{m.group(1)}` rolü tek satır "
                     "sözleşmesinden geçmiyor (`skTekSatir()` yok)")

@@ -608,7 +608,8 @@ struct SKKalipCagri: SKKalipGorunumu {
         // Blok 535-a rol 3: TUTTU/GERİ DÖNDÜ her yerde renkli (P04 rozeti gibi) — soluk etiketin içinde değil, kendi renginde.
         SKKotasyonSatiri(etiket: ([t.sembol, secim].compactMap { $0 }).joined(separator: " · "),
                          deger: karsi.map(SKTrainPara.pnl) ?? "—",
-                         degerRengi: karsi.map(SKTrainPara.renk) ?? .rdlSoluk) {
+                         degerRengi: karsi.map(SKTrainPara.renk) ?? .rdlSoluk,
+                         etiketSarar: true) { // #443: AX1 «SOLUSDT · NO CHOICE · NO…» kesiliyordu → sarar
             Text(verbatim: sonucMetni)
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(SKTrainRolSunum.bolgeSonucRengi(tuttu: tuttu))

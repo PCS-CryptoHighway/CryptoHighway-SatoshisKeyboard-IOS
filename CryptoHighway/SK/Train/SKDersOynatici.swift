@@ -6,7 +6,7 @@
 //  Ders kartının START'ından itilir (`Screen.skTrainDers(id:)`). Kabuk dört
 //  parça çizer, kalıbı bilmez:
 //   1. Ders kartı — başlık · ⓘ `train.ders.<id>` · tür · vaat · süre ·
-//      "nasıl çalışır" satırları (DTO `nasilCalisir`; tek satır sözleşmesi).
+//      "nasıl çalışır" satırları (DTO `nasilCalisir`; cümle sözleşmesi `skSatirSarar`, #443).
 //   2. Durum şeridi `SKTurDurumu` — tur sayacı · durum · geri sayım · tek satır.
 //   3. Karar yuvası `SKKalipKaydi.gorunum(baglam)` — kalıp görünümü (TI-3x).
 //   4. Karne `SKKarne` (brüt → ücret → net) + defter `SKDefter`.
@@ -489,12 +489,15 @@ struct SKDersOynatici: View {
 
     private func dersKarti(_ ders: SKTrainDersDetayDTO) -> some View {
         // X283: ders kartıyla aynı rol — tür rozeti başlık satırında değil, vaatin altında kendi satırında (`SKDersKarti`).
-        SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id)) {
+        // #443 (TF 2017 son tarama 7 AX1): başlık, vaat ve «nasıl çalışır» satırları CÜMLEDİR → sarar, küçülmez
+        // (`skSatirSarar`). Kural listesi AX1'de «Fiyat: Binance'ten canlı BTC, ETH ve SO…» diye kesiliyor, kısa satırlar
+        // («Geç: dışarıda kal.») tam, uzunlar 0,76'ya küçük çiziliyordu — aynı listede iki punto. P01–P18 tek bileşen.
+        SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), baslikSarar: true) {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: ders.kart.vaat)
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
+                    .skSatirSarar()
                 HStack(spacing: normalizeWidth(8)) {
                     SKRozet(metin: ders.kart.tur.metin, renk: .rdlAmber, bicim: .cerceve)
                     Spacer(minLength: 0)
@@ -510,7 +513,7 @@ struct SKDersOynatici: View {
                     Text(verbatim: "› " + satir)
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
+                        .skSatirSarar()
                 }
             }
         }

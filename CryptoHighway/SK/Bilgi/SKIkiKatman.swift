@@ -45,6 +45,18 @@ extension View {
         self.lineLimit(1).minimumScaleFactor(SKMetinSozlesmesi.asgariOlcek)
         #endif
     }
+
+    // SK-SATIR-SARAR:BAS
+    /// CÜMLE sözleşmesi (#443, TF 2017 son tarama 7 · 409c11ef AX1): uzunluğu sunucudan gelen CÜMLE (ders başlığı,
+    /// vaat, kural listesi satırı) tek satır sözleşmesinden GEÇMEZ. `skTekSatir` sığmayan cümleyi 0,76'ya küçültüp
+    /// «…» ile kesiyordu ve aynı listede kısa satırlar tam boyda, uzunlar küçük çiziliyordu (iki görünür punto, tek rol).
+    /// Burada cümle SARAR (sözcük arasından), hiç küçülmez: listedeki her satır rolünün tam puntosunda. L'de sığan
+    /// cümle tek satırda kalır (görünüm aynı). Satır sınırı ve ölçek tabanı YOK — `x443_ax1_train_guard` bekler.
+    func skSatirSarar() -> some View {
+        self.multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+    // SK-SATIR-SARAR:SON
 }
 
 #if DEBUG
