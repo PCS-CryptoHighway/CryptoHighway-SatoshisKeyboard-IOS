@@ -367,6 +367,7 @@ struct SKKalipCagri: SKKalipGorunumu {
                               rol: .amber, boyut: .ince)
             }
             aralikSatirlari(t, dil)
+            kararAniSatirlari(t, dil)
             if sunucuKapadi {
                 SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
             } else {
@@ -412,6 +413,43 @@ struct SKKalipCagri: SKKalipGorunumu {
             SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.ortHacim", SKSayi.sayi(n, hane: 0, dil: dil)),
                              deger: SKSayi.sayi(hacim, hane: 0...2, dil: dil))
         }
+    }
+
+    /// #422 · pilot P03-T014 (`icerik/pilotlar/P03-T014-kirilim.html:366-368`, cümleler :682-686): karar anında
+    /// BEKLE'nin şartı + ücret tahmini (KARAR 10 · 7 a · 27: ücret oyuncunun kararı anında görünür). Eksiltme yasak —
+    /// seviye / tepe / dip / hacim satırları aynen kalır; iki satır onların altına, tuşların ÜSTÜNE gelir (karar bilgisi
+    /// tuştan önce, 554 · rol 5 emsali). Oran ve boyut sunucunun ders sabitlerinden (`FEE` · `SIZE`), sabit yazılmaz;
+    /// yoksa satır çizilmez (sayı uydurulmaz).
+    @ViewBuilder
+    private func kararAniSatirlari(_ t: SKTrainTurDTO, _ dil: SKParaDili) -> some View {
+        if let sart = Self.sartSatiri(seviye: t.karar["seviye"]?.sayi, ortHacim: t.karar["ortHacim"]?.sayi,
+                                      yukari: yon(t), sembol: t.sembol, dil: dil) {
+            Text(verbatim: sart)
+                .rdlYazi(.satirMetni)
+                .monospacedDigit()
+                .foregroundStyle(Color.rdlSoluk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let u = Self.ucretTahmini(oran: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                                     boyut: baglam.ders.sabitler["SIZE"]?.deger.sayi, dil: dil) {
+            SKKotasyonSatiri(etiket: u.etiket, deger: u.deger, degerRengi: .rdlSoluk)
+        }
+    }
+
+    /// #422 şart cümlesi (Server `train:p03.sartSatiri.ust|alt`, #423): seviye · ortalama hacim · coin. Biri yoksa `nil`.
+    static func sartSatiri(seviye: Double?, ortHacim: Double?, yukari: Bool?, sembol: String, dil: SKParaDili) -> String? {
+        guard let seviye, let ortHacim, let yukari else { return nil }
+        return AppLocale.t(yukari ? "sk.train.p03.sartSatiri.ust" : "sk.train.p03.sartSatiri.alt",
+                           SKSanalDolar.fiyat(seviye, dil: dil), SKSayi.sayi(ortHacim, hane: 0...2, dil: dil),
+                           SKDefterSunum.kisaAd(sembol))
+    }
+
+    /// #422 ücret satırı: etiket `train:etiket.ucret` («ÜCRET · %0,1», oran sunucudan) · değer `train:etiket.ucretTahmin`
+    /// (#423): giriş −(SIZE × FEE), çıkış ≈ aynı (çıkış bu fiyatta olsaydı). Oran ya da boyut yoksa `nil`.
+    static func ucretTahmini(oran: Double?, boyut: Double?, dil: SKParaDili) -> (etiket: String, deger: String)? {
+        guard let oran, let boyut, oran > 0, boyut > 0 else { return nil }
+        let tutar = SKIkiPlanKarneSunum.eksi(boyut * oran, dil)
+        return (SKUcretSatiri.etiket(oran: oran), AppLocale.t("sk.train.etiket.ucretTahmin", tutar, tutar))
     }
 
     private func karar(_ t: SKTrainTurDTO, _ secim: String) async {
