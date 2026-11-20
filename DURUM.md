@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #418 iOS dilimi · ⓘ inkâr cümleleri olumlu (Server ddce6733 aynası) · dal `sk-418-ayna` ← origin/sk 2fbb2a609 · **push yok, iniş Server #418 ile İKİLİ**
+
+- **Ayna:** `SK_SUNUCU_WORKTREE=Server-418-ayna python3 tools/sk-bilgi/ayna.py --yaz` (dalsız ölçüm ağacı: Server ddce6733, origin/sk 61e8765b'yi içerir) → 26 ⓘ dosyası EN + TR + `AYNA.json`; `--dogrula` taze (38 aynalı + 1 yerli · 281 sayfa · TR 38 onaylı). Fark yalnız #418 (#332 aynası #417 ile tabanda).
+- **Defter:** `tools/i18n/ayna437_onayli.txt` `strike.result/prototip` → «onay 94-S + #418», yeni sha TR `9f3ec2dbf072` · EN `b9133a173b34` (#332 satırı emsali). `ayna_437_mutasyon` 29/29.
+- Filo `✅ 687 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` · kare `TF-2017-kanit/x418-bilgi-kare/{en,tr}-terminal-feed.png` (Terminal ⓘ `terminal.feed`: «Nothing is invented» / «Hiçbir şey uydurulmaz» ve «the gap isn't replayed» / «aradaki boşluk yeniden oynatılmaz» yok; olumlu cümleler yerinde).
+
 ## 2026-11-20 · iOS #414 · `sk_p14_gosterge` G3 #136 satırının SIRASINI da denetler · dal `sk-414-g3-sira` · **push yok**
 
 - G3 artık `X136_EK + X136_ARDI` arar: «son işlem» eklentisinin hemen ardında P06 OFFLINE satırı (hata metni «hemen önü» diyordu, kod yalnız varlığa bakıyordu).
