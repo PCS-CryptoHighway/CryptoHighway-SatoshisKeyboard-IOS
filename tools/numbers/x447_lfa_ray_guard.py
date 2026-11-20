@@ -18,14 +18,20 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
      `.environment(\\.skYaziOlcegi, Self.rayOlcegi)` (rayda, tek yer), alt yazı puntosu ve aralığı `* Self.rayOlcegi`.
   D1 DÜZEN — büyüyen boyda ikon adın yanında: üç hapta `Self.rayUstDuzen {` (ikon + ad), `rayUstDuzen` L ve altında
      `VStackLayout`, büyüyünce `HStackLayout`; hap boyu `max(rayIkonKutusu, satir) + 2 + satir * 2 + 6` (≤ %80 sınırı G2).
-  I1 GÖSTERGE AYRI KATMANDA — seçim göstergesi hapların arka planında DEĞİL (`matchedGeometryEffect` yok, hapta
-     `clipShape` yok): rayın `.background(alignment: .leading) { raySecimKatmani }` katmanında TEK kapsül, boyu hep bir hap
-     (`frame(width: w, height: h)`), yeri `offset(x: raySecimSirasi * (w + g))`; cam zeminler aynı katmanda, hapların arkasında.
-  K1 KAYMA ANİMASYONU VAR — ray `.animation(…spring…, value: activeActionSlot)` taşır ve gösterge yeri `raySecimSirasi`ndan
-     (activeActionSlot) türer → yuvalar arası kayma görünür (denetim: kırpma kaymayı yok etmişti, eksiltme yasak).
+  I1 IŞIK KENDİ HAPINDA (#456, son tarama 9 b6dfcdc5) — #447'nin rayın arka katmanındaki TEK kayan kapsülü ULTI
+     penceresi (1,9 sn) kapanırken DOKUN SALDIR'ın üstünden kayıyordu. Şimdi her hap kendi zeminini çizer:
+     `rayHapZemini(yuva)` = cam + gösterge (`frame(width: w, height: h)`, yer `(raySecimSirasi - CGFloat(yuva)) * (w + g)`),
+     `.clipShape(Capsule())` ile hapın kapsülüne kırpılı; üç hap `.background { rayHapZemini(0|1|2) }`; rayda ortak
+     gösterge katmanı (`raySecimKatmani`) ve `matchedGeometryEffect` YOK.
+  P1 BASILI HAP — zemin hapın Button ETİKETİNİN içinde (`} label: {` … `.buttonStyle(LFAPressStyle())` arası):
+     `LFAPressStyle` etiketi `scaleEffect` ile küçültür → gösterge hapla aynı ölçek, aynı animasyon.
+  K1 KAYMA ANİMASYONU VAR — gösterge `.animation(…spring 0.42/0.78…, value: activeActionSlot)` taşır (hapın kendi
+     `canUltimate` animasyonunu ezer, üç hapta aynı yay) ve yeri `raySecimSirasi`ndan (activeActionSlot) türer; rayda da yay.
   S1 GÖLGE KOMŞUYA UZANMAZ — üç hapın renkli `.shadow`u `radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0`;
      `rayGolgeYaricapi` < hap aralığının yarısı (`rayHapAraligi / 2`).
   A1 ALT YAZI — kesilmez, küçülmez: `minimumScaleFactor` yok, `.lineLimit(2)`, ortalı, dikey `fixedSize`.
+  A2 ALT YAZI ROLÜ (#456, M0 `.lfab` 11 px / `.lfab small` 9 px, opacity .8) — alt yazı puntosu ve aralığı
+     `rozet × rayAltYaziOrani (9/11)`, `rayAltYaziOpakligi` 0.8; ad `eylem` ile aynı tasarım puntosundan küçük kalır.
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x447_lfa_ray_guard.py · Mutasyon: `x447_lfa_ray_mutasyon.py`.
@@ -52,7 +58,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "K1", "S1", "A1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "P1", "K1", "S1", "A1", "A2", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -107,22 +113,47 @@ def main() -> int:
             yasa["D1"].append("hap boyu yan yana düzenin ölçüsünden hesaplanmıyor")
 
     # I1
-    if "matchedGeometryEffect" in ray or ".clipShape(Capsule())" in ray:
-        yasa["I1"].append("gösterge hapın arka planında (`matchedGeometryEffect` / hapta `clipShape`) — ayrı katman olmalı")
+    if "matchedGeometryEffect" in ray or "raySecimKatmani" in ray:
+        yasa["I1"].append("ortak kayan gösterge katmanı / `matchedGeometryEffect` geri geldi — ışık komşu hapın üstünden geçer")
     sk = yorumsuz(blok(ham, "// LFA-RAY-SECIM:BAS", "// LFA-RAY-SECIM:SON") or "")
+    zb = blok(sk, "private func rayHapZemini(", "\n    }\n") if sk else None
     if not sk:
         yasa["V1"].append("LFA-RAY-SECIM bloğu yok")
-    elif not re.search(r"Capsule\(\)\.fill\(raySecimRengi\)\s*\.frame\(width: w, height: h\)\s*\.offset\(x: raySecimSirasi \* \(w \+ g\)\)", sk) \
-            or "Capsule().fill(.ultraThinMaterial)" not in sk:
-        yasa["I1"].append("`raySecimKatmani`: hap boyunda tek gösterge + cam zeminler değil")
-    if rb is None or rb.count(".background(alignment: .leading) { raySecimKatmani }") != 1:
-        yasa["I1"].append("ray `raySecimKatmani`nı arka planda taşımıyor")
+    elif zb is None:
+        yasa["I1"].append("`rayHapZemini(yuva)` yok (hap kendi zeminini çizmiyor)")
+    else:
+        if not re.search(r"Capsule\(\)\.fill\(raySecimRengi\(yuva\)\)\s*\.frame\(width: w, height: h\)\s*"
+                         r"\.offset\(x: \(raySecimSirasi - CGFloat\(yuva\)\) \* \(w \+ g\)\)", zb):
+            yasa["I1"].append("`rayHapZemini`: gösterge hap boyunda değil ya da yeri `(sıra − yuva) × (w + g)` değil")
+        if "Capsule().fill(.ultraThinMaterial)" not in zb:
+            yasa["I1"].append("`rayHapZemini`: cam zemin yok")
+        if not re.search(r"\.frame\(width: w, height: h\)\s*\.clipShape\(Capsule\(\)\)", zb):
+            yasa["I1"].append("`rayHapZemini` hapın kapsülüne kırpılmıyor (ışık komşu hapa çizilir)")
+    for n in range(3):
+        if ray.count(f".background {{ rayHapZemini({n}) }}") != 1:
+            yasa["I1"].append(f"yuva {n} hapı kendi zeminini (`rayHapZemini({n})`) tam bir kez taşımıyor")
     if ray.count("Capsule().fill(.ultraThinMaterial)") != 0:
-        yasa["I1"].append("hap kendi cam zeminini çiziyor (gösterge camın altında kalır)")
+        yasa["I1"].append("hap cam zeminini `rayHapZemini` dışında çiziyor")
+
+    # P1
+    for ad, n in (("normalButton", 1), ("ultimateButton", 0), ("rightButton", 2)):
+        hb = blok(ray, f"private var {ad}: some View", ".buttonStyle(LFAPressStyle())")
+        etiket = hb[hb.find("} label: {"):] if hb and "} label: {" in hb else ""
+        if f".background {{ rayHapZemini({n}) }}" not in etiket:
+            yasa["P1"].append(f"`{ad}`: zemin/gösterge Button etiketinde değil — basılınca hap küçülür, gösterge küçülmez")
+    try:
+        ps = yorumsuz((KOK / "CryptoHighway/Components/Common/LFAPressStyle.swift").read_text(encoding="utf-8"))
+        pb = blok(ps, "struct LFAPressStyle: ButtonStyle", "\n}\n") or ""
+        if not re.search(r"configuration\.label\s*\.scaleEffect\(configuration\.isPressed \?", pb):
+            yasa["P1"].append("`LFAPressStyle` etiketi basılınca ölçeklemiyor")
+    except OSError:
+        yasa["V1"].append("LFAPressStyle.swift okunamadı")
 
     # K1
     if not re.search(r"\.animation\(RDLMotion\.honest\(\.spring\(response: 0\.42, dampingFraction: 0\.78\)\), value: activeActionSlot\)", ray):
         yasa["K1"].append("rayda seçim kayma animasyonu yok (`.animation(…spring…, value: activeActionSlot)`)")
+    if zb is not None and ".animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)" not in zb:
+        yasa["K1"].append("göstergenin kendi yay animasyonu yok (hapın `canUltimate` animasyonu kaymayı bozar)")
     if sk and ("switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }" not in sk):
         yasa["K1"].append("gösterge yeri seçili yuvadan türemiyor (kayma yok)")
 
@@ -150,8 +181,21 @@ def main() -> int:
             yasa["A1"].append("alt yazı en çok iki satır değil (`.lineLimit(2)`)")
         if ".fixedSize(horizontal: false, vertical: true)" not in ab or ".multilineTextAlignment(.center)" not in ab:
             yasa["A1"].append("alt yazı ortalı sarmıyor")
-        if "normalize(rol.punto) * Self.rayOlcegi" not in ab or ".tracking(rol.araliki * Self.rayOlcegi)" not in ab:
+        if "* Self.rayOlcegi, relativeTo: rol.stil" not in ab or not re.search(r"\.tracking\(rol\.araliki[^\n]*\* Self\.rayOlcegi\)", ab):
             yasa["O1"].append("alt yazı tavanlı ölçeği almıyor (punto + aralık)")
+        if "normalize(rol.punto) * Self.rayAltYaziOrani * Self.rayOlcegi" not in ab \
+                or ".tracking(rol.araliki * Self.rayAltYaziOrani * Self.rayOlcegi)" not in ab:
+            yasa["A2"].append("alt yazı başlıkla aynı boy (M0 `.lfab small` 9/11 oranı punto + aralığa uygulanmıyor)")
+        if ".opacity(Self.rayAltYaziOpakligi)" not in ab:
+            yasa["A2"].append("alt yazı ikincil değil (M0 opacity .8)")
+        if "let rol = RDLYaziRolu.rozet" not in ab:
+            yasa["A2"].append("alt yazı rolü `rozet` değil")
+    m9 = re.search(r"static let rayAltYaziOrani: CGFloat = 9\.0 / 11\.0\b", t)
+    mo = re.search(r"static let rayAltYaziOpakligi: Double = 0\.8\b", t)
+    if not m9:
+        yasa["A2"].append("`rayAltYaziOrani` M0 oranı (9.0 / 11.0) değil")
+    if not mo:
+        yasa["A2"].append("`rayAltYaziOpakligi` M0 opaklığı (0.8) değil")
 
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
@@ -160,7 +204,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 gösterge ayrı katman · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık kendi hapında (kırpılı) · P1 gösterge basılı hapla küçülür · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez · A2 alt yazı M0 9/11 + .8")
     return 0
 
 
