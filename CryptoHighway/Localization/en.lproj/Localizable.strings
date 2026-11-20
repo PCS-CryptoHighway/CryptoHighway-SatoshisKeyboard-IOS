@@ -4762,6 +4762,7 @@
 "sk.terminal.hata.macModu" = "Match positions run on the match's own rules · they don't open in Ranked";
 "sk.terminal.k.toplamDipnot" = "On an on-chain perps exchange this position would cost about %@ to open and close, plus borrow. In-game parameters.";
 "sk.terminal.hata.sayi" = "Enter a plain number — no commas, no symbols.";
+"sk.terminal.poz.sonIslem" = "Last trade · CLOSE waits for a fresh price";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Reading the official catalog…";
 "sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
@@ -6108,6 +6109,8 @@
 "sk.train.p18.olay.secilmedi" = "Card #%1$@ (%2$@): the call closed with no pick. Not counted.";
 "sk.train.hata.ESZAMANLI" = "The campaign changed in the meantime. Nothing was saved. Try again.";
 "sk.train.p18.siradaki" = "NEXT";
+"sk.train.yayma.sonIslem" = "LAST TRADE: START waits for a fresh price.";
+"sk.train.p14.kur.sonIslem" = "LAST TRADE: waiting for a fresh price, START is locked.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

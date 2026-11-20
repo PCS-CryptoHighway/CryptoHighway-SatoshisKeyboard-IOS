@@ -242,6 +242,10 @@ struct SKP14KurulumYuzeyi: View {
         if suruyor { return AppLocale.t("sk.train.p14.kur.aktif", value: "A campaign is live. See the next screen.") }
         // X313 P14 (X302 emsali): besleme bağlanma süresi içindeyse BAĞLANIYOR; süre dolunca okuyucu `.cevrimdisi` → OFFLINE.
         if durum == .baglaniyor && !onizlemeHatali { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }
+        // KARAR 169 (#136): akış canlı, sembol sessiz ve önizleme sağlamsa «son işlem»; gerçek kopmada aşağıdaki OFFLINE.
+        if durum == .sonIslem, SKTerminalTazelik.kilitSonIslem(durumSonIslem: true, veriTamam: !onizlemeHatali && !(o.map { ($0.canli[plan.sembol] ?? nil) == nil } ?? false)) {
+            return AppLocale.t("sk.train.p14.kur.sonIslem", value: "LAST TRADE: waiting for a fresh price, START is locked.")
+        }
         if durum != .canli || onizlemeHatali || (o.map { ($0.canli[plan.sembol] ?? nil) == nil } ?? false) {
             return AppLocale.t("sk.train.p14.kur.cevrimdisi", value: "OFFLINE: no live price, START is locked.")
         }

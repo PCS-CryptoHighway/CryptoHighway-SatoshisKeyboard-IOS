@@ -4596,6 +4596,7 @@
 "sk.terminal.hata.macModu" = "Maç pozisyonları maçın kendi kurallarıyla koşar · Ranked'de açılmaz";
 "sk.terminal.k.toplamDipnot" = "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.";
 "sk.terminal.hata.sayi" = "Düz bir sayı gir — binlik ayırıcı yok, sembol yok.";
+"sk.terminal.poz.sonIslem" = "Son işlem · KAPAT taze fiyatı bekliyor";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Resmi katalog okunuyor…";
 "sk.caravan.official.cevrimdisi" = "Resmi mağaza oyun sunucusunu ister.";
@@ -5943,6 +5944,8 @@
 "sk.train.p18.olay.secilmedi" = "Kart #%1$@ (%2$@): çağrı seçimsiz kapandı. Sayılmaz.";
 "sk.train.hata.ESZAMANLI" = "Sefer bu arada değişti. Hiçbir şey kaydedilmedi. Yeniden dene.";
 "sk.train.p18.siradaki" = "SIRADAKİ";
+"sk.train.yayma.sonIslem" = "SON İŞLEM: BAŞLAT taze fiyatı bekliyor.";
+"sk.train.p14.kur.sonIslem" = "SON İŞLEM: taze fiyat bekleniyor, BAŞLAT kilitli.";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·

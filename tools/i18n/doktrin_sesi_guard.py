@@ -188,6 +188,7 @@ D5_MUAF = {
     # I-P14b (Server S-P14-2d `p14.kur.cevrimdisi`, Onay 233 mühürlü, pilot P14-Y032 :549 baytı): canlı fiyat yokken
     # BAŞLAT kilitli. Veri yokluğu (OFFLINE) — kapı değil, satın almayla açılmaz; `p14.gostergeYok` ile aynı kova.
     "sk.train.p14.kur.cevrimdisi": "MEKANİK — P14 OFFLINE: canlı fiyat yokken BAŞLAT kilitli (veri yokluğu, OFFLINE emsali)",
+    "sk.train.p14.kur.sonIslem": "MEKANİK — P14 SON İŞLEM (#136 · KARAR 169): sembol sessiz, taze fiyat yokken BAŞLAT kilitli (veri yokluğu, `p14.kur.cevrimdisi` emsali)",
     # I-P18a-1 (Server S-P18-1 `p18.secTalimat`, Onay 243 mühürlü): «Numbers open after you lock» — oyuncu okumasını seçip
     # KİLİTLER, ölçü (dX · pX) kilitten SONRA açılır (P18 hüküm gizliliği K4; P09/P10 okuma kilidi emsali). Oyuncunun kendi
     # kararının sabitlenmesi — kapı değil, satın almayla açılmaz. Yalnız bu anahtar (P18'in öteki sözleri D5 taramasında kalır).

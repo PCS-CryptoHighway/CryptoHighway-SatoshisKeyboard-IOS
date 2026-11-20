@@ -283,6 +283,8 @@ struct SKKalipZamanaYayma: SKKalipGorunumu {
         // X313 P14 (X302 emsali, plan § 0.3): besleme bağlanma süresi içindeyse (`SKTerminalTazelik.baglanmaMs`,
         // süre dolunca okuyucu `.cevrimdisi` verir) BAĞLANIYOR — OFFLINE yalnız bağlantı gerçekten yokken.
         if durum == .baglaniyor && !onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.rozet.baglaniyor", value: "CONNECTING") }
+        // KARAR 169 (#136): akış canlı, sembol sessiz ve önizleme sağlamsa «son işlem»; gerçek kopmada aşağıdaki OFFLINE.
+        if durum == .sonIslem, SKTerminalTazelik.kilitSonIslem(durumSonIslem: true, veriTamam: !onizlemeCevrimdisi(sembol)) { return AppLocale.t("sk.train.yayma.sonIslem", value: "LAST TRADE: START waits for a fresh price.") }
         if durum != .canli || onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }
         if secim == nil { return AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to.") }
         return nil

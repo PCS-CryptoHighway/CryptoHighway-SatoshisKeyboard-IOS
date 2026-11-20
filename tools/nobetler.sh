@@ -796,7 +796,8 @@ fi
 # 2026-11-20 · iOS sk-egri-gercek (#401 · TF 2017: grafik eğrisi sahte çukur): 679 + x401_egri_gercek_guard (E1 `PriceLineChart.egri` tekdüze, tek kaynak · E2 çizgi = alan · E3 uygulamada taşan eğri yok · D swiftc 9 vaka gerçek Binance kapanışlarıyla; mutasyon `x401_egri_gercek_mutasyon.py` 9/9 + kontrol) = 680.
 # 2026-11-20 · iOS sk-canli-dugme (#402 · TF 2017): 679 + x402_canli_dugme_guard (C1 «LIVE» sağ payı = Y ekseni bandı (grafik eni − çizim alanı eni) + 8, swiftc 7 iddia · C2 düğme topTrailing overlay'de bu kuraldan, eski `.padding(8)` yok · C3 çizim alanı eni `chartPlotStyle`'da ≥ 1 pt kapısıyla · C4 tek bileşen; mutasyon `x402_canli_dugme_mutasyon.py` 8/8) = 680.
 # 2026-11-20 · orkestra i393 birleştirme (toplu iOS inişi #393): 679 + h16_cuzdan_keys_guard + x419_zamanlayici_guard + x231_kapali_yon_guard + x279_bayat_sinyal_guard + x361_ogretmen_sozu_guard + x401_egri_gercek_guard + x402_canli_dugme_guard = 686.
-NOBET_TABANI=686
+# 2026-11-20 · iOS sk-136-son-islem (#136 · KARAR 169: sessiz sembolde kilit cümlesi OFFLINE demez): 686 + x136_son_islem_guard (S1 üç `sonIslem` anahtarı EN + TR Server baytıyla · S2 eski OFFLINE anahtarları yerinde · S3 üç kapı `SKTerminalTazelik.kilitSonIslem` · S4 Train kapıları önizleme eksikken OFFLINE · D swiftc 9 vaka; mutasyon `x136_son_islem_mutasyon.py` 13/13 + kontrol) = 687.
+NOBET_TABANI=687
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

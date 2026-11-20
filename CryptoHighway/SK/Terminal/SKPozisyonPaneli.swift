@@ -180,8 +180,11 @@ struct SKPozisyonKarti: View {
                 SKYuzeyDurumu(metin: AppLocale.t(satir.metinAnahtari), renk: .rdlAmber)
             } else if d != .canli {
                 // OFFLINE'da CLOSE sönük — NEDENİ burada (§4.5: pozisyon donuk, fiyat uydurulmaz).
-                SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.cevrimdisi",
-                                                 value: "Feed offline · position frozen until prices return"))
+                // KARAR 169 (#136): akış canlı, sembol sessizse söz «son işlem» — OFFLINE yalnız gerçek kopmada.
+                SKYuzeyDurumu(metin: SKTerminalTazelik.kilitSonIslem(durumSonIslem: d == .sonIslem, veriTamam: true)
+                              ? AppLocale.t("sk.terminal.poz.sonIslem", value: "Last trade · CLOSE waits for a fresh price")
+                              : AppLocale.t("sk.terminal.poz.cevrimdisi",
+                                            value: "Feed offline · position frozen until prices return"))
             }
         }
     }

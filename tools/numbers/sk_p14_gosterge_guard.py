@@ -132,6 +132,12 @@ X347_EK = ("                            // X347 (plan § 0.3 rol kuralı): saya�
 # X347b (denetim tur 14 delta 1b, orkestra «UYGULA»): parça geçişinde takvim yeni hedefle kurulur — sayaç takviminin
 # kapanışından hemen sonra TEK satır kimlik. Özetten önce çıkarılır; başka her bayt aynı kalır.
 X347B_KIMLIK = "                .id(sayac.hedefMs)   // X347b: parça geçişinde hedef değişir — takvim yeni hedefle kurulur (eski yineleyici 60 sn adımda kalmaz)\n"
+
+# #136 · KARAR 169: P06 kilit sırasına eklenen «son işlem» satırı (OFFLINE satırı bayt bayt aynı kalır). Özet hesabında
+# çıkarılır; satır yerinde değilse G3 ayrıca kırmızı yakar (eklenti başka yere kaymasın).
+X136_EK = ("        // KARAR 169 (#136): akış canlı, sembol sessiz ve önizleme sağlamsa «son işlem»; gerçek kopmada aşağıdaki OFFLINE.\n"
+           "        if durum == .sonIslem, SKTerminalTazelik.kilitSonIslem(durumSonIslem: true, veriTamam: !onizlemeCevrimdisi(sembol)) "
+           "{ return AppLocale.t(\"sk.train.yayma.sonIslem\", value: \"LAST TRADE: START waits for a fresh price.\") }\n")
 # `git show ca16dc15:CryptoHighway/SK/Train/SKP06Parcalari.swift | shasum -a 256`
 P06PAR_TABAN_OZET = "fc1ab71827648c0af1e480c6f26880c7c845ebfead26d3f1320abfbb7ebf689d"
 BASLIK_EK = ("    /// P14 (orkestra KARAR, I-P14 ayna): sütun başlıkları çağırandan. Varsayılan P06'nın iki planı (ALL NOW · SPREAD,\n"
@@ -268,7 +274,9 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
         yasa["G3"].append("P06 sayaç takvimi parça geçişinde yeniden kurulmuyor (takvim kapanışının hemen ardında `.id(sayac.hedefMs)` yok; X347b)")
     for yeni, eski in X347_SAYAC:
         taban = taban.replace(yeni, eski, 1)
-    taban = taban.replace(X347_EK, "", 1).replace(X347B_KIMLIK, "", 1)
+    if X136_EK not in taban:
+        yasa["G3"].append("#136 «son işlem» satırı P06 kilit sırasında yerinde değil (OFFLINE satırının hemen önü)")
+    taban = taban.replace(X347_EK, "", 1).replace(X347B_KIMLIK, "", 1).replace(X136_EK, "", 1)
     if hashlib.sha256(taban.encode("utf-8")).hexdigest() != P06_TABAN_OZET:
         yasa["G3"].append("dağıtım satırları dışında SKKalipZamanaYayma.swift değişmiş — P06 dalı bayt bayt aynı değil")
 

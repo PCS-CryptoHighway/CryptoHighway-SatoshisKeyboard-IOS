@@ -68,4 +68,11 @@ public enum SKTerminalTazelik {
         if let g = baglanmaSuresiMs, baglanmaDoldu(gecenMs: g) { return akis ? .sonIslem : .cevrimdisi }
         return .baglaniyor
     }
+
+    /// KARAR 169 (#136): kilit cümlesi «son işlem» mi. Yalnız akış canlıyken sembol sessizse (`.sonIslem`) ve ekranın
+    /// kendi verisi (önizleme) sağlamsa evet; gerçek kopmada ya da veri eksikken eski OFFLINE sözü kalır. Kilit aynı,
+    /// yalnız söz doğru olur.
+    public static func kilitSonIslem(durumSonIslem: Bool, veriTamam: Bool) -> Bool {
+        durumSonIslem && veriTamam
+    }
 }

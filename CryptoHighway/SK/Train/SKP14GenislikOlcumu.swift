@@ -53,6 +53,8 @@ struct SKP14GenislikOlcumu: View {
         guard let og else { return [] }
         return [("kare2", yuzey(o, secim: nil)), ("kare2-hizli", yuzey(o, secim: .paced)),
                 ("kare2-offline", yuzey(nil, secim: .paced, durum: .cevrimdisi)),
+                // #136 · KARAR 169: akış canlı, sembol sessiz (`.sonIslem`), önizleme sağlam → ürünün kapısı «son işlem» der.
+                ("kare2-sonislem", yuzey(o, secim: .paced, durum: .sonIslem)),
                 ("kare2-gostergeyok", yuzey(og, secim: .paced)),
                 ("kare2-yukleniyor", yuzey(nil, secim: .paced)),
                 // Rol düzeltmesi (orkestra KARAR): kilit sebebi 2 satıra sarar — P06 zamana-yayma kurulumunun ÜÇ gerçek sebebi
@@ -70,6 +72,7 @@ struct SKP14GenislikOlcumu: View {
                 ("sebepler-p06-p14", AnyView(VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     ForEach([AppLocale.t("sk.train.yayma.suruyorSatir", value: "Both plans are running."),
                              AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits."),
+                             AppLocale.t("sk.train.yayma.sonIslem", value: "LAST TRADE: START waits for a fresh price."),
                              AppLocale.t("sk.train.yayma.secimYok", value: "Pick the plan you would commit to."),
                              AppLocale.t("sk.train.p14.gostergeYok", value: "No gauge yet: daily closes have not arrived. START is locked."),
                              // I-P14b: P14 kare 2'nin kendi sebepleri (S-P14-2d, pilot :548-549).
@@ -79,6 +82,12 @@ struct SKP14GenislikOlcumu: View {
                         SKPiyasaBirincilTus(metin: AppLocale.t("sk.train.yayma.baslat", value: "START BOTH PLANS"), acik: false,
                                             sebep: sebep, yukleniyor: false) {}
                     }
+                })),
+                // #136 · KARAR 169: Terminal pozisyon kartının iki kilit satırı, kartın kendi bileşeniyle (`SKYuzeyDurumu`).
+                ("poz-sozleri", AnyView(VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.sonIslem", value: "Last trade · CLOSE waits for a fresh price"))
+                    SKYuzeyDurumu(metin: AppLocale.t("sk.terminal.poz.cevrimdisi",
+                                                     value: "Feed offline · position frozen until prices return"))
                 }))] + kare34(alimBolgesi: k.alimBolgesi) + [berabere(sab)]
     }
 
