@@ -109,7 +109,6 @@ struct LFAPlayView: View {
     // 2026-05-07 — Main-navigator dilinde selected indicator slide.
     // Window state'ine göre 3 slot arası kayar (canUltimate=left, idle=center,
     // canOmegatsu=right). Native iOS tab bar selected indicator pattern'i.
-    @Namespace private var lfaNavSpace
     private enum LFAActionSlot: Hashable { case left, center, right }
     private var activeActionSlot: LFAActionSlot {
         if lfaStore.canOmegatsu { return .right }
@@ -307,6 +306,43 @@ struct LFAPlayView: View {
     static var rayOlcegi: CGFloat { rayOlcegi(kategori: UIApplication.shared.preferredContentSizeCategory) }
     static var rayHapBoyu: CGFloat { rayHapBoyu(kategori: UIApplication.shared.preferredContentSizeCategory) }
     // LFA-RAY-OLCEGI:SON
+
+    // LFA-RAY-SECIM:BAS
+    /// #447 denetim (alfa): hapın renkli gölgesi komşu hapa uzanmaz — yarıçap hap aralığının yarısından küçük, dikey kayma 0.
+    static let rayGolgeYaricapi: CGFloat = 3
+    /// Seçili yuvanın sırası (sol ULTI 0 · orta TAP 1 · sağ ONE/OMEG 2).
+    private var raySecimSirasi: CGFloat {
+        switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }
+    }
+    private var raySecimRengi: Color {
+        switch activeActionSlot {
+        case .left: return Color.brandAmber.opacity(0.30)
+        case .center: return Color.brandCyan.opacity(0.30)
+        case .right: return Color.brandPurple.opacity(0.32)
+        }
+    }
+    /// Rayın zemin katmanı (hapların ARKASINDA, içeriklerinin altında): üç hapın cam zemini sabit yuvalarında + TEK seçim
+    /// göstergesi. Gösterge hap boyunda bir kapsüldür ve yuvalar arasında `offset` ile KAYAR (ray `activeActionSlot`
+    /// yayıyla canlanır). Eski `matchedGeometryEffect` göstergesi her hapın kendi arka planındaydı; kayarken boyu ara
+    /// çerçeveye büyüyüp komşu hapın üstüne çizilebiliyordu (son tarama 8). Burada boy hep bir hap, yer hep bir yuva ya da
+    /// iki yuva arası; komşu hapın İÇİNE (içeriğinin üstüne) çizilmez — hapların hepsi bu katmanın önünde.
+    private var raySecimKatmani: some View {
+        let w = normalizeWidth(Self.rayHapGenislik)
+        let h = normalizeWidth(Self.rayHapBoyu)
+        let g = normalizeWidth(Self.rayHapAraligi)
+        return ZStack(alignment: .leading) {
+            ForEach(0..<3, id: \.self) { i in
+                Capsule().fill(.ultraThinMaterial)
+                    .frame(width: w, height: h)
+                    .offset(x: CGFloat(i) * (w + g))
+            }
+            Capsule().fill(raySecimRengi)
+                .frame(width: w, height: h)
+                .offset(x: raySecimSirasi * (w + g))
+        }
+        .allowsHitTesting(false)
+    }
+    // LFA-RAY-SECIM:SON
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
     /// Pasif hâl kimlik rengini taşır ama okunur: renk METİN rolüne %45 karışır
@@ -1601,6 +1637,8 @@ struct LFAPlayView: View {
         }
         // #447: rayın adları da ray ölçeğiyle (`skYaziOlcegi` → `rdlYazi` puntoyu ve aralığı çarpar); hap sabit boy.
         .environment(\.skYaziOlcegi, Self.rayOlcegi)
+        // #447 denetim: cam zemin + kayan seçim göstergesi hapların arkasında, tek katman.
+        .background(alignment: .leading) { raySecimKatmani }
         .padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))
         // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
         // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
@@ -1682,23 +1720,15 @@ struct LFAPlayView: View {
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if isActive {
-                        // Main-navigator selected indicator — slide via
-                        // matchedGeometryEffect (Apple Music tab bar dili).
-                        Capsule()
-                            .fill(Color.brandCyan.opacity(0.30))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandCyan.opacity(0.55), lineWidth: 0.6)
                     } else {
                         Capsule().stroke(Color.rdlMetin.opacity(0.10), lineWidth: 0.5)
                     }
                 }
-                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
-                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
-                .clipShape(Capsule())
             )
-            .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
+            .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -1741,13 +1771,8 @@ struct LFAPlayView: View {
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
-
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if activeActionSlot == .left {
-                        // Selected indicator slide (matchedGeometry).
-                        Capsule()
-                            .fill(Color.brandAmber.opacity(0.30))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandAmber.opacity(0.50), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep — Capsule mask'lı.
@@ -1766,11 +1791,8 @@ struct LFAPlayView: View {
                         Capsule().stroke(Color.brandAmber.opacity(0.14), lineWidth: 0.5)
                     }
                 }
-                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
-                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
-                .clipShape(Capsule())
             )
-            .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
@@ -1849,13 +1871,8 @@ struct LFAPlayView: View {
             .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(Self.rayHapBoyu))
             .background(
                 ZStack {
-                    Capsule().fill(.ultraThinMaterial)
-
+                    // #447: cam zemin ve seçim göstergesi rayın kendi katmanında (`raySecimKatmani`).
                     if activeActionSlot == .right {
-                        // Selected indicator slide (matchedGeometry).
-                        Capsule()
-                            .fill(Color.brandPurple.opacity(0.32))
-                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
                         Capsule().stroke(Color.brandPurple.opacity(0.55), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep
@@ -1874,11 +1891,8 @@ struct LFAPlayView: View {
                         Capsule().stroke(Color.brandPurple.accentBorder(), lineWidth: 0.5)
                     }
                 }
-                // #447: seçim ışığı (matchedGeometry kapsülü) ve parıltı YALNIZ kendi hapının içinde çizilir — kayarken
-                // ya da hâl hızla değişirken bile komşu hapın üstüne taşamaz (son tarama 8: ULTI ışığı DOKUN SALDIR'a biniyordu).
-                .clipShape(Capsule())
             )
-            .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(lfaStore.isOmegatsuActive)

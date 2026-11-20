@@ -18,8 +18,13 @@ hapa taştı. Onarım: ray SABİT geometri, yazı tavanlı ölçekle büyür.
      `.environment(\\.skYaziOlcegi, Self.rayOlcegi)` (rayda, tek yer), alt yazı puntosu ve aralığı `* Self.rayOlcegi`.
   D1 DÜZEN — büyüyen boyda ikon adın yanında: üç hapta `Self.rayUstDuzen {` (ikon + ad), `rayUstDuzen` L ve altında
      `VStackLayout`, büyüyünce `HStackLayout`; hap boyu `max(rayIkonKutusu, satir) + 2 + satir * 2 + 6` (≤ %80 sınırı G2).
-  I1 IŞIK HAPTA KALIR — üç hapın arka plan `ZStack`i (seçim kapsülü `matchedGeometryEffect` + parıltı) `.clipShape(Capsule())`
-     ile kendi hapına kırpılır: kayarken ya da hâl hızla değişirken ışık komşu hapa taşamaz (tarama 8 ✗1).
+  I1 GÖSTERGE AYRI KATMANDA — seçim göstergesi hapların arka planında DEĞİL (`matchedGeometryEffect` yok, hapta
+     `clipShape` yok): rayın `.background(alignment: .leading) { raySecimKatmani }` katmanında TEK kapsül, boyu hep bir hap
+     (`frame(width: w, height: h)`), yeri `offset(x: raySecimSirasi * (w + g))`; cam zeminler aynı katmanda, hapların arkasında.
+  K1 KAYMA ANİMASYONU VAR — ray `.animation(…spring…, value: activeActionSlot)` taşır ve gösterge yeri `raySecimSirasi`ndan
+     (activeActionSlot) türer → yuvalar arası kayma görünür (denetim: kırpma kaymayı yok etmişti, eksiltme yasak).
+  S1 GÖLGE KOMŞUYA UZANMAZ — üç hapın renkli `.shadow`u `radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0`;
+     `rayGolgeYaricapi` < hap aralığının yarısı (`rayHapAraligi / 2`).
   A1 ALT YAZI — kesilmez, küçülmez: `minimumScaleFactor` yok, `.lineLimit(2)`, ortalı, dikey `fixedSize`.
   V1 VAKUM — dosya okunur, çıpalar bulunur.
 
@@ -47,7 +52,7 @@ def blok(t: str, bas: str, son: str) -> str | None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "A1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("G1", "G2", "O1", "D1", "I1", "K1", "S1", "A1", "V1")}
     try:
         ham = LFA.read_text(encoding="utf-8")
     except OSError as e:
@@ -102,10 +107,37 @@ def main() -> int:
             yasa["D1"].append("hap boyu yan yana düzenin ölçüsünden hesaplanmıyor")
 
     # I1
-    n_kirp = len(re.findall(r"\.background\(\s*ZStack \{.*?\n                \}\s*\.clipShape\(Capsule\(\)\)\s*\)", ray, re.S))
-    n_isik = ray.count('.matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)')
-    if n_isik != 3 or n_kirp != 3:
-        yasa["I1"].append(f"seçim ışığı hapına kırpılmıyor ({n_kirp}/3 arka plan `.clipShape(Capsule())`, ışık {n_isik})")
+    if "matchedGeometryEffect" in ray or ".clipShape(Capsule())" in ray:
+        yasa["I1"].append("gösterge hapın arka planında (`matchedGeometryEffect` / hapta `clipShape`) — ayrı katman olmalı")
+    sk = yorumsuz(blok(ham, "// LFA-RAY-SECIM:BAS", "// LFA-RAY-SECIM:SON") or "")
+    if not sk:
+        yasa["V1"].append("LFA-RAY-SECIM bloğu yok")
+    elif not re.search(r"Capsule\(\)\.fill\(raySecimRengi\)\s*\.frame\(width: w, height: h\)\s*\.offset\(x: raySecimSirasi \* \(w \+ g\)\)", sk) \
+            or "Capsule().fill(.ultraThinMaterial)" not in sk:
+        yasa["I1"].append("`raySecimKatmani`: hap boyunda tek gösterge + cam zeminler değil")
+    if rb is None or rb.count(".background(alignment: .leading) { raySecimKatmani }") != 1:
+        yasa["I1"].append("ray `raySecimKatmani`nı arka planda taşımıyor")
+    if ray.count("Capsule().fill(.ultraThinMaterial)") != 0:
+        yasa["I1"].append("hap kendi cam zeminini çiziyor (gösterge camın altında kalır)")
+
+    # K1
+    if not re.search(r"\.animation\(RDLMotion\.honest\(\.spring\(response: 0\.42, dampingFraction: 0\.78\)\), value: activeActionSlot\)", ray):
+        yasa["K1"].append("rayda seçim kayma animasyonu yok (`.animation(…spring…, value: activeActionSlot)`)")
+    if sk and ("switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }" not in sk):
+        yasa["K1"].append("gösterge yeri seçili yuvadan türemiyor (kayma yok)")
+
+    # S1
+    # Hap gölgeleri: hap düzeyinde (12 boşluk girinti) `.shadow(color: … : .clear, …)`; zincir ipucu kapsülünün kendi gölgesi
+    # rayın 28 pt üstünde, ilk 3 açılışta görünür — hap değil.
+    golge = re.findall(r"\n            \.shadow\(color: [^\n]*\)", ray)
+    golge = [x.strip() for x in golge]
+    iyi = [x for x in golge if x.endswith("radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)")]
+    if len(golge) != 3 or len(iyi) != 3:
+        yasa["S1"].append(f"hap gölgesi komşuya uzanabilir ({len(iyi)}/{len(golge)} gölge `rayGolgeYaricapi`, y 0)")
+    m = re.search(r"static let rayGolgeYaricapi: CGFloat = ([0-9.]+)", t)
+    a2 = re.search(r"static let rayHapAraligi: CGFloat = ([0-9.]+)", t)
+    if not m or not a2 or not float(m.group(1)) < float(a2.group(1)) / 2:
+        yasa["S1"].append("gölge yarıçapı hap aralığının yarısından küçük değil")
 
     # A1
     ab = blok(t, "private func actionSubLabelBody(", "static let rayHapGenislik")
@@ -128,7 +160,7 @@ def main() -> int:
             print(f"  {h} · {m}")
         return 1
     print(f"✅ x447_lfa_ray: {n_cerceve} hap sabit çerçeve · {len(yasa)} yasa · G1 esnek boy yok · G2 kapsül (≤ %80) · "
-          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 ışık hapında · A1 alt yazı ≤ 2 satır, küçülmez")
+          f"O1 tavan XL, adlar + alt yazı aynı oran · D1 büyüyünce ikon adın yanında · I1 gösterge ayrı katman · K1 kayma var · S1 gölge < aralık/2 · A1 alt yazı ≤ 2 satır, küçülmez")
     return 0
 
 

@@ -31,7 +31,13 @@ MUT = [
     ("M14 ikon yine üstte (büyüyünce)", "? AnyLayout(HStackLayout(spacing: normalizeWidth(4)))", "? AnyLayout(VStackLayout(spacing: normalizeHeight(2)))", "D1"),
     ("M15 bir hap uyarlanmaz", "                Self.rayUstDuzen {\n", "                Group {\n", "D1"),
     ("M16 hap boyu üç satır+ikon", "let boy = max(rayIkonKutusu, satir) + 2 + satir * 2 + 6", "let boy = rayIkonKutusu + 4 + satir * 3 + 4", "D1"),
-    ("M17 ışık kırpılmaz (ilk hap)", "                .clipShape(Capsule())\n            )", "            )", "I1"),
+    ("M17 gösterge kaymaz (yer sabit)", ".offset(x: raySecimSirasi * (w + g))", ".offset(x: 0)", "I1"),
+    ("M18 gösterge hap boyunu aşar", "Capsule().fill(raySecimRengi)\n                .frame(width: w, height: h)", "Capsule().fill(raySecimRengi)\n                .frame(width: w * 1.4, height: h)", "I1"),
+    ("M19 ray katmanı yok", "        .background(alignment: .leading) { raySecimKatmani }\n", "", "I1"),
+    ("M20 kayma animasyonu yok", ".animation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.78)), value: activeActionSlot)", ".transaction { $0.animation = nil }", "K1"),
+    ("M21 yer seçimden türemez", "switch activeActionSlot { case .left: return 0; case .center: return 1; case .right: return 2 }", "switch activeActionSlot { case .left: return 1; case .center: return 1; case .right: return 1 }", "K1"),
+    ("M22 gölge eski yarıçap", "radius: normalizeWidth(Self.rayGolgeYaricapi), y: 0)", "radius: 8, y: 2)", "S1"),
+    ("M23 gölge yarıçapı büyür", "static let rayGolgeYaricapi: CGFloat = 3", "static let rayGolgeYaricapi: CGFloat = 6", "S1"),
 ]
 
 
