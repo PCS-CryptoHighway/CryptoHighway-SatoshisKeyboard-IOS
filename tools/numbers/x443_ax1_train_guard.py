@@ -26,9 +26,7 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      çağrı `etiketSarar: false` ile ortamı ezemez; en az `ASGARI_KOTASYON` çağrı (vakum). Terminal / LSA / LFK kapsam dışı.
   R4 P18 PİYASA TABLOSU BAŞLIĞI — «Market readings» doğal eninde (`.skTekSatir()` + `.fixedSize()`), sayaç rozetiyle
      `ViewThatFits`: yan yana sığmazsa rozet alta iner (AX1 «MARKET R…»).
-  L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
-     (`fixedSize(horizontal: false, vertical: true)`, ortalı); üç hap `minHeight: rayHapYuksekligi` (56, L aynı), sabit
-     `height: normalizeWidth(56)` yok; ray `HStack`i dikeyde `fixedSize` (üç hap aynı boy).
+  (L1 LFA ray alt yazısı #447'de `x447_lfa_ray_guard`a taşındı: ray sabit geometri, tavanlı ölçek.)
   V1 VAKUM — dosyalar okunur, çıpalar bulunur.
 
 Koşum: python3 tools/numbers/x443_ax1_train_guard.py · Mutasyon: `x443_ax1_train_mutasyon.py`.
@@ -49,11 +47,10 @@ YUZEY = U / "SK/Bilesen/SKYuzeyKarti.swift"
 P03 = U / "SK/Train/SKP03Parcalari.swift"
 KOT = U / "SK/Bilesen/SKKotasyonSatiri.swift"
 CAGRI = U / "SK/Train/Kalip/SKKalipCagri.swift"
-LFA = U / "View/Main/Game/LFAPlayView.swift"
 KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
 P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
 KOORD = U / "Coordinators/AppCoordinator.swift"
-DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T]
+DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, KABUK, KOORD, P18T]
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
@@ -119,7 +116,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "L1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -263,27 +260,6 @@ def main() -> int:
                      r"VStack\(alignment: \.leading, spacing: normalizeHeight\(4\)\) \{\s*Self\.baslik\s*rozet\s*\}", pt):
         yasa["R4"].append("P18 tablo başlığı + rozet sığmazsa alt alta inmiyor (`ViewThatFits`)")
 
-    # L1 — LFA ray alt yazısı
-    lf = t[LFA]
-    ab = blok(lf, "private func actionSubLabelBody(", "static let rayHapGenislik")
-    if ab is None:
-        yasa["V1"].append("LFAPlayView: actionSubLabelBody bulunamadı")
-    else:
-        for x in (".lineLimit(", ".minimumScaleFactor("):
-            if x in ab:
-                yasa["L1"].append(f"ray alt yazısı `{x}` taşıyor (AX1 «BURN C…»)")
-        if ".fixedSize(horizontal: false, vertical: true)" not in ab or ".multilineTextAlignment(.center)" not in ab:
-            yasa["L1"].append("ray alt yazısı sarmıyor (ortalı + dikey `fixedSize`)")
-    if "static let rayHapYuksekligi: CGFloat = 56" not in lf:
-        yasa["L1"].append("`rayHapYuksekligi` 56 değil (L'de hap boyu değişir)")
-    if lf.count(".frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)") != 3:
-        yasa["L1"].append("üç hap `minHeight: rayHapYuksekligi` almıyor")
-    if "height: normalizeWidth(56)" in lf:
-        yasa["L1"].append("sabit `height: normalizeWidth(56)` duruyor (AX1'de hap içeriği taşar)")
-    rb = blok(lf, "private var actionButtons: some View", ".padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))")
-    if rb is None or ".fixedSize(horizontal: false, vertical: true)" not in rb:
-        yasa["L1"].append("ray `HStack`i dikeyde `fixedSize` değil (üç hap aynı boyu almaz)")
-
     kirmizi = [(h, m) for h, l in yasa.items() for m in l]
     if kirmizi:
         print("🔴 x443_ax1_train")
@@ -292,7 +268,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · L1 LFA ray alt yazısı sarar, hap ≥ 56")
+          "R2 almadığın satırı sarar")
     return 0
 
 
