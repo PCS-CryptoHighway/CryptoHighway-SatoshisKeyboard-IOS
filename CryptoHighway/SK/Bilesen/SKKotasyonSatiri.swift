@@ -15,20 +15,53 @@ struct SKKotasyonSatiri<Ek: View>: View {
     let deger: String
     var bilgi: String? = nil
     var degerRengi: Color = .rdlMetin
+    /// #443: etiket bir dizi sözden oluşuyorsa (P03 «SOLUSDT · NO CHOICE · NOT COUNTED») ve AX1'de 0,76'da da sığmıyorsa
+    /// «…» ile kesilmesin diye SARAR (küçülmez); değer doğal eninde tek satır. Varsayılan `false` → tek satır sözleşmesi
+    /// (değeri tick'te değişen terminal satırları kart yüksekliğini oynatmasın).
+    var etiketSarar: Bool = false
+    /// #443 rol kuralı (alfa kararı 2026-11-20): Train dünyasının yığını bu ortamı `true` kurar (`SKDunyaSekmesi`) →
+    /// P01–P18 canlı kart gövdeleri, karneler ve defterdeki HER kotasyon satırı tek tek işaretlenmeden sarar.
+    @Environment(\.skKotasyonEtiketiSarar) private var ortamSarar
     /// Değerin solundaki yuva — kaynak izi kodu ÇAĞIRAN yerde yazılır
     /// (`kaynak_izi_guard` Y3: kod, çizildiği dosyada harf harf durur).
     @ViewBuilder var ek: () -> Ek
 
-    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin,
+    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false,
          @ViewBuilder ek: @escaping () -> Ek) {
         self.etiket = etiket
         self.deger = deger
         self.bilgi = bilgi
         self.degerRengi = degerRengi
+        self.etiketSarar = etiketSarar
         self.ek = ek
     }
 
     var body: some View {
+        if etiketSarar || ortamSarar {
+            HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
+                Text(verbatim: etiket)
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .skSatirSarar()
+                    .layoutPriority(1)
+                if let bilgi {
+                    SKBilgiDugmesi(kimlik: bilgi)
+                }
+                Spacer(minLength: normalize(8))
+                ek().fixedSize()
+                Text(verbatim: deger)
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(Self.gorunenRenk(deger: deger, renk: degerRengi))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        } else {
+            tekSatir
+        }
+    }
+
+    private var tekSatir: some View {
         HStack(spacing: normalize(6)) {
             Text(verbatim: etiket)
                 .rdlYazi(.satirMetni)
@@ -58,7 +91,22 @@ struct SKKotasyonSatiri<Ek: View>: View {
 }
 
 extension SKKotasyonSatiri where Ek == EmptyView {
-    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin) {
-        self.init(etiket: etiket, deger: deger, bilgi: bilgi, degerRengi: degerRengi) { EmptyView() }
+    init(etiket: String, deger: String, bilgi: String? = nil, degerRengi: Color = .rdlMetin, etiketSarar: Bool = false) {
+        self.init(etiket: etiket, deger: deger, bilgi: bilgi, degerRengi: degerRengi, etiketSarar: etiketSarar) { EmptyView() }
     }
 }
+
+// SK-KOTASYON-SARAR:BAS
+/// #443: kotasyon etiketinin sarma ortamı. Varsayılan `false` (Terminal / LSA / LFK satırları tek satır sözleşmesinde);
+/// Train dünyası (`SKDunyaSekmesi`, `dunya == .train`) ve Train vitrin kökleri `true` kurar.
+private struct SKKotasyonEtiketiSararAnahtari: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var skKotasyonEtiketiSarar: Bool {
+        get { self[SKKotasyonEtiketiSararAnahtari.self] }
+        set { self[SKKotasyonEtiketiSararAnahtari.self] = newValue }
+    }
+}
+// SK-KOTASYON-SARAR:SON

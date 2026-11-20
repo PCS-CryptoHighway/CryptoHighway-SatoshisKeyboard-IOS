@@ -20,10 +20,10 @@ def main():
         return {**k, ad: k[ad].replace(a, b, 1)}
 
     mutantlar = {
-        "M1 kart başlığı yine rozetli": m("kart", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi) {", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, rozet: turRozeti) {"),
+        "M1 kart başlığı yine rozetli": m("kart", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, baslikSarar: true) {", "SKYuzeyKarti(baslik: kart.baslik, bilgi: bilgiKimligi, baslikSarar: true, rozet: turRozeti) {"),
         "M2 kartta rozet satırı yok": m("kart", "                HStack(spacing: normalizeWidth(8)) {\n                    turRozeti\n                    Spacer(minLength: 0)\n                }\n", ""),
-        "M3 oynatıcı başlığı yine rozetli": m("oyn", "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id)) {",
-                                              "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), rozet: SKRozet(metin: ders.kart.tur.metin)) {"),
+        "M3 oynatıcı başlığı yine rozetli": m("oyn", "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), baslikSarar: true) {",
+                                              "SKYuzeyKarti(baslik: ders.kart.baslik, bilgi: Self.bilgiKimligi(ders.id), baslikSarar: true, rozet: SKRozet(metin: ders.kart.tur.metin)) {"),
         "M4 oynatıcıda rozet satırı yok": m("oyn", "                    SKRozet(metin: ders.kart.tur.metin, renk: .rdlAmber, bicim: .cerceve)\n", ""),
         "M5 kök emsali bozuldu": m("kok", "SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)", "SKRozet(metin: Self.turAdi(d.tur), renk: .rdlSoluk)"),
         "M6 ölçer rozetli ölçer": m("olc", "SKYuzeyKarti(baslik: d.baslik, bilgi: SKDersOynatici.bilgiKimligi(d.id)) { EmptyView() }",

@@ -49,17 +49,28 @@ struct SKYuzeyKarti<Govde: View>: View {
     /// Vurgu kenarı (Brif 543): pilot `.cagri{border-color:var(--amber)}` (P03-T014:26) — 1 pt dolu
     /// kenar. `nil` (varsayılan) → bugünkü kart birebir; öteki modüller değişmez.
     var vurgu: Color? = nil
+    /// #443: başlık bir CÜMLE ise (Train ders başlığı, sunucu dilli) sarar, küçülmez (`skSatirSarar`). Varsayılan
+    /// `false` → etiket başlıklar tek satır sözleşmesinde kalır, öteki kartlar birebir.
+    var baslikSarar: Bool = false
     @ViewBuilder let govde: () -> Govde
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             if baslik != nil || rozet != nil {
-                HStack(spacing: normalizeWidth(6)) {
+                HStack(alignment: baslikSarar ? .firstTextBaseline : .center, spacing: normalizeWidth(6)) {
                     if let baslik {
-                        Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)
-                            .rdlYazi(.kartBasligi)
-                            .foregroundStyle(Color.rdlMetin)
-                            .skTekSatir()
+                        if baslikSarar {
+                            Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)
+                                .rdlYazi(.kartBasligi)
+                                .foregroundStyle(Color.rdlMetin)
+                                .skSatirSarar()
+                                .layoutPriority(1)   // Spacer'la eni paylaşmaz: cümle tüm satırı kullanır
+                        } else {
+                            Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)
+                                .rdlYazi(.kartBasligi)
+                                .foregroundStyle(Color.rdlMetin)
+                                .skTekSatir()
+                        }
                     }
                     if let bilgi {
                         SKBilgiDugmesi(kimlik: bilgi)

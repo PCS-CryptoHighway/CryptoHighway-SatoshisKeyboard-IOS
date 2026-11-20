@@ -150,11 +150,13 @@ struct SKTrainKoku: View {
     private func dersKarti(_ d: SKTrainDersKartiDTO) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             // Sunucu dilli metin (`Accept-Language`); çevrilmez.
+            // #443 (TF 2017 son tarama 7 AX1 EN «Price leaves the range. You have 60 secon…»): ders başlığı ve vaat CÜMLEDİR
+            // → sarar, küçülmez (Dersler kartı + oynatıcı kartıyla aynı rol, `skSatirSarar`).
             Text(verbatim: d.baslik)
                 .rdlYazi(.kartBasligi)
                 .foregroundStyle(Color.rdlAmber)
-                .skTekSatir()
-            SKYuzeyDurumu(metin: d.vaat)
+                .skSatirSarar()
+            SKYuzeyDurumu(metin: d.vaat, sarar: true)
             HStack(spacing: normalizeWidth(8)) {
                 SKRozet(metin: Self.turAdi(d.tur), renk: .rdlAmber)
                 Spacer(minLength: 0)

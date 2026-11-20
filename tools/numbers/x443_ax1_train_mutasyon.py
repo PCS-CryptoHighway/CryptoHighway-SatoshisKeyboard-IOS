@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — `x443_ax1_train_guard.py` (#443, 2026-11-20)
+
+Her mutasyon bir kusuru geri getirir; nöbet o iz harfiyle KIRMIZI olmalı. Dosyalar GERÇEKTEN değiştirilir ve her
+koşudan sonra bayt bayt geri konur. Koşarken dosya düzenlenmez; alarmla kesilmez.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+U = KOK / "CryptoHighway"
+NOBET = KOK / "tools/numbers/x443_ax1_train_guard.py"
+IKI = U / "SK/Bilgi/SKIkiKatman.swift"
+OYN = U / "SK/Train/SKDersOynatici.swift"
+KART = U / "SK/Train/SKDersKarti.swift"
+KOKU = U / "SK/Train/SKTrainKoku.swift"
+YUZEY = U / "SK/Bilesen/SKYuzeyKarti.swift"
+P03 = U / "SK/Train/SKP03Parcalari.swift"
+KOT = U / "SK/Bilesen/SKKotasyonSatiri.swift"
+CAGRI = U / "SK/Train/Kalip/SKKalipCagri.swift"
+LFA = U / "View/Main/Game/LFAPlayView.swift"
+SINYAL = U / "SK/Train/Kalip/SKKalipSinyal.swift"
+KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
+KOORD = U / "Coordinators/AppCoordinator.swift"
+P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
+KORUNAN = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T]
+
+KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
+OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
+KVAAT = 'Text(verbatim: kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
+BBASLIK = 'Text(verbatim: d.baslik)\n                .rdlYazi(.kartBasligi)\n                .foregroundStyle(Color.rdlAmber)\n                .skSatirSarar()'
+SARAR = "        self.multilineTextAlignment(.leading)\n            .fixedSize(horizontal: false, vertical: true)\n"
+P03ET = ".skTekSatir()\n                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez\n                .frame(minWidth: normalizeWidth(36), alignment: .leading)"
+P03SOZ = ".foregroundStyle(sozRengi)\n                    .skSatirSarar()"
+P03DEG = ".foregroundStyle(degerRengi)\n                    .lineLimit(1)\n                    .fixedSize()"
+KOTET = ".foregroundStyle(Color.rdlSoluk)\n                    .skSatirSarar()"
+LFASUB = "            .multilineTextAlignment(.center)\n            .fixedSize(horizontal: false, vertical: true)\n"
+
+MUT = [
+    ("M1 kural satırı yeniden tek satır", OYN, KURAL, KURAL.replace(".skSatirSarar()", ".skTekSatir()"), "C1"),
+    ("M2 kural satırı küçülür", OYN, KURAL, KURAL + "\n                        .minimumScaleFactor(0.76)", "C1"),
+    ("M3 kural satırı ikinci rol", OYN, KURAL, KURAL.replace(".rdlYazi(.satirMetni)", ".rdlYazi(.satirMetni)\n                        .rdlYazi(.etiket)"), "C1"),
+    ("M4 kural satırı elle font", OYN, KURAL, KURAL + "\n                        .font(.system(size: 11))", "C1"),
+    ("M5 oynatıcı vaat tek satır", OYN, OVAAT, OVAAT.replace(".skSatirSarar()", ".skTekSatir()"), "C1"),
+    ("M6 oynatıcı başlık sarmaz", OYN, ", baslikSarar: true) {", ") {", "C1"),
+    ("M7 ders listesi başlık sarmaz", KART, "bilgi: bilgiKimligi, baslikSarar: true)", "bilgi: bilgiKimligi)", "C2"),
+    ("M8 ders listesi vaat tek satır", KART, KVAAT, KVAAT.replace(".skSatirSarar()", ".skTekSatir()"), "C2"),
+    ("M9 bugünün dersi başlık tek satır", KOKU, BBASLIK, BBASLIK.replace(".skSatirSarar()", ".skTekSatir()"), "C3"),
+    ("M10 bugünün dersi vaat tek satır", KOKU, "SKYuzeyDurumu(metin: d.vaat, sarar: true)", "SKYuzeyDurumu(metin: d.vaat)", "C3"),
+    ("M11 SKYuzeyKarti dalı tek satır", YUZEY, ".foregroundStyle(Color.rdlMetin)\n                                .skSatirSarar()", ".foregroundStyle(Color.rdlMetin)\n                                .skTekSatir()", "C4"),
+    ("M12 cümle sözleşmesi satır sınırı", IKI, SARAR, SARAR.replace("vertical: true)\n", "vertical: true)\n            .lineLimit(2)\n"), "C0"),
+    ("M13 cümle sözleşmesi sarmaz", IKI, SARAR, "        self.multilineTextAlignment(.leading)\n", "C0"),
+    ("M14 P03 etiket sabit 36", P03, P03ET, ".skTekSatir()\n                .frame(width: normalizeWidth(36), alignment: .leading)", "R1"),
+    ("M15 P03 söz tek satır", P03, P03SOZ, ".foregroundStyle(sozRengi)\n                    .skTekSatir()", "R1"),
+    ("M16 P03 değer küçülür", P03, P03DEG, ".foregroundStyle(degerRengi)\n                    .skTekSatir()", "R1"),
+    ("M17 P03 ızgara HStack'e döner", P03, "Grid(alignment: .leadingFirstTextBaseline", "VStack(alignment: .leading", "R1"),
+    ("M18 almadığın satırı sarmaz", CAGRI, "etiketSarar: true) { // #443", "etiketSarar: false) { // #443", "R2"),
+    ("M19 kotasyon sarma dalı tek satır", KOT, KOTET, ".foregroundStyle(Color.rdlSoluk)\n                    .skTekSatir()", "R2"),
+    ("M20 LFA alt yazı tek satır", LFA, LFASUB, "            .lineLimit(1)\n            .minimumScaleFactor(0.85)\n", "L1"),
+    ("M21 LFA hap sabit yükseklik", LFA, ".frame(width: normalizeWidth(Self.rayHapGenislik))\n            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)",
+     ".frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))", "L1"),
+    ("M22 LFA ray eşit boy yok", LFA, "        .fixedSize(horizontal: false, vertical: true)   // #443: üç hap en uzununun boyunda\n", "", "L1"),
+    ("M24 P03 etiket küçülür (doğal en yok)", P03, P03ET, P03ET.replace("                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez\n", ""), "R1"),
+    ("M25 kart başlığı Spacer'la eni paylaşır", YUZEY, "                                .layoutPriority(1)   // Spacer'la eni paylaşmaz: cümle tüm satırı kullanır\n", "", "C4"),
+    ("M26 P03 söz önceliksiz", P03, ".skSatirSarar()\n                    .layoutPriority(1)", ".skSatirSarar()", "R1"),
+    ("M27 Train yığını ortamı kurmaz", KABUK, "        .environment(\\.skKotasyonEtiketiSarar, dunya == .train)\n", "", "R3"),
+    ("M28 ortam her dünyada açık", KABUK, ".environment(\\.skKotasyonEtiketiSarar, dunya == .train)", ".environment(\\.skKotasyonEtiketiSarar, true)", "R3"),
+    ("M29 ortam varsayılanı true", KOT, "static let defaultValue = false", "static let defaultValue = true", "R3"),
+    ("M30 bileşen ortamı okumaz", KOT, "if etiketSarar || ortamSarar {", "if etiketSarar {", "R3"),
+    ("M31 P18 vitrini ortamsız", KOORD, "SKP18Vitrini().environment(\\.skKotasyonEtiketiSarar, true)", "SKP18Vitrini()", "R3"),
+    ("M32 Train çağrısı ortamı ezer", SINYAL, "deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili))",
+     "deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili), etiketSarar: false)", "R3"),
+    ("M33 P18 başlığı doğal ensiz", P18T, "            .skTekSatir()\n            .fixedSize()\n    }", "            .skTekSatir()\n    }", "R4"),
+    ("M34 P18 başlık rozeti alta inmez", P18T, "ViewThatFits(in: .horizontal) {", "Group {", "R4"),
+    ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
+]
+
+
+def kos():
+    r = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK), timeout=300)
+    return r.returncode, r.stdout + r.stderr
+
+
+def main():
+    yedek = {p: p.read_bytes() for p in KORUNAN}
+
+    def geri():
+        for p, b in yedek.items():
+            p.write_bytes(b)
+
+    sonuc = []
+    try:
+        rc, cikti = kos()
+        print(f"TABAN rc={rc} {'🟢' if rc == 0 else '🔴 taban kırmızı — mutasyon anlamsız'}")
+        if rc != 0:
+            print(cikti)
+            return 1
+        for ad, p, eski, yeni, iz in MUT:
+            t = p.read_text(encoding="utf-8")
+            n = t.count(eski)
+            # M21 çıpası üç hapta aynı → yalnız ilki değişir (bir hap yeter)
+            if n != 1 and not (ad.startswith("M21") and n == 3):
+                print(f"✕ {ad}: çıpa tek değil ({n}) — sınav bayat")
+                sonuc.append(False)
+                continue
+            p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+            rc, cikti = kos()
+            geri()
+            yakaladi = rc != 0 and f"  {iz} ·" in cikti
+            print(f"{'✓' if yakaladi else '✕'} {ad}: rc={rc} iz={iz} {'yakalandı' if yakaladi else 'KAÇTI'}")
+            sonuc.append(yakaladi)
+    finally:
+        geri()
+    rc, _ = kos()
+    tamam = all(sonuc) and rc == 0
+    print(f"{'✅' if tamam else '🔴'} #443 AX1 TRAIN MUTASYON {sum(sonuc)}/{len(sonuc)} · geri yüklemede nöbet {'YEŞİL' if rc == 0 else 'KIRMIZI'}")
+    return 0 if tamam else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

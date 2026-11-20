@@ -234,8 +234,11 @@ struct LFAPlayView: View {
             .font(.rdlAile(rol.aile, normalize(rol.punto), relativeTo: rol.stil, weight: rol.agirlik))
             .tracking(rol.araliki)
             .foregroundStyle(lfaDugmeYazisi(tint, active: active))
-            .lineLimit(1)
-            .minimumScaleFactor(0.85)
+            // #443 (TF 2017 son tarama 7 AX1 EN «ULTI / BURN C…»): `lineLimit(1)` + `minimumScaleFactor(0.85)` AX1'de
+            // «BURN COMBO»yu 0,85'te de sığdıramayıp kesiyordu; üç alt yazı iki ayrı boyda çiziliyordu. Alt yazı SARAR
+            // (sözcük arasından, ortalı), küçülmez; hap yüksekliği içeriğe göre uzar (`rayHapYuksekligi`, L'de 56 aynı).
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             // X60-E (C13) — ALT YAZI İÇ BOŞLUĞU (rol: ray alt yazısı): TR «KOMBOYU YAK» hapın iki
             // kenarına değiyordu (iç boşluk 0). Üç hapın alt yazısı aynı nefesi alır;
             // metin değişmedi, kutu düzeldi (`rayHapGenislik`).
@@ -252,6 +255,9 @@ struct LFAPlayView: View {
     static let rayAltYaziIcBosluk: CGFloat = 8
     /// Üç ray ikonunun ortak kutusu (TAP görselinin özgün 26×26 ölçüsü).
     static let rayIkonKutusu: CGFloat = 26
+    /// #443: hapın EN AZ yüksekliği (L'de bugünkü 56). AX1'de alt yazı sararsa hap uzar; ray `HStack`i dikeyde
+    /// `fixedSize` olduğundan üç hap EN UZUNUN boyunu alır (aynı rol, aynı boy).
+    static let rayHapYuksekligi: CGFloat = 56
 
     /// X60-548b — LFA ray düğmelerinin yazı rengi (ad + alt yazı, TEK kural).
     /// Pasif hâl kimlik rengini taşır ama okunur: renk METİN rolüne %45 karışır
@@ -1544,6 +1550,7 @@ struct LFAPlayView: View {
             normalButton
             rightButton
         }
+        .fixedSize(horizontal: false, vertical: true)   // #443: üç hap en uzununun boyunda
         .padding(.horizontal, normalizeWidth(Self.rayPlakaKenari))
         // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
         // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
@@ -1619,7 +1626,8 @@ struct LFAPlayView: View {
                     .rdlYazi(.eylem)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik))
+            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)
@@ -1672,7 +1680,8 @@ struct LFAPlayView: View {
                                active: lfaStore.canUltimate,
                                tint: lfaStore.canUltimate ? .white : Color.brandAmber)
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik))
+            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)
@@ -1774,7 +1783,8 @@ struct LFAPlayView: View {
                     tint: fazGercegi ? .white : Color.brandPurple
                 )
             }
-            .frame(width: normalizeWidth(Self.rayHapGenislik), height: normalizeWidth(56))
+            .frame(width: normalizeWidth(Self.rayHapGenislik))
+            .frame(minHeight: normalizeWidth(Self.rayHapYuksekligi), maxHeight: .infinity)
             .background(
                 ZStack {
                     Capsule().fill(.ultraThinMaterial)

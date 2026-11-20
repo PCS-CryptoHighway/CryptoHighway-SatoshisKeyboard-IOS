@@ -109,6 +109,37 @@ YASALAR = ("D1", "D2", "P1", "F1", "K", "B", "V1")
 
 # K(e): a6812ae1'deki `SKYuzeyKarti.body` bloğunun sha256'sı (vurgu katmanı çıkarılınca bayt bayt aynı kalmalı).
 KART_GOVDE_TABANI = "5aa627c10f61a5d0f5c0855526b68ae1bb09aa3f88e37267011b84a2cb1c337d"
+# #443: `baslikSarar` dalı (Train ders başlığı CÜMLE → sarar). Dal geri katlanınca (`false` dalı = a6812ae1 satırları)
+# gövde yine bayt bayt tabana eşit olmalı: varsayılan görünüm değişmez. Dalın kendisini `x443_ax1_train_guard` C4 çiviler.
+KART_SARMA_DALI = (
+    ("HStack(alignment: baslikSarar ? .firstTextBaseline : .center, spacing: normalizeWidth(6)) {",
+     "HStack(spacing: normalizeWidth(6)) {"),
+    ("                        if baslikSarar {\n"
+     "                            Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)\n"
+     "                                .rdlYazi(.kartBasligi)\n"
+     "                                .foregroundStyle(Color.rdlMetin)\n"
+     "                                .skSatirSarar()\n"
+     "                                .layoutPriority(1)   // Spacer'la eni paylaşmaz: cümle tüm satırı kullanır\n"
+     "                        } else {\n"
+     "                            Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)\n"
+     "                                .rdlYazi(.kartBasligi)\n"
+     "                                .foregroundStyle(Color.rdlMetin)\n"
+     "                                .skTekSatir()\n"
+     "                        }\n",
+     "                        Text(dilAnahtari.map { AppLocale.t($0, value: baslik) } ?? baslik)\n"
+     "                            .rdlYazi(.kartBasligi)\n"
+     "                            .foregroundStyle(Color.rdlMetin)\n"
+     "                            .skTekSatir()\n"),
+)
+
+
+def sarma_dalini_katla(g: str) -> str:
+    for yeni, eski in KART_SARMA_DALI:
+        if g.count(yeni) == 1:
+            g = g.replace(yeni, eski, 1)
+    return g
+
+
 KART_VURGU_KATMANI = ("        .overlay {\n"
                       "            if let vurgu {\n"
                       "                RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(vurgu, lineWidth: 1)\n"
@@ -409,7 +440,7 @@ def kapi(yasa: dict[str, list[str]]) -> None:
     kg = blok(kart, "    var body: some View {")
     if not kg or KART_VURGU_KATMANI not in kg:
         yasa["K"].append("(e) `SKYuzeyKarti.body`: vurgu katmanı (yalnız `if let vurgu`) bulunamadı")
-    elif hashlib.sha256(kg.replace(KART_VURGU_KATMANI, "", 1).encode()).hexdigest() != KART_GOVDE_TABANI:
+    elif hashlib.sha256(sarma_dalini_katla(kg.replace(KART_VURGU_KATMANI, "", 1)).encode()).hexdigest() != KART_GOVDE_TABANI:
         yasa["K"].append("(e) `SKYuzeyKarti.body` vurgu katmanı dışında a6812ae1'den farklı — varsayılan görünüm değişti")
     # (f) ölçek çubuğu
     og = blok(olc, "struct SKOlcekCubugu")

@@ -342,49 +342,54 @@ struct SKP03IzlemeIzgarasi: View {
 
     var body: some View {
         let dil = AppLocale.paraDili
-        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+        // #443 (TF 2017 son tarama 7 AX1 EN «RO…»): etiket sütunu sabit 36 pt idi; AX1'de «ROUND» 0,76'da da sığmayıp
+        // kesiliyordu. X417 `KeyNetworkSerit` kalıbı: satırlar tek `Grid`; etiket sütunu etiketlerin EN GENİŞİ kadar (en az
+        // bugünkü 36 pt → L'de aynı), etiket kendi doğal eninde tek satır, küçülmez; söz kalanı alıp SARAR, değer doğal
+        // eninde tek satır. Aynı ızgarada hiçbir yazı küçülmez → tek rol, tek punto.
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: RDLOlcu.yogunKartIcBosluk, verticalSpacing: normalizeHeight(4)) { // pilot `.izle` gap 10 = RDL ritminin 10'u
             ForEach(satirlar, id: \.sembol) { s in
                 let i = SKP03Sunum.izleme(s, tur: turlar.first { $0.sembol == s.sembol }, dil: dil)
                 let rol = SKP03Sunum.izlemeRolu(i)
                 let (soz, deger) = Self.metin(i)
-                HStack(alignment: .firstTextBaseline, spacing: RDLOlcu.yogunKartIcBosluk) { // pilot `.izle` gap 10 = RDL ritminin 10'u
-                    Text(verbatim: SKP03Sunum.kisa(s.sembol))
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                        .frame(width: normalizeWidth(36), alignment: .leading)
-                    Text(verbatim: soz)
-                        .rdlYazi(.satirMetni)
-                        .foregroundStyle(SKP03Sunum.renk(rol.soz))
-                        .skTekSatir()
-                    Spacer(minLength: normalizeWidth(6))
-                    Text(verbatim: deger)
-                        .rdlYazi(.satirMetni)
-                        .monospacedDigit()
-                        .foregroundStyle(SKP03Sunum.renk(rol.deger))
-                        .skTekSatir()
-                }
+                Self.satir(etiket: Text(verbatim: SKP03Sunum.kisa(s.sembol)),
+                           soz: Text(verbatim: soz), sozRengi: SKP03Sunum.renk(rol.soz),
+                           deger: deger, degerRengi: SKP03Sunum.renk(rol.deger))
             }
             // Pilot :731: etiket · soluk «next break» · n/ROUND.
-            HStack(alignment: .firstTextBaseline, spacing: RDLOlcu.yogunKartIcBosluk) {
-                Text(AppLocale.t("sk.train.etiket.tur", value: "ROUND"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                    .frame(width: normalizeWidth(36), alignment: .leading)
-                Text(AppLocale.t("sk.train.p03.izle.siradaki", value: "next break"))
-                    .rdlYazi(.satirMetni)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
-                Spacer(minLength: normalizeWidth(6))
-                Text(verbatim: SKP03Sunum.siradaki(sayilan: sayilan, tur: turBoyu, dil: dil))
-                    .rdlYazi(.satirMetni)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
-            }
+            Self.satir(etiket: Text(AppLocale.t("sk.train.etiket.tur", value: "ROUND")),
+                       soz: Text(AppLocale.t("sk.train.p03.izle.siradaki", value: "next break")), sozRengi: Color.rdlSoluk,
+                       deger: SKP03Sunum.siradaki(sayilan: sayilan, tur: turBoyu, dil: dil), degerRengi: Color.rdlMetin)
         }
     }
+
+    // P03-IZGARA-SATIRI:BAS
+    private static func satir(etiket: Text, soz: Text, sozRengi: Color, deger: String, degerRengi: Color) -> some View {
+        GridRow(alignment: .firstTextBaseline) {
+            etiket
+                .rdlYazi(.etiket)
+                .foregroundStyle(Color.rdlSoluk)
+                .skTekSatir()
+                .fixedSize()   // doğal en: sütun etiketin kendisi kadar, ölçek tabanına hiç inmez
+                .frame(minWidth: normalizeWidth(36), alignment: .leading)
+            // Söz + değer TEK hücrede (sağa dayalı değer, pilot `.izle`): söz kendi satırının değerine kadar sarar.
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                soz
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(sozRengi)
+                    .skSatirSarar()
+                    .layoutPriority(1)
+                Spacer(minLength: normalizeWidth(6))
+                Text(verbatim: deger)
+                    .rdlYazi(.satirMetni)
+                    .monospacedDigit()
+                    .foregroundStyle(degerRengi)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+    // P03-IZGARA-SATIRI:SON
 
     private static func metin(_ i: SKP03Sunum.Izleme) -> (String, String) {
         switch i {

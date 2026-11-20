@@ -133,14 +133,14 @@ final class AppCoordinator: Coordinator {
         if SKP18Vitrini.acik {
             _ = LanguageManager.shared
             TemaYonetici.ortak.kapsamSec(.sk)
-            window?.rootViewController = UIHostingController(rootView: SKP18Vitrini())
+            window?.rootViewController = UIHostingController(rootView: SKP18Vitrini().environment(\.skKotasyonEtiketiSarar, true))  // #443: Train yığınıyla aynı
             window?.makeKeyAndVisible()
             return
         }
         if SKP16Vitrini.acik {
             _ = LanguageManager.shared
             TemaYonetici.ortak.kapsamSec(.sk)
-            window?.rootViewController = UIHostingController(rootView: SKP16Vitrini())
+            window?.rootViewController = UIHostingController(rootView: SKP16Vitrini().environment(\.skKotasyonEtiketiSarar, true))  // #443: Train yığınıyla aynı
             window?.makeKeyAndVisible()
             return
         }
@@ -149,7 +149,7 @@ final class AppCoordinator: Coordinator {
         if SKP17Vitrini.acik {
             _ = LanguageManager.shared
             TemaYonetici.ortak.kapsamSec(.sk)
-            window?.rootViewController = UIHostingController(rootView: SKP17Vitrini())
+            window?.rootViewController = UIHostingController(rootView: SKP17Vitrini().environment(\.skKotasyonEtiketiSarar, true))  // #443: Train yığınıyla aynı
             window?.makeKeyAndVisible()
             return
         }

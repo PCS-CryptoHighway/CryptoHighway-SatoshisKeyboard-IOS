@@ -21,6 +21,7 @@ bulgusunun (Train'de canlı rozet yok) birebir yeniden üretimidir.
   M14 K  · rozet nabzı kapalı
   M15 K  · kartın vurgu varsayılanı amber (öteki modüller değişir)
   M16 K  · kart gövdesi vurgu dışında değişti (köşe)
+  M17 K  · #443 varsayılan (sarmayan) başlık dalı değişti
   M17 K  · ölçek çubuğu oranı ham okuyor (sınır atlanır)
   M18 K  · öğretmen cümlesinde kapısız animasyon (`withAnimation`)
   M19 F1 · fikstür P04 kalıbı Server'dan ayrıştı
@@ -162,6 +163,9 @@ MUTASYONLAR = [
      "if basili { mandal.basistan(basildi, haptik: haptik) }"),
     ("M15 vurgu varsayılanı amber", "K", KART, "    var vurgu: Color? = nil", "    var vurgu: Color? = .rdlAmber"),
     ("M16 kart gövdesi değişti", "K", KART, "        .cardStyle(accent: aksan)", "        .cardStyle(cornerRadius: 8, accent: aksan)"),
+    ("M17 #443 varsayılan başlık dalı değişti", "K", KART,
+     "                                .foregroundStyle(Color.rdlMetin)\n                                .skTekSatir()\n                        }",
+     "                                .foregroundStyle(Color.rdlMetin)\n                                .skSatirSarar()\n                        }"),
     ("M17 oran ham okunuyor", "K", OLC, ".frame(width: g.size.width * o)", ".frame(width: g.size.width * (oran ?? 0))"),
     ("M18 kapısız animasyon", "K", KARNE, "RDLMotion.akici(RDLMotion.reveal) { gorunur = true }\n                gorulen",
      "withAnimation(.easeOut) { gorunur = true }\n                gorulen"),
