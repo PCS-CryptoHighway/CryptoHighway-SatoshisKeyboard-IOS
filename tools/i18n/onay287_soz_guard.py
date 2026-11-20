@@ -44,13 +44,14 @@ BAYTLAR = [
     ("G6 4", "Localizable", "lfa.mode.title.information", "LFA Information", "LFA Bilgileri", "242d5a92af86"),
     # Ayna satırları — evi Server `src/content/sk/i18n/{en,tr}/<grup>.json`; iOS `ayna.py --i18n` ile çeker
     ("X295 1a", "Localizable", "sk.terminal.karne.ucret", "Costs", "Maliyetler", "5f1b714a4b43"),
-    ("X295 1b", "Localizable", "sk.terminal.poz.odenen", "costs paid", "ödenen maliyet", "a58b7e51f028"),
+    # KARAR 172 · Onay 430 (DENETIM-TR-ONAY-430.md, bağımsız okur, KARAR 81 c): etiket rolü baş harfi büyük — yeni okuma.
+    ("X295 1b", "Localizable", "sk.terminal.poz.odenen", "Costs paid", "Ödenen maliyet", "bf4d2b9a2c3a"),
     ("X295 1c", "Localizable", "sk.terminal.kayit.ayMaliyeti", "This month you paid %@ in costs.", "Bu ay %@ maliyet ödedin.", "ad93ab8a2454"),
     ("X295 1d", "Localizable", "sk.terminal.kayit.sutunlar", "TRADE · ENTRY → EXIT · COSTS · PNL · SIGNATURE",
      "İŞLEM · GİRİŞ → ÇIKIŞ · MALİYETLER · PNL · İMZA", "7fd4e3e296d3"),
     ("X295 1e", "Localizable", "sk.terminal.kayit.maliyet", "costs %@", "maliyet %@", "47050c46918a"),
     ("X295 2a", "Localizable", "sk.terminal.k.borrow", "Borrow", "Borçlanma", "0f4b4f6b5ce7"),
-    ("X295 2b", "Localizable", "sk.terminal.poz.odunc", "borrow so far", "borçlanma", "9529a8a17edd"),
+    ("X295 2b", "Localizable", "sk.terminal.poz.odunc", "Borrow so far", "Borçlanma", "0f4b4f6b5ce7"),  # Onay 430
     ("X295 2c", "Localizable", "sk.terminal.k.toplamDipnot",
      "On an on-chain perps exchange this position would cost about %@ to open and close, plus borrow. In-game parameters.",
      "Zincir üstü kaldıraçlı borsada bu pozisyonu açıp kapatmak yaklaşık %@ tutardı, artı borçlanma. Oyun içi parametreler.",

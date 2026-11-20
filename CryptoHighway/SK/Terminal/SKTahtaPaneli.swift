@@ -210,7 +210,7 @@ enum SKTahtaSatiriBicim {
     static func pozisyon(_ s: SKTahtaSatiriDTO, dil: SKParaDili) -> String? {
         guard let m = s.marketId, let p = s.position, let taraf = s.side, taraf == "long" || taraf == "short" else { return nil }
         var parca = [AppLocale.t(taraf == "long" ? "sk.terminal.long" : "sk.terminal.short") + " " + m,
-                     AppLocale.t("sk.terminal.poz.entry", value: "entry") + " " + SKSanalDolar.fiyat(p.entryPrice, dil: dil),
+                     AppLocale.t("sk.terminal.poz.entryCumle", value: "entry") + " " + SKSanalDolar.fiyat(p.entryPrice, dil: dil),   // KARAR 172: cümle içi kendi anahtarı
                      SKGecenSure.kisa(p.ageMs / 1000, dil: dil)]
         if let pct = p.pnlPct { parca.append(SKSanalDolar.yuzde(pct, dil: dil)) }
         return parca.joined(separator: " · ")

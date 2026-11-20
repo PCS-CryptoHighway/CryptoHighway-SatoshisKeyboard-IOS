@@ -4479,18 +4479,18 @@
 /* M1-D I-c — pozisyon kartı · karne · imzalı kayıt · klavye yuvası */
 "sk.terminal.poz.baslik" = "OPEN POSITIONS";
 "sk.terminal.poz.bos" = "No open position. The keyboard is cool and waiting.";
-"sk.terminal.poz.entry" = "entry";
-"sk.terminal.poz.mark" = "mark";
-"sk.terminal.poz.liq" = "liq";
-"sk.terminal.poz.odenen" = "costs paid";
-"sk.terminal.poz.odunc" = "borrow so far";
-"sk.terminal.poz.trail" = "trailing stop at";
+"sk.terminal.poz.entry" = "Entry";
+"sk.terminal.poz.mark" = "Mark";
+"sk.terminal.poz.liq" = "Liquidation";
+"sk.terminal.poz.odenen" = "Costs paid";
+"sk.terminal.poz.odunc" = "Borrow so far";
+"sk.terminal.poz.trail" = "Trailing stop at";
 "sk.terminal.poz.trailPct" = "TRAIL %";
 /* K6 · I-K6-7: saat başı birimi (KARAR 58 d: TR sa). */
 "terminal.perHour" = "%@ / h";
 /* Blok 201: emir paneli dipnotu — web terminalScreen:order.optional (TRAILING STOP altı, ⓘ terminal.orders). */
 "terminal.order.optional" = "Stop-loss, take-profit and trailing stop are optional";
-"sk.terminal.poz.size" = "size";
+"sk.terminal.poz.size" = "Size";
 "sk.terminal.poz.guncelle" = "UPDATE ORDERS";
 "sk.terminal.poz.kapat" = "CLOSE";
 "sk.terminal.poz.likYakin" = "Liquidation is close · %@ away";
@@ -4763,6 +4763,7 @@
 "sk.terminal.k.toplamDipnot" = "On an on-chain perps exchange this position would cost about %@ to open and close, plus borrow. In-game parameters.";
 "sk.terminal.hata.sayi" = "Enter a plain number — no commas, no symbols.";
 "sk.terminal.poz.sonIslem" = "Last trade · CLOSE waits for a fresh price";
+"sk.terminal.poz.entryCumle" = "entry";
 "sk.caravan.official.baslik" = "CARAVAN";
 "sk.caravan.official.yukleniyor" = "Reading the official catalog…";
 "sk.caravan.official.cevrimdisi" = "The official store needs the game server.";
