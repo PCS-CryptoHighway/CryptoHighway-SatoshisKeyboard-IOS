@@ -452,6 +452,29 @@ struct SKKalipCagri: SKKalipGorunumu {
         return (SKUcretSatiri.etiket(oran: oran), AppLocale.t("sk.train.etiket.ucretTahmin", tutar, tutar))
     }
 
+    /// #427 seçim sonrası ücret satırının dört hâli (Server `train:etiket.ucret*`, #427 · pilot P03-T014:684-690):
+    ///   dolum yok + BEKLE + şart henüz belli değil → «−(SIZE×FEE) giriş, doğrulanırsa» · dolum yok (öteki) → «dolum yok ·
+    ///   $0,00» (eksisiz) · tek dolum (giriş) → «giriş ücreti giriş, çıkış M. mumda» · iki dolum → «giriş, çıkış» gerçek
+    ///   ücretler. Oran / boyut / M sunucunun ders sabitlerinden; gereken biri yoksa `nil` (sayı uydurulmaz).
+    static func secimUcreti(secim: String, dogrulandi: Bool?, dolumUcretleri: [Int], oran: Double?, boyut: Double?,
+                            cikisMumu: Double?, dil: SKParaDili) -> (metin: String, dolum: Bool)? {
+        switch dolumUcretleri.count {
+        case 0:
+            if secim == Self.bekle && dogrulandi == nil {
+                guard let oran, let boyut, oran > 0, boyut > 0 else { return nil }
+                return (AppLocale.t("sk.train.etiket.ucretDogrulanirsa", SKIkiPlanKarneSunum.eksi(boyut * oran, dil)), false)
+            }
+            return (AppLocale.t("sk.train.etiket.ucretDolumYok", SKIkiPlanKarneSunum.eksi(0, dil)), false)
+        case 1:
+            guard let cikisMumu else { return nil }
+            return (AppLocale.t("sk.train.etiket.ucretCikisBekliyor", SKUcretSatiri.deger(dolumUcretleri[0]),
+                                SKSayi.sayi(cikisMumu, hane: 0, dil: dil)), true)
+        default:
+            return (AppLocale.t("sk.train.etiket.ucretGercek", SKUcretSatiri.deger(dolumUcretleri[0]),
+                                SKUcretSatiri.deger(dolumUcretleri[1])), true)
+        }
+    }
+
     private func karar(_ t: SKTrainTurDTO, _ secim: String) async {
         guard !mesgul else { return }
         mesgul = true
@@ -486,7 +509,15 @@ struct SKKalipCagri: SKKalipGorunumu {
                                  deger: Double(d.fiyat).map { SKSanalDolar.fiyat($0, dil: dil) } ?? d.fiyat,
                                  degerRengi: SKTrainRolSunum.renk(.giris))
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.terminal.k.size", value: "Size").buyukHarf(.dil), deger: d.adetMetni)
-                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(), deger: SKUcretSatiri.deger(d.ucretP1x), degerRengi: SKUcretSatiri.renk(d.ucretP1x))
+            }
+            // #427 · pilot P03-T014:684-690: seçimden sonra ücret satırı dört hâlde (eskiden yalnız dolum varken giriş ücreti).
+            if let s = g.secim, let u = Self.secimUcreti(secim: s, dogrulandi: g.dogrulandi,
+                                                        dolumUcretleri: t.dolumlar.map(\.ucretP1x),
+                                                        oran: baglam.ders.sabitler["FEE"]?.deger.sayi,
+                                                        boyut: baglam.ders.sabitler["SIZE"]?.deger.sayi,
+                                                        cikisMumu: baglam.ders.sabitler["M"]?.deger.sayi, dil: dil) {
+                SKKotasyonSatiri(etiket: SKUcretSatiri.etiket(oran: baglam.ders.sabitler["FEE"]?.deger.sayi), deger: u.metin,
+                                 degerRengi: u.dolum ? SKUcretSatiri.renk(t.dolumlar.first?.ucretP1x ?? 0) : .rdlSoluk)
             }
             if let ok = g.dogrulandi {
                 SKKotasyonSatiri(etiket: AppLocale.t("sk.train.p03.sart", value: "CLOSE + VOLUME"),

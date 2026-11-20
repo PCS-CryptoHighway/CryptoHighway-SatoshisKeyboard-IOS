@@ -5949,6 +5949,10 @@
 "sk.train.etiket.ucretTahmin" = "%1$@ giriş, ≈%2$@ çıkış";
 "sk.train.p03.sartSatiri.ust" = "Bekle = mum %1$@ üstünde kapanır ve hacim > %2$@ %3$@";
 "sk.train.p03.sartSatiri.alt" = "Bekle = mum %1$@ altında kapanır ve hacim > %2$@ %3$@";
+"sk.train.etiket.ucretDogrulanirsa" = "%@ giriş, doğrulanırsa";
+"sk.train.etiket.ucretDolumYok" = "dolum yok · %@";
+"sk.train.etiket.ucretCikisBekliyor" = "%1$@ giriş, çıkış %2$@. mumda";
+"sk.train.etiket.ucretGercek" = "%1$@ giriş, %2$@ çıkış";
 
 /* dil-rol (2026-10-06, TF 2009 K5) — başarım kartı rolü: başlık, alt satır
    havuzu ve aynı kartı besleyen tören başlıkları. Kimlik adları (STILL HAND ·
