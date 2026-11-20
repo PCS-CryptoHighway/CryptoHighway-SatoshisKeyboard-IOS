@@ -1,3 +1,9 @@
+## 2026-11-20 · iOS #434 · Train zamanı oyun saatinden (/sk/time hizalı `SKOyunSaati`) · dal `sk-433-pencere` (#433'ün ardından) · **push yok, #432 + #433 ile aynı partide**
+
+- **Kod:** `SKTrainZaman.saat` = `SKOyunSaati.ortak.saat` (`@MainActor`); çıplak `SKSaat()` kalktı. `simdi` oyun saatinin farkını uygular → tur başlığı · P03 / P16 / P18 kartları · #432 pencere kapısı sunucu saatiyle. Yalıtım: `yeniSeferSatiri` `@MainActor` + `simdi` parametresi isteğe bağlı (varsayılan argüman yalıtım almaz), `SKTrainHatasi.metin` `@MainActor`. Hizalama oyuncu yolunda `SKIlerlemeServisi` (`SKOyunSaati.ortak.hizala()`); `SKTurDurumu.swift` başı notu güncellendi.
+- **Nöbet** `x434_train_saat_guard` (S1 tek saat · S2 fark · S3 Train'de çıplak `SKSaat()` 0 · S4 oyuncu yolunda hizala · S5 not) · mutasyon **5/5** + kontrol · x432 mutasyonu 22/22 · filo `✅ 692 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` (ilk derleme `yeniSeferSatiri` varsayılan argümanında MainActor hatası verdi → düzeltildi).
+- Kare yok (kabul istemiyor; görünür davranış cihaz saati sunucudan saparsa değişir, simülatörde ölçülmedi).
+
 ## 2026-11-20 · iOS #433 · #432 karar A P16 + P18 çağrı kartlarına (rol kuralı) · dal `sk-433-pencere` ← #432 ucu ebb9514c3 · **push yok, #432 ile aynı partide**
 
 - **Kod:** `SKKalipItki` (P16) ve `SKKalipAkis` (P18) çağrı kartları P03 ile TEK KAPI `SKKalipCagri.pencereKapandi` + ORTAK bekleyici `SKKalipCagri.pencereninKapanmasiniBekle` (#432'nin `pencereyiBekle` döngüsü buraya çıkarıldı, kopya yok): sayaç ≤ 0 → tuşlar kalkar, «Karar penceresi kapandı.» (`SKTrainHatasi.pencereKapali`); sunucunun 409'u aynı satır. Durum `sayaciBitenTur` (P16) · `sayaciBitenW` (P18), sefer değişince düşer.

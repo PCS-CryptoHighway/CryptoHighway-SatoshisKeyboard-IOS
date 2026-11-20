@@ -200,7 +200,7 @@ enum SKTrainHatasi: Error, Equatable {
         }
     }
 
-    var metin: String {
+    @MainActor var metin: String {   // #434: yeniSeferSatiri oyun saatini okur (MainActor)
         // FIYATA_YAKIN cümlesinin `%@`i sunucunun eşiği; eşik yoksa genel 400 satırı (boş yer yok).
         if case .bolgeReddi(.FIYATA_YAKIN, let esik) = self {
             guard let esik else { return SKTrainHatasi.gecersizKarar.metin }
