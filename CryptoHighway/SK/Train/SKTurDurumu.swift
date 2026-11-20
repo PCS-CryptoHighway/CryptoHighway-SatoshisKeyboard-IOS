@@ -159,26 +159,27 @@ struct SKTurDurumu: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            // TUR-BASLIGI:BAS
+            // #446 (TF 2017 son tarama 8 AX1 TR P03 «TUR 1 / 5  BTC · 15…»): sayaç + «SEMBOL · ARALIK» TEK metin, TEK rol
+            // (`.satirMetni`; pilotta iki boy yok), iki okuma birimi (`SKOkumaBirimi`) — sığmazsa birimlerin ARASINDAN sarar,
+            // hiçbiri kesilmez/küçülmez. Geri sayım + rozet doğal eninde sağda. P01–P18 tur başlığı bu tek bileşen.
             HStack(spacing: normalizeWidth(8)) {
-                Text(verbatim: sayac)
+                baslikMetni
                     .rdlYazi(.satirMetni)
                     .monospacedDigit()
-                    .foregroundStyle(Color.rdlMetin)
-                    .skTekSatir()
-                if let etiket = turEtiketi {
-                    Text(verbatim: etiket)
-                        .rdlYazi(.etiket)
-                        .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
-                }
+                    .skSatirSarar()
+                    .layoutPriority(1)
                 Spacer(minLength: 0)
                 // P06 d2: zamana-yayma turunu oyuncu açar; `siradakiTur` orada yalnız mum takviminin bir sonraki sınırıdır
                 // (planla ilgisiz «0:43»). Kalıbın gerçek sayacı kare 3'te (`siradakiParcaMs` / `planBitisMs`).
                 if sefer.durum == .acik, kalip != .zamanaYayma, let bitis = SKM3Istemci.an(sefer.siradakiTur) {
                     SKTurGeriSayimi(bitis: bitis, doldu: sureDoldu)
+                        .fixedSize()
                 }
                 SKRozet(metin: rozetMetni, renk: rozetRengi, bicim: .cerceve)
+                    .fixedSize()
             }
+            // TUR-BASLIGI:SON
             if let satir = sebepSatiri {
                 if let yenidenSor {
                     Button {
@@ -196,6 +197,13 @@ struct SKTurDurumu: View {
                 }
             }
         }
+    }
+
+    /// #446: sayaç (metin rengi) + etiket (soluk) tek `Text` — tek punto; birimler arası iki boşluk tek kırılma yeri.
+    private var baslikMetni: Text {
+        let s = Text(verbatim: SKOkumaBirimi.bir(sayac)).foregroundStyle(Color.rdlMetin)
+        guard let etiket = turEtiketi else { return s }
+        return s + Text(verbatim: "  " + SKOkumaBirimi.bir(etiket)).foregroundStyle(Color.rdlSoluk)
     }
 
     /// Sayacın yanındaki soluk etiket: `SEMBOL · ARALIK` (`SKDefterSunum.etiket`, defter başlığıyla tek kaynak: kısa ad, yer

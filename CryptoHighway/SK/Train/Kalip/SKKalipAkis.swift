@@ -529,11 +529,12 @@ struct SKKalipAkis: SKKalipGorunumu {
                     .rdlYazi(.etiket)
                     .foregroundStyle(Color.rdlSoluk)
                     .skTekSatir()
-                ForEach(kartlar, id: \.W) { k in
+                // #445: «PENCERE 18:00 · ETH» tek okuma birimi; liste TEK dizilişte (hepsi yan yana ya da hepsi iki satır).
+                SKBirimListesi(satirlar: kartlar.map { k in
                     let s = SKP18Sunum.defterSozu(k, cagriKapandi: etkin.map { $0.W == k.W && cagriKapandi($0) } ?? false)
-                    SKKotasyonSatiri(etiket: SKP18Sunum.pencereSozu(W: k.W, sym: k.sym), deger: s.metin,
-                                     degerRengi: SKP18Sunum.renk(s.rol)) { EmptyView() }
-                }
+                    return SKBirimListesi.Satir(id: "\(k.W)", etiket: SKP18Sunum.pencereSozu(W: k.W, sym: k.sym),
+                                                   deger: s.metin, renk: SKP18Sunum.renk(s.rol))
+                })
                 ForEach(Array(Set(kartlar.filter { $0.durum == .VOID }.map { $0.voidNeden?.rawValue ?? "" })).sorted(), id: \.self) { n in
                     govdeMetni(SKP18Sunum.voidDipnotu(SKTrainAkisVoidNedeni(rawValue: n)), renk: .rdlSoluk)
                 }

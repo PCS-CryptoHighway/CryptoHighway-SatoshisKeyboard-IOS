@@ -172,8 +172,9 @@ struct SKTrainKoku: View {
             if let s = SKDersKarti.sureMetni(d) {
                 Text(verbatim: s)
                     .rdlYazi(.etiket)
+                    .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar()   // #446 meta satırı sarar; ders kartı + oynatıcı ile tek görünüm
             }
             // Kilit koşulu sunucunun dilli tek cümlesi (KARAR 61 "Not yet:"); "LOCKED" yok.
             if let k = d.kosul {

@@ -26,6 +26,16 @@ uzun cümle 0,76'ya küçülüp kesiliyor, kısa cümle tam boyda kalıyordu (ay
      çağrı `etiketSarar: false` ile ortamı ezemez; en az `ASGARI_KOTASYON` çağrı (vakum). Terminal / LSA / LFK kapsam dışı.
   R4 P18 PİYASA TABLOSU BAŞLIĞI — «Market readings» doğal eninde (`.skTekSatir()` + `.fixedSize()`), sayaç rozetiyle
      `ViewThatFits`: yan yana sığmazsa rozet alta iner (AX1 «MARKET R…»).
+  R5 OKUMA BİRİMİ (#445/#446, TF 2017 son tarama 8 cbad2db5) — `SKOkumaBirimi.bir` boşlukları U+00A0 yapar: «PENCERE
+     18:00 · ETH», «BTC · 15DK», «TUR 1 / 5» sözcük arasından bölünmez.
+  R6 P18 SON PENCERELER — defter `SKBirimListesi` ile (satır başına `SKKotasyonSatiri` değil); liste `ViewThatFits`:
+     hepsi yan yana (doğal en) ya da HEPSİ etiket üstte / değer altta; etiket `SKOkumaBirimi.bir`; kesme/küçültme yok.
+  R7 TUR BAŞLIĞI (P01–P18 tek bileşen `SKTurDurumu`) — sayaç + etiket TEK `Text` (`baslikMetni`), tek rol `.satirMetni`,
+     iki birim `SKOkumaBirimi.bir`, `skSatirSarar`; blokta `skTekSatir` / `.etiket` rolü yok; geri sayım + rozet `fixedSize`.
+  R8 P03 ARALIK · FİYAT ÜÇLÜSÜ — `ViewThatFits`: üç sütun doğal eninde (aralık 12) ya da üçü birden satıra iner;
+     `skTekSatir` / `minimumScaleFactor` yok (AX1 «ARALIK TEP…»).
+  R9 DERS META SATIRI (`SKDersKarti.sureMetni`) — ders listesi, oynatıcı ve Train kökü ÜÇ çizimde de `skSatirSarar`,
+     tek rol `.etiket` + `monospacedDigit` (AX1 «…KAPATINCA Bİ…»).
   L1 LFA RAY ALT YAZISI (`LFAPlayView.actionSubLabelBody`) — `lineLimit` / `minimumScaleFactor` yok, sarar
      (`fixedSize(horizontal: false, vertical: true)`, ortalı); üç hap `minHeight: rayHapYuksekligi` (56, L aynı), sabit
      `height: normalizeWidth(56)` yok; ray `HStack`i dikeyde `fixedSize` (üç hap aynı boy).
@@ -53,7 +63,9 @@ LFA = U / "View/Main/Game/LFAPlayView.swift"
 KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
 P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
 KOORD = U / "Coordinators/AppCoordinator.swift"
-DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T]
+AKIS = U / "SK/Train/Kalip/SKKalipAkis.swift"
+TURD = U / "SK/Train/SKTurDurumu.swift"
+DOSYALAR = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, KABUK, KOORD, P18T, AKIS, TURD]
 
 TRAIN = U / "SK/Train"
 ASGARI_KOTASYON = 150
@@ -119,7 +131,7 @@ def sarar_mi(yasa, iz: str, ad: str, z: str | None) -> None:
 
 
 def main() -> int:
-    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "L1", "V1")}
+    yasa: dict[str, list[str]] = {k: [] for k in ("C0", "C1", "C2", "C3", "C4", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "L1", "V1")}
     try:
         ham = {p: p.read_text(encoding="utf-8") for p in DOSYALAR}
     except OSError as e:
@@ -263,6 +275,86 @@ def main() -> int:
                      r"VStack\(alignment: \.leading, spacing: normalizeHeight\(4\)\) \{\s*Self\.baslik\s*rozet\s*\}", pt):
         yasa["R4"].append("P18 tablo başlığı + rozet sığmazsa alt alta inmiyor (`ViewThatFits`)")
 
+    # R5 — okuma birimi
+    ob = blok(ham[IKI], "// SK-OKUMA-BIRIMI:BAS", "// SK-OKUMA-BIRIMI:SON")
+    if ob is None:
+        yasa["V1"].append("SKIkiKatman: SK-OKUMA-BIRIMI bloğu yok")
+    elif 'static let bolunmez: Character = "\\u{00A0}"' not in ob \
+            or 's.replacingOccurrences(of: " ", with: String(bolunmez))' not in ob:
+        yasa["R5"].append("`SKOkumaBirimi.bir` boşlukları bölünmez boşluğa (U+00A0) çevirmiyor — «· ETH» alt satıra düşer")
+
+    # R6 — P18 son pencereler
+    ak = t[AKIS]
+    df = blok(ak, "private var defter: some View", "\n}")
+    kl = blok(ham[KOT], "// SK-BIRIM-LISTESI:BAS", "// SK-BIRIM-LISTESI:SON")
+    if df is None or kl is None:
+        yasa["V1"].append("P18 defter / SK-BIRIM-LISTESI bloğu yok")
+    else:
+        if "SKBirimListesi(satirlar:" not in df or "SKKotasyonSatiri(" in df:
+            yasa["R6"].append("P18 son pencereler satır başına `SKKotasyonSatiri` (iki diziliş) — `SKBirimListesi` olmalı")
+        if "etiket: SKP18Sunum.pencereSozu(W: k.W, sym: k.sym)" not in df:
+            yasa["R6"].append("P18 son pencereler etiketi `pencereSozu` değil")
+        g = yorumsuz(kl)
+        if "ViewThatFits(in: .horizontal) {" not in g or g.count("ForEach(satirlar)") != 2:
+            yasa["R6"].append("`SKBirimListesi` liste başına tek diziliş seçmiyor (`ViewThatFits`, iki dal)")
+        if "Text(verbatim: SKOkumaBirimi.bir(s.etiket))" not in g:
+            yasa["R6"].append("`SKBirimListesi` etiketi okuma birimi değil — «PENCERE 18:00 / · ETH» bölünür")
+        if not re.search(r"etiket\(s\)\.lineLimit\(1\)\.fixedSize\(\)\s*Spacer\(minLength: normalize\(8\)\)\s*deger\(s\)\.lineLimit\(1\)\.fixedSize\(\)", g):
+            yasa["R6"].append("yan yana dal doğal eninde değil (etiket + değer `fixedSize`)")
+        if "etiket(s).skSatirSarar()" not in g or ".frame(maxWidth: .infinity, alignment: .trailing)" not in g:
+            yasa["R6"].append("iki satır dalı etiket üstte (sarar) / değer altta sağda değil")
+        for x in (".skTekSatir()", ".minimumScaleFactor(", ".rdlYazi(.etiket)"):
+            if x in g:
+                yasa["R6"].append(f"`SKBirimListesi` `{x}` taşıyor (küçülme / ikinci rol)")
+
+    # R7 — tur başlığı
+    td = blok(ham[TURD], "// TUR-BASLIGI:BAS", "// TUR-BASLIGI:SON")
+    bm = blok(t[TURD], "private var baslikMetni: Text {", "\n    }\n")
+    if td is None or bm is None:
+        yasa["V1"].append("SKTurDurumu: TUR-BASLIGI bloğu / baslikMetni yok")
+    else:
+        g = yorumsuz(td)
+        if not re.search(r"baslikMetni\s*\.rdlYazi\(\.satirMetni\)\s*\.monospacedDigit\(\)\s*\.skSatirSarar\(\)\s*\.layoutPriority\(1\)", g):
+            yasa["R7"].append("tur başlığı tek metin + `.satirMetni` + `skSatirSarar` değil")
+        for x in (".skTekSatir()", ".minimumScaleFactor(", ".rdlYazi(.etiket)", "Text(verbatim: sayac)", "Text(verbatim: etiket)"):
+            if x in g:
+                yasa["R7"].append(f"tur başlığı bloğunda `{x}` — iki boy / kesik («BTC · 15…»)")
+        if not re.search(r"SKTurGeriSayimi\(bitis: bitis, doldu: sureDoldu\)\s*\.fixedSize\(\)", g) \
+                or not re.search(r"SKRozet\(metin: rozetMetni, renk: rozetRengi, bicim: \.cerceve\)\s*\.fixedSize\(\)", g):
+            yasa["R7"].append("geri sayım / rozet doğal eninde değil")
+        if "Text(verbatim: SKOkumaBirimi.bir(sayac))" not in bm or 'Text(verbatim: "  " + SKOkumaBirimi.bir(etiket))' not in bm \
+                or bm.count("Text(") != 2 or "rdlYazi" in bm:
+            yasa["R7"].append("`baslikMetni` iki okuma birimi tek `Text` değil")
+
+    # R8 — P03 üçlü
+    uc = blok(ham[P03], "// P03-UCLU:BAS", "// P03-UCLU:SON")
+    if uc is None:
+        yasa["V1"].append("SKP03Parcalari: P03-UCLU bloğu yok")
+    else:
+        g = yorumsuz(uc)
+        if "ViewThatFits(in: .horizontal) {" not in g or "HStack(alignment: .top, spacing: normalizeWidth(12))" not in g:
+            yasa["R8"].append("üçlü sığmazsa satırlara inmiyor (`ViewThatFits`) ya da sütun arası 12 değil")
+        if "Self.etiket(ucu[i].0).fixedSize()" not in g or "Self.etiket(ucu[i].0).layoutPriority(1)" not in g \
+                or not re.search(r"\.rdlYazi\(\.etiket\)\s*\.foregroundStyle\(Color\.rdlSoluk\)\s*\.skSatirSarar\(\)", g):
+            yasa["R8"].append("üçlü etiketi doğal eninde / sararak çizilmiyor")
+        if not re.search(r"\.rdlYazi\(\.buyukDeger\)\s*\.monospacedDigit\(\)\s*\.foregroundStyle\([^\n]*\)\s*\.skTekSatir\(\)\s*\.fixedSize\(\)", g):
+            yasa["R8"].append("üçlü değeri doğal eninde değil")
+        if ".minimumScaleFactor(" in g or g.count(".skTekSatir()") != 1 or not re.search(r"\.skTekSatir\(\)\s*\.fixedSize\(\)", g):
+            yasa["R8"].append("üçlüde küçülen yazı (tek `skTekSatir` yalnız değerde, `.fixedSize()` ile) — AX1 «ARALIK TEP…»")
+
+    # R9 — ders meta satırı
+    for p, bas, ad in ((KART, "Text(verbatim: sure)", "ders listesi"), (OYN, "Text(verbatim: sure)", "oynatıcı"),
+                       (KOKU, "Text(verbatim: s)\n                    .rdlYazi(.etiket)", "Train kökü")):
+        z = zincir(t[p], bas)
+        if z is None:
+            yasa["V1"].append(f"{ad}: meta satırı bulunamadı")
+            continue
+        if ".skSatirSarar()" not in z or ".rdlYazi(.etiket)" not in z or ".monospacedDigit()" not in z:
+            yasa["R9"].append(f"{ad}: meta satırı sarmıyor ya da tek görünüm değil (`.etiket` + `monospacedDigit` + `skSatirSarar`)")
+        for x in KUCULTME:
+            if x in z:
+                yasa["R9"].append(f"{ad}: meta satırı `{x}` — «…KAPATINCA Bİ…»")
+
     # L1 — LFA ray alt yazısı
     lf = t[LFA]
     ab = blok(lf, "private func actionSubLabelBody(", "static let rayHapGenislik")
@@ -292,7 +384,7 @@ def main() -> int:
         return 1
     print(f"✅ x443_ax1_train: {len(DOSYALAR)} dosya · {len(yasa)} yasa · R3 Train'de {kot_say} kotasyon satırı sarar · C0 cümle sözleşmesi sarar, küçültmez · C1 P01–P18 kural listesi + vaat + başlık sarar, tek rol · "
           "C2 ders listesi başlık + vaat · C3 bugünün dersi · C4 SKYuzeyKarti dalı · R1 P03 ızgarası Grid, etiket doğal en · "
-          "R2 almadığın satırı sarar · L1 LFA ray alt yazısı sarar, hap ≥ 56")
+          "R2 almadığın satırı sarar · R5 okuma birimi · R6 P18 son pencereler tek diziliş · R7 tur başlığı tek metin · R8 P03 üçlü · R9 meta satırı · L1 LFA ray alt yazısı sarar, hap ≥ 56")
     return 0
 
 

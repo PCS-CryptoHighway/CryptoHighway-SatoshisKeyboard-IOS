@@ -96,6 +96,61 @@ extension SKKotasyonSatiri where Ek == EmptyView {
     }
 }
 
+// SK-BIRIM-LISTESI:BAS
+/// #445 (TF 2017 son tarama 8, cbad2db5 AX1 P18 SON PENCERELER): etiketi tek OKUMA BİRİMİ olan kotasyon listesi.
+/// Satır başına sarma «PENCERE 18:00 / · ETH» bölüyor ve aynı listede iki diziliş çıkıyordu. Burada etiket bölünmez
+/// (`SKOkumaBirimi`); karar LİSTE başına verilir: her satır yan yana sığıyorsa hepsi tek satır, sığmıyorsa HEPSİ etiket
+/// üstte, değer altında sağda. Kesme / küçültme yok; tek rol `.satirMetni`.
+struct SKBirimListesi: View {
+    struct Satir: Identifiable {
+        let id: String
+        let etiket: String
+        let deger: String
+        var renk: Color = .rdlMetin
+    }
+
+    let satirlar: [Satir]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                ForEach(satirlar) { s in
+                    HStack(alignment: .firstTextBaseline, spacing: normalize(6)) {
+                        etiket(s).lineLimit(1).fixedSize()
+                        Spacer(minLength: normalize(8))
+                        deger(s).lineLimit(1).fixedSize()
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                ForEach(satirlar) { s in
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                        etiket(s).skSatirSarar()
+                        deger(s)
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+            }
+        }
+    }
+
+    private func etiket(_ s: Satir) -> some View {
+        Text(verbatim: SKOkumaBirimi.bir(s.etiket))
+            .rdlYazi(.satirMetni)
+            .foregroundStyle(Color.rdlSoluk)
+    }
+
+    private func deger(_ s: Satir) -> some View {
+        Text(verbatim: s.deger)
+            .rdlYazi(.satirMetni)
+            .monospacedDigit()
+            .foregroundStyle(SKKotasyonSatiri<EmptyView>.gorunenRenk(deger: s.deger, renk: s.renk))
+    }
+}
+// SK-BIRIM-LISTESI:SON
+
 // SK-KOTASYON-SARAR:BAS
 /// #443: kotasyon etiketinin sarma ortamı. Varsayılan `false` (Terminal / LSA / LFK satırları tek satır sözleşmesinde);
 /// Train dünyası (`SKDunyaSekmesi`, `dunya == .train`) ve Train vitrin kökleri `true` kurar.

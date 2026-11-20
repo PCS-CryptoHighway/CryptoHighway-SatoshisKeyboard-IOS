@@ -466,29 +466,55 @@ struct SKP03BeklemeGovdesi: View {
 struct SKP03FiyatUclusu: View {
     let satir: SKP03Sunum.Satir?
 
+    // P03-UCLU:BAS
+    /// #446 (TF 2017 son tarama 8 AX1 TR «ARALIK TEP…»): üç sütun yalnız DOĞAL eninde sığarsa (etiket + değer tam,
+    /// sütun arası 12 pt — EN «RANGE HIGH PRICE» bitişik okunmasın); sığmazsa ÜÇÜ BİRDEN etiket solda / değer sağda
+    /// satırlara iner. Hiçbir yazı kesilmez, küçülmez (tek punto).
     var body: some View {
         let dil = AppLocale.paraDili
-        HStack(alignment: .top, spacing: normalizeWidth(6)) {
-            kolon(AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH"), satir.map { SKSanalDolar.fiyat($0.ust, dil: dil) }, .rdlVeri)
-            kolon(AppLocale.t("PRICE", value: "PRICE"), satir.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) }, .rdlMetin)
-            kolon(AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW"), satir.map { SKSanalDolar.fiyat($0.alt, dil: dil) }, .rdlVeri)
+        let ucu: [(String, String?, Color)] = [
+            (AppLocale.t("sk.train.p03.aralikTepe", value: "RANGE HIGH"), satir.map { SKSanalDolar.fiyat($0.ust, dil: dil) }, .rdlVeri),
+            (AppLocale.t("PRICE", value: "PRICE"), satir.map { SKSanalDolar.fiyat($0.fiyat, dil: dil) }, .rdlMetin),
+            (AppLocale.t("sk.train.p03.aralikDip", value: "RANGE LOW"), satir.map { SKSanalDolar.fiyat($0.alt, dil: dil) }, .rdlVeri),
+        ]
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                ForEach(0..<3, id: \.self) { i in
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                        Self.etiket(ucu[i].0).fixedSize()
+                        Self.deger(ucu[i].1, ucu[i].2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                ForEach(0..<3, id: \.self) { i in
+                    HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                        Self.etiket(ucu[i].0).layoutPriority(1)
+                        Spacer(minLength: normalizeWidth(8))
+                        Self.deger(ucu[i].1, ucu[i].2)
+                    }
+                }
+            }
         }
     }
 
-    private func kolon(_ etiket: String, _ deger: String?, _ renk: Color) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(verbatim: etiket)
-                .rdlYazi(.etiket)
-                .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
-            Text(verbatim: deger ?? "—")
-                .rdlYazi(.buyukDeger)
-                .monospacedDigit()
-                .foregroundStyle(deger == nil ? Color.rdlSoluk : renk)
-                .skTekSatir()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    private static func etiket(_ s: String) -> some View {
+        Text(verbatim: s)
+            .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlSoluk)
+            .skSatirSarar()   // yan yana dalda dıştan `fixedSize()` → doğal en, tek satır
     }
+
+    private static func deger(_ deger: String?, _ renk: Color) -> some View {
+        Text(verbatim: deger ?? "—")
+            .rdlYazi(.buyukDeger)
+            .monospacedDigit()
+            .foregroundStyle(deger == nil ? Color.rdlSoluk : renk)
+            .skTekSatir()
+            .fixedSize()   // değer doğal eninde: ölçek tabanına hiç inmez, kesilmez
+    }
+    // P03-UCLU:SON
 }
 
 /// Pilot :124 «VOLUME ……… AVG 20 = 4,419.06 SOL».

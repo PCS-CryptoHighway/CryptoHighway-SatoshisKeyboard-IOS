@@ -62,7 +62,7 @@ struct SKDersKarti: View {
                     .rdlYazi(.etiket)
                     .monospacedDigit()
                     .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                    .skSatirSarar()   // #446 meta satırı sarar («…KAPATINCA Bİ…»)
             }
             // S-P12-3 (P12-PLAN §4 S4 · pilot kare 1 `dl`): dersin sonucu kartın dışında da okunuyorsa o yer — Server'ın
             // `aynaYeri`'nden (ders kimliğinden DEĞİL); yalnız `'ilerleme'` iken «MIRROR IN · TRAIN › PROGRESS».

@@ -105,7 +105,7 @@ def kablo(h: list[str]) -> None:
         (serit, "if kalip == .ikili {\n            return SKP10Saf.seritCifti(", "oynatıcı şeridi ikili turu ayırmıyor (K2: «BTCUSDT · —»)"),
         (serit, "SKP10Saf.seritCifti(SKTrainIkiliGorunurDurumu(tur.gorunurDurum))", "şerit çifti saf katmandan + turun görünür durumundan değil (K2)"),
         (serit, "SKP10Sunum.cift(", "şerit çifti P10'un tek çift biçiminden değil (K2)"),
-        (serit, "Text(verbatim: etiket)", "şerit etiketi `turEtiketi`nden çizilmiyor (K2)"),
+        (serit, 'Text(verbatim: "  " + SKOkumaBirimi.bir(etiket))', "şerit etiketi `turEtiketi`nden çizilmiyor (K2)"),
         # P10 KUYRUK K14: canlı rozet ikili turda yer tutucu sembolü değil çiftin ilk bacağını izler (şeritle tek kaynak).
         (oyn, "Self.canliSembol(tur: durum.guncelTur, ders: durum.ders)", "canlı başlık sembolü turdan (DTO) seçmiyor (K14)"),
         (oyn, "if let tur, tur.kalip == .ikili {", "canlı rozet ikili turu ayırmıyor (K14: BTCUSDT yer tutucusu)"),

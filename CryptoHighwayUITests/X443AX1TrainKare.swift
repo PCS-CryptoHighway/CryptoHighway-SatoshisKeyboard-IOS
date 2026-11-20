@@ -85,6 +85,9 @@ final class X443AX1TrainKare: XCTestCase {
         basaDon(app)
         let p07 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Emir defterini oku" : "Read the book")).firstMatch
         if ustteGoster(app, p07) { sleep(1); kaydet("ders-listesi-p07-baslik") } else { print("=== X443 ölçülemedi: P07 kartı ===") }
+        // #446: P08 meta satırı («KALDIRAÇ DEĞİŞTİRİP KAPATINCA BİTER» AX1'de sarar, kesilmez)
+        let p08 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Likidasyon çizgini" : "Read your liquidation")).firstMatch
+        if ustteGoster(app, p08) { sleep(1); kaydet("ders-listesi-p08-meta") } else { print("=== X443 ölçülemedi: P08 kartı ===") }
 
         // 3 · P03 oynatıcı
         basaDon(app)

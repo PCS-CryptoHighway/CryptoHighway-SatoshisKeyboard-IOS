@@ -59,6 +59,16 @@ extension View {
     // SK-SATIR-SARAR:SON
 }
 
+// SK-OKUMA-BIRIMI:BAS
+/// #445 / #446 (TF 2017 son tarama 8, cbad2db5 AX1): tek OKUMA BİRİMİ olan söz («PENCERE 18:00 · ETH», «BTC · 15DK»,
+/// «TUR 1 / 5») sözcük arasından bölünmez — coin zamanından, aralık coininden ayrılırsa okuyan «· ETH»yi hükmün devamı
+/// sanır. Boşluklar bölünmez boşluk (U+00A0) olur; satır yalnız birimlerin ARASINDAN sarar. Kesme / küçültme yok.
+enum SKOkumaBirimi {
+    static let bolunmez: Character = "\u{00A0}"
+    static func bir(_ s: String) -> String { s.replacingOccurrences(of: " ", with: String(bolunmez)) }
+}
+// SK-OKUMA-BIRIMI:SON
+
 #if DEBUG
 // SK-TEK-SATIR-OLCUM:BAS
 /// K4 375 pt ölçümü (orkestra KARAR 2026-11-06: XCTest + ImageRenderer, canlı hesap yok). Ölçüm kipinde her

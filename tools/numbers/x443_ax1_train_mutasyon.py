@@ -26,7 +26,9 @@ SINYAL = U / "SK/Train/Kalip/SKKalipSinyal.swift"
 KABUK = U / "SK/Kabuk/SKKokKabuk.swift"
 KOORD = U / "Coordinators/AppCoordinator.swift"
 P18T = U / "SK/Train/SKP18PiyasaTablosu.swift"
-KORUNAN = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T]
+AKIS = U / "SK/Train/Kalip/SKKalipAkis.swift"
+TURD = U / "SK/Train/SKTurDurumu.swift"
+KORUNAN = [IKI, OYN, KART, KOKU, YUZEY, P03, KOT, CAGRI, LFA, SINYAL, KABUK, KOORD, P18T, AKIS, TURD]
 
 KURAL = 'Text(verbatim: "› " + satir)\n                        .rdlYazi(.satirMetni)\n                        .foregroundStyle(Color.rdlSoluk)\n                        .skSatirSarar()'
 OVAAT = 'Text(verbatim: ders.kart.vaat)\n                    .rdlYazi(.satirMetni)\n                    .foregroundStyle(Color.rdlMetin)\n                    .skSatirSarar()'
@@ -75,6 +77,30 @@ MUT = [
      "deger: SKSanalDolar.fiyat(c.fiyat, dil: AppLocale.paraDili), etiketSarar: false)", "R3"),
     ("M33 P18 başlığı doğal ensiz", P18T, "            .skTekSatir()\n            .fixedSize()\n    }", "            .skTekSatir()\n    }", "R4"),
     ("M34 P18 başlık rozeti alta inmez", P18T, "ViewThatFits(in: .horizontal) {", "Group {", "R4"),
+    # #445 / #446 (son tarama 8)
+    ("M35 okuma birimi bölünür", IKI, 'with: String(bolunmez))', 'with: " ")', "R5"),
+    ("M36 P18 defter satır başına kotasyon", AKIS, "SKBirimListesi(satirlar: kartlar.map { k in", "SKKotasyonListesi(satirlar: kartlar.map { k in", "R6"),
+    ("M37 liste etiketi birim değil", KOT, "Text(verbatim: SKOkumaBirimi.bir(s.etiket))", "Text(verbatim: s.etiket)", "R6"),
+    ("M38 liste tek diziliş seçmez", KOT, "        ViewThatFits(in: .horizontal) {\n            VStack(alignment: .leading, spacing: normalizeHeight(6)) {\n                ForEach(satirlar)",
+     "        Group {\n            VStack(alignment: .leading, spacing: normalizeHeight(6)) {\n                ForEach(satirlar)", "R6"),
+    ("M39 liste etiketi küçülür", KOT, "etiket(s).skSatirSarar()", "etiket(s).skTekSatir()", "R6"),
+    ("M40 liste yan yana dalı doğal ensiz", KOT, "                        deger(s).lineLimit(1).fixedSize()\n", "                        deger(s).lineLimit(1)\n", "R6"),
+    ("M41 tur başlığı tek satır", TURD, "                    .skSatirSarar()\n                    .layoutPriority(1)\n                Spacer(minLength: 0)",
+     "                    .skTekSatir()\n                    .layoutPriority(1)\n                Spacer(minLength: 0)", "R7"),
+    ("M42 tur etiketi ikinci boy", TURD, "                Spacer(minLength: 0)\n                // P06 d2",
+     "                Text(verbatim: sayac).rdlYazi(.etiket)\n                Spacer(minLength: 0)\n                // P06 d2", "R7"),
+    ("M43 tur etiketi birim değil", TURD, 'Text(verbatim: "  " + SKOkumaBirimi.bir(etiket))', 'Text(verbatim: "  " + etiket)', "R7"),
+    ("M44 rozet doğal ensiz", TURD, "bicim: .cerceve)\n                    .fixedSize()", "bicim: .cerceve)", "R7"),
+    ("M45 P03 üçlü satıra inmez", P03, "        ViewThatFits(in: .horizontal) {\n            HStack(alignment: .top, spacing: normalizeWidth(12))",
+     "        Group {\n            HStack(alignment: .top, spacing: normalizeWidth(12))", "R8"),
+    ("M46 P03 üçlü bitişik (aralık 6)", P03, "HStack(alignment: .top, spacing: normalizeWidth(12))", "HStack(alignment: .top, spacing: normalizeWidth(6))", "R8"),
+    ("M47 P03 üçlü etiket kesilir", P03, "            .skSatirSarar()   // yan yana dalda", "            .skTekSatir()   // yan yana dalda", "R8"),
+    ("M52 P03 üçlü değer küçülür", P03, "            .skTekSatir()\n            .fixedSize()   // değer doğal", "            .skTekSatir()\n            // değer doğal", "R8"),
+    ("M48 ders listesi meta tek satır", KART, ".skSatirSarar()   // #446 meta satırı sarar («…KAPATINCA Bİ…»)", ".skTekSatir()", "R9"),
+    ("M49 oynatıcı meta tek satır", OYN, ".skSatirSarar()   // #446 meta satırı sarar\n", ".skTekSatir()\n", "R9"),
+    ("M50 Train kökü meta tek satır", KOKU, ".skSatirSarar()   // #446 meta satırı sarar; ders kartı", ".skTekSatir()   // #446 meta satırı sarar; ders kartı", "R9"),
+    ("M51 Train kökü meta ikinci görünüm", KOKU, "                    .monospacedDigit()\n                    .foregroundStyle(Color.rdlSoluk)\n                    .skSatirSarar()   // #446",
+     "                    .foregroundStyle(Color.rdlSoluk)\n                    .skSatirSarar()   // #446", "R9"),
     ("M23 LFA L boyu değişir", LFA, "static let rayHapYuksekligi: CGFloat = 56", "static let rayHapYuksekligi: CGFloat = 64", "L1"),
 ]
 

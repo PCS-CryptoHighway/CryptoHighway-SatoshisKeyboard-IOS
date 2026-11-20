@@ -507,7 +507,7 @@ struct SKDersOynatici: View {
                         .rdlYazi(.etiket)
                         .monospacedDigit()
                         .foregroundStyle(Color.rdlSoluk)
-                        .skTekSatir()
+                        .skSatirSarar()   // #446 meta satırı sarar
                 }
                 ForEach(Array(ders.nasilCalisir.enumerated()), id: \.offset) { _, satir in
                     Text(verbatim: "› " + satir)
