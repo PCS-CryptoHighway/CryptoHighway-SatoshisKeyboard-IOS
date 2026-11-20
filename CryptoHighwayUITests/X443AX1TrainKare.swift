@@ -85,9 +85,6 @@ final class X443AX1TrainKare: XCTestCase {
         basaDon(app)
         let p07 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Emir defterini oku" : "Read the book")).firstMatch
         if ustteGoster(app, p07) { sleep(1); kaydet("ders-listesi-p07-baslik") } else { print("=== X443 ölçülemedi: P07 kartı ===") }
-        // #446: P08 meta satırı («KALDIRAÇ DEĞİŞTİRİP KAPATINCA BİTER» AX1'de sarar, kesilmez)
-        let p08 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Likidasyon çizgini" : "Read your liquidation")).firstMatch
-        if ustteGoster(app, p08) { sleep(1); kaydet("ders-listesi-p08-meta") } else { print("=== X443 ölçülemedi: P08 kartı ===") }
 
         // 3 · P03 oynatıcı
         basaDon(app)
@@ -145,5 +142,38 @@ final class X443AX1TrainKare: XCTestCase {
         }
         kaydet("kalip-0")
         for i in 1...4 { kaydir(app, oran: 0.45); sleep(1); kaydet("kalip-\(i)") }
+    }
+
+    /// #445 / #446 (TF 2017 son tarama 8): P08 ders kartı meta satırı + P03 tur başlığı ve ARALIK · FİYAT üçlüsü.
+    /// Sefer AÇMAZ: yalnız açık seferin CONTINUE/DEVAM tuşu. P18 son pencereler için `testX443Kalip` + `-sk_p18_vitrin`.
+    func testX445Kare() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-noPushPrompt", "-noAutoDailyReturn", "-noAchievementPop", "-sk_kabuk", "sk",
+                               "-app_language", tr ? "tr" : "en"]
+        app.launch()
+        sleep(6)
+        let train = app.buttons.matching(NSPredicate(format: "label IN %@", ["Train"])).firstMatch
+        guard train.waitForExistence(timeout: 25) else { olculemedi("Train sekmesi yok", app); return }
+        train.tap()
+        sleep(4)
+        if let ray = app.buttons.matching(NSPredicate(format: "label IN %@", ["LESSONS", "DERSLER"])).allElementsBoundByIndex
+            .filter({ $0.isHittable }).max(by: { $0.frame.minX < $1.frame.minX }) { ray.tap(); sleep(3) }
+        basaDon(app)
+        let p08 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Likidasyon çizgini" : "Read your liquidation")).firstMatch
+        if ustteGoster(app, p08) { sleep(1); kaydet("ders-listesi-p08-meta") } else { print("=== X443 ölçülemedi: P08 kartı ===") }
+
+        basaDon(app)
+        let p03 = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", tr ? "Girişini zamanla" : "Time your entry")).firstMatch
+        guard ustteGoster(app, p03) else { olculemedi("P03 kartı", app); return }
+        guard let t = app.buttons.matching(NSPredicate(format: "label IN %@", ["CONTINUE", "DEVAM", "DEVAM ET"]))
+            .allElementsBoundByIndex.filter({ $0.frame.minY > p03.frame.minY }).min(by: { $0.frame.minY < $1.frame.minY })
+        else { olculemedi("P03 açık sefer yok (START basılmaz)", app); return }
+        t.tap()
+        sleep(7)
+        let tur = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", tr ? "TUR\u{00A0}" : "ROUND\u{00A0}")).firstMatch
+        if ustteGoster(app, tur) {
+            sleep(1); kaydet("p03-tur-basligi-uclu")
+            kaydir(app, oran: 0.15); sleep(1); kaydet("p03-tur-basligi-uclu-2")
+        } else { print("=== X443 ölçülemedi: P03 tur başlığı ===") }
     }
 }
