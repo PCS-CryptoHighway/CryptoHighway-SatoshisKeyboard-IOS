@@ -85,11 +85,12 @@ SKKapiDurumu · FeatureGate · SK/Train/*) ve Server'la üç yerde eşleşiyor
       (`SKTrainServisi` 0, tek eylemi `baglam.kararVer`); gövde yalnız
       `["secim": .metin(…)]` ve değerler Server `CAGRI_SECIMLERI` (GIR ·
       BEKLE · GEC) + `YOK`; tur açmaz (`baglam.turAc` 0 — P03'te 400).
-      Geri sayım `sonKararMs`ten (istemci saat toplamaz: `CALL_S` 0) ve
-      YALNIZ GÖSTERİM (530-d1): cihaz saati sunucuyla hizalı değil → tuşlar
-      yerel saatle KİLİTLENMEZ (`acik:` yalnız `!mesgul`; saat kıyası 0,
-      `timeIntervalSince` yalnız renk satırında 1); «pencere kapandı» satırı
-      tek yerde ve yalnız sunucunun 409 `WINDOW_CLOSED`ıyla (`kapananTur`).
+      Geri sayım `sonKararMs`ten (istemci saat toplamaz: `CALL_S` 0). #432
+      karar A (530-d1'in yerine): sayaç ≤ 0 → tuşlar kapanır; saat kıyası
+      YALNIZ tek kapı `pencereKapandi(bitis:simdi:)`te (`simdi >= bitis`,
+      Server `cagri.ts` 409 kuralı), `acik:` yalnız `!mesgul`; «pencere
+      kapandı» satırı tek yerde, kapısı 409 (`kapananTur`) ∨ sayaç
+      (`sayaciBitenTur` ∨ `pencereKapandi`). Ayrıntı `x432_p03_pencere_guard`.
       Okuma hatasında (ritim durdu) «izleniyor» denmez: sebep satırı +
       dokununca `yenidenSor` (oynatıcı ritmi yeniden kurar). Yön alanı yoksa
       SHORT varsayılmaz (rozet yok). Puanlama `puanlanan`/`puanMumu`,
@@ -1254,13 +1255,16 @@ def denetle(sunucu: Path) -> tuple[list[str], dict[str, int]]:
         # Brif 549: `CALL_S` YALNIZ geri sayım çubuğunun ölçeği (pilot `sec/CALL_S`); kalan yine `sonKararMs`ten.
         ("geri sayım sonKararMs", 'g["sonKararMs"]?.sayi' in cag and "Self.an(gorunur(t).sonKararMs)" in cag
             and "CALL_S" not in cag.replace('cagriSn: baglam.ders.sabitler["CALL_S"]?.deger.sayi', "", 1)),
-        ("tuşlar yerel saatle kilitlenmez (530-d1)", cag != "" and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag)
-            # X347b: kalan iki YAPRAKTA okunur (sayaç metni + süre çubuğu, ikisi de yalnız gösterim; kart takvimsiz).
-            and cag.count("timeIntervalSince(") == 2 and cag.count("SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in") == 2
+        # #432 karar A: saat kıyası yalnız tek kapıda (`pencereKapandi`); kapı dışında kıyas = ikinci, sapabilen kural.
+        ("tuş kapısı tek yerde, sayaçtan (432)", cag != "" and "        return simdi >= bitis\n" in cag
+            and not re.search(r"(\bsimdi|\bbitis|Date\(\)|\$0)\s*(<=|>=|<|>)|(<=|>=|<|>)\s*(\$0|simdi|bitis|SKTrainZaman|Date\(\))", cag.replace("        return simdi >= bitis\n", "", 1))
+            # X347b: kalan iki YAPRAKTA okunur (sayaç metni + süre çubuğu); üçüncüsü yalnız uyanış süresi (`pencereyiBekle`).
+            and cag.count("timeIntervalSince(") == 3 and cag.count("SKSayacTakvimi(CountdownSchedule(deadline: bitis)) { an in") == 2
             and "timeIntervalSinceNow" not in cag and "let acik" not in cag
             and set(re.findall(r"SKAksiyonTusu\([^{]*?acik: ([^,)]*?)(?:, basisHaptigi: false)?\)\s*\{", cag, re.S)) == {"!mesgul"} and len(re.findall(r"SKAksiyonTusu\(", cag)) == 3),
-        ("pencere kapandı yalnız sunucunun 409'u", cag.count("SKTrainHatasi.pencereKapali.metin") == 1
-            and re.search(r"let sunucuKapadi = kapananTur == t\.id\b", cag) and re.search(r"if sunucuKapadi \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
+        ("pencere kapandı = 409 ∨ sayaç ≤ 0 (432)", cag.count("SKTrainHatasi.pencereKapali.metin") == 1
+            and re.search(r"let pencereKapali = kapananTur == t\.id \|\| sayaciBitenTur == t\.id\s*\|\| Self\.pencereKapandi\(bitis: bitis, simdi: SKTrainZaman\.simdi\(Date\(\)\)\)\n", cag)
+            and re.search(r"if pencereKapali \{\s*SKYuzeyDurumu\(metin: SKTrainHatasi\.pencereKapali\.metin", cag)
             and cag.count("kapananTur = t.id") == 1 and "if kararHatasi == .pencereKapali { kapananTur = t.id }" in cag
             and "if let h = kararHatasi, h != .pencereKapali {" in cag),
         # Blok 535-a rol 5: okuma sebebinin tek satırı şeritte ve dokunulur (oynatıcı `yenidenSor`); kart «izleniyor» demez.

@@ -1,0 +1,102 @@
+"""
+`x432_p03_pencere_guard` mutasyon sınavı (#432 karar A).
+
+Kaynağı GEÇİCİ bir kopyaya alır (çalışma ağacına yazmaz), her mutasyonu tek tek uygular ve nöbetin KIRMIZI döndüğünü
+ölçer. Mutasyonsuz kopya YEŞİL olmalı; kontrol mutantı (yalnız yorum) YEŞİL kalmalı. Çapa tek değilse «KURULAMADI».
+Her mutant nöbetin kendi yasasını kırar: tuş etkinliği sayaçtan bağımsızlaşır, kapı Server kuralından sapar, söz uydurulur.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
+TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+K = "CryptoHighway/SK/Train/Kalip/SKKalipCagri.swift"
+SV = "CryptoHighway/SK/Train/SKTrainServisi.swift"
+DOSYALAR = (EN, TR, K, SV, "tools/numbers/x432_p03_pencere_guard.py")
+
+MUTASYONLAR = [
+    ("M1 EN söz baytı", EN, '"sk.train.hata.WINDOW_CLOSED" = "The decision window has closed.";', '"sk.train.hata.WINDOW_CLOSED" = "Window closed.";'),
+    ("M2 TR söz baytı", TR, '"sk.train.hata.WINDOW_CLOSED" = "Karar penceresi kapandı.";', '"sk.train.hata.WINDOW_CLOSED" = "Pencere kapandı.";'),
+    ("M3 kapı > (son anda tuş açık; Server >=)", K, "        return simdi >= bitis\n", "        return simdi > bitis\n"),
+    ("M4 bitis yoksa kapandı denir", K, "        guard let bitis else { return false }\n        return simdi >= bitis", "        guard let bitis else { return true }\n        return simdi >= bitis"),
+    ("M5 tuşlar sayaçtan bağımsız (kapı düşer)", K, "        let pencereKapali = kapananTur == t.id || sayaciBitenTur == t.id\n            || Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))\n", "        let pencereKapali = kapananTur == t.id || sayaciBitenTur == t.id\n"),
+    ("M6 sayaç sonKararMs yerine yerel saat", K, "        let bitis = Self.an(gorunur(t).sonKararMs)\n        let pencereKapali", "        let bitis: Date? = Date().addingTimeInterval(60)\n        let pencereKapali"),
+    ("M7 tuşlar else dışında (kapalıyken de basılır)", K, "SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)\n            } else {", "SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)\n            }\n            do {"),
+    ("M8 uyanış görevi yok (0:00'da tuş kalır)", K, '        .task(id: "\\(t.id)|\\(bitis?.timeIntervalSince1970 ?? -1)") { await pencereyiBekle(t.id, bitis) }\n', ""),
+    ("M9 uyanış turu yazmaz", K, "                sayaciBitenTur = tur\n", "                _ = tur\n"),
+    ("M10 kapı cihaz saatiyle (SKTrainZaman yok)", K, "|| Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))", "|| Self.pencereKapandi(bitis: bitis, simdi: Date())"),
+    ("M11 409 satırı unutulur", K, "        if kararHatasi == .pencereKapali { kapananTur = t.id }\n", ""),
+    ("M12 sefer değişince sayaç turu kalır", K, "            sayaciBitenTur = nil\n", ""),
+    ("M13 söz uydurulur (servis anahtarı)", SV, 'case .pencereKapali: return ("sk.train.hata.WINDOW_CLOSED",', 'case .pencereKapali: return ("sk.train.p03.pencereKapandi",'),
+]
+KONTROL = ("K yalnız yorum değişir", K, "/// #432 karar A · TEK KAPI:", "/// #432 · karar A · TEK KAPI:")
+
+
+def kos(kok: Path) -> int:
+    return subprocess.run([sys.executable, str(kok / "tools/numbers/x432_p03_pencere_guard.py")],
+                          env={**os.environ, "SK_X432_KOK": str(kok)},
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300).returncode
+
+
+def uygula(kok: Path, rel: str, eski: str, yeni: str):
+    p = kok / rel
+    asil = p.read_text(encoding="utf-8")
+    if asil.count(eski) != 1:
+        return None
+    p.write_text(asil.replace(eski, yeni), encoding="utf-8")
+    return asil
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as g:
+        gecici = Path(g)
+        for rel in DOSYALAR:
+            (gecici / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(KOK / rel, gecici / rel)
+        if kos(gecici) != 0:
+            print("🔴 MUTASYON SINAVI: mutasyonsuz kopya kırmızı — sınav geçersiz")
+            return 1
+        oldu, kalan = 0, []
+        for ad, rel, eski, yeni in MUTASYONLAR:
+            asil = uygula(gecici, rel, eski, yeni)
+            if asil is None:
+                kalan.append(f"{ad}: KURULAMADI (çapa tek değil)")
+                continue
+            try:
+                if kos(gecici) == 1:
+                    oldu += 1
+                else:
+                    kalan.append(f"{ad}: YAŞADI (nöbet yeşil kaldı)")
+            finally:
+                (gecici / rel).write_text(asil, encoding="utf-8")
+        ad, rel, eski, yeni = KONTROL
+        asil = uygula(gecici, rel, eski, yeni)
+        if asil is None:
+            kalan.append(f"{ad}: KURULAMADI")
+        else:
+            try:
+                if kos(gecici) != 0:
+                    kalan.append(f"{ad}: kontrol KIRMIZI (nöbet yorumla kırılıyor)")
+            finally:
+                (gecici / rel).write_text(asil, encoding="utf-8")
+        if kalan:
+            print(f"🔴 MUTASYON {oldu}/{len(MUTASYONLAR)}:")
+            for k in kalan:
+                print(f"   ✕ {k}")
+            return 1
+        print(f"✅ MUTASYON {oldu}/{len(MUTASYONLAR)} kırmızı + kontrol yeşil: her mutasyon x432_p03_pencere_guard'ı düşürdü")
+        return 0
+
+
+# Mutasyon betiği nöbet DEĞİLDİR: keşif deseni tek parça yazılmaz. Elle koşum:
+#   python3 tools/numbers/x432_p03_pencere_mutasyon.py
+if __name__ == '__main__':
+    _kod = main()
+    sys.exit(_kod)

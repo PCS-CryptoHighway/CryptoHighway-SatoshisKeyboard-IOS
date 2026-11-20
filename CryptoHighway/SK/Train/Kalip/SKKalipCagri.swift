@@ -29,12 +29,15 @@
 //  `sonuc.karsiOlgu`). İstemci saat toplamaz: geri sayım `sonKararMs`.
 //  Alan yoksa satır çizilmez (uydurma 0 yok).
 //
-//  ═══ PENCEREYİ SUNUCU KAPATIR (Blok 530-d1) ═══════════════════════════════
-//  Cihaz saati sunucuyla hizalı değildir: geri sayım yalnız gösterimdir
-//  (0:00'da kalır), tuşlar yerel saate göre KİLİTLENMEZ. Pencerenin kapandığını
-//  yalnız sunucu söyler — `gorunurDurum.secim` (`YOK` = seçimsiz doldu) ya da
-//  karar cevabı 409 `WINDOW_CLOSED` (o turda tuşların yerine tek satır;
-//  oynatıcı aynı anda tazeler).
+//  ═══ PENCERE SUNUCUNUN SON ANINDA KAPANIR (#432 karar A · 530-d1'in yerine) ═
+//  Geri sayım sunucunun karar son anı `sonKararMs`tir (0:00'da kalır). Sayaç
+//  ≤ 0 olunca HEMEN GİR / BEKLE / GEÇ kapanır, yerlerinde «Karar penceresi
+//  kapandı.» satırı (`SKTrainHatasi.pencereKapali`, Server `hata.WINDOW_CLOSED`)
+//  görünür — sunucunun 409 kuralıyla aynı karşılaştırma (`şimdi ≥ sonKararMs`,
+//  `cagri.ts`), saat `SKTrainZaman`. Sunucunun reddedeceği seçim teklif
+//  edilmez (KARAR 10). Sunucunun 409 `WINDOW_CLOSED`ı da aynı satırı açar
+//  (`kapananTur`); seçimsiz dolan tur `gorunurDurum.secim` `YOK` ile gelir.
+//  `sonKararMs` yoksa tuşlar açık kalır («kapandı» uydurulmaz).
 //
 //  ═══ İSTEK YOK ════════════════════════════════════════════════════════════
 //  Bu görünüm sunucuya kendisi sormaz; tek eylemi `baglam.kararVer`. Yeni
@@ -61,8 +64,10 @@ struct SKKalipCagri: SKKalipGorunumu {
 
     @State private var mesgul = false
     @State private var kararHatasi: SKTrainHatasi?
-    /// Sunucunun 409 `WINDOW_CLOSED` dediği tur (yerel saat değil).
+    /// Sunucunun 409 `WINDOW_CLOSED` dediği tur.
     @State private var kapananTur: String?
+    /// #432: sayacı ≤ 0'a inen tur (`sonKararMs` anında `pencereyiBekle` yazar; gövdeyi o anda yeniden kurar).
+    @State private var sayaciBitenTur: String?
     /// Oyuncunun seçtiği sembol sekmesi (pilot `S.sel`); `nil` = sunucunun durumuna göre.
     @State private var secili: String?
     #if DEBUG
@@ -150,6 +155,7 @@ struct SKKalipCagri: SKKalipGorunumu {
             mesgul = false
             kararHatasi = nil
             kapananTur = nil
+            sayaciBitenTur = nil
             secili = nil
         }
     }
@@ -325,13 +331,13 @@ struct SKKalipCagri: SKKalipGorunumu {
     // MARK: - Karar penceresi
 
     /// Açık çağrı: yön · sembol · son karar anına geri sayım · aralık · seviye ·
-    /// ortalama hacim · üç tuş. Geri sayım yalnız gösterim (0:00'da kalır);
-    /// tuşları yerel saat kapatmaz — sunucu 409 `WINDOW_CLOSED` derse o turda
-    /// tuşların yerine tek satır.
+    /// ortalama hacim · üç tuş. #432 karar A: sayaç ≤ 0 (ya da sunucunun 409
+    /// `WINDOW_CLOSED`ı) → tuşların yerine «pencere kapandı» satırı.
     private func cagriSatirlari(_ t: SKTrainTurDTO) -> some View {
         let dil = AppLocale.paraDili
         let bitis = Self.an(gorunur(t).sonKararMs)
-        let sunucuKapadi = kapananTur == t.id
+        let pencereKapali = kapananTur == t.id || sayaciBitenTur == t.id
+            || Self.pencereKapandi(bitis: bitis, simdi: SKTrainZaman.simdi(Date()))
         // X347b (denetim tur 9 delta 7): sayaç ve süre çubuğu KENDİ geri sayım takviminde (yaprak). Eskiden bütün kart
         // (tuşlar, aralık satırları) takvimin kapanışındaydı: tur boyu (son 5 dakikada saniyede bir) yeniden kuruluyordu.
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -368,7 +374,7 @@ struct SKKalipCagri: SKKalipGorunumu {
             }
             aralikSatirlari(t, dil)
             kararAniSatirlari(t, dil)
-            if sunucuKapadi {
+            if pencereKapali {
                 SKYuzeyDurumu(metin: SKTrainHatasi.pencereKapali.metin, renk: .rdlSoluk)
             } else {
                 // Blok 535-a: pilot P03-T014:26 `.cagri{flex-direction:column}` + :363-365 — üç tuş alt alta,
@@ -391,6 +397,30 @@ struct SKKalipCagri: SKKalipGorunumu {
                     }
                 }
             }
+        }
+        // #432: sayaç 0'a indiği an gövde yeniden kurulur (saniyelik takvim yok; tek uyanış).
+        .task(id: "\(t.id)|\(bitis?.timeIntervalSince1970 ?? -1)") { await pencereyiBekle(t.id, bitis) }
+    }
+
+    /// #432 karar A · TEK KAPI: karar penceresi kapandı mı — sunucunun son anı `sonKararMs` (`bitis`) ile Train saati.
+    /// Sunucunun 409 kuralıyla aynı karşılaştırma (`şimdi ≥ sonKararMs` → kapalı). `bitis` yoksa kapandı denmez.
+    static func pencereKapandi(bitis: Date?, simdi: Date) -> Bool {
+        guard let bitis else { return false }
+        return simdi >= bitis
+    }
+
+    /// `sonKararMs` anına dek uyur, sonra o turu «sayacı bitti» yazar (gövde yeniden kurulur, tuşlar kapanır).
+    /// Kapı yine `pencereKapandi`; erken uyanışta kalan kadar yeniden uyur (tur / bitiş değişince görev iptal).
+    private func pencereyiBekle(_ tur: String, _ bitis: Date?) async {
+        guard let bitis else { return }
+        while !Task.isCancelled {
+            let simdi = SKTrainZaman.simdi(Date())
+            if Self.pencereKapandi(bitis: bitis, simdi: simdi) {
+                sayaciBitenTur = tur
+                return
+            }
+            let kalan = max(bitis.timeIntervalSince(simdi), 0.05)
+            try? await Task.sleep(nanoseconds: UInt64((kalan * 1_000_000_000).rounded(.up)))
         }
     }
 

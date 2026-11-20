@@ -9,7 +9,7 @@ Sözler Server'da doğdu (#423, uç 63839975, TR bağımsız okur 3/3 ONAY); iOS
 
   K1 BAYT — `Localizable.strings` EN + TR: `sk.train.p03.sartSatiri.ust|alt` · `sk.train.etiket.ucretTahmin` Server
      baytıyla aynı (6 satır).
-  K2 KART — `cagriSatirlari` `aralikSatirlari`ndan SONRA ve tuşlardan (`if sunucuKapadi`) ÖNCE `kararAniSatirlari`
+  K2 KART — `cagriSatirlari` `aralikSatirlari`ndan SONRA ve tuşlardan (`if pencereKapali`, #432) ÖNCE `kararAniSatirlari`
      çağırır; `kararAniSatirlari` şart cümlesini ve ücret satırını (`SKKotasyonSatiri`) çizer.
   K3 EKSİLTME YOK — `aralikSatirlari` dört satırını taşır (seviye · tepe · dip · ortalama hacim).
   K4 ORAN SUNUCUDAN — ücret `baglam.ders.sabitler["FEE"]` + `["SIZE"]`; `ucretTahmini` içinde sayı literali yok;
@@ -76,7 +76,7 @@ def main() -> int:
             hata.append(f"K1 TR `{a}` = «{tr.get(a)}» — Server baytı «{t}»")
 
     cagri = govde(k, "private func cagriSatirlari(")
-    i_aralik, i_karar, i_tus = cagri.find("aralikSatirlari(t, dil)"), cagri.find("kararAniSatirlari(t, dil)"), cagri.find("if sunucuKapadi")
+    i_aralik, i_karar, i_tus = cagri.find("aralikSatirlari(t, dil)"), cagri.find("kararAniSatirlari(t, dil)"), cagri.find("if pencereKapali")
     if min(i_aralik, i_karar, i_tus) < 0 or not (i_aralik < i_karar < i_tus):
         hata.append("K2 `cagriSatirlari`: `kararAniSatirlari` aralık satırlarından sonra, tuşlardan önce çağrılmıyor")
     karar = govde(k, "private func kararAniSatirlari(")

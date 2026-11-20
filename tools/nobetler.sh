@@ -801,7 +801,8 @@ fi
 # 2026-11-20 · iOS sk-x316-poz-rol (sk-orkestra #316 · KARAR 172 · Server #430 aynası): 688 + x316_poz_rol_guard (R1 SKKotasyonSatiri etiketi poz./k. baş harfi büyük EN + TR, yedek = katalog · R2 poz.entry yalnız etiket, tahta cümlesi poz.entryCumle küçük; mutasyon `x316_poz_rol_mutasyon.py` 5/5) = 689.
 # 2026-11-20 · iOS sk-427-ucret (#427 · P03 seçim sonrası ücret satırı dört hâl, Server #427 aynası): 688 + x427_p03_secim_ucret_guard (K1 8 bayt · K2 sabitlerden FEE/SIZE/M · K3 dört hâl · K4 ENTRY + SIZE + aralık yerinde; mutasyon `x427_p03_secim_ucret_mutasyon.py` 13/13 + kontrol) = 689.
 # 2026-11-20 · alfa efa283c2 iniş ajanı birleştirme (parti 9): 688 + x316_poz_rol_guard + x427_p03_secim_ucret_guard = 690.
-NOBET_TABANI=690
+# 2026-11-20 · iOS sk-432-pencere (sk-orkestra #432 karar A · P03 çağrı kartı: sayaç `sonKararMs` ≤ 0 → tuşlar kapanır + «pencere kapandı», söz Server `train:hata.WINDOW_CLOSED`): 690 + x432_p03_pencere_guard (P1 2 bayt Server'la aynı · P2 tek kapı `pencereKapandi` simdi >= sonKararMs, D swiftc 7 vaka · P3 tuşlar yalnız pencere açıkken · P4 sayaç anında uyanış · P5 409 aynı satır; mutasyon `x432_p03_pencere_mutasyon.py` 13/13 + kontrol; sk_train_guard T15 530-d1 → karar A) = 691.
+NOBET_TABANI=691
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
