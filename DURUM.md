@@ -1,3 +1,8 @@
+## 2026-11-20 · iOS #414 · `sk_p14_gosterge` G3 #136 satırının SIRASINI da denetler · dal `sk-414-g3-sira` · **push yok**
+
+- G3 artık `X136_EK + X136_ARDI` arar: «son işlem» eklentisinin hemen ardında P06 OFFLINE satırı (hata metni «hemen önü» diyordu, kod yalnız varlığa bakıyordu).
+- Kanıt: eklenti metni aynı kalıp OFFLINE'ın arkasına taşınınca eski G3 (origin/sk 988e7d1e) çıkış **0**, yeni G3 çıkış **1**. Yeni mutant `M136` → `sk_p14_gosterge_mutasyon` **101/101**. Filo `✅ 687 NÖBET, KIRMIZI YOK`.
+
 ## 2026-11-20 · iOS #306 denetim şartları 1–3 · Classic EN + UITest + 10 sn izi · hüküm (b) yerinde · dal `sk-x253-classic-yigin` · **push yok**
 
 - **Ortam:** aynı uç (kod bbadec94), `build-for-testing` ✓ (`** TEST BUILD SUCCEEDED **`), klon `SK-egri-401` (oturumlu), uygulama plist'i `sk_kabuk = classic` (koşu öncesi okundu: zaten classic), yerel API 3000.

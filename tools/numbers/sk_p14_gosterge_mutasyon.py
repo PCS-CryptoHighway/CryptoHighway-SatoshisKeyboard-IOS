@@ -31,6 +31,11 @@ P06K = "CryptoHighway/SK/Train/SKP06Karnesi.swift"
 P14K = "CryptoHighway/SK/Train/SKP14Karnesi.swift"
 KOSU = "CryptoHighway/SK/Train/SKP14Kosu.swift"
 
+# #414: G3 sıra mutantının iki bloğu (eklenti metni değişmez, yalnız yeri).
+X136_EK_M = ("        // KARAR 169 (#136): akış canlı, sembol sessiz ve önizleme sağlamsa «son işlem»; gerçek kopmada aşağıdaki OFFLINE.\n"
+             '        if durum == .sonIslem, SKTerminalTazelik.kilitSonIslem(durumSonIslem: true, veriTamam: !onizlemeCevrimdisi(sembol)) { return AppLocale.t("sk.train.yayma.sonIslem", value: "LAST TRADE: START waits for a fresh price.") }\n')
+X136_OFF_M = '        if durum != .canli || onizlemeCevrimdisi(sembol) { return AppLocale.t("sk.train.yayma.cevrimdisi", value: "OFFLINE: no live price, START waits.") }\n'
+
 MUTANTLAR = [
     # ── G1 · kip ──
     ("M1 P06 anahtarı varken de P14", PAR, " && p06Kurulum.isDisjoint(with: anahtarlar)", ""),
@@ -168,6 +173,9 @@ MUTANTLAR = [
      "secim: SKIkiPlan(rawValue: g.plan.secim))", "secim: SKIkiPlan(rawValue: g.plan.secim), secimSutunu: 0)"),
     ("M79 karne P06 «tutar» satırı", P14K, '"sk.train.p14.karne.nakitBitis", value:', '"sk.train.ikiplan.tutarBitis", value:'),
     ("M80 defter kayıt etiketi düşer", KOSU, '"sk.train.p14.defter.kayit"', '"sk.train.p14.defter.adim"'),
+    # #414: G3 sırayı denetler — eklenti (yorum + satır, metni aynı) OFFLINE satırının ARKASINA taşınınca kırmızı.
+    ("M136 #136 «son işlem» eklentisi OFFLINE satırının arkasına taşınır", YAY,
+     X136_EK_M + X136_OFF_M, X136_OFF_M + X136_EK_M),
     ("M78 P06 tablo eki değişir", P06, "SKRozet(metin: rozet, renk: .rdlAmber)", "SKRozet(metin: rozet, renk: .rdlVeri)"),
     # ── G12 · kare 3/4 sözleşme probu (tam koşu) ──
     ("M59 defter payı tamsayı (Server yüzdesi çözülmez)", MOD, "        let pay: Double\n        let aP1x: Int", "        let pay: Int\n        let aP1x: Int", True),
