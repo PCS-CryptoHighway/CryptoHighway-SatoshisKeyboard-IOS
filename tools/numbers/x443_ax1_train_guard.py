@@ -623,7 +623,8 @@ def yasa_453_455(yasa: dict[str, list[str]]) -> None:
     bd = blok(kt, "struct SKBirimIdealDuzeni: Layout", "func explicitAlignment(")
     if bd is None:
         yasa["V1"].append("SKKotasyonSatiri: SKBirimIdealDuzeni yok")
-    elif "guard let w = proposal.width else { return (enDar, enDar) }" not in bd or "max(w, enDar)" not in bd:
+    elif "guard let w = proposal.width else { return (enDar, enDar) }" not in bd \
+            or "return (esnek ? max(w, enDar) : enDar, enDar)" not in bd:
         yasa["I1"].append("SKBirimIdealDuzeni: ideal / en dar en en uzun birim değil (ızgara 402 pt L'de yığına düşer)")
     if "var birimli: Set<Int> = []" not in kt or "if birimli.contains(i) {" not in kt or 'm.split(separator: " ").joined(separator: "\\n")' not in kt:
         yasa["I1"].append("SKDefterIzgarasi: birimli sütun dalı yok")

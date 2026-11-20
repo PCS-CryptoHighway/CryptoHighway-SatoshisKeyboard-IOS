@@ -414,17 +414,19 @@ struct SKDefterIzgarasi: View {
 }
 // SK-BIRIM-IDEALI:BAS
 /// #455: okuma birimli hücrenin ölçüsü. İlk alt görünüm çizilen yazı (sarar), ikincisi gizli ölçü kopyası (her birim ayrı
-/// satır). İdeal (öneri yok) ve en dar en = en uzun birim (+1 pt pay: birim kendi içinden harf harf bölünmesin); en geniş
-/// = yazının tek satır doğal eni (esnek sütunda öneri kadar). Sütun bu enin altına ezilmez, yazı kesilmez / küçülmez.
+/// satır). İdeal (öneri yok) ve en dar en = en uzun birim (+1 pt pay: birim kendi içinden harf harf bölünmesin); esnek
+/// olmayan sütun bu ende sabit (birimler alt alta), esnek sütun öneri kadar. Sütun bu enin altına ezilmez, yazı kesilmez / küçülmez.
 struct SKBirimIdealDuzeni: Layout {
     let esnek: Bool
 
     private func olcu(_ proposal: ProposedViewSize, _ subviews: Subviews) -> (en: CGFloat, enDar: CGFloat) {
         guard let ana = subviews.first else { return (0, 0) }
         let enDar = ((subviews.dropFirst().first?.sizeThatFits(.unspecified).width ?? 0) + 1).rounded(.up)
-        let dogal = max(enDar, ana.sizeThatFits(.unspecified).width)
         guard let w = proposal.width else { return (enDar, enDar) }
-        return (esnek ? max(w, enDar) : min(max(w, enDar), dogal), enDar)
+        // Esnek olmayan sütun HEP en uzun birimin eninde: Grid onu doğal satır enine büyütüp esnek komşuyu birimin altına
+        // ezmesin (ölçüldü: büyüyebilen saat sütunu 402 pt L'de ızgarayı kartın iki yanından taşırıyordu). Esnek sütun
+        // öneri kadar, birimin altına inmez.
+        return (esnek ? max(w, enDar) : enDar, enDar)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

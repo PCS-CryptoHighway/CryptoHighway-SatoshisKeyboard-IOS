@@ -197,6 +197,7 @@ MUT = [
     ("M109 ortak başlık özel", KALIPK, "struct SKKarneBasligi<Sag: View>: View {", "private struct SKKarneBasligi<Sag: View>: View {", "B1"),
     # #455 — P10 tahmin defteri ızgarası (I1)
     ("M110 birim ideali satır eni", KOT, "        guard let w = proposal.width else { return (enDar, enDar) }", "        guard let w = proposal.width else { return (dogal, enDar) }", "I1"),
+    ("M110b birimli sütun büyür (komşuyu ezer)", KOT, "return (esnek ? max(w, enDar) : enDar, enDar)", "return (esnek ? max(w, enDar) : max(w, enDar), enDar)", "I1"),
     ("M111 P10 defteri birimsiz", P10K, "esnek: [1], solaDayali: [0, 1], birimli: [0, 1])", "esnek: [1], solaDayali: [0, 1])", "I1"),
     ("M112 P10 saat tek parça", P10K, "Self.saatBirimleri(s.saat)", "s.saat", "I1"),
     ("M113 yığında çift sağa yaslı", KOT, "                        } else if solaDayali.contains(i), i >= basliklar.count || basliklar[i].isEmpty {",
