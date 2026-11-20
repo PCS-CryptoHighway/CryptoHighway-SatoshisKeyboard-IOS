@@ -1,3 +1,10 @@
+## 2026-11-20 · iOS #417 · Server #332 EN mod adları aynası (Battle Royale · Royale · Reforge · Daily Streak) · dal `sk-x417-royale-en-ayna` ← origin/sk 988e7d1e · worktree `IOS-x417-ayna` · **push yok; iniş Server #332 ile ikili**
+
+- **Ne:** `SK_SUNUCU_WORKTREE=Server-417-tmp` (geçici birleşik ağaç: origin/sk ddbafbdb + `sk-332-royale-en` 0dcf478c → `744632ec`; tek çakışma `en/boards.json`: #332 `katil.arena` + origin/sk `kurulmamis`) ile `ayna.py --yaz` + `--i18n`. ⓘ arena / forge / streak EN baytları + Localizable EN 2 satır (`sk.ajan.rota.arena.royale`, `sk.boards.katil.arena`).
+- **Defter:** `tools/i18n/ayna437_onayli.txt` arena.page/prototip EN sha #332 baytına (c014dcaf1e4f → 4a2ec3416eaa; TR değişmedi). `ayna_437` mutasyon 29/29, artık 0.
+- **Kanıt:** `ayna.py --denetle` taze · `--i18n --dogrula` fark 0 · Debug `BUILD SUCCEEDED` · filo `SK_SUNUCU_WORKTREE=Server-417-tmp` **687, kırmızı yok** (ilk koşudaki 4 kırmızı geçici ağaçta `tsx` yokluğuydu: ölçülemedi; `node_modules` → `Server-332-royale-en` salt okunur bağlantı). Kareler `TF-2017-kanit/x417-royale-en-kare/`: `en-arena-royale.png` (başlık «Battle Royale») · `tr-arena-royale.png` · `en-arena-page.png`. M0 karşılığı: `M0/m0/ch-sk-m0.html` «Battle royale lobby» (taslak eski kasada; ürün KARAR 121/123).
+- **Not:** ⓘ gövdesindeki «A royale starts…» küçük harf Server #332'nin baytı (ayna birebir).
+
 ## 2026-11-20 · iOS #415 aynası · ⓘ Terminal feed: jitter + 418/429 bekleyiş cümlesi (Server addba665) · dal `sk-ayna-415i` ← origin/sk 988e7d1e · worktree `IOS-ayna-415` · **push yok, iniş #182 + #415 Server ile ÜÇLÜ**
 
 - `SK_SUNUCU_WORKTREE=Server-415 python3 tools/sk-bilgi/ayna.py --yaz` → `terminal.icerik.json` + `terminal.icerik.tr.json` (`terminal.feed.nasil[2]`: «yaklaşık 5 saniye … aşağı yukarı iki katına … en çok 60 saniye. Binance bağlantıyı geçici olarak engellerse sunucu en az 60 saniye bekler; Binance daha uzun isterse o kadar, en çok 24 saat.» + EN eşi) + `AYNA.json` iki özet satırı. `cmp` Server ile bayt bayt aynı; `ayna.py --denetle` ✅ taze.

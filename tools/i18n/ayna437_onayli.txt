@@ -8,7 +8,7 @@ CryptoHighway/Localization/tr.lproj/Sefer.strings	sefer.reject.notGear	onay 96	6
 # ⓘ anahtarı JSON yolu: seviye ayracı «/», dizi sırası «[i]» (sayfa adları nokta taşır).
 CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.board/nedir	onay 94-S	97c7dc0bc15a	552f2132a7c9
 CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.elimination/nasil[2]	onay 94-S	321500b9330a	752ffd92fa1a
-CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.page/prototip	onay 94-S	d15d1ec81f25	c014dcaf1e4f
+CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.page/prototip	onay 94-S + #332 EN (KARAR 121/123 mod adı)	d15d1ec81f25	4a2ec3416eaa
 CryptoHighway/SK/Bilgi/icerik-tr/arena.icerik.tr.json	sayfalar/arena.rewards/nasil[2]	onay 94-S	dfa0bd3595c9	d94c4ee6ab02
 CryptoHighway/SK/Bilgi/icerik-tr/bar.icerik.tr.json	sayfalar/bar.standard/prototip	onay 94-S + 257	8e11e2863e53	8836557f3b77
 CryptoHighway/SK/Bilgi/icerik-tr/forge.icerik.tr.json	sayfalar/forge.boost/prototip	onay 94-S + 257	e824ea962062	dcf775b27cf3

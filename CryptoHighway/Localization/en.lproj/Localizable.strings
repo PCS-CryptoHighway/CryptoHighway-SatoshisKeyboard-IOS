@@ -4431,7 +4431,7 @@
 "sk.ajan.rota.lfa" = "LFK";
 "sk.ajan.rota.mergefall" = "Merge Fall";
 "sk.ajan.rota.arena.duel" = "the PvP Arena";
-"sk.ajan.rota.arena.royale" = "the battle royale lobby";
+"sk.ajan.rota.arena.royale" = "the Battle Royale lobby";
 "sk.ajan.rota.forge" = "Quantum Reforge";
 "sk.ajan.rota.packs" = "packs";
 "sk.ajan.rota.inventory" = "your inventory";
@@ -4564,7 +4564,7 @@
 "sk.boards.katil.manip" = "Close a position or sell a token in manipulation mode to appear here.";
 "sk.boards.katil.lfa" = "Finish an LFK run or focus session to appear here.";
 "sk.boards.katil.mergeFall" = "Finish a Merge Fall game to appear here.";
-"sk.boards.katil.arena" = "Finish a duel or a battle royale to appear here.";
+"sk.boards.katil.arena" = "Finish a duel or a Battle Royale match to appear here.";
 "sk.boards.kurulmamis" = "THIS LANE ISN'T RUNNING RIGHT NOW";
 "sk.boards.tahtaYok" = "THE SERVER KEEPS NO BOARD FOR THIS LANE";
 "sk.boards.okunamadi" = "THE SERVER'S ANSWER COULDN'T BE READ";
