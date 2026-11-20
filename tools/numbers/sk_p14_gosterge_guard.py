@@ -135,6 +135,7 @@ X347B_KIMLIK = "                .id(sayac.hedefMs)   // X347b: parça geçişind
 
 # #136 · KARAR 169: P06 kilit sırasına eklenen «son işlem» satırı (OFFLINE satırı bayt bayt aynı kalır). Özet hesabında
 # çıkarılır; satır yerinde değilse G3 ayrıca kırmızı yakar (eklenti başka yere kaymasın).
+X136_ARDI = "        if durum != .canli || onizlemeCevrimdisi(sembol) { return AppLocale.t(\"sk.train.yayma.cevrimdisi\""
 X136_EK = ("        // KARAR 169 (#136): akış canlı, sembol sessiz ve önizleme sağlamsa «son işlem»; gerçek kopmada aşağıdaki OFFLINE.\n"
            "        if durum == .sonIslem, SKTerminalTazelik.kilitSonIslem(durumSonIslem: true, veriTamam: !onizlemeCevrimdisi(sembol)) "
            "{ return AppLocale.t(\"sk.train.yayma.sonIslem\", value: \"LAST TRADE: START waits for a fresh price.\") }\n")
@@ -274,7 +275,8 @@ def dagitim(yasa: dict[str, list[str]], yay: str) -> None:
         yasa["G3"].append("P06 sayaç takvimi parça geçişinde yeniden kurulmuyor (takvim kapanışının hemen ardında `.id(sayac.hedefMs)` yok; X347b)")
     for yeni, eski in X347_SAYAC:
         taban = taban.replace(yeni, eski, 1)
-    if X136_EK not in taban:
+    # #414: varlık yetmez, SIRA da — «son işlem» satırının hemen ardında OFFLINE satırı (ilk kilit sözü «son işlem»).
+    if X136_EK + X136_ARDI not in taban:
         yasa["G3"].append("#136 «son işlem» satırı P06 kilit sırasında yerinde değil (OFFLINE satırının hemen önü)")
     taban = taban.replace(X347_EK, "", 1).replace(X347B_KIMLIK, "", 1).replace(X136_EK, "", 1)
     if hashlib.sha256(taban.encode("utf-8")).hexdigest() != P06_TABAN_OZET:

@@ -1,3 +1,8 @@
+## 2026-11-20 · iOS #414 · `sk_p14_gosterge` G3 #136 satırının SIRASINI da denetler · dal `sk-414-g3-sira` · **push yok**
+
+- G3 artık `X136_EK + X136_ARDI` arar: «son işlem» eklentisinin hemen ardında P06 OFFLINE satırı (hata metni «hemen önü» diyordu, kod yalnız varlığa bakıyordu).
+- Kanıt: eklenti metni aynı kalıp OFFLINE'ın arkasına taşınınca eski G3 (origin/sk 988e7d1e) çıkış **0**, yeni G3 çıkış **1**. Yeni mutant `M136` → `sk_p14_gosterge_mutasyon` **101/101**. Filo `✅ 687 NÖBET, KIRMIZI YOK`.
+
 ## 2026-11-20 · iOS #417 · Server #332 EN mod adları aynası (Battle Royale · Royale · Reforge · Daily Streak) · dal `sk-x417-royale-en-ayna` ← origin/sk 988e7d1e · worktree `IOS-x417-ayna` · **push yok; iniş Server #332 ile ikili**
 
 - **Ne:** `SK_SUNUCU_WORKTREE=Server-417-tmp` (geçici birleşik ağaç: origin/sk ddbafbdb + `sk-332-royale-en` 0dcf478c → `744632ec`; tek çakışma `en/boards.json`: #332 `katil.arena` + origin/sk `kurulmamis`) ile `ayna.py --yaz` + `--i18n`. ⓘ arena / forge / streak EN baytları + Localizable EN 2 satır (`sk.ajan.rota.arena.royale`, `sk.boards.katil.arena`).
